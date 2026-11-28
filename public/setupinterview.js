@@ -356,6 +356,8 @@ export const FERMENTOR_TYPE_ROW = 8;      // the first row has 8, the second row
 export const coolsFor = type => { const t = FERMENTOR_TYPES.find(([k]) => k === type); return t ? FERMENTOR_COOLS.filter(([k]) => t[2].includes(k)) : FERMENTOR_COOLS; };
 // the pictures over the Tick Boxes: simple drawings by Skynet (no shop pictures), colors from the page
 const P = (body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 90" width="60" height="90" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">${body}</svg>`;
+// colored pictures (his, 2026-11-28): their own colors, not the page's
+const C = (body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 90" width="60" height="90" fill="none" stroke-linejoin="round">${body}</svg>`;
 export const FERMENTOR_PICS = {
   conical: P('<path d="M12 8h36v42l-18 22-18-22z"/><path d="M30 72v8M24 80h12M14 52l-6 30M46 52l6 30"/><path d="M12 8q18-6 36 0"/>'),
   unitank: P('<path d="M12 10h36v44l-18 18-18-18z"/><path d="M12 10q18-7 36 0"/><path d="M12 18h36M12 28h36M12 38h36" stroke-dasharray="3 3"/><path d="M30 72v8M14 56l-6 26M46 56l6 26"/>'),
@@ -369,16 +371,16 @@ export const FERMENTOR_PICS = {
   // 2026-11-27 ("plastic fermentors, 2 are" plastic pressure fermentors, "create line drawing similar"): the conical one on a ring stand
   // with a round collection jar under the cone
   pressureconical: P('<path d="M27 4h6v4h-6z"/><path d="M22 8h16q8 3 8 12v22l-12 14h-8L14 42V20q0-9 8-12z"/><path d="M30 56v4"/><circle cx="30" cy="66" r="6"/><path d="M12 42h36"/><path d="M14 42l-4 42M46 42l4 42M11 72h38"/>'),
-  // the rounder one: a tall capsule standing in a ring stand
-  pressurefermentor: P('<path d="M27 4h6v5h-6z"/><path d="M24 9h12q8 2 8 12v40q0 10-14 13-14-3-14-13V21q0-10 8-12z"/><path d="M16 60h28"/><path d="M18 64l-4 22M42 64l4 22M15 80h30"/>'),
-  // a round plastic jug with a big screw cap, a carry handle over it and a tap low on the front
-  plasticjug: P('<path d="M20 14h20v6H20z"/><path d="M18 14q0-10 12-10t12 10"/><path d="M20 20q-10 4-10 18v32q0 10 20 10t20-10V38q0-14-10-18"/><path d="M30 70v6M26 76h8"/>'),
-  // a tall plain drum with a lid, no handle
-  plasticdrum: P('<path d="M14 12h32v66q-16 5-32 0z"/><path d="M12 8h36v6H12z"/><path d="M14 30h32M14 58h32" opacity=".5"/>'),
-  // a tall bucket with an airlock in its lid and a tap low on the front
-  tallbucket: P('<path d="M16 18h28l-2 60H18z"/><path d="M14 14h32v5H14z"/><path d="M28 14V4h4v10"/><path d="M26 6h8"/><path d="M40 70h8v4"/>'),
-  // a bucket with a wire handle and a tap low on the front
-  buckettap: P('<path d="M13 28h34l-4 50H17z"/><path d="M11 22h38v6H11z"/><path d="M11 25q19-24 38 0"/><path d="M43 70h8v4"/>') };
+  // his pictures (OakBarn Brewery, 2026-11-28): colored, the beer in it, on a stand with a ring
+  pressurefermentor: C('<defs><clipPath id="pfTop"><rect x="0" y="0" width="60" height="15"/></clipPath></defs><path d="M17 58l-4 28M43 58l4 28M15 80h30" stroke="#7f7f7f" stroke-width="2.5"/><path d="M19 56h22l3 22H16z" fill="#222"/><circle cx="30" cy="70" r="5" stroke="#7f7f7f" stroke-width="2"/><ellipse cx="30" cy="34" rx="19" ry="26" fill="#b97a57" stroke="#7f7f7f" stroke-width="2.5"/><ellipse cx="30" cy="34" rx="17.8" ry="24.8" fill="#dff3f9" clip-path="url(#pfTop)"/><path d="M26 4h8v4h-8z" stroke="#7f7f7f" stroke-width="2"/>'),
+  // the jug: a red cap, dark headspace, the beer and a white tap at the bottom
+  plasticjug: C('<path d="M20 8q0-5 10-5t10 5v3H20z" fill="#e8202a"/><path d="M19 11h22v8H19z" fill="#222" stroke="#7f7f7f" stroke-width="2"/><path d="M22 14h16" stroke="#7f7f7f" stroke-width="2"/><path d="M19 19q-7 3-7 12v44q0 6 6 6h24q6 0 6-6V31q0-9-7-12z" fill="#b97a57" stroke="#7f7f7f" stroke-width="2.5"/><path d="M13 31q0-9 7-11h20q7 2 7 11v3H13z" fill="#222"/><path d="M27 72h6M30 72v5M27 77h6" stroke="#fafafa" stroke-width="2"/>'),
+  // a tall drum with a grey lid, the beer in it and white headspace
+  plasticdrum: C('<path d="M15 14v64q0 6 6 6h18q6 0 6-6V14z" fill="#b97a57" stroke="#7f7f7f" stroke-width="3"/><path d="M16.5 15h27v13h-27z" fill="#fafafa"/><path d="M11 7h38v9H11z" fill="#5b5b5b" stroke="#7f7f7f" stroke-width="2"/><path d="M14 10h32" stroke="#444" stroke-width="2"/>'),
+  // a white bucket with an airlock in its lid
+  tallbucket: C('<rect x="25" y="4" width="10" height="13" fill="#99d9ea" stroke="#7f7f7f" stroke-width="1.5"/><path d="M28 13V8q2-2 4 0v5" stroke="#7f7f7f" stroke-width="1.2"/><path d="M30 17v8" stroke="#7f7f7f" stroke-width="1.5"/><path d="M11 30v46a19 5 0 0 0 38 0V30" fill="#fafafa" stroke="#7f7f7f" stroke-width="2"/><ellipse cx="30" cy="30" rx="19" ry="5" fill="#fafafa" stroke="#7f7f7f" stroke-width="2"/><path d="M11 76a19 5 0 0 1 38 0" stroke="#7f7f7f" stroke-width="1.5"/>'),
+  // a white bucket with an airlock in its lid and a tap at the bottom
+  buckettap: C('<rect x="25" y="4" width="10" height="13" fill="#99d9ea" stroke="#7f7f7f" stroke-width="1.5"/><path d="M28 13V8q2-2 4 0v5" stroke="#7f7f7f" stroke-width="1.2"/><path d="M30 17v8" stroke="#7f7f7f" stroke-width="1.5"/><path d="M11 30v44a19 5 0 0 0 38 0V30" fill="#fafafa" stroke="#7f7f7f" stroke-width="2"/><ellipse cx="30" cy="30" rx="19" ry="5" fill="#fafafa" stroke="#7f7f7f" stroke-width="2"/><path d="M28 80h7v7" stroke="#7f7f7f" stroke-width="3"/>') };
 const upTo = n => Array.from({ length: FERMENTORS_MAX - n + 1 }, (_, i) => String(n + i));      // fermentor n shows when there are n or more
 // for each fermentor: what kind first ("Might ask Type first as that can limit how cooled"), then how it is cooled (only the ways that
 // fit that kind)
