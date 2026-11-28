@@ -332,8 +332,8 @@ export const FERMENTOR_COOLS = [['none', 'Not Cooled'], ['chamber', 'Fermentatio
 // graphics"; "carboys can be glass or plastic and a Corny Keg is an option as I have fermented in them"). No shop or maker names.
 // [key, words, the ways it can be cooled ("Might ask Type first as that can limit how cooled"; "One option is always a Fermentation
 // Chamber")]
-export const FERMENTOR_TYPES = [['bucket', 'Plastic Bucket', ['none', 'chamber', 'peltier', 'icebath']],      // "Plastic Bucket: most people start there"
-  ['conical', 'Conical', ['none', 'chamber', 'peltier', 'glycolcoil', 'glycoljacket']],
+// no plain Plastic Bucket (OakBarn Brewery, 2026-11-28, crossed out on his picture): the white buckets with an airlock are its kinds
+export const FERMENTOR_TYPES = [['conical', 'Conical', ['none', 'chamber', 'peltier', 'glycolcoil', 'glycoljacket']],
   ['unitank', 'Unitank', ['none', 'chamber', 'peltier', 'glycolcoil', 'glycoljacket']],
   ['brewbucket', 'Stainless Bucket', ['none', 'chamber', 'peltier', 'icebath', 'glycolcoil']],
   ['glasscarboy', 'Glass Carboy', ['none', 'chamber', 'peltier', 'icebath']],
@@ -351,7 +351,7 @@ export const FERMENTOR_TYPES = [['bucket', 'Plastic Bucket', ['none', 'chamber',
   ['plasticdrum', 'Plastic Drum', ['none', 'chamber', 'peltier', 'icebath']],
   ['tallbucket', 'Tall Plastic Bucket with Tap and Airlock', ['none', 'chamber', 'peltier', 'icebath']],
   ['buckettap', 'Plastic Bucket with Tap', ['none', 'chamber', 'peltier', 'icebath']]];      // round jug, big screw cap with a carry handle      // 2026-11-27: "Ceramic Crock Fermentation Vessel"
-export const FERMENTOR_TYPE_ROW = 8;      // the first row has 8, the second row the rest
+export const FERMENTOR_TYPE_ROW = 7;      // the first row has 7, the second row the rest
 // Peltier on every kind (OakBarn Brewery, 2026-11-28: "Missing Peltier on Fermenter Cooling Types")
 export const coolsFor = type => { const t = FERMENTOR_TYPES.find(([k]) => k === type); return t ? FERMENTOR_COOLS.filter(([k]) => t[2].includes(k)) : FERMENTOR_COOLS; };
 // the pictures over the Tick Boxes: simple drawings by Skynet (no shop pictures), colors from the page
@@ -359,15 +359,15 @@ const P = (body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 90"
 // colored pictures (his, 2026-11-28): their own colors, not the page's
 const C = (body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 90" width="60" height="90" fill="none" stroke-linejoin="round">${body}</svg>`;
 export const FERMENTOR_PICS = {
-  conical: P('<path d="M12 8h36v42l-18 22-18-22z"/><path d="M30 72v8M24 80h12M14 52l-6 30M46 52l6 30"/><path d="M12 8q18-6 36 0"/>'),
-  unitank: P('<path d="M12 10h36v44l-18 18-18-18z"/><path d="M12 10q18-7 36 0"/><path d="M12 18h36M12 28h36M12 38h36" stroke-dasharray="3 3"/><path d="M30 72v8M14 56l-6 26M46 56l6 26"/>'),
-  brewbucket: P('<path d="M14 14h32l-3 60H17z"/><path d="M12 14h36"/><path d="M14 14q16-10 32 0"/><circle cx="30" cy="62" r="3"/><path d="M33 62h6"/>'),
-  bucket: P('<path d="M13 24h34l-4 54H17z"/><path d="M11 18h38v6H11z"/><path d="M13 32h34M14 40h32"/><path d="M11 21q19-26 38 0"/><path d="M26 4h8" stroke-width="4"/>'),
+  conical: P('<path d="M12 8h36v42l-18 22-18-22z" fill="#c3c3c3"/><path d="M30 72v8M24 80h12M14 52l-6 30M46 52l6 30"/><path d="M12 8q18-6 36 0"/>'),
+  unitank: P('<path d="M12 10h36v44l-18 18-18-18z" fill="#c3c3c3"/><path d="M12 10q18-7 36 0"/><path d="M12 18h36M12 28h36M12 38h36" stroke-dasharray="3 3"/><path d="M30 72v8M14 56l-6 26M46 56l6 26"/>'),
+  brewbucket: P('<path d="M14 14h32l-3 60H17z" fill="#c3c3c3"/><path d="M12 14h36"/><path d="M14 14q16-10 32 0"/><circle cx="30" cy="62" r="3"/><path d="M33 62h6"/>'),
   crock: P('<path d="M14 22q-4 6-4 26t4 28q16 6 32 0 4-8 4-28t-4-26z"/><path d="M12 16h36v6H12z"/><path d="M24 10h12v6H24z"/><path d="M27 6h6v4h-6z"/><path d="M10 34h-4v12h4M50 34h4v12h-4"/><path d="M11 56h38" opacity=".5"/>'),
-  glasscarboy: P('<path d="M24 6h12v10q14 6 14 22v34q0 8-8 8H18q-8 0-8-8V38q0-16 14-22z"/><path d="M16 44h28" opacity=".5"/>'),
-  plasticcarboy: P('<path d="M25 6h10v8q12 4 12 16v44q0 6-6 6H19q-6 0-6-6V30q0-12 12-16z"/><path d="M13 40h34M13 52h34M13 64h34" stroke-dasharray="4 3"/><path d="M30 74v6M26 80h8"/>'),      // with a tap low on the front
-  corny: P('<path d="M20 16h20v60H20z"/><path d="M18 14h24v5H18zM18 73h24v5H18z"/><path d="M25 8h10v6H25z"/><path d="M22 14v-4M38 14v-4"/>'),
-  ssconical: P('<path d="M14 12h32v38l-16 16-16-16z"/><path d="M12 12h36"/><path d="M14 12q16-9 32 0"/><path d="M30 66v6M16 48l-4 32M44 48l4 32M12 70h36"/>'),
+  // the carboys: his colored drawing, the same for both (OakBarn Brewery, 2026-11-28: "In the real world 5 feet away and they look the same")
+  glasscarboy: C('<path d="M25 6h10v9q14 5 14 20v38q0 9-9 9H20q-9 0-9-9V35q0-15 14-20z" fill="#262626" stroke="#7f7f7f" stroke-width="2.5"/><path d="M12.3 40h35.4v33q0 7.7-7.7 7.7H20q-7.7 0-7.7-7.7z" fill="#b97a57"/>'),
+  plasticcarboy: C('<path d="M25 6h10v9q14 5 14 20v38q0 9-9 9H20q-9 0-9-9V35q0-15 14-20z" fill="#262626" stroke="#7f7f7f" stroke-width="2.5"/><path d="M12.3 40h35.4v33q0 7.7-7.7 7.7H20q-7.7 0-7.7-7.7z" fill="#b97a57"/>'),
+  corny: P('<path d="M20 16h20v60H20z" fill="#c3c3c3"/><path d="M18 14h24v5H18zM18 73h24v5H18z"/><path d="M25 8h10v6H25z"/><path d="M22 14v-4M38 14v-4"/>'),
+  ssconical: P('<path d="M14 12h32v38l-16 16-16-16z" fill="#c3c3c3"/><path d="M12 12h36"/><path d="M14 12q16-9 32 0"/><path d="M30 66v6M16 48l-4 32M44 48l4 32M12 70h36"/>'),
   // 2026-11-27 ("plastic fermentors, 2 are" plastic pressure fermentors, "create line drawing similar"): the conical one on a ring stand
   // with a round collection jar under the cone
   pressureconical: P('<path d="M27 4h6v4h-6z"/><path d="M22 8h16q8 3 8 12v22l-12 14h-8L14 42V20q0-9 8-12z"/><path d="M30 56v4"/><circle cx="30" cy="66" r="6"/><path d="M12 42h36"/><path d="M14 42l-4 42M46 42l4 42M11 72h38"/>'),

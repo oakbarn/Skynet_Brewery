@@ -409,18 +409,18 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   for (const [k] of m.FERMENTOR_TYPES) { assert.ok(m.coolsFor(k).some(([c]) => c === 'chamber'), k); assert.match(m.FERMENTOR_PICS[k], /^<svg /, k); assert.ok(!/#fff\b|white/i.test(m.FERMENTOR_PICS[k])); }
   assert.deepEqual(m.coolsFor('glasscarboy').map(([k]) => k), ['none', 'chamber', 'peltier', 'icebath']);
   for (const [k] of m.FERMENTOR_TYPES) assert.ok(m.coolsFor(k).some(([c]) => c === 'peltier'), 'Peltier on every kind: ' + k);
-  assert.ok(m.coolsFor('unitank').some(([k]) => k === 'glycoljacket') && !m.coolsFor('bucket').some(([k]) => k.startsWith('glycol')));
+  assert.ok(m.coolsFor('unitank').some(([k]) => k === 'glycoljacket') && !m.coolsFor('buckettap').some(([k]) => k.startsWith('glycol')));
   assert.equal(choicesOf(SETUP_QUESTIONS.find(q => q.id === 'f1Cool'), ctx(), { f1Type: 'corny' }).length, 5);
   assert.equal(choicesOf(SETUP_QUESTIONS.find(q => q.id === 'f1Cool'), ctx()).length, 6, 'no kind yet: every way');
   const ids = n => shownQuestions({ ...startAnswers(ctx()), vesselCount: '1', fermentorCount: n }, ctx()).map(q => q.id).filter(x => /^f\d(Cool|Type)$|^fermentorCount$/.test(x));
   assert.deepEqual(ids('3'), ['fermentorCount', 'f1Type', 'f1Cool', 'f2Type', 'f2Cool', 'f3Type', 'f3Cool']);
   assert.equal(ids('9').length, 19);
-  assert.deepEqual(m.FERMENTOR_TYPES.map(([, w]) => w), ['Plastic Bucket', 'Conical', 'Unitank', 'Stainless Bucket', 'Glass Carboy', 'Plastic Carboy', 'Corny Keg',
+  assert.deepEqual(m.FERMENTOR_TYPES.map(([, w]) => w), ['Conical', 'Unitank', 'Stainless Bucket', 'Glass Carboy', 'Plastic Carboy', 'Corny Keg',
     'Stainless Conical Bucket', 'Plastic Pressure Conical', 'Plastic Pressure Fermentor', 'Ceramic Crock', 'Plastic Jug with Tap', 'Plastic Drum', 'Tall Plastic Bucket with Tap and Airlock', 'Plastic Bucket with Tap']);
   for (const [k] of m.FERMENTOR_TYPES) assert.ok(m.FERMENTOR_PICS[k], k + ': its picture');
   // "add a second row (I know this violates the rule but here it makes sense)": 8 on the first line, the rest on a second
   const ft = SETUP_QUESTIONS.find(q => q.id === 'f1Type');
-  assert.ok(asTicks(ft, ctx()) && ft.tickRow === 8 && ft.tickMax === 15);
+  assert.ok(asTicks(ft, ctx()) && ft.tickRow === 7 && ft.tickMax === 14);
   assert.ok(!m.FERMENTOR_TYPES.some(([k]) => k === 'other'), 'no Other: tick the one most like it');
   assert.match(fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), /q\.tickRow && ch\.length > q\.tickRow \? \[ch\.slice\(0, q\.tickRow\), ch\.slice\(q\.tickRow\)\]/);
   for (const v of ['1', '2', '3']) { const all = shownQuestions({ ...startAnswers(ctx()), vesselCount: v, fermentorCount: '1' }, ctx()).map(q => q.id);
@@ -428,7 +428,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   const f2 = SETUP_QUESTIONS.find(q => q.id === 'f2Cool');
   assert.ok(asTicks(f2, ctx()));
   assert.equal(headOf(f2, { fermentorCount: '4' }), 'Cold Side: Fermentor 2 of 4');
-  const a = { ...startAnswers(ctx()), vesselCount: '1', fermentorCount: ' 2 ', f1Cool: 'glycoljacket', f1Type: 'conical', f2Cool: 'chamber', f2Type: 'glasscarboy', f3Type: 'bucket' };
+  const a = { ...startAnswers(ctx()), vesselCount: '1', fermentorCount: ' 2 ', f1Cool: 'glycoljacket', f1Type: 'conical', f2Cool: 'chamber', f2Type: 'glasscarboy', f3Type: 'buckettap' };
   const out = setupSave(a, ctx(), undefined, new Set(shownQuestions(a, ctx()).map(q => q.id)), true).brewDefaults;
   assert.equal(out.fermentorCount, '2');
   assert.deepEqual(out.breweryBuild.fermentors, [{ n: 1, cool: 'glycoljacket', type: 'conical' }, { n: 2, cool: 'chamber', type: 'glasscarboy' }]);
