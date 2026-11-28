@@ -42,7 +42,18 @@ Quand **Gas Burner** est choisi, un grand avertissement rouge s'affiche :
 > climatisation. Consultez un électricien, un plombier ou un professionnel du chauffage et de la climatisation agréé.
 
 Appuyez sur **🔨 Build**. Une vanne manuelle sur la Sortie, l'Entrée tangentielle ou le Retour de rinçage est posée tout de suite, ainsi
-que le **Sight Glass**, debout entre les deux IP de l'indicateur de niveau.
+que le **Sight Glass**, debout entre les deux IP de l'indicateur de niveau. Les deux IP sur lesquelles il se tient s'affichent comme reliées (vert).
+
+Un interrupteur **Level or Float** et un **Volume Sensor** ont chacun leur propre image sur la cuve. Le Volume Sensor ferme son ouverture.
+
+### Le premier regard {#the-first-look}
+
+La première fois que vous construisez une cuve, une fenêtre la montre avant le 🔨 Build Tab :
+
+1. **As Built** : l'aspect de votre cuve le jour du brassage, avec quelques tuyaux d'exemple pour imaginer le résultat final.
+2. **Build et Built**, côte à côte : à gauche chaque IP en cercle rouge numéroté (en pointillé à l'arrière) avec la liste dessous ; à droite la cuve telle que construite, sans tuyaux d'exemple.
+
+**Next ▶** continue ; **◀ Back** revient à la première image. Elle est dessinée à partir de vos réponses : rien ne change sur le Tab.
 
 ### 🔌 Interface, ports et noms {#interface-ports-and-names}
 

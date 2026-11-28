@@ -7739,9 +7739,20 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    fitting but closed"): the Outlet's and the Tangential Inlet's valve list ends with **End Cap (closed)**, and each Additional IP is
    **Open** or closed with an **End Cap**. The End Cap is put on its IP at once (the fitting is there, closed); the Vessel Builder
    panel says "closed with an End Cap".
+10. **The first look** (OakBarn Brewery, 2026-11-28: "we would want to show this the first time in as Built rather than this as it is
+   too busy as User's first intro. Need the Non Building first"; "and maybe even connect some pipes or hoses so they can envision the
+   end product; on the next screen we could have the Build Picture and the Built Picture (no extra fantasy pipe) side by side"): the
+   first time a vessel is built in a browser, right after 🔨 Build and before the Interface pop-up, a pop-up shows the vessel **as
+   Built** (as on Brew Day) with a few sample pipes, then **Build and Built** side by side: the IPs numbered with their list, and the
+   vessel as Built with no sample pipes. Drawn from the answers; nothing on the Tab changes.
+11. **Own pictures** (2026-11-28: "Float needs its own Skynet Picture as well as a Volume Sensor"; "Sight glass when installed should
+   have IP like the Small Circles"): a Level or Float switch and a Volume Sensor each have a Skynet picture (face on, and from the
+   side on a side IP; pictures 256 to 259); the Volume Sensor closes its opening. The two IPs a Sight Glass stands on show joined
+   (the green circle).
 
 ## Change log
 
+- 2026-11-28: Rule 19.13 items 10 (the first look: as Built with sample pipes, then Build and Built side by side) and 11 (Float and Volume Sensor pictures 256-259; Sight Glass IPs joined) added. Help 166.
 - 2026-11-28: Rule 19.13 item 9 added: End Cap on the Outlet, the Tangential Inlet or an Additional IP. Rule 2.75 changed: IP Placements page before each vessel's parts and The IPs of Vessel n (a numbered drawing, ↺ Redo back to the parts) after them; End Cap (closed fitting) is a part. Help 166, Help 248.
 - 2026-11-28: Rule 2.75 changed: the Interface step right after the Brewery (7 steps); first question No Automation / New to IoT Arduino / Know IoT Brewery not Wired / Brewery Wired, each its own branch (Read Me, Plan, How many Interfaces 1 to 9). Help 248, Help 155. Peltier offered for every kind of fermentor. Bottom Heater added; the Heating Element's place asked with an Internal Electric Element.
 - 2026-11-27: Rule 2.75 changed: Size of your Vessel (Inside Diameter and Height, Purported Volume, Dead Space, top of the element with the Safe Element Volume worked out plus 1 in) after the vessel for every way to heat one vessel. Help 248.

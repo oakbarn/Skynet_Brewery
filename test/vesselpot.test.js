@@ -61,7 +61,7 @@ console.log('vesselpot ok');
 // "and Suggest Name"): every part needing a Port, then the parts made built in, with their Suggested Names (applyVParts)
 {
   const app = fs.readFileSync('public/app.js', 'utf8');
-  assert.ok(app.includes('setTimeout(() => potPortsDlg(g), 0);'), 'the pop-up opens after Build');
+  assert.ok(app.includes('await potFirstLook(w); potPortsDlg(g); }, 0);'), 'the pop-up opens after Build (after the first look)');
   assert.ok(app.includes("const POT_PORT_KINDS = ['probe', 'thermowell', 'element', 'float'];"));
   assert.ok(app.includes('applyVParts(g, vp, g.workspace, g.label || \'Vessel\');'), 'made with Suggested Names');
   assert.ok(app.includes("if (!want.length || !devs.length) return false;"), 'no Interface yet: nothing asked, set later');
@@ -85,3 +85,10 @@ console.log('vessel pot: End Cap ok');
     assert.match(svg, /^<svg /); assert.ok(!/#fff\b|white/i.test(svg), f + ': no pure white'); }
   assert.match(src, /const ipSight = g =>/); assert.match(src, /ipJoined\(g\.id\) \|\| ipSight\(g\)/); }
 console.log('vessel pot: Float and Volume Sensor pictures ok');
+
+// 2026-11-28: the first look, as Built with sample pipes then Build and Built side by side, the first time only
+{ const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(src, /async function potFirstLook\(w\)/); assert.match(src, /await potFirstLook\(w\); potPortsDlg\(g\)/);
+  assert.match(src, /potLook\(w, 'pipes', 260\)/); assert.match(src, /potLook\(w, 'build'\)/); assert.match(src, /potLook\(w, 'built'\)/);
+  assert.match(src, /localStorage\.getItem\(POT_LOOK_KEY\)/); }
+console.log('vessel pot: first look ok');

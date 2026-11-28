@@ -1740,6 +1740,8 @@
  "Go back to the parts and add or move one": "Revenir aux pièces pour en ajouter ou en déplacer une",
  "Volume Sensor": "Capteur de volume",
  "{0}: a Volume (pressure) Sensor": "{0} : un capteur de volume (pression)",
+ "Sight Glass": "Sight Glass (voyant de niveau)",
+ "{0}: End Cap": "{0} : End Cap (bouchon)",
  "Only for one vessel: what heats it. The Setup Interview asks it after Number of Hot Side vessels 1.": "Seulement pour une cuve : ce qui la chauffe. Le Setup Interview la demande après Number of Hot Side vessels 1.",
  "Manual: turned by hand; a Process shows a pop-up and waits for Done. Motorized: switched by its Port. The number is the one shown on the valve in Edit layout.": "Manual : tournée à la main ; un Process affiche une fenêtre et attend Done. Motorized : commutée par son Port. Le numéro est celui affiché sur la vanne dans Edit layout.",
  "The free pins on the Interface. Two valves can't share a Port. Once saved it is greyed out (it is wiring).": "Les broches libres de l'Interface. Deux vannes ne peuvent pas partager un Port. Une fois enregistré il est grisé (c'est du câblage).",

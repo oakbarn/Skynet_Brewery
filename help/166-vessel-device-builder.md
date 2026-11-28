@@ -41,7 +41,18 @@ When **Gas Burner** is picked, a big red warning shows:
 > Brewery and Skynet are not Electricians, Plumbers or HVAC experts. Consult a Licensed Electrician, Plumber or HVAC professional.
 
 Press **🔨 Build**. A Manual Valve on the Outlet, the Tangential Inlet or the Sparge Return is put on at once, and so is the
-**Sight Glass**, standing between the two Sight Gauge IPs.
+**Sight Glass**, standing between the two Sight Gauge IPs. The two IPs it stands on show joined (green).
+
+A **Level or Float** switch and a **Volume Sensor** each have their own picture on the vessel. The Volume Sensor closes its opening.
+
+### The first look
+
+The first time you build a vessel, a pop-up shows it before the 🔨 Build Tab:
+
+1. **As Built**: how your vessel will look on Brew Day, with a few sample pipes so you can picture the end result.
+2. **Build and Built**, side by side: on the left each IP as a numbered red circle (dashed is on the Back) with the list under it; on the right the vessel as Built, with no sample pipes.
+
+**Next ▶** goes on; **◀ Back** goes to the first picture. It is drawn from your answers: nothing on the Tab changes.
 
 ### 🔌 Interface, Ports and Names
 

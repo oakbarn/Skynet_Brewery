@@ -9037,7 +9037,7 @@ function potBuild(t, w) {
     sel = { kind: 'gfx', id: g.id };
     renderTabs(); renderWs();
     toast(`${g.label} is on the 🔨 Build Tab. Finish it with the Vessel Builder beside it.`, false, 8000);
-    setTimeout(() => potPortsDlg(g), 0);      // then its Interface, Ports and Names (a second pop-up)
+    setTimeout(async () => { await potFirstLook(w); potPortsDlg(g); }, 0);      // the first time: the vessel As Built first; then its Interface, Ports and Names (a second pop-up)
     return true;
   } catch (err) {
     Object.assign(draft, keep); wsName = keepWs; sel = null; renderTabs(); renderWs();
@@ -9061,6 +9061,62 @@ function potSightGlass(g, w) {
 function potEndCap(g, k) {
   const ip = vbIpOf(g, k), t = tplOf('fitting', 'End_Cap'); if (!ip || !t) return;
   const c = placeTabFitting(t, g.workspace, tcName(t, draft.graphics), null); c.labelVisible = false; capOnto(c, ip);
+}
+// ---- The first look (OakBarn Brewery, 2026-11-28: "we would want to show this the first time in as Built rather than this as it is too
+// busy as User's first intro. Need the Non Building first"; "and maybe even connect some pipes or hoses so they can envision the end
+// product; on the next screen we could have the Build Picture and the Built Picture (no extra fantasy pipe) side by side"). The first
+// time a vessel is built in this browser, right after 🔨 Build: screen 1 the vessel As Built with sample pipes, screen 2 the Build
+// picture (its IPs) and the Built picture side by side. Drawn from the answers, not from the Tab, so nothing on the Tab changes.
+const POT_LOOK_KEY = 'skn_potFirstLook';
+// one picture of the pot: mode 'built' (as on Brew Day), 'pipes' (built, with sample pipes) or 'build' (its IPs, as on the Build Tab)
+function potLook(w, mode, PW = 240) {
+  const PH = Math.round(PW * potAspect(w)), M = mode === 'pipes' ? 70 : 24, box = h('div', { class: 'potLook', style: `position:relative;width:${PW + 2 * M}px;height:${PH + M + 24}px` });
+  const pot = h('div', { style: `position:absolute;left:${M}px;top:12px;width:${PW}px;height:${PH}px;background:url("data:image/svg+xml,${encodeURIComponent(potSvg(w))}") center/100% 100% no-repeat` });
+  box.append(pot);
+  const spots = potSpots(w), X = p => M + p.x * PW, Y = p => 12 + p.y * PH;
+  const pic = (src, x, y, ww, hh, tip) => box.append(h('div', { title: tip, style: `position:absolute;left:${x - ww / 2}px;top:${y - hh / 2}px;width:${ww}px;height:${hh}px;background:url("${media(src)}") center/contain no-repeat` }));
+  const bar = (x1, y1, x2, y2) => { const v = x1 === x2, t = 10; box.prepend(h('div', { class: 'potLookPipe', style: `position:absolute;left:${Math.min(x1, x2) - (v ? t / 2 : 0)}px;top:${Math.min(y1, y2) - (v ? 0 : t / 2)}px;width:${v ? t : Math.abs(x2 - x1)}px;height:${v ? Math.abs(y2 - y1) : t}px` })); };
+  if (mode === 'build') {
+    spots.forEach((p, i) => box.append(h('div', { class: 'potLookIp', title: p.name, style: `left:${X(p) - 6}px;top:${Y(p) - 6}px${p.back ? ';border-style:dashed' : ''}` }),
+      h('div', { class: 'potLookNum', style: `left:${X(p) + (p.x > 0.7 ? -22 : 9)}px;top:${Y(p) - 9}px` }, String(i + 1))));
+    return box;
+  }
+  const top = spots.find(p => p.key === 'sightTop'), bot = spots.find(p => p.key === 'sightBottom');
+  if (top && bot) box.append(h('div', { class: 'potLookSight', title: 'Sight Glass', style: `left:${X(top) - 4}px;top:${Y(top)}px;height:${Y(bot) - Y(top)}px` }));
+  for (const p of spots) {
+    const x = X(p), y = Y(p);
+    if (p.part === 'probe' || p.part === 'gauge') pic(VP_PICS.front, x, y, 26, 26, p.name);
+    else if (p.part === 'float') pic(VP_PICS.floatF, x, y, 26, 26, p.name);
+    else if (p.part === 'volSensor') pic(VP_PICS.volF, x, y, 26, 26, p.name);
+    else if (p.part === 'element') pic(VP_PICS.element, x, y, 44, 21, p.name);
+    else if (p.part === 'outlet' || p.part === 'tangential') {
+      const v = w[p.part + 'Valve'];
+      if (mode === 'pipes' && v !== 'endcap') { if (p.part === 'outlet') bar(x, y, x, PH + M + 12); else bar(x, y, p.x < 0.5 ? 0 : PW + 2 * M, y); }
+      if (v === 'endcap') box.append(h('div', { class: 'potLookCap', title: `${p.name}: End Cap`, style: `left:${x - 8}px;top:${y - 8}px` }));
+      else pic(POT_MV[v] || VP_PICS.valveF, x, y, 30, 30, p.name);
+    } else if (p.part === 'sparge' && mode === 'pipes') bar(x, y, p.x < 0.5 ? 0 : PW + 2 * M, y);
+  }
+  return box;
+}
+async function potFirstLook(w) {
+  try { if (localStorage.getItem(POT_LOOK_KEY)) return; } catch { /* no browser storage: show it */ }
+  for (let page = 0; page < 2;) {
+    const r = await new Promise(res => {
+      const p = h('dialog', { class: 'miniDlg potFirst', 'data-nomenu': '' }), end = v => { p.close(); p.remove(); res(v); };
+      const pics = page === 0 ? h('div', { class: 'potLookRow' }, potLook(w, 'pipes', 260))
+        : h('div', { class: 'potLookRow' }, h('figure', {}, potLook(w, 'build'), h('figcaption', {}, 'Build: the IPs, as on the 🔨 Build Tab'), h('ol', { class: 'potLookList' }, ...potSpots(w).map(p => h('li', {}, p.name + (p.back ? ' (Back)' : ''))))), h('figure', {}, potLook(w, 'built'), h('figcaption', {}, 'Built: as it looks on Brew Day')));
+      p.append(h('div', { class: 'bar' }, h('b', {}, page === 0 ? `${w.label || 'Your vessel'}: as Built` : `${w.label || 'Your vessel'}: Build and Built`), h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' },
+        ...(page ? [h('button', { type: 'button', onclick: () => end('back') }, '◀ Back')] : []),
+        h('button', { type: 'button', class: 'primary', onclick: () => end('next') }, 'Next ▶'),
+        h('button', { type: 'button', class: 'boxX', title: 'Close', 'aria-label': 'Close', onclick: () => end('close') }, '✕'))),
+        h('p', { class: 'muted' }, page === 0 ? 'This is how your vessel will look on Brew Day. The pipes are only a sample of what you might join to it.'
+          : 'The same vessel two ways. Build shows each IP (a red circle; dashed is on the Back), where pipes, hoses and parts join. Built is how it looks on Brew Day. Next ▶ goes on to the 🔨 Build Tab.'), pics);
+      p.addEventListener('cancel', ev => { ev.preventDefault(); end('close'); });
+      p._btnOrder = true; document.body.append(p); p.showModal();
+    });
+    if (r === 'back') page--; else if (r === 'next') page++; else break;
+  }
+  try { localStorage.setItem(POT_LOOK_KEY, '1'); } catch { /* no browser storage: it shows again next time */ }
 }
 // what the Stainless Pot's answers asked for that is bundled on in the next update (its IP is there already)
 function potLater(g) {
