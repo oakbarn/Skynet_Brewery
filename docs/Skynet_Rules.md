@@ -1930,7 +1930,9 @@ answers and changes nothing until **✔ Finish**.
 - **CHANGED 2026-11-28, one Brewery page** (OakBarn Brewery: "Make into one Dialog and change the entry field"): a branch with
   `join: true` has no page of its own; its words and what it asks are on its first question's page (the Brewery words, then
   **Number of Hot Side Vessels**). **Skip** there skips the whole step; **◀ Back** goes past it. A number answer is a small box beside
-  the question: digits only, no up and down arrows.
+  the question: digits only, no up and down arrows. A row with `pair` asks the next row on its own page (the Airport, then the
+  Elevation with **Test** beside its box: his "1st Other Default" picture), so **Other Defaults** is one page too; when every
+  question of the step is on the page, its list is left out.
 - **CHANGED 2026-11-28, where the element is** (OakBarn Brewery: "Still missing where on vessel"): ticking **Internal Electric
   Element** (one vessel or each of two) shows **Where on the vessel?** under the Tick Boxes, a Drop Down of the 20 places (Rule 2.6). It
   is the Heating Element of that vessel's parts, so the parts question starts with it ticked there.
@@ -7795,6 +7797,8 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-11-28: Rule 2.75 changed: Size of Vessel boxes small, no arrows, 2 decimals (drawn to 1), hover help pictures of how to measure, Dead Space in gal or from the top (each changes the other); every question ends with Click to proceed: Next ▶. Help 248.
 - 2026-11-28: Rule 2.75 changed: a branch may share its page with its first question (join): the Brewery words and list, then Number of Hot Side Vessels on one page, Skip there skips the step; a number answer is a small box beside the question, digits only, no up and down arrows; Internal Electric Element asks Where on the vessel? under its Tick Boxes (the Heating Element of the parts). Help 248.
 - 2026-11-28: Rule 2.75 changed: no IP Placements page; his IP words head the parts page; new parts Additional Heating Element and Open Fitting (hole); no The IPs of Vessel n page; a 4th picture, on the Build Tab. Help 248.
+- 2026-11-28: Rule 2.75 changed: Other Defaults on one page (its words, the Airport, the Elevation with Test beside it); a row may `pair` the next row on its page. Help 248.
+- 2026-11-28: Rule 2.75 changed: no plain Plastic Bucket fermentor kind (crossed out on his picture; the white buckets with an airlock stay); fermentor rows 7 and 7; filled drawings for the first row, the two carboys drawn the same. Help 248.
 - 2026-11-28: Rule 19.13 items 10 (the first look: as Built with sample pipes, then Build and Built side by side) and 11 (Float and Volume Sensor pictures 256-259; Sight Glass IPs joined) added. Help 166.
 - 2026-11-28: Rule 19.13 item 9 added: End Cap on the Outlet, the Tangential Inlet or an Additional IP. Rule 2.75 changed: IP Placements page before each vessel's parts and The IPs of Vessel n (a numbered drawing, ↺ Redo back to the parts) after them; End Cap (closed fitting) is a part. Help 166, Help 248.
 - 2026-11-28: Rule 2.75 changed: the Interface step right after the Brewery (7 steps); first question No Automation / New to IoT Arduino / Know IoT Brewery not Wired / Brewery Wired, each its own branch (Read Me, Plan, How many Interfaces 1 to 9). Help 248, Help 155. Peltier offered for every kind of fermentor. Bottom Heater added; the Heating Element's place asked with an Internal Electric Element.

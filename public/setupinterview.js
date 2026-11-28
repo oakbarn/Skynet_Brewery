@@ -332,8 +332,8 @@ export const FERMENTOR_COOLS = [['none', 'Not Cooled'], ['chamber', 'Fermentatio
 // graphics"; "carboys can be glass or plastic and a Corny Keg is an option as I have fermented in them"). No shop or maker names.
 // [key, words, the ways it can be cooled ("Might ask Type first as that can limit how cooled"; "One option is always a Fermentation
 // Chamber")]
-export const FERMENTOR_TYPES = [['bucket', 'Plastic Bucket', ['none', 'chamber', 'peltier', 'icebath']],      // "Plastic Bucket: most people start there"
-  ['conical', 'Conical', ['none', 'chamber', 'peltier', 'glycolcoil', 'glycoljacket']],
+// no plain Plastic Bucket (OakBarn Brewery, 2026-11-28, crossed out on his picture): the white buckets with an airlock are its kinds
+export const FERMENTOR_TYPES = [['conical', 'Conical', ['none', 'chamber', 'peltier', 'glycolcoil', 'glycoljacket']],
   ['unitank', 'Unitank', ['none', 'chamber', 'peltier', 'glycolcoil', 'glycoljacket']],
   ['brewbucket', 'Stainless Bucket', ['none', 'chamber', 'peltier', 'icebath', 'glycolcoil']],
   ['glasscarboy', 'Glass Carboy', ['none', 'chamber', 'peltier', 'icebath']],
@@ -351,34 +351,36 @@ export const FERMENTOR_TYPES = [['bucket', 'Plastic Bucket', ['none', 'chamber',
   ['plasticdrum', 'Plastic Drum', ['none', 'chamber', 'peltier', 'icebath']],
   ['tallbucket', 'Tall Plastic Bucket with Tap and Airlock', ['none', 'chamber', 'peltier', 'icebath']],
   ['buckettap', 'Plastic Bucket with Tap', ['none', 'chamber', 'peltier', 'icebath']]];      // round jug, big screw cap with a carry handle      // 2026-11-27: "Ceramic Crock Fermentation Vessel"
-export const FERMENTOR_TYPE_ROW = 8;      // the first row has 8, the second row the rest
+export const FERMENTOR_TYPE_ROW = 7;      // the first row has 7, the second row the rest
 // Peltier on every kind (OakBarn Brewery, 2026-11-28: "Missing Peltier on Fermenter Cooling Types")
 export const coolsFor = type => { const t = FERMENTOR_TYPES.find(([k]) => k === type); return t ? FERMENTOR_COOLS.filter(([k]) => t[2].includes(k)) : FERMENTOR_COOLS; };
 // the pictures over the Tick Boxes: simple drawings by Skynet (no shop pictures), colors from the page
 const P = (body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 90" width="60" height="90" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">${body}</svg>`;
+// colored pictures (his, 2026-11-28): their own colors, not the page's
+const C = (body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 90" width="60" height="90" fill="none" stroke-linejoin="round">${body}</svg>`;
 export const FERMENTOR_PICS = {
-  conical: P('<path d="M12 8h36v42l-18 22-18-22z"/><path d="M30 72v8M24 80h12M14 52l-6 30M46 52l6 30"/><path d="M12 8q18-6 36 0"/>'),
-  unitank: P('<path d="M12 10h36v44l-18 18-18-18z"/><path d="M12 10q18-7 36 0"/><path d="M12 18h36M12 28h36M12 38h36" stroke-dasharray="3 3"/><path d="M30 72v8M14 56l-6 26M46 56l6 26"/>'),
-  brewbucket: P('<path d="M14 14h32l-3 60H17z"/><path d="M12 14h36"/><path d="M14 14q16-10 32 0"/><circle cx="30" cy="62" r="3"/><path d="M33 62h6"/>'),
-  bucket: P('<path d="M13 24h34l-4 54H17z"/><path d="M11 18h38v6H11z"/><path d="M13 32h34M14 40h32"/><path d="M11 21q19-26 38 0"/><path d="M26 4h8" stroke-width="4"/>'),
-  crock: P('<path d="M14 22q-4 6-4 26t4 28q16 6 32 0 4-8 4-28t-4-26z"/><path d="M12 16h36v6H12z"/><path d="M24 10h12v6H24z"/><path d="M27 6h6v4h-6z"/><path d="M10 34h-4v12h4M50 34h4v12h-4"/><path d="M11 56h38" opacity=".5"/>'),
-  glasscarboy: P('<path d="M24 6h12v10q14 6 14 22v34q0 8-8 8H18q-8 0-8-8V38q0-16 14-22z"/><path d="M16 44h28" opacity=".5"/>'),
-  plasticcarboy: P('<path d="M25 6h10v8q12 4 12 16v44q0 6-6 6H19q-6 0-6-6V30q0-12 12-16z"/><path d="M13 40h34M13 52h34M13 64h34" stroke-dasharray="4 3"/><path d="M30 74v6M26 80h8"/>'),      // with a tap low on the front
-  corny: P('<path d="M20 16h20v60H20z"/><path d="M18 14h24v5H18zM18 73h24v5H18z"/><path d="M25 8h10v6H25z"/><path d="M22 14v-4M38 14v-4"/>'),
-  ssconical: P('<path d="M14 12h32v38l-16 16-16-16z"/><path d="M12 12h36"/><path d="M14 12q16-9 32 0"/><path d="M30 66v6M16 48l-4 32M44 48l4 32M12 70h36"/>'),
-  // 2026-11-27 ("plastic fermentors, 2 are" plastic pressure fermentors, "create line drawing similar"): the conical one on a ring stand
-  // with a round collection jar under the cone
-  pressureconical: P('<path d="M27 4h6v4h-6z"/><path d="M22 8h16q8 3 8 12v22l-12 14h-8L14 42V20q0-9 8-12z"/><path d="M30 56v4"/><circle cx="30" cy="66" r="6"/><path d="M12 42h36"/><path d="M14 42l-4 42M46 42l4 42M11 72h38"/>'),
-  // the rounder one: a tall capsule standing in a ring stand
-  pressurefermentor: P('<path d="M27 4h6v5h-6z"/><path d="M24 9h12q8 2 8 12v40q0 10-14 13-14-3-14-13V21q0-10 8-12z"/><path d="M16 60h28"/><path d="M18 64l-4 22M42 64l4 22M15 80h30"/>'),
-  // a round plastic jug with a big screw cap, a carry handle over it and a tap low on the front
-  plasticjug: P('<path d="M20 14h20v6H20z"/><path d="M18 14q0-10 12-10t12 10"/><path d="M20 20q-10 4-10 18v32q0 10 20 10t20-10V38q0-14-10-18"/><path d="M30 70v6M26 76h8"/>'),
-  // a tall plain drum with a lid, no handle
-  plasticdrum: P('<path d="M14 12h32v66q-16 5-32 0z"/><path d="M12 8h36v6H12z"/><path d="M14 30h32M14 58h32" opacity=".5"/>'),
-  // a tall bucket with an airlock in its lid and a tap low on the front
-  tallbucket: P('<path d="M16 18h28l-2 60H18z"/><path d="M14 14h32v5H14z"/><path d="M28 14V4h4v10"/><path d="M26 6h8"/><path d="M40 70h8v4"/>'),
-  // a bucket with a wire handle and a tap low on the front
-  buckettap: P('<path d="M13 28h34l-4 50H17z"/><path d="M11 22h38v6H11z"/><path d="M11 25q19-24 38 0"/><path d="M43 70h8v4"/>') };
+  conical: P('<path d="M12 8h36v42l-18 22-18-22z" fill="#c3c3c3"/><path d="M30 72v8M24 80h12M14 52l-6 30M46 52l6 30"/><path d="M12 8q18-6 36 0"/>'),
+  unitank: P('<path d="M12 10h36v44l-18 18-18-18z" fill="#c3c3c3"/><path d="M12 10q18-7 36 0"/><path d="M12 18h36M12 28h36M12 38h36" stroke-dasharray="3 3"/><path d="M30 72v8M14 56l-6 26M46 56l6 26"/>'),
+  brewbucket: P('<path d="M14 14h32l-3 60H17z" fill="#c3c3c3"/><path d="M12 14h36"/><path d="M14 14q16-10 32 0"/><circle cx="30" cy="62" r="3"/><path d="M33 62h6"/>'),
+  // his picture (OakBarn Brewery, 2026-11-28): the crock filled light, grey outline
+  crock: C('<path d="M10 34h-4v12h4M50 34h4v12h-4" stroke="#7f7f7f" stroke-width="2.5"/><path d="M14 22q-4 6-4 26t4 28q16 6 32 0 4-8 4-28t-4-26z" fill="#efefef" stroke="#7f7f7f" stroke-width="2.5"/><path d="M12 16h36v6H12z" fill="#efefef" stroke="#7f7f7f" stroke-width="2.5"/><path d="M24 10h12v6H24z" fill="#efefef" stroke="#7f7f7f" stroke-width="2.5"/><path d="M27 6h6v4h-6z" stroke="#7f7f7f" stroke-width="2.5"/>'),
+  // the carboys: his colored drawing, the same for both (OakBarn Brewery, 2026-11-28: "In the real world 5 feet away and they look the same")
+  glasscarboy: C('<path d="M25 6h10v9q14 5 14 20v38q0 9-9 9H20q-9 0-9-9V35q0-15 14-20z" fill="#262626" stroke="#7f7f7f" stroke-width="2.5"/><path d="M12.3 40h35.4v33q0 7.7-7.7 7.7H20q-7.7 0-7.7-7.7z" fill="#b97a57"/>'),
+  plasticcarboy: C('<path d="M25 6h10v9q14 5 14 20v38q0 9-9 9H20q-9 0-9-9V35q0-15 14-20z" fill="#262626" stroke="#7f7f7f" stroke-width="2.5"/><path d="M12.3 40h35.4v33q0 7.7-7.7 7.7H20q-7.7 0-7.7-7.7z" fill="#b97a57"/>'),
+  corny: P('<path d="M20 16h20v60H20z" fill="#c3c3c3"/><path d="M18 14h24v5H18zM18 73h24v5H18z"/><path d="M25 8h10v6H25z"/><path d="M22 14v-4M38 14v-4"/>'),
+  ssconical: P('<path d="M14 12h32v38l-16 16-16-16z" fill="#c3c3c3"/><path d="M12 12h36"/><path d="M14 12q16-9 32 0"/><path d="M30 66v6M16 48l-4 32M44 48l4 32M12 70h36"/>'),
+  // his colored drawing (OakBarn Brewery, 2026-11-28): the beer in it, light headspace, a ring under the cone, on a stand
+  pressureconical: C('<path d="M15 48l-4 38M45 48l4 38M12 78h36" stroke="#7f7f7f" stroke-width="2.5"/><circle cx="30" cy="67" r="5" stroke="#7f7f7f" stroke-width="2.5"/><path d="M14 18q0-9 16-9t16 9v30l-10 12h-12l-10-12z" fill="#b97a57" stroke="#7f7f7f" stroke-width="2.5"/><path d="M15.3 18q0-7.7 14.7-7.7t14.7 7.7v4H15.3z" fill="#dff3f9"/><path d="M14 48h32" stroke="#7f7f7f" stroke-width="2"/><path d="M26 4h8v5h-8z" stroke="#7f7f7f" stroke-width="2"/>'),
+  // his pictures (OakBarn Brewery, 2026-11-28): colored, the beer in it, on a stand with a ring
+  pressurefermentor: C('<defs><clipPath id="pfTop"><rect x="0" y="0" width="60" height="15"/></clipPath></defs><path d="M17 58l-4 28M43 58l4 28M15 80h30" stroke="#7f7f7f" stroke-width="2.5"/><path d="M19 56h22l3 22H16z" fill="#222"/><circle cx="30" cy="70" r="5" stroke="#7f7f7f" stroke-width="2"/><ellipse cx="30" cy="34" rx="19" ry="26" fill="#b97a57" stroke="#7f7f7f" stroke-width="2.5"/><ellipse cx="30" cy="34" rx="17.8" ry="24.8" fill="#dff3f9" clip-path="url(#pfTop)"/><path d="M26 4h8v4h-8z" stroke="#7f7f7f" stroke-width="2"/>'),
+  // the jug: a red cap, dark headspace, the beer and a white tap at the bottom
+  plasticjug: C('<path d="M20 8q0-5 10-5t10 5v3H20z" fill="#e8202a"/><path d="M19 11h22v8H19z" fill="#222" stroke="#7f7f7f" stroke-width="2"/><path d="M22 14h16" stroke="#7f7f7f" stroke-width="2"/><path d="M19 19q-7 3-7 12v44q0 6 6 6h24q6 0 6-6V31q0-9-7-12z" fill="#b97a57" stroke="#7f7f7f" stroke-width="2.5"/><path d="M13 31q0-9 7-11h20q7 2 7 11v3H13z" fill="#222"/><path d="M27 72h6M30 72v5M27 77h6" stroke="#fafafa" stroke-width="2"/>'),
+  // a tall drum with a grey lid, the beer in it and white headspace
+  plasticdrum: C('<path d="M15 14v64q0 6 6 6h18q6 0 6-6V14z" fill="#b97a57" stroke="#7f7f7f" stroke-width="3"/><path d="M16.5 15h27v13h-27z" fill="#fafafa"/><path d="M11 7h38v9H11z" fill="#5b5b5b" stroke="#7f7f7f" stroke-width="2"/><path d="M14 10h32" stroke="#444" stroke-width="2"/>'),
+  // a white bucket with an airlock in its lid
+  tallbucket: C('<rect x="25" y="4" width="10" height="13" fill="#99d9ea" stroke="#7f7f7f" stroke-width="1.5"/><path d="M28 13V8q2-2 4 0v5" stroke="#7f7f7f" stroke-width="1.2"/><path d="M30 17v8" stroke="#7f7f7f" stroke-width="1.5"/><path d="M11 30v46a19 5 0 0 0 38 0V30" fill="#fafafa" stroke="#7f7f7f" stroke-width="2"/><ellipse cx="30" cy="30" rx="19" ry="5" fill="#fafafa" stroke="#7f7f7f" stroke-width="2"/><path d="M11 76a19 5 0 0 1 38 0" stroke="#7f7f7f" stroke-width="1.5"/>'),
+  // a white bucket with an airlock in its lid and a tap at the bottom
+  buckettap: C('<rect x="25" y="4" width="10" height="13" fill="#99d9ea" stroke="#7f7f7f" stroke-width="1.5"/><path d="M28 13V8q2-2 4 0v5" stroke="#7f7f7f" stroke-width="1.2"/><path d="M30 17v8" stroke="#7f7f7f" stroke-width="1.5"/><path d="M11 30v44a19 5 0 0 0 38 0V30" fill="#fafafa" stroke="#7f7f7f" stroke-width="2"/><ellipse cx="30" cy="30" rx="19" ry="5" fill="#fafafa" stroke="#7f7f7f" stroke-width="2"/><path d="M28 80h7v7" stroke="#7f7f7f" stroke-width="3"/>') };
 const upTo = n => Array.from({ length: FERMENTORS_MAX - n + 1 }, (_, i) => String(n + i));      // fermentor n shows when there are n or more
 // for each fermentor: what kind first ("Might ask Type first as that can limit how cooled"), then how it is cooled (only the ways that
 // fit that kind)
@@ -651,7 +653,8 @@ export const SETUP_QUESTIONS = [
 
   // ---- 5 Other Defaults: the catch all (Panel Update 17: "Opens a catch all"; items 3 and 4, Airport and Elevation: "Needs to be later
   // as you can Skip")
-  { id: '_other', step: 'Other Defaults', kind: 'branch', save: 'none',
+  // one page with its first questions (OakBarn Brewery, 2026-11-28, his "1st Other Default" picture): join: true
+  { id: '_other', step: 'Other Defaults', kind: 'branch', save: 'none', join: true,
     ask: 'Other Defaults',
     why: 'The rest of the Skynet settings this interview asks about. Next ▶ starts them. Skip keeps Skynet\'s own answers for all of them; every one is on ☰ Menu > Default settings.' },
   { id: 'breweryName', step: 'Other Defaults', kind: 'text', save: 'defaults',
@@ -659,7 +662,8 @@ export const SETUP_QUESTIONS = [
     why: 'It shows at the top of every Tab. A Patron perk (Rule 12.4).',
     show: (a, ctx) => !!ctx.patron,
     start: ctx => ctx.defaults?.breweryName || '' },
-  { id: 'airport', step: 'Other Defaults', kind: 'text', save: 'boil',
+  // pair: the Elevation is asked on the Airport's page, with Test beside it (his picture)
+  { id: 'airport', step: 'Other Defaults', kind: 'text', save: 'boil', pair: 'elevation', box: 'code',
     ask: 'Your nearest airport (its ICAO code, for example KDFW)?',
     why: 'Skynet reads the air pressure from the airport\'s weather report to work out the temperature water boils at for you (skn_Boil_Temp). Leave it empty and Skynet uses standard air at your Elevation.',
     start: ctx => ctx.boil?.airport || '' },
@@ -730,6 +734,8 @@ export const whenOk = (q, a) => !q.when || Object.entries(q.when).every(([k, v])
 // now"); it stays on Default settings, and comes back when its held is taken off
 // a branch with join: true shares its page with the first question of its step (its words, then the question)
 export const joinedBranch = (qs, i) => { const b = qs[i - 1], q = qs[i]; return b && q && b.kind === 'branch' && b.join && q.kind !== 'branch' && b.step === q.step ? b : null; };
+// a row asked on the page of the row before it (that row's pair): it has no page of its own
+export const pairedRow = (qs, i) => { const b = qs[i - 1], q = qs[i]; return b && q && b.pair === q.id ? b : null; };
 // a whole number typed in a number box: digits only
 export const numTyped = t => String(t ?? '').replace(/[^0-9]/g, '').slice(0, 3);
 export const shownQuestions = (a, ctx, list = SETUP_QUESTIONS) => list.filter(q => !q.held && whenOk(q, a) && (!q.show || q.show(a, ctx)));
