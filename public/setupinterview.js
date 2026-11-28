@@ -236,9 +236,11 @@ export function ipLayoutSvg(parts = {}) {
   out.push(`<text x="${x0 + W + 50}" y="${y0 + Hh}" font-size="12" fill="currentColor" fill-opacity="0.75">Solid: on the Front. Dashed: on the Back.</text>`);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${x0 + W + 420} ${y0 + Hh + 40}" width="100%" style="max-width:760px" role="img" aria-label="The IPs of your vessel">${out.join('')}</svg>`;
 }
-// the rows of vessel n of count: How heated, Used for, Parts, the vessel, its size
-export function vesselRows(n, count) {
-  const v = `v${n}`, when = { vesselCount: String(count) }, of = `Vessel ${n} of ${count}`, D = (ctx, k) => ctx.defaults?.[v + k];
+// the rows of vessel n: How heated, Used for, Parts, its size, the pictures. Asked when there are n or more vessels (2 to 6), each in the
+// Vessel 1 format (OakBarn Brewery, 2026-11-28: "Vessel 2 follows vessel 1 format"; "Build the Interview for all vessels")
+export function vesselRows(n) {
+  const v = `v${n}`, when = { vesselCount: Array.from({ length: VESSELS_MAX - Math.max(2, n) + 1 }, (_, i) => String(Math.max(2, n) + i)) };
+  const of = a => `Vessel ${n} of ${vesselCountOf(a?.vesselCount) ?? n}`, D = (ctx, k) => ctx.defaults?.[v + k];
   const ok = (list, x) => list.some(([k]) => k === x) ? x : '';
   return [
     { id: v + 'Heat', step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head: of,
@@ -319,7 +321,9 @@ export function interviewPot(a, v) {
   if (p.endcap) { const k = p.endcap; w.extras = { ...(w.extras || {}), [k]: 'TC 1.5' }; w.extraCaps = { [k]: true }; }
   return w;
 }
-export const TWO_VESSEL_ROWS = [...vesselRows(1, 2), ...vesselRows(2, 2)];
+// every vessel of 2 to 6, Vessel 1 first
+export const VESSEL_NUMS = Array.from({ length: VESSELS_MAX }, (_, i) => i + 1);
+export const ALL_VESSEL_ROWS = VESSEL_NUMS.flatMap(n => vesselRows(n));
 // ---- The Cold Side (OakBarn Brewery, 2026-11-27: "next PR Cold side, and Change to 9 Fermentors as the Manifolds are easier on the
 // cold side"; "How cooled or Not. One Option is always a Fermentation Chamber for cooling. Peltier is another option for cooling,
 // Manual Ice Bath also, Glycol"): Number of Fermentors, 1 to 9, then How is it cooled? for each fermentor
@@ -582,8 +586,8 @@ export const SETUP_QUESTIONS = [
     (ctx, a) => ctx.defaults?.vesselParts ? partsClean(ctx.defaults.vesselParts)
       : Object.fromEntries((ONE_VESSEL_HEATS[a?.vesselHeat]?.adds || []).filter(k => PART_SPOT[k] && (k !== 'element' || a?.vesselHeat === 'element')).map(k => [k, PART_SPOT[k]])),
     ctx => ctx.defaults?.vesselSize, a => !SIMPLE_HEATS.includes(a?.vesselHeat) || a?.vesselPot === 'build'),
-  // two vessels: the same questions for Vessel 1, then Vessel 2
-  ...TWO_VESSEL_ROWS,
+  // 2 to 6 vessels: the same questions for Vessel 1, then Vessel 2, and on to the last one
+  ...ALL_VESSEL_ROWS,
   // the Cold Side: for every Brewer Type, after the Hot Side
   { id: 'fermentorCount', step: 'Brewery', kind: 'num', save: 'defaults', min: FERMENTORS_MIN, max: FERMENTORS_MAX,
     head: 'Cold Side: Number of Fermentors',
@@ -813,9 +817,9 @@ export function breweryBuildOf(d, list = SETUP_QUESTIONS) {
   }
   const ad = String(vesselCountOf(d.vesselCount)) === '1' && ONE_VESSEL_HEATS[d.vesselHeat]?.adds;
   if (ad) b.adds = [...ad];      // the burner and igniter, or the element and probe, for the end build
-  // two vessels: each one together (how heated, used for, parts, its size, and what its heat adds), for the end build
+  // 2 to 6 vessels: each one together (how heated, used for, parts, its size, and what its heat adds), for the end build
   const n = vesselCountOf(d.vesselCount);
-  if (n === 2) b.vessels = [1, 2].map(i => { const v = `v${i}`, o = { n: i };
+  if (n >= 2) b.vessels = VESSEL_NUMS.slice(0, n).map(i => { const v = `v${i}`, o = { n: i };
     for (const [k, w] of [['Heat', 'heat'], ['Use', 'use'], ['Parts', 'parts'], ['Size', 'size']]) if (d[v + k] !== undefined && d[v + k] !== '' && d[v + k] !== null) o[w] = d[v + k];
     const add = ONE_VESSEL_HEATS[o.heat]?.adds; if (add) o.adds = [...add];
     return o; });

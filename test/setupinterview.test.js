@@ -90,7 +90,7 @@ assert.equal(answerWords(SETUP_QUESTIONS.find(q => q.id === 'vesselCount'), '2',
 // held (2026-11-27: "Leave the brewery interview to the one question for now"): Brewery asks only Number of Vessels; ALL is the list with
 // nothing held, for the branching tests below
 const ALL = SETUP_QUESTIONS.map(q => ({ ...q, held: false }));
-assert.deepEqual(shownQuestions({ ...a, vesselCount: '3', pipedManifold: true }, ctx()).filter(q => q.step === 'Brewery').map(q => q.id), ['_brewery', 'vesselCount', 'fermentorCount']);      // 3 or more: the Hot Side is next to come; the Cold Side is asked
+assert.deepEqual(shownQuestions({ ...a, vesselCount: '3', pipedManifold: true }, ctx()).filter(q => q.step === 'Brewery' && !/^v\d/.test(q.id)).map(q => q.id), ['_brewery', 'vesselCount', 'fermentorCount']);      // 3 or more: each vessel (below), then the Cold Side
 // Number of Vessels: the first Brewery question (after the branch page), for every Brewer Type, as Tick Boxes (2026-11-27)
 { const vc = SETUP_QUESTIONS.find(q => q.id === 'vesselCount'), firstB = SETUP_QUESTIONS.find(q => q.step === 'Brewery' && q.kind !== 'branch');
   assert.ok(firstB === vc && !vc.show && !vc.when);
@@ -136,14 +136,16 @@ assert.equal(nextOpen(qs0, new Set()), 0);
 const g3 = new Set(['units', 'brewerType']);
 assert.equal(qs0[nextOpen(qs0, g3)].id, '_brewery', 'steps 1 and 2 green: it opens on the Brewery branch page');
 assert.ok(stepGreen('Units', qs0, g3) && !stepGreen('Brewery', qs0, g3));
-const gB = new Set([...g3, 'vesselCount', 'recirculate', 'allGrainPlus', 'pipedManifold', 'fermentorCount']);
+const vIds = qs0.filter(q => /^v\d/.test(q.id)).map(q => q.id);      // each vessel's questions (3 vessels here)
+assert.equal(vIds.length, 24);
+const gB = new Set([...g3, 'vesselCount', ...vIds, 'recirculate', 'allGrainPlus', 'pipedManifold', 'fermentorCount']);
 assert.ok(isGreen(qs0.find(q => q.id === '_brewery'), qs0, gB) && stepGreen('Brewery', qs0, gB));
 assert.equal(qs0[nextOpen(qs0, gB)].id, 'automation', 'then the Interface step');
 assert.equal(qs0[nextOpen(qs0, new Set([...gB, 'automation']))].id, '_other');
 assert.equal(nextOpen(qs0, new Set(qs0.map(q => q.id))), qs0.length, 'all green: Done');
 // saved and read back; an older finished install counts what it saved
 const saved = setupSave(a, ctx(), ALL, gB).brewDefaults;
-assert.deepEqual(saved.setupAnswered, ['units', 'brewerType', 'vesselCount', 'fermentorCount', 'recirculate', 'allGrainPlus', 'pipedManifold']);
+assert.deepEqual(saved.setupAnswered.filter(x => !/^v\d/.test(x)), ['units', 'brewerType', 'vesselCount', 'fermentorCount', 'recirculate', 'allGrainPlus', 'pipedManifold']);
 assert.deepEqual([...answeredAtStart(ctx({ defaults: saved }))], saved.setupAnswered);
 assert.ok(answeredAtStart(ctx({ defaults: { setupDone: true, units: 'US', brewerType: 'allgrain', batchL: 20 } })).has('batch'));
 // Close: red until steps 1 and 2 are green, then the blue words
@@ -346,7 +348,17 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   const a0 = { ...startAnswers(ctx()), vesselCount: '2' };
   const ids = shownQuestions(a0, ctx()).filter(q => q.step === 'Brewery').map(q => q.id);
   assert.deepEqual(ids, ['_brewery', 'vesselCount', 'v1Heat', 'v1Use', 'v1Parts', 'v1Size', 'v1Built', 'v1Explained', 'v1Final', 'v1BuildTab', 'v2Heat', 'v2Use', 'v2Parts', 'v2Size', 'v2Built', 'v2Explained', 'v2Final', 'v2BuildTab', 'fermentorCount']);
-  for (const n of ['1', '3']) assert.ok(!shownQuestions({ ...a0, vesselCount: n }, ctx()).some(q => q.id.startsWith('v1')), `${n} vessels: not the two vessel rows`);
+  assert.ok(!shownQuestions({ ...a0, vesselCount: '1' }, ctx()).some(q => q.id.startsWith('v1')), '1 vessel: not the vessel rows');
+  // every vessel in the Vessel 1 format (2026-11-28: "Build the Interview for all vessels"): 3 to 6 vessels, each with its heading
+  for (const c of [3, 4, 5, 6]) {
+    const a3 = { ...a0, vesselCount: String(c) }, got = shownQuestions(a3, ctx()).filter(q => q.step === 'Brewery').map(q => q.id);
+    assert.deepEqual(got.filter(x => /^v\d/.test(x)), Array.from({ length: c }, (_, i) => ['Heat', 'Use', 'Parts', 'Size', 'Built', 'Explained', 'Final', 'BuildTab'].map(k => `v${i + 1}${k}`)).flat(), `${c} vessels`);
+    assert.equal(headOf(SETUP_QUESTIONS.find(q => q.id === `v${c}Heat`), a3), `Vessel ${c} of ${c}`);
+    assert.equal(headOf(SETUP_QUESTIONS.find(q => q.id === 'v1Final'), a3), `Vessel 1 of ${c}`);
+  }
+  assert.ok(!shownQuestions({ ...a0, vesselCount: '3' }, ctx()).some(q => q.id.startsWith('v4')), '3 vessels: no Vessel 4');
+  { const b = breweryBuildOf({ vesselCount: '5', v5Heat: 'gasburner', v5Use: 'bk', v4Size: { diameter: 16, vheight: 18 }, v6Heat: 'element' });
+    assert.deepEqual(b.vessels.map(v => v.n), [1, 2, 3, 4, 5]); assert.deepEqual(b.vessels[4], { n: 5, heat: 'gasburner', use: 'bk', adds: ['burner', 'igniter'] }); assert.deepEqual(b.vessels[3].size, { diameter: 16, vheight: 18 }); }
   const heat = SETUP_QUESTIONS.find(q => q.id === 'v1Heat');
   assert.ok(!choicesOf(heat, ctx()).some(([k]) => k === 'noboil'), 'No Boil only for one vessel');
   assert.equal(choicesOf(heat, ctx()).length, 8);      // with Bottom Heater (2026-11-28)
