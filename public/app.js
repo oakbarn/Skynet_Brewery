@@ -35,7 +35,7 @@ import { CAL_KINDS, CAL_TYPES, calSummary, pairsFrom, pairsText, pwmVolts } from
 import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, cloneName, cloneNumber, widgetTypeId, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe } from './recipeinterview.js';
-import { SIMPLE_POTS, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG } from './setupinterview.js';
+import { SIMPLE_POTS, VESSEL_NUMS, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -18983,12 +18983,13 @@ function renderDefaultTab(box) {
     ['vesselPot', 'The pot (one vessel on a stove, a hot plate or a Turkey Fryer, or no boil)', 'sel', [['', '(not set)'], ...SIMPLE_POTS], false, false, { tip: 'Only for one vessel: the simple pot Skynet draws, or Build it from parts.' }],
     ...VESSEL_PARTS.map(([k, t]) => [`_vp0_${k}`, `${t} (one vessel)`, 'sel', [['', '(none)'], ...spotsOf(k)], false, false, { tip: 'Only for one vessel: where this part is on the vessel, or none.' }]),
     ...VESSEL_SIZE_FIELDS.map(([k, w, kind]) => ['_vs_' + k, `${w} (${sizeUnit(kind, shownUnits)})`, 'num', null, false, false, { tip: 'Only for one vessel: its inside size, as in the Setup Interview (Size of your Vessel). Diameter and Height draw it to size; Skynet works out the Volume from them.' }]),      // the Size of your Vessel (Rule 2.75), in the Units shown
-    // two vessels (Rule 2.75, 2026-11-27): the same questions as the Setup Interview, for Vessel 1 and Vessel 2, shown only for two vessels
-    ...[1, 2].flatMap(n => { const v = 'v' + n, of = `Vessel ${n} of 2`;
-      return [[v + 'Heat', `${of}: how is it heated?`, 'sel', [['', '(not set)'], ...MULTI_HEATS], false, false, { tip: 'Only for two vessels: what heats this vessel.' }],
-        [v + 'Use', `${of}: used for`, 'sel', [['', '(not set)'], ...VESSEL_USES], false, false, { tip: 'Only for two vessels: what this vessel does on Brew Day.' }],
-        ...VESSEL_PARTS.map(([k, t]) => [`_vp${n}_${k}`, `${of}: ${t}`, 'sel', [['', '(none)'], ...spotsOf(k)], false, false, { tip: 'Only for two vessels: where this part is on the vessel, or none.' }]),
-        ...VESSEL_SIZE_FIELDS.map(([k, w, kind]) => [`_v${n}s_${k}`, `${of}: ${w} (${sizeUnit(kind, shownUnits)})`, 'num', null, false, false, { tip: 'Only for two vessels: its inside size, as in the Setup Interview. Diameter and Height draw it to size; Skynet works out the Volume from them.' }])]; }),
+    // 2 to 6 vessels (Rule 2.75, 2026-11-28): the same questions as the Setup Interview, for each vessel, Vessel n shown only when there
+    // are n or more vessels
+    ...VESSEL_NUMS.flatMap(n => { const v = 'v' + n, of = `Vessel ${n}`;
+      return [[v + 'Heat', `${of}: how is it heated?`, 'sel', [['', '(not set)'], ...MULTI_HEATS], false, false, { tip: 'Only for 2 or more vessels: what heats this vessel.' }],
+        [v + 'Use', `${of}: used for`, 'sel', [['', '(not set)'], ...VESSEL_USES], false, false, { tip: 'Only for 2 or more vessels: what this vessel does on Brew Day.' }],
+        ...VESSEL_PARTS.map(([k, t]) => [`_vp${n}_${k}`, `${of}: ${t}`, 'sel', [['', '(none)'], ...spotsOf(k)], false, false, { tip: 'Only for 2 or more vessels: where this part is on the vessel, or none.' }]),
+        ...VESSEL_SIZE_FIELDS.map(([k, w, kind]) => [`_v${n}s_${k}`, `${of}: ${w} (${sizeUnit(kind, shownUnits)})`, 'num', null, false, false, { tip: 'Only for 2 or more vessels: its inside size, as in the Setup Interview. Diameter and Height draw it to size; Skynet works out the Volume from them.' }])]; }),
     // the Cold Side (Rule 2.75, 2026-11-27): Number of Fermentors, then how each one is cooled
     ['fermentorCount', `Number of Fermentors (${FERMENTORS_MIN} to ${FERMENTORS_MAX})`, 'num', null, false, false, { tip: 'The fermentors you brew into. Each one then asks what kind it is and how it is cooled.' }],
     ...FERMENTOR_ROWS.map(q => { const n = q.id.match(/\d+/)[0], cool = q.id.endsWith('Cool');
@@ -19051,7 +19052,7 @@ function renderDefaultTab(box) {
   if (d.waterToGrain !== undefined) d._w2g = Math.round(ratioTo(d.waterToGrain, du.ratioUnit) * 100) / 100;
   { const z = sizeIn(d.vesselSize, d.units === 'Metric' ? 'Metric' : 'US'); for (const [k] of VESSEL_SIZE_FIELDS) d['_vs_' + k] = z[k] ?? ''; }      // the vessel size, shown in the Units
   { const p = partsClean(d.vesselParts); for (const [k] of VESSEL_PARTS) d[`_vp0_${k}`] = p[k] ?? ''; }      // one vessel: its parts
-  for (const n of [1, 2]) {      // two vessels: the parts and the sizes in their own boxes
+  for (const n of VESSEL_NUMS) {      // 2 to 6 vessels: the parts and the sizes in their own boxes
     const p = partsClean(d[`v${n}Parts`]), z = sizeIn(d[`v${n}Size`], d.units === 'Metric' ? 'Metric' : 'US');
     for (const [k] of VESSEL_PARTS) d[`_vp${n}_${k}`] = p[k] ?? '';
     for (const [k] of VESSEL_SIZE_FIELDS) d[`_v${n}s_${k}`] = z[k] ?? '';
@@ -19075,11 +19076,11 @@ function renderDefaultTab(box) {
   // their saved values.
   const defBranch = () => {
     const el = k => f.box.querySelector(`[data-k="${k}"]`), val = k => { const e = el(k); return !e ? undefined : e.type === 'checkbox' ? e.checked : e.value; };
-    const a = Object.fromEntries([...VESSEL_KEYS, 'vesselHeat', 'vesselPot', 'v1Heat', 'v2Heat', 'fermentorCount', 'pipedManifold'].map(k => [k, val(k)]));
+    const a = Object.fromEntries([...VESSEL_KEYS, 'vesselHeat', 'vesselPot', ...VESSEL_NUMS.map(n => `v${n}Heat`), 'fermentorCount', 'pipedManifold'].map(k => [k, val(k)]));
     const rowOf = e => { while (e?.parentElement && !e.parentElement.matches('.menuForm, .dlgBox')) e = e.parentElement; return e; };
     // [box, its question, the size field it is (the size rows: the same as Size of your Vessel)]
     const boxes = [...VESSEL_KEYS, 'vesselHeat', 'vesselPot'].map(k => [k, k]).concat(VESSEL_PARTS.map(([x]) => [`_vp0_${x}`, 'vesselParts']), VESSEL_SIZE_FIELDS.map(([x]) => ['_vs_' + x, 'vesselSize', x]),
-      ...[1, 2].map(n => [[`v${n}Heat`, `v${n}Heat`], [`v${n}Use`, `v${n}Use`], ...VESSEL_PARTS.map(([x]) => [`_vp${n}_${x}`, `v${n}Parts`]),
+      ...VESSEL_NUMS.map(n => [[`v${n}Heat`, `v${n}Heat`], [`v${n}Use`, `v${n}Use`], ...VESSEL_PARTS.map(([x]) => [`_vp${n}_${x}`, `v${n}Parts`]),
         ...VESSEL_SIZE_FIELDS.map(([x]) => [`_v${n}s_${x}`, `v${n}Size`, x])]), ...FERMENTOR_ROWS.map(q => [q.id, q.id]));
     for (const [k, id, sz] of boxes) {
       const q = SETUP_QUESTIONS.find(x => x.id === id), row = rowOf(el(k)),
@@ -19128,8 +19129,8 @@ function renderDefaultTab(box) {
     { const z = sizeClean(Object.fromEntries(VESSEL_SIZE_FIELDS.map(([k]) => [k, d['_vs_' + k]])), shownUnits); if (z) d.vesselSize = z; else delete d.vesselSize; for (const [k] of VESSEL_SIZE_FIELDS) delete d['_vs_' + k]; }
     d.vesselParts = partsClean(Object.fromEntries(VESSEL_PARTS.map(([k]) => [k, d[`_vp0_${k}`]]))); for (const [k] of VESSEL_PARTS) delete d[`_vp0_${k}`];      // one vessel: its parts
     if (d.vesselPot === '') delete d.vesselPot;
-    delete d.vesselTemplate; for (const n of [1, 2]) delete d[`v${n}Template`];      // no Vessel Templates (2026-11-28): built from the answers
-    for (const n of [1, 2]) {      // two vessels: the parts and the sizes back together
+    delete d.vesselTemplate; for (const n of VESSEL_NUMS) delete d[`v${n}Template`];      // no Vessel Templates (2026-11-28): built from the answers
+    for (const n of VESSEL_NUMS) {      // 2 to 6 vessels: the parts and the sizes back together
       d[`v${n}Parts`] = partsClean(Object.fromEntries(VESSEL_PARTS.map(([k]) => [k, d[`_vp${n}_${k}`]]))); for (const [k] of VESSEL_PARTS) delete d[`_vp${n}_${k}`];
       const z = sizeClean(Object.fromEntries(VESSEL_SIZE_FIELDS.map(([k]) => [k, d[`_v${n}s_${k}`]])), shownUnits); if (z) d[`v${n}Size`] = z; else delete d[`v${n}Size`];
       for (const [k] of VESSEL_SIZE_FIELDS) delete d[`_v${n}s_${k}`];

@@ -1953,6 +1953,11 @@ answers and changes nothing until **✔ Finish**.
   questions"): only the vessels with every part ticked; when none has them all, the closest, and the note says so. **More parts**
   ("Add Bottom Drain with skirt to questions"; "and Temperature Probe"): Bottom Drain with Skirt (always under the center, nothing
   to pick) and Temperature Probe (Front or Back place).
+- **CHANGED 2026-11-28, every vessel** (OakBarn Brewery: "Vessel 2 follows vessel 1 format"; "Build the Interview for all vessels"):
+  with 2 to 6 Hot Side Vessels, each vessel gets the same questions in the Vessel 1 format, one vessel after the other (`vesselRows(n)`,
+  `ALL_VESSEL_ROWS`): Vessel n is asked when there are n or more vessels, and its heading is **Vessel n of** the number typed. Default
+  settings shows the same rows for each vessel (Vessel 1 to Vessel 6, only up to the number of vessels), and the Brewery Build keeps
+  every vessel (`breweryBuild.vessels`). The held 3 or more questions (HERMS or RIMS, All Grain Plus) stay on Default settings.
 - **CHANGED 2026-11-27, the Cold Side** (OakBarn Brewery: "next PR Cold side, and Change to 9 Fermentors as the Manifolds are easier on
   the cold side"; "How cooled or Not. One Option is always a Fermentation Chamber for cooling. Peltier is another option for cooling,
   Manual Ice Bath also, Glycol"; "Type Conicals, Brew Bucket, Carboy, common fermentors"): after the Hot Side, for every Brewer Type,
@@ -7792,6 +7797,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 
 ## Change log
 
+- 2026-11-28: Rule 2.75 changed: every vessel of 2 to 6 gets the Vessel 1 questions (how heated, used for, its parts, its size, the four pictures), headed Vessel n of the number typed; Default settings and the Brewery Build the same. Help 248.
 - 2026-11-28: Rule 2.75 changed: fermentor kinds Plastic Drum, Tall Plastic Bucket with Tap and Airlock, Plastic Bucket with Tap added (his picture of plastic fermentors), each with its own drawing; Other taken out (tick the one most like it). Help 248.
 - 2026-11-28: Rule 2.75 changed: no Vessel Templates in the Setup Interview or Default settings; each vessel built from the answers with three pictures (as Built, the IPs explained, the final look; ↺ Redo, ⟲ Start over); one vessel on a stove, hot plate or Turkey Fryer picks a simple pot. Help 248, Help 155.
 - 2026-11-28: Rule 2.75 changed: Size of Vessel boxes small, no arrows, 2 decimals (drawn to 1), hover help pictures of how to measure, Dead Space in gal or from the top (each changes the other); every question ends with Click to proceed: Next ▶. Help 248.
