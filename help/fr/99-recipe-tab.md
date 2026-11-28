@@ -132,7 +132,7 @@ Les onglets Hops, Pre and Post Boil Hops, Grain, Fermentable, Yeast, Adjuncts, M
 
 Une ligne pour chaque houblon d'ébullition, sans limite. **Add Hop +** met une nouvelle ligne en bas ; **Delete** sur une ligne la retire. **Calculate** est aussi en haut à droite des onglets Hops et Pre and Post Boil Hops.
 
-- **Le titre de la ligne** est son groupe de houblon, en couleur : **Bitter Hops** (orange, amertume) au-dessus de 20 minutes, **Flavor Hops** (jaune, saveur) au-dessus de 5 jusqu'à 20, **Aroma Hops** (vert, arôme) 5 minutes ou moins. Il change dès que Min change.
+- **Le titre de la ligne** est son groupe de houblon, en couleur : **Bitter Hops** (orange, amertume) au-dessus de 20 minutes, **Flavor Hops** (jaune, saveur) au-dessus de 5 jusqu'à 20, **Aroma Hops** (vert, arôme) 5 minutes ou moins. Il commence par le numéro du Hop Group, comme **Group 2 · Flavor Hops**, le même numéro que l'onglet Drops et les alertes de houblon. Les houblons ajoutés au même moment forment un seul Hop Group : ils ont le même numéro et leurs lignes sont ensemble dans un seul cadre. Il change dès que Min change.
 
 - **Hop N** : le nom du houblon.
 - **Ounces** (ou Grams) : la quantité dans la recette, dans l'**Unit** propre de la ligne.
