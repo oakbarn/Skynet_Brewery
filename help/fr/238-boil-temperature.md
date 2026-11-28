@@ -82,10 +82,16 @@ Ce Global interne de Skynet est mis par Skynet et en lecture seule (Règle 1.18)
 
 ## Get Boil Temperature quand l'ébullition commence {#get-boil-temperature-when-the-boil-starts}
 
-Quand le Process d'ébullition commence, un bouton **🌡 Get Boil Temperature** s'affiche en haut de l'écran. Cliquez dessus :
-Skynet prend tout de suite le dernier bulletin météo de votre aéroport et affiche la température à laquelle l'eau bout
-aujourd'hui dans votre brasserie, dans vos Units, avec la pression de l'air. Le bouton disparaît une fois cliqué. La réponse
-reste jusqu'à ce que vous appuyiez sur son **✕**.
+Quand le Process d'ébullition commence, un bouton **🌡 Get Boil Temperature** s'affiche en bas de l'écran. Cliquez dessus :
+Skynet prend tout de suite le dernier bulletin météo de votre aéroport. Le bouton disparaît une fois cliqué.
+
+- **Ça a marché :** une fenêtre bleue affiche la température à laquelle l'eau bout aujourd'hui dans votre brasserie (dans vos
+  Units), la pression de l'air à votre brasserie, et l'aéroport et l'heure de son bulletin. Vos Processes l'utilisent dès lors
+  comme `skn_Boil_Temp`.
+- **Pas de bulletin :** la même fenêtre bleue, marquée *standard day*, affiche le message (voir [Les messages](#the-messages))
+  et la température d'ébullition d'une journée standard à votre Elevation. Vos Processes l'utilisent comme `skn_Boil_Temp`.
+
+La fenêtre reste jusqu'à ce que vous appuyiez sur **✔ Acknowledge** ou sur son **✕**.
 
 Le Process d'ébullition est l'étape Boil de votre Brew Day (☰ Menu > Brew Process), ou tout Process à vous nommé `Boil` ou
 finissant par `_Boil`. Chaque écran de brasseur a son propre bouton. Un compte en lecture seule n'en a pas.

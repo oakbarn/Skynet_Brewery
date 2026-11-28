@@ -2024,14 +2024,18 @@ French in hoverhelp-fr.json), shown as its hover help and under its picture in t
 personal name or a Rule number. Help 66.
 
 2.78 **Get Boil Temperature when the Boil starts** (OakBarn Brewery, 2026-11-28: "Add a Get Boil Temperature on screen when the
-Boil Process Starts to get the latest one from ICAO"; "Once clicked it disappears"). When the Boil Process starts (the Brew Day's
-`Brew_N_Boil` from ☰ Menu > Brew Process, or any Process named `Boil` or ending in `_Boil`), a **🌡 Get Boil Temperature** button
-shows at the top of every screen of a brewer (not a view only account), on top of everything but the Brain and Flame Out notices (Rule 18.53). One click asks the
-airport set in Rule 2.27 for its newest report **now** and sets `skn_Boil_Temp` from it (Rule 1.18); the button is then **gone**
-and in its place one line says the boil temperature in the Units, the air pressure and where it came from (the same words as
-**Test**, with the one plain message of Rule 2.27 when the report is not used). The line stays until its **✕** (not a 2 second
-note, Rule 2.74, so it can be read across the brewery). ✕ before a click closes it without asking. Each screen has its own button.
-Help 238.
+Boil Process Starts to get the latest one from ICAO"; "Once clicked it disappears"; "If successful Pop Blue dialog with the data and
+set the skn_Boil_Temp"). When the Boil Process starts (the Brew Day's `Brew_N_Boil` from ☰ Menu > Brew Process, or any Process named
+`Boil` or ending in `_Boil`), a **🌡 Get Boil Temperature** button shows at the bottom of every screen of a brewer (clear of the Brain and Flame Out notices at the top) (not a view only
+account), on top of everything but the Brain and Flame Out notices (Rule 18.53). One click asks the airport set in Rule 2.27 for its
+newest report **now**; the button is then **gone**. **It worked:** a **blue pop-up** (the blue of every blue note) in the middle of
+the screen shows the data: the boil temperature in the Units, the air pressure at the brewery and its Elevation, the airport and
+the time of its report, and that `skn_Boil_Temp` is set from it (Rule 1.18). **No report** (OakBarn Brewery, 2026-11-28: "If
+unsuccessful, Blue Popup but using a standard day, and still set skn_Boil_Temp and an acknowledge button on the pop ups"): the
+**same blue pop-up**, titled *(standard day)*, with the one plain message of Rule 2.27 and the data of standard air at the
+Elevation; `skn_Boil_Temp` is still set, from that standard day. Red only when the Brain can't be reached. Each pop-up has a
+**✔ Acknowledge** button and the **✕**, and stays until one is pressed (a pop-up with a button keeps its own time, Rule 2.74), so
+it can be read across the brewery. ✕ before a click closes the button without asking. Each screen has its own button. Help 238.
 
 ## 3. Names and file names
 
