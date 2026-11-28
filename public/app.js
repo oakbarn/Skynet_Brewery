@@ -9115,6 +9115,8 @@ function potLook(w, mode, PW = 240) {
       else pic(POT_MV[v] || VP_PICS.valveF, x, y, 30, 30, p.name);
     } else if (p.part === 'sparge' && mode === 'pipes') bar(x, y, p.x < 0.5 ? 0 : PW + 2 * M, y);
     else if (p.part === 'extra' && w.extraCaps?.[p.key.slice(1)]) box.append(h('div', { class: 'potLookCap', title: `${p.name}: End Cap`, style: `left:${x - 8}px;top:${y - 8}px` }));      // an IP closed with an End Cap
+    // an Open Fitting (hole): a fitting ring with the open hole in it (OakBarn Brewery, 2026-11-28: his picture, nothing was drawn there)
+    else if (p.part === 'extra') box.append(h('div', { class: 'potLookOpen' + (p.back ? ' back' : ''), title: `${p.name}: Open Fitting`, style: `left:${x - 8}px;top:${y - 8}px` }));
   }
   return box;
 }
