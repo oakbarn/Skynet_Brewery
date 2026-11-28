@@ -74,6 +74,15 @@ This Skynet internal Global is set by Skynet and is read only (Rule 1.18):
 |---|---|
 | `skn_Boil_Temp` | Today's boil temperature at your brewery. Skynet works it out from the air pressure at your Airport and your Elevation, both set in ☰ Menu > Default settings > Boil temperature. It shows in your Units (°F for US, °C for Metric). |
 
+## Get Boil Temperature when the Boil starts
+
+When the Boil Process starts, a **🌡 Get Boil Temperature** button shows at the top of the screen. Click it: Skynet gets your
+airport's newest weather report right now and shows the temperature water boils at in your brewery today, in your Units, with
+the air pressure. The button goes away once clicked. The answer stays until you press its **✕**.
+
+The Boil Process is the Boil step of your Brew Day (☰ Menu > Brew Process), or any Process of your own named `Boil` or ending
+in `_Boil`. Every brewer's screen gets its own button. A view only account gets none.
+
 ## The Boil Probe and wait_boil
 
 Open the Properties of the temperature probe in your boil kettle and switch on **Boil Probe**. Only one probe can be the Boil Probe:
