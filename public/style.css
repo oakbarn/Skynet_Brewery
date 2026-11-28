@@ -2016,6 +2016,8 @@ dialog.errLogDlg { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh
 .setupDlg .setupCalc { font-weight: 600; margin: 6px 0 10px 8px; }
 .setupDlg .setupSizeBox { display: flex; align-items: center; gap: 8px; }
 .setupDlg .setupSizeBox input { width: 5.5em; min-width: 0; }      /* small boxes, no up and down arrows (text boxes) */
+.setupDlg input.setupNumBox { width: 3.5em; min-width: 0; text-align: center; font-size: 15px; vertical-align: middle; }      /* a whole number: small, no up and down arrows */
+.setupDlg .setupPlace select { min-width: 12em; margin-left: 6px; }
 /* the Vessel Layout sample (Rule 2.75) */
 .vesselLayout { width: min(1100px, 96vw); }
 .vesselLayout .vesselLayoutPic { color: var(--text); }

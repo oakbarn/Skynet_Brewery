@@ -2,7 +2,7 @@
 // Help language and Brewer Type must be answered (Panel Update 17), every other question has Skip; the questions are data in one list
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { sizeVolume, sizeSafe, sizeIn, sizeClean, sizeFieldsOf, breweryBuildOf, headOf, ONE_VESSEL_HEATS, VESSEL_HEATS, addsNote, brewerLevelOf, vesselAnswersOf, VESSEL_KEYS, VESSELS_3UP } from '../public/setupinterview.js';
+import { sizeVolume, sizeSafe, sizeIn, sizeClean, sizeFieldsOf, breweryBuildOf, headOf, ONE_VESSEL_HEATS, VESSEL_HEATS, addsNote, brewerLevelOf, vesselAnswersOf, VESSEL_KEYS, VESSELS_3UP, joinedBranch, numTyped, shownQuestions as shownQs } from '../public/setupinterview.js';
 import { answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG } from '../public/setupinterview.js';
 import { SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, startAnswers, answerWords, answerError, setupSave, asDropdown, choicesOf, asTicks, tickChoices } from '../public/setupinterview.js';
 
@@ -516,3 +516,14 @@ console.log('setup interview: IP Placements ok');
   assert.ok(app.includes("type: 'text', inputmode: 'decimal'"), 'no up and down arrows');
   assert.ok(app.includes("q.proceed !== false && !body.querySelector('.setupProceed b')"), 'Click to proceed on every question'); }
 console.log('setup interview: size boxes and Click to proceed ok');
+
+// the Brewery branch shares its page with Number of Hot Side Vessels (one Dialog); a number box takes digits only
+{ const qs = SETUP_QUESTIONS.filter(q => q.step === 'Brewery' && !q.held && !q.when), i = qs.findIndex(q => q.id === 'vesselCount');
+  assert.equal(joinedBranch(qs, i)?.id, '_brewery'); assert.equal(joinedBranch(qs, qs.findIndex(q => q.id === 'fermentorCount')), null);
+  assert.equal(numTyped('1a2.5'), '125'); assert.equal(numTyped(''), ''); }
+
+// the Internal Electric Element asks where it is under its Tick Box (one and two vessels), and it starts the parts there
+{ const h1 = SETUP_QUESTIONS.find(q => q.id === 'v1Heat'), h0 = SETUP_QUESTIONS.find(q => q.id === 'vesselHeat'), p1 = SETUP_QUESTIONS.find(q => q.id === 'v1Parts');
+  assert.deepEqual(h1.place, { tick: 'element', parts: 'v1Parts', part: 'element' }); assert.equal(h0.place.parts, 'vesselParts');
+  assert.equal(p1.start({ defaults: {} }, { v1Heat: 'element', v1Parts: { element: 'fmlc' } }).element, 'fmlc');
+  assert.equal(p1.start({ defaults: {} }, { v1Heat: 'element' }).element, 'bmlr'); assert.ok(!('element' in p1.start({ defaults: {} }, { v1Heat: 'gasburner' }))); }

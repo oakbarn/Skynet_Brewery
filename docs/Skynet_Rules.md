@@ -1927,6 +1927,13 @@ answers and changes nothing until **✔ Finish**.
   and Build it from parts, ask the parts as for two vessels (`vesselParts`). With No Automation every Temperature Probe is an Analog Gauge.
 - **CHANGED 2026-11-28, Click to proceed** (OakBarn Brewery: "add to bottom of interview dialogs as a default"): every question ends
   with **Click to proceed: Next ▶** (with the ⛔ on a must question not answered yet).
+- **CHANGED 2026-11-28, one Brewery page** (OakBarn Brewery: "Make into one Dialog and change the entry field"): a branch with
+  `join: true` has no page of its own; its words and what it asks are on its first question's page (the Brewery words, then
+  **Number of Hot Side Vessels**). **Skip** there skips the whole step; **◀ Back** goes past it. A number answer is a small box beside
+  the question: digits only, no up and down arrows.
+- **CHANGED 2026-11-28, where the element is** (OakBarn Brewery: "Still missing where on vessel"): ticking **Internal Electric
+  Element** (one vessel or each of two) shows **Where on the vessel?** under the Tick Boxes, a Drop Down of the 20 places (Rule 2.6). It
+  is the Heating Element of that vessel's parts, so the parts question starts with it ticked there.
 - **CHANGED 2026-11-27, the Brewery Build** (OakBarn Brewery: "we have to store the answer on the Brewery Build because at the end we
   will either have templates to choose from or build one from their answers"): every Brewery answer that fits the answers before it
   (its `when`), held ones too, is kept together in `brewDefaults.breweryBuild` with the Brewer Level they give (`breweryBuildOf`).
@@ -7777,6 +7784,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-11-28: Rule 2.75 changed: fermentor kinds Plastic Drum, Tall Plastic Bucket with Tap and Airlock, Plastic Bucket with Tap added (his picture of plastic fermentors), each with its own drawing; Other taken out (tick the one most like it). Help 248.
 - 2026-11-28: Rule 2.75 changed: no Vessel Templates in the Setup Interview or Default settings; each vessel built from the answers with three pictures (as Built, the IPs explained, the final look; ↺ Redo, ⟲ Start over); one vessel on a stove, hot plate or Turkey Fryer picks a simple pot. Help 248, Help 155.
 - 2026-11-28: Rule 2.75 changed: Size of Vessel boxes small, no arrows, 2 decimals (drawn to 1), hover help pictures of how to measure, Dead Space in gal or from the top (each changes the other); every question ends with Click to proceed: Next ▶. Help 248.
+- 2026-11-28: Rule 2.75 changed: a branch may share its page with its first question (join): the Brewery words and list, then Number of Hot Side Vessels on one page, Skip there skips the step; a number answer is a small box beside the question, digits only, no up and down arrows; Internal Electric Element asks Where on the vessel? under its Tick Boxes (the Heating Element of the parts). Help 248.
 - 2026-11-28: Rule 19.13 items 10 (the first look: as Built with sample pipes, then Build and Built side by side) and 11 (Float and Volume Sensor pictures 256-259; Sight Glass IPs joined) added. Help 166.
 - 2026-11-28: Rule 19.13 item 9 added: End Cap on the Outlet, the Tangential Inlet or an Additional IP. Rule 2.75 changed: IP Placements page before each vessel's parts and The IPs of Vessel n (a numbered drawing, ↺ Redo back to the parts) after them; End Cap (closed fitting) is a part. Help 166, Help 248.
 - 2026-11-28: Rule 2.75 changed: the Interface step right after the Brewery (7 steps); first question No Automation / New to IoT Arduino / Know IoT Brewery not Wired / Brewery Wired, each its own branch (Read Me, Plan, How many Interfaces 1 to 9). Help 248, Help 155. Peltier offered for every kind of fermentor. Bottom Heater added; the Heating Element's place asked with an Internal Electric Element.

@@ -237,7 +237,7 @@ export function vesselRows(n, count) {
   const ok = (list, x) => list.some(([k]) => k === x) ? x : '';
   return [
     { id: v + 'Heat', step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head: of,
-      ask: `How is Vessel ${n} heated?`, why: 'Tick the one that heats this vessel.', choices: MULTI_HEATS, start: ctx => ok(MULTI_HEATS, D(ctx, 'Heat')) },
+      ask: `How is Vessel ${n} heated?`, why: 'Tick the one that heats this vessel.', choices: MULTI_HEATS, place: { tick: 'element', parts: v + 'Parts', part: 'element' }, start: ctx => ok(MULTI_HEATS, D(ctx, 'Heat')) },
     { id: v + 'Use', step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head: of,
       ask: `What is Vessel ${n} used for?`, why: 'Tick what this vessel does on Brew Day.', choices: VESSEL_USES, start: ctx => ok(VESSEL_USES, D(ctx, 'Use')) },
     ...buildRows(v, `Vessel ${n}`, of, when, ctx => partsClean(D(ctx, 'Parts')), ctx => D(ctx, 'Size'))];
@@ -255,7 +255,9 @@ function buildRows(v, who, of, when, partsStart, sizeStart, partsShow) {
       why: 'Next you tick the parts of your vessel and pick where each one is. Skynet places an IP (a point where a pipe, hose or part joins the vessel) at each one.' },
     { id: v + 'Parts', step: 'Brewery', kind: 'multi', save: 'defaults', when, ...show, head: of,
       ask: `Does ${who} have any of these?`, why: 'Tick every one it has (or none), and pick where it is on the vessel. Skynet builds the vessel from them.',
-      choices: (ctx, a) => partsFor((a ?? ctx?.answers)?.[v + 'Heat']), start: partsStart },
+      choices: (ctx, a) => partsFor((a ?? ctx?.answers)?.[v + 'Heat']),
+      // an Internal Electric Element is one of the parts, where its Tick Box said it is
+      start: (ctx, a) => { const o = { ...(partsStart(ctx, a) || {}) }; if (a?.[v + 'Heat'] === 'element') o.element = a?.[v + 'Parts']?.element || o.element || PART_SPOT.element; return o; } },
     // the IPs drawn, with ↺ Redo back to the parts when one was forgotten (his picture, 2026-11-28)
     { id: v + 'IpCheck', step: 'Brewery', kind: 'iplayout', save: 'none', when, ...show, head: of, parts: v + 'Parts', ask: `The IPs of ${who}`,
       why: 'Each red circle is a part you ticked, numbered as in the list. Forgot one, or one is in the wrong place? ↺ Redo goes back to the parts.' },
@@ -536,7 +538,8 @@ export const SETUP_QUESTIONS = [
 
   // ---- 3 Brewery: the Brewery Equipment Interview (Panel Update 17, items 5, 8, 9: "Equipment in the Brewery you have or Building
   // and we will expand this to several questions"; "Can skip"; Pipe size and Hose size "Under the Equipment Branch")
-  { id: '_brewery', step: 'Brewery', kind: 'branch', save: 'none',
+  // one page with its first question (OakBarn Brewery, 2026-11-28: "Make into one Dialog"): join: true
+  { id: '_brewery', step: 'Brewery', kind: 'branch', save: 'none', join: true,
     ask: 'The Brewery Equipment Interview',
     why: 'A few questions about the equipment in the brewery you have, or the one you are building. Next ▶ starts it. Skip keeps Skynet\'s own answers for all of them; you can change each one any time on ☰ Menu > Default settings.' },
   // Brewery Vessels: the questions that work out the Brewer Level (from one pot on the stove, 1, to All Grain Plus, 9). Skynet uses the
@@ -551,7 +554,9 @@ export const SETUP_QUESTIONS = [
     start: ctx => String(vesselStart(ctx.defaults, 'vesselCount')) },
   // one vessel: how is it heated? (OakBarn Brewery, 2026-11-27, his "1 vessel" page: "If one Vessel. Next question: How is the vessel
   // heated? 7 Tick Boxes"), his seven in his order
-  { id: 'vesselHeat', step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when: { vesselCount: '1' },
+  // place: the Internal Electric Element asks where it is on the vessel, under its Tick Box on the same page (OakBarn Brewery, 2026-11-28:
+  // "Still missing where on vessel"); it is the element of the vessel's parts
+  { id: 'vesselHeat', step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when: { vesselCount: '1' }, place: { tick: 'element', parts: 'vesselParts', part: 'element' },
     ask: 'How is the vessel heated?', why: 'Tick the one that heats your vessel.',
     choices: VESSEL_HEATS, start: ctx => VESSEL_HEATS.some(([k]) => k === ctx.defaults?.vesselHeat) ? ctx.defaults.vesselHeat : '' },
   // one vessel on a stove, a hot plate, a Turkey Fryer or with no boil: pick a simple pot (Skynet draws each on its cook top)
@@ -711,6 +716,10 @@ const sameAns = (x, y) => typeof y === 'boolean' ? x === y : x != null && String
 export const whenOk = (q, a) => !q.when || Object.entries(q.when).every(([k, v]) => Array.isArray(v) ? v.some(y => sameAns(a?.[k], y)) : sameAns(a?.[k], v));
 // held: a question kept out of the interview for now (OakBarn Brewery, 2026-11-27: "Leave the brewery interview to the one question for
 // now"); it stays on Default settings, and comes back when its held is taken off
+// a branch with join: true shares its page with the first question of its step (its words, then the question)
+export const joinedBranch = (qs, i) => { const b = qs[i - 1], q = qs[i]; return b && q && b.kind === 'branch' && b.join && q.kind !== 'branch' && b.step === q.step ? b : null; };
+// a whole number typed in a number box: digits only
+export const numTyped = t => String(t ?? '').replace(/[^0-9]/g, '').slice(0, 3);
 export const shownQuestions = (a, ctx, list = SETUP_QUESTIONS) => list.filter(q => !q.held && whenOk(q, a) && (!q.show || q.show(a, ctx)));
 // Skynet's own answers to start (what Next, Next, Next, or Skip, keeps)
 export function startAnswers(ctx, list = SETUP_QUESTIONS) {

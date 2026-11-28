@@ -35,7 +35,7 @@ import { CAL_KINDS, CAL_TYPES, calSummary, pairsFrom, pairsText, pwmVolts } from
 import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, cloneName, cloneNumber, widgetTypeId, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe } from './recipeinterview.js';
-import { SIMPLE_POTS, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG } from './setupinterview.js';
+import { SIMPLE_POTS, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -16708,11 +16708,14 @@ async function setupInterview({ first = false } = {}) {
     const draw = () => {
       const qs = shownQuestions(a, ctx), done = at >= qs.length, q = qs[at];
       if (at < 0) return drawIntro(qs);
+      // a joined branch has no page of its own: its words are on its first question's page
+      if (joinedBranch(qs, at + 1) === q) { at++; return draw(); }
+      const joined = !done && joinedBranch(qs, at);
       // the 6 steps (Panel Update 17), then Done; a branch's step stays lit on every page of it
       // no Done in the strip (OakBarn Brewery, 2026-11-27: "remove 7. Done as while I like the done screen it will be accessed
       // differently which will be later"); the Done page still follows the last question
       const steps = SETUP_STEPS, now = done ? SETUP_STEPS.length : SETUP_STEPS.indexOf(q.step);
-      const go = n => { at = n; draw(); };
+      const go = n => { if (n === at - 1 && joinedBranch(qs, n + 1) === qs[n]) n--; at = n; draw(); };      // ◀ Back from a joined page goes past its branch
       // a step is green when every question in it is answered; a click goes to its first open question
       const firstOf = (s, open) => { const i = qs.findIndex(x => x.step === s && (!open || !isGreen(x, qs, answered))); return i < 0 ? (open ? firstOf(s, false) : qs.length) : i; };
       const strip = h('ol', { class: 'nsiSteps' }, ...steps.map((s, i) => stepShut(s, qs) ? h('li', { class: (i === now ? 'now ' : '') + 'setupNoSkip setupNoStep', title: STEP_SHUT }, s)
@@ -16728,9 +16731,11 @@ async function setupInterview({ first = false } = {}) {
       const keep = x => { if (x.start) { a[x.id] = x.start(ctx, a); skipped.add(x.id); if (answered.delete(x.id)) persist(); } };
       // Skip on a branch's first page skips every question of the branch; inside it, Skip skips that question
       const skip = () => {
-        if (q.kind !== 'branch') { keep(q); return go(at + 1); }
-        let n = at + 1; while (n < qs.length && qs[n].step === q.step) keep(qs[n++]);
-        go(n);
+        if (q.kind !== 'branch' && !joined) { keep(q); return go(at + 1); }
+        let n = joined ? at : at + 1; while (n < qs.length && qs[n].step === q.step) keep(qs[n++]);
+        // the answers kept may change which questions show (Skynet's Number of Hot Side Vessels): go to the next step's first question
+        const after = shownQuestions(a, ctx), k = after.findIndex(x => SETUP_STEPS.indexOf(x.step) > SETUP_STEPS.indexOf(q.step));
+        at = k < 0 ? after.length : k; draw();
       };
       const finish = guard(async () => {
         if (mustMissing(qs, answered).length) return setupPop('red', setupMustMsg(qs), [['OK', true]]);
@@ -16747,7 +16752,7 @@ async function setupInterview({ first = false } = {}) {
         // Close always work ("they can go back and close at any time")
         !done && q.must && !answered.has(q.id) ? h('button', { type: 'button', class: 'setupNoSkip setupNo', 'aria-disabled': 'true', title: 'This question must be answered first: no Skip until it is.' }, 'Skip') : '',
         !done && q.must && answered.has(q.id) ? h('button', { type: 'button', title: 'Keep your answer and go on.', onclick: () => go(at + 1) }, 'Skip') : '',
-        !done && !q.must ? h('button', { type: 'button', title: q.kind === 'branch' ? `Skip the whole ${q.step} step: keep Skynet's own answers. You can change each one any time on ☰ Menu > Default settings.` : 'Keep Skynet\'s own answer and go on. You can change it any time on ☰ Menu > Default settings.', onclick: skip }, 'Skip') : '',
+        !done && !q.must ? h('button', { type: 'button', title: q.kind === 'branch' || joined ? `Skip the whole ${q.step} step: keep Skynet's own answers. You can change each one any time on ☰ Menu > Default settings.` : 'Keep Skynet\'s own answer and go on. You can change it any time on ☰ Menu > Default settings.', onclick: skip }, 'Skip') : '',
         h('span', { class: 'dlgBtnGroup' },
           // Next ▶ is not available either on a must question not answered yet (screen 2): a click on an answer answers it
           done ? h('button', { type: 'button', class: 'primary', onclick: finish }, '✔ Finish') : (asTicks(q, ctx, a) ? tickedOf(q) == null : q.kind === 'potpick' ? !tickedOf(q) : q.must && !answered.has(q.id))
@@ -16763,6 +16768,9 @@ async function setupInterview({ first = false } = {}) {
             ...(x.kind === 'branch' ? [] : [h('tr', {}, h('td', { class: answered.has(x.id) ? 'setupGreen' : '' }, askOf(x, a)), h('td', {}, answerWords(x, a[x.id], ctx) + (skipped.has(x.id) ? '  (Skipped: Skynet\'s answer)' : !answered.has(x.id) ? '  (Not answered yet: Skynet\'s answer)' : '')),
               h('td', {}, h('button', { type: 'button', title: 'Change this answer', onclick: () => go(i) }, '✎')))])])));
       } else {
+        // a joined branch: its words and what it asks, then the question on the same page (OakBarn Brewery, 2026-11-28: "Make into one Dialog")
+        if (joined) body.append(h('p', { class: 'setupAsk' }, askOf(joined, a)), h('p', { class: 'muted' }, joined.why), h('p', {}, 'It asks:'),
+          h('ul', { class: 'setupBranch' }, ...qs.filter(x => x.step === q.step && x.kind !== 'branch').map(x => h('li', {}, askOf(x, a)))));
         if (q.note) body.append(h('p', { class: 'setupWarn' }, '⚠ ' + q.note));
         // the words before the question (q.lead, his pictures), then a bigger heading over the question (q.head)
         if (q.lead) body.append(...q.lead.map(t => h('p', { class: 'setupWelcomeText' }, t)));
@@ -16781,6 +16789,13 @@ async function setupInterview({ first = false } = {}) {
               if (e.target.checked) { a[q.id] = k; ticked.set(q.id, k); if (q.id === 'units') for (const x of SETUP_QUESTIONS) if (x.byUnits) a[x.id] = x.start(ctx, a); }
               else ticked.set(q.id, null);
               draw(); } }))))),
+            // where it is on the vessel, under the Tick Boxes once it is ticked (the Internal Electric Element, OakBarn Brewery, 2026-11-28:
+            // "Still missing where on vessel"): it is that part of the vessel's parts, so the parts question shows it ticked there
+            q.place && on != null && String(on) === String(q.place.tick) ? (() => { const pl = q.place, pv = a[pl.parts] = { ...(a[pl.parts] || {}) };
+              if (!pv[pl.part]) pv[pl.part] = PART_SPOT[pl.part];
+              return h('p', { class: 'setupPlace' }, h('b', {}, (ch.find(([k]) => String(k) === String(pl.tick))?.[1] || '') + ': Where on the vessel? '),
+                h('select', { title: 'Where it is on the vessel', onchange: e => { pv[pl.part] = e.target.value; } }, ...LAYOUT_SIDES.map(([sd, sw]) => h('optgroup', { label: sw },
+                  ...VESSEL_SPOTS.filter(([s]) => s.startsWith(sd)).map(([s, w]) => h('option', { value: s, ...(pv[pl.part] === s ? { selected: true } : {}) }, w)))))); })() : '',
             // not a must one: Skip keeps Skynet's own answer, said here
             !q.must && q.start ? h('p', { class: 'muted' }, `Skip keeps Skynet's answer: ${answerWords(q, q.start(ctx, a), ctx) || '(none)'}.`) : '',
             h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', tickedOf(q) == null ? noNext() : h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶')));
@@ -16872,8 +16887,12 @@ async function setupInterview({ first = false } = {}) {
         } else if (q.kind === 'yesno') {
           body.append(h('div', { class: 'setupPicks' }, ...[[true, 'Yes'], [false, 'No']].map(([k, t]) => h('button', { type: 'button', class: 'setupPick' + (a[q.id] === k ? ' cur' : ''), onclick: () => { a[q.id] = k; next(); } }, h('b', {}, t)))));
         } else {
-          const inp = h('input', { type: q.kind === 'num' ? 'number' : 'text', ...(q.min != null ? { min: q.min, max: q.max, step: 1 } : {}), value: a[q.id] ?? '', oninput: e => { a[q.id] = e.target.value; }, onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); next(); } } });
-          body.append(inp);
+          // a number: a small box with no up and down arrows, digits only, beside the question (OakBarn Brewery, 2026-11-28: "change the entry field")
+          const num = q.kind === 'num';
+          const inp = h('input', { type: 'text', ...(num ? { inputmode: 'numeric', class: 'setupNumBox', title: q.min != null ? `A whole number from ${q.min} to ${q.max}` : '' } : {}), value: a[q.id] ?? '',
+            oninput: e => { if (num) { const t = numTyped(e.target.value); if (t !== e.target.value) e.target.value = t; } a[q.id] = e.target.value; }, onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); next(); } } });
+          const askP = num && [...body.querySelectorAll(':scope > .setupHead2, :scope > .setupAsk')].pop();
+          if (askP) askP.append(' ', inp); else body.append(inp);
           if (q.id === 'airport') {
             // Test: the same as on ☰ Menu > Default settings; it keeps the Airport typed (and the Elevation so far) and fetches the report now
             const res = h('div', { class: 'muted' }, S.boil ? btLine(S.boil) : '');
