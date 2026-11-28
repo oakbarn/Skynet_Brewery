@@ -35,7 +35,7 @@ import { CAL_KINDS, CAL_TYPES, calSummary, pairsFrom, pairsText, pwmVolts } from
 import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, cloneName, cloneNumber, widgetTypeId, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe } from './recipeinterview.js';
-import { SIMPLE_POTS, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG } from './setupinterview.js';
+import { SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -16705,6 +16705,9 @@ async function setupInterview({ first = false } = {}) {
   // the first question that is not green
   // (2026-11-27: screen 6, the start page, comes last; the screens are named in SETUP_INTRO, at -SETUP_INTRO.length is the first)
   let at = -SETUP_INTRO.length, skipped = new Set();
+  // finished before, with its Brewery answered: Brewery and Interface are locked until 🆕 Start a new Brewery Schema
+  // (only once ✔ Finish was pressed: Close part way keeps them open)
+  let builtLock = !!ctx.defaults?.setupFinished && answered.has('vesselCount'), finishing = false;
   const d = h('dialog', { class: 'miniDlg ivDlg nsiDlg setupDlg', 'data-nomenu': '' }), body = h('div', { class: 'setupBody' });
   const bar = h('div', { class: 'bar nsiBar' }), title = h('h3'), stripBox = h('div');
   document.body.append(d);
@@ -16713,6 +16716,7 @@ async function setupInterview({ first = false } = {}) {
     // save the answers so far (Finish, and Close once steps 1 and 2 are answered): each one is a Default setting (Rule 2.42)
     const save = async () => {
       const out = setupSave(a, ctx, undefined, answered);
+      if (finishing) out.brewDefaults.setupFinished = true;
       if (out.boil) S.boil = await api('PUT', '/ui/boiltemp', out.boil);
       await api('PUT', '/ui/settings', { brewDefaults: out.brewDefaults }); S.config.brewDefaults = out.brewDefaults;
       // the same switch as the ? Help window's 🌐 list (it keeps it in this browser and changes the balloons)
@@ -16792,7 +16796,7 @@ async function setupInterview({ first = false } = {}) {
       };
       const finish = guard(async () => {
         if (mustMissing(qs, answered).length) return setupPop('red', setupMustMsg(qs), [['OK', true]]);
-        await save(); savedPop('Setup Interview saved: every answer is on ☰ Menu > Default settings');
+        finishing = true; await save(); savedPop('Setup Interview saved: every answer is on ☰ Menu > Default settings');
         end('finish');
       });
       // Back, Skip and Next (Finish), then Close and ✕ together in the upper right (Rule 2.54)
@@ -17000,13 +17004,34 @@ async function setupInterview({ first = false } = {}) {
       // a must one that is not answered yet has the ⛔ there too; "I will decide which do not get them": a question with proceed: false has none
       if (!done && q.kind !== 'branch' && q.proceed !== false && !body.querySelector('.setupProceed b')) body.append(h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ',
         q.must && (a[q.id] === '' || a[q.id] == null) ? noNext() : h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶')));
+      // the interview again after it was finished (OakBarn Brewery, 2026-11-28: "If I start the interview again after all answers are
+      // done, do not skip, but the Brewery and Interface fields do not enter, but on the first page allow to start a new Brewery Schema
+      // and start over in the Brewery and Interface Section. Defaults and beyond always live"): Brewery and Interface show their
+      // answers with the ⛔ (Next ▶ and ◀ Back go on through them); the first Brewery page has 🆕 Start a new Brewery Schema
+      if (!done && builtLock && BUILT_STEPS.includes(q.step)) {
+        for (const x of body.querySelectorAll('input, select, textarea, button')) if (!x.closest('.setupProceed') || !x.classList.contains('primary')) { x.disabled = true; x.classList.add('setupNoSkip'); x.title = BUILT_LOCK_TIP; }
+        body.querySelector('.setupHead2, .setupAsk')?.before(h('p', { class: 'setupBuiltNote' }, '⛔ ' + BUILT_LOCK_TIP));
+        if (q.id === qs.find(x => x.step === 'Brewery' && x.kind !== 'branch')?.id) body.querySelector('.setupBuiltNote').after(h('p', {}, h('button', { type: 'button', class: 'primary setupNewBrewery',
+          title: 'Start over in the Brewery and Interface steps for a new Brewery Schema. Your Schemas stay as they are; the other steps keep their answers.', onclick: () => newBrewery().catch(e => toast(e.message, true)) }, '🆕 Start a new Brewery Schema')));
+      }
       title.textContent = 'Setup Interview: ' + (done ? 'Done' : q.step); stripBox.replaceChildren(strip);
+    };
+    // 🆕 Start a new Brewery Schema: the Brewery and Interface answers start over (blank), saved at once; the rest stay
+    const newBrewery = async () => {
+      if (!await skyConfirm('Start a new Brewery Schema?\n\nThe Brewery and Interface answers start over. Your Schemas stay as they are, and the other steps keep their answers.', { ok: '🆕 Start over', danger: false })) return;
+      const keep = { ...(ctx.defaults || {}) };
+      for (const x of SETUP_QUESTIONS.filter(x => BUILT_STEPS.includes(x.step))) { delete keep[x.id]; answered.delete(x.id); skipped.delete(x.id); ticked.delete(x.id); }
+      for (const k of ['breweryBuild', 'brewerLevel']) delete keep[k];
+      keep.setupAnswered = [...answered];
+      await api('PUT', '/ui/settings', { brewDefaults: keep }); S.config.brewDefaults = keep; ctx.defaults = keep;
+      for (const x of SETUP_QUESTIONS.filter(x => BUILT_STEPS.includes(x.step))) a[x.id] = x.start ? x.start(ctx, a) : undefined;
+      builtLock = false; toast('A new Brewery Schema: answer the Brewery and Interface questions again.'); draw();
     };
     // the first two screens (OakBarn Brewery, 2026-11-27): at -2 the Welcome page (SETUP_WELCOME: the blue phone and small screen note,
     // what the interview is), at -1 the button guide (SETUP_GUIDE). Next ▶ (or Skip) goes on; the guide's goes to the first question that
     // is not green. No step is lit yet; a click on a step still goes to it
     const drawIntro = qs => {
-      const go = n => { at = n; draw(); }, start = () => go(at < -1 ? at + 1 : nextOpen(qs, answered)), page = SETUP_INTRO[at + SETUP_INTRO.length];
+      const go = n => { at = n; draw(); }, start = () => go(at < -1 ? at + 1 : builtLock ? 0 : nextOpen(qs, answered)), page = SETUP_INTRO[at + SETUP_INTRO.length];
       // Next ▶ has the focus, so Enter goes on
       const nextBtn = h('button', { type: 'button', class: 'primary', onclick: start }, 'Next ▶'); setTimeout(() => nextBtn.focus());
       const firstOf = s => { const i = qs.findIndex(x => x.step === s && !isGreen(x, qs, answered)); return i < 0 ? Math.max(0, qs.findIndex(x => x.step === s)) : i; };

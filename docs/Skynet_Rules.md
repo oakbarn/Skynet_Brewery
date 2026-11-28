@@ -1963,6 +1963,13 @@ answers and changes nothing until **✔ Finish**.
   instead of saving it in the Schema; each needs its own Name and Interface ID. Kept in `brewDefaults.ifaceN` and in
   `breweryBuild.interfaces`; made when the brewery is built (the Build Tab, the last step: a new Schema, or added to an existing Tab
   and Schema). Then each vessel's parts are matched to a Port, and the vessels built one at a time (to come).
+- **CHANGED 2026-11-28, running it again after ✔ Finish** (OakBarn Brewery: "If I start the interview again after all answers are
+  done, do not skip, but the Brewery and Interface fields do not enter, but on the first page allow to start a new Brewery Schema and
+  start over in the Brewery and Interface section. Defaults and beyond always live"): ✔ Finish saves `brewDefaults.setupFinished`.
+  Opened again after that (with its Brewery answered), the interview starts on the first question, skipping nothing; the Brewery and
+  Interface steps (`BUILT_STEPS`) show their answers disabled with a ⛔ note (◀ Back and Next ▶ go through them). The first Brewery
+  page has 🆕 Start a new Brewery Schema: after a confirm, the Brewery and Interface answers (and the Brewery Build and Brewer Level)
+  are cleared and saved at once, and those steps can be answered again. Schemas are not changed. Every other step stays live.
 - **CHANGED 2026-11-28, ⧉ Copy a vessel** (OakBarn Brewery: "a Copy Button to make an exact copy of a previous build but start at
   the first question of a vessel build so things can be changed"; "My MLT and two brew kettles are exact same size but a little
   different"): from Vessel 2 on, a vessel's first page (How is it heated?) has ⧉ Copy Vessel n for each vessel before it. It copies
@@ -7827,6 +7834,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 
 ## Change log
 
+- 2026-11-28: Rule 2.75 changed: running the Setup Interview again after ✔ Finish starts on the first question; Brewery and Interface are locked (⛔) until 🆕 Start a new Brewery Schema on the first Brewery page; the other steps stay live. Help 248.
 - 2026-11-28: Rule 2.75 changed: a page for each Interface opens the same Add Interface pop-up as a Schema; the Interface is kept in the answers and made when the brewery is built. Help 248.
 - 2026-11-28: Rule 2.75 changed: ⧉ Copy Vessel n on a vessel's first page copies a vessel before it (how heated, used for, parts, size), then its pages can be changed. Help 248.
 - 2026-11-28: Rule 2.75 changed: the vessel pictures draw the Steam Slayer's 2 in fitting on its IP, with a sample pipe (it was not drawn). Help 248.

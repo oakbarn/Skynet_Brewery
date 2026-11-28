@@ -129,6 +129,12 @@ Every answer is on **☰ Menu > Default settings** too (Rule 2.42), the same sav
 is also on the **?** Help window. Running the Setup Interview again starts on your saved answers and on the first question that is
 not green; it changes nothing until ✔ Finish (or Close, which saves the answers so far).
 
+**Running it again after ✔ Finish.** Once you pressed ✔ Finish, running the interview again starts on the first question and skips
+nothing. The **Brewery** and **Interface** answers are already built into your Brewery Schema, so they show with a ⛔ and cannot be
+changed there (◀ Back and Next ▶ still go through them). To start over, the first Brewery page has **🆕 Start a new Brewery Schema**:
+the Brewery and Interface answers start over, blank, for a new Brewery Schema. Your Schemas stay as they are. Every other step
+(Units, Brewer Type, Other Defaults, Recipe Defaults, Help Language) can always be changed.
+
 **The Brewery Build.** The Brewery answers (Number of Hot Side Vessels, How is the vessel heated?, Single Vessel Brewer and the ones
 after them) are also kept together as your **Brewery Build**, with the Brewer Level they give. Only the answers that fit go in: with
 three vessels, How is the vessel heated? (a one vessel question) is left out. At the end of the interview the Brewery Build is used

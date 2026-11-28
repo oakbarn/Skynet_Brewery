@@ -135,6 +135,12 @@ Chaque réponse est aussi sur **☰ Menu > Default settings** (règle 2.42), la 
 langue de l’aide est aussi dans la fenêtre d’aide **?**. Relancer le Setup Interview commence sur vos réponses enregistrées et sur
 la première question qui n’est pas verte ; il ne change rien avant ✔ Finish (ou Close, qui enregistre les réponses données).
 
+**Le relancer après ✔ Finish.** Une fois ✔ Finish pressé, relancer l’interview commence sur la première question et ne saute rien.
+Les réponses **Brewery** et **Interface** sont déjà construites dans votre Brewery Schema : elles s’affichent avec un ⛔ et ne peuvent
+pas être changées là (◀ Back et Next ▶ passent toujours par elles). Pour recommencer, la première page Brewery a **🆕 Start a new
+Brewery Schema** : les réponses Brewery et Interface recommencent, vides, pour un nouveau Brewery Schema. Vos Schemas restent tels
+quels. Toutes les autres étapes (Units, Brewer Type, Other Defaults, Recipe Defaults, Help Language) peuvent toujours être changées.
+
 **Le Brewery Build.** Les réponses Brewery (Number of Hot Side Vessels, How is the vessel heated?, Choose the pot et celles qui
 suivent) sont aussi gardées ensemble comme votre **Brewery Build**, avec le Brewer Level qu’elles donnent. Seules les réponses qui
 vont ensemble y entrent : avec trois cuves, How is the vessel heated? (une question pour une seule cuve) est laissée de côté. À la
