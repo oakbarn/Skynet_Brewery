@@ -1033,7 +1033,7 @@ function flowHots(g, capped) {
     }
     if (!at) continue;
     const cur = flowKey(g.flowColor) || '', name = ip.label || vPortLabel(g, ip.port, g.ports[ip.port]);
-    const n = propsHotspot('flowHot', `${g.label || g.name}, ${name}: one click changes the vessel's Out flow color, the color of the flow out of it (now ${cur ? flowName(cur) : 'None'}) (Rule 2.41)`,
+    const n = propsHotspot('flowHot', `${g.label || g.name}, ${name}: one click changes the vessel's Out flow color, the color of the flow out of it (now ${cur ? flowName(cur) : 'None'})`,
       () => flowPopup(g), `left:${at[0] + 6}px;top:${at[1] - 24}px;--fc:${flowHex(cur) || 'transparent'}`);
     n.textContent = '🎨'; if (cur) n.classList.add('set');
     out.push(n);
