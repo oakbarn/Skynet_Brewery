@@ -1202,6 +1202,9 @@ select.adjAdd option { font-size: .8em; }
 .hopAdd b { color: #1a8cff; font-size: 1.4em; line-height: 1; }
 .hopAAU { font-family: Georgia, serif; font-weight: 700; border: 3px solid #111; border-bottom: none; padding: 2px 30px; }
 .hopLine { align-items: center; }
+/* the lines of one Hop Group (same drop time) in one box */
+.hopGroup { border: 2px solid #555; border-left: 8px solid #555; border-radius: 6px; padding: 2px 4px; margin: 4px 0; }
+.hopGroup > .hopLine + .hopLine { margin-top: 2px; }
 .hopLine .rcBox.rcWideBox { width: 15em; }
 .rcBox.rcWideBox[data-field="skn_rcp_Mash_Profile"], .rcBox.rcWideBox[data-field="skn_rcp_Water_Profile"] { width: 21em; }
 /* a Grain or Fermentable line on one line, every box the same height (Panel Update 9, item 32) */

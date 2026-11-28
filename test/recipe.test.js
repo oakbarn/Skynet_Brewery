@@ -294,3 +294,15 @@ assert.equal(tv.skn_rcp_Water_Ca, 40, 'no Water Profile picked: Tap Water');
   assert.equal(recipeValues({ recipe: { ...blankRecipe(), name: 'n' } }, {}).skn_rcp_Yeast_Count ?? 0, 0);
 }
 console.log('recipe tests passed');
+
+// Hops that drop at the same time are one Hop Group, and the Hops tab shows it (OakBarn Brewery, 2026-11-28: "Hop 2 and Hop 3 should be
+// same hop group as they drop at the same time"): the line title carries the group number and the lines of one group share one box
+{
+  const r = { boilTime: 90, ingredients: { hops: [{ name: 'Fuggle', kg: .09, alpha: 8.5, use: 'boil', time: 60 }, { name: 'Hallertauer', kg: .06, alpha: 3.2, use: 'boil', time: 15 },
+    { name: 'Styrian Goldings', kg: .03, alpha: 1.9, use: 'boil', time: 15 }], miscs: [] } };
+  assert.deepEqual(hopSchedule(r, {}).hopGroups, [1, 2, 2], 'Hop 2 and Hop 3 drop at 15 min: both in Hop Group 2');
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.ok(/gn \? `Group \$\{gn\} · \$\{grp\.title\}`/.test(app), 'a Boil Hop line title shows its Hop Group number');
+  assert.ok(/class: 'hopGroup'/.test(app) && /\.hopGroup \{/.test(fs.readFileSync(new URL('../public/style.css', import.meta.url), 'utf8')), 'one box for each Hop Group');
+}
+console.log('same drop time = one Hop Group ok');

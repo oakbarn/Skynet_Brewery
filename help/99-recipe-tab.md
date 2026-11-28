@@ -132,7 +132,7 @@ The Hops, Pre and Post Boil Hops, Grain, Fermentable, Yeast, Adjuncts, MASH and 
 
 One line for each Boil Hop, with no limit. **Add Hop +** puts a new line at the bottom; **Delete** on a line takes it away. **Calculate** is at the top right of the Hops and Pre and Post Boil Hops tabs too.
 
-- **The line's title** is its Hop Group, in color: **Bitter Hops** (orange) above 20 minutes, **Flavor Hops** (yellow) above 5 up to 20, **Aroma Hops** (green) 5 minutes or less. It changes as soon as Min changes.
+- **The line's title** is its Hop Group, in color: **Bitter Hops** (orange) above 20 minutes, **Flavor Hops** (yellow) above 5 up to 20, **Aroma Hops** (green) 5 minutes or less. It starts with the Hop Group number, like **Group 2 · Flavor Hops**, the same number as the Drops tab and the hop alerts. Hops that drop at the same time are one Hop Group: they have the same number and their lines sit together in one box. It changes as soon as Min changes.
 
 - **Hop N**: the hop's name.
 - **Ounces** (or Grams): the amount in the recipe, in the line's own **Unit**.

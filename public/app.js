@@ -22195,9 +22195,13 @@ function rcHops(pane, rc, u, changed) {
   rcHopHead(pane, rc, u, changed, 'Hops', add);
   const boilHops = hops.map((hop, i) => [hop, i]).filter(([hop]) => isBoilHop(hop) && !rcHopOpen.has(hop));
   if (!boilHops.length) pane.append(h('p', { class: 'muted' }, hops.length ? 'No Boil Hops: every hop is on the Pre and Post Boil Hops tab.' : 'No hops yet. Press Add Hop, or IMPORT a recipe on the Recipe tab.'));
+  // hops that drop at the same time are one Hop Group (the same number as the Drops tab and the alerts), and their lines sit
+  // together in one box (OakBarn Brewery, 2026-11-28: "Hop 2 and Hop 3 should be same hop group as they drop at the same time")
+  const gNum = hopSchedule(rc, D).hopGroups;
+  let grpBox = null, grpLast = null;
   for (const [hop, i] of boilHops) {
-    const grp = HOP_GROUPS[hopGroupOf(hop.time)];
-    const { calc, boxes } = rcHopCommon(rc, hop, i, u, c, grp.title, grp.color);
+    const grp = HOP_GROUPS[hopGroupOf(hop.time)], gn = gNum[i];
+    const { calc, boxes } = rcHopCommon(rc, hop, i, u, c, gn ? `Group ${gn} · ${grp.title}` : grp.title, grp.color);
     const r = { hop, i, calc, drop: h('input', { type: 'text', disabled: true, tabIndex: -1 }), ibu: h('input', { type: 'text', disabled: true, tabIndex: -1 }) };
     const sq = h('input', { type: 'checkbox', class: 'hopSq', title: 'Send it to the Pre and Post Boil Hops tab (Mash, 1st Wort, Secondary, Dry Hop or Whirlpool)' });
     sq.onchange = () => { rcHopOpen.add(hop); rcSub = 'posthops'; renderMenuPane(); };
@@ -22206,10 +22210,12 @@ function rcHops(pane, rc, u, changed) {
       rcBox('c', `Hop ${i + 1} Drop`, r.drop, { field: F(i, 'Drop'), tip: 'How far into the boil it goes in (hh:mm:ss)' }),
       rcBox('c', `Hop ${i + 1} IBU`, r.ibu, { field: F(i, 'IBU') }),
       op ? rcHopDelBtn(rc, i, changed) : '');
-    rows.push(r); pane.append(line);
+    rows.push(r);
+    if (!grpBox || gn == null || gn !== grpLast) { grpBox = h('div', { class: 'hopGroup', style: `border-left-color: ${grp.color}` }); pane.append(grpBox); }
+    grpLast = gn; grpBox.append(line);
   }
   refresh();
-  pane.append(h('p', { class: 'muted' }, `${boilHops.length} Boil Hop${boilHops.length === 1 ? '' : 's'}, IBU ${rcRound(rc.ibuCalc, 0) || '?'} (last Calculate). They are grouped by drop time: a Start of Boil hop (Min = Boil Time) first, then by Minutes. The square box sends a hop to the Pre and Post Boil Hops tab. The hop order and the alerts are on the Drops tab (${hopSchedule(rc, D).alerts.length} alerts).`));
+  pane.append(h('p', { class: 'muted' }, `${boilHops.length} Boil Hop${boilHops.length === 1 ? '' : 's'}, IBU ${rcRound(rc.ibuCalc, 0) || '?'} (last Calculate). They are grouped by drop time: a Start of Boil hop (Min = Boil Time) first, then by Minutes. Hops that drop at the same time are one Hop Group, in one box. The square box sends a hop to the Pre and Post Boil Hops tab. The hop order and the alerts are on the Drops tab (${hopSchedule(rc, D).alerts.length} alerts).`));
 }
 // ---- The Pre and Post Boil Hops tab (Panel Update 9, items 23 and 25): every hop that is not a Boil Hop, and the ones just sent here
 function rcPostHops(pane, rc, u, changed) {
