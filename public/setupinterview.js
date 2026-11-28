@@ -157,9 +157,14 @@ export const VESSEL_PARTS = [['tangential', 'Tangential Inlet'], ['steamSlayer',
   ['skirt', 'Bottom Drain with Skirt'], ['probe', 'Temperature Probe'],
   // where the element is (OakBarn Brewery, 2026-11-28: "Where is the Internal Heater Located?"): only asked of an Internal Electric Element
   ['element', 'Heating Element'],
+  // a second element, and a vessel fitting that is open (OakBarn Brewery, 2026-11-28, his parts picture: "Note Additional Heater and
+  // Open Fittings"): the first element's place is asked under the Heat Tick Boxes
+  ['element2', 'Additional Heating Element'],
   // a vessel fitting that is closed (OakBarn Brewery, 2026-11-28: "add endcap as a way of terminating an IP ... sometimes it is a vessel
   // fitting but closed")
-  ['endcap', 'End Cap (closed fitting)']];
+  ['endcap', 'End Cap (closed fitting)'], ['openfit', 'Open Fitting (hole)']];
+// the parts the interview's parts question ticks: the first element is placed under the Heat Tick Boxes instead
+export const PARTS_ASKED = heat => partsFor(heat).filter(([k]) => k !== 'element');
 // the parts asked of a vessel heated this way (the Heating Element only with an Internal Electric Element)
 export const partsFor = heat => VESSEL_PARTS.filter(([k]) => k !== 'element' || heat === 'element');
 // where on the vessel (OakBarn Brewery, 2026-11-27, his Vessel Layout picture): the same 10 places on the Front and on the Back;
@@ -176,7 +181,7 @@ export const SIGHT_SPOTS = [['left', 'Left'], ['right', 'Right']];
 export const SKIRT_SPOTS = [['bottom', 'Bottom Center']];
 export const spotsOf = part => part === 'sight' ? SIGHT_SPOTS : part === 'skirt' ? SKIRT_SPOTS : VESSEL_SPOTS;
 // where a part starts when it is ticked
-export const PART_SPOT = { tangential: 'fll', steamSlayer: 'fhr', sparge: 'fhl', sight: 'left', skirt: 'bottom', probe: 'fmlc', element: 'bmlr', endcap: 'bmlc' };
+export const PART_SPOT = { tangential: 'fll', steamSlayer: 'fhr', sparge: 'fhl', sight: 'left', skirt: 'bottom', probe: 'fmlc', element: 'bmlr', element2: 'bmll', endcap: 'bmlc', openfit: 'fmll' };
 export const partsClean = v => { const o = {}; for (const [k] of VESSEL_PARTS) if (v?.[k] && spotsOf(k).some(([s]) => s === v[k])) o[k] = v[k]; return o; };
 export const partsWords = v => { const o = partsClean(v), w = VESSEL_PARTS.filter(([k]) => o[k]).map(([k, t]) => `${t} (${spotsOf(k).find(([s]) => s === o[k])[1]})`); return w.length ? w.join(', ') : 'None of these'; };
 // the Vessel Layout sample (OakBarn Brewery, 2026-11-27: "Create a Vessel Sample for Layout that a User can Pop Up"): his picture drawn
@@ -224,7 +229,7 @@ export function ipLayoutSvg(parts = {}) {
     if (!on[k]) continue; const num = list[i][0]; i += k === 'sight' ? 2 : 1;
     if (k === 'sight') { const x = on.sight === 'left' ? 0.2 : 0.8; ring(x, 0.1, list[i - 2][0], false); ring(x, 0.93, list[i - 1][0], false); continue; }
     if (k === 'skirt') { ring(0.5, 1.04, num, false); continue; }
-    const s = on[k], [x, y] = place[s.slice(1)] || [0.5, 0.5]; ring(Math.min(0.92, Math.max(0.08, x)), Math.min(0.93, y), num, s[0] === 'b', k === 'element');
+    const s = on[k], [x, y] = place[s.slice(1)] || [0.5, 0.5]; ring(Math.min(0.92, Math.max(0.08, x)), Math.min(0.93, y), num, s[0] === 'b', k === 'element' || k === 'element2');
   }
   list.forEach(([nn, w], j) => out.push(`<text x="${x0 + W + 50}" y="${y0 + 18 + j * 24}" font-size="15" font-weight="700" fill="currentColor">${esc(`${nn}. ${w}`)}</text>`));
   if (!list.length) out.push(`<text x="${x0 + W + 50}" y="${y0 + 18}" font-size="15" fill="currentColor">No parts ticked</text>`);
@@ -246,21 +251,22 @@ export function vesselRows(n, count) {
 // drawn, its size, then the three pictures. v: the answers' prefix ('v1', or 'vessel' for one vessel); who: its name in the questions
 // (Vessel 1, your vessel); of: the heading. No Vessel Templates (OakBarn Brewery, 2026-11-28: "Remove any connection to a Vessel
 // Template as we are building our own")
+// his words over the parts (OakBarn Brewery, 2026-11-28, typos fixed)
+export const PARTS_INTRO = { head: 'Additional Devices (Temperature Probes, Heating Element, etc.) and Fittings (Tees, Elbows, Tangential Inlets, etc.)',
+  paras: ['Most of these create an IP (Initial Point) on your vessel. This is simply the Hole in the vessel where you attach Hoses or Pipe to create a manifold. You will create a manifold later to match one in your current brewery, or plan one so you can physically build it. Don\'t worry too much about IPs now, as depth will be added later.',
+    'Simply Check any that are on the Screen. Check each one that you have. This needs to match a Physical Vessel.'] };
 function buildRows(v, who, of, when, partsStart, sizeStart, partsShow) {
   const show = partsShow ? { show: partsShow } : {};
   return [
-    // IP Placements: how Skynet places the IPs, before the parts (OakBarn Brewery, 2026-11-28: "we need to add a little Info type
-    // screen at the beginning of IP Placements explaining Skynet method. I will supply that")
-    { id: v + 'IpInfo', step: 'Brewery', kind: 'info', save: 'none', when, ...show, head: of, ask: 'IP Placements',
-      why: 'Next you tick the parts of your vessel and pick where each one is. Skynet places an IP (a point where a pipe, hose or part joins the vessel) at each one.' },
-    { id: v + 'Parts', step: 'Brewery', kind: 'multi', save: 'defaults', when, ...show, head: of,
+    // the parts, with how Skynet places the IPs above them on the same page (OakBarn Brewery, 2026-11-28: "combine into 1", his words
+    // in place of the IP Placements page)
+    { id: v + 'Parts', step: 'Brewery', kind: 'multi', save: 'defaults', when, ...show, head: of, intro: PARTS_INTRO, tickRow: 8,
       ask: `Does ${who} have any of these?`, why: 'Tick every one it has (or none), and pick where it is on the vessel. Skynet builds the vessel from them.',
-      choices: (ctx, a) => partsFor((a ?? ctx?.answers)?.[v + 'Heat']),
+      choices: (ctx, a) => PARTS_ASKED((a ?? ctx?.answers)?.[v + 'Heat']),
       // an Internal Electric Element is one of the parts, where its Tick Box said it is
       start: (ctx, a) => { const o = { ...(partsStart(ctx, a) || {}) }; if (a?.[v + 'Heat'] === 'element') o.element = a?.[v + 'Parts']?.element || o.element || PART_SPOT.element; return o; } },
-    // the IPs drawn, with ↺ Redo back to the parts when one was forgotten (his picture, 2026-11-28)
-    { id: v + 'IpCheck', step: 'Brewery', kind: 'iplayout', save: 'none', when, ...show, head: of, parts: v + 'Parts', ask: `The IPs of ${who}`,
-      why: 'Each red circle is a part you ticked, numbered as in the list. Forgot one, or one is in the wrong place? ↺ Redo goes back to the parts.' },
+    // the size after the Tick Boxes, then straight to the pictures (OakBarn Brewery, 2026-11-28: "just go from Ticks to size"; the IPs
+    // page deleted, the IPs explained picture shows them)
     { id: v + 'Size', step: 'Brewery', kind: 'size', save: 'defaults', when, heat: v + 'Heat', head: `Size of ${who}`,
       ask: `Measure the inside of ${who}:`,
       why: 'Type the inside Diameter and Height: Skynet works out the Volume and draws the vessel to size. The rest only if you know them. Skip draws it at a sample size.',
@@ -284,7 +290,9 @@ const simplePot = a => SIMPLE_HEATS.includes(a?.vesselHeat) && SIMPLE_POTS.some(
 // the three pictures: [row key, words, under them]
 export const POT_LOOKS = [['Built', '{0}: as Built', 'This is how the vessel will look on Brew Day, built from your answers. The pipes are only a sample of what you might join to it.'],
   ['Explained', '{0}: the IPs explained', 'On the left each IP (a red circle; dashed is on the Back), numbered as in the list: where pipes, hoses and parts join. On the right the vessel as Built.'],
-  ['Final', '{0}: the final look', 'As Built with sample pipes, and as Built. A fitting or part missing? ↺ Redo goes back to the parts; ⟲ Start over goes back to how it is heated.']];
+  ['Final', '{0}: the final look', 'As Built with sample pipes, and as Built. A fitting or part missing? ↺ Redo goes back to the parts; ⟲ Start over goes back to how it is heated.'],
+  // a 4th (OakBarn Brewery, 2026-11-28: "Add a 4th picture with the Built on the left (no pipes) on the right what it looks like on a Build Tab")
+  ['BuildTab', '{0}: on the Build Tab', 'On the left as Built, with no pipes. On the right how it looks on a Build Tab, with its IPs ready for pipes and hoses.']];
 // a vessel's answers as the Stainless Pot's answers (public/vesselpot.js), to draw it: its size (a sample size when not typed), what it
 // is used for, how it is heated and the parts ticked, each in its place. Left and Right as you face it.
 export const POT_SAMPLE_SIZE = { US: { diameter: 16, vheight: 18 }, Metric: { diameter: 40, vheight: 45 } };
@@ -302,9 +310,13 @@ export function interviewPot(a, v) {
   const w = potStart({ label, vtype, units, diameter: +sz.diameter, vheight: +sz.vheight, sample: !typed, base,
     outlet: simple === 'plain' ? 'none' : p.skirt ? 'bottom' : 'low', tempKind: !p.probe ? 'none' : simple || a?.automation === 'none' ? 'analog' : 'electronic', tangential: p.tangential ? sideOfPlace(p.tangential) : 'none', sparge: p.sparge ? sideOfPlace(p.sparge) : 'none',
     steam: p.steamSlayer ? sideOfPlace(p.steamSlayer) : 'none', sight: p.sight || 'none', probe,
-    heat: electric ? 'element' : gas ? 'gas' : 'none', heater: p.element && acrossOf(p.element) < 0.5 ? 'backLeft' : 'backRight',
+    heat: electric || (p.element2 && !gas) ? 'element' : gas ? 'gas' : 'none', heater: (p.element || (!electric && p.element2)) && acrossOf(p.element || p.element2) < 0.5 ? 'backLeft' : 'backRight',
     ...(simple ? { outletValve: simple.endsWith('Elbow') ? 'mballElbow' : 'mball', simplePot: simple } : {}) });
-  if (p.endcap) { const k = p.endcap; w.extras = { [k]: 'TC 1.5' }; w.extraCaps = { [k]: true }; }
+  // the Additional Heating Element: Heater 2, on the other side from Heater 1
+  if (p.element2 && electric) w.heater2 = w.heater === 'backLeft' ? 'backRight' : 'backLeft';
+  // an End Cap is an Additional IP closed with an End Cap; an Open Fitting (hole) is one left open
+  if (p.openfit) { w.extras = { ...(w.extras || {}), [p.openfit]: 'TC 1.5' }; }
+  if (p.endcap) { const k = p.endcap; w.extras = { ...(w.extras || {}), [k]: 'TC 1.5' }; w.extraCaps = { [k]: true }; }
   return w;
 }
 export const TWO_VESSEL_ROWS = [...vesselRows(1, 2), ...vesselRows(2, 2)];

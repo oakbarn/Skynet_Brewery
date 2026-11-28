@@ -1991,6 +1991,15 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   circle on each part ticked (dashed when on the Back; a Sight Glass is 2a top and 2b bottom) and the list beside it. **↺ Redo** goes
   back to the parts; Next ▶ goes on. **End Cap (closed fitting)** is one of the parts, with its place, for a vessel fitting that is
   closed. Neither the End Cap nor the element's place narrows the Templates.
+- **CHANGED 2026-11-28, one parts page** (OakBarn Brewery: "combine into 1"; "Note Additional Heater and Open Fittings"): the IP
+  Placements page is gone; his words (what an IP is, check each one you have) head the parts page itself, under **Additional Devices
+  (Temperature Probes, Heating Element, etc.) and Fittings (Tees, Elbows, Tangential Inlets, etc.)**. New parts: **Additional Heating
+  Element** (Heater 2, the other side from Heater 1) and **Open Fitting (hole)** (an Additional IP left open), on a second row at
+  the right (up to 8 Tick Boxes on a line, Rule 2.6). The first element is placed under the Heat Tick Boxes, not among the parts.
+  **The IPs of Vessel n** page is gone ("just delete this one"): after the parts come the Size, then the pictures ("just go from
+  Ticks to size"), whose **IPs explained** numbers each IP. A 4th picture, **on the Build Tab** ("Add a 4th picture with the Built on
+  the left (no pipes) on the right what it looks like on a Build Tab"): as Built beside the vessel on the Build Tab grid with a small
+  red dot at each IP (Rule 5.20).
 
 2.76 **A dialog with a selection or menu at the top keeps its top frozen** (OakBarn Brewery, 2026-11-27, of the Setup Interview: "Also
 this is frozen"; "And that should be a rule on any dialogs that have a selection or menu on the top"). The buttons, the title and the
@@ -7785,6 +7794,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-11-28: Rule 2.75 changed: no Vessel Templates in the Setup Interview or Default settings; each vessel built from the answers with three pictures (as Built, the IPs explained, the final look; ↺ Redo, ⟲ Start over); one vessel on a stove, hot plate or Turkey Fryer picks a simple pot. Help 248, Help 155.
 - 2026-11-28: Rule 2.75 changed: Size of Vessel boxes small, no arrows, 2 decimals (drawn to 1), hover help pictures of how to measure, Dead Space in gal or from the top (each changes the other); every question ends with Click to proceed: Next ▶. Help 248.
 - 2026-11-28: Rule 2.75 changed: a branch may share its page with its first question (join): the Brewery words and list, then Number of Hot Side Vessels on one page, Skip there skips the step; a number answer is a small box beside the question, digits only, no up and down arrows; Internal Electric Element asks Where on the vessel? under its Tick Boxes (the Heating Element of the parts). Help 248.
+- 2026-11-28: Rule 2.75 changed: no IP Placements page; his IP words head the parts page; new parts Additional Heating Element and Open Fitting (hole); no The IPs of Vessel n page; a 4th picture, on the Build Tab. Help 248.
 - 2026-11-28: Rule 19.13 items 10 (the first look: as Built with sample pipes, then Build and Built side by side) and 11 (Float and Volume Sensor pictures 256-259; Sight Glass IPs joined) added. Help 166.
 - 2026-11-28: Rule 19.13 item 9 added: End Cap on the Outlet, the Tangential Inlet or an Additional IP. Rule 2.75 changed: IP Placements page before each vessel's parts and The IPs of Vessel n (a numbered drawing, ↺ Redo back to the parts) after them; End Cap (closed fitting) is a part. Help 166, Help 248.
 - 2026-11-28: Rule 2.75 changed: the Interface step right after the Brewery (7 steps); first question No Automation / New to IoT Arduino / Know IoT Brewery not Wired / Brewery Wired, each its own branch (Read Me, Plan, How many Interfaces 1 to 9). Help 248, Help 155. Peltier offered for every kind of fermentor. Bottom Heater added; the Heating Element's place asked with an Internal Electric Element.

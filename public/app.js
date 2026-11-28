@@ -9087,6 +9087,11 @@ function potLook(w, mode, PW = 240) {
   const spots = potSpots(w), X = p => M + p.x * PW, Y = p => 12 + p.y * PH;
   const pic = (src, x, y, ww, hh, tip) => box.append(h('div', { title: tip, style: `position:absolute;left:${x - ww / 2}px;top:${y - hh / 2}px;width:${ww}px;height:${hh}px;background:url("${media(src)}") center/contain no-repeat` }));
   const bar = (x1, y1, x2, y2) => { const v = x1 === x2, t = 10; box.prepend(h('div', { class: 'potLookPipe', style: `position:absolute;left:${Math.min(x1, x2) - (v ? t / 2 : 0)}px;top:${Math.min(y1, y2) - (v ? 0 : t / 2)}px;width:${v ? t : Math.abs(x2 - x1)}px;height:${v ? Math.abs(y2 - y1) : t}px` })); };
+  // on the Build Tab (OakBarn Brewery, 2026-11-28: "on the right what it looks like on a Build Tab"): as Built, with a small red IP
+  // dot at each place a pipe or hose joins, as Edit layout shows them
+  if (mode === 'buildtab') { box.classList.add('potLookTab'); const b = potLook(w, 'built', PW); b.classList.add('potLookTab');
+    for (const p of spots.filter(p => !(w.simplePot && p.part === 'gauge'))) b.append(h('div', { class: 'potLookDot', title: p.name, style: `left:${X(p) - 6.5}px;top:${Y(p) - 6.5}px` }));
+    return b; }
   if (mode === 'build') {
     spots.filter(p => !(w.simplePot && p.part === 'gauge')).forEach((p, i) => box.append(h('div', { class: 'potLookIp', title: p.name, style: `left:${X(p) - 6}px;top:${Y(p) - 6}px${p.back ? ';border-style:dashed' : ''}` }),
       h('div', { class: 'potLookNum', style: `left:${X(p) + (p.x > 0.7 ? -22 : 9)}px;top:${Y(p) - 9}px` }, String(i + 1))));
@@ -16775,6 +16780,8 @@ async function setupInterview({ first = false } = {}) {
         // the words before the question (q.lead, his pictures), then a bigger heading over the question (q.head)
         if (q.lead) body.append(...q.lead.map(t => h('p', { class: 'setupWelcomeText' }, t)));
         if (q.head) body.append(h('p', { class: 'setupHead2' }, headOf(q, a)));
+        // words over the question on the same page (the parts: how Skynet places the IPs, his words)
+        if (q.intro) body.append(h('p', { class: 'setupHead2 setupIntroHead' }, q.intro.head), ...q.intro.paras.map(t => h('p', { class: 'setupWelcomeText' }, t)));
         // (a row with words before it and no heading: the words ask the question, as on his question 2)
         if (!q.lead || q.head) body.append(h('p', { class: q.head ? 'setupHead2' : 'setupAsk' }, askOf(q, a)));
         if (q.why) body.append(h('p', { class: 'muted' }, q.why));
@@ -16814,6 +16821,7 @@ async function setupInterview({ first = false } = {}) {
           const fig = (pic, cap, ...more) => h('figure', {}, pic, h('figcaption', {}, cap), ...more);
           const pics = q.look === 'Built' ? h('div', { class: 'potLookRow' }, fig(potLook(w, 'pipes', 260), 'As Built, with sample pipes'))
             : q.look === 'Explained' ? h('div', { class: 'potLookRow' }, fig(potLook(w, 'build'), 'The IPs, numbered as in the list', list()), fig(potLook(w, 'built'), 'Built: as it looks on Brew Day'))
+            : q.look === 'BuildTab' ? h('div', { class: 'potLookRow' }, fig(potLook(w, 'built'), 'As Built (no pipes)'), fig(potLook(w, 'buildtab'), 'On a Build Tab: a red dot at each IP'))
             : h('div', { class: 'potLookRow' }, fig(potLook(w, 'pipes'), 'As Built, with sample pipes'), fig(potLook(w, 'built'), 'Built: as it looks on Brew Day'));
           const back = qs.findIndex(x => x.id === (q.redoTo ? q.redoTo(a) : q.parts)), again = qs.findIndex(x => x.id === q.restart);
           body.append(...(w.sample ? [h('p', { class: 'muted' }, 'No size typed: drawn at a sample size.')] : []), pics,
@@ -16825,7 +16833,9 @@ async function setupInterview({ first = false } = {}) {
           // vessel"): each ticked one gets a Drop Down of where it is on the vessel (13 places: a Drop Down, Rule 2.6). None ticked is
           // an answer too, so Next ▶ always works
           const v = a[q.id] = { ...(a[q.id] || {}) };
-          body.append(h('div', { class: 'setupTicks setupMulti' }, ...choicesOf(q, ctx, a).map(([k, t]) => h('div', { class: 'setupTick' },
+          // more than q.tickRow: the rest on a second row, at the right (his picture: Open Fitting under End Cap)
+          const mch = choicesOf(q, ctx, a), mrows = q.tickRow && mch.length > q.tickRow ? [mch.slice(0, q.tickRow), mch.slice(q.tickRow)] : [mch];
+          body.append(...mrows.map((rowCh, ri) => h('div', { class: 'setupTicks setupMulti' + (ri ? ' setupMultiEnd' : '') }, ...rowCh.map(([k, t]) => h('div', { class: 'setupTick' },
             h('label', { class: 'setupMultiTick' }, h('span', {}, t), h('input', { type: 'checkbox', ...(v[k] ? { checked: true } : {}), onchange: e => {
               if (e.target.checked) v[k] = PART_SPOT[k] || spotsOf(k)[0][0]; else delete v[k];
               draw(); } })),
@@ -16834,7 +16844,7 @@ async function setupInterview({ first = false } = {}) {
               h('span', { class: 'setupWhereBtns' }, ...spotsOf(k).map(([s, w]) => h('button', { type: 'button', class: 'setupPick' + (v[k] === s ? ' cur' : ''), onclick: () => { v[k] = s; draw(); } }, w))))
             : h('label', { class: 'setupWhere' }, h('span', { class: 'muted' }, 'Where on the vessel?'),
               h('select', { title: 'Where it is on the vessel', onchange: e => { v[k] = e.target.value; draw(); } }, ...LAYOUT_SIDES.map(([sd, sw]) => h('optgroup', { label: sw },
-                ...VESSEL_SPOTS.filter(([s]) => s.startsWith(sd)).map(([s, w]) => h('option', { value: s, ...(v[k] === s ? { selected: true } : {}) }, w))))))))),
+                ...VESSEL_SPOTS.filter(([s]) => s.startsWith(sd)).map(([s, w]) => h('option', { value: s, ...(v[k] === s ? { selected: true } : {}) }, w)))))))))),
             h('p', { class: 'muted' }, `Ticked: ${partsWords(v)}.`),
             h('p', {}, h('button', { type: 'button', title: 'Show the places on a sample vessel: Front, Back and Sight Glass', onclick: () => vesselLayoutPop(v) }, '📐 Vessel Layout')),
             h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶')));
