@@ -11,9 +11,10 @@
 // a row. Nothing else needs to change. public/app.js only shows them; test/setupinterview.test.js checks them.
 //
 // A row:  id     the answer's name (and the saved default's name when `save` is 'defaults')
-//         step   which of the 6 steps (SETUP_STEPS) the row is in: the word lit in the steps strip at the top
+//         step   which of the 7 steps (SETUP_STEPS) the row is in: the word lit in the steps strip at the top
 //         ask    the question, plain English; why  the explanation under it
 //         kind   'pick' (one click, a dropdown when there are more than 6 choices, Rule 2.6) · 'text' · 'num' · 'yesno' ·
+//                'info' (a page to read, nothing to answer: Next ▶ goes on) ·
 //                'branch' (the first page of a branch: it says what the branch asks; its Skip skips the whole branch)
 //         choices  [[value, words, explanation?], ...] or ctx => that list
 //         start  ctx => Skynet's own answer (what Skip keeps, and what the box starts on)
@@ -28,6 +29,8 @@
 
 // the Brewer Levels (Plans section 1): what you brew ON, from the simplest stove top to All Grain Plus. Each level has everything the
 // one below has, and a brewer may always pick a lower one (OakBarn Brewery, 2026-11-17)
+import { potStart } from './vesselpot.js';
+
 export const BREWER_LEVELS = [
   ['1', '1 Stove Top, One Pot, No Outlet', 'One kettle on the stove. You pour or siphon. No pump.'],
   ['2', '2 Stove Top, One Pot, Manual Outlet', 'One kettle on the stove, with a ball valve low on the side.'],
@@ -54,40 +57,19 @@ export const vesselCountOf = v => { const n = Number(String(v ?? '').trim()); re
 export const VESSELS_3UP = Array.from({ length: VESSELS_MAX - 2 }, (_, i) => String(i + 3));
 // how one vessel is heated (OakBarn Brewery, 2026-11-27): the Tick Boxes of the one vessel branch, and the list on Default settings
 export const VESSEL_HEATS = [['noboil', 'No Boil Brewer'], ['electricstove', 'Electric Stove Top'], ['gasstove', 'Gas Stove Top'], ['hotplate', 'Hot Plate'],
-  ['turkeyfryer', 'Turkey Fryer'], ['gasburner', 'Brewery Gas Burner'], ['element', 'Internal Electric Element']];
-// No Boil Brewer, one vessel: "Single Vessel Brewer. Choose the Vessel that matches yours" (OakBarn Brewery, 2026-11-27, his picture):
-// his three Skynet Vessel Templates with his words under them, and Other Skynet Template for any other one. [Template name, his words]
-export const SINGLE_VESSELS = [['Generic_Brew_Vessel_Widget', 'Plain Pot'], ['Brew_Vessel_Low_TC_Output_Widget', 'Pot with 1.5 TC Outlet'],
-  ['Brew_Vessel_Low_NPT_Output_Widget', 'Pot with NPT Outlet']];
-// Electric Stove Top, one vessel (OakBarn Brewery, 2026-11-27: "Build the Vessel choices for If 1 vessel Electric stove top"): the
-// Skynet Vessel Templates of a kettle on an electric stove, plain words under them
-export const STOVE_ELECTRIC_VESSELS = [['Kettle_5_Gal_Electric_Stove', 'Kettle on an Electric Stove'],
-  ['Kettle_5_Gal_Electric_Stove_Low_Drain', 'Kettle with a Ball Valve on an Electric Stove']];
-// The other ways to heat one vessel (OakBarn Brewery, 2026-11-27: "Create all the branches for a 1 vessel system, Pot on Gas Stove top,
-// all the way to Internal Electric element. The goal in the end of the interview is to find the best match from a sample brewery"):
-// the Skynet Vessel Templates that fit each one, plain words under them
-export const STOVE_GAS_VESSELS = [['Kettle_5_Gal_Gas_Stove', 'Kettle on a Gas Stove'],
-  ['Kettle_5_Gal_Gas_Stove_Low_Drain', 'Kettle with a Ball Valve on a Gas Stove']];
-export const HOT_PLATE_VESSELS = SINGLE_VESSELS;      // a pot on a hot plate: the same pots as No Boil
-export const TURKEY_FRYER_VESSELS = [...SINGLE_VESSELS, ['Kettle_Basic', 'Kettle with Outlet, Thermowell and Side Inlet']];
-export const GAS_BURNER_VESSELS = [['Kettle_Basic', 'Basic Kettle'], ['Kettle_Tall', 'Tall Kettle'], ['Kettle_Big_Fatty', 'Wide Kettle'],
-  ['Kettle_Bottom_Drain', 'Kettle with Bottom Drain'], ['Kettle_Tangential_Steam_Slayer', 'Kettle with Steam Slayer']];
-// Internal Electric Element (2026-11-27: "Internal Electric would use a vessel template with an element and a Probe"): only the
-// Templates with an Element Port and a Thermowell
-export const ELEMENT_VESSELS = [['Kettle_Basic_Electric', 'Basic Electric Kettle'], ['Kettle_Tall_Electric', 'Tall Electric Kettle'],
-  ['Kettle_Big_Fatty_Electric', 'Wide Electric Kettle'], ['Kettle_Bottom_Drain_Electric', 'Electric Kettle with Bottom Drain'],
-  ['Kettle_Tangential_Steam_Slayer_Electric', 'Electric Kettle with Steam Slayer'], ['Integrated_Electric_Kettle_Basic', 'Electric Kettle, Probe and Element Built In']];
+  ['turkeyfryer', 'Turkey Fryer'], ['gasburner', 'Brewery Gas Burner'], ['element', 'Internal Electric Element'],
+  // (OakBarn Brewery, 2026-11-28: "add Bottom Heater", an element under the floor of the vessel, out of the wort)
+  ['bottom', 'Bottom Heater']];
 // what the end build adds for the way it is heated (2026-11-27: "on something like a Brewery Gas Burner it would add the burner and
 // ignition to the end build"); kept in the Brewery Build as `adds`
 export const BUILD_ADDS = { burner: 'Gas Burner', igniter: 'Burner Igniter', element: 'Heating Element', probe: 'Temperature Probe' };
-// the vessel choices and the heading by how the one vessel is heated (every VESSEL_HEATS answer has its own branch)
-export const ONE_VESSEL_PICKS = { noboil: { head: 'Single Vessel Brewer', choices: SINGLE_VESSELS },
-  electricstove: { head: 'Electric Stove Top Brewer', choices: STOVE_ELECTRIC_VESSELS },
-  gasstove: { head: 'Gas Stove Top Brewer', choices: STOVE_GAS_VESSELS },
-  hotplate: { head: 'Hot Plate Brewer', choices: HOT_PLATE_VESSELS },
-  turkeyfryer: { head: 'Turkey Fryer Brewer', choices: TURKEY_FRYER_VESSELS },
-  gasburner: { head: 'Brewery Gas Burner Brewer', choices: GAS_BURNER_VESSELS, adds: ['burner', 'igniter'] },
-  element: { head: 'Internal Electric Element Brewer', choices: ELEMENT_VESSELS, adds: ['element', 'probe'] } };
+// the heading and what the build adds, by how the one vessel is heated (every VESSEL_HEATS answer has its own branch). No Vessel Templates:
+// the vessel is built from the answers (OakBarn Brewery, 2026-11-28: "Remove any connection to a Vessel Template as we are building our own")
+export const ONE_VESSEL_HEATS = { noboil: { head: 'Single Vessel Brewer' }, electricstove: { head: 'Electric Stove Top Brewer' },
+  gasstove: { head: 'Gas Stove Top Brewer' }, hotplate: { head: 'Hot Plate Brewer' }, turkeyfryer: { head: 'Turkey Fryer Brewer' },
+  gasburner: { head: 'Brewery Gas Burner Brewer', adds: ['burner', 'igniter'] },
+  element: { head: 'Internal Electric Element Brewer', adds: ['element', 'probe'] },
+  bottom: { head: 'Bottom Heater Brewer', adds: ['element', 'probe'] } };
 // The size of the one vessel (OakBarn Brewery, 2026-11-27: "ask the Height and Diameter of a Vessel so the brewery could be drawn
 // inside Skynet"; "also ask the Purported Volume and the Dead Space if Known. And in an electric vessel save Volume height so the
 // element is submerged"; "Apply this to all the previous ones as well"): asked after the vessel is picked, for every way to heat it.
@@ -96,7 +78,37 @@ export const ONE_VESSEL_PICKS = { noboil: { head: 'Single Vessel Brewer', choice
 // [key, words, 'len' or 'vol', only for these heats]
 export const VESSEL_SIZE_FIELDS = [['diameter', 'Inside Diameter', 'len'], ['vheight', 'Inside Height', 'len'],
   ['volume', 'Purported Volume (what it is sold as)', 'vol'], ['deadspace', 'Dead Space (if known: what stays in it)', 'vol'],
+  ['deadDepth', 'or Dead Space: top of the vessel down to what stays in it', 'len'],
   ['elementDepth', 'Top of the vessel down to the top of the element', 'len', ['element']]];
+// each box's hover help, with a picture of how to measure it (OakBarn Brewery, 2026-11-28: "Hover Help show instructions with a Graphic
+// on how to measure"; the element's: "this calculates a Volume so that the Element is covered, but it is the User's responsibility to
+// not Dry Fire an Element and this is an aid, not a Safety")
+export const VESSEL_SIZE_TIPS = {
+  diameter: 'Measure straight across the inside of the vessel, from wall to wall, through the middle.⟪img:help_pictures/Measure_Inside_Diameter.svg⟫',
+  vheight: 'Measure the inside, from the bottom up to the top edge.⟪img:help_pictures/Measure_Inside_Height.svg⟫',
+  volume: 'The size the vessel is sold as, for example 10 gal. Skynet works out the real Volume from the Diameter and Height.',
+  deadspace: 'What stays in the vessel after it is drained or pumped out. Type it here, or as a measure from the top in the next box: change one and Skynet changes the other.⟪img:help_pictures/Measure_Dead_Space.svg⟫',
+  deadDepth: 'Drain or pump the vessel out, then measure from the top edge down to what stays in it. Change this and Skynet changes the Dead Space volume, or the other way round.⟪img:help_pictures/Measure_Dead_Space.svg⟫',
+  elementDepth: 'Measure from the top edge down to the top of the element. Skynet works out a Volume so that the element is covered (plus 1 in), but it is your responsibility to never Dry Fire an element: this is an aid, not a Safety.⟪img:help_pictures/Measure_Element_Depth.svg⟫' };
+// the numbers have 2 decimals at most (OakBarn Brewery, 2026-11-28: "2 decimals"); the drawing rounds them to 1 ("Round to 1 to Draw")
+export const SIZE_DECIMALS = 2;
+export const sizeTyped = t => { const s = String(t ?? '').replace(',', '.').replace(/[^\d.]/g, ''), i = s.indexOf('.');
+  return i < 0 ? s : s.slice(0, i + 1) + s.slice(i + 1).replace(/\./g, '').slice(0, SIZE_DECIMALS); };
+// the Dead Space two ways (OakBarn Brewery, 2026-11-28: "Dead Space Two entries (Gals) or (Inches from Top). Make them interact. Change
+// one change the other."): what stays in it, or from the top down to it. Needs the Diameter and Height; '' when it cannot be worked out.
+const num = x => x !== undefined && x !== null && String(x).trim() !== '' && Number.isFinite(+x) ? +x : null;
+export function deadDepthOf(v, units) {
+  const d = num(v?.diameter), hh = num(v?.vheight), ds = num(v?.deadspace); if (!(d > 0 && hh > 0) || ds === null) return '';
+  const gal = units === 'Metric' ? ds / L_PER_GAL : ds, k = units === 'Metric' ? 2.54 : 1, dIn = d / k;
+  const depth = hh - gal * 231 / (Math.PI / 4 * dIn * dIn) * k;
+  return Math.round(Math.min(hh, Math.max(0, depth)) * 100) / 100;
+}
+export function deadSpaceOf(v, units) {
+  const d = num(v?.diameter), hh = num(v?.vheight), dd = num(v?.deadDepth); if (!(d > 0 && hh > 0) || dd === null) return '';
+  const k = units === 'Metric' ? 2.54 : 1, dIn = d / k, liq = Math.max(0, (hh - Math.min(hh, dd)) / k);
+  const gal = Math.PI / 4 * dIn * dIn * liq / 231;
+  return Math.round((units === 'Metric' ? gal * L_PER_GAL : gal) * 100) / 100;
+}
 // the element (OakBarn Brewery, 2026-11-27: "rather than Volume, Height from Top to Top of Element so we can calculate the safe volume";
 // "and add 1 in to give a buffer"): Skynet works out the Safe Element Volume (safeVolume, Rule 19.2) from the height of liquid that
 // covers the element, plus 1 inch (2.54 cm)
@@ -127,9 +139,9 @@ export function sizeIn(v, units) {
   }
   return out;
 }
-// the words under the vessel pictures for what the build adds ('' when it adds nothing)
-export const addsNote = (a, heatKey = 'vesselHeat') => { const ad = ONE_VESSEL_PICKS[a?.[heatKey]]?.adds; return ad?.length ? `Your build also gets: ${ad.map(k => BUILD_ADDS[k]).join(' and ')}.` : ''; };
-const onePick = a => ONE_VESSEL_PICKS[a?.vesselHeat] || ONE_VESSEL_PICKS.noboil;
+// the words for what the build adds ('' when it adds nothing)
+export const addsNote = (a, heatKey = 'vesselHeat') => { const ad = ONE_VESSEL_HEATS[a?.[heatKey]]?.adds; return ad?.length ? `Your build also gets: ${ad.map(k => BUILD_ADDS[k]).join(' and ')}.` : ''; };
+const oneHeat = a => ONE_VESSEL_HEATS[a?.vesselHeat] || ONE_VESSEL_HEATS.noboil;
 
 // ---- Two vessels (OakBarn Brewery, 2026-11-27: "start the two Vessel, First Vessel with How Heated. No Boil only for a 1 vessel
 // system"; "and ask what the vessel is used for. BK, HLT, BK & HLT, MLT in the 2 vessel"; "And ask Tangential, Steam Slayer or Sparge
@@ -142,7 +154,14 @@ export const VESSEL_USES = [['bk', 'Boil Kettle (BK)'], ['hlt', 'Hot Liquor Tank
 // the parts asked about, each with where it is on the vessel
 // (2026-11-27 later: "Add Bottom Drain with skirt to questions"; "and Temperature Probe")
 export const VESSEL_PARTS = [['tangential', 'Tangential Inlet'], ['steamSlayer', 'Steam Slayer'], ['sparge', 'Sparge Arm'], ['sight', 'Sight Glass'],
-  ['skirt', 'Bottom Drain with Skirt'], ['probe', 'Temperature Probe']];
+  ['skirt', 'Bottom Drain with Skirt'], ['probe', 'Temperature Probe'],
+  // where the element is (OakBarn Brewery, 2026-11-28: "Where is the Internal Heater Located?"): only asked of an Internal Electric Element
+  ['element', 'Heating Element'],
+  // a vessel fitting that is closed (OakBarn Brewery, 2026-11-28: "add endcap as a way of terminating an IP ... sometimes it is a vessel
+  // fitting but closed")
+  ['endcap', 'End Cap (closed fitting)']];
+// the parts asked of a vessel heated this way (the Heating Element only with an Internal Electric Element)
+export const partsFor = heat => VESSEL_PARTS.filter(([k]) => k !== 'element' || heat === 'element');
 // where on the vessel (OakBarn Brewery, 2026-11-27, his Vessel Layout picture): the same 10 places on the Front and on the Back;
 // "Sight Glass left or Right only". [key, words, x, y] with x and y from 0 to 1 across and down the vessel, as on his picture (the
 // left of the drawing is Right, as he drew it)
@@ -157,7 +176,7 @@ export const SIGHT_SPOTS = [['left', 'Left'], ['right', 'Right']];
 export const SKIRT_SPOTS = [['bottom', 'Bottom Center']];
 export const spotsOf = part => part === 'sight' ? SIGHT_SPOTS : part === 'skirt' ? SKIRT_SPOTS : VESSEL_SPOTS;
 // where a part starts when it is ticked
-export const PART_SPOT = { tangential: 'fll', steamSlayer: 'fhr', sparge: 'fhl', sight: 'left', skirt: 'bottom', probe: 'fmlc' };
+export const PART_SPOT = { tangential: 'fll', steamSlayer: 'fhr', sparge: 'fhl', sight: 'left', skirt: 'bottom', probe: 'fmlc', element: 'bmlr', endcap: 'bmlc' };
 export const partsClean = v => { const o = {}; for (const [k] of VESSEL_PARTS) if (v?.[k] && spotsOf(k).some(([s]) => s === v[k])) o[k] = v[k]; return o; };
 export const partsWords = v => { const o = partsClean(v), w = VESSEL_PARTS.filter(([k]) => o[k]).map(([k, t]) => `${t} (${spotsOf(k).find(([s]) => s === o[k])[1]})`); return w.length ? w.join(', ') : 'None of these'; };
 // the Vessel Layout sample (OakBarn Brewery, 2026-11-27: "Create a Vessel Sample for Layout that a User can Pop Up"): his picture drawn
@@ -185,45 +204,33 @@ export function vesselLayoutSvg(parts = {}) {
   for (const [k, w] of SIGHT_SPOTS) out.push(`<text x="${x2 + (k === 'left' ? 0.2 : 0.8) * W}" y="${top + 0.5 * Hh}" text-anchor="middle" font-size="12" fill="currentColor"${on.sight === k ? ' font-weight="700"' : ''}>${esc(w)}</text>`);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${3 * PW} ${top + Hh + 30}" width="100%" role="img" aria-label="Vessel Layout">${out.join('')}</svg>`;
 }
-// the Skynet Vessel Templates a vessel of 2 or more is picked from: [Template, plain words, used for, parts it has, heat]
-// heat: 'element' (an Element Port), 'estove' or 'gstove' (on a stove), '' (heated from under it: a burner, a hot plate ...)
-const K = ['bk', 'bkhlt'], H = ['hlt', 'bkhlt'];
-export const VESSEL_POOL = [
-  ['Kettle_Basic', 'Basic Kettle', K, ['tangential', 'probe'], ''], ['Kettle_Tall', 'Tall Kettle', K, ['tangential', 'probe'], ''],
-  ['Kettle_Big_Fatty', 'Wide Kettle', K, ['tangential', 'probe'], ''], ['Kettle_Bottom_Drain', 'Kettle with Bottom Drain', K, ['probe'], ''],
-  ['Kettle_Bottom_Drain_2', 'Kettle with Bottom Drain and Tangential Inlet', K, ['tangential', 'probe'], ''],
-  ['Kettle_Tangential_Steam_Slayer', 'Kettle with Steam Slayer', K, ['tangential', 'steamSlayer', 'probe'], ''],
-  ['OakBarn_Stout_Kettle', 'Kettle with Sight Glass and Skirt Drain', K, ['tangential', 'sight', 'skirt', 'probe'], ''],
-  ['Kettle_5_Gal_Electric_Stove_Low_Drain', 'Kettle with a Ball Valve on an Electric Stove', K, [], 'estove'],
-  ['Kettle_5_Gal_Gas_Stove_Low_Drain', 'Kettle with a Ball Valve on a Gas Stove', K, [], 'gstove'],
-  ['Kettle_Basic_Electric', 'Basic Electric Kettle', K, ['tangential', 'probe'], 'element'], ['Kettle_Tall_Electric', 'Tall Electric Kettle', K, ['tangential', 'probe'], 'element'],
-  ['Kettle_Big_Fatty_Electric', 'Wide Electric Kettle', K, ['tangential', 'probe'], 'element'],
-  ['Kettle_Bottom_Drain_Electric', 'Electric Kettle with Bottom Drain', K, ['probe'], 'element'],
-  ['Kettle_Bottom_Drain_2_Electric', 'Electric Kettle with Bottom Drain and Tangential Inlet', K, ['tangential', 'probe'], 'element'],
-  ['Kettle_Tangential_Steam_Slayer_Electric', 'Electric Kettle with Steam Slayer', K, ['tangential', 'steamSlayer', 'probe'], 'element'],
-  ['Integrated_Electric_Kettle_Basic', 'Electric Kettle, Probe and Element Built In', K, ['probe'], 'element'],
-  ['HLT', 'Hot Liquor Tank with Sparge', H, ['tangential', 'sparge', 'probe'], 'element'],
-  ['OakBarn_Big_MAC_HLT', 'Hot Liquor Tank with Sight Glass', H, ['tangential', 'sight', 'probe'], 'element'],
-  ['OakBarn_HLT_Radiator', 'Hot Liquor Tank, Element at the Back', H, ['tangential', 'probe'], 'element'],
-  ['Brew_Vessel_Big_Mac_Widget', 'Big Vessel with Sparge and Tangential Inlet', ['bk', 'hlt', 'bkhlt', 'mlt'], ['tangential', 'sparge', 'probe'], 'element'],
-  ['Mash_Tun', 'Mash Tun with Sparge', ['mlt'], ['sparge', 'probe'], ''], ['OakBarn_MLT', 'Mash Tun with Sparge and Skirt Drain', ['mlt'], ['sparge', 'skirt', 'probe'], '']];
-export const POOL_MAX = 6;      // "Try to limit the choices to 6 or less in the upper selection but you can add more" (Other Skynet Template)
-// the vessels that fit what this one is used for, how it is heated and the parts ticked, the best match first (at most 6)
-export function poolPicks(use, heat, parts) {
-  const forUse = VESSEL_POOL.filter(p => !use || p[2].includes(use));
-  const fits = p => heat === 'element' ? p[4] === 'element' : heat === 'electricstove' ? p[4] === 'estove' || p[4] === ''
-    : heat === 'gasstove' ? p[4] === 'gstove' || p[4] === '' : p[4] === '';
-  let list = forUse.filter(fits); if (!list.length) list = forUse;      // none heated that way yet: every one for that use
-  const want = Object.keys(partsClean(parts));
-  // narrowed by the parts (2026-11-27: "narrow the Vessel selections based on the answers to the new questions"): only the vessels
-  // with every part ticked; when none has them all, the closest ones
-  const all = list.filter(p => want.every(k => p[3].includes(k))); if (all.length) list = all;
-  const score = p => want.filter(k => p[3].includes(k)).length * 2 - p[3].filter(k => !want.includes(k)).length * 0.5
-    + (heat === 'electricstove' && p[4] === 'estove' || heat === 'gasstove' && p[4] === 'gstove' ? 1 : 0);
-  return list.map((p, i) => [p, score(p), i]).sort((x, y) => y[1] - x[1] || x[2] - y[2]).slice(0, POOL_MAX).map(([p]) => [p[0], p[1]]);
+// the IPs of a vessel drawn like OakBarn Brewery's picture (2026-11-28: "More like this and a Redo to take you back if a User forgot an
+// IP"): the vessel seen from the front, a numbered red circle on each part ticked (dashed: on the Back), the list beside it. An SVG
+// string, colors from the page. [number, words] of each part, in the order of VESSEL_PARTS
+export const ipList = parts => { const on = partsClean(parts); let n = 0; const out = [];
+  for (const [k, t] of VESSEL_PARTS) { if (!on[k]) continue; n++;
+    if (k === 'sight') out.push([`${n}a`, `${t} (top)`], [`${n}b`, `${t} (bottom)`]);
+    else out.push([String(n), `${t}: ${spotsOf(k).find(([s]) => s === on[k])[1]}`]); }
+  return out; };
+export function ipLayoutSvg(parts = {}) {
+  const on = partsClean(parts), W = 240, Hh = 300, x0 = 60, y0 = 50, out = [];
+  out.push(`<rect x="${x0 - 12}" y="${y0 - 14}" width="${W + 24}" height="16" fill="currentColor" fill-opacity="0.35"/>`,
+    `<rect x="${x0}" y="${y0}" width="${W}" height="${Hh}" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2"/>`);
+  const place = Object.fromEntries(LAYOUT_PLACES.map(([k, , x, y]) => [k, [x, y]]));
+  const ring = (x, y, label, back, big) => out.push(`<circle cx="${x0 + x * W}" cy="${y0 + y * Hh}" r="${big ? 11 : 8}" fill="none" stroke="#e03c3c" stroke-width="${big ? 5 : 4}"${back ? ' stroke-dasharray="4 3"' : ''}/>`,
+    `<text x="${x0 + x * W + (x > 0.85 || x < 0.15 ? -16 : 14)}" y="${y0 + y * Hh + 5}" text-anchor="${x > 0.85 || x < 0.15 ? 'end' : 'start'}" font-size="15" font-weight="700" fill="currentColor">${esc(label)}</text>`);      // at the edges the number goes on the outside or inside so it never sits on another circle
+  const list = ipList(parts); let i = 0;
+  for (const [k] of VESSEL_PARTS) {
+    if (!on[k]) continue; const num = list[i][0]; i += k === 'sight' ? 2 : 1;
+    if (k === 'sight') { const x = on.sight === 'left' ? 0.2 : 0.8; ring(x, 0.1, list[i - 2][0], false); ring(x, 0.93, list[i - 1][0], false); continue; }
+    if (k === 'skirt') { ring(0.5, 1.04, num, false); continue; }
+    const s = on[k], [x, y] = place[s.slice(1)] || [0.5, 0.5]; ring(Math.min(0.92, Math.max(0.08, x)), Math.min(0.93, y), num, s[0] === 'b', k === 'element');
+  }
+  list.forEach(([nn, w], j) => out.push(`<text x="${x0 + W + 50}" y="${y0 + 18 + j * 24}" font-size="15" font-weight="700" fill="currentColor">${esc(`${nn}. ${w}`)}</text>`));
+  if (!list.length) out.push(`<text x="${x0 + W + 50}" y="${y0 + 18}" font-size="15" fill="currentColor">No parts ticked</text>`);
+  out.push(`<text x="${x0 + W + 50}" y="${y0 + Hh}" font-size="12" fill="currentColor" fill-opacity="0.75">Solid: on the Front. Dashed: on the Back.</text>`);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${x0 + W + 420} ${y0 + Hh + 40}" width="100%" style="max-width:760px" role="img" aria-label="The IPs of your vessel">${out.join('')}</svg>`;
 }
-// true when the vessels shown have every part ticked (false: none has them all, the closest are shown)
-export const poolExact = (use, heat, parts) => { const want = Object.keys(partsClean(parts)); return poolPicks(use, heat, parts).some(([k]) => want.every(x => VESSEL_POOL.find(p => p[0] === k)[3].includes(x))); };
 // the rows of vessel n of count: How heated, Used for, Parts, the vessel, its size
 export function vesselRows(n, count) {
   const v = `v${n}`, when = { vesselCount: String(count) }, of = `Vessel ${n} of ${count}`, D = (ctx, k) => ctx.defaults?.[v + k];
@@ -233,21 +240,70 @@ export function vesselRows(n, count) {
       ask: `How is Vessel ${n} heated?`, why: 'Tick the one that heats this vessel.', choices: MULTI_HEATS, start: ctx => ok(MULTI_HEATS, D(ctx, 'Heat')) },
     { id: v + 'Use', step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head: of,
       ask: `What is Vessel ${n} used for?`, why: 'Tick what this vessel does on Brew Day.', choices: VESSEL_USES, start: ctx => ok(VESSEL_USES, D(ctx, 'Use')) },
-    { id: v + 'Parts', step: 'Brewery', kind: 'multi', save: 'defaults', when, head: of,
-      ask: `Does Vessel ${n} have any of these?`, why: 'Tick every one it has (or none), and pick where it is on the vessel. Skynet picks the vessels that match.',
-      choices: VESSEL_PARTS, start: ctx => partsClean(D(ctx, 'Parts')) },
-    { id: v + 'Template', step: 'Brewery', kind: 'vessel', save: 'defaults', ifSet: true, when, heat: v + 'Heat', head: of,
-      ask: `Choose the Vessel that matches Vessel ${n}:`, why: 'Click the picture of your vessel, then Next ▶. The best match is first.',
-      group: 'Vessel Widget', groupNote: a => poolExact(a?.[v + 'Use'], a?.[v + 'Heat'], a?.[v + 'Parts'])
-        ? `Only the Skynet Templates that fit what Vessel ${n} is used for, how it is heated and every part you ticked: ${partsWords(a?.[v + 'Parts'])}. Other Skynet Template has every one.`
-        : `No Skynet Template has every part you ticked yet (${partsWords(a?.[v + 'Parts'])}): these are the closest. Other Skynet Template has every one.`,
-      other: 'Skynet Vessel Templates', otherBtn: 'Other Skynet Template',
-      choices: (ctx, a) => { const x = a ?? ctx?.answers; return poolPicks(x?.[v + 'Use'], x?.[v + 'Heat'], x?.[v + 'Parts']); },
-      start: ctx => D(ctx, 'Template') || '' },
-    { id: v + 'Size', step: 'Brewery', kind: 'size', save: 'defaults', when, heat: v + 'Heat', head: `Size of Vessel ${n}`,
-      ask: 'Measure the inside of this vessel:',
-      why: 'Type the inside Diameter and Height: Skynet works out the Volume and draws the vessel to size. The rest only if you know them. Skip keeps the Template\'s own size.',
-      start: (ctx, a) => sizeIn(D(ctx, 'Size'), a?.units === 'Metric' ? 'Metric' : 'US') }];
+    ...buildRows(v, `Vessel ${n}`, of, when, ctx => partsClean(D(ctx, 'Parts')), ctx => D(ctx, 'Size'))];
+}
+// the rows that build one vessel from the answers, after how it is heated (and what it is used for): IP Placements, its parts, The IPs
+// drawn, its size, then the three pictures. v: the answers' prefix ('v1', or 'vessel' for one vessel); who: its name in the questions
+// (Vessel 1, your vessel); of: the heading. No Vessel Templates (OakBarn Brewery, 2026-11-28: "Remove any connection to a Vessel
+// Template as we are building our own")
+function buildRows(v, who, of, when, partsStart, sizeStart, partsShow) {
+  const show = partsShow ? { show: partsShow } : {};
+  return [
+    // IP Placements: how Skynet places the IPs, before the parts (OakBarn Brewery, 2026-11-28: "we need to add a little Info type
+    // screen at the beginning of IP Placements explaining Skynet method. I will supply that")
+    { id: v + 'IpInfo', step: 'Brewery', kind: 'info', save: 'none', when, ...show, head: of, ask: 'IP Placements',
+      why: 'Next you tick the parts of your vessel and pick where each one is. Skynet places an IP (a point where a pipe, hose or part joins the vessel) at each one.' },
+    { id: v + 'Parts', step: 'Brewery', kind: 'multi', save: 'defaults', when, ...show, head: of,
+      ask: `Does ${who} have any of these?`, why: 'Tick every one it has (or none), and pick where it is on the vessel. Skynet builds the vessel from them.',
+      choices: (ctx, a) => partsFor((a ?? ctx?.answers)?.[v + 'Heat']), start: partsStart },
+    // the IPs drawn, with ↺ Redo back to the parts when one was forgotten (his picture, 2026-11-28)
+    { id: v + 'IpCheck', step: 'Brewery', kind: 'iplayout', save: 'none', when, ...show, head: of, parts: v + 'Parts', ask: `The IPs of ${who}`,
+      why: 'Each red circle is a part you ticked, numbered as in the list. Forgot one, or one is in the wrong place? ↺ Redo goes back to the parts.' },
+    { id: v + 'Size', step: 'Brewery', kind: 'size', save: 'defaults', when, heat: v + 'Heat', head: `Size of ${who}`,
+      ask: `Measure the inside of ${who}:`,
+      why: 'Type the inside Diameter and Height: Skynet works out the Volume and draws the vessel to size. The rest only if you know them. Skip draws it at a sample size.',
+      start: (ctx, a) => sizeIn(sizeStart(ctx), a?.units === 'Metric' ? 'Metric' : 'US') },
+    // the vessel built from the answers, in place of picking a Template (OakBarn Brewery, 2026-11-28: "the Template selection will be
+    // replaced by the 3 pictures of the built, explained outlet side by side and final side by side. All 3 get to start over or Redo
+    // in case a fitting or Device is missing")
+    ...POT_LOOKS.map(([k, ask, why]) => ({ id: v + k, step: 'Brewery', kind: 'potlook', look: k, save: 'none', when, head: of, vessel: v, parts: v + 'Parts', restart: v + 'Heat',
+      ask: ask.replace('{0}', who[0].toUpperCase() + who.slice(1)), why, ...(partsShow ? { redoTo: a => partsShow(a) ? v + 'Parts' : 'vesselPot' } : {}) }))];
+}
+// one vessel on a stove, a hot plate, a Turkey Fryer or with no boil: a few simple pots Skynet draws, no Templates (OakBarn Brewery,
+// 2026-11-28: "Right now keep the Plain Pot, the pot with an Outlet, Pot with outlet and Temp Probe and optional Gas or Electric Cook
+// Top or Manual Turkey Fryer"; "No Automation at all temp probe would be analog Gauge"). Build it from parts goes to the parts questions.
+export const SIMPLE_HEATS = ['noboil', 'electricstove', 'gasstove', 'hotplate', 'turkeyfryer'];
+// "And only manual valve additional on outlet with elbow option (outlet will have IP but that is the only IP available)": the Outlet
+// has a Manual Ball Valve, with or without an Elbow (a choice each, never a follow-up question); its IP is the only one
+export const SIMPLE_POTS = [['plain', 'Plain Pot'], ['outlet', 'Pot with an Outlet and a Manual Valve'], ['outletElbow', 'Pot with an Outlet and a Manual Valve with Elbow'],
+  ['outletProbe', 'Pot with an Outlet, a Manual Valve and a Temperature Probe (Analog Gauge)'], ['outletProbeElbow', 'Pot with an Outlet, a Manual Valve with Elbow and a Temperature Probe (Analog Gauge)'],
+  ['build', 'Build it from parts']];
+const simplePot = a => SIMPLE_HEATS.includes(a?.vesselHeat) && SIMPLE_POTS.some(([k]) => k === a?.vesselPot) && a.vesselPot !== 'build' ? a.vesselPot : '';
+// the three pictures: [row key, words, under them]
+export const POT_LOOKS = [['Built', '{0}: as Built', 'This is how the vessel will look on Brew Day, built from your answers. The pipes are only a sample of what you might join to it.'],
+  ['Explained', '{0}: the IPs explained', 'On the left each IP (a red circle; dashed is on the Back), numbered as in the list: where pipes, hoses and parts join. On the right the vessel as Built.'],
+  ['Final', '{0}: the final look', 'As Built with sample pipes, and as Built. A fitting or part missing? ↺ Redo goes back to the parts; ⟲ Start over goes back to how it is heated.']];
+// a vessel's answers as the Stainless Pot's answers (public/vesselpot.js), to draw it: its size (a sample size when not typed), what it
+// is used for, how it is heated and the parts ticked, each in its place. Left and Right as you face it.
+export const POT_SAMPLE_SIZE = { US: { diameter: 16, vheight: 18 }, Metric: { diameter: 40, vheight: 45 } };
+const acrossOf = place => LAYOUT_PLACES.find(([k]) => k === String(place).slice(1))?.[2] ?? 0.5;
+const sideOfPlace = place => acrossOf(place) < 0.5 ? 'left' : 'right';
+export function interviewPot(a, v) {
+  const units = a?.units === 'Metric' ? 'Metric' : 'US', size = a?.[v + 'Size'] || {}, p = { ...partsClean(a?.[v + 'Parts']) }, heat = a?.[v + 'Heat'], use = a?.[v + 'Use'];
+  const typed = +size.diameter > 0 && +size.vheight > 0, sz = typed ? sizeIn(size, units) : POT_SAMPLE_SIZE[units];
+  const vtype = { mlt: 'Mash Tun', hlt: 'HLT' }[use] || 'Brew Kettle', label = { mlt: 'MLT', hlt: 'HLT', bk: 'BK', bkhlt: 'BK' }[use] || 'Vessel';
+  const simple = v === 'vessel' ? simplePot(a) : '', base = v === 'vessel' && SIMPLE_HEATS.includes(heat) && heat !== 'noboil' ? heat : '';
+  if (simple) { for (const k of Object.keys(p)) delete p[k]; if (simple.startsWith('outletProbe')) p.probe = PART_SPOT.probe; }
+  const probe = !p.probe ? 'none' : p.probe[0] === 'b' ? ({ 0: 'backLeft', 1: 'backRight' }[acrossOf(p.probe) < 0.4 ? 0 : acrossOf(p.probe) > 0.6 ? 1 : 2] || 'backCenter')
+    : acrossOf(p.probe) < 0.4 ? 'left' : acrossOf(p.probe) > 0.6 ? 'right' : 'centerOut';
+  const electric = heat === 'element' || heat === 'bottom', gas = ['gasburner', 'turkeyfryer'].includes(heat);
+  const w = potStart({ label, vtype, units, diameter: +sz.diameter, vheight: +sz.vheight, sample: !typed, base,
+    outlet: simple === 'plain' ? 'none' : p.skirt ? 'bottom' : 'low', tempKind: !p.probe ? 'none' : simple || a?.automation === 'none' ? 'analog' : 'electronic', tangential: p.tangential ? sideOfPlace(p.tangential) : 'none', sparge: p.sparge ? sideOfPlace(p.sparge) : 'none',
+    steam: p.steamSlayer ? sideOfPlace(p.steamSlayer) : 'none', sight: p.sight || 'none', probe,
+    heat: electric ? 'element' : gas ? 'gas' : 'none', heater: p.element && acrossOf(p.element) < 0.5 ? 'backLeft' : 'backRight',
+    ...(simple ? { outletValve: simple.endsWith('Elbow') ? 'mballElbow' : 'mball', simplePot: simple } : {}) });
+  if (p.endcap) { const k = p.endcap; w.extras = { [k]: 'TC 1.5' }; w.extraCaps = { [k]: true }; }
+  return w;
 }
 export const TWO_VESSEL_ROWS = [...vesselRows(1, 2), ...vesselRows(2, 2)];
 // ---- The Cold Side (OakBarn Brewery, 2026-11-27: "next PR Cold side, and Change to 9 Fermentors as the Manifolds are easier on the
@@ -262,21 +318,27 @@ export const FERMENTOR_COOLS = [['none', 'Not Cooled'], ['chamber', 'Fermentatio
 // graphics"; "carboys can be glass or plastic and a Corny Keg is an option as I have fermented in them"). No shop or maker names.
 // [key, words, the ways it can be cooled ("Might ask Type first as that can limit how cooled"; "One option is always a Fermentation
 // Chamber")]
-export const FERMENTOR_TYPES = [['bucket', 'Plastic Bucket', ['none', 'chamber', 'icebath']],      // "Plastic Bucket: most people start there"
+export const FERMENTOR_TYPES = [['bucket', 'Plastic Bucket', ['none', 'chamber', 'peltier', 'icebath']],      // "Plastic Bucket: most people start there"
   ['conical', 'Conical', ['none', 'chamber', 'peltier', 'glycolcoil', 'glycoljacket']],
-  ['unitank', 'Unitank', ['none', 'chamber', 'glycolcoil', 'glycoljacket']],
+  ['unitank', 'Unitank', ['none', 'chamber', 'peltier', 'glycolcoil', 'glycoljacket']],
   ['brewbucket', 'Stainless Bucket', ['none', 'chamber', 'peltier', 'icebath', 'glycolcoil']],
-  ['glasscarboy', 'Glass Carboy', ['none', 'chamber', 'icebath']],
-  ['plasticcarboy', 'Plastic Carboy', ['none', 'chamber', 'icebath']], ['corny', 'Corny Keg', ['none', 'chamber', 'icebath', 'glycolcoil']],
-  ['other', 'Other', FERMENTOR_COOLS.map(([k]) => k)],
+  ['glasscarboy', 'Glass Carboy', ['none', 'chamber', 'peltier', 'icebath']],
+  ['plasticcarboy', 'Plastic Carboy', ['none', 'chamber', 'peltier', 'icebath']], ['corny', 'Corny Keg', ['none', 'chamber', 'peltier', 'icebath', 'glycolcoil']],
+  // no Other (OakBarn Brewery, 2026-11-28: "no Others Choose best for Fermentors"): tick the one most like it
   // a second row (2026-11-27: "On the Type add a second row (I know this violates the rule but here it makes sense). For a Conical
   // Stainless Bucket and the" plastic pressure fermentor "looking thing"): the one exception to 8 Tick Boxes on a line (Rule 2.6)
   ['ssconical', 'Stainless Conical Bucket', ['none', 'chamber', 'peltier', 'icebath', 'glycolcoil']],
-  ['pressureconical', 'Plastic Pressure Conical', ['none', 'chamber', 'icebath', 'glycolcoil']],
-  ['pressurefermentor', 'Plastic Pressure Fermentor', ['none', 'chamber', 'icebath', 'glycolcoil']],      // the rounder one, no cone
-  ['crock', 'Ceramic Crock', ['none', 'chamber', 'icebath']],
-  ['plasticjug', 'Plastic Jug with Tap', ['none', 'chamber', 'icebath']]];      // round jug, big screw cap with a carry handle      // 2026-11-27: "Ceramic Crock Fermentation Vessel"
+  ['pressureconical', 'Plastic Pressure Conical', ['none', 'chamber', 'peltier', 'icebath', 'glycolcoil']],
+  ['pressurefermentor', 'Plastic Pressure Fermentor', ['none', 'chamber', 'peltier', 'icebath', 'glycolcoil']],      // the rounder one, no cone
+  ['crock', 'Ceramic Crock', ['none', 'chamber', 'peltier', 'icebath']],
+  ['plasticjug', 'Plastic Jug with Tap', ['none', 'chamber', 'peltier', 'icebath']],
+  // (OakBarn Brewery, 2026-11-28: "Missing many of the new depictions of plastic fermentors I sent early as a picture"): the tall plain
+  // drum, the tall bucket with a tap and an airlock, and the bucket with a tap
+  ['plasticdrum', 'Plastic Drum', ['none', 'chamber', 'peltier', 'icebath']],
+  ['tallbucket', 'Tall Plastic Bucket with Tap and Airlock', ['none', 'chamber', 'peltier', 'icebath']],
+  ['buckettap', 'Plastic Bucket with Tap', ['none', 'chamber', 'peltier', 'icebath']]];      // round jug, big screw cap with a carry handle      // 2026-11-27: "Ceramic Crock Fermentation Vessel"
 export const FERMENTOR_TYPE_ROW = 8;      // the first row has 8, the second row the rest
+// Peltier on every kind (OakBarn Brewery, 2026-11-28: "Missing Peltier on Fermenter Cooling Types")
 export const coolsFor = type => { const t = FERMENTOR_TYPES.find(([k]) => k === type); return t ? FERMENTOR_COOLS.filter(([k]) => t[2].includes(k)) : FERMENTOR_COOLS; };
 // the pictures over the Tick Boxes: simple drawings by Skynet (no shop pictures), colors from the page
 const P = (body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 90" width="60" height="90" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">${body}</svg>`;
@@ -289,7 +351,6 @@ export const FERMENTOR_PICS = {
   glasscarboy: P('<path d="M24 6h12v10q14 6 14 22v34q0 8-8 8H18q-8 0-8-8V38q0-16 14-22z"/><path d="M16 44h28" opacity=".5"/>'),
   plasticcarboy: P('<path d="M25 6h10v8q12 4 12 16v44q0 6-6 6H19q-6 0-6-6V30q0-12 12-16z"/><path d="M13 40h34M13 52h34M13 64h34" stroke-dasharray="4 3"/><path d="M30 74v6M26 80h8"/>'),      // with a tap low on the front
   corny: P('<path d="M20 16h20v60H20z"/><path d="M18 14h24v5H18zM18 73h24v5H18z"/><path d="M25 8h10v6H25z"/><path d="M22 14v-4M38 14v-4"/>'),
-  other: P('<path d="M14 12h32v66H14z"/><path d="M24 34q0-8 6-8t6 8q0 5-6 8v6"/><circle cx="30" cy="56" r="1.5" fill="currentColor"/>'),
   ssconical: P('<path d="M14 12h32v38l-16 16-16-16z"/><path d="M12 12h36"/><path d="M14 12q16-9 32 0"/><path d="M30 66v6M16 48l-4 32M44 48l4 32M12 70h36"/>'),
   // 2026-11-27 ("plastic fermentors, 2 are" plastic pressure fermentors, "create line drawing similar"): the conical one on a ring stand
   // with a round collection jar under the cone
@@ -297,7 +358,13 @@ export const FERMENTOR_PICS = {
   // the rounder one: a tall capsule standing in a ring stand
   pressurefermentor: P('<path d="M27 4h6v5h-6z"/><path d="M24 9h12q8 2 8 12v40q0 10-14 13-14-3-14-13V21q0-10 8-12z"/><path d="M16 60h28"/><path d="M18 64l-4 22M42 64l4 22M15 80h30"/>'),
   // a round plastic jug with a big screw cap, a carry handle over it and a tap low on the front
-  plasticjug: P('<path d="M20 14h20v6H20z"/><path d="M18 14q0-10 12-10t12 10"/><path d="M20 20q-10 4-10 18v32q0 10 20 10t20-10V38q0-14-10-18"/><path d="M30 70v6M26 76h8"/>') };
+  plasticjug: P('<path d="M20 14h20v6H20z"/><path d="M18 14q0-10 12-10t12 10"/><path d="M20 20q-10 4-10 18v32q0 10 20 10t20-10V38q0-14-10-18"/><path d="M30 70v6M26 76h8"/>'),
+  // a tall plain drum with a lid, no handle
+  plasticdrum: P('<path d="M14 12h32v66q-16 5-32 0z"/><path d="M12 8h36v6H12z"/><path d="M14 30h32M14 58h32" opacity=".5"/>'),
+  // a tall bucket with an airlock in its lid and a tap low on the front
+  tallbucket: P('<path d="M16 18h28l-2 60H18z"/><path d="M14 14h32v5H14z"/><path d="M28 14V4h4v10"/><path d="M26 6h8"/><path d="M40 70h8v4"/>'),
+  // a bucket with a wire handle and a tap low on the front
+  buckettap: P('<path d="M13 28h34l-4 50H17z"/><path d="M11 22h38v6H11z"/><path d="M11 25q19-24 38 0"/><path d="M43 70h8v4"/>') };
 const upTo = n => Array.from({ length: FERMENTORS_MAX - n + 1 }, (_, i) => String(n + i));      // fermentor n shows when there are n or more
 // for each fermentor: what kind first ("Might ask Type first as that can limit how cooled"), then how it is cooled (only the ways that
 // fit that kind)
@@ -346,7 +413,20 @@ const US_FT = 0.3048;      // feet to metres (the same factor the boil temperatu
 // The order and the mandatory steps changed (OakBarn Brewery, 2026-11-27, his picture of the first screen, picked "A": "1. Units 2. Brewer
 // Type 3. Brewery 4. Other Defaults 5. Recipe Defaults 6. Help Language"; "Only the first two simple questions are mandatory"; "Skip will
 // get the Do Not Enter on the mandatory questions"): steps 1 and 2 must be answered; 3 to 5 are branches; 6 is one question with a Skip.
-export const SETUP_STEPS = ['Units', 'Brewer Type', 'Brewery', 'Other Defaults', 'Recipe Defaults', 'Help Language'];
+// The Interface step (OakBarn Brewery, 2026-11-28: "we need the Interface Section Right after the Brewery Section"): 7 steps, 1 Units
+// 2 Brewer Type 3 Brewery 4 Interface 5 Other Defaults 6 Recipe Defaults 7 Help Language
+export const SETUP_STEPS = ['Units', 'Brewer Type', 'Brewery', 'Interface', 'Other Defaults', 'Recipe Defaults', 'Help Language'];
+// the first Interface question (OakBarn Brewery, 2026-11-28, his picture: "Interface First question", four Tick Boxes on one row;
+// "Branch from Answer"; "No Automation, Skip Interface Interview"): every answer opens its own branch of Interface questions; No
+// Automation skips the rest of the Interface Interview. [value, his words]
+export const AUTOMATION_KINDS = [['none', 'No Automation'], ['newiot', 'New to IoT Arduino'], ['knowiot', 'Know IoT Brewery not Wired'], ['wired', 'Brewery Wired']];
+// the answers that go on to more Interface questions (each its own branch, the questions still to come)
+export const AUTOMATION_BRANCHES = AUTOMATION_KINDS.map(([k]) => k).filter(k => k !== 'none');
+// the branches (OakBarn Brewery, 2026-11-28): "New to IoT: Read Me File and then Plan File"; "Know IoT: Plan"; "Wired Brewery: How many
+// interfaces"; "all IoT get to how many interfaces eventually"; "Just wired gets to skip earlier interview"
+// How many Interfaces: a whole number 1 to 9 (null: not a good one)
+export const INTERFACES_MIN = 1, INTERFACES_MAX = 9;
+export const interfaceCountOf = v => { const t = String(v ?? '').trim(), n = Number(t); return t !== '' && Number.isInteger(n) && n >= INTERFACES_MIN && n <= INTERFACES_MAX ? n : null; };
 // the Brewer Types question 2 offers; All Grain Mill own Grain is All Grain (own Grain Mill)
 const MILL = 'allgrainmill', GRAIN = 'allgrain', BIAB = 'biab', AIO = 'allinone';
 // the Brewer Types that mash their own grain (they get the Mash Profile question)
@@ -411,7 +491,7 @@ export const SETUP_HOTSPOTS = {
   intro: 'We are almost ready to start the interview, but one last option is available on some screens.',
   spots: 'These are all Hot Spots. You can click them to navigate.',
   sample: 'Other Defaults',
-  click: 'Click 4. Other Defaults and you are taken to the Setup Interview: Other Defaults',
+  click: 'Click 5. Other Defaults and you are taken to the Setup Interview: Other Defaults',
 };
 
 // Screen 6, the last one before question 1 (OakBarn Brewery, 2026-11-27, his picture, spelling and grammar corrected)
@@ -474,16 +554,15 @@ export const SETUP_QUESTIONS = [
   { id: 'vesselHeat', step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when: { vesselCount: '1' },
     ask: 'How is the vessel heated?', why: 'Tick the one that heats your vessel.',
     choices: VESSEL_HEATS, start: ctx => VESSEL_HEATS.some(([k]) => k === ctx.defaults?.vesselHeat) ? ctx.defaults.vesselHeat : '' },
-  // No Boil Brewer (OakBarn Brewery, 2026-11-27: "no Boil Brewer next", his picture): pick the vessel (a Skynet Vessel Template)
-  { id: 'vesselTemplate', step: 'Brewery', kind: 'vessel', save: 'defaults', ifSet: true, heat: 'vesselHeat', when: { vesselCount: '1', vesselHeat: Object.keys(ONE_VESSEL_PICKS) },
-    head: a => onePick(a).head, ask: 'Choose the Vessel that matches yours:', why: 'Click the picture of your vessel, then Next ▶.',
-    group: 'Vessel Widget', groupNote: 'One Skynet Template with every IP, a Temperature Probe (Front or Thermowell) and an Element Port, each with a Place slider. Slide off what your vessel does not have.',
-    other: 'Skynet Vessel Templates', otherBtn: 'Other Skynet Template',
-    choices: (ctx, a) => onePick(a ?? ctx?.answers).choices, start: ctx => ctx.defaults?.vesselTemplate || '' },
-  { id: 'vesselSize', step: 'Brewery', kind: 'size', save: 'defaults', heat: 'vesselHeat', when: { vesselCount: '1', vesselHeat: Object.keys(ONE_VESSEL_PICKS) },
-    head: 'Size of your Vessel', ask: 'Measure the inside of your vessel:',
-    why: 'Type the inside Diameter and Height: Skynet works out the Volume and draws your vessel to size. The rest only if you know them. Skip keeps the Template\'s own size.',
-    start: (ctx, a) => sizeIn(ctx.defaults?.vesselSize, a?.units === 'Metric' ? 'Metric' : 'US') },
+  // one vessel on a stove, a hot plate, a Turkey Fryer or with no boil: pick a simple pot (Skynet draws each on its cook top)
+  { id: 'vesselPot', step: 'Brewery', kind: 'potpick', save: 'defaults', ifSet: true, when: { vesselCount: '1', vesselHeat: SIMPLE_HEATS }, head: a => oneHeat(a).head,
+    ask: 'Choose the pot that matches yours:', why: 'Click the picture of your pot, then Next ▶. Build it from parts asks where each part is.',
+    choices: SIMPLE_POTS, start: ctx => SIMPLE_POTS.some(([k]) => k === ctx.defaults?.vesselPot) ? ctx.defaults.vesselPot : '' },
+  // one vessel, built from the answers (its parts start with what its heat adds: an Internal Electric Element's element and probe)
+  ...buildRows('vessel', 'your vessel', a => oneHeat(a).head, { vesselCount: '1', vesselHeat: Object.keys(ONE_VESSEL_HEATS) },
+    (ctx, a) => ctx.defaults?.vesselParts ? partsClean(ctx.defaults.vesselParts)
+      : Object.fromEntries((ONE_VESSEL_HEATS[a?.vesselHeat]?.adds || []).filter(k => PART_SPOT[k] && (k !== 'element' || a?.vesselHeat === 'element')).map(k => [k, PART_SPOT[k]])),
+    ctx => ctx.defaults?.vesselSize, a => !SIMPLE_HEATS.includes(a?.vesselHeat) || a?.vesselPot === 'build'),
   // two vessels: the same questions for Vessel 1, then Vessel 2
   ...TWO_VESSEL_ROWS,
   // the Cold Side: for every Brewer Type, after the Hot Side
@@ -533,7 +612,27 @@ export const SETUP_QUESTIONS = [
     choices: ctx => ctx.hoseSizes,
     start: ctx => ctx.defaults?.defHoseSize || '0.5' },
 
-  // ---- 4 Other Defaults: the catch all (Panel Update 17: "Opens a catch all"; items 3 and 4, Airport and Elevation: "Needs to be later
+  // ---- 4 Interface: right after the Brewery (some Brewery parts need an Interface and a Port first; a user can add most of the
+  // information now and change it after the Interface is set). First question: Fritz's four Tick Boxes; each answer branches
+  { id: 'automation', step: 'Interface', kind: 'pick', tick: true, save: 'defaults', ifSet: true,
+    head: 'Interface', ask: 'How automated is your brewery?',
+    why: 'Tick the one that fits you. No Automation skips the rest of the Interface questions. Each of the others goes on to its own questions.',
+    choices: AUTOMATION_KINDS, start: ctx => AUTOMATION_KINDS.some(([k]) => k === ctx.defaults?.automation) ? ctx.defaults.automation : '' },
+  // New to IoT Arduino: the Read Me, then the Plan (pages to read: Next ▶ goes on)
+  { id: 'ifaceReadMe', step: 'Interface', kind: 'info', save: 'none', when: { automation: 'newiot' },
+    head: 'Read Me', ask: 'New to IoT and Arduino? Read this first.',
+    why: 'What an Interface (a board such as an Arduino) is, and what it does in your brewery. Next ▶ goes on to the Plan.' },
+  // New to IoT Arduino and Know IoT Brewery not Wired: the Plan
+  { id: 'ifacePlan', step: 'Interface', kind: 'info', save: 'none', when: { automation: ['newiot', 'knowiot'] },
+    head: 'Plan', ask: 'Plan the Interfaces of your brewery.',
+    why: 'Which boards you need, and which parts of your brewery each one runs. Next ▶ goes on to How many Interfaces.' },
+  // every IoT answer gets here; Brewery Wired comes straight here
+  { id: 'interfaceCount', step: 'Interface', kind: 'num', save: 'defaults', min: INTERFACES_MIN, max: INTERFACES_MAX, when: { automation: AUTOMATION_BRANCHES },
+    head: 'How many Interfaces', ask: `How many Interfaces (boards) do you have, or plan to have? Type a number from ${INTERFACES_MIN} to ${INTERFACES_MAX}.`,
+    why: 'An Interface is a board, such as an Arduino Mega, an ESP32 or a Raspberry Pi, that runs the Devices of your brewery.',
+    start: ctx => interfaceCountOf(ctx.defaults?.interfaceCount) ? String(ctx.defaults.interfaceCount) : '' },
+
+  // ---- 5 Other Defaults: the catch all (Panel Update 17: "Opens a catch all"; items 3 and 4, Airport and Elevation: "Needs to be later
   // as you can Skip")
   { id: '_other', step: 'Other Defaults', kind: 'branch', save: 'none',
     ask: 'Other Defaults',
@@ -552,7 +651,7 @@ export const SETUP_QUESTIONS = [
     why: 'Water boils at a lower temperature up high. Skynet keeps it in meters inside and shows it in your Units.',
     start: (ctx, a) => ctx.boil?.elevationM == null ? '' : Math.round(a?.units === 'Metric' ? ctx.boil.elevationM : ctx.boil.elevationM / US_FT) },
 
-  // ---- 5 Recipe Defaults: the Recipe Default Interview (Panel Update 17: "Opens the Recipe Default Interview"; item 7: "Yeast Starter goes to
+  // ---- 6 Recipe Defaults: the Recipe Default Interview (Panel Update 17: "Opens the Recipe Default Interview"; item 7: "Yeast Starter goes to
   // Recipe Interview"). The defaults of a new User Recipe (☰ Menu > Default settings > New User Recipes). The Recipe Interview of a
   // Brew Day (Rule 17.22) is another interview.
   { id: '_recipes', step: 'Recipe Defaults', kind: 'branch', save: 'none',
@@ -578,7 +677,7 @@ export const SETUP_QUESTIONS = [
     choices: ctx => ctx.boilProfiles || [],
     start: ctx => (ctx.boilProfiles || []).some(([k]) => k === (ctx.defaults?.boilProfile ?? ctx.boilDefault)) ? (ctx.defaults?.boilProfile ?? ctx.boilDefault) : '' },
 
-  // ---- 6 Help Language (OakBarn Brewery, 2026-11-27: his picture of the first screen moves it to the last step; not mandatory, it has
+  // ---- 7 Help Language (OakBarn Brewery, 2026-11-27: his picture of the first screen moves it to the last step; not mandatory, it has
   // a Skip that keeps English)
   // the additional language (Panel Update 17, item 2: "But additional Language?"): the User Language too, once it is on this Brain (Rule 11.16)
   { id: 'helpLang', step: 'Help Language', kind: 'pick', tick: true, save: 'browser',
@@ -622,17 +721,20 @@ export function startAnswers(ctx, list = SETUP_QUESTIONS) {
 // the words of an answer, for the summary page
 export function answerWords(q, v, ctx) {
   if (q.kind === 'branch') return '';
+  if (q.kind === 'info') return 'Read';
+  if (q.kind === 'iplayout' || q.kind === 'potlook') return 'Checked';
+  if (q.kind === 'potpick') return SIMPLE_POTS.find(([k]) => k === v)?.[1] ?? '(not picked)';
   if (q.kind === 'yesno') return v ? 'Yes' : 'No';
   if (q.kind === 'size') {
     const u = v?.units === 'Metric' ? 'Metric' : 'US', L = sizeUnit('len', u), V = sizeUnit('vol', u), calc = sizeVolume(v, u), w = [];
     if (+v?.diameter > 0 && +v?.vheight > 0) w.push(`${v.diameter} ${L} across, ${v.vheight} ${L} high, ≈ ${calc} ${V}`);
     if (+v?.volume > 0) w.push(`sold as ${v.volume} ${V}`);
     if (v?.deadspace !== undefined && v.deadspace !== '' && v.deadspace !== null) w.push(`Dead Space ${v.deadspace} ${V}`);
+    else if (v?.deadDepth !== undefined && v.deadDepth !== '' && v.deadDepth !== null) w.push(`Dead Space ${v.deadDepth} ${L} from the top`);
     { const sf = sizeSafe(v, u); if (sf) w.push(`element covered (plus 1 in) at ${sf} ${V}`); }
     return w.join(', ');
   }
   if (q.kind === 'multi') return partsWords(v);
-  if (q.kind === 'vessel') return (choicesOf(q, ctx, ctx?.answers).find(([k]) => k === v) || Object.values(ONE_VESSEL_PICKS).flatMap(p => p.choices).find(([k]) => k === v) || VESSEL_POOL.find(([k]) => k === v))?.[1] ?? String(v ?? '');
   if (q.kind === 'pick') return choicesOf(q, ctx).find(([k]) => String(k) === String(v))?.[1] ?? String(v ?? '');
   return v === '' || v == null ? '(empty)' : String(v);
 }
@@ -641,12 +743,15 @@ export function answerError(q, v) {
   if (q.id === 'elevation' && v !== '' && v != null && !(Number.isFinite(+v) && +v >= -500 && +v <= 30000)) return 'Elevation must be a number (or empty).';
   if (q.kind === 'size' && v && typeof v === 'object') {
     const has = k => v[k] !== undefined && v[k] !== null && String(v[k]).trim() !== '';
-    for (const [k, w] of VESSEL_SIZE_FIELDS) if (has(k) && !(Number.isFinite(+v[k]) && +v[k] >= (k === 'deadspace' ? 0 : 0.01))) return `${w}: type a number${k === 'deadspace' ? ' (0 or more)' : ' more than 0'}, or leave it empty.`;
+    for (const [k, w] of VESSEL_SIZE_FIELDS) if (has(k) && !(Number.isFinite(+v[k]) && +v[k] >= (k === 'deadspace' || k === 'deadDepth' ? 0 : 0.01))) return `${w}: type a number${k === 'deadspace' || k === 'deadDepth' ? ' (0 or more)' : ' more than 0'}, or leave it empty.`;
     if (has('diameter') !== has('vheight')) return 'Type both the Inside Diameter and the Inside Height, or leave both empty.';
     if (has('elementDepth') && !has('vheight')) return 'Type the Inside Diameter and Inside Height too: Skynet needs them to work out the Safe Element Volume.';
     if (has('elementDepth') && +v.elementDepth >= +v.vheight) return 'The top of the element must be lower than the Inside Height.';
+    if (has('deadDepth') && has('vheight') && +v.deadDepth > +v.vheight) return 'The Dead Space from the top must not be more than the Inside Height.';
+    for (const [k, w] of VESSEL_SIZE_FIELDS) if (has(k) && new RegExp(`\\.\\d{${SIZE_DECIMALS + 1},}`).test(String(v[k]))) return `${w}: ${SIZE_DECIMALS} decimals at most.`;
   }
   if (q.id === 'vesselCount' && vesselCountOf(v) == null) return `Type a whole number from ${VESSELS_MIN} to ${VESSELS_MAX}.`;
+  if (q.id === 'interfaceCount' && interfaceCountOf(v) == null) return `Type a whole number from ${INTERFACES_MIN} to ${INTERFACES_MAX}.`;
   if (q.id === 'fermentorCount' && fermentorCountOf(v) == null) return `Type a whole number from ${FERMENTORS_MIN} to ${FERMENTORS_MAX}.`;
   if (q.id === 'batch' && v !== '' && v != null && !(Number.isFinite(+v) && +v > 0)) return 'The Batch Size must be more than 0 (or empty).';
   if (q.id === 'airport' && v && !/^[A-Za-z0-9]{3,4}$/.test(String(v).trim())) return 'An airport code is 4 letters, for example KDFW (or leave it empty).';
@@ -679,13 +784,13 @@ export function breweryBuildOf(d, list = SETUP_QUESTIONS) {
     if (v === undefined || v === null || v === '') continue;
     b[q.id] = q.id === 'vesselCount' ? vesselCountOf(v) : q.id === 'fermentorCount' ? fermentorCountOf(v) : q.kind === 'yesno' ? !!v : v;
   }
-  const ad = String(vesselCountOf(d.vesselCount)) === '1' && ONE_VESSEL_PICKS[d.vesselHeat]?.adds;
+  const ad = String(vesselCountOf(d.vesselCount)) === '1' && ONE_VESSEL_HEATS[d.vesselHeat]?.adds;
   if (ad) b.adds = [...ad];      // the burner and igniter, or the element and probe, for the end build
-  // two vessels: each one together (how heated, used for, parts, the vessel, its size, and what its heat adds), for the end build
+  // two vessels: each one together (how heated, used for, parts, its size, and what its heat adds), for the end build
   const n = vesselCountOf(d.vesselCount);
   if (n === 2) b.vessels = [1, 2].map(i => { const v = `v${i}`, o = { n: i };
-    for (const [k, w] of [['Heat', 'heat'], ['Use', 'use'], ['Parts', 'parts'], ['Template', 'template'], ['Size', 'size']]) if (d[v + k] !== undefined && d[v + k] !== '' && d[v + k] !== null) o[w] = d[v + k];
-    const add = ONE_VESSEL_PICKS[o.heat]?.adds; if (add) o.adds = [...add];
+    for (const [k, w] of [['Heat', 'heat'], ['Use', 'use'], ['Parts', 'parts'], ['Size', 'size']]) if (d[v + k] !== undefined && d[v + k] !== '' && d[v + k] !== null) o[w] = d[v + k];
+    const add = ONE_VESSEL_HEATS[o.heat]?.adds; if (add) o.adds = [...add];
     return o; });
   // the Cold Side: each fermentor and how it is cooled
   const fc = fermentorCountOf(d.fermentorCount);
@@ -703,10 +808,11 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
       if (q.id === 'breweryName') { const t = String(v ?? '').trim(); if (t) brewDefaults.breweryName = t; else delete brewDefaults.breweryName; }
       else if (q.id === 'brewerType') brewDefaults.brewerType = v;
       else if (q.id === 'vesselCount') brewDefaults.vesselCount = String(vesselCountOf(v));
+      else if (q.id === 'interfaceCount') { if (interfaceCountOf(v)) brewDefaults.interfaceCount = String(interfaceCountOf(v)); }      // not typed: not set
       else if (q.id === 'fermentorCount') { if (fermentorCountOf(v)) brewDefaults.fermentorCount = String(fermentorCountOf(v)); }      // not typed: not set
       else if (q.ifSet) { if (v && (typeof q.choices !== 'function' || q.kind !== 'pick' || choicesOf(q, ctx, a).some(([k]) => k === v))) brewDefaults[q.id] = v; }      // not picked (or no longer one of its choices): not set
       else if (q.kind === 'size') { const z = sizeClean(v, a.units); if (z) brewDefaults[q.id] = z; else delete brewDefaults[q.id]; }
-      else if (q.kind === 'multi') brewDefaults[q.id] = partsClean(v);      // the parts ticked, each with where it is
+      else if (q.kind === 'multi') { const o = partsClean(v); if (a[q.id.replace(/Parts$/, 'Heat')] !== 'element') delete o.element; brewDefaults[q.id] = o; }      // the element's place only with an Internal Electric Element      // the parts ticked, each with where it is
       // kept in liters (Rule 2.59), typed in gallons or liters
       else if (q.id === 'batch') brewDefaults.batchL = v === '' || v == null ? null : Math.round((a.units === 'Metric' ? +v : +v * L_PER_GAL) * 1000) / 1000;
       else brewDefaults[q.id] = q.kind === 'yesno' ? !!v : v;

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="280" viewBox="0 0 340 280">
+<!-- Skynet's own drawing (Help picture): how to measure a vessel. Its words are real text, translated with Help. -->
+<title>Inside Height</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d35400"/></marker></defs>
+<rect width="340" height="280" fill="#fafafa"/>
+<path d="M80 60 V240 H260 V60" fill="none" stroke="#5c6670" stroke-width="7" stroke-linejoin="round"/><path d="M72 60 H83 M257 60 H268" stroke="#5c6670" stroke-width="7" stroke-linecap="round"/><rect x="58" y="74" width="15" height="10" rx="3" fill="#8a949c"/><rect x="267" y="74" width="15" height="10" rx="3" fill="#8a949c"/>
+<line x1="170" y1="235" x2="170" y2="62" stroke="#d35400" stroke-width="3" marker-start="url(#a)" marker-end="url(#a)"/>
+<text x="180" y="150" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" text-anchor="start" fill="#222">Inside Height</text>
+<text x="180" y="168" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" fill="#222">bottom to top edge</text>
+<text x="170.0" y="272" font-family="Arial, Helvetica, sans-serif" font-size="13" text-anchor="middle" fill="#222">Measure the inside, not the outside</text>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="280" viewBox="0 0 340 280">
+<!-- Skynet's own drawing (Help picture): how to measure a vessel. Its words are real text, translated with Help. -->
+<title>Top of the element</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d35400"/></marker></defs>
+<rect width="340" height="280" fill="#fafafa"/>
+<path d="M80 60 V240 H260 V60" fill="none" stroke="#5c6670" stroke-width="7" stroke-linejoin="round"/><path d="M72 60 H83 M257 60 H268" stroke="#5c6670" stroke-width="7" stroke-linecap="round"/><rect x="58" y="74" width="15" height="10" rx="3" fill="#8a949c"/><rect x="267" y="74" width="15" height="10" rx="3" fill="#8a949c"/><rect x="84" y="200" width="140" height="9" rx="4.5" fill="#c0392b" stroke="#7b241c" stroke-width="1.5"/>
+<line x1="200" y1="62" x2="200" y2="197" stroke="#d35400" stroke-width="3" marker-start="url(#a)" marker-end="url(#a)"/>
+<text x="195" y="120" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" text-anchor="end" fill="#222">From the top</text>
+<text x="195" y="138" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="end" fill="#222">down to the top</text>
+<text x="195" y="154" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="end" fill="#222">of the element</text>
+<text x="150.0" y="228" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#222">Element</text>
+<text x="170.0" y="272" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#b03a2e">Never Dry Fire an element</text>
+</svg>

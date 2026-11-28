@@ -61,10 +61,34 @@ console.log('vesselpot ok');
 // "and Suggest Name"): every part needing a Port, then the parts made built in, with their Suggested Names (applyVParts)
 {
   const app = fs.readFileSync('public/app.js', 'utf8');
-  assert.ok(app.includes('setTimeout(() => potPortsDlg(g), 0);'), 'the pop-up opens after Build');
+  assert.ok(app.includes('await potFirstLook(w); potPortsDlg(g); }, 0);'), 'the pop-up opens after Build (after the first look)');
   assert.ok(app.includes("const POT_PORT_KINDS = ['probe', 'thermowell', 'element', 'float'];"));
   assert.ok(app.includes('applyVParts(g, vp, g.workspace, g.label || \'Vessel\');'), 'made with Suggested Names');
   assert.ok(app.includes("if (!want.length || !devs.length) return false;"), 'no Interface yet: nothing asked, set later');
   assert.ok(app.includes("['float', 'Level or Float Switch']"), 'a Level or Float Switch can be built into an IP');
   console.log('vesselpot pop-up ok');
 }
+
+// 2026-11-28: an End Cap closes the Outlet or Tangential fitting, or an Additional IP
+{ const m = await import('../public/vesselpot.js');
+  assert.ok(m.POT_VALVES.some(([k, w]) => k === 'endcap' && w === 'End Cap (closed)'));
+  assert.deepEqual(m.POT_IP_END.map(([k]) => k), ['open', 'cap']);
+  const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(src, /function potEndCap\(g, k\)/); assert.match(src, /w\[q\] === 'endcap'/); }
+console.log('vessel pot: End Cap ok');
+
+// 2026-11-28: the Level or Float switch and the Volume Sensor have their own Skynet pictures; a Sight Glass's IPs show joined
+{ const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  for (const f of ['Float_Switch_Side', 'Float_Switch_Front', 'Volume_Sensor_Side', 'Volume_Sensor_Front']) {
+    assert.ok(src.includes(`Skynet_TC15_${f}.svg`), f);
+    const svg = fs.readFileSync(new URL(`../media/Images/Skynet/Other_Equipment/Skynet_TC15_${f}.svg`, import.meta.url), 'utf8');
+    assert.match(svg, /^<svg /); assert.ok(!/#fff\b|white/i.test(svg), f + ': no pure white'); }
+  assert.match(src, /const ipSight = g =>/); assert.match(src, /ipJoined\(g\.id\) \|\| ipSight\(g\)/); }
+console.log('vessel pot: Float and Volume Sensor pictures ok');
+
+// 2026-11-28: the first look, as Built with sample pipes then Build and Built side by side, the first time only
+{ const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(src, /async function potFirstLook\(w\)/); assert.match(src, /await potFirstLook\(w\); potPortsDlg\(g\)/);
+  assert.match(src, /potLook\(w, 'pipes', 260\)/); assert.match(src, /potLook\(w, 'build'\)/); assert.match(src, /potLook\(w, 'built'\)/);
+  assert.match(src, /localStorage\.getItem\(POT_LOOK_KEY\)/); }
+console.log('vessel pot: first look ok');

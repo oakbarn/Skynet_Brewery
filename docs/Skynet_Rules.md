@@ -1905,6 +1905,28 @@ answers and changes nothing until **✔ Finish**.
   out the Safe Element Volume (`safeVolume`) as the liquid up to the top of the element plus 1 inch (2.54 cm). The same field names as a Vessel's
   Properties (Rule 19.2), in the Units picked, with the Volume Skynet works out (a cylinder) as `calcVolume`. Saved as `vesselSize`,
   also on Default settings and in the Brewery Build.
+- **CHANGED 2026-11-28, Size of Vessel boxes** (OakBarn Brewery: "Fields too big. This size"; "Get Rid of" the up and down arrows;
+  "2 decimals {Round to 1 to Draw in Background}"; "Hover Help show instructions with a Graphic on how to measure"; "Dead Space Two
+  entries (Gals) or (Inches from Top). Make them interact. Change one change the other."): small text boxes with no up and down
+  arrows, numbers with up to 2 decimals (the vessel drawing rounds them to 1). Each box's name has hover help with a picture of how to
+  measure it (Measure_*.svg Help pictures, words in French too). The Dead Space is asked two ways, what stays in it (`deadspace`, gal
+  or L) or from the top of the vessel down to it (`deadDepth`, in or cm): change one and the other is worked out from the Diameter
+  and Height. The element's hover help adds: Skynet works out a Volume so the element is covered, but it is the user's responsibility
+  to never Dry Fire an element; it is an aid, not a Safety.
+- **CHANGED 2026-11-28, vessels built from the answers, no Vessel Templates** (OakBarn Brewery: "the Template selection will be
+  replaced by the 3 pictures of the built, explained outlet side by side and final side by side. All 3 get to start over or Redo in
+  case a fitting or Device is missing"; "Remove any connection to a Vessel Template as we are building our own"; "Right now keep the
+  Plain Pot, the pot with an Outlet, Pot with outlet and Temp Probe and optional Gas or Electric Cook Top or Manual Turkey Fryer"; "No
+  Automation at all temp probe would be analog Gauge"; "And only manual valve additional on outlet with elbow option (outlet will
+  have IP but that is the only IP available)"). No interview question or Default setting picks a Vessel Template. Every vessel is drawn
+  from the Stainless Pot (Rule 19.13) by `interviewPot`: after its size, three pages, **as Built** (sample pipes), **the IPs
+  explained** (numbered IPs and their list beside as Built) and **the final look** (as Built with sample pipes beside as Built), each
+  with ↺ Redo (to its parts, or its pot) and ⟲ Start over (to how it is heated). One vessel heated by No Boil, a stove, a hot plate or a
+  Turkey Fryer picks a simple pot (`vesselPot`: Plain Pot; Outlet and Manual Valve, with or without Elbow; the same with a Temperature
+  Probe as an Analog Gauge; or Build it from parts), drawn on its cook top or Turkey Fryer; its Outlet is its only IP. The other heats,
+  and Build it from parts, ask the parts as for two vessels (`vesselParts`). With No Automation every Temperature Probe is an Analog Gauge.
+- **CHANGED 2026-11-28, Click to proceed** (OakBarn Brewery: "add to bottom of interview dialogs as a default"): every question ends
+  with **Click to proceed: Next ▶** (with the ⛔ on a must question not answered yet).
 - **CHANGED 2026-11-27, the Brewery Build** (OakBarn Brewery: "we have to store the answer on the Brewery Build because at the end we
   will either have templates to choose from or build one from their answers"): every Brewery answer that fits the answers before it
   (its `when`), held ones too, is kept together in `brewDefaults.breweryBuild` with the Brewer Level they give (`breweryBuildOf`).
@@ -1938,6 +1960,30 @@ answers and changes nothing until **✔ Finish**.
   `f1Cool`, `f1Type` ..., on Default settings, and in the Brewery Build as `fermentors`. Saved as `v1Heat` ... `v2Size`, on Default settings, and in the Brewery Build as `vessels` (each
   with what its heat `adds`).
 Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so nothing changes there.
+- **CHANGED 2026-11-28, the Interface step** (OakBarn Brewery: "For the Interview some need to wait until an Interface is added. So we
+  need the Interface Section Right after the Brewery Section"; "Interface First question", his picture; "Branch from Answer"): the
+  steps are now **1 Units · 2 Brewer Type · 3 Brewery · 4 Interface · 5 Other Defaults · 6 Recipe Defaults · 7 Help Language**. The
+  first Interface question is four **Tick Boxes** on one row, his words: **No Automation**, **New to IoT Arduino**, **Know IoT Brewery
+  not Wired**, **Brewery Wired**. Each answer is its own branch: **No Automation** skips the rest of the Interface step ("No
+  Automation, Skip Interface Interview"); **New to IoT Arduino** gets the **Read Me**, then the **Plan** ("Read Me File and then Plan
+  File"); **Know IoT Brewery not Wired** gets the **Plan** ("Know IoT: Plan"); **Brewery Wired** goes straight on ("Just wired gets to
+  skip earlier interview"). Every IoT answer then gets **How many Interfaces** ("all IoT get to how many interfaces eventually"), a box
+  for a whole number from **1 to 9**. The Read Me and the Plan are pages to read (Next ▶ goes on). Saved as `automation` and
+  `interfaceCount`, both on Default settings (New Build). Help 248, Help 155.
+- **CHANGED 2026-11-28, Peltier** (OakBarn Brewery: "Missing Peltier on Fermenter Cooling Types"): **Peltier** is one of the ways to
+  cool **every** kind of fermentor on the Cold Side, like the Fermentation Chamber.
+- **CHANGED 2026-11-28, Bottom Heater and where the element is** (OakBarn Brewery: "Where is the Internal Heater Located? And add
+  Bottom Heater"): **Bottom Heater** (an element under the floor of the vessel, out of the wort) is a way to heat one vessel and each
+  of two vessels, after Internal Electric Element; like it, it adds an element and a probe and shows the electric Templates. With an
+  **Internal Electric Element**, the parts question of a vessel also has **Heating Element** with where it is (Front or Back, the same
+  places; it starts on Back Mid Low Right). Where the element is does not narrow the Templates.
+- **CHANGED 2026-11-28, IP Placements** (OakBarn Brewery, his picture of a vessel with numbered red circles and their list: "More
+  like this and a Redo to take you back if a User forgot an IP"; "we need to add a little Info type screen at the beginning of IP
+  Placements explaining Skynet method. I will supply that"): for each vessel of two or more, an **IP Placements** page to read comes
+  before its parts (its words to come), and after the parts **The IPs of Vessel n** draws the vessel from the front with a numbered red
+  circle on each part ticked (dashed when on the Back; a Sight Glass is 2a top and 2b bottom) and the list beside it. **↺ Redo** goes
+  back to the parts; Next ▶ goes on. **End Cap (closed fitting)** is one of the parts, with its place, for a vessel fitting that is
+  closed. Neither the End Cap nor the element's place narrows the Templates.
 
 2.76 **A dialog with a selection or menu at the top keeps its top frozen** (OakBarn Brewery, 2026-11-27, of the Setup Interview: "Also
 this is frozen"; "And that should be a rule on any dialogs that have a selection or menu on the top"). The buttons, the title and the
@@ -7711,9 +7757,29 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    (or 1-Wire Index) for the Temperature probe, Heaters and Level or Float switches; Save makes them all, built in, each with its
    Suggested Name (Rule 3.1). Close leaves them for the panel. With no Interface yet it is not shown: the user adds most of the
    information and sets the Interface later.
+9. **End Cap** (OakBarn Brewery, 2026-11-28: "add endcap as a way of terminating an IP as an option because sometimes it is a vessel
+   fitting but closed"): the Outlet's and the Tangential Inlet's valve list ends with **End Cap (closed)**, and each Additional IP is
+   **Open** or closed with an **End Cap**. The End Cap is put on its IP at once (the fitting is there, closed); the Vessel Builder
+   panel says "closed with an End Cap".
+10. **The first look** (OakBarn Brewery, 2026-11-28: "we would want to show this the first time in as Built rather than this as it is
+   too busy as User's first intro. Need the Non Building first"; "and maybe even connect some pipes or hoses so they can envision the
+   end product; on the next screen we could have the Build Picture and the Built Picture (no extra fantasy pipe) side by side"): the
+   first time a vessel is built in a browser, right after 🔨 Build and before the Interface pop-up, a pop-up shows the vessel **as
+   Built** (as on Brew Day) with a few sample pipes, then **Build and Built** side by side: the IPs numbered with their list, and the
+   vessel as Built with no sample pipes. Drawn from the answers; nothing on the Tab changes.
+11. **Own pictures** (2026-11-28: "Float needs its own Skynet Picture as well as a Volume Sensor"; "Sight glass when installed should
+   have IP like the Small Circles"): a Level or Float switch and a Volume Sensor each have a Skynet picture (face on, and from the
+   side on a side IP; pictures 256 to 259); the Volume Sensor closes its opening. The two IPs a Sight Glass stands on show joined
+   (the green circle).
 
 ## Change log
 
+- 2026-11-28: Rule 2.75 changed: fermentor kinds Plastic Drum, Tall Plastic Bucket with Tap and Airlock, Plastic Bucket with Tap added (his picture of plastic fermentors), each with its own drawing; Other taken out (tick the one most like it). Help 248.
+- 2026-11-28: Rule 2.75 changed: no Vessel Templates in the Setup Interview or Default settings; each vessel built from the answers with three pictures (as Built, the IPs explained, the final look; ↺ Redo, ⟲ Start over); one vessel on a stove, hot plate or Turkey Fryer picks a simple pot. Help 248, Help 155.
+- 2026-11-28: Rule 2.75 changed: Size of Vessel boxes small, no arrows, 2 decimals (drawn to 1), hover help pictures of how to measure, Dead Space in gal or from the top (each changes the other); every question ends with Click to proceed: Next ▶. Help 248.
+- 2026-11-28: Rule 19.13 items 10 (the first look: as Built with sample pipes, then Build and Built side by side) and 11 (Float and Volume Sensor pictures 256-259; Sight Glass IPs joined) added. Help 166.
+- 2026-11-28: Rule 19.13 item 9 added: End Cap on the Outlet, the Tangential Inlet or an Additional IP. Rule 2.75 changed: IP Placements page before each vessel's parts and The IPs of Vessel n (a numbered drawing, ↺ Redo back to the parts) after them; End Cap (closed fitting) is a part. Help 166, Help 248.
+- 2026-11-28: Rule 2.75 changed: the Interface step right after the Brewery (7 steps); first question No Automation / New to IoT Arduino / Know IoT Brewery not Wired / Brewery Wired, each its own branch (Read Me, Plan, How many Interfaces 1 to 9). Help 248, Help 155. Peltier offered for every kind of fermentor. Bottom Heater added; the Heating Element's place asked with an Internal Electric Element.
 - 2026-11-27: Rule 2.75 changed: Size of your Vessel (Inside Diameter and Height, Purported Volume, Dead Space, top of the element with the Safe Element Volume worked out plus 1 in) after the vessel for every way to heat one vessel. Help 248.
 - 2026-11-27: Rule 2.75 changed: Two vessels: Vessel 1 and Vessel 2 each asks how heated, used for, its parts and where they are, the vessel, its size. Help 248.
 - 2026-11-27: Rule 2.75 changed: every way to heat one vessel has its own vessel choices (Gas Stove Top, Hot Plate, Turkey Fryer, Brewery Gas Burner, Internal Electric Element); burner + igniter or element + probe kept in the Brewery Build as adds. Help 248.

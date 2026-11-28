@@ -21,10 +21,10 @@ inside bottom, measured on real kettles, whatever their size. Left and Right are
 | Label | for example HLT (it can't be blank) |
 | General Type | HLT, Mash Tun, Brew Kettle, All In One, Whirlpool, Fermentor, Bright Tank. **Other** asks you to type one. |
 | Tab | the Tab it goes on when the Build is saved |
-| 3. Outlet | Center Low (about 2 in off the bottom), Center Bottom Drain (in a 6 in skirt, the drain centered in it), None. Its valve: Manual Ball Valve with Elbow, Motorized Ball Valve with Elbow, Manual Butterfly Valve with Elbow, Manual Ball Valve, Motorized Ball Valve, Manual Butterfly Valve |
+| 3. Outlet | Center Low (about 2 in off the bottom), Center Bottom Drain (in a 6 in skirt, the drain centered in it), None. Its valve: Manual Ball Valve with Elbow, Motorized Ball Valve with Elbow, Manual Butterfly Valve with Elbow, Manual Ball Valve, Motorized Ball Valve, Manual Butterfly Valve, or **End Cap (closed)**: the fitting is there but closed, and the panel says so |
 | 3b. False Bottom (Mash Tun only) | its Height above the Bottom, blank for none. It is drawn as a dashed line. The Outlet stays below it at its usual height. |
 | 4. Temperature | Electronic (then its Probe Type) or Analog Gauge, None. Then Thermowell or Direct, then where: Center above the Outlet (about 5.5 in off the bottom), Left, Right, Back Left, Back Center, Back Right |
-| 5. Tangential Inlet | Left Low (about 1.5 in off the bottom), Right Low, None. Its valve: the same 6 as the Outlet. |
+| 5. Tangential Inlet | Left Low (about 1.5 in off the bottom), Right Low, None. Its valve: the same choices as the Outlet, End Cap too. |
 | 6. Sight Gauge | Left, Right, None. Its Bottom IP is 1 in off the bottom, its Top IP directly above, 1 in off the top. |
 | 7. Volume Pressure Sensor | Right Side, Left Side, Back Centered, None (1 in off the bottom) |
 | 7a, 7b. Level or Float 1 and 2 | Left, Right, Front, Back, None; its Height from the Bottom; Normally Closed or Normally Open |
@@ -33,7 +33,7 @@ inside bottom, measured on real kettles, whatever their size. Left and Right are
 | 10. Steam Slayer 2 in | High Right, High Left, None. Reducer: (None), 2 in to 1.5 in Reducer |
 | 11. HERMS Coil (Immersion) | Inlet Left, Outlet Right; Inlet Right, Outlet Left; Inlet Right, Outlet Right; Inlet Left, Outlet Left (on one side: Inlet High or Inlet Low). Copper or Stainless. |
 | 12. Fermentor Control | Heat and Cooling held by one Setpoint (it needs an Electronic Temperature probe) |
-| 13. Additional IPs | up to 4, on any place of the Vessel Layout no part above has taken: 1.5 TC, 2.0 TC, 3/4 TC, 1/2 TC, 1/2 BSP, 1/2 MPT, 1/2 FPT |
+| 13. Additional IPs | up to 4, on any place of the Vessel Layout no part above has taken: 1.5 TC, 2.0 TC, 3/4 TC, 1/2 TC, 1/2 BSP, 1/2 MPT, 1/2 FPT. Each one is **Open** or closed with an **End Cap** |
 
 When **Gas Burner** is picked, a big red warning shows:
 
@@ -41,7 +41,18 @@ When **Gas Burner** is picked, a big red warning shows:
 > Brewery and Skynet are not Electricians, Plumbers or HVAC experts. Consult a Licensed Electrician, Plumber or HVAC professional.
 
 Press **🔨 Build**. A Manual Valve on the Outlet, the Tangential Inlet or the Sparge Return is put on at once, and so is the
-**Sight Glass**, standing between the two Sight Gauge IPs.
+**Sight Glass**, standing between the two Sight Gauge IPs. The two IPs it stands on show joined (green).
+
+A **Level or Float** switch and a **Volume Sensor** each have their own picture on the vessel. The Volume Sensor closes its opening.
+
+### The first look
+
+The first time you build a vessel, a pop-up shows it before the 🔨 Build Tab:
+
+1. **As Built**: how your vessel will look on Brew Day, with a few sample pipes so you can picture the end result.
+2. **Build and Built**, side by side: on the left each IP as a numbered red circle (dashed is on the Back) with the list under it; on the right the vessel as Built, with no sample pipes.
+
+**Next ▶** goes on; **◀ Back** goes to the first picture. It is drawn from your answers: nothing on the Tab changes.
 
 ### 🔌 Interface, Ports and Names
 

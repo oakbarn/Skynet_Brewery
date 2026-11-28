@@ -21,9 +21,12 @@ export const POT_IN = {
   rim: 1, handle: 1.2,   // the picture: the rim above the pot and a handle out each side
   wallIn: 1.8,           // a port near a wall sits this far in from it on the picture
 };
-// the Valve on the Outlet and the Tangential (the same 6 for both, in this order)
+// the Valve on the Outlet and the Tangential (the same for both, in this order); an End Cap closes the fitting (OakBarn Brewery,
+// 2026-11-28: "add endcap as a way of terminating an IP as an option because sometimes it is a vessel fitting but closed")
 export const POT_VALVES = [['mballElbow', 'Manual Ball Valve with Elbow'], ['motorElbow', 'Motorized Ball Valve with Elbow'], ['bflyElbow', 'Manual Butterfly Valve with Elbow'],
-  ['mball', 'Manual Ball Valve'], ['motor', 'Motorized Ball Valve'], ['bfly', 'Manual Butterfly Valve']];
+  ['mball', 'Manual Ball Valve'], ['motor', 'Motorized Ball Valve'], ['bfly', 'Manual Butterfly Valve'], ['endcap', 'End Cap (closed)']];
+// an Additional IP: open, or closed with an End Cap
+export const POT_IP_END = [['open', 'Open'], ['cap', 'End Cap (closed)']];
 // a Mash Tun's False Bottom (2026-11-27 8:32 PM): its Height above the Bottom. The Outlet is below it, so the Outlet keeps its usual height
 // ("the Outlet is below the false bottom so the standard height is probably correct"); blank = none
 export const potIsMash = w => /mash/i.test(String(w.vtype || ''));
@@ -84,8 +87,10 @@ const metricOf = w => w.units === 'Metric';
 const len = (w, inches) => metricOf(w) ? inches * CM : inches * IN;
 const skirtOf = w => w.outlet === 'bottom' ? len(w, POT_IN.skirt) : 0;
 // the picture's box: the rim above, the pot, its skirt; a handle out each side. Width and height in the vessel's units.
+// the sizes are typed with up to 2 decimals; the drawing rounds them to 1 (OakBarn Brewery, 2026-11-28: "Round to 1 to Draw")
+export const potDraw1 = x => Math.round(+x * 10) / 10;
 export function potBox(w) {
-  const H = +w.vheight, D = +w.diameter; if (!(H > 0 && D > 0)) return null;
+  const H = potDraw1(w.vheight), D = potDraw1(w.diameter); if (!(H > 0 && D > 0)) return null;
   const rim = len(w, POT_IN.rim), hand = len(w, POT_IN.handle);
   return { H, D, rim, hand, skirt: skirtOf(w), W: D + 2 * hand, T: rim + H + skirtOf(w) };
 }
@@ -208,6 +213,6 @@ export function potSummary(w) {
   if (w.sparge !== 'none') L.push(`Sparge Return: ${word(POT_SPARGE, w.sparge)}; shutoff ${word(POT_SPARGE_SHUT, w.spargeShut)}; tee ${word(POT_SPARGE_TEE, w.spargeTee)}`);
   if (w.steam !== 'none') L.push(`Steam Slayer 2 in: ${word(POT_STEAM, w.steam)}${w.steamReducer === 'reducer' ? ', 2 in to 1.5 in Reducer' : ''}`);
   if (w.herms && w.herms !== 'none') L.push(`HERMS Coil: ${word(POT_HERMS_MAT, w.hermsMat)}, ${word(POT_HERMS, w.herms)}${w.herms[0] === w.herms[1] ? ', ' + word(POT_HERMS_IN, w.hermsIn) : ''}`);
-  const x = Object.entries(w.extras || {}).filter(([, v]) => v); if (x.length) L.push(`Additional IPs: ${x.map(([k, v]) => `${potFreePlaces({}).find(([p]) => p === k)?.[1] || k} ${word(POT_IP_TYPES, v)}`).join(', ')}`);
+  const x = Object.entries(w.extras || {}).filter(([, v]) => v); if (x.length) L.push(`Additional IPs: ${x.map(([k, v]) => `${potFreePlaces({}).find(([p]) => p === k)?.[1] || k} ${word(POT_IP_TYPES, v)}${w.extraCaps?.[k] ? ' with an End Cap' : ''}`).join(', ')}`);
   return L;
 }
