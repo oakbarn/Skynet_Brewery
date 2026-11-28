@@ -35,7 +35,7 @@ assert.equal(SETUP_WELCOME.paras.length, 2);
 assert.doesNotMatch(JSON.stringify(SETUP_WELCOME), /scrren|controoled|breower|intreview|amswered/);
 // ids are unique, every row has what the screen needs
 assert.equal(new Set(SETUP_QUESTIONS.map(q => q.id)).size, SETUP_QUESTIONS.length);
-for (const q of SETUP_QUESTIONS) { assert.ok(SETUP_STEPS.includes(q.step) && q.ask && (q.why || q.lead) && q.kind && (q.kind === 'branch' || q.kind === 'info' || typeof q.start === 'function') && q.save, q.id); }
+for (const q of SETUP_QUESTIONS) { assert.ok(SETUP_STEPS.includes(q.step) && q.ask && (q.why || q.lead) && q.kind && (q.kind === 'branch' || q.kind === 'info' || q.kind === 'iplayout' || typeof q.start === 'function') && q.save, q.id); }
 
 // Brewer Type (2026-11-27): one screen, four Tick Boxes in Fritz's words, no follow-up question
 const bt = SETUP_QUESTIONS.find(q => q.id === 'brewerType');
@@ -341,7 +341,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   const m = await import('../public/setupinterview.js');
   const a0 = { ...startAnswers(ctx()), vesselCount: '2' };
   const ids = shownQuestions(a0, ctx()).filter(q => q.step === 'Brewery').map(q => q.id);
-  assert.deepEqual(ids, ['_brewery', 'vesselCount', 'v1Heat', 'v1Use', 'v1Parts', 'v1Template', 'v1Size', 'v2Heat', 'v2Use', 'v2Parts', 'v2Template', 'v2Size', 'fermentorCount']);
+  assert.deepEqual(ids, ['_brewery', 'vesselCount', 'v1Heat', 'v1Use', 'v1IpInfo', 'v1Parts', 'v1IpCheck', 'v1Template', 'v1Size', 'v2Heat', 'v2Use', 'v2IpInfo', 'v2Parts', 'v2IpCheck', 'v2Template', 'v2Size', 'fermentorCount']);
   for (const n of ['1', '3']) assert.ok(!shownQuestions({ ...a0, vesselCount: n }, ctx()).some(q => q.id.startsWith('v1')), `${n} vessels: not the two vessel rows`);
   const heat = SETUP_QUESTIONS.find(q => q.id === 'v1Heat');
   assert.ok(!choicesOf(heat, ctx()).some(([k]) => k === 'noboil'), 'No Boil only for one vessel');
@@ -350,7 +350,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   assert.ok(asTicks(heat, ctx()), 'still Tick Boxes (up to 8)');
   assert.deepEqual(choicesOf(SETUP_QUESTIONS.find(q => q.id === 'v2Template'), ctx(), { v2Use: 'mlt', v2Heat: 'noheat' }).map(([k]) => k), ['Mash_Tun', 'OakBarn_MLT']);
   assert.deepEqual(m.VESSEL_USES.map(([, w]) => w), ['Boil Kettle (BK)', 'Hot Liquor Tank (HLT)', 'BK and HLT', 'Mash Tun (MLT)']);
-  assert.deepEqual(m.VESSEL_PARTS.map(([, w]) => w), ['Tangential Inlet', 'Steam Slayer', 'Sparge Arm', 'Sight Glass', 'Bottom Drain with Skirt', 'Temperature Probe', 'Heating Element']);
+  assert.deepEqual(m.VESSEL_PARTS.map(([, w]) => w), ['Tangential Inlet', 'Steam Slayer', 'Sparge Arm', 'Sight Glass', 'Bottom Drain with Skirt', 'Temperature Probe', 'Heating Element', 'End Cap (closed fitting)']);
   assert.deepEqual(m.spotsOf('skirt'), [['bottom', 'Bottom Center']], 'a skirt drain: nothing to pick');
   assert.deepEqual(choicesOf(SETUP_QUESTIONS.find(q => q.id === 'v2Template'), ctx(), { v2Use: 'mlt', v2Heat: 'noheat', v2Parts: { skirt: 'bottom' } }).map(([k]) => k), ['OakBarn_MLT']);
   // his Vessel Layout picture: the same 10 places on the Front and the Back; "Sight Glass left or Right only"
@@ -494,3 +494,15 @@ console.log('setup interview: Interface step ok');
   assert.deepEqual(save('element'), { probe: 'fmlc', element: 'bmll' }); assert.deepEqual(save('gasburner'), { probe: 'fmlc' });
   assert.deepEqual(m.ONE_VESSEL_PICKS.bottom.adds, ['element', 'probe']); }
 console.log('setup interview: Bottom Heater and element place ok');
+
+// 2026-11-28: IP Placements info before the parts, the IPs drawn after them with ↺ Redo (his picture)
+{ const m = await import('../public/setupinterview.js');
+  const ids = shownQuestions({ ...startAnswers(ctx()), vesselCount: '2' }, ctx()).map(q => q.id);
+  assert.deepEqual(ids.slice(ids.indexOf('v1IpInfo'), ids.indexOf('v1IpInfo') + 4), ['v1IpInfo', 'v1Parts', 'v1IpCheck', 'v1Template']);
+  const parts = { probe: 'fmlc', sight: 'left', tangential: 'fll', element: 'bmr' };
+  assert.deepEqual(m.ipList(parts).map(([n]) => n), ['1', '2a', '2b', '3', '4']);
+  const svg = m.ipLayoutSvg(parts);
+  assert.match(svg, /^<svg /); assert.match(svg, /2a\. Sight Glass \(top\)/); assert.match(svg, /stroke-dasharray/); assert.ok(!/#fff\b|white/i.test(svg));
+  assert.match(m.ipLayoutSvg({}), /No parts ticked/);
+  const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'); assert.match(src, /'↺ Redo'/); }
+console.log('setup interview: IP Placements ok');

@@ -68,3 +68,11 @@ console.log('vesselpot ok');
   assert.ok(app.includes("['float', 'Level or Float Switch']"), 'a Level or Float Switch can be built into an IP');
   console.log('vesselpot pop-up ok');
 }
+
+// 2026-11-28: an End Cap closes the Outlet or Tangential fitting, or an Additional IP
+{ const m = await import('../public/vesselpot.js');
+  assert.ok(m.POT_VALVES.some(([k, w]) => k === 'endcap' && w === 'End Cap (closed)'));
+  assert.deepEqual(m.POT_IP_END.map(([k]) => k), ['open', 'cap']);
+  const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(src, /function potEndCap\(g, k\)/); assert.match(src, /w\[q\] === 'endcap'/); }
+console.log('vessel pot: End Cap ok');

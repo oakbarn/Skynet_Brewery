@@ -21,10 +21,10 @@ habituelle au-dessus du fond intérieur, mesurée sur de vraies cuves, quelle qu
 | Label | par exemple HLT (il ne peut pas être vide) |
 | General Type | HLT, Mash Tun, Brew Kettle, All In One, Whirlpool, Fermentor, Bright Tank. **Other** vous demande d'en taper un. |
 | Tab | le Tab où elle va quand le Build est enregistré |
-| 3. Sortie | Center Low (environ 2 po au-dessus du fond), Center Bottom Drain (dans une jupe de 6 po, la vidange au centre), None. Sa vanne : Manual Ball Valve with Elbow, Motorized Ball Valve with Elbow, Manual Butterfly Valve with Elbow, Manual Ball Valve, Motorized Ball Valve, Manual Butterfly Valve |
+| 3. Sortie | Center Low (environ 2 po au-dessus du fond), Center Bottom Drain (dans une jupe de 6 po, la vidange au centre), None. Sa vanne : Manual Ball Valve with Elbow, Motorized Ball Valve with Elbow, Manual Butterfly Valve with Elbow, Manual Ball Valve, Motorized Ball Valve, Manual Butterfly Valve, ou **End Cap (closed)** : le raccord est là mais fermé, et le panneau le dit |
 | 3b. Faux fond (Mash Tun seulement) | sa Hauteur au-dessus du fond, vide s'il n'y en a pas. Il est dessiné en pointillés. La Sortie reste en dessous, à sa hauteur habituelle. |
 | 4. Température | Electronic (puis son Probe Type) ou Analog Gauge, None. Puis Thermowell ou Direct, puis l'endroit : Center above the Outlet (environ 5,5 po au-dessus du fond), Left, Right, Back Left, Back Center, Back Right |
-| 5. Entrée tangentielle | Left Low (environ 1,5 po au-dessus du fond), Right Low, None. Sa vanne : les mêmes 6 que la Sortie. |
+| 5. Entrée tangentielle | Left Low (environ 1,5 po au-dessus du fond), Right Low, None. Sa vanne : les mêmes choix que la Sortie, End Cap aussi. |
 | 6. Indicateur de niveau | Left, Right, None. Son IP du bas est à 1 po du fond, son IP du haut juste au-dessus, à 1 po du haut. |
 | 7. Capteur de volume par pression | Right Side, Left Side, Back Centered, None (1 po au-dessus du fond) |
 | 7a, 7b. Niveau ou flotteur 1 et 2 | Left, Right, Front, Back, None ; sa Hauteur depuis le fond ; Normally Closed ou Normally Open |
@@ -33,7 +33,7 @@ habituelle au-dessus du fond intérieur, mesurée sur de vraies cuves, quelle qu
 | 10. Steam Slayer 2 po | High Right, High Left, None. Réduction : (None), 2 in to 1.5 in Reducer |
 | 11. Serpentin HERMS (immersion) | Inlet Left, Outlet Right ; Inlet Right, Outlet Left ; Inlet Right, Outlet Right ; Inlet Left, Outlet Left (d'un seul côté : Inlet High ou Inlet Low). Cuivre ou inox. |
 | 12. Contrôle de fermenteur | Chauffage et refroidissement tenus par une seule consigne (il faut une sonde de température Electronic) |
-| 13. IP supplémentaires | jusqu'à 4, sur tout endroit du Vessel Layout qu'aucune pièce ci-dessus n'a pris : 1.5 TC, 2.0 TC, 3/4 TC, 1/2 TC, 1/2 BSP, 1/2 MPT, 1/2 FPT |
+| 13. IP supplémentaires | jusqu'à 4, sur tout endroit du Vessel Layout qu'aucune pièce ci-dessus n'a pris : 1.5 TC, 2.0 TC, 3/4 TC, 1/2 TC, 1/2 BSP, 1/2 MPT, 1/2 FPT. Chacune est **Open** ou fermée par un **End Cap** |
 
 Quand **Gas Burner** est choisi, un grand avertissement rouge s'affiche :
 

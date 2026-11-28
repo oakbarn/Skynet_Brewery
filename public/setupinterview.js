@@ -150,11 +150,14 @@ export const VESSEL_USES = [['bk', 'Boil Kettle (BK)'], ['hlt', 'Hot Liquor Tank
 export const VESSEL_PARTS = [['tangential', 'Tangential Inlet'], ['steamSlayer', 'Steam Slayer'], ['sparge', 'Sparge Arm'], ['sight', 'Sight Glass'],
   ['skirt', 'Bottom Drain with Skirt'], ['probe', 'Temperature Probe'],
   // where the element is (OakBarn Brewery, 2026-11-28: "Where is the Internal Heater Located?"): only asked of an Internal Electric Element
-  ['element', 'Heating Element']];
+  ['element', 'Heating Element'],
+  // a vessel fitting that is closed (OakBarn Brewery, 2026-11-28: "add endcap as a way of terminating an IP ... sometimes it is a vessel
+  // fitting but closed")
+  ['endcap', 'End Cap (closed fitting)']];
 // the parts asked of a vessel heated this way (the Heating Element only with an Internal Electric Element)
 export const partsFor = heat => VESSEL_PARTS.filter(([k]) => k !== 'element' || heat === 'element');
 // the parts the Skynet Templates are matched on (where the element is, is not)
-const MATCH_PARTS = new Set(VESSEL_PARTS.map(([k]) => k).filter(k => k !== 'element'));
+const MATCH_PARTS = new Set(VESSEL_PARTS.map(([k]) => k).filter(k => k !== 'element' && k !== 'endcap'));
 // where on the vessel (OakBarn Brewery, 2026-11-27, his Vessel Layout picture): the same 10 places on the Front and on the Back;
 // "Sight Glass left or Right only". [key, words, x, y] with x and y from 0 to 1 across and down the vessel, as on his picture (the
 // left of the drawing is Right, as he drew it)
@@ -169,7 +172,7 @@ export const SIGHT_SPOTS = [['left', 'Left'], ['right', 'Right']];
 export const SKIRT_SPOTS = [['bottom', 'Bottom Center']];
 export const spotsOf = part => part === 'sight' ? SIGHT_SPOTS : part === 'skirt' ? SKIRT_SPOTS : VESSEL_SPOTS;
 // where a part starts when it is ticked
-export const PART_SPOT = { tangential: 'fll', steamSlayer: 'fhr', sparge: 'fhl', sight: 'left', skirt: 'bottom', probe: 'fmlc', element: 'bmlr' };
+export const PART_SPOT = { tangential: 'fll', steamSlayer: 'fhr', sparge: 'fhl', sight: 'left', skirt: 'bottom', probe: 'fmlc', element: 'bmlr', endcap: 'bmlc' };
 export const partsClean = v => { const o = {}; for (const [k] of VESSEL_PARTS) if (v?.[k] && spotsOf(k).some(([s]) => s === v[k])) o[k] = v[k]; return o; };
 export const partsWords = v => { const o = partsClean(v), w = VESSEL_PARTS.filter(([k]) => o[k]).map(([k, t]) => `${t} (${spotsOf(k).find(([s]) => s === o[k])[1]})`); return w.length ? w.join(', ') : 'None of these'; };
 // the Vessel Layout sample (OakBarn Brewery, 2026-11-27: "Create a Vessel Sample for Layout that a User can Pop Up"): his picture drawn
@@ -196,6 +199,33 @@ export function vesselLayoutSvg(parts = {}) {
   panel(2, 'Sight Glass: Left or Right only', '#e03c3c', SIGHT_SPOTS.flatMap(([k, w]) => [[k, w, k === 'left' ? 0.2 : 0.8, 0.12, 'none'], [k, w, k === 'left' ? 0.2 : 0.8, 0.85, 'none']]));
   for (const [k, w] of SIGHT_SPOTS) out.push(`<text x="${x2 + (k === 'left' ? 0.2 : 0.8) * W}" y="${top + 0.5 * Hh}" text-anchor="middle" font-size="12" fill="currentColor"${on.sight === k ? ' font-weight="700"' : ''}>${esc(w)}</text>`);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${3 * PW} ${top + Hh + 30}" width="100%" role="img" aria-label="Vessel Layout">${out.join('')}</svg>`;
+}
+// the IPs of a vessel drawn like OakBarn Brewery's picture (2026-11-28: "More like this and a Redo to take you back if a User forgot an
+// IP"): the vessel seen from the front, a numbered red circle on each part ticked (dashed: on the Back), the list beside it. An SVG
+// string, colors from the page. [number, words] of each part, in the order of VESSEL_PARTS
+export const ipList = parts => { const on = partsClean(parts); let n = 0; const out = [];
+  for (const [k, t] of VESSEL_PARTS) { if (!on[k]) continue; n++;
+    if (k === 'sight') out.push([`${n}a`, `${t} (top)`], [`${n}b`, `${t} (bottom)`]);
+    else out.push([String(n), `${t}: ${spotsOf(k).find(([s]) => s === on[k])[1]}`]); }
+  return out; };
+export function ipLayoutSvg(parts = {}) {
+  const on = partsClean(parts), W = 240, Hh = 300, x0 = 60, y0 = 50, out = [];
+  out.push(`<rect x="${x0 - 12}" y="${y0 - 14}" width="${W + 24}" height="16" fill="currentColor" fill-opacity="0.35"/>`,
+    `<rect x="${x0}" y="${y0}" width="${W}" height="${Hh}" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2"/>`);
+  const place = Object.fromEntries(LAYOUT_PLACES.map(([k, , x, y]) => [k, [x, y]]));
+  const ring = (x, y, label, back, big) => out.push(`<circle cx="${x0 + x * W}" cy="${y0 + y * Hh}" r="${big ? 11 : 8}" fill="none" stroke="#e03c3c" stroke-width="${big ? 5 : 4}"${back ? ' stroke-dasharray="4 3"' : ''}/>`,
+    `<text x="${x0 + x * W + (x > 0.85 || x < 0.15 ? -16 : 14)}" y="${y0 + y * Hh + 5}" text-anchor="${x > 0.85 || x < 0.15 ? 'end' : 'start'}" font-size="15" font-weight="700" fill="currentColor">${esc(label)}</text>`);      // at the edges the number goes on the outside or inside so it never sits on another circle
+  const list = ipList(parts); let i = 0;
+  for (const [k] of VESSEL_PARTS) {
+    if (!on[k]) continue; const num = list[i][0]; i += k === 'sight' ? 2 : 1;
+    if (k === 'sight') { const x = on.sight === 'left' ? 0.2 : 0.8; ring(x, 0.1, list[i - 2][0], false); ring(x, 0.93, list[i - 1][0], false); continue; }
+    if (k === 'skirt') { ring(0.5, 1.04, num, false); continue; }
+    const s = on[k], [x, y] = place[s.slice(1)] || [0.5, 0.5]; ring(Math.min(0.92, Math.max(0.08, x)), Math.min(0.93, y), num, s[0] === 'b', k === 'element');
+  }
+  list.forEach(([nn, w], j) => out.push(`<text x="${x0 + W + 50}" y="${y0 + 18 + j * 24}" font-size="15" font-weight="700" fill="currentColor">${esc(`${nn}. ${w}`)}</text>`));
+  if (!list.length) out.push(`<text x="${x0 + W + 50}" y="${y0 + 18}" font-size="15" fill="currentColor">No parts ticked</text>`);
+  out.push(`<text x="${x0 + W + 50}" y="${y0 + Hh}" font-size="12" fill="currentColor" fill-opacity="0.75">Solid: on the Front. Dashed: on the Back.</text>`);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${x0 + W + 420} ${y0 + Hh + 40}" width="100%" style="max-width:760px" role="img" aria-label="The IPs of your vessel">${out.join('')}</svg>`;
 }
 // the Skynet Vessel Templates a vessel of 2 or more is picked from: [Template, plain words, used for, parts it has, heat]
 // heat: 'element' (an Element Port), 'estove' or 'gstove' (on a stove), '' (heated from under it: a burner, a hot plate ...)
@@ -245,9 +275,16 @@ export function vesselRows(n, count) {
       ask: `How is Vessel ${n} heated?`, why: 'Tick the one that heats this vessel.', choices: MULTI_HEATS, start: ctx => ok(MULTI_HEATS, D(ctx, 'Heat')) },
     { id: v + 'Use', step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head: of,
       ask: `What is Vessel ${n} used for?`, why: 'Tick what this vessel does on Brew Day.', choices: VESSEL_USES, start: ctx => ok(VESSEL_USES, D(ctx, 'Use')) },
+    // IP Placements: how Skynet places the IPs, before the parts (OakBarn Brewery, 2026-11-28: "we need to add a little Info type
+    // screen at the beginning of IP Placements explaining Skynet method. I will supply that")
+    { id: v + 'IpInfo', step: 'Brewery', kind: 'info', save: 'none', when, head: of, ask: 'IP Placements',
+      why: 'Next you tick the parts of your vessel and pick where each one is. Skynet places an IP (a point where a pipe, hose or part joins the vessel) at each one.' },
     { id: v + 'Parts', step: 'Brewery', kind: 'multi', save: 'defaults', when, head: of,
       ask: `Does Vessel ${n} have any of these?`, why: 'Tick every one it has (or none), and pick where it is on the vessel. Skynet picks the vessels that match.',
       choices: (ctx, a) => partsFor((a ?? ctx?.answers)?.[v + 'Heat']), start: ctx => partsClean(D(ctx, 'Parts')) },
+    // the IPs drawn, with ↺ Redo back to the parts when one was forgotten (his picture, 2026-11-28)
+    { id: v + 'IpCheck', step: 'Brewery', kind: 'iplayout', save: 'none', when, head: of, parts: v + 'Parts', ask: `The IPs of Vessel ${n}`,
+      why: 'Each red circle is a part you ticked, numbered as in the list. Forgot one, or one is in the wrong place? ↺ Redo goes back to the parts.' },
     { id: v + 'Template', step: 'Brewery', kind: 'vessel', save: 'defaults', ifSet: true, when, heat: v + 'Heat', head: of,
       ask: `Choose the Vessel that matches Vessel ${n}:`, why: 'Click the picture of your vessel, then Next ▶. The best match is first.',
       group: 'Vessel Widget', groupNote: a => poolExact(a?.[v + 'Use'], a?.[v + 'Heat'], a?.[v + 'Parts'])
@@ -669,6 +706,7 @@ export function startAnswers(ctx, list = SETUP_QUESTIONS) {
 export function answerWords(q, v, ctx) {
   if (q.kind === 'branch') return '';
   if (q.kind === 'info') return 'Read';
+  if (q.kind === 'iplayout') return 'Checked';
   if (q.kind === 'yesno') return v ? 'Yes' : 'No';
   if (q.kind === 'size') {
     const u = v?.units === 'Metric' ? 'Metric' : 'US', L = sizeUnit('len', u), V = sizeUnit('vol', u), calc = sizeVolume(v, u), w = [];

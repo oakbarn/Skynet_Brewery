@@ -1955,6 +1955,13 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   of two vessels, after Internal Electric Element; like it, it adds an element and a probe and shows the electric Templates. With an
   **Internal Electric Element**, the parts question of a vessel also has **Heating Element** with where it is (Front or Back, the same
   places; it starts on Back Mid Low Right). Where the element is does not narrow the Templates.
+- **CHANGED 2026-11-28, IP Placements** (OakBarn Brewery, his picture of a vessel with numbered red circles and their list: "More
+  like this and a Redo to take you back if a User forgot an IP"; "we need to add a little Info type screen at the beginning of IP
+  Placements explaining Skynet method. I will supply that"): for each vessel of two or more, an **IP Placements** page to read comes
+  before its parts (its words to come), and after the parts **The IPs of Vessel n** draws the vessel from the front with a numbered red
+  circle on each part ticked (dashed when on the Back; a Sight Glass is 2a top and 2b bottom) and the list beside it. **↺ Redo** goes
+  back to the parts; Next ▶ goes on. **End Cap (closed fitting)** is one of the parts, with its place, for a vessel fitting that is
+  closed. Neither the End Cap nor the element's place narrows the Templates.
 
 2.76 **A dialog with a selection or menu at the top keeps its top frozen** (OakBarn Brewery, 2026-11-27, of the Setup Interview: "Also
 this is frozen"; "And that should be a rule on any dialogs that have a selection or menu on the top"). The buttons, the title and the
@@ -7728,9 +7735,14 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    (or 1-Wire Index) for the Temperature probe, Heaters and Level or Float switches; Save makes them all, built in, each with its
    Suggested Name (Rule 3.1). Close leaves them for the panel. With no Interface yet it is not shown: the user adds most of the
    information and sets the Interface later.
+9. **End Cap** (OakBarn Brewery, 2026-11-28: "add endcap as a way of terminating an IP as an option because sometimes it is a vessel
+   fitting but closed"): the Outlet's and the Tangential Inlet's valve list ends with **End Cap (closed)**, and each Additional IP is
+   **Open** or closed with an **End Cap**. The End Cap is put on its IP at once (the fitting is there, closed); the Vessel Builder
+   panel says "closed with an End Cap".
 
 ## Change log
 
+- 2026-11-28: Rule 19.13 item 9 added: End Cap on the Outlet, the Tangential Inlet or an Additional IP. Rule 2.75 changed: IP Placements page before each vessel's parts and The IPs of Vessel n (a numbered drawing, ↺ Redo back to the parts) after them; End Cap (closed fitting) is a part. Help 166, Help 248.
 - 2026-11-28: Rule 2.75 changed: the Interface step right after the Brewery (7 steps); first question No Automation / New to IoT Arduino / Know IoT Brewery not Wired / Brewery Wired, each its own branch (Read Me, Plan, How many Interfaces 1 to 9). Help 248, Help 155. Peltier offered for every kind of fermentor. Bottom Heater added; the Heating Element's place asked with an Internal Electric Element.
 - 2026-11-27: Rule 2.75 changed: Size of your Vessel (Inside Diameter and Height, Purported Volume, Dead Space, top of the element with the Safe Element Volume worked out plus 1 in) after the vessel for every way to heat one vessel. Help 248.
 - 2026-11-27: Rule 2.75 changed: Two vessels: Vessel 1 and Vessel 2 each asks how heated, used for, its parts and where they are, the vessel, its size. Help 248.
