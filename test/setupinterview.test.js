@@ -535,3 +535,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.deepEqual(PARTS_ASKED('element').map(([k]) => k), ['tangential', 'steamSlayer', 'sparge', 'sight', 'skirt', 'probe', 'element2', 'endcap', 'openfit']);
   const w = ivPot({ v1Heat: 'element', v1Parts: { element: 'bmlr', element2: 'bmll', openfit: 'fmll', endcap: 'bmlc' } }, 'v1');
   assert.equal(w.heater, 'backRight'); assert.equal(w.heater2, 'backLeft'); assert.equal(w.extras.fmll, 'TC 1.5'); assert.ok(!w.extraCaps.fmll && w.extraCaps.bmlc); }
+
+// the Other Defaults page: the branch's words, the Airport, then the Elevation beside its box (his picture)
+{ const m = await import('../public/setupinterview.js'), qs = shownQuestions(startAnswers(ctx()), ctx()), i = qs.findIndex(q => q.id === 'airport');
+  assert.equal(m.joinedBranch(qs, i)?.id, '_other'); assert.equal(m.pairedRow(qs, i + 1)?.id, 'airport'); assert.equal(m.pairedRow(qs, i), null); }

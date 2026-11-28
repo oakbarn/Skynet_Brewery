@@ -20,7 +20,9 @@ The buttons, the title and the steps strip are frozen at the top: only the page 
   **Next ▶** starts it. **Skip** on that page skips the whole branch and keeps Skynet's own answers. Inside a branch, each question
   has its own **Skip**. The **Brewery** page also asks its first question, **Number of Hot Side Vessels**: its words and its list
   come first, then the question with a small box beside it for the number (digits only, no up and down arrows). **Skip** there skips
-  the whole Brewery step.
+  the whole Brewery step. The **Other Defaults** page is one page too: its words, then **Your nearest airport** (a small box for the
+  4 letters), then **How high is your brewery above sea level** with its small box and **Test** beside it. **Skip** there skips the
+  whole step.
 - Step 7 **Help Language** is one question with its own **Skip** (English).
 - **Skip** keeps Skynet's own answer and goes on, and the question stays not green. Skynet does not remind you later.
 - A question turns **green** when you answer it (Next). A step turns green when every question in it is answered. Click a step to go

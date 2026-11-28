@@ -21,7 +21,9 @@ Les boutons, le titre et la bande d’étapes restent figés en haut : seule la 
   qu’elle demande. **Next ▶** la commence. **Skip** sur cette page saute toute la branche et garde les réponses de Skynet. Dans une
   branche, chaque question a son propre **Skip**. La page **Brewery** pose aussi sa première question, **Number of Hot Side Vessels** :
   ses mots et sa liste d’abord, puis la question avec une petite case à côté pour le nombre (des chiffres seulement, sans flèches haut
-  et bas). **Skip** sur cette page saute toute l’étape Brewery.
+  et bas). **Skip** sur cette page saute toute l’étape Brewery. La page **Other Defaults** est aussi une seule page : ses mots, puis
+  **Your nearest airport** (une petite case pour les 4 lettres), puis **How high is your brewery above sea level** avec sa petite case
+  et **Test** à côté. **Skip** sur cette page saute toute l’étape.
 - L’étape 7 **Help Language** est une seule question avec son propre **Skip** (anglais).
 - **Skip** garde la réponse de Skynet et continue, et la question ne devient pas verte. Skynet ne vous le rappelle pas plus tard.
 - Une question devient **verte** quand vous y répondez (Next). Une étape devient verte quand chacune de ses questions a une réponse.

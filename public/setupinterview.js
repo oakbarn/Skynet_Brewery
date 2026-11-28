@@ -653,7 +653,8 @@ export const SETUP_QUESTIONS = [
 
   // ---- 5 Other Defaults: the catch all (Panel Update 17: "Opens a catch all"; items 3 and 4, Airport and Elevation: "Needs to be later
   // as you can Skip")
-  { id: '_other', step: 'Other Defaults', kind: 'branch', save: 'none',
+  // one page with its first questions (OakBarn Brewery, 2026-11-28, his "1st Other Default" picture): join: true
+  { id: '_other', step: 'Other Defaults', kind: 'branch', save: 'none', join: true,
     ask: 'Other Defaults',
     why: 'The rest of the Skynet settings this interview asks about. Next ▶ starts them. Skip keeps Skynet\'s own answers for all of them; every one is on ☰ Menu > Default settings.' },
   { id: 'breweryName', step: 'Other Defaults', kind: 'text', save: 'defaults',
@@ -661,7 +662,8 @@ export const SETUP_QUESTIONS = [
     why: 'It shows at the top of every Tab. A Patron perk (Rule 12.4).',
     show: (a, ctx) => !!ctx.patron,
     start: ctx => ctx.defaults?.breweryName || '' },
-  { id: 'airport', step: 'Other Defaults', kind: 'text', save: 'boil',
+  // pair: the Elevation is asked on the Airport's page, with Test beside it (his picture)
+  { id: 'airport', step: 'Other Defaults', kind: 'text', save: 'boil', pair: 'elevation', box: 'code',
     ask: 'Your nearest airport (its ICAO code, for example KDFW)?',
     why: 'Skynet reads the air pressure from the airport\'s weather report to work out the temperature water boils at for you (skn_Boil_Temp). Leave it empty and Skynet uses standard air at your Elevation.',
     start: ctx => ctx.boil?.airport || '' },
@@ -732,6 +734,8 @@ export const whenOk = (q, a) => !q.when || Object.entries(q.when).every(([k, v])
 // now"); it stays on Default settings, and comes back when its held is taken off
 // a branch with join: true shares its page with the first question of its step (its words, then the question)
 export const joinedBranch = (qs, i) => { const b = qs[i - 1], q = qs[i]; return b && q && b.kind === 'branch' && b.join && q.kind !== 'branch' && b.step === q.step ? b : null; };
+// a row asked on the page of the row before it (that row's pair): it has no page of its own
+export const pairedRow = (qs, i) => { const b = qs[i - 1], q = qs[i]; return b && q && b.pair === q.id ? b : null; };
 // a whole number typed in a number box: digits only
 export const numTyped = t => String(t ?? '').replace(/[^0-9]/g, '').slice(0, 3);
 export const shownQuestions = (a, ctx, list = SETUP_QUESTIONS) => list.filter(q => !q.held && whenOk(q, a) && (!q.show || q.show(a, ctx)));
