@@ -560,3 +560,36 @@ console.log('setup interview: size boxes and Click to proceed ok');
 { const app = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), css = (await import('node:fs')).readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');
   assert.match(app, /else if \(p\.part === 'extra'\) box\.append\(h\('div', \{ class: 'potLookOpen'/); assert.match(css, /\.potLookOpen \{/);
   console.log('setup interview: Open Fitting drawn ok'); }
+// the Steam Slayer is drawn in the vessel pictures (2026-11-28: "Building a vessel steam slayer did not create IP")
+{ const app = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /else if \(p\.part === 'steamSlayer'\) \{[^\n]*\n\s*box\.append\(h\('div', \{ class: 'potLookOpen potLookSteam'/);
+  console.log('setup interview: Steam Slayer drawn ok'); }
+// ⧉ Copy: an exact copy of a vessel before it, on a vessel's first question (2026-11-28: "a Copy Button to make an exact copy of a previous build")
+{ const m = await import('../public/setupinterview.js');
+  const a = { v1Heat: 'element', v1Use: 'mlt', v1Parts: { sparge: 'fhl', element: 'bmlr' }, v1Size: { diameter: '23.75', vheight: '26.5' }, v2Heat: 'gasburner' };
+  const c = m.copyVessel(a, 1, 3);
+  assert.deepEqual(c, { v3Heat: 'element', v3Use: 'mlt', v3Parts: { sparge: 'fhl', element: 'bmlr' }, v3Size: { diameter: '23.75', vheight: '26.5' } });
+  c.v3Parts.sparge = 'fhr'; assert.equal(a.v1Parts.sparge, 'fhl', 'a copy: changing it leaves Vessel 1 as it was');
+  assert.deepEqual(m.copyVessel(a, 2, 3), { v3Heat: 'gasburner' });
+  assert.deepEqual([m.vesselOfHeat('v3Heat'), m.vesselOfHeat('v3Use'), m.vesselOfHeat('vesselHeat')], [3, 0, 0]);
+  const app = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /if \(vn >= 2\) body\.append\(h\('p', \{ class: 'setupCopy' \}/);
+  console.log('setup interview: Copy a vessel ok'); }
+// each Interface set up as Add Interface in a Schema (2026-11-28: "the Boards need to be set up like adding a board in a schema")
+{ const m = await import('../public/setupinterview.js');
+  const c = ctx(), base = { ...startAnswers(c), automation: 'wired', interfaceCount: '2' };
+  assert.deepEqual(shownQuestions(base, c).filter(q => q.step === 'Interface').map(q => q.id), ['automation', 'interfaceCount', 'iface1', 'iface2']);
+  assert.ok(!shownQuestions({ ...base, automation: 'none' }, c).some(q => q.kind === 'iface'), 'No Automation: no Interfaces');
+  const q2 = SETUP_QUESTIONS.find(q => q.id === 'iface2');
+  assert.equal(headOf(q2, base), 'Interface 2 of 2');
+  assert.match(answerError(q2, { name: '' }, base), /Give the Interface a Name/);
+  assert.match(answerError(q2, { name: 'hot side' }, { ...base, iface1: { name: 'Hot Side' } }), /already called/);
+  assert.equal(answerError(q2, { name: 'Cold Side' }, { ...base, iface1: { name: 'Hot Side' } }), null);
+  assert.equal(m.ifaceClean({ name: ' X ', board: 'pi', connection: 'serial' }).connection, 'ethernet', 'the Connection follows the Board');
+  assert.equal(m.ifaceWords({ name: 'Hot Side', id: 'hs', board: 'mega', connection: 'serial', port: 'COM3' }), 'Hot Side (HS): Arduino Mega 2560, USB, USB Port COM3');
+  const bb = breweryBuildOf({ automation: 'wired', interfaceCount: '2', iface1: { name: 'Hot Side' }, iface2: { name: '' } });
+  assert.deepEqual(bb.interfaces.map(x => [x.n, x.name, x.board]), [[1, 'Hot Side', 'mega']]);
+  const app = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /await addInterfaceDialog\(\{ \.\.\.v, [^\n]*keep: true/, 'the same Add Interface pop-up as in a Schema');
+  assert.match(app, /if \(keep\) return d;/);
+  console.log('setup interview: Interfaces as Add Interface ok'); }

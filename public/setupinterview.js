@@ -30,6 +30,7 @@
 // the Brewer Levels (Plans section 1): what you brew ON, from the simplest stove top to All Grain Plus. Each level has everything the
 // one below has, and a brewer may always pick a lower one (OakBarn Brewery, 2026-11-17)
 import { potStart } from './vesselpot.js';
+import { BOARDS, connChoices } from './links.js';
 
 export const BREWER_LEVELS = [
   ['1', '1 Stove Top, One Pot, No Outlet', 'One kettle on the stove. You pour or siphon. No pump.'],
@@ -321,6 +322,17 @@ export function interviewPot(a, v) {
   if (p.endcap) { const k = p.endcap; w.extras = { ...(w.extras || {}), [k]: 'TC 1.5' }; w.extraCaps = { [k]: true }; }
   return w;
 }
+// ⧉ Copy: an exact copy of a vessel built before (how heated, used for, its parts, its size) into vessel `to`, then its questions start
+// at the first one so anything can be changed (OakBarn Brewery, 2026-11-28: "a Copy Button to make an exact copy of a previous build but
+// start at the first question of a vessel build so things can be changed"). Returns the answers copied.
+export const VESSEL_COPY_KEYS = ['Heat', 'Use', 'Parts', 'Size'];
+export function copyVessel(a, from, to) {
+  const out = {};
+  for (const k of VESSEL_COPY_KEYS) { const x = a?.[`v${from}${k}`]; if (x === undefined || x === null || x === '') continue; out[`v${to}${k}`] = typeof x === 'object' ? JSON.parse(JSON.stringify(x)) : x; }
+  return out;
+}
+// the vessel number of a vessel's first question (v3Heat: 3), or 0
+export const vesselOfHeat = id => { const m = /^v(\d)Heat$/.exec(id || ''); return m ? +m[1] : 0; };
 // every vessel of 2 to 6, Vessel 1 first
 export const VESSEL_NUMS = Array.from({ length: VESSELS_MAX }, (_, i) => i + 1);
 export const ALL_VESSEL_ROWS = VESSEL_NUMS.flatMap(n => vesselRows(n));
@@ -447,6 +459,22 @@ export const AUTOMATION_BRANCHES = AUTOMATION_KINDS.map(([k]) => k).filter(k => 
 // How many Interfaces: a whole number 1 to 9 (null: not a good one)
 export const INTERFACES_MIN = 1, INTERFACES_MAX = 9;
 export const interfaceCountOf = v => { const t = String(v ?? '').trim(), n = Number(t); return t !== '' && Number.isInteger(n) && n >= INTERFACES_MIN && n <= INTERFACES_MAX ? n : null; };
+// each Interface set up the same as Add Interface in a Schema (OakBarn Brewery, 2026-11-28: "Yes the Boards need to be set up like
+// adding a board in a schema"): its Name, Interface ID (empty: Skynet suggests one), the Board, the Connection (the Board's choices),
+// and its USB Port or Network address. Kept in the answers (brewDefaults.ifaceN); made in the Schema when the brewery is built.
+export const IFACE_START = () => ({ name: '', id: '', board: 'mega', connection: 'serial', port: '', host: '' });
+export function ifaceClean(v) {
+  const o = { ...IFACE_START(), ...(v && typeof v === 'object' ? v : {}) };
+  for (const k of ['name', 'id', 'port', 'host']) o[k] = String(o[k] ?? '').trim();
+  if (!BOARDS.some(([b]) => b === o.board)) o.board = 'mega';
+  if (!connChoices(o.board).some(([c]) => c === o.connection)) o.connection = connChoices(o.board)[0][0];
+  if (o.connection === 'serial') o.host = ''; else o.port = '';
+  o.id = o.id.toUpperCase();
+  return o;
+}
+export const ifaceWords = v => { const o = ifaceClean(v); if (!o.name) return '(not set up)';
+  return `${o.name}${o.id ? ` (${o.id})` : ''}: ${BOARDS.find(([b]) => b === o.board)?.[1] || o.board}, ${connChoices(o.board).find(([c]) => c === o.connection)?.[1] || o.connection}${o.port ? `, USB Port ${o.port}` : o.host ? `, ${o.host}` : ''}`; };
+export const IFACE_NUMS = Array.from({ length: INTERFACES_MAX }, (_, i) => i + 1);
 // the Brewer Types question 2 offers; All Grain Mill own Grain is All Grain (own Grain Mill)
 const MILL = 'allgrainmill', GRAIN = 'allgrain', BIAB = 'biab', AIO = 'allinone';
 // the Brewer Types that mash their own grain (they get the Mash Profile question)
@@ -654,6 +682,12 @@ export const SETUP_QUESTIONS = [
     head: 'How many Interfaces', ask: `How many Interfaces (boards) do you have, or plan to have? Type a number from ${INTERFACES_MIN} to ${INTERFACES_MAX}.`,
     why: 'An Interface is a board, such as an Arduino Mega, an ESP32 or a Raspberry Pi, that runs the Devices of your brewery.',
     start: ctx => interfaceCountOf(ctx.defaults?.interfaceCount) ? String(ctx.defaults.interfaceCount) : '' },
+  // then each Interface, one after the other, as Add Interface in a Schema
+  ...IFACE_NUMS.map(n => ({ id: `iface${n}`, step: 'Interface', kind: 'iface', save: 'defaults', n,
+    when: { automation: AUTOMATION_BRANCHES, interfaceCount: IFACE_NUMS.filter(c => c >= n).map(String) },
+    head: a => `Interface ${n} of ${interfaceCountOf(a?.interfaceCount) ?? n}`, ask: `Set up Interface ${n}:`,
+    why: 'The same as Add Interface in a Schema: its Name, the Board, how it is connected and its USB Port or Network address. Skynet makes it when your brewery is built. Skip sets it up later.',
+    start: ctx => ifaceClean(ctx.defaults?.[`iface${n}`]) })),
 
   // ---- 5 Other Defaults: the catch all (Panel Update 17: "Opens a catch all"; items 3 and 4, Airport and Elevation: "Needs to be later
   // as you can Skip")
@@ -766,11 +800,12 @@ export function answerWords(q, v, ctx) {
     return w.join(', ');
   }
   if (q.kind === 'multi') return partsWords(v);
+  if (q.kind === 'iface') return ifaceWords(v);
   if (q.kind === 'pick') return choicesOf(q, ctx).find(([k]) => String(k) === String(v))?.[1] ?? String(v ?? '');
   return v === '' || v == null ? '(empty)' : String(v);
 }
 // a typed answer that is no good (null: fine)
-export function answerError(q, v) {
+export function answerError(q, v, a) {
   if (q.id === 'elevation' && v !== '' && v != null && !(Number.isFinite(+v) && +v >= -500 && +v <= 30000)) return 'Elevation must be a number (or empty).';
   if (q.kind === 'size' && v && typeof v === 'object') {
     const has = k => v[k] !== undefined && v[k] !== null && String(v[k]).trim() !== '';
@@ -780,6 +815,14 @@ export function answerError(q, v) {
     if (has('elementDepth') && +v.elementDepth >= +v.vheight) return 'The top of the element must be lower than the Inside Height.';
     if (has('deadDepth') && has('vheight') && +v.deadDepth > +v.vheight) return 'The Dead Space from the top must not be more than the Inside Height.';
     for (const [k, w] of VESSEL_SIZE_FIELDS) if (has(k) && new RegExp(`\\.\\d{${SIZE_DECIMALS + 1},}`).test(String(v[k]))) return `${w}: ${SIZE_DECIMALS} decimals at most.`;
+  }
+  if (q.kind === 'iface' && v && typeof v === 'object') {
+    if (!String(v.name ?? '').trim()) return 'Give the Interface a Name (or Skip to set it up later).';
+    if (v.id && !/^[A-Za-z0-9]{1,6}$/.test(String(v.id).trim())) return 'An Interface ID is letters and numbers only (or leave it empty for the suggested one).';
+    const nm = String(v.name).trim().toLowerCase(), dup = IFACE_NUMS.find(i => i !== q.n && String(a?.[`iface${i}`]?.name ?? '').trim().toLowerCase() === nm && interfaceCountOf(a?.interfaceCount) >= i);
+    if (dup) return `Interface ${dup} is already called ${String(v.name).trim()}. Each Interface needs its own Name.`;
+    const id = String(v.id ?? '').trim().toUpperCase(), dupId = id && IFACE_NUMS.find(i => i !== q.n && String(a?.[`iface${i}`]?.id ?? '').trim().toUpperCase() === id && interfaceCountOf(a?.interfaceCount) >= i);
+    if (dupId) return `Interface ${dupId} already has the Interface ID ${id}. Interface IDs must be unique.`;
   }
   if (q.id === 'vesselCount' && vesselCountOf(v) == null) return `Type a whole number from ${VESSELS_MIN} to ${VESSELS_MAX}.`;
   if (q.id === 'interfaceCount' && interfaceCountOf(v) == null) return `Type a whole number from ${INTERFACES_MIN} to ${INTERFACES_MAX}.`;
@@ -823,6 +866,9 @@ export function breweryBuildOf(d, list = SETUP_QUESTIONS) {
     for (const [k, w] of [['Heat', 'heat'], ['Use', 'use'], ['Parts', 'parts'], ['Size', 'size']]) if (d[v + k] !== undefined && d[v + k] !== '' && d[v + k] !== null) o[w] = d[v + k];
     const add = ONE_VESSEL_HEATS[o.heat]?.adds; if (add) o.adds = [...add];
     return o; });
+  // the Interfaces set up (named), for the end build
+  { const ic = interfaceCountOf(d.interfaceCount); const l = ic && d.automation && d.automation !== 'none' ? IFACE_NUMS.slice(0, ic).map(i => ({ n: i, ...ifaceClean(d[`iface${i}`]) })).filter(x => x.name) : [];
+    if (l.length) b.interfaces = l; }
   // the Cold Side: each fermentor and how it is cooled
   const fc = fermentorCountOf(d.fermentorCount);
   if (fc) b.fermentors = Array.from({ length: fc }, (_, i) => { const o = { n: i + 1 }, c = d[`f${i + 1}Cool`], t = d[`f${i + 1}Type`]; if (t) o.type = t; if (c && coolsFor(t).some(([k]) => k === c)) o.cool = c; return o; });
@@ -842,6 +888,7 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
       else if (q.id === 'interfaceCount') { if (interfaceCountOf(v)) brewDefaults.interfaceCount = String(interfaceCountOf(v)); }      // not typed: not set
       else if (q.id === 'fermentorCount') { if (fermentorCountOf(v)) brewDefaults.fermentorCount = String(fermentorCountOf(v)); }      // not typed: not set
       else if (q.ifSet) { if (v && (typeof q.choices !== 'function' || q.kind !== 'pick' || choicesOf(q, ctx, a).some(([k]) => k === v))) brewDefaults[q.id] = v; }      // not picked (or no longer one of its choices): not set
+      else if (q.kind === 'iface') brewDefaults[q.id] = ifaceClean(v);
       else if (q.kind === 'size') { const z = sizeClean(v, a.units); if (z) brewDefaults[q.id] = z; else delete brewDefaults[q.id]; }
       else if (q.kind === 'multi') { const o = partsClean(v); if (a[q.id.replace(/Parts$/, 'Heat')] !== 'element') delete o.element; brewDefaults[q.id] = o; }      // the element's place only with an Internal Electric Element      // the parts ticked, each with where it is
       // kept in liters (Rule 2.59), typed in gallons or liters

@@ -1956,6 +1956,17 @@ answers and changes nothing until **✔ Finish**.
   questions"): only the vessels with every part ticked; when none has them all, the closest, and the note says so. **More parts**
   ("Add Bottom Drain with skirt to questions"; "and Temperature Probe"): Bottom Drain with Skirt (always under the center, nothing
   to pick) and Temperature Probe (Front or Back place).
+- **CHANGED 2026-11-28, each Interface** (OakBarn Brewery: "Yes the Boards need to be set up like adding a board in a schema"; "the
+  process of creating a vessel, interface or something should be shared and basically the same on a Build Tab or the interview"):
+  after How many Interfaces, a page for each Interface (Interface n of the number typed, `iface1` to `iface9`). ➕ Add Interface n
+  opens the same Add Interface pop-up as a Schema (`addInterfaceDialog` with `keep`): Add gives the Interface back to the interview
+  instead of saving it in the Schema; each needs its own Name and Interface ID. Kept in `brewDefaults.ifaceN` and in
+  `breweryBuild.interfaces`; made when the brewery is built (the Build Tab, the last step: a new Schema, or added to an existing Tab
+  and Schema). Then each vessel's parts are matched to a Port, and the vessels built one at a time (to come).
+- **CHANGED 2026-11-28, ⧉ Copy a vessel** (OakBarn Brewery: "a Copy Button to make an exact copy of a previous build but start at
+  the first question of a vessel build so things can be changed"; "My MLT and two brew kettles are exact same size but a little
+  different"): from Vessel 2 on, a vessel's first page (How is it heated?) has ⧉ Copy Vessel n for each vessel before it. It copies
+  how heated, used for, the parts and the size (`copyVessel`), then stays on that first page; each page after shows the copy to change.
 - **CHANGED 2026-11-28, every vessel** (OakBarn Brewery: "Vessel 2 follows vessel 1 format"; "Build the Interview for all vessels"):
   with 2 to 6 Hot Side Vessels, each vessel gets the same questions in the Vessel 1 format, one vessel after the other (`vesselRows(n)`,
   `ALL_VESSEL_ROWS`): Vessel n is asked when there are n or more vessels, and its heading is **Vessel n of** the number typed. Default
@@ -7802,6 +7813,9 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 
 ## Change log
 
+- 2026-11-28: Rule 2.75 changed: a page for each Interface opens the same Add Interface pop-up as a Schema; the Interface is kept in the answers and made when the brewery is built. Help 248.
+- 2026-11-28: Rule 2.75 changed: ⧉ Copy Vessel n on a vessel's first page copies a vessel before it (how heated, used for, parts, size), then its pages can be changed. Help 248.
+- 2026-11-28: Rule 2.75 changed: the vessel pictures draw the Steam Slayer's 2 in fitting on its IP, with a sample pipe (it was not drawn). Help 248.
 - 2026-11-28: Rule 2.75 changed: the vessel pictures draw an Open Fitting (hole) as a fitting ring with its open hole (it was not drawn). Help 248.
 - 2026-11-28: Rule 2.75 changed: on a page with more than one box (Size of Vessel, the Airport with the Elevation), Enter goes to the next box, and Next ▶ from the last one. Help 248.
 - 2026-11-28: Rule 2.75 changed: every vessel of 2 to 6 gets the Vessel 1 questions (how heated, used for, its parts, its size, the four pictures), headed Vessel n of the number typed; Default settings and the Brewery Build the same. Help 248.
