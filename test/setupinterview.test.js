@@ -575,3 +575,21 @@ console.log('setup interview: size boxes and Click to proceed ok');
   const app = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(app, /if \(vn >= 2\) body\.append\(h\('p', \{ class: 'setupCopy' \}/);
   console.log('setup interview: Copy a vessel ok'); }
+// each Interface set up as Add Interface in a Schema (2026-11-28: "the Boards need to be set up like adding a board in a schema")
+{ const m = await import('../public/setupinterview.js');
+  const c = ctx(), base = { ...startAnswers(c), automation: 'wired', interfaceCount: '2' };
+  assert.deepEqual(shownQuestions(base, c).filter(q => q.step === 'Interface').map(q => q.id), ['automation', 'interfaceCount', 'iface1', 'iface2']);
+  assert.ok(!shownQuestions({ ...base, automation: 'none' }, c).some(q => q.kind === 'iface'), 'No Automation: no Interfaces');
+  const q2 = SETUP_QUESTIONS.find(q => q.id === 'iface2');
+  assert.equal(headOf(q2, base), 'Interface 2 of 2');
+  assert.match(answerError(q2, { name: '' }, base), /Give the Interface a Name/);
+  assert.match(answerError(q2, { name: 'hot side' }, { ...base, iface1: { name: 'Hot Side' } }), /already called/);
+  assert.equal(answerError(q2, { name: 'Cold Side' }, { ...base, iface1: { name: 'Hot Side' } }), null);
+  assert.equal(m.ifaceClean({ name: ' X ', board: 'pi', connection: 'serial' }).connection, 'ethernet', 'the Connection follows the Board');
+  assert.equal(m.ifaceWords({ name: 'Hot Side', id: 'hs', board: 'mega', connection: 'serial', port: 'COM3' }), 'Hot Side (HS): Arduino Mega 2560, USB, USB Port COM3');
+  const bb = breweryBuildOf({ automation: 'wired', interfaceCount: '2', iface1: { name: 'Hot Side' }, iface2: { name: '' } });
+  assert.deepEqual(bb.interfaces.map(x => [x.n, x.name, x.board]), [[1, 'Hot Side', 'mega']]);
+  const app = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /await addInterfaceDialog\(\{ \.\.\.v, [^\n]*keep: true/, 'the same Add Interface pop-up as in a Schema');
+  assert.match(app, /if \(keep\) return d;/);
+  console.log('setup interview: Interfaces as Add Interface ok'); }

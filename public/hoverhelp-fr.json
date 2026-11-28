@@ -1744,6 +1744,8 @@
  "{0}: End Cap": "{0} : End Cap (bouchon)",
  "{0}: Open Fitting": "{0} : Open Fitting (raccord ouvert)",
  "{0}: 2 in fitting": "{0} : raccord de 2 po",
+ "{0}: Add Interface": "{0} : Add Interface (ajouter une interface)",
+ "Opens Add Interface, the same pop-up as in a Schema": "Ouvre Add Interface, la même fenêtre que dans un Schema",
  "Make Vessel {0} an exact copy of Vessel {1} (how heated, used for, its parts and its size). Then change anything that differs.": "Faire de la cuve {0} une copie exacte de la cuve {1} (chauffage, usage, ses pièces et sa taille). Puis changez ce qui diffère.",
  "Only for one vessel: what heats it. The Setup Interview asks it after Number of Hot Side vessels 1.": "Seulement pour une cuve : ce qui la chauffe. Le Setup Interview la demande après Number of Hot Side vessels 1.",
  "Manual: turned by hand; a Process shows a pop-up and waits for Done. Motorized: switched by its Port. The number is the one shown on the valve in Edit layout.": "Manual : tournée à la main ; un Process affiche une fenêtre et attend Done. Motorized : commutée par son Port. Le numéro est celui affiché sur la vanne dans Edit layout.",

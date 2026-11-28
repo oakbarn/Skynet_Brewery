@@ -35,7 +35,7 @@ import { CAL_KINDS, CAL_TYPES, calSummary, pairsFrom, pairsText, pwmVolts } from
 import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, cloneName, cloneNumber, widgetTypeId, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe } from './recipeinterview.js';
-import { SIMPLE_POTS, VESSEL_NUMS, copyVessel, vesselOfHeat, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG } from './setupinterview.js';
+import { SIMPLE_POTS, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -16336,7 +16336,10 @@ function suggestHost(ips = [], devices = []) {
   return `${net}.60`;
 }
 // start: an Interface to change (its name is kept), or settings to start a new one with. Returns the Interface's name, or null.
-async function addInterfaceDialog(start = {}, { title, edit = false } = {}) {
+// keep (the Setup Interview, OakBarn Brewery, 2026-11-28: "the process of creating a vessel, interface or something should be shared and
+// basically the same on a Build Tab or the interview"): the same pop-up, but the Interface it makes is given back, not saved in this
+// Schema (it is made when the brewery is built); names and ids: the other Interfaces of the interview, each must differ
+async function addInterfaceDialog(start = {}, { title, edit = false, keep = false, names = [], ids = [] } = {}) {
   if (!can('admin')) { toast('Only an admin can add or change an Interface', true); return null; }
   const old = edit ? S.config.devices.find(d => d.name === start.name) : null;
   const renamable = !old || !ifaceUsers(old.name);      // a name nothing uses yet may still be changed here (a brand-new Interface)
@@ -16354,7 +16357,7 @@ async function addInterfaceDialog(start = {}, { title, edit = false } = {}) {
   await readPorts();
   w.port = comNum(w.port, win);
   if (w.connection === 'serial' && !w.port) w.port = comNum(freeUsbPort(ports, S.config.devices, old?.name), win);      // a free USB Port found on the Brain
-  const taken = () => S.config.devices.filter(d => d !== old).map(x => x.id);
+  const taken = () => keep ? ids.filter(Boolean) : S.config.devices.filter(d => d !== old).map(x => x.id);
   const idNow = o => old?.id || (String(o.id ?? '').trim() ? String(o.id).trim().toUpperCase() : String(o.name ?? '').trim() ? defaultInterfaceId(o.name, taken()) : '');
   const fields = o => {
     const conns = connChoices(o.board);
@@ -16428,7 +16431,7 @@ async function addInterfaceDialog(start = {}, { title, edit = false } = {}) {
         readFields(w);
         const name = String(w.name ?? '').trim();
         if (!name) throw new Error('Give the Interface a Name');
-        if (S.config.devices.some(d => d !== old && d.name.toLowerCase() === name.toLowerCase())) throw new Error(`There is already an Interface called ${name}`);
+        if (keep ? names.some(x => String(x).trim().toLowerCase() === name.toLowerCase()) : S.config.devices.some(d => d !== old && d.name.toLowerCase() === name.toLowerCase())) throw new Error(`There is already an Interface called ${name}`);
         const bad = elementNameError(name, 'Interface'); if (bad) throw new Error(bad);
         if (!BOARDS.some(([b]) => b === w.board)) throw new Error('Pick the Board');
         const typed = String(w.id ?? '').trim();
@@ -16445,6 +16448,7 @@ async function addInterfaceDialog(start = {}, { title, edit = false } = {}) {
         const later = d.connection !== 'simulator' && (w.connection === 'serial' ? !d.port : !d.host);
         boardSave(d, w);
         if (d.connection === 'simulator') delete d.port;
+        if (keep) return d;      // the Setup Interview keeps it (made when the brewery is built)
         const devices = old ? S.config.devices.map(x => x === old ? d : x) : [...S.config.devices, d];
         if (old && boardOf(old) && boardOf(old) !== d.board && !(await boardChangeOk(old, d))) continue;      // entry 29 (c): the counts, then Save
         await api('PUT', '/ui/layout', { devices });
@@ -16736,7 +16740,7 @@ async function setupInterview({ first = false } = {}) {
         : h('li', { class: i === now ? 'now' : (s === 'Done' ? false : stepGreen(s, qs, answered)) ? 'done' : '',
         style: 'cursor:pointer', title: 'Go to this step', onclick: () => go(s === 'Done' ? qs.length : firstOf(s, true)) }, s)));
       const next = () => {
-        const err = q && (answerError(q, a[q.id]) || (pq && answerError(pq, a[pq.id]))); if (err) return toast(err, true);
+        const err = q && (answerError(q, a[q.id], a) || (pq && answerError(pq, a[pq.id], a))); if (err) return toast(err, true);
         if (pq) { skipped.delete(pq.id); answered.add(pq.id); }
         // no auto skip (OakBarn Brewery, 2026-11-27: "No skipping of any question in the interview, answered or not. Skip only with the
         // Next or Skip button. No auto skip"): Next always goes to the very next question, even one already answered
@@ -16882,6 +16886,18 @@ async function setupInterview({ first = false } = {}) {
           const tip = h('p', { class: 'muted' }), showTip = () => { tip.textContent = ch.find(([k]) => String(k) === String(a[q.id]))?.[2] || ''; };
           sel.addEventListener('change', showTip); showTip();
           body.append(sel, tip);
+        } else if (q.kind === 'iface') {
+          // an Interface: the same Add Interface pop-up as in a Schema (OakBarn Brewery, 2026-11-28: "the Boards need to be set up like
+          // adding a board in a schema"; "the process of creating a vessel, interface or something should be shared and basically the
+          // same on a Build Tab or the interview"). It is kept in the answers here, and made when the brewery is built.
+          const v = a[q.id] || {}, set = !!String(v.name ?? '').trim();
+          const open = async () => {
+            const others = IFACE_NUMS.filter(i => i !== q.n).map(i => a[`iface${i}`] || {});
+            const d = await addInterfaceDialog({ ...v, ...(set ? {} : { name: '' }) }, { title: `${headOf(q, a)}: Add Interface`, keep: true, names: others.map(x => x.name).filter(Boolean), ids: others.map(x => x.id).filter(Boolean) });
+            if (d) { a[q.id] = d; persist(); } draw();
+          };
+          body.append(h('p', { class: 'setupIfaceNow' + (set ? '' : ' muted') }, set ? ifaceWords(v) : 'Not set up yet.'),
+            h('p', {}, h('button', { type: 'button', class: set ? '' : 'primary', title: 'Opens Add Interface, the same pop-up as in a Schema', onclick: () => open().catch(e => toast(e.message, true)) }, set ? `✎ Change Interface ${q.n}` : `➕ Add Interface ${q.n}`)));
         } else if (q.kind === 'size') {
           // the size of the vessel: a box for each, its unit beside it, and the Volume Skynet works out from Diameter and Height
           const units = a.units === 'Metric' ? 'Metric' : 'US', v = a[q.id] = a[q.id]?.units ? sizeIn(a[q.id], units) : { ...(a[q.id] || {}), units };      // Units changed: the numbers follow
