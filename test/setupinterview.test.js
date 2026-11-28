@@ -560,3 +560,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
 { const app = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), css = (await import('node:fs')).readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');
   assert.match(app, /else if \(p\.part === 'extra'\) box\.append\(h\('div', \{ class: 'potLookOpen'/); assert.match(css, /\.potLookOpen \{/);
   console.log('setup interview: Open Fitting drawn ok'); }
+// the Steam Slayer is drawn in the vessel pictures (2026-11-28: "Building a vessel steam slayer did not create IP")
+{ const app = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /else if \(p\.part === 'steamSlayer'\) \{[^\n]*\n\s*box\.append\(h\('div', \{ class: 'potLookOpen potLookSteam'/);
+  console.log('setup interview: Steam Slayer drawn ok'); }

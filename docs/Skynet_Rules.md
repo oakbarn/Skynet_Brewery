@@ -7802,6 +7802,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 
 ## Change log
 
+- 2026-11-28: Rule 2.75 changed: the vessel pictures draw the Steam Slayer's 2 in fitting on its IP, with a sample pipe (it was not drawn). Help 248.
 - 2026-11-28: Rule 2.75 changed: the vessel pictures draw an Open Fitting (hole) as a fitting ring with its open hole (it was not drawn). Help 248.
 - 2026-11-28: Rule 2.75 changed: on a page with more than one box (Size of Vessel, the Airport with the Elevation), Enter goes to the next box, and Next ▶ from the last one. Help 248.
 - 2026-11-28: Rule 2.75 changed: every vessel of 2 to 6 gets the Vessel 1 questions (how heated, used for, its parts, its size, the four pictures), headed Vessel n of the number typed; Default settings and the Brewery Build the same. Help 248.
