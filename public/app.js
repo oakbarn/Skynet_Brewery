@@ -887,7 +887,11 @@ const EQ_VW = { ...EQ.vessel, ports: { ...VW_IPS, ...EQ.vessel.ports,
 const VP_KINDS = [['', 'Nothing: an open IP'], ['element', 'Heating Element'], ['probe', 'Temperature Probe'], ['thermowell', 'Thermowell with its Temperature Probe'], ['valve', 'Motorized Valve'], ['float', 'Level or Float Switch']];
 const VP_PICS = { element: 'Images/Skynet/Other_Equipment/BigMacRElementOff.svg', thermowell: 'Images/Skynet/Other_Equipment/Skynet_TC15_Thermowell_Short.svg',
   front: 'Images/Skynet/Other_Equipment/Skynet_TC15_Thermowell_Front.svg', valveH: 'Images/Skynet/Valves/Motorized_TC15_Ball_Valve_Horizontal.svg',
-  valveF: 'Images/Skynet/Valves/Valve_Motor_Ball_ClosedFront.svg' };
+  valveF: 'Images/Skynet/Valves/Valve_Motor_Ball_ClosedFront.svg',
+  // a Level or Float switch and a Volume Sensor have their own Skynet pictures (OakBarn Brewery, 2026-11-28: "Float needs its own Skynet
+  // Picture as well as a Volume Sensor"): from the side on a side IP, face on elsewhere
+  floatS: 'Images/Skynet/Other_Equipment/Skynet_TC15_Float_Switch_Side.svg', floatF: 'Images/Skynet/Other_Equipment/Skynet_TC15_Float_Switch_Front.svg',
+  volS: 'Images/Skynet/Other_Equipment/Skynet_TC15_Volume_Sensor_Side.svg', volF: 'Images/Skynet/Other_Equipment/Skynet_TC15_Volume_Sensor_Front.svg' };
 // [inlet, outlet]. Crossed coils (OakBarn Brewery, 2026-11-09, Rule 5.31: "there are Cross Herms out there"): in on one side, out the other
 const HERMS_SIDES = { left: ['lHermsIn', 'lHermsOut'], right: ['rHermsIn', 'rHermsOut'], crossRL: ['lHermsIn', 'rHermsOut'], crossLR: ['rHermsIn', 'lHermsOut'] };
 // the Stainless Pot's coil (Rule 19.13): its Inlet side and Outlet side, on its own IPs (vesselpot.js potHermsKeys)
@@ -1085,12 +1089,17 @@ function vpParts(g, at, s, W) {
     out.push(h('div', { class: 'vwPart vpSparge', title: `Sparge Arm on the ${p.label || vpName(k)} (built in)`,
       style: `left:${right ? px - len : px}px;top:${py - 6 * s}px;width:${len}px;height:${hh}px;background-image:url("${spargeArm(len, hh, s)}");transform:scaleX(${right ? -1 : 1})` }));
   }
+  { const p = g.pot && g.ports?.volSensor;      // the Stainless Pot's Volume Sensor: its own picture on its IP (it closes the opening)
+    if (p?.installed && vwClassOf(g).ports.volSensor) { const [px, py] = at('volSensor', p), side = Math.abs(px - W / 2) > W * 0.4, right = px > W / 2;
+      const w = side ? 66 * s : 40 * s, hh = side ? 44 * s : 40 * s, left = side ? (right ? px + 8 * s - w : px - 8 * s) : px - w / 2;
+      out.push(h('div', { class: 'vwPart vpPart vpVol', title: `${p.label || 'Volume Sensor'}: a Volume (pressure) Sensor`,
+        style: `left:${left}px;top:${py - hh / 2}px;width:${w}px;height:${hh}px;background-image:url("${media(side ? VP_PICS.volS : VP_PICS.volF)}");transform:scaleX(${side && right ? -1 : 1})` })); } }
   for (const [k, kind] of Object.entries(g.vbWant || {})) {      // still to be picked in the Vessel Builder (Rule 19.5): faint, its hotspot opens the picker
     const p = g.ports?.[k]; if (!p?.installed || !vwClassOf(g).ports[k]) continue;
     const [px, py] = at(k, p), side = Math.abs(px - W / 2) > W * 0.4, right = px > W / 2;
     const el = kind === 'element', w = side ? (el ? 110 : 66) * s : (el ? 56 : 40) * s, hh = side ? (el ? 52 : 44) * s : (el ? 26 : 40) * s;
     const left = side ? (right ? px + (el ? 5 : 8) * s - w : px - (el ? 5 : 8) * s) : px - w / 2, top = py - hh / 2;
-    const pic = el ? VP_PICS.element : side ? VP_PICS.thermowell : VP_PICS.front, fl = side ? (el ? (right ? 1 : -1) : (right ? -1 : 1)) : 1;
+    const fs = kind === 'float', pic = el ? VP_PICS.element : side ? (fs ? VP_PICS.floatS : VP_PICS.thermowell) : (fs ? VP_PICS.floatF : VP_PICS.front), fl = side ? (el ? (right ? 1 : -1) : (right ? -1 : 1)) : 1;
     out.push(h('div', { class: 'vwPart vpPart vbWait', 'data-vbg': g.id, 'data-vbk': k, title: `${p.label || vpName(k)}: a ${VB_WHAT[kind]} still to be picked (the Vessel Builder)`,
       style: `left:${left}px;top:${top}px;width:${w}px;height:${hh}px;background-image:url("${media(pic)}");transform:scaleX(${fl})` }));
     if (editing) out.push(propsHotspot('vpHot vbWaitHot', `Pick or add the ${VB_WHAT[kind]} for this spot`, () => vbPickPart(g, k), `left:${left + w / 2 - 9}px;top:${top - 9}px`));
@@ -1100,9 +1109,10 @@ function vpParts(g, at, s, W) {
     const [px, py] = at(k, p), side = Math.abs(px - W / 2) > W * 0.4, right = px > W / 2;
     let pic, w, hh, left, top, fl = 1;
     if (e.vpKind === 'element' && side) { pic = VP_PICS.element; w = 110 * s; hh = 52 * s; left = right ? px + 5 * s - w : px - 5 * s; fl = right ? 1 : -1; }
+    else if (e.vpKind === 'float' && side) { pic = VP_PICS.floatS; w = 66 * s; hh = 44 * s; left = right ? px + 8 * s - w : px - 8 * s; fl = right ? -1 : 1; }
     else if (e.vpKind === 'thermowell' && side) { pic = VP_PICS.thermowell; w = 66 * s; hh = 44 * s; left = right ? px + 8 * s - w : px - 8 * s; fl = right ? -1 : 1; }
     else if (e.vpKind === 'valve' && side) { pic = VP_PICS.valveH; w = hh = 60 * s; left = right ? px : px - w; }
-    else { pic = e.vpKind === 'valve' ? VP_PICS.valveF : e.vpKind === 'element' ? VP_PICS.element : VP_PICS.front; w = e.vpKind === 'element' ? 56 * s : 40 * s; hh = e.vpKind === 'element' ? 26 * s : 40 * s; left = px - w / 2; }
+    else { pic = e.vpKind === 'valve' ? VP_PICS.valveF : e.vpKind === 'element' ? VP_PICS.element : e.vpKind === 'float' ? VP_PICS.floatF : VP_PICS.front; w = e.vpKind === 'element' ? 56 * s : 40 * s; hh = e.vpKind === 'element' ? 26 * s : 40 * s; left = px - w / 2; }
     top ??= py - hh / 2;
     // a built in Heating Element glows while on (its Glow, the start); Overlay None: no glow and nothing on it (OakBarn Brewery, 2026-11-09)
     const ovp = vpOverlay(e);
@@ -2265,6 +2275,9 @@ const screenTab = () => { const w = Math.round(+window.screen?.availWidth || 0),
 const newTabSize = (tp = S.config.brewDefaults?.tabProfile) => { const d = tabProfileOf({ tabProfile: tp }) || {}, sc = screenTab(); return { width: +d.newTabWidth || sc.w, height: +d.newTabHeight || sc.h, ...(+d.newTabPipe > 0 && +d.newTabPipe !== 10 ? { pipeSize: +d.newTabPipe } : {}), hoseSize: +d.newTabHose > 0 ? +d.newTabHose : HOSE_PX }; };
 // is a pipe or hose joined to this IP? (Edit layout: its dot is green, an open one red; Rule 5.20)
 const ipJoined = id => L().graphics.some(p => p.kind === 'pipe' && (p.from === id || p.to === id));
+// a vessel IP with a Sight Glass standing on it (Rule 5.32) is joined too: its small circle shows it (OakBarn Brewery, 2026-11-28:
+// "Sight glass when installed should have IP like the Small Circles")
+const ipSight = g => g.kind === 'ip' && g.attachTo && /^sight(Top|Bottom)$/.test(g.port) && L().graphics.some(f => f.onVessel === g.attachTo && /^Sight_Glass/.test(f.template || ''));
 const pipesOn = (ipId, ws) => L().graphics.filter(p => p.kind === 'pipe' && p.workspace === ws && (p.from === ipId || p.to === ipId));
 // The pipe thickness a fitting takes (Fritz, 2026-11-07: "should size to the majority of the pipes or hoses", Rule 5.36): the size
 // most of the pipes and hoses joined to it have. On a tie (one 1" and one 1/2", as on a Reducer) it takes the bigger. 0 = none joined.
@@ -2319,7 +2332,7 @@ function buildIp(g) {
   // a coupling on just one pipe end is an open end: it shows in Edit layout only; joining two pipes it shows as a collar
   const lonely = fit === 'coupling' && pipesOn(g.id, g.workspace).length < 2;
   const open = isMv(g) && mvOpen(g), plain = isIpFit(g);
-  const n = h('div', { class: 'gfx ip' + (fit ? ' fit' : '') + (lonely ? ' lonely' : '') + (!fit && ipJoined(g.id) ? ' joined' : '') + (g.hideRun ? ' hide-run' : '') + (isMv(g) && mvAsked(g) ? ' mvAsk' : ''), 'data-gid': g.id, 'data-fit': fit || '', title: (g.name ? (plain ? g.name : ipName(g)) : g.label || FITTINGS[fit] || 'IP') + (isMv(g) ? (open ? ' (open: click to close it)' : ' (closed: click to open it)') : '') });
+  const n = h('div', { class: 'gfx ip' + (fit ? ' fit' : '') + (lonely ? ' lonely' : '') + (!fit && (ipJoined(g.id) || ipSight(g)) ? ' joined' : '') + (g.hideRun ? ' hide-run' : '') + (isMv(g) && mvAsked(g) ? ' mvAsk' : ''), 'data-gid': g.id, 'data-fit': fit || '', title: (g.name ? (plain ? g.name : ipName(g)) : g.label || FITTINGS[fit] || 'IP') + (isMv(g) ? (open ? ' (open: click to close it)' : ' (closed: click to open it)') : '') });
   if (isQd(g)) { n.classList.add('has-img', 'qd'); n.style.backgroundImage = `url("${media(g.image || QD_PIC)}")`; }      // Fritz's red star (Rule 5.28)
   else if (g.image) { n.classList.add('has-img'); n.style.backgroundImage = `url("${media(isMv(g) ? mvPic(g) : g.image)}")`; const tf = isMv(g) ? mvTransform(g) : +g.rotate ? `rotate(${+g.rotate}deg)` : ''; if (tf) n.style.transform = tf; }
   else if (fit) {
@@ -20454,7 +20467,8 @@ function isCap(g) { return isUnit(g) && isCapOnly(g); }
 function cappedIps() {
   const out = new Set(L().graphics.filter(g => isCap(g) && g.capOn).map(g => g.capOn));
   const plugs = new Set(L().elements.filter(e => isVPart(e) && e.vpKind !== 'valve').map(e => e.integratedIn + '|' + e.integratedAs.slice(3)));
-  for (const v of L().graphics) for (const k of Object.keys(v.vbWant || {})) plugs.add(v.id + '|' + k);      // a Heating Element or Thermowell still to be picked (Rule 19.5)
+  for (const v of L().graphics) for (const k of Object.keys(v.vbWant || {})) plugs.add(v.id + '|' + k);
+  for (const v of L().graphics) if (v.pot && v.ports?.volSensor?.installed) plugs.add(v.id + '|volSensor');      // the Volume Sensor closes its opening      // a Heating Element or Thermowell still to be picked (Rule 19.5)
   if (plugs.size) for (const g of L().graphics) if (g.kind === 'ip' && g.attachTo && plugs.has(g.attachTo + '|' + g.port)) out.add(g.id);
   return out;
 }

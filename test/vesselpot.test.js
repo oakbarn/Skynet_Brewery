@@ -76,3 +76,12 @@ console.log('vesselpot ok');
   const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(src, /function potEndCap\(g, k\)/); assert.match(src, /w\[q\] === 'endcap'/); }
 console.log('vessel pot: End Cap ok');
+
+// 2026-11-28: the Level or Float switch and the Volume Sensor have their own Skynet pictures; a Sight Glass's IPs show joined
+{ const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  for (const f of ['Float_Switch_Side', 'Float_Switch_Front', 'Volume_Sensor_Side', 'Volume_Sensor_Front']) {
+    assert.ok(src.includes(`Skynet_TC15_${f}.svg`), f);
+    const svg = fs.readFileSync(new URL(`../media/Images/Skynet/Other_Equipment/Skynet_TC15_${f}.svg`, import.meta.url), 'utf8');
+    assert.match(svg, /^<svg /); assert.ok(!/#fff\b|white/i.test(svg), f + ': no pure white'); }
+  assert.match(src, /const ipSight = g =>/); assert.match(src, /ipJoined\(g\.id\) \|\| ipSight\(g\)/); }
+console.log('vessel pot: Float and Volume Sensor pictures ok');

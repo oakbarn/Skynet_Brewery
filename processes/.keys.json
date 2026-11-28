@@ -9,5 +9,17 @@
  "looper_LogTemps": "k8e60539dd8f799ee",
  "BrewDay_Flow": "k1b4f02f593b4c180",
  "BrewDay_Stop": "kc7541da5f8bb2799",
- "looper_Advance_Switch": "kf809837e059ecc48"
+ "looper_Advance_Switch": "kf809837e059ecc48",
+ "FireHose_1_Minute": "kf8a17c05c04a521a",
+ "FireHose_2_Minutes": "kf71c1d30ff41ccec",
+ "FireHose_20_Seconds": "kf44de6b4b3f98abf",
+ "FireHose_Float": "k0637668c6dcbdc88",
+ "FireHose_Off": "k86b5554b149bb759",
+ "FireHose_Set_Time": "k179d59ec604121f8",
+ "Manifold_1_Minute": "kab9ebe648963e996",
+ "Manifold_2_Minutes": "kaad745c2bee658bd",
+ "Manifold_3_Minutes": "k41a8c5d72dcb30d3",
+ "Manifold_Float": "k505abd7f8eb4ca59",
+ "Manifold_Set_Time": "k435d58a449cbfe79",
+ "utility_FireHose_Manifold_Supply_Water": "kfb4648482d5d145e"
 }

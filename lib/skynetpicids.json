@@ -255,6 +255,10 @@
   { "id": 252, "file": "Vessels/Skynet_OakBarn_HLT_Radiator.svg" },
   { "id": 253, "file": "Valves/Manual_Butterfly_Valve_Front_Closed.svg" },
   { "id": 254, "file": "Valves/Manual_Butterfly_Valve_Front_Elbow_Closed.svg" },
-  { "id": 255, "file": "Vessels/Skynet_Stainless_Pot.svg" }
+  { "id": 255, "file": "Vessels/Skynet_Stainless_Pot.svg" },
+  { "id": 256, "file": "Other_Equipment/Skynet_TC15_Float_Switch_Front.svg" },
+  { "id": 257, "file": "Other_Equipment/Skynet_TC15_Float_Switch_Side.svg" },
+  { "id": 258, "file": "Other_Equipment/Skynet_TC15_Volume_Sensor_Front.svg" },
+  { "id": 259, "file": "Other_Equipment/Skynet_TC15_Volume_Sensor_Side.svg" }
  ]
 }
