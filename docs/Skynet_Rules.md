@@ -1927,6 +1927,9 @@ answers and changes nothing until **✔ Finish**.
   and Build it from parts, ask the parts as for two vessels (`vesselParts`). With No Automation every Temperature Probe is an Analog Gauge.
 - **CHANGED 2026-11-28, Click to proceed** (OakBarn Brewery: "add to bottom of interview dialogs as a default"): every question ends
   with **Click to proceed: Next ▶** (with the ⛔ on a must question not answered yet).
+- **CHANGED 2026-11-28, Enter goes to the next answer** (OakBarn Brewery: "Enter key should set focus on next answer, it jumps to
+  Next"): on a page with more than one box (Size of Vessel, the Airport with the Elevation), Enter goes to the next box; on the last
+  box it goes on, as Next ▶ does.
 - **CHANGED 2026-11-28, one Brewery page** (OakBarn Brewery: "Make into one Dialog and change the entry field"): a branch with
   `join: true` has no page of its own; its words and what it asks are on its first question's page (the Brewery words, then
   **Number of Hot Side Vessels**). **Skip** there skips the whole step; **◀ Back** goes past it. A number answer is a small box beside
@@ -7797,6 +7800,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 
 ## Change log
 
+- 2026-11-28: Rule 2.75 changed: on a page with more than one box (Size of Vessel, the Airport with the Elevation), Enter goes to the next box, and Next ▶ from the last one. Help 248.
 - 2026-11-28: Rule 2.75 changed: every vessel of 2 to 6 gets the Vessel 1 questions (how heated, used for, its parts, its size, the four pictures), headed Vessel n of the number typed; Default settings and the Brewery Build the same. Help 248.
 - 2026-11-28: Rule 2.75 changed: fermentor kinds Plastic Drum, Tall Plastic Bucket with Tap and Airlock, Plastic Bucket with Tap added (his picture of plastic fermentors), each with its own drawing; Other taken out (tick the one most like it). Help 248.
 - 2026-11-28: Rule 2.75 changed: no Vessel Templates in the Setup Interview or Default settings; each vessel built from the answers with three pictures (as Built, the IPs explained, the final look; ↺ Redo, ⟲ Start over); one vessel on a stove, hot plate or Turkey Fryer picks a simple pot. Help 248, Help 155.
