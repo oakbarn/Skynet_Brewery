@@ -564,3 +564,14 @@ console.log('setup interview: size boxes and Click to proceed ok');
 { const app = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(app, /else if \(p\.part === 'steamSlayer'\) \{[^\n]*\n\s*box\.append\(h\('div', \{ class: 'potLookOpen potLookSteam'/);
   console.log('setup interview: Steam Slayer drawn ok'); }
+// ⧉ Copy: an exact copy of a vessel before it, on a vessel's first question (2026-11-28: "a Copy Button to make an exact copy of a previous build")
+{ const m = await import('../public/setupinterview.js');
+  const a = { v1Heat: 'element', v1Use: 'mlt', v1Parts: { sparge: 'fhl', element: 'bmlr' }, v1Size: { diameter: '23.75', vheight: '26.5' }, v2Heat: 'gasburner' };
+  const c = m.copyVessel(a, 1, 3);
+  assert.deepEqual(c, { v3Heat: 'element', v3Use: 'mlt', v3Parts: { sparge: 'fhl', element: 'bmlr' }, v3Size: { diameter: '23.75', vheight: '26.5' } });
+  c.v3Parts.sparge = 'fhr'; assert.equal(a.v1Parts.sparge, 'fhl', 'a copy: changing it leaves Vessel 1 as it was');
+  assert.deepEqual(m.copyVessel(a, 2, 3), { v3Heat: 'gasburner' });
+  assert.deepEqual([m.vesselOfHeat('v3Heat'), m.vesselOfHeat('v3Use'), m.vesselOfHeat('vesselHeat')], [3, 0, 0]);
+  const app = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /if \(vn >= 2\) body\.append\(h\('p', \{ class: 'setupCopy' \}/);
+  console.log('setup interview: Copy a vessel ok'); }

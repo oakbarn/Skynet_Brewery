@@ -321,6 +321,17 @@ export function interviewPot(a, v) {
   if (p.endcap) { const k = p.endcap; w.extras = { ...(w.extras || {}), [k]: 'TC 1.5' }; w.extraCaps = { [k]: true }; }
   return w;
 }
+// ⧉ Copy: an exact copy of a vessel built before (how heated, used for, its parts, its size) into vessel `to`, then its questions start
+// at the first one so anything can be changed (OakBarn Brewery, 2026-11-28: "a Copy Button to make an exact copy of a previous build but
+// start at the first question of a vessel build so things can be changed"). Returns the answers copied.
+export const VESSEL_COPY_KEYS = ['Heat', 'Use', 'Parts', 'Size'];
+export function copyVessel(a, from, to) {
+  const out = {};
+  for (const k of VESSEL_COPY_KEYS) { const x = a?.[`v${from}${k}`]; if (x === undefined || x === null || x === '') continue; out[`v${to}${k}`] = typeof x === 'object' ? JSON.parse(JSON.stringify(x)) : x; }
+  return out;
+}
+// the vessel number of a vessel's first question (v3Heat: 3), or 0
+export const vesselOfHeat = id => { const m = /^v(\d)Heat$/.exec(id || ''); return m ? +m[1] : 0; };
 // every vessel of 2 to 6, Vessel 1 first
 export const VESSEL_NUMS = Array.from({ length: VESSELS_MAX }, (_, i) => i + 1);
 export const ALL_VESSEL_ROWS = VESSEL_NUMS.flatMap(n => vesselRows(n));
