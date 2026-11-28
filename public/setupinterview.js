@@ -368,9 +368,8 @@ export const FERMENTOR_PICS = {
   plasticcarboy: C('<path d="M25 6h10v9q14 5 14 20v38q0 9-9 9H20q-9 0-9-9V35q0-15 14-20z" fill="#262626" stroke="#7f7f7f" stroke-width="2.5"/><path d="M12.3 40h35.4v33q0 7.7-7.7 7.7H20q-7.7 0-7.7-7.7z" fill="#b97a57"/>'),
   corny: P('<path d="M20 16h20v60H20z" fill="#c3c3c3"/><path d="M18 14h24v5H18zM18 73h24v5H18z"/><path d="M25 8h10v6H25z"/><path d="M22 14v-4M38 14v-4"/>'),
   ssconical: P('<path d="M14 12h32v38l-16 16-16-16z" fill="#c3c3c3"/><path d="M12 12h36"/><path d="M14 12q16-9 32 0"/><path d="M30 66v6M16 48l-4 32M44 48l4 32M12 70h36"/>'),
-  // 2026-11-27 ("plastic fermentors, 2 are" plastic pressure fermentors, "create line drawing similar"): the conical one on a ring stand
-  // with a round collection jar under the cone
-  pressureconical: P('<path d="M27 4h6v4h-6z"/><path d="M22 8h16q8 3 8 12v22l-12 14h-8L14 42V20q0-9 8-12z"/><path d="M30 56v4"/><circle cx="30" cy="66" r="6"/><path d="M12 42h36"/><path d="M14 42l-4 42M46 42l4 42M11 72h38"/>'),
+  // his colored drawing (OakBarn Brewery, 2026-11-28): the beer in it, light headspace, a ring under the cone, on a stand
+  pressureconical: C('<path d="M15 48l-4 38M45 48l4 38M12 78h36" stroke="#7f7f7f" stroke-width="2.5"/><circle cx="30" cy="67" r="5" stroke="#7f7f7f" stroke-width="2.5"/><path d="M14 18q0-9 16-9t16 9v30l-10 12h-12l-10-12z" fill="#b97a57" stroke="#7f7f7f" stroke-width="2.5"/><path d="M15.3 18q0-7.7 14.7-7.7t14.7 7.7v4H15.3z" fill="#dff3f9"/><path d="M14 48h32" stroke="#7f7f7f" stroke-width="2"/><path d="M26 4h8v5h-8z" stroke="#7f7f7f" stroke-width="2"/>'),
   // his pictures (OakBarn Brewery, 2026-11-28): colored, the beer in it, on a stand with a ring
   pressurefermentor: C('<defs><clipPath id="pfTop"><rect x="0" y="0" width="60" height="15"/></clipPath></defs><path d="M17 58l-4 28M43 58l4 28M15 80h30" stroke="#7f7f7f" stroke-width="2.5"/><path d="M19 56h22l3 22H16z" fill="#222"/><circle cx="30" cy="70" r="5" stroke="#7f7f7f" stroke-width="2"/><ellipse cx="30" cy="34" rx="19" ry="26" fill="#b97a57" stroke="#7f7f7f" stroke-width="2.5"/><ellipse cx="30" cy="34" rx="17.8" ry="24.8" fill="#dff3f9" clip-path="url(#pfTop)"/><path d="M26 4h8v4h-8z" stroke="#7f7f7f" stroke-width="2"/>'),
   // the jug: a red cap, dark headspace, the beer and a white tap at the bottom
