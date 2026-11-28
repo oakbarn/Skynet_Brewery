@@ -80,6 +80,22 @@ Ce Global interne de Skynet est mis par Skynet et en lecture seule (Règle 1.18)
 |---|---|
 | `skn_Boil_Temp` | La température d'ébullition du jour à votre brasserie. Skynet la calcule à partir de la pression de l'air à votre Airport et de votre Elevation, toutes deux réglées dans ☰ Menu > Default settings > Boil temperature. Elle s'affiche dans vos Units (°F pour US, °C pour Metric). |
 
+## Get Boil Temperature quand l'ébullition commence {#get-boil-temperature-when-the-boil-starts}
+
+Quand le Process d'ébullition commence, un bouton **🌡 Get Boil Temperature** s'affiche en bas de l'écran. Cliquez dessus :
+Skynet prend tout de suite le dernier bulletin météo de votre aéroport. Le bouton disparaît une fois cliqué.
+
+- **Ça a marché :** une fenêtre bleue affiche la température à laquelle l'eau bout aujourd'hui dans votre brasserie (dans vos
+  Units), la pression de l'air à votre brasserie, et l'aéroport et l'heure de son bulletin. Vos Processes l'utilisent dès lors
+  comme `skn_Boil_Temp`.
+- **Pas de bulletin :** la même fenêtre bleue, marquée *standard day*, affiche le message (voir [Les messages](#the-messages))
+  et la température d'ébullition d'une journée standard à votre Elevation. Vos Processes l'utilisent comme `skn_Boil_Temp`.
+
+La fenêtre reste jusqu'à ce que vous appuyiez sur **✔ Acknowledge** ou sur son **✕**.
+
+Le Process d'ébullition est l'étape Boil de votre Brew Day (☰ Menu > Brew Process), ou tout Process à vous nommé `Boil` ou
+finissant par `_Boil`. Chaque écran de brasseur a son propre bouton. Un compte en lecture seule n'en a pas.
+
 ## La Boil Probe et wait_boil {#the-boil-probe-and-wait-boil}
 
 Ouvrez les Properties de la sonde de température de votre cuve d'ébullition et activez **Boil Probe**. Une seule sonde peut être la

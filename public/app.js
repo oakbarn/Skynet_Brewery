@@ -209,6 +209,39 @@ function renderFlameOut(list = []) {
   beep(); flameBeep = setInterval(beep, 2000);
   for (const n of fresh) try { speechSynthesis.speak(new SpeechSynthesisUtterance(`${n.label}. Burner may be out. Check the flame. Gas is turned off.`)); } catch { }
 }
+// Get Boil Temperature (Rule 2.78): when the Boil Process starts (Brew_N_Boil from ☰ Menu > Brew Process, or a Process named Boil),
+// a button shows at the bottom of the screen. One click gets the airport's newest weather report now; the button goes away once
+// clicked (OakBarn Brewery, 2026-11-28: "Once clicked it disappears"). If it worked, a blue pop-up shows the data and skn_Boil_Temp
+// is set from it (OakBarn Brewery, 2026-11-28: "If sucessful Pop Blue dialog with the data and set the skn_Boil_Temp"); if not, the
+// same blue pop-up with a standard day at the Elevation and the one plain message, and skn_Boil_Temp is still set. It stays until
+// ✔ Acknowledge or ✕, so it can be read from across the brewery (a pop-up with a button keeps its own time, Rule 2.74). A view only account gets no button (it can't ask the Brain for a report).
+const isBoilProc = n => /(^|_)Boil$/i.test(String(n ?? ''));
+const BOIL_ASK_TIP = 'Gets the newest weather report from your airport now and shows the temperature water boils at in your brewery today';
+// the lines of the pop-up: the boil temperature, the air pressure at the brewery, and where it came from
+function boilAskLines(st) {
+  const elev = st.settings?.elevationM, at = elev == null ? '' : ` (${btUS() ? Math.round(elev / BT_FT).toLocaleString() + ' ft' : Math.round(elev).toLocaleString() + ' m'})`;
+  const from = st.source === 'airport' ? `From ${st.station?.id ?? ''}${st.station?.name ? ' (' + st.station.name + ')' : ''}${st.station?.obs ? ', reported ' + new Date(st.station.obs).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : ''}`
+    : st.source === 'typed' ? 'From the air pressure typed in Settings' : 'Standard air at your Elevation';
+  return [`Water boils at ${btTemp(st)} in your brewery now`, `Air pressure ${btPressure(st.hpa)} at your brewery${at}`, from, 'Your Processes use it now (skn_Boil_Temp).'];
+}
+function boilAskOnStart(name) {
+  if (!isBoilProc(name) || !can('operator')) return;
+  let box = document.getElementById('boilAskBox');
+  if (!box) { box = h('div', { id: 'boilAskBox' }); document.body.append(box); }
+  const close = () => h('button', { type: 'button', class: 'boilAskClose', title: 'Close', onclick: () => box.remove() }, '✕');
+  const pop = (cls, title, lines) => (box.classList.add('center'), box.replaceChildren(h('div', { class: 'boilAskNotice ' + cls, role: 'status' },
+    h('div', { class: 'boilAskText' }, h('b', {}, title), ...lines.map(l => h('div', {}, l)), lines.length ? h('div', { class: 'boilAskAck' }, h('button', { type: 'button', onclick: () => box.remove() }, '✔ Acknowledge')) : ''), close())));
+  const get = h('button', { type: 'button', class: 'boilAskGet', title: BOIL_ASK_TIP, onclick: guard(async () => {
+    pop('', '🌡 Getting the report...', []);      // once clicked the button is gone
+    try {
+      const st = await api('POST', '/ui/boiltemp/test'); S.boil = st;
+      // no report: blue too, a standard day at the Elevation, skn_Boil_Temp still set (OakBarn Brewery, 2026-11-28: "If unsuccessful,
+      // Blue Popup but using a standard day, and still set skn_Boil_Temp")
+      pop('blue', st.note ? '🌡 Boil Temperature (standard day)' : '🌡 Boil Temperature', st.note ? ['⚠ ' + st.note, ...boilAskLines(st)] : boilAskLines(st));
+    } catch (e) { pop('bad', '⚠ ' + e.message, []); }
+  }) }, '🌡 Get Boil Temperature');
+  box.classList.remove('center'); box.replaceChildren(h('div', { class: 'boilAskNotice', role: 'status' }, get, close()));
+}
 // Manual valves (Valve type Manual): a Process asked for one to be opened or closed by hand and waits for Done.
 // A Manual Valve Widget is asked for on a bar at the top instead (not a pop-up that covers the Tab): the valve blinks on its
 // Tab, and clicking it there is the confirm. The Process goes on once it shows the way the Process asked for.
@@ -511,6 +544,7 @@ function connect() {
   es.addEventListener('scripts', e => { S.scripts = JSON.parse(e.data); fillOutPick(); renderScriptList(); updateScriptState(); refreshProcessWidgets(); if (!editing) refreshWaterOverrides(); if (menuTab === 'schema') renderMenuPane(); });
   es.addEventListener('media', () => recheckMissingPics());      // pictures added from the panel (File Move): File Not Found looks again
   es.addEventListener('started', e => outResetOnStart(JSON.parse(e.data).script));
+  es.addEventListener('started', e => boilAskOnStart(JSON.parse(e.data).script));      // Get Boil Temperature when the Boil starts (Rule 2.78)
   es.addEventListener('print', e => { S.console.push(JSON.parse(e.data)); if (S.console.length > 1000) S.console.splice(0, 200); renderConsole(); });
   es.addEventListener('alert', e => alertBar(JSON.parse(e.data).text));
   es.addEventListener('official', e => { S.official = JSON.parse(e.data); showPanelVer(); officialWarn(); if (menuTab === 'about') renderMenuPane(); });

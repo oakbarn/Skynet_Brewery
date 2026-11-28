@@ -1963,5 +1963,6 @@
  "Only for one vessel: where this part is on the vessel, or none.": "Seulement pour une cuve : où cette pièce se trouve sur la cuve, ou aucune.",
  "One vessel on a stove, a hot plate or a Turkey Fryer, or no boil.": "Une cuve sur une cuisinière, une plaque chauffante ou un Turkey Fryer, ou sans ébullition.",
  "A whole number from {0} to {1}": "Un nombre entier de {0} à {1}",
- "A whole number": "Un nombre entier"
+ "A whole number": "Un nombre entier",
+ "Gets the newest weather report from your airport now and shows the temperature water boils at in your brewery today": "Prend tout de suite le dernier bulletin météo de votre aéroport et affiche la température à laquelle l'eau bout aujourd'hui dans votre brasserie"
 }
