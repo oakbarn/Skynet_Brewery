@@ -9115,6 +9115,8 @@ function potLook(w, mode, PW = 240) {
       else pic(POT_MV[v] || VP_PICS.valveF, x, y, 30, 30, p.name);
     } else if (p.part === 'sparge' && mode === 'pipes') bar(x, y, p.x < 0.5 ? 0 : PW + 2 * M, y);
     else if (p.part === 'extra' && w.extraCaps?.[p.key.slice(1)]) box.append(h('div', { class: 'potLookCap', title: `${p.name}: End Cap`, style: `left:${x - 8}px;top:${y - 8}px` }));      // an IP closed with an End Cap
+    // an Open Fitting (hole): a fitting ring with the open hole in it (OakBarn Brewery, 2026-11-28: his picture, nothing was drawn there)
+    else if (p.part === 'extra') box.append(h('div', { class: 'potLookOpen' + (p.back ? ' back' : ''), title: `${p.name}: Open Fitting`, style: `left:${x - 8}px;top:${y - 8}px` }));
   }
   return box;
 }
@@ -16882,11 +16884,14 @@ async function setupInterview({ first = false } = {}) {
             if (!boxes[other] || v[deadLast] === undefined || String(v[deadLast]).trim() === '') return;
             const x = deadLast === 'deadspace' ? deadDepthOf(v, units) : deadSpaceOf(v, units); if (x === '') return;
             v[other] = String(x); boxes[other].value = String(x); };
+          // Enter goes to the next box, and Next ▶ from the last one (OakBarn Brewery, 2026-11-28: "Enter key should set focus on next answer")
+          const enterOn = e => { if (e.key !== 'Enter') return; e.preventDefault(); const all = [...body.querySelectorAll('.setupSizeBox input')], j = all.indexOf(e.target);
+            if (j >= 0 && j < all.length - 1) { all[j + 1].focus(); all[j + 1].select(); } else next(); };
           const rows = sizeFieldsOf(a, q.heat).map(([k, w, kind], i) => h('label', { class: 'setupSizeRow' }, h('span', { class: 'tipLbl', 'data-help': VESSEL_SIZE_TIPS[k] || '' }, w),
             h('span', { class: 'setupSizeBox' }, boxes[k] = h('input', { type: 'text', inputmode: 'decimal', value: v[k] ?? '', oninput: e => {
                 const t = sizeTyped(e.target.value); if (t !== e.target.value) e.target.value = t; v[k] = t;
                 if (k === 'deadspace' || k === 'deadDepth') deadLast = k; if (['deadspace', 'deadDepth', 'diameter', 'vheight'].includes(k)) follow(); showCalc(); },
-              onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); next(); } }, ...(i === 0 ? { 'data-first': '' } : {}) }),
+              onkeydown: enterOn, ...(i === 0 ? { 'data-first': '' } : {}) }),
             h('span', { class: 'muted' }, sizeUnit(kind, units)))));
           showCalc();
           body.append(h('div', { class: 'setupSize' }, ...rows), calc);
@@ -16906,7 +16911,9 @@ async function setupInterview({ first = false } = {}) {
           // a number: a small box with no up and down arrows, digits only, beside the question (OakBarn Brewery, 2026-11-28: "change the entry field")
           const num = q.kind === 'num';
           const inp = h('input', { type: 'text', ...(q.box === 'code' ? { class: 'setupCodeBox', maxlength: 4, autocapitalize: 'characters' } : {}), ...(num ? { inputmode: 'numeric', class: 'setupNumBox', title: q.min != null ? `A whole number from ${q.min} to ${q.max}` : '' } : {}), value: a[q.id] ?? '',
-            oninput: e => { if (num) { const t = numTyped(e.target.value); if (t !== e.target.value) e.target.value = t; } a[q.id] = e.target.value; }, onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); next(); } } });
+            oninput: e => { if (num) { const t = numTyped(e.target.value); if (t !== e.target.value) e.target.value = t; } a[q.id] = e.target.value; },
+            // Enter goes to the pair's box when there is one (the next answer), else Next ▶
+            onkeydown: e => { if (e.key !== 'Enter') return; e.preventDefault(); const pb = pq && body.querySelector('.setupPairAsk input'); if (pb) { pb.focus(); pb.select(); } else next(); } });
           const askP = num && [...body.querySelectorAll(':scope > .setupHead2, :scope > .setupAsk')].pop();
           if (askP) askP.append(' ', inp); else body.append(inp);
           // its pair on the same page: the question with its small box beside it, Test beside that (his picture: Airport, then Elevation and Test)

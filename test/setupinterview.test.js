@@ -551,3 +551,12 @@ console.log('setup interview: size boxes and Click to proceed ok');
 // the Other Defaults page: the branch's words, the Airport, then the Elevation beside its box (his picture)
 { const m = await import('../public/setupinterview.js'), qs = shownQuestions(startAnswers(ctx()), ctx()), i = qs.findIndex(q => q.id === 'airport');
   assert.equal(m.joinedBranch(qs, i)?.id, '_other'); assert.equal(m.pairedRow(qs, i + 1)?.id, 'airport'); assert.equal(m.pairedRow(qs, i), null); }
+// Enter goes to the next box on a page with more than one, Next ▶ from the last (2026-11-28: "Enter key should set focus on next answer")
+{ const app = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /const enterOn = e => \{ if \(e\.key !== 'Enter'\) return;[^]*?all\[j \+ 1\]\.focus\(\)/);
+  assert.match(app, /body\.querySelector\('\.setupPairAsk input'\); if \(pb\) \{ pb\.focus\(\)/);
+  console.log('setup interview: Enter to the next box ok'); }
+// an Open Fitting (hole) is drawn in the vessel pictures (2026-11-28: his picture, nothing was drawn there)
+{ const app = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), css = (await import('node:fs')).readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');
+  assert.match(app, /else if \(p\.part === 'extra'\) box\.append\(h\('div', \{ class: 'potLookOpen'/); assert.match(css, /\.potLookOpen \{/);
+  console.log('setup interview: Open Fitting drawn ok'); }
