@@ -87,8 +87,10 @@ const metricOf = w => w.units === 'Metric';
 const len = (w, inches) => metricOf(w) ? inches * CM : inches * IN;
 const skirtOf = w => w.outlet === 'bottom' ? len(w, POT_IN.skirt) : 0;
 // the picture's box: the rim above, the pot, its skirt; a handle out each side. Width and height in the vessel's units.
+// the sizes are typed with up to 2 decimals; the drawing rounds them to 1 (OakBarn Brewery, 2026-11-28: "Round to 1 to Draw")
+export const potDraw1 = x => Math.round(+x * 10) / 10;
 export function potBox(w) {
-  const H = +w.vheight, D = +w.diameter; if (!(H > 0 && D > 0)) return null;
+  const H = potDraw1(w.vheight), D = potDraw1(w.diameter); if (!(H > 0 && D > 0)) return null;
   const rim = len(w, POT_IN.rim), hand = len(w, POT_IN.handle);
   return { H, D, rim, hand, skirt: skirtOf(w), W: D + 2 * hand, T: rim + H + skirtOf(w) };
 }

@@ -2015,7 +2015,7 @@ dialog.errLogDlg { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh
 .setupDlg .setupSizeRow { display: contents; }
 .setupDlg .setupCalc { font-weight: 600; margin: 6px 0 10px 8px; }
 .setupDlg .setupSizeBox { display: flex; align-items: center; gap: 8px; }
-.setupDlg .setupSizeBox input { width: 8em; }
+.setupDlg .setupSizeBox input { width: 5.5em; min-width: 0; }      /* small boxes, no up and down arrows (text boxes) */
 /* the Vessel Layout sample (Rule 2.75) */
 .vesselLayout { width: min(1100px, 96vw); }
 .vesselLayout .vesselLayoutPic { color: var(--text); }
@@ -2035,3 +2035,9 @@ dialog.errLogDlg { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh
 .potLookIp { position: absolute; width: 12px; height: 12px; border-radius: 50%; border: 3px solid #e03c3c; box-sizing: border-box; }
 .potLookNum { position: absolute; font-weight: 700; font-size: 13px; color: rgb(250, 250, 250); text-shadow: 0 0 3px #000; }
 .potLookList { text-align: left; margin: 6px 0 0 1.4em; padding: 0; columns: 2; column-gap: 24px; font-size: 13px; }
+/* one vessel's simple pots (Setup Interview, 2026-11-28), each drawn by Skynet on its cook top or Turkey Fryer */
+.setupDlg .setupPots { display: flex; flex-wrap: wrap; gap: 14px; margin: 10px 0; }
+.setupDlg .setupPot { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 210px; padding: 8px; border: 2px solid transparent; border-radius: 8px; }
+.setupDlg .setupPot.cur { border-color: var(--accent, #3d8bfd); }
+.setupDlg .setupPot b { white-space: normal; text-align: center; }
+.setupDlg .setupPotBuild { font-size: 64px; height: 170px; display: flex; align-items: center; }
