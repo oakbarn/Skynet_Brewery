@@ -362,7 +362,8 @@ export const FERMENTOR_PICS = {
   conical: P('<path d="M12 8h36v42l-18 22-18-22z" fill="#c3c3c3"/><path d="M30 72v8M24 80h12M14 52l-6 30M46 52l6 30"/><path d="M12 8q18-6 36 0"/>'),
   unitank: P('<path d="M12 10h36v44l-18 18-18-18z" fill="#c3c3c3"/><path d="M12 10q18-7 36 0"/><path d="M12 18h36M12 28h36M12 38h36" stroke-dasharray="3 3"/><path d="M30 72v8M14 56l-6 26M46 56l6 26"/>'),
   brewbucket: P('<path d="M14 14h32l-3 60H17z" fill="#c3c3c3"/><path d="M12 14h36"/><path d="M14 14q16-10 32 0"/><circle cx="30" cy="62" r="3"/><path d="M33 62h6"/>'),
-  crock: P('<path d="M14 22q-4 6-4 26t4 28q16 6 32 0 4-8 4-28t-4-26z"/><path d="M12 16h36v6H12z"/><path d="M24 10h12v6H24z"/><path d="M27 6h6v4h-6z"/><path d="M10 34h-4v12h4M50 34h4v12h-4"/><path d="M11 56h38" opacity=".5"/>'),
+  // his picture (OakBarn Brewery, 2026-11-28): the crock filled light, grey outline
+  crock: C('<path d="M10 34h-4v12h4M50 34h4v12h-4" stroke="#7f7f7f" stroke-width="2.5"/><path d="M14 22q-4 6-4 26t4 28q16 6 32 0 4-8 4-28t-4-26z" fill="#efefef" stroke="#7f7f7f" stroke-width="2.5"/><path d="M12 16h36v6H12z" fill="#efefef" stroke="#7f7f7f" stroke-width="2.5"/><path d="M24 10h12v6H24z" fill="#efefef" stroke="#7f7f7f" stroke-width="2.5"/><path d="M27 6h6v4h-6z" stroke="#7f7f7f" stroke-width="2.5"/>'),
   // the carboys: his colored drawing, the same for both (OakBarn Brewery, 2026-11-28: "In the real world 5 feet away and they look the same")
   glasscarboy: C('<path d="M25 6h10v9q14 5 14 20v38q0 9-9 9H20q-9 0-9-9V35q0-15 14-20z" fill="#262626" stroke="#7f7f7f" stroke-width="2.5"/><path d="M12.3 40h35.4v33q0 7.7-7.7 7.7H20q-7.7 0-7.7-7.7z" fill="#b97a57"/>'),
   plasticcarboy: C('<path d="M25 6h10v9q14 5 14 20v38q0 9-9 9H20q-9 0-9-9V35q0-15 14-20z" fill="#262626" stroke="#7f7f7f" stroke-width="2.5"/><path d="M12.3 40h35.4v33q0 7.7-7.7 7.7H20q-7.7 0-7.7-7.7z" fill="#b97a57"/>'),
