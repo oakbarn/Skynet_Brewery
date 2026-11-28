@@ -2016,6 +2016,8 @@ dialog.errLogDlg { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh
 .setupDlg .setupCalc { font-weight: 600; margin: 6px 0 10px 8px; }
 .setupDlg .setupSizeBox { display: flex; align-items: center; gap: 8px; }
 .setupDlg .setupSizeBox input { width: 5.5em; min-width: 0; }      /* small boxes, no up and down arrows (text boxes) */
+.setupDlg input.setupNumBox { width: 3.5em; min-width: 0; margin-left: 0.8em; text-align: center; font-size: 15px; vertical-align: middle; }      /* a whole number: small, no up and down arrows */
+.setupDlg .setupPlace select { min-width: 12em; margin-left: 6px; }
 /* the Vessel Layout sample (Rule 2.75) */
 .vesselLayout { width: min(1100px, 96vw); }
 .vesselLayout .vesselLayoutPic { color: var(--text); }
@@ -2041,3 +2043,8 @@ dialog.errLogDlg { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh
 .setupDlg .setupPot.cur { border-color: var(--accent, #3d8bfd); }
 .setupDlg .setupPot b { white-space: normal; text-align: center; }
 .setupDlg .setupPotBuild { font-size: 64px; height: 170px; display: flex; align-items: center; }
+.setupDlg .setupMultiEnd { justify-content: flex-end; margin-top: 0; }
+.setupDlg .setupIntroHead { font-size: 1.15em; }
+/* the vessel on a Build Tab: the Build Tab's grid behind it, a small red IP dot at each IP (as in Edit layout, Rule 5.20) */
+.potLookTab { background-color: var(--bg, #1b1d20); background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 20px 20px; border-radius: 6px; }
+.potLookDot { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: #e01b12; border: 2px solid #fafafa; box-shadow: 0 0 0 1px #000; }
