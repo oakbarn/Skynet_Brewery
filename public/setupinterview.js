@@ -60,7 +60,14 @@ export const VESSELS_3UP = Array.from({ length: VESSELS_MAX - 2 }, (_, i) => Str
 export const VESSEL_HEATS = [['noboil', 'No Boil Brewer'], ['electricstove', 'Electric Stove Top'], ['gasstove', 'Gas Stove Top'], ['hotplate', 'Hot Plate'],
   ['turkeyfryer', 'Turkey Fryer'], ['gasburner', 'Brewery Gas Burner'], ['element', 'Internal Electric Element'],
   // (OakBarn Brewery, 2026-11-28: "add Bottom Heater", an element under the floor of the vessel, out of the wort)
-  ['bottom', 'Bottom Heater']];
+  ['bottom', 'Bottom Heater'],
+  // an All in One in two kinds (OakBarn Brewery, 2026-11-29: "On the Interview on how heated we need to add All in One in 2 flavors (manual
+  // like a Gen3.1 Brewzilla or DigiBoil) and Controllable like the Brewzilla gen 4.1)"): only for one vessel. Manual: you set it by hand on
+  // its own screen and Skynet tells you what to set (like the Brewzilla 3 sample). Controllable: Skynet runs its heater and reads its probe.
+  ['aiomanual', 'All in One (Manual)', 'Set by hand, like a BrewZilla Gen 3.1 or DigiBoil'],
+  ['aiocontrol', 'All in One (Controllable)', 'Skynet runs it, like a BrewZilla Gen 4.1']];
+// the All in One kinds (one vessel only)
+export const AIO_HEATS = ['aiomanual', 'aiocontrol'];
 // what the end build adds for the way it is heated (2026-11-27: "on something like a Brewery Gas Burner it would add the burner and
 // ignition to the end build"); kept in the Brewery Build as `adds`
 export const BUILD_ADDS = { burner: 'Gas Burner', igniter: 'Burner Igniter', element: 'Heating Element', probe: 'Temperature Probe' };
@@ -70,7 +77,9 @@ export const ONE_VESSEL_HEATS = { noboil: { head: 'Single Vessel Brewer' }, elec
   gasstove: { head: 'Gas Stove Top Brewer' }, hotplate: { head: 'Hot Plate Brewer' }, turkeyfryer: { head: 'Turkey Fryer Brewer' },
   gasburner: { head: 'Brewery Gas Burner Brewer', adds: ['burner', 'igniter'] },
   element: { head: 'Internal Electric Element Brewer', adds: ['element', 'probe'] },
-  bottom: { head: 'Bottom Heater Brewer', adds: ['element', 'probe'] } };
+  bottom: { head: 'Bottom Heater Brewer', adds: ['element', 'probe'] },
+  // Manual: nothing for Skynet to wire (Brew Day pop-ups say what to set on its screen); Controllable: its built-in element and probe
+  aiomanual: { head: 'All in One Brewer (Manual)' }, aiocontrol: { head: 'All in One Brewer (Controllable)', adds: ['element', 'probe'] } };
 // The size of the one vessel (OakBarn Brewery, 2026-11-27: "ask the Height and Diameter of a Vessel so the brewery could be drawn
 // inside Skynet"; "also ask the Purported Volume and the Dead Space if Known. And in an electric vessel save Volume height so the
 // element is submerged"; "Apply this to all the previous ones as well"): asked after the vessel is picked, for every way to heat it.
@@ -150,7 +159,7 @@ const oneHeat = a => ONE_VESSEL_HEATS[a?.vesselHeat] || ONE_VESSEL_HEATS.noboil;
 // more than 1 and ask where on vessel"). The same questions for each vessel, one after the other (vesselRows), so 3 or more can use
 // them later.
 // (2026-11-27: a two vessel Mash Tun is often a cooler: "Yes, Maybe a No Heat Tick Box")
-export const MULTI_HEATS = [...VESSEL_HEATS.filter(([k]) => k !== 'noboil'), ['noheat', 'No Heat']];
+export const MULTI_HEATS = [...VESSEL_HEATS.filter(([k]) => k !== 'noboil' && !AIO_HEATS.includes(k)), ['noheat', 'No Heat']];      // an All in One is one vessel
 export const VESSEL_USES = [['bk', 'Boil Kettle (BK)'], ['hlt', 'Hot Liquor Tank (HLT)'], ['bkhlt', 'BK and HLT'], ['mlt', 'Mash Tun (MLT)']];
 // the parts asked about, each with where it is on the vessel
 // (2026-11-27 later: "Add Bottom Drain with skirt to questions"; "and Temperature Probe")
@@ -309,7 +318,7 @@ export function interviewPot(a, v) {
   if (simple) { for (const k of Object.keys(p)) delete p[k]; if (simple.startsWith('outletProbe')) p.probe = PART_SPOT.probe; }
   const probe = !p.probe ? 'none' : p.probe[0] === 'b' ? ({ 0: 'backLeft', 1: 'backRight' }[acrossOf(p.probe) < 0.4 ? 0 : acrossOf(p.probe) > 0.6 ? 1 : 2] || 'backCenter')
     : acrossOf(p.probe) < 0.4 ? 'left' : acrossOf(p.probe) > 0.6 ? 'right' : 'centerOut';
-  const electric = heat === 'element' || heat === 'bottom', gas = ['gasburner', 'turkeyfryer'].includes(heat);
+  const electric = heat === 'element' || heat === 'bottom' || AIO_HEATS.includes(heat), gas = ['gasburner', 'turkeyfryer'].includes(heat);
   const w = potStart({ label, vtype, units, diameter: +sz.diameter, vheight: +sz.vheight, sample: !typed, base,
     outlet: simple === 'plain' ? 'none' : p.skirt ? 'bottom' : 'low', tempKind: !p.probe ? 'none' : simple || a?.automation === 'none' ? 'analog' : 'electronic', tangential: p.tangential ? sideOfPlace(p.tangential) : 'none', sparge: p.sparge ? sideOfPlace(p.sparge) : 'none',
     steam: p.steamSlayer ? sideOfPlace(p.steamSlayer) : 'none', sight: p.sight || 'none', probe,
@@ -414,7 +423,7 @@ export const VESSEL_KEYS = ['vesselCount', 'allInOne', 'kettleOutlet', 'kettlePu
 // the Brewer Level (1 to 9) from the answers
 export function brewerLevelOf(v) {
   const c = vesselCountOf(v?.vesselCount), n = c == null ? '' : c >= 3 ? '3' : String(c);
-  if (n === '1') return v.allInOne ? '4' : v.kettlePump ? '3' : v.kettleOutlet ? '2' : '1';
+  if (n === '1') return v.allInOne || AIO_HEATS.includes(v.vesselHeat) ? '4' : v.kettlePump ? '3' : v.kettleOutlet ? '2' : '1';
   if (n === '2') return String(v.pumpCount) === '2' ? '6' : '5';
   if (n === '3') return v.allGrainPlus ? '9' : v.recirculate ? '8' : '7';
   return null;
@@ -672,7 +681,7 @@ export const SETUP_QUESTIONS = [
   // "Still missing where on vessel"); it is the element of the vessel's parts
   { id: 'vesselHeat', step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when: { vesselCount: '1' }, place: { tick: 'element', parts: 'vesselParts', part: 'element' },
     ask: 'How is the vessel heated?', why: 'Tick the one that heats your vessel.',
-    choices: VESSEL_HEATS, start: ctx => VESSEL_HEATS.some(([k]) => k === ctx.defaults?.vesselHeat) ? ctx.defaults.vesselHeat : '' },
+    tickMax: 10, tickRow: 5, choices: VESSEL_HEATS, start: ctx => VESSEL_HEATS.some(([k]) => k === ctx.defaults?.vesselHeat) ? ctx.defaults.vesselHeat : '' },
   // one vessel on a stove, a hot plate, a Turkey Fryer or with no boil: pick a simple pot (Skynet draws each on its cook top)
   { id: 'vesselPot', step: 'Brewery', kind: 'potpick', save: 'defaults', ifSet: true, when: { vesselCount: '1', vesselHeat: SIMPLE_HEATS }, head: a => oneHeat(a).head,
     ask: 'Choose the pot that matches yours:', why: 'Click the picture of your pot, then Next ▶. Build it from parts asks where each part is.',

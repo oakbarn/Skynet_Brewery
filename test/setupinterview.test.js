@@ -251,7 +251,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
 // one vessel: How is the vessel heated? (2026-11-27): his seven Tick Boxes, only after 1 vessel, saved to Default settings
 { const vh = SETUP_QUESTIONS.find(q => q.id === 'vesselHeat');
   assert.ok(vh && vh.tick && !vh.held && vh.step === 'Brewery' && asTicks(vh, ctx()));
-  assert.deepEqual(choicesOf(vh, ctx()).map(c => c[1]), ['No Boil Brewer', 'Electric Stove Top', 'Gas Stove Top', 'Hot Plate', 'Turkey Fryer', 'Brewery Gas Burner', 'Internal Electric Element', 'Bottom Heater']);
+  assert.deepEqual(choicesOf(vh, ctx()).map(c => c[1]), ['No Boil Brewer', 'Electric Stove Top', 'Gas Stove Top', 'Hot Plate', 'Turkey Fryer', 'Brewery Gas Burner', 'Internal Electric Element', 'Bottom Heater', 'All in One (Manual)', 'All in One (Controllable)']);
   const brew = v => shownQuestions({ ...startAnswers(ctx()), vesselCount: v }, ctx()).filter(q => q.step === 'Brewery').map(q => q.id);
   assert.deepEqual(brew('1'), ['_brewery', 'vesselCount', 'vesselHeat', 'fermentorCount']); assert.deepEqual(brew('2').slice(0, 3), ['_brewery', 'vesselCount', 'v1Heat']); assert.ok(!brew('2').includes('vesselHeat')); assert.deepEqual(brew(1), ['_brewery', 'vesselCount', 'vesselHeat', 'fermentorCount']);
   assert.equal(setupSave({ ...startAnswers(ctx()), vesselCount: '1', vesselHeat: 'turkeyfryer' }, ctx(), undefined, new Set(['vesselCount', 'vesselHeat'])).brewDefaults.vesselHeat, 'turkeyfryer');
@@ -486,7 +486,7 @@ console.log('setup interview: Interface step ok');
 // 2026-11-28: Bottom Heater (a heat of its own, one and two vessels); where the Internal Electric Element is (a part, only for that heat)
 { const m = await import('../public/setupinterview.js');
   assert.ok(m.VESSEL_HEATS.some(([k, w]) => k === 'bottom' && w === 'Bottom Heater') && m.MULTI_HEATS.some(([k]) => k === 'bottom'));
-  assert.ok(m.MULTI_HEATS.length <= 8 && m.VESSEL_HEATS.length <= 8, 'Tick Boxes: up to 8');
+  assert.ok(m.MULTI_HEATS.length <= 8, 'Tick Boxes: up to 8');
   const parts = SETUP_QUESTIONS.find(q => q.id === 'v1Parts');
   assert.ok(!choicesOf(parts, ctx(), { v1Heat: 'element' }).some(([k]) => k === 'element') && m.partsFor('element').some(([k]) => k === 'element'));      // the first element is placed under the Heat Tick Boxes
   assert.ok(!choicesOf(parts, ctx(), { v1Heat: 'bottom' }).some(([k]) => k === 'element') && !choicesOf(parts, ctx(), { v1Heat: 'gasburner' }).some(([k]) => k === 'element'));
@@ -495,6 +495,22 @@ console.log('setup interview: Interface step ok');
   assert.deepEqual(save('element'), { probe: 'fmlc', element: 'bmll' }); assert.deepEqual(save('gasburner'), { probe: 'fmlc' });
   assert.deepEqual(m.ONE_VESSEL_HEATS.bottom.adds, ['element', 'probe']); }
 console.log('setup interview: Bottom Heater and element place ok');
+
+// 2026-11-29: All in One in two kinds, Manual and Controllable (one vessel only)
+{ const m = await import('../public/setupinterview.js');
+  assert.deepEqual(m.VESSEL_HEATS.slice(-2).map(([k, w]) => [k, w]), [['aiomanual', 'All in One (Manual)'], ['aiocontrol', 'All in One (Controllable)']]);
+  assert.ok(m.VESSEL_HEATS.slice(-2).every(x => x[2] && !/Rule|Fritz|OakBarn/.test(x[2])), 'each has a plain line under it');
+  assert.ok(!m.MULTI_HEATS.some(([k]) => m.AIO_HEATS.includes(k)), 'an All in One is one vessel only');
+  assert.equal(m.ONE_VESSEL_HEATS.aiomanual.adds, undefined); assert.deepEqual(m.ONE_VESSEL_HEATS.aiocontrol.adds, ['element', 'probe']);
+  for (const k of m.AIO_HEATS) assert.equal(m.brewerLevelOf({ vesselCount: '1', vesselHeat: k }), '4', 'an All in One is Level 4');
+  assert.equal(m.brewerLevelOf({ vesselCount: '1', vesselHeat: 'gasstove' }), '1');
+  const a = { ...startAnswers(ctx()), vesselCount: '1', vesselParts: {} };
+  assert.deepEqual(m.portNeeds({ ...a, vesselHeat: 'aiocontrol' }, 'vessel').map(([k]) => k), ['element', 'probe']);
+  assert.deepEqual(m.portNeeds({ ...a, vesselHeat: 'aiomanual' }, 'vessel'), []);
+  assert.equal(m.interviewPot({ ...a, vesselHeat: 'aiomanual' }, 'vessel').heat, 'element', 'drawn with its element');
+  const shown = h => m.shownQuestions({ ...a, vesselHeat: h }, ctx()).map(q => q.id);
+  assert.ok(!shown('aiomanual').includes('vesselPot') && shown('aiomanual').includes('vesselParts'), 'built from parts, no simple pot'); }
+console.log('setup interview: All in One Manual and Controllable ok');
 
 // 2026-11-28: IP Placements info before the parts, the IPs drawn after them with ↺ Redo (his picture)
 { const m = await import('../public/setupinterview.js');
