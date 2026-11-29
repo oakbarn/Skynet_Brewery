@@ -35,7 +35,7 @@ import { CAL_KINDS, CAL_TYPES, calSummary, pairsFrom, pairsText, pwmVolts } from
 import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, cloneName, cloneNumber, widgetTypeId, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe } from './recipeinterview.js';
-import { SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, BUILD_HOWS, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG } from './setupinterview.js';
+import { AIO_PICKS, aioTemplateOf, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, BUILD_HOWS, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -7903,6 +7903,12 @@ async function buildBrewery(a, how) {
   const placed = new Set(), made = [], under = {};
   let left = 40;      // each vessel to the right of the one before, in the order picked (left to right)
   for (const tg of (how?.order?.length ? how.order : buildTargets(a))) {
+    // an All in One picked by its picture: placed from its Vessel Template (its IPs, and the Brewzilla's QD hose, come with it); its
+    // Devices go under it
+    const tn = tg === 'vessel' && aioTemplateOf(a), tt = tn && tplOf('vessel', tn);
+    if (tt) { const g = placeTabVessel(tt, tab, ((n, i = 2) => { let x = n; while ([...draft.graphics, ...draft.elements].some(q => (q.name || '').toLowerCase() === x.toLowerCase())) x = `${n}_${i++}`; return x; })(AIO_PICKS.find(([k]) => k === a.vesselAio)?.[1].replace(/\s+/g, '') || 'AllInOne'));
+      const dx = left - (+g.x || 0); g.x = (+g.x || 0) + dx; shiftVesselParts(g, dx, 0); shiftTplHoses(g, dx);
+      left += (+g.w || 200) + 120; made.push(g.label || g.name); under[tg] = { x: +g.x || 0, y: (+g.y || 0) + (+g.h || 300) + 30, n: 0 }; continue; }
     const w = interviewPot(a, tg), pr = devs[`${tg}_probe`];
     w.workspace = tab;
     if (pr) { const k = tempKinds().find(([x]) => x === tempKey(pr)); if (k) w.probeType = k[1]; }
@@ -16970,8 +16976,10 @@ async function setupInterview({ first = false } = {}) {
           // one vessel's simple pots, each drawn by Skynet on its cook top or Turkey Fryer (OakBarn Brewery, 2026-11-28): a click picks
           // one, Next ▶ goes on; Build it from parts asks the parts
           const on = tickedOf(q), pickIt = k => { a[q.id] = k; ticked.set(q.id, k); draw(); };
-          body.append(h('div', { class: 'setupPots' }, ...SIMPLE_POTS.map(([k, words]) => h('button', { type: 'button', class: 'setupPot' + (on === k ? ' cur' : ''), onclick: () => pickIt(k) },
-            k === 'build' ? h('div', { class: 'setupPotBuild' }, '🔨') : potLook(interviewPot({ ...a, [q.id]: k }, 'vessel'), 'built', 120), h('b', {}, words)))),
+          // an All in One's pictures are its Vessel Templates' (q.pics, OakBarn Brewery, 2026-11-29)
+          body.append(h('div', { class: 'setupPots' }, ...choicesOf(q, ctx, a).map(([k, words]) => h('button', { type: 'button', class: 'setupPot' + (on === k ? ' cur' : ''), onclick: () => pickIt(k) },
+            k === 'build' ? h('div', { class: 'setupPotBuild' }, '🔨') : q.pics?.[k] ? h('img', { src: media(q.pics[k]), alt: words, style: 'height:120px;width:auto' })
+              : potLook(interviewPot({ ...a, [q.id]: k }, 'vessel'), 'built', 120), h('b', {}, words)))),
             h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', !on ? noNext() : h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶')));
         } else if (q.kind === 'potlook') {
           // the vessel built from the answers, three pictures in place of picking a Template (OakBarn Brewery, 2026-11-28): as Built (with
@@ -19217,6 +19225,7 @@ function renderDefaultTab(box) {
     ['_bv', 'Brewery Vessels', 'head'],
     ['vesselCount', 'Number of Hot Side vessels (1 to 6)', 'num', null, false, false, { tip: 'Kettles, Mash Tuns and Hot Liquor Tanks (HLT), not the fermentors. With the questions under it, it works out your Brewer Level: it picks the Level a new Brewing Tab starts on in the New Schema Interview.' }],
     ['vesselHeat', 'How is the vessel heated? (one vessel)', 'sel', [['', '(not set)'], ...VESSEL_HEATS], false, false, { tip: 'Only for one vessel: what heats it. The Setup Interview asks it after Number of Hot Side vessels 1.' }],
+    ['vesselAio', 'The All in One (one vessel)', 'sel', [['', '(not set)'], ...AIO_PICKS], false, false, { tip: 'Only for an All in One: the one Skynet places, or Build it from parts.' }],
     ['vesselPot', 'The pot (one vessel on a stove, a hot plate or a Turkey Fryer, or no boil)', 'sel', [['', '(not set)'], ...SIMPLE_POTS], false, false, { tip: 'Only for one vessel: the simple pot Skynet draws, or Build it from parts.' }],
     ...VESSEL_PARTS.map(([k, t]) => [`_vp0_${k}`, `${t} (one vessel)`, 'sel', [['', '(none)'], ...spotsOf(k)], false, false, { tip: 'Only for one vessel: where this part is on the vessel, or none.' }]),
     ...VESSEL_SIZE_FIELDS.map(([k, w, kind]) => ['_vs_' + k, `${w} (${sizeUnit(kind, shownUnits)})`, 'num', null, false, false, { tip: 'Only for one vessel: its inside size, as in the Setup Interview (Size of your Vessel). Diameter and Height draw it to size; Skynet works out the Volume from them.' }]),      // the Size of your Vessel (Rule 2.75), in the Units shown
@@ -19313,10 +19322,10 @@ function renderDefaultTab(box) {
   // their saved values.
   const defBranch = () => {
     const el = k => f.box.querySelector(`[data-k="${k}"]`), val = k => { const e = el(k); return !e ? undefined : e.type === 'checkbox' ? e.checked : e.value; };
-    const a = Object.fromEntries([...VESSEL_KEYS, 'vesselHeat', 'vesselPot', ...VESSEL_NUMS.map(n => `v${n}Heat`), 'fermentorCount', 'pipedManifold'].map(k => [k, val(k)]));
+    const a = Object.fromEntries([...VESSEL_KEYS, 'vesselHeat', 'vesselPot', 'vesselAio', ...VESSEL_NUMS.map(n => `v${n}Heat`), 'fermentorCount', 'pipedManifold'].map(k => [k, val(k)]));
     const rowOf = e => { while (e?.parentElement && !e.parentElement.matches('.menuForm, .dlgBox')) e = e.parentElement; return e; };
     // [box, its question, the size field it is (the size rows: the same as Size of your Vessel)]
-    const boxes = [...VESSEL_KEYS, 'vesselHeat', 'vesselPot'].map(k => [k, k]).concat(VESSEL_PARTS.map(([x]) => [`_vp0_${x}`, 'vesselParts']), VESSEL_SIZE_FIELDS.map(([x]) => ['_vs_' + x, 'vesselSize', x]),
+    const boxes = [...VESSEL_KEYS, 'vesselHeat', 'vesselPot', 'vesselAio'].map(k => [k, k]).concat(VESSEL_PARTS.map(([x]) => [`_vp0_${x}`, 'vesselParts']), VESSEL_SIZE_FIELDS.map(([x]) => ['_vs_' + x, 'vesselSize', x]),
       ...VESSEL_NUMS.map(n => [[`v${n}Heat`, `v${n}Heat`], [`v${n}Use`, `v${n}Use`], ...VESSEL_PARTS.map(([x]) => [`_vp${n}_${x}`, `v${n}Parts`]),
         ...VESSEL_SIZE_FIELDS.map(([x]) => [`_v${n}s_${x}`, `v${n}Size`, x])]), ...FERMENTOR_ROWS.map(q => [q.id, q.id]));
     for (const [k, id, sz] of boxes) {
@@ -19366,6 +19375,7 @@ function renderDefaultTab(box) {
     { const z = sizeClean(Object.fromEntries(VESSEL_SIZE_FIELDS.map(([k]) => [k, d['_vs_' + k]])), shownUnits); if (z) d.vesselSize = z; else delete d.vesselSize; for (const [k] of VESSEL_SIZE_FIELDS) delete d['_vs_' + k]; }
     d.vesselParts = partsClean(Object.fromEntries(VESSEL_PARTS.map(([k]) => [k, d[`_vp0_${k}`]]))); for (const [k] of VESSEL_PARTS) delete d[`_vp0_${k}`];      // one vessel: its parts
     if (d.vesselPot === '') delete d.vesselPot;
+    if (d.vesselAio === '') delete d.vesselAio;
     delete d.vesselTemplate; for (const n of VESSEL_NUMS) delete d[`v${n}Template`];      // no Vessel Templates (2026-11-28): built from the answers
     for (const n of VESSEL_NUMS) {      // 2 to 6 vessels: the parts and the sizes back together
       d[`v${n}Parts`] = partsClean(Object.fromEntries(VESSEL_PARTS.map(([k]) => [k, d[`_vp${n}_${k}`]]))); for (const [k] of VESSEL_PARTS) delete d[`_vp${n}_${k}`];
@@ -21719,8 +21729,23 @@ function placeTabVessel(t, tab, name) {
   placeUnitParts(g);
   if (t.bundle) placeBundle(g, t.bundle, tab);      // a Chiller Bundle: its hoses, Ice Water Can, Sump Pump and IPs come too
   if (isAppliance(t.appliance)) applianceParts(g, tab);     // a DigiBoil or Brewzilla: its switches, screen and valves (Rule 5.39)
+  tplHoses(g, t, tab);
   return g;
 }
+// a Template's hoses (OakBarn Brewery, 2026-11-29: "the Brewzilla has a QD on the Pump Outlet Hose end"): t.hoses [{ port, qd, label }],
+// each a hose from that port's IP, its free end a Quick Disconnect when qd (Rule 5.28), the Default Hose Size
+function tplHoses(g, t, tab) {
+  for (const hq of t.hoses || []) {
+    const ip = draft.graphics.find(x => x.kind === 'ip' && x.attachTo === g.id && x.port === hq.port); if (!ip) continue;
+    const [cx, cy] = ipCenter(ip), out = cx < (+g.x || 0) + (+g.w || 0) / 2 ? -1 : 1;      // it hangs down beside the vessel, on the IP's side
+    const p = { id: newId(), kind: 'pipe', workspace: tab, points: [[cx, cy], [cx + out * 30, cy + 40], [cx + out * 30, cy + 160]], color: '#c9ced3', size: String(defHoseIn()), hose: true, from: ip.id, to: null, tplHose: g.id };
+    if (hq.qd) p.qd = true;
+    if (hq.label) p.label = hq.label;
+    stampIpType(p); giveName(p, draft.graphics); draft.graphics.push(p);
+  }
+}
+// a Template's hoses move with their vessel
+const shiftTplHoses = (g, dx, dy = 0) => { for (const p of draft.graphics.filter(p => p.tplHose === g.id)) p.points = p.points.map(([x, y]) => [x + dx, y + dy]); };
 // a Tab_Fitting, alone on a Tab or joined to a port of a Tab_Vessel (it then runs out from that port, away from the vessel)
 function placeTabFitting(ft, tab, name, on) {
   const cap = isCapOnly(ft), f = { id: newId(), kind: 'vessel', vesselType: 'bfit', workspace: tab, w: cap ? 40 : ft.size?.[0] || 90, h: cap ? 40 : ft.size?.[1] || 90, name, template: ft.name, templateCls: ft.cls, fittings: clone(ft.fittings || []),

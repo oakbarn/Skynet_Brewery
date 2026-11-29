@@ -650,6 +650,9 @@ program, not just Skynet"; "The rule should be if desired. Not if always just al
   wider so they can accept up to 8 Check Boxes. That will be a change that you can have up to 8 Tick Boxes"): **Tick Boxes** (a pick-one
   shown as boxes to tick, as in the Setup Interview, Rule 2.75) may have **up to 8** on one line; more than 8 is a dropdown. One-click
   boxes and other lists keep six. The Setup Interview dialog is 900 px wide so 8 fit, each label wrapping to up to 4 lines.
+  **One exception, 2026-11-29** (OakBarn Brewery: "On the Interview on how heated we need to add All in One in 2 flavors (manual like a
+  Gen3.1 Brewzilla or DigiBoil) and Controllable like the Brewzilla gen 4.1)"; the one exception picked, the Rule kept): the Setup
+  Interview's **How is the vessel heated?** (one vessel) has **10** Tick Boxes, on two rows of 5. Every other list keeps the 8.
 - **Six or fewer, only one may be picked:** one-click boxes in a row (the short pick-one above), or a dropdown where it suits. The
   dropdown is allowed, never required. The first one is the Process Editor's Output pick, **Current Process / All Variables**
   (Rule 2.70). The short dropdowns listed in the Panel Updates sandbox may stay.
@@ -1913,6 +1916,19 @@ answers and changes nothing until **✔ Finish**.
   or L) or from the top of the vessel down to it (`deadDepth`, in or cm): change one and the other is worked out from the Diameter
   and Height. The element's hover help adds: Skynet works out a Volume so the element is covered, but it is the user's responsibility
   to never Dry Fire an element; it is an aid, not a Safety.
+- **CHANGED 2026-11-29, All in One (Manual) and All in One (Controllable)** (OakBarn Brewery: "add All in One in 2 flavors (manual
+  like a Gen3.1 Brewzilla or DigiBoil) and Controllable like the Brewzilla gen 4.1)"): two more Tick Boxes on **How is the vessel
+  heated?**, one vessel only (not on Vessel 1 to 6): **All in One (Manual)**, set by hand on its own screen (Brew Day pop-ups say what
+  to set, Rule 5.39), adds nothing to wire; **All in One (Controllable)**, Skynet runs it, adds a Heating Element and a Temperature
+  Probe to the Ports list. Either one is Brewer Level 4 (`AIO_HEATS`). 10 Tick Boxes: the Rule 2.6 exception.
+  **EXCEPTION to "no Vessel Templates" below** (OakBarn Brewery, same day: "add the Grainfather, Brewzilla and Digiboil Pictures back
+  as Templates and they all have IPs in the spigot outlets, the Brewzilla has a QD on the Pump Outlet Hose end"; "Go ahead and set
+  them"): after either All in One, **Choose the All in One that matches yours:** (`vesselAio`, also on Default settings) shows the
+  pictures **BrewZilla**, **Grainfather**, **DigiBoil** and **Build it from parts**. A picture places that Vessel Template on the Build
+  Tab at 🔨 Save and Build all (no parts, size or pictures pages: the Template has them). Manual: Kettle_Brewzilla_65L, Kettle_DigiBoil
+  (their switches, screen and valves come with them) and Kettle_Grainfather_Electric; Controllable: the three Kettle_*_Electric. Each
+  has an IP on its spigot outlet; both Brewzillas have a Pump out IP with a **Pump Out Hose** whose free end is a Quick Disconnect
+  (Rule 5.28; a Template's `hoses`, placed wherever the Template is placed, Build Tab too). Build it from parts goes on as below.
 - **CHANGED 2026-11-28, vessels built from the answers, no Vessel Templates** (OakBarn Brewery: "the Template selection will be
   replaced by the 3 pictures of the built, explained outlet side by side and final side by side. All 3 get to start over or Redo in
   case a fitting or Device is missing"; "Remove any connection to a Vessel Template as we are building our own"; "Right now keep the
@@ -8751,4 +8767,5 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-11-27: Added Rule 19.13 (OakBarn Brewery: "build the Vessel from a very generic One. Just ask the questions and it gets made and Bundled"; "build from a single stainless pot with graphic proportional to the H & D"): every vessel is built from the plain Skynet Stainless Pot drawn to its Height and Diameter, each part at its measured height off the bottom (Temperature, Level or Float, False Bottom, Gas Burner and its warning). Rule 19.5's Build a Vessel Device now asks these questions. Rule 2.75: the Vessel Layout's Left and Right are as you face the vessel ("Left as you face it"). Help 166 (and French). Checked against both programs: the BruControl Import's Build page opens the same builder with its heater and probe picked first.
 - 2026-11-27: Rule 19.13 changed (OakBarn Brewery: "a second tab to popup about the interface and Port then save"; "and Suggest Name"): item 8, the Interface, Ports and Names pop-up after 🔨 Build; a Level or Float Switch can be built into a vessel IP. Help 166 (and French).
 - 2026-11-28: Rule 17.19 changed (OakBarn Brewery: "Hop 2 and Hop 3 should be same hop group as they drop at the same time"): on the Hops tab a Boil Hop line's title starts with its Hop Group number ("Group 2 · Flavor Hops"), the same number as the Drops tab and the alerts, and hops that drop at the same time sit together in one box. The alerts already had them in one group; only the Hops tab did not show it. Help 99 (English and French). Checked against both programs: the BruControl Import has no recipe lines.
+- 2026-11-29: Rule 2.6 one exception (How is the vessel heated? has 10 Tick Boxes, two rows of 5) and Rule 2.75 changed: All in One (Manual) and All in One (Controllable), one vessel, Brewer Level 4; one exception to no Vessel Templates: the BrewZilla, Grainfather and DigiBoil pictures place their Templates, spigot IPs, Brewzilla Pump Out Hose with a QD end (Template `hoses`). Help 248, Help 155. Checked against both programs: the BruControl Import has no Setup Interview and no Brewery Build; its Vessel Templates are unchanged apart from the two Brewzillas' hose.
 - 2026-11-29: Rule 2.59 changed (OakBarn Brewery: "Fix the errors from the video"): a probe's temperature, setpoint or offset in a Process message shows in the Units, like the other live readings; the 3 Vessel sample writes " " + skn_rcp_Temp_Units after it. Same PR: a Recipe with no sparge temperature takes it from the Default settings Mash Profile (Rule 2.42) instead of 0, and the Simulator's chiller stops at its water temperature. Checked against both programs: an imported BruControl message that writes F after a probe reading now shows the °F number when Units is US (before, the °C number).
