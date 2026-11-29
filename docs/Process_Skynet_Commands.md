@@ -29,6 +29,7 @@ Built from the Process reader and runner (lib/engine.js), 2026-11-21. Upper and 
 | `open_all_valves` | `open_all_valves` | Opens every valve On Open List (never tap water). Then, only if the Schema has a Manual valve, one pop-up "Have you opened all Manual Valves?" and waits. | 6.15 |
 | `open_valve` | `open_valve DigiBoil_Spigot` | Opens one valve. A Manual one asks a person and waits. | 5.39 |
 | `place_Chiller` | `place_Chiller = Immersion_Chiller, BK_Vessel` | Draws a Chiller Template (an immersion chiller) in a Vessel with its hoses. Only the drawing changes; the Process goes straight on. | 5.42, Help 200 |
+| `recipe_steps` | `recipe_steps "Boil", "start"` / `recipe_steps "Boil", "end"` | Shows the Recipe's own extra steps (the Recipe Steps tab) for that major step, at its start or end: one pop-up with Done each, in order. None, or no Recipe: nothing shows, the Process goes on. Every Skynet Process Template has one at its start and end. A step with minutes left in the boil is a boil alert instead (start_hop_alerts). | 17.24, Help 99 |
 | `remove_Chiller` | `remove_Chiller = BK_Vessel` or `remove_Chiller` | Takes a placed chiller off that Vessel, or every placed one. A chiller put in by hand is never taken off. | 5.42 |
 | `send_db` | `send_db HLT_Temp` | Sends its reading to the database now, whatever its own setting. | 6.14 |
 | `send_db_group` | `send_db_group Readings` | Sends every item of that Database Group now, once. | 6.14 |

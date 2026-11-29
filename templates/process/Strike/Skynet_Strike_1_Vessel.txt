@@ -3,6 +3,8 @@
 //About: 1 Vessel: the grain into the basket a little at a time (dough in), then the recirculation on if there is a pump.
 //MIT License Granted for all Scripts and Configurations
 //Copyright © OakBarn Brewery 2026
+// the Recipe's own extra steps for this step, if it has any (Rule 17.24)
+recipe_steps "Strike", "start"
 step "Dough in"
 ask "Add the grain (" + skn_rcp_Total_Grain_Weight + " " + skn_rcp_Weight_Units + ") to the basket slowly: add, stir, add, stir, and stir out every dough ball. Press Done when it is all in."
 @if Mash_Pump
@@ -13,3 +15,4 @@ ask "Put the recirculation arm (or top screen) in place. Press Done when it is o
 @if Mash_Probe
 print "Mash temperature after dough in: " + {{Mash_Probe}} + skn_rcp_Temp_Units
 @end
+recipe_steps "Strike", "end"

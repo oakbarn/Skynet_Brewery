@@ -3,6 +3,8 @@
 //About: Let the trub settle, get the fermenters ready, move the wort into the sanitized fermenter and take a gravity reading (OG).
 //MIT License Granted for all Scripts and Configurations
 //Copyright © OakBarn Brewery 2026
+// the Recipe's own extra steps for this step, if it has any (Rule 17.24)
+recipe_steps "Transfer to Fermentor", "start"
 step "Let the trub settle"
 ask "Let the hops and trub settle in the middle of the kettle for about 15 minutes. Press Done when it has settled."
 step "Fermenters ready"
@@ -20,3 +22,4 @@ hop_alert "Fermenter"
 step "Gravity reading"
 ask "Take a gravity reading of the wort (the OG) and write it down. Press Done when you have it."
 print "Wort in the fermenter: " + skn_rcp_Name
+recipe_steps "Transfer to Fermentor", "end"

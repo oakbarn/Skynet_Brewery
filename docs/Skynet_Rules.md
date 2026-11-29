@@ -6024,7 +6024,7 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
 16.1 **The Standard Skynet Brew Process** (Fritz, 2026-10-30; changed 2026-11-07): a brew day is a **list of premade major
 steps**, each with its own minor steps (`step "..."`). The list is not a fixed count: Skynet can add or drop steps later. Today it
 is, in this order: **PreBrew, Heat Strike, Strike, Mash, Boil, Whirlpool and Chill, Chill, Transfer to Fermentor, Ferment,
-Clean**. **Clean is always last.** Any step can be skipped, **but a Brew Day always has a Recipe** (Rule 16.14): with PreBrew skipped, the Brew Day still starts with the Recipe check. **Whirlpool and Chill** and **Chill** do the same job, so a brew day
+Clean**. **Clean is always last.** A Recipe may add its own extra steps to any of them (Recipe Steps, Rule 17.24). Any step can be skipped, **but a Brew Day always has a Recipe** (Rule 16.14): with PreBrew skipped, the Brew Day still starts with the Recipe check. **Whirlpool and Chill** and **Chill** do the same job, so a brew day
 uses one of them (Chill to start, Whirlpool and Chill skipped). Strike was called Add Grain; Cool was split into Chill and
 Transfer to Fermentor, and a saved Brew Process changes over by itself. **Hop stand** (Fritz, 2026-11-07: "two Steps in the Whirlpool and
 Chill or just the chill regarding when to drop Aroma Hops"): with Whirlpool hops in the Recipe, either chill step chills to the hop
@@ -6492,7 +6492,44 @@ on ☰ Menu > Recipe and **🧭 Recipe Interview** on the No Recipe Found pop-up
 - An answer with no Recipe box yet is kept in the Recipe's **interview** part (metric), never dropped (plan 5.3 "New Recipe fields").
 - **The questions are data** (public/recipeinterview.js `RECIPE_QUESTIONS`), numbered as in the plan; a new one takes the next free
   number of its branch or a letter (E7a), and the row before it points to it.
+- **Added 2026-11-29** (OakBarn Brewery: "In the Extract Interview, add steeping Grains, amount and Time"; "And while it is not
+  provided, adding Whirl floc, Irish Moss or Yeast Nutrients to an Extract recipe?"; "That should be in the standard process not just
+  extract"): E2 gets **Extract with Steeping Grains** (Level 3, no hops); E8 asks every kit but a Can Kit for its steeping grains, each
+  with its amount and **steep time**, and any steeping grain makes it Level 3. **K1 Boil Additions** (Extract Kit and All Grain): a Yes
+  for Whirlfloc, Irish Moss and Yeast Nutrient, each with how many and minutes left (empty: Skynet's usual), made Boil Adjuncts so the
+  Boil alerts them (Skynet_Boil already says to add nutrient and Whirlfloc near the end). E4a is the extract instruction (Rule 17.23);
+  B4 the Recipe Steps (Rule 17.24).
 Help 249. **Both programs:** the BruControl Import's recipes are IMPORTed; nothing changes there.
+
+17.23 **Add at: a late extract gets its alert** (OakBarn Brewery, 2026-11-29, his extract brew day "NBBH Step by Step": "At 15 Min
+Remaining Add rest of Wheat Malt 3lbs Add Wheat DME"; on BeerSmith: "I do not think BeerSmith has a time to add something like Dry DME so
+it is more like an additive but does affect ABV ... If not, we need to add to our recipe side for a fermentable and amount to add"; then
+"OK we do it in Skynet for any Extract Recipe"; and the ground rule for this work: "it can only add to the standard process"). A late
+extract stays a **Fermentable** (it counts in the gravity, the ABV and the color; an Adjunct would not). Each Fermentable line of a Type
+added during the boil (Extract, Dry Extract, Sugar, Fruit, Juice; Rule 17.11's Levels decide which Types a Recipe offers) has an **Add
+at** box: minutes left in the boil, shown while **After Boil** is off. Empty = at the start of the boil, as before. A line with Add at
+joins the boil's drop groups like a Boil Adjunct: it shows on the Drops tab and gets its warning and drop alert from the hop alerts (Rule
+17.20); a group with no hop in it is called **Group N** instead of Hop Group N. Skynet_Field `skn_rcp_Fermentable_N_Add_At`. The Recipe
+Interview's "Minutes before the end" (Rule 17.22, E5 and A14) fills it. BeerXML 1.0 has only ADD_AFTER_BOIL for a fermentable, no time,
+so an IMPORT leaves it empty. **The extract instruction** (OakBarn Brewery, 2026-11-29: "maybe a Instructional when Extract are part of
+the Fermentables, xml does not have field for late additions, splitting for different hop time, but Skynet does. Just follow the recipe
+in the Interview"): after an IMPORT whose Fermentables have an Extract or Dry Extract, one notice says so and opens the Fermentable tab;
+in the Recipe Interview, page E4a (an instruction page, no answer) says it before the extracts. Nothing in the standard Brew Process
+changes: the Boil's hop alerts already run every drop group. Help 99, 249.
+**Both programs:** the BruControl Import has no Recipe fermentables; nothing changes there.
+
+17.24 **Recipe Steps: a Recipe adds its own extra steps; the standard Brew Process only gains** (OakBarn Brewery, 2026-11-29: "Ok But it
+can only add to the standard process and we need a way to add any extra steps that are not in there on a case by case basis from the
+Recipe or Recipe Interview on Pre Brew"; then "I think in the recipe interview on the prebrew is good. And we have to be able to set
+what Beer Smith cannot"). A Recipe holds a list of **Recipe Steps** (☰ Menu > Recipe > **Recipe Steps** tab, on every Level; and the
+Recipe Interview's last page, B4, which also runs from the No Recipe Found pop-up of PreBrew): each is **What** (the words), **In** (one of
+Rule 16.1's major steps) and **When**: at the **start** or the **end** of that step, or, for the Boil, **minutes left in the boil**. A
+start or end step shows as an `ask` with Done (Rule 16.5), in order, through the Process command **`recipe_steps "Boil", "start"`**
+(the major step and "start" or "end"; none, or no Recipe: nothing shows). **Every Skynet Process Template gains one line at its start and
+one at its end** (PreBrew: just after `ask_recipe`); no standard line is changed or taken out. A minutes-left step joins the boil's drop
+groups like a late extract (Rule 17.23): it shows on the Drops tab and comes as a boil alert. A line with no words yet is kept and shows
+nothing. BeerSmith and BeerXML have no such list, so an IMPORT has none. Help 99, 100, 22, 249; docs/Process_Skynet_Commands.md.
+**Both programs:** the BruControl Import has no Recipe Steps; a Brew Day built from the Brew Process gets them from the Skynet templates.
 
 ## 18. General Dialog Rules
 

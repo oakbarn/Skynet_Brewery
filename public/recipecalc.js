@@ -83,6 +83,28 @@ export const FERMENTABLE_TYPES = { grain: 'Grain', adjunct: 'Adjunct', extract: 
 // After Boil is shown only for the Types a brewer adds during or after the boil.
 export const isGrain = f => !f.type || f.type === 'grain';
 export const AFTER_BOIL_TYPES = ['extract', 'dry extract', 'sugar', 'fruit', 'juice'];
+// Recipe Steps (Rule 17.24; OakBarn Brewery, 2026-11-29: "it can only add to the standard process and we need a way to add any extra
+// steps that are not in there on a case by case basis from the Recipe or Recipe Interview on Pre Brew"). A Recipe's own extra steps,
+// each { what, step, when, min }: what = the words shown; step = one of Rule 16.1's major steps; when = 'start' or 'end' of that step
+// (the Process line recipe_steps "Boil", "start" shows them, each an ask with Done), or 'left' = minutes left in the Boil (a boil alert,
+// like a hop). The standard steps never change.
+export const RECIPE_STEP_MAJORS = [['PreBrew', 'PreBrew'], ['Heat Strike', 'Heat Strike'], ['Strike', 'Strike'], ['Mash', 'Mash'], ['Boil', 'Boil'],
+  ['Whirlpool and Chill', 'Whirlpool and Chill'], ['Chill', 'Chill'], ['Transfer to Fermentor', 'Transfer to Fermentor'], ['Ferment', 'Ferment'], ['Clean', 'Clean']];
+export const RECIPE_STEP_WHEN = [['start', 'At the start'], ['end', 'At the end'], ['left', 'Minutes left in the boil']];
+const majorKey = v => { const k = String(v ?? '').replace(/_/g, ' ').trim().toLowerCase(); return RECIPE_STEP_MAJORS.find(([m]) => m.toLowerCase() === k)?.[0] ?? null; };
+export const recipeStepMajor = majorKey;
+// the Recipe Steps a Process line shows: recipe_steps "Boil", "start" (a 'left' step with no minutes is shown at the start of the Boil)
+export function recipeStepsDue(r, step, when) {
+  const m = majorKey(step), w = String(when ?? '').trim().toLowerCase();
+  if (!m || !['start', 'end'].includes(w)) return [];
+  return (r?.recipeSteps || []).filter(x => String(x?.what ?? '').trim() && majorKey(x.step) === m &&
+    (x.when === w || (w === 'start' && m === 'Boil' && x.when === 'left' && !(Number.isFinite(+x.min) && x.min !== null && x.min !== '')))).map(x => String(x.what).trim());
+}
+const leftMinOf = x => majorKey(x?.step) === 'Boil' && x.when === 'left' && x.min !== null && x.min !== '' && Number.isFinite(+x.min) && +x.min >= 0 ? +x.min : null;
+
+// Add at (minutes left in the boil) of a Fermentable line (Rule 17.23): a number for the Types added during the boil, not when After Boil
+// is on; null = at the start of the boil (as before)
+export const lateMinOf = f => { const v = f?.lateMin; return AFTER_BOIL_TYPES.includes(f?.type) && !f.addAfterBoil && v !== null && v !== undefined && v !== '' && Number.isFinite(+v) && +v >= 0 ? +v : null; };
 // The Fermentable tab's dropdowns, select from the list only (Fritz's Fermentable tab, 2026-10-31): the BeerXML standard's
 // Types (Grain is on the Grain tab) and weights. Each line keeps its own Measurement; the amount is still kept in kg.
 export const BEERXML_FERM_TYPES = ['adjunct', 'extract', 'dry extract', 'sugar'];
@@ -177,13 +199,13 @@ const MASH_BOXES = ['skn_rcp_Total_Grain_Weight', 'skn_rcp_First_Mash_Temp', 'sk
   'skn_rcp_Sparge_Type', 'skn_rcp_Sparge_Minutes', 'skn_rcp_Sparge_Temp', 'skn_rcp_Grain_Ratio'];
 export const RECIPE_LEVELS = [
   { level: 1, name: '1 Can Kit', title: 'Level 1: Extract Can Kit', type: 'Extract', about: 'For a beginner brewer: a can of hopped malt extract, often with sugar or dry malt extract, then the yeast. No grain and no hops to add.',
-    tabs: ['fermentables', 'yeast', 'adjuncts', 'waters'], hide: [...MASH_BOXES, 'skn_rcp_IBU', 'skn_rcp_Whirlpool_Minutes'], fermTypes: ['extract', 'dry extract'] },
+    tabs: ['fermentables', 'yeast', 'adjuncts', 'waters', 'steps'], hide: [...MASH_BOXES, 'skn_rcp_IBU', 'skn_rcp_Whirlpool_Minutes'], fermTypes: ['extract', 'dry extract'] },
   { level: 2, name: '2 Extract', title: 'Level 2: Extract', type: 'Extract', about: 'Malt extract (liquid or dry) boiled with your own hops. No grain.',
-    tabs: ['hops', 'posthops', 'drops', 'fermentables', 'yeast', 'adjuncts', 'waters'], hide: MASH_BOXES, fermTypes: ['extract', 'dry extract'] },
+    tabs: ['hops', 'posthops', 'drops', 'fermentables', 'yeast', 'adjuncts', 'waters', 'steps'], hide: MASH_BOXES, fermTypes: ['extract', 'dry extract'] },
   { level: 3, name: '3 Partial Grain', title: 'Level 3: Extract with Partial Grain and Hops', type: 'Partial Mash', about: 'Malt extract plus some grain mashed or steeped in a small amount of water, and your own hops.',
-    tabs: ['hops', 'posthops', 'drops', 'grain', 'fermentables', 'yeast', 'adjuncts', 'waters', 'mash'], hide: [], fermTypes: BEERXML_FERM_TYPES },
+    tabs: ['hops', 'posthops', 'drops', 'grain', 'fermentables', 'yeast', 'adjuncts', 'waters', 'mash', 'steps'], hide: [], fermTypes: BEERXML_FERM_TYPES },
   { level: 4, name: '4 All Grain', title: 'Level 4: All Grain', type: 'All Grain', about: 'All the sugar comes from mashed grain, then the sparge, the boil and your own hops.',
-    tabs: ['hops', 'posthops', 'drops', 'grain', 'fermentables', 'yeast', 'adjuncts', 'waters', 'mash'], hide: [], fermTypes: BEERXML_FERM_TYPES },
+    tabs: ['hops', 'posthops', 'drops', 'grain', 'fermentables', 'yeast', 'adjuncts', 'waters', 'mash', 'steps'], hide: [], fermTypes: BEERXML_FERM_TYPES },
 ];
 // Brewer Type (OakBarn Brewery, 2026-11-25, "No Recipe Found": "Choice default is set by brewer Type from Skynet Settings"): what this
 // brewery usually brews, on ☰ Menu > Default settings (Rule 2.42). It picks the first choice of the No Recipe Found pop-up (Rule 16.14),
@@ -345,6 +367,20 @@ export function hopSchedule(r, d = {}, bp = null) {
       add('b' + min, { phase: 'boil', order: sob ? 3 : 4, label: sob ? 'Start of Boil' : `${min} min (${boilKind(min)})`, at: boil - min, min }, { kind: 'hop', text: hopText(h) });
     }
   }
+  // a late extract (OakBarn Brewery, 2026-11-29: "OK we do it in Skynet for any Extract Recipe"): a Fermentable with Add at (minutes left)
+  // joins the boil's drop groups like a Boil adjunct, so it gets its own alert; empty = at the start of the boil, no alert (Rule 17.23)
+  for (const f of r?.ingredients?.fermentables || []) {
+    const t = lateMinOf(f); if (t === null) continue;
+    const min = Math.min(t, boil);
+    add('b' + min, { phase: 'boil', order: min >= boil ? 3 : 4, label: min >= boil ? 'Start of Boil' : `${min} min (${boilKind(min)})`, at: boil - min, min },
+      { kind: 'ferm', text: `${fmtW(f.kg, FERM_MEASURES[f.unit] ? f.unit : u.grainUnit)} ${f.name || f.type}`.trim() });
+  }
+  // a Recipe Step with minutes left in the boil (Rule 17.24): in the drop groups too, so it gets its alert
+  for (const x of r?.recipeSteps || []) {
+    const t = leftMinOf(x); if (t === null || !String(x.what ?? '').trim()) continue;
+    const min = Math.min(t, boil);
+    add('b' + min, { phase: 'boil', order: min >= boil ? 3 : 4, label: min >= boil ? 'Start of Boil' : `${min} min (${boilKind(min)})`, at: boil - min, min }, { kind: 'step', text: String(x.what).trim() });
+  }
   for (const m of r?.ingredients?.miscs || []) {
     if (m.use !== 'boil') continue;
     const min = Math.min(n(m.time), boil), [a, un] = miscShow(m.amount, m.unit, u.miscUnit);
@@ -356,7 +392,7 @@ export function hopSchedule(r, d = {}, bp = null) {
   // the alerts in time order, then merged
   const raw = [];
   for (const g of list.filter(g => g.at !== undefined)) {
-    const name = g.phase === 'whirlpool' ? 'the Whirlpool hops' : g.order === 3 ? 'the Start of Boil hops' : `Hop Group ${g.group}`;
+    const name = g.phase === 'whirlpool' ? 'the Whirlpool hops' : g.order === 3 ? 'the Start of Boil hops' : g.items.some(i => i.kind === 'hop') ? `Hop Group ${g.group}` : `Group ${g.group}`;
     if (warn && g.at > 0 && g.phase !== 'whirlpool') raw.push({ at: Math.max(0, g.at - warn), kind: 'warn', group: g.group, text: `${warn} minute warning: get ${name} ready: ${g.what}` });
     raw.push({ at: g.at, kind: 'drop', group: g.group, text: g.phase === 'whirlpool' ? `Flame out. Add the Whirlpool hops now: ${g.what}` : `Add ${name} now: ${g.what}` });
   }
@@ -498,6 +534,7 @@ export const FERMENTABLE_FIELDS = [
   ['SRM', 'Fermentable N: color in SRM', f => f.color],
   ['PPG_SG', 'Fermentable N: PPG>SG, its gravity points', (f, u, r, eff) => gravityPoints(f, r, eff)],
   ['After_Boil', 'Fermentable N: added after the boil (true or false)', f => AFTER_BOIL_TYPES.includes(f.type) && !!f.addAfterBoil],
+  ['Add_At', 'Fermentable N: Add at, minutes left in the boil (empty: at the start of the boil)', f => lateMinOf(f) ?? ''],
 ];
 export const ADJUNCT_FIELDS = [
   ['Name', 'Adjunct N: the adjunct (Whirlfloc, yeast nutrient, gypsum ...)', m => m.name ?? ''],

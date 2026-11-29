@@ -27,6 +27,8 @@ Toute étape peut être réglée sur **(skip this step)** (sauter cette étape) 
 
 Chaque grande étape a ses propres **petites étapes** (les lignes `step "..."` que vous voyez sur l'écran Processes pendant qu'elle tourne, comme **House cleaning: pumps off, valves closed**).
 
+**Recipe Steps :** une recette peut ajouter ses propres étapes en plus à n'importe quelle grande étape, à son début ou à sa fin, ou avec des minutes qui restent dans l'ébullition (☰ Menu > Recipe > Recipe Steps, ou la dernière page de la Recipe Interview ; règle Skynet 17.24). Chaque Skynet Process Template a une ligne `recipe_steps` à son début et à sa fin qui les montre, une fenêtre avec Done chacune. S'il n'y en a pas, rien ne se montre. Les étapes standard ne changent jamais.
+
 ## Process Templates
 
 Chaque grande étape utilise un **Process Template** :

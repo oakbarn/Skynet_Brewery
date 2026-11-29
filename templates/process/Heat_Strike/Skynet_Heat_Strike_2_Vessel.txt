@@ -3,6 +3,8 @@
 //About: 2 Vessel: fill the boil kettle and heat the strike water in it (there is no Hot Liquor Tank).
 //MIT License Granted for all Scripts and Configurations
 //Copyright © OakBarn Brewery 2026
+// the Recipe's own extra steps for this step, if it has any (Rule 17.24)
+recipe_steps "Heat Strike", "start"
 step "Fill the kettle"
 ask "Fill the boil kettle with " + skn_rcp_Strike_Volume + " " + skn_rcp_Volume_Units + " of strike water. Press Done when it is in."
 step "Heat the strike water"
@@ -22,3 +24,4 @@ ask "Press Done when the strike water reaches " + skn_rcp_Strike_Temp + skn_rcp_
 @end
 hop_alert "Pre Boil"
 print "Strike water at " + skn_rcp_Strike_Temp + skn_rcp_Temp_Units
+recipe_steps "Heat Strike", "end"

@@ -3,6 +3,8 @@
 //About: Fill the Hot Liquor Tank and heat the strike water to the Recipe's strike temperature.
 //MIT License Granted for all Scripts and Configurations
 //Copyright © OakBarn Brewery 2026
+// the Recipe's own extra steps for this step, if it has any (Rule 17.24)
+recipe_steps "Heat Strike", "start"
 step "Fill the HLT"
 ask "Fill the Hot Liquor Tank with at least " + skn_rcp_Strike_Volume + " " + skn_rcp_Volume_Units + " of strike water (plus sparge water if it heats in the same tank). Press Done when it is full."
 step "Heat the strike water"
@@ -19,3 +21,4 @@ ask "Press Done when the strike water reaches " + skn_rcp_Strike_Temp + skn_rcp_
 @end
 hop_alert "Pre Boil"
 print "Strike water at " + skn_rcp_Strike_Temp + skn_rcp_Temp_Units
+recipe_steps "Heat Strike", "end"
