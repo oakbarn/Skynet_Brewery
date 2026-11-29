@@ -35,7 +35,7 @@ import { CAL_KINDS, CAL_TYPES, calSummary, pairsFrom, pairsText, pwmVolts } from
 import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, cloneName, cloneNumber, widgetTypeId, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe } from './recipeinterview.js';
-import { BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, BUILD_HOWS, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG } from './setupinterview.js';
+import { IOT_DIALOGS, PLAN_KINDS, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, BUILD_HOWS, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -14575,6 +14575,7 @@ let soundTapped = false;
 function showSound() {
   const b = $('#barSound'); if (!b) return;
   b.classList.toggle('off', !soundOn); b.setAttribute('aria-pressed', String(soundOn));
+  const c = $('#safeSound'); if (c) { c.classList.toggle('off', !soundOn); c.setAttribute('aria-pressed', String(soundOn)); }
   b.title = !soundOn ? 'Sound is off (the red Do Not Enter sign): one click turns sound on in this browser'
     : tappedYet() ? 'Sound is on: one click turns it off in this browser' : 'Sound is on and plays after your first click or tap on this screen. One click here turns it off';
 }
@@ -15474,9 +15475,9 @@ for (const id of ['#eOffBar']) $(id).onclick = emergencyOff;
 const EOFF_WAIT = 2000, EOFF_BIG = 400;
 let eOffTimer = null, eOffLeave = null;
 function eOffBigClose() { clearTimeout(eOffTimer); clearTimeout(eOffLeave); eOffTimer = eOffLeave = null; $('#eOffBig')?.remove(); }
-function eOffBigOpen() {
+function eOffBigOpen(small = $('#eOffBar')) {
   eOffBigClose();
-  const small = $('#eOffBar'), r = small.getBoundingClientRect();
+  const r = small.getBoundingClientRect();
   const left = Math.max(8, Math.min(innerWidth - EOFF_BIG - 8, r.left + r.width / 2 - EOFF_BIG / 2));
   const b = h('button', { id: 'eOffBig', type: 'button', class: 'eOffBig', title: small.title, 'aria-label': 'Emergency Off',
     style: `left:${left}px; top:${Math.round(r.bottom + 4)}px`, onclick: emergencyOff }, h('img', { src: 'icons/Emergency_Stop_400.png', alt: '' }));
@@ -15487,6 +15488,29 @@ function eOffBigOpen() {
 $('#eOffBar').addEventListener('mouseenter', () => { clearTimeout(eOffLeave); if (!$('#eOffBig')) { clearTimeout(eOffTimer); eOffTimer = setTimeout(eOffBigOpen, EOFF_WAIT); } });
 $('#eOffBar').addEventListener('mouseleave', () => { clearTimeout(eOffTimer); eOffTimer = null; if ($('#eOffBig')) eOffLeave = setTimeout(eOffBigClose, 300); });
 addEventListener('keydown', ev => { if (ev.key === 'Escape' && $('#eOffBig')) eOffBigClose(); });
+// Sound and Emergency Off always there (OakBarn Brewery, 2026-11-29: "Sound and emergency stop always available"): an open dialog
+// makes the Menu Bar behind it unclickable, so while one is open the two buttons are shown again in the very same place, on top of the
+// dialog (#safeBar, a pop-up on top, Rule 18.53, public/ontop.js). They do exactly what the Menu Bar's own do: one click (Rule 6.41,
+// Rule 2.69), the big Emergency Off after 2 seconds of hover. With no dialog open it is hidden and the Menu Bar's own are used.
+const safeBar = h('div', { id: 'safeBar', class: 'safeBar' },
+  h('button', { id: 'safeSound', type: 'button', class: 'barSound' + (soundOn ? '' : ' off'), title: $('#barSound').title, 'aria-label': 'Sound', 'aria-pressed': String(soundOn),
+    onclick: () => { $('#barSound').click(); $('#safeSound').title = $('#barSound').title; } },
+    h('img', { src: 'icons/Sound_Toggle.png', alt: '' }), h('img', { class: 'dne', src: 'icons/Do_Not_Enter.png', alt: '' })),
+  h('button', { id: 'safeEOff', type: 'button', class: 'eOff', title: $('#eOffBar').title, 'aria-label': 'Emergency Off', onclick: emergencyOff },
+    h('img', { src: 'icons/Emergency_Stop.png', alt: '' })));
+document.body.append(safeBar);
+// the copy sits right over the Menu Bar's own two buttons
+function safePlace() {
+  const a = $('#barSound').getBoundingClientRect(), b = $('#eOffBar').getBoundingClientRect();
+  if (!a.width && !b.width) return;
+  safeBar.style.left = `${Math.round(a.left)}px`; safeBar.style.top = `${Math.round(Math.min(a.top, b.top))}px`;
+  safeBar.style.gap = `${Math.max(0, Math.round(b.left - a.right))}px`;
+}
+{ const show = HTMLDialogElement.prototype.showModal;
+  HTMLDialogElement.prototype.showModal = function (...x) { const r = show.apply(this, x); safePlace(); return r; }; }
+addEventListener('resize', safePlace);
+$('#safeEOff').addEventListener('mouseenter', () => { clearTimeout(eOffLeave); if (!$('#eOffBig')) { clearTimeout(eOffTimer); eOffTimer = setTimeout(() => eOffBigOpen($('#safeEOff')), EOFF_WAIT); } });
+$('#safeEOff').addEventListener('mouseleave', () => { clearTimeout(eOffTimer); eOffTimer = null; if ($('#eOffBig')) eOffLeave = setTimeout(eOffBigClose, 300); });
 // the Override and Stop buttons in the Help language (Rule 11.11): again when it is picked here or in another window
 setStopWord(safetyWord);      // a Process Widget's ■ Stop
 function safetyWords() { const sa = $('#stopAll'); sa.title = safetyWord('Stop all') + ': stop every running Process'; sa.setAttribute('aria-label', safetyWord('Stop all'));      // the Stop Sign (Panel Update 13, item 1)
@@ -16800,6 +16824,28 @@ function setupCtx() {
     batchLDefault: NEW_RECIPE.batchL, mashDefault: NEW_RECIPE.mashProfile, boilDefault: NEW_RECIPE.boilProfile,
     mashProfiles: [['', '(none)'], ...S.mashProfiles.map(x => [x.id, x.name])], boilProfiles: [['', '(none)'], ...S.boilProfiles.map(x => [x.id, x.name])] };
 }
+// the words of a New to IoT Arduino dialog (public/setupinterview.js IOT_DIALOGS): paragraphs, bullets, a table, a code box, his "Don't
+// Worry, Be Happy!", the red electrical warning (Rule 6.20) and his pictures
+function iotBlocks(blocks) {
+  return h('div', { class: 'setupReadMe' }, ...blocks.map(b => typeof b === 'string' ? h('p', { class: 'setupWelcomeText' }, b)
+    : b.list ? h('ul', {}, ...b.list.map(t => h('li', {}, t)))
+    : b.table ? h('table', { class: 'setupReadTable' }, h('thead', {}, h('tr', {}, ...b.table[0].map(t => h('th', {}, t)))), h('tbody', {}, ...b.table.slice(1).map(r => h('tr', {}, ...r.map(t => h('td', {}, t))))))
+    : b.code ? h('pre', { class: 'setupReadCode' }, b.code)
+    : b.happy ? h('p', { class: 'setupHappy' }, b.happy)
+    : b.confused ? h('p', { class: 'setupWelcomeText setupConfused' }, h('img', { src: '/media?path=' + encodeURIComponent('help_pictures/iot/Embarrassed.svg'), alt: '' }), b.confused)
+    : b.warn ? h('p', { class: 'setupReadWarn' }, b.warn)
+    : b.img ? h('img', { class: 'setupReadImg' + (b.wide ? ' setupReadImgWide' : ''), src: '/media?path=' + encodeURIComponent(b.img), alt: b.alt || '' }) : ''));
+}
+// 📖 Read Me: every New to IoT Arduino dialog in one page, in order, to read again or print; Close goes back to the dialog
+function iotReadMe() {
+  const d = h('dialog', { class: 'setupDlg iotReadMeDlg', 'data-nomenu': '' });
+  const close = () => { d.close(); d.remove(); };
+  d.append(h('button', { type: 'button', class: 'boxX', title: 'Close', 'aria-label': 'Close', onclick: close }, '✕'), h('h2', {}, '📖 Read Me: New to IoT Arduino'),
+    ...IOT_DIALOGS.flatMap((pg, i) => [h('h3', {}, `${i + 1}. ${pg.head}`), iotBlocks(pg.body)]),
+    h('p', { class: 'dlgBtns' }, h('button', { type: 'button', onclick: () => window.print() }, '🖨 Print'), ' ', h('button', { type: 'button', onclick: close }, 'Close')));
+  d.addEventListener('cancel', e => { e.preventDefault(); close(); });
+  document.body.append(d); d.showModal();
+}
 async function setupInterview({ first = false } = {}) {
   if (!can('admin')) return;
   if (!S.boil) try { S.boil = await api('GET', '/ui/boiltemp'); } catch { }
@@ -16961,7 +17007,7 @@ async function setupInterview({ first = false } = {}) {
           // Tick Boxes (screen 3's method): a tick picks it but does not go on; Next ▶ (at the top and after Click to proceed) has the ⛔
           // until one is ticked
           const on = tickedOf(q);
-          body.append(...(q.tickRow && ch.length > q.tickRow ? [ch.slice(0, q.tickRow), ch.slice(q.tickRow)] : [ch]).map(rowCh => h('div', { class: 'setupTicks' }, ...rowCh.map(([k, t, tip]) => h('label', { class: 'setupTick' }, q.pics?.[k] ? (() => { const pic = h('span', { class: 'setupTickPic' }); pic.innerHTML = q.pics[k]; return pic; })() : '', h('span', {}, t), tip ? h('span', { class: 'muted setupTickTip' }, tip) : '',
+          body.append(...(q.tickRow && ch.length > q.tickRow ? [ch.slice(0, q.tickRow), ch.slice(q.tickRow)] : [ch]).map(rowCh => h('div', { class: 'setupTicks' + (q.tickCol ? ' setupTicksCol' : '') }, ...rowCh.map(([k, t, tip]) => h('label', { class: 'setupTick' }, q.pics?.[k] ? (() => { const pic = h('span', { class: 'setupTickPic' }); pic.innerHTML = q.pics[k]; return pic; })() : '', h('span', {}, t), tip ? h('span', { class: 'muted setupTickTip' }, tip) : '',
             h('input', { type: 'checkbox', ...(on != null && String(on) === String(k) ? { checked: true } : {}), onchange: e => {
               if (e.target.checked) { a[q.id] = k; ticked.set(q.id, k); if (q.id === 'units') for (const x of SETUP_QUESTIONS) if (x.byUnits) a[x.id] = x.start(ctx, a); }
               else ticked.set(q.id, null);
@@ -17124,7 +17170,10 @@ async function setupInterview({ first = false } = {}) {
           body.append(pic, h('p', { class: 'setupProceed' }, h('button', { type: 'button', title: 'Go back to the parts and add or move one', onclick: () => go(back < 0 ? at - 1 : back) }, '↺ Redo'),
             ' ', h('b', {}, SETUP_WELCOME.proceed), ' ', h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶')));
         } else if (q.kind === 'info') {
-          // a page to read (the Interface Read Me and Plan): nothing to answer, Next ▶ goes on
+          // a page to read (the New to IoT Arduino dialogs and the Plan): nothing to answer, Next ▶ goes on. A New to IoT dialog has its
+          // words (q.readme) and 📖 Read Me, all the dialogs together in one page (OakBarn Brewery, 2026-11-29: "Make it a series of Dialogs
+          // rather than a read me. You can have the read me as a compilation of all the dialogs")
+          if (q.readme) body.append(iotBlocks(q.readme), h('p', {}, h('button', { type: 'button', title: 'All of these pages together, to read or print', onclick: iotReadMe }, '📖 Read Me (all the pages)')));
           body.append(h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶')));
         } else if (q.kind === 'yesno') {
           body.append(h('div', { class: 'setupPicks' }, ...[[true, 'Yes'], [false, 'No']].map(([k, t]) => h('button', { type: 'button', class: 'setupPick' + (a[q.id] === k ? ' cur' : ''), onclick: () => { a[q.id] = k; next(); } }, h('b', {}, t)))));
@@ -19223,6 +19272,7 @@ function renderDefaultTab(box) {
     ['_bde', '', 'boxend'],
     // the Interface step of the Setup Interview (Rule 2.75, 2026-11-28): its first question
     ['automation', 'How automated is your brewery?', 'sel', [['', '(not set)'], ...AUTOMATION_KINDS], false, false, { tip: 'No Automation, New to IoT Arduino, Know IoT Brewery not Wired or Brewery Wired. The Setup Interview asks it first in the Interface step, right after the Brewery.' }],
+    ['planKind', 'Plan: what kind of brewer', 'sel', [['', '(not set)'], ...PLAN_KINDS], false, false, { tip: 'The first Plan question of the Setup Interview: what kind of brewer you are and how much Automation you want.' }],
     ['interfaceCount', `How many Interfaces (${INTERFACES_MIN} to ${INTERFACES_MAX})`, 'num', null, false, false, { tip: 'The boards (such as an Arduino Mega, an ESP32 or a Raspberry Pi) you have, or plan to have. Not asked with No Automation.' }],
     // Brewer Level: "New Section of Brewery Vessels and with be questions not a DDLB": the same questions as the Setup Interview; the
     // Brewer Level is worked out from them (the line under them)

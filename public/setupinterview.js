@@ -485,9 +485,85 @@ export const SETUP_STEPS = ['Units', 'Brewer Type', 'Brewery', 'Interface', 'Oth
 // Automation skips the rest of the Interface Interview. [value, his words]
 export const AUTOMATION_KINDS = [['none', 'No Automation'], ['newiot', 'New to IoT Arduino'], ['knowiot', 'Know IoT Brewery not Wired'], ['wired', 'Brewery Wired']];
 // the answers that go on to more Interface questions (each its own branch, the questions still to come)
+// the Plan, page 1 (OakBarn Brewery, 2026-11-29, his picture "plan 1": "Only Click One Box"): what kind of brewer, and how much
+// Automation they want. His words (typo fixed: "wiried"); one Tick Box only. Saved as planKind (Default settings, New Build)
+export const PLAN_KINDS = [['novice', 'I am a novice brewer and do not want or need automation.'], ['noviceplan', 'I am a novice brewer but want to plan a better system.'],
+  ['aio', 'I am an All in One Brewer but do not need any Automation.'], ['aiolittle', 'I am an All in One Brewer and I want to add a little Automation.'],
+  ['biab', 'I am a BIAB Brewer and do not need any Automation.'], ['biablittle', 'I am a BIAB Brewer and want to add a little Automation.'],
+  ['grain', 'I am an All Grain Brewer but do not need any Automation.'], ['grainplan', 'I am an All Grain Brewer and want a Plan to Automate.'],
+  ['grainwired', 'I am an All Grain Brewer and my Brewery is wired for IoT.']];
 export const AUTOMATION_BRANCHES = AUTOMATION_KINDS.map(([k]) => k).filter(k => k !== 'none');
 // the branches (OakBarn Brewery, 2026-11-28): "New to IoT: Read Me File and then Plan File"; "Know IoT: Plan"; "Wired Brewery: How many
 // interfaces"; "all IoT get to how many interfaces eventually"; "Just wired gets to skip earlier interview"
+// ---- New to IoT Arduino: the Read Me (OakBarn Brewery, 2026-11-29, his "Introduction to Arduino" document: "Break this into dialogs
+// for a novice IoT part of the Setup Interview"). His words, typos fixed; { } in his document is an instruction (the electrical caveat
+// is Rule 6.20's warning). Each page is one dialog, short enough to fit the screen with no scroll. A page's body: a string is a
+// paragraph; { list } bullets; { table } a table (first row the heading); { code } a code box; { happy } his "Don't Worry, Be Happy!"
+// line in big words; { warn } the red electrical warning; { img } one of his pictures (his own art, made with Adobe Firefly), put where
+// its subject is first named (OakBarn Brewery, 2026-11-29: "insert these pictures when the first time the subject is mentioned and have
+// the daisy chain at the end"); wide: the Daisy Chain picture, drawn wider; { confused } an "I do not understand!" line with the
+// embarrassed smiley in front (Skynet's own drawing, help_pictures/iot/Embarrassed.svg; OakBarn Brewery, 2026-11-29: "thats a good one")
+export const IOT_DIALOGS = [
+  { head: 'Introduction to Arduino', body: [
+    { img: 'help_pictures/iot/Arduino_Board.jpg', alt: 'An Arduino board' },
+    'Arduino is an open-source electronics platform used to build interactive projects with simple hardware and code. An Arduino board reads inputs, such as buttons, sensors, or light levels, and controls outputs like LEDs, motors, displays, and speakers.',
+    { table: [['What you need', 'Purpose'], ['Arduino Uno or compatible board', 'Runs your program'], ['USB cable', 'Connects the board to a computer'], ['Arduino IDE', 'Software for writing and uploading code'],
+      ['Breadboard and jumper wires', 'Build temporary circuits'], ['LED and 220–330 Ω resistor', 'First output project'], ['Pushbutton or sensor', 'First input project']] },
+    'Core concepts',
+    { list: ['Sketch: An Arduino program.', 'Pin: A connection point on the board.', 'Digital input/output: Reads or writes HIGH / LOW values.', 'Analog input: Reads varying voltages, usually as values from 0 to 1023.',
+      'PWM output: Simulates variable output strength, useful for dimming LEDs or controlling motor speed.'] },
+    'Every sketch has two main functions:',
+    { code: 'void setup() {\n  // Runs once when the board starts\n}\nvoid loop() {\n  // Runs repeatedly\n}' }] },
+  { head: 'OK. You lost me!', body: [
+    { confused: 'I do not understand this at all!' }, { happy: 'Don’t Worry, Be Happy!' },
+    'All of the above are true but the Key points are the Core concepts. But that still is so much jargon.',
+    { list: ['Sketch: An Arduino program.'] },
+    { img: 'help_pictures/iot/Human_Machine.jpg', alt: 'Half man, half machine' },
+    'Skynet does this all in the background. It is the HMI (Human Machine Interface) that allows you to interact with an Arduino.',
+    { list: ['Pin: A connection point on the board.'] },
+    'Pins/Ports are words used almost interchangeably on an Arduino. On an Arduino board there are places where wires can be connected. These wires run to the physical things like your motorized valves, pumps, heating element, and thermometers (and any other hardware you can use with the Arduino). The Pins/Ports are quite a bit more complicated than this and we will get into some details later about wiring an Arduino and Pin/Port Assignments, but one thing to remember is that a Pin/Port can only control one thing or receive data. Once it is used, it cannot be reused.',
+    { happy: 'But Don’t Worry, Be Happy!' }, 'Skynet will not let you assign a Port to more than one piece of hardware. More on this later.'] },
+  { head: 'Digital input/output', body: [
+    { list: ['Digital input/output: Reads or writes HIGH / LOW values.'] },
+    'These are simply control Protocols. A protocol can be thought of as a method of doing something. Your phone has 2 protocols to connect to the internet: 1. Data 2. WiFi. How do you heat soup? 3 protocols off the top of my head: 1. Stove Top 2. Microwave 3. Oven.',
+    'Arduinos have 2 Protocols: 1. Active High 2. Active Low. What does that have to do with heating soup?',
+    'You could set up an Arduino to heat your soup (and Skynet could automate it). If you had a Hot Plate with Your Soup in a Bowl, and the Hot Plate was plugged into an Electrical Outlet that the Arduino controlled, you could command the Hot Plate to turn on.',
+    'There is a TRIGGER signal from the Arduino to the electrical outlet to turn on. That trigger comes in 2 Protocols:',
+    { list: ['Active High: a small voltage (3.3 or 5 VDC) trigger is sent when the Pin/Port is commanded On.',
+      'Active Low: there is no voltage on the Triggered device. Basically when off it is on. Who is on first? Basically when Active Low a small DC Voltage trigger is sent when the Pin/Port is off, and no voltage when On.'] },
+    'It is much easier to understand the Active High and I would suggest using that unless you delve deeper into the Arduino world later and want to use Active Low, which is available in Skynet.',
+    'This is a very simplistic explanation and it is more complex, but the general thought is here. We will get into wiring details later.'] },
+  { head: 'Analog input and PWM output', body: [
+    { list: ['Analog input: Reads varying voltages, usually as values from 0 to 1023.'] },
+    'An Analog Input is another protocol and generally used to read things like temperatures and other sensors. It can also do pseudo PWM as an output.',
+    { list: ['PWM output: Simulates variable output strength, useful for dimming LEDs or controlling motor speed.'] },
+    'In Brewing this can be useful for controlling a Proportional Motorized Valve.'] },
+  { head: 'OK. I am still totally confused!', body: [
+    { happy: 'Don’t Worry. Be Happy!' },
+    'In Skynet you are provided with a list of items that are available for purchase in the real world from many sources. You simply choose the type of device such as a One Wire Temperature Probe (likely listed as the Type You purchased), and Skynet will provide you with a list of available Appropriate Pins/Ports. Just think of it as buying a specific toy (like a One Wire Probe), then the seller presents you with the option to buy a battery. He only will give a choice of batteries that will work for that toy and not all battery types. The choice is easy.',
+    'Note: Maybe a bad example as a One Wire Probe does not have a battery! But if you knew that, you are further along than a total novice.'] },
+  { head: 'One limitation of Arduino Interfaces', body: [
+    'They have a set amount of Pins/Ports (GPIO).',
+    { table: [['Board', 'Digital GPIO', 'Analog inputs', 'PWM-capable pins', 'Logic level'], ['UNO R3 / UNO R4', '14', '6', '6', '5 V'], ['Nano (classic)', '14', '8', '6', '5 V'],
+      ['Nano Every', '14', '8', '5', '5 V'], ['Mega 2560', '54', '16', '15', '5 V'], ['Due', '54', '12', '12', '3.3 V'], ['Leonardo / Micro', '20', '12', '7', '5 V'],
+      ['Nano 33 BLE / BLE Sense', '14', '8', '14', '3.3 V'], ['Nano RP2040 Connect', '20', '8', '20*', '3.3 V'], ['GIGA R1 WiFi', '76*', '12', '12', '3.3 V']] },
+    '*Some pins have board-specific limitations.'] },
+  { head: 'Which board to get', body: [
+    { confused: 'I still do not understand!' }, { happy: 'Don’t Worry! Be Happy!' },
+    'Get a Mega 2560 as it has enough Pins/Ports to run a sophisticated Brewery and can easily grow as you grow in automation. Other lesser boards could work and the Mega could be overkill, but better to have too much rather than too little. And if you really grow, additional Boards can be attached.',
+    { img: 'help_pictures/iot/Brain.jpg', alt: 'The Brain' },
+    'Another board you might want is a Pi 4 or 5 or the “Brain”. The “Brain” can reside on a computer, but the “Brain” Pi is the way the program likes to eat. Having a Pi allows Skynet to work with Hydrometers like the Tilt or iSpindels (and others).'] },
+  { head: 'Your Plan, and a word on wiring', body: [
+    'But that brings up another quick thought for YOU! After reading this, you will be asked to complete a Plan interview. It basically asks YOU what you have now for YOUR brewery or future additional equipment or YOUR wish list.',
+    { img: 'help_pictures/iot/Pump_Outlet.jpg', alt: 'A pump plugged into a wall outlet' },
+    'And remember from above, wiring is more complex. As a general rule, the Arduino on its own does not have enough power to do anything other than send a small trigger signal. As an example, a Brew Pump uses normal 110 VAC power. It is simply plugged into a normal GFCI protected wall outlet.',
+    { warn: '⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.' },
+    { img: 'help_pictures/iot/SSR.jpg', alt: 'A Solid State Relay (SSR)' },
+    'A device like an SSR (Solid State Relay) is needed. You can read about them on the Web, but you need an AC Type (there are AC and DC Types) since the Pump is 110 volts AC power. The SSR acts as an automatic switch that turns on when it gets the Trigger Signal from Skynet (via the Arduino Interface) because YOU told the “Brain” to turn on the Pump (and with Skynet you can simply say Turn on the Pump with Siri, Google Home or Alexa as an option).'] },
+  { head: 'The Daisy Chain', body: [
+    { confused: 'I still do not understand!' }, { happy: 'Don’t Worry! Be Happy!' },
+    'The Good news is that you do not need to have much knowledge about an Arduino, its Pins/Ports, SSRs or how to program the Arduino IDE. Just have a Plan and a little primer on wiring a bit later.',
+    { img: 'help_pictures/Pump_Daisy_Chain.png', alt: 'The Daisy Chain: Brain, Arduino, SSR, Pump', wide: true }] }];
 // How many Interfaces: a whole number 1 to 9 (null: not a good one)
 export const INTERFACES_MIN = 1, INTERFACES_MAX = 9;
 export const interfaceCountOf = v => { const t = String(v ?? '').trim(), n = Number(t); return t !== '' && Number.isInteger(n) && n >= INTERFACES_MIN && n <= INTERFACES_MAX ? n : null; };
@@ -770,13 +846,16 @@ export const SETUP_QUESTIONS = [
     why: 'Tick the one that fits you. No Automation skips the rest of the Interface questions. Each of the others goes on to its own questions.',
     choices: AUTOMATION_KINDS, start: ctx => AUTOMATION_KINDS.some(([k]) => k === ctx.defaults?.automation) ? ctx.defaults.automation : '' },
   // New to IoT Arduino: the Read Me, then the Plan (pages to read: Next ▶ goes on)
-  { id: 'ifaceReadMe', step: 'Interface', kind: 'info', save: 'none', when: { automation: 'newiot' },
-    head: 'Read Me', ask: 'New to IoT and Arduino? Read this first.',
-    why: 'What an Interface (a board such as an Arduino) is, and what it does in your brewery. Next ▶ goes on to the Plan.' },
+  // (OakBarn Brewery, 2026-11-29: his Introduction to Arduino, one dialog per page, IOT_DIALOGS)
+  ...IOT_DIALOGS.map((pg, i) => ({ id: 'ifaceIot' + (i + 1), step: 'Interface', kind: 'info', save: 'none', when: { automation: 'newiot' },
+    head: `New to IoT Arduino ${i + 1} of ${IOT_DIALOGS.length}`, ask: pg.head, readme: pg.body,
+    why: i + 1 < IOT_DIALOGS.length ? 'Next ▶ goes on to the next one. 📖 Read Me shows all of them together.' : 'Next ▶ goes on to the Plan. 📖 Read Me shows all of them together.' })),
   // New to IoT Arduino and Know IoT Brewery not Wired: the Plan
-  { id: 'ifacePlan', step: 'Interface', kind: 'info', save: 'none', when: { automation: ['newiot', 'knowiot'] },
-    head: 'Plan', ask: 'Plan the Interfaces of your brewery.',
-    why: 'Which boards you need, and which parts of your brewery each one runs. Next ▶ goes on to How many Interfaces.' },
+  // Plan page 1 (OakBarn Brewery, 2026-11-29, his picture): one Tick Box per line, the box at the right of his words
+  { id: 'planKind', step: 'Interface', kind: 'pick', tick: true, tickCol: true, save: 'defaults', when: { automation: ['newiot', 'knowiot'] },
+    head: 'Plan', ask: 'Only Click One Box',
+    why: 'The one that fits you best. Your Plan is made from it.',
+    choices: PLAN_KINDS, start: ctx => PLAN_KINDS.some(([k]) => k === ctx.defaults?.planKind) ? ctx.defaults.planKind : '' },
   // every IoT answer gets here; Brewery Wired comes straight here
   { id: 'interfaceCount', step: 'Interface', kind: 'num', save: 'defaults', min: INTERFACES_MIN, max: INTERFACES_MAX, when: { automation: AUTOMATION_BRANCHES },
     head: 'How many Interfaces', ask: `How many Interfaces (boards) do you have, or plan to have? Type a number from ${INTERFACES_MIN} to ${INTERFACES_MAX}.`,

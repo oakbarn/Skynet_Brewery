@@ -6,6 +6,8 @@ Le bouton **Emergency Off** (arrêt d'urgence) est le bouton champignon rouge su
 
 **Laissez la souris dessus 2 secondes** et un grand bouton Emergency Off, de 400 pixels de large, apparaît dessous, pour qu'il soit facile à toucher. Un clic sur le grand fait exactement la même chose. Il disparaît quand la souris le quitte, ou avec Échap.
 
+**Toujours là.** Quand un dialogue est ouvert, Emergency Off et l'icône Sound restent par-dessus, à la même place, et marchent de la même façon. Le reste de la barre de menu attend derrière le dialogue.
+
 ## Ce qu'il fait {#what-it-does}
 
 Dans cet ordre :
