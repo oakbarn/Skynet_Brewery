@@ -6481,6 +6481,19 @@ on ☰ Menu > Recipe and **🧭 Recipe Interview** on the No Recipe Found pop-up
   number of its branch or a letter (E7a), and the row before it points to it.
 Help 249. **Both programs:** the BruControl Import's recipes are IMPORTed; nothing changes there.
 
+17.23 **Add at: a late extract gets its alert** (OakBarn Brewery, 2026-11-29, his extract brew day "NBBH Step by Step": "At 15 Min
+Remaining Add rest of Wheat Malt 3lbs Add Wheat DME"; on BeerSmith: "I do not think BeerSmith has a time to add something like Dry DME so
+it is more like an additive but does affect ABV ... If not, we need to add to our recipe side for a fermentable and amount to add"; then
+"OK we do it in Skynet for any Extract Recipe"; and the ground rule for this work: "it can only add to the standard process"). A late
+extract stays a **Fermentable** (it counts in the gravity, the ABV and the color; an Adjunct would not). Each Fermentable line of a Type
+added during the boil (Extract, Dry Extract, Sugar, Fruit, Juice; Rule 17.11's Levels decide which Types a Recipe offers) has an **Add
+at** box: minutes left in the boil, shown while **After Boil** is off. Empty = at the start of the boil, as before. A line with Add at
+joins the boil's drop groups like a Boil Adjunct: it shows on the Drops tab and gets its warning and drop alert from the hop alerts (Rule
+17.20); a group with no hop in it is called **Group N** instead of Hop Group N. Skynet_Field `skn_rcp_Fermentable_N_Add_At`. The Recipe
+Interview's "Minutes before the end" (Rule 17.22, E5 and A14) fills it. BeerXML 1.0 has only ADD_AFTER_BOIL for a fermentable, no time,
+so an IMPORT leaves it empty. Nothing in the standard Brew Process changes: the Boil's hop alerts already run every drop group. Help 99.
+**Both programs:** the BruControl Import has no Recipe fermentables; nothing changes there.
+
 ## 18. General Dialog Rules
 
 Fritz's **New General Dialog Rules** (2026-11-02, thread "Add the New General Dialog Rules"). His drawing of the layout is

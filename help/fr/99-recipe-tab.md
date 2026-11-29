@@ -106,7 +106,7 @@ Chaque ligne de l'onglet Hops a ses propres Skynet_Fields, N = le numéro de la 
 
 Par exemple `skn_rcp_Hop_1_Name` est le premier houblon. Une ligne que la recette n'a pas se lit comme vide (ou 0).
 
-Les onglets Grain et Fermentable marchent de la même façon : `skn_rcp_Grain_Count`, `skn_rcp_Grain_N_Name`, `_Amount`, `_Potential`, `_SRM`, `_PPG_SG`, et `skn_rcp_Fermentable_Count`, `skn_rcp_Fermentable_N_Name`, `_Type`, `_Amount`, `_Potential`, `_SRM`, `_PPG_SG`, `_After_Boil`.
+Les onglets Grain et Fermentable marchent de la même façon : `skn_rcp_Grain_Count`, `skn_rcp_Grain_N_Name`, `_Amount`, `_Potential`, `_SRM`, `_PPG_SG`, et `skn_rcp_Fermentable_Count`, `skn_rcp_Fermentable_N_Name`, `_Type`, `_Amount`, `_Potential`, `_SRM`, `_PPG_SG`, `_After_Boil`, `_Add_At`.
 
 L'onglet Yeast aussi : `skn_rcp_Yeast_Count`, `skn_rcp_Yeast_N_Name`, `_Form`, `_Amount`, `_Measurement` (Packs, g, oz ou ml), `_Attenuation`, `_Min_Temp`, `_Max_Temp`, `_Lab`, `_Product_ID`, `_Type`, `_Flocculation`, `_Starter`, `_Starter_Size`, `_Times_Cultured`, `_Mfg_Date`, `_Notes`. `skn_rcp_Yeast_Name` reste la première levure.
 
@@ -171,6 +171,7 @@ Les fermentescibles d'une recette sont répartis sur deux onglets. **Grain** con
 - La case **Grain Wt.** du Tab Recipe suit l'onglet Grain tout de suite : les grains et les fermentescibles de type Adjunct.
 - Chaque ligne tient sur une ligne, toutes les cases à la même hauteur.
 - **After Boil** (onglet Fermentable seulement) : un interrupteur, montré seulement pour les types qu'un brasseur ajoute pendant ou après l'ébullition (Extract, Dry Extract, Sugar, Fruit, Juice). Activé veut dire qu'il est ajouté après l'ébullition. Le grain n'est jamais ajouté après l'ébullition, donc l'onglet Grain n'en a pas.
+- **Add at** (onglet Fermentable seulement, les mêmes types, tant que After Boil est désactivé) : les minutes qui restent dans l'ébullition quand il est ajouté, pour un extrait ajouté tard (par exemple l'extrait sec à 15 minutes de la fin). Vide veut dire au début de l'ébullition. Une ligne avec Add at reçoit une alerte pendant l'ébullition, comme un houblon, et se montre dans l'onglet Drops. Un groupe sans houblon s'appelle **Group** au lieu de **Hop Group**. BeerXML n'a pas de temps pour un fermentescible, donc un IMPORT laisse Add at vide : tapez-le ici, ou répondez au « Minutes before the end » de la Recipe Interview.
 
 Chaque onglet montre son poids total. Un import fait venir chaque champ de grain (notes, protéines, humidité et le reste aussi), prêt pour plus tard.
 

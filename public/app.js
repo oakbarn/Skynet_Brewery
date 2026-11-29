@@ -22474,7 +22474,10 @@ function rcFerms(pane, rc, u, changed, grainTab) {
       rcBox('s', 'SRM', rcInput(f, 'color', { d: 1, ...c }), { field: F('SRM'), tip: 'The color' }),
       rcBox('c', pLabel, pp, { field: F('PPG_SG'), tip: `Gravity points: Potential x ${46.214} x pounds${grainTab || f.type === 'adjunct' ? ' x brewhouse efficiency' : ''} / gallons in the batch. They add up to the Expected Gravity on the Recipe tab` }));
     if (!grainTab && AFTER_BOIL_TYPES.includes(f.type)) line.append(h('div', { class: 'hopSw', 'data-field': F('After_Boil'), title: `Added after the boil (at flame out or in the fermenter)\nSkynet_Field ${F('After_Boil')}` },
-      h('b', {}, 'After Boil'), rcSwitch(!!f.addAfterBoil, on => { f.addAfterBoil = on; changed(); })));
+      h('b', {}, 'After Boil'), rcSwitch(!!f.addAfterBoil, on => { f.addAfterBoil = on; changed(); renderMenuPane(); })));
+    // Add at: minutes left in the boil, for a late extract (Rule 17.23); empty = at the start of the boil
+    if (!grainTab && AFTER_BOIL_TYPES.includes(f.type) && !f.addAfterBoil) line.append(rcBox('g', 'Add at', rcInput(f, 'lateMin', { d: 0, ...c }),
+      { unit: 'min left', field: F('Add_At'), tip: 'Minutes left in the boil when it goes in. Empty: at the start of the boil. It gets an alert, like a hop' }));
     if (op) line.append(h('button', { class: 'hopDel', onclick: del(f, n), title: `Delete ${what} ${n}` }, '🗑 Delete'));
     pane.append(line);
   });

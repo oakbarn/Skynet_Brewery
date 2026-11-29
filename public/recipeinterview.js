@@ -186,11 +186,13 @@ export function interviewRecipe(a, { metric = false, base = {}, ctx = {} } = {})
   const iv = {};
   const keep = (k, v) => { if (v !== null && v !== undefined && v !== '') iv[k] = v; };
   const ferms = [];
-  for (const x of rows('extracts')) { ferms.push({ name: x.name, type: x.form === 'dry extract' ? 'dry extract' : 'extract', kg: toMetric('wt', x.amt, metric), addAfterBoil: x.when === 'after' || x.when === 'fermenter' }); }
+  // "Minutes before the end" goes in the Fermentable's Add at box (Rule 17.23), so the Boil gives its alert
+  const lateOf = x => x.when === 'late' && num(x.min) !== null ? { lateMin: num(x.min) } : {};
+  for (const x of rows('extracts')) { ferms.push({ name: x.name, type: x.form === 'dry extract' ? 'dry extract' : 'extract', kg: toMetric('wt', x.amt, metric), addAfterBoil: x.when === 'after' || x.when === 'fermenter', ...lateOf(x) }); }
   for (const x of rows('sugars')) ferms.push({ name: x.name, type: 'sugar', kg: toMetric('wt', x.amt, metric) });
   for (const x of rows('steepGrains')) ferms.push({ name: x.name, type: 'grain', kg: toMetric('wt', x.amt, metric) });
   for (const x of rows('grains')) ferms.push({ name: x.name, type: 'grain', kg: toMetric('wt', x.amt, metric), color: num(x.color), yieldPct: num(x.yield) });
-  for (const x of rows('otherFerm')) ferms.push({ name: x.name, type: 'sugar', kg: toMetric('wt', x.amt, metric), addAfterBoil: x.when === 'after' || x.when === 'fermenter' });
+  for (const x of rows('otherFerm')) ferms.push({ name: x.name, type: 'sugar', kg: toMetric('wt', x.amt, metric), addAfterBoil: x.when === 'after' || x.when === 'fermenter', ...lateOf(x) });
   // when each fermentable goes in (NEW: no Recipe box yet for the minutes)
   const adds = [...rows('extracts'), ...rows('otherFerm')].filter(x => x.when).map(x => ({ name: x.name, when: x.when, min: x.when === 'late' ? num(x.min) : null }));
   if (adds.length) iv.fermentableAdditions = adds;

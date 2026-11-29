@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, interviewRecipe, toMetric, unitOf, OTHER_BREWS } from '../public/recipeinterview.js';
 import { cleanRecipe, cleanInterview } from '../lib/recipe.js';
+const app0 = () => fs.readFileSync('public/app.js', 'utf8');
 
 // the rows: unique numbers; every next points to a row (or done / import); his first question is the IMPORT one
 assert.equal(new Set(RECIPE_QUESTIONS.map(q => q.id)).size, RECIPE_QUESTIONS.length);
@@ -58,6 +59,26 @@ assert.equal(r.interview.abvPct, 5.1); assert.equal(r.interview.package, 'bottle
 const c = cleanRecipe(r);
 assert.deepEqual(c.interview, r.interview);
 assert.equal(cleanInterview({ 'bad key': 1 }), undefined);
+// a late extract (Rule 17.23, OakBarn Brewery 2026-11-29): "Minutes before the end" fills the Fermentable's Add at box, it survives the
+// Brain's cleaning, and the Boil gives it a drop alert with 15 minutes left (60 minute boil: 45 minutes in)
+assert.deepEqual(r.ingredients.fermentables.map(f => f.lateMin), [undefined, 15]);
+assert.deepEqual(c.ingredients.fermentables.map(f => f.lateMin), [null, 15]);
+{
+  const { hopSchedule, lateMinOf, FERMENTABLE_FIELDS } = await import('../public/recipecalc.js');
+  const sch = hopSchedule(c, {});
+  const g = sch.groups.find(x => x.min === 15);
+  assert.ok(g && /Wheat DME/.test(g.what) && g.phase === 'boil', 'the late DME is a 15 minute boil drop');
+  const drop = sch.alerts.find(a => a.at === 45 && a.kind === 'drop');
+  assert.ok(drop && /^Add Group \d+ now: .*Wheat DME/.test(drop.text), 'its alert says Group (no hop in it)');
+  assert.equal(lateMinOf({ type: 'dry extract', lateMin: 15, addAfterBoil: true }), null, 'After Boil on: no Add at');
+  assert.equal(lateMinOf({ type: 'grain', lateMin: 15 }), null, 'a grain has no Add at');
+  assert.equal(lateMinOf({ type: 'extract', lateMin: '' }), null, 'empty: at the start of the boil');
+  assert.ok(FERMENTABLE_FIELDS.some(([k]) => k === 'Add_At'), 'skn_rcp_Fermentable_N_Add_At');
+  // a hop in the same group keeps the Hop Group words
+  const both = hopSchedule({ ...c, ingredients: { ...c.ingredients, hops: [...c.ingredients.hops, { name: 'Saaz', kg: 0.01, alpha: 4, use: 'boil', time: 15 }] } }, {});
+  assert.ok(both.alerts.some(a => /^Add Hop Group \d+ now: .*Saaz.*Wheat DME|^Add Hop Group \d+ now: .*Wheat DME.*Saaz/.test(a.text)));
+}
+assert.match(app0(), /field: F\('Add_At'\)/, 'the Fermentable tab shows Add at');
 assert.equal(cleanRecipe({ name: 'x' }).interview, undefined);
 
 // a No Boil Can Kit: Boil 0, no Boil Profile, the water boiled and cooled for sanitation
