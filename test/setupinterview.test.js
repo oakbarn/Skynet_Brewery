@@ -433,7 +433,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   for (const [k] of m.FERMENTOR_TYPES) assert.ok(m.FERMENTOR_PICS[k], k + ': its picture');
   // "add a second row (I know this violates the rule but here it makes sense)": 8 on the first line, the rest on a second
   const ft = SETUP_QUESTIONS.find(q => q.id === 'f1Type');
-  assert.ok(asTicks(ft, ctx()) && ft.tickRow === 7 && ft.tickMax === 14);
+  assert.ok(asTicks(ft, ctx()) && ft.tickRow === 7);
   assert.ok(!m.FERMENTOR_TYPES.some(([k]) => k === 'other'), 'no Other: tick the one most like it');
   assert.match(fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), /q\.tickRow && ch\.length > q\.tickRow \? \[ch\.slice\(0, q\.tickRow\), ch\.slice\(q\.tickRow\)\]/);
   for (const v of ['1', '2', '3']) { const all = shownQuestions({ ...startAnswers(ctx()), vesselCount: v, fermentorCount: '1' }, ctx()).map(q => q.id);
@@ -486,7 +486,7 @@ console.log('setup interview: Interface step ok');
 // 2026-11-28: Bottom Heater (a heat of its own, one and two vessels); where the Internal Electric Element is (a part, only for that heat)
 { const m = await import('../public/setupinterview.js');
   assert.ok(m.VESSEL_HEATS.some(([k, w]) => k === 'bottom' && w === 'Bottom Heater') && m.MULTI_HEATS.some(([k]) => k === 'bottom'));
-  assert.ok(m.MULTI_HEATS.length <= 8, 'Tick Boxes: up to 8');
+  assert.ok(asTicks(SETUP_QUESTIONS.find(q => q.id === 'v1Heat'), ctx()), 'Tick Boxes: no limit (Rule 2.6, 2026-11-29)');
   const parts = SETUP_QUESTIONS.find(q => q.id === 'v1Parts');
   assert.ok(!choicesOf(parts, ctx(), { v1Heat: 'element' }).some(([k]) => k === 'element') && m.partsFor('element').some(([k]) => k === 'element'));      // the first element is placed under the Heat Tick Boxes
   assert.ok(!choicesOf(parts, ctx(), { v1Heat: 'bottom' }).some(([k]) => k === 'element') && !choicesOf(parts, ctx(), { v1Heat: 'gasburner' }).some(([k]) => k === 'element'));
@@ -521,10 +521,21 @@ console.log('setup interview: Bottom Heater and element place ok');
   for (const kind of Object.values(m.AIO_TEMPLATES)) for (const t of Object.values(kind)) {
     const j = JSON.parse(fs.readFileSync(new URL(`../templates/vessel/${t}.json`, import.meta.url)));
     assert.ok(j.ports?.outlet?.installed, t + ': an IP on its spigot outlet');
-    if (/Brewzilla/.test(t)) assert.ok(j.ports.outlet2?.installed && j.hoses?.some(x => x.port === 'outlet2' && x.qd), t + ': a QD on its Pump Out hose end'); }
+    if (/Brewzilla|Grainfather/.test(t)) assert.ok(j.ports.outlet2?.installed && j.hoses?.some(x => x.port === 'outlet2' && x.qd), t + ': a QD on its Pump Out hose end'); }
   for (const p of Object.values(m.AIO_PICS)) assert.ok(fs.existsSync(new URL(`../media/${p}`, import.meta.url)), p);
   assert.equal(breweryBuildOf({ vesselCount: '1', vesselHeat: 'aiomanual', vesselAio: 'grainfather' }).template, 'Kettle_Grainfather_Electric'); }
 console.log('setup interview: All in One Manual and Controllable ok');
+
+// 2026-11-29: The Brewery Construction Rap plays once at the first vessel's first page, only with sound on
+{ const m = await import('../public/setupinterview.js');
+  assert.ok(fs.existsSync(new URL(`../media/${m.BUILD_SONG}`, import.meta.url)), 'the song is in media');
+  for (const id of m.BUILD_SONG_AT) assert.ok(SETUP_QUESTIONS.some(q => q.id === id), id);
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /const buildSong = \(\) => \{ if \(sang \|\| !soundOn\) return; sang = true;/, 'once, and only with sound on');
+  assert.match(app, /if \(!done && BUILD_SONG_AT\.includes\(q\?\.id\)\) buildSong\(\);/);
+  assert.match(app, /const end = r => \{ if \(song\) freeAudio\(song\);/, 'Close stops it');
+  assert.ok(fs.readFileSync(new URL('../docs/Media_Licenses.csv', import.meta.url), 'utf8').includes('Skynet_Brewery_Construction_Rap.mp3')); }
+console.log('setup interview: Brewery Construction Rap ok');
 
 // 2026-11-28: IP Placements info before the parts, the IPs drawn after them with ↺ Redo (his picture)
 { const m = await import('../public/setupinterview.js');

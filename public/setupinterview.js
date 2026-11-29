@@ -68,6 +68,13 @@ export const VESSEL_HEATS = [['noboil', 'No Boil Brewer'], ['electricstove', 'El
   ['aiocontrol', 'All in One (Controllable)', 'Skynet runs it, like a BrewZilla Gen 4.1']];
 // the All in One kinds (one vessel only)
 export const AIO_HEATS = ['aiomanual', 'aiocontrol'];
+// a Tick Box list that grows (users add to it) is a Drop Down list past this many (Rule 2.6, case by case)
+export const GROW_TICK_MAX = 8;
+// OakBarn Brewery's song "The Brewery Construction Rap" (Treblo, 2026-11-29: "add this song to play once when you start to build the first
+// vessel in the setup interview"): it plays once, when the first vessel's first page shows (How is the vessel heated? for one vessel, How
+// is Vessel 1 heated? for more), only while the Sound icon is on (Rule 2.69)
+export const BUILD_SONG = 'sounds/Skynet/Songs/Skynet_Brewery_Construction_Rap.mp3';
+export const BUILD_SONG_AT = ['vesselHeat', 'v1Heat'];
 // what the end build adds for the way it is heated (2026-11-27: "on something like a Brewery Gas Burner it would add the burner and
 // ignition to the end build"); kept in the Brewery Build as `adds`
 export const BUILD_ADDS = { burner: 'Gas Burner', igniter: 'Burner Igniter', element: 'Heating Element', probe: 'Temperature Probe' };
@@ -425,7 +432,7 @@ export const FERMENTOR_ROWS = Array.from({ length: FERMENTORS_MAX }, (_, i) => {
     head = a => `Cold Side: Fermentor ${n} of ${fermentorCountOf(a?.fermentorCount) ?? n}`, typeId = `f${n}Type`, coolId = `f${n}Cool`;
   return [{ id: typeId, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head, pics: FERMENTOR_PICS,
       ask: `What kind of fermentor is Fermentor ${n}?`, why: 'Tick the one that is most like it.', choices: FERMENTOR_TYPES.map(([k, w]) => [k, w]),
-      tickMax: FERMENTOR_TYPES.length, tickRow: FERMENTOR_TYPE_ROW,
+      tickRow: FERMENTOR_TYPE_ROW,
       start: ctx => FERMENTOR_TYPES.some(([k]) => k === ctx.defaults?.[typeId]) ? ctx.defaults[typeId] : '' },
     { id: coolId, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head,
       ask: `How is Fermentor ${n} cooled?`, why: 'Tick the one that cools this fermentor, or Not Cooled. Only the ways that fit its kind are here.',
@@ -693,7 +700,7 @@ export const SETUP_QUESTIONS = [
   // "Still missing where on vessel"); it is the element of the vessel's parts
   { id: 'vesselHeat', step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when: { vesselCount: '1' }, place: { tick: 'element', parts: 'vesselParts', part: 'element' },
     ask: 'How is the vessel heated?', why: 'Tick the one that heats your vessel.',
-    tickMax: 10, tickRow: 5, choices: VESSEL_HEATS, start: ctx => VESSEL_HEATS.some(([k]) => k === ctx.defaults?.vesselHeat) ? ctx.defaults.vesselHeat : '' },
+    tickRow: 5, choices: VESSEL_HEATS, start: ctx => VESSEL_HEATS.some(([k]) => k === ctx.defaults?.vesselHeat) ? ctx.defaults.vesselHeat : '' },
   // one vessel on a stove, a hot plate, a Turkey Fryer or with no boil: pick a simple pot (Skynet draws each on its cook top)
   { id: 'vesselPot', step: 'Brewery', kind: 'potpick', save: 'defaults', ifSet: true, when: { vesselCount: '1', vesselHeat: SIMPLE_HEATS }, head: a => oneHeat(a).head,
     ask: 'Choose the pot that matches yours:', why: 'Click the picture of your pot, then Next ▶. Build it from parts asks where each part is.',
@@ -828,13 +835,13 @@ export const SETUP_QUESTIONS = [
     ask: a => `How much beer do you usually make, into the fermenter (${a.units === 'Metric' ? 'liters' : 'gallons'})?`,
     why: 'The Batch Size a new Recipe starts with. Skynet keeps it in liters inside and shows it in your Units.',
     start: (ctx, a) => { const l = ctx.defaults?.batchL ?? ctx.batchLDefault; return l == null ? '' : round2(a?.units === 'Metric' ? l : l / L_PER_GAL); } },
-  { id: 'mashProfile', step: 'Recipe Defaults', kind: 'pick', tick: true, save: 'defaults',
+  { id: 'mashProfile', step: 'Recipe Defaults', kind: 'pick', tick: true, tickMax: GROW_TICK_MAX, save: 'defaults',
     ask: 'Which Mash Profile does a new Recipe start with?',
     why: 'The mash steps (temperatures and times) of a new All Grain Recipe. ☰ Menu > Mash Profile adds and changes them.',
     show: a => GRAIN_TYPES.includes(a.brewerType),
     choices: ctx => ctx.mashProfiles || [],
     start: ctx => (ctx.mashProfiles || []).some(([k]) => k === (ctx.defaults?.mashProfile ?? ctx.mashDefault)) ? (ctx.defaults?.mashProfile ?? ctx.mashDefault) : '' },
-  { id: 'boilProfile', step: 'Recipe Defaults', kind: 'pick', tick: true, save: 'defaults',
+  { id: 'boilProfile', step: 'Recipe Defaults', kind: 'pick', tick: true, tickMax: GROW_TICK_MAX, save: 'defaults',
     ask: 'Which Boil Profile does a new Recipe start with?',
     why: 'How long the boil is, and its boil off. ☰ Menu > Boil Profile adds and changes them.',
     choices: ctx => ctx.boilProfiles || [],
@@ -843,7 +850,7 @@ export const SETUP_QUESTIONS = [
   // ---- 7 Help Language (OakBarn Brewery, 2026-11-27: his picture of the first screen moves it to the last step; not mandatory, it has
   // a Skip that keeps English)
   // the additional language (Panel Update 17, item 2: "But additional Language?"): the User Language too, once it is on this Brain (Rule 11.16)
-  { id: 'helpLang', step: 'Help Language', kind: 'pick', tick: true, save: 'browser',
+  { id: 'helpLang', step: 'Help Language', kind: 'pick', tick: true, tickMax: GROW_TICK_MAX, save: 'browser',
     ask: 'Which language for the Help?',
     why: 'The Help pages and the balloons can be English or French, or the User Language once one is on this Brain. The screens, buttons and labels stay English. It is kept in this browser; the ? Help window can change it any time.',
     more: ctx => ctx.helpLangs?.some(([k]) => k === 'user') ? '' : 'Another language: after the interview, an Admin adds one on the ? Help window > 🌐 Languages (Help by AI translation). It then shows here and on ☰ Menu.',
@@ -855,12 +862,13 @@ export const SETUP_QUESTIONS = [
 export const asDropdown = choices => (choices?.length || 0) > 6;
 // a Tick Box question (OakBarn Brewery, 2026-11-27: "Rebuild all the Interview Dialogs in Order After the Brewery interview using check
 // boxes if the choice is less than six instead of a DDLB if they can fit on a line. You can expand the label to up to 4 Lines for a check
-// Box if needed"): a row with tick, Yes/No or up to TICK_MAX (8) choices, is Tick Boxes; more is a Drop Down list
-export const TICK_MAX = 8;
+// Box if needed"): a row with tick is Tick Boxes
 export const tickChoices = (q, ctx, a) => q.kind === 'yesno' ? [[true, 'Yes'], [false, 'No']] : choicesOf(q, ctx, a);
-// (up to 8 Tick Boxes, OakBarn Brewery, 2026-11-27: "That will be a change that you can have up to 8 Tick Boxes"; Rule 2.6; a row
-// may set its own tickMax)
-export const asTicks = (q, ctx, a) => !!q.tick && tickChoices(q, ctx, a).length <= (q.tickMax ?? TICK_MAX);
+// no limit on Tick Boxes (OakBarn Brewery, 2026-11-29, Rule 2.6 changed: "Get rid of the limit on Tick Boxes. The One Click rule is
+// better. We do not want to exceed the screen or scroll, so that will be on a case by case basis"): a row with tick is always Tick
+// Boxes; a long list sets tickRow so its boxes go on two rows and fit the dialog. Case by case: a list that grows (Mash and Boil Profiles, Help languages: users add to them) sets tickMax, and past it is a Drop
+// Down list (GROW_TICK_MAX), so the page never goes past the screen
+export const asTicks = (q, ctx, a) => !!q.tick && (q.tickMax == null || tickChoices(q, ctx, a).length <= q.tickMax);
 // a new installation: no Skynet settings saved yet (and the Setup Interview not finished before)
 // (2026-11-27: every answer is saved as soon as it is given, so a first run left before steps 1 and 2 were answered has a green list
 // but no setupDone: the interview opens again)

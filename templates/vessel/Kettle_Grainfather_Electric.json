@@ -17,7 +17,19 @@
       "installed": true,
       "position": "Center Bottom",
       "fitting": "Valve_90"
+    },
+    "outlet2": {
+      "installed": true,
+      "position": "Grainfather Pump Out",
+      "label": "Pump out"
     }
   },
-  "notes": "A tall all-in-one electric kettle, Grainfather style: the element and pump are built in, so it only comes as an electric Template. Its recirculation arm runs up the right side and over the lid, and its outlet is at the bottom middle. Its own thermometer is inside and the panel can't read it, so there is no probe to pick."
+  "notes": "A tall all-in-one electric kettle, Grainfather style: the element and pump are built in, so it only comes as an electric Template. Its recirculation arm runs up the right side and over the lid, and its outlet is at the bottom middle. Its own thermometer is inside and the panel can't read it, so there is no probe to pick. Its pump out is on the right side of the recirculation arm, with a Pump Out Hose and a Quick Disconnect on its end (OakBarn Brewery, 2026-11-29: \"Grainfather like Brewzilla QD\").",
+  "hoses": [
+    {
+      "port": "outlet2",
+      "qd": true,
+      "label": "Pump Out Hose"
+    }
+  ]
 }

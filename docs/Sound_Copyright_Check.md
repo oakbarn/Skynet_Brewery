@@ -32,6 +32,7 @@ written one." This page is that list for **sounds** (pictures are checked in the
 | Skynet_Manifold_Rhyme_Voice.mp3 | Voice: the "connected to the valve" rhyme | OakBarn Brewery, made at Text2Speech.org | None | Same Text2Speech.org terms. The rhyme copies the pattern of the old song "Dem Bones" (1928, now public domain in the US) with new words, so no problem |
 | Find_The_File_Connecting.mp3 | Song, 76 s | OakBarn Brewery on Treblo | Low | Treblo's terms could not be read online today; OakBarn Brewery says Treblo says free to use |
 | Skynet_Outlet_to_Valve.mp3 | Song, 3 min 47 s | OakBarn Brewery on Treblo | Low | Its Media_Licenses.csv row wrongly said "voice clip"; fixed |
+| Skynet_Brewery_Construction_Rap.mp3 | **New 2026-11-29.** Song, 20 s | OakBarn Brewery on Treblo | Low | Same Treblo terms as the other two songs; plays once in the Setup Interview |
 | Skynet_Tower_Chime.mp3 | **New.** Tower clock chime, 22 s | Computer-made (tune from 1793, public domain) | None | Replaces chime_big_ben.wav |
 | Skynet_Drum_Roll_Rimshot.mp3 | **New.** Drum roll and cymbal, 5 s | Computer-made | None | Replaces drum_roll_rimshot.wav |
 | Skynet_Fanfare.mp3 | **New.** Short brass fanfare, 3.5 s | Computer-made, Skynet's own notes | None | Replaces fanfare3.wav |
