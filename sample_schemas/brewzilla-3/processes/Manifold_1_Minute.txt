@@ -1,0 +1,7 @@
+//Manifold_1_Minute
+// Use at YOUR own Risk! Follow Your Own Safety Guidelines. You are Responsible.
+//MIT License Granted for all Scripts and Configurations
+//Copyright © OakBarn Brewery 2026
+//The "Manifold 1 Minute" button on the Water Tab (OakBarn Brewery's switch sw_Set_MSV_1_Min in looper_scrAutoSwitch).
+//It starts the Fire Hose and Manifold Process, which knows this button by skn_Started_By (Rule 1.35), then it is done.
+start "utility_FireHose_Manifold_Supply_Water"

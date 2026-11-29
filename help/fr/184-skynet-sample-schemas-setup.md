@@ -8,7 +8,7 @@ Chaque **autre** Sample Schema (une brasserie toute faite) est ajouté **un à l
 - **À chaque mise à jour :** l'**Update Setup** (`Skynet_Brewer_Update_<date>.exe`) apporte les Sample Schemas ajoutés ou changés depuis le dernier Update Setup.
 - **Mac, Linux, Raspberry Pi ou à la main :** décompressez `Skynet_Sample_Schemas_<date>.zip` dans le dossier qui contient `BrewPanel` (utilisez `unzip -n`, qui ne remplace jamais un fichier), ou mettez-le à côté de l'installateur avant de le lancer. Il ajoute `BrewPanel/sample_schemas`.
 
-> **Il n'y en a encore aucun.** Les anciens exemples (deux cuves une pompe, et le jour de brassage BrewZilla) sont mis de côté le temps que chacun soit mis aux Règles Skynet actuelles. Le **Skynet Sample Schemas Setup** .exe à part n'existe plus : l'Update Setup et le Full Setup font son travail.
+> **Il y en a un pour l'instant : Brewzilla 3** (un Brewzilla de 65 L réglé à la main, avec le Water Tab de l'exemple à 3 cuves). L'autre ancien exemple (deux cuves une pompe) est mis de côté jusqu'à ce qu'il soit mis aux Règles Skynet actuelles. Le **Skynet Sample Schemas Setup** .exe à part n'existe plus : l'Update Setup et le Full Setup font son travail.
 
 **Vos propres Schemas ne sont jamais touchés.** Un Sample Schema ne sert qu'à faire un nouveau Schema : le choisir ajoute une copie qui est à vous. Donc quand Skynet corrige un exemple, la mise à jour remplace l'ancienne copie de cet exemple, et un Schema que vous en avez déjà fait reste exactement tel qu'il est. Il en va de même pour les Templates Skynet : chaque mise à jour apporte les plus récents, et vos propres Templates ne sont jamais touchés.
 

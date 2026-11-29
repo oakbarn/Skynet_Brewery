@@ -5094,6 +5094,16 @@ built with the first sample put in the Setup (it holds none yet). (thread "Move 
 last one, the Full Setup has them all. The Sample Schemas zip stays (Mac, Linux, Pi, by hand). *Replaced:* "a redone sample gets a
 new name" and "An update of the panel never touches `sample_schemas`": a changed Skynet sample now replaces its older copy (a Schema
 made from it is the user's own and is never touched).
+*2026-11-29:* the first extra sample, **Brewzilla 3** (`sample_schemas/brewzilla-3`; OakBarn Brewery, 2026-11-28: "new sample Schema.
+Brewzilla 3 No Automation everything manual"; "but add the Water Tab and associated from 3 vessel. Which is automated but still
+somewhat manual as you must click a valve or a button"). *Replaced:* "For now it holds no Schemas". Its Brew House has the 65 L
+Brewzilla set by hand (Rule 5.39: `Brewzilla_Controls`, `Brewzilla_Spigot`, `Brewzilla_Pump_Out`), no probe, element, pump or valve
+of Skynet's; the 3 Vessel sample's Brew Day widgets; and the 3 Vessel sample's Water Tab with its Brew House items (Water timers,
+Fire Hose and Manifold warnings, Water Override, Force floats, the Manifold and Firehose valve Clones, the Tap water tap and the drain
+IP) and its water Processes. Its own `BrewDay_Flow`: every Brewzilla setting is a pop-up with Done; Recipe Level 4 (All Grain)
+heats the strike water, doughs in, mashes each step, mashes out, lifts the basket and sparges; Levels 1 to 3 heat the water, steep,
+stir the extract in off the heat, then boil. The boil has the hop alerts; the Recipe Steps (Rule 17.24) are at the start and end of
+each major step. Help 83 and 184.
 
 9.14 **Official Skynet: the program on a Brain is checked on every start, and a change is reported** (OakBarn Brewery, 2026-11-12:
 "can we set something so that the skynet code on ones sent from Skynet Official updates cannot be modified once on a Brain?", "WE
@@ -7896,6 +7906,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 
 - 2026-11-28: Rule 2.75 changed: Match each Device to a Port: a list of every Device; ⚙ Set opens the Add Device dialog of a build and 💾 Save keeps it on the list. Help 248.
 - 2026-11-28: Rule 2.75 changed: 🔨 Save and Build all: a new Schema (default) or this one, the vessels left to right (◀ ▶), built by the button only, each Device as SAVED on the list. Help 248.
+- 2026-11-29: Rule 9.13 changed: the first extra Sample Schema, Brewzilla 3 (65 L Brewzilla set by hand, the 3 Vessel sample's Water Tab, its own manual Brew Day). Help 83, 184.
 - 2026-11-28: Rule 2.75 changed: running the Setup Interview again after ✔ Finish starts on the first question; Brewery and Interface are locked (⛔) until 🆕 Start a new Brewery Schema on the first Brewery page; the other steps stay live. Help 248.
 - 2026-11-28: Rule 2.75 changed: a page for each Interface opens the same Add Interface pop-up as a Schema; the Interface is kept in the answers and made when the brewery is built. Help 248.
 - 2026-11-28: Rule 2.75 changed: ⧉ Copy Vessel n on a vessel's first page copies a vessel before it (how heated, used for, parts, size), then its pages can be changed. Help 248.

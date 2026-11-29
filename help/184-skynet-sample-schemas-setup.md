@@ -8,7 +8,7 @@ Every **other** Sample Schema (a ready-made brewery) is added **one at a time**,
 - **Each update:** the **Update Setup** (`Skynet_Brewer_Update_<date>.exe`) brings the Sample Schemas added or changed since the last Update Setup.
 - **Mac, Linux, Raspberry Pi or by hand:** unzip `Skynet_Sample_Schemas_<date>.zip` into the folder that holds `BrewPanel` (use `unzip -n`, which never replaces a file), or put it next to the installer before you run it. It adds `BrewPanel/sample_schemas`.
 
-> **There are none yet.** The older samples (Two vessels, one pump, and the BrewZilla brew day) are set aside while each one is brought up to the current Skynet Rules. The separate **Skynet Sample Schemas Setup** .exe is gone: the Update and Full Setups do its job.
+> **There is one so far: Brewzilla 3** (a 65 L Brewzilla set by hand, with the Water Tab of the 3 Vessel sample). The other older sample (Two vessels, one pump) is set aside until it is brought up to the current Skynet Rules. The separate **Skynet Sample Schemas Setup** .exe is gone: the Update and Full Setups do its job.
 
 **Your own Schemas are never touched.** A Sample Schema is only used to make a new Schema: picking it adds a copy that is yours. So when Skynet fixes a sample, the update replaces the older copy of that sample, and a Schema you already made from it stays exactly as it is. The same goes for the Skynet Templates: each update brings the newest ones, and your own Templates are never touched.
 

@@ -1,0 +1,8 @@
+{
+  "order": 4,
+  "name": "Brewzilla 3",
+  "title": "Brewzilla 65 L Brewery",
+  "version": "Brewzilla_3_20261129T0300",
+  "description": "A 65 L Brewzilla all in one: no automation, everything set by hand. Skynet tells you what to set on the Brewzilla and waits for your Done. The Water Tab from the 3 Vessel sample is added: its Fire Hose and Manifold Supply valves are automated, started by a button.",
+  "needs": "Nothing for the Brewzilla. The Water Tab's two water valves are on an Arduino Mega (simulated until you switch it to real hardware on the Devices page)"
+}

@@ -1,11 +1,14 @@
 # Ajouter un Schema exemple {#add-a-sample-schema}
 
-La liste des Schemas (sur la Menu Bar, sur le Tab ☰ Menu > Schema et sur le Tab About) a en bas une section appelée **Add a Sample Schema**. Elle liste les brasseries exemples toutes prêtes fournies avec Skynet. Pour l'instant, il y en a une :
+La liste des Schemas (sur la Menu Bar, sur le Tab ☰ Menu > Schema et sur le Tab About) a en bas une section appelée **Add a Sample Schema**. Elle liste les brasseries exemples toutes prêtes fournies avec Skynet. Pour l'instant, il y en a deux :
 
 - **Three vessels, one pump** (trois cuves, une pompe ; c'est aussi le Schema avec lequel commence un nouveau panel)
+- **Brewzilla 3** : un Brewzilla tout-en-un de 65 L sans automatisation, tout se règle à la main. Skynet vous dit quoi
+  régler sur le Brewzilla (marche, consigne, chauffes, pompe) et attend votre **Done**. Il a aussi le **Water Tab** de
+  l'exemple à 3 cuves : ses deux vannes d'eau sont automatisées, mais vous les lancez quand même avec un bouton.
 
-Il est tenu à jour de chaque nouvelle Règle, c'est donc l'endroit où essayer les nouveautés. Les autres exemples (Two vessels, one pump et le
-jour de brassage BrewZilla) ont été mis de côté pour l'instant. Chacun revient, un à la fois, avec le prochain **Update Setup**, une fois
+L'exemple à 3 cuves est tenu à jour de chaque nouvelle Règle, c'est donc l'endroit où essayer les nouveautés. L'autre ancien
+exemple (Two vessels, one pump) a été mis de côté pour l'instant. Chacun revient, un à la fois, avec le prochain **Update Setup**, une fois
 mis à jour des Règles actuelles (voir [Les Sample Schemas Skynet](184-skynet-sample-schemas-setup)).
 Les exemples de ce Setup sont aussi listés ici, après l'exemple à 3 cuves. (Certains peuvent aussi revenir comme Schema Templates, voir
 [Nouveau Schema à partir d'un Skynet Template](157-schema-templates).)
