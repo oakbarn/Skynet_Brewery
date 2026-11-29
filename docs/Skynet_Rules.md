@@ -1972,7 +1972,20 @@ answers and changes nothing until **✔ Finish**.
   ⚙ Set opens the Add Device dialog of a build (`ivDeviceDialog` -> `newDeviceDialog`) with the interview's Interfaces, the Devices
   already saved on the list holding their Ports; its button is 💾 Save and nothing is added to a Schema: the Device is kept in
   `brewDefaults.devicePorts` (saved at once) and `breweryBuild.devices`. Add new Interface and Add new Tab are not offered from there.
-  The Build Tab (last step, to come) makes them.
+  The list shows each one as ✔ SAVED; Save and Build all (below) makes them.
+- **CHANGED 2026-11-28, 🔨 Save and Build all** (OakBarn Brewery: "we use the list to set the interface and port one at a time until
+  all are saved then we save and build all at the end"; "Once all are SAVED we move them to the Build Tab"; "For Vessels we need a left
+  to right order on how they will go on the Build Tab"; "After the Order is set move them to the Build Tab. But Move by Button not
+  automatic as User may want to change order before sending"; "New Schema would be the default when coming from the Setup
+  Interview"): the last Interface page (`buildAll`, kind `buildall`, shown when there are hot side vessels) asks A new Schema (most
+  common, the default, with its name) or Add to the Schema loaded now, and lists the vessels Left to right on the Build Tab with ◀ ▶
+  to move each one (`brewDefaults.buildAll` = { how, name, order }, `buildAllClean`). Only the 🔨 Save and Build all button builds,
+  and only when every Device of the list is SAVED: it saves the answers, makes the new Schema (`POST /ui/schemas`, empty) or uses this
+  one, adds the interview's Interfaces (an Interface ID already used stops it), then builds each vessel one at a time in that order
+  with the same 🔨 Build a Vessel as the Build Tab (`buildBrewery` -> `potBuild`, quiet), left to right, each Device of the list on
+  its IP with the Name, Label, Interface and Port it was SAVED with. A Device with no IP on a vessel (Gas Burner Valve, Igniter, a
+  fermentor's cooling and probe) goes on the 🔨 Build Tab under its vessel (a fermentor's to the right of the vessels). Edit layout is
+  left open on the Build Tab: pipe them, then Save or ✅ Finish Build ..., as for any build. Next ▶ goes on without building.
 - **CHANGED 2026-11-28, running it again after ✔ Finish** (OakBarn Brewery: "If I start the interview again after all answers are
   done, do not skip, but the Brewery and Interface fields do not enter, but on the first page allow to start a new Brewery Schema and
   start over in the Brewery and Interface section. Defaults and beyond always live"): ✔ Finish saves `brewDefaults.setupFinished`.
@@ -7882,6 +7895,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 ## Change log
 
 - 2026-11-28: Rule 2.75 changed: Match each Device to a Port: a list of every Device; ⚙ Set opens the Add Device dialog of a build and 💾 Save keeps it on the list. Help 248.
+- 2026-11-28: Rule 2.75 changed: 🔨 Save and Build all: a new Schema (default) or this one, the vessels left to right (◀ ▶), built by the button only, each Device as SAVED on the list. Help 248.
 - 2026-11-28: Rule 2.75 changed: running the Setup Interview again after ✔ Finish starts on the first question; Brewery and Interface are locked (⛔) until 🆕 Start a new Brewery Schema on the first Brewery page; the other steps stay live. Help 248.
 - 2026-11-28: Rule 2.75 changed: a page for each Interface opens the same Add Interface pop-up as a Schema; the Interface is kept in the answers and made when the brewery is built. Help 248.
 - 2026-11-28: Rule 2.75 changed: ⧉ Copy Vessel n on a vessel's first page copies a vessel before it (how heated, used for, parts, size), then its pages can be changed. Help 248.

@@ -35,7 +35,7 @@ import { CAL_KINDS, CAL_TYPES, calSummary, pairsFrom, pairsText, pwmVolts } from
 import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, cloneName, cloneNumber, widgetTypeId, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe } from './recipeinterview.js';
-import { SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, deviceList, devPortsClean, devPortWords, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG } from './setupinterview.js';
+import { SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, BUILD_HOWS, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -7552,7 +7552,8 @@ async function owInterview(dev, pick = false) {
   if (!w.pin || !owFreePins(w.dev).includes(String(w.pin))) throw new Error(`Pin ${w.pin || '(none)'} is not free on ${w.dev}: pick another pin`);
   const n = nextOneWireCircuit(d), c = { n, pin: String(w.pin), power: w.power === 'ext' ? 'ext' : 'board', bits: [10, 11, 12].includes(+w.bits) ? +w.bits : 12 };
   const list = (S.config.devices || []).map(x => x.name === d.name ? { ...x, oneWire: [...(Array.isArray(x.oneWire) ? x.oneWire : []), c], oneWireLast: n } : x);
-  await api('PUT', '/ui/layout', { devices: list }); S.config.devices = list;
+  if (!ivDevice) await api('PUT', '/ui/layout', { devices: list });      // the Setup Interview's ⚙ Set: kept on its Interface, not in a Schema
+  S.config.devices = list;
   toast(`${owCircuitText(w.dev, c)} made`);
   return { dev: w.dev, n };
 }
@@ -7875,13 +7876,70 @@ function reviewWire(iface, port, portName = 'Available Ports') {
     document.body.append(d); d.showModal(); ok.focus();
   });
 }
+// The Setup Interview's 🔨 Save and Build all (OakBarn Brewery, 2026-11-28: "we use the list to set the interface and port one at a time
+// until all are saved then we save and build all at the end"; "at the end of the build a new Schema or add to existing"; "Most common
+// build new Schema"): a new Schema (or this one), its Interfaces from the interview, then each hot side vessel built one at a time with
+// the same 🔨 Build a Vessel as the Build Tab (potBuild), each Device on its IP with the Name, Interface and Port saved on the list;
+// the Devices with no IP (a gas burner, an igniter, a fermentor's cooling and probe) go on the 🔨 Build Tab beside them. Edit layout is
+// left open on the Build Tab: Save (or ✅ Finish Build ...) as for any build.
+async function buildBrewery(a, how) {
+  if (!TPL) await loadTemplates();
+  const t = tplOf('vessel', POT_TEMPLATE); if (!t) throw new Error(`The Skynet Template ${POT_TEMPLATE} is missing`);
+  const ifs = ifacesOf(a), devs = devPortsClean(a.devicePorts, a), list = deviceList(a);
+  if (how?.how === 'new') {
+    const name = String(how.name ?? '').trim(); if (!name) throw new Error('Type a name for the new Schema');
+    await api('POST', '/ui/schemas', { name, empty: true });
+    await afterSchemaSwitch(`Schema "${name}" made and loaded`);
+  }
+  // the Interfaces (one with the same Name already in this Schema is used as it is)
+  const have = S.config.devices || [], add = ifs.filter(i => !have.some(d => d.name.toLowerCase() === i.name.toLowerCase()));
+  for (const i of add) if (i.id && have.some(d => String(d.id ?? '').toUpperCase() === i.id)) throw new Error(`Interface ID ${i.id} is already used in this Schema: change it on the Interface page of the Setup Interview`);
+  if (add.length) {
+    const devices = [...have, ...add.map(i => { const d = clone(i); if (d.connection === 'serial') delete d.host; else delete d.port; if (!d.port && !d.host && d.connection !== 'simulator') { d.realConnection = d.connection; d.connection = 'simulator'; } return d; })];
+    await api('PUT', '/ui/layout', { devices }); await load();
+  }
+  setEditing(true); if (!draft) throw new Error('Edit layout did not open: build from a computer, not a phone');
+  const tab = vbTabs()[0]?.[0]; if (!tab) throw new Error('This Schema has no Tab to build on');
+  const placed = new Set(), made = [], under = {};
+  let left = 40;      // each vessel to the right of the one before, in the order picked (left to right)
+  for (const tg of (how?.order?.length ? how.order : buildTargets(a))) {
+    const w = interviewPot(a, tg), pr = devs[`${tg}_probe`];
+    w.workspace = tab;
+    if (pr) { const k = tempKinds().find(([x]) => x === tempKey(pr)); if (k) w.probeType = k[1]; }
+    const bad = potProblems(w); if (bad.length) { toast(`${w.label}: ${bad.join(' ')}`, true, 9000); continue; }
+    if (!potBuild(t, w, true)) continue;
+    const g = sel?.kind === 'gfx' && draft.graphics.find(x => x.id === sel.id); if (!g) continue;
+    { const dx = left - (+g.x || 0); g.x = (+g.x || 0) + dx; shiftVesselParts(g, dx, 0); left += (+g.w || 200) + 120; }      // its IPs and fittings go with it
+    made.push(g.label || g.name); under[tg] = { x: +g.x || 0, y: (+g.y || 0) + (+g.h || 300) + 30, n: 0 };
+    const want = Object.entries(g.vbWant || {}).filter(([k, kind]) => POT_PORT_KINDS.includes(kind) && devs[`${tg}_${BUILD_SPOT_DEV[k]}`]);
+    if (!want.length) continue;
+    const o = {};
+    for (const [k, kind] of want) { const dv = devs[`${tg}_${BUILD_SPOT_DEV[k]}`]; o.vpIface ??= dv.device;
+      Object.assign(o, { [k + '_part']: kind, [k + '_ptk']: dv.type === 'temperature' ? tempKey(dv) : '', [k + '_pin']: dv.channel ?? '', [k + '_pidx']: dv.probeIndex ?? '' }); }
+    potPortsMake(g, o, want);
+    // each one as saved on the list: its Name, Label, Interface and Device Type
+    for (const [k] of want) { const dv = devs[`${tg}_${BUILD_SPOT_DEV[k]}`], e = vpEl(g, k, draft.elements); if (!e) continue;
+      for (const f of ['name', 'label', 'device', 'typeCode', 'hideName']) if (dv[f] !== undefined) e[f] = dv[f];
+      placed.add(`${tg}_${BUILD_SPOT_DEV[k]}`); }
+  }
+  // the Devices with no IP on a vessel: on the Build Tab, as saved on the list
+  for (const x of list) {
+    const dv = devs[x.id]; if (!dv || placed.has(x.id)) continue;
+    // under its own vessel (a gas burner valve, an igniter), side by side; a fermentor's Devices to the right of the vessels
+    const u = under[x.t] ??= { x: left, y: 60, n: 0 };
+    const e = clone(dv); e.workspace = tab; e.x = u.x + u.n * ((+e.w || 150) + 30); e.y = u.y; u.n++;
+    useTabProfile(e); keepOnBuild(e); stackNew(e); draft.elements.push(e); placed.add(x.id);
+  }
+  renderTabs(); renderWs();
+  toast(`Built on the 🔨 Build Tab: ${made.join(', ') || 'no vessels'}${placed.size ? ` and ${placed.size} Devices` : ''}. Pipe them, then Save (or ✅ Finish Build ...).`, false, 12000);
+}
 // The Setup Interview's ⚙ Set (OakBarn Brewery, 2026-11-28: "a list of non matched Devices and a button to set and bring up the same
 // Dialog but save only goes back to the list as saved"): the Add Device dialog of a build for one Device of the list. Its Interfaces are
 // the interview's (not in a Schema yet) and the Devices already saved on the list hold their Ports, so only free Ports are offered.
 // Nothing is added to a Schema: resolves with the Device as saved, or null.
-let ivDevice = false;
+let ivDevice = false, ivIfacesAfter = null;
 async function ivDeviceDialog(x, was, ifaces, others) {
-  let e = was ? clone(was) : null;
+  let e = was ? clone(was) : null; ivIfacesAfter = null;
   const title = `${x.owner}: ${x.words}`;
   if (!e) {
     if (x.kind === 'probe') {
@@ -7903,6 +7961,7 @@ async function ivDeviceDialog(x, was, ifaces, others) {
   try {
     const ok = await newDeviceDialog(e, x.kind === 'probe' ? 'Temp' : x.kind === 'element' ? 'H_Element' : x.kind === 'valve' ? 'Valve' : undefined, title);
     delete e._title;
+    ivIfacesAfter = clone(S.config.devices);      // a new 1-Wire circuit is on its Interface: the interview keeps it there
     return ok ? clone(e) : null;
   } finally { ivDevice = false; S.config.devices = keep.devices; S.config.elements = keep.elements; if (hadDraft) draft.elements = dk; else draft = null; }
 }
@@ -9066,7 +9125,7 @@ function potFromVb(v) {
 const POT_MV = { mballElbow: 'Images/Skynet/Valves/Manual_Ball_Valve_Front_Elbow_Closed.svg', bflyElbow: 'Images/Skynet/Valves/Manual_Butterfly_Valve_Front_Elbow_Closed.svg',
   mball: 'Images/Skynet/Valves/Manual_Ball_Valve_Front_Closed.svg', bfly: 'Images/Skynet/Valves/Manual_Butterfly_Valve_Front_Closed.svg' };
 const POT_MV_SIDE = 'Images/Skynet/Valves/Manual_Ball_Valve_Side_Closed.svg';      // the Sparge Return's shutoff, out the side
-function potBuild(t, w) {
+function potBuild(t, w, quiet = false) {      // quiet: the Setup Interview's Build all (no pop-ups after; it adds the Devices from its list)
   const keep = { graphics: clone(draft.graphics), elements: clone(draft.elements), workspaces: clone(draft.workspaces) }, keepWs = wsName;
   try {
     const taken = [...draft.graphics.map(x => x.name), ...draft.elements.map(e => e.name)].filter(Boolean).map(x => String(x).toLowerCase());
@@ -9108,8 +9167,8 @@ function potBuild(t, w) {
     for (const k of Object.keys(w.extraCaps || {})) if (w.extras?.[k]) potEndCap(g, 'x' + k);      // an Additional IP closed with an End Cap
     sel = { kind: 'gfx', id: g.id };
     renderTabs(); renderWs();
-    toast(`${g.label} is on the 🔨 Build Tab. Finish it with the Vessel Builder beside it.`, false, 8000);
-    setTimeout(async () => { await potFirstLook(w); potPortsDlg(g); }, 0);      // the first time: the vessel As Built first; then its Interface, Ports and Names (a second pop-up)
+    if (!quiet) toast(`${g.label} is on the 🔨 Build Tab. Finish it with the Vessel Builder beside it.`, false, 8000);
+    if (!quiet) setTimeout(async () => { await potFirstLook(w); potPortsDlg(g); }, 0);      // the first time: the vessel As Built first; then its Interface, Ports and Names (a second pop-up)
     return true;
   } catch (err) {
     Object.assign(draft, keep); wsName = keepWs; sel = null; renderTabs(); renderWs();
@@ -16975,6 +17034,31 @@ async function setupInterview({ first = false } = {}) {
           };
           body.append(h('p', { class: 'setupIfaceNow' + (set ? '' : ' muted') }, set ? ifaceWords(v) : 'Not set up yet.'),
             h('p', {}, h('button', { type: 'button', class: set ? '' : 'primary', title: 'Opens Add Interface, the same pop-up as in a Schema', onclick: () => open().catch(e => toast(e.message, true)) }, set ? `✎ Change Interface ${q.n}` : `➕ Add Interface ${q.n}`)));
+        } else if (q.kind === 'buildall') {
+          // 🔨 Save and Build all (OakBarn Brewery, 2026-11-28: "Once all are SAVED we move them to the Build Tab"): a new Schema (most
+          // common) or this one, then everything is built on the 🔨 Build Tab (buildBrewery)
+          const v = a[q.id] = buildAllClean(a[q.id], ctx, a), left = devicesLeft(a), nDev = deviceList(a).length;
+          const nameBox = h('input', { type: 'text', class: 'setupBuildName', value: v.name, title: 'The name of the new Schema', oninput: e => { v.name = e.target.value; } });
+          const howTicks = h('div', { class: 'setupTicks' }, ...BUILD_HOWS.map(([k, words]) => h('label', { class: 'setupTick' },
+            h('input', { type: 'radio', name: 'buildHow', value: k, ...(v.how === k ? { checked: true } : {}), onchange: () => { v.how = k; draw(); } }), ' ', words)));
+          const buildAll = guard(async () => {
+            if (left.length) return toast(`${left.length === 1 ? `${left[0].owner}: ${left[0].words} is` : `${left.length} Devices are`} not SAVED yet: ⚙ Set ${left.length === 1 ? 'it' : 'them'} on the Devices list first.`, true, 8000);
+            v.name = String(v.name ?? '').trim(); if (v.how === 'new' && !v.name) return toast('Type a name for the new Schema', true);
+            if (mustMissing(qs, answered).length) return setupPop('red', setupMustMsg(qs), [['OK', true]]);
+            answered.add(q.id); finishing = true; await save(); end('build');
+            try { await buildBrewery(a, v); } catch (err) { toast(err.message, true, 9000); }
+          });
+          body.append(howTicks, v.how === 'new' ? h('p', {}, h('label', {}, 'Name of the new Schema: ', nameBox)) : h('p', { class: 'muted' }, `Built on the 🔨 Build Tab of the Schema loaded now${S.schemas?.active?.name ? `: ${S.schemas.active.name}` : ''}.`),
+            // the vessels left to right, as they go on the Build Tab: ◀ and ▶ move one
+            h('p', {}, h('b', {}, 'Left to right on the Build Tab:')),
+            h('div', { class: 'setupOrder' }, ...v.order.map((t, i) => h('div', { class: 'setupOrderItem' },
+              h('button', { type: 'button', title: 'Move it one place to the left', ...(i ? {} : { disabled: true }), onclick: () => { [v.order[i - 1], v.order[i]] = [v.order[i], v.order[i - 1]]; draw(); } }, '◀'),
+              h('span', {}, `${i + 1}. ${targetLabel(a, t)}`),
+              h('button', { type: 'button', title: 'Move it one place to the right', ...(i < v.order.length - 1 ? {} : { disabled: true }), onclick: () => { [v.order[i + 1], v.order[i]] = [v.order[i], v.order[i + 1]]; draw(); } }, '▶')))),
+            h('ul', {}, h('li', {}, `Vessels, built one at a time: ${buildTargets(a).length}`), ...(nDev ? [h('li', {}, `Devices: ${nDev - left.length} of ${nDev} SAVED on the Devices list`)] : []),
+              ...(ifacesOf(a).length ? [h('li', {}, `Interfaces: ${ifacesOf(a).map(x => x.name).join(', ')}`)] : [])),
+            ...(left.length ? [h('p', { class: 'setupBuiltNote' }, `⚠ ${left.length} Devices not SAVED yet: ⚙ Set them on the Devices list first.`)] : []),
+            h('p', {}, h('button', { type: 'button', class: 'primary setupBuildAll', title: 'Save the answers, then build every vessel and Device on the Build Tab', onclick: buildAll }, '🔨 Save and Build all')));
         } else if (q.kind === 'devports') {
           // every Device matched to a Port, one at a time (OakBarn Brewery, 2026-11-28: "a list of non matched Devices and a button to set
           // and bring up the same Dialog but save only goes back to the list as saved so you can do the next one"): ⚙ Set opens the Add
@@ -16983,7 +17067,9 @@ async function setupInterview({ first = false } = {}) {
           const set = async x => {
             const e = await ivDeviceDialog(x, v[x.id], ifacesOf(a), Object.entries(v).filter(([id]) => id !== x.id).map(([, d]) => d));
             // kept at once (not only on Next), so a Device saved here stays saved even if the interview is shut
-            if (e) { v[x.id] = e; saving = saving.then(async () => { const bd = { ...(S.config.brewDefaults || {}), devicePorts: devPortsClean(v, a) };
+            // a 1-Wire circuit made in it goes on that Interface's answer
+            for (const d of ivIfacesAfter || []) for (const i of IFACE_NUMS) if (a[`iface${i}`]?.name === d.name && d.oneWire) Object.assign(a[`iface${i}`], { oneWire: d.oneWire, oneWireLast: d.oneWireLast });
+            if (e) { v[x.id] = e; saving = saving.then(async () => { const bd = { ...(S.config.brewDefaults || {}), devicePorts: devPortsClean(v, a), ...Object.fromEntries(IFACE_NUMS.filter(i => a[`iface${i}`]).map(i => [`iface${i}`, ifaceClean(a[`iface${i}`])])) };
               await api('PUT', '/ui/settings', { brewDefaults: bd }); S.config.brewDefaults = bd; ctx.defaults = bd; }).catch(err => toast('Setup Interview: the Device was not saved: ' + err.message, true));
               toast(`Saved: ${e.name}`); }
             draw();
@@ -16991,7 +17077,7 @@ async function setupInterview({ first = false } = {}) {
           const saved = list.filter(x => v[x.id]).length;
           body.append(h('p', { class: 'setupDevCount' }, `${saved} of ${list.length} saved`),
             h('table', { class: 'setupDevList' }, h('tbody', {}, ...list.map(x => h('tr', { class: v[x.id] ? 'setupDevSaved' : '' },
-              h('td', {}, x.owner), h('td', {}, x.words), h('td', {}, v[x.id] ? '✔ Saved: ' + devPortWords(v[x.id]) : 'Not set yet'),
+              h('td', {}, x.owner), h('td', {}, x.words), h('td', {}, v[x.id] ? '✔ SAVED: ' + devPortWords(v[x.id]) : 'Not set yet'),
               h('td', {}, h('button', { type: 'button', class: v[x.id] ? '' : 'primary', title: 'Opens the same Add Device pop-up as a build; Save brings it back to this list', onclick: () => set(x).catch(err => toast(err.message, true)) }, v[x.id] ? '✎ Change' : '⚙ Set')))))));
         } else if (q.kind === 'size') {
           // the size of the vessel: a box for each, its unit beside it, and the Volume Skynet works out from Diameter and Height
