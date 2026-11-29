@@ -15,8 +15,9 @@ const list = listSamples(SAMPLES);
 assert.deepEqual(list.map(s => s.id), ['three-vessel-one-pump']);
 
 // Rule 9.13: the extra Sample Schemas (sample_schemas/, from the Sample Schemas Setup) are listed after the panel's own, and a name
-// the panel already has wins. The repo's sample_schemas/ holds no Schemas yet, only its ReadMe.
-assert.deepEqual(listSamples([SAMPLES, path.join(ROOT, 'sample_schemas')]).map(s => s.id), ['three-vessel-one-pump']);
+// the panel already has wins. The repo's sample_schemas/ holds the Brewzilla 3 sample (OakBarn Brewery, 2026-11-28: "Brewzilla 3 No
+// Automation everything manual but add the Water Tab and associated from 3 vessel") and its ReadMe.
+assert.deepEqual(listSamples([SAMPLES, path.join(ROOT, 'sample_schemas')]).map(s => s.id), ['three-vessel-one-pump', 'brewzilla-3']);
 assert.ok(fs.existsSync(path.join(ROOT, 'sample_schemas', 'ReadMe.txt')));
 {
   const extra = fs.mkdtempSync(path.join(os.tmpdir(), 'bpx'));
@@ -98,10 +99,11 @@ for (const sm of list) {
 
 // ---- run each brew day, fast
 const OLD_NAMES = { testing: 'sw_Status_Testing', advance: 'sw_Advance_BrewStatus', alarms: ['alm_Hops', 'alm_Step', 'alm_Warning'] };
-const NAMES = { 'three-vessel-one-pump': { testing: 'wgt_SW_Testing_BH', advance: 'wgt_SW_Advance_BH', alarms: ['wgt_ALM_Step~alarm_BH', 'wgt_ALM_Warning_BH'] } };
+const SKYNET_NAMES = { testing: 'wgt_SW_Testing_BH', advance: 'wgt_SW_Advance_BH', alarms: ['wgt_ALM_Step~alarm_BH', 'wgt_ALM_Warning_BH'] };
+const NAMES = { 'three-vessel-one-pump': SKYNET_NAMES, 'brewzilla-3': SKYNET_NAMES };
 async function brewDay(id, tweak) {
   const { store, engine, hw } = scratch();
-  loadSample(SAMPLES, id, { store, engine, hw });
+  loadSample([SAMPLES, path.join(ROOT, 'sample_schemas')], id, { store, engine, hw });
   const control = new Control(store); control.start();
   const alerts = [], hops = new HopAlerts({ store, send: a => alerts.push(a), recipe: () => store.config.recipe ?? null });
   engine.onRecipe = (cmd, args) => cmd === 'start' ? hops.start(args[0], 'test', args[1]) : cmd === 'stop' ? (hops.stop(), 'stopped') : '';
@@ -111,7 +113,7 @@ async function brewDay(id, tweak) {
   // the Three Vessel sample has the Skynet names (Rule 3.14, Fritz 2026-11-08: "bring anything on 3 Vessel up to latest standard")
   const n = NAMES[id] ?? OLD_NAMES;
   store.setProp(n.testing, 'state', true);
-  const seen = [], labels = [];
+  const seen = [], labels = [], asked = [];
   const brewer = setInterval(() => {                       // clicks whatever the panel asks for
     const st = store.getProp('gblV_Brew_Status', 'value');
     if (!seen.includes(st)) seen.push(st);
@@ -119,7 +121,9 @@ async function brewDay(id, tweak) {
     if (store.getProp(n.advance, 'visibility') === 'visible' && !store.getProp(n.advance, 'state')) store.setProp(n.advance, 'state', true, 'ui');
     for (const a of n.alarms) if (store.getProp(a, 'active')) store.setProp(a, 'active', false, 'ui');
     // and turns the Manual Butterfly Valves by hand when asked (OakBarn Brewery, 2026-11-26: the vessels' Low Center Outlets)
-    for (const v of engine.valveAsks.values()) if (!!store.getProp(v.name, 'state') !== v.open) store.setProp(v.name, 'state', v.open, 'ui');
+    for (const v of engine.valveAsks.values()) if (!v.ask && !!store.getProp(v.name, 'state') !== v.open) store.setProp(v.name, 'state', v.open, 'ui');
+    // and presses Done on a pop-up that asks for something done by hand (the Brewzilla's set point, heaters, pump, screen: Rule 5.39)
+    for (const v of engine.valveAsks.values()) if (v.ask && !v.done) { asked.push(v.label); v.done = true; }
   }, 120);
   engine.start('BrewDay_Flow', 'user');
   const t0 = Date.now();
@@ -133,7 +137,7 @@ async function brewDay(id, tweak) {
   hops.stop();
   seen.push(999);
   control.stop(); engine.stopAll(); hw.stop(); clearTimeout(store._persistTimer);
-  return { seen, labels, alerts, secs: (Date.now() - t0) / 1000 };
+  return { seen, labels, alerts, asked, secs: (Date.now() - t0) / 1000 };
 }
 const hop = (name, use, time, extra = {}) => ({ name, kg: 0.028, alpha: 8, use, time, ...extra });
 const fast = store => {   // short recipe (the Skynet Recipe, read as skn_rcp_ values); heaters very quick
@@ -154,6 +158,25 @@ for (const id of ['three-vessel-one-pump']) {
   for (const h of ['Centennial', 'Citra', 'Mosaic', 'Amarillo']) assert.match(drops, new RegExp(h), `${id}: no drop alert for ${h} (${drops})`);
   assert.ok(drops.indexOf('Centennial') < drops.indexOf('Citra') && drops.indexOf('Citra') < drops.indexOf('Mosaic'), `${id}: drops in boil order (${drops})`);
   console.log(`${id}: brew day ran in ${r.secs.toFixed(1)} s through ${r.seen.length} steps`);
+}
+// ---- Brewzilla 3 (OakBarn Brewery, 2026-11-28: "Brewzilla 3 No Automation everything manual but add the Water Tab and associated from
+// 3 vessel"): every Brewzilla setting is a pop-up with Done; All Grain mashes in the basket, an extract brew goes straight to the boil
+{ const c = JSON.parse(fs.readFileSync(path.join(ROOT, 'sample_schemas', 'brewzilla-3', 'config.json'), 'utf8'));
+  assert.deepEqual(c.workspaces.map(w => w.name), ['Brew House', 'Reporting', 'Water'], 'the Water Tab of the 3 Vessel sample');
+  assert.ok(c.elements.some(e => e.name === 'Brewzilla_Controls' && e.appliance === 'brewzilla65'), 'the 65 L Brewzilla, set by hand');
+  assert.ok(!c.elements.some(e => e.type === 'temperature' || e.subtype === 'element' || e.subtype === 'pump'), 'no automation on the Brewzilla');
+  for (const n of ['BM_31_DO@Valve_E_Firehose~Valve_WA', 'BM_33_DO@Valve_E_Manifold~Valve_WA']) assert.ok(c.elements.some(e => e.name === n), `the Water Tab valve ${n}`); }
+const extract = store => { fast(store); Object.assign(store.config.recipe, { name: 'Sample Hefeweizen', type: 'Extract', mash: { steps: [{ name: 'Mash In', tempC: 66.7, min: 60 }] } }); };
+for (const [kind, tweak, must] of [['All Grain', fast, [100, 102, 104, 150, 230, 300, 400, 480, 500, 600, 602, 604, 700, 702, 999]], ['Extract', extract, [100, 102, 320, 322, 400, 480, 500, 600, 999]]]) {
+  const r = await brewDay('brewzilla-3', tweak);
+  for (const st of must) assert.ok(r.seen.includes(st), `brewzilla-3 ${kind}: never reached step ${st} (${r.seen})`);
+  if (kind === 'Extract') assert.ok(!r.seen.includes(150), 'an extract brew has no dough in');
+  assert.ok(r.asked.some(t => /Set the Brewzilla 65 L temperature set point/.test(t)), `brewzilla-3 ${kind}: the set point pop-up (${r.asked})`);
+  assert.ok(r.asked.some(t => /Heater 1 switch ON/.test(t)), `brewzilla-3 ${kind}: the heater pop-up`);
+  assert.ok(r.labels.includes('Boiling'), `brewzilla-3 ${kind}: Step timer said Boiling`);
+  const drops = r.alerts.filter(a => a.kind === 'drop').map(a => a.text).join(' | ');
+  for (const h of ['Centennial', 'Citra', 'Mosaic']) assert.match(drops, new RegExp(h), `brewzilla-3 ${kind}: no drop alert for ${h}`);
+  console.log(`brewzilla-3 ${kind}: brew day ran in ${r.secs.toFixed(1)} s through ${r.seen.length} steps, ${r.asked.length} pop-ups`);
 }
 console.log('samples tests passed');
 process.exit(0);
