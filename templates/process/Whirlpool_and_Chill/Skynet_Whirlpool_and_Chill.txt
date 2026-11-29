@@ -3,6 +3,8 @@
 //About: Start the whirlpool, then chill while it spins. With Whirlpool hops in the Recipe the chill stops at each Hop Stand that has hops (High, Middle, Low), the cooling water goes off for that stand's time, then the chill finishes. Whirlpool hops marked Hop Rocket go in the Hop Infuser, with the wort running through it. The trub settles at the end. Use this or Chill.
 //MIT License Granted for all Scripts and Configurations
 //Copyright © OakBarn Brewery 2026
+// the Recipe's own extra steps for this step, if it has any (Rule 17.24)
+recipe_steps "Whirlpool and Chill", "start"
 step "Whirlpool"
 ask "Hook up the chiller. Press Done when it is on."
 @if Whirlpool_Pump
@@ -141,3 +143,4 @@ if skn_rcp_Hop_Infuser == true
 @end
 endif
 print "Wort chilled to " + skn_rcp_Ferment_Temp + skn_rcp_Temp_Units
+recipe_steps "Whirlpool and Chill", "end"

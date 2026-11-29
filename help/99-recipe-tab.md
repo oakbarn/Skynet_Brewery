@@ -106,7 +106,7 @@ Each line on the Hops tab has its own Skynet_Fields, N = the line number (1, 2, 
 
 For example `skn_rcp_Hop_1_Name` is the first hop. A line the Recipe does not have reads as empty (or 0).
 
-The Grain and Fermentable tabs work the same way: `skn_rcp_Grain_Count`, `skn_rcp_Grain_N_Name`, `_Amount`, `_Potential`, `_SRM`, `_PPG_SG`, and `skn_rcp_Fermentable_Count`, `skn_rcp_Fermentable_N_Name`, `_Type`, `_Amount`, `_Potential`, `_SRM`, `_PPG_SG`, `_After_Boil`.
+The Grain and Fermentable tabs work the same way: `skn_rcp_Grain_Count`, `skn_rcp_Grain_N_Name`, `_Amount`, `_Potential`, `_SRM`, `_PPG_SG`, and `skn_rcp_Fermentable_Count`, `skn_rcp_Fermentable_N_Name`, `_Type`, `_Amount`, `_Potential`, `_SRM`, `_PPG_SG`, `_After_Boil`, `_Add_At`.
 
 The Yeast tab too: `skn_rcp_Yeast_Count`, `skn_rcp_Yeast_N_Name`, `_Form`, `_Amount`, `_Measurement` (Packs, g, oz or ml), `_Attenuation`, `_Min_Temp`, `_Max_Temp`, `_Lab`, `_Product_ID`, `_Type`, `_Flocculation`, `_Starter`, `_Starter_Size`, `_Times_Cultured`, `_Mfg_Date`, `_Notes`. `skn_rcp_Yeast_Name` is still the first yeast.
 
@@ -123,6 +123,7 @@ The buttons under the boxes open the Daughter Tabs. **◀ Back to the Recipe tab
 - **Adjuncts**: add, edit or delete adjuncts such as Whirlfloc, yeast nutrient or gypsum (BeerSmith calls them Misc).
 - **Waters**: the Water Profile.
 - **MASH**: the Mash and Sparge Profile.
+- **Recipe Steps**: this Recipe's own extra steps (see **The Recipe Steps tab**).
 
 Every Daughter Tab button is the same size.
 
@@ -171,6 +172,7 @@ A recipe's fermentables are split over two tabs. **Grain** holds the ones of Typ
 - The **Grain Wt.** box on the Recipe tab follows the Grain tab at once: the grains and the Adjunct type fermentables.
 - Each line is on one line, every box the same height.
 - **After Boil** (Fermentable tab only): a switch, shown only for the Types a brewer adds during or after the boil (Extract, Dry Extract, Sugar, Fruit, Juice). On means it goes in after the boil. Grain is never added after the boil, so the Grain tab has none.
+- **Add at** (Fermentable tab only, the same Types, while After Boil is off): the minutes left in the boil when it goes in, for an extract added late (for example the dry extract with 15 minutes left). Empty means at the start of the boil. A line with Add at gets an alert during the boil, like a hop, and shows on the Drops tab. A group with no hop in it is called **Group** instead of **Hop Group**. BeerXML has no time for a fermentable, so an IMPORT leaves Add at empty: type it here, or answer the Recipe Interview's "Minutes before the end".
 
 Each tab shows its total weight. An import brings every grain field in (notes, protein, moisture and the rest too), ready for later.
 
@@ -193,6 +195,16 @@ Whirlfloc, yeast nutrient, gypsum, spices: what BeerSmith and BeerXML call Misc.
 - **Time** and **Time Unit** (min, hr, day, week). For a Boil adjunct the box says **Boil Min**: minutes left in the boil when it goes in. A Boil adjunct gets a warning and a drop alert like a hop (the Drops tab).
 
 The dropdowns are select only, with the BeerXML lists. Flaked grains and other adjuncts that add sugar are on the Fermentable tab, so they count in the Expected Gravity. Skynet_Fields: `skn_rcp_Adjunct_Count`, `skn_rcp_Adjunct_N_Name`, `_Amount`, `_Measurement`, `_Type`, `_Use`, `_Time`, `_Time_Unit`.
+
+## The Recipe Steps tab
+
+Extra steps this Recipe needs that the Brew Day does not have, case by case (Skynet Rule 17.24). The Brew Day itself never changes: Skynet only adds these steps to it. One line for each, with no limit. **Step +** puts a new line at the bottom; **Delete** takes one away.
+
+- **Step N**: what to do, in your own words.
+- **In**: the step of the Brew Day it belongs to (PreBrew, Heat Strike, Strike, Mash, Boil, Whirlpool and Chill, Chill, Transfer to Fermentor, Ferment, Clean).
+- **When**: **At the start** or **At the end** of that step: a pop-up with Done shows it then, and the Brew Day waits for Done. For a Boil step, **Minutes left in the boil** too: then it is a boil alert, like a hop, and it shows on the Drops tab.
+
+For example, on an All In One: Boil, minutes left 45, "Run the wort through the hose to sanitize it". A line with no words shows nothing. The Recipe Interview's last page fills this tab too.
 
 ## The MASH tab
 

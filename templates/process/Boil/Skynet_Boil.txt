@@ -3,6 +3,8 @@
 //About: Pre-boil gravity, up to the boil and the hot break, then the boil timer for the Recipe's boil time (hop alerts run on it), with the chiller sanitized near the end.
 //MIT License Granted for all Scripts and Configurations
 //Copyright © OakBarn Brewery 2026
+// the Recipe's own extra steps for this step, if it has any (Rule 17.24)
+recipe_steps "Boil", "start"
 step "Pre-boil gravity"
 ask "Take a pre-boil gravity reading of the wort in the kettle and write it down. Press Done when you have it."
 step "Up to the boil"
@@ -37,3 +39,4 @@ step "Flame out"
 ask "Turn the boil kettle heat off. Press Done when it is off."
 @end
 print "Boil done"
+recipe_steps "Boil", "end"

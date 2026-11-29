@@ -106,7 +106,7 @@ Chaque ligne de l'onglet Hops a ses propres Skynet_Fields, N = le numéro de la 
 
 Par exemple `skn_rcp_Hop_1_Name` est le premier houblon. Une ligne que la recette n'a pas se lit comme vide (ou 0).
 
-Les onglets Grain et Fermentable marchent de la même façon : `skn_rcp_Grain_Count`, `skn_rcp_Grain_N_Name`, `_Amount`, `_Potential`, `_SRM`, `_PPG_SG`, et `skn_rcp_Fermentable_Count`, `skn_rcp_Fermentable_N_Name`, `_Type`, `_Amount`, `_Potential`, `_SRM`, `_PPG_SG`, `_After_Boil`.
+Les onglets Grain et Fermentable marchent de la même façon : `skn_rcp_Grain_Count`, `skn_rcp_Grain_N_Name`, `_Amount`, `_Potential`, `_SRM`, `_PPG_SG`, et `skn_rcp_Fermentable_Count`, `skn_rcp_Fermentable_N_Name`, `_Type`, `_Amount`, `_Potential`, `_SRM`, `_PPG_SG`, `_After_Boil`, `_Add_At`.
 
 L'onglet Yeast aussi : `skn_rcp_Yeast_Count`, `skn_rcp_Yeast_N_Name`, `_Form`, `_Amount`, `_Measurement` (Packs, g, oz ou ml), `_Attenuation`, `_Min_Temp`, `_Max_Temp`, `_Lab`, `_Product_ID`, `_Type`, `_Flocculation`, `_Starter`, `_Starter_Size`, `_Times_Cultured`, `_Mfg_Date`, `_Notes`. `skn_rcp_Yeast_Name` reste la première levure.
 
@@ -123,6 +123,7 @@ Les boutons sous les cases ouvrent les Daughter Tabs. **◀ Back to the Recipe t
 - **Adjuncts** : ajouter, modifier ou supprimer des adjuvants comme le Whirlfloc, un nutriment pour levure ou le gypse (BeerSmith les appelle Misc).
 - **Waters** : le profil d'eau.
 - **MASH** : le profil d'empâtage et de rinçage (Mash and Sparge Profile).
+- **Recipe Steps** : les étapes en plus propres à cette recette (voir **L'onglet Recipe Steps**).
 
 Tous les boutons des Daughter Tabs ont la même taille.
 
@@ -171,6 +172,7 @@ Les fermentescibles d'une recette sont répartis sur deux onglets. **Grain** con
 - La case **Grain Wt.** du Tab Recipe suit l'onglet Grain tout de suite : les grains et les fermentescibles de type Adjunct.
 - Chaque ligne tient sur une ligne, toutes les cases à la même hauteur.
 - **After Boil** (onglet Fermentable seulement) : un interrupteur, montré seulement pour les types qu'un brasseur ajoute pendant ou après l'ébullition (Extract, Dry Extract, Sugar, Fruit, Juice). Activé veut dire qu'il est ajouté après l'ébullition. Le grain n'est jamais ajouté après l'ébullition, donc l'onglet Grain n'en a pas.
+- **Add at** (onglet Fermentable seulement, les mêmes types, tant que After Boil est désactivé) : les minutes qui restent dans l'ébullition quand il est ajouté, pour un extrait ajouté tard (par exemple l'extrait sec à 15 minutes de la fin). Vide veut dire au début de l'ébullition. Une ligne avec Add at reçoit une alerte pendant l'ébullition, comme un houblon, et se montre dans l'onglet Drops. Un groupe sans houblon s'appelle **Group** au lieu de **Hop Group**. BeerXML n'a pas de temps pour un fermentescible, donc un IMPORT laisse Add at vide : tapez-le ici, ou répondez au « Minutes before the end » de la Recipe Interview.
 
 Chaque onglet montre son poids total. Un import fait venir chaque champ de grain (notes, protéines, humidité et le reste aussi), prêt pour plus tard.
 
@@ -193,6 +195,16 @@ Whirlfloc, nutriment pour levure, gypse, épices : ce que BeerSmith et BeerXML a
 - **Time** et **Time Unit** (min, hr, day, week). Pour un adjuvant Boil, la case dit **Boil Min** : les minutes restantes d'ébullition quand il est ajouté. Un adjuvant Boil reçoit un avertissement et une alerte d'ajout comme un houblon (l'onglet Drops).
 
 Les listes sont à choix seulement, avec les listes BeerXML. Les grains en flocons et les autres adjuvants qui apportent du sucre sont sur l'onglet Fermentable, ils comptent donc dans l'Expected Gravity. Skynet_Fields : `skn_rcp_Adjunct_Count`, `skn_rcp_Adjunct_N_Name`, `_Amount`, `_Measurement`, `_Type`, `_Use`, `_Time`, `_Time_Unit`.
+
+## L'onglet Recipe Steps {#the-recipe-steps-tab}
+
+Les étapes en plus dont cette recette a besoin et que le jour de brassage n'a pas, au cas par cas (règle Skynet 17.24). Le jour de brassage lui-même ne change jamais : Skynet ne fait qu'y ajouter ces étapes. Une ligne pour chacune, sans limite. **Step +** met une nouvelle ligne en bas ; **Delete** en retire une.
+
+- **Step N** : ce qu'il faut faire, avec vos propres mots.
+- **In** : l'étape du jour de brassage à laquelle elle appartient (PreBrew, Heat Strike, Strike, Mash, Boil, Whirlpool and Chill, Chill, Transfer to Fermentor, Ferment, Clean).
+- **When** : **At the start** ou **At the end** de cette étape : une fenêtre avec Done la montre à ce moment, et le jour de brassage attend Done. Pour une étape Boil, aussi **Minutes left in the boil** : c'est alors une alerte d'ébullition, comme un houblon, et elle se montre dans l'onglet Drops.
+
+Par exemple, sur un tout-en-un : Boil, minutes left 45, « Faire passer le moût dans le tuyau pour le désinfecter ». Une ligne sans mots ne montre rien. La dernière page de la Recipe Interview remplit aussi cet onglet.
 
 ## L'onglet MASH {#the-mash-tab}
 

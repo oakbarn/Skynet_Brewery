@@ -27,6 +27,8 @@ Any step can be set to **(skip this step)** in its dropdown. A skipped step is g
 
 Each major step has its own **minor steps** (the `step "..."` lines you see on the Processes screen while it runs, like **House cleaning: pumps off, valves closed**).
 
+**Recipe Steps:** a Recipe can add its own extra steps to any major step, at its start or its end, or with minutes left in the boil (☰ Menu > Recipe > Recipe Steps, or the Recipe Interview's last page; Skynet Rule 17.24). Each Skynet Process Template has a `recipe_steps` line at its start and its end that shows them, one pop-up with Done each. With none, nothing shows. The standard steps never change.
+
 ## Process Templates
 
 Each major step uses one **Process Template**:
