@@ -1963,6 +1963,16 @@ answers and changes nothing until **✔ Finish**.
   instead of saving it in the Schema; each needs its own Name and Interface ID. Kept in `brewDefaults.ifaceN` and in
   `breweryBuild.interfaces`; made when the brewery is built (the Build Tab, the last step: a new Schema, or added to an existing Tab
   and Schema). Then each vessel's parts are matched to a Port, and the vessels built one at a time (to come).
+- **CHANGED 2026-11-28, Match each Device to a Port** (OakBarn Brewery: "after the Vessel and Interface are set up, need to match all
+  vessel, devices etc to an interface Port"; "In a build it does it one at a time. I suggest a list of non matched Devices and a button to
+  set and bring up the same Dialog but save only goes back to the list as saved so you can do the next one. After all are saved on the
+  list, then save all to the Build Tab"): after the Interfaces, one page (`devicePorts`, kind `devports`) lists every Device the answers
+  need (`deviceList`/`portNeeds`: an Internal Electric Element or Bottom Heater's element and probe, an Additional Heating Element, a
+  Temperature Probe part, a Brewery Gas Burner's valve and igniter, a cooled fermentor's Chamber, Peltier or Glycol Valve and its probe).
+  ⚙ Set opens the Add Device dialog of a build (`ivDeviceDialog` -> `newDeviceDialog`) with the interview's Interfaces, the Devices
+  already saved on the list holding their Ports; its button is 💾 Save and nothing is added to a Schema: the Device is kept in
+  `brewDefaults.devicePorts` (saved at once) and `breweryBuild.devices`. Add new Interface and Add new Tab are not offered from there.
+  The Build Tab (last step, to come) makes them.
 - **CHANGED 2026-11-28, running it again after ✔ Finish** (OakBarn Brewery: "If I start the interview again after all answers are
   done, do not skip, but the Brewery and Interface fields do not enter, but on the first page allow to start a new Brewery Schema and
   start over in the Brewery and Interface section. Defaults and beyond always live"): ✔ Finish saves `brewDefaults.setupFinished`.
@@ -7834,6 +7844,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 
 ## Change log
 
+- 2026-11-28: Rule 2.75 changed: Match each Device to a Port: a list of every Device; ⚙ Set opens the Add Device dialog of a build and 💾 Save keeps it on the list. Help 248.
 - 2026-11-28: Rule 2.75 changed: running the Setup Interview again after ✔ Finish starts on the first question; Brewery and Interface are locked (⛔) until 🆕 Start a new Brewery Schema on the first Brewery page; the other steps stay live. Help 248.
 - 2026-11-28: Rule 2.75 changed: a page for each Interface opens the same Add Interface pop-up as a Schema; the Interface is kept in the answers and made when the brewery is built. Help 248.
 - 2026-11-28: Rule 2.75 changed: ⧉ Copy Vessel n on a vessel's first page copies a vessel before it (how heated, used for, parts, size), then its pages can be changed. Help 248.

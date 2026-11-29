@@ -609,3 +609,31 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(app, /🆕 Start a new Brewery Schema/);
   assert.match(app, /for \(const k of \['breweryBuild', 'brewerLevel'\]\) delete keep\[k\];/);
   console.log('setup interview: locked after Finish ok'); }
+
+// ---- Match each Device to a Port (OakBarn Brewery, 2026-11-28): a list of every Device; ⚙ Set opens the Add Device dialog of a build
+{ const S = await import('../public/setupinterview.js');
+  const a = { units: 'US', brewerType: 'allgrain', vesselCount: '2', v1Heat: 'element', v1Parts: { probe: 'fmlc', element: 'bmlr', element2: 'bmll' }, v2Heat: 'gasburner', v2Parts: {},
+    fermentorCount: '2', f1Type: 'conical', f1Cool: 'glycolcoil', f2Type: 'conical', f2Cool: 'none', automation: 'wired', interfaceCount: '1', iface1: { name: 'Brew Mega', id: 'BM', board: 'mega', connection: 'serial', port: 'COM3' } };
+  assert.deepEqual(S.deviceList(a).map(x => x.id), ['v1_element', 'v1_element2', 'v1_probe', 'v2_burner', 'v2_igniter', 'f1_glycol', 'f1_probe']);
+  assert.equal(S.deviceList(a)[3].owner, 'Vessel 2');
+  assert.deepEqual(S.portNeeds({ ...a, vesselCount: '1', vesselHeat: 'bottom', vesselParts: {} }, 'vessel').map(([k]) => k), ['element', 'probe']);
+  assert.deepEqual(S.portNeeds({ ...a, f1Cool: 'peltier' }, 'f1').map(([k]) => k), ['peltier', 'probe']);
+  const q = S.shownQuestions(a, ctx()).find(x => x.id === 'devicePorts');
+  assert.ok(q && q.step === 'Interface' && q.kind === 'devports', 'one page after the Interfaces');
+  assert.ok(!S.shownQuestions({ ...a, automation: 'none' }, ctx()).some(x => x.id === 'devicePorts'), 'No Automation: no Ports');
+  assert.ok(!S.shownQuestions({ ...a, iface1: {} }, ctx()).some(x => x.id === 'devicePorts'), 'no Interface set up yet: no Ports');
+  const v = { v1_element: { name: 'BM_14_DO@H_Element_hE_1_BH', device: 'Brew Mega', channel: '14' }, v9_x: { name: 'x', device: 'Brew Mega' }, v1_probe: { name: 'y', device: 'Other' } };
+  assert.deepEqual(Object.keys(S.devPortsClean(v, a)), ['v1_element'], 'only Devices on the list, on one of the Interfaces');
+  assert.match(S.answerError(q, v, a), /6 Devices are not saved yet/);
+  const all = Object.fromEntries(S.deviceList(a).map((x, i) => [x.id, { name: 'D' + i, device: 'Brew Mega', channel: String(20 + i) }]));
+  assert.equal(S.answerError(q, all, a), null);
+  assert.equal(S.answerWords(q, v, ctx(), a), '1 of 7 Devices saved');
+  assert.equal(S.devPortWords(v.v1_element), 'BM_14_DO@H_Element_hE_1_BH: Brew Mega, Port 14');
+  assert.deepEqual(Object.keys(S.breweryBuildOf({ ...a, devicePorts: all }).devices), S.deviceList(a).map(x => x.id));
+  assert.equal(S.setupSave({ ...a, devicePorts: v }, ctx(), undefined, new Set(['devicePorts'])).brewDefaults.devicePorts.v1_element.channel, '14');
+  const app = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /async function ivDeviceDialog\(x, was, ifaces, others\)/);
+  assert.match(app, /await newDeviceDialog\(e, x\.kind === 'probe'/, 'the same Add Device dialog as a build');
+  assert.match(app, /const ADD_WORD = ivDevice \? '💾 Save' : '➕ Add Device';/);
+  assert.match(app, /finally \{ ivDevice = false; S\.config\.devices = keep\.devices; S\.config\.elements = keep\.elements;/, 'the Schema is put back');
+  console.log('setup interview: Match each Device to a Port ok'); }

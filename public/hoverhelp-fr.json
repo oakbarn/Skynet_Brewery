@@ -1966,5 +1966,6 @@
  "A whole number": "Un nombre entier",
  "Gets the newest weather report from your airport now and shows the temperature water boils at in your brewery today": "Prend tout de suite le dernier bulletin météo de votre aéroport et affiche la température à laquelle l'eau bout aujourd'hui dans votre brasserie",
  "Already built into your Brewery Schema: these answers cannot be changed here. To start over, use 🆕 Start a new Brewery Schema on the first Brewery page.": "Déjà construit dans votre Brewery Schema : ces réponses ne peuvent pas être changées ici. Pour recommencer, utilisez 🆕 Start a new Brewery Schema sur la première page Brewery.",
- "Start over in the Brewery and Interface steps for a new Brewery Schema. Your Schemas stay as they are; the other steps keep their answers.": "Recommencer les étapes Brewery et Interface pour un nouveau Brewery Schema. Vos Schemas restent tels quels ; les autres étapes gardent leurs réponses."
+ "Start over in the Brewery and Interface steps for a new Brewery Schema. Your Schemas stay as they are; the other steps keep their answers.": "Recommencer les étapes Brewery et Interface pour un nouveau Brewery Schema. Vos Schemas restent tels quels ; les autres étapes gardent leurs réponses.",
+ "Opens the same Add Device pop-up as a build; Save brings it back to this list": "Ouvre la même fenêtre Add Device que dans une construction ; Save la ramène sur cette liste"
 }

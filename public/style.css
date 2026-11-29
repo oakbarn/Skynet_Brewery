@@ -2075,3 +2075,6 @@ dialog.errLogDlg { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh
 .setupDlg input.setupCodeBox { width: 5em; min-width: 0; text-transform: uppercase; text-align: center; }
 .setupDlg .setupPairAsk { margin-top: 18px; }
 .setupDlg .setupPairAsk .setupTest { margin-left: 2em; }
+/* the Setup Interview's Devices list (Match each Device to a Port): a saved one in green */
+.setupDevList td { padding: 4px 10px 4px 0; }
+.setupDevList tr.setupDevSaved td:nth-child(3) { color: var(--ok); }

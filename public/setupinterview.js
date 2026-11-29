@@ -479,6 +479,51 @@ export function ifaceClean(v) {
 export const ifaceWords = v => { const o = ifaceClean(v); if (!o.name) return '(not set up)';
   return `${o.name}${o.id ? ` (${o.id})` : ''}: ${BOARDS.find(([b]) => b === o.board)?.[1] || o.board}, ${connChoices(o.board).find(([c]) => c === o.connection)?.[1] || o.connection}${o.port ? `, USB Port ${o.port}` : o.host ? `, ${o.host}` : ''}`; };
 export const IFACE_NUMS = Array.from({ length: INTERFACES_MAX }, (_, i) => i + 1);
+
+// ---- Ports: every Device matched to an Interface Port (OakBarn Brewery, 2026-11-28: "after the Vessel and Interface are set up, need
+// to match all vessel, devices etc to an interface Port. then Build the vessels"; "do port matching first"; "In a build it does it one at
+// a time. I suggest a list of non matched Devices and a button to set and bring up the same Dialog but save only goes back to the list as
+// saved so you can do the next one. After all are saved on the list, then save all to the Build tab"). After the Interfaces, one page
+// lists every Device the vessels and fermentors need; ⚙ Set opens the same Add Device dialog as a build (Interface, Port, Tab, Name),
+// and its save only puts it back on the list, Saved. Once all are saved, the Build Tab (the last step, to come) makes them.
+// The Interfaces set up so far (named), each cleaned
+export const ifacesOf = a => { const ic = interfaceCountOf(a?.interfaceCount); return !ic || !AUTOMATION_BRANCHES.includes(a?.automation) ? []
+  : IFACE_NUMS.slice(0, ic).map(i => ifaceClean(a?.[`iface${i}`])).filter(o => o.name); };
+// what each Device is: kind (element, probe, valve, relay) and its words
+export const PORT_DEVS = { element: ['element', 'Heating Element'], element2: ['element', 'Additional Heating Element'], probe: ['probe', 'Temperature Probe'],
+  burner: ['valve', 'Gas Burner Valve'], igniter: ['relay', 'Igniter'], chamber: ['relay', 'Fermentation Chamber Cooling'], peltier: ['relay', 'Peltier'],
+  glycol: ['valve', 'Glycol Valve'] };
+// whose Devices: the one vessel, Vessels 1 to 6, Fermentors 1 to 9
+export const PORT_TARGETS = ['vessel', ...VESSEL_NUMS.map(n => `v${n}`), ...Array.from({ length: FERMENTORS_MAX }, (_, i) => `f${i + 1}`)];
+export const targetWords = t => t === 'vessel' ? 'Your vessel' : t[0] === 'f' ? `Fermentor ${t.slice(1)}` : `Vessel ${t.slice(1)}`;
+// the Devices of one vessel or fermentor that need a Port, in order: [key, kind, words]
+export function portNeeds(a, t) {
+  const out = [], put = k => { if (!out.some(([x]) => x === k)) out.push([k, ...PORT_DEVS[k]]); };
+  if (t[0] === 'f') {
+    const n = +t.slice(1); if (!(fermentorCountOf(a?.fermentorCount) >= n)) return out;
+    const c = a?.[`f${n}Cool`]; if (!coolsFor(a?.[`f${n}Type`]).some(([k]) => k === c)) return out;
+    if (c === 'chamber' || c === 'peltier') put(c); else if (c === 'glycolcoil' || c === 'glycoljacket') put('glycol'); else return out;
+    put('probe'); return out;
+  }
+  const one = t === 'vessel', n = one ? 1 : +t.slice(1), count = vesselCountOf(a?.vesselCount);
+  if (one ? count !== 1 : !(count >= 2 && count >= n)) return out;
+  const heat = a?.[one ? 'vesselHeat' : `v${n}Heat`], parts = a?.[one ? 'vesselParts' : `v${n}Parts`] || {}, adds = ONE_VESSEL_HEATS[heat]?.adds || [];
+  if (adds.includes('element')) put('element');
+  if (adds.includes('burner')) { put('burner'); put('igniter'); }
+  if (parts.element2) put('element2');
+  if (adds.includes('probe') || parts.probe) put('probe');
+  return out;
+}
+// every Device on the list: { id (v1_element ...), t, k, kind, words, owner }
+export const deviceList = a => PORT_TARGETS.flatMap(t => portNeeds(a, t).map(([k, kind, words]) => ({ id: `${t}_${k}`, t, k, kind, words, owner: targetWords(t) })));
+// the answer: { id: the Device as the Add Device dialog saved it (its Name, Interface, Port or 1-Wire Index, Tab ...) }; only Devices
+// still on the list, each on one of the Interfaces
+export function devPortsClean(v, a) {
+  const ids = new Set(deviceList(a).map(x => x.id)), names = new Set(ifacesOf(a).map(x => x.name)), o = {};
+  for (const [id, e] of Object.entries(v && typeof v === 'object' ? v : {})) if (ids.has(id) && e && typeof e === 'object' && e.name && names.has(e.device)) o[id] = JSON.parse(JSON.stringify(e));
+  return o;
+}
+export const devPortWords = e => e ? `${e.name}: ${e.device}, ${e.probeIndex ? `1-Wire Index ${e.probeIndex}` : `Port ${e.channel ?? '?'}`}` : 'Not set yet';
 // the Brewer Types question 2 offers; All Grain Mill own Grain is All Grain (own Grain Mill)
 const MILL = 'allgrainmill', GRAIN = 'allgrain', BIAB = 'biab', AIO = 'allinone';
 // the Brewer Types that mash their own grain (they get the Mash Profile question)
@@ -692,6 +737,12 @@ export const SETUP_QUESTIONS = [
     head: a => `Interface ${n} of ${interfaceCountOf(a?.interfaceCount) ?? n}`, ask: `Set up Interface ${n}:`,
     why: 'The same as Add Interface in a Schema: its Name, the Board, how it is connected and its USB Port or Network address. Skynet makes it when your brewery is built. Skip sets it up later.',
     start: ctx => ifaceClean(ctx.defaults?.[`iface${n}`]) })),
+  // then every Device of the vessels and fermentors matched to a Port, one at a time with the Add Device dialog of a build
+  { id: 'devicePorts', step: 'Interface', kind: 'devports', save: 'defaults', when: { automation: AUTOMATION_BRANCHES },
+    show: a => !!ifacesOf(a).length && !!deviceList(a).length, head: 'Match each Device to a Port',
+    ask: 'Your Devices: ⚙ Set each one.',
+    why: '⚙ Set opens the same Add Device pop-up as a build: pick its Interface and Port (only the free Ports that fit it are offered), its Tab and Name. Save puts it back on this list as Saved, so you can do the next one. Once all are saved, the Build Tab makes them. Skip matches them later.',
+    start: (ctx, a) => devPortsClean(ctx.defaults?.devicePorts, a || ctx.defaults) },
 
   // ---- 5 Other Defaults: the catch all (Panel Update 17: "Opens a catch all"; items 3 and 4, Airport and Elevation: "Needs to be later
   // as you can Skip")
@@ -788,7 +839,7 @@ export function startAnswers(ctx, list = SETUP_QUESTIONS) {
   return a;
 }
 // the words of an answer, for the summary page
-export function answerWords(q, v, ctx) {
+export function answerWords(q, v, ctx, a) {
   if (q.kind === 'branch') return '';
   if (q.kind === 'info') return 'Read';
   if (q.kind === 'iplayout' || q.kind === 'potlook') return 'Checked';
@@ -805,6 +856,7 @@ export function answerWords(q, v, ctx) {
   }
   if (q.kind === 'multi') return partsWords(v);
   if (q.kind === 'iface') return ifaceWords(v);
+  if (q.kind === 'devports') { const l = deviceList(a), o = devPortsClean(v, a); return `${l.filter(x => o[x.id]).length} of ${l.length} Devices saved`; }
   if (q.kind === 'pick') return choicesOf(q, ctx).find(([k]) => String(k) === String(v))?.[1] ?? String(v ?? '');
   return v === '' || v == null ? '(empty)' : String(v);
 }
@@ -820,6 +872,8 @@ export function answerError(q, v, a) {
     if (has('deadDepth') && has('vheight') && +v.deadDepth > +v.vheight) return 'The Dead Space from the top must not be more than the Inside Height.';
     for (const [k, w] of VESSEL_SIZE_FIELDS) if (has(k) && new RegExp(`\\.\\d{${SIZE_DECIMALS + 1},}`).test(String(v[k]))) return `${w}: ${SIZE_DECIMALS} decimals at most.`;
   }
+  if (q.kind === 'devports') { const o = devPortsClean(v, a), left = deviceList(a).filter(x => !o[x.id]);
+    if (left.length) return `${left.length === 1 ? `${left[0].owner}: ${left[0].words} is` : `${left.length} Devices are`} not saved yet: ⚙ Set each one (or Skip).`; }
   if (q.kind === 'iface' && v && typeof v === 'object') {
     if (!String(v.name ?? '').trim()) return 'Give the Interface a Name (or Skip to set it up later).';
     if (v.id && !/^[A-Za-z0-9]{1,6}$/.test(String(v.id).trim())) return 'An Interface ID is letters and numbers only (or leave it empty for the suggested one).';
@@ -873,6 +927,8 @@ export function breweryBuildOf(d, list = SETUP_QUESTIONS) {
   // the Interfaces set up (named), for the end build
   { const ic = interfaceCountOf(d.interfaceCount); const l = ic && d.automation && d.automation !== 'none' ? IFACE_NUMS.slice(0, ic).map(i => ({ n: i, ...ifaceClean(d[`iface${i}`]) })).filter(x => x.name) : [];
     if (l.length) b.interfaces = l; }
+  // each Device matched to a Port (the Add Device dialog's), for the end build
+  { const dv = devPortsClean(d.devicePorts, d); if (Object.keys(dv).length) b.devices = dv; }
   // the Cold Side: each fermentor and how it is cooled
   const fc = fermentorCountOf(d.fermentorCount);
   if (fc) b.fermentors = Array.from({ length: fc }, (_, i) => { const o = { n: i + 1 }, c = d[`f${i + 1}Cool`], t = d[`f${i + 1}Type`]; if (t) o.type = t; if (c && coolsFor(t).some(([k]) => k === c)) o.cool = c; return o; });
@@ -893,6 +949,7 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
       else if (q.id === 'fermentorCount') { if (fermentorCountOf(v)) brewDefaults.fermentorCount = String(fermentorCountOf(v)); }      // not typed: not set
       else if (q.ifSet) { if (v && (typeof q.choices !== 'function' || q.kind !== 'pick' || choicesOf(q, ctx, a).some(([k]) => k === v))) brewDefaults[q.id] = v; }      // not picked (or no longer one of its choices): not set
       else if (q.kind === 'iface') brewDefaults[q.id] = ifaceClean(v);
+      else if (q.kind === 'devports') brewDefaults[q.id] = devPortsClean(v, a);
       else if (q.kind === 'size') { const z = sizeClean(v, a.units); if (z) brewDefaults[q.id] = z; else delete brewDefaults[q.id]; }
       else if (q.kind === 'multi') { const o = partsClean(v); if (a[q.id.replace(/Parts$/, 'Heat')] !== 'element') delete o.element; brewDefaults[q.id] = o; }      // the element's place only with an Internal Electric Element      // the parts ticked, each with where it is
       // kept in liters (Rule 2.59), typed in gallons or liters

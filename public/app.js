@@ -35,7 +35,7 @@ import { CAL_KINDS, CAL_TYPES, calSummary, pairsFrom, pairsText, pwmVolts } from
 import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, cloneName, cloneNumber, widgetTypeId, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe } from './recipeinterview.js';
-import { SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG } from './setupinterview.js';
+import { SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, deviceList, devPortsClean, devPortWords, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -7875,8 +7875,40 @@ function reviewWire(iface, port, portName = 'Available Ports') {
     document.body.append(d); d.showModal(); ok.focus();
   });
 }
+// The Setup Interview's ⚙ Set (OakBarn Brewery, 2026-11-28: "a list of non matched Devices and a button to set and bring up the same
+// Dialog but save only goes back to the list as saved"): the Add Device dialog of a build for one Device of the list. Its Interfaces are
+// the interview's (not in a Schema yet) and the Devices already saved on the list hold their Ports, so only free Ports are offered.
+// Nothing is added to a Schema: resolves with the Device as saved, or null.
+let ivDevice = false;
+async function ivDeviceDialog(x, was, ifaces, others) {
+  let e = was ? clone(was) : null;
+  const title = `${x.owner}: ${x.words}`;
+  if (!e) {
+    if (x.kind === 'probe') {
+      const key = await choose(`Type of Temperature Probe: ${title}`, tempKinds().map(([k, l]) => [l, k]), tempKinds()[0][0]);
+      if (key === undefined) return null;
+      const [img, w] = THERMOWELLS.Short;
+      e = { name: 'Temp_New', type: 'temperature', subtype: 'thermowell', thermowell: 'Short', w, h: 60, units: '°F', precision: 1, ...clone(tempKindOf(key)), backpath: img, background: 1 };
+    } else if (x.kind === 'element') e = { name: 'H_ElementNew', ...clone(PRESETS.element), imageOff: ELEM_OFF, imageOn: ELEM_ON, _title: title };
+    else if (x.kind === 'valve') e = { name: 'ValveNew', ...clone(PRESETS.valve) };
+    else e = { name: 'DO_New', type: 'digitalOut', w: 150, h: 150, imageOn: 'Images/Skynet/Lights_LEDs/led_green.svg', imageOff: 'Images/Skynet/Lights_LEDs/led_red.svg', label: x.words.replace(/\s+/g, '') };
+    e.device = ifaces[0]?.name;
+  }
+  const keep = { devices: S.config.devices, elements: S.config.elements }, dk = draft?.elements, pretend = others.map(o => clone(o));
+  S.config.devices = ifaces.map(i => ({ name: i.name, id: i.id, board: i.board, connection: i.connection, port: i.port, host: i.host }));
+  // outside Edit layout there is no draft: a stand-in for the dialog (the Schema's Tabs, the pretend Devices), taken away after
+  const hadDraft = !!draft; if (!hadDraft) draft = { ...S.config };
+  S.config.elements = pretend; draft.elements = pretend;
+  ivDevice = true;
+  try {
+    const ok = await newDeviceDialog(e, x.kind === 'probe' ? 'Temp' : x.kind === 'element' ? 'H_Element' : x.kind === 'valve' ? 'Valve' : undefined, title);
+    delete e._title;
+    return ok ? clone(e) : null;
+  } finally { ivDevice = false; S.config.devices = keep.devices; S.config.elements = keep.elements; if (hadDraft) draft.elements = dk; else draft = null; }
+}
 async function newDeviceDialog(e, hint, what) {
   const devs = S.config.devices || [];
+  const ADD_WORD = ivDevice ? '💾 Save' : '➕ Add Device';      // the Setup Interview's ⚙ Set: Save goes back to its list
   if (e.type === 'hydrometer' && (e.channel === undefined || e.channel === '')) e.channel = hydroPorts({ ...e, device: e.device ?? defaultIface(devs) })[0]?.[0];      // the next free virtual port (Rule 6.2)
   const work = { label: '', device: e.device ?? defaultIface(devs), channel: e.channel, probeIndex: e.probeIndex, owCircuit: e.owCircuit, typeCode: e.typeCode || defaultCode(e, hint), workspace: e.workspace, type: e.type, sensor: e.sensor, adc: e.adc };
   const pr = isProbeDev(e);      // a Temperature Probe: the Pump's drill-down (Fritz, 2026-11-05, Rule 18.26)
@@ -7941,7 +7973,7 @@ async function newDeviceDialog(e, hint, what) {
   if (elem) work.imageOn = e.imageOn;
   if (mbv) Object.assign(work, { tapwater: !!e.tapwater, closeAll: e.closeAll ?? true, openAll: e.openAll ?? true, imageOn: e.imageOn, orientation: e.orientation, _orient: e._orient, template: e.template, ipInX: e.ipInX, ipInY: e.ipInY, ipOutX: e.ipOutX, ipOutY: e.ipOutY });
   const body = $('#dlgBody'), oks = $$('#dlg button[value="ok"]'), cancels = $$('#dlg .dlgClose'), was = [oks[0]?.textContent, cancels[0]?.textContent], labels0 = was;
-  for (const b of oks) b.textContent = '➕ Add Device';
+  for (const b of oks) b.textContent = ADD_WORD;
   for (const b of cancels) b.textContent = 'Close';
   let wired = false;      // the Interface and Available Ports are set once the rest of the box is open
   // The Review step (OakBarn Brewery, 2026-11-12, Rule 18.35): the Interface and Port this Device was Confirmed on. A Device with the
@@ -8091,6 +8123,12 @@ async function newDeviceDialog(e, hint, what) {
         if (ev.type === 'change' && !dlgArrowKey && [port[0], 'device'].includes(ev.target.dataset?.k)) askReview(w);
       };
       const r = await shown;
+      if (ivDevice && ['addTab', 'addIface', 'detour'].includes(r)) {      // the Setup Interview: its Interfaces are on its Interface pages, its Tabs come with the build
+        try { readFields(work, body); } catch { }
+        if (r === 'addIface') work.device = e.device || S.config.devices[0]?.name; if (r === 'addTab') work.workspace = buildGoesTo(e.workspace);
+        toast(r === 'addIface' ? 'Add an Interface on the Interface pages of the Setup Interview.' : r === 'addTab' ? 'The Tabs are made when your brewery is built: keep this one for now.' : 'Not from the Setup Interview.', false, 6000);
+        continue;
+      }
       if (r === 'addTab') {       // ➕ Add new Tab…: keep what is typed, build the Tab, then back here with it picked
         const was = work.workspace;
         try { readFields(work, body); } catch { }
@@ -8101,7 +8139,7 @@ async function newDeviceDialog(e, hint, what) {
         dlgEnterSeq = null;                           // Tab settings: Enter goes field to field there (Rule 18.20)
         work.workspace = (await addTabForDevice()) || was;
         { const nt = draft.workspaces.find(x => x.name === work.workspace); if (work.workspace !== was && nt?.id) try { await saveBuildDefs({ buildTab: nt.id }); } catch { } }     // and it is the Default Tab now (Rule 4.6)
-        for (const b of oks) b.textContent = '➕ Add Device';
+        for (const b of oks) b.textContent = ADD_WORD;
         for (const b of cancels) b.textContent = 'Close';
         continue;
       }
@@ -8113,7 +8151,7 @@ async function newDeviceDialog(e, hint, what) {
         for (const b of cancels) b.textContent = labels0[1];
         dlgEnterSeq = null;
         await detourAndBack($('#dlg')._detourGo);
-        for (const b of oks) b.textContent = '➕ Add Device';
+        for (const b of oks) b.textContent = ADD_WORD;
         for (const b of cancels) b.textContent = 'Close';
         continue;
       }
@@ -8160,7 +8198,7 @@ async function newDeviceDialog(e, hint, what) {
         if (+work.h > 0) e.h = +work.h;
         if (dd && (+work.x !== e.x || +work.y !== e.y) && Number.isFinite(+work.x) && Number.isFinite(+work.y)) { e.x = +work.x; e.y = +work.y; e._keepXY = true; }
         e.name = name;
-        try { if (e.device) localStorage.setItem(LAST_IFACE_KEY, e.device); } catch { }      // the next new Device's default Interface
+        try { if (e.device && !ivDevice) localStorage.setItem(LAST_IFACE_KEY, e.device); } catch { }      // the next new Device's default Interface
         if (name === sug) autoNamed.add(e);
         // Fritz, 2026-10-23: a DIN push button gives one trigger per press, however long it is held, and a second press within 3 s does nothing
         if (e.type === 'digitalIn' && work.typeCode === 'DIN') { e.mode = 'momentary'; e.pulse ??= 100; e.lockout ??= newLockout(); }
@@ -16822,7 +16860,7 @@ async function setupInterview({ first = false } = {}) {
           // by step: the step's name, then each of its questions with its answer
           h('table', { class: 'setupSum' }, ...qs.flatMap((x, i) => [
             ...(i === 0 || qs[i - 1].step !== x.step ? [h('tr', {}, h('th', { colspan: 3 }, `${SETUP_STEPS.indexOf(x.step) + 1}. ${x.step}`))] : []),
-            ...(x.kind === 'branch' ? [] : [h('tr', {}, h('td', { class: answered.has(x.id) ? 'setupGreen' : '' }, askOf(x, a)), h('td', {}, answerWords(x, a[x.id], ctx) + (skipped.has(x.id) ? '  (Skipped: Skynet\'s answer)' : !answered.has(x.id) ? '  (Not answered yet: Skynet\'s answer)' : '')),
+            ...(x.kind === 'branch' ? [] : [h('tr', {}, h('td', { class: answered.has(x.id) ? 'setupGreen' : '' }, askOf(x, a)), h('td', {}, answerWords(x, a[x.id], ctx, a) + (skipped.has(x.id) ? '  (Skipped: Skynet\'s answer)' : !answered.has(x.id) ? '  (Not answered yet: Skynet\'s answer)' : '')),
               h('td', {}, h('button', { type: 'button', title: 'Change this answer', onclick: () => go(i) }, '✎')))])])));
       } else {
         // a joined branch: its words and what it asks, then the question on the same page (OakBarn Brewery, 2026-11-28: "Make into one Dialog")
@@ -16866,7 +16904,7 @@ async function setupInterview({ first = false } = {}) {
                 h('select', { title: 'Where it is on the vessel', onchange: e => { pv[pl.part] = e.target.value; } }, ...LAYOUT_SIDES.map(([sd, sw]) => h('optgroup', { label: sw },
                   ...VESSEL_SPOTS.filter(([s]) => s.startsWith(sd)).map(([s, w]) => h('option', { value: s, ...(pv[pl.part] === s ? { selected: true } : {}) }, w)))))); })() : '',
             // not a must one: Skip keeps Skynet's own answer, said here
-            !q.must && q.start ? h('p', { class: 'muted' }, `Skip keeps Skynet's answer: ${answerWords(q, q.start(ctx, a), ctx) || '(none)'}.`) : '',
+            !q.must && q.start ? h('p', { class: 'muted' }, `Skip keeps Skynet's answer: ${answerWords(q, q.start(ctx, a), ctx, a) || '(none)'}.`) : '',
             h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', tickedOf(q) == null ? noNext() : h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶')));
         } else if (q.kind === 'potpick') {
           // one vessel's simple pots, each drawn by Skynet on its cook top or Turkey Fryer (OakBarn Brewery, 2026-11-28): a click picks
@@ -16936,6 +16974,24 @@ async function setupInterview({ first = false } = {}) {
           };
           body.append(h('p', { class: 'setupIfaceNow' + (set ? '' : ' muted') }, set ? ifaceWords(v) : 'Not set up yet.'),
             h('p', {}, h('button', { type: 'button', class: set ? '' : 'primary', title: 'Opens Add Interface, the same pop-up as in a Schema', onclick: () => open().catch(e => toast(e.message, true)) }, set ? `✎ Change Interface ${q.n}` : `➕ Add Interface ${q.n}`)));
+        } else if (q.kind === 'devports') {
+          // every Device matched to a Port, one at a time (OakBarn Brewery, 2026-11-28: "a list of non matched Devices and a button to set
+          // and bring up the same Dialog but save only goes back to the list as saved so you can do the next one"): ⚙ Set opens the Add
+          // Device dialog of a build (ivDeviceDialog), with the interview's Interfaces; its save keeps it here, Saved
+          const v = a[q.id] = devPortsClean(a[q.id], a), list = deviceList(a);
+          const set = async x => {
+            const e = await ivDeviceDialog(x, v[x.id], ifacesOf(a), Object.entries(v).filter(([id]) => id !== x.id).map(([, d]) => d));
+            // kept at once (not only on Next), so a Device saved here stays saved even if the interview is shut
+            if (e) { v[x.id] = e; saving = saving.then(async () => { const bd = { ...(S.config.brewDefaults || {}), devicePorts: devPortsClean(v, a) };
+              await api('PUT', '/ui/settings', { brewDefaults: bd }); S.config.brewDefaults = bd; ctx.defaults = bd; }).catch(err => toast('Setup Interview: the Device was not saved: ' + err.message, true));
+              toast(`Saved: ${e.name}`); }
+            draw();
+          };
+          const saved = list.filter(x => v[x.id]).length;
+          body.append(h('p', { class: 'setupDevCount' }, `${saved} of ${list.length} saved`),
+            h('table', { class: 'setupDevList' }, h('tbody', {}, ...list.map(x => h('tr', { class: v[x.id] ? 'setupDevSaved' : '' },
+              h('td', {}, x.owner), h('td', {}, x.words), h('td', {}, v[x.id] ? '✔ Saved: ' + devPortWords(v[x.id]) : 'Not set yet'),
+              h('td', {}, h('button', { type: 'button', class: v[x.id] ? '' : 'primary', title: 'Opens the same Add Device pop-up as a build; Save brings it back to this list', onclick: () => set(x).catch(err => toast(err.message, true)) }, v[x.id] ? '✎ Change' : '⚙ Set')))))));
         } else if (q.kind === 'size') {
           // the size of the vessel: a box for each, its unit beside it, and the Volume Skynet works out from Diameter and Height
           const units = a.units === 'Metric' ? 'Metric' : 'US', v = a[q.id] = a[q.id]?.units ? sizeIn(a[q.id], units) : { ...(a[q.id] || {}), units };      // Units changed: the numbers follow
