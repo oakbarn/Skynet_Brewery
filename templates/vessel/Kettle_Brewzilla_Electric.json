@@ -17,7 +17,19 @@
       "installed": true,
       "position": "Center Bottom",
       "fitting": "Valve_90"
+    },
+    "outlet2": {
+      "installed": true,
+      "position": "Brewzilla Pump Out",
+      "label": "Pump out"
     }
   },
-  "notes": "A Brewzilla all-in-one electric kettle (Fritz's drawing): the element and pump are built in, so it only comes as an electric Template. Its recirculation arm and valve run up the left side, and its tap is at the bottom middle. It has no thermowell: its own thermometer is inside and the panel can't read it, so there is no probe to pick."
+  "notes": "A Brewzilla all-in-one electric kettle (Fritz's drawing): the element and pump are built in, so it only comes as an electric Template. Its recirculation arm and valve run up the left side, and its tap is at the bottom middle. It has no thermowell: its own thermometer is inside and the panel can't read it, so there is no probe to pick.",
+  "hoses": [
+    {
+      "port": "outlet2",
+      "qd": true,
+      "label": "Pump Out Hose"
+    }
+  ]
 }

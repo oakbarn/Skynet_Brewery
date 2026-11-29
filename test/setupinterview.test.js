@@ -317,7 +317,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
 {
   const sz = SETUP_QUESTIONS.find(q => q.id === 'vesselSize');
   for (const [heat] of VESSEL_HEATS) {
-    const ids = shownQuestions({ ...startAnswers(ctx()), vesselCount: '1', vesselHeat: heat }, ctx()).map(q => q.id);
+    const ids = shownQuestions({ ...startAnswers(ctx()), vesselCount: '1', vesselHeat: heat, ...(heat.startsWith('aio') ? { vesselAio: 'build' } : {}) }, ctx()).map(q => q.id);
     assert.ok(ids.indexOf('vesselSize') === Math.max(ids.indexOf('vesselParts'), ids.indexOf('vesselPot')) + 1, `${heat}: the size right after the parts or the pot`); assert.ok(!ids.includes('vesselIpCheck'));
   }
   assert.ok(!sizeFieldsOf({ vesselHeat: 'gasstove' }).some(([k]) => k === 'elementDepth'));
@@ -508,8 +508,22 @@ console.log('setup interview: Bottom Heater and element place ok');
   assert.deepEqual(m.portNeeds({ ...a, vesselHeat: 'aiocontrol' }, 'vessel').map(([k]) => k), ['element', 'probe']);
   assert.deepEqual(m.portNeeds({ ...a, vesselHeat: 'aiomanual' }, 'vessel'), []);
   assert.equal(m.interviewPot({ ...a, vesselHeat: 'aiomanual' }, 'vessel').heat, 'element', 'drawn with its element');
-  const shown = h => m.shownQuestions({ ...a, vesselHeat: h }, ctx()).map(q => q.id);
-  assert.ok(!shown('aiomanual').includes('vesselPot') && shown('aiomanual').includes('vesselParts'), 'built from parts, no simple pot'); }
+  const shown = (h, k) => m.shownQuestions({ ...a, vesselHeat: h, vesselAio: k }, ctx()).map(q => q.id);
+  assert.ok(!shown('aiomanual', 'build').includes('vesselPot') && shown('aiomanual', 'build').includes('vesselParts'), 'Build it from parts: the parts, no simple pot');
+  // 2026-11-29: the Grainfather, Brewzilla and DigiBoil pictures as Vessel Templates (Rule 2.75 exception)
+  for (const h of m.AIO_HEATS) { const ids = shown(h, 'brewzilla'); assert.ok(ids.includes('vesselAio') && !ids.includes('vesselParts') && !ids.includes('vesselSize') && !ids.includes('vesselBuilt'), h + ': a picture, no parts or size'); }
+  assert.ok(!shown('gasstove').includes('vesselAio'));
+  assert.deepEqual(m.AIO_PICKS.map(([k]) => k), ['brewzilla', 'grainfather', 'digiboil', 'build']);
+  assert.equal(m.aioTemplateOf({ vesselCount: '1', vesselHeat: 'aiomanual', vesselAio: 'brewzilla' }), 'Kettle_Brewzilla_65L');
+  assert.equal(m.aioTemplateOf({ vesselCount: '1', vesselHeat: 'aiocontrol', vesselAio: 'digiboil' }), 'Kettle_DigiBoil_Electric');
+  assert.equal(m.aioTemplateOf({ vesselCount: '1', vesselHeat: 'aiocontrol', vesselAio: 'build' }), '');
+  assert.equal(m.aioTemplateOf({ vesselCount: '2', vesselHeat: 'aiocontrol', vesselAio: 'digiboil' }), '');
+  for (const kind of Object.values(m.AIO_TEMPLATES)) for (const t of Object.values(kind)) {
+    const j = JSON.parse(fs.readFileSync(new URL(`../templates/vessel/${t}.json`, import.meta.url)));
+    assert.ok(j.ports?.outlet?.installed, t + ': an IP on its spigot outlet');
+    if (/Brewzilla/.test(t)) assert.ok(j.ports.outlet2?.installed && j.hoses?.some(x => x.port === 'outlet2' && x.qd), t + ': a QD on its Pump Out hose end'); }
+  for (const p of Object.values(m.AIO_PICS)) assert.ok(fs.existsSync(new URL(`../media/${p}`, import.meta.url)), p);
+  assert.equal(breweryBuildOf({ vesselCount: '1', vesselHeat: 'aiomanual', vesselAio: 'grainfather' }).template, 'Kettle_Grainfather_Electric'); }
 console.log('setup interview: All in One Manual and Controllable ok');
 
 // 2026-11-28: IP Placements info before the parts, the IPs drawn after them with ↺ Redo (his picture)

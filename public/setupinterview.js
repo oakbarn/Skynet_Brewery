@@ -269,6 +269,8 @@ export const PARTS_INTRO = { head: 'Additional Devices (Temperature Probes, Heat
     'Simply Check any that are on the Screen. Check each one that you have. This needs to match a Physical Vessel.'] };
 function buildRows(v, who, of, when, partsStart, sizeStart, partsShow) {
   const show = partsShow ? { show: partsShow } : {};
+  // an All in One placed from its Vessel Template (its picture picked): no size and no pictures, the Template has them
+  const notTpl = v === 'vessel' ? { show: a => !aioTemplateOf(a) } : {};
   return [
     // the parts, with how Skynet places the IPs above them on the same page (OakBarn Brewery, 2026-11-28: "combine into 1", his words
     // in place of the IP Placements page)
@@ -279,14 +281,14 @@ function buildRows(v, who, of, when, partsStart, sizeStart, partsShow) {
       start: (ctx, a) => { const o = { ...(partsStart(ctx, a) || {}) }; if (a?.[v + 'Heat'] === 'element') o.element = a?.[v + 'Parts']?.element || o.element || PART_SPOT.element; return o; } },
     // the size after the Tick Boxes, then straight to the pictures (OakBarn Brewery, 2026-11-28: "just go from Ticks to size"; the IPs
     // page deleted, the IPs explained picture shows them)
-    { id: v + 'Size', step: 'Brewery', kind: 'size', save: 'defaults', when, heat: v + 'Heat', head: `Size of ${who}`,
+    { id: v + 'Size', step: 'Brewery', kind: 'size', save: 'defaults', when, ...notTpl, heat: v + 'Heat', head: `Size of ${who}`,
       ask: `Measure the inside of ${who}:`,
       why: 'Type the inside Diameter and Height: Skynet works out the Volume and draws the vessel to size. The rest only if you know them. Skip draws it at a sample size.',
       start: (ctx, a) => sizeIn(sizeStart(ctx), a?.units === 'Metric' ? 'Metric' : 'US') },
     // the vessel built from the answers, in place of picking a Template (OakBarn Brewery, 2026-11-28: "the Template selection will be
     // replaced by the 3 pictures of the built, explained outlet side by side and final side by side. All 3 get to start over or Redo
     // in case a fitting or Device is missing")
-    ...POT_LOOKS.map(([k, ask, why]) => ({ id: v + k, step: 'Brewery', kind: 'potlook', look: k, save: 'none', when, head: of, vessel: v, parts: v + 'Parts', restart: v + 'Heat',
+    ...POT_LOOKS.map(([k, ask, why]) => ({ id: v + k, step: 'Brewery', kind: 'potlook', look: k, save: 'none', when, ...notTpl, head: of, vessel: v, parts: v + 'Parts', restart: v + 'Heat',
       ask: ask.replace('{0}', who[0].toUpperCase() + who.slice(1)), why, ...(partsShow ? { redoTo: a => partsShow(a) ? v + 'Parts' : 'vesselPot' } : {}) }))];
 }
 // one vessel on a stove, a hot plate, a Turkey Fryer or with no boil: a few simple pots Skynet draws, no Templates (OakBarn Brewery,
@@ -298,6 +300,16 @@ export const SIMPLE_HEATS = ['noboil', 'electricstove', 'gasstove', 'hotplate', 
 export const SIMPLE_POTS = [['plain', 'Plain Pot'], ['outlet', 'Pot with an Outlet and a Manual Valve'], ['outletElbow', 'Pot with an Outlet and a Manual Valve with Elbow'],
   ['outletProbe', 'Pot with an Outlet, a Manual Valve and a Temperature Probe (Analog Gauge)'], ['outletProbeElbow', 'Pot with an Outlet, a Manual Valve with Elbow and a Temperature Probe (Analog Gauge)'],
   ['build', 'Build it from parts']];
+// the All in One pictures (OakBarn Brewery, 2026-11-29: "add the Grainfather, Brewzilla and Digiboil Pictures back as Templates and they all
+// have IPs in the spigot outlets, the Brewzilla has a QD on the Pump Outlet Hose end"): an exception to "no Vessel Templates" (Rule 2.75).
+// One click picks it; Build it from parts asks the parts as for any vessel. Manual uses the hand-set Templates where Skynet has them
+// (Rule 5.39: its switches, screen and valves come with it); Controllable the electric ones (its element and probe go on the Ports list).
+export const AIO_PICKS = [['brewzilla', 'BrewZilla'], ['grainfather', 'Grainfather'], ['digiboil', 'DigiBoil'], ['build', 'Build it from parts']];
+export const AIO_PICS = { brewzilla: 'Images/Skynet/Vessels/Vessel_Brewzilla.svg', grainfather: 'Images/Skynet/Vessels/Vessel_Grainfather.svg', digiboil: 'Images/Skynet/Vessels/Vessel_DigiBoil.svg' };
+export const AIO_TEMPLATES = { aiomanual: { brewzilla: 'Kettle_Brewzilla_65L', grainfather: 'Kettle_Grainfather_Electric', digiboil: 'Kettle_DigiBoil' },
+  aiocontrol: { brewzilla: 'Kettle_Brewzilla_Electric', grainfather: 'Kettle_Grainfather_Electric', digiboil: 'Kettle_DigiBoil_Electric' } };
+// the Vessel Template the one All in One is placed from ('' when it is built from the answers)
+export const aioTemplateOf = a => vesselCountOf(a?.vesselCount) === 1 ? AIO_TEMPLATES[a?.vesselHeat]?.[a?.vesselAio] || '' : '';
 const simplePot = a => SIMPLE_HEATS.includes(a?.vesselHeat) && SIMPLE_POTS.some(([k]) => k === a?.vesselPot) && a.vesselPot !== 'build' ? a.vesselPot : '';
 // the three pictures: [row key, words, under them]
 export const POT_LOOKS = [['Built', '{0}: as Built', 'This is how the vessel will look on Brew Day, built from your answers. The pipes are only a sample of what you might join to it.'],
@@ -686,11 +698,15 @@ export const SETUP_QUESTIONS = [
   { id: 'vesselPot', step: 'Brewery', kind: 'potpick', save: 'defaults', ifSet: true, when: { vesselCount: '1', vesselHeat: SIMPLE_HEATS }, head: a => oneHeat(a).head,
     ask: 'Choose the pot that matches yours:', why: 'Click the picture of your pot, then Next ▶. Build it from parts asks where each part is.',
     choices: SIMPLE_POTS, start: ctx => SIMPLE_POTS.some(([k]) => k === ctx.defaults?.vesselPot) ? ctx.defaults.vesselPot : '' },
+  // one All in One: pick its picture (a Vessel Template), or Build it from parts
+  { id: 'vesselAio', step: 'Brewery', kind: 'potpick', pics: AIO_PICS, save: 'defaults', ifSet: true, when: { vesselCount: '1', vesselHeat: AIO_HEATS }, head: a => oneHeat(a).head,
+    ask: 'Choose the All in One that matches yours:', why: 'Click its picture, then Next ▶. Not here? Build it from parts asks where each part is.',
+    choices: AIO_PICKS, start: ctx => AIO_PICKS.some(([k]) => k === ctx.defaults?.vesselAio) ? ctx.defaults.vesselAio : '' },
   // one vessel, built from the answers (its parts start with what its heat adds: an Internal Electric Element's element and probe)
   ...buildRows('vessel', 'your vessel', a => oneHeat(a).head, { vesselCount: '1', vesselHeat: Object.keys(ONE_VESSEL_HEATS) },
     (ctx, a) => ctx.defaults?.vesselParts ? partsClean(ctx.defaults.vesselParts)
       : Object.fromEntries((ONE_VESSEL_HEATS[a?.vesselHeat]?.adds || []).filter(k => PART_SPOT[k] && (k !== 'element' || a?.vesselHeat === 'element')).map(k => [k, PART_SPOT[k]])),
-    ctx => ctx.defaults?.vesselSize, a => !SIMPLE_HEATS.includes(a?.vesselHeat) || a?.vesselPot === 'build'),
+    ctx => ctx.defaults?.vesselSize, a => SIMPLE_HEATS.includes(a?.vesselHeat) ? a?.vesselPot === 'build' : AIO_HEATS.includes(a?.vesselHeat) ? a?.vesselAio === 'build' : true),
   // 2 to 6 vessels: the same questions for Vessel 1, then Vessel 2, and on to the last one
   ...ALL_VESSEL_ROWS,
   // the Cold Side: for every Brewer Type, after the Hot Side
@@ -876,7 +892,7 @@ export function answerWords(q, v, ctx, a) {
   if (q.kind === 'branch') return '';
   if (q.kind === 'info') return 'Read';
   if (q.kind === 'iplayout' || q.kind === 'potlook') return 'Checked';
-  if (q.kind === 'potpick') return SIMPLE_POTS.find(([k]) => k === v)?.[1] ?? '(not picked)';
+  if (q.kind === 'potpick') return (Array.isArray(q.choices) ? q.choices : SIMPLE_POTS).find(([k]) => k === v)?.[1] ?? '(not picked)';
   if (q.kind === 'yesno') return v ? 'Yes' : 'No';
   if (q.kind === 'size') {
     const u = v?.units === 'Metric' ? 'Metric' : 'US', L = sizeUnit('len', u), V = sizeUnit('vol', u), calc = sizeVolume(v, u), w = [];
@@ -951,7 +967,8 @@ export function breweryBuildOf(d, list = SETUP_QUESTIONS) {
     b[q.id] = q.id === 'vesselCount' ? vesselCountOf(v) : q.id === 'fermentorCount' ? fermentorCountOf(v) : q.kind === 'yesno' ? !!v : v;
   }
   const ad = String(vesselCountOf(d.vesselCount)) === '1' && ONE_VESSEL_HEATS[d.vesselHeat]?.adds;
-  if (ad) b.adds = [...ad];      // the burner and igniter, or the element and probe, for the end build
+  if (ad) b.adds = [...ad];
+  { const tp = aioTemplateOf(d); if (tp) b.template = tp; }      // an All in One picked by its picture: placed from that Vessel Template      // the burner and igniter, or the element and probe, for the end build
   // 2 to 6 vessels: each one together (how heated, used for, parts, its size, and what its heat adds), for the end build
   const n = vesselCountOf(d.vesselCount);
   if (n >= 2) b.vessels = VESSEL_NUMS.slice(0, n).map(i => { const v = `v${i}`, o = { n: i };
