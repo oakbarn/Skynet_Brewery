@@ -70,6 +70,22 @@ assert.ok(out.includes('middle') && out.includes('after'), 'Done: it goes on; no
 delete store.config.recipe; out.length = 0; eng.start('tf'); await wait(400);
 assert.ok(out.includes('after'), 'no Recipe: nothing shows');
 
+// a grain line in an Extract (Level 2) file is hidden (no Grain tab): the notice after IMPORT offers to make it Liquid Extract
+{
+  const { hiddenGrains } = await import('../public/recipecalc.js');
+  const k = { level: 2, ingredients: { fermentables: [{ name: 'Wheat Malt, Ger', type: 'grain', kg: 2.72 }, { name: 'Wheat Dry Extract', type: 'dry extract', kg: 0.45 }] } };
+  assert.deepEqual(hiddenGrains(k).map(f => f.name), ['Wheat Malt, Ger']);
+  assert.deepEqual(hiddenGrains({ ...k, level: 3 }), [], 'Level 3 shows the Grain tab');
+  const app0 = fs.readFileSync('public/app.js', 'utf8');
+  assert.match(app0, /hiddenGrains\(rcWork\)[\s\S]{0,900}'Steeping grain: make it Level 3'[\s\S]{0,80}'Malt syrup: make it Liquid Extract'/);
+}
+// every non-grain Fermentable can have Add at (DME, honey, dextrose ...)
+{
+  const { lateMinOf } = await import('../public/recipecalc.js');
+  for (const type of ['extract', 'dry extract', 'sugar', 'fruit', 'juice', 'adjunct', 'other']) assert.equal(lateMinOf({ type, lateMin: 10 }), 10, type);
+  assert.equal(lateMinOf({ type: 'grain', lateMin: 10 }), null);
+  assert.match(fs.readFileSync('public/app.js', 'utf8'), /some\(f => LATE_TYPES\.includes\(f\.type\)\)\) return;/, 'the notice after IMPORT covers sugar, honey ... too');
+}
 // the screens
 const app = fs.readFileSync('public/app.js', 'utf8');
 assert.match(app, /\['steps', 'Recipe Steps'/); assert.match(app, /function rcSteps\(/); assert.match(app, /await rcExtractNote\(\)/);

@@ -54,7 +54,7 @@ import { PROCESS_WIDGET_TYPE, PROCESS_WIDGET_WORD, PROCESS_WIDGET_SIZE, PROCESS_
 import { ON_PRESS, ON_PRESS_TIPS, pressProcessOf, pressNeedsProcess } from './onpress.js';      // a DIN button's On Press (Rule 6.38)
 import { BOARDS, connChoices, connOf, LINK_NAMES, boardOf, linkOf, isHeating, rating, heatingLinkWarning, LOST_LINK, lostLinkSec } from './links.js';
 import { CONNECTION_STANDARDS, textSize, stdShort, FITTING_KINDS, FITTING_SLOTS, THERMOWELL_POS, FITTING_PORTS, TEMPLATE_KINDS, VESSEL_KINDS, nameProblem, copyName, bundleName, fittingEnds, fittingPortStd, isCapOnly, isVesselWidget, isIntegratedVessel, vesselBase, isUserBundledVessel, keepDeviceFixed, DEVICE_FIXED } from './templates.js';
-import { DISPLAY_UNITS, MISC_LINE_UNITS, RECIPE_DEFAULTS, displayUnits, kgTo, lTo, toL, cTo, toC, ratioTo, toRatio, HOP_USES, FERMENTABLE_TYPES, MISC_USES, hopKgToUse, hopSchedule, calculateRecipe, WATER_IONS, blendWater, recipeField, hopFieldName, toKg, sortHops, hopActualProblems, hopGroupOf, HOP_GROUPS, minutesHms, pullDate, hopIbu, isGrain, NEW_RECIPE, AFTER_BOIL_TYPES, FERM_MEASURES, HOP_MEASURES, hopUnitOf, YEAST_UNITS, yeastUnitOf, YEAST_FORMS, YEAST_TYPES, YEAST_FLOCS, MISC_TYPES, MISC_TIME_UNITS, gravityPoints, expectedGravity, mashedFerm, recipeTotals, COMMON_ADJUNCTS, OTHER_ADJUNCT, averageEfficiency, EFF_AVERAGE_OF, WATER_FIELDS, fToC, RECIPE_LEVELS, BREWER_TYPES, BREWER_TYPE_DEFAULT, brewerTypeOf, recipeLevel, levelOf, levelShowsTab, levelShowsBox, levelFermTypes, RECIPE_STEP_MAJORS, RECIPE_STEP_WHEN } from './recipecalc.js';
+import { DISPLAY_UNITS, MISC_LINE_UNITS, RECIPE_DEFAULTS, displayUnits, kgTo, lTo, toL, cTo, toC, ratioTo, toRatio, HOP_USES, FERMENTABLE_TYPES, MISC_USES, hopKgToUse, hopSchedule, calculateRecipe, WATER_IONS, blendWater, recipeField, hopFieldName, toKg, sortHops, hopActualProblems, hopGroupOf, HOP_GROUPS, minutesHms, pullDate, hopIbu, isGrain, NEW_RECIPE, AFTER_BOIL_TYPES, FERM_MEASURES, HOP_MEASURES, hopUnitOf, YEAST_UNITS, yeastUnitOf, YEAST_FORMS, YEAST_TYPES, YEAST_FLOCS, MISC_TYPES, MISC_TIME_UNITS, gravityPoints, expectedGravity, mashedFerm, recipeTotals, COMMON_ADJUNCTS, OTHER_ADJUNCT, averageEfficiency, EFF_AVERAGE_OF, WATER_FIELDS, fToC, RECIPE_LEVELS, BREWER_TYPES, BREWER_TYPE_DEFAULT, brewerTypeOf, recipeLevel, levelOf, levelShowsTab, levelShowsBox, levelFermTypes, RECIPE_STEP_MAJORS, RECIPE_STEP_WHEN, hiddenGrains, LATE_TYPES } from './recipecalc.js';
 import { FLOW_COLORS, flowKey, flowHex, pipeFlowColor } from './flowcolor.js';
 import { copyTabProfile } from './tabprofile.js';      // a Tab Profile is copied onto a Tab, never linked (Rule 2.62 #9)
 import { tabPieces, copyTab, nextFree, processesUsing, processCopyName } from './copytab.js';
@@ -22160,10 +22160,20 @@ async function rcHopStandInterview() {
 }
 // the extract instruction after an IMPORT (Rule 17.23; OakBarn Brewery, 2026-11-29: "maybe a Instructional when Extract are part of the
 // Fermentables, xml does not have field for late additions, splitting for different hop time, but Skynet does. Just follow the recipe")
-const EXTRACT_NOTE = 'This recipe has extract. A recipe file has no time for an extract added late, and it can not split one extract into parts added at different times. Skynet can. Follow your recipe sheet: on the Fermentable tab, give each part its own line, and put the minutes left in the boil in Add at. Empty Add at: it goes in at the start of the boil.';
+const EXTRACT_NOTE = 'This recipe has extract, sugar or another fermentable that is not grain (DME, honey, dextrose ...). A recipe file has no time for one added late, and it can not split one into parts added at different times. Skynet can. Follow your recipe sheet: on the Fermentable tab, give each part its own line, and put the minutes left in the boil in Add at. Empty Add at: it goes in at the start of the boil.';
 async function rcExtractNote() {
-  if (!(rcWork?.ingredients?.fermentables || []).some(f => f.type === 'extract' || f.type === 'dry extract')) return;
-  await noticeDialog('Extract in this recipe', EXTRACT_NOTE, 'Open the Fermentable tab');
+  // a grain line on a Level with no Grain tab would be hidden. It is steeping grain (OakBarn Brewery, 2026-11-29: "A grain line is steeping
+  // grain in an extract kit"), or malt syrup entered as a grain: one notice, the brewer picks (Cancel leaves it as it is)
+  const hid = hiddenGrains(rcWork);
+  if (hid.length) {
+    const pick = await choose(`This ${levelOf(rcWork).title} recipe has ${hid.length === 1 ? 'a Grain line' : hid.length + ' Grain lines'}: ${hid.map(f => f.name || 'Grain').join(', ')}. This Level has no Grain tab, so ${hid.length === 1 ? 'it' : 'they'} would be hidden. Steeping grain makes it Level 3 (Partial Grain), which shows the Grain tab. Cancel leaves it as it is.`,
+      [['Steeping grain: make it Level 3', 'steep'], ['Malt syrup: make it Liquid Extract', 'syrup']]);
+    if (pick === 'steep') { rcWork.level = 3; rcWork.type = levelOf(rcWork).type; }
+    if (pick === 'syrup') for (const f of hid) f.type = 'extract';
+    if (pick) { await api('PUT', '/ui/recipe', rcWork); await rcLoad(); renderMenuPane(); }
+  }
+  if (!(rcWork?.ingredients?.fermentables || []).some(f => LATE_TYPES.includes(f.type))) return;
+  await noticeDialog('Fermentables added in the boil', EXTRACT_NOTE, 'Open the Fermentable tab');
   rcSub = 'fermentables'; renderMenuPane();
 }
 async function rcLoad() { rcView = await api('GET', '/ui/recipe'); rcWork = clone(rcView.recipe); profDirty.recipe = false; }
@@ -22573,7 +22583,7 @@ function rcFerms(pane, rc, u, changed, grainTab) {
     if (!grainTab && AFTER_BOIL_TYPES.includes(f.type)) line.append(h('div', { class: 'hopSw', 'data-field': F('After_Boil'), title: `Added after the boil (at flame out or in the fermenter)\nSkynet_Field ${F('After_Boil')}` },
       h('b', {}, 'After Boil'), rcSwitch(!!f.addAfterBoil, on => { f.addAfterBoil = on; changed(); renderMenuPane(); })));
     // Add at: minutes left in the boil, for a late extract (Rule 17.23); empty = at the start of the boil
-    if (!grainTab && AFTER_BOIL_TYPES.includes(f.type) && !f.addAfterBoil) line.append(rcBox('g', 'Add at', rcInput(f, 'lateMin', { d: 0, ...c }),
+    if (!grainTab && LATE_TYPES.includes(f.type) && !f.addAfterBoil) line.append(rcBox('g', 'Add at', rcInput(f, 'lateMin', { d: 0, ...c }),
       { unit: 'min left', field: F('Add_At'), tip: 'Minutes left in the boil when it goes in. Empty: at the start of the boil. It gets an alert, like a hop' }));
     if (op) line.append(h('button', { class: 'hopDel', onclick: del(f, n), title: `Delete ${what} ${n}` }, '🗑 Delete'));
     pane.append(line);

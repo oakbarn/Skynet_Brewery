@@ -104,7 +104,10 @@ const leftMinOf = x => majorKey(x?.step) === 'Boil' && x.when === 'left' && x.mi
 
 // Add at (minutes left in the boil) of a Fermentable line (Rule 17.23): a number for the Types added during the boil, not when After Boil
 // is on; null = at the start of the boil (as before)
-export const lateMinOf = f => { const v = f?.lateMin; return AFTER_BOIL_TYPES.includes(f?.type) && !f.addAfterBoil && v !== null && v !== undefined && v !== '' && Number.isFinite(+v) && +v >= 0 ? +v : null; };
+// every non-grain Fermentable can go in late (OakBarn Brewery, 2026-11-29: "DME is a fermentable from BeerSmith like the extract and has no
+// drop time ... any honey, dextrose or other fermentable would be treated the same")
+export const LATE_TYPES = [...AFTER_BOIL_TYPES, 'adjunct', 'other'];
+export const lateMinOf = f => { const v = f?.lateMin; return LATE_TYPES.includes(f?.type) && !f.addAfterBoil && v !== null && v !== undefined && v !== '' && Number.isFinite(+v) && +v >= 0 ? +v : null; };
 // The Fermentable tab's dropdowns, select from the list only (Fritz's Fermentable tab, 2026-10-31): the BeerXML standard's
 // Types (Grain is on the Grain tab) and weights. Each line keeps its own Measurement; the amount is still kept in kg.
 export const BEERXML_FERM_TYPES = ['adjunct', 'extract', 'dry extract', 'sugar'];
@@ -232,6 +235,9 @@ export const levelOf = r => RECIPE_LEVELS.find(x => x.level === recipeLevel(r));
 export const levelShowsTab = (r, tab) => levelOf(r).tabs.includes(tab);
 export const levelFermTypes = r => levelOf(r).fermTypes;
 export const levelShowsBox = (r, field) => !levelOf(r).hide.includes(field);
+// Grain lines a Recipe's Level does not show (Levels 1 and 2 have no Grain tab): an extract kit file whose malt syrup was entered as a
+// grain (OakBarn Brewery's NBHefe.xml, 2026-11-29: "Wheat Malt, Ger" Type Grain in an Extract recipe). Rule 17.23.
+export const hiddenGrains = r => levelShowsTab(r, 'grain') ? [] : (r?.ingredients?.fermentables || []).filter(f => (f.type || 'grain') === 'grain');
 
 // A new User Recipe (NEW on the Recipe tab): the Default settings Tab's New User Recipes, else NEW_RECIPE; its Boil Time comes from
 // its Boil Profile (boil = the Boil Profiles, lib/profiles.js)
