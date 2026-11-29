@@ -31,19 +31,22 @@ assert.equal(recipeValues({ brewDefaults: { units: 'US' }, recipe }, {}, { kept:
 // ---- 2) a probe's temperature in a message is in the Units
 for (const [units, want, wantSet] of [['US', 'HLT at 164.8 °F', 'SV 152 °F'], ['Metric', 'HLT at 73.8 °C', 'SV 66.7 °C']]) {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'vfix-')), cfg = path.join(d, 'c.json');
-  fs.writeFileSync(cfg, JSON.stringify({ brewDefaults: { units }, elements: [
+  fs.writeFileSync(cfg, JSON.stringify({ brewDefaults: { units }, graphics: [{ id: 'v1', kind: 'vessel', name: 'HLT_Vessel' }], elements: [
     { name: 'T1', type: 'temperature', units: '°C', device: 'X' },
+    { name: 'T2', type: 'temperature', units: '°C', device: 'X', integratedIn: 'v1', vpKind: 'thermowell' },
+    { name: 'Out3', type: 'gGlobal', kind: 'string', dataType: 'string' },
     { name: 'T', type: 'gGlobal', kind: 'value', dataType: 'number' },
     { name: 'Out', type: 'gGlobal', kind: 'string', dataType: 'string' }, { name: 'Out2', type: 'gGlobal', kind: 'string', dataType: 'string' }] }));
   const store = new Store(cfg, path.join(d, 'data')); store.load();
-  store.setProp('T1', 'value', 73.8, 'hw'); store.setProp('T1', 'setpoint', 66.6667, 'hw');
+  store.setProp('T1', 'value', 73.8, 'hw'); store.setProp('T1', 'setpoint', 66.6667, 'hw'); store.setProp('T2', 'value', 73.8, 'hw');
   const eng = new Engine(store, path.join(d, 'scripts'), { logNow() { } });
   const until = async (f, ms = 4000) => { for (let i = 0; i < ms / 20 && !f(); i++) await new Promise(r => setTimeout(r, 20)); return f(); };
-  eng.write('m', 'T = T1\nOut = "HLT at " + T1 + " " + skn_rcp_Temp_Units\nOut2 = "SV " + T1.setpoint + " " + skn_rcp_Temp_Units\n');
+  eng.write('m', 'T = T1\nOut = "HLT at " + T1 + " " + skn_rcp_Temp_Units\nOut2 = "SV " + T1.setpoint + " " + skn_rcp_Temp_Units\nOut3 = "HLT at " + HLT_Vessel.T2 + " " + skn_rcp_Temp_Units\n');
   eng.start('m');
   assert.ok(await until(() => store.getProp('Out2', 'value') !== ''), 'the Process ran');
   assert.equal(store.getProp('Out', 'value'), want, `${units}: a probe reading in a message is in the Units`);
   assert.equal(store.getProp('Out2', 'value'), wantSet, `${units}: a setpoint in a message is in the Units`);
+  assert.equal(store.getProp('Out3', 'value'), want, `${units}: a probe built into a Vessel (HLT_Vessel.T2) in a message is in the Units`);
   assert.equal(+store.getProp('T', 'value'), 73.8, 'the Process itself still works in °C');
   clearTimeout(store._persistTimer);
 }
