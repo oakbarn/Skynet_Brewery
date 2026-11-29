@@ -470,7 +470,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   assert.equal(SETUP_QUESTIONS.findIndex(q => q.step === 'Interface'), SETUP_QUESTIONS.findLastIndex(q => q.step === 'Brewery') + 1, 'right after the Brewery');
   const ifc = auto => shownQuestions({ ...startAnswers(ctx()), automation: auto }, ctx()).filter(q => q.step === 'Interface').map(q => q.id);
   assert.deepEqual(ifc('none'), ['automation', 'buildAll']);
-  assert.deepEqual(ifc('newiot'), ['automation', ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => 'ifaceIot' + i), 'ifacePlan', 'interfaceCount', 'buildAll']);
+  assert.deepEqual(ifc('newiot'), ['automation', ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => 'ifaceIot' + i), 'planKind', 'interfaceCount', 'buildAll']);
   // 2026-11-29: his Introduction to Arduino, one Read Me page each; the electrical warning (Rule 6.20) on the wiring page
   { const m = await import('../public/setupinterview.js'), rm = SETUP_QUESTIONS.filter(q => /^ifaceIot\d$/.test(q.id));
     assert.equal(rm.length, m.IOT_DIALOGS.length); assert.ok(rm.every(q => q.kind === 'info' && q.readme?.length && q.head.startsWith('New to IoT Arduino ')));
@@ -480,16 +480,20 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
     const imgs = m.IOT_DIALOGS.flatMap(pg => pg.body.filter(b => b.img));
     assert.equal(imgs.length, 6); for (const b of imgs) assert.ok(fs.existsSync(new URL('../media/' + b.img, import.meta.url)), b.img);
     assert.equal(m.IOT_DIALOGS.at(-1).body.at(-1).img, 'help_pictures/Pump_Daisy_Chain.png'); }
-  assert.deepEqual(ifc('knowiot'), ['automation', 'ifacePlan', 'interfaceCount', 'buildAll']);
+  assert.deepEqual(ifc('knowiot'), ['automation', 'planKind', 'interfaceCount', 'buildAll']);
   assert.deepEqual(ifc('wired'), ['automation', 'interfaceCount', 'buildAll']);
   assert.equal(interfaceCountOf('3'), 3); assert.equal(interfaceCountOf('0'), null); assert.equal(interfaceCountOf('10'), null); assert.equal(interfaceCountOf(''), null);
   const ic = SETUP_QUESTIONS.find(q => q.id === 'interfaceCount');
   assert.ok(answerError(ic, '12') && !answerError(ic, '2'));
   const out = setupSave({ ...startAnswers(ctx()), automation: 'wired', interfaceCount: '2' }, ctx(), undefined, new Set(['automation', 'interfaceCount']), true).brewDefaults;
   assert.equal(out.automation, 'wired'); assert.equal(out.interfaceCount, '2');
-  assert.equal(answerWords(SETUP_QUESTIONS.find(q => q.id === 'ifacePlan'), undefined), 'Read');
+  // Plan page 1 (his picture "plan 1"): one Tick Box per line, his 9 choices, kept on Default settings
+  { const pk = SETUP_QUESTIONS.find(q => q.id === 'planKind'), m = await import('../public/setupinterview.js');
+    assert.ok(pk.tick && pk.tickCol && pk.save === 'defaults' && pk.ask === 'Only Click One Box'); assert.equal(m.PLAN_KINDS.length, 9);
+    assert.equal(answerWords(pk, 'grainwired'), 'I am an All Grain Brewer and my Brewery is wired for IoT.');
+    assert.ok(!JSON.stringify(m.PLAN_KINDS).includes('wiried')); }
   const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.match(src, /\['automation', 'How automated is your brewery\?', 'sel'/); assert.match(src, /\['interfaceCount', `How many Interfaces/); }
+  assert.match(src, /\['automation', 'How automated is your brewery\?', 'sel'/); assert.match(src, /\['interfaceCount', `How many Interfaces/); assert.match(src, /\['planKind', 'Plan: what kind of brewer', 'sel'/); }
 console.log('setup interview: Interface step ok');
 
 // 2026-11-28: Bottom Heater (a heat of its own, one and two vessels); where the Internal Electric Element is (a part, only for that heat)

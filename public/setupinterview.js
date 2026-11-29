@@ -485,6 +485,13 @@ export const SETUP_STEPS = ['Units', 'Brewer Type', 'Brewery', 'Interface', 'Oth
 // Automation skips the rest of the Interface Interview. [value, his words]
 export const AUTOMATION_KINDS = [['none', 'No Automation'], ['newiot', 'New to IoT Arduino'], ['knowiot', 'Know IoT Brewery not Wired'], ['wired', 'Brewery Wired']];
 // the answers that go on to more Interface questions (each its own branch, the questions still to come)
+// the Plan, page 1 (OakBarn Brewery, 2026-11-29, his picture "plan 1": "Only Click One Box"): what kind of brewer, and how much
+// Automation they want. His words (typo fixed: "wiried"); one Tick Box only. Saved as planKind (Default settings, New Build)
+export const PLAN_KINDS = [['novice', 'I am a novice brewer and do not want or need automation.'], ['noviceplan', 'I am a novice brewer but want to plan a better system.'],
+  ['aio', 'I am an All in One Brewer but do not need any Automation.'], ['aiolittle', 'I am an All in One Brewer and I want to add a little Automation.'],
+  ['biab', 'I am a BIAB Brewer and do not need any Automation.'], ['biablittle', 'I am a BIAB Brewer and want to add a little Automation.'],
+  ['grain', 'I am an All Grain Brewer but do not need any Automation.'], ['grainplan', 'I am an All Grain Brewer and want a Plan to Automate.'],
+  ['grainwired', 'I am an All Grain Brewer and my Brewery is wired for IoT.']];
 export const AUTOMATION_BRANCHES = AUTOMATION_KINDS.map(([k]) => k).filter(k => k !== 'none');
 // the branches (OakBarn Brewery, 2026-11-28): "New to IoT: Read Me File and then Plan File"; "Know IoT: Plan"; "Wired Brewery: How many
 // interfaces"; "all IoT get to how many interfaces eventually"; "Just wired gets to skip earlier interview"
@@ -843,9 +850,11 @@ export const SETUP_QUESTIONS = [
     head: `New to IoT Arduino ${i + 1} of ${IOT_DIALOGS.length}`, ask: pg.head, readme: pg.body,
     why: i + 1 < IOT_DIALOGS.length ? 'Next ▶ goes on to the next one. 📖 Read Me shows all of them together.' : 'Next ▶ goes on to the Plan. 📖 Read Me shows all of them together.' })),
   // New to IoT Arduino and Know IoT Brewery not Wired: the Plan
-  { id: 'ifacePlan', step: 'Interface', kind: 'info', save: 'none', when: { automation: ['newiot', 'knowiot'] },
-    head: 'Plan', ask: 'Plan the Interfaces of your brewery.',
-    why: 'Which boards you need, and which parts of your brewery each one runs. Next ▶ goes on to How many Interfaces.' },
+  // Plan page 1 (OakBarn Brewery, 2026-11-29, his picture): one Tick Box per line, the box at the right of his words
+  { id: 'planKind', step: 'Interface', kind: 'pick', tick: true, tickCol: true, save: 'defaults', when: { automation: ['newiot', 'knowiot'] },
+    head: 'Plan', ask: 'Only Click One Box',
+    why: 'The one that fits you best. Your Plan is made from it.',
+    choices: PLAN_KINDS, start: ctx => PLAN_KINDS.some(([k]) => k === ctx.defaults?.planKind) ? ctx.defaults.planKind : '' },
   // every IoT answer gets here; Brewery Wired comes straight here
   { id: 'interfaceCount', step: 'Interface', kind: 'num', save: 'defaults', min: INTERFACES_MIN, max: INTERFACES_MAX, when: { automation: AUTOMATION_BRANCHES },
     head: 'How many Interfaces', ask: `How many Interfaces (boards) do you have, or plan to have? Type a number from ${INTERFACES_MIN} to ${INTERFACES_MAX}.`,

@@ -1951,6 +1951,8 @@ dialog.errLogDlg { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh
    Tick Boxes"), and its words wrap to up to 4 lines */
 .miniDlg.setupDlg { max-width: min(900px, calc(100vw - 32px)); }
 .setupDlg .setupTick { display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 700; text-align: center; flex: 1 1 0; max-width: 9em; min-width: 0; cursor: pointer; }
+.setupDlg .setupTicksCol { flex-direction: column; align-items: stretch; gap: 10px; }
+.setupDlg .setupTicksCol .setupTick { flex-direction: row; justify-content: space-between; text-align: left; max-width: 40em; font-size: 1.05em; }
 .setupDlg .setupTick .setupTickTip { font-weight: 400; font-size: .85em; }
 .setupDlg .setupTick input { width: 1.6em; height: 1.6em; min-width: 0; accent-color: var(--ok); cursor: pointer; }
 .setupDlg .setupMulti { align-items: flex-start; }
