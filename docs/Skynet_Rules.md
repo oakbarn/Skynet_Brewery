@@ -2078,8 +2078,7 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   arrows in his pictures mark which answers go on to a page): after page 1 (and page 2a for the four with no Automation) **every**
   brewer on the Plan gets **4. Pumps are Better!**, his story and his Brewery Paradigms (1 Sanitize Sanitize Sanitize, 2 See Rule # 1,
   3 5 Ps, 4 Pumps are Better, 5 Don't Aerate the WORT!!!!, 6 And so on), ending: "We will start there for all levels." His words,
-  typos fixed. Mike stays: one exception to no personal name in the app (OakBarn Brewery: "It is generic enough name it could be
-  anybody").
+  typos fixed. Mike stays (Rule 11.5: a first name or nickname in a story is allowed).
 - **CHANGED 2026-11-29, every page the same size** (OakBarn Brewery: "Notice the dialogs are the same size that is fine as your mouse is
   in position to click next"): every Setup Interview page has the same height, with **Click to proceed: Next ▶** at the bottom, so Next
   does not move from page to page.
@@ -5558,6 +5557,10 @@ most technical explanations go in the Help, not the Hover Help.
 11.5 **Never mention Fritz in any Help** (OakBarn Brewery, 2026-11-10). No Help page, balloon or dialog note names a person, and no
 "(Fritz, date)" note is written in Help. Who asked for something, and when, is kept in these Rules and their Change log (and may stay in
 code comments). Where Help needs to say whose a drawing is, it says **Skynet** (the Skynet drawings, the Skynet Timer frames).
+*Changed 2026-11-29:* a **first name or a nickname** may be used in OakBarn Brewery's own words (a story in the Setup Interview, such as
+Mike in "4. Pumps are Better!") (OakBarn Brewery: "It is generic enough name it could be anybody"; "First names or nick names allowed. I
+will not identify by last name or towns"). Never a **last name** or a **town**, and the app still speaks as OakBarn Brewery, never by
+his own name. Hover help stays free of names (Rule 2.77).
 
 11.6 **OakBarn Brewery entries are few, and approved** (OakBarn Brewery, 2026-11-10: "Oakbarn Entries should be limited and approved").
 "OakBarn Brewery" is written in Help or a balloon only where OakBarn Brewery has approved it. A dated "(OakBarn Brewery, date)" note is
@@ -8812,6 +8815,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-11-27: Rule 19.13 changed (OakBarn Brewery: "a second tab to popup about the interface and Port then save"; "and Suggest Name"): item 8, the Interface, Ports and Names pop-up after 🔨 Build; a Level or Float Switch can be built into a vessel IP. Help 166 (and French).
 - 2026-11-28: Rule 17.19 changed (OakBarn Brewery: "Hop 2 and Hop 3 should be same hop group as they drop at the same time"): on the Hops tab a Boil Hop line's title starts with its Hop Group number ("Group 2 · Flavor Hops"), the same number as the Drops tab and the alerts, and hops that drop at the same time sit together in one box. The alerts already had them in one group; only the Hops tab did not show it. Help 99 (English and French). Checked against both programs: the BruControl Import has no recipe lines.
 - 2026-11-29: Rule 2.75 changed: The Brewery Construction Rap (OakBarn Brewery's own Treblo song, 20 s) plays once at the first vessel's first page of the Setup Interview, only with the Sound icon on. Media_Licenses.csv row. Help 248. Checked against both programs: the BruControl Import has no Setup Interview.
+- 2026-11-29: Rule 11.5 changed: a first name or nickname is allowed in OakBarn Brewery's own words, never a last name or town (Mike in Plan page 2b). Checked against both programs: the BruControl Import shows none of these stories.
 - 2026-11-29: Rule 2.75 changed: Plan page 2b, 4. Pumps are Better!, for every brewer on the Plan. Help 248. Checked against both programs: the BruControl Import has no Setup Interview.
 - 2026-11-29: Rule 2.75 changed: Plan page 2 (Not every Brewer wants or needs Automation) for the four with no Automation; every Setup Interview page the same height, Click to proceed at the bottom. Help 248. Checked against both programs: the BruControl Import has no Setup Interview.
 - 2026-11-29: Rule 2.75 changed: Plan page 1, Only Click One Box (9 Tick Boxes in one column, his words), saved as planKind, on Default settings. Help 248. Checked against both programs: the BruControl Import has no Setup Interview.
