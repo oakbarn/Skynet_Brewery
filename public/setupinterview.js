@@ -499,6 +499,15 @@ export const PLAN_NO_AUTO_PAGE = [
   { line: 'Skynet can still help with a Brew day with some messages for heating water, running Timers, giving you reminders, ask if you turned on the stove (or any heat source). Skynet can be useful just to keep you on track during your Brew and perhaps even save a Brew because of an open valve (Not that I dumped 10 gallons of Stout because I forgot to close the Fermenter outlet after draining the Star San', smiley: true, after: ')' },
   'And if you add something like a valve or a pump, and want some automation later, it is easy to add one at a time. You are in control. It is YOUR Brewery.',
   'You will be asked about Manual Valves, Pumps, Stoves, Turkey Fryers, and Cooling Coils as even in a Manual Brewery at the simplest level may have at least one.'];
+// Plan page 2b, every brewer (OakBarn Brewery, 2026-11-29: "All goto Plan 2b"), his words, typos fixed; no personal name in the app,
+// so his friend is "a friend"
+export const PLAN_PUMPS_PAGE = [
+  'OakBarn Brewery’s first brew was on a Turkey Fryer with a borrowed 10 gallon Blichmann Brew Kettle with an analog dial temperature gauge. It was the beer in a can type kit that had just Extract and Yeast. We boiled the extract and cooled by putting in a cowboy bath tub full of ice. We fermented in a 5 gallon Glass Carboy. We started Kegging right away as a friend had brewed before and hated washing the bottles. One Taste and I was on the road to my current madness.',
+  'We grew slowly by adding another vessel and then valves and a stainless manifold. As we evolved, we came up with some Brewery Paradigms. #4 is that Pumps are Better. We had several and originally Sanitize was down the list. Today it is #1:',
+  { list: ['Sanitize Sanitize Sanitize', 'See Rule # 1', '5 Ps', 'Pumps are Better', 'Don’t Aerate the WORT!!!!', 'And so on.'], ordered: true },
+  'Every Brewery will evolve with some Paradigms even if you do not write down your own.',
+  'And a Note: #5 Don’t Aerate the WORT!!!! was an early one from John Palmer’s Book on Home Brewing, but even he eventually agreed that it is a myth for home brewing. We yelled it at each other early on, so it became a habit, and was good fun later. That being said, there is a good following for low oxygen brewing…',
+  'Regardless of YOUR Brew level, you may have at least that one manual valve on the outlet of a Pot. We will start there for all levels.'];
 export const AUTOMATION_BRANCHES = AUTOMATION_KINDS.map(([k]) => k).filter(k => k !== 'none');
 // the branches (OakBarn Brewery, 2026-11-28): "New to IoT: Read Me File and then Plan File"; "Know IoT: Plan"; "Wired Brewery: How many
 // interfaces"; "all IoT get to how many interfaces eventually"; "Just wired gets to skip earlier interview"
@@ -867,6 +876,9 @@ export const SETUP_QUESTIONS = [
   { id: 'planNoAuto', step: 'Interface', kind: 'info', save: 'none', when: { automation: ['newiot', 'knowiot'], planKind: PLAN_NO_AUTO },
     head: 'Plan', ask: 'Not every Brewer wants or needs Automation', readme: PLAN_NO_AUTO_PAGE,
     why: 'Next ▶ goes on.' },
+  // Plan page 2b (OakBarn Brewery, 2026-11-29, his picture): every brewer on the Plan, after page 1 (and page 2a for the four with no Automation)
+  { id: 'planPumps', step: 'Interface', kind: 'info', save: 'none', when: { automation: ['newiot', 'knowiot'] },
+    head: 'Plan', ask: '4. Pumps are Better!', readme: PLAN_PUMPS_PAGE, why: 'Next ▶ goes on.' },
   // every IoT answer gets here; Brewery Wired comes straight here
   { id: 'interfaceCount', step: 'Interface', kind: 'num', save: 'defaults', min: INTERFACES_MIN, max: INTERFACES_MAX, when: { automation: AUTOMATION_BRANCHES },
     head: 'How many Interfaces', ask: `How many Interfaces (boards) do you have, or plan to have? Type a number from ${INTERFACES_MIN} to ${INTERFACES_MAX}.`,

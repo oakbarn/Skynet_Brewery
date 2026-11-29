@@ -470,7 +470,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   assert.equal(SETUP_QUESTIONS.findIndex(q => q.step === 'Interface'), SETUP_QUESTIONS.findLastIndex(q => q.step === 'Brewery') + 1, 'right after the Brewery');
   const ifc = auto => shownQuestions({ ...startAnswers(ctx()), automation: auto }, ctx()).filter(q => q.step === 'Interface').map(q => q.id);
   assert.deepEqual(ifc('none'), ['automation', 'buildAll']);
-  assert.deepEqual(ifc('newiot'), ['automation', ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => 'ifaceIot' + i), 'planKind', 'interfaceCount', 'buildAll']);
+  assert.deepEqual(ifc('newiot'), ['automation', ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => 'ifaceIot' + i), 'planKind', 'planPumps', 'interfaceCount', 'buildAll']);
   // 2026-11-29: his Introduction to Arduino, one Read Me page each; the electrical warning (Rule 6.20) on the wiring page
   { const m = await import('../public/setupinterview.js'), rm = SETUP_QUESTIONS.filter(q => /^ifaceIot\d$/.test(q.id));
     assert.equal(rm.length, m.IOT_DIALOGS.length); assert.ok(rm.every(q => q.kind === 'info' && q.readme?.length && q.head.startsWith('New to IoT Arduino ')));
@@ -481,7 +481,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
     assert.equal(imgs.length, 6);
     assert.equal(m.IOT_DIALOGS.flatMap(pg => pg.body.filter(b => b.confused)).length, 3); assert.ok(fs.existsSync(new URL('../media/help_pictures/iot/Embarrassed.svg', import.meta.url))); for (const b of imgs) assert.ok(fs.existsSync(new URL('../media/' + b.img, import.meta.url)), b.img);
     assert.equal(m.IOT_DIALOGS.at(-1).body.at(-1).img, 'help_pictures/Pump_Daisy_Chain.png'); }
-  assert.deepEqual(ifc('knowiot'), ['automation', 'planKind', 'interfaceCount', 'buildAll']);
+  assert.deepEqual(ifc('knowiot'), ['automation', 'planKind', 'planPumps', 'interfaceCount', 'buildAll']);
   assert.deepEqual(ifc('wired'), ['automation', 'interfaceCount', 'buildAll']);
   assert.equal(interfaceCountOf('3'), 3); assert.equal(interfaceCountOf('0'), null); assert.equal(interfaceCountOf('10'), null); assert.equal(interfaceCountOf(''), null);
   const ic = SETUP_QUESTIONS.find(q => q.id === 'interfaceCount');
@@ -496,7 +496,11 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
     // Plan page 2: only the four with no Automation (his red arrows), his words with the typos fixed
     const p2 = k => shownQuestions({ ...startAnswers(ctx()), automation: 'newiot', planKind: k }, ctx()).some(q => q.id === 'planNoAuto');
     assert.deepEqual(m.PLAN_KINDS.map(([k]) => k).filter(p2), ['novice', 'aio', 'biab', 'grain']);
-    assert.ok(!JSON.stringify(m.PLAN_NO_AUTO_PAGE).match(/durning|prehaps|msy /)); assert.ok(m.PLAN_NO_AUTO_PAGE[0].smiley); }
+    assert.ok(!JSON.stringify(m.PLAN_NO_AUTO_PAGE).match(/durning|prehaps|msy /)); assert.ok(m.PLAN_NO_AUTO_PAGE[0].smiley);
+    // Plan 2b, every brewer on the Plan, right after page 1 or 2a; no personal name in the app
+    for (const k of ['novice', 'grainwired', '']) { const ids = shownQuestions({ ...startAnswers(ctx()), automation: 'knowiot', planKind: k }, ctx()).map(q => q.id);
+      assert.equal(ids[ids.indexOf('planPumps') - 1], k === 'novice' ? 'planNoAuto' : 'planKind'); }
+    assert.ok(!JSON.stringify(m.PLAN_PUMPS_PAGE).match(/Mike|Oakbarn|Blickmann/)); }
   const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(src, /\['automation', 'How automated is your brewery\?', 'sel'/); assert.match(src, /\['interfaceCount', `How many Interfaces/); assert.match(src, /\['planKind', 'Plan: what kind of brewer', 'sel'/); }
 console.log('setup interview: Interface step ok');

@@ -16828,7 +16828,7 @@ function setupCtx() {
 // Worry, Be Happy!", the red electrical warning (Rule 6.20) and his pictures
 function iotBlocks(blocks) {
   return h('div', { class: 'setupReadMe' }, ...blocks.map(b => typeof b === 'string' ? h('p', { class: 'setupWelcomeText' }, b)
-    : b.list ? h('ul', {}, ...b.list.map(t => h('li', {}, t)))
+    : b.list ? h(b.ordered ? 'ol' : 'ul', {}, ...b.list.map(t => h('li', {}, t)))
     : b.table ? h('table', { class: 'setupReadTable' }, h('thead', {}, h('tr', {}, ...b.table[0].map(t => h('th', {}, t)))), h('tbody', {}, ...b.table.slice(1).map(r => h('tr', {}, ...r.map(t => h('td', {}, t))))))
     : b.code ? h('pre', { class: 'setupReadCode' }, b.code)
     : b.happy ? h('p', { class: 'setupHappy' }, b.happy)
