@@ -3,6 +3,8 @@
 //About: 3 Vessel: every mash step of the Recipe (temperature, then its time), the mash out, the first wort to the kettle, and the sparge from the Hot Liquor Tank.
 //MIT License Granted for all Scripts and Configurations
 //Copyright © OakBarn Brewery 2026
+// the Recipe's own extra steps for this step, if it has any (Rule 17.24)
+recipe_steps "Mash", "start"
 @if Mash_Pump
 {{Mash_Pump}} = true
 @end
@@ -61,3 +63,4 @@ ask "Sparge with water at " + skn_rcp_Sparge_Temp + skn_rcp_Temp_Units + " from 
 @if HLT_Heater
 {{HLT_Heater}} = off
 @end
+recipe_steps "Mash", "end"

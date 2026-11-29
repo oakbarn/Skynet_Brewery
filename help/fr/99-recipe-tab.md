@@ -123,6 +123,7 @@ Les boutons sous les cases ouvrent les Daughter Tabs. **◀ Back to the Recipe t
 - **Adjuncts** : ajouter, modifier ou supprimer des adjuvants comme le Whirlfloc, un nutriment pour levure ou le gypse (BeerSmith les appelle Misc).
 - **Waters** : le profil d'eau.
 - **MASH** : le profil d'empâtage et de rinçage (Mash and Sparge Profile).
+- **Recipe Steps** : les étapes en plus propres à cette recette (voir **L'onglet Recipe Steps**).
 
 Tous les boutons des Daughter Tabs ont la même taille.
 
@@ -194,6 +195,16 @@ Whirlfloc, nutriment pour levure, gypse, épices : ce que BeerSmith et BeerXML a
 - **Time** et **Time Unit** (min, hr, day, week). Pour un adjuvant Boil, la case dit **Boil Min** : les minutes restantes d'ébullition quand il est ajouté. Un adjuvant Boil reçoit un avertissement et une alerte d'ajout comme un houblon (l'onglet Drops).
 
 Les listes sont à choix seulement, avec les listes BeerXML. Les grains en flocons et les autres adjuvants qui apportent du sucre sont sur l'onglet Fermentable, ils comptent donc dans l'Expected Gravity. Skynet_Fields : `skn_rcp_Adjunct_Count`, `skn_rcp_Adjunct_N_Name`, `_Amount`, `_Measurement`, `_Type`, `_Use`, `_Time`, `_Time_Unit`.
+
+## L'onglet Recipe Steps {#the-recipe-steps-tab}
+
+Les étapes en plus dont cette recette a besoin et que le jour de brassage n'a pas, au cas par cas (règle Skynet 17.24). Le jour de brassage lui-même ne change jamais : Skynet ne fait qu'y ajouter ces étapes. Une ligne pour chacune, sans limite. **Step +** met une nouvelle ligne en bas ; **Delete** en retire une.
+
+- **Step N** : ce qu'il faut faire, avec vos propres mots.
+- **In** : l'étape du jour de brassage à laquelle elle appartient (PreBrew, Heat Strike, Strike, Mash, Boil, Whirlpool and Chill, Chill, Transfer to Fermentor, Ferment, Clean).
+- **When** : **At the start** ou **At the end** de cette étape : une fenêtre avec Done la montre à ce moment, et le jour de brassage attend Done. Pour une étape Boil, aussi **Minutes left in the boil** : c'est alors une alerte d'ébullition, comme un houblon, et elle se montre dans l'onglet Drops.
+
+Par exemple, sur un tout-en-un : Boil, minutes left 45, « Faire passer le moût dans le tuyau pour le désinfecter ». Une ligne sans mots ne montre rien. La dernière page de la Recipe Interview remplit aussi cet onglet.
 
 ## L'onglet MASH {#the-mash-tab}
 

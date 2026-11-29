@@ -54,7 +54,7 @@ import { PROCESS_WIDGET_TYPE, PROCESS_WIDGET_WORD, PROCESS_WIDGET_SIZE, PROCESS_
 import { ON_PRESS, ON_PRESS_TIPS, pressProcessOf, pressNeedsProcess } from './onpress.js';      // a DIN button's On Press (Rule 6.38)
 import { BOARDS, connChoices, connOf, LINK_NAMES, boardOf, linkOf, isHeating, rating, heatingLinkWarning, LOST_LINK, lostLinkSec } from './links.js';
 import { CONNECTION_STANDARDS, textSize, stdShort, FITTING_KINDS, FITTING_SLOTS, THERMOWELL_POS, FITTING_PORTS, TEMPLATE_KINDS, VESSEL_KINDS, nameProblem, copyName, bundleName, fittingEnds, fittingPortStd, isCapOnly, isVesselWidget, isIntegratedVessel, vesselBase, isUserBundledVessel, keepDeviceFixed, DEVICE_FIXED } from './templates.js';
-import { DISPLAY_UNITS, MISC_LINE_UNITS, RECIPE_DEFAULTS, displayUnits, kgTo, lTo, toL, cTo, toC, ratioTo, toRatio, HOP_USES, FERMENTABLE_TYPES, MISC_USES, hopKgToUse, hopSchedule, calculateRecipe, WATER_IONS, blendWater, recipeField, hopFieldName, toKg, sortHops, hopActualProblems, hopGroupOf, HOP_GROUPS, minutesHms, pullDate, hopIbu, isGrain, NEW_RECIPE, AFTER_BOIL_TYPES, FERM_MEASURES, HOP_MEASURES, hopUnitOf, YEAST_UNITS, yeastUnitOf, YEAST_FORMS, YEAST_TYPES, YEAST_FLOCS, MISC_TYPES, MISC_TIME_UNITS, gravityPoints, expectedGravity, mashedFerm, recipeTotals, COMMON_ADJUNCTS, OTHER_ADJUNCT, averageEfficiency, EFF_AVERAGE_OF, WATER_FIELDS, fToC, RECIPE_LEVELS, BREWER_TYPES, BREWER_TYPE_DEFAULT, brewerTypeOf, recipeLevel, levelOf, levelShowsTab, levelShowsBox, levelFermTypes } from './recipecalc.js';
+import { DISPLAY_UNITS, MISC_LINE_UNITS, RECIPE_DEFAULTS, displayUnits, kgTo, lTo, toL, cTo, toC, ratioTo, toRatio, HOP_USES, FERMENTABLE_TYPES, MISC_USES, hopKgToUse, hopSchedule, calculateRecipe, WATER_IONS, blendWater, recipeField, hopFieldName, toKg, sortHops, hopActualProblems, hopGroupOf, HOP_GROUPS, minutesHms, pullDate, hopIbu, isGrain, NEW_RECIPE, AFTER_BOIL_TYPES, FERM_MEASURES, HOP_MEASURES, hopUnitOf, YEAST_UNITS, yeastUnitOf, YEAST_FORMS, YEAST_TYPES, YEAST_FLOCS, MISC_TYPES, MISC_TIME_UNITS, gravityPoints, expectedGravity, mashedFerm, recipeTotals, COMMON_ADJUNCTS, OTHER_ADJUNCT, averageEfficiency, EFF_AVERAGE_OF, WATER_FIELDS, fToC, RECIPE_LEVELS, BREWER_TYPES, BREWER_TYPE_DEFAULT, brewerTypeOf, recipeLevel, levelOf, levelShowsTab, levelShowsBox, levelFermTypes, RECIPE_STEP_MAJORS, RECIPE_STEP_WHEN } from './recipecalc.js';
 import { FLOW_COLORS, flowKey, flowHex, pipeFlowColor } from './flowcolor.js';
 import { copyTabProfile } from './tabprofile.js';      // a Tab Profile is copied onto a Tab, never linked (Rule 2.62 #9)
 import { tabPieces, copyTab, nextFree, processesUsing, processCopyName } from './copytab.js';
@@ -16690,6 +16690,7 @@ function rqList(L, a, ctx, metric, redraw) {
 // the answers of one page, in a line, for the Done page
 function rqSummary(q, a, ctx, metric) {
   const words = (b, v) => v === undefined || v === '' || v === null ? '' : b.kind === 'yesno' ? (v ? 'Yes' : 'No') : b.kind === 'pick' ? (rqChoices(b, ctx).find(([k]) => k === v)?.[1] ?? v) : `${v}${rqUnit(b.kind, metric) ? ' ' + rqUnit(b.kind, metric) : ''}`;
+  if (q.info) return '(read)';
   if (q.list) { const n = (a[q.list.k] || []).filter(x => String(x?.name ?? '').trim()); return n.length ? n.map(x => x.name).join(', ') : '(none)'; }
   if (q.boxes?.[0]?.kind === 'hopsActual') return Object.entries(a.hopsActual || {}).filter(([, v]) => v !== '').map(([k, v]) => `${k} ${v} %`).join(', ') || '(none)';
   return (q.boxes || []).filter(b => !b.show || b.show(a)).map(b => (b.label ? b.label + ': ' : '') + words(b, a[b.k])).filter(x => !/: $/.test(x) && x).join(' · ') || '(skipped)';
@@ -21998,6 +21999,7 @@ const RC_DAUGHTERS = [
   ['adjuncts', 'Adjuncts', 'Add, Edit or Delete Adjuncts such as Whirlfloc, Yeast Nutrient or Gypsum.'],
   ['waters', 'Waters', 'Water Profile'],
   ['mash', 'MASH', 'Mash and Sparge Profile'],
+  ['steps', 'Recipe Steps', 'Add, Edit or Delete this Recipe\'s own extra steps: what to do, in which step of the Brew Day, and when'],
 ];
 const RC_STYLES = ['American Light Lager', 'American Lager', 'Cream Ale', 'American Wheat Beer', 'Blonde Ale', 'Kölsch', 'German Pils', 'Czech Premium Pale Lager', 'Munich Helles',
   'Märzen', 'Vienna Lager', 'Munich Dunkel', 'Schwarzbier', 'Doppelbock', 'Weissbier', 'Witbier', 'Saison', 'Belgian Dubbel', 'Belgian Tripel', 'Belgian Dark Strong Ale',
@@ -22070,6 +22072,14 @@ async function rcHopStandInterview() {
   const short = [...new Set(wps.map(([, i]) => w['s' + i]).filter(Boolean))].filter(k => !standReady(now.find(s => s.key === k)));
   if (short.length) toast(`${short.map(k => 'Hop Stand ' + k).join(', ')}: no Temperature or Time. ${HS_WARN}`, true, 8000);
 }
+// the extract instruction after an IMPORT (Rule 17.23; OakBarn Brewery, 2026-11-29: "maybe a Instructional when Extract are part of the
+// Fermentables, xml does not have field for late additions, splitting for different hop time, but Skynet does. Just follow the recipe")
+const EXTRACT_NOTE = 'This recipe has extract. A recipe file has no time for an extract added late, and it can not split one extract into parts added at different times. Skynet can. Follow your recipe sheet: on the Fermentable tab, give each part its own line, and put the minutes left in the boil in Add at. Empty Add at: it goes in at the start of the boil.';
+async function rcExtractNote() {
+  if (!(rcWork?.ingredients?.fermentables || []).some(f => f.type === 'extract' || f.type === 'dry extract')) return;
+  await noticeDialog('Extract in this recipe', EXTRACT_NOTE, 'Open the Fermentable tab');
+  rcSub = 'fermentables'; renderMenuPane();
+}
 async function rcLoad() { rcView = await api('GET', '/ui/recipe'); rcWork = clone(rcView.recipe); profDirty.recipe = false; }
 function renderRecipeTab(box) {
   if (!rcView) { box.append(h('h3', {}, 'Recipe'), h('p', { class: 'muted' }, 'Loading ...')); rcLoad().then(renderMenuPane).catch(e => toast(e.message, true)); return; }
@@ -22105,6 +22115,7 @@ function renderRecipeTab(box) {
     if (op && r.fileEfficiency) await rcFileEfficiency(r.fileEfficiency);
     if (op) await rcHopStandInterview();      // after the Efficiency (its note is a toast too), before the library save so the saved copy has the stands
     if (op) await askSaveImported(r.name);
+    if (op) await rcExtractNote();      // the extract instruction (Rule 17.23), then the Fermentable tab
   });
   // the Recipe library: saved Recipes in config/recipes on the Brain
   const lib = h('select', { class: 'rcLib', title: 'Recipe library: saved Recipes (config/recipes on the Brain)' }, h('option', { value: '' }, 'Library ...'),
@@ -22585,6 +22596,27 @@ function rcWaters(pane, rc, u, changed) {
       ...WATER_IONS.map(([k, l]) => rcBox('g', l.replace(/ \(.*/, ''), ro(w[k] ?? ''), { unit: 'ppm' })))));
 }
 
+// ---- The Recipe Steps tab (Rule 17.24; OakBarn Brewery, 2026-11-29: "it can only add to the standard process and we need a way to add any
+// extra steps that are not in there on a case by case basis from the Recipe or Recipe Interview on Pre Brew"). One line for each extra
+// step, no limit: What, Step (the major step), When (at its start, at its end, or minutes left in the boil) and Minutes. The standard
+// Brew Process never changes: each Skynet Process Template shows the steps due with recipe_steps, and a boil one is a boil alert.
+function rcSteps(pane, rc, changed) {
+  const all = (rc.recipeSteps ??= []), op = can('operator'), c = { onChange: changed };
+  const add = guard(() => { all.push({ what: '', step: 'Boil', when: 'start', min: null }); changed(); renderMenuPane(); });
+  const del = (x, n) => guard(() => { if (!confirm(`Delete Recipe Step ${n}${x.what ? ` (${x.what})` : ''}?`)) return; all.splice(all.indexOf(x), 1); changed(); renderMenuPane(); });
+  pane.append(h('div', { class: 'hopHead' }, h('h2', {}, 'Recipe Steps'), op ? h('button', { class: 'hopAdd', onclick: add, title: 'Add a step line at the bottom' }, 'Step ', h('b', {}, '+')) : ''),
+    h('p', { class: 'muted' }, 'Extra steps this Recipe needs that the Brew Day does not have. Each shows as a pop-up with Done at the start or the end of its step; one with minutes left in the boil is a boil alert, like a hop. The Brew Day itself never changes.'));
+  if (!all.length) pane.append(h('p', { class: 'muted' }, 'No Recipe Steps. Press Step + to add one, for example: Boil, minutes left 45, "Run the wort through the hose to sanitize it".'));
+  all.forEach((x, i) => {
+    const n = i + 1, line = h('div', { class: 'rcRow hopLine' });
+    line.append(rcBox('g', `Step ${n}`, rcInput(x, 'what', { kind: 'text', ...c }), { wide: true, tip: 'What to do, in your own words' }),
+      rcBox('g', 'In', rcInput(x, 'step', { kind: 'sel', list: RECIPE_STEP_MAJORS, onChange: () => { if (x.step !== 'Boil' && x.when === 'left') x.when = 'start'; changed(); renderMenuPane(); } }), { tip: 'The step of the Brew Day it belongs to' }),
+      rcBox('g', 'When', rcInput(x, 'when', { kind: 'sel', list: RECIPE_STEP_WHEN.filter(([k]) => k !== 'left' || x.step === 'Boil'), onChange: () => { changed(); renderMenuPane(); } }), { tip: 'At the start or the end of that step, or minutes left in the boil' }));
+    if (x.when === 'left') line.append(rcBox('g', 'Minutes left', rcInput(x, 'min', { d: 0, ...c }), { unit: 'min', tip: 'Minutes left in the boil when it is done' }));
+    if (op) line.append(h('button', { class: 'hopDel', onclick: del(x, n), title: `Delete Recipe Step ${n}` }, '🗑 Delete'));
+    pane.append(line);
+  });
+}
 // a Daughter Tab. Fritz sends the fields and layout of each later; until then each shows what the Recipe holds for it
 function rcDaughter(pane, rc, u, changed, [k, t, about]) {
   const back = h('button', { onclick: () => { rcSub = 'recipe'; renderMenuPane(); } }, '◀ Back to the Recipe tab');
@@ -22594,6 +22626,7 @@ function rcDaughter(pane, rc, u, changed, [k, t, about]) {
   if (k === 'mash') { rcMash(pane, rc, u, changed); pane.append(h('div', { class: 'bar' }, back)); return; }
   if (k === 'yeast') { rcYeast(pane, rc, u, changed); pane.append(h('div', { class: 'bar' }, back)); return; }
   if (k === 'waters') { rcWaters(pane, rc, u, changed); pane.append(h('div', { class: 'bar' }, back)); return; }
+  if (k === 'steps') { rcSteps(pane, rc, changed); pane.append(h('div', { class: 'bar' }, back)); return; }
   if (k === 'grain' || k === 'fermentables') { rcFerms(pane, rc, u, changed, k === 'grain'); pane.append(h('div', { class: 'bar' }, back)); return; }
   pane.append(h('p', {}, h('b', {}, about)), h('p', { class: 'muted rcSoon' }, `The fields and layout of the ${t} tab come next. Until then, here is what the Recipe holds for it.`));
   if (k === 'drops') rcDrops(pane, rc);

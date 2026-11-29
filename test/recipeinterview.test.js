@@ -11,7 +11,7 @@ assert.equal(new Set(RECIPE_QUESTIONS.map(q => q.id)).size, RECIPE_QUESTIONS.len
 assert.equal(RECIPE_START, 'R1');
 assert.match(questionById('R1').ask, /IMPORT/);
 for (const q of RECIPE_QUESTIONS) {
-  assert.ok(q.ask && q.branch && (q.boxes || q.list), q.id);
+  assert.ok(q.ask && q.branch && (q.boxes || q.list || (q.info && q.why)), q.id);
   if (typeof q.next === 'string') assert.ok(q.next === 'done' || questionById(q.next), `${q.id} -> ${q.next}`);
 }
 // "No: Kombucha, Ginger Beer ... in a DDLB": more than 6, so a dropdown (Rule 2.6)
@@ -21,7 +21,20 @@ assert.ok(OTHER_BREWS.length > 6 && OTHER_BREWS.some(([, t]) => t === 'Kombucha'
 const ids = a => recipePath(a, {}).rows.map(q => q.id);
 assert.equal(recipePath({ R1: true }, {}).end, 'import');
 assert.deepEqual(ids({ R1: false, R2: true, E2_kind: '2' }).slice(0, 5), ['R1', 'R2', 'E1', 'E2', 'E3']);
-assert.ok(!ids({ R1: false, R2: true, E2_kind: '2' }).includes('E8'), 'steeping grains only for Level 3 kits');
+// steeping grains (OakBarn Brewery, 2026-11-29: "In the Extract Interview, add steeping Grains, amount and Time"): asked of every kit but a
+// Can Kit; the steep page only when there are some; any steeping grain makes it Level 3
+assert.ok(ids({ R1: false, R2: true, E2_kind: '2' }).includes('E8') && !ids({ R1: false, R2: true, E2_kind: '1' }).includes('E8'));
+assert.ok(!ids({ R1: false, R2: true, E2_kind: '2' }).includes('E9'));
+assert.ok(ids({ R1: false, R2: true, E2_kind: '2', steepGrains: [{ name: 'Crystal 40' }] }).includes('E9'));
+assert.ok(questionById('E8').list.cols.some(c => c.k === 'min' && c.kind === 'min'), 'each grain its own steep time');
+{ const k = interviewRecipe({ R1: false, R2: true, E2_kind: '2', steepGrains: [{ name: 'Crystal 40', amt: 1, min: 30 }] });
+  assert.equal(k.level, 3); assert.deepEqual(k.interview.steepGrainMinutes, [{ name: 'Crystal 40', min: 30 }]); }
+// Extract with Steeping Grains (no hops): Level 3, no hop pages
+assert.ok(!ids({ R1: false, R2: true, E2_kind: '4' }).includes('E13')); assert.equal(interviewRecipe({ R1: false, R2: true, E2_kind: '4' }).level, 3);
+// Whirlfloc, Irish Moss, Yeast Nutrient (K1): every Extract Kit and All Grain, "in the standard process not just extract"
+assert.ok(ids({ R1: false, R2: true, E2_kind: '1' }).includes('K1') && ids({ R1: false, R2: false, R3: true }).includes('K1'));
+{ const k = interviewRecipe({ R1: false, R2: false, R3: true, addWhirlfloc: true, addNutrient: true, addNutrientAmt: 0.5, addIrishMoss: false });
+  assert.deepEqual(k.ingredients.miscs.map(m => [m.name, m.use, m.amount, m.unit, m.time]), [['Whirlfloc', 'boil', 1, 'tablet', 15], ['Yeast Nutrient', 'boil', 0.5, 'tsp', 10]]); }
 assert.ok(ids({ R1: false, R2: true, E2_kind: '3' }).includes('E9'));
 assert.ok(!ids({ R1: false, R2: true, E2_kind: '1' }).includes('E13'), 'a Can Kit has no hops to add');
 assert.ok(ids({ R1: false, R2: false, R3: true }).includes('A6'));

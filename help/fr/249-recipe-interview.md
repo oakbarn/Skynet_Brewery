@@ -16,11 +16,24 @@ Les réponses choisissent les questions suivantes :
 
 Chaque branche demande ensuite **Ferment** (levure, levain, aération, ensemencement, primaire, secondaire, houblonnage à cru, cold
 crash), **Package** (bouteilles et sucre d’amorçage, ou fût) et **Brew Day** (date et heure, l’AAU réel de chaque houblon, tout est
-prêt).
+prêt, et vos propres étapes en plus : les Recipe Steps, règle 17.24).
 
 Certaines questions ne viennent que si elles conviennent : les grains à infuser seulement pour un kit avec grains, les houblons pas
 pour un Can Kit, « Is the grain milled? » seulement quand votre Brewer Type est All Grain (own Grain Mill), le calendrier de
 nutriments seulement pour l’hydromel (Mead).
+
+Pour un Extract Kit, une page avant les extraits dit : **suivez la fiche de votre recette**. Un fichier de recette (BeerSmith ou
+BeerXML) n’a pas de temps pour un extrait ajouté tard, et ne peut pas partager un extrait en parties ajoutées à des moments
+différents. Skynet le peut : donnez à chaque partie sa propre ligne, avec le moment où elle est ajoutée. « Minutes before the end » va
+dans la case **Add at** du fermentescible, et l’ébullition lui donne une alerte (règle 17.23).
+
+**What kind of kit?** propose Can Kit, Extract with Hops, Extract with Steeping Grains, et Extract with Steeping Grains and Hops. Pour
+chaque kit sauf un Can Kit, l’entretien demande les **grains à infuser**, chacun avec sa quantité et son temps d’infusion (laissez vide
+s’il n’y en a pas). Un seul grain à infuser met la Recette au Level 3.
+
+**Boil Additions** (Extract Kit et All Grain) : Whirlfloc, Irish Moss et Yeast Nutrient, même quand le kit ne les a pas. Yes pour
+chacun que vous voulez, avec combien et les minutes qui restent dans l’ébullition (vide : la quantité et le temps habituels de
+Skynet). Chacun est ajouté comme Boil Adjunct, donc l’ébullition lui donne une alerte comme un houblon.
 
 ## Comment ça marche {#how-it-works}
 
@@ -42,8 +55,7 @@ l’entretien est créée.
 
 ## Réponses sans case de Recette pour l’instant {#answers-with-no-recipe-box-yet}
 
-Certaines réponses n’ont pas encore de case dans le Tab Recipe : quand chaque extrait est ajouté (par exemple 1 lb de DME 15 minutes
-avant la fin), l’eau et la température d’infusion, la température d’ajout de l’extrait, l’ébullition de l’eau pour un kit sans
+Certaines réponses n’ont pas encore de case dans le Tab Recipe : l’eau et la température d’infusion, la température d’ajout de l’extrait, l’ébullition de l’eau pour un kit sans
 ébullition, la température et la méthode de refroidissement, l’eau mise d’abord dans le fermenteur, l’eau de réhydratation,
 l’aération, les températures et jours de primaire et secondaire, le cold crash, le sucre d’amorçage ou le fût, et la garde. Skynet
 les garde avec la Recette (en métrique) : rien de ce que vous avez tapé n’est perdu, et elles sont prêtes pour les étapes du jour de
@@ -52,5 +64,5 @@ brassage qui les utiliseront.
 ## Ajouter des questions {#adding-questions}
 
 Les questions sont une liste dans `public/recipeinterview.js`, numérotées comme dans le plan : R1 à R3, E1 à E17, A1 à A17, O1 à O8,
-F1 à F10 et B1 à B3. Une nouvelle question prend le prochain numéro libre de sa branche, ou une lettre (E7a). Les numéros ne sont que
+F1 à F10, B1 à B4, E4a (la page d’instruction sur l’extrait) et K1 (Boil Additions). Une nouvelle question prend le prochain numéro libre de sa branche, ou une lettre (E7a). Les numéros ne sont que
 des noms et n’ont jamais besoin d’être renumérotés.

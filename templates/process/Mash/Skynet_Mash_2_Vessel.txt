@@ -3,6 +3,8 @@
 //About: 2 Vessel: every mash step of the Recipe, the sparge water heated in the kettle during the mash, the mash out, and the sparge.
 //MIT License Granted for all Scripts and Configurations
 //Copyright © OakBarn Brewery 2026
+// the Recipe's own extra steps for this step, if it has any (Rule 17.24)
+recipe_steps "Mash", "start"
 @if Mash_Pump
 {{Mash_Pump}} = true
 @end
@@ -59,3 +61,4 @@ endif
 step "Sparge"
 hop_alert "1st Wort"
 ask "Move the hot sparge water out of the kettle (into a cooler or bucket, or pump it over the grain as you go), then run the wort into the kettle and sparge with it. Collect " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + ". Press Done when the kettle has it all."
+recipe_steps "Mash", "end"

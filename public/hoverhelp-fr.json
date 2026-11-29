@@ -1969,5 +1969,11 @@
  "Start over in the Brewery and Interface steps for a new Brewery Schema. Your Schemas stay as they are; the other steps keep their answers.": "Recommencer les étapes Brewery et Interface pour un nouveau Brewery Schema. Vos Schemas restent tels quels ; les autres étapes gardent leurs réponses.",
  "Opens the same Add Device pop-up as a build; Save brings it back to this list": "Ouvre la même fenêtre Add Device que dans une construction ; Save la ramène sur cette liste",
  "Minutes left in the boil when it goes in. Empty: at the start of the boil. It gets an alert, like a hop": "Minutes qui restent dans l'ébullition quand il est ajouté. Vide : au début de l'ébullition. Il reçoit une alerte, comme un houblon",
- "Empty: at the start of the boil.": "Vide : au début de l'ébullition."
+ "Empty: at the start of the boil.": "Vide : au début de l'ébullition.",
+ "Add a step line at the bottom": "Ajouter une ligne d'étape en bas",
+ "What to do, in your own words": "Ce qu'il faut faire, avec vos propres mots",
+ "The step of the Brew Day it belongs to": "L'étape du jour de brassage à laquelle elle appartient",
+ "At the start or the end of that step, or minutes left in the boil": "Au début ou à la fin de cette étape, ou les minutes qui restent dans l'ébullition",
+ "Minutes left in the boil when it is done": "Minutes qui restent dans l'ébullition quand elle est faite",
+ "Delete Recipe Step {0}": "Supprimer la Recipe Step {0}"
 }

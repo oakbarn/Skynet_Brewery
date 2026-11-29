@@ -123,6 +123,7 @@ The buttons under the boxes open the Daughter Tabs. **◀ Back to the Recipe tab
 - **Adjuncts**: add, edit or delete adjuncts such as Whirlfloc, yeast nutrient or gypsum (BeerSmith calls them Misc).
 - **Waters**: the Water Profile.
 - **MASH**: the Mash and Sparge Profile.
+- **Recipe Steps**: this Recipe's own extra steps (see **The Recipe Steps tab**).
 
 Every Daughter Tab button is the same size.
 
@@ -194,6 +195,16 @@ Whirlfloc, yeast nutrient, gypsum, spices: what BeerSmith and BeerXML call Misc.
 - **Time** and **Time Unit** (min, hr, day, week). For a Boil adjunct the box says **Boil Min**: minutes left in the boil when it goes in. A Boil adjunct gets a warning and a drop alert like a hop (the Drops tab).
 
 The dropdowns are select only, with the BeerXML lists. Flaked grains and other adjuncts that add sugar are on the Fermentable tab, so they count in the Expected Gravity. Skynet_Fields: `skn_rcp_Adjunct_Count`, `skn_rcp_Adjunct_N_Name`, `_Amount`, `_Measurement`, `_Type`, `_Use`, `_Time`, `_Time_Unit`.
+
+## The Recipe Steps tab
+
+Extra steps this Recipe needs that the Brew Day does not have, case by case (Skynet Rule 17.24). The Brew Day itself never changes: Skynet only adds these steps to it. One line for each, with no limit. **Step +** puts a new line at the bottom; **Delete** takes one away.
+
+- **Step N**: what to do, in your own words.
+- **In**: the step of the Brew Day it belongs to (PreBrew, Heat Strike, Strike, Mash, Boil, Whirlpool and Chill, Chill, Transfer to Fermentor, Ferment, Clean).
+- **When**: **At the start** or **At the end** of that step: a pop-up with Done shows it then, and the Brew Day waits for Done. For a Boil step, **Minutes left in the boil** too: then it is a boil alert, like a hop, and it shows on the Drops tab.
+
+For example, on an All In One: Boil, minutes left 45, "Run the wort through the hose to sanitize it". A line with no words shows nothing. The Recipe Interview's last page fills this tab too.
 
 ## The MASH tab
 

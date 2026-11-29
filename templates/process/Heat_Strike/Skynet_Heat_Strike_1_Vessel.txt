@@ -3,6 +3,8 @@
 //About: 1 Vessel: fill the All In One with all the water and heat it to the strike temperature, with the grain basket in.
 //MIT License Granted for all Scripts and Configurations
 //Copyright © OakBarn Brewery 2026
+// the Recipe's own extra steps for this step, if it has any (Rule 17.24)
+recipe_steps "Heat Strike", "start"
 step "Fill the vessel"
 ask "Put the grain basket in, and fill the vessel with " + skn_rcp_Strike_Volume + " " + skn_rcp_Volume_Units + " of water (all of it for a full volume mash). Press Done when it is in."
 step "Heat the strike water"
@@ -19,3 +21,4 @@ ask "Press Done when the water reaches " + skn_rcp_Strike_Temp + skn_rcp_Temp_Un
 @end
 hop_alert "Pre Boil"
 print "Strike water at " + skn_rcp_Strike_Temp + skn_rcp_Temp_Units
+recipe_steps "Heat Strike", "end"

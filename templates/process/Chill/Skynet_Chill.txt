@@ -3,6 +3,8 @@
 //About: Chill the wort to the pitching temperature. With Whirlpool hops in the Recipe it stops at each Hop Stand that has hops (High, Middle, Low), the cooling water goes off for that stand's time, then the chill finishes. Whirlpool hops marked Hop Rocket go in the Hop Infuser, with the wort running through it. Use this or Whirlpool and Chill.
 //MIT License Granted for all Scripts and Configurations
 //Copyright © OakBarn Brewery 2026
+// the Recipe's own extra steps for this step, if it has any (Rule 17.24)
+recipe_steps "Chill", "start"
 step "Hook up the chiller"
 ask "Hook up the chiller. Press Done when it is on."
 @if Chill_Pump
@@ -131,3 +133,4 @@ if skn_rcp_Hop_Infuser == true
 @end
 endif
 print "Wort chilled to " + skn_rcp_Ferment_Temp + skn_rcp_Temp_Units
+recipe_steps "Chill", "end"
