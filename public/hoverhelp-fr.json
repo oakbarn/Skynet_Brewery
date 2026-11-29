@@ -1939,7 +1939,7 @@
  "Only for 2 or more vessels: what heats this vessel.": "Seulement pour 2 cuves ou plus : ce qui chauffe cette cuve.",
  "Only for 2 or more vessels: what this vessel does on Brew Day.": "Seulement pour 2 cuves ou plus : ce que fait cette cuve le jour du brassage.",
  "Only for 2 or more vessels: where this part is on the vessel, or none.": "Seulement pour 2 cuves ou plus : où cette pièce se trouve sur la cuve, ou aucune.",
-  "Only for 2 or more vessels: its inside size, as in the Setup Interview. Diameter and Height draw it to size; Skynet works out the Volume from them.": "Seulement pour 2 cuves ou plus : sa taille intérieure, comme dans le Setup Interview. Le diamètre et la hauteur la dessinent à la bonne taille ; Skynet en calcule le volume.",
+ "Only for 2 or more vessels: its inside size, as in the Setup Interview. Diameter and Height draw it to size; Skynet works out the Volume from them.": "Seulement pour 2 cuves ou plus : sa taille intérieure, comme dans le Setup Interview. Le diamètre et la hauteur la dessinent à la bonne taille ; Skynet en calcule le volume.",
  "Show the places on a sample vessel: Front, Back and Sight Glass": "Montrer les emplacements sur une cuve exemple : avant, arrière et Sight Glass",
  "What cools this fermentor, or Not Cooled.": "Ce qui refroidit ce fermenteur, ou Not Cooled.",
  "The kind of fermentor it is most like.": "Le type de fermenteur auquel il ressemble le plus.",
@@ -1964,5 +1964,7 @@
  "One vessel on a stove, a hot plate or a Turkey Fryer, or no boil.": "Une cuve sur une cuisinière, une plaque chauffante ou un Turkey Fryer, ou sans ébullition.",
  "A whole number from {0} to {1}": "Un nombre entier de {0} à {1}",
  "A whole number": "Un nombre entier",
- "Gets the newest weather report from your airport now and shows the temperature water boils at in your brewery today": "Prend tout de suite le dernier bulletin météo de votre aéroport et affiche la température à laquelle l'eau bout aujourd'hui dans votre brasserie"
+ "Gets the newest weather report from your airport now and shows the temperature water boils at in your brewery today": "Prend tout de suite le dernier bulletin météo de votre aéroport et affiche la température à laquelle l'eau bout aujourd'hui dans votre brasserie",
+ "Already built into your Brewery Schema: these answers cannot be changed here. To start over, use 🆕 Start a new Brewery Schema on the first Brewery page.": "Déjà construit dans votre Brewery Schema : ces réponses ne peuvent pas être changées ici. Pour recommencer, utilisez 🆕 Start a new Brewery Schema sur la première page Brewery.",
+ "Start over in the Brewery and Interface steps for a new Brewery Schema. Your Schemas stay as they are; the other steps keep their answers.": "Recommencer les étapes Brewery et Interface pour un nouveau Brewery Schema. Vos Schemas restent tels quels ; les autres étapes gardent leurs réponses."
 }

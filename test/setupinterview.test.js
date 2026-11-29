@@ -593,3 +593,19 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(app, /await addInterfaceDialog\(\{ \.\.\.v, [^\n]*keep: true/, 'the same Add Interface pop-up as in a Schema');
   assert.match(app, /if \(keep\) return d;/);
   console.log('setup interview: Interfaces as Add Interface ok'); }
+
+// ---- running it again after ✔ Finish (OakBarn Brewery, 2026-11-28): Brewery and Interface locked until 🆕 Start a new Brewery Schema
+{ const { BUILT_STEPS, BUILT_LOCK_TIP, SETUP_QUESTIONS: Q } = await import('../public/setupinterview.js');
+  assert.deepEqual(BUILT_STEPS, ['Brewery', 'Interface']);
+  assert.ok(Q.some(q => q.step === 'Interface') && Q.some(q => q.id === 'vesselCount' && q.step === 'Brewery'));
+  assert.match(BUILT_LOCK_TIP, /Start a new Brewery Schema/);
+  assert.doesNotMatch(BUILT_LOCK_TIP, /Rule|Fritz/);
+  const app = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /let builtLock = !!ctx\.defaults\?\.setupFinished && answered\.has\('vesselCount'\)/, 'locked only after Finish');
+  assert.match(app, /if \(finishing\) out\.brewDefaults\.setupFinished = true;/);
+  assert.match(app, /finishing = true; await save\(\)/);
+  assert.match(app, /builtLock \? 0 : nextOpen\(qs, answered\)/, 'starts on the first question, no skip');
+  assert.match(app, /if \(!done && builtLock && BUILT_STEPS\.includes\(q\.step\)\)/);
+  assert.match(app, /🆕 Start a new Brewery Schema/);
+  assert.match(app, /for \(const k of \['breweryBuild', 'brewerLevel'\]\) delete keep\[k\];/);
+  console.log('setup interview: locked after Finish ok'); }

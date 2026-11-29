@@ -447,6 +447,10 @@ const US_FT = 0.3048;      // feet to metres (the same factor the boil temperatu
 // get the Do Not Enter on the mandatory questions"): steps 1 and 2 must be answered; 3 to 5 are branches; 6 is one question with a Skip.
 // The Interface step (OakBarn Brewery, 2026-11-28: "we need the Interface Section Right after the Brewery Section"): 7 steps, 1 Units
 // 2 Brewer Type 3 Brewery 4 Interface 5 Other Defaults 6 Recipe Defaults 7 Help Language
+// the steps that build the Brewery Schema: locked when the interview is run again after it was finished, until 🆕 Start a new
+// Brewery Schema (OakBarn Brewery, 2026-11-28: "Defaults and beyond always live")
+export const BUILT_STEPS = ['Brewery', 'Interface'];
+export const BUILT_LOCK_TIP = 'Already built into your Brewery Schema: these answers cannot be changed here. To start over, use 🆕 Start a new Brewery Schema on the first Brewery page.';
 export const SETUP_STEPS = ['Units', 'Brewer Type', 'Brewery', 'Interface', 'Other Defaults', 'Recipe Defaults', 'Help Language'];
 // the first Interface question (OakBarn Brewery, 2026-11-28, his picture: "Interface First question", four Tick Boxes on one row;
 // "Branch from Answer"; "No Automation, Skip Interface Interview"): every answer opens its own branch of Interface questions; No
