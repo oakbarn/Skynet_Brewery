@@ -501,7 +501,8 @@ export const AUTOMATION_BRANCHES = AUTOMATION_KINDS.map(([k]) => k).filter(k => 
 // paragraph; { list } bullets; { table } a table (first row the heading); { code } a code box; { happy } his "Don't Worry, Be Happy!"
 // line in big words; { warn } the red electrical warning; { img } one of his pictures (his own art, made with Adobe Firefly), put where
 // its subject is first named (OakBarn Brewery, 2026-11-29: "insert these pictures when the first time the subject is mentioned and have
-// the daisy chain at the end"); wide: the Daisy Chain picture, drawn wider
+// the daisy chain at the end"); wide: the Daisy Chain picture, drawn wider; { confused } an "I do not understand!" line with the
+// embarrassed smiley in front (Skynet's own drawing, help_pictures/iot/Embarrassed.svg; OakBarn Brewery, 2026-11-29: "thats a good one")
 export const IOT_DIALOGS = [
   { head: 'Introduction to Arduino', body: [
     { img: 'help_pictures/iot/Arduino_Board.jpg', alt: 'An Arduino board' },
@@ -514,7 +515,7 @@ export const IOT_DIALOGS = [
     'Every sketch has two main functions:',
     { code: 'void setup() {\n  // Runs once when the board starts\n}\nvoid loop() {\n  // Runs repeatedly\n}' }] },
   { head: 'OK. You lost me!', body: [
-    'I do not understand this at all!', { happy: 'Don’t Worry, Be Happy!' },
+    { confused: 'I do not understand this at all!' }, { happy: 'Don’t Worry, Be Happy!' },
     'All of the above are true but the Key points are the Core concepts. But that still is so much jargon.',
     { list: ['Sketch: An Arduino program.'] },
     { img: 'help_pictures/iot/Human_Machine.jpg', alt: 'Half man, half machine' },
@@ -548,7 +549,7 @@ export const IOT_DIALOGS = [
       ['Nano 33 BLE / BLE Sense', '14', '8', '14', '3.3 V'], ['Nano RP2040 Connect', '20', '8', '20*', '3.3 V'], ['GIGA R1 WiFi', '76*', '12', '12', '3.3 V']] },
     '*Some pins have board-specific limitations.'] },
   { head: 'Which board to get', body: [
-    'I still do not understand!', { happy: 'Don’t Worry! Be Happy!' },
+    { confused: 'I still do not understand!' }, { happy: 'Don’t Worry! Be Happy!' },
     'Get a Mega 2560 as it has enough Pins/Ports to run a sophisticated Brewery and can easily grow as you grow in automation. Other lesser boards could work and the Mega could be overkill, but better to have too much rather than too little. And if you really grow, additional Boards can be attached.',
     { img: 'help_pictures/iot/Brain.jpg', alt: 'The Brain' },
     'Another board you might want is a Pi 4 or 5 or the “Brain”. The “Brain” can reside on a computer, but the “Brain” Pi is the way the program likes to eat. Having a Pi allows Skynet to work with Hydrometers like the Tilt or iSpindels (and others).'] },
@@ -560,7 +561,7 @@ export const IOT_DIALOGS = [
     { img: 'help_pictures/iot/SSR.jpg', alt: 'A Solid State Relay (SSR)' },
     'A device like an SSR (Solid State Relay) is needed. You can read about them on the Web, but you need an AC Type (there are AC and DC Types) since the Pump is 110 volts AC power. The SSR acts as an automatic switch that turns on when it gets the Trigger Signal from Skynet (via the Arduino Interface) because YOU told the “Brain” to turn on the Pump (and with Skynet you can simply say Turn on the Pump with Siri, Google Home or Alexa as an option).'] },
   { head: 'The Daisy Chain', body: [
-    'I still do not understand!', { happy: 'Don’t Worry! Be Happy!' },
+    { confused: 'I still do not understand!' }, { happy: 'Don’t Worry! Be Happy!' },
     'The Good news is that you do not need to have much knowledge about an Arduino, its Pins/Ports, SSRs or how to program the Arduino IDE. Just have a Plan and a little primer on wiring a bit later.',
     { img: 'help_pictures/Pump_Daisy_Chain.png', alt: 'The Daisy Chain: Brain, Arduino, SSR, Pump', wide: true }] }];
 // How many Interfaces: a whole number 1 to 9 (null: not a good one)

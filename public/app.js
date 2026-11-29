@@ -16832,6 +16832,7 @@ function iotBlocks(blocks) {
     : b.table ? h('table', { class: 'setupReadTable' }, h('thead', {}, h('tr', {}, ...b.table[0].map(t => h('th', {}, t)))), h('tbody', {}, ...b.table.slice(1).map(r => h('tr', {}, ...r.map(t => h('td', {}, t))))))
     : b.code ? h('pre', { class: 'setupReadCode' }, b.code)
     : b.happy ? h('p', { class: 'setupHappy' }, b.happy)
+    : b.confused ? h('p', { class: 'setupWelcomeText setupConfused' }, h('img', { src: '/media?path=' + encodeURIComponent('help_pictures/iot/Embarrassed.svg'), alt: '' }), b.confused)
     : b.warn ? h('p', { class: 'setupReadWarn' }, b.warn)
     : b.img ? h('img', { class: 'setupReadImg' + (b.wide ? ' setupReadImgWide' : ''), src: '/media?path=' + encodeURIComponent(b.img), alt: b.alt || '' }) : ''));
 }

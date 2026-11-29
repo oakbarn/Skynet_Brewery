@@ -478,7 +478,8 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
     assert.ok(!JSON.stringify(m.IOT_DIALOGS).match(/Ardunio|Portacall|Protocall|Soloid|cavaet|aboveare/), 'typos fixed');
     // his pictures: each in media, the Daisy Chain the very last thing
     const imgs = m.IOT_DIALOGS.flatMap(pg => pg.body.filter(b => b.img));
-    assert.equal(imgs.length, 6); for (const b of imgs) assert.ok(fs.existsSync(new URL('../media/' + b.img, import.meta.url)), b.img);
+    assert.equal(imgs.length, 6);
+    assert.equal(m.IOT_DIALOGS.flatMap(pg => pg.body.filter(b => b.confused)).length, 3); assert.ok(fs.existsSync(new URL('../media/help_pictures/iot/Embarrassed.svg', import.meta.url))); for (const b of imgs) assert.ok(fs.existsSync(new URL('../media/' + b.img, import.meta.url)), b.img);
     assert.equal(m.IOT_DIALOGS.at(-1).body.at(-1).img, 'help_pictures/Pump_Daisy_Chain.png'); }
   assert.deepEqual(ifc('knowiot'), ['automation', 'planKind', 'interfaceCount', 'buildAll']);
   assert.deepEqual(ifc('wired'), ['automation', 'interfaceCount', 'buildAll']);

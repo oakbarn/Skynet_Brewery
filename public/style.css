@@ -2007,6 +2007,8 @@ dialog.errLogDlg { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh
 .setupDlg .setupReadTable th, .setupDlg .setupReadTable td { border: 1px solid var(--line, #555); padding: .2em .6em; text-align: left; }
 .setupDlg .setupReadCode { background: rgba(0,0,0,.25); border: 1px solid var(--line, #555); border-radius: 6px; padding: .5em .8em; margin: .4em 0; font-size: .9em; }
 .setupDlg .setupHappy { font-size: 1.25em; font-weight: 700; color: #3fb950; }
+.setupDlg .setupConfused { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.setupDlg .setupConfused img { width: 40px; height: 40px; flex: none; }
 .setupDlg .setupReadWarn { color: #ff4d4d; font-weight: 700; }
 .setupDlg .setupReadImg { float: right; clear: right; margin: 2px 0 6px 16px; max-height: 150px; max-width: 260px; border-radius: 6px; }
 .setupDlg .setupReadMe { display: flow-root; }

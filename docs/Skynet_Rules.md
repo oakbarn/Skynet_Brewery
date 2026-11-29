@@ -2060,7 +2060,7 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   fixed; his "Don't Worry, Be Happy!" lines in big green words; the wiring dialog has Rule 6.20's electrical warning. His own pictures
   (made with Adobe Firefly) sit where their subject is first named ("insert these pictures when the first time the subject is
   mentioned and have the daisy chain at the end"): the Arduino board, the Human Machine Interface, the Brain, the pump in a wall
-  outlet, the SSR, and the Daisy Chain picture last. Every Brain picture is his pink brain with the eyes ("anywhere where there was a
+  outlet, the SSR, and the Daisy Chain picture last. Each "I do not understand!" line has Skynet's own embarrassed smiley in front. Every Brain picture is his pink brain with the eyes ("anywhere where there was a
   brain graphic use the pink one with the eyes"): the Pump and Valve Daisy Chain pictures too. Next ▶ goes dialog to dialog, then on to the Plan. Every dialog has
   **📖 Read Me (all the pages)**: the Read Me is all 9 dialogs together in one page, to read again or 🖨 Print; it may scroll, as a
   document. The words of New to IoT Arduino above ("gets the Read Me, then the Plan") now mean these dialogs.
