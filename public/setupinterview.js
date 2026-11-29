@@ -343,6 +343,12 @@ export function interviewPot(a, v) {
     steam: p.steamSlayer ? sideOfPlace(p.steamSlayer) : 'none', sight: p.sight || 'none', probe,
     heat: electric || (p.element2 && !gas) ? 'element' : gas ? 'gas' : 'none', heater: (p.element || (!electric && p.element2)) && acrossOf(p.element || p.element2) < 0.5 ? 'backLeft' : 'backRight',
     ...(simple ? { outletValve: simple.endsWith('Elbow') ? 'mballElbow' : 'mball', simplePot: simple } : {}) });
+  // the Manual Valves picked on the Plan (VALVE_ROWS): '' (Skipped: no valve, or a Motorized one) leaves the opening open; not asked
+  // keeps the pot's own; a QD on the valve's end
+  // (asked only on the Plan, New to IoT Arduino and Know IoT Brewery not Wired)
+  if (['newiot', 'knowiot'].includes(a?.automation)) for (const [k, , field] of VALVE_OPENINGS) { const x = a?.[`${v}${k}Valve`];
+    if (x === '' || MANUAL_VALVES.some(([m]) => m === x)) w[field + 'Valve'] = x || 'none';
+    if (x && a?.[`${v}${k}ValveQd`]) w[field + 'Qd'] = true; }
   // the Additional Heating Element: Heater 2, on the other side from Heater 1
   if (p.element2 && electric) w.heater2 = w.heater === 'backLeft' ? 'backRight' : 'backLeft';
   // an End Cap is an Additional IP closed with an End Cap; an Open Fitting (hole) is one left open
@@ -492,6 +498,47 @@ export const PLAN_KINDS = [['novice', 'I am a novice brewer and do not want or n
   ['biab', 'I am a BIAB Brewer and do not need any Automation.'], ['biablittle', 'I am a BIAB Brewer and want to add a little Automation.'],
   ['grain', 'I am an All Grain Brewer but do not need any Automation.'], ['grainplan', 'I am an All Grain Brewer and want a Plan to Automate.'],
   ['grainwired', 'I am an All Grain Brewer and my Brewery is wired for IoT.']];
+// the four with no Automation (his red arrows, 2026-11-29): they get Plan page 2, Not every Brewer wants or needs Automation
+export const PLAN_NO_AUTO = ['novice', 'aio', 'biab', 'grain'];
+// Plan page 2, his words (typos fixed: durning, prehaps, msy); { line, smiley, after } a line with the embarrassed smiley near its end
+export const PLAN_NO_AUTO_PAGE = [
+  { line: 'Skynet can still help with a Brew day with some messages for heating water, running Timers, giving you reminders, ask if you turned on the stove (or any heat source). Skynet can be useful just to keep you on track during your Brew and perhaps even save a Brew because of an open valve (Not that I dumped 10 gallons of Stout because I forgot to close the Fermenter outlet after draining the Star San', smiley: true, after: ')' },
+  'And if you add something like a valve or a pump, and want some automation later, it is easy to add one at a time. You are in control. It is YOUR Brewery.',
+  'You will be asked about Manual Valves, Pumps, Stoves, Turkey Fryers, and Cooling Coils as even in a Manual Brewery at the simplest level may have at least one.'];
+// Plan page 2b, every brewer (OakBarn Brewery, 2026-11-29: "All goto Plan 2b"), his words, typos fixed; Mike stays (OakBarn Brewery:
+// "It is generic enough name it could be anybody")
+export const PLAN_PUMPS_PAGE = [
+  'OakBarn Brewery’s first brew was on a Turkey Fryer with a borrowed 10 gallon Blichmann Brew Kettle with an analog dial temperature gauge. It was the beer in a can type kit that had just Extract and Yeast. We boiled the extract and cooled by putting in a cowboy bath tub full of ice. We fermented in a 5 gallon Glass Carboy. We started Kegging right away as Mike had brewed before and hated washing the bottles. One Taste and I was on the road to my current madness.',
+  'We grew slowly by adding another vessel and then valves and a stainless manifold. As we evolved, we came up with some Brewery Paradigms. #4 is that Pumps are Better. We had several and originally Sanitize was down the list. Today it is #1:',
+  { list: ['Sanitize Sanitize Sanitize', 'See Rule # 1', '5 Ps', 'Pumps are Better', 'Don’t Aerate the WORT!!!!', 'And so on.'], ordered: true },
+  'Every Brewery will evolve with some Paradigms even if you do not write down your own.',
+  'And a Note: #5 Don’t Aerate the WORT!!!! was an early one from John Palmer’s Book on Home Brewing, but even he eventually agreed that it is a myth for home brewing. We yelled it at each other early on, so it became a habit, and was good fun later. That being said, there is a good following for low oxygen brewing…',
+  'Regardless of YOUR Brew level, you may have at least that one manual valve on the outlet of a Pot. We will start there for all levels.'];
+// Plan page 2c, every brewer, after Pumps are Better (OakBarn Brewery, 2026-11-29, his picture), his words, typos fixed (Both -> both)
+export const PLAN_VALVES_PAGE = [
+  'Although Skynet cannot move the valves for you, it can ask if you opened or closed the Valve. And if you go the Voice Route that is available with Skynet for MQTT, you can simply command Siri, Alexa, or Google Home with “Manual Valve Closed” or “Manual Valve Opened” voice command to confirm you did it.',
+  'You may find it useful and if you save a brew only once, you can thank me later.',
+  'You can add both Butterfly or Ball valves. They both act the same and nothing moves them, just the look on the computer screen.',
+  'Load your Vessel(s)'];
+// the Manual Valves on the vessels (OakBarn Brewery, 2026-11-29: "Choices are Manual Butterfly, Manual Butterfly with Elbow, Manual Ball
+// Valve, Manual Ball Valve with Elbow, and the separate Check Box for QD"): the Build Tab pot builder's keys (vesselpot.js POT_VALVES)
+export const MANUAL_VALVES = [['bfly', 'Manual Butterfly'], ['bflyElbow', 'Manual Butterfly with Elbow'], ['mball', 'Manual Ball Valve'], ['mballElbow', 'Manual Ball Valve with Elbow'],
+  // (OakBarn Brewery, 2026-11-29: "Also add None"): no valve there, the opening left open (a Motorized Valve is added on the Build Tab)
+  ['none', 'None']];
+// a vessel's openings that can have one: [key in the answers, words, the pot's field]
+export const VALVE_OPENINGS = [['Outlet', 'Outlet', 'outlet'], ['Tangential', 'Tangential Inlet', 'tangential']];
+// the vessel's short name in the questions: its use, as on the Build Tab (BK, HLT, MLT), else Vessel n
+const valveWho = (a, v) => { const u = { mlt: 'MLT', hlt: 'HLT', bk: 'BK', bkhlt: 'BK and HLT' }[a?.[v + 'Use']];
+  return v === 'vessel' ? 'Your vessel' : `Vessel ${v.slice(1)}${u ? ` (${u})` : ''}`; };
+// one page per Outlet and Tangential Inlet of each vessel built earlier (not an All in One placed from its Template: its valves come
+// with it). The answer is the valve's key; Skip (no valve, or a Motorized one) keeps '' and the opening is left open. The QD Check Box
+// is its own answer, <id>Qd
+export const VALVE_ROWS = ['vessel', ...VESSEL_NUMS.map(n => `v${n}`)].flatMap(v => VALVE_OPENINGS.map(([k, words, field]) => ({
+  id: `${v}${k}Valve`, step: 'Interface', kind: 'pick', tick: true, save: 'defaults', qd: true, when: { automation: ['newiot', 'knowiot'] },
+  show: a => buildTargets(a).includes(v) && !(v === 'vessel' && aioTemplateOf(a)) && interviewPot({ ...a, [`${v}${k}Valve`]: undefined }, v)[field] !== 'none',
+  head: a => `Manual Valves: ${valveWho(a, v)}`, ask: a => `Which Manual Valve is on the ${words} of ${valveWho(a, v).replace(/^Your/, 'your')}?`,
+  why: 'Tick the one you have. Tick Quick Disconnect (QD) too if a QD is on its end. No valve there, or a Motorized Valve? None, or Skip.',
+  choices: MANUAL_VALVES, start: ctx => MANUAL_VALVES.some(([x]) => x === ctx.defaults?.[`${v}${k}Valve`]) ? ctx.defaults[`${v}${k}Valve`] : '' })));
 export const AUTOMATION_BRANCHES = AUTOMATION_KINDS.map(([k]) => k).filter(k => k !== 'none');
 // the branches (OakBarn Brewery, 2026-11-28): "New to IoT: Read Me File and then Plan File"; "Know IoT: Plan"; "Wired Brewery: How many
 // interfaces"; "all IoT get to how many interfaces eventually"; "Just wired gets to skip earlier interview"
@@ -856,6 +903,19 @@ export const SETUP_QUESTIONS = [
     head: 'Plan', ask: 'Only Click One Box',
     why: 'The one that fits you best. Your Plan is made from it.',
     choices: PLAN_KINDS, start: ctx => PLAN_KINDS.some(([k]) => k === ctx.defaults?.planKind) ? ctx.defaults.planKind : '' },
+  // Plan page 2 (OakBarn Brewery, 2026-11-29, his picture): only for the four with no Automation
+  { id: 'planNoAuto', step: 'Interface', kind: 'info', save: 'none', when: { automation: ['newiot', 'knowiot'], planKind: PLAN_NO_AUTO },
+    head: 'Plan', ask: 'Not every Brewer wants or needs Automation', readme: PLAN_NO_AUTO_PAGE,
+    why: 'Next ▶ goes on.' },
+  // Plan page 2b (OakBarn Brewery, 2026-11-29, his picture): every brewer on the Plan, after page 1 (and page 2a for the four with no Automation)
+  { id: 'planPumps', step: 'Interface', kind: 'info', save: 'none', when: { automation: ['newiot', 'knowiot'] },
+    head: 'Plan', ask: '4. Pumps are Better!', readme: PLAN_PUMPS_PAGE, why: 'Next ▶ goes on.' },
+  // Plan page 2c (OakBarn Brewery, 2026-11-29, his picture): every brewer on the Plan, after Pumps are Better
+  { id: 'planValves', step: 'Interface', kind: 'info', save: 'none', when: { automation: ['newiot', 'knowiot'] },
+    head: 'Plan', ask: 'Manual Valves', readme: PLAN_VALVES_PAGE, why: 'Next ▶ goes on.' },
+  // then the Manual Valve on each Outlet and Tangential Inlet of the vessels built earlier (OakBarn Brewery, 2026-11-29: "ask only about
+  // Manual Valves. There can be a skip if there is no valve or a motorized valve")
+  ...VALVE_ROWS,
   // every IoT answer gets here; Brewery Wired comes straight here
   { id: 'interfaceCount', step: 'Interface', kind: 'num', save: 'defaults', min: INTERFACES_MIN, max: INTERFACES_MAX, when: { automation: AUTOMATION_BRANCHES },
     head: 'How many Interfaces', ask: `How many Interfaces (boards) do you have, or plan to have? Type a number from ${INTERFACES_MIN} to ${INTERFACES_MAX}.`,
@@ -972,6 +1032,7 @@ export const shownQuestions = (a, ctx, list = SETUP_QUESTIONS) => list.filter(q 
 export function startAnswers(ctx, list = SETUP_QUESTIONS) {
   const a = {};
   for (const q of list) if (q.start) a[q.id] = q.start(ctx, a);
+  for (const q of list) if (q.qd) a[q.id + 'Qd'] = !!ctx.defaults?.[q.id + 'Qd'];      // the QD Check Box beside a Manual Valve
   return a;
 }
 // the words of an answer, for the summary page
@@ -1079,6 +1140,7 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
   for (const q of shownQuestions(a, ctx, list)) {
     const v = a[q.id];
     if (!did(q.id)) continue;
+    if (q.qd) brewDefaults[q.id + 'Qd'] = !!a[q.id + 'Qd'] && !!v;      // the QD Check Box beside a Manual Valve (only with a valve)
     if (q.save === 'defaults') {
       if (q.id === 'breweryName') { const t = String(v ?? '').trim(); if (t) brewDefaults.breweryName = t; else delete brewDefaults.breweryName; }
       else if (q.id === 'brewerType') brewDefaults.brewerType = v;

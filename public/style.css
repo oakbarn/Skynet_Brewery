@@ -2107,3 +2107,8 @@ dialog.errLogDlg { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh
 .onTopHost > #safeBar { display: flex; align-items: center; position: fixed; inset: auto; margin: 0; padding: 0; border: 0; background: transparent; overflow: visible; z-index: 1; }
 #safeBar button.eOff { padding: 0; border: 0; background: #fafafa; border-radius: 50%; cursor: pointer; line-height: 0; }
 #safeBar button.barSound { background: #fafafa; }
+/* the Setup Interview: every page the same size, Click to proceed at the bottom, so the mouse stays on Next */
+dialog.setupSame[open] { height: min(940px, calc(100vh - 32px)); box-sizing: border-box; display: flex; flex-direction: column; }
+dialog.setupSame > .setupBody { flex: 1 0 auto; display: flex; flex-direction: column; }
+dialog.setupSame > .setupBody > .setupProceed { margin-top: auto; }
+.setupDlg .setupSmiley { width: 28px; height: 28px; vertical-align: middle; }
