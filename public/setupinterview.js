@@ -508,6 +508,12 @@ export const PLAN_PUMPS_PAGE = [
   'Every Brewery will evolve with some Paradigms even if you do not write down your own.',
   'And a Note: #5 Don’t Aerate the WORT!!!! was an early one from John Palmer’s Book on Home Brewing, but even he eventually agreed that it is a myth for home brewing. We yelled it at each other early on, so it became a habit, and was good fun later. That being said, there is a good following for low oxygen brewing…',
   'Regardless of YOUR Brew level, you may have at least that one manual valve on the outlet of a Pot. We will start there for all levels.'];
+// Plan page 2c, every brewer, after Pumps are Better (OakBarn Brewery, 2026-11-29, his picture), his words, typos fixed (Both -> both)
+export const PLAN_VALVES_PAGE = [
+  'Although Skynet cannot move the valves for you, it can ask if you opened or closed the Valve. And if you go the Voice Route that is available with Skynet for MQTT, you can simply command Siri, Alexa, or Google Home with “Manual Valve Closed” or “Manual Valve Opened” voice command to confirm you did it.',
+  'You may find it useful and if you save a brew only once, you can thank me later.',
+  'You can add both Butterfly or Ball valves. They both act the same and nothing moves them, just the look on the computer screen.',
+  'Load your Vessel(s)'];
 export const AUTOMATION_BRANCHES = AUTOMATION_KINDS.map(([k]) => k).filter(k => k !== 'none');
 // the branches (OakBarn Brewery, 2026-11-28): "New to IoT: Read Me File and then Plan File"; "Know IoT: Plan"; "Wired Brewery: How many
 // interfaces"; "all IoT get to how many interfaces eventually"; "Just wired gets to skip earlier interview"
@@ -879,6 +885,9 @@ export const SETUP_QUESTIONS = [
   // Plan page 2b (OakBarn Brewery, 2026-11-29, his picture): every brewer on the Plan, after page 1 (and page 2a for the four with no Automation)
   { id: 'planPumps', step: 'Interface', kind: 'info', save: 'none', when: { automation: ['newiot', 'knowiot'] },
     head: 'Plan', ask: '4. Pumps are Better!', readme: PLAN_PUMPS_PAGE, why: 'Next ▶ goes on.' },
+  // Plan page 2c (OakBarn Brewery, 2026-11-29, his picture): every brewer on the Plan, after Pumps are Better
+  { id: 'planValves', step: 'Interface', kind: 'info', save: 'none', when: { automation: ['newiot', 'knowiot'] },
+    head: 'Plan', ask: 'Manual Valves', readme: PLAN_VALVES_PAGE, why: 'Next ▶ goes on.' },
   // every IoT answer gets here; Brewery Wired comes straight here
   { id: 'interfaceCount', step: 'Interface', kind: 'num', save: 'defaults', min: INTERFACES_MIN, max: INTERFACES_MAX, when: { automation: AUTOMATION_BRANCHES },
     head: 'How many Interfaces', ask: `How many Interfaces (boards) do you have, or plan to have? Type a number from ${INTERFACES_MIN} to ${INTERFACES_MAX}.`,
