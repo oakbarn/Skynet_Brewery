@@ -6514,7 +6514,10 @@ Interview's "Minutes before the end" (Rule 17.22, E5 and A14) fills it. BeerXML 
 so an IMPORT leaves it empty. **The extract instruction** (OakBarn Brewery, 2026-11-29: "maybe a Instructional when Extract are part of
 the Fermentables, xml does not have field for late additions, splitting for different hop time, but Skynet does. Just follow the recipe
 in the Interview"): after an IMPORT whose Fermentables have an Extract or Dry Extract, one notice says so and opens the Fermentable tab;
-in the Recipe Interview, page E4a (an instruction page, no answer) says it before the extracts. Nothing in the standard Brew Process
+in the Recipe Interview, page E4a (an instruction page, no answer) says it before the extracts. **A Grain line on Level 1 or 2** (no Grain
+tab, so it would be hidden; OakBarn Brewery's NBHefe.xml had its wheat malt syrup as "Wheat Malt, Ger" Type Grain, 2026-11-29): the same
+notice first names it and offers **Steeping grain: make it Level 3** (OakBarn Brewery: "A grain line is steeping grain in an extract kit") or
+**Malt syrup: make it Liquid Extract** (one click each; Cancel leaves it). Nothing in the standard Brew Process
 changes: the Boil's hop alerts already run every drop group. Help 99, 249.
 **Both programs:** the BruControl Import has no Recipe fermentables; nothing changes there.
 

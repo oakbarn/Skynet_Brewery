@@ -232,6 +232,9 @@ export const levelOf = r => RECIPE_LEVELS.find(x => x.level === recipeLevel(r));
 export const levelShowsTab = (r, tab) => levelOf(r).tabs.includes(tab);
 export const levelFermTypes = r => levelOf(r).fermTypes;
 export const levelShowsBox = (r, field) => !levelOf(r).hide.includes(field);
+// Grain lines a Recipe's Level does not show (Levels 1 and 2 have no Grain tab): an extract kit file whose malt syrup was entered as a
+// grain (OakBarn Brewery's NBHefe.xml, 2026-11-29: "Wheat Malt, Ger" Type Grain in an Extract recipe). Rule 17.23.
+export const hiddenGrains = r => levelShowsTab(r, 'grain') ? [] : (r?.ingredients?.fermentables || []).filter(f => (f.type || 'grain') === 'grain');
 
 // A new User Recipe (NEW on the Recipe tab): the Default settings Tab's New User Recipes, else NEW_RECIPE; its Boil Time comes from
 // its Boil Profile (boil = the Boil Profiles, lib/profiles.js)
