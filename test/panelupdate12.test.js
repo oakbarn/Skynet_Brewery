@@ -21,6 +21,9 @@ assert.match(app, /for \(const id of \['#eOffBar'\]\) \$\(id\)\.onclick = emerge
 assert.ok(fs.existsSync(new URL('../public/icons/Emergency_Stop_400.png', import.meta.url)));
 const { ON_TOP } = await import('../public/ontop.js');
 assert.ok(ON_TOP.includes('#eOffBig'));
+// Sound and Emergency Off always there (Rule 6.41 item 6): the copy is a pop-up on top of every dialog, under the big Emergency Off
+assert.ok(ON_TOP.indexOf('#safeBar') >= 0 && ON_TOP.indexOf('#safeBar') < ON_TOP.indexOf('#eOffBig'));
+{ const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'); assert.match(app, /id: 'safeSound'[\s\S]*\$\('#barSound'\)\.click\(\)/); assert.match(app, /id: 'safeEOff'[^\n]*onclick: emergencyOff/); }
 assert.match(css, /#eOffBig \{ position: fixed; inset: auto; margin: 0; width: 400px; height: 400px;/);
 
 // 2: the top of the ☰ Menu

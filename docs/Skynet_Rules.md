@@ -2051,6 +2051,19 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   skip earlier interview"). Every IoT answer then gets **How many Interfaces** ("all IoT get to how many interfaces eventually"), a box
   for a whole number from **1 to 9**. The Read Me and the Plan are pages to read (Next ▶ goes on). Saved as `automation` and
   `interfaceCount`, both on Default settings (New Build). Help 248, Help 155.
+- **CHANGED 2026-11-29, the New to IoT dialogs** (OakBarn Brewery, his "Introduction to Arduino" document: "Break this into dialogs
+  for a novice IoT part of the Setup Interview"; "Make it a series of Dialogs rather than a read me. You can have the read me as a
+  compilation of all the dialogs"): New to IoT Arduino gets **9 dialogs** in a row, each fitting the screen with no scroll
+  (**New to IoT Arduino 1 of 9** to **9 of 9**), then the **Plan**: Introduction to Arduino; OK. You lost me!; Digital input/output; Analog input and PWM
+  output; OK. I am still totally confused!; One limitation of Arduino Interfaces; Which board to get; Your Plan, and a word on wiring;
+  The Daisy Chain. A picture sits beside the words it shows. His words, typos
+  fixed; his "Don't Worry, Be Happy!" lines in big green words; the wiring dialog has Rule 6.20's electrical warning. His own pictures
+  (made with Adobe Firefly) sit where their subject is first named ("insert these pictures when the first time the subject is
+  mentioned and have the daisy chain at the end"): the Arduino board, the Human Machine Interface, the Brain, the pump in a wall
+  outlet, the SSR, and the Daisy Chain picture last. Every Brain picture is his pink brain with the eyes ("anywhere where there was a
+  brain graphic use the pink one with the eyes"): the Pump and Valve Daisy Chain pictures too. Next ▶ goes dialog to dialog, then on to the Plan. Every dialog has
+  **📖 Read Me (all the pages)**: the Read Me is all 9 dialogs together in one page, to read again or 🖨 Print; it may scroll, as a
+  document. The words of New to IoT Arduino above ("gets the Read Me, then the Plan") now mean these dialogs.
 - **CHANGED 2026-11-28, Peltier** (OakBarn Brewery: "Missing Peltier on Fermenter Cooling Types"): **Peltier** is one of the ways to
   cool **every** kind of fermentor on the Cold Side, like the Fermentation Chamber.
 - **CHANGED 2026-11-28, Bottom Heater and where the element is** (OakBarn Brewery: "Where is the Internal Heater Located? And add
@@ -4558,6 +4571,11 @@ Valves close. But that could be a SkyNet Button"; "And maybe fashioned after a r
    so"): the mouse resting **2 seconds** on Emergency Off pops up a **400 px** Emergency Off under it (OakBarn Brewery's own picture at
    400 px, public/icons/Emergency_Stop_400.png). One click on it does the same as the small one; it goes when the mouse leaves both,
    with Esc, or once clicked. It is a pop-up, so it is on top (Rule 18.53). A phone or tablet has no hover, so it has only the small one.
+6. **Always there, with Sound** (OakBarn Brewery, 2026-11-29: "Sound and emergency stop always available"): an open dialog makes the
+   page behind it unclickable, so while any dialog is open (the Setup Interview, a Device dialog, any pop-up dialog) the **Sound**
+   icon (Rule 2.69) and **Emergency Off** are drawn again in the very same place, on top of the dialog, and work the same: one click,
+   the big one after 2 seconds of hover. With no dialog open the Menu Bar's own are used. The rest of the Menu Bar stays behind the
+   dialog.
 Help 244.
 ## 7. Pictures
 
@@ -8775,5 +8793,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-11-27: Rule 19.13 changed (OakBarn Brewery: "a second tab to popup about the interface and Port then save"; "and Suggest Name"): item 8, the Interface, Ports and Names pop-up after 🔨 Build; a Level or Float Switch can be built into a vessel IP. Help 166 (and French).
 - 2026-11-28: Rule 17.19 changed (OakBarn Brewery: "Hop 2 and Hop 3 should be same hop group as they drop at the same time"): on the Hops tab a Boil Hop line's title starts with its Hop Group number ("Group 2 · Flavor Hops"), the same number as the Drops tab and the alerts, and hops that drop at the same time sit together in one box. The alerts already had them in one group; only the Hops tab did not show it. Help 99 (English and French). Checked against both programs: the BruControl Import has no recipe lines.
 - 2026-11-29: Rule 2.75 changed: The Brewery Construction Rap (OakBarn Brewery's own Treblo song, 20 s) plays once at the first vessel's first page of the Setup Interview, only with the Sound icon on. Media_Licenses.csv row. Help 248. Checked against both programs: the BruControl Import has no Setup Interview.
+- 2026-11-29: Rule 6.41 item 6 (OakBarn Brewery: "Sound and emergency stop always available"): while any dialog is open, the Sound icon and Emergency Off are drawn again in their place on top of it (#safeBar, a pop-up on top, Rule 18.53) and work the same. Rule 8 sign-in page: OakBarn Brewery's own man-machine picture (Adobe Firefly) under the title. Help 244. Checked against both programs: the BruControl Import has no Emergency Off and no Sound icon.
+- 2026-11-29: Rule 2.75 changed: New to IoT Arduino gets 9 dialogs from OakBarn Brewery's Introduction to Arduino (the Read Me = all of them together, 📖 button, printable), with his own pictures (Adobe Firefly) where each subject is first named and the Daisy Chain picture last; Rule 6.20 warning on the wiring dialog; his pink brain in the Pump and Valve Daisy Chain pictures (Help 115, 128). Media_Licenses.csv rows. Help 248. Checked against both programs: the BruControl Import has no Setup Interview.
 - 2026-11-29: Rule 2.6 changed: no set limit on Tick Boxes, case by case so a page never goes past the screen (How is the vessel heated? 10 on two rows of 5; lists users add to are a dropdown past 8). Rule 2.75 changed: All in One (Manual) and All in One (Controllable), one vessel, Brewer Level 4; one exception to no Vessel Templates: the BrewZilla, Grainfather and DigiBoil pictures place their Templates, spigot IPs, Brewzilla Pump Out Hose with a QD end (Template `hoses`). Help 248, Help 155. Checked against both programs: the BruControl Import has no Setup Interview and no Brewery Build; its Vessel Templates are unchanged apart from the two Brewzillas' hose.
 - 2026-11-29: Rule 2.59 changed (OakBarn Brewery: "Fix the errors from the video"): a probe's temperature, setpoint or offset in a Process message shows in the Units, like the other live readings; the 3 Vessel sample writes " " + skn_rcp_Temp_Units after it. Same PR: a Recipe with no sparge temperature takes it from the Default settings Mash Profile (Rule 2.42) instead of 0, and the Simulator's chiller stops at its water temperature. Checked against both programs: an imported BruControl message that writes F after a probe reading now shows the °F number when Units is US (before, the °C number).

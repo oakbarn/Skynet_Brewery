@@ -477,6 +477,7 @@ body:not(.role-admin) .admin-only { display: none !important; }
 body.role-viewer .op-only { display: none !important; }
 .lgLink { align-self: center; color: var(--muted); font-size: 14px; }
 .lgPhish { font-size: 12px; text-align: center; margin: 4px 0 0; }
+.loginBox .lgPic { display: block; width: 100%; height: auto; border-radius: 6px; }
 .recoveryCode { font: 600 22px/1.3 var(--mono); letter-spacing: 1px; text-align: center; padding: 12px; border: 2px dashed var(--accent); border-radius: 8px; user-select: all; word-break: break-all; }
 .codeBox { max-width: 480px; border: 2px solid var(--accent); }
 .codeBox .step { margin: 0; color: var(--accent); font-weight: 700; text-transform: uppercase; font-size: 13px; letter-spacing: 1px; }
@@ -1997,6 +1998,22 @@ dialog.errLogDlg { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh
 /* the Setup Interview's Welcome page (OakBarn Brewery, 2026-11-27): the blue phone and small screen note, then the text */
 .setupDlg .setupWelcomeNote { background: #0b8fd8; color: #fafafa; font-size: 1.35em; font-weight: 700; line-height: 1.3; border: 3px solid #fafafa; border-radius: 16px; padding: 10px 14px; margin: 6px 0 12px; }
 .setupDlg .setupWelcomeText { max-width: 46em; line-height: 1.4; }
+/* the New to IoT Read Me pages (his Introduction to Arduino): tight so each page fits the screen */
+.setupDlg .setupReadMe p, .setupDlg .setupReadMe ul { margin: .35em 0; }
+.setupDlg .setupReadMe ul { padding-left: 1.4em; }
+.setupDlg .setupReadTable { border-collapse: collapse; margin: .4em 0; font-size: .92em; }
+.setupDlg .setupReadTable th, .setupDlg .setupReadTable td { border: 1px solid var(--line, #555); padding: .2em .6em; text-align: left; }
+.setupDlg .setupReadCode { background: rgba(0,0,0,.25); border: 1px solid var(--line, #555); border-radius: 6px; padding: .5em .8em; margin: .4em 0; font-size: .9em; }
+.setupDlg .setupHappy { font-size: 1.25em; font-weight: 700; color: #3fb950; }
+.setupDlg .setupReadWarn { color: #ff4d4d; font-weight: 700; }
+.setupDlg .setupReadImg { float: right; clear: right; margin: 2px 0 6px 16px; max-height: 150px; max-width: 260px; border-radius: 6px; }
+.setupDlg .setupReadMe { display: flow-root; }
+.setupDlg .setupReadImgWide { float: none; display: block; margin: 8px auto 0; max-height: 300px; max-width: 100%; }
+/* 📖 Read Me: all the New to IoT dialogs together; a document, so it may scroll */
+.iotReadMeDlg { max-width: 980px; max-height: 92vh; overflow: auto; }
+.iotReadMeDlg h3 { margin: 1.1em 0 .2em; border-top: 1px solid var(--line, #555); padding-top: .6em; }
+.iotReadMeDlg > .boxX { float: right; width: 30px; height: 30px; padding: 0; }
+@media print { body > :not(.iotReadMeDlg) { display: none !important; } .iotReadMeDlg { position: static; max-height: none; overflow: visible; } .iotReadMeDlg button { display: none; } }
 .setupDlg .setupProceed { font-size: 1.4em; margin-top: 14px; }
 .setupDlg .setupProceed button { font-size: .75em; margin-left: 8px; }
 .setupDlg .setupPicks { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
@@ -2081,3 +2098,8 @@ dialog.errLogDlg { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh
 /* the Setup Interview's vessels left to right (Save and Build your Brewery): ◀ and ▶ move one */
 .setupOrder { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
 .setupOrderItem { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel2); }
+/* Sound and Emergency Off always there (Rule 2.69, 6.41): the copy over the Menu Bar's own, shown only on top of an open dialog */
+#safeBar { display: none; }
+.onTopHost > #safeBar { display: flex; align-items: center; position: fixed; inset: auto; margin: 0; padding: 0; border: 0; background: transparent; overflow: visible; z-index: 1; }
+#safeBar button.eOff { padding: 0; border: 0; background: #fafafa; border-radius: 50%; cursor: pointer; line-height: 0; }
+#safeBar button.barSound { background: #fafafa; }

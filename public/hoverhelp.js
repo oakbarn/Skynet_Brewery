@@ -273,7 +273,8 @@ function start(doc = globalThis.document) {
   const place = el => {
     tip.style.maxHeight = ''; tip.scrollTop = 0; tip.style.left = '0px'; tip.style.top = '0px';      // measured at full width first
     const b = tip.getBoundingClientRect(), r = el.getBoundingClientRect(), box = { w: b.width, h: b.height }, view = { w: innerWidth, h: innerHeight };
-    const dlg = el.closest('dialog[open]'), subj = subjectRect(r, el.nextElementSibling?.getBoundingClientRect());
+    // a pop-up on top of a dialog (Rule 18.53, in its .onTopHost) is not beside the dialog: its balloon goes by the button itself
+    const dlg = el.closest('.onTopHost') ? null : el.closest('dialog[open]'), subj = subjectRect(r, el.nextElementSibling?.getBoundingClientRect());
     const p = placeBeside(r, dlg?.getBoundingClientRect(), box, view) ?? sideOf(subj, box, view) ?? { ...placeBubble(subj, box, view), beside: false };
     tip.style.left = p.left + 'px'; tip.style.top = p.top + 'px';
     if (p.maxH) tip.style.maxHeight = p.maxH + 'px';

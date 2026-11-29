@@ -470,7 +470,16 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   assert.equal(SETUP_QUESTIONS.findIndex(q => q.step === 'Interface'), SETUP_QUESTIONS.findLastIndex(q => q.step === 'Brewery') + 1, 'right after the Brewery');
   const ifc = auto => shownQuestions({ ...startAnswers(ctx()), automation: auto }, ctx()).filter(q => q.step === 'Interface').map(q => q.id);
   assert.deepEqual(ifc('none'), ['automation', 'buildAll']);
-  assert.deepEqual(ifc('newiot'), ['automation', 'ifaceReadMe', 'ifacePlan', 'interfaceCount', 'buildAll']);
+  assert.deepEqual(ifc('newiot'), ['automation', ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => 'ifaceIot' + i), 'ifacePlan', 'interfaceCount', 'buildAll']);
+  // 2026-11-29: his Introduction to Arduino, one Read Me page each; the electrical warning (Rule 6.20) on the wiring page
+  { const m = await import('../public/setupinterview.js'), rm = SETUP_QUESTIONS.filter(q => /^ifaceIot\d$/.test(q.id));
+    assert.equal(rm.length, m.IOT_DIALOGS.length); assert.ok(rm.every(q => q.kind === 'info' && q.readme?.length && q.head.startsWith('New to IoT Arduino ')));
+    assert.ok(m.IOT_DIALOGS.find(pg => pg.head === 'Your Plan, and a word on wiring').body.some(b => b.warn === '⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.'));
+    assert.ok(!JSON.stringify(m.IOT_DIALOGS).match(/Ardunio|Portacall|Protocall|Soloid|cavaet|aboveare/), 'typos fixed');
+    // his pictures: each in media, the Daisy Chain the very last thing
+    const imgs = m.IOT_DIALOGS.flatMap(pg => pg.body.filter(b => b.img));
+    assert.equal(imgs.length, 6); for (const b of imgs) assert.ok(fs.existsSync(new URL('../media/' + b.img, import.meta.url)), b.img);
+    assert.equal(m.IOT_DIALOGS.at(-1).body.at(-1).img, 'help_pictures/Pump_Daisy_Chain.png'); }
   assert.deepEqual(ifc('knowiot'), ['automation', 'ifacePlan', 'interfaceCount', 'buildAll']);
   assert.deepEqual(ifc('wired'), ['automation', 'interfaceCount', 'buildAll']);
   assert.equal(interfaceCountOf('3'), 3); assert.equal(interfaceCountOf('0'), null); assert.equal(interfaceCountOf('10'), null); assert.equal(interfaceCountOf(''), null);
