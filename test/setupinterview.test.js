@@ -468,7 +468,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   const first = SETUP_QUESTIONS.find(q => q.step === 'Interface');
   assert.ok(first.id === 'automation' && first.tick && asTicks(first, ctx(), startAnswers(ctx())) && !first.must);
   assert.equal(SETUP_QUESTIONS.findIndex(q => q.step === 'Interface'), SETUP_QUESTIONS.findLastIndex(q => q.step === 'Brewery') + 1, 'right after the Brewery');
-  const ifc = auto => shownQuestions({ ...startAnswers(ctx()), automation: auto }, ctx()).filter(q => q.step === 'Interface').map(q => q.id);
+  const ifc = auto => shownQuestions({ ...startAnswers(ctx()), automation: auto }, ctx()).filter(q => q.step === 'Interface').map(q => q.id).filter(id => !/(Outlet|Tangential)Valve$/.test(id));      // the Manual Valve pages, by the vessels: tested below
   assert.deepEqual(ifc('none'), ['automation', 'buildAll']);
   assert.deepEqual(ifc('newiot'), ['automation', ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => 'ifaceIot' + i), 'planKind', 'planPumps', 'planValves', 'interfaceCount', 'buildAll']);
   // 2026-11-29: his Introduction to Arduino, one Read Me page each; the electrical warning (Rule 6.20) on the wiring page
@@ -504,7 +504,20 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
     // Plan 2c Manual Valves, every brewer on the Plan, right after Pumps are Better
     for (const k of ['novice', 'grainwired']) { const ids = shownQuestions({ ...startAnswers(ctx()), automation: 'newiot', planKind: k }, ctx()).map(q => q.id);
       assert.equal(ids[ids.indexOf('planValves') - 1], 'planPumps'); }
-    assert.ok(!JSON.stringify(m.PLAN_VALVES_PAGE).includes('Both Butterfly')); }
+    assert.ok(!JSON.stringify(m.PLAN_VALVES_PAGE).includes('Both Butterfly'));
+    // the Manual Valve on each Outlet and Tangential Inlet of the vessels built earlier: 4 manual valves + None, a QD Check Box, Skip
+    assert.deepEqual(m.MANUAL_VALVES.map(([k]) => k), ['bfly', 'bflyElbow', 'mball', 'mballElbow', 'none']);
+    const va = { ...startAnswers(ctx()), automation: 'newiot', planKind: 'novice', vesselCount: '2', v1Heat: 'gasburner', v1Use: 'bk', v1Parts: { tangential: 'fll' }, v2Heat: 'gasburner', v2Use: 'hlt', v2Parts: {} };
+    const vids = shownQuestions(va, ctx()).map(q => q.id);
+    assert.deepEqual(vids.slice(vids.indexOf('planValves') + 1, vids.indexOf('interfaceCount')), ['v1OutletValve', 'v1TangentialValve', 'v2OutletValve']);
+    assert.ok(!shownQuestions({ ...va, automation: 'wired' }, ctx()).some(q => /Valve$/.test(q.id)), 'only on the Plan');
+    const vq = SETUP_QUESTIONS.find(q => q.id === 'v1OutletValve'); assert.ok(vq.qd && !vq.must && vq.start(ctx()) === '');
+    let w = m.interviewPot({ ...va, v1OutletValve: 'bfly', v1OutletValveQd: true, v1TangentialValve: 'none', v1TangentialValveQd: true }, 'v1');
+    assert.equal(w.outletValve, 'bfly'); assert.ok(w.outletQd); assert.equal(w.tangentialValve, 'none'); assert.ok(w.tangentialQd);
+    assert.equal(m.interviewPot({ ...va, v1OutletValve: '' }, 'v1').outletValve, 'none', 'Skip: no valve');
+    assert.equal(m.interviewPot({ ...va, automation: 'wired' }, 'v1').outletValve, 'mballElbow', 'not asked: the pot\'s own');
+    const sv = setupSave({ ...va, v1OutletValve: 'mball', v1OutletValveQd: true }, ctx()).brewDefaults; assert.equal(sv.v1OutletValve, 'mball'); assert.equal(sv.v1OutletValveQd, true);
+    assert.equal(startAnswers({ ...ctx(), defaults: { v1OutletValveQd: true } }).v1OutletValveQd, true, 'the QD answer opens as saved'); }
   const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(src, /\['automation', 'How automated is your brewery\?', 'sel'/); assert.match(src, /\['interfaceCount', `How many Interfaces/); assert.match(src, /\['planKind', 'Plan: what kind of brewer', 'sel'/); }
 console.log('setup interview: Interface step ok');

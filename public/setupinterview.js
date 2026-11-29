@@ -343,6 +343,12 @@ export function interviewPot(a, v) {
     steam: p.steamSlayer ? sideOfPlace(p.steamSlayer) : 'none', sight: p.sight || 'none', probe,
     heat: electric || (p.element2 && !gas) ? 'element' : gas ? 'gas' : 'none', heater: (p.element || (!electric && p.element2)) && acrossOf(p.element || p.element2) < 0.5 ? 'backLeft' : 'backRight',
     ...(simple ? { outletValve: simple.endsWith('Elbow') ? 'mballElbow' : 'mball', simplePot: simple } : {}) });
+  // the Manual Valves picked on the Plan (VALVE_ROWS): '' (Skipped: no valve, or a Motorized one) leaves the opening open; not asked
+  // keeps the pot's own; a QD on the valve's end
+  // (asked only on the Plan, New to IoT Arduino and Know IoT Brewery not Wired)
+  if (['newiot', 'knowiot'].includes(a?.automation)) for (const [k, , field] of VALVE_OPENINGS) { const x = a?.[`${v}${k}Valve`];
+    if (x === '' || MANUAL_VALVES.some(([m]) => m === x)) w[field + 'Valve'] = x || 'none';
+    if (x && a?.[`${v}${k}ValveQd`]) w[field + 'Qd'] = true; }
   // the Additional Heating Element: Heater 2, on the other side from Heater 1
   if (p.element2 && electric) w.heater2 = w.heater === 'backLeft' ? 'backRight' : 'backLeft';
   // an End Cap is an Additional IP closed with an End Cap; an Open Fitting (hole) is one left open
@@ -514,6 +520,25 @@ export const PLAN_VALVES_PAGE = [
   'You may find it useful and if you save a brew only once, you can thank me later.',
   'You can add both Butterfly or Ball valves. They both act the same and nothing moves them, just the look on the computer screen.',
   'Load your Vessel(s)'];
+// the Manual Valves on the vessels (OakBarn Brewery, 2026-11-29: "Choices are Manual Butterfly, Manual Butterfly with Elbow, Manual Ball
+// Valve, Manual Ball Valve with Elbow, and the separate Check Box for QD"): the Build Tab pot builder's keys (vesselpot.js POT_VALVES)
+export const MANUAL_VALVES = [['bfly', 'Manual Butterfly'], ['bflyElbow', 'Manual Butterfly with Elbow'], ['mball', 'Manual Ball Valve'], ['mballElbow', 'Manual Ball Valve with Elbow'],
+  // (OakBarn Brewery, 2026-11-29: "Also add None"): no valve there, the opening left open (a Motorized Valve is added on the Build Tab)
+  ['none', 'None']];
+// a vessel's openings that can have one: [key in the answers, words, the pot's field]
+export const VALVE_OPENINGS = [['Outlet', 'Outlet', 'outlet'], ['Tangential', 'Tangential Inlet', 'tangential']];
+// the vessel's short name in the questions: its use, as on the Build Tab (BK, HLT, MLT), else Vessel n
+const valveWho = (a, v) => { const u = { mlt: 'MLT', hlt: 'HLT', bk: 'BK', bkhlt: 'BK and HLT' }[a?.[v + 'Use']];
+  return v === 'vessel' ? 'Your vessel' : `Vessel ${v.slice(1)}${u ? ` (${u})` : ''}`; };
+// one page per Outlet and Tangential Inlet of each vessel built earlier (not an All in One placed from its Template: its valves come
+// with it). The answer is the valve's key; Skip (no valve, or a Motorized one) keeps '' and the opening is left open. The QD Check Box
+// is its own answer, <id>Qd
+export const VALVE_ROWS = ['vessel', ...VESSEL_NUMS.map(n => `v${n}`)].flatMap(v => VALVE_OPENINGS.map(([k, words, field]) => ({
+  id: `${v}${k}Valve`, step: 'Interface', kind: 'pick', tick: true, save: 'defaults', qd: true, when: { automation: ['newiot', 'knowiot'] },
+  show: a => buildTargets(a).includes(v) && !(v === 'vessel' && aioTemplateOf(a)) && interviewPot({ ...a, [`${v}${k}Valve`]: undefined }, v)[field] !== 'none',
+  head: a => `Manual Valves: ${valveWho(a, v)}`, ask: a => `Which Manual Valve is on the ${words} of ${valveWho(a, v).replace(/^Your/, 'your')}?`,
+  why: 'Tick the one you have. Tick Quick Disconnect (QD) too if a QD is on its end. No valve there, or a Motorized Valve? None, or Skip.',
+  choices: MANUAL_VALVES, start: ctx => MANUAL_VALVES.some(([x]) => x === ctx.defaults?.[`${v}${k}Valve`]) ? ctx.defaults[`${v}${k}Valve`] : '' })));
 export const AUTOMATION_BRANCHES = AUTOMATION_KINDS.map(([k]) => k).filter(k => k !== 'none');
 // the branches (OakBarn Brewery, 2026-11-28): "New to IoT: Read Me File and then Plan File"; "Know IoT: Plan"; "Wired Brewery: How many
 // interfaces"; "all IoT get to how many interfaces eventually"; "Just wired gets to skip earlier interview"
@@ -888,6 +913,9 @@ export const SETUP_QUESTIONS = [
   // Plan page 2c (OakBarn Brewery, 2026-11-29, his picture): every brewer on the Plan, after Pumps are Better
   { id: 'planValves', step: 'Interface', kind: 'info', save: 'none', when: { automation: ['newiot', 'knowiot'] },
     head: 'Plan', ask: 'Manual Valves', readme: PLAN_VALVES_PAGE, why: 'Next ▶ goes on.' },
+  // then the Manual Valve on each Outlet and Tangential Inlet of the vessels built earlier (OakBarn Brewery, 2026-11-29: "ask only about
+  // Manual Valves. There can be a skip if there is no valve or a motorized valve")
+  ...VALVE_ROWS,
   // every IoT answer gets here; Brewery Wired comes straight here
   { id: 'interfaceCount', step: 'Interface', kind: 'num', save: 'defaults', min: INTERFACES_MIN, max: INTERFACES_MAX, when: { automation: AUTOMATION_BRANCHES },
     head: 'How many Interfaces', ask: `How many Interfaces (boards) do you have, or plan to have? Type a number from ${INTERFACES_MIN} to ${INTERFACES_MAX}.`,
@@ -1004,6 +1032,7 @@ export const shownQuestions = (a, ctx, list = SETUP_QUESTIONS) => list.filter(q 
 export function startAnswers(ctx, list = SETUP_QUESTIONS) {
   const a = {};
   for (const q of list) if (q.start) a[q.id] = q.start(ctx, a);
+  for (const q of list) if (q.qd) a[q.id + 'Qd'] = !!ctx.defaults?.[q.id + 'Qd'];      // the QD Check Box beside a Manual Valve
   return a;
 }
 // the words of an answer, for the summary page
@@ -1111,6 +1140,7 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
   for (const q of shownQuestions(a, ctx, list)) {
     const v = a[q.id];
     if (!did(q.id)) continue;
+    if (q.qd) brewDefaults[q.id + 'Qd'] = !!a[q.id + 'Qd'] && !!v;      // the QD Check Box beside a Manual Valve (only with a valve)
     if (q.save === 'defaults') {
       if (q.id === 'breweryName') { const t = String(v ?? '').trim(); if (t) brewDefaults.breweryName = t; else delete brewDefaults.breweryName; }
       else if (q.id === 'brewerType') brewDefaults.brewerType = v;

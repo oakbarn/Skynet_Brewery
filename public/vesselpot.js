@@ -24,7 +24,9 @@ export const POT_IN = {
 // the Valve on the Outlet and the Tangential (the same for both, in this order); an End Cap closes the fitting (OakBarn Brewery,
 // 2026-11-28: "add endcap as a way of terminating an IP as an option because sometimes it is a vessel fitting but closed")
 export const POT_VALVES = [['mballElbow', 'Manual Ball Valve with Elbow'], ['motorElbow', 'Motorized Ball Valve with Elbow'], ['bflyElbow', 'Manual Butterfly Valve with Elbow'],
-  ['mball', 'Manual Ball Valve'], ['motor', 'Motorized Ball Valve'], ['bfly', 'Manual Butterfly Valve'], ['endcap', 'End Cap (closed)']];
+  ['mball', 'Manual Ball Valve'], ['motor', 'Motorized Ball Valve'], ['bfly', 'Manual Butterfly Valve'], ['endcap', 'End Cap (closed)'],
+  // no valve, the opening left open (OakBarn Brewery, 2026-11-29, the Setup Interview's Manual Valves: "Also add None")
+  ['none', 'None (no valve)']];
 // an Additional IP: open, or closed with an End Cap
 export const POT_IP_END = [['open', 'Open'], ['cap', 'End Cap (closed)']];
 // a Mash Tun's False Bottom (2026-11-27 8:32 PM): its Height above the Bottom. The Outlet is below it, so the Outlet keeps its usual height

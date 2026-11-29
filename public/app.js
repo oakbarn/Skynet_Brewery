@@ -35,7 +35,7 @@ import { CAL_KINDS, CAL_TYPES, calSummary, pairsFrom, pairsText, pwmVolts } from
 import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, cloneName, cloneNumber, widgetTypeId, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe } from './recipeinterview.js';
-import { IOT_DIALOGS, PLAN_KINDS, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, BUILD_HOWS, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG } from './setupinterview.js';
+import { IOT_DIALOGS, PLAN_KINDS, MANUAL_VALVES, VALVE_OPENINGS, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, BUILD_HOWS, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -7913,9 +7913,14 @@ async function buildBrewery(a, how) {
     w.workspace = tab;
     if (pr) { const k = tempKinds().find(([x]) => x === tempKey(pr)); if (k) w.probeType = k[1]; }
     const bad = potProblems(w); if (bad.length) { toast(`${w.label}: ${bad.join(' ')}`, true, 9000); continue; }
+    const was = new Set(draft.graphics.map(x => x.id));
     if (!potBuild(t, w, true)) continue;
     const g = sel?.kind === 'gfx' && draft.graphics.find(x => x.id === sel.id); if (!g) continue;
-    { const dx = left - (+g.x || 0); g.x = (+g.x || 0) + dx; shiftVesselParts(g, dx, 0); left += (+g.w || 200) + 120; }      // its IPs and fittings go with it
+    { const dx = left - (+g.x || 0), parts = new Set(bundleParts(g));
+      g.x = (+g.x || 0) + dx; shiftVesselParts(g, dx, 0); left += (+g.w || 200) + 120;      // its IPs and fittings go with it
+      // and the Manual Valves built on its Outlet and Tangential Inlet (joined to its IPs, not part of it): they stayed where it was built
+      for (const x of draft.graphics) if (!was.has(x.id) && x !== g && !parts.has(x) && x.kind === 'ip' && !isQd(x)) x.x = (+x.x || 0) + dx;
+      for (const x of draft.graphics) if (isQd(x)) qdOnto(x); }
     made.push(g.label || g.name); under[tg] = { x: +g.x || 0, y: (+g.y || 0) + (+g.h || 300) + 30, n: 0 };
     const want = Object.entries(g.vbWant || {}).filter(([k, kind]) => POT_PORT_KINDS.includes(kind) && devs[`${tg}_${BUILD_SPOT_DEV[k]}`]);
     if (!want.length) continue;
@@ -9130,6 +9135,10 @@ function potFromVb(v) {
 // out the left front and the IP Face On with the handle on top"; "Outlet Elbow should face down")
 const POT_MV = { mballElbow: 'Images/Skynet/Valves/Manual_Ball_Valve_Front_Elbow_Closed.svg', bflyElbow: 'Images/Skynet/Valves/Manual_Butterfly_Valve_Front_Elbow_Closed.svg',
   mball: 'Images/Skynet/Valves/Manual_Ball_Valve_Front_Closed.svg', bfly: 'Images/Skynet/Valves/Manual_Butterfly_Valve_Front_Closed.svg' };
+// Default settings: a vessel's Manual Valves, as in the Setup Interview (Manual Valves, 2026-11-29): the valve on its Outlet and its
+// Tangential Inlet, and a QD on its end
+const valveDefRows = (v, of) => VALVE_OPENINGS.flatMap(([k, words]) => [[`${v}${k}Valve`, `${of}: ${words} Manual Valve`, 'sel', [['', '(not set)'], ...MANUAL_VALVES], false, false, { tip: 'The manual valve on this opening, or None. Not set: no valve.' }],
+  [`${v}${k}ValveQd`, `${of}: ${words} Quick Disconnect (QD) on its end`, 'bool', null, false, false, { tip: 'A Quick Disconnect (cam lock) on the end, where a hose goes on and off.' }]]);
 const POT_MV_SIDE = 'Images/Skynet/Valves/Manual_Ball_Valve_Side_Closed.svg';      // the Sparge Return's shutoff, out the side
 function potBuild(t, w, quiet = false) {      // quiet: the Setup Interview's Build all (no pop-ups after; it adds the Devices from its list)
   const keep = { graphics: clone(draft.graphics), elements: clone(draft.elements), workspaces: clone(draft.workspaces) }, keepWs = wsName;
@@ -9163,9 +9172,13 @@ function potBuild(t, w, quiet = false) {      // quiet: the Setup Interview's Bu
     // the valves: a Manual one is made at once; a Motorized one is picked or added beside it (its Interface and Port)
     for (const [k, q] of [['outlet', 'outletValve'], ['tangential', 'tangentialValve']]) {
       if (openings[k] && w[q] === 'endcap') { potEndCap(g, k); (g.vbChains ||= {})[k] = []; continue; }      // a fitting, closed
-      if (!openings[k] || !POT_MV[w[q]]) continue;
-      vbChainBuild(g, k, ['valve'], [{ mv: POT_MV[w[q]] }]);      // face on, right on its IP; an elbow faces down
-      (g.vbChains ||= {})[k] = ['valve'];
+      // a Quick Disconnect on the end (the Setup Interview's QD Check Box, OakBarn Brewery, 2026-11-29): on the valve's end, or on the
+      // opening itself when it has no valve
+      const qd = on => { if (!w[k + 'Qd'] || !on) return; const z = 40, d = { id: newId(), kind: 'ip', fitting: 'qd', workspace: g.workspace, x: 0, y: 0, w: z, h: z, qdOn: on };
+        draft.graphics.push(d); giveName(d, draft.graphics); qdOnto(d); };
+      if (!openings[k] || !POT_MV[w[q]]) { if (openings[k]) qd(vbIpOf(g, k)?.id); continue; }
+      const end = vbChainBuild(g, k, ['valve'], [{ mv: POT_MV[w[q]] }]);      // face on, right on its IP; an elbow faces down
+      (g.vbChains ||= {})[k] = ['valve']; qd(end);
     }
     if (openings.sparge && w.spargeShut === 'mball') { vbChainBuild(g, 'sparge', ['valve'], [{ mv: POT_MV_SIDE }]); (g.vbChains ||= {}).sparge = ['valve']; (g.vbSparge ||= {}).sparge = 'arm'; }
     if (openings.sparge && w.spargeShut === 'none' && w.spargeTee === 'none') { (g.vbChains ||= {}).sparge = []; (g.vbSparge ||= {}).sparge = 'arm'; }
@@ -9581,6 +9594,7 @@ function vbChainBuild(g, k, pieces, valves) {
     const r = vbPlaceFit(p, ws, at, D, turn, join);
     prevId = r.outA.id; prevC = r.outA.c; D = r.outA.v.map(Math.round);
   });
+  return prevId;      // the IP at the end of the run
 }
 // the pieces dialog for one opening; a valve is picked from the existing ones, or added (a Motorized Ball Valve, or a Manual Valve Widget)
 const VB_NEW_MBV = '\0mbv', VB_MV = '\0mv:';
@@ -17022,6 +17036,10 @@ async function setupInterview({ first = false } = {}) {
               return h('p', { class: 'setupPlace' }, h('b', {}, (ch.find(([k]) => String(k) === String(pl.tick))?.[1] || '') + ': Where on the vessel? '),
                 h('select', { title: 'Where it is on the vessel', onchange: e => { pv[pl.part] = e.target.value; } }, ...LAYOUT_SIDES.map(([sd, sw]) => h('optgroup', { label: sw },
                   ...VESSEL_SPOTS.filter(([s]) => s.startsWith(sd)).map(([s, w]) => h('option', { value: s, ...(pv[pl.part] === s ? { selected: true } : {}) }, w)))))); })() : '',
+            // the Quick Disconnect Check Box beside a Manual Valve (OakBarn Brewery, 2026-11-29: "the separate Check Box for QD"): its own answer
+            q.qd ? (() => { const qk = q.id + 'Qd'; a[qk] ??= !!ctx.defaults?.[qk];
+              return h('p', { class: 'setupPlace' }, h('label', { class: 'setupTick', title: 'A Quick Disconnect (cam lock) on the end, where a hose goes on and off.' }, h('span', {}, 'Quick Disconnect (QD) on its end'),
+                h('input', { type: 'checkbox', ...(a[qk] ? { checked: true } : {}), onchange: e => { a[qk] = e.target.checked; } }))); })() : '',
             // not a must one: Skip keeps Skynet's own answer, said here
             !q.must && q.start ? h('p', { class: 'muted' }, `Skip keeps Skynet's answer: ${answerWords(q, q.start(ctx, a), ctx, a) || '(none)'}.`) : '',
             h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', tickedOf(q) == null ? noNext() : h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶')));
@@ -19286,13 +19304,15 @@ function renderDefaultTab(box) {
     ['vesselPot', 'The pot (one vessel on a stove, a hot plate or a Turkey Fryer, or no boil)', 'sel', [['', '(not set)'], ...SIMPLE_POTS], false, false, { tip: 'Only for one vessel: the simple pot Skynet draws, or Build it from parts.' }],
     ...VESSEL_PARTS.map(([k, t]) => [`_vp0_${k}`, `${t} (one vessel)`, 'sel', [['', '(none)'], ...spotsOf(k)], false, false, { tip: 'Only for one vessel: where this part is on the vessel, or none.' }]),
     ...VESSEL_SIZE_FIELDS.map(([k, w, kind]) => ['_vs_' + k, `${w} (${sizeUnit(kind, shownUnits)})`, 'num', null, false, false, { tip: 'Only for one vessel: its inside size, as in the Setup Interview (Size of your Vessel). Diameter and Height draw it to size; Skynet works out the Volume from them.' }]),      // the Size of your Vessel (Rule 2.75), in the Units shown
+    ...valveDefRows('vessel', 'One vessel'),
     // 2 to 6 vessels (Rule 2.75, 2026-11-28): the same questions as the Setup Interview, for each vessel, Vessel n shown only when there
     // are n or more vessels
     ...VESSEL_NUMS.flatMap(n => { const v = 'v' + n, of = `Vessel ${n}`;
       return [[v + 'Heat', `${of}: how is it heated?`, 'sel', [['', '(not set)'], ...MULTI_HEATS], false, false, { tip: 'Only for 2 or more vessels: what heats this vessel.' }],
         [v + 'Use', `${of}: used for`, 'sel', [['', '(not set)'], ...VESSEL_USES], false, false, { tip: 'Only for 2 or more vessels: what this vessel does on Brew Day.' }],
         ...VESSEL_PARTS.map(([k, t]) => [`_vp${n}_${k}`, `${of}: ${t}`, 'sel', [['', '(none)'], ...spotsOf(k)], false, false, { tip: 'Only for 2 or more vessels: where this part is on the vessel, or none.' }]),
-        ...VESSEL_SIZE_FIELDS.map(([k, w, kind]) => [`_v${n}s_${k}`, `${of}: ${w} (${sizeUnit(kind, shownUnits)})`, 'num', null, false, false, { tip: 'Only for 2 or more vessels: its inside size, as in the Setup Interview. Diameter and Height draw it to size; Skynet works out the Volume from them.' }])]; }),
+        ...VESSEL_SIZE_FIELDS.map(([k, w, kind]) => [`_v${n}s_${k}`, `${of}: ${w} (${sizeUnit(kind, shownUnits)})`, 'num', null, false, false, { tip: 'Only for 2 or more vessels: its inside size, as in the Setup Interview. Diameter and Height draw it to size; Skynet works out the Volume from them.' }]),
+        ...valveDefRows(v, of)]; }),
     // the Cold Side (Rule 2.75, 2026-11-27): Number of Fermentors, then how each one is cooled
     ['fermentorCount', `Number of Fermentors (${FERMENTORS_MIN} to ${FERMENTORS_MAX})`, 'num', null, false, false, { tip: 'The fermentors you brew into. Each one then asks what kind it is and how it is cooled.' }],
     ...FERMENTOR_ROWS.map(q => { const n = q.id.match(/\d+/)[0], cool = q.id.endsWith('Cool');
@@ -19384,7 +19404,9 @@ function renderDefaultTab(box) {
     // [box, its question, the size field it is (the size rows: the same as Size of your Vessel)]
     const boxes = [...VESSEL_KEYS, 'vesselHeat', 'vesselPot', 'vesselAio'].map(k => [k, k]).concat(VESSEL_PARTS.map(([x]) => [`_vp0_${x}`, 'vesselParts']), VESSEL_SIZE_FIELDS.map(([x]) => ['_vs_' + x, 'vesselSize', x]),
       ...VESSEL_NUMS.map(n => [[`v${n}Heat`, `v${n}Heat`], [`v${n}Use`, `v${n}Use`], ...VESSEL_PARTS.map(([x]) => [`_vp${n}_${x}`, `v${n}Parts`]),
-        ...VESSEL_SIZE_FIELDS.map(([x]) => [`_v${n}s_${x}`, `v${n}Size`, x])]), ...FERMENTOR_ROWS.map(q => [q.id, q.id]));
+        ...VESSEL_SIZE_FIELDS.map(([x]) => [`_v${n}s_${x}`, `v${n}Size`, x])]), ...FERMENTOR_ROWS.map(q => [q.id, q.id]),
+      // a vessel's Manual Valves show with the vessel
+      ...['vessel', ...VESSEL_NUMS.map(n => `v${n}`)].flatMap(v => VALVE_OPENINGS.flatMap(([k]) => [[`${v}${k}Valve`, v + 'Heat'], [`${v}${k}ValveQd`, v + 'Heat']])));
     for (const [k, id, sz] of boxes) {
       const q = SETUP_QUESTIONS.find(x => x.id === id), row = rowOf(el(k)),
         on = (!q || whenOk(q, a)) && (!sz || sizeFieldsOf(a, q?.heat).some(([x]) => x === sz));
