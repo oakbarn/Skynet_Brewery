@@ -500,7 +500,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
     // Plan 2b, every brewer on the Plan, right after page 1 or 2a; no personal name in the app
     for (const k of ['novice', 'grainwired', '']) { const ids = shownQuestions({ ...startAnswers(ctx()), automation: 'knowiot', planKind: k }, ctx()).map(q => q.id);
       assert.equal(ids[ids.indexOf('planPumps') - 1], k === 'novice' ? 'planNoAuto' : 'planKind'); }
-    assert.ok(!JSON.stringify(m.PLAN_PUMPS_PAGE).match(/Mike|Oakbarn|Blickmann/)); }
+    assert.ok(!JSON.stringify(m.PLAN_PUMPS_PAGE).match(/Oakbarn|Blickmann/)); }
   const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(src, /\['automation', 'How automated is your brewery\?', 'sel'/); assert.match(src, /\['interfaceCount', `How many Interfaces/); assert.match(src, /\['planKind', 'Plan: what kind of brewer', 'sel'/); }
 console.log('setup interview: Interface step ok');

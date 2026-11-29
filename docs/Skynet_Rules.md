@@ -2078,7 +2078,8 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   arrows in his pictures mark which answers go on to a page): after page 1 (and page 2a for the four with no Automation) **every**
   brewer on the Plan gets **4. Pumps are Better!**, his story and his Brewery Paradigms (1 Sanitize Sanitize Sanitize, 2 See Rule # 1,
   3 5 Ps, 4 Pumps are Better, 5 Don't Aerate the WORT!!!!, 6 And so on), ending: "We will start there for all levels." His words,
-  typos fixed; his friend is "a friend" (no personal name in the app).
+  typos fixed. Mike stays: one exception to no personal name in the app (OakBarn Brewery: "It is generic enough name it could be
+  anybody").
 - **CHANGED 2026-11-29, every page the same size** (OakBarn Brewery: "Notice the dialogs are the same size that is fine as your mouse is
   in position to click next"): every Setup Interview page has the same height, with **Click to proceed: Next ▶** at the bottom, so Next
   does not move from page to page.

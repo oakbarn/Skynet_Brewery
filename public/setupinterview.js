@@ -499,10 +499,10 @@ export const PLAN_NO_AUTO_PAGE = [
   { line: 'Skynet can still help with a Brew day with some messages for heating water, running Timers, giving you reminders, ask if you turned on the stove (or any heat source). Skynet can be useful just to keep you on track during your Brew and perhaps even save a Brew because of an open valve (Not that I dumped 10 gallons of Stout because I forgot to close the Fermenter outlet after draining the Star San', smiley: true, after: ')' },
   'And if you add something like a valve or a pump, and want some automation later, it is easy to add one at a time. You are in control. It is YOUR Brewery.',
   'You will be asked about Manual Valves, Pumps, Stoves, Turkey Fryers, and Cooling Coils as even in a Manual Brewery at the simplest level may have at least one.'];
-// Plan page 2b, every brewer (OakBarn Brewery, 2026-11-29: "All goto Plan 2b"), his words, typos fixed; no personal name in the app,
-// so his friend is "a friend"
+// Plan page 2b, every brewer (OakBarn Brewery, 2026-11-29: "All goto Plan 2b"), his words, typos fixed; Mike stays (OakBarn Brewery:
+// "It is generic enough name it could be anybody")
 export const PLAN_PUMPS_PAGE = [
-  'OakBarn Brewery’s first brew was on a Turkey Fryer with a borrowed 10 gallon Blichmann Brew Kettle with an analog dial temperature gauge. It was the beer in a can type kit that had just Extract and Yeast. We boiled the extract and cooled by putting in a cowboy bath tub full of ice. We fermented in a 5 gallon Glass Carboy. We started Kegging right away as a friend had brewed before and hated washing the bottles. One Taste and I was on the road to my current madness.',
+  'OakBarn Brewery’s first brew was on a Turkey Fryer with a borrowed 10 gallon Blichmann Brew Kettle with an analog dial temperature gauge. It was the beer in a can type kit that had just Extract and Yeast. We boiled the extract and cooled by putting in a cowboy bath tub full of ice. We fermented in a 5 gallon Glass Carboy. We started Kegging right away as Mike had brewed before and hated washing the bottles. One Taste and I was on the road to my current madness.',
   'We grew slowly by adding another vessel and then valves and a stainless manifold. As we evolved, we came up with some Brewery Paradigms. #4 is that Pumps are Better. We had several and originally Sanitize was down the list. Today it is #1:',
   { list: ['Sanitize Sanitize Sanitize', 'See Rule # 1', '5 Ps', 'Pumps are Better', 'Don’t Aerate the WORT!!!!', 'And so on.'], ordered: true },
   'Every Brewery will evolve with some Paradigms even if you do not write down your own.',
