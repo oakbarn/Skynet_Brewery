@@ -492,6 +492,13 @@ export const PLAN_KINDS = [['novice', 'I am a novice brewer and do not want or n
   ['biab', 'I am a BIAB Brewer and do not need any Automation.'], ['biablittle', 'I am a BIAB Brewer and want to add a little Automation.'],
   ['grain', 'I am an All Grain Brewer but do not need any Automation.'], ['grainplan', 'I am an All Grain Brewer and want a Plan to Automate.'],
   ['grainwired', 'I am an All Grain Brewer and my Brewery is wired for IoT.']];
+// the four with no Automation (his red arrows, 2026-11-29): they get Plan page 2, Not every Brewer wants or needs Automation
+export const PLAN_NO_AUTO = ['novice', 'aio', 'biab', 'grain'];
+// Plan page 2, his words (typos fixed: durning, prehaps, msy); { line, smiley, after } a line with the embarrassed smiley near its end
+export const PLAN_NO_AUTO_PAGE = [
+  { line: 'Skynet can still help with a Brew day with some messages for heating water, running Timers, giving you reminders, ask if you turned on the stove (or any heat source). Skynet can be useful just to keep you on track during your Brew and perhaps even save a Brew because of an open valve (Not that I dumped 10 gallons of Stout because I forgot to close the Fermenter outlet after draining the Star San', smiley: true, after: ')' },
+  'And if you add something like a valve or a pump, and want some automation later, it is easy to add one at a time. You are in control. It is YOUR Brewery.',
+  'You will be asked about Manual Valves, Pumps, Stoves, Turkey Fryers, and Cooling Coils as even in a Manual Brewery at the simplest level may have at least one.'];
 export const AUTOMATION_BRANCHES = AUTOMATION_KINDS.map(([k]) => k).filter(k => k !== 'none');
 // the branches (OakBarn Brewery, 2026-11-28): "New to IoT: Read Me File and then Plan File"; "Know IoT: Plan"; "Wired Brewery: How many
 // interfaces"; "all IoT get to how many interfaces eventually"; "Just wired gets to skip earlier interview"
@@ -856,6 +863,10 @@ export const SETUP_QUESTIONS = [
     head: 'Plan', ask: 'Only Click One Box',
     why: 'The one that fits you best. Your Plan is made from it.',
     choices: PLAN_KINDS, start: ctx => PLAN_KINDS.some(([k]) => k === ctx.defaults?.planKind) ? ctx.defaults.planKind : '' },
+  // Plan page 2 (OakBarn Brewery, 2026-11-29, his picture): only for the four with no Automation
+  { id: 'planNoAuto', step: 'Interface', kind: 'info', save: 'none', when: { automation: ['newiot', 'knowiot'], planKind: PLAN_NO_AUTO },
+    head: 'Plan', ask: 'Not every Brewer wants or needs Automation', readme: PLAN_NO_AUTO_PAGE,
+    why: 'Next ▶ goes on.' },
   // every IoT answer gets here; Brewery Wired comes straight here
   { id: 'interfaceCount', step: 'Interface', kind: 'num', save: 'defaults', min: INTERFACES_MIN, max: INTERFACES_MAX, when: { automation: AUTOMATION_BRANCHES },
     head: 'How many Interfaces', ask: `How many Interfaces (boards) do you have, or plan to have? Type a number from ${INTERFACES_MIN} to ${INTERFACES_MAX}.`,

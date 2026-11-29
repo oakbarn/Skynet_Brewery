@@ -16832,6 +16832,7 @@ function iotBlocks(blocks) {
     : b.table ? h('table', { class: 'setupReadTable' }, h('thead', {}, h('tr', {}, ...b.table[0].map(t => h('th', {}, t)))), h('tbody', {}, ...b.table.slice(1).map(r => h('tr', {}, ...r.map(t => h('td', {}, t))))))
     : b.code ? h('pre', { class: 'setupReadCode' }, b.code)
     : b.happy ? h('p', { class: 'setupHappy' }, b.happy)
+    : b.line != null ? h('p', { class: 'setupWelcomeText' }, b.line, b.smiley ? [' ', h('img', { class: 'setupSmiley', src: '/media?path=' + encodeURIComponent('help_pictures/iot/Embarrassed.svg'), alt: '' }), ' '] : '', b.after || '')
     : b.confused ? h('p', { class: 'setupWelcomeText setupConfused' }, h('img', { src: '/media?path=' + encodeURIComponent('help_pictures/iot/Embarrassed.svg'), alt: '' }), b.confused)
     : b.warn ? h('p', { class: 'setupReadWarn' }, b.warn)
     : b.img ? h('img', { class: 'setupReadImg' + (b.wide ? ' setupReadImgWide' : ''), src: '/media?path=' + encodeURIComponent(b.img), alt: b.alt || '' }) : ''));
@@ -16858,7 +16859,9 @@ async function setupInterview({ first = false } = {}) {
   // finished before, with its Brewery answered: Brewery and Interface are locked until 🆕 Start a new Brewery Schema
   // (only once ✔ Finish was pressed: Close part way keeps them open)
   let builtLock = !!ctx.defaults?.setupFinished && answered.has('vesselCount'), finishing = false;
-  const d = h('dialog', { class: 'miniDlg ivDlg nsiDlg setupDlg', 'data-nomenu': '' }), body = h('div', { class: 'setupBody' });
+  // every page the same size, so the mouse stays on Next (OakBarn Brewery, 2026-11-29: "Notice the dialogs are the same size that is fine as
+  // your mouse is in position to click next"): setupSame, a fixed height, Click to proceed at the bottom
+  const d = h('dialog', { class: 'miniDlg ivDlg nsiDlg setupDlg setupSame', 'data-nomenu': '' }), body = h('div', { class: 'setupBody' });
   const bar = h('div', { class: 'bar nsiBar' }), title = h('h3'), stripBox = h('div');
   document.body.append(d);
   return new Promise(res => {
@@ -17173,7 +17176,7 @@ async function setupInterview({ first = false } = {}) {
           // a page to read (the New to IoT Arduino dialogs and the Plan): nothing to answer, Next ▶ goes on. A New to IoT dialog has its
           // words (q.readme) and 📖 Read Me, all the dialogs together in one page (OakBarn Brewery, 2026-11-29: "Make it a series of Dialogs
           // rather than a read me. You can have the read me as a compilation of all the dialogs")
-          if (q.readme) body.append(iotBlocks(q.readme), h('p', {}, h('button', { type: 'button', title: 'All of these pages together, to read or print', onclick: iotReadMe }, '📖 Read Me (all the pages)')));
+          if (q.readme) body.append(iotBlocks(q.readme), !q.id.startsWith('ifaceIot') ? '' : h('p', {}, h('button', { type: 'button', title: 'All of these pages together, to read or print', onclick: iotReadMe }, '📖 Read Me (all the pages)')));
           body.append(h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶')));
         } else if (q.kind === 'yesno') {
           body.append(h('div', { class: 'setupPicks' }, ...[[true, 'Yes'], [false, 'No']].map(([k, t]) => h('button', { type: 'button', class: 'setupPick' + (a[q.id] === k ? ' cur' : ''), onclick: () => { a[q.id] = k; next(); } }, h('b', {}, t)))));

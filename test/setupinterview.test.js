@@ -492,7 +492,11 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   { const pk = SETUP_QUESTIONS.find(q => q.id === 'planKind'), m = await import('../public/setupinterview.js');
     assert.ok(pk.tick && pk.tickCol && pk.save === 'defaults' && pk.ask === 'Only Click One Box'); assert.equal(m.PLAN_KINDS.length, 9);
     assert.equal(answerWords(pk, 'grainwired'), 'I am an All Grain Brewer and my Brewery is wired for IoT.');
-    assert.ok(!JSON.stringify(m.PLAN_KINDS).includes('wiried')); }
+    assert.ok(!JSON.stringify(m.PLAN_KINDS).includes('wiried'));
+    // Plan page 2: only the four with no Automation (his red arrows), his words with the typos fixed
+    const p2 = k => shownQuestions({ ...startAnswers(ctx()), automation: 'newiot', planKind: k }, ctx()).some(q => q.id === 'planNoAuto');
+    assert.deepEqual(m.PLAN_KINDS.map(([k]) => k).filter(p2), ['novice', 'aio', 'biab', 'grain']);
+    assert.ok(!JSON.stringify(m.PLAN_NO_AUTO_PAGE).match(/durning|prehaps|msy /)); assert.ok(m.PLAN_NO_AUTO_PAGE[0].smiley); }
   const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(src, /\['automation', 'How automated is your brewery\?', 'sel'/); assert.match(src, /\['interfaceCount', `How many Interfaces/); assert.match(src, /\['planKind', 'Plan: what kind of brewer', 'sel'/); }
 console.log('setup interview: Interface step ok');
