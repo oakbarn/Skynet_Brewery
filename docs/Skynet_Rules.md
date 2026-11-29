@@ -6505,15 +6505,16 @@ Help 249. **Both programs:** the BruControl Import's recipes are IMPORTed; nothi
 Remaining Add rest of Wheat Malt 3lbs Add Wheat DME"; on BeerSmith: "I do not think BeerSmith has a time to add something like Dry DME so
 it is more like an additive but does affect ABV ... If not, we need to add to our recipe side for a fermentable and amount to add"; then
 "OK we do it in Skynet for any Extract Recipe"; and the ground rule for this work: "it can only add to the standard process"). A late
-extract stays a **Fermentable** (it counts in the gravity, the ABV and the color; an Adjunct would not). Each Fermentable line of a Type
-added during the boil (Extract, Dry Extract, Sugar, Fruit, Juice; Rule 17.11's Levels decide which Types a Recipe offers) has an **Add
-at** box: minutes left in the boil, shown while **After Boil** is off. Empty = at the start of the boil, as before. A line with Add at
+extract stays a **Fermentable** (it counts in the gravity, the ABV and the color; an Adjunct would not). Every Fermentable line that is not
+Grain (Extract, Dry Extract, Sugar, Fruit, Juice, Adjunct, Other: DME, honey, dextrose ...; OakBarn Brewery, 2026-11-29: "I would assume any
+honey, dextrose or other fermentable would be treated the same in BeerSmith or any xml"; Rule 17.11's Levels decide which Types a Recipe
+offers) has an **Add at** box: minutes left in the boil, shown while **After Boil** is off. Empty = at the start of the boil, as before. A line with Add at
 joins the boil's drop groups like a Boil Adjunct: it shows on the Drops tab and gets its warning and drop alert from the hop alerts (Rule
 17.20); a group with no hop in it is called **Group N** instead of Hop Group N. Skynet_Field `skn_rcp_Fermentable_N_Add_At`. The Recipe
 Interview's "Minutes before the end" (Rule 17.22, E5 and A14) fills it. BeerXML 1.0 has only ADD_AFTER_BOIL for a fermentable, no time,
 so an IMPORT leaves it empty. **The extract instruction** (OakBarn Brewery, 2026-11-29: "maybe a Instructional when Extract are part of
 the Fermentables, xml does not have field for late additions, splitting for different hop time, but Skynet does. Just follow the recipe
-in the Interview"): after an IMPORT whose Fermentables have an Extract or Dry Extract, one notice says so and opens the Fermentable tab;
+in the Interview"): after an IMPORT with any Fermentable that is not Grain, one notice says so and opens the Fermentable tab;
 in the Recipe Interview, page E4a (an instruction page, no answer) says it before the extracts. **A Grain line on Level 1 or 2** (no Grain
 tab, so it would be hidden; OakBarn Brewery's NBHefe.xml had its wheat malt syrup as "Wheat Malt, Ger" Type Grain, 2026-11-29): the same
 notice first names it and offers **Steeping grain: make it Level 3** (OakBarn Brewery: "A grain line is steeping grain in an extract kit") or

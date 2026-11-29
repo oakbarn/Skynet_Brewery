@@ -79,6 +79,13 @@ assert.ok(out.includes('after'), 'no Recipe: nothing shows');
   const app0 = fs.readFileSync('public/app.js', 'utf8');
   assert.match(app0, /hiddenGrains\(rcWork\)[\s\S]{0,900}'Steeping grain: make it Level 3'[\s\S]{0,80}'Malt syrup: make it Liquid Extract'/);
 }
+// every non-grain Fermentable can have Add at (DME, honey, dextrose ...)
+{
+  const { lateMinOf } = await import('../public/recipecalc.js');
+  for (const type of ['extract', 'dry extract', 'sugar', 'fruit', 'juice', 'adjunct', 'other']) assert.equal(lateMinOf({ type, lateMin: 10 }), 10, type);
+  assert.equal(lateMinOf({ type: 'grain', lateMin: 10 }), null);
+  assert.match(fs.readFileSync('public/app.js', 'utf8'), /some\(f => LATE_TYPES\.includes\(f\.type\)\)\) return;/, 'the notice after IMPORT covers sugar, honey ... too');
+}
 // the screens
 const app = fs.readFileSync('public/app.js', 'utf8');
 assert.match(app, /\['steps', 'Recipe Steps'/); assert.match(app, /function rcSteps\(/); assert.match(app, /await rcExtractNote\(\)/);
