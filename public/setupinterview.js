@@ -524,6 +524,25 @@ export function devPortsClean(v, a) {
   return o;
 }
 export const devPortWords = e => e ? `${e.name}: ${e.device}, ${e.probeIndex ? `1-Wire Index ${e.probeIndex}` : `Port ${e.channel ?? '?'}`}` : 'Not set yet';
+// ---- 🔨 Save and Build all (OakBarn Brewery, 2026-11-28: "we use the list to set the interface and port one at a time until all are saved
+// then we save and build all at the end"; "Once all are SAVED we move them to the Build Tab"; "at the end of the build a new Schema or add to
+// existing"; "Most common build new Schema"): the last Interface page. A new Schema (its name) or this Schema; the button saves the
+// interview and builds it all on the 🔨 Build Tab (app.js buildBrewery).
+// the hot side vessels to build, in order: the one vessel, or Vessels 1 to the number
+export const buildTargets = a => { const n = vesselCountOf(a?.vesselCount); return n === 1 ? ['vessel'] : n >= 2 ? VESSEL_NUMS.slice(0, n).map(i => `v${i}`) : []; };
+// a pot IP (vesselpot.js potSpots key) and the Device of the list on it
+export const BUILD_SPOT_DEV = { element1: 'element', element2: 'element2', probe: 'probe' };
+export const BUILD_HOWS = [['new', 'A new Schema (most common)'], ['add', 'Add to the Schema loaded now']];
+// order: the vessels left to right on the Build Tab (OakBarn Brewery, 2026-11-28: "After all Ports are saved, list the vessels and set
+// the left to right order"); Vessel 1 on the left to start
+export const buildAllClean = (v, ctx, a) => { const all = buildTargets(a ?? ctx?.defaults), was = Array.isArray(v?.order) ? v.order.filter(t => all.includes(t)) : [];
+  return { how: BUILD_HOWS.some(([k]) => k === v?.how) ? v.how : 'new', name: String(v?.name ?? '').trim() || String(ctx?.defaults?.breweryName ?? '').trim() || 'My Brewery',
+    order: [...new Set([...was, ...all])] }; };
+// a vessel's words in the order list: Vessel 2 (HLT)
+export const targetLabel = (a, t) => { const use = a?.[t === 'vessel' ? 'vesselUse' : `${t}Use`], u = { bk: 'Boil Kettle', hlt: 'HLT', bkhlt: 'BK and HLT', mlt: 'Mash Tun' }[use];
+  return `${t === 'vessel' ? 'Your vessel' : `Vessel ${t.slice(1)}`}${u ? ` (${u})` : ''}`; };
+// the Devices of the list not SAVED yet
+export const devicesLeft = a => { const o = devPortsClean(a?.devicePorts, a); return deviceList(a).filter(x => !o[x.id]); };
 // the Brewer Types question 2 offers; All Grain Mill own Grain is All Grain (own Grain Mill)
 const MILL = 'allgrainmill', GRAIN = 'allgrain', BIAB = 'biab', AIO = 'allinone';
 // the Brewer Types that mash their own grain (they get the Mash Profile question)
@@ -743,6 +762,11 @@ export const SETUP_QUESTIONS = [
     ask: 'Your Devices: ⚙ Set each one.',
     why: '⚙ Set opens the same Add Device pop-up as a build: pick its Interface and Port (only the free Ports that fit it are offered), its Tab and Name. Save puts it back on this list as Saved, so you can do the next one. Once all are saved, the Build Tab makes them. Skip matches them later.',
     start: (ctx, a) => devPortsClean(ctx.defaults?.devicePorts, a || ctx.defaults) },
+  // last: save and build it all on the 🔨 Build Tab, in a new Schema (most common) or this one
+  { id: 'buildAll', step: 'Interface', kind: 'buildall', save: 'defaults', show: a => buildTargets(a).length > 0,
+    head: 'Save and Build your Brewery', ask: 'Where should your brewery be built?',
+    why: '🔨 Save and Build all saves your answers, then builds every vessel, one at a time, on the 🔨 Build Tab with its Devices on their IPs, each with the Interface and Port SAVED on the list. Pipe them, then Save, as for any build. Next ▶ goes on without building.',
+    start: (ctx, a) => buildAllClean(ctx.defaults?.buildAll, ctx, a) },
 
   // ---- 5 Other Defaults: the catch all (Panel Update 17: "Opens a catch all"; items 3 and 4, Airport and Elevation: "Needs to be later
   // as you can Skip")
@@ -856,6 +880,7 @@ export function answerWords(q, v, ctx, a) {
   }
   if (q.kind === 'multi') return partsWords(v);
   if (q.kind === 'iface') return ifaceWords(v);
+  if (q.kind === 'buildall') { const o = buildAllClean(v, ctx, a); return o.how === 'new' ? `A new Schema: ${o.name}` : 'Add to the Schema loaded now'; }
   if (q.kind === 'devports') { const l = deviceList(a), o = devPortsClean(v, a); return `${l.filter(x => o[x.id]).length} of ${l.length} Devices saved`; }
   if (q.kind === 'pick') return choicesOf(q, ctx).find(([k]) => String(k) === String(v))?.[1] ?? String(v ?? '');
   return v === '' || v == null ? '(empty)' : String(v);
@@ -950,6 +975,7 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
       else if (q.ifSet) { if (v && (typeof q.choices !== 'function' || q.kind !== 'pick' || choicesOf(q, ctx, a).some(([k]) => k === v))) brewDefaults[q.id] = v; }      // not picked (or no longer one of its choices): not set
       else if (q.kind === 'iface') brewDefaults[q.id] = ifaceClean(v);
       else if (q.kind === 'devports') brewDefaults[q.id] = devPortsClean(v, a);
+      else if (q.kind === 'buildall') brewDefaults[q.id] = buildAllClean(v, ctx, a);
       else if (q.kind === 'size') { const z = sizeClean(v, a.units); if (z) brewDefaults[q.id] = z; else delete brewDefaults[q.id]; }
       else if (q.kind === 'multi') { const o = partsClean(v); if (a[q.id.replace(/Parts$/, 'Heat')] !== 'element') delete o.element; brewDefaults[q.id] = o; }      // the element's place only with an Internal Electric Element      // the parts ticked, each with where it is
       // kept in liters (Rule 2.59), typed in gallons or liters

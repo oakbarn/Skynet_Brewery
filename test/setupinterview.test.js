@@ -109,7 +109,7 @@ assert.ok(shownQuestions({ ...a, pipedManifold: true }, ctx(), ALL).some(q => q.
 let out = setupSave({ ...a, units: 'US', elevation: 663, airport: 'kdfw', vesselCount: '1', allInOne: false, kettlePump: true, pipedManifold: true, yeastStarter: true, batch: 10 }, ctx({ defaults: { tabStyle: 'x' } }), ALL);
 assert.deepEqual(out.brewDefaults, { tabStyle: 'x', units: 'US', brewerType: 'allgrain', vesselCount: '1', allInOne: false, kettleOutlet: false, kettlePump: true, pipedManifold: true, defPipeSize: '0.5', defHoseSize: '0.5',
   yeastStarter: true, batchL: 37.854, mashProfile: 'skynet-single-batch', boilProfile: 'skynet-boil-60', brewerLevel: '3',
-  breweryBuild: { vesselCount: 1, allInOne: false, kettleOutlet: false, kettlePump: true, pipedManifold: true, defPipeSize: '0.5', defHoseSize: '0.5', brewerLevel: '3' }, setupDone: true });
+  breweryBuild: { vesselCount: 1, allInOne: false, kettleOutlet: false, kettlePump: true, pipedManifold: true, defPipeSize: '0.5', defHoseSize: '0.5', brewerLevel: '3' }, buildAll: { how: 'new', name: 'My Brewery', order: ['vessel'] }, setupDone: true });
 assert.ok(!('_brewery' in out.brewDefaults));
 assert.equal(setupSave({ ...a, brewerType: 'allgrainmill' }, ctx()).brewDefaults.brewerType, 'allgrainmill');
 assert.equal(setupSave({ ...a, units: 'Metric', batch: '20' }, ctx()).brewDefaults.batchL, 20);
@@ -141,7 +141,8 @@ assert.equal(vIds.length, 24);
 const gB = new Set([...g3, 'vesselCount', ...vIds, 'recirculate', 'allGrainPlus', 'pipedManifold', 'fermentorCount']);
 assert.ok(isGreen(qs0.find(q => q.id === '_brewery'), qs0, gB) && stepGreen('Brewery', qs0, gB));
 assert.equal(qs0[nextOpen(qs0, gB)].id, 'automation', 'then the Interface step');
-assert.equal(qs0[nextOpen(qs0, new Set([...gB, 'automation']))].id, '_other');
+assert.equal(qs0[nextOpen(qs0, new Set([...gB, 'automation']))].id, 'buildAll', 'Save and Build all: the vessels are built even with No Automation');
+assert.equal(qs0[nextOpen(qs0, new Set([...gB, 'automation', 'buildAll']))].id, '_other');
 assert.equal(nextOpen(qs0, new Set(qs0.map(q => q.id))), qs0.length, 'all green: Done');
 // saved and read back; an older finished install counts what it saved
 const saved = setupSave(a, ctx(), ALL, gB).brewDefaults;
@@ -468,10 +469,10 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   assert.ok(first.id === 'automation' && first.tick && asTicks(first, ctx(), startAnswers(ctx())) && !first.must);
   assert.equal(SETUP_QUESTIONS.findIndex(q => q.step === 'Interface'), SETUP_QUESTIONS.findLastIndex(q => q.step === 'Brewery') + 1, 'right after the Brewery');
   const ifc = auto => shownQuestions({ ...startAnswers(ctx()), automation: auto }, ctx()).filter(q => q.step === 'Interface').map(q => q.id);
-  assert.deepEqual(ifc('none'), ['automation']);
-  assert.deepEqual(ifc('newiot'), ['automation', 'ifaceReadMe', 'ifacePlan', 'interfaceCount']);
-  assert.deepEqual(ifc('knowiot'), ['automation', 'ifacePlan', 'interfaceCount']);
-  assert.deepEqual(ifc('wired'), ['automation', 'interfaceCount']);
+  assert.deepEqual(ifc('none'), ['automation', 'buildAll']);
+  assert.deepEqual(ifc('newiot'), ['automation', 'ifaceReadMe', 'ifacePlan', 'interfaceCount', 'buildAll']);
+  assert.deepEqual(ifc('knowiot'), ['automation', 'ifacePlan', 'interfaceCount', 'buildAll']);
+  assert.deepEqual(ifc('wired'), ['automation', 'interfaceCount', 'buildAll']);
   assert.equal(interfaceCountOf('3'), 3); assert.equal(interfaceCountOf('0'), null); assert.equal(interfaceCountOf('10'), null); assert.equal(interfaceCountOf(''), null);
   const ic = SETUP_QUESTIONS.find(q => q.id === 'interfaceCount');
   assert.ok(answerError(ic, '12') && !answerError(ic, '2'));
@@ -578,7 +579,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
 // each Interface set up as Add Interface in a Schema (2026-11-28: "the Boards need to be set up like adding a board in a schema")
 { const m = await import('../public/setupinterview.js');
   const c = ctx(), base = { ...startAnswers(c), automation: 'wired', interfaceCount: '2' };
-  assert.deepEqual(shownQuestions(base, c).filter(q => q.step === 'Interface').map(q => q.id), ['automation', 'interfaceCount', 'iface1', 'iface2']);
+  assert.deepEqual(shownQuestions(base, c).filter(q => q.step === 'Interface').map(q => q.id), ['automation', 'interfaceCount', 'iface1', 'iface2', 'buildAll']);
   assert.ok(!shownQuestions({ ...base, automation: 'none' }, c).some(q => q.kind === 'iface'), 'No Automation: no Interfaces');
   const q2 = SETUP_QUESTIONS.find(q => q.id === 'iface2');
   assert.equal(headOf(q2, base), 'Interface 2 of 2');
@@ -637,3 +638,30 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(app, /const ADD_WORD = ivDevice \? '💾 Save' : '➕ Add Device';/);
   assert.match(app, /finally \{ ivDevice = false; S\.config\.devices = keep\.devices; S\.config\.elements = keep\.elements;/, 'the Schema is put back');
   console.log('setup interview: Match each Device to a Port ok'); }
+
+// ---- 🔨 Save and Build all (OakBarn Brewery, 2026-11-28): the vessels left to right, a new Schema (most common) or this one, by button
+{ const S = await import('../public/setupinterview.js');
+  const a = { units: 'US', brewerType: 'allgrain', vesselCount: '3', v1Heat: 'element', v1Use: 'bk', v2Use: 'hlt', automation: 'wired', interfaceCount: '1', iface1: { name: 'Brew Mega', id: 'BM', board: 'mega', connection: 'serial', port: 'COM3' } };
+  assert.deepEqual(S.buildTargets(a), ['v1', 'v2', 'v3']);
+  assert.deepEqual(S.buildTargets({ vesselCount: '1' }), ['vessel']);
+  assert.deepEqual(S.buildTargets({}), []);
+  assert.deepEqual(S.buildAllClean(undefined, ctx(), a), { how: 'new', name: 'My Brewery', order: ['v1', 'v2', 'v3'] }, 'a new Schema is the default, Vessel 1 on the left');
+  assert.deepEqual(S.buildAllClean({ how: 'add', order: ['v3', 'v9', 'v1'] }, ctx(), a).order, ['v3', 'v1', 'v2'], 'the order kept, gone vessels dropped, new ones added on the right');
+  assert.equal(S.buildAllClean({ how: 'x' }, ctx({ defaults: { breweryName: 'Oak' } }), a).name, 'Oak');
+  assert.equal(S.targetLabel(a, 'v2'), 'Vessel 2 (HLT)');
+  assert.equal(S.targetLabel({ vesselUse: 'bk' }, 'vessel'), 'Your vessel (Boil Kettle)');
+  assert.deepEqual(S.devicesLeft({ ...a, vesselCount: '1', vesselHeat: 'element', vesselParts: {} }).map(x => x.id), ['vessel_element', 'vessel_probe']);
+  const q = S.shownQuestions(a, ctx()).find(x => x.id === 'buildAll');
+  assert.ok(q && q.step === 'Interface' && q.kind === 'buildall', 'the last Interface page');
+  const qs = S.shownQuestions(a, ctx()).map(x => x.id); assert.ok(qs.indexOf('buildAll') > qs.indexOf('devicePorts'), 'after the Devices list');
+  assert.equal(S.answerWords(q, { how: 'new', name: 'Brew House 2' }, ctx(), a), 'A new Schema: Brew House 2');
+  assert.deepEqual(S.setupSave({ ...a, buildAll: { how: 'add', order: ['v2'] } }, ctx(), undefined, new Set(['buildAll'])).brewDefaults.buildAll.order, ['v2', 'v1', 'v3']);
+  const app = fs.readFileSync('public/app.js', 'utf8');
+  assert.match(app, /async function buildBrewery\(a, how\)/);
+  assert.match(app, /await api\('POST', '\/ui\/schemas', \{ name, empty: true \}\);/, 'a new Schema');
+  assert.match(app, /if \(!potBuild\(t, w, true\)\) continue;/, 'each vessel with the same Build a Vessel as the Build Tab, one at a time');
+  assert.match(app, /shiftVesselParts\(g, dx, 0\); left \+= /, 'left to right in the order picked');
+  assert.match(app, /function potBuild\(t, w, quiet = false\)/);
+  assert.match(app, /if \(!ivDevice\) await api\('PUT', '\/ui\/layout', \{ devices: list \}\);/, 'a 1-Wire circuit made in the interview is not put in the Schema');
+  assert.match(app, /answered\.add\(q\.id\); finishing = true; await save\(\); end\('build'\);\s+try \{ await buildBrewery\(a, v\); \}/, 'by the button only');
+  console.log('setup interview: Save and Build all ok'); }
