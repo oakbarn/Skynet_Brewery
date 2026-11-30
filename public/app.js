@@ -35,7 +35,7 @@ import { CAL_KINDS, CAL_TYPES, calSummary, pairsFrom, pairsText, pwmVolts } from
 import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, cloneName, cloneNumber, widgetTypeId, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe } from './recipeinterview.js';
-import { PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMP_COVER_PICKS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, BUILD_HOWS, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters } from './setupinterview.js';
+import { PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMP_COVER_PICKS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, BUILD_HOWS, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -7933,8 +7933,22 @@ async function buildBrewery(a, how) {
     const e = clone(dv); e.workspace = tab; e.x = u.x + u.n * ((+e.w || 150) + 30); e.y = u.y; u.n++;
     useTabProfile(e); keepOnBuild(e); stackNew(e); draft.elements.push(e); placed.add(x.id);
   }
+  // the Manual pumps (Pump Type Manual, 2026-11-30; every pump with No Automation): Manual Pump Widgets with their picture and Cover,
+  // as Manual Pump on the Build Tab makes them, to the right of the vessels
+  let mp = 0;
+  for (const n of PUMP_NUMS) {
+    if (!(pumpTotalOf(a.pumpTotal) >= n)) continue;
+    const ty = pumpTypeOf(a, n); if (!isManualType(ty) && a.automation !== 'none') continue;
+    const sump = isSumpType(ty), k = PUMP_MODELS.some(([, m]) => m === a[`p${n}Model`]) ? a[`p${n}Model`] : PUMP_MODELS[0][1];
+    const word = sump ? 'Sump ' : 'Pump '; let i = 1; while (draft.elements.some(e => e.type === MANUAL_PUMP_TYPE && e.label === word + i)) i++;
+    const u = under.__pumps ??= { x: left, y: 60, n: 0 };
+    const e = { type: MANUAL_PUMP_TYPE, subtype: 'pump', label: word + i, workspace: tab, x: u.x + u.n * 180, y: u.y, w: 150, h: 150, ipIn: 'left', ipOut: 'right',
+      imageOff: sump ? SUMP[3].imageOff : pumpPic(k), ...(sump ? { imageOn: SUMP[3].imageOn } : { cover: a[`p${n}Cover`] || 'None' }), imageOverlay: newOverlay('pump'),
+      hideValue: true, tap: 'toggle', onText: 'ON', offText: 'OFF', confirmation: true };
+    u.n++; e.name = widgetSuggestion(e); autoNamed.add(e); keepOnBuild(e); stackNew(e); draft.elements.push(e); mp++;
+  }
   renderTabs(); renderWs();
-  toast(`Built on the 🔨 Build Tab: ${made.join(', ') || 'no vessels'}${placed.size ? ` and ${placed.size} Devices` : ''}. Pipe them, then Save (or ✅ Finish Build ...).`, false, 12000);
+  toast(`Built on the 🔨 Build Tab: ${made.join(', ') || 'no vessels'}${placed.size ? ` and ${placed.size} Devices` : ''}${mp ? ` and ${mp} Manual Pumps` : ''}. Pipe them, then Save (or ✅ Finish Build ...).`, false, 12000);
 }
 // The Setup Interview's ⚙ Set (OakBarn Brewery, 2026-11-28: "a list of non matched Devices and a button to set and bring up the same
 // Dialog but save only goes back to the list as saved"): the Add Device dialog of a build for one Device of the list. Its Interfaces are
@@ -7952,10 +7966,13 @@ async function ivDeviceDialog(x, was, ifaces, others, a) {
       e = { name: 'Temp_New', type: 'temperature', subtype: 'thermowell', thermowell: 'Short', w, h: 60, units: '°F', precision: 1, ...clone(tempKindOf(key)), backpath: img, background: 1 };
     } else if (x.kind === 'pump') {
       // a pump of the Manifold Interview: Add Pump as on the Build Tab, its picture and Cover as picked in the interview
-      const n = x.t.slice(1), k = PUMP_MODELS.some(([, m]) => m === a?.[`p${n}Model`]) ? a[`p${n}Model`] : PUMP_MODELS[0][1];
-      e = { name: 'PumpNew', ...clone(PRESETS.pump), imageOff: pumpPic(k), imageOverlay: newOverlay('pump'), cover: a?.[`p${n}Cover`] || 'None', _ivCover: a?.[`p${n}Cover`] || 'None',
-        _title: `${title}: ${PUMP_MODELS.find(([, m]) => m === k)[0]}` };
-      delete e.imageOn;
+      // its Pump Type (2026-11-30): a Sump Pump has its own picture and no Cover; a Proportional one runs its speed from a PWM Port (a
+      // 0-10 V pump through a PWM-to-0-10V module)
+      const n = x.t.slice(1), ty = pumpTypeOf(a, n), k = PUMP_MODELS.some(([, m]) => m === a?.[`p${n}Model`]) ? a[`p${n}Model`] : PUMP_MODELS[0][1];
+      if (ty === 'sump') e = { name: 'PumpNew', ...clone(PRESETS.pump), ...SUMP[3], imageOverlay: newOverlay('pump'), _title: `${title}: Sump pump` };
+      else { e = { name: 'PumpNew', ...clone(PRESETS.pump), imageOff: pumpPic(k), imageOverlay: newOverlay('pump'), cover: a?.[`p${n}Cover`] || 'None', _ivCover: a?.[`p${n}Cover`] || 'None',
+        _title: `${title}: ${PUMP_MODELS.find(([, m]) => m === k)[0]}` }; delete e.imageOn; }
+      if (ty === 'pwm' || ty === 'analog') e.pwm = 'pwm';
     } else if (x.kind === 'element') e = { name: 'H_ElementNew', ...clone(PRESETS.element), imageOff: ELEM_OFF, imageOn: ELEM_ON, _title: title };
     else if (x.kind === 'valve') e = { name: 'ValveNew', ...clone(PRESETS.valve) };
     else e = { name: 'DO_New', type: 'digitalOut', w: 150, h: 150, imageOn: 'Images/Skynet/Lights_LEDs/led_green.svg', imageOff: 'Images/Skynet/Lights_LEDs/led_red.svg', label: x.words.replace(/\s+/g, '') };
@@ -17024,12 +17041,14 @@ async function setupInterview({ first = false } = {}) {
           // Tick Boxes (screen 3's method): a tick picks it but does not go on; Next ▶ (at the top and after Click to proceed) has the ⛔
           // until one is ticked
           const on = tickedOf(q);
-          body.append(...(q.tickRow && ch.length > q.tickRow ? [ch.slice(0, q.tickRow), ch.slice(q.tickRow)] : [ch]).map(rowCh => h('div', { class: 'setupTicks' + (q.tickCol ? ' setupTicksCol' : '') }, ...rowCh.map(([k, t, tip]) => h('label', { class: 'setupTick' }, q.pics?.[k] ? (() => { const pic = h('span', { class: 'setupTickPic' }); pic.innerHTML = q.pics[k]; return pic; })() : '', h('span', {}, t), tip ? h('span', { class: 'muted setupTickTip' }, tip) : '',
+          // tickSlots: each row six places, a gap where it is null (the Pump Type page, OakBarn Brewery's picture, 2026-11-30)
+          const slotRows = q.tickSlots ? q.tickSlots.map(r => r.map(k => k == null ? null : ch.find(([x]) => x === k)).filter((x, i, l) => x !== undefined)) : null;
+          body.append(...(slotRows || (q.tickRow && ch.length > q.tickRow ? [ch.slice(0, q.tickRow), ch.slice(q.tickRow)] : [ch])).map(rowCh => h('div', { class: 'setupTicks' + (q.tickCol ? ' setupTicksCol' : '') + (slotRows ? ' setupTicksSlots' : '') }, ...rowCh.map(c => c == null ? h('span', { class: 'setupTick setupTickGap', 'aria-hidden': 'true' }) : (([k, t, tip]) => h('label', { class: 'setupTick' }, q.pics?.[k] ? (() => { const pic = h('span', { class: 'setupTickPic' }); pic.innerHTML = q.pics[k]; return pic; })() : '', h('span', {}, t), tip ? h('span', { class: 'muted setupTickTip' }, tip) : '',
             h('input', { type: 'checkbox', ...(on != null && String(on) === String(k) ? { checked: true } : {}), onchange: e => {
               if (e.target.checked) { a[q.id] = k; ticked.set(q.id, k); if (q.id === 'units') { for (const x of SETUP_QUESTIONS) if (x.byUnits) a[x.id] = x.start(ctx, a);
                 for (const x of SETUP_QUESTIONS) if (x.vol) a[x.vol] = volShown(a[x.vol + 'L'], a.units); } }
               else ticked.set(q.id, null);
-              draw(); } }))))),
+              draw(); } })))(c)))),
             // where it is on the vessel, under the Tick Boxes once it is ticked (the Internal Electric Element, OakBarn Brewery, 2026-11-28:
             // "Still missing where on vessel"): it is that part of the vessel's parts, so the parts question shows it ticked there
             q.place && on != null && String(on) === String(q.place.tick) ? (() => { const pl = q.place, pv = a[pl.parts] = { ...(a[pl.parts] || {}) };

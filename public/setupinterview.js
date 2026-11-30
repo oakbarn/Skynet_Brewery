@@ -483,14 +483,28 @@ export const PUMP_PICS = Object.fromEntries(PUMP_MODELS.map(([, k]) => [k, pumpP
 // Pump Cover Overlays (Fritz, 2026-11-02; one per color since 2026-11-05, Rule 7.13): White is RGB 250 250 250 (Fritz, 2026-11-05)
 export const PUMP_COVER_COLORS = { Red: '#d32f2f', Yellow: '#f6c21c', Blue: '#1e63c8', Green: '#2e9e44', Purple: '#7b3fa8', Orange: '#f57c00', White: '#fafafa' };
 // the interview's Cover Tick Boxes: None and the Skynet colors (another color: User Add in the Add Pump box)
-export const PUMP_COVER_PICKS = [['None', 'None (no cover)'], ...Object.keys(PUMP_COVER_COLORS).map(c => [c, c + ' cover'])];
+export const PUMP_COVER_PICKS = [['None', 'None (no cover)'], ...Object.keys(PUMP_COVER_COLORS).map(c => [c, c + ' cover']), ['User', 'User Add']];      // the same as Add Pump on the Build Tab (2026-11-30); User Add's color is set in its Add Pump box
 const pumpsUpTo = n => Array.from({ length: PUMPS_MAX - n + 1 }, (_, i) => String(n + i));      // pump n shows when there are n or more
+// the Pump Type, first for each pump (OakBarn Brewery's picture, 2026-11-30): Skynet runs the top row from a Port; the Manual ones are
+// switched by hand (a Manual Pump Widget, no Port). Laid out as his picture, in the six even columns of every Tick Box page: the Manual
+// Brew Pump under the Brew Pump, the Manual Sump Pump under the Sump Pump. The same page starts Add Pump on the Build Tab
+export const PUMP_TYPES = [['onoff', 'Brew Pump\nOn/Off\nSkynet'], ['pwm', 'Proportional Pump\n(PWM)\nSkynet'], ['analog', 'Proportional Pump\n(0-10v)\nSkynet'],
+  ['sump', 'Sump Pump\nOn/Off\nSkynet'], ['manual', 'Brew Pump\nOn/Off\nManual'], ['sumpManual', 'Sump Pump\nOn/Off\nManual']];
+export const PUMP_TYPE_SLOTS = [['onoff', 'pwm', 'analog', 'sump', null, null], ['manual', null, null, 'sumpManual', null, null]];
+export const PUMP_TYPE_WORDS = k => (PUMP_TYPES.find(([x]) => x === k)?.[1] || '').replace(/\n/g, ' ');
+export const isSumpType = k => k === 'sump' || k === 'sumpManual';
+export const isManualType = k => k === 'manual' || k === 'sumpManual';
+export const pumpTypeOf = (a, n) => PUMP_TYPES.some(([k]) => k === a?.[`p${n}Type`]) ? a[`p${n}Type`] : 'onoff';
 export const PUMP_ROWS = PUMP_NUMS.flatMap(n => { const when = { pumpTotal: pumpsUpTo(n) }, head = a => `Pump ${n} of ${pumpTotalOf(a?.pumpTotal) ?? n}`;
-  return [{ id: `p${n}Model`, step: 'Manifold', kind: 'potpick', pics: PUMP_PICS, save: 'defaults', ifSet: true, when, head,
+  return [{ id: `p${n}Type`, step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head, tickSlots: PUMP_TYPE_SLOTS, noSkipLine: true,
+      ask: 'Pump Type:', why: 'Tick the kind of pump. Skynet: Skynet turns it on and off from a Port. Manual: you switch it by hand.',
+      choices: PUMP_TYPES, start: ctx => PUMP_TYPES.some(([k]) => k === ctx.defaults?.[`p${n}Type`]) ? ctx.defaults[`p${n}Type`] : 'onoff' },
+    // a Sump Pump has one picture and no Cover
+    { id: `p${n}Model`, step: 'Manifold', kind: 'potpick', pics: PUMP_PICS, save: 'defaults', ifSet: true, when, head, show: a => !isSumpType(a?.[`p${n}Type`]),
       ask: `Choose the pump that matches Pump ${n}:`, why: 'Click the picture of your pump, then Next ▶. The same pumps as Add Pump on the Build Tab.',
       choices: PUMP_MODELS.map(([t, k]) => [k, t]), start: ctx => PUMP_MODELS.some(([, k]) => k === ctx.defaults?.[`p${n}Model`]) ? ctx.defaults[`p${n}Model`] : '' },
-    { id: `p${n}Cover`, step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head, tickRow: 4,
-      ask: `Which Cover is on Pump ${n}?`, why: 'Tick the color of its Cover, or None. Another color: pick User Add in its Add Pump box on the Interface step.',
+    { id: `p${n}Cover`, step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head, show: a => !isSumpType(a?.[`p${n}Type`]),
+      ask: `Which Cover is on Pump ${n}?`, why: 'Tick the color of its Cover, or None. User Add: set its color in its Add Pump box on the Interface step.',
       choices: PUMP_COVER_PICKS, start: ctx => PUMP_COVER_PICKS.some(([k]) => k === ctx.defaults?.[`p${n}Cover`]) ? ctx.defaults[`p${n}Cover`] : 'None' }]; });
 export const VESSEL_KEYS = ['vesselCount', 'allInOne', 'kettleOutlet', 'kettlePump', 'pumpCount', 'recirculate', 'allGrainPlus'];
 // the Brewer Level (1 to 9) from the answers
@@ -701,7 +715,8 @@ export function portNeeds(a, t) {
   const out = [], put = k => { if (!out.some(([x]) => x === k)) out.push([k, ...PORT_DEVS[k]]); };
   // a pump of the Manifold Interview: the pump itself (its Add Pump box, as on the Build Tab)
   // (No Automation: no Ports, so no pumps on the list)
-  if (t[0] === 'p') { if (a?.automation !== 'none' && pumpTotalOf(a?.pumpTotal) >= +t.slice(1)) put('pump'); return out; }
+  // a Manual one (2026-11-30) has no Port: it is placed as a Manual Pump Widget when the brewery is built
+  if (t[0] === 'p') { if (a?.automation !== 'none' && pumpTotalOf(a?.pumpTotal) >= +t.slice(1) && !isManualType(pumpTypeOf(a, t.slice(1)))) put('pump'); return out; }
   if (t[0] === 'f') {
     const n = +t.slice(1); if (!(fermentorCountOf(a?.fermentorCount) >= n)) return out;
     const c = a?.[`f${n}Cool`]; if (!coolsFor(a?.[`f${n}Type`]).some(([k]) => k === c)) return out;
