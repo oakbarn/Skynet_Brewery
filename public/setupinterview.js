@@ -96,8 +96,9 @@ export const ONE_VESSEL_HEATS = { noheat: { head: 'Single Vessel Brewer' }, elec
 // gallons or liters. Skynet works the Volume out from Diameter and Height (a cylinder) and draws the vessel by it.
 // [key, words, 'len' or 'vol', only for these heats]
 export const VESSEL_SIZE_FIELDS = [['diameter', 'Inside Diameter', 'len'], ['vheight', 'Inside Height', 'len'],
-  ['volume', 'Purported Volume (what it is sold as)', 'vol'], ['deadspace', 'Dead Space (if known: what stays in it)', 'vol'],
-  ['deadDepth', 'or Dead Space: top of the vessel down to what stays in it', 'len'],
+  // the Dead Space from the top first, then in gallons or liters (OakBarn Brewery, 2026-11-30, his Size picture: "Order Change")
+  ['volume', 'Purported Volume (what it is sold as)', 'vol'], ['deadDepth', 'Dead Space: top of the vessel down to what stays in it', 'len'],
+  ['deadspace', 'Dead Space (if known: what stays in it)', 'vol'],
   ['elementDepth', 'Top of the vessel down to the top of the element', 'len', ['element']]];
 // each box's hover help, with a picture of how to measure it (OakBarn Brewery, 2026-11-28: "Hover Help show instructions with a Graphic
 // on how to measure"; the element's: "this calculates a Volume so that the Element is covered, but it is the User's responsibility to
