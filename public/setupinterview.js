@@ -534,6 +534,13 @@ export const hasCover = k => !SUMP_MODELS.some(([, m]) => m === k);
 export const ivPumpModel = (a, n) => { const ms = pumpModelsOf(pumpTypeOf(a, n)); return ms.some(([, m]) => m === a?.[`p${n}Model`]) ? a[`p${n}Model`] : ms[0][1]; };
 export const ALL_PUMP_MODELS = [...PUMP_MODELS, ...SUMP_MODELS, ...PWM_MODELS.filter(([, k]) => !PUMP_MODELS.some(([, m]) => m === k)), ...ANALOG_MODELS];
 for (const [, k] of ALL_PUMP_MODELS) PUMP_PICS[k] = pumpModelPic(k);
+export const pumpWordsOf = (a, n) => ALL_PUMP_MODELS.find(([, m]) => m === ivPumpModel(a, n))?.[0] || '';
+// what the pump's box keeps (the rest is set on the Interface step)
+export const PUMP_BOX_KEYS = ['label', 'hideName', 'useProfile', 'cover', 'coverColor', 'tap', 'imageOverlay', 'flipH', 'flipV', 'pumpLink', 'pumpIn', 'pumpOut', 'pumpModel', 'ipTypeIn', 'ipTypeOut', 'pwm', 'speed'];
+export const pumpBoxClean = v => Object.fromEntries(PUMP_BOX_KEYS.filter(k => v?.[k] !== undefined).map(k => [k, v[k]]));
+// pump n's box as set, and its Cover (a Cover only on a pump drawing with one: not a Sump Pump)
+export const pumpBoxOf = (a, n) => a?.[`p${n}Box`] && typeof a[`p${n}Box`] === 'object' ? a[`p${n}Box`] : {};
+export const pumpCoverOf = (a, n) => hasCover(ivPumpModel(a, n)) ? pumpBoxOf(a, n).cover || 'None' : 'None';
 export const pumpTypeOf = (a, n) => PUMP_TYPES.some(([k]) => k === a?.[`p${n}Type`]) ? a[`p${n}Type`] : 'onoff';
 export const PUMP_ROWS = PUMP_NUMS.flatMap(n => { const when = { pumpTotal: pumpsUpTo(n) }, head = a => `Pump ${n} of ${pumpTotalOf(a?.pumpTotal) ?? n}`;
   return [{ id: `p${n}Type`, step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head, tickSlots: PUMP_TYPE_SLOTS, noSkipLine: true,
@@ -543,9 +550,12 @@ export const PUMP_ROWS = PUMP_NUMS.flatMap(n => { const when = { pumpTotal: pump
     { id: `p${n}Model`, step: 'Manifold', kind: 'potpick', pics: PUMP_PICS, save: 'defaults', ifSet: true, when, head,
       ask: `Choose the pump that matches Pump ${n}:`, why: 'Click the picture of your pump, then Next ▶.',
       choices: (ctx, a) => pumpModelsOf(pumpTypeOf(a, n)).map(([t, k]) => [k, t]), start: ctx => ALL_PUMP_MODELS.some(([, k]) => k === ctx.defaults?.[`p${n}Model`]) ? ctx.defaults[`p${n}Model`] : '' },
-    { id: `p${n}Cover`, step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head, show: a => hasCover(ivPumpModel(a, n)),
-      ask: `Which Cover is on Pump ${n}?`, why: 'Tick the color of its Cover, or None. User Add: set its color in its Add Pump box on the Interface step.',
-      choices: PUMP_COVER_PICKS, start: ctx => PUMP_COVER_PICKS.some(([k]) => k === ctx.defaults?.[`p${n}Cover`]) ? ctx.defaults[`p${n}Cover`] : 'None' }]; });
+    // the pump's own box, laid out as Add Pump on the Build Tab (OakBarn Brewery, 2026-11-30, his picture: "This one becomes more like the
+    // existing Build Tab One"): its Cover, Toggle, Overlay, Orientation, Hose or Pipe, Fittings ... are set here; the Interface, Port, Tab,
+    // Name, X, Y, Width and Height show ⛔, set once its Interface is set up (⚙ Set on the Interface step)
+    { id: `p${n}Box`, step: 'Manifold', kind: 'pumpbox', pump: n, save: 'defaults', ifSet: true, when, head: a => `${head(a)}: ${pumpWordsOf(a, n)}`,
+      ask: 'Set it up as on the Build Tab:', why: 'The same box as Add Pump on the Build Tab. Interface, Port, Tab, Name and where it goes (⛔) are set on the Interface step.',
+      start: ctx => ctx.defaults?.[`p${n}Box`] && typeof ctx.defaults[`p${n}Box`] === 'object' ? pumpBoxClean(ctx.defaults[`p${n}Box`]) : '' }]; });
 export const VESSEL_KEYS = ['vesselCount', 'allInOne', 'kettleOutlet', 'kettlePump', 'pumpCount', 'recirculate', 'allGrainPlus'];
 // the Brewer Level (1 to 9) from the answers
 export function brewerLevelOf(v) {

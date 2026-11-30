@@ -193,11 +193,11 @@ table.grid input.val { width: 100%; min-width: 8em; }
 dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 10px; width: min(560px, 94vw); max-height: 90vh; }
 dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .dlgBar { margin: 8px 0; }
-#dlgBody { display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: 6px 10px; align-items: center; margin-bottom: 12px; }
-#dlgBody .full { grid-column: 1 / -1; }
-#dlgBody textarea { min-height: 5em; }
-#dlgBody textarea[data-k="code"], dialog textarea[data-k="code"] { width: 100%; box-sizing: border-box; min-height: 6em; font-family: ui-monospace, Consolas, monospace; resize: vertical; }      /* Code Value Widget Code (Rule 1.27) */
-#dlgBody > select, #dlgBody > input { min-width: 0; max-width: 100%; }     /* a long choice (stepper drivers) must not push the labels off the dialog */
+:is(#dlgBody, .ivDevBody) { display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: 6px 10px; align-items: center; margin-bottom: 12px; }
+:is(#dlgBody, .ivDevBody) .full { grid-column: 1 / -1; }
+:is(#dlgBody, .ivDevBody) textarea { min-height: 5em; }
+:is(#dlgBody, .ivDevBody) textarea[data-k="code"], dialog textarea[data-k="code"] { width: 100%; box-sizing: border-box; min-height: 6em; font-family: ui-monospace, Consolas, monospace; resize: vertical; }      /* Code Value Widget Code (Rule 1.27) */
+:is(#dlgBody, .ivDevBody) > select, :is(#dlgBody, .ivDevBody) > input { min-width: 0; max-width: 100%; }     /* a long choice (stepper drivers) must not push the labels off the dialog */
 /* the short notice (OakBarn Brewery, 2026-11-16: "Change its background and Middle of Screen for these types of Info or Warnings and
    Larger. It was small and I did not even see it"): every short info, warning and "✔ Saved" (Rule 2.54) shows here, big, in the
    middle of the screen, on a strong background, then goes on its own. Nothing to click: it never blocks the screen under it. */
@@ -367,7 +367,7 @@ div.zoomBox { pointer-events: auto; }
 #ws:not(.editing) .gfx.ip[data-fit="manualValve"] { cursor: pointer; }
 .el.fault { border-color: var(--bad); }
 .el.fault .vl { color: var(--bad); }
-#dlgBody .info { font-family: var(--mono); align-self: center; }
+:is(#dlgBody, .ivDevBody) .info { font-family: var(--mono); align-self: center; }
 /* Manual vessel widget (BrewZilla, DigiBoil) */
 .el.manual .vl { flex: none; font-size: 13px; font-weight: 500; padding: 2px 6px 4px; }
 .el.manual .mv { flex: 1; display: flex; gap: 6px; padding: 0 6px; min-height: 0; }
@@ -765,8 +765,8 @@ body.simOn.simBarHidden .menuBtn::after { content: '🧪'; font-size: .85em; mar
 .brainNotice .errBtnRow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .brainNotice .errAutoWarn { margin-top: 6px; padding: 6px 8px; background: #fff3cd; color: #1a1a1a; border-radius: 6px; }
 .dlgHead { font-weight: 600; margin-top: .6em; padding-bottom: .15em; border-bottom: 1px solid rgba(128,128,128,.35); }
-#dlgBody label.greyed, #dlgBody label.greyed + * { opacity: 0.45; }
-#dlgBody label.greyed + .fldIcons { opacity: 1; } #dlgBody label.greyed + .fldIcons > :first-child { opacity: 0.45; }      /* a greyed out field whose ⬢ still opens (the Probe type, Rule 18.26) */
+:is(#dlgBody, .ivDevBody) label.greyed, :is(#dlgBody, .ivDevBody) label.greyed + * { opacity: 0.45; }
+:is(#dlgBody, .ivDevBody) label.greyed + .fldIcons { opacity: 1; } :is(#dlgBody, .ivDevBody) label.greyed + .fldIcons > :first-child { opacity: 0.45; }      /* a greyed out field whose ⬢ still opens (the Probe type, Rule 18.26) */
 /* a locked name and its ✏ Change name button; the Name Change pop-up (Fritz, 2026-10-27) */
 .nameRow { display: flex; gap: 6px; align-items: center; min-width: 0; }
 .nameRow input { flex: 1; min-width: 0; }
@@ -1102,11 +1102,11 @@ button.hiddenTab { border-style: dotted; opacity: .8; }
 .gfx.txt { overflow-wrap: anywhere; }              /* word wrap is always on: even a long word goes onto the next line */
 .gfx.txt .tlabel { display: block; }
 #ws .gfx.txt.tapType { cursor: text; }      /* Tap to type (Rule 1.36) */
-#dlgBody .dlgBox { display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: 6px 10px; align-items: center; border: 2px solid var(--line, #888); border-radius: 12px; padding: 10px 12px; margin-top: 6px; }
-#dlgBody .dlgBox .full { grid-column: 1 / -1; }
-#dlgBody .dlgBox > select, #dlgBody .dlgBox > input { min-width: 0; max-width: 100%; }
+:is(#dlgBody, .ivDevBody) .dlgBox { display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: 6px 10px; align-items: center; border: 2px solid var(--line, #888); border-radius: 12px; padding: 10px 12px; margin-top: 6px; }
+:is(#dlgBody, .ivDevBody) .dlgBox .full { grid-column: 1 / -1; }
+:is(#dlgBody, .ivDevBody) .dlgBox > select, :is(#dlgBody, .ivDevBody) .dlgBox > input { min-width: 0; max-width: 100%; }
 .dlgBoxTitle { font-weight: 700; font-size: 1.1em; }
-#dlgBody label.strong { font-weight: 700; }
+:is(#dlgBody, .ivDevBody) label.strong { font-weight: 700; }
 button.dlgCopy { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 800; letter-spacing: .03em; }
 .infoNote { line-height: 1.4; }
 .infoIcon { display: inline-flex; align-items: center; justify-content: center; width: 1.25em; height: 1.25em; min-height: 0; padding: 0; border-radius: 50%; border: 1px solid #a34e00; background: #f28c1b; color: #000; font: 700 .85em/1 system-ui, sans-serif; vertical-align: middle; cursor: help; }
@@ -1424,7 +1424,7 @@ dialog :is(input, select, textarea):focus, dialog button:focus-visible { outline
 #dlgTitle .ttlExtra .sw { margin: 0; }
 #dlgTitle .propsUnlockIps { font-size: 1em; padding: 2px 8px; margin: 0; white-space: nowrap; }
 #dlgTitle .propsUnlockIps:disabled { opacity: .5; cursor: default; }
-#dlgBody .dbPopLbl { font-weight: 700; color: var(--fg, inherit); margin-left: 14px; }
+:is(#dlgBody, .ivDevBody) .dbPopLbl { font-weight: 700; color: var(--fg, inherit); margin-left: 14px; }
 /* Skynet's own "make a strong password" key, left of the eye in new-password boxes */
 .pwWrap.hasKey input { padding-right: 76px !important; }
 .pwWrap .pwKey { position: absolute; right: 38px; top: 50%; transform: translateY(-50%); border: none; background: none; padding: 4px 6px; color: var(--muted); line-height: 0; }
@@ -1633,10 +1633,10 @@ dialog .fldPair .pairLbl:hover + :is(input, select, textarea):disabled { --dne: 
 .hbCover { position: absolute; left: 46%; top: 24%; width: 44%; height: 33%; border-radius: 40% 40% 30% 30%; opacity: .88; pointer-events: none; box-shadow: inset 0 -4px 6px rgba(0,0,0,.25); }      /* a Hose Bib's Cover over its body (Rule 18.49) */
 dialog select:disabled:not(fieldset:disabled *), #menuPane select:disabled:not(fieldset:disabled *) { background-position: right 24px center; padding-right: 44px; }
 /* the ⛔ stays bright red: a greyed box shows its words dim, not the whole box faded (the sign would fade with it) */
-#dlgBody label.greyed + :is(input, select):disabled, #dlgBody label.greyed + .fldPair { opacity: 1; }
-#dlgBody :is(input, select, textarea):disabled:not([type="checkbox"]) { color: var(--muted); }
-#dlgBody label.greyed + .fldPair > .pairLbl { opacity: .45; }
-#dlgBody label.greyed + .fldIcons > :first-child:disabled { opacity: 1; }
+:is(#dlgBody, .ivDevBody) label.greyed + :is(input, select):disabled, :is(#dlgBody, .ivDevBody) label.greyed + .fldPair { opacity: 1; }
+:is(#dlgBody, .ivDevBody) :is(input, select, textarea):disabled:not([type="checkbox"]) { color: var(--muted); }
+:is(#dlgBody, .ivDevBody) label.greyed + .fldPair > .pairLbl { opacity: .45; }
+:is(#dlgBody, .ivDevBody) label.greyed + .fldIcons > :first-child:disabled { opacity: 1; }
 /* Two-part paths (Rule 7.23): the Folder line under a picture or sound list */
 .gpick .gpickFolder { order: 4; flex: 1 1 100%; display: flex; align-items: center; gap: 6px; font-size: .9em; }
 .gpick .gpickFolder.hidden { display: none; }
@@ -2155,3 +2155,7 @@ dialog.setupSame[open] { height: min(940px, calc(100vh - 32px)); box-sizing: bor
 dialog.setupSame > .setupBody { flex: 1 0 auto; display: flex; flex-direction: column; }
 dialog.setupSame > .setupBody > .setupProceed { margin-top: auto; }
 .setupDlg .setupSmiley { width: 28px; height: 28px; vertical-align: middle; }
+
+/* the Setup Interview's pump box (2026-11-30): laid out as Add Pump on the Build Tab; ⛔ on what is set on the Interface step */
+.setupDlg .ivDevBody { max-width: 680px; }
+.setupDlg .ivDevBody input:disabled[data-k^="_iv"] { cursor: not-allowed; --dne: 16px 16px; }      /* always the ⛔ here: set on the Interface step */
