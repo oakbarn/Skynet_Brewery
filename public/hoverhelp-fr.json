@@ -1972,7 +1972,7 @@
  "A whole number": "Un nombre entier",
  "Gets the newest weather report from your airport now and shows the temperature water boils at in your brewery today": "Prend tout de suite le dernier bulletin météo de votre aéroport et affiche la température à laquelle l'eau bout aujourd'hui dans votre brasserie",
  "Already built into your Brewery Schema: these answers cannot be changed here. To start over, use 🆕 Start a new Brewery Schema on the first Brewery page.": "Déjà construit dans votre Brewery Schema : ces réponses ne peuvent pas être changées ici. Pour recommencer, utilisez 🆕 Start a new Brewery Schema sur la première page Brewery.",
- "Start over in the Brewery and Interface steps for a new Brewery Schema. Your Schemas stay as they are; the other steps keep their answers.": "Recommencer les étapes Brewery et Interface pour un nouveau Brewery Schema. Vos Schemas restent tels quels ; les autres étapes gardent leurs réponses.",
+ "Start over in the Brewery, Manifold and Interface steps for a new Brewery Schema. Your Schemas stay as they are; the other steps keep their answers.": "Recommencer les étapes Brewery, Manifold et Interface pour un nouveau Brewery Schema. Vos Schemas restent tels quels ; les autres étapes gardent leurs réponses.",
  "Opens the same Add Device pop-up as a build; Save brings it back to this list": "Ouvre la même fenêtre Add Device que dans une construction ; Save la ramène sur cette liste",
  "Minutes left in the boil when it goes in. Empty: at the start of the boil. It gets an alert, like a hop": "Minutes qui restent dans l'ébullition quand il est ajouté. Vide : au début de l'ébullition. Il reçoit une alerte, comme un houblon",
  "Empty: at the start of the boil.": "Vide : au début de l'ébullition.",
@@ -1986,5 +1986,9 @@
  "All of these pages together, to read or print": "Toutes ces pages ensemble, à lire ou à imprimer",
  "The first Plan question of the Setup Interview: what kind of brewer you are and how much Automation you want.": "La première question du Plan du Setup Interview : quel genre de brasseur vous êtes et combien d’Automation vous voulez.",
  "The manual valve on this opening, or None. Not set: no valve.": "La vanne manuelle sur cette ouverture, ou None. Non réglé : pas de vanne.",
- "A Quick Disconnect (cam lock) on the end, where a hose goes on and off.": "Un raccord rapide (cam lock) au bout, où un tuyau se met et s'enlève."
+ "A Quick Disconnect (cam lock) on the end, where a hose goes on and off.": "Un raccord rapide (cam lock) au bout, où un tuyau se met et s'enlève.",
+ "A new Schema is built here: 🔨 Save and Build all goes on.": "Un nouveau Schema se construit ici : 🔨 Save and Build all continue.",
+ "The pumps that move wort and water: 0 for none. Each one then asks which pump it is and its Cover.": "Les pompes qui déplacent le moût et l’eau : 0 pour aucune. Chacune demande ensuite quelle pompe c’est et son Cover.",
+ "The color of its Cover, or None.": "La couleur de son Cover, ou None.",
+ "The pump it is, as in Add Pump on the Build Tab.": "La pompe que c’est, comme dans Add Pump du Build Tab."
 }

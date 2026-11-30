@@ -45,7 +45,7 @@ for (const f of drawn) for (const end of ['_Cover.svg', '_Cover_Shape.svg']) {
   assert.equal(vb(cf), vb(new URL(f, pumps)), `${f} ${end} lies exactly over the pump`);
 }
 assert.equal(fs.readdirSync(covers).length, 36, 'two files per pump, none per color');
-const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8') + fs.readFileSync(new URL('../public/setupinterview.js', import.meta.url), 'utf8');      // the cover colors are in setupinterview.js (2026-11-29)
 for (const c of PUMP_COVER_CHOICES.filter(c => !['None', 'User'].includes(c))) assert.match(app, new RegExp(`${c}: '#[0-9a-f]{6}'`), `${c} has its color`);
 assert.match(app, /White: '#fafafa'/, 'White is RGB 250 250 250');
 console.log('pump cover tests passed');
