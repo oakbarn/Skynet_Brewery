@@ -8038,6 +8038,10 @@ async function newDeviceDialog(e, hint, what) {
     ...(pinPort ? [] : [[...portF.slice(0, 1), n() + portF[1], ...portF.slice(2), ...(portF.length < 4 ? [undefined] : []), false, false, { tip: T.port }]]),
     ...(codes.length > 1 && !(e.template && e.typeCode) && (!dd || pwm) ? [['typeCode', 'Device Type', 'sel', codes.map(([c, l]) => [c, `${shownType({ ...e, typeCode: c })}   ${l}`]), false, false, { tip: typeTip(e) }]] : []),
     ['workspace', n() + 'Tab', 'ws', 'addnewid', false, false, { tip: tabTip(e) }],
+    // a Heating Element: the method it starts in, the same list as on the Tab where it switches on the fly; Hysteresis to start (OakBarn
+    // Brewery, 2026-11-30: "Primary Heating Method. Use the same ellipses that are on the tab when you can switch on the fly. Have
+    // Hysteresis as the default")
+    ...(elem ? [['heatMethod', 'Primary Heating Method', 'sel', methodChoices(), false, false, { tip: 'The method it starts in. It can be switched on the Tab at any time, or by a Process.' }]] : []),
     ['name', n() + 'Name', 'text', null, false, false, { tip: nameTip(e), ...after }],
     ['_sugNote', 'Suggested Name. You may edit it to make it your own.', 'note', null, false, false, after],
     // the Profile it starts with: the one marked Default first (Valve and Pump Profiles, 2026-11-14)
@@ -8047,7 +8051,7 @@ async function newDeviceDialog(e, hint, what) {
     ...(mbv ? [...MBV_GRAPHIC_FIELDS(e, after), ...MBV_TOGGLE_OVERLAY(e, after), ...MBV_OWN({ ...e, tapwater: false }, after)] : []),        // no Cover on a valve
     ...(pr ? [...PROBE_GRAPHIC_FIELDS(e, after), ...PROBE_OWN(e, after)] : []),        // no Cover, Toggle or Overlay on a probe
     ...(pwm ? [...PWM_GRAPHIC_FIELDS(e, after), ...PWM_OVERLAY(e, after), ...PWM_OWN(e, after)] : []),        // PWM / Analog out (Rule 18.25)
-    ...(elem ? [...ELEM_GRAPHIC_FIELDS(e, after), ...ELEM_OVERLAY(e, after), ...ELEM_OWN(e, after)] : []),        // a Heating Element: no Cover either
+    ...(elem ? [...ELEM_GRAPHIC_FIELDS(e, after, true), ...ELEM_OVERLAY(e, after), ...ELEM_OWN(e, after)] : []),        // a Heating Element: no Cover either
     ...(isPumpDev(e) || mbv ? PUMP_XYWH(after) : [...(dd ? [['x', 'X (Horizontal)', 'num', null, false, false, { tip: T.xy, ...after }], ['y', 'Y (Vertical)', 'num', null, false, false, { tip: T.xy, ...after }]] : []),
       ['w', 'Width (pixels)', 'num', null, false, false, { tip: T.size, ...after }], ['h', 'Height (pixels)', 'num', null, false, false, { tip: T.size, ...after }]]),      // a Pump: X, Y, Width and Height on one line
     ...(dd && !pwm ? [['typeCode', 'Device Type', 'ro', shownType({ ...e, typeCode: work.typeCode || drillCode(e) }), false, false, { tip: devTypeTip({ ...e, typeCode: work.typeCode || drillCode(e) }) }]] : [])];
@@ -8067,7 +8071,7 @@ async function newDeviceDialog(e, hint, what) {
   if (profKind) work.useProfile = markedProfile(profKind)?.id ?? '';
   if (pr) Object.assign(work, { units: e.units || '°F', precision: e.precision ?? 1, offset: e.offset, rot: String(elRot(e)), _flip: flipOf(e), backpath: e.backpath, front: e.front, probeTee: e.probeTee, thermowell: e.thermowell, sensor: e.sensor, tcType: e.tcType, r0: e.r0, beta: e.beta });
   if (pwm) { delete work.tap; Object.assign(work, { initial: e.initial, precision: e.precision, signal: e.signal, units: e.units, rangeLow: e.rangeLow, rangeHigh: e.rangeHigh }); }
-  if (elem) work.imageOn = e.imageOn;
+  if (elem) { work.imageOn = e.imageOn; work.heatMethod = heatMethodKey(e.heatMethod) || 'hysteresis'; }
   if (mbv) Object.assign(work, { tapwater: !!e.tapwater, closeAll: e.closeAll ?? true, openAll: e.openAll ?? true, imageOn: e.imageOn, orientation: e.orientation, _orient: e._orient, template: e.template, ipInX: e.ipInX, ipInY: e.ipInY, ipOutX: e.ipOutX, ipOutY: e.ipOutY });
   const body = $('#dlgBody'), oks = $$('#dlg button[value="ok"]'), cancels = $$('#dlg .dlgClose'), was = [oks[0]?.textContent, cancels[0]?.textContent], labels0 = was;
   for (const b of oks) b.textContent = ADD_WORD;
@@ -8266,8 +8270,14 @@ async function newDeviceDialog(e, hint, what) {
       }
       if (r !== 'ok') return false;
       try {
-        const missing = gate();
+        let missing = gate();
         readFields(work, body);
+        // only the Review is left (a Port or 1-Wire Index filled in for you, never changed, so it was not asked): ask it now, on Save
+        // (OakBarn Brewery, 2026-11-30, his 1-Wire probe: "it is in the index")
+        if (missing === CONFIRM_WHY && wireKey(work)) {
+          const txt = k => body.querySelector(`[data-k="${k}"]`)?.selectedOptions?.[0]?.textContent || String(work[k] ?? '');
+          if (await reviewWire(txt('device'), txt(port[0]), portF[1])) { confirmed = wireKey(work); missing = gate(); }
+        }
         if (missing) throw new Error(missing);
         // a name Skynet filled in earlier (before the Interface and Port were Confirmed, say) is not the user's own: it takes the Suggested Name now
         const sug = deviceSuggestion(work), name = noSpaces(!work.name || autoNames.has(work.name) ? sug : work.name);
@@ -8279,6 +8289,7 @@ async function newDeviceDialog(e, hint, what) {
         if (work.pseudoPwm && canPseudoPwm(e)) e.pseudoPwm = true;       // a plain pin, switched by the Brain (Fritz, 2026-11-05)
         for (const k of ['label', 'hideName', 'device', 'channel', 'probeIndex', 'owCircuit', 'typeCode', 'workspace', ...PORT_POP_KEYS, ...(dd ? [...(pwm ? [] : ['tap']), 'imageOff', 'imageOverlay', 'flipH', 'flipV', 'nameFontSize', 'nameFontFamily', 'nameBold', 'nameColor', 'nameBg', 'nameAlign'] : []),
           ...(isPumpDev(e) ? ['cover', 'coverColor', 'pumpIn', 'pumpOut', 'pumpLink', 'ipTypeIn', 'ipTypeOut', ...PUMP_TYPE_KEYS] : []), ...(elem && !isSkyElem(e) ? ['imageOn'] : []), ...(mbv ? ['tapwater', 'closeAll', 'openAll'] : []), ...(pwm ? ['initial', 'precision', 'signal', 'units', 'rangeLow', 'rangeHigh', 'voltTable'] : []), ...(pr ? ['units', 'precision', 'offset', ...PROBE_SETTING_KEYS] : []), ...(mbv && !e.template ? ['imageOn', 'orientation', 'ipInX', 'ipInY', 'ipOutX', 'ipOutY'] : [])]) if (work[k] === undefined || work[k] === '') delete e[k]; else e[k] = work[k];
+        if (elem && work.heatMethod) { e.heatMethod = work.heatMethod; if (work.heatMethod !== 'onoff') e['methodSpot_' + work.heatMethod] = true; }      // its Primary Heating Method, in use
         if (profKind === 'valve') e._valveProfile = work.useProfile;        // applied once the box closes (addThing)
         if (pr) {        // Orientation (Rotate) and Flip: the box turns with the picture (Rule 5.30)
           const before = { ...e }; flipFrom(work);
@@ -11039,12 +11050,14 @@ function pumpDeviceFields(it, item) {
 // (Rules 18.13-18.21) without a Cover, as the Motorized Ball Valve's (Rule 18.23). A Skynet Heating Element's Path is set (Rule 5.6); a
 // User Defined one has Path (off) and Path (on). Orientation Right / Left with Toggle on its line; Overlay with Database and .API ⬢.
 // One click turns it ON or OFF at once, like a Pump (Rule 2.33).
-const ELEM_GRAPHIC_FIELDS = (it, x = {}) => {
+// noTap: no Toggle in the Add box (OakBarn Brewery, 2026-11-30: "No Toggle on heating elements"): it starts as Toggle (one click turns it
+// on or off); Push Button is still in its Properties (Rule 2.46)
+const ELEM_GRAPHIC_FIELDS = (it, x = {}, noTap = false) => {
   const T = DEVICE_TIPS, tog = ['tap', 'Toggle', 'sel', ONE_CLICK_TAP(it.tap), false, false, { tip: T.eToggle }];
   return [['_pv', 'Graphic', 'devpic', null, false, false, { tip: T.eGraphic, ...x }],
     ...(isSkyElem(it) ? [['imageOff', 'Path', 'ro', String(it.imageOff || '').replace(/^Images\//, ''), false, false, { tip: T.ePathSet, ...x }]]
       : [['imageOff', 'Path (off)', 'gpick', null, false, false, { tip: T.ePath, ...x }], ['imageOn', 'Path (on)', 'gpick', null, false, false, { tip: T.ePathOn, ...x }]]),
-    ['_or', 'Orientation', 'orient', null, false, false, { tip: T.eOrient, with: tog, ...x }]];
+    ['_or', 'Orientation', 'orient', null, false, false, { tip: T.eOrient, ...(noTap ? {} : { with: tog }), ...x }]];
 };
 // A Heating Element's Overlay (OakBarn Brewery, 2026-11-09: "In Overlay None should mean None. Default to the Glow (what None was
 // regardless). And Have None as none"): Glow (the start, saved as no overlay) glows while on; None ('none') shows nothing at all.
