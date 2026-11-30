@@ -9257,6 +9257,8 @@ function potLook(w, mode, PW = 240) {
     else if (p.part === 'element') pic(VP_PICS.element, x, y, 44, 21, p.name);
     else if (p.part === 'outlet' || p.part === 'tangential') {
       const v = w[p.part + 'Valve'];
+      // no valve means no valve (OakBarn Brewery's picture, 2026-11-30): just the opening, a ring, with no sample pipe off it
+      if (v === 'none') { box.append(h('div', { class: 'potLookNoValve', title: `${p.name}: no valve`, style: `left:${x - 8}px;top:${y - 8}px` })); continue; }
       if (mode === 'pipes' && v !== 'endcap') { if (p.part === 'outlet' && w.base) bar(x, y, PW + 2 * M, y);      // on a cook top or Turkey Fryer: out to the side
         else if (p.part === 'outlet') bar(x, y, x, PH + M + 12); else bar(x, y, p.x < 0.5 ? 0 : PW + 2 * M, y); }
       if (v === 'endcap') box.append(h('div', { class: 'potLookCap', title: `${p.name}: End Cap`, style: `left:${x - 8}px;top:${y - 8}px` }));
@@ -17027,7 +17029,7 @@ async function setupInterview({ first = false } = {}) {
         if (q.lead) body.append(...q.lead.map(t => h('p', { class: 'setupWelcomeText' }, t)));
         if (q.head) body.append(h('p', { class: 'setupHead2' }, headOf(q, a)));
         // words over the question on the same page (the parts: how Skynet places the IPs, his words)
-        if (q.intro) body.append(q.intro.head ? h('p', { class: 'setupHead2 setupIntroHead' }, q.intro.head) : '', ...q.intro.paras.map(t => h('p', { class: 'setupWelcomeText' }, t)));
+        if (q.intro) body.append(q.intro.head ? h('p', { class: 'setupHead2 setupIntroHead' }, q.intro.head) : '', ...q.intro.paras.map(t => h('p', { class: 'setupWelcomeText setupIntroText' }, t)));
         // (a row with words before it and no heading: the words ask the question, as on his question 2)
         if (!q.lead || q.head) body.append(h('p', { class: q.head ? 'setupHead2' : 'setupAsk' }, askOf(q, a)));
         if (q.why && !q.noWhy) body.append(h('p', { class: 'muted' }, q.why));
@@ -17074,15 +17076,13 @@ async function setupInterview({ first = false } = {}) {
               : potLook(interviewPot({ ...a, [q.id]: k }, 'vessel'), 'built', 120), h('b', {}, words)))),
             h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', !on ? noNext() : h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶')));
         } else if (q.kind === 'potlook') {
-          // the vessel built from the answers, three pictures in place of picking a Template (OakBarn Brewery, 2026-11-28): as Built (with
-          // sample pipes), the IPs explained beside Built, then the final look (as Built with sample pipes beside Built). ↺ Redo goes
-          // back to the parts, ⟲ Start over to how it is heated ("in case a fitting or Device is missing")
+          // the vessel built from the answers, in place of picking a Template: one page with the IPs numbered (and their list) beside
+          // Built (OakBarn Brewery, 2026-11-30: "revamp so only one dialog"), then the Build Tab page. ↺ Redo goes back to the parts,
+          // ⟲ Start over to how it is heated ("in case a fitting or Device is missing")
           const w = interviewPot(a, q.vessel), list = () => h('ol', { class: 'potLookList' }, ...potSpots(w).filter(p => !(w.simplePot && p.part === 'gauge')).map(p => h('li', {}, p.name + (p.back ? ' (Back)' : '') + (p.part === 'extra' && w.extraCaps?.[p.key.slice(1)] ? ': End Cap' : ''))));
           const fig = (pic, cap, ...more) => h('figure', {}, pic, h('figcaption', {}, cap), ...more);
-          const pics = q.look === 'Built' ? h('div', { class: 'potLookRow' }, fig(potLook(w, 'pipes', 260), 'As Built, with sample pipes'))
-            : q.look === 'Explained' ? h('div', { class: 'potLookRow' }, fig(potLook(w, 'build'), 'The IPs, numbered as in the list', list()), fig(potLook(w, 'built'), 'Built: as it looks on Brew Day'))
-            : q.look === 'BuildTab' ? h('div', { class: 'potLookRow' }, fig(potLook(w, 'built'), 'As Built (no pipes)'), fig(potLook(w, 'buildtab'), 'On a Build Tab: a red dot at each IP'))
-            : h('div', { class: 'potLookRow' }, fig(potLook(w, 'pipes'), 'As Built, with sample pipes'), fig(potLook(w, 'built'), 'Built: as it looks on Brew Day'));
+          const pics = q.look === 'Built' ? h('div', { class: 'potLookRow' }, fig(potLook(w, 'build'), 'The IPs, numbered as in the list', list()), fig(potLook(w, 'built'), 'Built: as it looks on Brew Day'))
+            : h('div', { class: 'potLookRow' }, fig(potLook(w, 'built'), 'As Built (no pipes)'), fig(potLook(w, 'buildtab'), 'On a Build Tab: a red dot at each IP'));
           const back = qs.findIndex(x => x.id === (q.redoTo ? q.redoTo(a) : q.parts)), again = qs.findIndex(x => x.id === q.restart);
           body.append(...(w.sample ? [h('p', { class: 'muted' }, 'No size typed: drawn at a sample size.')] : []), pics,
             h('p', { class: 'setupProceed' }, h('button', { type: 'button', title: 'Go back to the parts and add or move a fitting or part', onclick: () => go(back < 0 ? at - 1 : back) }, '↺ Redo'),
@@ -17334,7 +17334,20 @@ async function setupInterview({ first = false } = {}) {
     };
     // the buttons, the title and the steps strip are frozen at the top; only the page under them scrolls (OakBarn Brewery, 2026-11-27:
     // "Also this is frozen")
-    d.append(h('div', { class: 'setupHead' }, bar, title, stripBox), body); d._btnOrder = true;
+    // Click to proceed and its Next ▶ in one spot at the bottom of every page, and the frozen top in one spot too (OakBarn Brewery,
+    // 2026-11-30: "The Click to Proceed with the Next Button need to be in the exact same location of a screen ... That goes for any
+    // frozen Top as well"): the dialog is one size, only the page between them scrolls; the page's Click to proceed line moves into
+    // the footer after each page is drawn (a page with none leaves the footer empty, the same height)
+    const foot = h('div', { class: 'setupFoot' });
+    const pin = new MutationObserver(recs => {
+      const ps = body.querySelectorAll('.setupProceed');
+      if (ps.length) { foot.replaceChildren(...ps); }
+      else if (recs.some(r => r.target === body && r.removedNodes.length)) foot.replaceChildren();
+      pin.takeRecords();
+    });
+    pin.observe(body, { childList: true, subtree: true });
+    d.addEventListener('close', () => pin.disconnect());
+    d.append(h('div', { class: 'setupHead' }, bar, title, stripBox), body, foot); d._btnOrder = true;
     draw(); d.showModal();
   });
 }
