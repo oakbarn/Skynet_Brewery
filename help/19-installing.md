@@ -72,7 +72,7 @@ If your panel is not in `C:\Brewing\BrewPanel`, open the `.bat` in Notepad and c
 
 1. Put `install-skynet-brewer.sh` and the zip in the same folder.
 2. Open a terminal there and run `bash install-skynet-brewer.sh`. Don't put `sudo` in front; it asks for your password when it needs it. On Debian, Ubuntu, Mint and similar it installs Node.js if needed.
-3. It asks whether the panel should start by itself when the computer starts. Start it with **Skynet Brewer** on the Desktop or in the applications menu.
+3. On a Raspberry Pi it asks whether the panel should start by itself when the Pi starts (on another Linux computer it does not ask; run it with `--service` if you want that). Start it with **Skynet Brewer** on the Desktop or in the applications menu.
 
 ## Raspberry Pi (the brain)
 

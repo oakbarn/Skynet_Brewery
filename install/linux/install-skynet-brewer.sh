@@ -277,8 +277,9 @@ HAS_SYSTEMD=no
 if [ "$SERVICE" = ask ]; then
   SERVICE=no
   if [ "$HAS_SYSTEMD" = yes ]; then
-    if [ "$IS_PI" = yes ]; then ask "Start the panel by itself whenever the Pi starts? (recommended on the brain Pi)" Y && SERVICE=yes
-    else ask "Start the panel by itself whenever this computer starts?" N && SERVICE=yes; fi
+    # only a Pi is asked (OakBarn Brewery, 2026-11-30: "remove that option on any exe", "Except the PI"); on another Linux computer
+    # the user can set it up on their own (or run this again with --service)
+    if [ "$IS_PI" = yes ]; then ask "Start the panel by itself whenever the Pi starts? (recommended on the brain Pi)" Y && SERVICE=yes; fi
   fi
 fi
 if [ "$SERVICE" = yes ]; then
