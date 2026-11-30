@@ -259,6 +259,26 @@
   { "id": 256, "file": "Other_Equipment/Skynet_TC15_Float_Switch_Front.svg" },
   { "id": 257, "file": "Other_Equipment/Skynet_TC15_Float_Switch_Side.svg" },
   { "id": 258, "file": "Other_Equipment/Skynet_TC15_Volume_Sensor_Front.svg" },
-  { "id": 259, "file": "Other_Equipment/Skynet_TC15_Volume_Sensor_Side.svg" }
+  { "id": 259, "file": "Other_Equipment/Skynet_TC15_Volume_Sensor_Side.svg" },
+  { "id": 260, "file": "Pumps/Covers/Pump_DC_Brushless_Poly_Center_Inlet_Cover_Shape.svg" },
+  { "id": 261, "file": "Pumps/Covers/Pump_DC_Brushless_Poly_Center_Inlet_Cover.svg" },
+  { "id": 262, "file": "Pumps/Covers/Pump_DC_Brushless_SS_Center_Inlet_Cover_Shape.svg" },
+  { "id": 263, "file": "Pumps/Covers/Pump_DC_Brushless_SS_Center_Inlet_Cover.svg" },
+  { "id": 264, "file": "Pumps/Covers/Pump_VS_Drive_Box_SS_Center_Inlet_Cover_Shape.svg" },
+  { "id": 265, "file": "Pumps/Covers/Pump_VS_Drive_Box_SS_Center_Inlet_Cover.svg" },
+  { "id": 266, "file": "Pumps/Covers/Pump_VS_Drive_On_Motor_SS_Center_Inlet_Cover_Shape.svg" },
+  { "id": 267, "file": "Pumps/Covers/Pump_VS_Drive_On_Motor_SS_Center_Inlet_Cover.svg" },
+  { "id": 268, "file": "Pumps/Pump_DC_Brushless_Poly_Center_Inlet.svg" },
+  { "id": 269, "file": "Pumps/Pump_DC_Brushless_SS_Center_Inlet.svg" },
+  { "id": 270, "file": "Pumps/Pump_Sump_Black_Off.svg" },
+  { "id": 271, "file": "Pumps/Pump_Sump_Black_On.svg" },
+  { "id": 272, "file": "Pumps/Pump_Sump_Green_Off.svg" },
+  { "id": 273, "file": "Pumps/Pump_Sump_Green_On.svg" },
+  { "id": 274, "file": "Pumps/Pump_Sump_Red_Off.svg" },
+  { "id": 275, "file": "Pumps/Pump_Sump_Red_On.svg" },
+  { "id": 276, "file": "Pumps/Pump_Sump_Stainless_Off.svg" },
+  { "id": 277, "file": "Pumps/Pump_Sump_Stainless_On.svg" },
+  { "id": 278, "file": "Pumps/Pump_VS_Drive_Box_SS_Center_Inlet.svg" },
+  { "id": 279, "file": "Pumps/Pump_VS_Drive_On_Motor_SS_Center_Inlet.svg" }
  ]
 }
