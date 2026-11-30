@@ -12332,14 +12332,14 @@ function field(f, obj) {
     for (const x of out[1].querySelectorAll?.('select, button, input') ?? []) x.disabled = true;
     if (out[1].matches?.('select, input')) out[1].disabled = true;
   }
-  if (x?.showIf && out[1]) {     // shown only while showIf(the item as the dialog has it now) is true (a Pump's Speed Control: PWM pumps only)
-    const els = out.filter(Boolean), test = () => {
-      const box = els[1].closest('dialog'); if (!box) return;
+  if (x?.showIf && (out[1] || out[0])) {     // shown only while showIf(the item as the dialog has it now) is true (a Pump's Speed Control: PWM pumps only; 🔌 Test Communication once there is a Connection)
+    const els = out.filter(Boolean), at = els[1] || els[0], test = () => {
+      const box = at.closest('dialog'); if (!box) return;
       const now = { ...obj }; try { readFields(now, box.querySelector('#dlgBody, .miniBody') || box); } catch { }
       for (const el of els) el.classList.toggle('showOff', !x.showIf(now));
     };
     for (const el of els) el.classList.toggle('showOff', !x.showIf(obj));
-    setTimeout(() => whileShown(els[1], () => setTimeout(test, 0), ['change']), 0);
+    setTimeout(() => whileShown(at, () => setTimeout(test, 0), ['change']), 0);
   }
   return out;
 }
@@ -16408,8 +16408,11 @@ const IFACE_TIP = {
   logging: 'Normally Off. Turn it On only to find a problem: every line to and from this board is written, with plain words, to a file a day in the data folder (logs/boards). Use it when you know what the log means. Turn it Off after.\n\nSkynet gives no help with communication problems: the log is only a way for you, or someone helping you, to find the problem.',
   netPort: 'The network port the board listens on. It must be the same as the program on the board: Skynet\'s own programs use 4100.',
 };
+const ifaceHasLink = o => o.connection === 'simulator' || (o.connection === 'serial' ? !!String(o.port ?? '').trim() : !!String(o.host ?? '').trim());
 const boardFields = o => [['_bsh', 'Board settings', 'head'], ['enabled', 'On', 'bool', null, false, false, { tip: IFACE_TIP.on }],
-  ['_test', '🔌 Test Communication', 'go', () => testComm(o._saved), false, false, { tip: IFACE_TIP.test }],
+  // only once there is a Connection to test: a USB Port picked, or a Network address typed (OakBarn Brewery, 2026-11-30, his Add Interface
+  // picture: "Only show if there is a Connection")
+  ['_test', '🔌 Test Communication', 'go', () => testComm(o._saved), false, false, { tip: IFACE_TIP.test, showIf: ifaceHasLink }],
   ['answerSec', 'Answer wait (seconds)', 'num', null, false, false, { tip: IFACE_TIP.answer, def: BOARD_DEFAULTS.answerSec }],
   ['lostLinkSec', 'Lost Comm (s)', 'num', null, false, false, { tip: IFACE_TIP.lost + '\n\n' + IFACE_TIP.lostYou }],      // must be filled in (OakBarn Brewery, 2026-11-14)
   ['logging', 'Diagnostic logging', 'bool', null, false, false, { tip: IFACE_TIP.logging }],
