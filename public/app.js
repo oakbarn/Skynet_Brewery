@@ -35,7 +35,7 @@ import { CAL_KINDS, CAL_TYPES, calSummary, pairsFrom, pairsText, pwmVolts } from
 import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, cloneName, cloneNumber, widgetTypeId, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe } from './recipeinterview.js';
-import { PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMP_COVER_PICKS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, BUILD_HOWS, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses } from './setupinterview.js';
+import { PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMP_COVER_PICKS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, BUILD_HOWS, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -8038,6 +8038,10 @@ async function newDeviceDialog(e, hint, what) {
     ...(pinPort ? [] : [[...portF.slice(0, 1), n() + portF[1], ...portF.slice(2), ...(portF.length < 4 ? [undefined] : []), false, false, { tip: T.port }]]),
     ...(codes.length > 1 && !(e.template && e.typeCode) && (!dd || pwm) ? [['typeCode', 'Device Type', 'sel', codes.map(([c, l]) => [c, `${shownType({ ...e, typeCode: c })}   ${l}`]), false, false, { tip: typeTip(e) }]] : []),
     ['workspace', n() + 'Tab', 'ws', 'addnewid', false, false, { tip: tabTip(e) }],
+    // a Heating Element: the method it starts in, the same list as on the Tab where it switches on the fly; Hysteresis to start (OakBarn
+    // Brewery, 2026-11-30: "Primary Heating Method. Use the same ellipses that are on the tab when you can switch on the fly. Have
+    // Hysteresis as the default")
+    ...(elem ? [['heatMethod', 'Primary Heating Method', 'sel', methodChoices(), false, false, { tip: 'The method it starts in. It can be switched on the Tab at any time, or by a Process.' }]] : []),
     ['name', n() + 'Name', 'text', null, false, false, { tip: nameTip(e), ...after }],
     ['_sugNote', 'Suggested Name. You may edit it to make it your own.', 'note', null, false, false, after],
     // the Profile it starts with: the one marked Default first (Valve and Pump Profiles, 2026-11-14)
@@ -8047,7 +8051,7 @@ async function newDeviceDialog(e, hint, what) {
     ...(mbv ? [...MBV_GRAPHIC_FIELDS(e, after), ...MBV_TOGGLE_OVERLAY(e, after), ...MBV_OWN({ ...e, tapwater: false }, after)] : []),        // no Cover on a valve
     ...(pr ? [...PROBE_GRAPHIC_FIELDS(e, after), ...PROBE_OWN(e, after)] : []),        // no Cover, Toggle or Overlay on a probe
     ...(pwm ? [...PWM_GRAPHIC_FIELDS(e, after), ...PWM_OVERLAY(e, after), ...PWM_OWN(e, after)] : []),        // PWM / Analog out (Rule 18.25)
-    ...(elem ? [...ELEM_GRAPHIC_FIELDS(e, after), ...ELEM_OVERLAY(e, after), ...ELEM_OWN(e, after)] : []),        // a Heating Element: no Cover either
+    ...(elem ? [...ELEM_GRAPHIC_FIELDS(e, after, true), ...ELEM_OVERLAY(e, after), ...ELEM_OWN(e, after)] : []),        // a Heating Element: no Cover either
     ...(isPumpDev(e) || mbv ? PUMP_XYWH(after) : [...(dd ? [['x', 'X (Horizontal)', 'num', null, false, false, { tip: T.xy, ...after }], ['y', 'Y (Vertical)', 'num', null, false, false, { tip: T.xy, ...after }]] : []),
       ['w', 'Width (pixels)', 'num', null, false, false, { tip: T.size, ...after }], ['h', 'Height (pixels)', 'num', null, false, false, { tip: T.size, ...after }]]),      // a Pump: X, Y, Width and Height on one line
     ...(dd && !pwm ? [['typeCode', 'Device Type', 'ro', shownType({ ...e, typeCode: work.typeCode || drillCode(e) }), false, false, { tip: devTypeTip({ ...e, typeCode: work.typeCode || drillCode(e) }) }]] : [])];
@@ -8067,7 +8071,7 @@ async function newDeviceDialog(e, hint, what) {
   if (profKind) work.useProfile = markedProfile(profKind)?.id ?? '';
   if (pr) Object.assign(work, { units: e.units || '°F', precision: e.precision ?? 1, offset: e.offset, rot: String(elRot(e)), _flip: flipOf(e), backpath: e.backpath, front: e.front, probeTee: e.probeTee, thermowell: e.thermowell, sensor: e.sensor, tcType: e.tcType, r0: e.r0, beta: e.beta });
   if (pwm) { delete work.tap; Object.assign(work, { initial: e.initial, precision: e.precision, signal: e.signal, units: e.units, rangeLow: e.rangeLow, rangeHigh: e.rangeHigh }); }
-  if (elem) work.imageOn = e.imageOn;
+  if (elem) { work.imageOn = e.imageOn; work.heatMethod = heatMethodKey(e.heatMethod) || 'hysteresis'; }
   if (mbv) Object.assign(work, { tapwater: !!e.tapwater, closeAll: e.closeAll ?? true, openAll: e.openAll ?? true, imageOn: e.imageOn, orientation: e.orientation, _orient: e._orient, template: e.template, ipInX: e.ipInX, ipInY: e.ipInY, ipOutX: e.ipOutX, ipOutY: e.ipOutY });
   const body = $('#dlgBody'), oks = $$('#dlg button[value="ok"]'), cancels = $$('#dlg .dlgClose'), was = [oks[0]?.textContent, cancels[0]?.textContent], labels0 = was;
   for (const b of oks) b.textContent = ADD_WORD;
@@ -8266,8 +8270,14 @@ async function newDeviceDialog(e, hint, what) {
       }
       if (r !== 'ok') return false;
       try {
-        const missing = gate();
+        let missing = gate();
         readFields(work, body);
+        // only the Review is left (a Port or 1-Wire Index filled in for you, never changed, so it was not asked): ask it now, on Save
+        // (OakBarn Brewery, 2026-11-30, his 1-Wire probe: "it is in the index")
+        if (missing === CONFIRM_WHY && wireKey(work)) {
+          const txt = k => body.querySelector(`[data-k="${k}"]`)?.selectedOptions?.[0]?.textContent || String(work[k] ?? '');
+          if (await reviewWire(txt('device'), txt(port[0]), portF[1])) { confirmed = wireKey(work); missing = gate(); }
+        }
         if (missing) throw new Error(missing);
         // a name Skynet filled in earlier (before the Interface and Port were Confirmed, say) is not the user's own: it takes the Suggested Name now
         const sug = deviceSuggestion(work), name = noSpaces(!work.name || autoNames.has(work.name) ? sug : work.name);
@@ -8279,6 +8289,7 @@ async function newDeviceDialog(e, hint, what) {
         if (work.pseudoPwm && canPseudoPwm(e)) e.pseudoPwm = true;       // a plain pin, switched by the Brain (Fritz, 2026-11-05)
         for (const k of ['label', 'hideName', 'device', 'channel', 'probeIndex', 'owCircuit', 'typeCode', 'workspace', ...PORT_POP_KEYS, ...(dd ? [...(pwm ? [] : ['tap']), 'imageOff', 'imageOverlay', 'flipH', 'flipV', 'nameFontSize', 'nameFontFamily', 'nameBold', 'nameColor', 'nameBg', 'nameAlign'] : []),
           ...(isPumpDev(e) ? ['cover', 'coverColor', 'pumpIn', 'pumpOut', 'pumpLink', 'ipTypeIn', 'ipTypeOut', ...PUMP_TYPE_KEYS] : []), ...(elem && !isSkyElem(e) ? ['imageOn'] : []), ...(mbv ? ['tapwater', 'closeAll', 'openAll'] : []), ...(pwm ? ['initial', 'precision', 'signal', 'units', 'rangeLow', 'rangeHigh', 'voltTable'] : []), ...(pr ? ['units', 'precision', 'offset', ...PROBE_SETTING_KEYS] : []), ...(mbv && !e.template ? ['imageOn', 'orientation', 'ipInX', 'ipInY', 'ipOutX', 'ipOutY'] : [])]) if (work[k] === undefined || work[k] === '') delete e[k]; else e[k] = work[k];
+        if (elem && work.heatMethod) { e.heatMethod = work.heatMethod; if (work.heatMethod !== 'onoff') e['methodSpot_' + work.heatMethod] = true; }      // its Primary Heating Method, in use
         if (profKind === 'valve') e._valveProfile = work.useProfile;        // applied once the box closes (addThing)
         if (pr) {        // Orientation (Rotate) and Flip: the box turns with the picture (Rule 5.30)
           const before = { ...e }; flipFrom(work);
@@ -9200,7 +9211,7 @@ const POT_MV = { mballElbow: 'Images/Skynet/Valves/Manual_Ball_Valve_Front_Elbow
 // Default settings: a vessel's Manual Valves, as in the Setup Interview (Manual Valves, 2026-11-29): the valve on its Outlet and its
 // Tangential Inlet, and a QD on its end
 const valveDefRows = (v, of) => VALVE_OPENINGS.flatMap(([k, words]) => [[`${v}${k}Valve`, `${of}: ${words} Manual Valve`, 'sel', [['', '(not set)'], ...MANUAL_VALVES], false, false, { tip: 'The manual valve on this opening, or None. Not set: no valve.' }],
-  [`${v}${k}ValveQd`, `${of}: ${words} Quick Disconnect (QD) on its end`, 'bool', null, false, false, { tip: 'A Quick Disconnect (cam lock) on the end, where a hose goes on and off.' }]]);
+  [`${v}${k}ValveConn`, `${of}: ${words} Connection to Manifold`, 'sel', [['', 'Choose'], ...VALVE_CONNS], false, false, { tip: 'How the end of this valve is connected to the Manifold.' }]]);
 const POT_MV_SIDE = 'Images/Skynet/Valves/Manual_Ball_Valve_Side_Closed.svg';      // the Sparge Return's shutoff, out the side
 function potBuild(t, w, quiet = false) {      // quiet: the Setup Interview's Build all (no pop-ups after; it adds the Devices from its list)
   const keep = { graphics: clone(draft.graphics), elements: clone(draft.elements), workspaces: clone(draft.workspaces) }, keepWs = wsName;
@@ -11039,12 +11050,14 @@ function pumpDeviceFields(it, item) {
 // (Rules 18.13-18.21) without a Cover, as the Motorized Ball Valve's (Rule 18.23). A Skynet Heating Element's Path is set (Rule 5.6); a
 // User Defined one has Path (off) and Path (on). Orientation Right / Left with Toggle on its line; Overlay with Database and .API ⬢.
 // One click turns it ON or OFF at once, like a Pump (Rule 2.33).
-const ELEM_GRAPHIC_FIELDS = (it, x = {}) => {
+// noTap: no Toggle in the Add box (OakBarn Brewery, 2026-11-30: "No Toggle on heating elements"): it starts as Toggle (one click turns it
+// on or off); Push Button is still in its Properties (Rule 2.46)
+const ELEM_GRAPHIC_FIELDS = (it, x = {}, noTap = false) => {
   const T = DEVICE_TIPS, tog = ['tap', 'Toggle', 'sel', ONE_CLICK_TAP(it.tap), false, false, { tip: T.eToggle }];
   return [['_pv', 'Graphic', 'devpic', null, false, false, { tip: T.eGraphic, ...x }],
     ...(isSkyElem(it) ? [['imageOff', 'Path', 'ro', String(it.imageOff || '').replace(/^Images\//, ''), false, false, { tip: T.ePathSet, ...x }]]
       : [['imageOff', 'Path (off)', 'gpick', null, false, false, { tip: T.ePath, ...x }], ['imageOn', 'Path (on)', 'gpick', null, false, false, { tip: T.ePathOn, ...x }]]),
-    ['_or', 'Orientation', 'orient', null, false, false, { tip: T.eOrient, with: tog, ...x }]];
+    ['_or', 'Orientation', 'orient', null, false, false, { tip: T.eOrient, ...(noTap ? {} : { with: tog }), ...x }]];
 };
 // A Heating Element's Overlay (OakBarn Brewery, 2026-11-09: "In Overlay None should mean None. Default to the Glow (what None was
 // regardless). And Have None as none"): Glow (the start, saved as no overlay) glows while on; None ('none') shows nothing at all.
@@ -12332,14 +12345,14 @@ function field(f, obj) {
     for (const x of out[1].querySelectorAll?.('select, button, input') ?? []) x.disabled = true;
     if (out[1].matches?.('select, input')) out[1].disabled = true;
   }
-  if (x?.showIf && out[1]) {     // shown only while showIf(the item as the dialog has it now) is true (a Pump's Speed Control: PWM pumps only)
-    const els = out.filter(Boolean), test = () => {
-      const box = els[1].closest('dialog'); if (!box) return;
+  if (x?.showIf && (out[1] || out[0])) {     // shown only while showIf(the item as the dialog has it now) is true (a Pump's Speed Control: PWM pumps only; 🔌 Test Communication once there is a Connection)
+    const els = out.filter(Boolean), at = els[1] || els[0], test = () => {
+      const box = at.closest('dialog'); if (!box) return;
       const now = { ...obj }; try { readFields(now, box.querySelector('#dlgBody, .miniBody') || box); } catch { }
       for (const el of els) el.classList.toggle('showOff', !x.showIf(now));
     };
     for (const el of els) el.classList.toggle('showOff', !x.showIf(obj));
-    setTimeout(() => whileShown(els[1], () => setTimeout(test, 0), ['change']), 0);
+    setTimeout(() => whileShown(at, () => setTimeout(test, 0), ['change']), 0);
   }
   return out;
 }
@@ -16408,8 +16421,11 @@ const IFACE_TIP = {
   logging: 'Normally Off. Turn it On only to find a problem: every line to and from this board is written, with plain words, to a file a day in the data folder (logs/boards). Use it when you know what the log means. Turn it Off after.\n\nSkynet gives no help with communication problems: the log is only a way for you, or someone helping you, to find the problem.',
   netPort: 'The network port the board listens on. It must be the same as the program on the board: Skynet\'s own programs use 4100.',
 };
+const ifaceHasLink = o => o.connection === 'simulator' || (o.connection === 'serial' ? !!String(o.port ?? '').trim() : !!String(o.host ?? '').trim());
 const boardFields = o => [['_bsh', 'Board settings', 'head'], ['enabled', 'On', 'bool', null, false, false, { tip: IFACE_TIP.on }],
-  ['_test', '🔌 Test Communication', 'go', () => testComm(o._saved), false, false, { tip: IFACE_TIP.test }],
+  // only once there is a Connection to test: a USB Port picked, or a Network address typed (OakBarn Brewery, 2026-11-30, his Add Interface
+  // picture: "Only show if there is a Connection")
+  ['_test', '🔌 Test Communication', 'go', () => testComm(o._saved), false, false, { tip: IFACE_TIP.test, showIf: ifaceHasLink }],
   ['answerSec', 'Answer wait (seconds)', 'num', null, false, false, { tip: IFACE_TIP.answer, def: BOARD_DEFAULTS.answerSec }],
   ['lostLinkSec', 'Lost Comm (s)', 'num', null, false, false, { tip: IFACE_TIP.lost + '\n\n' + IFACE_TIP.lostYou }],      // must be filled in (OakBarn Brewery, 2026-11-14)
   ['logging', 'Diagnostic logging', 'bool', null, false, false, { tip: IFACE_TIP.logging }],
@@ -17011,6 +17027,8 @@ async function setupInterview({ first = false } = {}) {
     // a Tick Box question: what is ticked now (null: nothing). An answered one starts ticked on its answer
     const ticked = new Map();
     const tickedOf = q => ticked.has(q.id) ? ticked.get(q.id) : answered.has(q.id) ? a[q.id] : null;
+    // a Manual Valve page: its Connection to Manifold is not chosen yet
+    const connMissing = q => !!q?.conn && !a[q.id + 'Conn'];
     const noNext = () => h('button', { type: 'button', class: 'primary setupNoSkip setupNo', 'aria-disabled': 'true', title: 'Not available until this question is answered: click an answer.' }, 'Next ▶');
     const closeBtns = qs => mustMissing(qs, answered).length
       ? [h('button', { type: 'button', class: 'setupNoSkip setupNo', 'aria-disabled': 'true', title: 'Not available until 1. Units and 2. Brewer Type are answered.' }, '✖ Close'),
@@ -17019,6 +17037,8 @@ async function setupInterview({ first = false } = {}) {
         h('button', { type: 'button', class: 'boxX', title: 'Close', 'aria-label': 'Close', onclick: close }, '✕')];
     const draw = () => {
       const qs = shownQuestions(a, ctx), done = at >= qs.length, q = qs[at];
+      // a Manual Valve set earlier (on the vessel's box) shows checked on its page (his picture: "If set previously it is checked here")
+      if (q?.conn && !ticked.has(q.id) && !answered.has(q.id) && a[q.id]) ticked.set(q.id, a[q.id]);
       if (at < 0) return drawIntro(qs);
       // a joined branch has no page of its own: its words are on its first question's page
       if (joinedBranch(qs, at + 1) === q) { at++; return draw(); }
@@ -17072,7 +17092,7 @@ async function setupInterview({ first = false } = {}) {
         !done && !q.must && !(mustBuild(q, a) && !builtLock) ? h('button', { type: 'button', title: q.kind === 'branch' || joined ? `Skip the whole ${q.step} step: keep Skynet's own answers. You can change each one any time on ☰ Menu > Default settings.` : 'Keep Skynet\'s own answer and go on. You can change it any time on ☰ Menu > Default settings.', onclick: skip }, 'Skip') : '',
         h('span', { class: 'dlgBtnGroup' },
           // Next ▶ is not available either on a must question not answered yet (screen 2): a click on an answer answers it
-          done ? h('button', { type: 'button', class: 'primary', onclick: finish }, '✔ Finish') : (mustBuild(q, a) && !builtLock) || (asTicks(q, ctx, a) ? tickedOf(q) == null : q.kind === 'potpick' ? !tickedOf(q) : q.must && !answered.has(q.id))
+          done ? h('button', { type: 'button', class: 'primary', onclick: finish }, '✔ Finish') : (mustBuild(q, a) && !builtLock) || (asTicks(q, ctx, a) ? tickedOf(q) == null || connMissing(q) : q.kind === 'potpick' ? !tickedOf(q) : q.must && !answered.has(q.id))
             ? noNext()
             : h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶'),
           ...closeBtns(qs)));
@@ -17133,15 +17153,20 @@ async function setupInterview({ first = false } = {}) {
                 h('select', { title: 'Where it is on the vessel', onchange: e => { pv[pl.part] = e.target.value; } }, ...LAYOUT_SIDES.map(([sd, sw]) => h('optgroup', { label: sw },
                   ...VESSEL_SPOTS.filter(([s]) => s.startsWith(sd)).map(([s, w]) => h('option', { value: s, ...(pv[pl.part] === s ? { selected: true } : {}) }, w)))))); })() : '',
             // the Quick Disconnect Check Box beside a Manual Valve (OakBarn Brewery, 2026-11-29: "the separate Check Box for QD"): its own answer
-            q.qd ? (() => { const qk = q.id + 'Qd'; a[qk] ??= !!ctx.defaults?.[qk];
-              return h('p', { class: 'setupPlace' }, h('label', { class: 'setupTick', title: 'A Quick Disconnect (cam lock) on the end, where a hose goes on and off.' }, h('span', {}, 'Quick Disconnect (QD) on its end'),
-                h('input', { type: 'checkbox', ...(a[qk] ? { checked: true } : {}), onchange: e => { a[qk] = e.target.checked; } }))); })() : '',
+            // how it is connected to the Manifold, in place of the QD Check Box (OakBarn Brewery, 2026-11-30, his Manual Valves picture): Choose
+            // first, the focus on it when the page opens; Next ▶ waits for it. Then his line on None
+            q.conn ? (() => { const ck = q.id + 'Conn', sel = h('select', { class: 'setupConn', title: 'How the end of this valve is connected to the Manifold',
+                onchange: e => { a[ck] = e.target.value; draw(); } }, h('option', { value: '' }, 'Choose'), ...VALVE_CONNS.map(([k, w]) => h('option', { value: k, ...(a[ck] === k ? { selected: true } : {}) }, w)));
+              queueMicrotask(() => { if (sel.isConnected && document.activeElement !== sel && !document.activeElement?.closest?.('.setupConnRow')) sel.focus(); });
+              return h('div', {}, h('p', { class: 'setupPlace setupConnRow' }, h('label', {}, h('b', {}, 'Connection to Manifold '), sel)), q.after ? h('p', { class: 'setupAfter' }, q.after) : ''); })() : '',
+            // words under the Tick Boxes for one answer (the Raspberry Pi Brain: a Hydrometer can connect to it, OakBarn Brewery, 2026-11-30)
+            q.onPick?.[on] ? h('p', { class: 'setupAfter' }, q.onPick[on]) : '',
             // a size beside the Tick Boxes (a fermentor's, OakBarn Brewery, 2026-11-30: "add Gallons Size field on same screen")
             q.vol ? h('p', { class: 'setupPlace' }, h('label', {}, h('b', {}, 'Size: '), h('input', { type: 'number', min: 0, step: 'any', inputmode: 'decimal', style: 'width:7em', title: 'How much this fermentor holds',
               value: a[q.vol] ?? '', oninput: e => { a[q.vol] = e.target.value; a[q.vol + 'L'] = volLiters(e.target.value, a.units); } }), ' ', a.units === 'Metric' ? 'liters' : 'gallons')) : '',
             // not a must one: Skip keeps Skynet's own answer, said here
             !q.must && q.start && !q.noSkipLine ? h('p', { class: 'muted' }, `Skip keeps Skynet's answer: ${answerWords(q, q.start(ctx, a), ctx, a) || '(none)'}.`) : '',
-            h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', tickedOf(q) == null ? noNext() : h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶')));
+            h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', tickedOf(q) == null || connMissing(q) ? noNext() : h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶')));
         } else if (q.kind === 'potpick') {
           // one vessel's simple pots, each drawn by Skynet on its cook top or Turkey Fryer (OakBarn Brewery, 2026-11-28): a click picks
           // one, Next ▶ goes on; Build it from parts asks the parts
@@ -17193,7 +17218,7 @@ async function setupInterview({ first = false } = {}) {
             const was = a[v + 'Size'] && typeof a[v + 'Size'] === 'object' ? a[v + 'Size'] : {};
             if (String(was.vheight ?? '') !== String(work.vheight ?? '') || String(was.diameter ?? '') !== String(work.diameter ?? '')) a[v + 'Size'] = { ...was, units: work.units, vheight: work.vheight, diameter: work.diameter };
             // a valve picked here is the Manual Valve page's answer too (it confirms it later, Interface step)
-            for (const [k, , field] of VALVE_OPENINGS) if (work[field + 'Valve'] !== base[field + 'Valve'] && MANUAL_VALVES.some(([x]) => x === work[field + 'Valve'])) a[`${v}${k}Valve`] = work[field + 'Valve'];
+            for (const [k, , field] of VALVE_OPENINGS) if (work[field + 'Valve'] !== base[field + 'Valve'] && MANUAL_VALVES.some(([x]) => x === work[field + 'Valve'])) { a[`${v}${k}Valve`] = work[field + 'Valve']; ticked.set(`${v}${k}Valve`, work[field + 'Valve']); }
             proc(); };
           proc(); body.append(box);
           bindForm(box, ivVesselFields, work);
@@ -19447,6 +19472,7 @@ function renderDefaultTab(box) {
     // the Interface step of the Setup Interview (Rule 2.75, 2026-11-28): its first question
     ['automation', 'How automated is your brewery?', 'sel', [['', '(not set)'], ...AUTOMATION_KINDS], false, false, { tip: 'No Automation, New to IoT Arduino, Know IoT Brewery not Wired or Brewery Wired. The Setup Interview asks it first in the Interface step, right after the Brewery.' }],
     ['planKind', 'Plan: what kind of brewer', 'sel', [['', '(not set)'], ...PLAN_KINDS], false, false, { tip: 'The first Plan question of the Setup Interview: what kind of brewer you are and how much Automation you want.' }],
+    ['brainKind', 'What runs your Brain?', 'sel', [['', '(not set)'], ...BRAIN_KINDS], false, false, { tip: 'The computer that runs Skynet: a Computer or a Raspberry Pi. Not asked with No Automation.' }],
     ['interfaceCount', `How many Interfaces (${INTERFACES_MIN} to ${INTERFACES_MAX})`, 'num', null, false, false, { tip: 'The boards (such as an Arduino Mega, an ESP32 or a Raspberry Pi) you have, or plan to have. Not asked with No Automation.' }],
     // Brewer Level: "New Section of Brewery Vessels and with be questions not a DDLB": the same questions as the Setup Interview; the
     // Brewer Level is worked out from them (the line under them)
@@ -19565,7 +19591,7 @@ function renderDefaultTab(box) {
       ...VESSEL_NUMS.map(n => [[`v${n}Heat`, `v${n}Heat`], [`v${n}Use`, `v${n}Use`], ...VESSEL_PARTS.map(([x]) => [`_vp${n}_${x}`, `v${n}Parts`]),
         ...VESSEL_SIZE_FIELDS.map(([x]) => [`_v${n}s_${x}`, `v${n}Size`, x])]), ...FERMENTOR_ROWS.map(q => [q.id, q.id]), ...PUMP_ROWS.map(q => [q.id, q.id]),
       // a vessel's Manual Valves show with the vessel
-      ...['vessel', ...VESSEL_NUMS.map(n => `v${n}`)].flatMap(v => VALVE_OPENINGS.flatMap(([k]) => [[`${v}${k}Valve`, v + 'Heat'], [`${v}${k}ValveQd`, v + 'Heat']])));
+      ...['vessel', ...VESSEL_NUMS.map(n => `v${n}`)].flatMap(v => VALVE_OPENINGS.flatMap(([k]) => [[`${v}${k}Valve`, v + 'Heat'], [`${v}${k}ValveConn`, v + 'Heat']])));
     for (const [k, id, sz] of boxes) {
       const q = SETUP_QUESTIONS.find(x => x.id === id), row = rowOf(el(k)),
         on = (!q || whenOk(q, a)) && (!sz || sizeFieldsOf(a, q?.heat).some(([x]) => x === sz));

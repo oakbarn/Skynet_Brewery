@@ -2004,5 +2004,9 @@
  "Inside, across the vessel.": "À l’intérieur, d’un bord à l’autre de la cuve.",
  "The Units picked on the first step of the Setup Interview.": "Les unités choisies à la première étape de l’entrevue de configuration.",
  "Its own Label, shown on the Build Tab. Blank: where it is on the vessel.": "Son propre Label, affiché sur le Build Tab. Vide : l’endroit où elle est sur la cuve.",
- "Close the Read Me and go on to the page after the New to IoT Arduino pages": "Fermer le Read Me et passer à la page après les pages New to IoT Arduino"
+ "Close the Read Me and go on to the page after the New to IoT Arduino pages": "Fermer le Read Me et passer à la page après les pages New to IoT Arduino",
+ "How the end of this valve is connected to the Manifold": "Comment le bout de cette vanne est relié au Manifold",
+ "How the end of this valve is connected to the Manifold.": "Comment le bout de cette vanne est relié au Manifold.",
+ "The computer that runs Skynet: a Computer or a Raspberry Pi. Not asked with No Automation.": "L’ordinateur qui fait tourner Skynet : un ordinateur ou un Raspberry Pi. Pas demandé avec No Automation.",
+ "The method it starts in. It can be switched on the Tab at any time, or by a Process.": "La méthode avec laquelle elle démarre. Elle peut être changée sur l’onglet à tout moment, ou par un Process."
 }

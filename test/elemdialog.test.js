@@ -17,10 +17,14 @@ assert.match(build, /addTemplateToTab\('vessel', t,/, 'the Vessel copy goes on t
 assert.match(build, /installed: true \};\s*g\.heater = e\.name/, 'its Element Placed and linked');
 const add = app.slice(app.indexOf('async function newDeviceDialog('), app.indexOf('// ---- Thermowell'));
 assert.match(add, /elem = isElemDev\(e\)/);
-assert.match(add, /\.\.\.\(elem \? \[\.\.\.ELEM_GRAPHIC_FIELDS\(e, after\), \.\.\.ELEM_OVERLAY\(e, after\)/);
+assert.match(add, /\.\.\.\(elem \? \[\.\.\.ELEM_GRAPHIC_FIELDS\(e, after, true\), \.\.\.ELEM_OVERLAY\(e, after\)/);
 const own = app.slice(app.indexOf('const ELEM_GRAPHIC_FIELDS'), app.indexOf('function elemDeviceFields'));
 assert.ok(!/cover/i.test(own.replace(/\/\/.*$/gm, '')), 'no Cover on a Heating Element');
-assert.match(own, /'orient', null, false, false, \{ tip: T\.eOrient, with: tog/, 'Orientation and Toggle on one line');
+assert.match(own, /'orient', null, false, false, \{ tip: T\.eOrient, \.\.\.\(noTap \? \{\} : \{ with: tog \}\)/, 'Orientation and Toggle on one line in its Properties');
+assert.match(add, /ELEM_GRAPHIC_FIELDS\(e, after, true\)/, 'no Toggle in the Add box (2026-11-30)');
+assert.match(add, /\['heatMethod', 'Primary Heating Method', 'sel', methodChoices\(\)/, 'its Primary Heating Method in the Add box');
+assert.match(add, /work\.heatMethod = heatMethodKey\(e\.heatMethod\) \|\| 'hysteresis'/, 'Hysteresis to start');
+assert.match(add, /missing === CONFIRM_WHY && wireKey\(work\)/, 'Save asks the Review when only it is left');
 assert.match(own, /dbPop: true/, 'Overlay with Database and .API');
 assert.match(app, /const isDrillDev = e => isPumpDev\(e\) \|\| isMbvDev\(e\)[^\n]* \|\| isElemDev\(e\)[^\n]*;/);
 assert.match(app, /const isElemDev = e => e\?\.type === 'digitalOut' && e\.subtype === 'element' && !e\.kind && !e\.template && !e\.integratedIn;/, 'not a RIMS or Integrated kettle element (Rule 18.10)');

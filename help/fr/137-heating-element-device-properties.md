@@ -14,6 +14,7 @@ n'a pas de Cover**. (Règle Skynet 18.24)
    - **User Defined Heating Element** : vos propres images à l'arrêt et en marche.
 3. La case d'ajout s'ouvre avec le nom de la résistance comme titre. Son **Label** est déjà rempli (**hE_1**, hE_2 ... ; voir plus bas), donc le curseur commence sur le champ vide suivant. Remplissez dans l'ordre : 1 le **Label** (le ⬢ à côté règle sa police et ses
    couleurs) et **Label Visible**, 2 l'**Interface** (la carte) et un **Available Port** sur la même ligne, 3 le **Tab**.
+   Sous le Tab se trouve sa **Primary Heating Method** : la méthode avec laquelle elle démarre, la même liste que sur le Tab, où vous la changez à la volée. Elle commence sur **Hysteresis**. Il n'y a pas de case Toggle dans la case d'ajout : un clic la met en marche ou l'arrête (Push Button est dans ses Properties).
    Ensuite le **Suggested Name** s'affiche, fait à partir d'eux, avec le reste :
    - **Graphic** : la résistance telle qu'elle s'affichera sur le Tab, à l'arrêt, tournée selon son Orientation.
    - **Path** (une résistance Skynet : grisé), ou **Path (off)** et **Path (on)** (une User Defined).

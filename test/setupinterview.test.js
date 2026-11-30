@@ -233,7 +233,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   assert.doesNotMatch(JSON.stringify(u.lead), /perfer|limitaions|Temperatue|seances|eleasphed|caculations|a xml|thing go/);
   const appSrc = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(appSrc, /const stepShut = \(st, qs\) => mustMissing\(qs, answered\)\.length > 0;/);
-  assert.match(appSrc, /\(asTicks\(q, ctx, a\) \? tickedOf\(q\) == null : q\.kind === 'potpick' \? !tickedOf\(q\) : q\.must && !answered\.has\(q\.id\)\)/);
+  assert.match(appSrc, /\(asTicks\(q, ctx, a\) \? tickedOf\(q\) == null \|\| connMissing\(q\) : q\.kind === 'potpick' \? !tickedOf\(q\) : q\.must && !answered\.has\(q\.id\)\)/);
   // after Brewery: Yes/No and up to 8 choices are Tick Boxes; more than 8 a Drop Down list (2026-11-27, Rule 2.6 changed)
   for (const id of ['yeastStarter', 'mashProfile', 'boilProfile', 'helpLang']) assert.ok(SETUP_QUESTIONS.find(q => q.id === id).tick, id);
   { const ys = SETUP_QUESTIONS.find(q => q.id === 'yeastStarter'), mp = SETUP_QUESTIONS.find(q => q.id === 'mashProfile');
@@ -482,7 +482,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   assert.equal(SETUP_QUESTIONS.findIndex(q => q.step === 'Interface'), SETUP_QUESTIONS.findLastIndex(q => q.step === 'Manifold') + 1, 'right after the Manifold');
   const ifc = auto => shownQuestions({ ...startAnswers(ctx()), automation: auto }, ctx()).filter(q => q.step === 'Interface').map(q => q.id).filter(id => !/(Outlet|Tangential)Valve$/.test(id));      // the Manual Valve pages, by the vessels: tested below
   assert.deepEqual(ifc('none'), ['automation', 'buildAll']);
-  assert.deepEqual(ifc('newiot'), ['automation', ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => 'ifaceIot' + i), 'planKind', 'planPumps', 'planValves', 'interfaceCount', 'buildAll']);
+  assert.deepEqual(ifc('newiot'), ['automation', ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => 'ifaceIot' + i), 'planKind', 'planPumps', 'planValves', 'brainKind', 'interfaceCount', 'buildAll']);
   // 2026-11-29: his Introduction to Arduino, one Read Me page each; the electrical warning (Rule 6.20) on the wiring page
   { const m = await import('../public/setupinterview.js'), rm = SETUP_QUESTIONS.filter(q => /^ifaceIot\d$/.test(q.id));
     assert.equal(rm.length, m.IOT_DIALOGS.length); assert.ok(rm.every(q => q.kind === 'info' && q.readme?.length && q.head.startsWith('New to IoT Arduino ')));
@@ -493,8 +493,8 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
     assert.equal(imgs.length, 6);
     assert.equal(m.IOT_DIALOGS.flatMap(pg => pg.body.filter(b => b.confused)).length, 3); assert.ok(fs.existsSync(new URL('../media/help_pictures/iot/Embarrassed.svg', import.meta.url))); for (const b of imgs) assert.ok(fs.existsSync(new URL('../media/' + b.img, import.meta.url)), b.img);
     assert.equal(m.IOT_DIALOGS.at(-1).body.at(-1).img, 'help_pictures/Pump_Daisy_Chain.png'); }
-  assert.deepEqual(ifc('knowiot'), ['automation', 'planKind', 'planPumps', 'planValves', 'interfaceCount', 'buildAll']);
-  assert.deepEqual(ifc('wired'), ['automation', 'interfaceCount', 'buildAll']);
+  assert.deepEqual(ifc('knowiot'), ['automation', 'planKind', 'planPumps', 'planValves', 'brainKind', 'interfaceCount', 'buildAll']);
+  assert.deepEqual(ifc('wired'), ['automation', 'brainKind', 'interfaceCount', 'buildAll']);
   assert.equal(interfaceCountOf('3'), 3); assert.equal(interfaceCountOf('0'), null); assert.equal(interfaceCountOf('10'), null); assert.equal(interfaceCountOf(''), null);
   const ic = SETUP_QUESTIONS.find(q => q.id === 'interfaceCount');
   assert.ok(answerError(ic, '12') && !answerError(ic, '2'));
@@ -521,16 +521,19 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
     assert.deepEqual(m.MANUAL_VALVES.map(([k]) => k), ['bfly', 'bflyElbow', 'mball', 'mballElbow', 'none']);
     const va = { ...startAnswers(ctx()), automation: 'newiot', planKind: 'novice', vesselCount: '2', v1Heat: 'gasburner', v1Use: 'bk', v1Parts: { tangential: 'fll' }, v2Heat: 'gasburner', v2Use: 'hlt', v2Parts: {} };
     const vids = shownQuestions(va, ctx()).map(q => q.id);
-    assert.deepEqual(vids.slice(vids.indexOf('planValves') + 1, vids.indexOf('interfaceCount')), ['v1OutletValve', 'v1TangentialValve', 'v2OutletValve']);
+    assert.deepEqual(vids.slice(vids.indexOf('planValves') + 1, vids.indexOf('brainKind')), ['v1OutletValve', 'v1TangentialValve', 'v2OutletValve']);
     assert.ok(!shownQuestions({ ...va, automation: 'wired' }, ctx()).some(q => /Valve$/.test(q.id)), 'only on the Plan');
-    const vq = SETUP_QUESTIONS.find(q => q.id === 'v1OutletValve'); assert.ok(vq.qd && !vq.must && vq.start(ctx()) === '');
-    let w = m.interviewPot({ ...va, v1OutletValve: 'bfly', v1OutletValveQd: true, v1TangentialValve: 'none', v1TangentialValveQd: true }, 'v1');
+    const vq = SETUP_QUESTIONS.find(q => q.id === 'v1OutletValve'); assert.ok(vq.conn && !vq.qd && !vq.must && vq.start(ctx()) === '');
+    let w = m.interviewPot({ ...va, v1OutletValve: 'bfly', v1OutletValveConn: 'qd', v1TangentialValve: 'none', v1TangentialValveConn: 'qd' }, 'v1');
     assert.equal(w.outletValve, 'bfly'); assert.ok(w.outletQd); assert.equal(w.tangentialValve, 'none'); assert.ok(w.tangentialQd);
     assert.equal(m.interviewPot({ ...va, v1OutletValve: '' }, 'v1').outletValve, 'none', 'Skip: no valve');
     assert.equal(m.interviewPot({ ...va, automation: 'wired' }, 'v1').outletValve, 'none', 'not asked: no Manual Valve assumed');
     assert.equal(m.interviewPot({ v1Heat: 'gasburner', v1Parts: { skirt: 'flc', tangential: 'flr' } }, 'v1').tangentialValve, 'none', 'no Manual Valve assumed');
-    const sv = setupSave({ ...va, v1OutletValve: 'mball', v1OutletValveQd: true }, ctx()).brewDefaults; assert.equal(sv.v1OutletValve, 'mball'); assert.equal(sv.v1OutletValveQd, true);
-    assert.equal(startAnswers({ ...ctx(), defaults: { v1OutletValveQd: true } }).v1OutletValveQd, true, 'the QD answer opens as saved'); }
+    const sv = setupSave({ ...va, v1OutletValve: 'mball', v1OutletValveConn: 'hose' }, ctx()).brewDefaults; assert.equal(sv.v1OutletValve, 'mball'); assert.equal(sv.v1OutletValveConn, 'hose');
+    assert.equal(startAnswers({ ...ctx(), defaults: { v1OutletValveConn: 'pipe' } }).v1OutletValveConn, 'pipe', 'the Connection opens as saved');
+    assert.equal(startAnswers(ctx()).v1OutletValveConn, '', 'Choose until picked');
+    assert.deepEqual(m.VALVE_CONNS.map(c => c[1]), ['Hose with Quick Disconnects', 'Hose to connect to a Pipe Later', 'Pipe to connect to a Pipe Later', 'Leave as Open IP']);
+    assert.equal(m.interviewPot({ ...va, v1OutletValve: 'bfly', v1OutletValveConn: 'hose' }, 'v1').outletQd, undefined, 'only a Hose with Quick Disconnects puts a QD on its end'); }
   const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(src, /\['automation', 'How automated is your brewery\?', 'sel'/); assert.match(src, /\['interfaceCount', `How many Interfaces/); assert.match(src, /\['planKind', 'Plan: what kind of brewer', 'sel'/); }
 console.log('setup interview: Interface step ok');
@@ -675,7 +678,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
 // each Interface set up as Add Interface in a Schema (2026-11-28: "the Boards need to be set up like adding a board in a schema")
 { const m = await import('../public/setupinterview.js');
   const c = ctx(), base = { ...startAnswers(c), automation: 'wired', interfaceCount: '2' };
-  assert.deepEqual(shownQuestions(base, c).filter(q => q.step === 'Interface').map(q => q.id), ['automation', 'interfaceCount', 'iface1', 'iface2', 'buildAll']);
+  assert.deepEqual(shownQuestions(base, c).filter(q => q.step === 'Interface').map(q => q.id), ['automation', 'brainKind', 'interfaceCount', 'iface1', 'iface2', 'buildAll']);
   assert.ok(!shownQuestions({ ...base, automation: 'none' }, c).some(q => q.kind === 'iface'), 'No Automation: no Interfaces');
   const q2 = SETUP_QUESTIONS.find(q => q.id === 'iface2');
   assert.equal(headOf(q2, base), 'Interface 2 of 2');
@@ -898,3 +901,10 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.equal(q.start({ defaults: { v1Box: { outletValve: 'bfly' } } }), 'bfly', 'starts with the box\'s valve');
   assert.equal(q.start({ defaults: { v1OutletValve: 'mball', v1Box: { outletValve: 'bfly' } } }), 'mball', 'its own answer first');
   console.log('setup interview: Manual Valves confirm ok'); }
+// the Brain first on the Interface step (OakBarn Brewery, 2026-11-30): Computer or Raspberry Pi; a Pi says a Hydrometer can connect to it
+{ const m = await import('../public/setupinterview.js'), q = SETUP_QUESTIONS.find(x => x.id === 'brainKind');
+  assert.deepEqual(m.BRAIN_KINDS.map(c => c[1]), ['Computer', 'Raspberry Pi']); assert.ok(q.tick && asTicks(q, ctx()));
+  assert.match(q.onPick.pi, /Hydrometer can connect to the Raspberry Pi/);
+  assert.equal(setupSave({ ...startAnswers(ctx()), automation: 'wired', brainKind: 'pi' }, ctx()).brewDefaults.brainKind, 'pi');
+  assert.match(fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), /q\.onPick\?\.\[on\]/);
+  console.log('setup interview: Brain first ok'); }
