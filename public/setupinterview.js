@@ -454,7 +454,9 @@ export const FERMENTOR_ROWS = Array.from({ length: FERMENTORS_MAX }, (_, i) => {
       tickRow: FERMENTOR_TYPE_ROW,
       start: ctx => FERMENTOR_TYPES.some(([k]) => k === ctx.defaults?.[typeId]) ? ctx.defaults[typeId] : '' },
     { id: coolId, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head,
-      ask: `How is Fermentor ${n} cooled?`, why: 'Tick the one that cools this fermentor, or Not Cooled. Only the ways that fit its kind are here.',
+      // its size on the same page (OakBarn Brewery, 2026-11-30: "add Gallons Size field on same screen"): kept in liters (Rule 2.59)
+      vol: `f${n}Size`,
+      ask: `How is Fermentor ${n} cooled?`, why: 'Tick the one that cools this fermentor, or Not Cooled. Only the ways that fit its kind are here. Type its size too.',
       choices: (ctx, a) => a ? coolsFor(a[typeId]) : FERMENTOR_COOLS,
       start: ctx => FERMENTOR_COOLS.some(([k]) => k === ctx.defaults?.[coolId]) ? ctx.defaults[coolId] : '' }]; }).flat();
 // ---- the Manifold Interview (OakBarn Brewery, 2026-11-29: "Starting with Pumps the start of a Manifold Interview and then the others
@@ -1096,11 +1098,15 @@ export const pageNumber = (qs, at) => { const q = qs[at]; if (!q) return '';
 // a whole number typed in a number box: digits only
 export const numTyped = t => String(t ?? '').replace(/[^0-9]/g, '').slice(0, 3);
 export const shownQuestions = (a, ctx, list = SETUP_QUESTIONS) => list.filter(q => !q.held && whenOk(q, a) && (!q.show || q.show(a, ctx)));
+// a size typed beside Tick Boxes (a fermentor's): kept in liters, shown and typed in gallons or liters by the Units
+export const volShown = (l, units) => l == null || l === '' ? '' : round2(units === 'Metric' ? +l : +l / L_PER_GAL);
+export const volLiters = (t, units) => t === '' || t == null || !(+t > 0) ? null : Math.round((units === 'Metric' ? +t : +t * L_PER_GAL) * 1000) / 1000;
 // Skynet's own answers to start (what Next, Next, Next, or Skip, keeps)
 export function startAnswers(ctx, list = SETUP_QUESTIONS) {
   const a = {};
   for (const q of list) if (q.start) a[q.id] = q.start(ctx, a);
   for (const q of list) if (q.qd) a[q.id + 'Qd'] = !!ctx.defaults?.[q.id + 'Qd'];      // the QD Check Box beside a Manual Valve
+  for (const q of list) if (q.vol) { const l = ctx.defaults?.[q.vol + 'L']; a[q.vol + 'L'] = l ?? null; a[q.vol] = volShown(l, a.units); }      // a size beside the Tick Boxes
   return a;
 }
 // the words of an answer, for the summary page
@@ -1210,6 +1216,7 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
     const v = a[q.id];
     if (!did(q.id)) continue;
     if (q.qd) brewDefaults[q.id + 'Qd'] = !!a[q.id + 'Qd'] && !!v;      // the QD Check Box beside a Manual Valve (only with a valve)
+    if (q.vol) { const l = a[q.vol + 'L']; if (+l > 0) brewDefaults[q.vol + 'L'] = Math.round(+l * 1000) / 1000; else delete brewDefaults[q.vol + 'L']; }      // a size, in liters
     if (q.save === 'defaults') {
       if (q.id === 'breweryName') { const t = String(v ?? '').trim(); if (t) brewDefaults.breweryName = t; else delete brewDefaults.breweryName; }
       else if (q.id === 'brewerType') brewDefaults.brewerType = v;
