@@ -304,7 +304,7 @@ function buildRows(v, who, of, when, partsStart, sizeStart, partsShow) {
     // the vessel built from the answers, in place of picking a Template (OakBarn Brewery, 2026-11-28: "the Template selection will be
     // replaced by the 3 pictures of the built, explained outlet side by side and final side by side. All 3 get to start over or Redo
     // in case a fitting or Device is missing")
-    ...POT_LOOKS.map(([k, ask, why]) => ({ id: v + k, step: 'Brewery', kind: 'potlook', look: k, save: 'none', when, ...notTpl, head: of, vessel: v, parts: v + 'Parts', restart: v + 'Heat',
+    ...POT_LOOKS.map(([k, ask, why]) => ({ id: v + k, step: 'Brewery', kind: 'potlook', look: k, save: 'none', when, ...notTpl, head: `Vessel # ${v === 'vessel' ? 1 : v.slice(1)}`, vessel: v, parts: v + 'Parts', restart: v + 'Heat',
       ask: ask.replace('{0}', who[0].toUpperCase() + who.slice(1)), why, ...(partsShow ? { redoTo: a => partsShow(a) ? v + 'Parts' : 'vesselAio' } : {}) }))];
 }
 // one vessel on a stove, a hot plate, a Turkey Fryer or not heated (None): a few simple pots Skynet draws, no Templates (OakBarn Brewery,
@@ -330,9 +330,9 @@ export const aioTemplateOf = a => vesselCountOf(a?.vesselCount) === 1 ? AIO_TEMP
 // and D"; "Keep only the all in one as they cannot be modified"): every vessel is built from its parts and Size
 const simplePot = () => '';
 // the three pictures: [row key, words, under them]
-export const POT_LOOKS = [['Built', '{0}: as Built', 'This is how the vessel will look on Brew Day, built from your answers. The pipes are only a sample of what you might join to it.'],
-  ['Explained', '{0}: the IPs explained', 'On the left each IP (a red circle; dashed is on the Back), numbered as in the list: where pipes, hoses and parts join. On the right the vessel as Built.'],
-  ['Final', '{0}: the final look', 'As Built with sample pipes, and as Built. A fitting or part missing? ↺ Redo goes back to the parts; ⟲ Start over goes back to how it is heated.'],
+// one page for the vessel as Built (OakBarn Brewery, 2026-11-30: "revamp so only one dialog", "Delete Dialog 3.6 and 3.7"): the IPs
+// numbered with their list on the left, Built on the right; then the Build Tab page
+export const POT_LOOKS = [['Built', '{0}: as Built', 'This is how the vessel will look on Brew Day, built from your answers. On the left each IP (a red circle; dashed is on the Back), numbered as in the list: where pipes, hoses and parts join. A fitting or part missing? ↺ Redo goes back to the parts; ⟲ Start over goes back to how it is heated.'],
   // a 4th (OakBarn Brewery, 2026-11-28: "Add a 4th picture with the Built on the left (no pipes) on the right what it looks like on a Build Tab")
   ['BuildTab', '{0}: on the Build Tab', 'On the left as Built, with no pipes. On the right how it looks on a Build Tab, with its IPs ready for pipes and hoses.']];
 // a vessel's answers as the Stainless Pot's answers (public/vesselpot.js), to draw it: its size (a sample size when not typed), what it
