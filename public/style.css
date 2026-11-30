@@ -2159,4 +2159,9 @@ dialog.setupSame > .setupBody > .setupProceed { margin-top: auto; }
 /* the Setup Interview's pump box (2026-11-30): laid out as Add Pump on the Build Tab; ⛔ on what is set on the Interface step */
 .setupDlg .ivDevBody { max-width: 680px; }
 .setupDlg .ivDevBody input:disabled[data-k^="_iv"] { cursor: not-allowed; --dne: 16px 16px; }      /* always the ⛔ here: set on the Interface step */
+.setupDlg .ivVesselBox { max-width: 960px; grid-template-columns: 11em minmax(0, 1fr); }      /* the vessel box: two to a row, as his Setup Interview 3.5 picture */
+.setupDlg .ivVesselBox .fldPair > select, .setupDlg .ivVesselBox .fldPair > input { flex: 1 1 0; min-width: 0; }
+.setupDlg .ivVesselBox .fldPair > .pairLbl { flex: none; width: 12.5em; text-align: right; white-space: normal; line-height: 1.2; }
+.setupDlg .ivVesselBox .fldPair.ivSizeRow > .pairLbl { width: auto; margin-left: 1em; }      /* Units ⛔, 1. Height, 2. Diameter on one row */
+.setupDlg .ivVesselBox .fldPair.ivSizeRow > input[data-k="_ivUnits"] { flex: 2 1 0; }
 .setupDlg .setupSection { margin: 14px 0 4px; font-size: 1.1em; }      /* Save and Build: Top Vessel Section, Manifold Section (2026-11-30) */

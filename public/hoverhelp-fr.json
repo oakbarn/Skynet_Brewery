@@ -1995,5 +1995,13 @@
  "Set on the Interface step, once your Interface is set up.": "Se règle à l’étape Interface, une fois votre Interface installée.",
  "The name of this vessel on the Build Tab, for example HLT or Kettle": "Le nom de cette cuve dans le Build Tab, par exemple HLT ou Kettle",
  "Skynet runs it from a Port, or you switch it by hand (Manual).": "Skynet la commande depuis un Port, ou vous la commandez à la main (Manual).",
- "The pump it is, as in Add Pump on the Build Tab.": "La pompe que c’est, comme dans Add Pump du Build Tab."
+ "The pump it is, as in Add Pump on the Build Tab.": "La pompe que c’est, comme dans Add Pump du Build Tab.",
+ "Shown on the Tab, for example HLT. Never blank.": "Affiché sur l’onglet, par exemple HLT. Jamais vide.",
+ "It goes 1 in off the bottom.": "Il se place à 1 po du fond.",
+ "The vessel goes on a Tab of the new Schema made at the end of the Setup Interview.": "La cuve va sur un onglet du nouveau Schéma créé à la fin de l’entrevue de configuration.",
+ "The Process that uses this temperature, from the General Type.": "Le Process qui utilise cette température, selon le Type général.",
+ "Inside, from the bottom to the top.": "À l’intérieur, du fond jusqu’en haut.",
+ "Inside, across the vessel.": "À l’intérieur, d’un bord à l’autre de la cuve.",
+ "The Units picked on the first step of the Setup Interview.": "Les unités choisies à la première étape de l’entrevue de configuration.",
+ "Its own Label, shown on the Build Tab. Blank: where it is on the vessel.": "Son propre Label, affiché sur le Build Tab. Vide : l’endroit où elle est sur la cuve."
 }
