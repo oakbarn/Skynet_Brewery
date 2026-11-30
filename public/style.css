@@ -467,7 +467,7 @@ button.small { padding: 2px 7px; font-size: 12px; }
 /* ===== sign in and accounts ===== */
 .loginPage { display: flex; align-items: center; justify-content: center; min-height: 100%; padding: 16px; }
 .loginBox { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 360px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 22px; }
-.loginBox h2 { margin: 0; }
+.loginBox h2 { margin: 0; text-align: center; }      /* Skynet Panel centered over the picture (OakBarn Brewery, 2026-11-30) */
 .loginBox label { display: flex; flex-direction: column; gap: 4px; }
 .loginBox input { font-size: 16px; padding: 9px 10px; }   /* 16px stops iPhones zooming in */
 .loginBox button { padding: 10px; font-size: 16px; }
