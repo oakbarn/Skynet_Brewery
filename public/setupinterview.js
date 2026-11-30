@@ -318,6 +318,13 @@ function buildRows(v, who, of, when, partsStart, sizeStart, partsShow) {
       choices: (ctx, a) => PARTS_ASKED((a ?? ctx?.answers)?.[v + 'Heat']),
       // an Internal Electric Element is one of the parts, where its Tick Box said it is
       start: (ctx, a) => { const o = { ...(partsStart(ctx, a) || {}) }; if (a?.[v + 'Heat'] === 'element') o.element = a?.[v + 'Parts']?.element || o.element || PART_SPOT.element; return o; } },
+    // the vessel's box, laid out as Build a Vessel on the Build Tab (OakBarn Brewery, 2026-11-30, his Setup Interview 3.5 picture: "IT should
+    // go at 3.5 and then the old 3.5 becomes 3.6"; "The 3.1 to 3.4 stay and the new 3.5 is fed by 3.1 to 3.4"): every box starts from the
+    // answers before it (how heated, used for, the parts); only what is changed here is kept (vesselBoxClean)
+    { id: v + 'Box', step: 'Brewery', kind: 'vesselbox', save: 'defaults', ifSet: true, when, ...show, ...notTpl, vessel: v, head: `Vessel # ${v === 'vessel' ? 1 : v.slice(1)}`,
+      ask: `${who[0].toUpperCase() + who.slice(1)}, as Skynet will build it:`, noWhy: true,
+      why: 'The same boxes as Build a Vessel on the Build Tab, filled in from your answers so far. Change any that are not right.',
+      start: ctx => vesselBoxClean(ctx.defaults?.[v + 'Box']) || '' },
     // the size after the Tick Boxes, then straight to the pictures (OakBarn Brewery, 2026-11-28: "just go from Ticks to size"; the IPs
     // page deleted, the IPs explained picture shows them)
     { id: v + 'Size', step: 'Brewery', kind: 'size', save: 'defaults', when, ...notTpl, heat: v + 'Heat', head: `Size of ${who}`,
@@ -363,7 +370,27 @@ export const POT_LOOKS = [['Built', '{0}: as Built', 'This is how the vessel wil
 export const POT_SAMPLE_SIZE = { US: { diameter: 16, vheight: 18 }, Metric: { diameter: 40, vheight: 45 } };
 const acrossOf = place => LAYOUT_PLACES.find(([k]) => k === String(place).slice(1))?.[2] ?? 0.5;
 const sideOfPlace = place => acrossOf(place) < 0.5 ? 'left' : 'right';
-export function interviewPot(a, v) {
+// the boxes of a vessel's box that are kept (what was changed from the answers before it): the parts, never its size or Label
+export const VESSEL_BOX_KEYS = ['vtype', 'outlet', 'outletValve', 'falseBottom', 'tempKind', 'probeType', 'tempMount', 'probe', 'tangential', 'tangentialValve',
+  'sight', 'volSensor', 'float1', 'float1Ht', 'float1Nc', 'float2', 'float2Ht', 'float2Nc', 'heat', 'heater', 'heaterHt', 'heater2', 'heater2Ht', 'gas', 'igniter',
+  'sparge', 'spargeShut', 'spargeTee', 'steam', 'steamReducer', 'herms', 'hermsMat', 'hermsIn'];
+const VESSEL_BOX_MAPS = ['extras', 'extraCaps', 'extraNames'];
+// a vessel's box as kept: only its known boxes, plain values (null: nothing changed)
+export function vesselBoxClean(v) {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+  const o = {};
+  for (const k of VESSEL_BOX_KEYS) if (v[k] !== undefined && v[k] !== null && ['string', 'number', 'boolean'].includes(typeof v[k])) o[k] = v[k];
+  for (const k of VESSEL_BOX_MAPS) if (v[k] && typeof v[k] === 'object' && !Array.isArray(v[k])) o[k] = Object.fromEntries(Object.entries(v[k]).filter(([, x]) => ['string', 'boolean'].includes(typeof x)));
+  return Object.keys(o).length ? o : null;
+}
+// what a vessel's box changed from the vessel built from the answers before it (base): only those are kept
+export function vesselBoxDiff(w, base) {
+  const o = {};
+  for (const k of VESSEL_BOX_KEYS) if (w[k] !== undefined && String(w[k]) !== String(base[k] ?? '')) o[k] = w[k];
+  for (const k of VESSEL_BOX_MAPS) if (JSON.stringify(w[k] || {}) !== JSON.stringify(base[k] || {})) o[k] = w[k] || {};
+  return vesselBoxClean(o);
+}
+export function interviewPot(a, v, box = true) {
   const units = a?.units === 'Metric' ? 'Metric' : 'US', size = a?.[v + 'Size'] || {}, p = { ...partsClean(a?.[v + 'Parts']) }, heat = a?.[v + 'Heat'], use = a?.[v + 'Use'];
   const typed = +size.diameter > 0 && +size.vheight > 0, sz = typed ? sizeIn(size, units) : POT_SAMPLE_SIZE[units];
   const vtype = { mlt: 'Mash Tun', hlt: 'HLT' }[use] || 'Brew Kettle', label = String(a?.[v + 'Label'] ?? '').trim() || { mlt: 'MLT', hlt: 'HLT', bk: 'BK', bkhlt: 'BK' }[use] || 'Vessel';      // the Label typed on its first page (2026-11-30)
@@ -379,6 +406,9 @@ export function interviewPot(a, v) {
     // no Manual Valve assumed on the Outlet or Tangential Inlet (OakBarn Brewery, 2026-11-30: "Do not assume a manual valve on an outlet.
     // We will ask later"): the openings are left open until the Manual Valve pages
     ...(simple ? { outletValve: simple.endsWith('Elbow') ? 'mballElbow' : 'mball', tangentialValve: 'none', simplePot: simple } : { outletValve: 'none', tangentialValve: 'none' }) });
+  // what was changed on the vessel's box (its Height, Diameter and Label are its Size and Label answers); the Manual Valve pages after
+  // it still set the valves
+  const bx = box ? vesselBoxClean(a?.[v + 'Box']) : null; if (bx) Object.assign(w, bx);
   // the Manual Valves picked on the Plan (VALVE_ROWS): '' (Skipped: no valve, or a Motorized one) leaves the opening open; not asked
   // leaves it open too; a QD on the valve's end
   // (asked only on the Plan, New to IoT Arduino and Know IoT Brewery not Wired)
@@ -395,7 +425,7 @@ export function interviewPot(a, v) {
 // ⧉ Copy: an exact copy of a vessel built before (how heated, used for, its parts, its size) into vessel `to`, then its questions start
 // at the first one so anything can be changed (OakBarn Brewery, 2026-11-28: "a Copy Button to make an exact copy of a previous build but
 // start at the first question of a vessel build so things can be changed"). Returns the answers copied.
-export const VESSEL_COPY_KEYS = ['Heat', 'Use', 'Parts', 'Size'];
+export const VESSEL_COPY_KEYS = ['Heat', 'Use', 'Parts', 'Box', 'Size'];
 export function copyVessel(a, from, to) {
   const out = {};
   for (const k of VESSEL_COPY_KEYS) { const x = a?.[`v${from}${k}`]; if (x === undefined || x === null || x === '') continue; out[`v${to}${k}`] = typeof x === 'object' ? JSON.parse(JSON.stringify(x)) : x; }
@@ -1185,6 +1215,7 @@ export function answerWords(q, v, ctx, a) {
   if (q.kind === 'branch') return '';
   if (q.kind === 'info') return 'Read';
   if (q.kind === 'iplayout' || q.kind === 'potlook') return 'Checked';
+  if (q.kind === 'vesselbox') { const n = Object.keys(vesselBoxClean(v) || {}).length; return n ? `${n} box${n === 1 ? '' : 'es'} changed` : 'As answered'; }
   if (q.kind === 'potpick') return (Array.isArray(q.choices) ? q.choices : SIMPLE_POTS).find(([k]) => k === v)?.[1] ?? '(not picked)';
   if (q.kind === 'yesno') return v ? 'Yes' : 'No';
   if (q.kind === 'size') {
@@ -1296,6 +1327,7 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
       else if (q.id === 'interfaceCount') { if (interfaceCountOf(v)) brewDefaults.interfaceCount = String(interfaceCountOf(v)); }      // not typed: not set
       else if (q.id === 'fermentorCount') { if (fermentorCountOf(v)) brewDefaults.fermentorCount = String(fermentorCountOf(v)); }      // not typed: not set
       else if (q.id === 'pumpTotal') { if (pumpTotalOf(v) != null) brewDefaults.pumpTotal = String(pumpTotalOf(v)); }      // not typed: not set (0 pumps is an answer)
+      else if (q.kind === 'vesselbox') { const o = vesselBoxClean(v); if (o) brewDefaults[q.id] = o; else delete brewDefaults[q.id]; }
       else if (q.ifSet) { if (v && (typeof q.choices !== 'function' || q.kind !== 'pick' || choicesOf(q, ctx, a).some(([k]) => k === v))) brewDefaults[q.id] = v; }      // not picked (or no longer one of its choices): not set
       else if (q.kind === 'iface') brewDefaults[q.id] = ifaceClean(v);
       else if (q.kind === 'devports') brewDefaults[q.id] = devPortsClean(v, a);
