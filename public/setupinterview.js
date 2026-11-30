@@ -421,7 +421,7 @@ export function interviewPot(a, v, box = true) {
   // (asked only on the Plan, New to IoT Arduino and Know IoT Brewery not Wired)
   if (['newiot', 'knowiot'].includes(a?.automation)) for (const [k, , field] of VALVE_OPENINGS) { const x = a?.[`${v}${k}Valve`];
     if (x === '' || MANUAL_VALVES.some(([m]) => m === x)) w[field + 'Valve'] = x || 'none';
-    if (x && a?.[`${v}${k}ValveQd`]) w[field + 'Qd'] = true; }
+    if (x && a?.[`${v}${k}ValveConn`] === 'qd') w[field + 'Qd'] = true; }
   // the Additional Heating Element: Heater 2, on the other side from Heater 1
   if (p.element2 && electric) w.heater2 = w.heater === 'backLeft' ? 'backRight' : 'backLeft';
   // an End Cap is an Additional IP closed with an End Cap; an Open Fitting (hole) is one left open
@@ -675,6 +675,12 @@ export const PLAN_VALVES_PAGE = [
 export const MANUAL_VALVES = [['bfly', 'Manual Butterfly'], ['bflyElbow', 'Manual Butterfly with Elbow'], ['mball', 'Manual Ball Valve'], ['mballElbow', 'Manual Ball Valve with Elbow'],
   // (OakBarn Brewery, 2026-11-29: "Also add None"): no valve there, the opening left open (a Motorized Valve is added on the Build Tab)
   ['none', 'None']];
+// what runs the Brain (the Setup Interview's Your Brain page)
+export const BRAIN_KINDS = [['computer', 'Computer'], ['pi', 'Raspberry Pi']];
+// how a Manual Valve's end is connected to the Manifold (OakBarn Brewery, 2026-11-30, his Manual Valves picture: "Choose how connected to
+// the Manifold"): its own answer, <id>Conn; '' is Choose (not picked yet: Next ▶ waits). A Hose with Quick Disconnects puts a QD on its end
+export const VALVE_CONNS = [['qd', 'Hose with Quick Disconnects'], ['hose', 'Hose to connect to a Pipe Later'], ['pipe', 'Pipe to connect to a Pipe Later'], ['open', 'Leave as Open IP']];
+export const valveConnOf = (bd, id) => { const c = bd?.[id + 'Conn']; return VALVE_CONNS.some(([k]) => k === c) ? c : ''; };
 // a vessel's openings that can have one: [key in the answers, words, the pot's field]
 export const VALVE_OPENINGS = [['Outlet', 'Outlet', 'outlet'], ['Tangential', 'Tangential Inlet', 'tangential']];
 // the vessel's short name in the questions: its use, as on the Build Tab (BK, HLT, MLT), else Vessel n
@@ -682,14 +688,16 @@ const valveWho = (a, v) => { const u = { mlt: 'MLT', hlt: 'HLT', bk: 'BK', bkhlt
   return v === 'vessel' ? 'Your vessel' : `Vessel ${v.slice(1)}${u ? ` (${u})` : ''}`; };
 // one page per Outlet and Tangential Inlet of each vessel built earlier (not an All in One placed from its Template: its valves come
 // with it). The answer is the valve's key; Skip (no valve, or a Motorized one) keeps '' and the opening is left open. The QD Check Box
-// is its own answer, <id>Qd
+// how it is connected to the Manifold is its own answer, <id>Conn
 export const VALVE_ROWS = ['vessel', ...VESSEL_NUMS.map(n => `v${n}`)].flatMap(v => VALVE_OPENINGS.map(([k, words, field]) => ({
-  id: `${v}${k}Valve`, step: 'Interface', kind: 'pick', tick: true, save: 'defaults', qd: true, when: { automation: ['newiot', 'knowiot'] },
+  id: `${v}${k}Valve`, step: 'Interface', kind: 'pick', tick: true, save: 'defaults', conn: true, when: { automation: ['newiot', 'knowiot'] },
   show: a => buildTargets(a).includes(v) && !(v === 'vessel' && aioTemplateOf(a)) && interviewPot({ ...a, [`${v}${k}Valve`]: undefined }, v)[field] !== 'none',
   head: a => `Manual Valves: ${valveWho(a, v)}`, ask: a => `Which Manual Valve is on the ${words} of ${valveWho(a, v).replace(/^Your/, 'your')}?`,
   // confirm the valve: it may have been set on the vessel's box already; if not, this is an easy way to set it (OakBarn Brewery, 2026-11-30:
   // "5.14 Talk about confirm the outlets on the vessels (which could have been set early now. But if they were not set this is easy way to do it")
-  why: `Confirm the valve on the ${words}. It may already be set on the vessel's box, earlier in the Brewery step; if not, this is an easy way to set it. Tick the one you have, and Quick Disconnect (QD) too if a QD is on its end. No valve there, or a Motorized Valve? None, or Skip.`,
+  why: `Confirm the valve on the ${words}: it may already be set on the vessel's box, earlier in the Brewery step; if not, this is an easy way to set it. Tick the one you have, and choose how it is connected to the Manifold.`,
+  // (his picture, under the Connection: "None means an open Outlet letting the liquid fall to the brewery floor")
+  after: `None means an open ${words} letting the liquid fall to the brewery floor.`,
   choices: MANUAL_VALVES, start: ctx => { const d = ctx.defaults?.[`${v}${k}Valve`], b = ctx.defaults?.[v + 'Box']?.[field + 'Valve'];
     return MANUAL_VALVES.some(([x]) => x === d) ? d : MANUAL_VALVES.some(([x]) => x === b) ? b : ''; } })));
 export const AUTOMATION_BRANCHES = AUTOMATION_KINDS.map(([k]) => k).filter(k => k !== 'none');
@@ -1087,6 +1095,12 @@ export const SETUP_QUESTIONS = [
   // then the Manual Valve on each Outlet and Tangential Inlet of the vessels built earlier (OakBarn Brewery, 2026-11-29: "ask only about
   // Manual Valves. There can be a skip if there is no valve or a motorized valve")
   ...VALVE_ROWS,
+  // the Brain first, then the Interfaces (OakBarn Brewery, 2026-11-30: "5.19 as a question about the Brain First (Computer or Pi Tick Boxes)";
+  // "If Pi is chosen, tell user a Hydrometer can connect to the Pi")
+  { id: 'brainKind', step: 'Interface', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when: { automation: AUTOMATION_BRANCHES },
+    head: 'Your Brain', ask: 'What runs your Brain?', why: 'The Brain is the computer that runs Skynet and talks to your Interfaces. Tick the one you have.',
+    choices: BRAIN_KINDS, onPick: { pi: 'A Hydrometer can connect to the Raspberry Pi.' },
+    start: ctx => BRAIN_KINDS.some(([k]) => k === ctx.defaults?.brainKind) ? ctx.defaults.brainKind : '' },
   // every IoT answer gets here; Brewery Wired comes straight here
   { id: 'interfaceCount', step: 'Interface', kind: 'num', save: 'defaults', min: INTERFACES_MIN, max: INTERFACES_MAX, when: { automation: AUTOMATION_BRANCHES },
     head: 'How many Interfaces', ask: `How many Interfaces (boards) do you have, or plan to have? Type a number from ${INTERFACES_MIN} to ${INTERFACES_MAX}.`,
@@ -1215,7 +1229,7 @@ export const volLiters = (t, units) => t === '' || t == null || !(+t > 0) ? null
 export function startAnswers(ctx, list = SETUP_QUESTIONS) {
   const a = {};
   for (const q of list) if (q.start) a[q.id] = q.start(ctx, a);
-  for (const q of list) if (q.qd) a[q.id + 'Qd'] = !!ctx.defaults?.[q.id + 'Qd'];      // the QD Check Box beside a Manual Valve
+  for (const q of list) if (q.conn) a[q.id + 'Conn'] = valveConnOf(ctx.defaults, q.id);      // how a Manual Valve is connected to the Manifold
   for (const q of list) if (q.lbl) a[q.lbl] = String(ctx.defaults?.[q.lbl] ?? '');      // a vessel's Label (2026-11-30)
   for (const q of list) if (q.vol) { const l = ctx.defaults?.[q.vol + 'L']; a[q.vol + 'L'] = l ?? null; a[q.vol] = volShown(l, a.units); }      // a size beside the Tick Boxes
   return a;
@@ -1327,7 +1341,7 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
   for (const q of shownQuestions(a, ctx, list)) {
     const v = a[q.id];
     if (!did(q.id)) continue;
-    if (q.qd) brewDefaults[q.id + 'Qd'] = !!a[q.id + 'Qd'] && !!v;      // the QD Check Box beside a Manual Valve (only with a valve)
+    if (q.conn) { const c = a[q.id + 'Conn']; if (VALVE_CONNS.some(([x]) => x === c)) brewDefaults[q.id + 'Conn'] = c; else delete brewDefaults[q.id + 'Conn'] }      // how a Manual Valve is connected
     if (q.lbl) { const t = String(a[q.lbl] ?? '').trim(); if (t) brewDefaults[q.lbl] = t; else delete brewDefaults[q.lbl]; }      // a vessel's Label
     if (q.vol) { const l = a[q.vol + 'L']; if (+l > 0) brewDefaults[q.vol + 'L'] = Math.round(+l * 1000) / 1000; else delete brewDefaults[q.vol + 'L']; }      // a size, in liters
     if (q.save === 'defaults') {
