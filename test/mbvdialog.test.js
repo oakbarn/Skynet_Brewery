@@ -17,13 +17,13 @@ assert.match(app, /if \(pick === 'mbv'\) \{[\s\S]{0,400}pickValve\(\)[\s\S]{0,30
 // the Pump's drill-down, no Cover
 const add = app.slice(app.indexOf('async function newDeviceDialog('), app.indexOf('// ---- Thermowell'));
 assert.match(add, /const dd = isDrillDev\(e\), mbv = isMbvDev\(e\)/);
-assert.match(add, /\.\.\.\(mbv \? \[\.\.\.MBV_GRAPHIC_FIELDS\(e, after\), \.\.\.MBV_TOGGLE_OVERLAY\(e, after\), \.\.\.MBV_OWN\(\{ \.\.\.e, tapwater: false \}, after\)\] : \[\]\)/, 'Graphic, Path, Orientation + Toggle, Overlay, the three switches');
+assert.match(add, /\.\.\.\(mbv \? \[\.\.\.MBV_GRAPHIC_FIELDS\(e, after\), \.\.\.MBV_TOGGLE_OVERLAY\(e, after\), \.\.\.\(e\.gasValve \? \[\] : MBV_OWN\(\{ \.\.\.e, tapwater: false \}, after\)\)\] : \[\]\)/, 'Graphic, Path, Orientation + Toggle, Overlay, the three switches');
 assert.match(add, /\.\.\.\(isPumpDev\(e\) \? \['cover'(, 'coverColor')?(, '\w+')*(, \.\.\.PUMP_TYPE_KEYS)?\] : \[\]\)/, 'only a pump saves a Cover (and its Model, Power, Speed: Rule 18.32)');
 assert.match(add, /mbv \? mbvTitle\(e\)/, 'the Add box is titled with the valve');
 const own = app.slice(app.indexOf('const MBV_GRAPHIC_FIELDS'), app.indexOf("// a new Alarm's Name follows its Label"));
 assert.ok(!/cover/i.test(own.replace(/\/\/.*$/gm, '')), 'no Cover on a valve (code, not comments)');
 assert.match(own, /\['_orient', 'Orientation', 'vorient', skyOrientChoices\(it\), true/, 'a Skynet valve: Orientation picks its Template (Rule 5.17)');
-assert.match(own, /\['tap', 'Toggle', 'sel', ONE_CLICK_TAP\(it\.tap\)/, 'Toggle works normally, Skynet valve too (Fritz, 2026-11-05); Toggle or Push Button, no None (Rule 2.46)');
+assert.match(own, /\['tap', 'Toggle', 'sel', it\.gasValve \? \[\['toggle', 'On \/ Off'\]\] : ONE_CLICK_TAP\(it\.tap\)/, 'Toggle works normally, Skynet valve too (Fritz, 2026-11-05); Toggle or Push Button, no None (Rule 2.46)');
 assert.match(own, /'vorient', skyOrientChoices\(it\), true, false, \{ tip: T\.vOrient, with: MBV_FLIPS\(it\)/, 'Orientation with Flip Horizontal and Flip Vertical on one line (Panel Update 14)');
 assert.match(own, /with: \[\['closeAll', 'On Close List', 'bool', true[^\]]*\], \['openAll', 'On Open List', 'bool', true/, 'Tap water, On Close List and On Open List on one line');
 assert.match(own, /\['imageOverlay', 'Overlay', 'sel', OVERLAY_CHOICES\(it\.imageOverlay, it\), false, false, \{ tip: DEVICE_TIPS\.vOverlay, dbPop: true/, 'Overlay works normally, Database and .API on its line');
@@ -65,7 +65,7 @@ console.log('mbvdialog tests passed');
 }
 // Fritz, 2026-11-05 (Rule 18.15 changed): a new valve's Label starts as mBV_n; Pumps don't auto fill
 {
-  assert.match(app, /if \(mbv && !String\(work\.label \?\? ''\)\.trim\(\)\) work\.label = autoLabel\('mBV'\);/);
+  assert.match(app, /if \(mbv && !String\(work\.label \?\? ''\)\.trim\(\)\) work\.label = autoLabel\(e\.gasValve \? 'user_GV' : 'mBV'\);/);
   assert.ok(!/isPumpDev\(e\)[^\n]*autoLabel/.test(app), 'no Label auto fill on a Pump');
   console.log('valve label auto fill tests passed');
 }

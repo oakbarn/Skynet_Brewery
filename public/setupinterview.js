@@ -801,6 +801,14 @@ export const IFACE_NUMS = Array.from({ length: INTERFACES_MAX }, (_, i) => i + 1
 // The Interfaces set up so far (named), each cleaned
 export const ifacesOf = a => { const ic = interfaceCountOf(a?.interfaceCount); return !ic || !AUTOMATION_BRANCHES.includes(a?.automation) ? []
   : IFACE_NUMS.slice(0, ic).map(i => ifaceClean(a?.[`iface${i}`])).filter(o => o.name); };
+// the Gas Burner Valve, built from the real valve it is (OakBarn Brewery, 2026-11-30: "This is a gas valve. Make the user Build his valve
+// from an Interview. Built off the real Physical Valve (solenoid, Ball valve, Other types of gas valves get from the internet)"): the
+// kinds sold for gas burners, [key, words, the power it usually opens on]
+export const GAS_VALVE_TYPES = [['solenoid', 'Gas Solenoid Valve (Normally Closed)', '12vdc'], ['standingPilot', 'Standing Pilot Combination Gas Valve (thermocouple pilot)', '24vac'],
+  ['millivolt', 'Millivolt Standing Pilot Gas Valve (powered by its pilot)', 'mv'], ['ignition', 'Electronic Ignition Gas Valve (spark or hot surface pilot)', '24vac'],
+  ['ballValve', 'Motorized Gas Ball Valve', '12vdc']];
+// what opens it, as on its label
+export const GAS_VALVE_POWER = [['12vdc', '12V DC'], ['24vdc', '24V DC'], ['24vac', '24V AC'], ['120vac', '120V AC'], ['mv', 'Millivolt (thermopile)']];
 // what each Device is: kind (element, probe, valve, relay) and its words
 export const PORT_DEVS = { pump: ['pump', 'Pump'], element: ['element', 'Heating Element'], element2: ['element', 'Additional Heating Element'], probe: ['probe', 'Temperature Probe'],
   burner: ['valve', 'Gas Burner Valve'], igniter: ['relay', 'Igniter'], chamber: ['relay', 'Fermentation Chamber Cooling'], peltier: ['relay', 'Peltier'],
