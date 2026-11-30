@@ -1992,5 +1992,6 @@
  "A new Schema is built here: 🔨 Save and Build all goes on.": "Un nouveau Schema se construit ici : 🔨 Save and Build all continue.",
  "The pumps that move wort and water: 0 for none. Each one then asks which pump it is and its Cover.": "Les pompes qui déplacent le moût et l’eau : 0 pour aucune. Chacune demande ensuite quelle pompe c’est et son Cover.",
  "The color of its Cover, or None.": "La couleur de son Cover, ou None.",
+ "Skynet runs it from a Port, or you switch it by hand (Manual).": "Skynet la commande depuis un Port, ou vous la commandez à la main (Manual).",
  "The pump it is, as in Add Pump on the Build Tab.": "La pompe que c’est, comme dans Add Pump du Build Tab."
 }

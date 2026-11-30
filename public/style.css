@@ -1974,6 +1974,10 @@ dialog.errLogDlg { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh
    screens"): six even columns across the dialog, the words bottom-aligned over the boxes, the boxes on one line. A row of 7 or 8
    shares the width evenly */
 .setupDlg .setupTicks:not(.setupTicksCol) > .setupTick { flex: 0 0 calc((100% - 70px) / 6); max-width: none; }
+/* a gap keeps the six even columns (the Pump Type page); a label's own line breaks show (Brew Pump / On/Off / Skynet) */
+.setupDlg .setupTicks > .setupTickGap { visibility: hidden; }
+.setupDlg .setupTicksSlots { margin-bottom: 18px; }
+.setupDlg .setupTick > span { white-space: pre-line; }
 .setupDlg .setupTicks:not(.setupTicksCol):has(> .setupTick:nth-child(7)) > .setupTick { flex: 1 1 0; }
 .setupDlg .setupTicksCol { flex-direction: column; align-items: stretch; gap: 10px; }
 .setupDlg .setupTicksCol .setupTick { flex-direction: row; justify-content: space-between; text-align: left; max-width: 40em; font-size: 1.05em; }

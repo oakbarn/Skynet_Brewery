@@ -6,7 +6,7 @@ Process can use the number or the file name, for example `MyAlarm.setgraphic = 1
 
 In the panel: Media page > **🔢 Skynet Picture numbers** shows this list with each picture, ready to print.
 
-222 pictures.
+242 pictures.
 
 | ID | File name | Group |
 |---:|---|---|
@@ -232,6 +232,26 @@ In the panel: Media page > **🔢 Skynet Picture numbers** shows this list with 
 | 257 | Skynet_TC15_Float_Switch_Side.svg | Other Equipment |
 | 258 | Skynet_TC15_Volume_Sensor_Front.svg | Other Equipment |
 | 259 | Skynet_TC15_Volume_Sensor_Side.svg | Other Equipment |
+| 260 | Covers/Pump_DC_Brushless_Poly_Center_Inlet_Cover_Shape.svg | Pumps |
+| 261 | Covers/Pump_DC_Brushless_Poly_Center_Inlet_Cover.svg | Pumps |
+| 262 | Covers/Pump_DC_Brushless_SS_Center_Inlet_Cover_Shape.svg | Pumps |
+| 263 | Covers/Pump_DC_Brushless_SS_Center_Inlet_Cover.svg | Pumps |
+| 264 | Covers/Pump_VS_Drive_Box_SS_Center_Inlet_Cover_Shape.svg | Pumps |
+| 265 | Covers/Pump_VS_Drive_Box_SS_Center_Inlet_Cover.svg | Pumps |
+| 266 | Covers/Pump_VS_Drive_On_Motor_SS_Center_Inlet_Cover_Shape.svg | Pumps |
+| 267 | Covers/Pump_VS_Drive_On_Motor_SS_Center_Inlet_Cover.svg | Pumps |
+| 268 | Pump_DC_Brushless_Poly_Center_Inlet.svg | Pumps |
+| 269 | Pump_DC_Brushless_SS_Center_Inlet.svg | Pumps |
+| 270 | Pump_Sump_Black_Off.svg | Pumps |
+| 271 | Pump_Sump_Black_On.svg | Pumps |
+| 272 | Pump_Sump_Green_Off.svg | Pumps |
+| 273 | Pump_Sump_Green_On.svg | Pumps |
+| 274 | Pump_Sump_Red_Off.svg | Pumps |
+| 275 | Pump_Sump_Red_On.svg | Pumps |
+| 276 | Pump_Sump_Stainless_Off.svg | Pumps |
+| 277 | Pump_Sump_Stainless_On.svg | Pumps |
+| 278 | Pump_VS_Drive_Box_SS_Center_Inlet.svg | Pumps |
+| 279 | Pump_VS_Drive_On_Motor_SS_Center_Inlet.svg | Pumps |
 
 ## Retired numbers (never used again)
 

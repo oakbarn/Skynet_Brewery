@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" data-pump-standard="1">
+  <!-- Skynet Pump Standard (Rule 5.11): every pump drawn in the same 300 x 300 box, shown 150 x 150; inlet IP at (285, 150), outlet IP at (243, 56). -->
+  <!-- Skynet drawing: 24 V DC brushless brewing pump, plastic head, center inlet; speed set by PWM. A generic drawing. Off, no cover. Inlet IP at the tip of the right-hand port, outlet IP at the tip of the top port. -->
+  <g stroke-linejoin="round">
+    <path d="M58 150 C34 150 30 176 26 214" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round"/>
+    <path d="M26 214 l-6 14 M26 214 l0 15 M26 214 l6 14" fill="none" stroke-width="3" stroke-linecap="round" stroke="#d32f2f"/>
+    <path d="M26 214 l0 15" stroke="#1e63c8" stroke-width="3" stroke-linecap="round"/>
+    <path d="M26 214 l6 14" stroke="#f6c21c" stroke-width="3" stroke-linecap="round"/>
+    <rect x="50" y="140" width="14" height="20" rx="3" fill="#2b2b2b" stroke="#111" stroke-width="2"/>
+    <rect x="62" y="108" width="122" height="84" rx="16" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="2.4"/>
+    <rect x="68" y="112" width="110" height="12" rx="5" fill="#555"/>
+    <path d="M82 128 V184" stroke="#262626" stroke-width="2"/><path d="M94 128 V184" stroke="#262626" stroke-width="2"/><path d="M106 128 V184" stroke="#262626" stroke-width="2"/><path d="M118 128 V184" stroke="#262626" stroke-width="2"/><path d="M130 128 V184" stroke="#262626" stroke-width="2"/><path d="M142 128 V184" stroke="#262626" stroke-width="2"/><path d="M154 128 V184" stroke="#262626" stroke-width="2"/><path d="M166 128 V184" stroke="#262626" stroke-width="2"/>
+    <rect x="80" y="192" width="86" height="16" rx="3" fill="#2b2b2b" stroke="#111" stroke-width="2"/>
+    <rect x="60" y="206" width="130" height="10" rx="3" fill="#5a5a5a" stroke="#2b2b2b" stroke-width="2"/>
+    <rect x="184" y="114" width="10" height="72" rx="2" fill="#2f2f2f" stroke="#2b2b2b" stroke-width="2"/>
+    <rect x="194" y="100" width="62" height="100" rx="18" fill="#4a4a4a" stroke="#2b2b2b" stroke-width="2.4"/>
+    <path d="M202 112 V188" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".3"/>
+    <circle cx="225" cy="150" r="20" fill="none" stroke="#2f2f2f" stroke-width="3"/>
+    <rect x="256" y="141" width="29" height="18" fill="#4a4a4a" stroke="#2b2b2b" stroke-width="2"/>
+    <path d="M262 141 V159" stroke="#2b2b2b" stroke-width="1"/><path d="M268 141 V159" stroke="#2b2b2b" stroke-width="1"/><path d="M274 141 V159" stroke="#2b2b2b" stroke-width="1"/><path d="M280 141 V159" stroke="#2b2b2b" stroke-width="1"/>
+    <rect x="234" y="56" width="18" height="46" fill="#4a4a4a" stroke="#2b2b2b" stroke-width="2"/>
+    <path d="M234 62 H252" stroke="#2b2b2b" stroke-width="1"/><path d="M234 68 H252" stroke="#2b2b2b" stroke-width="1"/><path d="M234 74 H252" stroke="#2b2b2b" stroke-width="1"/><path d="M234 80 H252" stroke="#2b2b2b" stroke-width="1"/>
+  </g>
+</svg>
