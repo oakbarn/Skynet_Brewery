@@ -808,3 +808,9 @@ console.log('setup interview: size boxes and Click to proceed ok');
 { assert.ok(SETUP_QUESTIONS.filter(q => /Heat$/.test(q.id)).every(q => q.noSkipLine), 'every How is it heated page');
   assert.match(fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), /!q\.must && q\.start && !q\.noSkipLine \?/);
   console.log('setup interview: no Skip line on the heat pages ok'); }
+// a fermentor's size on its cooled page (2026-11-30: "add Gallons Size field on same screen"): typed in the Units, kept in liters
+{ const m = await import('../public/setupinterview.js');
+  const q = m.SETUP_QUESTIONS.find(x => x.id === 'f1Cool'); assert.equal(q.vol, 'f1Size');
+  assert.equal(m.volLiters('10', 'US'), 37.854); assert.equal(m.volShown(37.854, 'US'), 10); assert.equal(m.volShown(37.854, 'Metric'), 37.85); assert.equal(m.volLiters('', 'US'), null);
+  const c = ctx({ defaults: { f1SizeL: 18.927 } }); const a = m.startAnswers(c); assert.equal(a.f1Size, 5); assert.equal(a.f1SizeL, 18.927);
+  console.log('setup interview: fermentor size ok'); }
