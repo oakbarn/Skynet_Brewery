@@ -787,3 +787,8 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(app, /if \(e\._ivCover\) e\.cover = e\._ivCover;/, 'the Cover picked in the interview stays');
   assert.match(app, /\['pumpTotal', `Number of Pumps/, 'on Default settings');
   console.log('setup interview: Manifold pumps ok'); }
+
+// 2026-11-30 (his picture with the line crossed out): no "Skip keeps Skynet's answer" line under the heat Tick Boxes
+{ assert.ok(SETUP_QUESTIONS.filter(q => /Heat$/.test(q.id)).every(q => q.noSkipLine), 'every How is it heated page');
+  assert.match(fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), /!q\.must && q\.start && !q\.noSkipLine \?/);
+  console.log('setup interview: no Skip line on the heat pages ok'); }

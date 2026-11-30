@@ -17039,7 +17039,7 @@ async function setupInterview({ first = false } = {}) {
               return h('p', { class: 'setupPlace' }, h('label', { class: 'setupTick', title: 'A Quick Disconnect (cam lock) on the end, where a hose goes on and off.' }, h('span', {}, 'Quick Disconnect (QD) on its end'),
                 h('input', { type: 'checkbox', ...(a[qk] ? { checked: true } : {}), onchange: e => { a[qk] = e.target.checked; } }))); })() : '',
             // not a must one: Skip keeps Skynet's own answer, said here
-            !q.must && q.start ? h('p', { class: 'muted' }, `Skip keeps Skynet's answer: ${answerWords(q, q.start(ctx, a), ctx, a) || '(none)'}.`) : '',
+            !q.must && q.start && !q.noSkipLine ? h('p', { class: 'muted' }, `Skip keeps Skynet's answer: ${answerWords(q, q.start(ctx, a), ctx, a) || '(none)'}.`) : '',
             h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', tickedOf(q) == null ? noNext() : h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶')));
         } else if (q.kind === 'potpick') {
           // one vessel's simple pots, each drawn by Skynet on its cook top or Turkey Fryer (OakBarn Brewery, 2026-11-28): a click picks
