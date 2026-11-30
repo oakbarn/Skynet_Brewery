@@ -892,3 +892,9 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.ok(vp.potSpots(w).some(p => p.part === 'extra' && p.name === 'Whirlpool In'));
   assert.ok(vp.potSpots({ ...w, extraNames: {} }).some(p => p.part === 'extra' && p.name !== 'Whirlpool In'), 'blank: where it is');
   console.log('setup interview: IP Label ok'); }
+// the Manual Valve pages confirm a valve set on the vessel box (OakBarn Brewery, 2026-11-30)
+{ const q = SETUP_QUESTIONS.find(x => x.id === 'v1OutletValve');
+  assert.match(String(q.why), /Confirm the valve/);
+  assert.equal(q.start({ defaults: { v1Box: { outletValve: 'bfly' } } }), 'bfly', 'starts with the box\'s valve');
+  assert.equal(q.start({ defaults: { v1OutletValve: 'mball', v1Box: { outletValve: 'bfly' } } }), 'mball', 'its own answer first');
+  console.log('setup interview: Manual Valves confirm ok'); }

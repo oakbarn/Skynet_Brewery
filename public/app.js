@@ -9318,7 +9318,8 @@ function potLook(w, mode, PW = 240) {
     else if (p.part === 'probe') pic(VP_PICS.front, x, y, 26, 26, p.name);
     else if (p.part === 'float') pic(VP_PICS.floatF, x, y, 26, 26, p.name);
     else if (p.part === 'volSensor') pic(VP_PICS.volF, x, y, 26, 26, p.name);
-    else if (p.part === 'element') pic(VP_PICS.element, x, y, 44, 21, p.name);
+    // larger, with a red glow as if it is on, so it is easy to see (OakBarn Brewery, 2026-11-30: "make element larger and with red glow like it is on")
+    else if (p.part === 'element') { pic(VP_PICS.element, x, y, 66, 32, p.name); box.lastChild.classList.add('potLookElement'); }
     else if (p.part === 'outlet' || p.part === 'tangential') {
       const v = w[p.part + 'Valve'];
       // no valve means no valve (OakBarn Brewery's picture, 2026-11-30): just the opening, a ring, with no sample pipe off it
@@ -16938,13 +16939,14 @@ function iotBlocks(blocks) {
     : b.warn ? h('p', { class: 'setupReadWarn' }, b.warn)
     : b.img ? h('img', { class: 'setupReadImg' + (b.wide ? ' setupReadImgWide' : ''), src: '/media?path=' + encodeURIComponent(b.img), alt: b.alt || '' }) : ''));
 }
-// 📖 Read Me: every New to IoT Arduino dialog in one page, in order, to read again or print; Close goes back to the dialog
-function iotReadMe() {
+// 📖 Read Me: every New to IoT Arduino dialog in one page, in order, to read again or print; ✕ goes back to the dialog, and ✕ Close at
+// the bottom goes on past the dialogs (after: OakBarn Brewery, 2026-11-30, his picture: "Close and go to 5.11", the page after them)
+function iotReadMe(after) {
   const d = h('dialog', { class: 'setupDlg iotReadMeDlg', 'data-nomenu': '' });
-  const close = () => { d.close(); d.remove(); };
+  const close = () => { d.close(); d.remove(); }, closeOn = () => { close(); after?.(); };
   d.append(h('button', { type: 'button', class: 'boxX', title: 'Close', 'aria-label': 'Close', onclick: close }, '✕'), h('h2', {}, '📖 Read Me: New to IoT Arduino'),
     ...IOT_DIALOGS.flatMap((pg, i) => [h('h3', {}, `${i + 1}. ${pg.head}`), iotBlocks(pg.body)]),
-    h('p', { class: 'dlgBtns' }, h('button', { type: 'button', onclick: () => window.print() }, '🖨 Print'), ' ', h('button', { type: 'button', onclick: close }, 'Close')));
+    h('p', { class: 'dlgBtns' }, h('button', { type: 'button', onclick: () => window.print() }, '🖨 Print'), ' ', h('button', { type: 'button', title: 'Close the Read Me and go on to the page after the New to IoT Arduino pages', onclick: closeOn }, '✕ Close')));
   d.addEventListener('cancel', e => { e.preventDefault(); close(); });
   document.body.append(d); d.showModal();
 }
@@ -17190,6 +17192,8 @@ async function setupInterview({ first = false } = {}) {
             a[v + 'Label'] = String(work.label ?? '');
             const was = a[v + 'Size'] && typeof a[v + 'Size'] === 'object' ? a[v + 'Size'] : {};
             if (String(was.vheight ?? '') !== String(work.vheight ?? '') || String(was.diameter ?? '') !== String(work.diameter ?? '')) a[v + 'Size'] = { ...was, units: work.units, vheight: work.vheight, diameter: work.diameter };
+            // a valve picked here is the Manual Valve page's answer too (it confirms it later, Interface step)
+            for (const [k, , field] of VALVE_OPENINGS) if (work[field + 'Valve'] !== base[field + 'Valve'] && MANUAL_VALVES.some(([x]) => x === work[field + 'Valve'])) a[`${v}${k}Valve`] = work[field + 'Valve'];
             proc(); };
           proc(); body.append(box);
           bindForm(box, ivVesselFields, work);
@@ -17330,7 +17334,7 @@ async function setupInterview({ first = false } = {}) {
           // a page to read (the New to IoT Arduino dialogs and the Plan): nothing to answer, Next ▶ goes on. A New to IoT dialog has its
           // words (q.readme) and 📖 Read Me, all the dialogs together in one page (OakBarn Brewery, 2026-11-29: "Make it a series of Dialogs
           // rather than a read me. You can have the read me as a compilation of all the dialogs")
-          if (q.readme) body.append(iotBlocks(q.readme), !q.id.startsWith('ifaceIot') ? '' : h('p', {}, h('button', { type: 'button', title: 'All of these pages together, to read or print', onclick: iotReadMe }, '📖 Read Me (all the pages)')));
+          if (q.readme) body.append(iotBlocks(q.readme), !q.id.startsWith('ifaceIot') ? '' : h('p', {}, h('button', { type: 'button', title: 'All of these pages together, to read or print', onclick: () => iotReadMe(() => { const j = qs.findIndex((x, i) => i > at && !x.id.startsWith('ifaceIot')); go(j < 0 ? at : j); }) }, '📖 Read Me (all the pages)')));
           body.append(h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶')));
         } else if (q.kind === 'yesno') {
           body.append(h('div', { class: 'setupPicks' }, ...[[true, 'Yes'], [false, 'No']].map(([k, t]) => h('button', { type: 'button', class: 'setupPick' + (a[q.id] === k ? ' cur' : ''), onclick: () => { a[q.id] = k; next(); } }, h('b', {}, t)))));

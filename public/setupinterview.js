@@ -96,8 +96,9 @@ export const ONE_VESSEL_HEATS = { noheat: { head: 'Single Vessel Brewer' }, elec
 // gallons or liters. Skynet works the Volume out from Diameter and Height (a cylinder) and draws the vessel by it.
 // [key, words, 'len' or 'vol', only for these heats]
 export const VESSEL_SIZE_FIELDS = [['diameter', 'Inside Diameter', 'len'], ['vheight', 'Inside Height', 'len'],
-  ['volume', 'Purported Volume (what it is sold as)', 'vol'], ['deadspace', 'Dead Space (if known: what stays in it)', 'vol'],
-  ['deadDepth', 'or Dead Space: top of the vessel down to what stays in it', 'len'],
+  // the Dead Space from the top first, then in gallons or liters (OakBarn Brewery, 2026-11-30, his Size picture: "Order Change")
+  ['volume', 'Purported Volume (what it is sold as)', 'vol'], ['deadDepth', 'Dead Space: top of the vessel down to what stays in it', 'len'],
+  ['deadspace', 'Dead Space (if known: what stays in it)', 'vol'],
   ['elementDepth', 'Top of the vessel down to the top of the element', 'len', ['element']]];
 // each box's hover help, with a picture of how to measure it (OakBarn Brewery, 2026-11-28: "Hover Help show instructions with a Graphic
 // on how to measure"; the element's: "this calculates a Volume so that the Element is covered, but it is the User's responsibility to
@@ -686,8 +687,11 @@ export const VALVE_ROWS = ['vessel', ...VESSEL_NUMS.map(n => `v${n}`)].flatMap(v
   id: `${v}${k}Valve`, step: 'Interface', kind: 'pick', tick: true, save: 'defaults', qd: true, when: { automation: ['newiot', 'knowiot'] },
   show: a => buildTargets(a).includes(v) && !(v === 'vessel' && aioTemplateOf(a)) && interviewPot({ ...a, [`${v}${k}Valve`]: undefined }, v)[field] !== 'none',
   head: a => `Manual Valves: ${valveWho(a, v)}`, ask: a => `Which Manual Valve is on the ${words} of ${valveWho(a, v).replace(/^Your/, 'your')}?`,
-  why: 'Tick the one you have. Tick Quick Disconnect (QD) too if a QD is on its end. No valve there, or a Motorized Valve? None, or Skip.',
-  choices: MANUAL_VALVES, start: ctx => MANUAL_VALVES.some(([x]) => x === ctx.defaults?.[`${v}${k}Valve`]) ? ctx.defaults[`${v}${k}Valve`] : '' })));
+  // confirm the valve: it may have been set on the vessel's box already; if not, this is an easy way to set it (OakBarn Brewery, 2026-11-30:
+  // "5.14 Talk about confirm the outlets on the vessels (which could have been set early now. But if they were not set this is easy way to do it")
+  why: `Confirm the valve on the ${words}. It may already be set on the vessel's box, earlier in the Brewery step; if not, this is an easy way to set it. Tick the one you have, and Quick Disconnect (QD) too if a QD is on its end. No valve there, or a Motorized Valve? None, or Skip.`,
+  choices: MANUAL_VALVES, start: ctx => { const d = ctx.defaults?.[`${v}${k}Valve`], b = ctx.defaults?.[v + 'Box']?.[field + 'Valve'];
+    return MANUAL_VALVES.some(([x]) => x === d) ? d : MANUAL_VALVES.some(([x]) => x === b) ? b : ''; } })));
 export const AUTOMATION_BRANCHES = AUTOMATION_KINDS.map(([k]) => k).filter(k => k !== 'none');
 // the branches (OakBarn Brewery, 2026-11-28): "New to IoT: Read Me File and then Plan File"; "Know IoT: Plan"; "Wired Brewery: How many
 // interfaces"; "all IoT get to how many interfaces eventually"; "Just wired gets to skip earlier interview"

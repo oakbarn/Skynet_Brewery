@@ -2003,5 +2003,6 @@
  "Inside, from the bottom to the top.": "À l’intérieur, du fond jusqu’en haut.",
  "Inside, across the vessel.": "À l’intérieur, d’un bord à l’autre de la cuve.",
  "The Units picked on the first step of the Setup Interview.": "Les unités choisies à la première étape de l’entrevue de configuration.",
- "Its own Label, shown on the Build Tab. Blank: where it is on the vessel.": "Son propre Label, affiché sur le Build Tab. Vide : l’endroit où elle est sur la cuve."
+ "Its own Label, shown on the Build Tab. Blank: where it is on the vessel.": "Son propre Label, affiché sur le Build Tab. Vide : l’endroit où elle est sur la cuve.",
+ "Close the Read Me and go on to the page after the New to IoT Arduino pages": "Fermer le Read Me et passer à la page après les pages New to IoT Arduino"
 }
