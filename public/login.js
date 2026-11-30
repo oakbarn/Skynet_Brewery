@@ -1,6 +1,7 @@
 // Sign-in page, first-time setup of the admin account, and "Forgot password?" with the recovery code
 import { addEyes } from './eye.js';
 import { addKey } from './genpw.js';
+const LOGIN_TITLE = 'Skynet Panel';      // the sign-in page's title
 const $ = s => document.querySelector(s);
 let mode = 'login';            // login | setup | forgot | code (sign in with a code sent by email or text)
 let codeSent = false;
@@ -80,7 +81,7 @@ function showCode(code, name, isNew) {
   $('#codeShow').textContent = code;
   $('#codeStep').classList.toggle('hidden', !!isNew);
   if (isNew) $('#codeTitle').textContent = 'Password changed. Save your NEW recovery code';
-  codeText = `${st.title} recovery code\n\nUser: ${name}\nRecovery code: ${code}\nMade: ${new Date().toLocaleString()}\n\n` +
+  codeText = `${LOGIN_TITLE} recovery code\n\nUser: ${name}\nRecovery code: ${code}\nMade: ${new Date().toLocaleString()}\n\n` +
     'If you forget your password: on the sign-in page tap "Forgot password?", type your user name, this code and a new password.\n' +
     'Each code works once; you then get a new one. Works from your home WiFi or Tailscale.\n' +
     'An admin can also set a new password for any user in Settings > Users.\n\n' +
@@ -111,8 +112,9 @@ $('#codePrint').onclick = () => window.print();
 async function init() {
   st = await (await fetch('/auth/status')).json();
   if (st.user) return location.replace('/');
-  $('#lgTitle').textContent = st.title;
-  document.title = 'Sign in - ' + st.title;
+  // always Skynet Panel, never a Schema's name (OakBarn Brewery, 2026-11-29: "Use Skynet Panel not a schema")
+  $('#lgTitle').textContent = LOGIN_TITLE;
+  document.title = 'Sign in - ' + LOGIN_TITLE;
   setMode(st.setup ? 'setup' : 'login');
   // Approved Devices (Rule 8.6): this device signed in with a right password and waits for an Admin
   if (st.deviceWaiting) $('#lgError').textContent = 'This device is waiting for an Admin to approve it. Ask your Admin to open Settings > Approved Devices, then sign in again.';

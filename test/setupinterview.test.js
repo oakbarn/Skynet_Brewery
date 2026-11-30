@@ -251,7 +251,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
 // one vessel: How is the vessel heated? (2026-11-27): his seven Tick Boxes, only after 1 vessel, saved to Default settings
 { const vh = SETUP_QUESTIONS.find(q => q.id === 'vesselHeat');
   assert.ok(vh && vh.tick && !vh.held && vh.step === 'Brewery' && asTicks(vh, ctx()));
-  assert.deepEqual(choicesOf(vh, ctx()).map(c => c[1]), ['No Boil Brewer', 'Electric Stove Top', 'Gas Stove Top', 'Hot Plate', 'Turkey Fryer', 'Brewery Gas Burner', 'Internal Electric Element', 'Bottom Heater', 'All in One (Manual)', 'All in One (Controllable)', 'None']);
+  assert.deepEqual(choicesOf(vh, ctx()).map(c => c[1]), ['None', 'Electric Stove Top', 'Gas Stove Top', 'Hot Plate', 'Turkey Fryer', 'Brewery Gas Burner', 'Internal Electric Element', 'Bottom Heater', 'All in One (Manual)', 'All in One (Controllable)']);
   const brew = v => shownQuestions({ ...startAnswers(ctx()), vesselCount: v }, ctx()).filter(q => q.step === 'Brewery').map(q => q.id);
   assert.deepEqual(brew('1'), ['_brewery', 'vesselCount', 'vesselHeat', 'fermentorCount']); assert.deepEqual(brew('2').slice(0, 3), ['_brewery', 'vesselCount', 'v1Heat']); assert.ok(!brew('2').includes('vesselHeat')); assert.deepEqual(brew(1), ['_brewery', 'vesselCount', 'vesselHeat', 'fermentorCount']);
   assert.equal(setupSave({ ...startAnswers(ctx()), vesselCount: '1', vesselHeat: 'turkeyfryer' }, ctx(), undefined, new Set(['vesselCount', 'vesselHeat'])).brewDefaults.vesselHeat, 'turkeyfryer');
@@ -263,7 +263,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   assert.deepEqual(ids.slice(ids.indexOf('vesselHeat'), ids.indexOf('vesselHeat') + 7), ['vesselHeat', 'vesselParts', 'vesselSize', 'vesselBuilt', 'vesselExplained', 'vesselFinal', 'vesselBuildTab']);
   // a stove, a hot plate, a Turkey Fryer or no boil: the simple pots first ("Right now keep the Plain Pot, the pot with an Outlet, Pot
   // with outlet and Temp Probe"); Build it from parts asks the parts
-  for (const heat of ['noboil', 'electricstove', 'gasstove', 'hotplate', 'turkeyfryer']) {
+  for (const heat of ['noheat', 'electricstove', 'gasstove', 'hotplate', 'turkeyfryer']) {
     const x = brew(heat); assert.deepEqual(x.slice(x.indexOf('vesselHeat'), x.indexOf('vesselHeat') + 6), ['vesselHeat', 'vesselPot', 'vesselSize', 'vesselBuilt', 'vesselExplained', 'vesselFinal'], heat); }
   assert.ok(shownQuestions({ ...startAnswers(ctx()), vesselCount: '1', vesselHeat: 'gasstove', vesselPot: 'build' }, ctx()).some(q => q.id === 'vesselParts'), 'Build it from parts');
   const m = await import('../public/setupinterview.js');
@@ -272,7 +272,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
     assert.deepEqual([pot('plain').outlet, pot('plain').tempKind, pot('plain').sight], ['none', 'none', 'none'], 'a Plain Pot: nothing on it');
     assert.deepEqual([pot('outlet').outlet, pot('outlet').outletValve, pot('outletElbow').outletValve, pot('outlet').tangential], ['low', 'mball', 'mballElbow', 'none'], 'only a Manual Valve, with or without an Elbow');
     assert.deepEqual([pot('outletProbe').tempKind, pot('outletProbe').probe, pot('outletProbe').base], ['analog', 'centerOut', 'turkeyfryer'], 'no automation: an Analog Gauge; drawn on its Turkey Fryer');
-    assert.equal(m.interviewPot({ vesselCount: '1', vesselHeat: 'noboil', vesselPot: 'outlet' }, 'vessel').base, '', 'no boil: nothing under it'); }
+    assert.equal(m.interviewPot({ vesselCount: '1', vesselHeat: 'noheat', vesselPot: 'outlet' }, 'vessel').base, '', 'None: nothing under it'); }
   assert.equal(m.interviewPot({ automation: 'none', v1Heat: 'gasburner', v1Parts: { probe: 'fmlc' } }, 'v1').tempKind, 'analog', 'No Automation at all: an Analog Gauge');
   assert.ok(!SETUP_QUESTIONS.some(q => /Template$/.test(q.id) || q.kind === 'vessel'), 'no Template pick anywhere');
   assert.equal(headOf(SETUP_QUESTIONS.find(q => q.id === 'vesselParts'), { vesselHeat: 'electricstove' }), 'Electric Stove Top Brewer');
@@ -292,7 +292,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   assert.equal(bb.vesselCount, 1); assert.equal(bb.vesselHeat, 'gasburner'); assert.deepEqual(bb.vesselParts, { tangential: 'fll' });
   assert.ok(bb.brewerLevel, 'with the Brewer Level the answers give');
   // an answer that no longer fits (three vessels) drops out: How is it heated is only for one vessel
-  const b3 = breweryBuildOf({ vesselCount: '3', vesselHeat: 'noboil', vesselParts: { sight: 'left' }, recirculate: true });
+  const b3 = breweryBuildOf({ vesselCount: '3', vesselHeat: 'noheat', vesselParts: { sight: 'left' }, recirculate: true });
   assert.equal(b3.vesselCount, 3); assert.equal(b3.vesselHeat, undefined); assert.equal(b3.vesselParts, undefined); assert.equal(b3.recirculate, true);
   assert.match(fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), /d\.breweryBuild = breweryBuildOf\(d\)/, 'Default settings keeps the same Brewery Build');
 }
@@ -361,10 +361,10 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   { const b = breweryBuildOf({ vesselCount: '5', v5Heat: 'gasburner', v5Use: 'bk', v4Size: { diameter: 16, vheight: 18 }, v6Heat: 'element' });
     assert.deepEqual(b.vessels.map(v => v.n), [1, 2, 3, 4, 5]); assert.deepEqual(b.vessels[4], { n: 5, heat: 'gasburner', use: 'bk', adds: ['burner', 'igniter'] }); assert.deepEqual(b.vessels[3].size, { diameter: 16, vheight: 18 }); }
   const heat = SETUP_QUESTIONS.find(q => q.id === 'v1Heat');
-  assert.ok(!choicesOf(heat, ctx()).some(([k]) => k === 'noboil'), 'No Boil only for one vessel');
+  assert.ok(!m.VESSEL_HEATS.some(([k]) => k === 'noboil'), 'No Boil Brewer gone (2026-11-30: "do away with no Boil")');
   assert.equal(choicesOf(heat, ctx()).length, 8);      // with Bottom Heater (2026-11-28)
-  assert.deepEqual(choicesOf(heat, ctx()).at(-1), ['noheat', 'None'], 'a cooler Mash Tun');
-  assert.deepEqual(choicesOf(SETUP_QUESTIONS.find(q => q.id === 'vesselHeat'), ctx()).at(-1), ['noheat', 'None'], 'one vessel too: None beside Skip (2026-11-29)');
+  assert.deepEqual(choicesOf(heat, ctx())[0], ['noheat', 'None'], 'a cooler Mash Tun');
+  assert.deepEqual(choicesOf(SETUP_QUESTIONS.find(q => q.id === 'vesselHeat'), ctx())[0], ['noheat', 'None'], 'one vessel too: None first (2026-11-30)');
   assert.ok(asTicks(heat, ctx()), 'still Tick Boxes (up to 8)');
   assert.deepEqual(m.VESSEL_USES.map(([, w]) => w), ['Boil Kettle (BK)', 'Hot Liquor Tank (HLT)', 'BK and HLT', 'Mash Tun (MLT)']);
   assert.deepEqual(m.VESSEL_PARTS.map(([, w]) => w), ['Tangential Inlet', 'Steam Slayer', 'Sparge Arm', 'Sight Glass', 'Bottom Drain with Skirt', 'Temperature Probe', 'Heating Element', 'Additional Heating Element', 'End Cap (closed fitting)', 'Open Fitting (hole)']);
@@ -538,8 +538,8 @@ console.log('setup interview: Bottom Heater and element place ok');
 
 // 2026-11-29: All in One in two kinds, Manual and Controllable (one vessel only)
 { const m = await import('../public/setupinterview.js');
-  assert.deepEqual(m.VESSEL_HEATS.slice(-3, -1).map(([k, w]) => [k, w]), [['aiomanual', 'All in One (Manual)'], ['aiocontrol', 'All in One (Controllable)']]);
-  assert.ok(m.VESSEL_HEATS.slice(-3, -1).every(x => x[2] && !/Rule|Fritz|OakBarn/.test(x[2])), 'each has a plain line under it');
+  assert.deepEqual(m.VESSEL_HEATS.slice(-2).map(([k, w]) => [k, w]), [['aiomanual', 'All in One (Manual)'], ['aiocontrol', 'All in One (Controllable)']]);
+  assert.ok(m.VESSEL_HEATS.slice(-2).every(x => x[2] && !/Rule|Fritz|OakBarn/.test(x[2])), 'each has a plain line under it');
   assert.ok(!m.MULTI_HEATS.some(([k]) => m.AIO_HEATS.includes(k)), 'an All in One is one vessel only');
   assert.equal(m.ONE_VESSEL_HEATS.aiomanual.adds, undefined); assert.deepEqual(m.ONE_VESSEL_HEATS.aiocontrol.adds, ['element', 'probe']);
   for (const k of m.AIO_HEATS) assert.equal(m.brewerLevelOf({ vesselCount: '1', vesselHeat: k }), '4', 'an All in One is Level 4');
@@ -755,3 +755,10 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.deepEqual(br.map(q => pageNumber(qs, qs.indexOf(q))), br.map((_, i) => `3.${i + 1}`));
   assert.equal(pageNumber(qs, qs.length), '');
   console.log('setup interview: page numbers ok'); }
+
+// 2026-11-29: a new Schema is built on Save and Build your Brewery: no Skip or Next (his ⛔ marks, "Only on a new schema")
+{ const { mustBuild } = await import('../public/setupinterview.js'), q = SETUP_QUESTIONS.find(x => x.id === 'buildAll');
+  assert.ok(mustBuild(q, { buildAll: { how: 'new' } }) && mustBuild(q, {}) && !mustBuild(q, { buildAll: { how: 'add' } }) && !mustBuild(SETUP_QUESTIONS[0], {}));
+  const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(src, /\(mustBuild\(q, a\) && !builtLock\) \|\| \(asTicks/, 'no Next at the top'); assert.ok(q.why.includes('A new Schema has no Skip or Next'));
+  console.log('setup interview: a new Schema must be built ok'); }
