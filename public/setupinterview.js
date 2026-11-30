@@ -65,7 +65,9 @@ export const VESSEL_HEATS = [['noboil', 'No Boil Brewer'], ['electricstove', 'El
   // like a Gen3.1 Brewzilla or DigiBoil) and Controllable like the Brewzilla gen 4.1)"): only for one vessel. Manual: you set it by hand on
   // its own screen and Skynet tells you what to set (like the Brewzilla 3 sample). Controllable: Skynet runs its heater and reads its probe.
   ['aiomanual', 'All in One (Manual)', 'Set by hand, like a BrewZilla Gen 3.1 or DigiBoil'],
-  ['aiocontrol', 'All in One (Controllable)', 'Skynet runs it, like a BrewZilla Gen 4.1']];
+  ['aiocontrol', 'All in One (Controllable)', 'Skynet runs it, like a BrewZilla Gen 4.1'],
+  // not heated, such as a cooler Mash Tun (OakBarn Brewery, 2026-11-29: "None should be a choice beside the skip")
+  ['noheat', 'None']];
 // the All in One kinds (one vessel only)
 export const AIO_HEATS = ['aiomanual', 'aiocontrol'];
 // a Tick Box list that grows (users add to it) is a Drop Down list past this many (Rule 2.6, case by case)
@@ -86,7 +88,8 @@ export const ONE_VESSEL_HEATS = { noboil: { head: 'Single Vessel Brewer' }, elec
   element: { head: 'Internal Electric Element Brewer', adds: ['element', 'probe'] },
   bottom: { head: 'Bottom Heater Brewer', adds: ['element', 'probe'] },
   // Manual: nothing for Skynet to wire (Brew Day pop-ups say what to set on its screen); Controllable: its built-in element and probe
-  aiomanual: { head: 'All in One Brewer (Manual)' }, aiocontrol: { head: 'All in One Brewer (Controllable)', adds: ['element', 'probe'] } };
+  aiomanual: { head: 'All in One Brewer (Manual)' }, aiocontrol: { head: 'All in One Brewer (Controllable)', adds: ['element', 'probe'] },
+  noheat: { head: 'Vessel with no Heat' } };
 // The size of the one vessel (OakBarn Brewery, 2026-11-27: "ask the Height and Diameter of a Vessel so the brewery could be drawn
 // inside Skynet"; "also ask the Purported Volume and the Dead Space if Known. And in an electric vessel save Volume height so the
 // element is submerged"; "Apply this to all the previous ones as well"): asked after the vessel is picked, for every way to heat it.
@@ -166,7 +169,7 @@ const oneHeat = a => ONE_VESSEL_HEATS[a?.vesselHeat] || ONE_VESSEL_HEATS.noboil;
 // more than 1 and ask where on vessel"). The same questions for each vessel, one after the other (vesselRows), so 3 or more can use
 // them later.
 // (2026-11-27: a two vessel Mash Tun is often a cooler: "Yes, Maybe a No Heat Tick Box")
-export const MULTI_HEATS = [...VESSEL_HEATS.filter(([k]) => k !== 'noboil' && !AIO_HEATS.includes(k)), ['noheat', 'No Heat']];      // an All in One is one vessel
+export const MULTI_HEATS = VESSEL_HEATS.filter(([k]) => k !== 'noboil' && !AIO_HEATS.includes(k));      // an All in One is one vessel; None last (a cooler Mash Tun)
 export const VESSEL_USES = [['bk', 'Boil Kettle (BK)'], ['hlt', 'Hot Liquor Tank (HLT)'], ['bkhlt', 'BK and HLT'], ['mlt', 'Mash Tun (MLT)']];
 // the parts asked about, each with where it is on the vessel
 // (2026-11-27 later: "Add Bottom Drain with skirt to questions"; "and Temperature Probe")
@@ -1025,6 +1028,12 @@ export const whenOk = (q, a) => !q.when || Object.entries(q.when).every(([k, v])
 export const joinedBranch = (qs, i) => { const b = qs[i - 1], q = qs[i]; return b && q && b.kind === 'branch' && b.join && q.kind !== 'branch' && b.step === q.step ? b : null; };
 // a row asked on the page of the row before it (that row's pair): it has no page of its own
 export const pairedRow = (qs, i) => { const b = qs[i - 1], q = qs[i]; return b && q && b.pair === q.id ? b : null; };
+// the page's number (OakBarn Brewery, 2026-11-29: "number the SetUp dialogs. 1.1 2.1 3.1 3.2"): its step's number, then which page of the
+// step it is, counting only the pages shown (a joined branch and a paired row are on another row's page)
+export const pageNumber = (qs, at) => { const q = qs[at]; if (!q) return '';
+  const isPage = i => !(joinedBranch(qs, i + 1) === qs[i]) && !pairedRow(qs, i);
+  let n = 0; for (let i = 0; i <= at; i++) if (qs[i].step === q.step && isPage(i)) n++;
+  return `${SETUP_STEPS.indexOf(q.step) + 1}.${Math.max(1, n)}`; };
 // a whole number typed in a number box: digits only
 export const numTyped = t => String(t ?? '').replace(/[^0-9]/g, '').slice(0, 3);
 export const shownQuestions = (a, ctx, list = SETUP_QUESTIONS) => list.filter(q => !q.held && whenOk(q, a) && (!q.show || q.show(a, ctx)));
