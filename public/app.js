@@ -17004,7 +17004,7 @@ async function setupInterview({ first = false } = {}) {
         if (q.lead) body.append(...q.lead.map(t => h('p', { class: 'setupWelcomeText' }, t)));
         if (q.head) body.append(h('p', { class: 'setupHead2' }, headOf(q, a)));
         // words over the question on the same page (the parts: how Skynet places the IPs, his words)
-        if (q.intro) body.append(q.intro.head ? h('p', { class: 'setupHead2 setupIntroHead' }, q.intro.head) : '', ...q.intro.paras.map(t => h('p', { class: 'setupWelcomeText' }, t)));
+        if (q.intro) body.append(q.intro.head ? h('p', { class: 'setupHead2 setupIntroHead' }, q.intro.head) : '', ...q.intro.paras.map(t => h('p', { class: 'setupWelcomeText setupIntroText' }, t)));
         // (a row with words before it and no heading: the words ask the question, as on his question 2)
         if (!q.lead || q.head) body.append(h('p', { class: q.head ? 'setupHead2' : 'setupAsk' }, askOf(q, a)));
         if (q.why && !q.noWhy) body.append(h('p', { class: 'muted' }, q.why));
@@ -17322,7 +17322,20 @@ async function setupInterview({ first = false } = {}) {
     };
     // the buttons, the title and the steps strip are frozen at the top; only the page under them scrolls (OakBarn Brewery, 2026-11-27:
     // "Also this is frozen")
-    d.append(h('div', { class: 'setupHead' }, bar, title, stripBox), body); d._btnOrder = true;
+    // Click to proceed and its Next ▶ in one spot at the bottom of every page, and the frozen top in one spot too (OakBarn Brewery,
+    // 2026-11-30: "The Click to Proceed with the Next Button need to be in the exact same location of a screen ... That goes for any
+    // frozen Top as well"): the dialog is one size, only the page between them scrolls; the page's Click to proceed line moves into
+    // the footer after each page is drawn (a page with none leaves the footer empty, the same height)
+    const foot = h('div', { class: 'setupFoot' });
+    const pin = new MutationObserver(recs => {
+      const ps = body.querySelectorAll('.setupProceed');
+      if (ps.length) { foot.replaceChildren(...ps); }
+      else if (recs.some(r => r.target === body && r.removedNodes.length)) foot.replaceChildren();
+      pin.takeRecords();
+    });
+    pin.observe(body, { childList: true, subtree: true });
+    d.addEventListener('close', () => pin.disconnect());
+    d.append(h('div', { class: 'setupHead' }, bar, title, stripBox), body, foot); d._btnOrder = true;
     draw(); d.showModal();
   });
 }

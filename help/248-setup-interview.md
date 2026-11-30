@@ -114,7 +114,7 @@ question comes back to the Let's get to the Interview screen.
 
 **Tick Boxes after Brewery**: every question from 4 Manifold on with Yes/No or a short list of choices is **Tick Boxes** (Yeast Starter, Boil Profile, Help language, and Mash Profile). Tick Boxes have no set limit, but a page never goes past the screen: a long list goes on two rows, and a list you add to (Mash Profile, Boil Profile, Help language) becomes a **Drop Down list** past 8. The dialog is wide enough for 8 Tick Boxes on one line. A label may wrap to up to 4 lines. A tick does not go on: Next ▶ (or Click to proceed) does, and it has the ⛔ until a box is ticked. These questions are not a must, so **Skip** works, and the line "Skip keeps Skynet's answer" under the boxes says what Skip keeps. Typed answers (Airport, Elevation, Batch Size) stay boxes you type in.
 
-**Click to proceed**: every question ends with **Click to proceed: Next ▶** at the bottom (with the ⛔ on a must question not answered yet). Every page is the same size, so Next ▶ stays in the same place and your mouse is ready to click it.
+**Click to proceed**: every question ends with **Click to proceed: Next ▶** at the bottom (with the ⛔ on a must question not answered yet). Every page is the same size and in the same place on the screen: the buttons, title and steps at the top never move, and **Click to proceed: Next ▶** is always in the same spot at the bottom, so your mouse is ready to click it. Only the page between them scrolls.
 
 The Recipe Defaults step only sets what a new Recipe starts with. A Brew Day asks about its own Recipe in the **Recipe Interview**.
 
