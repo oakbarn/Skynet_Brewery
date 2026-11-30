@@ -657,7 +657,6 @@ Section "Skynet Brew Panel" SecMain
   CreateShortCut "$SMPROGRAMS\Skynet Brewer\Skynet Panel.lnk" "$INSTDIR\Skynet_Panel.bat" "" "$INSTDIR\install\windows\skynet.ico" 0 SW_SHOWMINIMIZED
   CreateShortCut "$SMPROGRAMS\Skynet Brewer\Stop the Skynet Brain.lnk" "$INSTDIR\Skynet_Stop_Brain.bat" "" "$INSTDIR\install\windows\skynet.ico" 0
   Call RemoveOldImporter
-  Call AskStartWithWindows
   CreateShortCut "$SMPROGRAMS\Skynet Brewer\Panel folder.lnk" "$INSTDIR"
   CreateShortCut "$SMPROGRAMS\Skynet Brewer\Uninstall Skynet Brewer.lnk" "$INSTDIR\Uninstall Skynet Brewer.exe"
 
@@ -720,24 +719,9 @@ FunctionEnd
 !insertmacro CoreWritable ""
 !insertmacro CoreWritable "un."
 
-; Start with Windows (OakBarn Brewery, 2026-11-12, Rule 6.31): most brewers use a Windows PC as the Brain, and Windows restarts
-; for updates. Yes puts a Skynet Brewer shortcut in your Startup folder, so the panel starts by itself each time you sign in to
-; Windows (with Windows' "Use my sign-in info to automatically finish setting up after an update", that is right after an update
-; restart too). No admin rights are needed. On an update, the answer you gave last time is the default.
-Function AskStartWithWindows
-  ${If} ${FileExists} "$SMSTARTUP\Skynet Brewer.lnk"
-    MessageBox MB_YESNO|MB_ICONQUESTION "Start Skynet Brewer by itself each time you sign in to Windows?$\r$\n$\r$\nYes (recommended for a brewing computer): after Windows restarts, for an update or any other reason, Skynet starts again as soon as you sign in. Everything starts Off.$\r$\nNo: you start Skynet Brewer from its shortcut yourself.$\r$\n$\r$\nYou can change this by running this Setup again." /SD IDYES IDYES add IDNO leave
-  ${Else}
-    MessageBox MB_YESNO|MB_ICONQUESTION "Start Skynet Brewer by itself each time you sign in to Windows?$\r$\n$\r$\nYes (recommended for a brewing computer): after Windows restarts, for an update or any other reason, Skynet starts again as soon as you sign in. Everything starts Off.$\r$\nNo: you start Skynet Brewer from its shortcut yourself.$\r$\n$\r$\nYou can change this by running this Setup again." /SD IDNO IDYES add IDNO leave
-  ${EndIf}
-  add:
-    CreateShortCut "$SMSTARTUP\Skynet Brewer.lnk" "$INSTDIR\Skynet_Brewer.bat" "" "$INSTDIR\install\windows\skynet.ico" 0 SW_SHOWMINIMIZED
-    DetailPrint "Skynet Brewer starts by itself when you sign in to Windows"
-    Return
-  leave:
-    Delete "$SMSTARTUP\Skynet Brewer.lnk"
-FunctionEnd
-
+; No Start with Windows question (OakBarn Brewery, 2026-11-30: "remove that option on any exe"): a user can put a shortcut in their own
+; Startup folder (Help 190 says how). The Setup never adds or removes one; Uninstall still removes the Skynet Brewer one, as it deletes
+; everything
 Function StartPanel
   ExecShell "open" "$INSTDIR\Skynet_Brewer.bat"
 FunctionEnd
