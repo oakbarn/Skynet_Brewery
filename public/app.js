@@ -17192,6 +17192,8 @@ async function setupInterview({ first = false } = {}) {
             a[v + 'Label'] = String(work.label ?? '');
             const was = a[v + 'Size'] && typeof a[v + 'Size'] === 'object' ? a[v + 'Size'] : {};
             if (String(was.vheight ?? '') !== String(work.vheight ?? '') || String(was.diameter ?? '') !== String(work.diameter ?? '')) a[v + 'Size'] = { ...was, units: work.units, vheight: work.vheight, diameter: work.diameter };
+            // a valve picked here is the Manual Valve page's answer too (it confirms it later, Interface step)
+            for (const [k, , field] of VALVE_OPENINGS) if (work[field + 'Valve'] !== base[field + 'Valve'] && MANUAL_VALVES.some(([x]) => x === work[field + 'Valve'])) a[`${v}${k}Valve`] = work[field + 'Valve'];
             proc(); };
           proc(); body.append(box);
           bindForm(box, ivVesselFields, work);
