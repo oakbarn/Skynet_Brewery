@@ -1963,13 +1963,13 @@ dialog.errLogDlg { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh
 .setupDlg.setupSame .setupFoot .setupProceed > b { order: 0; min-width: 13em; text-align: right; }
 .setupDlg.setupSame .setupFoot .setupProceed > .primary, .setupDlg.setupSame .setupFoot .setupProceed > .setupNo { order: 1; }
 .setupDlg.setupSame .setupFoot .setupProceed > :not(b):not(.primary):not(.setupNo) { order: 2; }
-.setupDlg .setupTick { display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 700; text-align: center; flex: 1 1 0; max-width: 9em; min-width: 0; cursor: pointer; }
+:is(.setupDlg, .vesselLayoutTicks) .setupTick { display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 700; text-align: center; flex: 1 1 0; max-width: 9em; min-width: 0; cursor: pointer; }
 /* the vessel parts (OakBarn Brewery, 2026-11-30, his Vessel # 1 picture): six even columns, the words bottom-aligned so the boxes are on one
    line, and room under every box for its Where on the vessel drop down, so all of them fit when every one is ticked */
 .setupDlg .setupMulti { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 10px; align-items: start; margin: 10px 0 0 0; min-height: 10.5em; }
-.setupDlg .setupMulti > .setupTick { max-width: none; }
-.setupDlg .setupMulti .setupMultiTick > span:first-child { min-height: 3.9em; }
-.setupDlg .setupMulti .setupWhere select { min-width: 0; width: 100%; }
+:is(.setupDlg, .vesselLayoutTicks) .setupMulti > .setupTick { max-width: none; }
+:is(.setupDlg, .vesselLayoutTicks) .setupMulti .setupMultiTick > span:first-child { min-height: 3.9em; }
+:is(.setupDlg, .vesselLayoutTicks) .setupMulti .setupWhere select { min-width: 0; width: 100%; }
 /* every Tick Box screen spaced like the vessel parts page (OakBarn Brewery, 2026-11-30: "Use this pattern for spacing of any tick mark
    screens"): six even columns across the dialog, the words bottom-aligned over the boxes, the boxes on one line. A row of 7 or 8
    shares the width evenly */
@@ -1982,12 +1982,12 @@ dialog.errLogDlg { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh
 .setupDlg .setupTicksCol { flex-direction: column; align-items: stretch; gap: 10px; }
 .setupDlg .setupTicksCol .setupTick { flex-direction: row; justify-content: space-between; text-align: left; max-width: 40em; font-size: 1.05em; }
 .setupDlg .setupTick .setupTickTip { font-weight: 400; font-size: .85em; }
-.setupDlg .setupTick input { width: 1.6em; height: 1.6em; min-width: 0; accent-color: var(--ok); cursor: pointer; }
+:is(.setupDlg, .vesselLayoutTicks) .setupTick input { width: 1.6em; height: 1.6em; min-width: 0; accent-color: var(--ok); cursor: pointer; }
 .setupDlg .setupMulti { align-items: flex-start; }
-.setupDlg .setupMulti .setupTick { max-width: 12em; cursor: default; justify-content: flex-start; }
-.setupDlg .setupMultiTick, .setupDlg .setupWhere { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
-.setupDlg .setupWhere { font-weight: 400; margin-top: 6px; }
-.setupDlg .setupWhere select { min-width: 10em; }
+:is(.setupDlg, .vesselLayoutTicks) .setupMulti .setupTick { max-width: 12em; cursor: default; justify-content: flex-start; }
+:is(.setupDlg, .vesselLayoutTicks) .setupMultiTick, :is(.setupDlg, .vesselLayoutTicks) .setupWhere { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
+:is(.setupDlg, .vesselLayoutTicks) .setupWhere { font-weight: 400; margin-top: 6px; }
+:is(.setupDlg, .vesselLayoutTicks) .setupWhere select { min-width: 10em; }
 .setupDlg .setupTickBox { display: inline-flex; align-items: center; justify-content: center; width: 1.6em; height: 1.6em; border: 2px solid var(--muted); border-radius: 5px; color: var(--ok); font-weight: 900; }
 .setupDlg .setupClick { height: 2.6em; }
 /* Single Vessel Brewer: his vessels, their pictures with his words under them */
@@ -2084,10 +2084,20 @@ dialog.errLogDlg { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh
 .setupDlg .setupPlace select { min-width: 12em; margin-left: 6px; }
 /* the Vessel Layout sample (Rule 2.75) */
 .vesselLayout { width: min(1100px, 96vw); }
+.miniDlg.vesselLayout { max-width: min(1200px, calc(100vw - 32px)); }
 .vesselLayout .vesselLayoutPic { color: var(--text); }
-.setupDlg .setupWhereBtns { display: flex; gap: 8px; }
-.setupDlg .setupWhereBtns .setupPick { padding: 4px 14px; min-width: 0; }
-.setupDlg .setupMultiTick > span:first-child { min-height: 2.5em; display: flex; align-items: flex-end; justify-content: center; }
+/* the parts ticked = a vessel with only those places (OakBarn Brewery's picture, 2026-11-30) */
+.vesselLayout .vesselLayoutSay { text-align: center; margin: 6px 0; }
+.vesselLayout .vesselLayoutMatch { display: flex; align-items: center; gap: 16px; color: var(--text); }
+.vesselLayout .vesselLayoutTicks { flex: 3 1 0; min-width: 0; }
+.vesselLayout .vesselLayoutTicks .setupMulti { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 8px; align-items: start; margin: 6px 0; }
+.vesselLayout .vesselLayoutTicks .setupTick { max-width: none; text-align: center; }
+.vesselLayout .vesselLayoutTicks .setupWhere select { min-width: 0; width: 100%; }
+.vesselLayout .vesselLayoutEq { font-size: 2.4em; font-weight: 700; }
+.vesselLayout .vesselLayoutOne { flex: 2 1 0; min-width: 0; }
+:is(.setupDlg, .vesselLayoutTicks) .setupWhereBtns { display: flex; gap: 8px; }
+:is(.setupDlg, .vesselLayoutTicks) .setupWhereBtns .setupPick { padding: 4px 14px; min-width: 0; }
+:is(.setupDlg, .vesselLayoutTicks) .setupMultiTick > span:first-child { min-height: 2.5em; display: flex; align-items: flex-end; justify-content: center; }
 .setupDlg .setupTickPic { display: block; color: var(--text); line-height: 0; }
 /* the first look at a built vessel (Rule 19.13 item 10): As Built with sample pipes, then Build and Built side by side */
 .potFirst { max-width: 900px; }

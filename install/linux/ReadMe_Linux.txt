@@ -291,7 +291,7 @@ STEP 8. STARTING THE PANEL EVERY DAY
   [ ] To stop the panel: press Ctrl + C in its window, or close the window.
 
   Want it to start by itself whenever the computer starts? Run the automatic
-  installer (install-skynet-brewer.sh) and say Yes when it asks, or follow step 8 of
+  installer as  bash install-skynet-brewer.sh --service  or follow step 8 of
   ReadMe_Raspberry_Pi.txt, which works the same on any Linux PC.
 
 

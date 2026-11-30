@@ -18,7 +18,7 @@
  "16-stepper-motors": "dcf1af1089add89e",
  "17-beer-money": "68a08821a7668a8e",
  "18-updating": "e018f9ae831e0888",
- "19-installing": "7b0b7e7367294f02",
+ "19-installing": "97df260c86ea7f4a",
  "20-simulation": "e7913e6e4e65d170",
  "21-alarms-and-sound": "7784c4da1b5b9be4",
  "22-process-language": "610bdf9d74fd91d3",
@@ -183,7 +183,7 @@
  "187-color-picker": "00369ca74a5b0f0d",
  "188-step-by-step-add-a-schema": "a23bbf951599e1a2",
  "189-list-boxes": "e48ae83ce9937506",
- "190-sleep-updates-and-restarts": "06accd5584038781",
+ "190-sleep-updates-and-restarts": "f37660c2cdc6753b",
  "191-official-skynet-updates": "43797bce541916cd",
  "192-help-in-french": "4b318f07e59ccb2f",
  "193-skynet-picture-numbers": "23124c82bc892965",
@@ -241,6 +241,6 @@
  "245-value-widget-formats": "862fd1499939fe6f",
  "246-skynet-brew-timers": "e1a030f685c7d932",
  "247-fix-before-next-brew-day": "97cf56bbda405ccf",
- "248-setup-interview": "d2647e13c4a003d1",
+ "248-setup-interview": "3478b8cd3c33367f",
  "249-recipe-interview": "a1587ebdcb315284"
 }

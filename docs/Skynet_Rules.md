@@ -4356,11 +4356,12 @@ never stops a brew. On every Brain (Windows, Mac, Linux, Pi):
 4. **A notice on every screen:** after a stop or a sleep during a brew, it says when, what was On, and which Process was on which
    step and line; when Windows has an update waiting to restart, a yellow notice says to restart before brewing. ✕ closes it on
    every screen (Operator or Admin).
-5. **Setup:** "Start Skynet Brewer by itself each time you sign in to Windows?" (a Startup folder shortcut, no admin rights). Skynet
-   never changes Windows settings itself; Help 190 says how to set Active hours, sign-in after an update, the laptop lid and power
-   return.
+5. **Setup:** no Setup .exe asks to start Skynet with Windows (OakBarn Brewery, 2026-11-30: "remove that option on any exe", "Except
+   the PI": the Pi still starts Skynet on boot as a service); a user can put a Skynet Brewer shortcut in their own Startup folder
+   (Help 190 says how). Skynet never changes Windows settings itself; Help 190 says how to set Active hours, sign-in after an update,
+   the laptop lid and power return.
 6. **Both programs:** the Panel does all of this; the BruControl Import controls nothing, so it needs none of it (its Build page
-   runs no board and shows no notice). The Skynet Setup asks the question; the Importer is not in it (Rule 15.4). Help 190.
+   runs no board and shows no notice). Help 190.
 
 6.32 **The Brain runs in the Background; Standby** (OakBarn Brewery, 2026-11-14: "Windows PowerShell remains open after Skynet Panel
 is closed"; "Maybe Change that the Brain is in the Back ground and somewhat separate on a Computer ... the Skynet Panel acts like a
@@ -8823,3 +8824,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-11-29: Rule 2.75 changed: New to IoT Arduino gets 9 dialogs from OakBarn Brewery's Introduction to Arduino (the Read Me = all of them together, 📖 button, printable), with his own pictures (Adobe Firefly) where each subject is first named and the Daisy Chain picture last; Rule 6.20 warning on the wiring dialog; his pink brain in the Pump and Valve Daisy Chain pictures (Help 115, 128). Media_Licenses.csv rows. Help 248. Checked against both programs: the BruControl Import has no Setup Interview.
 - 2026-11-29: Rule 2.6 changed: no set limit on Tick Boxes, case by case so a page never goes past the screen (How is the vessel heated? 10 on two rows of 5; lists users add to are a dropdown past 8). Rule 2.75 changed: All in One (Manual) and All in One (Controllable), one vessel, Brewer Level 4; one exception to no Vessel Templates: the BrewZilla, Grainfather and DigiBoil pictures place their Templates, spigot IPs, Brewzilla Pump Out Hose with a QD end (Template `hoses`). Help 248, Help 155. Checked against both programs: the BruControl Import has no Setup Interview and no Brewery Build; its Vessel Templates are unchanged apart from the two Brewzillas' hose.
 - 2026-11-29: Rule 2.59 changed (OakBarn Brewery: "Fix the errors from the video"): a probe's temperature, setpoint or offset in a Process message shows in the Units, like the other live readings; the 3 Vessel sample writes " " + skn_rcp_Temp_Units after it. Same PR: a Recipe with no sparge temperature takes it from the Default settings Mash Profile (Rule 2.42) instead of 0, and the Simulator's chiller stops at its water temperature. Checked against both programs: an imported BruControl message that writes F after a probe reading now shows the °F number when Units is US (before, the °C number).
+- 2026-11-30: Rule 6.31 item 5 changed (OakBarn Brewery: "remove that option on any exe", "Except the PI"): no Setup .exe asks "Start Skynet Brewer by itself each time you sign in to Windows?"; a user can add a Startup folder shortcut on their own (Help 190). The Pi keeps starting Skynet on boot.

@@ -223,7 +223,9 @@ export function vesselLayoutSvg(parts = {}) {
       const cx = x0 + x * W, cy = top + y * Hh, part = used.get(key);
       out.push(`<circle cx="${cx}" cy="${cy}" r="8" stroke="${color}" stroke-width="3" fill="${part ? color : 'none'}"><title>${esc(part ? `${part}: ${w}` : w)}</title></circle>`);
       const [tx, ty, an] = la === 'none' ? [] : x < 0.15 ? [x0 - 12, cy + 4, 'end'] : x > 0.85 ? [x0 + W + 12, cy + 4, 'start'] : w.includes('Mid Low Center') ? [cx, cy + 24, 'middle'] : y > 0.9 ? [cx, top + Hh + 18, 'middle'] : [cx, cy - 14, 'middle'];
-      if (tx !== undefined) out.push(`<text x="${tx}" y="${ty}" text-anchor="${an}" font-size="12" fill="currentColor"${part ? ' font-weight="700"' : ''}>${esc(part ? `${w}: ${part}` : w)}</text>`);
+      // the place's name only (OakBarn Brewery's picture, 2026-11-30: a part's name beside it was cut off at the edge or ran into the next
+      // label); bold when a part ticked is there, the part's name in its hover and in the Match picture under it
+      if (tx !== undefined) out.push(`<text x="${tx}" y="${ty}" text-anchor="${an}" font-size="12" fill="currentColor"${part ? ' font-weight="700"' : ''}>${esc(w)}</text>`);
     }
   };
   LAYOUT_SIDES.forEach(([s, sw], i) => panel(i, sw, i ? '#a050c8' : '#e03c3c', LAYOUT_PLACES.map(([k, w, x, y]) => [s + k, w, x, y])));
@@ -233,6 +235,27 @@ export function vesselLayoutSvg(parts = {}) {
   panel(2, 'Sight Glass: Left or Right only', '#e03c3c', SIGHT_SPOTS.flatMap(([k, w]) => [[k, w, k === 'left' ? 0.2 : 0.8, 0.12, 'none'], [k, w, k === 'left' ? 0.2 : 0.8, 0.85, 'none']]));
   for (const [k, w] of SIGHT_SPOTS) out.push(`<text x="${x2 + (k === 'left' ? 0.2 : 0.8) * W}" y="${top + 0.5 * Hh}" text-anchor="middle" font-size="12" fill="currentColor"${on.sight === k ? ' font-weight="700"' : ''}>${esc(w)}</text>`);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${3 * PW} ${top + Hh + 30}" width="100%" role="img" aria-label="Vessel Layout">${out.join('')}</svg>`;
+}
+// the Match picture under the Vessel Layout (OakBarn Brewery's picture, 2026-11-30: the parts ticked "=" a vessel with only those places):
+// the Front, and the Back when a part is there, each part ticked a filled circle with its name; a Drain on its skirt under the center;
+// a Sight Glass a tube on its side. An SVG string, colors from the page
+export function vesselMatchSvg(parts = {}) {
+  const on = partsClean(parts), place = Object.fromEntries(LAYOUT_PLACES.map(([k, , x, y]) => [k, [x, y]]));
+  const W = 170, Hh = 230, M = 135, top = 34, sides = LAYOUT_SIDES.filter(([s], i) => !i || VESSEL_PARTS.some(([k]) => on[k]?.[0] === s && k !== 'sight')), out = [];
+  sides.forEach(([s, sw], i) => {
+    const x0 = M + i * (W + 2 * M), color = i ? '#a050c8' : '#e03c3c';
+    out.push(`<text x="${x0 + W / 2}" y="${top - 14}" text-anchor="middle" font-weight="700" font-size="15" fill="currentColor">${esc(sw)}</text>`,
+      `<rect x="${x0}" y="${top}" width="${W}" height="${Hh}" fill="none" stroke="currentColor" stroke-width="2.5"/>`);
+    if (!i && on.sight) { const x = x0 + (on.sight === 'left' ? 0.12 : 0.88) * W;
+      out.push(`<line x1="${x}" y1="${top + 0.12 * Hh}" x2="${x}" y2="${top + 0.85 * Hh}" stroke="${color}" stroke-width="4"><title>Sight Glass</title></line>`); }
+    VESSEL_PARTS.filter(([k]) => on[k] && k !== 'sight' && (on[k] === 'bottom' ? !i : on[k][0] === s)).forEach(([k, t0]) => { const t = PARTS_WORDS[k] || t0;
+      const [x, y] = on[k] === 'bottom' ? [0.5, 1.09] : place[on[k].slice(1)], cx = x0 + x * W, cy = top + y * Hh;
+      const [tx, an] = x < 0.15 ? [x0 - 10, 'end'] : x > 0.85 ? [x0 + W + 10, 'start'] : x < 0.4 ? [cx - 12, 'end'] : [cx + 12, 'start'];
+      out.push(`<circle cx="${cx}" cy="${cy}" r="7" stroke="${color}" stroke-width="3" fill="${color}"><title>${esc(t)}</title></circle>`,
+        `<text x="${on[k] === 'bottom' ? cx + 12 : tx}" y="${cy + 4}" text-anchor="${on[k] === 'bottom' ? 'start' : an}" font-size="13" font-weight="700" fill="currentColor">${esc(t)}</text>`);
+    });
+  });
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${sides.length * (W + 2 * M)} ${top + Hh + 34}" width="100%" role="img" aria-label="Your vessel's parts">${out.join('')}</svg>`;
 }
 // the IPs of a vessel drawn like OakBarn Brewery's picture (2026-11-28: "More like this and a Redo to take you back if a User forgot an
 // IP"): the vessel seen from the front, a numbered red circle on each part ticked (dashed: on the Back), the list beside it. An SVG
