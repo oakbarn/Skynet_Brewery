@@ -18,6 +18,7 @@ test('the Gas Burner Valve asks its type first, then shows the warning, On / Off
   assert.match(app, /x\.k === 'burner'[\s\S]{0,200}choose\(`Type of Gas Valve/);
   assert.match(app, /e\.gasValve \? \[\['_gasWarn', POT_GAS_WARNING, 'warn'\]\]/);
   assert.match(app, /it\.gasValve \? \[\['toggle', 'On \/ Off'\]\]/);
+  assert.match(app, /'GasValveNew', \.\.\.clone\(PRESETS\.valve\), imageOff: 'Images\/Skynet\/Valves\/Valve_Gas_Solenoid_ClosedH\.svg'/);
   assert.match(app, /autoLabel\(e\.gasValve \? 'user_GV' : 'mBV'\)/);
   assert.match(app, /if \(e\.gasValve\) \{[^}]*e\.tap = 'toggle'/);
 });

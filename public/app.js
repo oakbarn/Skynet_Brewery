@@ -7990,7 +7990,7 @@ async function ivDeviceDialog(x, was, ifaces, others, a) {
       const kind = await choose(`Type of Gas Valve: ${title}`, GAS_VALVE_TYPES.map(([k, w]) => [w, k]), GAS_VALVE_TYPES[0][0]);
       if (kind === undefined) return null;
       const g = GAS_VALVE_TYPES.find(([k]) => k === kind);
-      e = { name: 'GasValveNew', ...clone(PRESETS.valve), gasValve: kind, gasPower: g[2], tap: 'toggle', _title: `${title}: ${g[1]}` };
+      e = { name: 'GasValveNew', ...clone(PRESETS.valve), imageOff: 'Images/Skynet/Valves/Valve_Gas_Solenoid_ClosedH.svg', gasValve: kind, gasPower: g[2], tap: 'toggle', _title: `${title}: ${g[1]}` };
     } else if (x.kind === 'valve') e = { name: 'ValveNew', ...clone(PRESETS.valve) };
     else e = { name: 'DO_New', type: 'digitalOut', w: 150, h: 150, imageOn: 'Images/Skynet/Lights_LEDs/led_green.svg', imageOff: 'Images/Skynet/Lights_LEDs/led_red.svg', label: x.words.replace(/\s+/g, '') };
     e.device = ifaces[0]?.name;
