@@ -21,7 +21,7 @@ After any stop, check your vessels before you turn a heater back On. A heater wi
 
 These are Windows settings. Skynet does not change them for you.
 
-1. **Start Skynet when you sign in.** The Skynet Setup asks *"Start Skynet Brewer by itself each time you sign in to Windows?"* Yes puts a shortcut in your Startup folder. Run the Setup again to change your answer.
+1. **Start Skynet when you sign in.** You can do this yourself: press **Windows key + R**, type `shell:startup` and press Enter. Your Startup folder opens. Right-click the **Skynet Brewer** shortcut on your Desktop, pick **Copy**, then right-click in the Startup folder and pick **Paste shortcut**. Skynet now starts each time you sign in to Windows. To stop it, delete that shortcut (or turn it Off in **Settings > Apps > Startup**).
 2. **Come back after an update restart.** Windows 11 and 10: **Settings > Accounts > Sign-in options**, turn on **Use my sign-in info to automatically finish setting up after an update**. Then, after an update restart, Windows signs you in and Skynet starts again by itself. (Not every PC has this setting.)
 3. **Keep updates out of your brewing hours.** **Settings > Windows Update > Advanced options > Active hours**: pick **Manually** and set the hours you brew (up to 18 hours, for example 6:00 AM to 12:00 AM). Windows does not restart for updates during Active hours. You can also **Pause updates** for a week before a big brew day.
 4. **Laptop lid.** **Control Panel > Power Options > Choose what closing the lid does**: set **When I close the lid** to **Do nothing** (plugged in). Skynet can't stop a lid from putting a laptop to sleep.

@@ -165,7 +165,7 @@ LINUX
    Do not put sudo in front; it asks for your password when it needs it.
    On Debian, Ubuntu, Mint and similar it installs Node.js for you if needed.
 3. Start it with "Skynet Brewer" on the Desktop or in the applications menu.
-   It asks whether the panel should start by itself when the computer starts.
+   On a Raspberry Pi it asks whether the panel should start by itself when the Pi starts.
 
 
 RASPBERRY PI (THE BRAIN)
