@@ -479,7 +479,8 @@ export const PUMP_MODELS = [['March 809: poly 90° inlet', 'Pump_March_809_Poly_
   ['Blichmann Riptide', 'Pump_Riptide_SS_Center_Inlet'], ['Topsflo TD5', 'Pump_Topsflo_TD5_Poly_Center_Inlet'],
   ['KegLand MKII: poly head', 'Pump_KegLand_MKII_Poly_Center_Inlet'], ['KegLand MKII: stainless head', 'Pump_KegLand_MKII_SS_Center_Inlet']];
 export const pumpPic = k => `Images/Skynet/Pumps/${k}.svg`;
-export const PUMP_PICS = Object.fromEntries(PUMP_MODELS.map(([, k]) => [k, pumpPic(k)]));
+// PUMP_PICS: every pump picture the interview shows (set after the Pump Type lists below)
+export const PUMP_PICS = {};
 // Pump Cover Overlays (Fritz, 2026-11-02; one per color since 2026-11-05, Rule 7.13): White is RGB 250 250 250 (Fritz, 2026-11-05)
 export const PUMP_COVER_COLORS = { Red: '#d32f2f', Yellow: '#f6c21c', Blue: '#1e63c8', Green: '#2e9e44', Purple: '#7b3fa8', Orange: '#f57c00', White: '#fafafa' };
 // the interview's Cover Tick Boxes: None and the Skynet colors (another color: User Add in the Add Pump box)
@@ -494,16 +495,32 @@ export const PUMP_TYPE_SLOTS = [['onoff', 'pwm', 'analog', 'sump', null, null], 
 export const PUMP_TYPE_WORDS = k => (PUMP_TYPES.find(([x]) => x === k)?.[1] || '').replace(/\n/g, ' ');
 export const isSumpType = k => k === 'sump' || k === 'sumpManual';
 export const isManualType = k => k === 'manual' || k === 'sumpManual';
+// the pictures after the Pump Type (OakBarn Brewery, 2026-11-30: "this format to pick ... after the selection of Brew Pump On/Off. Do it
+// for a Sump pump with stainless, green, Black and Red colored ones"; "For Proportional get some samples off the web and draw them"):
+// Brew Pumps = PUMP_MODELS; Sump Pumps = four colors (an On and an Off picture each); Proportional = Skynet drawings of the kinds sold
+export const SUMP_MODELS = [['Sump Pump: stainless', 'Pump_Sump_Stainless'], ['Sump Pump: green', 'Pump_Sump_Green'], ['Sump Pump: black', 'Pump_Sump_Black'], ['Sump Pump: red', 'Pump_Sump_Red']];
+export const sumpPics = k => ({ imageOn: `Images/Skynet/Pumps/${k}_On.svg`, imageOff: `Images/Skynet/Pumps/${k}_Off.svg` });
+export const PWM_MODELS = [['24 V DC brushless: stainless head', 'Pump_DC_Brushless_SS_Center_Inlet'], ['24 V DC brushless: plastic head', 'Pump_DC_Brushless_Poly_Center_Inlet'],
+  ['Topsflo TD5 (24 V DC)', 'Pump_Topsflo_TD5_Poly_Center_Inlet']];
+export const ANALOG_MODELS = [['Variable speed stainless: drive on the motor', 'Pump_VS_Drive_On_Motor_SS_Center_Inlet'], ['Variable speed stainless: drive box beside it', 'Pump_VS_Drive_Box_SS_Center_Inlet']];
+export const pumpModelsOf = ty => isSumpType(ty) ? SUMP_MODELS : ty === 'pwm' ? PWM_MODELS : ty === 'analog' ? ANALOG_MODELS : PUMP_MODELS;
+export const pumpModelPic = k => SUMP_MODELS.some(([, m]) => m === k) ? sumpPics(k).imageOff : pumpPic(k);
+// a Cover fits every Skynet pump drawing (Rule 7.13, Covers/<pump>_Cover.svg), not a Sump Pump
+export const hasCover = k => !SUMP_MODELS.some(([, m]) => m === k);
+// the picked picture for pump n, or the first one of its Pump Type
+export const ivPumpModel = (a, n) => { const ms = pumpModelsOf(pumpTypeOf(a, n)); return ms.some(([, m]) => m === a?.[`p${n}Model`]) ? a[`p${n}Model`] : ms[0][1]; };
+export const ALL_PUMP_MODELS = [...PUMP_MODELS, ...SUMP_MODELS, ...PWM_MODELS.filter(([, k]) => !PUMP_MODELS.some(([, m]) => m === k)), ...ANALOG_MODELS];
+for (const [, k] of ALL_PUMP_MODELS) PUMP_PICS[k] = pumpModelPic(k);
 export const pumpTypeOf = (a, n) => PUMP_TYPES.some(([k]) => k === a?.[`p${n}Type`]) ? a[`p${n}Type`] : 'onoff';
 export const PUMP_ROWS = PUMP_NUMS.flatMap(n => { const when = { pumpTotal: pumpsUpTo(n) }, head = a => `Pump ${n} of ${pumpTotalOf(a?.pumpTotal) ?? n}`;
   return [{ id: `p${n}Type`, step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head, tickSlots: PUMP_TYPE_SLOTS, noSkipLine: true,
       ask: 'Pump Type:', why: 'Tick the kind of pump. Skynet: Skynet turns it on and off from a Port. Manual: you switch it by hand.',
       choices: PUMP_TYPES, start: ctx => PUMP_TYPES.some(([k]) => k === ctx.defaults?.[`p${n}Type`]) ? ctx.defaults[`p${n}Type`] : 'onoff' },
-    // a Sump Pump has one picture and no Cover
-    { id: `p${n}Model`, step: 'Manifold', kind: 'potpick', pics: PUMP_PICS, save: 'defaults', ifSet: true, when, head, show: a => !isSumpType(a?.[`p${n}Type`]),
-      ask: `Choose the pump that matches Pump ${n}:`, why: 'Click the picture of your pump, then Next ▶. The same pumps as Add Pump on the Build Tab.',
-      choices: PUMP_MODELS.map(([t, k]) => [k, t]), start: ctx => PUMP_MODELS.some(([, k]) => k === ctx.defaults?.[`p${n}Model`]) ? ctx.defaults[`p${n}Model`] : '' },
-    { id: `p${n}Cover`, step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head, show: a => !isSumpType(a?.[`p${n}Type`]),
+    // the pictures of its Pump Type; the Cover only for a pump with a Cover drawn (not a Sump Pump)
+    { id: `p${n}Model`, step: 'Manifold', kind: 'potpick', pics: PUMP_PICS, save: 'defaults', ifSet: true, when, head,
+      ask: `Choose the pump that matches Pump ${n}:`, why: 'Click the picture of your pump, then Next ▶.',
+      choices: (ctx, a) => pumpModelsOf(pumpTypeOf(a, n)).map(([t, k]) => [k, t]), start: ctx => ALL_PUMP_MODELS.some(([, k]) => k === ctx.defaults?.[`p${n}Model`]) ? ctx.defaults[`p${n}Model`] : '' },
+    { id: `p${n}Cover`, step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head, show: a => hasCover(ivPumpModel(a, n)),
       ask: `Which Cover is on Pump ${n}?`, why: 'Tick the color of its Cover, or None. User Add: set its color in its Add Pump box on the Interface step.',
       choices: PUMP_COVER_PICKS, start: ctx => PUMP_COVER_PICKS.some(([k]) => k === ctx.defaults?.[`p${n}Cover`]) ? ctx.defaults[`p${n}Cover`] : 'None' }]; });
 export const VESSEL_KEYS = ['vesselCount', 'allInOne', 'kettleOutlet', 'kettlePump', 'pumpCount', 'recirculate', 'allGrainPlus'];
