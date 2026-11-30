@@ -381,7 +381,14 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   assert.deepEqual(m.spotsOf('sight').map(([, w]) => w), ['Left', 'Right']);
   // the Vessel Layout sample: the places ticked are filled in
   const svg = m.vesselLayoutSvg({ sparge: 'fhl', sight: 'left' });
-  assert.match(svg, /^<svg /); assert.match(svg, /High Left: Sparge Arm/); assert.equal((svg.match(/<circle/g) || []).length, 24);
+  assert.match(svg, /^<svg /); assert.match(svg, /<title>Sparge Arm: High Left<\/title>/);
+  assert.ok(!/: Sparge Arm</.test(svg), 'the place name only, so a long label is never cut off');
+  // the Match picture (2026-11-30): only the places ticked, the Back only when a part is there, a Drain on its skirt under the center
+  { const one = m.vesselMatchSvg({ skirt: 'flc', probe: 'fmlc' });
+    assert.equal((one.match(/<circle/g) || []).length, 2); assert.match(one, />Drain</); assert.match(one, />Temperature Probe</); assert.ok(!/>Back</.test(one));
+    const two = m.vesselMatchSvg({ skirt: 'bottom', element: 'bmlr', sight: 'right' });
+    assert.match(two, />Back</); assert.match(two, /<title>Sight Glass<\/title>/); assert.equal((two.match(/<circle/g) || []).length, 2);
+    assert.ok(!/#fff\b|white/i.test(one + two), 'no pure white (Rule 2.7)'); } assert.equal((svg.match(/<circle/g) || []).length, 24);
   assert.ok(!/#fff\b|white/i.test(svg), 'no pure white (Rule 2.7)');
   const parts = SETUP_QUESTIONS.find(q => q.id === 'v1Parts');
   assert.equal(parts.kind, 'multi');
