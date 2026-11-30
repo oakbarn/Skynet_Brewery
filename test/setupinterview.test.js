@@ -782,7 +782,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   const pm = SETUP_QUESTIONS.find(q => q.id === 'p1Model');
   assert.equal(pm.kind, 'potpick'); assert.equal(choicesOf(pm, c).length, m.PUMP_MODELS.length, 'every pump of Add Pump');
   assert.ok(choicesOf(pm, c).every(([k]) => m.PUMP_PICS[k] === `Images/Skynet/Pumps/${k}.svg`), 'with its picture');
-  assert.deepEqual(choicesOf(SETUP_QUESTIONS.find(q => q.id === 'p2Cover'), c).map(([k]) => k), ['None', 'Red', 'Yellow', 'Blue', 'Green', 'Purple', 'Orange', 'White']);
+  assert.deepEqual(choicesOf(SETUP_QUESTIONS.find(q => q.id === 'p2Cover'), c).map(([k]) => k), ['None', 'Red', 'Yellow', 'Blue', 'Green', 'Purple', 'Orange', 'White', 'User'], 'the same Covers as Add Pump on the Build Tab, User Add too');
   assert.equal(headOf(SETUP_QUESTIONS.find(q => q.id === 'p2Cover'), { pumpTotal: '3' }), 'Pump 2 of 3');
   // each pump goes on the Interface step's list: its Add Pump box, as on the Build Tab
   const a = { ...startAnswers(c), vesselCount: '2', pumpTotal: '2', p1Model: 'Pump_Chugger_SS_Center_Inlet', p1Cover: 'Blue' };

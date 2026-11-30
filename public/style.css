@@ -1325,6 +1325,16 @@ dialog.reviewWire { max-width: 460px; }
 .pumpPickList { display: flex; flex-direction: column; gap: 4px; max-height: 70vh; overflow-y: auto; }
 .pumpPickRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; padding: 4px 10px; }
 .pumpPickRow img { width: 72px; height: 48px; object-fit: contain; flex: none; }
+/* Add Pump as the Setup Interview shows the pumps (OakBarn Brewery, 2026-11-30): big pictures, the name under each; Cover Tick Boxes */
+dialog.pumpPick.pumpPickBig { max-width: min(1000px, calc(100vw - 32px)); }
+.pumpPickGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; max-height: 72vh; overflow-y: auto; padding: 2px; }
+.pumpPickTile { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px; white-space: normal; }
+.pumpPickTile img { width: 100%; height: 120px; object-fit: contain; }
+.pumpPickTile b { text-align: center; }
+dialog.pumpCoverPick { max-width: min(760px, calc(100vw - 32px)); }
+.pumpCoverPick .setupTicks { display: flex; flex-wrap: wrap; gap: 14px; margin: 10px 0; }
+.pumpCoverPick .setupTick { display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 700; text-align: center; width: 7.5em; cursor: pointer; }
+.pumpCoverPick .setupTick input { width: 1.6em; height: 1.6em; accent-color: var(--ok); cursor: pointer; }
 input.roField { opacity: .6; }
 /* Rule 18.16 (Fritz, 2026-11-04): a short field name; hover or tap it for its tip */
 label.tipLbl, .tipLbl, [data-help] { cursor: help; text-decoration: underline dotted rgba(127,127,127,.6); text-underline-offset: 3px; }

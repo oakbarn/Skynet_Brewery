@@ -8,8 +8,9 @@ The idea: the things you set most are on the dialog itself. Everything else is o
 ## Adding a pump
 
 1. In Edit layout, click **Pumps > Pump, on / off (relay or SSR)**.
-2. **Pick the pump** from the list. Each one has its picture: March 809 and 815, Chugger, Blichmann Riptide, Topsflo TD5 and
-   KegLand MKII. The picture you pick is the pump's Picture.
+2. **Pick the pump**: the pumps show as big pictures with their names under them, as in the Setup Interview: March 809 and 815,
+   Chugger, Blichmann Riptide, Topsflo TD5 and KegLand MKII. The picture you click is the pump's Picture. Then **Which Cover is on
+   it?**: tick None, a color, or **User Add** (you set its color in the Add box), then **Next ▶**.
 3. The Add box opens with the pump's name as its title. Fill it in order: 1 the **Label** (the ⬢ beside it sets its font
    and colors) and **Label Visible**, 2 the **Interface** (the board), 3 an **Available Port**, 4 the **Tab**. Then 5 the
    **Suggested Name** shows, made from them. The cursor starts in the **Label**. **Enter** goes only between the **Label** and the

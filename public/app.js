@@ -2669,7 +2669,26 @@ function coverOf(e, v) {
 // picture lists so pumps already built keep their picture (media is add-only, Rule 9.12).
 // PUMP_MODELS and pumpPic: in public/setupinterview.js (the Setup Interview's Manifold step shows the same pumps)
 const pumpModelOf = e => { const c = coverPump(e?.imageOff); return PUMP_MODELS.find(([, k]) => k === c || k === c + '_Motor')?.[0] || null; };      // a head-only 90° drawing names the same pump
-function pickPump() { return pickModel('2. Pick the pump', PUMP_MODELS.map(([t, k]) => [t, k, pumpPic(k)])); }
+// as in the Setup Interview's Manifold step (OakBarn Brewery, 2026-11-30: "I think the Build Tab should look more like the SetUp
+// Interview"): the pumps as big pictures with their names under them, then the Cover as Tick Boxes (pickCover), then the Add box
+function pickPump() { return pickModel('2. Pick the pump', PUMP_MODELS.map(([t, k]) => [t, k, pumpPic(k)]), { grid: true }); }
+// the Cover Tick Boxes, as on the Setup Interview: None and the Skynet colors, and User Add (any color, set in the Add box); a click
+// ticks one, Next ▶ goes on. Resolves with the Cover, or undefined (Cancel)
+function pickCover(pumpTitle) {
+  return new Promise(res => {
+    const d = h('dialog', { class: 'pumpPick pumpCoverPick', 'data-nomenu': '' }), close = v => { d.close(); d.remove(); res(v); };
+    let on = 'None';
+    const ticks = h('div', { class: 'setupTicks' });
+    const draw = () => ticks.replaceChildren(...COVER_CHOICES.map(([k, t]) => h('label', { class: 'setupTick' }, h('span', {}, t),
+      h('input', { type: 'checkbox', ...(on === k ? { checked: true } : {}), onchange: e => { on = e.target.checked ? k : 'None'; draw(); } }))));
+    draw();
+    d.append(h('h3', {}, `3. Which Cover is on ${pumpTitle}?`), h('p', { class: 'muted' }, 'Tick the color of its Cover, or None. User Add: set its color in the box next.'), ticks,
+      h('div', { class: 'bar' }, h('span', { class: 'spacer' }), h('button', { type: 'button', onclick: () => close(undefined) }, '✖ Cancel'),
+        h('button', { type: 'button', class: 'primary', onclick: () => close(on) }, 'Next ▶')));
+    d.oncancel = ev => { ev.preventDefault(); close(undefined); };
+    document.body.append(d); d.showModal();
+  });
+}
 // Add Motorized Ball Valve step 2 (Fritz, 2026-11-05: "Create a Motorized Ball Valve Add Dialog using the Pump Drill Down Format.
 // Valves do not have covers but every thing else the same."): pick the valve, each row with its picture, as for a pump.
 const MBV_TPL = 'Skynet_Motorized_Ball_Valve_H';
@@ -2700,12 +2719,15 @@ async function pickElemVessel() {
       items: all.filter(t => !t.vwidget).map(icon), empty: 'None yet.' }]);
 }
 // the picker of step 2: rows of [name, key, picture]; resolves with the key (undefined = Cancel)
-function pickModel(title, rows) {
+function pickModel(title, rows, { grid = false } = {}) {
   return new Promise(res => {
-    const d = h('dialog', { class: 'pumpPick', 'data-nomenu': '' });
+    const d = h('dialog', { class: 'pumpPick' + (grid ? ' pumpPickBig' : ''), 'data-nomenu': '' });
     const close = v => { d.close(); d.remove(); res(v); };
     d.append(h('h3', {}, title),
-      h('div', { class: 'pumpPickList' }, ...rows.map(([t, k, pic]) => h('button', { type: 'button', class: 'pumpPickRow', title: t, onclick: () => close(k) },
+      // grid: big pictures with the name under each, as the Setup Interview shows the pumps
+      grid ? h('div', { class: 'pumpPickGrid' }, ...rows.map(([t, k, pic]) => h('button', { type: 'button', class: 'pumpPickTile', title: t, onclick: () => close(k) },
+        h('img', { src: media(pic), alt: '' }), h('b', {}, t))))
+      : h('div', { class: 'pumpPickList' }, ...rows.map(([t, k, pic]) => h('button', { type: 'button', class: 'pumpPickRow', title: t, onclick: () => close(k) },
         h('span', {}, t), h('img', { src: media(pic), alt: '' })))),
       h('div', { class: 'bar' }, h('span', { class: 'spacer' }), h('button', { type: 'button', onclick: () => close(undefined) }, '✖ Cancel')));
     d.oncancel = ev => { ev.preventDefault(); close(undefined); };
@@ -7116,8 +7138,9 @@ async function addThing(pick, prefix, extra, what) {      // what: the list line
     if (pick === 'skyValve') { e.w = extra.w; e.h = extra.h; } else e.w = e.h = 150;      // a Skynet Template keeps its own size
     if (pick === 'pump' && !extra?.imageOff) {      // Add Pump step 2 (Fritz, 2026-11-04): which pump; its drawing is the Picture
       const k = await pickPump(); if (!k) return;
-      e.imageOff = pumpPic(k); delete e.imageOn; e.imageOverlay = newOverlay('pump'); e.cover = 'None';
       what = PUMP_MODELS.find(m => m[1] === k)[0];
+      const cover = await pickCover(what); if (cover === undefined) return;      // step 3: its Cover, as on the Setup Interview
+      e.imageOff = pumpPic(k); delete e.imageOn; e.imageOverlay = newOverlay('pump'); e.cover = cover; e._ivCover = cover;
       centerNew(e);       // so the Add box shows where it will go
     }
     if (pick === 'element') {      // Add Heating Element step 2 (Fritz, 2026-11-05): which element; the Pump's drill-down follows
@@ -7129,7 +7152,7 @@ async function addThing(pick, prefix, extra, what) {      // what: the list line
       centerNew(e);
     }
     if (pick === 'valve') e._pickedValve = true;       // its Add box has the Valve Profile dropdown
-    const ok = await newDeviceDialog(e, prefix, what); delete e._title; delete e._pickedValve;
+    const ok = await newDeviceDialog(e, prefix, what); delete e._title; delete e._pickedValve; delete e._ivCover;
     if (!ok) return;
     if (isHeatElem(e)) e.pwm = heatSendsPwm(e, pwmPinOk(e));      // its Hardware Controller and Port decide how its % goes out (Rule 6.19)
     if (isHeatElem(e) && startMethod(e) !== 'onoff') e._openMethod = true;      // its Method's settings show first (entry 3 markup)
@@ -9679,7 +9702,7 @@ function addIpFit(fit, kind) {
 // Interface or Port: it is switched by hand, so it is a Confirmation Widget (.confirmation on). Made on the 🔨 Build Tab (Rule 4.1).
 async function addManualPump(pick) {
   toBuild();
-  const k = pick || await pickModel('2. Pick the pump (a Manual Pump: you switch it by hand)', [...PUMP_MODELS.map(([t, k]) => [t, k, pumpPic(k)]), ['Sump pump', 'sump', SUMP[3].imageOff]]);
+  const k = pick || await pickModel('2. Pick the pump (a Manual Pump: you switch it by hand)', [...PUMP_MODELS.map(([t, k]) => [t, k, pumpPic(k)]), ['Sump pump', 'sump', SUMP[3].imageOff]], { grid: true });
   if (!k) return;
   const D = TD(), sump = k === 'sump';
   const word = sump ? 'Sump ' : 'Pump ';       // a Sump pump's Label starts Sump 1, Sump 2 ... (wgt_MP_Sump~1_BR)

@@ -483,14 +483,14 @@ export const PUMP_PICS = Object.fromEntries(PUMP_MODELS.map(([, k]) => [k, pumpP
 // Pump Cover Overlays (Fritz, 2026-11-02; one per color since 2026-11-05, Rule 7.13): White is RGB 250 250 250 (Fritz, 2026-11-05)
 export const PUMP_COVER_COLORS = { Red: '#d32f2f', Yellow: '#f6c21c', Blue: '#1e63c8', Green: '#2e9e44', Purple: '#7b3fa8', Orange: '#f57c00', White: '#fafafa' };
 // the interview's Cover Tick Boxes: None and the Skynet colors (another color: User Add in the Add Pump box)
-export const PUMP_COVER_PICKS = [['None', 'None (no cover)'], ...Object.keys(PUMP_COVER_COLORS).map(c => [c, c + ' cover'])];
+export const PUMP_COVER_PICKS = [['None', 'None (no cover)'], ...Object.keys(PUMP_COVER_COLORS).map(c => [c, c + ' cover']), ['User', 'User Add']];      // the same as Add Pump on the Build Tab (2026-11-30); User Add's color is set in its Add Pump box
 const pumpsUpTo = n => Array.from({ length: PUMPS_MAX - n + 1 }, (_, i) => String(n + i));      // pump n shows when there are n or more
 export const PUMP_ROWS = PUMP_NUMS.flatMap(n => { const when = { pumpTotal: pumpsUpTo(n) }, head = a => `Pump ${n} of ${pumpTotalOf(a?.pumpTotal) ?? n}`;
   return [{ id: `p${n}Model`, step: 'Manifold', kind: 'potpick', pics: PUMP_PICS, save: 'defaults', ifSet: true, when, head,
       ask: `Choose the pump that matches Pump ${n}:`, why: 'Click the picture of your pump, then Next ▶. The same pumps as Add Pump on the Build Tab.',
       choices: PUMP_MODELS.map(([t, k]) => [k, t]), start: ctx => PUMP_MODELS.some(([, k]) => k === ctx.defaults?.[`p${n}Model`]) ? ctx.defaults[`p${n}Model`] : '' },
     { id: `p${n}Cover`, step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head, tickRow: 4,
-      ask: `Which Cover is on Pump ${n}?`, why: 'Tick the color of its Cover, or None. Another color: pick User Add in its Add Pump box on the Interface step.',
+      ask: `Which Cover is on Pump ${n}?`, why: 'Tick the color of its Cover, or None. User Add: set its color in its Add Pump box on the Interface step.',
       choices: PUMP_COVER_PICKS, start: ctx => PUMP_COVER_PICKS.some(([k]) => k === ctx.defaults?.[`p${n}Cover`]) ? ctx.defaults[`p${n}Cover`] : 'None' }]; });
 export const VESSEL_KEYS = ['vesselCount', 'allInOne', 'kettleOutlet', 'kettlePump', 'pumpCount', 'recirculate', 'allGrainPlus'];
 // the Brewer Level (1 to 9) from the answers

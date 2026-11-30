@@ -8,8 +8,9 @@ L'idée : ce que vous réglez le plus est dans la fenêtre elle-même. Tout le r
 ## Ajouter une pompe {#adding-a-pump}
 
 1. En Edit layout, cliquez sur **Pumps > Pump, on / off (relay or SSR)**.
-2. **Choisissez la pompe** dans la liste. Chacune a son image : March 809 et 815, Chugger, Blichmann Riptide, Topsflo TD5 et
-   KegLand MKII. L'image que vous choisissez est la Picture de la pompe.
+2. **Choisissez la pompe** : les pompes s'affichent en grandes images avec leur nom dessous, comme dans le Setup Interview : March 809
+   et 815, Chugger, Blichmann Riptide, Topsflo TD5 et KegLand MKII. L'image sur laquelle vous cliquez est la Picture de la pompe. Puis
+   **Which Cover is on it?** : cochez None, une couleur, ou **User Add** (vous réglez sa couleur dans la fenêtre Add), puis **Next ▶**.
 3. La fenêtre Add s'ouvre avec le nom de la pompe comme titre. Remplissez-la dans l'ordre : 1 le **Label** (le ⬢ à côté règle sa police
    et ses couleurs) et **Label Visible**, 2 l'**Interface** (la carte), 3 un **Available Port**, 4 le **Tab**. Puis 5 le
    **Suggested Name** s'affiche, fait à partir d'eux. Le curseur commence dans le **Label**. **Entrée** va seulement entre le **Label** et le **Port** (Entrée dans un Label vide y reste). La touche **Tab** va Label, ⬆, ⬢, Label Visible, Interface, Port, Tab puis revient au Label, et vous pouvez cliquer sur chacun à tout moment, même avant de taper le Label. L'aide ?, ✖ Cancel et ➕ Add Device sont pour la souris (Règle Skynet 18.38). Le **Graphic** montre la pompe ; réglez son **Orientation**, son **Cover**, **X**, **Y**, **Width** et **Height** si vous voulez. Si **➕ Add Device** a l'air pâle, appuyez dessus : il vous dit ce qui manque encore. Le **Device Type** (Pump) est montré grisé : il vient de la liste où vous avez choisi.
