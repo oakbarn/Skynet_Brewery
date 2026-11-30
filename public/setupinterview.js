@@ -183,7 +183,10 @@ export const VESSEL_PARTS = [['tangential', 'Tangential Inlet'], ['steamSlayer',
   // fitting but closed")
   ['endcap', 'End Cap (closed fitting)'], ['openfit', 'Open Fitting (hole)']];
 // the parts the interview's parts question ticks: the first element is placed under the Heat Tick Boxes instead
-export const PARTS_ASKED = heat => partsFor(heat).filter(([k]) => k !== 'element');
+// in his order, six to a row, the Bottom Drain with Skirt called Drain (OakBarn Brewery, 2026-11-30, his Vessel # 1 picture)
+export const PARTS_ORDER = ['skirt', 'probe', 'tangential', 'sight', 'sparge', 'steamSlayer', 'endcap', 'openfit', 'element2'];
+const PARTS_WORDS = { skirt: 'Drain' };
+export const PARTS_ASKED = heat => partsFor(heat).filter(([k]) => k !== 'element').sort(([x], [y]) => PARTS_ORDER.indexOf(x) - PARTS_ORDER.indexOf(y)).map(([k, w]) => [k, PARTS_WORDS[k] || w]);
 // the parts asked of a vessel heated this way (the Heating Element only with an Internal Electric Element)
 export const partsFor = heat => VESSEL_PARTS.filter(([k]) => k !== 'element' || heat === 'element');
 // where on the vessel (OakBarn Brewery, 2026-11-27, his Vessel Layout picture): the same 10 places on the Front and on the Back;
@@ -197,10 +200,13 @@ export const LAYOUT_SIDES = [['f', 'Front'], ['b', 'Back']];
 export const VESSEL_SPOTS = LAYOUT_SIDES.flatMap(([s, sw]) => LAYOUT_PLACES.map(([k, w]) => [s + k, `${sw} ${w}`]));
 export const SIGHT_SPOTS = [['left', 'Left'], ['right', 'Right']];
 // a Bottom Drain with Skirt is always under the vessel, in the center: nothing to pick
-export const SKIRT_SPOTS = [['bottom', 'Bottom Center']];
+// the Drain: only these, Center Low first and the default (OakBarn Brewery, 2026-11-30: "The choice under drain are a DDLB that includes
+// Bottom on Skirt"; "Have Center Low as the top selection and Default then Bottom on Skirt the mid low Center, Low Right, Low Left, and then
+// Back Low Center, Back Low Right, Back Low Left"; "No other choices for the drain")
+export const SKIRT_SPOTS = [['flc', 'Center Low'], ['bottom', 'Bottom on Skirt'], ...['fmlc', 'flr', 'fll', 'blc', 'blr', 'bll'].map(k => VESSEL_SPOTS.find(([x]) => x === k))];
 export const spotsOf = part => part === 'sight' ? SIGHT_SPOTS : part === 'skirt' ? SKIRT_SPOTS : VESSEL_SPOTS;
 // where a part starts when it is ticked
-export const PART_SPOT = { tangential: 'fll', steamSlayer: 'fhr', sparge: 'fhl', sight: 'left', skirt: 'bottom', probe: 'fmlc', element: 'bmlr', element2: 'bmll', endcap: 'bmlc', openfit: 'fmll' };
+export const PART_SPOT = { tangential: 'fll', steamSlayer: 'fhr', sparge: 'fhl', sight: 'left', skirt: 'flc', probe: 'fmlc', element: 'bmlr', element2: 'bmll', endcap: 'bmlc', openfit: 'fmll' };
 export const partsClean = v => { const o = {}; for (const [k] of VESSEL_PARTS) if (v?.[k] && spotsOf(k).some(([s]) => s === v[k])) o[k] = v[k]; return o; };
 export const partsWords = v => { const o = partsClean(v), w = VESSEL_PARTS.filter(([k]) => o[k]).map(([k, t]) => `${t} (${spotsOf(k).find(([s]) => s === o[k])[1]})`); return w.length ? w.join(', ') : 'None of these'; };
 // the Vessel Layout sample (OakBarn Brewery, 2026-11-27: "Create a Vessel Sample for Layout that a User can Pop Up"): his picture drawn
@@ -247,7 +253,7 @@ export function ipLayoutSvg(parts = {}) {
   for (const [k] of VESSEL_PARTS) {
     if (!on[k]) continue; const num = list[i][0]; i += k === 'sight' ? 2 : 1;
     if (k === 'sight') { const x = on.sight === 'left' ? 0.2 : 0.8; ring(x, 0.1, list[i - 2][0], false); ring(x, 0.93, list[i - 1][0], false); continue; }
-    if (k === 'skirt') { ring(0.5, 1.04, num, false); continue; }
+    if (k === 'skirt' && on.skirt === 'bottom') { ring(0.5, 1.04, num, false); continue; }
     const s = on[k], [x, y] = place[s.slice(1)] || [0.5, 0.5]; ring(Math.min(0.92, Math.max(0.08, x)), Math.min(0.93, y), num, s[0] === 'b', k === 'element' || k === 'element2');
   }
   list.forEach(([nn, w], j) => out.push(`<text x="${x0 + W + 50}" y="${y0 + 18 + j * 24}" font-size="15" font-weight="700" fill="currentColor">${esc(`${nn}. ${w}`)}</text>`));
@@ -262,7 +268,7 @@ export function vesselRows(n) {
   const of = a => `Vessel ${n} of ${vesselCountOf(a?.vesselCount) ?? n}`, D = (ctx, k) => ctx.defaults?.[v + k];
   const ok = (list, x) => list.some(([k]) => k === x) ? x : '';
   return [
-    { id: v + 'Heat', step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head: of,
+    { id: v + 'Heat', noSkipLine: true, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head: of,
       ask: `How is Vessel ${n} heated?`, why: 'Tick the one that heats this vessel.', choices: MULTI_HEATS, place: { tick: 'element', parts: v + 'Parts', part: 'element' }, start: ctx => ok(MULTI_HEATS, D(ctx, 'Heat')) },
     { id: v + 'Use', step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head: of,
       ask: `What is Vessel ${n} used for?`, why: 'Tick what this vessel does on Brew Day.', choices: VESSEL_USES, start: ctx => ok(VESSEL_USES, D(ctx, 'Use')) },
@@ -272,10 +278,11 @@ export function vesselRows(n) {
 // drawn, its size, then the three pictures. v: the answers' prefix ('v1', or 'vessel' for one vessel); who: its name in the questions
 // (Vessel 1, your vessel); of: the heading. No Vessel Templates (OakBarn Brewery, 2026-11-28: "Remove any connection to a Vessel
 // Template as we are building our own")
-// his words over the parts (OakBarn Brewery, 2026-11-28, typos fixed)
-export const PARTS_INTRO = { head: 'Additional Devices (Temperature Probes, Heating Element, etc.) and Fittings (Tees, Elbows, Tangential Inlets, etc.)',
-  paras: ['Most of these create an IP (Initial Point) on your vessel. This is simply the Hole in the vessel where you attach Hoses or Pipe to create a manifold. You will create a manifold later to match one in your current brewery, or plan one so you can physically build it. Don\'t worry too much about IPs now, as depth will be added later.',
-    'Simply Check any that are on the Screen. Check each one that you have. This needs to match a Physical Vessel.'] };
+// his words over the parts (OakBarn Brewery, 2026-11-30, his Vessel # 1 picture, typos fixed)
+export const PARTS_INTRO = { paras: ['Simply Check any that are on the Screen. Check each one that you have. This needs to match a Physical Vessel.',
+  'These create a hole in your vessel where you can flow into or out of, or mount a Sight Glass or Thermowell...',
+  'Skynet calls these IPs for Initial Points. IPs can connect Vessels, Hoses, Thermowells and others together to make a manifold.',
+  'Match your Physical Vessel:'] };
 function buildRows(v, who, of, when, partsStart, sizeStart, partsShow) {
   const show = partsShow ? { show: partsShow } : {};
   // an All in One placed from its Vessel Template (its picture picked): no size and no pictures, the Template has them
@@ -283,8 +290,8 @@ function buildRows(v, who, of, when, partsStart, sizeStart, partsShow) {
   return [
     // the parts, with how Skynet places the IPs above them on the same page (OakBarn Brewery, 2026-11-28: "combine into 1", his words
     // in place of the IP Placements page)
-    { id: v + 'Parts', step: 'Brewery', kind: 'multi', save: 'defaults', when, ...show, head: of, intro: PARTS_INTRO, tickRow: 8,
-      ask: `Does ${who} have any of these?`, why: 'Tick every one it has (or none), and pick where it is on the vessel. Skynet builds the vessel from them.',
+    { id: v + 'Parts', step: 'Brewery', kind: 'multi', save: 'defaults', when, ...show, head: `Vessel # ${v === 'vessel' ? 1 : v.slice(1)}`, intro: PARTS_INTRO, tickRow: 6, noWhy: true,
+      ask: 'Does your vessel have any of these?', why: 'Tick every one it has (or none), and pick where it is on the vessel. Skynet builds the vessel from them.',
       choices: (ctx, a) => PARTS_ASKED((a ?? ctx?.answers)?.[v + 'Heat']),
       // an Internal Electric Element is one of the parts, where its Tick Box said it is
       start: (ctx, a) => { const o = { ...(partsStart(ctx, a) || {}) }; if (a?.[v + 'Heat'] === 'element') o.element = a?.[v + 'Parts']?.element || o.element || PART_SPOT.element; return o; } },
@@ -343,12 +350,14 @@ export function interviewPot(a, v) {
     : acrossOf(p.probe) < 0.4 ? 'left' : acrossOf(p.probe) > 0.6 ? 'right' : 'centerOut';
   const electric = heat === 'element' || heat === 'bottom' || AIO_HEATS.includes(heat), gas = ['gasburner', 'turkeyfryer'].includes(heat);
   const w = potStart({ label, vtype, units, diameter: +sz.diameter, vheight: +sz.vheight, sample: !typed, base,
-    outlet: simple === 'plain' ? 'none' : p.skirt ? 'bottom' : 'low', tempKind: !p.probe ? 'none' : simple || a?.automation === 'none' ? 'analog' : 'electronic', tangential: p.tangential ? sideOfPlace(p.tangential) : 'none', sparge: p.sparge ? sideOfPlace(p.sparge) : 'none',
+    outlet: simple === 'plain' ? 'none' : p.skirt === 'bottom' ? 'bottom' : 'low', tempKind: !p.probe ? 'none' : simple || a?.automation === 'none' ? 'analog' : 'electronic', tangential: p.tangential ? sideOfPlace(p.tangential) : 'none', sparge: p.sparge ? sideOfPlace(p.sparge) : 'none',
     steam: p.steamSlayer ? sideOfPlace(p.steamSlayer) : 'none', sight: p.sight || 'none', probe,
     heat: electric || (p.element2 && !gas) ? 'element' : gas ? 'gas' : 'none', heater: (p.element || (!electric && p.element2)) && acrossOf(p.element || p.element2) < 0.5 ? 'backLeft' : 'backRight',
-    ...(simple ? { outletValve: simple.endsWith('Elbow') ? 'mballElbow' : 'mball', simplePot: simple } : {}) });
+    // no Manual Valve assumed on the Outlet or Tangential Inlet (OakBarn Brewery, 2026-11-30: "Do not assume a manual valve on an outlet.
+    // We will ask later"): the openings are left open until the Manual Valve pages
+    ...(simple ? { outletValve: simple.endsWith('Elbow') ? 'mballElbow' : 'mball', tangentialValve: 'none', simplePot: simple } : { outletValve: 'none', tangentialValve: 'none' }) });
   // the Manual Valves picked on the Plan (VALVE_ROWS): '' (Skipped: no valve, or a Motorized one) leaves the opening open; not asked
-  // keeps the pot's own; a QD on the valve's end
+  // leaves it open too; a QD on the valve's end
   // (asked only on the Plan, New to IoT Arduino and Know IoT Brewery not Wired)
   if (['newiot', 'knowiot'].includes(a?.automation)) for (const [k, , field] of VALVE_OPENINGS) { const x = a?.[`${v}${k}Valve`];
     if (x === '' || MANUAL_VALVES.some(([m]) => m === x)) w[field + 'Valve'] = x || 'none';
@@ -862,7 +871,8 @@ export const SETUP_QUESTIONS = [
   // heated? 7 Tick Boxes"), his seven in his order
   // place: the Internal Electric Element asks where it is on the vessel, under its Tick Box on the same page (OakBarn Brewery, 2026-11-28:
   // "Still missing where on vessel"); it is the element of the vessel's parts
-  { id: 'vesselHeat', step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when: { vesselCount: '1' }, place: { tick: 'element', parts: 'vesselParts', part: 'element' },
+  // no "Skip keeps Skynet's answer" line under the heat Tick Boxes (OakBarn Brewery, 2026-11-30, his picture with it crossed out)
+  { id: 'vesselHeat', noSkipLine: true, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when: { vesselCount: '1' }, place: { tick: 'element', parts: 'vesselParts', part: 'element' },
     ask: 'How is the vessel heated?', why: 'Tick the one that heats your vessel.',
     tickRow: 5, choices: VESSEL_HEATS, start: ctx => VESSEL_HEATS.some(([k]) => k === ctx.defaults?.vesselHeat) ? ctx.defaults.vesselHeat : '' },
   // one All in One: pick its picture (a Vessel Template), or Build it from parts

@@ -467,7 +467,7 @@ button.small { padding: 2px 7px; font-size: 12px; }
 /* ===== sign in and accounts ===== */
 .loginPage { display: flex; align-items: center; justify-content: center; min-height: 100%; padding: 16px; }
 .loginBox { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 360px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 22px; }
-.loginBox h2 { margin: 0; }
+.loginBox h2 { margin: 0; text-align: center; }      /* Skynet Panel centered over the picture (OakBarn Brewery, 2026-11-30) */
 .loginBox label { display: flex; flex-direction: column; gap: 4px; }
 .loginBox input { font-size: 16px; padding: 9px 10px; }   /* 16px stops iPhones zooming in */
 .loginBox button { padding: 10px; font-size: 16px; }
@@ -1952,6 +1952,17 @@ dialog.errLogDlg { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh
    Tick Boxes"), and its words wrap to up to 4 lines */
 .miniDlg.setupDlg { max-width: min(900px, calc(100vw - 32px)); }
 .setupDlg .setupTick { display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 700; text-align: center; flex: 1 1 0; max-width: 9em; min-width: 0; cursor: pointer; }
+/* the vessel parts (OakBarn Brewery, 2026-11-30, his Vessel # 1 picture): six even columns, the words bottom-aligned so the boxes are on one
+   line, and room under every box for its Where on the vessel drop down, so all of them fit when every one is ticked */
+.setupDlg .setupMulti { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 10px; align-items: start; margin: 10px 0 0 0; min-height: 10.5em; }
+.setupDlg .setupMulti > .setupTick { max-width: none; }
+.setupDlg .setupMulti .setupMultiTick > span:first-child { min-height: 3.9em; }
+.setupDlg .setupMulti .setupWhere select { min-width: 0; width: 100%; }
+/* every Tick Box screen spaced like the vessel parts page (OakBarn Brewery, 2026-11-30: "Use this pattern for spacing of any tick mark
+   screens"): six even columns across the dialog, the words bottom-aligned over the boxes, the boxes on one line. A row of 7 or 8
+   shares the width evenly */
+.setupDlg .setupTicks:not(.setupTicksCol) > .setupTick { flex: 0 0 calc((100% - 70px) / 6); max-width: none; }
+.setupDlg .setupTicks:not(.setupTicksCol):has(> .setupTick:nth-child(7)) > .setupTick { flex: 1 1 0; }
 .setupDlg .setupTicksCol { flex-direction: column; align-items: stretch; gap: 10px; }
 .setupDlg .setupTicksCol .setupTick { flex-direction: row; justify-content: space-between; text-align: left; max-width: 40em; font-size: 1.05em; }
 .setupDlg .setupTick .setupTickTip { font-weight: 400; font-size: .85em; }

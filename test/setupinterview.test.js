@@ -274,7 +274,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
     assert.equal(m.interviewPot({ vesselCount: '1', vesselHeat: 'noheat' }, 'vessel').base, '', 'None: nothing under it'); }
   assert.equal(m.interviewPot({ automation: 'none', v1Heat: 'gasburner', v1Parts: { probe: 'fmlc' } }, 'v1').tempKind, 'analog', 'No Automation at all: an Analog Gauge');
   assert.ok(!SETUP_QUESTIONS.some(q => /Template$/.test(q.id) || q.kind === 'vessel'), 'no Template pick anywhere');
-  assert.equal(headOf(SETUP_QUESTIONS.find(q => q.id === 'vesselParts'), { vesselHeat: 'electricstove' }), 'Electric Stove Top Brewer');
+  assert.equal(headOf(SETUP_QUESTIONS.find(q => q.id === 'vesselParts'), { vesselHeat: 'electricstove' }), 'Vessel # 1');
   assert.ok(!shownQuestions({ ...startAnswers(ctx()), vesselCount: '2' }, ctx()).some(q => q.id === 'vesselParts'), 'only one vessel');
   // an Internal Electric Element starts with its element and probe ticked
   const parts = SETUP_QUESTIONS.find(q => q.id === 'vesselParts');
@@ -367,7 +367,11 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   assert.ok(asTicks(heat, ctx()), 'still Tick Boxes (up to 8)');
   assert.deepEqual(m.VESSEL_USES.map(([, w]) => w), ['Boil Kettle (BK)', 'Hot Liquor Tank (HLT)', 'BK and HLT', 'Mash Tun (MLT)']);
   assert.deepEqual(m.VESSEL_PARTS.map(([, w]) => w), ['Tangential Inlet', 'Steam Slayer', 'Sparge Arm', 'Sight Glass', 'Bottom Drain with Skirt', 'Temperature Probe', 'Heating Element', 'Additional Heating Element', 'End Cap (closed fitting)', 'Open Fitting (hole)']);
-  assert.deepEqual(m.spotsOf('skirt'), [['bottom', 'Bottom Center']], 'a skirt drain: nothing to pick');
+  // the Drain (2026-11-30: "a DDLB that includes Bottom on Skirt"): Bottom on Skirt first, then every place
+  assert.deepEqual(m.spotsOf('skirt').map(([k]) => k), ['flc', 'bottom', 'fmlc', 'flr', 'fll', 'blc', 'blr', 'bll'], 'the Drain: only its 8 places, Center Low first');
+  assert.equal(m.PART_SPOT.skirt, 'flc', 'Center Low is the default');
+  assert.equal(m.interviewPot({ v1Heat: 'gasburner', v1Parts: { skirt: 'bottom' } }, 'v1').outlet, 'bottom', 'on its skirt');
+  assert.equal(m.interviewPot({ v1Heat: 'gasburner', v1Parts: { skirt: 'fllc' } }, 'v1').outlet, 'low', 'low on the side');
   // his Vessel Layout picture: the same 10 places on the Front and the Back; "Sight Glass left or Right only"
   // Left and Right as you face the vessel (2026-11-27: "Left as you face it"): every Left place on the left of the picture
   assert.deepEqual(m.LAYOUT_PLACES.map(([, w]) => w), ['High Left', 'High Right', 'Middle Left', 'Middle Right', 'Mid Low Left', 'Mid Low Center', 'Mid Low Right', 'Low Left', 'Low Center', 'Low Right']);
@@ -515,7 +519,8 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
     let w = m.interviewPot({ ...va, v1OutletValve: 'bfly', v1OutletValveQd: true, v1TangentialValve: 'none', v1TangentialValveQd: true }, 'v1');
     assert.equal(w.outletValve, 'bfly'); assert.ok(w.outletQd); assert.equal(w.tangentialValve, 'none'); assert.ok(w.tangentialQd);
     assert.equal(m.interviewPot({ ...va, v1OutletValve: '' }, 'v1').outletValve, 'none', 'Skip: no valve');
-    assert.equal(m.interviewPot({ ...va, automation: 'wired' }, 'v1').outletValve, 'mballElbow', 'not asked: the pot\'s own');
+    assert.equal(m.interviewPot({ ...va, automation: 'wired' }, 'v1').outletValve, 'none', 'not asked: no Manual Valve assumed');
+    assert.equal(m.interviewPot({ v1Heat: 'gasburner', v1Parts: { skirt: 'flc', tangential: 'flr' } }, 'v1').tangentialValve, 'none', 'no Manual Valve assumed');
     const sv = setupSave({ ...va, v1OutletValve: 'mball', v1OutletValveQd: true }, ctx()).brewDefaults; assert.equal(sv.v1OutletValve, 'mball'); assert.equal(sv.v1OutletValveQd, true);
     assert.equal(startAnswers({ ...ctx(), defaults: { v1OutletValveQd: true } }).v1OutletValveQd, true, 'the QD answer opens as saved'); }
   const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
@@ -624,8 +629,11 @@ console.log('setup interview: size boxes and Click to proceed ok');
 // the parts page has his IP words over it (no IP Placements page); Additional Heating Element and Open Fitting (hole) are parts; the
 // first element is placed under the Heat Tick Boxes, not in the parts
 { const p1 = SETUP_QUESTIONS.find(q => q.id === 'v1Parts');
-  assert.ok(!SETUP_QUESTIONS.some(q => /IpInfo$/.test(q.id))); assert.equal(p1.intro, PARTS_INTRO); assert.equal(p1.tickRow, 8);
-  assert.deepEqual(PARTS_ASKED('element').map(([k]) => k), ['tangential', 'steamSlayer', 'sparge', 'sight', 'skirt', 'probe', 'element2', 'endcap', 'openfit']);
+  assert.ok(!SETUP_QUESTIONS.some(q => /IpInfo$/.test(q.id))); assert.equal(p1.intro, PARTS_INTRO); assert.equal(p1.tickRow, 6);
+  // his Vessel # 1 picture (2026-11-30): his order, six to a row, Drain; his words over them; no line under the question
+  assert.deepEqual(PARTS_ASKED('element').map(([k]) => k), ['skirt', 'probe', 'tangential', 'sight', 'sparge', 'steamSlayer', 'endcap', 'openfit', 'element2']);
+  assert.equal(PARTS_ASKED('gasburner')[0][1], 'Drain'); assert.equal(headOf(p1, {}), 'Vessel # 1'); assert.ok(p1.noWhy);
+  assert.equal(PARTS_INTRO.paras.at(-1), 'Match your Physical Vessel:');
   const w = ivPot({ v1Heat: 'element', v1Parts: { element: 'bmlr', element2: 'bmll', openfit: 'fmll', endcap: 'bmlc' } }, 'v1');
   assert.equal(w.heater, 'backRight'); assert.equal(w.heater2, 'backLeft'); assert.equal(w.extras.fmll, 'TC 1.5'); assert.ok(!w.extraCaps.fmll && w.extraCaps.bmlc); }
 
@@ -787,3 +795,8 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(app, /if \(e\._ivCover\) e\.cover = e\._ivCover;/, 'the Cover picked in the interview stays');
   assert.match(app, /\['pumpTotal', `Number of Pumps/, 'on Default settings');
   console.log('setup interview: Manifold pumps ok'); }
+
+// 2026-11-30 (his picture with the line crossed out): no "Skip keeps Skynet's answer" line under the heat Tick Boxes
+{ assert.ok(SETUP_QUESTIONS.filter(q => /Heat$/.test(q.id)).every(q => q.noSkipLine), 'every How is it heated page');
+  assert.match(fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), /!q\.must && q\.start && !q\.noSkipLine \?/);
+  console.log('setup interview: no Skip line on the heat pages ok'); }
