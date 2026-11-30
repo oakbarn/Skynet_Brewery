@@ -291,7 +291,7 @@ export function vesselRows(n) {
   const of = a => `Vessel ${n} of ${vesselCountOf(a?.vesselCount) ?? n}`, D = (ctx, k) => ctx.defaults?.[v + k];
   const ok = (list, x) => list.some(([k]) => k === x) ? x : '';
   return [
-    { id: v + 'Heat', noSkipLine: true, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head: of,
+    { id: v + 'Heat', lbl: v + 'Label', noSkipLine: true, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head: of,
       ask: `How is Vessel ${n} heated?`, why: 'Tick the one that heats this vessel.', choices: MULTI_HEATS, place: { tick: 'element', parts: v + 'Parts', part: 'element' }, start: ctx => ok(MULTI_HEATS, D(ctx, 'Heat')) },
     { id: v + 'Use', step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head: of,
       ask: `What is Vessel ${n} used for?`, why: 'Tick what this vessel does on Brew Day.', choices: VESSEL_USES, start: ctx => ok(VESSEL_USES, D(ctx, 'Use')) },
@@ -366,7 +366,7 @@ const sideOfPlace = place => acrossOf(place) < 0.5 ? 'left' : 'right';
 export function interviewPot(a, v) {
   const units = a?.units === 'Metric' ? 'Metric' : 'US', size = a?.[v + 'Size'] || {}, p = { ...partsClean(a?.[v + 'Parts']) }, heat = a?.[v + 'Heat'], use = a?.[v + 'Use'];
   const typed = +size.diameter > 0 && +size.vheight > 0, sz = typed ? sizeIn(size, units) : POT_SAMPLE_SIZE[units];
-  const vtype = { mlt: 'Mash Tun', hlt: 'HLT' }[use] || 'Brew Kettle', label = { mlt: 'MLT', hlt: 'HLT', bk: 'BK', bkhlt: 'BK' }[use] || 'Vessel';
+  const vtype = { mlt: 'Mash Tun', hlt: 'HLT' }[use] || 'Brew Kettle', label = String(a?.[v + 'Label'] ?? '').trim() || { mlt: 'MLT', hlt: 'HLT', bk: 'BK', bkhlt: 'BK' }[use] || 'Vessel';      // the Label typed on its first page (2026-11-30)
   const simple = v === 'vessel' ? simplePot(a) : '', base = v === 'vessel' && SIMPLE_HEATS.includes(heat) && heat !== 'noheat' ? heat : '';
   if (simple) { for (const k of Object.keys(p)) delete p[k]; if (simple.startsWith('outletProbe')) p.probe = PART_SPOT.probe; }
   const probe = !p.probe ? 'none' : p.probe[0] === 'b' ? ({ 0: 'backLeft', 1: 'backRight' }[acrossOf(p.probe) < 0.4 ? 0 : acrossOf(p.probe) > 0.6 ? 1 : 2] || 'backCenter')
@@ -805,9 +805,14 @@ export const BUILD_HOWS = [['new', 'A new Schema (most common)'], ['add', 'Add t
 // the left to right order"); Vessel 1 on the left to start
 export const buildAllClean = (v, ctx, a) => { const all = buildTargets(a ?? ctx?.defaults), was = Array.isArray(v?.order) ? v.order.filter(t => all.includes(t)) : [];
   return { how: BUILD_HOWS.some(([k]) => k === v?.how) ? v.how : 'new', name: String(v?.name ?? '').trim() || String(ctx?.defaults?.breweryName ?? '').trim() || 'My Brewery',
-    order: [...new Set([...was, ...all])] }; };
+    order: [...new Set([...was, ...all])], mOrder: (m => [...new Set([...(Array.isArray(v?.mOrder) ? v.mOrder.filter(k => m.includes(k)) : []), ...m])])(manifoldItems(a ?? ctx?.defaults)) }; };
+// the Manifold Section of Save and Build (OakBarn Brewery, 2026-11-30, his picture: "Manifold Items: Use Labels"): the manifold items
+// left to right under the vessels, each by its Label; the pumps for now (p1, p2 ...)
+export const manifoldItems = a => PUMP_NUMS.filter(n => pumpTotalOf(a?.pumpTotal) >= n).map(n => `p${n}`);
+export const manifoldLabel = (a, k) => { const n = +k.slice(1); return String(pumpBoxOf(a, n).label ?? '').trim() || `${isSumpType(pumpTypeOf(a, n)) ? 'Sump' : 'Pump'} ${n}`; };
 // a vessel's words in the order list: Vessel 2 (HLT)
-export const targetLabel = (a, t) => { const use = a?.[t === 'vessel' ? 'vesselUse' : `${t}Use`], u = { bk: 'Boil Kettle', hlt: 'HLT', bkhlt: 'BK and HLT', mlt: 'Mash Tun' }[use];
+export const targetLabel = (a, t) => { const own = String(a?.[t + 'Label'] ?? '').trim(); if (own) return own;      // its Label (OakBarn Brewery, 2026-11-30: "Use The Label")
+  const use = a?.[t === 'vessel' ? 'vesselUse' : `${t}Use`], u = { bk: 'Boil Kettle', hlt: 'HLT', bkhlt: 'BK and HLT', mlt: 'Mash Tun' }[use];
   return `${t === 'vessel' ? 'Your vessel' : `Vessel ${t.slice(1)}`}${u ? ` (${u})` : ''}`; };
 // the Devices of the list not SAVED yet
 export const devicesLeft = a => { const o = devPortsClean(a?.devicePorts, a); return deviceList(a).filter(x => !o[x.id]); };
@@ -939,7 +944,7 @@ export const SETUP_QUESTIONS = [
   // place: the Internal Electric Element asks where it is on the vessel, under its Tick Box on the same page (OakBarn Brewery, 2026-11-28:
   // "Still missing where on vessel"); it is the element of the vessel's parts
   // no "Skip keeps Skynet's answer" line under the heat Tick Boxes (OakBarn Brewery, 2026-11-30, his picture with it crossed out)
-  { id: 'vesselHeat', noSkipLine: true, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when: { vesselCount: '1' }, place: { tick: 'element', parts: 'vesselParts', part: 'element' },
+  { id: 'vesselHeat', lbl: 'vesselLabel', noSkipLine: true, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when: { vesselCount: '1' }, place: { tick: 'element', parts: 'vesselParts', part: 'element' },
     ask: 'How is the vessel heated?', why: 'Tick the one that heats your vessel.',
     tickRow: 5, choices: VESSEL_HEATS, start: ctx => VESSEL_HEATS.some(([k]) => k === ctx.defaults?.vesselHeat) ? ctx.defaults.vesselHeat : '' },
   // one All in One: pick its picture (a Vessel Template), or Build it from parts
@@ -1171,6 +1176,7 @@ export function startAnswers(ctx, list = SETUP_QUESTIONS) {
   const a = {};
   for (const q of list) if (q.start) a[q.id] = q.start(ctx, a);
   for (const q of list) if (q.qd) a[q.id + 'Qd'] = !!ctx.defaults?.[q.id + 'Qd'];      // the QD Check Box beside a Manual Valve
+  for (const q of list) if (q.lbl) a[q.lbl] = String(ctx.defaults?.[q.lbl] ?? '');      // a vessel's Label (2026-11-30)
   for (const q of list) if (q.vol) { const l = ctx.defaults?.[q.vol + 'L']; a[q.vol + 'L'] = l ?? null; a[q.vol] = volShown(l, a.units); }      // a size beside the Tick Boxes
   return a;
 }
@@ -1281,6 +1287,7 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
     const v = a[q.id];
     if (!did(q.id)) continue;
     if (q.qd) brewDefaults[q.id + 'Qd'] = !!a[q.id + 'Qd'] && !!v;      // the QD Check Box beside a Manual Valve (only with a valve)
+    if (q.lbl) { const t = String(a[q.lbl] ?? '').trim(); if (t) brewDefaults[q.lbl] = t; else delete brewDefaults[q.lbl]; }      // a vessel's Label
     if (q.vol) { const l = a[q.vol + 'L']; if (+l > 0) brewDefaults[q.vol + 'L'] = Math.round(+l * 1000) / 1000; else delete brewDefaults[q.vol + 'L']; }      // a size, in liters
     if (q.save === 'defaults') {
       if (q.id === 'breweryName') { const t = String(v ?? '').trim(); if (t) brewDefaults.breweryName = t; else delete brewDefaults.breweryName; }

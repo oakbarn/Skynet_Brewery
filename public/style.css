@@ -2159,3 +2159,4 @@ dialog.setupSame > .setupBody > .setupProceed { margin-top: auto; }
 /* the Setup Interview's pump box (2026-11-30): laid out as Add Pump on the Build Tab; ⛔ on what is set on the Interface step */
 .setupDlg .ivDevBody { max-width: 680px; }
 .setupDlg .ivDevBody input:disabled[data-k^="_iv"] { cursor: not-allowed; --dne: 16px 16px; }      /* always the ⛔ here: set on the Interface step */
+.setupDlg .setupSection { margin: 14px 0 4px; font-size: 1.1em; }      /* Save and Build: Top Vessel Section, Manifold Section (2026-11-30) */

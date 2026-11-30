@@ -35,7 +35,7 @@ import { CAL_KINDS, CAL_TYPES, calSummary, pairsFrom, pairsText, pwmVolts } from
 import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, cloneName, cloneNumber, widgetTypeId, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe } from './recipeinterview.js';
-import { PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMP_COVER_PICKS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, BUILD_HOWS, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg } from './setupinterview.js';
+import { PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMP_COVER_PICKS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, BUILD_HOWS, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -7925,6 +7925,25 @@ async function buildBrewery(a, how) {
       for (const f of ['name', 'label', 'device', 'typeCode', 'hideName']) if (dv[f] !== undefined) e[f] = dv[f];
       placed.add(`${tg}_${BUILD_SPOT_DEV[k]}`); }
   }
+  // the Manifold Section (OakBarn Brewery, 2026-11-30, his Save and Build picture): the pumps in one row under the vessels, left to right
+  // in the order picked, each a Skynet pump (as saved on the list) or a Manual Pump
+  const mY = Math.max(60, ...Object.values(under).map(u => u.y + 200)), mOrder = how?.mOrder?.length ? how.mOrder : manifoldItems(a);
+  let mx = 40, mp = 0;
+  for (const key of mOrder) {
+    const n = +key.slice(1); if (!(pumpTotalOf(a.pumpTotal) >= n)) continue;
+    const ty = pumpTypeOf(a, n), dv = devs[`p${n}_pump`];
+    if (!isManualType(ty) && a.automation !== 'none') {
+      if (!dv) continue;
+      const e = clone(dv); e.workspace = tab; e.x = mx; e.y = mY; mx += (+e.w || 150) + 30;
+      useTabProfile(e); keepOnBuild(e); stackNew(e); draft.elements.push(e); placed.add(`p${n}_pump`); continue;
+    }
+    // a Manual pump (Pump Type Manual; every pump with No Automation): a Manual Pump Widget with its picture, Label, Cover and Overlay
+    const sump = isSumpType(ty), k = ivPumpModel(a, n), box = pumpBoxOf(a, n);
+    const e = { type: MANUAL_PUMP_TYPE, subtype: 'pump', label: manifoldLabel(a, key), workspace: tab, x: mx, y: mY, w: 150, h: 150, ipIn: 'left', ipOut: 'right',
+      ...(sump ? sumpPics(k) : { imageOff: pumpPic(k), cover: pumpCoverOf(a, n) }), imageOverlay: box.imageOverlay ?? newOverlay('pump'),
+      hideValue: true, tap: box.tap || 'toggle', onText: 'ON', offText: 'OFF', confirmation: true };
+    mx += 180; e.name = widgetSuggestion(e); autoNamed.add(e); keepOnBuild(e); stackNew(e); draft.elements.push(e); mp++;
+  }
   // the Devices with no IP on a vessel: on the Build Tab, as saved on the list
   for (const x of list) {
     const dv = devs[x.id]; if (!dv || placed.has(x.id)) continue;
@@ -7932,20 +7951,6 @@ async function buildBrewery(a, how) {
     const u = under[x.t] ??= { x: left, y: 60, n: 0 };
     const e = clone(dv); e.workspace = tab; e.x = u.x + u.n * ((+e.w || 150) + 30); e.y = u.y; u.n++;
     useTabProfile(e); keepOnBuild(e); stackNew(e); draft.elements.push(e); placed.add(x.id);
-  }
-  // the Manual pumps (Pump Type Manual, 2026-11-30; every pump with No Automation): Manual Pump Widgets with their picture and Cover,
-  // as Manual Pump on the Build Tab makes them, to the right of the vessels
-  let mp = 0;
-  for (const n of PUMP_NUMS) {
-    if (!(pumpTotalOf(a.pumpTotal) >= n)) continue;
-    const ty = pumpTypeOf(a, n); if (!isManualType(ty) && a.automation !== 'none') continue;
-    const sump = isSumpType(ty), k = ivPumpModel(a, n);
-    const word = sump ? 'Sump ' : 'Pump '; let i = 1; while (draft.elements.some(e => e.type === MANUAL_PUMP_TYPE && e.label === word + i)) i++;
-    const u = under.__pumps ??= { x: left, y: 60, n: 0 };
-    const e = { type: MANUAL_PUMP_TYPE, subtype: 'pump', label: word + i, workspace: tab, x: u.x + u.n * 180, y: u.y, w: 150, h: 150, ipIn: 'left', ipOut: 'right',
-      ...(sump ? sumpPics(k) : { imageOff: pumpPic(k), cover: pumpCoverOf(a, n) }), imageOverlay: pumpBoxOf(a, n).imageOverlay ?? newOverlay('pump'),
-      hideValue: true, tap: 'toggle', onText: 'ON', offText: 'OFF', confirmation: true };
-    u.n++; e.name = widgetSuggestion(e); autoNamed.add(e); keepOnBuild(e); stackNew(e); draft.elements.push(e); mp++;
   }
   renderTabs(); renderWs();
   toast(`Built on the 🔨 Build Tab: ${made.join(', ') || 'no vessels'}${placed.size ? ` and ${placed.size} Devices` : ''}${mp ? ` and ${mp} Manual Pumps` : ''}. Pipe them, then Save (or ✅ Finish Build ...).`, false, 12000);
@@ -17066,6 +17071,10 @@ async function setupInterview({ first = false } = {}) {
               onclick: () => { const c = copyVessel(a, f, vn); if (!Object.keys(c).length) return toast(`Vessel ${f} has no answers to copy yet`, true);
                 Object.assign(a, c); for (const id of Object.keys(c)) { skipped.delete(id); if (/(Heat|Use)$/.test(id)) ticked.set(id, c[id]); }
                 persist(); toast(`Vessel ${vn} is now a copy of Vessel ${f}. Change anything that differs, then Next ▶.`); draw(); } }, `⧉ Copy Vessel ${f}`)))); }
+        // the vessel's Label, on its first page (OakBarn Brewery, 2026-11-30: "Need to add Labels to vessels earlier"; "Use The Label"): its
+        // name on the Build Tab and in Save and Build's Top Vessel Section
+        if (q.lbl) body.append(h('p', { class: 'setupPlace setupLabel' }, h('label', {}, h('b', {}, 'Label: '), h('input', { type: 'text', maxlength: 40, style: 'width:16em',
+          placeholder: q.lbl === 'vesselLabel' ? 'Your vessel' : `Vessel ${vesselOfHeat(q.id)}`, title: 'The name of this vessel on the Build Tab, for example HLT or Kettle', value: a[q.lbl] ?? '', oninput: e => { a[q.lbl] = e.target.value; } }))));
         const ch = asTicks(q, ctx, a) ? tickChoices(q, ctx, a) : choicesOf(q, ctx, a);
         if (asTicks(q, ctx, a)) {
           // Tick Boxes (screen 3's method): a tick picks it but does not go on; Next ▶ (at the top and after Click to proceed) has the ⛔
@@ -17183,6 +17192,11 @@ async function setupInterview({ first = false } = {}) {
           // 🔨 Save and Build all (OakBarn Brewery, 2026-11-28: "Once all are SAVED we move them to the Build Tab"): a new Schema (most
           // common) or this one, then everything is built on the 🔨 Build Tab (buildBrewery)
           const v = a[q.id] = buildAllClean(a[q.id], ctx, a), left = devicesLeft(a), nDev = deviceList(a).length;
+          const buildOrder = (title, list, words) => [h('h4', { class: 'setupSection' }, title), h('p', {}, h('b', {}, 'Left to right on the Build Tab:')),
+            h('div', { class: 'setupOrder' }, ...list.map((t, i) => h('div', { class: 'setupOrderItem' },
+              h('button', { type: 'button', title: 'Move it one place to the left', ...(i ? {} : { disabled: true }), onclick: () => { [list[i - 1], list[i]] = [list[i], list[i - 1]]; draw(); } }, '◀'),
+              h('span', {}, `${i + 1}. ${words(t)}`),
+              h('button', { type: 'button', title: 'Move it one place to the right', ...(i < list.length - 1 ? {} : { disabled: true }), onclick: () => { [list[i + 1], list[i]] = [list[i], list[i + 1]]; draw(); } }, '▶'))))];
           const nameBox = h('input', { type: 'text', class: 'setupBuildName', value: v.name, title: 'The name of the new Schema', oninput: e => { v.name = e.target.value; } });
           const howTicks = h('div', { class: 'setupTicks' }, ...BUILD_HOWS.map(([k, words]) => h('label', { class: 'setupTick' },
             h('input', { type: 'radio', name: 'buildHow', value: k, ...(v.how === k ? { checked: true } : {}), onchange: () => { v.how = k; draw(); } }), ' ', words)));
@@ -17194,12 +17208,10 @@ async function setupInterview({ first = false } = {}) {
             try { await buildBrewery(a, v); } catch (err) { toast(err.message, true, 9000); }
           });
           body.append(howTicks, v.how === 'new' ? h('p', {}, h('label', {}, 'Name of the new Schema: ', nameBox)) : h('p', { class: 'muted' }, `Built on the 🔨 Build Tab of the Schema loaded now${S.schemas?.active?.name ? `: ${S.schemas.active.name}` : ''}.`),
-            // the vessels left to right, as they go on the Build Tab: ◀ and ▶ move one
-            h('p', {}, h('b', {}, 'Left to right on the Build Tab:')),
-            h('div', { class: 'setupOrder' }, ...v.order.map((t, i) => h('div', { class: 'setupOrderItem' },
-              h('button', { type: 'button', title: 'Move it one place to the left', ...(i ? {} : { disabled: true }), onclick: () => { [v.order[i - 1], v.order[i]] = [v.order[i], v.order[i - 1]]; draw(); } }, '◀'),
-              h('span', {}, `${i + 1}. ${targetLabel(a, t)}`),
-              h('button', { type: 'button', title: 'Move it one place to the right', ...(i < v.order.length - 1 ? {} : { disabled: true }), onclick: () => { [v.order[i + 1], v.order[i]] = [v.order[i], v.order[i + 1]]; draw(); } }, '▶')))),
+            // the Top Vessel Section and the Manifold Section (OakBarn Brewery, 2026-11-30, his picture), each left to right as it goes on
+            // the Build Tab, each by its Label: ◀ and ▶ move one
+            ...buildOrder('Top Vessel Section', v.order, t => targetLabel(a, t)),
+            ...(v.mOrder.length ? buildOrder('Manifold Section', v.mOrder, k => manifoldLabel(a, k)) : []),
             h('ul', {}, h('li', {}, `Vessels, built one at a time: ${buildTargets(a).length}`), ...(nDev ? [h('li', {}, `Devices: ${nDev - left.length} of ${nDev} SAVED on the Devices list`)] : []),
               ...(ifacesOf(a).length ? [h('li', {}, `Interfaces: ${ifacesOf(a).map(x => x.name).join(', ')}`)] : [])),
             ...(left.length ? [h('p', { class: 'setupBuiltNote' }, `⚠ ${left.length} Devices not SAVED yet: ⚙ Set them on the Devices list first.`)] : []),

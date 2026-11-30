@@ -109,7 +109,7 @@ assert.ok(shownQuestions({ ...a, pipedManifold: true }, ctx(), ALL).some(q => q.
 let out = setupSave({ ...a, units: 'US', elevation: 663, airport: 'kdfw', vesselCount: '1', allInOne: false, kettlePump: true, pipedManifold: true, yeastStarter: true, batch: 10 }, ctx({ defaults: { tabStyle: 'x' } }), ALL);
 assert.deepEqual(out.brewDefaults, { tabStyle: 'x', units: 'US', brewerType: 'allgrain', vesselCount: '1', allInOne: false, kettleOutlet: false, kettlePump: true, pipedManifold: true, defPipeSize: '0.5', defHoseSize: '0.5',
   yeastStarter: true, batchL: 37.854, mashProfile: 'skynet-single-batch', boilProfile: 'skynet-boil-60', brewerLevel: '3',
-  breweryBuild: { vesselCount: 1, allInOne: false, kettleOutlet: false, kettlePump: true, pipedManifold: true, defPipeSize: '0.5', defHoseSize: '0.5', brewerLevel: '3' }, buildAll: { how: 'new', name: 'My Brewery', order: ['vessel'] }, setupDone: true });
+  breweryBuild: { vesselCount: 1, allInOne: false, kettleOutlet: false, kettlePump: true, pipedManifold: true, defPipeSize: '0.5', defHoseSize: '0.5', brewerLevel: '3' }, buildAll: { how: 'new', name: 'My Brewery', order: ['vessel'], mOrder: [] }, setupDone: true });
 assert.ok(!('_brewery' in out.brewDefaults));
 assert.equal(setupSave({ ...a, brewerType: 'allgrainmill' }, ctx()).brewDefaults.brewerType, 'allgrainmill');
 assert.equal(setupSave({ ...a, units: 'Metric', batch: '20' }, ctx()).brewDefaults.batchL, 20);
@@ -741,7 +741,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.deepEqual(S.buildTargets(a), ['v1', 'v2', 'v3']);
   assert.deepEqual(S.buildTargets({ vesselCount: '1' }), ['vessel']);
   assert.deepEqual(S.buildTargets({}), []);
-  assert.deepEqual(S.buildAllClean(undefined, ctx(), a), { how: 'new', name: 'My Brewery', order: ['v1', 'v2', 'v3'] }, 'a new Schema is the default, Vessel 1 on the left');
+  assert.deepEqual(S.buildAllClean(undefined, ctx(), a), { how: 'new', name: 'My Brewery', order: ['v1', 'v2', 'v3'], mOrder: [] }, 'a new Schema is the default, Vessel 1 on the left');
   assert.deepEqual(S.buildAllClean({ how: 'add', order: ['v3', 'v9', 'v1'] }, ctx(), a).order, ['v3', 'v1', 'v2'], 'the order kept, gone vessels dropped, new ones added on the right');
   assert.equal(S.buildAllClean({ how: 'x' }, ctx({ defaults: { breweryName: 'Oak' } }), a).name, 'Oak');
   assert.equal(S.targetLabel(a, 'v2'), 'Vessel 2 (HLT)');
@@ -843,3 +843,17 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(app, /if \(ty === 'pwm' \|\| ty === 'analog'\) e\.pwm = 'pwm';/, 'Proportional pumps get Speed Control');
   assert.match(app, /MANUAL_PUMP_TYPE/, 'Manual pumps built as Manual Pump widgets');
   console.log('setup interview: Pump Type ok'); }
+// Save and Build (2026-11-30, his picture): a Label for each vessel on its first page; the Top Vessel Section and the Manifold Section by Label
+{ const m = await import('../public/setupinterview.js'), c = ctx();
+  assert.equal(m.SETUP_QUESTIONS.find(q => q.id === 'v2Heat').lbl, 'v2Label'); assert.equal(m.SETUP_QUESTIONS.find(q => q.id === 'vesselHeat').lbl, 'vesselLabel');
+  const a = { ...m.startAnswers(c), vesselCount: '2', v1Label: ' HLT 15 ', pumpTotal: '2', p1Type: 'sump', p2Box: { label: 'Wort' } };
+  assert.equal(m.targetLabel(a, 'v1'), 'HLT 15'); assert.equal(m.targetLabel(a, 'v2'), 'Vessel 2', 'no Label: as before');
+  assert.equal(m.interviewPot(a, 'v1').label, 'HLT 15', 'its name on the Build Tab');
+  assert.deepEqual([m.manifoldLabel(a, 'p1'), m.manifoldLabel(a, 'p2')], ['Sump 1', 'Wort']);
+  assert.deepEqual(m.buildAllClean({ mOrder: ['p2', 'p9'] }, c, a).mOrder, ['p2', 'p1'], 'the order kept, gone items dropped, new ones on the right');
+  assert.equal(m.setupSave(a, c, undefined, new Set(['v1Heat']), true).brewDefaults.v1Label, 'HLT 15');
+  assert.deepEqual(m.copyVessel({ v1Label: 'HLT', v1Use: 'hlt' }, 1, 2), { v2Use: 'hlt' }, 'a copy keeps its own Label');
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /buildOrder\('Top Vessel Section'/); assert.match(app, /buildOrder\('Manifold Section'/);
+  console.log('setup interview: Save and Build sections ok'); }
+
