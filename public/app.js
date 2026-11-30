@@ -9146,8 +9146,9 @@ function ivVesselFields(w) {
   const two = (...fs) => { const l = fs.filter(Boolean); if (!l.length) return []; if (l.length === 1) return [l[0]]; const [a, ...more] = l, g = [...a]; while (g.length < 6) g.push(g.length === 3 ? null : false); g[6] = { ...(a[6] || {}), with: more.length === 1 ? more[0] : more }; return [g]; };
   const off = (k, t, tip) => [k, t, 'text', null, false, false, { disabled: true, tip }];
   const xs = []; for (let i = 0; i < POT_EXTRA_ROWS; i++) { if (i && !w['xp' + (i - 1)]) break;
-    xs.push(['xp' + i, `14. Additional IP${i ? ` ${i + 1}` : ''}`, 'sel', [['', 'None'], ...free], true],
-      ...(w['xp' + i] ? two(['xt' + i, '14a. IP Type', 'sel', POT_IP_TYPES.filter(([k]) => k)], ['xc' + i, '14b. Open or Closed', 'sel', POT_IP_END]) : [])); }
+    // 14a. IP Label: the Additional IP's own Label (OakBarn Brewery, 2026-11-30: "14a. was not a duplicate label but the label for any additional IP")
+    xs.push(['xp' + i, `14. Additional IP${i ? ` ${i + 1}` : ''}`, 'sel', [['', 'None'], ...free], true], ['xl' + i, '14a. IP Label', 'text', null, false, false, { tip: 'Its own Label, shown on the Build Tab. Blank: where it is on the vessel.' }],
+      ...(w['xp' + i] ? two(['xt' + i, '14b. IP Type', 'sel', POT_IP_TYPES.filter(([k]) => k)], ['xc' + i, '14c. Open or Closed', 'sel', POT_IP_END]) : [])); }
   return [...two([...off('_ivUnits', 'Units', 'The Units picked on the first step of the Setup Interview.').slice(0, 6), { ...off('_ivUnits', 'Units', 'The Units picked on the first step of the Setup Interview.')[6], pairCls: 'ivSizeRow' }], ['vheight', '1. Height', 'num', null, false, false, { tip: 'Inside, from the bottom to the top.' }],
       ['diameter', '2. Diameter', 'num', null, false, false, { tip: 'Inside, across the vessel.' }]),
     ['label', 'Label', 'text', null, false, false, { tip: 'Shown on the Tab, for example HLT. Never blank.' }],
@@ -9174,9 +9175,10 @@ function ivVesselFields(w) {
 }
 // the Additional IP rows into w.extras { place: IP Type }
 function potExtrasRead(w) {
-  const x = {}, c = {}; for (let i = 0; i < POT_EXTRA_ROWS; i++) if (w['xp' + i]) { x[w['xp' + i]] = w['xt' + i] || 'TC 1.5'; if (w['xc' + i] === 'cap') c[w['xp' + i]] = true; }
+  const x = {}, c = {}, l = {}; for (let i = 0; i < POT_EXTRA_ROWS; i++) if (w['xp' + i]) { x[w['xp' + i]] = w['xt' + i] || 'TC 1.5'; if (w['xc' + i] === 'cap') c[w['xp' + i]] = true; const t = String(w['xl' + i] ?? '').trim(); if (t) l[w['xp' + i]] = t; }
   const free = new Set(potFreePlaces(w).map(([k]) => k)); w.extras = Object.fromEntries(Object.entries(x).filter(([k]) => free.has(k)));
   w.extraCaps = Object.fromEntries(Object.entries(c).filter(([k]) => free.has(k)));      // closed with an End Cap
+  const ln = Object.fromEntries(Object.entries(l).filter(([k]) => free.has(k))); if (Object.keys(ln).length) w.extraNames = ln; else delete w.extraNames;      // its IP Label (the Setup Interview's vessel box)
 }
 // the old builder's answers (the BruControl Import's Vessels step) as the Stainless Pot's
 function potFromVb(v) {
@@ -17179,7 +17181,7 @@ async function setupInterview({ first = false } = {}) {
           const v = q.vessel, base = interviewPot(a, v, false), w0 = interviewPot(a, v), sz = a[v + 'Size'] && typeof a[v + 'Size'] === 'object' ? a[v + 'Size'] : {};
           const work = { ...w0, units: a.units === 'Metric' ? 'Metric' : 'US', vheight: sz.vheight ?? '', diameter: sz.diameter ?? '', label: String(a[v + 'Label'] ?? '').trim() || w0.label,
             probeType: w0.probeType || tempKinds()[0]?.[1] || '', _ivTab: 'New Schema', _ivUnits: a.units === 'Metric' ? 'Metric (liters, cm)' : 'US (gallons, inches)' };
-          Object.entries(w0.extras || {}).slice(0, POT_EXTRA_ROWS).forEach(([k, t], i) => Object.assign(work, { ['xp' + i]: k, ['xt' + i]: t, ['xc' + i]: w0.extraCaps?.[k] ? 'cap' : 'open' }));
+          Object.entries(w0.extras || {}).slice(0, POT_EXTRA_ROWS).forEach(([k, t], i) => Object.assign(work, { ['xp' + i]: k, ['xt' + i]: t, ['xc' + i]: w0.extraCaps?.[k] ? 'cap' : 'open', ['xl' + i]: w0.extraNames?.[k] || '' }));
           // 4d. Process follows the General Type (its list redrawn when the General Type changes)
           const proc = () => { const l = vesselProcesses(work.vtype); if (!l.includes(work.process) && (work.process || l.length)) { work.process = l[0] || ''; if (box.isConnected) { box._rebuild?.(); a[v + 'Box'] = vesselBoxDiff(work, base) || ''; } } };
           const box = h('div', { class: 'ivDevBody ivVesselBox' }), keep = () => {

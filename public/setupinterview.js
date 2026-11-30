@@ -379,7 +379,7 @@ export const vesselProcesses = vtype => VESSEL_PROCESS[vtype] ? [1, 2, 3, 4].map
 export const VESSEL_BOX_KEYS = ['vtype', 'process', 'outlet', 'outletValve', 'falseBottom', 'tempKind', 'probeType', 'tempMount', 'probe', 'tangential', 'tangentialValve',
   'sight', 'volSensor', 'float1', 'float1Ht', 'float1Nc', 'float2', 'float2Ht', 'float2Nc', 'heat', 'heater', 'heaterHt', 'heater2', 'heater2Ht', 'gas', 'igniter',
   'sparge', 'spargeShut', 'spargeTee', 'steam', 'steamReducer', 'herms', 'hermsMat', 'hermsIn'];
-const VESSEL_BOX_MAPS = ['extras', 'extraCaps'];
+const VESSEL_BOX_MAPS = ['extras', 'extraCaps', 'extraNames'];
 // a vessel's box as kept: only its known boxes, plain values (null: nothing changed)
 export function vesselBoxClean(v) {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return null;

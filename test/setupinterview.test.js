@@ -885,3 +885,10 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.equal(m.interviewPot({ ...a, v1Box: { process: 'skn_HLT_Temp_3' } }, 'v1').process, 'skn_HLT_Temp_3');
   assert.equal(m.interviewPot({ ...a, v1Box: { process: 'skn_HLT_Temp_3' }, v1Use: 'mlt' }, 'v1').process, 'skn_Mash_Temp_1', 'a new General Type: its own first one');
   console.log('setup interview: vessel box Process ok'); }
+// 14a. IP Label: an Additional IP's own Label (OakBarn Brewery, 2026-11-30)
+{ const m = await import('../public/setupinterview.js'), vp = await import('../public/vesselpot.js');
+  const a = { ...startAnswers(ctx()), vesselCount: '2', v1Heat: 'element', v1Use: 'bk', v1Parts: { probe: 'fmlc' } };
+  const w = m.interviewPot({ ...a, v1Box: { extras: { fll: 'TC 1.5' }, extraNames: { fll: 'Whirlpool In' } } }, 'v1');
+  assert.ok(vp.potSpots(w).some(p => p.part === 'extra' && p.name === 'Whirlpool In'));
+  assert.ok(vp.potSpots({ ...w, extraNames: {} }).some(p => p.part === 'extra' && p.name !== 'Whirlpool In'), 'blank: where it is');
+  console.log('setup interview: IP Label ok'); }
