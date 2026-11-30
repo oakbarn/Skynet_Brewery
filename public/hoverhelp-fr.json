@@ -1999,5 +1999,8 @@
  "Shown on the Tab, for example HLT. Never blank.": "Affiché sur l’onglet, par exemple HLT. Jamais vide.",
  "It goes 1 in off the bottom.": "Il se place à 1 po du fond.",
  "The vessel goes on a Tab of the new Schema made at the end of the Setup Interview.": "La cuve va sur un onglet du nouveau Schéma créé à la fin de l’entrevue de configuration.",
- "The Process that uses this temperature, from the General Type.": "Le Process qui utilise cette température, selon le Type général."
+ "The Process that uses this temperature, from the General Type.": "Le Process qui utilise cette température, selon le Type général.",
+ "Inside, from the bottom to the top.": "À l’intérieur, du fond jusqu’en haut.",
+ "Inside, across the vessel.": "À l’intérieur, d’un bord à l’autre de la cuve.",
+ "The Units picked on the first step of the Setup Interview.": "Les unités choisies à la première étape de l’entrevue de configuration."
 }

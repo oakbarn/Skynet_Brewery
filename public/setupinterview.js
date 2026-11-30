@@ -370,11 +370,16 @@ export const POT_LOOKS = [['Built', '{0}: as Built', 'This is how the vessel wil
 export const POT_SAMPLE_SIZE = { US: { diameter: 16, vheight: 18 }, Metric: { diameter: 40, vheight: 45 } };
 const acrossOf = place => LAYOUT_PLACES.find(([k]) => k === String(place).slice(1))?.[2] ?? 0.5;
 const sideOfPlace = place => acrossOf(place) < 0.5 ? 'left' : 'right';
+// 4d. Process on the vessel box: the Process that uses the vessel's temperature, from its General Type, 1 to 4 of each (OakBarn Brewery,
+// 2026-11-30: "Based on General Type above BK, MLT, HLT"; "we are going to have extra skn_Boil_Temp_n, skn_Mash_Temp_n and skn_HLT_Temp_n,
+// n from 1 to 4, all Process")
+export const VESSEL_PROCESS = { 'Brew Kettle': 'skn_Boil_Temp', 'Mash Tun': 'skn_Mash_Temp', HLT: 'skn_HLT_Temp' };
+export const vesselProcesses = vtype => VESSEL_PROCESS[vtype] ? [1, 2, 3, 4].map(n => `${VESSEL_PROCESS[vtype]}_${n}`) : [];
 // the boxes of a vessel's box that are kept (what was changed from the answers before it): the parts, never its size or Label
-export const VESSEL_BOX_KEYS = ['vtype', 'outlet', 'outletValve', 'falseBottom', 'tempKind', 'probeType', 'tempMount', 'probe', 'tangential', 'tangentialValve',
+export const VESSEL_BOX_KEYS = ['vtype', 'process', 'outlet', 'outletValve', 'falseBottom', 'tempKind', 'probeType', 'tempMount', 'probe', 'tangential', 'tangentialValve',
   'sight', 'volSensor', 'float1', 'float1Ht', 'float1Nc', 'float2', 'float2Ht', 'float2Nc', 'heat', 'heater', 'heaterHt', 'heater2', 'heater2Ht', 'gas', 'igniter',
   'sparge', 'spargeShut', 'spargeTee', 'steam', 'steamReducer', 'herms', 'hermsMat', 'hermsIn'];
-const VESSEL_BOX_MAPS = ['extras', 'extraCaps', 'extraNames'];
+const VESSEL_BOX_MAPS = ['extras', 'extraCaps'];
 // a vessel's box as kept: only its known boxes, plain values (null: nothing changed)
 export function vesselBoxClean(v) {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
@@ -409,6 +414,7 @@ export function interviewPot(a, v, box = true) {
   // what was changed on the vessel's box (its Height, Diameter and Label are its Size and Label answers); the Manual Valve pages after
   // it still set the valves
   const bx = box ? vesselBoxClean(a?.[v + 'Box']) : null; if (bx) Object.assign(w, bx);
+  { const l = vesselProcesses(w.vtype); if (!l.includes(w.process)) w.process = l[0] || ''; }      // 4d. Process: one of its General Type's
   // the Manual Valves picked on the Plan (VALVE_ROWS): '' (Skipped: no valve, or a Motorized one) leaves the opening open; not asked
   // leaves it open too; a QD on the valve's end
   // (asked only on the Plan, New to IoT Arduino and Know IoT Brewery not Wired)

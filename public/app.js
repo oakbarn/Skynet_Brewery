@@ -35,7 +35,7 @@ import { CAL_KINDS, CAL_TYPES, calSummary, pairsFrom, pairsText, pwmVolts } from
 import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, cloneName, cloneNumber, widgetTypeId, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe } from './recipeinterview.js';
-import { PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMP_COVER_PICKS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, BUILD_HOWS, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff } from './setupinterview.js';
+import { PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMP_COVER_PICKS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, BUILD_HOWS, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -9139,46 +9139,44 @@ function potFields(w) {
     ['fctl', '12. Fermentor Control: Heat and Cooling held by one Setpoint (needs an Electronic Temperature probe)', 'sel', VB_FERM],
     ['_px', '13. Additional IPs: any place of the Vessel Layout no part above has taken, each with its IP Type.', 'note'], ...xs];
 }
-// the Setup Interview's vessel box (OakBarn Brewery, 2026-11-30, his Setup Interview 3.5 picture): Build a Vessel's boxes, two to a row,
-// numbered as on his picture; the Tab is the New Schema's (⛔, "Tab goes on New Schema and Do Not Enter"); 4d. Process (⛔ for now) follows
-// the General Type
-const IV_PROCESS = { 'Brew Kettle': 'Boil_Temp_1', 'Mash Tun': 'Mash_Temp_1', HLT: 'HLT_Temp_1' };
+// the Setup Interview's vessel box (OakBarn Brewery, 2026-11-30, his corrected Setup Interview 3.5 picture): Build a Vessel's boxes, two to a
+// row, numbered as on his picture; Units and the Tab show ⛔ (the Tab is the New Schema's: "Tab goes on New Schema and Do Not Enter")
 function ivVesselFields(w) {
   const u = w.units === 'Metric' ? 'cm' : 'inches', on = k => w[k] && w[k] !== 'none', free = potFreePlaces(w), el = w.tempKind === 'electronic';
   const two = (...fs) => { const l = fs.filter(Boolean); if (!l.length) return []; if (l.length === 1) return [l[0]]; const [a, ...more] = l, g = [...a]; while (g.length < 6) g.push(g.length === 3 ? null : false); g[6] = { ...(a[6] || {}), with: more.length === 1 ? more[0] : more }; return [g]; };
   const off = (k, t, tip) => [k, t, 'text', null, false, false, { disabled: true, tip }];
-  const xs = []; for (let i = 0; i < POT_EXTRA_ROWS; i++) { if (i && !w['xp' + (i - 1)]) break; const n = POT_EXTRA_ROWS > 1 && i ? ` ${i + 1}` : '';
-    xs.push(...two(['xp' + i, `14. Additional IP${n}`, 'sel', [['', '(none)'], ...free], true], w['xp' + i] ? ['xl' + i, '14a. Label', 'text'] : null),
-      ...(w['xp' + i] ? two(['xt' + i, '14b. IP Type', 'sel', POT_IP_TYPES.filter(([k]) => k)], ['xc' + i, '14c. Open or Closed', 'sel', POT_IP_END]) : [])); }
-  return [...two(['vheight', `Height (${u})`, 'num'], ['diameter', `Diameter (${u})`, 'num']),
+  const xs = []; for (let i = 0; i < POT_EXTRA_ROWS; i++) { if (i && !w['xp' + (i - 1)]) break;
+    xs.push(['xp' + i, `14. Additional IP${i ? ` ${i + 1}` : ''}`, 'sel', [['', 'None'], ...free], true],
+      ...(w['xp' + i] ? two(['xt' + i, '14a. IP Type', 'sel', POT_IP_TYPES.filter(([k]) => k)], ['xc' + i, '14b. Open or Closed', 'sel', POT_IP_END]) : [])); }
+  return [...two([...off('_ivUnits', 'Units', 'The Units picked on the first step of the Setup Interview.').slice(0, 6), { ...off('_ivUnits', 'Units', 'The Units picked on the first step of the Setup Interview.')[6], pairCls: 'ivSizeRow' }], ['vheight', '1. Height', 'num', null, false, false, { tip: 'Inside, from the bottom to the top.' }],
+      ['diameter', '2. Diameter', 'num', null, false, false, { tip: 'Inside, across the vessel.' }]),
     ['label', 'Label', 'text', null, false, false, { tip: 'Shown on the Tab, for example HLT. Never blank.' }],
     ...two(['vtype', 'General Type', 'vlist', 'vbTypes', true], off('_ivTab', 'Tab It Goes On', 'The vessel goes on a Tab of the new Schema made at the end of the Setup Interview.')),
-    ...two(['outlet', '3. Outlet', 'sel', POT_OUTLET, true], on('outlet') ? ['outletValve', '3a. Outlet Valve', 'sel', POT_VALVES] : null),
-    ...(potIsMash(w) ? [['falseBottom', `3b. False Bottom: Height above the Bottom (${u}; blank: none)`, 'num']] : []),
-    ...two(['tempKind', '4. Temperature', 'sel', POT_TEMP, true], el ? ['probeType', '4a. Probe Type', 'sel', tempKinds().map(([, l]) => [l, l])] : null),
-    ...(w.tempKind !== 'none' ? two(['tempMount', `4${el ? 'b' : 'a'}. Thermowell or Direct`, 'sel', POT_TEMP_MOUNT], ['probe', `4${el ? 'c' : 'b'}. Where It Is`, 'sel', POT_PROBE.filter(([k]) => k !== 'none')]) : []),
-    ...(el ? [off('_ivProc', '4d. Process', 'The Process that uses this temperature, from the General Type.')] : []),
-    ...two(['tangential', '5. Tangential Inlet', 'sel', POT_TANGENTIAL, true], on('tangential') ? ['tangentialValve', '5a. Inlet Valve', 'sel', POT_VALVES] : null),
+    ...two(['outlet', '3. Outlet', 'sel', POT_OUTLET, true], on('outlet') ? ['outletValve', '3A. Outlet Valve', 'sel', POT_VALVES] : null),
+    ...(potIsMash(w) ? [['falseBottom', `3B. False Bottom: Height above the Bottom (${u}; blank: none)`, 'num']] : []),
+    ...two(['tempKind', '4. Temperature', 'sel', POT_TEMP, true], el ? ['probeType', '4A. Probe Type', 'sel', tempKinds().map(([, l]) => [l, l])] : null),
+    ...(w.tempKind !== 'none' ? two(['tempMount', `4${el ? 'B' : 'A'}. Thermowell`, 'sel', POT_TEMP_MOUNT], ['probe', `4${el ? 'C' : 'B'}. Where It Is`, 'sel', POT_PROBE.filter(([k]) => k !== 'none')]) : []),
+    ...(el ? [['process', '4d. Process', 'sel', vesselProcesses(w.vtype).length ? vesselProcesses(w.vtype).map(x => [x, x]) : [['', 'None']], false, false, { tip: 'The Process that uses this temperature, from the General Type.' }]] : []),
+    ...two(['tangential', '5. Tangential Inlet', 'sel', POT_TANGENTIAL, true], on('tangential') ? ['tangentialValve', '5A. Inlet Valve', 'sel', POT_VALVES] : null),
     ...two(['sight', '6. Sight Gauge', 'sel', POT_SIGHT, false, false, { tip: 'Its Bottom IP 1 in off the bottom, its Top IP directly above, 1 in off the top.' }],
       ['volSensor', '7. Volume Pressure Sensor', 'sel', POT_VOLSENSOR, false, false, { tip: 'It goes 1 in off the bottom.' }]),
     ...two(['float1', '8. Float/Level 1', 'sel', POT_FLOAT_LOC, true], ['float2', '9. Float/Level 2', 'sel', POT_FLOAT_LOC, true]),
-    ...[1, 2].flatMap(n => on('float' + n) ? two([`float${n}Ht`, `${n + 7}a. Float/Level ${n}: Height (${u})`, 'num'], [`float${n}Nc`, `${n + 7}b. Open or Closed`, 'sel', POT_FLOAT_NC]) : []),
+    ...[1, 2].flatMap(n => on('float' + n) ? two([`float${n}Ht`, `${n + 7}A. Float/Level ${n}: Height (${u})`, 'num'], [`float${n}Nc`, `${n + 7}B. Open or Closed`, 'sel', POT_FLOAT_NC]) : []),
     ...two(['heat', '10. How Heated', 'sel', POT_HEAT, true], ['sparge', '11. Sparge Return', 'sel', POT_SPARGE, true]),
-    ...(w.heat === 'element' ? [...two(['heater', '10a. Heater 1', 'sel', POT_HEATER, true], on('heater') ? ['heaterHt', `Height (${u})`, 'num'] : null),
-      ...(on('heater') ? two(['heater2', '10b. Heater 2', 'sel', POT_HEATER, true], on('heater2') ? ['heater2Ht', `Height (${u})`, 'num'] : null) : [])] : []),
-    ...(w.heat === 'gas' ? [['_gas', POT_GAS_WARNING, 'warn'], ...two(['gas', '10a. Gas', 'sel', POT_GAS], ['igniter', '10b. Igniter', 'sel', POT_IGNITER])] : []),
-    ...(on('sparge') ? two(['spargeShut', '11a. Sparge Return Inlet Shutoff', 'sel', POT_SPARGE_SHUT], ['spargeTee', '11b. Tee with Temperature Probe', 'sel', POT_SPARGE_TEE]) : []),
+    ...(w.heat === 'element' ? [...two(['heater', '10A. Heater 1', 'sel', POT_HEATER, true], on('heater') ? ['heaterHt', `Height (${u})`, 'num'] : null),
+      ...(on('heater') ? two(['heater2', '10B. Heater 2', 'sel', POT_HEATER, true], on('heater2') ? ['heater2Ht', `Height (${u})`, 'num'] : null) : [])] : []),
+    ...(w.heat === 'gas' ? [['_gas', POT_GAS_WARNING, 'warn'], ...two(['gas', '10A. Gas', 'sel', POT_GAS], ['igniter', '10B. Igniter', 'sel', POT_IGNITER])] : []),
+    ...(on('sparge') ? two(['spargeShut', '11A. Sparge Return Inlet Shutoff', 'sel', POT_SPARGE_SHUT], ['spargeTee', '11B. Tee with Temperature Probe', 'sel', POT_SPARGE_TEE]) : []),
     ...two(['steam', '12. Steam Slayer', 'sel', POT_STEAM, true], ['herms', '13. HERMS Coil (Immersion)', 'sel', POT_HERMS, true]),
-    ...(on('steam') ? [['steamReducer', '12a. Reducer', 'sel', POT_REDUCER]] : []),
-    ...(on('herms') ? two(['hermsMat', '13a. HERMS Coil: its metal', 'sel', POT_HERMS_MAT], w.herms[0] === w.herms[1] ? ['hermsIn', '13b. HERMS Coil: the Inlet', 'sel', POT_HERMS_IN] : null) : []),
+    ...(on('steam') ? [['steamReducer', '12A. Reducer', 'sel', POT_REDUCER]] : []),
+    ...(on('herms') ? two(['hermsMat', '13A. HERMS Coil: its metal', 'sel', POT_HERMS_MAT], w.herms[0] === w.herms[1] ? ['hermsIn', '13B. HERMS Coil: the Inlet', 'sel', POT_HERMS_IN] : null) : []),
     ...xs];
 }
 // the Additional IP rows into w.extras { place: IP Type }
 function potExtrasRead(w) {
-  const x = {}, c = {}, l = {}; for (let i = 0; i < POT_EXTRA_ROWS; i++) if (w['xp' + i]) { x[w['xp' + i]] = w['xt' + i] || 'TC 1.5'; if (w['xc' + i] === 'cap') c[w['xp' + i]] = true; const t = String(w['xl' + i] ?? '').trim(); if (t) l[w['xp' + i]] = t; }
+  const x = {}, c = {}; for (let i = 0; i < POT_EXTRA_ROWS; i++) if (w['xp' + i]) { x[w['xp' + i]] = w['xt' + i] || 'TC 1.5'; if (w['xc' + i] === 'cap') c[w['xp' + i]] = true; }
   const free = new Set(potFreePlaces(w).map(([k]) => k)); w.extras = Object.fromEntries(Object.entries(x).filter(([k]) => free.has(k)));
   w.extraCaps = Object.fromEntries(Object.entries(c).filter(([k]) => free.has(k)));      // closed with an End Cap
-  const ln = Object.fromEntries(Object.entries(l).filter(([k]) => free.has(k))); if (Object.keys(ln).length) w.extraNames = ln; else delete w.extraNames;      // its Label (the Setup Interview's vessel box)
 }
 // the old builder's answers (the BruControl Import's Vessels step) as the Stainless Pot's
 function potFromVb(v) {
@@ -17180,9 +17178,10 @@ async function setupInterview({ first = false } = {}) {
           // Diameter are the Size page's, its Label the Label typed on its first page
           const v = q.vessel, base = interviewPot(a, v, false), w0 = interviewPot(a, v), sz = a[v + 'Size'] && typeof a[v + 'Size'] === 'object' ? a[v + 'Size'] : {};
           const work = { ...w0, units: a.units === 'Metric' ? 'Metric' : 'US', vheight: sz.vheight ?? '', diameter: sz.diameter ?? '', label: String(a[v + 'Label'] ?? '').trim() || w0.label,
-            probeType: w0.probeType || tempKinds()[0]?.[1] || '', _ivTab: 'New Schema' };
-          Object.entries(w0.extras || {}).slice(0, POT_EXTRA_ROWS).forEach(([k, t], i) => Object.assign(work, { ['xp' + i]: k, ['xt' + i]: t, ['xc' + i]: w0.extraCaps?.[k] ? 'cap' : 'open', ['xl' + i]: w0.extraNames?.[k] || '' }));
-          const proc = () => { work._ivProc = IV_PROCESS[work.vtype] || '(none)'; const i = box.querySelector('[data-k="_ivProc"]'); if (i) i.value = work._ivProc; };
+            probeType: w0.probeType || tempKinds()[0]?.[1] || '', _ivTab: 'New Schema', _ivUnits: a.units === 'Metric' ? 'Metric (liters, cm)' : 'US (gallons, inches)' };
+          Object.entries(w0.extras || {}).slice(0, POT_EXTRA_ROWS).forEach(([k, t], i) => Object.assign(work, { ['xp' + i]: k, ['xt' + i]: t, ['xc' + i]: w0.extraCaps?.[k] ? 'cap' : 'open' }));
+          // 4d. Process follows the General Type (its list redrawn when the General Type changes)
+          const proc = () => { const l = vesselProcesses(work.vtype); if (!l.includes(work.process) && (work.process || l.length)) { work.process = l[0] || ''; if (box.isConnected) { box._rebuild?.(); a[v + 'Box'] = vesselBoxDiff(work, base) || ''; } } };
           const box = h('div', { class: 'ivDevBody ivVesselBox' }), keep = () => {
             try { readFields(work, box); potExtrasRead(work); } catch { }
             a[v + 'Box'] = vesselBoxDiff(work, base) || '';

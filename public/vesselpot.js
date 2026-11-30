@@ -148,7 +148,7 @@ export function potSpots(w) {
     if (!std) continue;
     const [side, place] = [key[0], key.slice(1)], p = POT_PLACES.find(([k]) => k === place); if (!p || !POT_SIDES.some(([s]) => s === side)) continue;
     const across = side === 'b' ? 0.25 + p[2] * 0.5 : p[2] === 0 || p[2] === 1 ? nearWall(w, p[2] ? 'right' : 'left') : p[2];
-    add('x' + key, w.extraNames?.[key] || `${POT_SIDES.find(([s]) => s === side)[1]} ${p[1]}`, 'extra', at(w, across, heightOf(w, p[3])), { back: side === 'b', std });
+    add('x' + key, `${POT_SIDES.find(([s]) => s === side)[1]} ${p[1]}`, 'extra', at(w, across, heightOf(w, p[3])), { back: side === 'b', std });
   }
   return out;
 }

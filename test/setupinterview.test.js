@@ -876,3 +876,12 @@ console.log('setup interview: size boxes and Click to proceed ok');
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(app, /q\.kind === 'vesselbox'\) \{/); assert.match(app, /_ivTab: 'New Schema'/);
   console.log('setup interview: vessel box ok'); }
+// 4d. Process: from the General Type, 1 to 4 of each (OakBarn Brewery, 2026-11-30)
+{ const m = await import('../public/setupinterview.js');
+  assert.deepEqual(m.vesselProcesses('Brew Kettle'), ['skn_Boil_Temp_1', 'skn_Boil_Temp_2', 'skn_Boil_Temp_3', 'skn_Boil_Temp_4']);
+  assert.equal(m.vesselProcesses('Mash Tun')[3], 'skn_Mash_Temp_4'); assert.equal(m.vesselProcesses('HLT')[0], 'skn_HLT_Temp_1'); assert.deepEqual(m.vesselProcesses('Fermentor'), []);
+  const a = { ...startAnswers(ctx()), vesselCount: '2', v1Heat: 'element', v1Use: 'hlt', v1Parts: { probe: 'fmlc' } };
+  assert.equal(m.interviewPot(a, 'v1').process, 'skn_HLT_Temp_1');
+  assert.equal(m.interviewPot({ ...a, v1Box: { process: 'skn_HLT_Temp_3' } }, 'v1').process, 'skn_HLT_Temp_3');
+  assert.equal(m.interviewPot({ ...a, v1Box: { process: 'skn_HLT_Temp_3' }, v1Use: 'mlt' }, 'v1').process, 'skn_Mash_Temp_1', 'a new General Type: its own first one');
+  console.log('setup interview: vessel box Process ok'); }
