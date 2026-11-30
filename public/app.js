@@ -17004,10 +17004,10 @@ async function setupInterview({ first = false } = {}) {
         if (q.lead) body.append(...q.lead.map(t => h('p', { class: 'setupWelcomeText' }, t)));
         if (q.head) body.append(h('p', { class: 'setupHead2' }, headOf(q, a)));
         // words over the question on the same page (the parts: how Skynet places the IPs, his words)
-        if (q.intro) body.append(h('p', { class: 'setupHead2 setupIntroHead' }, q.intro.head), ...q.intro.paras.map(t => h('p', { class: 'setupWelcomeText' }, t)));
+        if (q.intro) body.append(q.intro.head ? h('p', { class: 'setupHead2 setupIntroHead' }, q.intro.head) : '', ...q.intro.paras.map(t => h('p', { class: 'setupWelcomeText' }, t)));
         // (a row with words before it and no heading: the words ask the question, as on his question 2)
         if (!q.lead || q.head) body.append(h('p', { class: q.head ? 'setupHead2' : 'setupAsk' }, askOf(q, a)));
-        if (q.why) body.append(h('p', { class: 'muted' }, q.why));
+        if (q.why && !q.noWhy) body.append(h('p', { class: 'muted' }, q.why));
         if (q.must && !q.lead) body.append(h('p', { class: 'muted' }, 'Steps 1 and 2 must be answered: click an answer (no Skip or Next until then).'));
         // ⧉ Copy on a vessel's first question (Vessel 2 on): an exact copy of a vessel before it, then this page again so anything can be
         // changed (OakBarn Brewery, 2026-11-28: "My MLT and two brew kettles are exact same size but a little different")
@@ -17072,7 +17072,7 @@ async function setupInterview({ first = false } = {}) {
           const v = a[q.id] = { ...(a[q.id] || {}) };
           // more than q.tickRow: the rest on a second row, at the right (his picture: Open Fitting under End Cap)
           const mch = choicesOf(q, ctx, a), mrows = q.tickRow && mch.length > q.tickRow ? [mch.slice(0, q.tickRow), mch.slice(q.tickRow)] : [mch];
-          body.append(...mrows.map((rowCh, ri) => h('div', { class: 'setupTicks setupMulti' + (ri ? ' setupMultiEnd' : '') }, ...rowCh.map(([k, t]) => h('div', { class: 'setupTick' },
+          body.append(...mrows.map((rowCh, ri) => h('div', { class: 'setupTicks setupMulti' }, ...rowCh.map(([k, t]) => h('div', { class: 'setupTick' },
             h('label', { class: 'setupMultiTick' }, h('span', {}, t), h('input', { type: 'checkbox', ...(v[k] ? { checked: true } : {}), onchange: e => {
               if (e.target.checked) v[k] = PART_SPOT[k] || spotsOf(k)[0][0]; else delete v[k];
               draw(); } })),
@@ -17080,9 +17080,10 @@ async function setupInterview({ first = false } = {}) {
             !v[k] || spotsOf(k).length < 2 ? '' : k === 'sight' ? h('div', { class: 'setupWhere' }, h('span', { class: 'muted' }, 'Which side?'),
               h('span', { class: 'setupWhereBtns' }, ...spotsOf(k).map(([s, w]) => h('button', { type: 'button', class: 'setupPick' + (v[k] === s ? ' cur' : ''), onclick: () => { v[k] = s; draw(); } }, w))))
             : h('label', { class: 'setupWhere' }, h('span', { class: 'muted' }, 'Where on the vessel?'),
-              h('select', { title: 'Where it is on the vessel', onchange: e => { v[k] = e.target.value; draw(); } }, ...LAYOUT_SIDES.map(([sd, sw]) => h('optgroup', { label: sw },
-                ...VESSEL_SPOTS.filter(([s]) => s.startsWith(sd)).map(([s, w]) => h('option', { value: s, ...(v[k] === s ? { selected: true } : {}) }, w)))))))))),
-            h('p', { class: 'muted' }, `Ticked: ${partsWords(v)}.`),
+              h('select', { title: 'Where it is on the vessel', onchange: e => { v[k] = e.target.value; draw(); } },
+                // the Drain: only its own places, Center Low first (OakBarn Brewery, 2026-11-30); the rest: Front and Back, 20 places
+                ...(k === 'skirt' ? spotsOf(k).map(([s, w]) => h('option', { value: s, ...(v[k] === s ? { selected: true } : {}) }, w)) : LAYOUT_SIDES.map(([sd, sw]) => h('optgroup', { label: sw },
+                ...VESSEL_SPOTS.filter(([s]) => s.startsWith(sd)).map(([s, w]) => h('option', { value: s, ...(v[k] === s ? { selected: true } : {}) }, w))))))))))),
             h('p', {}, h('button', { type: 'button', title: 'Show the places on a sample vessel: Front, Back and Sight Glass', onclick: () => vesselLayoutPop(v) }, '📐 Vessel Layout')),
             h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶')));
         } else if (q.kind === 'branch') {
