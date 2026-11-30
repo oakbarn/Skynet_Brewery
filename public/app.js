@@ -35,7 +35,7 @@ import { CAL_KINDS, CAL_TYPES, calSummary, pairsFrom, pairsText, pwmVolts } from
 import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, cloneName, cloneNumber, widgetTypeId, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe } from './recipeinterview.js';
-import { IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, BUILD_HOWS, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG } from './setupinterview.js';
+import { PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMP_COVER_PICKS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, BUILD_HOWS, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -2646,7 +2646,7 @@ const OLD_PUMP_FLOW = { Rip: PUMP_STD, Sump: { w: 120, h: 140, ends: [[60 / 120,
 // Skynet color, or User, whose color is .coverColor (any RGB). A cover is a color, not a file: every cover fits every Skynet pump.
 // Each pump has its cover's outline and shading (Covers/<pump>_Cover.svg) and its shape (<pump>_Cover_Shape.svg); the panel fills
 // the shape with the cover's color, so a new color needs no new drawings.
-const PUMP_COVER_COLORS = { Red: '#d32f2f', Yellow: '#f6c21c', Blue: '#1e63c8', Green: '#2e9e44', Purple: '#7b3fa8', Orange: '#f57c00', White: '#fafafa' };     // White is RGB 250 250 250 (Fritz, 2026-11-05)
+// PUMP_COVER_COLORS: in public/setupinterview.js (the Setup Interview's Manifold step asks the Cover too). White is RGB 250 250 250
 const PUMP_COVERS = Object.keys(PUMP_COVER_COLORS);
 const COVER_CHOICES = [['None', 'None (no cover)'], ...PUMP_COVERS.map(c => [c, c + ' cover']), ['User', 'User Add']];      // User Add (OakBarn Brewery's drawing, 2026-11-11): pops up the Color Picker, Color (RGB) below
 const COVER_DIR = 'Images/Skynet/Pumps/Covers/';
@@ -2667,15 +2667,7 @@ function coverOf(e, v) {
 // (one of the Skynet brew pump drawings above, Help 104) and the Add box's title.
 // The 90° inlet rows use the drawings with the motor body (OakBarn Brewery, 2026-11-17); the older head-only drawings stay in the
 // picture lists so pumps already built keep their picture (media is add-only, Rule 9.12).
-const PUMP_MODELS = [['March 809: poly 90° inlet', 'Pump_March_809_Poly_90_Inlet_Motor'], ['March 809: stainless 90° inlet', 'Pump_March_809_SS_90_Inlet_Motor'],
-  ['March 809: poly center inlet', 'Pump_March_809_Poly_Center_Inlet'], ['March 809: stainless center inlet', 'Pump_March_809_SS_Center_Inlet'],
-  ['March 815: poly 90° inlet', 'Pump_March_815_Poly_90_Inlet_Motor'], ['March 815: stainless 90° inlet', 'Pump_March_815_SS_90_Inlet_Motor'],
-  ['March 815: poly center inlet', 'Pump_March_815_Poly_Center_Inlet'], ['March 815: stainless center inlet', 'Pump_March_815_SS_Center_Inlet'],
-  ['Chugger: 90° inlet (CPSS-IN)', 'Pump_Chugger_SS_90_Inlet_Motor'], ['Chugger: plastic 90° inlet (CPPS-IN)', 'Pump_Chugger_Poly_90_Inlet_Motor'],
-  ['Chugger: center inlet (CPSS-CI)', 'Pump_Chugger_SS_Center_Inlet'],
-  ['Blichmann Riptide', 'Pump_Riptide_SS_Center_Inlet'], ['Topsflo TD5', 'Pump_Topsflo_TD5_Poly_Center_Inlet'],
-  ['KegLand MKII: poly head', 'Pump_KegLand_MKII_Poly_Center_Inlet'], ['KegLand MKII: stainless head', 'Pump_KegLand_MKII_SS_Center_Inlet']];
-const pumpPic = k => `Images/Skynet/Pumps/${k}.svg`;
+// PUMP_MODELS and pumpPic: in public/setupinterview.js (the Setup Interview's Manifold step shows the same pumps)
 const pumpModelOf = e => { const c = coverPump(e?.imageOff); return PUMP_MODELS.find(([, k]) => k === c || k === c + '_Motor')?.[0] || null; };      // a head-only 90° drawing names the same pump
 function pickPump() { return pickModel('2. Pick the pump', PUMP_MODELS.map(([t, k]) => [t, k, pumpPic(k)])); }
 // Add Motorized Ball Valve step 2 (Fritz, 2026-11-05: "Create a Motorized Ball Valve Add Dialog using the Pump Drill Down Format.
@@ -7949,7 +7941,7 @@ async function buildBrewery(a, how) {
 // the interview's (not in a Schema yet) and the Devices already saved on the list hold their Ports, so only free Ports are offered.
 // Nothing is added to a Schema: resolves with the Device as saved, or null.
 let ivDevice = false, ivIfacesAfter = null;
-async function ivDeviceDialog(x, was, ifaces, others) {
+async function ivDeviceDialog(x, was, ifaces, others, a) {
   let e = was ? clone(was) : null; ivIfacesAfter = null;
   const title = `${x.owner}: ${x.words}`;
   if (!e) {
@@ -7958,6 +7950,12 @@ async function ivDeviceDialog(x, was, ifaces, others) {
       if (key === undefined) return null;
       const [img, w] = THERMOWELLS.Short;
       e = { name: 'Temp_New', type: 'temperature', subtype: 'thermowell', thermowell: 'Short', w, h: 60, units: '°F', precision: 1, ...clone(tempKindOf(key)), backpath: img, background: 1 };
+    } else if (x.kind === 'pump') {
+      // a pump of the Manifold Interview: Add Pump as on the Build Tab, its picture and Cover as picked in the interview
+      const n = x.t.slice(1), k = PUMP_MODELS.some(([, m]) => m === a?.[`p${n}Model`]) ? a[`p${n}Model`] : PUMP_MODELS[0][1];
+      e = { name: 'PumpNew', ...clone(PRESETS.pump), imageOff: pumpPic(k), imageOverlay: newOverlay('pump'), cover: a?.[`p${n}Cover`] || 'None', _ivCover: a?.[`p${n}Cover`] || 'None',
+        _title: `${title}: ${PUMP_MODELS.find(([, m]) => m === k)[0]}` };
+      delete e.imageOn;
     } else if (x.kind === 'element') e = { name: 'H_ElementNew', ...clone(PRESETS.element), imageOff: ELEM_OFF, imageOn: ELEM_ON, _title: title };
     else if (x.kind === 'valve') e = { name: 'ValveNew', ...clone(PRESETS.valve) };
     else e = { name: 'DO_New', type: 'digitalOut', w: 150, h: 150, imageOn: 'Images/Skynet/Lights_LEDs/led_green.svg', imageOff: 'Images/Skynet/Lights_LEDs/led_red.svg', label: x.words.replace(/\s+/g, '') };
@@ -7970,8 +7968,8 @@ async function ivDeviceDialog(x, was, ifaces, others) {
   S.config.elements = pretend; draft.elements = pretend;
   ivDevice = true;
   try {
-    const ok = await newDeviceDialog(e, x.kind === 'probe' ? 'Temp' : x.kind === 'element' ? 'H_Element' : x.kind === 'valve' ? 'Valve' : undefined, title);
-    delete e._title;
+    const ok = await newDeviceDialog(e, x.kind === 'probe' ? 'Temp' : x.kind === 'element' ? 'H_Element' : x.kind === 'valve' ? 'Valve' : x.kind === 'pump' ? 'Pump' : undefined, title);
+    delete e._title; delete e._ivCover;
     ivIfacesAfter = clone(S.config.devices);      // a new 1-Wire circuit is on its Interface: the interview keeps it there
     return ok ? clone(e) : null;
   } finally { ivDevice = false; S.config.devices = keep.devices; S.config.elements = keep.elements; if (hadDraft) draft.elements = dk; else draft = null; }
@@ -8003,7 +8001,7 @@ async function newDeviceDialog(e, hint, what) {
   const dd = isDrillDev(e), mbv = isMbvDev(e), pwm = isPwmDev(e), elem = isElemDev(e);
   const pumpFocus = dd && (isPumpDev(e) || mbv);      // the Blichmann RipTide Dialog 1 focus order (Rule 18.38); the Motorized Ball Valve too (Rule 18.41)
   const profKind = isPumpDev(e) ? 'pump' : e._pickedValve && S.valveProfiles?.length ? 'valve' : null;
-  if (profKind === 'pump') applyPumpProfile(e, markedProfile('pump'));       // the Default Pump Profile, before the box shows it
+  if (profKind === 'pump') { applyPumpProfile(e, markedProfile('pump')); if (e._ivCover) e.cover = e._ivCover; }       // the Default Pump Profile, before the box shows it; a Cover picked in the Setup Interview stays
   if (mbv && e.template) e._orient = orientPick(e);
   // the ⬆ and ⬢ in the Add box too (Blichmann PDF, 2026-11-10)
   const fields = [['label', n() + 'Label', 'text', null, false, false, { tip: T.label, ...(dd ? { up: 2, attr: LABEL_POP } : {}) }], ['hideName', 'Label Visible', 'show', null, false, false, { tip: isPumpDev(e) ? LABEL_VISIBLE_PUMP_TIP : mbv ? T.vLabelVisible : T.labelVisible }],
@@ -17146,7 +17144,7 @@ async function setupInterview({ first = false } = {}) {
           // Device dialog of a build (ivDeviceDialog), with the interview's Interfaces; its save keeps it here, Saved
           const v = a[q.id] = devPortsClean(a[q.id], a), list = deviceList(a);
           const set = async x => {
-            const e = await ivDeviceDialog(x, v[x.id], ifacesOf(a), Object.entries(v).filter(([id]) => id !== x.id).map(([, d]) => d));
+            const e = await ivDeviceDialog(x, v[x.id], ifacesOf(a), Object.entries(v).filter(([id]) => id !== x.id).map(([, d]) => d), a);
             // kept at once (not only on Next), so a Device saved here stays saved even if the interview is shut
             // a 1-Wire circuit made in it goes on that Interface's answer
             for (const d of ivIfacesAfter || []) for (const i of IFACE_NUMS) if (a[`iface${i}`]?.name === d.name && d.oneWire) Object.assign(a[`iface${i}`], { oneWire: d.oneWire, oneWireLast: d.oneWireLast });
@@ -17239,20 +17237,20 @@ async function setupInterview({ first = false } = {}) {
         for (const x of body.querySelectorAll('input, select, textarea, button')) if (!x.closest('.setupProceed') || !x.classList.contains('primary')) { x.disabled = true; x.classList.add('setupNoSkip'); x.title = BUILT_LOCK_TIP; }
         body.querySelector('.setupHead2, .setupAsk')?.before(h('p', { class: 'setupBuiltNote' }, '⛔ ' + BUILT_LOCK_TIP));
         if (q.id === qs.find(x => x.step === 'Brewery' && x.kind !== 'branch')?.id) body.querySelector('.setupBuiltNote').after(h('p', {}, h('button', { type: 'button', class: 'primary setupNewBrewery',
-          title: 'Start over in the Brewery and Interface steps for a new Brewery Schema. Your Schemas stay as they are; the other steps keep their answers.', onclick: () => newBrewery().catch(e => toast(e.message, true)) }, '🆕 Start a new Brewery Schema')));
+          title: 'Start over in the Brewery, Manifold and Interface steps for a new Brewery Schema. Your Schemas stay as they are; the other steps keep their answers.', onclick: () => newBrewery().catch(e => toast(e.message, true)) }, '🆕 Start a new Brewery Schema')));
       }
       title.textContent = done ? 'Setup Interview: Done' : `Setup Interview ${pageNumber(qs, at)}: ${q.step}`;      // numbered (1.1, 2.1, 3.1, 3.2 ...) stripBox.replaceChildren(strip);
     };
-    // 🆕 Start a new Brewery Schema: the Brewery and Interface answers start over (blank), saved at once; the rest stay
+    // 🆕 Start a new Brewery Schema: the Brewery, Manifold and Interface answers start over (blank), saved at once; the rest stay
     const newBrewery = async () => {
-      if (!await skyConfirm('Start a new Brewery Schema?\n\nThe Brewery and Interface answers start over. Your Schemas stay as they are, and the other steps keep their answers.', { ok: '🆕 Start over', danger: false })) return;
+      if (!await skyConfirm('Start a new Brewery Schema?\n\nThe Brewery, Manifold and Interface answers start over. Your Schemas stay as they are, and the other steps keep their answers.', { ok: '🆕 Start over', danger: false })) return;
       const keep = { ...(ctx.defaults || {}) };
       for (const x of SETUP_QUESTIONS.filter(x => BUILT_STEPS.includes(x.step))) { delete keep[x.id]; answered.delete(x.id); skipped.delete(x.id); ticked.delete(x.id); }
       for (const k of ['breweryBuild', 'brewerLevel']) delete keep[k];
       keep.setupAnswered = [...answered];
       await api('PUT', '/ui/settings', { brewDefaults: keep }); S.config.brewDefaults = keep; ctx.defaults = keep;
       for (const x of SETUP_QUESTIONS.filter(x => BUILT_STEPS.includes(x.step))) a[x.id] = x.start ? x.start(ctx, a) : undefined;
-      builtLock = false; toast('A new Brewery Schema: answer the Brewery and Interface questions again.'); draw();
+      builtLock = false; toast('A new Brewery Schema: answer the Brewery, Manifold and Interface questions again.'); draw();
     };
     // the first two screens (OakBarn Brewery, 2026-11-27): at -2 the Welcome page (SETUP_WELCOME: the blue phone and small screen note,
     // what the interview is), at -1 the button guide (SETUP_GUIDE). Next ▶ (or Skip) goes on; the guide's goes to the first question that
@@ -19303,7 +19301,6 @@ function renderDefaultTab(box) {
     ['vesselCount', 'Number of Hot Side vessels (1 to 6)', 'num', null, false, false, { tip: 'Kettles, Mash Tuns and Hot Liquor Tanks (HLT), not the fermentors. With the questions under it, it works out your Brewer Level: it picks the Level a new Brewing Tab starts on in the New Schema Interview.' }],
     ['vesselHeat', 'How is the vessel heated? (one vessel)', 'sel', [['', '(not set)'], ...VESSEL_HEATS], false, false, { tip: 'Only for one vessel: what heats it. The Setup Interview asks it after Number of Hot Side vessels 1.' }],
     ['vesselAio', 'The All in One (one vessel)', 'sel', [['', '(not set)'], ...AIO_PICKS], false, false, { tip: 'Only for an All in One: the one Skynet places, or Build it from parts.' }],
-    ['vesselPot', 'The pot (one vessel on a stove, a hot plate or a Turkey Fryer, or no boil)', 'sel', [['', '(not set)'], ...SIMPLE_POTS], false, false, { tip: 'Only for one vessel: the simple pot Skynet draws, or Build it from parts.' }],
     ...VESSEL_PARTS.map(([k, t]) => [`_vp0_${k}`, `${t} (one vessel)`, 'sel', [['', '(none)'], ...spotsOf(k)], false, false, { tip: 'Only for one vessel: where this part is on the vessel, or none.' }]),
     ...VESSEL_SIZE_FIELDS.map(([k, w, kind]) => ['_vs_' + k, `${w} (${sizeUnit(kind, shownUnits)})`, 'num', null, false, false, { tip: 'Only for one vessel: its inside size, as in the Setup Interview (Size of your Vessel). Diameter and Height draw it to size; Skynet works out the Volume from them.' }]),      // the Size of your Vessel (Rule 2.75), in the Units shown
     ...valveDefRows('vessel', 'One vessel'),
@@ -19320,6 +19317,12 @@ function renderDefaultTab(box) {
     ...FERMENTOR_ROWS.map(q => { const n = q.id.match(/\d+/)[0], cool = q.id.endsWith('Cool');
       return [q.id, cool ? `Fermentor ${n}: how is it cooled?` : `Fermentor ${n}: what kind?`, 'sel', [['', '(not set)'], ...(cool ? FERMENTOR_COOLS : FERMENTOR_TYPES.map(([k, w]) => [k, w]))], false, false,
         { tip: cool ? 'What cools this fermentor, or Not Cooled.' : 'The kind of fermentor it is most like.' }]; }),
+    // the Manifold (Rule 2.75, 2026-11-29): the same questions as the Setup Interview's Manifold step, Pump n shown only when there are n or more
+    ['_mf', 'Manifold', 'head'],
+    ['pumpTotal', `Number of Pumps (${PUMPS_MIN} to ${PUMPS_MAX})`, 'num', null, false, false, { tip: 'The pumps that move wort and water: 0 for none. Each one then asks which pump it is and its Cover.' }],
+    ...PUMP_ROWS.map(q => { const n = q.id.match(/\d+/)[0], cover = q.id.endsWith('Cover');
+      return [q.id, cover ? `Pump ${n}: Cover` : `Pump ${n}: which pump?`, 'sel', cover ? PUMP_COVER_PICKS : [['', '(not set)'], ...PUMP_MODELS.map(([t, k]) => [k, t])], false, false,
+        { tip: cover ? 'The color of its Cover, or None.' : 'The pump it is, as in Add Pump on the Build Tab.' }]; }),
     ['allInOne', 'An All In One?', 'bool', null, false, false, { tip: 'One electric vessel with a basket and a pump built in (BrewZilla, Grainfather, Foundry ...).' }],
     ['kettleOutlet', 'Kettle has an outlet (a ball valve low on the side)', 'bool', null, false, false, { tip: 'Off: you pour or siphon.' }],
     ['kettlePump', 'A pump (whirlpool, transfer or chiller)', 'bool', null, false, false, { tip: 'A pump with your stove top kettle.' }],
@@ -19401,12 +19404,12 @@ function renderDefaultTab(box) {
   // their saved values.
   const defBranch = () => {
     const el = k => f.box.querySelector(`[data-k="${k}"]`), val = k => { const e = el(k); return !e ? undefined : e.type === 'checkbox' ? e.checked : e.value; };
-    const a = Object.fromEntries([...VESSEL_KEYS, 'vesselHeat', 'vesselPot', 'vesselAio', ...VESSEL_NUMS.map(n => `v${n}Heat`), 'fermentorCount', 'pipedManifold'].map(k => [k, val(k)]));
+    const a = Object.fromEntries([...VESSEL_KEYS, 'vesselHeat', 'vesselAio', ...VESSEL_NUMS.map(n => `v${n}Heat`), 'fermentorCount', 'pumpTotal', 'pipedManifold'].map(k => [k, val(k)]));
     const rowOf = e => { while (e?.parentElement && !e.parentElement.matches('.menuForm, .dlgBox')) e = e.parentElement; return e; };
     // [box, its question, the size field it is (the size rows: the same as Size of your Vessel)]
-    const boxes = [...VESSEL_KEYS, 'vesselHeat', 'vesselPot', 'vesselAio'].map(k => [k, k]).concat(VESSEL_PARTS.map(([x]) => [`_vp0_${x}`, 'vesselParts']), VESSEL_SIZE_FIELDS.map(([x]) => ['_vs_' + x, 'vesselSize', x]),
+    const boxes = [...VESSEL_KEYS, 'vesselHeat', 'vesselAio'].map(k => [k, k]).concat(VESSEL_PARTS.map(([x]) => [`_vp0_${x}`, 'vesselParts']), VESSEL_SIZE_FIELDS.map(([x]) => ['_vs_' + x, 'vesselSize', x]),
       ...VESSEL_NUMS.map(n => [[`v${n}Heat`, `v${n}Heat`], [`v${n}Use`, `v${n}Use`], ...VESSEL_PARTS.map(([x]) => [`_vp${n}_${x}`, `v${n}Parts`]),
-        ...VESSEL_SIZE_FIELDS.map(([x]) => [`_v${n}s_${x}`, `v${n}Size`, x])]), ...FERMENTOR_ROWS.map(q => [q.id, q.id]),
+        ...VESSEL_SIZE_FIELDS.map(([x]) => [`_v${n}s_${x}`, `v${n}Size`, x])]), ...FERMENTOR_ROWS.map(q => [q.id, q.id]), ...PUMP_ROWS.map(q => [q.id, q.id]),
       // a vessel's Manual Valves show with the vessel
       ...['vessel', ...VESSEL_NUMS.map(n => `v${n}`)].flatMap(v => VALVE_OPENINGS.flatMap(([k]) => [[`${v}${k}Valve`, v + 'Heat'], [`${v}${k}ValveQd`, v + 'Heat']])));
     for (const [k, id, sz] of boxes) {
@@ -19455,7 +19458,7 @@ function renderDefaultTab(box) {
     for (const [k] of HOP_STANDS) { delete d[`hs${k}TempC`]; delete d[`hs${k}Min`]; }      // no Hop Stand defaults (2026-11-19, Rule 17.14)
     { const z = sizeClean(Object.fromEntries(VESSEL_SIZE_FIELDS.map(([k]) => [k, d['_vs_' + k]])), shownUnits); if (z) d.vesselSize = z; else delete d.vesselSize; for (const [k] of VESSEL_SIZE_FIELDS) delete d['_vs_' + k]; }
     d.vesselParts = partsClean(Object.fromEntries(VESSEL_PARTS.map(([k]) => [k, d[`_vp0_${k}`]]))); for (const [k] of VESSEL_PARTS) delete d[`_vp0_${k}`];      // one vessel: its parts
-    if (d.vesselPot === '') delete d.vesselPot;
+    delete d.vesselPot;      // no simple pot picks any more (2026-11-29): built from its parts and Size
     if (d.vesselAio === '') delete d.vesselAio;
     delete d.vesselTemplate; for (const n of VESSEL_NUMS) delete d[`v${n}Template`];      // no Vessel Templates (2026-11-28): built from the answers
     for (const n of VESSEL_NUMS) {      // 2 to 6 vessels: the parts and the sizes back together
@@ -19468,6 +19471,10 @@ function renderDefaultTab(box) {
     if (d.fermentorCount === '' || d.fermentorCount == null) delete d.fermentorCount;
     else if (fermentorCountOf(d.fermentorCount) == null) throw new Error(`Number of Fermentors must be a whole number from ${FERMENTORS_MIN} to ${FERMENTORS_MAX} (or empty)`);
     else d.fermentorCount = String(fermentorCountOf(d.fermentorCount));
+    if (d.pumpTotal === '' || d.pumpTotal == null) delete d.pumpTotal;
+    else if (pumpTotalOf(d.pumpTotal) == null) throw new Error(`Number of Pumps must be a whole number from ${PUMPS_MIN} to ${PUMPS_MAX} (or empty)`);
+    else d.pumpTotal = String(pumpTotalOf(d.pumpTotal));
+    for (const n of PUMP_NUMS) if (d[`p${n}Model`] === '') delete d[`p${n}Model`];
     for (const q of FERMENTOR_ROWS) if (d[q.id] === '') delete d[q.id];
     if (d.automation === '') delete d.automation;      // the Interface step's first question: not set
     if (d.interfaceCount === '' || d.interfaceCount == null) delete d.interfaceCount;
