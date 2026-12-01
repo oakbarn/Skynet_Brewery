@@ -9276,8 +9276,9 @@ function ivVesselFields(w) {
   const off = (k, t, tip) => [k, t, 'text', null, false, false, { disabled: true, tip }];
   const xs = []; for (let i = 0; i < POT_EXTRA_ROWS; i++) { if (i && !w['xp' + (i - 1)]) break;
     // 14a. IP Label: the Additional IP's own Label (OakBarn Brewery, 2026-11-30: "14a. was not a duplicate label but the label for any additional IP")
-    xs.push(['xp' + i, `14. Additional IP${i ? ` ${i + 1}` : ''}`, 'sel', [['', 'None'], ...free], true], ['xl' + i, '14a. IP Label', 'text', null, false, false, { tip: 'Its own Label, shown on the Build Tab. Blank: where it is on the vessel.' }],
-      ...(w['xp' + i] ? two(['xt' + i, '14b. IP Type', 'sel', POT_IP_TYPES.filter(([k]) => k)], ['xc' + i, '14c. Open or Closed', 'sel', POT_IP_END]) : [])); }
+    // shown only when there is an Additional IP (OakBarn Brewery, 2026-11-30, his picture: "On display if there is an additional IP")
+    xs.push(['xp' + i, `14. Additional IP${i ? ` ${i + 1}` : ''}`, 'sel', [['', 'None'], ...free], true],
+      ...(w['xp' + i] ? [['xl' + i, '14a. IP Label', 'text', null, false, false, { tip: 'Its own Label, shown on the Build Tab. Blank: where it is on the vessel.' }], ...two(['xt' + i, '14b. IP Type', 'sel', POT_IP_TYPES.filter(([k]) => k)], ['xc' + i, '14c. Open or Closed', 'sel', POT_IP_END])] : [])); }
   return [...two([...off('_ivUnits', 'Units', 'The Units picked on the first step of the Setup Interview.').slice(0, 6), { ...off('_ivUnits', 'Units', 'The Units picked on the first step of the Setup Interview.')[6], pairCls: 'ivSizeRow' }], ['vheight', '1. Height', 'num', null, false, false, { tip: 'Inside, from the bottom to the top.' }],
       ['diameter', '2. Diameter', 'num', null, false, false, { tip: 'Inside, across the vessel.' }]),
     ['label', 'Label', 'text', null, false, false, { tip: 'Shown on the Tab, for example HLT. Never blank.' }],
@@ -9287,7 +9288,7 @@ function ivVesselFields(w) {
     ...two(['tempKind', '4. Temperature', 'sel', POT_TEMP, true], el ? ['probeType', '4A. Probe Type', 'sel', tempKinds().map(([, l, x]) => [l, probeShort(l, x)]), false, false, { tip: PROBE_TYPE_TIP }] : null),
     ...(w.tempKind !== 'none' ? two(['tempMount', `4${el ? 'B' : 'A'}. Thermowell`, 'sel', POT_TEMP_MOUNT], ['probe', `4${el ? 'C' : 'B'}. Where It Is`, 'sel', POT_PROBE.filter(([k]) => k !== 'none'), false, false, { tip: POT_PROBE_TIP }]) : []),
     ...(el ? [['process', '4d. Process', 'sel', vesselProcesses(w.vtype).length ? vesselProcesses(w.vtype).map(x => [x, x]) : [['', 'None']], false, false, { tip: 'The Process that uses this temperature, from the General Type.' }]] : []),
-    ...two(['tangential', '5. Tangential Inlet', 'sel', POT_TANGENTIAL, true, false, { tip: POT_TANGENTIAL_TIP }], on('tangential') ? ['tangentialValve', '5A. Inlet Valve', 'sel', POT_VALVES] : null),
+    ...two(['tangential', '5. Tangential Inlet', 'sel', POT_TANGENTIAL, true, false, { tip: POT_TANGENTIAL_TIP }], on('tangential') ? ['tangentialValve', '5A. Tangential Valve', 'sel', POT_VALVES] : null),      // OakBarn Brewery, 2026-11-30, his picture: "5a. Tangential Valve"
     ...two(['sight', '6. Sight Gauge', 'sel', POT_SIGHT, false, false, { tip: 'Its Bottom IP 1 in off the bottom, its Top IP directly above, 1 in off the top.' }],
       ['volSensor', '7. Volume Pressure Sensor', 'sel', POT_VOLSENSOR, false, false, { tip: 'It goes 1 in off the bottom.' }]),
     ...two(['float1', '8. Float/Level 1', 'sel', POT_FLOAT_LOC, true], ['float2', '9. Float/Level 2', 'sel', POT_FLOAT_LOC, true]),

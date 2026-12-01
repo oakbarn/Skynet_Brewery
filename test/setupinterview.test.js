@@ -928,3 +928,8 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.doesNotMatch(app, /howTicks/);
   assert.match(app, /hd = body\.querySelector\('\.setupHead2'\); if \(hd\) hd\.after\(nameP\)/);
 }
+// the vessel box: 5A. Tangential Valve; 14a. IP Label only once an Additional IP is picked (OakBarn Brewery, 2026-11-30, his picture)
+{ const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(src, /\['tangentialValve', '5A\. Tangential Valve', 'sel', POT_VALVES\]/);
+  assert.match(src, /\.\.\.\(w\['xp' \+ i\] \? \[\['xl' \+ i, '14a\. IP Label'/);
+  console.log('setup interview: 5A + 14a ok'); }
