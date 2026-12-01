@@ -311,7 +311,7 @@ console.log('naming tests passed');
     { name: 'E', board: 'esp32', connection: 'serial' }, { name: 'U', board: 'uno', connection: 'serial' }, { name: 'NA', board: 'nano', connection: 'serial' }];
   // 1 Leonardo / Micro A6-A11 = D4, D6, D8, D9, D10, D12: one pin, two names
   assert.deepEqual(n.freePins({ type: 'analogIn', device: 'L', name: '\0new' }, [], D, true).slice(-6), ['A6', 'A7', 'A8', 'A9', 'A10', 'A11']);
-  assert.match(n.pinLabel('A6', 'leonardo'), /A6 = pin 24, on D4/);
+  assert.match(n.pinLabel('A6', 'leonardo'), /A6\/24 on D4/);
   const onD4 = [{ name: 'x', type: 'digitalOut', device: 'L', channel: '4' }];
   assert.ok(!n.freePins({ type: 'analogIn', device: 'L', name: '\0new' }, onD4, D, true).includes('A6'), 'A6 is D4: not offered while D4 is used');
   assert.ok(!n.freePins({ type: 'digitalOut', device: 'L', name: '\0new' }, [{ name: 'a', type: 'analogIn', device: 'L', channel: 'A7' }], D).includes('6'), 'and the other way round');

@@ -438,6 +438,17 @@ export function copyVessel(a, from, to) {
   for (const k of VESSEL_COPY_KEYS) { const x = a?.[`v${from}${k}`]; if (x === undefined || x === null || x === '') continue; out[`v${to}${k}`] = typeof x === 'object' ? JSON.parse(JSON.stringify(x)) : x; }
   return out;
 }
+// ⧉ Copy on a pump's first question (Pump 2 on), as for the vessels (OakBarn Brewery, 2026-11-30: "add copy of pump just like with the
+// vessels"): its Pump Type, picture and box; not its Label or Voice Command (each pump has its own). Returns the answers copied.
+export const PUMP_COPY_KEYS = ['Type', 'Model', 'Box'];
+export function copyPump(a, from, to) {
+  const out = {};
+  for (const k of PUMP_COPY_KEYS) { const x = a?.[`p${from}${k}`]; if (x === undefined || x === null || x === '') continue;
+    const c = typeof x === 'object' ? JSON.parse(JSON.stringify(x)) : x; if (k === 'Box') { delete c.label; delete c.apiName; } out[`p${to}${k}`] = c; }
+  return out;
+}
+// the pump number of a pump's first question (p3Type: 3), or 0
+export const pumpOfType = id => { const m = /^p(\d)Type$/.exec(id || ''); return m ? +m[1] : 0; };
 // the vessel number of a vessel's first question (v3Heat: 3), or 0
 export const vesselOfHeat = id => { const m = /^v(\d)Heat$/.exec(id || ''); return m ? +m[1] : 0; };
 // every vessel of 2 to 6, Vessel 1 first
@@ -448,16 +459,20 @@ export const ALL_VESSEL_ROWS = VESSEL_NUMS.flatMap(n => vesselRows(n));
 // Manual Ice Bath also, Glycol"): Number of Fermentors, 1 to 9, then How is it cooled? for each fermentor
 export const FERMENTORS_MIN = 1, FERMENTORS_MAX = 9;
 export const fermentorCountOf = v => { const n = Number(String(v ?? '').trim()); return String(v ?? '').trim() !== '' && Number.isInteger(n) && n >= FERMENTORS_MIN && n <= FERMENTORS_MAX ? n : null; };
-// Peltier: Externally Controlled is ticked to start, with no Interface or Port, like a Manual control; unticked, Skynet runs it with
-// Deadband from a Port, and the wiring it needs shows (OakBarn Brewery, 2026-11-30: "Peltier Controls are normally external and more like
+// Peltier: Externally Controlled is ticked to start, with no Interface or Port, like a Manual control; unticked, Skynet runs it from
+// two Ports (below), and the wiring it needs shows (OakBarn Brewery, 2026-11-30: "Peltier Controls are normally external and more like
 // Manual Valves. Just that they need to be set"; "Almost always external"; "the User must create the wiring to conform with how Skynet
 // Deadband works so you will need an Instruction sheet on what wiring is needed"; "have the Interface and Port Do Not enter and defaulted
 // to External Controlled Ticked")
+// Not ticked, it heats and cools with two Ports (OakBarn Brewery, 2026-11-30: "since it both heats and cools, I would assume 2"; DIY
+// Peltier builds swap its polarity with two relays): Peltier Cool and Peltier Heat, run by a Fermentor Control on the fermentor's probe,
+// which never turns both on and waits between them
 export const PELTIER_DB_POP = { title: 'Peltier run by Skynet: the wiring it needs', lines: [
-  'Skynet runs it with Deadband, from the Port picked here, and the Temperature Probe in this fermentor.',
-  'The Port drives a relay or a DC solid state relay rated for the Peltier\'s current.',
-  'The Peltier\'s own DC power supply (most are 12 V) goes through the relay, never through the Interface board. Its fans run whenever it has power.',
-  'Its Target and Deadband are set later, in its Properties on the Build Tab.'] };
+  'Skynet runs it with two Ports: Peltier Cool and Peltier Heat. Its Fermentor Control and the Temperature Probe in this fermentor pick which one is on.',
+  'Each Port drives a relay rated for the Peltier\'s current. The two relays are wired to swap the Peltier\'s + and -: Cool sends power one way, Heat the other way. A ready made H-bridge or polarity reversing relay module does the same.',
+  'Skynet never turns both on together, and waits between them (the Changeover wait).',
+  'The Peltier\'s own DC power supply (most are 12 V) goes through the relays, never through the Interface board. Keep its fans on whenever it has power.',
+  'Its Setpoint and Offsets are set later, on its Fermentor Control on the Build Tab.'] };
 // how it is cooled ("Glycol can be Coil or Jacket")
 export const FERMENTOR_COOLS = [['none', 'Not Cooled'], ['chamber', 'Fermentation Chamber'], ['peltier', 'Peltier'], ['icebath', 'Manual Ice Bath'],
   ['glycolcoil', 'Glycol Coil'], ['glycoljacket', 'Glycol Jacket']];
@@ -583,7 +598,7 @@ export const ALL_PUMP_MODELS = [...PUMP_MODELS, ...SUMP_MODELS, ...PWM_MODELS.fi
 for (const [, k] of ALL_PUMP_MODELS) PUMP_PICS[k] = pumpModelPic(k);
 export const pumpWordsOf = (a, n) => ALL_PUMP_MODELS.find(([, m]) => m === ivPumpModel(a, n))?.[0] || '';
 // what the pump's box keeps (the rest is set on the Interface step)
-export const PUMP_BOX_KEYS = ['label', 'hideName', 'useProfile', 'cover', 'coverColor', 'tap', 'imageOverlay', 'flipH', 'flipV', 'pumpLink', 'pumpIn', 'pumpOut', 'pumpModel', 'ipTypeIn', 'ipTypeOut', 'pwm', 'speed'];
+export const PUMP_BOX_KEYS = ['label', 'hideName', 'useProfile', 'cover', 'coverColor', 'tap', 'imageOverlay', 'flipH', 'flipV', 'pumpLink', 'pumpIn', 'pumpOut', 'pumpModel', 'ipTypeIn', 'ipTypeOut', 'pwm', 'speed', 'apiName'];      // its Voice Command too (2026-11-30)
 export const pumpBoxClean = v => Object.fromEntries(PUMP_BOX_KEYS.filter(k => v?.[k] !== undefined).map(k => [k, v[k]]));
 // pump n's box as set, and its Cover (a Cover only on a pump drawing with one: not a Sump Pump)
 export const pumpBoxOf = (a, n) => a?.[`p${n}Box`] && typeof a[`p${n}Box`] === 'object' ? a[`p${n}Box`] : {};
@@ -839,7 +854,7 @@ export const GAS_VALVE_TYPES = [['solenoid', 'Gas Solenoid Valve (Normally Close
 export const GAS_VALVE_POWER = [['12vdc', '12V DC'], ['24vdc', '24V DC'], ['24vac', '24V AC'], ['120vac', '120V AC'], ['mv', 'Millivolt (thermopile)']];
 // what each Device is: kind (element, probe, valve, relay) and its words
 export const PORT_DEVS = { pump: ['pump', 'Pump'], element: ['element', 'Heating Element'], element2: ['element', 'Additional Heating Element'], probe: ['probe', 'Temperature Probe'],
-  burner: ['valve', 'Gas Burner Valve'], igniter: ['relay', 'Igniter'], chamber: ['relay', 'Fermentation Chamber Cooling'], peltier: ['relay', 'Peltier'],
+  burner: ['valve', 'Gas Burner Valve'], igniter: ['relay', 'Igniter'], chamber: ['relay', 'Fermentation Chamber Cooling'], peltier: ['relay', 'Peltier'], peltierHeat: ['relay', 'Peltier Heat'],
   glycol: ['valve', 'Glycol Valve'] };
 // whose Devices: the one vessel, Vessels 1 to 6, Fermentors 1 to 9
 export const PORT_TARGETS = ['vessel', ...VESSEL_NUMS.map(n => `v${n}`), ...PUMP_NUMS.map(n => `p${n}`), ...Array.from({ length: FERMENTORS_MAX }, (_, i) => `f${i + 1}`)];
@@ -854,7 +869,9 @@ export function portNeeds(a, t) {
   if (t[0] === 'f') {
     const n = +t.slice(1); if (!(fermentorCountOf(a?.fermentorCount) >= n)) return out;
     const c = a?.[`f${n}Cool`]; if (!coolsFor(a?.[`f${n}Type`]).some(([k]) => k === c)) return out;
-    if (c === 'chamber' || c === 'peltier') put(c); else if (c === 'glycolcoil' || c === 'glycoljacket') put('glycol'); else return out;
+    // a Peltier saved with External Control not ticked heats and cools: Peltier Cool and Peltier Heat, two Ports
+    if (c === 'peltier' && a?.devicePorts?.[`f${n}_peltier`] && !a.devicePorts[`f${n}_peltier`].external) out.push(['peltier', 'relay', 'Peltier Cool'], ['peltierHeat', ...PORT_DEVS.peltierHeat]);
+    else if (c === 'chamber' || c === 'peltier') put(c); else if (c === 'glycolcoil' || c === 'glycoljacket') put('glycol'); else return out;
     put('probe'); return out;
   }
   const one = t === 'vessel', n = one ? 1 : +t.slice(1), count = vesselCountOf(a?.vesselCount);
@@ -900,6 +917,13 @@ export const manifoldLabel = (a, k) => { const n = +k.slice(1); return String(pu
 export const targetLabel = (a, t) => { const own = String(a?.[t + 'Label'] ?? '').trim(); if (own) return own;      // its Label (OakBarn Brewery, 2026-11-30: "Use The Label")
   const use = a?.[t === 'vessel' ? 'vesselUse' : `${t}Use`], u = { bk: 'Boil Kettle', hlt: 'HLT', bkhlt: 'BK and HLT', mlt: 'Mash Tun' }[use];
   return `${t === 'vessel' ? 'Your vessel' : `Vessel ${t.slice(1)}`}${u ? ` (${u})` : ''}`; };
+// the Label of a Device's vessel or pump on the Match each Device to a Port list, or '' when it has none (OakBarn Brewery, 2026-11-30, his
+// picture: "Add Label so I know Who's on First")
+export const ownerLabel = (a, t) => String((t[0] === 'p' ? pumpBoxOf(a, +t.slice(1)).label : a?.[t === 'vessel' ? 'vesselLabel' : `${t}Label`]) ?? '').trim();
+// the Tabs of the new Schema (OakBarn Brewery, 2026-11-30: "Every Schema should have a Brew House Tab and if Fermentors a Fermentor Tab"):
+// a Device of a fermentor goes on the Fermentor Tab, every other one on the Brew House Tab
+export const interviewTabs = a => ['Brew House', ...(fermentorCountOf(a?.fermentorCount) ? ['Fermentor'] : [])];
+export const interviewTabOf = (a, t) => t[0] === 'f' && interviewTabs(a).includes('Fermentor') ? 'Fermentor' : 'Brew House';
 // the Devices of the list not SAVED yet
 export const devicesLeft = a => { const o = devPortsClean(a?.devicePorts, a); return deviceList(a).filter(x => !o[x.id]); };
 // the Brewer Types question 2 offers; All Grain Mill own Grain is All Grain (own Grain Mill)

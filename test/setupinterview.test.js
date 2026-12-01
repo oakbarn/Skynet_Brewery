@@ -720,6 +720,11 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.deepEqual(S.portNeeds({ ...a, vesselCount: '1', vesselHeat: 'bottom', vesselParts: {} }, 'vessel').map(([k]) => k), ['element', 'probe']);
   assert.deepEqual(S.portNeeds({ ...a, f1Cool: 'peltier' }, 'f1').map(([k]) => k), ['peltier', 'probe']);
   assert.match(S.PELTIER_DB_POP.lines.join(' '), /never through the Interface board/);
+  // a Peltier run by Skynet (External Control not ticked): two Ports, Peltier Cool and Peltier Heat
+  { const pa = { ...a, f1Cool: 'peltier', devicePorts: { f1_peltier: { name: 'PC', device: 'Brew Mega', channel: 5, external: false } } };
+    assert.deepEqual(S.portNeeds(pa, 'f1').map(([k, , w]) => `${k}:${w}`), ['peltier:Peltier Cool', 'peltierHeat:Peltier Heat', 'probe:Temperature Probe']);
+    assert.deepEqual(S.portNeeds({ ...pa, devicePorts: { f1_peltier: { name: 'PC', external: true } } }, 'f1').map(([k]) => k), ['peltier', 'probe']);
+    assert.match(S.PELTIER_DB_POP.lines.join(' '), /two Ports: Peltier Cool and Peltier Heat/); assert.match(S.PELTIER_DB_POP.lines.join(' '), /never turns both on together/); }
   assert.equal(S.devPortWords({ name: 'Peltier_F1', external: true }), 'Peltier_F1: Externally Controlled');
   assert.ok(S.devPortsClean({ f1_peltier: { name: 'Peltier_F1', external: true } }, { ...a, f1Cool: 'peltier' }).f1_peltier, 'Externally Controlled: kept with no Interface');
   const q = S.shownQuestions(a, ctx()).find(x => x.id === 'devicePorts');
@@ -739,7 +744,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(app, /async function ivDeviceDialog\(x, was, ifaces, others, a\)/);
   assert.match(app, /await newDeviceDialog\(e, x\.kind === 'probe'/, 'the same Add Device dialog as a build');
   assert.match(app, /const ADD_WORD = ivDevice \? '💾 Save' : '➕ Add Device';/);
-  assert.match(app, /finally \{ ivDevice = false; S\.config\.devices = keep\.devices; S\.config\.elements = keep\.elements;/, 'the Schema is put back');
+  assert.match(app, /finally \{ ownEl\?\.remove\(\); ivDevice = false; S\.config\.devices = keep\.devices; S\.config\.elements = keep\.elements;/, 'the Schema is put back');
   console.log('setup interview: Match each Device to a Port ok'); }
 
 // ---- 🔨 Save and Build all (OakBarn Brewery, 2026-11-28): the vessels left to right, a new Schema (most common) or this one, by button
@@ -923,3 +928,47 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.doesNotMatch(app, /howTicks/);
   assert.match(app, /hd = body\.querySelector\('\.setupHead2'\); if \(hd\) hd\.after\(nameP\)/);
 }
+// the vessel box: 5A. Tangential Valve; 14a. IP Label only once an Additional IP is picked (OakBarn Brewery, 2026-11-30, his picture)
+{ const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(src, /\['tangentialValve', '5A\. Tangential Valve', 'sel', POT_VALVES\]/);
+  assert.match(src, /\.\.\.\(w\['xp' \+ i\] \? \[\['xl' \+ i, '14a\. IP Label'/);
+  console.log('setup interview: 5A + 14a ok'); }
+// 11A. Sparge Return Inlet Shutoff: Elbow choices; 11A and 11B drawn on the Built picture (OakBarn Brewery, 2026-11-30, his picture)
+{ const vp = await import('../public/vesselpot.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.deepEqual(vp.POT_SPARGE_SHUT.map(([k]) => k), ['none', 'mball', 'motor', 'mballElbow', 'motorElbow']);
+  assert.match(src, /const out = p\.x < 0\.5 \? -1 : 1, tee = SPARGE_TEE_PICS\[w\.spargeTee\], sv = SPARGE_SHUT_PICS\[w\.spargeShut\];/);
+  console.log('setup interview: sparge shutoff + tee ok'); }
+// the Steam Slayer drawn on the Built picture, with its Reducer when picked (OakBarn Brewery, 2026-11-30: "and on a steam slayer")
+{ const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(src, /if \(mode === 'built'\) \{ const out = p\.x < 0\.5 \? -1 : 1, rd = w\.steamReducer === 'reducer', d = h\('div', \{ class: 'potLookSlayer'/);
+  assert.match(src, /d\.innerHTML = steamSlayerSvg\(out\)/);
+  console.log('setup interview: Steam Slayer built ok'); }
+// ⧉ Copy Pump, and Voice Command on the pump box with the same-as-Label switch (OakBarn Brewery, 2026-11-30)
+{ const m = await import('../public/setupinterview.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  const c = m.copyPump({ p1Type: 'onoff', p1Model: 'march809', p1Box: { label: 'White Pump', apiName: 'White Pump', cover: 'White cover' } }, 1, 2);
+  assert.deepEqual(c, { p2Type: 'onoff', p2Model: 'march809', p2Box: { cover: 'White cover' } }, 'not its Label or Voice Command');
+  assert.equal(m.pumpOfType('p3Type'), 3); assert.equal(m.pumpOfType('p3Box'), 0);
+  assert.ok(m.PUMP_BOX_KEYS.includes('apiName'));
+  assert.match(src, /\{ tip: LABEL_VISIBLE_PUMP_TIP, with: apiSameField\(\) \}\],\n\s+\['apiName', 'Voice Command', 'text'/);
+  assert.match(src, /\.\.\.\(ivDevice \? \{ with: apiSameField\(\) \} : \{\}\)/);
+  console.log('setup interview: copy pump + Voice Command same as Label ok'); }
+// the Label column on Match each Device to a Port (OakBarn Brewery, 2026-11-30: "Add Label so I know Who's on First")
+{ const m = await import('../public/setupinterview.js');
+  assert.equal(m.ownerLabel({ v1Label: 'HLT' }, 'v1'), 'HLT'); assert.equal(m.ownerLabel({ p2Box: { label: 'Blue Pump' } }, 'p2'), 'Blue Pump');
+  assert.equal(m.ownerLabel({ vesselLabel: 'Kettle' }, 'vessel'), 'Kettle'); assert.equal(m.ownerLabel({}, 'f1'), '');
+  console.log('setup interview: Devices list Label ok'); }
+{ const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(src, /const own = ownerLabel\(a, x\.t\), ownEl = own \? h\('span', \{ class: 'dlgOwner'/);
+  assert.match(src, /\} finally \{ ownEl\?\.remove\(\);/);
+  console.log('setup interview: Set dialog Label line ok'); }
+// the new Schema's Tabs: Brew House, and Fermentor with fermentors (OakBarn Brewery, 2026-11-30)
+{ const m = await import('../public/setupinterview.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.deepEqual(m.interviewTabs({}), ['Brew House']); assert.deepEqual(m.interviewTabs({ fermentorCount: '2' }), ['Brew House', 'Fermentor']);
+  assert.equal(m.interviewTabOf({ fermentorCount: '2' }, 'f1'), 'Fermentor'); assert.equal(m.interviewTabOf({ fermentorCount: '2' }, 'v1'), 'Brew House');
+  assert.match(src, /const keepTabs = draft\.workspaces; draft\.workspaces = ivTabList\(a\);/);
+  assert.match(src, /const tabOf = \(dv, t\) => draft\.workspaces\.some/);
+  console.log('setup interview: Brew House + Fermentor Tabs ok'); }
+// the step hot spots: a saved must answer counts as answered at start (OakBarn Brewery, 2026-11-30: "I want to navigate back")
+{ const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(src, /for \(const q of SETUP_QUESTIONS\) if \(q\.must && !answered\.has\(q\.id\) && ctx\.defaults\?\.\[q\.id\] != null/);
+  console.log('setup interview: step hot spots ok'); }
