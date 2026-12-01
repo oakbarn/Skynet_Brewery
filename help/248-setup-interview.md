@@ -46,6 +46,9 @@ The buttons, the title and the steps strip are frozen at the top: only the page 
   - after that, when some questions are not green yet, a **blue** pop-up says: they do need completing; setting up Skynet depends
     on the answers to many of these questions to make it your own, but it will work with just the first 2 questions. **◀ Keep
     answering** goes back; **Close** saves the answers so far and closes. Run it again from ☰ Menu to answer the rest.
+    A second blue pop-up beside it shows how: **1** click **☰ Menu**, **2** click **🧭 Setup Interview**. Any of their buttons closes both.
+
+    ![Open the Setup Interview from the Menu](help_pictures/Setup_Interview_From_Menu.svg)
 
 ## The first six screens
 

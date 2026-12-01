@@ -7993,6 +7993,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 
 ## Change log
 
+- 2026-12-01: Rule 2.75 changed: the intro pages are numbered 1.1 to 1.6 and every question page by its step from 2 (Units 2.1, Brewer Type 3.1, Brewery 4.1 ...), shown as "Setup Interview Units: 2.1"; the button guide (1.2) has the ⛔ rows and a red arrow up to the buttons; 1.3 to 1.6 and Brewer Type in bigger text; the Ice Cream box can be tried (opens on Chocolate); Brewery 4.1 lists what it asks vessel by vessel; up to 8 Hot Side vessels (was 6); Close shows a second pop-up beside it (1 ☰ Menu, 2 🧭 Setup Interview), any button closes both. Help 248.
 - 2026-12-01: Rule 2.75 changed: a new step 6. Initial Build after 5. Interface holds Save and Build your Brewery; its hot spot has the ⛔ until every Device has its Interface and Port. Other Defaults, Recipe Defaults and Help Language are now 7, 8 and 9. Help 248.
 - 2026-12-01: Rule 2.75 changed: the 9. Help Language step is always open (no ⛔), and clicked from any page its Next ▶ or Skip goes back to that page. Help 248.
 - 2026-12-01: Rule 2.75 changed: the Welcome page is numbered 1.1 at the top (every page gets its number from OakBarn Brewery, page by page; a daughter dialog uses a letter, 1.1a) and its text is in a bigger font. Help 248.

@@ -88,6 +88,7 @@
  "5 V logic": "logique 5 V",
  "5 V or 3.3 V": "5 V ou 3,3 V",
  "5V": "5V",
+ "?": "?",
  "A pump with its own speed (PWM) wire: that wire goes to D45 instead, GND joined.": "Une pompe avec son propre fil de vitesse (PWM) : ce fil va à D45 à la place, GND reliés.",
  "A small LED on the Port with a resistor  ·  a fan or buzzer through a relay or MOSFET": "Une petite LED sur le Port avec une résistance  ·  un ventilateur ou un buzzer par un relais ou un MOSFET",
  "A switch between the Port and GND: nothing else (the board's pull-up is On)": "Un interrupteur entre le Port et GND : rien d’autre (le pull-up de la carte est On)",
@@ -464,9 +465,16 @@
  "wire 2": "fil 2",
  "yellow": "jaune",
  "▼": "▼",
+ "☰ Menu": "☰ Menu",
  "⚠ AC side": "⚠ côté AC",
  "⚠ Electricity can kill. A general method only: it can't know your wiring. Check each part's own data sheet. Consult a Licensed Electrician.": "⚠ L’électricité peut tuer. Méthode générale : elle ignore votre câblage. Lisez la fiche de chaque pièce. Consultez un électricien qualifié.",
  "⚠ Electricity can kill. Consult a Licensed Electrician.": "⚠ L’électricité peut tuer. Consultez un électricien qualifié.",
  "⚠ Gas can explode or kill. Electricity can kill. A general method only. Consult a Licensed Electrician, Plumber or HVAC professional.": "⚠ Le gaz peut exploser ou tuer. L’électricité peut tuer. Méthode générale. Consultez un électricien, plombier ou pro CVC qualifié.",
- "⚠ Gas: Licensed Plumber or": "⚠ Gaz : plombier qualifié ou"
+ "⚠ Gas: Licensed Plumber or": "⚠ Gaz : plombier qualifié ou",
+ "⬉ CLICK": "⬉ CLIQUEZ",
+ "🍺 Sample Schemas": "🍺 Sample Schemas",
+ "🐞 Report a Bug": "🐞 Report a Bug",
+ "🔧 Fix before next Brew Day": "🔧 Fix before next Brew Day",
+ "🧪 Switch to Simulator": "🧪 Switch to Simulator",
+ "🧭 Setup Interview": "🧭 Setup Interview"
 }

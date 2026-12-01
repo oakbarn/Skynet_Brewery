@@ -49,7 +49,10 @@ Les boutons, le titre et la bande d’étapes restent figés en haut : seule la 
   - ensuite, quand certaines questions ne sont pas encore vertes, une fenêtre **bleue** dit : elles ont besoin d’une réponse ; régler
     Skynet dépend des réponses à beaucoup de ces questions pour qu’il soit vraiment le vôtre, mais il fonctionne avec seulement les 2
     premières questions. **◀ Keep answering** revient ; **Close** enregistre les réponses données et ferme. Relancez-le depuis
-    ☰ Menu pour répondre au reste.
+    ☰ Menu pour répondre au reste. Une deuxième fenêtre bleue à côté montre comment : **1** cliquez **☰ Menu**, **2** cliquez
+    **🧭 Setup Interview**. N’importe lequel de leurs boutons ferme les deux.
+
+    ![Ouvrir le Setup Interview depuis le Menu](help_pictures/Setup_Interview_From_Menu.svg)
 
 ## Les six premiers écrans {#the-first-six-screens}
 

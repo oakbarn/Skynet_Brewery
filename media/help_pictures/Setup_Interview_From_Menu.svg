@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="330" viewBox="0 0 360 330" font-family="Segoe UI, Arial, sans-serif">
+<!-- Skynet's own drawing, made by hand so it stays sharp at any size (Help picture): open the Setup Interview again, 1 click ☰ Menu, 2 click 🧭 Setup Interview. The same as the pop-up beside Close in the Setup Interview. -->
+<title>Open the Setup Interview from the Menu</title>
+<rect width="360" height="330" rx="8" fill="#1e1e1e"/>
+<circle cx="168" cy="30" r="13" fill="#fafafa" stroke="#e02020" stroke-width="3"/><text x="168" y="35" font-size="15" font-weight="800" text-anchor="middle" fill="#111">1</text>
+<path d="M186 30 H206" stroke="#e02020" stroke-width="4"/><path d="M204 23 L214 30 L204 37 z" fill="#e02020"/>
+<circle cx="232" cy="30" r="12" fill="#e8c400"/><text x="232" y="35" font-size="15" font-weight="800" text-anchor="middle" fill="#111">?</text>
+<rect x="254" y="16" width="92" height="28" rx="6" fill="#2a2a2a" stroke="#555"/><text x="300" y="35" font-size="15" text-anchor="middle" fill="#e8e8e8">☰ Menu</text>
+<rect x="276" y="48" width="74" height="20" fill="#fafafa"/><text x="313" y="63" font-size="13" font-weight="800" text-anchor="middle" fill="#111">⬉ CLICK</text>
+<rect x="16" y="80" width="328" height="234" rx="6" fill="#262626" stroke="#444"/>
+<text x="32" y="112" font-size="15" fill="#e8e8e8">🧪 Switch to Simulator</text>
+<text x="32" y="148" font-size="15" fill="#e8e8e8">🔧 Fix before next Brew Day</text>
+<text x="32" y="184" font-size="15" fill="#e8e8e8">🍺 Sample Schemas</text>
+<rect x="18" y="198" width="324" height="34" fill="none" stroke="#e02020" stroke-width="2"/>
+<text x="32" y="221" font-size="15" fill="#e8e8e8">🧭 Setup Interview</text>
+<path d="M218 216 H198" stroke="#e02020" stroke-width="4"/><path d="M200 209 L190 216 L200 223 z" fill="#e02020"/>
+<circle cx="236" cy="216" r="13" fill="#fafafa" stroke="#e02020" stroke-width="3"/><text x="236" y="221" font-size="15" font-weight="800" text-anchor="middle" fill="#111">2</text>
+<rect x="60" y="238" width="74" height="20" fill="#fafafa"/><text x="97" y="253" font-size="13" font-weight="800" text-anchor="middle" fill="#111">⬉ CLICK</text>
+<text x="32" y="294" font-size="15" fill="#e8e8e8">🐞 Report a Bug</text>
+</svg>

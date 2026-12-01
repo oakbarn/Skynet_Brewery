@@ -35,7 +35,7 @@ import { CAL_KINDS, CAL_TYPES, calSummary, pairsFrom, pairsText, pwmVolts } from
 import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, cloneName, cloneNumber, widgetTypeId, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe } from './recipeinterview.js';
-import { PELTIER_DB_POP, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMP_COVER_PICKS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf } from './setupinterview.js';
+import { PELTIER_DB_POP, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMP_COVER_PICKS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -17132,16 +17132,28 @@ function vesselLayoutPop(parts, mrows, redraw) {
   p.addEventListener('cancel', ev => { ev.preventDefault(); end(); });
   p._btnOrder = true; document.body.append(p); p.showModal();
 }
-function setupPop(color, text, buttons) {
+// paras: more words under the first line; side: a second pop-up beside it, with the same buttons; any button closes both
+// (OakBarn Brewery, 2026-12-01, his Close Dialog picture: "Popup side by side. One close, both close")
+function setupPop(color, text, buttons, { paras, side } = {}) {
   return new Promise(res => {
-    const p = h('dialog', { class: 'miniDlg setupPop ' + color, 'data-nomenu': '' }), end = v => { p.close(); p.remove(); res(v); };
-    p.append(h('div', { class: 'bar' }, h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' },
+    const p = h('dialog', { class: 'miniDlg setupPop ' + color + (side ? ' setupPopPair' : ''), 'data-nomenu': '' }), end = v => { p.close(); p.remove(); res(v); };
+    const bar = () => h('div', { class: 'bar' }, h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' },
       ...buttons.map(([t, v, cls]) => h('button', { type: 'button', ...(cls ? { class: cls } : {}), onclick: () => end(v) }, t)),
-      h('button', { type: 'button', class: 'boxX', title: 'Close', 'aria-label': 'Close', onclick: () => end(false) }, '✕'))),
-      h('p', { class: 'setupPopText' }, (color === 'red' ? '⚠ ' : 'ℹ ') + text));
+      h('button', { type: 'button', class: 'boxX', title: 'Close', 'aria-label': 'Close', onclick: () => end(false) }, '✕')));
+    const first = [bar(), h('p', { class: 'setupPopText' }, (color === 'red' ? '⚠ ' : 'ℹ ') + text), ...(paras || []).map(t => h('p', { class: 'setupPopPara' }, t))];
+    if (side) p.append(h('div', { class: 'setupPopPane ' + color }, ...first), h('div', { class: 'setupPopPane ' + color }, bar(), side));
+    else p.append(...first);
     p.addEventListener('cancel', ev => { ev.preventDefault(); end(false); });
     p._btnOrder = true; document.body.append(p); p.showModal();
   });
+}
+// how to open the Setup Interview again, drawn live: 1 click ☰ Menu, 2 click 🧭 Setup Interview
+function closeMenuMock() {
+  const mark = n => h('span', { class: 'smMark' }, String(n)), click = () => h('b', { class: 'smClick' }, '⬉ CLICK');
+  return h('div', { class: 'setupMenuMock', 'aria-hidden': 'true' },
+    h('div', { class: 'smTop' }, mark(1), h('span', { class: 'smArrow' }, '⟶'), h('span', { class: 'smHelp' }, '?'), h('span', { class: 'smMenu' }, '☰ Menu', click())),
+    h('div', { class: 'smList' }, ...SETUP_CLOSE_MENU.map(t => t === '🧭 Setup Interview'
+      ? h('div', { class: 'smItem smAt' }, t, h('span', { class: 'smArrow' }, '⟵'), mark(2), click()) : h('div', { class: 'smItem' }, t))));
 }
 function setupCtx() {
   // the Help languages of the ? Help window's 🌐 list: English, Français, and the User Language once it is on this Brain (Rule 11.16)
@@ -17232,7 +17244,7 @@ async function setupInterview({ first = false } = {}) {
       // Close always works ("they can go back and close at any time"): before steps 1 and 2 are answered, the red pop-up says they
       // must be completed first; the answers given are already saved, and the interview opens again next time
       if (mustMissing(qs, answered).length) { if (await setupPop('red', setupMustMsg(qs) + ' Your answers so far are saved; the interview opens again next time.', [['◀ Keep answering', false], ['Close', true, 'primary']])) { await saving; end('close'); } return; }
-      if (qs.some(q => !isGreen(q, qs, answered)) && !await setupPop('blue', SETUP_OPEN_MSG, [['◀ Keep answering', false], ['Close', true, 'primary']])) return;
+      if (qs.some(q => !isGreen(q, qs, answered)) && !await setupPop('blue', SETUP_OPEN_MSG, [['◀ Keep answering', false], ['✖ Close', true, 'primary']], { paras: SETUP_CLOSE_PARAS, side: closeMenuMock() })) return;
       await saving; await save(); savedPop('Setup Interview: the answers so far are saved on ☰ Menu > Default settings'); end('close');
     });
     d.addEventListener('cancel', ev => { ev.preventDefault(); if (!mustMissing(shownQuestions(a, ctx), answered).length) close(); });
@@ -17258,6 +17270,8 @@ async function setupInterview({ first = false } = {}) {
         h('button', { type: 'button', class: 'boxX', title: 'Close', 'aria-label': 'Close', onclick: close }, '✕')];
     const draw = () => {
       const qs = shownQuestions(a, ctx), done = at >= qs.length, q = qs[at];
+      // the 1.2 arrow and the bigger intro text are only on their own pages
+      d.querySelector('.setupGuideArrow')?.remove(); body.classList.remove('setupIntroBig');
       // a Manual Valve set earlier (on the vessel's box) shows checked on its page (his picture: "If set previously it is checked here")
       if (q?.conn && !ticked.has(q.id) && !answered.has(q.id) && a[q.id]) ticked.set(q.id, a[q.id]);
       if (at < 0) return drawIntro(qs);
@@ -17331,11 +17345,17 @@ async function setupInterview({ first = false } = {}) {
         // a joined branch: its words and what it asks, then the question on the same page (OakBarn Brewery, 2026-11-28: "Make into one Dialog")
         // (no list when every question of the step is on this page, his Other Defaults picture)
         const its = qs.filter(x => x.step === q.step && x.kind !== 'branch');
+        // 4.1: what the Brewery asks, as for 3 vessels: Vessel 1, then "If more than 1 vessel was entered" Vessel 2, then Vessel 3's first
+        // two and "... and so on." (OakBarn Brewery, 2026-12-01, his 4.1 picture)
+        const breweryAsks = () => { const s = { ...a, vesselCount: '3' }, list = shownQuestions(s, ctx).filter(x => x.step === 'Brewery' && x.kind !== 'branch' && x.id !== 'vesselCount');
+          const of = n => list.filter(x => x.id.startsWith(`v${n}`)).map(x => h('li', {}, askOf(x, s)));
+          return [h('ul', { class: 'setupBranch' }, ...of(1)), h('p', { class: 'setupBranchIf' }, 'If more than 1 vessel was entered'), h('ul', { class: 'setupBranch' }, ...of(2)),
+            h('p', { class: 'setupBranchIf' }, 'If more than 2 vessels were entered'), h('ul', { class: 'setupBranch' }, ...of(3).slice(0, 2), h('li', {}, '… and so on.'))]; };
         if (joined) body.append(h('p', { class: 'setupAsk' }, askOf(joined, a)), h('p', { class: 'muted' }, joined.why),
-          ...(its.every(x => x === q || x === pq) ? [] : [h('p', {}, 'It asks:'), h('ul', { class: 'setupBranch' }, ...its.map(x => h('li', {}, askOf(x, a))))]));
+          ...(its.every(x => x === q || x === pq) ? [] : [h('p', {}, 'It asks:'), ...(joined.id === '_brewery' ? breweryAsks() : [h('ul', { class: 'setupBranch' }, ...its.map(x => h('li', {}, askOf(x, a))))])]));
         if (q.note) body.append(h('p', { class: 'setupWarn' }, '⚠ ' + q.note));
         // the words before the question (q.lead, his pictures), then a bigger heading over the question (q.head)
-        if (q.lead) body.append(...q.lead.map(t => h('p', { class: 'setupWelcomeText' }, t)));
+        if (q.lead) body.append(...q.lead.map(t => h('p', { class: 'setupWelcomeText' + (q.bigLead ? ' setupLeadBig' : '') }, t)));
         if (q.head) body.append(h('p', { class: 'setupHead2' }, headOf(q, a)));
         // words over the question on the same page (the parts: how Skynet places the IPs, his words)
         if (q.intro) body.append(q.intro.head ? h('p', { class: 'setupHead2 setupIntroHead' }, q.intro.head) : '', ...q.intro.paras.map(t => h('p', { class: 'setupWelcomeText setupIntroText' }, t)));
@@ -17628,7 +17648,9 @@ async function setupInterview({ first = false } = {}) {
             // Enter goes to the pair's box when there is one (the next answer), else Next ▶
             onkeydown: e => { if (e.key !== 'Enter') return; e.preventDefault(); const pb = pq && body.querySelector('.setupPairAsk input'); if (pb) { pb.focus(); pb.select(); } else next(); } });
           const askP = num && [...body.querySelectorAll(':scope > .setupHead2, :scope > .setupAsk')].pop();
-          if (askP) askP.append(' ', inp); else body.append(inp);
+          // the box on its own line under the question, with its words beside it (his 4.1 picture: "From 1 to 8 maximum")
+          if (q.after) body.append(h('p', { class: 'setupNumRow' }, inp, h('b', {}, q.after)));
+          else if (askP) askP.append(' ', inp); else body.append(inp);
           // its pair on the same page: the question with its small box beside it, Test beside that (his picture: Airport, then Elevation and Test)
           if (pq) {
             const pin = h('input', { type: 'text', inputmode: 'numeric', class: 'setupNumBox', value: a[pq.id] ?? '', title: 'A whole number',
@@ -17661,7 +17683,7 @@ async function setupInterview({ first = false } = {}) {
         if (q.id === qs.find(x => x.step === 'Brewery' && x.kind !== 'branch')?.id) body.querySelector('.setupBuiltNote').after(h('p', {}, h('button', { type: 'button', class: 'primary setupNewBrewery',
           title: 'Start over in the Brewery, Manifold and Interface steps for a new Brewery Schema. Your Schemas stay as they are; the other steps keep their answers.', onclick: () => newBrewery().catch(e => toast(e.message, true)) }, '🆕 Start a new Brewery Schema')));
       }
-      title.textContent = done ? 'Setup Interview: Done' : `Setup Interview ${pageNumber(qs, at)}: ${q.step}`;      // numbered (1.1, 2.1, 3.1, 3.2 ...)
+      title.textContent = done ? 'Setup Interview: Done' : `Setup Interview ${q.step}: ${pageNumber(qs, at)}`;      // numbered (1.1, 2.1, 3.1, 3.2 ...)
       // the steps strip of this page (it was stuck on a comment line, so a question page kept the strip of the page before)
       stripBox.replaceChildren(strip);
     };
@@ -17679,8 +17701,21 @@ async function setupInterview({ first = false } = {}) {
     // the first two screens (OakBarn Brewery, 2026-11-27): at -2 the Welcome page (SETUP_WELCOME: the blue phone and small screen note,
     // what the interview is), at -1 the button guide (SETUP_GUIDE). Next ▶ (or Skip) goes on; the guide's goes to the first question that
     // is not green. No step is lit yet; a click on a step still goes to it
+    // the red arrow of 1.2: from the end of its first line, curving up to the buttons at the top; gone on any other page
+    const guideArrow = (from, to) => {
+      d.querySelector('.setupGuideArrow')?.remove(); if (!from?.isConnected || !to?.isConnected) return;
+      const r = d.getBoundingClientRect(), f = from.getBoundingClientRect(), t = to.getBoundingClientRect();
+      const x1 = f.right - r.left + 10, y1 = f.top - r.top + f.height / 2, x2 = t.left - r.left + t.width / 2 - 70, y2 = t.bottom - r.top + 6;
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'setupGuideArrow'); svg.setAttribute('aria-hidden', 'true');
+      svg.innerHTML = `<defs><marker id="sgaHead" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#e02020"/></marker></defs>`
+        + `<path d="M${x1} ${y1} C ${x2 - 20} ${y1}, ${x2} ${y1 - 20}, ${x2} ${y2}" fill="none" stroke="#e02020" stroke-width="4" marker-end="url(#sgaHead)"/>`;
+      d.append(svg);
+    };
     const drawIntro = qs => {
+      d.querySelector('.setupGuideArrow')?.remove();
       const go = n => { at = n; draw(); }, start = () => go(at < -1 ? at + 1 : builtLock ? 0 : nextOpen(qs, answered)), page = SETUP_INTRO[at + SETUP_INTRO.length];
+      // 1.3 to 1.5 in a bigger font too (OakBarn Brewery, 2026-12-01, his 1.3 picture: "On this page use a bigger font in the text in the Body")
+      body.classList.toggle('setupIntroBig', ['tick', 'drop', 'hot'].includes(page));
       // Next ▶ has the focus, so Enter goes on
       const nextBtn = h('button', { type: 'button', class: 'primary', onclick: start }, 'Next ▶'); setTimeout(() => nextBtn.focus());
       const firstOf = s => { const i = qs.findIndex(x => x.step === s && !isGreen(x, qs, answered)); return i < 0 ? Math.max(0, qs.findIndex(x => x.step === s)) : i; };
@@ -17698,7 +17733,9 @@ async function setupInterview({ first = false } = {}) {
       title.textContent = SETUP_INTRO_NUMS[page] ? `Setup Interview: ${SETUP_INTRO_NUMS[page]}` : 'Setup Interview';
       const proceed = h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', h('button', { type: 'button', class: 'primary', onclick: start }, 'Next ▶'));
       // a button as it looks on the bar; no: true puts the ⛔ Do Not Enter sign on it
-      const look = ([t, x]) => h('span', { class: 'setupLook' + (x === 'primary' ? ' primary' : '') + (x === true ? ' setupNo' : '') }, t);
+      // ['⛔', 'sign']: the Do Not Enter sign on its own; [t, true, 'primary']: a blue button with the ⛔
+      const look = ([t, x, y]) => x === 'sign' ? h('span', { class: 'setupGuideSign' }, t)
+        : h('span', { class: 'setupLook' + (x === 'primary' || y === 'primary' ? ' primary' : '') + (x === true ? ' setupNo' : '') }, t);
       // a row of Tick Boxes (screen 3): the first row can be tried (a click ticks one), the second shows one ticked
       const ticks = (on, live) => { const row = h('div', { class: 'setupTicks' }, ...SETUP_TICK.boxes.map((t, i) => h('label', { class: 'setupTick' }, h('span', {}, t),
         live ? (b => i === SETUP_TICK.ticked ? h('span', { class: 'setupTickAt' }, b, clickPointer()) : b)(h('input', { type: 'checkbox', onchange: e => { for (const c of row.querySelectorAll('input')) if (c !== e.target) c.checked = false; } }))
@@ -17725,24 +17762,33 @@ async function setupInterview({ first = false } = {}) {
             ...(br ? [h('p', {}, 'It asks:'), h('ul', { class: 'setupBranch' }, ...qsOf.filter(x => x.kind !== 'branch').map(x => h('li', {}, askOf(x, a))))] : [])] : []));
       };
       const sampleStrip = h('ol', { class: 'nsiSteps setupSampleStrip' }, ...SETUP_STEPS.map(st => h('li', { 'data-step': st, class: st === HS.sample ? 'setupAt' : '', style: 'cursor:pointer', title: 'Try it: shows how this step looks', onclick: () => showStep(st) }, st, st === HS.sample ? clickPointer('55%', '55%') : '')));
-      if (page === 'start') body.replaceChildren(...SETUP_START.paras.map(t => h('p', { class: 'setupWelcomeText' }, t)),
+      if (page === 'start') body.replaceChildren(...SETUP_START.paras.map(t => h('p', { class: 'setupWelcomeText setupWelcomeBig' }, t)),      // 1.6 in the Welcome's bigger font (his 1.6 picture)
+
         h('p', { class: 'setupProceed' }, h('b', {}, SETUP_START.proceed), ' ', h('button', { type: 'button', class: 'primary', onclick: start }, 'Next ▶')));
-      else if (page === 'hot') { body.replaceChildren(h('p', { class: 'setupGuideIntro' }, HS.intro), h('p', { class: 'setupGuideIntro' }, HS.spots), h('p', { class: 'setupGuideIntro' }, HS.click),
+      else if (page === 'hot') { body.replaceChildren(h('p', { class: 'setupGuideIntro' }, HS.intro), h('p', { class: 'setupGuideIntro' }, HS.spots), h('p', { class: 'setupGuideIntro' }, HS.click.replace('{n}', SETUP_STEPS.indexOf(HS.sample) + 1)),
         sampleStrip, h('div', { class: 'setupClick' }), sample, proceed); showStep(HS.sample); }
       else if (page === 'drop') body.replaceChildren(...D.intro.map(t => h('p', { class: 'setupGuideIntro' }, t)), tryIt, said,
         h('p', { class: 'setupGuideIntro' }, D.arrow), h('div', { class: 'setupDropRow setupPtrRoom' }, shut(D.ask, '', true)),
         h('p', { class: 'setupGuideIntro' }, D.pick),
         h('div', { class: 'setupDropRow' }, h('div', { class: 'setupDropOpen' }, h('div', { class: 'setupDropHead' }, D.ask),
           ...D.choices.map((c, i) => i === D.picked ? h('div', { class: 'setupDropHi setupAt' }, c, clickPointer('82%', '50%')) : h('div', {}, c)))),
-        h('p', { class: 'setupGuideIntro' }, D.done), shut(D.choices[D.picked], 'picked'), proceed);
+        // the last box can be tried: it opens on Chocolate every time, and a pick changes it and the line over it (OakBarn Brewery,
+        // 2026-12-01, his 1.4 picture: "Make this interactive ... But have it defaulted to Chocolate every time this dialog opens")
+        ...(() => { const was = h('p', { class: 'setupGuideIntro' }, D.done);
+          const pickIt = h('select', { class: 'setupDrop setupDropPicked', onchange: e => { was.textContent = `${e.target.value} was selected.`; } },
+            ...D.choices.map((c, i) => h('option', { value: c, ...(i === D.picked ? { selected: true } : {}) }, c)));
+          return [was, h('div', { class: 'setupDropTry' }, pickIt, h('span', { class: 'setupHintArrow' }, '⬅'), h('b', {}, D.tryIt))]; })(), proceed);
       else if (page === 'tick') body.replaceChildren(h('p', { class: 'setupGuideIntro' }, SETUP_TICK.intro), h('p', { class: 'setupGuideIntro' }, SETUP_TICK.ask),
         ticks(-1, true), h('div', { class: 'setupClick' }), ticks(SETUP_TICK.ticked, false), proceed);
       // the Welcome page body in a bigger font, down to just above Click to proceed (OakBarn Brewery, 2026-12-01, his 1.1 picture)
       else if (page === 'welcome') body.replaceChildren(h('div', { class: 'setupWelcomeNote' }, SETUP_WELCOME.note), ...SETUP_WELCOME.paras.map(t => h('p', { class: 'setupWelcomeText setupWelcomeBig' }, t)), proceed);
-      else body.replaceChildren(h('p', { class: 'setupGuideIntro' }, SETUP_GUIDE.intro),
-        h('div', { class: 'setupGuide' }, ...SETUP_GUIDE.rows.flatMap(([btns, words]) => [
-          h('div', { class: 'setupGuideBtns' }, ...btns.map(b => typeof b === 'string' ? h('span', { class: 'setupGuideAnd' }, b) : look(b))),
-          h('div', {}, words)])), proceed);
+      // 1.2, the button guide: bigger text, and a red arrow from its first line up to the buttons (OakBarn Brewery, 2026-12-01, his 1.2 picture)
+      else { const intro = h('span', {}, SETUP_GUIDE.intro);
+        body.replaceChildren(h('p', { class: 'setupGuideIntro' }, intro),
+          h('div', { class: 'setupGuide setupGuideBig' }, ...SETUP_GUIDE.rows.flatMap(([btns, words, o]) => [
+            h('div', { class: 'setupGuideBtns' + (o?.col ? ' setupGuideCol' : '') }, ...btns.map(b => typeof b === 'string' ? h('span', { class: 'setupGuideAnd' }, b) : look(b))),
+            h('div', {}, ...(Array.isArray(words) ? words.map(w => h('div', {}, w)) : [words]))])), proceed);
+        requestAnimationFrame(() => guideArrow(intro, nextBtn)); }
     };
     // the buttons, the title and the steps strip are frozen at the top; only the page under them scrolls (OakBarn Brewery, 2026-11-27:
     // "Also this is frozen")

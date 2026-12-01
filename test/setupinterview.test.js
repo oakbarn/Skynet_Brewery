@@ -80,13 +80,13 @@ assert.equal(answerWords(SETUP_QUESTIONS.find(q => q.kind === 'branch'), undefin
 assert.equal(answerWords(SETUP_QUESTIONS.find(q => q.id === 'vesselCount'), '2', ctx()), '2');
 // Number of Hot Side Vessels (2026-11-27): a box, a whole number 1 to 10, and the questions branch on it: 1, 2, 3 or more
 { const vc = SETUP_QUESTIONS.find(q => q.id === 'vesselCount');
-  assert.ok(vc.kind === 'num' && vc.min === 1 && vc.max === 6 && vc.head === 'Number of Hot Side Vessels');
+  assert.ok(vc.kind === 'num' && vc.min === 1 && vc.max === 8 && vc.head === 'Number of Hot Side Vessels');
   for (const v of ['1', '6', 5, ' 3 ']) assert.equal(answerError(vc, v), null, String(v));
-  for (const v of ['', '0', '7', '10', '2.5', 'x', null]) assert.match(answerError(vc, v), /whole number from 1 to 6/, String(v));
-  assert.deepEqual(VESSELS_3UP, ['3', '4', '5', '6']);      // "limit Hot Side to 6"
+  for (const v of ['', '0', '9', '10', '2.5', 'x', null]) assert.match(answerError(vc, v), /whole number from 1 to 8/, String(v));
+  assert.deepEqual(VESSELS_3UP, ['3', '4', '5', '6', '7', '8']);      // "From 1 to 8 maximum" (2026-12-01; it was 6)
   assert.equal(setupSave({ ...startAnswers(ctx()), vesselCount: ' 6 ' }, ctx(), undefined, new Set(['vesselCount'])).brewDefaults.vesselCount, '6');
   for (const n of ['3', '5', 6]) assert.equal(brewerLevelOf({ vesselCount: n, recirculate: true }), '8');
-  assert.equal(brewerLevelOf({ vesselCount: 2, pumpCount: '2' }), '6'); assert.equal(brewerLevelOf({ vesselCount: '7' }), null); }
+  assert.equal(brewerLevelOf({ vesselCount: 2, pumpCount: '2' }), '6'); assert.equal(brewerLevelOf({ vesselCount: '9' }), null); }
 // held (2026-11-27: "Leave the brewery interview to the one question for now"): Brewery asks only Number of Vessels; ALL is the list with
 // nothing held, for the branching tests below
 const ALL = SETUP_QUESTIONS.map(q => ({ ...q, held: false }));
@@ -206,8 +206,9 @@ console.log('setupinterview tests passed');
 }
 
 // screens 2 and 3 (OakBarn Brewery, 2026-11-27): the button guide and the Tick Box, spelling fixed; Close and ✕ ⛔ until 1 and 2
-assert.equal(SETUP_GUIDE.rows.length, 7);
-assert.ok(SETUP_GUIDE.rows.some(([b, t]) => b.some(x => Array.isArray(x) && x[0] === '✖ Close' && x[1] === true) && /until 1\. Units and 2\. Brewer Type are answered/.test(t)));
+assert.equal(SETUP_GUIDE.rows.length, 10);      // his 1.2 picture (2026-12-01): the ⛔ on its own, Close/✕ ⛔, Skip ⛔, Next ⛔ rows
+assert.ok(SETUP_GUIDE.rows.some(([b, t]) => b.some(x => Array.isArray(x) && x[0] === '✖ Close' && x[1] === true) && /until Units: 2\.1 and Brewer Type: 3\.1 are BOTH answered/.test(t)));
+assert.ok(SETUP_GUIDE.rows.some(([b]) => b.some(x => Array.isArray(x) && x[1] === 'sign')));
 assert.deepEqual(SETUP_TICK.boxes, ['Yes', 'If 11:59 = morning', 'No']);
 assert.doesNotMatch(JSON.stringify([SETUP_GUIDE, SETUP_TICK]), /aswered|avaiable|avialable|retun|unitl/);
 {
@@ -777,9 +778,9 @@ console.log('setup interview: size boxes and Click to proceed ok');
 // 2026-11-29: every page numbered by its step (1.1, 2.1, 3.1, 3.2 ...); a joined branch or a paired row is on another page
 { const { pageNumber, joinedBranch, pairedRow } = await import('../public/setupinterview.js');
   const c = ctx(), qs = shownQuestions({ ...startAnswers(c), vesselCount: '1', vesselHeat: 'noheat' }, c);
-  assert.equal(pageNumber(qs, qs.findIndex(q => q.id === 'units')), '1.1');
+  assert.equal(pageNumber(qs, qs.findIndex(q => q.id === 'units')), '2.1');
   const br = qs.filter((q, i) => q.step === 'Brewery' && !(joinedBranch(qs, i + 1) === q) && !pairedRow(qs, i));
-  assert.deepEqual(br.map(q => pageNumber(qs, qs.indexOf(q))), br.map((_, i) => `3.${i + 1}`));
+  assert.deepEqual(br.map(q => pageNumber(qs, qs.indexOf(q))), br.map((_, i) => `4.${i + 1}`));
   assert.equal(pageNumber(qs, qs.length), '');
   console.log('setup interview: page numbers ok'); }
 
@@ -1000,3 +1001,11 @@ console.log('setup interview: size boxes and Click to proceed ok');
 { const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(src, /\n {6}stripBox\.replaceChildren\(strip\);\n/); assert.doesNotMatch(src, /\/\/[^\n]*stripBox\.replaceChildren\(strip\)/);
   console.log('setup interview: question page strip ok'); }
+// 1.2 to 1.6 numbered, the Drop Down's last box can be tried, the Hot Spots line says the step's number now (OakBarn Brewery, 2026-12-01)
+{ const m = await import('../public/setupinterview.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.deepEqual(m.SETUP_INTRO.map(p => m.SETUP_INTRO_NUMS[p]), ['1.1', '1.2', '1.3', '1.4', '1.5', '1.6']);
+  assert.match(m.SETUP_HOTSPOTS.click, /\{n\}\. Other Defaults/); assert.ok(m.SETUP_DROP.tryIt);
+  assert.match(src, /HS\.click\.replace\('\{n\}', SETUP_STEPS\.indexOf\(HS\.sample\) \+ 1\)/);
+  assert.match(src, /class: 'setupDrop setupDropPicked', onchange: e => \{ was\.textContent = `\$\{e\.target\.value\} was selected\.`/);
+  assert.match(src, /`Setup Interview \$\{q\.step\}: \$\{pageNumber\(qs, at\)\}`/);
+  console.log('setup interview: intro pages 1.2-1.6 ok'); }
