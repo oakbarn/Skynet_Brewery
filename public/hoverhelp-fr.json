@@ -2012,5 +2012,13 @@
  "One click opens or closes the gas valve. There is no Push Button on a gas valve.": "Un clic ouvre ou ferme la vanne de gaz. Il n'y a pas de Push Button sur une vanne de gaz.",
  "The kind of gas valve it is, as on the real valve.": "La sorte de vanne de gaz, comme sur la vraie vanne.",
  "The power that opens the valve, as on its label.": "L'alimentation qui ouvre la vanne, comme sur son étiquette.",
- "Spark or hot surface pilot.": "Veilleuse à étincelle ou à surface chaude."
+ "Spark or hot surface pilot.": "Veilleuse à étincelle ou à surface chaude.",
+ "The kind of probe. DS18B20: OneWire, waterproof. PT100 and PT1000 RTD: MAX31865 board. Thermocouple: MAX31855 or MAX31856 board. NTC thermistor, LM35 and TMP36: an analog pin.": "La sorte de sonde. DS18B20 : OneWire, étanche. PT100 et PT1000 RTD : carte MAX31865. Thermocouple : carte MAX31855 ou MAX31856. NTC thermistor, LM35 et TMP36 : une broche analogique.",
+ "Center Low: about 2 in off the bottom. Center Bottom Drain: in a 6 in skirt, the drain centered in it.": "Center Low : à environ 2 in du fond. Center Bottom Drain : dans une jupe de 6 in, la vidange centrée dedans.",
+ "Where the probe is. Center above the Outlet: about 5.5 in off the bottom.": "Où est la sonde. Center above the Outlet : à environ 5.5 in du fond.",
+ "Left Low and Right Low: about 1.5 in off the bottom.": "Left Low et Right Low : à environ 1.5 in du fond.",
+ "The words you say for this item in a Voice Command, for example HLT Heater. Voice Commands are easiest through Home Assistant: it links Skynet to Alexa, Google Home and Apple Home (Siri). The .API above must be On for a Voice Command: Read Only to ask about it, Read & Control to also turn it On or Off. It must be Unique in the Schema. Blank: no Voice Command can be used for it.": "Les mots que vous dites pour cet élément dans une commande vocale (Voice Command), par exemple HLT Heater. Les commandes vocales sont plus faciles avec Home Assistant : il relie Skynet à Alexa, Google Home et Apple Home (Siri). Le .API au-dessus doit être actif pour une commande vocale : Read Only pour demander son état, Read & Control pour aussi le mettre en marche ou l'arrêter. Il doit être unique dans le Schema. Vide : aucune commande vocale ne peut être utilisée pour lui.",
+ "Database, .API, and Voice Command": "Database, .API et Voice Command",
+ "⚠ Voice Command is blank: a Voice Command can't be used for this item.": "⚠ Voice Command est vide : aucune commande vocale ne peut être utilisée pour cet élément.",
+ "• Voice Command: the words you say for this item. It needs .API On, and Home Assistant makes it easy.\n": "• Voice Command : les mots que vous dites pour cet élément. Il faut le .API actif, et Home Assistant le rend facile.\n"
 }

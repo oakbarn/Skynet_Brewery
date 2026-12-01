@@ -54,7 +54,7 @@ No board yet? **➕ Add new Interface…** in the list makes one and comes back 
 
 ## Step 7. Look over the rest, then Add Device
 
-The rest of the box has the Device's own settings (for a pump: Pump Profile, Orientation, Hose or Pipe, Cover, Overlay, the IP Fittings, and where it sits). Each one has Hover Help: hold the mouse over its name. You can change all of them later.
+The rest of the box has the Device's own settings (for a pump: Orientation, Hose or Pipe, Cover, Overlay, the IP Fittings, and where it sits). Each one has Hover Help: hold the mouse over its name. You can change all of them later.
 
 Press **➕ Add Device**.
 

@@ -1,6 +1,6 @@
 # Tab Profiles et Valve Profiles {#tab-valve-and-pump-profiles}
 
-Les trois sont des onglets de menu (**☰ Menu**) : Tab Profile, Valve Profile et Pump Profile. Chaque profil est gardé sur le Brain, dans `config/profiles/tab`, `config/profiles/valve` et `config/profiles/pump`, donc chaque Schema peut l'utiliser. Seul un Admin peut les créer ou les changer.
+Tab Profile et Valve Profile sont des onglets de menu (**☰ Menu**) ; une nouvelle pompe prend le Default Pump Profile. Chaque profil est gardé sur le Brain, dans `config/profiles/tab`, `config/profiles/valve` et `config/profiles/pump`, donc chaque Schema peut l'utiliser. Seul un Admin peut les créer ou les changer.
 
 ## Tab Profile
 
@@ -64,16 +64,4 @@ Vous ne choisissez le Valve Profile **qu'au moment de créer une nouvelle vanne*
 
 ## Pump Profile {#pump-profile}
 
-Un Pump Profile est la façon dont une nouvelle pompe commence. Son image vient de la pompe choisie (le modèle), donc le profil garde le reste. Changer un Pump Profile ne change jamais les pompes déjà sur un Tab. Chaque case a son Hover Help, et le titre et la liste **Open** restent en haut, et les boutons (**Delete**, **Save**, **Undo**, **Close**, **✕**) restent dans le coin en haut à droite pendant que le reste défile (le modèle Blichmann, Règle Skynet 2.51 ; les autres profils aussi). À droite de la liste **Open**, **+ Add New** (le + violet) crée un nouveau Pump Profile, comme **Add new ...** dans la liste (Règle Skynet 2.55). Le profil garde :
-
-- **Orientation** : Right ou Left.
-- **Cover** : None ou une couleur.
-- **Hose or Pipe** : ce qui est dessiné des End Fittings de la pompe à ses IP.
-- **Overlay** : ce qui s'affiche dessus quand elle tourne.
-- **Inlet IP Fitting** et **Outlet IP Fitting** : l'End Fitting sur ses IP In et Out (TC1.5, FPT1/2 ...). Vide : d'après la pompe.
-
-La **case d'ajout de pompe** a une liste **Pump Profile**. Elle commence sur le Pump Profile marqué **Default** et remplit les cases en dessous avec lui ; choisissez-en un autre et elles changent. Vous pouvez encore changer chaque case avant **➕ Add Device**. Ensuite, la pompe se change dans ses propres propriétés.
-
-**Default :** il y a toujours un Pump Profile par défaut, donc la liste Pump Profile n'a pas de (none). Skynet fait le premier, **Default Pump Profile** : Right, pas de Cover, Hose (tuyau souple), et l'Overlay anneau vert lumineux (Green Glow Ring). Changez-le comme vous voulez. Son interrupteur **Default** ne peut pas être mis sur Off et il ne peut pas être supprimé : pour qu'un autre devienne le Default, ouvrez-le, mettez son **Default** sur On et faites Save.
-
-**Overlay d'un nouveau Pump Profile :** un nouveau Pump Profile commence avec l'**Overlay** du Default Pump Profile. Les Pump Profiles et les pompes déjà faits gardent le leur. Une nouvelle pompe prend l'Overlay du Pump Profile choisi dans sa case d'ajout. (Le Pump Overlay n'est plus dans ☰ Menu > Default settings.)
+Une nouvelle pompe commence toujours avec le **Default Pump Profile** : Right, pas de Cover, Hose (tuyau souple), et l'Overlay anneau vert lumineux. Il n'y a pas de choix de Pump Profile dans la case d'ajout de pompe ni dans le Setup Interview, et pas d'onglet Pump Profile dans le ☰ Menu (OakBarn Brewery, 2026-11-30 : presque personne ne fait le sien). Changez n'importe quelle case de la nouvelle pompe dans sa case d'ajout ou ses Properties.
