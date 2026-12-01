@@ -17153,6 +17153,10 @@ async function setupInterview({ first = false } = {}) {
   if (!can('admin')) return;
   if (!S.boil) try { S.boil = await api('GET', '/ui/boiltemp'); } catch { }
   const ctx = setupCtx(), a = setupStart(ctx), answered = answeredAtStart(ctx);
+  // a must question (1. Units, 2. Brewer Type) whose answer is saved counts as answered, even when the list of answered questions was not
+  // kept (a new Schema, an older save), so the step hot spots are never all ⛔ past them (OakBarn Brewery, 2026-11-30: "why are the section
+  // hot spots do not enter. I want to navigate back so I should be able to")
+  for (const q of SETUP_QUESTIONS) if (q.must && !answered.has(q.id) && ctx.defaults?.[q.id] != null && ctx.defaults[q.id] !== '' && !answerError(q, a[q.id], a)) answered.add(q.id);
   // the interview always opens on the Welcome page (at -5), then the button guide (at -4), then how to answer: a Tick Box (at -3) and
   // a Drop Down list (at -2), then the Hot Spots (at -1) (OakBarn Brewery, 2026-11-27, screens 1 to 5); the last one's Next ▶ goes to
   // the first question that is not green

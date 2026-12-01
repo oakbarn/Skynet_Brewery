@@ -968,3 +968,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(src, /const keepTabs = draft\.workspaces; draft\.workspaces = ivTabList\(a\);/);
   assert.match(src, /const tabOf = \(dv, t\) => draft\.workspaces\.some/);
   console.log('setup interview: Brew House + Fermentor Tabs ok'); }
+// the step hot spots: a saved must answer counts as answered at start (OakBarn Brewery, 2026-11-30: "I want to navigate back")
+{ const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(src, /for \(const q of SETUP_QUESTIONS\) if \(q\.must && !answered\.has\(q\.id\) && ctx\.defaults\?\.\[q\.id\] != null/);
+  console.log('setup interview: step hot spots ok'); }
