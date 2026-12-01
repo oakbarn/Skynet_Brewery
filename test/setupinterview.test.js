@@ -933,3 +933,8 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(src, /\['tangentialValve', '5A\. Tangential Valve', 'sel', POT_VALVES\]/);
   assert.match(src, /\.\.\.\(w\['xp' \+ i\] \? \[\['xl' \+ i, '14a\. IP Label'/);
   console.log('setup interview: 5A + 14a ok'); }
+// 11A. Sparge Return Inlet Shutoff: Elbow choices; 11A and 11B drawn on the Built picture (OakBarn Brewery, 2026-11-30, his picture)
+{ const vp = await import('../public/vesselpot.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.deepEqual(vp.POT_SPARGE_SHUT.map(([k]) => k), ['none', 'mball', 'motor', 'mballElbow', 'motorElbow']);
+  assert.match(src, /const out = p\.x < 0\.5 \? -1 : 1, tee = SPARGE_TEE_PICS\[w\.spargeTee\], sv = SPARGE_SHUT_PICS\[w\.spargeShut\];/);
+  console.log('setup interview: sparge shutoff + tee ok'); }
