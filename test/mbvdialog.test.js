@@ -32,7 +32,7 @@ assert.match(own, /\['imageOff', 'Path', 'gpick', null, false, false, \{ tip: T\
 // Rule 18.43 (OakBarn Brewery, 2026-11-18): the 3 Vessel valve pictures first; one picture (the On Overlay shows open); Horizontal,
 // Vertical Left or Right. An old valve keeps its open picture, Front or 45 degrees (Never Take Away).
 assert.match(own, /\.\.\.\(it\.imageOn \? \[\['imageOn', 'Path \(open\)'/, 'Path (open) only on a valve that already has an open picture');
-assert.match(app, /const MBV_ORIENT = v => \[[^\n]*\['h', 'Horizontal'\], \['vl', 'Vertical'\],\n  \.\.\.\(v === 'v' \? \[\['v', 'Vertical \(as drawn\)'\]\] : \[\]\),\n  \.\.\.\(v === 'l45'/, 'User Defined: Horizontal or Vertical with the Flips (Panel Update 14); plain Vertical and the 45s only when already set');
+assert.match(app, /const MBV_ORIENT = v => \[\['h', 'Horizontal'\], \['vl', 'Vertical'\],\n  \.\.\.\(v === 'v' \? \[\['v', 'Vertical'\]\] : \[\]\),\n  \.\.\.\(v === 'l45'/, 'User Defined: Horizontal or Vertical with the Flips (Panel Update 14); plain Vertical and the 45s only when already set');
 assert.match(app, /const ORIENT_MAIN = \['H', 'VL'\];/, 'Skynet valve: Horizontal and Vertical, the Flips do the rest (Panel Update 14)');
 assert.ok(app.includes("function skyVrToV(it)"), 'a valve saved as Vertical Right shows as Vertical with Flip Horizontal');
 assert.match(app, /filter\(x => ORIENT_MAIN\.includes\(end\(x\)\) \|\| now\.has\(x\.name\)\)/, 'Front and Front Elbow only when the valve already sits that way');

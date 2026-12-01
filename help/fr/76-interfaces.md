@@ -123,7 +123,7 @@ Cliquez sur OK pour garder votre nom, ou sur Cancel pour revenir le changer.
 
 ## Board Settings
 
-- **On** : le panel parle à cette carte. **Off** : le panel ne l'ouvre jamais, et ses Devices apparaissent comme non connectés. Quand une carte est Off, aucun de ses Devices ne fonctionne. Une carte doit être On et en communication avec le Brain (les deux se parlent) pour faire la moindre action.
+- **On** : le panel parle à cette carte. **Off** : le panel ne l'ouvre jamais, et ses Devices apparaissent comme non connectés. Quand une carte est Off, aucun de ses Devices ne fonctionne. La passer sur Off affiche une fenêtre rouge à valider : aucun Device de cette Interface ne marchera tant qu’elle est sur Off. Une carte doit être On et en communication avec le Brain (les deux se parlent) pour faire la moindre action.
 - **🔌 Test Communication** : une vérification pas à pas que le Brain et la carte se parlent. Voir [Test Communication](#test-communication).
 - **Answer Wait (seconds)** : si la carte ne dit rien pendant ce nombre de secondes, la page Devices affiche « no answer ». 2 à 600.
 - **Lost Comm (s)** : une sécurité. Si la carte n'entend rien du Brain pendant ce nombre de secondes, elle met toutes ses sorties sur OFF, pour qu'un chauffage ou une pompe ne reste pas allumé quand le Brain, le câble ou le réseau lâche. À remplir : 3 à 600 secondes (10 au départ).

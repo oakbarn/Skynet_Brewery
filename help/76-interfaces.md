@@ -123,7 +123,7 @@ Click OK to keep your own name, or Cancel to go back and change it.
 
 ## Board Settings
 
-- **On**: the panel talks to this board. **Off**: the panel never opens it, and its Devices show as not connected. When a board is Off, none of its Devices work. A board must be On and in communication with the Brain (the two talking to each other) to do any action.
+- **On**: the panel talks to this board. **Off**: the panel never opens it, and its Devices show as not connected. When a board is Off, none of its Devices work. Turning it Off shows a red pop-up to acknowledge: no Devices on this Interface will work while it is Off. A board must be On and in communication with the Brain (the two talking to each other) to do any action.
 - **🔌 Test Communication**: a step by step check that the Brain and the board are talking. See [Test Communication](#test-communication).
 - **Answer Wait (seconds)**: if the board says nothing for this many seconds, the Devices page shows "no answer". 2 to 600.
 - **Lost Comm (s)**: a safety. If the board hears nothing from the Brain for this many seconds, it turns all its outputs OFF, so a heater or a pump is not left on when the Brain, the cable or the network fails. It must be filled in: 3 to 600 seconds (10 to start).

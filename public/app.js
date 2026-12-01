@@ -224,6 +224,17 @@ function boilAskLines(st) {
     : st.source === 'typed' ? 'From the air pressure typed in Settings' : 'Standard air at your Elevation';
   return [`Water boils at ${btTemp(st)} in your brewery now`, `Air pressure ${btPressure(st.hpa)} at your brewery${at}`, from, 'Your Processes use it now (skn_Boil_Temp).'];
 }
+// a blue pop-up on top, with ✔ Acknowledge and ✕ (the Get Boil Temperature look; the Raspberry Pi Brain, OakBarn Brewery, 2026-11-30:
+// "Blue Pop up if user chooses PI about a Good Choice")
+// his words under an Interface with no USB Port yet (OakBarn Brewery, 2026-11-30, typo corrected)
+const IFACE_USB_NOTE = 'USB Not assigned. The USB cable must be connected between the Interface and the "Brain".';
+let ivIfaceAuto = null;      // the Setup Interview's Interface page that last opened Add Interface by itself
+function bluePopup(title, lines, cls = 'blue') {      // cls 'bad': the red one (an Interface turned Off)
+  const box = h('div', { class: 'bluePopBox center' }), shut = () => box.remove();
+  box.append(h('div', { class: 'boilAskNotice ' + cls, role: cls === 'bad' ? 'alert' : 'status' }, h('button', { type: 'button', class: 'boilAskClose', title: 'Close', onclick: shut }, '✕'),
+    h('div', { class: 'boilAskText' }, h('b', {}, title), ...lines.map(l => h('div', {}, l)), h('div', { class: 'boilAskAck' }, h('button', { type: 'button', onclick: shut }, '✔ Acknowledge')))));
+  document.body.append(box); raiseOnTop(box);
+}
 function boilAskOnStart(name) {
   if (!isBoilProc(name) || !can('operator')) return;
   let box = document.getElementById('boilAskBox');
@@ -2756,8 +2767,12 @@ const isUserValvePic = e => !!e && (e.subtype === 'valve' || e.subtype === 'prop
 const USER_LOOK = { hd: { turn: 0, sx: 1, sy: -1 }, vl: { turn: -90, sx: 1, sy: 1 }, vr: { turn: -90, sx: -1, sy: 1 } };
 const userLook = e => e && e.subtype === 'valve' && isUserValvePic(e) ? USER_LOOK[e.orientation] || null : null;
 // Horizontal Flipped = Horizontal with Flip Vertical; Vertical Right = Vertical with Flip Horizontal (Panel Update 14): the same look and IPs
+// a valve saved with no Orientation (the old "As its picture is drawn"): Horizontal, or Vertical (the picture upright) when its picture
+// is drawn upright, the same look (OakBarn Brewery, 2026-11-30)
+const noOrientFix = it => { if (it && !it.template && it.subtype === 'valve' && !it.orientation) it.orientation = /vertical|V(_[LR])?\.svg$/i.test(String(it.imageOff || '')) ? 'v' : 'h'; };
 function userOrientToFlips(it) {
   if (!it || it.template || it.subtype !== 'valve') return;
+  noOrientFix(it);
   const k = { hd: ['h', 'flipV'], vr: ['vl', 'flipH'] }[it.orientation];
   if (k) { it.orientation = k[0]; if (it[k[1]]) delete it[k[1]]; else it[k[1]] = true; }
   skyPicForOrient(it);
@@ -7974,7 +7989,7 @@ function ivPumpStart(a, n) {
 }
 let ivDevice = false, ivIfacesAfter = null;
 async function ivDeviceDialog(x, was, ifaces, others, a) {
-  let e = was ? clone(was) : null; ivIfacesAfter = null;
+  let e = was ? { ...clone(was), _ivSaved: true } : null; ivIfacesAfter = null;
   const title = `${x.owner}: ${x.words}`;
   if (!e) {
     if (x.kind === 'probe') {
@@ -8083,6 +8098,7 @@ async function newDeviceDialog(e, hint, what) {
   if (pr) Object.assign(work, { units: e.units || '°F', precision: e.precision ?? 1, offset: e.offset, rot: String(elRot(e)), _flip: flipOf(e), backpath: e.backpath, front: e.front, probeTee: e.probeTee, thermowell: e.thermowell, sensor: e.sensor, tcType: e.tcType, r0: e.r0, beta: e.beta });
   if (pwm) { delete work.tap; Object.assign(work, { initial: e.initial, precision: e.precision, signal: e.signal, units: e.units, rangeLow: e.rangeLow, rangeHigh: e.rangeHigh }); }
   if (elem) { work.imageOn = e.imageOn; work.heatMethod = heatMethodKey(e.heatMethod) || 'hysteresis'; }
+  if (mbv) noOrientFix(e);
   if (mbv) Object.assign(work, { tapwater: !!e.tapwater, closeAll: e.closeAll ?? true, openAll: e.openAll ?? true, imageOn: e.imageOn, orientation: e.orientation, _orient: e._orient, template: e.template, ipInX: e.ipInX, ipInY: e.ipInY, ipOutX: e.ipOutX, ipOutY: e.ipOutY });
   const body = $('#dlgBody'), oks = $$('#dlg button[value="ok"]'), cancels = $$('#dlg .dlgClose'), was = [oks[0]?.textContent, cancels[0]?.textContent], labels0 = was;
   for (const b of oks) b.textContent = ADD_WORD;
@@ -8090,8 +8106,12 @@ async function newDeviceDialog(e, hint, what) {
   let wired = false;      // the Interface and Available Ports are set once the rest of the box is open
   // The Review step (OakBarn Brewery, 2026-11-12, Rule 18.35): the Interface and Port this Device was Confirmed on. A Device with the
   // drill-down asks for it once both are picked; picking another Interface or Port asks again.
-  let confirmed = '';
+  // a Device SAVED on the Setup Interview's list opens whole with ✎ Change: its wiring was confirmed when it was saved (OakBarn Brewery,
+  // 2026-11-30: "Where are all the properties. I want to change the Orientation. Do not shorten just because it is saved")
+  let confirmed = ''; const ivSaved = !!e._ivSaved;
+  delete e._ivSaved;
   const wireKey = w => w.device && w[port[0]] !== undefined && String(w[port[0]]).trim() !== '' ? `${w.device}\0${w[port[0]]}` : '';
+  if (ivSaved) confirmed = wireKey(work);
   const CONFIRM_WHY = 'Confirm the Interface and Port first (2. Interface, Available Ports)';
   // ➕ Add Device and the Name wait for 1-4 (Fritz, 2026-11-04): a Label (or Show label off), the Interface, the Port and the Tab
   const gate = () => {
@@ -11342,8 +11362,10 @@ const drillTitle = e => isPumpDev(e) ? pumpModelOf(e) || 'Pump Device Properties
 // Panel Update 14 (OakBarn Brewery, 2026-11-25: "Orientation only two Choices"): Horizontal and Vertical (turned 90 degrees, motor left);
 // Flip Horizontal and Flip Vertical make the others (Horizontal Flipped is Horizontal with Flip Vertical, Vertical Right is Vertical with
 // Flip Horizontal: userOrientToFlips moves a valve saved that way onto them when its Properties open, with the same look).
-const MBV_ORIENT = v => [...(v ? [] : [['', 'As its picture is drawn']]), ['h', 'Horizontal'], ['vl', 'Vertical'],
-  ...(v === 'v' ? [['v', 'Vertical (as drawn)']] : []),
+// no "As its picture is drawn" (OakBarn Brewery, 2026-11-30: "Confusing. Only Vertical or Horizontal Allowed. As its picture is drawn is
+// banned in Skynet and must be updated anywhere it was used"): a valve with none set is Horizontal, or Vertical when its picture is drawn upright
+const MBV_ORIENT = v => [['h', 'Horizontal'], ['vl', 'Vertical'],
+  ...(v === 'v' ? [['v', 'Vertical']] : []),
   ...(v === 'l45' ? [['l45', '45 degrees Left']] : []), ...(v === 'r45' ? [['r45', '45 degrees Right']] : [])];
 const MBV_IP_POP = { title: 'In and Out IP spots', fields: IP_AT_FIELDS };
 // the Graphic, its Path (set on a Skynet valve, Rule 5.6; a User Defined valve's closed and open pictures) and Orientation
@@ -16407,6 +16429,7 @@ const NET_HELP_BEFORE = '⟪b:Before you add it⟫Plug the board in, or power it
   + '⟪b:The suggested address⟫Skynet suggests an address on the Brain\'s own network: the first three numbers are the Brain\'s, and the last is one no other Interface uses (60 to start, the address in Skynet\'s Mega program). It is only a suggestion: the board decides its own address. Make it a fixed address, so it never changes: write it in the board\'s Skynet program, or reserve it for the board in your router (How to find it, below).\n\n';
 const NET_HELP_FIND = '\n⟪b:How to find it⟫Open your router\'s app or its web page and look at its list of connected devices: the board is there with its address. Then, in the router, reserve that address for the board (it may be called a DHCP reservation, a fixed or a static address), so it never changes. Without that, the board can get a new address after a power cut and the Brain can no longer find it.\n';
 const NET_HELP_SAME = '\n⟪b:Windows, Mac, Linux or a Raspberry Pi⟫It is the same on all of them: the address belongs to the board and your router, not to the Brain\'s computer, and nothing more is installed. The Brain only has to be on the same network (the same router) as the board. The Network port below must be the same as the program on the board (Skynet\'s own programs use 4100).';
+const IFACE_OFF_POP = { title: '⚠ This Interface is Off', lines: ['No Devices on this Interface will work while it is Off.', 'Turn On back on to use them.'] };
 const IFACE_TIP = {
   name: 'An Interface is the board (PLC) your Devices are wired to: an Arduino Mega, another Arduino board, an ESP32 or a Raspberry Pi. Give it a Name that means something to you: Hot Side, Fermentation, your brewery name. Skynet suggests its Interface ID from the Name.',
   // OakBarn Brewery, 2026-11-19: "I want all standard Arduino Boards added"; "Plan Skynet for a Mega and the warnings if you use a 3.3v
@@ -16682,6 +16705,9 @@ async function addInterfaceDialog(start = {}, { title, edit = false, keep = fals
     toast(ports.length ? `Found ${ports.length} USB Port${ports.length === 1 ? '' : 's'} on this Brain` : 'No USB Port found on this Brain: plug the board in, then 🔄 Look again', !ports.length);
   };
   const live = ev => {
+    // On turned Off: a red pop-up to acknowledge (OakBarn Brewery, 2026-11-30: "If On is turned off, Red Popup with acknowledgement that no
+    // devices will work while this is off. That are associated with this interface")
+    if (ev.type === 'change' && ev.target?.dataset?.k === 'enabled' && ev.target.type === 'checkbox' && !ev.target.checked) bluePopup(IFACE_OFF_POP.title, IFACE_OFF_POP.lines, 'bad');
     if (ev.target?.dataset?.k === 'port' && ev.target.value === USB_LOOK) { if (ev.type === 'change') lookAgain(ev.target).catch(e => toast(e.message, true)); return; }
     if (ev.target?.dataset?.k === 'port' && ev.target.tagName === 'SELECT') for (const x of ev.target.options) delete x.dataset.prev;
     if (ev.target?.dataset?.k === 'port' && ev.target.tagName === 'SELECT') { const x = ev.target.selectedOptions[0]; if (x) x.dataset.prev = '1'; }
@@ -17107,7 +17133,7 @@ async function setupInterview({ first = false } = {}) {
         // Close always work ("they can go back and close at any time")
         !done && ((q.must && !answered.has(q.id)) || (mustBuild(q, a) && !builtLock)) ? h('button', { type: 'button', class: 'setupNoSkip setupNo', 'aria-disabled': 'true', title: mustBuild(q, a) ? 'A new Schema is built here: 🔨 Save and Build all goes on.' : 'This question must be answered first: no Skip until it is.' }, 'Skip') : '',
         !done && q.must && answered.has(q.id) ? h('button', { type: 'button', title: 'Keep your answer and go on.', onclick: () => go(at + 1) }, 'Skip') : '',
-        !done && !q.must && !(mustBuild(q, a) && !builtLock) ? h('button', { type: 'button', title: q.kind === 'branch' || joined ? `Skip the whole ${q.step} step: keep Skynet's own answers. You can change each one any time on ☰ Menu > Default settings.` : 'Keep Skynet\'s own answer and go on. You can change it any time on ☰ Menu > Default settings.', onclick: skip }, 'Skip') : '',
+        !done && !q.must && !q.noSkip && !(mustBuild(q, a) && !builtLock) ? h('button', { type: 'button', title: q.kind === 'branch' || joined ? `Skip the whole ${q.step} step: keep Skynet's own answers. You can change each one any time on ☰ Menu > Default settings.` : 'Keep Skynet\'s own answer and go on. You can change it any time on ☰ Menu > Default settings.', onclick: skip }, 'Skip') : '',
         h('span', { class: 'dlgBtnGroup' },
           // Next ▶ is not available either on a must question not answered yet (screen 2): a click on an answer answers it
           done ? h('button', { type: 'button', class: 'primary', onclick: finish }, '✔ Finish') : (mustBuild(q, a) && !builtLock) || (asTicks(q, ctx, a) ? tickedOf(q) == null || connMissing(q) : q.kind === 'potpick' ? !tickedOf(q) : q.must && !answered.has(q.id))
@@ -17136,6 +17162,8 @@ async function setupInterview({ first = false } = {}) {
         if (q.intro) body.append(q.intro.head ? h('p', { class: 'setupHead2 setupIntroHead' }, q.intro.head) : '', ...q.intro.paras.map(t => h('p', { class: 'setupWelcomeText setupIntroText' }, t)));
         // (a row with words before it and no heading: the words ask the question, as on his question 2)
         if (!q.lead || q.head) body.append(h('p', { class: q.head ? 'setupHead2' : 'setupAsk' }, askOf(q, a)));
+        // his words under the question (the Your Brain page, OakBarn Brewery, 2026-11-30)
+        if (q.paras) body.append(...q.paras.map(t => h('p', { class: 'setupWelcomeText' }, t)));
         if (q.why && !q.noWhy) body.append(h('p', { class: 'muted' }, q.why));
         if (q.must && !q.lead) body.append(h('p', { class: 'muted' }, 'Steps 1 and 2 must be answered: click an answer (no Skip or Next until then).'));
         // ⧉ Copy on a vessel's first question (Vessel 2 on): an exact copy of a vessel before it, then this page again so anything can be
@@ -17159,7 +17187,7 @@ async function setupInterview({ first = false } = {}) {
           const slotRows = q.tickSlots ? q.tickSlots.map(r => r.map(k => k == null ? null : ch.find(([x]) => x === k)).filter((x, i, l) => x !== undefined)) : null;
           body.append(...(slotRows || (q.tickRow && ch.length > q.tickRow ? [ch.slice(0, q.tickRow), ch.slice(q.tickRow)] : [ch])).map(rowCh => h('div', { class: 'setupTicks' + (q.tickCol ? ' setupTicksCol' : '') + (slotRows ? ' setupTicksSlots' : '') }, ...rowCh.map(c => c == null ? h('span', { class: 'setupTick setupTickGap', 'aria-hidden': 'true' }) : (([k, t, tip]) => h('label', { class: 'setupTick' }, q.pics?.[k] ? (() => { const pic = h('span', { class: 'setupTickPic' }); pic.innerHTML = q.pics[k]; return pic; })() : '', h('span', {}, t), tip ? h('span', { class: 'muted setupTickTip' }, tip) : '',
             h('input', { type: 'checkbox', ...(on != null && String(on) === String(k) ? { checked: true } : {}), onchange: e => {
-              if (e.target.checked) { a[q.id] = k; ticked.set(q.id, k); if (q.id === 'units') { for (const x of SETUP_QUESTIONS) if (x.byUnits) a[x.id] = x.start(ctx, a);
+              if (e.target.checked) { a[q.id] = k; ticked.set(q.id, k); if (q.onPickPop?.[k]) bluePopup(q.onPickPop[k].title, q.onPickPop[k].lines); if (q.id === 'units') { for (const x of SETUP_QUESTIONS) if (x.byUnits) a[x.id] = x.start(ctx, a);
                 for (const x of SETUP_QUESTIONS) if (x.vol) a[x.vol] = volShown(a[x.vol + 'L'], a.units); } }
               else ticked.set(q.id, null);
               draw(); } })))(c)))),
@@ -17279,10 +17307,27 @@ async function setupInterview({ first = false } = {}) {
           const open = async () => {
             const others = IFACE_NUMS.filter(i => i !== q.n).map(i => a[`iface${i}`] || {});
             const d = await addInterfaceDialog({ ...v, ...(set ? {} : { name: '' }) }, { title: `${headOf(q, a)}: Add Interface`, keep: true, names: others.map(x => x.name).filter(Boolean), ids: others.map(x => x.id).filter(Boolean) });
-            if (d) { a[q.id] = d; persist(); } draw();
+            // a new one saved: straight on, one click (Rule 2.44); the Interfaces page after the last one lists them all to check
+            if (d) { a[q.id] = d; persist(); if (!set) return next(); } draw();
           };
+          // straight to Add Interface when the page opens, once (OakBarn Brewery, 2026-11-30: "Why this screen. Defies One Click Rule. go right to
+          // setting up first interface"); closed without saving, this page stays with its button
+          if (!set && ivIfaceAuto !== q.id) { ivIfaceAuto = q.id; queueMicrotask(() => open().catch(e => toast(e.message, true))); }
           body.append(h('p', { class: 'setupIfaceNow' + (set ? '' : ' muted') }, set ? ifaceWords(v) : 'Not set up yet.'),
             h('p', {}, h('button', { type: 'button', class: set ? '' : 'primary', title: 'Opens Add Interface, the same pop-up as in a Schema', onclick: () => open().catch(e => toast(e.message, true)) }, set ? `✎ Change Interface ${q.n}` : `➕ Add Interface ${q.n}`)));
+        } else if (q.kind === 'ifacesum') {
+          // every Interface, once all have names and board types (OakBarn Brewery, 2026-11-30, his picture: "This is how the Interface add
+          // should end"): each one, the USB note when its USB Port is not set, and ✎ Change
+          for (const n of IFACE_NUMS.slice(0, interfaceCountOf(a.interfaceCount) ?? 0)) {
+            const v = a[`iface${n}`] || {}, o = ifaceClean(v), set = !!o.name;
+            const change = async () => { const others = IFACE_NUMS.filter(i => i !== n).map(i => a[`iface${i}`] || {});
+              const d = await addInterfaceDialog({ ...v, ...(set ? {} : { name: '' }) }, { title: `Interface ${n}: Add Interface`, keep: true, names: others.map(x => x.name).filter(Boolean), ids: others.map(x => x.id).filter(Boolean) });
+              if (d) { a[`iface${n}`] = d; persist(); } draw(); };
+            body.append(h('div', { class: 'setupIfaceSum' }, h('p', { class: 'setupHead2' }, `Interface ${n}`), h('p', { class: 'setupIfaceNow' + (set ? '' : ' muted') }, set ? ifaceWords(v) : 'Not set up yet.'),
+              set && o.connection === 'serial' && !o.port ? h('p', { class: 'setupIfaceUsb' }, IFACE_USB_NOTE) : '',
+              h('p', {}, h('button', { type: 'button', title: 'Opens Add Interface, the same pop-up as in a Schema', onclick: () => change().catch(e => toast(e.message, true)) }, set ? `✎ Change Interface ${n}` : `➕ Add Interface ${n}`))));
+          }
+          body.append(h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶')));
         } else if (q.kind === 'buildall') {
           // 🔨 Save and Build all (OakBarn Brewery, 2026-11-28: "Once all are SAVED we move them to the Build Tab"): a new Schema (most
           // common) or this one, then everything is built on the 🔨 Build Tab (buildBrewery)

@@ -678,7 +678,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
 // each Interface set up as Add Interface in a Schema (2026-11-28: "the Boards need to be set up like adding a board in a schema")
 { const m = await import('../public/setupinterview.js');
   const c = ctx(), base = { ...startAnswers(c), automation: 'wired', interfaceCount: '2' };
-  assert.deepEqual(shownQuestions(base, c).filter(q => q.step === 'Interface').map(q => q.id), ['automation', 'brainKind', 'interfaceCount', 'iface1', 'iface2', 'buildAll']);
+  assert.deepEqual(shownQuestions(base, c).filter(q => q.step === 'Interface').map(q => q.id), ['automation', 'brainKind', 'interfaceCount', 'iface1', 'iface2', 'ifaceAll', 'buildAll']);
   assert.ok(!shownQuestions({ ...base, automation: 'none' }, c).some(q => q.kind === 'iface'), 'No Automation: no Interfaces');
   const q2 = SETUP_QUESTIONS.find(q => q.id === 'iface2');
   assert.equal(headOf(q2, base), 'Interface 2 of 2');

@@ -676,6 +676,24 @@ export const MANUAL_VALVES = [['bfly', 'Manual Butterfly'], ['bflyElbow', 'Manua
   // (OakBarn Brewery, 2026-11-29: "Also add None"): no valve there, the opening left open (a Motorized Valve is added on the Build Tab)
   ['none', 'None']];
 // what runs the Brain (the Setup Interview's Your Brain page)
+// his words on the Your Brain page (OakBarn Brewery, 2026-11-30, his 5.17 picture; typos corrected)
+export const BRAIN_PAGE = [
+  'Skynet\'s Brain presently resides on this computer. Skynet\'s "Brain" can stay right here if you desire or can be moved later to a Pi or a different computer.',
+  'The reason to move it off a Computer is for Remote Access and being awake. If you are fermenting and left for a trip out of town and took your laptop where the Brain resides, how is anything running the Fermentation? Nothing, because your "Brain" is with you. Even if you left the "Brain" on a computer at home, did you leave it running and set not to sleep? A Pi is a good choice because it just sits there and does not sleep. You do not pack it with you. Someone is not likely to turn it off.',
+  'If your Pi is not set up, the "Brain" is fine right here. You can move the Brain anytime, but best when nothing is being done by the "Brain". If you only intend for Skynet to help on a Brew Day, and are not too worried about Remote Access (which you would have as long as this computer was on and connected to the internet), having the "Brain" here is a "No Brainer!"'];
+// the blue pop-up when the Raspberry Pi is ticked (OakBarn Brewery, 2026-11-30: "Blue Pop up if user chooses PI about a Good Choice")
+export const BRAIN_PI_POP = { title: 'A Raspberry Pi: a Good Choice', lines: ['A Pi just sits there and does not sleep, so your "Brain" keeps running your Fermentation while you are away.',
+  'A Hydrometer can connect to the Raspberry Pi.', 'The "Brain" stays on this computer for now. At the end of the Interview, Skynet shows how to move it to your Pi.'] };
+// the last page with the Raspberry Pi ticked (OakBarn Brewery, 2026-11-30: "at the end of the Interview instructions on how to move the
+// 'Brain' from this computer to the Pi"): ☰ Menu > Move Brain (Help 119), the Pi set up first (Help 204)
+export const BRAIN_MOVE_PAGE = [
+  'Your "Brain" is still on this computer, and it is fine right here until your Pi is ready. Move it when nothing is being done by the "Brain" (no Brew Day or Fermentation running).',
+  { ordered: true, list: ['Set up the Pi as a Brain: ? Help > Set Up a Pi Brain. Do the Admin setup on it.',
+    'On this computer: ☰ Menu > Move Brain. Type a Move password twice and click ⬇ Make a Brain Move file. It goes to the Downloads folder.',
+    'Open ☰ Menu > Move Brain on the Pi (from this computer, type the Pi\'s address, for example http://skynet-pi:8080). Pick the file, type the Move password, click ⬆ Bring in the file, then 🚚 Move in now.',
+    'After about 15 seconds, reload the page and sign in with this computer\'s user name and password.',
+    'On the Pi: change the USB ports to the Pi\'s names.'] },
+  'More in Help: Move Brain.'];
 export const BRAIN_KINDS = [['computer', 'Computer'], ['pi', 'Raspberry Pi']];
 // how a Manual Valve's end is connected to the Manifold (OakBarn Brewery, 2026-11-30, his Manual Valves picture: "Choose how connected to
 // the Manifold"): its own answer, <id>Conn; '' is Choose (not picked yet: Next ▶ waits). A Hose with Quick Disconnects puts a QD on its end
@@ -1106,8 +1124,10 @@ export const SETUP_QUESTIONS = [
   // the Brain first, then the Interfaces (OakBarn Brewery, 2026-11-30: "5.19 as a question about the Brain First (Computer or Pi Tick Boxes)";
   // "If Pi is chosen, tell user a Hydrometer can connect to the Pi")
   { id: 'brainKind', step: 'Interface', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when: { automation: AUTOMATION_BRANCHES },
-    head: 'Your Brain', ask: 'What runs your Brain?', why: 'The Brain is the computer that runs Skynet and talks to your Interfaces. Tick the one you have.',
-    choices: BRAIN_KINDS, onPick: { pi: 'A Hydrometer can connect to the Raspberry Pi.' },
+    // his words under the question, one or the other, no Skip line (his 5.17 picture, 2026-11-30)
+    head: 'Your Brain', ask: 'What runs your Brain?', paras: BRAIN_PAGE, noSkipLine: true,
+    why: 'The Brain is the computer that runs Skynet and talks to your Interfaces. Tick the one you want to have when finished setting up Skynet.',
+    choices: BRAIN_KINDS, onPick: { pi: 'A Hydrometer can connect to the Raspberry Pi.' }, onPickPop: { pi: BRAIN_PI_POP },
     start: ctx => BRAIN_KINDS.some(([k]) => k === ctx.defaults?.brainKind) ? ctx.defaults.brainKind : '' },
   // every IoT answer gets here; Brewery Wired comes straight here
   { id: 'interfaceCount', step: 'Interface', kind: 'num', save: 'defaults', min: INTERFACES_MIN, max: INTERFACES_MAX, when: { automation: AUTOMATION_BRANCHES },
@@ -1118,8 +1138,14 @@ export const SETUP_QUESTIONS = [
   ...IFACE_NUMS.map(n => ({ id: `iface${n}`, step: 'Interface', kind: 'iface', save: 'defaults', n,
     when: { automation: AUTOMATION_BRANCHES, interfaceCount: IFACE_NUMS.filter(c => c >= n).map(String) },
     head: a => `Interface ${n} of ${interfaceCountOf(a?.interfaceCount) ?? n}`, ask: `Set up Interface ${n}:`,
-    why: 'The same as Add Interface in a Schema: its Name, the Board, how it is connected and its USB Port or Network address. Skynet makes it when your brewery is built. Skip sets it up later.',
+    // no TMI and no Skip here (OakBarn Brewery, 2026-11-30: "TMI. A user is brand new and has never seen the Add interface or even knows
+    // what a Schema is. Just confusing!!!! And Skip does nothing here")
+    why: 'Your board and how it is connected.', noWhy: true, noSkip: true,
     start: ctx => ifaceClean(ctx.defaults?.[`iface${n}`]) })),
+  // every Interface on one page, after the last one (OakBarn Brewery, 2026-11-30, his picture: "This is how the Interface add should end
+  // once all the interfaces have names and board types")
+  { id: 'ifaceAll', step: 'Interface', kind: 'ifacesum', save: 'none', when: { automation: AUTOMATION_BRANCHES }, show: a => (interfaceCountOf(a?.interfaceCount) ?? 0) > 0,
+    head: 'Your Interfaces', ask: 'Check each one', why: 'Every Interface, with its name and board.', noWhy: true, noSkip: true, start: () => '' },
   // then every Device of the vessels and fermentors matched to a Port, one at a time with the Add Device dialog of a build
   { id: 'devicePorts', step: 'Interface', kind: 'devports', save: 'defaults', when: { automation: AUTOMATION_BRANCHES },
     show: a => !!ifacesOf(a).length && !!deviceList(a).length, head: 'Match each Device to a Port',
@@ -1188,6 +1214,9 @@ export const SETUP_QUESTIONS = [
     more: ctx => ctx.helpLangs?.some(([k]) => k === 'user') ? '' : 'Another language: after the interview, an Admin adds one on the ? Help window > 🌐 Languages (Help by AI translation). It then shows here and on ☰ Menu.',
     choices: ctx => ctx.helpLangs?.length ? ctx.helpLangs : [['en', 'English'], ['fr', 'Français']],
     start: ctx => (ctx.helpLangs?.length ? ctx.helpLangs : [['en'], ['fr']]).some(([k]) => k === ctx.helpLang) ? ctx.helpLang : 'en' },
+  // the end, with the Raspberry Pi ticked: how to move the Brain to it (OakBarn Brewery, 2026-11-30)
+  { id: 'brainMove', step: 'Help Language', kind: 'info', save: 'none', when: { automation: AUTOMATION_BRANCHES }, show: a => a?.brainKind === 'pi',
+    head: 'Move your Brain to the Pi', ask: 'When your Pi is ready', readme: BRAIN_MOVE_PAGE, why: 'Next ▶ finishes the Interview.' },
 ];
 
 // Rule 2.6: more than 6 choices MUST be a dropdown; 6 or fewer are one-click boxes
