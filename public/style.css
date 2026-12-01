@@ -2181,3 +2181,11 @@ input.apiSameOn { opacity: .75; cursor: not-allowed; }      /* Voice Command is 
 .setupDevList td.setupDevLabel { font-weight: 700; }      /* the vessel's or pump's Label (2026-11-30) */
 #dlg .dlgBar .dlgOwner { font-size: 1.25em; margin-left: 6px; white-space: nowrap; }      /* whose Device it is (Setup Interview ⚙ Set, 2026-11-30) */
 input.tickBox { width: 20px; height: 20px; margin: 0 0 0 4px; vertical-align: middle; accent-color: #2e8b57; cursor: pointer; }      /* a Tick Box field (2026-11-30) */
+/* Click One beside the Tick Boxes, then Click Next with a down arrow over Next ▶ (Setup Interview, 2026-12-01) */
+.setupDlg .setupTickWrap { position: relative; }
+.setupDlg .setupHintOne { margin: 6px 0 0 12px; }
+.setupDlg .setupHintOne.setupHintSide { position: absolute; top: 50%; transform: translateY(-50%); margin: 0; left: calc(12px + var(--n) * ((100% - 82px) / 6 + 14px) + 16px); }
+.setupDlg .setupHint { display: flex; align-items: center; gap: 10px; font-size: 1.9em; font-weight: 800; color: var(--text); white-space: nowrap; pointer-events: none; }
+.setupDlg .setupHintArrow { color: #e04040; font-size: 1.2em; line-height: 1; }
+.setupDlg .setupNextAt { position: relative; display: inline-block; }
+.setupDlg .setupHintNext { position: absolute; left: 0; bottom: calc(100% + 6px); flex-direction: column; align-items: flex-start; gap: 0; z-index: 2; }

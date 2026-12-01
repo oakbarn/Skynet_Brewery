@@ -35,7 +35,9 @@ Les boutons, le titre et la bande d’étapes restent figés en haut : seule la 
   panneau qui fonctionne.
 - **La question 1, US or Metric**, commence par quelques mots sur les unités (toutes les données sont gardées en métrique à
   l’intérieur ; seul ce que vous voyez ou saisissez change), puis « And now for that 1st Question: US or Metric Units? Choose One. »
-  avec deux **cases à cocher**. Cocher ne fait pas avancer : chaque **Next ▶** porte le ⛔ tant qu’aucune case n’est cochée.
+  avec deux **cases à cocher**. Cocher ne fait pas avancer : chaque **Next ▶** porte le ⛔ tant qu’aucune case n’est cochée. Comme la page se lit comme un Read Me, un grand **⬅ Click One** se
+  tient à côté des deux cases jusqu’à ce qu’une soit cochée ; il disparaît alors et **Click Next ⬇** montre Next ▶. Seule cette première
+  page les a, pour montrer comment faire.
 - **Chaque réponse est enregistrée dès que vous la donnez** (Next, ou un clic sur un choix), sur le Brain, comme un gGlobal : elle
   reste même si votre ordinateur est éteint. Relancez l’entretien et il s’ouvre sur la première question sans réponse.
 - La dernière page, **Done**, montre toutes les réponses. **✎** revient à cette question. **✔ Finish** les enregistre toutes.
