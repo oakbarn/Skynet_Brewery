@@ -213,7 +213,7 @@ assert.doesNotMatch(JSON.stringify([SETUP_GUIDE, SETUP_TICK]), /aswered|avaiable
 {
   const appSrc = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(appSrc, /const closeBtns = qs => mustMissing\(qs, answered\)\.length/);
-  assert.match(appSrc, /let at = -SETUP_INTRO\.length, skipped = new Set\(\);/);
+  assert.match(appSrc, /let at = answered\.size && !ctx\.defaults\?\.setupFinished \? nextOpen\(shownQuestions\(a, ctx\), answered\) : -SETUP_INTRO\.length, skipped = new Set\(\);/);
 }
 // screen 4: the Drop Down list (Orange Sherbet, not "Sherbert"; no Other)
 assert.deepEqual(SETUP_DROP.choices, ['Vanilla', 'Chocolate', 'Strawberry', 'Mint', 'Cookie', 'Orange Sherbet']);
@@ -469,7 +469,8 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
 // Next and Skip go to the very next question; only opening the interview goes to the first one not green
 {
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.equal((app.match(/nextOpen\(/g) || []).length, 1, 'nextOpen only where the interview opens');
+  // two places, both opening: after the Welcome pages, and an unfinished interview opened again (2026-11-30)
+  assert.equal((app.match(/nextOpen\(/g) || []).length, 2, 'nextOpen only where the interview opens');
   assert.match(app, /answered\.add\(q\.id\); persist\(\); go\(at \+ 1\);/);
 }
 
@@ -718,6 +719,9 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.equal(S.deviceList(a)[3].owner, 'Vessel 2');
   assert.deepEqual(S.portNeeds({ ...a, vesselCount: '1', vesselHeat: 'bottom', vesselParts: {} }, 'vessel').map(([k]) => k), ['element', 'probe']);
   assert.deepEqual(S.portNeeds({ ...a, f1Cool: 'peltier' }, 'f1').map(([k]) => k), ['peltier', 'probe']);
+  assert.match(S.PELTIER_DB_POP.lines.join(' '), /never through the Interface board/);
+  assert.equal(S.devPortWords({ name: 'Peltier_F1', external: true }), 'Peltier_F1: Externally Controlled');
+  assert.ok(S.devPortsClean({ f1_peltier: { name: 'Peltier_F1', external: true } }, { ...a, f1Cool: 'peltier' }).f1_peltier, 'Externally Controlled: kept with no Interface');
   const q = S.shownQuestions(a, ctx()).find(x => x.id === 'devicePorts');
   assert.ok(q && q.step === 'Interface' && q.kind === 'devports', 'one page after the Interfaces');
   assert.ok(!S.shownQuestions({ ...a, automation: 'none' }, ctx()).some(x => x.id === 'devicePorts'), 'No Automation: no Ports');
@@ -908,3 +912,14 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.equal(setupSave({ ...startAnswers(ctx()), automation: 'wired', brainKind: 'pi' }, ctx()).brewDefaults.brainKind, 'pi');
   assert.match(fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), /q\.onPick\?\.\[on\]/);
   console.log('setup interview: Brain first ok'); }
+
+// Save and Build your Brewery: always a new Schema, its name on top (OakBarn Brewery, 2026-11-30, his picture)
+{ const S = await import('../public/setupinterview.js');
+  const q = S.SETUP_QUESTIONS.find(x => x.id === 'buildAll');
+  assert.ok(q.noAsk, 'no "Where should your brewery be built?"');
+  assert.match(q.why, /Save and Build creates the new schema\.$/);
+  assert.equal(S.buildAllClean({ how: 'add' }, { defaults: {} }, {}).how, 'new');
+  const app = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(app, /howTicks/);
+  assert.match(app, /hd = body\.querySelector\('\.setupHead2'\); if \(hd\) hd\.after\(nameP\)/);
+}

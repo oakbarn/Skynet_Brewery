@@ -91,8 +91,9 @@ in `_Boil`. Every brewer's screen gets its own button. A view only account gets 
 
 ## The Boil Probe and wait_boil
 
-Open the Properties of the temperature probe in your boil kettle and switch on **Boil Probe**. Only one probe can be the Boil Probe:
-on every other probe the switch is greyed out, and the line under it says which probe has it. To move it, switch it off on that probe first.
+Open the Properties of the temperature probe in your boil kettle and set its **Vessel Type** to **Brew Kettle**: that probe is the Boil Probe.
+When more than one probe is in a Brew Kettle, the first one is the Boil Probe, and the others say which probe it is. The Setup
+Interview sets the Vessel Type for you, from the vessel the probe is on.
 
 In a Process, this line waits for the Boil Probe to be 1 degree under today's boil temperature, then goes on:
 

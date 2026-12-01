@@ -132,7 +132,7 @@
  "135-vessel-sizing": "e6506250f38b2bb6",
  "136-pwm-and-analog-out-device-properties": "20c803ecb113f8ca",
  "137-heating-element-device-properties": "a79efda47eebaa1e",
- "138-temperature-probe-device-properties": "a15799c3e51c3b66",
+ "138-temperature-probe-device-properties": "9c97bed63b92d059",
  "139-sight-glasses": "038941cb31a557a2",
  "140-label-cannot-be-blank": "3721558bcd97df3c",
  "141-tap-water-valve": "678c33690093190e",
@@ -231,7 +231,7 @@
  "235-din-button-on-press": "a8b5b5a37b0960b9",
  "236-copy-a-whole-tab": "31a20e264fee5ce1",
  "237-pid-auto-tune": "b4e0d90926f3f155",
- "238-boil-temperature": "458f2494d49cb825",
+ "238-boil-temperature": "625035a5b5250697",
  "239-fire-hose-and-manifold-sample": "eb9849d0f34d15bb",
  "240-step-by-step-add-a-process": "8dcc9221532c74bf",
  "241-live-readings-in-your-units": "1b02efacdefe6b0c",
@@ -241,6 +241,6 @@
  "245-value-widget-formats": "862fd1499939fe6f",
  "246-skynet-brew-timers": "e1a030f685c7d932",
  "247-fix-before-next-brew-day": "97cf56bbda405ccf",
- "248-setup-interview": "15da5cef6f8ff8bb",
+ "248-setup-interview": "bd67746efb1b9ad2",
  "249-recipe-interview": "a1587ebdcb315284"
 }
