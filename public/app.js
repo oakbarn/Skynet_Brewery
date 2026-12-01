@@ -17201,6 +17201,11 @@ async function setupInterview({ first = false } = {}) {
   return new Promise(res => {
     // the Brewery Construction Rap: once per interview, at the first vessel's first page; Close stops it
     let song = null, sang = false;
+    // 8. Help Language is always open: a click on it remembers the page it came from, and its Next ▶ or Skip goes back there
+    // (OakBarn Brewery, 2026-12-01: "if a user clicked the Help Language from page 2.2, could closing the Help return the user to where he
+    // jumped to help from" - "Yes")
+    let langFrom = null;
+    const langNum = n => n < 0 ? (SETUP_INTRO_NUMS[SETUP_INTRO[n + SETUP_INTRO.length]] || 'the page you came from') : pageNumber(shownQuestions(a, ctx), n);
     const buildSong = () => { if (sang || !soundOn) return; sang = true; song = new Audio(media(BUILD_SONG)); song.play().catch(() => { }); };
     const end = r => { if (song) freeAudio(song); d.close(); d.remove(); res(r); };
     // save the answers so far (Finish, and Close once steps 1 and 2 are answered): each one is a Default setting (Rule 2.42)
@@ -17237,7 +17242,7 @@ async function setupInterview({ first = false } = {}) {
     // the strip's steps are not available (⛔) until the must ones are answered: a click there would skip them
     // (OakBarn Brewery, 2026-11-27: "a Click on any of the 1. Units 2. Brewer Type .. hot spots do not work"): every step of the strip
     // has the ⛔ until 1 and 2 are answered
-    const stepShut = (st, qs) => mustMissing(qs, answered).length > 0;
+    const stepShut = (st, qs) => st !== 'Help Language' && mustMissing(qs, answered).length > 0;
     const STEP_SHUT = 'Not available until 1. Units and 2. Brewer Type are answered.';
     // a Tick Box question: what is ticked now (null: nothing). An answered one starts ticked on its answer
     const ticked = new Map();
@@ -17271,19 +17276,21 @@ async function setupInterview({ first = false } = {}) {
       const firstOf = (s, open) => { const i = qs.findIndex(x => x.step === s && (!open || !isGreen(x, qs, answered))); return i < 0 ? (open ? firstOf(s, false) : qs.length) : i; };
       const strip = h('ol', { class: 'nsiSteps' }, ...steps.map((s, i) => stepShut(s, qs) ? h('li', { class: (i === now ? 'now ' : '') + 'setupNoSkip setupNoStep', title: STEP_SHUT }, s)
         : h('li', { class: i === now ? 'now' : (s === 'Done' ? false : stepGreen(s, qs, answered)) ? 'done' : '',
-        style: 'cursor:pointer', title: 'Go to this step', onclick: () => go(s === 'Done' ? qs.length : firstOf(s, true)) }, s)));
+        style: 'cursor:pointer', title: 'Go to this step', onclick: () => { if (s === 'Help Language' && q?.step !== 'Help Language') langFrom = at; go(s === 'Done' ? qs.length : firstOf(s, true)); } }, s)));
       const next = () => {
         const err = q && (answerError(q, a[q.id], a) || (pq && answerError(pq, a[pq.id], a))); if (err) return toast(err, true);
         if (pq) { skipped.delete(pq.id); answered.add(pq.id); }
         // no auto skip (OakBarn Brewery, 2026-11-27: "No skipping of any question in the interview, answered or not. Skip only with the
         // Next or Skip button. No auto skip"): Next always goes to the very next question, even one already answered
         if (q.kind === 'branch') return go(at + 1);
-        skipped.delete(q.id); answered.add(q.id); persist(); go(at + 1);
+        skipped.delete(q.id); answered.add(q.id); persist(); go(langBack());
       };
+      // back to the page 8. Help Language was opened from, else the next page
+      const langBack = () => { if (q?.id !== 'helpLang' || langFrom == null) return at + 1; const n = langFrom; langFrom = null; return n; };
       const keep = x => { if (x.start) { a[x.id] = x.start(ctx, a); skipped.add(x.id); if (answered.delete(x.id)) persist(); } };
       // Skip on a branch's first page skips every question of the branch; inside it, Skip skips that question
       const skip = () => {
-        if (q.kind !== 'branch' && !joined) { keep(q); if (pq) keep(pq); return go(at + 1); }
+        if (q.kind !== 'branch' && !joined) { keep(q); if (pq) keep(pq); return go(langBack()); }
         let n = joined ? at : at + 1; while (n < qs.length && qs[n].step === q.step) keep(qs[n++]);
         // the answers kept may change which questions show (Skynet's Number of Hot Side Vessels): go to the next step's first question
         const after = shownQuestions(a, ctx), k = after.findIndex(x => SETUP_STEPS.indexOf(x.step) > SETUP_STEPS.indexOf(q.step));
@@ -17361,6 +17368,7 @@ async function setupInterview({ first = false } = {}) {
           // Tick Boxes (screen 3's method): a tick picks it but does not go on; Next ▶ (at the top and after Click to proceed) has the ⛔
           // until one is ticked
           const on = tickedOf(q);
+          if (q.id === 'helpLang' && langFrom != null) body.append(h('p', { class: 'setupAsk setupLangBack' }, `Next ▶ takes you back to ${langNum(langFrom)}.`));
           // tickSlots: each row six places, a gap where it is null (the Pump Type page, OakBarn Brewery's picture, 2026-11-30)
           const slotRows = q.tickSlots ? q.tickSlots.map(r => r.map(k => k == null ? null : ch.find(([x]) => x === k)).filter((x, i, l) => x !== undefined)) : null;
           // Click One with an arrow beside the Tick Boxes until one is ticked, then Click Next with a down arrow over Next ▶ (OakBarn Brewery,
@@ -17674,7 +17682,7 @@ async function setupInterview({ first = false } = {}) {
       const nextBtn = h('button', { type: 'button', class: 'primary', onclick: start }, 'Next ▶'); setTimeout(() => nextBtn.focus());
       const firstOf = s => { const i = qs.findIndex(x => x.step === s && !isGreen(x, qs, answered)); return i < 0 ? Math.max(0, qs.findIndex(x => x.step === s)) : i; };
       stripBox.replaceChildren(h('ol', { class: 'nsiSteps' }, ...SETUP_STEPS.map(s => stepShut(s, qs) ? h('li', { class: 'setupNoSkip setupNoStep', title: STEP_SHUT }, s)
-        : h('li', { class: stepGreen(s, qs, answered) ? 'done' : '', style: 'cursor:pointer', title: 'Go to this step', onclick: () => go(s === 'Done' ? qs.length : firstOf(s)) }, s))));
+        : h('li', { class: stepGreen(s, qs, answered) ? 'done' : '', style: 'cursor:pointer', title: 'Go to this step', onclick: () => { if (s === 'Help Language') langFrom = at; go(s === 'Done' ? qs.length : firstOf(s)); } }, s))));
       bar.replaceChildren(h('span', { class: 'spacer' }),
         h('button', { type: 'button', title: 'Open the Help page of the Setup Interview', onclick: () => openHelp('248-setup-interview') }, '? Help'),
         // the same buttons as every page (his pictures); nothing is before the Welcome page, so its ◀ Back has the ⛔ ("the Back on

@@ -43,7 +43,8 @@ Les boutons, le titre et la bande d’étapes restent figés en haut : seule la 
 - La dernière page, **Done**, montre toutes les réponses. **✎** revient à cette question. **✔ Finish** les enregistre toutes.
 - **Close** ou **✕** :
   - sur chaque écran, la page de bienvenue aussi, ils portent le signe ⛔ sens interdit et ne font rien tant que 1. Units et
-    2. Brewer Type n’ont pas de réponse (Échap ne fait rien non plus). Chaque étape de la bande porte aussi le ⛔ jusque-là.
+    2. Brewer Type n’ont pas de réponse (Échap ne fait rien non plus). Chaque étape de la bande porte aussi le ⛔ jusque-là, sauf **8. Help Language** : elle est toujours
+    ouverte. Cliquée depuis n’importe quelle page (2.2, par exemple), son **Next ▶** ou **Skip** vous ramène à cette page ; la page dit laquelle.
   - ensuite, quand certaines questions ne sont pas encore vertes, une fenêtre **bleue** dit : elles ont besoin d’une réponse ; régler
     Skynet dépend des réponses à beaucoup de ces questions pour qu’il soit vraiment le vôtre, mais il fonctionne avec seulement les 2
     premières questions. **◀ Keep answering** revient ; **Close** enregistre les réponses données et ferme. Relancez-le depuis
