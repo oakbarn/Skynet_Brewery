@@ -917,6 +917,9 @@ export const manifoldLabel = (a, k) => { const n = +k.slice(1); return String(pu
 export const targetLabel = (a, t) => { const own = String(a?.[t + 'Label'] ?? '').trim(); if (own) return own;      // its Label (OakBarn Brewery, 2026-11-30: "Use The Label")
   const use = a?.[t === 'vessel' ? 'vesselUse' : `${t}Use`], u = { bk: 'Boil Kettle', hlt: 'HLT', bkhlt: 'BK and HLT', mlt: 'Mash Tun' }[use];
   return `${t === 'vessel' ? 'Your vessel' : `Vessel ${t.slice(1)}`}${u ? ` (${u})` : ''}`; };
+// the Label of a Device's vessel or pump on the Match each Device to a Port list, or '' when it has none (OakBarn Brewery, 2026-11-30, his
+// picture: "Add Label so I know Who's on First")
+export const ownerLabel = (a, t) => String((t[0] === 'p' ? pumpBoxOf(a, +t.slice(1)).label : a?.[t === 'vessel' ? 'vesselLabel' : `${t}Label`]) ?? '').trim();
 // the Devices of the list not SAVED yet
 export const devicesLeft = a => { const o = devPortsClean(a?.devicePorts, a); return deviceList(a).filter(x => !o[x.id]); };
 // the Brewer Types question 2 offers; All Grain Mill own Grain is All Grain (own Grain Mill)

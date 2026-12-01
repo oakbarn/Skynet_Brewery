@@ -2045,6 +2045,7 @@
  "The general type of vessel this probe is in. A probe in a Brew Kettle is the Boil Probe: a Process line wait_boil waits until it reaches skn_Boil_Temp (the temperature water boils at here and now).": "Le type général de cuve où se trouve cette sonde. Une sonde dans une Brew Kettle est la Boil Probe : une ligne de Process wait_boil attend qu'elle atteigne skn_Boil_Temp (la température d'ébullition de l'eau ici et maintenant).",
  "Ticked: it has its own controller and is set by hand, like a Manual control. No Interface or Port. Not ticked: Skynet runs it from a Port (a Peltier from two: Peltier Cool and Peltier Heat).": "Coché : il a son propre contrôleur et se règle à la main, comme une commande manuelle. Ni Interface ni Port. Non coché : Skynet le pilote depuis un Port (un Peltier depuis deux : Peltier Cool et Peltier Heat).",
  "{0}: 2 in to 1.5 in Reducer": "{0} : réduction 2 po à 1,5 po",
- "On: the Voice Command is the Label, and follows it when the Label changes.": "Activé : la Voice Command est le Label, et le suit quand le Label change.",
- "Make Pump {0} a copy of Pump {1} (its Pump Type, picture and box, not its Label or Voice Command). Then change anything that differs.": "Faire de la pompe {0} une copie de la pompe {1} (son Pump Type, son image et sa boîte, pas son Label ni sa Voice Command). Puis changez ce qui diffère."
+ "Make Pump {0} a copy of Pump {1} (its Pump Type, picture and box, not its Label or Voice Command). Then change anything that differs.": "Faire de la pompe {0} une copie de la pompe {1} (son Pump Type, son image et sa boîte, pas son Label ni sa Voice Command). Puis changez ce qui diffère.",
+ "The Label of the vessel or pump this Device is on": "Le Label de la cuve ou de la pompe où se trouve ce Device",
+ "Ticked: the Voice Command is the Label, and follows it when the Label changes.": "Coché : la Voice Command est le Label, et le suit quand le Label change."
 }

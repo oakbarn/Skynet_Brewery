@@ -35,7 +35,7 @@ import { CAL_KINDS, CAL_TYPES, calSummary, pairsFrom, pairsText, pwmVolts } from
 import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, cloneName, cloneNumber, widgetTypeId, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe } from './recipeinterview.js';
-import { PELTIER_DB_POP, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMP_COVER_PICKS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType } from './setupinterview.js';
+import { PELTIER_DB_POP, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMP_COVER_PICKS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -8038,18 +8038,21 @@ async function ivDeviceDialog(x, was, ifaces, others, a) {
   const hadDraft = !!draft; if (!hadDraft) draft = { ...S.config };
   S.config.elements = pretend; draft.elements = pretend;
   ivDevice = true;
+  // whose it is, on the Save line: "Vessel 1 Label: HLT" (OakBarn Brewery, 2026-11-30, his picture: "And on the dialogs when you set")
+  const own = ownerLabel(a, x.t), ownEl = own ? h('span', { class: 'dlgOwner', title: 'The Label of the vessel or pump this Device is on' }, `${x.owner} Label: `, h('b', {}, own)) : null;
+  if (ownEl) $('#dlg .dlgBar')?.prepend(ownEl);
   try {
     const ok = await newDeviceDialog(e, x.kind === 'probe' ? 'Temp' : x.kind === 'element' ? 'H_Element' : x.kind === 'valve' ? 'Valve' : x.kind === 'pump' ? 'Pump' : undefined, title);
     delete e._title; delete e._ivCover; delete e._ivBox; delete e._apiSame;
     ivIfacesAfter = clone(S.config.devices);      // a new 1-Wire circuit is on its Interface: the interview keeps it there
     return ok ? clone(e) : null;
-  } finally { ivDevice = false; S.config.devices = keep.devices; S.config.elements = keep.elements; if (hadDraft) draft.elements = dk; else draft = null; }
+  } finally { ownEl?.remove(); ivDevice = false; S.config.devices = keep.devices; S.config.elements = keep.elements; if (hadDraft) draft.elements = dk; else draft = null; }
 }
 // Voice Command is the same as the Label: a tick on the Label Visible line (OakBarn Brewery, 2026-11-30: "a Tick Mark By Label to copy label
 // to Voice Command"; "That could be any device"; "Put on Label Visible Line"). Ticked, the Voice Command box follows the Label and can not
 // be typed in; it starts ticked when the two are already the same. Nothing extra is saved: only the Voice Command.
-const API_SAME_TIP = 'On: the Voice Command is the Label, and follows it when the Label changes.';
-const apiSameField = w => ['_apiSame', 'Voice Command is the same as the Label', 'bool', null, false, false, { tip: API_SAME_TIP }];
+const API_SAME_TIP = 'Ticked: the Voice Command is the Label, and follows it when the Label changes.';
+const apiSameField = w => ['_apiSame', 'Voice Command same as Label', 'tick', null, false, false, { tip: API_SAME_TIP }];
 const apiSameStart = w => { w._apiSame = !!String(w.label ?? '').trim() && cleanApiName(w.apiName) === cleanApiName(w.label); };
 function apiSameSync(root) {
   const tick = root.querySelector('[data-k="_apiSame"]'), lab = root.querySelector('[data-k="label"]'), api = root.querySelector('[data-k="apiName"]');
@@ -12789,6 +12792,8 @@ function fieldOne([key, label, kind, opts, rerender], obj) {
   else if (kind === 'show') {     // Show label (Skynet Standard, Fritz 2026-10-27): a switch that is on when the item's hide flag (e.g. hideName) is off
     input = h('label', { class: 'sw' }, h('input', { type: 'checkbox', 'data-k': key, 'data-kind': 'show', ...(v ? {} : { checked: true }) }), h('span', { class: 'swk' }));
   }
+  // a Tick Box (OakBarn Brewery, 2026-11-30, his picture: "Voice Command same as Label" with a tick box): read as true / false
+  else if (kind === 'tick') input = h('input', { type: 'checkbox', class: 'tickBox', 'data-k': key, 'data-kind': 'bool', ...(v ? { checked: true } : {}) });
   else if (kind === 'bool' || kind === 'yn') {     // a simple true / false is a switch (Fritz); choices with more options are dropdowns
     input = h('label', { class: 'sw' }, h('input', { type: 'checkbox', 'data-k': key, 'data-kind': 'bool', ...(v ?? opts ? { checked: true } : {}), ...(rerender === true ? { 'data-rerender': '1' } : {}) }), h('span', { class: 'swk' }));
   }
@@ -17512,7 +17517,7 @@ async function setupInterview({ first = false } = {}) {
           const saved = list.filter(x => v[x.id]).length;
           body.append(h('p', { class: 'setupDevCount' }, `${saved} of ${list.length} saved`),
             h('table', { class: 'setupDevList' }, h('tbody', {}, ...list.map(x => h('tr', { class: v[x.id] ? 'setupDevSaved' : '' },
-              h('td', {}, x.owner), h('td', {}, x.words), h('td', {}, v[x.id] ? '✔ SAVED: ' + devPortWords(v[x.id]) : 'Not set yet'),
+              h('td', {}, x.owner), h('td', { class: 'setupDevLabel' }, ownerLabel(a, x.t)), h('td', {}, x.words), h('td', {}, v[x.id] ? '✔ SAVED: ' + devPortWords(v[x.id]) : 'Not set yet'),
               h('td', {}, h('button', { type: 'button', class: v[x.id] ? '' : 'primary', title: 'Opens the same Add Device pop-up as a build; Save brings it back to this list', onclick: () => set(x).catch(err => toast(err.message, true)) }, v[x.id] ? '✎ Change' : '⚙ Set')))))));
         } else if (q.kind === 'size') {
           // the size of the vessel: a box for each, its unit beside it, and the Volume Skynet works out from Diameter and Height

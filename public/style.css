@@ -2178,3 +2178,6 @@ dialog.setupSame > .setupBody > .setupProceed { margin-top: auto; }
 .vdBtns.vdSame { display: grid; grid-template-columns: max-content; justify-content: center; gap: 10px; }
 .vdBtns.vdSame button.big { white-space: nowrap; width: 100%; }
 input.apiSameOn { opacity: .75; cursor: not-allowed; }      /* Voice Command is the same as the Label (ticked) */
+.setupDevList td.setupDevLabel { font-weight: 700; }      /* the vessel's or pump's Label (2026-11-30) */
+#dlg .dlgBar .dlgOwner { font-size: 1.25em; margin-left: 6px; white-space: nowrap; }      /* whose Device it is (Setup Interview ⚙ Set, 2026-11-30) */
+input.tickBox { width: 20px; height: 20px; margin: 0 0 0 4px; vertical-align: middle; accent-color: #2e8b57; cursor: pointer; }      /* a Tick Box field (2026-11-30) */

@@ -744,7 +744,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(app, /async function ivDeviceDialog\(x, was, ifaces, others, a\)/);
   assert.match(app, /await newDeviceDialog\(e, x\.kind === 'probe'/, 'the same Add Device dialog as a build');
   assert.match(app, /const ADD_WORD = ivDevice \? '💾 Save' : '➕ Add Device';/);
-  assert.match(app, /finally \{ ivDevice = false; S\.config\.devices = keep\.devices; S\.config\.elements = keep\.elements;/, 'the Schema is put back');
+  assert.match(app, /finally \{ ownEl\?\.remove\(\); ivDevice = false; S\.config\.devices = keep\.devices; S\.config\.elements = keep\.elements;/, 'the Schema is put back');
   console.log('setup interview: Match each Device to a Port ok'); }
 
 // ---- 🔨 Save and Build all (OakBarn Brewery, 2026-11-28): the vessels left to right, a new Schema (most common) or this one, by button
@@ -952,3 +952,12 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(src, /\{ tip: LABEL_VISIBLE_PUMP_TIP, with: apiSameField\(\) \}\],\n\s+\['apiName', 'Voice Command', 'text'/);
   assert.match(src, /\.\.\.\(ivDevice \? \{ with: apiSameField\(\) \} : \{\}\)/);
   console.log('setup interview: copy pump + Voice Command same as Label ok'); }
+// the Label column on Match each Device to a Port (OakBarn Brewery, 2026-11-30: "Add Label so I know Who's on First")
+{ const m = await import('../public/setupinterview.js');
+  assert.equal(m.ownerLabel({ v1Label: 'HLT' }, 'v1'), 'HLT'); assert.equal(m.ownerLabel({ p2Box: { label: 'Blue Pump' } }, 'p2'), 'Blue Pump');
+  assert.equal(m.ownerLabel({ vesselLabel: 'Kettle' }, 'vessel'), 'Kettle'); assert.equal(m.ownerLabel({}, 'f1'), '');
+  console.log('setup interview: Devices list Label ok'); }
+{ const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(src, /const own = ownerLabel\(a, x\.t\), ownEl = own \? h\('span', \{ class: 'dlgOwner'/);
+  assert.match(src, /\} finally \{ ownEl\?\.remove\(\);/);
+  console.log('setup interview: Set dialog Label line ok'); }
