@@ -2020,5 +2020,10 @@
  "The words you say for this item in a Voice Command, for example HLT Heater. Voice Commands are easiest through Home Assistant: it links Skynet to Alexa, Google Home and Apple Home (Siri). The .API above must be On for a Voice Command: Read Only to ask about it, Read & Control to also turn it On or Off. It must be Unique in the Schema. Blank: no Voice Command can be used for it.": "Les mots que vous dites pour cet élément dans une commande vocale (Voice Command), par exemple HLT Heater. Les commandes vocales sont plus faciles avec Home Assistant : il relie Skynet à Alexa, Google Home et Apple Home (Siri). Le .API au-dessus doit être actif pour une commande vocale : Read Only pour demander son état, Read & Control pour aussi le mettre en marche ou l'arrêter. Il doit être unique dans le Schema. Vide : aucune commande vocale ne peut être utilisée pour lui.",
  "Database, .API, and Voice Command": "Database, .API et Voice Command",
  "⚠ Voice Command is blank: a Voice Command can't be used for this item.": "⚠ Voice Command est vide : aucune commande vocale ne peut être utilisée pour cet élément.",
- "• Voice Command: the words you say for this item. It needs .API On, and Home Assistant makes it easy.\n": "• Voice Command : les mots que vous dites pour cet élément. Il faut le .API actif, et Home Assistant le rend facile.\n"
+ "• Voice Command: the words you say for this item. It needs .API On, and Home Assistant makes it easy.\n": "• Voice Command : les mots que vous dites pour cet élément. Il faut le .API actif, et Home Assistant le rend facile.\n",
+ "A Raspberry Pi: a Good Choice": "Un Raspberry Pi : un bon choix",
+ "⚠ This Interface is Off": "⚠ Cette Interface est sur Off",
+ "No Devices on this Interface will work while it is Off.": "Aucun Device de cette Interface ne marchera tant qu’elle est sur Off.",
+ "Turn On back on to use them.": "Remettez On pour les utiliser.",
+ "Interface {0}: Add Interface": "Interface {0} : Add Interface"
 }

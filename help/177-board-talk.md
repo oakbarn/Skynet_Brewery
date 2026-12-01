@@ -10,7 +10,7 @@ Open the **Devices** page and click **⚙ Change** on the Interface.
 
 | Setting | What it does |
 |---|---|
-| **On** | On: the panel talks to this board. Off: the panel never opens it, and its Devices show as not connected. When a board is Off, none of its Devices work. |
+| **On** | On: the panel talks to this board. Off: the panel never opens it, and its Devices show as not connected. When a board is Off, none of its Devices work. Turning it Off shows a red pop-up to acknowledge. |
 | **🔌 Test Communication** | A step by step check that the Brain and the board are talking, with sample answers and what to check when there is no answer ([Interfaces](76-interfaces)). |
 | **Answer wait (seconds)** | If the board says nothing for this long, the Devices page shows **no answer**. 2 to 600; Skynet uses 10. |
 | **Lost Comm (s)** | A safety: if the board hears nothing from the Brain this long, it turns every output OFF. You are still the primary safety. |

@@ -22,3 +22,9 @@ test('the Gas Burner Valve asks its type first, then shows the warning, On / Off
   assert.match(app, /autoLabel\(e\.gasValve \? 'user_GV' : 'mBV'\)/);
   assert.match(app, /if \(e\.gasValve\) \{[^}]*e\.tap = 'toggle'/);
 });
+
+test('a SAVED Device opens whole with Change: no shortened box, no new As its picture is drawn', () => {
+  assert.match(app, /let e = was \? \{ \.\.\.clone\(was\), _ivSaved: true \} : null;/);
+  assert.match(app, /if \(ivSaved\) confirmed = wireKey\(work\);/);
+  assert.doesNotMatch(app, /'As its picture is drawn'/);
+});

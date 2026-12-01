@@ -10,7 +10,7 @@ Ouvrez la page **Devices** et cliquez sur **⚙ Change** sur l'Interface.
 
 | Réglage | Ce qu'il fait |
 |---|---|
-| **On** | On : le panneau parle à cette carte. Off : le panneau ne l'ouvre jamais, et ses Devices apparaissent comme non connectés. Quand une carte est Off, aucun de ses Devices ne fonctionne. |
+| **On** | On : le panneau parle à cette carte. Off : le panneau ne l'ouvre jamais, et ses Devices apparaissent comme non connectés. Quand une carte est Off, aucun de ses Devices ne fonctionne. La passer sur Off affiche une fenêtre rouge à valider. |
 | **🔌 Test Communication** | Une vérification pas à pas que le Brain et la carte se parlent, avec des exemples de réponses et quoi vérifier quand il n'y a pas de réponse ([Interfaces](76-interfaces)). |
 | **Answer wait (seconds)** | Si la carte ne dit rien pendant ce temps, la page Devices affiche **no answer**. 2 à 600 ; Skynet utilise 10. |
 | **Lost Comm (s)** | Une sécurité : si la carte n'entend rien du Brain pendant ce temps, elle met toutes ses sorties sur OFF. Vous restez la première sécurité. |
