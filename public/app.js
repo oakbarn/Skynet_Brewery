@@ -8164,6 +8164,8 @@ async function newDeviceDialog(e, hint, what) {
   if (dd && !pr && !work.typeCode) work.typeCode = drillCode(e);      // the list it was picked in (Rule 4.2): shown greyed out, read only
   if (e._ivSaved) Object.assign(work, { label: e.label ?? '', name: e.name, _ivName: true });
   // a probe opened again as another type: what was typed (its own Label, not the tP_ one made for the old type)
+  // a pump of the Manifold step: the Label (and Voice Command) set in its box (OakBarn Brewery, 2026-11-30: "Label was set when Pump created")
+  if (ivDevice && !e._ivSaved && String(e._ivBox?.label ?? '').trim()) work.label = e._ivBox.label;
   if (e._ivKeep) { const k = { ...e._ivKeep }; if (/^tP_\w+_\d+$/.test(k.label || '')) delete k.label; Object.assign(work, k); if (k.device) e.device = k.device; if (k.workspace) e.workspace = k.workspace; delete e._ivKeep; }      // ✎ Change on the Setup Interview's list: its own Label and Name, as saved
   if (ivDevice) work.apiName = e.apiName ?? '';
   if (ivDevice) apiSameStart(work);

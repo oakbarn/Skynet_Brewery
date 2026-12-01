@@ -87,3 +87,7 @@ test('interview probe: no type pop-up when the vessel box picked it; Device Type
   assert.match(app, /\['_probeKind', 'Device Type', 'sel', tempKinds\(\)\.map/);
   assert.match(app, /\$\('#dlg'\)\.close\('ivKind'\)/);
 });
+
+test('interview pump: the Label set in its Manifold box carries into its Set box', () => {
+  assert.match(app, /if \(ivDevice && !e\._ivSaved && String\(e\._ivBox\?\.label \?\? ''\)\.trim\(\)\) work\.label = e\._ivBox\.label;/);
+});
