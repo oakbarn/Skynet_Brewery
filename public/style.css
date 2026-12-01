@@ -477,6 +477,10 @@ body:not(.role-admin) .admin-only { display: none !important; }
 body.role-viewer .op-only { display: none !important; }
 .lgLink { align-self: center; color: var(--muted); font-size: 14px; }
 .lgPhish { font-size: 12px; text-align: center; margin: 4px 0 0; }
+/* the recovery code page: two big red boxes (OakBarn Brewery, 2026-11-30) */
+.lgWarn { background: #e0161e; font: bold 17px/1.3 Georgia, 'Times New Roman', serif; padding: 10px 14px; margin: 12px 0; border-radius: 6px; }
+.lgWarnMail { color: rgb(250,250,250); border: 4px solid #f5e500; }
+.lgWarnCode { color: #f5e500; border: 4px solid #1a8fd6; border-radius: 0; }
 .loginBox .lgPic { display: block; width: 100%; height: auto; border-radius: 6px; }
 .recoveryCode { font: 600 22px/1.3 var(--mono); letter-spacing: 1px; text-align: center; padding: 12px; border: 2px dashed var(--accent); border-radius: 8px; user-select: all; word-break: break-all; }
 .codeBox { max-width: 480px; border: 2px solid var(--accent); }

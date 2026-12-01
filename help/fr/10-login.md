@@ -16,7 +16,7 @@ Vous voulez que le panel choisisse un mot de passe pour vous ? Touchez la **clé
 
 ## Votre code de secours {#your-recovery-code}
 
-Juste après la création du compte admin, le panel affiche un **code de secours** (recovery code) comme `K7QM-3XPD-9RTA-WF2H`. Il n'est montré qu'une fois, alors faites **Copy**, **Download** ou **Print**, et cochez **I saved my recovery code** pour continuer. Gardez-le loin du Brain, le Pi ou le PC qui fait tourner Skynet (dans votre portefeuille ou un gestionnaire de mots de passe).
+Juste après la création du compte admin, le panel affiche un **code de secours** (recovery code) comme `K7QM-3XPD-9RTA-WF2H`. Il n'est montré qu'une fois, alors faites **Copy**, **Download** ou **Print**, et cochez **I saved my recovery code** pour continuer. Gardez-le loin du Brain, le Pi ou le PC qui fait tourner Skynet (dans votre portefeuille ou un gestionnaire de mots de passe). Deux cases rouges sur cette page le disent clairement : OakBarn Brewery ou Skynet ne vous enverra jamais d'e-mail au sujet d'un mot de passe (les mots de passe sont gardés sur le Brain), et OakBarn Brewery ne peut pas vous aider pour un mot de passe perdu, car elle n'a pas le code ni de moyen de changer un mot de passe. La plupart des brasseries n'ont qu'un seul utilisateur, l'admin : personne d'autre ne peut alors se connecter pour vous mettre un nouveau mot de passe, donc **gardez ce code**. (Settings > Users n'aide que s'il y a un deuxième admin, et l'outil de réinitialisation du mot de passe sur le Brain, plus bas, est le dernier recours.)
 
 Un Admin peut créer un nouveau code dans **Settings > Recovery code**. L'ancien cesse de marcher.
 
