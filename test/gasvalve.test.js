@@ -78,5 +78,5 @@ test('Boil Probe is a Vessel Type drop down: the probe in the Brew Kettle; the i
 test('a Peltier run by Skynet is built with its Fermentor Control: Peltier Cool and Peltier Heat on the fermentor probe', () => {
   assert.match(app, /const cool = devs\[`\$\{t\}_peltier`\], heat = devs\[`\$\{t\}_peltierHeat`\], probe = devs\[`\$\{t\}_probe`\];/);
   assert.match(app, /if \(!cool \|\| cool\.external \|\| !heat \|\| !probe\) continue;/);
-  assert.match(app, /type: FERM_TYPE, label, workspace: tab, input: probe\.name, heat: heat\.name, cool: cool\.name, mode: 'auto'/);
+  assert.match(app, /type: FERM_TYPE, label, workspace: tabOf\(cool, t\), input: probe\.name, heat: heat\.name, cool: cool\.name, mode: 'auto'/);
 });

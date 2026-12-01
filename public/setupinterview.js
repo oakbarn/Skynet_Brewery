@@ -920,6 +920,10 @@ export const targetLabel = (a, t) => { const own = String(a?.[t + 'Label'] ?? ''
 // the Label of a Device's vessel or pump on the Match each Device to a Port list, or '' when it has none (OakBarn Brewery, 2026-11-30, his
 // picture: "Add Label so I know Who's on First")
 export const ownerLabel = (a, t) => String((t[0] === 'p' ? pumpBoxOf(a, +t.slice(1)).label : a?.[t === 'vessel' ? 'vesselLabel' : `${t}Label`]) ?? '').trim();
+// the Tabs of the new Schema (OakBarn Brewery, 2026-11-30: "Every Schema should have a Brew House Tab and if Fermentors a Fermentor Tab"):
+// a Device of a fermentor goes on the Fermentor Tab, every other one on the Brew House Tab
+export const interviewTabs = a => ['Brew House', ...(fermentorCountOf(a?.fermentorCount) ? ['Fermentor'] : [])];
+export const interviewTabOf = (a, t) => t[0] === 'f' && interviewTabs(a).includes('Fermentor') ? 'Fermentor' : 'Brew House';
 // the Devices of the list not SAVED yet
 export const devicesLeft = a => { const o = devPortsClean(a?.devicePorts, a); return deviceList(a).filter(x => !o[x.id]); };
 // the Brewer Types question 2 offers; All Grain Mill own Grain is All Grain (own Grain Mill)

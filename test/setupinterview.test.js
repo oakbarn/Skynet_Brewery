@@ -961,3 +961,10 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(src, /const own = ownerLabel\(a, x\.t\), ownEl = own \? h\('span', \{ class: 'dlgOwner'/);
   assert.match(src, /\} finally \{ ownEl\?\.remove\(\);/);
   console.log('setup interview: Set dialog Label line ok'); }
+// the new Schema's Tabs: Brew House, and Fermentor with fermentors (OakBarn Brewery, 2026-11-30)
+{ const m = await import('../public/setupinterview.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.deepEqual(m.interviewTabs({}), ['Brew House']); assert.deepEqual(m.interviewTabs({ fermentorCount: '2' }), ['Brew House', 'Fermentor']);
+  assert.equal(m.interviewTabOf({ fermentorCount: '2' }, 'f1'), 'Fermentor'); assert.equal(m.interviewTabOf({ fermentorCount: '2' }, 'v1'), 'Brew House');
+  assert.match(src, /const keepTabs = draft\.workspaces; draft\.workspaces = ivTabList\(a\);/);
+  assert.match(src, /const tabOf = \(dv, t\) => draft\.workspaces\.some/);
+  console.log('setup interview: Brew House + Fermentor Tabs ok'); }
