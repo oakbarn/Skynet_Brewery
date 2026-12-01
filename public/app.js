@@ -17455,13 +17455,12 @@ async function setupInterview({ first = false } = {}) {
             // "Still missing where on vessel"): it is that part of the vessel's parts, so the parts question shows it ticked there
             q.place && on != null && String(on) === String(q.place.tick) ? (() => { const pl = q.place, pv = a[pl.parts] = { ...(a[pl.parts] || {}) };
               if (!pv[pl.part]) pv[pl.part] = PART_SPOT[pl.part];
-              // the drop down: Mid Low and Middle first, the High places last; under it the pot with every place, the one picked filled
-              // (OakBarn Brewery, 2026-12-01, his 4.2 picture)
-              const pot = h('div', { class: 'setupPlacePot' }), potDraw = () => { pot.innerHTML = vesselLayoutSvg({ [pl.part]: pv[pl.part] }, { sight: false }); };
-              potDraw();
+              // the drop down: Mid Low and Middle first, the High places last; under it 📐 Vessel Layout pops up the vessel with every place,
+              // the one picked filled in (OakBarn Brewery, 2026-12-01, his 4.2 pictures)
               return h('div', {}, h('p', { class: 'setupPlace' }, h('b', {}, (ch.find(([k]) => String(k) === String(pl.tick))?.[1] || '') + ': Where on the vessel? '),
-                h('select', { title: 'Where it is on the vessel', onchange: e => { pv[pl.part] = e.target.value; potDraw(); } }, ...ELEMENT_SPOT_GROUPS.map(([g, spots]) => h('optgroup', { label: g },
-                  ...spots.map(([s, w]) => h('option', { value: s, ...(pv[pl.part] === s ? { selected: true } : {}) }, w)))))), pot); })() : '',
+                h('select', { title: 'Where it is on the vessel', onchange: e => { pv[pl.part] = e.target.value; } }, ...ELEMENT_SPOT_GROUPS.map(([g, spots]) => h('optgroup', { label: g },
+                  ...spots.map(([s, w]) => h('option', { value: s, ...(pv[pl.part] === s ? { selected: true } : {}) }, w)))))),
+                h('p', { class: 'setupPlace' }, h('button', { type: 'button', title: 'Show the places on a sample vessel: Front, Back and Sight Glass', onclick: () => vesselLayoutPop({ [pl.part]: pv[pl.part] }) }, '📐 Vessel Layout'))); })() : '',
             // the Quick Disconnect Check Box beside a Manual Valve (OakBarn Brewery, 2026-11-29: "the separate Check Box for QD"): its own answer
             // how it is connected to the Manifold, in place of the QD Check Box (OakBarn Brewery, 2026-11-30, his Manual Valves picture): Choose
             // first, the focus on it when the page opens; Next ▶ waits for it. Then his line on None

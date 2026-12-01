@@ -218,7 +218,7 @@ export const partsWords = v => { const o = partsClean(v), w = VESSEL_PARTS.filte
 // the Vessel Layout sample (OakBarn Brewery, 2026-11-27: "Create a Vessel Sample for Layout that a User can Pop Up"): his picture drawn
 // by Skynet, the Front, the Back and the Sight Glass; the places of the parts ticked are filled in. An SVG string, colors from the page
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-export function vesselLayoutSvg(parts = {}, { sight = true } = {}) {
+export function vesselLayoutSvg(parts = {}) {
   const on = partsClean(parts), used = new Map(VESSEL_PARTS.filter(([k]) => on[k]).map(([k, t]) => [on[k], t]));
   const W = 220, Hh = 300, M = 120, PW = W + 2 * M, top = 50, out = [];
   const panel = (i, title, color, spots) => {
@@ -235,8 +235,6 @@ export function vesselLayoutSvg(parts = {}, { sight = true } = {}) {
     }
   };
   LAYOUT_SIDES.forEach(([s, sw], i) => panel(i, sw, i ? '#a050c8' : '#e03c3c', LAYOUT_PLACES.map(([k, w, x, y]) => [s + k, w, x, y])));
-  // the Front and the Back only: the pot under the element's Where on the vessel (OakBarn Brewery, 2026-12-01, his 4.2 picture)
-  if (!sight) return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${2 * PW} ${top + Hh + 30}" width="100%" role="img" aria-label="Vessel Layout">${out.join('')}</svg>`;
   // the Sight Glass: a tube from high to low, on the Right or the Left only
   const x2 = 2 * PW + M;
   for (const [k, w] of SIGHT_SPOTS) { const x = x2 + (k === 'left' ? 0.2 : 0.8) * W; out.push(`<line x1="${x}" y1="${top + 0.12 * Hh}" x2="${x}" y2="${top + 0.85 * Hh}" stroke="${on.sight === k ? '#e03c3c' : 'currentColor'}" stroke-opacity="${on.sight === k ? 1 : 0.35}" stroke-width="4"/>`); }
