@@ -26,19 +26,22 @@ export const POT_IN = {
 export const POT_VALVES = [['mballElbow', 'Manual Ball Valve with Elbow'], ['motorElbow', 'Motorized Ball Valve with Elbow'], ['bflyElbow', 'Manual Butterfly Valve with Elbow'],
   ['mball', 'Manual Ball Valve'], ['motor', 'Motorized Ball Valve'], ['bfly', 'Manual Butterfly Valve'], ['endcap', 'End Cap (closed)'],
   // no valve, the opening left open (OakBarn Brewery, 2026-11-29, the Setup Interview's Manual Valves: "Also add None")
-  ['none', 'None (no valve)']];
+  ['none', 'None']];      // KISS (OakBarn Brewery, 2026-11-30): no words in ( ) on a dropdown; they are in the hover help
 // an Additional IP: open, or closed with an End Cap
 export const POT_IP_END = [['open', 'Open'], ['cap', 'End Cap (closed)']];
 // a Mash Tun's False Bottom (2026-11-27 8:32 PM): its Height above the Bottom. The Outlet is below it, so the Outlet keeps its usual height
 // ("the Outlet is below the false bottom so the standard height is probably correct"); blank = none
 export const potIsMash = w => /mash/i.test(String(w.vtype || ''));
 export const potFalseBottom = w => potIsMash(w) && +w.falseBottom > 0 ? +w.falseBottom : 0;
-export const POT_OUTLET = [['low', 'Center Low (about 2 in off the bottom)'], ['bottom', 'Center Bottom Drain (in a 6 in skirt, the drain centered in it)'], ['none', 'None']];
+export const POT_OUTLET = [['low', 'Center Low'], ['bottom', 'Center Bottom Drain'], ['none', 'None']];
+// the words that were in ( ) on the dropdown, now its hover help (OakBarn Brewery, 2026-11-30: "Keep Clutter in the Hover Help! KISS")
+export const POT_OUTLET_TIP = 'Center Low: about 2 in off the bottom. Center Bottom Drain: in a 6 in skirt, the drain centered in it.';
 // "Center above Outlet 1st as 99% correct", then all the other choices
-export const POT_PROBE = [['centerOut', 'Center above the Outlet (about 5.5 in off the bottom)'], ['left', 'Left'], ['right', 'Right'], ['backLeft', 'Back Left'],
+export const POT_PROBE = [['centerOut', 'Center above the Outlet'], ['left', 'Left'], ['right', 'Right'], ['backLeft', 'Back Left'],
   ['backCenter', 'Back Center'], ['backRight', 'Back Right'], ['none', 'None']];
 // Temperature (2026-11-27 8:29 PM): an Analog Gauge or an Electronic probe (its Probe Type from the drop down of every type), each in a
 // Thermowell or Direct. The place is the list above.
+export const POT_PROBE_TIP = 'Where the probe is. Center above the Outlet: about 5.5 in off the bottom.';
 export const POT_TEMP = [['electronic', 'Electronic'], ['analog', 'Analog Gauge'], ['none', 'None']];
 export const POT_TEMP_MOUNT = [['thermowell', 'Thermowell'], ['direct', 'Direct']];
 export const potHasTemp = w => w.tempKind !== 'none' && w.probe !== 'none';
@@ -46,7 +49,8 @@ export const potHasTemp = w => w.tempKind !== 'none' && w.probe !== 'none';
 export const POT_FLOAT_LOC = [['none', 'None'], ['left', 'Left'], ['right', 'Right'], ['front', 'Front'], ['back', 'Back']];
 export const POT_FLOAT_NC = [['nc', 'Normally Closed'], ['no', 'Normally Open']];
 // "on the left side every one so make that first choice"
-export const POT_TANGENTIAL = [['left', 'Left Low (about 1.5 in off the bottom)'], ['right', 'Right Low'], ['none', 'None']];
+export const POT_TANGENTIAL = [['left', 'Left Low'], ['right', 'Right Low'], ['none', 'None']];
+export const POT_TANGENTIAL_TIP = 'Left Low and Right Low: about 1.5 in off the bottom.';
 export const POT_SIGHT = [['left', 'Left'], ['right', 'Right'], ['none', 'None']];
 export const POT_VOLSENSOR = [['right', 'Right Side'], ['left', 'Left Side'], ['back', 'Back Centered'], ['none', 'None']];
 export const POT_HEAT = [['element', 'Electric Heating Element(s)'], ['gas', 'Gas Burner'], ['none', 'Not heated']];

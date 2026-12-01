@@ -67,7 +67,7 @@ import { GENERAL_TYPES, GENERAL_TEMPLATE, HEATS, RECIRCS, CHILLERS, VALVES, MANI
 import { APPLIANCES, isAppliance, setpointWords } from './appliance.js';
 import { HYDRO_MODELS, HYDRO_MODEL_KEYS, HYDRO_CONNECTIONS, TILT_COLOR_NAMES, GRAVITY_UNITS, GRAPH_GRAVITY, gravitySeries, hydroModel, hydroConnection, hydroGrey, hydroMissing, hydroClash, readSg } from './hydrometer.js';
 import { VB_FERM, vbFermWant } from './vesselbuilder.js';
-import { POT_TEMPLATE, POT_VALVES, POT_IP_END, POT_OUTLET, POT_PROBE, POT_TANGENTIAL, POT_SIGHT, POT_VOLSENSOR, POT_HEAT, POT_HEATER, POT_GAS, POT_IGNITER, POT_GAS_WARNING, POT_SPARGE, POT_SPARGE_SHUT, POT_HERMS, POT_HERMS_MAT, POT_HERMS_IN, potHermsKeys, POT_SPARGE_TEE, POT_STEAM, POT_REDUCER, POT_IP_TYPES, POT_TEMP, POT_TEMP_MOUNT, POT_FLOAT_LOC, POT_FLOAT_NC, potIsMash, potStart, potSpots, potFreePlaces, potProblems, potSvg, potAspect, potSummary } from './vesselpot.js';
+import { POT_TEMPLATE, POT_VALVES, POT_IP_END, POT_OUTLET, POT_OUTLET_TIP, POT_PROBE, POT_PROBE_TIP, POT_TANGENTIAL, POT_TANGENTIAL_TIP, POT_SIGHT, POT_VOLSENSOR, POT_HEAT, POT_HEATER, POT_GAS, POT_IGNITER, POT_GAS_WARNING, POT_SPARGE, POT_SPARGE_SHUT, POT_HERMS, POT_HERMS_MAT, POT_HERMS_IN, potHermsKeys, POT_SPARGE_TEE, POT_STEAM, POT_REDUCER, POT_IP_TYPES, POT_TEMP, POT_TEMP_MOUNT, POT_FLOAT_LOC, POT_FLOAT_NC, potIsMash, potStart, potSpots, potFreePlaces, potProblems, potSvg, potAspect, potSummary } from './vesselpot.js';
 import { VB_TEMPLATE, VB_GENERAL, vbUserType, VB_DRAIN, VB_TANGENTIAL, VB_SPARGE, VB_PROBE_SPOTS, VB_HEAT_SPOTS, VB_HERMS, VB_PICKABLE, vbPicked, vbStart, vbSpotIp, vbRealGallons, vbSizeMethod, vbWant, vbPlaced, vbProblems, VB_PIECE_TPL, VB_OPENING_WORD, vbPieceList, vbOpenings, vbChainClean, vbChainProblems } from './vesselbuilder.js';
 import { forShow, toMetric } from './unitconvert.js';
 import { needsTurn, unitShown, showLetter, tShow, dShow, tBack, boxShow, boxBack } from './tempshow.js';
@@ -7990,7 +7990,7 @@ async function ivDeviceDialog(x, was, ifaces, others, a) {
       const kind = await choose(`Type of Gas Valve: ${title}`, GAS_VALVE_TYPES.map(([k, w]) => [w, k]), GAS_VALVE_TYPES[0][0]);
       if (kind === undefined) return null;
       const g = GAS_VALVE_TYPES.find(([k]) => k === kind);
-      e = { name: 'GasValveNew', ...clone(PRESETS.valve), imageOff: 'Images/Skynet/Valves/Valve_Gas_Solenoid_ClosedH.svg', gasValve: kind, gasPower: g[2], tap: 'toggle', _title: `${title}: ${g[1]}` };
+      e = { name: 'GasValveNew', ...clone(PRESETS.valve), imageOff: 'Images/Skynet/Valves/Valve_Gas_Solenoid_ClosedH.svg', gasValve: kind, gasPower: g[2], tap: 'toggle', _title: `${title}: ${shortWords(g[1])}` };
     } else if (x.kind === 'valve') e = { name: 'ValveNew', ...clone(PRESETS.valve) };
     else e = { name: 'DO_New', type: 'digitalOut', w: 150, h: 150, imageOn: 'Images/Skynet/Lights_LEDs/led_green.svg', imageOff: 'Images/Skynet/Lights_LEDs/led_red.svg', label: x.words.replace(/\s+/g, '') };
     e.device = ifaces[0]?.name;
@@ -8047,13 +8047,15 @@ async function newDeviceDialog(e, hint, what) {
     // a Heating Element: the method it starts in, the same list as on the Tab where it switches on the fly; Hysteresis to start (OakBarn
     // Brewery, 2026-11-30: "Primary Heating Method. Use the same ellipses that are on the tab when you can switch on the fly. Have
     // Hysteresis as the default")
-    ...(e.gasValve ? [['gasValve', 'Gas Valve Type', 'sel', GAS_VALVE_TYPES.map(([k, w]) => [k, w]), false, false, { tip: 'The kind of gas valve it is, as on the real valve.' }],
+    ...(e.gasValve ? [['gasValve', 'Gas Valve Type', 'sel', GAS_VALVE_TYPES.map(([k, w]) => [k, shortWords(w)]), false, false, { tip: 'The kind of gas valve it is, as on the real valve.' }],
       ['gasPower', 'Opens on', 'sel', GAS_VALVE_POWER, false, false, { tip: 'The power that opens the valve, as on its label.' }]] : []),
     ...(elem ? [['heatMethod', 'Primary Heating Method', 'sel', methodChoices(), false, false, { tip: 'The method it starts in. It can be switched on the Tab at any time, or by a Process.' }]] : []),
     ['name', n() + 'Name', 'text', null, false, false, { tip: nameTip(e), ...after }],
     ['_sugNote', 'Suggested Name. You may edit it to make it your own.', 'note', null, false, false, after],
     // the Profile it starts with: the one marked Default first (Valve and Pump Profiles, 2026-11-14)
-    ...(profKind ? [['useProfile', profKind === 'pump' ? 'Pump Profile' : 'Valve Profile', 'sel', profileChoices(profKind), true, false, { tip: PROFILE_PICK_TIP[profKind], ...after }]] : []),
+    // no Pump Profile pick: a new pump starts on the Default Pump Profile (OakBarn Brewery, 2026-11-30: "Get Rid of the Pump Profile everywhere
+    // and set a new pump to the default profile. Only 1 user in a 1000 might make a pump")
+    ...(profKind === 'valve' ? [['useProfile', 'Valve Profile', 'sel', profileChoices(profKind), true, false, { tip: PROFILE_PICK_TIP[profKind], ...after }]] : []),
     // a Pump (Fritz's Add Pump drawing, 2026-11-04): its Cover, X and Y here too
     ...(isPumpDev(e) ? [...PUMP_GRAPHIC_FIELDS(e, after), ...PUMP_COVER_TOGGLE({ ...e, cover: e.cover || 'None' }, after), ...PUMP_OVERLAY(e, after), ...PUMP_TYPE_FIELDS(e, after, true)] : []),
     ...(mbv ? [...MBV_GRAPHIC_FIELDS(e, after), ...MBV_TOGGLE_OVERLAY(e, after), ...(e.gasValve ? [] : MBV_OWN({ ...e, tapwater: false }, after))] : []),        // no Cover on a valve; a Gas Valve is not on the valve lists
@@ -9138,13 +9140,13 @@ function potFields(w) {
     ['vheight', `1. Height (${u}): inside, from the bottom to the top`, 'num'], ['diameter', `2. Diameter (${u}): inside`, 'num'],
     ['label', 'Label (shown on the Tab, for example HLT; never blank)', 'text'], ['vtype', 'General Type (Other lets you type your own)', 'vlist', 'vbTypes', true],
     ['workspace', 'Tab it goes on (when the Build is saved)', 'sel', vbTabs()],
-    ['outlet', '3. Outlet', 'sel', POT_OUTLET, true], ...(on('outlet') ? [['outletValve', '3a. Outlet Valve', 'sel', POT_VALVES]] : []),
+    ['outlet', '3. Outlet', 'sel', POT_OUTLET, true, false, { tip: POT_OUTLET_TIP }], ...(on('outlet') ? [['outletValve', '3a. Outlet Valve', 'sel', POT_VALVES]] : []),
     ...(potIsMash(w) ? [['falseBottom', `3b. False Bottom: Height above the Bottom (${u}; blank: none). The Outlet stays below it at its usual height`, 'num']] : []),
     ['tempKind', '4. Temperature', 'sel', POT_TEMP, true],
     ...(w.tempKind === 'electronic' ? [['probeType', '4a. Probe Type', 'sel', tempKinds().map(([, l]) => [l, l])]] : []),
     ...(w.tempKind !== 'none' ? [['tempMount', `4${w.tempKind === 'electronic' ? 'b' : 'a'}. Thermowell or Direct`, 'sel', POT_TEMP_MOUNT],
-      ['probe', `4${w.tempKind === 'electronic' ? 'c' : 'b'}. Where it is`, 'sel', POT_PROBE.filter(([k]) => k !== 'none')]] : []),
-    ['tangential', '5. Tangential Inlet', 'sel', POT_TANGENTIAL, true], ...(on('tangential') ? [['tangentialValve', '5a. Tangential Inlet Valve', 'sel', POT_VALVES]] : []),
+      ['probe', `4${w.tempKind === 'electronic' ? 'c' : 'b'}. Where it is`, 'sel', POT_PROBE.filter(([k]) => k !== 'none'), false, false, { tip: POT_PROBE_TIP }]] : []),
+    ['tangential', '5. Tangential Inlet', 'sel', POT_TANGENTIAL, true, false, { tip: POT_TANGENTIAL_TIP }], ...(on('tangential') ? [['tangentialValve', '5a. Tangential Inlet Valve', 'sel', POT_VALVES]] : []),
     ['sight', '6. Sight Gauge (its Bottom IP 1 in off the bottom, its Top IP directly above, 1 in off the top)', 'sel', POT_SIGHT],
     ['volSensor', '7. Volume Pressure Sensor (1 in off the bottom)', 'sel', POT_VOLSENSOR],
     ...[1, 2].flatMap(n => [['float' + n, `7${'ab'[n - 1]}. Level or Float ${n}: Location`, 'sel', POT_FLOAT_LOC, true],
@@ -9162,6 +9164,10 @@ function potFields(w) {
 }
 // the Setup Interview's vessel box (OakBarn Brewery, 2026-11-30, his corrected Setup Interview 3.5 picture): Build a Vessel's boxes, two to a
 // row, numbered as on his picture; Units and the Tab show ⛔ (the Tab is the New Schema's: "Tab goes on New Schema and Do Not Enter")
+// KISS on a dropdown (OakBarn Brewery, 2026-11-30: "TMI. Not KISS. No two lines on any DDLB in the interview. Keep Clutter in the
+// Hover Help!"): the words in ( ) come off the choice and go in its hover help
+const shortWords = l => String(l).replace(/\s*\([^)]*\)\s*$/, '').trim() || String(l);
+const PROBE_TYPE_TIP = 'The kind of probe. DS18B20: OneWire, waterproof. PT100 and PT1000 RTD: MAX31865 board. Thermocouple: MAX31855 or MAX31856 board. NTC thermistor, LM35 and TMP36: an analog pin.';
 function ivVesselFields(w) {
   const u = w.units === 'Metric' ? 'cm' : 'inches', on = k => w[k] && w[k] !== 'none', free = potFreePlaces(w), el = w.tempKind === 'electronic';
   const two = (...fs) => { const l = fs.filter(Boolean); if (!l.length) return []; if (l.length === 1) return [l[0]]; const [a, ...more] = l, g = [...a]; while (g.length < 6) g.push(g.length === 3 ? null : false); g[6] = { ...(a[6] || {}), with: more.length === 1 ? more[0] : more }; return [g]; };
@@ -9174,12 +9180,12 @@ function ivVesselFields(w) {
       ['diameter', '2. Diameter', 'num', null, false, false, { tip: 'Inside, across the vessel.' }]),
     ['label', 'Label', 'text', null, false, false, { tip: 'Shown on the Tab, for example HLT. Never blank.' }],
     ...two(['vtype', 'General Type', 'vlist', 'vbTypes', true], off('_ivTab', 'Tab It Goes On', 'The vessel goes on a Tab of the new Schema made at the end of the Setup Interview.')),
-    ...two(['outlet', '3. Outlet', 'sel', POT_OUTLET, true], on('outlet') ? ['outletValve', '3A. Outlet Valve', 'sel', POT_VALVES] : null),
+    ...two(['outlet', '3. Outlet', 'sel', POT_OUTLET, true, false, { tip: POT_OUTLET_TIP }], on('outlet') ? ['outletValve', '3A. Outlet Valve', 'sel', POT_VALVES] : null),
     ...(potIsMash(w) ? [['falseBottom', `3B. False Bottom: Height above the Bottom (${u}; blank: none)`, 'num']] : []),
-    ...two(['tempKind', '4. Temperature', 'sel', POT_TEMP, true], el ? ['probeType', '4A. Probe Type', 'sel', tempKinds().map(([, l]) => [l, l])] : null),
-    ...(w.tempKind !== 'none' ? two(['tempMount', `4${el ? 'B' : 'A'}. Thermowell`, 'sel', POT_TEMP_MOUNT], ['probe', `4${el ? 'C' : 'B'}. Where It Is`, 'sel', POT_PROBE.filter(([k]) => k !== 'none')]) : []),
+    ...two(['tempKind', '4. Temperature', 'sel', POT_TEMP, true], el ? ['probeType', '4A. Probe Type', 'sel', tempKinds().map(([, l]) => [l, shortWords(l)]), false, false, { tip: PROBE_TYPE_TIP }] : null),
+    ...(w.tempKind !== 'none' ? two(['tempMount', `4${el ? 'B' : 'A'}. Thermowell`, 'sel', POT_TEMP_MOUNT], ['probe', `4${el ? 'C' : 'B'}. Where It Is`, 'sel', POT_PROBE.filter(([k]) => k !== 'none'), false, false, { tip: POT_PROBE_TIP }]) : []),
     ...(el ? [['process', '4d. Process', 'sel', vesselProcesses(w.vtype).length ? vesselProcesses(w.vtype).map(x => [x, x]) : [['', 'None']], false, false, { tip: 'The Process that uses this temperature, from the General Type.' }]] : []),
-    ...two(['tangential', '5. Tangential Inlet', 'sel', POT_TANGENTIAL, true], on('tangential') ? ['tangentialValve', '5A. Inlet Valve', 'sel', POT_VALVES] : null),
+    ...two(['tangential', '5. Tangential Inlet', 'sel', POT_TANGENTIAL, true, false, { tip: POT_TANGENTIAL_TIP }], on('tangential') ? ['tangentialValve', '5A. Inlet Valve', 'sel', POT_VALVES] : null),
     ...two(['sight', '6. Sight Gauge', 'sel', POT_SIGHT, false, false, { tip: 'Its Bottom IP 1 in off the bottom, its Top IP directly above, 1 in off the top.' }],
       ['volSensor', '7. Volume Pressure Sensor', 'sel', POT_VOLSENSOR, false, false, { tip: 'It goes 1 in off the bottom.' }]),
     ...two(['float1', '8. Float/Level 1', 'sel', POT_FLOAT_LOC, true], ['float2', '9. Float/Level 2', 'sel', POT_FLOAT_LOC, true]),
@@ -10947,7 +10953,8 @@ const heatsDir = it => !!it && (isHeatElem(it) || /^fv:heat/.test(it.integratedA
 const overlayFits = (p, it) => coolsDir(it) ? p !== 'tint:red' && p !== 'tint:orange' : heatsDir(it) ? p !== 'tint:blue' && p !== GREEN_RING : p !== 'tint:blue';
 const OVERLAY_CHOICES = (v, it) => [['', 'None'], ...OVERLAY_GRAPHICS.filter(([, p]) => v === p || overlayFits(p, it)).map(([t, p]) => [p, t]), ...(v && v !== 'none' && !OVERLAY_GRAPHICS.some(g => g[1] === v) ? [[v, String(v).split('/').pop()]] : [])];
 const PUMP_OVERLAY = (it, x = {}) => [['imageOverlay', 'Overlay', 'sel', OVERLAY_CHOICES(it.imageOverlay, it), false, false, { tip: DEVICE_TIPS.overlay, dbPop: true, ...x }]];
-const DB_POP = { title: 'Database and .API', fields: o => dbFields(o).filter(f => f[2] !== 'box' && f[2] !== 'boxend') };
+const DB_POP = { title: 'Database, .API, and Voice Command',      // OakBarn Brewery, 2026-11-30 picture: "Database, .api, and Voice Command"
+  fields: o => dbFields(o).filter(f => f[2] !== 'box' && f[2] !== 'boxend') };
 // DC pumps (Fritz, 2026-11-08, docs/DC_Brewing_Pumps.md, Rule 18.32, Help 163): "any of the Pumps can be controlled (On/Off or PWM if
 // it can) and the voltage, Lift, GPM etc are all good info to have at your fingertips." Model with its facts ⬢, Power with Use, and
 // Speed control with Speed %. An AC pump is On/Off only.
@@ -15796,7 +15803,7 @@ const DB_TIPS = {
   line: 'Database and .API: the ⬢ beside it opens its settings. Both are Off to start.\n'
     + '• Database: Skynet writes this item\'s readings to the brew database, each with its time, so you can look back at a brew day or show them on a Graph. You pick when a reading is written.\n'
     + '• .API: lets programs outside Skynet (a web page, Node-RED, MQTT or a voice assistant) read this item, or read and control it.\n'
-    + '• API_Name: the words a Voice Command says for this item.\n'
+    + '• Voice Command: the words you say for this item. It needs .API On, and Home Assistant makes it easy.\n'
     + 'More in Help: Database and .API.',
   freq: 'When a reading is written to the brew database:\n'
     + '• Off: never (to start).\n'
@@ -15817,7 +15824,7 @@ const DB_TIPS = {
     + '• Off: nobody (to start).\n'
     + '• Read Only: they can read it.\n'
     + '• Read & Control: they can also change it, for example turn a pump On. Give Read & Control only to what you want controlled from outside Skynet.',
-  apiName: 'The words a Voice Command says for this item, for example HLT Heater. It must be Unique in the Schema. Blank: no Voice Command can be used for it.',
+  apiName: 'The words you say for this item in a Voice Command, for example HLT Heater. Voice Commands are easiest through Home Assistant: it links Skynet to Alexa, Google Home and Apple Home (Siri). The .API above must be On for a Voice Command: Read Only to ask about it, Read & Control to also turn it On or Off. It must be Unique in the Schema. Blank: no Voice Command can be used for it.',
   kept: 'Each reading is kept with its time and the item\'s hidden key, so a reading still belongs to it after its name changes. In a Process, send_db Name sends it now (always, even when Off or in a stopped Group); send_db_group Group_Name sends every item of that Group now, once.',
 };
 function dbFields(it) {
@@ -15834,8 +15841,8 @@ function dbFields(it) {
       ['db_groups', 'Database Groups', 'dbgroups', null, false, false, { tip: DB_TIPS.groups }]] : []),
     ['api', '.API', 'sel', Object.entries(API_LABEL), false, false, hydroWeb(it) ? { grey: 'This Hydrometer talks to Skynet through the web, so its .API is always on (Read only): Rule 6.25', tip: DB_TIPS.api } : { tip: DB_TIPS.api }],
     // API_Name (Fritz, 2026-11-06, Rule 6.18): what a Voice Command says; Unique in the Schema; may be blank, with a warning
-    ['apiName', 'API_Name', 'text', null, true, false, { tip: DB_TIPS.apiName }],
-    ...(cleanApiName(it.apiName) ? [] : [['_apiw', '⚠ API_Name is blank: a Voice Command can\'t be used for this item.', 'note']]),
+    ['apiName', 'Voice Command', 'text', null, true, false, { tip: DB_TIPS.apiName }],      // called Voice Command on the pop-up (his picture); it is still the API_Name
+    ...(cleanApiName(it.apiName) ? [] : [['_apiw', '⚠ Voice Command is blank: a Voice Command can\'t be used for this item.', 'note']]),
     ['', '', 'boxend']];
 }
 function dbToWork(work) {
@@ -17194,22 +17201,14 @@ async function setupInterview({ first = false } = {}) {
           const off = (k, t, more = {}) => [k, t, 'text', null, false, false, { disabled: true, tip: 'Set on the Interface step, once your Interface is set up.', ...more }];
           const fields = [['label', '1. Label', 'text', null, false, false, { tip: DEVICE_TIPS.label }], ['hideName', 'Label Visible', 'show', null, false, false, { tip: LABEL_VISIBLE_PUMP_TIP }],
             off('_ivDev', '2. Interface', { with: off('_ivPort', 'Available Ports') }), off('_ivTab', '3. Tab'), off('_ivName', '4. Name'),
-            ['useProfile', 'Pump Profile', 'sel', profileChoices('pump'), true, false, { tip: PROFILE_PICK_TIP.pump }],
+            // no Pump Profile pick: the Default Pump Profile (OakBarn Brewery, 2026-11-30: "Get Rid of the Pump Profile everywhere")
             ...PUMP_GRAPHIC_FIELDS(e, x), ...PUMP_COVER_TOGGLE({ ...e, cover: e.cover || 'None' }, x), ...PUMP_OVERLAY(e, x), ...PUMP_TYPE_FIELDS(e, x, true),
             off('_ivX', 'X (Horizontal)', { pairCls: 'xywh', with: [off('_ivY', 'Y (Vertical)'), off('_ivW', 'Width'), off('_ivH', 'Height')] }),
             ['typeCode', 'Device Type', 'ro', shownType({ ...e, typeCode: drillCode(e) }), false, false, { tip: devTypeTip({ ...e, typeCode: drillCode(e) }) }]];
-          if (work.useProfile === undefined) work.useProfile = markedProfile('pump')?.id ?? '';
           const box = h('div', { class: 'ivDevBody' }), keep = () => { const w = { ...work }; try { readFields(w, box); } catch { } a[q.id] = pumpBoxClean(w); };
           body.append(box);
           bindForm(box, fields, work);
-          box.addEventListener('input', keep); box.addEventListener('change', ev => {
-            if (ev.target.dataset?.k === 'useProfile') {       // its boxes take the Pump Profile picked, as in Add Pump
-              const w = { ...work }; try { readFields(w, box); } catch { }
-              const pf = (S.pumpProfiles || []).find(p => String(p.id) === String(ev.target.value)); if (pf) applyPumpProfile(w, pf);
-              a[q.id] = pumpBoxClean(w); draw(); return;
-            }
-            keep();
-          });
+          box.addEventListener('input', keep); box.addEventListener('change', keep);
           keep();
           body.append(h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶')));
         } else if (q.kind === 'vesselbox') {
@@ -17343,6 +17342,10 @@ async function setupInterview({ first = false } = {}) {
               + (sf ? `. Safe Element Volume (covers the element, plus 1 in): ≈ ${sf} ${sizeUnit('vol', units)}` : ''); };
           // small boxes with no up and down arrows, 2 decimals at most; each name's hover help shows how to measure it (OakBarn Brewery,
           // 2026-11-28). The Dead Space two ways: change one and the other follows (from the one typed last when the size changes).
+          // a Center Bottom Drain leaves nothing in the vessel: its Dead Space fills in as 0 (OakBarn Brewery, 2026-11-30: "Bottom drain the
+          // dead space is zero and should fill in auto"); it can still be changed
+          const blank = x => x === undefined || x === null || String(x).trim() === '';
+          if (blank(v.deadspace) && blank(v.deadDepth) && interviewPot(a, q.id.replace(/Size$/, '')).outlet === 'bottom') v.deadspace = '0';
           const boxes = {}; let deadLast = v.deadDepth !== undefined && v.deadDepth !== '' && (v.deadspace === undefined || v.deadspace === '') ? 'deadDepth' : 'deadspace';
           const follow = () => { const other = deadLast === 'deadspace' ? 'deadDepth' : 'deadspace';
             if (!boxes[other] || v[deadLast] === undefined || String(v[deadLast]).trim() === '') return;
@@ -17357,9 +17360,10 @@ async function setupInterview({ first = false } = {}) {
                 if (k === 'deadspace' || k === 'deadDepth') deadLast = k; if (['deadspace', 'deadDepth', 'diameter', 'vheight'].includes(k)) follow(); showCalc(); },
               onkeydown: enterOn, ...(i === 0 ? { 'data-first': '' } : {}) }),
             h('span', { class: 'muted' }, sizeUnit(kind, units)))));
-          showCalc();
+          follow(); showCalc();
           body.append(h('div', { class: 'setupSize' }, ...rows), calc);
-          queueMicrotask(() => body.querySelector('[data-first]')?.focus());
+          // the focus on the first empty box, so a size filled in before (the vessel box) is not typed over (OakBarn Brewery, 2026-11-30: "Focus Here")
+          queueMicrotask(() => { const b = [...body.querySelectorAll('.setupSizeBox input')]; (b.find(x => !x.value.trim()) || b[0])?.focus(); });
         } else if (q.kind === 'iplayout') {
           // the IPs drawn (his picture): ↺ Redo goes back to the parts question, Next ▶ goes on
           const back = qs.findIndex(x => x.id === q.parts);
@@ -18587,7 +18591,7 @@ const MENU = [
   { key: 'boil', title: 'Boil Profile', tip: 'Total boil time and boil off', render: renderBrewProfileTab('boil') },
   { key: 'tab', title: 'Tab Profile', tip: 'A tab\'s background color, the look new devices and widgets on it start with, and a new Tab\'s pipe and hose pixels and size', render: renderBrewProfileTab('tab') },
   { key: 'valve', title: 'Valve Profile', tip: 'The pictures, orientation and Overlay a new valve starts with', render: renderBrewProfileTab('valve') },
-  { key: 'pump', title: 'Pump Profile', tip: 'The look a new pump starts with: Orientation, Cover, Inlet and Outlet, Hose or Pipe, Overlay and Inlet and Outlet IP Fittings', render: renderBrewProfileTab('pump') },
+  // the Pump Profile tab is gone (OakBarn Brewery, 2026-11-30: "Get Rid of the Pump Profile everywhere"): a new pump starts on the Default one
   { key: 'brewprocess', title: 'Brew Process', tip: 'The Standard Skynet Brew Process: a Process Template for each major step (PreBrew to Clean), the Devices that do each job, Build and Start the Brew Day', render: renderBrewProcessTab },
   { key: 'recipe', title: 'Recipe', tip: 'The Recipe for brew day: import a BeerSmith .bsmx or BeerXML file, or fill it in. Grains, Hops, Misc, Yeast, Water, Mash and the Hop Schedule', render: renderRecipeTab },
   { key: 'water', title: 'Water Profile', tip: 'Your water: its minerals, and how much distilled or RO water it is cut with', render: renderBrewProfileTab('water') },

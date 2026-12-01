@@ -54,7 +54,7 @@ Pas encore de carte ? **➕ Add new Interface…** dans la liste en crée une et
 
 ## Étape 7. Regarder le reste, puis Add Device {#step-7-look-over-the-rest-then-add-device}
 
-Le reste de la case contient les réglages propres au Device (pour une pompe : Pump Profile, Orientation, Hose or Pipe, Cover, Overlay, les IP Fittings et sa place). Chacun a une Hover Help : gardez la souris sur son nom. Vous pouvez tous les changer plus tard.
+Le reste de la case contient les réglages propres au Device (pour une pompe : Orientation, Hose or Pipe, Cover, Overlay, les IP Fittings et sa place). Chacun a une Hover Help : gardez la souris sur son nom. Vous pouvez tous les changer plus tard.
 
 Appuyez sur **➕ Add Device**.
 

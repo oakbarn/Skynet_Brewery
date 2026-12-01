@@ -1,6 +1,6 @@
 # Tab, Valve and Pump Profiles
 
-All three are Menu tabs (**☰ Menu**): Tab Profile, Valve Profile and Pump Profile. Each profile is kept on the Brain, in `config/profiles/tab`, `config/profiles/valve` and `config/profiles/pump`, so every Schema can use it. Only an Admin can make or change them.
+Tab Profile and Valve Profile are Menu tabs (**☰ Menu**); a new pump uses the Default Pump Profile. Each profile is kept on the Brain, in `config/profiles/tab`, `config/profiles/valve` and `config/profiles/pump`, so every Schema can use it. Only an Admin can make or change them.
 
 ## Tab Profile
 
@@ -64,16 +64,4 @@ You pick the Valve Profile **only when you make a new valve**: in Edit layout, *
 
 ## Pump Profile
 
-A Pump Profile is how a new pump starts. Its picture comes from the pump you pick (the model), so the profile holds the rest. Changing a Pump Profile never changes the pumps already on a Tab. Every box has its Hover Help, and the title and the **Open** list stay at the top, and the buttons (**Delete**, **Save**, **Undo**, **Close**, **✕**) stay in the upper right corner, while the rest scrolls (the Blichmann model, Skynet Rule 2.51; the other profiles too). Right of the **Open** list, **+ Add New** (the purple +) makes a new Pump Profile, the same as **Add new ...** in the list (Skynet Rule 2.55). The profile holds:
-
-- **Orientation**: Right or Left.
-- **Cover**: None or a color.
-- **Hose or Pipe**: what is drawn from the pump's End Fittings to its IPs.
-- **Overlay**: what shows over it while it runs.
-- **Inlet IP Fitting** and **Outlet IP Fitting**: the End Fitting on its In and Out IPs (TC1.5, FPT1/2 ...). Empty: from the pump.
-
-The **Pump Add box** has a **Pump Profile** dropdown. It starts on the Pump Profile marked **Default** and fills the boxes below with it; pick another and they change to it. You can still change any box before **➕ Add Device**. After that, the pump is changed in its own properties.
-
-**Default:** there is always one Default Pump Profile, so the Pump Profile list has no (none). Skynet makes the first one, **Default Pump Profile**: Right, no Cover, Hose, and the Green Glow Ring Overlay. Change it as you like. Its **Default** switch can not be turned Off and it can not be deleted: to make another one the Default, open that one, turn its **Default** on and Save.
-
-**Overlay of a new Pump Profile:** a new Pump Profile starts with the **Overlay** of the Default Pump Profile. Pump Profiles and pumps already made keep theirs. A new pump takes the Overlay of the Pump Profile picked in its Add box. (The Pump Overlay is no longer on ☰ Menu > Default settings.)
+A new pump always starts on the **Default Pump Profile**: Right, no Cover, Hose, and the Green Glow Ring Overlay. There is no Pump Profile pick in the Pump Add box or the Setup Interview, and no Pump Profile tab on the ☰ Menu (OakBarn Brewery, 2026-11-30: hardly anyone makes their own). Change any box of the new pump in its Add box or its Properties.

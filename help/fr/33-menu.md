@@ -13,7 +13,7 @@ Le bouton **☰ Menu** est en haut à droite de la page **Tabs**, là où était
 - **⭐ Request a Feature** : un avantage Patron.
 - **Last picked** : une copie du dernier choix pris dans le ☰ Menu, pour y revenir en un clic. Chaque navigateur garde le sien.
 - Interfaces (boards) et Add Interface sont sous **Pages > Devices**, à la fin de la liste.
-- Les **onglets de menu** (Menu tabs) : Zoom (numéro 1 au départ), Default settings, Equipment Profile, Vessel Templates, Equipment Templates, Fitting Templates, Default Layout, Mash Profile, Boil Profile, Tab Profile, Valve Profile et Pump Profile.
+- Les **onglets de menu** (Menu tabs) : Zoom (numéro 1 au départ), Default settings, Equipment Profile, Vessel Templates, Equipment Templates, Fitting Templates, Default Layout, Mash Profile, Boil Profile, Tab Profile et Valve Profile.
 - **File Move Utility** (Admins) ouvre la page File Move. Voir [File Move (copier des fichiers de votre ordinateur vers le Brain)](32-file-move).
 - **Recipe** et **Fermentation** sont grisés. Ils arrivent dans les prochaines étapes.
 - **Schema** : la liste déroulante Schema (la même que sur la barre de menus), chaque Schema du Brain avec **Load** et **Clone**. Voir [Changer de Schema et cloner des Schemas](48-schema-switching-and-cloning).
@@ -59,7 +59,7 @@ Les navigateurs (Chrome, Edge, Safari, iPhone et Android) ne laissent une page j
 - **Vessel Templates**, **Equipment Templates** et **Fitting Templates** : des cuves, refroidisseurs, serpentins, filtres à trub et Bundled Fittings tout prêts (Skynet et les vôtres) en petites icônes. Double-cliquez sur l'un pour ses réglages, ou mettez-en une copie sur un Tab. Voir [Modèles de cuves et de raccords](50-vessel-and-fitting-templates).
 - **Default Layout** : les cuves et les tuyaux qu'un Tab reçoit avec son Equipment Profile. Voir [Schemas et Equipment Profiles](28-schemas-and-equipment-profiles).
 - **Mash Profile** et **Boil Profile** : voir [Mash Profiles et Boil Profiles](35-mash-and-boil-profiles).
-- **Tab Profile**, **Valve Profile** et **Pump Profile** : voir [Tab Profiles et Valve Profiles](36-tab-and-valve-profiles).
+- **Tab Profile** et **Valve Profile** (une nouvelle pompe prend le Default Pump Profile) : voir [Tab Profiles et Valve Profiles](36-tab-and-valve-profiles).
 - **Move Brain** (Admins) : tout déplacer vers un nouveau Brain, par exemple d'un ordinateur vers un Raspberry Pi, puis corriger les ports USB. Voir [Déplacer le Brain](119-move-brain).
 - **Schema** : voir [Changer de Schema et cloner des Schemas](48-schema-switching-and-cloning).
 - **About** : voir [About et les versions de Schema](42-about-and-schema-versions).

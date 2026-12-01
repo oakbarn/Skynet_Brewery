@@ -13,7 +13,7 @@ The **☰ Menu** button is at the top right of the **Tabs** page, where the Edit
 - **⭐ Request a Feature**: a Patron perk.
 - **Last picked**: a copy of the last ☰ Menu choice you picked, so one click takes you back to it. Each browser remembers its own.
 - Interfaces (boards) and Add Interface are under **Pages > Devices** at the end of the list.
-- The **Menu tabs**: Zoom (number 1 to start with), Default settings, Equipment Profile, Vessel Templates, Equipment Templates, Fitting Templates, Default Layout, Mash Profile, Boil Profile, Tab Profile, Valve Profile and Pump Profile.
+- The **Menu tabs**: Zoom (number 1 to start with), Default settings, Equipment Profile, Vessel Templates, Equipment Templates, Fitting Templates, Default Layout, Mash Profile, Boil Profile, Tab Profile and Valve Profile.
 - **File Move Utility** (Admins) opens the File Move page. See [File Move](32-file-move).
 - **Recipe** and **Fermentation** are greyed out. They are coming in the next stages.
 - **Schema**: the Schema dropdown (the same one as on the Menu Bar), every Schema on the Brain with **Load** and **Clone**. See [Switching and cloning Schemas](48-schema-switching-and-cloning).
@@ -59,7 +59,7 @@ Browsers (Chrome, Edge, Safari, iPhone and Android) do not let a page play any s
 - **Vessel Templates**, **Equipment Templates** and **Fitting Templates**: ready-made vessels, chillers, coils, trub filters and Bundled Fittings (Skynet and your own) as small icons. Double-click one for its settings, or put a copy on a Tab. See [Vessel and Fitting Templates](50-vessel-and-fitting-templates).
 - **Default Layout**: the vessels and pipes a Tab gets with its Equipment Profile. See [Schemas and Equipment Profiles](28-schemas-and-equipment-profiles).
 - **Mash Profile** and **Boil Profile**: see [Mash and Boil Profiles](35-mash-and-boil-profiles).
-- **Tab Profile**, **Valve Profile** and **Pump Profile**: see [Tab and Valve Profiles](36-tab-and-valve-profiles).
+- **Tab Profile** and **Valve Profile** (a new pump uses the Default Pump Profile): see [Tab and Valve Profiles](36-tab-and-valve-profiles).
 - **Move Brain** (Admins): move everything to a new Brain, for example from a computer to a Raspberry Pi, then fix the USB ports. See [Move Brain](119-move-brain).
 - **Schema**: see [Switching and cloning Schemas](48-schema-switching-and-cloning).
 - **About**: see [About and Schema versions](42-about-and-schema-versions).
