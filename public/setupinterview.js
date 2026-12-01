@@ -438,6 +438,17 @@ export function copyVessel(a, from, to) {
   for (const k of VESSEL_COPY_KEYS) { const x = a?.[`v${from}${k}`]; if (x === undefined || x === null || x === '') continue; out[`v${to}${k}`] = typeof x === 'object' ? JSON.parse(JSON.stringify(x)) : x; }
   return out;
 }
+// ⧉ Copy on a pump's first question (Pump 2 on), as for the vessels (OakBarn Brewery, 2026-11-30: "add copy of pump just like with the
+// vessels"): its Pump Type, picture and box; not its Label or Voice Command (each pump has its own). Returns the answers copied.
+export const PUMP_COPY_KEYS = ['Type', 'Model', 'Box'];
+export function copyPump(a, from, to) {
+  const out = {};
+  for (const k of PUMP_COPY_KEYS) { const x = a?.[`p${from}${k}`]; if (x === undefined || x === null || x === '') continue;
+    const c = typeof x === 'object' ? JSON.parse(JSON.stringify(x)) : x; if (k === 'Box') { delete c.label; delete c.apiName; } out[`p${to}${k}`] = c; }
+  return out;
+}
+// the pump number of a pump's first question (p3Type: 3), or 0
+export const pumpOfType = id => { const m = /^p(\d)Type$/.exec(id || ''); return m ? +m[1] : 0; };
 // the vessel number of a vessel's first question (v3Heat: 3), or 0
 export const vesselOfHeat = id => { const m = /^v(\d)Heat$/.exec(id || ''); return m ? +m[1] : 0; };
 // every vessel of 2 to 6, Vessel 1 first
@@ -587,7 +598,7 @@ export const ALL_PUMP_MODELS = [...PUMP_MODELS, ...SUMP_MODELS, ...PWM_MODELS.fi
 for (const [, k] of ALL_PUMP_MODELS) PUMP_PICS[k] = pumpModelPic(k);
 export const pumpWordsOf = (a, n) => ALL_PUMP_MODELS.find(([, m]) => m === ivPumpModel(a, n))?.[0] || '';
 // what the pump's box keeps (the rest is set on the Interface step)
-export const PUMP_BOX_KEYS = ['label', 'hideName', 'useProfile', 'cover', 'coverColor', 'tap', 'imageOverlay', 'flipH', 'flipV', 'pumpLink', 'pumpIn', 'pumpOut', 'pumpModel', 'ipTypeIn', 'ipTypeOut', 'pwm', 'speed'];
+export const PUMP_BOX_KEYS = ['label', 'hideName', 'useProfile', 'cover', 'coverColor', 'tap', 'imageOverlay', 'flipH', 'flipV', 'pumpLink', 'pumpIn', 'pumpOut', 'pumpModel', 'ipTypeIn', 'ipTypeOut', 'pwm', 'speed', 'apiName'];      // its Voice Command too (2026-11-30)
 export const pumpBoxClean = v => Object.fromEntries(PUMP_BOX_KEYS.filter(k => v?.[k] !== undefined).map(k => [k, v[k]]));
 // pump n's box as set, and its Cover (a Cover only on a pump drawing with one: not a Sump Pump)
 export const pumpBoxOf = (a, n) => a?.[`p${n}Box`] && typeof a[`p${n}Box`] === 'object' ? a[`p${n}Box`] : {};

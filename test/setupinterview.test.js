@@ -943,3 +943,12 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(src, /if \(mode === 'built'\) \{ const out = p\.x < 0\.5 \? -1 : 1, rd = w\.steamReducer === 'reducer', d = h\('div', \{ class: 'potLookSlayer'/);
   assert.match(src, /d\.innerHTML = steamSlayerSvg\(out\)/);
   console.log('setup interview: Steam Slayer built ok'); }
+// ⧉ Copy Pump, and Voice Command on the pump box with the same-as-Label switch (OakBarn Brewery, 2026-11-30)
+{ const m = await import('../public/setupinterview.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  const c = m.copyPump({ p1Type: 'onoff', p1Model: 'march809', p1Box: { label: 'White Pump', apiName: 'White Pump', cover: 'White cover' } }, 1, 2);
+  assert.deepEqual(c, { p2Type: 'onoff', p2Model: 'march809', p2Box: { cover: 'White cover' } }, 'not its Label or Voice Command');
+  assert.equal(m.pumpOfType('p3Type'), 3); assert.equal(m.pumpOfType('p3Box'), 0);
+  assert.ok(m.PUMP_BOX_KEYS.includes('apiName'));
+  assert.match(src, /\{ tip: LABEL_VISIBLE_PUMP_TIP, with: apiSameField\(\) \}\],\n\s+\['apiName', 'Voice Command', 'text'/);
+  assert.match(src, /\.\.\.\(ivDevice \? \{ with: apiSameField\(\) \} : \{\}\)/);
+  console.log('setup interview: copy pump + Voice Command same as Label ok'); }
