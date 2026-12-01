@@ -16967,7 +16967,10 @@ async function firstRunSamples() {
   if (!can('admin')) return;
   // a new installation (no Skynet settings yet): the Setup Interview first (Rule 2.75), then the Welcome sample picker
   if (setupNeeded(S.config)) await setupInterview({ first: true });
-  if (!S.config.chooseSample) return;
+  // the Welcome sample picker no longer opens by itself: only from ☰ Menu > 🍺 Sample Schemas (OakBarn Brewery, 2026-11-30: "Load Pop up
+  // only on request from Hamburger now")
+}
+async function openSamples() {
   const d = $('#sampleDlg');
   await sampleCards($('#sampleDlgList'), () => d.close());
   $('#sampleKeep').onclick = guard(async () => { d.close(); await api('PUT', '/ui/settings', { chooseSample: false }); S.config.chooseSample = false; });
@@ -19050,6 +19053,7 @@ function menuItems(list, go) {
   list.append(item(['🔧 Fix before next Brew Day', S.errorOpen ? h('span', { class: 'menuCount' }, ` (${S.errorOpen})`) : ''], guard(errorLogDialog),
     { key: '🔧 Fix before next Brew Day', title: 'The Process Error Log (each error with its line, what it was and how to fix it) and your own issues to fix before the next Brew Day' }));
   // the Setup Interview (Rule 2.75): an Admin can run it again any time; it starts on what was saved and changes nothing until ✔ Finish
+  if (can('admin') && !S.importBuild) list.append(item('🍺 Sample Schemas', guard(openSamples), { title: 'Pick a ready-made brewery Schema to start from. Your own Schemas are kept.' }));
   if (can('admin') && !S.importBuild) list.append(item('🧭 Setup Interview', guard(() => setupInterview()), { title: 'Ask the Setup questions again: Units, Help language, your airport and Elevation, Brewer Level, Brewer Type, Yeast Starter, pipe and hose sizes. Starts on your saved answers; nothing changes until ✔ Finish.' }));
   list.append(item('🐞 Report a Bug', () => reportDialog({}), { title: 'Tell OakBarn Brewery about a bug, on GitHub or by email. Your Skynet version and browser are filled in.' }));
   list.append(item('⭐ Request a Feature', guard(requestFeature), { title: 'Ask the OakBarn Brewery team for a new feature (a Patron perk)' }));
