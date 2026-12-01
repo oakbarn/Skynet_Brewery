@@ -1009,3 +1009,10 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(src, /class: 'setupDrop setupDropPicked', onchange: e => \{ was\.textContent = `\$\{e\.target\.value\} was selected\.`/);
   assert.match(src, /`Setup Interview \$\{q\.step\}: \$\{pageNumber\(qs, at\)\}`/);
   console.log('setup interview: intro pages 1.2-1.6 ok'); }
+// Voice Command on the third line, under Label Visible, with its "same as Label" Tick Box, on every dialog that has it (OakBarn Brewery, 2026-12-01)
+{ const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(src, /if \(kind === 'el' && fields\) fields = voiceUp\(fields\);/);
+  assert.match(src, /fields: o => dbFields\(o\)\.filter\(f => f\[2\] !== 'box' && f\[2\] !== 'boxend' && f\[0\] !== 'apiName' && f\[0\] !== '_apiw'\)/);
+  assert.match(src, /readFields\(work\); delete work\._apiSame;/);
+  assert.ok(src.indexOf("...(ivDevice ? [['apiName', 'Voice Command'") > src.indexOf("['hideName', 'Label Visible', 'show', null, false, false, { tip: isPumpDev(e)"));
+  console.log('Voice Command third line ok'); }

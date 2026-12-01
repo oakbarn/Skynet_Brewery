@@ -8075,6 +8075,25 @@ const PROBE_KIND_TIP = 'The kind of probe. Pick another one and the box opens ag
 const API_SAME_TIP = 'Ticked: the Voice Command is the Label, and follows it when the Label changes.';
 const apiSameField = w => ['_apiSame', 'Voice Command same as Label', 'tick', null, false, false, { tip: API_SAME_TIP }];
 const apiSameStart = w => { w._apiSame = !!String(w.label ?? '').trim() && cleanApiName(w.apiName) === cleanApiName(w.label); };
+// a dialog's fields with the Voice Command moved to right after Label Visible (a line of its own, the third), and the "same as Label" Tick
+// Box on the Label Visible line (or on the Voice Command line when Label Visible already has a box beside it)
+function voiceUp(fields) {
+  return it => {
+    const f = typeof fields === 'function' ? fields(it) : fields;
+    if (!Array.isArray(f)) return f;
+    // the Voice Command is in the list (an older dialog), or in its Database and .API pop-up (the Blichmann and Hose Bib Models)
+    const ai = f.findIndex(x => Array.isArray(x) && x[0] === 'apiName'), hi = f.findIndex(x => Array.isArray(x) && x[0] === 'hideName');
+    const db = ai < 0 && dbFields(it).find(x => x[0] === 'apiName');
+    if ((ai < 0 && !db) || hi < 0) return f;
+    const api = ai < 0 ? db : f[ai], rest = f.filter((x, i) => i !== ai && !(Array.isArray(x) && x[0] === '_apiw')), at = rest.findIndex(x => Array.isArray(x) && x[0] === 'hideName');
+    const hide = rest[at], o = hide[6] || {}, tickOn = !o.with;
+    const hide2 = tickOn ? [...hide.slice(0, 6), { ...o, with: apiSameField() }] : hide;
+    const api2 = tickOn ? api : [...api.slice(0, 6), { ...(api[6] || {}), with: apiSameField() }];
+    // its blank warning goes with it (Rule 6.18)
+    const warn = (ai < 0 ? dbFields(it) : f).find(x => Array.isArray(x) && x[0] === '_apiw');
+    return [...rest.slice(0, at), hide2, api2, ...(warn ? [warn] : []), ...rest.slice(at + 1)];
+  };
+}
 function apiSameSync(root) {
   const tick = root.querySelector('[data-k="_apiSame"]'), lab = root.querySelector('[data-k="label"]'), api = root.querySelector('[data-k="apiName"]');
   if (!tick || !api) return;
@@ -8118,6 +8137,8 @@ async function newDeviceDialog(e, hint, what) {
     // a Peltier or Fermentation Chamber of the Setup Interview: External Control ticked to start, on the title line, no Interface or Port, like a
     // Manual control (OakBarn Brewery, 2026-11-30, his picture: "External Control" ticked on the title line)
     ...(ext ? [['external', 'External Control', 'bool', null, false, false, { tip: EXT_CTL_TIP, inTitle: true }]] : []), ['label', n() + 'Label', 'text', null, false, false, { tip: T.label, ...(dd ? { up: 2, attr: LABEL_POP } : {}) }], ['hideName', 'Label Visible', 'show', null, false, false, { tip: isPumpDev(e) ? LABEL_VISIBLE_PUMP_TIP : mbv ? T.vLabelVisible : T.labelVisible , ...(ivDevice ? { with: apiSameField() } : {}) }],
+    // the Voice Command right under Label Visible, the third line (OakBarn Brewery, 2026-12-01)
+    ...(ivDevice ? [['apiName', 'Voice Command', 'text', null, false, false, { tip: DB_TIPS.apiName }]] : []),      // shown at once (OakBarn Brewery, 2026-11-30: "Add Voice Command Field")
     ['device', n() + 'Interface', 'dev', 'addnewid', false, false, { tip: ifaceTip(e), wired: true, ...(pinPort ? { with: [...portF.slice(0, 4), ...(portF.length < 4 ? [undefined] : []), false, false, { tip: pr && isOneWire(e) ? T.pNum : portTip(e) }] } : {}) }],
     ...(pinPort ? [] : [[...portF.slice(0, 1), n() + portF[1], ...portF.slice(2), ...(portF.length < 4 ? [undefined] : []), false, false, { tip: T.port, wired: true }]]),
     // a probe of the Setup Interview: its Device Type is a drop down of the probe types (OakBarn Brewery, 2026-11-30: "Make DDLB")
@@ -8136,7 +8157,6 @@ async function newDeviceDialog(e, hint, what) {
       ['_sugNote', 'Suggested Name. You may edit it to make it your own.', 'note', null, false, false, after]]),
     // the Voice Command on every Device of the Setup Interview: the same field as in the ⬢ Database, .API, and Voice Command pop-up (OakBarn
     // Brewery, 2026-11-30: "Add the Voice Command Field to all the Properties here. Both are the same field")
-    ...(ivDevice ? [['apiName', 'Voice Command', 'text', null, false, false, { tip: DB_TIPS.apiName }]] : []),      // shown at once (OakBarn Brewery, 2026-11-30: "Add Voice Command Field")
     // the Profile it starts with: the one marked Default first (Valve and Pump Profiles, 2026-11-14)
     // no Pump Profile pick: a new pump starts on the Default Pump Profile (OakBarn Brewery, 2026-11-30: "Get Rid of the Pump Profile everywhere
     // and set a new pump to the default profile. Only 1 user in a 1000 might make a pump")
@@ -11130,7 +11150,8 @@ const overlayFits = (p, it) => coolsDir(it) ? p !== 'tint:red' && p !== 'tint:or
 const OVERLAY_CHOICES = (v, it) => [['', 'None'], ...OVERLAY_GRAPHICS.filter(([, p]) => v === p || overlayFits(p, it)).map(([t, p]) => [p, t]), ...(v && v !== 'none' && !OVERLAY_GRAPHICS.some(g => g[1] === v) ? [[v, String(v).split('/').pop()]] : [])];
 const PUMP_OVERLAY = (it, x = {}) => [['imageOverlay', 'Overlay', 'sel', OVERLAY_CHOICES(it.imageOverlay, it), false, false, { tip: DEVICE_TIPS.overlay, dbPop: true, ...x }]];
 const DB_POP = { title: 'Database, .API, and Voice Command',      // OakBarn Brewery, 2026-11-30 picture: "Database, .api, and Voice Command"
-  fields: o => dbFields(o).filter(f => f[2] !== 'box' && f[2] !== 'boxend') };
+  // the Voice Command is not in this pop-up: it is on the third line of the dialog (OakBarn Brewery, 2026-12-01)
+  fields: o => dbFields(o).filter(f => f[2] !== 'box' && f[2] !== 'boxend' && f[0] !== 'apiName' && f[0] !== '_apiw') };
 // DC pumps (Fritz, 2026-11-08, docs/DC_Brewing_Pumps.md, Rule 18.32, Help 163): "any of the Pumps can be controlled (On/Off or PWM if
 // it can) and the voltage, Lift, GPM etc are all good info to have at your fingertips." Model with its facts ⬢, Power with Use, and
 // Speed control with Speed %. An AC pump is On/Off only.
@@ -14397,6 +14418,9 @@ async function editItem(kind, id) {
   if (kind === 'el' && isDevice(item) && !isPumpDev(item) && fields) fields = deviceModelOf(fields, item);
   // every Widget in the Hose Bib's layout the same way (the Picture Widget's Picture and an Alarm's boxes are their own; Rule 18.50)
   else if (kind === 'el' && !isDevice(item) && !isPicW(item) && !(item.type === 'alarm' && item.alarmClass) && fields) fields = deviceModelOf(fields, item);
+  // Voice Command on the third line, right under Label Visible, with its "Voice Command same as Label" Tick Box (OakBarn Brewery,
+  // 2026-12-01: "on any dialog that has the Voice command Field, Move it directly to the Third Line after the Visible Slider for the label")
+  if (kind === 'el' && fields) fields = voiceUp(fields);
   const work = clone(item.kind === 'vessel' ? shownIn('vessel', item) : item), before0 = item.fitting;      // a Vessel's size shown in your Units (Rule 2.59)
   const tplOk = onBuildTab(item) && item.kind === 'vessel' && !item.attachTo;      // a vessel, equipment or Tab_Fitting can go to Templates instead
   const goTo = buildToOf(item) || (tplOk && item.buildTo === TO_TPL ? TO_TPL : '') || (tplOk ? item.workspace : '');      // a new item on the 🔨 Build Tab: its Tab box shows where it goes (Rule 4.1); it stays on the Build Tab
@@ -14406,6 +14430,8 @@ async function editItem(kind, id) {
   if (inLayers(item)) work.layer = layerNow(draft, item) || 1;          // Layer Order: its place on its Tab now (a new item is 1, on top; Rule 1.29)
   const layer0 = work.layer;
   if (kind === 'el' || isTapMv(item)) dbToWork(work);      // a Hose Bib has Database and .API too (Rule 18.49)
+  if (kind === 'el') { apiSameStart(work); const sync = ev => { if (['label', '_apiSame'].includes(ev.target?.dataset?.k)) apiSameSync($('#dlgBody')); };
+    $('#dlgBody').addEventListener('input', sync, true); $('#dlgBody').addEventListener('change', sync, true); setTimeout(() => apiSameSync($('#dlgBody')), 0); }
   const isV = !!eqClass(item), bf = isBfit(item);
   if (bf) { fitToFields(work); work.joined = !!item.onVessel; }
   if (isUnit(item) || isSkyV(item)) { work.rot = String(unitRot(item)); delete work.turn; }
@@ -14441,7 +14467,7 @@ async function editItem(kind, id) {
       if (isV && item.isNew) { delete item.isNew; vesselPopup(item, syncVesselPorts(item, null)); renderWs(); }
       return;
     }
-    readFields(work);
+    readFields(work); delete work._apiSame;
     if (goTo) { if (work.workspace && work.workspace !== item.workspace) work.buildTo = work.workspace; else delete work.buildTo; work.workspace = item.workspace; }      // another Tab (or 📁 Templates) picked: Finish Build ... takes it there
     if (inLayers(item)) {        // a new Layer Order moves it to that place on its Tab and numbers the Tab again, 1, 2, 3 ... (Rule 1.29)
       const n = Math.round(Number(work.layer));

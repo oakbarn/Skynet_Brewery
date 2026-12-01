@@ -1,7 +1,8 @@
 # API_Name : le nom que dit une commande vocale {#api-name-the-name-a-voice-command-says}
 
-Chaque Device et Widget qui a une valeur a une case **API_Name** dans sa fenêtre **Database and .API** (le ⬢ à côté de
-Database and .API dans ses Properties). C'est une String (du texte), et c'est le nom qu'utilise une **Voice Command** (commande vocale, Règle Skynet 6.18). Il n'est que dans la fenêtre Database and .API.
+Chaque Device et Widget qui a une valeur a une case API_Name, appelée **Voice Command**, sur la troisième ligne de ses Properties, juste
+sous **Label Visible**. Cochez **Voice Command same as Label** (à côté de Label Visible) et c'est le Label, qui suit le Label quand
+il change. C'est une String (du texte), et c'est le nom qu'utilise une **Voice Command** (commande vocale, Règle Skynet 6.18).
 
 ## Unique
 
@@ -19,7 +20,7 @@ Nommez-le comme vous le direz. Par exemple, une pompe dont l'API_Name est **Red 
 
 ## Vide {#blank}
 
-L'API_Name peut rester vide. La fenêtre montre alors un avertissement :
+L'API_Name peut rester vide. Les Properties montrent alors un avertissement dessous :
 
 > ⚠ API_Name is blank: a Voice Command can't be used for this item.
 
