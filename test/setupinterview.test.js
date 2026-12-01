@@ -720,6 +720,11 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.deepEqual(S.portNeeds({ ...a, vesselCount: '1', vesselHeat: 'bottom', vesselParts: {} }, 'vessel').map(([k]) => k), ['element', 'probe']);
   assert.deepEqual(S.portNeeds({ ...a, f1Cool: 'peltier' }, 'f1').map(([k]) => k), ['peltier', 'probe']);
   assert.match(S.PELTIER_DB_POP.lines.join(' '), /never through the Interface board/);
+  // a Peltier run by Skynet (External Control not ticked): two Ports, Peltier Cool and Peltier Heat
+  { const pa = { ...a, f1Cool: 'peltier', devicePorts: { f1_peltier: { name: 'PC', device: 'Brew Mega', channel: 5, external: false } } };
+    assert.deepEqual(S.portNeeds(pa, 'f1').map(([k, , w]) => `${k}:${w}`), ['peltier:Peltier Cool', 'peltierHeat:Peltier Heat', 'probe:Temperature Probe']);
+    assert.deepEqual(S.portNeeds({ ...pa, devicePorts: { f1_peltier: { name: 'PC', external: true } } }, 'f1').map(([k]) => k), ['peltier', 'probe']);
+    assert.match(S.PELTIER_DB_POP.lines.join(' '), /two Ports: Peltier Cool and Peltier Heat/); assert.match(S.PELTIER_DB_POP.lines.join(' '), /never turns both on together/); }
   assert.equal(S.devPortWords({ name: 'Peltier_F1', external: true }), 'Peltier_F1: Externally Controlled');
   assert.ok(S.devPortsClean({ f1_peltier: { name: 'Peltier_F1', external: true } }, { ...a, f1Cool: 'peltier' }).f1_peltier, 'Externally Controlled: kept with no Interface');
   const q = S.shownQuestions(a, ctx()).find(x => x.id === 'devicePorts');

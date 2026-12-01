@@ -448,16 +448,20 @@ export const ALL_VESSEL_ROWS = VESSEL_NUMS.flatMap(n => vesselRows(n));
 // Manual Ice Bath also, Glycol"): Number of Fermentors, 1 to 9, then How is it cooled? for each fermentor
 export const FERMENTORS_MIN = 1, FERMENTORS_MAX = 9;
 export const fermentorCountOf = v => { const n = Number(String(v ?? '').trim()); return String(v ?? '').trim() !== '' && Number.isInteger(n) && n >= FERMENTORS_MIN && n <= FERMENTORS_MAX ? n : null; };
-// Peltier: Externally Controlled is ticked to start, with no Interface or Port, like a Manual control; unticked, Skynet runs it with
-// Deadband from a Port, and the wiring it needs shows (OakBarn Brewery, 2026-11-30: "Peltier Controls are normally external and more like
+// Peltier: Externally Controlled is ticked to start, with no Interface or Port, like a Manual control; unticked, Skynet runs it from
+// two Ports (below), and the wiring it needs shows (OakBarn Brewery, 2026-11-30: "Peltier Controls are normally external and more like
 // Manual Valves. Just that they need to be set"; "Almost always external"; "the User must create the wiring to conform with how Skynet
 // Deadband works so you will need an Instruction sheet on what wiring is needed"; "have the Interface and Port Do Not enter and defaulted
 // to External Controlled Ticked")
+// Not ticked, it heats and cools with two Ports (OakBarn Brewery, 2026-11-30: "since it both heats and cools, I would assume 2"; DIY
+// Peltier builds swap its polarity with two relays): Peltier Cool and Peltier Heat, run by a Fermentor Control on the fermentor's probe,
+// which never turns both on and waits between them
 export const PELTIER_DB_POP = { title: 'Peltier run by Skynet: the wiring it needs', lines: [
-  'Skynet runs it with Deadband, from the Port picked here, and the Temperature Probe in this fermentor.',
-  'The Port drives a relay or a DC solid state relay rated for the Peltier\'s current.',
-  'The Peltier\'s own DC power supply (most are 12 V) goes through the relay, never through the Interface board. Its fans run whenever it has power.',
-  'Its Target and Deadband are set later, in its Properties on the Build Tab.'] };
+  'Skynet runs it with two Ports: Peltier Cool and Peltier Heat. Its Fermentor Control and the Temperature Probe in this fermentor pick which one is on.',
+  'Each Port drives a relay rated for the Peltier\'s current. The two relays are wired to swap the Peltier\'s + and -: Cool sends power one way, Heat the other way. A ready made H-bridge or polarity reversing relay module does the same.',
+  'Skynet never turns both on together, and waits between them (the Changeover wait).',
+  'The Peltier\'s own DC power supply (most are 12 V) goes through the relays, never through the Interface board. Keep its fans on whenever it has power.',
+  'Its Setpoint and Offsets are set later, on its Fermentor Control on the Build Tab.'] };
 // how it is cooled ("Glycol can be Coil or Jacket")
 export const FERMENTOR_COOLS = [['none', 'Not Cooled'], ['chamber', 'Fermentation Chamber'], ['peltier', 'Peltier'], ['icebath', 'Manual Ice Bath'],
   ['glycolcoil', 'Glycol Coil'], ['glycoljacket', 'Glycol Jacket']];
@@ -839,7 +843,7 @@ export const GAS_VALVE_TYPES = [['solenoid', 'Gas Solenoid Valve (Normally Close
 export const GAS_VALVE_POWER = [['12vdc', '12V DC'], ['24vdc', '24V DC'], ['24vac', '24V AC'], ['120vac', '120V AC'], ['mv', 'Millivolt (thermopile)']];
 // what each Device is: kind (element, probe, valve, relay) and its words
 export const PORT_DEVS = { pump: ['pump', 'Pump'], element: ['element', 'Heating Element'], element2: ['element', 'Additional Heating Element'], probe: ['probe', 'Temperature Probe'],
-  burner: ['valve', 'Gas Burner Valve'], igniter: ['relay', 'Igniter'], chamber: ['relay', 'Fermentation Chamber Cooling'], peltier: ['relay', 'Peltier'],
+  burner: ['valve', 'Gas Burner Valve'], igniter: ['relay', 'Igniter'], chamber: ['relay', 'Fermentation Chamber Cooling'], peltier: ['relay', 'Peltier'], peltierHeat: ['relay', 'Peltier Heat'],
   glycol: ['valve', 'Glycol Valve'] };
 // whose Devices: the one vessel, Vessels 1 to 6, Fermentors 1 to 9
 export const PORT_TARGETS = ['vessel', ...VESSEL_NUMS.map(n => `v${n}`), ...PUMP_NUMS.map(n => `p${n}`), ...Array.from({ length: FERMENTORS_MAX }, (_, i) => `f${i + 1}`)];
@@ -854,7 +858,9 @@ export function portNeeds(a, t) {
   if (t[0] === 'f') {
     const n = +t.slice(1); if (!(fermentorCountOf(a?.fermentorCount) >= n)) return out;
     const c = a?.[`f${n}Cool`]; if (!coolsFor(a?.[`f${n}Type`]).some(([k]) => k === c)) return out;
-    if (c === 'chamber' || c === 'peltier') put(c); else if (c === 'glycolcoil' || c === 'glycoljacket') put('glycol'); else return out;
+    // a Peltier saved with External Control not ticked heats and cools: Peltier Cool and Peltier Heat, two Ports
+    if (c === 'peltier' && a?.devicePorts?.[`f${n}_peltier`] && !a.devicePorts[`f${n}_peltier`].external) out.push(['peltier', 'relay', 'Peltier Cool'], ['peltierHeat', ...PORT_DEVS.peltierHeat]);
+    else if (c === 'chamber' || c === 'peltier') put(c); else if (c === 'glycolcoil' || c === 'glycoljacket') put('glycol'); else return out;
     put('probe'); return out;
   }
   const one = t === 'vessel', n = one ? 1 : +t.slice(1), count = vesselCountOf(a?.vesselCount);

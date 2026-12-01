@@ -2095,9 +2095,13 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
 - **CHANGED 2026-11-30, External Control (Peltier, Fermentation Chamber)** (OakBarn Brewery: "Peltier Controls are normally external and more like Manual
   Valves. Just that they need to be set"; "Almost always external"; "have the Interface and Port Do Not enter and defaulted to External
   Controlled Ticked"): a fermentor's **Peltier** and **Fermentation Chamber** boxes on the Match each Device to a Port list have
-  **External Control** on the title line, ticked to start: no Interface or Port, its Name Ext_Label_TabID, built as a Switch set by hand (.confirmation). Off, Skynet runs it with Deadband
+  **External Control** on the title line, ticked to start: no Interface or Port, its Name Ext_Label_TabID, built as a Switch set by hand (.confirmation). Off, Skynet runs it
   from a Port, and a Peltier shows a blue pop-up with the wiring it needs ("the User must create the wiring to conform with how Skynet
   Deadband works").
+- **CHANGED 2026-11-30, Peltier run by Skynet = two Ports** (OakBarn Brewery: "since it both heats and cools, I would assume 2"; DIY
+  Peltier builds swap its polarity with two relays): a Peltier saved with External Control not ticked becomes **Peltier Cool** and
+  **Peltier Heat** on the list, each on its own Port; the two relays swap the Peltier's + and -. Save and Build adds a **Fermentor
+  Control** (Rule 6.30) on the fermentor's probe with those two as its Cool and Heat: never both on, Changeover wait between them.
 - **CHANGED 2026-11-30, no Skip on Match each Device to a Port** (OakBarn Brewery: "No Skipping allowed. Must All be Set before you leave.
   Close but when it comes back and interview is not done go to first unanswered question or action"): every Device is SAVED before Next;
   ✕ Close still works, and an interview started but not finished opens again on its first question not answered (not the Welcome).
@@ -8847,3 +8851,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-11-30: Rule 2.75 changed (OakBarn Brewery: "Fix this dialog and all others so they get the Suggested Name"; "Add the Voice Command Field to all the Properties here"; "Make them all the same width and one line only"): every Setup Interview Device has a Voice Command field (the same API_Name as the ⬢ pop-up); a SAVED one opens with ✎ Change with its own Label and Name, the Name changed with Change Name (Rule 18.45); the Temperature Probe and Gas Valve type buttons are short, one line, the same width, the rest in Hover Help; a 1-Wire circuit made on one probe is offered to the next. A Peltier or Fermentation Chamber has External Control ticked to start (no Interface or Port); a Peltier unticked shows the wiring pop-up for Skynet's Deadband. Match each Device to a Port has no Skip; an unfinished interview opens on its first question not answered. Help 248. Builder Dialogs to match the interview later (Panel sandbox entry 59).
 - 2026-11-30: Rule 1.18 changed: the Boil Probe switch is now Vessel Type (a drop down: HLT, Brew Kettle, Mash Tun ...); the probe in the Brew Kettle is the Boil Probe; the Setup Interview fills it from its vessel. Help 138, 238.
 - 2026-11-30: Rule 2.75 changed: Save and Build your Brewery always makes a new Schema; its name box on top (no new / add to loaded choice). Help 248.
+- 2026-11-30: Rule 2.75 changed: a Peltier run by Skynet (External Control not ticked) uses two Ports, Peltier Cool and Peltier Heat (relays swap its polarity), and Save and Build adds its Fermentor Control (Rule 6.30). Help 248.
