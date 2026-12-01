@@ -972,3 +972,9 @@ console.log('setup interview: size boxes and Click to proceed ok');
 { const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(src, /for \(const q of SETUP_QUESTIONS\) if \(q\.must && !answered\.has\(q\.id\) && ctx\.defaults\?\.\[q\.id\] != null/);
   console.log('setup interview: step hot spots ok'); }
+// Click One beside the Tick Boxes, then Click Next over Next ▶, on the Units page only (OakBarn Brewery, 2026-12-01: "We are just doing this
+// on the first Page to show them How")
+{ const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(src, /q\.id === 'units' && tickedOf\(q\) == null \? h\('div', \{ class: 'setupHint setupHintOne'/);
+  assert.match(src, /q\.id === 'units' \? h\('div', \{ class: 'setupHint setupHintNext'/);
+  console.log('setup interview: Click One / Click Next ok'); }

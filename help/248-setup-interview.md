@@ -33,7 +33,8 @@ The buttons, the title and the steps strip are frozen at the top: only the page 
 - Every page starts on Skynet's own answer (or on your saved answer when you run it again), so Next, Next, Next gives a working panel.
 - **Question 1, US or Metric**, starts with a few words about Units (all data is kept in metric inside; only what you see or
   enter changes), then "And now for that 1st Question: US or Metric Units? Choose One." as two **Tick Boxes**. A tick does not go
-  on: every **Next ▶** has the ⛔ until one is ticked.
+  on: every **Next ▶** has the ⛔ until one is ticked. Because the page reads like a Read Me, a big **⬅ Click One** sits beside the
+  two Tick Boxes until one is ticked; then it goes and **Click Next ⬇** points at Next ▶. Only this first page has them, to show how.
 - **Every answer is saved the moment you give it** (Next, or a click on a choice), on the Brain, like a gGlobal: it stays even if
   your computer is shut down. Run the interview again and it opens on the first question not answered yet.
 - The last page, **Done**, shows every answer. **✎** goes back to that question. **✔ Finish** saves them all.

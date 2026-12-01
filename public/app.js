@@ -17363,12 +17363,18 @@ async function setupInterview({ first = false } = {}) {
           const on = tickedOf(q);
           // tickSlots: each row six places, a gap where it is null (the Pump Type page, OakBarn Brewery's picture, 2026-11-30)
           const slotRows = q.tickSlots ? q.tickSlots.map(r => r.map(k => k == null ? null : ch.find(([x]) => x === k)).filter((x, i, l) => x !== undefined)) : null;
-          body.append(...(slotRows || (q.tickRow && ch.length > q.tickRow ? [ch.slice(0, q.tickRow), ch.slice(q.tickRow)] : [ch])).map(rowCh => h('div', { class: 'setupTicks' + (q.tickCol ? ' setupTicksCol' : '') + (slotRows ? ' setupTicksSlots' : '') }, ...rowCh.map(c => c == null ? h('span', { class: 'setupTick setupTickGap', 'aria-hidden': 'true' }) : (([k, t, tip]) => h('label', { class: 'setupTick' }, q.pics?.[k] ? (() => { const pic = h('span', { class: 'setupTickPic' }); pic.innerHTML = q.pics[k]; return pic; })() : '', h('span', {}, t), tip ? h('span', { class: 'muted setupTickTip' }, tip) : '',
+          // Click One with an arrow beside the Tick Boxes until one is ticked, then Click Next with a down arrow over Next ▶ (OakBarn Brewery,
+          // 2026-12-01, his Units picture: "Once a Choice is made the Left Arrow and Click Me Disappear and the Click Next and down arrow appear")
+          // only on the Units page, the first question, to show how (OakBarn Brewery, 2026-12-01: "We are just doing this on the first Page to show them How")
+          // the Tick Boxes keep their places (each one sixth of the width); Click One sits just past the last one, or under them when a row is full
+          const tickRows = slotRows || (q.tickRow && ch.length > q.tickRow ? [ch.slice(0, q.tickRow), ch.slice(q.tickRow)] : [ch]), tickN = Math.max(...tickRows.map(r => r.length));
+          body.append(h('div', { class: 'setupTickWrap' }, h('div', { class: 'setupTickRows' }, ...tickRows.map(rowCh => h('div', { class: 'setupTicks' + (q.tickCol ? ' setupTicksCol' : '') + (slotRows ? ' setupTicksSlots' : '') }, ...rowCh.map(c => c == null ? h('span', { class: 'setupTick setupTickGap', 'aria-hidden': 'true' }) : (([k, t, tip]) => h('label', { class: 'setupTick' }, q.pics?.[k] ? (() => { const pic = h('span', { class: 'setupTickPic' }); pic.innerHTML = q.pics[k]; return pic; })() : '', h('span', {}, t), tip ? h('span', { class: 'muted setupTickTip' }, tip) : '',
             h('input', { type: 'checkbox', ...(on != null && String(on) === String(k) ? { checked: true } : {}), onchange: e => {
               if (e.target.checked) { a[q.id] = k; ticked.set(q.id, k); if (q.onPickPop?.[k]) bluePopup(q.onPickPop[k].title, q.onPickPop[k].lines); if (q.id === 'units') { for (const x of SETUP_QUESTIONS) if (x.byUnits) a[x.id] = x.start(ctx, a);
                 for (const x of SETUP_QUESTIONS) if (x.vol) a[x.vol] = volShown(a[x.vol + 'L'], a.units); } }
               else ticked.set(q.id, null);
-              draw(); } })))(c)))),
+              draw(); } })))(c))))),
+            q.id === 'units' && tickedOf(q) == null ? h('div', { class: 'setupHint setupHintOne' + (!q.tickCol && tickN < 6 ? ' setupHintSide' : ''), style: '--n:' + tickN, 'aria-hidden': 'true' }, h('span', { class: 'setupHintArrow' }, '⬅'), 'Click One') : ''),
             // where it is on the vessel, under the Tick Boxes once it is ticked (the Internal Electric Element, OakBarn Brewery, 2026-11-28:
             // "Still missing where on vessel"): it is that part of the vessel's parts, so the parts question shows it ticked there
             q.place && on != null && String(on) === String(q.place.tick) ? (() => { const pl = q.place, pv = a[pl.parts] = { ...(a[pl.parts] || {}) };
@@ -17390,7 +17396,8 @@ async function setupInterview({ first = false } = {}) {
               value: a[q.vol] ?? '', oninput: e => { a[q.vol] = e.target.value; a[q.vol + 'L'] = volLiters(e.target.value, a.units); } }), ' ', a.units === 'Metric' ? 'liters' : 'gallons')) : '',
             // not a must one: Skip keeps Skynet's own answer, said here
             !q.must && q.start && !q.noSkipLine ? h('p', { class: 'muted' }, `Skip keeps Skynet's answer: ${answerWords(q, q.start(ctx, a), ctx, a) || '(none)'}.`) : '',
-            h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', tickedOf(q) == null || connMissing(q) ? noNext() : h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶')));
+            h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', tickedOf(q) == null || connMissing(q) ? noNext()
+              : h('span', { class: 'setupNextAt' }, q.id === 'units' ? h('div', { class: 'setupHint setupHintNext', 'aria-hidden': 'true' }, 'Click Next', h('span', { class: 'setupHintArrow' }, '⬇')) : '', h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶'))));
         } else if (q.kind === 'potpick') {
           // one vessel's simple pots, each drawn by Skynet on its cook top or Turkey Fryer (OakBarn Brewery, 2026-11-28): a click picks
           // one, Next ▶ goes on; Build it from parts asks the parts
