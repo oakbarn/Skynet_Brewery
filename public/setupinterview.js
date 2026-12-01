@@ -53,7 +53,8 @@ export const PUMP_COUNTS = [['1', 'One pump (or none)'], ['2', 'Two pumps']];
 // The branches: 1, 2, and 3 or more (VESSELS_3UP)
 // (2026-11-27 later: "Maybe 7 vessels could fit on the entire screen of a Tab at the 1920 x 1440 resolution and still be able to read
 // the Gauges, and no room for text and other widgets, so maybe limit Hot Side to 6 and Fermentors to 6"): 1 to 6
-export const VESSELS_MIN = 1, VESSELS_MAX = 6;
+// up to 8 Hot Side vessels (OakBarn Brewery, 2026-12-01, his 4.1 picture: "From 1 to 8 maximum"; it was 6)
+export const VESSELS_MIN = 1, VESSELS_MAX = 8;
 export const vesselCountOf = v => { const n = Number(String(v ?? '').trim()); return String(v ?? '').trim() !== '' && Number.isInteger(n) && n >= VESSELS_MIN && n <= VESSELS_MAX ? n : null; };
 export const VESSELS_3UP = Array.from({ length: VESSELS_MAX - 2 }, (_, i) => String(i + 3));
 // how one vessel is heated (OakBarn Brewery, 2026-11-27): the Tick Boxes of the one vessel branch, and the list on Default settings
@@ -660,7 +661,9 @@ const US_FT = 0.3048;      // feet to metres (the same factor the boil temperatu
 // Brewery Schema (OakBarn Brewery, 2026-11-28: "Defaults and beyond always live")
 export const BUILT_STEPS = ['Brewery', 'Manifold', 'Interface'];
 export const BUILT_LOCK_TIP = 'Already built into your Brewery Schema: these answers cannot be changed here. To start over, use 🆕 Start a new Brewery Schema on the first Brewery page.';
-export const SETUP_STEPS = ['Units', 'Brewer Type', 'Brewery', 'Manifold', 'Interface', 'Other Defaults', 'Recipe Defaults', 'Help Language'];
+// 6. Initial Build after the Interface, open only once every Device has its Interface and Port (OakBarn Brewery, 2026-12-01: "Add a 6. Initial
+// Build after the Interface that would only be available when all the Devices are assigned Interfaces and Ports")
+export const SETUP_STEPS = ['Units', 'Brewer Type', 'Brewery', 'Manifold', 'Interface', 'Initial Build', 'Other Defaults', 'Recipe Defaults', 'Help Language'];
 // the first Interface question (OakBarn Brewery, 2026-11-28, his picture: "Interface First question", four Tick Boxes on one row;
 // "Branch from Answer"; "No Automation, Skip Interface Interview"): every answer opens its own branch of Interface questions; No
 // Automation skips the rest of the Interface Interview. [value, his words]
@@ -955,10 +958,14 @@ export const SETUP_GUIDE = {
     [[['? Help']], 'Brings up the Help for the question. If you do not understand that, I cannot help!'],
     [[['◀ Back']], 'Returns to the previous screen.'],
     [[['Skip']], 'Allows you to skip the question. You can return later. Next will also work.'],
-    [[['Skip', true], 'and', ['Next ▶', true]], 'are not available on 1. Units or 2. Brewer Type until the questions are answered.'],
     [[['Next ▶', 'primary']], 'goes to the next question. Skip and Next do very similar actions.'],
     [[['✖ Close'], ['✕']], 'Closes the interview.'],
-    [[['✖ Close', true], ['✕', true]], 'are not available until 1. Units and 2. Brewer Type are answered.'],
+    // the ⛔ on its own, and the rows after it (OakBarn Brewery, 2026-12-01, his 1.2 picture, spelling corrected)
+    [[['⛔', 'sign']], 'Do Not Enter. This option is not available. Can be used on a Button or a Field.'],
+    [[['✖ Close', true], ['✕', true]], 'Closing the interview is not available until Units: 2.1 and Brewer Type: 3.1 are BOTH answered.'],
+    [[], 'Once Close is available, either the Close or the ✕ will exit the Setup Interview. Your answers are saved, and when you open Skynet again, the Interview will jump to the first Open Question. You can also access the Setup Interview from the ☰ Hamburger Menu.'],
+    [[['Skip'], ['Skip', true]], 'Once on Units: 2.1, Skip is no longer available until BOTH Units: 2.1 and Brewer Type: 3.1 choices are made.', { col: true }],
+    [[['Next ▶', true, 'primary']], ['Once on Units: 2.1, Next is not available until you choose the Units Type.', 'Once on Brewer Type: 3.1, Next is not available until Brewer Type is Ticked.']],
   ],
 };
 
@@ -982,6 +989,8 @@ export const SETUP_DROP = {
   pick: 'Click to make your choice. Since my favorite is not available, I am choosing Chocolate.',
   picked: 1,
   done: 'Chocolate was selected.',
+  // beside the last box, which can be tried (OakBarn Brewery, 2026-12-01, his 1.4 picture, spelling corrected)
+  tryIt: 'Try it. Choose a different flavor: click the Down Arrow.',
 };
 
 // Screen 5, Hot Spots (OakBarn Brewery, 2026-11-27, his picture, spelling and grammar corrected): the steps strip can be clicked to
@@ -990,7 +999,8 @@ export const SETUP_HOTSPOTS = {
   intro: 'We are almost ready to start the interview, but one last option is available on some screens.',
   spots: 'These are all Hot Spots. You can click them to navigate.',
   sample: 'Other Defaults',
-  click: 'Click 5. Other Defaults and you are taken to the Setup Interview: Other Defaults',
+  // {n}: the step's number in the strip now (it was 5 then 6; 7 since 6. Initial Build)
+  click: 'Click {n}. Other Defaults and you are taken to the Setup Interview: Other Defaults',
 };
 
 // Screen 6, the last one before question 1 (OakBarn Brewery, 2026-11-27, his picture, spelling and grammar corrected)
@@ -1005,6 +1015,9 @@ export const SETUP_START = {
 };
 // the screens before question 1, in Fritz's order (at -6 is the first)
 export const SETUP_INTRO = ['welcome', 'guide', 'tick', 'drop', 'hot', 'start'];
+// the number at the top of each intro page, given page by page (OakBarn Brewery, 2026-12-01: "Add the 1.1 at the Top and Renumber every Dialog
+// in the interview. If it seems that it is a daughter Dialog use 1.1a"; "I will put the page numbers on 1 by 1")
+export const SETUP_INTRO_NUMS = { welcome: '1.1', guide: '1.2', tick: '1.3', drop: '1.4', hot: '1.5', start: '1.6' };
 
 export const SETUP_QUESTIONS = [
   // ---- 1 and 2: must be answered (Skip shows 🚫 Not allowed)
@@ -1028,7 +1041,11 @@ export const SETUP_QUESTIONS = [
   { id: 'brewerType', step: 'Brewer Type', kind: 'pick', tick: true, save: 'defaults', must: true,
     lead: ['What type of Brewer are you now? Skynet can grow as you do when you step up to more complex brewing, and can aid you in doing that, but even a novice brewer could build a complicated automated system on Skynet, as tools are not restricted by brewer type. This is simply an aid to get the Skynet Panel to look like YOUR Brewery as much as possible. This will help steer the interview.',
       'Again, there is no wrong answer. Choose the one you think best fits you (or choose the next level if you are ready and want Skynet to be at that level).'],
-    ask: 'What type of Brewer are you now?',
+    // his 3.1 picture (OakBarn Brewery, 2026-12-01, spelling corrected): the words before in a bigger font that fills the page, then two
+    // bigger lines that stand out
+    bigLead: true,
+    head: 'This only helps steer the Interview. All things are available in Skynet at all times.',
+    ask: 'What is YOUR Highest Level of Brewing?',
     why: '',
     choices: ctx => BREWER_TICKS.filter(([k]) => ctx.brewerTypes.some(([t]) => t === k)),
     start: ctx => { const t = ctx.defaults?.brewerType; return ctx.brewerTypes.some(([k]) => k === t) ? t : ctx.brewerTypeDefault; } },
@@ -1046,7 +1063,9 @@ export const SETUP_QUESTIONS = [
   // (2026-11-27 later: a box to type a number in, 1 to 10, and the interview branches on it)
   { id: 'vesselCount', step: 'Brewery', kind: 'num', save: 'defaults', min: VESSELS_MIN, max: VESSELS_MAX,
     head: 'Number of Hot Side Vessels',
-    ask: 'How many Hot Side vessels do you have (or are you building)? Type a number from 1 to 6.',
+    ask: 'How many Hot Side vessels do you have (or are you building)?',
+    // beside the number box (his 4.1 picture)
+    after: `From ${VESSELS_MIN} to ${VESSELS_MAX} maximum`, noWhy: true,
     why: 'For every Brewer Type. Count the Kettles, Mash Tuns and Hot Liquor Tanks (HLT), not the fermentors. The next questions depend on the number.',
     start: ctx => String(vesselStart(ctx.defaults, 'vesselCount')) },
   // one vessel: how is it heated? (OakBarn Brewery, 2026-11-27, his "1 vessel" page: "If one Vessel. Next question: How is the vessel
@@ -1191,7 +1210,7 @@ export const SETUP_QUESTIONS = [
     why: '⚙ Set opens the same Add Device pop-up as a build: pick its Interface and Port (only the free Ports that fit it are offered), its Tab and Name. Save puts it back on this list as Saved, so you can do the next one. Once all are saved, the Build Tab makes them.',
     start: (ctx, a) => devPortsClean(ctx.defaults?.devicePorts, a || ctx.defaults) },
   // last: save and build it all on the 🔨 Build Tab, in a new Schema (most common) or this one
-  { id: 'buildAll', step: 'Interface', kind: 'buildall', save: 'defaults', show: a => buildTargets(a).length > 0,
+  { id: 'buildAll', step: 'Initial Build', kind: 'buildall', save: 'defaults', show: a => buildTargets(a).length > 0,
     // always a new Schema, its name on top; no "Where should your brewery be built?" (OakBarn Brewery, 2026-11-30, his picture)
     head: 'Save and Build your Brewery', ask: 'Name of the new Schema', noAsk: true,
     why: '🔨 Save and Build all saves your answers, then builds every vessel, one at a time, on the 🔨 Build Tab with its Devices on their IPs, each with the Interface and Port SAVED on the list. Pipe them, then Save, as for any build. A new Schema has no Skip or Next ▶ here: Save and Build creates the new schema.',
@@ -1294,7 +1313,8 @@ export const mustBuild = (q, a) => q?.kind === 'buildall' && (a?.[q.id]?.how ?? 
 export const pageNumber = (qs, at) => { const q = qs[at]; if (!q) return '';
   const isPage = i => !(joinedBranch(qs, i + 1) === qs[i]) && !pairedRow(qs, i);
   let n = 0; for (let i = 0; i <= at; i++) if (qs[i].step === q.step && isPage(i)) n++;
-  return `${SETUP_STEPS.indexOf(q.step) + 1}.${Math.max(1, n)}`; };
+  // the intro pages are 1.1 to 1.6, so a step's pages start at 2: Units 2.1, Brewer Type 3.1 (OakBarn Brewery, 2026-12-01, his 2.1 picture)
+  return `${SETUP_STEPS.indexOf(q.step) + 2}.${Math.max(1, n)}`; };
 // a whole number typed in a number box: digits only
 export const numTyped = t => String(t ?? '').replace(/[^0-9]/g, '').slice(0, 3);
 export const shownQuestions = (a, ctx, list = SETUP_QUESTIONS) => list.filter(q => !q.held && whenOk(q, a) && (!q.show || q.show(a, ctx)));
@@ -1487,4 +1507,15 @@ export function setupMustMsg(qs) {
   return `${n.length > 2 ? `Steps ${n[0]} to ${n[n.length - 1]}` : n.length === 2 ? `Steps ${n[0]} and ${n[1]}` : `Step ${n[0]}`} (${g.join(', ')}) must be completed first.`;
 }
 // (2026-11-27: "the first 2" now, since only steps 1 and 2 are mandatory)
+// the Close pop-up's words after the first line, and how to come back (OakBarn Brewery, 2026-12-01, his Close Dialog picture, spelling
+// corrected; the last sentence finished: "jump" to the first open question)
+export const SETUP_CLOSE_PARAS = [
+  'You can close the Setup Interview after you have made your first two choices. Since you are seeing this Popup, you have made those choices.',
+  'Closing mid interview is fine, and you do not have to complete the entire interview at one sitting. You may have to mull over some of the choices or do a little outside research to give your best answer. The Setup Interview must be completed with all the answers or choices made to create YOUR Brewery.',
+  'There are no Bad Answers. You are not graded. The Setup Interview is only a tool to help you set up Your Brewery so you can get to Brewing.',
+  'If you cannot decide on a choice or answer, take a guess. Until the Setup Interview is completely done, almost any choice or question can be changed.',
+  'Closing the Setup Interview saves any Choices or Questions, so you can come back later. If you close Skynet, and there are open choices or questions, the Setup Interview will open and jump to the first open question.',
+];
+// the second pop-up beside it: how to open the Setup Interview again, 1 the ☰ Menu, 2 🧭 Setup Interview (his picture, drawn live)
+export const SETUP_CLOSE_MENU = ['🧪 Switch to Simulator', '🔧 Fix before next Brew Day', '🍺 Sample Schemas', '🧭 Setup Interview', '🐞 Report a Bug'];
 export const SETUP_OPEN_MSG = 'The questions that are not green do need completing. Setting up Skynet depends on the answers to many of these questions to make it your own, but it will work with just the first 2 questions.';

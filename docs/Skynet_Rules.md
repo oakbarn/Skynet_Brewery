@@ -3877,7 +3877,7 @@ Inner Band Drive 1, Outer Band Drive 5, Calc Time 10 s, Output window 2 s. (thre
 
 6.18 **API_Name: the name a Voice Command says** (Fritz, 2026-11-06: "a new string field associated with API. API_Name. This
 field must be Unique. It is what a Voice Command would use. It would only be on the Database and API Popup"). Every Device and
-Widget with a value has an **API_Name** String, **only on its Database and .API pop-up**, below .API.
+Widget with a value has an **API_Name** String, called **Voice Command**, on the **third line of its Properties, right under Label Visible**, with a **Voice Command same as Label** Tick Box beside Label Visible (ticked, it is the Label and follows it). It is not in the Database and .API pop-up.
 - It **must be Unique** in the Schema; capitals and extra spaces don't count (`Red Pump` = `red  pump`). Saving one that is
   already used is refused and says which item has it. Spaces are allowed; `< > : " / \ | ? *` are not; at most 60 characters.
 - It **may be blank, with a warning** that a Voice Command can't be used for that item (Fritz, 2026-11-06: "It can be blank,
@@ -7993,6 +7993,10 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 
 ## Change log
 
+- 2026-12-01: Rule 2.75 changed: the intro pages are numbered 1.1 to 1.6 and every question page by its step from 2 (Units 2.1, Brewer Type 3.1, Brewery 4.1 ...), shown as "Setup Interview Units: 2.1"; the button guide (1.2) has the ⛔ rows and a red arrow up to the buttons; 1.3 to 1.6 and Brewer Type in bigger text; the Ice Cream box can be tried (opens on Chocolate); Brewery 4.1 lists what it asks vessel by vessel; up to 8 Hot Side vessels (was 6); Close shows a second pop-up beside it (1 ☰ Menu, 2 🧭 Setup Interview), any button closes both. Help 248.
+- 2026-12-01: Rule 2.75 changed: a new step 6. Initial Build after 5. Interface holds Save and Build your Brewery; its hot spot has the ⛔ until every Device has its Interface and Port. Other Defaults, Recipe Defaults and Help Language are now 7, 8 and 9. Help 248.
+- 2026-12-01: Rule 2.75 changed: the 9. Help Language step is always open (no ⛔), and clicked from any page its Next ▶ or Skip goes back to that page. Help 248.
+- 2026-12-01: Rule 2.75 changed: the Welcome page is numbered 1.1 at the top (every page gets its number from OakBarn Brewery, page by page; a daughter dialog uses a letter, 1.1a) and its text is in a bigger font. Help 248.
 - 2026-12-01: Rule 2.75 changed: on the Units page only (to show how), ⬅ Click One sits beside the Tick Boxes until one is ticked, then Click Next ⬇ points at Next ▶. Help 248.
 - 2026-11-28: Rule 2.75 changed: Match each Device to a Port: a list of every Device; ⚙ Set opens the Add Device dialog of a build and 💾 Save keeps it on the list. Help 248.
 - 2026-11-28: Rule 2.75 changed: 🔨 Save and Build all: a new Schema (default) or this one, the vessels left to right (◀ ▶), built by the button only, each Device as SAVED on the list. Help 248.
@@ -8857,3 +8861,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-11-30: Rule 2.75 changed (OakBarn Brewery: "Every Schema should have a Brew House Tab and if Fermentors a Fermentor Tab"): the Setup Interview's new Schema has a Brew House Tab (BH) and, with fermentors, a Fermentor Tab (FE); the ⚙ Set Tab list is those Tabs; a fermentor's Devices start on Fermentor. Devices list and ⚙ Set show the vessel's or pump's Label. Help 248.
 - 2026-11-30: Rule 2.75 changed (OakBarn Brewery: "One Click Rule!"; "Make DDLB"): an interview probe has no Type pop-up when its vessel's box picked the Probe Type (the short pop-up only when nothing was picked); its Device Type is a drop down of the probe types; Voice Command shows at once. Analog Ports read on one line: A0/54, A3/GPIO39, A6/24 on D4 ("Try to keep to 1 Line A0/54").
 - 2026-11-30: the Welcome sample picker no longer opens by itself; ☰ Menu > 🍺 Sample Schemas opens it (OakBarn Brewery: "Load Pop up only on request from Hamburger now"). Help 9.
+- 2026-12-01: Rule 6.18 changed (OakBarn Brewery: "on any dialog that has the Voice command Field, Move it directly to the Third Line after the Visible Slider for the label. Add the Voice Command same as Label Tick Box"): on every Device and Widget Properties dialog the Voice Command (API_Name) is the third line, under Label Visible, with the "Voice Command same as Label" Tick Box; it left the Database and .API pop-up. Help 144, Help 98 (and French).

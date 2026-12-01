@@ -13,7 +13,7 @@ On a Pump (and the other Devices made like it) **Database and .API** sits on the
 - **What to send**: its main value, or one of its other attributes, like a PID's `.setpoint`.
 - **Database Groups**: optional; sends a set of items only while their Group is started (below).
 - **.API**: who outside Skynet may reach it: **Off**, **Read Only**, or **Read & Control** (they can also change it, for example turn a pump On).
-- **API_Name**: the words a Voice Command says for it. It must be Unique; blank means no Voice Command for it.
+- **API_Name**: the words a Voice Command says for it, called **Voice Command**. It is on the third line of the Properties, under Label Visible, not in this pop-up. It must be Unique; blank means no Voice Command for it.
 
 ## Database
 
@@ -102,7 +102,7 @@ The database is a SQLite file on the Brain (`data/brewlog.db`): free, SQL, nothi
 | **Read Only (Get: outside programs like Node-Red can read it.)** | Can read it |
 | **Read & Control (Get & Put: outside programs like Node-Red can also control it.)** | Can read it and control it (change it) |
 
-**API_Name** (below .API in the pop-up) is the name a Voice Command says. It must be Unique and may be blank (with a warning): see [API_Name](144-api-name-for-voice-commands).
+**API_Name** (the **Voice Command** box, on the third line of the Properties under Label Visible) is the name a Voice Command says. It must be Unique and may be blank (with a warning): see [API_Name](144-api-name-for-voice-commands).
 
 The addresses and the safeguards are on [API (other programs)](11-api). A gGlobal has no Database and .API box and never shows up in MQTT or Home Assistant: a Process sends it to the database with `send_db Name` or `Name DBSend`.
 

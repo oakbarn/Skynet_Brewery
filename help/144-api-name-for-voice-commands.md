@@ -1,7 +1,8 @@
 # API_Name: the name a Voice Command says
 
-Every Device and Widget that has a value has an **API_Name** box in its **Database and .API** pop-up (the ⬢ beside
-Database and .API in its Properties). It is a String (text), and it is the name a **Voice Command** uses (Skynet Rule 6.18). It is only on the Database and .API pop-up.
+Every Device and Widget that has a value has an API_Name box, called **Voice Command**, on the third line of its Properties, right
+under **Label Visible**. Tick **Voice Command same as Label** (beside Label Visible) and it is the Label, and follows the Label when
+it changes. It is a String (text), and it is the name a **Voice Command** uses (Skynet Rule 6.18).
 
 ## Unique
 
@@ -19,7 +20,7 @@ Name it the way you will say it. For example, a pump with the API_Name **Red Pum
 
 ## Blank
 
-The API_Name can be left blank. Then the pop-up shows a warning:
+The API_Name can be left blank. Then the Properties show a warning under it:
 
 > ⚠ API_Name is blank: a Voice Command can't be used for this item.
 

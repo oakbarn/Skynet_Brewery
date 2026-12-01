@@ -13,7 +13,7 @@ Sur une pompe (et les autres Devices faits comme elle), **Database and .API** es
 - **What to send** : sa valeur principale, ou un de ses autres attributs, comme le `.setpoint` d'un PID.
 - **Database Groups** : facultatif ; envoie un ensemble d'éléments seulement pendant que leur Group est démarré (plus bas).
 - **.API** : qui, en dehors de Skynet, peut l'atteindre : **Off**, **Read Only** (lecture seule), ou **Read & Control** (ils peuvent aussi le changer, par exemple allumer une pompe).
-- **API_Name** : les mots qu'une commande vocale dit pour lui. Il doit être unique ; vide veut dire pas de commande vocale pour lui.
+- **API_Name** : les mots qu'une commande vocale dit pour lui, appelés **Voice Command**. Il est sur la troisième ligne des Properties, sous Label Visible, pas dans cette fenêtre. Il doit être unique ; vide veut dire pas de commande vocale pour lui.
 
 ## Base de données {#database}
 
@@ -102,7 +102,7 @@ La base de données est un fichier SQLite sur le Brain (`data/brewlog.db`) : gra
 | **Read Only (Get: outside programs like Node-Red can read it.)** | Peuvent le lire |
 | **Read & Control (Get & Put: outside programs like Node-Red can also control it.)** | Peuvent le lire et le commander (le changer) |
 
-**API_Name** (sous .API dans la fenêtre) est le nom que dit une commande vocale. Il doit être unique et peut être vide (avec un avertissement) : voir [API_Name : le nom que dit une commande vocale](144-api-name-for-voice-commands).
+**API_Name** (la case **Voice Command**, sur la troisième ligne des Properties sous Label Visible) est le nom que dit une commande vocale. Il doit être unique et peut être vide (avec un avertissement) : voir [API_Name : le nom que dit une commande vocale](144-api-name-for-voice-commands).
 
 Les adresses et les protections sont sur [API (les autres programmes)](11-api). Une gGlobal n'a pas de case Database and .API et n'apparaît jamais dans MQTT ni Home Assistant : un Process l'envoie à la base de données avec `send_db Name` ou `Name DBSend`.
 
