@@ -16,7 +16,7 @@ Want the panel to pick a password for you? Tap the **key** in the Password box. 
 
 ## Your recovery code
 
-Right after the admin account is made, the panel shows a **recovery code** like `K7QM-3XPD-9RTA-WF2H`. It is shown only once, so **Copy**, **Download** or **Print** it, and tick **I saved my recovery code** to go on. Keep it away from the Brain, the Pi or PC that runs Skynet (your wallet or a password manager).
+Right after the admin account is made, the panel shows a **recovery code** like `K7QM-3XPD-9RTA-WF2H`. It is shown only once, so **Copy**, **Download** or **Print** it, and tick **I saved my recovery code** to go on. Keep it away from the Brain, the Pi or PC that runs Skynet (your wallet or a password manager). Two red boxes on that page say it plainly: OakBarn Brewery or Skynet will never send you any e-mails about a password (passwords are kept on the Brain), and OakBarn Brewery cannot help with a lost password, since it does not have the code or a means to reset a password.
 
 An admin can make a new code in **Settings > Recovery code**. The old one stops working.
 
