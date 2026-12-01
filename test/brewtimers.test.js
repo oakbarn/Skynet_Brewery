@@ -47,7 +47,7 @@ assert.ok(JSON.stringify(suggest('wait_bo')).includes('wait_boil'), 'predictive 
 const d = fs.mkdtempSync(path.join(os.tmpdir(), 'btim-')), cfg = path.join(d, 'c.json');
 fs.writeFileSync(cfg, JSON.stringify({ brewDefaults: { units: 'US', boilTimerLabel: 'Boil' }, elements: [
   { name: 'HLT_Temp', type: 'temperature', units: 'C' },
-  { name: 'BK_Temp', type: 'temperature', units: 'C', boilProbe: true },
+  { name: 'BK_Temp', type: 'temperature', units: 'C', probeVessel: 'Brew Kettle' },
   { name: 'Out', type: 'gGlobal', kind: 'string', dataType: 'string' },
   { name: 'Left', type: 'gGlobal', kind: 'time', dataType: 'time' }] }));
 const store = new Store(cfg, path.join(d, 'data')); store.load();
@@ -83,7 +83,7 @@ assert.ok(await until(() => store.getProp('Out', 'value') === 'wp'));
 assert.ok(eng.brewTimers.value('skn_Whirlpool_Timer').s > 1190);
 
 // no Boil Probe: one warning in the editor, an error when it runs
-store.config.elements.find(e => e.name === 'BK_Temp').boilProbe = false;
+store.config.elements.find(e => e.name === 'BK_Temp').probeVessel = 'HLT';
 assert.match(eng.check('wait_boil\n').warnings.map(w => w.msg).join(), /Boil Probe/);
 
 // item 31: start_hop_alerts with no timer follows the running Boil Timer

@@ -98,9 +98,9 @@ finissant par `_Boil`. Chaque écran de brasseur a son propre bouton. Un compte 
 
 ## La Boil Probe et wait_boil {#the-boil-probe-and-wait-boil}
 
-Ouvrez les Properties de la sonde de température de votre cuve d'ébullition et activez **Boil Probe**. Une seule sonde peut être la
-Boil Probe : sur toutes les autres sondes, l'interrupteur est grisé, et la ligne en dessous dit quelle sonde l'a. Pour la changer,
-désactivez-la d'abord sur cette sonde.
+Ouvrez les Properties de la sonde de température de votre cuve d'ébullition et réglez son **Vessel Type** sur **Brew Kettle** : cette
+sonde est la Boil Probe. Quand plusieurs sondes sont dans une Brew Kettle, la première est la Boil Probe, et les autres disent quelle
+sonde c'est. Le Setup Interview règle le Vessel Type pour vous, d'après la cuve où se trouve la sonde.
 
 Dans un Process, cette ligne attend que la Boil Probe soit 1 degré sous la température d'ébullition du jour, puis continue :
 

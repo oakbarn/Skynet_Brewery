@@ -448,6 +448,16 @@ export const ALL_VESSEL_ROWS = VESSEL_NUMS.flatMap(n => vesselRows(n));
 // Manual Ice Bath also, Glycol"): Number of Fermentors, 1 to 9, then How is it cooled? for each fermentor
 export const FERMENTORS_MIN = 1, FERMENTORS_MAX = 9;
 export const fermentorCountOf = v => { const n = Number(String(v ?? '').trim()); return String(v ?? '').trim() !== '' && Number.isInteger(n) && n >= FERMENTORS_MIN && n <= FERMENTORS_MAX ? n : null; };
+// Peltier: Externally Controlled is ticked to start, with no Interface or Port, like a Manual control; unticked, Skynet runs it with
+// Deadband from a Port, and the wiring it needs shows (OakBarn Brewery, 2026-11-30: "Peltier Controls are normally external and more like
+// Manual Valves. Just that they need to be set"; "Almost always external"; "the User must create the wiring to conform with how Skynet
+// Deadband works so you will need an Instruction sheet on what wiring is needed"; "have the Interface and Port Do Not enter and defaulted
+// to External Controlled Ticked")
+export const PELTIER_DB_POP = { title: 'Peltier run by Skynet: the wiring it needs', lines: [
+  'Skynet runs it with Deadband, from the Port picked here, and the Temperature Probe in this fermentor.',
+  'The Port drives a relay or a DC solid state relay rated for the Peltier\'s current.',
+  'The Peltier\'s own DC power supply (most are 12 V) goes through the relay, never through the Interface board. Its fans run whenever it has power.',
+  'Its Target and Deadband are set later, in its Properties on the Build Tab.'] };
 // how it is cooled ("Glycol can be Coil or Jacket")
 export const FERMENTOR_COOLS = [['none', 'Not Cooled'], ['chamber', 'Fermentation Chamber'], ['peltier', 'Peltier'], ['icebath', 'Manual Ice Bath'],
   ['glycolcoil', 'Glycol Coil'], ['glycoljacket', 'Glycol Jacket']];
@@ -862,10 +872,11 @@ export const deviceList = a => PORT_TARGETS.flatMap(t => portNeeds(a, t).map(([k
 // still on the list, each on one of the Interfaces
 export function devPortsClean(v, a) {
   const ids = new Set(deviceList(a).map(x => x.id)), names = new Set(ifacesOf(a).map(x => x.name)), o = {};
-  for (const [id, e] of Object.entries(v && typeof v === 'object' ? v : {})) if (ids.has(id) && e && typeof e === 'object' && e.name && names.has(e.device)) o[id] = JSON.parse(JSON.stringify(e));
+  // an Externally Controlled one (a Peltier) has no Interface or Port
+  for (const [id, e] of Object.entries(v && typeof v === 'object' ? v : {})) if (ids.has(id) && e && typeof e === 'object' && e.name && (names.has(e.device) || e.external)) o[id] = JSON.parse(JSON.stringify(e));
   return o;
 }
-export const devPortWords = e => e ? `${e.name}: ${e.device}, ${e.probeIndex ? `1-Wire Index ${e.probeIndex}` : `Port ${e.channel ?? '?'}`}` : 'Not set yet';
+export const devPortWords = e => e?.external ? `${e.name}: Externally Controlled` : e ? `${e.name}: ${e.device}, ${e.probeIndex ? `1-Wire Index ${e.probeIndex}` : `Port ${e.channel ?? '?'}`}` : 'Not set yet';
 // ---- 🔨 Save and Build all (OakBarn Brewery, 2026-11-28: "we use the list to set the interface and port one at a time until all are saved
 // then we save and build all at the end"; "Once all are SAVED we move them to the Build Tab"; "at the end of the build a new Schema or add to
 // existing"; "Most common build new Schema"): the last Interface page. A new Schema (its name) or this Schema; the button saves the
@@ -878,7 +889,8 @@ export const BUILD_HOWS = [['new', 'A new Schema (most common)'], ['add', 'Add t
 // order: the vessels left to right on the Build Tab (OakBarn Brewery, 2026-11-28: "After all Ports are saved, list the vessels and set
 // the left to right order"); Vessel 1 on the left to start
 export const buildAllClean = (v, ctx, a) => { const all = buildTargets(a ?? ctx?.defaults), was = Array.isArray(v?.order) ? v.order.filter(t => all.includes(t)) : [];
-  return { how: BUILD_HOWS.some(([k]) => k === v?.how) ? v.how : 'new', name: String(v?.name ?? '').trim() || String(ctx?.defaults?.breweryName ?? '').trim() || 'My Brewery',
+  // always a new Schema from the Setup Interview (OakBarn Brewery, 2026-11-30, his picture: only the name of the new Schema)
+  return { how: 'new', name: String(v?.name ?? '').trim() || String(ctx?.defaults?.breweryName ?? '').trim() || 'My Brewery',
     order: [...new Set([...was, ...all])], mOrder: (m => [...new Set([...(Array.isArray(v?.mOrder) ? v.mOrder.filter(k => m.includes(k)) : []), ...m])])(manifoldItems(a ?? ctx?.defaults)) }; };
 // the Manifold Section of Save and Build (OakBarn Brewery, 2026-11-30, his picture: "Manifold Items: Use Labels"): the manifold items
 // left to right under the vessels, each by its Label; the pumps for now (p1, p2 ...)
@@ -1148,14 +1160,17 @@ export const SETUP_QUESTIONS = [
     head: 'Your Interfaces', ask: 'Check each one', why: 'Every Interface, with its name and board.', noWhy: true, noSkip: true, start: () => '' },
   // then every Device of the vessels and fermentors matched to a Port, one at a time with the Add Device dialog of a build
   { id: 'devicePorts', step: 'Interface', kind: 'devports', save: 'defaults', when: { automation: AUTOMATION_BRANCHES },
+    // no Skip: every Device is set before Next (OakBarn Brewery, 2026-11-30: "No Skipping allowed. Must All be Set before you leave")
+    noSkip: true, noSkipLine: true,
     show: a => !!ifacesOf(a).length && !!deviceList(a).length, head: 'Match each Device to a Port',
     ask: 'Your Devices: ⚙ Set each one.',
-    why: '⚙ Set opens the same Add Device pop-up as a build: pick its Interface and Port (only the free Ports that fit it are offered), its Tab and Name. Save puts it back on this list as Saved, so you can do the next one. Once all are saved, the Build Tab makes them. Skip matches them later.',
+    why: '⚙ Set opens the same Add Device pop-up as a build: pick its Interface and Port (only the free Ports that fit it are offered), its Tab and Name. Save puts it back on this list as Saved, so you can do the next one. Once all are saved, the Build Tab makes them.',
     start: (ctx, a) => devPortsClean(ctx.defaults?.devicePorts, a || ctx.defaults) },
   // last: save and build it all on the 🔨 Build Tab, in a new Schema (most common) or this one
   { id: 'buildAll', step: 'Interface', kind: 'buildall', save: 'defaults', show: a => buildTargets(a).length > 0,
-    head: 'Save and Build your Brewery', ask: 'Where should your brewery be built?',
-    why: '🔨 Save and Build all saves your answers, then builds every vessel, one at a time, on the 🔨 Build Tab with its Devices on their IPs, each with the Interface and Port SAVED on the list. Pipe them, then Save, as for any build. A new Schema has no Skip or Next ▶ here: Save and Build all goes on. Added to the Schema loaded now, Next ▶ goes on without building.',
+    // always a new Schema, its name on top; no "Where should your brewery be built?" (OakBarn Brewery, 2026-11-30, his picture)
+    head: 'Save and Build your Brewery', ask: 'Name of the new Schema', noAsk: true,
+    why: '🔨 Save and Build all saves your answers, then builds every vessel, one at a time, on the 🔨 Build Tab with its Devices on their IPs, each with the Interface and Port SAVED on the list. Pipe them, then Save, as for any build. A new Schema has no Skip or Next ▶ here: Save and Build creates the new schema.',
     start: (ctx, a) => buildAllClean(ctx.defaults?.buildAll, ctx, a) },
 
   // ---- 5 Other Defaults: the catch all (Panel Update 17: "Opens a catch all"; items 3 and 4, Airport and Elevation: "Needs to be later
@@ -1308,7 +1323,7 @@ export function answerError(q, v, a) {
     for (const [k, w] of VESSEL_SIZE_FIELDS) if (has(k) && new RegExp(`\\.\\d{${SIZE_DECIMALS + 1},}`).test(String(v[k]))) return `${w}: ${SIZE_DECIMALS} decimals at most.`;
   }
   if (q.kind === 'devports') { const o = devPortsClean(v, a), left = deviceList(a).filter(x => !o[x.id]);
-    if (left.length) return `${left.length === 1 ? `${left[0].owner}: ${left[0].words} is` : `${left.length} Devices are`} not saved yet: ⚙ Set each one (or Skip).`; }
+    if (left.length) return `${left.length === 1 ? `${left[0].owner}: ${left[0].words} is` : `${left.length} Devices are`} not saved yet: ⚙ Set each one.`; }
   if (q.kind === 'iface' && v && typeof v === 'object') {
     if (!String(v.name ?? '').trim()) return 'Give the Interface a Name (or Skip to set it up later).';
     if (v.id && !/^[A-Za-z0-9]{1,6}$/.test(String(v.id).trim())) return 'An Interface ID is letters and numbers only (or leave it empty for the suggested one).';

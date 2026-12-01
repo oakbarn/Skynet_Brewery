@@ -28,3 +28,49 @@ test('a SAVED Device opens whole with Change: no shortened box, no new As its pi
   assert.match(app, /if \(ivSaved\) confirmed = wireKey\(work\);/);
   assert.doesNotMatch(app, /'As its picture is drawn'/);
 });
+
+test('interview Devices: Voice Command on every one, a SAVED one keeps its Label and Name and has Change Name (OakBarn Brewery, 2026-11-30)', () => {
+  assert.match(app, /\.\.\.\(ivDevice \? \[\['apiName', 'Voice Command', 'text', null, false, false, \{ tip: DB_TIPS\.apiName, \.\.\.after \}\]\] : \[\]\)/);
+  assert.match(app, /e\._ivSaved \? \[\['name', n\(\) \+ 'Name', 'namechg'/);
+  assert.match(app, /if \(e\._ivSaved\) Object\.assign\(work, \{ label: e\.label \?\? '', name: e\.name, _ivName: true \}\)/);
+  assert.match(app, /obj\._ref \|\| obj\._ivName/);
+  assert.match(app, /else if \(ivDevice\) \{[\s\S]{0,200}cleanApiName\(work\.apiName\)/);
+  assert.match(app, /Home Assistant knows what kind of item it is and uses its main value/);
+});
+
+test('the Probe and Gas Valve type buttons: short, one line, the same width, the rest in Hover Help', () => {
+  assert.match(app, /function choose\(title, buttons, current, same = false\)/);
+  assert.match(app, /PROBE_SHORT = \{ ds18b20: 'One Wire Probe'/);
+  assert.match(app, /choose\(`Type of Temperature Probe: \$\{title\}`, tempKinds\(\)\.map\(\(\[k, l, x\]\) => \[probeShort\(l, x\), k, PROBE_SHORT_TIPS\[probeShortKey\(x\)\]\]\), tempKinds\(\)\[0\]\[0\], true\)/);
+  assert.match(app, /GAS_VALVE_TYPES\.map\(\(\[k, w\]\) => \[shortWords\(w\), k, GAS_VALVE_TIPS\[k\]\]\), GAS_VALVE_TYPES\[0\]\[0\], true\)/);
+  for (const k of GAS_VALVE_TYPES.map(([k]) => k)) assert.match(app, new RegExp(`\\n  ${k}: '`), 'a tip for ' + k);
+  const css = fs.readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');
+  assert.match(css, /\.vdBtns\.vdSame \{ display: grid; grid-template-columns: max-content;/);
+  assert.match(css, /\.vdBtns\.vdSame button\.big \{ white-space: nowrap; width: 100%; \}/);
+});
+
+test('a 1-Wire circuit made on one interview probe is there for the next one', () => {
+  assert.match(app, /S\.config\.devices = ifaces\.map\(i => \(\{ name: i\.name, id: i\.id, board: i\.board, connection: i\.connection, port: i\.port, host: i\.host, \.\.\.\(Array\.isArray\(i\.oneWire\) \? \{ oneWire: clone\(i\.oneWire\), oneWireLast: i\.oneWireLast \} : \{\}\) \}\)\);/);
+});
+
+test('External Control on a Peltier or Fermentation Chamber: ticked to start, on the title line, no Interface or Port', () => {
+  assert.match(app, /const EXT_KINDS = \['peltier', 'chamber'\];/);
+  assert.match(app, /\[\['external', 'External Control', 'bool', null, false, false, \{ tip: EXT_CTL_TIP, inTitle: true \}\]\]/);
+  assert.match(app, /const xt = ext && !!w\.external;/);
+  assert.match(app, /x\.classList\.toggle\('hidden', xt\)/);
+  assert.match(app, /extKind === 'peltier'\) bluePopup\(PELTIER_DB_POP\.title, PELTIER_DB_POP\.lines\)/);
+  assert.match(app, /if \(dv\.external\) \{[\s\S]{0,200}type: 'switch'[\s\S]{0,80}confirmation: true/);
+});
+
+test('an unfinished Setup Interview opens on its first question not answered', () => {
+  assert.match(app, /let at = answered\.size && !ctx\.defaults\?\.setupFinished \? nextOpen\(shownQuestions\(a, ctx\), answered\) : -SETUP_INTRO\.length/);
+});
+
+test('Boil Probe is a Vessel Type drop down: the probe in the Brew Kettle; the interview fills it from its vessel', () => {
+  assert.match(app, /\[\['probeVessel', 'Vessel Type', 'sel', PROBE_VESSELS/);
+  assert.match(app, /const isBoilProbeEl = e => e\?\.type === 'temperature' && e\.probeVessel === 'Brew Kettle';/);
+  assert.match(app, /e\.probeVessel = x\.t\[0\] === 'f' \? 'Fermenter' : interviewPot\(a, x\.t\)\.vtype/);
+  assert.doesNotMatch(app, /'boilProbe', 'Boil Probe', 'bool'/);
+  const eng = fs.readFileSync(new URL('../lib/engine.js', import.meta.url), 'utf8');
+  assert.match(eng, /e\.type === 'temperature' && e\.probeVessel === 'Brew Kettle'/);
+});

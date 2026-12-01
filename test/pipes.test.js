@@ -456,8 +456,8 @@ test('a name Skynet filled in is never taken for one the user typed', async () =
   const fs = await import('node:fs');
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(app, /const autoNames = new Set\(\);/);
-  assert.match(app, /name = noSpaces\(!work\.name \|\| autoNames\.has\(work\.name\) \? sug : work\.name\);/);
-  assert.match(app, /last = deviceSuggestion\(x\); autoNames\.add\(last\); if \(!touched && nameBox\) nameBox\.value = last;/, 'the name box follows the Confirm');
+  assert.match(app, /name = noSpaces\(ivSaved && work\.name \? work\.name : !work\.name \|\| autoNames\.has\(work\.name\) \? sug : work\.name\);/);
+  assert.match(app, /last = devSug\(x\); autoNames\.add\(last\); if \(!touched && nameBox\) nameBox\.value = last;/, 'the name box follows the Confirm');
 });
 
 // Bigger Auto join area (OakBarn Brewery, 2026-11-25: "Bigger Auto join area"; "lets try 25"): every auto join is 25 px

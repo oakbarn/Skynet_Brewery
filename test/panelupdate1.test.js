@@ -48,7 +48,7 @@ assert.match(dbl, /g\.attachTo && L\(\)\.graphics\.some\(x => x\.id === g\.attac
 // State on every On / Off Device; Change Name on every saved Device and Widget (not the Add box)
 assert.match(app, /kind === 'el' && item\.type === 'digitalOut' && fields1 \?/);
 assert.match(app, /if \(key === 'name' && kind === 'text' && obj\._ref && obj\.type && \(S\.types \|\| \[\]\)\.includes\(obj\.type\) && hasSuggestion\(obj\)/);
-assert.match(app, /if \(!isMv\(obj\) && !\(obj\._ref && String\(obj\[key\] \?\? ''\)\.trim\(\)\)\) return fieldOne\(\[key, label, 'text'\], obj\);/, 'a new Build: the Name typed as before');
+assert.match(app, /if \(!isMv\(obj\) && !\(\(obj\._ref \|\| obj\._ivName\) && String\(obj\[key\] \?\? ''\)\.trim\(\)\)\) return fieldOne\(\[key, label, 'text'\], obj\);/, 'a new Build: the Name typed as before');
 // the Hose Bib and Manual Valve dialogs in the Blichmann Model's order
 const mvTop = app.slice(app.indexOf('const MV_TOP = '), app.indexOf('const MV_CONFIRM'));
 const order = ["'_state'", "'label'", "'labelVisible'", "'layer'", "'name'", 'mvSugNote(it)'].map(k => mvTop.indexOf(k));

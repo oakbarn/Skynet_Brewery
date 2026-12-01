@@ -48,7 +48,7 @@ assert.match(app, /for \(const i of \[dv, ps\]\) if \(i && !i\.disabled\) \{ i\.
 assert.match(app, /const REVIEW_IFACE_PORT = 'You MUST Confirm the Interface and Port Number\. Once Confirmed, they cannot be changed\.\\nIf a Change is needed now, Click the Back Button\.'/);
 assert.match(app, /function reviewWire\(iface, port, portName = 'Available Ports'\)/);
 assert.match(app, /'◀ Back'/); assert.match(app, /'✔ Confirm'/);
-assert.match(app, /const conf = !dd \|\| \(!!wireKey\(w\) && confirmed === wireKey\(w\)\)/, 'not greyed out before Confirm');
+assert.match(app, /const conf = xt \|\| !dd \|\| \(!!wireKey\(w\) && confirmed === wireKey\(w\)\)/, 'not greyed out before Confirm');
 // OakBarn Brewery, 2026-11-24 ("Confirm Why????"): the line had landed in the Supply Manifold's box, where CONFIRM_WHY is not defined
 assert.doesNotMatch(app, /if \(missing === CONFIRM_WHY\)/, 'no Review step in the Supply Manifold box');
 assert.match(app, /'⚠ Electricity can kill\. OakBarn Brewery and Skynet are not electricians and can give no electrical advice\. Consult a Licensed Electrician\.\\nBrain -> Arduino IO \(Port\)/, 'the red warning in the Interface balloon');

@@ -177,8 +177,10 @@ at it. (Fritz, 2026-10-30, thread "Find boil temperature from local pressure", H
 entry 16, Help 238):** the four `skn_` Globals (read only; `skn_Boil_Temp` in the panel's Units; data kept in °C and hPa).
 The `skn_` probe roles are **not built yet**.
 **Built 2026-11-22 (Panel Update 9, item 10d; OakBarn Brewery picked "Rule words: wait_boil, skn_ timers"):** a temperature probe has a
-**Boil Probe** switch in its Properties. Only one probe has it: on every other probe it is greyed out (only the ⛔, Rule 18.46) and a
-line under it names the probe that has it. **`wait_boil`** waits, like a wait (Override and Stop work), until the Boil Probe reaches
+**Boil Probe** switch in its Properties. **CHANGED 2026-11-30** (OakBarn Brewery: "This is a DDLB. But for this to be here it needs to
+be a general type of vessel it is on to be a Brew kettle, HLT, or mash tun"): the switch is now **Vessel Type**, a drop down of the general
+vessel types; the probe whose Vessel Type is **Brew Kettle** (the first one) is the Boil Probe, and a line on the others names it. The Setup
+Interview fills it from the vessel the probe is on. **`wait_boil`** waits, like a wait (Override and Stop work), until the Boil Probe reaches
 `skn_Boil_Temp`; **`wait_boil -1`** goes on 1 degree under it. The number is in the Units (°F for US, °C for Metric) and is turned
 inside like an offset (x 1.8, no 32, Rule 2.59), so `wait_boil -1` replaces `wait BK_Temp >= skn_Boil_Temp - 1`. With no Boil Probe
 the editor gives one warning and the line stops the Process when it runs. The `wait_boil = 211` form is not built. Panel only (the
@@ -2012,6 +2014,9 @@ answers and changes nothing until **✔ Finish**.
   its IP with the Name, Label, Interface and Port it was SAVED with. A Device with no IP on a vessel (Gas Burner Valve, Igniter, a
   fermentor's cooling and probe) goes on the 🔨 Build Tab under its vessel (a fermentor's to the right of the vessels). Edit layout is
   left open on the Build Tab: pipe them, then Save or ✅ Finish Build ..., as for any build. Next ▶ goes on without building.
+- **CHANGED 2026-11-30, always a new Schema** (OakBarn Brewery, his picture of the page: the name box under the heading, "Save and Build
+  creates the new schema"): no "Where should your brewery be built?" and no Add to the Schema loaded now; the **Name of the new Schema**
+  box is on top, under the heading. Skip and Next ▶ keep the ⛔; 🔨 Save and Build all creates the new Schema.
 - **CHANGED 2026-11-28, running it again after ✔ Finish** (OakBarn Brewery: "If I start the interview again after all answers are
   done, do not skip, but the Brewery and Interface fields do not enter, but on the first page allow to start a new Brewery Schema and
   start over in the Brewery and Interface section. Defaults and beyond always live"): ✔ Finish saves `brewDefaults.setupFinished`.
@@ -2087,6 +2092,15 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   does not move from page to page.
 - **CHANGED 2026-11-28, Peltier** (OakBarn Brewery: "Missing Peltier on Fermenter Cooling Types"): **Peltier** is one of the ways to
   cool **every** kind of fermentor on the Cold Side, like the Fermentation Chamber.
+- **CHANGED 2026-11-30, External Control (Peltier, Fermentation Chamber)** (OakBarn Brewery: "Peltier Controls are normally external and more like Manual
+  Valves. Just that they need to be set"; "Almost always external"; "have the Interface and Port Do Not enter and defaulted to External
+  Controlled Ticked"): a fermentor's **Peltier** and **Fermentation Chamber** boxes on the Match each Device to a Port list have
+  **External Control** on the title line, ticked to start: no Interface or Port, its Name Ext_Label_TabID, built as a Switch set by hand (.confirmation). Off, Skynet runs it with Deadband
+  from a Port, and a Peltier shows a blue pop-up with the wiring it needs ("the User must create the wiring to conform with how Skynet
+  Deadband works").
+- **CHANGED 2026-11-30, no Skip on Match each Device to a Port** (OakBarn Brewery: "No Skipping allowed. Must All be Set before you leave.
+  Close but when it comes back and interview is not done go to first unanswered question or action"): every Device is SAVED before Next;
+  ✕ Close still works, and an interview started but not finished opens again on its first question not answered (not the Welcome).
 - **CHANGED 2026-11-28, Bottom Heater and where the element is** (OakBarn Brewery: "Where is the Internal Heater Located? And add
   Bottom Heater"): **Bottom Heater** (an element under the floor of the vessel, out of the wort) is a way to heat one vessel and each
   of two vessels, after Internal Electric Element; like it, it adds an element and a probe and shows the electric Templates. With an
@@ -8830,3 +8844,6 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-11-30: Rule 6.31 item 5 changed (OakBarn Brewery: "remove that option on any exe", "Except the PI"): no Setup .exe asks "Start Skynet Brewer by itself each time you sign in to Windows?"; a user can add a Startup folder shortcut on their own (Help 190). The Pi keeps starting Skynet on boot.
 - 2026-11-30: Pump Profile pick removed (OakBarn Brewery: "Get Rid of the Pump Profile everywhere"): a new pump always starts on the Default Pump Profile; no Pump Profile tab on the ☰ Menu. The Importer is on hold; its pumps are to be checked when it restarts.
 - 2026-11-30: Rule 18.43 changed (OakBarn Brewery: "As its picture is drawn is banned in Skynet and must be updated anywhere it was used"): a valve's Orientation offers only Horizontal and Vertical; a valve saved with none becomes Horizontal, or Vertical when its picture is drawn upright (the same look) when its box opens.
+- 2026-11-30: Rule 2.75 changed (OakBarn Brewery: "Fix this dialog and all others so they get the Suggested Name"; "Add the Voice Command Field to all the Properties here"; "Make them all the same width and one line only"): every Setup Interview Device has a Voice Command field (the same API_Name as the ⬢ pop-up); a SAVED one opens with ✎ Change with its own Label and Name, the Name changed with Change Name (Rule 18.45); the Temperature Probe and Gas Valve type buttons are short, one line, the same width, the rest in Hover Help; a 1-Wire circuit made on one probe is offered to the next. A Peltier or Fermentation Chamber has External Control ticked to start (no Interface or Port); a Peltier unticked shows the wiring pop-up for Skynet's Deadband. Match each Device to a Port has no Skip; an unfinished interview opens on its first question not answered. Help 248. Builder Dialogs to match the interview later (Panel sandbox entry 59).
+- 2026-11-30: Rule 1.18 changed: the Boil Probe switch is now Vessel Type (a drop down: HLT, Brew Kettle, Mash Tun ...); the probe in the Brew Kettle is the Boil Probe; the Setup Interview fills it from its vessel. Help 138, 238.
+- 2026-11-30: Rule 2.75 changed: Save and Build your Brewery always makes a new Schema; its name box on top (no new / add to loaded choice). Help 248.
