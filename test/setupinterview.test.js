@@ -13,7 +13,7 @@ const ctx = (more = {}) => ({ defaults: {}, boil: null, patron: false, helpLang:
 
 // Panel Update 17: 6 steps; question 1 is US or Metric. 2026-11-27 (his picture, "A"): the new order, and only steps 1 and 2 must be
 // answered; Brewery, Other Defaults and Recipe Defaults are branches that open on their own page; the rows are in step order
-assert.deepEqual(SETUP_STEPS, ['Units', 'Brewer Type', 'Brewery', 'Manifold', 'Interface', 'Other Defaults', 'Recipe Defaults', 'Help Language']);      // the Interface step right after the Brewery (2026-11-28)
+assert.deepEqual(SETUP_STEPS, ['Units', 'Brewer Type', 'Brewery', 'Manifold', 'Interface', 'Initial Build', 'Other Defaults', 'Recipe Defaults', 'Help Language']);      // the Interface step right after the Brewery (2026-11-28)
 assert.equal(SETUP_QUESTIONS[0].id, 'units');
 assert.equal(SETUP_QUESTIONS[0].must, true);
 assert.deepEqual(SETUP_QUESTIONS.filter(q => q.must).map(q => q.id), ['units', 'brewerType']);
@@ -232,7 +232,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   assert.ok(u.tick && u.lead.length === 5 && u.head === 'And now for that 1st Question:' && u.ask === 'US or Metric Units? Choose One.');
   assert.doesNotMatch(JSON.stringify(u.lead), /perfer|limitaions|Temperatue|seances|eleasphed|caculations|a xml|thing go/);
   const appSrc = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.match(appSrc, /const stepShut = \(st, qs\) => st !== 'Help Language' && mustMissing\(qs, answered\)\.length > 0;/);
+  assert.match(appSrc, /const stepShut = \(st, qs\) => st !== 'Help Language' && \(mustMissing\(qs, answered\)\.length > 0 \|\| \(st === 'Initial Build' && qs\.some\(x => x\.id === 'devicePorts'\) && devicesLeft\(a\)\.length > 0\)\);/);
   assert.match(appSrc, /\(asTicks\(q, ctx, a\) \? tickedOf\(q\) == null \|\| connMissing\(q\) : q\.kind === 'potpick' \? !tickedOf\(q\) : q\.must && !answered\.has\(q\.id\)\)/);
   // after Brewery: Yes/No and up to 8 choices are Tick Boxes; more than 8 a Drop Down list (2026-11-27, Rule 2.6 changed)
   for (const id of ['yeastStarter', 'mashProfile', 'boilProfile', 'helpLang']) assert.ok(SETUP_QUESTIONS.find(q => q.id === id).tick, id);
@@ -471,7 +471,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   // two places, both opening: after the Welcome pages, and an unfinished interview opened again (2026-11-30)
   assert.equal((app.match(/nextOpen\(/g) || []).length, 2, 'nextOpen only where the interview opens');
-  assert.match(app, /answered\.add\(q\.id\); persist\(\); go\(langBack\(\)\);/);      // langBack: at + 1 unless 8. Help Language was clicked from another page
+  assert.match(app, /answered\.add\(q\.id\); persist\(\); go\(langBack\(\)\);/);      // langBack: at + 1 unless 9. Help Language was clicked from another page
 }
 
 // the Interface step (2026-11-28): first question Fritz's 4 Tick Boxes; No Automation skips the rest; New to IoT: Read Me then Plan;
@@ -481,7 +481,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   const first = SETUP_QUESTIONS.find(q => q.step === 'Interface');
   assert.ok(first.id === 'automation' && first.tick && asTicks(first, ctx(), startAnswers(ctx())) && !first.must);
   assert.equal(SETUP_QUESTIONS.findIndex(q => q.step === 'Interface'), SETUP_QUESTIONS.findLastIndex(q => q.step === 'Manifold') + 1, 'right after the Manifold');
-  const ifc = auto => shownQuestions({ ...startAnswers(ctx()), automation: auto }, ctx()).filter(q => q.step === 'Interface').map(q => q.id).filter(id => !/(Outlet|Tangential)Valve$/.test(id));      // the Manual Valve pages, by the vessels: tested below
+  const ifc = auto => shownQuestions({ ...startAnswers(ctx()), automation: auto }, ctx()).filter(q => q.step === 'Interface' || q.step === 'Initial Build').map(q => q.id).filter(id => !/(Outlet|Tangential)Valve$/.test(id));      // the Manual Valve pages, by the vessels: tested below
   assert.deepEqual(ifc('none'), ['automation', 'buildAll']);
   assert.deepEqual(ifc('newiot'), ['automation', ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => 'ifaceIot' + i), 'planKind', 'planPumps', 'planValves', 'brainKind', 'interfaceCount', 'buildAll']);
   // 2026-11-29: his Introduction to Arduino, one Read Me page each; the electrical warning (Rule 6.20) on the wiring page
@@ -679,7 +679,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
 // each Interface set up as Add Interface in a Schema (2026-11-28: "the Boards need to be set up like adding a board in a schema")
 { const m = await import('../public/setupinterview.js');
   const c = ctx(), base = { ...startAnswers(c), automation: 'wired', interfaceCount: '2' };
-  assert.deepEqual(shownQuestions(base, c).filter(q => q.step === 'Interface').map(q => q.id), ['automation', 'brainKind', 'interfaceCount', 'iface1', 'iface2', 'ifaceAll', 'buildAll']);
+  assert.deepEqual(shownQuestions(base, c).filter(q => q.step === 'Interface' || q.step === 'Initial Build').map(q => q.id), ['automation', 'brainKind', 'interfaceCount', 'iface1', 'iface2', 'ifaceAll', 'buildAll']);
   assert.ok(!shownQuestions({ ...base, automation: 'none' }, c).some(q => q.kind === 'iface'), 'No Automation: no Interfaces');
   const q2 = SETUP_QUESTIONS.find(q => q.id === 'iface2');
   assert.equal(headOf(q2, base), 'Interface 2 of 2');
@@ -760,7 +760,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.equal(S.targetLabel({ vesselUse: 'bk' }, 'vessel'), 'Your vessel (Boil Kettle)');
   assert.deepEqual(S.devicesLeft({ ...a, vesselCount: '1', vesselHeat: 'element', vesselParts: {} }).map(x => x.id), ['vessel_element', 'vessel_probe']);
   const q = S.shownQuestions(a, ctx()).find(x => x.id === 'buildAll');
-  assert.ok(q && q.step === 'Interface' && q.kind === 'buildall', 'the last Interface page');
+  assert.ok(q && q.step === 'Initial Build' && q.kind === 'buildall', 'the 6. Initial Build page');
   const qs = S.shownQuestions(a, ctx()).map(x => x.id); assert.ok(qs.indexOf('buildAll') > qs.indexOf('devicePorts'), 'after the Devices list');
   assert.equal(S.answerWords(q, { how: 'new', name: 'Brew House 2' }, ctx(), a), 'A new Schema: Brew House 2');
   assert.deepEqual(S.setupSave({ ...a, buildAll: { how: 'add', order: ['v2'] } }, ctx(), undefined, new Set(['buildAll'])).brewDefaults.buildAll.order, ['v2', 'v1', 'v3']);
@@ -984,10 +984,19 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(src, /title\.textContent = SETUP_INTRO_NUMS\[page\] \? `Setup Interview: \$\{SETUP_INTRO_NUMS\[page\]\}`/);
   assert.match(src, /class: 'setupWelcomeText setupWelcomeBig'/);
   console.log('setup interview: Welcome 1.1 + big text ok'); }
-// 8. Help Language always open; its Next ▶ / Skip go back to the page it was clicked from (OakBarn Brewery, 2026-12-01)
+// 9. Help Language always open; its Next ▶ / Skip go back to the page it was clicked from (OakBarn Brewery, 2026-12-01)
 { const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.match(src, /const stepShut = \(st, qs\) => st !== 'Help Language' && mustMissing/);
+  assert.match(src, /const stepShut = \(st, qs\) => st !== 'Help Language' && \(mustMissing/);
   assert.match(src, /const langBack = \(\) => \{ if \(q\?\.id !== 'helpLang' \|\| langFrom == null\) return at \+ 1;/);
   assert.match(src, /persist\(\); go\(langBack\(\)\);/); assert.match(src, /return go\(langBack\(\)\); \}/);
   assert.match(src, /if \(s === 'Help Language'\) langFrom = at;/);
   console.log('setup interview: Help Language return ok'); }
+// 6. Initial Build: its own step after the Interface, open only when every Device has its Interface and Port (OakBarn Brewery, 2026-12-01)
+{ const m = await import('../public/setupinterview.js');
+  assert.equal(m.SETUP_STEPS.indexOf('Initial Build'), m.SETUP_STEPS.indexOf('Interface') + 1);
+  assert.equal(m.SETUP_QUESTIONS.find(q => q.id === 'buildAll').step, 'Initial Build');
+  console.log('setup interview: 6. Initial Build step ok'); }
+// a question page draws its own steps strip (the call was stuck on the end of a comment line)
+{ const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(src, /\n {6}stripBox\.replaceChildren\(strip\);\n/); assert.doesNotMatch(src, /\/\/[^\n]*stripBox\.replaceChildren\(strip\)/);
+  console.log('setup interview: question page strip ok'); }

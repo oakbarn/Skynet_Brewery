@@ -660,7 +660,9 @@ const US_FT = 0.3048;      // feet to metres (the same factor the boil temperatu
 // Brewery Schema (OakBarn Brewery, 2026-11-28: "Defaults and beyond always live")
 export const BUILT_STEPS = ['Brewery', 'Manifold', 'Interface'];
 export const BUILT_LOCK_TIP = 'Already built into your Brewery Schema: these answers cannot be changed here. To start over, use 🆕 Start a new Brewery Schema on the first Brewery page.';
-export const SETUP_STEPS = ['Units', 'Brewer Type', 'Brewery', 'Manifold', 'Interface', 'Other Defaults', 'Recipe Defaults', 'Help Language'];
+// 6. Initial Build after the Interface, open only once every Device has its Interface and Port (OakBarn Brewery, 2026-12-01: "Add a 6. Initial
+// Build after the Interface that would only be available when all the Devices are assigned Interfaces and Ports")
+export const SETUP_STEPS = ['Units', 'Brewer Type', 'Brewery', 'Manifold', 'Interface', 'Initial Build', 'Other Defaults', 'Recipe Defaults', 'Help Language'];
 // the first Interface question (OakBarn Brewery, 2026-11-28, his picture: "Interface First question", four Tick Boxes on one row;
 // "Branch from Answer"; "No Automation, Skip Interface Interview"): every answer opens its own branch of Interface questions; No
 // Automation skips the rest of the Interface Interview. [value, his words]
@@ -1194,7 +1196,7 @@ export const SETUP_QUESTIONS = [
     why: '⚙ Set opens the same Add Device pop-up as a build: pick its Interface and Port (only the free Ports that fit it are offered), its Tab and Name. Save puts it back on this list as Saved, so you can do the next one. Once all are saved, the Build Tab makes them.',
     start: (ctx, a) => devPortsClean(ctx.defaults?.devicePorts, a || ctx.defaults) },
   // last: save and build it all on the 🔨 Build Tab, in a new Schema (most common) or this one
-  { id: 'buildAll', step: 'Interface', kind: 'buildall', save: 'defaults', show: a => buildTargets(a).length > 0,
+  { id: 'buildAll', step: 'Initial Build', kind: 'buildall', save: 'defaults', show: a => buildTargets(a).length > 0,
     // always a new Schema, its name on top; no "Where should your brewery be built?" (OakBarn Brewery, 2026-11-30, his picture)
     head: 'Save and Build your Brewery', ask: 'Name of the new Schema', noAsk: true,
     why: '🔨 Save and Build all saves your answers, then builds every vessel, one at a time, on the 🔨 Build Tab with its Devices on their IPs, each with the Interface and Port SAVED on the list. Pipe them, then Save, as for any build. A new Schema has no Skip or Next ▶ here: Save and Build creates the new schema.',

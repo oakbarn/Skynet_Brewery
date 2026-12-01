@@ -17201,7 +17201,7 @@ async function setupInterview({ first = false } = {}) {
   return new Promise(res => {
     // the Brewery Construction Rap: once per interview, at the first vessel's first page; Close stops it
     let song = null, sang = false;
-    // 8. Help Language is always open: a click on it remembers the page it came from, and its Next ▶ or Skip goes back there
+    // 9. Help Language is always open: a click on it remembers the page it came from, and its Next ▶ or Skip goes back there
     // (OakBarn Brewery, 2026-12-01: "if a user clicked the Help Language from page 2.2, could closing the Help return the user to where he
     // jumped to help from" - "Yes")
     let langFrom = null;
@@ -17242,8 +17242,9 @@ async function setupInterview({ first = false } = {}) {
     // the strip's steps are not available (⛔) until the must ones are answered: a click there would skip them
     // (OakBarn Brewery, 2026-11-27: "a Click on any of the 1. Units 2. Brewer Type .. hot spots do not work"): every step of the strip
     // has the ⛔ until 1 and 2 are answered
-    const stepShut = (st, qs) => st !== 'Help Language' && mustMissing(qs, answered).length > 0;
-    const STEP_SHUT = 'Not available until 1. Units and 2. Brewer Type are answered.';
+    const stepShut = (st, qs) => st !== 'Help Language' && (mustMissing(qs, answered).length > 0 || (st === 'Initial Build' && qs.some(x => x.id === 'devicePorts') && devicesLeft(a).length > 0));
+    const STEP_SHUT = 'Not available until 1. Units and 2. Brewer Type are answered.', BUILD_SHUT = 'Not available until every Device has its Interface and Port.';
+    const shutTip = st => st === 'Initial Build' && !mustMissing(shownQuestions(a, ctx), answered).length ? BUILD_SHUT : STEP_SHUT;
     // a Tick Box question: what is ticked now (null: nothing). An answered one starts ticked on its answer
     const ticked = new Map();
     const tickedOf = q => ticked.has(q.id) ? ticked.get(q.id) : answered.has(q.id) ? a[q.id] : null;
@@ -17274,7 +17275,7 @@ async function setupInterview({ first = false } = {}) {
       const go = n => { if (n === at - 1 && joinedBranch(qs, n + 1) === qs[n]) n--; if (n === at + 1 && pq) n++; at = n; draw(); };      // ◀ Back from a joined page goes past its branch
       // a step is green when every question in it is answered; a click goes to its first open question
       const firstOf = (s, open) => { const i = qs.findIndex(x => x.step === s && (!open || !isGreen(x, qs, answered))); return i < 0 ? (open ? firstOf(s, false) : qs.length) : i; };
-      const strip = h('ol', { class: 'nsiSteps' }, ...steps.map((s, i) => stepShut(s, qs) ? h('li', { class: (i === now ? 'now ' : '') + 'setupNoSkip setupNoStep', title: STEP_SHUT }, s)
+      const strip = h('ol', { class: 'nsiSteps' }, ...steps.map((s, i) => stepShut(s, qs) ? h('li', { class: (i === now ? 'now ' : '') + 'setupNoSkip setupNoStep', title: shutTip(s) }, s)
         : h('li', { class: i === now ? 'now' : (s === 'Done' ? false : stepGreen(s, qs, answered)) ? 'done' : '',
         style: 'cursor:pointer', title: 'Go to this step', onclick: () => { if (s === 'Help Language' && q?.step !== 'Help Language') langFrom = at; go(s === 'Done' ? qs.length : firstOf(s, true)); } }, s)));
       const next = () => {
@@ -17285,7 +17286,7 @@ async function setupInterview({ first = false } = {}) {
         if (q.kind === 'branch') return go(at + 1);
         skipped.delete(q.id); answered.add(q.id); persist(); go(langBack());
       };
-      // back to the page 8. Help Language was opened from, else the next page
+      // back to the page 9. Help Language was opened from, else the next page
       const langBack = () => { if (q?.id !== 'helpLang' || langFrom == null) return at + 1; const n = langFrom; langFrom = null; return n; };
       const keep = x => { if (x.start) { a[x.id] = x.start(ctx, a); skipped.add(x.id); if (answered.delete(x.id)) persist(); } };
       // Skip on a branch's first page skips every question of the branch; inside it, Skip skips that question
@@ -17660,7 +17661,9 @@ async function setupInterview({ first = false } = {}) {
         if (q.id === qs.find(x => x.step === 'Brewery' && x.kind !== 'branch')?.id) body.querySelector('.setupBuiltNote').after(h('p', {}, h('button', { type: 'button', class: 'primary setupNewBrewery',
           title: 'Start over in the Brewery, Manifold and Interface steps for a new Brewery Schema. Your Schemas stay as they are; the other steps keep their answers.', onclick: () => newBrewery().catch(e => toast(e.message, true)) }, '🆕 Start a new Brewery Schema')));
       }
-      title.textContent = done ? 'Setup Interview: Done' : `Setup Interview ${pageNumber(qs, at)}: ${q.step}`;      // numbered (1.1, 2.1, 3.1, 3.2 ...) stripBox.replaceChildren(strip);
+      title.textContent = done ? 'Setup Interview: Done' : `Setup Interview ${pageNumber(qs, at)}: ${q.step}`;      // numbered (1.1, 2.1, 3.1, 3.2 ...)
+      // the steps strip of this page (it was stuck on a comment line, so a question page kept the strip of the page before)
+      stripBox.replaceChildren(strip);
     };
     // 🆕 Start a new Brewery Schema: the Brewery, Manifold and Interface answers start over (blank), saved at once; the rest stay
     const newBrewery = async () => {
@@ -17681,7 +17684,7 @@ async function setupInterview({ first = false } = {}) {
       // Next ▶ has the focus, so Enter goes on
       const nextBtn = h('button', { type: 'button', class: 'primary', onclick: start }, 'Next ▶'); setTimeout(() => nextBtn.focus());
       const firstOf = s => { const i = qs.findIndex(x => x.step === s && !isGreen(x, qs, answered)); return i < 0 ? Math.max(0, qs.findIndex(x => x.step === s)) : i; };
-      stripBox.replaceChildren(h('ol', { class: 'nsiSteps' }, ...SETUP_STEPS.map(s => stepShut(s, qs) ? h('li', { class: 'setupNoSkip setupNoStep', title: STEP_SHUT }, s)
+      stripBox.replaceChildren(h('ol', { class: 'nsiSteps' }, ...SETUP_STEPS.map(s => stepShut(s, qs) ? h('li', { class: 'setupNoSkip setupNoStep', title: shutTip(s) }, s)
         : h('li', { class: stepGreen(s, qs, answered) ? 'done' : '', style: 'cursor:pointer', title: 'Go to this step', onclick: () => { if (s === 'Help Language') langFrom = at; go(s === 'Done' ? qs.length : firstOf(s)); } }, s))));
       bar.replaceChildren(h('span', { class: 'spacer' }),
         h('button', { type: 'button', title: 'Open the Help page of the Setup Interview', onclick: () => openHelp('248-setup-interview') }, '? Help'),

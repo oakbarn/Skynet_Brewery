@@ -7993,7 +7993,8 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 
 ## Change log
 
-- 2026-12-01: Rule 2.75 changed: the 8. Help Language step is always open (no ⛔), and clicked from any page its Next ▶ or Skip goes back to that page. Help 248.
+- 2026-12-01: Rule 2.75 changed: a new step 6. Initial Build after 5. Interface holds Save and Build your Brewery; its hot spot has the ⛔ until every Device has its Interface and Port. Other Defaults, Recipe Defaults and Help Language are now 7, 8 and 9. Help 248.
+- 2026-12-01: Rule 2.75 changed: the 9. Help Language step is always open (no ⛔), and clicked from any page its Next ▶ or Skip goes back to that page. Help 248.
 - 2026-12-01: Rule 2.75 changed: the Welcome page is numbered 1.1 at the top (every page gets its number from OakBarn Brewery, page by page; a daughter dialog uses a letter, 1.1a) and its text is in a bigger font. Help 248.
 - 2026-12-01: Rule 2.75 changed: on the Units page only (to show how), ⬅ Click One sits beside the Tick Boxes until one is ticked, then Click Next ⬇ points at Next ▶. Help 248.
 - 2026-11-28: Rule 2.75 changed: Match each Device to a Port: a list of every Device; ⚙ Set opens the Add Device dialog of a build and 💾 Save keeps it on the list. Help 248.
