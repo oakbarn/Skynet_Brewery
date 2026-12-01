@@ -9424,6 +9424,12 @@ function potBaseSvg(kind) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 40" width="100%" height="100%" preserveAspectRatio="none">${k}</svg>`;
 }
 // one picture of the pot: mode 'built' (as on Brew Day), 'pipes' (built, with sample pipes) or 'build' (its IPs, as on the Build Tab)
+// a Steam Slayer as Built, out the side of the vessel (out: 1 right, -1 left): its 2 in stub, the tube hanging down, a cold water inlet
+// near the top and its drain at the bottom
+const steamSlayerSvg = out => { const f = out > 0 ? '' : ' transform="translate(44 0) scale(-1 1)"';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 96" width="44" height="96"><defs><linearGradient id="ssg" x1="0" x2="1"><stop offset="0" stop-color="#8d9399"/><stop offset=".45" stop-color="#e3e6e9"/><stop offset="1" stop-color="#7b8187"/></linearGradient></defs><g${f}>`
+    + `<rect x="2" y="7" width="18" height="14" fill="url(#ssg)" stroke="#3d4247" stroke-width="1.5"/><rect x="18" y="2" width="20" height="86" rx="3" fill="url(#ssg)" stroke="#3d4247" stroke-width="1.5"/>`
+    + `<rect x="37" y="10" width="6" height="8" fill="#2f86c9" stroke="#1d5a88" stroke-width="1"/><rect x="24" y="87" width="8" height="8" fill="url(#ssg)" stroke="#3d4247" stroke-width="1.5"/></g></svg>`; };
 function potLook(w, mode, PW = 240) {
   const PH = Math.round(PW * potAspect(w)), M = mode === 'pipes' ? 70 : 24, box = h('div', { class: 'potLook', style: `position:relative;width:${PW + 2 * M}px;height:${PH + M + 24}px` });
   const pot = h('div', { style: `position:absolute;left:${M}px;top:12px;width:${PW}px;height:${PH}px;background:url("data:image/svg+xml,${encodeURIComponent(potSvg(w))}") center/100% 100% no-repeat` });
@@ -9473,7 +9479,13 @@ function potLook(w, mode, PW = 240) {
     // the Steam Slayer: its 2 in fitting on its IP, with a sample pipe out to the side (its own drawing comes later; OakBarn Brewery,
     // 2026-11-28: "Building a vessel steam slayer did not create IP": nothing was drawn there)
     else if (p.part === 'steamSlayer') { if (mode === 'pipes') bar(x, y, p.x < 0.5 ? 0 : PW + 2 * M, y);
-      box.append(h('div', { class: 'potLookOpen potLookSteam', title: `${p.name}: 2 in fitting`, style: `left:${x - 11}px;top:${y - 11}px` })); }
+      box.append(h('div', { class: 'potLookOpen potLookSteam', title: `${p.name}: 2 in fitting`, style: `left:${x - 11}px;top:${y - 11}px` }));
+      // as Built: the Steam Slayer itself out the side, a tube hanging down with its cold water inlet, and its Reducer when picked
+      // (OakBarn Brewery, 2026-11-30: "and on a steam slayer": nothing was drawn on the Built picture)
+      if (mode === 'built') { const out = p.x < 0.5 ? -1 : 1, rd = w.steamReducer === 'reducer', d = h('div', { class: 'potLookSlayer', title: rd ? `${p.name}: 2 in to 1.5 in Reducer` : p.name,
+          style: `position:absolute;left:${out > 0 ? x : x - 44}px;top:${y - 14}px;width:44px;height:96px` });
+        d.innerHTML = steamSlayerSvg(out); box.append(d);
+        if (rd) pic('Images/Skynet/Other_Equipment/Skynet_TC2_1_Reducer_Front.svg', x, y, 26, 26, `${p.name}: 2 in to 1.5 in Reducer`); } }
     // an Open Fitting (hole): a fitting ring with the open hole in it (OakBarn Brewery, 2026-11-28: his picture, nothing was drawn there)
     else if (p.part === 'extra') box.append(h('div', { class: 'potLookOpen' + (p.back ? ' back' : ''), title: `${p.name}: Open Fitting`, style: `left:${x - 8}px;top:${y - 8}px` }));
   }

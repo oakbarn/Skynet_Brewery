@@ -938,3 +938,8 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.deepEqual(vp.POT_SPARGE_SHUT.map(([k]) => k), ['none', 'mball', 'motor', 'mballElbow', 'motorElbow']);
   assert.match(src, /const out = p\.x < 0\.5 \? -1 : 1, tee = SPARGE_TEE_PICS\[w\.spargeTee\], sv = SPARGE_SHUT_PICS\[w\.spargeShut\];/);
   console.log('setup interview: sparge shutoff + tee ok'); }
+// the Steam Slayer drawn on the Built picture, with its Reducer when picked (OakBarn Brewery, 2026-11-30: "and on a steam slayer")
+{ const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(src, /if \(mode === 'built'\) \{ const out = p\.x < 0\.5 \? -1 : 1, rd = w\.steamReducer === 'reducer', d = h\('div', \{ class: 'potLookSlayer'/);
+  assert.match(src, /d\.innerHTML = steamSlayerSvg\(out\)/);
+  console.log('setup interview: Steam Slayer built ok'); }
