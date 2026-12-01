@@ -978,3 +978,9 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(src, /q\.id === 'units' && tickedOf\(q\) == null \? h\('div', \{ class: 'setupHint setupHintOne'/);
   assert.match(src, /q\.id === 'units' \? h\('div', \{ class: 'setupHint setupHintNext'/);
   console.log('setup interview: Click One / Click Next ok'); }
+// the Welcome page: number 1.1 at the top and its body in a bigger font (OakBarn Brewery, 2026-12-01, his 1.1 picture)
+{ const m = await import('../public/setupinterview.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.equal(m.SETUP_INTRO_NUMS.welcome, '1.1');
+  assert.match(src, /title\.textContent = SETUP_INTRO_NUMS\[page\] \? `Setup Interview: \$\{SETUP_INTRO_NUMS\[page\]\}`/);
+  assert.match(src, /class: 'setupWelcomeText setupWelcomeBig'/);
+  console.log('setup interview: Welcome 1.1 + big text ok'); }

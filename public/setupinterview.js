@@ -1005,6 +1005,9 @@ export const SETUP_START = {
 };
 // the screens before question 1, in Fritz's order (at -6 is the first)
 export const SETUP_INTRO = ['welcome', 'guide', 'tick', 'drop', 'hot', 'start'];
+// the number at the top of each intro page, given page by page (OakBarn Brewery, 2026-12-01: "Add the 1.1 at the Top and Renumber every Dialog
+// in the interview. If it seems that it is a daughter Dialog use 1.1a"; "I will put the page numbers on 1 by 1")
+export const SETUP_INTRO_NUMS = { welcome: '1.1' };
 
 export const SETUP_QUESTIONS = [
   // ---- 1 and 2: must be answered (Skip shows 🚫 Not allowed)

@@ -50,7 +50,7 @@ The buttons, the title and the steps strip are frozen at the top: only the page 
 Every run starts with six screens before the first question. **Next ▶** (at the top, or after **Click to proceed:**) or **Skip**
 goes on; **◀ Back** goes to the screen before.
 
-1. **Welcome**: see below.
+1. **Welcome** (numbered **1.1** at the top; its text is in a bigger font, down to Click to proceed): see below.
 2. **The button guide**: each button at the top, as it looks, and what it does, with the ⛔ ones (Skip and Next ▶ on 1. Units and
    2. Brewer Type until answered; Close and ✕ until 1 and 2 are answered).
 3. **How to answer**: questions are answered in two methods. The first is a **Tick Box** ("Are you a morning person?"), shown before

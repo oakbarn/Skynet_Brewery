@@ -54,7 +54,7 @@ Les boutons, le titre et la bande d’étapes restent figés en haut : seule la 
 Chaque passage commence par six écrans avant la première question. **Next ▶** (en haut, ou après **Click to proceed:**) ou
 **Skip** continue ; **◀ Back** revient à l’écran précédent.
 
-1. **Welcome** (bienvenue) : voir plus bas.
+1. **Welcome** (bienvenue ; numérotée **1.1** en haut ; son texte est en plus gros caractères, jusqu’à Click to proceed) : voir plus bas.
 2. **Le guide des boutons** : chaque bouton du haut, tel qu’il apparaît, et ce qu’il fait, avec ceux marqués ⛔ (Skip et Next ▶ sur
    1. Units et 2. Brewer Type tant qu’ils n’ont pas de réponse ; Close et ✕ tant que 1 et 2 n’ont pas de réponse).
 3. **Comment répondre** : on répond aux questions de deux façons. La première est une **case à cocher** (« Are you a morning
