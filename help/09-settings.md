@@ -2,7 +2,7 @@
 
 ## Start from a sample Schema (admins)
 
-Ready-made brewery Schemas: **Two vessel, one pump**, **Three vessel, one pump** and **BrewZilla brew day**. Every board starts on the simulator. Loading one replaces your Tabs, Devices and Widgets; a copy of your current Schema is saved first in `config/backups` on the Pi.
+Also from **☰ Menu > 🍺 Sample Schemas** (the Welcome sample picker no longer opens by itself). Ready-made brewery Schemas: **Two vessel, one pump**, **Three vessel, one pump** and **BrewZilla brew day**. Every board starts on the simulator. Loading one replaces your Tabs, Devices and Widgets; a copy of your current Schema is saved first in `config/backups` on the Pi.
 
 ## My account
 

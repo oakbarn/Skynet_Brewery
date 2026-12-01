@@ -2,7 +2,7 @@
 
 ## Partir d'un Schema d'exemple (Admins) {#start-from-a-sample-schema-admins}
 
-Des Schemas de brasserie tout prêts : **Two vessel, one pump**, **Three vessel, one pump** et **BrewZilla brew day**. Chaque carte démarre sur le simulateur. En charger un remplace vos Tabs, Devices et Widgets ; une copie de votre Schema actuel est d'abord enregistrée dans `config/backups` sur le Pi.
+Aussi depuis **☰ Menu > 🍺 Sample Schemas** (le choix d’exemples de bienvenue ne s’ouvre plus tout seul). Des Schemas de brasserie tout prêts : **Two vessel, one pump**, **Three vessel, one pump** et **BrewZilla brew day**. Chaque carte démarre sur le simulateur. En charger un remplace vos Tabs, Devices et Widgets ; une copie de votre Schema actuel est d'abord enregistrée dans `config/backups` sur le Pi.
 
 ## My account (mon compte) {#my-account}
 
