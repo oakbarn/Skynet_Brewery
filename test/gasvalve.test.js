@@ -30,7 +30,7 @@ test('a SAVED Device opens whole with Change: no shortened box, no new As its pi
 });
 
 test('interview Devices: Voice Command on every one, a SAVED one keeps its Label and Name and has Change Name (OakBarn Brewery, 2026-11-30)', () => {
-  assert.match(app, /\.\.\.\(ivDevice \? \[\['apiName', 'Voice Command', 'text', null, false, false, \{ tip: DB_TIPS\.apiName, \.\.\.after \}\]\] : \[\]\)/);
+  assert.match(app, /\.\.\.\(ivDevice \? \[\['apiName', 'Voice Command', 'text', null, false, false, \{ tip: DB_TIPS\.apiName \}\]\] : \[\]\)/);
   assert.match(app, /e\._ivSaved \? \[\['name', n\(\) \+ 'Name', 'namechg'/);
   assert.match(app, /if \(e\._ivSaved\) Object\.assign\(work, \{ label: e\.label \?\? '', name: e\.name, _ivName: true \}\)/);
   assert.match(app, /obj\._ref \|\| obj\._ivName/);
@@ -79,4 +79,11 @@ test('a Peltier run by Skynet is built with its Fermentor Control: Peltier Cool 
   assert.match(app, /const cool = devs\[`\$\{t\}_peltier`\], heat = devs\[`\$\{t\}_peltierHeat`\], probe = devs\[`\$\{t\}_probe`\];/);
   assert.match(app, /if \(!cool \|\| cool\.external \|\| !heat \|\| !probe\) continue;/);
   assert.match(app, /type: FERM_TYPE, label, workspace: tabOf\(cool, t\), input: probe\.name, heat: heat\.name, cool: cool\.name, mode: 'auto'/);
+});
+
+test('interview probe: no type pop-up when the vessel box picked it; Device Type is a drop down that opens the box again as that type', () => {
+  assert.match(app, /let key = ivProbeSwap\?\.key; if \(!key\) \{ try \{ const pt = x\.t\[0\] === 'f' \? '' : interviewPot\(a, x\.t\)\.probeType;/);
+  assert.match(app, /if \(!key\) \{ key = await choose\(`Type of Temperature Probe: \$\{title\}`/);
+  assert.match(app, /\['_probeKind', 'Device Type', 'sel', tempKinds\(\)\.map/);
+  assert.match(app, /\$\('#dlg'\)\.close\('ivKind'\)/);
 });

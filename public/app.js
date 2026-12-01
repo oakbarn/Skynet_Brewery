@@ -6980,7 +6980,7 @@ const PRESETS = {
 };
 // Arduino Mega 2560 pin lists for the pin picker. Analog pins are shown as A0-A15 with BruControl's number (54-69); either can be typed.
 (() => {
-  const an = [...Array(16).keys()].map(i => [`A${i}`, `A${i} = pin ${54 + i}`]);
+  const an = [...Array(16).keys()].map(i => [`A${i}`, `A${i}/${54 + i}`]);
   const tagged = i => [String(i), `D${i}` + (pinTag(i) ? `  (${pinTag(i)})` : '')];      // D5 (PWM), D2 (PWM + Counter), D18 (Counter)
   const dig = [...Array(54).keys()].map(tagged);
   const lists = { analog: an, digital: [...dig, ...an], pwm: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 44, 45, 46].map(tagged), interrupt: [2, 3, 18, 19, 20, 21].map(tagged), rtdcs: RTD_CS_PINS.map(tagged) };      // rtdcs: RTD CS pins on a Mega (Rule 6.9)
@@ -8012,15 +8012,25 @@ function ivPumpStart(a, n) {
 let ivDevice = false, ivIfacesAfter = null;
 // the new Schema's Tabs as Tab objects with their IDs (Brew House BH ...)
 function ivTabList(a) { const out = []; for (const name of interviewTabs(a)) out.push({ name, id: defaultTabId(name, out.map(w => w.id)) }); return out; }
+// a probe's Device Type changed in the box: the box opens again as that type, keeping what was typed (OakBarn Brewery, 2026-11-30: "Make DDLB")
+let ivProbeSwap = null, ivProbeNext = null;
 async function ivDeviceDialog(x, was, ifaces, others, a) {
+  ivProbeSwap = ivProbeNext = null;
+  for (let w = was; ;) { const r = await ivDeviceDialogOnce(x, w, ifaces, others, a); ivProbeSwap = null; if (!ivProbeNext) return r; ivProbeSwap = ivProbeNext; ivProbeNext = null; w = null; }
+}
+async function ivDeviceDialogOnce(x, was, ifaces, others, a) {
   let e = was ? { ...clone(was), _ivSaved: true } : null; ivIfacesAfter = null;
   const title = `${x.owner}: ${x.words}`;
   if (!e) {
     if (x.kind === 'probe') {
-      const key = await choose(`Type of Temperature Probe: ${title}`, tempKinds().map(([k, l, x]) => [probeShort(l, x), k, PROBE_SHORT_TIPS[probeShortKey(x)]]), tempKinds()[0][0], true);
-      if (key === undefined) return null;
+      // no Type of Temperature Probe pop-up when the vessel's box picked the Probe Type (OakBarn Brewery, 2026-11-30, his picture: "One
+      // Click Rule!"); its Device Type drop down changes it
+      let key = ivProbeSwap?.key; if (!key) { try { const pt = x.t[0] === 'f' ? '' : interviewPot(a, x.t).probeType; key = tempKinds().find(([, l]) => l === pt)?.[0]; } catch { } }
+      // nothing picked before: the short Type of Temperature Probe pop-up (OakBarn Brewery, 2026-11-30: "now without all the clutter it is OK")
+      if (!key) { key = await choose(`Type of Temperature Probe: ${title}`, tempKinds().map(([k, l, x]) => [probeShort(l, x), k, PROBE_SHORT_TIPS[probeShortKey(x)]]), tempKinds()[0][0], true); if (key === undefined) return null; }
       const [img, w] = THERMOWELLS.Short;
       e = { name: 'Temp_New', type: 'temperature', subtype: 'thermowell', thermowell: 'Short', w, h: 60, units: '°F', precision: 1, ...clone(tempKindOf(key)), backpath: img, background: 1 };
+      if (ivProbeSwap) e._ivKeep = ivProbeSwap.keep;
     } else if (x.kind === 'pump') {
       // a pump of the Manifold Interview: Add Pump as on the Build Tab, with what was set in its box on the Manifold step
       e = ivPumpStart(a, x.t.slice(1)); e._title = `${title}: ${e._title}`;
@@ -8061,6 +8071,7 @@ async function ivDeviceDialog(x, was, ifaces, others, a) {
 // Voice Command is the same as the Label: a tick on the Label Visible line (OakBarn Brewery, 2026-11-30: "a Tick Mark By Label to copy label
 // to Voice Command"; "That could be any device"; "Put on Label Visible Line"). Ticked, the Voice Command box follows the Label and can not
 // be typed in; it starts ticked when the two are already the same. Nothing extra is saved: only the Voice Command.
+const PROBE_KIND_TIP = 'The kind of probe. Pick another one and the box opens again for it, keeping its Label, Tab and Voice Command.';
 const API_SAME_TIP = 'Ticked: the Voice Command is the Label, and follows it when the Label changes.';
 const apiSameField = w => ['_apiSame', 'Voice Command same as Label', 'tick', null, false, false, { tip: API_SAME_TIP }];
 const apiSameStart = w => { w._apiSame = !!String(w.label ?? '').trim() && cleanApiName(w.apiName) === cleanApiName(w.label); };
@@ -8109,7 +8120,9 @@ async function newDeviceDialog(e, hint, what) {
     ...(ext ? [['external', 'External Control', 'bool', null, false, false, { tip: EXT_CTL_TIP, inTitle: true }]] : []), ['label', n() + 'Label', 'text', null, false, false, { tip: T.label, ...(dd ? { up: 2, attr: LABEL_POP } : {}) }], ['hideName', 'Label Visible', 'show', null, false, false, { tip: isPumpDev(e) ? LABEL_VISIBLE_PUMP_TIP : mbv ? T.vLabelVisible : T.labelVisible , ...(ivDevice ? { with: apiSameField() } : {}) }],
     ['device', n() + 'Interface', 'dev', 'addnewid', false, false, { tip: ifaceTip(e), wired: true, ...(pinPort ? { with: [...portF.slice(0, 4), ...(portF.length < 4 ? [undefined] : []), false, false, { tip: pr && isOneWire(e) ? T.pNum : portTip(e) }] } : {}) }],
     ...(pinPort ? [] : [[...portF.slice(0, 1), n() + portF[1], ...portF.slice(2), ...(portF.length < 4 ? [undefined] : []), false, false, { tip: T.port, wired: true }]]),
-    ...(codes.length > 1 && !(e.template && e.typeCode) && (!dd || pwm) ? [['typeCode', 'Device Type', 'sel', codes.map(([c, l]) => [c, `${shownType({ ...e, typeCode: c })}   ${l}`]), false, false, { tip: typeTip(e) }]] : []),
+    // a probe of the Setup Interview: its Device Type is a drop down of the probe types (OakBarn Brewery, 2026-11-30: "Make DDLB")
+    ...(ivDevice && e.type === 'temperature' ? [['_probeKind', 'Device Type', 'sel', tempKinds().map(([k, l, x]) => [k, `${shownType({ ...x, type: 'temperature' })}   ${probeShort(l, x)}`]), false, false, { tip: PROBE_KIND_TIP }]] : []),
+    ...(!(ivDevice && e.type === 'temperature') && codes.length > 1 && !(e.template && e.typeCode) && (!dd || pwm) ? [['typeCode', 'Device Type', 'sel', codes.map(([c, l]) => [c, `${shownType({ ...e, typeCode: c })}   ${l}`]), false, false, { tip: typeTip(e) }]] : []),
     ['workspace', n() + 'Tab', 'ws', 'addnewid', false, false, { tip: tabTip(e) }],
     // a Heating Element: the method it starts in, the same list as on the Tab where it switches on the fly; Hysteresis to start (OakBarn
     // Brewery, 2026-11-30: "Primary Heating Method. Use the same ellipses that are on the tab when you can switch on the fly. Have
@@ -8123,7 +8136,7 @@ async function newDeviceDialog(e, hint, what) {
       ['_sugNote', 'Suggested Name. You may edit it to make it your own.', 'note', null, false, false, after]]),
     // the Voice Command on every Device of the Setup Interview: the same field as in the ⬢ Database, .API, and Voice Command pop-up (OakBarn
     // Brewery, 2026-11-30: "Add the Voice Command Field to all the Properties here. Both are the same field")
-    ...(ivDevice ? [['apiName', 'Voice Command', 'text', null, false, false, { tip: DB_TIPS.apiName, ...after }]] : []),
+    ...(ivDevice ? [['apiName', 'Voice Command', 'text', null, false, false, { tip: DB_TIPS.apiName }]] : []),      // shown at once (OakBarn Brewery, 2026-11-30: "Add Voice Command Field")
     // the Profile it starts with: the one marked Default first (Valve and Pump Profiles, 2026-11-14)
     // no Pump Profile pick: a new pump starts on the Default Pump Profile (OakBarn Brewery, 2026-11-30: "Get Rid of the Pump Profile everywhere
     // and set a new pump to the default profile. Only 1 user in a 1000 might make a pump")
@@ -8136,7 +8149,7 @@ async function newDeviceDialog(e, hint, what) {
     ...(elem ? [...ELEM_GRAPHIC_FIELDS(e, after, true), ...ELEM_OVERLAY(e, after), ...ELEM_OWN(e, after)] : []),        // a Heating Element: no Cover either
     ...(isPumpDev(e) || mbv ? PUMP_XYWH(after) : [...(dd ? [['x', 'X (Horizontal)', 'num', null, false, false, { tip: T.xy, ...after }], ['y', 'Y (Vertical)', 'num', null, false, false, { tip: T.xy, ...after }]] : []),
       ['w', 'Width (pixels)', 'num', null, false, false, { tip: T.size, ...after }], ['h', 'Height (pixels)', 'num', null, false, false, { tip: T.size, ...after }]]),      // a Pump: X, Y, Width and Height on one line
-    ...(dd && !pwm ? [['typeCode', 'Device Type', 'ro', shownType({ ...e, typeCode: work.typeCode || drillCode(e) }), false, false, { tip: devTypeTip({ ...e, typeCode: work.typeCode || drillCode(e) }) }]] : [])];
+    ...(dd && !pwm && !(ivDevice && e.type === 'temperature') ? [['typeCode', 'Device Type', 'ro', shownType({ ...e, typeCode: work.typeCode || drillCode(e) }), false, false, { tip: devTypeTip({ ...e, typeCode: work.typeCode || drillCode(e) }) }]] : [])];
   work.w = e.w; work.h = e.h;
   if (ext) work.external = e.external !== false;
   work.hideName = e.hideName ?? true;        // Label Visible starts at No (Fritz, 2026-11-04, Rule 18.15)
@@ -8149,9 +8162,12 @@ async function newDeviceDialog(e, hint, what) {
   if (pwm && !String(work.label ?? '').trim()) work.label = autoLabel(pwmAutoLabel(e));      // PWM_1, 4_20_1, 0_10_1 ... (Fritz, 2026-11-05, Rule 18.25)
   work.workspace = buildGoesTo(e.workspace);    // the Default Tab, else the Tab it was added from (Rule 4.6)
   if (dd && !pr && !work.typeCode) work.typeCode = drillCode(e);      // the list it was picked in (Rule 4.2): shown greyed out, read only
-  if (e._ivSaved) Object.assign(work, { label: e.label ?? '', name: e.name, _ivName: true });      // ✎ Change on the Setup Interview's list: its own Label and Name, as saved
+  if (e._ivSaved) Object.assign(work, { label: e.label ?? '', name: e.name, _ivName: true });
+  // a probe opened again as another type: what was typed (its own Label, not the tP_ one made for the old type)
+  if (e._ivKeep) { const k = { ...e._ivKeep }; if (/^tP_\w+_\d+$/.test(k.label || '')) delete k.label; Object.assign(work, k); if (k.device) e.device = k.device; if (k.workspace) e.workspace = k.workspace; delete e._ivKeep; }      // ✎ Change on the Setup Interview's list: its own Label and Name, as saved
   if (ivDevice) work.apiName = e.apiName ?? '';
   if (ivDevice) apiSameStart(work);
+  if (ivDevice && e.type === 'temperature') work._probeKind = tempKey(e);
   if (dd) { work.database = e.database; work.api = e.api; work.apiName = e.apiName; dbToWork(work); }       // Database and .API in its ⬢ pop-up (Fritz's screen 7)
   if (dd) Object.assign(work, { x: e.x, y: e.y, imageOff: e.imageOff, subtype: e.subtype, tap: pr ? undefined : e.tap || 'toggle', imageOverlay: e.imageOverlay, flipH: e.flipH, flipV: e.flipV, nameFontSize: e.nameFontSize, nameFontFamily: e.nameFontFamily, nameBold: e.nameBold, nameColor: e.nameColor, nameBg: e.nameBg, nameAlign: e.nameAlign });
   if (isPumpDev(e)) Object.assign(work, { cover: e.cover || 'None', pumpIn: e.pumpIn, pumpOut: e.pumpOut, pumpLink: e.pumpLink, ipTypeIn: e.ipTypeIn, ipTypeOut: e.ipTypeOut });
@@ -8225,6 +8241,11 @@ async function newDeviceDialog(e, hint, what) {
   const extChange = ev => { if (ev.target?.dataset?.k !== 'external') return; if (!ev.target.checked && extKind === 'peltier') bluePopup(PELTIER_DB_POP.title, PELTIER_DB_POP.lines); gate(); body.querySelector('[data-k="workspace"]')?.dispatchEvent(new Event('change', { bubbles: true })); };
   if (ext) dlgEl.addEventListener('change', extChange, true);
   const apiSame = ev => { if (['label', '_apiSame'].includes(ev.target?.dataset?.k)) apiSameSync(dlgEl); };
+  const probeKind = ev => { if (ev.target?.dataset?.k !== '_probeKind' || ev.target.value === tempKey(e)) return;
+    const w = {}; try { readFields(w, body); } catch { }
+    ivProbeNext = { key: ev.target.value, keep: Object.fromEntries(['label', 'hideName', 'apiName', 'workspace', 'device'].filter(k => w[k] !== undefined).map(k => [k, w[k]])) };
+    $('#dlg').close('ivKind'); };
+  if (ivDevice && e.type === 'temperature') dlgEl.addEventListener('change', probeKind, true);
   if (ivDevice) { dlgEl.addEventListener('input', apiSame, true); dlgEl.addEventListener('change', apiSame, true); setTimeout(() => apiSameSync(dlgEl), 0); }
   try {
     const autoNames = new Set();      // every Suggested Name this box has filled in: a name still one of them was not typed (OakBarn Brewery, 2026-11-24: "I did not suggest the name, Skynet did")
@@ -8426,7 +8447,7 @@ async function newDeviceDialog(e, hint, what) {
         return true;
       } catch (err) { toast(err.message, true); work.name = noSpaces(work.name || ''); }
     }
-  } finally { dlgEnterSeq = null; body.oninput = body.onchange = null; dlgEl.removeEventListener('keydown', pumpTabKey, true); dlgEl.removeEventListener('change', extChange, true); dlgEl.removeEventListener('input', apiSame, true); dlgEl.removeEventListener('change', apiSame, true); for (const b of oks) { b.textContent = was[0]; b.disabled = false; b.title = ''; delete b.dataset.help; b.classList.remove('waitStep'); } for (const b of cancels) b.textContent = was[1]; }
+  } finally { dlgEnterSeq = null; body.oninput = body.onchange = null; dlgEl.removeEventListener('keydown', pumpTabKey, true); dlgEl.removeEventListener('change', extChange, true); dlgEl.removeEventListener('input', apiSame, true); dlgEl.removeEventListener('change', apiSame, true); dlgEl.removeEventListener('change', probeKind, true); for (const b of oks) { b.textContent = was[0]; b.disabled = false; b.title = ''; delete b.dataset.help; b.classList.remove('waitStep'); } for (const b of cancels) b.textContent = was[1]; }
 }
 // ---- The Add Widget box of a Picture Widget (Fritz, 2026-11-05, Rule 18.27): the Add Device box's look and sequence for a Widget.
 // 1 Label (⬢) and Label Visible, 2 Picture, 3 Tab (the 🔨 Build Tab, Rule 4.1; greyed out), then the Name and the rest show. Enter

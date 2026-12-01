@@ -2047,5 +2047,6 @@
  "{0}: 2 in to 1.5 in Reducer": "{0} : réduction 2 po à 1,5 po",
  "Make Pump {0} a copy of Pump {1} (its Pump Type, picture and box, not its Label or Voice Command). Then change anything that differs.": "Faire de la pompe {0} une copie de la pompe {1} (son Pump Type, son image et sa boîte, pas son Label ni sa Voice Command). Puis changez ce qui diffère.",
  "The Label of the vessel or pump this Device is on": "Le Label de la cuve ou de la pompe où se trouve ce Device",
- "Ticked: the Voice Command is the Label, and follows it when the Label changes.": "Coché : la Voice Command est le Label, et le suit quand le Label change."
+ "Ticked: the Voice Command is the Label, and follows it when the Label changes.": "Coché : la Voice Command est le Label, et le suit quand le Label change.",
+ "The kind of probe. Pick another one and the box opens again for it, keeping its Label, Tab and Voice Command.": "Le type de sonde. Choisissez-en un autre et la boîte se rouvre pour lui, en gardant son Label, son Tab et sa Voice Command."
 }

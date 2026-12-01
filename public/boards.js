@@ -70,13 +70,14 @@ export const BOARD_INFO = {
 export const BOARD_ORDER = ['mega', 'uno', 'unoR4', 'nano', 'nanoEvery', 'leonardo', 'micro', 'due', 'giga', 'nanoEsp32', 'grandCentral', 'featherM0', 'opta', 'esp32', 'esp8266', 'pi'];
 // the analog Ports of a board, A0 first ('A0', 'A1' ...)
 export const analogPins = b => Array.isArray(b?.analog) ? b.analog : Array.from({ length: b?.analog || 0 }, (_, i) => 'A' + i);
-// how an analog Port is shown: "A3 = pin 57" on a Mega (BruControl's number), "A3 = GPIO39" on an ESP32, "A3" on a board with no number
+// how an analog Port is shown, on one line (OakBarn Brewery, 2026-11-30: "Try to keep to 1 Line A0/54"): "A3/57" on a Mega (BruControl's
+// number), "A3/GPIO39" on an ESP32, "A6/24 on D4" on a Leonardo, "A3" on a board with no number
 export function analogLabel(p, b) {
   const n = +String(p).slice(1);
-  if (b?.aGpio?.[p] !== undefined) return `${p} = GPIO${b.aGpio[p]}`;
-  if (b?.a0n) return `${p} = pin ${b.a0n(n)}`;
-  if (b?.aOn?.[p]) return `${p} = pin ${b.a0 + n}, on D${b.aOn[p]}`;
-  return b?.a0 !== undefined ? `${p} = pin ${b.a0 + n}` : p;
+  if (b?.aGpio?.[p] !== undefined) return `${p}/GPIO${b.aGpio[p]}`;
+  if (b?.a0n) return `${p}/${b.a0n(n)}`;
+  if (b?.aOn?.[p]) return `${p}/${b.a0 + n} on D${b.aOn[p]}`;
+  return b?.a0 !== undefined ? `${p}/${b.a0 + n}` : p;
 }
 // BruControl's board type names (its Interface "Type") to a Skynet board, for the BruControl Import ('' = not known: the Interface
 // pop-up asks for it). Most exact first.
