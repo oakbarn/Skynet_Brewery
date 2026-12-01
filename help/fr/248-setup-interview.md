@@ -61,7 +61,8 @@ Chaque passage commence par six écrans avant la première question. **Next ▶*
 
 1. **Welcome** (bienvenue ; numérotée **1.1** en haut ; son texte est en plus gros caractères, jusqu’à Click to proceed) : voir plus bas.
 2. **Le guide des boutons** : chaque bouton du haut, tel qu’il apparaît, et ce qu’il fait, avec ceux marqués ⛔ (Skip et Next ▶ sur
-   1. Units et 2. Brewer Type tant qu’ils n’ont pas de réponse ; Close et ✕ tant que 1 et 2 n’ont pas de réponse).
+   1. Units et 2. Brewer Type tant qu’ils n’ont pas de réponse ; Close et ✕ tant que 1 et 2 n’ont pas de réponse). Posez la souris sur
+   **☰ Hamburger Menu** (ou touchez-le) pour voir comment rouvrir le Setup Interview depuis le Menu.
 3. **Comment répondre** : on répond aux questions de deux façons. La première est une **case à cocher** (« Are you a morning
    person? »), montrée avant et après un clic ; vous pouvez essayer la première ligne.
 4. **Comment répondre, la deuxième façon** : une **liste déroulante** (« Favorite Ice Cream? »), montrée fermée, ouverte puis avec

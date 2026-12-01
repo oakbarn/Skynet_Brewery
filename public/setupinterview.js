@@ -963,7 +963,9 @@ export const SETUP_GUIDE = {
     // the ⛔ on its own, and the rows after it (OakBarn Brewery, 2026-12-01, his 1.2 picture, spelling corrected)
     [[['⛔', 'sign']], 'Do Not Enter. This option is not available. Can be used on a Button or a Field.'],
     [[['✖ Close', true], ['✕', true]], 'Closing the interview is not available until Units: 2.1 and Brewer Type: 3.1 are BOTH answered.'],
-    [[], 'Once Close is available, either the Close or the ✕ will exit the Setup Interview. Your answers are saved, and when you open Skynet again, the Interview will jump to the first Open Question. You can also access the Setup Interview from the ☰ Hamburger Menu.'],
+    // resting on ☰ Hamburger Menu pops up the Menu picture: 1 click ☰ Menu, 2 click 🧭 Setup Interview (OakBarn Brewery, 2026-12-01,
+    // his 1.2 picture: "Hamburger Help Pop up for hover help")
+    [[], 'Once Close is available, either the Close or the ✕ will exit the Setup Interview. Your answers are saved, and when you open Skynet again, the Interview will jump to the first Open Question. You can also access the Setup Interview from the ☰ Hamburger Menu.', { menuPic: '☰ Hamburger Menu' }],
     [[['Skip'], ['Skip', true]], 'Once on Units: 2.1, Skip is no longer available until BOTH Units: 2.1 and Brewer Type: 3.1 choices are made.', { col: true }],
     [[['Next ▶', true, 'primary']], ['Once on Units: 2.1, Next is not available until you choose the Units Type.', 'Once on Brewer Type: 3.1, Next is not available until Brewer Type is Ticked.']],
   ],

@@ -206,7 +206,8 @@ console.log('setupinterview tests passed');
 }
 
 // screens 2 and 3 (OakBarn Brewery, 2026-11-27): the button guide and the Tick Box, spelling fixed; Close and ✕ ⛔ until 1 and 2
-assert.equal(SETUP_GUIDE.rows.length, 10);      // his 1.2 picture (2026-12-01): the ⛔ on its own, Close/✕ ⛔, Skip ⛔, Next ⛔ rows
+assert.equal(SETUP_GUIDE.rows.length, 10);
+assert.ok(SETUP_GUIDE.rows.some(([, t, o]) => o?.menuPic && t.includes(o.menuPic)));   // 1.2: ☰ Hamburger Menu pops up the Menu picture      // his 1.2 picture (2026-12-01): the ⛔ on its own, Close/✕ ⛔, Skip ⛔, Next ⛔ rows
 assert.ok(SETUP_GUIDE.rows.some(([b, t]) => b.some(x => Array.isArray(x) && x[0] === '✖ Close' && x[1] === true) && /until Units: 2\.1 and Brewer Type: 3\.1 are BOTH answered/.test(t)));
 assert.ok(SETUP_GUIDE.rows.some(([b]) => b.some(x => Array.isArray(x) && x[1] === 'sign')));
 assert.deepEqual(SETUP_TICK.boxes, ['Yes', 'If 11:59 = morning', 'No']);

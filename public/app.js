@@ -17181,6 +17181,27 @@ function closeMenuMock() {
     h('div', { class: 'smList' }, ...SETUP_CLOSE_MENU.map(t => t === '🧭 Setup Interview'
       ? h('div', { class: 'smItem smAt' }, t, h('span', { class: 'smArrow' }, '⟵'), mark(2), click()) : h('div', { class: 'smItem' }, t))));
 }
+// words with one part that pops up the Menu picture while the mouse rests on it (or a tap, on a phone): how to open the Setup
+// Interview again (OakBarn Brewery, 2026-12-01, his 1.2 picture: "Hamburger Help Pop up for hover help")
+function menuPicWords(words, part) {
+  const at = words.indexOf(part);
+  if (at < 0) return words;
+  const spot = h('span', { class: 'setupMenuHover', tabindex: '0' }, part);
+  let pop = null;
+  const shut = () => { pop?.remove(); pop = null; };
+  const show = () => {
+    if (pop) return;
+    pop = h('div', { class: 'setupMenuHoverPop' }, closeMenuMock());
+    (spot.closest('dialog') || document.body).append(pop);
+    const r = spot.getBoundingClientRect(), w = pop.offsetWidth, ht = pop.offsetHeight;
+    pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left)) + 'px';
+    pop.style.top = (r.top - ht - 8 >= 8 ? r.top - ht - 8 : Math.min(innerHeight - ht - 8, r.bottom + 8)) + 'px';
+  };
+  spot.addEventListener('mouseenter', show); spot.addEventListener('focus', show);
+  spot.addEventListener('mouseleave', shut); spot.addEventListener('blur', shut);
+  spot.addEventListener('click', () => pop ? shut() : show());
+  return h('span', {}, words.slice(0, at), spot, words.slice(at + part.length));
+}
 function setupCtx() {
   // the Help languages of the ? Help window's 🌐 list: English, Français, and the User Language once it is on this Brain (Rule 11.16)
   const helpLangs = [...($('#hpLang')?.options || [])].map(o => [o.value, o.textContent.replace(/^🌐\s*/, '')]);
@@ -17813,7 +17834,7 @@ async function setupInterview({ first = false } = {}) {
         body.replaceChildren(h('p', { class: 'setupGuideIntro' }, intro),
           h('div', { class: 'setupGuide setupGuideBig' }, ...SETUP_GUIDE.rows.flatMap(([btns, words, o]) => [
             h('div', { class: 'setupGuideBtns' + (o?.col ? ' setupGuideCol' : '') }, ...btns.map(b => typeof b === 'string' ? h('span', { class: 'setupGuideAnd' }, b) : look(b))),
-            h('div', {}, ...(Array.isArray(words) ? words.map(w => h('div', {}, w)) : [words]))])), proceed);
+            h('div', {}, ...(Array.isArray(words) ? words.map(w => h('div', {}, w)) : [o?.menuPic ? menuPicWords(words, o.menuPic) : words]))])), proceed);
         requestAnimationFrame(() => guideArrow(intro, nextBtn)); }
     };
     // the buttons, the title and the steps strip are frozen at the top; only the page under them scrolls (OakBarn Brewery, 2026-11-27:

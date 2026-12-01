@@ -57,7 +57,8 @@ goes on; **◀ Back** goes to the screen before.
 
 1. **Welcome** (numbered **1.1** at the top; its text is in a bigger font, down to Click to proceed): see below.
 2. **The button guide**: each button at the top, as it looks, and what it does, with the ⛔ ones (Skip and Next ▶ on 1. Units and
-   2. Brewer Type until answered; Close and ✕ until 1 and 2 are answered).
+   2. Brewer Type until answered; Close and ✕ until 1 and 2 are answered). Rest the mouse on **☰ Hamburger Menu** (or tap it) to see
+   how to open the Setup Interview again from the Menu.
 3. **How to answer**: questions are answered in two methods. The first is a **Tick Box** ("Are you a morning person?"), shown before
    and after a click; you can try the first row.
 4. **How to answer, the second method**: a **Drop Down list** ("Favorite Ice Cream?"), shown closed, open and with Chocolate picked;

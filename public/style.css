@@ -2223,3 +2223,6 @@ input.tickBox { width: 20px; height: 20px; margin: 0 0 0 4px; vertical-align: mi
 .setupMenuMock .smClick { position: absolute; right: -6px; top: calc(100% + 2px); background: #fafafa; color: #111; padding: 0 6px; font-size: .9em; white-space: nowrap; z-index: 1; }
 .setupMenuMock .smAt .smClick { right: auto; left: 40px; }
 .setupPop.setupPopPair[open] { position: fixed; inset: 0; margin: auto; width: fit-content; height: fit-content; }
+.setupMenuHover { text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; white-space: nowrap; }
+.setupMenuHoverPop { position: fixed; z-index: 1000; pointer-events: none; background: #1e1e1e; border: 1px solid #555; border-radius: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.6); }
+.setupMenuHoverPop .setupMenuMock { margin: 10px 10px 30px; }
