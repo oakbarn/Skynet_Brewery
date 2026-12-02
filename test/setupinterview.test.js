@@ -376,7 +376,8 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   assert.deepEqual(m.VESSEL_USES.map(([, w]) => w), ['Boil Kettle (BK)', 'Hot Liquor Tank (HLT)', 'BK and HLT', 'Mash Tun (MLT)']);
   assert.deepEqual(m.VESSEL_PARTS.map(([, w]) => w), ['Tangential Inlet', 'Steam Slayer', 'Sparge Arm', 'Sight Glass', 'Bottom Drain with Skirt', 'Temperature Probe', 'Heating Element', 'Additional Heating Element', 'End Cap (closed fitting)', 'Open Fitting (hole)']);
   // the Drain (2026-11-30: "a DDLB that includes Bottom on Skirt"): Bottom on Skirt first, then every place
-  assert.deepEqual(m.spotsOf('skirt').map(([k]) => k), ['flc', 'bottom', 'fmlc', 'flr', 'fll', 'blc', 'blr', 'bll'], 'the Drain: only its 8 places, Center Low first');
+  assert.deepEqual(m.spotsOf('skirt').map(([k]) => k), ['flc', 'drain', 'bottom', 'fmlc', 'flr', 'fll', 'blc', 'blr', 'bll'], 'the Drain: only its 9 places, Center Low first, Bottom Drain then Bottom on Skirt');
+  assert.equal(m.interviewPot({ v1Heat: 'gasburner', v1Parts: { skirt: 'drain' } }, 'v1').outlet, 'drain', 'through the bottom, no skirt');
   assert.equal(m.PART_SPOT.skirt, 'flc', 'Center Low is the default');
   assert.equal(m.interviewPot({ v1Heat: 'gasburner', v1Parts: { skirt: 'bottom' } }, 'v1').outlet, 'bottom', 'on its skirt');
   assert.equal(m.interviewPot({ v1Heat: 'gasburner', v1Parts: { skirt: 'fllc' } }, 'v1').outlet, 'low', 'low on the side');

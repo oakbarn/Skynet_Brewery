@@ -205,7 +205,9 @@ export const SIGHT_SPOTS = [['left', 'Left'], ['right', 'Right']];
 // the Drain: only these, Center Low first and the default (OakBarn Brewery, 2026-11-30: "The choice under drain are a DDLB that includes
 // Bottom on Skirt"; "Have Center Low as the top selection and Default then Bottom on Skirt the mid low Center, Low Right, Low Left, and then
 // Back Low Center, Back Low Right, Back Low Left"; "No other choices for the drain")
-export const SKIRT_SPOTS = [['flc', 'Center Low'], ['bottom', 'Bottom on Skirt'], ...['fmlc', 'flr', 'fll', 'blc', 'blr', 'bll'].map(k => VESSEL_SPOTS.find(([x]) => x === k))];
+// Bottom Drain (no skirt) then Bottom on Skirt just below it (OakBarn Brewery, 2026-12-02: "On Outlet change Bottom on Skirt to Bottom Drain and
+// just Below Bottom on Skirt")
+export const SKIRT_SPOTS = [['flc', 'Center Low'], ['drain', 'Bottom Drain'], ['bottom', 'Bottom on Skirt'], ...['fmlc', 'flr', 'fll', 'blc', 'blr', 'bll'].map(k => VESSEL_SPOTS.find(([x]) => x === k))];
 // the places in the element's drop down (OakBarn Brewery, 2026-12-01, his 4.2 picture): Mid Low and Middle at the top as the most likely,
 // then Low, and the High places in their own section at the bottom. [section, [key, words] ...]
 export const ELEMENT_SPOT_GROUPS = [['Mid Low and Middle', ['mll', 'mlc', 'mlr', 'ml', 'mr']], ['Low', ['ll', 'lc', 'lr']], ['High', ['hl', 'hr']]]
@@ -221,7 +223,7 @@ export const spotsOf = part => part === 'sight' ? SIGHT_SPOTS : part === 'skirt'
 // where a part starts when it is ticked
 export const PART_SPOT = { tangential: 'fll', steamSlayer: 'fhr', sparge: 'fhl', sight: 'left', skirt: 'flc', probe: 'fmlc', element: 'bmlr', element2: 'bmll', endcap: 'bmlc', openfit: 'fmll' };
 export const partsClean = v => { const o = {}; for (const [k] of VESSEL_PARTS) if (v?.[k] && spotsOf(k).some(([s]) => s === v[k])) o[k] = v[k]; return o; };
-export const partsWords = v => { const o = partsClean(v), w = VESSEL_PARTS.filter(([k]) => o[k]).map(([k, t]) => `${t} (${spotsOf(k).find(([s]) => s === o[k])[1]})`); return w.length ? w.join(', ') : 'None of these'; };
+export const partsWords = v => { const o = partsClean(v), w = VESSEL_PARTS.filter(([k]) => o[k]).map(([k, t]) => `${PARTS_WORDS[k] || t} (${spotsOf(k).find(([s]) => s === o[k])[1]})`); return w.length ? w.join(', ') : 'None of these'; };
 // the Vessel Layout sample (OakBarn Brewery, 2026-11-27: "Create a Vessel Sample for Layout that a User can Pop Up"): his picture drawn
 // by Skynet, the Front, the Back and the Sight Glass; the places of the parts ticked are filled in. An SVG string, colors from the page
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -252,6 +254,8 @@ export function vesselLayoutSvg(parts = {}) {
 // the Match picture under the Vessel Layout (OakBarn Brewery's picture, 2026-11-30: the parts ticked "=" a vessel with only those places):
 // the Front, and the Back when a part is there, each part ticked a filled circle with its name; a Drain on its skirt under the center;
 // a Sight Glass a tube on its side. An SVG string, colors from the page
+// a Drain under the vessel: through its bottom, or in its skirt
+const under = s => s === 'bottom' || s === 'drain';
 export function vesselMatchSvg(parts = {}) {
   const on = partsClean(parts), place = Object.fromEntries(LAYOUT_PLACES.map(([k, , x, y]) => [k, [x, y]]));
   const W = 170, Hh = 230, M = 135, top = 34, sides = LAYOUT_SIDES.filter(([s], i) => !i || VESSEL_PARTS.some(([k]) => on[k]?.[0] === s && k !== 'sight')), out = [];
@@ -261,11 +265,11 @@ export function vesselMatchSvg(parts = {}) {
       `<rect x="${x0}" y="${top}" width="${W}" height="${Hh}" fill="none" stroke="currentColor" stroke-width="2.5"/>`);
     if (!i && on.sight) { const x = x0 + (on.sight === 'left' ? 0.12 : 0.88) * W;
       out.push(`<line x1="${x}" y1="${top + 0.12 * Hh}" x2="${x}" y2="${top + 0.85 * Hh}" stroke="${color}" stroke-width="4"><title>Sight Glass</title></line>`); }
-    VESSEL_PARTS.filter(([k]) => on[k] && k !== 'sight' && (on[k] === 'bottom' ? !i : on[k][0] === s)).forEach(([k, t0]) => { const t = PARTS_WORDS[k] || t0;
-      const [x, y] = on[k] === 'bottom' ? [0.5, 1.09] : place[on[k].slice(1)], cx = x0 + x * W, cy = top + y * Hh;
+    VESSEL_PARTS.filter(([k]) => on[k] && k !== 'sight' && (under(on[k]) ? !i : on[k][0] === s)).forEach(([k, t0]) => { const t = PARTS_WORDS[k] || t0;
+      const [x, y] = on[k] === 'bottom' ? [0.5, 1.09] : on[k] === 'drain' ? [0.5, 1.03] : place[on[k].slice(1)], cx = x0 + x * W, cy = top + y * Hh;
       const [tx, an] = x < 0.15 ? [x0 - 10, 'end'] : x > 0.85 ? [x0 + W + 10, 'start'] : x < 0.4 ? [cx - 12, 'end'] : [cx + 12, 'start'];
       out.push(`<circle cx="${cx}" cy="${cy}" r="7" stroke="${color}" stroke-width="3" fill="${color}"><title>${esc(t)}</title></circle>`,
-        `<text x="${on[k] === 'bottom' ? cx + 12 : tx}" y="${cy + 4}" text-anchor="${on[k] === 'bottom' ? 'start' : an}" font-size="13" font-weight="700" fill="currentColor">${esc(t)}</text>`);
+        `<text x="${under(on[k]) ? cx + 12 : tx}" y="${cy + 4}" text-anchor="${under(on[k]) ? 'start' : an}" font-size="13" font-weight="700" fill="currentColor">${esc(t)}</text>`);
     });
   });
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${sides.length * (W + 2 * M)} ${top + Hh + 34}" width="100%" role="img" aria-label="Your vessel's parts">${out.join('')}</svg>`;
@@ -276,7 +280,7 @@ export function vesselMatchSvg(parts = {}) {
 export const ipList = parts => { const on = partsClean(parts); let n = 0; const out = [];
   for (const [k, t] of VESSEL_PARTS) { if (!on[k]) continue; n++;
     if (k === 'sight') out.push([`${n}a`, `${t} (top)`], [`${n}b`, `${t} (bottom)`]);
-    else out.push([String(n), `${t}: ${spotsOf(k).find(([s]) => s === on[k])[1]}`]); }
+    else out.push([String(n), `${PARTS_WORDS[k] || t}: ${spotsOf(k).find(([s]) => s === on[k])[1]}`]); }
   return out; };
 export function ipLayoutSvg(parts = {}) {
   const on = partsClean(parts), W = 240, Hh = 300, x0 = 60, y0 = 50, out = [];
@@ -289,7 +293,7 @@ export function ipLayoutSvg(parts = {}) {
   for (const [k] of VESSEL_PARTS) {
     if (!on[k]) continue; const num = list[i][0]; i += k === 'sight' ? 2 : 1;
     if (k === 'sight') { const x = on.sight === 'left' ? 0.2 : 0.8; ring(x, 0.1, list[i - 2][0], false); ring(x, 0.93, list[i - 1][0], false); continue; }
-    if (k === 'skirt' && on.skirt === 'bottom') { ring(0.5, 1.04, num, false); continue; }
+    if (k === 'skirt' && under(on.skirt)) { ring(0.5, on.skirt === 'drain' ? 1 : 1.04, num, false); continue; }
     const s = on[k], [x, y] = place[s.slice(1)] || [0.5, 0.5]; ring(Math.min(0.92, Math.max(0.08, x)), Math.min(0.93, y), num, s[0] === 'b', k === 'element' || k === 'element2');
   }
   list.forEach(([nn, w], j) => out.push(`<text x="${x0 + W + 50}" y="${y0 + 18 + j * 24}" font-size="15" font-weight="700" fill="currentColor">${esc(`${nn}. ${w}`)}</text>`));
@@ -418,7 +422,7 @@ export function interviewPot(a, v, box = true) {
     : acrossOf(p.probe) < 0.4 ? 'left' : acrossOf(p.probe) > 0.6 ? 'right' : 'centerOut';
   const electric = heat === 'element' || heat === 'bottom' || AIO_HEATS.includes(heat), gas = ['gasburner', 'turkeyfryer'].includes(heat);
   const w = potStart({ label, vtype, units, diameter: +sz.diameter, vheight: +sz.vheight, sample: !typed, base,
-    outlet: simple === 'plain' ? 'none' : p.skirt === 'bottom' ? 'bottom' : 'low', tempKind: !p.probe ? 'none' : simple || a?.automation === 'none' ? 'analog' : 'electronic', tangential: p.tangential ? sideOfPlace(p.tangential) : 'none', sparge: p.sparge ? sideOfPlace(p.sparge) : 'none',
+    outlet: simple === 'plain' ? 'none' : p.skirt === 'bottom' || p.skirt === 'drain' ? p.skirt : 'low', tempKind: !p.probe ? 'none' : simple || a?.automation === 'none' ? 'analog' : 'electronic', tangential: p.tangential ? sideOfPlace(p.tangential) : 'none', sparge: p.sparge ? sideOfPlace(p.sparge) : 'none',
     steam: p.steamSlayer ? sideOfPlace(p.steamSlayer) : 'none', sight: p.sight || 'none', probe,
     heat: electric || (p.element2 && !gas) ? 'element' : gas ? 'gas' : 'none', heater: (p.element || (!electric && p.element2)) && acrossOf(p.element || p.element2) < 0.5 ? 'backLeft' : 'backRight',
     // no Manual Valve assumed on the Outlet or Tangential Inlet (OakBarn Brewery, 2026-11-30: "Do not assume a manual valve on an outlet.

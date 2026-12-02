@@ -17659,7 +17659,7 @@ async function setupInterview({ first = false } = {}) {
           // a Center Bottom Drain leaves nothing in the vessel: its Dead Space fills in as 0 (OakBarn Brewery, 2026-11-30: "Bottom drain the
           // dead space is zero and should fill in auto"); it can still be changed
           const blank = x => x === undefined || x === null || String(x).trim() === '';
-          if (blank(v.deadspace) && blank(v.deadDepth) && interviewPot(a, q.id.replace(/Size$/, '')).outlet === 'bottom') v.deadspace = '0';
+          if (blank(v.deadspace) && blank(v.deadDepth) && ['bottom', 'drain'].includes(interviewPot(a, q.id.replace(/Size$/, '')).outlet)) v.deadspace = '0';
           const boxes = {}; let deadLast = v.deadDepth !== undefined && v.deadDepth !== '' && (v.deadspace === undefined || v.deadspace === '') ? 'deadDepth' : 'deadspace';
           const follow = () => { const other = deadLast === 'deadspace' ? 'deadDepth' : 'deadspace';
             if (!boxes[other] || v[deadLast] === undefined || String(v[deadLast]).trim() === '') return;

@@ -2013,7 +2013,6 @@
  "The power that opens the valve, as on its label.": "L'alimentation qui ouvre la vanne, comme sur son étiquette.",
  "Spark or hot surface pilot.": "Veilleuse à étincelle ou à surface chaude.",
  "The kind of probe. DS18B20: OneWire, waterproof. PT100 and PT1000 RTD: MAX31865 board. Thermocouple: MAX31855 or MAX31856 board. NTC thermistor, LM35 and TMP36: an analog pin.": "La sorte de sonde. DS18B20 : OneWire, étanche. PT100 et PT1000 RTD : carte MAX31865. Thermocouple : carte MAX31855 ou MAX31856. NTC thermistor, LM35 et TMP36 : une broche analogique.",
- "Center Low: about 2 in off the bottom. Center Bottom Drain: in a 6 in skirt, the drain centered in it.": "Center Low : à environ 2 in du fond. Center Bottom Drain : dans une jupe de 6 in, la vidange centrée dedans.",
  "Where the probe is. Center above the Outlet: about 5.5 in off the bottom.": "Où est la sonde. Center above the Outlet : à environ 5.5 in du fond.",
  "Left Low and Right Low: about 1.5 in off the bottom.": "Left Low et Right Low : à environ 1.5 in du fond.",
  "Database, .API, and Voice Command": "Database, .API et Voice Command",
@@ -2051,5 +2050,6 @@
  "The kind of probe. Pick another one and the box opens again for it, keeping its Label, Tab and Voice Command.": "Le type de sonde. Choisissez-en un autre et la boîte se rouvre pour lui, en gardant son Label, son Tab et sa Voice Command.",
  "Pick a ready-made brewery Schema to start from. Your own Schemas are kept.": "Choisissez un Schema de brasserie tout prêt pour commencer. Vos propres Schemas sont gardés.",
  "Not available until every Device has its Interface and Port.": "Pas disponible tant que chaque Device n’a pas son Interface et son Port.",
- "Initial Build": "Initial Build"
+ "Initial Build": "Initial Build",
+ "Center Low: about 2 in off the bottom. Bottom Drain: through the center of the bottom. Bottom on Skirt: the same, in a 6 in skirt, the drain centered in it.": "Center Low : à environ 2 po au-dessus du fond. Bottom Drain : par le centre du fond. Bottom on Skirt : la même, dans une jupe de 6 po, la vidange centrée dedans."
 }

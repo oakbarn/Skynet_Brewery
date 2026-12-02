@@ -92,3 +92,4 @@ console.log('vessel pot: Float and Volume Sensor pictures ok');
   assert.match(src, /potLook\(w, 'pipes', 260\)/); assert.match(src, /potLook\(w, 'build'\)/); assert.match(src, /potLook\(w, 'built'\)/);
   assert.match(src, /localStorage\.getItem\(POT_LOOK_KEY\)/); }
 console.log('vessel pot: first look ok');
+{ const dd = { ...w, outlet: 'drain' }, bb = potBox(dd); assert.ok(bb.skirt > 0 && bb.skirt < 6, 'a Bottom Drain: a little room under the pot, no skirt'); assert.equal(spot(dd, 'outlet').y, +((bb.rim + bb.H) / bb.T).toFixed(4)); assert.doesNotMatch(potSvg(dd), /height="[^"]+" rx="3" fill="#808080" stroke="#111" stroke-width="3"\/><rect/); }
