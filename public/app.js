@@ -9465,13 +9465,22 @@ function defVesselGrids(body, units) {
     const sightSel = ctl(pp + 'sight'), sightRow = sightSel ? take(pp + 'sight') : null;
     // None, Left, Right: one ticked (OakBarn Brewery, 2026-12-02: "Sight Glass needs a none")
     const sight = h('span', { class: 'defVSight' }, ...[['', 'None'], ...SIGHT_SPOTS].map(([s, w]) => h('label', {}, w, h('input', { type: 'checkbox', ...((sightSel?.value || '') === s ? { checked: true } : {}), onchange: e => {
-      if (!sightSel) return; if (!e.target.checked) { e.target.checked = true; return; } sightSel.value = s; for (const o of sight.querySelectorAll('input')) if (o !== e.target) o.checked = false; sightSel.dispatchEvent(new Event('change', { bubbles: true })); } }))));
+      if (!sightSel) return; if (!e.target.checked && s) { e.target.checked = true; return; } sightSel.value = e.target.checked ? s : 'left';      // None unticked: Left and Right show, Left ticked
+      sight.querySelectorAll('input').forEach((o, i) => { o.checked = (['', ...SIGHT_SPOTS.map(([x]) => x)][i]) === sightSel.value; }); sightSel.dispatchEvent(new Event('change', { bubbles: true })); } }))));
     if (sightRow) { sightRow.classList.add('hidden'); grid.append(sightRow); }
     const cell = list => h('div', { class: 'defVCell' }, ...list.map(([t, k]) => { const c = k === '=calc' ? calc : k === '=safe' ? safe : k === '=sight' ? sight : take(k);
       return c ? h('label', { class: 'defVPair' }, h('span', { class: 'defVLab' }, t), c) : ''; }));
-    for (const r of defVesselRows(v, n, units)) grid.append(...r.map(cell));
+    // each row its own line: clicking in it lights up the whole line (OakBarn Brewery, 2026-12-02: "Highlight the entire line for the Attributes");
+    // the boxes after the first show only when the first is not None or not set ("Only display the other DDLB or check boxes if the most left
+    // is not None or Choose")
+    const rows = defVesselRows(v, n, units).map(r => { const el = h('div', { class: 'defVRow' }, ...r.map(cell)); grid.append(el); return [el, r[0][0]?.[1]]; });
+    grid.addEventListener('focusin', e => { for (const [el] of rows) el.classList.toggle('on', el.contains(e.target)); });
+    grid.addEventListener('focusout', e => { if (!grid.contains(e.relatedTarget)) for (const [el] of rows) el.classList.remove('on'); });
+    const leftOn = k => { const x = k === '=sight' ? sightSel?.value : ctl(k)?.value; return !!x && x !== 'noheat'; };
     const redo = () => { const z = size(), u = units; const c = sizeVolume(z, u), sf = sizeSafe(z, u); calc.textContent = c ? String(c) : ''; safe.textContent = sf ? String(sf) : '';
       // one place, one IP: a place another part uses shows ⛔ (the same as the Setup Interview)
+      rows.forEach(([el, k], i) => { if (i && k) for (const c of [...el.children].slice(1)) c.classList.toggle('defVOff', !leftOn(k)); });
+      if (sightSel) sight.querySelectorAll('label').forEach((l, i) => { if (i) l.classList.toggle('hidden', !sightSel.value); });
       const p = parts();
       for (const [k] of VESSEL_PARTS) { const sel = ctl(pp + k); if (!sel || k === 'sight') continue;
         for (const o of sel.options) { const by = o.value && spotTakenBy(p, o.value, k); o.disabled = !!by; o.textContent = (by ? '⛔ ' : '') + o.textContent.replace(/^⛔ /, ''); o.title = by ? `Used by the ${partWord(by)}` : ''; } } };

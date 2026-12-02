@@ -2232,7 +2232,10 @@ input.tickBox { width: 20px; height: 20px; margin: 0 0 0 4px; vertical-align: mi
    four columns; Vessel 4 to 8 behind a button each */
 .defTab .defVessel, .defTab .defVBtns { grid-column: 1 / -1; margin: 6px 0 4px 2.5em; }
 .defTab .defVHead { background: var(--accent); color: var(--on-accent); padding: 4px 10px; border-radius: 6px; max-width: 32em; margin: 8px 0 6px; }
-.defTab .defVGrid { display: grid; grid-template-columns: 350px 330px 350px 400px; gap: 6px 16px; align-items: center; }
+.defTab .defVGrid { display: flex; flex-direction: column; gap: 2px; }
+.defTab .defVRow { display: grid; grid-template-columns: 350px 330px 350px 400px; gap: 0 16px; align-items: center; padding: 2px 6px 2px 0; border-radius: 4px; width: max-content; }
+.defTab .defVRow.on { background: color-mix(in srgb, var(--accent) 70%, transparent); }
+.defTab .defVRow .defVOff { visibility: hidden; }
 .defTab .defVCell { display: flex; flex-direction: column; gap: 4px; min-height: 30px; }
 .defTab .defVCell:has(.defVPair + .defVPair) { flex-direction: row; gap: 12px; }
 .defTab .defVPair { display: flex; align-items: center; justify-content: flex-end; gap: 8px; font-weight: 400; }
