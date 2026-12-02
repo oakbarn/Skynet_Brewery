@@ -1320,10 +1320,11 @@ export const tickChoices = (q, ctx, a) => q.kind === 'yesno' ? [[true, 'Yes'], [
 // Boxes; a long list sets tickRow so its boxes go on two rows and fit the dialog. Case by case: a list that grows (Mash and Boil Profiles, Help languages: users add to them) sets tickMax, and past it is a Drop
 // Down list (GROW_TICK_MAX), so the page never goes past the screen
 export const asTicks = (q, ctx, a) => !!q.tick && (q.tickMax == null || tickChoices(q, ctx, a).length <= q.tickMax);
-// a new installation: no Skynet settings saved yet (and the Setup Interview not finished before)
-// (2026-11-27: every answer is saved as soon as it is given, so a first run left before steps 1 and 2 were answered has a green list
-// but no setupDone: the interview opens again)
-export const setupNeeded = config => !config?.brewDefaults?.setupDone && (!Object.keys(config?.brewDefaults ?? {}).length || Array.isArray(config?.brewDefaults?.setupAnswered));
+// the Setup Interview pops up each time Skynet is opened until it is complete (OakBarn Brewery, 2026-12-02: "When a user has not
+// completed the Setup Interview, it should pop up when you first open Skynet until the Interview is complete"): complete = ✔ Finish
+// (or 🔨 Save and Build all) was pressed, brewDefaults.setupFinished. Close still works; it opens again on the next start, on the first
+// question not answered yet
+export const setupNeeded = config => !config?.brewDefaults?.setupFinished;
 export const choicesOf = (q, ctx, a) => typeof q.choices === 'function' ? q.choices(ctx, a) : (q.choices || []);
 export const headOf = (q, a) => typeof q.head === 'function' ? q.head(a) : q.head;
 export const askOf = (q, a) => typeof q.ask === 'function' ? q.ask(a) : q.ask;
