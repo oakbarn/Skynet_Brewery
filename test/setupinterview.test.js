@@ -175,11 +175,12 @@ assert.equal(nsiLevelOf(undefined, 'allgrain'), null);
 const app = fs.readFileSync('public/app.js', 'utf8');
 assert.match(app, /if \(setupNeeded\(S\.config\)\) await setupInterview\(\{ first: true \}\);/);
 assert.match(app, /item\('🧭 Setup Interview'/);
-assert.match(app, /\['vesselCount', 'Number of Hot Side vessels \(1 to 6\)', 'num'/);
+assert.match(app, /\['vesselCount', `Number of Hot Side Vessels \(\$\{VESSELS_MIN\} to \$\{VESSELS_MAX\}\)`, 'num'/);
 assert.match(app, /\['_ub', 'Mandatory', 'head'\]/);
 assert.match(app, /\['_yb', 'Your Brewery', 'head'\]/);
 assert.match(app, /\['_nbh', 'New Build', 'head'\]/);
-assert.match(app, /\['_bv', 'Brewery Vessels', 'head'\]/);
+assert.match(app, /\['_bv', 'Hot Side Vessel Defaults', 'head'\]/);
+assert.match(app, /const showVessels = defVesselGrids\(f\.body, shownUnits\)/);   // his Default settings picture (2026-12-02): each vessel in four columns
 assert.match(app, /\['yeastStarter', 'Yeast Starter usually', 'bool'/);
 assert.match(app, /\['pipedManifold', 'Piped Manifold', 'bool'/);
 assert.match(app, /setupPop\('red', setupMustMsg\(qs\)/);
@@ -272,7 +273,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   assert.deepEqual(brew('1'), ['_brewery', 'vesselCount', 'vesselHeat', 'fermentorCount']); assert.deepEqual(brew('2').slice(0, 3), ['_brewery', 'vesselCount', 'v1Heat']); assert.ok(!brew('2').includes('vesselHeat')); assert.deepEqual(brew(1), ['_brewery', 'vesselCount', 'vesselHeat', 'fermentorCount']);
   assert.equal(setupSave({ ...startAnswers(ctx()), vesselCount: '1', vesselHeat: 'turkeyfryer' }, ctx(), undefined, new Set(['vesselCount', 'vesselHeat'])).brewDefaults.vesselHeat, 'turkeyfryer');
   const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.match(src, /\['vesselHeat', 'How is the vessel heated\? \(one vessel\)', 'sel'/); }
+  assert.match(src, /\[v \+ 'Heat', `\$\{of\}: Heating`, 'sel', \[\['', '\(not set\)'\], \.\.\.\(n \? MULTI_HEATS : VESSEL_HEATS\)\]/); }
 // one vessel (2026-11-28: "Remove any connection to a Vessel Template as we are building our own"): built from its parts, no Template
 { const brew = (heat) => shownQuestions({ ...startAnswers(ctx()), vesselCount: '1', vesselHeat: heat }, ctx()).map(q => q.id);
   const ids = brew('gasburner');
@@ -296,7 +297,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   assert.deepEqual(parts.start(ctx(), { vesselHeat: 'bottom' }), { probe: 'fmlc' }, 'a Bottom Heater: its element is under the floor, not a part');
   const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.ok(!/vesselTemplate'|VESSEL_POOL|ONE_VESSEL_PICKS/.test(src), 'no Template links in the Panel');
-  assert.match(src, /\['', '\(none\)'\], \.\.\.spotsOf\(k\)\], false, false, \{ tip: 'Only for one vessel: where this part is on the vessel, or none\.' \}/); }
+  assert.match(src, /\[pp \+ k, `\$\{of\}: \$\{t\}`, 'sel', \[\['', '\(none\)'\], \.\.\.spotsOf\(k\)\]/); }
 
 // ---- the Brewery Build (2026-11-27: "we have to store the answer on the Brewery Build"): the Brewery answers kept together
 {

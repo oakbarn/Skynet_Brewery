@@ -2052,5 +2052,21 @@
  "Not available until every Device has its Interface and Port.": "Pas disponible tant que chaque Device n’a pas son Interface et son Port.",
  "Initial Build": "Initial Build",
  "Center Low: about 2 in off the bottom. Bottom Drain: through the center of the bottom. Bottom on Skirt: the same, in a 6 in skirt, the drain centered in it.": "Center Low : à environ 2 po au-dessus du fond. Bottom Drain : par le centre du fond. Bottom on Skirt : la même, dans une jupe de 6 po, la vidange centrée dedans.",
- "Used by the {0}": "Utilisé par : {0}"
+ "Used by the {0}": "Utilisé par : {0}",
+ "Where the {0} is on the vessel, or none. A place another part uses shows ⛔.": "Où se trouve {0} sur la cuve, ou aucun. Une place déjà prise par une autre pièce montre ⛔.",
+ "What this vessel does on Brew Day.": "Ce que fait cette cuve le Brew Day.",
+ "What heats this vessel.": "Ce qui chauffe cette cuve.",
+ "How Skynet runs the heating element: the same Methods as a Heating Element on the Build Tab. Hysteresis: on below the Setpoint, off above it.": "Comment Skynet commande la résistance : les mêmes Methods qu’une Heating Element sur le Build Tab. Hysteresis : allumée sous le Setpoint, éteinte au-dessus.",
+ "How Skynet runs the Additional Heating Element: the same Methods as a Heating Element on the Build Tab.": "Comment Skynet commande l’Additional Heating Element : les mêmes Methods qu’une Heating Element sur le Build Tab.",
+ "The probe in a Thermowell, or Direct in the liquid.": "La sonde dans un Thermowell, ou Direct dans le liquide.",
+ "The shutoff on the Sparge Return inlet.": "La vanne d’arrêt sur l’entrée du Sparge Return.",
+ "A Tee with a Temperature Probe on the Sparge Return.": "Un Tee avec une Temperature Probe sur le Sparge Return.",
+ "The Volume worked out from the Height and Diameter.": "Le Volume calculé à partir de la Height et du Diameter.",
+ "The least liquid that covers the element (plus 1 in), worked out from the Safe Element depth.": "Le moins de liquide qui couvre la résistance (plus 1 po), calculé à partir de la profondeur Safe Element.",
+ "Show or hide the boxes of Vessel {0}": "Montrer ou cacher les cases de Vessel {0}",
+ "Inside, wall to wall.": "À l’intérieur, d’une paroi à l’autre.",
+ "What it is sold as. Calculated beside it is worked out from the Height and Diameter.": "Ce qu’elle est vendue pour contenir. Calculated à côté est calculé à partir de la Height et du Diameter.",
+ "What stays in the vessel when it is drained, if you know it.": "Ce qui reste dans la cuve quand elle est vidée, si vous le savez.",
+ "From the top of the vessel down to what stays in it.": "Du haut de la cuve jusqu’à ce qui reste dedans.",
+ "From the top of the vessel down to the top of the element. Safe Element beside it is the least liquid that covers the element.": "Du haut de la cuve jusqu’au haut de la résistance. Safe Element à côté est le moins de liquide qui couvre la résistance."
 }
