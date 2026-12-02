@@ -171,7 +171,10 @@ const oneHeat = a => ONE_VESSEL_HEATS[a?.vesselHeat] || ONE_VESSEL_HEATS.noheat;
 // them later.
 // (2026-11-27: a two vessel Mash Tun is often a cooler: "Yes, Maybe a No Heat Tick Box")
 export const MULTI_HEATS = VESSEL_HEATS.filter(([k]) => !AIO_HEATS.includes(k));      // an All in One is one vessel; None first (a cooler Mash Tun)
-export const VESSEL_USES = [['bk', 'Boil Kettle (BK)'], ['hlt', 'Hot Liquor Tank (HLT)'], ['bkhlt', 'BK and HLT'], ['mlt', 'Mash Tun (MLT)']];
+// All in One and Other (OakBarn Brewery, 2026-12-02, his 4.3 picture): Other has its own words (v<n>UseOther), never blank
+export const VESSEL_USES = [['bk', 'Boil Kettle (BK)'], ['hlt', 'Hot Liquor Tank (HLT)'], ['bkhlt', 'BK and HLT'], ['mlt', 'Mash Tun (MLT)'], ['aio', 'All in One'], ['other', 'Other']];
+// a vessel's use in a few words: Other is its typed words
+export const useWords = (a, v) => { const u = a?.[v + 'Use']; return u === 'other' ? String(a?.[v + 'UseOther'] ?? '').trim() : { mlt: 'MLT', hlt: 'HLT', bk: 'BK', bkhlt: 'BK and HLT', aio: 'All in One' }[u]; };
 // the parts asked about, each with where it is on the vessel
 // (2026-11-27 later: "Add Bottom Drain with skirt to questions"; "and Temperature Probe")
 export const VESSEL_PARTS = [['tangential', 'Tangential Inlet'], ['steamSlayer', 'Steam Slayer'], ['sparge', 'Sparge Arm'], ['sight', 'Sight Glass'],
@@ -323,7 +326,10 @@ export function vesselRows(n) {
   return [
     { id: v + 'Heat', lbl: v + 'Label', noSkipLine: true, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head: of,
       ask: `How is Vessel ${n} heated?`, why: 'Tick the one that heats this vessel.', choices: MULTI_HEATS, place: { tick: 'element', parts: v + 'Parts', part: 'element' }, start: ctx => ok(MULTI_HEATS, D(ctx, 'Heat')) },
-    { id: v + 'Use', step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head: of,
+    // must be answered before the interview is finished, but Skip and Next go on (OakBarn Brewery, 2026-12-02, his 4.3 picture: "Must Pick
+    // One but can skip or next but cannot finish interview until done"); no Skip line; Other shows its box under it, never blank
+    { id: v + 'Use', step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head: of, mustEnd: true, noSkipLine: true, nextBlank: true,
+      other: { tick: 'other', key: v + 'UseOther' },
       ask: `What is Vessel ${n} used for?`, why: 'Tick what this vessel does on Brew Day.', choices: VESSEL_USES, start: ctx => ok(VESSEL_USES, D(ctx, 'Use')) },
     ...buildRows(v, `Vessel ${n}`, of, when, ctx => partsClean(D(ctx, 'Parts')), ctx => D(ctx, 'Size'))];
 }
@@ -760,7 +766,7 @@ export const valveConnOf = (bd, id) => { const c = bd?.[id + 'Conn']; return VAL
 // a vessel's openings that can have one: [key in the answers, words, the pot's field]
 export const VALVE_OPENINGS = [['Outlet', 'Outlet', 'outlet'], ['Tangential', 'Tangential Inlet', 'tangential']];
 // the vessel's short name in the questions: its use, as on the Build Tab (BK, HLT, MLT), else Vessel n
-const valveWho = (a, v) => { const u = { mlt: 'MLT', hlt: 'HLT', bk: 'BK', bkhlt: 'BK and HLT' }[a?.[v + 'Use']];
+const valveWho = (a, v) => { const u = useWords(a, v);
   return v === 'vessel' ? 'Your vessel' : `Vessel ${v.slice(1)}${u ? ` (${u})` : ''}`; };
 // one page per Outlet and Tangential Inlet of each vessel built earlier (not an All in One placed from its Template: its valves come
 // with it). The answer is the valve's key; Skip (no valve, or a Motorized one) keeps '' and the opening is left open. The QD Check Box
@@ -948,7 +954,7 @@ export const manifoldItems = a => PUMP_NUMS.filter(n => pumpTotalOf(a?.pumpTotal
 export const manifoldLabel = (a, k) => { const n = +k.slice(1); return String(pumpBoxOf(a, n).label ?? '').trim() || `${isSumpType(pumpTypeOf(a, n)) ? 'Sump' : 'Pump'} ${n}`; };
 // a vessel's words in the order list: Vessel 2 (HLT)
 export const targetLabel = (a, t) => { const own = String(a?.[t + 'Label'] ?? '').trim(); if (own) return own;      // its Label (OakBarn Brewery, 2026-11-30: "Use The Label")
-  const use = a?.[t === 'vessel' ? 'vesselUse' : `${t}Use`], u = { bk: 'Boil Kettle', hlt: 'HLT', bkhlt: 'BK and HLT', mlt: 'Mash Tun' }[use];
+  const use = a?.[t === 'vessel' ? 'vesselUse' : `${t}Use`], u = use === 'other' ? useWords(a, t) : { bk: 'Boil Kettle', hlt: 'HLT', bkhlt: 'BK and HLT', mlt: 'Mash Tun', aio: 'All in One' }[use];
   return `${t === 'vessel' ? 'Your vessel' : `Vessel ${t.slice(1)}`}${u ? ` (${u})` : ''}`; };
 // the Label of a Device's vessel or pump on the Match each Device to a Port list, or '' when it has none (OakBarn Brewery, 2026-11-30, his
 // picture: "Add Label so I know Who's on First")
@@ -1359,7 +1365,8 @@ export function startAnswers(ctx, list = SETUP_QUESTIONS) {
   const a = {};
   for (const q of list) if (q.start) a[q.id] = q.start(ctx, a);
   for (const q of list) if (q.conn) a[q.id + 'Conn'] = valveConnOf(ctx.defaults, q.id);      // how a Manual Valve is connected to the Manifold
-  for (const q of list) if (q.lbl) a[q.lbl] = String(ctx.defaults?.[q.lbl] ?? '');      // a vessel's Label (2026-11-30)
+  for (const q of list) if (q.lbl) a[q.lbl] = String(ctx.defaults?.[q.lbl] ?? '');
+  for (const q of list) if (q.other) a[q.other.key] = String(ctx.defaults?.[q.other.key] ?? '');      // Other's own words (2026-12-02)      // a vessel's Label (2026-11-30)
   for (const q of list) if (q.vol) { const l = ctx.defaults?.[q.vol + 'L']; a[q.vol + 'L'] = l ?? null; a[q.vol] = volShown(l, a.units); }      // a size beside the Tick Boxes
   return a;
 }
@@ -1389,6 +1396,7 @@ export function answerWords(q, v, ctx, a) {
 }
 // a typed answer that is no good (null: fine)
 export function answerError(q, v, a) {
+  if (q.other && v === q.other.tick && !String(a?.[q.other.key] ?? '').trim()) return 'Other: type what it is, the box may not be blank.';
   if (q.id === 'elevation' && v !== '' && v != null && !(Number.isFinite(+v) && +v >= -500 && +v <= 30000)) return 'Elevation must be a number (or empty).';
   if (q.kind === 'size' && v && typeof v === 'object') {
     const has = k => v[k] !== undefined && v[k] !== null && String(v[k]).trim() !== '';
@@ -1471,7 +1479,8 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
     const v = a[q.id];
     if (!did(q.id)) continue;
     if (q.conn) { const c = a[q.id + 'Conn']; if (VALVE_CONNS.some(([x]) => x === c)) brewDefaults[q.id + 'Conn'] = c; else delete brewDefaults[q.id + 'Conn'] }      // how a Manual Valve is connected
-    if (q.lbl) { const t = String(a[q.lbl] ?? '').trim(); if (t) brewDefaults[q.lbl] = t; else delete brewDefaults[q.lbl]; }      // a vessel's Label
+    if (q.lbl) { const t = String(a[q.lbl] ?? '').trim(); if (t) brewDefaults[q.lbl] = t; else delete brewDefaults[q.lbl]; }
+    if (q.other) { const t = String(a[q.other.key] ?? '').trim(); if (t && a[q.id] === q.other.tick) brewDefaults[q.other.key] = t; else delete brewDefaults[q.other.key]; }      // a vessel's Label
     if (q.vol) { const l = a[q.vol + 'L']; if (+l > 0) brewDefaults[q.vol + 'L'] = Math.round(+l * 1000) / 1000; else delete brewDefaults[q.vol + 'L']; }      // a size, in liters
     if (q.save === 'defaults') {
       if (q.id === 'breweryName') { const t = String(v ?? '').trim(); if (t) brewDefaults.breweryName = t; else delete brewDefaults.breweryName; }
@@ -1532,6 +1541,8 @@ export function nextOpen(qs, answered, from = 0) {
 export const stepGreen = (step, qs, answered) => qs.filter(q => q.step === step).every(q => isGreen(q, qs, answered));
 // the must questions (steps 1 and 2) that are not green yet
 export const mustMissing = (qs, answered) => qs.filter(q => q.must && !answered.has(q.id));
+// the questions to answer before Finish (mustEnd): not ticked, or Other left blank
+export const endMissing = (qs, a) => qs.filter(q => q.mustEnd && (a?.[q.id] == null || a[q.id] === '' || answerError(q, a[q.id], a)));
 // Close (OakBarn Brewery, 2026-11-26, typos fixed): "Close Button 1 - 3: Red Popup that 1 - 3 must be completed first. After that if all
 // not green, Blue Pop up advising they do need completing and setting up Skynet depends on the answers to many of these questions to
 // make it their own but it will work with just the first 3 questions."

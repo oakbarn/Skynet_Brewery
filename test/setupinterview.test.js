@@ -249,7 +249,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   assert.doesNotMatch(JSON.stringify(u.lead), /perfer|limitaions|Temperatue|seances|eleasphed|caculations|a xml|thing go/);
   const appSrc = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(appSrc, /const stepShut = \(st, qs\) => st !== 'Help Language' && \(mustMissing\(qs, answered\)\.length > 0 \|\| \(st === 'Initial Build' && qs\.some\(x => x\.id === 'devicePorts'\) && devicesLeft\(a\)\.length > 0\)\);/);
-  assert.match(appSrc, /\(asTicks\(q, ctx, a\) \? tickedOf\(q\) == null \|\| connMissing\(q\) : q\.kind === 'potpick' \? !tickedOf\(q\) : q\.must && !answered\.has\(q\.id\)\)/);
+  assert.match(appSrc, /\(asTicks\(q, ctx, a\) \? \(tickedOf\(q\) == null && !q\.nextBlank\) \|\| connMissing\(q\) : q\.kind === 'potpick' \? !tickedOf\(q\) : q\.must && !answered\.has\(q\.id\)\)/);
   // after Brewery: Yes/No and up to 8 choices are Tick Boxes; more than 8 a Drop Down list (2026-11-27, Rule 2.6 changed)
   for (const id of ['yeastStarter', 'mashProfile', 'boilProfile', 'helpLang']) assert.ok(SETUP_QUESTIONS.find(q => q.id === id).tick, id);
   { const ys = SETUP_QUESTIONS.find(q => q.id === 'yeastStarter'), mp = SETUP_QUESTIONS.find(q => q.id === 'mashProfile');
@@ -381,7 +381,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   assert.deepEqual(choicesOf(heat, ctx())[0], ['noheat', 'None'], 'a cooler Mash Tun');
   assert.deepEqual(choicesOf(SETUP_QUESTIONS.find(q => q.id === 'vesselHeat'), ctx())[0], ['noheat', 'None'], 'one vessel too: None first (2026-11-30)');
   assert.ok(asTicks(heat, ctx()), 'still Tick Boxes (up to 8)');
-  assert.deepEqual(m.VESSEL_USES.map(([, w]) => w), ['Boil Kettle (BK)', 'Hot Liquor Tank (HLT)', 'BK and HLT', 'Mash Tun (MLT)']);
+  assert.deepEqual(m.VESSEL_USES.map(([, w]) => w), ['Boil Kettle (BK)', 'Hot Liquor Tank (HLT)', 'BK and HLT', 'Mash Tun (MLT)', 'All in One', 'Other']);
   assert.deepEqual(m.VESSEL_PARTS.map(([, w]) => w), ['Tangential Inlet', 'Steam Slayer', 'Sparge Arm', 'Sight Glass', 'Bottom Drain with Skirt', 'Temperature Probe', 'Heating Element', 'Additional Heating Element', 'End Cap (closed fitting)', 'Open Fitting (hole)']);
   // the Drain (2026-11-30: "a DDLB that includes Bottom on Skirt"): Bottom on Skirt first, then every place
   assert.deepEqual(m.spotsOf('skirt').map(([k]) => k), ['flc', 'drain', 'bottom', 'fmlc', 'flr', 'fll', 'blc', 'blr', 'bll'], 'the Drain: only its 9 places, Center Low first, Bottom Drain then Bottom on Skirt');
@@ -1041,3 +1041,19 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(app, /function underTick\(p\)/, 'underTick'); assert.match(app, /underTick\(h\('p', \{ class: 'setupPlace setupUnder' \}/, 'Where on the vessel? under its tick');
   assert.match(app, /underTick\(h\('p', \{ class: 'setupPlace setupConnRow setupUnder' \}/, 'Connection to Manifold under its tick');
   console.log('setup interview: drop down under its tick ok'); }
+
+// 2026-12-02 (his 4.3 picture): What is Vessel n used for? adds All in One and Other; Other's box may not be blank; no Skip line;
+// Skip and Next go on, but Finish waits for it
+{ const { VESSEL_USES, endMissing, answerError, useWords } = await import('../public/setupinterview.js');
+  assert.deepEqual(VESSEL_USES.slice(-2).map(([k]) => k), ['aio', 'other'], 'All in One and Other');
+  const q = SETUP_QUESTIONS.find(x => x.id === 'v1Use');
+  assert.ok(q.mustEnd && q.noSkipLine && q.nextBlank && q.other.key === 'v1UseOther', 'the Used for page');
+  assert.match(answerError(q, 'other', { v1Use: 'other', v1UseOther: ' ' }), /may not be blank/, 'Other blank');
+  assert.equal(answerError(q, 'other', { v1Use: 'other', v1UseOther: 'Hop Back' }), null);
+  assert.equal(useWords({ v1Use: 'other', v1UseOther: 'Hop Back' }, 'v1'), 'Hop Back');
+  assert.deepEqual(endMissing([q], { v1Use: '' }).map(x => x.id), ['v1Use'], 'not ticked: Finish waits');
+  assert.deepEqual(endMissing([q], { v1Use: 'other', v1UseOther: '' }).map(x => x.id), ['v1Use'], 'Other blank: Finish waits');
+  assert.deepEqual(endMissing([q], { v1Use: 'hlt' }), [], 'ticked');
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /if \(endPop\(qs\)\) return;/, 'Finish and Build all wait for it');
+  console.log('setup interview: Used for page ok'); }
