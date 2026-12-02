@@ -21,7 +21,7 @@ habituelle au-dessus du fond intérieur, mesurée sur de vraies cuves, quelle qu
 | Label | par exemple HLT (il ne peut pas être vide) |
 | General Type | HLT, Mash Tun, Brew Kettle, All In One, Whirlpool, Fermentor, Bright Tank. **Other** vous demande d'en taper un. |
 | Tab | le Tab où elle va quand le Build est enregistré |
-| 3. Sortie | Center Low (environ 2 po au-dessus du fond), Center Bottom Drain (dans une jupe de 6 po, la vidange au centre), None. Sa vanne : Manual Ball Valve with Elbow, Motorized Ball Valve with Elbow, Manual Butterfly Valve with Elbow, Manual Ball Valve, Motorized Ball Valve, Manual Butterfly Valve, ou **End Cap (closed)** : le raccord est là mais fermé, et le panneau le dit |
+| 3. Sortie | Center Low (environ 2 po au-dessus du fond), Bottom Drain (par le centre du fond), Bottom on Skirt (la même, dans une jupe de 6 po, la vidange centrée dedans), None. Sa vanne : Manual Ball Valve with Elbow, Motorized Ball Valve with Elbow, Manual Butterfly Valve with Elbow, Manual Ball Valve, Motorized Ball Valve, Manual Butterfly Valve, ou **End Cap (closed)** : le raccord est là mais fermé, et le panneau le dit |
 | 3b. Faux fond (Mash Tun seulement) | sa Hauteur au-dessus du fond, vide s'il n'y en a pas. Il est dessiné en pointillés. La Sortie reste en dessous, à sa hauteur habituelle. |
 | 4. Température | Electronic (puis son Probe Type) ou Analog Gauge, None. Puis Thermowell ou Direct, puis l'endroit : Center above the Outlet (environ 5,5 po au-dessus du fond), Left, Right, Back Left, Back Center, Back Right |
 | 5. Entrée tangentielle | Left Low (environ 1,5 po au-dessus du fond), Right Low, None. Sa vanne : les mêmes choix que la Sortie, End Cap aussi. |
