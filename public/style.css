@@ -2226,3 +2226,5 @@ input.tickBox { width: 20px; height: 20px; margin: 0 0 0 4px; vertical-align: mi
 .setupMenuHover { text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; white-space: nowrap; }
 .setupMenuHoverPop { position: fixed; z-index: 1000; pointer-events: none; background: #1e1e1e; border: 1px solid #555; border-radius: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.6); }
 .setupMenuHoverPop .setupMenuMock { margin: 10px 10px 30px; }
+:is(.setupDlg, .vesselLayoutTicks) .setupWhereTicks { display: flex; gap: 22px; justify-content: center; }
+:is(.setupDlg, .vesselLayoutTicks) .setupWhereTick { display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 700; cursor: pointer; }

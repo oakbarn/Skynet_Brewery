@@ -217,9 +217,22 @@ export const ELEMENT_SPOT_GROUPS = [['Mid Low and Middle', ['mll', 'mlc', 'mlr',
 const spotList = (sd, ks) => ks.map(k => VESSEL_SPOTS.find(([x]) => x === sd + k));
 export const PROBE_SPOT_GROUPS = [['', [...spotList('f', ['mlc', 'ml', 'mr']), ...spotList('b', ['mlc', 'ml', 'mr'])]],
   ['Front', spotList('f', ['mll', 'mlr', 'll', 'lc', 'lr', 'hl', 'hr'])], ['Back', spotList('b', ['mll', 'mlr', 'll', 'lc', 'lr', 'hl', 'hr'])]];
-// a part's drop down in sections, when it has its own order
-export const SPOT_GROUPS = { probe: PROBE_SPOT_GROUPS };
-export const spotsOf = part => part === 'sight' ? SIGHT_SPOTS : part === 'skirt' ? SKIRT_SPOTS : VESSEL_SPOTS;
+// the Tangential Inlet (OakBarn Brewery, 2026-12-02, his parts picture): Front Low Left and Front Low Right first, then the Front, then the Back
+export const TANGENTIAL_SPOT_GROUPS = [['', spotList('f', ['ll', 'lr'])], ['Front', spotList('f', ['mlr', 'mll', 'lc', 'mlc', 'ml', 'mr', 'hl', 'hr'])],
+  ['Back', spotList('b', ['ml', 'mr', 'mll', 'mlc', 'mlr', 'll', 'lc', 'lr', 'hl', 'hr'])]];
+// the Sparge Arm and the Steam Slayer: the High places only (his parts picture)
+export const HIGH_SPOT_GROUPS = [['Front', spotList('f', ['hl', 'hr'])], ['Back', spotList('b', ['hl', 'hr'])]];
+// a part's drop down in sections, when it has its own order (and its own places: the High ones for the Sparge Arm and Steam Slayer)
+export const SPOT_GROUPS = { probe: PROBE_SPOT_GROUPS, tangential: TANGENTIAL_SPOT_GROUPS, sparge: HIGH_SPOT_GROUPS, steamSlayer: HIGH_SPOT_GROUPS };
+// one place, one IP (OakBarn Brewery, 2026-12-02: "if a Vessel IP Location is Used, it is locked out so no other thing can be placed as that
+// IP. You can Daisy Chain off of the IP But a Drain and Temperature Probe IP on a Vessel cannot share the same IP"): the part already at
+// this place, other than this one (the Sight Glass has its own two sides)
+export const spotTakenBy = (parts, spot, self) => Object.entries(parts || {}).find(([k, s]) => k !== self && k !== 'sight' && s === spot)?.[0] || null;
+// where a part starts when it is ticked: its own start place, or the first one still free
+export const freeSpot = (parts, part) => { const all = spotsOf(part).map(([s]) => s), own = PART_SPOT[part];
+  return [own, ...all].find(s => s && all.includes(s) && (part === 'sight' || !spotTakenBy(parts, s, part))) || all[0]; };
+export const partWord = k => PARTS_WORDS[k] || VESSEL_PARTS.find(([x]) => x === k)?.[1] || k;
+export const spotsOf = part => SPOT_GROUPS[part] ? SPOT_GROUPS[part].flatMap(([, l]) => l) : part === 'sight' ? SIGHT_SPOTS : part === 'skirt' ? SKIRT_SPOTS : VESSEL_SPOTS;
 // where a part starts when it is ticked
 export const PART_SPOT = { tangential: 'fll', steamSlayer: 'fhr', sparge: 'fhl', sight: 'left', skirt: 'flc', probe: 'fmlc', element: 'bmlr', element2: 'bmll', endcap: 'bmlc', openfit: 'fmll' };
 export const partsClean = v => { const o = {}; for (const [k] of VESSEL_PARTS) if (v?.[k] && spotsOf(k).some(([s]) => s === v[k])) o[k] = v[k]; return o; };

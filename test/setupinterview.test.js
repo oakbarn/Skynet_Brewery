@@ -212,7 +212,13 @@ assert.equal(SETUP_GUIDE.rows.length, 10);
   assert.equal(ELEMENT_SPOT_GROUPS.flatMap(([, l]) => l).length, VESSEL_SPOTS.length);
   assert.ok(ELEMENT_SPOT_GROUPS[2][1].every(([, w]) => / High /.test(w)));
   const { PROBE_SPOT_GROUPS } = await import('../public/setupinterview.js'), pl = PROBE_SPOT_GROUPS.flatMap(([, l]) => l);   // the probe: his order, every place once
-  assert.equal(pl[0][1], 'Front Mid Low Center'); assert.equal(new Set(pl.map(([k]) => k)).size, VESSEL_SPOTS.length); }
+  assert.equal(pl[0][1], 'Front Mid Low Center');
+  const sm = await import('../public/setupinterview.js');   // the Tangential, the High places for the Sparge Arm and Steam Slayer, one part per place
+  assert.deepEqual(sm.spotsOf('tangential').slice(0, 2).map(([, w]) => w), ['Front Low Left', 'Front Low Right']); assert.equal(sm.spotsOf('tangential').length, 20);
+  assert.deepEqual(sm.spotsOf('sparge').map(([k]) => k), ['fhl', 'fhr', 'bhl', 'bhr']); assert.deepEqual(sm.spotsOf('steamSlayer').map(([k]) => k), ['fhl', 'fhr', 'bhl', 'bhr']);
+  assert.equal(sm.spotTakenBy({ skirt: 'flc', probe: 'fmlc' }, 'flc', 'probe'), 'skirt'); assert.equal(sm.spotTakenBy({ skirt: 'flc' }, 'flc', 'skirt'), null);
+  assert.equal(sm.freeSpot({ sparge: 'fhl' }, 'steamSlayer'), 'fhr'); assert.equal(sm.freeSpot({ sparge: 'fhl', x: 'fhr' }, 'steamSlayer'), 'bhl');
+  assert.equal(sm.freeSpot({ skirt: 'fmlc' }, 'probe'), 'fml', 'the probe moves on when its own place is taken'); assert.equal(new Set(pl.map(([k]) => k)).size, VESSEL_SPOTS.length); }
 assert.ok(SETUP_GUIDE.rows.some(([, t, o]) => o?.menuPic && t.includes(o.menuPic)));   // 1.2: ☰ Hamburger Menu pops up the Menu picture      // his 1.2 picture (2026-12-01): the ⛔ on its own, Close/✕ ⛔, Skip ⛔, Next ⛔ rows
 assert.ok(SETUP_GUIDE.rows.some(([b, t]) => b.some(x => Array.isArray(x) && x[0] === '✖ Close' && x[1] === true) && /until Units: 2\.1 and Brewer Type: 3\.1 are BOTH answered/.test(t)));
 assert.ok(SETUP_GUIDE.rows.some(([b]) => b.some(x => Array.isArray(x) && x[1] === 'sign')));
@@ -403,7 +409,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   assert.equal(parts.kind, 'multi');
   assert.equal(answerWords(parts, { sparge: 'fhr', sight: 'left' }, ctx()), 'Sparge Arm (Front High Right), Sight Glass (Left)');
   assert.equal(answerWords(parts, {}, ctx()), 'None of these');
-  assert.deepEqual(m.partsClean({ sparge: 'bmlc', bogus: 'x', sight: 'fhl', tangential: 'left' }), { sparge: 'bmlc' }, 'a Sight Glass only Left or Right; the rest only Front or Back places');
+  assert.deepEqual(m.partsClean({ sparge: 'bmlc', probe: 'bmlc', bogus: 'x', sight: 'fhl', tangential: 'left' }), { probe: 'bmlc' }, 'a Sight Glass only Left or Right; a Sparge Arm High only; the rest only Front or Back places');
   // built from the answers (2026-11-28: no Template): the parts in their places on the Stainless Pot
   { const w = m.interviewPot({ units: 'US', v1Use: 'mlt', v1Heat: 'element', v1Parts: { tangential: 'flr', sight: 'left', skirt: 'bottom', probe: 'bmlc', element: 'bmll', endcap: 'fhl' }, v1Size: { diameter: 20, vheight: 22 } }, 'v1');
     assert.deepEqual([w.vtype, w.label, w.diameter, w.vheight, w.tangential, w.sight, w.outlet, w.probe, w.heat, w.heater, w.sample], ['Mash Tun', 'MLT', 20, 22, 'right', 'left', 'bottom', 'backCenter', 'element', 'backLeft', false]);

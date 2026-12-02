@@ -2051,5 +2051,6 @@
  "Pick a ready-made brewery Schema to start from. Your own Schemas are kept.": "Choisissez un Schema de brasserie tout prêt pour commencer. Vos propres Schemas sont gardés.",
  "Not available until every Device has its Interface and Port.": "Pas disponible tant que chaque Device n’a pas son Interface et son Port.",
  "Initial Build": "Initial Build",
- "Center Low: about 2 in off the bottom. Bottom Drain: through the center of the bottom. Bottom on Skirt: the same, in a 6 in skirt, the drain centered in it.": "Center Low : à environ 2 po au-dessus du fond. Bottom Drain : par le centre du fond. Bottom on Skirt : la même, dans une jupe de 6 po, la vidange centrée dedans."
+ "Center Low: about 2 in off the bottom. Bottom Drain: through the center of the bottom. Bottom on Skirt: the same, in a 6 in skirt, the drain centered in it.": "Center Low : à environ 2 po au-dessus du fond. Bottom Drain : par le centre du fond. Bottom on Skirt : la même, dans une jupe de 6 po, la vidange centrée dedans.",
+ "Used by the {0}": "Utilisé par : {0}"
 }
