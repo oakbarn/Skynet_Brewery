@@ -636,11 +636,13 @@ export const pumpTypeOf = (a, n) => PUMP_TYPES.some(([k]) => k === a?.[`p${n}Typ
 export const PUMP_ROWS = PUMP_NUMS.flatMap(n => { const when = { pumpTotal: pumpsUpTo(n) }, head = a => `Pump ${n} of ${pumpTotalOf(a?.pumpTotal) ?? n}`;
   return [{ id: `p${n}Type`, step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head, tickSlots: PUMP_TYPE_SLOTS, noSkipLine: true,
       ask: 'Pump Type:', why: 'Tick the kind of pump. Skynet: Skynet turns it on and off from a Port. Manual: you switch it by hand.',
-      choices: PUMP_TYPES, start: ctx => PUMP_TYPES.some(([k]) => k === ctx.defaults?.[`p${n}Type`]) ? ctx.defaults[`p${n}Type`] : 'onoff' },
+      // a new pump starts on Default settings' Pump Type (OakBarn Brewery, 2026-12-02)
+      choices: PUMP_TYPES, start: ctx => [ctx.defaults?.[`p${n}Type`], ctx.defaults?.pumpType].find(t => PUMP_TYPES.some(([k]) => k === t)) || 'onoff' },
     // the pictures of its Pump Type; the Cover only for a pump with a Cover drawn (not a Sump Pump)
     { id: `p${n}Model`, step: 'Manifold', kind: 'potpick', pics: PUMP_PICS, save: 'defaults', ifSet: true, when, head,
       ask: `Choose the pump that matches Pump ${n}:`, why: 'Click the picture of your pump, then Next ▶.',
-      choices: (ctx, a) => pumpModelsOf(pumpTypeOf(a, n)).map(([t, k]) => [k, t]), start: ctx => ALL_PUMP_MODELS.some(([, k]) => k === ctx.defaults?.[`p${n}Model`]) ? ctx.defaults[`p${n}Model`] : '' },
+      choices: (ctx, a) => pumpModelsOf(pumpTypeOf(a, n)).map(([t, k]) => [k, t]), start: ctx => ALL_PUMP_MODELS.some(([, k]) => k === ctx.defaults?.[`p${n}Model`]) ? ctx.defaults[`p${n}Model`]
+        : ctx.defaults?.[`p${n}Type`] && ctx.defaults[`p${n}Type`] !== ctx.defaults?.pumpType ? '' : ALL_PUMP_MODELS.some(([, k]) => k === ctx.defaults?.pumpModel) ? ctx.defaults.pumpModel : '' },      // or Default settings' Pump
     // the pump's own box, laid out as Add Pump on the Build Tab (OakBarn Brewery, 2026-11-30, his picture: "This one becomes more like the
     // existing Build Tab One"): its Cover, Toggle, Overlay, Orientation, Hose or Pipe, Fittings ... are set here; the Interface, Port, Tab,
     // Name, X, Y, Width and Height show ⛔, set once its Interface is set up (⚙ Set on the Interface step)

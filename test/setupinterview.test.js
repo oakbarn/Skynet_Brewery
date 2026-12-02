@@ -833,7 +833,10 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(app, /x\.kind === 'pump'\) \{/, 'its Add Pump box');
   assert.match(app, /if \(e\._ivBox\) Object\.assign\(e, clone\(e\._ivBox\)\); if \(e\._ivCover\) e\.cover = e\._ivCover;/, 'what was set in its box stays');
   assert.match(app, /q\.kind === 'pumpbox'\) \{/, 'the box on the Manifold step');
-  assert.match(app, /\['pumpTotal', `Number of Pumps/, 'on Default settings');
+  assert.match(app, /\['pumpType', 'Pump Type', 'sel'/, 'Default settings: Pump Type'); assert.match(app, /\['pumpModel', 'Pump', 'sel'/, 'and Pump');
+  assert.doesNotMatch(app, /\['pumpTotal', `Number of Pumps/, 'no Pump 1 to n on Default settings');
+  { const st = id => SETUP_QUESTIONS.find(q => q.id === id).start({ defaults: { pumpType: 'sump', pumpModel: 'Pump_Sump_Red' } });
+    assert.equal(st('p2Type'), 'sump', 'a new pump starts on the default Pump Type'); assert.equal(st('p2Model'), 'Pump_Sump_Red', 'and the default Pump'); }
   console.log('setup interview: Manifold pumps ok'); }
 
 // 2026-11-30 (his picture with the line crossed out): no "Skip keeps Skynet's answer" line under the heat Tick Boxes

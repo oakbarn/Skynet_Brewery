@@ -2069,5 +2069,7 @@
  "What stays in the vessel when it is drained, if you know it.": "Ce qui reste dans la cuve quand elle est vidée, si vous le savez.",
  "From the top of the vessel down to what stays in it.": "Du haut de la cuve jusqu’à ce qui reste dedans.",
  "From the top of the vessel down to the top of the element. Safe Element beside it is the least liquid that covers the element.": "Du haut de la cuve jusqu’au haut de la résistance. Safe Element à côté est le moins de liquide qui couvre la résistance.",
- "Ticked: Skynet runs this vessel (its probe and heating). Unticked: you run it by hand, and the boxes for what Skynet runs are hidden.": "Cochée : Skynet commande cette cuve (sa sonde et son chauffage). Décochée : vous la commandez à la main, et les cases de ce que Skynet commande sont cachées."
+ "Ticked: Skynet runs this vessel (its probe and heating). Unticked: you run it by hand, and the boxes for what Skynet runs are hidden.": "Cochée : Skynet commande cette cuve (sa sonde et son chauffage). Décochée : vous la commandez à la main, et les cases de ce que Skynet commande sont cachées.",
+ "The Pump Type a new pump starts with. Skynet runs it from a Port, or you switch it by hand (Manual).": "Le Pump Type avec lequel une nouvelle pompe commence. Skynet la commande depuis un Port, ou vous la mettez en marche à la main (Manual).",
+ "The pump a new pump starts with. The list shows the pumps of the Pump Type.": "La pompe avec laquelle une nouvelle pompe commence. La liste montre les pompes du Pump Type."
 }
