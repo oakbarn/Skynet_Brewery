@@ -205,12 +205,38 @@ export const SIGHT_SPOTS = [['left', 'Left'], ['right', 'Right']];
 // the Drain: only these, Center Low first and the default (OakBarn Brewery, 2026-11-30: "The choice under drain are a DDLB that includes
 // Bottom on Skirt"; "Have Center Low as the top selection and Default then Bottom on Skirt the mid low Center, Low Right, Low Left, and then
 // Back Low Center, Back Low Right, Back Low Left"; "No other choices for the drain")
-export const SKIRT_SPOTS = [['flc', 'Center Low'], ['bottom', 'Bottom on Skirt'], ...['fmlc', 'flr', 'fll', 'blc', 'blr', 'bll'].map(k => VESSEL_SPOTS.find(([x]) => x === k))];
-export const spotsOf = part => part === 'sight' ? SIGHT_SPOTS : part === 'skirt' ? SKIRT_SPOTS : VESSEL_SPOTS;
+// Bottom Drain (no skirt) then Bottom on Skirt just below it (OakBarn Brewery, 2026-12-02: "On Outlet change Bottom on Skirt to Bottom Drain and
+// just Below Bottom on Skirt")
+export const SKIRT_SPOTS = [['flc', 'Center Low'], ['drain', 'Bottom Drain'], ['bottom', 'Bottom on Skirt'], ...['fmlc', 'flr', 'fll', 'blc', 'blr', 'bll'].map(k => VESSEL_SPOTS.find(([x]) => x === k))];
+// the places in the element's drop down (OakBarn Brewery, 2026-12-01, his 4.2 picture): Mid Low and Middle at the top as the most likely,
+// then Low, and the High places in their own section at the bottom. [section, [key, words] ...]
+export const ELEMENT_SPOT_GROUPS = [['Mid Low and Middle', ['mll', 'mlc', 'mlr', 'ml', 'mr']], ['Low', ['ll', 'lc', 'lr']], ['High', ['hl', 'hr']]]
+  .map(([g, ks]) => [g, LAYOUT_SIDES.flatMap(([sd]) => ks.map(k => VESSEL_SPOTS.find(([x]) => x === sd + k)))]);
+// the Temperature Probe's drop down (OakBarn Brewery, 2026-12-02, his Vessel Temperature Order picture): the most likely places first with
+// no heading (the Mid Low Center and the Middle, Front then Back), then the rest of the Front, then the rest of the Back, High last in each
+const spotList = (sd, ks) => ks.map(k => VESSEL_SPOTS.find(([x]) => x === sd + k));
+export const PROBE_SPOT_GROUPS = [['', [...spotList('f', ['mlc', 'ml', 'mr']), ...spotList('b', ['mlc', 'ml', 'mr'])]],
+  ['Front', spotList('f', ['mll', 'mlr', 'll', 'lc', 'lr', 'hl', 'hr'])], ['Back', spotList('b', ['mll', 'mlr', 'll', 'lc', 'lr', 'hl', 'hr'])]];
+// the Tangential Inlet (OakBarn Brewery, 2026-12-02, his parts picture): Front Low Left and Front Low Right first, then the Front, then the Back
+export const TANGENTIAL_SPOT_GROUPS = [['', spotList('f', ['ll', 'lr'])], ['Front', spotList('f', ['mlr', 'mll', 'lc', 'mlc', 'ml', 'mr', 'hl', 'hr'])],
+  ['Back', spotList('b', ['ml', 'mr', 'mll', 'mlc', 'mlr', 'll', 'lc', 'lr', 'hl', 'hr'])]];
+// the Sparge Arm and the Steam Slayer: the High places only (his parts picture)
+export const HIGH_SPOT_GROUPS = [['Front', spotList('f', ['hl', 'hr'])], ['Back', spotList('b', ['hl', 'hr'])]];
+// a part's drop down in sections, when it has its own order (and its own places: the High ones for the Sparge Arm and Steam Slayer)
+export const SPOT_GROUPS = { probe: PROBE_SPOT_GROUPS, tangential: TANGENTIAL_SPOT_GROUPS, sparge: HIGH_SPOT_GROUPS, steamSlayer: HIGH_SPOT_GROUPS };
+// one place, one IP (OakBarn Brewery, 2026-12-02: "if a Vessel IP Location is Used, it is locked out so no other thing can be placed as that
+// IP. You can Daisy Chain off of the IP But a Drain and Temperature Probe IP on a Vessel cannot share the same IP"): the part already at
+// this place, other than this one (the Sight Glass has its own two sides)
+export const spotTakenBy = (parts, spot, self) => Object.entries(parts || {}).find(([k, s]) => k !== self && k !== 'sight' && s === spot)?.[0] || null;
+// where a part starts when it is ticked: its own start place, or the first one still free
+export const freeSpot = (parts, part) => { const all = spotsOf(part).map(([s]) => s), own = PART_SPOT[part];
+  return [own, ...all].find(s => s && all.includes(s) && (part === 'sight' || !spotTakenBy(parts, s, part))) || all[0]; };
+export const partWord = k => PARTS_WORDS[k] || VESSEL_PARTS.find(([x]) => x === k)?.[1] || k;
+export const spotsOf = part => SPOT_GROUPS[part] ? SPOT_GROUPS[part].flatMap(([, l]) => l) : part === 'sight' ? SIGHT_SPOTS : part === 'skirt' ? SKIRT_SPOTS : VESSEL_SPOTS;
 // where a part starts when it is ticked
 export const PART_SPOT = { tangential: 'fll', steamSlayer: 'fhr', sparge: 'fhl', sight: 'left', skirt: 'flc', probe: 'fmlc', element: 'bmlr', element2: 'bmll', endcap: 'bmlc', openfit: 'fmll' };
 export const partsClean = v => { const o = {}; for (const [k] of VESSEL_PARTS) if (v?.[k] && spotsOf(k).some(([s]) => s === v[k])) o[k] = v[k]; return o; };
-export const partsWords = v => { const o = partsClean(v), w = VESSEL_PARTS.filter(([k]) => o[k]).map(([k, t]) => `${t} (${spotsOf(k).find(([s]) => s === o[k])[1]})`); return w.length ? w.join(', ') : 'None of these'; };
+export const partsWords = v => { const o = partsClean(v), w = VESSEL_PARTS.filter(([k]) => o[k]).map(([k, t]) => `${PARTS_WORDS[k] || t} (${spotsOf(k).find(([s]) => s === o[k])[1]})`); return w.length ? w.join(', ') : 'None of these'; };
 // the Vessel Layout sample (OakBarn Brewery, 2026-11-27: "Create a Vessel Sample for Layout that a User can Pop Up"): his picture drawn
 // by Skynet, the Front, the Back and the Sight Glass; the places of the parts ticked are filled in. An SVG string, colors from the page
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -241,6 +267,8 @@ export function vesselLayoutSvg(parts = {}) {
 // the Match picture under the Vessel Layout (OakBarn Brewery's picture, 2026-11-30: the parts ticked "=" a vessel with only those places):
 // the Front, and the Back when a part is there, each part ticked a filled circle with its name; a Drain on its skirt under the center;
 // a Sight Glass a tube on its side. An SVG string, colors from the page
+// a Drain under the vessel: through its bottom, or in its skirt
+const under = s => s === 'bottom' || s === 'drain';
 export function vesselMatchSvg(parts = {}) {
   const on = partsClean(parts), place = Object.fromEntries(LAYOUT_PLACES.map(([k, , x, y]) => [k, [x, y]]));
   const W = 170, Hh = 230, M = 135, top = 34, sides = LAYOUT_SIDES.filter(([s], i) => !i || VESSEL_PARTS.some(([k]) => on[k]?.[0] === s && k !== 'sight')), out = [];
@@ -250,11 +278,11 @@ export function vesselMatchSvg(parts = {}) {
       `<rect x="${x0}" y="${top}" width="${W}" height="${Hh}" fill="none" stroke="currentColor" stroke-width="2.5"/>`);
     if (!i && on.sight) { const x = x0 + (on.sight === 'left' ? 0.12 : 0.88) * W;
       out.push(`<line x1="${x}" y1="${top + 0.12 * Hh}" x2="${x}" y2="${top + 0.85 * Hh}" stroke="${color}" stroke-width="4"><title>Sight Glass</title></line>`); }
-    VESSEL_PARTS.filter(([k]) => on[k] && k !== 'sight' && (on[k] === 'bottom' ? !i : on[k][0] === s)).forEach(([k, t0]) => { const t = PARTS_WORDS[k] || t0;
-      const [x, y] = on[k] === 'bottom' ? [0.5, 1.09] : place[on[k].slice(1)], cx = x0 + x * W, cy = top + y * Hh;
+    VESSEL_PARTS.filter(([k]) => on[k] && k !== 'sight' && (under(on[k]) ? !i : on[k][0] === s)).forEach(([k, t0]) => { const t = PARTS_WORDS[k] || t0;
+      const [x, y] = on[k] === 'bottom' ? [0.5, 1.09] : on[k] === 'drain' ? [0.5, 1.03] : place[on[k].slice(1)], cx = x0 + x * W, cy = top + y * Hh;
       const [tx, an] = x < 0.15 ? [x0 - 10, 'end'] : x > 0.85 ? [x0 + W + 10, 'start'] : x < 0.4 ? [cx - 12, 'end'] : [cx + 12, 'start'];
       out.push(`<circle cx="${cx}" cy="${cy}" r="7" stroke="${color}" stroke-width="3" fill="${color}"><title>${esc(t)}</title></circle>`,
-        `<text x="${on[k] === 'bottom' ? cx + 12 : tx}" y="${cy + 4}" text-anchor="${on[k] === 'bottom' ? 'start' : an}" font-size="13" font-weight="700" fill="currentColor">${esc(t)}</text>`);
+        `<text x="${under(on[k]) ? cx + 12 : tx}" y="${cy + 4}" text-anchor="${under(on[k]) ? 'start' : an}" font-size="13" font-weight="700" fill="currentColor">${esc(t)}</text>`);
     });
   });
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${sides.length * (W + 2 * M)} ${top + Hh + 34}" width="100%" role="img" aria-label="Your vessel's parts">${out.join('')}</svg>`;
@@ -265,7 +293,7 @@ export function vesselMatchSvg(parts = {}) {
 export const ipList = parts => { const on = partsClean(parts); let n = 0; const out = [];
   for (const [k, t] of VESSEL_PARTS) { if (!on[k]) continue; n++;
     if (k === 'sight') out.push([`${n}a`, `${t} (top)`], [`${n}b`, `${t} (bottom)`]);
-    else out.push([String(n), `${t}: ${spotsOf(k).find(([s]) => s === on[k])[1]}`]); }
+    else out.push([String(n), `${PARTS_WORDS[k] || t}: ${spotsOf(k).find(([s]) => s === on[k])[1]}`]); }
   return out; };
 export function ipLayoutSvg(parts = {}) {
   const on = partsClean(parts), W = 240, Hh = 300, x0 = 60, y0 = 50, out = [];
@@ -278,7 +306,7 @@ export function ipLayoutSvg(parts = {}) {
   for (const [k] of VESSEL_PARTS) {
     if (!on[k]) continue; const num = list[i][0]; i += k === 'sight' ? 2 : 1;
     if (k === 'sight') { const x = on.sight === 'left' ? 0.2 : 0.8; ring(x, 0.1, list[i - 2][0], false); ring(x, 0.93, list[i - 1][0], false); continue; }
-    if (k === 'skirt' && on.skirt === 'bottom') { ring(0.5, 1.04, num, false); continue; }
+    if (k === 'skirt' && under(on.skirt)) { ring(0.5, on.skirt === 'drain' ? 1 : 1.04, num, false); continue; }
     const s = on[k], [x, y] = place[s.slice(1)] || [0.5, 0.5]; ring(Math.min(0.92, Math.max(0.08, x)), Math.min(0.93, y), num, s[0] === 'b', k === 'element' || k === 'element2');
   }
   list.forEach(([nn, w], j) => out.push(`<text x="${x0 + W + 50}" y="${y0 + 18 + j * 24}" font-size="15" font-weight="700" fill="currentColor">${esc(`${nn}. ${w}`)}</text>`));
@@ -407,7 +435,7 @@ export function interviewPot(a, v, box = true) {
     : acrossOf(p.probe) < 0.4 ? 'left' : acrossOf(p.probe) > 0.6 ? 'right' : 'centerOut';
   const electric = heat === 'element' || heat === 'bottom' || AIO_HEATS.includes(heat), gas = ['gasburner', 'turkeyfryer'].includes(heat);
   const w = potStart({ label, vtype, units, diameter: +sz.diameter, vheight: +sz.vheight, sample: !typed, base,
-    outlet: simple === 'plain' ? 'none' : p.skirt === 'bottom' ? 'bottom' : 'low', tempKind: !p.probe ? 'none' : simple || a?.automation === 'none' ? 'analog' : 'electronic', tangential: p.tangential ? sideOfPlace(p.tangential) : 'none', sparge: p.sparge ? sideOfPlace(p.sparge) : 'none',
+    outlet: simple === 'plain' ? 'none' : p.skirt === 'bottom' || p.skirt === 'drain' ? p.skirt : 'low', tempKind: !p.probe ? 'none' : simple || a?.automation === 'none' ? 'analog' : 'electronic', tangential: p.tangential ? sideOfPlace(p.tangential) : 'none', sparge: p.sparge ? sideOfPlace(p.sparge) : 'none',
     steam: p.steamSlayer ? sideOfPlace(p.steamSlayer) : 'none', sight: p.sight || 'none', probe,
     heat: electric || (p.element2 && !gas) ? 'element' : gas ? 'gas' : 'none', heater: (p.element || (!electric && p.element2)) && acrossOf(p.element || p.element2) < 0.5 ? 'backLeft' : 'backRight',
     // no Manual Valve assumed on the Outlet or Tangential Inlet (OakBarn Brewery, 2026-11-30: "Do not assume a manual valve on an outlet.
@@ -608,11 +636,13 @@ export const pumpTypeOf = (a, n) => PUMP_TYPES.some(([k]) => k === a?.[`p${n}Typ
 export const PUMP_ROWS = PUMP_NUMS.flatMap(n => { const when = { pumpTotal: pumpsUpTo(n) }, head = a => `Pump ${n} of ${pumpTotalOf(a?.pumpTotal) ?? n}`;
   return [{ id: `p${n}Type`, step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head, tickSlots: PUMP_TYPE_SLOTS, noSkipLine: true,
       ask: 'Pump Type:', why: 'Tick the kind of pump. Skynet: Skynet turns it on and off from a Port. Manual: you switch it by hand.',
-      choices: PUMP_TYPES, start: ctx => PUMP_TYPES.some(([k]) => k === ctx.defaults?.[`p${n}Type`]) ? ctx.defaults[`p${n}Type`] : 'onoff' },
+      // a new pump starts on Default settings' Pump Type (OakBarn Brewery, 2026-12-02)
+      choices: PUMP_TYPES, start: ctx => [ctx.defaults?.[`p${n}Type`], ctx.defaults?.pumpType].find(t => PUMP_TYPES.some(([k]) => k === t)) || 'onoff' },
     // the pictures of its Pump Type; the Cover only for a pump with a Cover drawn (not a Sump Pump)
     { id: `p${n}Model`, step: 'Manifold', kind: 'potpick', pics: PUMP_PICS, save: 'defaults', ifSet: true, when, head,
       ask: `Choose the pump that matches Pump ${n}:`, why: 'Click the picture of your pump, then Next ▶.',
-      choices: (ctx, a) => pumpModelsOf(pumpTypeOf(a, n)).map(([t, k]) => [k, t]), start: ctx => ALL_PUMP_MODELS.some(([, k]) => k === ctx.defaults?.[`p${n}Model`]) ? ctx.defaults[`p${n}Model`] : '' },
+      choices: (ctx, a) => pumpModelsOf(pumpTypeOf(a, n)).map(([t, k]) => [k, t]), start: ctx => ALL_PUMP_MODELS.some(([, k]) => k === ctx.defaults?.[`p${n}Model`]) ? ctx.defaults[`p${n}Model`]
+        : ctx.defaults?.[`p${n}Type`] && ctx.defaults[`p${n}Type`] !== ctx.defaults?.pumpType ? '' : ALL_PUMP_MODELS.some(([, k]) => k === ctx.defaults?.pumpModel) ? ctx.defaults.pumpModel : '' },      // or Default settings' Pump
     // the pump's own box, laid out as Add Pump on the Build Tab (OakBarn Brewery, 2026-11-30, his picture: "This one becomes more like the
     // existing Build Tab One"): its Cover, Toggle, Overlay, Orientation, Hose or Pipe, Fittings ... are set here; the Interface, Port, Tab,
     // Name, X, Y, Width and Height show ⛔, set once its Interface is set up (⚙ Set on the Interface step)
@@ -963,7 +993,9 @@ export const SETUP_GUIDE = {
     // the ⛔ on its own, and the rows after it (OakBarn Brewery, 2026-12-01, his 1.2 picture, spelling corrected)
     [[['⛔', 'sign']], 'Do Not Enter. This option is not available. Can be used on a Button or a Field.'],
     [[['✖ Close', true], ['✕', true]], 'Closing the interview is not available until Units: 2.1 and Brewer Type: 3.1 are BOTH answered.'],
-    [[], 'Once Close is available, either the Close or the ✕ will exit the Setup Interview. Your answers are saved, and when you open Skynet again, the Interview will jump to the first Open Question. You can also access the Setup Interview from the ☰ Hamburger Menu.'],
+    // resting on ☰ Hamburger Menu pops up the Menu picture: 1 click ☰ Menu, 2 click 🧭 Setup Interview (OakBarn Brewery, 2026-12-01,
+    // his 1.2 picture: "Hamburger Help Pop up for hover help")
+    [[], 'Once Close is available, either the Close or the ✕ will exit the Setup Interview. Your answers are saved, and when you open Skynet again, the Interview will jump to the first Open Question. You can also access the Setup Interview from the ☰ Hamburger Menu.', { menuPic: '☰ Hamburger Menu' }],
     [[['Skip'], ['Skip', true]], 'Once on Units: 2.1, Skip is no longer available until BOTH Units: 2.1 and Brewer Type: 3.1 choices are made.', { col: true }],
     [[['Next ▶', true, 'primary']], ['Once on Units: 2.1, Next is not available until you choose the Units Type.', 'Once on Brewer Type: 3.1, Next is not available until Brewer Type is Ticked.']],
   ],

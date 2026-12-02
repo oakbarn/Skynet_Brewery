@@ -10,6 +10,7 @@ const IN = 1, CM = 2.54;
 export const POT_IN = {
   outletLow: 2,          // "Center Low: I measured several and regardless of the size of kettle generally about 2 in off Bottom"
   skirt: 6,              // "Center Bottom Drain: in a 6 in skirt with the drain centered in the skirt"
+  drain: 1,              // a Bottom Drain with no skirt: room under the pot for its fitting on the picture
   probe: 5.5,            // "about 5.5 in off the bottom directly above the Outlet regardless of vessel size"
   tangential: 1.5,       // "Average about 1.5 inches off bottom on the left side"
   sightBottom: 1,        // "Bottom IP 1 in off Bottom"
@@ -33,9 +34,11 @@ export const POT_IP_END = [['open', 'Open'], ['cap', 'End Cap (closed)']];
 // ("the Outlet is below the false bottom so the standard height is probably correct"); blank = none
 export const potIsMash = w => /mash/i.test(String(w.vtype || ''));
 export const potFalseBottom = w => potIsMash(w) && +w.falseBottom > 0 ? +w.falseBottom : 0;
-export const POT_OUTLET = [['low', 'Center Low'], ['bottom', 'Center Bottom Drain'], ['none', 'None']];
+// Bottom Drain: through the center of the bottom, no skirt; Bottom on Skirt: the same in a skirt (OakBarn Brewery, 2026-12-02: "On Outlet
+// change Bottom on Skirt to Bottom Drain and just Below Bottom on Skirt")
+export const POT_OUTLET = [['low', 'Center Low'], ['drain', 'Bottom Drain'], ['bottom', 'Bottom on Skirt'], ['none', 'None']];
 // the words that were in ( ) on the dropdown, now its hover help (OakBarn Brewery, 2026-11-30: "Keep Clutter in the Hover Help! KISS")
-export const POT_OUTLET_TIP = 'Center Low: about 2 in off the bottom. Center Bottom Drain: in a 6 in skirt, the drain centered in it.';
+export const POT_OUTLET_TIP = 'Center Low: about 2 in off the bottom. Bottom Drain: through the center of the bottom. Bottom on Skirt: the same, in a 6 in skirt, the drain centered in it.';
 // "Center above Outlet 1st as 99% correct", then all the other choices
 export const POT_PROBE = [['centerOut', 'Center above the Outlet'], ['left', 'Left'], ['right', 'Right'], ['backLeft', 'Back Left'],
   ['backCenter', 'Back Center'], ['backRight', 'Back Right'], ['none', 'None']];
@@ -92,7 +95,7 @@ export function potStart(over = {}) {
 const metricOf = w => w.units === 'Metric';
 // a measured height in the vessel's own units
 const len = (w, inches) => metricOf(w) ? inches * CM : inches * IN;
-const skirtOf = w => w.outlet === 'bottom' ? len(w, POT_IN.skirt) : 0;
+const skirtOf = w => w.outlet === 'bottom' ? len(w, POT_IN.skirt) : w.outlet === 'drain' ? len(w, POT_IN.drain) : 0;
 // the picture's box: the rim above, the pot, its skirt; a handle out each side. Width and height in the vessel's units.
 // the sizes are typed with up to 2 decimals; the drawing rounds them to 1 (OakBarn Brewery, 2026-11-28: "Round to 1 to Draw")
 export const potDraw1 = x => Math.round(+x * 10) / 10;
@@ -120,6 +123,7 @@ export function potSpots(w) {
   const out = [], add = (key, name, part, p, extra = {}) => out.push({ key, name, part, ...p, ...extra });
   if (w.outlet === 'low') add('outlet', 'Outlet', 'outlet', at(w, 0.5, len(w, POT_IN.outletLow)));
   if (w.outlet === 'bottom') add('outlet', 'Bottom Drain', 'outlet', { x: 0.5, y: +((b.rim + b.H + b.skirt / 2) / b.T).toFixed(4) });
+  if (w.outlet === 'drain') add('outlet', 'Bottom Drain', 'outlet', { x: 0.5, y: +((b.rim + b.H) / b.T).toFixed(4) });
   if (potHasTemp(w)) {
     const across = w.probe === 'centerOut' ? 0.5 : SIDE_OF[w.probe] && !w.probe.startsWith('back') ? nearWall(w, w.probe) : backAcross(w.probe);
     const name = w.tempKind === 'analog' ? 'Temperature Gauge' : 'Temperature Probe', part = w.tempKind === 'analog' ? 'gauge' : 'probe';
@@ -193,10 +197,10 @@ export function potProblems(w) {
 // the parts on them are drawn by the panel.
 export function potSvg(w) {
   const b = potBox(w) || potBox({ ...w, vheight: 27, diameter: 22, units: 'US' }), s = 240 / b.W, W = 240, T = +(b.T * s).toFixed(1), f = n => +n.toFixed(1);
-  const x0 = f(b.hand * s), x1 = f((b.hand + b.D) * s), y0 = f(b.rim * s), y1 = f(Math.min((b.rim + b.H) * s, T - (b.skirt ? 6 : 1.5))), r = f(Math.min(8, b.D * s * 0.04));
+  const x0 = f(b.hand * s), x1 = f((b.hand + b.D) * s), y0 = f(b.rim * s), y1 = f(Math.min((b.rim + b.H) * s, T - (b.skirt && w.outlet === 'bottom' ? 6 : 1.5))), r = f(Math.min(8, b.D * s * 0.04));
   const hy = f(y0 + Math.min(b.H * s * 0.12, 4 * (metricOf(w) ? CM : IN) * s)), hw = f(b.hand * s), hh = f(Math.max(6, hw * 0.55));
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${T}" preserveAspectRatio="none">` +
-    (b.skirt ? `<rect x="${f(x0 + 3)}" y="${f(y1 - 4)}" width="${f(x1 - x0 - 6)}" height="${f(T - y1 + 2.5)}" rx="3" fill="#808080" stroke="#111" stroke-width="3"/>` : '') +
+    (b.skirt && w.outlet === 'bottom' ? `<rect x="${f(x0 + 3)}" y="${f(y1 - 4)}" width="${f(x1 - x0 - 6)}" height="${f(T - y1 + 2.5)}" rx="3" fill="#808080" stroke="#111" stroke-width="3"/>` : '') +
     `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="${r}" fill="#808080" stroke="#111" stroke-width="3"/>` +
     (potFalseBottom(w) ? `<path d="M${f(x0 + 4)} ${f((b.rim + b.H - potFalseBottom(w)) * s)} H${f(x1 - 4)}" stroke="#111" stroke-width="2.5" stroke-dasharray="7 4"/>` : '') +
     `<path d="M${f(x0 + 9)} ${f(y0 + 12)} V${f(y0 + (y1 - y0) * 0.68)}" stroke="#9a9a9a" stroke-width="5" stroke-linecap="round"/>` +

@@ -2223,3 +2223,35 @@ input.tickBox { width: 20px; height: 20px; margin: 0 0 0 4px; vertical-align: mi
 .setupMenuMock .smClick { position: absolute; right: -6px; top: calc(100% + 2px); background: #fafafa; color: #111; padding: 0 6px; font-size: .9em; white-space: nowrap; z-index: 1; }
 .setupMenuMock .smAt .smClick { right: auto; left: 40px; }
 .setupPop.setupPopPair[open] { position: fixed; inset: 0; margin: auto; width: fit-content; height: fit-content; }
+.setupMenuHover { text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; white-space: nowrap; }
+.setupMenuHoverPop { position: fixed; z-index: 1000; pointer-events: none; background: #1e1e1e; border: 1px solid #555; border-radius: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.6); }
+.setupMenuHoverPop .setupMenuMock { margin: 10px 10px 30px; }
+:is(.setupDlg, .vesselLayoutTicks) .setupWhereTicks { display: flex; gap: 22px; justify-content: center; }
+:is(.setupDlg, .vesselLayoutTicks) .setupWhereTick { display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 700; cursor: pointer; }
+/* Hot Side Vessel Defaults (OakBarn Brewery, 2026-12-02, his Default settings picture): each vessel under its own blue heading, its boxes in
+   four columns; Vessel 4 to 8 behind a button each */
+.defTab .defVessel, .defTab .defVBtns { grid-column: 1 / -1; margin: 6px 0 4px 2.5em; }
+.defTab .defVHead { background: var(--accent); color: var(--on-accent); padding: 4px 10px; border-radius: 6px; max-width: 32em; margin: 8px 0 6px; }
+.defTab .defVGrid { display: flex; flex-direction: column; gap: 2px; }
+.defTab .defVRow { display: grid; grid-template-columns: 350px 330px 350px 400px; gap: 0 16px; align-items: center; padding: 2px 6px 2px 0; border-radius: 4px; width: max-content; }
+.defTab .defVRow.on { background: color-mix(in srgb, var(--accent) 70%, transparent); }
+.defTab .defVRow .defVOff { visibility: hidden; }
+.defTab .defVCell { display: flex; flex-direction: column; gap: 4px; min-height: 30px; }
+.defTab .defVCell:has(.defVPair + .defVPair) { flex-direction: row; gap: 12px; }
+.defTab .defVPair { display: flex; align-items: center; justify-content: flex-end; gap: 8px; font-weight: 400; }
+.defTab .defVLab { white-space: nowrap; text-align: right; flex: 0 0 auto; }
+.defTab .defVPair .defVCtl { flex: 0 0 200px; width: 200px; }
+.defTab .defVPair .defVCtl select { white-space: nowrap; text-overflow: ellipsis; }
+.defTab .defVPair .defVCtl select, .defTab .defVPair .defVCtl input { width: 100%; }
+.defTab .defVCell:has(.defVPair + .defVPair) { justify-content: flex-end; }
+.defTab .defVCell:has(.defVPair + .defVPair) .defVCtl { flex: 0 0 4.5em; width: 4.5em; }
+.defTab .defVCalc { display: inline-block; width: 4.5em; box-sizing: border-box; padding: 3px 6px; border: 1px solid var(--line); border-radius: 4px; min-height: 1.6em; }
+.defTab .defVSight { display: inline-flex; gap: 12px; width: 200px; }
+.defTab .defVSight label { display: inline-flex; align-items: center; gap: 6px; }
+.defTab .defVBtnList { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.defTab .defVBtnList button { min-width: 9em; text-align: left; }
+.defTab .defVBtnList button.cur { outline: 2px solid var(--on-accent); }
+.defTab .defVRow { grid-template-columns: 470px 330px 350px 400px; }
+.defTab .defVRow .defVSkyOff { visibility: hidden; }
+.defTab .defVCell .defVSkyPair + .defVPair .defVCtl { flex: 0 0 200px; width: 200px; }
+.defTab .defVSkyTick { width: 20px; height: 20px; margin: 0; }
