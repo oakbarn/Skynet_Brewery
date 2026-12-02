@@ -1,8 +1,9 @@
 # Setup Interview (Entretien de configuration) {#setup-interview}
 
-Le **Setup Interview** règle vos paramètres Skynet, une question à la fois (règle Skynet 2.75). Il s’ouvre tout seul la première fois
-qu’un Admin ouvre une nouvelle installation (aucun paramètre Skynet encore enregistré), avant la page de bienvenue qui propose un
-Schema d’exemple. Un Admin peut le relancer à tout moment depuis **☰ Menu > 🧭 Setup Interview**.
+Le **Setup Interview** règle vos paramètres Skynet, une question à la fois (règle Skynet 2.75). Il s’ouvre tout seul quand un Admin
+ouvre Skynet, **à chaque fois, jusqu’à ce que l’entretien soit terminé** (✔ Finish cliqué). Fermé en cours de route, il s’ouvre de
+nouveau la prochaine fois que Skynet est ouvert, sur la première question sans réponse. Un Admin peut le relancer à tout moment depuis
+**☰ Menu > 🧭 Setup Interview**.
 
 ## Comment ça marche {#how-it-works}
 
@@ -48,8 +49,8 @@ Les boutons, le titre et la bande d’étapes restent figés en haut : seule la 
     ouverte. Cliquée depuis n’importe quelle page (2.2, par exemple), son **Next ▶** ou **Skip** vous ramène à cette page ; la page dit laquelle.
   - ensuite, quand certaines questions ne sont pas encore vertes, une fenêtre **bleue** dit : elles ont besoin d’une réponse ; régler
     Skynet dépend des réponses à beaucoup de ces questions pour qu’il soit vraiment le vôtre, mais il fonctionne avec seulement les 2
-    premières questions. **◀ Keep answering** revient ; **Close** enregistre les réponses données et ferme. Relancez-le depuis
-    ☰ Menu pour répondre au reste. Une deuxième fenêtre bleue à côté montre comment : **1** cliquez **☰ Menu**, **2** cliquez
+    premières questions. **◀ Keep answering** revient ; **Close** enregistre les réponses données et ferme. Il s’ouvre de
+    nouveau la prochaine fois que Skynet est ouvert, ou relancez-le depuis ☰ Menu pour répondre au reste. Une deuxième fenêtre bleue à côté montre comment : **1** cliquez **☰ Menu**, **2** cliquez
     **🧭 Setup Interview**. N’importe lequel de leurs boutons ferme les deux.
 
     ![Ouvrir le Setup Interview depuis le Menu](help_pictures/Setup_Interview_From_Menu.svg)

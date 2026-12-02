@@ -1,8 +1,8 @@
 # Setup Interview
 
-The **Setup Interview** sets your Skynet settings, one question at a time (Skynet Rule 2.75). It opens by itself the first time an
-Admin opens a new installation (no Skynet settings saved yet), before the Welcome page that offers a sample Schema. An Admin can run it
-again any time from **☰ Menu > 🧭 Setup Interview**.
+The **Setup Interview** sets your Skynet settings, one question at a time (Skynet Rule 2.75). It opens by itself when an Admin opens
+Skynet, **every time, until the interview is complete** (✔ Finish pressed). Closed part way, it opens again the next time Skynet is
+opened, on the first question not answered yet. An Admin can run it again any time from **☰ Menu > 🧭 Setup Interview**.
 
 ## How it works
 
@@ -45,7 +45,7 @@ The buttons, the title and the steps strip are frozen at the top: only the page 
     open. Clicked from any page (2.2, say), its **Next ▶** or **Skip** takes you back to that page; the page says where.
   - after that, when some questions are not green yet, a **blue** pop-up says: they do need completing; setting up Skynet depends
     on the answers to many of these questions to make it your own, but it will work with just the first 2 questions. **◀ Keep
-    answering** goes back; **Close** saves the answers so far and closes. Run it again from ☰ Menu to answer the rest.
+    answering** goes back; **Close** saves the answers so far and closes. It opens again the next time Skynet is opened, or run it from ☰ Menu to answer the rest.
     A second blue pop-up beside it shows how: **1** click **☰ Menu**, **2** click **🧭 Setup Interview**. Any of their buttons closes both.
 
     ![Open the Setup Interview from the Menu](help_pictures/Setup_Interview_From_Menu.svg)

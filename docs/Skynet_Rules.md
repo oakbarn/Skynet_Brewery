@@ -1769,6 +1769,11 @@ program to work"; on the Brewer Level: "A and Mandatory"; Skynet_Private Plans 2
 section 1A). On a **new installation** (no Skynet settings saved yet) an Admin is asked the Skynet settings **one question at a
 time**, before the Welcome sample Schema page. **☰ Menu > 🧭 Setup Interview** runs it again any time (Admins); it starts on the saved
 answers and changes nothing until **✔ Finish**.
+- **CHANGED 2026-12-02, pops up until complete** (OakBarn Brewery, typos fixed: "When a user has not completed the Setup Interview, it
+  should pop up when you first open Skynet until the Interview is complete"): it opens by itself each time an Admin opens Skynet
+  until it is complete, that is until **✔ Finish** (or 🔨 Save and Build all) was pressed (`brewDefaults.setupFinished`), not only on
+  a new installation. Close still works (one pop-up, no other nagging); it opens again on the next start, on the first question not
+  answered yet.
 - Each page: the question, a short explanation, and **◀ Back · Skip · Next ▶**, then **Close · ✕** (Rule 2.54). 6 or fewer choices are
   one-click boxes (one click picks and goes on); more than 6 are a dropdown (Rule 2.6). The last page, **Done**, lists every answer
   with **✎** to go back to it, and **✔ Finish** saves them.
@@ -7993,6 +7998,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 
 ## Change log
 
+- 2026-12-02: Rule 2.75 changed: the Setup Interview opens by itself each time an Admin opens Skynet until it is complete (✔ Finish), not only on a new installation. Help 248.
 - 2026-12-01: Rule 2.75 changed: the intro pages are numbered 1.1 to 1.6 and every question page by its step from 2 (Units 2.1, Brewer Type 3.1, Brewery 4.1 ...), shown as "Setup Interview Units: 2.1"; the button guide (1.2) has the ⛔ rows and a red arrow up to the buttons; 1.3 to 1.6 and Brewer Type in bigger text; the Ice Cream box can be tried (opens on Chocolate); Brewery 4.1 lists what it asks vessel by vessel; up to 8 Hot Side vessels (was 6); Close shows a second pop-up beside it (1 ☰ Menu, 2 🧭 Setup Interview), any button closes both. Help 248.
 - 2026-12-01: Rule 2.75 changed: a new step 6. Initial Build after 5. Interface holds Save and Build your Brewery; its hot spot has the ⛔ until every Device has its Interface and Port. Other Defaults, Recipe Defaults and Help Language are now 7, 8 and 9. Help 248.
 - 2026-12-01: Rule 2.75 changed: the 9. Help Language step is always open (no ⛔), and clicked from any page its Next ▶ or Skip goes back to that page. Help 248.

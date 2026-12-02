@@ -61,11 +61,12 @@ assert.equal(BREWER_LEVELS.length, 9);
 assert.ok(asDropdown(BREWER_LEVELS) && !asDropdown(choicesOf(SETUP_QUESTIONS[0], ctx())));
 assert.equal(BREWER_LEVEL_DEFAULT, '7');
 
-// only a new installation (no Skynet settings yet) starts it by itself
+// it pops up each time Skynet is opened until it is complete (OakBarn Brewery, 2026-12-02): complete = ✔ Finish (setupFinished)
 assert.equal(setupNeeded({}), true);
 assert.equal(setupNeeded({ brewDefaults: {} }), true);
-assert.equal(setupNeeded({ brewDefaults: { units: 'US' } }), false);
-assert.equal(setupNeeded({ brewDefaults: { setupDone: true } }), false);
+assert.equal(setupNeeded({ brewDefaults: { units: 'US' } }), true, 'settings but not finished: it opens');
+assert.equal(setupNeeded({ brewDefaults: { setupDone: true } }), true, 'steps 1 and 2 answered but not finished: it opens');
+assert.equal(setupNeeded({ brewDefaults: { setupDone: true, setupFinished: true } }), false, 'finished: it does not open by itself');
 
 // Brewery Name only for a Patron
 assert.ok(!shownQuestions({}, ctx()).some(q => q.id === 'breweryName'));
@@ -202,7 +203,7 @@ console.log('setupinterview tests passed');
   assert.equal(o2.brewDefaults.brewerType, 'cankit');
   assert.equal(o2.brewDefaults.setupDone, true);
   assert.equal(o2.boil, null, 'Airport and Elevation not answered: the boil place is not touched');
-  assert.equal(setupNeeded({ brewDefaults: o2.brewDefaults }), false);
+  assert.equal(setupNeeded({ brewDefaults: o2.brewDefaults }), true, 'steps 1 and 2 answered, not finished: it opens again next time');
 }
 
 // screens 2 and 3 (OakBarn Brewery, 2026-11-27): the button guide and the Tick Box, spelling fixed; Close and ✕ ⛔ until 1 and 2

@@ -16991,7 +16991,7 @@ async function sampleCards(box, after) {
 }
 async function firstRunSamples() {
   if (!can('admin')) return;
-  // a new installation (no Skynet settings yet): the Setup Interview first (Rule 2.75), then the Welcome sample picker
+  // the Setup Interview (Rule 2.75) pops up each time Skynet is opened until it is complete (✔ Finish)
   if (setupNeeded(S.config)) await setupInterview({ first: true });
   // the Welcome sample picker no longer opens by itself: only from ☰ Menu > 🍺 Sample Schemas (OakBarn Brewery, 2026-11-30: "Load Pop up
   // only on request from Hamburger now")
