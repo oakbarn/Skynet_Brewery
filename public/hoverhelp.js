@@ -16,6 +16,8 @@ export function hoverDelayOf(v) {
 let hoverDelay = HOVER_DELAY_MS;
 export const setHoverDelay = v => { hoverDelay = hoverDelayOf(v); return hoverDelay; };      // Panel: from its Default settings; Import: from the Panel's
 export const hoverDelayNow = () => hoverDelay;
+let layoutPic = null;
+export const setLayoutPic = f => { layoutPic = f; };      // the Panel draws the Vessel Layout for ⟪layout:⟫
 export const GAP = 6;                   // pixels between the name and the help box
 export const LINK_WAIT_MS = 400;
 export const BESIDE_WAIT_MS = 1200;     // the same, when the balloon sits beside the dialog: the mouse has further to go        // a balloon with hot spots stays this long after the mouse leaves its name, to reach a link
@@ -115,14 +117,17 @@ export function helpNodes(text, doc = globalThis.document) {
   // ⟪img:path⟫ is a picture (a path in a media folder, as in Help) and ⟪b:words⟫ a heading in bold (OakBarn Brewery, 2026-11-10: the
   // Pump Label's balloon has its pictures, the same as the Help page). ⟪imgw:path⟫ is a wide picture, a whole screen, drawn as wide as
   // the balloon instead of at most 240 px (Panel Updates entry 15, 2026-11-19: the Tab size pictures, where 240 px hides the scroll bars)
-  const pics = String(text ?? '').split(/⟪(imgw|img|b):([^⟫]*)⟫/);
+  // ⟪layout:⟫ is the Vessel Layout picture (every place on a vessel), drawn by the Panel (setLayoutPic) (OakBarn Brewery, 2026-12-02, his
+  // 4.5 picture: "rather than repeat what is on the screen already ... pop up the IP Vessel Layout")
+  const pics = String(text ?? '').split(/⟪(imgw|img|b|layout):([^⟫]*)⟫/);
   if (pics.length > 1) {
     for (let i = 0; i < pics.length; i += 3) {
       let t = pics[i] ?? '';
-      if (i > 0 && pics[i - 2]?.startsWith('img')) t = t.replace(/^\n+/, '');      // a picture is its own block: no empty line beside it
-      if (pics[i + 1]?.startsWith('img')) t = t.replace(/\n+$/, '');
+      if (i > 0 && /^(img|layout)/.test(pics[i - 2] ?? '')) t = t.replace(/^\n+/, '');      // a picture is its own block: no empty line beside it
+      if (/^(img|layout)/.test(pics[i + 1] ?? '')) t = t.replace(/\n+$/, '');
       if (t) out.push(...helpNodes(t, doc));
       if (i + 2 >= pics.length) break;
+      if (pics[i + 1] === 'layout') { const d = doc.createElement('div'); d.className = 'hhPic hhPicWide hhLayout'; d.innerHTML = layoutPic?.() || ''; out.push(d); continue; }
       if (pics[i + 1] === 'b') { const b = doc.createElement('b'); b.className = 'hhHead'; b.textContent = pics[i + 2]; out.push(b); continue; }
       const im = doc.createElement('img'); im.className = pics[i + 1] === 'imgw' ? 'hhPic hhPicWide' : 'hhPic'; im.alt = ''; im.src = '/media?path=' + encodeURIComponent(pics[i + 2]) + (balloonLang() !== 'en' ? '&lang=' + balloonLang() : ''); out.push(im);      // its words in French too (Rule 7.25)
     }
@@ -285,7 +290,7 @@ function start(doc = globalThis.document) {
   const show = el => {
     const text = balloonText(helpOf(el)); if (!text || !el.isConnected) return;
     tip.replaceChildren(...helpNodes(text, doc));
-    tip.classList.toggle('hhWide', /⟪imgw?:/.test(text));      // a balloon with pictures is wider, so it fits on the screen
+    tip.classList.toggle('hhWide', /⟪(imgw?|layout):/.test(text));      // a balloon with pictures is wider, so it fits on the screen
     tip.classList.toggle('hhBig', el.dataset?.helpBig === '1');      // a large warning (Panel Updates entry 29: the Remove button of an Interface)
     tip.classList.toggle('hhHasLinks', linkify(tip, doc) > 0);      // hot spots: the mouse may go into the balloon to click one
     // inside an open dialog it stays a part of it, so its links can be clicked over a dialog that blocks the rest of the page

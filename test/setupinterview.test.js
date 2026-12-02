@@ -950,7 +950,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
 }
 // the vessel box: 5A. Tangential Valve; 14a. IP Label only once an Additional IP is picked (OakBarn Brewery, 2026-11-30, his picture)
 { const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.match(src, /\['tangentialValve', '5A\. Tangential Valve', 'sel', POT_VALVES\]/);
+  assert.match(src, /\['tangentialValve', '5A\. Tangential Valve', 'sel', POT_VALVES, false, false, \{ tip: '/);
   assert.match(src, /\.\.\.\(w\['xp' \+ i\] \? \[\['xl' \+ i, '14a\. IP Label'/);
   console.log('setup interview: 5A + 14a ok'); }
 // 11A. Sparge Return Inlet Shutoff: Elbow choices; 11A and 11B drawn on the Built picture (OakBarn Brewery, 2026-11-30, his picture)
@@ -1057,3 +1057,13 @@ console.log('setup interview: size boxes and Click to proceed ok');
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(app, /if \(endPop\(qs\)\) return;/, 'Finish and Build all wait for it');
   console.log('setup interview: Used for page ok'); }
+
+// 2026-12-02 (his 4.5 picture): every box of the vessel box has Hover Help; a place shows the Vessel Layout picture; 4D explained
+{ const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), hh = fs.readFileSync(new URL('../public/hoverhelp.js', import.meta.url), 'utf8');
+  const seg = app.slice(app.indexOf('function ivVesselFields(w)'), app.indexOf('function potExtrasRead(w)'));
+  const bare = [...seg.matchAll(/\['(\w+)', `?[^'`]+[`']`, '(?:sel|num|vlist|text)'[^\]]*\]/g)].map(m => m[0]).filter(f => !/tip:|_iv/.test(f) && !/^\['(probe|tangential|sight|volSensor)'/.test(f));
+  assert.deepEqual(bare, [], 'every box has Hover Help');
+  assert.ok((seg.match(/LAYOUT_TIP\(/g) || []).length >= 10, 'the places show the Vessel Layout');
+  assert.match(hh, /⟪\(imgw\|img\|b\|layout\):/, 'the balloon draws ⟪layout:⟫'); assert.match(app, /setLayoutPic\(\(\) => vesselLayoutSvg\(\{\}\)\)/);
+  assert.match(seg, /wait skn_HLT_Temp_1 >= 168/, '4D explained');
+  console.log('setup interview: vessel box hover help ok'); }
