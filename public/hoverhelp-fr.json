@@ -2080,7 +2080,6 @@
  "Open: something joins it. Closed: an End Cap on it.": "Open : quelque chose s’y raccorde. Closed : un End Cap dessus.",
  "What the vessel is: HLT, Mash Tun, Boil Kettle ... It picks the Process names for its Temperature (4D).": "Ce qu’est la cuve : HLT, Mash Tun, Boil Kettle ... Il choisit les noms de Process pour sa Temperature (4D).",
  "The valve on the Outlet, or None. A Motorized one is run by Skynet from a Port.": "La vanne sur l’Outlet, ou None. Une vanne motorisée est commandée par Skynet depuis un Port.",
- "How high the False Bottom sits. Blank: no False Bottom.": "La hauteur du False Bottom. Vide : pas de False Bottom.",
  "Electronic: a probe Skynet reads. Analog Gauge: a dial you read yourself. None: no temperature.": "Electronic : une sonde que Skynet lit. Analog Gauge : un cadran que vous lisez vous-même. None : pas de température.",
  "Thermowell: the probe sits in a closed stainless tube. Direct: the probe is in the liquid.": "Thermowell : la sonde est dans un tube inox fermé. Direct : la sonde est dans le liquide.",
  "A Process Item: in any Process line, this name is the Temperature this probe reads. For example, the line wait skn_HLT_Temp_1 >= 168 waits until this probe reads 168 or more. The names come from the General Type.": "Un Process Item : dans n’importe quelle ligne de Process, ce nom est la Temperature que lit cette sonde. Par exemple, la ligne wait skn_HLT_Temp_1 >= 168 attend que cette sonde lise 168 ou plus. Les noms viennent du General Type.",
@@ -2101,5 +2100,6 @@
  "A coil in this vessel that heats the wort pumped through it, and where its two ends come out.": "Un serpentin dans cette cuve qui chauffe le moût pompé dedans, et où sortent ses deux bouts.",
  "The reducer between the vessel and the Steam Slayer.": "La réduction entre la cuve et le Steam Slayer.",
  "What the coil is made of.": "La matière du serpentin.",
- "Both ends on the same side: which one is the Inlet.": "Les deux bouts du même côté : lequel est l’Inlet."
+ "Both ends on the same side: which one is the Inlet.": "Les deux bouts du même côté : lequel est l’Inlet.",
+ "Its height above the bottom of the vessel. Blank: no False Bottom.": "Sa hauteur au-dessus du fond de la cuve. Vide : pas de False Bottom."
 }
