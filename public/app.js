@@ -9413,6 +9413,8 @@ function defVesselFields(v, n, units) {
   const part = (k, t) => [pp + k, `${of}: ${t}`, 'sel', [['', '(none)'], ...spotsOf(k)], false, false, { tip: `Where the ${t} is on the vessel, or none. A place another part uses shows ⛔.` }];
   const num = (k, t, tip) => [sp + k, `${of}: ${t}`, 'num', null, false, false, { tip }];
   return [
+    // Skynet Control? (OakBarn Brewery, 2026-12-02, his Default settings picture): ticked to start
+    [v + 'Skynet', `${of}: Skynet Control?`, 'bool', true, false, false, { tip: 'Ticked: Skynet runs this vessel (its probe and heating). Unticked: you run it by hand, and the boxes for what Skynet runs are hidden.' }],
     [v + 'Use', `${of}: Used for`, 'sel', [['', '(not set)'], ...VESSEL_USES], false, false, { tip: 'What this vessel does on Brew Day.' }],
     [v + 'Heat', `${of}: Heating`, 'sel', [['', '(not set)'], ...(n ? MULTI_HEATS : VESSEL_HEATS)], false, false, { tip: 'What heats this vessel.' }],
     ...(n ? [] : [['vesselAio', 'The All in One (one vessel)', 'sel', [['', '(not set)'], ...AIO_PICKS], false, false, { tip: 'Only for an All in One: the one Skynet places, or Build it from parts.' }]]),
@@ -9435,7 +9437,7 @@ function defVesselFields(v, n, units) {
 const defVesselRows = (v, n, units) => { const { pp, sp, bx } = defPre(n), lu = units === 'Metric' ? 'cm' : 'in', vu = units === 'Metric' ? 'Gal' : 'Gal';
   const vv = units === 'Metric' ? 'L' : 'Gal';
   return [
-    [[['Used for', v + 'Use']], [[`Height (${lu})`, sp + 'vheight'], [`Diameter (${lu})`, sp + 'diameter']], [['Volume', sp + 'volume'], ['Calculated', '=calc']], [[`Dead Space (${vv})`, sp + 'deadspace'], [`Dead Space (${lu})`, sp + 'deadDepth']]],
+    [[['Skynet Control?', '=sky'], ['Used for', v + 'Use']], [[`Height (${lu})`, sp + 'vheight'], [`Diameter (${lu})`, sp + 'diameter']], [['Volume', sp + 'volume'], ['Calculated', '=calc']], [[`Dead Space (${vv})`, sp + 'deadspace'], [`Dead Space (${lu})`, sp + 'deadDepth']]],
     [[['Drain Outlet', pp + 'skirt']], [['Outlet Valve', v + 'OutletValve']], [['Manifold Connection', v + 'OutletValveConn']], []],
     [[['Tangential Inlet', pp + 'tangential']], [['Tangential Valve', v + 'TangentialValve']], [['Manifold Connection', v + 'TangentialValveConn']], []],
     [[['Sight Glass', '=sight']], [], [], []],
@@ -9468,8 +9470,13 @@ function defVesselGrids(body, units) {
       if (!sightSel) return; if (!e.target.checked && s) { e.target.checked = true; return; } sightSel.value = e.target.checked ? s : 'left';      // None unticked: Left and Right show, Left ticked
       sight.querySelectorAll('input').forEach((o, i) => { o.checked = (['', ...SIGHT_SPOTS.map(([x]) => x)][i]) === sightSel.value; }); sightSel.dispatchEvent(new Event('change', { bubbles: true })); } }))));
     if (sightRow) { sightRow.classList.add('hidden'); grid.append(sightRow); }
-    const cell = list => h('div', { class: 'defVCell' }, ...list.map(([t, k]) => { const c = k === '=calc' ? calc : k === '=safe' ? safe : k === '=sight' ? sight : take(k);
-      return c ? h('label', { class: 'defVPair' }, h('span', { class: 'defVLab' }, t), c) : ''; }));
+    // Skynet Control?: a plain Tick Box on the hidden switch the form drew (Save reads the switch)
+    const skySw = ctl(v + 'Skynet'), skyRow = skySw ? take(v + 'Skynet') : null;
+    if (skyRow) { skyRow.classList.add('hidden'); grid.append(skyRow); }
+    const sky = h('input', { type: 'checkbox', class: 'defVSkyTick', ...(skySw?.checked !== false ? { checked: true } : {}), onchange: e => { if (skySw) { skySw.checked = e.target.checked; skySw.dispatchEvent(new Event('change', { bubbles: true })); } } });
+    const cellOf = {};
+    const cell = list => { const el = h('div', { class: 'defVCell' }, ...list.map(([t, k]) => { const c = k === '=calc' ? calc : k === '=safe' ? safe : k === '=sight' ? sight : k === '=sky' ? sky : take(k);
+      return c ? h('label', { class: 'defVPair' + (k === '=sky' ? ' defVSkyPair' : '') }, h('span', { class: 'defVLab' }, t), c) : ''; })); list.forEach(([, k]) => { cellOf[k] = el; }); return el; };
     // each row its own line: clicking in it lights up the whole line (OakBarn Brewery, 2026-12-02: "Highlight the entire line for the Attributes");
     // the boxes after the first show only when the first is not None or not set ("Only display the other DDLB or check boxes if the most left
     // is not None or Choose")
@@ -9480,6 +9487,10 @@ function defVesselGrids(body, units) {
     const redo = () => { const z = size(), u = units; const c = sizeVolume(z, u), sf = sizeSafe(z, u); calc.textContent = c ? String(c) : ''; safe.textContent = sf ? String(sf) : '';
       // one place, one IP: a place another part uses shows ⛔ (the same as the Setup Interview)
       rows.forEach(([el, k], i) => { if (i && k) for (const c of [...el.children].slice(1)) c.classList.toggle('defVOff', !leftOn(k)); });
+      // Skynet Control? unticked: what Skynet runs is hidden (the Temperature Probe line, the Heating Methods, the Sparge RTN Temperature)
+      const by = skySw?.checked !== false;
+      rows.forEach(([el, k]) => { if (k === pp + 'probe') el.classList.toggle('hidden', !by); });
+      for (const k of [v + 'HeatMethod', v + 'Heat2Method', defPre(n).bx + 'spargeTee']) cellOf[k]?.classList.toggle('defVSkyOff', !by);
       if (sightSel) sight.querySelectorAll('label').forEach((l, i) => { if (i) l.classList.toggle('hidden', !sightSel.value); });
       const p = parts();
       for (const [k] of VESSEL_PARTS) { const sel = ctl(pp + k); if (!sel || k === 'sight') continue;
@@ -20102,6 +20113,7 @@ function renderDefaultTab(box) {
     for (const [v, n] of [['vessel', 0], ...VESSEL_NUMS.map(n => ['v' + n, n])]) {
       const typed = Object.fromEntries(DEF_BOX_KEYS.map(k => [k, d[`_vb${n}_${k}`]])); for (const k of DEF_BOX_KEYS) delete d[`_vb${n}_${k}`];
       for (const k of ['HeatMethod', 'Heat2Method', 'Use']) if (d[v + k] === '') delete d[v + k];
+      if (d[v + 'Skynet'] !== false) delete d[v + 'Skynet'];      // Skynet Control? is ticked unless it is saved false
       d['_vbt' + n] = typed; }
     for (const n of VESSEL_NUMS) {      // 2 to 6 vessels: the parts and the sizes back together
       d[`v${n}Parts`] = partsClean(Object.fromEntries(VESSEL_PARTS.map(([k]) => [k, d[`_vp${n}_${k}`]]))); for (const [k] of VESSEL_PARTS) delete d[`_vp${n}_${k}`];

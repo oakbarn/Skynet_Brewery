@@ -2251,3 +2251,7 @@ input.tickBox { width: 20px; height: 20px; margin: 0 0 0 4px; vertical-align: mi
 .defTab .defVBtnList { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .defTab .defVBtnList button { min-width: 9em; text-align: left; }
 .defTab .defVBtnList button.cur { outline: 2px solid var(--on-accent); }
+.defTab .defVRow { grid-template-columns: 470px 330px 350px 400px; }
+.defTab .defVRow .defVSkyOff { visibility: hidden; }
+.defTab .defVCell .defVSkyPair + .defVPair .defVCtl { flex: 0 0 200px; width: 200px; }
+.defTab .defVSkyTick { width: 20px; height: 20px; margin: 0; }
