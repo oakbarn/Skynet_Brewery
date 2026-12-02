@@ -210,7 +210,9 @@ assert.equal(SETUP_GUIDE.rows.length, 10);
 { const { ELEMENT_SPOT_GROUPS, VESSEL_SPOTS } = await import('../public/setupinterview.js');   // 4.2: High last, every place once
   assert.deepEqual(ELEMENT_SPOT_GROUPS.map(([g]) => g), ['Mid Low and Middle', 'Low', 'High']);
   assert.equal(ELEMENT_SPOT_GROUPS.flatMap(([, l]) => l).length, VESSEL_SPOTS.length);
-  assert.ok(ELEMENT_SPOT_GROUPS[2][1].every(([, w]) => / High /.test(w))); }
+  assert.ok(ELEMENT_SPOT_GROUPS[2][1].every(([, w]) => / High /.test(w)));
+  const { PROBE_SPOT_GROUPS } = await import('../public/setupinterview.js'), pl = PROBE_SPOT_GROUPS.flatMap(([, l]) => l);   // the probe: his order, every place once
+  assert.equal(pl[0][1], 'Front Mid Low Center'); assert.equal(new Set(pl.map(([k]) => k)).size, VESSEL_SPOTS.length); }
 assert.ok(SETUP_GUIDE.rows.some(([, t, o]) => o?.menuPic && t.includes(o.menuPic)));   // 1.2: ☰ Hamburger Menu pops up the Menu picture      // his 1.2 picture (2026-12-01): the ⛔ on its own, Close/✕ ⛔, Skip ⛔, Next ⛔ rows
 assert.ok(SETUP_GUIDE.rows.some(([b, t]) => b.some(x => Array.isArray(x) && x[0] === '✖ Close' && x[1] === true) && /until Units: 2\.1 and Brewer Type: 3\.1 are BOTH answered/.test(t)));
 assert.ok(SETUP_GUIDE.rows.some(([b]) => b.some(x => Array.isArray(x) && x[1] === 'sign')));

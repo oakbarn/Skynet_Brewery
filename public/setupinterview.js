@@ -210,6 +210,13 @@ export const SKIRT_SPOTS = [['flc', 'Center Low'], ['bottom', 'Bottom on Skirt']
 // then Low, and the High places in their own section at the bottom. [section, [key, words] ...]
 export const ELEMENT_SPOT_GROUPS = [['Mid Low and Middle', ['mll', 'mlc', 'mlr', 'ml', 'mr']], ['Low', ['ll', 'lc', 'lr']], ['High', ['hl', 'hr']]]
   .map(([g, ks]) => [g, LAYOUT_SIDES.flatMap(([sd]) => ks.map(k => VESSEL_SPOTS.find(([x]) => x === sd + k)))]);
+// the Temperature Probe's drop down (OakBarn Brewery, 2026-12-02, his Vessel Temperature Order picture): the most likely places first with
+// no heading (the Mid Low Center and the Middle, Front then Back), then the rest of the Front, then the rest of the Back, High last in each
+const spotList = (sd, ks) => ks.map(k => VESSEL_SPOTS.find(([x]) => x === sd + k));
+export const PROBE_SPOT_GROUPS = [['', [...spotList('f', ['mlc', 'ml', 'mr']), ...spotList('b', ['mlc', 'ml', 'mr'])]],
+  ['Front', spotList('f', ['mll', 'mlr', 'll', 'lc', 'lr', 'hl', 'hr'])], ['Back', spotList('b', ['mll', 'mlr', 'll', 'lc', 'lr', 'hl', 'hr'])]];
+// a part's drop down in sections, when it has its own order
+export const SPOT_GROUPS = { probe: PROBE_SPOT_GROUPS };
 export const spotsOf = part => part === 'sight' ? SIGHT_SPOTS : part === 'skirt' ? SKIRT_SPOTS : VESSEL_SPOTS;
 // where a part starts when it is ticked
 export const PART_SPOT = { tangential: 'fll', steamSlayer: 'fhr', sparge: 'fhl', sight: 'left', skirt: 'flc', probe: 'fmlc', element: 'bmlr', element2: 'bmll', endcap: 'bmlc', openfit: 'fmll' };
