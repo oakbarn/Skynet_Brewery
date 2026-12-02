@@ -1035,3 +1035,9 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(src, /readFields\(work\); delete work\._apiSame;/);
   assert.ok(src.indexOf("...(ivDevice ? [['apiName', 'Voice Command'") > src.indexOf("['hideName', 'Label Visible', 'show', null, false, false, { tip: isPumpDev(e)"));
   console.log('Voice Command third line ok'); }
+
+// 2026-12-02 (his 4.2 picture): a drop down that belongs to the one ticked choice sits under that Tick Box
+{ const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /function underTick\(p\)/, 'underTick'); assert.match(app, /underTick\(h\('p', \{ class: 'setupPlace setupUnder' \}/, 'Where on the vessel? under its tick');
+  assert.match(app, /underTick\(h\('p', \{ class: 'setupPlace setupConnRow setupUnder' \}/, 'Connection to Manifold under its tick');
+  console.log('setup interview: drop down under its tick ok'); }

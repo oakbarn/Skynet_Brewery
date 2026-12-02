@@ -9511,6 +9511,17 @@ function defVesselGrids(body, units) {
         onclick: () => { if (open.has(n)) open.delete(n); else open.add(n); grids.get(n).classList.toggle('hidden', !open.has(n)); btnList.querySelectorAll('button').forEach((b, i) => b.classList.toggle('cur', open.has(rest[i]))); } }, `Vessel ${n}`))); }
   };
 }
+// a drop down that belongs to the one ticked choice sits under that Tick Box, its words to its left (OakBarn Brewery, 2026-12-02, his 4.2
+// picture: "Have the DDLB under what it belongs to on all Dialogs when there is only one choice at a time"). Too narrow a page: at the left
+function underTick(p) {
+  const place = () => { if (!p.isConnected) { removeEventListener('resize', place); return; } const t = p.closest('.setupDlg, .dlgBody, body')?.querySelector('.setupTicks .setupTick input:checked'), sel = p.querySelector('select');
+    p.style.width = ''; if (!t || !sel) return;
+    const tr = t.getBoundingClientRect(), pr = p.getBoundingClientRect(), want = tr.left + tr.width / 2 - pr.left + sel.offsetWidth / 2;
+    const room = p.parentElement?.getBoundingClientRect().width ?? want;
+    if (want > p.scrollWidth && want <= room) p.style.width = want + 'px'; };
+  requestAnimationFrame(place); addEventListener('resize', place, { passive: true });
+  return p;
+}
 const POT_MV_SIDE = 'Images/Skynet/Valves/Manual_Ball_Valve_Side_Closed.svg';      // the Sparge Return's shutoff, out the side
 // the Sparge Return's Inlet Shutoff and Tee as drawn on the vessel's Built picture
 const SPARGE_SHUT_PICS = { mball: POT_MV_SIDE, mballElbow: POT_MV.mballElbow, motor: 'Images/Skynet/Valves/Valve_Motor_Ball_ClosedFront.svg', motorElbow: 'Images/Skynet/Valves/Valve_Motor_Ball_ClosedFront.svg' };
@@ -17576,9 +17587,9 @@ async function setupInterview({ first = false } = {}) {
               if (!pv[pl.part]) pv[pl.part] = freeSpot(pv, pl.part);
               // the drop down: Mid Low and Middle first, the High places last; under it 📐 Vessel Layout pops up the vessel with every place,
               // the one picked filled in (OakBarn Brewery, 2026-12-01, his 4.2 pictures)
-              return h('div', {}, h('p', { class: 'setupPlace' }, h('b', {}, (ch.find(([k]) => String(k) === String(pl.tick))?.[1] || '') + ': Where on the vessel? '),
+              return h('div', {}, underTick(h('p', { class: 'setupPlace setupUnder' }, h('b', {}, (ch.find(([k]) => String(k) === String(pl.tick))?.[1] || '') + ': Where on the vessel? '),
                 h('select', { title: 'Where it is on the vessel', onchange: e => { pv[pl.part] = e.target.value; } }, ...ELEMENT_SPOT_GROUPS.map(([g, spots]) => h('optgroup', { label: g },
-                  ...spots.map(([s, w]) => spotOpt(pv, pl.part, s, w)))))),
+                  ...spots.map(([s, w]) => spotOpt(pv, pl.part, s, w))))))),
                 h('p', { class: 'setupPlace' }, h('button', { type: 'button', title: 'Show the places on a sample vessel: Front, Back and Sight Glass', onclick: () => vesselLayoutPop({ [pl.part]: pv[pl.part] }) }, '📐 Vessel Layout'))); })() : '',
             // the Quick Disconnect Check Box beside a Manual Valve (OakBarn Brewery, 2026-11-29: "the separate Check Box for QD"): its own answer
             // how it is connected to the Manifold, in place of the QD Check Box (OakBarn Brewery, 2026-11-30, his Manual Valves picture): Choose
@@ -17586,7 +17597,7 @@ async function setupInterview({ first = false } = {}) {
             q.conn ? (() => { const ck = q.id + 'Conn', sel = h('select', { class: 'setupConn', title: 'How the end of this valve is connected to the Manifold',
                 onchange: e => { a[ck] = e.target.value; draw(); } }, h('option', { value: '' }, 'Choose'), ...VALVE_CONNS.map(([k, w]) => h('option', { value: k, ...(a[ck] === k ? { selected: true } : {}) }, w)));
               queueMicrotask(() => { if (sel.isConnected && document.activeElement !== sel && !document.activeElement?.closest?.('.setupConnRow')) sel.focus(); });
-              return h('div', {}, h('p', { class: 'setupPlace setupConnRow' }, h('label', {}, h('b', {}, 'Connection to Manifold '), sel)), q.after ? h('p', { class: 'setupAfter' }, q.after) : ''); })() : '',
+              return h('div', {}, underTick(h('p', { class: 'setupPlace setupConnRow setupUnder' }, h('label', {}, h('b', {}, 'Connection to Manifold '), sel))), q.after ? h('p', { class: 'setupAfter' }, q.after) : ''); })() : '',
             // words under the Tick Boxes for one answer (the Raspberry Pi Brain: a Hydrometer can connect to it, OakBarn Brewery, 2026-11-30)
             q.onPick?.[on] ? h('p', { class: 'setupAfter' }, q.onPick[on]) : '',
             // a size beside the Tick Boxes (a fermentor's, OakBarn Brewery, 2026-11-30: "add Gallons Size field on same screen")
