@@ -639,7 +639,7 @@ Section "Skynet Brew Panel" SecMain
   CopyFiles /SILENT "$INSTDIR\install\windows\Skynet_Brewer.bat" "$INSTDIR\Skynet_Brewer.bat"
   ; Stops the Brain running in the Background (Rule 6.32): Start menu > Skynet Brewer > Stop the Skynet Brain
   CopyFiles /SILENT "$INSTDIR\install\windows\Skynet_Stop_Brain.bat" "$INSTDIR\Skynet_Stop_Brain.bat"
-  ; Opens the panel window (Rule 6.32): Desktop and Start menu > Skynet Panel. Starts the Brain first if it is not running.
+  ; Opens the panel window (Rule 6.32): Start menu > Skynet Brewer > Skynet Panel. Starts the Brain first if it is not running.
   CopyFiles /SILENT "$INSTDIR\install\windows\Skynet_Panel.bat" "$INSTDIR\Skynet_Panel.bat"
   ; The Import folder, always made (Fritz, 2026-11-06): the Brewing folder's Import subfolder (C:\Brewing\Import when the
   ; panel is in C:\Brewing\BrewPanel). The Importer (its own Windows Setup, Rule 15.4) saves its Schema files there, and BeerSmith or other
@@ -651,7 +651,9 @@ Section "Skynet Brew Panel" SecMain
   ; Shortcuts. "Start in" is the panel folder.
   SetOutPath "$INSTDIR"
   CreateShortCut "$DESKTOP\Skynet Brewer.lnk" "$INSTDIR\Skynet_Brewer.bat" "" "$INSTDIR\install\windows\skynet.ico" 0
-  CreateShortCut "$DESKTOP\Skynet Panel.lnk" "$INSTDIR\Skynet_Panel.bat" "" "$INSTDIR\install\windows\skynet.ico" 0 SW_SHOWMINIMIZED
+  ; One icon on the Desktop (OakBarn Brewery, 2026-12-02: "exe putting 2 desktop icons on the desktop"; picked Skynet Brewer only,
+  ; Rule 6.32). Skynet Panel stays in the Start menu; the Desktop one an earlier Setup made is taken away.
+  Delete "$DESKTOP\Skynet Panel.lnk"
   CreateDirectory "$SMPROGRAMS\Skynet Brewer"
   CreateShortCut "$SMPROGRAMS\Skynet Brewer\Skynet Brewer.lnk" "$INSTDIR\Skynet_Brewer.bat" "" "$INSTDIR\install\windows\skynet.ico" 0
   CreateShortCut "$SMPROGRAMS\Skynet Brewer\Skynet Panel.lnk" "$INSTDIR\Skynet_Panel.bat" "" "$INSTDIR\install\windows\skynet.ico" 0 SW_SHOWMINIMIZED
