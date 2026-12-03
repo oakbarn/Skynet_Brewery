@@ -2299,7 +2299,10 @@ input.tickBox { width: 20px; height: 20px; margin: 0 0 0 4px; vertical-align: mi
 .aioSizes th { text-align: left; font-weight: 600; padding-right: 8px; }
 .aioSizes td { padding: 2px 8px 2px 0; }
 /* a vessel's Manual Valves, one page (2026-12-03) */
-.valveRows { display: grid; grid-template-columns: max-content minmax(14em, max-content) 1fr; gap: 8px 14px; align-items: center; margin: 10px 0; }
+.valveCols { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: flex-start; margin: 10px 0; }      /* Outlet and Tangential left, Sparge and Steam right (his 6.14 picture) */
+.valveRows { display: grid; grid-template-columns: max-content minmax(13em, max-content) max-content; gap: 8px 10px; align-items: center; }
+.valveNoneTop { margin: 4px 0 10px; }
+.valveRows > .valveRow > b { min-width: 6.5em; }      /* the drop downs line up, in both columns */
 .valveRow { display: contents; }
 .valveRow.off > b { opacity: 0.6; }
 .valveSel { min-width: 14em; }

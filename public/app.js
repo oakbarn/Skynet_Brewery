@@ -9765,15 +9765,21 @@ function aioModelsEditor(key, v) {
 // vessel to the Manifold. The Sample Manifold is a placeholder until his picture comes. list: [[the pot's place field, its valve, connection]]
 function valveConnPic(w, list, PW = 170) {
   const look = potLook(w, 'built', PW), M = 24, PH = Math.round(PW * potAspect(w)), spots = potSpots(w);
-  const lw = PW + 2 * M, lh = PH + M + 24 + (w.base ? 34 : 0), OX = 70, GAP = 170, MW = 120, W = OX + lw + GAP + MW, H = Math.max(lh, 12 + PH + 70 + 26 * list.length);
+  // the Sample Manifold area under the vessel, the width of the page (OakBarn Brewery, 2026-12-03, his 6.14 picture: "Sample Manifold
+  // area"); the red dashed lines go down to it
+  const lw = PW + 2 * M, lh = PH + M + 24 + (w.base ? 34 : 0), OX = 170, W = OX + lw + OX, MT = lh + 40 + 14 * list.length, MH = 110, H = MT + MH;
   const wrap = h('div', { class: 'valveConnPic', style: `position:relative;width:${W}px;height:${H}px` });
   look.style.position = 'absolute'; look.style.top = '0'; look.style.left = OX + 'px'; wrap.append(look);
-  wrap.append(h('div', { class: 'valveConnMan', title: 'The Sample Manifold: where this vessel would connect', style: `right:0;top:10px;width:${MW}px;height:${H - 20}px` }, 'Sample Manifold'));
-  const mx = W - MW, S = (t, at) => `<${t} ${Object.entries(at).map(([k, x]) => `${k}="${x}"`).join(' ')}/>`;
-  let svg = '', under = 12 + PH + 34;
+  wrap.append(h('div', { class: 'valveConnMan', title: 'The Sample Manifold: where this vessel would connect', style: `left:0;top:${MT}px;width:${W}px;height:${MH}px` }, 'Sample Manifold area'));
+  const S = (t, at) => `<${t} ${Object.entries(at).map(([k, x]) => `${k}="${x}"`).join(' ')}/>`;
+  let svg = '', lane = 0;
   for (const [field, v, conn] of list) {
     const p = spots.find(s => s.part === (field === 'steam' ? 'steamSlayer' : field)); if (!p) continue;
-    // None (an open opening) or Leave as Open IP: nothing goes to the Manifold
+    // None: the liquid pours out of the opening onto the floor (his 6.14 picture); an End Cap or Leave as Open IP: nothing goes to the Manifold
+    if (v === 'none' && field !== 'steam') { const x = OX + M + p.x * PW, y = 12 + p.y * PH, out = p.x < 0.35 ? -1 : p.x > 0.65 ? 1 : 0;
+      for (const [dx, len, wd] of [[-5, 34, 3], [0, 44, 4], [5, 30, 3]]) svg += S('path', { d: `M${x} ${y} q${out * 10 + dx} 6 ${out * 12 + dx * 1.6} ${len}`, fill: 'none', stroke: '#4fa3e0', 'stroke-width': wd, 'stroke-linecap': 'round', opacity: 0.85 });
+      for (const [dx, dy] of [[-6, 52], [3, 58], [9, 50]]) svg += S('ellipse', { cx: x + out * 12 + dx, cy: y + dy, rx: 2.2, ry: 3, fill: '#4fa3e0' });
+      continue; }
     if (!v || v === 'none' || v === 'endcap' || conn === 'open') continue;
     const x = OX + M + p.x * PW, y = 12 + p.y * PH, open = false, vert = /Elbow|^elbow/.test(v), out = p.x < 0.35 ? -1 : 1;
     // the Sparge Return's Inlet Shutoff is drawn out from the wall (potLook): the connection starts past it
@@ -9788,12 +9794,10 @@ function valveConnPic(w, list, PW = 170) {
       if (conn === 'qd') svg += vert ? S('rect', { x: x2 - 7, y: y2 - 2, width: 14, height: 10, rx: 2, fill: '#c9a227', stroke: '#7a5f10' }) : S('rect', { x: out > 0 ? x2 - 2 : x2 - 8, y: y2 - 7, width: 10, height: 14, rx: 2, fill: '#c9a227', stroke: '#7a5f10' });
     }
     const piped = !open && conn && conn !== 'open', sx = piped ? x2 + (vert ? 0 : out * (conn === 'qd' ? 8 : 3)) : ex, sy = piped ? y2 + (vert ? (conn === 'qd' ? 8 : 3) : 0) : ey;
-    // the red dashed line: straight across (out the Right), down then across (an Elbow), or down under the vessel then across (out the Left)
-    let pts, ty;
-    if (out < 0) { ty = under; under += 22; pts = `${sx},${sy} ${sx - 10},${sy} ${sx - 10},${ty} ${mx},${ty}`; }
-    else if (vert) { ty = Math.max(sy + 20, under); under = ty + 22; pts = `${sx},${sy} ${sx},${ty} ${mx},${ty}`; }
-    else { ty = sy; pts = `${sx},${sy} ${mx},${sy}`; }
-    svg += S('polyline', { points: pts, fill: 'none', stroke: '#d32f2f', 'stroke-width': 2.5, 'stroke-dasharray': '7 5' }) + S('circle', { cx: mx, cy: ty, r: 5, fill: 'none', stroke: '#d32f2f', 'stroke-width': 2 });
+    // the red dashed line down to the Sample Manifold area: straight down (an Elbow), or out past the vessel, then down
+    const lx = vert ? sx : out < 0 ? Math.min(sx - 14, OX + M - 20) - 14 * lane : Math.max(sx + 14, OX + M + PW + 20) + 14 * lane; lane++;
+    const pts = vert ? `${sx},${sy} ${sx},${MT}` : `${sx},${sy} ${lx},${sy} ${lx},${MT}`, tx = vert ? sx : lx;
+    svg += S('polyline', { points: pts, fill: 'none', stroke: '#d32f2f', 'stroke-width': 2.5, 'stroke-dasharray': '7 5' }) + S('circle', { cx: tx, cy: MT, r: 5, fill: 'none', stroke: '#d32f2f', 'stroke-width': 2 });
   }
   const ov = h('div', { class: 'valveConnLine', 'aria-hidden': 'true' }); ov.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${svg}</svg>`;
   wrap.append(ov);
@@ -17907,7 +17911,10 @@ async function setupInterview({ first = false } = {}) {
           // Connection to Manifold; a place the vessel does not have shows ⛔. A valve set here is the vessel box's too, and the box's is this
           // page's, like a clone: the last one set is the choice ("Change here change every where like a clone")
           const v = q.vessel, rows = valveRowsOf(a, v);
-          body.append(h('div', { class: 'valveRows' }, ...rows.map(r => {
+          // his 6.14 picture (OakBarn Brewery, 2026-12-03): short names, the Outlet and Tangential on the left, the Sparge and Steam on the
+          // right; the red None warning up by the heading; the vessel with the liquid pouring out of an opening set to None, over the
+          // Sample Manifold area
+          const row = r => {
             const cur = rowValveOf(a, r), needs = r.on && cur && cur !== 'none';
             const sel = h('select', { class: 'valveSel', ...(r.on ? {} : { disabled: true }), title: r.on ? `The Manual Valve on the ${r.words}` : `This vessel has no ${r.words}. Add it on the vessel's box, in the Brewery step.`,
               onchange: e => { const x = e.target.value; a[r.id] = x; if (r.vf && x) a[v + 'Box'] = { ...(a[v + 'Box'] || {}), [r.vf]: x }; persist(); draw(); } },
@@ -17916,12 +17923,14 @@ async function setupInterview({ first = false } = {}) {
               // the list too, and it starts on the box's valve (None when the vessel has none)
               ...(r.on ? [...r.choices, ...(r.box && !r.choices.some(([k]) => k === r.box) ? [[r.box, POT_VALVES.find(([k]) => k === r.box)?.[1] || r.box]] : [])] : [['', '⛔']])
                 .map(([k, t]) => h('option', { value: k, ...(r.on && (cur || 'none') === k ? { selected: true } : {}) }, t)));
-            const conn = needs ? h('label', { class: 'valveConnLbl' }, h('b', {}, 'Connection to Manifold '), h('select', { class: 'setupConn', title: 'How the end of this valve is connected to the Manifold', onchange: e => { a[r.conn] = e.target.value; persist(); draw(); } },
+            const conn = needs ? h('label', { class: 'valveConnLbl' }, h('b', { title: 'Connection to Manifold' }, 'Manifold '), h('select', { class: 'setupConn', title: 'How the end of this valve is connected to the Manifold', onchange: e => { a[r.conn] = e.target.value; persist(); draw(); } },
               h('option', { value: '' }, 'Choose'), ...VALVE_CONNS.map(([k, t]) => h('option', { value: k, ...(a[r.conn] === k ? { selected: true } : {}) }, t)))) : h('span');
-            return h('div', { class: 'valveRow' + (r.on ? '' : ' off') }, h('b', {}, r.words), sel, conn); })));
-          // None: the red warning (his words), one for all the places set to None
+            return h('div', { class: 'valveRow' + (r.on ? '' : ' off') }, h('b', { title: r.words }, r.key), sel, conn); };
+          body.append(h('div', { class: 'valveCols' }, h('div', { class: 'valveRows' }, ...rows.filter(r => ['Outlet', 'Tangential'].includes(r.key)).map(row)),
+            h('div', { class: 'valveRows' }, ...rows.filter(r => !['Outlet', 'Tangential'].includes(r.key)).map(row))));
+          // None: the red warning (his words), one for all the places set to None, up by the heading
           const none = valvesNone(a, v);
-          if (none.length) body.append(h('div', { class: 'valveNoneWarn', role: 'alert' }, VALVE_NONE_WARN(none.map(r => r.words).join(' and '))));
+          if (none.length) body.querySelector('.setupHead2')?.after(h('div', { class: 'valveNoneWarn valveNoneTop', role: 'alert' }, VALVE_NONE_WARN(none.map(r => r.words).join(' and '))));
           try { body.append(h('div', { class: 'valveConnRow' }, valveConnPic(interviewPot(a, v), rows.filter(r => r.on).map(r => [r.field, interviewPot(a, v)[r.vf] || rowValveOf(a, r), a[r.conn]])))); } catch { }
           body.append(h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', connMissing(q) ? noNext() : h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶')));
         } else if (q.kind === 'vesselbox') {

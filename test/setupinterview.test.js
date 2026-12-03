@@ -1236,3 +1236,10 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(src, /r\.box && !r\.choices\.some\(\(\[k\]\) => k === r\.box\) \? \[\[r\.box, POT_VALVES\.find/, 'a Motorized one by its name');
   assert.match(src, /\(cur \|\| 'none'\) === k \? \{ selected: true \}/);
   console.log('setup interview: Manual Valves rows by name ok'); }
+// 6.14: short names in two groups, the None warning by the heading, the liquid pouring out, the Sample Manifold area under the vessel (OakBarn Brewery, 2026-12-03, his 6.14 picture)
+{ const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(src, /h\('b', \{ title: r\.words \}, r\.key\)/);
+  assert.match(src, /body\.querySelector\('\.setupHead2'\)\?\.after\(h\('div', \{ class: 'valveNoneWarn valveNoneTop'/);
+  assert.match(src, /'Sample Manifold area'/);
+  assert.match(src, /if \(v === 'none' && field !== 'steam'\) \{/, 'None: the liquid pours out');
+  console.log('setup interview: 6.14 Manual Valves look ok'); }
