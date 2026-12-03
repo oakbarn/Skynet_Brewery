@@ -28,6 +28,17 @@
   {
    "name": "Brew House",
    "id": "BH",
+   "equip": {
+    "units": "Metric",
+    "trubChillerLoss": 2,
+    "coolingShrinkage": 4,
+    "grainAbsorption": 1,
+    "brewhouseEfficiency": 72,
+    "hopUtilization": 100,
+    "strikeOffset": 0,
+    "maxBatch": 18.93,
+    "equipment": []
+   },
    "width": 1920,
    "height": 1040,
    "vSizer": "v_HLT",
