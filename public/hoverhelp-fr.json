@@ -2121,5 +2121,9 @@
  "A Process Item: in any Process line while it heats water, this name is the Temperature its probe reads.": "Un élément de Process : dans toute ligne de Process pendant qu’il chauffe l’eau, ce nom est la température que lit sa sonde.",
  "An All in One has its own Electric Heating Element(s).": "Un All in One a sa ou ses propres résistances électriques.",
  "The heating element is inside the All in One.": "La résistance est à l’intérieur de l’All in One.",
- "Center Low: about 2 in off the bottom. Center Mid Low: a quarter of the way up, at the center. Bottom Drain: through the center of the bottom. Bottom on Skirt: the same, in a 6 in skirt, the drain centered in it.": "Center Low : à environ 2 po au-dessus du fond. Center Mid Low : au quart de la hauteur, au centre. Bottom Drain : par le centre du fond. Bottom on Skirt : la même, dans une jupe de 6 po, la vidange centrée dedans."
+ "Center Low: about 2 in off the bottom. Center Mid Low: a quarter of the way up, at the center. Bottom Drain: through the center of the bottom. Bottom on Skirt: the same, in a 6 in skirt, the drain centered in it.": "Center Low : à environ 2 po au-dessus du fond. Center Mid Low : au quart de la hauteur, au centre. Bottom Drain : par le centre du fond. Bottom on Skirt : la même, dans une jupe de 6 po, la vidange centrée dedans.",
+ "The size of your All in One. Picking one fills in its Height and Diameter; you can still change them.": "La taille de votre All in One. En choisir une remplit sa Hauteur et son Diamètre ; vous pouvez encore les changer.",
+ "Used by Vessel {0}": "Utilisé par la Cuve {0}",
+ "The All in One you chose. Click to choose another.": "L’All in One que vous avez choisi. Cliquez pour en choisir un autre.",
+ "A Process Item: in any Process line while it boils, this name is the Temperature its probe reads. A name another vessel uses shows ⛔.": "Un élément de Process : dans toute ligne de Process pendant l’ébullition, ce nom est la Température que lit sa sonde. Un nom utilisé par une autre cuve montre ⛔."
 }

@@ -405,6 +405,23 @@ export const aioTemplateOf = (a, v = 'vessel') => v === 'vessel' ? vesselCountOf
 // an All in One among 2 or more vessels: its 15. Graphic (the All in One pictures; BrewZilla to start), on its vessel box page
 // (OakBarn Brewery, 2026-12-02, his 4.5 picture: "All In One Skynet Pictures: Put Name here but have the Picture Picker come up the red Hexagon")
 export const AIO_GRAPHICS = AIO_PICKS.filter(([k]) => AIO_PICS[k]);
+// an All in One's sizes, by its Graphic (OakBarn Brewery, 2026-12-03, his 4.5 picture: "Populate with standard sizes available for a Brewzilla,
+// Grainfathers, depending on Graphic Choice"; "Populate Height and Diameter based on the Graphic and Volume"): [key, rated liters, Diameter cm].
+// The Diameter is the maker's; the Height is worked out so the Volume Skynet works out is the rated size (makers give the outside Height
+// with the base, which would make it far too big)
+export const AIO_SIZES = { brewzilla: [['bz35', 35, 31.8], ['bz65', 65, 40.6], ['bz100', 100, 52]],
+  grainfather: [['gf30', 30, 29.5], ['gf40', 40, 43], ['gf70', 70, 43]],
+  digiboil: [['db35', 35, 31], ['db65', 65, 42]] };
+export const AIO_SIZE_NAMES = { gf30: 'G30', gf40: 'G40', gf70: 'G70' };
+// the Volume list of a Graphic, in the Units: [key, words] ('' first: not picked)
+export const aioVolumes = (g, units) => [['', '(choose)'], ...(AIO_SIZES[g] || []).map(([k, l]) => { const gal = Math.round(l / 3.78541 * 10) / 10;
+  return [k, `${AIO_SIZE_NAMES[k] ? AIO_SIZE_NAMES[k] + ': ' : ''}${units === 'Metric' ? `${l} L` : `${gal} gal (${l} L)`}`]; })];
+// a size's Height and Diameter, in the Units (inches or cm, one decimal); null for an unknown key
+export function aioSizeOf(k, units) {
+  const r = Object.values(AIO_SIZES).flat().find(([x]) => x === k); if (!r) return null;
+  const [, l, d] = r, hCm = l * 1000 / (Math.PI * (d / 2) ** 2), f = units === 'Metric' ? 1 : 1 / 2.54, one = x => Math.round(x * f * 10) / 10;
+  return { vheight: one(hCm), diameter: one(d) };
+}
 export const aioGraphicOf = (a, v) => { const g = vesselBoxClean(a?.[v + 'Box'])?.graphic; return AIO_PICS[g] ? g : 'brewzilla'; };
 // no simple pot picks any more (OakBarn Brewery, 2026-11-29: "just make all vessels with the exception of the all in Ones ... built from H
 // and D"; "Keep only the all in one as they cannot be modified"): every vessel is built from its parts and Size
@@ -428,7 +445,7 @@ export const vesselProcesses = vtype => VESSEL_PROCESS[vtype] ? [1, 2, 3, 4].map
 // the boxes of a vessel's box that are kept (what was changed from the answers before it): the parts, never its size or Label
 export const VESSEL_BOX_KEYS = ['vtype', 'process', 'outlet', 'outletValve', 'falseBottom', 'tempKind', 'probeType', 'tempMount', 'probe', 'tangential', 'tangentialValve',
   'sight', 'volSensor', 'float1', 'float1Ht', 'float1Nc', 'float2', 'float2Ht', 'float2Nc', 'heat', 'heater', 'heaterHt', 'heater2', 'heater2Ht', 'gas', 'igniter',
-  'sparge', 'spargeShut', 'spargeTee', 'steam', 'steamReducer', 'herms', 'hermsMat', 'hermsIn', 'graphic', 'processMash', 'processHlt'];
+  'sparge', 'spargeShut', 'spargeTee', 'steam', 'steamReducer', 'herms', 'hermsMat', 'hermsIn', 'graphic', 'processMash', 'processHlt', 'aioVol'];
 const VESSEL_BOX_MAPS = ['extras', 'extraCaps', 'extraNames'];
 // a vessel's box as kept: only its known boxes, plain values (null: nothing changed)
 export function vesselBoxClean(v) {
@@ -445,7 +462,28 @@ export function vesselBoxDiff(w, base) {
   for (const k of VESSEL_BOX_MAPS) if (JSON.stringify(w[k] || {}) !== JSON.stringify(base[k] || {})) o[k] = w[k] || {};
   return vesselBoxClean(o);
 }
-export function interviewPot(a, v, box = true) {
+// the Process names (skn_Boil_Temp_n, skn_Mash_Temp_n, skn_HLT_Temp_n) a vessel uses: an All in One Skynet runs uses all three; any other
+// vessel its 4D. Process when it has an Electronic probe
+export const processNamesOf = (w, a, v) => (w.aio ? (a?.[v + 'Skynet'] === false ? [] : [w.process, w.processMash, w.processHlt]) : w.tempKind === 'electronic' ? [w.process] : []).filter(Boolean);
+// one name, one vessel (OakBarn Brewery, 2026-12-03, his 4.5 picture: "once a skn_Boil_Temp_1 is used, it is locked and gets the Do Not
+// Enter on any other Vessel"): the names the vessels before v use; a vessel not set by hand starts on the first one free
+export function processTakenBefore(a, v) {
+  const t = new Set(), n = /^v\d+$/.test(v) ? +v.slice(1) : 0;
+  for (let u = 1; u < n; u++) { const k = 'v' + u, w = interviewPot(a, k, true, t); for (const x of processNamesOf(w, a, k)) t.add(x); }
+  return t;
+}
+// every Process name another vessel uses, with that vessel's number (for the ⛔): the ones before it as they are, the ones after it only
+// when picked by hand (a vessel after it not set by hand moves on to a free one)
+export function processTakenBy(a, v) {
+  const by = new Map(), n = /^v\d+$/.test(v) ? +v.slice(1) : 0, t = new Set();
+  if (!n) return by;
+  for (let u = 1; u <= vesselCountOf(a?.vesselCount); u++) { if (u === n) continue; const k = 'v' + u;
+    if (u < n) { const w = interviewPot(a, k, true, new Set(t)); for (const x of processNamesOf(w, a, k)) { t.add(x); if (!by.has(x)) by.set(x, u); } continue; }
+    const bx = vesselBoxClean(a?.[k + 'Box']) || {}, w = interviewPot(a, k);
+    for (const f of ['process', 'processMash', 'processHlt']) if (bx[f] && processNamesOf(w, a, k).includes(bx[f]) && !by.has(bx[f])) by.set(bx[f], u); }
+  return by;
+}
+export function interviewPot(a, v, box = true, taken = null) {
   const units = a?.units === 'Metric' ? 'Metric' : 'US', size = a?.[v + 'Size'] || {}, p = { ...partsClean(a?.[v + 'Parts']) }, heat = a?.[v + 'Heat'], use = a?.[v + 'Use'];
   const typed = +size.diameter > 0 && +size.vheight > 0, sz = typed ? sizeIn(size, units) : POT_SAMPLE_SIZE[units];
   const vtype = { mlt: 'Mash Tun', hlt: 'HLT' }[use] || 'Brew Kettle', label = String(a?.[v + 'Label'] ?? '').trim() || { mlt: 'MLT', hlt: 'HLT', bk: 'BK', bkhlt: 'BK' }[use] || 'Vessel';      // the Label typed on its first page (2026-11-30)
@@ -465,11 +503,13 @@ export function interviewPot(a, v, box = true) {
   // it still set the valves
   if (w.tempKind === 'electronic' && !w.probeType && a?.defProbeType) w.probeType = a.defProbeType;      // Default settings' Probe Type (2026-12-02)
   const bx = box ? vesselBoxClean(a?.[v + 'Box']) : null; if (bx) Object.assign(w, bx);
-  { const l = vesselProcesses(w.vtype); if (!l.includes(w.process)) w.process = l[0] || ''; }      // 4d. Process: one of its General Type's
+  // 4d. Process: one of its General Type's; not set by hand, the first one no vessel before it uses
+  const tk = /^v\d+$/.test(v) ? taken || processTakenBefore(a, v) : new Set(), free = (k, l) => { if (!(l.includes(w[k]) && bx?.[k] !== undefined)) w[k] = l.find(x => !tk.has(x)) || l[0] || ''; };
+  free('process', vesselProcesses(w.vtype));
   // an All in One among 2 or more vessels: its own box (OakBarn Brewery, 2026-12-02, his 4.5 picture): All in One, Center Low Outlet,
   // an Electronic probe inside it, Electric Heating Element(s), a Process name for each of Boil, Mash and HLT, and its Graphic
   if (heat === 'aio' && v !== 'vessel') { Object.assign(w, { aio: true, vtype: 'All in One', outlet: 'low', tempKind: 'electronic', heat: 'element' });
-    for (const [k, t] of [['process', 'Brew Kettle'], ['processMash', 'Mash Tun'], ['processHlt', 'HLT']]) { const l = vesselProcesses(t); if (!l.includes(w[k])) w[k] = l[0]; }
+    for (const [k, t] of [['process', 'Brew Kettle'], ['processMash', 'Mash Tun'], ['processHlt', 'HLT']]) free(k, vesselProcesses(t));
     if (!AIO_PICS[w.graphic]) w.graphic = 'brewzilla'; }
   // the Manual Valves picked on the Plan (VALVE_ROWS): '' (Skipped: no valve, or a Motorized one) leaves the opening open; not asked
   // leaves it open too; a QD on the valve's end

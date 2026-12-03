@@ -2171,6 +2171,13 @@ dialog.setupSame > .setupBody > .setupProceed { margin-top: auto; }
 .setupDlg .ivVesselBox .fldPair > .pairLbl { flex: none; width: 12.5em; text-align: right; white-space: normal; line-height: 1.2; }
 .setupDlg .ivVesselBox .fldPair.ivSizeRow > .pairLbl { width: auto; margin-left: 1em; }      /* Units ⛔, 1. Height, 2. Diameter on one row */
 .setupDlg .ivVesselBox .fldPair.ivSizeRow > input[data-k="_ivUnits"] { flex: 2 1 0; }
+.setupDlg .ivVesselBox .fldPair.ivSizeRow > select[data-k="aioVol"] { flex: 1.6 1 0; }      /* an All in One's Volume, between Units and Height */
+/* the three Process drop downs of an All in One: wide enough to read the name and see the ▼ (OakBarn Brewery, 2026-12-03, his 4.5 picture) */
+.setupDlg .ivVesselBox .fldPair.ivProcRow > .pairLbl { width: auto; margin-left: 1em; }
+.setupDlg .ivVesselBox .fldPair.ivProcRow > select { flex: 1 0 12.5em; min-width: 12.5em; font-size: 15px; padding: 6px 2em 6px 8px; }
+.setupDlg .ivAioPic { float: right; margin: 4px 16px 8px 8px; padding: 10px; border: 4px solid #888; border-radius: 16px; background: #c8c8c8; cursor: pointer; }
+.setupDlg .ivAioPic img { display: block; height: 260px; width: auto; }
+.setupDlg .ivAioPic + .setupProceed { clear: both; }
 .setupDlg .setupSection { margin: 14px 0 4px; font-size: 1.1em; }      /* Save and Build: Top Vessel Section, Manifold Section (2026-11-30) */
 .setupDlg .setupSubSection { margin: 6px 0 2px; font-size: 1em; }      /* Save and Build: Pumps under the Manifold Section (2026-12-02) */
 .potLookElement { filter: drop-shadow(0 0 3px rgba(255, 60, 20, 0.95)) drop-shadow(0 0 8px rgba(255, 40, 0, 0.8)); }      /* a Heating Element on the vessel pictures: glowing red, as if on (2026-11-30) */

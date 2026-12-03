@@ -1121,3 +1121,26 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.equal(interviewPot(a, 'v1').probeType, 'PT100 RTD', 'starts on the default');
   assert.equal(interviewPot({ ...a, v1Box: { probeType: 'NTC 10K' } }, 'v1').probeType, 'NTC 10K', 'its own box wins');
   console.log('default settings: Probe Type ok'); }
+
+// an All in One's Volume fills in Height and Diameter, and one Process name, one vessel (OakBarn Brewery, 2026-12-03, his 4.5 picture)
+{ const { aioVolumes, aioSizeOf, interviewPot, processTakenBy, sizeVolume } = await import('../public/setupinterview.js');
+  assert.deepEqual(aioVolumes('brewzilla', 'Metric').map(([k]) => k), ['', 'bz35', 'bz65', 'bz100']);
+  assert.deepEqual(aioVolumes('grainfather', 'US').map(([, t]) => t).slice(1), ['G30: 7.9 gal (30 L)', 'G40: 10.6 gal (40 L)', 'G70: 18.5 gal (70 L)']);
+  assert.deepEqual(aioVolumes('digiboil', 'Metric').length, 3);
+  const m = aioSizeOf('bz65', 'Metric'); assert.equal(m.diameter, 40.6); assert.ok(Math.abs(m.vheight - 50.2) < 0.05, String(m.vheight));
+  for (const [k, l] of [['bz35', 35], ['bz65', 65], ['gf70', 70], ['db35', 35]]) { const s = aioSizeOf(k, 'US'), c = sizeVolume(s, 'US');
+    assert.ok(Math.abs(c * 3.78541 - l) / l < 0.02 || Math.abs(c - l) / l < 0.02, `${k}: ${c}`); }      // the rated size, as Skynet works it out
+  assert.equal(aioSizeOf('nope', 'US'), null);
+  // two Brew Kettles with probes and an All in One: each starts on the first name no vessel before it uses
+  const a = { units: 'US', vesselCount: '3', v1Use: 'bk', v1Parts: { probe: 'fmlc' }, v2Use: 'bk', v2Parts: { probe: 'fmlc' }, v3Heat: 'aio' };
+  assert.equal(interviewPot(a, 'v1').process, 'skn_Boil_Temp_1');
+  assert.equal(interviewPot(a, 'v2').process, 'skn_Boil_Temp_2');
+  const w3 = interviewPot(a, 'v3'); assert.deepEqual([w3.process, w3.processMash, w3.processHlt], ['skn_Boil_Temp_3', 'skn_Mash_Temp_1', 'skn_HLT_Temp_1']);
+  assert.deepEqual([...processTakenBy(a, 'v3')], [['skn_Boil_Temp_1', 1], ['skn_Boil_Temp_2', 2]]);
+  // picked by hand on a later vessel: ⛔ on the earlier one too; the earlier one not set by hand keeps its own
+  const b = { ...a, v3Box: { process: 'skn_Boil_Temp_1' } };
+  assert.equal(processTakenBy(b, 'v1').get('skn_Boil_Temp_1'), 3);
+  // Skynet Control? unticked: an All in One uses no names
+  assert.deepEqual([...processTakenBy({ ...a, v3Skynet: false }, 'v3').keys()], ['skn_Boil_Temp_1', 'skn_Boil_Temp_2']);
+  assert.deepEqual([...processTakenBy({ ...b, v3Skynet: false }, 'v1').keys()], []);
+  console.log('all in one: Volume sizes and one Process name per vessel ok'); }
