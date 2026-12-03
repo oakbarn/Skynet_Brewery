@@ -147,8 +147,12 @@ const fast = store => {   // short recipe (the Skynet Recipe, read as skn_rcp_ v
       hop('Citra', 'boil', 6), hop('Mosaic', 'boil', 1), hop('Amarillo', 'whirlpool', 10), hop('Galaxy', 'dry hop', 0, { dryDays: 4 })] } };
   for (const e of store.list('temperature')) if (e.sim) { e.sim.heatRate = 40; e.sim.coolRate = 200; e.sim.followRate = 0.9; }
 };
+// Recipe Steps (Rule 17.24) show on the 3 Vessel brew day too: a recipe_steps line at the start and end of each major step (all grain
+// brew day check, OakBarn Brewery 2026-12-03, finding 6)
+const withSteps = store => { fast(store); store.config.recipe.recipeSteps = [{ what: 'Add 5 g gypsum to the mash', step: 'Mash', when: 'start' }, { what: 'Check the pH', step: 'Mash', when: 'end' }, { what: 'Store the hoses dry', step: 'Clean', when: 'end' }]; };
 for (const id of ['three-vessel-one-pump']) {
-  const r = await brewDay(id, fast);
+  const r = await brewDay(id, withSteps);
+  for (const t of ['Add 5 g gypsum to the mash', 'Check the pH', 'Store the hoses dry']) assert.ok(r.asked.some(a => a.includes(t)), `${id}: Recipe Step "${t}" never showed (${r.asked})`);
   for (const st of [100, 150, 400, 500, 600, 608, 610, 700, 999]) assert.ok(r.seen.includes(st), `${id}: never reached step ${st} (${r.seen})`);
   // the Step timer says what the brew is doing (OakBarn Brewery, 2026-11-25: "Change the label of the Step time to say what it is doing
   // i.e. Transferring 1st Run"); the Schema keeps its own Label
