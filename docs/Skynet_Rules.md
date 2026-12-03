@@ -4404,9 +4404,10 @@ is only a browser showing it.
    again (Standby, Start).
    The panel window is opened by the program that was double-clicked, never by the Brain in the Background (OakBarn Brewery,
    2026-11-14: "Full installer only starts the Brain": a program with no window can't bring a window to the front). **Skynet Panel**
-   (Desktop and Start menu) opens the panel window; the Brain is started first if it is not running. The Setup's last page starts the
+   (Start menu > Skynet Brewer) opens the panel window; the Brain is started first if it is not running. The Setup's last page starts the
    Brain and opens the panel. Double-clicked again while it runs: only the panel window opens. Start menu > Skynet Brewer > **Stop the Skynet Brain** stops it
-   the normal way (lib/stoppanel.js). Skynet never changes Windows settings: no service, no admin rights.
+   the normal way (lib/stoppanel.js). **Only one icon on the Desktop: Skynet Brewer** (OakBarn Brewery, 2026-12-02: "exe putting 2
+   desktop icons on the desktop"; picked Skynet Brewer only). The Setup takes away a Desktop Skynet Panel icon an earlier Setup made. Skynet never changes Windows settings: no service, no admin rights.
 2. **Close** is only on the Brain's own computer (Rule 2.25).
 3. **Put the Brain in Standby** (☰ Menu, **Admins only**, on any other screen and on a Pi): the same tick box warnings and Back as
    Rule 2.25. Every output Off, every Process stopped (a brew is written down, Rule 6.31), and the Brain starts again in Standby: **no
@@ -8887,3 +8888,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-02: Setup Interview (PR 687): the Pump is a box under the Pump Type Tick Boxes, set from Default settings; 🖼 Choose pops up the pump pictures (no Choose the pump page). No "Skip keeps Skynet's answer" line on any page. The pump box has no words under its heading; its ⛔ boxes' names show Hover Help; Voice Command's Hover Help lists the usual Home Assistant commands. The HERMS Coil is drawn on the as Built vessel picture.
 - 2026-12-02: Setup Interview Save and Build (PR 687, his 7.1 picture): each vessel by its Label, else its Type (Boil Kettle, HLT ...), else Vessel n; each pump by its Label, else its Cover color (Red Pump), else Pump n; the pumps under a Pumps heading.
 - 2026-12-02: Setup Interview Save and Build (PR 687, Fritz: "take you to missing data and go back to the first missing data with a Button on the Red Pop up"): the red pop-up for Devices not SAVED has Go to the first one not SAVED (the Devices list, that row lit up); questions that must be answered are checked first (Go to it). No Automation: no Devices list, nothing to SAVE.
+- 2026-12-02: Rule 6.32 item 1 changed (OakBarn Brewery: "exe putting 2 desktop icons on the desktop"; picked Skynet Brewer only): the Windows Setup puts only **Skynet Brewer** on the Desktop; **Skynet Panel** stays in the Start menu, and the Setup deletes the Desktop Skynet Panel icon an earlier Setup made. Help 95, 122 (and French).
