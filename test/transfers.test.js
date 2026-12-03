@@ -35,10 +35,10 @@ assert.match(compile('transfer "Tap Water to HLT"').errors.map(e => e.msg).join(
 
 // the sample and the default Schema have the same sample Transfer Profile (Rule 15.3), every name in it is on the Schema
 for (const f of [path.join(SAMPLES, 'three-vessel-one-pump', 'config.json'), path.join(ROOT, 'config', 'brewery.json')]) {
-  const c = JSON.parse(fs.readFileSync(f, 'utf8')), names = new Set(c.elements.map(e => e.name));
+  const c = JSON.parse(fs.readFileSync(f, 'utf8')), names = new Set([...c.elements.map(e => e.name), ...c.graphics.map(g => g.name).filter(Boolean)]);
   assert.equal(c.transfers?.length, 7, `${f}: seven rows`);
   for (const r of c.transfers) for (const n of [...r.open, ...r.close]) assert.ok(names.has(n), `${r.name}: ${n} is on the Schema`);
-  assert.deepEqual(c.transfers.find(r => r.name === 'HLT to Mash tun').open, ['BM_24_DO@Valve_E_HLT~out_BH', 'BM_27_DO@Valve_E_To~mash~tun_BH', 'BM_22_DO@Pump_Pump_BH'], 'the pump starts last');
+  assert.deepEqual(c.transfers.find(r => r.name === 'HLT to Mash tun').open.slice(-3), ['BM_24_DO@Valve_E_HLT~out_BH', 'BM_27_DO@Valve_E_To~mash~tun_BH', 'BM_22_DO@Pump_Pump_BH'], 'the pump starts last');
 }
 
 // ---- the engine on the 3 Vessel sample ----
@@ -63,14 +63,20 @@ row('HLT to Mash tun').regular = { rate: 0.1, hist: [0.1, 0.1, 0.1] };
 vessel('HLT_Vessel').currentVolume = 40; vessel('MLT_Vessel').currentVolume = 0;
 eng.write('t_strike', '//t\ntransfer "HLT to Mash tun", 30\n');
 store.setProp(TOHLT, 'state', true, 'script');
+const MVHLT = 'wgt_MV_HLT~out_BH';
+assert.equal(row('HLT to Mash tun').open[0], MVHLT, 'the sample opens the HLT\'s Manual outlet valve first');
 eng.start('t_strike', 'user');
+assert.ok(await until(() => eng.valveList().some(a => (a.widget || a.confirm) && a.name === MVHLT)), 'a Manual valve: opened by hand, the Process waits');
+assert.ok(!on(PUMP), 'no flow yet: the time starts after the Manual valve');
+eng.confirmValve(MVHLT);                              // Done pressed once it is open by hand
 assert.ok(await until(() => on(PUMP)), 'the pump starts');
 assert.ok(on(HLTOUT) && on(TOMLT), 'its valves open'); assert.ok(!on(TOHLT), 'a valve not in the path is closed first');
 const t0 = clock.now();
 let a = await until(() => asked('t_strike'));
 assert.ok(a, 'the Measured Volume is asked');
 assert.ok(clock.now() - t0 >= 2500, 'it ran about 3 s (rate x litres)');
-assert.ok(!on(PUMP) && !on(HLTOUT) && !on(TOMLT), 'everything is off before the question');
+assert.ok(!on(PUMP) && !on(HLTOUT) && !on(TOMLT), 'everything Skynet switches is off before the question');
+assert.ok(on(MVHLT), 'the Manual outlet valve stays open: the pump and motorized valves stopped the flow');
 assert.match(a.label, /HLT to Mash tun: the flow ran 3 s\. Measure the volume in Mash tun and type it \(gal\)\./);
 assert.equal(a.input.value, '7.93', 'filled with what it should hold now, in gallons');
 assert.throws(() => eng.confirmValve(a.name, ''), /Type the answer first/);
@@ -115,6 +121,11 @@ assert.equal(row('Tap Water to HLT').regular.hist.length, 1, 'No keeps nothing')
 assert.ok(await until(() => eng.list().find(x => x.name === 't_fill')?.state !== 'running'), 'done');
 assert.ok(Math.abs(vessel('HLT_Vessel').currentVolume - T.volStored(13.2, 'US')) < 0.01, 'the HLT holds what was measured');
 clock.setSpeed(1);
+
+// 2b) 0 liters (a Recipe with no sparge water): nothing moves, it goes straight on
+eng.write('t_zero', '//t\ntransfer "HLT to Mash tun", 0\n');
+eng.start('t_zero', 'user');
+assert.ok(await until(() => eng.list().find(x => x.name === 't_zero')?.state !== 'running')); assert.ok(!asked('t_zero'), 'nothing asked');
 
 // 3) HLT_Vessel.currentVolume in a Process: litres inside, gallons in a message with US (Rule 2.59)
 assert.deepEqual(eng.check('//t\nHLT_Vessel.currentVolume = 0\nprint HLT_Vessel.currentVolume\n').errors, [], 'a Vessel has .currentVolume');
