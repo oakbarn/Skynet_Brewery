@@ -2148,6 +2148,7 @@ dialog.errLogDlg { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh
 /* the Setup Interview's Devices list (Match each Device to a Port): a saved one in green */
 .setupDevList td { padding: 4px 10px 4px 0; }
 .setupDevList tr.setupDevSaved td:nth-child(3) { color: var(--ok); }
+.setupDevList tr.setupDevFirst td { background: rgba(192,57,43,.25); }      /* the first Device not SAVED, after Save and Build's red pop-up (2026-12-02) */
 /* the Setup Interview's vessels left to right (Save and Build your Brewery): ◀ and ▶ move one */
 .setupOrder { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
 .setupOrderItem { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel2); }

@@ -857,6 +857,11 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(src, /l\.classList\.add\('tipAlways'\)/); assert.match(fs.readFileSync(new URL('../public/hoverhelp.js', import.meta.url), 'utf8'), /!el\.matches\('\.tipAlways'\)/);
   assert.match(src, /Turn on Name \/ Turn off Name/, 'Voice Command help lists the usual Home Assistant commands');
   console.log('setup interview: Pump on the Pump Type page ok'); }
+// Save and Build's red pop-up goes back to the first missing data (2026-12-02, his 7.1 picture)
+{ const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(src, /\['Go to the first one not SAVED', true\]/); assert.match(src, /tr\[data-dev="\$\{CSS\.escape\(devFirst\)\}"\]/);
+  assert.ok(src.indexOf('if (endPop(qs)) return;\n            // Devices not SAVED') > 0, 'the questions that must be answered come first');
+  console.log('setup interview: Save and Build goes to the first missing ok'); }
 // a fermentor's size on its cooled page (2026-11-30: "add Gallons Size field on same screen"): typed in the Units, kept in liters
 { const m = await import('../public/setupinterview.js');
   const q = m.SETUP_QUESTIONS.find(x => x.id === 'f1Cool'); assert.equal(q.vol, 'f1Size');

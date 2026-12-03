@@ -17489,6 +17489,7 @@ async function setupInterview({ first = false } = {}) {
     // a Tick Box question: what is ticked now (null: nothing). An answered one starts ticked on its answer
     const ticked = new Map();
     // a question to answer before Finish (What is Vessel n used for?) not answered: red pop-up, then that page
+    let devFirst = null;      // the first Device not SAVED, lit up on the Devices list after Save and Build's red pop-up
     const endPop = qs => { const m = endMissing(qs, a); if (!m.length) return false;
       setupPop('red', `${m.map(x => `${typeof x.head === 'function' ? x.head(a) : ''}: ${x.ask}`).join('; ')} must be answered before the interview is finished.`, [['Go to it', true]]).then(() => { const i = shownQuestions(a, ctx).indexOf(m[0]); if (i >= 0) { at = i; draw(); } });
       return true; };
@@ -17806,7 +17807,7 @@ async function setupInterview({ first = false } = {}) {
         } else if (q.kind === 'buildall') {
           // 🔨 Save and Build all (OakBarn Brewery, 2026-11-28: "Once all are SAVED we move them to the Build Tab"): a new Schema (most
           // common) or this one, then everything is built on the 🔨 Build Tab (buildBrewery)
-          const v = a[q.id] = buildAllClean(a[q.id], ctx, a), left = devicesLeft(a), nDev = deviceList(a).length;
+          const v = a[q.id] = buildAllClean(a[q.id], ctx, a), hasList = shownQuestions(a, ctx).some(x => x.kind === 'devports'), left = hasList ? devicesLeft(a) : [], nDev = hasList ? deviceList(a).length : 0;      // No Automation: no Devices list, nothing to SAVE
           const buildOrder = (title, list, words, sub) => [h('h4', { class: 'setupSection' }, title), ...(sub ? [h('h4', { class: 'setupSubSection' }, sub)] : []), h('p', {}, h('b', {}, 'Left to right on the Build Tab:')),
             h('div', { class: 'setupOrder' }, ...list.map((t, i) => h('div', { class: 'setupOrderItem' },
               h('button', { type: 'button', title: 'Move it one place to the left', ...(i ? {} : { disabled: true }), onclick: () => { [list[i - 1], list[i]] = [list[i], list[i - 1]]; draw(); } }, '◀'),
@@ -17814,10 +17815,16 @@ async function setupInterview({ first = false } = {}) {
               h('button', { type: 'button', title: 'Move it one place to the right', ...(i < list.length - 1 ? {} : { disabled: true }), onclick: () => { [list[i + 1], list[i]] = [list[i], list[i + 1]]; draw(); } }, '▶'))))];
           const nameBox = h('input', { type: 'text', class: 'setupBuildName', value: v.name, title: 'The name of the new Schema', oninput: e => { v.name = e.target.value; } });
           const buildAll = guard(async () => {
-            if (left.length) return toast(`${left.length === 1 ? `${left[0].owner}: ${left[0].words} is` : `${left.length} Devices are`} not SAVED yet: ⚙ Set ${left.length === 1 ? 'it' : 'them'} on the Devices list first.`, true, 8000);
-            v.name = String(v.name ?? '').trim(); if (v.how === 'new' && !v.name) return toast('Type a name for the new Schema', true);
             if (mustMissing(qs, answered).length) return setupPop('red', setupMustMsg(qs), [['OK', true]]);
             if (endPop(qs)) return;
+            // Devices not SAVED: the red pop-up's button goes back to the Devices list, at the first one not SAVED (OakBarn Brewery,
+            // 2026-12-02, his 7.1 picture: "take you to missing data and go back to the first missing data with a Button on the Red Pop up")
+            if (left.length) { const go = await setupPop('red', `${left.length === 1 ? `${left[0].owner}: ${left[0].words} is` : `${left.length} Devices are`} not SAVED yet: ⚙ Set ${left.length === 1 ? 'it' : 'them'} on the Devices list first.`,
+                [['Go to the first one not SAVED', true], ['Close', false]]);
+              if (go) { const sq = shownQuestions(a, ctx), d = sq.findIndex(x => x.kind === 'devports'), i = d >= 0 ? d : sq.findIndex(x => x.step === 'Interface' && x.kind !== 'branch');      // no Devices list yet: the Interface step's first question
+                if (i >= 0) { devFirst = left[0].id; at = i; draw(); } }
+              return; }
+            v.name = String(v.name ?? '').trim(); if (v.how === 'new' && !v.name) return toast('Type a name for the new Schema', true);
             answered.add(q.id); finishing = true; await save(); end('build');
             try { await buildBrewery(a, v); } catch (err) { toast(err.message, true, 9000); }
           });
@@ -17851,9 +17858,10 @@ async function setupInterview({ first = false } = {}) {
           };
           const saved = list.filter(x => v[x.id]).length;
           body.append(h('p', { class: 'setupDevCount' }, `${saved} of ${list.length} saved`),
-            h('table', { class: 'setupDevList' }, h('tbody', {}, ...list.map(x => h('tr', { class: v[x.id] ? 'setupDevSaved' : '' },
+            h('table', { class: 'setupDevList' }, h('tbody', {}, ...list.map(x => h('tr', { class: v[x.id] ? 'setupDevSaved' : devFirst === x.id ? 'setupDevFirst' : '', 'data-dev': x.id },
               h('td', {}, x.owner), h('td', { class: 'setupDevLabel' }, ownerLabel(a, x.t)), h('td', {}, x.words), h('td', {}, v[x.id] ? '✔ SAVED: ' + devPortWords(v[x.id]) : 'Not set yet'),
               h('td', {}, h('button', { type: 'button', class: v[x.id] ? '' : 'primary', title: 'Opens the same Add Device pop-up as a build; Save brings it back to this list', onclick: () => set(x).catch(err => toast(err.message, true)) }, v[x.id] ? '✎ Change' : '⚙ Set')))))));
+          if (devFirst) { const row = body.querySelector(`tr[data-dev="${CSS.escape(devFirst)}"]`); devFirst = null; if (row) requestAnimationFrame(() => row.scrollIntoView({ block: 'center' })); }
         } else if (q.kind === 'size') {
           // the size of the vessel: a box for each, its unit beside it, and the Volume Skynet works out from Diameter and Height
           const units = a.units === 'Metric' ? 'Metric' : 'US', v = a[q.id] = a[q.id]?.units ? sizeIn(a[q.id], units) : { ...(a[q.id] || {}), units };      // Units changed: the numbers follow
