@@ -9418,7 +9418,7 @@ function defVesselFields(v, n, units) {
   const num = (k, t, tip) => [sp + k, `${of}: ${t}`, 'num', null, false, false, { tip }];
   return [
     // Skynet Control? (OakBarn Brewery, 2026-12-02, his Default settings picture): ticked to start
-    [v + 'Skynet', `${of}: Skynet Control?`, 'bool', true, false, false, { tip: 'Ticked: Skynet runs this vessel (its probe and heating). Unticked: you run it by hand, and the boxes for what Skynet runs are hidden.' }],
+    [v + 'Skynet', `${of}: Skynet Control?`, 'bool', true, false, false, { tip: 'An All in One only: ticked, Skynet runs it through its own app connection (API); unticked, you run it by hand.' }],
     [v + 'Use', `${of}: Used for`, 'sel', [['', '(not set)'], ...VESSEL_USES], false, false, { tip: 'What this vessel does on Brew Day.' }],
     [v + 'UseOther', `${of}: Other`, 'text', null, false, false, { tip: 'What this vessel is used for, in your words. Only for Other.' }],
     [v + 'Heat', `${of}: Heating`, 'sel', [['', '(not set)'], ...(n ? MULTI_HEATS : VESSEL_HEATS)], false, false, { tip: 'What heats this vessel.' }],
@@ -9499,10 +9499,12 @@ function defVesselGrids(body, units) {
       rows.forEach(([el, k], i) => { if (i && k) for (const c of [...el.children].slice(1)) c.classList.toggle('defVOff', !leftOn(k)); });
       // Other's own words only when Used for is Other (2026-12-02)
       ctl(v + 'UseOther')?.closest('.defVPair')?.classList.toggle('hidden', ctl(v + 'Use')?.value !== 'other');
-      // Skynet Control? unticked: what Skynet runs is hidden (the Temperature Probe line, the Heating Methods, the Sparge RTN Temperature)
-      const by = skySw?.checked !== false;
-      rows.forEach(([el, k]) => { if (k === pp + 'probe') el.classList.toggle('hidden', !by); });
-      for (const k of [v + 'HeatMethod', v + 'Heat2Method', defPre(n).bx + 'spargeTee']) cellOf[k]?.classList.toggle('defVSkyOff', !by);
+      // Skynet Control? is only for an All in One (one with an API, like a Brewzilla 4.1): an All in One shows only its first line and its
+      // Drain Outlet, ticked or not; every other vessel has no Skynet Control? and shows every line (OakBarn Brewery, 2026-12-02, his
+      // Default Setting picture: "The Skynet Control only applies to All in One Vessels ... These 2 lines show up if control is checked or unchecked")
+      const aio = ctl(v + 'Use')?.value === 'aio';
+      sky.closest('.defVPair')?.classList.toggle('hidden', !aio);
+      rows.forEach(([el, k], i) => el.classList.toggle('hidden', aio && i > 0 && k !== pp + 'skirt'));
       if (sightSel) sight.querySelectorAll('label').forEach((l, i) => { if (i) l.classList.toggle('hidden', !sightSel.value); });
       const p = parts();
       for (const [k] of VESSEL_PARTS) { const sel = ctl(pp + k); if (!sel || k === 'sight') continue;
