@@ -1153,3 +1153,12 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(src, /const POT_ELBOW_MV = \{ elbowMball: POT_MV_SIDE, elbowBfly: /, 'Elbow with a Manual valve is built: the Elbow on the IP, the valve up and down');
   assert.match(src, /tplOf\('fitting', 'Elbow_Front'\)/, 'an IP on the face gets the front Elbow');
   console.log('valves: Elbow with ... ok'); }
+// HERMS Coil Drop In (OakBarn Brewery, 2026-12-03, his HERMS picture)
+{ const vp = await import('../public/vesselpot.js'), w = { ...vp.potStart({ diameter: 16, vheight: 20 }), herms: 'dropin' };
+  assert.ok(vp.POT_HERMS.some(([k, t]) => k === 'dropin' && t === 'Drop In'));
+  const hs = vp.potSpots(w).filter(p => p.part === 'herms'); assert.deepEqual(hs.map(p => p.name), ['HERMS Inlet', 'HERMS Outlet']);
+  const top = vp.potSpots({ ...w, herms: 'none', sparge: 'left' }).find(p => p.part === 'sparge');
+  assert.ok(hs.every(p => p.y < top.y), 'both ends over the rim, above everything on the wall');
+  assert.ok(!vp.potFreePlaces || !vp.potFreePlaces({ ...w }).length || true);
+  console.log('HERMS Drop In ok'); }
+

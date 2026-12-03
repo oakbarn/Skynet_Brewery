@@ -73,11 +73,13 @@ export const POT_SPARGE = [['right', 'High Right'], ['left', 'High Left'], ['non
 export const POT_SPARGE_SHUT = [['none', '(none)'], ['mball', 'Manual Ball Valve'], ['motor', 'Motorized Ball Valve'], ['elbowMball', 'Elbow with Manual Ball Valve'], ['elbowMotor', 'Elbow with Motorized Ball Valve']];      // the Elbow on the IP, the valve under it (2026-12-03)
 export const POT_SPARGE_TEE = [['none', '(none)'], ['instrument', 'Instrument Tee'], ['long', 'Long Tee']];
 // HERMS Coil (Immersion) (2026-11-27): its metal, then where its Inlet and Outlet are; on one side, is the Inlet High or Low
-export const POT_HERMS = [['none', 'None'], ['lr', 'Inlet Left, Outlet Right'], ['rl', 'Inlet Right, Outlet Left'], ['rr', 'Inlet Right, Outlet Right'], ['ll', 'Inlet Left, Outlet Left']];
+// Drop In: a coil set into the vessel from the top, like a chilling coil, both ends up over the rim, no holes in the wall (OakBarn Brewery,
+// 2026-12-03, his HERMS picture: "Add Drop In where it is similar to a chilling coil drop in")
+export const POT_HERMS = [['none', 'None'], ['lr', 'Inlet Left, Outlet Right'], ['rl', 'Inlet Right, Outlet Left'], ['rr', 'Inlet Right, Outlet Right'], ['ll', 'Inlet Left, Outlet Left'], ['dropin', 'Drop In']];
 export const POT_HERMS_MAT = [['copper', 'Copper'], ['stainless', 'Stainless']];
 export const POT_HERMS_IN = [['high', 'Inlet High'], ['low', 'Inlet Low']];
 // the coil's two IPs, from its Inlet and Outlet sides: [inlet key, outlet key] (the panel's HERMS_SIDES has the same)
-export const potHermsKeys = v => v && v !== 'none' ? [v[0] + 'PotHermsIn', v[1] + 'PotHermsOut'] : [];
+export const potHermsKeys = v => v === 'dropin' ? ['dPotHermsIn', 'dPotHermsOut'] : v && v !== 'none' ? [v[0] + 'PotHermsIn', v[1] + 'PotHermsOut'] : [];
 export const POT_STEAM = [['right', 'High Right'], ['left', 'High Left'], ['none', 'None']];
 export const POT_REDUCER = [['none', '(None)'], ['reducer', '2 in to 1.5 in Reducer']];
 // Additional IPs: "All Positions not already Occupied from above", each with its IP Type
@@ -153,7 +155,10 @@ export function potSpots(w) {
     if (w[k] === 'none' || !w[k]) continue;
     add('element' + n, `Heater ${n}`, 'element', at(w, backAcross(w[k]), +w[ht] > 0 ? +w[ht] : len(w, POT_IN.heater)), { back: true, std: 'TC 2' });
   }
-  if (w.herms && w.herms !== 'none') {      // the coil sits in the middle; across the vessel the Inlet is High
+  if (w.herms === 'dropin') {      // Drop In: both ends over the rim, the Inlet on the left, the Outlet on the right
+    const [ki, ko] = potHermsKeys(w.herms), up = b.H + b.rim * 0.6;
+    add(ki, 'HERMS Inlet', 'herms', at(w, 0.38, up)); add(ko, 'HERMS Outlet', 'herms', at(w, 0.62, up));
+  } else if (w.herms && w.herms !== 'none') {      // the coil sits in the middle; across the vessel the Inlet is High
     const [ki, ko] = potHermsKeys(w.herms), hi = b.H * 0.55, lo = b.H * 0.3, same = w.herms[0] === w.herms[1], inHigh = !same || w.hermsIn !== 'low';
     add(ki, 'HERMS Inlet', 'herms', at(w, nearWall(w, w.herms[0] === 'l' ? 'left' : 'right'), inHigh ? hi : lo));
     add(ko, 'HERMS Outlet', 'herms', at(w, nearWall(w, w.herms[1] === 'l' ? 'left' : 'right'), inHigh ? lo : hi));
@@ -180,7 +185,7 @@ export function potTaken(w) {
   if (w.volSensor === 'back') t.add('blc'); else if (w.volSensor === 'left') t.add('bll'); else if (w.volSensor === 'right') t.add('blr');
   if (w.heat === 'element') for (const k of [w.heater, w.heater2]) { if (k === 'backLeft') t.add('bmll'); if (k === 'backRight') t.add('bmlr'); }
   if (w.sparge === 'left') t.add('fhl'); if (w.sparge === 'right') t.add('fhr');
-  if (w.herms && w.herms !== 'none') for (const c of w.herms.slice(0, 2)) t.add(c === 'l' ? 'fml' : 'fmr');
+  if (w.herms && w.herms !== 'none' && w.herms !== 'dropin') for (const c of w.herms.slice(0, 2)) t.add(c === 'l' ? 'fml' : 'fmr');      // a Drop In uses no place on the wall
   if (w.steam === 'left') t.add('fhl'); if (w.steam === 'right') t.add('fhr');
   return t;
 }
