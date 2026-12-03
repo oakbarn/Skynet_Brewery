@@ -800,7 +800,9 @@ export const PLAN_VALVES_PAGE = [
   'Load your Vessel(s)'];
 // the Manual Valves on the vessels (OakBarn Brewery, 2026-11-29: "Choices are Manual Butterfly, Manual Butterfly with Elbow, Manual Ball
 // Valve, Manual Ball Valve with Elbow, and the separate Check Box for QD"): the Build Tab pot builder's keys (vesselpot.js POT_VALVES)
-export const MANUAL_VALVES = [['bfly', 'Manual Butterfly'], ['bflyElbow', 'Manual Butterfly with Elbow'], ['mball', 'Manual Ball Valve'], ['mballElbow', 'Manual Ball Valve with Elbow'],
+// (OakBarn Brewery, 2026-12-03: "Elbow with ...": the Elbow on the IP, the valve after it, up and down)
+export const MANUAL_VALVES = [['bfly', 'Manual Butterfly'], ['bflyElbow', 'Manual Butterfly with Elbow'], ['elbowBfly', 'Elbow with Manual Butterfly'], ['mball', 'Manual Ball Valve'], ['mballElbow', 'Manual Ball Valve with Elbow'],
+  ['elbowMball', 'Elbow with Manual Ball Valve'],
   // (OakBarn Brewery, 2026-11-29: "Also add None"): no valve there, the opening left open (a Motorized Valve is added on the Build Tab)
   ['none', 'None']];
 // what runs the Brain (the Setup Interview's Your Brain page)

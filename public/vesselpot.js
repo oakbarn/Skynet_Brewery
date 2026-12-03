@@ -24,8 +24,12 @@ export const POT_IN = {
 };
 // the Valve on the Outlet and the Tangential (the same for both, in this order); an End Cap closes the fitting (OakBarn Brewery,
 // 2026-11-28: "add endcap as a way of terminating an IP as an option because sometimes it is a vessel fitting but closed")
+// "... with Elbow": the valve level on the IP, the Elbow on its outlet; "Elbow with ...": the Elbow on the IP, the valve after it, up
+// and down (OakBarn Brewery, 2026-12-03, his valve drop down picture; "Yes add that": Motorized Butterfly Valve with Elbow)
 export const POT_VALVES = [['mballElbow', 'Manual Ball Valve with Elbow'], ['motorElbow', 'Motorized Ball Valve with Elbow'], ['bflyElbow', 'Manual Butterfly Valve with Elbow'],
-  ['mball', 'Manual Ball Valve'], ['motor', 'Motorized Ball Valve'], ['bfly', 'Manual Butterfly Valve'], ['endcap', 'End Cap (closed)'],
+  ['mbflyElbow', 'Motorized Butterfly Valve with Elbow'],
+  ['elbowMball', 'Elbow with Manual Ball Valve'], ['elbowMotor', 'Elbow with Motorized Ball Valve'], ['elbowBfly', 'Elbow with Manual Butterfly Valve'], ['elbowMbfly', 'Elbow with Motorized Butterfly Valve'],
+  ['mball', 'Manual Ball Valve'], ['motor', 'Motorized Ball Valve'], ['bfly', 'Manual Butterfly Valve'], ['mbfly', 'Motorized Butterfly Valve'], ['endcap', 'End Cap (closed)'],
   // no valve, the opening left open (OakBarn Brewery, 2026-11-29, the Setup Interview's Manual Valves: "Also add None")
   ['none', 'None']];      // KISS (OakBarn Brewery, 2026-11-30): no words in ( ) on a dropdown; they are in the hover help
 // an Additional IP: open, or closed with an End Cap

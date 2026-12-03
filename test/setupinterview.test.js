@@ -536,7 +536,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
       assert.equal(ids[ids.indexOf('planValves') - 1], 'planPumps'); }
     assert.ok(!JSON.stringify(m.PLAN_VALVES_PAGE).includes('Both Butterfly'));
     // the Manual Valve on each Outlet and Tangential Inlet of the vessels built earlier: 4 manual valves + None, a QD Check Box, Skip
-    assert.deepEqual(m.MANUAL_VALVES.map(([k]) => k), ['bfly', 'bflyElbow', 'mball', 'mballElbow', 'none']);
+    assert.deepEqual(m.MANUAL_VALVES.map(([k]) => k), ['bfly', 'bflyElbow', 'elbowBfly', 'mball', 'mballElbow', 'elbowMball', 'none']);
     const va = { ...startAnswers(ctx()), automation: 'newiot', planKind: 'novice', vesselCount: '2', v1Heat: 'gasburner', v1Use: 'bk', v1Parts: { tangential: 'fll' }, v2Heat: 'gasburner', v2Use: 'hlt', v2Parts: {} };
     const vids = shownQuestions(va, ctx()).map(q => q.id);
     assert.deepEqual(vids.slice(vids.indexOf('planValves') + 1, vids.indexOf('brainKind')), ['v1OutletValve', 'v1TangentialValve', 'v2OutletValve']);
@@ -993,7 +993,8 @@ console.log('setup interview: size boxes and Click to proceed ok');
 { const vp = await import('../public/vesselpot.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.deepEqual(vp.POT_SPARGE_SHUT.map(([k]) => k), ['none', 'mball', 'motor', 'mballElbow', 'motorElbow']);
   assert.match(src, /const out = p\.x < 0\.5 \? -1 : 1, tee = SPARGE_TEE_PICS\[w\.spargeTee\], sv = SPARGE_SHUT_PICS\[w\.spargeShut\], wall = M \+ potWalls\(w\)\[out > 0 \? 1 : 0\] \* PW;/);
-  assert.match(src, /if \(tee\) pic\(tee, wall \+ out \* 20, y/, 'the Tee outside the vessel, from its wall out (his 4.14 picture)');
+  assert.match(src, /if \(sv\) pic\(sv, wall \+ out \* 18, y/, 'outside the vessel, from its wall out (his 4.14 picture): the Shutoff on the IP');
+  assert.match(src, /if \(tee\) pic\(tee, wall \+ out \* \(\(sv \? 36 : 0\) \+ 20\), y/, 'the Temperature Tee last, on the last Outlet IP of the chain (2026-12-03)');
   assert.deepEqual(vp.POT_OUTLET.map(([k]) => k), ['low', 'midlow', 'drain', 'bottom', 'none'], 'Center Mid Low after Center Low (his Outlet picture)');
   assert.ok(vp.potSpots({ ...vp.potStart({ diameter: 16, vheight: 20 }), outlet: 'midlow' }).some(p => p.key === 'outlet'), 'Center Mid Low has its Outlet IP');
   console.log('setup interview: sparge shutoff + tee ok'); }
@@ -1145,3 +1146,9 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.deepEqual([...processTakenBy({ ...a, v3Skynet: false }, 'v3').keys()], ['skn_Boil_Temp_1', 'skn_Boil_Temp_2']);
   assert.deepEqual([...processTakenBy({ ...b, v3Skynet: false }, 'v1').keys()], []);
   console.log('all in one: Volume sizes and one Process name per vessel ok'); }
+// "Elbow with ..." valves and Motorized Butterfly (OakBarn Brewery, 2026-12-03, his valve drop down picture; "Yes add that")
+{ const vp = await import('../public/vesselpot.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.deepEqual(vp.POT_VALVES.map(([k]) => k), ['mballElbow', 'motorElbow', 'bflyElbow', 'mbflyElbow', 'elbowMball', 'elbowMotor', 'elbowBfly', 'elbowMbfly', 'mball', 'motor', 'bfly', 'mbfly', 'endcap', 'none']);
+  assert.match(src, /const POT_ELBOW_MV = \{ elbowMball: POT_MV_SIDE, elbowBfly: /, 'Elbow with a Manual valve is built: the Elbow on the IP, the valve up and down');
+  assert.match(src, /tplOf\('fitting', 'Elbow_Front'\)/, 'an IP on the face gets the front Elbow');
+  console.log('valves: Elbow with ... ok'); }

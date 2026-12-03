@@ -9577,7 +9577,25 @@ function underTick(p) {
   requestAnimationFrame(place); addEventListener('resize', place, { passive: true });
   return p;
 }
-const POT_MV_SIDE = 'Images/Skynet/Valves/Manual_Ball_Valve_Side_Closed.svg';      // the Sparge Return's shutoff, out the side
+const POT_MV_SIDE = 'Images/Skynet/Valves/Manual_Ball_Valve_Side_Closed.svg';
+// "Elbow with ..." (OakBarn Brewery, 2026-12-03, his valve drop down picture: "Elbow with Manual Ball Valve had the Elbow on the IP then the
+// Valve in Vertical"): the Elbow on the IP, the Manual Valve after it, up and down (its level picture turned)
+const POT_ELBOW_MV = { elbowMball: POT_MV_SIDE, elbowBfly: 'Images/Skynet/Valves/Valve_Manual_Butterfly_ClosedV_R.svg' };      // the butterfly's own up and down picture
+function potElbowValve(g, k, mv) {
+  const ws = g.workspace, ip = vbIpOf(g, k); if (!ip) throw new Error('Its IP is not on the vessel');
+  const D = vbDirOf(g, k), size = g.std?.size || 1.5, ipC = ipCenter(ip), down = [0, 1];
+  const valveUnder = (id, c) => vbPlaceValve({ mv, size, upright: /ClosedV_/.test(mv) }, ws, [c[0], c[1] + VB_GAP], down, (vid, vc) => vbPipe(ws, id, vid, c, vc, size)).outId;
+  // a side IP (a Tangential Inlet): an Elbow out the side, turned down, the valve under it
+  if (D[0]) { const r = vbPlaceFit('elbow', ws, vbClear(g, [ipC[0] + D[0] * VB_GAP, ipC[1]], D), D, down, (id, c) => vbPipe(ws, ip.id, id, ipC, c, size)); return valveUnder(r.outA.id, r.outA.c); }
+  // an IP on the face (the Outlet): the front Elbow right on it, its end down, the valve under it
+  const t = tplOf('fitting', 'Elbow_Front'); if (!t) throw new Error('There is no Elbow_Front Template');
+  const u = placeTabFitting(t, ws, tcName(t, draft.graphics), null); u.labelVisible = false; placeUnitParts(u);
+  const end = p => draft.graphics.find(x => x.kind === 'ip' && x.attachTo === u.id && x.port === p);
+  if (!end('start') || !end('end')) throw new Error('The front Elbow has no IPs');
+  const c0 = ipCenter(end('start')); u.x = +((u.x || 0) + ipC[0] - c0[0]).toFixed(2); u.y = +((u.y || 0) + ipC[1] - c0[1]).toFixed(2); placeUnitParts(u);
+  directJoin(ip.id, end('start').id, ws);
+  return valveUnder(end('end').id, ipCenter(end('end')));
+}      // the Sparge Return's shutoff, out the side
 // the Sparge Return's Inlet Shutoff and Tee as drawn on the vessel's Built picture
 const SPARGE_SHUT_PICS = { mball: POT_MV_SIDE, mballElbow: POT_MV.mballElbow, motor: 'Images/Skynet/Valves/Valve_Motor_Ball_ClosedFront.svg', motorElbow: 'Images/Skynet/Valves/Valve_Motor_Ball_ClosedFront.svg' };
 const SPARGE_TEE_PICS = { instrument: 'Images/Skynet/Other_Equipment/Skynet_TC15_Instrument_Tee_Probe_Run.svg', long: 'Images/Skynet/Other_Equipment/Skynet_TC15_Long_Tee_Probe_Run.svg' };
@@ -9617,6 +9635,7 @@ function potBuild(t, w, quiet = false) {      // quiet: the Setup Interview's Bu
       // opening itself when it has no valve
       const qd = on => { if (!w[k + 'Qd'] || !on) return; const z = 40, d = { id: newId(), kind: 'ip', fitting: 'qd', workspace: g.workspace, x: 0, y: 0, w: z, h: z, qdOn: on };
         draft.graphics.push(d); giveName(d, draft.graphics); qdOnto(d); };
+      if (openings[k] && POT_ELBOW_MV[w[q]]) { const end = potElbowValve(g, k, POT_ELBOW_MV[w[q]]); (g.vbChains ||= {})[k] = ['elbow', 'valve']; qd(end); continue; }
       if (!openings[k] || !POT_MV[w[q]]) { if (openings[k]) qd(vbIpOf(g, k)?.id); continue; }
       const end = vbChainBuild(g, k, ['valve'], [{ mv: POT_MV[w[q]] }]);      // face on, right on its IP; an elbow faces down
       (g.vbChains ||= {})[k] = ['valve']; qd(end);
@@ -9745,8 +9764,10 @@ function potLook(w, mode, PW = 240) {
       // 11B were not drawn on the Built picture)
       // both outside the vessel, from its wall out (OakBarn Brewery, 2026-12-02, his 4.14 picture: the Tee was drawn inside the vessel)
       const out = p.x < 0.5 ? -1 : 1, tee = SPARGE_TEE_PICS[w.spargeTee], sv = SPARGE_SHUT_PICS[w.spargeShut], wall = M + potWalls(w)[out > 0 ? 1 : 0] * PW;
-      if (tee) pic(tee, wall + out * 20, y, 40, 34, `${p.name}: ${POT_SPARGE_TEE.find(([k]) => k === w.spargeTee)?.[1]}`);
-      if (sv) pic(sv, wall + out * ((tee ? 40 : 0) + 18), y, 36, 36, `${p.name}: ${POT_SPARGE_SHUT.find(([k]) => k === w.spargeShut)?.[1]}`);
+      // in the order of the drop downs, the Temperature Tee always last, on the last Outlet IP of the chain (OakBarn Brewery, 2026-12-03: "if a
+      // Temperature Tee is added on a Dialog it goes on the last Outlet IP of the Chain"; on the Build Tab the user sets the order)
+      if (sv) pic(sv, wall + out * 18, y, 36, 36, `${p.name}: ${POT_SPARGE_SHUT.find(([k]) => k === w.spargeShut)?.[1]}`);
+      if (tee) pic(tee, wall + out * ((sv ? 36 : 0) + 20), y, 40, 34, `${p.name}: ${POT_SPARGE_TEE.find(([k]) => k === w.spargeTee)?.[1]}`);
     }
     else if (p.part === 'extra' && w.extraCaps?.[p.key.slice(1)]) box.append(h('div', { class: 'potLookCap', title: `${p.name}: End Cap`, style: `left:${x - 8}px;top:${y - 8}px` }));      // an IP closed with an End Cap
     // the Steam Slayer: its 2 in fitting on its IP, with a sample pipe out to the side (its own drawing comes later; OakBarn Brewery,
@@ -10054,7 +10075,7 @@ function vbPlaceValve(v, ws, at, D, join) {
     const w = Math.round(5 * pipeSize(ws) * (+v.size || 1.5) / 0.5);
     const m = { id: newId(), kind: 'ip', fitting: 'manualValve', workspace: ws, x: 0, y: 0, w, h: w, color: '#8a8f96', confirmation: true };
     if (v.mv) m.image = v.mv;
-    if (D[1] && !/_Front(_Elbow)?_(Open|Closed)\.svg$/.test(v.mv || '')) m.rotate = 90;      // a front view is never turned: its elbow faces down (OakBarn Brewery, 2026-11-27)
+    if (D[1] && !v.upright && !/_Front(_Elbow)?_(Open|Closed)\.svg$/.test(v.mv || '')) m.rotate = 90;      // an up and down picture (upright) is never turned      // a front view is never turned: its elbow faces down (OakBarn Brewery, 2026-11-27)
     draft.graphics.push(m); giveName(m, draft.graphics);
     ends = () => mvEnds(m); move = (dx, dy) => { m.x = Math.round(m.x + dx); m.y = Math.round(m.y + dy); };
   } else {
