@@ -557,7 +557,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
     assert.equal(sv.v1SpargeValve, undefined, 'no Sparge Return: not kept'); assert.equal(sv.v1Valves, undefined);
     assert.equal(startAnswers({ ...ctx(), defaults: { v1OutletValveConn: 'pipe' } }).v1OutletValveConn, 'pipe', 'the Connection opens as saved');
     assert.equal(startAnswers(ctx()).v1OutletValveConn, '', 'Choose until picked');
-    assert.deepEqual(m.VALVE_CONNS.map(c => c[1]), ['Hose with Quick Disconnects', 'Hose to connect to a Pipe Later', 'Pipe to connect to a Pipe Later', 'Leave as Open IP']);
+    assert.deepEqual(m.VALVE_CONNS.map(c => c[1]), ['Hose with Quick Disconnects', 'Hose to connect to Manifold', 'Pipe to connect to Manifold', 'Leave as Open IP']);
     assert.equal(m.interviewPot({ ...va, v1OutletValve: 'bfly', v1OutletValveConn: 'hose' }, 'v1').outletQd, undefined, 'only a Hose with Quick Disconnects puts a QD on its end'); }
   const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(src, /\['automation', 'How automated is your brewery\?', 'sel'/); assert.match(src, /\['interfaceCount', `How many Interfaces/); assert.match(src, /\['planKind', 'Plan: what kind of brewer', 'sel'/); }
@@ -1227,8 +1227,8 @@ console.log('setup interview: size boxes and Click to proceed ok');
   console.log('setup interview: 5.1 Default Pump and look ok'); }
 // the Voice Command same as Label Tick Box at the right end of its line, its words close beside it, in every dialog (OakBarn Brewery, 2026-12-03, his 5.3 picture)
 { const css = (await import('node:fs')).readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');
-  assert.match(css, /\.fldPair > input\.tickBox \{ flex: none; width: 20px; min-width: 0; margin-right: 0; \}/);
-  assert.match(css, /\.fldPair > \.pairLbl:has\(\+ input\.tickBox:last-child\) \{ margin-left: auto;/);
+  assert.match(css, /\.setupDlg \.fldPair > input\.tickBox \{ flex: none; width: 20px; min-width: 0; margin-right: 0; \}/);
+  assert.match(css, /\.setupDlg \.fldPair > \.pairLbl:has\(\+ input\.tickBox:last-child\) \{ margin-left: auto;/);
   console.log('setup interview: Voice Command tick lined up ok'); }
 // the Manual Valves page: no "(as on the vessel)", the vessel's own valve by its name (OakBarn Brewery, 2026-12-03, his picture: "KISS ... not something cryptic")
 { const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
@@ -1243,3 +1243,9 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(src, /'Sample Manifold area'/);
   assert.match(src, /if \(v === 'none' && field !== 'steam'\) \{/, 'None: the liquid pours out');
   console.log('setup interview: 6.14 Manual Valves look ok'); }
+// Hose or Pipe to connect to Manifold: a short one on the valve, its far end open (OakBarn Brewery, 2026-12-03, his 6.14 picture)
+{ const m = await import('../public/setupinterview.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.equal(m.interviewPot({ automation: 'newiot', vesselCount: '1', vessel1Heat: 'gasburner', v1OutletValve: 'mball', v1OutletValveConn: 'pipe' }, 'v1').outletConn ?? 'pipe', 'pipe');
+  assert.match(src, /from: ip\.id, to: null, tplHose: g\.id \};\n\s*stampIpType\(p\); giveName\(p, draft\.graphics\); draft\.graphics\.push\(p\); \};/, 'its far end open, moving with the vessel');
+  assert.match(src, /qd\(end\); conn\(end, true\); continue;/); assert.match(src, /qd\(end\); conn\(end, \/Elbow\/\.test\(w\[q\]\)\);/);
+  console.log('setup interview: Hose or Pipe to connect to Manifold ok'); }

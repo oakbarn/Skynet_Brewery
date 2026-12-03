@@ -9643,10 +9643,17 @@ function potBuild(t, w, quiet = false) {      // quiet: the Setup Interview's Bu
       // opening itself when it has no valve
       const qd = on => { if (!w[k + 'Qd'] || !on) return; const z = 40, d = { id: newId(), kind: 'ip', fitting: 'qd', workspace: g.workspace, x: 0, y: 0, w: z, h: z, qdOn: on };
         draft.graphics.push(d); giveName(d, draft.graphics); qdOnto(d); };
-      if (openings[k] && POT_ELBOW_MV[w[q]]) { const end = potElbowValve(g, k, POT_ELBOW_MV[w[q]]); (g.vbChains ||= {})[k] = ['elbow', 'valve']; qd(end); continue; }
+      // Hose or Pipe to connect to Manifold: a short one on the valve's end, its far end left open to join on the Build Tab (OakBarn Brewery,
+      // 2026-12-03, his 6.14 picture); it moves with the vessel, as a Template's hoses do
+      const conn = (on, down) => { const c = w[k + 'Conn'], ip = on && draft.graphics.find(x => x.id === on); if (!ip || !['hose', 'pipe'].includes(c)) return;
+        const [cx, cy] = ipCenter(ip), out = cx < (+g.x || 0) + (+g.w || 0) / 2 ? -1 : 1, hose = c === 'hose';
+        const pts = down ? (hose ? [[cx, cy], [cx + out * 20, cy + 40], [cx + out * 20, cy + 90]] : [[cx, cy], [cx, cy + 70]]) : (hose ? [[cx, cy], [cx + out * 40, cy + 20], [cx + out * 60, cy + 70]] : [[cx, cy], [cx + out * 70, cy]]);
+        const p = { id: newId(), kind: 'pipe', workspace: g.workspace, points: pts.map(pt => pt.map(Math.round)), color: hose ? '#c9ced3' : '#8a8f96', size: String(hose ? defHoseIn() : defPipeIn()), ...(hose ? { hose: true } : { straight: true }), from: ip.id, to: null, tplHose: g.id };
+        stampIpType(p); giveName(p, draft.graphics); draft.graphics.push(p); };
+      if (openings[k] && POT_ELBOW_MV[w[q]]) { const end = potElbowValve(g, k, POT_ELBOW_MV[w[q]]); (g.vbChains ||= {})[k] = ['elbow', 'valve']; qd(end); conn(end, true); continue; }
       if (!openings[k] || !POT_MV[w[q]]) { if (openings[k]) qd(vbIpOf(g, k)?.id); continue; }
       const end = vbChainBuild(g, k, ['valve'], [{ mv: POT_MV[w[q]] }]);      // face on, right on its IP; an elbow faces down
-      (g.vbChains ||= {})[k] = ['valve']; qd(end);
+      (g.vbChains ||= {})[k] = ['valve']; qd(end); conn(end, /Elbow/.test(w[q]));
     }
     if (openings.sparge && w.spargeShut === 'mball') { vbChainBuild(g, 'sparge', ['valve'], [{ mv: POT_MV_SIDE }]); (g.vbChains ||= {}).sparge = ['valve']; (g.vbSparge ||= {}).sparge = 'arm'; }
     // Elbow with Manual Ball Valve: the Elbow on the IP, the valve under it (OakBarn Brewery, 2026-12-03: "Elbow with Manual Ball Valve get the correct picture")

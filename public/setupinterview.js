@@ -556,7 +556,8 @@ export function interviewPot(a, v, box = true, taken = null) {
   // (asked only on the Plan, New to IoT Arduino and Know IoT Brewery not Wired)
   if (['newiot', 'knowiot'].includes(a?.automation)) for (const [k, , field, vf, choices] of VALVE_PLACES) { if (!vf || !w[field] || w[field] === 'none') continue; const x = a?.[`${v}${k}Valve`];
     if (choices.some(([m]) => m === x)) w[vf] = x;
-    if (field !== 'sparge' && w[vf] && w[vf] !== 'none' && a?.[`${v}${k}ValveConn`] === 'qd') w[field + 'Qd'] = true; }
+    if (field !== 'sparge' && w[vf] && w[vf] !== 'none' && a?.[`${v}${k}ValveConn`] === 'qd') w[field + 'Qd'] = true;
+    if (field !== 'sparge' && w[vf] && w[vf] !== 'none' && ['hose', 'pipe'].includes(a?.[`${v}${k}ValveConn`])) w[field + 'Conn'] = a[`${v}${k}ValveConn`]; }
   // the Additional Heating Element: Heater 2, on the other side from Heater 1
   if (p.element2 && electric) w.heater2 = w.heater === 'backLeft' ? 'backRight' : 'backLeft';
   // an End Cap is an Additional IP closed with an End Cap; an Open Fitting (hole) is one left open
@@ -877,7 +878,9 @@ export const BRAIN_MOVE_PAGE = [
 export const BRAIN_KINDS = [['computer', 'Computer'], ['pi', 'Raspberry Pi']];
 // how a Manual Valve's end is connected to the Manifold (OakBarn Brewery, 2026-11-30, his Manual Valves picture: "Choose how connected to
 // the Manifold"): its own answer, <id>Conn; '' is Choose (not picked yet: Next ▶ waits). A Hose with Quick Disconnects puts a QD on its end
-export const VALVE_CONNS = [['qd', 'Hose with Quick Disconnects'], ['hose', 'Hose to connect to a Pipe Later'], ['pipe', 'Pipe to connect to a Pipe Later'], ['open', 'Leave as Open IP']];
+// a Hose or Pipe to connect to Manifold: a short hose or pipe on the valve's end, its far end open, joined on the Build Tab (OakBarn
+// Brewery, 2026-12-03, his 6.14 picture: "Add Pipe or hose and leave the outlet as open IP Ready to connect in Build Tab")
+export const VALVE_CONNS = [['qd', 'Hose with Quick Disconnects'], ['hose', 'Hose to connect to Manifold'], ['pipe', 'Pipe to connect to Manifold'], ['open', 'Leave as Open IP']];
 export const valveConnOf = (bd, id) => { const c = bd?.[id + 'Conn']; return VALVE_CONNS.some(([k]) => k === c) ? c : ''; };
 // a vessel's openings that can have one: [key in the answers, words, the pot's field]
 export const VALVE_OPENINGS = [['Outlet', 'Outlet', 'outlet'], ['Tangential', 'Tangential Inlet', 'tangential']];
