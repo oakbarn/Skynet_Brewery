@@ -2148,6 +2148,7 @@ dialog.errLogDlg { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh
 /* the Setup Interview's Devices list (Match each Device to a Port): a saved one in green */
 .setupDevList td { padding: 4px 10px 4px 0; }
 .setupDevList tr.setupDevSaved td:nth-child(3) { color: var(--ok); }
+.setupDevList tr.setupDevFirst td { background: rgba(192,57,43,.25); }      /* the first Device not SAVED, after Save and Build's red pop-up (2026-12-02) */
 /* the Setup Interview's vessels left to right (Save and Build your Brewery): ◀ and ▶ move one */
 .setupOrder { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
 .setupOrderItem { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel2); }
@@ -2171,6 +2172,7 @@ dialog.setupSame > .setupBody > .setupProceed { margin-top: auto; }
 .setupDlg .ivVesselBox .fldPair.ivSizeRow > .pairLbl { width: auto; margin-left: 1em; }      /* Units ⛔, 1. Height, 2. Diameter on one row */
 .setupDlg .ivVesselBox .fldPair.ivSizeRow > input[data-k="_ivUnits"] { flex: 2 1 0; }
 .setupDlg .setupSection { margin: 14px 0 4px; font-size: 1.1em; }      /* Save and Build: Top Vessel Section, Manifold Section (2026-11-30) */
+.setupDlg .setupSubSection { margin: 6px 0 2px; font-size: 1em; }      /* Save and Build: Pumps under the Manifold Section (2026-12-02) */
 .potLookElement { filter: drop-shadow(0 0 3px rgba(255, 60, 20, 0.95)) drop-shadow(0 0 8px rgba(255, 40, 0, 0.8)); }      /* a Heating Element on the vessel pictures: glowing red, as if on (2026-11-30) */
 .setupDlg select { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }      /* KISS: one line on every dropdown of the Setup Interview (OakBarn Brewery, 2026-11-30) */
 .setupIfaceUsb { font-weight: 700; }      /* USB Not assigned (OakBarn Brewery, 2026-11-30) */
@@ -2255,3 +2257,14 @@ input.tickBox { width: 20px; height: 20px; margin: 0 0 0 4px; vertical-align: mi
 .defTab .defVRow .defVSkyOff { visibility: hidden; }
 .defTab .defVCell .defVSkyPair + .defVPair .defVCtl { flex: 0 0 200px; width: 200px; }
 .defTab .defVSkyTick { width: 20px; height: 20px; margin: 0; }
+/* a drop down under the one ticked choice it belongs to (2026-12-02): its words to its left, the drop down centered under the Tick Box */
+.setupDlg .setupUnder { display: flex; width: max-content; justify-content: flex-end; align-items: center; gap: 6px; max-width: 100%; box-sizing: border-box; }
+.setupDlg .setupUnder > label { display: flex; align-items: center; gap: 6px; }
+.setupDlg .setupUnder select { margin-left: 0; }
+.defTab .defVCell:has(.defVOtherPair) .defVPair.defVOtherPair .defVCtl { flex: 0 0 200px; width: 200px; }
+.defTab .defVCell:has(.defVOtherPair:not(.hidden)) { flex-wrap: wrap; row-gap: 4px; }
+.defTab .defVCell .defVOtherPair { flex: 1 0 100%; }
+.defTab .defVHeadRow { display: flex; align-items: center; gap: 12px; }
+.defTab .defVHeadRow .defVHead { flex: 1 1 auto; }
+.defTab .defVShut { display: inline-flex; gap: 6px; }
+.defTab .defVShut.hidden { display: none; }
