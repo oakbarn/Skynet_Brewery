@@ -21,6 +21,9 @@ export const isManualValveThing = el => manualValveDevice(el) || manualValveWidg
 // ticked to start (and when .confirmation was never set)
 export const confirmOnToStart = el => isManualValveThing(el) || isManualPump(el);
 export const CONFIRM_TICKABLE = ['switch', 'led'];
+// something Skynet cannot read or run (a Peltier with no Skynet Control): its .byHandNote shows under the pop-up's Done (OakBarn Brewery,
+// 2026-12-03, his 4.25 picture: "manual to turn on with acknowledgement and message to Monitor as Skynet cannot")
+export const MONITOR_NOTE = 'Skynet cannot run or watch it. You must keep an eye on it, and on the fermentor\'s temperature, yourself.';
 export const canConfirm = el => confirmOnToStart(el) || CONFIRM_TICKABLE.includes(el?.type);
 export const isConfirmation = el => canConfirm(el) && (confirmOnToStart(el) ? el.confirmation !== false : el.confirmation === true);
 // the words of the pop-up: OPEN / CLOSE a valve, TURN ON / TURN OFF anything else; and what it is once done

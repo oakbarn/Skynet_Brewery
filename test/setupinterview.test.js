@@ -1204,3 +1204,29 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.deepEqual(m.boxValvesNone({ outlet: 'none', outletValve: 'none', tangential: 'none', tangentialValve: 'none' }), [], 'no Outlet on the vessel: nothing to warn');
   assert.match(src, /noneWarn = \(\) => \{ const l = boxValvesNone\(work\); nw\.textContent = l\.length \? VALVE_NONE_WARN\(l\.join\(' and '\)\)/, 'the same red warning, one only');
   console.log('setup interview: vessel box valve None warning ok'); }
+// a Peltier's Skynet Control? on the cooled page, under Peltier only (OakBarn Brewery, 2026-12-03, his 4.25 picture)
+{ const m = await import('../public/setupinterview.js'), cf = await import('../public/confirm.js'), fs = await import('node:fs');
+  const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), eng = fs.readFileSync(new URL('../lib/engine.js', import.meta.url), 'utf8');
+  const q = m.SETUP_QUESTIONS.find(x => x.id === 'f1Cool');
+  assert.deepEqual([q.sky.tick, q.sky.key, q.sky.start], ['peltier', 'f1Skynet', m.PELTIER_SKYNET_START]);
+  assert.equal(m.PELTIER_SKYNET_START, false, 'almost always external: unticked to start');
+  assert.match(src, /external: !\(x\.k === 'peltier' && a\?\.\[x\.t \+ 'Skynet'\] === true\)/, 'its External Control starts the other way round');
+  assert.match(src, /if \(e && x\.k === 'peltier'\) \{ a\[x\.t \+ 'Skynet'\] = !e\.external;/, 'and a change there changes it here');
+  assert.match(src, /confirmation: true, \.\.\.\(x\.k === 'peltier' \? \{ byHandNote: MONITOR_NOTE \} : \{\}\)/, 'manual: Done, and the message to watch it');
+  assert.match(cf.MONITOR_NOTE, /Skynet cannot run or watch it/);
+  assert.match(eng, /\.\.\.\(el\.byHandNote \? \{ note: String\(el\.byHandNote\) \} : \{\}\)/);
+  assert.match(src, /title: q\.sky\.tip/);
+  console.log('setup interview: Peltier Skynet Control ok'); }
+// 5.1: the same look as 4.1, and the Default Pump (OakBarn Brewery, 2026-12-03, his 5.1 picture: "repeat the look though out all the dialogs"; "set the Default Pump in Default settings")
+{ const m = await import('../public/setupinterview.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  const q = m.SETUP_QUESTIONS.find(x => x.id === 'pumpTotal');
+  assert.equal(q.ask, 'How many pumps do you have (or are you building)?'); assert.equal(q.after, `From ${m.PUMPS_MIN} to ${m.PUMPS_MAX} maximum`); assert.ok(q.defPump && q.noWhy);
+  assert.match(src, /joined\.id === '_manifold' \? groupAsks\('Manifold', 'pumpTotal', 'p', 'pump'\)/, 'each pump once, grouped as the vessels');
+  assert.match(src, /const bd = \{ \.\.\.\(S\.config\.brewDefaults \|\| \{\}\), pumpModel: k, pumpType: ty \}/, 'the Default Pump is Default settings\' Pump');
+  assert.equal(m.pumpTypeOfModel(m.pumpModelsOf('sump')[0][1]), 'sump');
+  console.log('setup interview: 5.1 Default Pump and look ok'); }
+// the Voice Command same as Label Tick Box at the right end of its line, its words close beside it, in every dialog (OakBarn Brewery, 2026-12-03, his 5.3 picture)
+{ const css = (await import('node:fs')).readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');
+  assert.match(css, /\.fldPair > input\.tickBox \{ flex: none; width: 20px; min-width: 0; margin-right: 0; \}/);
+  assert.match(css, /\.fldPair > \.pairLbl:has\(\+ input\.tickBox:last-child\) \{ margin-left: auto;/);
+  console.log('setup interview: Voice Command tick lined up ok'); }

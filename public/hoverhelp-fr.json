@@ -1,5 +1,8 @@
 {
  "{0}: Elbow": "{0} : coude",
+  "The pump every new pump starts on. Also on Default settings. Click to choose it from the pictures.": "La pompe sur laquelle chaque nouvelle pompe démarre. Aussi dans Default settings. Cliquez pour la choisir parmi les images.",
+  "Choose the Default Pump from the pictures": "Choisir la Default Pump parmi les images",
+  "Ticked: Skynet heats and cools it from two Ports, Peltier Cool and Peltier Heat, with a Deadband on the fermentor's probe. Unticked: you turn it on by hand, and you must watch it yourself; Skynet cannot.": "Coché : Skynet le chauffe et le refroidit par deux Ports, Peltier Cool et Peltier Heat, avec une Deadband sur la sonde du fermenteur. Décoché : vous l’allumez à la main, et vous devez le surveiller vous-même ; Skynet ne le peut pas.",
  "The size of your All in One. Picking one fills in its Height and Diameter; you can still change them.": "La taille de votre All in One. En choisir une remplit sa Hauteur et son Diamètre ; vous pouvez encore les changer.",
  "Used by Vessel {0}": "Utilisé par la Cuve {0}",
  "The All in One you chose. Click to choose another.": "L’All in One que vous avez choisi. Cliquez pour en choisir un autre.",

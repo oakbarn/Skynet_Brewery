@@ -333,7 +333,7 @@ export function vesselRows(n) {
   return [
     { id: v + 'Heat', lbl: v + 'Label', noSkipLine: true, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head: of,
       ask: `How is Vessel ${n} heated?`, why: 'Tick the one that heats this vessel.', choices: MULTI_HEATS, place: { tick: 'element', parts: v + 'Parts', part: 'element' }, start: ctx => ok(MULTI_HEATS, D(ctx, 'Heat')),
-      sky: { tick: 'aio', key: v + 'Skynet', use: v + 'Use' } },
+      sky: { tick: 'aio', key: v + 'Skynet', use: v + 'Use', start: true, tip: 'Ticked: Skynet runs this All in One through its own app connection (API), like a BrewZilla Gen 4.1. Unticked: you run it by hand.' } },
     // must be answered before the interview is finished, but Skip and Next go on (OakBarn Brewery, 2026-12-02, his 4.3 picture: "Must Pick
     // One but can skip or next but cannot finish interview until done"); no Skip line; Other shows its box under it, never blank
     { id: v + 'Use', step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head: of, mustEnd: true, noSkipLine: true, nextBlank: true,
@@ -609,6 +609,9 @@ export const PELTIER_DB_POP = { title: 'Peltier run by Skynet: the wiring it nee
   'The Peltier\'s own DC power supply (most are 12 V) goes through the relays, never through the Interface board. Keep its fans on whenever it has power.',
   'Its Setpoint and Offsets are set later, on its Fermentor Control on the Build Tab.'] };
 // how it is cooled ("Glycol can be Coil or Jacket")
+// a Peltier's Skynet Control? starts unticked: almost always external (OakBarn Brewery, 2026-11-30: "Almost always external")
+export const PELTIER_SKYNET_START = false;
+export const PELTIER_SKY_TIP = 'Ticked: Skynet heats and cools it from two Ports, Peltier Cool and Peltier Heat, with a Deadband on the fermentor\'s probe. Unticked: you turn it on by hand, and you must watch it yourself; Skynet cannot.';
 export const FERMENTOR_COOLS = [['none', 'Not Cooled'], ['chamber', 'Fermentation Chamber'], ['peltier', 'Peltier'], ['icebath', 'Manual Ice Bath'],
   ['glycolcoil', 'Glycol Coil'], ['glycoljacket', 'Glycol Jacket']];
 // what kind (2026-11-27: "Type Conicals, Brew Bucket, Carboy, common fermentors sold" by a homebrew shop, "similar to what they sell as
@@ -678,6 +681,10 @@ export const FERMENTOR_ROWS = Array.from({ length: FERMENTORS_MAX }, (_, i) => {
       vol: `f${n}Size`,
       ask: `How is Fermentor ${n} cooled?`, why: 'Tick the one that cools this fermentor, or Not Cooled. Only the ways that fit its kind are here. Type its size too.',
       choices: (ctx, a) => a ? coolsFor(a[typeId]) : FERMENTOR_COOLS,
+      // Skynet Control? under Peltier only (OakBarn Brewery, 2026-12-03, his 4.25 picture: "If Peltier is selected, the Skynet Control Check
+      // Box is displayed. A Peltier under Skynet control gets two Pin/Ports for DeadBand Control. Skynet Control unchecked becomes manual to
+      // turn on with acknowledgement and message to Monitor as Skynet cannot"): ticked = External Control not ticked on its Add box
+      sky: { tick: 'peltier', key: `f${n}Skynet`, start: PELTIER_SKYNET_START, tip: PELTIER_SKY_TIP },
       start: ctx => FERMENTOR_COOLS.some(([k]) => k === ctx.defaults?.[coolId]) ? ctx.defaults[coolId] : '' }]; }).flat();
 // ---- the Manifold Interview (OakBarn Brewery, 2026-11-29: "Starting with Pumps the start of a Manifold Interview and then the others
 // can be added as they progress"; "Pumps by number the type and covers"; "We need to make them just as the Build Tab"): how many pumps,
@@ -728,6 +735,8 @@ export const pumpModelPic = k => SUMP_MODELS.some(([, m]) => m === k) ? sumpPics
 // a Cover fits every Skynet pump drawing (Rule 7.13, Covers/<pump>_Cover.svg), not a Sump Pump
 export const hasCover = k => !SUMP_MODELS.some(([, m]) => m === k);
 // the picked picture for pump n, or the first one of its Pump Type
+// the Pump Type a pump is listed under (Manual first only when it is not a Skynet one): the Default Pump picks its Pump Type with it
+export const pumpTypeOfModel = k => PUMP_TYPES.map(([t]) => t).find(t => pumpModelsOf(t).some(([, m]) => m === k)) || 'onoff';
 export const ivPumpModel = (a, n) => { const ms = pumpModelsOf(pumpTypeOf(a, n)); return ms.some(([, m]) => m === a?.[`p${n}Model`]) ? a[`p${n}Model`] : ms[0][1]; };
 export const ALL_PUMP_MODELS = [...PUMP_MODELS, ...SUMP_MODELS, ...PWM_MODELS.filter(([, k]) => !PUMP_MODELS.some(([, m]) => m === k)), ...ANALOG_MODELS];
 for (const [, k] of ALL_PUMP_MODELS) PUMP_PICS[k] = pumpModelPic(k);
@@ -1313,8 +1322,11 @@ export const SETUP_QUESTIONS = [
     ask: 'The Manifold Interview',
     why: 'The pumps that move your wort and water. Next ▶ starts it. Skip keeps Skynet\'s own answers; you can change each one any time on ☰ Menu > Default settings.' },
   { id: 'pumpTotal', step: 'Manifold', kind: 'num', save: 'defaults', min: PUMPS_MIN, max: PUMPS_MAX,
-    head: 'Number of Pumps',
-    ask: `How many pumps do you have (or are you building)? Type a number from ${PUMPS_MIN} to ${PUMPS_MAX}.`,
+    head: 'Number of Pumps', defPump: true,
+    // the same look as the Number of Hot Side Vessels page (OakBarn Brewery, 2026-12-03, his 5.1 picture: "Just repeat the look though out
+    // all the dialogs so they are consistent from one Dialog to the next. KISS and the same"): its range beside the box
+    ask: 'How many pumps do you have (or are you building)?',
+    after: `From ${PUMPS_MIN} to ${PUMPS_MAX} maximum`, noWhy: true,
     why: 'Count the pumps that move wort and water: 0 for none. The next questions ask about each one.',
     start: ctx => pumpTotalOf(ctx.defaults?.pumpTotal) != null ? String(ctx.defaults.pumpTotal) : '' },
   ...PUMP_ROWS,
@@ -1503,7 +1515,7 @@ export function startAnswers(ctx, list = SETUP_QUESTIONS) {
   for (const q of list) if (q.kind === 'valves') for (const r of valveRowsOf(a, q.vessel, ctx.defaults)) { a[r.id] = r.start; a[r.conn] = valveConnOf(ctx.defaults, r.id); }      // a vessel's Manual Valves (2026-12-03)
   for (const q of list) if (q.lbl) a[q.lbl] = String(ctx.defaults?.[q.lbl] ?? '');      // a vessel's Label (2026-11-30)
   for (const q of list) if (q.other) a[q.other.key] = String(ctx.defaults?.[q.other.key] ?? '');      // Other's own words (2026-12-02)
-  for (const q of list) if (q.sky) a[q.sky.key] = ctx.defaults?.[q.sky.key] !== false;      // an All in One's Skynet Control?: ticked unless saved false
+  for (const q of list) if (q.sky) a[q.sky.key] = q.sky.start ? ctx.defaults?.[q.sky.key] !== false : ctx.defaults?.[q.sky.key] === true;      // Skynet Control?: its start unless saved the other way
   if (ctx.defaults?.defProbeType) a.defProbeType = ctx.defaults.defProbeType;      // Default settings' Probe Type: a new vessel's probe starts on it
   for (const q of list) if (q.vol) { const l = ctx.defaults?.[q.vol + 'L']; a[q.vol + 'L'] = l ?? null; a[q.vol] = volShown(l, a.units); }      // a size beside the Tick Boxes
   return a;
@@ -1623,7 +1635,7 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
     if (q.conn) { const c = a[q.id + 'Conn']; if (VALVE_CONNS.some(([x]) => x === c)) brewDefaults[q.id + 'Conn'] = c; else delete brewDefaults[q.id + 'Conn'] }      // how a Manual Valve is connected
     if (q.lbl) { const t = String(a[q.lbl] ?? '').trim(); if (t) brewDefaults[q.lbl] = t; else delete brewDefaults[q.lbl]; }
     // an All in One: Used for is All in One (its other pages are not asked); Skynet Control? saved only when unticked (as on Default settings)
-    if (q.sky) { if (a[q.id] === q.sky.tick) { brewDefaults[q.sky.use] = 'aio'; if (a[q.sky.key] === false) brewDefaults[q.sky.key] = false; else delete brewDefaults[q.sky.key]; } else delete brewDefaults[q.sky.key]; }
+    if (q.sky) { if (a[q.id] === q.sky.tick) { if (q.sky.use) brewDefaults[q.sky.use] = 'aio'; if (!!a[q.sky.key] !== q.sky.start) brewDefaults[q.sky.key] = !!a[q.sky.key]; else delete brewDefaults[q.sky.key]; } else delete brewDefaults[q.sky.key]; }
     if (q.other) { const t = String(a[q.other.key] ?? '').trim(); if (t && a[q.id] === q.other.tick) brewDefaults[q.other.key] = t; else delete brewDefaults[q.other.key]; }      // a vessel's Label
     if (q.vol) { const l = a[q.vol + 'L']; if (+l > 0) brewDefaults[q.vol + 'L'] = Math.round(+l * 1000) / 1000; else delete brewDefaults[q.vol + 'L']; }      // a size, in liters
     if (q.save === 'defaults') {
