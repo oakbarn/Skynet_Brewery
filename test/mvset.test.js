@@ -43,22 +43,53 @@ assert.equal(store.getProp('VGC_Kettle_Out', 'state'), false);
 eng.write('a', 'VGC_Kettle_Out = true\n'); eng.write('m', 'VGC_MLT_Out = true\n');
 eng.start('a'); eng.start('m');
 assert.ok(await until(() => eng.valveList().length === 2));
-assert.match(eng.manualValveSet(''), /more than one/);
-assert.equal(eng.manualValveSet('MLT outlet'), '');
+assert.equal(eng.manualValveSet('MLT outlet'), '', 'a name picks that one');
 assert.ok(await until(() => store.getProp('VGC_MLT_Out', 'state') === true));
 assert.equal(store.getProp('VGC_Kettle_Out', 'state'), false, 'the other one still waits');
-assert.equal(eng.manualValveSet('VGC_Kettle_Out'), '');
+assert.equal(eng.manualValveSet(''), '', 'no name: the oldest (the only one left)');
 assert.ok(await until(() => eng.valveList().length === 0));
 
-// a plain ask is not a Manual valve pop-up
-eng.write('q', 'ask "Add the grain"\n'); eng.start('q');
+// two waiting, no name: the oldest first, the second stays up (Fritz 2026-12-02)
+eng.write('a2', 'VGC_Kettle_Out = false\n'); eng.write('m2', 'VGC_MLT_Out = false\n');
+eng.start('a2'); assert.ok(await until(() => eng.valveList().length === 1));
+await new Promise(r => setTimeout(r, 30)); eng.start('m2');
+assert.ok(await until(() => eng.valveList().length === 2));
+assert.equal(eng.pressDone(''), '');
+assert.ok(await until(() => store.getProp('VGC_Kettle_Out', 'state') === false && eng.valveList().length === 1));
+assert.equal(eng.valveList()[0].name, 'VGC_MLT_Out', 'the second is asked again');
+await send('cmd/done', 'PRESS');
+assert.ok(await until(() => eng.valveList().length === 0));
+
+// Done answers a plain ask too; Manual Valve Set does not
+eng.write('q', 'ask "Add the grain"\nDone = 9\n'); eng.start('q');
 assert.ok(await until(() => eng.valveList().length === 1));
 assert.match(eng.manualValveSet(''), /no Manual valve/);
-eng.stop('q');
+await send('cmd/done', '');
+assert.ok(await until(() => store.getProp('Done', 'value') === 9), 'Done pressed the ask');
+
+// an ask with an answer box is left for a person
+eng.write('n', 'ask "How many minutes?" Done\n'); eng.start('n');
+assert.ok(await until(() => eng.valveList().length === 1));
+assert.match(eng.pressDone(''), /no pop-up with a Done button/);
+eng.stop('n');
+assert.ok(await until(() => eng.valveList().length === 0));
+
+// Override from MQTT: the same as the button
+eng.write('w', 'wait 600\nDone = 11\n'); eng.start('w');
+await new Promise(r => setTimeout(r, 150));
+await send('cmd/override', 'PRESS');
+assert.ok(await until(() => store.getProp('Done', 'value') === 11), 'Override passed the wait');
 
 // Home Assistant gets a Manual Valve Set button
+for (const id of ['done', 'override']) assert.ok(b.discoveryConfigs().some(([c, x]) => c === 'button' && x.unique_id === 'brewpanel_' + id));
 const btn = b.discoveryConfigs().find(([, x]) => x.unique_id === 'brewpanel_manual_valve_set');
 assert.ok(btn && btn[0] === 'button' && btn[1].command_topic === 'brewpanel/cmd/manualvalve/set');
+// gravity points (Fritz 2026-12-02: "I like the 52")
+const { gravityPoints } = await import('../lib/itemapi.js');
+for (const [v, want] of [[52, 1.052], ['52', 1.052], ['1052', 1.052], ['1,052', 1.052], [1.052, 1.052]]) assert.equal(gravityPoints({ units: 'SG' }, null, v), want);
+assert.equal(gravityPoints({ units: '°F' }, null, 52), 52, 'only an SG item');
+assert.equal(gravityPoints({ type: 'hydrometer' }, 'og', 48), 1.048, 'a Hydrometer OG in SG');
+assert.equal(gravityPoints({ type: 'hydrometer', gravityUnits: 'Plato' }, 'og', 12), 12, 'a Hydrometer in Plato: as it is');
 clearTimeout(store._persistTimer);
 console.log('manual valve set tests passed');
 process.exit(0);

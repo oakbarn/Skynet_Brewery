@@ -85,7 +85,11 @@ Everything uses the **Topic name** from Settings (default `brewpanel`).
 | `brewpanel/cmd/stopall` | Stops all processes |
 | `brewpanel/cmd/script/<script>/start` or `/stop` | Start or stop one process |
 | `brewpanel/cmd/timer/<timer>/start`, `/stop`, `/reset` | Control a timer |
-| `brewpanel/cmd/manualvalve/set` | **Manual Valve Set**: presses Done on the Manual valve pop-up showing now (Opened or Closed). Empty message (or Home Assistant's `PRESS`): the only one waiting; with more than one waiting, send its Name, Label or API_Name. With none showing, nothing happens. |
+| `brewpanel/cmd/done` | **Done**: presses Done on the pop-up showing now (Manual valve, Confirmation, hose, plain ask, hand-set ask; never one that needs typing or a choice). Empty message (or Home Assistant's `PRESS`): the oldest first, the next stays up; or send its Name, Label or API_Name. With none showing, nothing happens. |
+| `brewpanel/cmd/override` | **Override**: the same as the Override button. Empty: Any; or send a Process name. |
+| `brewpanel/cmd/manualvalve/set` | **Manual Valve Set**: Done, on Manual valve pop-ups only. |
+
+An SG item (Units SG, or a Hydrometer in SG) set through `set/<name>` or the web API takes gravity points: `52` or `1052` is kept as `1.052`.
 
 Values are kept on the broker ("retained"), so a gadget that connects later gets the latest value straight away. **A gGlobal whose .API is Off is never shared**, the same as the web API.
 

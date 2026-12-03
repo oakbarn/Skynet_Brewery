@@ -3833,8 +3833,14 @@ with a value has a **Database and .API** box at the end of its Properties:
   could be one for either. 'Manual Valve Set'"; "it cannot turn it on. But I do want to turn things on by Voice Command. For
   security from Bots, I can always turn off the home assistant"): the MQTT command `<topic>/cmd/manualvalve/set` presses Done on
   the Manual valve pop-up (a Manual valve Device or Manual Valve Widget) a Process is waiting on now, Opened or Closed, the same as
-  the click. With none showing it does nothing; with more than one waiting it must name the valve (Name, Label or API_Name); it
-  never turns a Manual valve any other way. Home Assistant gets a **Manual Valve Set** button, so voice can press it. (Help 15); ten wrong
+  the click. With none showing it does nothing; with more than one waiting the **oldest** is answered first and the next stays up
+  (Fritz: "close the Oldest one first then prompt for the second again"), or the message names one (Name, Label or API_Name); it
+  never turns a Manual valve any other way. **Done and Override by voice** (Fritz, 2026-12-02: "Any Button that requires a Press
+  needs a Voice Command. But the same Command Could work for different Buttons"; "KISS"): `<topic>/cmd/done` presses Done the same
+  way on any Done pop-up (a Manual valve, a Confirmation, a QD hose, a plain `ask`, a hand-set ask), never one that needs typing or a
+  choice (an `ask` with an answer box, take_reading, No Recipe Found, the Error pop-up); `<topic>/cmd/override` is the Override
+  button (a Process named, or Any). **Gravity points** (Fritz: "I like the 52"): an SG item (Units SG, or a Hydrometer in SG) set from
+  outside takes 52 or 1052 as 1.052. Home Assistant gets **Done**, **Override** and **Manual Valve Set** buttons. (Help 15); ten wrong
   API keys in 10 minutes shut that address out for 15 minutes; every outside change is written in the Processes
   console.
 - These two settings are always user settable, also on a User version of a Skynet Template (an exception to

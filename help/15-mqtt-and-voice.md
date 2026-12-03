@@ -21,13 +21,23 @@
 
 Hardware inputs and temperatures are always read only, and a gGlobal is never shared (it has no .API). A shared alarm can always be silenced, and every Process can always be stopped. The settings page lists every shared item with its .API, and the Processes that voice and MQTT may start (tick them there).
 
-## Manual Valve Set
+## Done, Override and Manual Valve Set
 
-When a Process waits on a **Manual valve** (its pop-up asks you to open or close it by hand, then press Done), MQTT can press **Done** for you, for example from a push button next to the valve. Send anything to `brewpanel/cmd/manualvalve/set`. The same command answers an **Opened** or a **Closed** pop-up.
+A pop-up button can be pressed by MQTT or by voice (Home Assistant gets a button for each):
 
-- It only answers a Manual valve pop-up that is showing right now. With none showing, nothing happens.
-- When more than one Manual valve is waiting, send the valve's Name, Label or API_Name as the message.
-- Home Assistant gets a **Manual Valve Set** button, so a voice assistant can press it too.
-- It never turns a valve by itself: turn the real valve first, then send it.
+| Command | Topic | What it presses |
+|---|---|---|
+| **Done** | `brewpanel/cmd/done` | Done on a pop-up showing now: a Manual valve (Opened or Closed), a Confirmation, a hose, a plain ask, a "set it by hand" ask |
+| **Override** | `brewpanel/cmd/override` | The Override button (send a Process name, or nothing for Any) |
+| **Manual Valve Set** | `brewpanel/cmd/manualvalve/set` | Done on a Manual valve pop-up only |
+
+- With none showing, nothing happens.
+- With more than one showing, the oldest is answered first and the next one stays up. Or send its Name, Label or API_Name as the message.
+- Pop-ups that need typing or a choice (an answer box, a reading, No Recipe Found, the Error pop-up) are left for you.
+- It never turns a Manual valve by itself: turn the real valve first, then say Done.
+
+## Gravity by voice
+
+A voice assistant may not hear "one point zero five two". An SG item (Units SG, or a Hydrometer in SG) takes **gravity points**: "set OG to 52" keeps **1.052**. 1052 works too.
 
 The full guide, with the topic list and Alexa setup, is `docs/MQTT_AND_VOICE.md`.
