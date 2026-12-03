@@ -449,6 +449,7 @@ export function interviewPot(a, v, box = true) {
     ...(simple ? { outletValve: simple.endsWith('Elbow') ? 'mballElbow' : 'mball', tangentialValve: 'none', simplePot: simple } : { outletValve: 'none', tangentialValve: 'none' }) });
   // what was changed on the vessel's box (its Height, Diameter and Label are its Size and Label answers); the Manual Valve pages after
   // it still set the valves
+  if (w.tempKind === 'electronic' && !w.probeType && a?.defProbeType) w.probeType = a.defProbeType;      // Default settings' Probe Type (2026-12-02)
   const bx = box ? vesselBoxClean(a?.[v + 'Box']) : null; if (bx) Object.assign(w, bx);
   { const l = vesselProcesses(w.vtype); if (!l.includes(w.process)) w.process = l[0] || ''; }      // 4d. Process: one of its General Type's
   // the Manual Valves picked on the Plan (VALVE_ROWS): '' (Skipped: no valve, or a Motorized one) leaves the opening open; not asked
@@ -1365,8 +1366,9 @@ export function startAnswers(ctx, list = SETUP_QUESTIONS) {
   const a = {};
   for (const q of list) if (q.start) a[q.id] = q.start(ctx, a);
   for (const q of list) if (q.conn) a[q.id + 'Conn'] = valveConnOf(ctx.defaults, q.id);      // how a Manual Valve is connected to the Manifold
-  for (const q of list) if (q.lbl) a[q.lbl] = String(ctx.defaults?.[q.lbl] ?? '');
-  for (const q of list) if (q.other) a[q.other.key] = String(ctx.defaults?.[q.other.key] ?? '');      // Other's own words (2026-12-02)      // a vessel's Label (2026-11-30)
+  for (const q of list) if (q.lbl) a[q.lbl] = String(ctx.defaults?.[q.lbl] ?? '');      // a vessel's Label (2026-11-30)
+  for (const q of list) if (q.other) a[q.other.key] = String(ctx.defaults?.[q.other.key] ?? '');      // Other's own words (2026-12-02)
+  if (ctx.defaults?.defProbeType) a.defProbeType = ctx.defaults.defProbeType;      // Default settings' Probe Type: a new vessel's probe starts on it
   for (const q of list) if (q.vol) { const l = ctx.defaults?.[q.vol + 'L']; a[q.vol + 'L'] = l ?? null; a[q.vol] = volShown(l, a.units); }      // a size beside the Tick Boxes
   return a;
 }

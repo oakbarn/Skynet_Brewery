@@ -9461,11 +9461,16 @@ function defVesselGrids(body, units) {
   const ctl = k => body.querySelector(`[data-k="${k}"]`);
   const take = k => { const e = ctl(k), row = rowOf(e); if (!row) return null; const lab = row.previousElementSibling; lab?.remove(); row.remove(); row.classList.add('defVCtl'); return row; };
   const at = rowOf(ctl('vesselCount')); if (!at) return () => { };
-  const grids = new Map(), open = new Set();
+  const grids = new Map(), open = new Set(), shuts = new Map();
+  // a vessel past the number, opened with its button: ✕ Close beside its heading closes it again (OakBarn Brewery, 2026-12-02, his Vessel 4 picture)
+  let toggleOpen = () => { };
   const all = [['vessel', 0], ...VESSEL_NUMS.map(n => ['v' + n, n])];
   let last = at;
   for (const [v, n] of all) {
-    const { pp, sp } = defPre(n), grid = h('div', { class: 'full defVGrid' }), wrap = h('div', { class: 'full defVessel hidden' }, h('div', { class: 'defVHead' }, `Vessel ${n || 1}`), grid);
+    const { pp, sp } = defPre(n), grid = h('div', { class: 'full defVGrid' }), shut = h('span', { class: 'defVShut hidden' }, h('button', { type: 'button', class: 'primary', title: `Close the boxes of Vessel ${n}`, onclick: () => toggleOpen(n) }, '✕ Close'),
+      h('button', { type: 'button', class: 'boxX', title: `Close the boxes of Vessel ${n}`, 'aria-label': 'Close', onclick: () => toggleOpen(n) }, '✕')),
+      wrap = h('div', { class: 'full defVessel hidden' }, h('div', { class: 'defVHeadRow' }, h('div', { class: 'defVHead' }, `Vessel ${n || 1}`), shut), grid);
+    shuts.set(n, shut);
     const parts = () => Object.fromEntries(VESSEL_PARTS.map(([k]) => [k, ctl(pp + k)?.value || '']).filter(([, x]) => x));
     const size = () => Object.fromEntries(VESSEL_SIZE_FIELDS.map(([k]) => [k, ctl(sp + k)?.value ?? '']));
     const calc = h('span', { class: 'defVCalc', title: 'The Volume worked out from the Height and Diameter.' }), safe = h('span', { class: 'defVCalc', title: 'The least liquid that covers the element (plus 1 in), worked out from the Safe Element depth.' });
@@ -9508,15 +9513,19 @@ function defVesselGrids(body, units) {
   // Vessel 4 to 8 (the ones past the number): a button each opens its boxes
   const btns = h('div', { class: 'full defVBtns hidden' }), btnHead = h('div', { class: 'defVHead' }), btnList = h('div', { class: 'defVBtnList' });
   btns.append(btnHead, btnList); last.after(btns);
-  return count => {
-    const c = vesselCountOf(count);
+  let lastCount;
+  const showFor = count => {
+    lastCount = count; const c = vesselCountOf(count);
+    for (const [n, x] of shuts) x.classList.toggle('hidden', !(n && c && n > c && open.has(n)));
     for (const [n, w] of grids) w.classList.toggle('hidden', !(c === 1 ? n === 0 : c > 1 && n >= 1 && (n <= c || open.has(n))));
     const rest = c ? VESSEL_NUMS.filter(n => n > c) : [];
     btns.classList.toggle('hidden', !rest.length);
     if (rest.length) { btnHead.textContent = rest.length > 1 ? `Vessel ${rest[0]} - ${VESSELS_MAX}: Click On Button` : `Vessel ${rest[0]}: Click On Button`;
       btnList.replaceChildren(...rest.map(n => h('button', { type: 'button', class: 'primary' + (open.has(n) ? ' cur' : ''), title: `Show or hide the boxes of Vessel ${n}`,
-        onclick: () => { if (open.has(n)) open.delete(n); else open.add(n); grids.get(n).classList.toggle('hidden', !open.has(n)); btnList.querySelectorAll('button').forEach((b, i) => b.classList.toggle('cur', open.has(rest[i]))); } }, `Vessel ${n}`))); }
+        onclick: () => toggleOpen(n) }, `Vessel ${n}`))); }
   };
+  toggleOpen = n => { if (open.has(n)) open.delete(n); else open.add(n); showFor(lastCount); };
+  return showFor;
 }
 // a drop down that belongs to the one ticked choice sits under that Tick Box, its words to its left (OakBarn Brewery, 2026-12-02, his 4.2
 // picture: "Have the DDLB under what it belongs to on all Dialogs when there is only one choice at a time"). Too narrow a page: at the left
@@ -19994,6 +20003,10 @@ function renderDefaultTab(box) {
       return [q.id, cool ? `Fermentor ${n}: how is it cooled?` : `Fermentor ${n}: what kind?`, 'sel', [['', '(not set)'], ...(cool ? FERMENTOR_COOLS : FERMENTOR_TYPES.map(([k, w]) => [k, w]))], false, false,
         { tip: cool ? 'What cools this fermentor, or Not Cooled.' : 'The kind of fermentor it is most like.' }]; }),
     // the Manifold (Rule 2.75, 2026-11-29): the same questions as the Setup Interview's Manifold step, Pump n shown only when there are n or more
+    // one default for every Temperature Probe (OakBarn Brewery, 2026-12-02: "Single Settings Default for Temperature Probe, a DDLB, put right
+    // before Pumps"): the Probe Type a new vessel's probe starts with
+    ['_tp', 'Temperature Probe', 'head'],
+    ['defProbeType', 'Probe Type', 'sel', [['', '(not set)'], ...tempKinds().map(([, l, x]) => [l, probeShort(l, x)])], false, false, { tip: 'The Probe Type a new vessel\'s Temperature Probe starts with. ' + PROBE_TYPE_TIP }],
     ['_mf', 'Pumps', 'head'],      // Pumps (OakBarn Brewery, 2026-12-02, his Pumps picture; was Manifold)
     // only the two simple defaults (OakBarn Brewery, 2026-12-02: "Pumps only those 2 simple defaults no pump 1 - n"): what a new pump starts
     // with in the Setup Interview; the pumps themselves are set there
@@ -20144,6 +20157,7 @@ function renderDefaultTab(box) {
     delete d.vesselPot;      // no simple pot picks any more (2026-11-29): built from its parts and Size
     if (d.vesselAio === '') delete d.vesselAio;
     if (d.pumpModel === '') delete d.pumpModel;
+    if (d.defProbeType === '') delete d.defProbeType;
     delete d.vesselTemplate; for (const n of VESSEL_NUMS) delete d[`v${n}Template`];      // no Vessel Templates (2026-11-28): built from the answers
     // the vessel box fields of Hot Side Vessel Defaults back into each vessel's box: only what differs from the vessel built from the answers
     for (const [v, n] of [['vessel', 0], ...VESSEL_NUMS.map(n => ['v' + n, n])]) {

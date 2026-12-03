@@ -1067,3 +1067,17 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(hh, /⟪\(imgw\|img\|b\|layout\):/, 'the balloon draws ⟪layout:⟫'); assert.match(app, /setLayoutPic\(\(\) => vesselLayoutSvg\(\{\}\)\)/);
   assert.match(seg, /wait skn_HLT_Temp_1 >= 168/, '4D explained');
   console.log('setup interview: vessel box hover help ok'); }
+
+// 2026-12-02 (his Vessel 4 picture): a vessel past the number, opened with its button, has ✕ Close and ✕ beside its heading
+{ const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /class: 'defVShut hidden'/, 'Close beside the heading'); assert.match(app, /toggleOpen = n => \{ if \(open\.has\(n\)\) open\.delete\(n\); else open\.add\(n\); showFor\(lastCount\); \};/);
+  console.log('default settings: Vessel 4 Close ok'); }
+
+// 2026-12-02: one Default settings Probe Type, right before Pumps; a new vessel's probe starts on it
+{ const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.ok(app.indexOf("['defProbeType', 'Probe Type', 'sel'") > 0 && app.indexOf("['defProbeType'") < app.indexOf("['_mf', 'Pumps', 'head']"), 'right before Pumps');
+  const { interviewPot } = await import('../public/setupinterview.js');
+  const a = { units: 'US', vesselCount: '3', v1Parts: { probe: 'fmlc' }, defProbeType: 'PT100 RTD' };
+  assert.equal(interviewPot(a, 'v1').probeType, 'PT100 RTD', 'starts on the default');
+  assert.equal(interviewPot({ ...a, v1Box: { probeType: 'NTC 10K' } }, 'v1').probeType, 'NTC 10K', 'its own box wins');
+  console.log('default settings: Probe Type ok'); }

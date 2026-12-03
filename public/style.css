@@ -2262,3 +2262,7 @@ input.tickBox { width: 20px; height: 20px; margin: 0 0 0 4px; vertical-align: mi
 .defTab .defVCell:has(.defVOtherPair) .defVPair.defVOtherPair .defVCtl { flex: 0 0 200px; width: 200px; }
 .defTab .defVCell:has(.defVOtherPair:not(.hidden)) { flex-wrap: wrap; row-gap: 4px; }
 .defTab .defVCell .defVOtherPair { flex: 1 0 100%; }
+.defTab .defVHeadRow { display: flex; align-items: center; gap: 12px; }
+.defTab .defVHeadRow .defVHead { flex: 1 1 auto; }
+.defTab .defVShut { display: inline-flex; gap: 6px; }
+.defTab .defVShut.hidden { display: none; }

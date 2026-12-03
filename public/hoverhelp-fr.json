@@ -2101,5 +2101,7 @@
  "The reducer between the vessel and the Steam Slayer.": "La réduction entre la cuve et le Steam Slayer.",
  "What the coil is made of.": "La matière du serpentin.",
  "Both ends on the same side: which one is the Inlet.": "Les deux bouts du même côté : lequel est l’Inlet.",
- "Its height above the bottom of the vessel. Blank: no False Bottom.": "Sa hauteur au-dessus du fond de la cuve. Vide : pas de False Bottom."
+ "Its height above the bottom of the vessel. Blank: no False Bottom.": "Sa hauteur au-dessus du fond de la cuve. Vide : pas de False Bottom.",
+ "Close the boxes of Vessel {0}": "Fermer les cases de Vessel {0}",
+ "The Probe Type a new vessel's Temperature Probe starts with. ": "Le Probe Type avec lequel la Temperature Probe d’une nouvelle cuve commence. "
 }
