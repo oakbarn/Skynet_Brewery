@@ -535,6 +535,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
     for (const k of ['novice', 'grainwired']) { const ids = shownQuestions({ ...startAnswers(ctx()), automation: 'newiot', planKind: k }, ctx()).map(q => q.id);
       assert.equal(ids[ids.indexOf('planValves') - 1], 'planPumps'); }
     assert.ok(!JSON.stringify(m.PLAN_VALVES_PAGE).includes('Both Butterfly'));
+    assert.ok(JSON.stringify(m.PLAN_VALVES_PAGE).includes('“Done” or “Manual Valve Set”') && !JSON.stringify(m.PLAN_VALVES_PAGE).includes('Manual Valve Opened'), 'the voice commands as they are now (2026-12-03)');
     // the Manual Valve on each Outlet and Tangential Inlet of the vessels built earlier: 4 manual valves + None, a QD Check Box, Skip
     assert.deepEqual(m.MANUAL_VALVES.map(([k]) => k), ['bfly', 'bflyElbow', 'elbowBfly', 'mball', 'mballElbow', 'elbowMball', 'none']);
     const va = { ...startAnswers(ctx()), automation: 'newiot', planKind: 'novice', vesselCount: '2', v1Heat: 'gasburner', v1Use: 'bk', v1Parts: { tangential: 'fll' }, v2Heat: 'gasburner', v2Use: 'hlt', v2Parts: {} };

@@ -793,9 +793,10 @@ export const PLAN_PUMPS_PAGE = [
   'Every Brewery will evolve with some Paradigms even if you do not write down your own.',
   'And a Note: #5 Don’t Aerate the WORT!!!! was an early one from John Palmer’s Book on Home Brewing, but even he eventually agreed that it is a myth for home brewing. We yelled it at each other early on, so it became a habit, and was good fun later. That being said, there is a good following for low oxygen brewing…',
   'Regardless of YOUR Brew level, you may have at least that one manual valve on the outlet of a Pot. We will start there for all levels.'];
-// Plan page 2c, every brewer, after Pumps are Better (OakBarn Brewery, 2026-11-29, his picture), his words, typos fixed (Both -> both)
+// Plan page 2c, every brewer, after Pumps are Better (OakBarn Brewery, 2026-11-29, his picture), his words, typos fixed (Both -> both); the voice
+// commands as they are now (OakBarn Brewery, 2026-12-03: "We need the text to be updated with the correct voice commands")
 export const PLAN_VALVES_PAGE = [
-  'Although Skynet cannot move the valves for you, it can ask if you opened or closed the Valve. And if you go the Voice Route that is available with Skynet for MQTT, you can simply command Siri, Alexa, or Google Home with “Manual Valve Closed” or “Manual Valve Opened” voice command to confirm you did it.',
+  'Although Skynet cannot move the valves for you, it can ask if you opened or closed the Valve. And if you go the Voice Route that is available with Skynet for MQTT, you can simply command Siri, Alexa, or Google Home with the “Done” or “Manual Valve Set” voice command to confirm you did it, once the real valve is turned. Or use your own words, set in an Alexa Routine (Help: MQTT and Voice).',
   'You may find it useful and if you save a brew only once, you can thank me later.',
   'You can add both Butterfly or Ball valves. They both act the same and nothing moves them, just the look on the computer screen.',
   'Load your Vessel(s)'];
