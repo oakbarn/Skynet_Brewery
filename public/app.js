@@ -17911,7 +17911,11 @@ async function setupInterview({ first = false } = {}) {
             const cur = rowValveOf(a, r), needs = r.on && cur && cur !== 'none';
             const sel = h('select', { class: 'valveSel', ...(r.on ? {} : { disabled: true }), title: r.on ? `The Manual Valve on the ${r.words}` : `This vessel has no ${r.words}. Add it on the vessel's box, in the Brewery step.`,
               onchange: e => { const x = e.target.value; a[r.id] = x; if (r.vf && x) a[v + 'Box'] = { ...(a[v + 'Box'] || {}), [r.vf]: x }; persist(); draw(); } },
-              ...(r.on ? [['', '(as on the vessel)'], ...r.choices] : [['', '⛔']]).map(([k, t]) => h('option', { value: k, ...(r.on && String(a[r.id] ?? '') === k ? { selected: true } : {}) }, t)));
+              // what is on the vessel, by its name, never a cryptic "(as on the vessel)" (OakBarn Brewery, 2026-12-03, his Manual Valves picture:
+              // "KISS ... Get rid of it and Put what is on the Vessel not something cryptic"): a Motorized valve picked on the vessel's box is in
+              // the list too, and it starts on the box's valve (None when the vessel has none)
+              ...(r.on ? [...r.choices, ...(r.box && !r.choices.some(([k]) => k === r.box) ? [[r.box, POT_VALVES.find(([k]) => k === r.box)?.[1] || r.box]] : [])] : [['', '⛔']])
+                .map(([k, t]) => h('option', { value: k, ...(r.on && (cur || 'none') === k ? { selected: true } : {}) }, t)));
             const conn = needs ? h('label', { class: 'valveConnLbl' }, h('b', {}, 'Connection to Manifold '), h('select', { class: 'setupConn', title: 'How the end of this valve is connected to the Manifold', onchange: e => { a[r.conn] = e.target.value; persist(); draw(); } },
               h('option', { value: '' }, 'Choose'), ...VALVE_CONNS.map(([k, t]) => h('option', { value: k, ...(a[r.conn] === k ? { selected: true } : {}) }, t)))) : h('span');
             return h('div', { class: 'valveRow' + (r.on ? '' : ' off') }, h('b', {}, r.words), sel, conn); })));

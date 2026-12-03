@@ -1230,3 +1230,9 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(css, /\.fldPair > input\.tickBox \{ flex: none; width: 20px; min-width: 0; margin-right: 0; \}/);
   assert.match(css, /\.fldPair > \.pairLbl:has\(\+ input\.tickBox:last-child\) \{ margin-left: auto;/);
   console.log('setup interview: Voice Command tick lined up ok'); }
+// the Manual Valves page: no "(as on the vessel)", the vessel's own valve by its name (OakBarn Brewery, 2026-12-03, his picture: "KISS ... not something cryptic")
+{ const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(src, /\['', '\(as on the vessel\)'\]/);
+  assert.match(src, /r\.box && !r\.choices\.some\(\(\[k\]\) => k === r\.box\) \? \[\[r\.box, POT_VALVES\.find/, 'a Motorized one by its name');
+  assert.match(src, /\(cur \|\| 'none'\) === k \? \{ selected: true \}/);
+  console.log('setup interview: Manual Valves rows by name ok'); }
