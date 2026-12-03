@@ -62,7 +62,7 @@ wgt_SW_Advance_BH.visible = false
 [SectionBrew102]
 step 1.00002 "SectionBrew102"
 gblV_Brew_Status = 102
-vSMsg = "Fill the HLT with the strike and sparge water. Enter the strike volume on the Reporting Tab."
+vSMsg = "Fill the HLT with the strike and sparge water: " + skn_rcp_Strike_Volume + " " + skn_rcp_Volume_Units + " strike + " + skn_rcp_Sparge_Volume + " " + skn_rcp_Volume_Units + " sparge. Enter the strike volume on the Reporting Tab."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
@@ -120,7 +120,7 @@ BM_22_DO@Pump_Pump_BH = true
 [SectionBrew106]
 step 1.00004 "SectionBrew106"
 gblV_Brew_Status = 106
-vSMsg = "Moving strike water. Click when the strike volume is in the mash tun."
+vSMsg = "Moving strike water. Click when " + skn_rcp_Strike_Volume + " " + skn_rcp_Volume_Units + " is in the mash tun."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
@@ -392,7 +392,7 @@ BM_22_DO@Pump_Pump_BH = true
 [SectionBrew304]
 step 1.00015 "SectionBrew304"
 gblV_Brew_Status = 304
-vSMsg = "Sparge water (" + HLT_Vessel.BM1w1_1_HLT_BH + " " + skn_rcp_Temp_Units + ") into the mash tun. Click when the sparge volume is in, then stir."
+vSMsg = "Sparge water, " + skn_rcp_Sparge_Volume + " " + skn_rcp_Volume_Units + " (" + HLT_Vessel.BM1w1_1_HLT_BH + " " + skn_rcp_Temp_Units + "), into the mash tun. Click when it is in, then stir."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
@@ -467,7 +467,7 @@ sleep 1000
 [SectionBrew310]
 step 1.00018 "SectionBrew310"
 gblV_Brew_Status = 310
-vSMsg = "Enter the pre-boil volume and gravity on the Reporting Tab."
+vSMsg = "Pre-boil should be " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + ". Enter the pre-boil volume and gravity on the Reporting Tab."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
