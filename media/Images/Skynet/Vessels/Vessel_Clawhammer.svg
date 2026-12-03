@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 420">
+  <!-- Skynet electric Brew in a Bag kettle with its own control box (Clawhammer style): a plain stainless kettle with a lid and two handles,
+       a ball valve low on the front, a thermowell above it, and the control box beside it on the right with its cord. No text or logo. -->
+  <path d="M24 50 Q120 22 216 50 Z" fill="#c4c4c4" stroke="#111" stroke-width="3"/>
+  <rect x="18" y="50" width="204" height="12" rx="5" fill="#808080" stroke="#111" stroke-width="3"/>
+  <rect x="24" y="62" width="192" height="340" rx="8" fill="#9a9a9a" stroke="#111" stroke-width="3"/>
+  <rect x="4" y="96" width="20" height="10" rx="4" fill="#2b2d30"/>
+  <rect x="216" y="96" width="20" height="10" rx="4" fill="#2b2d30"/>
+  <circle cx="120" cy="250" r="8" fill="#c4c7cb" stroke="#111" stroke-width="2"/>
+  <circle cx="120" cy="350" r="11" fill="#c4c7cb" stroke="#111" stroke-width="2"/>
+  <rect x="112" y="320" width="16" height="22" rx="3" fill="#e02020"/>
+  <path d="M216 360 Q246 360 252 320 V300" fill="none" stroke="#2b2d30" stroke-width="5"/>
+  <rect x="246" y="180" width="86" height="120" rx="8" fill="#2b2d30" stroke="#111" stroke-width="3"/>
+  <rect x="258" y="196" width="62" height="28" rx="3" fill="#3ec46d"/>
+  <circle cx="272" cy="254" r="8" fill="#c4c4c4"/>
+  <circle cx="306" cy="254" r="8" fill="#e02020"/>
+</svg>
