@@ -14,6 +14,7 @@
 step 1.00000 "Start"
 new string vSMsg
 new string vSHops
+new string vSYeast
 new value vVScale
 new value vVLeft
 new time vT_Step
@@ -692,8 +693,33 @@ wait gblV_Brew_Status == 605
 wgt_SW_Advance_BH.visible = false
 send_db "wgt_VAL_Original~gravity_RE"
 send_db "wgt_VAL_Into~fermenter_RE"
+//Pitch the yeast (all grain brew day check, OakBarn Brewery 2026-12-03, finding 4): every yeast of the Recipe, at the pitch temperature
+[SectionBrew610]
+step 1.00027 "SectionBrew610"
+gblV_Brew_Status = 610
+vSYeast = skn_rcp_Yeast_Name
+if skn_rcp_Yeast_Count >= 2
+	vSYeast = vSYeast + ", " + skn_rcp_Yeast_2_Name
+endif
+if skn_rcp_Yeast_Count >= 3
+	vSYeast = vSYeast + ", " + skn_rcp_Yeast_3_Name
+endif
+if skn_rcp_Yeast_Count == 0
+	vSYeast = "the yeast"
+endif
+vSMsg = "Aerate the wort, then pitch the yeast: " + vSYeast + ". Pitch at " + skn_rcp_Ferment_Temp + " " + skn_rcp_Temp_Units + "."
+stop "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.countdown = false
+wgt_TMR_Step~timer_BH = 00:00:00
+start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.label = "Pitching the Yeast"
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "Yeast Pitched?"
+wgt_SW_Advance_BH.visible = true
+wait gblV_Brew_Status == 611
+wgt_SW_Advance_BH.visible = false
 [SectionBrew700]
-step 1.00027 "SectionBrew700"
+step 1.00028 "SectionBrew700"
 gblV_Brew_Status = 700
 vSMsg = "Clean up: add PBW to the kettle and recirculate it through the pump, valves and mash tun."
 stop "wgt_TMR_Step~timer_BH"
@@ -707,7 +733,7 @@ wgt_SW_Advance_BH.visible = true
 wait gblV_Brew_Status == 701
 wgt_SW_Advance_BH.visible = false
 [SectionBrew702]
-step 1.00028 "SectionBrew702"
+step 1.00029 "SectionBrew702"
 gblV_Brew_Status = 702
 vSMsg = "Drain and rinse with clean water."
 stop "wgt_TMR_Step~timer_BH"

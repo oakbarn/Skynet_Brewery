@@ -149,10 +149,10 @@ const fast = store => {   // short recipe (the Skynet Recipe, read as skn_rcp_ v
 };
 for (const id of ['three-vessel-one-pump']) {
   const r = await brewDay(id, fast);
-  for (const st of [100, 150, 400, 500, 600, 700, 999]) assert.ok(r.seen.includes(st), `${id}: never reached step ${st} (${r.seen})`);
+  for (const st of [100, 150, 400, 500, 600, 610, 700, 999]) assert.ok(r.seen.includes(st), `${id}: never reached step ${st} (${r.seen})`);
   // the Step timer says what the brew is doing (OakBarn Brewery, 2026-11-25: "Change the label of the Step time to say what it is doing
   // i.e. Transferring 1st Run"); the Schema keeps its own Label
-  for (const l of ['Transferring Strike Water', 'Mashing Step 1', 'Transferring 1st Run', 'Transferring 2nd Run', 'Boiling', 'Transferring to the Fermenter']) assert.ok(r.labels.includes(l), `${id}: Step timer never said "${l}" (${r.labels})`);
+  for (const l of ['Transferring Strike Water', 'Mashing Step 1', 'Transferring 1st Run', 'Transferring 2nd Run', 'Boiling', 'Transferring to the Fermenter', 'Pitching the Yeast']) assert.ok(r.labels.includes(l), `${id}: Step timer never said "${l}" (${r.labels})`);
   // Skynet's hop alerts followed the sped-up boil timer: a drop for each boil hop and the Whirlpool, in order
   const drops = r.alerts.filter(a => a.kind === 'drop').map(a => a.text).join(' | ');
   for (const h of ['Centennial', 'Citra', 'Mosaic', 'Amarillo']) assert.match(drops, new RegExp(h), `${id}: no drop alert for ${h} (${drops})`);
