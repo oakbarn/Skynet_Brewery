@@ -412,10 +412,8 @@ export const AIO_GRAPHICS = AIO_PICKS.filter(([k]) => AIO_PICS[k]);
 export const AIO_SIZES = { brewzilla: [['bz35', 35, 31.8], ['bz65', 65, 40.6], ['bz100', 100, 52]],
   grainfather: [['gf30', 30, 29.5], ['gf40', 40, 43], ['gf70', 70, 43]],
   digiboil: [['db35', 35, 31], ['db65', 65, 42]] };
-export const AIO_SIZE_NAMES = { gf30: 'G30', gf40: 'G40', gf70: 'G70' };
-// the Volume list of a Graphic, in the Units: [key, words] ('' first: not picked)
-export const aioVolumes = (g, units) => [['', '(choose)'], ...(AIO_SIZES[g] || []).map(([k, l]) => { const gal = Math.round(l / 3.78541 * 10) / 10;
-  return [k, `${AIO_SIZE_NAMES[k] ? AIO_SIZE_NAMES[k] + ': ' : ''}${units === 'Metric' ? `${l} L` : `${gal} gal (${l} L)`}`]; })];
+// the Volume list of a Graphic: [key, the size it is sold as] ('' first: not picked); Calc Vol beside it shows it in the Units
+export const aioVolumes = g => [['', '(choose)'], ...(AIO_SIZES[g] || []).map(([k, l]) => [k, g === 'grainfather' ? `G${l}` : `${l} L`])];
 // a size's Height and Diameter, in the Units (inches or cm, one decimal); null for an unknown key
 export function aioSizeOf(k, units) {
   const r = Object.values(AIO_SIZES).flat().find(([x]) => x === k); if (!r) return null;
@@ -469,6 +467,8 @@ export const processNamesOf = (w, a, v) => (w.aio ? (a?.[v + 'Skynet'] === false
 // Enter on any other Vessel"): the names the vessels before v use; a vessel not set by hand starts on the first one free
 export function processTakenBefore(a, v) {
   const t = new Set(), n = /^v\d+$/.test(v) ? +v.slice(1) : 0;
+  // a name picked by hand on a vessel after it is taken too
+  for (let u = n + 1; n && u <= vesselCountOf(a?.vesselCount); u++) { const bx = vesselBoxClean(a?.[`v${u}Box`]) || {}; for (const f of ['process', 'processMash', 'processHlt']) if (bx[f]) t.add(bx[f]); }
   for (let u = 1; u < n; u++) { const k = 'v' + u, w = interviewPot(a, k, true, t); for (const x of processNamesOf(w, a, k)) t.add(x); }
   return t;
 }

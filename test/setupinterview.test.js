@@ -1124,9 +1124,9 @@ console.log('setup interview: size boxes and Click to proceed ok');
 
 // an All in One's Volume fills in Height and Diameter, and one Process name, one vessel (OakBarn Brewery, 2026-12-03, his 4.5 picture)
 { const { aioVolumes, aioSizeOf, interviewPot, processTakenBy, sizeVolume } = await import('../public/setupinterview.js');
-  assert.deepEqual(aioVolumes('brewzilla', 'Metric').map(([k]) => k), ['', 'bz35', 'bz65', 'bz100']);
-  assert.deepEqual(aioVolumes('grainfather', 'US').map(([, t]) => t).slice(1), ['G30: 7.9 gal (30 L)', 'G40: 10.6 gal (40 L)', 'G70: 18.5 gal (70 L)']);
-  assert.deepEqual(aioVolumes('digiboil', 'Metric').length, 3);
+  assert.deepEqual(aioVolumes('brewzilla').map(([k]) => k), ['', 'bz35', 'bz65', 'bz100']);
+  assert.deepEqual(aioVolumes('grainfather').map(([, t]) => t).slice(1), ['G30', 'G40', 'G70']);
+  assert.deepEqual(aioVolumes('digiboil').map(([, t]) => t), ['(choose)', '35 L', '65 L']);
   const m = aioSizeOf('bz65', 'Metric'); assert.equal(m.diameter, 40.6); assert.ok(Math.abs(m.vheight - 50.2) < 0.05, String(m.vheight));
   for (const [k, l] of [['bz35', 35], ['bz65', 65], ['gf70', 70], ['db35', 35]]) { const s = aioSizeOf(k, 'US'), c = sizeVolume(s, 'US');
     assert.ok(Math.abs(c * 3.78541 - l) / l < 0.02 || Math.abs(c - l) / l < 0.02, `${k}: ${c}`); }      // the rated size, as Skynet works it out
@@ -1140,6 +1140,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   // picked by hand on a later vessel: ⛔ on the earlier one too; the earlier one not set by hand keeps its own
   const b = { ...a, v3Box: { process: 'skn_Boil_Temp_1' } };
   assert.equal(processTakenBy(b, 'v1').get('skn_Boil_Temp_1'), 3);
+  assert.equal(interviewPot({ ...a, v2Box: { process: 'skn_Boil_Temp_1' } }, 'v1').process, 'skn_Boil_Temp_2', 'v1 not set by hand moves off a name v2 picked');
   // Skynet Control? unticked: an All in One uses no names
   assert.deepEqual([...processTakenBy({ ...a, v3Skynet: false }, 'v3').keys()], ['skn_Boil_Temp_1', 'skn_Boil_Temp_2']);
   assert.deepEqual([...processTakenBy({ ...b, v3Skynet: false }, 'v1').keys()], []);
