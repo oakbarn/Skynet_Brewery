@@ -679,7 +679,7 @@ sleep 1000
 [SectionBrew604]
 step 1.00026 "SectionBrew604"
 gblV_Brew_Status = 604
-vSMsg = "Close the Tap water tap. Enter the Original Gravity and the volume in the fermenter on the Reporting Tab."
+vSMsg = "Close the Tap water tap. Take a sample for the OG, then enter the Original Gravity and the volume in the fermenter on the Reporting Tab."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
@@ -693,9 +693,24 @@ wait gblV_Brew_Status == 605
 wgt_SW_Advance_BH.visible = false
 send_db "wgt_VAL_Original~gravity_RE"
 send_db "wgt_VAL_Into~fermenter_RE"
-//Pitch the yeast (all grain brew day check, OakBarn Brewery 2026-12-03, finding 4): every yeast of the Recipe, at the pitch temperature
+//Aerate, then Pitch the yeast (all grain brew day check, OakBarn Brewery 2026-12-03, finding 4: "step Take sample for OG, Aerate Step, then
+//the Pitch Step"): every yeast of the Recipe, at the pitch temperature
+[SectionBrew608]
+step 1.00027 "SectionBrew608"
+gblV_Brew_Status = 608
+vSMsg = "Aerate the wort in the fermenter."
+stop "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.countdown = false
+wgt_TMR_Step~timer_BH = 00:00:00
+start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.label = "Aerating"
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "Wort Aerated?"
+wgt_SW_Advance_BH.visible = true
+wait gblV_Brew_Status == 609
+wgt_SW_Advance_BH.visible = false
 [SectionBrew610]
-step 1.00027 "SectionBrew610"
+step 1.00028 "SectionBrew610"
 gblV_Brew_Status = 610
 vSYeast = skn_rcp_Yeast_Name
 if skn_rcp_Yeast_Count >= 2
@@ -707,7 +722,7 @@ endif
 if skn_rcp_Yeast_Count == 0
 	vSYeast = "the yeast"
 endif
-vSMsg = "Aerate the wort, then pitch the yeast: " + vSYeast + ". Pitch at " + skn_rcp_Ferment_Temp + " " + skn_rcp_Temp_Units + "."
+vSMsg = "Pitch the yeast: " + vSYeast + ". Pitch at " + skn_rcp_Ferment_Temp + " " + skn_rcp_Temp_Units + "."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
@@ -719,7 +734,7 @@ wgt_SW_Advance_BH.visible = true
 wait gblV_Brew_Status == 611
 wgt_SW_Advance_BH.visible = false
 [SectionBrew700]
-step 1.00028 "SectionBrew700"
+step 1.00029 "SectionBrew700"
 gblV_Brew_Status = 700
 vSMsg = "Clean up: add PBW to the kettle and recirculate it through the pump, valves and mash tun."
 stop "wgt_TMR_Step~timer_BH"
@@ -733,7 +748,7 @@ wgt_SW_Advance_BH.visible = true
 wait gblV_Brew_Status == 701
 wgt_SW_Advance_BH.visible = false
 [SectionBrew702]
-step 1.00029 "SectionBrew702"
+step 1.00030 "SectionBrew702"
 gblV_Brew_Status = 702
 vSMsg = "Drain and rinse with clean water."
 stop "wgt_TMR_Step~timer_BH"
