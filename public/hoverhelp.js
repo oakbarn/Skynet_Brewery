@@ -96,7 +96,8 @@ export function boxOfName(el) {
   if (next.matches?.(GREY_FIELD)) return next;
   return /^(DIV|SPAN)$/.test(next.tagName) && !el.classList?.contains('pairLbl') ? next.querySelector?.(GREY_FIELD) || null : null;
 }
-export const greyedName = el => !!el && (el.matches?.('label, .tipLbl, .pairLbl') ?? false) && isGreyBox(boxOfName(el));
+// tipAlways: a name that shows its help even when its box is greyed (the Setup Interview's pump box, whose ⛔ boxes are set later)
+export const greyedName = el => !!el && (el.matches?.('label, .tipLbl, .pairLbl') ?? false) && !el.matches('.tipAlways') && isGreyBox(boxOfName(el));
 
 // a balloon's words as page parts: ⟦ ⟧ marks a part in red (the Label part of a Suggested Name, OakBarn Brewery, 2026-11-09), and the
 // ⬢ and ⬆ show red, as the buttons do

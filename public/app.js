@@ -35,7 +35,7 @@ import { CAL_KINDS, CAL_TYPES, calSummary, pairsFrom, pairsText, pwmVolts } from
 import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, cloneName, cloneNumber, widgetTypeId, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe } from './recipeinterview.js';
-import { PELTIER_DB_POP, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMP_COVER_PICKS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, vesselCountOf, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf } from './setupinterview.js';
+import { PELTIER_DB_POP, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMP_COVER_PICKS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, vesselCountOf, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -9529,6 +9529,16 @@ function defVesselGrids(body, units) {
 }
 // a drop down that belongs to the one ticked choice sits under that Tick Box, its words to its left (OakBarn Brewery, 2026-12-02, his 4.2
 // picture: "Have the DDLB under what it belongs to on all Dialogs when there is only one choice at a time"). Too narrow a page: at the left
+// the pictures of the pumps of one Pump Type, in a pop-up: a click picks one and closes it (the Setup Interview's Pump Type page)
+function pumpPicPop(list, cur, done) {
+  const d = h('dialog', { class: 'miniDlg setupPumpPop', 'data-nomenu': '' }), end = () => { d.close(); d.remove(); };
+  d.append(h('div', { class: 'bar' }, h('b', {}, 'Choose the pump'), h('span', { class: 'spacer' }), h('button', { type: 'button', class: 'boxX', title: 'Close', 'aria-label': 'Close', onclick: end }, '✕')),
+    h('p', { class: 'muted' }, 'Click the picture of your pump.'),
+    h('div', { class: 'setupPots' }, ...list.map(([t, k]) => h('button', { type: 'button', class: 'setupPot' + (cur === k ? ' cur' : ''), onclick: () => { end(); done(k); } },
+      PUMP_PICS[k] ? h('img', { src: media(PUMP_PICS[k]), alt: t, style: 'height:120px;width:auto' }) : '', h('b', {}, t)))));
+  d.addEventListener('cancel', ev => { ev.preventDefault(); end(); });
+  document.body.append(d); d.showModal();
+}
 function underTick(p) {
   const place = () => { if (!p.isConnected) { removeEventListener('resize', place); return; } const t = p.closest('.setupDlg, .dlgBody, body')?.querySelector('.setupTicks .setupTick input:checked'), sel = p.querySelector('select, input');
     p.style.width = ''; if (!t || !sel) return;
@@ -16196,7 +16206,7 @@ const DB_TIPS = {
     + '• Off: nobody (to start).\n'
     + '• Read Only: they can read it.\n'
     + '• Read & Control: they can also change it, for example turn a pump On. Give Read & Control only to what you want controlled from outside Skynet.',
-  apiName: 'The words you say for this item in a Voice Command, for example HLT Heater. Voice Commands are easiest through Home Assistant: it links Skynet to Alexa, Google Home and Apple Home (Siri). The .API above must be On for a Voice Command: Read Only to ask about it, Read & Control to also turn it On or Off. It must be Unique in the Schema. Blank: no Voice Command can be used for it.\n\nSay only its name: Home Assistant knows what kind of item it is and uses its main value, the same as a Process does. A Temperature Probe: its temperature (What is the Brew Kettle temperature?). A valve or pump: On or Off (Turn on Brew Kettle Pump).',
+  apiName: 'The words you say for this item in a Voice Command, for example HLT Heater. Voice Commands are easiest through Home Assistant: it links Skynet to Alexa, Google Home and Apple Home (Siri). The .API above must be On for a Voice Command: Read Only to ask about it, Read & Control to also turn it On or Off. It must be Unique in the Schema. Blank: no Voice Command can be used for it.\n\nSay only its name: Home Assistant knows what kind of item it is and uses its main value, the same as a Process does. A Temperature Probe: its temperature (What is the Brew Kettle temperature?). A valve or pump: On or Off (Turn on Brew Kettle Pump).\n\nThe usual Home Assistant commands (say the Voice Command where it says Name):\nTurn on Name / Turn off Name: a pump, heater or valve.\nOpen Name / Close Name: a valve.\nIs Name on? / Is Name off?\nWhat is the Name temperature?\nWhat is Name? (its value now)\nSet Name to 50 percent: a Proportional Pump\'s speed.',
   kept: 'Each reading is kept with its time and the item\'s hidden key, so a reading still belongs to it after its name changes. In a Process, send_db Name sends it now (always, even when Off or in a stopped Group); send_db_group Group_Name sends every item of that Group now, once.',
 };
 function dbFields(it) {
@@ -17578,7 +17588,7 @@ async function setupInterview({ first = false } = {}) {
           return [h('ul', { class: 'setupBranch' }, ...of(1)), h('p', { class: 'setupBranchIf' }, 'If more than 1 vessel was entered'), h('ul', { class: 'setupBranch' }, ...of(2)),
             h('p', { class: 'setupBranchIf' }, 'If more than 2 vessels were entered'), h('ul', { class: 'setupBranch' }, ...of(3).slice(0, 2), h('li', {}, '… and so on.'))]; };
         if (joined) body.append(h('p', { class: 'setupAsk' }, askOf(joined, a)), h('p', { class: 'muted' }, joined.why),
-          ...(its.every(x => x === q || x === pq) ? [] : [h('p', {}, 'It asks:'), ...(joined.id === '_brewery' ? breweryAsks() : [h('ul', { class: 'setupBranch' }, ...its.map(x => h('li', {}, askOf(x, a))))])]));
+          ...(its.every(x => x === q || x === pq) ? [] : [h('p', {}, 'It asks:'), ...(joined.id === '_brewery' ? breweryAsks() : [h('ul', { class: 'setupBranch' }, ...its.filter(x => !its.some(y => y.pair === x.id)).map(x => h('li', {}, askOf(x, a))))])]));
         if (q.note) body.append(h('p', { class: 'setupWarn' }, '⚠ ' + q.note));
         // the words before the question (q.lead, his pictures), then a bigger heading over the question (q.head)
         if (q.lead) body.append(...q.lead.map(t => h('p', { class: 'setupWelcomeText' + (q.bigLead ? ' setupLeadBig' : '') }, t)));
@@ -17652,13 +17662,23 @@ async function setupInterview({ first = false } = {}) {
                 onchange: e => { a[ck] = e.target.value; draw(); } }, h('option', { value: '' }, 'Choose'), ...VALVE_CONNS.map(([k, w]) => h('option', { value: k, ...(a[ck] === k ? { selected: true } : {}) }, w)));
               queueMicrotask(() => { if (sel.isConnected && document.activeElement !== sel && !document.activeElement?.closest?.('.setupConnRow')) sel.focus(); });
               return h('div', {}, underTick(h('p', { class: 'setupPlace setupConnRow setupUnder' }, h('label', {}, h('b', {}, 'Connection to Manifold '), sel))), q.after ? h('p', { class: 'setupAfter' }, q.after) : ''); })() : '',
+            // the Pump drop down under the Pump Type Tick Boxes: only the pumps of the Pump Type ticked; it starts on Default settings' Pump
+            // (OakBarn Brewery, 2026-12-02, his 5.2 picture: "all Pump Pages set from Defaults Settings but user may change")
+            q.model ? (() => { const mk = `p${q.model}Model`, list = pumpModelsOf(pumpTypeOf(a, q.model));
+              if (a[mk] && !list.some(([, k]) => k === a[mk])) a[mk] = '';
+              // the pictures (what was page 5.3) pop up from the button beside the box (OakBarn Brewery, 2026-12-02: "5.3 becomes the
+              // selection from the red octagon on 5.2 and other Pump Dialogs")
+              const pick = () => pumpPicPop(list, a[mk], k => { a[mk] = k; ticked.set(mk, k); skipped.delete(mk); persist(); draw(); });
+              return h('p', { class: 'setupPlace setupPumpPick' }, h('b', {}, 'Pump '),
+                h('input', { type: 'text', readonly: true, class: 'setupPumpName', style: 'width:16em;cursor:pointer', value: list.find(([, k]) => k === a[mk])?.[0] || '(not set)', title: 'The pump that matches this one. Click to choose it from the pictures.', onclick: pick }), ' ',
+                h('button', { type: 'button', class: 'setupPumpPicBtn', title: 'Choose the pump from the pictures of the Pump Type ticked', onclick: pick }, '🖼 Choose')); })() : '',
             // words under the Tick Boxes for one answer (the Raspberry Pi Brain: a Hydrometer can connect to it, OakBarn Brewery, 2026-11-30)
             q.onPick?.[on] ? h('p', { class: 'setupAfter' }, q.onPick[on]) : '',
             // a size beside the Tick Boxes (a fermentor's, OakBarn Brewery, 2026-11-30: "add Gallons Size field on same screen")
             q.vol ? h('p', { class: 'setupPlace' }, h('label', {}, h('b', {}, 'Size: '), h('input', { type: 'number', min: 0, step: 'any', inputmode: 'decimal', style: 'width:7em', title: 'How much this fermentor holds',
               value: a[q.vol] ?? '', oninput: e => { a[q.vol] = e.target.value; a[q.vol + 'L'] = volLiters(e.target.value, a.units); } }), ' ', a.units === 'Metric' ? 'liters' : 'gallons')) : '',
-            // not a must one: Skip keeps Skynet's own answer, said here
-            !q.must && q.start && !q.noSkipLine ? h('p', { class: 'muted' }, `Skip keeps Skynet's answer: ${answerWords(q, q.start(ctx, a), ctx, a) || '(none)'}.`) : '',
+            // no "Skip keeps Skynet's answer" line on any page (OakBarn Brewery, 2026-12-02, his 6.1 picture: "TMI KISS and there is no None
+            // regardless!"; also crossed out on 4.3)
             h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', (tickedOf(q) == null && !q.nextBlank) || connMissing(q) ? noNext()
               : h('span', { class: 'setupNextAt' }, q.id === 'units' ? h('div', { class: 'setupHint setupHintNext', 'aria-hidden': 'true' }, 'Click Next', h('span', { class: 'setupHintArrow' }, '⬇')) : '', h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶'))));
         } else if (q.kind === 'potpick') {
@@ -17674,19 +17694,23 @@ async function setupInterview({ first = false } = {}) {
           // the pump's box, laid out as Add Pump on the Build Tab (OakBarn Brewery, 2026-11-30, his picture): the same fields; the Interface,
           // Port, Tab, Name, X, Y, Width and Height show ⛔ (set on the Interface step's ⚙ Set, once the Interface is set up)
           const n = q.pump, e = ivPumpStart(a, n), work = { ...e, hideName: e.hideName ?? true }, x = {};
-          const off = (k, t, more = {}) => [k, t, 'text', null, false, false, { disabled: true, tip: 'Set on the Interface step, once your Interface is set up.', ...more }];
+          // each ⛔ box's name has its own Hover Help, then where it is set (OakBarn Brewery, 2026-12-02, his 5.3 picture: "Hover Help Missing
+          // on many field labels")
+          const later = ' Set on the Interface step, once your Interface is set up.', ofE = { ...e, type: 'pump' };
+          const off = (k, t, more = {}) => [k, t, 'text', null, false, false, { disabled: true, ...more, tip: (more.tip ? more.tip + '\n\n' : '') + later.trim() }];
           // its Voice Command, with the tick that makes it the Label (OakBarn Brewery, 2026-11-30, his picture: "Missing Voice Command")
           const fields = [['label', '1. Label', 'text', null, false, false, { tip: DEVICE_TIPS.label }], ['hideName', 'Label Visible', 'show', null, false, false, { tip: LABEL_VISIBLE_PUMP_TIP, with: apiSameField() }],
             ['apiName', 'Voice Command', 'text', null, false, false, { tip: DB_TIPS.apiName }],
-            off('_ivDev', '2. Interface', { with: off('_ivPort', 'Available Ports') }), off('_ivTab', '3. Tab'), off('_ivName', '4. Name'),
+            off('_ivDev', '2. Interface', { tip: ifaceTip(ofE), with: off('_ivPort', 'Available Ports', { tip: portTip(ofE) }) }), off('_ivTab', '3. Tab', { tip: tabTip(ofE) }), off('_ivName', '4. Name', { tip: nameTip(ofE) }),
             // no Pump Profile pick: the Default Pump Profile (OakBarn Brewery, 2026-11-30: "Get Rid of the Pump Profile everywhere")
             ...PUMP_GRAPHIC_FIELDS(e, x), ...PUMP_COVER_TOGGLE({ ...e, cover: e.cover || 'None' }, x), ...PUMP_OVERLAY(e, x), ...PUMP_TYPE_FIELDS(e, x, true),
-            off('_ivX', 'X (Horizontal)', { pairCls: 'xywh', with: [off('_ivY', 'Y (Vertical)'), off('_ivW', 'Width'), off('_ivH', 'Height')] }),
+            off('_ivX', 'X (Horizontal)', { tip: DEVICE_TIPS.xy, pairCls: 'xywh', with: [off('_ivY', 'Y (Vertical)', { tip: DEVICE_TIPS.xy }), off('_ivW', 'Width', { tip: DEVICE_TIPS.size }), off('_ivH', 'Height', { tip: DEVICE_TIPS.size })] }),
             ['typeCode', 'Device Type', 'ro', shownType({ ...e, typeCode: drillCode(e) }), false, false, { tip: devTypeTip({ ...e, typeCode: drillCode(e) }) }]];
           work.apiName ??= ''; apiSameStart(work);
           const box = h('div', { class: 'ivDevBody' }), keep = () => { apiSameSync(box); const w = { ...work }; try { readFields(w, box); } catch { } a[q.id] = pumpBoxClean(w); };
           body.append(box);
           bindForm(box, fields, work); apiSameSync(box);
+          for (const l of box.querySelectorAll('label, .tipLbl, .pairLbl')) l.classList.add('tipAlways');      // a ⛔ box's name shows its help too
           box.addEventListener('input', keep); box.addEventListener('change', keep);
           keep();
           body.append(h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶')));
@@ -17739,7 +17763,7 @@ async function setupInterview({ first = false } = {}) {
         } else if (q.kind === 'branch') {
           // the branch's first page: what it asks
           const its = qs.filter(x => x.step === q.step && x.kind !== 'branch');
-          body.append(h('p', {}, 'It asks:'), h('ul', { class: 'setupBranch' }, ...its.map(x => h('li', {}, askOf(x, a)))));
+          body.append(h('p', {}, 'It asks:'), h('ul', { class: 'setupBranch' }, ...its.filter(x => !its.some(y => y.pair === x.id)).map(x => h('li', {}, askOf(x, a)))));
         } else if (q.kind === 'pick' && !asDropdown(ch)) {
           // 6 or fewer: one click picks it and goes on (Rule 2.6, Rule 2.44)
           body.append(h('div', { class: 'setupPicks' }, ...ch.map(([k, t, tip]) => h('button', { type: 'button', class: 'setupPick' + (String(a[q.id]) === String(k) ? ' cur' : ''), title: tip || '',

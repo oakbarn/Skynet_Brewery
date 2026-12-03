@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { sizeVolume, sizeSafe, sizeIn, sizeClean, sizeFieldsOf, breweryBuildOf, headOf, ONE_VESSEL_HEATS, VESSEL_HEATS, addsNote, brewerLevelOf, vesselAnswersOf, VESSEL_KEYS, VESSELS_3UP, joinedBranch, numTyped, shownQuestions as shownQs, PARTS_ASKED, PARTS_INTRO, interviewPot as ivPot } from '../public/setupinterview.js';
-import { answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG } from '../public/setupinterview.js';
+import { pairedRow, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG } from '../public/setupinterview.js';
 import { SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, startAnswers, answerWords, answerError, setupSave, asDropdown, choicesOf, asTicks, tickChoices } from '../public/setupinterview.js';
 
 const ctx = (more = {}) => ({ defaults: {}, boil: null, patron: false, helpLang: null, brewerTypes: [['cankit', 'Extract Can Kit'], ['allgrain', 'All Grain'], ['allgrainmill', 'All Grain (own Grain Mill)']], brewerTypeDefault: 'allgrain',
@@ -35,7 +35,7 @@ assert.equal(SETUP_WELCOME.paras.length, 2);
 assert.doesNotMatch(JSON.stringify(SETUP_WELCOME), /scrren|controoled|breower|intreview|amswered/);
 // ids are unique, every row has what the screen needs
 assert.equal(new Set(SETUP_QUESTIONS.map(q => q.id)).size, SETUP_QUESTIONS.length);
-for (const q of SETUP_QUESTIONS) { assert.ok(SETUP_STEPS.includes(q.step) && q.ask && (q.why || q.lead) && q.kind && (q.kind === 'branch' || q.kind === 'info' || q.kind === 'iplayout' || q.kind === 'potlook' || typeof q.start === 'function') && q.save, q.id); }
+for (const q of SETUP_QUESTIONS) { assert.ok(SETUP_STEPS.includes(q.step) && q.ask && (q.why || q.lead || q.noWhy) && q.kind && (q.kind === 'branch' || q.kind === 'info' || q.kind === 'iplayout' || q.kind === 'potlook' || typeof q.start === 'function') && q.save, q.id); }
 
 // Brewer Type (2026-11-27): one screen, four Tick Boxes in Fritz's words, no follow-up question
 const bt = SETUP_QUESTIONS.find(q => q.id === 'brewerType');
@@ -842,8 +842,20 @@ console.log('setup interview: size boxes and Click to proceed ok');
 
 // 2026-11-30 (his picture with the line crossed out): no "Skip keeps Skynet's answer" line under the heat Tick Boxes
 { assert.ok(SETUP_QUESTIONS.filter(q => /Heat$/.test(q.id)).every(q => q.noSkipLine), 'every How is it heated page');
-  assert.match(fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), /!q\.must && q\.start && !q\.noSkipLine \?/);
+  // 2026-12-02 (his 6.1 picture: "TMI KISS and there is no None regardless!"): no such line on any page
+  assert.doesNotMatch(fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), /`Skip keeps Skynet's answer:/);
   console.log('setup interview: no Skip line on the heat pages ok'); }
+// the Pump on the Pump Type page (2026-12-02, his 5.2 picture; "5.3 becomes the selection from the red octagon"): the Pump Type pairs its
+// Pump (no page of its own), whose pictures pop up from 🖼 Choose; the pump box has no words under its heading
+{ const t = SETUP_QUESTIONS.find(q => q.id === 'p1Type'), b = SETUP_QUESTIONS.find(q => q.id === 'p1Box');
+  assert.equal(t.pair, 'p1Model'); assert.equal(t.model, 1); assert.ok(!b.why, 'no words under the pump box heading');
+  const qs = SETUP_QUESTIONS.filter(q => /^p1(Type|Model|Box)$/.test(q.id)); assert.equal(pairedRow(qs, 1)?.id, 'p1Type', 'the Pump has no page of its own');
+  const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(src, /function pumpPicPop\(/); assert.match(src, /'🖼 Choose'/);
+  // the ⛔ boxes' names still show their Hover Help
+  assert.match(src, /l\.classList\.add\('tipAlways'\)/); assert.match(fs.readFileSync(new URL('../public/hoverhelp.js', import.meta.url), 'utf8'), /!el\.matches\('\.tipAlways'\)/);
+  assert.match(src, /Turn on Name \/ Turn off Name/, 'Voice Command help lists the usual Home Assistant commands');
+  console.log('setup interview: Pump on the Pump Type page ok'); }
 // a fermentor's size on its cooled page (2026-11-30: "add Gallons Size field on same screen"): typed in the Units, kept in liters
 { const m = await import('../public/setupinterview.js');
   const q = m.SETUP_QUESTIONS.find(x => x.id === 'f1Cool'); assert.equal(q.vol, 'f1Size');

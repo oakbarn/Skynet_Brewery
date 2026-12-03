@@ -641,7 +641,9 @@ export const pumpBoxOf = (a, n) => a?.[`p${n}Box`] && typeof a[`p${n}Box`] === '
 export const pumpCoverOf = (a, n) => hasCover(ivPumpModel(a, n)) ? pumpBoxOf(a, n).cover || 'None' : 'None';
 export const pumpTypeOf = (a, n) => PUMP_TYPES.some(([k]) => k === a?.[`p${n}Type`]) ? a[`p${n}Type`] : 'onoff';
 export const PUMP_ROWS = PUMP_NUMS.flatMap(n => { const when = { pumpTotal: pumpsUpTo(n) }, head = a => `Pump ${n} of ${pumpTotalOf(a?.pumpTotal) ?? n}`;
-  return [{ id: `p${n}Type`, step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head, tickSlots: PUMP_TYPE_SLOTS, noSkipLine: true,
+  // pair: the Pump is a drop down on the Pump Type page, under the Tick Boxes, not a page of pictures (OakBarn Brewery, 2026-12-02, his
+  // 5.2 picture); both start from Default settings, and the user may change them
+  return [{ id: `p${n}Type`, step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head, tickSlots: PUMP_TYPE_SLOTS, noSkipLine: true, pair: `p${n}Model`, model: n,
       ask: 'Pump Type:', why: 'Tick the kind of pump. Skynet: Skynet turns it on and off from a Port. Manual: you switch it by hand.',
       // a new pump starts on Default settings' Pump Type (OakBarn Brewery, 2026-12-02)
       choices: PUMP_TYPES, start: ctx => [ctx.defaults?.[`p${n}Type`], ctx.defaults?.pumpType].find(t => PUMP_TYPES.some(([k]) => k === t)) || 'onoff' },
@@ -654,7 +656,9 @@ export const PUMP_ROWS = PUMP_NUMS.flatMap(n => { const when = { pumpTotal: pump
     // existing Build Tab One"): its Cover, Toggle, Overlay, Orientation, Hose or Pipe, Fittings ... are set here; the Interface, Port, Tab,
     // Name, X, Y, Width and Height show ⛔, set once its Interface is set up (⚙ Set on the Interface step)
     { id: `p${n}Box`, step: 'Manifold', kind: 'pumpbox', pump: n, save: 'defaults', ifSet: true, when, head: a => `${head(a)}: ${pumpWordsOf(a, n)}`,
-      ask: 'Set it up as on the Build Tab:', why: 'The same box as Add Pump on the Build Tab. Interface, Port, Tab, Name and where it goes (⛔) are set on the Interface step.',
+      // no words under it (OakBarn Brewery, 2026-12-02, his 5.3 picture: "TMI KISS JUST CONFUSE a NEW User. The User has never seen or used
+      // the Build Tab")
+      ask: 'Set it up as on the Build Tab:', noWhy: true,
       start: ctx => ctx.defaults?.[`p${n}Box`] && typeof ctx.defaults[`p${n}Box`] === 'object' ? pumpBoxClean(ctx.defaults[`p${n}Box`]) : '' }]; });
 export const VESSEL_KEYS = ['vesselCount', 'allInOne', 'kettleOutlet', 'kettlePump', 'pumpCount', 'recirculate', 'allGrainPlus'];
 // the Brewer Level (1 to 9) from the answers
