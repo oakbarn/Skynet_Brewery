@@ -1,0 +1,137 @@
+// The Transfer Profile (OakBarn Brewery, 2026-11-20 and 2026-12-03, Rule 16.15): node --no-warnings test/transfers.test.js
+// transfer "row", litres sets the manifold, times rate x litres from when the flow starts, turns it all off, asks the Measured Volume
+// (that becomes the Vessel's Current Volume) and learns the rate (Low under 12 L, Regular 12 L and over, 2 SD check).
+import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
+import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+import { Store } from '../lib/store.js'; import { Engine, compile } from '../lib/engine.js'; import { Hardware } from '../lib/hardware.js';
+import { loadSample } from '../lib/samples.js';
+import { clock } from '../lib/simclock.js';
+import { SCHEMA_KEYS } from '../lib/schemas.js';
+import * as T from '../public/transfers.js';
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SAMPLES = path.join(ROOT, 'samples', 'configs');
+
+// ---- lib/transfers.js ----
+assert.equal(T.column(11.9), 'low'); assert.equal(T.column(12), 'regular');
+assert.equal(T.rateShown(10, 'US'), 37.85, 's/L shown as s/gal with US'); assert.equal(T.rateShown(10, 'Metric'), 10);
+assert.ok(Math.abs(T.rateStored(37.85, 'US') - 10) < 0.01); assert.equal(T.rateStored('', 'US'), null);
+assert.equal(T.volShown(37.854, 'US'), 10); assert.ok(Math.abs(T.volStored(10, 'US') - 37.854) < 0.01);
+assert.deepEqual(T.judge([], 5).ask, true, 'no history: ask'); assert.equal(T.judge([5, 5.1], 5).ask, true, 'under 3: always ask');
+assert.equal(T.judge([5, 5.2, 4.9, 5.1], 5.05).ask, false, 'inside 2 SD: no question');
+assert.equal(T.judge([5, 5.2, 4.9, 5.1], 7).ask, true, 'outside 2 SD: ask');
+{ const r = T.cleanRow({ name: 'x', to: 'A' }); T.learn(r, 'low', 4, true); T.learn(r, 'low', 6, 'mean'); assert.deepEqual(r.low, { hist: [4, 6], rate: 5 }); T.learn(r, 'low', 9, false); assert.equal(r.low.hist.length, 2, 'No keeps nothing'); }
+assert.equal(T.findRow([{ name: 'Tap Water to HLT' }], 'tap_water~to  hlt')?.name, 'Tap Water to HLT', 'any capitals, ~ or _');
+{
+  const rows = T.suggestRows([{ name: 'HLT_Vessel', label: 'HLT' }, { name: 'MLT_Vessel', label: 'Mash tun' }], [{ name: 'Mine', from: 'Tap Water', to: 'HLT_Vessel', open: ['a'] }]);
+  assert.equal(rows.length, 4, 'Tap Water to each Vessel and each Vessel to the other; a row already there is kept');
+  assert.equal(rows[0].name, 'Mine'); assert.deepEqual(rows[0].open, ['a']);
+  assert.deepEqual(rows.map(r => r.name).slice(1), ['Tap Water to Mash tun', 'HLT to Mash tun', 'Mash tun to HLT']);
+}
+assert.ok(SCHEMA_KEYS.includes('transfers'), 'each Schema keeps its own Transfer Profile');
+assert.equal(compile('transfer "Tap Water to HLT", 20').errors.length, 0);
+assert.match(compile('transfer "Tap Water to HLT"').errors.map(e => e.msg).join(), /transfer needs the Transfer Profile row and the litres/);
+
+// the sample and the default Schema have the same sample Transfer Profile (Rule 15.3), every name in it is on the Schema
+for (const f of [path.join(SAMPLES, 'three-vessel-one-pump', 'config.json'), path.join(ROOT, 'config', 'brewery.json')]) {
+  const c = JSON.parse(fs.readFileSync(f, 'utf8')), names = new Set(c.elements.map(e => e.name));
+  assert.equal(c.transfers?.length, 7, `${f}: seven rows`);
+  for (const r of c.transfers) for (const n of [...r.open, ...r.close]) assert.ok(names.has(n), `${r.name}: ${n} is on the Schema`);
+  assert.deepEqual(c.transfers.find(r => r.name === 'HLT to Mash tun').open, ['BM_24_DO@Valve_E_HLT~out_BH', 'BM_27_DO@Valve_E_To~mash~tun_BH', 'BM_22_DO@Pump_Pump_BH'], 'the pump starts last');
+}
+
+// ---- the engine on the 3 Vessel sample ----
+const d = fs.mkdtempSync(path.join(os.tmpdir(), 'xfer'));
+fs.mkdirSync(path.join(d, 'config')); fs.mkdirSync(path.join(d, 'scripts'));
+fs.writeFileSync(path.join(d, 'config', 'brewery.json'), JSON.stringify({ title: 'x', mediaRoots: [path.join(ROOT, 'media')], chooseSample: true, elements: [] }));
+const store = new Store(path.join(d, 'config', 'brewery.json'), path.join(d, 'data')); store.load();
+const eng = new Engine(store, path.join(d, 'scripts'), { logNow() { }, scriptStarted() { } });
+const hw = new Hardware(store);
+loadSample(SAMPLES, 'three-vessel-one-pump', { store, engine: eng, hw });
+store.config.brewDefaults = { ...(store.config.brewDefaults ?? {}), units: 'US' };
+assert.equal(store.config.transfers?.length, 7, 'the sample loads its Transfer Profile');
+const until = async (f, ms = 15000) => { for (let i = 0; i < ms / 25 && !f(); i++) await new Promise(r => setTimeout(r, 25)); return f(); };
+const on = n => !!store.getProp(n, 'state');
+const asked = p => eng.valveList().find(a => a.ask && a.process === p);
+const row = n => store.config.transfers.find(r => r.name === n);
+const vessel = n => store.config.graphics.find(g => g.name === n);
+const HLTOUT = 'BM_24_DO@Valve_E_HLT~out_BH', TOMLT = 'BM_27_DO@Valve_E_To~mash~tun_BH', PUMP = 'BM_22_DO@Pump_Pump_BH', TOHLT = 'BM_34_DO@Valve_E_To~HLT_BH', MAN = 'BM_33_DO@Valve_E_Manifold~Valve_WA';
+
+// 1) a saved Regular rate: 0.1 s/L, 30 L = 3 s. The chain opens, the pump last; all off after; Measured Volume asked
+row('HLT to Mash tun').regular = { rate: 0.1, hist: [0.1, 0.1, 0.1] };
+vessel('HLT_Vessel').currentVolume = 40; vessel('MLT_Vessel').currentVolume = 0;
+eng.write('t_strike', '//t\ntransfer "HLT to Mash tun", 30\n');
+store.setProp(TOHLT, 'state', true, 'script');
+eng.start('t_strike', 'user');
+assert.ok(await until(() => on(PUMP)), 'the pump starts');
+assert.ok(on(HLTOUT) && on(TOMLT), 'its valves open'); assert.ok(!on(TOHLT), 'a valve not in the path is closed first');
+const t0 = clock.now();
+let a = await until(() => asked('t_strike'));
+assert.ok(a, 'the Measured Volume is asked');
+assert.ok(clock.now() - t0 >= 2500, 'it ran about 3 s (rate x litres)');
+assert.ok(!on(PUMP) && !on(HLTOUT) && !on(TOMLT), 'everything is off before the question');
+assert.match(a.label, /HLT to Mash tun: the flow ran 3 s\. Measure the volume in Mash tun and type it \(gal\)\./);
+assert.equal(a.input.value, '7.93', 'filled with what it should hold now, in gallons');
+assert.throws(() => eng.confirmValve(a.name, ''), /Type the answer first/);
+eng.confirmValve(a.name, '7.93');            // about 30 L: inside 2 SD, no question
+assert.ok(await until(() => eng.list().find(x => x.name === 't_strike')?.state !== 'running'), 'the Process goes on');
+assert.ok(Math.abs(vessel('MLT_Vessel').currentVolume - 30.02) < 0.05, 'the Measured Volume is the Mash tun\'s Current Volume (litres)');
+assert.ok(Math.abs(vessel('HLT_Vessel').currentVolume - 9.98) < 0.05, 'the HLT lost what moved');
+assert.equal(row('HLT to Mash tun').regular.hist.length, 4, 'the rate is kept in the history');
+
+// 1b) Stop while it flows: the pump and the motorized valves go off
+eng.start('t_strike', 'user');
+assert.ok(await until(() => on(PUMP)), 'flowing again');
+eng.stop('t_strike');
+assert.ok(await until(() => !on(PUMP) && !on(HLTOUT) && !on(TOMLT)), 'Stop turns the chain off');
+assert.ok(await until(() => eng.list().find(x => x.name === 't_strike')?.state !== 'running'));
+vessel('HLT_Vessel').currentVolume = 40;
+
+// 2) no rate yet: a 2 minute calibration (the clock runs 100 times as fast), then the rest at the rate just learned
+clock.setSpeed(100);
+vessel('HLT_Vessel').currentVolume = 0;
+eng.write('t_fill', '//t\ntransfer "Tap Water to HLT", 50\n');
+eng.start('t_fill', 'user');
+assert.ok(await until(() => on(MAN) && on(TOHLT)), 'the manifold is set and the supply valve opens');
+a = await until(() => asked('t_fill'));
+assert.match(a.label, /the flow ran 12\d s/, 'a 120 s calibration');
+assert.ok(!on(MAN), 'the supply valve closes');
+eng.confirmValve(a.name, '10');             // 10 gal in 120 s = 12 s/gal
+a = await until(() => asked('t_fill')?.choices && asked('t_fill'));
+assert.match(a.label, /this fill ran at 12(\.\d+)? s\/gal\. It is the first one measured\. Save the new rate\?/);
+assert.notEqual(eng.pressDone(), '', 'a choice is left for a person (voice Done does not answer it)'); assert.ok(asked('t_fill')?.choices);
+eng.confirmValve(a.name, 'yes');
+assert.ok(await until(() => Math.abs(T.rateShown(row('Tap Water to HLT').regular.rate, 'US') - 12) < 0.5), 'the Regular rate is saved');
+assert.ok(await until(() => on(MAN)), 'the rest (about 3.2 gal) runs at the new rate');
+a = await until(() => asked('t_fill') && !asked('t_fill').choices && asked('t_fill'));
+assert.ok(!on(MAN), 'off again');
+assert.equal(a.input.value, '13.21', 'it should hold 50 L now');
+eng.confirmValve(a.name, '13.2');
+a = await until(() => asked('t_fill')?.choices && asked('t_fill'));      // 12.1 L moved: the 2nd Regular rate, under 3 so asked
+assert.ok(a, 'asked about the 2nd rate'); eng.confirmValve(a.name, 'no');
+assert.ok(await until(() => !asked('t_fill')));
+assert.equal(row('Tap Water to HLT').regular.hist.length, 1, 'No keeps nothing');
+assert.ok(await until(() => eng.list().find(x => x.name === 't_fill')?.state !== 'running'), 'done');
+assert.ok(Math.abs(vessel('HLT_Vessel').currentVolume - T.volStored(13.2, 'US')) < 0.01, 'the HLT holds what was measured');
+clock.setSpeed(1);
+
+// 3) HLT_Vessel.currentVolume in a Process: litres inside, gallons in a message with US (Rule 2.59)
+assert.deepEqual(eng.check('//t\nHLT_Vessel.currentVolume = 0\nprint HLT_Vessel.currentVolume\n').errors, [], 'a Vessel has .currentVolume');
+assert.ok(eng.check('//t\nHLT_Vessel.nothere = 0\n').errors.length, 'but not any word');
+eng.write('t_cv', '//t\nHLT_Vessel.currentVolume = 37.854\nHLT_Vessel.currentVolume += 1\nprint "HLT holds " + HLT_Vessel.currentVolume + " gal"\n');
+const said = []; eng.on('print', (n, t) => { if (n === 't_cv') said.push(t); });
+const logs = []; const was = eng.print.bind(eng); eng.print = (n, t) => { if (n === 't_cv') logs.push(t); return was(n, t); };
+eng.start('t_cv', 'user');
+assert.ok(await until(() => eng.list().find(x => x.name === 't_cv')?.state !== 'running'));
+assert.ok(Math.abs(vessel('HLT_Vessel').currentVolume - 38.854) < 0.001, 'set in litres');
+assert.match(logs.join('|'), /HLT holds 10\.26 gal/, 'shown in gallons');
+eng.print = was;
+
+// 4) no such row: a plain error
+eng.write('t_bad', '//t\ntransfer "Nowhere", 5\n');
+const errs = []; eng.on('error', e => errs.push(e));
+eng.start('t_bad', 'user');
+assert.ok(await until(() => eng.list().find(x => x.name === 't_bad')?.state !== 'running'));
+console.log('transfers.test.js: ok');
+process.exit(0);

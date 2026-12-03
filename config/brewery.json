@@ -3826,5 +3826,179 @@
   "id": "three-vessel-brewery",
   "name": "Three Vessel Brewery",
   "version": "Three_Vessel_Brewery_20261117T2100"
- }
+ },
+ "transfers": [
+  {
+   "id": "tr1",
+   "name": "Tap Water to HLT",
+   "from": "Tap Water",
+   "to": "HLT_Vessel",
+   "open": [
+    "BM_33_DO@Valve_E_Manifold~Valve_WA"
+   ],
+   "close": [
+    "BM_24_DO@Valve_E_HLT~out_BH",
+    "BM_25_DO@Valve_E_Mash~tun~out_BH",
+    "BM_26_DO@Valve_E_Kettle~out_BH",
+    "BM_27_DO@Valve_E_To~mash~tun_BH",
+    "BM_28_DO@Valve_E_To~kettle_BH",
+    "BM_29_DO@Valve_E_To~fermenter_BH",
+    "BM_31_DO@Valve_E_Firehose~Valve_WA"
+   ],
+   "low": {
+    "hist": []
+   },
+   "regular": {
+    "hist": []
+   }
+  },
+  {
+   "id": "tr2",
+   "name": "Tap Water to Mash tun",
+   "from": "Tap Water",
+   "to": "MLT_Vessel",
+   "open": [
+    "BM_27_DO@Valve_E_To~mash~tun_BH",
+    "BM_33_DO@Valve_E_Manifold~Valve_WA"
+   ],
+   "close": [
+    "BM_24_DO@Valve_E_HLT~out_BH",
+    "BM_25_DO@Valve_E_Mash~tun~out_BH",
+    "BM_26_DO@Valve_E_Kettle~out_BH",
+    "BM_28_DO@Valve_E_To~kettle_BH",
+    "BM_29_DO@Valve_E_To~fermenter_BH",
+    "BM_31_DO@Valve_E_Firehose~Valve_WA"
+   ],
+   "low": {
+    "hist": []
+   },
+   "regular": {
+    "hist": []
+   }
+  },
+  {
+   "id": "tr3",
+   "name": "Tap Water to Boil kettle",
+   "from": "Tap Water",
+   "to": "BK_Vessel",
+   "open": [
+    "BM_28_DO@Valve_E_To~kettle_BH",
+    "BM_33_DO@Valve_E_Manifold~Valve_WA"
+   ],
+   "close": [
+    "BM_24_DO@Valve_E_HLT~out_BH",
+    "BM_25_DO@Valve_E_Mash~tun~out_BH",
+    "BM_26_DO@Valve_E_Kettle~out_BH",
+    "BM_27_DO@Valve_E_To~mash~tun_BH",
+    "BM_29_DO@Valve_E_To~fermenter_BH",
+    "BM_31_DO@Valve_E_Firehose~Valve_WA"
+   ],
+   "low": {
+    "hist": []
+   },
+   "regular": {
+    "hist": []
+   }
+  },
+  {
+   "id": "tr4",
+   "name": "HLT to Mash tun",
+   "from": "HLT_Vessel",
+   "to": "MLT_Vessel",
+   "open": [
+    "BM_24_DO@Valve_E_HLT~out_BH",
+    "BM_27_DO@Valve_E_To~mash~tun_BH",
+    "BM_22_DO@Pump_Pump_BH"
+   ],
+   "close": [
+    "BM_25_DO@Valve_E_Mash~tun~out_BH",
+    "BM_26_DO@Valve_E_Kettle~out_BH",
+    "BM_28_DO@Valve_E_To~kettle_BH",
+    "BM_29_DO@Valve_E_To~fermenter_BH",
+    "BM_33_DO@Valve_E_Manifold~Valve_WA",
+    "BM_31_DO@Valve_E_Firehose~Valve_WA"
+   ],
+   "low": {
+    "hist": []
+   },
+   "regular": {
+    "hist": []
+   }
+  },
+  {
+   "id": "tr5",
+   "name": "HLT to Boil kettle",
+   "from": "HLT_Vessel",
+   "to": "BK_Vessel",
+   "open": [
+    "BM_24_DO@Valve_E_HLT~out_BH",
+    "BM_28_DO@Valve_E_To~kettle_BH",
+    "BM_22_DO@Pump_Pump_BH"
+   ],
+   "close": [
+    "BM_25_DO@Valve_E_Mash~tun~out_BH",
+    "BM_26_DO@Valve_E_Kettle~out_BH",
+    "BM_27_DO@Valve_E_To~mash~tun_BH",
+    "BM_29_DO@Valve_E_To~fermenter_BH",
+    "BM_33_DO@Valve_E_Manifold~Valve_WA",
+    "BM_31_DO@Valve_E_Firehose~Valve_WA"
+   ],
+   "low": {
+    "hist": []
+   },
+   "regular": {
+    "hist": []
+   }
+  },
+  {
+   "id": "tr6",
+   "name": "Mash tun to Boil kettle",
+   "from": "MLT_Vessel",
+   "to": "BK_Vessel",
+   "open": [
+    "BM_25_DO@Valve_E_Mash~tun~out_BH",
+    "BM_28_DO@Valve_E_To~kettle_BH",
+    "BM_22_DO@Pump_Pump_BH"
+   ],
+   "close": [
+    "BM_24_DO@Valve_E_HLT~out_BH",
+    "BM_26_DO@Valve_E_Kettle~out_BH",
+    "BM_27_DO@Valve_E_To~mash~tun_BH",
+    "BM_29_DO@Valve_E_To~fermenter_BH",
+    "BM_33_DO@Valve_E_Manifold~Valve_WA",
+    "BM_31_DO@Valve_E_Firehose~Valve_WA"
+   ],
+   "low": {
+    "hist": []
+   },
+   "regular": {
+    "hist": []
+   }
+  },
+  {
+   "id": "tr7",
+   "name": "Boil kettle to Fermenter",
+   "from": "BK_Vessel",
+   "to": "Fermenter",
+   "open": [
+    "BM_26_DO@Valve_E_Kettle~out_BH",
+    "BM_29_DO@Valve_E_To~fermenter_BH",
+    "BM_22_DO@Pump_Pump_BH"
+   ],
+   "close": [
+    "BM_24_DO@Valve_E_HLT~out_BH",
+    "BM_25_DO@Valve_E_Mash~tun~out_BH",
+    "BM_27_DO@Valve_E_To~mash~tun_BH",
+    "BM_28_DO@Valve_E_To~kettle_BH",
+    "BM_33_DO@Valve_E_Manifold~Valve_WA",
+    "BM_31_DO@Valve_E_Firehose~Valve_WA"
+   ],
+   "low": {
+    "hist": []
+   },
+   "regular": {
+    "hist": []
+   }
+  }
+ ]
 }

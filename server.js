@@ -43,6 +43,7 @@ import { importBeerXml } from './lib/beerxml.js';
 import { Control } from './lib/control.js';
 import { listSamples, loadSample } from './lib/samples.js';
 import { Schemas, tabLockedMsg } from './lib/schemas.js';
+import { cleanTransfers, isTank } from './public/transfers.js';
 import { importFolder, listSchemaFiles, readSchemaFile } from './lib/importer.js';
 import { THEME_KEYS, forceLookOnTabs, restoreTabs } from './public/themes.js';
 import { EquipmentProfiles, withVolumes, lockedMsg as lockedMsgFor } from './lib/equipment.js';
@@ -961,6 +962,22 @@ async function route(req, res) {
     store.writeConfig(); broadcast('config', {});
     if ('mediaRoots' in body) pictures.start();
     return ok(res);
+  }
+  // the Transfer Profile (Rule 16.15): the open Schema's rows, shown and saved on ☰ Menu > Default settings (Rule 2.42: the same value)
+  if (p === '/ui/transfers' && m === 'PUT') {
+    const b = await jsonBody(req);
+    if (!Array.isArray(b.transfers)) return fail(res, 400, 'transfers must be a list of rows');
+    const rows = cleanTransfers(b.transfers), names = new Set();
+    for (const r of rows) { const k = r.name.toLowerCase(); if (names.has(k)) return fail(res, 400, `Two Transfer Profile rows are named "${r.name}": each name must be different`); names.add(k); }
+    // each Vessel's Current Volume typed there: litres, or null for not known
+    if (b.volumes && typeof b.volumes === 'object') for (const g of store.config.graphics ?? []) if (isTank(g) && g.name in b.volumes) {
+      const v = b.volumes[g.name];
+      if (v === null || v === '') delete g.currentVolume;
+      else if (Number.isFinite(Number(v)) && Number(v) >= 0) g.currentVolume = Math.round(Number(v) * 1000) / 1000;
+      else return fail(res, 400, `${g.label || g.name}: Current Volume must be a number, 0 or more`);
+    }
+    store.config.transfers = rows; store.writeConfig(); broadcast('config', {});
+    return ok(res, { transfers: rows });
   }
   // the Look on every Tab (Rule 2.39): apply keeps the Tabs' colors first (lookUndo), restore puts them back
   if (p === '/ui/look/tabs' && m === 'POST') {

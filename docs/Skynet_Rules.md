@@ -6307,6 +6307,38 @@ question "Is the grain milled?" for All Grain (own Grain Mill) waits for the Pre
 155. **Both programs:** the BruControl Import has no Recipe step to change; a Brew Day Process built from the Brew Process gets
 `ask_recipe` from Skynet_PreBrew.
 
+16.15 **The Transfer Profile: fills and transfers timed by seconds per gallon** (OakBarn Brewery, 2026-11-20, Process Sandbox entries
+4 and 11: "Maybe a Transfer Profile where you can set up various transfers ... with a less than 12 liters and greater than 12 liters
+(Column heads could read Low and Regular) And we will do liters for the calculations"; 2026-12-03: "We will be filling the vessels with
+the Proposed amount via the manifold and tap water or vessel to vessel with a pump, and manual setting of Manual valves or automatic
+settings of motorized valve. If totally automated the manifold set to where the liquid is going and then a Motorized valve or a
+confirmation of a Manual valve is made. Timing begins on opening of a motorized valve (supply of flow like tap water) or a Pump. Manual
+start the timer on acknowledgement. The time of the flow is in a Default Settings where the different combinations of vessel is there
+with their SPG Rate (seconds per gallon)").
+- **The rows:** one per transfer path: **Name**, **From** (Tap Water or a Vessel), **To** (a Vessel), **Turn on, in order** (the
+  valves, then the pump last: the daisy chain), **Close first** (valves closed before the flow), and two rates, **Low** (under 12 L)
+  and **Regular** (12 L and over), each with its history of measured rates (the newest 20). Rates are kept in **seconds per liter**
+  and shown as **seconds per gallon** with US Units (Rule 2.59). **Fill in rows** adds Tap Water to each Vessel and each Vessel to
+  each other Vessel; the user picks each row's valves and pumps, and can add, change or delete any row (never restricted).
+- **Where:** on **☰ Menu > Default settings > Transfer Profile** (Rule 2.42), and **kept with the open Schema** (each Schema has its own
+  vessels, valves and pumps), so a Schema saved, cloned or shared carries its rows. The **3 Vessel 1 Pump sample** and the default
+  Schema come with seven sample rows (Rule 16.8).
+- **`transfer "Name", liters`** in a Process: closes the Close first valves, turns on the chain in order (a Manual valve asks and waits
+  for Done), **starts the time** when the last one is on (a motorized valve opens or the pump starts; a Manual valve: at its Done),
+  runs **rate x volume** (an Override stops it early), turns it all off (pumps first), then asks the **Measured Volume** (in the
+  Units). That becomes the To Vessel's **Current Volume**, and the From Vessel loses the same amount.
+- **The rate learns** (OakBarn Brewery, 2026-11-20: "Standard deviation"; "Keep two datapoints less than 3 gal and greater than 3",
+  then 12 L): each fill's real rate (seconds run / volume moved) goes in its column's history. Under 3 in the history: one pop-up asks
+  whether to save it. Then: inside **2 standard deviations** (never narrower than 2% of the average) it is kept without asking and the
+  saved rate is the average; outside, one pop-up asks (Save the new rate / Keep the saved rate).
+- **No rate yet:** the first fill is a **2 minute calibration** ("You fill a vessel for 2 minutes then measure the Volume to get the
+  initial flow Rate"), then the rest of the volume at the rate just learned.
+- **Current Volume** (OakBarn Brewery, 2026-11-20: ".capacity and .currentVolume kept as liters but screen display as US or Metric"):
+  what is in a Vessel now, `HLT_Vessel.currentVolume` in a Process (litres; read and set), shown in the Units in a message and typed
+  on the Transfer Profile. The rename of the Vessel's size `volume` to `.capacity` is not in this change.
+Help 250, 22 and 155. **Both programs:** the BruControl Import maps OakBarn Brewery's SPGal and Current Volume Globals later
+(Importer Sandbox, Change Pattern 2; the Importer build is on hold).
+
 ## 17. Recipes
 
 17.1 **The Recipe tab follows Fritz's layout** (☰ Menu > Recipe, 2026-10-31): IMPORT and NEW at the top, Cancel and Save,
@@ -8908,3 +8940,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-03: Rule 2.75 Setup Interview (OakBarn Brewery, his two 4.5 pictures: "All In One Skynet Pictures: Put Name here but have the Picture Picker come up the red Hexagon"): an All in One among 2 or more vessels goes from How is it heated to its own vessel box page, Skynet Control? beside Vessel # n; Units, Height, Diameter, Label, General Type All in One, Tab, 3. Outlet Center Low, 3A. Outlet Valve; ticked also 4. Temperature, 4B/4C Internal, 4D Boil / 4E Mash / 4F HLT Process, 10. How Heated, 10A. Heater 1 (unticked: not shown); 15. Graphic name + 🖼 Choose picture pop-up (BrewZilla, Grainfather, DigiBoil); built from that picture's Vessel Template (Skynet Control? ticked: the electric one). Help 248.
 - 2026-12-03: Vessel box 3. Outlet (OakBarn Brewery, his Outlet picture: "Add Center Mid Low"): Center Mid Low added after Center Low, the outlet a quarter of the way up at the center (the Front Mid Low Center place); a Drain ticked at Front Mid Low Center is this Outlet. Help 166.
 - 2026-12-03: Setup Interview vessel as Built picture (OakBarn Brewery, his 4.14 picture: the Sparge Return drawn wrong at the upper right): the Sparge Return's Tee with Temperature Probe and its Inlet Shutoff are drawn outside the vessel, from its wall out, never inside it.
+- 2026-12-03: Rule 16.15 added (OakBarn Brewery, 2026-11-20 and 2026-12-03): the Transfer Profile on ☰ Menu > Default settings, kept with the Schema; `transfer "Name", liters` sets the manifold, times rate x volume from when the flow starts, asks the Measured Volume and learns the Low / Regular rate (2 SD); Vessel `.currentVolume`. Help 250, 22, 155.

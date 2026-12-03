@@ -8,6 +8,7 @@ import { openSkySearch, skySearchOpen } from './skysearch.js';      // Ctrl+F: t
 import { raise as raiseOnTop } from './ontop.js';      // every pop-up on top of every dialog (Rule 18.53)
 import { elementTopic, graphicTopic, barTopic, menuTopic, viewTopic, TAB_SPOT, HOT_SPOTS } from './helpmap.js';
 import { attachAutofill } from './autofill.js';
+import { TAP as XFER_TAP, cleanTransfers, suggestRows as suggestTransfers, rateShown as xferRateShown, rateStored as xferRateStored, rateUnit as xferRateUnit, volShown as xferVolShown, volStored as xferVolStored, volUnit as xferVolUnit, isTank as isXferTank } from './transfers.js';      // the Transfer Profile (Rule 16.15)
 import { CATEGORY_LISTS, SKN_NAMES, commandText, commandNote, lineAfter, lineOf } from './procinsert.js';      // Insert Line After and the five command buttons (Panel Update 11)
 import { classify, toHtml, processXml, notepadPlusPlus, LEGEND } from './colorize.js';
 import { SKYNET_CONSTANT_GROUPS, SKYNET_CONSTANTS, SKYNET_FUNCTIONS, showConstant } from './skconst.js';
@@ -282,10 +283,11 @@ function renderValves(all = []) {
     a.input ? h('div', { class: 'askBox' }, h('div', { class: 'vdTitle' }, a.input.label || a.input.name),
       h('input', { class: 'vdInput askInput', 'data-ask': a.name, value: a.input.value ?? '', inputmode: a.input.kind === 'value' ? 'decimal' : 'text',
         placeholder: a.input.kind === 'time' ? 'hh:mm:ss' : '', title: a.input.kind === 'time' ? 'Type the time as hh:mm:ss, for example 00:02:30' : a.input.kind === 'value' ? 'Type a number' : 'Type the answer' })) : '',
-    h('div', { class: 'muted' }, `The Process ${a.process} waits until you press Done.`),
-    h('div', { class: 'bar' }, h('span', { class: 'spacer' }), can('operator')
-      ? h('button', { class: 'primary', onclick: guard(() => api('POST', '/ui/valve/confirm', { name: a.name, ...(a.input ? { value: d.querySelector(`.askInput[data-ask="${CSS.escape(a.name)}"]`)?.value } : {}) })) }, '✔ Done')
-      : h('span', { class: 'muted' }, 'An operator or admin must press Done.'))) : h('div', { class: 'valveAsk' },
+    h('div', { class: 'muted' }, `The Process ${a.process} waits until you ${a.choices ? 'pick one' : 'press Done'}.`),
+    // a choice of buttons (the Transfer Profile's new rate, Rule 16.15): each one answers the Process
+    h('div', { class: 'bar' }, h('span', { class: 'spacer' }), !can('operator') ? h('span', { class: 'muted' }, `An operator or admin must ${a.choices ? 'pick one' : 'press Done'}.`)
+      : a.choices ? a.choices.map(([t, v], i) => h('button', { class: i ? '' : 'primary', onclick: guard(() => api('POST', '/ui/valve/confirm', { name: a.name, value: v })) }, t))
+      : h('button', { class: 'primary', onclick: guard(() => api('POST', '/ui/valve/confirm', { name: a.name, ...(a.input ? { value: d.querySelector(`.askInput[data-ask="${CSS.escape(a.name)}"]`)?.value } : {}) })) }, '✔ Done'))) : h('div', { class: 'valveAsk' },
     // a Confirmation Widget (Rule 1.28) says TURN ON / TURN OFF (a valve OPEN / CLOSE), and Done shows it On or Off
     h('div', { class: 'valveDo' }, `${a.say || (a.open ? 'OPEN' : 'CLOSE')} ${a.label} by hand`),
     h('div', { class: 'muted' }, `${a.confirm && a.tab ? `It is on the ${a.tab} Tab. ` : ''}The Process ${a.process} waits until you press Done.`),
@@ -20226,7 +20228,7 @@ function renderDefaultTab(box) {
     btRes.textContent = btLine(S.boil); btRes.className = S.boil.note ? 'btWarn' : 'muted'; }) }, 'Test');
   const apIn = f.box.querySelector('[data-k="_btAirport"]');
   if (apIn) { const wrap = h('span', { style: 'display:flex;gap:8px;align-items:center' }); apIn.replaceWith(wrap); wrap.append(apIn, btTest); f.box.querySelector('[data-k="_btElev"]')?.closest('.menuForm > *')?.after?.(btRes); }
-  const tap = tapWaterSection(admin);
+  const tap = tapWaterSection(admin), xfer = transferSection(admin);
   const save = guard(async () => {
     f.read();
     { const lv = brewerLevelOf(d); if (lv) d.brewerLevel = lv; }      // the Brewer Level from the Brewery Vessels questions
@@ -20302,6 +20304,7 @@ function renderDefaultTab(box) {
     if (box.contains($('#panelForm'))) await savePanelForm();      // Title, Media folders, API key, BeerXML, autostart, restarts (2026-11-21)
     await api('PUT', '/ui/settings', { brewDefaults: d, ...(mdChanged ? { mediaDefaults: mdNow } : {}) }); S.config.brewDefaults = d; showBreweryName(); showMenuBar(document.body.classList.contains('menuBarOn')); setTextLarge(); setHoverDelay(d.hoverDelay);
     await tap.save();      // Tap Water is saved with the rest (one Save for the whole tab)
+    await xfer.save();      // the Transfer Profile too (Rule 16.15), kept with the open Schema
     if (mdChanged) S.config.mediaDefaults = Object.fromEntries(Object.entries(mdNow).filter(([, v]) => v));
     profDirty.default = false; renderWs(); renderMenuPane(); renderPanelSettings(); savedPop('Defaults saved'); });
   const state = h('span', { class: 'muted' }, profDirty.default ? 'Not saved yet' : 'Saved');
@@ -20313,7 +20316,7 @@ function renderDefaultTab(box) {
   const pfm = $('#panelForm'), moved = pfm && admin ? [h('h3', { id: 'sec-panel' }, 'Panel settings'), pfm] : [];
   box.append(h('div', { class: 'defTab' }, h('div', { class: 'defFreeze' }, saveBtn(), h('h3', {}, 'Default settings'), admin ? state : '', adminBtn), h('div', { class: 'menuNarrow' }, f.box),
     ...moved, h('h3', { id: 'sec-menuOrder' }, 'Order of the Menu'), h('p', { class: 'muted' }, 'Type a new number to move a Menu tab there. The others are numbered again to make room, and the Menu sorts itself.'), menuOrderTable(admin),
-    ...tap.nodes));      // .defTab: section titles highlighted (OakBarn Brewery, 2026-11-14)
+    ...tap.nodes, ...xfer.nodes));      // .defTab: section titles highlighted (OakBarn Brewery, 2026-11-14)
   // any change below the frozen top is 'Not saved yet' until Save (so Close asks first, and Undo has something to go back from)
   if (admin) { const tab = box.lastChild, mark = e => { if (e.target.closest('.defFreeze')) return; profDirty.default = true; state.textContent = 'Not saved yet'; }; tab.addEventListener('input', mark); tab.addEventListener('change', mark); }
 }
@@ -20441,6 +20444,71 @@ function tapWaterSection(admin) {
     S.waterProfiles = r.list;
   };
   return { nodes: [h('h3', {}, 'Tap Water'), h('div', { class: 'menuNarrow' }, f.box)], save };
+}
+
+// ---- the Transfer Profile (OakBarn Brewery, 2026-11-20 and 2026-12-03, Rule 16.15; public/transfers.js) ----
+// The open Schema's transfer paths and their fill rates, on Default settings (Rule 2.42: the same saved value, kept with the Schema).
+// One row per path: From, To, the valves and pumps turned on in order (the last one starts the time), the valves closed first, and the
+// Low (under 12 L) and Regular rates in seconds per gallon (US) or per liter (Metric). A Process uses a row: transfer "Name", litres.
+const XFER_TIPS = {
+  name: 'The name a Process uses: transfer "Tap Water to HLT", skn_rcp_Strike_Volume. Each name must be different.',
+  from: 'Where the liquid comes from: Tap Water (the manifold) or a Vessel.',
+  to: 'The Vessel it goes into. Its Current Volume is set from the Measured Volume after each fill.',
+  open: 'Turned on in this order: valves first, the pump last. The time starts when the last one is on, or when a Manual valve\'s Done is pressed. All are turned off at the end.',
+  close: 'Closed before the flow starts, so the liquid goes only where it should.',
+  low: 'Seconds for each gallon (US) or liter (Metric) when less than 12 liters (about 3.2 gallons) is moved. Small fills run slower. Empty: the first fill is a 2 minute calibration.',
+  regular: 'Seconds for each gallon (US) or liter (Metric) when 12 liters (about 3.2 gallons) or more is moved. Empty: the first fill is a 2 minute calibration.',
+  cur: 'What is in this Vessel now. Each fill\'s Measured Volume sets it; a Process reads it as Name.currentVolume (in liters). Empty: not known.',
+  fill: 'Adds a row for Tap Water to each Vessel and for each Vessel to each other Vessel. Rows already there are kept. Then pick the valves and pumps of each one.',
+};
+function transferSection(admin) {
+  const units = S.config.brewDefaults?.units === 'Metric' ? 'Metric' : 'US', ru = xferRateUnit(units);
+  let rows = cleanTransfers(clone(S.config.transfers ?? [])), dirty = false, curDirty = false;
+  const vessels = () => (S.config.graphics ?? []).filter(g => isXferTank(g) && g.workspace);
+  const cur = Object.fromEntries(vessels().map(v => [v.name, Number(v.currentVolume) > 0 ? xferVolShown(v.currentVolume, units) : (v.currentVolume === 0 ? 0 : '')]));
+  const vLabel = n => { const v = vessels().find(g => g.name === n); return v ? (v.label || v.name) : n; };
+  // the chain picks: valves (motorized, Manual and Manual Valve Widgets) and pumps of this Schema
+  const parts = () => [...(S.config.elements ?? []).filter(e => e.type === 'digitalOut' && ['valve', 'pump'].includes(e.subtype)).map(e => [e.name, `${e.subtype === 'pump' ? 'Pump' : 'Valve'}: ${e.label || e.name}`]),
+    ...(S.config.graphics ?? []).filter(g => isMv(g) && g.name).map(g => [g.name, `Manual Valve: ${g.label || g.name}`])];
+  const partWord = n => parts().find(([k]) => k === n)?.[1] ?? `${n} (not on this Schema)`;
+  const wrap = h('div', { class: 'menuNarrow xferWrap' });
+  const mark = () => { dirty = true; wrap.dispatchEvent(new Event('change', { bubbles: true })); };
+  const chain = (r, key) => h('div', { class: 'xferChain' }, ...r[key].map((n, i) => h('span', { class: 'xferChip' }, partWord(n),
+    admin ? h('button', { type: 'button', title: 'Take it out of the list', onclick: () => { r[key].splice(i, 1); mark(); draw(); } }, '✕') : '')),
+    admin ? (sel => (sel.onchange = () => { if (sel.value) { r[key].push(sel.value); mark(); draw(); } }, sel))(h('select', { title: XFER_TIPS[key] }, h('option', { value: '' }, '➕ Add…'),
+      ...parts().filter(([k]) => !r[key].includes(k)).map(([k, t]) => h('option', { value: k }, t)))) : '');
+  const rateBox = (r, col) => h('span', { class: 'xferRate' }, h('input', { type: 'number', min: '0', step: 'any', value: xferRateShown(r[col].rate, units), title: XFER_TIPS[col], ...(admin ? {} : { disabled: true }),
+    onchange: e => { const v = xferRateStored(e.target.value, units); if (v) r[col].rate = v; else delete r[col].rate; mark(); } }),
+    h('span', { class: 'muted', title: 'How many measured fills are in its history (the newest 20 are kept).' }, ` ${r[col].hist.length} measured`));
+  const draw = () => {
+    const vs = vessels(), fromPick = [[XFER_TAP, XFER_TAP], ...vs.map(v => [v.name, v.label || v.name])], toPick = vs.map(v => [v.name, v.label || v.name]);
+    const sel = (r, key, list) => { const x = h('select', { title: XFER_TIPS[key], ...(admin ? {} : { disabled: true }), onchange: e => { r[key] = e.target.value; mark(); } },
+      ...(list.some(([k]) => k === r[key]) ? list : [...list, [r[key], r[key]]]).map(([k, t]) => h('option', { value: k }, t))); x.value = r[key]; return x; };
+    wrap.replaceChildren(
+      h('p', { class: 'muted' }, `The fills and transfers of this Schema and how fast each one flows, in ${ru}. A Process moves a volume with transfer "Name", litres: Skynet sets the valves, times the flow, turns it off and asks the Measured Volume, then keeps the rate (Low under 12 liters, Regular 12 liters and over).`),
+      // each Vessel's Current Volume (Rule 16.15): what is in it now; a fill's Measured Volume sets it, and it can be typed here
+      vs.length ? h('div', { class: 'dlgBox' }, h('div', { class: 'dlgBoxTitle' }, 'Current Volume'), h('div', { class: 'xferGrid' }, ...vs.flatMap(v => [h('label', { title: XFER_TIPS.cur }, `${v.label || v.name} (${xferVolUnit(units)})`),
+        h('input', { type: 'number', min: '0', step: 'any', value: cur[v.name] ?? '', title: XFER_TIPS.cur, ...(admin ? {} : { disabled: true }), onchange: e => { cur[v.name] = e.target.value; curDirty = true; mark(); } })]))) : '',
+      ...rows.map((r, i) => h('div', { class: 'dlgBox xferRow' }, h('div', { class: 'dlgBoxTitle' }, `${i + 1}. ${r.name}`),
+        h('div', { class: 'xferGrid' },
+          h('label', { title: XFER_TIPS.name }, 'Name'), h('input', { value: r.name, title: XFER_TIPS.name, ...(admin ? {} : { disabled: true }), onchange: e => { r.name = e.target.value.trim() || r.name; mark(); } }),
+          h('label', { title: XFER_TIPS.from }, 'From'), sel(r, 'from', fromPick),
+          h('label', { title: XFER_TIPS.to }, 'To'), sel(r, 'to', toPick.length ? toPick : [[r.to, r.to]]),
+          h('label', { title: XFER_TIPS.open }, 'Turn on, in order'), chain(r, 'open'),
+          h('label', { title: XFER_TIPS.close }, 'Close first'), chain(r, 'close'),
+          h('label', { title: XFER_TIPS.low }, `Low (${ru})`), rateBox(r, 'low'),
+          h('label', { title: XFER_TIPS.regular }, `Regular (${ru})`), rateBox(r, 'regular')),
+        admin ? h('div', { class: 'bar' }, h('span', { class: 'spacer' }), h('button', { type: 'button', title: 'Take this row out of the Transfer Profile', onclick: () => { rows.splice(i, 1); mark(); draw(); } }, 'Delete')) : '')),
+      admin ? h('div', { class: 'bar' },
+        h('button', { type: 'button', title: 'Add an empty row', onclick: () => { rows.push(cleanTransfers([{ id: 'tr' + Date.now().toString(36), from: XFER_TAP, to: vs[0]?.name ?? '' }])[0]); mark(); draw(); } }, '➕ Add row'),
+        h('button', { type: 'button', title: XFER_TIPS.fill, onclick: () => { rows = suggestTransfers(vs, rows); mark(); draw(); } }, 'Fill in rows')) : '');
+  };
+  draw();
+  const save = async () => { if (!dirty) return;
+    const volumes = curDirty ? Object.fromEntries(Object.entries(cur).map(([n, x]) => [n, x === '' || x === null ? null : xferVolStored(x, units)])) : undefined;
+    if (volumes && Object.values(volumes).some(x => x !== null && !(x >= 0))) throw new Error('Current Volume must be a number, 0 or more (or empty)');
+    const r = await api('PUT', '/ui/transfers', { transfers: rows, ...(volumes ? { volumes } : {}) }); curDirty = false; S.config.transfers = r.transfers; rows = cleanTransfers(clone(r.transfers)); dirty = false; };
+  return { nodes: [h('h3', { id: 'sec-transfer', title: 'Kept with this Schema: each Schema has its own vessels, valves and pumps.' }, `Transfer Profile (this Schema: ${S.config.title || ''})`), wrap], save };
 }
 
 // ---- Zoom tab: how big the tabs show, and Full screen. Picking one goes back to the tab, so you see it at once.

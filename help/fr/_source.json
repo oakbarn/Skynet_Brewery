@@ -21,7 +21,7 @@
  "19-installing": "97df260c86ea7f4a",
  "20-simulation": "e7913e6e4e65d170",
  "21-alarms-and-sound": "7784c4da1b5b9be4",
- "22-process-language": "610bdf9d74fd91d3",
+ "22-process-language": "140231e0d4a16882",
  "23-restarting-processes": "e262ca9d0c4edc3e",
  "24-pipes-and-hoses": "0759746e8e60ac41",
  "25-picture-paths": "28941ad7551c6970",
@@ -149,7 +149,7 @@
  "152-skynet-dial-and-timer-digits": "72aac9abbaa83357",
  "153-move-alone-swap-put-back": "3979f71af1c30dc7",
  "154-properties-hotspots": "a7eb990a890c104c",
- "155-default-settings": "0c7b571676567415",
+ "155-default-settings": "e352c05566483a6b",
  "156-precise-heating": "8fd94eeafd51a4bb",
  "157-schema-templates": "a27b78e41cbdbb83",
  "158-digiboil-and-brewzilla": "795d4373881bd748",
@@ -242,5 +242,6 @@
  "246-skynet-brew-timers": "e1a030f685c7d932",
  "247-fix-before-next-brew-day": "97cf56bbda405ccf",
  "248-setup-interview": "bb6fc084352c8a35",
- "249-recipe-interview": "a1587ebdcb315284"
+ "249-recipe-interview": "a1587ebdcb315284",
+ "250-transfer-profile": "2eaa3c4737f1899d"
 }

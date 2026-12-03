@@ -41,6 +41,8 @@ export const COMMANDS = [
   ['take_reading', 'a gravity read by hand (Refractometer or Glass), waits for it'],
   ['ask_recipe', 'no Recipe loaded: the No Recipe Found pop-up, waits for one'],
   ['recipe_steps', 'the Recipe\'s own extra steps: recipe_steps "Boil", "start" (or "end")'],
+  // the Transfer Profile (Rule 16.15): a row and the litres
+  ['transfer', 'fill or move a volume: transfer "Tap Water to HLT", liters (a Transfer Profile row)'],
   ['wait_boil', 'until the Boil Probe reaches skn_Boil_Temp (wait_boil -1: 1 degree under)'],
   // newSec (OakBarn Brewery, 2026-11-26, Rule 1.34): a Process variable with the seconds of a Timer, Time Widget or any time
   ['newSec', 'newSec vV_Seconds = a Timer, Time Widget or time: makes vV_Seconds the seconds'],

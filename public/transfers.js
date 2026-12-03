@@ -1,0 +1,79 @@
+// The Transfer Profile (OakBarn Brewery, 2026-11-20, Process Sandbox entry 11; 2026-12-03: "The time of the flow is in a Default
+// Settings where the different combinations of vessel is there with their SPG Rate (seconds per gallon)"). Rule 16.15.
+// One row per transfer path: tap water through the manifold into a Vessel, or Vessel to Vessel with a pump. Each row has the valves
+// and pumps to turn on, in order (the daisy chain), the valves to close first, and two rates in seconds per litre: Low (under 12 L)
+// and Regular (12 L and over), each with its history of measured rates. Kept in litres and s/L; shown as s/gal with US Units (Rule 2.59).
+export const LOW_L = 12;                    // under 12 L is a Low fill (OakBarn Brewery, 2026-11-20: "less than 12 liters and greater than 12 liters")
+export const CAL_SEC = 120;                 // no rate yet: the first calibration fill runs 2 minutes (OakBarn Brewery, 2026-11-20)
+export const L_PER_GAL = 3.785411784;
+export const HIST_MAX = 20;                 // the newest 20 measured rates are kept per column
+export const TAP = 'Tap Water';
+export const COLS = [['low', 'Low'], ['regular', 'Regular']];
+
+// a Vessel liquid is filled into or moved from: a Vessel, a Stove Top Vessel or an Ice Water Can, not a chiller, coil or fitting
+export const TANK_TYPES = ['vessel', 'stoveTop', 'stoveTopOut', 'iceCan'];
+export const isTank = g => g?.kind === 'vessel' && TANK_TYPES.includes(g.vesselType ?? 'vessel') && !!g.name;
+export const column = litres => (Number(litres) < LOW_L ? 'low' : 'regular');
+const num = v => (v === '' || v === null || v === undefined ? NaN : Number(v));
+const pos = v => { const n = num(v); return Number.isFinite(n) && n > 0 ? n : null; };
+export const mean = a => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : NaN);
+export function sd(a) { if (a.length < 2) return 0; const m = mean(a); return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / (a.length - 1)); }
+const round = (v, d = 2) => Math.round(v * 10 ** d) / 10 ** d;
+
+// a rate in the Units and back: s/L inside, s/gal shown with US (s/gal = s/L x 3.785)
+export const rateShown = (sPerL, units) => (pos(sPerL) === null ? '' : round(units === 'Metric' ? sPerL : sPerL * L_PER_GAL));
+export const rateStored = (shown, units) => { const n = pos(shown); return n === null ? null : units === 'Metric' ? n : n / L_PER_GAL; };
+export const rateUnit = units => (units === 'Metric' ? 's/L' : 's/gal');
+export const volShown = (litres, units) => round(units === 'Metric' ? litres : litres / L_PER_GAL);
+export const volStored = (shown, units) => { const n = num(shown); return Number.isFinite(n) ? (units === 'Metric' ? n : n * L_PER_GAL) : null; };
+export const volUnit = units => (units === 'Metric' ? 'L' : 'gal');
+
+const nameList = v => (Array.isArray(v) ? v : String(v ?? '').split(',')).map(x => String(x ?? '').trim()).filter(Boolean);
+function cleanCol(c) {
+  const hist = (Array.isArray(c?.hist) ? c.hist : []).map(pos).filter(x => x !== null).slice(-HIST_MAX);
+  const rate = pos(c?.rate);
+  return { ...(rate !== null ? { rate } : {}), hist };
+}
+// a row as saved: nothing is dropped that a user typed (Rule: never drop fields); bad numbers are left empty
+export function cleanRow(r, i = 0) {
+  const from = String(r?.from ?? '').trim() || TAP, to = String(r?.to ?? '').trim();
+  return { ...r, id: String(r?.id || `tr${i + 1}`), name: String(r?.name ?? '').trim() || `${from} to ${to || '?'}`, from, to,
+    open: nameList(r?.open), close: nameList(r?.close), low: cleanCol(r?.low), regular: cleanCol(r?.regular) };
+}
+export const cleanTransfers = list => (Array.isArray(list) ? list.filter(r => r && typeof r === 'object').map(cleanRow) : []);
+
+// transfer "Tap Water to HLT", ... finds its row by its name, any capitals and spaces or ~ or _
+const key = s => String(s ?? '').trim().toLowerCase().replace(/[\s_~]+/g, ' ');
+export const findRow = (list, name) => (Array.isArray(list) ? list.find(r => key(r?.name) === key(name)) : undefined) ?? null;
+
+// the rate for this many litres: the column's saved rate, or null (no rate yet: a 2 minute calibration)
+export const rateFor = (row, litres) => pos(row?.[column(litres)]?.rate);
+
+// After a fill: is the new rate worth asking about? Under 3 rates in the history: always ask. Then only when it is outside
+// 2 standard deviations of the history (Fritz OK, 2026-11-20). Returns { ask, mean, sd, n }.
+export function judge(hist, rate) {
+  const h = (hist ?? []).filter(x => Number.isFinite(x)), n = h.length, m = mean(h), s = sd(h);
+  if (n < 3) return { ask: true, mean: m, sd: s, n };
+  // the band is never narrower than 2% of the average, so rates that happened to match exactly do not ask about every small change
+  return { ask: Math.abs(rate - m) > Math.max(2 * s, 0.02 * m), mean: m, sd: s, n };
+}
+// keep a measured rate. use: true = the saved rate becomes the new one (asked and Yes, or the first one); 'mean' = inside 2 SD, the
+// saved rate becomes the average of the history; false = asked and No: nothing kept.
+export function learn(row, col, rate, use) {
+  if (!use || !(rate > 0)) return row;
+  const c = row[col] ?? (row[col] = { hist: [] });
+  c.hist = [...(c.hist ?? []), rate].slice(-HIST_MAX);
+  c.rate = use === 'mean' ? mean(c.hist) : rate;
+  return row;
+}
+
+// Fill in rows (OakBarn Brewery, 2026-11-20: "The rows could be populated with the possible combinations of Transfer"): Tap Water to
+// each Vessel, then each Vessel to each other Vessel. A row that is already there (same From and To) is kept as it is.
+export function suggestRows(vessels, have = []) {
+  const out = cleanTransfers(have), has = (f, t) => out.some(r => key(r.from) === key(f) && key(r.to) === key(t));
+  const vs = vessels.filter(v => v?.name);
+  const add = (f, t, fl, tl) => { if (!has(f, t)) out.push(cleanRow({ id: `tr${out.length + 1}_${Date.now().toString(36)}`, name: `${fl} to ${tl}`, from: f, to: t, open: [], close: [] }, out.length)); };
+  for (const v of vs) add(TAP, v.name, TAP, v.label || v.name);
+  for (const a of vs) for (const b of vs) if (a !== b) add(a.name, b.name, a.label || a.name, b.label || b.name);
+  return out;
+}
