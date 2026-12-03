@@ -2107,5 +2107,19 @@
  "The pump that matches this one. Click to choose it from the pictures.": "La pompe qui correspond à celle-ci. Cliquez pour la choisir parmi les images.",
  "Choose the pump from the pictures of the Pump Type ticked": "Choisissez la pompe parmi les images du Pump Type coché",
  "An All in One only: ticked, Skynet runs it through its own app connection (API); unticked, you run it by hand.": "Seulement pour un All in One : cochée, Skynet le pilote par sa propre connexion d’application (API) ; décochée, vous le pilotez à la main.",
- "Ticked: Skynet runs this All in One through its own app connection (API), like a BrewZilla Gen 4.1. Unticked: you run it by hand.": "Cochée : Skynet pilote cet All in One par sa propre connexion d’application (API), comme un BrewZilla Gen 4.1. Décochée : vous le pilotez à la main."
+ "Ticked: Skynet runs this All in One through its own app connection (API), like a BrewZilla Gen 4.1. Unticked: you run it by hand.": "Cochée : Skynet pilote cet All in One par sa propre connexion d’application (API), comme un BrewZilla Gen 4.1. Décochée : vous le pilotez à la main.",
+ "Shown on the Tab, for example BrewZilla. Never blank.": "Affiché sur l’onglet, par exemple BrewZilla. Jamais vide.",
+ "The valve on the Outlet, or None.": "La vanne sur la sortie, ou None.",
+ "The picture of this All in One on the Build Tab, with its IPs.": "L’image de cet All in One sur le Build Tab, avec ses IP.",
+ "The All in One that matches yours. Click to choose it from the pictures.": "L’All in One qui correspond au vôtre. Cliquez pour le choisir parmi les images.",
+ "Choose the All in One from the pictures": "Choisir l’All in One parmi les images",
+ "An All in One: it was ticked on how this vessel is heated.": "Un All in One : il a été coché sur la façon dont cette cuve est chauffée.",
+ "An All in One has its Outlet at the Center Low.": "Un All in One a sa sortie en Center Low.",
+ "An All in One has its own Electronic probe.": "Un All in One a sa propre sonde électronique.",
+ "The probe is inside the All in One.": "La sonde est à l’intérieur de l’All in One.",
+ "A Process Item: in any Process line while it boils, this name is the Temperature its probe reads.": "Un élément de Process : dans toute ligne de Process pendant l’ébullition, ce nom est la température que lit sa sonde.",
+ "A Process Item: in any Process line while it mashes, this name is the Temperature its probe reads.": "Un élément de Process : dans toute ligne de Process pendant l’empâtage, ce nom est la température que lit sa sonde.",
+ "A Process Item: in any Process line while it heats water, this name is the Temperature its probe reads.": "Un élément de Process : dans toute ligne de Process pendant qu’il chauffe l’eau, ce nom est la température que lit sa sonde.",
+ "An All in One has its own Electric Heating Element(s).": "Un All in One a sa ou ses propres résistances électriques.",
+ "The heating element is inside the All in One.": "La résistance est à l’intérieur de l’All in One."
 }

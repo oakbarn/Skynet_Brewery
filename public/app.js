@@ -35,7 +35,7 @@ import { CAL_KINDS, CAL_TYPES, calSummary, pairsFrom, pairsText, pwmVolts } from
 import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, cloneName, cloneNumber, widgetTypeId, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe } from './recipeinterview.js';
-import { PELTIER_DB_POP, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMP_COVER_PICKS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, vesselCountOf, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel } from './setupinterview.js';
+import { PELTIER_DB_POP, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMP_COVER_PICKS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_GRAPHICS, AIO_PICS, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, vesselCountOf, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -7918,8 +7918,8 @@ async function buildBrewery(a, how) {
   for (const tg of (how?.order?.length ? how.order : buildTargets(a))) {
     // an All in One picked by its picture: placed from its Vessel Template (its IPs, and the Brewzilla's QD hose, come with it); its
     // Devices go under it
-    const tn = tg === 'vessel' && aioTemplateOf(a), tt = tn && tplOf('vessel', tn);
-    if (tt) { const g = placeTabVessel(tt, tab, ((n, i = 2) => { let x = n; while ([...draft.graphics, ...draft.elements].some(q => (q.name || '').toLowerCase() === x.toLowerCase())) x = `${n}_${i++}`; return x; })(AIO_PICKS.find(([k]) => k === a.vesselAio)?.[1].replace(/\s+/g, '') || 'AllInOne'));
+    const tn = aioTemplateOf(a, tg), tt = tn && tplOf('vessel', tn);
+    if (tt) { const g = placeTabVessel(tt, tab, ((n, i = 2) => { let x = n; while ([...draft.graphics, ...draft.elements].some(q => (q.name || '').toLowerCase() === x.toLowerCase())) x = `${n}_${i++}`; return x; })(plainLetters(String(a[tg + 'Label'] ?? '').trim()).replace(/\s+/g, '~').replace(/[^\w~]/g, '') || AIO_PICKS.find(([k]) => k === (tg === 'vessel' ? a.vesselAio : aioGraphicOf(a, tg)))?.[1].replace(/\s+/g, '') || 'AllInOne'));
       const dx = left - (+g.x || 0); g.x = (+g.x || 0) + dx; shiftVesselParts(g, dx, 0); shiftTplHoses(g, dx);
       left += (+g.w || 200) + 120; made.push(g.label || g.name); under[tg] = { x: +g.x || 0, y: (+g.y || 0) + (+g.h || 300) + 30, n: 0 }; continue; }
     const w = interviewPot(a, tg), pr = devs[`${tg}_probe`];
@@ -9354,8 +9354,25 @@ function ivVesselFields(w) {
     // shown only when there is an Additional IP (OakBarn Brewery, 2026-11-30, his picture: "On display if there is an additional IP")
     xs.push(['xp' + i, `14. Additional IP${i ? ` ${i + 1}` : ''}`, 'sel', [['', 'None'], ...free], true, false, { tip: LAYOUT_TIP('One more hole in the vessel, at a place no other part uses.') }],
       ...(w['xp' + i] ? [['xl' + i, '14a. IP Label', 'text', null, false, false, { tip: 'Its own Label, shown on the Build Tab. Blank: where it is on the vessel.' }], ...two(['xt' + i, '14b. IP Type', 'sel', POT_IP_TYPES.filter(([k]) => k), false, false, { tip: 'The connector on it, with its size.' }], ['xc' + i, '14c. Open or Closed', 'sel', POT_IP_END, false, false, { tip: 'Open: something joins it. Closed: an End Cap on it.' }])] : [])); }
-  return [...two([...off('_ivUnits', 'Units', 'The Units picked on the first step of the Setup Interview.').slice(0, 6), { ...off('_ivUnits', 'Units', 'The Units picked on the first step of the Setup Interview.')[6], pairCls: 'ivSizeRow' }], ['vheight', '1. Height', 'num', null, false, false, { tip: 'Inside, from the bottom to the top.' }],
-      ['diameter', '2. Diameter', 'num', null, false, false, { tip: 'Inside, across the vessel.' }]),
+  const units = two([...off('_ivUnits', 'Units', 'The Units picked on the first step of the Setup Interview.').slice(0, 6), { ...off('_ivUnits', 'Units', 'The Units picked on the first step of the Setup Interview.')[6], pairCls: 'ivSizeRow' }], ['vheight', '1. Height', 'num', null, false, false, { tip: 'Inside, from the bottom to the top.' }],
+      ['diameter', '2. Diameter', 'num', null, false, false, { tip: 'Inside, across the vessel.' }]);
+  // an All in One among 2 or more vessels: only what it has, the rest ⛔ (OakBarn Brewery, 2026-12-02, his 4.5 picture); a Process name for
+  // each of Boil, Mash and HLT, as it does all three; its Graphic is picked from the pictures (the 🖼 Choose button under the boxes)
+  if (w.aio) { const pr = (k, t, vt, tip) => [k, t, 'sel', vesselProcesses(vt).map(x => [x, x]), false, false, { tip }];
+    return [...units,
+      ['label', 'Label', 'text', null, false, false, { tip: 'Shown on the Tab, for example BrewZilla. Never blank.' }],
+      ...two(off('_ivType', 'General Type', 'An All in One: it was ticked on how this vessel is heated.'), off('_ivTab', 'Tab It Goes On', 'The vessel goes on a Tab of the new Schema made at the end of the Setup Interview.')),
+      ...two(off('_ivOutlet', '3. Outlet', 'An All in One has its Outlet at the Center Low.'), ['outletValve', '3A. Outlet Valve', 'sel', POT_VALVES, false, false, { tip: 'The valve on the Outlet, or None.' }]),
+      // Skynet Control? unticked: no probe, Process names or heater (OakBarn Brewery, 2026-12-02, his 4.5 picture with it unticked)
+      ...(w.skynet === false ? [] : [off('_ivTemp', '4. Temperature', 'An All in One has its own Electronic probe.'),
+      ...two(off('_ivMount', '4B. Thermowell', 'The probe is inside the All in One.'), off('_ivWhere', '4C. Where It Is', 'The probe is inside the All in One.')),
+      ...two(pr('process', '4D. Boil Process', 'Brew Kettle', 'A Process Item: in any Process line while it boils, this name is the Temperature its probe reads.'),
+        pr('processMash', '4E. Mash Process', 'Mash Tun', 'A Process Item: in any Process line while it mashes, this name is the Temperature its probe reads.'),
+        pr('processHlt', '4F. HLT Process', 'HLT', 'A Process Item: in any Process line while it heats water, this name is the Temperature its probe reads.')),
+      off('_ivHeat', '10. How Heated', 'An All in One has its own Electric Heating Element(s).'),
+      off('_ivHeater', '10A. Heater 1', 'The heating element is inside the All in One.')])];
+  }
+  return [...units,
     ['label', 'Label', 'text', null, false, false, { tip: 'Shown on the Tab, for example HLT. Never blank.' }],
     ...two(['vtype', 'General Type', 'vlist', 'vbTypes', true, false, { tip: 'What the vessel is: HLT, Mash Tun, Boil Kettle ... It picks the Process names for its Temperature (4D).' }], off('_ivTab', 'Tab It Goes On', 'The vessel goes on a Tab of the new Schema made at the end of the Setup Interview.')),
     ...two(['outlet', '3. Outlet', 'sel', POT_OUTLET, true, false, { tip: LAYOUT_TIP(POT_OUTLET_TIP) }], on('outlet') ? ['outletValve', '3A. Outlet Valve', 'sel', POT_VALVES, false, false, { tip: 'The valve on the Outlet, or None. A Motorized one is run by Skynet from a Port.' }] : null),
@@ -9532,12 +9549,12 @@ function defVesselGrids(body, units) {
 // a drop down that belongs to the one ticked choice sits under that Tick Box, its words to its left (OakBarn Brewery, 2026-12-02, his 4.2
 // picture: "Have the DDLB under what it belongs to on all Dialogs when there is only one choice at a time"). Too narrow a page: at the left
 // the pictures of the pumps of one Pump Type, in a pop-up: a click picks one and closes it (the Setup Interview's Pump Type page)
-function pumpPicPop(list, cur, done) {
+function pumpPicPop(list, cur, done, pics = PUMP_PICS, head = 'Choose the pump', hint = 'Click the picture of your pump.') {
   const d = h('dialog', { class: 'miniDlg setupPumpPop', 'data-nomenu': '' }), end = () => { d.close(); d.remove(); };
-  d.append(h('div', { class: 'bar' }, h('b', {}, 'Choose the pump'), h('span', { class: 'spacer' }), h('button', { type: 'button', class: 'boxX', title: 'Close', 'aria-label': 'Close', onclick: end }, '✕')),
-    h('p', { class: 'muted' }, 'Click the picture of your pump.'),
+  d.append(h('div', { class: 'bar' }, h('b', {}, head), h('span', { class: 'spacer' }), h('button', { type: 'button', class: 'boxX', title: 'Close', 'aria-label': 'Close', onclick: end }, '✕')),
+    h('p', { class: 'muted' }, hint),
     h('div', { class: 'setupPots' }, ...list.map(([t, k]) => h('button', { type: 'button', class: 'setupPot' + (cur === k ? ' cur' : ''), onclick: () => { end(); done(k); } },
-      PUMP_PICS[k] ? h('img', { src: media(PUMP_PICS[k]), alt: t, style: 'height:120px;width:auto' }) : '', h('b', {}, t)))));
+      pics[k] ? h('img', { src: media(pics[k]), alt: t, style: 'height:120px;width:auto' }) : '', h('b', {}, t)))));
   d.addEventListener('cancel', ev => { ev.preventDefault(); end(); });
   document.body.append(d); d.showModal();
 }
@@ -17726,10 +17743,11 @@ async function setupInterview({ first = false } = {}) {
           // Diameter are the Size page's, its Label the Label typed on its first page
           const v = q.vessel, base = interviewPot(a, v, false), w0 = interviewPot(a, v), sz = a[v + 'Size'] && typeof a[v + 'Size'] === 'object' ? a[v + 'Size'] : {};
           const work = { ...w0, units: a.units === 'Metric' ? 'Metric' : 'US', vheight: sz.vheight ?? '', diameter: sz.diameter ?? '', label: String(a[v + 'Label'] ?? '').trim() || w0.label,
-            probeType: w0.probeType || tempKinds()[0]?.[1] || '', _ivTab: 'New Schema', _ivUnits: a.units === 'Metric' ? 'Metric (liters, cm)' : 'US (gallons, inches)' };
+            probeType: w0.probeType || tempKinds()[0]?.[1] || '', _ivTab: 'New Schema', _ivUnits: a.units === 'Metric' ? 'Metric (liters, cm)' : 'US (gallons, inches)' ,
+            ...(w0.aio ? { skynet: a[v + 'Skynet'] !== false, _ivType: 'All in One', _ivOutlet: 'Center Low', _ivTemp: 'Electronic', _ivMount: 'Internal', _ivWhere: 'Internal', _ivHeat: 'Electric Heating Element(s)', _ivHeater: 'Internal' } : {}) };
           Object.entries(w0.extras || {}).slice(0, POT_EXTRA_ROWS).forEach(([k, t], i) => Object.assign(work, { ['xp' + i]: k, ['xt' + i]: t, ['xc' + i]: w0.extraCaps?.[k] ? 'cap' : 'open', ['xl' + i]: w0.extraNames?.[k] || '' }));
           // 4d. Process follows the General Type (its list redrawn when the General Type changes)
-          const proc = () => { const l = vesselProcesses(work.vtype); if (!l.includes(work.process) && (work.process || l.length)) { work.process = l[0] || ''; if (box.isConnected) { box._rebuild?.(); a[v + 'Box'] = vesselBoxDiff(work, base) || ''; } } };
+          const proc = () => { if (work.aio) return; const l = vesselProcesses(work.vtype); if (!l.includes(work.process) && (work.process || l.length)) { work.process = l[0] || ''; if (box.isConnected) { box._rebuild?.(); a[v + 'Box'] = vesselBoxDiff(work, base) || ''; } } };
           const box = h('div', { class: 'ivDevBody ivVesselBox' }), keep = () => {
             try { readFields(work, box); potExtrasRead(work); } catch { }
             a[v + 'Box'] = vesselBoxDiff(work, base) || '';
@@ -17742,6 +17760,17 @@ async function setupInterview({ first = false } = {}) {
           proc(); body.append(box);
           bindForm(box, ivVesselFields, work);
           box.addEventListener('input', keep); box.addEventListener('change', keep);
+          // an All in One: Skynet Control? beside its heading (the same Tick Box as under its All in One tick), and 15. Graphic: its name,
+          // the pictures pop up from 🖼 Choose (OakBarn Brewery, 2026-12-02, his 4.5 picture: "Put Name here but have the Picture Picker
+          // come up the red Hexagon")
+          if (w0.aio) {
+            body.querySelector('.setupHead2')?.append(' ', h('label', { class: 'setupSkyHead', title: 'Ticked: Skynet runs this All in One through its own app connection (API), like a BrewZilla Gen 4.1. Unticked: you run it by hand.' },
+              'Skynet Control? ', h('input', { type: 'checkbox', ...(a[v + 'Skynet'] !== false ? { checked: true } : {}), onchange: e => { a[v + 'Skynet'] = e.target.checked; persist(); draw(); } })));
+            const pick = () => pumpPicPop(AIO_GRAPHICS.map(([k, t]) => [t, k]), work.graphic, k => { work.graphic = k; a[v + 'Box'] = vesselBoxDiff(work, base) || ''; persist(); draw(); }, AIO_PICS, 'Choose the All in One', 'Click the picture of your All in One.');
+            body.append(h('p', { class: 'setupPlace setupPumpPick ivAioGraphic' }, h('b', { title: 'The picture of this All in One on the Build Tab, with its IPs.' }, '15. Graphic '),
+              h('input', { type: 'text', readonly: true, class: 'setupPumpName', style: 'width:16em;cursor:pointer', value: AIO_GRAPHICS.find(([k]) => k === work.graphic)?.[1] || 'BrewZilla', title: 'The All in One that matches yours. Click to choose it from the pictures.', onclick: pick }), ' ',
+              h('button', { type: 'button', class: 'setupPumpPicBtn', title: 'Choose the All in One from the pictures', onclick: pick }, '🖼 Choose')));
+          }
           body.append(h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶')));
         } else if (q.kind === 'potlook') {
           // the vessel built from the answers, in place of picking a Template: one page with the IPs numbered (and their list) beside

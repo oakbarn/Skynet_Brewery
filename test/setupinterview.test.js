@@ -563,7 +563,12 @@ console.log('setup interview: Interface step ok');
   // its other pages are not asked, Used for is All in One, and it needs no Port
   assert.deepEqual(m.MULTI_HEATS.at(-1), ['aio', 'All in One']); assert.ok(!m.MULTI_HEATS.some(([k]) => k === 'bottom'));
   { const c = ctx(), a = { ...startAnswers(c), vesselCount: '2', v1Heat: 'aio', v2Heat: 'element' }, ids = shownQuestions(a, c).map(q => q.id);
-    assert.ok(ids.includes('v1Heat') && !ids.some(i => /^v1(?!Heat)/.test(i)), 'an All in One: only its How is it heated page');
+    assert.deepEqual(ids.filter(i => /^v1/.test(i)), ['v1Heat', 'v1Box'], 'an All in One: How is it heated, then its vessel box (his 4.5 picture)');
+    { const w = m.interviewPot(a, 'v1'); assert.equal(w.aio, true); assert.equal(w.vtype, 'All in One'); assert.equal(w.outlet, 'low');
+      assert.deepEqual([w.process, w.processMash, w.processHlt], ['skn_Boil_Temp_1', 'skn_Mash_Temp_1', 'skn_HLT_Temp_1']); assert.equal(w.graphic, 'brewzilla'); }
+    assert.equal(m.aioTemplateOf(a, 'v1'), 'Kettle_Brewzilla_Electric', 'Skynet Control?: the electric Template');
+    assert.equal(m.aioTemplateOf({ ...a, v1Skynet: false, v1Box: { graphic: 'digiboil' } }, 'v1'), 'Kettle_DigiBoil', 'unticked: the hand-set one, its Graphic picked');
+    assert.equal(m.aioTemplateOf(a, 'v2'), '', 'not an All in One');
     assert.ok(ids.includes('v2Use'), 'the next vessel is asked'); assert.equal(a.v1Skynet, true, 'Skynet Control? ticked to start');
     const o = setupSave({ ...a, v1Skynet: false }, c).brewDefaults; assert.equal(o.v1Use, 'aio'); assert.equal(o.v1Skynet, false);
     assert.ok(!m.deviceList(a).some(x => x.t === 'v1'), 'no Port for an All in One among several'); }

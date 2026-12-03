@@ -340,7 +340,7 @@ export function vesselRows(n) {
       other: { tick: 'other', key: v + 'UseOther' },
       // no All in One here: it is ticked on How is it heated (OakBarn Brewery, 2026-12-02, his 4.3 picture: "all in one gone")
       ask: `What is Vessel ${n} used for?`, why: 'Tick what this vessel does on Brew Day.', choices: IV_USES, start: ctx => ok(IV_USES, D(ctx, 'Use')) },
-    ...buildRows(v, `Vessel ${n}`, of, when, ctx => partsClean(D(ctx, 'Parts')), ctx => D(ctx, 'Size'))].map((q, i) => i ? { ...q, aioOf: v } : q);
+    ...buildRows(v, `Vessel ${n}`, of, when, ctx => partsClean(D(ctx, 'Parts')), ctx => D(ctx, 'Size'))].map((q, i) => i && q.id !== v + 'Box' ? { ...q, aioOf: v } : q);
 }
 // the rows that build one vessel from the answers, after how it is heated (and what it is used for): IP Placements, its parts, The IPs
 // drawn, its size, then the three pictures. v: the answers' prefix ('v1', or 'vessel' for one vessel); who: its name in the questions
@@ -400,7 +400,12 @@ export const AIO_PICS = { brewzilla: 'Images/Skynet/Vessels/Vessel_Brewzilla.svg
 export const AIO_TEMPLATES = { aiomanual: { brewzilla: 'Kettle_Brewzilla_65L', grainfather: 'Kettle_Grainfather_Electric', digiboil: 'Kettle_DigiBoil' },
   aiocontrol: { brewzilla: 'Kettle_Brewzilla_Electric', grainfather: 'Kettle_Grainfather_Electric', digiboil: 'Kettle_DigiBoil_Electric' } };
 // the Vessel Template the one All in One is placed from ('' when it is built from the answers)
-export const aioTemplateOf = a => vesselCountOf(a?.vesselCount) === 1 ? AIO_TEMPLATES[a?.vesselHeat]?.[a?.vesselAio] || '' : '';
+export const aioTemplateOf = (a, v = 'vessel') => v === 'vessel' ? vesselCountOf(a?.vesselCount) === 1 ? AIO_TEMPLATES[a?.vesselHeat]?.[a?.vesselAio] || '' : ''
+  : isAioVessel(a, v) ? AIO_TEMPLATES[a?.[v + 'Skynet'] === false ? 'aiomanual' : 'aiocontrol'][aioGraphicOf(a, v)] || '' : '';
+// an All in One among 2 or more vessels: its 15. Graphic (the All in One pictures; BrewZilla to start), on its vessel box page
+// (OakBarn Brewery, 2026-12-02, his 4.5 picture: "All In One Skynet Pictures: Put Name here but have the Picture Picker come up the red Hexagon")
+export const AIO_GRAPHICS = AIO_PICKS.filter(([k]) => AIO_PICS[k]);
+export const aioGraphicOf = (a, v) => { const g = vesselBoxClean(a?.[v + 'Box'])?.graphic; return AIO_PICS[g] ? g : 'brewzilla'; };
 // no simple pot picks any more (OakBarn Brewery, 2026-11-29: "just make all vessels with the exception of the all in Ones ... built from H
 // and D"; "Keep only the all in one as they cannot be modified"): every vessel is built from its parts and Size
 const simplePot = () => '';
@@ -423,7 +428,7 @@ export const vesselProcesses = vtype => VESSEL_PROCESS[vtype] ? [1, 2, 3, 4].map
 // the boxes of a vessel's box that are kept (what was changed from the answers before it): the parts, never its size or Label
 export const VESSEL_BOX_KEYS = ['vtype', 'process', 'outlet', 'outletValve', 'falseBottom', 'tempKind', 'probeType', 'tempMount', 'probe', 'tangential', 'tangentialValve',
   'sight', 'volSensor', 'float1', 'float1Ht', 'float1Nc', 'float2', 'float2Ht', 'float2Nc', 'heat', 'heater', 'heaterHt', 'heater2', 'heater2Ht', 'gas', 'igniter',
-  'sparge', 'spargeShut', 'spargeTee', 'steam', 'steamReducer', 'herms', 'hermsMat', 'hermsIn'];
+  'sparge', 'spargeShut', 'spargeTee', 'steam', 'steamReducer', 'herms', 'hermsMat', 'hermsIn', 'graphic', 'processMash', 'processHlt'];
 const VESSEL_BOX_MAPS = ['extras', 'extraCaps', 'extraNames'];
 // a vessel's box as kept: only its known boxes, plain values (null: nothing changed)
 export function vesselBoxClean(v) {
@@ -461,6 +466,11 @@ export function interviewPot(a, v, box = true) {
   if (w.tempKind === 'electronic' && !w.probeType && a?.defProbeType) w.probeType = a.defProbeType;      // Default settings' Probe Type (2026-12-02)
   const bx = box ? vesselBoxClean(a?.[v + 'Box']) : null; if (bx) Object.assign(w, bx);
   { const l = vesselProcesses(w.vtype); if (!l.includes(w.process)) w.process = l[0] || ''; }      // 4d. Process: one of its General Type's
+  // an All in One among 2 or more vessels: its own box (OakBarn Brewery, 2026-12-02, his 4.5 picture): All in One, Center Low Outlet,
+  // an Electronic probe inside it, Electric Heating Element(s), a Process name for each of Boil, Mash and HLT, and its Graphic
+  if (heat === 'aio' && v !== 'vessel') { Object.assign(w, { aio: true, vtype: 'All in One', outlet: 'low', tempKind: 'electronic', heat: 'element' });
+    for (const [k, t] of [['process', 'Brew Kettle'], ['processMash', 'Mash Tun'], ['processHlt', 'HLT']]) { const l = vesselProcesses(t); if (!l.includes(w[k])) w[k] = l[0]; }
+    if (!AIO_PICS[w.graphic]) w.graphic = 'brewzilla'; }
   // the Manual Valves picked on the Plan (VALVE_ROWS): '' (Skipped: no valve, or a Motorized one) leaves the opening open; not asked
   // leaves it open too; a QD on the valve's end
   // (asked only on the Plan, New to IoT Arduino and Know IoT Brewery not Wired)
@@ -787,7 +797,7 @@ const valveWho = (a, v) => { const u = useWords(a, v);
 // how it is connected to the Manifold is its own answer, <id>Conn
 export const VALVE_ROWS = ['vessel', ...VESSEL_NUMS.map(n => `v${n}`)].flatMap(v => VALVE_OPENINGS.map(([k, words, field]) => ({
   id: `${v}${k}Valve`, step: 'Interface', kind: 'pick', tick: true, save: 'defaults', conn: true, when: { automation: ['newiot', 'knowiot'] },
-  show: a => buildTargets(a).includes(v) && !(v === 'vessel' && aioTemplateOf(a)) && interviewPot({ ...a, [`${v}${k}Valve`]: undefined }, v)[field] !== 'none',
+  show: a => buildTargets(a).includes(v) && !aioTemplateOf(a, v) && interviewPot({ ...a, [`${v}${k}Valve`]: undefined }, v)[field] !== 'none',
   head: a => `Manual Valves: ${valveWho(a, v)}`, ask: a => `Which Manual Valve is on the ${words} of ${valveWho(a, v).replace(/^Your/, 'your')}?`,
   // confirm the valve: it may have been set on the vessel's box already; if not, this is an easy way to set it (OakBarn Brewery, 2026-11-30:
   // "5.14 Talk about confirm the outlets on the vessels (which could have been set early now. But if they were not set this is easy way to do it")

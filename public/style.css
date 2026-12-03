@@ -2269,3 +2269,6 @@ input.tickBox { width: 20px; height: 20px; margin: 0 0 0 4px; vertical-align: mi
 .defTab .defVHeadRow .defVHead { flex: 1 1 auto; }
 .defTab .defVShut { display: inline-flex; gap: 6px; }
 .defTab .defVShut.hidden { display: none; }
+/* an All in One's Skynet Control? beside its heading on its vessel box page (OakBarn Brewery, 2026-12-02, his 4.5 picture) */
+.setupDlg .setupSkyHead { display: inline-flex; align-items: center; gap: 6px; margin-left: 24px; font-size: 14px; font-weight: normal; vertical-align: middle; }
+.setupDlg .setupSkyHead input[type=checkbox] { width: auto; min-width: 0; flex: none; transform: scale(1.4); }
