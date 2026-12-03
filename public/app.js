@@ -9637,6 +9637,28 @@ const steamSlayerSvg = out => { const f = out > 0 ? '' : ' transform="translate(
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 96" width="44" height="96"><defs><linearGradient id="ssg" x1="0" x2="1"><stop offset="0" stop-color="#8d9399"/><stop offset=".45" stop-color="#e3e6e9"/><stop offset="1" stop-color="#7b8187"/></linearGradient></defs><g${f}>`
     + `<rect x="2" y="7" width="18" height="14" fill="url(#ssg)" stroke="#3d4247" stroke-width="1.5"/><rect x="18" y="2" width="20" height="86" rx="3" fill="url(#ssg)" stroke="#3d4247" stroke-width="1.5"/>`
     + `<rect x="37" y="10" width="6" height="8" fill="#2f86c9" stroke="#1d5a88" stroke-width="1"/><rect x="24" y="87" width="8" height="8" fill="url(#ssg)" stroke="#3d4247" stroke-width="1.5"/></g></svg>`; };
+// a HERMS Coil as Built: loops stacked between its two ends (back halves darker), a lead from each end to its IP at the wall, a ring
+// fitting on each IP; copper or stainless
+function hermsCoilSvg(w, a, b, cx, PW, BW, BH) {
+  const cu = w.hermsMat !== 'stainless', fill = cu ? '#c87533' : '#cfd4d9', back = cu ? '#7a4520' : '#7d848a', edge = cu ? '#5a3216' : '#4a5056';
+  const f = n => +n.toFixed(1), y0 = Math.min(a[1], b[1]), y1 = Math.max(a[1], b[1]), rx = PW * 0.26, n = Math.max(3, Math.round((y1 - y0) / 11)), step = (y1 - y0) / n;
+  const word = POT_HERMS_MAT.find(([k]) => k === w.hermsMat)?.[1] || 'Copper';
+  const [hi, lo] = a[1] <= b[1] ? [a, b] : [b, a], sg = hi[0] < cx ? -1 : 1, k = 7, R = cx + sg * rx, L = cx - sg * rx;
+  const tube = (d, c = fill) => `<path d="${d}" fill="none" stroke="${edge}" stroke-width="5.5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/>`;
+  let backs = '', fronts = '';
+  // the top end is on the side of the higher IP; each turn goes down across the front, then back across the back
+  for (let i = 0; i < n; i++) { const y = y0 + i * step;
+    fronts += tube(`M${f(R)} ${f(y)} C${f(R)} ${f(y + k)} ${f(L)} ${f(y + step + k)} ${f(L)} ${f(y + step)}`);
+    if (i < n - 1) backs += `<path d="M${f(L)} ${f(y + step)} C${f(L)} ${f(y + step - k)} ${f(R)} ${f(y + step - k)} ${f(R)} ${f(y + step)}" fill="none" stroke="${back}" stroke-width="3.5" stroke-linecap="round"/>`; }
+  const ring = ([x, y]) => `<circle cx="${f(x)}" cy="${f(y)}" r="6" fill="#b9bec3" stroke="#3d4247" stroke-width="1.5"/><circle cx="${f(x)}" cy="${f(y)}" r="2.5" fill="${fill}"/>`;
+  // each end straight out to its IP at the wall; a bottom end that comes out on the far side runs behind the coil
+  const loBehind = (lo[0] < cx) !== (L < cx);
+  const loLead = loBehind ? `<path d="M${f(L)} ${f(lo[1])} H${f(lo[0])}" fill="none" stroke="${back}" stroke-width="3.5" stroke-linecap="round"/>` : tube(`M${f(L)} ${f(lo[1])} H${f(lo[0])}`);
+  const d = h('div', { class: 'potLookHerms', style: `position:absolute;left:0;top:0;width:${BW}px;height:${BH}px;pointer-events:none` });
+  d.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${BW}" height="${BH}" viewBox="0 0 ${BW} ${BH}"><g style="pointer-events:visiblePainted"><title>HERMS Coil: ${word}</title>`
+    + `${loBehind ? loLead : ''}${backs}${fronts}${tube(`M${f(hi[0])} ${f(hi[1])} H${f(R)}`)}${loBehind ? '' : loLead}${ring(hi)}${ring(lo)}</g></svg>`;
+  return d;
+}
 function potLook(w, mode, PW = 240) {
   const PH = Math.round(PW * potAspect(w)), M = mode === 'pipes' ? 70 : 24, box = h('div', { class: 'potLook', style: `position:relative;width:${PW + 2 * M}px;height:${PH + M + 24}px` });
   const pot = h('div', { style: `position:absolute;left:${M}px;top:12px;width:${PW}px;height:${PH}px;background:url("data:image/svg+xml,${encodeURIComponent(potSvg(w))}") center/100% 100% no-repeat` });
@@ -9655,6 +9677,10 @@ function potLook(w, mode, PW = 240) {
       h('div', { class: 'potLookNum', style: `left:${X(p) + (p.x > 0.7 ? -22 : 9)}px;top:${Y(p) - 9}px` }, String(i + 1))));
     return box;
   }
+  // the HERMS Coil inside, seen through the wall, in its own metal, with its two ends out to its Inlet and Outlet IPs (OakBarn Brewery,
+  // 2026-12-02: "I added a copper HERMS Coil and not displayed on graphics")
+  const hIn = spots.find(p => p.part === 'herms' && p.name === 'HERMS Inlet'), hOut = spots.find(p => p.part === 'herms' && p.name === 'HERMS Outlet');
+  if (hIn && hOut) box.append(hermsCoilSvg(w, [X(hIn), Y(hIn)], [X(hOut), Y(hOut)], M + PW / 2, PW, PW + 2 * M, PH + M + 24));
   const top = spots.find(p => p.key === 'sightTop'), bot = spots.find(p => p.key === 'sightBottom');
   if (top && bot) box.append(h('div', { class: 'potLookSight', title: 'Sight Glass', style: `left:${X(top) - 4}px;top:${Y(top)}px;height:${Y(bot) - Y(top)}px` }));
   for (const p of spots) {
