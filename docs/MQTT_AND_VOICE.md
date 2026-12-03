@@ -86,6 +86,7 @@ Everything uses the **Topic name** from Settings (default `brewpanel`).
 | `brewpanel/cmd/script/<script>/start` or `/stop` | Start or stop one process |
 | `brewpanel/cmd/timer/<timer>/start`, `/stop`, `/reset` | Control a timer |
 | `brewpanel/cmd/done` | **Done**: presses Done on the pop-up showing now (Manual valve, Confirmation, hose, plain ask, hand-set ask; never one that needs typing or a choice). Empty message (or Home Assistant's `PRESS`): the oldest first, the next stays up; or send its Name, Label or API_Name. With none showing, nothing happens. |
+| `brewpanel/cmd/acknowledge` | **Acknowledge**: closes every ✔ Acknowledge pop-up (the blue ones on every screen, Flame Out, Brain notices). |
 | `brewpanel/cmd/override` | **Override**: the same as the Override button. Empty: Any; or send a Process name. |
 | `brewpanel/cmd/manualvalve/set` | **Manual Valve Set**: Done, on Manual valve pop-ups only. |
 

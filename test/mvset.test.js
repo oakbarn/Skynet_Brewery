@@ -81,7 +81,9 @@ await send('cmd/override', 'PRESS');
 assert.ok(await until(() => store.getProp('Done', 'value') === 11), 'Override passed the wait');
 
 // Home Assistant gets a Manual Valve Set button
-for (const id of ['done', 'override']) assert.ok(b.discoveryConfigs().some(([c, x]) => c === 'button' && x.unique_id === 'brewpanel_' + id));
+let acked = 0; b.on('acknowledge', () => acked++);
+await send('cmd/acknowledge', 'PRESS'); assert.equal(acked, 1, 'Acknowledge goes to the Brain');
+for (const id of ['done', 'override', 'acknowledge']) assert.ok(b.discoveryConfigs().some(([c, x]) => c === 'button' && x.unique_id === 'brewpanel_' + id));
 const btn = b.discoveryConfigs().find(([, x]) => x.unique_id === 'brewpanel_manual_valve_set');
 assert.ok(btn && btn[0] === 'button' && btn[1].command_topic === 'brewpanel/cmd/manualvalve/set');
 // gravity points (Fritz 2026-12-02: "I like the 52")

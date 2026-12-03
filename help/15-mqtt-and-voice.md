@@ -28,6 +28,7 @@ A pop-up button can be pressed by MQTT or by voice (Home Assistant gets a button
 | Command | Topic | What it presses |
 |---|---|---|
 | **Done** | `brewpanel/cmd/done` | Done on a pop-up showing now: a Manual valve (Opened or Closed), a Confirmation, a hose, a plain ask, a "set it by hand" ask |
+| **Acknowledge** | `brewpanel/cmd/acknowledge` | Every ✔ Acknowledge pop-up: the blue ones on every screen, Flame Out, Brain notices |
 | **Override** | `brewpanel/cmd/override` | The Override button (send a Process name, or nothing for Any) |
 | **Manual Valve Set** | `brewpanel/cmd/manualvalve/set` | Done on a Manual valve pop-up only |
 
@@ -35,6 +36,7 @@ A pop-up button can be pressed by MQTT or by voice (Home Assistant gets a button
 - With more than one showing, the oldest is answered first and the next one stays up. Or send its Name, Label or API_Name as the message.
 - Pop-ups that need typing or a choice (an answer box, a reading, No Recipe Found, the Error pop-up) are left for you.
 - It never turns a Manual valve by itself: turn the real valve first, then say Done.
+- **Your own words:** the voice assistant decides what you say. For example, an Alexa Routine "Alexa, Roger" or "Alexa, Tally Ho" presses Acknowledge, and "Alexa, Roger Wilco" presses Done.
 
 ## Gravity by voice
 

@@ -3839,8 +3839,10 @@ with a value has a **Database and .API** box at the end of its Properties:
   needs a Voice Command. But the same Command Could work for different Buttons"; "KISS"): `<topic>/cmd/done` presses Done the same
   way on any Done pop-up (a Manual valve, a Confirmation, a QD hose, a plain `ask`, a hand-set ask), never one that needs typing or a
   choice (an `ask` with an answer box, take_reading, No Recipe Found, the Error pop-up); `<topic>/cmd/override` is the Override
-  button (a Process named, or Any). **Gravity points** (Fritz: "I like the 52"): an SG item (Units SG, or a Hydrometer in SG) set from
-  outside takes 52 or 1052 as 1.052. Home Assistant gets **Done**, **Override** and **Manual Valve Set** buttons. (Help 15); ten wrong
+  button (a Process named, or Any); `<topic>/cmd/acknowledge` (Fritz: "Acknowledge is 'Roger' or 'Tally Ho' or 'Fox One'. Done can
+  also be 'Roger Wilco'") closes every ✔ Acknowledge pop-up (the blue ones on every screen, Flame Out, Brain notices). The spoken
+  words (Roger, Roger Wilco ...) are set in the voice assistant (an Alexa Routine, a Home Assistant alias), not in Skynet. **Gravity points** (Fritz: "I like the 52"): an SG item (Units SG, or a Hydrometer in SG) set from
+  outside takes 52 or 1052 as 1.052. Home Assistant gets **Done**, **Acknowledge**, **Override** and **Manual Valve Set** buttons. (Help 15); ten wrong
   API keys in 10 minutes shut that address out for 15 minutes; every outside change is written in the Processes
   console.
 - These two settings are always user settable, also on a User version of a Skynet Template (an exception to
