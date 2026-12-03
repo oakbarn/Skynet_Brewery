@@ -85,6 +85,7 @@ Everything uses the **Topic name** from Settings (default `brewpanel`).
 | `brewpanel/cmd/stopall` | Stops all processes |
 | `brewpanel/cmd/script/<script>/start` or `/stop` | Start or stop one process |
 | `brewpanel/cmd/timer/<timer>/start`, `/stop`, `/reset` | Control a timer |
+| `brewpanel/cmd/manualvalve/set` | **Manual Valve Set**: presses Done on the Manual valve pop-up showing now (Opened or Closed). Empty message (or Home Assistant's `PRESS`): the only one waiting; with more than one waiting, send its Name, Label or API_Name. With none showing, nothing happens. |
 
 Values are kept on the broker ("retained"), so a gadget that connects later gets the latest value straight away. **A gGlobal whose .API is Off is never shared**, the same as the web API.
 

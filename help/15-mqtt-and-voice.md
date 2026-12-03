@@ -21,4 +21,13 @@
 
 Hardware inputs and temperatures are always read only, and a gGlobal is never shared (it has no .API). A shared alarm can always be silenced, and every Process can always be stopped. The settings page lists every shared item with its .API, and the Processes that voice and MQTT may start (tick them there).
 
+## Manual Valve Set
+
+When a Process waits on a **Manual valve** (its pop-up asks you to open or close it by hand, then press Done), MQTT can press **Done** for you, for example from a push button next to the valve. Send anything to `brewpanel/cmd/manualvalve/set`. The same command answers an **Opened** or a **Closed** pop-up.
+
+- It only answers a Manual valve pop-up that is showing right now. With none showing, nothing happens.
+- When more than one Manual valve is waiting, send the valve's Name, Label or API_Name as the message.
+- Home Assistant gets a **Manual Valve Set** button, so a voice assistant can press it too.
+- It never turns a valve by itself: turn the real valve first, then send it.
+
 The full guide, with the topic list and Alexa setup, is `docs/MQTT_AND_VOICE.md`.
