@@ -2261,6 +2261,7 @@ input.tickBox { width: 20px; height: 20px; margin: 0 0 0 4px; vertical-align: mi
 .setupDlg .setupUnder { display: flex; width: max-content; justify-content: flex-end; align-items: center; gap: 6px; max-width: 100%; box-sizing: border-box; }
 .setupDlg .setupUnder > label { display: flex; align-items: center; gap: 6px; }
 .setupDlg .setupUnder select { margin-left: 0; }
+.setupDlg .setupUnder input[type=checkbox] { width: auto; min-width: 0; flex: none; }
 .defTab .defVCell:has(.defVOtherPair) .defVPair.defVOtherPair .defVCtl { flex: 0 0 200px; width: 200px; }
 .defTab .defVCell:has(.defVOtherPair:not(.hidden)) { flex-wrap: wrap; row-gap: 4px; }
 .defTab .defVCell .defVOtherPair { flex: 1 0 100%; }

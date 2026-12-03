@@ -9545,7 +9545,7 @@ function underTick(p) {
   const place = () => { if (!p.isConnected) { removeEventListener('resize', place); return; } const t = p.closest('.setupDlg, .dlgBody, body')?.querySelector('.setupTicks .setupTick input:checked'), sel = p.querySelector('select, input');
     p.style.width = ''; if (!t || !sel) return;
     const tr = t.getBoundingClientRect(), pr = p.getBoundingClientRect(), want = tr.left + tr.width / 2 - pr.left + sel.offsetWidth / 2;
-    const room = p.parentElement?.getBoundingClientRect().width ?? want;
+    const box = p.closest('.setupDlg')?.getBoundingClientRect(), room = box ? box.right - pr.left - 16 : (p.parentElement?.getBoundingClientRect().width ?? want);      // up to the dialog's edge (the last Tick Box)
     if (want > p.scrollWidth) p.style.width = Math.min(want, room) + 'px'; };      // at the right edge when centred would be past it
   requestAnimationFrame(place); addEventListener('resize', place, { passive: true });
   return p;
@@ -17653,6 +17653,9 @@ async function setupInterview({ first = false } = {}) {
                 h('select', { title: 'Where it is on the vessel', onchange: e => { pv[pl.part] = e.target.value; } }, ...ELEMENT_SPOT_GROUPS.map(([g, spots]) => h('optgroup', { label: g },
                   ...spots.map(([s, w]) => spotOpt(pv, pl.part, s, w))))))),
                 h('p', { class: 'setupPlace' }, h('button', { type: 'button', title: 'Show the places on a sample vessel: Front, Back and Sight Glass', onclick: () => vesselLayoutPop({ [pl.part]: pv[pl.part] }) }, '📐 Vessel Layout'))); })() : '',
+            // All in One ticked: its Skynet Control? Tick Box under it (OakBarn Brewery, 2026-12-02, his 4.2 picture); ticked to start
+            q.sky && on != null && String(on) === String(q.sky.tick) ? underTick(h('p', { class: 'setupPlace setupUnder setupSky' }, h('label', { title: 'Ticked: Skynet runs this All in One through its own app connection (API), like a BrewZilla Gen 4.1. Unticked: you run it by hand.' },
+              'Skynet Control? ', h('input', { type: 'checkbox', ...(a[q.sky.key] !== false ? { checked: true } : {}), onchange: e => { a[q.sky.key] = e.target.checked; persist(); } })))) : '',
             // Other ticked: its box under it, never blank (OakBarn Brewery, 2026-12-02, his 4.3 picture: "if Other selected the Other Field
             // shows up and may not be blank")
             q.other && on != null && String(on) === String(q.other.tick) ? (() => { const box = h('input', { type: 'text', maxlength: 40, style: 'width:16em', placeholder: 'Type what it is used for', title: 'What this vessel is used for, in your words', value: a[q.other.key] ?? '', oninput: e => { a[q.other.key] = e.target.value; } });

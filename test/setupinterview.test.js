@@ -558,7 +558,15 @@ console.log('setup interview: Interface step ok');
 
 // 2026-11-28: Bottom Heater (a heat of its own, one and two vessels); where the Internal Electric Element is (a part, only for that heat)
 { const m = await import('../public/setupinterview.js');
-  assert.ok(m.VESSEL_HEATS.some(([k, w]) => k === 'bottom' && w === 'Bottom Heater') && m.MULTI_HEATS.some(([k]) => k === 'bottom'));
+  assert.ok(m.VESSEL_HEATS.some(([k, w]) => k === 'bottom' && w === 'Bottom Heater'));
+  // 2026-12-02 (his 4.2 picture: "Change to All In One"): several vessels: All in One in place of Bottom Heater, with Skynet Control?;
+  // its other pages are not asked, Used for is All in One, and it needs no Port
+  assert.deepEqual(m.MULTI_HEATS.at(-1), ['aio', 'All in One']); assert.ok(!m.MULTI_HEATS.some(([k]) => k === 'bottom'));
+  { const c = ctx(), a = { ...startAnswers(c), vesselCount: '2', v1Heat: 'aio', v2Heat: 'element' }, ids = shownQuestions(a, c).map(q => q.id);
+    assert.ok(ids.includes('v1Heat') && !ids.some(i => /^v1(?!Heat)/.test(i)), 'an All in One: only its How is it heated page');
+    assert.ok(ids.includes('v2Use'), 'the next vessel is asked'); assert.equal(a.v1Skynet, true, 'Skynet Control? ticked to start');
+    const o = setupSave({ ...a, v1Skynet: false }, c).brewDefaults; assert.equal(o.v1Use, 'aio'); assert.equal(o.v1Skynet, false);
+    assert.ok(!m.deviceList(a).some(x => x.t === 'v1'), 'no Port for an All in One among several'); }
   assert.ok(asTicks(SETUP_QUESTIONS.find(q => q.id === 'v1Heat'), ctx()), 'Tick Boxes: no limit (Rule 2.6, 2026-11-29)');
   const parts = SETUP_QUESTIONS.find(q => q.id === 'v1Parts');
   assert.ok(!choicesOf(parts, ctx(), { v1Heat: 'element' }).some(([k]) => k === 'element') && m.partsFor('element').some(([k]) => k === 'element'));      // the first element is placed under the Heat Tick Boxes
@@ -1069,6 +1077,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
 // Skip and Next go on, but Finish waits for it
 { const { VESSEL_USES, endMissing, answerError, useWords } = await import('../public/setupinterview.js');
   assert.deepEqual(VESSEL_USES.slice(-2).map(([k]) => k), ['aio', 'other'], 'All in One and Other');
+  assert.ok(!(await import('../public/setupinterview.js')).IV_USES.some(([k]) => k === 'aio'), 'the interview Used for: no All in One (2026-12-02, his 4.3 picture)');
   const q = SETUP_QUESTIONS.find(x => x.id === 'v1Use');
   assert.ok(q.mustEnd && q.noSkipLine && q.nextBlank && q.other.key === 'v1UseOther', 'the Used for page');
   assert.match(answerError(q, 'other', { v1Use: 'other', v1UseOther: ' ' }), /may not be blank/, 'Other blank');
