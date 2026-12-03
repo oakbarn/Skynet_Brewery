@@ -20943,7 +20943,8 @@ function schemaProfileBox() {
 }
 // Strike offset (Panel Updates entry 14, OakBarn Brewery: "I have 2 Breweries in esscence. I set one at 10 and the other at 0")
 const STRIKE_OFF_TIP = 'Degrees added to the Strike Temperature when a Recipe brewed on this Tab presses Calculate, to make up for the heat a cold Mash Tun takes from the Strike Water. 0 for an All In One (the grain goes into the vessel that heated the water) or a pre-heated Mash Tun. It can need changing with the brewery air temperature.';
-const eqTip = (f, tip) => f[0] === 'strikeOffset' ? { tip: STRIKE_OFF_TIP } : tip ? { tip } : {};
+const MAX_BATCH_TIP = 'The biggest batch this equipment can brew, into the fermenter. Empty means no limit. A Recipe bigger than this gets one warning when the Brew Day starts. A new or imported Recipe is brewed on the smallest Tab it fits.';
+const eqTip = (f, tip) => f[0] === 'strikeOffset' ? { tip: STRIKE_OFF_TIP } : f[0] === 'maxBatch' ? { tip: MAX_BATCH_TIP } : tip ? { tip } : {};
 const TAB_EQ_TIP = 'This Tab\'s own Equipment numbers: Brewhouse efficiency, losses, dead space ... They started as the numbers of the profile copied onto it, and a Brew Day uses them. Changing them changes this Tab only.';
 function tabProfileRow(w) {
   const admin = can('admin'), eq = w.equip, waiting = slotsToPort(w).length;
