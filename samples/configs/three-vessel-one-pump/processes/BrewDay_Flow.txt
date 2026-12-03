@@ -324,13 +324,13 @@ BM_29_DO@Valve_E_To~fermenter_BH = false
 sleep 1000
 start "wgt_ALM_Step~alarm_BH"
 vSHops = skn_rcp_First_Wort_Hops
-if vSHops == ""
-	vSHops = "none in this Recipe."
-endif
 hop_alert "1st Wort"
 [SectionBrew300]
 step 1.00013 "SectionBrew300"
 gblV_Brew_Status = 300
+if vSHops == ""
+	vSHops = "none in this Recipe."
+endif
 vSMsg = "Mash done. First wort hops into the kettle: " + vSHops + " Then the pump runs the first runnings to the kettle."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
