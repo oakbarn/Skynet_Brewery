@@ -991,10 +991,10 @@ console.log('setup interview: size boxes and Click to proceed ok');
   console.log('setup interview: 5A + 14a ok'); }
 // 11A. Sparge Return Inlet Shutoff: Elbow choices; 11A and 11B drawn on the Built picture (OakBarn Brewery, 2026-11-30, his picture)
 { const vp = await import('../public/vesselpot.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.deepEqual(vp.POT_SPARGE_SHUT.map(([k]) => k), ['none', 'mball', 'motor', 'mballElbow', 'motorElbow']);
+  assert.deepEqual(vp.POT_SPARGE_SHUT.map(([k]) => k), ['none', 'mball', 'motor', 'elbowMball', 'elbowMotor']);
   assert.match(src, /const out = p\.x < 0\.5 \? -1 : 1, tee = SPARGE_TEE_PICS\[w\.spargeTee\], sv = SPARGE_SHUT_PICS\[w\.spargeShut\], wall = M \+ potWalls\(w\)\[out > 0 \? 1 : 0\] \* PW;/);
-  assert.match(src, /if \(sv\) pic\(sv, wall \+ out \* 18, y/, 'outside the vessel, from its wall out (his 4.14 picture): the Shutoff on the IP');
-  assert.match(src, /if \(tee\) pic\(tee, wall \+ out \* \(\(sv \? 36 : 0\) \+ 20\), y/, 'the Temperature Tee last, on the last Outlet IP of the chain (2026-12-03)');
+  assert.match(src, /if \(sv\) pic\(sv, wall \+ out \* 18, y, 36, 36, svTip\)/, 'outside the vessel, from its wall out (his 4.14 picture): the Shutoff on the IP');
+  assert.match(src, /if \(tee\) pic\(tee, wall \+ out \* \(\(sv \? 36 : 0\) \+ 20\), y, 40, 34, teeTip\)/, 'the Temperature Tee last, on the last Outlet IP of the chain (2026-12-03)');
   assert.deepEqual(vp.POT_OUTLET.map(([k]) => k), ['low', 'midlow', 'drain', 'bottom', 'none'], 'Center Mid Low after Center Low (his Outlet picture)');
   assert.ok(vp.potSpots({ ...vp.potStart({ diameter: 16, vheight: 20 }), outlet: 'midlow' }).some(p => p.key === 'outlet'), 'Center Mid Low has its Outlet IP');
   console.log('setup interview: sparge shutoff + tee ok'); }
@@ -1128,9 +1128,10 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.deepEqual(aioVolumes('brewzilla').map(([k]) => k), ['', 'bz35', 'bz65', 'bz100']);
   assert.deepEqual(aioVolumes('grainfather').map(([, t]) => t).slice(1), ['G30', 'G40', 'G70']);
   assert.deepEqual(aioVolumes('digiboil').map(([, t]) => t), ['(choose)', '35 L', '65 L']);
-  const m = aioSizeOf('bz65', 'Metric'); assert.equal(m.diameter, 40.6); assert.ok(Math.abs(m.vheight - 50.2) < 0.05, String(m.vheight));
-  for (const [k, l] of [['bz35', 35], ['bz65', 65], ['gf70', 70], ['db35', 35]]) { const s = aioSizeOf(k, 'US'), c = sizeVolume(s, 'US');
-    assert.ok(Math.abs(c * 3.78541 - l) / l < 0.02 || Math.abs(c - l) / l < 0.02, `${k}: ${c}`); }      // the rated size, as Skynet works it out
+  const m = aioSizeOf('bz65', 'Metric'); assert.deepEqual(m, { vheight: 80.5, diameter: 40.6 }, "the maker's outside Height (his pick B)");
+  assert.deepEqual(aioSizeOf('gf70', 'US'), { vheight: 35.4, diameter: 16.9 });
+  for (const k of ['bz35', 'bz65', 'bz100', 'gf30', 'gf40', 'gf70', 'db35', 'db65']) { const s = aioSizeOf(k, 'Metric'), l = Object.values((await import('../public/setupinterview.js')).AIO_SIZES).flat().find(([x]) => x === k)[1];
+    assert.ok(sizeVolume(s, 'Metric') >= l, `${k}: Calc Vol at least the size it is sold as`); }
   assert.equal(aioSizeOf('nope', 'US'), null);
   // two Brew Kettles with probes and an All in One: each starts on the first name no vessel before it uses
   const a = { units: 'US', vesselCount: '3', v1Use: 'bk', v1Parts: { probe: 'fmlc' }, v2Use: 'bk', v2Parts: { probe: 'fmlc' }, v3Heat: 'aio' };

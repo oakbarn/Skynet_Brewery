@@ -70,7 +70,7 @@ export const POT_IGNITER = [['none', '(none)'], ['flat', 'Flat Plate (no Safety)
 export const POT_GAS_WARNING = '⚠ Gas can kill or cause a fire. Follow every gas safety precaution. You are responsible for all safety when using gas. OakBarn Brewery and Skynet are not Electricians, Plumbers or HVAC experts. Consult a Licensed Electrician, Plumber or HVAC professional.';
 export const POT_SPARGE = [['right', 'High Right'], ['left', 'High Left'], ['none', 'None']];
 // with an Elbow too (OakBarn Brewery, 2026-11-30, his picture: "2 more choices in addition to above for 11a")
-export const POT_SPARGE_SHUT = [['none', '(none)'], ['mball', 'Manual Ball Valve'], ['motor', 'Motorized Ball Valve'], ['mballElbow', 'Elbow with Manual Ball Valve'], ['motorElbow', 'Elbow with Motorized Ball Valve']];
+export const POT_SPARGE_SHUT = [['none', '(none)'], ['mball', 'Manual Ball Valve'], ['motor', 'Motorized Ball Valve'], ['elbowMball', 'Elbow with Manual Ball Valve'], ['elbowMotor', 'Elbow with Motorized Ball Valve']];      // the Elbow on the IP, the valve under it (2026-12-03)
 export const POT_SPARGE_TEE = [['none', '(none)'], ['instrument', 'Instrument Tee'], ['long', 'Long Tee']];
 // HERMS Coil (Immersion) (2026-11-27): its metal, then where its Inlet and Outlet are; on one side, is the Inlet High or Low
 export const POT_HERMS = [['none', 'None'], ['lr', 'Inlet Left, Outlet Right'], ['rl', 'Inlet Right, Outlet Left'], ['rr', 'Inlet Right, Outlet Right'], ['ll', 'Inlet Left, Outlet Left']];

@@ -9597,7 +9597,7 @@ function potElbowValve(g, k, mv) {
   return valveUnder(end('end').id, ipCenter(end('end')));
 }      // the Sparge Return's shutoff, out the side
 // the Sparge Return's Inlet Shutoff and Tee as drawn on the vessel's Built picture
-const SPARGE_SHUT_PICS = { mball: POT_MV_SIDE, mballElbow: POT_MV.mballElbow, motor: 'Images/Skynet/Valves/Valve_Motor_Ball_ClosedFront.svg', motorElbow: 'Images/Skynet/Valves/Valve_Motor_Ball_ClosedFront.svg' };
+const SPARGE_SHUT_PICS = { mball: POT_MV_SIDE, elbowMball: POT_MV_SIDE, motor: 'Images/Skynet/Valves/Valve_Motor_Ball_ClosedFront.svg', elbowMotor: 'Images/Skynet/Valves/Valve_Motor_Ball_ClosedFront.svg' };
 const SPARGE_TEE_PICS = { instrument: 'Images/Skynet/Other_Equipment/Skynet_TC15_Instrument_Tee_Probe_Run.svg', long: 'Images/Skynet/Other_Equipment/Skynet_TC15_Long_Tee_Probe_Run.svg' };
 function potBuild(t, w, quiet = false) {      // quiet: the Setup Interview's Build all (no pop-ups after; it adds the Devices from its list)
   const keep = { graphics: clone(draft.graphics), elements: clone(draft.elements), workspaces: clone(draft.workspaces) }, keepWs = wsName;
@@ -9640,7 +9640,9 @@ function potBuild(t, w, quiet = false) {      // quiet: the Setup Interview's Bu
       const end = vbChainBuild(g, k, ['valve'], [{ mv: POT_MV[w[q]] }]);      // face on, right on its IP; an elbow faces down
       (g.vbChains ||= {})[k] = ['valve']; qd(end);
     }
-    if (openings.sparge && (w.spargeShut === 'mball' || w.spargeShut === 'mballElbow')) { vbChainBuild(g, 'sparge', ['valve'], [{ mv: w.spargeShut === 'mballElbow' ? POT_MV.mballElbow : POT_MV_SIDE }]); (g.vbChains ||= {}).sparge = ['valve']; (g.vbSparge ||= {}).sparge = 'arm'; }
+    if (openings.sparge && w.spargeShut === 'mball') { vbChainBuild(g, 'sparge', ['valve'], [{ mv: POT_MV_SIDE }]); (g.vbChains ||= {}).sparge = ['valve']; (g.vbSparge ||= {}).sparge = 'arm'; }
+    // Elbow with Manual Ball Valve: the Elbow on the IP, the valve under it (OakBarn Brewery, 2026-12-03: "Elbow with Manual Ball Valve get the correct picture")
+    if (openings.sparge && w.spargeShut === 'elbowMball') { potElbowValve(g, 'sparge', POT_MV_SIDE); (g.vbChains ||= {}).sparge = ['elbow', 'valve']; (g.vbSparge ||= {}).sparge = 'arm'; }
     if (openings.sparge && w.spargeShut === 'none' && w.spargeTee === 'none') { (g.vbChains ||= {}).sparge = []; (g.vbSparge ||= {}).sparge = 'arm'; }
     if (w.sight !== 'none') potSightGlass(g, w);
     for (const k of Object.keys(w.extraCaps || {})) if (w.extras?.[k]) potEndCap(g, 'x' + k);      // an Additional IP closed with an End Cap
@@ -9723,7 +9725,7 @@ function potLook(w, mode, PW = 240) {
   box.append(pot);
   if (w.base && mode !== 'build') { box.style.height = `${PH + M + 24 + 34}px`; const base = h('div', { class: 'potLookBase', style: `position:absolute;left:${M - 14}px;top:${12 + PH}px;width:${PW + 28}px;height:40px` }); base.innerHTML = potBaseSvg(w.base); box.append(base); }
   const spots = potSpots(w), X = p => M + p.x * PW, Y = p => 12 + p.y * PH;
-  const pic = (src, x, y, ww, hh, tip) => box.append(h('div', { title: tip, style: `position:absolute;left:${x - ww / 2}px;top:${y - hh / 2}px;width:${ww}px;height:${hh}px;background:url("${media(src)}") center/contain no-repeat` }));
+  const pic = (src, x, y, ww, hh, tip, turn = '') => box.append(h('div', { title: tip, style: `position:absolute;left:${x - ww / 2}px;top:${y - hh / 2}px;width:${ww}px;height:${hh}px;background:url("${media(src)}") center/contain no-repeat${turn ? `;transform:${turn}` : ''}` }));
   const bar = (x1, y1, x2, y2) => { const v = x1 === x2, t = 10; box.prepend(h('div', { class: 'potLookPipe', style: `position:absolute;left:${Math.min(x1, x2) - (v ? t / 2 : 0)}px;top:${Math.min(y1, y2) - (v ? 0 : t / 2)}px;width:${v ? t : Math.abs(x2 - x1)}px;height:${v ? Math.abs(y2 - y1) : t}px` })); };
   // on the Build Tab (OakBarn Brewery, 2026-11-28: "on the right what it looks like on a Build Tab"): as Built, with a small red IP
   // dot at each place a pipe or hose joins, as Edit layout shows them
@@ -9766,8 +9768,17 @@ function potLook(w, mode, PW = 240) {
       const out = p.x < 0.5 ? -1 : 1, tee = SPARGE_TEE_PICS[w.spargeTee], sv = SPARGE_SHUT_PICS[w.spargeShut], wall = M + potWalls(w)[out > 0 ? 1 : 0] * PW;
       // in the order of the drop downs, the Temperature Tee always last, on the last Outlet IP of the chain (OakBarn Brewery, 2026-12-03: "if a
       // Temperature Tee is added on a Dialog it goes on the last Outlet IP of the Chain"; on the Build Tab the user sets the order)
-      if (sv) pic(sv, wall + out * 18, y, 36, 36, `${p.name}: ${POT_SPARGE_SHUT.find(([k]) => k === w.spargeShut)?.[1]}`);
-      if (tee) pic(tee, wall + out * ((sv ? 36 : 0) + 20), y, 40, 34, `${p.name}: ${POT_SPARGE_TEE.find(([k]) => k === w.spargeTee)?.[1]}`);
+      const svTip = `${p.name}: ${POT_SPARGE_SHUT.find(([k]) => k === w.spargeShut)?.[1]}`, teeTip = `${p.name}: ${POT_SPARGE_TEE.find(([k]) => k === w.spargeTee)?.[1]}`;
+      if (/^elbow/.test(w.spargeShut)) {
+        // Elbow with ...: the Elbow out the side on the IP, turned down, the valve under it, then the Tee (OakBarn Brewery, 2026-12-03)
+        const ex = wall + out * 17, ey = y + 7, dx = ex + out * 7, up = /Front/.test(sv) ? '' : 'rotate(90deg)';
+        pic('Images/Skynet/Other_Equipment/Skynet_TC15_Elbow_90.svg', ex, ey, 34, 34, `${p.name}: Elbow`, out > 0 ? 'scaleX(-1)' : '');
+        pic(sv, dx, ey + 17 + 18, 36, 36, svTip, up);
+        if (tee) pic(tee, dx, ey + 17 + 36 + 20, 40, 34, teeTip, 'rotate(90deg)');
+      } else {
+        if (sv) pic(sv, wall + out * 18, y, 36, 36, svTip);
+        if (tee) pic(tee, wall + out * ((sv ? 36 : 0) + 20), y, 40, 34, teeTip);
+      }
     }
     else if (p.part === 'extra' && w.extraCaps?.[p.key.slice(1)]) box.append(h('div', { class: 'potLookCap', title: `${p.name}: End Cap`, style: `left:${x - 8}px;top:${y - 8}px` }));      // an IP closed with an End Cap
     // the Steam Slayer: its 2 in fitting on its IP, with a sample pipe out to the side (its own drawing comes later; OakBarn Brewery,

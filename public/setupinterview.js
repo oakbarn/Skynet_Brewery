@@ -406,18 +406,19 @@ export const aioTemplateOf = (a, v = 'vessel') => v === 'vessel' ? vesselCountOf
 // (OakBarn Brewery, 2026-12-02, his 4.5 picture: "All In One Skynet Pictures: Put Name here but have the Picture Picker come up the red Hexagon")
 export const AIO_GRAPHICS = AIO_PICKS.filter(([k]) => AIO_PICS[k]);
 // an All in One's sizes, by its Graphic (OakBarn Brewery, 2026-12-03, his 4.5 picture: "Populate with standard sizes available for a Brewzilla,
-// Grainfathers, depending on Graphic Choice"; "Populate Height and Diameter based on the Graphic and Volume"): [key, rated liters, Diameter cm].
-// The Diameter is the maker's; the Height is worked out so the Volume Skynet works out is the rated size (makers give the outside Height
-// with the base, which would make it far too big)
-export const AIO_SIZES = { brewzilla: [['bz35', 35, 31.8], ['bz65', 65, 40.6], ['bz100', 100, 52]],
-  grainfather: [['gf30', 30, 29.5], ['gf40', 40, 43], ['gf70', 70, 43]],
-  digiboil: [['db35', 35, 31], ['db65', 65, 42]] };
+// Grainfathers, depending on Graphic Choice"; "Populate Height and Diameter based on the Graphic and Volume"): [key, size sold as (L),
+// Diameter cm, Height cm]. The Height is the maker's outside Height (OakBarn Brewery, 2026-12-03, picked B: "this is the Volume for Brews, and
+// not the Physical Volume ... vessels are always slightly bigger than the stated volume"). BrewZilla 35 L: the maker gives 83.2 cm only
+// with its recirculation arm, so 72 cm is that less the arm (about 11 cm on the 65 L)
+export const AIO_SIZES = { brewzilla: [['bz35', 35, 31.8, 72], ['bz65', 65, 40.6, 80.5], ['bz100', 100, 52, 70]],
+  grainfather: [['gf30', 30, 29.5, 68.5], ['gf40', 40, 43, 72.5], ['gf70', 70, 43, 90]],
+  digiboil: [['db35', 35, 31, 74], ['db65', 65, 42, 74]] };
 // the Volume list of a Graphic: [key, the size it is sold as] ('' first: not picked); Calc Vol beside it shows it in the Units
 export const aioVolumes = g => [['', '(choose)'], ...(AIO_SIZES[g] || []).map(([k, l]) => [k, g === 'grainfather' ? `G${l}` : `${l} L`])];
 // a size's Height and Diameter, in the Units (inches or cm, one decimal); null for an unknown key
 export function aioSizeOf(k, units) {
   const r = Object.values(AIO_SIZES).flat().find(([x]) => x === k); if (!r) return null;
-  const [, l, d] = r, hCm = l * 1000 / (Math.PI * (d / 2) ** 2), f = units === 'Metric' ? 1 : 1 / 2.54, one = x => Math.round(x * f * 10) / 10;
+  const [, , d, hCm] = r, f = units === 'Metric' ? 1 : 1 / 2.54, one = x => Math.round(x * f * 10) / 10;
   return { vheight: one(hCm), diameter: one(d) };
 }
 export const aioGraphicOf = (a, v) => { const g = vesselBoxClean(a?.[v + 'Box'])?.graphic; return AIO_PICS[g] ? g : 'brewzilla'; };
