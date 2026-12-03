@@ -48,7 +48,7 @@ import { importFolder, listSchemaFiles, readSchemaFile } from './lib/importer.js
 import { THEME_KEYS, forceLookOnTabs, restoreTabs } from './public/themes.js';
 import { EquipmentProfiles, withVolumes, lockedMsg as lockedMsgFor } from './lib/equipment.js';
 import { ProfileStore, PROFILE_KINDS, DEFAULT_PUMP_OVERLAY, DEFAULT_VALVE_OVERLAY, NEW_TAB_KEYS } from './lib/profiles.js';
-import { readRecipeFile, cleanRecipe, RecipeStore, datedCopy, HopAlerts, recipeView, brewOnTab, defaultBrewOn, brewOnEfficiency, recipeForBrowser, brewOnFromBrowser } from './lib/recipe.js';
+import { readRecipeFile, cleanRecipe, RecipeStore, datedCopy, HopAlerts, recipeView, brewOnTab, defaultBrewOn, fitBrewOn, brewOnEfficiency, recipeForBrowser, brewOnFromBrowser } from './lib/recipe.js';
 import { newUserRecipe, expectedGravity, measuredEfficiency, averageEfficiency, RECIPE_LEVELS } from './public/recipecalc.js';
 import { Templates } from './lib/templates.js';
 import { seedDefaults, renameOldProcessesFolder } from './lib/seed.js';
@@ -272,7 +272,7 @@ const hopAlerts = new HopAlerts({ store, timers: engine.brewTimers, clock: () =>
 function useRecipe(rc, fresh = false) {
   if (!fresh) engine.recipeIn();
   const r = cleanRecipe(rc);
-  if (!brewOnTab(store.config, r)) r.brewOn = defaultBrewOn(store.config, profiles);
+  if (!brewOnTab(store.config, r)) r.brewOn = fitBrewOn(store.config, r) ?? defaultBrewOn(store.config, profiles);      // the smallest Tab it fits (Rule 17.25)
   r.expectedSG = expectedGravity(r, brewOnEfficiency(store.config, profiles, r));
   store.config.recipe = r; store.writeConfig(); broadcast('recipe', {}); return store.config.recipe;
 }

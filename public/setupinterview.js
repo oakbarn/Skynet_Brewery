@@ -397,15 +397,70 @@ export const SIMPLE_POTS = [['plain', 'Plain Pot'], ['outlet', 'Pot with an Outl
 // (Rule 5.39: its switches, screen and valves come with it); Controllable the electric ones (its element and probe go on the Ports list).
 export const AIO_PICKS = [['brewzilla', 'BrewZilla'], ['grainfather', 'Grainfather'], ['digiboil', 'DigiBoil'], ['build', 'Build it from parts']];
 export const AIO_PICS = { brewzilla: 'Images/Skynet/Vessels/Vessel_Brewzilla.svg', grainfather: 'Images/Skynet/Vessels/Vessel_Grainfather.svg', digiboil: 'Images/Skynet/Vessels/Vessel_DigiBoil.svg' };
-export const AIO_TEMPLATES = { aiomanual: { brewzilla: 'Kettle_Brewzilla_65L', grainfather: 'Kettle_Grainfather_Electric', digiboil: 'Kettle_DigiBoil' },
-  aiocontrol: { brewzilla: 'Kettle_Brewzilla_Electric', grainfather: 'Kettle_Grainfather_Electric', digiboil: 'Kettle_DigiBoil_Electric' } };
+const AIO_MORE_PICS = { foundry: 'Images/Skynet/Vessels/Vessel_Foundry.svg', robobrew: 'Images/Skynet/Vessels/Vessel_Robobrew.svg', braumeister: 'Images/Skynet/Vessels/Vessel_Braumeister.svg',
+  clawhammer: 'Images/Skynet/Vessels/Vessel_Clawhammer.svg', ebiab: 'Images/Skynet/Vessels/Vessel_eBIAB.svg' };
+export const AIO_TEMPLATES = { aiomanual: { brewzilla: 'Kettle_Brewzilla_65L', grainfather: 'Kettle_Grainfather_Electric', digiboil: 'Kettle_DigiBoil', foundry: 'Kettle_Foundry_Electric' },
+  aiocontrol: { brewzilla: 'Kettle_Brewzilla_Electric', grainfather: 'Kettle_Grainfather_Electric', digiboil: 'Kettle_DigiBoil_Electric', foundry: 'Kettle_Foundry_Electric' } };
 // the Vessel Template the one All in One is placed from ('' when it is built from the answers)
 export const aioTemplateOf = (a, v = 'vessel') => v === 'vessel' ? vesselCountOf(a?.vesselCount) === 1 ? AIO_TEMPLATES[a?.vesselHeat]?.[a?.vesselAio] || '' : ''
   : isAioVessel(a, v) ? AIO_TEMPLATES[a?.[v + 'Skynet'] === false ? 'aiomanual' : 'aiocontrol'][aioGraphicOf(a, v)] || '' : '';
 // an All in One among 2 or more vessels: its 15. Graphic (the All in One pictures; BrewZilla to start), on its vessel box page
 // (OakBarn Brewery, 2026-12-02, his 4.5 picture: "All In One Skynet Pictures: Put Name here but have the Picture Picker come up the red Hexagon")
 export const AIO_GRAPHICS = AIO_PICKS.filter(([k]) => AIO_PICS[k]);
-export const aioGraphicOf = (a, v) => { const g = vesselBoxClean(a?.[v + 'Box'])?.graphic; return AIO_PICS[g] ? g : 'brewzilla'; };
+// the All in Ones in Default settings (OakBarn Brewery, 2026-12-03: "Create Default setting for the Brewzilla Gen 4 and put all the Height
+// Diameter defaults there as well"; "Get rid of the clash as they will be set from the defaults"; "that Picture link will be one of the
+// defaults"; Gen 4, Gen 3, DigiBoil, Grainfather; "a Way for a User to Add a new All in One"). Skynet's own until Default settings saves its
+// own list (Rule 2.42). Each: a Meaningless Key id (never changes), its Name, Like (the Skynet Template it is placed from on the Build Tab,
+// with its IPs: BrewZilla, Grainfather or DigiBoil), its Picture link, and its sizes: [id, size sold as (L), Diameter cm, Height cm, label].
+// The Height is the maker's outside Height (OakBarn Brewery, 2026-12-03, picked B: "this is the Volume for Brews, and not the Physical
+// Volume"). BrewZilla 35 L: the maker gives 83.2 cm only with its recirculation arm, so 72 cm is that less the arm (about 11 cm on the 65 L).
+// Gen 3 and Gen 4 have the same picture (OakBarn Brewery, 2026-12-03) and are taken as the same size. Stored metric (Rule 2.59)
+// Placed as: one of the Skynet All in One Templates (its picture and IPs on the Build Tab), or pot: built from its Height and Diameter
+// like any vessel (no Skynet Template for it yet)
+export const AIO_LIKES = [['brewzilla', 'BrewZilla'], ['grainfather', 'Grainfather'], ['digiboil', 'DigiBoil'], ['foundry', 'Foundry'], ['pot', 'Built from its Height and Diameter']];
+const BZ = [[35, 31.8, 72], [65, 40.6, 80.5], [100, 52, 70]], gal = (id, g, d, ht) => ({ id, vol: Math.round(g * 3.785 * 10) / 10, dia: d, height: ht, label: `${g} gal` });
+export const AIO_MODELS = [
+  { id: 'bz4', name: 'BrewZilla Gen 4', like: 'brewzilla', pic: AIO_PICS.brewzilla, sizes: BZ.map(([l, d, ht]) => ({ id: `bz4_${l}`, vol: l, dia: d, height: ht })) },
+  { id: 'bz3', name: 'BrewZilla Gen 3', like: 'brewzilla', pic: AIO_PICS.brewzilla, sizes: BZ.map(([l, d, ht]) => ({ id: `bz${l}`, vol: l, dia: d, height: ht })) },
+  { id: 'db', name: 'DigiBoil', like: 'digiboil', pic: AIO_PICS.digiboil, sizes: [{ id: 'db35', vol: 35, dia: 31, height: 74 }, { id: 'db65', vol: 65, dia: 42, height: 74 }] },
+  // (OakBarn Brewery, 2026-12-03: "all the available All in ones including the old Robobrew. Add the graphics"): sizes from the maker's or a
+  // retailer's page, outside Height and Diameter; a Braumeister 20 L or 50 L has none found yet, so its boxes start blank for you to type.
+  // Robobrew V3 35 L: 32.75 in with its recirculation arm, so the BrewZilla 35 L Height. Clawhammer: the kettle without its lid
+  { id: 'robobrew', name: 'Robobrew', like: 'brewzilla', pic: AIO_MORE_PICS.robobrew, sizes: [{ id: 'rb35', vol: 35, dia: 31.8, height: 72 }] },
+  { id: 'foundry', name: 'Anvil Foundry', like: 'foundry', pic: AIO_MORE_PICS.foundry, sizes: [gal('af6', 6.5, 31.8, 62.2), gal('af10', 10.5, 31.8, 83.8)] },
+  { id: 'braumeister', name: 'Braumeister', like: 'pot', pic: AIO_MORE_PICS.braumeister, sizes: [{ id: 'bm10', vol: 10, dia: 30, height: 48 }, { id: 'bm20', vol: 20 }, { id: 'bm50', vol: 50 }] },
+  { id: 'clawhammer', name: 'Clawhammer BIAB', like: 'pot', pic: AIO_MORE_PICS.clawhammer, sizes: [gal('ch10', 10, 36.8, 43.2), gal('ch20', 20, 47, 50.2)] },
+  { id: 'ssebiab', name: 'Ss Brewtech eBIAB', like: 'pot', pic: AIO_MORE_PICS.ebiab, sizes: [gal('ss10', 10, 35.1, 50.8), gal('ss20', 20, 45, 66)] },
+  { id: 'gf', name: 'Grainfather', like: 'grainfather', pic: AIO_PICS.grainfather, sizes: [{ id: 'gf30', vol: 30, dia: 29.5, height: 68.5, label: 'G30' }, { id: 'gf40', vol: 40, dia: 43, height: 72.5, label: 'G40' }, { id: 'gf70', vol: 70, dia: 43, height: 90, label: 'G70' }] }];
+const posNum = x => { const n = +x; return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : null; };
+const idOk = x => typeof x === 'string' && /^[A-Za-z0-9_]{1,24}$/.test(x);
+// one All in One as saved: a bad box is dropped, never the All in One (its Name and Like must be there)
+export function aioModelClean(m) {
+  if (!m || typeof m !== 'object' || !idOk(m.id)) return null;
+  const name = String(m.name ?? '').trim().slice(0, 40), like = AIO_LIKES.some(([k]) => k === m.like) ? m.like : 'brewzilla';
+  if (!name) return null;
+  const pic = typeof m.pic === 'string' && m.pic.trim() && !/^\s*(javascript|data):/i.test(m.pic) ? m.pic.trim().slice(0, 300) : AIO_PICS[like] || AIO_MORE_PICS[like] || AIO_PICS.brewzilla;
+  const seen = new Set(), sizes = (Array.isArray(m.sizes) ? m.sizes : []).map(z => { if (!z || !idOk(z.id) || seen.has(z.id)) return null; const vol = posNum(z.vol); if (vol == null) return null; seen.add(z.id);
+    const o = { id: z.id, vol }, d = posNum(z.dia), ht = posNum(z.height), l = String(z.label ?? '').trim().slice(0, 16);
+    if (d != null) o.dia = d; if (ht != null) o.height = ht; if (l) o.label = l; return o; }).filter(Boolean);
+  return { id: m.id, name, like, pic, sizes };
+}
+// the All in Ones: Default settings' list, else Skynet's own
+export function aioModelsOf(bd) {
+  const seen = new Set(), l = Array.isArray(bd?.aioModels) ? bd.aioModels.map(aioModelClean).filter(m => m && !seen.has(m.id) && seen.add(m.id)) : [];
+  return l.length ? l : AIO_MODELS;
+}
+// a vessel box's All in One: its aioModel, else the first one placed from its Graphic (BrewZilla to start)
+export const aioModelOf = (models, id, graphic) => models.find(m => m.id === id) || models.find(m => m.like === (graphic || 'brewzilla')) || models[0] || null;
+// the Volume list of an All in One: [size id, the size it is sold as] ('' first: not picked)
+export const aioVolumes = m => [['', '(choose)'], ...(m?.sizes || []).map(z => [z.id, z.label || `${z.vol} L`])];
+// a size's Height and Diameter, in the Units (inches or cm, one decimal); null for an unknown size
+export function aioSizeOf(m, k, units) {
+  const z = (m?.sizes || []).find(x => x.id === k); if (!z || z.dia == null || z.height == null) return null;
+  const f = units === 'Metric' ? 1 : 1 / 2.54, one = x => Math.round(x * f * 10) / 10;
+  return { vheight: one(z.height), diameter: one(z.dia) };
+}
+export const aioGraphicOf = (a, v) => { const g = vesselBoxClean(a?.[v + 'Box'])?.graphic; return AIO_LIKES.some(([k]) => k === g) ? g : 'brewzilla'; };
 // no simple pot picks any more (OakBarn Brewery, 2026-11-29: "just make all vessels with the exception of the all in Ones ... built from H
 // and D"; "Keep only the all in one as they cannot be modified"): every vessel is built from its parts and Size
 const simplePot = () => '';
@@ -426,9 +481,9 @@ const sideOfPlace = place => acrossOf(place) < 0.5 ? 'left' : 'right';
 export const VESSEL_PROCESS = { 'Brew Kettle': 'skn_Boil_Temp', 'Mash Tun': 'skn_Mash_Temp', HLT: 'skn_HLT_Temp' };
 export const vesselProcesses = vtype => VESSEL_PROCESS[vtype] ? [1, 2, 3, 4].map(n => `${VESSEL_PROCESS[vtype]}_${n}`) : [];
 // the boxes of a vessel's box that are kept (what was changed from the answers before it): the parts, never its size or Label
-export const VESSEL_BOX_KEYS = ['vtype', 'process', 'outlet', 'outletValve', 'falseBottom', 'tempKind', 'probeType', 'tempMount', 'probe', 'tangential', 'tangentialValve',
+export const VESSEL_BOX_KEYS = ['aioModel', 'vtype', 'process', 'outlet', 'outletValve', 'falseBottom', 'tempKind', 'probeType', 'tempMount', 'probe', 'tangential', 'tangentialValve',
   'sight', 'volSensor', 'float1', 'float1Ht', 'float1Nc', 'float2', 'float2Ht', 'float2Nc', 'heat', 'heater', 'heaterHt', 'heater2', 'heater2Ht', 'gas', 'igniter',
-  'sparge', 'spargeShut', 'spargeTee', 'steam', 'steamReducer', 'herms', 'hermsMat', 'hermsIn', 'graphic', 'processMash', 'processHlt'];
+  'sparge', 'spargeShut', 'spargeTee', 'steam', 'steamReducer', 'herms', 'hermsMat', 'hermsIn', 'graphic', 'processMash', 'processHlt', 'aioVol'];
 const VESSEL_BOX_MAPS = ['extras', 'extraCaps', 'extraNames'];
 // a vessel's box as kept: only its known boxes, plain values (null: nothing changed)
 export function vesselBoxClean(v) {
@@ -445,7 +500,30 @@ export function vesselBoxDiff(w, base) {
   for (const k of VESSEL_BOX_MAPS) if (JSON.stringify(w[k] || {}) !== JSON.stringify(base[k] || {})) o[k] = w[k] || {};
   return vesselBoxClean(o);
 }
-export function interviewPot(a, v, box = true) {
+// the Process names (skn_Boil_Temp_n, skn_Mash_Temp_n, skn_HLT_Temp_n) a vessel uses: an All in One Skynet runs uses all three; any other
+// vessel its 4D. Process when it has an Electronic probe
+export const processNamesOf = (w, a, v) => (w.aio ? (a?.[v + 'Skynet'] === false ? [] : [w.process, w.processMash, w.processHlt]) : w.tempKind === 'electronic' ? [w.process] : []).filter(Boolean);
+// one name, one vessel (OakBarn Brewery, 2026-12-03, his 4.5 picture: "once a skn_Boil_Temp_1 is used, it is locked and gets the Do Not
+// Enter on any other Vessel"): the names the vessels before v use; a vessel not set by hand starts on the first one free
+export function processTakenBefore(a, v) {
+  const t = new Set(), n = /^v\d+$/.test(v) ? +v.slice(1) : 0;
+  // a name picked by hand on a vessel after it is taken too
+  for (let u = n + 1; n && u <= vesselCountOf(a?.vesselCount); u++) { const bx = vesselBoxClean(a?.[`v${u}Box`]) || {}; for (const f of ['process', 'processMash', 'processHlt']) if (bx[f]) t.add(bx[f]); }
+  for (let u = 1; u < n; u++) { const k = 'v' + u, w = interviewPot(a, k, true, t); for (const x of processNamesOf(w, a, k)) t.add(x); }
+  return t;
+}
+// every Process name another vessel uses, with that vessel's number (for the ⛔): the ones before it as they are, the ones after it only
+// when picked by hand (a vessel after it not set by hand moves on to a free one)
+export function processTakenBy(a, v) {
+  const by = new Map(), n = /^v\d+$/.test(v) ? +v.slice(1) : 0, t = new Set();
+  if (!n) return by;
+  for (let u = 1; u <= vesselCountOf(a?.vesselCount); u++) { if (u === n) continue; const k = 'v' + u;
+    if (u < n) { const w = interviewPot(a, k, true, new Set(t)); for (const x of processNamesOf(w, a, k)) { t.add(x); if (!by.has(x)) by.set(x, u); } continue; }
+    const bx = vesselBoxClean(a?.[k + 'Box']) || {}, w = interviewPot(a, k);
+    for (const f of ['process', 'processMash', 'processHlt']) if (bx[f] && processNamesOf(w, a, k).includes(bx[f]) && !by.has(bx[f])) by.set(bx[f], u); }
+  return by;
+}
+export function interviewPot(a, v, box = true, taken = null) {
   const units = a?.units === 'Metric' ? 'Metric' : 'US', size = a?.[v + 'Size'] || {}, p = { ...partsClean(a?.[v + 'Parts']) }, heat = a?.[v + 'Heat'], use = a?.[v + 'Use'];
   const typed = +size.diameter > 0 && +size.vheight > 0, sz = typed ? sizeIn(size, units) : POT_SAMPLE_SIZE[units];
   const vtype = { mlt: 'Mash Tun', hlt: 'HLT' }[use] || 'Brew Kettle', label = String(a?.[v + 'Label'] ?? '').trim() || { mlt: 'MLT', hlt: 'HLT', bk: 'BK', bkhlt: 'BK' }[use] || 'Vessel';      // the Label typed on its first page (2026-11-30)
@@ -465,18 +543,20 @@ export function interviewPot(a, v, box = true) {
   // it still set the valves
   if (w.tempKind === 'electronic' && !w.probeType && a?.defProbeType) w.probeType = a.defProbeType;      // Default settings' Probe Type (2026-12-02)
   const bx = box ? vesselBoxClean(a?.[v + 'Box']) : null; if (bx) Object.assign(w, bx);
-  { const l = vesselProcesses(w.vtype); if (!l.includes(w.process)) w.process = l[0] || ''; }      // 4d. Process: one of its General Type's
+  // 4d. Process: one of its General Type's; not set by hand, the first one no vessel before it uses
+  const tk = /^v\d+$/.test(v) ? taken || processTakenBefore(a, v) : new Set(), free = (k, l) => { if (!(l.includes(w[k]) && bx?.[k] !== undefined)) w[k] = l.find(x => !tk.has(x)) || l[0] || ''; };
+  free('process', vesselProcesses(w.vtype));
   // an All in One among 2 or more vessels: its own box (OakBarn Brewery, 2026-12-02, his 4.5 picture): All in One, Center Low Outlet,
   // an Electronic probe inside it, Electric Heating Element(s), a Process name for each of Boil, Mash and HLT, and its Graphic
   if (heat === 'aio' && v !== 'vessel') { Object.assign(w, { aio: true, vtype: 'All in One', outlet: 'low', tempKind: 'electronic', heat: 'element' });
-    for (const [k, t] of [['process', 'Brew Kettle'], ['processMash', 'Mash Tun'], ['processHlt', 'HLT']]) { const l = vesselProcesses(t); if (!l.includes(w[k])) w[k] = l[0]; }
-    if (!AIO_PICS[w.graphic]) w.graphic = 'brewzilla'; }
-  // the Manual Valves picked on the Plan (VALVE_ROWS): '' (Skipped: no valve, or a Motorized one) leaves the opening open; not asked
-  // leaves it open too; a QD on the valve's end
+    for (const [k, t] of [['process', 'Brew Kettle'], ['processMash', 'Mash Tun'], ['processHlt', 'HLT']]) free(k, vesselProcesses(t));
+    if (!AIO_LIKES.some(([k]) => k === w.graphic)) w.graphic = 'brewzilla'; }
+  // the Manual Valves picked on the Plan (VALVE_PAGES, one page a vessel): '' is as on the vessel's box (a Motorized one); not asked leaves
+  // the box's; a QD on the valve's end. The Sparge Return's is its Inlet Shutoff
   // (asked only on the Plan, New to IoT Arduino and Know IoT Brewery not Wired)
-  if (['newiot', 'knowiot'].includes(a?.automation)) for (const [k, , field] of VALVE_OPENINGS) { const x = a?.[`${v}${k}Valve`];
-    if (x === '' || MANUAL_VALVES.some(([m]) => m === x)) w[field + 'Valve'] = x || 'none';
-    if (x && a?.[`${v}${k}ValveConn`] === 'qd') w[field + 'Qd'] = true; }
+  if (['newiot', 'knowiot'].includes(a?.automation)) for (const [k, , field, vf, choices] of VALVE_PLACES) { if (!vf || !w[field] || w[field] === 'none') continue; const x = a?.[`${v}${k}Valve`];
+    if (choices.some(([m]) => m === x)) w[vf] = x;
+    if (field !== 'sparge' && w[vf] && w[vf] !== 'none' && a?.[`${v}${k}ValveConn`] === 'qd') w[field + 'Qd'] = true; }
   // the Additional Heating Element: Heater 2, on the other side from Heater 1
   if (p.element2 && electric) w.heater2 = w.heater === 'backLeft' ? 'backRight' : 'backLeft';
   // an End Cap is an Additional IP closed with an End Cap; an Open Fitting (hole) is one left open
@@ -752,15 +832,18 @@ export const PLAN_PUMPS_PAGE = [
   'Every Brewery will evolve with some Paradigms even if you do not write down your own.',
   'And a Note: #5 Don’t Aerate the WORT!!!! was an early one from John Palmer’s Book on Home Brewing, but even he eventually agreed that it is a myth for home brewing. We yelled it at each other early on, so it became a habit, and was good fun later. That being said, there is a good following for low oxygen brewing…',
   'Regardless of YOUR Brew level, you may have at least that one manual valve on the outlet of a Pot. We will start there for all levels.'];
-// Plan page 2c, every brewer, after Pumps are Better (OakBarn Brewery, 2026-11-29, his picture), his words, typos fixed (Both -> both)
+// Plan page 2c, every brewer, after Pumps are Better (OakBarn Brewery, 2026-11-29, his picture), his words, typos fixed (Both -> both); the voice
+// commands as they are now (OakBarn Brewery, 2026-12-03: "We need the text to be updated with the correct voice commands")
 export const PLAN_VALVES_PAGE = [
-  'Although Skynet cannot move the valves for you, it can ask if you opened or closed the Valve. And if you go the Voice Route that is available with Skynet for MQTT, you can simply command Siri, Alexa, or Google Home with “Manual Valve Closed” or “Manual Valve Opened” voice command to confirm you did it.',
+  'Although Skynet cannot move the valves for you, it can ask if you opened or closed the Valve. And if you go the Voice Route that is available with Skynet for MQTT, you can simply command Siri, Alexa, or Google Home with the “Done” or “Manual Valve Set” voice command to confirm you did it, once the real valve is turned. Or use your own words, set in an Alexa Routine (Help: MQTT and Voice).',
   'You may find it useful and if you save a brew only once, you can thank me later.',
   'You can add both Butterfly or Ball valves. They both act the same and nothing moves them, just the look on the computer screen.',
   'Load your Vessel(s)'];
 // the Manual Valves on the vessels (OakBarn Brewery, 2026-11-29: "Choices are Manual Butterfly, Manual Butterfly with Elbow, Manual Ball
 // Valve, Manual Ball Valve with Elbow, and the separate Check Box for QD"): the Build Tab pot builder's keys (vesselpot.js POT_VALVES)
-export const MANUAL_VALVES = [['bfly', 'Manual Butterfly'], ['bflyElbow', 'Manual Butterfly with Elbow'], ['mball', 'Manual Ball Valve'], ['mballElbow', 'Manual Ball Valve with Elbow'],
+// (OakBarn Brewery, 2026-12-03: "Elbow with ...": the Elbow on the IP, the valve after it, up and down)
+export const MANUAL_VALVES = [['bfly', 'Manual Butterfly'], ['bflyElbow', 'Manual Butterfly with Elbow'], ['elbowBfly', 'Elbow with Manual Butterfly'], ['mball', 'Manual Ball Valve'], ['mballElbow', 'Manual Ball Valve with Elbow'],
+  ['elbowMball', 'Elbow with Manual Ball Valve'],
   // (OakBarn Brewery, 2026-11-29: "Also add None"): no valve there, the opening left open (a Motorized Valve is added on the Build Tab)
   ['none', 'None']];
 // what runs the Brain (the Setup Interview's Your Brain page)
@@ -792,20 +875,36 @@ export const VALVE_OPENINGS = [['Outlet', 'Outlet', 'outlet'], ['Tangential', 'T
 // the vessel's short name in the questions: its use, as on the Build Tab (BK, HLT, MLT), else Vessel n
 const valveWho = (a, v) => { const u = useWords(a, v);
   return v === 'vessel' ? 'Your vessel' : `Vessel ${v.slice(1)}${u ? ` (${u})` : ''}`; };
-// one page per Outlet and Tangential Inlet of each vessel built earlier (not an All in One placed from its Template: its valves come
-// with it). The answer is the valve's key; Skip (no valve, or a Motorized one) keeps '' and the opening is left open. The QD Check Box
-// how it is connected to the Manifold is its own answer, <id>Conn
-export const VALVE_ROWS = ['vessel', ...VESSEL_NUMS.map(n => `v${n}`)].flatMap(v => VALVE_OPENINGS.map(([k, words, field]) => ({
-  id: `${v}${k}Valve`, step: 'Interface', kind: 'pick', tick: true, save: 'defaults', conn: true, when: { automation: ['newiot', 'knowiot'] },
-  show: a => buildTargets(a).includes(v) && !aioTemplateOf(a, v) && interviewPot({ ...a, [`${v}${k}Valve`]: undefined }, v)[field] !== 'none',
-  head: a => `Manual Valves: ${valveWho(a, v)}`, ask: a => `Which Manual Valve is on the ${words} of ${valveWho(a, v).replace(/^Your/, 'your')}?`,
-  // confirm the valve: it may have been set on the vessel's box already; if not, this is an easy way to set it (OakBarn Brewery, 2026-11-30:
-  // "5.14 Talk about confirm the outlets on the vessels (which could have been set early now. But if they were not set this is easy way to do it")
-  why: `Confirm the valve on the ${words}: it may already be set on the vessel's box, earlier in the Brewery step; if not, this is an easy way to set it. Tick the one you have, and choose how it is connected to the Manifold.`,
-  // (his picture, under the Connection: "None means an open Outlet letting the liquid fall to the brewery floor")
-  after: `None means an open ${words} letting the liquid fall to the brewery floor.`,
-  choices: MANUAL_VALVES, start: ctx => { const d = ctx.defaults?.[`${v}${k}Valve`], b = ctx.defaults?.[v + 'Box']?.[field + 'Valve'];
-    return MANUAL_VALVES.some(([x]) => x === d) ? d : MANUAL_VALVES.some(([x]) => x === b) ? b : ''; } })));
+// the Manual Valves of a vessel, all on one page (OakBarn Brewery, 2026-12-03, his 6.14 picture: "Do all the Manual Valves on a Vessel on One
+// Dialog. If a IP is not added earlier, it gets the Do Not Enter. If None is selected Pop up the Red Dialog warning"): one row each for its
+// Outlet, Tangential Inlet, Sparge Return and Steam Slayer, a valve drop down and its Connection to Manifold. [key in the answers, words,
+// the pot's field (where it is), the pot's valve field, the valves]. A row's answers: <v><key>Valve and <v><key>ValveConn; '' is as on the
+// vessel's box (a Motorized one, set there). The Steam Slayer's valve (on its cold water) is kept, not built yet
+export const SPARGE_VALVES = [['mball', 'Manual Ball Valve'], ['elbowMball', 'Elbow with Manual Ball Valve'], ['none', 'None']];
+export const VALVE_PLACES = [['Outlet', 'Outlet', 'outlet', 'outletValve', MANUAL_VALVES], ['Tangential', 'Tangential Inlet', 'tangential', 'tangentialValve', MANUAL_VALVES],
+  ['Sparge', 'Sparge Return', 'sparge', 'spargeShut', SPARGE_VALVES], ['Steam', 'Steam Slayer', 'steam', null, MANUAL_VALVES]];
+// a vessel's rows: on (the vessel has it; not: ⛔), its answer ids, and the valve it starts on
+export function valveRowsOf(a, v, defaults = null) {
+  const bare = { ...a }; for (const [k] of VALVE_PLACES) delete bare[`${v}${k}Valve`];
+  const w = interviewPot(bare, v);
+  return VALVE_PLACES.map(([k, words, field, vf, choices]) => { const id = `${v}${k}Valve`, d = defaults?.[id], b = vf ? w[vf] : '';
+    return { key: k, words, field, vf, choices, id, conn: id + 'Conn', on: !!w[field] && w[field] !== 'none', box: b,
+      start: choices.some(([x]) => x === d) ? d : choices.some(([x]) => x === b) ? b : '' }; });
+}
+// the valve on a row now: its answer, else the vessel box's
+export const rowValveOf = (a, r) => a?.[r.id] || r.box || '';
+// Next ▶ waits until each row with a valve has its Connection to Manifold chosen
+export const valvesConnMissing = (a, v) => valveRowsOf(a, v).some(r => r.on && rowValveOf(a, r) && rowValveOf(a, r) !== 'none' && !VALVE_CONNS.some(([k]) => k === a[r.conn]));
+// the rows set to None: the red warning (his words)
+export const valvesNone = (a, v) => valveRowsOf(a, v).filter(r => r.on && rowValveOf(a, r) === 'none');
+export const VALVE_NONE_WARN = words => `None means an open ${words} letting the liquid fall to the brewery floor.`;
+export const VALVE_PAGES = ['vessel', ...VESSEL_NUMS.map(n => `v${n}`)].map(v => ({
+  id: `${v}Valves`, step: 'Interface', kind: 'valves', vessel: v, save: 'defaults', when: { automation: ['newiot', 'knowiot'] },
+  show: a => buildTargets(a).includes(v) && !aioTemplateOf(a, v) && valveRowsOf(a, v).some(r => r.on),
+  head: a => `Manual Valves: ${valveWho(a, v)}`, ask: a => `Which Manual Valves are on ${valveWho(a, v).replace(/^Your/, 'your')}?`,
+  // confirm the valves: they may have been set on the vessel's box already; if not, this is an easy way to set them (OakBarn Brewery, 2026-11-30)
+  why: 'Confirm the valves: they may already be set on the vessel\'s box, earlier in the Brewery step; if not, this is an easy way to set them. Pick the one you have on each, and choose how it is connected to the Manifold. A place the vessel does not have shows ⛔.',
+  start: () => true }));
 export const AUTOMATION_BRANCHES = AUTOMATION_KINDS.map(([k]) => k).filter(k => k !== 'none');
 // the branches (OakBarn Brewery, 2026-11-28): "New to IoT: Read Me File and then Plan File"; "Know IoT: Plan"; "Wired Brewery: How many
 // interfaces"; "all IoT get to how many interfaces eventually"; "Just wired gets to skip earlier interview"
@@ -1243,7 +1342,7 @@ export const SETUP_QUESTIONS = [
     head: 'Plan', ask: 'Manual Valves', readme: PLAN_VALVES_PAGE, why: 'Next ▶ goes on.' },
   // then the Manual Valve on each Outlet and Tangential Inlet of the vessels built earlier (OakBarn Brewery, 2026-11-29: "ask only about
   // Manual Valves. There can be a skip if there is no valve or a motorized valve")
-  ...VALVE_ROWS,
+  ...VALVE_PAGES,
   // the Brain first, then the Interfaces (OakBarn Brewery, 2026-11-30: "5.19 as a question about the Brain First (Computer or Pi Tick Boxes)";
   // "If Pi is chosen, tell user a Hydrometer can connect to the Pi")
   { id: 'brainKind', step: 'Interface', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when: { automation: AUTOMATION_BRANCHES },
@@ -1395,6 +1494,7 @@ export function startAnswers(ctx, list = SETUP_QUESTIONS) {
   const a = {};
   for (const q of list) if (q.start) a[q.id] = q.start(ctx, a);
   for (const q of list) if (q.conn) a[q.id + 'Conn'] = valveConnOf(ctx.defaults, q.id);      // how a Manual Valve is connected to the Manifold
+  for (const q of list) if (q.kind === 'valves') for (const r of valveRowsOf(a, q.vessel, ctx.defaults)) { a[r.id] = r.start; a[r.conn] = valveConnOf(ctx.defaults, r.id); }      // a vessel's Manual Valves (2026-12-03)
   for (const q of list) if (q.lbl) a[q.lbl] = String(ctx.defaults?.[q.lbl] ?? '');      // a vessel's Label (2026-11-30)
   for (const q of list) if (q.other) a[q.other.key] = String(ctx.defaults?.[q.other.key] ?? '');      // Other's own words (2026-12-02)
   for (const q of list) if (q.sky) a[q.sky.key] = ctx.defaults?.[q.sky.key] !== false;      // an All in One's Skynet Control?: ticked unless saved false
@@ -1510,6 +1610,10 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
   for (const q of shownQuestions(a, ctx, list)) {
     const v = a[q.id];
     if (!did(q.id)) continue;
+    // a vessel's Manual Valves page: each row's valve and its Connection to Manifold (2026-12-03); a place the vessel does not have: not kept
+    if (q.kind === 'valves') { for (const r of valveRowsOf(a, q.vessel)) { const x = a[r.id], c = a[r.conn];
+      if (r.on && r.choices.some(([m]) => m === x)) brewDefaults[r.id] = x; else delete brewDefaults[r.id];
+      if (r.on && VALVE_CONNS.some(([m]) => m === c)) brewDefaults[r.conn] = c; else delete brewDefaults[r.conn]; } continue; }
     if (q.conn) { const c = a[q.id + 'Conn']; if (VALVE_CONNS.some(([x]) => x === c)) brewDefaults[q.id + 'Conn'] = c; else delete brewDefaults[q.id + 'Conn'] }      // how a Manual Valve is connected
     if (q.lbl) { const t = String(a[q.lbl] ?? '').trim(); if (t) brewDefaults[q.lbl] = t; else delete brewDefaults[q.lbl]; }
     // an All in One: Used for is All in One (its other pages are not asked); Skynet Control? saved only when unticked (as on Default settings)

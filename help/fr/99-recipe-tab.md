@@ -14,6 +14,8 @@ En haut :
 
 **Brew on** (à côté de Brew Length) choisit le Tab sur lequel cette recette est brassée. Il liste les Tabs qui ont des Equipment numbers, avec le rendement de brasserie (Brewhouse Efficiency) de chaque Tab. Le Tab choisi devient le Tab du brassin.
 
+Une recette nouvelle ou importée commence sur le plus petit Tab dont le **Maximum Brew Length** (volume de brassin maximum) contient sa Brew Length (par exemple, une recette de 22 gal va sur le Tab de la grande brasserie, une de 5 gal sur le Tab du Brewzilla). Si aucun Tab n'a de Maximum Brew Length, ou si aucun n'est assez grand, elle commence sur le Tab avec une Mash Tun ou un All In One. Vous pouvez toujours en choisir un autre. Au début du Brew Day, une recette plus grande que le Maximum Brew Length de son Tab Brew on reçoit un seul avertissement ; appuyez sur **Done** pour brasser quand même.
+
 Une recette nouvelle ou importée commence sur le Tab dont l'équipement a une cuve d'empâtage (Mash Tun) ou un All In One, sinon sur le premier Tab qui a des Equipment numbers. Un Tab renommé reste choisi.
 
 L'**Expected Gravity** et les points de densité utilisent le **rendement de brasserie de ce Tab**. C'est le seul rendement de Skynet : il n'y a pas de valeur par défaut générale, et une recette n'en garde jamais un à elle. Un nouvel Equipment Profile commence à 72 %, il est copié sur un Tab avec le profil, et vous le changez sur le Tab : **⚙ Numbers** sur ☰ Menu > Equipment Profile, ou Tab Settings ([Equipment Profiles](28-schemas-and-equipment-profiles)). Sans Tab choisi, les grains et les adjuvants n'ont pas de points de densité, et l'Expected Gravity reste vide.
