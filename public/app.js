@@ -9720,6 +9720,39 @@ function hermsCoilSvg(w, a, b, cx, PW, BW, BH, up = null) {      // up: a Drop I
       : `${loBehind ? loLead : ''}${backs}${fronts}${tube(`M${f(hi[0])} ${f(hi[1])} H${f(R)}`)}${loBehind ? '' : loLead}${ring(hi)}${ring(lo)}</g></svg>`);
   return d;
 }
+// the Manual Valves page picture (OakBarn Brewery, 2026-12-03, his 6.14 picture): the vessel as Built, with its valve and how it is connected
+// (pipe, hose, or hose with Quick Disconnects, drawn simply) toward a Sample Manifold, NOT joined: a red dashed line to where it would
+// connect. "If there is an Elbow, the Pipe will be vertical. If not Horizontal." The Sample Manifold is a placeholder until his picture comes
+function valveConnPic(w, field, conn, PW = 170) {
+  const look = potLook(w, 'built', PW), M = 24, PH = Math.round(PW * potAspect(w)), p = potSpots(w).find(s => s.part === field);
+  const lw = PW + 2 * M, lh = PH + M + 24 + (w.base ? 34 : 0), v = w[field + 'Valve'] || 'none', open = v === 'none' || v === 'endcap';
+  const out = !p || p.x >= 0.35 ? 1 : -1, GAP = 150, MW = 120, W = lw + GAP + MW, H = Math.max(lh, 12 + PH + 120);
+  const wrap = h('div', { class: 'valveConnPic', style: `position:relative;width:${W}px;height:${H}px` });
+  look.style.position = 'absolute'; look.style.top = '0'; look.style[out > 0 ? 'left' : 'right'] = '0'; wrap.append(look);
+  const man = h('div', { class: 'valveConnMan', title: 'The Sample Manifold: where this vessel would connect', style: `${out > 0 ? 'right' : 'left'}:0;top:10px;width:${MW}px;height:${H - 20}px` }, 'Sample Manifold');
+  wrap.append(man);
+  if (!p) return wrap;
+  // the spot in the picture; the picture sits on the left (out right) or the right (out left)
+  const ox = out > 0 ? 0 : W - lw, x = ox + M + p.x * PW, y = 12 + p.y * PH, vert = /Elbow|^elbow/.test(v);
+  const mx = out > 0 ? W - MW : MW, S = (t, at) => `<${t} ${Object.entries(at).map(([k, x]) => `${k}="${x}"`).join(' ')}/>`;
+  let ex = x + (open ? 0 : out * 15), ey = y, svg = '';
+  if (vert && !open) { ex = x; ey = y + 15; }
+  const L = 46, x2 = vert ? ex : ex + out * L, y2 = vert ? ey + L : ey;
+  if (!open && conn === 'pipe') svg += S('line', { x1: ex, y1: ey, x2, y2, stroke: '#5f666d', 'stroke-width': 11 }) + S('line', { x1: ex, y1: ey, x2, y2, stroke: '#b9c0c6', 'stroke-width': 7 })
+    + (vert ? S('rect', { x: x2 - 8, y: y2 - 3, width: 16, height: 6, fill: '#8d959c', stroke: '#4a5056' }) : S('rect', { x: x2 - 3, y: y2 - 8, width: 6, height: 16, fill: '#8d959c', stroke: '#4a5056' }));
+  else if (!open && (conn === 'hose' || conn === 'qd')) {
+    const cx = vert ? ex + out * 16 : (ex + x2) / 2, cy = vert ? (ey + y2) / 2 : ey + 16;
+    for (const [c, sw] of [['#aab1b7', 11], ['#22262a', 8]]) svg += S('path', { d: `M${ex} ${ey} Q${cx} ${cy} ${x2} ${y2}`, fill: 'none', stroke: c, 'stroke-width': sw, 'stroke-linecap': 'round' });      // a light edge, seen on a dark Look too
+    if (conn === 'qd') svg += vert ? S('rect', { x: x2 - 7, y: y2 - 2, width: 14, height: 10, rx: 2, fill: '#c9a227', stroke: '#7a5f10' }) : S('rect', { x: out > 0 ? x2 - 2 : x2 - 8, y: y2 - 7, width: 10, height: 14, rx: 2, fill: '#c9a227', stroke: '#7a5f10' });
+  }
+  const sx = (open || !conn) ? ex : x2 + (vert ? 0 : out * (conn === 'qd' ? 8 : 3)), sy = (open || !conn) ? ey : y2 + (vert ? (conn === 'qd' ? 8 : 3) : 0);
+  // the red dashed line: down then across (vertical), or straight across, to the Manifold's edge
+  const pts = vert && !open ? `${sx},${sy} ${sx},${sy + 24} ${mx},${sy + 24}` : `${sx},${sy} ${mx},${sy}`;
+  svg += S('polyline', { points: pts, fill: 'none', stroke: '#d32f2f', 'stroke-width': 2.5, 'stroke-dasharray': '7 5' }) + S('circle', { cx: mx, cy: vert && !open ? sy + 24 : sy, r: 5, fill: 'none', stroke: '#d32f2f', 'stroke-width': 2 });
+  const ov = h('div', { class: 'valveConnLine', 'aria-hidden': 'true' }); ov.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${svg}</svg>`;
+  wrap.append(ov);
+  return wrap;
+}
 function potLook(w, mode, PW = 240) {
   const PH = Math.round(PW * potAspect(w)), M = mode === 'pipes' ? 70 : 24, box = h('div', { class: 'potLook', style: `position:relative;width:${PW + 2 * M}px;height:${PH + M + 24}px` });
   const pot = h('div', { style: `position:absolute;left:${M}px;top:12px;width:${PW}px;height:${PH}px;background:url("data:image/svg+xml,${encodeURIComponent(potSvg(w))}") center/100% 100% no-repeat` });
@@ -17702,6 +17735,9 @@ async function setupInterview({ first = false } = {}) {
           const tickRows = slotRows || (q.tickRow && ch.length > q.tickRow ? [ch.slice(0, q.tickRow), ch.slice(q.tickRow)] : [ch]), tickN = Math.max(...tickRows.map(r => r.length));
           body.append(h('div', { class: 'setupTickWrap' }, h('div', { class: 'setupTickRows' }, ...tickRows.map(rowCh => h('div', { class: 'setupTicks' + (q.tickCol ? ' setupTicksCol' : '') + (slotRows ? ' setupTicksSlots' : '') }, ...rowCh.map(c => c == null ? h('span', { class: 'setupTick setupTickGap', 'aria-hidden': 'true' }) : (([k, t, tip]) => h('label', { class: 'setupTick' }, q.pics?.[k] ? (() => { const pic = h('span', { class: 'setupTickPic' }); pic.innerHTML = q.pics[k]; return pic; })() : '', h('span', {}, t), tip ? h('span', { class: 'muted setupTickTip' }, tip) : '',
             h('input', { type: 'checkbox', ...(on != null && String(on) === String(k) ? { checked: true } : {}), onchange: e => {
+              // a Manual Valve: the same as the vessel's box, both ways; set or changed here, it changes there too, like a clone, the last one
+              // set is the choice (OakBarn Brewery, 2026-12-03, his 6.14 picture: "Change here change every where like a clone")
+              if (q.valveOf) { const { v: qv, field } = q.valveOf; a[qv + 'Box'] = { ...(a[qv + 'Box'] || {}), [field + 'Valve']: e.target.checked ? k : 'none' }; }
               if (e.target.checked) { a[q.id] = k; ticked.set(q.id, k); if (q.onPickPop?.[k]) bluePopup(q.onPickPop[k].title, q.onPickPop[k].lines); if (q.id === 'units') { for (const x of SETUP_QUESTIONS) if (x.byUnits) a[x.id] = x.start(ctx, a);
                 for (const x of SETUP_QUESTIONS) if (x.vol) a[x.vol] = volShown(a[x.vol + 'L'], a.units); } }
               else ticked.set(q.id, null);
@@ -17731,7 +17767,9 @@ async function setupInterview({ first = false } = {}) {
             q.conn ? (() => { const ck = q.id + 'Conn', sel = h('select', { class: 'setupConn', title: 'How the end of this valve is connected to the Manifold',
                 onchange: e => { a[ck] = e.target.value; draw(); } }, h('option', { value: '' }, 'Choose'), ...VALVE_CONNS.map(([k, w]) => h('option', { value: k, ...(a[ck] === k ? { selected: true } : {}) }, w)));
               queueMicrotask(() => { if (sel.isConnected && document.activeElement !== sel && !document.activeElement?.closest?.('.setupConnRow')) sel.focus(); });
-              return h('div', {}, underTick(h('p', { class: 'setupPlace setupConnRow setupUnder' }, h('label', {}, h('b', {}, 'Connection to Manifold '), sel))), q.after ? h('p', { class: 'setupAfter' }, q.after) : ''); })() : '',
+              // the vessel as Built with this valve and its connection, toward the Sample Manifold (OakBarn Brewery, 2026-12-03, his 6.14 picture)
+              let pic = ''; if (q.valveOf) try { pic = h('div', { class: 'valveConnRow' }, valveConnPic(interviewPot(a, q.valveOf.v), q.valveOf.field, a[ck])); } catch { }
+              return h('div', {}, underTick(h('p', { class: 'setupPlace setupConnRow setupUnder' }, h('label', {}, h('b', {}, 'Connection to Manifold '), sel))), q.after ? h('p', { class: 'setupAfter' }, q.after) : '', pic); })() : '',
             // the Pump drop down under the Pump Type Tick Boxes: only the pumps of the Pump Type ticked; it starts on Default settings' Pump
             // (OakBarn Brewery, 2026-12-02, his 5.2 picture: "all Pump Pages set from Defaults Settings but user may change")
             q.model ? (() => { const mk = `p${q.model}Model`, list = pumpModelsOf(pumpTypeOf(a, q.model));
@@ -17803,8 +17841,9 @@ async function setupInterview({ first = false } = {}) {
             if (String(was.vheight ?? '') !== String(work.vheight ?? '') || String(was.diameter ?? '') !== String(work.diameter ?? '') || (!work.aio && String(was.volume ?? '') !== String(work.statedVol ?? '')))
               a[v + 'Size'] = { ...was, units: work.units, vheight: work.vheight, diameter: work.diameter, ...(work.aio ? {} : { volume: work.statedVol }) };
             { const c = box.querySelector('.ivSizeRow .roField'); if (c) { const x = sizeVolume({ diameter: work.diameter, vheight: work.vheight }, work.units === 'Metric' ? 'Metric' : 'US'); c.value = x ? `${x} ${work.units === 'Metric' ? 'L' : 'gal'}` : ''; } }
-            // a valve picked here is the Manual Valve page's answer too (it confirms it later, Interface step)
-            for (const [k, , field] of VALVE_OPENINGS) if (work[field + 'Valve'] !== base[field + 'Valve'] && MANUAL_VALVES.some(([x]) => x === work[field + 'Valve'])) { a[`${v}${k}Valve`] = work[field + 'Valve']; ticked.set(`${v}${k}Valve`, work[field + 'Valve']); }
+            // a valve picked here is the Manual Valve page's answer too (it confirms it later, Interface step); both ways, the last one set is
+            // the choice (OakBarn Brewery, 2026-12-03: "Change here change every where like a clone")
+            for (const [k, , field] of VALVE_OPENINGS) if (work[field + 'Valve'] !== (a[`${v}${k}Valve`] || 'none') && MANUAL_VALVES.some(([x]) => x === work[field + 'Valve'])) { a[`${v}${k}Valve`] = work[field + 'Valve']; ticked.set(`${v}${k}Valve`, work[field + 'Valve']); }
             proc(); };
           // one Process name, one vessel: a name another vessel uses shows ⛔ and cannot be picked (OakBarn Brewery, 2026-12-03, his 4.5 picture:
           // "once a skn_Boil_Temp_1 is used, it is locked and gets the Do Not Enter on any other Vessel")

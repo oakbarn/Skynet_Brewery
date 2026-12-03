@@ -840,7 +840,7 @@ const valveWho = (a, v) => { const u = useWords(a, v);
 // with it). The answer is the valve's key; Skip (no valve, or a Motorized one) keeps '' and the opening is left open. The QD Check Box
 // how it is connected to the Manifold is its own answer, <id>Conn
 export const VALVE_ROWS = ['vessel', ...VESSEL_NUMS.map(n => `v${n}`)].flatMap(v => VALVE_OPENINGS.map(([k, words, field]) => ({
-  id: `${v}${k}Valve`, step: 'Interface', kind: 'pick', tick: true, save: 'defaults', conn: true, when: { automation: ['newiot', 'knowiot'] },
+  id: `${v}${k}Valve`, step: 'Interface', kind: 'pick', tick: true, save: 'defaults', conn: true, valveOf: { v, field }, when: { automation: ['newiot', 'knowiot'] },
   show: a => buildTargets(a).includes(v) && !aioTemplateOf(a, v) && interviewPot({ ...a, [`${v}${k}Valve`]: undefined }, v)[field] !== 'none',
   head: a => `Manual Valves: ${valveWho(a, v)}`, ask: a => `Which Manual Valve is on the ${words} of ${valveWho(a, v).replace(/^Your/, 'your')}?`,
   // confirm the valve: it may have been set on the vessel's box already; if not, this is an easy way to set it (OakBarn Brewery, 2026-11-30:

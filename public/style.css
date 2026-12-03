@@ -2284,3 +2284,8 @@ input.tickBox { width: 20px; height: 20px; margin: 0 0 0 4px; vertical-align: mi
 /* an All in One's Skynet Control? beside its heading on its vessel box page (OakBarn Brewery, 2026-12-02, his 4.5 picture) */
 .setupDlg .setupSkyHead { display: inline-flex; align-items: center; gap: 6px; margin-left: 24px; font-size: 14px; font-weight: normal; vertical-align: middle; }
 .setupDlg .setupSkyHead input[type=checkbox] { width: auto; min-width: 0; flex: none; transform: scale(1.4); }
+/* the Manual Valves page picture: the vessel, its valve and connection, a red dashed line to the Sample Manifold (2026-12-03) */
+.valveConnRow { display: flex; justify-content: center; margin-top: 8px; }
+.valveConnPic { flex: none; }
+.valveConnMan { position: absolute; display: flex; align-items: center; justify-content: center; text-align: center; border: 2px dashed var(--muted, #888); border-radius: 8px; padding: 6px; box-sizing: border-box; background: rgba(128, 128, 128, 0.12); font-weight: 700; color: var(--muted, #666); }
+.valveConnLine { position: absolute; inset: 0; pointer-events: none; }

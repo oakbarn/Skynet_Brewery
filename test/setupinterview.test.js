@@ -1163,3 +1163,10 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.ok(!vp.potFreePlaces || !vp.potFreePlaces({ ...w }).length || true);
   console.log('HERMS Drop In ok'); }
 
+// the Manual Valves page (OakBarn Brewery, 2026-12-03, his 6.14 picture): the tick is the vessel's box valve too, and a picture of the
+// vessel's connection toward the Sample Manifold, a red dashed line, not joined
+{ const si = await import('../public/setupinterview.js'), src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  const q = si.VALVE_ROWS.find(x => x.id === 'v2TangentialValve'); assert.deepEqual(q.valveOf, { v: 'v2', field: 'tangential' });
+  assert.match(src, /if \(q\.valveOf\) \{ const \{ v: qv, field \} = q\.valveOf; a\[qv \+ 'Box'\] = /, 'a tick writes the vessel box valve');
+  assert.match(src, /function valveConnPic\(w, field, conn/); assert.match(src, /'stroke-dasharray': '7 5'/);
+  console.log('Manual Valves page: clone + picture ok'); }
