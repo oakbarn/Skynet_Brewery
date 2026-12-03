@@ -397,31 +397,70 @@ export const SIMPLE_POTS = [['plain', 'Plain Pot'], ['outlet', 'Pot with an Outl
 // (Rule 5.39: its switches, screen and valves come with it); Controllable the electric ones (its element and probe go on the Ports list).
 export const AIO_PICKS = [['brewzilla', 'BrewZilla'], ['grainfather', 'Grainfather'], ['digiboil', 'DigiBoil'], ['build', 'Build it from parts']];
 export const AIO_PICS = { brewzilla: 'Images/Skynet/Vessels/Vessel_Brewzilla.svg', grainfather: 'Images/Skynet/Vessels/Vessel_Grainfather.svg', digiboil: 'Images/Skynet/Vessels/Vessel_DigiBoil.svg' };
-export const AIO_TEMPLATES = { aiomanual: { brewzilla: 'Kettle_Brewzilla_65L', grainfather: 'Kettle_Grainfather_Electric', digiboil: 'Kettle_DigiBoil' },
-  aiocontrol: { brewzilla: 'Kettle_Brewzilla_Electric', grainfather: 'Kettle_Grainfather_Electric', digiboil: 'Kettle_DigiBoil_Electric' } };
+const AIO_MORE_PICS = { foundry: 'Images/Skynet/Vessels/Vessel_Foundry.svg', robobrew: 'Images/Skynet/Vessels/Vessel_Robobrew.svg', braumeister: 'Images/Skynet/Vessels/Vessel_Braumeister.svg',
+  clawhammer: 'Images/Skynet/Vessels/Vessel_Clawhammer.svg', ebiab: 'Images/Skynet/Vessels/Vessel_eBIAB.svg' };
+export const AIO_TEMPLATES = { aiomanual: { brewzilla: 'Kettle_Brewzilla_65L', grainfather: 'Kettle_Grainfather_Electric', digiboil: 'Kettle_DigiBoil', foundry: 'Kettle_Foundry_Electric' },
+  aiocontrol: { brewzilla: 'Kettle_Brewzilla_Electric', grainfather: 'Kettle_Grainfather_Electric', digiboil: 'Kettle_DigiBoil_Electric', foundry: 'Kettle_Foundry_Electric' } };
 // the Vessel Template the one All in One is placed from ('' when it is built from the answers)
 export const aioTemplateOf = (a, v = 'vessel') => v === 'vessel' ? vesselCountOf(a?.vesselCount) === 1 ? AIO_TEMPLATES[a?.vesselHeat]?.[a?.vesselAio] || '' : ''
   : isAioVessel(a, v) ? AIO_TEMPLATES[a?.[v + 'Skynet'] === false ? 'aiomanual' : 'aiocontrol'][aioGraphicOf(a, v)] || '' : '';
 // an All in One among 2 or more vessels: its 15. Graphic (the All in One pictures; BrewZilla to start), on its vessel box page
 // (OakBarn Brewery, 2026-12-02, his 4.5 picture: "All In One Skynet Pictures: Put Name here but have the Picture Picker come up the red Hexagon")
 export const AIO_GRAPHICS = AIO_PICKS.filter(([k]) => AIO_PICS[k]);
-// an All in One's sizes, by its Graphic (OakBarn Brewery, 2026-12-03, his 4.5 picture: "Populate with standard sizes available for a Brewzilla,
-// Grainfathers, depending on Graphic Choice"; "Populate Height and Diameter based on the Graphic and Volume"): [key, size sold as (L),
-// Diameter cm, Height cm]. The Height is the maker's outside Height (OakBarn Brewery, 2026-12-03, picked B: "this is the Volume for Brews, and
-// not the Physical Volume ... vessels are always slightly bigger than the stated volume"). BrewZilla 35 L: the maker gives 83.2 cm only
-// with its recirculation arm, so 72 cm is that less the arm (about 11 cm on the 65 L)
-export const AIO_SIZES = { brewzilla: [['bz35', 35, 31.8, 72], ['bz65', 65, 40.6, 80.5], ['bz100', 100, 52, 70]],
-  grainfather: [['gf30', 30, 29.5, 68.5], ['gf40', 40, 43, 72.5], ['gf70', 70, 43, 90]],
-  digiboil: [['db35', 35, 31, 74], ['db65', 65, 42, 74]] };
-// the Volume list of a Graphic: [key, the size it is sold as] ('' first: not picked); Calc Vol beside it shows it in the Units
-export const aioVolumes = g => [['', '(choose)'], ...(AIO_SIZES[g] || []).map(([k, l]) => [k, g === 'grainfather' ? `G${l}` : `${l} L`])];
-// a size's Height and Diameter, in the Units (inches or cm, one decimal); null for an unknown key
-export function aioSizeOf(k, units) {
-  const r = Object.values(AIO_SIZES).flat().find(([x]) => x === k); if (!r) return null;
-  const [, , d, hCm] = r, f = units === 'Metric' ? 1 : 1 / 2.54, one = x => Math.round(x * f * 10) / 10;
-  return { vheight: one(hCm), diameter: one(d) };
+// the All in Ones in Default settings (OakBarn Brewery, 2026-12-03: "Create Default setting for the Brewzilla Gen 4 and put all the Height
+// Diameter defaults there as well"; "Get rid of the clash as they will be set from the defaults"; "that Picture link will be one of the
+// defaults"; Gen 4, Gen 3, DigiBoil, Grainfather; "a Way for a User to Add a new All in One"). Skynet's own until Default settings saves its
+// own list (Rule 2.42). Each: a Meaningless Key id (never changes), its Name, Like (the Skynet Template it is placed from on the Build Tab,
+// with its IPs: BrewZilla, Grainfather or DigiBoil), its Picture link, and its sizes: [id, size sold as (L), Diameter cm, Height cm, label].
+// The Height is the maker's outside Height (OakBarn Brewery, 2026-12-03, picked B: "this is the Volume for Brews, and not the Physical
+// Volume"). BrewZilla 35 L: the maker gives 83.2 cm only with its recirculation arm, so 72 cm is that less the arm (about 11 cm on the 65 L).
+// Gen 3 and Gen 4 have the same picture (OakBarn Brewery, 2026-12-03) and are taken as the same size. Stored metric (Rule 2.59)
+// Placed as: one of the Skynet All in One Templates (its picture and IPs on the Build Tab), or pot: built from its Height and Diameter
+// like any vessel (no Skynet Template for it yet)
+export const AIO_LIKES = [['brewzilla', 'BrewZilla'], ['grainfather', 'Grainfather'], ['digiboil', 'DigiBoil'], ['foundry', 'Foundry'], ['pot', 'Built from its Height and Diameter']];
+const BZ = [[35, 31.8, 72], [65, 40.6, 80.5], [100, 52, 70]], gal = (id, g, d, ht) => ({ id, vol: Math.round(g * 3.785 * 10) / 10, dia: d, height: ht, label: `${g} gal` });
+export const AIO_MODELS = [
+  { id: 'bz4', name: 'BrewZilla Gen 4', like: 'brewzilla', pic: AIO_PICS.brewzilla, sizes: BZ.map(([l, d, ht]) => ({ id: `bz4_${l}`, vol: l, dia: d, height: ht })) },
+  { id: 'bz3', name: 'BrewZilla Gen 3', like: 'brewzilla', pic: AIO_PICS.brewzilla, sizes: BZ.map(([l, d, ht]) => ({ id: `bz${l}`, vol: l, dia: d, height: ht })) },
+  { id: 'db', name: 'DigiBoil', like: 'digiboil', pic: AIO_PICS.digiboil, sizes: [{ id: 'db35', vol: 35, dia: 31, height: 74 }, { id: 'db65', vol: 65, dia: 42, height: 74 }] },
+  // (OakBarn Brewery, 2026-12-03: "all the available All in ones including the old Robobrew. Add the graphics"): sizes from the maker's or a
+  // retailer's page, outside Height and Diameter; a Braumeister 20 L or 50 L has none found yet, so its boxes start blank for you to type.
+  // Robobrew V3 35 L: 32.75 in with its recirculation arm, so the BrewZilla 35 L Height. Clawhammer: the kettle without its lid
+  { id: 'robobrew', name: 'Robobrew', like: 'brewzilla', pic: AIO_MORE_PICS.robobrew, sizes: [{ id: 'rb35', vol: 35, dia: 31.8, height: 72 }] },
+  { id: 'foundry', name: 'Anvil Foundry', like: 'foundry', pic: AIO_MORE_PICS.foundry, sizes: [gal('af6', 6.5, 31.8, 62.2), gal('af10', 10.5, 31.8, 83.8)] },
+  { id: 'braumeister', name: 'Braumeister', like: 'pot', pic: AIO_MORE_PICS.braumeister, sizes: [{ id: 'bm10', vol: 10, dia: 30, height: 48 }, { id: 'bm20', vol: 20 }, { id: 'bm50', vol: 50 }] },
+  { id: 'clawhammer', name: 'Clawhammer BIAB', like: 'pot', pic: AIO_MORE_PICS.clawhammer, sizes: [gal('ch10', 10, 36.8, 43.2), gal('ch20', 20, 47, 50.2)] },
+  { id: 'ssebiab', name: 'Ss Brewtech eBIAB', like: 'pot', pic: AIO_MORE_PICS.ebiab, sizes: [gal('ss10', 10, 35.1, 50.8), gal('ss20', 20, 45, 66)] },
+  { id: 'gf', name: 'Grainfather', like: 'grainfather', pic: AIO_PICS.grainfather, sizes: [{ id: 'gf30', vol: 30, dia: 29.5, height: 68.5, label: 'G30' }, { id: 'gf40', vol: 40, dia: 43, height: 72.5, label: 'G40' }, { id: 'gf70', vol: 70, dia: 43, height: 90, label: 'G70' }] }];
+const posNum = x => { const n = +x; return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : null; };
+const idOk = x => typeof x === 'string' && /^[A-Za-z0-9_]{1,24}$/.test(x);
+// one All in One as saved: a bad box is dropped, never the All in One (its Name and Like must be there)
+export function aioModelClean(m) {
+  if (!m || typeof m !== 'object' || !idOk(m.id)) return null;
+  const name = String(m.name ?? '').trim().slice(0, 40), like = AIO_LIKES.some(([k]) => k === m.like) ? m.like : 'brewzilla';
+  if (!name) return null;
+  const pic = typeof m.pic === 'string' && m.pic.trim() && !/^\s*(javascript|data):/i.test(m.pic) ? m.pic.trim().slice(0, 300) : AIO_PICS[like] || AIO_MORE_PICS[like] || AIO_PICS.brewzilla;
+  const seen = new Set(), sizes = (Array.isArray(m.sizes) ? m.sizes : []).map(z => { if (!z || !idOk(z.id) || seen.has(z.id)) return null; const vol = posNum(z.vol); if (vol == null) return null; seen.add(z.id);
+    const o = { id: z.id, vol }, d = posNum(z.dia), ht = posNum(z.height), l = String(z.label ?? '').trim().slice(0, 16);
+    if (d != null) o.dia = d; if (ht != null) o.height = ht; if (l) o.label = l; return o; }).filter(Boolean);
+  return { id: m.id, name, like, pic, sizes };
 }
-export const aioGraphicOf = (a, v) => { const g = vesselBoxClean(a?.[v + 'Box'])?.graphic; return AIO_PICS[g] ? g : 'brewzilla'; };
+// the All in Ones: Default settings' list, else Skynet's own
+export function aioModelsOf(bd) {
+  const seen = new Set(), l = Array.isArray(bd?.aioModels) ? bd.aioModels.map(aioModelClean).filter(m => m && !seen.has(m.id) && seen.add(m.id)) : [];
+  return l.length ? l : AIO_MODELS;
+}
+// a vessel box's All in One: its aioModel, else the first one placed from its Graphic (BrewZilla to start)
+export const aioModelOf = (models, id, graphic) => models.find(m => m.id === id) || models.find(m => m.like === (graphic || 'brewzilla')) || models[0] || null;
+// the Volume list of an All in One: [size id, the size it is sold as] ('' first: not picked)
+export const aioVolumes = m => [['', '(choose)'], ...(m?.sizes || []).map(z => [z.id, z.label || `${z.vol} L`])];
+// a size's Height and Diameter, in the Units (inches or cm, one decimal); null for an unknown size
+export function aioSizeOf(m, k, units) {
+  const z = (m?.sizes || []).find(x => x.id === k); if (!z || z.dia == null || z.height == null) return null;
+  const f = units === 'Metric' ? 1 : 1 / 2.54, one = x => Math.round(x * f * 10) / 10;
+  return { vheight: one(z.height), diameter: one(z.dia) };
+}
+export const aioGraphicOf = (a, v) => { const g = vesselBoxClean(a?.[v + 'Box'])?.graphic; return AIO_LIKES.some(([k]) => k === g) ? g : 'brewzilla'; };
 // no simple pot picks any more (OakBarn Brewery, 2026-11-29: "just make all vessels with the exception of the all in Ones ... built from H
 // and D"; "Keep only the all in one as they cannot be modified"): every vessel is built from its parts and Size
 const simplePot = () => '';
@@ -442,7 +481,7 @@ const sideOfPlace = place => acrossOf(place) < 0.5 ? 'left' : 'right';
 export const VESSEL_PROCESS = { 'Brew Kettle': 'skn_Boil_Temp', 'Mash Tun': 'skn_Mash_Temp', HLT: 'skn_HLT_Temp' };
 export const vesselProcesses = vtype => VESSEL_PROCESS[vtype] ? [1, 2, 3, 4].map(n => `${VESSEL_PROCESS[vtype]}_${n}`) : [];
 // the boxes of a vessel's box that are kept (what was changed from the answers before it): the parts, never its size or Label
-export const VESSEL_BOX_KEYS = ['vtype', 'process', 'outlet', 'outletValve', 'falseBottom', 'tempKind', 'probeType', 'tempMount', 'probe', 'tangential', 'tangentialValve',
+export const VESSEL_BOX_KEYS = ['aioModel', 'vtype', 'process', 'outlet', 'outletValve', 'falseBottom', 'tempKind', 'probeType', 'tempMount', 'probe', 'tangential', 'tangentialValve',
   'sight', 'volSensor', 'float1', 'float1Ht', 'float1Nc', 'float2', 'float2Ht', 'float2Nc', 'heat', 'heater', 'heaterHt', 'heater2', 'heater2Ht', 'gas', 'igniter',
   'sparge', 'spargeShut', 'spargeTee', 'steam', 'steamReducer', 'herms', 'hermsMat', 'hermsIn', 'graphic', 'processMash', 'processHlt', 'aioVol'];
 const VESSEL_BOX_MAPS = ['extras', 'extraCaps', 'extraNames'];
@@ -511,7 +550,7 @@ export function interviewPot(a, v, box = true, taken = null) {
   // an Electronic probe inside it, Electric Heating Element(s), a Process name for each of Boil, Mash and HLT, and its Graphic
   if (heat === 'aio' && v !== 'vessel') { Object.assign(w, { aio: true, vtype: 'All in One', outlet: 'low', tempKind: 'electronic', heat: 'element' });
     for (const [k, t] of [['process', 'Brew Kettle'], ['processMash', 'Mash Tun'], ['processHlt', 'HLT']]) free(k, vesselProcesses(t));
-    if (!AIO_PICS[w.graphic]) w.graphic = 'brewzilla'; }
+    if (!AIO_LIKES.some(([k]) => k === w.graphic)) w.graphic = 'brewzilla'; }
   // the Manual Valves picked on the Plan (VALVE_ROWS): '' (Skipped: no valve, or a Motorized one) leaves the opening open; not asked
   // leaves it open too; a QD on the valve's end
   // (asked only on the Plan, New to IoT Arduino and Know IoT Brewery not Wired)

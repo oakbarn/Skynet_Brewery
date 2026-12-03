@@ -2289,3 +2289,10 @@ input.tickBox { width: 20px; height: 20px; margin: 0 0 0 4px; vertical-align: mi
 .valveConnPic { flex: none; }
 .valveConnMan { position: absolute; display: flex; align-items: center; justify-content: center; text-align: center; border: 2px dashed var(--muted, #888); border-radius: 8px; padding: 6px; box-sizing: border-box; background: rgba(128, 128, 128, 0.12); font-weight: 700; color: var(--muted, #666); }
 .valveConnLine { position: absolute; inset: 0; pointer-events: none; }
+/* the All in Ones of Default settings (2026-12-03) */
+.aioModels { display: flex; flex-direction: column; gap: 10px; }
+.aioModel { border: 1px solid var(--line, #888); border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.aioModelTop { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.aioModelPic { height: 80px; width: auto; }
+.aioSizes th { text-align: left; font-weight: 600; padding-right: 8px; }
+.aioSizes td { padding: 2px 8px 2px 0; }

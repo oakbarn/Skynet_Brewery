@@ -1125,15 +1125,26 @@ console.log('setup interview: size boxes and Click to proceed ok');
   console.log('default settings: Probe Type ok'); }
 
 // an All in One's Volume fills in Height and Diameter, and one Process name, one vessel (OakBarn Brewery, 2026-12-03, his 4.5 picture)
-{ const { aioVolumes, aioSizeOf, interviewPot, processTakenBy, sizeVolume } = await import('../public/setupinterview.js');
-  assert.deepEqual(aioVolumes('brewzilla').map(([k]) => k), ['', 'bz35', 'bz65', 'bz100']);
-  assert.deepEqual(aioVolumes('grainfather').map(([, t]) => t).slice(1), ['G30', 'G40', 'G70']);
-  assert.deepEqual(aioVolumes('digiboil').map(([, t]) => t), ['(choose)', '35 L', '65 L']);
-  const m = aioSizeOf('bz65', 'Metric'); assert.deepEqual(m, { vheight: 80.5, diameter: 40.6 }, "the maker's outside Height (his pick B)");
-  assert.deepEqual(aioSizeOf('gf70', 'US'), { vheight: 35.4, diameter: 16.9 });
-  for (const k of ['bz35', 'bz65', 'bz100', 'gf30', 'gf40', 'gf70', 'db35', 'db65']) { const s = aioSizeOf(k, 'Metric'), l = Object.values((await import('../public/setupinterview.js')).AIO_SIZES).flat().find(([x]) => x === k)[1];
-    assert.ok(sizeVolume(s, 'Metric') >= l, `${k}: Calc Vol at least the size it is sold as`); }
-  assert.equal(aioSizeOf('nope', 'US'), null);
+{ const { aioVolumes, aioSizeOf, interviewPot, processTakenBy, sizeVolume, AIO_MODELS, aioModelsOf, aioModelOf, aioModelClean, aioGraphicOf } = await import('../public/setupinterview.js');
+  // the All in Ones are Default settings' (OakBarn Brewery, 2026-12-03): Skynet's own list until it is saved there
+  const M = aioModelsOf({}), of = id => aioModelOf(M, id);
+  assert.deepEqual(M.map(m => m.name), ['BrewZilla Gen 4', 'BrewZilla Gen 3', 'DigiBoil', 'Robobrew', 'Anvil Foundry', 'Braumeister', 'Clawhammer BIAB', 'Ss Brewtech eBIAB', 'Grainfather']);
+  assert.deepEqual(aioVolumes(of('bz3')).map(([k]) => k), ['', 'bz35', 'bz65', 'bz100'], 'the old keys kept (Meaningless Key)');
+  assert.deepEqual(aioVolumes(of('gf')).map(([, t]) => t).slice(1), ['G30', 'G40', 'G70']);
+  assert.deepEqual(aioVolumes(of('db')).map(([, t]) => t), ['(choose)', '35 L', '65 L']);
+  assert.deepEqual(aioVolumes(of('foundry')).map(([, t]) => t).slice(1), ['6.5 gal', '10.5 gal']);
+  assert.equal(aioModelOf(M, undefined, 'grainfather').id, 'gf', 'no model picked: the first one of its Graphic');
+  assert.deepEqual(aioSizeOf(of('bz4'), 'bz4_65', 'Metric'), { vheight: 80.5, diameter: 40.6 }, "the maker's outside Height (his pick B)");
+  assert.deepEqual(aioSizeOf(of('gf'), 'gf70', 'US'), { vheight: 35.4, diameter: 16.9 });
+  assert.equal(aioSizeOf(of('braumeister'), 'bm20', 'US'), null, 'no size found yet: typed by hand');
+  for (const m of M) for (const z of m.sizes) { const s = aioSizeOf(m, z.id, 'Metric'); if (s) assert.ok(sizeVolume(s, 'Metric') >= z.vol, `${z.id}: Calc Vol at least the size it is sold as`); }
+  assert.equal(aioSizeOf(of('bz4'), 'nope', 'US'), null);
+  // a user's own All in One is kept; a bad one is dropped, never the list
+  const own = aioModelsOf({ aioModels: [{ id: 'u1', name: ' My Kettle ', like: 'pot', pic: 'javascript:alert(1)', sizes: [{ id: 'u1_1', vol: '40', dia: 40, height: 'x' }, { id: 'u1_1', vol: 5 }] }, { id: 'bad id', name: 'x' }] });
+  assert.deepEqual(own, [{ id: 'u1', name: 'My Kettle', like: 'pot', pic: 'Images/Skynet/Vessels/Vessel_Brewzilla.svg', sizes: [{ id: 'u1_1', vol: 40, dia: 40 }] }]);
+  assert.equal(aioModelsOf({ aioModels: [] }), AIO_MODELS); assert.equal(aioModelClean({ id: 'x', name: '' }), null);
+  assert.equal(aioGraphicOf({ v1Box: { graphic: 'pot' } }, 'v1'), 'pot');
+  for (const m of AIO_MODELS) assert.ok(fs.existsSync(new URL('../media/' + m.pic, import.meta.url)), m.pic);
   // two Brew Kettles with probes and an All in One: each starts on the first name no vessel before it uses
   const a = { units: 'US', vesselCount: '3', v1Use: 'bk', v1Parts: { probe: 'fmlc' }, v2Use: 'bk', v2Parts: { probe: 'fmlc' }, v3Heat: 'aio' };
   assert.equal(interviewPot(a, 'v1').process, 'skn_Boil_Temp_1');

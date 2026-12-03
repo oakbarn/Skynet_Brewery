@@ -279,6 +279,10 @@
   { "id": 276, "file": "Pumps/Pump_Sump_Stainless_Off.svg" },
   { "id": 277, "file": "Pumps/Pump_Sump_Stainless_On.svg" },
   { "id": 278, "file": "Pumps/Pump_VS_Drive_Box_SS_Center_Inlet.svg" },
-  { "id": 279, "file": "Pumps/Pump_VS_Drive_On_Motor_SS_Center_Inlet.svg" }
+  { "id": 279, "file": "Pumps/Pump_VS_Drive_On_Motor_SS_Center_Inlet.svg" },
+  { "id": 280, "file": "Vessels/Vessel_Braumeister.svg" },
+  { "id": 281, "file": "Vessels/Vessel_Clawhammer.svg" },
+  { "id": 282, "file": "Vessels/Vessel_eBIAB.svg" },
+  { "id": 283, "file": "Vessels/Vessel_Robobrew.svg" }
  ]
 }

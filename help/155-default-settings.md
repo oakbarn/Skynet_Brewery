@@ -94,6 +94,10 @@ What this brewery usually brews: **Extract Can Kit**, **Extract Partial Grain an
 
 **How automated is your brewery?** and **How many Interfaces** (in New Build): No Automation, New to IoT Arduino, Know IoT Brewery not Wired or Brewery Wired, and the number of boards (1 to 9) you have or plan to have. The [Setup Interview](248-setup-interview) asks them in its Interface step, right after the Brewery.
 
+## All in Ones
+
+The All in Ones the Setup Interview lists on an All in One vessel's **Graphic** (🖼 Choose), and the sizes on its **Volume** list. To start, Skynet's own: BrewZilla Gen 4, BrewZilla Gen 3, DigiBoil, Robobrew, Anvil Foundry, Braumeister, Clawhammer BIAB, Ss Brewtech eBIAB and Grainfather. Each one has its **Name**; **Placed as**: the Skynet picture it is placed from on the Build Tab, with its IPs (BrewZilla, Grainfather, DigiBoil or Foundry), or **Built from its Height and Diameter** like any vessel; its **Picture** (a link to an image, shown in the Setup Interview); and its sizes: **Size sold as** (liters), **Shown as** (how it shows in the Volume list, such as G30 or 6.5 gal; blank: the liters), and the maker's outside **Height** and **Diameter** in your Units. Picking a size in the Setup Interview fills in the vessel's Height and Diameter. A size with no Height or Diameter (the Braumeister 20 L and 50 L, to start) is typed on the vessel. **Add size** and **Add All in One** add your own; **Delete** and **✕** take one away; **Skynet's list** puts Skynet's own back.
+
 ## New User Recipes
 
 What a new Recipe starts with when you press **NEW** on the Recipe tab. You can change each one in the Recipe. **Units** (US or Metric) is at the top of this tab (see **Units and your brewery**).
