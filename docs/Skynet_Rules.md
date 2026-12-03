@@ -3828,7 +3828,13 @@ with a value has a **Database and .API** box at the end of its Properties:
   Get and Put = Read & Control). Only items with .API on are in `/api/items`, MQTT and Home Assistant; only Read & Control can be
   changed from outside.
 - **Safeguards so a bot can't take over:** board readings (inputs, probes), names, Tabs, Interfaces, ports and
-  pictures are never changed from outside; a Manual Valve Widget has no .API (only a click turns it); ten wrong
+  pictures are never changed from outside; a Manual Valve Widget has no .API (only a click turns it); **Manual Valve Set** (OakBarn Brewery, 2026-12-02:
+  "When one is commanded open in a Process, a PopUp asks for confirmation that the Valve was Opened or was Closed. The Command
+  could be one for either. 'Manual Valve Set'"; "it cannot turn it on. But I do want to turn things on by Voice Command. For
+  security from Bots, I can always turn off the home assistant"): the MQTT command `<topic>/cmd/manualvalve/set` presses Done on
+  the Manual valve pop-up (a Manual valve Device or Manual Valve Widget) a Process is waiting on now, Opened or Closed, the same as
+  the click. With none showing it does nothing; with more than one waiting it must name the valve (Name, Label or API_Name); it
+  never turns a Manual valve any other way. Home Assistant gets a **Manual Valve Set** button, so voice can press it. (Help 15); ten wrong
   API keys in 10 minutes shut that address out for 15 minutes; every outside change is written in the Processes
   console.
 - These two settings are always user settable, also on a User version of a Skynet Template (an exception to
@@ -3897,7 +3903,7 @@ Widget with a value has an **API_Name** String, called **Voice Command**, on the
   to be the place to do it unless there is a need for a separate MQTT and Voice"; "even if they are not true api, the sorta act like
   it"): **Off** = not shared anywhere; **Read Only** (Get) = the web API, MQTT and voice read it (Home Assistant, and so Alexa, Google
   Home and Siri, gets it); **Read & Control** (Get and Put) = they can also change it, with the web API's safeguards (board readings
-  and Manual Valve Widgets never; a Widget that switches a Device needs that Device's Read & Control too). There are no separate MQTT
+  and Manual Valve Widgets never, except Manual Valve Set, Rule 6.14; a Widget that switches a Device needs that Device's Read & Control too). There are no separate MQTT
   and voice ticks per item any more; Settings > MQTT and voice lists the shared items with their .API. Silencing a shared alarm and
   stopping Processes are always allowed; starting a Process only when ticked there. A gGlobal is never shared (Rule 1.33). Both
   programs: the Panel (lib/mqtt.js, lib/itemapi.js); the BruControl Import has no MQTT.
