@@ -1,6 +1,6 @@
 # Obtenir le Music Pack {#get-music-pack}
 
-Le **Skynet Music Pack** est un ensemble de marches et de sonneries de clairon du domaine public, par exemple **First Call**, **Mail Call**, **Taps**, **Semper Fidelis** et **The Stars and Stripes Forever**. Utilisez-les dans une Alarme, un Audio Widget ou un Process comme n'importe quel autre son.
+Le **Skynet Music Pack** est un ensemble de marches et de sonneries de clairon du domaine public, par exemple **First Call**, **Mail Call**, **Taps**, **Semper Fidelis** et **The Stars and Stripes Forever**, et les chansons de brassage d'OakBarn Brewery, par exemple **The Mash Tun Song**, **Meet Me By The Brew Kettle**, **Prost auf Freundschaft** et **Brauhaus Polka**. Utilisez-les dans une Alarme, un Audio Widget ou un Process comme n'importe quel autre son.
 
 Il n'est **pas** dans les Setups, donc les Setups restent petits. **☰ Menu > Get Music Pack** le copie sur votre Brain, dans `media/sounds/Skynet_Music`.
 

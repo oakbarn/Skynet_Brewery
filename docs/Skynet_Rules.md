@@ -5394,6 +5394,9 @@ the pack's credit is in the README's Media credits (Rule 9.12).
 the normal folders. Who may get a Patron pack is Panel Updates entry 27 (on hold). A sound or picture that came in a pack is an
 ordinary file: there is no lock and no warning, and a user may copy one out and use it as their own.
 Both programs: the BruControl Import is not changed (it never brings in the pack). (Help 243)
+*2026-12-03* (OakBarn Brewery: "add the songs that are not in the media files. All Original Treblo songs"): OakBarn Brewery's
+own brewing songs made on Treblo are in the pack too (Rule 9.12 item 1, MIT), 12 of them, for example The Mash Tun Song and
+Meet Me By The Brew Kettle. Each has a row in Media_Licenses.csv.
 
 9.26 **The everyday Windows installer says Update** (OakBarn Brewery, 2026-11-22, Panel Update 9, item 4): the Setup that every release
 makes is **Skynet_Brewer_Update_<version>.exe**, and its first screen says Skynet Brewer Update. It is the same program as before
@@ -8908,3 +8911,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-03: Rule 2.75 Setup Interview (OakBarn Brewery, his two 4.5 pictures: "All In One Skynet Pictures: Put Name here but have the Picture Picker come up the red Hexagon"): an All in One among 2 or more vessels goes from How is it heated to its own vessel box page, Skynet Control? beside Vessel # n; Units, Height, Diameter, Label, General Type All in One, Tab, 3. Outlet Center Low, 3A. Outlet Valve; ticked also 4. Temperature, 4B/4C Internal, 4D Boil / 4E Mash / 4F HLT Process, 10. How Heated, 10A. Heater 1 (unticked: not shown); 15. Graphic name + 🖼 Choose picture pop-up (BrewZilla, Grainfather, DigiBoil); built from that picture's Vessel Template (Skynet Control? ticked: the electric one). Help 248.
 - 2026-12-03: Vessel box 3. Outlet (OakBarn Brewery, his Outlet picture: "Add Center Mid Low"): Center Mid Low added after Center Low, the outlet a quarter of the way up at the center (the Front Mid Low Center place); a Drain ticked at Front Mid Low Center is this Outlet. Help 166.
 - 2026-12-03: Setup Interview vessel as Built picture (OakBarn Brewery, his 4.14 picture: the Sparge Return drawn wrong at the upper right): the Sparge Return's Tee with Temperature Probe and its Inlet Shutoff are drawn outside the vessel, from its wall out, never inside it.
+- 2026-12-03: Rule 9.25 changed (OakBarn Brewery: "add the songs that are not in the media files. All Original Treblo songs"): 12 of OakBarn Brewery's own Treblo songs join the Skynet Music Pack (not the Setups, which stay small); 4 new Media_Licenses.csv rows, 8 rows moved from "not in Skynet yet" to the pack; README Media credits. Help 243. Checked against both programs: the BruControl Import is not changed.
