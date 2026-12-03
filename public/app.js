@@ -563,6 +563,8 @@ function connect() {
   es.addEventListener('errorStops', e => { S.errorStops = JSON.parse(e.data); renderBrainNotices(); });      // Resume after an error (Rule 10.14)
   es.addEventListener('errorlog', () => { if (view === 'scripts') loadErrLines(); });      // the error lines in the Process Editor (Rule 10.14)
   es.addEventListener('flameOut', e => renderFlameOut(JSON.parse(e.data)));
+  // Acknowledge from MQTT or voice (Rule 6.14): the blue ✔ Acknowledge pop-ups close on every screen
+  es.addEventListener('acknowledge', () => { document.querySelectorAll('.bluePopBox').forEach(b => b.remove()); if (document.querySelector('#boilAskBox .boilAskAck')) document.getElementById('boilAskBox')?.remove(); });
   es.addEventListener('hopAlert', e => hopAlert(JSON.parse(e.data)));
   es.addEventListener('recipe', () => { if (menuTab === 'recipe' && !profDirty.recipe) { rcView = null; renderMenuPane(); } });
   es.addEventListener('overrides', e => renderOverrides(S.overrides = JSON.parse(e.data)));      // Override pop-ups (Rule 2.26)

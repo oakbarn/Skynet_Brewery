@@ -388,6 +388,12 @@ const flame = IMPORT_BUILD ? null : new FlameWatch({ store, notify: list => broa
 flame?.start(() => clock.now());      // the simulator's clock, so a faster simulation counts the minutes faster too
 pictures.on('changed', () => broadcast('config', {}));
 mqtt.on('status', () => broadcast('mqtt', mqtt.status()));
+// Acknowledge from MQTT or voice (Rule 6.14): Flame Out and the Brain notices close here, the blue pop-ups on every screen
+mqtt.on('acknowledge', () => {
+  for (const n of [...(flame?.list() ?? [])]) flame.close(n.id);
+  for (const n of [...(power?.notices ?? [])]) power.dismiss(n.id);
+  broadcast('acknowledge', {});
+});
 boil.on('status', st => broadcast('boil', st));
 sim.on('status', () => { clearTimeout(sim._bt); sim._bt = setTimeout(() => broadcast('sim', sim.status()), 100); });
 // add a Set-Cookie line without losing one already set (the device cookie and the sign-in cookie can go together)

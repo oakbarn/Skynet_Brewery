@@ -21,4 +21,25 @@
 
 Les entrées matérielles et les températures sont toujours en lecture seule, et un gGlobal n'est jamais partagé (il n'a pas de .API). Une alarme partagée peut toujours être coupée, et chaque Process peut toujours être arrêté. La page de réglages liste chaque élément partagé avec son .API, et les Processes que la voix et MQTT ont le droit de lancer (cochez-les là).
 
+## Done, Override et Manual Valve Set {#done-override-and-manual-valve-set}
+
+Un bouton de fenêtre peut être appuyé par MQTT ou par la voix (Home Assistant reçoit un bouton pour chacun) :
+
+| Commande | Sujet (topic) | Ce qu'elle appuie |
+|---|---|---|
+| **Done** | `brewpanel/cmd/done` | Done sur une fenêtre affichée en ce moment : une vanne manuelle (ouverte ou fermée), une Confirmation, un tuyau, un ask simple, un ask « réglez-le à la main » |
+| **Acknowledge** | `brewpanel/cmd/acknowledge` | Chaque fenêtre ✔ Acknowledge : les bleues sur chaque écran, Flame Out, les avis du Brain |
+| **Override** | `brewpanel/cmd/override` | Le bouton Override (envoyez un nom de Process, ou rien pour Any) |
+| **Manual Valve Set** | `brewpanel/cmd/manualvalve/set` | Done sur une fenêtre de vanne manuelle seulement |
+
+- Sans fenêtre, rien ne se passe.
+- Avec plus d'une fenêtre, la plus ancienne répond d'abord et la suivante reste affichée. Ou envoyez son Name, son Label ou son API_Name comme message.
+- Les fenêtres qui demandent de taper ou de choisir (une case de réponse, une lecture, No Recipe Found, la fenêtre d'erreur) restent pour vous.
+- Elle ne tourne jamais une vanne manuelle d'elle-même : tournez d'abord la vraie vanne, puis dites Done.
+- **Vos propres mots :** l'assistant vocal décide de ce que vous dites. Par exemple, une Routine Alexa « Alexa, Roger » ou « Alexa, Tally Ho » appuie sur Acknowledge, et « Alexa, Roger Wilco » appuie sur Done.
+
+## La densité par la voix {#gravity-by-voice}
+
+Un assistant vocal peut mal entendre « un virgule zéro cinq deux ». Un élément SG (Units SG, ou un Hydrometer en SG) prend des **points de densité** : « set OG to 52 » garde **1,052**. 1052 marche aussi.
+
 Le guide complet, avec la liste des sujets (topics) et la configuration d'Alexa, est `docs/MQTT_AND_VOICE.md`.
