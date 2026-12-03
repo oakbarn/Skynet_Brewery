@@ -469,7 +469,7 @@ const simplePot = () => '';
 // numbered with their list on the left, Built on the right; then the Build Tab page
 export const POT_LOOKS = [['Built', '{0}: as Built', 'This is how the vessel will look on Brew Day, built from your answers. On the left each IP (a red circle; dashed is on the Back), numbered as in the list: where pipes, hoses and parts join. A fitting or part missing? ↺ Redo goes back to the parts; ⟲ Start over goes back to how it is heated.'],
   // a 4th (OakBarn Brewery, 2026-11-28: "Add a 4th picture with the Built on the left (no pipes) on the right what it looks like on a Build Tab")
-  ['BuildTab', '{0}: on the Build Tab', 'On the left as Built, with no pipes. On the right how it looks on a Build Tab, with its IPs ready for pipes and hoses.']];
+  ['BuildTab', '{0}: on the Build Tab', 'On the left as Built, with no pipes. On the right how it looks on a Build Tab: a red dot where another hose, fitting or pipe would join, at the open end of the last fitting on each IP. No dot where a part fills the IP, such as a Temperature Probe.']];
 // a vessel's answers as the Stainless Pot's answers (public/vesselpot.js), to draw it: its size (a sample size when not typed), what it
 // is used for, how it is heated and the parts ticked, each in its place. Left and Right as you face it.
 export const POT_SAMPLE_SIZE = { US: { diameter: 16, vheight: 18 }, Metric: { diameter: 40, vheight: 45 } };
@@ -898,6 +898,12 @@ export const valvesConnMissing = (a, v) => valveRowsOf(a, v).some(r => r.on && r
 // the rows set to None: the red warning (his words)
 export const valvesNone = (a, v) => valveRowsOf(a, v).filter(r => r.on && rowValveOf(a, r) === 'none');
 export const VALVE_NONE_WARN = words => `None means an open ${words} letting the liquid fall to the brewery floor.`;
+// the vessel's box page: the same red warning, only for an Outlet or a Tangential Inlet on the vessel with its valve None; a Sparge Return
+// can be open and a Steam Slayer gets its own fittings (OakBarn Brewery, 2026-12-03, his 4.19 picture: "the Outlet is on the vessel, it
+// needs something other than None, For the Outlet Valve, The same with a Tangential Inlet, warning if none. The steam slayer get a steam
+// slayer and a Sparge Return can be open")
+export const BOX_NONE_PLACES = ['Outlet', 'Tangential'];
+export const boxValvesNone = w => VALVE_PLACES.filter(([k, , field, vf]) => BOX_NONE_PLACES.includes(k) && w?.[field] && w[field] !== 'none' && w[vf] === 'none').map(([, words]) => words);
 export const VALVE_PAGES = ['vessel', ...VESSEL_NUMS.map(n => `v${n}`)].map(v => ({
   id: `${v}Valves`, step: 'Interface', kind: 'valves', vessel: v, save: 'defaults', when: { automation: ['newiot', 'knowiot'] },
   show: a => buildTargets(a).includes(v) && !aioTemplateOf(a, v) && valveRowsOf(a, v).some(r => r.on),

@@ -35,7 +35,7 @@ import { CAL_KINDS, CAL_TYPES, calSummary, pairsFrom, pairsText, pwmVolts } from
 import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, cloneName, cloneNumber, widgetTypeId, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe } from './recipeinterview.js';
-import { PELTIER_DB_POP, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMP_COVER_PICKS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_GRAPHICS, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, vesselCountOf, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel } from './setupinterview.js';
+import { PELTIER_DB_POP, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMP_COVER_PICKS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_GRAPHICS, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, vesselCountOf, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -9599,6 +9599,9 @@ function potElbowValve(g, k, mv) {
 // the Sparge Return's Inlet Shutoff and Tee as drawn on the vessel's Built picture
 const SPARGE_SHUT_PICS = { mball: POT_MV_SIDE, elbowMball: POT_MV_SIDE, motor: 'Images/Skynet/Valves/Valve_Motor_Ball_ClosedFront.svg', elbowMotor: 'Images/Skynet/Valves/Valve_Motor_Ball_ClosedFront.svg' };
 const SPARGE_TEE_PICS = { instrument: 'Images/Skynet/Other_Equipment/Skynet_TC15_Instrument_Tee_Probe_Run.svg', long: 'Images/Skynet/Other_Equipment/Skynet_TC15_Long_Tee_Probe_Run.svg' };
+// the Tee on the as Built picture: its probe in the branch (the short side) (OakBarn Brewery, 2026-12-03, his 4.14 picture)
+const SPARGE_MOTOR_SIDE = { h: 'Images/Skynet/Valves/Motorized_TC15_Ball_Valve_Horizontal.svg', v: 'Images/Skynet/Valves/Motorized_TC15_Ball_Valve_Vertical.svg' };
+const SPARGE_TEE_BRANCH = { instrument: 'Images/Skynet/Other_Equipment/Skynet_TC15_Instrument_Tee_Probe_Branch.svg', long: 'Images/Skynet/Other_Equipment/Skynet_TC15_Long_Tee_Probe_Branch.svg' };
 function potBuild(t, w, quiet = false) {      // quiet: the Setup Interview's Build all (no pop-ups after; it adds the Devices from its list)
   const keep = { graphics: clone(draft.graphics), elements: clone(draft.elements), workspaces: clone(draft.workspaces) }, keepWs = wsName;
   try {
@@ -9796,13 +9799,16 @@ function potLook(w, mode, PW = 240) {
   const pot = h('div', { style: `position:absolute;left:${M}px;top:12px;width:${PW}px;height:${PH}px;background:url("data:image/svg+xml,${encodeURIComponent(potSvg(w))}") center/100% 100% no-repeat` });
   box.append(pot);
   if (w.base && mode !== 'build') { box.style.height = `${PH + M + 24 + 34}px`; const base = h('div', { class: 'potLookBase', style: `position:absolute;left:${M - 14}px;top:${12 + PH}px;width:${PW + 28}px;height:40px` }); base.innerHTML = potBaseSvg(w.base); box.append(base); }
-  const spots = potSpots(w), X = p => M + p.x * PW, Y = p => 12 + p.y * PH;
+  const spots = potSpots(w), X = p => M + p.x * PW, Y = p => 12 + p.y * PH, ends = box._ends = [], end = (x, y, name) => ends.push({ x, y, name });
   const pic = (src, x, y, ww, hh, tip, turn = '') => box.append(h('div', { title: tip, style: `position:absolute;left:${x - ww / 2}px;top:${y - hh / 2}px;width:${ww}px;height:${hh}px;background:url("${media(src)}") center/contain no-repeat${turn ? `;transform:${turn}` : ''}` }));
   const bar = (x1, y1, x2, y2) => { const v = x1 === x2, t = 10; box.prepend(h('div', { class: 'potLookPipe', style: `position:absolute;left:${Math.min(x1, x2) - (v ? t / 2 : 0)}px;top:${Math.min(y1, y2) - (v ? 0 : t / 2)}px;width:${v ? t : Math.abs(x2 - x1)}px;height:${v ? Math.abs(y2 - y1) : t}px` })); };
   // on the Build Tab (OakBarn Brewery, 2026-11-28: "on the right what it looks like on a Build Tab"): as Built, with a small red IP
   // dot at each place a pipe or hose joins, as Edit layout shows them
+  // only where another hose, fitting or pipe would join: the open end of the last fitting on each IP, never an IP a part fills (a probe,
+  // a float, an element) (OakBarn Brewery, 2026-12-03, his 4.15 picture: "Put the Red Dot on the last outlet where another hose, fitting
+  // or pipe would join"; "and only Open IPs")
   if (mode === 'buildtab') { box.classList.add('potLookTab'); const b = potLook(w, 'built', PW); b.classList.add('potLookTab');
-    for (const p of spots.filter(p => !(w.simplePot && p.part === 'gauge'))) b.append(h('div', { class: 'potLookDot', title: p.name, style: `left:${X(p) - 6.5}px;top:${Y(p) - 6.5}px` }));
+    for (const e of b._ends || []) b.append(h('div', { class: 'potLookDot', title: e.name, style: `left:${e.x - 6.5}px;top:${e.y - 6.5}px` }));
     return b; }
   if (mode === 'build') {
     spots.filter(p => !(w.simplePot && p.part === 'gauge')).forEach((p, i) => box.append(h('div', { class: 'potLookIp', title: p.name, style: `left:${X(p) - 6}px;top:${Y(p) - 6}px${p.back ? ';border-style:dashed' : ''}` }),
@@ -9830,29 +9836,46 @@ function potLook(w, mode, PW = 240) {
     else if (p.part === 'outlet' || p.part === 'tangential') {
       const v = w[p.part + 'Valve'];
       // no valve means no valve (OakBarn Brewery's picture, 2026-11-30): just the opening, a ring, with no sample pipe off it
-      if (v === 'none') { box.append(h('div', { class: 'potLookNoValve', title: `${p.name}: no valve`, style: `left:${x - 8}px;top:${y - 8}px` })); continue; }
+      if (v === 'none') { box.append(h('div', { class: 'potLookNoValve', title: `${p.name}: no valve`, style: `left:${x - 8}px;top:${y - 8}px` })); end(x, y, p.name); continue; }
       if (mode === 'pipes' && v !== 'endcap') { if (p.part === 'outlet' && w.base) bar(x, y, PW + 2 * M, y);      // on a cook top or Turkey Fryer: out to the side
         else if (p.part === 'outlet') bar(x, y, x, PH + M + 12); else bar(x, y, p.x < 0.5 ? 0 : PW + 2 * M, y); }
       if (v === 'endcap') box.append(h('div', { class: 'potLookCap', title: `${p.name}: End Cap`, style: `left:${x - 8}px;top:${y - 8}px` }));
-      else pic(POT_MV[v] || VP_PICS.valveF, x, y, 30, 30, p.name);
+      else { pic(POT_MV[v] || VP_PICS.valveF, x, y, 30, 30, p.name); end(x, /Elbow|^elbow/.test(v) ? y + 15 : y, `${p.name}: valve end`); }      // with an Elbow its end points down
     } else if (p.part === 'sparge') {
       if (mode === 'pipes') bar(x, y, p.x < 0.5 ? 0 : PW + 2 * M, y);
       // its Tee with Temperature Probe on the IP, then its Inlet Shutoff out the side (OakBarn Brewery, 2026-11-30, his picture: 11A and
       // 11B were not drawn on the Built picture)
       // both outside the vessel, from its wall out (OakBarn Brewery, 2026-12-02, his 4.14 picture: the Tee was drawn inside the vessel)
-      const out = p.x < 0.5 ? -1 : 1, tee = SPARGE_TEE_PICS[w.spargeTee], sv = SPARGE_SHUT_PICS[w.spargeShut], wall = M + potWalls(w)[out > 0 ? 1 : 0] * PW;
+      const out = p.x < 0.5 ? -1 : 1, sv = SPARGE_SHUT_PICS[w.spargeShut], wall = M + potWalls(w)[out > 0 ? 1 : 0] * PW;
       // in the order of the drop downs, the Temperature Tee always last, on the last Outlet IP of the chain (OakBarn Brewery, 2026-12-03: "if a
       // Temperature Tee is added on a Dialog it goes on the last Outlet IP of the Chain"; on the Build Tab the user sets the order)
       const svTip = `${p.name}: ${POT_SPARGE_SHUT.find(([k]) => k === w.spargeShut)?.[1]}`, teeTip = `${p.name}: ${POT_SPARGE_TEE.find(([k]) => k === w.spargeTee)?.[1]}`;
+      // every part at one TC 1.5 scale, each placed by its IP so the ends line up on one center line (OakBarn Brewery, 2026-12-03, his 4.14
+      // picture: "insure the Ends line up"); the Tee with its Temperature Probe in the short side (the branch), pointing straight out from
+      // the run: "otherwise the probe wiring would be in the valve ... This are the normal position of a Thermowell on a Tee"
+      // part: [src, its box w, h (px), its anchor IP (fractions), transform about that IP]; placed with that IP on (ax, ay)
+      const part = (src, pw, ph, fx, fy, ax, ay, tip, tf = '') => box.append(h('div', { title: tip, style: `position:absolute;left:${ax - fx * pw}px;top:${ay - fy * ph}px;width:${pw}px;height:${ph}px;background:url("${media(src)}") center/100% 100% no-repeat;transform-origin:${fx * pw}px ${fy * ph}px${tf ? `;transform:${tf}` : ''}` }));
+      const SC = 0.3, EL = 100 * SC, VL = 100 * SC * 56 / 30, motor = /motor/i.test(w.spargeShut || '');      // the elbow and Tee ferrules 56 units, the side valve's 30
+      // a Motorized Ball Valve seen from the side, its pipe in the run (its front picture looks down the pipe, so the ends could not line
+      // up): its ferrules 40.7 units across, scaled to the Elbow's; 150 long, 300 across
+      const ML = 150 * (56 * EL / 100) / 40.7, MA = 2 * ML;
+      const long = w.spargeTee === 'long', TW = 210 * SC, TH = (long ? 134 : 91.2) * SC, TY = long ? 0.216 : 0.318, teeSrc = SPARGE_TEE_BRANCH[w.spargeTee];
       if (/^elbow/.test(w.spargeShut)) {
-        // Elbow with ...: the Elbow out the side on the IP, turned down, the valve under it, then the Tee (OakBarn Brewery, 2026-12-03)
-        const ex = wall + out * 17, ey = y + 7, dx = ex + out * 7, up = /Front/.test(sv) ? '' : 'rotate(90deg)';
-        pic('Images/Skynet/Other_Equipment/Skynet_TC15_Elbow_90.svg', ex, ey, 34, 34, `${p.name}: Elbow`, out > 0 ? 'scaleX(-1)' : '');
-        pic(sv, dx, ey + 17 + 18, 36, 36, svTip, up);
-        if (tee) pic(tee, dx, ey + 17 + 36 + 20, 40, 34, teeTip, 'rotate(90deg)');
+        // Elbow with ...: the Elbow on the IP turned down, the valve under it, then the Tee, its run up and down, its branch straight out
+        const ix = wall, eTop = y - 0.29 * EL, cx = out > 0 ? ix + 0.71 * EL : ix - 0.71 * EL;
+        box.append(h('div', { title: `${p.name}: Elbow`, style: `position:absolute;left:${out > 0 ? ix : ix - EL}px;top:${eTop}px;width:${EL}px;height:${EL}px;background:url("${media('Images/Skynet/Other_Equipment/Skynet_TC15_Elbow_90.svg')}") center/100% 100% no-repeat${out > 0 ? ';transform:scaleX(-1)' : ''}` }));
+        let yy = eTop + EL;      // the Elbow's bottom IP
+        if (sv && motor) { part(SPARGE_MOTOR_SIDE.v, MA, ML, 0.5, 0, cx, yy, svTip); yy += ML; }
+        else if (sv) { part(sv, VL, VL, 0, 0.5, cx, yy, svTip, 'rotate(90deg)'); yy += VL; }      // its pipe up and down, from its top IP
+        if (teeSrc) { part(teeSrc, TW, TH, 0, TY, cx, yy, teeTip, out > 0 ? 'rotate(90deg) scaleY(-1)' : 'rotate(90deg)'); yy += TW; }
+        end(cx, yy, `${p.name}: open end`);
       } else {
-        if (sv) pic(sv, wall + out * 18, y, 36, 36, svTip);
-        if (tee) pic(tee, wall + out * ((sv ? 36 : 0) + 20), y, 40, 34, teeTip);
+        // out the side: the valve on the IP, then the Tee, its run level, its branch straight down
+        let xx = wall;
+        if (sv && motor) { part(SPARGE_MOTOR_SIDE.h, ML, MA, out > 0 ? 0 : 1, 0.5, xx, y, svTip); xx += out * ML; }
+        else if (sv) { part(sv, VL, VL, out > 0 ? 0 : 1, 0.5, xx, y, svTip); xx += out * VL; }
+        if (teeSrc) { part(teeSrc, TW, TH, out > 0 ? 0 : 1, TY, xx, y, teeTip); xx += out * TW; }
+        end(xx, y, sv || teeSrc ? `${p.name}: open end` : p.name);
       }
     }
     else if (p.part === 'extra' && w.extraCaps?.[p.key.slice(1)]) box.append(h('div', { class: 'potLookCap', title: `${p.name}: End Cap`, style: `left:${x - 8}px;top:${y - 8}px` }));      // an IP closed with an End Cap
@@ -9865,10 +9888,14 @@ function potLook(w, mode, PW = 240) {
       if (mode === 'built') { const out = p.x < 0.5 ? -1 : 1, rd = w.steamReducer === 'reducer', d = h('div', { class: 'potLookSlayer', title: rd ? `${p.name}: 2 in to 1.5 in Reducer` : p.name,
           style: `position:absolute;left:${out > 0 ? x : x - 44}px;top:${y - 14}px;width:44px;height:96px` });
         d.innerHTML = steamSlayerSvg(out); box.append(d);
+        { const l = out > 0 ? x : x - 44, fx = k => out > 0 ? l + k : l + 44 - k; end(fx(28), y - 14 + 95, `${p.name}: drain`); }      // its bottom end only (his 4.22 picture: no dot on its side connection)
         if (rd) pic('Images/Skynet/Other_Equipment/Skynet_TC2_1_Reducer_Front.svg', x, y, 26, 26, `${p.name}: 2 in to 1.5 in Reducer`); } }
     // an Open Fitting (hole): a fitting ring with the open hole in it (OakBarn Brewery, 2026-11-28: his picture, nothing was drawn there)
-    else if (p.part === 'extra') box.append(h('div', { class: 'potLookOpen' + (p.back ? ' back' : ''), title: `${p.name}: Open Fitting`, style: `left:${x - 8}px;top:${y - 8}px` }));
+    else if (p.part === 'extra') { box.append(h('div', { class: 'potLookOpen' + (p.back ? ' back' : ''), title: `${p.name}: Open Fitting`, style: `left:${x - 8}px;top:${y - 8}px` })); end(x, y, p.name); }
+    if (p.part === 'herms') end(x, y, p.name);      // a HERMS Coil's Inlet and Outlet: hoses join there
   }
+  // room for a chain that runs out past the picture (a Shutoff and a Tee on the Sparge Arm), so it never lies over the next picture
+  if (ends.length) { const W = PW + 2 * M, lo = Math.min(0, ...ends.map(e => e.x - 10)), hi = Math.max(W, ...ends.map(e => e.x + 10)); box.style.marginLeft = `${-lo}px`; box.style.marginRight = `${hi - W}px`; }
   return box;
 }
 async function potFirstLook(w) {
@@ -17897,7 +17924,10 @@ async function setupInterview({ first = false } = {}) {
             // a valve picked here is the Manual Valve page's answer too (it confirms it later, Interface step); both ways, the last one set is
             // the choice (OakBarn Brewery, 2026-12-03: "Change here change every where like a clone")
             for (const [k, , , vf, choices] of VALVE_PLACES) if (vf && work[vf] !== (a[`${v}${k}Valve`] || 'none') && choices.some(([x]) => x === work[vf])) a[`${v}${k}Valve`] = work[vf];
-            proc(); };
+            proc(); noneWarn(); };
+          // an Outlet or Tangential Inlet with its valve None: the Manual Valves page's red warning, one only, kept up to date as you change
+          // the boxes, beside Next ▶ (OakBarn Brewery, 2026-12-03, his 4.19 picture)
+          const nw = h('div', { class: 'valveNoneWarn', role: 'alert' }), noneWarn = () => { const l = boxValvesNone(work); nw.textContent = l.length ? VALVE_NONE_WARN(l.join(' and ')) : ''; nw.hidden = !l.length; };
           // one Process name, one vessel: a name another vessel uses shows ⛔ and cannot be picked (OakBarn Brewery, 2026-12-03, his 4.5 picture:
           // "once a skn_Boil_Temp_1 is used, it is locked and gets the Do Not Enter on any other Vessel")
           const lock = () => { const by = processTakenBy(a, v);
@@ -17929,6 +17959,7 @@ async function setupInterview({ first = false } = {}) {
               h('input', { type: 'text', readonly: true, class: 'setupPumpName', style: 'width:16em;cursor:pointer', value: gName, title: 'The All in One that matches yours. Click to choose it from the pictures.', onclick: pick }), ' ',
               h('button', { type: 'button', class: 'setupPumpPicBtn', title: 'Choose the All in One from the pictures', onclick: pick }, '🖼 Choose')));
           }
+          noneWarn(); body.append(nw);
           body.append(h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶')));
         } else if (q.kind === 'potlook') {
           // the vessel built from the answers, in place of picking a Template: one page with the IPs numbered (and their list) beside
@@ -17937,7 +17968,7 @@ async function setupInterview({ first = false } = {}) {
           const w = interviewPot(a, q.vessel), list = () => h('ol', { class: 'potLookList' }, ...potSpots(w).filter(p => !(w.simplePot && p.part === 'gauge')).map(p => h('li', {}, p.name + (p.back ? ' (Back)' : '') + (p.part === 'extra' && w.extraCaps?.[p.key.slice(1)] ? ': End Cap' : ''))));
           const fig = (pic, cap, ...more) => h('figure', {}, pic, h('figcaption', {}, cap), ...more);
           const pics = q.look === 'Built' ? h('div', { class: 'potLookRow' }, fig(potLook(w, 'build'), 'The IPs, numbered as in the list', list()), fig(potLook(w, 'built'), 'Built: as it looks on Brew Day'))
-            : h('div', { class: 'potLookRow' }, fig(potLook(w, 'built'), 'As Built (no pipes)'), fig(potLook(w, 'buildtab'), 'On a Build Tab: a red dot at each IP'));
+            : h('div', { class: 'potLookRow' }, fig(potLook(w, 'built'), 'As Built (no pipes)'), fig(potLook(w, 'buildtab'), 'On a Build Tab: a red dot where a hose, fitting or pipe joins'));
           const back = qs.findIndex(x => x.id === (q.redoTo ? q.redoTo(a) : q.parts)), again = qs.findIndex(x => x.id === q.restart);
           body.append(...(w.sample ? [h('p', { class: 'muted' }, 'No size typed: drawn at a sample size.')] : []), pics,
             h('p', { class: 'setupProceed' }, h('button', { type: 'button', title: 'Go back to the parts and add or move a fitting or part', onclick: () => go(back < 0 ? at - 1 : back) }, '↺ Redo'),

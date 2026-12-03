@@ -696,7 +696,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   console.log('setup interview: Enter to the next box ok'); }
 // an Open Fitting (hole) is drawn in the vessel pictures (2026-11-28: his picture, nothing was drawn there)
 { const app = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), css = (await import('node:fs')).readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');
-  assert.match(app, /else if \(p\.part === 'extra'\) box\.append\(h\('div', \{ class: 'potLookOpen'/); assert.match(css, /\.potLookOpen \{/);
+  assert.match(app, /else if \(p\.part === 'extra'\) \{ box\.append\(h\('div', \{ class: 'potLookOpen'/); assert.match(css, /\.potLookOpen \{/);
   console.log('setup interview: Open Fitting drawn ok'); }
 // the Steam Slayer is drawn in the vessel pictures (2026-11-28: "Building a vessel steam slayer did not create IP")
 { const app = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
@@ -999,12 +999,22 @@ console.log('setup interview: size boxes and Click to proceed ok');
 // 11A. Sparge Return Inlet Shutoff: Elbow choices; 11A and 11B drawn on the Built picture (OakBarn Brewery, 2026-11-30, his picture)
 { const vp = await import('../public/vesselpot.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.deepEqual(vp.POT_SPARGE_SHUT.map(([k]) => k), ['none', 'mball', 'motor', 'elbowMball', 'elbowMotor']);
-  assert.match(src, /const out = p\.x < 0\.5 \? -1 : 1, tee = SPARGE_TEE_PICS\[w\.spargeTee\], sv = SPARGE_SHUT_PICS\[w\.spargeShut\], wall = M \+ potWalls\(w\)\[out > 0 \? 1 : 0\] \* PW;/);
-  assert.match(src, /if \(sv\) pic\(sv, wall \+ out \* 18, y, 36, 36, svTip\)/, 'outside the vessel, from its wall out (his 4.14 picture): the Shutoff on the IP');
-  assert.match(src, /if \(tee\) pic\(tee, wall \+ out \* \(\(sv \? 36 : 0\) \+ 20\), y, 40, 34, teeTip\)/, 'the Temperature Tee last, on the last Outlet IP of the chain (2026-12-03)');
+  assert.match(src, /const out = p\.x < 0\.5 \? -1 : 1, sv = SPARGE_SHUT_PICS\[w\.spargeShut\], wall = M \+ potWalls\(w\)\[out > 0 \? 1 : 0\] \* PW;/);
+  assert.match(src, /else if \(sv\) \{ part\(sv, VL, VL, out > 0 \? 0 : 1, 0\.5, xx, y, svTip\); xx \+= out \* VL; \}/, 'outside the vessel, from its wall out (his 4.14 picture): the Shutoff on the IP');
+  assert.match(src, /if \(teeSrc\) \{ part\(teeSrc, TW, TH, out > 0 \? 0 : 1, TY, xx, y, teeTip\)/, 'the Temperature Tee last, on the last Outlet IP of the chain (2026-12-03)');
+  // the ends line up, each part placed by its IP; the Tee's probe in its short side (the branch), pointing straight out (2026-12-03, his 4.14 picture)
+  assert.match(src, /const SPARGE_TEE_BRANCH = \{ instrument: 'Images\/Skynet\/Other_Equipment\/Skynet_TC15_Instrument_Tee_Probe_Branch\.svg', long: 'Images\/Skynet\/Other_Equipment\/Skynet_TC15_Long_Tee_Probe_Branch\.svg' \}/);
+  assert.match(src, /if \(teeSrc\) \{ part\(teeSrc, TW, TH, 0, TY, cx, yy, teeTip, out > 0 \? 'rotate\(90deg\) scaleY\(-1\)' : 'rotate\(90deg\)'\)/, 'run up and down, the branch out from the vessel');
   assert.deepEqual(vp.POT_OUTLET.map(([k]) => k), ['low', 'midlow', 'drain', 'bottom', 'none'], 'Center Mid Low after Center Low (his Outlet picture)');
   assert.ok(vp.potSpots({ ...vp.potStart({ diameter: 16, vheight: 20 }), outlet: 'midlow' }).some(p => p.key === 'outlet'), 'Center Mid Low has its Outlet IP');
   console.log('setup interview: sparge shutoff + tee ok'); }
+// a red dot on a Build Tab only on the open ends, where a hose, fitting or pipe joins; none on the probe (his 4.15 picture, 2026-12-03)
+{ const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(src, /ends = box\._ends = \[\], end = \(x, y, name\) => ends\.push\(\{ x, y, name \}\)/);
+  assert.match(src, /for \(const e of b\._ends \|\| \[\]\) b\.append\(h\('div', \{ class: 'potLookDot'/);
+  assert.match(src, /end\(xx, y, sv \|\| teeSrc \? `\$\{p\.name\}: open end` : p\.name\)/, 'the end of the sparge chain');
+  assert.doesNotMatch(src, /p\.part === 'probe'[^\n]*end\(/, 'never on a Temperature Probe');
+  console.log('setup interview: red dots on open ends ok'); }
 // the Steam Slayer drawn on the Built picture, with its Reducer when picked (OakBarn Brewery, 2026-11-30: "and on a steam slayer")
 { const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(src, /if \(mode === 'built'\) \{ const out = p\.x < 0\.5 \? -1 : 1, rd = w\.steamReducer === 'reducer', d = h\('div', \{ class: 'potLookSlayer'/);
@@ -1187,3 +1197,10 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(src, /if \(r\.vf && x\) a\[v \+ 'Box'\] = /, 'a valve set here writes the vessel box valve');
   assert.match(src, /function valveConnPic\(w, list/); assert.match(src, /'stroke-dasharray': '7 5'/);
   console.log('Manual Valves page: clone + picture ok'); }
+// the vessel's box page warns about an Outlet or Tangential Inlet left with no valve, never a Sparge Return or Steam Slayer (OakBarn Brewery, 2026-12-03, his 4.19 picture)
+{ const m = await import('../public/setupinterview.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.deepEqual(m.boxValvesNone({ outlet: 'low', outletValve: 'none', tangential: 'fll', tangentialValve: 'mballElbow', sparge: 'fhl', spargeShut: 'none', steam: 'fhr' }), ['Outlet']);
+  assert.deepEqual(m.boxValvesNone({ outlet: 'low', outletValve: 'none', tangential: 'fll', tangentialValve: 'none' }), ['Outlet', 'Tangential Inlet']);
+  assert.deepEqual(m.boxValvesNone({ outlet: 'none', outletValve: 'none', tangential: 'none', tangentialValve: 'none' }), [], 'no Outlet on the vessel: nothing to warn');
+  assert.match(src, /noneWarn = \(\) => \{ const l = boxValvesNone\(work\); nw\.textContent = l\.length \? VALVE_NONE_WARN\(l\.join\(' and '\)\)/, 'the same red warning, one only');
+  console.log('setup interview: vessel box valve None warning ok'); }
