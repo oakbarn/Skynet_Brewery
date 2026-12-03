@@ -960,7 +960,12 @@ export const manifoldLabel = (a, k) => { const n = +k.slice(1); return String(pu
 // a vessel's words in the order list: Vessel 2 (HLT)
 export const targetLabel = (a, t) => { const own = String(a?.[t + 'Label'] ?? '').trim(); if (own) return own;      // its Label (OakBarn Brewery, 2026-11-30: "Use The Label")
   const use = a?.[t === 'vessel' ? 'vesselUse' : `${t}Use`], u = use === 'other' ? useWords(a, t) : { bk: 'Boil Kettle', hlt: 'HLT', bkhlt: 'BK and HLT', mlt: 'Mash Tun', aio: 'All in One' }[use];
-  return `${t === 'vessel' ? 'Your vessel' : `Vessel ${t.slice(1)}`}${u ? ` (${u})` : ''}`; };
+  // no Label: its Type (Boil Kettle, HLT ...), else Vessel n (OakBarn Brewery, 2026-12-02, his 7.1 picture: "Label > Type > Vessel #")
+  return u || (t === 'vessel' ? 'Your vessel' : `Vessel ${t.slice(1)}`); };
+// a pump's words in Save and Build's Manifold Section (OakBarn Brewery, 2026-12-02, his 7.1 picture: "if there is a label, use it. If no
+// label, use cover color, if no cover, use Pump #"): Wort, Red Pump, Pump 2
+export const pumpOrderLabel = (a, k) => { const n = +k.slice(1), own = String(pumpBoxOf(a, n).label ?? '').trim(); if (own) return own;
+  const c = pumpCoverOf(a, n); return c && c !== 'None' ? `${c} Pump` : `Pump ${n}`; };
 // the Label of a Device's vessel or pump on the Match each Device to a Port list, or '' when it has none (OakBarn Brewery, 2026-11-30, his
 // picture: "Add Label so I know Who's on First")
 export const ownerLabel = (a, t) => String((t[0] === 'p' ? pumpBoxOf(a, +t.slice(1)).label : a?.[t === 'vessel' ? 'vesselLabel' : `${t}Label`]) ?? '').trim();
