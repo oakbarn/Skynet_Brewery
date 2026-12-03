@@ -455,7 +455,7 @@ export function interviewPot(a, v, box = true) {
     : acrossOf(p.probe) < 0.4 ? 'left' : acrossOf(p.probe) > 0.6 ? 'right' : 'centerOut';
   const electric = heat === 'element' || heat === 'bottom' || heat === 'aio' || AIO_HEATS.includes(heat), gas = ['gasburner', 'turkeyfryer'].includes(heat);
   const w = potStart({ label, vtype, units, diameter: +sz.diameter, vheight: +sz.vheight, sample: !typed, base,
-    outlet: simple === 'plain' ? 'none' : p.skirt === 'bottom' || p.skirt === 'drain' ? p.skirt : 'low', tempKind: !p.probe ? 'none' : simple || a?.automation === 'none' ? 'analog' : 'electronic', tangential: p.tangential ? sideOfPlace(p.tangential) : 'none', sparge: p.sparge ? sideOfPlace(p.sparge) : 'none',
+    outlet: simple === 'plain' ? 'none' : p.skirt === 'bottom' || p.skirt === 'drain' ? p.skirt : p.skirt === 'fmlc' ? 'midlow' : 'low', tempKind: !p.probe ? 'none' : simple || a?.automation === 'none' ? 'analog' : 'electronic', tangential: p.tangential ? sideOfPlace(p.tangential) : 'none', sparge: p.sparge ? sideOfPlace(p.sparge) : 'none',
     steam: p.steamSlayer ? sideOfPlace(p.steamSlayer) : 'none', sight: p.sight || 'none', probe,
     heat: electric || (p.element2 && !gas) ? 'element' : gas ? 'gas' : 'none', heater: (p.element || (!electric && p.element2)) && acrossOf(p.element || p.element2) < 0.5 ? 'backLeft' : 'backRight',
     // no Manual Valve assumed on the Outlet or Tangential Inlet (OakBarn Brewery, 2026-11-30: "Do not assume a manual valve on an outlet.

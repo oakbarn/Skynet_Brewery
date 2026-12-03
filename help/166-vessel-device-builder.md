@@ -21,7 +21,7 @@ inside bottom, measured on real kettles, whatever their size. Left and Right are
 | Label | for example HLT (it can't be blank) |
 | General Type | HLT, Mash Tun, Brew Kettle, All In One, Whirlpool, Fermentor, Bright Tank. **Other** asks you to type one. |
 | Tab | the Tab it goes on when the Build is saved |
-| 3. Outlet | Center Low (about 2 in off the bottom), Bottom Drain (through the center of the bottom), Bottom on Skirt (the same, in a 6 in skirt, the drain centered in it), None. Its valve: Manual Ball Valve with Elbow, Motorized Ball Valve with Elbow, Manual Butterfly Valve with Elbow, Manual Ball Valve, Motorized Ball Valve, Manual Butterfly Valve, or **End Cap (closed)**: the fitting is there but closed, and the panel says so |
+| 3. Outlet | Center Low (about 2 in off the bottom), Center Mid Low (a quarter of the way up, at the center), Bottom Drain (through the center of the bottom), Bottom on Skirt (the same, in a 6 in skirt, the drain centered in it), None. Its valve: Manual Ball Valve with Elbow, Motorized Ball Valve with Elbow, Manual Butterfly Valve with Elbow, Manual Ball Valve, Motorized Ball Valve, Manual Butterfly Valve, or **End Cap (closed)**: the fitting is there but closed, and the panel says so |
 | 3b. False Bottom (Mash Tun only) | its Height above the Bottom, blank for none. It is drawn as a dashed line. The Outlet stays below it at its usual height. |
 | 4. Temperature | Electronic (then its Probe Type) or Analog Gauge, None. Then Thermowell or Direct, then where: Center above the Outlet (about 5.5 in off the bottom), Left, Right, Back Left, Back Center, Back Right |
 | 5. Tangential Inlet | Left Low (about 1.5 in off the bottom), Right Low, None. Its valve: the same choices as the Outlet, End Cap too. |
