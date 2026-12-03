@@ -249,7 +249,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   assert.doesNotMatch(JSON.stringify(u.lead), /perfer|limitaions|Temperatue|seances|eleasphed|caculations|a xml|thing go/);
   const appSrc = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(appSrc, /const stepShut = \(st, qs\) => st !== 'Help Language' && \(mustMissing\(qs, answered\)\.length > 0 \|\| \(st === 'Initial Build' && qs\.some\(x => x\.id === 'devicePorts'\) && devicesLeft\(a\)\.length > 0\)\);/);
-  assert.match(appSrc, /\(asTicks\(q, ctx, a\) \? \(tickedOf\(q\) == null && !q\.nextBlank\) \|\| connMissing\(q\) : q\.kind === 'potpick' \? !tickedOf\(q\) : q\.must && !answered\.has\(q\.id\)\)/);
+  assert.match(appSrc, /\(asTicks\(q, ctx, a\) \? \(tickedOf\(q\) == null && !q\.nextBlank\) \|\| connMissing\(q\) : q\.kind === 'potpick' \? !tickedOf\(q\) : q\.kind === 'valves' \? connMissing\(q\) : q\.must && !answered\.has\(q\.id\)\)/);
   // after Brewery: Yes/No and up to 8 choices are Tick Boxes; more than 8 a Drop Down list (2026-11-27, Rule 2.6 changed)
   for (const id of ['yeastStarter', 'mashProfile', 'boilProfile', 'helpLang']) assert.ok(SETUP_QUESTIONS.find(q => q.id === id).tick, id);
   { const ys = SETUP_QUESTIONS.find(q => q.id === 'yeastStarter'), mp = SETUP_QUESTIONS.find(q => q.id === 'mashProfile');
@@ -498,7 +498,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   const first = SETUP_QUESTIONS.find(q => q.step === 'Interface');
   assert.ok(first.id === 'automation' && first.tick && asTicks(first, ctx(), startAnswers(ctx())) && !first.must);
   assert.equal(SETUP_QUESTIONS.findIndex(q => q.step === 'Interface'), SETUP_QUESTIONS.findLastIndex(q => q.step === 'Manifold') + 1, 'right after the Manifold');
-  const ifc = auto => shownQuestions({ ...startAnswers(ctx()), automation: auto }, ctx()).filter(q => q.step === 'Interface' || q.step === 'Initial Build').map(q => q.id).filter(id => !/(Outlet|Tangential)Valve$/.test(id));      // the Manual Valve pages, by the vessels: tested below
+  const ifc = auto => shownQuestions({ ...startAnswers(ctx()), automation: auto }, ctx()).filter(q => q.step === 'Interface' || q.step === 'Initial Build').map(q => q.id).filter(id => !/^(vessel|v\d)Valves$/.test(id));      // the Manual Valve pages, by the vessels: tested below
   assert.deepEqual(ifc('none'), ['automation', 'buildAll']);
   assert.deepEqual(ifc('newiot'), ['automation', ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => 'ifaceIot' + i), 'planKind', 'planPumps', 'planValves', 'brainKind', 'interfaceCount', 'buildAll']);
   // 2026-11-29: his Introduction to Arduino, one Read Me page each; the electrical warning (Rule 6.20) on the wiring page
@@ -540,15 +540,21 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
     assert.deepEqual(m.MANUAL_VALVES.map(([k]) => k), ['bfly', 'bflyElbow', 'elbowBfly', 'mball', 'mballElbow', 'elbowMball', 'none']);
     const va = { ...startAnswers(ctx()), automation: 'newiot', planKind: 'novice', vesselCount: '2', v1Heat: 'gasburner', v1Use: 'bk', v1Parts: { tangential: 'fll' }, v2Heat: 'gasburner', v2Use: 'hlt', v2Parts: {} };
     const vids = shownQuestions(va, ctx()).map(q => q.id);
-    assert.deepEqual(vids.slice(vids.indexOf('planValves') + 1, vids.indexOf('brainKind')), ['v1OutletValve', 'v1TangentialValve', 'v2OutletValve']);
-    assert.ok(!shownQuestions({ ...va, automation: 'wired' }, ctx()).some(q => /Valve$/.test(q.id)), 'only on the Plan');
-    const vq = SETUP_QUESTIONS.find(q => q.id === 'v1OutletValve'); assert.ok(vq.conn && !vq.qd && !vq.must && vq.start(ctx()) === '');
+    assert.deepEqual(vids.slice(vids.indexOf('planValves') + 1, vids.indexOf('brainKind')), ['v1Valves', 'v2Valves'], 'one page a vessel (2026-12-03)');
+    assert.ok(!shownQuestions({ ...va, automation: 'wired' }, ctx()).some(q => /^v\dValves$/.test(q.id)), 'only on the Plan');
+    assert.deepEqual(m.valveRowsOf(va, 'v1').map(r => [r.words, r.on]), [['Outlet', true], ['Tangential Inlet', true], ['Sparge Return', false], ['Steam Slayer', false]], 'not on the vessel: ⛔');
+    assert.ok(m.valvesConnMissing({ ...va, v1OutletValve: 'bfly' }, 'v1'), 'Next waits for the Connection');
+    assert.ok(!m.valvesConnMissing({ ...va, v1OutletValve: 'bfly', v1OutletValveConn: 'pipe', v1TangentialValve: 'none' }, 'v1'));
+    assert.deepEqual(m.valvesNone({ ...va, v1OutletValve: 'none', v1TangentialValve: 'mball' }, 'v1').map(r => r.words), ['Outlet']);
+    assert.equal(m.VALVE_NONE_WARN('Outlet'), 'None means an open Outlet letting the liquid fall to the brewery floor.');
     let w = m.interviewPot({ ...va, v1OutletValve: 'bfly', v1OutletValveConn: 'qd', v1TangentialValve: 'none', v1TangentialValveConn: 'qd' }, 'v1');
-    assert.equal(w.outletValve, 'bfly'); assert.ok(w.outletQd); assert.equal(w.tangentialValve, 'none'); assert.ok(w.tangentialQd);
-    assert.equal(m.interviewPot({ ...va, v1OutletValve: '' }, 'v1').outletValve, 'none', 'Skip: no valve');
+    assert.equal(w.outletValve, 'bfly'); assert.ok(w.outletQd); assert.equal(w.tangentialValve, 'none'); assert.ok(!w.tangentialQd, 'None: no valve, no QD');
+    assert.equal(m.interviewPot({ ...va, v1OutletValve: '', v1Box: { outletValve: 'motor' } }, 'v1').outletValve, 'motor', "'': as on the vessel's box");
+    assert.equal(m.interviewPot({ ...va, v1Parts: { sparge: 'fhr' }, v1SpargeValve: 'elbowMball' }, 'v1').spargeShut, 'elbowMball', 'the Sparge Return Inlet Shutoff');
     assert.equal(m.interviewPot({ ...va, automation: 'wired' }, 'v1').outletValve, 'none', 'not asked: no Manual Valve assumed');
     assert.equal(m.interviewPot({ v1Heat: 'gasburner', v1Parts: { skirt: 'flc', tangential: 'flr' } }, 'v1').tangentialValve, 'none', 'no Manual Valve assumed');
-    const sv = setupSave({ ...va, v1OutletValve: 'mball', v1OutletValveConn: 'hose' }, ctx()).brewDefaults; assert.equal(sv.v1OutletValve, 'mball'); assert.equal(sv.v1OutletValveConn, 'hose');
+    const sv = setupSave({ ...va, v1OutletValve: 'mball', v1OutletValveConn: 'hose', v1SpargeValve: 'mball' }, ctx()).brewDefaults; assert.equal(sv.v1OutletValve, 'mball'); assert.equal(sv.v1OutletValveConn, 'hose');
+    assert.equal(sv.v1SpargeValve, undefined, 'no Sparge Return: not kept'); assert.equal(sv.v1Valves, undefined);
     assert.equal(startAnswers({ ...ctx(), defaults: { v1OutletValveConn: 'pipe' } }).v1OutletValveConn, 'pipe', 'the Connection opens as saved');
     assert.equal(startAnswers(ctx()).v1OutletValveConn, '', 'Choose until picked');
     assert.deepEqual(m.VALVE_CONNS.map(c => c[1]), ['Hose with Quick Disconnects', 'Hose to connect to a Pipe Later', 'Pipe to connect to a Pipe Later', 'Leave as Open IP']);
@@ -962,10 +968,10 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.ok(vp.potSpots({ ...w, extraNames: {} }).some(p => p.part === 'extra' && p.name !== 'Whirlpool In'), 'blank: where it is');
   console.log('setup interview: IP Label ok'); }
 // the Manual Valve pages confirm a valve set on the vessel box (OakBarn Brewery, 2026-11-30)
-{ const q = SETUP_QUESTIONS.find(x => x.id === 'v1OutletValve');
-  assert.match(String(q.why), /Confirm the valve/);
-  assert.equal(q.start({ defaults: { v1Box: { outletValve: 'bfly' } } }), 'bfly', 'starts with the box\'s valve');
-  assert.equal(q.start({ defaults: { v1OutletValve: 'mball', v1Box: { outletValve: 'bfly' } } }), 'mball', 'its own answer first');
+{ const q = SETUP_QUESTIONS.find(x => x.id === 'v1Valves'), m = await import('../public/setupinterview.js'), b = { vesselCount: '2', v1Heat: 'gasburner', v1Parts: {} };
+  assert.match(String(q.why), /Confirm the valves/);
+  assert.equal(m.valveRowsOf({ ...b, v1Box: { outletValve: 'bfly' } }, 'v1', { v1Box: { outletValve: 'bfly' } })[0].start, 'bfly', 'starts with the box\'s valve');
+  assert.equal(m.valveRowsOf({ ...b, v1Box: { outletValve: 'bfly' } }, 'v1', { v1OutletValve: 'mball' })[0].start, 'mball', 'its own answer first');
   console.log('setup interview: Manual Valves confirm ok'); }
 // the Brain first on the Interface step (OakBarn Brewery, 2026-11-30): Computer or Raspberry Pi; a Pi says a Hydrometer can connect to it
 { const m = await import('../public/setupinterview.js'), q = SETUP_QUESTIONS.find(x => x.id === 'brainKind');
@@ -1177,7 +1183,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
 // the Manual Valves page (OakBarn Brewery, 2026-12-03, his 6.14 picture): the tick is the vessel's box valve too, and a picture of the
 // vessel's connection toward the Sample Manifold, a red dashed line, not joined
 { const si = await import('../public/setupinterview.js'), src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  const q = si.VALVE_ROWS.find(x => x.id === 'v2TangentialValve'); assert.deepEqual(q.valveOf, { v: 'v2', field: 'tangential' });
-  assert.match(src, /if \(q\.valveOf\) \{ const \{ v: qv, field \} = q\.valveOf; a\[qv \+ 'Box'\] = /, 'a tick writes the vessel box valve');
-  assert.match(src, /function valveConnPic\(w, field, conn/); assert.match(src, /'stroke-dasharray': '7 5'/);
+  assert.equal(si.VALVE_PAGES.find(x => x.id === 'v2Valves').vessel, 'v2');
+  assert.match(src, /if \(r\.vf && x\) a\[v \+ 'Box'\] = /, 'a valve set here writes the vessel box valve');
+  assert.match(src, /function valveConnPic\(w, list/); assert.match(src, /'stroke-dasharray': '7 5'/);
   console.log('Manual Valves page: clone + picture ok'); }

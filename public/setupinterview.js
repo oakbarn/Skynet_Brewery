@@ -551,12 +551,12 @@ export function interviewPot(a, v, box = true, taken = null) {
   if (heat === 'aio' && v !== 'vessel') { Object.assign(w, { aio: true, vtype: 'All in One', outlet: 'low', tempKind: 'electronic', heat: 'element' });
     for (const [k, t] of [['process', 'Brew Kettle'], ['processMash', 'Mash Tun'], ['processHlt', 'HLT']]) free(k, vesselProcesses(t));
     if (!AIO_LIKES.some(([k]) => k === w.graphic)) w.graphic = 'brewzilla'; }
-  // the Manual Valves picked on the Plan (VALVE_ROWS): '' (Skipped: no valve, or a Motorized one) leaves the opening open; not asked
-  // leaves it open too; a QD on the valve's end
+  // the Manual Valves picked on the Plan (VALVE_PAGES, one page a vessel): '' is as on the vessel's box (a Motorized one); not asked leaves
+  // the box's; a QD on the valve's end. The Sparge Return's is its Inlet Shutoff
   // (asked only on the Plan, New to IoT Arduino and Know IoT Brewery not Wired)
-  if (['newiot', 'knowiot'].includes(a?.automation)) for (const [k, , field] of VALVE_OPENINGS) { const x = a?.[`${v}${k}Valve`];
-    if (x === '' || MANUAL_VALVES.some(([m]) => m === x)) w[field + 'Valve'] = x || 'none';
-    if (x && a?.[`${v}${k}ValveConn`] === 'qd') w[field + 'Qd'] = true; }
+  if (['newiot', 'knowiot'].includes(a?.automation)) for (const [k, , field, vf, choices] of VALVE_PLACES) { if (!vf || !w[field] || w[field] === 'none') continue; const x = a?.[`${v}${k}Valve`];
+    if (choices.some(([m]) => m === x)) w[vf] = x;
+    if (field !== 'sparge' && w[vf] && w[vf] !== 'none' && a?.[`${v}${k}ValveConn`] === 'qd') w[field + 'Qd'] = true; }
   // the Additional Heating Element: Heater 2, on the other side from Heater 1
   if (p.element2 && electric) w.heater2 = w.heater === 'backLeft' ? 'backRight' : 'backLeft';
   // an End Cap is an Additional IP closed with an End Cap; an Open Fitting (hole) is one left open
@@ -875,20 +875,36 @@ export const VALVE_OPENINGS = [['Outlet', 'Outlet', 'outlet'], ['Tangential', 'T
 // the vessel's short name in the questions: its use, as on the Build Tab (BK, HLT, MLT), else Vessel n
 const valveWho = (a, v) => { const u = useWords(a, v);
   return v === 'vessel' ? 'Your vessel' : `Vessel ${v.slice(1)}${u ? ` (${u})` : ''}`; };
-// one page per Outlet and Tangential Inlet of each vessel built earlier (not an All in One placed from its Template: its valves come
-// with it). The answer is the valve's key; Skip (no valve, or a Motorized one) keeps '' and the opening is left open. The QD Check Box
-// how it is connected to the Manifold is its own answer, <id>Conn
-export const VALVE_ROWS = ['vessel', ...VESSEL_NUMS.map(n => `v${n}`)].flatMap(v => VALVE_OPENINGS.map(([k, words, field]) => ({
-  id: `${v}${k}Valve`, step: 'Interface', kind: 'pick', tick: true, save: 'defaults', conn: true, valveOf: { v, field }, when: { automation: ['newiot', 'knowiot'] },
-  show: a => buildTargets(a).includes(v) && !aioTemplateOf(a, v) && interviewPot({ ...a, [`${v}${k}Valve`]: undefined }, v)[field] !== 'none',
-  head: a => `Manual Valves: ${valveWho(a, v)}`, ask: a => `Which Manual Valve is on the ${words} of ${valveWho(a, v).replace(/^Your/, 'your')}?`,
-  // confirm the valve: it may have been set on the vessel's box already; if not, this is an easy way to set it (OakBarn Brewery, 2026-11-30:
-  // "5.14 Talk about confirm the outlets on the vessels (which could have been set early now. But if they were not set this is easy way to do it")
-  why: `Confirm the valve on the ${words}: it may already be set on the vessel's box, earlier in the Brewery step; if not, this is an easy way to set it. Tick the one you have, and choose how it is connected to the Manifold.`,
-  // (his picture, under the Connection: "None means an open Outlet letting the liquid fall to the brewery floor")
-  after: `None means an open ${words} letting the liquid fall to the brewery floor.`,
-  choices: MANUAL_VALVES, start: ctx => { const d = ctx.defaults?.[`${v}${k}Valve`], b = ctx.defaults?.[v + 'Box']?.[field + 'Valve'];
-    return MANUAL_VALVES.some(([x]) => x === d) ? d : MANUAL_VALVES.some(([x]) => x === b) ? b : ''; } })));
+// the Manual Valves of a vessel, all on one page (OakBarn Brewery, 2026-12-03, his 6.14 picture: "Do all the Manual Valves on a Vessel on One
+// Dialog. If a IP is not added earlier, it gets the Do Not Enter. If None is selected Pop up the Red Dialog warning"): one row each for its
+// Outlet, Tangential Inlet, Sparge Return and Steam Slayer, a valve drop down and its Connection to Manifold. [key in the answers, words,
+// the pot's field (where it is), the pot's valve field, the valves]. A row's answers: <v><key>Valve and <v><key>ValveConn; '' is as on the
+// vessel's box (a Motorized one, set there). The Steam Slayer's valve (on its cold water) is kept, not built yet
+export const SPARGE_VALVES = [['mball', 'Manual Ball Valve'], ['elbowMball', 'Elbow with Manual Ball Valve'], ['none', 'None']];
+export const VALVE_PLACES = [['Outlet', 'Outlet', 'outlet', 'outletValve', MANUAL_VALVES], ['Tangential', 'Tangential Inlet', 'tangential', 'tangentialValve', MANUAL_VALVES],
+  ['Sparge', 'Sparge Return', 'sparge', 'spargeShut', SPARGE_VALVES], ['Steam', 'Steam Slayer', 'steam', null, MANUAL_VALVES]];
+// a vessel's rows: on (the vessel has it; not: ⛔), its answer ids, and the valve it starts on
+export function valveRowsOf(a, v, defaults = null) {
+  const bare = { ...a }; for (const [k] of VALVE_PLACES) delete bare[`${v}${k}Valve`];
+  const w = interviewPot(bare, v);
+  return VALVE_PLACES.map(([k, words, field, vf, choices]) => { const id = `${v}${k}Valve`, d = defaults?.[id], b = vf ? w[vf] : '';
+    return { key: k, words, field, vf, choices, id, conn: id + 'Conn', on: !!w[field] && w[field] !== 'none', box: b,
+      start: choices.some(([x]) => x === d) ? d : choices.some(([x]) => x === b) ? b : '' }; });
+}
+// the valve on a row now: its answer, else the vessel box's
+export const rowValveOf = (a, r) => a?.[r.id] || r.box || '';
+// Next ▶ waits until each row with a valve has its Connection to Manifold chosen
+export const valvesConnMissing = (a, v) => valveRowsOf(a, v).some(r => r.on && rowValveOf(a, r) && rowValveOf(a, r) !== 'none' && !VALVE_CONNS.some(([k]) => k === a[r.conn]));
+// the rows set to None: the red warning (his words)
+export const valvesNone = (a, v) => valveRowsOf(a, v).filter(r => r.on && rowValveOf(a, r) === 'none');
+export const VALVE_NONE_WARN = words => `None means an open ${words} letting the liquid fall to the brewery floor.`;
+export const VALVE_PAGES = ['vessel', ...VESSEL_NUMS.map(n => `v${n}`)].map(v => ({
+  id: `${v}Valves`, step: 'Interface', kind: 'valves', vessel: v, save: 'defaults', when: { automation: ['newiot', 'knowiot'] },
+  show: a => buildTargets(a).includes(v) && !aioTemplateOf(a, v) && valveRowsOf(a, v).some(r => r.on),
+  head: a => `Manual Valves: ${valveWho(a, v)}`, ask: a => `Which Manual Valves are on ${valveWho(a, v).replace(/^Your/, 'your')}?`,
+  // confirm the valves: they may have been set on the vessel's box already; if not, this is an easy way to set them (OakBarn Brewery, 2026-11-30)
+  why: 'Confirm the valves: they may already be set on the vessel\'s box, earlier in the Brewery step; if not, this is an easy way to set them. Pick the one you have on each, and choose how it is connected to the Manifold. A place the vessel does not have shows ⛔.',
+  start: () => true }));
 export const AUTOMATION_BRANCHES = AUTOMATION_KINDS.map(([k]) => k).filter(k => k !== 'none');
 // the branches (OakBarn Brewery, 2026-11-28): "New to IoT: Read Me File and then Plan File"; "Know IoT: Plan"; "Wired Brewery: How many
 // interfaces"; "all IoT get to how many interfaces eventually"; "Just wired gets to skip earlier interview"
@@ -1326,7 +1342,7 @@ export const SETUP_QUESTIONS = [
     head: 'Plan', ask: 'Manual Valves', readme: PLAN_VALVES_PAGE, why: 'Next ▶ goes on.' },
   // then the Manual Valve on each Outlet and Tangential Inlet of the vessels built earlier (OakBarn Brewery, 2026-11-29: "ask only about
   // Manual Valves. There can be a skip if there is no valve or a motorized valve")
-  ...VALVE_ROWS,
+  ...VALVE_PAGES,
   // the Brain first, then the Interfaces (OakBarn Brewery, 2026-11-30: "5.19 as a question about the Brain First (Computer or Pi Tick Boxes)";
   // "If Pi is chosen, tell user a Hydrometer can connect to the Pi")
   { id: 'brainKind', step: 'Interface', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when: { automation: AUTOMATION_BRANCHES },
@@ -1478,6 +1494,7 @@ export function startAnswers(ctx, list = SETUP_QUESTIONS) {
   const a = {};
   for (const q of list) if (q.start) a[q.id] = q.start(ctx, a);
   for (const q of list) if (q.conn) a[q.id + 'Conn'] = valveConnOf(ctx.defaults, q.id);      // how a Manual Valve is connected to the Manifold
+  for (const q of list) if (q.kind === 'valves') for (const r of valveRowsOf(a, q.vessel, ctx.defaults)) { a[r.id] = r.start; a[r.conn] = valveConnOf(ctx.defaults, r.id); }      // a vessel's Manual Valves (2026-12-03)
   for (const q of list) if (q.lbl) a[q.lbl] = String(ctx.defaults?.[q.lbl] ?? '');      // a vessel's Label (2026-11-30)
   for (const q of list) if (q.other) a[q.other.key] = String(ctx.defaults?.[q.other.key] ?? '');      // Other's own words (2026-12-02)
   for (const q of list) if (q.sky) a[q.sky.key] = ctx.defaults?.[q.sky.key] !== false;      // an All in One's Skynet Control?: ticked unless saved false
@@ -1593,6 +1610,10 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
   for (const q of shownQuestions(a, ctx, list)) {
     const v = a[q.id];
     if (!did(q.id)) continue;
+    // a vessel's Manual Valves page: each row's valve and its Connection to Manifold (2026-12-03); a place the vessel does not have: not kept
+    if (q.kind === 'valves') { for (const r of valveRowsOf(a, q.vessel)) { const x = a[r.id], c = a[r.conn];
+      if (r.on && r.choices.some(([m]) => m === x)) brewDefaults[r.id] = x; else delete brewDefaults[r.id];
+      if (r.on && VALVE_CONNS.some(([m]) => m === c)) brewDefaults[r.conn] = c; else delete brewDefaults[r.conn]; } continue; }
     if (q.conn) { const c = a[q.id + 'Conn']; if (VALVE_CONNS.some(([x]) => x === c)) brewDefaults[q.id + 'Conn'] = c; else delete brewDefaults[q.id + 'Conn'] }      // how a Manual Valve is connected
     if (q.lbl) { const t = String(a[q.lbl] ?? '').trim(); if (t) brewDefaults[q.lbl] = t; else delete brewDefaults[q.lbl]; }
     // an All in One: Used for is All in One (its other pages are not asked); Skynet Control? saved only when unticked (as on Default settings)

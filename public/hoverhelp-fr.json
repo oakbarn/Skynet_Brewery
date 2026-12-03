@@ -2141,5 +2141,7 @@
  "Each All in One: its Name, the Skynet picture it is placed from on the Build Tab (with its IPs), its Picture, and the sizes it is sold as with their Height and Diameter. Add your own, or change these.": "Chaque All in One : son nom, l’image Skynet d’après laquelle il est placé sur le Build Tab (avec ses IP), son image, et les tailles sous lesquelles il est vendu avec leur Hauteur et leur Diamètre. Ajoutez le vôtre, ou changez-les.",
  "The size it is sold as, in liters.": "La taille sous laquelle il est vendu, en litres.",
  "The maker's outside Height.": "La Hauteur extérieure du fabricant.",
- "The maker's Diameter.": "Le Diamètre du fabricant."
+ "The maker's Diameter.": "Le Diamètre du fabricant.",
+ "The Manual Valve on the {0}": "La vanne manuelle sur : {0}",
+ "This vessel has no {0}. Add it on the vessel's box, in the Brewery step.": "Cette cuve n’a pas de {0}. Ajoutez-le dans la boîte de la cuve, à l’étape Brewery."
 }
