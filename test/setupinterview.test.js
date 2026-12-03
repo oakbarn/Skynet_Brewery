@@ -558,7 +558,20 @@ console.log('setup interview: Interface step ok');
 
 // 2026-11-28: Bottom Heater (a heat of its own, one and two vessels); where the Internal Electric Element is (a part, only for that heat)
 { const m = await import('../public/setupinterview.js');
-  assert.ok(m.VESSEL_HEATS.some(([k, w]) => k === 'bottom' && w === 'Bottom Heater') && m.MULTI_HEATS.some(([k]) => k === 'bottom'));
+  assert.ok(m.VESSEL_HEATS.some(([k, w]) => k === 'bottom' && w === 'Bottom Heater'));
+  // 2026-12-02 (his 4.2 picture: "Change to All In One"): several vessels: All in One in place of Bottom Heater, with Skynet Control?;
+  // its other pages are not asked, Used for is All in One, and it needs no Port
+  assert.deepEqual(m.MULTI_HEATS.at(-1), ['aio', 'All in One']); assert.ok(!m.MULTI_HEATS.some(([k]) => k === 'bottom'));
+  { const c = ctx(), a = { ...startAnswers(c), vesselCount: '2', v1Heat: 'aio', v2Heat: 'element' }, ids = shownQuestions(a, c).map(q => q.id);
+    assert.deepEqual(ids.filter(i => /^v1/.test(i)), ['v1Heat', 'v1Box'], 'an All in One: How is it heated, then its vessel box (his 4.5 picture)');
+    { const w = m.interviewPot(a, 'v1'); assert.equal(w.aio, true); assert.equal(w.vtype, 'All in One'); assert.equal(w.outlet, 'low');
+      assert.deepEqual([w.process, w.processMash, w.processHlt], ['skn_Boil_Temp_1', 'skn_Mash_Temp_1', 'skn_HLT_Temp_1']); assert.equal(w.graphic, 'brewzilla'); }
+    assert.equal(m.aioTemplateOf(a, 'v1'), 'Kettle_Brewzilla_Electric', 'Skynet Control?: the electric Template');
+    assert.equal(m.aioTemplateOf({ ...a, v1Skynet: false, v1Box: { graphic: 'digiboil' } }, 'v1'), 'Kettle_DigiBoil', 'unticked: the hand-set one, its Graphic picked');
+    assert.equal(m.aioTemplateOf(a, 'v2'), '', 'not an All in One');
+    assert.ok(ids.includes('v2Use'), 'the next vessel is asked'); assert.equal(a.v1Skynet, true, 'Skynet Control? ticked to start');
+    const o = setupSave({ ...a, v1Skynet: false }, c).brewDefaults; assert.equal(o.v1Use, 'aio'); assert.equal(o.v1Skynet, false);
+    assert.ok(!m.deviceList(a).some(x => x.t === 'v1'), 'no Port for an All in One among several'); }
   assert.ok(asTicks(SETUP_QUESTIONS.find(q => q.id === 'v1Heat'), ctx()), 'Tick Boxes: no limit (Rule 2.6, 2026-11-29)');
   const parts = SETUP_QUESTIONS.find(q => q.id === 'v1Parts');
   assert.ok(!choicesOf(parts, ctx(), { v1Heat: 'element' }).some(([k]) => k === 'element') && m.partsFor('element').some(([k]) => k === 'element'));      // the first element is placed under the Heat Tick Boxes
@@ -862,6 +875,11 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(src, /\['Go to the first one not SAVED', true\]/); assert.match(src, /tr\[data-dev="\$\{CSS\.escape\(devFirst\)\}"\]/);
   assert.ok(src.indexOf('if (endPop(qs)) return;\n            // Devices not SAVED') > 0, 'the questions that must be answered come first');
   console.log('setup interview: Save and Build goes to the first missing ok'); }
+// Default settings: Skynet Control? only on an All in One, which then shows only its first line and its Drain Outlet (2026-12-02)
+{ const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(src, /const aio = ctl\(v \+ 'Use'\)\?\.value === 'aio';/); assert.match(src, /sky\.closest\('\.defVPair'\)\?\.classList\.toggle\('hidden', !aio\)/);
+  assert.match(src, /el\.classList\.toggle\('hidden', aio && i > 0 && k !== pp \+ 'skirt'\)/);
+  console.log('default settings: Skynet Control? only on an All in One ok'); }
 // a fermentor's size on its cooled page (2026-11-30: "add Gallons Size field on same screen"): typed in the Units, kept in liters
 { const m = await import('../public/setupinterview.js');
   const q = m.SETUP_QUESTIONS.find(x => x.id === 'f1Cool'); assert.equal(q.vol, 'f1Size');
@@ -974,7 +992,10 @@ console.log('setup interview: size boxes and Click to proceed ok');
 // 11A. Sparge Return Inlet Shutoff: Elbow choices; 11A and 11B drawn on the Built picture (OakBarn Brewery, 2026-11-30, his picture)
 { const vp = await import('../public/vesselpot.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.deepEqual(vp.POT_SPARGE_SHUT.map(([k]) => k), ['none', 'mball', 'motor', 'mballElbow', 'motorElbow']);
-  assert.match(src, /const out = p\.x < 0\.5 \? -1 : 1, tee = SPARGE_TEE_PICS\[w\.spargeTee\], sv = SPARGE_SHUT_PICS\[w\.spargeShut\];/);
+  assert.match(src, /const out = p\.x < 0\.5 \? -1 : 1, tee = SPARGE_TEE_PICS\[w\.spargeTee\], sv = SPARGE_SHUT_PICS\[w\.spargeShut\], wall = M \+ potWalls\(w\)\[out > 0 \? 1 : 0\] \* PW;/);
+  assert.match(src, /if \(tee\) pic\(tee, wall \+ out \* 20, y/, 'the Tee outside the vessel, from its wall out (his 4.14 picture)');
+  assert.deepEqual(vp.POT_OUTLET.map(([k]) => k), ['low', 'midlow', 'drain', 'bottom', 'none'], 'Center Mid Low after Center Low (his Outlet picture)');
+  assert.ok(vp.potSpots({ ...vp.potStart({ diameter: 16, vheight: 20 }), outlet: 'midlow' }).some(p => p.key === 'outlet'), 'Center Mid Low has its Outlet IP');
   console.log('setup interview: sparge shutoff + tee ok'); }
 // the Steam Slayer drawn on the Built picture, with its Reducer when picked (OakBarn Brewery, 2026-11-30: "and on a steam slayer")
 { const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
@@ -1064,6 +1085,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
 // Skip and Next go on, but Finish waits for it
 { const { VESSEL_USES, endMissing, answerError, useWords } = await import('../public/setupinterview.js');
   assert.deepEqual(VESSEL_USES.slice(-2).map(([k]) => k), ['aio', 'other'], 'All in One and Other');
+  assert.ok(!(await import('../public/setupinterview.js')).IV_USES.some(([k]) => k === 'aio'), 'the interview Used for: no All in One (2026-12-02, his 4.3 picture)');
   const q = SETUP_QUESTIONS.find(x => x.id === 'v1Use');
   assert.ok(q.mustEnd && q.noSkipLine && q.nextBlank && q.other.key === 'v1UseOther', 'the Used for page');
   assert.match(answerError(q, 'other', { v1Use: 'other', v1UseOther: ' ' }), /may not be blank/, 'Other blank');

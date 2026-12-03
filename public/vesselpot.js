@@ -36,9 +36,10 @@ export const potIsMash = w => /mash/i.test(String(w.vtype || ''));
 export const potFalseBottom = w => potIsMash(w) && +w.falseBottom > 0 ? +w.falseBottom : 0;
 // Bottom Drain: through the center of the bottom, no skirt; Bottom on Skirt: the same in a skirt (OakBarn Brewery, 2026-12-02: "On Outlet
 // change Bottom on Skirt to Bottom Drain and just Below Bottom on Skirt")
-export const POT_OUTLET = [['low', 'Center Low'], ['drain', 'Bottom Drain'], ['bottom', 'Bottom on Skirt'], ['none', 'None']];
+// Center Mid Low: the outlet a quarter of the way up, as the Mid Low Center place (OakBarn Brewery, 2026-12-02, his Outlet picture: "Add Center Mid Low")
+export const POT_OUTLET = [['low', 'Center Low'], ['midlow', 'Center Mid Low'], ['drain', 'Bottom Drain'], ['bottom', 'Bottom on Skirt'], ['none', 'None']];
 // the words that were in ( ) on the dropdown, now its hover help (OakBarn Brewery, 2026-11-30: "Keep Clutter in the Hover Help! KISS")
-export const POT_OUTLET_TIP = 'Center Low: about 2 in off the bottom. Bottom Drain: through the center of the bottom. Bottom on Skirt: the same, in a 6 in skirt, the drain centered in it.';
+export const POT_OUTLET_TIP = 'Center Low: about 2 in off the bottom. Center Mid Low: a quarter of the way up, at the center. Bottom Drain: through the center of the bottom. Bottom on Skirt: the same, in a 6 in skirt, the drain centered in it.';
 // "Center above Outlet 1st as 99% correct", then all the other choices
 export const POT_PROBE = [['centerOut', 'Center above the Outlet'], ['left', 'Left'], ['right', 'Right'], ['backLeft', 'Back Left'],
   ['backCenter', 'Back Center'], ['backRight', 'Back Right'], ['none', 'None']];
@@ -104,6 +105,8 @@ export function potBox(w) {
   const rim = len(w, POT_IN.rim), hand = len(w, POT_IN.handle);
   return { H, D, rim, hand, skirt: skirtOf(w), W: D + 2 * hand, T: rim + H + skirtOf(w) };
 }
+// its left and right walls on the picture (0..1 of its box width)
+export const potWalls = w => { const b = potBox(w); return b ? [b.hand / b.W, (b.hand + b.D) / b.W] : [0, 1]; };
 // the shape of its box, Height / Width
 export const potAspect = w => { const b = potBox(w); return b ? b.T / b.W : 1.2; };
 // where a spot is on the picture (0..1 of its box): across (0 the left wall, 1 the right wall, as you face it) and inches off the bottom
@@ -122,6 +125,7 @@ export function potSpots(w) {
   const b = potBox(w); if (!b) return [];
   const out = [], add = (key, name, part, p, extra = {}) => out.push({ key, name, part, ...p, ...extra });
   if (w.outlet === 'low') add('outlet', 'Outlet', 'outlet', at(w, 0.5, len(w, POT_IN.outletLow)));
+  if (w.outlet === 'midlow') add('outlet', 'Outlet', 'outlet', at(w, 0.5, heightOf(w, 'midLow')));
   if (w.outlet === 'bottom') add('outlet', 'Bottom Drain', 'outlet', { x: 0.5, y: +((b.rim + b.H + b.skirt / 2) / b.T).toFixed(4) });
   if (w.outlet === 'drain') add('outlet', 'Bottom Drain', 'outlet', { x: 0.5, y: +((b.rim + b.H) / b.T).toFixed(4) });
   if (potHasTemp(w)) {
@@ -165,7 +169,7 @@ export function potSpots(w) {
 // the places of the Vessel Layout a part already takes (so Additional IPs are only offered on the others)
 export function potTaken(w) {
   const t = new Set();
-  if (w.outlet === 'low') t.add('flc');
+  if (w.outlet === 'low') t.add('flc'); if (w.outlet === 'midlow') t.add('fmlc');
   if (!potHasTemp(w)) { /* no temperature spot */ } else if (w.probe === 'centerOut') t.add('fmlc'); else if (w.probe === 'left') t.add('fll'); else if (w.probe === 'right') t.add('flr');
   else if (w.probe === 'backLeft') t.add('bmll'); else if (w.probe === 'backCenter') t.add('bmlc'); else if (w.probe === 'backRight') t.add('bmlr');
   if (w.tangential === 'left') t.add('fll'); if (w.tangential === 'right') t.add('flr');
