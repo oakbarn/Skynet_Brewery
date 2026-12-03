@@ -6444,8 +6444,8 @@ explain good in the help what it means and have a User Add"; "Same with Water Pr
   may change it on that profile. A Recipe's gravity uses the Efficiency of the Tab it is brewed on: **the Tab's own copy**, made when
   the profile was copied onto the Tab and changed on the Tab (Rule 2.62, 2026-11-19).
   **Brew on** (OakBarn Brewery, 2026-11-17: "Yes and That becomes the Tab for the Brew"): each Recipe picks the Tab it is brewed on,
-  from the Tabs with Equipment numbers (kept by the Tab's hidden key, Design Rule 2); it starts on the Tab whose numbers list a Mash
-  Tun or All In One, else the first Tab with numbers. With no such Tab, grains and adjuncts have no gravity points. **A file's own
+  from the Tabs with Equipment numbers (kept by the Tab's hidden key, Design Rule 2); it starts on the smallest Tab whose Maximum Brew
+  Length holds the Recipe (Rule 17.25, 2026-12-03), else on the Tab whose numbers list a Mash Tun or All In One, else the first Tab with numbers. With no such Tab, grains and adjuncts have no gravity points. **A file's own
   Efficiency** (OakBarn Brewery: "That figure could be meaningless as I never set it in Beer Smith. For some user it might be good. So
   User Choice when importing"; "Ignore or Put On Recipe choice Tab"): after a BeerSmith or BeerXML import, **Ignore it** (picked to
   start) or **Put on** the Brew on Tab's own numbers (Rule 2.62), after showing "72 % → 75 %", with ↩ Undo (Rule 2.53). Help 99 and 28.
@@ -6648,6 +6648,23 @@ start or end step shows as an `ask` with Done (Rule 16.5), in order, through the
 one at its end** (PreBrew: just after `ask_recipe`); no standard line is changed or taken out. A minutes-left step joins the boil's drop
 groups like a late extract (Rule 17.23): it shows on the Drops tab and comes as a boil alert. A line with no words yet is kept and shows
 nothing. BeerSmith and BeerXML have no such list, so an IMPORT has none. Help 99, 100, 22, 249; docs/Process_Skynet_Commands.md.
+
+17.25 **Maximum Brew Length: one warning on Brew Day, and Brew on set by the size** (OakBarn Brewery, 2026-12-03, thread "Check all
+grain brew day on 3 Vessel": his 22 gal Recipe ran on the 3 Vessel sample's 10 gal vessels with no word; he picked "Warning + bigger
+vessels"; "I have two brewery configurations. I can brew in a Big Vessel (43 gals) That is good for brews of 15 gal to about 25 gal. If I am
+doing a 5 or 10 I would do in the Brewzilla, so the equipment profile on the brew day makes the difference. You could put at the recipe
+level with an autoset of the Equipment Profile based on the brew length"; "And Brewers know their equipment"; "a lot of brewers have only
+one equipment profile so are limited to a Maximum batch size. Add a field in the Equipment Profile for the Maximum Beer Length and give
+the warnings based on that"). Every Equipment Profile, and every Tab's own Equipment numbers (Rule 2.62), has **Maximum Brew Length**
+(named like the Recipe's Brew Length box): the biggest batch into the fermenter that equipment brews, kept in liters, shown in the Units.
+**Empty = no limit**, no warning (a new profile starts empty).
+1. **The one warning:** when the Brew Day starts (`ask_recipe`, Rule 16.14), a Recipe whose Brew Length is over its **Brew on** Tab's
+   Maximum Brew Length gets **one** pop-up (Rule 16.5) saying the batch, the Tab and its maximum, with **Done** to brew anyway (brewers
+   know their equipment; nothing is blocked, Design: one warning only).
+2. **Brew on set by the size (the autoset):** a Recipe that comes in with no Brew on Tab of this Schema (IMPORT, API import, NEW) is
+   brewed on the Tab with the **smallest Maximum Brew Length that holds its Brew Length**. No Tab fits, or no Tab has one: Brew on starts
+   as Rule 17.13 says. A Recipe that already has its Brew on Tab keeps it, and the brewer can always pick another.
+Help 99 and 28. **Both programs:** the BruControl Import makes no Equipment Profiles; nothing changes there.
 **Both programs:** the BruControl Import has no Recipe Steps; a Brew Day built from the Brew Process gets them from the Skynet templates.
 
 ## 18. General Dialog Rules
@@ -8919,3 +8936,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-03: Rule 2.75 (OakBarn Brewery, his 6.14 picture: "Do all the Manual Valves on a Vessel on One Dialog. If a IP is not added earlier, it gets the Do Not Enter. If None is selected Pop up the Red Dialog warning"): one Manual Valves page per vessel, a row each for Outlet, Tangential Inlet, Sparge Return and Steam Slayer (valve drop down + Connection to Manifold); a place the vessel does not have shows ⛔; None shows the red warning on the page (one warning, his words); the picture shows every connection with its red dashed line to the Sample Manifold. Still one answer with the vessel's box (last set wins). The Steam Slayer's valve is kept, not built yet
 - 2026-12-03: Vessel box 3. Outlet (OakBarn Brewery, his Outlet picture: "Add Center Mid Low"): Center Mid Low added after Center Low, the outlet a quarter of the way up at the center (the Front Mid Low Center place); a Drain ticked at Front Mid Low Center is this Outlet. Help 166.
 - 2026-12-03: Setup Interview vessel as Built picture (OakBarn Brewery, his 4.14 picture: the Sparge Return drawn wrong at the upper right): the Sparge Return's Tee with Temperature Probe and its Inlet Shutoff are drawn outside the vessel, from its wall out, never inside it.
+- 2026-12-03: Added Rule 17.25 Maximum Brew Length (OakBarn Brewery, thread "Check all grain brew day on 3 Vessel": "Add a field in the Equipment Profile for the Maximum Beer Length and give the warnings based on that"; "autoset of the Equipment Profile based on the brew length"): a field on every Equipment Profile and Tab, one Done warning when the Brew Day starts, and Brew on set to the smallest Tab it fits. Rule 17.13 Brew on start changed to match.

@@ -14,6 +14,7 @@
 step 1.00000 "Start"
 new string vSMsg
 new string vSHops
+new string vSYeast
 new value vVScale
 new value vVLeft
 new time vT_Step
@@ -45,6 +46,8 @@ step 1.00001 "SectionBrew100"
 gblV_Brew_Status = 100
 // A Brew Day always has a Recipe (Rule 16.14): with none loaded, the No Recipe Found pop-up leads the way to one
 ask_recipe
+//Recipe Steps (Rule 17.24): a Recipe's own extra steps at the start and end of each major step (all grain check, finding 6)
+recipe_steps "PreBrew", "start"
 vSMsg = "Brewing " + skn_rcp_Name + ". Check the Recipe on ☰ Menu > Recipe (Import a BeerSmith .bsmx or BeerXML file there). Strike " + skn_rcp_Strike_Temp + " " + skn_rcp_Temp_Units + ", mash " + skn_rcp_Mash_Step_1_Temp + " " + skn_rcp_Temp_Units + "."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
@@ -59,10 +62,12 @@ wgt_TXT_Advance~label_BH = "Recipe Ready?"
 wgt_SW_Advance_BH.visible = true
 wait gblV_Brew_Status == 101
 wgt_SW_Advance_BH.visible = false
+recipe_steps "PreBrew", "end"
+recipe_steps "Heat Strike", "start"
 [SectionBrew102]
 step 1.00002 "SectionBrew102"
 gblV_Brew_Status = 102
-vSMsg = "Fill the HLT with the strike and sparge water. Enter the strike volume on the Reporting Tab."
+vSMsg = "Fill the HLT with the strike and sparge water: " + skn_rcp_Strike_Volume + " " + skn_rcp_Volume_Units + " strike + " + skn_rcp_Sparge_Volume + " " + skn_rcp_Volume_Units + " sparge. Enter the strike volume on the Reporting Tab."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
@@ -89,6 +94,8 @@ wait HLT_Vessel.BM1w1_1_HLT_BH >= skn_rcp_Strike_Temp
 //Rule 17.20: the Pre Boil hops (All Grain): get them ready
 hop_alert "Pre Boil"
 start "wgt_ALM_Step~alarm_BH"
+recipe_steps "Heat Strike", "end"
+recipe_steps "Strike", "start"
 [SectionBrew104]
 step 1.00003 "SectionBrew104"
 gblV_Brew_Status = 104
@@ -120,7 +127,7 @@ BM_22_DO@Pump_Pump_BH = true
 [SectionBrew106]
 step 1.00004 "SectionBrew106"
 gblV_Brew_Status = 106
-vSMsg = "Moving strike water. Click when the strike volume is in the mash tun."
+vSMsg = "Moving strike water. Click when " + skn_rcp_Strike_Volume + " " + skn_rcp_Volume_Units + " is in the mash tun."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
@@ -156,6 +163,8 @@ wgt_TXT_Advance~label_BH = "Grain Added?"
 wgt_SW_Advance_BH.visible = true
 wait gblV_Brew_Status == 151
 wgt_SW_Advance_BH.visible = false
+recipe_steps "Strike", "end"
+recipe_steps "Mash", "start"
 BM_22_DO@Pump_Pump_BH = false
 BM_24_DO@Valve_E_HLT~out_BH = false
 BM_25_DO@Valve_E_Mash~tun~out_BH = false
@@ -327,6 +336,9 @@ hop_alert "1st Wort"
 [SectionBrew300]
 step 1.00013 "SectionBrew300"
 gblV_Brew_Status = 300
+if vSHops == ""
+	vSHops = "none in this Recipe."
+endif
 vSMsg = "Mash done. First wort hops into the kettle: " + vSHops + " Then the pump runs the first runnings to the kettle."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
@@ -392,7 +404,7 @@ BM_22_DO@Pump_Pump_BH = true
 [SectionBrew304]
 step 1.00015 "SectionBrew304"
 gblV_Brew_Status = 304
-vSMsg = "Sparge water (" + HLT_Vessel.BM1w1_1_HLT_BH + " " + skn_rcp_Temp_Units + ") into the mash tun. Click when the sparge volume is in, then stir."
+vSMsg = "Sparge water, " + skn_rcp_Sparge_Volume + " " + skn_rcp_Volume_Units + " (" + HLT_Vessel.BM1w1_1_HLT_BH + " " + skn_rcp_Temp_Units + "), into the mash tun. Click when it is in, then stir."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
@@ -464,10 +476,12 @@ BM_28_DO@Valve_E_To~kettle_BH = false
 BM_34_DO@Valve_E_To~HLT_BH = false
 BM_29_DO@Valve_E_To~fermenter_BH = false
 sleep 1000
+recipe_steps "Mash", "end"
+recipe_steps "Boil", "start"
 [SectionBrew310]
 step 1.00018 "SectionBrew310"
 gblV_Brew_Status = 310
-vSMsg = "Enter the pre-boil volume and gravity on the Reporting Tab."
+vSMsg = "Pre-boil should be " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + ". Enter the pre-boil volume and gravity on the Reporting Tab."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
@@ -562,10 +576,18 @@ wait gblV_Brew_Status == 481
 wgt_SW_Advance_BH.visible = false
 wgt_ALM_Step~alarm_BH = false
 vSHops = skn_rcp_Whirlpool_Hops
+if vSHops == ""
+	vSHops = "none in this Recipe."
+endif
+recipe_steps "Boil", "end"
+recipe_steps "Whirlpool and Chill", "start"
 [SectionBrew500]
 step 1.00023 "SectionBrew500"
 gblV_Brew_Status = 500
 vSMsg = "Whirlpool hops: " + vSHops + " Add them, then the pump whirlpools the kettle."
+if skn_rcp_Whirlpool_Hops == ""
+	vSMsg = "Whirlpool hops: none in this Recipe. The pump whirlpools the kettle."
+endif
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
@@ -596,6 +618,9 @@ wgt_TMR_Step~timer_BH.countdown = true
 wgt_TMR_Step~timer_BH = vT_Step
 start "wgt_TMR_Step~timer_BH"
 vSMsg = "Whirlpool, " + skn_rcp_Whirlpool_Minutes + " minutes."
+if skn_rcp_Whirlpool_Minutes == 0
+	vSMsg = "No whirlpool time in this Recipe: on to the chill, still whirlpooling."
+endif
 wgt_TMR_Step~timer_BH.label = "Whirlpooling"
 wgt_TXT_Step~text_BH = vSMsg
 wgt_TXT_Advance~label_BH = "Whirlpooling"
@@ -622,6 +647,8 @@ BM_34_DO@Valve_E_To~HLT_BH = false
 BM_29_DO@Valve_E_To~fermenter_BH = false
 sleep 1000
 start "wgt_ALM_Step~alarm_BH"
+recipe_steps "Whirlpool and Chill", "end"
+recipe_steps "Transfer to Fermentor", "start"
 [SectionBrew600]
 step 1.00024 "SectionBrew600"
 gblV_Brew_Status = 600
@@ -678,7 +705,7 @@ sleep 1000
 [SectionBrew604]
 step 1.00026 "SectionBrew604"
 gblV_Brew_Status = 604
-vSMsg = "Close the Tap water tap. Enter the Original Gravity and the volume in the fermenter on the Reporting Tab."
+vSMsg = "Close the Tap water tap. Take a sample for the OG, then enter the Original Gravity and the volume in the fermenter on the Reporting Tab."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
@@ -692,8 +719,50 @@ wait gblV_Brew_Status == 605
 wgt_SW_Advance_BH.visible = false
 send_db "wgt_VAL_Original~gravity_RE"
 send_db "wgt_VAL_Into~fermenter_RE"
+//Aerate, then Pitch the yeast (all grain brew day check, OakBarn Brewery 2026-12-03, finding 4: "step Take sample for OG, Aerate Step, then
+//the Pitch Step"): every yeast of the Recipe, at the pitch temperature
+[SectionBrew608]
+step 1.00027 "SectionBrew608"
+gblV_Brew_Status = 608
+vSMsg = "Aerate the wort in the fermenter."
+stop "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.countdown = false
+wgt_TMR_Step~timer_BH = 00:00:00
+start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.label = "Aerating"
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "Wort Aerated?"
+wgt_SW_Advance_BH.visible = true
+wait gblV_Brew_Status == 609
+wgt_SW_Advance_BH.visible = false
+[SectionBrew610]
+step 1.00028 "SectionBrew610"
+gblV_Brew_Status = 610
+vSYeast = skn_rcp_Yeast_Name
+if skn_rcp_Yeast_Count >= 2
+	vSYeast = vSYeast + ", " + skn_rcp_Yeast_2_Name
+endif
+if skn_rcp_Yeast_Count >= 3
+	vSYeast = vSYeast + ", " + skn_rcp_Yeast_3_Name
+endif
+if skn_rcp_Yeast_Count == 0
+	vSYeast = "the yeast"
+endif
+vSMsg = "Pitch the yeast: " + vSYeast + ". Pitch at " + skn_rcp_Ferment_Temp + " " + skn_rcp_Temp_Units + "."
+stop "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.countdown = false
+wgt_TMR_Step~timer_BH = 00:00:00
+start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.label = "Pitching the Yeast"
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "Yeast Pitched?"
+wgt_SW_Advance_BH.visible = true
+wait gblV_Brew_Status == 611
+wgt_SW_Advance_BH.visible = false
+recipe_steps "Transfer to Fermentor", "end"
+recipe_steps "Clean", "start"
 [SectionBrew700]
-step 1.00027 "SectionBrew700"
+step 1.00029 "SectionBrew700"
 gblV_Brew_Status = 700
 vSMsg = "Clean up: add PBW to the kettle and recirculate it through the pump, valves and mash tun."
 stop "wgt_TMR_Step~timer_BH"
@@ -707,7 +776,7 @@ wgt_SW_Advance_BH.visible = true
 wait gblV_Brew_Status == 701
 wgt_SW_Advance_BH.visible = false
 [SectionBrew702]
-step 1.00028 "SectionBrew702"
+step 1.00030 "SectionBrew702"
 gblV_Brew_Status = 702
 vSMsg = "Drain and rinse with clean water."
 stop "wgt_TMR_Step~timer_BH"
@@ -721,6 +790,9 @@ wgt_SW_Advance_BH.visible = true
 wait gblV_Brew_Status == 703
 wgt_SW_Advance_BH.visible = false
 vSHops = skn_rcp_Dry_Hops
+if vSHops == ""
+	vSHops = "none in this Recipe."
+endif
 vSMsg = "Brew day finished. Dry hops: " + vSHops + " Total time " + wgt_TMR_Brew~day_BH
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.label = "Brew Day Done"
@@ -728,5 +800,6 @@ wgt_TXT_Step~text_BH = vSMsg
 wgt_TXT_Advance~label_BH = "Done!"
 wgt_SW_Advance_BH.visible = false
 stop "wgt_TMR_Brew~day_BH"
+recipe_steps "Clean", "end"
 gblV_Brew_Status = 999
 stop "looper_Advance_Switch"
