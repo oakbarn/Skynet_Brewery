@@ -17830,6 +17830,8 @@ async function setupInterview({ first = false } = {}) {
         // his words under the question (the Your Brain page, OakBarn Brewery, 2026-11-30)
         if (q.paras) body.append(...q.paras.map(t => h('p', { class: 'setupWelcomeText' }, t)));
         if (q.why && !q.noWhy) body.append(h('p', { class: 'muted' }, q.why));
+        // his words under the hint (OakBarn Brewery, 2026-12-04, his 6.18 picture), in the dialog's own words look
+        if (q.under) body.append(...q.under.map(t => h('p', { class: 'setupWelcomeText' }, t)));
         if (q.must && !q.lead) body.append(h('p', { class: 'muted' }, 'Steps 1 and 2 must be answered: click an answer (no Skip or Next until then).'));
         // ⧉ Copy on a vessel's first question (Vessel 2 on): an exact copy of a vessel before it, then this page again so anything can be
         // changed (OakBarn Brewery, 2026-11-28: "My MLT and two brew kettles are exact same size but a little different")

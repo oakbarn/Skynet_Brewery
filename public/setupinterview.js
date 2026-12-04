@@ -1011,8 +1011,8 @@ export const IOT_DIALOGS = [
     { confused: 'I still do not understand!' }, { happy: 'Don’t Worry! Be Happy!' },
     'The Good news is that you do not need to have much knowledge about an Arduino, its Pins/Ports, SSRs or how to program the Arduino IDE. Just have a Plan and a little primer on wiring a bit later.',
     { img: 'help_pictures/Pump_Daisy_Chain.png', alt: 'The Daisy Chain: Brain, Arduino, SSR, Pump', wide: true }] }];
-// How many Interfaces: a whole number 1 to 9 (null: not a good one)
-export const INTERFACES_MIN = 1, INTERFACES_MAX = 9;
+// How many Interfaces: a whole number 0 to 9 (null: not a good one) (OakBarn Brewery, 2026-12-04, his 6.18 picture: "from zero to 9")
+export const INTERFACES_MIN = 0, INTERFACES_MAX = 9;
 export const interfaceCountOf = v => { const t = String(v ?? '').trim(), n = Number(t); return t !== '' && Number.isInteger(n) && n >= INTERFACES_MIN && n <= INTERFACES_MAX ? n : null; };
 // each Interface set up the same as Add Interface in a Schema (OakBarn Brewery, 2026-11-28: "Yes the Boards need to be set up like
 // adding a board in a schema"): its Name, Interface ID (empty: Skynet suggests one), the Board, the Connection (the Board's choices),
@@ -1029,6 +1029,8 @@ export function ifaceClean(v) {
 }
 export const ifaceWords = v => { const o = ifaceClean(v); if (!o.name) return '(not set up)';
   return `${o.name}${o.id ? ` (${o.id})` : ''}: ${BOARDS.find(([b]) => b === o.board)?.[1] || o.board}, ${connChoices(o.board).find(([c]) => c === o.connection)?.[1] || o.connection}${o.port ? `, USB Port ${o.port}` : o.host ? `, ${o.host}` : ''}`; };
+export const INTERFACES_WORDS = ['YOU set the number and types of Interfaces you want from zero to 9. Some Brewers might just want a very limited interface and not doing a lot of automation. In that case a board like an ESP32 may be all they want or need. On the other hand, OakBarn Brewery uses an ESP32 (for Tilt Hydrometers) and two Mega 2560 as the brewery has a lot to control with a motorized manifold with 22 ball valves that need two Ports each. Just for the valves is 44 Ports. Crazy I know, but once you have the automations bug.....',
+  'You can grow and what you do today can be added to tomorrow (or later this afternoon if that package arrived...) Skynet is designed so that you can grow Skynet if you upgrade your Brewery. You are in Control, not Skynet.'];
 export const IFACE_NUMS = Array.from({ length: INTERFACES_MAX }, (_, i) => i + 1);
 
 // ---- Ports: every Device matched to an Interface Port (OakBarn Brewery, 2026-11-28: "after the Vessel and Interface are set up, need
@@ -1392,7 +1394,9 @@ export const SETUP_QUESTIONS = [
   { id: 'interfaceCount', step: 'Interface', kind: 'num', save: 'defaults', min: INTERFACES_MIN, max: INTERFACES_MAX, when: { automation: AUTOMATION_BRANCHES },
     head: 'How many Interfaces', ask: `How many Interfaces (boards) do you have, or plan to have? Type a number from ${INTERFACES_MIN} to ${INTERFACES_MAX}.`,
     why: 'An Interface is a board, such as an Arduino Mega, an ESP32 or a Raspberry Pi, that runs the Devices of your brewery.',
-    start: ctx => interfaceCountOf(ctx.defaults?.interfaceCount) ? String(ctx.defaults.interfaceCount) : '' },
+    // his words under it (OakBarn Brewery, 2026-12-04, his 6.18 picture; typos corrected)
+    under: INTERFACES_WORDS,
+    start: ctx => interfaceCountOf(ctx.defaults?.interfaceCount) != null ? String(ctx.defaults.interfaceCount) : '' },
   // then each Interface, one after the other, as Add Interface in a Schema
   ...IFACE_NUMS.map(n => ({ id: `iface${n}`, step: 'Interface', kind: 'iface', save: 'defaults', n,
     when: { automation: AUTOMATION_BRANCHES, interfaceCount: IFACE_NUMS.filter(c => c >= n).map(String) },
@@ -1661,7 +1665,7 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
       if (q.id === 'breweryName') { const t = String(v ?? '').trim(); if (t) brewDefaults.breweryName = t; else delete brewDefaults.breweryName; }
       else if (q.id === 'brewerType') brewDefaults.brewerType = v;
       else if (q.id === 'vesselCount') brewDefaults.vesselCount = String(vesselCountOf(v));
-      else if (q.id === 'interfaceCount') { if (interfaceCountOf(v)) brewDefaults.interfaceCount = String(interfaceCountOf(v)); }      // not typed: not set
+      else if (q.id === 'interfaceCount') { if (interfaceCountOf(v) != null) brewDefaults.interfaceCount = String(interfaceCountOf(v)); }      // not typed: not set
       else if (q.id === 'fermentorCount') { if (fermentorCountOf(v)) brewDefaults.fermentorCount = String(fermentorCountOf(v)); }      // not typed: not set
       else if (q.id === 'pumpTotal') { if (pumpTotalOf(v) != null) brewDefaults.pumpTotal = String(pumpTotalOf(v)); }      // not typed: not set (0 pumps is an answer)
       else if (q.kind === 'vesselbox') { const o = vesselBoxClean(v); if (o) brewDefaults[q.id] = o; else delete brewDefaults[q.id]; }

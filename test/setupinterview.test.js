@@ -513,7 +513,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
     assert.equal(m.IOT_DIALOGS.at(-1).body.at(-1).img, 'help_pictures/Pump_Daisy_Chain.png'); }
   assert.deepEqual(ifc('knowiot'), ['automation', 'planKind', 'planPumps', 'planValves', 'brainKind', 'interfaceCount', 'buildAll']);
   assert.deepEqual(ifc('wired'), ['automation', 'brainKind', 'interfaceCount', 'buildAll']);
-  assert.equal(interfaceCountOf('3'), 3); assert.equal(interfaceCountOf('0'), null); assert.equal(interfaceCountOf('10'), null); assert.equal(interfaceCountOf(''), null);
+  assert.equal(interfaceCountOf('3'), 3); assert.equal(interfaceCountOf('0'), 0, 'zero to 9 (his 6.18 picture)'); assert.equal(interfaceCountOf('-1'), null); assert.equal(interfaceCountOf('10'), null); assert.equal(interfaceCountOf(''), null);
   const ic = SETUP_QUESTIONS.find(q => q.id === 'interfaceCount');
   assert.ok(answerError(ic, '12') && !answerError(ic, '2'));
   const out = setupSave({ ...startAnswers(ctx()), automation: 'wired', interfaceCount: '2' }, ctx(), undefined, new Set(['automation', 'interfaceCount']), true).brewDefaults;
@@ -1280,6 +1280,14 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.ok(!m.valvesNone({ ...a, v1SteamValve: 'none' }, 'v1').some(x => x.key === 'Steam'), 'None on a High IP: no warning');
   assert.equal(vp.steamRd({ steamIp: '2.0' }), true); assert.equal(vp.steamRd({ steamIp: '1.5' }), false);
   console.log('setup interview: Steam Slayer by IP size ok'); }
+// 6.18 How many Interfaces: zero to 9, with his words under the hint (OakBarn Brewery, 2026-12-04, his 6.18 picture)
+{ const m = await import('../public/setupinterview.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  const q = m.SETUP_QUESTIONS.find(x => x.id === 'interfaceCount');
+  assert.equal(m.askOf(q, {}), 'How many Interfaces (boards) do you have, or plan to have? Type a number from 0 to 9.');
+  assert.equal(q.under, m.INTERFACES_WORDS); assert.equal(m.INTERFACES_WORDS.length, 2); assert.match(m.INTERFACES_WORDS[0], /^YOU set the number and types of Interfaces you want from zero to 9\./);
+  assert.match(m.INTERFACES_WORDS[1], /You are in Control, not Skynet\.$/);
+  assert.match(src, /if \(q\.under\) body\.append\(\.\.\.q\.under\.map/);
+  console.log('setup interview: 6.18 How many Interfaces ok'); }
 // Hose or Pipe to connect to Manifold: a short one on the valve, its far end open (OakBarn Brewery, 2026-12-03, his 6.14 picture)
 { const m = await import('../public/setupinterview.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.equal(m.interviewPot({ automation: 'newiot', vesselCount: '1', vessel1Heat: 'gasburner', v1OutletValve: 'mball', v1OutletValveConn: 'pipe' }, 'v1').outletConn ?? 'pipe', 'pipe');
