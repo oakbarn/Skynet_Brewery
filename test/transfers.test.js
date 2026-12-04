@@ -195,5 +195,27 @@ eng.write('t_bad', '//t\ntransfer "Nowhere", 5\n');
 const errs = []; eng.on('error', e => errs.push(e));
 eng.start('t_bad', 'user');
 assert.ok(await until(() => eng.list().find(x => x.name === 't_bad')?.state !== 'running'));
+
+// 5) the sample's SPG_Calibrate (OakBarn Brewery, 2026-12-04: "SPG Steps in Order": tap water into each vessel, then vessel to vessel).
+// The rates start empty, so each first transfer runs the First fill; a brewer answers every pop-up as Skynet fills it in.
+for (const r of store.config.transfers) { r.regular = { hist: [] }; r.low = { hist: [] }; }
+const calText = fs.readFileSync(path.join(SAMPLES, 'three-vessel-one-pump', 'processes', 'SPG_Calibrate.txt'), 'utf8');
+assert.deepEqual(eng.check(calText).errors, [], 'SPG_Calibrate has no errors');
+eng.write('SPG_Calibrate', calText);
+const moved = [];
+const answer = setInterval(() => { for (const v of eng.valveAsks.values()) if (!v.done && v.process === 'SPG_Calibrate') {
+  if (v.widget || v.confirm) { try { eng.confirmValve(v.name); } catch { store.setProp(v.name, 'state', v.open, 'ui'); } continue; }
+  const ran = v.label.match(/the flow ran (\d+) s/);
+  if (ran) { moved.push(v.label.split(':')[0]); v.answer = Number(v.input.value) + Number(ran[1]) / 2; v.done = true; continue; }      // measured: 2 s for each liter
+  if (v.input?.keep) v.answer = Number(v.input.value); if (v.choices) v.answer = v.choices[0][1]; v.done = true; } }, 20);
+clock.setSpeed(1000);
+eng.start('SPG_Calibrate', 'user');
+const calEnd = await until(() => eng.list().find(x => x.name === 'SPG_Calibrate')?.state !== 'running', 60000);
+assert.ok(calEnd, 'SPG_Calibrate ends');
+clearInterval(answer); clock.setSpeed(1);
+for (const n of ['Tap Water to HLT', 'Tap Water to Mash tun', 'Tap Water to Boil kettle', 'HLT to Boil kettle', 'HLT to Mash tun', 'Mash tun to Boil kettle'])
+  assert.ok(moved.includes(n), `SPG_Calibrate moved ${n} (${moved})`);
+assert.ok(moved.indexOf('Tap Water to Boil kettle') < moved.indexOf('HLT to Boil kettle'), 'tap water first, then vessel to vessel');
+for (const n of ['Tap Water to HLT', 'HLT to Mash tun', 'Mash tun to Boil kettle']) assert.ok(row(n).regular.rate > 0, `${n} has a rate now`);
 console.log('transfers.test.js: ok');
 process.exit(0);
