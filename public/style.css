@@ -646,6 +646,9 @@ input[type=checkbox].swc:disabled { opacity: .5; cursor: default; }
 .hpPage h3 { font-size: 16px; margin: 18px 0 6px; }
 .hpPage a { color: var(--flow); }
 .hpPage img { max-width: 100%; height: auto; vertical-align: middle; }
+/* the Glossary's Manifold Symbols: each picture small, in its table row (2026-12-04) */
+.hpPage img[alt^="Symbol:"] { height: 44px; width: auto; max-width: 110px; }
+.hpPage img[alt^="Symbol:"][src*="Valves"]:not([src*="Quick_Disconnect"]):not([src*="Valve_Check"]):not([src*="Hose_Bib"]), .hpPage img[alt^="Symbol:"][src*="Pumps"] { height: 96px; max-width: 120px; }
 .hpPage pre { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; overflow-x: auto; }
 .hpPage code { background: var(--panel2); border-radius: 4px; padding: 0 3px; }
 .hpPage pre code { background: none; padding: 0; }

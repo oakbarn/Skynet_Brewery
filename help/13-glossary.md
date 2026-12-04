@@ -2,7 +2,7 @@
 
 Every special word in Skynet, from A to Z. Pick a letter to jump to it, or type the word in the Help **Search** box.
 
-[A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [G](#g) · [H](#h) · [I](#i) · [L](#l) · [M](#m) · [N](#n) · [O](#o) · [P](#p) · [Q](#q) · [R](#r) · [S](#s) · [T](#t) · [U](#u) · [V](#v) · [W](#w) · [🔌 Wiring words](#wiring-and-hardware-words)
+[A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [G](#g) · [H](#h) · [I](#i) · [L](#l) · [M](#m) · [N](#n) · [O](#o) · [P](#p) · [Q](#q) · [R](#r) · [S](#s) · [T](#t) · [U](#u) · [V](#v) · [W](#w) · [🔌 Wiring words](#wiring-and-hardware-words) · [🔧 Manifold Symbols](#manifold-symbols)
 
 ## A
 
@@ -172,7 +172,7 @@ Every special word in Skynet, from A to Z. Pick a letter to jump to it, or type 
 
 ## Q
 
-**Quick Disconnect (QD), QD hose**: a fitting on an IP where a hose is clicked on and off by hand, and the hose moved between them on Brew Day. See [Quick Disconnects and QD hoses](127-quick-disconnects-and-qd-hoses).
+**Quick Disconnect (QD), QD hose**: a fitting on an IP where a hose is clicked on and off by hand, and the hose moved between them on Brew Day. See [Quick Disconnects and QD hoses](127-quick-disconnects-and-qd-hoses) and its picture in [Manifold Symbols](#manifold-symbols).
 
 ## R
 
@@ -243,6 +243,34 @@ Every special word in Skynet, from A to Z. Pick a letter to jump to it, or type 
 ## W
 
 **Widget**: an item that lives only in the app, not tied to any board (pictures, labels, timers, IPs, fittings). Every step, with pictures: [Step by Step: Add a Widget](208-step-by-step-add-a-widget).
+
+## Manifold Symbols {#manifold-symbols}
+
+The pictures used on a Tab, the Build Tab and the Setup Interview for the parts of a manifold, and what each one means.
+
+| Symbol | Name | What it means |
+|---|---|---|
+| 🔴 | **Open IP (red dot)** | An IP (Initial Point) with nothing joined yet: a pipe, hose or fitting can join here. Seen in Edit layout and on the Build Tab. |
+| 🟢 | **Joined IP (green dot)** | An IP with a pipe or hose joined to it. |
+| ▬ grey | **Pipe** | A hard pipe, drawn grey and straight (level, upright or 45 degrees); it turns only at a fitting. |
+| 〰 white | **Hose** | A soft hose, drawn white; it can bend anywhere. |
+| ![Symbol: Quick Disconnect (QD)](Images/Skynet/Valves/Quick_Disconnect.svg) | **Quick Disconnect (QD)** | The red four point star with a grey middle: a hose end clicked on and off by hand. A Hose with Quick Disconnects is not joined to the Manifold. |
+| ![Symbol: Motorized Ball Valve](Images/Skynet/Valves/Motorized_TC15_Ball_Valve_Horizontal.svg) | **Motorized Ball Valve** | A valve Skynet opens and closes; the blue box is its motor. |
+| ![Symbol: Lightning bolt](Images/Skynet/On_Off/Overlay_Bolt.svg) | **Lightning bolt** | Drawn on a valve or pump that Skynet switches. |
+| ![Symbol: Manual Ball Valve](Images/Skynet/Valves/Valve_Manual_ClosedH.svg) | **Manual Ball Valve** | A valve you open and close by hand. |
+| ![Symbol: Manual Butterfly Valve](Images/Skynet/Valves/Valve_Manual_Butterfly_ClosedH.svg) | **Manual Butterfly Valve** | A butterfly valve you open and close by hand. |
+| ![Symbol: Check Valve](Images/Skynet/Valves/Valve_Check.svg) | **Check Valve** | Lets liquid flow one way only. |
+| ![Symbol: Gas Solenoid Valve](Images/Skynet/Valves/Valve_Gas_Solenoid_ClosedH.svg) | **Gas Solenoid Valve** | Opens and closes the gas to a burner. |
+| ![Symbol: Tap Water Valve (Hose Bib)](Images/Skynet/Valves/Tap_Water_Valve_Hose_Bib.svg) | **Tap Water Valve (Hose Bib)** | Where tap water comes into the brewery. |
+| ![Symbol: Elbow (90 degrees)](Images/Skynet/Other_Equipment/Skynet_TC15_Elbow_90.svg) | **Elbow (90 degrees)** | Turns a pipe a quarter turn. |
+| ![Symbol: Elbow (45 degrees)](Images/Skynet/Other_Equipment/Skynet_TC15_Elbow_45.svg) | **Elbow (45 degrees)** | Turns a pipe half that much. |
+| ![Symbol: Tee](Images/Skynet/Other_Equipment/Skynet_TC15_EqualTee.svg) | **Tee** | Joins three pipes: one in, two out, or two in, one out. |
+| ![Symbol: Tee with Temperature Probe](Images/Skynet/Other_Equipment/Skynet_TC15_Instrument_Tee_Probe_Branch.svg) | **Tee with Temperature Probe** | A tee holding a temperature probe in the flow. |
+| ![Symbol: End Cap](Images/Skynet/Other_Equipment/Skynet_TC15_EndCap.svg) | **End Cap** | Closes an IP or a pipe end. |
+| ![Symbol: Reducer](Images/Skynet/Other_Equipment/Skynet_TC2_1_Reducer_Concentric.svg) | **Reducer** | Joins a larger pipe to a smaller one. |
+| ![Symbol: Supply Manifold](Images/Skynet/Other_Equipment/Skynet_TC15_Supply_Manifold_2.svg) | **Supply Manifold** | One pipe feeding two or more valves. |
+| ![Symbol: Pump](Images/Skynet/Pumps/Pump_Riptide_SS_Center_Inlet.svg) | **Pump** | Moves liquid through the pipes and hoses. |
+| ⛔ | **Not on this vessel** | In the Setup Interview: a place the vessel does not have. |
 
 ## Wiring and hardware words
 

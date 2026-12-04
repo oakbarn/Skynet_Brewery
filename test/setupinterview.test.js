@@ -1261,6 +1261,12 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.ok(m.valveRowsOf(a, 'v1').every(r => !r.on), 'nothing on it');
   const pg = m.VALVE_PAGES.find(x => x.id === 'v1Valves'); assert.ok(pg.show(a), 'its Manual Valves page still shows');
   console.log('setup interview: 6.14 pot with no outlets ok'); }
+// the Glossary's Manifold Symbols, English and French (OakBarn Brewery, 2026-12-04: "WE need all those symbols in the Glossary under Manifold Symbols")
+{ const fs = await import('node:fs'), rd = p => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
+  for (const p of ['../help/13-glossary.md', '../help/fr/13-glossary.md']) { const g = rd(p);
+    assert.match(g, /\{#manifold-symbols\}/, p); assert.match(g, /!\[Symbol: Quick Disconnect \(QD\)\]\(Images\/Skynet\/Valves\/Quick_Disconnect\.svg\)/, p);
+    for (const m of g.matchAll(/!\[Symbol: [^\]]*\]\((Images\/Skynet\/[^)]+)\)/g)) assert.ok(fs.existsSync(new URL('../media/' + m[1], import.meta.url)), m[1]); }
+  console.log('glossary: Manifold Symbols ok'); }
 // Hose or Pipe to connect to Manifold: a short one on the valve, its far end open (OakBarn Brewery, 2026-12-03, his 6.14 picture)
 { const m = await import('../public/setupinterview.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.equal(m.interviewPot({ automation: 'newiot', vesselCount: '1', vessel1Heat: 'gasburner', v1OutletValve: 'mball', v1OutletValveConn: 'pipe' }, 'v1').outletConn ?? 'pipe', 'pipe');
