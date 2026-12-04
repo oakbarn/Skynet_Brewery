@@ -219,7 +219,7 @@ transfer "Tap Water to HLT", skn_rcp_Strike_Volume + skn_rcp_Sparge_Volume
 transfer "HLT to Mash tun", skn_rcp_Strike_Volume
 ```
 
-Skynet règle les vannes de cette ligne, minute l'écoulement (débit x volume), coupe tout, puis demande le Measured Volume (volume
+Skynet vous demande de confirmer les volumes From et To, règle les vannes de cette ligne, minute l'écoulement (débit x volume), coupe tout, puis demande le Measured Volume (volume
 mesuré). Le Current Volume de la cuve (`HLT_Vessel.currentVolume`, en litres) en est réglé, et le débit est gardé pour le prochain
 remplissage.
 

@@ -859,7 +859,18 @@ async function route(req, res) {
     const b = await jsonBody(req);
     const g = b.id ? (store.config.graphics ?? []).find(x => x?.id === b.id && x.kind === 'override') : null;
     const process = String(g ? g.process ?? '' : b.process ?? '').trim();
-    return ok(res, { process, processes: engine.override(me.name, process) });
+    const processes = engine.override(me.name, process);
+    // no Process is holding a flow (OakBarn Brewery, 2026-12-04: "need an Override button anytime there is a flow (open valve, wort going
+    // down the drain...)"; "Override for manual Pump or manual Tap Water Source"): a pump turned on by hand goes off and an open Tap Water
+    // valve closes, on the button's Tab (Rule 16.11)
+    const stopped = [];
+    if (!processes.length) for (const el of store.config.elements ?? []) {
+      if (el.type !== 'digitalOut' || !['pump', 'valve'].includes(el.subtype) || (g?.workspace && el.workspace !== g.workspace)) continue;
+      if (el.subtype === 'valve' && !el.tapwater) continue;
+      if (!store.getProp(el.name, 'state')) continue;
+      store.setProp(el.name, 'state', false, 'ui'); logger.clicked(el.name, 'state'); stopped.push(el.label || el.name);
+    }
+    return ok(res, { process, processes, stopped });
   }
   if (p === '/ui/hold' && m === 'POST') {
     const { name, down } = await jsonBody(req);

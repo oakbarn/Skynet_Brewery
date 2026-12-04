@@ -275,8 +275,8 @@ function renderValves(all = []) {
     h('div', { class: 'bar' }, a.tab && a.tab !== curWs()?.name ? h('button', { onclick: () => { d.close(); wsName = a.tab; setView('workspace'); renderTabs(); renderWs(); renderValves(S.valves); } }, `Go to ${a.tab}`) : '',
       h('span', { class: 'spacer' }), can('operator')
       ? h('button', { class: 'primary', onclick: guard(() => api('POST', '/ui/valve/confirm', { name: a.name })) }, '✔ Done: the hose is on')
-      : h('span', { class: 'muted' }, 'An operator or admin must press Done.'))) : a.ask ? h('div', { class: 'valveAsk' },
-    // ask "..." in a Process (the Brew Process): what to do, and Done when it is done
+      : h('span', { class: 'muted' }, 'An operator or admin must press Done.'))) : a.ask ? h('div', { class: a.good ? 'valveAsk askGood' : 'valveAsk' },
+    // ask "..." in a Process (the Brew Process): what to do, and Done when it is done; a.good: the blue "SPG is good" pop-up (Rule 16.15)
     (n => (setRich(n, a.label), n))(h('div', { class: 'valveDo', style: 'white-space: pre-line' })),
     // ask "text" Name (Rule 16.5): a box for the answer, filled with what Name holds now; Done puts it in Name
     // it is the gGlobal's own Set pop-up (the same title and box as a tap on a gGlobal Value Widget, Type Time), inside the ask
@@ -2019,7 +2019,9 @@ const tapMovesOn = ws => { try { const src = new Map(); return [...computeFlow(w
 // A valve its own Process opened that is open now counts as well (the Brain lists them), so the Water Override comes up as the valve opens
 // even where no tap water is drawn reaching it (a Hose Bib left closed in the drawing).
 const procOpened = p => (S?.scripts || []).some(x => x.state === 'running' && (!p || x.name === p) && (x.opened || []).some(n => isOn(n)));
-const ovrWaitsForWater = g => g?.showWhen === 'water' && !L().elements.some(e => e.tapwater && e.workspace === g.workspace && isOn(e.name)) && !procOpened(String(g.process ?? '').trim()) && !tapMovesOn(g.workspace);
+// A pump that is on, on that Tab, counts too (OakBarn Brewery, 2026-12-04: "Override for manual Pump or manual Tap Water Source"): with no
+// Process holding the flow, a press turns it off (and closes an open Tap Water valve there).
+const ovrWaitsForWater = g => g?.showWhen === 'water' && !L().elements.some(e => (e.tapwater || (e.type === 'digitalOut' && e.subtype === 'pump')) && e.workspace === g.workspace && isOn(e.name)) && !procOpened(String(g.process ?? '').trim()) && !tapMovesOn(g.workspace);
 // the Override buttons that wait for water, on this Tab, looked at again (a valve changed, or a Process opened or ended)
 function refreshWaterOverrides() { if (!S?.config) return; for (const g of L()?.graphics || []) if (g.kind === 'override' && g.showWhen === 'water' && g.workspace === wsName) { const on = $(`#ws .gfx[data-gid="${CSS.escape(g.id)}"]`); if (on) on.classList.toggle('vhidden', ovrWaitsForWater(g)); } }
 function fillOverride(n, g) {
@@ -2038,7 +2040,7 @@ function fillOverride(n, g) {
 const pressOverride = guard(async (body = {}) => {
   if (!can('operator')) throw new Error('Only an operator or an admin can press Override');
   const r = await api('POST', '/ui/override', body);
-  toast(r.processes?.length ? `Override: ${r.processes.join(', ')} ${r.processes.length === 1 ? 'moves' : 'move'} on` : r.process ? `Override: ${r.process} is not running` : 'Override: no Process is running');
+  toast(r.processes?.length ? `Override: ${r.processes.join(', ')} ${r.processes.length === 1 ? 'moves' : 'move'} on` : r.stopped?.length ? `Override: flow stopped (${r.stopped.join(', ')})` : r.process ? `Override: ${r.process} is not running` : 'Override: no Process is running');
 });
 // The Override pop-up (OakBarn Brewery, 2026-11-19, Rule 2.26): a Skynet Override button, on top, for each Process that asks for one
 // (show_Override in the Process) or that waits with no Override button set to it (by itself, after 3 seconds in a wait or sleep

@@ -6327,18 +6327,29 @@ with their SPG Rate (seconds per gallon)").
   for Done), **starts the time** when the last one is on (a motorized valve opens or the pump starts; a Manual valve: at its Done),
   runs **rate x volume** (an Override stops it early), turns it all off (pumps first), then asks the **Measured Volume** (in the
   Units). That becomes the To Vessel's **Current Volume**, and the From Vessel loses the same amount.
-- **The rate learns** (OakBarn Brewery, 2026-11-20: "Standard deviation"; "Keep two datapoints less than 3 gal and greater than 3",
-  then 12 L): each fill's real rate (seconds run / volume moved) goes in its column's history. Under 3 in the history: one pop-up asks
-  whether to save it. Then: inside **2 standard deviations** (never narrower than 2% of the average) it is kept without asking and the
-  saved rate is the average; outside, one pop-up asks (Save the new rate / Keep the saved rate).
+- **The rate learns** (OakBarn Brewery, 2026-12-04: "SPG should have a precision of 5. If > .049 then offer to update but leave to
+  user if so"; "If less than .04 Blue PopUp that SPG was good"; was 2 standard deviations, 2026-11-20): each fill's real rate (seconds
+  run / volume moved) goes in its column's history. The first is saved as the starting rate. After that it is compared with the saved
+  rate, 5 decimals, in the shown unit: off by 0.049 or less, a blue pop-up says the SPG (SPL) is good and the saved rate stays; off by
+  more, one pop-up offers Save the new rate / Keep the saved rate, and the user decides.
 - **No rate yet:** the first fill is a **1 minute calibration**, or **30 seconds** into a vessel of 5 gal or less (OakBarn Brewery,
   2026-12-04: "If the vessel is small (5 gal or less) a 2 minute fill might overfill it. So I would say start with a minute for a Vessel
   > 5 g."; "I may change the initial test fill time"; was 2 minutes). Both times are boxes under **First fill** on the Transfer
   Profile, kept with the Schema. Then the rest of the volume at the rate just learned.
-- **Each rate is also a gGlobal** (OakBarn Brewery, 2026-12-04, decision card "Also copy each rate to a gGlobal"): row *Tap Water to
-  HLT* has `gblV_SPL_Tap_Water_to_HLT_Low` and `..._Regular`, Value gGlobals in **seconds per liter** (Rule 2.59), 0 = no rate yet. Made
-  when the Transfer Profile is saved or a fill learns a rate, and set to the row's rate each time. A Process may set one; the next
-  transfer of that row takes it as the saved rate. The history and valves stay only in the Transfer Profile.
+- **Volumes confirmed first** (OakBarn Brewery, 2026-12-04: "1. Confirm from Volume (n/a on tap water supply as it is 9999999 gallons)
+  of the From Vessel. It should be zero or volume from the last transfer, but user check."; "2. Check Volume of the to Vessel."):
+  before the manifold is set, one pop-up for the From Vessel (none for Tap Water), then one for the To Vessel, each with its Current
+  Volume in a box; Done keeps what is typed as its Current Volume.
+- **Override with no Process** (OakBarn Brewery, 2026-12-04: "need an Override button anytime there is a flow (open valve, wort going
+  down the drain...)"; "Override for manual Pump or manual Tap Water Source. Yes for override"): an Override button set to show while
+  water flows (Rule 16.11) also shows while a pump on its Tab is on; pressed when no Process is moving on, it turns off the pumps and
+  closes the open Tap Water valves on its Tab.
+- **Each rate is also a gGlobal** (OakBarn Brewery, 2026-12-04, decision card "Also copy each rate to a gGlobal"; "the name will be
+  unique but meaningful. gblV_SPG_FromVessel_to_ToVessel"; "gblV_Mash~Tun_to_Brew~Kettle"): the path's From and To labels, ~ for a
+  space, then _Low or _Regular: `gblV_SPG_Mash~tun_to_Boil~kettle_Regular` (a second row with the same From and To adds _2). Value
+  gGlobals in **seconds per gallon**, 5 decimals, 0 = no rate yet (an exception to Rule 2.59, decision card 2026-12-04). Made when the
+  Transfer Profile is saved or a fill learns a rate, and set to the row's rate each time. A Process may set one; the next transfer of
+  that row takes it as the saved rate. The history and valves stay only in the Transfer Profile.
 - **Current Volume** (OakBarn Brewery, 2026-11-20: ".capacity and .currentVolume kept as liters but screen display as US or Metric"):
   what is in a Vessel now, `HLT_Vessel.currentVolume` in a Process (litres; read and set), shown in the Units in a message and typed
   on the Transfer Profile. The rename of the Vessel's size `volume` to `.capacity` is not in this change.
@@ -8974,5 +8985,5 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-03: Rule 2.75 (OakBarn Brewery, his 6.14 picture: "Do all the Manual Valves on a Vessel on One Dialog. If a IP is not added earlier, it gets the Do Not Enter. If None is selected Pop up the Red Dialog warning"): one Manual Valves page per vessel, a row each for Outlet, Tangential Inlet, Sparge Return and Steam Slayer (valve drop down + Connection to Manifold); a place the vessel does not have shows ⛔; None shows the red warning on the page (one warning, his words); the picture shows every connection with its red dashed line to the Sample Manifold. Still one answer with the vessel's box (last set wins). The Steam Slayer's valve is kept, not built yet
 - 2026-12-03: Vessel box 3. Outlet (OakBarn Brewery, his Outlet picture: "Add Center Mid Low"): Center Mid Low added after Center Low, the outlet a quarter of the way up at the center (the Front Mid Low Center place); a Drain ticked at Front Mid Low Center is this Outlet. Help 166.
 - 2026-12-03: Setup Interview vessel as Built picture (OakBarn Brewery, his 4.14 picture: the Sparge Return drawn wrong at the upper right): the Sparge Return's Tee with Temperature Probe and its Inlet Shutoff are drawn outside the vessel, from its wall out, never inside it.
-- 2026-12-03: Rule 16.15 added (OakBarn Brewery, 2026-11-20, 2026-12-03 and 2026-12-04: First fill 1 minute or 30 s, each rate also a gblV_SPL_ gGlobal): the Transfer Profile on ☰ Menu > Default settings, kept with the Schema; `transfer "Name", liters` sets the manifold, times rate x volume from when the flow starts, asks the Measured Volume and learns the Low / Regular rate (2 SD); Vessel `.currentVolume`. Help 250, 22, 155.
+- 2026-12-03: Rule 16.15 added (OakBarn Brewery, 2026-11-20, 2026-12-03 and 2026-12-04: First fill 1 minute or 30 s, each rate also a gblV_SPG_ gGlobal, off by more than 0.049 offers a new rate): the Transfer Profile on ☰ Menu > Default settings, kept with the Schema; `transfer "Name", liters` sets the manifold, times rate x volume from when the flow starts, asks the Measured Volume and learns the Low / Regular rate (2 SD); Vessel `.currentVolume`. Help 250, 22, 155.
 - 2026-12-03: Added Rule 17.25 Maximum Brew Length (OakBarn Brewery, thread "Check all grain brew day on 3 Vessel": "Add a field in the Equipment Profile for the Maximum Beer Length and give the warnings based on that"; "autoset of the Equipment Profile based on the brew length"): a field on every Equipment Profile and Tab, one Done warning when the Brew Day starts, and Brew on set to the smallest Tab it fits. Rule 17.13 Brew on start changed to match.

@@ -32,13 +32,15 @@ prêtes.
 
 Le volume est en **litres** dans un Process (une valeur de Recette l'est déjà). Skynet alors :
 
-1. Ferme les vannes de **Close first**.
-2. Allume la liste **Turn on** dans l'ordre. Une vanne manuelle ouvre une fenêtre et attend Done.
-3. **Démarre le temps** quand la dernière est allumée : une vanne motorisée s'ouvre ou la pompe démarre. Avec une vanne manuelle en
+1. Vous demande de confirmer ce qu'il y a dans la cuve **From** maintenant (pas pour Tap Water), puis dans la cuve **To**. Chaque case
+   commence avec son Current Volume (0, ou ce que le dernier transfert a laissé). Vérifiez, corrigez si c'est faux, et appuyez sur Done.
+2. Ferme les vannes de **Close first**.
+3. Allume la liste **Turn on** dans l'ordre. Une vanne manuelle ouvre une fenêtre et attend Done.
+4. **Démarre le temps** quand la dernière est allumée : une vanne motorisée s'ouvre ou la pompe démarre. Avec une vanne manuelle en
    dernier, le temps démarre quand vous appuyez sur son Done.
-4. Fait couler pendant débit x volume. Un **Override** l'arrête plus tôt.
-5. Coupe tout : la pompe d'abord, puis les vannes.
-6. Demande le **Measured Volume** (volume mesuré). Mesurez ce qu'il y a dans la cuve et tapez-le. Il devient le **Current Volume**
+5. Fait couler pendant débit x volume. Un **Override** l'arrête plus tôt.
+6. Coupe tout : la pompe d'abord, puis les vannes.
+7. Demande le **Measured Volume** (volume mesuré). Mesurez ce qu'il y a dans la cuve et tapez-le. Il devient le **Current Volume**
    de la cuve. Une cuve d'où le liquide vient perd la même quantité.
 
 ## Le débit apprend {#the-rate-learns}
@@ -46,21 +48,27 @@ Le volume est en **litres** dans un Process (une valeur de Recette l'est déjà)
 Après chaque remplissage, Skynet calcule le vrai débit : secondes écoulées / volume déplacé. Il garde les 20 plus récents pour
 chaque colonne.
 
-- Les 3 premiers : il demande **Save the new rate?** (garder le nouveau débit ?) à chaque fois.
-- Ensuite : un débit proche des autres est gardé sans demander, et le débit enregistré devient leur moyenne.
-- Un débit en dehors de **2 écarts types** des autres demande une fois. Choisissez **Keep the saved rate** (garder le débit
-  enregistré) si le remplissage s'est mal passé (un tuyau a glissé, le robinet était à moitié ouvert).
+- Le premier est gardé comme débit de départ.
+- Ensuite, il est comparé au débit enregistré (5 décimales). Écart de **0,049** ou moins : une fenêtre bleue dit que le **SPG est
+  bon** (SPL en Métrique) et le débit enregistré reste.
+- Écart de plus de 0,049 : il demande **Save the new rate?** (garder le nouveau débit ?). C'est vous qui décidez. Choisissez
+  **Keep the saved rate** (garder le débit enregistré) si le remplissage s'est mal passé (un tuyau a glissé, le robinet était à moitié
+  ouvert).
 
 **Pas encore de débit ?** Le premier remplissage est un **étalonnage de 1 minute** (30 secondes dans une cuve de 5 gallons ou moins,
 pour ne pas la faire déborder). Changez ces deux durées dans **First fill** du Profil de transfert. Skynet le fait couler, demande le
 Measured Volume, garde le débit, puis remplit le reste à ce débit.
 
-**Chaque débit est aussi un gGlobal.** La ligne *Tap Water to HLT* a `gblV_SPL_Tap_Water_to_HLT_Low` et
-`gblV_SPL_Tap_Water_to_HLT_Regular`. Ils gardent des **secondes par litre** (Skynet garde toutes les données en métrique ; secondes par
-gallon = secondes par litre x 3,785), et 0 veut dire pas encore de débit. Un Process peut en lire un, ou le régler, et le transfert
-suivant utilise le nouveau débit :
+**Chaque débit est aussi un gGlobal**, nommé d'après son From et son To, avec ~ pour un espace. Le chemin du Mash tun vers le Boil
+kettle a `gblV_SPG_Mash~tun_to_Boil~kettle_Low` et `gblV_SPG_Mash~tun_to_Boil~kettle_Regular`. Ils gardent des **secondes par
+gallon**, avec 5 décimales, et 0 veut dire pas encore de débit. Un Process peut en lire un, ou le régler, et le transfert suivant
+utilise le nouveau débit :
 
-    gblV_SPL_Tap_Water_to_HLT_Regular = 2.6
+    gblV_SPG_Mash~tun_to_Boil~kettle_Regular = 9.84
+
+**Un débit allumé à la main ?** Le bouton Override réglé pour se montrer pendant que l'eau coule se montre aussi pendant qu'une
+pompe de son Tab est allumée. Sans Process qui minute un débit, appuyer dessus éteint les pompes et ferme les vannes Tap Water ouvertes
+de ce Tab.
 
 **Astuce :** un régulateur de pression d'eau avant les vannes garde l'eau du robinet à la même pression, donc le débit reste le même.
 

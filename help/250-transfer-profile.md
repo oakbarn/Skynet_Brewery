@@ -29,33 +29,39 @@ Then pick the valves and pumps of each one. The **Three vessels, one pump** samp
 
 The volume is in **liters** in a Process (a Recipe value already is). Skynet then:
 
-1. Closes the **Close first** valves.
-2. Turns on the **Turn on** list in order. A Manual valve pops up and waits for Done.
-3. **Starts the time** when the last one is on: a motorized valve opens or the pump starts. With a Manual valve last, the time
+1. Asks you to confirm what is in the **From** vessel now (not for Tap Water), then in the **To** vessel. Each box starts with its
+   Current Volume (0, or what the last transfer left). Check it, change it if it is wrong, and press Done.
+2. Closes the **Close first** valves.
+3. Turns on the **Turn on** list in order. A Manual valve pops up and waits for Done.
+4. **Starts the time** when the last one is on: a motorized valve opens or the pump starts. With a Manual valve last, the time
    starts when you press its Done.
-4. Runs for rate x volume. An **Override** stops it early.
-5. Turns everything off: the pump first, then the valves.
-6. Asks the **Measured Volume**. Measure what is in the vessel and type it. It becomes the vessel's **Current Volume**. A vessel it
+5. Runs for rate x volume. An **Override** stops it early.
+6. Turns everything off: the pump first, then the valves.
+7. Asks the **Measured Volume**. Measure what is in the vessel and type it. It becomes the vessel's **Current Volume**. A vessel it
    came from loses the same amount.
 
 ## The rate learns
 
 After each fill, Skynet works out the real rate: seconds run / volume moved. It keeps the newest 20 for each column.
 
-- The first 3: it asks **Save the new rate?** each time.
-- After that: a rate close to the others is kept without asking, and the saved rate becomes their average.
-- A rate outside **2 standard deviations** of the others asks once. **Keep the saved rate** if the fill went wrong (a hose
+- The first one is saved as the starting rate.
+- After that, it is compared with the saved rate (5 decimals). Off by **0.049** or less: a blue pop-up says the **SPG is good**
+  (SPL with Metric) and the saved rate stays.
+- Off by more than 0.049: it asks **Save the new rate?** You decide. **Keep the saved rate** if the fill went wrong (a hose
   slipped, the tap was half open).
 
 **No rate yet?** The first fill is a **1 minute calibration** (30 seconds into a vessel of 5 gallons or less, so it does not overfill).
 Change both times in **First fill** on the Transfer Profile. Skynet runs it, asks the Measured Volume, saves the rate,
 then fills the rest at that rate.
 
-**Each rate is also a gGlobal.** The row *Tap Water to HLT* has `gblV_SPL_Tap_Water_to_HLT_Low` and
-`gblV_SPL_Tap_Water_to_HLT_Regular`. They hold **seconds per liter** (Skynet keeps all data metric; seconds per gallon = seconds per liter
-x 3.785), and 0 means no rate yet. A Process can read one, or set it, and the next transfer uses the new rate:
+**Each rate is also a gGlobal**, named from its From and To, with ~ for a space. The path from the Mash tun to the Boil kettle has
+`gblV_SPG_Mash~tun_to_Boil~kettle_Low` and `gblV_SPG_Mash~tun_to_Boil~kettle_Regular`. They hold **seconds per gallon**, with 5
+decimals, and 0 means no rate yet. A Process can read one, or set it, and the next transfer uses the new rate:
 
-    gblV_SPL_Tap_Water_to_HLT_Regular = 2.6
+    gblV_SPG_Mash~tun_to_Boil~kettle_Regular = 9.84
+
+**Flow turned on by hand?** The Override button set to show while water flows also shows while a pump on its Tab is on. With no
+Process timing a flow, pressing it turns off the pumps and closes the open Tap Water valves on that Tab.
 
 **Tip:** a water pressure regulator before the valves keeps tap water at the same pressure, so the rate stays the same.
 

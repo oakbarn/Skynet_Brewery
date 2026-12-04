@@ -1,6 +1,6 @@
 // The Transfer Profile (OakBarn Brewery, 2026-11-20 and 2026-12-03, Rule 16.15): node --no-warnings test/transfers.test.js
 // transfer "row", litres sets the manifold, times rate x litres from when the flow starts, turns it all off, asks the Measured Volume
-// (that becomes the Vessel's Current Volume) and learns the rate (Low under 12 L, Regular 12 L and over, 2 SD check).
+// (that becomes the Vessel's Current Volume) and learns the rate (Low under 12 L, Regular 12 L and over, off by more than 0.049 asks).
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
@@ -15,13 +15,17 @@ const SAMPLES = path.join(ROOT, 'samples', 'configs');
 
 // ---- lib/transfers.js ----
 assert.equal(T.column(11.9), 'low'); assert.equal(T.column(12), 'regular');
-assert.equal(T.rateShown(10, 'US'), 37.85, 's/L shown as s/gal with US'); assert.equal(T.rateShown(10, 'Metric'), 10);
+assert.equal(T.rateShown(10, 'US'), 37.85412, 's/L shown as s/gal with US'); assert.equal(T.rateShown(10, 'Metric'), 10);
 assert.ok(Math.abs(T.rateStored(37.85, 'US') - 10) < 0.01); assert.equal(T.rateStored('', 'US'), null);
 assert.equal(T.volShown(37.854, 'US'), 10); assert.ok(Math.abs(T.volStored(10, 'US') - 37.854) < 0.01);
-assert.deepEqual(T.judge([], 5).ask, true, 'no history: ask'); assert.equal(T.judge([5, 5.1], 5).ask, true, 'under 3: always ask');
-assert.equal(T.judge([5, 5.2, 4.9, 5.1], 5.05).ask, false, 'inside 2 SD: no question');
-assert.equal(T.judge([5, 5.2, 4.9, 5.1], 7).ask, true, 'outside 2 SD: ask');
-{ const r = T.cleanRow({ name: 'x', to: 'A' }); T.learn(r, 'low', 4, true); T.learn(r, 'low', 6, 'mean'); assert.deepEqual(r.low, { hist: [4, 6], rate: 5 }); T.learn(r, 'low', 9, false); assert.equal(r.low.hist.length, 2, 'No keeps nothing'); }
+// off by more than 0.049 s/gal (s/L with Metric) asks; closer is good (OakBarn Brewery, 2026-12-04)
+assert.equal(T.judge([], 5, null).first, true, 'no saved rate: the first one');
+const sl = g => g / T.L_PER_GAL;
+assert.equal(T.judge([1], sl(6.04), sl(6)).ask, false, '0.04 s/gal off: good');
+assert.equal(T.judge([1], sl(6.05), sl(6)).ask, true, '0.05 s/gal off: offered');
+assert.equal(T.judge([1], 1.06, 1, 'Metric').ask, true, 'Metric: 0.06 s/L off: offered');
+assert.equal(T.rateShown(sl(6.123456), 'US'), 6.12346, '5 decimals');
+{ const r = T.cleanRow({ name: 'x', to: 'A' }); T.learn(r, 'low', 4, true); T.learn(r, 'low', 6, 'keep'); assert.deepEqual(r.low, { hist: [4, 6], rate: 4 }, 'good: the saved rate stays'); T.learn(r, 'low', 9, false); assert.equal(r.low.hist.length, 2, 'Keep the saved rate keeps nothing'); T.learn(r, 'low', 5, true); assert.equal(r.low.rate, 5); }
 assert.equal(T.findRow([{ name: 'Tap Water to HLT' }], 'tap_water~to  hlt')?.name, 'Tap Water to HLT', 'any capitals, ~ or _');
 {
   const rows = T.suggestRows([{ name: 'HLT_Vessel', label: 'HLT' }, { name: 'MLT_Vessel', label: 'Mash tun' }], [{ name: 'Mine', from: 'Tap Water', to: 'HLT_Vessel', open: ['a'] }]);
@@ -61,6 +65,8 @@ assert.equal(store.config.transfers?.length, 7, 'the sample loads its Transfer P
 const until = async (f, ms = 15000) => { for (let i = 0; i < ms / 25 && !f(); i++) await new Promise(r => setTimeout(r, 25)); return f(); };
 const on = n => !!store.getProp(n, 'state');
 const asked = p => eng.valveList().find(a => a.ask && a.process === p);
+// 1. and 2. the From and To volumes are confirmed first (OakBarn Brewery, 2026-12-04); Tap Water is not asked
+const passVols = async (p, words) => { for (const w of words) { const a = await until(() => asked(p)?.label?.includes(`(${w}), then press Done`) && asked(p)); assert.ok(a, `${p}: the ${w} volume is confirmed first`); eng.confirmValve(a.name, a.input.value); await until(() => !asked(p)?.label?.includes(`(${w}), then press Done`)); } };
 const row = n => store.config.transfers.find(r => r.name === n);
 const vessel = n => store.config.graphics.find(g => g.name === n);
 const HLTOUT = 'BM_24_DO@Valve_E_HLT~out_BH', TOMLT = 'BM_27_DO@Valve_E_To~mash~tun_BH', PUMP = 'BM_22_DO@Pump_Pump_BH', TOHLT = 'BM_34_DO@Valve_E_To~HLT_BH', MAN = 'BM_33_DO@Valve_E_Manifold~Valve_WA';
@@ -73,6 +79,7 @@ store.setProp(TOHLT, 'state', true, 'script');
 const MVHLT = 'wgt_MV_HLT~out_BH';
 assert.equal(row('HLT to Mash tun').open[0], MVHLT, 'the sample opens the HLT\'s Manual outlet valve first');
 eng.start('t_strike', 'user');
+await passVols('t_strike', ['From', 'To']);
 assert.ok(await until(() => eng.valveList().some(a => (a.widget || a.confirm) && a.name === MVHLT)), 'a Manual valve: opened by hand, the Process waits');
 assert.ok(!on(PUMP), 'no flow yet: the time starts after the Manual valve');
 eng.confirmValve(MVHLT);                              // Done pressed once it is open by hand
@@ -87,26 +94,43 @@ assert.ok(on(MVHLT), 'the Manual outlet valve stays open: the pump and motorized
 assert.match(a.label, /HLT to Mash tun: the flow ran 3 s\. Measure the volume in Mash tun and type it \(gal\)\./);
 assert.equal(a.input.value, '7.93', 'filled with what it should hold now, in gallons');
 assert.throws(() => eng.confirmValve(a.name, ''), /Type the answer first/);
-eng.confirmValve(a.name, '7.93');            // about 30 L: inside 2 SD, no question
+eng.confirmValve(a.name, '7.93');            // about 30 L: close to the saved rate
+a = await until(() => asked('t_strike')?.good && asked('t_strike'));
+assert.match(a.label, /The SPG is good\./, 'the blue pop-up'); eng.confirmValve(a.name);
 assert.ok(await until(() => eng.list().find(x => x.name === 't_strike')?.state !== 'running'), 'the Process goes on');
 assert.ok(Math.abs(vessel('MLT_Vessel').currentVolume - 30.02) < 0.05, 'the Measured Volume is the Mash tun\'s Current Volume (litres)');
 assert.ok(Math.abs(vessel('HLT_Vessel').currentVolume - 9.98) < 0.05, 'the HLT lost what moved');
 assert.equal(row('HLT to Mash tun').regular.hist.length, 4, 'the rate is kept in the history');
-// each rate is also a gGlobal, seconds per liter (OakBarn Brewery, 2026-12-04; Rule 2.59)
-const GR = 'gblV_SPL_HLT_to_Mash_tun_Regular';
-assert.equal(T.rateGlobalName('HLT to Mash tun', 'regular'), GR); assert.equal(T.rateGlobalName('Tap Water to HLT', 'low'), 'gblV_SPL_Tap_Water_to_HLT_Low');
-assert.equal(store.get(GR)?.type, 'gGlobal', 'the rate gGlobal is made'); assert.ok(Math.abs(store.getProp(GR, 'value') - row('HLT to Mash tun').regular.rate) < 1e-3, 'it holds the saved rate');
-assert.equal(store.getProp('gblV_SPL_HLT_to_Mash_tun_Low', 'value'), 0, 'no Low rate yet: 0');
+// each rate is also a gGlobal, seconds per gallon (OakBarn Brewery, 2026-12-04: "gblV_SPG_FromVessel_to_ToVessel")
+const GR = 'gblV_SPG_Hot~liquor~tank_to_Mash~tun_Regular';
+assert.equal(T.rateGlobalName('Mash Tun', 'Brew Kettle', 'regular'), 'gblV_SPG_Mash~Tun_to_Brew~Kettle_Regular'); assert.equal(T.rateGlobalName('Tap Water', 'HLT', 'low'), 'gblV_SPG_Tap~Water_to_HLT_Low');
+assert.equal(T.rateGlobalName('A', 'B', 'low', 2), 'gblV_SPG_A_to_B_2_Low', 'a second row with the same From and To');
+assert.equal(store.get(GR)?.type, 'gGlobal', 'the rate gGlobal is made'); assert.equal(store.getProp(GR, 'value'), T.spgOf(row('HLT to Mash tun').regular.rate), 'it holds the saved rate in s/gal');
+assert.equal(store.getProp('gblV_SPG_Hot~liquor~tank_to_Mash~tun_Low', 'value'), 0, 'no Low rate yet: 0');
 
 // 1a) a Process sets the gGlobal: the next transfer uses it and the row follows
-store.setProp(GR, 'value', 0.2, 'script');
+store.setProp(GR, 'value', T.spgOf(0.2), 'script');
 eng.write('t_set', '//t\ntransfer "HLT to Mash tun", 1\n'); eng.start('t_set', 'user');
-assert.ok(await until(() => Math.abs((row('HLT to Mash tun').regular.rate ?? 0) - 0.2) < 1e-6 || Math.abs((row('HLT to Mash tun').low.rate ?? 0)) > 0), 'started');
-assert.equal(row('HLT to Mash tun').regular.rate, 0.2, 'the row took the rate a Process set');
+await passVols('t_set', ['From', 'To']);
+assert.ok(await until(() => Math.abs((row('HLT to Mash tun').regular.rate ?? 0) - 0.2) < 1e-5), 'started');
+assert.ok(Math.abs(row('HLT to Mash tun').regular.rate - 0.2) < 1e-5, 'the row took the rate a Process set');
 eng.stop('t_set'); await until(() => eng.list().find(x => x.name === 't_set')?.state !== 'running');
-row('HLT to Mash tun').regular.rate = 0.1; store.setProp(GR, 'value', 0.1, 'script');
+row('HLT to Mash tun').regular.rate = 0.1; store.setProp(GR, 'value', T.spgOf(0.1), 'script');
+// 1c) off by more than 0.049 s/gal: offered, the user decides
+vessel('HLT_Vessel').currentVolume = 40; vessel('MLT_Vessel').currentVolume = 0;
+eng.start('t_strike', 'user');
+await passVols('t_strike', ['From', 'To']);
+a = await until(() => asked('t_strike')?.label?.includes('the flow ran') && asked('t_strike'));
+eng.confirmValve(a.name, '6');               // 22.7 L in 3 s: about 0.5 s/gal against 0.379
+a = await until(() => asked('t_strike')?.choices && asked('t_strike'));
+assert.match(a.label, /the saved rate is 0\.37854 s\/gal \(off by 0\.1\d+\)\. Save the new rate\?/);
+assert.notEqual(eng.pressDone(), '', 'a choice is left for a person (voice Done does not answer it)');
+eng.confirmValve(a.name, 'no');
+assert.ok(await until(() => eng.list().find(x => x.name === 't_strike')?.state !== 'running'));
+assert.equal(row('HLT to Mash tun').regular.rate, 0.1, 'Keep the saved rate');
 // 1b) Stop while it flows: the pump and the motorized valves go off
 eng.start('t_strike', 'user');
+await passVols('t_strike', ['From', 'To']);
 assert.ok(await until(() => on(PUMP)), 'flowing again');
 eng.stop('t_strike');
 assert.ok(await until(() => !on(PUMP) && !on(HLTOUT) && !on(TOMLT)), 'Stop turns the chain off');
@@ -118,25 +142,25 @@ clock.setSpeed(100);
 vessel('HLT_Vessel').currentVolume = 0;
 eng.write('t_fill', '//t\ntransfer "Tap Water to HLT", 50\n');
 eng.start('t_fill', 'user');
+await passVols('t_fill', ['To']);
 assert.ok(await until(() => on(MAN) && on(TOHLT)), 'the manifold is set and the supply valve opens');
 a = await until(() => asked('t_fill'));
 assert.match(a.label, /the flow ran (59|6\d) s/, 'a 60 s calibration');
 assert.ok(!on(MAN), 'the supply valve closes');
 eng.confirmValve(a.name, '10');             // 10 gal in 60 s = 6 s/gal
-a = await until(() => asked('t_fill')?.choices && asked('t_fill'));
-assert.match(a.label, /this fill ran at 6(\.\d+)? s\/gal\. It is the first one measured\. Save the new rate\?/);
-assert.notEqual(eng.pressDone(), '', 'a choice is left for a person (voice Done does not answer it)'); assert.ok(asked('t_fill')?.choices);
-eng.confirmValve(a.name, 'yes');
+a = await until(() => asked('t_fill')?.good && asked('t_fill'));
+assert.match(a.label, /this fill ran at 6(\.\d+)? s\/gal\. It is the first one measured, so it is saved as the starting rate\./);
+eng.confirmValve(a.name);
 assert.ok(await until(() => Math.abs(T.rateShown(row('Tap Water to HLT').regular.rate, 'US') - 6) < 0.3), 'the Regular rate is saved');
 assert.ok(await until(() => on(MAN)), 'the rest (about 3.2 gal) runs at the new rate');
-a = await until(() => asked('t_fill') && !asked('t_fill').choices && asked('t_fill'));
+a = await until(() => asked('t_fill')?.label?.includes('the flow ran') && asked('t_fill'));
 assert.ok(!on(MAN), 'off again');
 assert.equal(a.input.value, '13.21', 'it should hold 50 L now');
 eng.confirmValve(a.name, '13.2');
-a = await until(() => asked('t_fill')?.choices && asked('t_fill'));      // 12.1 L moved: the 2nd Regular rate, under 3 so asked
-assert.ok(a, 'asked about the 2nd rate'); eng.confirmValve(a.name, 'no');
-assert.ok(await until(() => !asked('t_fill')));
-assert.equal(row('Tap Water to HLT').regular.hist.length, 1, 'No keeps nothing');
+a = await until(() => (asked('t_fill')?.choices || asked('t_fill')?.good) && asked('t_fill'));      // 12.1 L moved: the 2nd Regular rate
+assert.ok(a, 'the 2nd rate is checked');
+if (a.choices) { eng.confirmValve(a.name, 'no'); assert.ok(await until(() => !asked('t_fill'))); assert.equal(row('Tap Water to HLT').regular.hist.length, 1, 'Keep the saved rate keeps nothing'); }
+else { eng.confirmValve(a.name); assert.ok(await until(() => !asked('t_fill'))); assert.equal(row('Tap Water to HLT').regular.hist.length, 2, 'good: kept in the history'); }
 assert.ok(await until(() => eng.list().find(x => x.name === 't_fill')?.state !== 'running'), 'done');
 assert.ok(Math.abs(vessel('HLT_Vessel').currentVolume - T.volStored(13.2, 'US')) < 0.01, 'the HLT holds what was measured');
 clock.setSpeed(1);

@@ -28,7 +28,7 @@ export function sd(a) { if (a.length < 2) return 0; const m = mean(a); return Ma
 const round = (v, d = 2) => Math.round(v * 10 ** d) / 10 ** d;
 
 // a rate in the Units and back: s/L inside, s/gal shown with US (s/gal = s/L x 3.785)
-export const rateShown = (sPerL, units) => (pos(sPerL) === null ? '' : round(units === 'Metric' ? sPerL : sPerL * L_PER_GAL));
+export const rateShown = (sPerL, units) => (pos(sPerL) === null ? '' : round(units === 'Metric' ? sPerL : sPerL * L_PER_GAL, 5));      // 5 decimals (OakBarn Brewery, 2026-12-04)
 export const rateStored = (shown, units) => { const n = pos(shown); return n === null ? null : units === 'Metric' ? n : n / L_PER_GAL; };
 export const rateUnit = units => (units === 'Metric' ? 's/L' : 's/gal');
 export const volShown = (litres, units) => round(units === 'Metric' ? litres : litres / L_PER_GAL);
@@ -58,19 +58,24 @@ export const rateFor = (row, litres) => pos(row?.[column(litres)]?.rate);
 
 // After a fill: is the new rate worth asking about? Under 3 rates in the history: always ask. Then only when it is outside
 // 2 standard deviations of the history (Fritz OK, 2026-11-20). Returns { ask, mean, sd, n }.
-export function judge(hist, rate) {
-  const h = (hist ?? []).filter(x => Number.isFinite(x)), n = h.length, m = mean(h), s = sd(h);
-  if (n < 3) return { ask: true, mean: m, sd: s, n };
-  // the band is never narrower than 2% of the average, so rates that happened to match exactly do not ask about every small change
-  return { ask: Math.abs(rate - m) > Math.max(2 * s, 0.02 * m), mean: m, sd: s, n };
+// a measured rate against the saved one (OakBarn Brewery, 2026-12-04: "SPG should have a precision of 5. If > .049 then offer to update but
+// leave to user if so"; was 2 standard deviations): off by more than 0.049 in the shown unit (s/gal with US, s/L with Metric), or no
+// rate saved yet, asks (Save the new rate / Keep the saved rate); closer is good (the blue "SPG is good" pop-up) and the saved rate stays.
+export const RATE_TOL = 0.049;
+export const RATE_DEC = 5;
+export function judge(hist, rate, saved, units = 'US') {
+  const n = (hist ?? []).filter(x => Number.isFinite(x)).length, k = units === 'Metric' ? 1 : L_PER_GAL;
+  if (!(Number(saved) > 0)) return { ask: true, first: true, n, diff: null };
+  const diff = round(Math.abs(rate - Number(saved)) * k, RATE_DEC);
+  return { ask: diff > RATE_TOL, first: false, n, diff };
 }
-// keep a measured rate. use: true = the saved rate becomes the new one (asked and Yes, or the first one); 'mean' = inside 2 SD, the
-// saved rate becomes the average of the history; false = asked and No: nothing kept.
+// keep a measured rate in the history. use: true = the saved rate becomes the new one (asked and Save, or the first one); 'keep' = it
+// was good: the saved rate stays; false = asked and Keep the saved rate: nothing kept (the fill went wrong).
 export function learn(row, col, rate, use) {
   if (!use || !(rate > 0)) return row;
   const c = row[col] ?? (row[col] = { hist: [] });
   c.hist = [...(c.hist ?? []), rate].slice(-HIST_MAX);
-  c.rate = use === 'mean' ? mean(c.hist) : rate;
+  if (use === true || !(Number(c.rate) > 0)) c.rate = rate;
   return row;
 }
 
@@ -84,5 +89,19 @@ export function suggestRows(vessels, have = []) {
   for (const a of vs) for (const b of vs) if (a !== b) add(a.name, b.name, a.label || a.name, b.label || b.name);
   return out;
 }
-// the gGlobal that holds a row's rate (lib/xferglobals.js): gblV_SPL_<row name>_Low / _Regular, seconds per liter
-export const rateGlobalName = (rowName, col) => { const b = String(rowName ?? '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, ''); return b ? `gblV_SPL_${b}_${col === 'low' ? 'Low' : 'Regular'}` : ''; };
+// the gGlobals that hold a row's rates (lib/xferglobals.js; OakBarn Brewery, 2026-12-04: "gblV_SPG_FromVessel_to_ToVessel", "example
+// gblV_Mash~Tun_to_Brew~Kettle"): gblV_SPG_<From>_to_<To>_Low / _Regular, the labels with ~ for a space, seconds per gallon, 5 decimals.
+const word = t => String(t ?? '').trim().replace(/\s+/g, '~').replace(/[^A-Za-z0-9~]/g, '');
+export const rateGlobalName = (fromLabel, toLabel, col, nth = 1) => { const f = word(fromLabel), t = word(toLabel); return f && t ? `gblV_SPG_${f}_to_${t}${nth > 1 ? '_' + nth : ''}_${col === 'low' ? 'Low' : 'Regular'}` : ''; };
+// each row's two names; two rows with the same From and To get _2, _3 ...
+export function rateGlobalNames(rows, labelOf) {
+  const seen = new Map(), out = new Map();
+  for (const r of rows ?? []) {
+    const f = r.from === TAP ? TAP : labelOf(r.from), t = labelOf(r.to), k = `${word(f)}>${word(t)}`.toLowerCase(), nth = (seen.get(k) ?? 0) + 1;
+    seen.set(k, nth);
+    out.set(r, { low: rateGlobalName(f, t, 'low', nth), regular: rateGlobalName(f, t, 'regular', nth) });
+  }
+  return out;
+}
+export const spgOf = sPerL => (Number(sPerL) > 0 ? round(Number(sPerL) * L_PER_GAL, RATE_DEC) : 0);
+export const fromSpg = spg => (Number(spg) > 0 ? Number(spg) / L_PER_GAL : null);
