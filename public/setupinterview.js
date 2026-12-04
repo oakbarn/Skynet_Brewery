@@ -483,7 +483,7 @@ export const vesselProcesses = vtype => VESSEL_PROCESS[vtype] ? [1, 2, 3, 4].map
 // the boxes of a vessel's box that are kept (what was changed from the answers before it): the parts, never its size or Label
 export const VESSEL_BOX_KEYS = ['aioModel', 'vtype', 'process', 'outlet', 'outletValve', 'falseBottom', 'tempKind', 'probeType', 'tempMount', 'probe', 'tangential', 'tangentialValve',
   'sight', 'volSensor', 'float1', 'float1Ht', 'float1Nc', 'float2', 'float2Ht', 'float2Nc', 'heat', 'heater', 'heaterHt', 'heater2', 'heater2Ht', 'gas', 'igniter',
-  'sparge', 'spargeShut', 'spargeTee', 'steam', 'steamReducer', 'herms', 'hermsMat', 'hermsIn', 'graphic', 'processMash', 'processHlt', 'aioVol'];
+  'sparge', 'spargeShut', 'spargeTee', 'steam', 'steamIp', 'steamReducer', 'herms', 'hermsMat', 'hermsIn', 'graphic', 'processMash', 'processHlt', 'aioVol'];
 const VESSEL_BOX_MAPS = ['extras', 'extraCaps', 'extraNames'];
 // a vessel's box as kept: only its known boxes, plain values (null: nothing changed)
 export function vesselBoxClean(v) {
@@ -558,6 +558,8 @@ export function interviewPot(a, v, box = true, taken = null) {
     if (choices.some(([m]) => m === x)) w[vf] = x;
     if (field !== 'sparge' && w[vf] && w[vf] !== 'none' && a?.[`${v}${k}ValveConn`] === 'qd') w[field + 'Qd'] = true;
     if (field !== 'sparge' && w[vf] && w[vf] !== 'none' && ['hose', 'pipe'].includes(a?.[`${v}${k}ValveConn`])) w[field + 'Conn'] = a[`${v}${k}ValveConn`]; }
+  // the Steam Slayer's IP: what the Steam row put there, and its Reducer (2026-12-04)
+  if (w.steam && w.steam !== 'none' && ['newiot', 'knowiot'].includes(a?.automation)) { w.steamFit = steamFitOf(w, a?.[`${v}SteamValve`]); w.steamReducer = w.steamFit[0] === 'r' ? 'reducer' : 'none'; }
   // the Additional Heating Element: Heater 2, on the other side from Heater 1
   if (p.element2 && electric) w.heater2 = w.heater === 'backLeft' ? 'backRight' : 'backLeft';
   // an End Cap is an Additional IP closed with an End Cap; an Open Fitting (hole) is one left open
@@ -894,22 +896,33 @@ const valveWho = (a, v) => { const u = useWords(a, v);
 // the pot's field (where it is), the pot's valve field, the valves]. A row's answers: <v><key>Valve and <v><key>ValveConn; '' is as on the
 // vessel's box (a Motorized one, set there). The Steam Slayer's valve (on its cold water) is kept, not built yet
 export const SPARGE_VALVES = [['mball', 'Manual Ball Valve'], ['elbowMball', 'Elbow with Manual Ball Valve'], ['none', 'None']];
+// the Steam Slayer row's choices by its IP size (OakBarn Brewery, 2026-12-04, his Steam Slayer picture: "if IP = 2.0 TC" / "if IP = 1.5 TC";
+// "None is Ok on a High IP"); its first is the vessel's own Steam Slayer
+export const STEAM_CHOICES = { '2.0': [['rSlayer', 'Reducer with Steam Slayer'], ['reducer', 'Reducer'], ['rElbowMball', 'Reducer with Elbow with Manual Ball Valve'],
+  ['rElbowMotor', 'Reducer with Elbow and Motorized Ball Valve'], ['none', 'None']],
+  '1.5': [['slayer', 'Steam Slayer'], ['elbowMball', 'Elbow with Manual Ball Valve'], ['elbowMotor', 'Elbow and Motorized Ball Valve'], ['none', 'None']] };
+export const steamChoicesOf = w => STEAM_CHOICES[w?.steamIp === '1.5' ? '1.5' : '2.0'];
+// what is on the Steam Slayer's IP: the Steam row's answer when it fits the IP size, else the Steam Slayer (with its Reducer on a 2.0 TC IP,
+// or as the vessel's box Reducer says on an older answer)
+export const steamFitOf = (w, x) => { const l = steamChoicesOf(w); return l.some(([k]) => k === x) ? x : l[0][0]; };
 export const VALVE_PLACES = [['Outlet', 'Outlet', 'outlet', 'outletValve', MANUAL_VALVES], ['Tangential', 'Tangential Inlet', 'tangential', 'tangentialValve', MANUAL_VALVES],
   ['Sparge', 'Sparge Return', 'sparge', 'spargeShut', SPARGE_VALVES], ['Steam', 'Steam Slayer', 'steam', null, MANUAL_VALVES]];
 // a vessel's rows: on (the vessel has it; not: ⛔), its answer ids, and the valve it starts on
 export function valveRowsOf(a, v, defaults = null) {
   const bare = { ...a }; for (const [k] of VALVE_PLACES) delete bare[`${v}${k}Valve`];
   const w = interviewPot(bare, v);
-  return VALVE_PLACES.map(([k, words, field, vf, choices]) => { const id = `${v}${k}Valve`, d = defaults?.[id], b = vf ? w[vf] : '';
+  return VALVE_PLACES.map(([k, words, field, vf, choices]) => { const id = `${v}${k}Valve`, d = defaults?.[id]; let b = vf ? w[vf] : '';
+    if (k === 'Steam') { choices = steamChoicesOf(w); b = choices[0][0]; }      // the Steam Slayer's own list, by its IP size
     return { key: k, words, field, vf, choices, id, conn: id + 'Conn', on: !!w[field] && w[field] !== 'none', box: b,
       start: choices.some(([x]) => x === d) ? d : choices.some(([x]) => x === b) ? b : '' }; });
 }
 // the valve on a row now: its answer, else the vessel box's
-export const rowValveOf = (a, r) => a?.[r.id] || r.box || '';
+export const rowValveOf = (a, r) => { const x = a?.[r.id]; return x && (r.key !== 'Steam' || r.choices.some(([k]) => k === x)) ? x : r.box || ''; };
 // Next ▶ waits until each row with a valve has its Connection to Manifold chosen
 export const valvesConnMissing = (a, v) => valveRowsOf(a, v).some(r => r.on && rowValveOf(a, r) && rowValveOf(a, r) !== 'none' && !VALVE_CONNS.some(([k]) => k === a[r.conn]));
 // the rows set to None: the red warning (his words)
-export const valvesNone = (a, v) => valveRowsOf(a, v).filter(r => r.on && rowValveOf(a, r) === 'none');
+// a Sparge Return or Steam Slayer is a High IP: None is fine there, no warning (OakBarn Brewery, 2026-12-04: "None is Ok on a High IP")
+export const valvesNone = (a, v) => valveRowsOf(a, v).filter(r => r.on && rowValveOf(a, r) === 'none' && !['Sparge', 'Steam'].includes(r.key));
 export const VALVE_NONE_WARN = words => `None means an open ${words} letting the liquid fall to the brewery floor.`;
 // the vessel's box page: the same red warning, only for an Outlet or a Tangential Inlet on the vessel with its valve None; a Sparge Return
 // can be open and a Steam Slayer gets its own fittings (OakBarn Brewery, 2026-12-03, his 4.19 picture: "the Outlet is on the vessel, it

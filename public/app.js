@@ -67,7 +67,7 @@ import { GENERAL_TYPES, GENERAL_TEMPLATE, HEATS, RECIRCS, CHILLERS, VALVES, MANI
 import { APPLIANCES, isAppliance, setpointWords } from './appliance.js';
 import { HYDRO_MODELS, HYDRO_MODEL_KEYS, HYDRO_CONNECTIONS, TILT_COLOR_NAMES, GRAVITY_UNITS, GRAPH_GRAVITY, gravitySeries, hydroModel, hydroConnection, hydroGrey, hydroMissing, hydroClash, readSg } from './hydrometer.js';
 import { VB_FERM, vbFermWant } from './vesselbuilder.js';
-import { POT_TEMPLATE, POT_VALVES, POT_IP_END, POT_OUTLET, POT_OUTLET_TIP, POT_PROBE, POT_PROBE_TIP, POT_TANGENTIAL, POT_TANGENTIAL_TIP, POT_SIGHT, POT_VOLSENSOR, POT_HEAT, POT_HEATER, POT_GAS, POT_IGNITER, POT_GAS_WARNING, POT_SPARGE, POT_SPARGE_SHUT, POT_HERMS, POT_HERMS_MAT, POT_HERMS_IN, potHermsKeys, POT_SPARGE_TEE, POT_STEAM, POT_REDUCER, POT_IP_TYPES, POT_TEMP, POT_TEMP_MOUNT, POT_FLOAT_LOC, POT_FLOAT_NC, potIsMash, potStart, potSpots, potFreePlaces, potProblems, potSvg, potAspect, potSummary, potWalls } from './vesselpot.js';
+import { POT_TEMPLATE, POT_VALVES, POT_IP_END, POT_OUTLET, POT_OUTLET_TIP, POT_PROBE, POT_PROBE_TIP, POT_TANGENTIAL, POT_TANGENTIAL_TIP, POT_SIGHT, POT_VOLSENSOR, POT_HEAT, POT_HEATER, POT_GAS, POT_IGNITER, POT_GAS_WARNING, POT_SPARGE, POT_SPARGE_SHUT, POT_HERMS, POT_HERMS_MAT, POT_HERMS_IN, potHermsKeys, POT_SPARGE_TEE, POT_STEAM, POT_REDUCER, POT_STEAM_IP, steamRd, POT_IP_TYPES, POT_TEMP, POT_TEMP_MOUNT, POT_FLOAT_LOC, POT_FLOAT_NC, potIsMash, potStart, potSpots, potFreePlaces, potProblems, potSvg, potAspect, potSummary, potWalls } from './vesselpot.js';
 import { VB_TEMPLATE, VB_GENERAL, vbUserType, VB_DRAIN, VB_TANGENTIAL, VB_SPARGE, VB_PROBE_SPOTS, VB_HEAT_SPOTS, VB_HERMS, VB_PICKABLE, vbPicked, vbStart, vbSpotIp, vbRealGallons, vbSizeMethod, vbWant, vbPlaced, vbProblems, VB_PIECE_TPL, VB_OPENING_WORD, vbPieceList, vbOpenings, vbChainClean, vbChainProblems } from './vesselbuilder.js';
 import { forShow, toMetric } from './unitconvert.js';
 import { needsTurn, unitShown, showLetter, tShow, dShow, tBack, boxShow, boxBack } from './tempshow.js';
@@ -9305,7 +9305,7 @@ function potFields(w) {
       ['heater2', '8b. Heater 2', 'sel', POT_HEATER, true], ...(on('heater2') ? [['heater2Ht', `8b. Heater 2: Height above the Bottom (${u})`, 'num']] : [])] : [])] : []),
     ...(w.heat === 'gas' ? [['_gas', POT_GAS_WARNING, 'warn'], ['gas', '8a. Gas', 'sel', POT_GAS], ['igniter', '8b. Igniter', 'sel', POT_IGNITER]] : []),
     ['sparge', '9. Sparge Return', 'sel', POT_SPARGE, true], ...(on('sparge') ? [['spargeShut', '9a. Sparge Return Inlet Shutoff', 'sel', POT_SPARGE_SHUT], ['spargeTee', '9b. Tee with Temperature Probe', 'sel', POT_SPARGE_TEE]] : []),
-    ['steam', '10. Steam Slayer 2 in', 'sel', POT_STEAM, true], ...(on('steam') ? [['steamReducer', '10a. Reducer', 'sel', POT_REDUCER]] : []),
+    ['steam', '10. Steam Slayer', 'sel', POT_STEAM, true], ...(on('steam') ? [['steamIp', '10a. Steam Slayer IP size', 'sel', POT_STEAM_IP]] : []),
     ['herms', '11. HERMS Coil (Immersion)', 'sel', POT_HERMS, true], ...(on('herms') ? [['hermsMat', '11a. HERMS Coil: its metal', 'sel', POT_HERMS_MAT],
       ...(w.herms[0] === w.herms[1] ? [['hermsIn', '11b. HERMS Coil: the Inlet', 'sel', POT_HERMS_IN]] : [])] : []),
     ['fctl', '12. Fermentor Control: Heat and Cooling held by one Setpoint (needs an Electronic Temperature probe)', 'sel', VB_FERM],
@@ -9406,7 +9406,8 @@ function ivVesselFields(w) {
     ...(w.heat === 'gas' ? [['_gas', POT_GAS_WARNING, 'warn'], ...two(['gas', '10A. Gas', 'sel', POT_GAS, false, false, { tip: 'The gas valve on the burner.' }], ['igniter', '10B. Igniter', 'sel', POT_IGNITER, false, false, { tip: 'What lights the burner.' }])] : []),
     ...(on('sparge') ? two(['spargeShut', '11A. Sparge Return Inlet Shutoff', 'sel', POT_SPARGE_SHUT, false, false, { tip: 'The shutoff on the Sparge Return inlet.' }], ['spargeTee', '11B. Tee with Temperature Probe', 'sel', POT_SPARGE_TEE, false, false, { tip: 'A Tee with a Temperature Probe on the Sparge Return, to read what comes back in.' }]) : []),
     ...two(['steam', '12. Steam Slayer', 'sel', POT_STEAM, true, false, { tip: LAYOUT_TIP('A Steam Slayer takes the steam out of the boil with a cold water spray.') }], ['herms', '13. HERMS Coil (Immersion)', 'sel', POT_HERMS, true, false, { tip: 'A coil in this vessel that heats the wort pumped through it, and where its two ends come out.' }]),
-    ...(on('steam') ? [['steamReducer', '12A. Reducer', 'sel', POT_REDUCER, false, false, { tip: 'The reducer between the vessel and the Steam Slayer.' }]] : []),
+    // its IP size, not a Reducer box (OakBarn Brewery, 2026-12-04, his Steam Slayer picture): a 2.0 TC IP takes a Reducer, set on the Steam row
+    ...(on('steam') ? [['steamIp', '12A. Steam Slayer IP size', 'sel', POT_STEAM_IP, false, false, { tip: 'The size of the IP the Steam Slayer goes on. A 2.0 TC IP needs a Reducer to the Steam Slayer.' }]] : []),
     ...(on('herms') ? two(['hermsMat', '13A. HERMS Coil: its metal', 'sel', POT_HERMS_MAT, false, false, { tip: 'What the coil is made of.' }], w.herms[0] === w.herms[1] ? ['hermsIn', '13B. HERMS Coil: the Inlet', 'sel', POT_HERMS_IN, false, false, { tip: 'Both ends on the same side: which one is the Inlet.' }] : null) : []),
     ...xs];
 }
@@ -9794,10 +9795,12 @@ function valveConnPic(w, list, PW = 170) {
       for (const [dx, dy] of [[-6, 52], [3, 58], [9, 50]]) svg += S('ellipse', { cx: x + out * 12 + dx, cy: y + dy, rx: 2.2, ry: 3, fill: '#4fa3e0' });
       continue; }
     if (!v || v === 'none' || v === 'endcap' || !['hose', 'pipe', 'qd'].includes(conn)) continue;
-    const x = OX + M + p.x * PW, y = 12 + p.y * PH, vert = /Elbow|^elbow/.test(v), out = p.x < 0.5 ? -1 : 1;
+    const x = OX + M + p.x * PW, y = 12 + p.y * PH, out = p.x < 0.5 ? -1 : 1; let vert = /Elbow|^elbow/.test(v);
     // the Sparge Return's Inlet Shutoff is drawn out from the wall (potLook): the connection starts past it
     const wall = OX + M + potWalls(w)[out > 0 ? 1 : 0] * PW;
     let ex = field === 'sparge' ? wall + out * 36 : x + out * 15, ey = y; if (vert) { ex = field === 'sparge' ? wall + out * 24 : x; ey = field === 'sparge' ? y + 7 + 17 + 36 : y + 15; }
+    // the Steam Slayer: from the end of what is on its IP (its drain, or the valve under its Elbow, or its Reducer), as potLook drew it
+    if (field === 'steam' && look._steamEnd) { ex = OX + look._steamEnd[0]; ey = look._steamEnd[1]; vert = look._steamEnd[2]; }
     // its sample valve: under an Elbow's end, else out past the vessel's side
     // a Hose with Quick Disconnects is not joined to the Manifold (OakBarn Brewery, 2026-12-04: "a Hose with qd (not connected to the
     // manifold)"): a short hose hanging from the valve, a QD on its end
@@ -9922,11 +9925,21 @@ function potLook(w, mode, PW = 240) {
       box.append(h('div', { class: 'potLookOpen potLookSteam', title: `${p.name}: 2 in fitting`, style: `left:${x - 11}px;top:${y - 11}px` }));
       // as Built: the Steam Slayer itself out the side, a tube hanging down with its cold water inlet, and its Reducer when picked
       // (OakBarn Brewery, 2026-11-30: "and on a steam slayer": nothing was drawn on the Built picture)
-      if (mode === 'built') { const out = p.x < 0.5 ? -1 : 1, rd = w.steamReducer === 'reducer', d = h('div', { class: 'potLookSlayer', title: rd ? `${p.name}: 2 in to 1.5 in Reducer` : p.name,
-          style: `position:absolute;left:${out > 0 ? x : x - 44}px;top:${y - 14}px;width:44px;height:96px` });
-        d.innerHTML = steamSlayerSvg(out); box.append(d);
-        { const l = out > 0 ? x : x - 44, fx = k => out > 0 ? l + k : l + 44 - k; end(fx(28), y - 14 + 95, `${p.name}: drain`); }      // its bottom end only (his 4.22 picture: no dot on its side connection)
-        if (rd) pic('Images/Skynet/Other_Equipment/Skynet_TC2_1_Reducer_Front.svg', x, y, 26, 26, `${p.name}: 2 in to 1.5 in Reducer`); } }
+      // what is on its IP (OakBarn Brewery, 2026-12-04, his Steam Slayer picture): the Steam Slayer, a Reducer only, or an Elbow with a Manual
+      // or Motorized Ball Valve, each on a Reducer on a 2.0 TC IP; None leaves the IP open
+      if (mode === 'built') { const out = p.x < 0.5 ? -1 : 1, rd = steamRd(w), fit = w.steamFit || (rd ? 'rSlayer' : 'slayer'), rdTip = `${p.name}: 2 in to 1.5 in Reducer`;
+        if (fit === 'none') end(x, y, p.name);
+        else if (/Slayer$|^slayer$/.test(fit)) { const d = h('div', { class: 'potLookSlayer', title: rd ? rdTip : p.name,
+            style: `position:absolute;left:${out > 0 ? x : x - 44}px;top:${y - 14}px;width:44px;height:96px` });
+          d.innerHTML = steamSlayerSvg(out); box.append(d);
+          { const l = out > 0 ? x : x - 44, fx = k => out > 0 ? l + k : l + 44 - k; end(fx(28), y - 14 + 95, `${p.name}: drain`); box._steamEnd = [fx(28), y - 14 + 95, true]; } }      // its bottom end only (his 4.22 picture: no dot on its side connection)
+        else if (fit === 'reducer') { pic('Images/Skynet/Other_Equipment/Skynet_TC2_1_Reducer_Concentric.svg', x + out * 14, y, 28, 20, rdTip, out < 0 ? 'scaleX(-1)' : ''); end(x + out * 28, y, `${p.name}: Reducer end`); box._steamEnd = [x + out * 28, y, false]; }
+        else { const ex = x + out * (rd ? 30 : 14);      // an Elbow turning down, its valve under it
+          if (rd) pic('Images/Skynet/Other_Equipment/Skynet_TC2_1_Reducer_Concentric.svg', x + out * 12, y, 24, 18, rdTip, out < 0 ? 'scaleX(-1)' : '');
+          pic('Images/Skynet/Other_Equipment/Skynet_TC15_Elbow_90.svg', ex, y + 6, 30, 30, `${p.name}: Elbow`, out > 0 ? 'scaleX(-1)' : '');
+          if (/Motor$/.test(fit)) box.append(h('div', { class: 'valveConnValve', title: `${p.name}: Motorized Ball Valve`, style: `left:${ex - Math.round(56 * (1 - VCROP_PIPE))}px;top:${y + 20}px;width:56px;height:45px;background-image:url("${media('Images/Skynet/Valves/Motorized_TC15_Ball_Valve_Vertical.svg')}")` }));
+          else pic(POT_MV_SIDE, ex, y + 42, 44, 44, `${p.name}: Manual Ball Valve`, 'rotate(90deg)');
+          end(ex, y + 66, `${p.name}: valve end`); box._steamEnd = [ex, y + 66, true]; } } }
     // an Open Fitting (hole): a fitting ring with the open hole in it (OakBarn Brewery, 2026-11-28: his picture, nothing was drawn there)
     else if (p.part === 'extra') { box.append(h('div', { class: 'potLookOpen' + (p.back ? ' back' : ''), title: `${p.name}: Open Fitting`, style: `left:${x - 8}px;top:${y - 8}px` })); end(x, y, p.name); }
     if (p.part === 'herms') end(x, y, p.name);      // a HERMS Coil's Inlet and Outlet: hoses join there

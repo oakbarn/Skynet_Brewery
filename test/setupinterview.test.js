@@ -1017,7 +1017,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   console.log('setup interview: red dots on open ends ok'); }
 // the Steam Slayer drawn on the Built picture, with its Reducer when picked (OakBarn Brewery, 2026-11-30: "and on a steam slayer")
 { const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.match(src, /if \(mode === 'built'\) \{ const out = p\.x < 0\.5 \? -1 : 1, rd = w\.steamReducer === 'reducer', d = h\('div', \{ class: 'potLookSlayer'/);
+  assert.match(src, /if \(mode === 'built'\) \{ const out = p\.x < 0\.5 \? -1 : 1, rd = steamRd\(w\), fit = w\.steamFit/);
   assert.match(src, /d\.innerHTML = steamSlayerSvg\(out\)/);
   console.log('setup interview: Steam Slayer built ok'); }
 // ⧉ Copy Pump, and Voice Command on the pump box with the same-as-Label switch (OakBarn Brewery, 2026-11-30)
@@ -1267,6 +1267,19 @@ console.log('setup interview: size boxes and Click to proceed ok');
     assert.match(g, /\{#manifold-symbols\}/, p); assert.match(g, /!\[Symbol: Quick Disconnect \(QD\)\]\(Images\/Skynet\/Valves\/Quick_Disconnect\.svg\)/, p);
     for (const m of g.matchAll(/!\[Symbol: [^\]]*\]\((Images\/Skynet\/[^)]+)\)/g)) assert.ok(fs.existsSync(new URL('../media/' + m[1], import.meta.url)), m[1]); }
   console.log('glossary: Manifold Symbols ok'); }
+// the Steam Slayer row by its IP size (OakBarn Brewery, 2026-12-04, his Steam Slayer picture; "None is Ok on a High IP")
+{ const m = await import('../public/setupinterview.js'), vp = await import('../public/vesselpot.js');
+  assert.deepEqual(m.STEAM_CHOICES['2.0'].map(c => c[1]), ['Reducer with Steam Slayer', 'Reducer', 'Reducer with Elbow with Manual Ball Valve', 'Reducer with Elbow and Motorized Ball Valve', 'None']);
+  assert.deepEqual(m.STEAM_CHOICES['1.5'].map(c => c[1]), ['Steam Slayer', 'Elbow with Manual Ball Valve', 'Elbow and Motorized Ball Valve', 'None']);
+  const a = { automation: 'newiot', vesselCount: '2', v1Heat: 'gasburner', v1Use: 'bk', v1Parts: { steamSlayer: 'fhr' }, v2Heat: 'gasburner', v2Use: 'hlt' };
+  let r = m.valveRowsOf(a, 'v1').find(x => x.key === 'Steam'); assert.ok(r.on); assert.equal(m.rowValveOf(a, r), 'rSlayer', 'a 2.0 TC IP to start: the Steam Slayer on its Reducer');
+  assert.equal(m.interviewPot(a, 'v1').steamReducer, 'reducer');
+  const b = { ...a, v1Box: { steamIp: '1.5' }, v1SteamValve: 'rSlayer' }; r = m.valveRowsOf(b, 'v1').find(x => x.key === 'Steam');
+  assert.equal(m.rowValveOf(b, r), 'slayer', 'an answer that does not fit the IP size: the Steam Slayer'); assert.equal(m.interviewPot(b, 'v1').steamReducer, 'none');
+  assert.equal(m.interviewPot({ ...b, v1SteamValve: 'elbowMotor' }, 'v1').steamFit, 'elbowMotor');
+  assert.ok(!m.valvesNone({ ...a, v1SteamValve: 'none' }, 'v1').some(x => x.key === 'Steam'), 'None on a High IP: no warning');
+  assert.equal(vp.steamRd({ steamIp: '2.0' }), true); assert.equal(vp.steamRd({ steamIp: '1.5' }), false);
+  console.log('setup interview: Steam Slayer by IP size ok'); }
 // Hose or Pipe to connect to Manifold: a short one on the valve, its far end open (OakBarn Brewery, 2026-12-03, his 6.14 picture)
 { const m = await import('../public/setupinterview.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.equal(m.interviewPot({ automation: 'newiot', vesselCount: '1', vessel1Heat: 'gasburner', v1OutletValve: 'mball', v1OutletValveConn: 'pipe' }, 'v1').outletConn ?? 'pipe', 'pipe');
