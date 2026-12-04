@@ -21,6 +21,9 @@ for (const b of BOARD_ORDER) {
     ...(x.wifi ? [['esp32', x.wifi]] : x.family === 'wifi' ? [['esp32', 'WiFi (built in)']] : [])];
 }
 export const connChoices = board => CONNECTIONS[board] || CONNECTIONS.mega;
+// a board with WiFi built in (not the Raspberry Pi, which talks by Ethernet first, or a board where only one model has WiFi): it starts on
+// WiFi when it is picked for an Interface (OakBarn Brewery, 2026-12-04: "For Boards like an ESP-32 (and others) you need the WiFi")
+export const wifiBoard = board => board !== 'pi' && (CONNECTIONS[board] || []).some(([c, l]) => c === 'esp32' && l === 'WiFi (built in)');
 export const LINK_NAMES = { serial: 'USB', ethernet: 'Ethernet', esp32: 'WiFi', simulator: 'Simulator' };
 
 // level: best, good, ok, poor (best first)

@@ -52,7 +52,7 @@ import { reportDialog } from './report.js';      // 🐞 Report a problem (Rule 
 import { MANUAL_PUMP_TYPE, isManualPump, isConfirmation, byHandWords, CONFIRM_TIP, MONITOR_NOTE } from './confirm.js';
 import { PROCESS_WIDGET_TYPE, PROCESS_WIDGET_WORD, PROCESS_WIDGET_SIZE, PROCESS_TIPS, isProcessWidget, processState, processButton, processPicture } from './processwidget.js';
 import { ON_PRESS, ON_PRESS_TIPS, pressProcessOf, pressNeedsProcess } from './onpress.js';      // a DIN button's On Press (Rule 6.38)
-import { BOARDS, connChoices, connOf, LINK_NAMES, boardOf, linkOf, isHeating, rating, heatingLinkWarning, LOST_LINK, lostLinkSec } from './links.js';
+import { BOARDS, connChoices, wifiBoard, connOf, LINK_NAMES, boardOf, linkOf, isHeating, rating, heatingLinkWarning, LOST_LINK, lostLinkSec } from './links.js';
 import { CONNECTION_STANDARDS, textSize, stdShort, FITTING_KINDS, FITTING_SLOTS, THERMOWELL_POS, FITTING_PORTS, TEMPLATE_KINDS, VESSEL_KINDS, nameProblem, copyName, bundleName, fittingEnds, fittingPortStd, isCapOnly, isVesselWidget, isIntegratedVessel, vesselBase, isUserBundledVessel, keepDeviceFixed, DEVICE_FIXED } from './templates.js';
 import { DISPLAY_UNITS, MISC_LINE_UNITS, RECIPE_DEFAULTS, displayUnits, kgTo, lTo, toL, cTo, toC, ratioTo, toRatio, HOP_USES, FERMENTABLE_TYPES, MISC_USES, hopKgToUse, hopSchedule, calculateRecipe, WATER_IONS, blendWater, recipeField, hopFieldName, toKg, sortHops, hopActualProblems, hopGroupOf, HOP_GROUPS, minutesHms, pullDate, hopIbu, isGrain, NEW_RECIPE, AFTER_BOIL_TYPES, FERM_MEASURES, HOP_MEASURES, hopUnitOf, YEAST_UNITS, yeastUnitOf, YEAST_FORMS, YEAST_TYPES, YEAST_FLOCS, MISC_TYPES, MISC_TIME_UNITS, gravityPoints, expectedGravity, mashedFerm, recipeTotals, COMMON_ADJUNCTS, OTHER_ADJUNCT, averageEfficiency, EFF_AVERAGE_OF, WATER_FIELDS, fToC, RECIPE_LEVELS, BREWER_TYPES, BREWER_TYPE_DEFAULT, brewerTypeOf, recipeLevel, levelOf, levelShowsTab, levelShowsBox, levelFermTypes, RECIPE_STEP_MAJORS, RECIPE_STEP_WHEN, hiddenGrains, LATE_TYPES } from './recipecalc.js';
 import { FLOW_COLORS, flowKey, flowHex, pipeFlowColor } from './flowcolor.js';
@@ -17232,8 +17232,12 @@ async function addInterfaceDialog(start = {}, { title, edit = false, keep = fals
   if (w.connection === 'serial' && !w.port) w.port = comNum(freeUsbPort(ports, S.config.devices, old?.name), win);      // a free USB Port found on the Brain
   const taken = () => keep ? ids.filter(Boolean) : S.config.devices.filter(d => d !== old).map(x => x.id);
   const idNow = o => old?.id || (String(o.id ?? '').trim() ? String(o.id).trim().toUpperCase() : String(o.name ?? '').trim() ? defaultInterfaceId(o.name, taken()) : '');
+  let boardWas = w.board;
   const fields = o => {
     const conns = connChoices(o.board);
+    // a board with WiFi built in (an ESP32 and others) starts on WiFi when it is picked (OakBarn Brewery, 2026-12-04: "For Boards like an
+    // ESP-32 (and others) you need the WiFi"); USB and Ethernet stay choices
+    if (o.board !== boardWas) { boardWas = o.board; if (wifiBoard(o.board)) o.connection = 'esp32'; }
     if (!conns.some(([c]) => c === o.connection)) o.connection = conns[0][0];      // the Connection follows the Board
     if (!old && o.connection !== 'serial' && !String(o.host ?? '').trim()) o.host = suggestHost(S.brainIps, S.config.devices);      // on the Brain's network (Rule 18.39)
     const rt = rating({ board: o.board, connection: o.connection });

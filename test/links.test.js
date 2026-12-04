@@ -86,3 +86,13 @@ console.log('Add Interface pop-up tests passed');
   assert.ok(app2.includes("o.host = suggestHost(S.brainIps, S.config.devices);") && app2.includes('NET_HELP_START + NET_HELP_BEFORE +'), 'a new Interface starts with it, and the Hover Help explains');
   console.log('suggested Network address tests passed');
 }
+
+// A board with WiFi built in starts on WiFi when it is picked (OakBarn Brewery, 2026-12-04: "For Boards like an ESP-32 (and others) you need the WiFi")
+{
+  const { wifiBoard } = await import('../public/links.js');
+  const app3 = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  for (const b of ['esp32', 'esp8266', 'nanoEsp32', 'giga']) assert.ok(wifiBoard(b), b + ' has WiFi built in');
+  for (const b of ['mega', 'pi', 'unoR4', 'featherM0', 'opta']) assert.ok(!wifiBoard(b), b + ' does not start on WiFi');
+  assert.ok(app3.includes("if (o.board !== boardWas) { boardWas = o.board; if (wifiBoard(o.board)) o.connection = 'esp32'; }"), 'picking the board sets WiFi; a Connection picked by hand stays');
+  console.log('WiFi board start tests passed');
+}
