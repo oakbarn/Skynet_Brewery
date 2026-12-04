@@ -8,6 +8,7 @@ import { openSkySearch, skySearchOpen } from './skysearch.js';      // Ctrl+F: t
 import { raise as raiseOnTop } from './ontop.js';      // every pop-up on top of every dialog (Rule 18.53)
 import { elementTopic, graphicTopic, barTopic, menuTopic, viewTopic, TAB_SPOT, HOT_SPOTS } from './helpmap.js';
 import { attachAutofill } from './autofill.js';
+import { WATER_PICKS, waterPick, wantsWater, waterVessels, fillProcName, fillProcText, SPG_CAL, spgCalText, freeProcName, waterPlan } from './watertabs.js';      // the Water Tab and the SPG Tab (Rule 16.15)
 import { TAP as XFER_TAP, cleanTransfers, suggestRows as suggestTransfers, rateShown as xferRateShown, rateStored as xferRateStored, rateUnit as xferRateUnit, volShown as xferVolShown, volStored as xferVolStored, volUnit as xferVolUnit, isTank as isXferTank, cleanFirst as xferFirst, cleanLowFactor as xferLowF } from './transfers.js';      // the Transfer Profile (Rule 16.15)
 import { CATEGORY_LISTS, SKN_NAMES, commandText, commandNote, lineAfter, lineOf } from './procinsert.js';      // Insert Line After and the five command buttons (Panel Update 11)
 import { classify, toHtml, processXml, notepadPlusPlus, LEGEND } from './colorize.js';
@@ -8039,7 +8040,8 @@ async function buildBrewery(a, how) {
   // kept on the Brain at once, so the Build is never lost, even if Skynet, the Brain or the computer is shut down before it is
   // finished (OakBarn Brewery, 2026-12-04: "A temporary Build if not saved must not be trashed even with a computer shut down"; Rule 4.1)
   await keepBuildNow();
-  toast(`Built on the 🔨 Build Tab: ${made.join(', ') || 'no vessels'}${placed.size ? ` and ${placed.size} Devices` : ''}${mp ? ` and ${mp} Manual Pumps` : ''}. Pipe them, then Save (or ✅ Finish Build ...).`, false, 12000);
+  waterAfterSave = wantsWater(a.waterTabs) ? waterPick(a.waterTabs) : null;      // the Water Tab (and SPG Tab) once this build is saved (Rule 16.15)
+  toast(`Built on the 🔨 Build Tab: ${made.join(', ') || 'no vessels'}${placed.size ? ` and ${placed.size} Devices` : ''}${mp ? ` and ${mp} Manual Pumps` : ''}. Pipe them, then Save (or ✅ Finish Build ...).${waterAfterSave ? ` The Water Tab${waterAfterSave === 'spg' ? ' and SPG Tab are' : ' is'} made when it is saved.` : ''}`, false, 12000);
 }
 // The Setup Interview's ⚙ Set (OakBarn Brewery, 2026-11-28: "a list of non matched Devices and a button to set and bring up the same
 // Dialog but save only goes back to the list as saved"): the Add Device dialog of a build for one Device of the list. Its Interfaces are
@@ -11035,7 +11037,7 @@ const saveLayout = guard(async ({ leave = false } = {}) => {
   toast((r?.version ? `Layout saved. New Schema version: ${r.version}` : 'Layout saved') + note + kept, false, note || kept ? 9000 : 0);
   editing = false; await load();
   if (snap && !leave) { setEditing(true); const b = buildWs(); if (b) { wsName = b.name; $('#editHint').textContent = BUILD_HINT; renderTabs(); renderWs(); } else if (bTab) wsName = bTab; }
-  else setEditing(false);
+  else { setEditing(false); waterAfterBuild(); }      // the Setup Interview's Water Tab, once its build is saved (Rule 16.15)
 });
 // the Update Version switch is remembered on this browser
 try { $('#updateVersion').checked = localStorage.getItem('bp.updateVersion') === '1'; } catch { }
@@ -19645,6 +19647,7 @@ const MENU = [
   // the Pump Profile tab is gone (OakBarn Brewery, 2026-11-30: "Get Rid of the Pump Profile everywhere"): a new pump starts on the Default one
   { key: 'brewprocess', title: 'Brew Process', tip: 'The Standard Skynet Brew Process: a Process Template for each major step (PreBrew to Clean), the Devices that do each job, Build and Start the Brew Day', render: renderBrewProcessTab },
   { key: 'recipe', title: 'Recipe', tip: 'The Recipe for brew day: import a BeerSmith .bsmx or BeerXML file, or fill it in. Grains, Hops, Misc, Yeast, Water, Mash and the Hop Schedule', render: renderRecipeTab },
+  { key: 'watertabs', title: 'Water and SPG Tabs', tip: 'Makes the Water Tab (a Fill button for each vessel) and the SPG Tab (each fill rate to view, set and calibrate) in this Schema', render: renderWaterTabsTab, admin: true },
   { key: 'water', title: 'Water Profile', tip: 'Your water: its minerals, and how much distilled or RO water it is cut with', render: renderBrewProfileTab('water') },
   { key: 'fermentation', title: 'Fermentation', coming: 'Coming in a later stage (gravity, ABV, CO2, dates)' },
   { key: 'buildtemplate', title: 'Build Template', tip: 'Make and change Device Templates: every attribute, and a "user can set" box on each (Admins)', render: renderBuildTemplateTab, admin: true },
@@ -20904,6 +20907,78 @@ function tapWaterSection(admin) {
     S.waterProfiles = r.list;
   };
   return { nodes: [h('h3', {}, 'Tap Water'), h('div', { class: 'menuNarrow' }, f.box)], save };
+}
+
+// ---- the Water Tab and the SPG Tab (OakBarn Brewery, 2026-12-04: "Water is Option in setup interview then on Hamburger Menu"; "If you
+// create a water Tab then the Option SPG, create a new tab just for SPG that will house all the g Globals and maybe some of the switches
+// or buttons for testing and setting up"; Rule 16.15; public/watertabs.js) ----
+// One way, used by the Setup Interview (once its build is saved) and by ☰ Menu > Water and SPG Tabs: the Transfer Profile rows (Tap
+// Water to each vessel, each vessel to the others; rows already there are kept), a Fill Process and button for each vessel with its
+// Override (Rule 16.11), and with SPG the SPG Tab: each path's gblV_SPG_ gGlobal (Rule 1.19: only to view it or set it by hand) and
+// the SPG Calibrate button. Nothing already there is added again, and no Process is ever written over (they are shared by every Schema).
+let waterAfterSave = null;      // the Setup Interview's pick, made once its build is saved
+const WATER_TAB_TIP = 'Water Tab: a Fill button for each vessel (it asks how much, then fills by its SPG) with its Override. SPG Tab: each fill rate (seconds per gallon) as a gGlobal you can view or set by hand, and the SPG Calibrate button. Only what is not there yet is added.';
+async function makeWaterTabs(pick) {
+  if (!wantsWater(pick)) return 'No Water Tab: nothing made.';
+  if (editing) throw new Error('Save or Exit Edit layout first, then make the Water Tab');
+  const vessels = waterVessels(S.config.graphics);
+  if (!vessels.length) throw new Error('This Schema has no vessels on a Tab yet: build and save them first');
+  // 1. the Transfer Profile rows; their gblV_SPG_ gGlobals are made with them (lib/xferglobals.js)
+  const r = await api('PUT', '/ui/transfers', { transfers: suggestTransfers(vessels, S.config.transfers ?? []) });
+  await load();
+  const rows = r.transfers;
+  // 2. the Processes: a free name (or the same words already there), never written over
+  const all = (await api('GET', '/ui/scripts')).map(x => typeof x === 'string' ? x : x.name).filter(Boolean);
+  // only the Processes of the buttons still to be made (a Fill button already on the Water Tab keeps its own Process)
+  const need = new Set(waterPlan({ vessels, rows, pick, have: S.config }).elements.filter(e => e.type === 'processWidget').map(e => e.process));
+  const want = [...vessels.map(v => [fillProcName(v), fillProcText(v, rows)]), ...(pick === 'spg' ? [[SPG_CAL, spgCalText(vessels, rows)]] : [])].filter(([n, t]) => t && need.has(n));
+  const texts = new Map();
+  for (const [n] of want) for (const x of all) if (x === n || new RegExp(`^${n}_\\d+$`).test(x)) texts.set(x, await api('GET', '/ui/scripts/' + encodeURIComponent(x)).catch(() => ''));
+  const names = new Map(), wrote = [];
+  // an SPG_Calibrate already there that fills each of these vessels from the tap (the 3 Vessel sample's own) is used as it is
+  const tapRows = vessels.map(v => rows.find(r => r.from === XFER_TAP && r.to === v.name)).filter(Boolean);
+  if (texts.has(SPG_CAL) && tapRows.every(r => texts.get(SPG_CAL).includes(`transfer "${r.name}"`))) names.set(SPG_CAL, SPG_CAL);
+  for (const [n, t] of want) {
+    if (names.has(n)) continue;
+    const use = freeProcName(n, t, x => texts.has(x) ? texts.get(x) : null); if (!use) continue;
+    names.set(n, use);
+    if (!texts.has(use)) { await api('PUT', '/ui/scripts/' + encodeURIComponent(use), t.replace(`//${n}\n`, `//${use}\n`), true); texts.set(use, t); wrote.push(use); }
+  }
+  S.scripts = await api('GET', '/ui/scripts').catch(() => S.scripts);
+  // 3. the Tabs and what goes on them, named as on any Tab (Rule 3.14), saved at once
+  const plan = waterPlan({ vessels, rows, pick, have: S.config, procName: n => names.get(n) ?? n });
+  const keep = S.config, work = { ...keep, workspaces: clone(keep.workspaces), elements: clone(keep.elements), graphics: clone(keep.graphics) };
+  const tabs = [];
+  try {
+    S.config = work;
+    for (const t of plan.tabs) if (!work.workspaces.some(w => w.name === t)) { work.workspaces.push({ name: t, id: defaultTabId(t, work.workspaces.map(w => w.id)), ...newTabSize(), ...tabLook() }); tabs.push(t); }
+    for (const e of plan.elements) {
+      if (e._place) { const o = work.elements.find(x => x.name === e.name); if (o) { const { _place, ...at } = e; Object.assign(o, { workspace: at.workspace, x: at.x, y: at.y, w: at.w, h: at.h }); } continue; }
+      if (!e.name) e.name = widgetSuggestion(e);
+      work.elements.push(e);
+    }
+    for (const g of plan.graphics) { g.id = newId(); giveName(g, work.graphics); work.graphics.push(g); }
+  } finally { S.config = keep; }
+  if (plan.elements.length || plan.graphics.length || tabs.length) { await api('PUT', '/ui/layout', { workspaces: work.workspaces, elements: work.elements, graphics: work.graphics }); await load(); renderTabs(); }
+  const placed = plan.elements.filter(e => e.type === 'gGlobal' && e.workspace).length, fills = plan.elements.filter(e => e.type === 'processWidget').length;
+  return `${tabs.length ? `Made the ${tabs.join(' and ')} Tab${tabs.length > 1 ? 's' : ''}. ` : ''}${fills ? `${fills} button${fills === 1 ? '' : 's'} added` : 'No new buttons'}${placed ? `, ${placed} SPG gGlobal${placed === 1 ? '' : 's'} on the SPG Tab` : ''}${wrote.length ? `. New Processes: ${wrote.join(', ')}` : ''}. The Transfer Profile has ${rows.length} rows: pick each row's valves and pumps on ☰ Menu > Default settings > Transfer Profile.`;
+}
+// the setup interview's build was saved: its Water Tab now (once)
+function waterAfterBuild() {
+  if (!waterAfterSave || editing || !waterVessels(S.config.graphics).length) return;
+  const p = waterAfterSave; waterAfterSave = null;
+  makeWaterTabs(p).then(t => toast(t, false, 12000)).catch(e => toast(e.message, true, 9000));
+}
+// ☰ Menu > Water and SPG Tabs
+function renderWaterTabsTab(box) {
+  const w = { pick: waterPick(S.config.brewDefaults?.waterTabs) === 'none' ? 'water' : waterPick(S.config.brewDefaults?.waterTabs) };
+  const out = h('div', {}), go = h('button', { class: 'primary', title: WATER_TAB_TIP }, 'Make the Tabs');
+  const radios = WATER_PICKS.filter(([k]) => k !== 'none').map(([k, l, d]) => h('label', { class: 'tickLine' }, h('input', { type: 'radio', name: 'waterPick', value: k, checked: w.pick === k, onchange: () => { w.pick = k; } }), ` ${l} `, h('span', { class: 'muted' }, `(${d})`)));
+  go.onclick = guard(async () => {
+    go.disabled = true;
+    try { const t = await makeWaterTabs(w.pick); out.replaceChildren(h('p', {}, t)); toast(t, false, 9000); } catch (e) { out.replaceChildren(h('p', { class: 'bad' }, e.message)); } finally { go.disabled = false; }
+  });
+  box.append(h('h3', {}, 'Water and SPG Tabs'), h('p', { class: 'muted' }, WATER_TAB_TIP), h('div', { class: 'menuNarrow' }, ...radios), h('div', { class: 'bar' }, go), out);
 }
 
 // ---- the Transfer Profile (OakBarn Brewery, 2026-11-20 and 2026-12-03, Rule 16.15; public/transfers.js) ----

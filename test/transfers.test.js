@@ -12,6 +12,7 @@ import * as T from '../public/transfers.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SAMPLES = path.join(ROOT, 'samples', 'configs');
+const clone0 = x => JSON.parse(JSON.stringify(x));
 
 // ---- lib/transfers.js ----
 assert.equal(T.column(11.9), 'low'); assert.equal(T.column(12), 'regular');
@@ -238,6 +239,54 @@ for (const n of ['Tap Water to HLT', 'HLT to Mash tun', 'Mash tun to Boil kettle
   assert.ok(fillEnd, 'Manifold_Fill_HLT ends');
   assert.ok(asked.some(t => /How much water into the Hot liquor tank\? Type it in (gal|L)/.test(t)), `asked how much (${asked})`);
   assert.ok(asked.some(t => /^Tap Water to HLT/.test(t)), `the transfer ran (${asked})`);
+}
+// 7) the Water Tab and the SPG Tab made for any Schema (OakBarn Brewery, 2026-12-04: "Water is Option in setup interview then on
+// Hamburger Menu"; "if water chosen a second option for SPG"; public/watertabs.js): the Fill and SPG Calibrate Processes are written for
+// the Schema's own vessels and rows, have no errors, and SPG Calibrate moves tap water into each vessel, then each vessel to every other.
+{
+  const W = await import('../public/watertabs.js');
+  const vs = W.waterVessels(store.config.graphics), rows = store.config.transfers;
+  assert.deepEqual(vs.map(v => v.name), ['HLT_Vessel', 'MLT_Vessel', 'BK_Vessel'], 'the vessels on a Tab, left to right');
+  assert.equal(W.fillProcName(vs[1]), 'Manifold_Fill_Mash_tun');
+  for (const v of vs) assert.deepEqual(eng.check(W.fillProcText(v, rows)).errors, [], `${W.fillProcName(v)} has no errors`);
+  assert.match(W.fillProcText(vs[0], rows), /transfer "Tap Water to HLT", vVFill/, 'it fills by the row from Tap Water to that vessel');
+  const all = T.suggestRows(vs, rows); store.config.transfers = all;
+  for (const r of all) { r.regular = { hist: [] }; r.low = { hist: [] }; }
+  const cal = W.spgCalText(vs, all, 'SPG_Calibrate_W');
+  assert.deepEqual(eng.check(cal).errors, [], 'the SPG Calibrate made for the Schema has no errors');
+  eng.write('SPG_Calibrate_W', cal);
+  const moved2 = [];
+  const ans2 = setInterval(() => { for (const v of eng.valveAsks.values()) if (!v.done && v.process === 'SPG_Calibrate_W') {
+    if (v.widget || v.confirm) { try { eng.confirmValve(v.name); } catch { store.setProp(v.name, 'state', v.open, 'ui'); } continue; }
+    const ran = v.label.match(/the flow ran (\d+) s/);
+    if (ran) { moved2.push(v.label.split(':')[0]); v.answer = Number(v.input.value) + Number(ran[1]) / 2; v.done = true; continue; }
+    if (v.input?.keep) v.answer = Number(v.input.value); if (v.choices) v.answer = v.choices[0][1]; v.done = true; } }, 20);
+  clock.setSpeed(1000);
+  eng.start('SPG_Calibrate_W', 'user');
+  assert.ok(await until(() => eng.list().find(x => x.name === 'SPG_Calibrate_W')?.state !== 'running', 120000), 'SPG Calibrate ends');
+  clearInterval(ans2); clock.setSpeed(1);
+  const vn = vs.map(v => v.name), paths = all.filter(r => (r.from === T.TAP || vn.includes(r.from)) && vn.includes(r.to));
+  assert.equal(paths.length, 9, '3 from the tap and 6 vessel to vessel');
+  for (const r of paths) assert.ok(moved2.includes(r.name), `SPG Calibrate moved ${r.name} (${moved2})`);
+  assert.ok(moved2.indexOf('Tap Water to Boil kettle') < moved2.indexOf('HLT to Mash tun'), 'tap water first, then vessel to vessel');
+  // a Process of the same name is never written over: the same words use it, other words get _2
+  assert.equal(W.freeProcName('P', 'a', n => (n === 'P' ? '//P\na' : null)), 'P');
+  assert.equal(W.freeProcName('P', 'b', n => (n === 'P' ? '//P\na' : null)), 'P_2');
+  // what goes on the Tabs: nothing that is already there; SPG only with Water
+  const have = { elements: clone0(store.config.elements), graphics: clone0(store.config.graphics) };
+  assert.deepEqual(W.waterPlan({ vessels: vs, rows: all, pick: 'none', have }).tabs, [], 'No Water Tab: nothing');
+  const pw = W.waterPlan({ vessels: vs, rows: all, pick: 'water', have });
+  assert.deepEqual(pw.tabs, ['Water']);
+  assert.equal(pw.elements.filter(e => e.type === 'processWidget').length, 0, 'the sample already has its three Fill buttons');
+  const empty = W.waterPlan({ vessels: vs, rows: all, pick: 'spg', have: { elements: [], graphics: [] } });
+  assert.deepEqual(empty.tabs, ['Water', 'SPG']);
+  assert.equal(empty.elements.filter(e => e.type === 'processWidget' && e.workspace === 'Water').length, 3, 'a Fill button for each vessel');
+  assert.equal(empty.graphics.filter(g => g.kind === 'override' && g.showWhen === 'water').length, 3, 'each with its Override, only while the water flows (Rule 16.11)');
+  const spg = empty.elements.filter(e => e.type === 'gGlobal' && e.workspace === 'SPG');
+  assert.equal(spg.length, all.length, 'one gblV_SPG_ gGlobal on the SPG Tab for each row');
+  assert.ok(spg.some(e => e.name === 'gblV_SPG_Tap_Hot~liquor~tank') && spg.every(e => e.kind === 'value'), spg.map(e => e.name).join());
+  assert.ok(empty.elements.some(e => e.workspace === 'SPG' && e.process === 'SPG_Calibrate'), 'the SPG Calibrate button');
+  assert.ok(empty.elements.some(e => e.name === 'gblV_Fill_Volume'), 'gblV_Fill_Volume is made when it is missing');
 }
 console.log('transfers.test.js: ok');
 process.exit(0);

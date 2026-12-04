@@ -30,7 +30,7 @@ assert.deepEqual(store.config.buildDraft, build, 'the Build is there after a res
 
 const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
 const bb = app.slice(app.indexOf('async function buildBrewery('), app.indexOf('async function ivDeviceDialog('));
-assert.match(bb, /await keepBuildNow\(\);\n\s*toast\(`Built on the 🔨 Build Tab/, 'Save and Build all keeps the Build on the Brain at once');
+assert.match(bb, /await keepBuildNow\(\);\n[^\n]*\n\s*toast\(`Built on the 🔨 Build Tab/, 'Save and Build all keeps the Build on the Brain at once');
 assert.match(app, /setInterval\(\(\) => \{ if \(editing && draft && !document\.querySelector\('dialog\[open\]'\)\) keepBuildNow\(\)/, 'Edit layout keeps it after each change');
 assert.match(app, /if \(S\.config\.buildDraft\?\.workspace && !editing && !touchRun\(\)\) buildKeptNote\(\);/, 'Skynet says so on start, one click to open it');
 console.log('buildkept tests passed');

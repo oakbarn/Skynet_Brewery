@@ -6400,6 +6400,16 @@ with their SPG Rate (seconds per gallon)").
   its Stated Vol, then moves a vessel's water to each other vessel, emptying the To vessel first so it never overfills.
 - **Fill from the Water Tab** (OakBarn Brewery, 2026-12-04: "This same Transfer Process became part of the Water Tab"): a **Fill**
   Process Widget per vessel asks how much (in the Units, kept in `gblV_Fill_Volume`), then runs the same `transfer` from Tap Water.
+- **Water Tab and SPG Tab are optional** (OakBarn Brewery, 2026-12-04: "the whole water thing needs to be optional and if water chosen
+  a second option for SPG"; "Water is Option in setup interview then on Hamburger Menu"; "If you create a water Tab then the Option
+  SPG, create a new tab just for SPG that will house all the g Globals and maybe some of the switches or buttons for testing and setting
+  up"): the Setup Interview's **Water** page (Manifold step, Tick Boxes: No Water Tab, Water Tab, Water Tab and SPG Tab; SPG only with
+  Water) and **☰ Menu > Water and SPG Tabs** do the same thing in the open Schema: the Transfer Profile rows (Tap Water to each vessel,
+  each vessel to the others; rows already there kept), the **Water Tab** with a Fill button for each vessel and its Override (Rule
+  16.11), and with SPG the **SPG Tab** holding each path's `gblV_SPG_` gGlobal (Rule 1.19: only to view it or set it by hand) and an
+  **SPG Calibrate** button. The interview makes them once its build is saved. Only what is not there yet is added; a Process of the
+  same name with other words is never written over (Processes are shared by every Schema): the new one gets _2. A sample's own
+  SPG_Calibrate that fills each vessel from the tap is used as it is.
 Help 250, 22 and 155. **Both programs:** the BruControl Import maps OakBarn Brewery's SPGal and Current Volume Globals later
 (Importer Sandbox, Change Pattern 2; the Importer build is on hold).
 
@@ -9045,6 +9055,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-03: Setup Interview vessel as Built picture (OakBarn Brewery, his 4.14 picture: the Sparge Return drawn wrong at the upper right): the Sparge Return's Tee with Temperature Probe and its Inlet Shutoff are drawn outside the vessel, from its wall out, never inside it.
 - 2026-12-03: Rule 16.15 added (OakBarn Brewery, 2026-11-20, 2026-12-03 and 2026-12-04: First fill 1 minute or 30 s, each rate also a gblV_SPG_ gGlobal, off by more than 0.049 offers a new rate): the Transfer Profile on ☰ Menu > Default settings, kept with the Schema; `transfer "Name", liters` sets the manifold, times rate x volume from when the flow starts, asks the Measured Volume and learns the Low / Regular rate (2 SD); Vessel `.currentVolume`. Help 250, 22, 155.
 - 2026-12-04: Rule 16.15 amended: SPG_Calibrate sample Process (tap water first, then vessel to vessel) and Water Tab Fill buttons (`gblV_Fill_Volume`). Help 250.
+- 2026-12-04: Rule 16.15 amended (OakBarn Brewery: "Water is Option in setup interview then on Hamburger Menu"): the Water Tab and the SPG Tab are optional, made from the Setup Interview's Water page or ☰ Menu > Water and SPG Tabs: Transfer Profile rows, a Fill button and Override per vessel, the gblV_SPG_ gGlobals on the SPG Tab and an SPG Calibrate button. Help 250 and 248 (and French). Checked against both programs: the BruControl Import makes no Water or SPG Tab.
 - 2026-12-04: Rule 5.29 changed (Fritz, the 3 Vessel Brew House Tab: "Why are these Smaller? All Valves same size!"): every Skynet side-view valve comes out the same size; a valve an older Schema cut to about half size grows back once.
 - 2026-12-04: Manual Valves page Sample Manifold (OakBarn Brewery, his three 6.14 pictures): the red dashed lines and Sample Manifold area are gone; each connected valve's hose (white) or pipe (grey) goes down to a full size Motorized valve on a Sample Manifold drawn under the vessel (two valves at least; one with nothing joined stays), joined by an elbow and tees; beside the vessel "Sample Manifold for Illustration purposes only. YOU build your own manifold (or not)." The choices are renamed Hose Connected to Manifold and Pipe Connected to Manifold. The Sparge and Steam rows show only when the vessel has them; Outlet and Tangential always (⛔ when missing).
 - 2026-12-04: Manual Valves page, all combinations (OakBarn Brewery: "the only drawing you do not have is a Hose with qd (not connected to the manifold)"; "draw all the combinations, including a Pot with no outlets at all"; "Steam and Sparge only appear when needed, based on previous answers"): a Hose with Quick Disconnects hangs free from its valve with the Quick Disconnect picture on its end, not joined to the Sample Manifold; nothing pours out of a Sparge Return or Steam Slayer set to None; a vessel with no Outlet or Inlet still gets its page (no auto skip).

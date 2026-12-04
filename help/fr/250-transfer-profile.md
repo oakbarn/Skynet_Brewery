@@ -92,3 +92,19 @@ déplace tout ce qu'une cuve contient vers la suivante. Chaque chemin sans débi
 Le **Tab Water** a un bouton **Fill** pour chaque cuve (**Fill Hot liquor tank**, **Fill Mash tun**, **Fill Boil kettle**). Il demande
 combien d'eau, dans vos Unités, puis lance le même transfert depuis Tap Water : les volumes sont confirmés, le débit est minuté par son
 débit enregistré, et le Measured Volume est demandé après. La quantité tapée est gardée dans `gblV_Fill_Volume`.
+
+## Tab Water et Tab SPG {#water-and-spg-tabs}
+
+Les deux sont au choix. Choisissez-les dans la Setup Interview (la page **Water** de l’étape Manifold) ou plus tard dans **☰ Menu >
+Water and SPG Tabs** : **Water Tab**, ou **Water Tab and SPG Tab** (le Tab SPG ne vient qu’avec le Tab Water), puis **Make the Tabs**.
+Dans le Schema ouvert, cela :
+
+- ajoute les lignes du Transfer Profile qui manquent : Tap Water vers chaque cuve, et chaque cuve vers chaque autre. Choisissez
+  ensuite les vannes et pompes de chaque ligne, dans Default settings > Transfer Profile ;
+- met sur le **Tab Water** un bouton **Fill** pour chaque cuve, avec son **Override** à côté (il ne se montre que pendant que l’eau coule) ;
+- avec SPG, met sur le **Tab SPG** le débit de chaque chemin, `gblV_SPG_Tap_HLT`, `gblV_SPG_HLT_Mash~tun` ..., en secondes par gallon
+  (0 = pas encore de débit). Un clic dessus le règle à la main ; le prochain transfert de ce chemin l’utilise. Le bouton **SPG Calibrate**
+  lance la calibration ci-dessus pour vos propres cuves.
+
+Seul ce qui n’y est pas encore est ajouté, donc appuyer de nouveau ne fait pas de mal. Un Process n’est jamais écrasé : les Process
+sont partagés par tous les Schemas, donc quand un autre Schema en a un du même nom avec d’autres mots, le nouveau prend _2.

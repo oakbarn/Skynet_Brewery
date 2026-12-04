@@ -31,6 +31,7 @@
 // one below has, and a brewer may always pick a lower one (OakBarn Brewery, 2026-11-17)
 import { potStart } from './vesselpot.js';
 import { BOARDS, connChoices } from './links.js';
+import { WATER_PICKS, waterPick } from './watertabs.js';
 
 export const BREWER_LEVELS = [
   ['1', '1 Stove Top, One Pot, No Outlet', 'One kettle on the stove. You pour or siphon. No pump.'],
@@ -1404,6 +1405,14 @@ export const SETUP_QUESTIONS = [
     why: 'Count the pumps that move wort and water: 0 for none. The next questions ask about each one.',
     start: ctx => pumpTotalOf(ctx.defaults?.pumpTotal) != null ? String(ctx.defaults.pumpTotal) : '' },
   ...PUMP_ROWS,
+  // Water (OakBarn Brewery, 2026-12-04: "the whole water thing needs to be optional and if water chosen a second option for SPG"; "Water
+  // is Option in setup interview then on Hamburger Menu"): one page of Tick Boxes, never a follow-up question. Made once the build is
+  // saved (public/watertabs.js); later on ☰ Menu > Water and SPG Tabs
+  { id: 'waterTabs', step: 'Manifold', kind: 'pick', tick: true, save: 'defaults',
+    head: 'Water', ask: 'Do you want a Water Tab to fill your vessels?',
+    why: 'Water Tab: a Fill button for each vessel. It asks how much, sets the manifold and fills by time from its SPG (seconds per gallon), then asks what went in. SPG Tab: each fill rate to view or set by hand, and an SPG Calibrate button that times a fill of each vessel. Both are made when you save the build, and you can make them later on ☰ Menu > Water and SPG Tabs.',
+    choices: WATER_PICKS,
+    start: ctx => waterPick(ctx.defaults?.waterTabs) },
 
   // ---- 5 Interface: right after the Manifold (some Brewery parts need an Interface and a Port first; a user can add most of the
   // information now and change it after the Interface is set). First question: Fritz's four Tick Boxes; each answer branches
