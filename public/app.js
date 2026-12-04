@@ -8148,6 +8148,7 @@ async function newDeviceDialog(e, hint, what) {
     ...(ivDevice ? [['apiName', 'Voice Command', 'text', null, false, false, { tip: DB_TIPS.apiName }]] : []),      // shown at once (OakBarn Brewery, 2026-11-30: "Add Voice Command Field")
     ['device', n() + 'Interface', 'dev', 'addnewid', false, false, { tip: ifaceTip(e), wired: true, ...(pinPort ? { with: [...portF.slice(0, 4), ...(portF.length < 4 ? [undefined] : []), false, false, { tip: pr && isOneWire(e) ? T.pNum : portTip(e) }] } : {}) }],
     ...(pinPort ? [] : [[...portF.slice(0, 1), n() + portF[1], ...portF.slice(2), ...(portF.length < 4 ? [undefined] : []), false, false, { tip: T.port, wired: true }]]),
+    ...(elem ? addMethodFields() : []),      // the Primary Heating Method's settings, a line below the Port (OakBarn Brewery, 2026-12-04)
     // a probe of the Setup Interview: its Device Type is a drop down of the probe types (OakBarn Brewery, 2026-11-30: "Make DDLB")
     ...(ivDevice && e.type === 'temperature' ? [['_probeKind', 'Device Type', 'sel', tempKinds().map(([k, l, x]) => [k, `${shownType({ ...x, type: 'temperature' })}   ${probeShort(l, x)}`]), false, false, { tip: PROBE_KIND_TIP }]] : []),
     ...(!(ivDevice && e.type === 'temperature') && codes.length > 1 && !(e.template && e.typeCode) && (!dd || pwm) ? [['typeCode', 'Device Type', 'sel', codes.map(([c, l]) => [c, `${shownType({ ...e, typeCode: c })}   ${l}`]), false, false, { tip: typeTip(e) }]] : []),
@@ -8445,7 +8446,7 @@ async function newDeviceDialog(e, hint, what) {
         for (const k of ['label', 'hideName', 'device', 'channel', 'probeIndex', 'owCircuit', 'typeCode', 'workspace', ...PORT_POP_KEYS, ...(dd ? [...(pwm ? [] : ['tap']), 'imageOff', 'imageOverlay', 'flipH', 'flipV', 'nameFontSize', 'nameFontFamily', 'nameBold', 'nameColor', 'nameBg', 'nameAlign'] : []),
           ...(isPumpDev(e) ? ['cover', 'coverColor', 'pumpIn', 'pumpOut', 'pumpLink', 'ipTypeIn', 'ipTypeOut', ...PUMP_TYPE_KEYS] : []), ...(elem && !isSkyElem(e) ? ['imageOn'] : []), ...(mbv ? ['tapwater', 'closeAll', 'openAll'] : []), ...(pwm ? ['initial', 'precision', 'signal', 'units', 'rangeLow', 'rangeHigh', 'voltTable'] : []), ...(pr ? ['units', 'precision', 'offset', 'probeVessel', ...PROBE_SETTING_KEYS] : []), ...(mbv && !e.template ? ['imageOn', 'orientation', 'ipInX', 'ipInY', 'ipOutX', 'ipOutY'] : [])]) if (work[k] === undefined || work[k] === '') delete e[k]; else e[k] = work[k];
         if (e.gasValve) { e.gasValve = work.gasValve || e.gasValve; e.gasPower = work.gasPower || e.gasPower; e.tap = 'toggle'; }      // a Gas Valve: On / Off only
-        if (elem && work.heatMethod) { e.heatMethod = work.heatMethod; if (work.heatMethod !== 'onoff') e['methodSpot_' + work.heatMethod] = true; }      // its Primary Heating Method, in use
+        if (elem && work.heatMethod) { e.heatMethod = work.heatMethod; if (work.heatMethod !== 'onoff') e['methodSpot_' + work.heatMethod] = true; addMethodSave(work, e); }      // its Primary Heating Method, in use
         if (profKind === 'valve') e._valveProfile = work.useProfile;        // applied once the box closes (addThing)
         if (pr) {        // Orientation (Rotate) and Flip: the box turns with the picture (Rule 5.30)
           const before = { ...e }; flipFrom(work);
@@ -11742,6 +11743,25 @@ const portNote = it => ['_portNote', !it.device || it.channel === undefined || i
 // The keys a method's ⬢ dialog sets: its Use Method switch, the Probe the methods share, and its own settings
 const methodSetKeys = k => ['methodSpot_' + k, ...(NEEDS_PROBE.includes(k) ? ['input'] : []), ...HEAT_SETTINGS[k].map(s => s[1]),
   ...(k === 'hysteresis' ? ['predictive'] : []), ...(AUTO_PERCENT_METHODS.includes(k) ? ['reversed'] : [])];
+// The Primary Heating Method's own settings right on the Add dialog of a Heating Element, a line below the Port (OakBarn Brewery,
+// 2026-12-04, his Heating Element markup: "When Hysteresis is chosen, add the addition attributes for Hysteresis on the Dialog ... add in
+// line below Port. When Duty Cycle is chosen add the Duty Cycle attributes. If PID is chosen add the attributes"). Each method has its own
+// boxes (_hm_<method>_<key>, two to a line), shown only while it is the Primary Heating Method; Save copies the shown ones to the Element.
+const ADD_METHOD_KEY = (k, key) => `_hm_${k}_${key}`;
+function addMethodFields(x = {}) {
+  const out = [];
+  for (const [k] of HEAT_METHODS) {
+    const l = HEAT_SETTINGS[k].map(([p, key, label]) => [ADD_METHOD_KEY(k, key), key === 'onOffset' ? 'Offset (-)' : label, 'num', null, false, false,
+      { ...(elemTip(key) ? { tip: elemTip(key) } : {}), def: heatDefault(k, p) }]);
+    for (let i = 0; i < l.length; i += 2) out.push([...l[i].slice(0, 6), { ...l[i][6], ...(l[i + 1] ? { with: l[i + 1] } : {}), showIf: it => (it.heatMethod || 'hysteresis') === k, ...x }]);
+  }
+  return out;
+}
+// the shown method's boxes, typed ones only, onto the Element (an empty box keeps Skynet's start, Rule 18.36)
+function addMethodSave(work, e) {
+  const k = work.heatMethod; if (!HEAT_SETTINGS[k]) return;
+  for (const [, key] of HEAT_SETTINGS[k]) { const v = work[ADD_METHOD_KEY(k, key)]; if (v !== undefined && v !== '' && Number.isFinite(+v)) e[key] = key === 'onOffset' ? -Math.abs(+v) : +v; }
+}
 // One method's own dialog (Rule 6.19, OakBarn Brewery, 2026-11-15): Use Method on top; set to No, every other setting is hidden (they are
 // kept). Direct and the Current Method are always in use (greyed). Hysteresis keeps its Integrate_4 rows (Probe and Setpoint on one line,
 // Direction with its Offset, Predictive with its Delay, each with its wave).
@@ -12630,6 +12650,10 @@ function deviceModel(it, item, list) {
   const title = takeAll(f => f[6]?.inTitle);
   const state = take(f => f[2] === 'state');
   const label = take(f => f[0] === 'label'), lv = take(f => f[0] === 'hideName' || f[0] === 'labelVisible');
+  // the Voice Command right under Label Visible, the third line (OakBarn Brewery, 2026-12-01), then a Heating Element's Primary Heating
+  // Method above its Interface, and that method's settings a line below the Port (OakBarn Brewery, 2026-12-04, his Heating Element markup)
+  const voice = take(f => f[0] === 'apiName'), hmeth = isHeatElem(it) ? take(f => f[0] === 'heatMethod' && /^Primary/.test(lbl(f))) : null;
+  const hmSets = takeAll(f => /^_hm_/.test(f[0]));
   const iface = take(f => f[0] === 'device'), port = iface?.[6]?.with ? null : take(f => f[0] === 'channel');
   const tab = take(f => f[0] === 'workspace' || /^3\. Built into/.test(lbl(f)));
   const layer = take(f => f[0] === 'layer' || /Layer$/.test(lbl(f)) || f[0] === 'vdevLayer');
@@ -12660,7 +12684,7 @@ function deviceModel(it, item, list) {
   const ifaceRow = iface && port ? opt(iface, { with: port }) : iface;
   const typeRow = type && (wgt || type[2] === 'sel') ? type : type ? ( ['typeCode', 'Device Type', 'ro', type[3] ?? shownType(it), false, false, type[6] || {}]) : wgt ? null : ['typeCode', 'Device Type', 'ro', shownType(it), false, false, { tip: typeTip(it), ...aft }];
   return [...title, ...(state ? [state] : []),
-    ...(label ? [label] : []), ...(lv ? [lv] : []), ...(ifaceRow ? [ifaceRow] : []), ...(tab ? [tab] : []), ...(layer ? [layer] : []),
+    ...(label ? [label] : []), ...(lv ? [lv] : []), ...(voice ? [voice] : []), ...(hmeth ? [hmeth] : []), ...(ifaceRow ? [ifaceRow] : []), ...hmSets, ...(tab ? [tab] : []), ...(layer ? [layer] : []),
     ...(name ? [name] : []), ...chg, ...(sug ? [sug] : []), ...prof,
     graphic, ...look, ...orient, ...(hose ? [hose] : []),
     ...(cover ? [cover] : tap ? [opt(tap, {})] : []),

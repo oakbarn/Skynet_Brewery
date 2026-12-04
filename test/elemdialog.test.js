@@ -47,3 +47,18 @@ console.log('elemdialog tests passed');
   assert.ok(app.includes("['PWM (0 to 100%)', 'pwm']"), 'the Heating Element list PWM row is a Heating Element on the PWM Method (entry 3)');
   console.log('heating labels tests passed');
 }
+
+// The Primary Heating Method's settings on the Add dialog (OakBarn Brewery, 2026-12-04, his Heating Element markup: "When Hysteresis is
+// chosen, add the addition attributes for Hysteresis on the Dialog ... add in line below Port")
+{
+  const { HEAT_SETTINGS } = await import('../public/heatmethod.js');
+  const src = app.slice(app.indexOf('const ADD_METHOD_KEY'), app.indexOf("// One method's own dialog"));
+  assert.ok(src.includes("showIf: it => (it.heatMethod || 'hysteresis') === k"), 'only the picked method\'s boxes show');
+  const save = new Function('HEAT_SETTINGS', src.slice(0, src.indexOf('\n')) + src.slice(src.indexOf('function addMethodSave')) + '; return addMethodSave;')(HEAT_SETTINGS);
+  const e = {}; save({ heatMethod: 'hysteresis', _hm_hysteresis_target: '152', _hm_hysteresis_onOffset: '1', _hm_hysteresis_onDelay: '', _hm_pid_kp: '5' }, e);
+  assert.deepEqual(e, { target: 152, onOffset: -1 }, 'the shown method\'s typed boxes only; a heating Offset has a minus (Rule 6.19)');
+  const e2 = {}; save({ heatMethod: 'onoff' }, e2); assert.deepEqual(e2, {}, 'Direct has nothing to set');
+  assert.ok(app.includes('...(elem ? addMethodFields() : []),') && app.includes('addMethodSave(work, e); }'), 'on the Add dialog, saved with it');
+  assert.ok(app.includes('...(voice ? [voice] : []), ...(hmeth ? [hmeth] : []), ...(ifaceRow ? [ifaceRow] : []), ...hmSets, ...(tab ? [tab] : [])'), 'Voice Command, Primary Heating Method, Interface, its settings, then Tab');
+  console.log('heating method settings on Add tests passed');
+}
