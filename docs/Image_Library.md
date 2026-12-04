@@ -114,7 +114,7 @@ Notes: "viewBox" is the drawing's own size in SVG units (it scales to any size o
 |---|---|---|---|
 | `BigMacRElementOff.svg` | BigMac heating element, off (grey), mounting flange on the right. Same size as BigMacRElementOff.png. | viewBox 0 0 51 24 (51x24) | not used yet |
 | `BigMacRElementOn.svg` | BigMac heating element, on (red), mounting flange on the right. A copy of BigMacRElementOff.svg with the element red. Same size as BigMacRElementOn.png. | viewBox 0 0 51 24 (51x24) | not used yet |
-| `Burner No Flame.svg` | cast-iron jet burner with brass jets, no flame. Same size as Burner No Flame.png. | viewBox 0 0 400 400 (400x400) | not used yet |
+| `Burner No Flame.svg` | cast-iron jet burner with brass jets, no flame. Same size as Burner No Flame.png. | viewBox 0 0 400 400 (400x400) | the Gas Burner Picture under a gas heated vessel (no flame) |
 | `Equipment_RIMS.svg` | Skynet RIMS tube: liquid in at the top left, out at the bottom right; probe (purple) in the left end, element (red) in the right end | viewBox 0 0 200 100 (200x100) | Equipment Widget "RIMS tube" |
 | `Fitting_Elbow45.svg` | Skynet 45 degree elbow: openings at the middle of the Left edge and near the top right corner | viewBox 0 0 100 100 (100x100) | Skynet Bundled Fitting picture choice |
 | `Fitting_Elbow90.svg` | Skynet 90 degree elbow: openings at the middle of the Bottom and Right edges | viewBox 0 0 100 100 (100x100) | Skynet Bundled Fitting picture choice |
@@ -134,7 +134,11 @@ Notes: "viewBox" is the drawing's own size in SVG units (it scales to any size o
 | `Skynet_TC1_2_Rims_Device.svg` | Skynet RIMS tube, an Integrated Device (Fritz's drawing, 2026-10-23): wort in at the top left and out at the bottom (TC fittings with their IPs built in), th... | viewBox 0 0 413 58 (413x58) | Integrated Device Template RIMS_Tube |
 | `herms_coil.svg` | HERMS coil. | viewBox 0 0 180 180 (180x180) | Vessel/Equipment Template HERMS_Coil; Equipment Widget "HERMS coil" |
 | `trub_filter.svg` | Trub / hop filter canister. | viewBox 0 0 100 170 (100x170) | Vessel/Equipment Template Trub_Filter; Equipment Widget "Trub filter" |
-| `Burner_Jet_Flame.svg` | Skynet drawing (OakBarn Brewery, 2026-11-17): cast-iron jet burner with brass jets, lit: a blue flame on every jet. The lit partner of Burner No Flame.svg, s... | viewBox 0 0 400 400 (400x400) | not used by anything yet (in the picture list only) |
+| `Burner_Jet_Flame.svg` | Skynet drawing (OakBarn Brewery, 2026-11-17): cast-iron jet burner with brass jets, lit: a blue flame on every jet. The lit partner of Burner No Flame.svg, s... | viewBox 0 0 400 400 (400x400) | the Gas Burner Picture under a gas heated vessel, while its Gas Burner Valve is open |
+| `Igniter_Flat_Plate_Off.svg` | Skynet drawing (OakBarn Brewery, 2026-12-04): a Flat Plate hot surface igniter, cold. Picture 284. | viewBox 0 0 200 200 (200x200) | an Igniter set to Flat Plate (Off picture); Igniter group |
+| `Igniter_Flat_Plate_On.svg` | Skynet drawing (OakBarn Brewery, 2026-12-04): a Flat Plate hot surface igniter, glowing. Picture 285. | viewBox 0 0 200 200 (200x200) | an Igniter set to Flat Plate (On picture); Igniter group |
+| `Igniter_Pilot_Off.svg` | Skynet drawing (OakBarn Brewery, 2026-12-04): a Pilot igniter (pilot burner and spark rod), unlit. Picture 286. | viewBox 0 0 200 200 (200x200) | an Igniter set to a Pilot (Off picture); Igniter group |
+| `Igniter_Pilot_On.svg` | Skynet drawing (OakBarn Brewery, 2026-12-04): a Pilot igniter, lit: a small blue pilot flame. Picture 287. | viewBox 0 0 200 200 (200x200) | an Igniter set to a Pilot (On picture); Igniter group |
 | `Ceramic_Heat_Emitter_Off.svg` | Skynet drawing: ceramic heat emitter (a heat bulb with no light) in a screw base, off. See-through background. | viewBox 0 0 40 56 (40x56) | Panel code (app.js) |
 | `Ceramic_Heat_Emitter_On.svg` | Skynet drawing: ceramic heat emitter (a heat bulb with no light) in a screw base, on: glowing hot. See-through background. | viewBox 0 0 40 56 (40x56) | Panel code (app.js) |
 | `Heat_Mat_Off.svg` | Skynet drawing: heat mat (pad) for a fermentor, off. See-through background. | viewBox 0 0 64 40 (64x40) | Panel code (app.js) |

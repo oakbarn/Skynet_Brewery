@@ -51,3 +51,26 @@ assert.equal(valveSide('Images/Skynet/Valves/Valve_Motor_Butterfly_ClosedFront.s
   const t = { imageOff: 'Images/Skynet/Valves/Motorized_TC15_Ball_Valve_Vertical.svg', orientation: 'l45', x: 0, y: 0, w: 64, h: 32 }; assert.ok(!fitValveBox(t), 'turned 45 degrees: the old box'); }
 assert.ok(fs.readFileSync(path.join(ROOT, 'public', 'style.css'), 'utf8').includes('.el.vcrop-h { background-size: 100% auto; background-position: 50% 3.509%; }'), 'the picture is cut to the valve band');
 console.log('valve standard sample ok');
+// All valves the same size (Fritz, 2026-12-04: "Why are these Smaller? All Valves same size!"): a side-view valve with a short pipe stub
+// is no longer cut to about half size, and one already cut grows back to the standard 75 long x 93 across once
+{
+  const { Store } = await import('../lib/store.js');
+  const os = await import('node:os');
+  const run = (extra, v) => {
+    const d = fs.mkdtempSync(path.join(os.tmpdir(), 'vsame-')), cfg = path.join(d, 'brewery.json');
+    const valve = { name: 'BM_26_DO@Valve_E_Kettle~out_BH', type: 'digitalOut', subtype: 'valve', workspace: 'Main', imageOff: 'Images/Skynet/Valves/Motorized_TC15_Ball_Valve_Vertical.svg', ...v };
+    const cx = valve.x + valve.w / 2, cy = valve.y + valve.h / 2;
+    const pipe = { id: 'p1', kind: 'pipe', workspace: 'Main', from: `dev:${valve.name}:out`, to: 'x', points: [[cx, cy + 20], [cx, cy + 50]] };   // a short stub below
+    fs.writeFileSync(cfg, JSON.stringify({ workspaces: [{ name: 'Main' }], elements: [valve], graphics: [pipe], ...extra }));
+    const s = new Store(cfg, path.join(d, 'data')); s.load();
+    const e = s.config.elements.find(x => x.name === valve.name); fitValveBox(e); return e;
+  };
+  const a = run({}, { x: 100, y: 100, w: 79, h: 79 });
+  assert.deepEqual([a.w, a.h], [93, 75], 'an older square valve with a short stub comes out the standard size');
+  const b = run({ valveStandard: true }, { x: 100, y: 100, w: 49, h: 40 });
+  assert.deepEqual([b.w, b.h], [93, 75], 'a valve already cut to half size grows back once');
+  assert.ok(Math.abs((b.y + b.h / 2) - 120) <= 1, 'about its middle');
+  const c = run({ valveStandard: true, valveSameSize: true }, { x: 100, y: 100, w: 50, h: 40 });
+  assert.deepEqual([c.w, c.h], [50, 40], 'only once: a size the user sets later stays');
+}
+console.log('valves same size ok');

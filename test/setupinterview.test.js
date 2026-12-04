@@ -513,7 +513,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
     assert.equal(m.IOT_DIALOGS.at(-1).body.at(-1).img, 'help_pictures/Pump_Daisy_Chain.png'); }
   assert.deepEqual(ifc('knowiot'), ['automation', 'planKind', 'planPumps', 'planValves', 'brainKind', 'interfaceCount', 'buildAll']);
   assert.deepEqual(ifc('wired'), ['automation', 'brainKind', 'interfaceCount', 'buildAll']);
-  assert.equal(interfaceCountOf('3'), 3); assert.equal(interfaceCountOf('0'), null); assert.equal(interfaceCountOf('10'), null); assert.equal(interfaceCountOf(''), null);
+  assert.equal(interfaceCountOf('3'), 3); assert.equal(interfaceCountOf('0'), 0, 'zero to 9 (his 6.18 picture)'); assert.equal(interfaceCountOf('-1'), null); assert.equal(interfaceCountOf('10'), null); assert.equal(interfaceCountOf(''), null);
   const ic = SETUP_QUESTIONS.find(q => q.id === 'interfaceCount');
   assert.ok(answerError(ic, '12') && !answerError(ic, '2'));
   const out = setupSave({ ...startAnswers(ctx()), automation: 'wired', interfaceCount: '2' }, ctx(), undefined, new Set(['automation', 'interfaceCount']), true).brewDefaults;
@@ -557,7 +557,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
     assert.equal(sv.v1SpargeValve, undefined, 'no Sparge Return: not kept'); assert.equal(sv.v1Valves, undefined);
     assert.equal(startAnswers({ ...ctx(), defaults: { v1OutletValveConn: 'pipe' } }).v1OutletValveConn, 'pipe', 'the Connection opens as saved');
     assert.equal(startAnswers(ctx()).v1OutletValveConn, '', 'Choose until picked');
-    assert.deepEqual(m.VALVE_CONNS.map(c => c[1]), ['Hose with Quick Disconnects', 'Hose to connect to a Pipe Later', 'Pipe to connect to a Pipe Later', 'Leave as Open IP']);
+    assert.deepEqual(m.VALVE_CONNS.map(c => c[1]), ['Hose with Quick Disconnects', 'Hose Connected to Manifold', 'Pipe Connected to Manifold', 'Leave as Open IP']);
     assert.equal(m.interviewPot({ ...va, v1OutletValve: 'bfly', v1OutletValveConn: 'hose' }, 'v1').outletQd, undefined, 'only a Hose with Quick Disconnects puts a QD on its end'); }
   const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(src, /\['automation', 'How automated is your brewery\?', 'sel'/); assert.match(src, /\['interfaceCount', `How many Interfaces/); assert.match(src, /\['planKind', 'Plan: what kind of brewer', 'sel'/); }
@@ -696,7 +696,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   console.log('setup interview: Enter to the next box ok'); }
 // an Open Fitting (hole) is drawn in the vessel pictures (2026-11-28: his picture, nothing was drawn there)
 { const app = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), css = (await import('node:fs')).readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');
-  assert.match(app, /else if \(p\.part === 'extra'\) box\.append\(h\('div', \{ class: 'potLookOpen'/); assert.match(css, /\.potLookOpen \{/);
+  assert.match(app, /else if \(p\.part === 'extra'\) \{ box\.append\(h\('div', \{ class: 'potLookOpen'/); assert.match(css, /\.potLookOpen \{/);
   console.log('setup interview: Open Fitting drawn ok'); }
 // the Steam Slayer is drawn in the vessel pictures (2026-11-28: "Building a vessel steam slayer did not create IP")
 { const app = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
@@ -999,15 +999,25 @@ console.log('setup interview: size boxes and Click to proceed ok');
 // 11A. Sparge Return Inlet Shutoff: Elbow choices; 11A and 11B drawn on the Built picture (OakBarn Brewery, 2026-11-30, his picture)
 { const vp = await import('../public/vesselpot.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.deepEqual(vp.POT_SPARGE_SHUT.map(([k]) => k), ['none', 'mball', 'motor', 'elbowMball', 'elbowMotor']);
-  assert.match(src, /const out = p\.x < 0\.5 \? -1 : 1, tee = SPARGE_TEE_PICS\[w\.spargeTee\], sv = SPARGE_SHUT_PICS\[w\.spargeShut\], wall = M \+ potWalls\(w\)\[out > 0 \? 1 : 0\] \* PW;/);
-  assert.match(src, /if \(sv\) pic\(sv, wall \+ out \* 18, y, 36, 36, svTip\)/, 'outside the vessel, from its wall out (his 4.14 picture): the Shutoff on the IP');
-  assert.match(src, /if \(tee\) pic\(tee, wall \+ out \* \(\(sv \? 36 : 0\) \+ 20\), y, 40, 34, teeTip\)/, 'the Temperature Tee last, on the last Outlet IP of the chain (2026-12-03)');
+  assert.match(src, /const out = p\.x < 0\.5 \? -1 : 1, sv = SPARGE_SHUT_PICS\[w\.spargeShut\], wall = M \+ potWalls\(w\)\[out > 0 \? 1 : 0\] \* PW;/);
+  assert.match(src, /else if \(sv\) \{ part\(sv, VL, VL, out > 0 \? 0 : 1, 0\.5, xx, y, svTip\); xx \+= out \* VL; \}/, 'outside the vessel, from its wall out (his 4.14 picture): the Shutoff on the IP');
+  assert.match(src, /if \(teeSrc\) \{ part\(teeSrc, TW, TH, out > 0 \? 0 : 1, TY, xx, y, teeTip\)/, 'the Temperature Tee last, on the last Outlet IP of the chain (2026-12-03)');
+  // the ends line up, each part placed by its IP; the Tee's probe in its short side (the branch), pointing straight out (2026-12-03, his 4.14 picture)
+  assert.match(src, /const SPARGE_TEE_BRANCH = \{ instrument: 'Images\/Skynet\/Other_Equipment\/Skynet_TC15_Instrument_Tee_Probe_Branch\.svg', long: 'Images\/Skynet\/Other_Equipment\/Skynet_TC15_Long_Tee_Probe_Branch\.svg' \}/);
+  assert.match(src, /if \(teeSrc\) \{ part\(teeSrc, TW, TH, 0, TY, cx, yy, teeTip, out > 0 \? 'rotate\(90deg\) scaleY\(-1\)' : 'rotate\(90deg\)'\)/, 'run up and down, the branch out from the vessel');
   assert.deepEqual(vp.POT_OUTLET.map(([k]) => k), ['low', 'midlow', 'drain', 'bottom', 'none'], 'Center Mid Low after Center Low (his Outlet picture)');
   assert.ok(vp.potSpots({ ...vp.potStart({ diameter: 16, vheight: 20 }), outlet: 'midlow' }).some(p => p.key === 'outlet'), 'Center Mid Low has its Outlet IP');
   console.log('setup interview: sparge shutoff + tee ok'); }
+// a red dot on a Build Tab only on the open ends, where a hose, fitting or pipe joins; none on the probe (his 4.15 picture, 2026-12-03)
+{ const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(src, /ends = box\._ends = \[\], end = \(x, y, name\) => ends\.push\(\{ x, y, name \}\)/);
+  assert.match(src, /for \(const e of b\._ends \|\| \[\]\) b\.append\(h\('div', \{ class: 'potLookDot'/);
+  assert.match(src, /end\(xx, y, sv \|\| teeSrc \? `\$\{p\.name\}: open end` : p\.name\)/, 'the end of the sparge chain');
+  assert.doesNotMatch(src, /p\.part === 'probe'[^\n]*end\(/, 'never on a Temperature Probe');
+  console.log('setup interview: red dots on open ends ok'); }
 // the Steam Slayer drawn on the Built picture, with its Reducer when picked (OakBarn Brewery, 2026-11-30: "and on a steam slayer")
 { const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.match(src, /if \(mode === 'built'\) \{ const out = p\.x < 0\.5 \? -1 : 1, rd = w\.steamReducer === 'reducer', d = h\('div', \{ class: 'potLookSlayer'/);
+  assert.match(src, /if \(mode === 'built'\) \{ const out = p\.x < 0\.5 \? -1 : 1, rd = steamRd\(w\), fit = w\.steamFit/);
   assert.match(src, /d\.innerHTML = steamSlayerSvg\(out\)/);
   console.log('setup interview: Steam Slayer built ok'); }
 // ⧉ Copy Pump, and Voice Command on the pump box with the same-as-Label switch (OakBarn Brewery, 2026-11-30)
@@ -1185,5 +1195,102 @@ console.log('setup interview: size boxes and Click to proceed ok');
 { const si = await import('../public/setupinterview.js'), src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.equal(si.VALVE_PAGES.find(x => x.id === 'v2Valves').vessel, 'v2');
   assert.match(src, /if \(r\.vf && x\) a\[v \+ 'Box'\] = /, 'a valve set here writes the vessel box valve');
-  assert.match(src, /function valveConnPic\(w, list/); assert.match(src, /'stroke-dasharray': '7 5'/);
+  assert.match(src, /function valveConnPic\(w, list/);
   console.log('Manual Valves page: clone + picture ok'); }
+// the vessel's box page warns about an Outlet or Tangential Inlet left with no valve, never a Sparge Return or Steam Slayer (OakBarn Brewery, 2026-12-03, his 4.19 picture)
+{ const m = await import('../public/setupinterview.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.deepEqual(m.boxValvesNone({ outlet: 'low', outletValve: 'none', tangential: 'fll', tangentialValve: 'mballElbow', sparge: 'fhl', spargeShut: 'none', steam: 'fhr' }), ['Outlet']);
+  assert.deepEqual(m.boxValvesNone({ outlet: 'low', outletValve: 'none', tangential: 'fll', tangentialValve: 'none' }), ['Outlet', 'Tangential Inlet']);
+  assert.deepEqual(m.boxValvesNone({ outlet: 'none', outletValve: 'none', tangential: 'none', tangentialValve: 'none' }), [], 'no Outlet on the vessel: nothing to warn');
+  assert.match(src, /noneWarn = \(\) => \{ const l = boxValvesNone\(work\); nw\.textContent = l\.length \? VALVE_NONE_WARN\(l\.join\(' and '\)\)/, 'the same red warning, one only');
+  console.log('setup interview: vessel box valve None warning ok'); }
+// a Peltier's Skynet Control? on the cooled page, under Peltier only (OakBarn Brewery, 2026-12-03, his 4.25 picture)
+{ const m = await import('../public/setupinterview.js'), cf = await import('../public/confirm.js'), fs = await import('node:fs');
+  const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), eng = fs.readFileSync(new URL('../lib/engine.js', import.meta.url), 'utf8');
+  const q = m.SETUP_QUESTIONS.find(x => x.id === 'f1Cool');
+  assert.deepEqual([q.sky.tick, q.sky.key, q.sky.start], ['peltier', 'f1Skynet', m.PELTIER_SKYNET_START]);
+  assert.equal(m.PELTIER_SKYNET_START, false, 'almost always external: unticked to start');
+  assert.match(src, /external: !\(x\.k === 'peltier' && a\?\.\[x\.t \+ 'Skynet'\] === true\)/, 'its External Control starts the other way round');
+  assert.match(src, /if \(e && x\.k === 'peltier'\) \{ a\[x\.t \+ 'Skynet'\] = !e\.external;/, 'and a change there changes it here');
+  assert.match(src, /confirmation: true, \.\.\.\(x\.k === 'peltier' \? \{ byHandNote: MONITOR_NOTE \} : \{\}\)/, 'manual: Done, and the message to watch it');
+  assert.match(cf.MONITOR_NOTE, /Skynet cannot run or watch it/);
+  assert.match(eng, /\.\.\.\(el\.byHandNote \? \{ note: String\(el\.byHandNote\) \} : \{\}\)/);
+  assert.match(src, /title: q\.sky\.tip/);
+  console.log('setup interview: Peltier Skynet Control ok'); }
+// 5.1: the same look as 4.1, and the Default Pump (OakBarn Brewery, 2026-12-03, his 5.1 picture: "repeat the look though out all the dialogs"; "set the Default Pump in Default settings")
+{ const m = await import('../public/setupinterview.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  const q = m.SETUP_QUESTIONS.find(x => x.id === 'pumpTotal');
+  assert.equal(q.ask, 'How many pumps do you have (or are you building)?'); assert.equal(q.after, `From ${m.PUMPS_MIN} to ${m.PUMPS_MAX} maximum`); assert.ok(q.defPump && q.noWhy);
+  assert.match(src, /joined\.id === '_manifold' \? groupAsks\('Manifold', 'pumpTotal', 'p', 'pump'\)/, 'each pump once, grouped as the vessels');
+  assert.match(src, /const bd = \{ \.\.\.\(S\.config\.brewDefaults \|\| \{\}\), pumpModel: k, pumpType: ty \}/, 'the Default Pump is Default settings\' Pump');
+  assert.equal(m.pumpTypeOfModel(m.pumpModelsOf('sump')[0][1]), 'sump');
+  console.log('setup interview: 5.1 Default Pump and look ok'); }
+// the Voice Command same as Label Tick Box at the right end of its line, its words close beside it, in every dialog (OakBarn Brewery, 2026-12-03, his 5.3 picture)
+{ const css = (await import('node:fs')).readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');
+  assert.match(css, /\.setupDlg \.fldPair > input\.tickBox \{ flex: none; width: 20px; min-width: 0; margin-right: 0; \}/);
+  assert.match(css, /\.setupDlg \.fldPair > \.pairLbl:has\(\+ input\.tickBox:last-child\) \{ margin-left: auto;/);
+  console.log('setup interview: Voice Command tick lined up ok'); }
+// the Manual Valves page: no "(as on the vessel)", the vessel's own valve by its name (OakBarn Brewery, 2026-12-03, his picture: "KISS ... not something cryptic")
+{ const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(src, /\['', '\(as on the vessel\)'\]/);
+  assert.match(src, /r\.box && !r\.choices\.some\(\(\[k\]\) => k === r\.box\) \? \[\[r\.box, POT_VALVES\.find/, 'a Motorized one by its name');
+  assert.match(src, /\(cur \|\| 'none'\) === k \? \{ selected: true \}/);
+  console.log('setup interview: Manual Valves rows by name ok'); }
+// 6.14: short names in two groups, the None warning by the heading, the liquid pouring out, the Sample Manifold area under the vessel (OakBarn Brewery, 2026-12-03, his 6.14 picture)
+{ const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(src, /h\('b', \{ title: r\.words \}, r\.key\)/);
+  assert.match(src, /body\.querySelector\('\.setupHead2'\)\?\.after\(h\('div', \{ class: 'valveNoneWarn valveNoneTop'/);
+  assert.match(src, /if \(v === 'none' && field !== 'steam' && field !== 'sparge'\) \{/, 'None: the liquid pours out (never from a Sparge Return or Steam Slayer)');
+  console.log('setup interview: 6.14 Manual Valves look ok'); }
+// 6.14 with the Sample Manifold drawn in (OakBarn Brewery, 2026-12-04, his 6.14 picture): each connected valve down to a full size
+// Motorized valve and into one manifold pipe, the words beside the vessel, no red dashed line
+{ const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(src, /const SAMPLE_MANIFOLD_WORDS = \['Sample Manifold for Illustration purposes only\.', 'YOU build your own manifold \(or not\)\.'\];/);
+  const fn = src.slice(src.indexOf('function valveConnPic('), src.indexOf('function potLook('));
+  assert.doesNotMatch(fn, /stroke-dasharray|#d32f2f|Sample Manifold area/, 'no red dashed line, no placeholder box');
+  assert.match(fn, /const VW = 93, VH = 75,/, 'the sample valves full size, as on a Tab');
+  assert.match(fn, /Motorized_TC15_Ball_Valve_Vertical\.svg/);
+  assert.match(fn, /the manifold pipe: an elbow on the first, a tee on each of the others/);
+  assert.match(fn, /if \(conn === 'qd'\) \{ const d = vert/, 'a Hose with QDs hangs from the valve, not joined');
+  assert.match(fn, /while \(cols\.length < 2\)/, 'two sample valves at least, one unconnected when only one is joined');
+  assert.match(src, /rows\.filter\(r => !\['Outlet', 'Tangential'\]\.includes\(r\.key\) && r\.on\)/, 'Sparge and Steam rows only when the vessel has them');
+  console.log('setup interview: 6.14 Sample Manifold ok'); }
+// 6.14 for a pot with no Outlet or Inlet at all: the page still shows, its rows ⛔ (OakBarn Brewery, 2026-12-04: "including a Pot with no outlets at all")
+{ const m = await import('../public/setupinterview.js');
+  const a = { automation: 'newiot', vesselCount: '2', v1Heat: 'gasburner', v1Use: 'hlt', v1Box: { outlet: 'none' }, v2Heat: 'gasburner', v2Use: 'bk' };
+  assert.ok(m.valveRowsOf(a, 'v1').every(r => !r.on), 'nothing on it');
+  const pg = m.VALVE_PAGES.find(x => x.id === 'v1Valves'); assert.ok(pg.show(a), 'its Manual Valves page still shows');
+  console.log('setup interview: 6.14 pot with no outlets ok'); }
+// the Glossary's Manifold Symbols, English and French (OakBarn Brewery, 2026-12-04: "WE need all those symbols in the Glossary under Manifold Symbols")
+{ const fs = await import('node:fs'), rd = p => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
+  for (const p of ['../help/13-glossary.md', '../help/fr/13-glossary.md']) { const g = rd(p);
+    assert.match(g, /\{#manifold-symbols\}/, p); assert.match(g, /!\[Symbol: Quick Disconnect \(QD\)\]\(Images\/Skynet\/Valves\/Quick_Disconnect\.svg\)/, p);
+    for (const m of g.matchAll(/!\[Symbol: [^\]]*\]\((Images\/Skynet\/[^)]+)\)/g)) assert.ok(fs.existsSync(new URL('../media/' + m[1], import.meta.url)), m[1]); }
+  console.log('glossary: Manifold Symbols ok'); }
+// the Steam Slayer row by its IP size (OakBarn Brewery, 2026-12-04, his Steam Slayer picture; "None is Ok on a High IP")
+{ const m = await import('../public/setupinterview.js'), vp = await import('../public/vesselpot.js');
+  assert.deepEqual(m.STEAM_CHOICES['2.0'].map(c => c[1]), ['Reducer with Steam Slayer', 'Reducer', 'Reducer with Elbow with Manual Ball Valve', 'Reducer with Elbow and Motorized Ball Valve', 'None']);
+  assert.deepEqual(m.STEAM_CHOICES['1.5'].map(c => c[1]), ['Steam Slayer', 'Elbow with Manual Ball Valve', 'Elbow and Motorized Ball Valve', 'None']);
+  const a = { automation: 'newiot', vesselCount: '2', v1Heat: 'gasburner', v1Use: 'bk', v1Parts: { steamSlayer: 'fhr' }, v2Heat: 'gasburner', v2Use: 'hlt' };
+  let r = m.valveRowsOf(a, 'v1').find(x => x.key === 'Steam'); assert.ok(r.on); assert.equal(m.rowValveOf(a, r), 'rSlayer', 'a 2.0 TC IP to start: the Steam Slayer on its Reducer');
+  assert.equal(m.interviewPot(a, 'v1').steamReducer, 'reducer');
+  const b = { ...a, v1Box: { steamIp: '1.5' }, v1SteamValve: 'rSlayer' }; r = m.valveRowsOf(b, 'v1').find(x => x.key === 'Steam');
+  assert.equal(m.rowValveOf(b, r), 'slayer', 'an answer that does not fit the IP size: the Steam Slayer'); assert.equal(m.interviewPot(b, 'v1').steamReducer, 'none');
+  assert.equal(m.interviewPot({ ...b, v1SteamValve: 'elbowMotor' }, 'v1').steamFit, 'elbowMotor');
+  assert.ok(!m.valvesNone({ ...a, v1SteamValve: 'none' }, 'v1').some(x => x.key === 'Steam'), 'None on a High IP: no warning');
+  assert.equal(vp.steamRd({ steamIp: '2.0' }), true); assert.equal(vp.steamRd({ steamIp: '1.5' }), false);
+  console.log('setup interview: Steam Slayer by IP size ok'); }
+// 6.18 How many Interfaces: zero to 9, with his words under the hint (OakBarn Brewery, 2026-12-04, his 6.18 picture)
+{ const m = await import('../public/setupinterview.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  const q = m.SETUP_QUESTIONS.find(x => x.id === 'interfaceCount');
+  assert.equal(m.askOf(q, {}), 'How many Interfaces (boards) do you have, or plan to have? Type a number from 0 to 9.');
+  assert.equal(q.under, m.INTERFACES_WORDS); assert.equal(m.INTERFACES_WORDS.length, 2); assert.match(m.INTERFACES_WORDS[0], /^YOU set the number and types of Interfaces you want from zero to 9\./);
+  assert.match(m.INTERFACES_WORDS[1], /You are in Control, not Skynet\.$/);
+  assert.match(src, /if \(q\.under\) body\.append\(\.\.\.q\.under\.map/);
+  console.log('setup interview: 6.18 How many Interfaces ok'); }
+// Hose or Pipe to connect to Manifold: a short one on the valve, its far end open (OakBarn Brewery, 2026-12-03, his 6.14 picture)
+{ const m = await import('../public/setupinterview.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.equal(m.interviewPot({ automation: 'newiot', vesselCount: '1', vessel1Heat: 'gasburner', v1OutletValve: 'mball', v1OutletValveConn: 'pipe' }, 'v1').outletConn ?? 'pipe', 'pipe');
+  assert.match(src, /from: ip\.id, to: null, tplHose: g\.id \};\n\s*stampIpType\(p\); giveName\(p, draft\.graphics\); draft\.graphics\.push\(p\); \};/, 'its far end open, moving with the vessel');
+  assert.match(src, /qd\(end\); conn\(end, true\); continue;/); assert.match(src, /qd\(end\); conn\(end, \/Elbow\/\.test\(w\[q\]\)\);/);
+  console.log('setup interview: Hose or Pipe to connect to Manifold ok'); }

@@ -30,7 +30,7 @@ habituelle au-dessus du fond intérieur, mesurée sur de vraies cuves, quelle qu
 | 7a, 7b. Niveau ou flotteur 1 et 2 | Left, Right, Front, Back, None ; sa Hauteur depuis le fond ; Normally Closed ou Normally Open |
 | 8. Chauffage | Résistance(s) électrique(s) : Heater 1 et Heater 2, Back Right ou Back Left (TC 2 po), chacune avec sa Hauteur au-dessus du fond. Brûleur à gaz : Natural Gas, High Pressure Propane ou Low Pressure Propane, et son allumeur : (none), Flat Plate (no Safety), Pilot with Valve Control, Pilot (no Safety). Pas chauffée. |
 | 9. Retour de rinçage | High Right, High Left, None. Son arrêt : (none), Manual Ball Valve, Motorized Ball Valve. Son té avec sonde de température : (none), Instrument Tee, Long Tee. |
-| 10. Steam Slayer 2 po | High Right, High Left, None. Réduction : (None), 2 in to 1.5 in Reducer |
+| 10. Steam Slayer | High Right, High Left, None. 10a. Steam Slayer IP size : 2.0 TC (il est alors sur une réduction 2 in to 1.5 in Reducer) ou 1.5 TC |
 | 11. Serpentin HERMS (immersion) | Inlet Left, Outlet Right ; Inlet Right, Outlet Left ; Inlet Right, Outlet Right ; Inlet Left, Outlet Left (d'un seul côté : Inlet High ou Inlet Low). Cuivre ou inox. |
 | 12. Contrôle de fermenteur | Chauffage et refroidissement tenus par une seule consigne (il faut une sonde de température Electronic) |
 | 13. IP supplémentaires | jusqu'à 4, sur tout endroit du Vessel Layout qu'aucune pièce ci-dessus n'a pris : 1.5 TC, 2.0 TC, 3/4 TC, 1/2 TC, 1/2 BSP, 1/2 MPT, 1/2 FPT. Chacune est **Open** ou fermée par un **End Cap** |

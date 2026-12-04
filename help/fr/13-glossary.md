@@ -2,7 +2,7 @@
 
 Chaque mot spécial de Skynet, de A à Z. Choisissez une lettre pour y sauter, ou tapez le mot dans la case **Search** de l'aide. Les mots restent en anglais, comme à l'écran ; le sens en français est entre parenthèses.
 
-[A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [G](#g) · [H](#h) · [I](#i) · [L](#l) · [M](#m) · [N](#n) · [O](#o) · [P](#p) · [Q](#q) · [R](#r) · [S](#s) · [T](#t) · [U](#u) · [V](#v) · [W](#w) · [🔌 Mots du câblage](#wiring-and-hardware-words)
+[A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [G](#g) · [H](#h) · [I](#i) · [L](#l) · [M](#m) · [N](#n) · [O](#o) · [P](#p) · [Q](#q) · [R](#r) · [S](#s) · [T](#t) · [U](#u) · [V](#v) · [W](#w) · [🔌 Mots du câblage](#wiring-and-hardware-words) · [🔧 Symboles du Manifold](#manifold-symbols)
 
 ## A {#a}
 
@@ -172,7 +172,7 @@ Chaque mot spécial de Skynet, de A à Z. Choisissez une lettre pour y sauter, o
 
 ## Q {#q}
 
-**Quick Disconnect (QD), QD hose** (raccord rapide, tuyau à raccord rapide) : un raccord sur un IP où un tuyau se branche et se débranche à la main, et le tuyau qu'on déplace de l'un à l'autre le jour du brassage. Voir [Raccords rapides et tuyaux QD](127-quick-disconnects-and-qd-hoses).
+**Quick Disconnect (QD), QD hose** (raccord rapide, tuyau à raccord rapide) : un raccord sur un IP où un tuyau se branche et se débranche à la main, et le tuyau qu'on déplace de l'un à l'autre le jour du brassage. Voir [Raccords rapides et tuyaux QD](127-quick-disconnects-and-qd-hoses) et son image dans [Symboles du Manifold](#manifold-symbols).
 
 ## R {#r}
 
@@ -243,6 +243,34 @@ Chaque mot spécial de Skynet, de A à Z. Choisissez une lettre pour y sauter, o
 ## W {#w}
 
 **Widget** : un élément qui n'existe que dans l'application, relié à aucune carte (images, étiquettes, minuteries, IP, raccords). Chaque étape, en images : [Pas à pas : ajouter un Widget](208-step-by-step-add-a-widget).
+
+## Symboles du Manifold {#manifold-symbols}
+
+Les images utilisées sur un Tab, le Build Tab et le Setup Interview pour les pièces d’un manifold, et ce que chacune veut dire. Les noms restent en anglais, comme à l’écran.
+
+| Symbole | Nom | Ce qu’il veut dire |
+|---|---|---|
+| 🔴 | **IP ouvert (point rouge)** | Un IP (Initial Point) où rien n’est encore raccordé : un tuyau ou un raccord peut se joindre ici. Visible en Edit layout et sur le Build Tab. |
+| 🟢 | **IP raccordé (point vert)** | Un IP où un tuyau rigide ou souple est raccordé. |
+| ▬ grey | **Pipe (tuyau rigide)** | Un tuyau rigide, dessiné gris et droit (à plat, debout ou à 45 degrés) ; il ne tourne qu’à un raccord. |
+| 〰 white | **Hose (tuyau souple)** | Un tuyau souple, dessiné blanc ; il peut se courber partout. |
+| ![Symbol: Quick Disconnect (QD)](Images/Skynet/Valves/Quick_Disconnect.svg) | **Quick Disconnect (QD, raccord rapide)** | L’étoile rouge à quatre pointes au centre gris : un bout de tuyau qui se branche et se débranche à la main. Un Hose with Quick Disconnects n’est pas raccordé au Manifold. |
+| ![Symbol: Motorized Ball Valve](Images/Skynet/Valves/Motorized_TC15_Ball_Valve_Horizontal.svg) | **Motorized Ball Valve (vanne à bille motorisée)** | Une vanne que Skynet ouvre et ferme ; la boîte bleue est son moteur. |
+| ![Symbol: Lightning bolt](Images/Skynet/On_Off/Overlay_Bolt.svg) | **Éclair (Lightning bolt)** | Dessiné sur une vanne ou une pompe que Skynet commande. |
+| ![Symbol: Manual Ball Valve](Images/Skynet/Valves/Valve_Manual_ClosedH.svg) | **Manual Ball Valve (vanne à bille manuelle)** | Une vanne que vous ouvrez et fermez à la main. |
+| ![Symbol: Manual Butterfly Valve](Images/Skynet/Valves/Valve_Manual_Butterfly_ClosedH.svg) | **Manual Butterfly Valve (vanne papillon manuelle)** | Une vanne papillon que vous ouvrez et fermez à la main. |
+| ![Symbol: Check Valve](Images/Skynet/Valves/Valve_Check.svg) | **Check Valve (clapet anti-retour)** | Ne laisse passer le liquide que dans un sens. |
+| ![Symbol: Gas Solenoid Valve](Images/Skynet/Valves/Valve_Gas_Solenoid_ClosedH.svg) | **Gas Solenoid Valve (électrovanne gaz)** | Ouvre et ferme le gaz d’un brûleur. |
+| ![Symbol: Tap Water Valve (Hose Bib)](Images/Skynet/Valves/Tap_Water_Valve_Hose_Bib.svg) | **Tap Water Valve (Hose Bib, robinet d’eau)** | Là où l’eau du robinet entre dans la brasserie. |
+| ![Symbol: Elbow (90 degrees)](Images/Skynet/Other_Equipment/Skynet_TC15_Elbow_90.svg) | **Elbow 90 (coude 90 degrés)** | Fait tourner un tuyau d’un quart de tour. |
+| ![Symbol: Elbow (45 degrees)](Images/Skynet/Other_Equipment/Skynet_TC15_Elbow_45.svg) | **Elbow 45 (coude 45 degrés)** | Fait tourner un tuyau de moitié moins. |
+| ![Symbol: Tee](Images/Skynet/Other_Equipment/Skynet_TC15_EqualTee.svg) | **Tee (té)** | Joint trois tuyaux : une entrée et deux sorties, ou deux entrées et une sortie. |
+| ![Symbol: Tee with Temperature Probe](Images/Skynet/Other_Equipment/Skynet_TC15_Instrument_Tee_Probe_Branch.svg) | **Tee with Temperature Probe (té avec sonde)** | Un té qui tient une sonde de température dans le flux. |
+| ![Symbol: End Cap](Images/Skynet/Other_Equipment/Skynet_TC15_EndCap.svg) | **End Cap (bouchon)** | Ferme un IP ou un bout de tuyau. |
+| ![Symbol: Reducer](Images/Skynet/Other_Equipment/Skynet_TC2_1_Reducer_Concentric.svg) | **Reducer (réduction)** | Joint un tuyau plus gros à un plus petit. |
+| ![Symbol: Supply Manifold](Images/Skynet/Other_Equipment/Skynet_TC15_Supply_Manifold_2.svg) | **Supply Manifold (collecteur)** | Un tuyau qui alimente deux vannes ou plus. |
+| ![Symbol: Pump](Images/Skynet/Pumps/Pump_Riptide_SS_Center_Inlet.svg) | **Pump (pompe)** | Fait circuler le liquide dans les tuyaux. |
+| ⛔ | **Pas sur cette cuve (⛔)** | Dans le Setup Interview : une place que la cuve n’a pas. |
 
 ## Mots du câblage et du matériel {#wiring-and-hardware-words}
 

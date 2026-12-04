@@ -30,7 +30,7 @@ inside bottom, measured on real kettles, whatever their size. Left and Right are
 | 7a, 7b. Level or Float 1 and 2 | Left, Right, Front, Back, None; its Height from the Bottom; Normally Closed or Normally Open |
 | 8. How is it heated | Electric Heating Element(s): Heater 1 and Heater 2, Back Right or Back Left (2 in TC), each with its Height above the Bottom. Gas Burner: Natural Gas, High Pressure Propane or Low Pressure Propane, and its Igniter: (none), Flat Plate (no Safety), Pilot with Valve Control, Pilot (no Safety). Not heated. |
 | 9. Sparge Return | High Right, High Left, None. Its Shutoff: (none), Manual Ball Valve, Motorized Ball Valve. Its Tee with Temperature Probe: (none), Instrument Tee, Long Tee. |
-| 10. Steam Slayer 2 in | High Right, High Left, None. Reducer: (None), 2 in to 1.5 in Reducer |
+| 10. Steam Slayer | High Right, High Left, None. 10a. Steam Slayer IP size: 2.0 TC (it then sits on a 2 in to 1.5 in Reducer) or 1.5 TC |
 | 11. HERMS Coil (Immersion) | Inlet Left, Outlet Right; Inlet Right, Outlet Left; Inlet Right, Outlet Right; Inlet Left, Outlet Left (on one side: Inlet High or Inlet Low). Copper or Stainless. |
 | 12. Fermentor Control | Heat and Cooling held by one Setpoint (it needs an Electronic Temperature probe) |
 | 13. Additional IPs | up to 4, on any place of the Vessel Layout no part above has taken: 1.5 TC, 2.0 TC, 3/4 TC, 1/2 TC, 1/2 BSP, 1/2 MPT, 1/2 FPT. Each one is **Open** or closed with an **End Cap** |
