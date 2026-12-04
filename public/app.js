@@ -5650,6 +5650,7 @@ function setEditing(on) {
   draft = on ? clone(S.config) : null;
   if (draft) for (const x of [...draft.elements, ...draft.graphics]) if (x) x._old = 1;      // made before this Edit layout (never saved)
   if (draft && restoreBuild()) setTimeout(buildBackNote, 300);       // an unfinished Build kept on the Brain comes back on its 🔨 Build Tab (Rule 4.1)
+  buildKeptJson = on ? JSON.stringify(buildSnap()) : null;      // what the Brain holds now: kept again only after a change
   if (!on) $('#buildBack')?.remove();
   if (on) { const up = uprightKettles(draft.graphics); if (up.length) setTimeout(() => toast(`Set upright: ${up.join(', ')}. Kettles flip Horizontal only, never Vertical (Rule 5.5). Save layout keeps it.`), 300); }
   // the valve boxes are fitted first (Rule 5.29), so each valve is lined up on its pipes with its IPs where they will be drawn
@@ -8019,6 +8020,9 @@ async function buildBrewery(a, how) {
     e.name = name; keepOnBuild(e); stackNew(e); draft.elements.push(e);
   }
   renderTabs(); renderWs();
+  // kept on the Brain at once, so the Build is never lost, even if Skynet, the Brain or the computer is shut down before it is
+  // finished (OakBarn Brewery, 2026-12-04: "A temporary Build if not saved must not be trashed even with a computer shut down"; Rule 4.1)
+  await keepBuildNow();
   toast(`Built on the 🔨 Build Tab: ${made.join(', ') || 'no vessels'}${placed.size ? ` and ${placed.size} Devices` : ''}${mp ? ` and ${mp} Manual Pumps` : ''}. Pipe them, then Save (or ✅ Finish Build ...).`, false, 12000);
 }
 // The Setup Interview's ⚙ Set (OakBarn Brewery, 2026-11-28: "a list of non matched Devices and a button to set and bring up the same
@@ -10667,6 +10671,18 @@ function buildSnap() {
   return { workspace: strip(b), elements: draft.elements.filter(x => items.includes(x)).map(strip), graphics: draft.graphics.filter(x => items.includes(x)).map(strip) };
 }
 async function keepBuild(snap) { await api('PUT', '/ui/build', { buildDraft: snap || null }); if (snap) S.config.buildDraft = snap; else delete S.config.buildDraft; }
+// An unfinished Build is kept on the Brain by itself, a few seconds after each change, not only on Save layout (OakBarn Brewery, 2026-12-04:
+// "A temporary Build if not saved must not be trashed even with a computer shut down"): a shut down Skynet, Brain or computer never
+// asks "Leave the page?", so nothing waits for a Save. It comes back on its 🔨 Build Tab the next time Edit layout opens (Rule 4.1).
+let buildKeptJson = null;
+async function keepBuildNow() {
+  if (!editing || !draft) return;
+  const snap = buildSnap(), j = JSON.stringify(snap);
+  if (j === buildKeptJson) return;
+  buildKeptJson = j;
+  try { await keepBuild(snap); } catch (e) { buildKeptJson = null; throw e; }
+}
+setInterval(() => { if (editing && draft && !document.querySelector('dialog[open]')) keepBuildNow().catch(() => { }); }, 3000);
 function restoreBuild() {
   const k = S.config.buildDraft; if (!draft || !k?.workspace || buildWs()) return;
   const was = k.workspace.name, names = new Set(draft.elements.map(e => String(e.name ?? '').toLowerCase())), ids = new Set(draft.graphics.map(g => g.id));
@@ -10692,6 +10708,14 @@ function buildBackNote() {
     clearTimeout(bar._t); bar._t = setTimeout(close, 8000);
   });
   show(h('span', {}, `Your unfinished Build is back on the 🔨 ${b.name}.`), h('button', { type: 'button', class: 'danger', title: 'Throw this Build away and free its Ports (↩ Undo shows for a few seconds)', onclick: discard }, '🗑 Discard Build'));
+  document.body.append(bar);
+}
+function buildKeptNote() {
+  $('#buildBack')?.remove();
+  const bar = h('div', { id: 'buildBack', role: 'status' }), close = () => bar.remove();
+  bar.append(h('span', {}, 'Your unfinished Build is kept on the Brain.'),
+    h('button', { type: 'button', class: 'primary', title: 'Open Edit layout: the Build comes back on its 🔨 Build Tab', onclick: () => { close(); setEditing(true); } }, '🔨 Open the Build'),
+    h('button', { type: 'button', class: 'bbX', title: 'Close this note', onclick: close }, '✕'));
   document.body.append(bar);
 }
 function dropBuild() {
@@ -17451,6 +17475,9 @@ async function firstRunSamples() {
   if (!can('admin')) return;
   // the Setup Interview (Rule 2.75) pops up each time Skynet is opened until it is complete (✔ Finish)
   if (setupNeeded(S.config)) await setupInterview({ first: true });
+  // an unfinished Build kept on the Brain says so when Skynet opens, with one click to go back to it (OakBarn Brewery, 2026-12-04:
+  // a Build left unfinished before a shut down must come back)
+  if (S.config.buildDraft?.workspace && !editing && !touchRun()) buildKeptNote();
   // the Welcome sample picker no longer opens by itself: only from ☰ Menu > 🍺 Sample Schemas (OakBarn Brewery, 2026-11-30: "Load Pop up
   // only on request from Hamburger now")
 }
