@@ -27,6 +27,7 @@ const fetcher = async url => {
   return { ok: false, status: 404 };
 };
 assert.equal(PACKS[0].tag, 'Skynet-Music-Pack'); assert.equal(PACKS[0].folder, 'Skynet_Music');
+assert.deepEqual(new MusicPack(() => sounds).list().map(p => [p.key, p.folder]), [['music', 'sounds/Skynet_Music'], ['songs-1', 'sounds/Skynet_Music/OakBarn_Songs']], 'OakBarn Brewery Songs is its own pack in its own folder');
 const mp = new MusicPack(() => sounds, { fetcher });
 const c = await mp.check();
 assert.equal(c.folder, 'sounds/Skynet_Music');
