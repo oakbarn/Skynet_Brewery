@@ -9867,6 +9867,16 @@ function valveConnPic(w, list, PW = 170) {
   const pipe = pts => S('polyline', { points: pts.map(p => p.join(',')).join(' '), fill: 'none', stroke: '#5f666d', 'stroke-width': 12, 'stroke-linejoin': 'round' })
     + S('polyline', { points: pts.map(p => p.join(',')).join(' '), fill: 'none', stroke: '#8a8f96', 'stroke-width': 8, 'stroke-linejoin': 'round' });
   const band = (x, y, vert) => vert ? S('rect', { x: x - 8, y: y - 3, width: 16, height: 6, fill: '#9aa1a8', stroke: '#4a5056' }) : S('rect', { x: x - 3, y: y - 8, width: 6, height: 16, fill: '#9aa1a8', stroke: '#4a5056' });
+  // real fittings (OakBarn Brewery, 2026-12-04, his 6.5 and 6.7 pictures: "Elbow", "TEE", "Elbows!", "Applies to all the manifold"): a
+  // fitting body with a clamp band on each end, an Elbow at every bend of a pipe, a TEE where three pipes join. Each leg: [dx, dy] from the joint
+  const FL = 14, legEnd = (x, y, [dx, dy]) => [x + dx * FL, y + dy * FL];
+  const fitBody = pts => S('polyline', { points: pts.map(q => q.join(',')).join(' '), fill: 'none', stroke: '#4a5056', 'stroke-width': 16, 'stroke-linejoin': 'round' })
+    + S('polyline', { points: pts.map(q => q.join(',')).join(' '), fill: 'none', stroke: '#a7adb3', 'stroke-width': 12, 'stroke-linejoin': 'round' });
+  const fitting = (x, y, legs) => (legs.length === 2 ? fitBody([legEnd(x, y, legs[0]), [x, y], legEnd(x, y, legs[1])]) : legs.map(d => fitBody([[x, y], legEnd(x, y, d)])).join(''))
+    + legs.map(d => band(...legEnd(x, y, d), d[0] === 0)).join('');
+  const toward = (a, b) => [Math.sign(b[0] - a[0]), Math.sign(b[1] - a[1])];
+  // a pipe with an Elbow on each bend
+  const pipeFit = pts => pipe(pts) + pts.slice(1, -1).map((q, i) => fitting(q[0], q[1], [toward(q, pts[i]), toward(q, pts[i + 2])])).join('');
   let svg = '';
   const cols = [], qds = [];
   for (const [field, v, conn] of list) {
@@ -9884,6 +9894,9 @@ function valveConnPic(w, list, PW = 170) {
     let ex = field === 'sparge' ? wall + out * 36 : x + out * 15, ey = y; if (vert) { ex = field === 'sparge' ? wall + out * 24 : x; ey = field === 'sparge' ? y + 7 + 17 + 36 : y + 15; }
     // the Steam Slayer: from the end of what is on its IP (its drain, or the valve under its Elbow, or its Reducer), as potLook drew it
     if (field === 'steam' && look._steamEnd) { ex = OX + look._steamEnd[0]; ey = look._steamEnd[1]; vert = look._steamEnd[2]; }
+    // the Sparge Return: from the IP at the end of its daisy chain (Elbow, valve, Tee), never out of the valve (OakBarn Brewery, 2026-12-04,
+    // his 6.5 picture: "IP is at the end of a Daisy chain. Hose out of valve is wrong.")
+    if (field === 'sparge' && look._spargeEnd) { ex = OX + look._spargeEnd[0]; ey = look._spargeEnd[1]; vert = look._spargeEnd[2]; }
     // its sample valve: under an Elbow's end, else out past the vessel's side
     // a Hose with Quick Disconnects is not joined to the Manifold (OakBarn Brewery, 2026-12-04: "a Hose with qd (not connected to the
     // manifold)"): a short hose hanging from the valve, a QD on its end
@@ -9899,15 +9912,15 @@ function valveConnPic(w, list, PW = 170) {
   cols.sort((a, b) => a.cx - b.cx); for (let i = 1; i < cols.length; i++) cols[i].cx = Math.max(cols[i].cx, cols[i - 1].cx + VW + 20);
   for (const c of cols) {
     const top = VT;
-    if (c.conn === 'pipe') svg += c.vert && c.cx === c.ex ? pipe([[c.ex, c.ey], [c.cx, top]]) : c.vert ? pipe([[c.ex, c.ey], [c.ex, c.ey + 20], [c.cx, c.ey + 20], [c.cx, top]]) : pipe([[c.ex, c.ey], [c.cx, c.ey], [c.cx, top]]);
+    if (c.conn === 'pipe') svg += c.vert && c.cx === c.ex ? pipe([[c.ex, c.ey], [c.cx, top]]) : c.vert ? pipeFit([[c.ex, c.ey], [c.ex, c.ey + 24], [c.cx, c.ey + 24], [c.cx, top]]) : pipeFit([[c.ex, c.ey], [c.cx, c.ey], [c.cx, top]]);
     else if (c.conn) { const d = c.vert ? `M${c.ex} ${c.ey} C${c.ex} ${c.ey + 60} ${c.cx} ${top - 60} ${c.cx} ${top}` : `M${c.ex} ${c.ey} C${c.ex + c.out * 50} ${c.ey} ${c.cx} ${top - 60} ${c.cx} ${top}`;
       for (const [k, sw] of [['#6d747a', 10], ['#fafafa', 7]]) svg += S('path', { d, fill: 'none', stroke: k, 'stroke-width': sw, 'stroke-linecap': 'round' }); }
     svg += band(c.cx, top, true) + pipe([[c.cx, top + VH], [c.cx, MY]]) + band(c.cx, top + VH, true);
   }
-  if (cols.length) {      // the manifold pipe: an elbow on the first, a tee on each of the others, out to a tee going down
-    const x0 = cols[0].cx, x1 = cols[cols.length - 1].cx + 70;
-    svg += pipe([[x0, MY], [x1, MY]]) + pipe([[x1 - 30, MY], [x1 - 30, MY + 28]]) + band(x1, MY, false) + band(x1 - 30, MY + 28, true);
-    for (const c of cols.slice(1)) svg += band(c.cx, MY - 10, true);
+  if (cols.length) {      // the manifold pipe: an Elbow on the first, a TEE on each of the others, out to a TEE going down
+    const x0 = cols[0].cx, x1 = cols[cols.length - 1].cx + 100, xt = x1 - 40;
+    svg += pipe([[x0, MY], [x1, MY]]) + pipe([[xt, MY], [xt, MY + 34]]) + band(x1, MY, false) + band(xt, MY + 34, true);
+    svg += fitting(x0, MY, [[0, -1], [1, 0]]) + cols.slice(1).map(c => fitting(c.cx, MY, [[-1, 0], [0, -1], [1, 0]])).join('') + fitting(xt, MY, [[-1, 0], [1, 0], [0, 1]]);
   }
   const ov = h('div', { class: 'valveConnLine', 'aria-hidden': 'true' }); ov.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${svg}</svg>`;
   wrap.append(ov);
@@ -9991,14 +10004,14 @@ function potLook(w, mode, PW = 240) {
         if (sv && motor) { part(SPARGE_MOTOR_SIDE.v, MA, ML, 0.5, 0, cx, yy, svTip); yy += ML; }
         else if (sv) { part(sv, VL, VL, 0, 0.5, cx, yy, svTip, 'rotate(90deg)'); yy += VL; }      // its pipe up and down, from its top IP
         if (teeSrc) { part(teeSrc, TW, TH, 0, TY, cx, yy, teeTip, out > 0 ? 'rotate(90deg) scaleY(-1)' : 'rotate(90deg)'); yy += TW; }
-        end(cx, yy, `${p.name}: open end`);
+        end(cx, yy, `${p.name}: open end`); box._spargeEnd = [cx, yy, true];      // the end of its chain: a hose or pipe joins there
       } else {
         // out the side: the valve on the IP, then the Tee, its run level, its branch straight down
         let xx = wall;
         if (sv && motor) { part(SPARGE_MOTOR_SIDE.h, ML, MA, out > 0 ? 0 : 1, 0.5, xx, y, svTip); xx += out * ML; }
         else if (sv) { part(sv, VL, VL, out > 0 ? 0 : 1, 0.5, xx, y, svTip); xx += out * VL; }
         if (teeSrc) { part(teeSrc, TW, TH, out > 0 ? 0 : 1, TY, xx, y, teeTip); xx += out * TW; }
-        end(xx, y, sv || teeSrc ? `${p.name}: open end` : p.name);
+        end(xx, y, sv || teeSrc ? `${p.name}: open end` : p.name); box._spargeEnd = [xx, y, false];
       }
     }
     else if (p.part === 'extra' && w.extraCaps?.[p.key.slice(1)]) box.append(h('div', { class: 'potLookCap', title: `${p.name}: End Cap`, style: `left:${x - 8}px;top:${y - 8}px` }));      // an IP closed with an End Cap
@@ -17781,6 +17794,8 @@ function iotReadMe(after) {
 }
 async function setupInterview({ first = false } = {}) {
   if (!can('admin')) return;
+  // never two at once (OakBarn Brewery, 2026-12-04, his 6.5 picture: two Setup Interview headers stacked): one already open stays the one
+  if (document.querySelector('dialog.setupDlg[open]')) return;
   if (!S.boil) try { S.boil = await api('GET', '/ui/boiltemp'); } catch { }
   const ctx = setupCtx(), a = setupStart(ctx), answered = answeredAtStart(ctx);
   // a must question (1. Units, 2. Brewer Type) whose answer is saved counts as answered, even when the list of answered questions was not

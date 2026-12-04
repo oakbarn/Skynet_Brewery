@@ -810,6 +810,16 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(app, /if \(e\.vpKind === 'element'\) for \(const f of \['input', 'heatMethod'/, 'the Element as saved on the list');
   console.log('setup interview: Element on its vessel\'s probe ok'); }
 
+// ---- The Sample Manifold with real fittings (OakBarn Brewery, 2026-12-04, his 6.5 and 6.7 pictures): an Elbow on every bend, a TEE where
+// three pipes join, the hose or pipe from the IP at the end of the daisy chain
+{ const app = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /const pipeFit = pts => pipe\(pts\) \+ pts\.slice\(1, -1\)\.map/, 'an Elbow on each bend');
+  assert.match(app, /fitting\(x0, MY, \[\[0, -1\], \[1, 0\]\]\) \+ cols\.slice\(1\)\.map\(c => fitting\(c\.cx, MY, \[\[-1, 0\], \[0, -1\], \[1, 0\]\]\)\)/, 'Elbow on the first, TEE on the others');
+  assert.match(app, /if \(field === 'sparge' && look\._spargeEnd\) \{ ex = OX \+ look\._spargeEnd\[0\]/, 'the Sparge chain: from its last IP');
+  assert.equal((app.match(/box\._spargeEnd = \[/g) || []).length, 2, 'both ways a Sparge chain is built');
+  assert.match(app, /if \(document\.querySelector\('dialog\.setupDlg\[open\]'\)\) return;/, 'never two Setup Interviews stacked');
+  console.log('setup interview: Sample Manifold fittings ok'); }
+
 // ---- 🔨 Save and Build all (OakBarn Brewery, 2026-11-28): the vessels left to right, a new Schema (most common) or this one, by button
 { const S = await import('../public/setupinterview.js');
   const a = { units: 'US', brewerType: 'allgrain', vesselCount: '3', v1Heat: 'element', v1Use: 'bk', v2Use: 'hlt', automation: 'wired', interfaceCount: '1', iface1: { name: 'Brew Mega', id: 'BM', board: 'mega', connection: 'serial', port: 'COM3' } };
@@ -1299,7 +1309,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.doesNotMatch(fn, /stroke-dasharray|#d32f2f|Sample Manifold area/, 'no red dashed line, no placeholder box');
   assert.match(fn, /const VW = 93, VH = 75,/, 'the sample valves full size, as on a Tab');
   assert.match(fn, /Motorized_TC15_Ball_Valve_Vertical\.svg/);
-  assert.match(fn, /the manifold pipe: an elbow on the first, a tee on each of the others/);
+  assert.match(fn, /the manifold pipe: an Elbow on the first, a TEE on each of the others/);
   assert.match(fn, /if \(conn === 'qd'\) \{ const d = vert/, 'a Hose with QDs hangs from the valve, not joined');
   assert.match(fn, /while \(cols\.length < 2\)/, 'two sample valves at least, one unconnected when only one is joined');
   assert.match(src, /rows\.filter\(r => !\['Outlet', 'Tangential'\]\.includes\(r\.key\) && r\.on\)/, 'Sparge and Steam rows only when the vessel has them');
