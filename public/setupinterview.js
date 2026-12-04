@@ -919,7 +919,9 @@ export const BOX_NONE_PLACES = ['Outlet', 'Tangential'];
 export const boxValvesNone = w => VALVE_PLACES.filter(([k, , field, vf]) => BOX_NONE_PLACES.includes(k) && w?.[field] && w[field] !== 'none' && w[vf] === 'none').map(([, words]) => words);
 export const VALVE_PAGES = ['vessel', ...VESSEL_NUMS.map(n => `v${n}`)].map(v => ({
   id: `${v}Valves`, step: 'Interface', kind: 'valves', vessel: v, save: 'defaults', when: { automation: ['newiot', 'knowiot'] },
-  show: a => buildTargets(a).includes(v) && !aioTemplateOf(a, v) && valveRowsOf(a, v).some(r => r.on),
+  // shown for a vessel with no Outlet or Inlet at all too, its rows ⛔ (OakBarn Brewery, 2026-12-04: "draw all the combinations, including a Pot
+  // with no outlets at all"; no auto skip)
+  show: a => buildTargets(a).includes(v) && !aioTemplateOf(a, v),
   head: a => `Manual Valves: ${valveWho(a, v)}`, ask: a => `Which Manual Valves are on ${valveWho(a, v).replace(/^Your/, 'your')}?`,
   // confirm the valves: they may have been set on the vessel's box already; if not, this is an easy way to set them (OakBarn Brewery, 2026-11-30)
   why: 'Confirm the valves: they may already be set on the vessel\'s box, earlier in the Brewery step; if not, this is an easy way to set them. Pick the one you have on each, and choose how it is connected to the Manifold. A place the vessel does not have shows ⛔.',

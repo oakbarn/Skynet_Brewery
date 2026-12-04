@@ -10,6 +10,7 @@
  "A Process Item: in any Process line while it boils, this name is the Temperature its probe reads. A name another vessel uses shows ⛔.": "Un élément de Process : dans toute ligne de Process pendant l’ébullition, ce nom est la Température que lit sa sonde. Un nom utilisé par une autre cuve montre ⛔.",
  "What the vessel is sold as. Calc Vol is worked out from the Height and Diameter.": "Ce que la cuve annonce à la vente. Calc Vol est calculé à partir de la Hauteur et du Diamètre.",
  "Worked out from the Height and Diameter: the most the vessel holds to the brim.": "Calculé à partir de la Hauteur et du Diamètre : le maximum que la cuve contient à ras bord.",
+ "Quick Disconnect: the hose end is left free": "Raccord rapide (Quick Disconnect) : le bout du tuyau reste libre",
  "A sample Motorized valve on the manifold": "Un exemple de vanne motorisée sur le manifold",
  "The name the Setup Interview shows for this All in One.": "Le nom que l’entrevue de configuration montre pour cet All in One.",
  "The Skynet picture it is placed from on the Build Tab, with its IPs.": "L’image Skynet d’après laquelle il est placé sur le Build Tab, avec ses IP.",

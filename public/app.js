@@ -9770,26 +9770,26 @@ function aioModelsEditor(key, v) {
 // connected (pipe, hose, or hose with Quick Disconnects). With a Sample Manifold drawn in (OakBarn Brewery, 2026-12-04, his 6.14
 // picture): each connected valve's hose or pipe goes down to a Motorized valve, full size, then a pipe down and an elbow or tee into one
 // manifold pipe; beside the vessel "Sample Manifold for Illustration purposes only. YOU build your own manifold (or not)." Leave as Open
-// IP, an End Cap and None go to no manifold. list: [[the pot's place field, its valve, connection]]
+// IP, an End Cap, a Hose with Quick Disconnects and None go to no manifold. list: [[the pot's place field, its valve, connection]]
 const SAMPLE_MANIFOLD_WORDS = ['Sample Manifold for Illustration purposes only.', 'YOU build your own manifold (or not).'];
 function valveConnPic(w, list, PW = 170) {
   const look = potLook(w, 'built', PW), M = 24, PH = Math.round(PW * potAspect(w)), spots = potSpots(w);
-  const lw = PW + 2 * M, lh = PH + M + 24 + (w.base ? 34 : 0), OX = 150, TW = 300, W = OX + lw + TW;
+  const lw = PW + 2 * M, lh = PH + M + 24 + (w.base ? 34 : 0), OX = 150, TW = 330, W = OX + lw + TW, TS = w.sparge === 'right' || w.steam === 'right' ? 52 : 4;
   const VW = 93, VH = 75, VP = Math.round(VW * (1 - VCROP_PIPE)), VT = lh + 60, MY = VT + VH + 50, H = MY + 40;      // the sample valves' row, the manifold pipe under them
   const wrap = h('div', { class: 'valveConnPic', style: `position:relative;width:${W}px;height:${H}px` });
   look.style.position = 'absolute'; look.style.top = '0'; look.style.left = OX + 'px'; wrap.append(look);
-  wrap.append(h('div', { class: 'valveConnWords', style: `left:${OX + lw + 4}px;top:16px;width:${TW - 12}px` }, ...SAMPLE_MANIFOLD_WORDS.map(t => h('div', {}, t))));
+  wrap.append(h('div', { class: 'valveConnWords', style: `left:${OX + lw + TS}px;top:16px;width:${TW - 12 - TS}px` }, ...SAMPLE_MANIFOLD_WORDS.map(t => h('div', {}, t))));
   const S = (t, at) => `<${t} ${Object.entries(at).map(([k, x]) => `${k}="${x}"`).join(' ')}/>`;
   const pipe = pts => S('polyline', { points: pts.map(p => p.join(',')).join(' '), fill: 'none', stroke: '#5f666d', 'stroke-width': 12, 'stroke-linejoin': 'round' })
     + S('polyline', { points: pts.map(p => p.join(',')).join(' '), fill: 'none', stroke: '#8a8f96', 'stroke-width': 8, 'stroke-linejoin': 'round' });
   const band = (x, y, vert) => vert ? S('rect', { x: x - 8, y: y - 3, width: 16, height: 6, fill: '#9aa1a8', stroke: '#4a5056' }) : S('rect', { x: x - 3, y: y - 8, width: 6, height: 16, fill: '#9aa1a8', stroke: '#4a5056' });
-  const qd = (x, y) => S('rect', { x: x - 7, y: y - 5, width: 14, height: 10, rx: 2, fill: '#c9a227', stroke: '#7a5f10' });
   let svg = '';
-  const cols = [];
+  const cols = [], qds = [];
   for (const [field, v, conn] of list) {
     const p = spots.find(s => s.part === (field === 'steam' ? 'steamSlayer' : field)); if (!p) continue;
     // None: the liquid pours out of the opening onto the floor (his 6.14 picture); an End Cap or Leave as Open IP: nothing goes to the Manifold
-    if (v === 'none' && field !== 'steam') { const x = OX + M + p.x * PW, y = 12 + p.y * PH, out = p.x < 0.35 ? -1 : p.x > 0.65 ? 1 : 0;
+    // (a Sparge Return or Steam Slayer is high on the wall: nothing pours out of it, as its None needs no warning, his 4.19 picture)
+    if (v === 'none' && field !== 'steam' && field !== 'sparge') { const x = OX + M + p.x * PW, y = 12 + p.y * PH, out = p.x < 0.35 ? -1 : p.x > 0.65 ? 1 : 0;
       for (const [dx, len, wd] of [[-5, 34, 3], [0, 44, 4], [5, 30, 3]]) svg += S('path', { d: `M${x} ${y} q${out * 10 + dx} 6 ${out * 12 + dx * 1.6} ${len}`, fill: 'none', stroke: '#4fa3e0', 'stroke-width': wd, 'stroke-linecap': 'round', opacity: 0.85 });
       for (const [dx, dy] of [[-6, 52], [3, 58], [9, 50]]) svg += S('ellipse', { cx: x + out * 12 + dx, cy: y + dy, rx: 2.2, ry: 3, fill: '#4fa3e0' });
       continue; }
@@ -9799,6 +9799,11 @@ function valveConnPic(w, list, PW = 170) {
     const wall = OX + M + potWalls(w)[out > 0 ? 1 : 0] * PW;
     let ex = field === 'sparge' ? wall + out * 36 : x + out * 15, ey = y; if (vert) { ex = field === 'sparge' ? wall + out * 24 : x; ey = field === 'sparge' ? y + 7 + 17 + 36 : y + 15; }
     // its sample valve: under an Elbow's end, else out past the vessel's side
+    // a Hose with Quick Disconnects is not joined to the Manifold (OakBarn Brewery, 2026-12-04: "a Hose with qd (not connected to the
+    // manifold)"): a short hose hanging from the valve, a QD on its end
+    if (conn === 'qd') { const d = vert ? `M${ex} ${ey} C${ex} ${ey + 30} ${ex + out * 14} ${ey + 40} ${ex + out * 14} ${ey + 64}` : `M${ex} ${ey} C${ex + out * 30} ${ey} ${ex + out * 40} ${ey + 14} ${ex + out * 40} ${ey + 44}`;
+      for (const [k, sw] of [['#6d747a', 10], ['#fafafa', 7]]) svg += S('path', { d, fill: 'none', stroke: k, 'stroke-width': sw, 'stroke-linecap': 'round' });
+      qds.push(vert ? [ex + out * 14, ey + 74] : [ex + out * 40, ey + 54]); continue; }
     cols.push({ ex, ey, vert, out, conn, cx: vert ? ex : out < 0 ? Math.min(ex - 30, OX + M - 30) : Math.max(ex + 30, OX + M + PW + 30) });
   }
   // the Sample Manifold always shows two valves at least (OakBarn Brewery, 2026-12-04, his 6.14 picture with no Tangential Inlet): one
@@ -9810,8 +9815,7 @@ function valveConnPic(w, list, PW = 170) {
     const top = VT;
     if (c.conn === 'pipe') svg += c.vert && c.cx === c.ex ? pipe([[c.ex, c.ey], [c.cx, top]]) : c.vert ? pipe([[c.ex, c.ey], [c.ex, c.ey + 20], [c.cx, c.ey + 20], [c.cx, top]]) : pipe([[c.ex, c.ey], [c.cx, c.ey], [c.cx, top]]);
     else if (c.conn) { const d = c.vert ? `M${c.ex} ${c.ey} C${c.ex} ${c.ey + 60} ${c.cx} ${top - 60} ${c.cx} ${top}` : `M${c.ex} ${c.ey} C${c.ex + c.out * 50} ${c.ey} ${c.cx} ${top - 60} ${c.cx} ${top}`;
-      for (const [k, sw] of [['#6d747a', 10], ['#fafafa', 7]]) svg += S('path', { d, fill: 'none', stroke: k, 'stroke-width': sw, 'stroke-linecap': 'round' });
-      if (c.conn === 'qd') svg += qd(c.ex + (c.vert ? 0 : c.out * 4), c.ey + (c.vert ? 4 : 0)) + qd(c.cx, top - 5); }
+      for (const [k, sw] of [['#6d747a', 10], ['#fafafa', 7]]) svg += S('path', { d, fill: 'none', stroke: k, 'stroke-width': sw, 'stroke-linecap': 'round' }); }
     svg += band(c.cx, top, true) + pipe([[c.cx, top + VH], [c.cx, MY]]) + band(c.cx, top + VH, true);
   }
   if (cols.length) {      // the manifold pipe: an elbow on the first, a tee on each of the others, out to a tee going down
@@ -9821,6 +9825,8 @@ function valveConnPic(w, list, PW = 170) {
   }
   const ov = h('div', { class: 'valveConnLine', 'aria-hidden': 'true' }); ov.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${svg}</svg>`;
   wrap.append(ov);
+  // the Quick Disconnect on a free hose end, the same picture as on a Tab (Rule 5.28)
+  for (const [x, y] of qds) wrap.append(h('div', { class: 'valveConnQd', title: 'Quick Disconnect: the hose end is left free', style: `left:${x - 12}px;top:${y - 12}px;background-image:url("${media('Images/Skynet/Valves/Quick_Disconnect.svg')}")` }));
   // the sample Motorized valves, full size (93 x 75, as on a Tab, Rule 5.29), over their pipes, the picture cut to the valve band
   for (const c of cols) wrap.append(h('div', { class: 'valveConnValve', title: 'A sample Motorized valve on the manifold', style: `left:${c.cx - VP}px;top:${VT}px;width:${VW}px;height:${VH}px;background-image:url("${media('Images/Skynet/Valves/Motorized_TC15_Ball_Valve_Vertical.svg')}")` }));
   return wrap;

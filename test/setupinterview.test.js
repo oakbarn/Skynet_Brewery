@@ -1240,7 +1240,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
 { const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(src, /h\('b', \{ title: r\.words \}, r\.key\)/);
   assert.match(src, /body\.querySelector\('\.setupHead2'\)\?\.after\(h\('div', \{ class: 'valveNoneWarn valveNoneTop'/);
-  assert.match(src, /if \(v === 'none' && field !== 'steam'\) \{/, 'None: the liquid pours out');
+  assert.match(src, /if \(v === 'none' && field !== 'steam' && field !== 'sparge'\) \{/, 'None: the liquid pours out (never from a Sparge Return or Steam Slayer)');
   console.log('setup interview: 6.14 Manual Valves look ok'); }
 // 6.14 with the Sample Manifold drawn in (OakBarn Brewery, 2026-12-04, his 6.14 picture): each connected valve down to a full size
 // Motorized valve and into one manifold pipe, the words beside the vessel, no red dashed line
@@ -1251,9 +1251,16 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(fn, /const VW = 93, VH = 75,/, 'the sample valves full size, as on a Tab');
   assert.match(fn, /Motorized_TC15_Ball_Valve_Vertical\.svg/);
   assert.match(fn, /the manifold pipe: an elbow on the first, a tee on each of the others/);
+  assert.match(fn, /if \(conn === 'qd'\) \{ const d = vert/, 'a Hose with QDs hangs from the valve, not joined');
   assert.match(fn, /while \(cols\.length < 2\)/, 'two sample valves at least, one unconnected when only one is joined');
   assert.match(src, /rows\.filter\(r => !\['Outlet', 'Tangential'\]\.includes\(r\.key\) && r\.on\)/, 'Sparge and Steam rows only when the vessel has them');
   console.log('setup interview: 6.14 Sample Manifold ok'); }
+// 6.14 for a pot with no Outlet or Inlet at all: the page still shows, its rows ⛔ (OakBarn Brewery, 2026-12-04: "including a Pot with no outlets at all")
+{ const m = await import('../public/setupinterview.js');
+  const a = { automation: 'newiot', vesselCount: '2', v1Heat: 'gasburner', v1Use: 'hlt', v1Box: { outlet: 'none' }, v2Heat: 'gasburner', v2Use: 'bk' };
+  assert.ok(m.valveRowsOf(a, 'v1').every(r => !r.on), 'nothing on it');
+  const pg = m.VALVE_PAGES.find(x => x.id === 'v1Valves'); assert.ok(pg.show(a), 'its Manual Valves page still shows');
+  console.log('setup interview: 6.14 pot with no outlets ok'); }
 // Hose or Pipe to connect to Manifold: a short one on the valve, its far end open (OakBarn Brewery, 2026-12-03, his 6.14 picture)
 { const m = await import('../public/setupinterview.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.equal(m.interviewPot({ automation: 'newiot', vesselCount: '1', vessel1Heat: 'gasburner', v1OutletValve: 'mball', v1OutletValveConn: 'pipe' }, 'v1').outletConn ?? 'pipe', 'pipe');
