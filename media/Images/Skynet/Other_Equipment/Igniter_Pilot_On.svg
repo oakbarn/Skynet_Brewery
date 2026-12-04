@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <!-- Skynet drawing (OakBarn Brewery, 2026-12-04): a Pilot igniter, lit: a small blue pilot flame. The lit partner of Igniter_Pilot_Off.svg. -->
+  <defs><linearGradient id="pf" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#1e3cff"/><stop offset=".6" stop-color="#3fa0ff" stop-opacity=".9"/><stop offset="1" stop-color="#8fd0ff" stop-opacity=".5"/></linearGradient></defs>
+  <rect x="94" y="96" width="12" height="86" rx="3" fill="#b08a3a" stroke="#6b5220" stroke-width="2"/>
+  <rect x="60" y="176" width="80" height="12" rx="3" fill="#3b4044"/>
+  <path d="M84 96 H116 L112 84 H88 Z" fill="#6d747a" stroke="#3b4044" stroke-width="2"/>
+  <rect x="118" y="104" width="34" height="8" rx="3" fill="#6d747a" stroke="#3b4044" stroke-width="2"/>
+  <circle cx="156" cy="108" r="6" fill="#8c9196" stroke="#3b4044" stroke-width="2"/>
+  <path d="M88 84 C84 64 96 52 100 30 C104 52 116 64 112 84 Z" fill="url(#pf)"/>
+  <path d="M94 84 C92 72 98 66 100 54 C102 66 108 72 106 84 Z" fill="#cfe8ff" opacity=".8"/>
+</svg>

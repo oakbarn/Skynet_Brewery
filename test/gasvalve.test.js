@@ -96,3 +96,20 @@ test('the Welcome sample picker opens only from the Menu', () => {
   assert.match(app, /item\('🍺 Sample Schemas', guard\(openSamples\)/);
   assert.doesNotMatch(app, /if \(!S\.config\.chooseSample\) return;\n  const d = \$\('#sampleDlg'\);/);
 });
+
+// The Igniter and the Gas Burner picture (OakBarn Brewery, 2026-12-04, his Igniter Device markup and "where is gas burner image?")
+test('the Igniter: its type, its picture group and pictures; the Gas Burner under its vessel', async () => {
+  const { SKYNET_PICTURES } = await import('../lib/picgroups.js');
+  for (const n of ['Igniter_Flat_Plate_Off.svg', 'Igniter_Flat_Plate_On.svg', 'Igniter_Pilot_Off.svg', 'Igniter_Pilot_On.svg']) {
+    assert.equal(SKYNET_PICTURES.get(n.toLowerCase()), 'Other_Equipment', n + ' is a Skynet picture');
+    assert.ok(fs.existsSync(new URL('../media/Images/Skynet/Other_Equipment/' + n, import.meta.url)), n + ' is there');
+  }
+  assert.ok(app.includes("const IGNITER_TYPES = POT_IGNITER.filter(([k]) => k !== 'none');"), 'the vessel\'s 10B. Igniter words');
+  assert.ok(app.includes("[e.imageOff, e.imageOn] = IGNITER_PIC[e.igniter]; }"), 'an Igniter of the interview gets its type and the drawing of that type');
+  assert.ok(app.includes("digitalOut: it => [...(it.igniter ? [['igniter', 'Igniter Type', 'sel', IGNITER_TYPES,"), 'Igniter Type on its Properties');
+  assert.ok(app.includes("...(e.igniter ? [['igniter', 'Igniter Type', 'sel', IGNITER_TYPES,"), 'and on its Add box');
+  assert.ok(app.includes("g === IGNITER_GROUP ? IGNITER_PICS.has(p)") && app.includes("if (ign) groups.unshift([IGNITER_GROUP, 'Igniter']);") && app.includes('let g = ign ? IGNITER_GROUP'), 'the Igniter group, picked to start');
+  assert.ok(app.includes("await choose(IGNITER_LEAVE, [['Back', 'back'], ['Change groups', 'change']], 'back', true)) !== 'change') { gs.value = g; return; }"), 'leaving it: one warning, Back or Change groups');
+  assert.ok(app.includes("imageOff: BURNER_OFF, imageOn: BURNER_ON, follow: dv.name, tap: 'none' };"), 'the Gas Burner picture follows its Gas Burner Valve');
+  assert.ok(!app.includes('and Igniter (${word(POT_IGNITER, w.igniter)}): come in the next update'), 'no longer "next update"');
+});

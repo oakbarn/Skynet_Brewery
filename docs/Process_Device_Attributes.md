@@ -337,6 +337,6 @@ A Device inside a Vessel or other Integrated item is reached as `VesselName.Devi
   work either way, but the list doesn't follow the camelCase standard. I listed them as the editor shows them.
 - **Fermentor Control placement:** I put it with the Devices (Device Library 5.5). The Process editor's Insert bar groups it with
   Widgets, because it is not on a board port.
-- **Not built yet:** `.capacity` and `.currentVolume` on Vessels (agreed 2026-11-20) are not in the code, so they are not listed.
+- **Vessels** (Rule 16.15): `.volume` (what is in it, read and set), `.capacity` (Stated Vol) and `.calcMax` (Calc Vol), all in litres.
 - Confidence: **High** for the lists (they were pulled from the running code for every Device type, not typed from memory);
   **Medium** for a few one-line descriptions (Counter `.rate` units, Flow Meter `.total`), which I took from code comments.

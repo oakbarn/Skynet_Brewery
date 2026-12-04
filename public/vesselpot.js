@@ -82,6 +82,10 @@ export const POT_HERMS_IN = [['high', 'Inlet High'], ['low', 'Inlet Low']];
 export const potHermsKeys = v => v === 'dropin' ? ['dPotHermsIn', 'dPotHermsOut'] : v && v !== 'none' ? [v[0] + 'PotHermsIn', v[1] + 'PotHermsOut'] : [];
 export const POT_STEAM = [['right', 'High Right'], ['left', 'High Left'], ['none', 'None']];
 export const POT_REDUCER = [['none', '(None)'], ['reducer', '2 in to 1.5 in Reducer']];
+// the Steam Slayer's IP size (OakBarn Brewery, 2026-12-04, his Steam Slayer picture): on a 2.0 TC IP it goes on a Reducer
+export const POT_STEAM_IP = [['2.0', '2.0 TC'], ['1.5', '1.5 TC']];
+// a Steam Slayer on a 2.0 TC IP sits on a 2 in to 1.5 in Reducer; what the Setup Interview's Steam row put there (steamFit) says it first
+export const steamRd = w => w.steamFit ? w.steamFit[0] === 'r' : w.steamIp !== '1.5';
 // Additional IPs: "All Positions not already Occupied from above", each with its IP Type
 export const POT_IP_TYPES = [['', '(none)'], ['TC 1.5', '1.5 TC'], ['TC 2', '2.0 TC'], ['TC 3/4', '3/4 TC'], ['TC 1/2', '1/2 TC'], ['BSP 1/2', '1/2 BSP'],
   ['NPT 1/2 MPT', '1/2 MPT'], ['NPT 1/2 FPT', '1/2 FPT']];
@@ -97,7 +101,7 @@ export function potStart(over = {}) {
   return { label: '', vtype: 'Brew Kettle', units: 'US', vheight: '', diameter: '', outlet: 'low', outletValve: 'mballElbow', tempKind: 'electronic', probeType: '', tempMount: 'thermowell', probe: 'centerOut',
     tangential: 'left', tangentialValve: 'mballElbow', sight: 'none', volSensor: 'none', heat: 'none', heater: 'backRight', heaterHt: POT_IN.heater,
     heater2: 'none', heater2Ht: POT_IN.heater, gas: 'ng', igniter: 'none', sparge: 'none', spargeShut: 'none', spargeTee: 'none', steam: 'none',
-    steamReducer: 'none', falseBottom: '', float1: 'none', float1Ht: '', float1Nc: 'nc', float2: 'none', float2Ht: '', float2Nc: 'nc', herms: 'none', hermsMat: 'copper', hermsIn: 'high', fctl: 'none', extras: {}, ...over };
+    steamReducer: 'none', steamIp: '2.0', falseBottom: '', float1: 'none', float1Ht: '', float1Nc: 'nc', float2: 'none', float2Ht: '', float2Nc: 'nc', herms: 'none', hermsMat: 'copper', hermsIn: 'high', fctl: 'none', extras: {}, ...over };
 }
 const metricOf = w => w.units === 'Metric';
 // a measured height in the vessel's own units
@@ -164,7 +168,7 @@ export function potSpots(w) {
     add(ko, 'HERMS Outlet', 'herms', at(w, nearWall(w, w.herms[1] === 'l' ? 'left' : 'right'), inHigh ? lo : hi));
   }
   if (w.sparge !== 'none') add('sparge', 'Sparge Return', 'sparge', at(w, nearWall(w, w.sparge), b.H - len(w, POT_IN.sparge)));
-  if (w.steam !== 'none') add('steamSlayer', 'Steam Slayer', 'steamSlayer', at(w, nearWall(w, w.steam), b.H - len(w, POT_IN.steamSlayer)), { std: 'TC 2' });
+  if (w.steam !== 'none') add('steamSlayer', 'Steam Slayer', 'steamSlayer', at(w, nearWall(w, w.steam), b.H - len(w, POT_IN.steamSlayer)), { std: w.steamIp === '1.5' ? 'TC 1.5' : 'TC 2' });      // its IP size (2026-12-04)
   // Additional IPs on the places not already taken
   for (const [key, std] of Object.entries(w.extras || {})) {
     if (!std) continue;
@@ -236,7 +240,7 @@ export function potSummary(w) {
   if (w.heat === 'element') for (const [k, ht, n] of [['heater', 'heaterHt', 1], ['heater2', 'heater2Ht', 2]]) if (w[k] !== 'none') L.push(`Heater ${n}: ${word(POT_HEATER, w[k])}, ${w[ht]} ${u} above the bottom`);
   if (w.heat === 'gas') L.push(`Gas Burner: ${word(POT_GAS, w.gas)}, Igniter ${word(POT_IGNITER, w.igniter)}`);
   if (w.sparge !== 'none') L.push(`Sparge Return: ${word(POT_SPARGE, w.sparge)}; shutoff ${word(POT_SPARGE_SHUT, w.spargeShut)}; tee ${word(POT_SPARGE_TEE, w.spargeTee)}`);
-  if (w.steam !== 'none') L.push(`Steam Slayer 2 in: ${word(POT_STEAM, w.steam)}${w.steamReducer === 'reducer' ? ', 2 in to 1.5 in Reducer' : ''}`);
+  if (w.steam !== 'none') L.push(`Steam Slayer: ${word(POT_STEAM, w.steam)}, IP ${w.steamIp === '1.5' ? '1.5' : '2.0'} TC${steamRd(w) ? ', 2 in to 1.5 in Reducer' : ''}`);
   if (w.herms && w.herms !== 'none') L.push(`HERMS Coil: ${word(POT_HERMS_MAT, w.hermsMat)}, ${word(POT_HERMS, w.herms)}${w.herms[0] === w.herms[1] ? ', ' + word(POT_HERMS_IN, w.hermsIn) : ''}`);
   const x = Object.entries(w.extras || {}).filter(([, v]) => v); if (x.length) L.push(`Additional IPs: ${x.map(([k, v]) => `${potFreePlaces({}).find(([p]) => p === k)?.[1] || k} ${word(POT_IP_TYPES, v)}${w.extraCaps?.[k] ? ' with an End Cap' : ''}`).join(', ')}`);
   return L;

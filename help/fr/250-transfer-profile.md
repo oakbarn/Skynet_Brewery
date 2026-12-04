@@ -1,0 +1,84 @@
+# Profil de transfert : remplissages minutés en secondes par gallon {#transfer-profile-timed-fills-by-seconds-per-gallon}
+
+Skynet remplit une cuve avec le volume demandé par une Recette en se servant du **temps**. Chaque chemin que le liquide peut
+prendre a un **débit de remplissage** : combien de secondes il faut pour déplacer un gallon (US) ou un litre (Métrique). Skynet fait
+couler pendant **débit x volume**, puis coupe.
+
+Les chemins et leurs débits forment le **Profil de transfert**, en bas de **☰ Menu > Default settings**. Chaque Schema garde le
+sien, car chaque Schema a ses propres cuves, vannes et pompes.
+
+## Les lignes {#the-rows}
+
+Une ligne pour chaque chemin :
+
+- **Name** : le nom qu'un Process utilise, par exemple *Tap Water to HLT*. Chaque nom doit être différent.
+- **From** : **Tap Water** (l'eau du robinet, par le collecteur) ou une cuve.
+- **To** : la cuve où il va.
+- **Turn on, in order** : les vannes, puis la pompe en dernier. **➕ Add…** en ajoute une, ✕ en retire une.
+- **Close first** : les vannes qui doivent être fermées pour que le liquide n'aille que là où il doit aller.
+- **Low** : quand moins de 12 litres (environ 3,2 gallons) sont déplacés, le débit Regular fois le **Low factor** (0,85 pour
+  commencer, un pour le Schema, réglé avec First fill). Il est affiché, pas tapé. Chaque remplissage Low mesuré est compté, pour tester
+  le facteur.
+- **Regular** : le débit quand 12 litres ou plus sont déplacés.
+
+**Fill in rows** ajoute une ligne de Tap Water vers chaque cuve, et de chaque cuve vers chaque autre cuve. Les lignes déjà là sont
+gardées. Choisissez ensuite les vannes et les pompes de chacune. L'exemple **Three vessels, one pump** arrive avec ses lignes déjà
+prêtes.
+
+**Current Volume** (au-dessus des lignes) est ce qu'il y a dans chaque cuve maintenant. On le tape là, ou chaque remplissage le règle.
+
+## Dans un Process {#in-a-process}
+
+    transfer "Tap Water to HLT", skn_rcp_Strike_Volume + skn_rcp_Sparge_Volume
+
+Le volume est en **litres** dans un Process (une valeur de Recette l'est déjà). Skynet alors :
+
+1. Vous demande de confirmer ce qu'il y a dans la cuve **From** maintenant (pas pour Tap Water), puis dans la cuve **To**. Chaque case
+   commence avec son Current Volume (0, ou ce que le dernier transfert a laissé). Vérifiez, corrigez si c'est faux, et appuyez sur Done.
+2. Ferme les vannes de **Close first**.
+3. Allume la liste **Turn on** dans l'ordre. Une vanne manuelle ouvre une fenêtre et attend Done.
+4. **Démarre le temps** quand la dernière est allumée : une vanne motorisée s'ouvre ou la pompe démarre. Avec une vanne manuelle en
+   dernier, le temps démarre quand vous appuyez sur son Done.
+5. Fait couler pendant débit x volume. Un **Override** l'arrête plus tôt.
+6. Coupe tout : la pompe d'abord, puis les vannes.
+7. Demande le **Measured Volume** (volume mesuré). Mesurez ce qu'il y a dans la cuve et tapez-le. Il devient le **Current Volume**
+   de la cuve. Une cuve d'où le liquide vient perd la même quantité.
+
+## Le débit apprend {#the-rate-learns}
+
+Après chaque remplissage, Skynet calcule le vrai débit : secondes écoulées / volume déplacé. Il garde les 20 plus récents pour
+chaque colonne.
+
+- Le premier est gardé comme débit de départ.
+- Ensuite, il est comparé au débit enregistré (5 décimales). Écart de **0,049** ou moins : une fenêtre bleue dit que le **SPG est
+  bon** (SPL en Métrique) et le débit enregistré reste.
+- Écart de plus de 0,049 : il demande **Save the new rate?** (garder le nouveau débit ?). C'est vous qui décidez. Choisissez
+  **Keep the saved rate** (garder le débit enregistré) si le remplissage s'est mal passé (un tuyau a glissé, le robinet était à moitié
+  ouvert).
+
+**Pas encore de débit ?** Le premier remplissage est un **étalonnage de 1 minute** (30 secondes dans une cuve de 5 gallons ou moins,
+pour ne pas la faire déborder). Changez ces deux durées dans **First fill** du Profil de transfert. Skynet le fait couler, demande le
+Measured Volume, garde le débit, puis remplit le reste à ce débit.
+
+**Chaque débit est aussi un gGlobal**, nommé d'après son From et son To, avec ~ pour un espace et Tap pour Tap Water (`gblV_SPG_Tap_HLT`). Le chemin du Mash tun vers le Boil
+kettle a `gblV_SPG_Mash~tun_Boil~kettle`, son débit Regular. Il garde des **secondes par
+gallon**, avec 5 décimales, et 0 veut dire pas encore de débit. Un Process peut le lire, ou le régler, et le transfert suivant
+utilise le nouveau débit :
+
+    gblV_SPG_Mash~tun_Boil~kettle = 9.84
+
+**Un débit allumé à la main ?** Le bouton Override réglé pour se montrer pendant que l'eau coule se montre aussi pendant qu'une
+pompe de son Tab est allumée. Sans Process qui minute un débit, appuyer dessus éteint les pompes et ferme les vannes Tap Water ouvertes
+de ce Tab.
+
+**Astuce :** un régulateur de pression d'eau avant les vannes garde l'eau du robinet à la même pression, donc le débit reste le même.
+
+## Lire le Current Volume {#reading-the-current-volume}
+
+`HLT_Vessel.volume` lit ou règle ce qu'il y a dans une cuve maintenant, en litres. Dans un message, il s'affiche dans vos Unités :
+
+    print "The HLT holds " + HLT_Vessel.volume + " " + skn_rcp_Volume_Units
+    HLT_Vessel.volume = 0
+
+Deux autres sont en lecture seule, aussi en litres : `HLT_Vessel.capacity` est son **Stated Vol** (le volume vendu), et
+`HLT_Vessel.calcMax` est son **Calc Vol**, calculé d'après son Diamètre et sa Hauteur (le plus qu'elle peut contenir, pour le nettoyage).

@@ -43,6 +43,8 @@ import { importBeerXml } from './lib/beerxml.js';
 import { Control } from './lib/control.js';
 import { listSamples, loadSample } from './lib/samples.js';
 import { Schemas, tabLockedMsg } from './lib/schemas.js';
+import { cleanTransfers, cleanFirst, cleanLowFactor, isTank } from './public/transfers.js';
+import { pushRateGlobals } from './lib/xferglobals.js';
 import { importFolder, listSchemaFiles, readSchemaFile } from './lib/importer.js';
 import { THEME_KEYS, forceLookOnTabs, restoreTabs } from './public/themes.js';
 import { EquipmentProfiles, withVolumes, lockedMsg as lockedMsgFor } from './lib/equipment.js';
@@ -857,7 +859,18 @@ async function route(req, res) {
     const b = await jsonBody(req);
     const g = b.id ? (store.config.graphics ?? []).find(x => x?.id === b.id && x.kind === 'override') : null;
     const process = String(g ? g.process ?? '' : b.process ?? '').trim();
-    return ok(res, { process, processes: engine.override(me.name, process) });
+    const processes = engine.override(me.name, process);
+    // no Process is holding a flow (OakBarn Brewery, 2026-12-04: "need an Override button anytime there is a flow (open valve, wort going
+    // down the drain...)"; "Override for manual Pump or manual Tap Water Source"): a pump turned on by hand goes off and an open Tap Water
+    // valve closes, on the button's Tab (Rule 16.11)
+    const stopped = [];
+    if (!processes.length) for (const el of store.config.elements ?? []) {
+      if (el.type !== 'digitalOut' || !['pump', 'valve'].includes(el.subtype) || (g?.workspace && el.workspace !== g.workspace)) continue;
+      if (el.subtype === 'valve' && !el.tapwater) continue;
+      if (!store.getProp(el.name, 'state')) continue;
+      store.setProp(el.name, 'state', false, 'ui'); logger.clicked(el.name, 'state'); stopped.push(el.label || el.name);
+    }
+    return ok(res, { process, processes, stopped });
   }
   if (p === '/ui/hold' && m === 'POST') {
     const { name, down } = await jsonBody(req);
@@ -961,6 +974,24 @@ async function route(req, res) {
     store.writeConfig(); broadcast('config', {});
     if ('mediaRoots' in body) pictures.start();
     return ok(res);
+  }
+  // the Transfer Profile (Rule 16.15): the open Schema's rows, shown and saved on ☰ Menu > Default settings (Rule 2.42: the same value)
+  if (p === '/ui/transfers' && m === 'PUT') {
+    const b = await jsonBody(req);
+    if (!Array.isArray(b.transfers)) return fail(res, 400, 'transfers must be a list of rows');
+    const rows = cleanTransfers(b.transfers), names = new Set();
+    for (const r of rows) { const k = r.name.toLowerCase(); if (names.has(k)) return fail(res, 400, `Two Transfer Profile rows are named "${r.name}": each name must be different`); names.add(k); }
+    // each Vessel's Current Volume typed there: litres, or null for not known
+    if (b.volumes && typeof b.volumes === 'object') for (const g of store.config.graphics ?? []) if (isTank(g) && g.name in b.volumes) {
+      const v = b.volumes[g.name];
+      if (v === null || v === '') delete g.currentVolume;
+      else if (Number.isFinite(Number(v)) && Number(v) >= 0) g.currentVolume = Math.round(Number(v) * 1000) / 1000;
+      else return fail(res, 400, `${g.label || g.name}: Current Volume must be a number, 0 or more`);
+    }
+    if (b.first !== undefined) store.config.transferFirst = cleanFirst(b.first);
+    if (b.lowFactor !== undefined) store.config.transferLowFactor = cleanLowFactor(b.lowFactor);      // Low = Regular / this (OakBarn Brewery, 2026-12-04)      // the First fill seconds (OakBarn Brewery, 2026-12-04)
+    store.config.transfers = rows; store.writeConfig(); pushRateGlobals(store); broadcast('config', {});
+    return ok(res, { transfers: rows, first: cleanFirst(store.config.transferFirst), lowFactor: cleanLowFactor(store.config.transferLowFactor) });
   }
   // the Look on every Tab (Rule 2.39): apply keeps the Tabs' colors first (lookUndo), restore puts them back
   if (p === '/ui/look/tabs' && m === 'POST') {

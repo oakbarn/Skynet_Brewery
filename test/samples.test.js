@@ -123,7 +123,8 @@ async function brewDay(id, tweak) {
     // and turns the Manual Butterfly Valves by hand when asked (OakBarn Brewery, 2026-11-26: the vessels' Low Center Outlets)
     for (const v of engine.valveAsks.values()) if (!v.ask && !!store.getProp(v.name, 'state') !== v.open) store.setProp(v.name, 'state', v.open, 'ui');
     // and presses Done on a pop-up that asks for something done by hand (the Brewzilla's set point, heaters, pump, screen: Rule 5.39)
-    for (const v of engine.valveAsks.values()) if (v.ask && !v.done) { asked.push(v.label); v.done = true; }
+    // a timed transfer (Rule 16.15): the Measured Volume as Skynet filled it in, and Save the new rate
+    for (const v of engine.valveAsks.values()) if (v.ask && !v.done) { asked.push(v.label); if (v.input?.keep) v.answer = Number(v.input.value); if (v.choices) v.answer = v.choices[0][1]; v.done = true; }
   }, 120);
   engine.start('BrewDay_Flow', 'user');
   const t0 = Date.now();
@@ -146,14 +147,18 @@ const fast = store => {   // short recipe (the Skynet Recipe, read as skn_rcp_ v
     ingredients: { fermentables: [], yeasts: [], miscs: [], hops: [hop('Magnum', 'mash', 0), hop('Cascade', 'first wort', 0), hop('Centennial', 'boil', 12),
       hop('Citra', 'boil', 6), hop('Mosaic', 'boil', 1), hop('Amarillo', 'whirlpool', 10), hop('Galaxy', 'dry hop', 0, { dryDays: 4 })] } };
   for (const e of store.list('temperature')) if (e.sim) { e.sim.heatRate = 40; e.sim.coolRate = 200; e.sim.followRate = 0.9; }
+  for (const r of store.config.transfers ?? []) { r.low = { rate: 0.01, hist: [] }; r.regular = { rate: 0.01, hist: [] }; }      // timed fills (Rule 16.15): quick
 };
 // Recipe Steps (Rule 17.24) show on the 3 Vessel brew day too: a recipe_steps line at the start and end of each major step (all grain
 // brew day check, OakBarn Brewery 2026-12-03, finding 6)
-const withSteps = store => { fast(store); store.config.recipe.recipeSteps = [{ what: 'Add 5 g gypsum to the mash', step: 'Mash', when: 'start' }, { what: 'Check the pH', step: 'Mash', when: 'end' }, { what: 'Store the hoses dry', step: 'Clean', when: 'end' }]; };
+const withSteps = store => { fast(store); Object.assign(store.config.recipe, { batchL: 19, grainKg: 4.5, waterToGrain: 2.6, strikeLiters: 12, spargeLiters: 16, ingredients: { ...store.config.recipe.ingredients, fermentables: [{ name: 'Pale', type: 'grain', kg: 4.5, yieldPct: 80, color: 2 }] } }); store.config.recipe.recipeSteps = [{ what: 'Add 5 g gypsum to the mash', step: 'Mash', when: 'start' }, { what: 'Check the pH', step: 'Mash', when: 'end' }, { what: 'Store the hoses dry', step: 'Clean', when: 'end' }]; };
 for (const id of ['three-vessel-one-pump']) {
   const r = await brewDay(id, withSteps);
   for (const t of ['Add 5 g gypsum to the mash', 'Check the pH', 'Store the hoses dry']) assert.ok(r.asked.some(a => a.includes(t)), `${id}: Recipe Step "${t}" never showed (${r.asked})`);
   for (const st of [100, 150, 400, 500, 600, 608, 610, 700, 999]) assert.ok(r.seen.includes(st), `${id}: never reached step ${st} (${r.seen})`);
+  // the HLT fill, the strike and the sparge water are timed transfers (Rule 16.15): each asks the Measured Volume
+  for (const t of ['Tap Water to HLT', 'HLT to Mash tun']) assert.ok(r.asked.some(a => a.startsWith(t + ': the flow ran')), `${id}: no timed transfer ${t} (${r.asked})`);
+  assert.equal(r.asked.filter(a => a.startsWith('HLT to Mash tun: the flow ran')).length, 2, `${id}: strike and sparge water both moved by time`);
   // the Step timer says what the brew is doing (OakBarn Brewery, 2026-11-25: "Change the label of the Step time to say what it is doing
   // i.e. Transferring 1st Run"); the Schema keeps its own Label
   for (const l of ['Transferring Strike Water', 'Mashing Step 1', 'Transferring 1st Run', 'Transferring 2nd Run', 'Boiling', 'Transferring to the Fermenter', 'Aerating', 'Pitching the Yeast']) assert.ok(r.labels.includes(l), `${id}: Step timer never said "${l}" (${r.labels})`);

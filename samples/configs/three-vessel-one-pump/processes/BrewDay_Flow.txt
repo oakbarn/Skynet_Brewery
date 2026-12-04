@@ -67,17 +67,17 @@ recipe_steps "Heat Strike", "start"
 [SectionBrew102]
 step 1.00002 "SectionBrew102"
 gblV_Brew_Status = 102
-vSMsg = "Fill the HLT with the strike and sparge water: " + skn_rcp_Strike_Volume + " " + skn_rcp_Volume_Units + " strike + " + skn_rcp_Sparge_Volume + " " + skn_rcp_Volume_Units + " sparge. Enter the strike volume on the Reporting Tab."
+//Rule 16.15: the HLT is filled from the manifold by time (the Transfer Profile row Tap Water to HLT), then the volume is measured
+vSMsg = "Filling the HLT from the manifold with the strike and sparge water: " + skn_rcp_Strike_Volume + " " + skn_rcp_Volume_Units + " strike + " + skn_rcp_Sparge_Volume + " " + skn_rcp_Volume_Units + " sparge. Measure it when asked, then enter the strike volume on the Reporting Tab."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.label = "Filling the HLT"
 wgt_TXT_Step~text_BH = vSMsg
-wgt_TXT_Advance~label_BH = "HLT Filled?"
-wgt_SW_Advance_BH.visible = true
-wait gblV_Brew_Status == 103
 wgt_SW_Advance_BH.visible = false
+transfer "Tap Water to HLT", skn_rcp_Strike_Volume + skn_rcp_Sparge_Volume
+gblV_Brew_Status = 103
 send_db "wgt_VAL_Strike~volume_RE"
 HLT_Vessel.BM_8_DO@H_Element_HLT~element_BH.setpoint = skn_rcp_Strike_Temp
 HLT_Vessel.BM_8_DO@H_Element_HLT~element_BH = on
@@ -119,25 +119,19 @@ BM_27_DO@Valve_E_To~mash~tun_BH = false
 BM_28_DO@Valve_E_To~kettle_BH = false
 BM_34_DO@Valve_E_To~HLT_BH = false
 BM_29_DO@Valve_E_To~fermenter_BH = false
-wgt_MV_HLT~out_BH = true
-BM_24_DO@Valve_E_HLT~out_BH = true
-BM_27_DO@Valve_E_To~mash~tun_BH = true
-sleep 1000
-BM_22_DO@Pump_Pump_BH = true
 [SectionBrew106]
 step 1.00004 "SectionBrew106"
 gblV_Brew_Status = 106
-vSMsg = "Moving strike water. Click when " + skn_rcp_Strike_Volume + " " + skn_rcp_Volume_Units + " is in the mash tun."
+vSMsg = "Moving " + skn_rcp_Strike_Volume + " " + skn_rcp_Volume_Units + " strike water to the mash tun by time. Measure it when asked."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.label = "Transferring Strike Water"
 wgt_TXT_Step~text_BH = vSMsg
-wgt_TXT_Advance~label_BH = "Strike Moved?"
-wgt_SW_Advance_BH.visible = true
-wait gblV_Brew_Status == 107
 wgt_SW_Advance_BH.visible = false
+transfer "HLT to Mash tun", skn_rcp_Strike_Volume
+gblV_Brew_Status = 107
 BM_22_DO@Pump_Pump_BH = false
 BM_24_DO@Valve_E_HLT~out_BH = false
 BM_25_DO@Valve_E_Mash~tun~out_BH = false
@@ -396,25 +390,19 @@ BM_27_DO@Valve_E_To~mash~tun_BH = false
 BM_28_DO@Valve_E_To~kettle_BH = false
 BM_34_DO@Valve_E_To~HLT_BH = false
 BM_29_DO@Valve_E_To~fermenter_BH = false
-wgt_MV_HLT~out_BH = true
-BM_24_DO@Valve_E_HLT~out_BH = true
-BM_27_DO@Valve_E_To~mash~tun_BH = true
-sleep 1000
-BM_22_DO@Pump_Pump_BH = true
 [SectionBrew304]
 step 1.00015 "SectionBrew304"
 gblV_Brew_Status = 304
-vSMsg = "Sparge water, " + skn_rcp_Sparge_Volume + " " + skn_rcp_Volume_Units + " (" + HLT_Vessel.BM1w1_1_HLT_BH + " " + skn_rcp_Temp_Units + "), into the mash tun. Click when it is in, then stir."
+vSMsg = "Sparge water, " + skn_rcp_Sparge_Volume + " " + skn_rcp_Volume_Units + " (" + HLT_Vessel.BM1w1_1_HLT_BH + " " + skn_rcp_Temp_Units + "), into the mash tun by time. Measure it when asked, then stir."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.label = "Transferring Sparge Water"
 wgt_TXT_Step~text_BH = vSMsg
-wgt_TXT_Advance~label_BH = "Sparge Water In?"
-wgt_SW_Advance_BH.visible = true
-wait gblV_Brew_Status == 305
 wgt_SW_Advance_BH.visible = false
+transfer "HLT to Mash tun", skn_rcp_Sparge_Volume
+gblV_Brew_Status = 305
 BM_22_DO@Pump_Pump_BH = false
 BM_24_DO@Valve_E_HLT~out_BH = false
 BM_25_DO@Valve_E_Mash~tun~out_BH = false
