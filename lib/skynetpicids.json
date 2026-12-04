@@ -283,6 +283,10 @@
   { "id": 280, "file": "Vessels/Vessel_Braumeister.svg" },
   { "id": 281, "file": "Vessels/Vessel_Clawhammer.svg" },
   { "id": 282, "file": "Vessels/Vessel_eBIAB.svg" },
-  { "id": 283, "file": "Vessels/Vessel_Robobrew.svg" }
+  { "id": 283, "file": "Vessels/Vessel_Robobrew.svg" },
+  { "id": 284, "file": "Other_Equipment/Igniter_Flat_Plate_Off.svg" },
+  { "id": 285, "file": "Other_Equipment/Igniter_Flat_Plate_On.svg" },
+  { "id": 286, "file": "Other_Equipment/Igniter_Pilot_Off.svg" },
+  { "id": 287, "file": "Other_Equipment/Igniter_Pilot_On.svg" }
  ]
 }

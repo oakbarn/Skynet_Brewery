@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <!-- Skynet drawing (OakBarn Brewery, 2026-12-04): a Pilot igniter (pilot burner with its spark rod), unlit. Its lit partner is Igniter_Pilot_On.svg. -->
+  <rect x="94" y="96" width="12" height="86" rx="3" fill="#b08a3a" stroke="#6b5220" stroke-width="2"/>
+  <rect x="60" y="176" width="80" height="12" rx="3" fill="#3b4044"/>
+  <path d="M84 96 H116 L112 84 H88 Z" fill="#6d747a" stroke="#3b4044" stroke-width="2"/>
+  <rect x="118" y="104" width="34" height="8" rx="3" fill="#6d747a" stroke="#3b4044" stroke-width="2"/>
+  <circle cx="156" cy="108" r="6" fill="#8c9196" stroke="#3b4044" stroke-width="2"/>
+</svg>
