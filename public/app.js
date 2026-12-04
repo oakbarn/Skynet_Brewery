@@ -9922,10 +9922,13 @@ function valveConnPic(w, list, PW = 170) {
       for (const [k, sw] of [['#6d747a', 10], ['#fafafa', 7]]) svg += S('path', { d, fill: 'none', stroke: k, 'stroke-width': sw, 'stroke-linecap': 'round' }); }
     svg += band(c.cx, top, true) + pipe([[c.cx, top + VH], [c.cx, MY]]) + band(c.cx, top + VH, true);
   }
-  if (cols.length) {      // the manifold pipe: an Elbow on the first, a TEE on each of the others, out to a TEE going down
+  if (cols.length) {      // the manifold pipe: an Elbow on the first, out to a TEE going down
     const x0 = cols[0].cx, x1 = cols[cols.length - 1].cx + 100, xt = x1 - 40;
     svg += pipe([[x0, MY], [x1, MY]]) + pipe([[xt, MY], [xt, MY + 34]]) + band(x1, MY, false) + band(xt, MY + 34, true);
-    svg += fitting(x0, MY, [[0, -1], [1, 0]]) + cols.slice(1).map(c => fitting(c.cx, MY, [[-1, 0], [0, -1], [1, 0]])).join('') + fitting(xt, MY, [[-1, 0], [1, 0], [0, 1]]);
+    // the other valves' pipes cross the manifold pipe, NOT joined, the vertical in front (Rule 5.44; OakBarn Brewery, 2026-12-04: "Pipe
+    // Crosses": "They need NOT joined"), on down to an open end
+    svg += fitting(x0, MY, [[0, -1], [1, 0]]) + fitting(xt, MY, [[-1, 0], [1, 0], [0, 1]])
+      + cols.slice(1).map(c => pipe([[c.cx, MY - 20], [c.cx, MY + 34]]) + band(c.cx, MY + 34, true)).join('');
   }
   const ov = h('div', { class: 'valveConnLine', 'aria-hidden': 'true' }); ov.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${svg}</svg>`;
   wrap.append(ov);
