@@ -190,7 +190,9 @@ BruControl Import brings in no Boil Probe; a Process it converts keeps its own w
 **not a Widget** (a Text, Picture, Value, Time or DateTime Widget shows things on a Tab), and its properties and attributes are only
 those of a variable. **CHANGED 2026-12-04** (OakBarn Brewery: "Ok Can be on a tab. But it is simply a variable. The only reason on a
 tab is to set manually or view it."): a gGlobal **can be on a Tab**, only to view it or set it by hand (for example the SPG rates on
-the SPG Tab); on a Tab it is still simply a variable, with no Widget properties. *Was:* "not a Widget and is never on a Tab". Each gGlobal has one **Kind**, and joins that Kind's group:
+the SPG Tab); on a Tab it is still simply a variable, with no Widget properties, shown like a Value Variable (OakBarn Brewery,
+2026-12-04: "like a value Variable. May need ddlb to set type when creating"): put on a Tab, it is an existing gGlobal picked from the
+list, or a new one made there with its Kind from the dropdown, as in **Making one** below. *Was:* "not a Widget and is never on a Tab". Each gGlobal has one **Kind**, and joins that Kind's group:
 **gS_Global_String** (.value a String), **gV_Global_Value** (.value a Value), **gB_Global_Boolean** (.value a Boolean), **gT_Global_Time** (.value a Time),
 **gD_Global_DateTime** (.value a DateTime). **There is no Graphic gGlobal** (OakBarn Brewery, 2026-11-20, Panel Update 8: "No such thing
 in skynet. In import become Graphic Widget"): a picture on a Tab is a Graphic (Picture) Widget, and the BruControl Import makes a
