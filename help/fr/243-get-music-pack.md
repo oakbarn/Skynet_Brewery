@@ -1,8 +1,11 @@
 # Obtenir le Music Pack {#get-music-pack}
 
-Le **Skynet Music Pack** est un ensemble de marches et de sonneries de clairon du domaine public, par exemple **First Call**, **Mail Call**, **Taps**, **Semper Fidelis** et **The Stars and Stripes Forever**. Utilisez-les dans une Alarme, un Audio Widget ou un Process comme n'importe quel autre son.
+Il y a deux Music Packs. Utilisez leurs sons dans une Alarme, un Audio Widget ou un Process comme n'importe quel autre son.
 
-Il n'est **pas** dans les Setups, donc les Setups restent petits. **☰ Menu > Get Music Pack** le copie sur votre Brain, dans `media/sounds/Skynet_Music`.
+- **Skynet Music Pack** : des marches et sonneries de clairon du domaine public, par exemple **First Call**, **Mail Call**, **Taps**, **Semper Fidelis** et **The Stars and Stripes Forever**. Ils vont dans `media/sounds/Skynet_Music`.
+- **OakBarn Brewery Songs 1** : les chansons de brassage d'OakBarn Brewery, par exemple **The Mash Tun Song**, **Meet Me By The Brew Kettle**, **Prost auf Freundschaft** et **Brauhaus Polka**. Elles vont dans `media/sounds/Skynet_Music/OakBarn_Songs`.
+
+Ils ne sont **pas** dans les Setups, donc les Setups restent petits. **☰ Menu > Get Music Pack** copie un pack sur votre Brain.
 
 - Ça marche pareil sur un Raspberry Pi, Windows, Mac ou Linux. Rien à installer : c'est le Brain qui télécharge.
 - **Aucun compte GitHub n'est nécessaire.** Le Brain doit seulement être sur Internet.
@@ -11,7 +14,7 @@ Il n'est **pas** dans les Setups, donc les Setups restent petits. **☰ Menu > G
 
 ## Comment s'en servir {#how-to-use-it}
 
-1. Ouvrez **☰ Menu > Get Music Pack**. Il interroge GitHub tout de suite.
+1. Ouvrez **☰ Menu > Get Music Pack**. Il interroge GitHub tout de suite sur le pack choisi dans la liste **Pack**. Choisissez-en un autre pour interroger GitHub sur celui-là.
 2. Vous voyez combien de sons le pack contient, et la liste de ceux que ce Brain n'a pas encore, avec leur taille.
 3. Appuyez sur **Get N sounds**. Quand c'est fini, les nouveaux sons sont dans chaque liste de sons.
 

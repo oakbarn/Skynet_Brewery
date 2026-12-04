@@ -83,3 +83,18 @@ Part 2 and Part 3, with these changes:
 To add a piece later: edit the Release (Part 4), drag the new MP3 in, and add its row to `docs/Media_Licenses.csv`. A brewer gets
 it the next time they press **Check GitHub** in Get Music Pack. Please don't remove or change a file that is already up: Brains
 that have it keep their copy (Rule #1).
+
+## The OakBarn Brewery Songs 1 Release (Rule 9.25)
+
+OakBarn Brewery's own songs are a pack of their own, so the Setups stay small. Make it the same way as the Music Pack above, with
+these changes:
+
+- **Tag:** `Skynet-OakBarn-Songs-1` (type it exactly, then **+ Create new tag: Skynet-OakBarn-Songs-1 on publish**).
+- **Release title:** `OakBarn Brewery Songs 1`.
+- **Files:** the 12 MP3s from the `OakBarn_Songs_1` folder Claude gives you (in the project files, `music-pack/OakBarn_Songs_1`).
+  Their names are already right, so do not rename them.
+- **Untick "Set as the latest release"** before **Publish release**.
+
+A brewer picks **OakBarn Brewery Songs 1** in the **Pack** drop down of Get Music Pack. Its songs land in
+`media/sounds/Skynet_Music/OakBarn_Songs`. A later song pack (for example by style, or about 10 songs a pack) is one more Release
+like this one, and Claude adds its row to the Pack drop down.
