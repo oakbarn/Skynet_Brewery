@@ -11,7 +11,8 @@ import { processPicture } from '../public/processwidget.js';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SAMPLES = path.join(ROOT, 'samples', 'configs');
 const WATER = ['FireHose_1_Minute', 'FireHose_2_Minutes', 'FireHose_20_Seconds', 'FireHose_Set_Time', 'FireHose_Float', 'FireHose_Off',
-  'Manifold_1_Minute', 'Manifold_2_Minutes', 'Manifold_3_Minutes', 'Manifold_Set_Time', 'Manifold_Float', 'utility_FireHose_Manifold_Supply_Water'];
+  'Manifold_1_Minute', 'Manifold_2_Minutes', 'Manifold_3_Minutes', 'Manifold_Set_Time', 'Manifold_Float', 'utility_FireHose_Manifold_Supply_Water',
+  'Manifold_Fill_HLT', 'Manifold_Fill_Mash_tun', 'Manifold_Fill_Boil_kettle'];      // the Fill buttons (OakBarn Brewery, 2026-12-04)
 
 // the sample and the default Schema both have the Water Tab, the same items and the same Processes (Rule 15.3)
 for (const f of [path.join(SAMPLES, 'three-vessel-one-pump', 'config.json'), path.join(ROOT, 'config', 'brewery.json')]) {
@@ -19,13 +20,13 @@ for (const f of [path.join(SAMPLES, 'three-vessel-one-pump', 'config.json'), pat
   const tab = c.workspaces.find(w => w.name === 'Water');
   assert.equal(tab?.id, 'WA', `${f}: the Water Tab`);
   const btns = c.elements.filter(e => e.workspace === 'Water' && e.type === 'processWidget');
-  assert.equal(btns.length, 11, 'eleven buttons');
+  assert.equal(btns.length, 14, 'eleven buttons and the three Fill buttons');
   for (const b of btns) {
     assert.equal(b.name, `wgt_PSW_${b.label.replaceAll(' ', '~')}_WA`, `${b.label}: wgt_PSW_Label_TabID (Rule 3.14)`);
     assert.ok(WATER.includes(b.process), `${b.label} shows a Water Process`);
   }
   assert.deepEqual(btns.slice(0, 5).map(b => b.label), ['FireHose 1 Minute', 'FireHose 2 Minutes', 'FireHose 20 Seconds', 'Firehose Set Time', 'Use FireHose Float'], 'his Fire Hose Labels');
-  assert.deepEqual(btns.slice(6).map(b => b.label), ['Manifold 1 Minute', 'Manifold 2 Minutes', 'Manifold 3 Minutes', 'Set Time', 'Use Manifold Float'], 'his Manifold Labels');
+  assert.deepEqual(btns.slice(6, 11).map(b => b.label), ['Manifold 1 Minute', 'Manifold 2 Minutes', 'Manifold 3 Minutes', 'Set Time', 'Use Manifold Float'], 'his Manifold Labels');
   const BH = c.elements.filter(e => e.workspace === 'Brew House').length;
   assert.ok(BH > 10 && !c.elements.some(e => e.workspace === 'Brew House' && /_WA$/.test(e.name)), 'nothing on the Brew House carries the Water Tab ID');
   // the Water Tab is for picking only (OakBarn Brewery, 2026-11-25): the fill is watched on the Brew House, the Tab with the manifold

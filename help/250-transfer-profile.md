@@ -75,3 +75,13 @@ Process timing a flow, pressing it turns off the pumps and closes the open Tap W
 
 Two more are read only, also in liters: `HLT_Vessel.capacity` is its **Stated Vol** (what it is sold as), and
 `HLT_Vessel.calcMax` is its **Calc Vol**, worked out from its Diameter and Height (the most it can hold, for cleaning).
+
+## Setting up the rates and filling from the Water Tab {#setting-up-the-rates}
+
+The **SPG_Calibrate** Process (in the 3 Vessel 1 Pump sample) sets up every rate in order: first **Tap Water into each vessel**,
+then **each vessel to the others**. It asks you to empty the vessels first, fills each one to half its Stated Vol, and moves all
+a vessel holds to the next one. Each path with no rate yet starts with the First fill; you type the Measured Volume after each.
+
+The **Water Tab** has a **Fill** button for each vessel (**Fill Hot liquor tank**, **Fill Mash tun**, **Fill Boil kettle**). It asks
+how much water, in your Units, then runs the same transfer from Tap Water: the volumes are confirmed, the flow is timed by its rate,
+and the Measured Volume is asked after. The amount you type is kept in `gblV_Fill_Volume`.

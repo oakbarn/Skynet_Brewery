@@ -1,0 +1,32 @@
+//SPG_Calibrate
+// Use at YOUR own Risk! Follow Your Own Safety Guidelines. You are Responsible.
+//MIT License Granted for all Scripts and Configurations
+//Copyright © OakBarn Brewery 2026
+//Sets up the fill rates (SPG) of the Transfer Profile, in OakBarn Brewery's order (2026-12-04, "SPG Steps in Order"):
+//  1. Tap Water into each vessel, then 2. each vessel to the others.
+//Each transfer with no rate yet starts with the First fill (1 minute, 30 s into a vessel of 5 gal or less), asks the Measured
+//Volume and keeps that rate, then fills the rest at it and asks again. Off by more than 0.049 offers Save or Keep; closer says
+//the SPG is good. A vessel is filled to half its Stated Vol (.capacity), and a vessel to vessel move takes all it holds.
+//The From and To volumes are confirmed before each transfer (Rule 16.15).
+
+ask "SPG Calibrate: empty every vessel, then press Done."
+HLT_Vessel.volume = 0
+MLT_Vessel.volume = 0
+BK_Vessel.volume = 0
+
+// 1. Tap Water into each vessel
+transfer "Tap Water to HLT", HLT_Vessel.capacity / 2
+transfer "Tap Water to Mash tun", MLT_Vessel.capacity / 2
+transfer "Tap Water to Boil kettle", BK_Vessel.capacity / 2
+
+// 2. each vessel to the others (the water is used again; a vessel is emptied first so it never overfills)
+ask "Empty the Mash tun and the Boil kettle (keep the water in the Hot liquor tank), then press Done."
+MLT_Vessel.volume = 0
+BK_Vessel.volume = 0
+transfer "HLT to Boil kettle", HLT_Vessel.volume
+ask "Empty the Boil kettle, then press Done."
+BK_Vessel.volume = 0
+transfer "Tap Water to HLT", HLT_Vessel.capacity / 2
+transfer "HLT to Mash tun", HLT_Vessel.volume
+transfer "Mash tun to Boil kettle", MLT_Vessel.volume
+print "SPG Calibrate done. The rates are on ☰ Menu > Default settings > Transfer Profile and in the gblV_SPG_ gGlobals."
