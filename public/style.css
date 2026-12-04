@@ -2322,3 +2322,6 @@ input.tickBox { width: 20px; height: 20px; margin: 0 0 0 4px; vertical-align: mi
 .valveRow.off > b { opacity: 0.6; }
 .valveSel { min-width: 14em; }
 .valveNoneWarn { background: #d32f2f; color: #fafafa; font-weight: 600; border-radius: 22px; padding: 12px 18px; margin: 8px 0; max-width: 34em; }
+/* a valve drop down left on None glows red until it is set off None (OakBarn Brewery, 2026-12-04: "Highlight the DDLBs until set off None") */
+select.valveNoneSel { border: 2px solid #d32f2f !important; background-color: rgba(211, 47, 47, .28) !important; box-shadow: 0 0 0 3px rgba(211, 47, 47, .45), 0 0 10px rgba(211, 47, 47, .7); animation: valveNoneGlow 1.6s ease-in-out infinite; }
+@keyframes valveNoneGlow { 50% { box-shadow: 0 0 0 3px rgba(211, 47, 47, .2), 0 0 4px rgba(211, 47, 47, .3); } }
