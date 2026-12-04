@@ -59,12 +59,12 @@ chaque colonne.
 pour ne pas la faire déborder). Changez ces deux durées dans **First fill** du Profil de transfert. Skynet le fait couler, demande le
 Measured Volume, garde le débit, puis remplit le reste à ce débit.
 
-**Chaque débit est aussi un gGlobal**, nommé d'après son From et son To, avec ~ pour un espace. Le chemin du Mash tun vers le Boil
-kettle a `gblV_SPG_Mash~tun_to_Boil~kettle_Low` et `gblV_SPG_Mash~tun_to_Boil~kettle_Regular`. Ils gardent des **secondes par
+**Chaque débit est aussi un gGlobal**, nommé d'après son From et son To, avec ~ pour un espace et Tap pour Tap Water (`gblV_SPG_Tap_HLT_Regular`). Le chemin du Mash tun vers le Boil
+kettle a `gblV_SPG_Mash~tun_Boil~kettle_Low` et `gblV_SPG_Mash~tun_Boil~kettle_Regular`. Ils gardent des **secondes par
 gallon**, avec 5 décimales, et 0 veut dire pas encore de débit. Un Process peut en lire un, ou le régler, et le transfert suivant
 utilise le nouveau débit :
 
-    gblV_SPG_Mash~tun_to_Boil~kettle_Regular = 9.84
+    gblV_SPG_Mash~tun_Boil~kettle_Regular = 9.84
 
 **Un débit allumé à la main ?** Le bouton Override réglé pour se montrer pendant que l'eau coule se montre aussi pendant qu'une
 pompe de son Tab est allumée. Sans Process qui minute un débit, appuyer dessus éteint les pompes et ferme les vannes Tap Water ouvertes

@@ -6346,7 +6346,7 @@ with their SPG Rate (seconds per gallon)").
   closes the open Tap Water valves on its Tab.
 - **Each rate is also a gGlobal** (OakBarn Brewery, 2026-12-04, decision card "Also copy each rate to a gGlobal"; "the name will be
   unique but meaningful. gblV_SPG_FromVessel_to_ToVessel"; "gblV_Mash~Tun_to_Brew~Kettle"): the path's From and To labels, ~ for a
-  space, then _Low or _Regular: `gblV_SPG_Mash~tun_to_Boil~kettle_Regular` (a second row with the same From and To adds _2). Value
+  space, Tap for Tap Water ("gblv_SPG_Tap_Vessel~1", "gblv_SPG_Vessel~1_Vessel~2"), then _Low or _Regular: `gblV_SPG_Mash~tun_Boil~kettle_Regular` (a second row with the same From and To adds _2). Value
   gGlobals in **seconds per gallon**, 5 decimals, 0 = no rate yet (an exception to Rule 2.59, decision card 2026-12-04). Made when the
   Transfer Profile is saved or a fill learns a rate, and set to the row's rate each time. A Process may set one; the next transfer of
   that row takes it as the saved rate. The history and valves stay only in the Transfer Profile.

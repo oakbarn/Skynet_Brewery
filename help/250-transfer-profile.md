@@ -54,11 +54,11 @@ After each fill, Skynet works out the real rate: seconds run / volume moved. It 
 Change both times in **First fill** on the Transfer Profile. Skynet runs it, asks the Measured Volume, saves the rate,
 then fills the rest at that rate.
 
-**Each rate is also a gGlobal**, named from its From and To, with ~ for a space. The path from the Mash tun to the Boil kettle has
-`gblV_SPG_Mash~tun_to_Boil~kettle_Low` and `gblV_SPG_Mash~tun_to_Boil~kettle_Regular`. They hold **seconds per gallon**, with 5
+**Each rate is also a gGlobal**, named from its From and To, with ~ for a space and Tap for Tap Water (`gblV_SPG_Tap_HLT_Regular`). The path from the Mash tun to the Boil kettle has
+`gblV_SPG_Mash~tun_Boil~kettle_Low` and `gblV_SPG_Mash~tun_Boil~kettle_Regular`. They hold **seconds per gallon**, with 5
 decimals, and 0 means no rate yet. A Process can read one, or set it, and the next transfer uses the new rate:
 
-    gblV_SPG_Mash~tun_to_Boil~kettle_Regular = 9.84
+    gblV_SPG_Mash~tun_Boil~kettle_Regular = 9.84
 
 **Flow turned on by hand?** The Override button set to show while water flows also shows while a pump on its Tab is on. With no
 Process timing a flow, pressing it turns off the pumps and closes the open Tap Water valves on that Tab.

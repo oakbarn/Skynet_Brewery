@@ -102,11 +102,11 @@ assert.ok(Math.abs(vessel('MLT_Vessel').currentVolume - 30.02) < 0.05, 'the Meas
 assert.ok(Math.abs(vessel('HLT_Vessel').currentVolume - 9.98) < 0.05, 'the HLT lost what moved');
 assert.equal(row('HLT to Mash tun').regular.hist.length, 4, 'the rate is kept in the history');
 // each rate is also a gGlobal, seconds per gallon (OakBarn Brewery, 2026-12-04: "gblV_SPG_FromVessel_to_ToVessel")
-const GR = 'gblV_SPG_Hot~liquor~tank_to_Mash~tun_Regular';
-assert.equal(T.rateGlobalName('Mash Tun', 'Brew Kettle', 'regular'), 'gblV_SPG_Mash~Tun_to_Brew~Kettle_Regular'); assert.equal(T.rateGlobalName('Tap Water', 'HLT', 'low'), 'gblV_SPG_Tap~Water_to_HLT_Low');
-assert.equal(T.rateGlobalName('A', 'B', 'low', 2), 'gblV_SPG_A_to_B_2_Low', 'a second row with the same From and To');
+const GR = 'gblV_SPG_Hot~liquor~tank_Mash~tun_Regular';
+assert.equal(T.rateGlobalName('Mash Tun', 'Brew Kettle', 'regular'), 'gblV_SPG_Mash~Tun_Brew~Kettle_Regular'); assert.equal(T.rateGlobalName('Tap Water', 'HLT', 'low'), 'gblV_SPG_Tap_HLT_Low');
+assert.equal(T.rateGlobalName('A', 'B', 'low', 2), 'gblV_SPG_A_B_2_Low', 'a second row with the same From and To');
 assert.equal(store.get(GR)?.type, 'gGlobal', 'the rate gGlobal is made'); assert.equal(store.getProp(GR, 'value'), T.spgOf(row('HLT to Mash tun').regular.rate), 'it holds the saved rate in s/gal');
-assert.equal(store.getProp('gblV_SPG_Hot~liquor~tank_to_Mash~tun_Low', 'value'), 0, 'no Low rate yet: 0');
+assert.equal(store.getProp('gblV_SPG_Hot~liquor~tank_Mash~tun_Low', 'value'), 0, 'no Low rate yet: 0');
 
 // 1a) a Process sets the gGlobal: the next transfer uses it and the row follows
 store.setProp(GR, 'value', T.spgOf(0.2), 'script');

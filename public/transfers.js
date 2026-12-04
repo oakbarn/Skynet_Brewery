@@ -90,9 +90,10 @@ export function suggestRows(vessels, have = []) {
   return out;
 }
 // the gGlobals that hold a row's rates (lib/xferglobals.js; OakBarn Brewery, 2026-12-04: "gblV_SPG_FromVessel_to_ToVessel", "example
-// gblV_Mash~Tun_to_Brew~Kettle"): gblV_SPG_<From>_to_<To>_Low / _Regular, the labels with ~ for a space, seconds per gallon, 5 decimals.
+// gblV_Mash~Tun_to_Brew~Kettle"; then his list: "gblv_SPG_Tap_Vessel~1", "gblv_SPG_Vessel~1_Vessel~2"): gblV_SPG_<From>_<To>_Low / _Regular,
+// the labels with ~ for a space, Tap for Tap Water, seconds per gallon, 5 decimals.
 const word = t => String(t ?? '').trim().replace(/\s+/g, '~').replace(/[^A-Za-z0-9~]/g, '');
-export const rateGlobalName = (fromLabel, toLabel, col, nth = 1) => { const f = word(fromLabel), t = word(toLabel); return f && t ? `gblV_SPG_${f}_to_${t}${nth > 1 ? '_' + nth : ''}_${col === 'low' ? 'Low' : 'Regular'}` : ''; };
+export const rateGlobalName = (fromLabel, toLabel, col, nth = 1) => { const f = fromLabel === TAP ? 'Tap' : word(fromLabel), t = word(toLabel); return f && t ? `gblV_SPG_${f}_${t}${nth > 1 ? '_' + nth : ''}_${col === 'low' ? 'Low' : 'Regular'}` : ''; };
 // each row's two names; two rows with the same From and To get _2, _3 ...
 export function rateGlobalNames(rows, labelOf) {
   const seen = new Map(), out = new Map();
