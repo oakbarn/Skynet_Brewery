@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 520">
+  <!-- Skynet tall all-in-one (Braumeister style): a tall narrow stainless body with a domed lid, the malt pipe seen through it, a wide
+       stainless base with its control panel on the front, and its tap low on the front. No text or logo. -->
+  <path d="M30 46 Q120 8 210 46 Z" fill="#e6e6e6" stroke="#9a9a9a" stroke-width="3"/>
+  <rect x="24" y="46" width="192" height="12" rx="5" fill="#808080" stroke="#111" stroke-width="3"/>
+  <rect x="30" y="58" width="180" height="352" rx="8" fill="#9a9a9a" stroke="#111" stroke-width="3"/>
+  <rect x="70" y="80" width="100" height="300" rx="4" fill="none" stroke="#6f7478" stroke-width="3" stroke-dasharray="10 6"/>
+  <rect x="16" y="410" width="208" height="96" rx="10" fill="#b8bcc0" stroke="#111" stroke-width="3"/>
+  <rect x="78" y="428" width="84" height="40" rx="6" fill="#2b2d30" stroke="#111" stroke-width="2"/>
+  <rect x="88" y="436" width="64" height="18" rx="3" fill="#3ec46d"/>
+  <circle cx="56" cy="456" r="9" fill="#c4c7cb" stroke="#111" stroke-width="2"/>
+  <rect x="190" y="446" width="18" height="10" rx="3" fill="#e02020"/>
+</svg>

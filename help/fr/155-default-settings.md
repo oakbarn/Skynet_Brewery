@@ -95,6 +95,10 @@ Ce que cette brasserie brasse d'habitude : **Extract Can Kit**, **Extract Partia
 
 **How automated is your brewery?** et **How many Interfaces** (dans New Build) : No Automation, New to IoT Arduino, Know IoT Brewery not Wired ou Brewery Wired, et le nombre de cartes (1 à 9) que vous avez ou prévoyez d’avoir. Le [Setup Interview](248-setup-interview) les demande à son étape Interface, juste après la Brewery.
 
+## All in Ones {#all-in-ones}
+
+Les All in One que l’entrevue de configuration propose dans le **Graphic** d’une cuve All in One (🖼 Choose), et les tailles de sa liste **Volume**. Au départ, ceux de Skynet : BrewZilla Gen 4, BrewZilla Gen 3, DigiBoil, Robobrew, Anvil Foundry, Braumeister, Clawhammer BIAB, Ss Brewtech eBIAB et Grainfather. Chacun a son **Name** ; **Placed as** : l’image Skynet d’après laquelle il est placé sur le Build Tab, avec ses IP (BrewZilla, Grainfather, DigiBoil ou Foundry), ou **Built from its Height and Diameter** comme toute cuve ; son **Picture** (un lien vers une image, montrée dans l’entrevue de configuration) ; et ses tailles : **Size sold as** (litres), **Shown as** (comment elle s’affiche dans la liste Volume, comme G30 ou 6.5 gal ; vide : les litres), et la Hauteur extérieure (**Height**) et le Diamètre (**Diameter**) du fabricant dans vos unités. Choisir une taille dans l’entrevue de configuration remplit la Hauteur et le Diamètre de la cuve. Une taille sans Hauteur ni Diamètre (le Braumeister 20 L et 50 L, au départ) se tape sur la cuve. **Add size** et **Add All in One** ajoutent les vôtres ; **Delete** et **✕** en retirent un ; **Skynet's list** remet la liste de Skynet.
+
 ## New User Recipes {#new-user-recipes}
 
 Ce avec quoi commence une nouvelle Recette quand vous appuyez sur **NEW** sur le Tab Recipe. Vous pouvez changer chaque chose dans la Recette. **Units** (US ou Métrique) est en haut de ce Tab (voir **Unités et votre brasserie**).

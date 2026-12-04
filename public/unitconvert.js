@@ -61,7 +61,8 @@ function vessel(g, to, P, o) {
 function equipment(p, to, P, o) {
   const own = needs(p, to);
   const out = own ? { ...p, units: to, trubChillerLoss: one('v', p.trubChillerLoss, to, P, at(o, 'trubChillerLoss')), grainAbsorption: one('a', p.grainAbsorption, to, P, at(o, 'grainAbsorption')),
-    ...(p.strikeOffset !== undefined ? { strikeOffset: one('d', p.strikeOffset, to, P, at(o, 'strikeOffset')) } : {}) } : { ...p };
+    ...(p.strikeOffset !== undefined ? { strikeOffset: one('d', p.strikeOffset, to, P, at(o, 'strikeOffset')) } : {}),
+    ...(p.maxBatch !== undefined && p.maxBatch !== null ? { maxBatch: one('v', p.maxBatch, to, P, at(o, 'maxBatch')) } : {}) } : { ...p };
   if (own && Array.isArray(p.equipment)) out.equipment = p.equipment.map((e, i) => sizes(e, to, P, at(at(o, 'equipment'), i)));
   let changed = own;
   if (Array.isArray(p.graphics)) out.graphics = p.graphics.map(g => {

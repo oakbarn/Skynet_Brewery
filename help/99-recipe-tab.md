@@ -14,6 +14,8 @@ Along the top:
 
 **Brew on** (beside Brew Length) picks the Tab this Recipe is brewed on. It lists the Tabs that have Equipment numbers, with each Tab's Brewhouse Efficiency. The Tab you pick becomes the Tab for the Brew.
 
+A new or imported Recipe starts on the smallest Tab whose **Maximum Brew Length** holds its Brew Length (for example, a 22 gal Recipe goes to the Tab of the big brewery, a 5 gal one to the Brewzilla's Tab). If no Tab has a Maximum Brew Length, or none is big enough, it starts on the Tab with a Mash Tun or an All In One. You can always pick another. When the Brew Day starts, a Recipe bigger than its Brew on Tab's Maximum Brew Length gets one warning; press **Done** to brew anyway.
+
 A new or imported Recipe starts on the Tab whose equipment has a Mash Tun or an All In One, or else the first Tab with Equipment numbers. A Tab that is renamed stays picked.
 
 The **Expected Gravity** and the gravity points use the **Brewhouse Efficiency of that Tab**. It is the only Efficiency in Skynet: there is no overall default, and a Recipe never keeps one of its own. A new Equipment Profile starts at 72 %, it is copied onto a Tab with the profile, and you change it on the Tab: **⚙ Numbers** on ☰ Menu > Equipment Profile, or Tab Settings ([Equipment Profiles](28-schemas-and-equipment-profiles)). With no Tab picked, grains and adjuncts have no gravity points, and the Expected Gravity stays empty.

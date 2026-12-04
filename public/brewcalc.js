@@ -13,6 +13,11 @@ export const EQUIP_FIELDS = [
   // Equipment. I have 2 Breweries in esscence. I set one at 10 and the other at 0"): degrees added to the Strike Temperature. A temperature
   // DIFFERENCE, so °F to °C is x 5/9 with no 32 (kept in °C, Rule 2.59). 0 for an All In One (the grain goes into the vessel that heated the water).
   ['strikeOffset', 'Strike offset', '°F', '°C', 0, 0],
+  // Maximum Brew Length (OakBarn Brewery, 2026-12-03: "a lot of brewers have only one equipment profile so are limited to a Maximum batch
+  // size. Add a field in the Equipment Profile for the Maximum Beer Length and give the warnings based on that"): the biggest batch into
+  // the fermenter this equipment brews, kept in liters. Empty = no limit (no warning). A Recipe's Brew Length over it gets one warning on
+  // Brew Day, and a new Recipe is brewed on the smallest Tab it fits (Rule 17.25).
+  ['maxBatch', 'Maximum Brew Length', 'gal', 'L', null, null],
 ];
 // a temperature difference in °C from a number in the Units given (the Strike offset)
 export const deltaC = (v, units) => !Number.isFinite(+v) || v === '' || v === null ? 0 : units === 'Metric' ? +v : +v * 5 / 9;
