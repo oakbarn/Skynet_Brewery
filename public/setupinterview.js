@@ -1569,6 +1569,10 @@ export function answerWords(q, v, ctx, a) {
 }
 // a typed answer that is no good (null: fine)
 export function answerError(q, v, a) {
+  // a vessel's Label is a must before Next ▶ (OakBarn Brewery, 2026-12-04: "On the vessel Build make the Label mandatory before Next"):
+  // it names the vessel and every Device on it (Rule 3.1)
+  if (q.lbl && !String(a?.[q.lbl] ?? '').trim()) return 'Type a Label for this vessel first: it names the vessel and its Devices.';
+  if (q.kind === 'vesselbox' && a && !String(a[q.vessel + 'Label'] ?? '').trim()) return 'Type a Label for this vessel first: it names the vessel and its Devices.';
   if (q.other && v === q.other.tick && !String(a?.[q.other.key] ?? '').trim()) return 'Other: type what it is, the box may not be blank.';
   if (q.id === 'elevation' && v !== '' && v != null && !(Number.isFinite(+v) && +v >= -500 && +v <= 30000)) return 'Elevation must be a number (or empty).';
   if (q.kind === 'size' && v && typeof v === 'object') {

@@ -160,6 +160,11 @@ assert.match(SETUP_OPEN_MSG, /work with just the first 2 questions/);
 
 // bad typing
 assert.ok(answerError(SETUP_QUESTIONS.find(q => q.id === 'elevation'), 'high'));
+// a vessel's Label is a must before Next (OakBarn Brewery, 2026-12-04)
+{ const hq = SETUP_QUESTIONS.find(q => q.id === 'v1Heat'), bq = SETUP_QUESTIONS.find(q => q.kind === 'vesselbox' && q.vessel === 'v1');
+  assert.match(answerError(hq, 'element', { v1Label: '  ' }), /Type a Label for this vessel first/);
+  assert.equal(answerError(hq, 'element', { v1Label: 'Big Mac' }), null);
+  if (bq) { assert.match(answerError(bq, '', { v1Label: '' }), /Type a Label/); assert.equal(answerError(bq, '', { v1Label: 'Big Mac' }), null); } }
 assert.ok(answerError(SETUP_QUESTIONS.find(q => q.id === 'airport'), 'Dallas airport'));
 assert.equal(answerError(SETUP_QUESTIONS.find(q => q.id === 'airport'), ''), null);
 assert.ok(answerError(SETUP_QUESTIONS.find(q => q.id === 'batch'), '0'));
