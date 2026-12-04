@@ -11335,9 +11335,12 @@ F.vesselNew = it => [...(it.template ? [['_t', `Tab_Vessel, made from the Vessel
   ['locked', 'Lock position (no drag or resize; X and Y still move it)', 'lock'],
   ...(isStove(it) || isIceCan(it) ? [] : [['bundled', 'Bundled with its IPs (move as one unit; no editing until switched off)', 'bool']])];      // a Stove Top Vessel is always one with its IP
 // field [key, label, kind, opts, onlyForKinds]
+const G_KIND_LOCK_TIP = 'The Kind of this gGlobal. It is set when it is made and can not be changed. A wrong Kind: Delete it and make a new one.';
 const NUMK = ['value'], BOOLK = ['bool', 'switch', 'pushbutton', 'momentary'], PLAINK = ['string', 'value', 'time', 'datetime', 'bool', 'switch'];
 // the Kind is set when it is made and never changes (Fritz, 2026-11-02): a wrong Kind is deleted and made again
-F.gGlobal = it => [['_kind', `Kind: ${S.gKinds[it.kind || 'value']?.label || it.kind}  (set when it was made and can't be changed; a wrong Kind: Delete it and make a new one)`, 'note'],
+// once set and saved, its Kind drop down is greyed, Do Not Enter (OakBarn Brewery, 2026-12-04: "May need ddlb to set type when creating";
+// "once set, and saved do not enter on type")
+F.gGlobal = it => [['kind', 'Kind', 'sel', Object.entries(S.gKinds).map(([k, v]) => [k, v.label || k]), false, false, { disabled: true, tip: G_KIND_LOCK_TIP }],
   ['items', 'Choices: Value (what Processes see and trigger on) and Text (what the dropdown shows)', 'vkitems', null, ['list']],
   ['initial', 'Starting choice (its Value)', 'text', null, ['list']],
   ['initial', 'Image path (inside a media folder)', 'path', null, ['graphic']],

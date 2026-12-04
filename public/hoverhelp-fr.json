@@ -1,4 +1,5 @@
 {
+  "The Kind of this gGlobal. It is set when it is made and can not be changed. A wrong Kind: Delete it and make a new one.": "Le Kind de ce gGlobal. Il est choisi à sa création et ne peut pas être changé. Un mauvais Kind : supprimez-le et faites-en un nouveau.",
   "Opens this Temperature Probe's own Set dialog, the same as ⚙ Set on the Devices list. Double-clicking the box does the same.": "Ouvre la fenêtre Set de cette sonde de température, la même que ⚙ Set dans la liste des Devices. Un double-clic sur la case fait de même.",
   "Open Edit layout: the Build comes back on its 🔨 Build Tab": "Ouvrir Edit layout : le Build revient sur son 🔨 Build Tab",
   "Ticked: Skynet turns it on and off from a Port (a relay or SSR, or a gas valve and igniter). Unticked: a Manual control on the Tab; you turn it on and off by hand and press Done.": "Coché : Skynet l'allume et l'éteint depuis un Port (un relais ou SSR, ou une vanne de gaz et un allumeur). Décoché : une commande Manuelle sur le Tab ; vous l'allumez et l'éteignez à la main et appuyez sur Done.",
