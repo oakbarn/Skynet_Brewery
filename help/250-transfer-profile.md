@@ -51,6 +51,12 @@ After each fill, Skynet works out the real rate: seconds run / volume moved. It 
 Change both times in **First fill** on the Transfer Profile. Skynet runs it, asks the Measured Volume, saves the rate,
 then fills the rest at that rate.
 
+**Each rate is also a gGlobal.** The row *Tap Water to HLT* has `gblV_SPL_Tap_Water_to_HLT_Low` and
+`gblV_SPL_Tap_Water_to_HLT_Regular`. They hold **seconds per liter** (Skynet keeps all data metric; seconds per gallon = seconds per liter
+x 3.785), and 0 means no rate yet. A Process can read one, or set it, and the next transfer uses the new rate:
+
+    gblV_SPL_Tap_Water_to_HLT_Regular = 2.6
+
 **Tip:** a water pressure regulator before the valves keeps tap water at the same pressure, so the rate stays the same.
 
 ## Reading the Current Volume

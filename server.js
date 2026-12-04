@@ -44,6 +44,7 @@ import { Control } from './lib/control.js';
 import { listSamples, loadSample } from './lib/samples.js';
 import { Schemas, tabLockedMsg } from './lib/schemas.js';
 import { cleanTransfers, cleanFirst, isTank } from './public/transfers.js';
+import { pushRateGlobals } from './lib/xferglobals.js';
 import { importFolder, listSchemaFiles, readSchemaFile } from './lib/importer.js';
 import { THEME_KEYS, forceLookOnTabs, restoreTabs } from './public/themes.js';
 import { EquipmentProfiles, withVolumes, lockedMsg as lockedMsgFor } from './lib/equipment.js';
@@ -977,7 +978,7 @@ async function route(req, res) {
       else return fail(res, 400, `${g.label || g.name}: Current Volume must be a number, 0 or more`);
     }
     if (b.first !== undefined) store.config.transferFirst = cleanFirst(b.first);      // the First fill seconds (OakBarn Brewery, 2026-12-04)
-    store.config.transfers = rows; store.writeConfig(); broadcast('config', {});
+    store.config.transfers = rows; store.writeConfig(); pushRateGlobals(store); broadcast('config', {});
     return ok(res, { transfers: rows, first: cleanFirst(store.config.transferFirst) });
   }
   // the Look on every Tab (Rule 2.39): apply keeps the Tabs' colors first (lookUndo), restore puts them back

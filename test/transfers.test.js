@@ -92,7 +92,19 @@ assert.ok(await until(() => eng.list().find(x => x.name === 't_strike')?.state !
 assert.ok(Math.abs(vessel('MLT_Vessel').currentVolume - 30.02) < 0.05, 'the Measured Volume is the Mash tun\'s Current Volume (litres)');
 assert.ok(Math.abs(vessel('HLT_Vessel').currentVolume - 9.98) < 0.05, 'the HLT lost what moved');
 assert.equal(row('HLT to Mash tun').regular.hist.length, 4, 'the rate is kept in the history');
+// each rate is also a gGlobal, seconds per liter (OakBarn Brewery, 2026-12-04; Rule 2.59)
+const GR = 'gblV_SPL_HLT_to_Mash_tun_Regular';
+assert.equal(T.rateGlobalName('HLT to Mash tun', 'regular'), GR); assert.equal(T.rateGlobalName('Tap Water to HLT', 'low'), 'gblV_SPL_Tap_Water_to_HLT_Low');
+assert.equal(store.get(GR)?.type, 'gGlobal', 'the rate gGlobal is made'); assert.ok(Math.abs(store.getProp(GR, 'value') - row('HLT to Mash tun').regular.rate) < 1e-3, 'it holds the saved rate');
+assert.equal(store.getProp('gblV_SPL_HLT_to_Mash_tun_Low', 'value'), 0, 'no Low rate yet: 0');
 
+// 1a) a Process sets the gGlobal: the next transfer uses it and the row follows
+store.setProp(GR, 'value', 0.2, 'script');
+eng.write('t_set', '//t\ntransfer "HLT to Mash tun", 1\n'); eng.start('t_set', 'user');
+assert.ok(await until(() => Math.abs((row('HLT to Mash tun').regular.rate ?? 0) - 0.2) < 1e-6 || Math.abs((row('HLT to Mash tun').low.rate ?? 0)) > 0), 'started');
+assert.equal(row('HLT to Mash tun').regular.rate, 0.2, 'the row took the rate a Process set');
+eng.stop('t_set'); await until(() => eng.list().find(x => x.name === 't_set')?.state !== 'running');
+row('HLT to Mash tun').regular.rate = 0.1; store.setProp(GR, 'value', 0.1, 'script');
 // 1b) Stop while it flows: the pump and the motorized valves go off
 eng.start('t_strike', 'user');
 assert.ok(await until(() => on(PUMP)), 'flowing again');

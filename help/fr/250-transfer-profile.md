@@ -55,6 +55,13 @@ chaque colonne.
 pour ne pas la faire déborder). Changez ces deux durées dans **First fill** du Profil de transfert. Skynet le fait couler, demande le
 Measured Volume, garde le débit, puis remplit le reste à ce débit.
 
+**Chaque débit est aussi un gGlobal.** La ligne *Tap Water to HLT* a `gblV_SPL_Tap_Water_to_HLT_Low` et
+`gblV_SPL_Tap_Water_to_HLT_Regular`. Ils gardent des **secondes par litre** (Skynet garde toutes les données en métrique ; secondes par
+gallon = secondes par litre x 3,785), et 0 veut dire pas encore de débit. Un Process peut en lire un, ou le régler, et le transfert
+suivant utilise le nouveau débit :
+
+    gblV_SPL_Tap_Water_to_HLT_Regular = 2.6
+
 **Astuce :** un régulateur de pression d'eau avant les vannes garde l'eau du robinet à la même pression, donc le débit reste le même.
 
 ## Lire le Current Volume {#reading-the-current-volume}

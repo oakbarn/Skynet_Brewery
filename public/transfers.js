@@ -84,3 +84,5 @@ export function suggestRows(vessels, have = []) {
   for (const a of vs) for (const b of vs) if (a !== b) add(a.name, b.name, a.label || a.name, b.label || b.name);
   return out;
 }
+// the gGlobal that holds a row's rate (lib/xferglobals.js): gblV_SPL_<row name>_Low / _Regular, seconds per liter
+export const rateGlobalName = (rowName, col) => { const b = String(rowName ?? '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, ''); return b ? `gblV_SPL_${b}_${col === 'low' ? 'Low' : 'Regular'}` : ''; };
