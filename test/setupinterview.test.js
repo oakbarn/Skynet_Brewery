@@ -820,6 +820,19 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(app, /if \(document\.querySelector\('dialog\.setupDlg\[open\]'\)\) return;/, 'never two Setup Interviews stacked');
   console.log('setup interview: Sample Manifold fittings ok'); }
 
+// ---- The Type of Gas Valve sets the burner's picture (OakBarn Brewery, 2026-12-04, his Type of Gas Valve picture)
+{ const S = await import('../public/setupinterview.js'), fs = await import('node:fs');
+  const a = { vesselCount: '2', v1Heat: 'gasburner', v2Heat: 'element', automation: 'wired' };
+  assert.deepEqual(S.portNeeds(a, 'v1').map(([k]) => k), ['burner', 'igniter'], 'a Gas Solenoid to start: its Igniter its own Device');
+  for (const g of ['solenoid', 'ballValve']) assert.ok(S.portNeeds({ ...a, devicePorts: { v1_burner: { gasValve: g } } }, 'v1').some(([k]) => k === 'igniter'), g);
+  for (const g of ['standingPilot', 'millivolt', 'ignition']) { assert.ok(!S.portNeeds({ ...a, devicePorts: { v1_burner: { gasValve: g } } }, 'v1').some(([k]) => k === 'igniter'), g + ': lights itself');
+    for (const f of S.GAS_BURNER_PICS[g]) assert.ok(fs.existsSync(new URL('../media/' + f, import.meta.url)), f); }
+  assert.ok(!S.GAS_BURNER_PICS.solenoid && !S.GAS_BURNER_PICS.ballValve, 'those two: the valve and the burner picture');
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /if \(GAS_BURNER_PICS\[kind\]\) \{ \[e\.imageOff, e\.imageOn\] = GAS_BURNER_PICS\[kind\];/, 'the valve is the burner picture');
+  assert.match(app, /if \(x\.k === 'burner' && !u\.burner && !GAS_BURNER_PICS\[dv\.gasValve\]\)/, 'no second burner picture then');
+  console.log('setup interview: Gas Valve sets the burner picture ok'); }
+
 // ---- 🔨 Save and Build all (OakBarn Brewery, 2026-11-28): the vessels left to right, a new Schema (most common) or this one, by button
 { const S = await import('../public/setupinterview.js');
   const a = { units: 'US', brewerType: 'allgrain', vesselCount: '3', v1Heat: 'element', v1Use: 'bk', v2Use: 'hlt', automation: 'wired', interfaceCount: '1', iface1: { name: 'Brew Mega', id: 'BM', board: 'mega', connection: 'serial', port: 'COM3' } };

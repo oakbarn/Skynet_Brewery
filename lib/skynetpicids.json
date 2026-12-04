@@ -287,6 +287,10 @@
   { "id": 284, "file": "Other_Equipment/Igniter_Flat_Plate_Off.svg" },
   { "id": 285, "file": "Other_Equipment/Igniter_Flat_Plate_On.svg" },
   { "id": 286, "file": "Other_Equipment/Igniter_Pilot_Off.svg" },
-  { "id": 287, "file": "Other_Equipment/Igniter_Pilot_On.svg" }
+  { "id": 287, "file": "Other_Equipment/Igniter_Pilot_On.svg" },
+  { "id": 288, "file": "Other_Equipment/Burner_Ignition_Off.svg" },
+  { "id": 289, "file": "Other_Equipment/Burner_Ignition_On.svg" },
+  { "id": 290, "file": "Other_Equipment/Burner_Pilot_Off.svg" },
+  { "id": 291, "file": "Other_Equipment/Burner_Pilot_On.svg" }
  ]
 }

@@ -1075,6 +1075,13 @@ export const GAS_VALVE_TYPES = [['solenoid', 'Gas Solenoid Valve (Normally Close
   ['millivolt', 'Millivolt Standing Pilot Gas Valve (powered by its pilot)', 'mv'], ['ignition', 'Electronic Ignition Gas Valve (spark or hot surface pilot)', '24vac'],
   ['ballValve', 'Motorized Gas Ball Valve', '12vdc']];
 // what opens it, as on its label
+// the burner's picture by the Type of Gas Valve (OakBarn Brewery, 2026-12-04, his Type of Gas Valve picture: "Also set the Burner Graphic"):
+// a Gas Solenoid or Motorized Gas Ball Valve: the valve AND the burner picture (a Clone that follows it), the Igniter a Device of its own;
+// a Standing Pilot (both kinds): the burner picture is the valve, with its pilot light; Electronic Ignition: the burner with its ignition built in
+export const GAS_SELF_LIT = ['standingPilot', 'millivolt', 'ignition'];
+export const GAS_BURNER_PICS = { standingPilot: ['Images/Skynet/Other_Equipment/Burner_Pilot_Off.svg', 'Images/Skynet/Other_Equipment/Burner_Pilot_On.svg'],
+  millivolt: ['Images/Skynet/Other_Equipment/Burner_Pilot_Off.svg', 'Images/Skynet/Other_Equipment/Burner_Pilot_On.svg'],
+  ignition: ['Images/Skynet/Other_Equipment/Burner_Ignition_Off.svg', 'Images/Skynet/Other_Equipment/Burner_Ignition_On.svg'] };
 export const GAS_VALVE_POWER = [['12vdc', '12V DC'], ['24vdc', '24V DC'], ['24vac', '24V AC'], ['120vac', '120V AC'], ['mv', 'Millivolt (thermopile)']];
 // what each Device is: kind (element, probe, valve, relay) and its words
 // heats Skynet can run once ticked: plugged in through a relay or SSR, or gas through a gas valve and an igniter
@@ -1109,7 +1116,9 @@ export function portNeeds(a, t) {
   // a gas valve and igniter); unticked, a Manual control on the Tab, no Port
   const sky = heatSkyOn(a, one ? 'vessel' : `v${n}`, heat);
   if (sky && (adds.includes('element') || PLUG_HEATS.includes(heat))) put('element');
-  if (sky && (adds.includes('burner') || GAS_HEATS.includes(heat))) { put('burner'); put('igniter'); }
+  // the Igniter is its own Device only with a Gas Solenoid or Motorized Gas Ball Valve; a Standing Pilot or Electronic Ignition valve lights
+  // itself (OakBarn Brewery, 2026-12-04, his Type of Gas Valve picture: "Ignition is separate device" for those two only)
+  if (sky && (adds.includes('burner') || GAS_HEATS.includes(heat))) { put('burner'); if (!GAS_SELF_LIT.includes(a?.devicePorts?.[`${t}_burner`]?.gasValve)) put('igniter'); }
   if (sky && parts.element2) put('element2');
   if (adds.includes('probe') || parts.probe) put('probe');
   return out;
