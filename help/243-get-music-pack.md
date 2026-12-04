@@ -1,8 +1,11 @@
 # Get Music Pack
 
-The **Skynet Music Pack** is a set of public domain marches and bugle calls, for example **First Call**, **Mail Call**, **Taps**, **Semper Fidelis** and **The Stars and Stripes Forever**, and OakBarn Brewery's own brewing songs, for example **The Mash Tun Song**, **Meet Me By The Brew Kettle**, **Prost auf Freundschaft** and **Brauhaus Polka**. Use them in an Alarm, a Audio Widget or a Process like any other sound.
+There are two Music Packs. Use their sounds in an Alarm, a Audio Widget or a Process like any other sound.
 
-It is **not** in the Setups, so the Setups stay small. **☰ Menu > Get Music Pack** copies it onto your Brain, into `media/sounds/Skynet_Music`.
+- **Skynet Music Pack**: public domain marches and bugle calls, for example **First Call**, **Mail Call**, **Taps**, **Semper Fidelis** and **The Stars and Stripes Forever**. They go into `media/sounds/Skynet_Music`.
+- **OakBarn Brewery Songs 1**: OakBarn Brewery's own brewing songs, for example **The Mash Tun Song**, **Meet Me By The Brew Kettle**, **Prost auf Freundschaft** and **Brauhaus Polka**. They go into `media/sounds/Skynet_Music/OakBarn_Songs`.
+
+They are **not** in the Setups, so the Setups stay small. **☰ Menu > Get Music Pack** copies a pack onto your Brain.
 
 - It works the same on a Raspberry Pi, Windows, Mac or Linux. Nothing to install: the Brain does the downloading.
 - **No GitHub account is needed.** The Brain only has to be on the internet.
@@ -11,7 +14,7 @@ It is **not** in the Setups, so the Setups stay small. **☰ Menu > Get Music Pa
 
 ## How to use it
 
-1. Open **☰ Menu > Get Music Pack**. It asks GitHub straight away.
+1. Open **☰ Menu > Get Music Pack**. It asks GitHub straight away about the pack in the **Pack** drop down. Pick another pack there to ask about that one.
 2. You see how many sounds the pack has, and a list of the ones this Brain does not have yet, with their sizes.
 3. Press **Get N sounds**. When it is done, the new sounds are in every sound list.
 

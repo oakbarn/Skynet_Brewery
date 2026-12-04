@@ -1612,6 +1612,7 @@ async function route(req, res) {
     return ok(res, { ok: true, ...r });
   }
   // Get Music Pack (admin only, see needRole; Rule 9.25): what the pack's GitHub Release has that this Brain is missing, then copy them
+  if (p === '/ui/musicpack/packs' && m === 'GET') return ok(res, { packs: musicPack.list() });
   if (p === '/ui/musicpack/check' && m === 'GET') {
     try { return ok(res, await musicPack.check(url.searchParams.get('pack'))); }
     catch (e) { return fail(res, e.code === 404 ? 404 : 502, e.message); }

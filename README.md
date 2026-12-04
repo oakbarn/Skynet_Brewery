@@ -353,5 +353,7 @@ credit here (Rule 9.12). The full list with sources is [docs/Media_Licenses.csv]
   https://www.marineband.marines.mil. US government work, public domain (17 USC 105). Tunes by John Philip Sousa, E. E. Bagley,
   Jacques Offenbach, Daniel Butterfield, Richard Leveridge and traditional, all public domain. "Old Comrades" (Carl
   Teike) by the Parlophone Military Band (1925) and Gertrud Kappel singing Richard Wagner (1924), public domain recordings from
-  https://archive.org. The brewing songs (The Mash Tun Song, Meet Me By The Brew Kettle, Prost auf Freundschaft and the others) are
-  OakBarn Brewery's own, made on Treblo, under the MIT License like the rest of Skynet.
+  https://archive.org.
+- **OakBarn Brewery Songs 1** (☰ Menu > Get Music Pack, a download that is not in the Setups, Rule 9.25): The Mash Tun Song,
+  Meet Me By The Brew Kettle, Prost auf Freundschaft and the other brewing songs are OakBarn Brewery's own, made on Treblo, under
+  the MIT License like the rest of Skynet.
