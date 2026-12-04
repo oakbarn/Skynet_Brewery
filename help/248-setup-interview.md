@@ -164,3 +164,13 @@ after them) are also kept together as your **Brewery Build**, with the Brewer Le
 three vessels, How is the vessel heated? (a one vessel question) is left out. At the end of the interview the Brewery Build is used
 to build your brewery from your answers. Changing a Brewery answer on Default settings
 changes the Brewery Build too.
+
+## Heat, cooling, valves and Devices
+
+- **Skynet Control?** Under each way a vessel is heated, and each way a fermentor is cooled, a tick asks if Skynet runs it. Ticked, it gets a Port on the Devices list. Unticked, it is a Manual control on the Tab: you turn it on and off by hand, and a Process asks you and waits for Done. A blue pop-up tells you which, each time you change the tick.
+- **A vessel's Label is a must.** Next ▶ waits until it is typed: it names the vessel and its Devices.
+- **A valve left on None glows red** on the vessel's box until you pick a valve, so it is not missed.
+- **There is always a Default Pump.** It starts on a Skynet pump; pick yours from the pictures. It is also on Default settings.
+- **The Sample Manifold** is drawn with real fittings: an Elbow at every bend and a TEE where three pipes join. A hose or pipe starts at the end of the chain on the vessel (after the Elbow, valve and Tee), never out of the valve.
+- **A Heating Element starts on its vessel's Temperature Probe.** Double-click the Temperature Probe box, or click the red ⚙ beside it, to open the probe's own Set dialog. Save there, and the probe shows SAVED on the Devices list too.
+- **The Type of Gas Valve sets the burner's picture.** A Gas Solenoid or Motorized Gas Ball Valve: the valve and the burner on the Tab, the Igniter a Device of its own. A Standing Pilot valve: the burner is the valve, with its pilot light. An Electronic Ignition valve: the burner with its ignition built in. Those two light themselves, so they have no Igniter on the list.

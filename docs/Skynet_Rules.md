@@ -2132,6 +2132,19 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   the left (no pipes) on the right what it looks like on a Build Tab"): as Built beside the vessel on the Build Tab grid with a small
   red dot at each IP (Rule 5.20).
 
+- **Corrections, 2026-12-04** (OakBarn Brewery, his markups, typos fixed): **Skynet Control?** under every way a vessel is heated and
+  every way a fermentor is cooled ("Unchecked becomes manual widget with confirmation"): ticked, a Port on the Devices list; unticked, a
+  Manual control (a Switch with a confirmation) on the Tab; a blue pop-up with ✔ Acknowledge each time the tick changes. **A vessel's
+  Label is a must** before Next ("On the vessel Build make the label mandatory before next"). **A valve on None glows red** on the
+  vessel box until set. **Always a Default Pump** (Rule 18.40; "I repeat myself"). **The Sample Manifold** has real fittings ("Elbow",
+  "TEE", "Elbows!", "Applies to all the manifold"), and a hose or pipe starts at the IP at the end of the daisy chain ("Hose out of
+  valve is wrong"). **A Heating Element's Temperature Probe** starts on its vessel's probe; a double-click on its box, or the red ⚙
+  beside it, opens the probe's own Set dialog, and Save there marks it SAVED on the Devices list ("Yes mark saved if it is saved").
+  **The Type of Gas Valve sets the burner picture** ("Also set the Burner Graphic"): Gas Solenoid and Motorized Gas Ball Valve = the
+  valve and the burner (a Clone), the Igniter its own Device; Standing Pilot (both) = the burner as the valve, with its pilot light;
+  Electronic Ignition = the burner with built-in ignition. A Standing Pilot or Electronic Ignition valve has no Igniter on the list.
+  Help 248.
+
 2.76 **A dialog with a selection or menu at the top keeps its top frozen** (OakBarn Brewery, 2026-11-27, of the Setup Interview: "Also
 this is frozen"; "And that should be a rule on any dialogs that have a selection or menu on the top"). The buttons, the title and the
 menu (steps strip, tabs, a selection) stay in place at the top of the dialog; only what is under them scrolls. First built in the
@@ -2459,6 +2472,11 @@ Tab first (Rule 5.21).
 
 - **Exception (2026-11-24, Rule 5.25):** a TC Pipe Fitting picked while the Zoom box is open goes in the middle of the Zoom box, on
   the Tab being zoomed (OakBarn Brewery: "If I was on a Zoom Box, the Elbow should be in the Zoom Box").
+
+- **Never lost, even by a shutdown** (OakBarn Brewery, 2026-12-04: "A temporary Build if not saved must not be trashed even with a
+  computer shut down"): the unfinished Build is kept on the Brain a few seconds after each change and at once when the Setup
+  Interview's 🔨 Save and Build all builds it; it is part of its Schema file. On the next start a note says it is kept, with
+  🔨 Open the Build. Help 55.
 
 4.2 **New Device order** (the **Add Device** box, Fritz 2026-11-04, "to build a name that follows my naming conventions"):
 **1 Label** (typed, or filled in as Type_n where Rule 18.15 says; Fritz 2026-11-04/05), **2 Interface**, **3 Port** (Available Ports/Pins: only free ones that fit), **4 Tab**,

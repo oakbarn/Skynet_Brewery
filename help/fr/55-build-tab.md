@@ -102,6 +102,7 @@ Seul **✅ Finish Build ...** termine un Build. Jusque-là :
 - **Save layout** enregistre vos Tabs normaux. Le Build reste ouvert sur le 🔨 Build Tab, et vous restez dans Edit layout pour continuer à y ajouter des choses.
 - Le Build pas fini est gardé sur le Brain. Il ne tourne jamais et ne s'affiche jamais le jour de brassage (Brew Day). Il survit à un redémarrage, et il revient sur le 🔨 Build Tab la prochaine fois que vous ouvrez Edit layout. Quitter Edit layout, avec ou sans enregistrer, le garde aussi.
 - Les Ports de ses Devices restent pris, donc rien d'autre ne peut y être mis par erreur.
+- Il est gardé sur le Brain quelques secondes après chaque changement, et tout de suite quand **🔨 Save and Build all** du Setup Interview le construit, donc même éteindre l'ordinateur ou le Brain ne le perd jamais. Au prochain démarrage de Skynet, une note dit **Your unfinished Build is kept on the Brain** avec **🔨 Open the Build**.
 - Quand un Build gardé revient, une note le dit, avec **🗑 Discard Build**. Un clic jette le Build et libère ses Ports. **↩ Undo** s'affiche quelques secondes après, au cas où c'était une erreur.
 
 ## Travailler sur un élément dans le Build Tab {#work-on-an-item-on-the-build-tab}

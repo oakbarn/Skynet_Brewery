@@ -172,3 +172,13 @@ suivent) sont aussi gardées ensemble comme votre **Brewery Build**, avec le Bre
 vont ensemble y entrent : avec trois cuves, How is the vessel heated? (une question pour une seule cuve) est laissée de côté. À la
 fin de l’entretien, le Brewery Build sert à construire votre brasserie à partir
 de vos réponses. Changer une réponse Brewery dans Default settings change aussi le Brewery Build.
+
+## Chauffe, refroidissement, vannes et Devices {#heat-cooling-valves-and-devices}
+
+- **Skynet Control?** Sous chaque façon de chauffer une cuve, et chaque façon de refroidir un fermenteur, une case demande si Skynet le commande. Cochée, elle reçoit un Port dans la liste des Devices. Décochée, c'est une commande Manuelle sur le Tab : vous l'allumez et l'éteignez à la main, et un Process vous le demande et attend Done. Une fenêtre bleue vous dit lequel, à chaque changement de la case.
+- **Le Label d'une cuve est obligatoire.** Next ▶ attend qu'il soit tapé : il nomme la cuve et ses Devices.
+- **Une vanne laissée sur None brille en rouge** dans la case de la cuve jusqu'à ce que vous choisissiez une vanne, pour ne pas l'oublier.
+- **Il y a toujours une Default Pump.** Elle démarre sur une pompe Skynet ; choisissez la vôtre parmi les images. Elle est aussi dans Default settings.
+- **Le Sample Manifold** est dessiné avec de vrais raccords : un coude (Elbow) à chaque virage et un TEE là où trois tuyaux se joignent. Un tuyau souple ou rigide part du bout de la chaîne sur la cuve (après le coude, la vanne et le Tee), jamais du milieu de la vanne.
+- **Un Heating Element démarre sur la Temperature Probe de sa cuve.** Double-cliquez la case Temperature Probe, ou cliquez le ⚙ rouge à côté, pour ouvrir la fenêtre Set de la sonde. Enregistrez-la là, et la sonde s'affiche SAVED dans la liste des Devices aussi.
+- **Le Type of Gas Valve choisit l'image du brûleur.** Une Gas Solenoid ou une Motorized Gas Ball Valve : la vanne et le brûleur sur le Tab, l'Igniter un Device à part. Une vanne Standing Pilot : le brûleur est la vanne, avec sa veilleuse. Une vanne Electronic Ignition : le brûleur avec son allumage intégré. Ces deux-là s'allument seules, donc elles n'ont pas d'Igniter dans la liste.
