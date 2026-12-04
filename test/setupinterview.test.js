@@ -621,7 +621,9 @@ console.log('setup interview: All in One Manual and Controllable ok');
 
 // 2026-11-29: The Brewery Construction Rap plays once at the first vessel's first page, only with sound on
 { const m = await import('../public/setupinterview.js');
-  assert.ok(fs.existsSync(new URL(`../media/${m.BUILD_SONG}`, import.meta.url)), 'the song is in media');
+  // 2026-12-04 (OakBarn Brewery: "3 sounds is fine but strip everything else"): the song is parked in the private Sounds Sandbox
+  // until the short list is picked; with no file the interview goes on silently (play().catch).
+  assert.match(fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), /song\.play\(\)\.catch\(\(\) => \{ \}\)/, 'a missing song is silent');
   for (const id of m.BUILD_SONG_AT) assert.ok(SETUP_QUESTIONS.some(q => q.id === id), id);
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(app, /const buildSong = \(\) => \{ if \(sang \|\| !soundOn\) return; sang = true;/, 'once, and only with sound on');
