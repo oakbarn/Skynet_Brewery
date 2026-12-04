@@ -36,7 +36,7 @@ import { CAL_KINDS, CAL_TYPES, calSummary, pairsFrom, pairsText, pwmVolts } from
 import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, cloneName, cloneNumber, widgetTypeId, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe } from './recipeinterview.js';
-import { PELTIER_DB_POP, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMP_COVER_PICKS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_GRAPHICS, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, vesselCountOf, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START } from './setupinterview.js';
+import { PELTIER_DB_POP, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMP_COVER_PICKS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_GRAPHICS, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, vesselCountOf, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -7916,7 +7916,7 @@ function reviewWire(iface, port, portName = 'Available Ports') {
 async function buildBrewery(a, how) {
   if (!TPL) await loadTemplates();
   const t = tplOf('vessel', POT_TEMPLATE); if (!t) throw new Error(`The Skynet Template ${POT_TEMPLATE} is missing`);
-  const ifs = ifacesOf(a), devs = devPortsClean(a.devicePorts, a), list = deviceList(a);
+  const ifs = ifacesOf(a), list = deviceList(a), devs = elemProbesResolve(devPortsClean(a.devicePorts, a), list);      // each Element on its vessel's probe
   if (how?.how === 'new') {
     const name = String(how.name ?? '').trim(); if (!name) throw new Error('Type a name for the new Schema');
     await api('POST', '/ui/schemas', { name, empty: true });
@@ -7967,6 +7967,8 @@ async function buildBrewery(a, how) {
     // each one as saved on the list: its Name, Label, Interface and Device Type
     for (const [k] of want) { const dv = devs[`${tg}_${BUILD_SPOT_DEV[k]}`], e = vpEl(g, k, draft.elements); if (!e) continue;
       for (const f of ['name', 'label', 'device', 'typeCode', 'hideName']) if (dv[f] !== undefined) e[f] = dv[f];
+      // an Element: its Temperature Probe (its vessel's probe to start) and its Heating Method's settings, as saved on the list
+      if (e.vpKind === 'element') for (const f of ['input', 'heatMethod', ...HEAT_METHODS.flatMap(([m]) => HEAT_SETTINGS[m].map(z => z[1]))]) if (dv[f] !== undefined) e[f] = dv[f];
       placed.add(`${tg}_${BUILD_SPOT_DEV[k]}`); }
   }
   // the Manifold Section (OakBarn Brewery, 2026-11-30, his Save and Build picture): the pumps in one row under the vessels, left to right
@@ -8058,11 +8060,15 @@ let ivDevice = false, ivIfacesAfter = null;
 function ivTabList(a) { const out = []; for (const name of interviewTabs(a)) out.push({ name, id: defaultTabId(name, out.map(w => w.id)) }); return out; }
 // a probe's Device Type changed in the box: the box opens again as that type, keeping what was typed (OakBarn Brewery, 2026-11-30: "Make DDLB")
 let ivProbeSwap = null, ivProbeNext = null;
-async function ivDeviceDialog(x, was, ifaces, others, a) {
+// the Heating Element's Temperature Probe in the Setup Interview (OakBarn Brewery, 2026-12-04, his pictures): { words, saved(), open(value) }.
+// A double-click on the box, or its red ⚙ button, opens the probe's own Set dialog, the same as ⚙ Set on the Devices list
+let ivProbeLink = null;
+const IV_PROBE_SET_TIP = 'Opens this Temperature Probe\'s own Set dialog, the same as ⚙ Set on the Devices list. Double-clicking the box does the same.';
+async function ivDeviceDialog(x, was, ifaces, others, a, link = null) {
   ivProbeSwap = ivProbeNext = null;
-  for (let w = was; ;) { const r = await ivDeviceDialogOnce(x, w, ifaces, others, a); ivProbeSwap = null; if (!ivProbeNext) return r; ivProbeSwap = ivProbeNext; ivProbeNext = null; w = null; }
+  for (let w = was; ;) { const r = await ivDeviceDialogOnce(x, w, ifaces, others, a, link); ivProbeSwap = null; if (!ivProbeNext) return r; ivProbeSwap = ivProbeNext; ivProbeNext = null; w = null; }
 }
-async function ivDeviceDialogOnce(x, was, ifaces, others, a) {
+async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
   let e = was ? { ...clone(was), _ivSaved: true } : null; ivIfacesAfter = null;
   const title = `${x.owner}: ${x.words}`;
   if (!e) {
@@ -8078,7 +8084,7 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a) {
     } else if (x.kind === 'pump') {
       // a pump of the Manifold Interview: Add Pump as on the Build Tab, with what was set in its box on the Manifold step
       e = ivPumpStart(a, x.t.slice(1)); e._title = `${title}: ${e._title}`;
-    } else if (x.kind === 'element') e = { name: 'H_ElementNew', ...clone(PRESETS.element), imageOff: ELEM_OFF, imageOn: ELEM_ON, _title: title };
+    } else if (x.kind === 'element') e = { name: 'H_ElementNew', ...clone(PRESETS.element), imageOff: ELEM_OFF, imageOn: ELEM_ON, _title: title, ...(link ? { input: IV_VESSEL_PROBE } : {}) };      // on its vessel's probe
     else if (x.k === 'burner') {      // the Gas Burner Valve: built from the real valve, picked first (OakBarn Brewery, 2026-11-30)
       const kind = await choose(`Type of Gas Valve: ${title}`, GAS_VALVE_TYPES.map(([k, w]) => [shortWords(w), k, GAS_VALVE_TIPS[k]]), GAS_VALVE_TYPES[0][0], true);
       if (kind === undefined) return null;
@@ -8106,6 +8112,9 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a) {
   if (!was || !draft.workspaces.some(w => w.name === e.workspace)) e.workspace = interviewTabOf(a, x.t);
   S.config.elements = pretend; draft.elements = pretend;
   ivDevice = true;
+  // an Element saved on its vessel's probe by Name: the marker again, so it follows the probe
+  if (link && e.input && e.input === link.saved()?.name) e.input = IV_VESSEL_PROBE;
+  const linkWas = ivProbeLink; ivProbeLink = link;
   // whose it is, on the Save line: "Vessel 1 Label: HLT" (OakBarn Brewery, 2026-11-30, his picture: "And on the dialogs when you set")
   const own = ownerLabel(a, x.t), ownEl = own ? h('span', { class: 'dlgOwner', title: 'The Label of the vessel or pump this Device is on' }, `${x.owner} Label: `, h('b', {}, own)) : null;
   if (ownEl) $('#dlg .dlgBar')?.prepend(ownEl);
@@ -8114,7 +8123,7 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a) {
     delete e._title; delete e._ivCover; delete e._ivBox; delete e._apiSame;
     ivIfacesAfter = clone(S.config.devices);      // a new 1-Wire circuit is on its Interface: the interview keeps it there
     return ok ? clone(e) : null;
-  } finally { ownEl?.remove(); ivDevice = false; S.config.devices = keep.devices; S.config.elements = keep.elements; if (hadDraft) { draft.elements = dk; draft.workspaces = keepTabs; } else draft = null; }
+  } finally { ownEl?.remove(); ivDevice = false; S.config.devices = keep.devices; S.config.elements = keep.elements; ivProbeLink = linkWas; if (hadDraft) { draft.elements = dk; draft.workspaces = keepTabs; } else draft = null; }
 }
 // Voice Command is the same as the Label: a tick on the Label Visible line (OakBarn Brewery, 2026-11-30: "a Tick Mark By Label to copy label
 // to Voice Command"; "That could be any device"; "Put on Label Visible Line"). Ticked, the Voice Command box follows the Label and can not
@@ -8332,6 +8341,11 @@ async function newDeviceDialog(e, hint, what) {
       dlgDetour = true;          // a double-click on a Tab (or other) choice opens its Properties and comes back here (Rule 4.7)
       const shown = dialog(isPumpDev(e) && pumpModelOf(e) ? pumpModelOf(e) : mbv ? mbvTitle(e) : pr ? probeTitle(e) : elem ? e._title || elemTitle(e) : pwm ? `Add ${TYPE_TITLE[e.type]}${e.type === 'analogOut' && e.signal ? ' ' + e.signal : ''}` : `Add Device: ${what ? what.replace(/^➕ New /, '').replace(/\s*\(.*$/, '') : elTitle(e).replace(/ Device$/, '')}`, isPumpDev(e) ? fields : deviceModel(e, e, fields), work, false, ['edit-layout-bar', 'add-device']);      // the Add box in the Blichmann's layout too (2026-11-19)
       gate();
+      // the Setup Interview's Element: a double-click on its Temperature Probe box, or the red ⚙ beside it, opens the probe's own Set
+      // dialog, the same as ⚙ Set on the Devices list (OakBarn Brewery, 2026-12-04, his picture: "DOUBLE-CLICK", "CLICK")
+      if (ivDevice && elem && ivProbeLink) { const ps = body.querySelector('select[data-k="_hm_input"]');
+        if (ps) { ps.dataset.kind = 'ivprobe'; const row = h('span', { class: 'ivProbeRow' }); ps.replaceWith(row);
+          row.append(ps, h('button', { type: 'button', class: 'ivProbeSet', title: IV_PROBE_SET_TIP, onclick: () => pickerOpen(ps, ps.value) }, '⚙')); } }
       const nameBox = body.querySelector('[data-k="name"]');
       if (!touched) nameBox.value = last;
       // Externally Controlled turned Off: Skynet runs it from a Port, so the wiring it needs shows (OakBarn Brewery, 2026-11-30)
@@ -8425,6 +8439,26 @@ async function newDeviceDialog(e, hint, what) {
         if (ev.type === 'change' && !dlgArrowKey && [port[0], 'device'].includes(ev.target.dataset?.k)) askReview(w);
       };
       const r = await shown;
+      if (ivDevice && r === 'detour' && $('#dlg')._detourKind === 'ivprobe' && ivProbeLink) {      // the probe's Set dialog, then back here with it picked
+        const d = $('#dlg'), val = d._detourVal, link = ivProbeLink, own = $('#dlg .dlgOwner'); d._detourKind = null;
+        try { readFields(work, body); } catch { }
+        if (!touched) delete work.name;
+        body.oninput = body.onchange = null;
+        for (const b of oks) { b.textContent = labels0[0]; b.disabled = false; b.title = ''; }
+        for (const b of cancels) b.textContent = labels0[1];
+        dlgEnterSeq = null; own?.remove();
+        const pretend = S.config.elements, devsWas = S.config.devices;
+        let got = null; try { got = await link.open(val); } catch (err) { toast(err.message, true); }
+        ivDevice = true; ivProbeLink = link; S.config.elements = pretend; S.config.devices = devsWas; if (draft) draft.elements = pretend;
+        if (own) $('#dlg .dlgBar')?.prepend(own);
+        // a 1-Wire circuit made there is on this Interface here too
+        for (const dv of devsWas || []) { const i = link.iface(dv.name); if (Array.isArray(i?.oneWire)) Object.assign(dv, { oneWire: clone(i.oneWire), oneWireLast: i.oneWireLast }); }
+        if (got) { const at = pretend.findIndex(x => x.name === got.was); if (at >= 0) pretend.splice(at, 1); pretend.push(clone(got.e)); work._hm_input = got.mine ? IV_VESSEL_PROBE : got.e.name;
+          const fi = fields.find(f => f[0] === '_hm_input'); if (fi) fi[3] = addMethodFields()[0][3]; }      // the box shows it SAVED now
+        for (const b of oks) b.textContent = ADD_WORD;
+        for (const b of cancels) b.textContent = 'Close';
+        continue;
+      }
       if (ivDevice && ['addTab', 'addIface', 'detour'].includes(r)) {      // the Setup Interview: its Interfaces are on its Interface pages, its Tabs come with the build
         try { readFields(work, body); } catch { }
         if (r === 'addIface') work.device = e.device || S.config.devices[0]?.name; if (r === 'addTab') work.workspace = buildGoesTo(e.workspace);
@@ -11818,7 +11852,9 @@ const ADD_METHOD_KEY = (k, key) => `_hm_${k}_${key}`;
 function addMethodFields(x = {}) {
   // the Temperature Probe the method reads, first, for Hysteresis, PID, Deadband and Precise (OakBarn Brewery, 2026-12-04, his Heating
   // Element Properties markup: "For Element Methods that have the associated Temperature Probe add those fields here as well")
-  const temps = [['', '(none)'], ...(draft || S.config).elements.filter(e => e.type === 'temperature').map(e => [e.name, e.label || e.name]).sort((a, b) => a[1].localeCompare(b[1]))];
+  let temps = [['', '(none)'], ...(draft || S.config).elements.filter(e => e.type === 'temperature').map(e => [e.name, e.label || e.name]).sort((a, b) => a[1].localeCompare(b[1]))];
+  // the Setup Interview: its own vessel's probe first, SAVED or not yet (OakBarn Brewery, 2026-12-04)
+  if (ivProbeLink) { const p = ivProbeLink.saved(); temps = [temps[0], [IV_VESSEL_PROBE, p ? `${p.label || p.name} (this vessel's probe)` : ivProbeLink.words], ...temps.slice(1).filter(([n]) => n !== p?.name)]; }
   const out = [['_hm_input', 'Temperature Probe', 'sel', temps, false, false, { tip: DEVICE_TIPS.eHeatProbe, showIf: it => NEEDS_PROBE.includes(it.heatMethod || 'hysteresis'), ...x }]];
   for (const [k] of HEAT_METHODS) {
     const l = HEAT_SETTINGS[k].map(([p, key, label]) => [ADD_METHOD_KEY(k, key), key === 'onOffset' ? 'Offset (-)' : label, 'num', null, false, false,
@@ -14741,13 +14777,16 @@ function cloneBundle(v) {
 // so two quick clicks on it count too, and so does a double-click on the field's name beside it.
 const PICK_OPEN = { ws: v => openTabProps(v), elem: v => openProps('el', v), multi: v => openProps('el', v), vessel: v => openProps('gfx', v),
   ip: v => v.startsWith('dev:') ? openProps('el', v.split(':')[1]) : v.startsWith('eq:') ? openProps('gfx', v.split(':')[1]) : openProps('gfx', v) };
+// the Setup Interview's Element: its Temperature Probe box opens the probe's Set dialog (done by the Add box itself, ivDeviceDialogOnce)
+PICK_OPEN.ivprobe = () => { };
 const pickName = (kind, v) => kind === 'ws' ? `the ${v} Tab settings` : `the Properties of ${kind === 'elem' || kind === 'multi' ? v : (draft || S.config).graphics.find(g => g.id === v.replace(/^eq:([^:]+).*/, '$1'))?.label || 'that item'}`;
 function pickerOpen(inp, v) {
   const kind = inp.dataset.kind, go = PICK_OPEN[kind];
-  if (!go || !v || String(v).startsWith('\0')) return;          // ➕ Add new Tab… and 📁 Templates are choices, not things with Properties
+  if (!go || (!v || String(v).startsWith('\0')) && kind !== 'ivprobe') return;      // the Setup Interview's probe: its own vessel's, even not Set yet          // ➕ Add new Tab… and 📁 Templates are choices, not things with Properties
   const d = $('#dlg'), inDlg = d.open && d.contains(inp);
   // Rule 4.7 (OakBarn Brewery, 2026-11-15): an Add box (the new thing is not made yet) is never closed for good by a double-click:
   // it steps aside with everything typed kept, the other Properties open, and when they close the Add box comes back on the same Tab
+  if (inDlg) Object.assign(d, { _detourKind: kind, _detourVal: v });      // which box it came from (the Setup Interview's probe)
   if (inDlg && d._detour) { d._detourGo = () => go(v); d.close('detour'); return; }
   if (inDlg && formSnap() !== (d._snap ?? formSnap()) && !confirm(`Leave these Properties without saving your changes, and open ${pickName(kind, v)}?`)) return;
   const back = inDlg ? d._back : null;
@@ -18262,8 +18301,19 @@ async function setupInterview({ first = false } = {}) {
           // and bring up the same Dialog but save only goes back to the list as saved so you can do the next one"): ⚙ Set opens the Add
           // Device dialog of a build (ivDeviceDialog), with the interview's Interfaces; its save keeps it here, Saved
           const v = a[q.id] = devPortsClean(a[q.id], a), list = deviceList(a);
+          const othersOf = x => Object.entries(v).filter(([id]) => id !== x.id).map(([, d]) => d);
+          // a Heating Element: its vessel's probe, its Temperature Probe to start; the probe's Set dialog opens from its box, and Save there
+          // marks that probe SAVED on this list too (OakBarn Brewery, 2026-12-04: "Yes mark saved if it is saved")
+          const linkOf = x => { const px = x.kind === 'element' && list.find(y => y.id === vesselProbeId(x.t)); if (!px) return null;
+            return { words: `${px.owner} ${px.words} (not Set yet)`, saved: () => v[px.id], iface: n => ifacesOf(a).find(i => i.name === n),
+              open: async val => { const row = list.find(y => y.kind === 'probe' && y.id !== px.id && v[y.id]?.name === val) || px, was = v[row.id]?.name;
+                const e = await ivDeviceDialog(row, v[row.id], ifacesOf(a), othersOf(row), a); keepDev(row, e);
+                return e ? { e, was, mine: row === px } : null; } }; };
           const set = async x => {
-            const e = await ivDeviceDialog(x, v[x.id], ifacesOf(a), Object.entries(v).filter(([id]) => id !== x.id).map(([, d]) => d), a);
+            const e = await ivDeviceDialog(x, v[x.id], ifacesOf(a), othersOf(x), a, linkOf(x));
+            keepDev(x, e); draw();
+          };
+          const keepDev = (x, e) => {
             // kept at once (not only on Next), so a Device saved here stays saved even if the interview is shut
             // a 1-Wire circuit made in it goes on that Interface's answer
             for (const d of ivIfacesAfter || []) for (const i of IFACE_NUMS) if (a[`iface${i}`]?.name === d.name && d.oneWire) Object.assign(a[`iface${i}`], { oneWire: d.oneWire, oneWireLast: d.oneWireLast });
@@ -18272,7 +18322,6 @@ async function setupInterview({ first = false } = {}) {
             if (e) { v[x.id] = e; saving = saving.then(async () => { const bd = { ...(S.config.brewDefaults || {}), devicePorts: devPortsClean(v, a), ...Object.fromEntries(IFACE_NUMS.filter(i => a[`iface${i}`]).map(i => [`iface${i}`, ifaceClean(a[`iface${i}`])])) };
               await api('PUT', '/ui/settings', { brewDefaults: bd }); S.config.brewDefaults = bd; ctx.defaults = bd; }).catch(err => toast('Setup Interview: the Device was not saved: ' + err.message, true));
               toast(`Saved: ${e.name}`); }
-            draw();
           };
           const saved = list.filter(x => v[x.id]).length;
           body.append(h('p', { class: 'setupDevCount' }, `${saved} of ${list.length} saved`),

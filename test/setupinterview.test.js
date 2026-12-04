@@ -785,11 +785,30 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.deepEqual(Object.keys(S.breweryBuildOf({ ...a, devicePorts: all }).devices), S.deviceList(a).map(x => x.id));
   assert.equal(S.setupSave({ ...a, devicePorts: v }, ctx(), undefined, new Set(['devicePorts'])).brewDefaults.devicePorts.v1_element.channel, '14');
   const app = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.match(app, /async function ivDeviceDialog\(x, was, ifaces, others, a\)/);
+  assert.match(app, /async function ivDeviceDialog\(x, was, ifaces, others, a, link = null\)/);
   assert.match(app, /await newDeviceDialog\(e, x\.kind === 'probe'/, 'the same Add Device dialog as a build');
   assert.match(app, /const ADD_WORD = ivDevice \? '💾 Save' : '➕ Add Device';/);
   assert.match(app, /finally \{ ownEl\?\.remove\(\); ivDevice = false; S\.config\.devices = keep\.devices; S\.config\.elements = keep\.elements;/, 'the Schema is put back');
   console.log('setup interview: Match each Device to a Port ok'); }
+
+// ---- The Element's Temperature Probe (OakBarn Brewery, 2026-12-04, his Heating Element pictures): its vessel's probe to start, the probe's
+// own Set dialog from its box (double-click) or its red ⚙, and Save there marks that probe SAVED on the list
+{ const S = await import('../public/setupinterview.js');
+  const list = [{ id: 'v1_element', t: 'v1', kind: 'element' }, { id: 'v1_probe', t: 'v1', kind: 'probe' }, { id: 'v2_element', t: 'v2', kind: 'element' }, { id: 'v3_element', t: 'v3', kind: 'element' }];
+  const devs = { v1_element: { name: 'E1', input: S.IV_VESSEL_PROBE }, v1_probe: { name: 'tP_1W_1' }, v2_element: { name: 'E2', input: S.IV_VESSEL_PROBE }, v3_element: { name: 'E3', input: 'Other' } };
+  S.elemProbesResolve(devs, list);
+  assert.equal(devs.v1_element.input, 'tP_1W_1', 'the vessel\'s probe, by its Name as SAVED');
+  assert.ok(!('input' in devs.v2_element), 'no probe SAVED on that vessel: none');
+  assert.equal(devs.v3_element.input, 'Other', 'one picked by hand stays');
+  assert.equal(S.vesselProbeId('v2'), 'v2_probe');
+  const app = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /x\.kind === 'element'\) e = \{[^\n]*\.\.\.\(link \? \{ input: IV_VESSEL_PROBE \} : \{\}\)/, 'a new Element starts on its vessel\'s probe');
+  assert.match(app, /ps\.dataset\.kind = 'ivprobe'[\s\S]{0,200}h\('button', \{ type: 'button', class: 'ivProbeSet'/, 'double-click and the red button');
+  assert.match(app, /got = await link\.open\(val\)/, 'the probe\'s Set dialog, then back to the Element');
+  assert.match(app, /ivDeviceDialog\(row, v\[row\.id\], ifacesOf\(a\), othersOf\(row\), a\); keepDev\(row, e\);/, 'Save there marks it SAVED on the list');
+  assert.match(app, /devs = elemProbesResolve\(devPortsClean\(a\.devicePorts, a\), list\)/, 'the build puts each Element on its probe');
+  assert.match(app, /if \(e\.vpKind === 'element'\) for \(const f of \['input', 'heatMethod'/, 'the Element as saved on the list');
+  console.log('setup interview: Element on its vessel\'s probe ok'); }
 
 // ---- 🔨 Save and Build all (OakBarn Brewery, 2026-11-28): the vessels left to right, a new Schema (most common) or this one, by button
 { const S = await import('../public/setupinterview.js');

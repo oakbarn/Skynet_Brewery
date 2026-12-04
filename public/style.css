@@ -2325,3 +2325,8 @@ input.tickBox { width: 20px; height: 20px; margin: 0 0 0 4px; vertical-align: mi
 /* a valve drop down left on None glows red until it is set off None (OakBarn Brewery, 2026-12-04: "Highlight the DDLBs until set off None") */
 select.valveNoneSel { border: 2px solid #d32f2f !important; background-color: rgba(211, 47, 47, .28) !important; box-shadow: 0 0 0 3px rgba(211, 47, 47, .45), 0 0 10px rgba(211, 47, 47, .7); animation: valveNoneGlow 1.6s ease-in-out infinite; }
 @keyframes valveNoneGlow { 50% { box-shadow: 0 0 0 3px rgba(211, 47, 47, .2), 0 0 4px rgba(211, 47, 47, .3); } }
+/* the Setup Interview's Heating Element: the red ⚙ beside its Temperature Probe opens the probe's own Set dialog (OakBarn Brewery, 2026-12-04) */
+button.ivProbeSet { background: #c62828; color: #fafafa; border-color: #8e0000; padding: 2px 8px; }
+button.ivProbeSet:hover { background: #e53935; }
+span.ivProbeRow { display: flex; gap: 6px; align-items: center; }
+span.ivProbeRow > select { flex: 1; min-width: 0; }

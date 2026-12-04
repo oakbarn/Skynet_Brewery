@@ -1124,6 +1124,17 @@ export function devPortsClean(v, a) {
   for (const [id, e] of Object.entries(v && typeof v === 'object' ? v : {})) if (ids.has(id) && e && typeof e === 'object' && e.name && (names.has(e.device) || e.external)) o[id] = JSON.parse(JSON.stringify(e));
   return o;
 }
+// the Heating Element's Temperature Probe starts on its own vessel's probe from the list (OakBarn Brewery, 2026-12-04, his Heating Element
+// picture: "When built, this has set a temperature probe most likely to control the element, so add this as the default"). Kept as this
+// marker until the build, so it follows the probe even when the probe is Set (or its Name changed) after the Element
+export const IV_VESSEL_PROBE = '\0vesselProbe';
+export const vesselProbeId = t => `${t}_probe`;
+// the build: each Element's marker becomes its vessel's probe Name (or nothing, when the vessel has no probe SAVED)
+export function elemProbesResolve(devs, list) {
+  for (const x of list) { const d = devs[x.id]; if (x.kind !== 'element' || !d || d.input !== IV_VESSEL_PROBE) continue;
+    const p = devs[vesselProbeId(x.t)]; if (p?.name) d.input = p.name; else delete d.input; }
+  return devs;
+}
 export const devPortWords = e => e?.external ? `${e.name}: Externally Controlled` : e ? `${e.name}: ${e.device}, ${e.probeIndex ? `1-Wire Index ${e.probeIndex}` : `Port ${e.channel ?? '?'}`}` : 'Not set yet';
 // ---- 🔨 Save and Build all (OakBarn Brewery, 2026-11-28: "we use the list to set the interface and port one at a time until all are saved
 // then we save and build all at the end"; "Once all are SAVED we move them to the Build Tab"; "at the end of the build a new Schema or add to
