@@ -8204,7 +8204,8 @@ async function newDeviceDialog(e, hint, what) {
   if (profKind) work.useProfile = markedProfile(profKind)?.id ?? '';
   if (pr) Object.assign(work, { probeVessel: e.probeVessel ?? '', units: e.units || '°F', precision: e.precision ?? 1, offset: e.offset, rot: String(elRot(e)), _flip: flipOf(e), backpath: e.backpath, front: e.front, probeTee: e.probeTee, thermowell: e.thermowell, sensor: e.sensor, tcType: e.tcType, r0: e.r0, beta: e.beta });
   if (pwm) { delete work.tap; Object.assign(work, { initial: e.initial, precision: e.precision, signal: e.signal, units: e.units, rangeLow: e.rangeLow, rangeHigh: e.rangeHigh }); }
-  if (elem) { work.imageOn = e.imageOn; work.heatMethod = heatMethodKey(e.heatMethod) || 'hysteresis'; }
+  if (elem) { work.imageOn = e.imageOn; work.heatMethod = heatMethodKey(e.heatMethod) || 'hysteresis'; work._hm_input = e.input ?? '';
+    for (const [k] of HEAT_METHODS) for (const [, key] of HEAT_SETTINGS[k]) if (e[key] !== undefined) work[ADD_METHOD_KEY(k, key)] = e[key]; }      // a saved one shows its settings again
   if (mbv) noOrientFix(e);
   if (mbv) Object.assign(work, { tapwater: !!e.tapwater, closeAll: e.closeAll ?? true, openAll: e.openAll ?? true, imageOn: e.imageOn, orientation: e.orientation, _orient: e._orient, template: e.template, ipInX: e.ipInX, ipInY: e.ipInY, ipOutX: e.ipOutX, ipOutY: e.ipOutY });
   const body = $('#dlgBody'), oks = $$('#dlg button[value="ok"]'), cancels = $$('#dlg .dlgClose'), was = [oks[0]?.textContent, cancels[0]?.textContent], labels0 = was;
@@ -11749,7 +11750,10 @@ const methodSetKeys = k => ['methodSpot_' + k, ...(NEEDS_PROBE.includes(k) ? ['i
 // boxes (_hm_<method>_<key>, two to a line), shown only while it is the Primary Heating Method; Save copies the shown ones to the Element.
 const ADD_METHOD_KEY = (k, key) => `_hm_${k}_${key}`;
 function addMethodFields(x = {}) {
-  const out = [];
+  // the Temperature Probe the method reads, first, for Hysteresis, PID, Deadband and Precise (OakBarn Brewery, 2026-12-04, his Heating
+  // Element Properties markup: "For Element Methods that have the associated Temperature Probe add those fields here as well")
+  const temps = [['', '(none)'], ...(draft || S.config).elements.filter(e => e.type === 'temperature').map(e => [e.name, e.label || e.name]).sort((a, b) => a[1].localeCompare(b[1]))];
+  const out = [['_hm_input', 'Temperature Probe', 'sel', temps, false, false, { tip: DEVICE_TIPS.eHeatProbe, showIf: it => NEEDS_PROBE.includes(it.heatMethod || 'hysteresis'), ...x }]];
   for (const [k] of HEAT_METHODS) {
     const l = HEAT_SETTINGS[k].map(([p, key, label]) => [ADD_METHOD_KEY(k, key), key === 'onOffset' ? 'Offset (-)' : label, 'num', null, false, false,
       { ...(elemTip(key) ? { tip: elemTip(key) } : {}), def: heatDefault(k, p) }]);
@@ -11760,6 +11764,7 @@ function addMethodFields(x = {}) {
 // the shown method's boxes, typed ones only, onto the Element (an empty box keeps Skynet's start, Rule 18.36)
 function addMethodSave(work, e) {
   const k = work.heatMethod; if (!HEAT_SETTINGS[k]) return;
+  if (NEEDS_PROBE.includes(k) && work._hm_input !== undefined) { if (work._hm_input) e.input = work._hm_input; else delete e.input; }
   for (const [, key] of HEAT_SETTINGS[k]) { const v = work[ADD_METHOD_KEY(k, key)]; if (v !== undefined && v !== '' && Number.isFinite(+v)) e[key] = key === 'onOffset' ? -Math.abs(+v) : +v; }
 }
 // One method's own dialog (Rule 6.19, OakBarn Brewery, 2026-11-15): Use Method on top; set to No, every other setting is hidden (they are
