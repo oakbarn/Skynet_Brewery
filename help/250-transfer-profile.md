@@ -15,7 +15,8 @@ One row for each path:
 - **To**: the Vessel it goes into.
 - **Turn on, in order**: the valves, then the pump last. Use **➕ Add…** to add one, ✕ to take one out.
 - **Close first**: valves that must be closed so the liquid goes only where it should.
-- **Low**: the rate when less than 12 liters (about 3.2 gallons) is moved. Small fills run slower, so they have their own rate.
+- **Low**: when less than 12 liters (about 3.2 gallons) is moved, the Regular rate times the **Low factor** (0.85 to start, one for
+  the Schema, set with First fill). It is shown, not typed. Each Low fill measured is counted, to test the factor.
 - **Regular**: the rate when 12 liters or more is moved.
 
 **Fill in rows** adds a row for Tap Water to each Vessel, and for each Vessel to each other Vessel. Rows already there are kept.
@@ -54,11 +55,11 @@ After each fill, Skynet works out the real rate: seconds run / volume moved. It 
 Change both times in **First fill** on the Transfer Profile. Skynet runs it, asks the Measured Volume, saves the rate,
 then fills the rest at that rate.
 
-**Each rate is also a gGlobal**, named from its From and To, with ~ for a space and Tap for Tap Water (`gblV_SPG_Tap_HLT_Regular`). The path from the Mash tun to the Boil kettle has
-`gblV_SPG_Mash~tun_Boil~kettle_Low` and `gblV_SPG_Mash~tun_Boil~kettle_Regular`. They hold **seconds per gallon**, with 5
-decimals, and 0 means no rate yet. A Process can read one, or set it, and the next transfer uses the new rate:
+**Each rate is also a gGlobal**, named from its From and To, with ~ for a space and Tap for Tap Water (`gblV_SPG_Tap_HLT`). The path from the Mash tun to the Boil kettle has
+`gblV_SPG_Mash~tun_Boil~kettle`, its Regular rate. It holds **seconds per gallon**, with 5
+decimals, and 0 means no rate yet. A Process can read it, or set it, and the next transfer uses the new rate:
 
-    gblV_SPG_Mash~tun_Boil~kettle_Regular = 9.84
+    gblV_SPG_Mash~tun_Boil~kettle = 9.84
 
 **Flow turned on by hand?** The Override button set to show while water flows also shows while a pump on its Tab is on. With no
 Process timing a flow, pressing it turns off the pumps and closes the open Tap Water valves on that Tab.
@@ -67,7 +68,10 @@ Process timing a flow, pressing it turns off the pumps and closes the open Tap W
 
 ## Reading the Current Volume
 
-`HLT_Vessel.currentVolume` reads or sets what is in a Vessel, in liters. In a message it shows in your Units:
+`HLT_Vessel.volume` reads or sets what is in a Vessel now, in liters. In a message it shows in your Units:
 
-    print "The HLT holds " + HLT_Vessel.currentVolume + " " + skn_rcp_Volume_Units
-    HLT_Vessel.currentVolume = 0
+    print "The HLT holds " + HLT_Vessel.volume + " " + skn_rcp_Volume_Units
+    HLT_Vessel.volume = 0
+
+Two more are read only, also in liters: `HLT_Vessel.capacity` is its **Stated Vol** (what it is sold as), and
+`HLT_Vessel.calcMax` is its **Calc Vol**, worked out from its Diameter and Height (the most it can hold, for cleaning).

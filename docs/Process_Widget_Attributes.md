@@ -318,7 +318,7 @@ Main value: **`.value`**. The Suggest list also offers the attributes every Widg
 - **Rule 1.21 vs the code:** the Text Widget is the only item with `.font`, `.bold`, `.label_visible`, `.lock`, `.tab` ... (see the
   Device list's notes).
 - **Manual Vessel Widget:** a plain one and a DigiBoil are offered `.heat2`, `.heat3` and `.run`, which only a Brewzilla has.
-- **Vessel Widgets** have no Process attributes today. `.capacity` and `.currentVolume` (agreed 2026-11-20) are not built yet.
+- **Vessel Widgets** (Rule 16.15): `.volume` (what is in it, read and set), `.capacity` (Stated Vol) and `.calcMax` (Calc Vol), all in litres.
 - **Override button** Widgets have no Process attributes: `show_Override` / `hide_Override` are commands (Skynet list).
 - **Graph Widget main value:** the code gives it `.value` as its main value, but nothing uses it. I wrote "none in use".
 - Confidence: **High** for which attributes exist (pulled from the running code for each type); **Medium** for a few descriptions

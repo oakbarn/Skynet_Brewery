@@ -6316,8 +6316,11 @@ confirmation of a Manual valve is made. Timing begins on opening of a motorized 
 start the timer on acknowledgement. The time of the flow is in a Default Settings where the different combinations of vessel is there
 with their SPG Rate (seconds per gallon)").
 - **The rows:** one per transfer path: **Name**, **From** (Tap Water or a Vessel), **To** (a Vessel), **Turn on, in order** (the
-  valves, then the pump last: the daisy chain), **Close first** (valves closed before the flow), and two rates, **Low** (under 12 L)
-  and **Regular** (12 L and over), each with its history of measured rates (the newest 20). Rates are kept in **seconds per liter**
+  valves, then the pump last: the daisy chain), **Close first** (valves closed before the flow), and the **Regular** rate (12 L and
+  over) with its history of measured rates (the newest 20). **Low** (under 12 L) is the Regular rate x the Schema's **Low factor**
+  (OakBarn Brewery, 2026-12-04: "We might try a percentage first. So that low = .85 of Regular"; "Start with 1 per schema and set at
+  .85"; "Regular * .85"), shown, not typed; a Low fill's measured rate is turned into a Regular rate (/ the factor) and also kept in a
+  Low history, for testing. Rates are kept in **seconds per liter**
   and shown as **seconds per gallon** with US Units (Rule 2.59). **Fill in rows** adds Tap Water to each Vessel and each Vessel to
   each other Vessel; the user picks each row's valves and pumps, and can add, change or delete any row (never restricted).
 - **Where:** on **☰ Menu > Default settings > Transfer Profile** (Rule 2.42), and **kept with the open Schema** (each Schema has its own
@@ -6346,13 +6349,16 @@ with their SPG Rate (seconds per gallon)").
   closes the open Tap Water valves on its Tab.
 - **Each rate is also a gGlobal** (OakBarn Brewery, 2026-12-04, decision card "Also copy each rate to a gGlobal"; "the name will be
   unique but meaningful. gblV_SPG_FromVessel_to_ToVessel"; "gblV_Mash~Tun_to_Brew~Kettle"): the path's From and To labels, ~ for a
-  space, Tap for Tap Water ("gblv_SPG_Tap_Vessel~1", "gblv_SPG_Vessel~1_Vessel~2"), then _Low or _Regular: `gblV_SPG_Mash~tun_Boil~kettle_Regular` (a second row with the same From and To adds _2). Value
+  space, Tap for Tap Water ("gblv_SPG_Tap_Vessel~1", "gblv_SPG_Vessel~1_Vessel~2"), one per path, holding its Regular rate: `gblV_SPG_Mash~tun_Boil~kettle` (a second row with the same From and To adds _2). Value
   gGlobals in **seconds per gallon**, 5 decimals, 0 = no rate yet (an exception to Rule 2.59, decision card 2026-12-04). Made when the
   Transfer Profile is saved or a fill learns a rate, and set to the row's rate each time. A Process may set one; the next transfer of
   that row takes it as the saved rate. The history and valves stay only in the Transfer Profile.
-- **Current Volume** (OakBarn Brewery, 2026-11-20: ".capacity and .currentVolume kept as liters but screen display as US or Metric"):
-  what is in a Vessel now, `HLT_Vessel.currentVolume` in a Process (litres; read and set), shown in the Units in a message and typed
-  on the Transfer Profile. The rename of the Vessel's size `volume` to `.capacity` is not in this change.
+- **A Vessel's volumes in a Process** (OakBarn Brewery, 2026-11-20: "kept as liters but screen display as US or Metric"; 2026-12-04:
+  ".capacity stays and is the stated maximum Volume for that vessel. Also need a .calcMax for the maximum calculated capacity (used in
+  cleaning) and a .volume that is the calculated or user confirmed current volume"), all in litres, shown in the Units in a message:
+  `HLT_Vessel.volume` what is in it now (read and set; typed on the Transfer Profile as Current Volume, set by each Measured Volume),
+  `HLT_Vessel.capacity` its Stated Vol (read only), `HLT_Vessel.calcMax` its Calc Vol from Diameter (or Width) and Height (read only).
+  `.currentVolume` (2026-11-20) is now `.volume`.
 Help 250, 22 and 155. **Both programs:** the BruControl Import maps OakBarn Brewery's SPGal and Current Volume Globals later
 (Importer Sandbox, Change Pattern 2; the Importer build is on hold).
 

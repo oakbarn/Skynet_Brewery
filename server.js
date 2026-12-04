@@ -43,7 +43,7 @@ import { importBeerXml } from './lib/beerxml.js';
 import { Control } from './lib/control.js';
 import { listSamples, loadSample } from './lib/samples.js';
 import { Schemas, tabLockedMsg } from './lib/schemas.js';
-import { cleanTransfers, cleanFirst, isTank } from './public/transfers.js';
+import { cleanTransfers, cleanFirst, cleanLowFactor, isTank } from './public/transfers.js';
 import { pushRateGlobals } from './lib/xferglobals.js';
 import { importFolder, listSchemaFiles, readSchemaFile } from './lib/importer.js';
 import { THEME_KEYS, forceLookOnTabs, restoreTabs } from './public/themes.js';
@@ -988,9 +988,10 @@ async function route(req, res) {
       else if (Number.isFinite(Number(v)) && Number(v) >= 0) g.currentVolume = Math.round(Number(v) * 1000) / 1000;
       else return fail(res, 400, `${g.label || g.name}: Current Volume must be a number, 0 or more`);
     }
-    if (b.first !== undefined) store.config.transferFirst = cleanFirst(b.first);      // the First fill seconds (OakBarn Brewery, 2026-12-04)
+    if (b.first !== undefined) store.config.transferFirst = cleanFirst(b.first);
+    if (b.lowFactor !== undefined) store.config.transferLowFactor = cleanLowFactor(b.lowFactor);      // Low = Regular / this (OakBarn Brewery, 2026-12-04)      // the First fill seconds (OakBarn Brewery, 2026-12-04)
     store.config.transfers = rows; store.writeConfig(); pushRateGlobals(store); broadcast('config', {});
-    return ok(res, { transfers: rows, first: cleanFirst(store.config.transferFirst) });
+    return ok(res, { transfers: rows, first: cleanFirst(store.config.transferFirst), lowFactor: cleanLowFactor(store.config.transferLowFactor) });
   }
   // the Look on every Tab (Rule 2.39): apply keeps the Tabs' colors first (lookUndo), restore puts them back
   if (p === '/ui/look/tabs' && m === 'POST') {

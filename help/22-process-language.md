@@ -218,7 +218,7 @@ transfer "HLT to Mash tun", skn_rcp_Strike_Volume
 ```
 
 Skynet asks you to confirm the From and To volumes, sets the valves of that row, times the flow (rate x volume), turns it all off, then asks the Measured Volume. The Vessel's
-Current Volume (`HLT_Vessel.currentVolume`, in liters) is set from it, and the rate is kept for the next fill.
+Current Volume (`HLT_Vessel.volume`, in liters) is set from it, and the rate is kept for the next fill.
 
 ## Names have no spaces
 

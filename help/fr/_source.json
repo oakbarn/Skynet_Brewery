@@ -21,7 +21,7 @@
  "19-installing": "97df260c86ea7f4a",
  "20-simulation": "e7913e6e4e65d170",
  "21-alarms-and-sound": "7784c4da1b5b9be4",
- "22-process-language": "b155e9cd61e5069d",
+ "22-process-language": "d7f214091209fd89",
  "23-restarting-processes": "e262ca9d0c4edc3e",
  "24-pipes-and-hoses": "0759746e8e60ac41",
  "25-picture-paths": "28941ad7551c6970",
@@ -243,5 +243,5 @@
  "247-fix-before-next-brew-day": "97cf56bbda405ccf",
  "248-setup-interview": "28d066b84c0756fb",
  "249-recipe-interview": "a1587ebdcb315284",
- "250-transfer-profile": "8ddbae16dd00c0d9"
+ "250-transfer-profile": "b9733b335e2de6dc"
 }

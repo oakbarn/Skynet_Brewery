@@ -16,8 +16,9 @@ Une ligne pour chaque chemin :
 - **To** : la cuve où il va.
 - **Turn on, in order** : les vannes, puis la pompe en dernier. **➕ Add…** en ajoute une, ✕ en retire une.
 - **Close first** : les vannes qui doivent être fermées pour que le liquide n'aille que là où il doit aller.
-- **Low** : le débit quand moins de 12 litres (environ 3,2 gallons) sont déplacés. Les petits remplissages sont plus lents, ils ont
-  donc leur propre débit.
+- **Low** : quand moins de 12 litres (environ 3,2 gallons) sont déplacés, le débit Regular fois le **Low factor** (0,85 pour
+  commencer, un pour le Schema, réglé avec First fill). Il est affiché, pas tapé. Chaque remplissage Low mesuré est compté, pour tester
+  le facteur.
 - **Regular** : le débit quand 12 litres ou plus sont déplacés.
 
 **Fill in rows** ajoute une ligne de Tap Water vers chaque cuve, et de chaque cuve vers chaque autre cuve. Les lignes déjà là sont
@@ -59,12 +60,12 @@ chaque colonne.
 pour ne pas la faire déborder). Changez ces deux durées dans **First fill** du Profil de transfert. Skynet le fait couler, demande le
 Measured Volume, garde le débit, puis remplit le reste à ce débit.
 
-**Chaque débit est aussi un gGlobal**, nommé d'après son From et son To, avec ~ pour un espace et Tap pour Tap Water (`gblV_SPG_Tap_HLT_Regular`). Le chemin du Mash tun vers le Boil
-kettle a `gblV_SPG_Mash~tun_Boil~kettle_Low` et `gblV_SPG_Mash~tun_Boil~kettle_Regular`. Ils gardent des **secondes par
-gallon**, avec 5 décimales, et 0 veut dire pas encore de débit. Un Process peut en lire un, ou le régler, et le transfert suivant
+**Chaque débit est aussi un gGlobal**, nommé d'après son From et son To, avec ~ pour un espace et Tap pour Tap Water (`gblV_SPG_Tap_HLT`). Le chemin du Mash tun vers le Boil
+kettle a `gblV_SPG_Mash~tun_Boil~kettle`, son débit Regular. Il garde des **secondes par
+gallon**, avec 5 décimales, et 0 veut dire pas encore de débit. Un Process peut le lire, ou le régler, et le transfert suivant
 utilise le nouveau débit :
 
-    gblV_SPG_Mash~tun_Boil~kettle_Regular = 9.84
+    gblV_SPG_Mash~tun_Boil~kettle = 9.84
 
 **Un débit allumé à la main ?** Le bouton Override réglé pour se montrer pendant que l'eau coule se montre aussi pendant qu'une
 pompe de son Tab est allumée. Sans Process qui minute un débit, appuyer dessus éteint les pompes et ferme les vannes Tap Water ouvertes
@@ -74,7 +75,10 @@ de ce Tab.
 
 ## Lire le Current Volume {#reading-the-current-volume}
 
-`HLT_Vessel.currentVolume` lit ou règle ce qu'il y a dans une cuve, en litres. Dans un message, il s'affiche dans vos Unités :
+`HLT_Vessel.volume` lit ou règle ce qu'il y a dans une cuve maintenant, en litres. Dans un message, il s'affiche dans vos Unités :
 
-    print "The HLT holds " + HLT_Vessel.currentVolume + " " + skn_rcp_Volume_Units
-    HLT_Vessel.currentVolume = 0
+    print "The HLT holds " + HLT_Vessel.volume + " " + skn_rcp_Volume_Units
+    HLT_Vessel.volume = 0
+
+Deux autres sont en lecture seule, aussi en litres : `HLT_Vessel.capacity` est son **Stated Vol** (le volume vendu), et
+`HLT_Vessel.calcMax` est son **Calc Vol**, calculé d'après son Diamètre et sa Hauteur (le plus qu'elle peut contenir, pour le nettoyage).

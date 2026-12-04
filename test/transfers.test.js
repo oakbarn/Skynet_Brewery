@@ -18,6 +18,8 @@ assert.equal(T.column(11.9), 'low'); assert.equal(T.column(12), 'regular');
 assert.equal(T.rateShown(10, 'US'), 37.85412, 's/L shown as s/gal with US'); assert.equal(T.rateShown(10, 'Metric'), 10);
 assert.ok(Math.abs(T.rateStored(37.85, 'US') - 10) < 0.01); assert.equal(T.rateStored('', 'US'), null);
 assert.equal(T.volShown(37.854, 'US'), 10); assert.ok(Math.abs(T.volStored(10, 'US') - 37.854) < 0.01);
+// Low = Regular x the Low factor, one per Schema, 0.85 to start (OakBarn Brewery, 2026-12-04)
+{ const r = T.cleanRow({ name: 'x', to: 'A', regular: { rate: 2, hist: [] } }); assert.equal(T.rateFor(r, 20), 2); assert.equal(T.rateFor(r, 5), 1.7); assert.equal(T.rateFor(r, 5, 1.1), 2.2); assert.equal(T.rateFor({ regular: {} }, 5), null); assert.equal(T.cleanLowFactor('x'), 0.85); }
 // off by more than 0.049 s/gal (s/L with Metric) asks; closer is good (OakBarn Brewery, 2026-12-04)
 assert.equal(T.judge([], 5, null).first, true, 'no saved rate: the first one');
 const sl = g => g / T.L_PER_GAL;
@@ -102,11 +104,12 @@ assert.ok(Math.abs(vessel('MLT_Vessel').currentVolume - 30.02) < 0.05, 'the Meas
 assert.ok(Math.abs(vessel('HLT_Vessel').currentVolume - 9.98) < 0.05, 'the HLT lost what moved');
 assert.equal(row('HLT to Mash tun').regular.hist.length, 4, 'the rate is kept in the history');
 // each rate is also a gGlobal, seconds per gallon (OakBarn Brewery, 2026-12-04: "gblV_SPG_FromVessel_to_ToVessel")
-const GR = 'gblV_SPG_Hot~liquor~tank_Mash~tun_Regular';
-assert.equal(T.rateGlobalName('Mash Tun', 'Brew Kettle', 'regular'), 'gblV_SPG_Mash~Tun_Brew~Kettle_Regular'); assert.equal(T.rateGlobalName('Tap Water', 'HLT', 'low'), 'gblV_SPG_Tap_HLT_Low');
-assert.equal(T.rateGlobalName('A', 'B', 'low', 2), 'gblV_SPG_A_B_2_Low', 'a second row with the same From and To');
+const GR = 'gblV_SPG_Hot~liquor~tank_Mash~tun';
+assert.equal(T.rateGlobalName('Mash Tun', 'Brew Kettle'), 'gblV_SPG_Mash~Tun_Brew~Kettle'); assert.equal(T.rateGlobalName('Tap Water', 'HLT'), 'gblV_SPG_Tap_HLT');
+assert.equal(T.rateGlobalName('A', 'B', 2), 'gblV_SPG_A_B_2', 'a second row with the same From and To');
 assert.equal(store.get(GR)?.type, 'gGlobal', 'the rate gGlobal is made'); assert.equal(store.getProp(GR, 'value'), T.spgOf(row('HLT to Mash tun').regular.rate), 'it holds the saved rate in s/gal');
-assert.equal(store.getProp('gblV_SPG_Hot~liquor~tank_Mash~tun_Low', 'value'), 0, 'no Low rate yet: 0');
+assert.equal(store.get('gblV_SPG_Hot~liquor~tank_Mash~tun_Low'), undefined, 'one gGlobal per path');
+assert.equal(store.getProp('gblV_SPG_Tap_Boil~kettle', 'value'), 0, 'no rate yet: 0');
 
 // 1a) a Process sets the gGlobal: the next transfer uses it and the row follows
 store.setProp(GR, 'value', T.spgOf(0.2), 'script');
@@ -170,10 +173,15 @@ eng.write('t_zero', '//t\ntransfer "HLT to Mash tun", 0\n');
 eng.start('t_zero', 'user');
 assert.ok(await until(() => eng.list().find(x => x.name === 't_zero')?.state !== 'running')); assert.ok(!asked('t_zero'), 'nothing asked');
 
-// 3) HLT_Vessel.currentVolume in a Process: litres inside, gallons in a message with US (Rule 2.59)
-assert.deepEqual(eng.check('//t\nHLT_Vessel.currentVolume = 0\nprint HLT_Vessel.currentVolume\n').errors, [], 'a Vessel has .currentVolume');
+// 3) HLT_Vessel.volume (what is in it), .capacity (Stated Vol) and .calcMax (Calc Vol) in a Process: litres inside, gallons in a message
+assert.deepEqual(eng.check('//t\nHLT_Vessel.volume = 0\nprint HLT_Vessel.volume + HLT_Vessel.capacity + HLT_Vessel.calcMax\n').errors, [], 'a Vessel has .volume, .capacity, .calcMax');
+assert.match(eng.check('//t\nHLT_Vessel.capacity = 10\n').errors[0]?.msg ?? '', /read only/, '.capacity is read only');
+assert.match(eng.check('//t\nHLT_Vessel.calcMax = 10\n').errors[0]?.msg ?? '', /read only/, '.calcMax is read only');
+assert.ok(eng.check('//t\nprint HLT_Vessel.currentVolume\n').errors.length, '.currentVolume is now .volume');
+{ const hv = vessel('HLT_Vessel'); assert.ok(Math.abs(eng._vesselVolValue({ g: hv, what: 'capacity' }) - (hv.units === 'Metric' ? hv.volume : hv.volume * T.L_PER_GAL)) < 0.01, '.capacity = Stated Vol in litres');
+  assert.ok(eng._vesselVolValue({ g: { ...hv, units: 'US', diameter: 16, vheight: 16 }, what: 'calcMax' }) > 50, '.calcMax from Diameter and Height'); }
 assert.ok(eng.check('//t\nHLT_Vessel.nothere = 0\n').errors.length, 'but not any word');
-eng.write('t_cv', '//t\nHLT_Vessel.currentVolume = 37.854\nHLT_Vessel.currentVolume += 1\nprint "HLT holds " + HLT_Vessel.currentVolume + " gal"\n');
+eng.write('t_cv', '//t\nHLT_Vessel.volume = 37.854\nHLT_Vessel.volume += 1\nprint "HLT holds " + HLT_Vessel.volume + " gal"\n');
 const said = []; eng.on('print', (n, t) => { if (n === 't_cv') said.push(t); });
 const logs = []; const was = eng.print.bind(eng); eng.print = (n, t) => { if (n === 't_cv') logs.push(t); return was(n, t); };
 eng.start('t_cv', 'user');

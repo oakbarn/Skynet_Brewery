@@ -54,7 +54,13 @@ const key = s => String(s ?? '').trim().toLowerCase().replace(/[\s_~]+/g, ' ');
 export const findRow = (list, name) => (Array.isArray(list) ? list.find(r => key(r?.name) === key(name)) : undefined) ?? null;
 
 // the rate for this many litres: the column's saved rate, or null (no rate yet: a 2 minute calibration)
-export const rateFor = (row, litres) => pos(row?.[column(litres)]?.rate);
+// Low fills (OakBarn Brewery, 2026-12-04: "We might try a percentage first. So that low = .85 of Regular"; "Start with 1 per schema and set at
+// .85"; "Regular * .85"): a Low fill runs at the Regular rate x the Schema's Low factor (0.85: 15% fewer seconds per gallon). A factor
+// over 1 gives a small fill more time.
+// The Low column keeps only what was measured, for testing; its rate is not used.
+export const LOW_FACTOR = 0.85;
+export const cleanLowFactor = v => { const n = Number(v); return n > 0 && n <= 2 ? Math.round(n * 1000) / 1000 : LOW_FACTOR; };
+export const rateFor = (row, litres, factor = LOW_FACTOR) => { const r = pos(row?.regular?.rate); return r === null ? null : column(litres) === 'low' ? r * cleanLowFactor(factor) : r; };
 
 // After a fill: is the new rate worth asking about? Under 3 rates in the history: always ask. Then only when it is outside
 // 2 standard deviations of the history (Fritz OK, 2026-11-20). Returns { ask, mean, sd, n }.
@@ -90,17 +96,18 @@ export function suggestRows(vessels, have = []) {
   return out;
 }
 // the gGlobals that hold a row's rates (lib/xferglobals.js; OakBarn Brewery, 2026-12-04: "gblV_SPG_FromVessel_to_ToVessel", "example
-// gblV_Mash~Tun_to_Brew~Kettle"; then his list: "gblv_SPG_Tap_Vessel~1", "gblv_SPG_Vessel~1_Vessel~2"): gblV_SPG_<From>_<To>_Low / _Regular,
+// gblV_Mash~Tun_to_Brew~Kettle"; then his list: "gblv_SPG_Tap_Vessel~1", "gblv_SPG_Vessel~1_Vessel~2"): gblV_SPG_<From>_<To>,
 // the labels with ~ for a space, Tap for Tap Water, seconds per gallon, 5 decimals.
 const word = t => String(t ?? '').trim().replace(/\s+/g, '~').replace(/[^A-Za-z0-9~]/g, '');
-export const rateGlobalName = (fromLabel, toLabel, col, nth = 1) => { const f = fromLabel === TAP ? 'Tap' : word(fromLabel), t = word(toLabel); return f && t ? `gblV_SPG_${f}_${t}${nth > 1 ? '_' + nth : ''}_${col === 'low' ? 'Low' : 'Regular'}` : ''; };
-// each row's two names; two rows with the same From and To get _2, _3 ...
+// one per path (OakBarn Brewery, 2026-12-04: Low = Regular / the Low factor), so no _Low / _Regular
+export const rateGlobalName = (fromLabel, toLabel, nth = 1) => { const f = fromLabel === TAP ? 'Tap' : word(fromLabel), t = word(toLabel); return f && t ? `gblV_SPG_${f}_${t}${nth > 1 ? '_' + nth : ''}` : ''; };
+// each row's name; two rows with the same From and To get _2, _3 ...
 export function rateGlobalNames(rows, labelOf) {
   const seen = new Map(), out = new Map();
   for (const r of rows ?? []) {
     const f = r.from === TAP ? TAP : labelOf(r.from), t = labelOf(r.to), k = `${word(f)}>${word(t)}`.toLowerCase(), nth = (seen.get(k) ?? 0) + 1;
     seen.set(k, nth);
-    out.set(r, { low: rateGlobalName(f, t, 'low', nth), regular: rateGlobalName(f, t, 'regular', nth) });
+    out.set(r, rateGlobalName(f, t, nth));
   }
   return out;
 }

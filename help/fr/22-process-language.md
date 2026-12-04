@@ -220,7 +220,7 @@ transfer "HLT to Mash tun", skn_rcp_Strike_Volume
 ```
 
 Skynet vous demande de confirmer les volumes From et To, règle les vannes de cette ligne, minute l'écoulement (débit x volume), coupe tout, puis demande le Measured Volume (volume
-mesuré). Le Current Volume de la cuve (`HLT_Vessel.currentVolume`, en litres) en est réglé, et le débit est gardé pour le prochain
+mesuré). Le Current Volume de la cuve (`HLT_Vessel.volume`, en litres) en est réglé, et le débit est gardé pour le prochain
 remplissage.
 
 ## Les noms n'ont pas d'espaces {#names-have-no-spaces}
