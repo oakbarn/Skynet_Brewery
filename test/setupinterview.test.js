@@ -557,7 +557,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
     assert.equal(sv.v1SpargeValve, undefined, 'no Sparge Return: not kept'); assert.equal(sv.v1Valves, undefined);
     assert.equal(startAnswers({ ...ctx(), defaults: { v1OutletValveConn: 'pipe' } }).v1OutletValveConn, 'pipe', 'the Connection opens as saved');
     assert.equal(startAnswers(ctx()).v1OutletValveConn, '', 'Choose until picked');
-    assert.deepEqual(m.VALVE_CONNS.map(c => c[1]), ['Hose with Quick Disconnects', 'Hose to connect to Manifold', 'Pipe to connect to Manifold', 'Leave as Open IP']);
+    assert.deepEqual(m.VALVE_CONNS.map(c => c[1]), ['Hose with Quick Disconnects', 'Hose Connected to Manifold', 'Pipe Connected to Manifold', 'Leave as Open IP']);
     assert.equal(m.interviewPot({ ...va, v1OutletValve: 'bfly', v1OutletValveConn: 'hose' }, 'v1').outletQd, undefined, 'only a Hose with Quick Disconnects puts a QD on its end'); }
   const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(src, /\['automation', 'How automated is your brewery\?', 'sel'/); assert.match(src, /\['interfaceCount', `How many Interfaces/); assert.match(src, /\['planKind', 'Plan: what kind of brewer', 'sel'/); }
@@ -1195,7 +1195,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
 { const si = await import('../public/setupinterview.js'), src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.equal(si.VALVE_PAGES.find(x => x.id === 'v2Valves').vessel, 'v2');
   assert.match(src, /if \(r\.vf && x\) a\[v \+ 'Box'\] = /, 'a valve set here writes the vessel box valve');
-  assert.match(src, /function valveConnPic\(w, list/); assert.match(src, /'stroke-dasharray': '7 5'/);
+  assert.match(src, /function valveConnPic\(w, list/);
   console.log('Manual Valves page: clone + picture ok'); }
 // the vessel's box page warns about an Outlet or Tangential Inlet left with no valve, never a Sparge Return or Steam Slayer (OakBarn Brewery, 2026-12-03, his 4.19 picture)
 { const m = await import('../public/setupinterview.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
@@ -1240,9 +1240,20 @@ console.log('setup interview: size boxes and Click to proceed ok');
 { const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(src, /h\('b', \{ title: r\.words \}, r\.key\)/);
   assert.match(src, /body\.querySelector\('\.setupHead2'\)\?\.after\(h\('div', \{ class: 'valveNoneWarn valveNoneTop'/);
-  assert.match(src, /'Sample Manifold area'/);
   assert.match(src, /if \(v === 'none' && field !== 'steam'\) \{/, 'None: the liquid pours out');
   console.log('setup interview: 6.14 Manual Valves look ok'); }
+// 6.14 with the Sample Manifold drawn in (OakBarn Brewery, 2026-12-04, his 6.14 picture): each connected valve down to a full size
+// Motorized valve and into one manifold pipe, the words beside the vessel, no red dashed line
+{ const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(src, /const SAMPLE_MANIFOLD_WORDS = \['Sample Manifold for Illustration purposes only\.', 'YOU build your own manifold \(or not\)\.'\];/);
+  const fn = src.slice(src.indexOf('function valveConnPic('), src.indexOf('function potLook('));
+  assert.doesNotMatch(fn, /stroke-dasharray|#d32f2f|Sample Manifold area/, 'no red dashed line, no placeholder box');
+  assert.match(fn, /const VW = 93, VH = 75,/, 'the sample valves full size, as on a Tab');
+  assert.match(fn, /Motorized_TC15_Ball_Valve_Vertical\.svg/);
+  assert.match(fn, /the manifold pipe: an elbow on the first, a tee on each of the others/);
+  assert.match(fn, /while \(cols\.length < 2\)/, 'two sample valves at least, one unconnected when only one is joined');
+  assert.match(src, /rows\.filter\(r => !\['Outlet', 'Tangential'\]\.includes\(r\.key\) && r\.on\)/, 'Sparge and Steam rows only when the vessel has them');
+  console.log('setup interview: 6.14 Sample Manifold ok'); }
 // Hose or Pipe to connect to Manifold: a short one on the valve, its far end open (OakBarn Brewery, 2026-12-03, his 6.14 picture)
 { const m = await import('../public/setupinterview.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.equal(m.interviewPot({ automation: 'newiot', vesselCount: '1', vessel1Heat: 'gasburner', v1OutletValve: 'mball', v1OutletValveConn: 'pipe' }, 'v1').outletConn ?? 'pipe', 'pipe');

@@ -880,7 +880,8 @@ export const BRAIN_KINDS = [['computer', 'Computer'], ['pi', 'Raspberry Pi']];
 // the Manifold"): its own answer, <id>Conn; '' is Choose (not picked yet: Next ▶ waits). A Hose with Quick Disconnects puts a QD on its end
 // a Hose or Pipe to connect to Manifold: a short hose or pipe on the valve's end, its far end open, joined on the Build Tab (OakBarn
 // Brewery, 2026-12-03, his 6.14 picture: "Add Pipe or hose and leave the outlet as open IP Ready to connect in Build Tab")
-export const VALVE_CONNS = [['qd', 'Hose with Quick Disconnects'], ['hose', 'Hose to connect to Manifold'], ['pipe', 'Pipe to connect to Manifold'], ['open', 'Leave as Open IP']];
+// renamed Connected (OakBarn Brewery, 2026-12-04, his 6.14 picture with the Sample Manifold: "Hose Connected to Manifold")
+export const VALVE_CONNS = [['qd', 'Hose with Quick Disconnects'], ['hose', 'Hose Connected to Manifold'], ['pipe', 'Pipe Connected to Manifold'], ['open', 'Leave as Open IP']];
 export const valveConnOf = (bd, id) => { const c = bd?.[id + 'Conn']; return VALVE_CONNS.some(([k]) => k === c) ? c : ''; };
 // a vessel's openings that can have one: [key in the answers, words, the pot's field]
 export const VALVE_OPENINGS = [['Outlet', 'Outlet', 'outlet'], ['Tangential', 'Tangential Inlet', 'tangential']];

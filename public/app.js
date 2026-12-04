@@ -9767,19 +9767,25 @@ function aioModelsEditor(key, v) {
   return box;
 }
 // the Manual Valves page picture (OakBarn Brewery, 2026-12-03, his 6.14 picture): the vessel as Built, with its valves and how each is
-// connected (pipe, hose, or hose with Quick Disconnects, drawn simply) toward a Sample Manifold on the right, NOT joined: a red dashed line
-// to where it would connect. "If there is an Elbow, the Pipe will be vertical. If not Horizontal." A connection on the Left goes under the
-// vessel to the Manifold. The Sample Manifold is a placeholder until his picture comes. list: [[the pot's place field, its valve, connection]]
+// connected (pipe, hose, or hose with Quick Disconnects). With a Sample Manifold drawn in (OakBarn Brewery, 2026-12-04, his 6.14
+// picture): each connected valve's hose or pipe goes down to a Motorized valve, full size, then a pipe down and an elbow or tee into one
+// manifold pipe; beside the vessel "Sample Manifold for Illustration purposes only. YOU build your own manifold (or not)." Leave as Open
+// IP, an End Cap and None go to no manifold. list: [[the pot's place field, its valve, connection]]
+const SAMPLE_MANIFOLD_WORDS = ['Sample Manifold for Illustration purposes only.', 'YOU build your own manifold (or not).'];
 function valveConnPic(w, list, PW = 170) {
   const look = potLook(w, 'built', PW), M = 24, PH = Math.round(PW * potAspect(w)), spots = potSpots(w);
-  // the Sample Manifold area under the vessel, the width of the page (OakBarn Brewery, 2026-12-03, his 6.14 picture: "Sample Manifold
-  // area"); the red dashed lines go down to it
-  const lw = PW + 2 * M, lh = PH + M + 24 + (w.base ? 34 : 0), OX = 170, W = OX + lw + OX, MT = lh + 40 + 14 * list.length, MH = 110, H = MT + MH;
+  const lw = PW + 2 * M, lh = PH + M + 24 + (w.base ? 34 : 0), OX = 150, TW = 300, W = OX + lw + TW;
+  const VW = 93, VH = 75, VP = Math.round(VW * (1 - VCROP_PIPE)), VT = lh + 60, MY = VT + VH + 50, H = MY + 40;      // the sample valves' row, the manifold pipe under them
   const wrap = h('div', { class: 'valveConnPic', style: `position:relative;width:${W}px;height:${H}px` });
   look.style.position = 'absolute'; look.style.top = '0'; look.style.left = OX + 'px'; wrap.append(look);
-  wrap.append(h('div', { class: 'valveConnMan', title: 'The Sample Manifold: where this vessel would connect', style: `left:0;top:${MT}px;width:${W}px;height:${MH}px` }, 'Sample Manifold area'));
+  wrap.append(h('div', { class: 'valveConnWords', style: `left:${OX + lw + 4}px;top:16px;width:${TW - 12}px` }, ...SAMPLE_MANIFOLD_WORDS.map(t => h('div', {}, t))));
   const S = (t, at) => `<${t} ${Object.entries(at).map(([k, x]) => `${k}="${x}"`).join(' ')}/>`;
-  let svg = '', lane = 0;
+  const pipe = pts => S('polyline', { points: pts.map(p => p.join(',')).join(' '), fill: 'none', stroke: '#5f666d', 'stroke-width': 12, 'stroke-linejoin': 'round' })
+    + S('polyline', { points: pts.map(p => p.join(',')).join(' '), fill: 'none', stroke: '#8a8f96', 'stroke-width': 8, 'stroke-linejoin': 'round' });
+  const band = (x, y, vert) => vert ? S('rect', { x: x - 8, y: y - 3, width: 16, height: 6, fill: '#9aa1a8', stroke: '#4a5056' }) : S('rect', { x: x - 3, y: y - 8, width: 6, height: 16, fill: '#9aa1a8', stroke: '#4a5056' });
+  const qd = (x, y) => S('rect', { x: x - 7, y: y - 5, width: 14, height: 10, rx: 2, fill: '#c9a227', stroke: '#7a5f10' });
+  let svg = '';
+  const cols = [];
   for (const [field, v, conn] of list) {
     const p = spots.find(s => s.part === (field === 'steam' ? 'steamSlayer' : field)); if (!p) continue;
     // None: the liquid pours out of the opening onto the floor (his 6.14 picture); an End Cap or Leave as Open IP: nothing goes to the Manifold
@@ -9787,27 +9793,36 @@ function valveConnPic(w, list, PW = 170) {
       for (const [dx, len, wd] of [[-5, 34, 3], [0, 44, 4], [5, 30, 3]]) svg += S('path', { d: `M${x} ${y} q${out * 10 + dx} 6 ${out * 12 + dx * 1.6} ${len}`, fill: 'none', stroke: '#4fa3e0', 'stroke-width': wd, 'stroke-linecap': 'round', opacity: 0.85 });
       for (const [dx, dy] of [[-6, 52], [3, 58], [9, 50]]) svg += S('ellipse', { cx: x + out * 12 + dx, cy: y + dy, rx: 2.2, ry: 3, fill: '#4fa3e0' });
       continue; }
-    if (!v || v === 'none' || v === 'endcap' || conn === 'open') continue;
-    const x = OX + M + p.x * PW, y = 12 + p.y * PH, open = false, vert = /Elbow|^elbow/.test(v), out = p.x < 0.35 ? -1 : 1;
+    if (!v || v === 'none' || v === 'endcap' || !['hose', 'pipe', 'qd'].includes(conn)) continue;
+    const x = OX + M + p.x * PW, y = 12 + p.y * PH, vert = /Elbow|^elbow/.test(v), out = p.x < 0.5 ? -1 : 1;
     // the Sparge Return's Inlet Shutoff is drawn out from the wall (potLook): the connection starts past it
     const wall = OX + M + potWalls(w)[out > 0 ? 1 : 0] * PW;
     let ex = field === 'sparge' ? wall + out * 36 : x + out * 15, ey = y; if (vert) { ex = field === 'sparge' ? wall + out * 24 : x; ey = field === 'sparge' ? y + 7 + 17 + 36 : y + 15; }
-    const L = 40, x2 = vert ? ex : ex + out * L, y2 = vert ? ey + L : ey;
-    if (!open && conn === 'pipe') svg += S('line', { x1: ex, y1: ey, x2, y2, stroke: '#5f666d', 'stroke-width': 11 }) + S('line', { x1: ex, y1: ey, x2, y2, stroke: '#b9c0c6', 'stroke-width': 7 })
-      + (vert ? S('rect', { x: x2 - 8, y: y2 - 3, width: 16, height: 6, fill: '#8d959c', stroke: '#4a5056' }) : S('rect', { x: x2 - 3, y: y2 - 8, width: 6, height: 16, fill: '#8d959c', stroke: '#4a5056' }));
-    else if (!open && (conn === 'hose' || conn === 'qd')) {
-      const cx = vert ? ex + out * 16 : (ex + x2) / 2, cy = vert ? (ey + y2) / 2 : ey + 16;
-      for (const [c, sw] of [['#aab1b7', 11], ['#22262a', 8]]) svg += S('path', { d: `M${ex} ${ey} Q${cx} ${cy} ${x2} ${y2}`, fill: 'none', stroke: c, 'stroke-width': sw, 'stroke-linecap': 'round' });      // a light edge, seen on a dark Look too
-      if (conn === 'qd') svg += vert ? S('rect', { x: x2 - 7, y: y2 - 2, width: 14, height: 10, rx: 2, fill: '#c9a227', stroke: '#7a5f10' }) : S('rect', { x: out > 0 ? x2 - 2 : x2 - 8, y: y2 - 7, width: 10, height: 14, rx: 2, fill: '#c9a227', stroke: '#7a5f10' });
-    }
-    const piped = !open && conn && conn !== 'open', sx = piped ? x2 + (vert ? 0 : out * (conn === 'qd' ? 8 : 3)) : ex, sy = piped ? y2 + (vert ? (conn === 'qd' ? 8 : 3) : 0) : ey;
-    // the red dashed line down to the Sample Manifold area: straight down (an Elbow), or out past the vessel, then down
-    const lx = vert ? sx : out < 0 ? Math.min(sx - 14, OX + M - 20) - 14 * lane : Math.max(sx + 14, OX + M + PW + 20) + 14 * lane; lane++;
-    const pts = vert ? `${sx},${sy} ${sx},${MT}` : `${sx},${sy} ${lx},${sy} ${lx},${MT}`, tx = vert ? sx : lx;
-    svg += S('polyline', { points: pts, fill: 'none', stroke: '#d32f2f', 'stroke-width': 2.5, 'stroke-dasharray': '7 5' }) + S('circle', { cx: tx, cy: MT, r: 5, fill: 'none', stroke: '#d32f2f', 'stroke-width': 2 });
+    // its sample valve: under an Elbow's end, else out past the vessel's side
+    cols.push({ ex, ey, vert, out, conn, cx: vert ? ex : out < 0 ? Math.min(ex - 30, OX + M - 30) : Math.max(ex + 30, OX + M + PW + 30) });
+  }
+  // the Sample Manifold always shows two valves at least (OakBarn Brewery, 2026-12-04, his 6.14 picture with no Tangential Inlet): one
+  // with nothing joined stays there, unconnected, to the left
+  while (cols.length < 2) { const x0 = cols.length ? Math.min(...cols.map(c => c.cx)) - VW - 40 : OX + M + PW / 2; cols.push({ cx: Math.max(VP + 4, x0), spare: true }); }
+  // the sample valves stay a valve's width apart, left to right
+  cols.sort((a, b) => a.cx - b.cx); for (let i = 1; i < cols.length; i++) cols[i].cx = Math.max(cols[i].cx, cols[i - 1].cx + VW + 20);
+  for (const c of cols) {
+    const top = VT;
+    if (c.conn === 'pipe') svg += c.vert && c.cx === c.ex ? pipe([[c.ex, c.ey], [c.cx, top]]) : c.vert ? pipe([[c.ex, c.ey], [c.ex, c.ey + 20], [c.cx, c.ey + 20], [c.cx, top]]) : pipe([[c.ex, c.ey], [c.cx, c.ey], [c.cx, top]]);
+    else if (c.conn) { const d = c.vert ? `M${c.ex} ${c.ey} C${c.ex} ${c.ey + 60} ${c.cx} ${top - 60} ${c.cx} ${top}` : `M${c.ex} ${c.ey} C${c.ex + c.out * 50} ${c.ey} ${c.cx} ${top - 60} ${c.cx} ${top}`;
+      for (const [k, sw] of [['#6d747a', 10], ['#fafafa', 7]]) svg += S('path', { d, fill: 'none', stroke: k, 'stroke-width': sw, 'stroke-linecap': 'round' });
+      if (c.conn === 'qd') svg += qd(c.ex + (c.vert ? 0 : c.out * 4), c.ey + (c.vert ? 4 : 0)) + qd(c.cx, top - 5); }
+    svg += band(c.cx, top, true) + pipe([[c.cx, top + VH], [c.cx, MY]]) + band(c.cx, top + VH, true);
+  }
+  if (cols.length) {      // the manifold pipe: an elbow on the first, a tee on each of the others, out to a tee going down
+    const x0 = cols[0].cx, x1 = cols[cols.length - 1].cx + 70;
+    svg += pipe([[x0, MY], [x1, MY]]) + pipe([[x1 - 30, MY], [x1 - 30, MY + 28]]) + band(x1, MY, false) + band(x1 - 30, MY + 28, true);
+    for (const c of cols.slice(1)) svg += band(c.cx, MY - 10, true);
   }
   const ov = h('div', { class: 'valveConnLine', 'aria-hidden': 'true' }); ov.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${svg}</svg>`;
   wrap.append(ov);
+  // the sample Motorized valves, full size (93 x 75, as on a Tab, Rule 5.29), over their pipes, the picture cut to the valve band
+  for (const c of cols) wrap.append(h('div', { class: 'valveConnValve', title: 'A sample Motorized valve on the manifold', style: `left:${c.cx - VP}px;top:${VT}px;width:${VW}px;height:${VH}px;background-image:url("${media('Images/Skynet/Valves/Motorized_TC15_Ball_Valve_Vertical.svg')}")` }));
   return wrap;
 }
 function potLook(w, mode, PW = 240) {
@@ -17919,8 +17934,8 @@ async function setupInterview({ first = false } = {}) {
           // page's, like a clone: the last one set is the choice ("Change here change every where like a clone")
           const v = q.vessel, rows = valveRowsOf(a, v);
           // his 6.14 picture (OakBarn Brewery, 2026-12-03): short names, the Outlet and Tangential on the left, the Sparge and Steam on the
-          // right; the red None warning up by the heading; the vessel with the liquid pouring out of an opening set to None, over the
-          // Sample Manifold area
+          // right; the red None warning up by the heading; the vessel with the liquid pouring out of an opening set to None, and a Sample
+          // Manifold drawn in under it (2026-12-04)
           const row = r => {
             const cur = rowValveOf(a, r), needs = r.on && cur && cur !== 'none';
             const sel = h('select', { class: 'valveSel', ...(r.on ? {} : { disabled: true }), title: r.on ? `The Manual Valve on the ${r.words}` : `This vessel has no ${r.words}. Add it on the vessel's box, in the Brewery step.`,
@@ -17934,7 +17949,9 @@ async function setupInterview({ first = false } = {}) {
               h('option', { value: '' }, 'Choose'), ...VALVE_CONNS.map(([k, t]) => h('option', { value: k, ...(a[r.conn] === k ? { selected: true } : {}) }, t)))) : h('span');
             return h('div', { class: 'valveRow' + (r.on ? '' : ' off') }, h('b', { title: r.words }, r.key), sel, conn); };
           body.append(h('div', { class: 'valveCols' }, h('div', { class: 'valveRows' }, ...rows.filter(r => ['Outlet', 'Tangential'].includes(r.key)).map(row)),
-            h('div', { class: 'valveRows' }, ...rows.filter(r => !['Outlet', 'Tangential'].includes(r.key)).map(row))));
+            // the Sparge Return and Steam Slayer rows only when the vessel has them; Outlet and Tangential always, ⛔ when it has none
+            // (OakBarn Brewery, 2026-12-04, his 6.14 pictures with no Tangential Inlet)
+            h('div', { class: 'valveRows' }, ...rows.filter(r => !['Outlet', 'Tangential'].includes(r.key) && r.on).map(row))));
           // None: the red warning (his words), one for all the places set to None, up by the heading
           const none = valvesNone(a, v);
           if (none.length) body.querySelector('.setupHead2')?.after(h('div', { class: 'valveNoneWarn valveNoneTop', role: 'alert' }, VALVE_NONE_WARN(none.map(r => r.words).join(' and '))));
