@@ -1231,6 +1231,10 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(src, /joined\.id === '_manifold' \? groupAsks\('Manifold', 'pumpTotal', 'p', 'pump'\)/, 'each pump once, grouped as the vessels');
   assert.match(src, /const bd = \{ \.\.\.\(S\.config\.brewDefaults \|\| \{\}\), pumpModel: k, pumpType: ty \}/, 'the Default Pump is Default settings\' Pump');
   assert.equal(m.pumpTypeOfModel(m.pumpModelsOf('sump')[0][1]), 'sump');
+  // never (not set): Skynet's own Default Pump until one is picked (Rule 18.40, OakBarn Brewery, 2026-12-04, his 5.2 picture)
+  assert.equal(m.defaultPumpOf({}), m.DEFAULT_PUMP_MODEL); assert.equal(m.defaultPumpOf({ pumpModel: 'Pump_Sump_Red' }), 'Pump_Sump_Red');
+  assert.equal(m.SETUP_QUESTIONS.find(q => q.id === 'p1Model').start({ defaults: {} }), m.DEFAULT_PUMP_MODEL, 'a new pump starts on the Default Pump');
+  assert.doesNotMatch(app, /\['pumpModel', 'Pump', 'sel', \[\['', '\(not set\)'\]/, 'Default settings has no (not set) Pump');
   console.log('setup interview: 5.1 Default Pump and look ok'); }
 // the Voice Command same as Label Tick Box at the right end of its line, its words close beside it, in every dialog (OakBarn Brewery, 2026-12-03, his 5.3 picture)
 { const css = (await import('node:fs')).readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');

@@ -742,6 +742,11 @@ export const hasCover = k => !SUMP_MODELS.some(([, m]) => m === k);
 export const pumpTypeOfModel = k => PUMP_TYPES.map(([t]) => t).find(t => pumpModelsOf(t).some(([, m]) => m === k)) || 'onoff';
 export const ivPumpModel = (a, n) => { const ms = pumpModelsOf(pumpTypeOf(a, n)); return ms.some(([, m]) => m === a?.[`p${n}Model`]) ? a[`p${n}Model`] : ms[0][1]; };
 export const ALL_PUMP_MODELS = [...PUMP_MODELS, ...SUMP_MODELS, ...PWM_MODELS.filter(([, k]) => !PUMP_MODELS.some(([, m]) => m === k)), ...ANALOG_MODELS];
+// there is always a Default Pump, never "(not set)" (OakBarn Brewery, 2026-11-16, Rule 18.40: "We need to create a Default Pump"; 2026-12-04, his 5.2
+// picture: "I repeat myself. This was already requested!"): Default settings' Pump, else Skynet's own, the Blichmann Riptide (the Default
+// Pump Profile's picture)
+export const DEFAULT_PUMP_MODEL = 'Pump_Riptide_SS_Center_Inlet';
+export const defaultPumpOf = d => ALL_PUMP_MODELS.some(([, k]) => k === d?.pumpModel) ? d.pumpModel : DEFAULT_PUMP_MODEL;
 for (const [, k] of ALL_PUMP_MODELS) PUMP_PICS[k] = pumpModelPic(k);
 export const pumpWordsOf = (a, n) => ALL_PUMP_MODELS.find(([, m]) => m === ivPumpModel(a, n))?.[0] || '';
 // what the pump's box keeps (the rest is set on the Interface step)
@@ -762,7 +767,7 @@ export const PUMP_ROWS = PUMP_NUMS.flatMap(n => { const when = { pumpTotal: pump
     { id: `p${n}Model`, step: 'Manifold', kind: 'potpick', pics: PUMP_PICS, save: 'defaults', ifSet: true, when, head,
       ask: `Choose the pump that matches Pump ${n}:`, why: 'Click the picture of your pump, then Next ▶.',
       choices: (ctx, a) => pumpModelsOf(pumpTypeOf(a, n)).map(([t, k]) => [k, t]), start: ctx => ALL_PUMP_MODELS.some(([, k]) => k === ctx.defaults?.[`p${n}Model`]) ? ctx.defaults[`p${n}Model`]
-        : ctx.defaults?.[`p${n}Type`] && ctx.defaults[`p${n}Type`] !== ctx.defaults?.pumpType ? '' : ALL_PUMP_MODELS.some(([, k]) => k === ctx.defaults?.pumpModel) ? ctx.defaults.pumpModel : '' },      // or Default settings' Pump
+        : ctx.defaults?.[`p${n}Type`] && ctx.defaults[`p${n}Type`] !== ctx.defaults?.pumpType ? '' : defaultPumpOf(ctx.defaults) },      // or the Default Pump (Default settings' Pump, never not set)
     // the pump's own box, laid out as Add Pump on the Build Tab (OakBarn Brewery, 2026-11-30, his picture: "This one becomes more like the
     // existing Build Tab One"): its Cover, Toggle, Overlay, Orientation, Hose or Pipe, Fittings ... are set here; the Interface, Port, Tab,
     // Name, X, Y, Width and Height show ⛔, set once its Interface is set up (⚙ Set on the Interface step)
