@@ -217,5 +217,27 @@ for (const n of ['Tap Water to HLT', 'Tap Water to Mash tun', 'Tap Water to Boil
   assert.ok(moved.includes(n), `SPG_Calibrate moved ${n} (${moved})`);
 assert.ok(moved.indexOf('Tap Water to Boil kettle') < moved.indexOf('HLT to Boil kettle'), 'tap water first, then vessel to vessel');
 for (const n of ['Tap Water to HLT', 'HLT to Mash tun', 'Mash tun to Boil kettle']) assert.ok(row(n).regular.rate > 0, `${n} has a rate now`);
+// 6) the Water Tab fill buttons (OakBarn Brewery, 2026-12-04: "This same Transfer Process became part of the Water Tab"): asked how
+// much in the Units, then the same transfer. 10 gal with US fills by the "Tap Water to HLT" rate and becomes its Measured Volume.
+{
+  const fillText = fs.readFileSync(path.join(SAMPLES, 'three-vessel-one-pump', 'processes', 'Manifold_Fill_HLT.txt'), 'utf8');
+  assert.deepEqual(eng.check(fillText).errors, [], 'Manifold_Fill_HLT has no errors');
+  assert.ok(store.get('gblV_Fill_Volume'), 'the sample has the gGlobal gblV_Fill_Volume');
+  assert.ok(store.config.elements.some(e => e.type === 'processWidget' && e.process === 'Manifold_Fill_HLT' && e.workspace === 'Water'), 'Fill Hot liquor tank is on the Water Tab');
+  eng.write('Manifold_Fill_HLT', fillText);
+  const asked = [];
+  const ans = setInterval(() => { for (const v of eng.valveAsks.values()) if (!v.done && v.process === 'Manifold_Fill_HLT') {
+    if (v.widget || v.confirm) { try { eng.confirmValve(v.name); } catch { store.setProp(v.name, 'state', v.open, 'ui'); } continue; }
+    asked.push(v.label);
+    if (v.input && !v.input.keep && v.input.name === 'gblV_Fill_Volume') { store.setProp('gblV_Fill_Volume', 'value', 10, 'ui'); v.done = true; continue; }
+    if (v.input?.keep) v.answer = Number(v.input.value); if (v.choices) v.answer = v.choices[0][1]; v.done = true; } }, 20);
+  clock.setSpeed(1000);
+  eng.start('Manifold_Fill_HLT', 'user');
+  const fillEnd = await until(() => eng.list().find(x => x.name === 'Manifold_Fill_HLT')?.state !== 'running', 60000);
+  clearInterval(ans); clock.setSpeed(1);
+  assert.ok(fillEnd, 'Manifold_Fill_HLT ends');
+  assert.ok(asked.some(t => /How much water into the Hot liquor tank\? Type it in (gal|L)/.test(t)), `asked how much (${asked})`);
+  assert.ok(asked.some(t => /^Tap Water to HLT/.test(t)), `the transfer ran (${asked})`);
+}
 console.log('transfers.test.js: ok');
 process.exit(0);

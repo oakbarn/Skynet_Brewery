@@ -82,3 +82,13 @@ de ce Tab.
 
 Deux autres sont en lecture seule, aussi en litres : `HLT_Vessel.capacity` est son **Stated Vol** (le volume vendu), et
 `HLT_Vessel.calcMax` est son **Calc Vol**, calculé d'après son Diamètre et sa Hauteur (le plus qu'elle peut contenir, pour le nettoyage).
+
+## Régler les débits et remplir depuis le Tab Water {#setting-up-the-rates}
+
+Le Process **SPG_Calibrate** (dans l'exemple 3 Vessel 1 Pump) règle chaque débit dans l'ordre : d'abord **Tap Water dans chaque cuve**,
+puis **chaque cuve vers les autres**. Il vous demande d'abord de vider les cuves, remplit chacune à la moitié de son Stated Vol, et
+déplace tout ce qu'une cuve contient vers la suivante. Chaque chemin sans débit commence par le First fill ; vous tapez le Measured Volume après chacun.
+
+Le **Tab Water** a un bouton **Fill** pour chaque cuve (**Fill Hot liquor tank**, **Fill Mash tun**, **Fill Boil kettle**). Il demande
+combien d'eau, dans vos Unités, puis lance le même transfert depuis Tap Water : les volumes sont confirmés, le débit est minuté par son
+débit enregistré, et le Measured Volume est demandé après. La quantité tapée est gardée dans `gblV_Fill_Volume`.

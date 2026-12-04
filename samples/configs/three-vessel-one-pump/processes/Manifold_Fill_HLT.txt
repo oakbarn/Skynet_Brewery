@@ -1,0 +1,14 @@
+//Manifold_Fill_HLT
+// Use at YOUR own Risk! Follow Your Own Safety Guidelines. You are Responsible.
+//MIT License Granted for all Scripts and Configurations
+//Copyright © OakBarn Brewery 2026
+//The "Fill Hot liquor tank" button on the Water Tab (OakBarn Brewery, 2026-12-04: "This same Transfer Process became part of the Water Tab").
+//It asks how much, in your Units, then fills the Hot liquor tank by time with the Transfer Profile row "Tap Water to HLT" (Rule 16.15):
+//the volumes are confirmed, the manifold is set, the flow is timed by its SPG, and the Measured Volume is asked after.
+new value vVFill = 0
+ask "How much water into the Hot liquor tank? Type it in " + skn_rcp_Volume_Units + ", then press Done." gblV_Fill_Volume
+vVFill = gblV_Fill_Volume
+if skn_rcp_Volume_Units == "gal"
+	vVFill = gblV_Fill_Volume * skn_const_L_p_Gal
+endif
+transfer "Tap Water to HLT", vVFill
