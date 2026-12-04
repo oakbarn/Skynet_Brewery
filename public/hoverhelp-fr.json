@@ -1,4 +1,9 @@
 {
+  "Open Edit layout: the Build comes back on its 🔨 Build Tab": "Ouvrir Edit layout : le Build revient sur son 🔨 Build Tab",
+  "Ticked: Skynet turns it on and off from a Port (a relay or SSR, or a gas valve and igniter). Unticked: a Manual control on the Tab; you turn it on and off by hand and press Done.": "Coché : Skynet l'allume et l'éteint depuis un Port (un relais ou SSR, ou une vanne de gaz et un allumeur). Décoché : une commande Manuelle sur le Tab ; vous l'allumez et l'éteignez à la main et appuyez sur Done.",
+  "Ticked: Skynet turns the cooling on and off from a Port, from the fermentor's probe. Unticked: a Manual control on the Tab; you turn it on and off by hand and press Done.": "Coché : Skynet allume et éteint le refroidissement depuis un Port, selon la sonde du fermenteur. Décoché : une commande Manuelle sur le Tab ; vous l'allumez et l'éteignez à la main et appuyez sur Done.",
+  "{0}: Skynet Control": "{0} : Skynet Control",
+  "{0}: Manual Control": "{0} : commande Manuelle",
   "The kind of igniter that lights the burner, as picked for the vessel.": "Le type d'allumeur qui allume le brûleur, comme choisi pour la cuve.",
   "Connection to Manifold": "Connexion au Manifold",
  "{0}: Elbow": "{0} : coude",
@@ -2117,7 +2122,7 @@
  "From the top of the vessel down to what stays in it.": "Du haut de la cuve jusqu’à ce qui reste dedans.",
  "From the top of the vessel down to the top of the element. Safe Element beside it is the least liquid that covers the element.": "Du haut de la cuve jusqu’au haut de la résistance. Safe Element à côté est le moins de liquide qui couvre la résistance.",
  "The Pump Type a new pump starts with. Skynet runs it from a Port, or you switch it by hand (Manual).": "Le Pump Type avec lequel une nouvelle pompe commence. Skynet la commande depuis un Port, ou vous la mettez en marche à la main (Manual).",
- "The pump a new pump starts with. The list shows the pumps of the Pump Type.": "La pompe avec laquelle une nouvelle pompe commence. La liste montre les pompes du Pump Type.",
+ "The pump a new pump starts with (the Default Pump, always set). The list shows the pumps of the Pump Type.": "La pompe avec laquelle une nouvelle pompe commence (la Default Pump, toujours choisie). La liste montre les pompes du Pump Type.",
  "What this vessel is used for, in your words. Only for Other.": "À quoi sert cette cuve, avec vos mots. Seulement pour Other.",
  "What this vessel is used for, in your words": "À quoi sert cette cuve, avec vos mots",
  "{0}⟪layout:⟫": "{0}⟪layout:⟫",

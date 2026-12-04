@@ -333,7 +333,8 @@ export function vesselRows(n) {
   return [
     { id: v + 'Heat', lbl: v + 'Label', noSkipLine: true, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head: of,
       ask: `How is Vessel ${n} heated?`, why: 'Tick the one that heats this vessel.', choices: MULTI_HEATS, place: { tick: 'element', parts: v + 'Parts', part: 'element' }, start: ctx => ok(MULTI_HEATS, D(ctx, 'Heat')),
-      sky: { tick: 'aio', key: v + 'Skynet', use: v + 'Use', start: true, tip: 'Ticked: Skynet runs this All in One through its own app connection (API), like a BrewZilla Gen 4.1. Unticked: you run it by hand.' } },
+      sky: { ticks: [...MULTI_HEATS.map(([k]) => k).filter(k => k !== 'noheat')], key: v + 'Skynet', use: v + 'Use', start: k => k === 'aio' ? true : HEAT_SKY_START[k],
+        tip: k => k === 'aio' ? 'Ticked: Skynet runs this All in One through its own app connection (API), like a BrewZilla Gen 4.1. Unticked: you run it by hand.' : HEAT_SKY_TIP } },
     // must be answered before the interview is finished, but Skip and Next go on (OakBarn Brewery, 2026-12-02, his 4.3 picture: "Must Pick
     // One but can skip or next but cannot finish interview until done"); no Skip line; Other shows its box under it, never blank
     { id: v + 'Use', step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head: of, mustEnd: true, noSkipLine: true, nextBlank: true,
@@ -614,6 +615,26 @@ export const PELTIER_DB_POP = { title: 'Peltier run by Skynet: the wiring it nee
 // how it is cooled ("Glycol can be Coil or Jacket")
 // a Peltier's Skynet Control? starts unticked: almost always external (OakBarn Brewery, 2026-11-30: "Almost always external")
 export const PELTIER_SKYNET_START = false;
+// Skynet Control? under every heat source and every way of cooling (OakBarn Brewery, 2026-12-04, his 4.2 picture: "need Options for Skynet
+// Control. Unchecked becomes manual widget with confirmation"; his 4.25 picture: "All get this extra Check Box"; "Blue Pop-up Good but also
+// one for Manual Control. All get the Blue Pop-up with Acknowledgement for Skynet or Manual"). One tick per vessel (v<n>Skynet) or fermentor
+// (f<n>Skynet), shown under the one ticked; changing the heat or cooling puts it back to that one's start.
+// ticked: Skynet runs it from a Port (a heater on a relay or SSR, a gas valve and igniter ...); unticked: a Manual Widget with a confirmation.
+export const HEAT_SKY_START = { element: true, gasburner: true, electricstove: false, gasstove: false, hotplate: false, turkeyfryer: false, bottom: true };
+export const COOL_SKY_START = { chamber: true, glycolcoil: true, glycoljacket: true };
+export const skyTicksOf = q => q?.sky ? (q.sky.ticks || [q.sky.tick]) : [];
+export const skyStartOf = (q, tick) => typeof q?.sky?.start === 'function' ? q.sky.start(tick) : q?.sky?.start;
+export const skyTipOf = (q, tick) => typeof q?.sky?.tip === 'function' ? q.sky.tip(tick) : q?.sky?.tip;
+// Skynet Control? of a vessel or fermentor as answered (or its start)
+export const skyOn = (a, key, tick, start) => a?.[key] ?? start ?? true;
+export const heatSkyOn = (a, v, heat) => skyOn(a, v + 'Skynet', heat, HEAT_SKY_START[heat]);
+export const coolSkyOn = (a, f, cool) => skyOn(a, f + 'Skynet', cool, COOL_SKY_START[cool]);
+const HEAT_SKY_TIP = 'Ticked: Skynet turns it on and off from a Port (a relay or SSR, or a gas valve and igniter). Unticked: a Manual control on the Tab; you turn it on and off by hand and press Done.';
+const COOL_SKY_TIP = 'Ticked: Skynet turns the cooling on and off from a Port, from the fermentor\'s probe. Unticked: a Manual control on the Tab; you turn it on and off by hand and press Done.';
+// the blue pop-up each time the tick is changed, with ✔ Acknowledge: what Skynet runs, or what is now yours to run
+export const skyPop = (what, on) => on
+  ? { title: `${what}: Skynet Control`, lines: [`Skynet turns the ${what} on and off from a Port on your Interface.`, 'You pick its Interface and Port on the Interface step (⚙ Set).'] }
+  : { title: `${what}: Manual Control`, lines: [`The ${what} is a Manual control on the Tab. You turn it on and off by hand.`, 'When a Process needs it, a pop-up asks you to set it, and waits for your Done. Skynet can not watch it for you.'] };
 export const PELTIER_SKY_TIP = 'Ticked: Skynet heats and cools it from two Ports, Peltier Cool and Peltier Heat, with a Deadband on the fermentor\'s probe. Unticked: you turn it on by hand, and you must watch it yourself; Skynet cannot.';
 export const FERMENTOR_COOLS = [['none', 'Not Cooled'], ['chamber', 'Fermentation Chamber'], ['peltier', 'Peltier'], ['icebath', 'Manual Ice Bath'],
   ['glycolcoil', 'Glycol Coil'], ['glycoljacket', 'Glycol Jacket']];
@@ -687,7 +708,7 @@ export const FERMENTOR_ROWS = Array.from({ length: FERMENTORS_MAX }, (_, i) => {
       // Skynet Control? under Peltier only (OakBarn Brewery, 2026-12-03, his 4.25 picture: "If Peltier is selected, the Skynet Control Check
       // Box is displayed. A Peltier under Skynet control gets two Pin/Ports for DeadBand Control. Skynet Control unchecked becomes manual to
       // turn on with acknowledgement and message to Monitor as Skynet cannot"): ticked = External Control not ticked on its Add box
-      sky: { tick: 'peltier', key: `f${n}Skynet`, start: PELTIER_SKYNET_START, tip: PELTIER_SKY_TIP },
+      sky: { ticks: ['chamber', 'peltier', 'glycolcoil', 'glycoljacket'], key: `f${n}Skynet`, start: k => k === 'peltier' ? PELTIER_SKYNET_START : COOL_SKY_START[k], tip: k => k === 'peltier' ? PELTIER_SKY_TIP : COOL_SKY_TIP },
       start: ctx => FERMENTOR_COOLS.some(([k]) => k === ctx.defaults?.[coolId]) ? ctx.defaults[coolId] : '' }]; }).flat();
 // ---- the Manifold Interview (OakBarn Brewery, 2026-11-29: "Starting with Pumps the start of a Manifold Interview and then the others
 // can be added as they progress"; "Pumps by number the type and covers"; "We need to make them just as the Build Tab"): how many pumps,
@@ -1056,6 +1077,8 @@ export const GAS_VALVE_TYPES = [['solenoid', 'Gas Solenoid Valve (Normally Close
 // what opens it, as on its label
 export const GAS_VALVE_POWER = [['12vdc', '12V DC'], ['24vdc', '24V DC'], ['24vac', '24V AC'], ['120vac', '120V AC'], ['mv', 'Millivolt (thermopile)']];
 // what each Device is: kind (element, probe, valve, relay) and its words
+// heats Skynet can run once ticked: plugged in through a relay or SSR, or gas through a gas valve and an igniter
+export const PLUG_HEATS = ['electricstove', 'hotplate'], GAS_HEATS = ['gasstove', 'turkeyfryer'];
 export const PORT_DEVS = { pump: ['pump', 'Pump'], element: ['element', 'Heating Element'], element2: ['element', 'Additional Heating Element'], probe: ['probe', 'Temperature Probe'],
   burner: ['valve', 'Gas Burner Valve'], igniter: ['relay', 'Igniter'], chamber: ['relay', 'Fermentation Chamber Cooling'], peltier: ['relay', 'Peltier'], peltierHeat: ['relay', 'Peltier Heat'],
   glycol: ['valve', 'Glycol Valve'] };
@@ -1074,6 +1097,7 @@ export function portNeeds(a, t) {
     const c = a?.[`f${n}Cool`]; if (!coolsFor(a?.[`f${n}Type`]).some(([k]) => k === c)) return out;
     // a Peltier saved with External Control not ticked heats and cools: Peltier Cool and Peltier Heat, two Ports
     if (c === 'peltier' && a?.devicePorts?.[`f${n}_peltier`] && !a.devicePorts[`f${n}_peltier`].external) out.push(['peltier', 'relay', 'Peltier Cool'], ['peltierHeat', ...PORT_DEVS.peltierHeat]);
+    else if (c !== 'peltier' && !coolSkyOn(a, `f${n}`, c)) { /* Manual: a Manual control on the Tab, no Port (2026-12-04) */ }
     else if (c === 'chamber' || c === 'peltier') put(c); else if (c === 'glycolcoil' || c === 'glycoljacket') put('glycol'); else return out;
     put('probe'); return out;
   }
@@ -1081,9 +1105,12 @@ export function portNeeds(a, t) {
   if (one ? count !== 1 : !(count >= 2 && count >= n)) return out;
   const heat = a?.[one ? 'vesselHeat' : `v${n}Heat`], parts = a?.[one ? 'vesselParts' : `v${n}Parts`] || {}, adds = ONE_VESSEL_HEATS[heat]?.adds || [];
   if (heat === 'aio') return out;      // an All in One among several: run through its own app, no Port
-  if (adds.includes('element')) put('element');
-  if (adds.includes('burner')) { put('burner'); put('igniter'); }
-  if (parts.element2) put('element2');
+  // Skynet Control? (2026-12-04): ticked, its heat gets Ports (a stove top or hot plate on a relay or SSR; a gas stove or turkey fryer
+  // a gas valve and igniter); unticked, a Manual control on the Tab, no Port
+  const sky = heatSkyOn(a, one ? 'vessel' : `v${n}`, heat);
+  if (sky && (adds.includes('element') || PLUG_HEATS.includes(heat))) put('element');
+  if (sky && (adds.includes('burner') || GAS_HEATS.includes(heat))) { put('burner'); put('igniter'); }
+  if (sky && parts.element2) put('element2');
   if (adds.includes('probe') || parts.probe) put('probe');
   return out;
 }
@@ -1283,6 +1310,7 @@ export const SETUP_QUESTIONS = [
   // no "Skip keeps Skynet's answer" line under the heat Tick Boxes (OakBarn Brewery, 2026-11-30, his picture with it crossed out)
   { id: 'vesselHeat', lbl: 'vesselLabel', noSkipLine: true, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when: { vesselCount: '1' }, place: { tick: 'element', parts: 'vesselParts', part: 'element' },
     ask: 'How is the vessel heated?', why: 'Tick the one that heats your vessel.',
+    sky: { ticks: Object.keys(HEAT_SKY_START), key: 'vesselSkynet', start: k => HEAT_SKY_START[k], tip: () => HEAT_SKY_TIP },
     tickRow: 5, choices: VESSEL_HEATS, start: ctx => VESSEL_HEATS.some(([k]) => k === ctx.defaults?.vesselHeat) ? ctx.defaults.vesselHeat : '' },
   // one All in One: pick its picture (a Vessel Template), or Build it from parts
   { id: 'vesselAio', step: 'Brewery', kind: 'potpick', pics: AIO_PICS, save: 'defaults', ifSet: true, when: { vesselCount: '1', vesselHeat: AIO_HEATS }, head: a => oneHeat(a).head,
@@ -1543,7 +1571,7 @@ export function startAnswers(ctx, list = SETUP_QUESTIONS) {
   for (const q of list) if (q.kind === 'valves') for (const r of valveRowsOf(a, q.vessel, ctx.defaults)) { a[r.id] = r.start; a[r.conn] = valveConnOf(ctx.defaults, r.id); }      // a vessel's Manual Valves (2026-12-03)
   for (const q of list) if (q.lbl) a[q.lbl] = String(ctx.defaults?.[q.lbl] ?? '');      // a vessel's Label (2026-11-30)
   for (const q of list) if (q.other) a[q.other.key] = String(ctx.defaults?.[q.other.key] ?? '');      // Other's own words (2026-12-02)
-  for (const q of list) if (q.sky) a[q.sky.key] = q.sky.start ? ctx.defaults?.[q.sky.key] !== false : ctx.defaults?.[q.sky.key] === true;      // Skynet Control?: its start unless saved the other way
+  for (const q of list) if (q.sky) { const st = a[q.id] ? !!skyStartOf(q, a[q.id]) : true; a[q.sky.key] = st ? ctx.defaults?.[q.sky.key] !== false : ctx.defaults?.[q.sky.key] === true; }      // Skynet Control?: the start of the one ticked unless saved the other way
   if (ctx.defaults?.defProbeType) a.defProbeType = ctx.defaults.defProbeType;      // Default settings' Probe Type: a new vessel's probe starts on it
   for (const q of list) if (q.vol) { const l = ctx.defaults?.[q.vol + 'L']; a[q.vol + 'L'] = l ?? null; a[q.vol] = volShown(l, a.units); }      // a size beside the Tick Boxes
   return a;
@@ -1667,7 +1695,7 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
     if (q.conn) { const c = a[q.id + 'Conn']; if (VALVE_CONNS.some(([x]) => x === c)) brewDefaults[q.id + 'Conn'] = c; else delete brewDefaults[q.id + 'Conn'] }      // how a Manual Valve is connected
     if (q.lbl) { const t = String(a[q.lbl] ?? '').trim(); if (t) brewDefaults[q.lbl] = t; else delete brewDefaults[q.lbl]; }
     // an All in One: Used for is All in One (its other pages are not asked); Skynet Control? saved only when unticked (as on Default settings)
-    if (q.sky) { if (a[q.id] === q.sky.tick) { if (q.sky.use) brewDefaults[q.sky.use] = 'aio'; if (!!a[q.sky.key] !== q.sky.start) brewDefaults[q.sky.key] = !!a[q.sky.key]; else delete brewDefaults[q.sky.key]; } else delete brewDefaults[q.sky.key]; }
+    if (q.sky) { const t = a[q.id]; if (skyTicksOf(q).some(x => String(x) === String(t))) { if (q.sky.use && t === 'aio') brewDefaults[q.sky.use] = 'aio'; const on = a[q.sky.key] ?? skyStartOf(q, t); if (!!on !== !!skyStartOf(q, t)) brewDefaults[q.sky.key] = !!on; else delete brewDefaults[q.sky.key]; } else delete brewDefaults[q.sky.key]; }
     if (q.other) { const t = String(a[q.other.key] ?? '').trim(); if (t && a[q.id] === q.other.tick) brewDefaults[q.other.key] = t; else delete brewDefaults[q.other.key]; }      // a vessel's Label
     if (q.vol) { const l = a[q.vol + 'L']; if (+l > 0) brewDefaults[q.vol + 'L'] = Math.round(+l * 1000) / 1000; else delete brewDefaults[q.vol + 'L']; }      // a size, in liters
     if (q.save === 'defaults') {

@@ -1215,15 +1215,34 @@ console.log('setup interview: size boxes and Click to proceed ok');
 { const m = await import('../public/setupinterview.js'), cf = await import('../public/confirm.js'), fs = await import('node:fs');
   const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), eng = fs.readFileSync(new URL('../lib/engine.js', import.meta.url), 'utf8');
   const q = m.SETUP_QUESTIONS.find(x => x.id === 'f1Cool');
-  assert.deepEqual([q.sky.tick, q.sky.key, q.sky.start], ['peltier', 'f1Skynet', m.PELTIER_SKYNET_START]);
+  assert.deepEqual([m.skyTicksOf(q).includes('peltier'), q.sky.key, m.skyStartOf(q, 'peltier')], [true, 'f1Skynet', m.PELTIER_SKYNET_START]);
   assert.equal(m.PELTIER_SKYNET_START, false, 'almost always external: unticked to start');
   assert.match(src, /external: !\(x\.k === 'peltier' && a\?\.\[x\.t \+ 'Skynet'\] === true\)/, 'its External Control starts the other way round');
   assert.match(src, /if \(e && x\.k === 'peltier'\) \{ a\[x\.t \+ 'Skynet'\] = !e\.external;/, 'and a change there changes it here');
   assert.match(src, /confirmation: true, \.\.\.\(x\.k === 'peltier' \? \{ byHandNote: MONITOR_NOTE \} : \{\}\)/, 'manual: Done, and the message to watch it');
   assert.match(cf.MONITOR_NOTE, /Skynet cannot run or watch it/);
   assert.match(eng, /\.\.\.\(el\.byHandNote \? \{ note: String\(el\.byHandNote\) \} : \{\}\)/);
-  assert.match(src, /title: q\.sky\.tip/);
+  assert.match(src, /title: skyTipOf\(q, on\)/);
   console.log('setup interview: Peltier Skynet Control ok'); }
+// Skynet Control? under every heat source and every way of cooling; unticked = a Manual control with a confirmation, no Port; each change
+// brings the blue pop-up for Skynet or Manual (OakBarn Brewery, 2026-12-04, his 4.2 and 4.25 pictures)
+{ const m = await import('../public/setupinterview.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  const hq = m.SETUP_QUESTIONS.find(x => x.id === 'v1Heat'), oq = m.SETUP_QUESTIONS.find(x => x.id === 'vesselHeat'), cq = m.SETUP_QUESTIONS.find(x => x.id === 'f1Cool');
+  assert.deepEqual(m.skyTicksOf(hq), ['electricstove', 'gasstove', 'hotplate', 'turkeyfryer', 'gasburner', 'element', 'aio'], 'every heat but None');
+  assert.ok(m.skyTicksOf(oq).includes('element') && !m.skyTicksOf(oq).includes('noheat'));
+  assert.deepEqual(m.skyTicksOf(cq), ['chamber', 'peltier', 'glycolcoil', 'glycoljacket'], 'every cooling but Not Cooled and the Ice Bath');
+  const two = x => ({ vesselCount: '2', v1Heat: 'element', ...x }), ks = a => m.portNeeds(a, 'v1').map(([k]) => k);
+  assert.deepEqual(ks(two({})), ['element', 'probe'], 'an element starts ticked: its Port');
+  assert.deepEqual(ks(two({ v1Skynet: false })), ['probe'], 'unticked: no Port for it');
+  assert.deepEqual(ks(two({ v1Heat: 'hotplate' })), [], 'a hot plate starts unticked');
+  assert.deepEqual(ks(two({ v1Heat: 'hotplate', v1Skynet: true })), ['element'], 'ticked: on a relay or SSR');
+  assert.deepEqual(ks(two({ v1Heat: 'turkeyfryer', v1Skynet: true })), ['burner', 'igniter'], 'a turkey fryer ticked: gas valve and igniter');
+  const f = x => m.portNeeds({ fermentorCount: '1', f1Type: 'conical', f1Cool: 'glycoljacket', ...x }, 'f1').map(([k]) => k);
+  if (m.coolsFor('conical').some(([k]) => k === 'glycoljacket')) { assert.ok(f({}).includes('glycol')); assert.ok(!f({ f1Skynet: false }).includes('glycol'), 'glycol unticked: no Port'); }
+  assert.match(m.skyPop('Hot Plate', false).title, /Manual Control/); assert.match(m.skyPop('Hot Plate', true).title, /Skynet Control/);
+  assert.match(src, /const pp = skyPop\(what, e\.target\.checked\); bluePopup\(pp\.title, pp\.lines\)/, 'the blue pop-up both ways');
+  assert.match(src, /if \(heat in HEAT_SKY_START && !heatSkyOn\(a, tg, heat\)\) manualCtl\(/, 'unticked heat: a Manual control on the Build Tab');
+  console.log('setup interview: Skynet Control under every heat and cooling ok'); }
 // 5.1: the same look as 4.1, and the Default Pump (OakBarn Brewery, 2026-12-03, his 5.1 picture: "repeat the look though out all the dialogs"; "set the Default Pump in Default settings")
 { const m = await import('../public/setupinterview.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   const q = m.SETUP_QUESTIONS.find(x => x.id === 'pumpTotal');
