@@ -339,6 +339,7 @@ credit here (Rule 9.12). The full list with sources is [docs/Media_Licenses.csv]
 
 - **Import program icon** (clinking beer mugs, `public/importer/importer-icon.svg`, `install/windows/importer.ico`): from
   Google Noto Emoji, Apache License 2.0, https://github.com/googlefonts/noto-emoji.
+- *Since 2026-12-04 the voice lines below are parked outside the Setups (Rule 9.12); the credits stay for when they come back.*
 - **Skynet voice lines** (`media/sounds/Skynet/Songs/Skynet_Voice_*.mp3`): Skynet's own words, spoken by the Kokoro text to speech
   model (Apache License 2.0, https://huggingface.co/hexgrad/Kokoro-82M), voice bm_george.
 - **Skynet voice lines, Alba** (`media/sounds/Skynet/Songs/Skynet_Voice_*_Alba.mp3`): Skynet's own words, spoken by the Piper text to

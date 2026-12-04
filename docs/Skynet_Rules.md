@@ -5158,6 +5158,13 @@ Every picture or sound that is not Skynet's own has a row in
 [Media_Licenses.csv](Media_Licenses.csv) with its source, license and what the license asks for. A questionable file is replaced by one OakBarn Brewery makes, or by a free one OakBarn Brewery approves.
 *2026-11-17 (OakBarn Brewery: "Every thing with a possible copywrite violation needs to be listed and changed to a Non copywrite version"):* the pictures that might be copyrighted (the Riptide-style Pump_<color>_Rip pictures, BurnerFlame, the Burner No Flame and BigMacRElement PNGs, brewery_main.png, the Help 180 Bob screenshot and Musketeers clip art, and the valve photos in Delete/) were taken out of the public repo and replaced by Skynet drawings; the list is in docs/Image_Library.md, Removed for copyright. They are still in the Git history. Every picture Skynet ships has a row in docs/Image_Library.md. AlarmBitter stays (OakBarn Brewery's own).
 Both programs (the Importer will have its own Windows Setup, Rule 15.4; it already copies imported pictures and sounds into User folders).
+*2026-12-04 (OakBarn Brewery: "WE need to keep the exe small"; "Keep the pictures for now and 3 sounds is fine but strip everything
+else"; "just moving all the sounds not transferred to a sand box"):* `media/sounds` now holds only the three fallback sounds
+(alarm_beep.wav, Alarm_Sound_Missing.mp3, Find_The_File_Connecting.mp3), so the Full Setup, the Update Setup, the panel zip and the
+Media zip carry only those. The other 23 Skynet sounds, voice lines and songs are parked in the private Sounds Sandbox
+(Skynet_Private `Sandbox/Sounds`) until OakBarn Brewery picks a short list for a fresh install; their rows stay in Media_Licenses.csv.
+The Fire Hose and Manifold warning Alarms of the 3 Vessel and Brewzilla 3 samples now use alarm_beep.wav; the Setup Interview's
+Brewery Construction Rap and the BruControl Import page's songs are simply silent until they come back. Pictures are not changed.
 **Exception** (OakBarn Brewery, 2026-11-10, "Keep the Beep", "Song and clip also with the brain"): the three fallback sounds,
 sounds/alarm_beep.wav, sounds/Skynet/Alarm_Sound_Missing.mp3 and sounds/Skynet/Find_The_File_Connecting.mp3, also stay in the
 panel zip and the Skynet Brewer Setup (in defaults/media, copied in only when missing), so an Alarm or Sound Player can always
@@ -8092,6 +8099,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    (the green circle).
 
 ## Change log
+- 2026-12-04: Rule 9.12 note (OakBarn Brewery: "Keep the pictures for now and 3 sounds is fine but strip everything else"): only the three fallback sounds stay in media/sounds, so every Setup and zip carries only those; the other 23 sounds are parked in the private Sounds Sandbox; the 3 Vessel and Brewzilla 3 sample warning Alarms use alarm_beep.wav. Both programs: the BruControl Import page's two songs are silent until they come back; nothing else changes there. (thread "Shrink Setup exe by removing sounds")
 
 - 2026-12-02: Rule 2.75 changed: the Setup Interview opens by itself each time an Admin opens Skynet until it is complete (✔ Finish), not only on a new installation. Help 248.
 - 2026-12-01: Rule 2.75 changed: the intro pages are numbered 1.1 to 1.6 and every question page by its step from 2 (Units 2.1, Brewer Type 3.1, Brewery 4.1 ...), shown as "Setup Interview Units: 2.1"; the button guide (1.2) has the ⛔ rows and a red arrow up to the buttons; 1.3 to 1.6 and Brewer Type in bigger text; the Ice Cream box can be tried (opens on Chocolate); Brewery 4.1 lists what it asks vessel by vessel; up to 8 Hot Side vessels (was 6); Close shows a second pop-up beside it (1 ☰ Menu, 2 🧭 Setup Interview), any button closes both. Help 248.
