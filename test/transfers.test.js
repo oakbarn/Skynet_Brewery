@@ -41,6 +41,13 @@ for (const f of [path.join(SAMPLES, 'three-vessel-one-pump', 'config.json'), pat
   assert.deepEqual(c.transfers.find(r => r.name === 'HLT to Mash tun').open.slice(-3), ['BM_24_DO@Valve_E_HLT~out_BH', 'BM_27_DO@Valve_E_To~mash~tun_BH', 'BM_22_DO@Pump_Pump_BH'], 'the pump starts last');
 }
 
+// the first fill: 1 minute, 30 s into a vessel of 5 gal or less (OakBarn Brewery, 2026-12-04)
+assert.equal(T.calSec({ volume: 10 }), 60); assert.equal(T.calSec({ volume: 5 }), 30); assert.equal(T.calSec({ volume: 18.9, units: 'Metric' }), 30);
+assert.equal(T.calSec({ volume: 20, units: 'Metric' }), 60); assert.equal(T.calSec(null), 60);
+// the First fill seconds can be changed on the Transfer Profile
+assert.equal(T.calSec({ volume: 10 }, { sec: 90, smallSec: 20 }), 90); assert.equal(T.calSec({ volume: 4 }, { sec: 90, smallSec: 20 }), 20);
+assert.deepEqual(T.cleanFirst({ sec: 'x', smallSec: -3 }), { sec: 60, smallSec: 30 });
+
 // ---- the engine on the 3 Vessel sample ----
 const d = fs.mkdtempSync(path.join(os.tmpdir(), 'xfer'));
 fs.mkdirSync(path.join(d, 'config')); fs.mkdirSync(path.join(d, 'scripts'));
@@ -94,21 +101,21 @@ assert.ok(await until(() => !on(PUMP) && !on(HLTOUT) && !on(TOMLT)), 'Stop turns
 assert.ok(await until(() => eng.list().find(x => x.name === 't_strike')?.state !== 'running'));
 vessel('HLT_Vessel').currentVolume = 40;
 
-// 2) no rate yet: a 2 minute calibration (the clock runs 100 times as fast), then the rest at the rate just learned
+// 2) no rate yet: a 1 minute calibration (the HLT is 10 gal) (the clock runs 100 times as fast), then the rest at the rate just learned
 clock.setSpeed(100);
 vessel('HLT_Vessel').currentVolume = 0;
 eng.write('t_fill', '//t\ntransfer "Tap Water to HLT", 50\n');
 eng.start('t_fill', 'user');
 assert.ok(await until(() => on(MAN) && on(TOHLT)), 'the manifold is set and the supply valve opens');
 a = await until(() => asked('t_fill'));
-assert.match(a.label, /the flow ran 12\d s/, 'a 120 s calibration');
+assert.match(a.label, /the flow ran (59|6\d) s/, 'a 60 s calibration');
 assert.ok(!on(MAN), 'the supply valve closes');
-eng.confirmValve(a.name, '10');             // 10 gal in 120 s = 12 s/gal
+eng.confirmValve(a.name, '10');             // 10 gal in 60 s = 6 s/gal
 a = await until(() => asked('t_fill')?.choices && asked('t_fill'));
-assert.match(a.label, /this fill ran at 12(\.\d+)? s\/gal\. It is the first one measured\. Save the new rate\?/);
+assert.match(a.label, /this fill ran at 6(\.\d+)? s\/gal\. It is the first one measured\. Save the new rate\?/);
 assert.notEqual(eng.pressDone(), '', 'a choice is left for a person (voice Done does not answer it)'); assert.ok(asked('t_fill')?.choices);
 eng.confirmValve(a.name, 'yes');
-assert.ok(await until(() => Math.abs(T.rateShown(row('Tap Water to HLT').regular.rate, 'US') - 12) < 0.5), 'the Regular rate is saved');
+assert.ok(await until(() => Math.abs(T.rateShown(row('Tap Water to HLT').regular.rate, 'US') - 6) < 0.3), 'the Regular rate is saved');
 assert.ok(await until(() => on(MAN)), 'the rest (about 3.2 gal) runs at the new rate');
 a = await until(() => asked('t_fill') && !asked('t_fill').choices && asked('t_fill'));
 assert.ok(!on(MAN), 'off again');

@@ -51,7 +51,8 @@ chaque colonne.
 - Un débit en dehors de **2 écarts types** des autres demande une fois. Choisissez **Keep the saved rate** (garder le débit
   enregistré) si le remplissage s'est mal passé (un tuyau a glissé, le robinet était à moitié ouvert).
 
-**Pas encore de débit ?** Le premier remplissage est un **étalonnage de 2 minutes**. Skynet fait couler 2 minutes, demande le
+**Pas encore de débit ?** Le premier remplissage est un **étalonnage de 1 minute** (30 secondes dans une cuve de 5 gallons ou moins,
+pour ne pas la faire déborder). Changez ces deux durées dans **First fill** du Profil de transfert. Skynet le fait couler, demande le
 Measured Volume, garde le débit, puis remplit le reste à ce débit.
 
 **Astuce :** un régulateur de pression d'eau avant les vannes garde l'eau du robinet à la même pression, donc le débit reste le même.

@@ -47,7 +47,8 @@ After each fill, Skynet works out the real rate: seconds run / volume moved. It 
 - A rate outside **2 standard deviations** of the others asks once. **Keep the saved rate** if the fill went wrong (a hose
   slipped, the tap was half open).
 
-**No rate yet?** The first fill is a **2 minute calibration**. Skynet runs 2 minutes, asks the Measured Volume, saves the rate,
+**No rate yet?** The first fill is a **1 minute calibration** (30 seconds into a vessel of 5 gallons or less, so it does not overfill).
+Change both times in **First fill** on the Transfer Profile. Skynet runs it, asks the Measured Volume, saves the rate,
 then fills the rest at that rate.
 
 **Tip:** a water pressure regulator before the valves keeps tap water at the same pressure, so the rate stays the same.

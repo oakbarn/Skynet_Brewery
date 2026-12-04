@@ -8,7 +8,7 @@ import { openSkySearch, skySearchOpen } from './skysearch.js';      // Ctrl+F: t
 import { raise as raiseOnTop } from './ontop.js';      // every pop-up on top of every dialog (Rule 18.53)
 import { elementTopic, graphicTopic, barTopic, menuTopic, viewTopic, TAB_SPOT, HOT_SPOTS } from './helpmap.js';
 import { attachAutofill } from './autofill.js';
-import { TAP as XFER_TAP, cleanTransfers, suggestRows as suggestTransfers, rateShown as xferRateShown, rateStored as xferRateStored, rateUnit as xferRateUnit, volShown as xferVolShown, volStored as xferVolStored, volUnit as xferVolUnit, isTank as isXferTank } from './transfers.js';      // the Transfer Profile (Rule 16.15)
+import { TAP as XFER_TAP, cleanTransfers, suggestRows as suggestTransfers, rateShown as xferRateShown, rateStored as xferRateStored, rateUnit as xferRateUnit, volShown as xferVolShown, volStored as xferVolStored, volUnit as xferVolUnit, isTank as isXferTank, cleanFirst as xferFirst } from './transfers.js';      // the Transfer Profile (Rule 16.15)
 import { CATEGORY_LISTS, SKN_NAMES, commandText, commandNote, lineAfter, lineOf } from './procinsert.js';      // Insert Line After and the five command buttons (Panel Update 11)
 import { classify, toHtml, processXml, notepadPlusPlus, LEGEND } from './colorize.js';
 import { SKYNET_CONSTANT_GROUPS, SKYNET_CONSTANTS, SKYNET_FUNCTIONS, showConstant } from './skconst.js';
@@ -20615,14 +20615,17 @@ const XFER_TIPS = {
   to: 'The Vessel it goes into. Its Current Volume is set from the Measured Volume after each fill.',
   open: 'Turned on in this order: valves first, the pump last. The time starts when the last one is on, or when a Manual valve\'s Done is pressed. All are turned off at the end.',
   close: 'Closed before the flow starts, so the liquid goes only where it should.',
-  low: 'Seconds for each gallon (US) or liter (Metric) when less than 12 liters (about 3.2 gallons) is moved. Small fills run slower. Empty: the first fill is a 2 minute calibration.',
-  regular: 'Seconds for each gallon (US) or liter (Metric) when 12 liters (about 3.2 gallons) or more is moved. Empty: the first fill is a 2 minute calibration.',
+  low: 'Seconds for each gallon (US) or liter (Metric) when less than 12 liters (about 3.2 gallons) is moved. Small fills run slower. Empty: the first fill is a timed test fill (First fill).',
+  regular: 'Seconds for each gallon (US) or liter (Metric) when 12 liters (about 3.2 gallons) or more is moved. Empty: the first fill is a timed test fill (First fill).',
+  first: 'With no rate yet, the first fill runs this many seconds, then asks the Measured Volume and saves the rate.',
+  firstSmall: 'The first fill into a vessel of 5 gallons (about 19 liters) or less, so a small vessel is not overfilled.',
   cur: 'What is in this Vessel now. Each fill\'s Measured Volume sets it; a Process reads it as Name.currentVolume (in liters). Empty: not known.',
   fill: 'Adds a row for Tap Water to each Vessel and for each Vessel to each other Vessel. Rows already there are kept. Then pick the valves and pumps of each one.',
 };
 function transferSection(admin) {
   const units = S.config.brewDefaults?.units === 'Metric' ? 'Metric' : 'US', ru = xferRateUnit(units);
-  let rows = cleanTransfers(clone(S.config.transfers ?? [])), dirty = false, curDirty = false;
+  let rows = cleanTransfers(clone(S.config.transfers ?? [])), dirty = false, curDirty = false, firstDirty = false;
+  const first = xferFirst(S.config.transferFirst);
   const vessels = () => (S.config.graphics ?? []).filter(g => isXferTank(g) && g.workspace);
   const cur = Object.fromEntries(vessels().map(v => [v.name, Number(v.currentVolume) > 0 ? xferVolShown(v.currentVolume, units) : (v.currentVolume === 0 ? 0 : '')]));
   const vLabel = n => { const v = vessels().find(g => g.name === n); return v ? (v.label || v.name) : n; };
@@ -20648,6 +20651,10 @@ function transferSection(admin) {
       // each Vessel's Current Volume (Rule 16.15): what is in it now; a fill's Measured Volume sets it, and it can be typed here
       vs.length ? h('div', { class: 'dlgBox' }, h('div', { class: 'dlgBoxTitle' }, 'Current Volume'), h('div', { class: 'xferGrid' }, ...vs.flatMap(v => [h('label', { title: XFER_TIPS.cur }, `${v.label || v.name} (${xferVolUnit(units)})`),
         h('input', { type: 'number', min: '0', step: 'any', value: cur[v.name] ?? '', title: XFER_TIPS.cur, ...(admin ? {} : { disabled: true }), onchange: e => { cur[v.name] = e.target.value; curDirty = true; mark(); } })]))) : '',
+      // the First fill (OakBarn Brewery, 2026-12-04: "start with a minute for a Vessel > 5 g"; "I may change the initial test fill time")
+      h('div', { class: 'dlgBox' }, h('div', { class: 'dlgBoxTitle' }, 'First fill (no rate yet)'), h('div', { class: 'xferGrid' },
+        ...[['sec', 'Seconds', XFER_TIPS.first], ['smallSec', 'Seconds, vessel of 5 gal or less', XFER_TIPS.firstSmall]].flatMap(([k, t, tip]) => [h('label', { title: tip }, t),
+          h('input', { type: 'number', min: '1', step: '1', value: first[k], title: tip, ...(admin ? {} : { disabled: true }), onchange: e => { first[k] = Number(e.target.value); firstDirty = true; mark(); } })]))),
       ...rows.map((r, i) => h('div', { class: 'dlgBox xferRow' }, h('div', { class: 'dlgBoxTitle' }, `${i + 1}. ${r.name}`),
         h('div', { class: 'xferGrid' },
           h('label', { title: XFER_TIPS.name }, 'Name'), h('input', { value: r.name, title: XFER_TIPS.name, ...(admin ? {} : { disabled: true }), onchange: e => { r.name = e.target.value.trim() || r.name; mark(); } }),
@@ -20666,7 +20673,8 @@ function transferSection(admin) {
   const save = async () => { if (!dirty) return;
     const volumes = curDirty ? Object.fromEntries(Object.entries(cur).map(([n, x]) => [n, x === '' || x === null ? null : xferVolStored(x, units)])) : undefined;
     if (volumes && Object.values(volumes).some(x => x !== null && !(x >= 0))) throw new Error('Current Volume must be a number, 0 or more (or empty)');
-    const r = await api('PUT', '/ui/transfers', { transfers: rows, ...(volumes ? { volumes } : {}) }); curDirty = false; S.config.transfers = r.transfers; rows = cleanTransfers(clone(r.transfers)); dirty = false; };
+    if (firstDirty && !(first.sec >= 1 && first.smallSec >= 1)) throw new Error('First fill: the seconds must be 1 or more');
+    const r = await api('PUT', '/ui/transfers', { transfers: rows, ...(volumes ? { volumes } : {}), ...(firstDirty ? { first } : {}) }); curDirty = false; firstDirty = false; S.config.transferFirst = r.first; S.config.transfers = r.transfers; rows = cleanTransfers(clone(r.transfers)); dirty = false; };
   return { nodes: [h('h3', { id: 'sec-transfer', title: 'Kept with this Schema: each Schema has its own vessels, valves and pumps.' }, `Transfer Profile (this Schema: ${S.config.title || ''})`), wrap], save };
 }
 

@@ -6331,8 +6331,10 @@ with their SPG Rate (seconds per gallon)").
   then 12 L): each fill's real rate (seconds run / volume moved) goes in its column's history. Under 3 in the history: one pop-up asks
   whether to save it. Then: inside **2 standard deviations** (never narrower than 2% of the average) it is kept without asking and the
   saved rate is the average; outside, one pop-up asks (Save the new rate / Keep the saved rate).
-- **No rate yet:** the first fill is a **2 minute calibration** ("You fill a vessel for 2 minutes then measure the Volume to get the
-  initial flow Rate"), then the rest of the volume at the rate just learned.
+- **No rate yet:** the first fill is a **1 minute calibration**, or **30 seconds** into a vessel of 5 gal or less (OakBarn Brewery,
+  2026-12-04: "If the vessel is small (5 gal or less) a 2 minute fill might overfill it. So I would say start with a minute for a Vessel
+  > 5 g."; "I may change the initial test fill time"; was 2 minutes). Both times are boxes under **First fill** on the Transfer
+  Profile, kept with the Schema. Then the rest of the volume at the rate just learned.
 - **Current Volume** (OakBarn Brewery, 2026-11-20: ".capacity and .currentVolume kept as liters but screen display as US or Metric"):
   what is in a Vessel now, `HLT_Vessel.currentVolume` in a Process (litres; read and set), shown in the Units in a message and typed
   on the Transfer Profile. The rename of the Vessel's size `volume` to `.capacity` is not in this change.

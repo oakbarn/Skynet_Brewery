@@ -4,7 +4,14 @@
 // and pumps to turn on, in order (the daisy chain), the valves to close first, and two rates in seconds per litre: Low (under 12 L)
 // and Regular (12 L and over), each with its history of measured rates. Kept in litres and s/L; shown as s/gal with US Units (Rule 2.59).
 export const LOW_L = 12;                    // under 12 L is a Low fill (OakBarn Brewery, 2026-11-20: "less than 12 liters and greater than 12 liters")
-export const CAL_SEC = 120;                 // no rate yet: the first calibration fill runs 2 minutes (OakBarn Brewery, 2026-11-20)
+export const CAL_SEC = 60;                  // no rate yet: the first calibration fill runs 1 minute (OakBarn Brewery, 2026-12-04; was 2 minutes)
+export const CAL_SMALL_SEC = 30;            // into a vessel of 5 gal or less, 30 s, so a small pot is not overfilled
+export const SMALL_GAL = 5;
+// the vessel's size in gallons (its volume is kept in its own Units, 10 gal when not set)
+export const vesselGal = g => { const v = +(g?.volume ?? g?.maxVolume); if (!(v > 0)) return null; return g.units === 'Metric' ? v / L_PER_GAL : v; };
+// first: the Schema's First fill seconds (Transfer Profile, Rule 16.15) { sec, smallSec }; empty = 60 and 30
+export const cleanFirst = f => { const n = (v, d) => (Number(v) > 0 ? Math.round(Number(v)) : d); return { sec: n(f?.sec, CAL_SEC), smallSec: n(f?.smallSec, CAL_SMALL_SEC) }; };
+export const calSec = (g, first) => { const f = cleanFirst(first), gal = vesselGal(g); return gal !== null && gal <= SMALL_GAL ? f.smallSec : f.sec; };
 export const L_PER_GAL = 3.785411784;
 export const HIST_MAX = 20;                 // the newest 20 measured rates are kept per column
 export const TAP = 'Tap Water';
