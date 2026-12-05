@@ -17888,6 +17888,8 @@ async function setupInterview({ first = false } = {}) {
     // a Manual Valve page: its Connection to Manifold is not chosen yet
     const connMissing = q => q?.kind === 'valves' ? valvesConnMissing(a, q.vessel) : !!q?.conn && !a[q.id + 'Conn'];
     const noNext = () => h('button', { type: 'button', class: 'primary setupNoSkip setupNo', 'aria-disabled': 'true', title: 'Not available until this question is answered: click an answer.' }, 'Next ▶');
+    let lblTyping = false;      // the Label box drew the page again as it was typed in: it keeps the focus
+    const lblBlank = q => !!q?.lbl && !String(a[q.lbl] ?? '').trim();      // a vessel's first page: its Label not typed yet (Do Not Enter on Next ▶)
     const closeBtns = qs => mustMissing(qs, answered).length
       ? [h('button', { type: 'button', class: 'setupNoSkip setupNo', 'aria-disabled': 'true', title: 'Not available until 1. Units and 2. Brewer Type are answered.' }, '✖ Close'),
         h('button', { type: 'button', class: 'boxX setupNoSkip setupNo', 'aria-disabled': 'true', 'aria-label': 'Close', title: 'Not available until 1. Units and 2. Brewer Type are answered.' }, '✕')]
@@ -17957,7 +17959,7 @@ async function setupInterview({ first = false } = {}) {
         !done && !q.must && !q.noSkip && !(mustBuild(q, a) && !builtLock) ? h('button', { type: 'button', title: q.kind === 'branch' || joined ? `Skip the whole ${q.step} step: keep Skynet's own answers. You can change each one any time on ☰ Menu > Default settings.` : 'Keep Skynet\'s own answer and go on. You can change it any time on ☰ Menu > Default settings.', onclick: skip }, 'Skip') : '',
         h('span', { class: 'dlgBtnGroup' },
           // Next ▶ is not available either on a must question not answered yet (screen 2): a click on an answer answers it
-          done ? h('button', { type: 'button', class: 'primary', onclick: finish }, '✔ Finish') : (mustBuild(q, a) && !builtLock) || (asTicks(q, ctx, a) ? (tickedOf(q) == null && !q.nextBlank) || connMissing(q) : q.kind === 'potpick' ? !tickedOf(q) : q.kind === 'valves' ? connMissing(q) : q.must && !answered.has(q.id))
+          done ? h('button', { type: 'button', class: 'primary', onclick: finish }, '✔ Finish') : (mustBuild(q, a) && !builtLock) || (asTicks(q, ctx, a) ? (tickedOf(q) == null && !q.nextBlank) || connMissing(q) || lblBlank(q) : q.kind === 'potpick' ? !tickedOf(q) : q.kind === 'valves' ? connMissing(q) : q.must && !answered.has(q.id))
             ? noNext()
             : h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶'),
           ...closeBtns(qs)));
@@ -18025,8 +18027,20 @@ async function setupInterview({ first = false } = {}) {
                 persist(); toast(`Pump ${pn} is now a copy of Pump ${f}. Change anything that differs, then Next ▶.`); draw(); } }, `⧉ Copy Pump ${f}`)))); }
         // the vessel's Label, on its first page (OakBarn Brewery, 2026-11-30: "Need to add Labels to vessels earlier"; "Use The Label"): its
         // name on the Build Tab and in Save and Build's Top Vessel Section
-        if (q.lbl) body.append(h('p', { class: 'setupPlace setupLabel' }, h('label', {}, h('b', {}, 'Label: '), h('input', { type: 'text', maxlength: 40, style: 'width:16em',
-          placeholder: q.lbl === 'vesselLabel' ? 'Your vessel' : `Vessel ${vesselOfHeat(q.id)}`, title: 'The name of this vessel on the Build Tab, for example HLT or Kettle', value: a[q.lbl] ?? '', oninput: e => { a[q.lbl] = e.target.value; } }))));
+        // Focus (OakBarn Brewery, 2026-12-05, his Vessel 3 picture: "get Focus First"; "after choice, if label blank, go focus label. If
+        // label filled go focus next button bottom"; "Do not Enter until both Label and choice made"): the Label box has the focus when it
+        // is blank; once it is filled and a choice is ticked, the Next ▶ at the bottom. Next ▶ shows Do Not Enter until both are made.
+        if (q.lbl) { const lblIn = h('input', { type: 'text', maxlength: 40, style: 'width:16em', class: 'setupLabelIn',
+          placeholder: q.lbl === 'vesselLabel' ? 'Your vessel' : `Vessel ${vesselOfHeat(q.id)}`, title: 'The name of this vessel on the Build Tab, for example HLT or Kettle', value: a[q.lbl] ?? '',
+          oninput: e => { const was = lblBlank(q); a[q.lbl] = e.target.value;
+            if (was !== lblBlank(q)) { const at = e.target.selectionStart, dlg = e.target.closest('dialog'); lblTyping = true; try { draw(); } finally { lblTyping = false; } const n = dlg?.querySelector('input.setupLabelIn'); if (n) { n.focus(); n.setSelectionRange(at, at); } } },
+          onkeydown: e => { if (e.key === 'Enter' && !lblBlank(q) && tickedOf(q) != null) { e.preventDefault(); e.target.closest('dialog')?.querySelector('.setupProceed button.primary')?.focus(); } } });
+          body.append(h('p', { class: 'setupPlace setupLabel' }, h('label', {}, h('b', {}, 'Label: '), lblIn)));
+          // a blue pop-up on top (Skynet Control?, a heat's note): once it is closed
+          const focusNow = () => { if (!lblIn.isConnected) return;
+            if (document.querySelector('.bluePopBox')) return setTimeout(focusNow, 300);
+            if (lblBlank(q)) lblIn.focus(); else if (tickedOf(q) != null) lblIn.closest('dialog')?.querySelector('.setupProceed button.primary')?.focus(); };
+          if (!lblTyping) setTimeout(focusNow); }
         const ch = asTicks(q, ctx, a) ? tickChoices(q, ctx, a) : choicesOf(q, ctx, a);
         if (asTicks(q, ctx, a)) {
           // Tick Boxes (screen 3's method): a tick picks it but does not go on; Next ▶ (at the top and after Click to proceed) has the ⛔
@@ -18095,7 +18109,7 @@ async function setupInterview({ first = false } = {}) {
               value: a[q.vol] ?? '', oninput: e => { a[q.vol] = e.target.value; a[q.vol + 'L'] = volLiters(e.target.value, a.units); } }), ' ', a.units === 'Metric' ? 'liters' : 'gallons')) : '',
             // no "Skip keeps Skynet's answer" line on any page (OakBarn Brewery, 2026-12-02, his 6.1 picture: "TMI KISS and there is no None
             // regardless!"; also crossed out on 4.3)
-            h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', (tickedOf(q) == null && !q.nextBlank) || connMissing(q) ? noNext()
+            h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', (tickedOf(q) == null && !q.nextBlank) || connMissing(q) || lblBlank(q) ? noNext()
               : h('span', { class: 'setupNextAt' }, q.id === 'units' ? h('div', { class: 'setupHint setupHintNext', 'aria-hidden': 'true' }, 'Click Next', h('span', { class: 'setupHintArrow' }, '⬇')) : '', h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶'))));
         } else if (q.kind === 'potpick') {
           // one vessel's simple pots, each drawn by Skynet on its cook top or Turkey Fryer (OakBarn Brewery, 2026-11-28): a click picks

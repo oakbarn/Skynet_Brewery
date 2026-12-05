@@ -166,7 +166,11 @@ assert.ok(answerError(SETUP_QUESTIONS.find(q => q.id === 'elevation'), 'high'));
 { const hq = SETUP_QUESTIONS.find(q => q.id === 'v1Heat'), bq = SETUP_QUESTIONS.find(q => q.kind === 'vesselbox' && q.vessel === 'v1');
   assert.match(answerError(hq, 'element', { v1Label: '  ' }), /Type a Label for this vessel first/);
   assert.equal(answerError(hq, 'element', { v1Label: 'Big Mac' }), null);
-  if (bq) { assert.match(answerError(bq, '', { v1Label: '' }), /Type a Label/); assert.equal(answerError(bq, '', { v1Label: 'Big Mac' }), null); } }
+  if (bq) { assert.match(answerError(bq, '', { v1Label: '' }), /Type a Label/); assert.equal(answerError(bq, '', { v1Label: 'Big Mac' }), null); }
+  // Focus first on the Label, then Next ▶ once both are made; Next ▶ shows Do Not Enter until then (OakBarn Brewery, 2026-12-05)
+  const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(src, /if \(lblBlank\(q\)\) lblIn\.focus\(\); else if \(tickedOf\(q\) != null\)/, 'Label blank: the Label box; filled and ticked: Next');
+  assert.ok((src.match(/connMissing\(q\) \|\| lblBlank\(q\)/g) || []).length === 2, 'both Next ▶ buttons show Do Not Enter while the Label is blank'); }
 assert.ok(answerError(SETUP_QUESTIONS.find(q => q.id === 'airport'), 'Dallas airport'));
 assert.equal(answerError(SETUP_QUESTIONS.find(q => q.id === 'airport'), ''), null);
 assert.ok(answerError(SETUP_QUESTIONS.find(q => q.id === 'batch'), '0'));
@@ -256,7 +260,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   assert.doesNotMatch(JSON.stringify(u.lead), /perfer|limitaions|Temperatue|seances|eleasphed|caculations|a xml|thing go/);
   const appSrc = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(appSrc, /const stepShut = \(st, qs\) => st !== 'Help Language' && \(mustMissing\(qs, answered\)\.length > 0 \|\| \(st === 'Initial Build' && qs\.some\(x => x\.id === 'devicePorts'\) && devicesLeft\(a\)\.length > 0\)\);/);
-  assert.match(appSrc, /\(asTicks\(q, ctx, a\) \? \(tickedOf\(q\) == null && !q\.nextBlank\) \|\| connMissing\(q\) : q\.kind === 'potpick' \? !tickedOf\(q\) : q\.kind === 'valves' \? connMissing\(q\) : q\.must && !answered\.has\(q\.id\)\)/);
+  assert.match(appSrc, /\(asTicks\(q, ctx, a\) \? \(tickedOf\(q\) == null && !q\.nextBlank\) \|\| connMissing\(q\) \|\| lblBlank\(q\) : q\.kind === 'potpick' \? !tickedOf\(q\) : q\.kind === 'valves' \? connMissing\(q\) : q\.must && !answered\.has\(q\.id\)\)/);
   // after Brewery: Yes/No and up to 8 choices are Tick Boxes; more than 8 a Drop Down list (2026-11-27, Rule 2.6 changed)
   for (const id of ['yeastStarter', 'mashProfile', 'boilProfile', 'helpLang']) assert.ok(SETUP_QUESTIONS.find(q => q.id === id).tick, id);
   { const ys = SETUP_QUESTIONS.find(q => q.id === 'yeastStarter'), mp = SETUP_QUESTIONS.find(q => q.id === 'mashProfile');

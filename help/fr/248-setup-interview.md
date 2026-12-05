@@ -177,7 +177,7 @@ de vos réponses. Changer une réponse Brewery dans Default settings change auss
 ## Chauffe, refroidissement, vannes et Devices {#heat-cooling-valves-and-devices}
 
 - **Skynet Control?** Sous chaque façon de chauffer une cuve, et chaque façon de refroidir un fermenteur, une case demande si Skynet le commande. Cochée, elle reçoit un Port dans la liste des Devices. Décochée, c'est une commande Manuelle sur le Tab : vous l'allumez et l'éteignez à la main, et un Process vous le demande et attend Done. Une fenêtre bleue vous dit lequel, à chaque changement de la case.
-- **Le Label d'une cuve est obligatoire.** Next ▶ attend qu'il soit tapé : il nomme la cuve et ses Devices.
+- **Le Label d'une cuve est obligatoire.** Next ▶ attend qu'il soit tapé : il nomme la cuve et ses Devices. Sur la première page de la cuve, le curseur est d'abord dans la case Label. Quand vous cochez comment elle est chauffée, le curseur revient au Label s'il est encore vide, ou va sur **Next ▶** en bas s'il est rempli (Entrée dans la case Label y va aussi). Next ▶ montre le sens interdit tant que les deux ne sont pas faits.
 - **Une vanne laissée sur None brille en rouge** dans la case de la cuve jusqu'à ce que vous choisissiez une vanne, pour ne pas l'oublier.
 - **Il y a toujours une Default Pump.** Elle démarre sur une pompe Skynet ; choisissez la vôtre parmi les images. Elle est aussi dans Default settings.
 - **Le Sample Manifold** est dessiné avec de vrais raccords : un coude (Elbow) à chaque virage et un TEE là où trois tuyaux se joignent. Un tuyau souple ou rigide part du bout de la chaîne sur la cuve (après le coude, la vanne et le Tee), jamais du milieu de la vanne.
