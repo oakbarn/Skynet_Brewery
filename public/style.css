@@ -1,4 +1,5 @@
 :root {
+  --hhBg: #fffbe0; --hhInk: #000;      /* Hover Help and the Help on screen: black text on tan (OakBarn Brewery, 2026-12-05) */
   /* the Look (theme, Rule 2.39): Office Black here; public/themes.js sets the picked Look's colors over these */
   --bg: #1f1f1f; --panel: #262626; --panel2: #363636; --line: #4a4a4a; --text: #fafafa; --muted: #ababab;
   --accent: #3a86d4; --on-accent: #fafafa; --ok: #3fbf6a; --bad: #e0524a; --warn: #e8c33a; --flow: #4fb3ff;
@@ -1349,7 +1350,7 @@ input.roField { opacity: .6; }
 label.tipLbl, .tipLbl, [data-help] { cursor: help; text-decoration: underline dotted rgba(127,127,127,.6); text-underline-offset: 3px; }
 /* Rule 2.38 (Fritz, 2026-11-06): hover help, shown while the mouse rests on a field's name (public/hoverhelp.js) */
 .hoverHelp { position: fixed; inset: auto; margin: 0; z-index: 10000; max-width: min(360px, calc(100vw - 16px)); padding: 7px 10px;
-  background: #fffbe0; color: #1b232c; border: 1px solid #c9b25a; border-radius: 7px; box-shadow: 0 4px 14px rgba(0,0,0,.35);
+  background: var(--hhBg); color: var(--hhInk); border: 1px solid #c9b25a; border-radius: 7px; box-shadow: 0 4px 14px rgba(0,0,0,.35);
   font: 13px/1.4 var(--font); white-space: pre-line; text-align: left; pointer-events: none; }
 .hoverHelp:not([popover]):not(.show) { display: none; }
 .hhMark { color: #d01818; font-weight: 700; }
@@ -1382,8 +1383,8 @@ select.portGone option:not(.portGone) { color: var(--text, inherit); font-weight
 .hoverHelp.hhScroll { pointer-events: auto; overflow-y: auto; overscroll-behavior: contain; }
 .hhLink { color: #0b57b0; text-decoration: underline; cursor: pointer; }
 .hhLink:hover { color: #08408a; background: rgba(11,87,176,.1); border-radius: 3px; }
-.tipDlg .hhLink { color: #6cb6ff; }      /* the tap pop-up has the dialog's own (dark) colors */
-.tipDlg .hhLink:hover { color: #9ccfff; background: rgba(108,182,255,.15); }
+.tipDlg .hhLink { color: #0b4fa8; }      /* the tap pop-up has the Hover Help's colors (below) */
+.tipDlg .hhLink:hover { color: #08397a; background: rgba(11,79,168,.12); }
 .hhWarn { display: block; color: #d01818; font-weight: 700; margin-bottom: 4px; }
 .hhTri { display: block; width: 0; height: 0; margin: 2px 0 4px; position: relative; border-left: 14px solid transparent; border-right: 14px solid transparent;
   border-bottom: 24px solid #e01e1e; filter: drop-shadow(0 0 0.6px #000) drop-shadow(0 0 0.6px #000); font-size: 0; }
@@ -1394,7 +1395,11 @@ dialog.tipDlg { max-width: 420px; width: calc(100% - 32px); }
 /* the tap pop-up's title and ✖ Close stay at the top while it scrolls; no Close at the bottom (OakBarn Brewery, 2026-11-14) */
 dialog.tipDlg { padding-top: 0; }
 dialog.tipDlg.tipWide { max-width: 580px; }
-dialog.tipDlg .tipHead { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; background: var(--panel); padding: 10px 1em 8px; margin: 0 -1em 6px; border-bottom: 1px solid var(--line); }
+dialog.tipDlg .tipHead { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; background: var(--hhBg); padding: 10px 1em 8px; margin: 0 -1em 6px; border-bottom: 1px solid #c9b25a; }
+/* the Help on screen looks like the Hover Help it copies: black text on the tan background (OakBarn Brewery, 2026-12-05, his 4.5
+   picture: "Help on screen matches the Hover Help and change All On screen Help ... to also have Black Text with the Tan Background") */
+dialog.tipDlg { background: var(--hhBg); color: var(--hhInk); border: 1px solid #c9b25a; }
+dialog.tipDlg .tipHead h4 { color: var(--hhInk); }
 dialog.tipDlg .tipHead h4 { margin: 0; }
 dialog.tipDlg .hhPic { max-width: 100%; }
 .fldPair { display: flex; align-items: center; gap: 8px; min-width: 0; }

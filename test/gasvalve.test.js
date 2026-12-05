@@ -41,7 +41,14 @@ test('interview Devices: Voice Command on every one, a SAVED one keeps its Label
 test('the Probe and Gas Valve type buttons: short, one line, the same width, the rest in Hover Help', () => {
   assert.match(app, /function choose\(title, buttons, current, same = false\)/);
   assert.match(app, /PROBE_SHORT = \{ ds18b20: 'One Wire Probe'/);
-  assert.match(app, /choose\(`Type of Temperature Probe: \$\{title\}`, tempKinds\(\)\.map\(\(\[k, l, x\]\) => \[probeShort\(l, x\), k, PROBE_SHORT_TIPS\[probeShortKey\(x\)\]\]\), tempKinds\(\)\[0\]\[0\], true\)/);
+  // the Probe Types in the Build Tab's own words (OakBarn Brewery, 2026-12-05: "just copy what you would select on the Normal Build Tab")
+  assert.match(app, /choose\(`Type of Temperature Probe: \$\{title\}`, tempKinds\(\)\.map\(\(\[k, l, x\]\) => \[l, k, PROBE_SHORT_TIPS\[probeShortKey\(x\)\]\]\), tempKinds\(\)\[0\]\[0\], true\)/);
+  assert.match(app, /const probeChoices = \(\) => \[\['', CHOOSE_PROBE\], \.\.\.tempKinds\(\)\.map\(\(\[, l\]\) => \[l, l\]\)\];/, 'Choose Probe first, then the Build Tab words');
+  assert.ok((app.match(/'sel', probeChoices\(\)/g) || []).length >= 4, 'every Probe Type drop down: the interview box, Build a Vessel and Default settings');
+  assert.match(app, /async function askDefaultProbe\(label\)[\s\S]{0,200}d\.defProbeType \|\| defProbeAsked/, 'asked only while the Default is Choose Probe');
+  assert.match(app, /select\[data-k="probeType"\]/);
+  const css0 = fs.readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');
+  assert.match(css0, /--hhBg: #fffbe0; --hhInk: #000;/); assert.match(css0, /dialog\.tipDlg \{ background: var\(--hhBg\); color: var\(--hhInk\);/, 'the Help on screen: black on tan, like the Hover Help');
   assert.match(app, /GAS_VALVE_TYPES\.map\(\(\[k, w\]\) => \[shortWords\(w\), k, GAS_VALVE_TIPS\[k\]\]\), GAS_VALVE_TYPES\[0\]\[0\], true\)/);
   for (const k of GAS_VALVE_TYPES.map(([k]) => k)) assert.match(app, new RegExp(`\\n  ${k}: '`), 'a tip for ' + k);
   const css = fs.readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');

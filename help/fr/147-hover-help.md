@@ -6,7 +6,7 @@ champs eux-mêmes. L'explication d'un champ est dans son **hover help** (l'aide 
 ## Voir l'aide d'un champ {#see-the-help-of-a-field}
 
 - Un nom de champ **souligné en pointillés** a un hover help.
-- **Posez la souris sur le nom** (d'un champ ou d'une liste déroulante). Une petite case jaune montre à quoi sert le champ, immédiatement. Pour la faire attendre un peu avant, réglez **Hover Delay** dans **☰ Menu > Default settings** (en millisecondes ; voir [Réglages](09-settings)).
+- **Posez la souris sur le nom** (d'un champ ou d'une liste déroulante). Une petite case, texte noir sur fond beige, montre à quoi sert le champ, immédiatement. Pour la faire attendre un peu avant, réglez **Hover Delay** dans **☰ Menu > Default settings** (en millisecondes ; voir [Réglages](09-settings)).
 - Les **boutons** (Delete, Cancel, Save, ⬆, ⬢ ...) et le **titre de la fenêtre** ont aussi un hover help. Le titre montre un court extrait de sa page d'aide.
 - Dans une boîte de dialogue, la case va **à droite de la boîte de dialogue**, pour n'en cacher aucune partie. S'il n'y a pas de place à
   droite, elle va à gauche ; s'il n'y a de place d'aucun côté, juste sous (ou au-dessus) du nom et de sa case, pour ne jamais les cacher. À côté de la boîte de dialogue, elle peut
@@ -28,7 +28,7 @@ Certains mots d'une case d'aide sont **bleus et soulignés**. Ce sont des **poin
 - La ligne en haut de l'aide, avec **◀ Back** et **✕ Close**, reste figée pendant que vous faites défiler. Cliquez sur **✕ Close** pour fermer l'aide et
   revenir à votre fenêtre.
 - Un mot n'est un point actif que la première fois qu'il apparaît dans une case, pour que la case reste facile à lire.
-- La petite fenêtre avec **Close** (un clic ou un appui sur le nom) a les mêmes points actifs.
+- La petite fenêtre avec **Close** (un clic ou un appui sur le nom) a les mêmes points actifs, et le même aspect : texte noir sur fond beige.
 
 ### Un lien cassé {#a-broken-link}
 

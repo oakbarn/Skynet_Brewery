@@ -169,6 +169,7 @@ changes the Brewery Build too.
 ## Heat, cooling, valves and Devices
 
 - **Skynet Control?** Under each way a vessel is heated, and each way a fermentor is cooled, a tick asks if Skynet runs it. Ticked, it gets a Port on the Devices list. Unticked, it is a Manual control on the Tab: you turn it on and off by hand, and a Process asks you and waits for Done. A blue pop-up tells you which, each time you change the tick.
+- **Probe Type (4A).** The same list as **Add Device** on the Build Tab (DS18B20 (OneWire, waterproof probe), PT100 RTD (MAX31865 board) ...), starting on **Choose Probe**, or on your Default Temperature Probe once one is set. While the Default is Choose Probe, picking a probe asks once: make it the Default Temperature Probe? **Yes** sets it on ☰ Menu > Default settings, so the next vessel starts on it; **No** leaves Choose Probe. Build a Vessel on the Build Tab does the same.
 - **A vessel's Label is a must.** Next ▶ waits until it is typed: it names the vessel and its Devices. On the vessel's first page the Label box has the cursor first. Once you tick how it is heated, the cursor goes back to the Label if it is still blank, or to **Next ▶** at the bottom if it is filled (Enter in the Label box goes there too). Next ▶ shows Do Not Enter until both are done.
 - **A valve left on None glows red** on the vessel's box until you pick a valve, so it is not missed.
 - **There is always a Default Pump.** It starts on a Skynet pump; pick yours from the pictures. It is also on Default settings.
