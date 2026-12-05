@@ -18,3 +18,6 @@ assert.match(app, /apiNameOwner\(apiNameItems\(editing && draft \? draft : S\.co
 assert.match(srv, /apiNameListError\(apiNameItems\(/);
 assert.match(mq, /said = voiceNames\(shared\)/); assert.match(mq, /store\.manualValves\?\.\(\)/);
 console.log('voice unique tests passed');
+
+// Reserved Voice Commands (Rule 6.18, Help 251): their own test file, run with this one
+await import('./reservedvoice.test.js');

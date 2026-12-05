@@ -138,7 +138,7 @@
  "141-tap-water-valve": "678c33690093190e",
  "142-connect-a-qd-hose-from-a-process": "f403e006b3c11b20",
  "143-brucontrol-importer": "be6351ee326f6f33",
- "144-api-name-for-voice-commands": "800115d868516f8a",
+ "144-api-name-for-voice-commands": "531cfb43754ac2b1",
  "145-make-a-gglobal-in-a-process": "91bb09d2be9855c9",
  "146-valve-tees-and-supply-manifolds": "56258f49e5ec7426",
  "147-hover-help": "74e5630e19a7dab5",
@@ -244,5 +244,5 @@
  "248-setup-interview": "9280b43996d13977",
  "249-recipe-interview": "a1587ebdcb315284",
  "250-transfer-profile": "ecb6aef6f7bdc2f2",
- "251-reserved-voice-commands": "1cc3cfc0ed1c4031"
+ "251-reserved-voice-commands": "bed19ea4d6be827d"
 }

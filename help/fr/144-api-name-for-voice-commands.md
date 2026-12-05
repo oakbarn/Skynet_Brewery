@@ -40,7 +40,7 @@ l'atteindre.
 L'API_Name n'est pas le Name de l'élément : le Name (Règle Skynet 3.1) reste ce qu'utilisent les Processes, et changer l'API_Name
 ne change jamais un Process.
 
-N'utilisez pas un nom de commande vocale réservée (Done, Override, Stop all processes ...) comme API_Name : voir
+Un nom de commande vocale réservée (Done, Override, Stop all processes ...) ne peut pas être un API_Name : l'enregistrer est refusé. Voir
 [Commandes vocales réservées](251-reserved-voice-commands).
 
 Voir aussi [Base de données et .API sur chaque Device et Widget](98-database-and-api).

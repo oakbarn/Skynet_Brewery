@@ -1,15 +1,16 @@
 # Commandes vocales réservées {#reserved-voice-commands}
 
-Skynet a ses propres commandes vocales (Voice Commands). Leurs noms sont **réservés** : ils appartiennent à Skynet, donc ne donnez
-à aucun Device ni Widget l'un d'eux comme API_Name ou comme Label. Sinon, un assistant vocal ne peut pas distinguer votre élément
-de la commande Skynet.
+Skynet a ses propres commandes vocales (Voice Commands). Leurs noms sont **réservés** : ils appartiennent à Skynet, donc un Device
+ou un Widget ne peut pas avoir l'un d'eux comme API_Name. L'enregistrer est refusé, comme un API_Name qu'un autre élément a déjà.
+Les majuscules et les espaces en trop ne comptent pas, donc `done` et `DONE` sont refusés aussi. Un Label qui est un nom réservé
+reste bon sur son Tab, mais un assistant vocal appelle alors cet élément par son Name.
 
 Elles arrivent à Alexa, Google Home et Siri par Home Assistant, de la même façon que vos Devices et Widgets
 (voir [MQTT et voix](15-mqtt-and-voice)). Home Assistant reçoit un bouton pour chacune.
 
 ## Commandes intégrées {#built-in-commands}
 
-Ces noms sont toujours les mêmes :
+Ces noms sont toujours les mêmes, et ils sont réservés :
 
 | Commande vocale | Ce qu'elle fait |
 |---|---|
@@ -33,10 +34,12 @@ Celles-ci sont faites d'un mot et du nom d'un de vos éléments :
 | **Set** *API_Name* **to** *valeur* | Règle sa valeur, par exemple « set OG to 52 » garde 1.052 | Son .API est Read & Control |
 | **What is** *API_Name* | Lit sa valeur | Son .API est Read Only ou Read & Control |
 
-Un API_Name qui commence par l'un de ces mots peut aussi être confondu. Par exemple, un Widget dont l'API_Name est **Start Mash**
+Seuls les noms exacts ci-dessus sont refusés. Un API_Name qui commence par l'un de ces mots est permis, mais peut être confondu. Par exemple, un Widget dont l'API_Name est **Start Mash**
 sonne comme **Start** pour un Process nommé **Mash**.
 
 ## Prévu {#planned}
+
+Ce nom est déjà réservé :
 
 | Commande vocale | Ce qu'elle fera |
 |---|---|

@@ -1,14 +1,16 @@
 # Reserved Voice Commands
 
-Skynet comes with its own Voice Commands. Their names are **reserved**: they belong to Skynet, so don't give a Device or a
-Widget one of them as its API_Name or Label. If you do, a voice assistant can't tell your item from the Skynet command.
+Skynet comes with its own Voice Commands. Their names are **reserved**: they belong to Skynet, so a Device or a Widget can't
+have one of them as its API_Name. Saving one is refused, the same as an API_Name another item already has. Capitals and extra
+spaces don't count, so `done` and `DONE` are refused too. A Label that is a reserved name is fine on its Tab, but a voice
+assistant calls that item by its Name instead.
 
 They reach Alexa, Google Home and Siri through Home Assistant, the same way as your Devices and Widgets
 (see [MQTT and voice](15-mqtt-and-voice)). Home Assistant gets a button for each one.
 
 ## Built-in commands
 
-These names are always the same:
+These names are always the same, and they are reserved:
 
 | Voice Command | What it does |
 |---|---|
@@ -32,10 +34,12 @@ These are built from a word and the name of one of your items:
 | **Set** *API_Name* **to** *value* | Sets its value, for example "set OG to 52" keeps 1.052 | Its .API is Read & Control |
 | **What is** *API_Name* | Reads its value | Its .API is Read Only or Read & Control |
 
-An API_Name that starts with one of these words could be mixed up too. For example, a Widget with the API_Name **Start Mash**
+Only the exact names above are refused. An API_Name that starts with one of these words is allowed, but could be mixed up. For example, a Widget with the API_Name **Start Mash**
 sounds the same as **Start** for a Process named **Mash**.
 
 ## Planned
+
+This name is already reserved:
 
 | Voice Command | What it will do |
 |---|---|
