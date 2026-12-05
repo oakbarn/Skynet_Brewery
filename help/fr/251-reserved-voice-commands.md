@@ -40,7 +40,7 @@ sonne comme **Start** pour un Process nommé **Mash**.
 
 | Commande vocale | Ce qu'elle fera |
 |---|---|
-| **Alarm Off** | Comme le bouton Alarm Off d'une alarme : arrête l'alarme affichée maintenant. Pas encore faite. |
+| **Alarm Off** | Arrête l'alarme qui s'est déclenchée en premier (les alarmes de musique ne sont pas touchées). La suivante reste allumée jusqu'à ce que vous redisiez Alarm Off, comme Done. Pas encore faite. |
 
 ## Vos propres mots {#your-own-words}
 

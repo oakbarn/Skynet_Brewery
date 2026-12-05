@@ -39,7 +39,7 @@ sounds the same as **Start** for a Process named **Mash**.
 
 | Voice Command | What it will do |
 |---|---|
-| **Alarm Off** | The same as an alarm's Alarm Off button: turns off the alarm showing now. Not built yet. |
+| **Alarm Off** | Turns off the alarm that went on first (music alarms are left alone). The next one stays on until you say Alarm Off again, like Done. Not built yet. |
 
 ## Your own words
 
