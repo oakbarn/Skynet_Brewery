@@ -42,7 +42,7 @@ comptant les lignes vides et les lignes de commentaire. Deux choses à savoir :
    - Elle s'arrête au **prochain wait ou step** (ou un sleep, ou une ligne qui pose une question), à la fin du Process, ou à une
      erreur.
    - Elle montre ce qu'elle aurait réglé, par exemple `HLT_Element = true`.
-   - **▶ Override** continue après ce wait, comme le fait la fenêtre Override le jour du brassage, et vérifie jusqu'au suivant.
+   - **▶ Override** continue après ce wait, comme le fait un appui sur Override le jour du brassage, et vérifie jusqu'au suivant.
 3. Pas d'erreur : l'entrée passe dans **Fixed**, avec la réparation. Une erreur : l'entrée reste ouverte et montre la nouvelle
    ligne et le message.
 

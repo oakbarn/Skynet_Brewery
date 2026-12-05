@@ -42,6 +42,7 @@ The Set Graphic and Active overlay lists hold only Skynet pictures: the `Alarm_S
 - **Text**: what it says (`.string` in a Process). Rich Text codes work in it.
 - **Fore color** and **Back color**: the colors of its text (`.fore` and `.back` in a Process).
 - **Play time**: how many seconds it stays On, then it turns itself Off. Empty = until it is tapped.
+- **Shows the hop alerts**: On, the Recipe's hop alerts come on in this Alarm, their words as its Text (green for a warning, red for a drop). See [Recipe tab](99-recipe-tab).
 
 ## Pre-Hop Alarm
 

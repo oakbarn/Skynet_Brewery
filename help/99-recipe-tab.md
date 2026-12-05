@@ -273,7 +273,7 @@ Each boil Hop Group (and each Boil Misc item) gets:
 
 When two alerts land at the same time, for example a drop and the next group's warning, Skynet makes **one alert that has both**. The Drops tab marks those with ⚠ and lists them under the alerts.
 
-On brew day each alert shows as a bar at the top of every screen (green for a warning, red for a drop) and stays until it is closed. With sound on, it plays the alert sound (if one is set in ☰ Menu > Default settings) and then says the alert out loud.
+On brew day each alert turns On the **Hop Alerts** Alarm on a Tab: an Alarm Widget (a Pre-Hop or User Alarm) with **Shows the hop alerts** switched on in its Properties. Its Text is the alert (green behind it for a warning, red for a drop), and a second alert before it is tapped Off is added under the first. With sound on, it plays the Alarm's sound and then says the alert out loud on every screen. There is no bar on top. Building the Brew Day (☰ Menu > Brew Process) puts a Hop Alerts Alarm on the Brew Day's Tab when the Schema has none, and the 3 Vessel 1 Pump sample has one on its Brew House. With no such Alarm the Process console shows the alert. See [Alarm Widget](107-alarm-widget).
 
 Start the alerts from a Process (below), or with **▶ Start hop alerts** on the Drops tab. They can run on Skynet's own clock from that moment, or follow a countdown **timer** such as the Boil timer, so a paused timer or the Simulator's time skips are followed too.
 

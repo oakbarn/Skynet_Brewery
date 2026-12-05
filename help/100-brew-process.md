@@ -51,7 +51,7 @@ Leave a job on **(none: Skynet asks you to do it by hand)** and the Brew Day sho
 ## Build and start
 
 1. Pick the Templates and the Devices, then press **💾 Save**.
-2. Press **🔨 Build the Brew Day** (Admins). It makes one Flow Process for each step used, numbered in order over those steps: **Brew_1_PreBrew**, **Brew_2_Heat_Strike** ... **Brew_9_Clean**. Each one starts the next when it ends. Building again replaces them, and the old ones are kept as `.bak`. A Brew_ Process the new list no longer has (a step you skipped, or one whose number moved) goes to the bin. Build again after you change a pick or a Template.
+2. Press **🔨 Build the Brew Day** (Admins). It makes one Flow Process for each step used, numbered in order over those steps: **Brew_1_PreBrew**, **Brew_2_Heat_Strike** ... **Brew_9_Clean**. Each one starts the next when it ends. Building again replaces them, and the old ones are kept as `.bak`. A Brew_ Process the new list no longer has (a step you skipped, or one whose number moved) goes to the bin. Build again after you change a pick or a Template. When the Schema has none yet, it also puts a **Hop Alerts** Alarm (the hop alerts show in it) and an **Override** button that shows only while a Process waits on the Brew Day's Tab, so nothing on Brew Day needs a pop-up. See [Override button](96-override-button) and [Recipe tab](99-recipe-tab).
 3. Press **▶ Start Brew Day** (operators and Admins), or start **Brew_1_PreBrew** on the Processes screen.
 
 A new Recipe needs no new build: the Processes read the Recipe when they run.

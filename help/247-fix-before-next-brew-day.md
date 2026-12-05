@@ -35,7 +35,7 @@ lines and comment lines. Two things to know:
    - It starts **just above the error line** with the values the Process had when the error happened.
    - It stops at the **next wait or step** (or a sleep, or a line that asks something), at the end of the Process, or at an error.
    - It shows what it would have set, for example `HLT_Element = true`.
-   - **▶ Override** goes on past that wait, the way the Override pop-up does on Brew Day, and checks up to the next one.
+   - **▶ Override** goes on past that wait, the way an Override press does on Brew Day, and checks up to the next one.
 3. No error: the entry moves to **Fixed**, with the fix. An error: the entry stays open and shows the new line and message.
 
 **✔ Fixed** ticks an entry off by hand (a Check is not needed), and **↩ Open again** puts it back. **Delete** removes it.

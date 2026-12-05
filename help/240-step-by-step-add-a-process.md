@@ -121,18 +121,18 @@ You still see `152`. Behind the scenes Skynet keeps it as `66.6667°C`, so the P
 
 ![Save](help_pictures/Step_Add_Process_09_Save.png)
 
-## Step 10. Start it, and the Override pop-up
+## Step 10. Start it, and its Override
 
 Press **Start**. Next to the Process name you see what it is doing: **waiting (line 5, step S2.00000 Heat the strike water)**. Its line number turns green, and its dot in the list turns yellow.
 
-**The Override pop-up:** after a Process has waited 3 seconds in a `wait` or `sleep`, and no **Override button** is set to it or to **Any**, a small pop-up comes up on top of every screen: **Heat_Strike_Water is waiting**. One press of **Override** moves only this Process on, past the wait or sleep that holds it, for example when you can see the water is hot enough. **✕** hides it on this screen until the Process waits again. See [Override button](96-override-button).
+**Its Override:** after a Process has waited 3 seconds in a `wait` or `sleep`, an **Override button** set to it or to **Any** whose **Shows** is **Only while its Process waits** comes up on its Tab. One press of **Override** moves the Process on, past the wait or sleep that holds it, for example when you can see the water is hot enough, and the button goes again. There is no pop-up: put an Override button on a Tab (with no button the console says so once). See [Override button](96-override-button).
 
-- A wait **inside a loop** never pops up by itself. Add `show_Override` in the Process only where moving on is safe.
-- `show_Override "Press when the water is hot"` brings the pop-up up with your own words; `hide_Override` takes it away.
+- A wait **inside a loop** never brings the button by itself. Add `show_Override` in the Process only where moving on is safe.
+- `show_Override "Press when the water is hot"` brings the button up with your own words under its Label; `hide_Override` takes it away.
 
 **Stop** stops the Process. **Stop all** (on the left) stops every Process.
 
-![Start: waiting, and the Override pop-up](help_pictures/Step_Add_Process_10_Start.png)
+![Start: waiting](help_pictures/Step_Add_Process_10_Start.png)
 
 ## Step 11. Put it on a Tab: a Process Widget
 

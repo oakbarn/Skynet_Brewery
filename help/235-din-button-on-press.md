@@ -33,6 +33,6 @@ If the Process gets a new name (✏ Change name), the button follows it.
   button or a bump is not a second press.
 - What each press did is written in the **Console**, for example *pressed: Fire_Hose started* or *pressed: no Brew is waiting for
   an Override, so the press was ignored*.
-- A button set to **Advance** counts as an Override button for its Process, so that Process gets no Override pop-up on the screen.
+- A button set to **Advance** counts as an Override button for its Process.
 - In simulation, a click on the button and **Simulate: press** does the same as a real press.
 - A Process can still read the button's State as before (`if BM_30_DI@DIN_Fire~Hose_BH == true`).

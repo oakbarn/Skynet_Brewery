@@ -82,7 +82,7 @@ assert.equal(store.getProp('wgt_TMR_Water~elapsed_BH', 'visibility'), 'hidden');
 assert.ok(secs('wgt_TMR_Water~elapsed_BH') >= 19 && secs('wgt_TMR_Water~elapsed_BH') <= 22, 'true run time ' + store.getProp('wgt_TMR_Water~elapsed_BH', 'value'));
 
 // Manifold 3 Minutes: the Water Override button on the Brew House (Rule 16.11: every Tap Water Fill gets one) shuts the valve off early;
-// with a button set to it, no Override pop-up comes by itself (Rule 2.26)
+// the Process asks for its Override by itself; there is no pop-up (Rule 2.26, 2026-12-05)
 const ovrBtn = store.config.graphics.find(g => g.kind === 'override' && g.workspace === 'Brew House');
 assert.equal(ovrBtn?.process, U, 'the Water Override button is set to the Fire Hose and Manifold Process');
 assert.equal(ovrBtn.label, 'Water Override');
@@ -93,7 +93,7 @@ assert.ok(await until(() => on(MSV)), 'the Manifold Supply Valve opens');
 // the Brain lists the valves a Process opened: the Water Override (Only while tap water flows) comes up once one is open (Rule 16.11)
 assert.ok(eng.list().find(x => x.name === U).opened?.includes(MSV), 'the Process lists the valve it opened');
 await new Promise(r => setTimeout(r, 4000));
-assert.ok(!pops().some(p => p.how === 'auto'), 'no pop-up by itself: the button is there');
+assert.ok(pops().some(p => p.how === 'auto'), 'the Process asks for its Override (no pop-up: an Override button set to Only while its Process waits shows for it)');
 eng.override('Fritz', ovrBtn.process);
 assert.ok(await until(() => !on(MSV) && quiet()), 'Override shuts it off');
 assert.ok(secs('wgt_TMR_Water~elapsed_BH') > 0 && secs('wgt_TMR_Water~elapsed_BH') < 180, 'true run time to the Override ' + store.getProp('wgt_TMR_Water~elapsed_BH', 'value'));
