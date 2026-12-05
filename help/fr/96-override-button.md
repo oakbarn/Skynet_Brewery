@@ -18,13 +18,15 @@ Seul un operator ou un admin peut appuyer dessus. Chaque Process qui a avancé �
 
 Les Processes tournent en même temps et chacun pour soi : un Process de brassage, et un Process Fire Hose ou Manifold lancé à côté. Réglez chaque bouton sur le Process qui lui correspond : un appui ne fait jamais avancer les autres.
 
-## La fenêtre Override {#the-override-pop-up}
+## Shows : seulement quand son Process attend {#shows-only-while-its-process-waits}
 
-Un Process sans bouton à lui a quand même un Override : une petite **fenêtre Override**, par-dessus tout, qui nomme le Process. Un appui fait avancer seulement ce Process. **✕** la cache sur cet écran jusqu'à ce qu'elle revienne.
+Il n'y a **pas de fenêtre Override** : l'Override est toujours un bouton sur un Tab. Réglez son **5. Shows** sur **Only while its Process waits** et il n'est sur son Tab que pendant que son Process (Any : un Process qui tourne) vous attend. Un appui le fait avancer et le bouton repart.
 
-- **Toute seule :** quand un Process attend depuis 3 secondes dans un `wait` ou un `sleep` et **qu'aucun bouton Override n'est réglé sur lui ni sur Any**. Un wait sur une température compte : vous voyez la cuve bouillir avant qu'elle atteigne la Boil Temp du jour et vous appuyez sur Override.
-- **Jamais toute seule dans une boucle :** un wait ou un sleep au-dessus duquel un `goto` plus bas revient (un `if` imbriqué qui attend une vanne ou un élément chauffant) n'est pas sûr à sauter à l'aveugle, donc il n'a pas de fenêtre toute seule.
-- **À la demande :** `show_Override` dans un Process la fait apparaître (avec un texte facultatif : `show_Override "Press when the boil is rolling"`), et `hide_Override` l'enlève. Elle part aussi quand on appuie dessus ou à la fin du Process. Voir [Langage des Process](22-process-language).
+- **Tout seul :** quand un Process attend depuis 3 secondes dans un `wait` ou un `sleep`. Un wait sur une température compte : vous voyez la cuve bouillir avant qu'elle atteigne la Boil Temp du jour et vous appuyez sur Override.
+- **Jamais tout seul dans une boucle :** un wait ou un sleep au-dessus duquel un `goto` plus bas revient (un `if` imbriqué qui attend une vanne ou un élément chauffant) n'est pas sûr à sauter à l'aveugle, donc le bouton ne vient pas tout seul.
+- **À la demande :** `show_Override` dans un Process fait apparaître le bouton (avec un texte facultatif sous son Label : `show_Override "Press when the boil is rolling"`), et `hide_Override` l'enlève. Il part aussi quand on appuie dessus ou à la fin du Process. Voir [Langage des Process](22-process-language).
+- **Aucun bouton pour lui :** quand un Process attend et qu'aucun bouton Override d'un Tab n'est réglé sur lui ni sur Any, sa console le dit une fois. L'Override à la voix marche toujours ([MQTT et voix](15-mqtt-and-voice)).
+- **Construire le Brew Day** (☰ Menu > Brew Process) met un bouton Override (Any, Only while its Process waits) sur le Tab du Brew Day quand le Schema n'en a pas. L'exemple 3 Vessel 1 Pump en a un sur son Brew House.
 
 ## En ajouter un {#adding-one}
 
@@ -37,6 +39,7 @@ En Edit layout, appuyez sur **Override ➕** dans la barre Edit layout. Il est f
 - **1. Label** : ce que dit le bouton sur ce Tab, par exemple **Skip Fire Hose**. Un nouveau dit **Passer** (Override) ; vide le remet. Ce Label Override s'affiche dans la langue d'aide choisie (en français : **Passer**) ; un Label que vous tapez s'affiche tel que vous l'avez tapé. Les Rich Text Embedded Codes marchent ici (`\b`, `\n`, `\c{Yellow}` ...).
 - **2. Tab** et **3. Name** (fait par Skynet à partir du Label et du Tab).
 - **4. Process** : **Any** (chaque Process qui tourne sauf les Loopers, l'habituel) ou un Process de la liste. Si le Process change de nom, le bouton le suit.
+- **5. Shows** : **Always**, **Only while its Process waits** (plus haut) ou **Only while tap water flows** (l'Override d'un Tap Water Fill).
 - **Background** (Show ou None), **Fore color** (son ⬢ contient Font size, Font, Bold et Alignment) et **Back color**.
 - **X**, **Y**, **Width**, **Height** et le **Widget Type**.
 

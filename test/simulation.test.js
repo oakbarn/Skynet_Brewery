@@ -95,7 +95,7 @@ assert.throws(() => sim.skipToNext(), /only/, 'too close to skip to');
 
 // Auto skip: each step runs "watch" seconds, then skips to just before the next; a wait on a reading is not skipped
 sim.save({ autoSkip: true, watch: 1, reachWaits: false });
-const ap = []; engine.on('print', p => { if (p.script === 'Auto') ap.push(p.text); }); engine.start('Auto', 'test');
+const ap = []; engine.on('print', p => { if (p.script === 'Auto' && !p.text.startsWith('Waiting: no Override button')) ap.push(p.text); }); engine.start('Auto', 'test');      // its one 'no Override button' line (Rule 2.26) is left out
 await wait(4000);
 assert.deepEqual(ap, ['a', 'b'], 'auto skip passed the 20 minute sleep: ' + ap.join(' | '));
 await wait(1500);

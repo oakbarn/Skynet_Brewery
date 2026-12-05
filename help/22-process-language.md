@@ -277,9 +277,9 @@ unlock_Equipment
 
 The Process output says which Tabs were locked. The 🔒 Locked switch on a Tab's row of ☰ Menu > Equipment Profile does the same for one Tab. See [Schemas and Equipment Profiles](28-schemas-and-equipment-profiles). A matching `lock_BrewDayRecipe` comes with the Brew Day Recipe.
 
-## The Override pop-up: show_Override
+## Ask for the Override: show_Override
 
-A Process can bring up its own **Override pop-up**: a Skynet Override button, on top of everything, that names this Process. One press moves only this Process on, past the wait or sleep that holds it (and out of the loop it sits in), the same as an Override button set to it. See [Override button](96-override-button).
+A Process can ask for its **Override**: an Override button on a Tab, set to this Process or to Any, whose **Shows** is **Only while its Process waits**, comes up. There is no pop-up. One press moves only this Process on, past the wait or sleep that holds it (and out of the loop it sits in). See [Override button](96-override-button).
 
 ```
 show_Override "Press when the boil is rolling"
@@ -287,6 +287,7 @@ wait Kettle_Temp >= skn_Boil_Temp
 hide_Override
 ```
 
-- `show_Override` brings it up; the text after it is optional and shows beside the Process name.
+- `show_Override` brings the button up; the text after it is optional and shows under its Label.
 - It stays up until it is pressed, `hide_Override`, or the Process ends.
-- A simple `wait` or `sleep` (not inside a loop) gets the pop-up by itself after 3 seconds when no Override button is set to this Process or to Any. A wait **inside a loop** (a `goto` further down jumps back above it, for example a nested `if` waiting on a valve or a heater) never pops up by itself: add `show_Override` only where moving on is safe.
+- A simple `wait` or `sleep` (not inside a loop) asks by itself after 3 seconds. A wait **inside a loop** (a `goto` further down jumps back above it, for example a nested `if` waiting on a valve or a heater) never asks by itself: add `show_Override` only where moving on is safe.
+- With no Override button on a Tab set to this Process or to Any, the console says so once.

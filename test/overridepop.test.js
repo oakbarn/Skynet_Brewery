@@ -1,6 +1,7 @@
-// Override per Process and the Override pop-up (OakBarn Brewery, 2026-11-19, Rule 2.26): Processes run side by side; a button set to one
-// Process moves only that one on; a Process held in a wait or sleep outside a loop with no button set to it (or Any) gets a pop-up
-// after 3 seconds; a wait inside a loop never pops up by itself; show_Override / hide_Override bring it up and take it away.
+// Override per Process (OakBarn Brewery, 2026-11-19, Rule 2.26): Processes run side by side; a button set to one Process moves only that
+// one on; a Process held in a wait or sleep outside a loop asks for its Override after 3 seconds; a wait inside a loop never asks by
+// itself; show_Override / hide_Override ask and stop asking. The ask is a Widget, not a pop-up (OakBarn Brewery, 2026-12-05): an Override
+// button set to Shows: Only while its Process waits is on its Tab while its Process asks.
 import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import { Store } from '../lib/store.js';
@@ -25,7 +26,13 @@ const pops = () => eng.overrideList().map(a => `${a.process}:${a.how}`).sort();
 for (const w of ['show_override', 'hide_override']) {
   assert.ok(KEYWORDS.has(w) && PROCESS_WORDS.has(w) && COMMANDS.includes(w), w);
 }
-assert.ok(ON_TOP.includes('#ovrPop'), 'the pop-up is on top (Rule 18.53)');
+assert.ok(!ON_TOP.includes('#ovrPop'), 'no Override pop-up any more (2026-12-05)');
+{
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.ok(!app.includes("id: 'ovrPop'"), 'the pop-up is gone');
+  assert.ok(app.includes("['wait', 'Only while its Process waits']"), 'Shows: Only while its Process waits');
+  assert.ok(app.includes("const ovrHiddenNow = g => g?.showWhen === 'wait' ? !ovrAskOf(g) : ovrWaitsForWater(g);"));
+}
 assert.equal(OVERRIDE_POP_MS, 3000);
 
 // inLoop: a goto further down that jumps back above the line
@@ -47,17 +54,19 @@ await pause(300);
 assert.equal(val('Step'), 1, 'the Brew still waits');
 assert.deepEqual(eng.override('Fritz', 'Nope'), [], 'a Process that is not running: nothing moves');
 
-// no button set to Brew: after 3 s it gets the pop-up by itself
+// after 3 s it asks for its Override by itself; with no button set to it, its log says so once
+const said = []; eng.on('print', e => said.push(`${e.script}: ${e.text}`));
 assert.deepEqual(pops(), []);
-assert.ok(await until(() => pops().includes('Brew:auto')), 'the pop-up comes by itself');
-// a button set to Any takes its place
-store.config.graphics.push({ id: 'b1', kind: 'override', workspace: 'Brew House', label: 'Override', process: '' });
-assert.ok(await until(() => !pops().length), 'an Any button: no pop-up');
-assert.equal(eng.hasOverrideButton('Brew'), true);
+assert.ok(await until(() => pops().includes('Brew:auto')), 'it asks by itself');
+assert.deepEqual(said.filter(x => x.includes('no Override button')), ['Brew: Waiting: no Override button on a Tab is set to this Process or to Any'], 'said once');
+assert.equal(eng.hasOverrideButton('Brew'), false);
+store.config.graphics.push({ id: 'b1', kind: 'override', workspace: 'Brew House', label: 'Override', process: '', showWhen: 'wait' });
+assert.equal(eng.hasOverrideButton('Brew'), true, 'an Any button is Brew\'s too');
+await pause(400);
+assert.ok(pops().includes('Brew:auto'), 'it still asks: the button shows while it does');
 store.config.graphics[0].process = 'Fire_Hose';
 assert.equal(eng.hasOverrideButton('Brew'), false, 'a button set to another Process is not Brew\'s');
-assert.ok(await until(() => pops().includes('Brew:auto')));
-// pressing it (the pop-up sends the Process) moves Brew on and takes the pop-up away
+// pressing it moves Brew on and the ask goes
 eng.override('Fritz', 'Brew');
 assert.ok(await until(() => val('Step') === 2));
 assert.deepEqual(pops(), []);

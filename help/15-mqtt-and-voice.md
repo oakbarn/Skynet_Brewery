@@ -23,13 +23,14 @@ Hardware inputs and temperatures are always read only, and a gGlobal is never sh
 
 ## Done, Override and Manual Valve Set
 
-A pop-up button can be pressed by MQTT or by voice (Home Assistant gets a button for each):
+A pop-up or Widget button can be pressed by MQTT or by voice (Home Assistant gets a button for each):
 
 | Command | Topic | What it presses |
 |---|---|---|
 | **Done** | `brewpanel/cmd/done` | Done on a pop-up showing now: a Manual valve (Opened or Closed), a Confirmation, a hose, a plain ask, a "set it by hand" ask |
 | **Acknowledge** | `brewpanel/cmd/acknowledge` | Every ✔ Acknowledge pop-up: the blue ones on every screen, Flame Out, Brain notices |
 | **Override** | `brewpanel/cmd/override` | The Override button (send a Process name, or nothing for Any) |
+| **Alarm Off** | `brewpanel/cmd/alarmoff` | Turns Off the Alarm that went On first; the next one stays On until you say it again (music is left alone) |
 | **Manual Valve Set** | `brewpanel/cmd/manualvalve/set` | Done on a Manual valve pop-up only |
 
 - With none showing, nothing happens.

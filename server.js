@@ -22,6 +22,7 @@ import { readStandby, writeStandby, clearStandby, onBrainComputer, otherScreens,
 import { writeStopKey, removeStopKey, stopAllowed } from './lib/stoppanel.js';
 import { openAppWindow, closeAppWindow, openInDefaultBrowser } from './lib/appwindow.js';
 import { DONATE_LINK } from './lib/donation.js';
+import { hopAlertToAlarms, hopAlarmOff, brewWidgets } from './lib/processwidgets.js';
 import { ProcessTemplates, MAJOR_STEPS, FIELDS, RECIPE_FIELDS, brewSetup, buildBrewDay, recipeValues, brewNames, isBrewName, SKIP } from './lib/brewprocess.js';
 import { checkControlled } from './public/semi.js';
 import { isCodeValue } from './public/codevalue.js';
@@ -265,7 +266,14 @@ const recipes = new RecipeStore(path.join(path.dirname(CONFIG), 'recipes'));
 const currentRecipe = () => store.config.recipe ?? null;
 // the Recipe's Boil Profile (its Hop Stand boxes), picked as the Process picks it (lib/brewprocess.js)
 const boilProfileOf = rc => brewProfiles.boil.list().find(x => x.id === (rc?.boilProfile || store.config.brewDefaults?.boilProfile)) || null;
-const hopAlerts = new HopAlerts({ store, timers: engine.brewTimers, clock: () => clock.now(), send: a => broadcast('hopAlert', a), defaults: () => store.config.brewDefaults ?? {}, recipe: currentRecipe, boilProfile: boilProfileOf });
+// A hop alert turns On the Alarm Widgets that show the hop alerts (OakBarn Brewery, 2026-12-05, Rules 17.4, 17.20): no bar on top. With none
+// on a Tab, the Process log says so with the alert's words. Every screen still gets it for the voice.
+const sendHopAlert = a => {
+  const alarms = hopAlertToAlarms(store, a);
+  if (!alarms.length) engine.print('system', `Hop alert: ${a.text} (no Alarm on a Tab shows the hop alerts: switch on Shows the hop alerts on a Pre-Hop or User Alarm)`);
+  broadcast('hopAlert', { ...a, alarms });
+};
+const hopAlerts = new HopAlerts({ store, timers: engine.brewTimers, clock: () => clock.now(), send: sendHopAlert, defaults: () => store.config.brewDefaults ?? {}, recipe: currentRecipe, boilProfile: boilProfileOf });
 // a Recipe always has its Brew on Tab when this Schema has a Tab with an Equipment Profile (Rule 17.13); its Expected Gravity uses
 // that Tab's profile's Efficiency and nothing else
 // A Recipe that comes in (imported, opened from the library or saved on the Recipe tab) lets a Process waiting in ask_recipe go on
@@ -319,6 +327,7 @@ function broadcast(type, data) {
 }
 function flush() { if (Object.keys(pending).length) { broadcast('values', pending); pending = Object.create(null); } }
 store.on('change', (name, prop, v) => {
+  if (prop === 'active' && v === false) hopAlarmOff(store, name);      // the next hop alert starts a new text
   // a Momentary button's short "true" is sent at once so every screen sees the flash
   if (v === false && pending[name]?.[prop] === true) flush();
   (pending[name] ??= {})[prop] = plain(v);
@@ -1035,7 +1044,11 @@ async function route(req, res) {
     const keep = new Set(out.map(x => x.name)), gone = [];
     for (const n of engine.list().map(x => x.name ?? x).filter(isBrewName)) if (!keep.has(n) && !engine.running.has(n)) { engine.remove(n); gone.push(n); }
     store.writeConfig(); engine.renumber();
-    return ok(res, { built: out.map(x => x.name), removed: gone });
+    // the Brew Day's Widgets (OakBarn Brewery, 2026-12-05): a Hop Alerts Alarm and an Override that shows while a Process waits, on the
+    // Brew Day's Tab, when the Schema has none yet
+    const w = brewWidgets(store.config, brewSetup(store.config).fields, store.config.brewDefaults ?? {});
+    if (w.added.length) { store.saveLayout({ elements: w.elements, graphics: w.graphics }); broadcast('config', {}); }
+    return ok(res, { built: out.map(x => x.name), removed: gone, widgets: w.added });
   }
   if (p === '/ui/brewprocess/start' && m === 'POST') {
     const first = brewNames(brewSetup(store.config))[0];

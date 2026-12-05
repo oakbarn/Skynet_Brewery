@@ -22,7 +22,7 @@ Built from the Process reader and runner (lib/engine.js), 2026-11-21. Upper and 
 | `declare` / `new` (gGlobal) | `new gV gV_Strike = 163` | Makes a gGlobal the first time the line runs; the `= 163` is its first value only. Words: `gGlobalValue`/`gV`, `gGlobalString`/`gS`, `gGlobalTime`/`gT`, `gGlobalDateTime`/`gD`, `gGlobalBoolean`/`gB`. `new value gV_X` works too. A wrong prefix is an error. | 1.24, Help 145 |
 | `delay` | `delay 7` | Waits a number of **seconds** (`sleep 7000`). Decimals and variables work. Override and Testing work as on `sleep`. | 16.12, Help 22 |
 | `goLine` | `goLine 235` | Goes to a line number, like `goto` to a `[Label]`. The number follows its line when lines are added or taken out above it. | 16.10, Help 22 |
-| `hide_Override` | `hide_Override` | Takes away this Process's Override pop-up. | 2.26, Help 96 |
+| `hide_Override` | `hide_Override` | Stops this Process asking for its Override: an Override button set to Only while its Process waits goes. | 2.26, Help 96 |
 | `hop_alert` | `hop_alert "Pre Boil"` / `"Mash"` / `"1st Wort"` / `"Hop Stand High"` (Middle, Low) / `"Fermenter"` | Sends one hop alert that comes before or after the boil, when the brew gets there: Strike reached, Mash Timer started, just before the First Run, the wort at a Hop Stand, every Fermenter filled. Pre Boil, Mash and 1st Wort are All Grain only. No Recipe or no such hops: nothing is sent, the Process goes on. | 17.20, Help 99 |
 | `import_recipe` | `import_recipe "Recipes/My IPA.bsmx"` | Loads a Recipe file. A second text picks one recipe from a file with many. | 17.3, Help 99 |
 | `lock_Equipment` | `lock_Equipment` | Locks the equipment (vessels, IPs, pipes, hoses) on every Tab of the Schema that has some. | 2.62, Help 22 |
@@ -33,7 +33,7 @@ Built from the Process reader and runner (lib/engine.js), 2026-11-21. Upper and 
 | `remove_Chiller` | `remove_Chiller = BK_Vessel` or `remove_Chiller` | Takes a placed chiller off that Vessel, or every placed one. A chiller put in by hand is never taken off. | 5.42 |
 | `send_db` | `send_db HLT_Temp` | Sends its reading to the database now, whatever its own setting. | 6.14 |
 | `send_db_group` | `send_db_group Readings` | Sends every item of that Database Group now, once. | 6.14 |
-| `show_Override` | `show_Override "Press when the boil is rolling"` | Brings up this Process's Override pop-up (text optional). It stays until pressed, `hide_Override`, or the Process ends. | 2.26, Help 22 |
+| `show_Override` | `show_Override "Press when the boil is rolling"` | This Process asks for its Override: an Override button set to it or to Any with Shows Only while its Process waits comes up on its Tab (text optional, under its Label; no pop-up). It stays until pressed, `hide_Override`, or the Process ends. | 2.26, Help 22 |
 | `start_db_group` | `start_db_group Mash` | The Group's items are sent by their own setting from now on. | 6.14 |
 | `start_hop_alerts` | `start_hop_alerts` / `start_hop_alerts "Boil_Timer"` / `start_hop_alerts "Boil_Timer", 1` | Starts the Recipe's hop alerts: on Skynet's own clock, or following a timer. The number is timer seconds per boil minute (60 = real time, 1 = Testing). | 17.4, Help 99 |
 | `step` | `step "Mash in"` | Marks a step. Skynet numbers it on Save (1.00000, S1.00000 ...); never type the number. | Help 22 |

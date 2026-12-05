@@ -206,7 +206,7 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 #toast.show { opacity: 1; }
 /* Rule 18.53: every pop-up is on top of every dialog (public/ontop.js makes each a popover). Take away the browser's own popover look
    (centered, border, white box) so each keeps its own; zero weight, so each pop-up's own rules win. The holder in a dialog takes no room. */
-:where(.vpop, #buildBack, #undoNote, .alertBar, .mvAskBar, #brewTimers, #ovrPop, #boilAskBox, #brainNotices, #flameOutBox, .bluePopBox, .jobPickBar, #toast):where([popover]) { inset: auto; margin: 0; padding: 0; border: 0; background: transparent; color: inherit; overflow: visible; width: auto; height: auto; }
+:where(.vpop, #buildBack, #undoNote, .alertBar, .mvAskBar, #brewTimers, #boilAskBox, #brainNotices, #flameOutBox, .bluePopBox, .jobPickBar, #toast):where([popover]) { inset: auto; margin: 0; padding: 0; border: 0; background: transparent; color: inherit; overflow: visible; width: auto; height: auto; }
 .onTopHost { display: contents; }
 #toast.ok { background: #1e7a34; }
 #toast b { display: block; font-size: 1.3em; }
@@ -869,12 +869,6 @@ dialog.nameDlg .muted { font-size: 0.85em; }
 .mvAskRow .valveDo { font-size: 1.15em; margin: 0; }
 .mvAskRow button { margin-left: 8px; }
 /* the Override pop-up (Rule 2.26): a Skynet Override button for each Process that waits with no button set to it, or asked for one */
-.ovrPop { position: fixed; right: 16px; bottom: 16px; z-index: 1001; display: flex; flex-direction: column; gap: 8px; max-width: min(340px, calc(100vw - 32px)); }
-.ovrPopRow { background: var(--panel); color: var(--text); border: 2px solid #c0392b; border-radius: 10px; padding: 8px 10px; box-shadow: 0 4px 16px rgba(0,0,0,.35); }
-.ovrPopWho { margin-bottom: 6px; overflow-wrap: anywhere; }
-.ovrPopBar { display: flex; gap: 8px; align-items: stretch; }
-.ovrPop .ovrBtn { flex: 1; min-height: 44px; font-size: 1.2em; font-weight: 700; color: #fafafa; background: #c0392b; border: 2px solid rgba(0,0,0,.45); border-radius: 8px; cursor: pointer; }
-.ovrPop .ovrPopX { min-width: 44px; }
 /* the Skynet Brew Timers (Rule 2.68): top middle of every screen while one runs */
 .brewTimers { position: fixed; top: 6px; left: 50%; transform: translateX(-50%); z-index: 1000; display: flex; gap: 8px; pointer-events: none; }
 .brewTimer { pointer-events: auto; background: #111; color: #ff4d3a; border: 2px solid #c0392b; border-radius: 8px; padding: 2px 12px; text-align: center; box-shadow: 0 3px 10px rgba(0,0,0,.4); }
@@ -1176,6 +1170,7 @@ dialog.imgOpenDlg h3 { margin: 0; }
 #ws.editing .gfx.ovr.vhidden { display: flex; opacity: 0.35; }      /* Shows: Only while tap water flows (Rule 16.11): faint in Edit layout */
 .gfx.ovr .ovrBtn { flex: 1; display: flex; align-items: center; padding: 0 8px; border: 2px solid rgba(0,0,0,.45); border-radius: 8px; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,.35); overflow: hidden; }
 .gfx.ovr .ovrBtn:active { transform: translateY(1px); box-shadow: 0 1px 2px rgba(0,0,0,.35); }
+.gfx.ovr .ovrAskText { display: block; font-size: .55em; font-weight: 400; line-height: 1.2; }
 #ws.editing .gfx.ovr .ovrBtn { pointer-events: none; }
 
 /* ☰ Menu > Recipe (public/app.js renderRecipeTab): Fritz's layout, 2026-10-31. Box header colors by kind:
@@ -1224,8 +1219,6 @@ dialog.imgOpenDlg h3 { margin: 0; }
 .rcDrop td { font-weight: 600; }
 .rcVoice { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .rcVoice .btnLink { padding: 2px 8px; border: 1px solid currentColor; border-radius: 4px; text-decoration: none; }
-.hopAlertBar { background: #1d5e2a; }
-.hopAlertBar.drop { background: #8f1d17; font-size: 1.15em; }
 /* the Hops tab (Fritz's layout, 2026-10-31) */
 .hopHead { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; margin: 0 0 10px; }
 .hopHead h2 { margin: 0; font-family: Georgia, serif; }

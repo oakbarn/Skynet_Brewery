@@ -42,6 +42,7 @@ Les listes Set Graphic et Active overlay ne contiennent que des images Skynet : 
 - **Text** : ce qu'elle dit (`.string` dans un Process). Les codes Rich Text marchent dedans.
 - **Fore color** et **Back color** : les couleurs de son texte (`.fore` et `.back` dans un Process).
 - **Play time** : combien de secondes elle reste On, puis elle se met Off toute seule. Vide = jusqu'à ce qu'on la touche.
+- **Shows the hop alerts** : On, les alertes houblon de la Recipe s'allument dans cette Alarm, leurs mots comme son Text (vert pour un avertissement, rouge pour un ajout). Voir [Onglet Recipe](99-recipe-tab).
 
 ## Pre-Hop Alarm
 

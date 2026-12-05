@@ -23,13 +23,14 @@ Les entrées matérielles et les températures sont toujours en lecture seule, e
 
 ## Done, Override et Manual Valve Set {#done-override-and-manual-valve-set}
 
-Un bouton de fenêtre peut être appuyé par MQTT ou par la voix (Home Assistant reçoit un bouton pour chacun) :
+Un bouton de fenêtre ou de Widget peut être appuyé par MQTT ou par la voix (Home Assistant reçoit un bouton pour chacun) :
 
 | Commande | Sujet (topic) | Ce qu'elle appuie |
 |---|---|---|
 | **Done** | `brewpanel/cmd/done` | Done sur une fenêtre affichée en ce moment : une vanne manuelle (ouverte ou fermée), une Confirmation, un tuyau, un ask simple, un ask « réglez-le à la main » |
 | **Acknowledge** | `brewpanel/cmd/acknowledge` | Chaque fenêtre ✔ Acknowledge : les bleues sur chaque écran, Flame Out, les avis du Brain |
 | **Override** | `brewpanel/cmd/override` | Le bouton Override (envoyez un nom de Process, ou rien pour Any) |
+| **Alarm Off** | `brewpanel/cmd/alarmoff` | Met Off l'Alarm qui s'est mise On la première ; la suivante reste On jusqu'à ce que vous le redisiez (la musique continue) |
 | **Manual Valve Set** | `brewpanel/cmd/manualvalve/set` | Done sur une fenêtre de vanne manuelle seulement |
 
 - Sans fenêtre, rien ne se passe.

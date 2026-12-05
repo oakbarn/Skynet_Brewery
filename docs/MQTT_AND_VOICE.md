@@ -89,6 +89,7 @@ Everything uses the **Topic name** from Settings (default `brewpanel`).
 | `brewpanel/cmd/acknowledge` | **Acknowledge**: closes every ✔ Acknowledge pop-up (the blue ones on every screen, Flame Out, Brain notices). |
 | `brewpanel/cmd/override` | **Override**: the same as the Override button. Empty: Any; or send a Process name. |
 | `brewpanel/cmd/manualvalve/set` | **Manual Valve Set**: Done, on Manual valve pop-ups only. |
+| `brewpanel/cmd/alarmoff` | **Alarm Off**: turns Off the Alarm that went On first; the next stays On until it is said again (Sound only Alarms, music, are left alone). Home Assistant gets an **Alarm Off** button. |
 
 An SG item (Units SG, or a Hydrometer in SG) set through `set/<name>` or the web API takes gravity points: `52` or `1052` is kept as `1.052`.
 
