@@ -33,6 +33,6 @@ Si le Process change de nom (✏ Change name), le bouton le suit.
   donc maintenir le bouton ou un choc n'est pas un second appui.
 - Ce que chaque appui a fait est écrit dans la **Console**, par exemple *pressed: Fire_Hose started* ou *pressed: no Brew is
   waiting for an Override, so the press was ignored*.
-- Un bouton réglé sur **Advance** compte comme un bouton Override pour son Process, donc ce Process n'a pas de pop-up Override à l'écran.
+- Un bouton réglé sur **Advance** compte comme un bouton Override pour son Process.
 - En simulation, un clic sur le bouton puis **Simulate: press** fait la même chose qu'un vrai appui.
 - Un Process peut toujours lire le State du bouton comme avant (`if BM_30_DI@DIN_Fire~Hose_BH == true`).

@@ -87,11 +87,11 @@ console.log('stepbystep wiring guides ok');
 console.log('stepbystep 1-Wire ok');
 
 // Step by Step: Add a Process (Help 240, Panel Updates entry 39): the Process editor, ➕ Add New Process..., a wait, a sleep with a Skynet
-// Constant (skn_), temperatures typed in Units, Check, Save, Start and the Override pop-up, then a Process Widget; French too.
+// Constant (skn_), temperatures typed in Units, Check, Save, Start and its Override, then a Process Widget; French too.
 {
   const f = 'help/240-step-by-step-add-a-process.md', g = read(f);
   assert.match(g, /^# Step by Step: Add a Process\n/, f + ' is a Step by Step guide');
-  for (const w of ['➕ Add New Process...', '📐 Constants', 'skn_const_Ms_p_Min', 'Settings > Units', '66.6667°C', 'Override pop-up', 'show_Override', 'Process Widget', 'Finish Build ... > Move to Tab'])
+  for (const w of ['➕ Add New Process...', '📐 Constants', 'skn_const_Ms_p_Min', 'Settings > Units', '66.6667°C', 'Only while its Process waits', 'show_Override', 'Process Widget', 'Finish Build ... > Move to Tab'])
     assert.ok(g.includes(w), f + ' covers ' + w);
   assert.match(g, /^wait HLT_Vessel\.BM1w1_1_HLT_BH >= 152$/m, 'the wait uses the 3 Vessel sample HLT probe (Rule 11.7)');
   assert.match(g, /^HLT_Vessel\.BM_8_DO@H_Element_HLT~element_BH\.setpoint = 152$/m, 'and its HLT element');

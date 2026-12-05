@@ -509,7 +509,7 @@ async function load() {
   startupView();
   if (S.importBuild) vbFromHash();      // the BruControl Import's Vessels step: build this vessel
 }
-function renderAll() { renderValves(S.valves); renderOverrides(S.overrides); renderBrewTimers(S.brewTimers); renderSchemaPick(); renderTabs(); renderMenu(); renderWs(); renderScripts(); renderGlobals(); renderDevices(); renderSettings(); renderMqtt(); renderConsole(); renderSimBar(); }
+function renderAll() { renderValves(S.valves); renderOverrides(); renderBrewTimers(S.brewTimers); renderSchemaPick(); renderTabs(); renderMenu(); renderWs(); renderScripts(); renderGlobals(); renderDevices(); renderSettings(); renderMqtt(); renderConsole(); renderSimBar(); }
 
 // Memory and work (OakBarn Brewery, 2026-11-12: "I would rather it not be a memory hog over speed"):
 // - while this browser tab can't be seen (another tab, minimized, a phone asleep) the Tab's pictures, pipes and the Output
@@ -571,7 +571,7 @@ function connect() {
   es.addEventListener('acknowledge', () => { document.querySelectorAll('.bluePopBox').forEach(b => b.remove()); if (document.querySelector('#boilAskBox .boilAskAck')) document.getElementById('boilAskBox')?.remove(); });
   es.addEventListener('hopAlert', e => hopAlert(JSON.parse(e.data)));
   es.addEventListener('recipe', () => { if (menuTab === 'recipe' && !profDirty.recipe) { rcView = null; renderMenuPane(); } });
-  es.addEventListener('overrides', e => renderOverrides(S.overrides = JSON.parse(e.data)));      // Override pop-ups (Rule 2.26)
+  es.addEventListener('overrides', e => { S.overrides = JSON.parse(e.data); renderOverrides(); });      // a Process asks for its Override (Rule 2.26)
   es.addEventListener('valves', e => { S.valves = JSON.parse(e.data); renderValves(S.valves); if (view === 'workspace') renderPipes(); });
   es.addEventListener('flow', e => { S.flow = JSON.parse(e.data); if (view === 'workspace') renderPipes(); });
   es.addEventListener('brewTimers', e => renderBrewTimers(S.brewTimers = JSON.parse(e.data)));      // the Skynet Brew Timers (Rule 2.68)     // flow colors a Process set (Rule 5.21)
@@ -2041,9 +2041,14 @@ const procOpened = p => (S?.scripts || []).some(x => x.state === 'running' && (!
 const ovrWaitsForWater = g => g?.showWhen === 'water' && !L().elements.some(e => (e.tapwater || (e.type === 'digitalOut' && e.subtype === 'pump')) && e.workspace === g.workspace && isOn(e.name)) && !procOpened(String(g.process ?? '').trim()) && !tapMovesOn(g.workspace);
 // the Override buttons that wait for water, on this Tab, looked at again (a valve changed, or a Process opened or ended)
 function refreshWaterOverrides() { if (!S?.config) return; for (const g of L()?.graphics || []) if (g.kind === 'override' && g.showWhen === 'water' && g.workspace === wsName) { const on = $(`#ws .gfx[data-gid="${CSS.escape(g.id)}"]`); if (on) on.classList.toggle('vhidden', ovrWaitsForWater(g)); } }
+// Shows: Only while its Process waits (OakBarn Brewery, 2026-12-05: the Override "needs to be a Widget", not a pop-up; Rule 2.26): the
+// button is on its Tab only while its Process (or, for Any, a running Process that is not a Looper) asks for an Override: held 3 s in a
+// wait or sleep outside a loop, or show_Override. The text after show_Override shows under its Label.
+const ovrAskOf = g => { const p = String(g?.process ?? '').trim(); return (S?.overrides || []).find(a => !p || a.process === p); };
+const ovrHiddenNow = g => g?.showWhen === 'wait' ? !ovrAskOf(g) : ovrWaitsForWater(g);
 function fillOverride(n, g) {
   n.classList.add('ovr'); place(n, g);
-  n.classList.toggle('vhidden', ovrWaitsForWater(g));
+  n.classList.toggle('vhidden', ovrHiddenNow(g));
   const who = String(g.process ?? '').trim();
   const b = h('button', { type: 'button', class: 'ovrBtn', title: who ? `Override: ${who} moves on past the wait, sleep or loop that holds it` : 'Override: every running Process (Any) moves on past the wait, sleep or loop that holds it' });
   setRich(b, !g.label || g.label === OVR.label ? safetyWord(OVR.label) : g.label);      // its own Label Override in the Help language; a typed Label as it is
@@ -2051,18 +2056,16 @@ function fillOverride(n, g) {
   b.style.fontFamily = tbFontCss(g.font) || g.font || '';
   b.style.color = g.color || OVR.color; b.style.backgroundColor = g.panelBg === 'none' ? 'transparent' : g.backColor || OVR.backColor;      // Background None (Rule 18.50 #2)
   const a = (g.align || OVR.align).toLowerCase(); b.style.justifyContent = a === 'left' ? 'flex-start' : a === 'right' ? 'flex-end' : 'center'; b.style.textAlign = a;
+  const ask = g.showWhen === 'wait' && ovrAskOf(g);
+  if (ask) { b.style.flexDirection = 'column'; b.style.alignItems = b.style.justifyContent; b.style.justifyContent = 'center'; b.title = `${ask.process} is waiting. One press: it moves on past the wait or sleep that holds it.`; if (ask.text) b.append(h('small', { class: 'ovrAskText' }, ask.text)); }
   n.replaceChildren(b);
 }
-// body: { id } of the button pressed (the Brain looks up its Process), or { process } from the Override pop-up
+// body: { id } of the button pressed (the Brain looks up its Process), or { process }
 const pressOverride = guard(async (body = {}) => {
   if (!can('operator')) throw new Error('Only an operator or an admin can press Override');
   const r = await api('POST', '/ui/override', body);
   toast(r.processes?.length ? `Override: ${r.processes.join(', ')} ${r.processes.length === 1 ? 'moves' : 'move'} on` : r.stopped?.length ? `Override: flow stopped (${r.stopped.join(', ')})` : r.process ? `Override: ${r.process} is not running` : 'Override: no Process is running');
 });
-// The Override pop-up (OakBarn Brewery, 2026-11-19, Rule 2.26): a Skynet Override button, on top, for each Process that asks for one
-// (show_Override in the Process) or that waits with no Override button set to it (by itself, after 3 seconds in a wait or sleep
-// outside a loop). Each names its Process; one press moves only that Process on. ✕ hides it on this screen until it pops up again.
-const ovrHidden = new Map();      // Process -> since of the pop-up hidden with ✕
 // The Skynet Brew Timers (OakBarn Brewery, 2026-11-22, Panel Update 9 items 10d and 31, Rule 2.68): skn_Boil_Timer, skn_Mash_Timer and
 // skn_Whirlpool_Timer show themselves on every screen while they count down and hide when they are over. hh:mm until 5 minutes are
 // left, then hh:mm:ss (the Brain sends the text). A Process starts them; a person sets only their Labels (☰ Menu > Default settings).
@@ -2075,18 +2078,12 @@ function renderBrewTimers(list = []) {
   box.replaceChildren(...run.map(t => h('div', { class: 'brewTimer' + (t.left <= 300 ? ' last5' : ''), title: BREW_TIMER_TIP(t.name) },
     h('div', { class: 'brewTimerLbl' }, t.label), h('div', { class: 'brewTimerTime' }, t.text))));
 }
-function renderOverrides(list = []) {
-  for (const [n, t] of ovrHidden) if (!list.some(a => a.process === n && a.since === t)) ovrHidden.delete(n);
-  const show = list.filter(a => ovrHidden.get(a.process) !== a.since);
-  let box = $('#ovrPop');
-  if (!show.length) { box?.remove(); return; }
-  if (!box) { box = h('div', { id: 'ovrPop', class: 'ovrPop', role: 'status' }); document.body.append(box); }
-  box.replaceChildren(...show.map(a => h('div', { class: 'ovrPopRow' },
-    h('div', { class: 'ovrPopWho' }, h('b', {}, a.process), a.text ? ` ${a.text}` : a.how === 'auto' ? ' is waiting' : ''),
-    h('div', { class: 'ovrPopBar' },
-      can('operator') ? h('button', { type: 'button', class: 'ovrBtn', title: `One press: ${a.process} moves on past the wait or sleep that holds it. Only this Process moves on.`, onclick: () => pressOverride({ process: a.process }) }, safetyWord(OVR.label))
-        : h('span', { class: 'muted' }, 'An operator or admin can press Override.'),
-      h('button', { type: 'button', class: 'ovrPopX', title: 'Hide it on this screen. It pops up again next time this Process waits.', onclick: () => { ovrHidden.set(a.process, a.since); renderOverrides(S.overrides); } }, '✕')))));
+// a Process asks for its Override, or no longer does (Rule 2.26): no pop-up (OakBarn Brewery, 2026-12-05: red pop-ups are "not for
+// something a User could add in a Process himself"); the Override buttons that show only while their Process waits are drawn again
+function renderOverrides() {
+  if (!S?.config || typeof L !== 'function' || !L()) return;
+  const ws = curWs()?.name ?? wsName;
+  for (const g of L().graphics || []) if (g.kind === 'override' && g.showWhen === 'wait' && g.workspace === ws) { const n = $(`#ws .gfx[data-gid="${CSS.escape(g.id)}"]`); if (n) fillOverride(n, g); }
 }
 
 // variable class: gGlobal (the Shared Variable class was removed on 2026-11-07 and 2026-11-09, Rule 1.25; gKonstant and gAPI became one class, gGlobal, on 2026-10-30; the old Global class is retired: lib/globals.js)
@@ -11513,6 +11510,8 @@ const ALM_GRAPHIC_POP = { title: 'Graphic Dialog: the other background pictures'
 // Alarm Priority (Rule 7.18, OakBarn Brewery 2026-11-09)
 const ALM_PRIORITY_TIP = 'When two Alarms sound at once, the lower Priority plays first: all the 1s before the first 2, and 1 before 1.1 before 1.15 before 1.2. Up to two decimal places, so an Alarm can go in between others without renumbering. Empty = its Kind\'s number (Brew Flow 1, Hop 2, Pre-Hop 3, General 4, Sound only 5). Two with the same Priority play in the order they went On: the first one On is 1a, the next 1b, even when they go On in the same second. A Process: alm_Name.priority = 1.15';
 const ALM_STRING_TIP = 'The text the Alarm shows. Rich Text codes work in it. A Process: alm_Name.string = "Add the Flavor Hops"';
+// the Recipe's hop alerts show on this Alarm (OakBarn Brewery, 2026-12-05: "Alarms like Hop Warnings are Alarm Widgets", Rules 17.4, 17.20)
+const ALM_HOPALERTS_TIP = 'On: the hop alerts of the Recipe come on in this Alarm, with their words as its Text: green for a warning, red for a drop. Two alerts before it is tapped Off show together. A click turns it Off.';
 const ALM_PLAYTIME_TIP = 'How many seconds the Alarm stays On; then it turns itself Off. A click turns it Off sooner. Empty or 0 = it stays On until it is tapped. A Process: alm_Name.playtime = 30';
 // The Alarm Widgets in the Hose Bib Model's order ("Recheck dialogs", OakBarn Brewery 2026-11-18, Rules 18.47, 18.50): the lock and
 // Hidden Locked in the title line (Visible is automatic); 1. Label; Label Visible; 2. Tab; Layer Order; 3. Name with Change Name; the
@@ -11542,7 +11541,8 @@ function alarmWidgetFields(it) {
     ...(k === 'prehop' ? [['hopAlarm', 'Goes with this Hop Alarm', 'elem'], ['before', 'How long before it (hh:mm:ss)', 'text', null, false, false, { def: '00:10:00' }]] : []),
     ['priority', 'Priority (lower plays first)', 'num', null, false, false, { tip: ALM_PRIORITY_TIP }],
     A.sound, A.sounds, A.fileIndex, A.loop,
-    ...(basic ? [] : [['string', 'Text', 'text', null, false, 'b', { up: 4, tip: ALM_STRING_TIP }], ['playTime', 'Play Time', 'num', null, false, false, { tip: ALM_PLAYTIME_TIP }]]),
+    ...(basic ? [] : [['string', 'Text', 'text', null, false, 'b', { up: 4, tip: ALM_STRING_TIP }], ['playTime', 'Play Time', 'num', null, false, false, { tip: ALM_PLAYTIME_TIP }],
+      ['recipeAlerts', 'Shows the hop alerts', 'bool', null, false, false, { tip: ALM_HOPALERTS_TIP }]]),
     ...EMAIL_FIELDS,
     ...ALARM_OUT_FIELDS,      // Alarm Digital Outputs (Rule 7.19)
     ...chainFields(it), ['_end', '', 'boxend'],
@@ -12448,9 +12448,9 @@ function chartWidgetFields() {
 // Override button (Rule 2.26): one press and the Process it is set to (or Any: every running Process) moves on
 const OVR_TIPS = {
   label: 'What the button says on this Tab, for example Skip Fire Hose. One press and its Process moves on: a wait or sleep is passed and the loop it sits in is left. A Tab may have as many as you like.',
-  process: 'Which Process this button moves on. Any (the usual): every running Process except Loopers. A Process picked: only that one, so a Fire Hose or Manifold Process running beside the Brew is overridden on its own. A Process that waits with no button set to it (or to Any) gets an Override pop-up naming it. If the Process gets a new name, the button follows it.',
+  process: 'Which Process this button moves on. Any (the usual): every running Process except Loopers. A Process picked: only that one, so a Fire Hose or Manifold Process running beside the Brew is overridden on its own. If the Process gets a new name, the button follows it.',
   name: 'Made by Skynet from the Label and the Tab.',
-  showWhen: 'Always: the button is always on its Tab. Only while tap water flows: it shows only while tap water flows: a tap water valve on its Tab is open, tap water runs through a pipe there, or a valve its Process opened is open, so a Tap Water Fill has its Override once the water is on and none during a warning before.',
+  showWhen: 'Always: the button is always on its Tab. Only while its Process waits: it shows when its Process (Any: a running Process) has waited 3 seconds in a wait or sleep, or asks with show_Override, and goes when it moves on. Only while tap water flows: it shows only while tap water flows: a tap water valve on its Tab is open, tap water runs through a pipe there, or a valve its Process opened is open, so a Tap Water Fill has its Override once the water is on and none during a warning before.',
   color: 'The color of its words. The ⬢ beside it sets the font, size, Back color and alignment.',
 };
 // 4. Process: Any (empty) or one Process, picked from the list as on the Process Widget
@@ -12471,7 +12471,7 @@ function overrideFields(it) {
     ['workspace', '2. Tab', 'ws', null, false, false, { tip: WGT_TIPS.tab }],
     ['_nmro', '3. Name', 'ro', it.name || '', false, false, { tip: T.name }],
     ovrProcessField(it, T.process),
-    ['showWhen', '5. Shows', 'sel', [['', 'Always'], ['water', 'Only while tap water flows']], false, false, { tip: T.showWhen }],
+    ['showWhen', '5. Shows', 'sel', [['', 'Always'], ['wait', 'Only while its Process waits'], ['water', 'Only while tap water flows']], false, false, { tip: T.showWhen }],
     ...NOGFX_LOOK('color', { tip: T.color, attr: { title: 'Button look', fields: LOOK_FIELDS().filter(f => f[0] !== 'backColor').map(f => (f[0] === 'align' ? [f[0], f[1], f[2], TB_ALIGN_CHOICES.filter(c => c[0])] : f)) } }),
     ...wgtPlace(), wgtType('Override')];
 }
@@ -14480,7 +14480,7 @@ const INFO = {
   override: { title: 'Override Button Widget', properties: [
     ['One press', ': its Process moves on 100 ms later (Any: every running Process). A wait or a sleep it is held in is passed, and the loop it sits in (a goto back up, often inside an if) is left, so it goes on below it. Like the Simulator\'s skip, on the real clock.'],
     ['Process', ': Any (every running Process but Loopers) or one Process, so Processes running side by side (a Brew, a Fire Hose, a Manifold) are each overridden on their own.'],
-    ['Override pop-up', ': a Process held 3 seconds in a wait or sleep (not inside a loop) with no button set to it (or to Any) gets a pop-up naming it. show_Override in a Process brings it up on demand; hide_Override takes it away.'],
+    ['Shows', ': Always, Only while its Process waits (it comes when its Process has waited 3 seconds in a wait or sleep outside a loop, or on show_Override, and goes when it moves on; there is no pop-up), or Only while tap water flows.'],
     ['As many as you like', ': on one Tab or on several (COPY, then Finish Build ...); each has its own Label, Process and look.'],
     ['Label', ' (Override to start), with its font, size, bold, fore color, back color and alignment. Rich Text Embedded Codes work in it.'],
     ['No name and no background picture', '. Manual valves still wait for their click or Done, and Looper Processes (background loops) are left alone.']],
@@ -19878,7 +19878,7 @@ function errorRow(e, brewer) {
         : `✅ No error from line ${c.from} to the end`;
     res.replaceChildren(h('span', {}, said),
       ...(more?.sets?.length ? [h('span', { class: 'muted' }, ' · it would have set ' + more.sets.slice(0, 4).map(x => `${x.name}${x.prop && x.prop !== 'value' ? '.' + x.prop : ''} = ${x.value}`).join(', ') + (more.sets.length > 4 ? ' ...' : ''))] : []),
-      ...(c.reached && c.reached.op !== 'limit' && brewer ? [h('button', { type: 'button', title: 'Go on past this wait, like the Override pop-up does, and check up to the next wait or step', onclick: guard(() => check(true)) }, '▶ Override')] : []));
+      ...(c.reached && c.reached.op !== 'limit' && brewer ? [h('button', { type: 'button', title: 'Go on past this wait, like an Override press does, and check up to the next wait or step', onclick: guard(() => check(true)) }, '▶ Override')] : []));
   };
   const check = async override => {
     res.replaceChildren(h('span', { class: 'muted' }, '🧪 Checking (nothing real is switched) ...'));
@@ -21430,7 +21430,7 @@ function renderBrewProcessTab(box) {
     admin ? h('button', { onclick: guard(async () => { await save(); savedPop('Brew Process saved'); }) }, '💾 Save') : '',
     admin ? h('button', { class: 'primary', onclick: guard(async () => {
       if (built && !confirm(`Build the Brew Day again? ${names[0]} ... ${names[names.length - 1]} are made new from the Templates (the ones they replace are kept as .bak).`)) return;
-      await save(); const r = await api('POST', '/ui/brewprocess/build'); await loadBrewProcess(); renderMenuPane(); toast('Built: ' + r.built.join(', ') + (r.removed?.length ? '. Moved to the bin: ' + r.removed.join(', ') : ''));
+      await save(); const r = await api('POST', '/ui/brewprocess/build'); await loadBrewProcess(); renderMenuPane(); toast('Built: ' + r.built.join(', ') + (r.removed?.length ? '. Moved to the bin: ' + r.removed.join(', ') : '') + (r.widgets?.length ? '. Added to the Tab: ' + r.widgets.join(', ') : ''));
     }) }, '🔨 Build the Brew Day') : '',
     h('span', { class: 'spacer' }),
     can('operator') ? h('button', { ...(built ? {} : { disabled: true, title: 'Build the Brew Day first' }), onclick: guard(async () => {
@@ -24416,7 +24416,7 @@ function rcDrops(pane, rc) {
       can('operator') ? [rcInput(run, 'timer', { kind: 'sel', list: [['', 'Skynet clock (from now)'], ...timers] }),
         h('button', { onclick: guard(async () => { const r = await api('POST', '/ui/recipe/alerts', { action: 'start', timer: run.timer }); toast(r.text); await rcLoad(); renderMenuPane(); }) }, '▶ Start hop alerts'),
         h('button', { onclick: guard(async () => { const r = await api('POST', '/ui/recipe/alerts', { action: 'stop' }); toast(r.text); await rcLoad(); renderMenuPane(); }) }, '■ ' + safetyWord('Stop')),
-        h('button', { title: 'Show and say the first alert now, to check the sound', onclick: () => (same ? saved : sch).alerts[0] ? hopAlert((same ? saved : sch).alerts[0]) : toast('No alerts', true) }, '🔊 Test the first alert')] : ''));
+        h('button', { title: 'Say the first alert now, to check the sound and the voice', onclick: () => { const f = (same ? saved : sch).alerts[0]; if (!f) return toast('No alerts', true); toast(f.text); hopAlert(f); } }, '🔊 Test the first alert')] : ''));
 }
 // when a Process sends each hop_alert (Rule 17.20)
 const HOP_ALERT_WHEN = { 'Pre Boil': 'The Strike Water reaches Strike', Mash: 'Just after the Mash Timer starts', '1st Wort': 'Just before the First Run starts',
@@ -24435,12 +24435,11 @@ function voiceCell(a) {
     h('a', { href: 'https://ttsmp3.com/', target: '_blank', rel: 'noopener', class: 'btnLink', title: 'A free text to voice web site: paste the words, pick a voice, press Download MP3' }, '2 Open voice site'),
     can('operator') ? h('button', { type: 'button', title: `Pick the MP3 you downloaded. It is saved as ${name} in media/Audio/Hops`, onclick: () => up.click() }, '3 Put the file here') : '', up);
 }
-// a hop alert on brew day: a bar that stays until closed, the alert sound (Default tab), then its voice file or the browser's voice
+// a hop alert on brew day (OakBarn Brewery, 2026-12-05, Rules 17.4, 17.20): the Brain turns On the Alarm Widgets that show the hop
+// alerts (no bar on top: red pop-ups are "not for something a User could add in a Process himself"); every screen says it with its voice
+// file or the browser's voice, after that Alarm's sound has played (with no such Alarm, after the alert sound, Default tab)
 function hopAlert(a) {
   const d = S.config.brewDefaults || {};
-  const bar = h('div', { class: 'alertBar hopAlertBar' + (a.kind === 'drop' ? ' drop' : ''), role: 'alert' }, h('span', { style: 'white-space:pre-line' }, (a.kind === 'drop' ? '🌿 ' : '⏰ ') + a.text),
-    h('button', { title: 'Close', onclick: () => bar.remove() }, '✕'));
-  document.body.append(bar);
   if (!soundOn) return;
   const speak = () => {
     if (a.audio && a.audioFound) return new Audio(soundUrl(a.audio)).play().catch(() => { });
@@ -24449,8 +24448,12 @@ function hopAlert(a) {
     if (d.voiceName) { const v = speechSynthesis.getVoices().find(x => x.name === d.voiceName); if (v) ut.voice = v; }
     speechSynthesis.speak(ut);
   };
+  let said = false; const once = () => { if (!said) { said = true; speak(); } };
+  const au = (a.alarms || []).map(n => audios.get(n)).find(Boolean);
+  // the Alarm's own sound first: the voice follows when it ends (a repeating sound: after 3 seconds), never later than 6 seconds
+  if (a.alarms?.length) { if (au && !au.loop) au.addEventListener('ended', once, { once: true }); setTimeout(once, au && !au.loop ? 6000 : 3000); return; }
   // a web link that can't be reached goes straight on to the voice (Rule 7.20)
-  if (d.hopAlertSound) { const s = new Audio(soundUrl(d.hopAlertSound)); let said = false; const once = () => { if (!said) { said = true; speak(); } }; s.onended = once; s.onerror = once; s.play().catch(once); } else speak();
+  if (d.hopAlertSound) { const s = new Audio(soundUrl(d.hopAlertSound)); s.onended = once; s.onerror = once; s.play().catch(once); } else speak();
 }
 
 // ---------------------------------------------------------------- start

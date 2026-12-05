@@ -820,16 +820,25 @@ sits in (a goto back up, often in an if) is left; the next wait runs as normal. 
 - **Any number of Override buttons on a Tab, and any number for one Process** (OakBarn Brewery, 2026-11-19: "Actually a Process could
   have more than one anytime."; "Yes more than one per tab and no Process restriction"). A user changes the Label, the Process and the
   style (font, size, bold, fore, back, alignment), **never a background picture**.
-- **The Override pop-up** ("having it pop up as a skynet widget on demand (Process code or see a wait or loop with and exit and pop up
-  automatically ... a wait for a Time is and easy decision. Over Ride 100% of the time."): a Skynet Override button on top (Rule 18.53)
-  that names its Process; one press moves only that Process on; ✕ hides it on that screen until it comes again.
-  - **By itself** when a Process has been held 3 seconds in a `wait` or `sleep` and **no Override button is set to it or to Any**. A
-    wait for a temperature counts ("it could work for Tempeatures Like a Boil where the User might see it is boiling before it hits
-    the daily Boil Temp and he could override a Wait").
+- **The Override is a Widget, not a pop-up** (OakBarn Brewery, 2026-11-19: "having it pop up as a skynet widget on demand (Process code
+  or see a wait or loop with and exit and pop up automatically ... a wait for a Time is and easy decision. Over Ride 100% of the time";
+  2026-12-05: "Alarms like Hop Warnings are Alarm Widgets, not the Red Pop Up. Same true for Override Button. It needs to be a Widget. Red
+  Pop-ups are fine in the Interview and other places, but not for something a User could add in a Process himself"). A Process **asks
+  for its Override**, and an Override button whose **Shows** is **Only while its Process waits** is on its Tab only while its Process
+  (Any: a running Process that is not a Looper) asks; one press moves it on and the button goes. **Shows** has three choices:
+  **Always**, **Only while its Process waits**, **Only while tap water flows** (Rule 16.11).
+  - **By itself** when a Process has been held 3 seconds in a `wait` or `sleep`. A wait for a temperature counts ("it could work for
+    Tempeatures Like a Boil where the User might see it is boiling before it hits the daily Boil Temp and he could override a Wait").
+    With no Override button on a Tab set to that Process or to Any, its log says so once ("Waiting: no Override button on a Tab is set
+    to this Process or to Any"); voice and MQTT Override still work (Rule 6.14).
   - **Never by itself inside a loop** ("a nested if could be issue if waiting for a valve or heater to do something"): a wait or sleep
-    that a goto or goLine further down jumps back above gets no pop-up by itself.
-  - **On demand**: `show_Override` (optional text after it) in a Process brings it up, `hide_Override` takes it away; it also goes
-    when it is pressed or the Process ends.
+    that a goto or goLine further down jumps back above does not ask by itself.
+  - **On demand**: `show_Override` (optional text after it, shown under the button's Label) in a Process asks, `hide_Override` stops
+    asking; the ask also ends when it is pressed or the Process ends.
+  - **The Brew Day has one:** building the Brew Day (☰ Menu > Brew Process, Rule 16.3) puts an Override button (Any, Only while its
+    Process waits) on the Brew Day's Tab when the Schema has none; the 3 Vessel 1 Pump sample has one on its Brew House.
+*Replaced (2026-12-05):* "The Override pop-up ... a Skynet Override button on top (Rule 18.53) that names its Process; ✕ hides it" and
+"By itself when ... no Override button is set to it or to Any": nothing a user can put in a Process brings up a pop-up.
 *Replaced (2026-11-19):* "one press lets every running Process move on" and "Only one Override button on a Tab".
 (thread "Add an Override button", thread "Let Override target the right Process", Help 96, Help 22)
 
@@ -3882,8 +3891,11 @@ with a value has a **Database and .API** box at the end of its Properties:
   choice (an `ask` with an answer box, take_reading, No Recipe Found, the Error pop-up); `<topic>/cmd/override` is the Override
   button (a Process named, or Any); `<topic>/cmd/acknowledge` (Fritz: "Acknowledge is 'Roger' or 'Tally Ho' or 'Fox One'. Done can
   also be 'Roger Wilco'") closes every ✔ Acknowledge pop-up (the blue ones on every screen, Flame Out, Brain notices). The spoken
-  words (Roger, Roger Wilco ...) are set in the voice assistant (an Alexa Routine, a Home Assistant alias), not in Skynet. **Gravity points** (Fritz: "I like the 52"): an SG item (Units SG, or a Hydrometer in SG) set from
-  outside takes 52 or 1052 as 1.052. Home Assistant gets **Done**, **Acknowledge**, **Override** and **Manual Valve Set** buttons. (Help 15); ten wrong
+  words (Roger, Roger Wilco ...) are set in the voice assistant (an Alexa Routine, a Home Assistant alias), not in Skynet. **Alarm Off**
+  (OakBarn Brewery, 2026-12-05: "Need Voice Command to Cancel Alarm like 'Alarm Off'"): `<topic>/cmd/alarmoff` turns Off the Alarm
+  that went On first (Sound only Alarms, music, are left alone); the next one stays On until it is said again, like Done. The Silence
+  button of each Alarm stays. **Gravity points** (Fritz: "I like the 52"): an SG item (Units SG, or a Hydrometer in SG) set from
+  outside takes 52 or 1052 as 1.052. Home Assistant gets **Done**, **Acknowledge**, **Override**, **Alarm Off** and **Manual Valve Set** buttons. (Help 15); ten wrong
   API keys in 10 minutes shut that address out for 15 minutes; every outside change is written in the Processes
   console.
 - These two settings are always user settable, also on a User version of a Skynet Template (an exception to
@@ -4615,7 +4627,7 @@ start (it does nothing more than before). The other three:
   Widget's Start does (Rule 1.31). A press while it runs is ignored; a press never stops it.
 - **Advance (Override)**: an Override button on the wall (Rule 2.26), set to **Any** or one Process. It works only when a Process it is
   set to is held in a wait or sleep; otherwise the press is ignored. A button set to Advance counts as an Override button for that
-  Process, so no Override pop-up comes up for it by itself.
+  Process (its log does not say it has none).
 - **Cancel all alarms**: every Alarm sounding now is turned Off, as a tap on it does (an Alarm Chain goes on to its next waiting step,
   Rule 7.16).
 - A press is the input counting up (from the board or the simulator's Simulate: press), so its lockout (Rule 6.7), debounce and on delay
@@ -4899,6 +4911,8 @@ Alarm), in OakBarn Brewery's words. **Common to all:**
   stays On; then it turns itself Off. A click turns it Off sooner. Empty or 0 = it stays On until it is tapped.
 - **(4) User Alarm**: `.background` 1, 2 or 3 picks one of **your own three pictures** (Image Path 1 to 3, changed on the Properties
   dialog or by a Process). **`.fore` and `.back`** color its text, **`.string`** and **`.playtime`** as the Pre-Hop Alarm.
+- **Shows the hop alerts** (a Pre-Hop or User Alarm, 2026-12-05): switched on, the Recipe's hop alerts come on in it, their words as
+  its Text (Rule 17.4).
 **Priority:** the spec's `.alarmchain` number is the Alarm's **`.priority`** (Rule 7.18), because Alarm Chain is already the steps
 (Rule 7.16). Kind numbers: Brew Flow 1, Hop 2, Pre-Hop 3, User 4, Sound only 5. The three Pre-Hop watermarks are placeholder drawings
 (`media/Images/Skynet/Alarms/Alarm_PreHop_Mark_1.svg` to `_3`, Skynet Picture numbers 195 to 197) until OakBarn Brewery sends its own; they are not in the Image Library.
@@ -5572,7 +5586,7 @@ the Pop up Override to run from just above the error"; "Go ahead and build it").
   database, the screens or the saved Schema, and a running brew is never touched. It starts **just above the error** (the statement
   before it, unless that is a wait, step or label) with the variables the Process had at the error, and stops at the **next wait or
   step** (also a sleep, an ask, a manual valve or reading ask, a lock), at the end, or at an error; 5000 statements or 5 seconds with
-  no wait end it too. **▶ Override** goes on past that wait, like the Override pop-up (Rule 2.26), up to the next one. A Check with no
+  no wait end it too. **▶ Override** goes on past that wait, like an Override press on Brew Day (Rule 2.26), up to the next one. A Check with no
   error moves the entry to **Fixed** with its fix.
 - **✔ Fixed** and **↩ Open again** by hand; **Delete**. **➕ Add an issue**: a person's own issue, with the Tab (or the open Process).
 - **Kept on the Brain** (data/errorlog.json): open entries until fixed or deleted, fixed ones 90 days, at most 500.
@@ -6306,7 +6320,7 @@ to its new line number"):
 16.11 **Every Tap Water Fill gets an Override button** (OakBarn Brewery, 2026-11-20: "And as a Rule: Every Tap Water Fill gets an
 Over Ride Button. It could even be a special one that simply closes the valves used."). A Process that opens a tap water valve to
 fill (the Fire Hose, the Manifold Supply Valve, a fill of a Vessel from tap water) has an **Override button set to that Process**
-(Rule 2.26), so the water can be shut off at once without waiting for the pop-up. **Where it goes** (OakBarn Brewery, 2026-11-25:
+(Rule 2.26), so the water can be shut off at once. **Where it goes** (OakBarn Brewery, 2026-11-25:
 "I want it on the Manifold Tab. The Water Page is only where it is selected. Change Rule 16.11 By default it goes where it started but can
 be on a different tab (or we could just put a true Clone on the other Tab)"): by default on the Tab where the fill is started; it **may be
 on a different Tab** instead, such as the Tab with the manifold where the fill is watched, or a Clone of it may be put on the other Tab.
@@ -6315,8 +6329,7 @@ the fill's wait and the Process closes the valves it opened (it ends by closing 
 once the water flows** (OakBarn Brewery, 2026-11-20: "The Override appears after Flow is started not before. So there will not be an
 override in the before delay"): its **Shows** is **Only while tap water flows**, so it is on its Tab only while a tap water valve on
 that Tab is open, or tap water moves through a pipe on that Tab, or a valve that the button's own Process opened is open (a
-Motorized valve after the Hose Bib with Tap Water off, or its Clone, OakBarn Brewery, 2026-11-25); during a warning before the water comes on there is no Override (a button set to the Process, even unseen, keeps
-the Override pop-up away too). Shows **Always** is the other choice, for any other Override button. A **Stop** button
+Motorized valve after the Hose Bib with Tap Water off, or its Clone, OakBarn Brewery, 2026-11-25); during a warning before the water comes on there is no Override. Shows **Always** and **Only while its Process waits** are the other choices, for any other Override button. A **Stop** button
 that stops the Process and closes the valves (FireHose Off on the Water Tab) is good to have too. The Process Samples follow it:
 the Water Tab's **Water Override** is set to `utility_FireHose_Manifold_Supply_Water`. Help 239. **Both programs:** the BruControl
 Import adds one when it makes a Tap Water Fill Process (Importer Sandbox; the Importer build is on hold).
@@ -6325,7 +6338,7 @@ Import adds one when it makes a Tap Water Fill Process (Importer Sandbox; the Im
 delay.7 would delay 7 seconds the next line in the code"; "yes a subclass of sleep in seconds"). `delay 7` waits 7 seconds before the
 next line, the same as `sleep 7000` (sleep counts in milliseconds). It is written with a space, not a dot, because a dot means an
 attribute (Name.attribute, Rule 1.15). Decimals and variables work (`delay 0.5`, `delay vV_Secs`). It runs as a sleep in every way:
-Override, the Override pop-up, Testing speed-up and the timeline. `delay` is a reserved word. Help 22 and 5. **Both programs:** the
+Override (and the Override that shows while its Process waits), Testing speed-up and the timeline. `delay` is a reserved word. Help 22 and 5. **Both programs:** the
 BruControl Import reads Processes with the same reader (BruControl scripts use sleep in ms, so nothing changes there).
 
 16.13 **A new Process picks its class once** (OakBarn Brewery, 2026-11-23, Panel Update 10, item 5: "Flow/Sub/Repeat/Looper becomes part
@@ -6466,10 +6479,19 @@ names (`gblS_Hop1_R1` ...) to the Recipe (Importer sandbox). (Help 8, 99, 100)
 17.4 **Skynet orders the hops and makes the hop alerts** (the OakBarn Hop Warnings): Top of Mash, 1st Wort, Start of Boil,
 Bitter, Flavor, Aroma, Whirlpool, Dry Hop; hops at the same time are one Hop Group; each gets a warning (10 minutes, Default
 tab) and a drop alert; **two alerts at the same time become one alert with both**. The user sees only the results (Drops tab).
+**Each alert is an Alarm Widget, not a bar** (OakBarn Brewery, 2026-12-05: "Alarms like Hop Warnings are Alarm Widgets, not the Red
+Pop Up"; "The XML import on the other hand is controlled and has no user input other than selecting the file, But when translated to a
+Process, the Hop Warnings become Alarm Widgets"): it turns On every Alarm Widget with **Shows the hop alerts** switched on (a Pre-Hop or
+User Alarm, the ones with a Text, Rule 7.21). The alert's words are its Text, green behind them for a warning and red for a drop; a
+second alert before it is tapped Off is added under the first (a drop keeps the red). Its sound is the Alarm's own; every screen then
+says the alert (Rule 17.5). With no such Alarm on a Tab the Process log shows the alert and says so. Building the Brew Day (☰ Menu >
+Brew Process, Rule 16.3), as after a BeerXML or .bsmx import, puts a **Hop Alerts** Alarm (Pre-Hop, Shows the hop alerts) on the Brew
+Day's Tab when the Schema has none; the 3 Vessel 1 Pump sample has one on its Brew House. *Replaced (2026-12-05):* "a bar at the top of
+every screen (green for a warning, red for a drop) that stays until it is closed".
 `start_hop_alerts` / `start_hop_alerts "Boil_Timer"` / `stop_hop_alerts` in a Process. (Fritz, 2026-10-30, Help 99)
 `start_hop_alerts "Boil_Timer", 1` follows a timer that runs faster than real time: the number is the timer seconds for one boil
 minute (60 = real time, to start; 1 = a Testing switch that runs each minute as one second). The 3 Vessel sample's brew day uses
-it in place of its own 8 hop alarms (2026-11-21). The Post Boil Pre Warning and the alerts a Process sends with `hop_alert` are Rule 17.20 (2026-11-23).
+it in place of its own 8 hop alarms (2026-11-21), with its Hop Alerts Alarm showing them (2026-12-05). The Post Boil Pre Warning and the alerts a Process sends with `hop_alert` are Rule 17.20 (2026-11-23).
 
 17.5 **Voice for alerts**: every alert has an audio path in media/Audio/Hops. When the file is there it plays; otherwise the
 browser's own voice reads the alert. Skynet does not fetch voices from a text to voice web site by itself (free sites do not
@@ -6705,8 +6727,8 @@ Brewers as the other lower levels have none"; "If the go in before 1st Run, that
   Mash hops get a drop alert just after the Mash Timer starts (the first mash step); the 1st Wort hops get a drop alert just before
   the First Run starts, when they go in the kettle. Extract and Partial Mash Recipes get none of the three.
 - **A Process sends them:** `hop_alert "Pre Boil"`, `hop_alert "Mash"`, `hop_alert "1st Wort"`, `hop_alert "Hop Stand High"` (Middle,
-  Low), `hop_alert "Fermenter"` (quotes optional; "High" alone is Hop Stand High). Each goes to every screen like the other hop alerts
-  (alert sound, voice file in media/Audio/Hops or the browser's voice). With no Recipe, or no such hops, nothing is sent and the
+  Low), `hop_alert "Fermenter"` (quotes optional; "High" alone is Hop Stand High). Each turns On the Alarm Widgets that show the hop
+  alerts like the other hop alerts (Rule 17.4), and every screen says it (voice file in media/Audio/Hops or the browser's voice). With no Recipe, or no such hops, nothing is sent and the
   Process goes on. The Skynet Process Templates (Heat Strike, Mash, Chill, Whirlpool and Chill, Transfer to Fermentor) and the 3 Vessel
   sample's brew day send them. The Recipe's **Drops** tab lists them under **Alerts the Process sends**.
 **Both programs:** the BruControl Import has no recipe lines and no `hop_alert`; nothing changes there. (Help 99, 100, 22)
@@ -8178,6 +8200,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-01: Rule 2.75 changed: the 9. Help Language step is always open (no ⛔), and clicked from any page its Next ▶ or Skip goes back to that page. Help 248.
 - 2026-12-01: Rule 2.75 changed: the Welcome page is numbered 1.1 at the top (every page gets its number from OakBarn Brewery, page by page; a daughter dialog uses a letter, 1.1a) and its text is in a bigger font. Help 248.
 - 2026-12-01: Rule 2.75 changed: on the Units page only (to show how), ⬅ Click One sits beside the Tick Boxes until one is ticked, then Click Next ⬇ points at Next ▶. Help 248.
+- 2026-12-05: Rules 2.26, 17.4, 17.20 and 6.14 changed (OakBarn Brewery: "Alarms like Hop Warnings are Alarm Widgets, not the Red Pop Up. Same true for Override Button. It needs to be a Widget"; "Change all to the new standard"; "Need Voice Command to Cancel Alarm like 'Alarm Off'"): hop alerts turn On the Alarm Widgets with Shows the hop alerts (no bar on top); the Override pop-up is gone, an Override button can Show Only while its Process waits; building the Brew Day adds a Hop Alerts Alarm and that Override when the Schema has none; the 3 Vessel 1 Pump sample has both; voice and MQTT Alarm Off. Red pop-ups stay where the user writes no code (the Setup Interview, Save checks, the Error pop-up, Brain notices). Help 96, 99, 107, 15, 22, 240 (and French). Checked against both programs: the BruControl Import makes Alarm Widgets already and has no hop alerts or Override pop-up. (thread "Make Process alarms and Override Widgets", Process Updates Sandbox entry 16)
 - 2026-11-28: Rule 2.75 changed: Match each Device to a Port: a list of every Device; ⚙ Set opens the Add Device dialog of a build and 💾 Save keeps it on the list. Help 248.
 - 2026-11-28: Rule 2.75 changed: 🔨 Save and Build all: a new Schema (default) or this one, the vessels left to right (◀ ▶), built by the button only, each Device as SAVED on the list. Help 248.
 - 2026-11-29: Rule 9.13 changed: the first extra Sample Schema, Brewzilla 3 (65 L Brewzilla set by hand, the 3 Vessel sample's Water Tab, its own manual Brew Day). Help 83, 184.

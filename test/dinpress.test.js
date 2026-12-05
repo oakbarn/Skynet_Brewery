@@ -58,7 +58,7 @@ await pause(300);
 assert.equal(val('Step'), 3, 'the next wait runs as normal');
 press('Blue');      // Any: Brew and Other both held
 assert.ok(await until(() => val('Step') === 4 && !eng.running.has('Other')), 'Any moved every waiting Process on');
-assert.ok(eng.hasOverrideButton('Brew'), 'a DIN set to Advance counts as an Override button: no automatic pop-up');
+assert.ok(eng.hasOverrideButton('Brew'), 'a DIN set to Advance counts as an Override button: no "no Override button" log line');
 
 // Cancel all alarms
 store.setProp('HopAlarm', 'active', true, 'process'); store.setProp('StepAlarm', 'active', true, 'process');

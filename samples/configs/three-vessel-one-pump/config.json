@@ -1116,6 +1116,27 @@
    "nameColor": "#000000",
    "group": "Water",
    "layer": 92
+  },
+  {
+   "workspace": "Brew House",
+   "name": "wgt_ALM_Hop~Alerts_BH",
+   "type": "alarm",
+   "alarmClass": "prehop",
+   "kind": "hop",
+   "label": "Hop Alerts",
+   "recipeAlerts": true,
+   "x": 390,
+   "y": 400,
+   "w": 240,
+   "h": 120,
+   "string": "",
+   "background": "1",
+   "loop": false,
+   "sound": "sounds/alarm_beep.wav",
+   "backpath": "Images/Skynet/Alarms/Alarm_PreHop_Mark_1.svg",
+   "backpath_2": "Images/Skynet/Alarms/Alarm_PreHop_Mark_2.svg",
+   "backpath_3": "Images/Skynet/Alarms/Alarm_PreHop_Mark_3.svg",
+   "layer": 121
   }
  ],
  "graphics": [
@@ -5069,6 +5090,25 @@
    "backColor": "#000000",
    "labelVisible": false,
    "layer": 18
+  },
+  {
+   "id": "bh_override",
+   "kind": "override",
+   "workspace": "Brew House",
+   "name": "wgt_OVR_Override_BH",
+   "label": "Override",
+   "process": "",
+   "showWhen": "wait",
+   "x": 130,
+   "y": 330,
+   "w": 245,
+   "h": 60,
+   "fontSize": 20,
+   "bold": true,
+   "color": "#fafafa",
+   "backColor": "#c0392b",
+   "align": "Center",
+   "layer": 122
   }
  ],
  "probes": [],

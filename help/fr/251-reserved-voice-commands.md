@@ -18,6 +18,7 @@ Ces noms sont toujours les mêmes, et ils sont réservés :
 | **Acknowledge** | Ferme toutes les fenêtres ✔ Acknowledge : les bleues sur chaque écran, Flame Out, les avis du Brain. |
 | **Override** | Comme le bouton Override : un Process qui attend ou qui dort continue. |
 | **Manual Valve Set** | Done, seulement sur les fenêtres de vanne manuelle. |
+| **Alarm Off** | Arrête l'alarme qui s'est déclenchée en premier (les alarmes de musique ne sont pas touchées). La suivante reste allumée jusqu'à ce que vous redisiez Alarm Off, comme Done. |
 | **Stop all processes** | Arrête tous les Process en cours. |
 | **Running processes** | Lit les noms des Process en cours. |
 
@@ -36,14 +37,6 @@ Celles-ci sont faites d'un mot et du nom d'un de vos éléments :
 
 Seuls les noms exacts ci-dessus sont refusés. Un API_Name qui commence par l'un de ces mots est permis, mais peut être confondu. Par exemple, un Widget dont l'API_Name est **Start Mash**
 sonne comme **Start** pour un Process nommé **Mash**.
-
-## Prévu {#planned}
-
-Ce nom est déjà réservé :
-
-| Commande vocale | Ce qu'elle fera |
-|---|---|
-| **Alarm Off** | Arrête l'alarme qui s'est déclenchée en premier (les alarmes de musique ne sont pas touchées). La suivante reste allumée jusqu'à ce que vous redisiez Alarm Off, comme Done. Pas encore faite. |
 
 ## Vos propres mots {#your-own-words}
 

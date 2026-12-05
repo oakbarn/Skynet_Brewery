@@ -280,9 +280,9 @@ unlock_Equipment
 
 La sortie du Process dit quels Tabs ont été verrouillés. L'interrupteur 🔒 Locked sur la ligne d'un Tab de ☰ Menu > Equipment Profile fait la même chose pour un seul Tab. Voir [Schemas et Equipment Profiles](28-schemas-and-equipment-profiles). Un `lock_BrewDayRecipe` assorti vient avec la Brew Day Recipe.
 
-## La fenêtre Override : show_Override {#the-override-pop-up-show-override}
+## Demander l'Override : show_Override {#ask-for-the-override-show-override}
 
-Un Process peut faire apparaître sa propre **fenêtre Override** : un bouton Override de Skynet, par-dessus tout, qui nomme ce Process. Un appui fait avancer seulement ce Process, au-delà du wait ou du sleep qui le retient (et hors de la boucle où il se trouve), comme un bouton Override réglé sur lui. Voir [Bouton Override](96-override-button).
+Un Process peut demander son **Override** : un bouton Override sur un Tab, réglé sur ce Process ou sur Any, dont le **Shows** est **Only while its Process waits**, apparaît. Il n'y a pas de fenêtre. Un appui fait avancer seulement ce Process, au-delà du wait ou du sleep qui le retient (et hors de la boucle où il se trouve). Voir [Bouton Override](96-override-button).
 
 ```
 show_Override "Press when the boil is rolling"
@@ -290,6 +290,7 @@ wait Kettle_Temp >= skn_Boil_Temp
 hide_Override
 ```
 
-- `show_Override` la fait apparaître ; le texte après est facultatif et s'affiche à côté du nom du Process.
-- Elle reste jusqu'à ce qu'on appuie dessus, jusqu'à `hide_Override`, ou jusqu'à la fin du Process.
-- Un `wait` ou un `sleep` simple (pas dans une boucle) reçoit la fenêtre tout seul après 3 secondes quand aucun bouton Override n'est réglé sur ce Process ni sur Any. Un wait **dans une boucle** (un `goto` plus bas revient au-dessus, par exemple un `if` imbriqué qui attend une vanne ou un élément chauffant) n'apparaît jamais tout seul : ajoutez `show_Override` seulement là où avancer est sans danger.
+- `show_Override` fait apparaître le bouton ; le texte après est facultatif et s'affiche sous son Label.
+- Il reste jusqu'à ce qu'on appuie dessus, jusqu'à `hide_Override`, ou jusqu'à la fin du Process.
+- Un `wait` ou un `sleep` simple (pas dans une boucle) demande tout seul après 3 secondes. Un wait **dans une boucle** (un `goto` plus bas revient au-dessus, par exemple un `if` imbriqué qui attend une vanne ou un élément chauffant) ne demande jamais tout seul : ajoutez `show_Override` seulement là où avancer est sans danger.
+- Sans bouton Override sur un Tab réglé sur ce Process ou sur Any, la console le dit une fois.

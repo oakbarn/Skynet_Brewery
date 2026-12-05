@@ -32,7 +32,7 @@ assert.ok(fn.includes("'✕'"), 'the pop-up closes with ✕');
 assert.ok(server.includes("if (p === '/ui/boiltemp/test') return 'operator';"), 'a brewer may get the report now');
 // on top of everything (Rule 18.53)
 assert.ok(ON_TOP.includes('#boilAskBox'), 'on top');
-assert.ok(css.includes('#boilAskBox {') && /#ovrPop, #boilAskBox, #brainNotices/.test(css), 'styled, and a plain popover');
+assert.ok(css.includes('#boilAskBox {') && /#brewTimers, #boilAskBox, #brainNotices/.test(css), 'styled, and a plain popover');
 // written down
 assert.ok(fs.readFileSync(path.join(ROOT, 'docs/Skynet_Rules.md'), 'utf8').includes('2.78 **Get Boil Temperature when the Boil starts**'));
 assert.ok(fs.readFileSync(path.join(ROOT, 'help/238-boil-temperature.md'), 'utf8').includes('## Get Boil Temperature when the Boil starts'));

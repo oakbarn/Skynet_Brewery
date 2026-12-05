@@ -216,7 +216,7 @@ Skynet's own temperature gauge (Fritz's pick: an arc with a needle and the readi
 | Decimals | The item's own Decimals, 0 to 2 |
 
 ### Override button Widget (`kind: override`, 2026-10-30, Process setting and pop-up 2026-11-19, Help 96)
-One press: its Process (or **Any**: every running Process but Loopers) moves on 100 ms later. A wait or sleep it is held in is passed, and the loop it sits in (the next goto back up) is left; the next wait runs as normal. Manual valves still wait. **Any number on a Tab**, and a Process may have any number of buttons (Rule 2.26 changed 2026-11-19). No background picture, no Process attributes. Operator or Admin to press. A Process with no button set to it (or to Any) gets the **Override pop-up** (on top, naming it) after 3 seconds in a wait or sleep outside a loop, or on demand with `show_Override` / `hide_Override`.
+One press: its Process (or **Any**: every running Process but Loopers) moves on 100 ms later. A wait or sleep it is held in is passed, and the loop it sits in (the next goto back up) is left; the next wait runs as normal. Manual valves still wait. **Any number on a Tab**, and a Process may have any number of buttons (Rule 2.26 changed 2026-11-19). No background picture, no Process attributes. Operator or Admin to press. **No pop-up** (2026-12-05): **Shows** is Always, **Only while its Process waits** (a Process asks after 3 seconds in a wait or sleep outside a loop, or with `show_Override` / `hide_Override`) or Only while tap water flows. Building the Brew Day adds one (Any, Only while its Process waits) when the Schema has none.
 
 | Setting | Notes |
 |---|---|
@@ -577,6 +577,7 @@ gKonstant and gAPI became one class, gGlobal, on 2026-10-30 (Skynet Rule 1.16, H
 - 2026-10-29: Timer Widget Properties with Styles (Skynet Styles locked, User Styles), no pictures; the Image block for dialogs with pictures (Help 92, 93).
 - 2026-10-30: Override button Widget (one per Tab, per-Tab Label and look; passes a wait, sleep or loop 100 ms after the press) (thread "Add an Override button", Help 96).
 - 2026-11-19: Override button: 4. Process (one Process or Any), any number on a Tab, the Override pop-up and show_Override / hide_Override (thread "Let Override target the right Process", Help 96, 22).
+- 2026-12-05: Override button: no pop-up; 5. Shows: Only while its Process waits. Pre-Hop and User Alarms: Shows the hop alerts (thread "Make Process alarms and Override Widgets", Help 96, 99, 107).
 - 2026-10-30: Database and .API settings on every Widget with a value; gKonstant and gAPI variables became one class, gGlobal (prefixes gG). (thread "Send any Device or Widget to a database", Help 98)
 - 2026-11-02: Alarm Widget with two subclasses, Basic Skynet Alarm (four layers: Back, Fore, Set Graphic, Active overlay) and User Alarm, picked when made and never changed; Alarm Widget Properties follow the General Dialog Rules. (thread "Make the Alarm Widget a Template", Help 107)
 - 2026-11-02: Skynet Copper Counterflow Chiller Template (Copper_Counterflow_Chiller, picture Chiller_Copper_Counterflow.svg redrawn from Fritz's file) with 4 IPs on the real port tips (thread "Add copper counterflow chiller Widget", Help 109).

@@ -18,6 +18,7 @@ These names are always the same, and they are reserved:
 | **Acknowledge** | Closes every ✔ Acknowledge pop-up: the blue ones on every screen, Flame Out, Brain notices. |
 | **Override** | The same as the Override button: a Process waiting or sleeping moves on. |
 | **Manual Valve Set** | Done, on Manual valve pop-ups only. |
+| **Alarm Off** | Turns off the alarm that went on first (music alarms are left alone). The next one stays on until you say Alarm Off again, like Done. |
 | **Stop all processes** | Stops every running Process. |
 | **Running processes** | Reads out the names of the Processes running now. |
 
@@ -36,14 +37,6 @@ These are built from a word and the name of one of your items:
 
 Only the exact names above are refused. An API_Name that starts with one of these words is allowed, but could be mixed up. For example, a Widget with the API_Name **Start Mash**
 sounds the same as **Start** for a Process named **Mash**.
-
-## Planned
-
-This name is already reserved:
-
-| Voice Command | What it will do |
-|---|---|
-| **Alarm Off** | Turns off the alarm that went on first (music alarms are left alone). The next one stays on until you say Alarm Off again, like Done. Not built yet. |
 
 ## Your own words
 
