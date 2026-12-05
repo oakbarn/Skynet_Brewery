@@ -1,0 +1,49 @@
+# Reserved Voice Commands
+
+Skynet comes with its own Voice Commands. Their names are **reserved**: they belong to Skynet, so don't give a Device or a
+Widget one of them as its API_Name or Label. If you do, a voice assistant can't tell your item from the Skynet command.
+
+They reach Alexa, Google Home and Siri through Home Assistant, the same way as your Devices and Widgets
+(see [MQTT and voice](15-mqtt-and-voice)). Home Assistant gets a button for each one.
+
+## Built-in commands
+
+These names are always the same:
+
+| Voice Command | What it does |
+|---|---|
+| **Done** | Presses Done on the pop-up showing now: a Manual valve, a Confirmation, a hose, a plain ask, a "set it by hand" ask. With more than one showing, the oldest first. |
+| **Acknowledge** | Closes every ✔ Acknowledge pop-up: the blue ones on every screen, Flame Out, Brain notices. |
+| **Override** | The same as the Override button: a Process waiting or sleeping moves on. |
+| **Manual Valve Set** | Done, on Manual valve pop-ups only. |
+| **Stop all processes** | Stops every running Process. |
+| **Running processes** | Reads out the names of the Processes running now. |
+
+## Commands made with a name
+
+These are built from a word and the name of one of your items:
+
+| Voice Command | What it does | Only when |
+|---|---|---|
+| **Start** *Process* | Starts that Process | The Process is ticked in Settings > MQTT and voice |
+| **Silence** *Alarm* | Silences that alarm | The alarm's .API is on |
+| **Start**, **Stop**, **Reset** *Timer* | Starts, stops or resets that timer | The timer's .API is Read & Control |
+| **Turn on**, **Turn off** *API_Name* | Switches that Device or Widget | Its .API is Read & Control |
+| **Set** *API_Name* **to** *value* | Sets its value, for example "set OG to 52" keeps 1.052 | Its .API is Read & Control |
+| **What is** *API_Name* | Reads its value | Its .API is Read Only or Read & Control |
+
+An API_Name that starts with one of these words could be mixed up too. For example, a Widget with the API_Name **Start Mash**
+sounds the same as **Start** for a Process named **Mash**.
+
+## Planned
+
+| Voice Command | What it will do |
+|---|---|
+| **Alarm Off** | The same as an alarm's Alarm Off button: turns off the alarm showing now. Not built yet. |
+
+## Your own words
+
+The words you say are set in your voice assistant, not in Skynet. For example, an Alexa Routine "Alexa, Roger" can press
+**Acknowledge**, and "Alexa, Roger Wilco" can press **Done**. The reserved names above are what Skynet sends to Home Assistant.
+
+See also [API_Name: the name a Voice Command says](144-api-name-for-voice-commands).

@@ -42,4 +42,6 @@ A pop-up button can be pressed by MQTT or by voice (Home Assistant gets a button
 
 A voice assistant may not hear "one point zero five two". An SG item (Units SG, or a Hydrometer in SG) takes **gravity points**: "set OG to 52" keeps **1.052**. 1052 works too.
 
+Every built-in Voice Command, and the names you shouldn't give your own items, is in [Reserved Voice Commands](251-reserved-voice-commands).
+
 The full guide, with the topic list and Alexa setup, is `docs/MQTT_AND_VOICE.md`.
