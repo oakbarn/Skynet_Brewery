@@ -2140,7 +2140,10 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
 - **Corrections, 2026-12-04** (OakBarn Brewery, his markups, typos fixed): **Skynet Control?** under every way a vessel is heated and
   every way a fermentor is cooled ("Unchecked becomes manual widget with confirmation"): ticked, a Port on the Devices list; unticked, a
   Manual control (a Switch with a confirmation) on the Tab; a blue pop-up with ✔ Acknowledge each time the tick changes. **A vessel's
-  Label is a must** before Next ("On the vessel Build make the label mandatory before next"). **A valve on None glows red** on the
+  Label is a must** before Next ("On the vessel Build make the label mandatory before next"); on the vessel's first page the Label box
+  has the focus first, a choice ticked moves it to the Label when blank or to the Next ▶ at the bottom when filled, and Next ▶ shows
+  Do Not Enter until both the Label and a choice are made (2026-12-05, his Vessel 3 picture: "get Focus First"; "after choice, if label
+  blank, go focus label. If label filled go focus next button bottom"; "Do not Enter until both Label and choice made"). **A valve on None glows red** on the
   vessel box until set. **Always a Default Pump** (Rule 18.40; "I repeat myself"). **The Sample Manifold** has real fittings ("Elbow",
   "TEE", "Elbows!", "Applies to all the manifold"), and a hose or pipe starts at the IP at the end of the daisy chain ("Hose out of
   valve is wrong"). **A Heating Element's Temperature Probe** starts on its vessel's probe; a double-click on its box, or the red ⚙
