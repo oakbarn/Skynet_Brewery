@@ -1,4 +1,10 @@
 {
+  "The size a new opening (IP) on a vessel starts with.": "La taille avec laquelle une nouvelle ouverture (IP) sur une cuve commence.",
+  "The IP Type a new opening on a vessel starts with.": "L’IP Type avec lequel une nouvelle ouverture sur une cuve commence.",
+  "The size a new Elbow, Tee or other fitting starts with. A fitting joined to a pipe still sizes to the pipe.": "La taille avec laquelle un nouveau coude, té ou autre raccord commence. Un raccord joint à un tuyau prend toujours la taille du tuyau.",
+  "The IP Type a new fitting starts with.": "L’IP Type avec lequel un nouveau raccord commence.",
+  "The size of the opening a new Internal Electric Element goes in.": "La taille de l’ouverture où va une nouvelle Internal Electric Element.",
+  "The IP Type of the opening a new Internal Electric Element goes in.": "L’IP Type de l’ouverture où va une nouvelle Internal Electric Element.",
   "Ticked: a new {0} starts with Skynet Control (Skynet turns it on and off from a Port). Unticked: it starts as a Manual control you switch by hand.": "Cochée : un nouveau {0} commence avec Skynet Control (Skynet l’allume et l’éteint depuis un Port). Décochée : il commence comme une commande manuelle que vous actionnez à la main.",
   "Electronic: a probe Skynet reads. Analog Gauge: a dial you read yourself.": "Electronic : une sonde que Skynet lit. Analog Gauge : un cadran que vous lisez vous-même.",
   "What a new vessel's Temperature starts as. Electronic: a probe Skynet reads. Analog Gauge: a dial you read yourself.": "Ce par quoi la Temperature d’une nouvelle cuve commence. Electronic : une sonde que Skynet lit. Analog Gauge : un cadran que vous lisez vous-même.",

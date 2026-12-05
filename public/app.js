@@ -9392,6 +9392,9 @@ async function vesselBuilder(pre = null) {
 // ---- The Stainless Pot questions (2026-11-27, Rule 19.13; public/vesselpot.js): the Height and Diameter first, then each part in the
 // order given, its first choice the usual one. A choice that has more to ask shows its rows under it.
 const POT_EXTRA_ROWS = 4;
+// the Additional IP's IP Type for a Size Default (an IP Type and a size in inches), when the list has it
+const potIpTypeOf = (t, inch) => { const fr = { 0.5: '1/2', 0.75: '3/4', 1.5: '1.5', 2: '2' }[+inch], k = t === 'tc' ? (fr === '2' ? 'TC 2' : fr && `TC ${fr}`) : t === 'bsp' && fr === '1/2' ? 'BSP 1/2' : (t === 'npt' || t === 'fpt' || t === 'mpt') && fr === '1/2' ? 'NPT 1/2 MPT' : '';
+  return POT_IP_TYPES.some(([x]) => x === k) ? k : ''; };
 function potFields(w) {
   // the Temperature Tick Box: unticked is no temperature; ticked starts on the Temperature Defaults (Electronic, the Skynet default)
   if (w._hasTemp === false) w.tempKind = 'none';
@@ -9399,6 +9402,7 @@ function potFields(w) {
   w._hasTemp = w.tempKind !== 'none';
   const u = w.units === 'Metric' ? 'cm' : 'inches', on = k => w[k] && w[k] !== 'none', free = potFreePlaces(w);
   const xs = []; for (let i = 0; i < POT_EXTRA_ROWS; i++) { if (i && !w['xp' + (i - 1)]) break;
+    if (w['xp' + i] && !w['xt' + i]) w['xt' + i] = potIpTypeOf(S.config.brewDefaults?.defOpenIp ?? 'tc', S.config.brewDefaults?.defOpenSize ?? '1.5');      // the IP Openings default (2026-12-05)
     xs.push(['xp' + i, `13${'abcd'[i]}. Additional IP ${i + 1}: where`, 'sel', [['', '(none)'], ...free], true], ...(w['xp' + i] ? [['xt' + i, `13${'abcd'[i]}. Additional IP ${i + 1}: its IP Type`, 'sel', POT_IP_TYPES.filter(([k]) => k)], ['xc' + i, `13${'abcd'[i]}. Additional IP ${i + 1}: open or closed`, 'sel', POT_IP_END]] : [])); }
   return [['_pq', 'Every vessel starts as a plain stainless pot, drawn to its Height and Diameter. Each part goes at its usual height off the bottom (measured on real kettles, whatever their size). 🔨 Build puts it on the 🔨 Build Tab with every part on it.', 'note'],
     ['units', 'Units', 'sel', [['US', 'US (gallons, inches)'], ['Metric', 'Metric (liters, cm)']], true],
@@ -20485,6 +20489,9 @@ const DEF_TIPS = {
   water: 'The water a new Recipe starts with. Tap Water unless you pick another.\n\nWhat is in your water changes the beer: Calcium and Magnesium (the hardness) help the mash and the yeast, Sulfate makes hops taste crisper and more bitter, Chloride makes malt taste fuller and rounder, and Bicarbonate (alkalinity) suits dark beers but can make pale ones dull. Chlorine gives a medicine taste.\n\nYour Water Department\'s water quality report gives the numbers, or use a Water Test Kit. You can also make your own "water" to match a famous brewing region: start with RO (reverse osmosis) or distilled water and add brewing salts.\n\nAnd if you have been Brewing with your tap water and making Good beer, why rock the apple cart?',
   w2g: 'How much water goes in the mash for each pound (or kilogram) of grain (the grist ratio). Used to help work out the Strike Temperature on Brew Day.\n\nA thick mash (less water, about 1.25 qt/lb or 2.6 L/kg) holds its heat well and is easy to stir. A thin mash (more water, 1.5 to 2 qt/lb or 3 to 4 L/kg) is easier for a pump to move and leaves more water for a batch sparge. Brew in a bag uses all the water at once. Anywhere in between makes good beer.' };
 DEF_TIPS.ipTicks = 'Tick the IP Types you use (Tri-Clamp, pipe thread FPT female and MPT male, BSP, metric DN, Quick Disconnect QD, Camlock CAM, 1/8" to 6"). Only the ticked ones show in the IP Type lists of pipes, hoses, pumps and Stove Top Vessels, with any already used in this Schema. None are ticked to start.';
+// the sizes of a vessel opening or a fitting, and of an Internal Electric Element's opening (Size Defaults, 2026-12-05)
+const OPEN_SIZES = [['1.5', '1.5"  (most common)', '38 mm (DN40)'], ['2', '2"', '50 mm (DN50)'], ['1', '1"', '25 mm (DN25)'], ['0.75', '3/4"', '20 mm (DN20)'], ['0.5', '1/2"', '15 mm (DN15)'], ['3', '3"', '76 mm (DN80)']];
+const ELEM_SIZES = [['2', '2"  (most common)', '50 mm (DN50)'], ['1.5', '1.5"', '38 mm (DN40)'], ['1', '1"', '25 mm (DN25)']];
 const sizePick = list => list.map(([v, inch, mm]) => [v, `${inch.replace(/ +\(most common\)/, '')} / ${mm}`]);      // one line, no "(Skynet default)" (Default Tab 3)
 // the defaults that are set somewhere else, to look at here (what, its default, where it is changed)
 // Skynet Defaults for New User Created Items: the list is gone from Default settings (OakBarn Brewery, 2026-11-17: "Get rid of Skynet
@@ -20561,7 +20568,7 @@ function btSend(now, set, was, metric) {
   return { airport: now._btAirport, elevationM, pressure: set.pressureHpa ?? null };
 }
 function renderDefaultTab(box) {
-  const admin = can('admin'), d = { units: 'US', hideMenuBar: true, defPipeSize: '0.5', defHoseSize: '0.5', defPipeIp: 'tc', defHoseIp: 'qd', ...freshTextBoxes(),
+  const admin = can('admin'), d = { units: 'US', hideMenuBar: true, defPipeSize: '0.5', defHoseSize: '0.5', defPipeIp: 'tc', defHoseIp: 'qd', defOpenSize: '1.5', defOpenIp: 'tc', defFitSize: '1.5', defFitIp: 'tc', defElemSize: '2', defElemIp: 'tc', ...freshTextBoxes(),
     newSchemaLook: 'officeBlack', ...Object.fromEntries(SKY_DEFAULTS.map(([k, , , on]) => [k, on])), defTempKind: 'electronic', defTempMount: 'thermowell', breweryName: BREWERY_NAME, brewerType: BREWER_TYPE_DEFAULT, brewerLevel: BREWER_LEVEL_DEFAULT, yeastStarter: false, pipedManifold: false, ...NEW_RECIPE, ...(S.config.brewDefaults || {}),
     // Brewery Vessels: the saved answers, or the ones of the saved Brewer Level
     ...Object.fromEntries(VESSEL_KEYS.map(k => [k, vesselStart(S.config.brewDefaults || {}, k)])) };
@@ -20590,13 +20597,19 @@ function renderDefaultTab(box) {
     // Piped Manifold (OakBarn Brewery, 2026-11-26: "add a settings default Piped Manifold as a boolean"; a Switch, Rule 2.44)
     ['pipedManifold', 'Piped Manifold', 'bool', null, false, false, { tip: 'On: your vessels and pumps are joined by fixed pipes and valves (a manifold), like the 3 Vessel sample. Off: you move hoses by hand. The Setup Interview asks about your pipes and hoses only when it is On. Asked by the Setup Interview (☰ Menu > 🧭 Setup Interview).' }],
     // the Branch Manifold ("On the Settings Tab we need them as Sub Sections"): Pipes, Hoses and Sizes, and IP Types
-    ['_ps', 'Pipes, Hoses and Sizes', 'head'],
-    ['_psb', 'Pipes, Hoses and Sizes', 'box'],
-    ['defPipeSize', 'Default Pipe Size', 'sel', sizePick(PIPE_SIZES), true, false, { tip: DEF_TIPS.pipe, with: ['defPipeIp', 'IP Type', 'sel', ipTypePick(+d.defPipeSize || 0.5), false, false, { tip: DEF_IP_TIPS.pipe }] }],
+    // Size Defaults (OakBarn Brewery, 2026-12-05: "also need a default Section for sizings. IP Openings, Hoses, Pipes, Fittings (Elbows,
+    // Tees...), Internal Electric Element"): each a Size and its IP Type, always shown (was the Piped Manifold branch Pipes, Hoses and Sizes)
+    ['_ps', 'Size Defaults', 'head'],
+    ['_psb', 'Sizes', 'box'],
+    ['defOpenSize', 'IP Openings', 'sel', sizePick(OPEN_SIZES), true, false, { tip: 'The size a new opening (IP) on a vessel starts with.', with: ['defOpenIp', 'IP Type', 'sel', ipTypePick(+d.defOpenSize || 1.5), false, false, { tip: 'The IP Type a new opening on a vessel starts with.' }] }],
     ['defHoseSize', 'Default Hose Size', 'sel', sizePick(HOSE_SIZES), true, false, { tip: DEF_TIPS.hose, with: ['defHoseIp', 'IP Type', 'sel', ipTypePick(+d.defHoseSize || 0.5), false, false, { tip: DEF_IP_TIPS.hose }] }],
+    ['defPipeSize', 'Default Pipe Size', 'sel', sizePick(PIPE_SIZES), true, false, { tip: DEF_TIPS.pipe, with: ['defPipeIp', 'IP Type', 'sel', ipTypePick(+d.defPipeSize || 0.5), false, false, { tip: DEF_IP_TIPS.pipe }] }],
     // the Pipe and Hose pixels moved into the Tab Profile with the New Tabs boxes (OakBarn Brewery, 2026-11-17: "Tab Profile")
     // IP Type sizes (OakBarn Brewery, 2026-11-16: "A list of the sizes and type in Defualts with a TickBox to show in the List"; "all
     // Unclicked in the Default"): only the ticked ones, and the ones already used, show in the IP Type lists
+    ['defFitSize', 'Fittings: Elbows, Tees ...', 'sel', sizePick(OPEN_SIZES), true, false, { tip: 'The size a new Elbow, Tee or other fitting starts with. A fitting joined to a pipe still sizes to the pipe.', with: ['defFitIp', 'IP Type', 'sel', ipTypePick(+d.defFitSize || 1.5), false, false, { tip: 'The IP Type a new fitting starts with.' }] }],
+    ['defElemSize', 'Internal Electric Element', 'sel', sizePick(ELEM_SIZES), true, false, { tip: 'The size of the opening a new Internal Electric Element goes in.', with: ['defElemIp', 'IP Type', 'sel', ipTypePick(+d.defElemSize || 2), false, false, { tip: 'The IP Type of the opening a new Internal Electric Element goes in.' }] }],
+    ['_pse', '', 'boxend'],
     ['_ipt', 'IP Types', 'box'],
     ['ipTicks', 'Sizes to show in the IP Type lists', 'ticks', null, false, false, { tip: DEF_TIPS.ipTicks }],
     ['_ipe', '', 'boxend'],
@@ -20758,9 +20771,7 @@ function renderDefaultTab(box) {
     }
     const lv = brewerLevelOf(a), note = f.box.querySelector('[data-note="_blv"]');
     if (note) note.textContent = 'Your Brewer Level: ' + (BREWER_LEVELS.find(([k]) => k === lv)?.[1] ?? '');
-    const branch = [...f.box.querySelectorAll('.dlgHead')].filter(x => x.textContent === 'Pipes, Hoses and Sizes')
-      .concat([...f.box.querySelectorAll('.dlgBox')].filter(x => ['Pipes, Hoses and Sizes', 'IP Types'].includes(x.querySelector('.dlgBoxTitle')?.textContent)));
-    for (const x of branch) x.classList.toggle('hidden', !a.pipedManifold);
+    // Size Defaults are always shown (2026-12-05): no longer only with a Piped Manifold
   };
   f.box.addEventListener('change', defBranch); defBranch();
   // Test beside the Airport (ICAO) box: keeps the Airport and Elevation as typed (as Test in Settings does), fetches the report now

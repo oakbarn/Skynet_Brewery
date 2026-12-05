@@ -9,8 +9,7 @@ Ces réglages appartiennent au **panneau**, donc ils sont les mêmes dans chaque
 autres peuvent regarder.
 
 **Les sections, dans l’ordre** (règle Skynet 2.42) : **Mandatory** (Units, Brewer Type), **Your Brewery** (Brewery Name, Airport,
-Elevation, **Piped Manifold**), **Pipes, Hoses and Sizes** avec ses deux sous-sections Pipes, Hoses and Sizes et IP Types (montrées
-seulement quand Piped Manifold est On ; cachées, elles gardent leurs valeurs enregistrées), **New Build** (sous-section New Devices
+Elevation, **Piped Manifold**), **Size Defaults** avec ses deux sous-sections Sizes et IP Types (toujours montrées), **New Build** (sous-section New Devices
 and Widgets), **Hot Side Vessel Defaults**, **New User Recipes** (avec Yeast Starter usually), puis le reste. Les parties ci-dessous expliquent
 chaque réglage.
 
@@ -30,6 +29,15 @@ La **Typed air pressure** n'est pas ici : ce n'est pas un réglage par défaut. 
 Comment trouver le code de votre aéroport et votre Elevation : [Température d'ébullition selon la pression de l'air](238-boil-temperature).
 
 ## Tuyaux, flexibles et tailles {#pipes-hoses-and-sizes}
+
+### Size Defaults {#size-defaults}
+
+Les tailles avec lesquelles une nouvelle pièce commence, chacune avec son propre **IP Type** (Tri-Clamp, NPT, BSP ou Quick Disconnect). Chaque pièce peut encore être changée quand elle est placée.
+
+- **IP Openings** : la taille et l'IP Type d'une nouvelle ouverture sur une cuve (une Additional IP commence dessus).
+- **Pipes** et **Hoses** : expliqués plus bas.
+- **Fittings: Elbows, Tees ...** : la taille et l'IP Type avec lesquels un nouveau coude, té ou autre raccord commence.
+- **Internal Electric Element** : la taille et l'IP Type de l'ouverture où va une nouvelle résistance (la plupart en 2" Tri-Clamp, certaines en 1.5" ou 1" NPT).
 
 ### Default Pipe Size {#default-pipe-size}
 
