@@ -47,4 +47,14 @@ assert.match(app, /\['_skd', 'Skynet Control Defaults', 'head'\]/);
 { const i = ['defOpenSize', 'defHoseSize', 'defPipeSize', 'defFitSize', 'defElemSize'].map(k => app.indexOf(`['${k}', `)); assert.ok(i.every((x, n) => x > 0 && (!n || x > i[n - 1])), 'Size Defaults rows in order');
   assert.match(app, /\['_ps', 'Size Defaults', 'head'\]/); assert.doesNotMatch(app, /'Pipes, Hoses and Sizes'/);
   for (const k of ['defOpenIp', 'defFitIp', 'defElemIp']) assert.match(app, new RegExp(`with: \\['${k}', 'IP Type'`)); }
+// Rule 2.80 everywhere (2026-12-05, his vessel box picture): every place list in Vessel Layout words with its side; the box valves start on Choose
+for (const l of [vp.POT_OUTLET, vp.POT_PROBE, vp.POT_TANGENTIAL, vp.POT_VOLSENSOR, vp.POT_HEATER, vp.POT_SPARGE, vp.POT_STEAM])
+  for (const [k, w] of l) if (!['none', 'drain', 'bottom'].includes(k)) assert.match(w, /^(Front|Back) (High|Middle|Mid Low|Low) (Left|Center|Right)\b/, w);
+{ const w = si.interviewPot({ v1Heat: 'gasburner', v1Parts: { skirt: 'flc', tangential: 'fll' } }, 'v1'); assert.equal(w.outletValve, ''); assert.equal(w.tangentialValve, '');
+  assert.deepEqual(si.boxValvesNone(w), ['Drain', 'Tangential Inlet'], 'Choose is red like Open IP'); }
+assert.match(app, /const POT_VALVES_CHOOSE = \[\['', 'Choose'\], \.\.\.POT_VALVES\]/);
+assert.match(app, /const defProbeAsked = new WeakSet\(\)/);
+// Choose moved off asks to make the pick the default (his 2nd vessel box picture); No keeps the Default at the interview's Finish
+assert.match(app, /if \(!was\) askDefaultValve\(a, v, k, work\[vf\], choices\)/); assert.match(app, /if \(!was && x\) askDefaultValve\(a, v, r\.key, x, r\.choices\)/);
+assert.match(si.setupSave.toString(), /a\[r\.id \+ 'NoDef'\]/);
 console.log('correct1205 tests passed');

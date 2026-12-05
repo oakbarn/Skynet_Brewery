@@ -12,11 +12,11 @@ export const vbUserType = t => { const s = String(t ?? '').trim().replace(/^user
 // Pick (OakBarn Brewery, 2026-11-09, Rule 5.31 changed, only during the initial build): double-click the spot on a blank vessel. Near a
 // preset IP it takes that IP; anywhere else it makes a User IP on this vessel. A picked spot is kept as 'ip:<its IP key>'.
 export const VB_PICK = ['pick', 'Pick (double-click the spot on the vessel)'];
-export const VB_DRAIN = [['none', 'None'], ['cOutlet', 'Center Low'], ['cBottomOutlet', 'Center Bottom Drain'], VB_PICK];
-export const VB_TANGENTIAL = [['none', 'None'], ['left', 'Left'], ['right', 'Right'], VB_PICK];
-export const VB_SPARGE = [['none', 'None'], ['right', 'Right (High)'], ['left', 'Left (High)'], VB_PICK];
+export const VB_DRAIN = [['none', 'None'], ['cOutlet', 'Front Low Center'], ['cBottomOutlet', 'Bottom Drain'], VB_PICK];
+export const VB_TANGENTIAL = [['none', 'None'], ['left', 'Front Low Left'], ['right', 'Front Low Right'], VB_PICK];
+export const VB_SPARGE = [['none', 'None'], ['right', 'Front High Right'], ['left', 'Front High Left'], VB_PICK];
 // where the Thermowell / Probe and the Heating Element go. They make no IP of their own; on an IP they close it like an End Cap.
-export const VB_PROBE_SPOTS = [['none', 'None'], ['center', 'Center'], ['left', 'Left'], ['right', 'Right'], ['backLeft', 'Back Left'], ['backCenter', 'Back Center'], ['backRight', 'Back Right'], VB_PICK];
+export const VB_PROBE_SPOTS = [['none', 'None'], ['center', 'Front Mid Low Center'], ['left', 'Front Low Left'], ['right', 'Front Low Right'], ['backLeft', 'Back Mid Low Left'], ['backCenter', 'Back Mid Low Center'], ['backRight', 'Back Mid Low Right'], VB_PICK];
 export const VB_HEAT_SPOTS = VB_PROBE_SPOTS.filter(([k]) => k !== 'center');
 // HERMS Coil (no Pick); a crossed coil goes in on one side and out the other (OakBarn Brewery, 2026-11-09, Rule 5.31 changed)
 export const VB_HERMS = [['none', 'None'], ['left', 'Left'], ['right', 'Right'], ['crossRL', 'Outlet Right & Inlet Left'], ['crossLR', 'Outlet Left & Inlet Right']];

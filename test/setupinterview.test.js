@@ -562,8 +562,8 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
     assert.equal(w.outletValve, 'bfly'); assert.ok(w.outletQd); assert.equal(w.tangentialValve, 'none'); assert.ok(!w.tangentialQd, 'None: no valve, no QD');
     assert.equal(m.interviewPot({ ...va, v1OutletValve: '', v1Box: { outletValve: 'motor' } }, 'v1').outletValve, 'motor', "'': as on the vessel's box");
     assert.equal(m.interviewPot({ ...va, v1Parts: { sparge: 'fhr' }, v1SpargeValve: 'elbowMball' }, 'v1').spargeShut, 'elbowMball', 'the Sparge Return Inlet Shutoff');
-    assert.equal(m.interviewPot({ ...va, automation: 'wired' }, 'v1').outletValve, 'none', 'not asked: no Manual Valve assumed');
-    assert.equal(m.interviewPot({ v1Heat: 'gasburner', v1Parts: { skirt: 'flc', tangential: 'flr' } }, 'v1').tangentialValve, 'none', 'no Manual Valve assumed');
+    assert.equal(m.interviewPot({ ...va, automation: 'wired' }, 'v1').outletValve, '', 'not asked: Choose, no Manual Valve assumed');
+    assert.equal(m.interviewPot({ v1Heat: 'gasburner', v1Parts: { skirt: 'flc', tangential: 'flr' } }, 'v1').tangentialValve, '', 'Choose: no Manual Valve assumed');
     const sv = setupSave({ ...va, v1OutletValve: 'mball', v1OutletValveConn: 'hose', v1SpargeValve: 'mball' }, ctx()).brewDefaults; assert.equal(sv.v1OutletValve, 'mball'); assert.equal(sv.v1OutletValveConn, 'hose');
     assert.equal(sv.v1SpargeValve, undefined, 'no Sparge Return: not kept'); assert.equal(sv.v1Valves, undefined);
     assert.equal(startAnswers({ ...ctx(), defaults: { v1OutletValveConn: 'pipe' } }).v1OutletValveConn, 'pipe', 'the Connection opens as saved');
@@ -1051,7 +1051,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
 }
 // the vessel box: 5A. Tangential Valve; 14a. IP Label only once an Additional IP is picked (OakBarn Brewery, 2026-11-30, his picture)
 { const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.match(src, /\['tangentialValve', '5A\. Tangential Valve', 'sel', POT_VALVES, false, false, \{ tip: '/);
+  assert.match(src, /\['tangentialValve', '5A\. Tangential Valve', 'sel', POT_VALVES_CHOOSE, false, false, \{ tip: '/);
   assert.match(src, /\.\.\.\(w\['xp' \+ i\] \? \[\['xl' \+ i, '14a\. IP Label'/);
   console.log('setup interview: 5A + 14a ok'); }
 // 11A. Sparge Return Inlet Shutoff: Elbow choices; 11A and 11B drawn on the Built picture (OakBarn Brewery, 2026-11-30, his picture)
@@ -1315,7 +1315,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
 { const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.doesNotMatch(src, /\['', '\(as on the vessel\)'\]/);
   assert.match(src, /r\.box && !r\.choices\.some\(\(\[k\]\) => k === r\.box\) \? \[\[r\.box, POT_VALVES\.find/, 'a Motorized one by its name');
-  assert.match(src, /\(cur \|\| 'none'\) === k \? \{ selected: true \}/);
+  assert.match(src, /BOX_NONE_PLACES\.includes\(r\.key\) \? cur \|\| '' : cur \|\| 'none'\) === k \? \{ selected: true \}/, 'Drain and Tangential start on Choose');
   console.log('setup interview: Manual Valves rows by name ok'); }
 // 6.14: short names in two groups, the None warning by the heading, the liquid pouring out, the Sample Manifold area under the vessel (OakBarn Brewery, 2026-12-03, his 6.14 picture)
 { const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');

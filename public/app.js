@@ -948,7 +948,7 @@ const HERMS_SIDES = { left: ['lHermsIn', 'lHermsOut'], right: ['rHermsIn', 'rHer
 // the Stainless Pot's coil (Rule 19.13): its Inlet side and Outlet side, on its own IPs (vesselpot.js potHermsKeys)
 for (const v of ['lr', 'rl', 'rr', 'll']) HERMS_SIDES[v] = potHermsKeys(v);
 const HERMS_WORDS = { left: 'Left', right: 'Right', crossRL: 'Outlet Right and Inlet Left', crossLR: 'Outlet Left and Inlet Right',
-  lr: 'Inlet Left, Outlet Right', rl: 'Inlet Right, Outlet Left', rr: 'Inlet Right, Outlet Right', ll: 'Inlet Left, Outlet Left' };
+  lr: 'Inlet Front Middle Left, Outlet Front Middle Right', rl: 'Inlet Front Middle Right, Outlet Front Middle Left', rr: 'Inlet and Outlet Front Middle Right', ll: 'Inlet and Outlet Front Middle Left' };
 const HERMS_PICKS = [['', 'None'], ['left', 'Left: on Left HERMS In and Left HERMS Out'], ['right', 'Right: on Right HERMS In and Right HERMS Out'],
   ['crossRL', 'Outlet Right and Inlet Left (crossed: in at Left HERMS In, out at Right HERMS Out)'], ['crossLR', 'Outlet Left and Inlet Right (crossed: in at Right HERMS In, out at Left HERMS Out)']];
 const VP_KEYS = /_(part|pin|ptk|pidx|pidxCircuit)$/;
@@ -8649,18 +8649,36 @@ const probeChoices = () => [['', CHOOSE_PROBE], ...tempKinds().map(([, l]) => [l
 // a Probe Type picked while the Default Temperature Probe is Choose Probe: one question, make it the Default? (OakBarn Brewery, 2026-12-05:
 // "Once a Probe is selected, ask user if he want to make that the default from Temperature Probes. If Yes, Set the Default Temperature
 // Probe to the User Choice. If Not, leave the Default to Choose Probe ... That would also apply on the Build Tab")
-let defProbeAsked = false;
-async function askDefaultProbe(label) {
-  const d = S.config?.brewDefaults || {};
-  if (!label || d.defProbeType || defProbeAsked || !can('admin')) return;
-  defProbeAsked = true;      // once until the page is opened again: No is an answer
+// asked once for each Probe Type box (No is an answer for that box), and again on the next one while the Default is still Choose Probe;
+// a Default that is not one of the Build Tab's probes (a probe since taken away) is Choose Probe too (OakBarn Brewery, 2026-12-05, his
+// vessel box picture: "Changing did not trigger the Set Defaults Dialog")
+const defProbeAsked = new WeakSet();
+async function askDefaultProbe(label, box) {
+  const d = S.config?.brewDefaults || {}, set = d.defProbeType && probeChoices().some(([x]) => x && x === d.defProbeType);
+  if (!label || set || defProbeAsked.has(box) || !can('admin')) return;
+  defProbeAsked.add(box);
   const yes = await choose(`Make ${label} the Default Temperature Probe?\nA new vessel's probe then starts on it (☰ Menu > Default settings > Probe Type).`, [['Yes', true], ['No', false]], undefined);
   if (yes !== true) return;
   const nd = S.config.brewDefaults ||= {}; nd.defProbeType = label;      // the same object an open Setup Interview keeps, so its Finish keeps it
   await api('PUT', '/ui/settings', { brewDefaults: nd });
   toast(`${label} is the Default Temperature Probe`);
 }
-document.addEventListener('change', ev => { const t = ev.target; if (t?.matches?.('select[data-k="probeType"]') && t.value) askDefaultProbe(t.value).catch(e => toast(e.message, true)); }, true);
+// a Drain or Tangential valve moved off Choose (OakBarn Brewery, 2026-12-05, his vessel box picture: "Default choice until something chosen
+// is Choose. Choose and Open IP both get the Red Warning but Choose triggers the ask User Default pop-up"): one question, make it the
+// default of a new vessel there (☰ Menu > Default settings > Hot Side Vessel Defaults)? Yes saves it now; No keeps the Default as it was,
+// and the Setup Interview's Finish then leaves it too
+async function askDefaultValve(a, v, k, val, choices) {
+  const key = `${v}${k}Valve`, label = choices.find(([x]) => x === val)?.[1];
+  if (!label || !['Outlet', 'Tangential'].includes(k) || !can('admin')) return;
+  const which = v === 'vessel' ? 'a new vessel' : `a new Vessel ${v.slice(1)}`, kind = k === 'Outlet' ? 'Drain Valve' : 'Tangential Valve';
+  const yes = await choose(`Make ${label} the default ${kind} of ${which}?\n(☰ Menu > Default settings > Hot Side Vessel Defaults)`, [['Yes', true], ['No', false]], undefined);
+  if (yes !== true) { if (a) a[key + 'NoDef'] = true; return; }
+  if (a) delete a[key + 'NoDef'];
+  const nd = S.config.brewDefaults ||= {}; nd[key] = val;      // the same object an open Setup Interview keeps, so its Finish keeps it
+  await api('PUT', '/ui/settings', { brewDefaults: nd });
+  toast(`${label} is the default ${kind} of ${which}`);
+}
+document.addEventListener('change', ev => { const t = ev.target; if (t?.matches?.('select[data-k="probeType"]') && t.value) askDefaultProbe(t.value, t).catch(e => toast(e.message, true)); }, true);
 // ---- Tees with a Temperature Probe (Fritz, 2026-11-02): Temperature Device subtypes drawn as a TC 1.5 Instrument Tee or Long
 // Tee with the probe (purple) in the branch or in from one end. The probe fills that opening, so the other two are its IPs, at
 // the center of each ferrule's outer face (Rule 5.20). Flow passes either way, like an inline sensor. Made like a Thermowell.
@@ -9292,6 +9310,8 @@ function vesselToBuild(t) {
   addTemplateToTab('vessel', t, from, bundleName(t.name, tabIdOf(from) || 'Build', taken));
   if (sel) editItem('gfx', sel.id);
 }
+// a vessel's Drain or Tangential valve: Choose (nothing picked, an Open IP, red) first (OakBarn Brewery, 2026-12-05: "Why is this not Choose?")
+const POT_VALVES_CHOOSE = [['', 'Choose'], ...POT_VALVES];
 // ---- 🔨 Build a Vessel Device (OakBarn Brewery, 2026-11-08, Rule 19.5, Help 166; the questions are in public/vesselbuilder.js, the
 // same in the Importer). First the Question Dialog; 🔨 Build then puts the vessel on the 🔨 Build Tab with its Heating Element,
 // Thermowell and HERMS coil shown (and the IPs of its Drain, Tangential, Sparge and HERMS), and the Vessel Builder panel on the other
@@ -9406,7 +9426,7 @@ function potFields(w) {
     ['vheight', `1. Height (${u}): inside, from the bottom to the top`, 'num'], ['diameter', `2. Diameter (${u}): inside`, 'num'],
     ['label', 'Label (shown on the Tab, for example HLT; never blank)', 'text'], ['vtype', 'General Type (Other lets you type your own)', 'vlist', 'vbTypes', true],
     ['workspace', 'Tab it goes on (when the Build is saved)', 'sel', vbTabs()],
-    ['outlet', '3. Outlet', 'sel', POT_OUTLET, true, false, { tip: POT_OUTLET_TIP }], ...(on('outlet') ? [['outletValve', '3a. Drain Valve', 'sel', POT_VALVES]] : []),
+    ['outlet', '3. Outlet', 'sel', POT_OUTLET, true, false, { tip: POT_OUTLET_TIP }], ...(on('outlet') ? [['outletValve', '3a. Drain Valve', 'sel', POT_VALVES_CHOOSE]] : []),
     ...(potIsMash(w) ? [['falseBottom', `3b. False Bottom: Height above the Bottom (${u}; blank: none). The Outlet stays below it at its usual height`, 'num']] : []),
     // a Temperature Tick Box; 4. Temperature (Electronic or Analog Gauge) only when it is ticked (OakBarn Brewery, 2026-12-05, his
     // Temperature Defaults picture: "Only displayed on a Vessel Properties if the Temperature Check Box is checked")
@@ -9415,7 +9435,7 @@ function potFields(w) {
     ...(w.tempKind === 'electronic' ? [['probeType', '4a. Probe Type', 'sel', probeChoices(), false, false, { tip: PROBE_TYPE_TIP }]] : []),
     ...(w.tempKind !== 'none' ? [['tempMount', `4${w.tempKind === 'electronic' ? 'b' : 'a'}. Thermowell or Direct`, 'sel', POT_TEMP_MOUNT],
       ['probe', `4${w.tempKind === 'electronic' ? 'c' : 'b'}. Where it is`, 'sel', POT_PROBE.filter(([k]) => k !== 'none'), false, false, { tip: POT_PROBE_TIP }]] : []),
-    ['tangential', '5. Tangential Inlet', 'sel', POT_TANGENTIAL, true, false, { tip: POT_TANGENTIAL_TIP }], ...(on('tangential') ? [['tangentialValve', '5a. Tangential Inlet Valve', 'sel', POT_VALVES]] : []),
+    ['tangential', '5. Tangential Inlet', 'sel', POT_TANGENTIAL, true, false, { tip: POT_TANGENTIAL_TIP }], ...(on('tangential') ? [['tangentialValve', '5a. Tangential Inlet Valve', 'sel', POT_VALVES_CHOOSE]] : []),
     ['sight', '6. Sight Gauge (its Bottom IP 1 in off the bottom, its Top IP directly above, 1 in off the top)', 'sel', POT_SIGHT],
     ['volSensor', '7. Volume Pressure Sensor (1 in off the bottom)', 'sel', POT_VOLSENSOR],
     ...[1, 2].flatMap(n => [['float' + n, `7${'ab'[n - 1]}. Level or Float ${n}: Location`, 'sel', POT_FLOAT_LOC, true],
@@ -9498,7 +9518,7 @@ function ivVesselFields(w) {
     return [...units,
       ['label', 'Label', 'text', null, false, false, { tip: 'Shown on the Tab, for example BrewZilla. Never blank.' }],
       ...two(off('_ivType', 'General Type', 'An All in One: it was ticked on how this vessel is heated.'), off('_ivTab', 'Tab It Goes On', 'The vessel goes on a Tab of the new Schema made at the end of the Setup Interview.')),
-      ...two(off('_ivOutlet', '3. Outlet', 'An All in One has its Outlet at the Center Low.'), ['outletValve', '3A. Drain Valve', 'sel', POT_VALVES, false, false, { tip: 'The valve on the Drain, or Open IP.' }]),
+      ...two(off('_ivOutlet', '3. Outlet', 'An All in One has its Outlet at the Center Low.'), ['outletValve', '3A. Drain Valve', 'sel', POT_VALVES_CHOOSE, false, false, { tip: 'The valve on the Drain, or Open IP.' }]),
       // Skynet Control? unticked: no probe, Process names or heater (OakBarn Brewery, 2026-12-02, his 4.5 picture with it unticked)
       ...(w.skynet === false ? [] : [off('_ivTemp', '4. Temperature', 'An All in One has its own Electronic probe.'),
       ...two(off('_ivMount', '4B. Thermowell', 'The probe is inside the All in One.'), off('_ivWhere', '4C. Where It Is', 'The probe is inside the All in One.')),
@@ -9511,13 +9531,13 @@ function ivVesselFields(w) {
   return [...units,
     ['label', 'Label', 'text', null, false, false, { tip: 'Shown on the Tab, for example HLT. Never blank.' }],
     ...two(['vtype', 'General Type', 'vlist', 'vbTypes', true, false, { tip: 'What the vessel is: HLT, Mash Tun, Boil Kettle ... It picks the Process names for its Temperature (4D).' }], off('_ivTab', 'Tab It Goes On', 'The vessel goes on a Tab of the new Schema made at the end of the Setup Interview.')),
-    ...two(['outlet', '3. Outlet', 'sel', POT_OUTLET, true, false, { tip: LAYOUT_TIP(POT_OUTLET_TIP) }], on('outlet') ? ['outletValve', '3A. Drain Valve', 'sel', POT_VALVES, false, false, { tip: 'The valve on the Drain, or Open IP. A Motorized one is run by Skynet from a Port.' }] : null),
+    ...two(['outlet', '3. Outlet', 'sel', POT_OUTLET, true, false, { tip: LAYOUT_TIP(POT_OUTLET_TIP) }], on('outlet') ? ['outletValve', '3A. Drain Valve', 'sel', POT_VALVES_CHOOSE, false, false, { tip: 'The valve on the Drain, or Open IP. A Motorized one is run by Skynet from a Port.' }] : null),
     ...(potIsMash(w) ? [['falseBottom', `3B. False Bottom (${u})`, 'num', null, false, false, { tip: 'Its height above the bottom of the vessel. Blank: no False Bottom.' }]] : []),
     // only when the Temperature Probe is ticked on the parts page; Electronic or Analog Gauge (OakBarn Brewery, 2026-12-05)
     ...(w.tempKind !== 'none' ? two(['tempKind', '4. Temperature', 'sel', POT_TEMP_PICK, true, false, { tip: 'Electronic: a probe Skynet reads. Analog Gauge: a dial you read yourself.' }], el ? ['probeType', '4A. Probe Type', 'sel', probeChoices(), false, false, { tip: PROBE_TYPE_TIP }] : null) : []),
     ...(w.tempKind !== 'none' ? two(['tempMount', `4${el ? 'B' : 'A'}. Thermowell`, 'sel', POT_TEMP_MOUNT, false, false, { tip: 'Thermowell: the probe sits in a closed stainless tube. Direct: the probe is in the liquid.' }], ['probe', `4${el ? 'C' : 'B'}. Where It Is`, 'sel', POT_PROBE.filter(([k]) => k !== 'none'), false, false, { tip: LAYOUT_TIP(POT_PROBE_TIP) }]) : []),
     ...(el ? [['process', '4d. Process', 'sel', vesselProcesses(w.vtype).length ? vesselProcesses(w.vtype).map(x => [x, x]) : [['', 'None']], false, false, { tip: 'A Process Item: in any Process line, this name is the Temperature this probe reads. For example, the line wait skn_HLT_Temp_1 >= 168 waits until this probe reads 168 or more. The names come from the General Type.' }]] : []),
-    ...two(['tangential', '5. Tangential Inlet', 'sel', POT_TANGENTIAL, true, false, { tip: LAYOUT_TIP(POT_TANGENTIAL_TIP) }], on('tangential') ? ['tangentialValve', '5A. Tangential Valve', 'sel', POT_VALVES, false, false, { tip: 'The valve on the Tangential Inlet, or None. A Motorized one is run by Skynet from a Port.' }] : null),      // OakBarn Brewery, 2026-11-30, his picture: "5a. Tangential Valve"
+    ...two(['tangential', '5. Tangential Inlet', 'sel', POT_TANGENTIAL, true, false, { tip: LAYOUT_TIP(POT_TANGENTIAL_TIP) }], on('tangential') ? ['tangentialValve', '5A. Tangential Valve', 'sel', POT_VALVES_CHOOSE, false, false, { tip: 'The valve on the Tangential Inlet, or None. A Motorized one is run by Skynet from a Port.' }] : null),      // OakBarn Brewery, 2026-11-30, his picture: "5a. Tangential Valve"
     ...two(['sight', '6. Sight Gauge', 'sel', POT_SIGHT, false, false, { tip: LAYOUT_TIP('Its Bottom IP 1 in off the bottom, its Top IP directly above, 1 in off the top.') }],
       ['volSensor', '7. Volume Pressure Sensor', 'sel', POT_VOLSENSOR, false, false, { tip: LAYOUT_TIP('It goes 1 in off the bottom.') }]),
     ...two(['float1', '8. Float/Level 1', 'sel', POT_FLOAT_LOC, true, false, { tip: LAYOUT_TIP('A float switch that tells Skynet the liquid is up to it.') }], ['float2', '9. Float/Level 2', 'sel', POT_FLOAT_LOC, true, false, { tip: LAYOUT_TIP('A second float switch, for example a low one and a high one.') }]),
@@ -18209,12 +18229,12 @@ async function setupInterview({ first = false } = {}) {
           const row = r => {
             const cur = rowValveOf(a, r), needs = r.on && cur && cur !== 'none';
             const sel = h('select', { class: 'valveSel', ...(r.on ? {} : { disabled: true }), title: r.on ? `The Manual Valve on the ${r.words}` : `This vessel has no ${r.words}. Add it on the vessel's box, in the Brewery step.`,
-              onchange: e => { const x = e.target.value; a[r.id] = x; if (r.vf && x) a[v + 'Box'] = { ...(a[v + 'Box'] || {}), [r.vf]: x }; persist(); draw(); } },
+              onchange: e => { const x = e.target.value, was = rowValveOf(a, r); a[r.id] = x; if (r.vf && x) a[v + 'Box'] = { ...(a[v + 'Box'] || {}), [r.vf]: x }; persist(); draw(); if (!was && x) askDefaultValve(a, v, r.key, x, r.choices).catch(er => toast(er.message, true)); } },
               // what is on the vessel, by its name, never a cryptic "(as on the vessel)" (OakBarn Brewery, 2026-12-03, his Manual Valves picture:
               // "KISS ... Get rid of it and Put what is on the Vessel not something cryptic"): a Motorized valve picked on the vessel's box is in
               // the list too, and it starts on the box's valve (None when the vessel has none)
-              ...(r.on ? [...r.choices, ...(r.box && !r.choices.some(([k]) => k === r.box) ? [[r.box, POT_VALVES.find(([k]) => k === r.box)?.[1] || r.box]] : [])] : [['', '⛔']])
-                .map(([k, t]) => h('option', { value: k, ...(r.on && (cur || 'none') === k ? { selected: true } : {}) }, t)));
+              ...(r.on ? [...(BOX_NONE_PLACES.includes(r.key) ? [['', 'Choose']] : []), ...r.choices, ...(r.box && !r.choices.some(([k]) => k === r.box) ? [[r.box, POT_VALVES.find(([k]) => k === r.box)?.[1] || r.box]] : [])] : [['', '⛔']])
+                .map(([k, t]) => h('option', { value: k, ...(r.on && (BOX_NONE_PLACES.includes(r.key) ? cur || '' : cur || 'none') === k ? { selected: true } : {}) }, t)));
             const conn = needs ? h('label', { class: 'valveConnLbl' }, h('b', { title: 'Connection to Manifold' }, 'Manifold '), h('select', { class: 'setupConn', title: 'How the end of this valve is connected to the Manifold', onchange: e => { a[r.conn] = e.target.value; persist(); draw(); } },
               h('option', { value: '' }, 'Choose'), ...VALVE_CONNS.map(([k, t]) => h('option', { value: k, ...(a[r.conn] === k ? { selected: true } : {}) }, t)))) : h('span');
             // Choose or Open IP on a Drain or Tangential Inlet: red (OakBarn Brewery, 2026-12-05: "The Red is for either Choose or Open IP")
@@ -18250,14 +18270,14 @@ async function setupInterview({ first = false } = {}) {
             { const c = box.querySelector('.ivSizeRow .roField'); if (c) { const x = sizeVolume({ diameter: work.diameter, vheight: work.vheight }, work.units === 'Metric' ? 'Metric' : 'US'); c.value = x ? `${x} ${work.units === 'Metric' ? 'L' : 'gal'}` : ''; } }
             // a valve picked here is the Manual Valve page's answer too (it confirms it later, Interface step); both ways, the last one set is
             // the choice (OakBarn Brewery, 2026-12-03: "Change here change every where like a clone")
-            for (const [k, , , vf, choices] of VALVE_PLACES) if (vf && work[vf] !== (a[`${v}${k}Valve`] || 'none') && choices.some(([x]) => x === work[vf])) a[`${v}${k}Valve`] = work[vf];
+            for (const [k, , , vf, choices] of VALVE_PLACES) if (vf && work[vf] !== (a[`${v}${k}Valve`] || 'none') && choices.some(([x]) => x === work[vf])) { const was = a[`${v}${k}Valve`] || ''; a[`${v}${k}Valve`] = work[vf]; if (!was) askDefaultValve(a, v, k, work[vf], choices).catch(e => toast(e.message, true)); }
             proc(); noneWarn(); };
           // an Outlet or Tangential Inlet with its valve None: the Manual Valves page's red warning, one only, kept up to date as you change
           // the boxes, beside Next ▶ (OakBarn Brewery, 2026-12-03, his 4.19 picture)
           const nw = h('div', { class: 'valveNoneWarn', role: 'alert' }), noneWarn = () => { const l = boxValvesNone(work); nw.textContent = l.length ? VALVE_NONE_WARN(l.join(' and ')) : ''; nw.hidden = !l.length;
             // and each valve drop down left on None glows red until it is set off None (OakBarn Brewery, 2026-12-04, his vessel box picture:
             // "Highlight the DDLBs until set off None")
-            for (const [k, , field, vf] of VALVE_PLACES) if (BOX_NONE_PLACES.includes(k) && vf) box.querySelector(`select[data-k="${vf}"]`)?.classList.toggle('valveNoneSel', !!work[field] && work[field] !== 'none' && work[vf] === 'none'); };
+            for (const [k, , field, vf] of VALVE_PLACES) if (BOX_NONE_PLACES.includes(k) && vf) box.querySelector(`select[data-k="${vf}"]`)?.classList.toggle('valveNoneSel', !!work[field] && work[field] !== 'none' && (!work[vf] || work[vf] === 'none')); };
           // one Process name, one vessel: a name another vessel uses shows ⛔ and cannot be picked (OakBarn Brewery, 2026-12-03, his 4.5 picture:
           // "once a skn_Boil_Temp_1 is used, it is locked and gets the Do Not Enter on any other Vessel")
           const lock = () => { const by = processTakenBy(a, v);
