@@ -538,3 +538,231 @@ export const equipVolumes = brewVolumes;
 ```css
 .vbPanel .vbLater { opacity: .55; font-size: 13px; }
 ```
+
+
+## 2026-12-05: second look
+
+OakBarn Brewery, 2026-12-05: *"Look for dead code and rabbit hole in the code."* The same program check, then by hand. Only code that nothing in the Panel, the Importer or the Brain uses was taken out; code only a test still reads stayed (see the PR).
+
+| # | File | What it was | Why it was dead |
+|---|------|-------------|-----------------|
+| 49 | lib/brainoff.js (line 17) | The Pi sudoers file path for power off | Nothing reads it: power off on a Pi is set up by the install steps, not by this constant. |
+| 50 | public/app.js (line 2166) | Manual Valve: "same both ways" check (Horizontal Left / Right greyed) | Nothing calls it: Orientation now has only Horizontal / Vertical and the Flip boxes (Panel Update 14). |
+| 51 | public/app.js (line 2176) | Hose Bib Inlet choices list (Top / Bottom) | Nothing reads it: the Inlet is worked out by mvInletOf. |
+| 52 | public/app.js (line 9322) | Old Vessel Device builder: its question list, spot names and the Pick-a-spot pop-up | Nothing calls them: Build a Vessel (Rule 19.13) asks its own questions; the old Pick pop-up is no longer opened. |
+| 53 | public/app.js (line 9580) | Default settings: a vessel's Manual Valve rows (2026-11-29 version) | Nothing calls it: Hot Side Vessel Defaults has its own rows since 2026-12-05. |
+| 54 | public/app.js (line 9768) | Sparge Return Tee pictures for the Built picture | Nothing reads it: the Tee is drawn from its own Widget pictures. |
+| 55 | public/app.js (line 10205) | Old Vessel Device builder: 🔨 Build (puts the template vessel on the Build Tab) | Nothing calls it: Build a Vessel builds the Stainless Pot (Rule 19.13). |
+| 56 | public/app.js (line 22219) | Reload the Equipment Profiles list | Nothing calls it. |
+| 57 | public/app.js (line 23553) | Hover Help text for a profile's Default switch | Nothing shows it: each profile tab has its own words. |
+| 58 | public/brewcalc.js (line 81) | Default pitch temperature, 20 °C | Nothing reads it: the Recipe's own pitch temperature is used. |
+| 59 | public/numformat.js (line 24) | A number format's words | Nothing calls it. |
+| 60 | public/qtyshow.js (line 42) | The metric unit a Process works in | Nothing calls it. |
+| 61 | public/setupinterview.js (line 50) | Setup Interview: One / Two / Three vessels choices | Nothing reads it: the number of vessels is asked another way now. |
+| 62 | public/setupinterview.js (line 1177) | Setup Interview: New Schema or Add to the Schema choices | Nothing reads it. |
+| 63 | public/skysearch.js (line 60) | Close the Skynet search box | Nothing calls it: the box closes itself. |
+| 64 | public/transfers.js (line 18) | Transfer Profile columns (Low / Regular) | Nothing reads it: one rate per path since 2026-12-04, Low = Regular x Low factor. |
+| 65 | public/unitconvert.js (line 95) | The list of every vessel size key | Nothing reads it. |
+
+### 49. lib/brainoff.js, line 17
+
+```js
+export const SUDOERS_FILE = '/etc/sudoers.d/skynet-brewer-poweroff';
+```
+
+### 50. public/app.js, line 2166
+
+```js
+// the Skynet Manual Ball and Butterfly Valve drawings look the same mirrored (Rule 18.52): Horizontal Left / Right is greyed for them; a
+// User's own picture may not be, so it keeps Left / Right
+const mvSameBothWays = g => mvOrientOf(g) === 'h' && ['', 'Images/Skynet/Valves/Manual_Ball_Valve_Side_Closed.svg', 'Images/Skynet/Valves/Valve_Manual_ClosedH.svg', ...Object.values(MV_BFLY)].includes(g?.image || '');
+```
+
+### 51. public/app.js, line 2176
+
+```js
+const MV_INLETS = [['t', 'Top'], ['b', 'Bottom']];
+```
+
+### 52. public/app.js, line 9322
+
+```js
+const vbFields = w => {
+  const metric = w.units === 'Metric', unit = metric ? 'cm' : 'inches';
+  // a Picked spot shows as its own choice; picking Pick again opens the vessel again
+  const pk = (k, list) => { const ip = vbPicked(w[k]); return ip ? [...list, [w[k], `Picked: ${vbSpotName(w, ip)}`]] : list; };
+  return [['_vbq', 'Answer what your vessel has. 🔨 Build puts it on the 🔨 Build Tab; the dialogs for what you picked are then beside it.', 'note'],
+    ['label', '1. Label (shown on the Tab, for example HLT; never blank)', 'text'],
+    ['vtype', '2. General Type (Other lets you type your own)', 'vlist', 'vbTypes'],
+    ['workspace', '3. Tab it goes on (when the Build is saved)', 'sel', vbTabs()],
+    ['units', '4. Units', 'sel', [['US', 'US (gallons, inches)'], ['Metric', 'Metric (liters, cm)']], true],
+    ['volume', `5. Volume (${metric ? 'Liters' : 'Gallons'})`, 'num'],
+    ['vheight', `6. Height (${unit})`, 'num', null, false, false, { tip: `Empty: the plain vessel shape.` }], ['diameter', `7. Diameter (${unit})`, 'num', null, false, false, { tip: `Empty: the plain vessel shape.` }],
+    ['drain', '8. Bottom Drain', 'sel', pk('drain', VB_DRAIN)], ['tangential', '9. Tangential Inlet', 'sel', pk('tangential', VB_TANGENTIAL)],
+    ['sparge', '10. Sparge Arm / Steam Slayer', 'sel', pk('sparge', VB_SPARGE)],
+    ['probe', '11. Thermowell / Probe (no IP of its own; on an IP it closes it like an End Cap)', 'sel', pk('probe', VB_PROBE_SPOTS)],
+    ['heater', '12. Heating Element (no IP of its own; on an IP it closes it like an End Cap)', 'sel', pk('heater', VB_HEAT_SPOTS), true],
+    ...(w.heater !== 'none' ? [['heater2', '12a. Second Heating Element (more than one is fine)', 'sel', pk('heater2', VB_HEAT_SPOTS)]] : []),
+    ['herms', '13. HERMS Coil', 'sel', VB_HERMS],
+    // the Fermentor Control (OakBarn Brewery, 2026-11-10, Rule 6.30): Heat and Cooling held by one Setpoint; they take no spot
+    ['fctl', '14. Fermentor Control: Heat and Cooling held by one Setpoint (they take no spot; needs the Thermowell / Probe)', 'sel', VB_FERM]];
+};
+// a spot's name: a preset IP's, or the User IP's made by Pick
+const vbSpotName = (w, k) => (w.userIps || []).find(u => u.key === k)?.name || EQ_VW.ports[k]?.name || k;
+// Pick: a blank vessel; a double-click marks the spot (Undo takes it off), 💾 Save keeps it. Near a preset IP (one not used by another
+// answer) it takes that IP; anywhere else it makes a User IP. Resolves to the IP key, or null for Cancel.
+const VB_SNAP = 0.07;
+function vbPickSpot(t, w, field) {
+  return new Promise(res => {
+    const used = new Set(Object.keys(VB_PICKABLE).filter(k => k !== field).map(k => vbPicked(w[k])).filter(Boolean));
+    const presets = Object.entries(EQ_VW.ports).filter(([k, d]) => d.vw && !used.has(k)).map(([k, d]) => ({ k, name: d.name, x: d.pos[0][1], y: d.pos[0][2] }));
+    const box = h('div', { class: 'vbPickBox', title: 'Double-click where it is on your vessel' }, h('img', { src: media(t.image || EQ_VW.image), alt: 'The vessel', draggable: 'false' }));
+    for (const q of presets) box.append(h('span', { class: 'vbPreset', title: q.name, style: `left:${q.x * 100}%;top:${q.y * 100}%` }));
+    const mark = h('span', { class: 'vbMark hidden' }), info = h('p', { class: 'vbPickInfo' }, 'Double-click the spot. Small dots are the preset IPs; a spot near one takes it.');
+    box.append(mark);
+    let at = null;
+    box.ondblclick = ev => {
+      const r = box.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
+      const aspect = r.height / r.width, near = presets.map(q => [q, Math.hypot(q.x - x, (q.y - y) * aspect)]).sort((a, b) => a[1] - b[1])[0];
+      at = near && near[1] <= VB_SNAP ? { key: near[0].k, x: near[0].x, y: near[0].y, name: near[0].name } : { x: +x.toFixed(3), y: +y.toFixed(3) };
+      mark.style.left = at.x * 100 + '%'; mark.style.top = at.y * 100 + '%'; mark.classList.remove('hidden');
+      info.textContent = at.key ? `It takes the preset ${at.name} IP. 💾 Save keeps it, ↶ Undo takes it off.` : 'A new User IP goes here. 💾 Save keeps it, ↶ Undo takes it off.';
+      save.disabled = false;
+    };
+    const close = v => { d.close(); d.remove(); res(v); };
+    const undo = h('button', { type: 'button', onclick: () => { at = null; mark.classList.add('hidden'); save.disabled = true; info.textContent = 'Double-click the spot.'; } }, '↶ Undo');
+    const save = h('button', { type: 'button', class: 'primary', disabled: true, onclick: () => {
+      if (!at) return;
+      if (at.key) return close(at.key);
+      w.userIps ||= []; let n = 1; while (w.userIps.some(u => u.key === 'u' + n)) n++;
+      w.userIps.push({ key: 'u' + n, name: VB_PICKABLE[field], x: at.x, y: at.y });
+      close('u' + n);
+    } }, '💾 Save');
+    const d = h('dialog', { class: 'vbPickDlg', 'data-nomenu': '' }, h('h3', {}, `Pick: ${VB_PICKABLE[field].replace(/^Picked /, '')}`, ' ', helpIcon(['vessel-device-builder'], () => close(null))),
+      info, box, h('div', { class: 'bar' }, undo, h('span', { class: 'spacer' }), h('button', { type: 'button', onclick: () => close(null) }, '✖ Cancel'), save));
+    d.oncancel = ev => { ev.preventDefault(); close(null); };
+    document.body.append(d); d.showModal();
+  });
+}
+```
+
+### 53. public/app.js, line 9580
+
+```js
+// Default settings: a vessel's Manual Valves, as in the Setup Interview (Manual Valves, 2026-11-29): the valve on its Outlet and its
+// Tangential Inlet, and a QD on its end
+const valveDefRows = (v, of) => VALVE_OPENINGS.flatMap(([k, words]) => [[`${v}${k}Valve`, `${of}: ${words} Manual Valve`, 'sel', [['', '(not set)'], ...MANUAL_VALVES], false, false, { tip: 'The manual valve on this opening, or None. Not set: no valve.' }],
+  [`${v}${k}ValveConn`, `${of}: ${words} Connection to Manifold`, 'sel', [['', 'Choose'], ...VALVE_CONNS], false, false, { tip: 'How the end of this valve is connected to the Manifold.' }]]);
+```
+
+### 54. public/app.js, line 9768
+
+```js
+const SPARGE_TEE_PICS = { instrument: 'Images/Skynet/Other_Equipment/Skynet_TC15_Instrument_Tee_Probe_Run.svg', long: 'Images/Skynet/Other_Equipment/Skynet_TC15_Long_Tee_Probe_Run.svg' };
+```
+
+### 55. public/app.js, line 10205
+
+```js
+// 🔨 Build: the vessel on the left of the 🔨 Build Tab. Nothing is left behind when something is wrong.
+function vbBuild(t, w) {
+  const keep = { graphics: clone(draft.graphics), elements: clone(draft.elements), workspaces: clone(draft.workspaces) }, keepWs = wsName;
+  try {
+    const taken = [...draft.graphics.map(x => x.name), ...draft.elements.map(e => e.name)].filter(Boolean).map(x => String(x).toLowerCase());
+    const base = plainLetters(String(w.label).trim()).replace(/\s+/g, '~').replace(/[^\w~]/g, '') + '_Vessel';      // a space in the Label is ~ (HLT~2_Vessel)
+    let name = base; for (let n = 2; taken.includes(name.toLowerCase()); n++) name = `${base}_${n}`;
+    addTemplateToTab('vessel', t, w.workspace, name);
+    const g = sel?.kind === 'gfx' && draft.graphics.find(x => x.id === sel.id);
+    if (!g || !isVDev(g)) throw new Error('The Vessel Device could not be made');
+    const on0 = vbPlaced(w), mine = (w.userIps || []).filter(u => on0.includes(u.key));      // only the User IPs it uses (Pick)
+    if (mine.length) { g.userIps = clone(mine); for (const u of mine) g.ports[u.key] = { installed: true, position: 'VW User ' + u.key, standard: stdShort(g.std || t.std), label: u.name }; }
+    const old = clone(g), method = vbSizeMethod(w);
+    const pre = {}; for (const [q, part] of [['heater', 'heaterPart'], ['probe', 'probePart']]) if (w[part] && vbSpotIp(w[q])) pre[vbSpotIp(w[q])] = w[part];      // the imported Heater and Probe, picked first
+    if (Object.keys(pre).length) g.vbPre = pre; else delete g.vbPre;
+    Object.assign(g, { label: String(w.label).trim(), vtype: w.vtype, units: w.units, volume: +w.volume, x: 240, y: 60, vbOpen: true, vbBuilt: true, vbWant: vbWant(w), vbOpenings: vbOpenings(w), probeStyle: w.probe === 'center' ? 'front' : 'thermowell' });
+    if (method === 'diameter') Object.assign(g, { sizeMethod: 'diameter', diameter: +w.diameter, vheight: +w.vheight }); else { delete g.sizeMethod; delete g.diameter; delete g.vheight; }
+    [g.w, g.h] = vBox(g, vScaleFor(w.workspace));
+    const on = vbPlaced(w);
+    for (const [k, d] of Object.entries(EQ_VW.ports)) if (g.ports[k]) g.ports[k].installed = !!d.vw && on.includes(k);      // the old Probe and Element spots are not used
+    if (w.herms !== 'none') g.herms = w.herms; else delete g.herms;
+    if (w.fctl && w.fctl !== 'none') Object.assign(g, { vbFerm: w.fctl, vbFermWant: vbFermWant(w) }); else { delete g.vbFerm; delete g.vbFermWant; }      // Rule 6.30
+    syncVesselPorts(g, old); shiftVesselParts(g, g.x - old.x, g.y - old.y);
+    sel = { kind: 'gfx', id: g.id };
+    renderTabs(); renderWs();
+    toast(`${g.label} is on the 🔨 Build Tab. Finish it with the Vessel Builder beside it.`, false, 8000);
+    return true;
+  } catch (err) {
+    Object.assign(draft, keep); wsName = keepWs; sel = null; renderTabs(); renderWs();
+    toast(err.message, true, 9000);
+    return false;
+  }
+}
+```
+
+### 56. public/app.js, line 22219
+
+```js
+const refreshProfiles = async () => { S.profiles = await api('GET', '/ui/equipment'); };
+```
+
+### 57. public/app.js, line 23553
+
+```js
+const PROF_DEFAULT_TIP = 'On: a new one\'s Add box picks this profile first. Only one in the list is the Default; turning it on here turns it off on the others.';
+```
+
+### 58. public/brewcalc.js, line 81
+
+```js
+export const PITCH_DEFAULT_C = 20;
+```
+
+### 59. public/numformat.js, line 24
+
+```js
+export const numFormatWord = k => NUM_FORMATS.find(([x]) => x === k)?.[1] ?? '';
+```
+
+### 60. public/qtyshow.js, line 42
+
+```js
+// the metric unit a Process works in for this unit (bar, L, L/min, kg)
+export const qMetricUnit = own => unitOf(own) ? QTY_FAMILIES[unitOf(own)[0]][0] : own;
+```
+
+### 61. public/setupinterview.js, line 50
+
+```js
+export const VESSEL_COUNTS = [['1', 'One vessel', 'One pot, or one All In One'], ['2', 'Two vessels', 'A Mash Tun (it may be a cooler) and a Kettle'], ['3', 'Three or more vessels', 'HLT, Mash Tun and Kettle']];
+```
+
+### 62. public/setupinterview.js, line 1177
+
+```js
+export const BUILD_HOWS = [['new', 'A new Schema (most common)'], ['add', 'Add to the Schema loaded now']];
+```
+
+### 63. public/skysearch.js, line 60
+
+```js
+export function closeSkySearch() { box?.remove(); box = null; }
+```
+
+### 64. public/transfers.js, line 18
+
+```js
+export const COLS = [['low', 'Low'], ['regular', 'Regular']];
+```
+
+### 65. public/unitconvert.js, line 95
+
+```js
+export const VESSEL_SIZE_KEYS = VOLS.concat(LENS);
+```
+
+### Rabbit holes found 2026-12-05 (nothing changed, no rewrites)
+
+1. **Code kept alive only by a test (23 pieces).** Nothing in the Panel, the Importer or the Brain uses them, but a test still checks each one, so they stay until you say. They are: fileDay (lib/filedate.js), isHeater (lib/heatersoff.js), startFolder (lib/importer.js), skynetGroupOf + SKYNET_PICTURES + SORT (lib/picgroups.js), _forgetKeys (lib/seal.js), boilAt (lib/sensors.js), orderChain (lib/store.js), nearestStand (brewcalc.js), displayWord (datadisplay.js), ALL_TOPICS + DB_TRIGGER + RIGHT_CLICK_PAGE + MENU_ALL (helpmap.js), hoverDelayNow (hoverhelp.js), chainsFromLinks (importer/connect.js), LABEL_WARN (labelguard.js), AUDIO_PATRON (mediapaths.js), hydroPort + HYDRO_PORT_BASE (naming.js), PIECE_OWN (pipefit.js), yeastAmountText (recipecalc.js), isSemi + SEMI_TYPES (semi.js), addsNote + BUILD_ADDS + PUMP_TYPE_WORDS (setupinterview.js), constantLabel (skconst.js), VERSION_RE (vername.js), vbSummary (vesselbuilder.js).
+2. **Two vessel builders.** Build a Vessel (the Stainless Pot, Rule 19.13) is the one you use. The old template Vessel Device Builder's answers (public/vesselbuilder.js, 149 lines, and about 140 vb… names in app.js) live on only as a go-between: the BruControl Import's Vessels step still sends old-style answers (#vb=), which potFromVb turns into Stainless Pot answers, and the Vessel Builder panel beside a vessel on the Build Tab still uses vbWant, vbChains and the rest. When the Importer work starts again, having it send Stainless Pot answers straight away would let most of this go.
+3. **Paths for things saved before a change.** About 8 places still read an older save their old way: a Hose Bib saved before it had an Inlet, an Alarm made before alarm subclasses, an old "both" way Tap Water valve, a Tab saved before Hose Size, a Schema saved before IDs were kept, old IP elbows and tees turned into Pipe Fittings Widgets. Your rule says no old ways before the first Public Production, but taking these out changes how your own saved Schemas open, so they were left in.
+4. **Very long functions, where bugs hide.** server.js route (one function of about 1,200 lines that answers every request), public/app.js setupInterview (783 lines), fieldOne (484), newDeviceDialog (404), lib/engine.js compileText (395), editItem (346), renderDefaultTab (315). public/app.js is 24,520 lines in one file. Splitting them would be a rewrite, so nothing was changed.

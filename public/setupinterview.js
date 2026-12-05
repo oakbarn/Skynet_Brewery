@@ -47,7 +47,6 @@ export const BREWER_LEVELS = [
 export const BREWER_LEVEL_DEFAULT = '7';
 // Brewery Vessels (OakBarn Brewery, 2026-11-26, Default settings markup: Brewer Level "New Section of Brewery Vessels and with be
 // questions not a DDLB"): a few plain questions about the vessels work out the Brewer Level, kept as brewerLevel as before
-export const VESSEL_COUNTS = [['1', 'One vessel', 'One pot, or one All In One'], ['2', 'Two vessels', 'A Mash Tun (it may be a cooler) and a Kettle'], ['3', 'Three or more vessels', 'HLT, Mash Tun and Kettle']];
 export const PUMP_COUNTS = [['1', 'One pump (or none)'], ['2', 'Two pumps']];
 // Number of Hot Side vessels (OakBarn Brewery, 2026-11-27: "Number of Hot Side vessels needs to be a Box and you can enter a number.
 // The number can be from 1 - 10"; "Then Branch depending on the number entered"): a whole number 1 to 10 (null: not a good one).
@@ -1174,7 +1173,6 @@ export const devPortWords = e => e?.external ? `${e.name}: Externally Controlled
 export const buildTargets = a => { const n = vesselCountOf(a?.vesselCount); return n === 1 ? ['vessel'] : n >= 2 ? VESSEL_NUMS.slice(0, n).map(i => `v${i}`) : []; };
 // a pot IP (vesselpot.js potSpots key) and the Device of the list on it
 export const BUILD_SPOT_DEV = { element1: 'element', element2: 'element2', probe: 'probe' };
-export const BUILD_HOWS = [['new', 'A new Schema (most common)'], ['add', 'Add to the Schema loaded now']];
 // order: the vessels left to right on the Build Tab (OakBarn Brewery, 2026-11-28: "After all Ports are saved, list the vessels and set
 // the left to right order"); Vessel 1 on the left to start
 export const buildAllClean = (v, ctx, a) => { const all = buildTargets(a ?? ctx?.defaults), was = Array.isArray(v?.order) ? v.order.filter(t => all.includes(t)) : [];

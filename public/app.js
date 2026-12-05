@@ -2163,9 +2163,6 @@ const tapLabel = all => { const used = new Set(all.flatMap(x => [x.label, x.name
 // 50% vertical in a Brewery").
 const MV_BFLY = { h: 'Images/Skynet/Valves/Valve_Manual_Butterfly_ClosedH.svg', vl: 'Images/Skynet/Valves/Valve_Manual_Butterfly_ClosedV_L.svg', vr: 'Images/Skynet/Valves/Valve_Manual_Butterfly_ClosedV_R.svg' };
 const isBfly = p => Object.values(MV_BFLY).includes(p);
-// the Skynet Manual Ball and Butterfly Valve drawings look the same mirrored (Rule 18.52): Horizontal Left / Right is greyed for them; a
-// User's own picture may not be, so it keeps Left / Right
-const mvSameBothWays = g => mvOrientOf(g) === 'h' && ['', 'Images/Skynet/Valves/Manual_Ball_Valve_Side_Closed.svg', 'Images/Skynet/Valves/Valve_Manual_ClosedH.svg', ...Object.values(MV_BFLY)].includes(g?.image || '');
 const mvFront = g => /Manual_(?:Ball|Butterfly)_Valve_Front(?:_Elbow)?_(?:Open|Closed)\.svg$/.test(String(g?.image || ''));
 const mvOrientOf = g => mvFront(g) ? 'h' : ['h', 'v'].includes(g.mvOrient) ? g.mvOrient : /_ClosedV_[LR]\.svg$/.test(String(g.image || '')) ? 'v' : 'h';
 const mvSideOf = g => mvFront(g) ? 'r' : ['l', 'r'].includes(g.mvSide) ? g.mvSide : /_ClosedV_L\.svg$/.test(String(g.image || '')) ? 'l' : 'r';
@@ -2173,7 +2170,6 @@ const mvSideOf = g => mvFront(g) ? 'r' : ['l', 'r'].includes(g.mvSide) ? g.mvSid
 // Motorized Valve with the Vertical and Horizontal. I want the Inlet at the Top or Bottom in addition. Treat the Handle as the 'motor'";
 // Rule 18.52): its Inlet (the wall side) is at the Top or the Bottom, and Left / Right is the side its handle points to, so it has all 4
 // looks. A Hose Bib saved before has no Inlet: Vertical Left was the wall on top and Vertical Right the wall below, and it keeps that look.
-const MV_INLETS = [['t', 'Top'], ['b', 'Bottom']];
 const mvInletOf = g => ['t', 'b'].includes(g?.mvInlet) ? g.mvInlet : mvSideOf(g) === 'l' ? 't' : 'b';
 // Panel Update 14 (OakBarn Brewery, 2026-11-25: "Orientation only two Choices: Horizontal, Vertical"; "Add the two Flip Boxes: Flip
 // Horizontal, Flip Vertical"; "All Pictures Horizontal Start as Left to Right Flow"; "All Picture Vertical Start as Bottom to Top Flow";
@@ -9319,63 +9315,6 @@ const POT_VALVES_CHOOSE = [['', 'Choose'], ...POT_VALVES];
 const VB_WHAT = { element: 'Heating Element', thermowell: 'Thermowell', probe: 'Probe', float: 'Level or Float Switch' };
 // a new Level or Float Switch (the Add menu's Float / level switch); Normally Closed is active low
 const VB_FLOAT = ['digitalIn', 'Float', { mode: 'switch', onText: 'FULL', offText: 'LOW', onDelay: 2, offDelay: 2 }];
-const vbFields = w => {
-  const metric = w.units === 'Metric', unit = metric ? 'cm' : 'inches';
-  // a Picked spot shows as its own choice; picking Pick again opens the vessel again
-  const pk = (k, list) => { const ip = vbPicked(w[k]); return ip ? [...list, [w[k], `Picked: ${vbSpotName(w, ip)}`]] : list; };
-  return [['_vbq', 'Answer what your vessel has. 🔨 Build puts it on the 🔨 Build Tab; the dialogs for what you picked are then beside it.', 'note'],
-    ['label', '1. Label (shown on the Tab, for example HLT; never blank)', 'text'],
-    ['vtype', '2. General Type (Other lets you type your own)', 'vlist', 'vbTypes'],
-    ['workspace', '3. Tab it goes on (when the Build is saved)', 'sel', vbTabs()],
-    ['units', '4. Units', 'sel', [['US', 'US (gallons, inches)'], ['Metric', 'Metric (liters, cm)']], true],
-    ['volume', `5. Volume (${metric ? 'Liters' : 'Gallons'})`, 'num'],
-    ['vheight', `6. Height (${unit})`, 'num', null, false, false, { tip: `Empty: the plain vessel shape.` }], ['diameter', `7. Diameter (${unit})`, 'num', null, false, false, { tip: `Empty: the plain vessel shape.` }],
-    ['drain', '8. Bottom Drain', 'sel', pk('drain', VB_DRAIN)], ['tangential', '9. Tangential Inlet', 'sel', pk('tangential', VB_TANGENTIAL)],
-    ['sparge', '10. Sparge Arm / Steam Slayer', 'sel', pk('sparge', VB_SPARGE)],
-    ['probe', '11. Thermowell / Probe (no IP of its own; on an IP it closes it like an End Cap)', 'sel', pk('probe', VB_PROBE_SPOTS)],
-    ['heater', '12. Heating Element (no IP of its own; on an IP it closes it like an End Cap)', 'sel', pk('heater', VB_HEAT_SPOTS), true],
-    ...(w.heater !== 'none' ? [['heater2', '12a. Second Heating Element (more than one is fine)', 'sel', pk('heater2', VB_HEAT_SPOTS)]] : []),
-    ['herms', '13. HERMS Coil', 'sel', VB_HERMS],
-    // the Fermentor Control (OakBarn Brewery, 2026-11-10, Rule 6.30): Heat and Cooling held by one Setpoint; they take no spot
-    ['fctl', '14. Fermentor Control: Heat and Cooling held by one Setpoint (they take no spot; needs the Thermowell / Probe)', 'sel', VB_FERM]];
-};
-// a spot's name: a preset IP's, or the User IP's made by Pick
-const vbSpotName = (w, k) => (w.userIps || []).find(u => u.key === k)?.name || EQ_VW.ports[k]?.name || k;
-// Pick: a blank vessel; a double-click marks the spot (Undo takes it off), 💾 Save keeps it. Near a preset IP (one not used by another
-// answer) it takes that IP; anywhere else it makes a User IP. Resolves to the IP key, or null for Cancel.
-const VB_SNAP = 0.07;
-function vbPickSpot(t, w, field) {
-  return new Promise(res => {
-    const used = new Set(Object.keys(VB_PICKABLE).filter(k => k !== field).map(k => vbPicked(w[k])).filter(Boolean));
-    const presets = Object.entries(EQ_VW.ports).filter(([k, d]) => d.vw && !used.has(k)).map(([k, d]) => ({ k, name: d.name, x: d.pos[0][1], y: d.pos[0][2] }));
-    const box = h('div', { class: 'vbPickBox', title: 'Double-click where it is on your vessel' }, h('img', { src: media(t.image || EQ_VW.image), alt: 'The vessel', draggable: 'false' }));
-    for (const q of presets) box.append(h('span', { class: 'vbPreset', title: q.name, style: `left:${q.x * 100}%;top:${q.y * 100}%` }));
-    const mark = h('span', { class: 'vbMark hidden' }), info = h('p', { class: 'vbPickInfo' }, 'Double-click the spot. Small dots are the preset IPs; a spot near one takes it.');
-    box.append(mark);
-    let at = null;
-    box.ondblclick = ev => {
-      const r = box.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
-      const aspect = r.height / r.width, near = presets.map(q => [q, Math.hypot(q.x - x, (q.y - y) * aspect)]).sort((a, b) => a[1] - b[1])[0];
-      at = near && near[1] <= VB_SNAP ? { key: near[0].k, x: near[0].x, y: near[0].y, name: near[0].name } : { x: +x.toFixed(3), y: +y.toFixed(3) };
-      mark.style.left = at.x * 100 + '%'; mark.style.top = at.y * 100 + '%'; mark.classList.remove('hidden');
-      info.textContent = at.key ? `It takes the preset ${at.name} IP. 💾 Save keeps it, ↶ Undo takes it off.` : 'A new User IP goes here. 💾 Save keeps it, ↶ Undo takes it off.';
-      save.disabled = false;
-    };
-    const close = v => { d.close(); d.remove(); res(v); };
-    const undo = h('button', { type: 'button', onclick: () => { at = null; mark.classList.add('hidden'); save.disabled = true; info.textContent = 'Double-click the spot.'; } }, '↶ Undo');
-    const save = h('button', { type: 'button', class: 'primary', disabled: true, onclick: () => {
-      if (!at) return;
-      if (at.key) return close(at.key);
-      w.userIps ||= []; let n = 1; while (w.userIps.some(u => u.key === 'u' + n)) n++;
-      w.userIps.push({ key: 'u' + n, name: VB_PICKABLE[field], x: at.x, y: at.y });
-      close('u' + n);
-    } }, '💾 Save');
-    const d = h('dialog', { class: 'vbPickDlg', 'data-nomenu': '' }, h('h3', {}, `Pick: ${VB_PICKABLE[field].replace(/^Picked /, '')}`, ' ', helpIcon(['vessel-device-builder'], () => close(null))),
-      info, box, h('div', { class: 'bar' }, undo, h('span', { class: 'spacer' }), h('button', { type: 'button', onclick: () => close(null) }, '✖ Cancel'), save));
-    d.oncancel = ev => { ev.preventDefault(); close(null); };
-    document.body.append(d); d.showModal();
-  });
-}
 const vbTabs = () => draft.workspaces.filter(x => !x.build).map(x => [x.name, x.id ? `${x.id}: ${x.name}` : x.name]);
 // the BruControl Import's Vessels step opens the Build page with #vb=<answers> (one vessel): the builder starts from them
 function vbFromHash() {
@@ -9577,10 +9516,6 @@ function potFromVb(v) {
 // out the left front and the IP Face On with the handle on top"; "Outlet Elbow should face down")
 const POT_MV = { mballElbow: 'Images/Skynet/Valves/Manual_Ball_Valve_Front_Elbow_Closed.svg', bflyElbow: 'Images/Skynet/Valves/Manual_Butterfly_Valve_Front_Elbow_Closed.svg',
   mball: 'Images/Skynet/Valves/Manual_Ball_Valve_Front_Closed.svg', bfly: 'Images/Skynet/Valves/Manual_Butterfly_Valve_Front_Closed.svg' };
-// Default settings: a vessel's Manual Valves, as in the Setup Interview (Manual Valves, 2026-11-29): the valve on its Outlet and its
-// Tangential Inlet, and a QD on its end
-const valveDefRows = (v, of) => VALVE_OPENINGS.flatMap(([k, words]) => [[`${v}${k}Valve`, `${of}: ${words} Manual Valve`, 'sel', [['', '(not set)'], ...MANUAL_VALVES], false, false, { tip: 'The manual valve on this opening, or None. Not set: no valve.' }],
-  [`${v}${k}ValveConn`, `${of}: ${words} Connection to Manifold`, 'sel', [['', 'Choose'], ...VALVE_CONNS], false, false, { tip: 'How the end of this valve is connected to the Manifold.' }]]);
 // ---- the Hot Side Vessel Defaults of Default settings (OakBarn Brewery, 2026-12-02, his Default settings picture): each vessel under its own
 // blue heading, its boxes in four columns, Vessel 4 to 8 (the ones past the Number of Hot Side Vessels) behind a button each. The same
 // answers as the Setup Interview (Rule 2.42): v is the answers' prefix ('vessel' for one vessel, v1 ... v8), n its number (0: one vessel)
@@ -9765,7 +9700,6 @@ function potElbowValve(g, k, mv) {
 }      // the Sparge Return's shutoff, out the side
 // the Sparge Return's Inlet Shutoff and Tee as drawn on the vessel's Built picture
 const SPARGE_SHUT_PICS = { mball: POT_MV_SIDE, elbowMball: POT_MV_SIDE, motor: 'Images/Skynet/Valves/Valve_Motor_Ball_ClosedFront.svg', elbowMotor: 'Images/Skynet/Valves/Valve_Motor_Ball_ClosedFront.svg' };
-const SPARGE_TEE_PICS = { instrument: 'Images/Skynet/Other_Equipment/Skynet_TC15_Instrument_Tee_Probe_Run.svg', long: 'Images/Skynet/Other_Equipment/Skynet_TC15_Long_Tee_Probe_Run.svg' };
 // the Tee on the as Built picture: its probe in the branch (the short side) (OakBarn Brewery, 2026-12-03, his 4.14 picture)
 const SPARGE_MOTOR_SIDE = { h: 'Images/Skynet/Valves/Motorized_TC15_Ball_Valve_Horizontal.svg', v: 'Images/Skynet/Valves/Motorized_TC15_Ball_Valve_Vertical.svg' };
 const SPARGE_TEE_BRANCH = { instrument: 'Images/Skynet/Other_Equipment/Skynet_TC15_Instrument_Tee_Probe_Branch.svg', long: 'Images/Skynet/Other_Equipment/Skynet_TC15_Long_Tee_Probe_Branch.svg' };
@@ -10202,39 +10136,6 @@ function potPortsMake(g, o, want) {
 }
 // the answers kept on the vessel (the Vessel Builder panel shows what is still to do from them)
 const potKeep = w => Object.fromEntries(Object.entries(w).filter(([k]) => !/^x[ptc]\d$/.test(k) && k !== 'userIps'));
-// 🔨 Build: the vessel on the left of the 🔨 Build Tab. Nothing is left behind when something is wrong.
-function vbBuild(t, w) {
-  const keep = { graphics: clone(draft.graphics), elements: clone(draft.elements), workspaces: clone(draft.workspaces) }, keepWs = wsName;
-  try {
-    const taken = [...draft.graphics.map(x => x.name), ...draft.elements.map(e => e.name)].filter(Boolean).map(x => String(x).toLowerCase());
-    const base = plainLetters(String(w.label).trim()).replace(/\s+/g, '~').replace(/[^\w~]/g, '') + '_Vessel';      // a space in the Label is ~ (HLT~2_Vessel)
-    let name = base; for (let n = 2; taken.includes(name.toLowerCase()); n++) name = `${base}_${n}`;
-    addTemplateToTab('vessel', t, w.workspace, name);
-    const g = sel?.kind === 'gfx' && draft.graphics.find(x => x.id === sel.id);
-    if (!g || !isVDev(g)) throw new Error('The Vessel Device could not be made');
-    const on0 = vbPlaced(w), mine = (w.userIps || []).filter(u => on0.includes(u.key));      // only the User IPs it uses (Pick)
-    if (mine.length) { g.userIps = clone(mine); for (const u of mine) g.ports[u.key] = { installed: true, position: 'VW User ' + u.key, standard: stdShort(g.std || t.std), label: u.name }; }
-    const old = clone(g), method = vbSizeMethod(w);
-    const pre = {}; for (const [q, part] of [['heater', 'heaterPart'], ['probe', 'probePart']]) if (w[part] && vbSpotIp(w[q])) pre[vbSpotIp(w[q])] = w[part];      // the imported Heater and Probe, picked first
-    if (Object.keys(pre).length) g.vbPre = pre; else delete g.vbPre;
-    Object.assign(g, { label: String(w.label).trim(), vtype: w.vtype, units: w.units, volume: +w.volume, x: 240, y: 60, vbOpen: true, vbBuilt: true, vbWant: vbWant(w), vbOpenings: vbOpenings(w), probeStyle: w.probe === 'center' ? 'front' : 'thermowell' });
-    if (method === 'diameter') Object.assign(g, { sizeMethod: 'diameter', diameter: +w.diameter, vheight: +w.vheight }); else { delete g.sizeMethod; delete g.diameter; delete g.vheight; }
-    [g.w, g.h] = vBox(g, vScaleFor(w.workspace));
-    const on = vbPlaced(w);
-    for (const [k, d] of Object.entries(EQ_VW.ports)) if (g.ports[k]) g.ports[k].installed = !!d.vw && on.includes(k);      // the old Probe and Element spots are not used
-    if (w.herms !== 'none') g.herms = w.herms; else delete g.herms;
-    if (w.fctl && w.fctl !== 'none') Object.assign(g, { vbFerm: w.fctl, vbFermWant: vbFermWant(w) }); else { delete g.vbFerm; delete g.vbFermWant; }      // Rule 6.30
-    syncVesselPorts(g, old); shiftVesselParts(g, g.x - old.x, g.y - old.y);
-    sel = { kind: 'gfx', id: g.id };
-    renderTabs(); renderWs();
-    toast(`${g.label} is on the 🔨 Build Tab. Finish it with the Vessel Builder beside it.`, false, 8000);
-    return true;
-  } catch (err) {
-    Object.assign(draft, keep); wsName = keepWs; sel = null; renderTabs(); renderWs();
-    toast(err.message, true, 9000);
-    return false;
-  }
-}
 // the readouts of its Heating Element and Probe sit on the vessel, like the Three Vessel sample's HLT
 const VB_LOOK = { element: { w: 170, h: 60, look: 'dark', onText: 'HEAT', offText: 'idle' }, probe: { w: 170, h: 74, look: 'lcd' } };
 // Integrated Instances (OakBarn Brewery, 2026-11-09: "It is not a Clone but an Instance ... An Integrated Device Inherits its Properties
@@ -22216,7 +22117,6 @@ function replaceAsk(title, intro, lines) {
     d.showModal();
   });
 }
-const refreshProfiles = async () => { S.profiles = await api('GET', '/ui/equipment'); };
 // ---- Vessel Templates and Bundled Fitting Templates (Fritz, 2026-10-21)
 // Two Menu tabs show the Templates as small icons with their names (there will be many, so they take little room); a
 // double-click opens a pop-up with the settings. Skynet Templates come first. Once Skynet locks them (SKYNET_LOCKED in
@@ -23550,7 +23450,6 @@ const PK = { mash: { title: 'Mash Profile', list: () => S.mashProfiles, start: '
     about: 'The pictures, orientation and Overlay a new valve starts with. The new valve\'s Add box picks the one marked Default first, and you can pick another there; after that, change the valve in its properties.' },
   pump: { title: 'Pump Profile', list: () => S.pumpProfiles, start: 'Shown Right, no Cover, Hose, the Overlay of the Default Pump Profile', noUnits: true,
     about: 'The look a new pump starts with: Orientation, Cover, Inlet and Outlet IPs, Hose or Pipe, Overlay and Inlet and Outlet IP Fittings. Its picture comes from the pump you pick. The Pump Add box picks the one marked Default first, and you can pick another there; after that, change the pump in its properties. There is always one Default Pump Profile: Skynet makes the first one (Default Pump Profile: Right, no Cover, Hose, the Default settings Pump Overlay).' } };
-const PROF_DEFAULT_TIP = 'On: a new one\'s Add box picks this profile first. Only one in the list is the Default; turning it on here turns it off on the others.';
 // Dialog 2 #3 (OakBarn Brewery, 2026-11-16): there is always a Default Pump Profile
 // there is always a Default Valve Profile too (OakBarn Brewery, 2026-11-18, Rule 18.41)
 const VALVE_PROF_DEFAULT_TIP = 'On: the User Defined Motorized Ball Valve Add box picks this Valve Profile first. There is always one Default Valve Profile, so its Default can not be turned Off and it can not be deleted. To change which one is the Default, open another Valve Profile, turn its Default On and Save: this one is then no longer the Default.';

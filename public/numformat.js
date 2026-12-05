@@ -21,7 +21,6 @@ export function numFormatKey(v) {
   const hit = NUM_FORMATS.find(([k, w]) => k.toLowerCase() === t || w.toLowerCase().replace(/\s+/g, '') === t);
   return hit ? hit[0] : null;
 }
-export const numFormatWord = k => NUM_FORMATS.find(([x]) => x === k)?.[1] ?? '';
 
 const places = p => {
   const n = p === '' || p === null || p === undefined ? NaN : Math.round(Number(p));
