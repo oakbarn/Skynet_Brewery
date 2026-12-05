@@ -32,4 +32,15 @@ assert.match(app, /heatMethodKey\(S\.config\.brewDefaults\?\.defHeatMethod\) \|\
 // Rule 2.80 "Add Bottom": the Vessel Layout has the Bottom, with the Drain's two bottom places
 { const svg = si.vesselLayoutSvg({ skirt: 'drain' }); assert.match(svg, /Bottom: Drain only/); assert.match(svg, />Bottom Drain</); assert.match(svg, />Bottom on Skirt</);
   assert.deepEqual(si.SKIRT_SPOTS.slice(1, 3).map(([, w]) => w), ['Bottom Drain', 'Bottom on Skirt']); }
+// Temperature Defaults: 2 choices (None gone), Probe Type only for Electronic; 4. Temperature only with the Temperature Probe ticked
+assert.deepEqual(vp.POT_TEMP_PICK.map(([k]) => k), ['electronic', 'analog']);
+assert.match(app, /\['_tp', 'Temperature Defaults', 'head'\],\n    \['defTempKind', 'Temperature', 'sel', POT_TEMP_PICK/);
+assert.match(app, /\['_hasTemp', '4\. Temperature Probe', 'tick', null, true\],\n    \.\.\.\(w\.tempKind !== 'none' \? \[\['tempKind', '4\. Temperature', 'sel', POT_TEMP_PICK, true\]\] : \[\]\)/);
+{ const w = si.interviewPot({ vesselParts: { probe: 'fmlc' }, defTempKind: 'analog', defTempMount: 'direct' }, 'vessel'); assert.equal(w.tempKind, 'analog'); assert.equal(w.tempMount, 'direct'); }
+// Skynet Control Defaults: Heating Elements and each Fermentation Cooling control; the interview's tick starts on them
+assert.deepEqual(si.SKY_DEFAULTS.map(([k]) => k), ['skyElement', 'skyChamber', 'skyPeltier', 'skyGlycolCoil', 'skyGlycolJacket']);
+assert.equal(si.skyDefaultOf('peltier', false), false);
+si.setSkyDefaults({ skyPeltier: true, skyElement: false }); assert.equal(si.skyDefaultOf('peltier', false), true); assert.equal(si.heatSkyOn({}, 'v1', 'element'), false); assert.equal(si.coolSkyOn({}, 'f1', 'peltier'), true);
+assert.equal(si.heatSkyOn({}, 'v1', 'gasburner'), true, 'gas is not in the section'); si.setSkyDefaults({});
+assert.match(app, /\['_skd', 'Skynet Control Defaults', 'head'\]/);
 console.log('correct1205 tests passed');

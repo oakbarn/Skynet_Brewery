@@ -37,7 +37,7 @@ import { CAL_KINDS, CAL_TYPES, calSummary, pairsFrom, pairsText, pwmVolts } from
 import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, cloneName, cloneNumber, widgetTypeId, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe } from './recipeinterview.js';
-import { PELTIER_DB_POP, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMP_COVER_PICKS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_GRAPHICS, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, vesselCountOf, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, GAS_BURNER_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve } from './setupinterview.js';
+import { PELTIER_DB_POP, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMP_COVER_PICKS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_GRAPHICS, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, vesselCountOf, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, GAS_BURNER_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -69,7 +69,7 @@ import { GENERAL_TYPES, GENERAL_TEMPLATE, HEATS, RECIRCS, CHILLERS, VALVES, MANI
 import { APPLIANCES, isAppliance, setpointWords } from './appliance.js';
 import { HYDRO_MODELS, HYDRO_MODEL_KEYS, HYDRO_CONNECTIONS, TILT_COLOR_NAMES, GRAVITY_UNITS, GRAPH_GRAVITY, gravitySeries, hydroModel, hydroConnection, hydroGrey, hydroMissing, hydroClash, readSg } from './hydrometer.js';
 import { VB_FERM, vbFermWant } from './vesselbuilder.js';
-import { POT_TEMPLATE, POT_VALVES, POT_IP_END, POT_OUTLET, POT_OUTLET_TIP, POT_PROBE, POT_PROBE_TIP, POT_TANGENTIAL, POT_TANGENTIAL_TIP, POT_SIGHT, POT_VOLSENSOR, POT_HEAT, POT_HEATER, POT_GAS, POT_IGNITER, POT_GAS_WARNING, POT_SPARGE, POT_SPARGE_SHUT, POT_HERMS, POT_HERMS_MAT, POT_HERMS_IN, potHermsKeys, POT_SPARGE_TEE, POT_STEAM, POT_REDUCER, POT_STEAM_IP, steamRd, POT_IP_TYPES, POT_TEMP, POT_TEMP_MOUNT, POT_FLOAT_LOC, POT_FLOAT_NC, potIsMash, potStart, potSpots, potFreePlaces, potProblems, potSvg, potAspect, potSummary, potWalls } from './vesselpot.js';
+import { POT_TEMPLATE, POT_TEMP_PICK, POT_VALVES, POT_IP_END, POT_OUTLET, POT_OUTLET_TIP, POT_PROBE, POT_PROBE_TIP, POT_TANGENTIAL, POT_TANGENTIAL_TIP, POT_SIGHT, POT_VOLSENSOR, POT_HEAT, POT_HEATER, POT_GAS, POT_IGNITER, POT_GAS_WARNING, POT_SPARGE, POT_SPARGE_SHUT, POT_HERMS, POT_HERMS_MAT, POT_HERMS_IN, potHermsKeys, POT_SPARGE_TEE, POT_STEAM, POT_REDUCER, POT_STEAM_IP, steamRd, POT_IP_TYPES, POT_TEMP, POT_TEMP_MOUNT, POT_FLOAT_LOC, POT_FLOAT_NC, potIsMash, potStart, potSpots, potFreePlaces, potProblems, potSvg, potAspect, potSummary, potWalls } from './vesselpot.js';
 import { VB_TEMPLATE, VB_GENERAL, vbUserType, VB_DRAIN, VB_TANGENTIAL, VB_SPARGE, VB_PROBE_SPOTS, VB_HEAT_SPOTS, VB_HERMS, VB_PICKABLE, vbPicked, vbStart, vbSpotIp, vbRealGallons, vbSizeMethod, vbWant, vbPlaced, vbProblems, VB_PIECE_TPL, VB_OPENING_WORD, vbPieceList, vbOpenings, vbChainClean, vbChainProblems } from './vesselbuilder.js';
 import { forShow, toMetric } from './unitconvert.js';
 import { needsTurn, unitShown, showLetter, tShow, dShow, tBack, boxShow, boxBack } from './tempshow.js';
@@ -9375,7 +9375,8 @@ async function vesselBuilder(pre = null) {
   if (!editing) setEditing(true);
   const tabs = vbTabs(), part = pre && draft.elements.find(e => e.name === pre.heaterPart || e.name === pre.probePart);
   const from = part?.workspace && tabs.some(([n]) => n === part.workspace) ? part.workspace : buildWs()?.name === wsName ? buildWs().from || wsName : wsName;      // an imported vessel goes on its Heater's or Probe's Tab
-  const w = potStart({ probeType: S.config.brewDefaults?.defProbeType || '', ...potFromVb(pre || {}), workspace: tabs.some(([n]) => n === from) ? from : tabs[0]?.[0] || '' });
+  const bd = S.config.brewDefaults || {};      // Temperature Defaults (2026-12-05): Electronic or Analog Gauge, Thermowell or Direct, Probe Type
+  const w = potStart({ probeType: bd.defProbeType || '', tempKind: bd.defTempKind === 'analog' ? 'analog' : 'electronic', tempMount: bd.defTempMount === 'direct' ? 'direct' : 'thermowell', ...potFromVb(pre || {}), workspace: tabs.some(([n]) => n === from) ? from : tabs[0]?.[0] || '' });
   const oks = $$('#dlg button[value="ok"]'), tips = oks.map(b => b.title);
   try {
     for (;;) {
@@ -9392,6 +9393,10 @@ async function vesselBuilder(pre = null) {
 // order given, its first choice the usual one. A choice that has more to ask shows its rows under it.
 const POT_EXTRA_ROWS = 4;
 function potFields(w) {
+  // the Temperature Tick Box: unticked is no temperature; ticked starts on the Temperature Defaults (Electronic, the Skynet default)
+  if (w._hasTemp === false) w.tempKind = 'none';
+  else if (w._hasTemp === true && w.tempKind === 'none') { const d = S.config.brewDefaults || {}; w.tempKind = d.defTempKind === 'analog' ? 'analog' : 'electronic'; w.tempMount = d.defTempMount === 'direct' ? 'direct' : 'thermowell'; }
+  w._hasTemp = w.tempKind !== 'none';
   const u = w.units === 'Metric' ? 'cm' : 'inches', on = k => w[k] && w[k] !== 'none', free = potFreePlaces(w);
   const xs = []; for (let i = 0; i < POT_EXTRA_ROWS; i++) { if (i && !w['xp' + (i - 1)]) break;
     xs.push(['xp' + i, `13${'abcd'[i]}. Additional IP ${i + 1}: where`, 'sel', [['', '(none)'], ...free], true], ...(w['xp' + i] ? [['xt' + i, `13${'abcd'[i]}. Additional IP ${i + 1}: its IP Type`, 'sel', POT_IP_TYPES.filter(([k]) => k)], ['xc' + i, `13${'abcd'[i]}. Additional IP ${i + 1}: open or closed`, 'sel', POT_IP_END]] : [])); }
@@ -9402,7 +9407,10 @@ function potFields(w) {
     ['workspace', 'Tab it goes on (when the Build is saved)', 'sel', vbTabs()],
     ['outlet', '3. Outlet', 'sel', POT_OUTLET, true, false, { tip: POT_OUTLET_TIP }], ...(on('outlet') ? [['outletValve', '3a. Drain Valve', 'sel', POT_VALVES]] : []),
     ...(potIsMash(w) ? [['falseBottom', `3b. False Bottom: Height above the Bottom (${u}; blank: none). The Outlet stays below it at its usual height`, 'num']] : []),
-    ['tempKind', '4. Temperature', 'sel', POT_TEMP, true],
+    // a Temperature Tick Box; 4. Temperature (Electronic or Analog Gauge) only when it is ticked (OakBarn Brewery, 2026-12-05, his
+    // Temperature Defaults picture: "Only displayed on a Vessel Properties if the Temperature Check Box is checked")
+    ['_hasTemp', '4. Temperature Probe', 'tick', null, true],
+    ...(w.tempKind !== 'none' ? [['tempKind', '4. Temperature', 'sel', POT_TEMP_PICK, true]] : []),
     ...(w.tempKind === 'electronic' ? [['probeType', '4a. Probe Type', 'sel', probeChoices(), false, false, { tip: PROBE_TYPE_TIP }]] : []),
     ...(w.tempKind !== 'none' ? [['tempMount', `4${w.tempKind === 'electronic' ? 'b' : 'a'}. Thermowell or Direct`, 'sel', POT_TEMP_MOUNT],
       ['probe', `4${w.tempKind === 'electronic' ? 'c' : 'b'}. Where it is`, 'sel', POT_PROBE.filter(([k]) => k !== 'none'), false, false, { tip: POT_PROBE_TIP }]] : []),
@@ -9461,6 +9469,7 @@ const GAS_VALVE_TIPS = {
 // the vessel box's Hover Help (OakBarn Brewery, 2026-12-02, his 4.5 picture: "Lots of Hover Help missing"): a place on the vessel shows the
 // Vessel Layout picture rather than repeating the choices on the screen
 setLayoutPic(() => vesselLayoutSvg({}));
+setSkyDefaults(() => S.config?.brewDefaults);      // the Skynet Control Defaults of Default settings (2026-12-05)
 const LAYOUT_TIP = t => `${t}⟪layout:⟫`;
 const PROBE_TYPE_TIP = 'The kind of probe. DS18B20: OneWire, waterproof. PT100 and PT1000 RTD: MAX31865 board. Thermocouple: MAX31855 or MAX31856 board. NTC thermistor, LM35 and TMP36: an analog pin.';
 function ivVesselFields(w) {
@@ -9503,7 +9512,8 @@ function ivVesselFields(w) {
     ...two(['vtype', 'General Type', 'vlist', 'vbTypes', true, false, { tip: 'What the vessel is: HLT, Mash Tun, Boil Kettle ... It picks the Process names for its Temperature (4D).' }], off('_ivTab', 'Tab It Goes On', 'The vessel goes on a Tab of the new Schema made at the end of the Setup Interview.')),
     ...two(['outlet', '3. Outlet', 'sel', POT_OUTLET, true, false, { tip: LAYOUT_TIP(POT_OUTLET_TIP) }], on('outlet') ? ['outletValve', '3A. Drain Valve', 'sel', POT_VALVES, false, false, { tip: 'The valve on the Drain, or Open IP. A Motorized one is run by Skynet from a Port.' }] : null),
     ...(potIsMash(w) ? [['falseBottom', `3B. False Bottom (${u})`, 'num', null, false, false, { tip: 'Its height above the bottom of the vessel. Blank: no False Bottom.' }]] : []),
-    ...two(['tempKind', '4. Temperature', 'sel', POT_TEMP, true, false, { tip: 'Electronic: a probe Skynet reads. Analog Gauge: a dial you read yourself. None: no temperature.' }], el ? ['probeType', '4A. Probe Type', 'sel', probeChoices(), false, false, { tip: PROBE_TYPE_TIP }] : null),
+    // only when the Temperature Probe is ticked on the parts page; Electronic or Analog Gauge (OakBarn Brewery, 2026-12-05)
+    ...(w.tempKind !== 'none' ? two(['tempKind', '4. Temperature', 'sel', POT_TEMP_PICK, true, false, { tip: 'Electronic: a probe Skynet reads. Analog Gauge: a dial you read yourself.' }], el ? ['probeType', '4A. Probe Type', 'sel', probeChoices(), false, false, { tip: PROBE_TYPE_TIP }] : null) : []),
     ...(w.tempKind !== 'none' ? two(['tempMount', `4${el ? 'B' : 'A'}. Thermowell`, 'sel', POT_TEMP_MOUNT, false, false, { tip: 'Thermowell: the probe sits in a closed stainless tube. Direct: the probe is in the liquid.' }], ['probe', `4${el ? 'C' : 'B'}. Where It Is`, 'sel', POT_PROBE.filter(([k]) => k !== 'none'), false, false, { tip: LAYOUT_TIP(POT_PROBE_TIP) }]) : []),
     ...(el ? [['process', '4d. Process', 'sel', vesselProcesses(w.vtype).length ? vesselProcesses(w.vtype).map(x => [x, x]) : [['', 'None']], false, false, { tip: 'A Process Item: in any Process line, this name is the Temperature this probe reads. For example, the line wait skn_HLT_Temp_1 >= 168 waits until this probe reads 168 or more. The names come from the General Type.' }]] : []),
     ...two(['tangential', '5. Tangential Inlet', 'sel', POT_TANGENTIAL, true, false, { tip: LAYOUT_TIP(POT_TANGENTIAL_TIP) }], on('tangential') ? ['tangentialValve', '5A. Tangential Valve', 'sel', POT_VALVES, false, false, { tip: 'The valve on the Tangential Inlet, or None. A Motorized one is run by Skynet from a Port.' }] : null),      // OakBarn Brewery, 2026-11-30, his picture: "5a. Tangential Valve"
@@ -13430,7 +13440,7 @@ function fieldOne([key, label, kind, opts, rerender], obj) {
     input = h('label', { class: 'sw' }, h('input', { type: 'checkbox', 'data-k': key, 'data-kind': 'show', ...(v ? {} : { checked: true }) }), h('span', { class: 'swk' }));
   }
   // a Tick Box (OakBarn Brewery, 2026-11-30, his picture: "Voice Command same as Label" with a tick box): read as true / false
-  else if (kind === 'tick') input = h('input', { type: 'checkbox', class: 'tickBox', 'data-k': key, 'data-kind': 'bool', ...(v ? { checked: true } : {}) });
+  else if (kind === 'tick') input = h('input', { type: 'checkbox', class: 'tickBox', 'data-k': key, 'data-kind': 'bool', ...(v ? { checked: true } : {}), ...(rerender === true ? { 'data-rerender': '1' } : {}) });
   else if (kind === 'bool' || kind === 'yn') {     // a simple true / false is a switch (Fritz); choices with more options are dropdowns
     input = h('label', { class: 'sw' }, h('input', { type: 'checkbox', 'data-k': key, 'data-kind': 'bool', ...(v ?? opts ? { checked: true } : {}), ...(rerender === true ? { 'data-rerender': '1' } : {}) }), h('span', { class: 'swk' }));
   }
@@ -20552,7 +20562,7 @@ function btSend(now, set, was, metric) {
 }
 function renderDefaultTab(box) {
   const admin = can('admin'), d = { units: 'US', hideMenuBar: true, defPipeSize: '0.5', defHoseSize: '0.5', defPipeIp: 'tc', defHoseIp: 'qd', ...freshTextBoxes(),
-    newSchemaLook: 'officeBlack', breweryName: BREWERY_NAME, brewerType: BREWER_TYPE_DEFAULT, brewerLevel: BREWER_LEVEL_DEFAULT, yeastStarter: false, pipedManifold: false, ...NEW_RECIPE, ...(S.config.brewDefaults || {}),
+    newSchemaLook: 'officeBlack', ...Object.fromEntries(SKY_DEFAULTS.map(([k, , , on]) => [k, on])), defTempKind: 'electronic', defTempMount: 'thermowell', breweryName: BREWERY_NAME, brewerType: BREWER_TYPE_DEFAULT, brewerLevel: BREWER_LEVEL_DEFAULT, yeastStarter: false, pipedManifold: false, ...NEW_RECIPE, ...(S.config.brewDefaults || {}),
     // Brewery Vessels: the saved answers, or the ones of the saved Brewer Level
     ...Object.fromEntries(VESSEL_KEYS.map(k => [k, vesselStart(S.config.brewDefaults || {}, k)])) };
   d.pumpModel = defaultPumpOf(d);      // there is always a Default Pump (Rule 18.40)
@@ -20624,7 +20634,15 @@ function renderDefaultTab(box) {
     // Method is the default. There is no default for any Heating on the Vessel Default"): the Method a new Heating Element starts on
     ['_hed', 'Heating Element Defaults', 'head'],
     ['defHeatMethod', 'Heating Method', 'sel', HEAT_METHODS.map(([k, w]) => [k, w]), false, false, { tip: 'The Heating Method a new Heating Element starts on. Each element can still have its own.' }],
-    ['_tp', 'Temperature Probe', 'head'],
+    // Temperature Defaults (OakBarn Brewery, 2026-12-05, his picture): Temperature (Electronic, the Skynet default, or Analog Gauge),
+    // Thermowell, and Probe Type only when the Temperature is Electronic
+    // Skynet Control Defaults (OakBarn Brewery, 2026-12-05): the Skynet Control? tick each Heating Element and each Fermentation Cooling
+    // control starts with in the Setup Interview (ticked: Skynet runs it from a Port; unticked: a Manual control you switch by hand)
+    ['_skd', 'Skynet Control Defaults', 'head'],
+    ...SKY_DEFAULTS.map(([k, w]) => [k, w, 'tick', null, false, false, { tip: `Ticked: a new ${w.replace(/s$/, '')} starts with Skynet Control (Skynet turns it on and off from a Port). Unticked: it starts as a Manual control you switch by hand.` }]),
+    ['_tp', 'Temperature Defaults', 'head'],
+    ['defTempKind', 'Temperature', 'sel', POT_TEMP_PICK, false, false, { tip: 'What a new vessel\'s Temperature starts as. Electronic: a probe Skynet reads. Analog Gauge: a dial you read yourself.' }],
+    ['defTempMount', 'Thermowell', 'sel', POT_TEMP_MOUNT, false, false, { tip: 'Thermowell: the probe sits in a closed stainless tube. Direct: the probe is in the liquid.' }],
     ['defProbeType', 'Probe Type', 'sel', probeChoices(), false, false, { tip: 'The Probe Type a new vessel\'s Temperature Probe starts with. ' + PROBE_TYPE_TIP }],
     ['_mf', 'Pumps', 'head'],      // Pumps (OakBarn Brewery, 2026-12-02, his Pumps picture; was Manifold)
     // only the two simple defaults (OakBarn Brewery, 2026-12-02: "Pumps only those 2 simple defaults no pump 1 - n"): what a new pump starts
@@ -20707,6 +20725,11 @@ function renderDefaultTab(box) {
   Object.assign(d, mdWas);
   const f = paneForm(fields, d, () => { }, !admin);
   const showVessels = defVesselGrids(f.body, shownUnits);
+  // Probe Type only when the Temperature is Electronic (2026-12-05)
+  { const tk = f.box.querySelector('[data-k="defTempKind"]'), pt = f.box.querySelector('[data-k="defProbeType"]');
+    const rowOf = e => { while (e?.parentElement && !e.parentElement.matches('.menuForm, .dlgBox')) e = e.parentElement; return e; };
+    const sync = () => { const row = rowOf(pt); if (!row) return; const off = tk?.value === 'analog'; row.classList.toggle('hidden', off); row.previousElementSibling?.classList.toggle('hidden', off); };
+    tk?.addEventListener('change', sync); sync(); }
   if (admin) profAddWatch(f.box, { mashProfile: 'mash', boilProfile: 'boil', waterProfile: 'water' });
   // the Brewery Name is a Patron perk (Panel Update 10, item 4): greyed out with the ⛔ for a non-Patron (Rule 18.46); what was typed is kept
   if (!S.patron?.brewery) { const bn = f.box.querySelector('[data-k="breweryName"]'); if (bn) bn.disabled = true; }

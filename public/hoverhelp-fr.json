@@ -1,4 +1,7 @@
 {
+  "Ticked: a new {0} starts with Skynet Control (Skynet turns it on and off from a Port). Unticked: it starts as a Manual control you switch by hand.": "Cochée : un nouveau {0} commence avec Skynet Control (Skynet l’allume et l’éteint depuis un Port). Décochée : il commence comme une commande manuelle que vous actionnez à la main.",
+  "Electronic: a probe Skynet reads. Analog Gauge: a dial you read yourself.": "Electronic : une sonde que Skynet lit. Analog Gauge : un cadran que vous lisez vous-même.",
+  "What a new vessel's Temperature starts as. Electronic: a probe Skynet reads. Analog Gauge: a dial you read yourself.": "Ce par quoi la Temperature d’une nouvelle cuve commence. Electronic : une sonde que Skynet lit. Analog Gauge : un cadran que vous lisez vous-même.",
   "The valve on the Drain, or Open IP.": "La vanne sur le Drain, ou Open IP.",
   "The valve on the Drain, or Open IP. A Motorized one is run by Skynet from a Port.": "La vanne sur le Drain, ou Open IP. Une vanne motorisée est commandée par Skynet depuis un Port.",
   "The manual valve on this opening. Choose or Open IP: no valve, the opening is left open.": "La vanne manuelle sur cette ouverture. Choose ou Open IP : pas de vanne, l’ouverture reste ouverte.",

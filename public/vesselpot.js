@@ -52,6 +52,9 @@ export const POT_PROBE = [['centerOut', 'Center above the Outlet'], ['left', 'Le
 // Thermowell or Direct. The place is the list above.
 export const POT_PROBE_TIP = 'Where the probe is. Center above the Outlet: about 5.5 in off the bottom.';
 export const POT_TEMP = [['electronic', 'Electronic'], ['analog', 'Analog Gauge'], ['none', 'None']];
+// the 4. Temperature drop down: only Electronic and Analog Gauge (OakBarn Brewery, 2026-12-05, his Temperature Defaults picture: None
+// crossed out); no temperature is the vessel's Temperature Tick Box left unticked
+export const POT_TEMP_PICK = POT_TEMP.filter(([k]) => k !== 'none');
 export const POT_TEMP_MOUNT = [['thermowell', 'Thermowell'], ['direct', 'Direct']];
 export const potHasTemp = w => w.tempKind !== 'none' && w.probe !== 'none';
 // Level or Float 1 and 2 (2026-11-27 8:29 PM): its Location, its Height from the Bottom, Normally Closed or Normally Open
