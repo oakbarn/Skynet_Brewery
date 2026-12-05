@@ -85,3 +85,19 @@ a vessel holds to the next one. Each path with no rate yet starts with the First
 The **Water Tab** has a **Fill** button for each vessel (**Fill Hot liquor tank**, **Fill Mash tun**, **Fill Boil kettle**). It asks
 how much water, in your Units, then runs the same transfer from Tap Water: the volumes are confirmed, the flow is timed by its rate,
 and the Measured Volume is asked after. The amount you type is kept in `gblV_Fill_Volume`.
+
+## Water Tab and SPG Tab {#water-and-spg-tabs}
+
+Both are optional. Pick them in the Setup Interview (the **Water** page of the Manifold step) or later on **☰ Menu > Water and SPG
+Tabs**: **Water Tab**, or **Water Tab and SPG Tab** (the SPG Tab only comes with the Water Tab), then **Make the Tabs**. In the open
+Schema this:
+
+- adds the Transfer Profile rows that are missing: Tap Water to each vessel, and each vessel to each other one. Pick each row's
+  valves and pumps after, on Default settings > Transfer Profile;
+- puts on the **Water Tab** a **Fill** button for each vessel, with its **Override** beside it (it shows only while the water flows);
+- with SPG, puts on the **SPG Tab** each path's rate, `gblV_SPG_Tap_HLT`, `gblV_SPG_HLT_Mash~tun` ..., in seconds per gallon (0 = no
+  rate yet). A click on one sets it by hand; the next transfer of that path uses it. The **SPG Calibrate** button runs the calibration
+  above for your own vessels.
+
+Only what is not there yet is added, so pressing it again does no harm. A Process is never written over: Processes are shared by
+every Schema, so when another Schema has one of the same name with other words, the new one is named with _2.

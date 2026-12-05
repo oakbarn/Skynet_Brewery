@@ -102,6 +102,7 @@ Only **✅ Finish Build ...** ends a Build. Until then:
 - **Save layout** saves your regular Tabs. The Build stays open on the 🔨 Build Tab, and you stay in Edit layout to keep adding to it.
 - The unfinished Build is kept on the Brain. It is never run and never shows on Brew Day. It survives a restart, and it comes back on the 🔨 Build Tab the next time you open Edit layout. Leaving Edit layout, with or without saving, keeps it too.
 - The Ports of its Devices stay taken, so nothing else can be put on them by mistake.
+- It is kept on the Brain a few seconds after each change, and at once when **🔨 Save and Build all** of the Setup Interview builds it, so even shutting down the computer or the Brain never loses it. The next time Skynet starts, a note says **Your unfinished Build is kept on the Brain** with **🔨 Open the Build**.
 - When a kept Build comes back, a note says so, with **🗑 Discard Build**. One click throws the Build away and frees its Ports. **↩ Undo** shows for a few seconds after, in case it was a mistake.
 
 ## Work on an item on the Build Tab

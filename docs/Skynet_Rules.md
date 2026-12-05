@@ -187,8 +187,13 @@ the editor gives one warning and the line stops the Process when it runs. The `w
 BruControl Import brings in no Boil Probe; a Process it converts keeps its own wait).
 
 1.19 **gGlobal Kinds** (Fritz, 2026-11-02). A gGlobal is a **variable with a global scope** that every Process can use. It is
-**not a Widget and is never on a Tab** (a Text, Picture, Value, Time or DateTime Widget shows things on a Tab), and its
-properties and attributes are only those of a variable. Each gGlobal has one **Kind**, and joins that Kind's group:
+**not a Widget** (a Text, Picture, Value, Time or DateTime Widget shows things on a Tab), and its properties and attributes are only
+those of a variable. **CHANGED 2026-12-04** (OakBarn Brewery: "Ok Can be on a tab. But it is simply a variable. The only reason on a
+tab is to set manually or view it."): a gGlobal **can be on a Tab**, only to view it or set it by hand (for example the SPG rates on
+the SPG Tab); on a Tab it is still simply a variable, with no Widget properties, shown like a Value Variable (OakBarn Brewery,
+2026-12-04: "like a value Variable. May need ddlb to set type when creating"): put on a Tab, it is an existing gGlobal picked from the
+list, or a new one made there with its Kind from the dropdown, as in **Making one** below. Once set and saved, its Properties show
+the Kind dropdown greyed, Do Not Enter ("once set, and saved do not enter on type"). *Was:* "not a Widget and is never on a Tab". Each gGlobal has one **Kind**, and joins that Kind's group:
 **gS_Global_String** (.value a String), **gV_Global_Value** (.value a Value), **gB_Global_Boolean** (.value a Boolean), **gT_Global_Time** (.value a Time),
 **gD_Global_DateTime** (.value a DateTime). **There is no Graphic gGlobal** (OakBarn Brewery, 2026-11-20, Panel Update 8: "No such thing
 in skynet. In import become Graphic Widget"): a picture on a Tab is a Graphic (Picture) Widget, and the BruControl Import makes a
@@ -2132,6 +2137,19 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   the left (no pipes) on the right what it looks like on a Build Tab"): as Built beside the vessel on the Build Tab grid with a small
   red dot at each IP (Rule 5.20).
 
+- **Corrections, 2026-12-04** (OakBarn Brewery, his markups, typos fixed): **Skynet Control?** under every way a vessel is heated and
+  every way a fermentor is cooled ("Unchecked becomes manual widget with confirmation"): ticked, a Port on the Devices list; unticked, a
+  Manual control (a Switch with a confirmation) on the Tab; a blue pop-up with ✔ Acknowledge each time the tick changes. **A vessel's
+  Label is a must** before Next ("On the vessel Build make the label mandatory before next"). **A valve on None glows red** on the
+  vessel box until set. **Always a Default Pump** (Rule 18.40; "I repeat myself"). **The Sample Manifold** has real fittings ("Elbow",
+  "TEE", "Elbows!", "Applies to all the manifold"), and a hose or pipe starts at the IP at the end of the daisy chain ("Hose out of
+  valve is wrong"). **A Heating Element's Temperature Probe** starts on its vessel's probe; a double-click on its box, or the red ⚙
+  beside it, opens the probe's own Set dialog, and Save there marks it SAVED on the Devices list ("Yes mark saved if it is saved").
+  **The Type of Gas Valve sets the burner picture** ("Also set the Burner Graphic"): Gas Solenoid and Motorized Gas Ball Valve = the
+  valve and the burner (a Clone), the Igniter its own Device; Standing Pilot (both) = the burner as the valve, with its pilot light;
+  Electronic Ignition = the burner with built-in ignition. A Standing Pilot or Electronic Ignition valve has no Igniter on the list.
+  Help 248.
+
 2.76 **A dialog with a selection or menu at the top keeps its top frozen** (OakBarn Brewery, 2026-11-27, of the Setup Interview: "Also
 this is frozen"; "And that should be a rule on any dialogs that have a selection or menu on the top"). The buttons, the title and the
 menu (steps strip, tabs, a selection) stay in place at the top of the dialog; only what is under them scrolls. First built in the
@@ -2459,6 +2477,11 @@ Tab first (Rule 5.21).
 
 - **Exception (2026-11-24, Rule 5.25):** a TC Pipe Fitting picked while the Zoom box is open goes in the middle of the Zoom box, on
   the Tab being zoomed (OakBarn Brewery: "If I was on a Zoom Box, the Elbow should be in the Zoom Box").
+
+- **Never lost, even by a shutdown** (OakBarn Brewery, 2026-12-04: "A temporary Build if not saved must not be trashed even with a
+  computer shut down"): the unfinished Build is kept on the Brain a few seconds after each change and at once when the Setup
+  Interview's 🔨 Save and Build all builds it; it is part of its Schema file. On the next start a note says it is kept, with
+  🔨 Open the Build. Help 55.
 
 4.2 **New Device order** (the **Add Device** box, Fritz 2026-11-04, "to build a name that follows my naming conventions"):
 **1 Label** (typed, or filled in as Type_n where Rule 18.15 says; Fritz 2026-11-04/05), **2 Interface**, **3 Port** (Available Ports/Pins: only free ones that fit), **4 Tab**,
@@ -6377,6 +6400,16 @@ with their SPG Rate (seconds per gallon)").
   its Stated Vol, then moves a vessel's water to each other vessel, emptying the To vessel first so it never overfills.
 - **Fill from the Water Tab** (OakBarn Brewery, 2026-12-04: "This same Transfer Process became part of the Water Tab"): a **Fill**
   Process Widget per vessel asks how much (in the Units, kept in `gblV_Fill_Volume`), then runs the same `transfer` from Tap Water.
+- **Water Tab and SPG Tab are optional** (OakBarn Brewery, 2026-12-04: "the whole water thing needs to be optional and if water chosen
+  a second option for SPG"; "Water is Option in setup interview then on Hamburger Menu"; "If you create a water Tab then the Option
+  SPG, create a new tab just for SPG that will house all the g Globals and maybe some of the switches or buttons for testing and setting
+  up"): the Setup Interview's **Water** page (Manifold step, Tick Boxes: No Water Tab, Water Tab, Water Tab and SPG Tab; SPG only with
+  Water) and **☰ Menu > Water and SPG Tabs** do the same thing in the open Schema: the Transfer Profile rows (Tap Water to each vessel,
+  each vessel to the others; rows already there kept), the **Water Tab** with a Fill button for each vessel and its Override (Rule
+  16.11), and with SPG the **SPG Tab** holding each path's `gblV_SPG_` gGlobal (Rule 1.19: only to view it or set it by hand) and an
+  **SPG Calibrate** button. The interview makes them once its build is saved. Only what is not there yet is added; a Process of the
+  same name with other words is never written over (Processes are shared by every Schema): the new one gets _2. A sample's own
+  SPG_Calibrate that fills each vessel from the tap is used as it is.
 Help 250, 22 and 155. **Both programs:** the BruControl Import maps OakBarn Brewery's SPGal and Current Volume Globals later
 (Importer Sandbox, Change Pattern 2; the Importer build is on hold).
 
@@ -9022,6 +9055,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-03: Setup Interview vessel as Built picture (OakBarn Brewery, his 4.14 picture: the Sparge Return drawn wrong at the upper right): the Sparge Return's Tee with Temperature Probe and its Inlet Shutoff are drawn outside the vessel, from its wall out, never inside it.
 - 2026-12-03: Rule 16.15 added (OakBarn Brewery, 2026-11-20, 2026-12-03 and 2026-12-04: First fill 1 minute or 30 s, each rate also a gblV_SPG_ gGlobal, off by more than 0.049 offers a new rate): the Transfer Profile on ☰ Menu > Default settings, kept with the Schema; `transfer "Name", liters` sets the manifold, times rate x volume from when the flow starts, asks the Measured Volume and learns the Low / Regular rate (2 SD); Vessel `.currentVolume`. Help 250, 22, 155.
 - 2026-12-04: Rule 16.15 amended: SPG_Calibrate sample Process (tap water first, then vessel to vessel) and Water Tab Fill buttons (`gblV_Fill_Volume`). Help 250.
+- 2026-12-04: Rule 16.15 amended (OakBarn Brewery: "Water is Option in setup interview then on Hamburger Menu"): the Water Tab and the SPG Tab are optional, made from the Setup Interview's Water page or ☰ Menu > Water and SPG Tabs: Transfer Profile rows, a Fill button and Override per vessel, the gblV_SPG_ gGlobals on the SPG Tab and an SPG Calibrate button. Help 250 and 248 (and French). Checked against both programs: the BruControl Import makes no Water or SPG Tab.
 - 2026-12-04: Rule 5.29 changed (Fritz, the 3 Vessel Brew House Tab: "Why are these Smaller? All Valves same size!"): every Skynet side-view valve comes out the same size; a valve an older Schema cut to about half size grows back once.
 - 2026-12-04: Manual Valves page Sample Manifold (OakBarn Brewery, his three 6.14 pictures): the red dashed lines and Sample Manifold area are gone; each connected valve's hose (white) or pipe (grey) goes down to a full size Motorized valve on a Sample Manifold drawn under the vessel (two valves at least; one with nothing joined stays), joined by an elbow and tees; beside the vessel "Sample Manifold for Illustration purposes only. YOU build your own manifold (or not)." The choices are renamed Hose Connected to Manifold and Pipe Connected to Manifold. The Sparge and Steam rows show only when the vessel has them; Outlet and Tangential always (⛔ when missing).
 - 2026-12-04: Manual Valves page, all combinations (OakBarn Brewery: "the only drawing you do not have is a Hose with qd (not connected to the manifold)"; "draw all the combinations, including a Pot with no outlets at all"; "Steam and Sparge only appear when needed, based on previous answers"): a Hose with Quick Disconnects hangs free from its valve with the Quick Disconnect picture on its end, not joined to the Sample Manifold; nothing pours out of a Sparge Return or Steam Slayer set to None; a vessel with no Outlet or Inlet still gets its page (no auto skip).
