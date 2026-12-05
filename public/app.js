@@ -8082,7 +8082,7 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
       // Click Rule!"); its Device Type drop down changes it
       let key = ivProbeSwap?.key; if (!key) { try { const pt = x.t[0] === 'f' ? '' : interviewPot(a, x.t).probeType; key = tempKinds().find(([, l]) => l === pt)?.[0]; } catch { } }
       // nothing picked before: the short Type of Temperature Probe pop-up (OakBarn Brewery, 2026-11-30: "now without all the clutter it is OK")
-      if (!key) { key = await choose(`Type of Temperature Probe: ${title}`, tempKinds().map(([k, l, x]) => [probeShort(l, x), k, PROBE_SHORT_TIPS[probeShortKey(x)]]), tempKinds()[0][0], true); if (key === undefined) return null; }
+      if (!key) { key = await choose(`Type of Temperature Probe: ${title}`, tempKinds().map(([k, l, x]) => [l, k, PROBE_SHORT_TIPS[probeShortKey(x)]]), tempKinds()[0][0], true); if (key === undefined) return null; }
       const [img, w] = THERMOWELLS.Short;
       e = { name: 'Temp_New', type: 'temperature', subtype: 'thermowell', thermowell: 'Short', w, h: 60, units: '°F', precision: 1, ...clone(tempKindOf(key)), backpath: img, background: 1 };
       if (ivProbeSwap) e._ivKeep = ivProbeSwap.keep;
@@ -8643,6 +8643,27 @@ const TEMP_KEYS = ['sensor', 'tcType', 'r0', 'beta'];
 const tempKey = x => TEMP_KEYS.map(k => x?.[k] ?? '').join('|');
 const tempKinds = () => ADD_MENU.find(([g]) => g.startsWith('Devices: temperature'))[1].map(([l, , , x]) => [tempKey(x), l, x]);
 const tempKindOf = key => tempKinds().find(t => t[0] === key)?.[2] || { sensor: 'ds18b20' };
+// The Probe Type drop downs (a vessel's box in the Setup Interview and on the Build Tab, Default settings): the same words as Add Device
+// on the Build Tab, and Choose Probe first (OakBarn Brewery, 2026-12-05, his 4.5 picture: "Whenever possible, just copy what you would
+// select on the Normal Build Tab. Skynet should have a consistent look and feel"; "On the First Screen the Choice DDLB For a Temperature
+// should start with Choose Probe")
+const CHOOSE_PROBE = 'Choose Probe';
+const probeChoices = () => [['', CHOOSE_PROBE], ...tempKinds().map(([, l]) => [l, l])];
+// a Probe Type picked while the Default Temperature Probe is Choose Probe: one question, make it the Default? (OakBarn Brewery, 2026-12-05:
+// "Once a Probe is selected, ask user if he want to make that the default from Temperature Probes. If Yes, Set the Default Temperature
+// Probe to the User Choice. If Not, leave the Default to Choose Probe ... That would also apply on the Build Tab")
+let defProbeAsked = false;
+async function askDefaultProbe(label) {
+  const d = S.config?.brewDefaults || {};
+  if (!label || d.defProbeType || defProbeAsked || !can('admin')) return;
+  defProbeAsked = true;      // once until the page is opened again: No is an answer
+  const yes = await choose(`Make ${label} the Default Temperature Probe?\nA new vessel's probe then starts on it (☰ Menu > Default settings > Probe Type).`, [['Yes', true], ['No', false]], undefined);
+  if (yes !== true) return;
+  const nd = S.config.brewDefaults ||= {}; nd.defProbeType = label;      // the same object an open Setup Interview keeps, so its Finish keeps it
+  await api('PUT', '/ui/settings', { brewDefaults: nd });
+  toast(`${label} is the Default Temperature Probe`);
+}
+document.addEventListener('change', ev => { const t = ev.target; if (t?.matches?.('select[data-k="probeType"]') && t.value) askDefaultProbe(t.value).catch(e => toast(e.message, true)); }, true);
 // ---- Tees with a Temperature Probe (Fritz, 2026-11-02): Temperature Device subtypes drawn as a TC 1.5 Instrument Tee or Long
 // Tee with the probe (purple) in the branch or in from one end. The probe fills that opening, so the other two are its IPs, at
 // the center of each ferrule's outer face (Rule 5.20). Flow passes either way, like an inline sensor. Made like a Thermowell.
@@ -9354,7 +9375,7 @@ async function vesselBuilder(pre = null) {
   if (!editing) setEditing(true);
   const tabs = vbTabs(), part = pre && draft.elements.find(e => e.name === pre.heaterPart || e.name === pre.probePart);
   const from = part?.workspace && tabs.some(([n]) => n === part.workspace) ? part.workspace : buildWs()?.name === wsName ? buildWs().from || wsName : wsName;      // an imported vessel goes on its Heater's or Probe's Tab
-  const w = potStart({ probeType: tempKinds()[0]?.[1] || '', ...potFromVb(pre || {}), workspace: tabs.some(([n]) => n === from) ? from : tabs[0]?.[0] || '' });
+  const w = potStart({ probeType: S.config.brewDefaults?.defProbeType || '', ...potFromVb(pre || {}), workspace: tabs.some(([n]) => n === from) ? from : tabs[0]?.[0] || '' });
   const oks = $$('#dlg button[value="ok"]'), tips = oks.map(b => b.title);
   try {
     for (;;) {
@@ -9382,7 +9403,7 @@ function potFields(w) {
     ['outlet', '3. Outlet', 'sel', POT_OUTLET, true, false, { tip: POT_OUTLET_TIP }], ...(on('outlet') ? [['outletValve', '3a. Outlet Valve', 'sel', POT_VALVES]] : []),
     ...(potIsMash(w) ? [['falseBottom', `3b. False Bottom: Height above the Bottom (${u}; blank: none). The Outlet stays below it at its usual height`, 'num']] : []),
     ['tempKind', '4. Temperature', 'sel', POT_TEMP, true],
-    ...(w.tempKind === 'electronic' ? [['probeType', '4a. Probe Type', 'sel', tempKinds().map(([, l]) => [l, l])]] : []),
+    ...(w.tempKind === 'electronic' ? [['probeType', '4a. Probe Type', 'sel', probeChoices(), false, false, { tip: PROBE_TYPE_TIP }]] : []),
     ...(w.tempKind !== 'none' ? [['tempMount', `4${w.tempKind === 'electronic' ? 'b' : 'a'}. Thermowell or Direct`, 'sel', POT_TEMP_MOUNT],
       ['probe', `4${w.tempKind === 'electronic' ? 'c' : 'b'}. Where it is`, 'sel', POT_PROBE.filter(([k]) => k !== 'none'), false, false, { tip: POT_PROBE_TIP }]] : []),
     ['tangential', '5. Tangential Inlet', 'sel', POT_TANGENTIAL, true, false, { tip: POT_TANGENTIAL_TIP }], ...(on('tangential') ? [['tangentialValve', '5a. Tangential Inlet Valve', 'sel', POT_VALVES]] : []),
@@ -9482,7 +9503,7 @@ function ivVesselFields(w) {
     ...two(['vtype', 'General Type', 'vlist', 'vbTypes', true, false, { tip: 'What the vessel is: HLT, Mash Tun, Boil Kettle ... It picks the Process names for its Temperature (4D).' }], off('_ivTab', 'Tab It Goes On', 'The vessel goes on a Tab of the new Schema made at the end of the Setup Interview.')),
     ...two(['outlet', '3. Outlet', 'sel', POT_OUTLET, true, false, { tip: LAYOUT_TIP(POT_OUTLET_TIP) }], on('outlet') ? ['outletValve', '3A. Outlet Valve', 'sel', POT_VALVES, false, false, { tip: 'The valve on the Outlet, or None. A Motorized one is run by Skynet from a Port.' }] : null),
     ...(potIsMash(w) ? [['falseBottom', `3B. False Bottom (${u})`, 'num', null, false, false, { tip: 'Its height above the bottom of the vessel. Blank: no False Bottom.' }]] : []),
-    ...two(['tempKind', '4. Temperature', 'sel', POT_TEMP, true, false, { tip: 'Electronic: a probe Skynet reads. Analog Gauge: a dial you read yourself. None: no temperature.' }], el ? ['probeType', '4A. Probe Type', 'sel', tempKinds().map(([, l, x]) => [l, probeShort(l, x)]), false, false, { tip: PROBE_TYPE_TIP }] : null),
+    ...two(['tempKind', '4. Temperature', 'sel', POT_TEMP, true, false, { tip: 'Electronic: a probe Skynet reads. Analog Gauge: a dial you read yourself. None: no temperature.' }], el ? ['probeType', '4A. Probe Type', 'sel', probeChoices(), false, false, { tip: PROBE_TYPE_TIP }] : null),
     ...(w.tempKind !== 'none' ? two(['tempMount', `4${el ? 'B' : 'A'}. Thermowell`, 'sel', POT_TEMP_MOUNT, false, false, { tip: 'Thermowell: the probe sits in a closed stainless tube. Direct: the probe is in the liquid.' }], ['probe', `4${el ? 'C' : 'B'}. Where It Is`, 'sel', POT_PROBE.filter(([k]) => k !== 'none'), false, false, { tip: LAYOUT_TIP(POT_PROBE_TIP) }]) : []),
     ...(el ? [['process', '4d. Process', 'sel', vesselProcesses(w.vtype).length ? vesselProcesses(w.vtype).map(x => [x, x]) : [['', 'None']], false, false, { tip: 'A Process Item: in any Process line, this name is the Temperature this probe reads. For example, the line wait skn_HLT_Temp_1 >= 168 waits until this probe reads 168 or more. The names come from the General Type.' }]] : []),
     ...two(['tangential', '5. Tangential Inlet', 'sel', POT_TANGENTIAL, true, false, { tip: LAYOUT_TIP(POT_TANGENTIAL_TIP) }], on('tangential') ? ['tangentialValve', '5A. Tangential Valve', 'sel', POT_VALVES, false, false, { tip: 'The valve on the Tangential Inlet, or None. A Motorized one is run by Skynet from a Port.' }] : null),      // OakBarn Brewery, 2026-11-30, his picture: "5a. Tangential Valve"
@@ -9557,7 +9578,7 @@ function defVesselFields(v, n, units) {
     ...VALVE_OPENINGS.flatMap(([k, words]) => [[`${v}${k}Valve`, `${of}: ${words} Valve`, 'sel', [['', '(not set)'], ...MANUAL_VALVES], false, false, { tip: 'The manual valve on this opening, or None. Not set: no valve.' }],
       [`${v}${k}ValveConn`, `${of}: ${words} Manifold Connection`, 'sel', [['', 'Choose'], ...VALVE_CONNS], false, false, { tip: 'How the end of this valve is connected to the Manifold.' }]]),
     [bx + 'tempMount', `${of}: Thermowell`, 'sel', POT_TEMP_MOUNT, false, false, { tip: 'The probe in a Thermowell, or Direct in the liquid.' }],
-    [bx + 'probeType', `${of}: Probe Type`, 'sel', [['', '(not set)'], ...tempKinds().map(([, l, x]) => [l, probeShort(l, x)])], false, false, { tip: PROBE_TYPE_TIP }],
+    [bx + 'probeType', `${of}: Probe Type`, 'sel', probeChoices(), false, false, { tip: PROBE_TYPE_TIP }],
     [bx + 'spargeShut', `${of}: Sparge Valve`, 'sel', POT_SPARGE_SHUT, false, false, { tip: 'The shutoff on the Sparge Return inlet.' }],
     [bx + 'spargeTee', `${of}: Sparge RTN Temperature`, 'sel', POT_SPARGE_TEE, false, false, { tip: 'A Tee with a Temperature Probe on the Sparge Return.' }]];
 }
@@ -18179,7 +18200,7 @@ async function setupInterview({ first = false } = {}) {
           // Diameter are the Size page's, its Label the Label typed on its first page
           const v = q.vessel, base = interviewPot(a, v, false), w0 = interviewPot(a, v), sz = a[v + 'Size'] && typeof a[v + 'Size'] === 'object' ? a[v + 'Size'] : {};
           const work = { ...w0, units: a.units === 'Metric' ? 'Metric' : 'US', vheight: sz.vheight ?? '', diameter: sz.diameter ?? '', statedVol: sz.volume ?? '', label: String(a[v + 'Label'] ?? '').trim() || w0.label,
-            probeType: w0.probeType || tempKinds()[0]?.[1] || '', _ivTab: 'New Schema', _ivUnits: a.units === 'Metric' ? 'Metric (liters, cm)' : 'US (gallons, inches)' ,
+            probeType: w0.probeType || S.config.brewDefaults?.defProbeType || '', _ivTab: 'New Schema', _ivUnits: a.units === 'Metric' ? 'Metric (liters, cm)' : 'US (gallons, inches)' ,
             ...(w0.aio ? { skynet: a[v + 'Skynet'] !== false, _ivType: 'All in One', _ivOutlet: 'Center Low', _ivTemp: 'Electronic', _ivMount: 'Internal', _ivWhere: 'Internal', _ivHeat: 'Electric Heating Element(s)', _ivHeater: 'Internal' } : {}) };
           Object.entries(w0.extras || {}).slice(0, POT_EXTRA_ROWS).forEach(([k, t], i) => Object.assign(work, { ['xp' + i]: k, ['xt' + i]: t, ['xc' + i]: w0.extraCaps?.[k] ? 'cap' : 'open', ['xl' + i]: w0.extraNames?.[k] || '' }));
           // 4d. Process follows the General Type (its list redrawn when the General Type changes)
@@ -20579,7 +20600,7 @@ function renderDefaultTab(box) {
     ['_aio', 'All in Ones', 'head'],
     ['aioModels', 'All in Ones the Setup Interview lists', 'aiomodels', null, false, false, { tip: 'Each All in One: its Name, the Skynet picture it is placed from on the Build Tab (with its IPs), its Picture, and the sizes it is sold as with their Height and Diameter. Add your own, or change these.' }],
     ['_tp', 'Temperature Probe', 'head'],
-    ['defProbeType', 'Probe Type', 'sel', [['', '(not set)'], ...tempKinds().map(([, l, x]) => [l, probeShort(l, x)])], false, false, { tip: 'The Probe Type a new vessel\'s Temperature Probe starts with. ' + PROBE_TYPE_TIP }],
+    ['defProbeType', 'Probe Type', 'sel', probeChoices(), false, false, { tip: 'The Probe Type a new vessel\'s Temperature Probe starts with. ' + PROBE_TYPE_TIP }],
     ['_mf', 'Pumps', 'head'],      // Pumps (OakBarn Brewery, 2026-12-02, his Pumps picture; was Manifold)
     // only the two simple defaults (OakBarn Brewery, 2026-12-02: "Pumps only those 2 simple defaults no pump 1 - n"): what a new pump starts
     // with in the Setup Interview; the pumps themselves are set there
