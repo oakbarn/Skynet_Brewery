@@ -416,7 +416,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
     assert.equal((one.match(/<circle/g) || []).length, 2); assert.match(one, />Drain</); assert.match(one, />Temperature Probe</); assert.ok(!/>Back</.test(one));
     const two = m.vesselMatchSvg({ skirt: 'bottom', element: 'bmlr', sight: 'right' });
     assert.match(two, />Back</); assert.match(two, /<title>Sight Glass<\/title>/); assert.equal((two.match(/<circle/g) || []).length, 2);
-    assert.ok(!/#fff\b|white/i.test(one + two), 'no pure white (Rule 2.7)'); } assert.equal((svg.match(/<circle/g) || []).length, 24);
+    assert.ok(!/#fff\b|white/i.test(one + two), 'no pure white (Rule 2.7)'); } assert.equal((svg.match(/<circle/g) || []).length, 26);      // + the Bottom's two (2026-12-05)
   assert.ok(!/#fff\b|white/i.test(svg), 'no pure white (Rule 2.7)');
   const parts = SETUP_QUESTIONS.find(q => q.id === 'v1Parts');
   assert.equal(parts.kind, 'multi');

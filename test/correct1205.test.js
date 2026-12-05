@@ -29,4 +29,7 @@ assert.match(app, /sel\?\.classList\.toggle\('valveNoneSel', on && \(!sel\.value
 // Heating Element Defaults: the Method a new Heating Element starts on
 assert.match(app, /\['_hed', 'Heating Element Defaults', 'head'\]/);
 assert.match(app, /heatMethodKey\(S\.config\.brewDefaults\?\.defHeatMethod\) \|\| 'hysteresis'/);
+// Rule 2.80 "Add Bottom": the Vessel Layout has the Bottom, with the Drain's two bottom places
+{ const svg = si.vesselLayoutSvg({ skirt: 'drain' }); assert.match(svg, /Bottom: Drain only/); assert.match(svg, />Bottom Drain</); assert.match(svg, />Bottom on Skirt</);
+  assert.deepEqual(si.SKIRT_SPOTS.slice(1, 3).map(([, w]) => w), ['Bottom Drain', 'Bottom on Skirt']); }
 console.log('correct1205 tests passed');

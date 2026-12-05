@@ -274,7 +274,16 @@ export function vesselLayoutSvg(parts = {}) {
   for (const [k, w] of SIGHT_SPOTS) { const x = x2 + (k === 'left' ? 0.2 : 0.8) * W; out.push(`<line x1="${x}" y1="${top + 0.12 * Hh}" x2="${x}" y2="${top + 0.85 * Hh}" stroke="${on.sight === k ? '#e03c3c' : 'currentColor'}" stroke-opacity="${on.sight === k ? 1 : 0.35}" stroke-width="4"/>`); }
   panel(2, 'Sight Glass: Left or Right only', '#e03c3c', SIGHT_SPOTS.flatMap(([k, w]) => [[k, w, k === 'left' ? 0.2 : 0.8, 0.12, 'none'], [k, w, k === 'left' ? 0.2 : 0.8, 0.85, 'none']]));
   for (const [k, w] of SIGHT_SPOTS) out.push(`<text x="${x2 + (k === 'left' ? 0.2 : 0.8) * W}" y="${top + 0.5 * Hh}" text-anchor="middle" font-size="12" fill="currentColor"${on.sight === k ? ' font-weight="700"' : ''}>${esc(w)}</text>`);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${3 * PW} ${top + Hh + 30}" width="100%" role="img" aria-label="Vessel Layout">${out.join('')}</svg>`;
+  // the Bottom (OakBarn Brewery, 2026-12-05: "Add Bottom" to the Vessel Layout, Rule 2.80): the vessel seen from under it, the Bottom Drain
+  // through the center of the bottom and the Bottom on Skirt in its skirt (only a Drain goes there)
+  const x3 = 3 * PW + M, cy3 = top + Hh / 2;
+  out.push(`<ellipse cx="${x3 + W / 2}" cy="${cy3}" rx="${W / 2}" ry="${W / 2}" fill="none" stroke="currentColor" stroke-width="3"/>`,
+    `<ellipse cx="${x3 + W / 2}" cy="${cy3}" rx="${W / 2 - 14}" ry="${W / 2 - 14}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 4"/>`);
+  panel(3, 'Bottom: Drain only', '#e03c3c', [['drain', 'Bottom Drain', 0.5, 0.5, 'none'], ['bottom', 'Bottom on Skirt', 0.5, 0.5 + (W / 2 - 14) / Hh, 'none']]);
+  out.splice(out.findIndex(t => t.startsWith('<rect') && t.includes(`x="${x3}"`)), 1);      // no square around the round bottom
+  out.push(`<text x="${x3 + W / 2}" y="${cy3 - 16}" text-anchor="middle" font-size="12" fill="currentColor"${on.skirt === 'drain' ? ' font-weight="700"' : ''}>Bottom Drain</text>`,
+    `<text x="${x3 + W / 2}" y="${top + Hh / 2 + W / 2 + 18}" text-anchor="middle" font-size="12" fill="currentColor"${on.skirt === 'bottom' ? ' font-weight="700"' : ''}>Bottom on Skirt</text>`);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${4 * PW} ${top + Hh + 30}" width="100%" role="img" aria-label="Vessel Layout">${out.join('')}</svg>`;
 }
 // the Match picture under the Vessel Layout (OakBarn Brewery's picture, 2026-11-30: the parts ticked "=" a vessel with only those places):
 // the Front, and the Back when a part is there, each part ticked a filled circle with its name; a Drain on its skirt under the center;

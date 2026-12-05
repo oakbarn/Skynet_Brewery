@@ -2189,9 +2189,10 @@ focus leaves it goes back to its own size. In the whole Panel and its Help (publ
 Choice of WHERE an IP is Placed must only use the Ones available in the Vessel Layout. Front and Back become Part of the Choice list
 i.e. Front Center Low and not just Center Low"). Every dropdown of where an IP is on a vessel offers only the places of 📐 Vessel Layout
 (the 10 places on the Front, the same 10 on the Back, and Left or Right for a Sight Glass), each named with its side: **Front Low
-Center**, never just Center Low. First done on the Drain's Where on the vessel (Setup Interview and Default settings). *Open:* the
-Drain's **Bottom Drain** and **Bottom on Skirt** are not on the Vessel Layout, and the Build a Vessel dialog's own place lists
-(Outlet, Temperature, Tangential, Sparge, Steam Slayer, Heating Element) still use their own words; both are asked of OakBarn Brewery.
+Center**, never just Center Low. First done on the Drain's Where on the vessel (Setup Interview and Default settings). **The Bottom**
+(OakBarn Brewery, 2026-12-05: "Add Bottom"): the Vessel Layout has a fourth picture, the vessel seen from under it, with **Bottom Drain**
+(through the center of the bottom) and **Bottom on Skirt** (in its skirt); only a Drain goes there. *Open:* the Build a Vessel dialog's
+own place lists (Outlet, Temperature, Tangential, Sparge, Steam Slayer, Heating Element) still use their own words.
 
 ## 3. Names and file names
 
@@ -8155,6 +8156,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 
 ## Change log
 - 2026-12-05: Added Rule 2.79 (OakBarn Brewery: "Any DDLB expand when they have the focus ... Limit DDLB to One Line"): every dropdown is one line and grows to show its longest choice while it has the focus. Help 155.
+- 2026-12-05: Rule 2.80 (OakBarn Brewery: "Add Bottom"): the Vessel Layout gets a Bottom picture with Bottom Drain and Bottom on Skirt, the Drain's two bottom places. Help 248.
 - 2026-12-05: Added Rule 2.80 (OakBarn Brewery: "Any DDLB using a Choice of WHERE an IP is Placed must only use the Ones available in the Vessel Layout"): the Drain's first place is Front Low Center (was Center Low). Help 248.
 - 2026-12-05: Rule 2.75 / Default settings (OakBarn Brewery, his Hot Side Vessel Defaults picture: "This replaces the Entire Hot Vessel Defaults"): each vessel shows the parts Tick Boxes with Where on the vessel under them and 📐 Vessel Layout, as in the Setup Interview, then the Drain Valve and Tangential Valve (each only when its part is ticked). OakBarn Brewery, 2026-12-05: "These are the default only and not a Vessel Device and apply Only to a New Vessel and have no effect on existing. These will be the only defaults for a New Vessel ... There is no default for any Heating on the Vessel Default": nothing else of a vessel shows there (its other saved answers stay saved, set in the Setup Interview); its Probe Type comes from the Temperature Probe default, and a new section **Heating Element Defaults** holds the Heating Method a new Heating Element starts on. Section headings on Default settings are square, slate with White (250) text, never like a button. Help 155.
 - 2026-12-05: Outlet Valve is Drain Valve everywhere (OakBarn Brewery: "Outlet Valve becomes Drain Valve in all cases in Skynet"). A vessel valve dropdown's None is Open IP; Choose (no valve picked) is an Open IP too, and a Drain or Tangential Inlet on Choose or Open IP is red (OakBarn Brewery: "The Red is for either Choose or Open IP"). Help 155, 248.
