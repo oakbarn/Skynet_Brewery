@@ -40,4 +40,7 @@ reach it.
 The API_Name is not the item's Name: the Name (Skynet Rule 3.1) is still what Processes use, and changing the API_Name
 never changes a Process.
 
+A reserved Voice Command name (Done, Override, Stop all processes ...) can't be an API_Name: saving one is refused. See
+[Reserved Voice Commands](251-reserved-voice-commands).
+
 See also [Database and .API](98-database-and-api).

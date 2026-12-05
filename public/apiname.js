@@ -12,12 +12,19 @@ export const cleanApiName = v => typeof v === 'string' ? v.replace(/\s+/g, ' ').
 // How two API_Names are compared: capitals and spaces don't count
 export const apiNameKey = v => cleanApiName(v).toLowerCase();
 
+// Reserved Voice Commands (OakBarn Brewery, 2026-12-05: "Refuse exact reserved names", Rule 6.18, Help 251): the names of the
+// Skynet buttons Home Assistant gets (lib/mqtt.js). An API_Name can't be one of them; a Label that is one is called by its Name.
+export const RESERVED_VOICE = ['Done', 'Acknowledge', 'Override', 'Manual Valve Set', 'Stop all processes', 'Running processes', 'Alarm Off'];
+const RESERVED_KEYS = new Set(RESERVED_VOICE.map(x => x.toLowerCase()));
+export const isReservedVoice = v => RESERVED_KEYS.has(apiNameKey(v));
+
 // A message when the API_Name can't be used on its own, or '' when it is fine (blank is fine)
 export function apiNameProblem(v) {
   const n = cleanApiName(v);
   if (!n) return '';
   if (n.length > API_NAME_MAX) return `API_Name: at most ${API_NAME_MAX} characters`;
   if (BAD.test(n)) return 'API_Name: these characters are not allowed: < > : " / \\ | ? *';
+  if (isReservedVoice(n)) return `API_Name: "${n}" is a Skynet Voice Command, so it can't be used. Pick another name`;
   return '';
 }
 
@@ -26,13 +33,13 @@ export function apiNameProblem(v) {
 // command so in the next PR add Voice Command must be Unique"; Rule 6.18).
 export const apiNameItems = cfg => [...(cfg?.elements ?? []), ...(cfg?.graphics ?? []).filter(g => g?.kind === 'ip' && g.fitting === 'manualValve')];
 // What a Voice Command says for each shared item (name -> words): its API_Name, else its Label, else its Name. A Label used by
-// more than one item (or the same as another item's API_Name) can't tell them apart, so each of those is called by its own Name,
-// which is always Unique (Rule 6.18). items: [{ name, apiName, label }]
+// more than one item (or the same as another item's API_Name, or a reserved Voice Command) can't tell them apart, so each of those
+// is called by its own Name, which is always Unique (Rule 6.18). items: [{ name, apiName, label }]
 export function voiceNames(items) {
   const said = new Map(), count = new Map();
   const first = x => cleanApiName(x.apiName) || cleanApiName(x.label) || x.name;
   for (const x of items ?? []) { const k = apiNameKey(first(x)); count.set(k, (count.get(k) ?? 0) + 1); }
-  for (const x of items ?? []) { const w = first(x); said.set(x.name, cleanApiName(x.apiName) || count.get(apiNameKey(w)) === 1 ? w : x.name); }
+  for (const x of items ?? []) { const w = first(x); said.set(x.name, cleanApiName(x.apiName) || (count.get(apiNameKey(w)) === 1 && !isReservedVoice(w)) ? w : x.name); }
   return said;
 }
 // The other item that already has this API_Name, or null. self is the item being saved (it never clashes with itself).

@@ -14,7 +14,7 @@
  "12-editing-help": "4a8d79f4d1567cee",
  "13-glossary": "f103fbf36ca7c310",
  "14-equipment": "dd1e9cb3cdb53131",
- "15-mqtt-and-voice": "4a5d4ce3fb7c3432",
+ "15-mqtt-and-voice": "e6bfaaa304282e77",
  "16-stepper-motors": "dcf1af1089add89e",
  "17-beer-money": "68a08821a7668a8e",
  "18-updating": "e018f9ae831e0888",
@@ -138,7 +138,7 @@
  "141-tap-water-valve": "678c33690093190e",
  "142-connect-a-qd-hose-from-a-process": "f403e006b3c11b20",
  "143-brucontrol-importer": "be6351ee326f6f33",
- "144-api-name-for-voice-commands": "ac91310133c8c228",
+ "144-api-name-for-voice-commands": "531cfb43754ac2b1",
  "145-make-a-gglobal-in-a-process": "91bb09d2be9855c9",
  "146-valve-tees-and-supply-manifolds": "56258f49e5ec7426",
  "147-hover-help": "74e5630e19a7dab5",
@@ -243,5 +243,6 @@
  "247-fix-before-next-brew-day": "97cf56bbda405ccf",
  "248-setup-interview": "4bfa6a878042f307",
  "249-recipe-interview": "a1587ebdcb315284",
- "250-transfer-profile": "ecb6aef6f7bdc2f2"
+ "250-transfer-profile": "ecb6aef6f7bdc2f2",
+ "251-reserved-voice-commands": "bed19ea4d6be827d"
 }
