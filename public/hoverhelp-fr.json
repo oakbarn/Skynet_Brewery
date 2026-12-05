@@ -1,4 +1,11 @@
 {
+  "Ticked: a new {0} starts with Skynet Control (Skynet turns it on and off from a Port). Unticked: it starts as a Manual control you switch by hand.": "Cochée : un nouveau {0} commence avec Skynet Control (Skynet l’allume et l’éteint depuis un Port). Décochée : il commence comme une commande manuelle que vous actionnez à la main.",
+  "Electronic: a probe Skynet reads. Analog Gauge: a dial you read yourself.": "Electronic : une sonde que Skynet lit. Analog Gauge : un cadran que vous lisez vous-même.",
+  "What a new vessel's Temperature starts as. Electronic: a probe Skynet reads. Analog Gauge: a dial you read yourself.": "Ce par quoi la Temperature d’une nouvelle cuve commence. Electronic : une sonde que Skynet lit. Analog Gauge : un cadran que vous lisez vous-même.",
+  "The valve on the Drain, or Open IP.": "La vanne sur le Drain, ou Open IP.",
+  "The valve on the Drain, or Open IP. A Motorized one is run by Skynet from a Port.": "La vanne sur le Drain, ou Open IP. Une vanne motorisée est commandée par Skynet depuis un Port.",
+  "The manual valve on this opening. Choose or Open IP: no valve, the opening is left open.": "La vanne manuelle sur cette ouverture. Choose ou Open IP : pas de vanne, l’ouverture reste ouverte.",
+  "The Heating Method a new Heating Element starts on. Each element can still have its own.": "La Heating Method avec laquelle une nouvelle Heating Element commence. Chaque résistance peut garder la sienne.",
   "Water and SPG Tabs": "Onglets Water et SPG",
   "Makes the Water Tab (a Fill button for each vessel) and the SPG Tab (each fill rate to view, set and calibrate) in this Schema": "Crée l'onglet Water (un bouton Fill pour chaque cuve) et l'onglet SPG (chaque débit de remplissage à voir, régler et calibrer) dans ce Schema",
   "Water Tab: a Fill button for each vessel (it asks how much, then fills by its SPG) with its Override. SPG Tab: each fill rate (seconds per gallon) as a gGlobal you can view or set by hand, and the SPG Calibrate button. Only what is not there yet is added.": "Onglet Water : un bouton Fill pour chaque cuve (il demande combien, puis remplit selon son SPG) avec son Override. Onglet SPG : chaque débit de remplissage (secondes par gallon) comme un gGlobal à voir ou régler à la main, et le bouton SPG Calibrate. Seul ce qui n'y est pas encore est ajouté.",

@@ -23,7 +23,7 @@ assert.ok(!/cover/i.test(own.replace(/\/\/.*$/gm, '')), 'no Cover on a Heating E
 assert.match(own, /'orient', null, false, false, \{ tip: T\.eOrient, \.\.\.\(noTap \? \{\} : \{ with: tog \}\)/, 'Orientation and Toggle on one line in its Properties');
 assert.match(add, /ELEM_GRAPHIC_FIELDS\(e, after, true\)/, 'no Toggle in the Add box (2026-11-30)');
 assert.match(add, /\['heatMethod', 'Primary Heating Method', 'sel', methodChoices\(\)/, 'its Primary Heating Method in the Add box');
-assert.match(add, /work\.heatMethod = heatMethodKey\(e\.heatMethod\) \|\| 'hysteresis'/, 'Hysteresis to start');
+assert.match(add, /work\.heatMethod = heatMethodKey\(e\.heatMethod\) \|\| heatMethodKey\(S\.config\.brewDefaults\?\.defHeatMethod\) \|\| 'hysteresis'/, 'Heating Element Defaults, else Hysteresis to start (2026-12-05)');
 assert.match(add, /missing === CONFIRM_WHY && wireKey\(work\)/, 'Save asks the Review when only it is left');
 assert.match(own, /dbPop: true/, 'Overlay with Database and .API');
 assert.match(app, /const isDrillDev = e => isPumpDev\(e\) \|\| isMbvDev\(e\)[^\n]* \|\| isElemDev\(e\)[^\n]*;/);

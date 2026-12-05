@@ -1,0 +1,46 @@
+// MIT License Granted
+// Copyright (c) OakBarn Brewery 2026
+// Fritz's corrections of 2026-12-05 (Hot Side Vessel Defaults picture): Rules 2.79 and 2.80, Drain Valve, Open IP, Heating Element Defaults
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = f => fs.readFileSync(path.join(root, f), 'utf8');
+const app = read('public/app.js'), css = read('public/style.css'), si = await import('../public/setupinterview.js'), vp = await import('../public/vesselpot.js');
+
+// Rule 2.79: every dropdown one line, grows on focus, back on blur; loaded on every page with dropdowns
+const grow = read('public/ddlbgrow.js');
+assert.match(grow, /addEventListener\('focusin'/); assert.match(grow, /addEventListener\('focusout'/);
+assert.match(read('public/index.html'), /src="ddlbgrow\.js"/); assert.match(read('public/help.html'), /src="ddlbgrow\.js"/);
+assert.match(css, /select:not\(\[multiple\]\):not\(\[size\]\) \{ white-space: nowrap;/);
+// Rule 2.80: the Drain's places carry their side, as on the Vessel Layout
+assert.equal(si.SKIRT_SPOTS[0][1], 'Front Low Center');
+for (const [s, w] of si.VESSEL_SPOTS) assert.match(w, /^(Front|Back) /, s);
+// Outlet Valve is Drain Valve; None on a vessel valve is Open IP
+assert.ok(!/Outlet Valve/.test(app.replace(/\/\/.*$/gm, '')), 'no Outlet Valve on screen');
+assert.equal(si.VALVE_PLACES[0][1], 'Drain');
+for (const l of [vp.POT_VALVES, si.MANUAL_VALVES, si.SPARGE_VALVES, ...Object.values(si.STEAM_CHOICES)]) assert.deepEqual(l.find(([k]) => k === 'none'), ['none', 'Open IP']);
+// Default settings: square slate section headings (not a button); Hot Side Vessel Defaults only the parts and the two valves
+assert.match(css, /\.defTab \.dlgHead, \.defTab > h3:not\(:first-child\), \.defTab \.defVHead \{ background: var\(--secHead\); color: var\(--on-secHead\); border-radius: 0;/);
+assert.match(app, /const defVesselRows = \(v, n\) => \{ const \{ pp \} = defPre\(n\);\n  return \[\[\[\['Drain', pp \+ 'skirt'\]\], \[\['Drain Valve', v \+ 'OutletValve'\]\], \[\], \[\]\],\n    \[\[\['Tangential Inlet', pp \+ 'tangential'\]\], \[\['Tangential Valve', v \+ 'TangentialValve'\]\], \[\], \[\]\]\]; \};/);
+assert.match(app, /\[\['', 'Choose'\], \.\.\.MANUAL_VALVES\]/);
+assert.match(app, /sel\?\.classList\.toggle\('valveNoneSel', on && \(!sel\.value \|\| sel\.value === 'none'\)\)/, 'red on Choose or Open IP');
+// Heating Element Defaults: the Method a new Heating Element starts on
+assert.match(app, /\['_hed', 'Heating Element Defaults', 'head'\]/);
+assert.match(app, /heatMethodKey\(S\.config\.brewDefaults\?\.defHeatMethod\) \|\| 'hysteresis'/);
+// Rule 2.80 "Add Bottom": the Vessel Layout has the Bottom, with the Drain's two bottom places
+{ const svg = si.vesselLayoutSvg({ skirt: 'drain' }); assert.match(svg, /Bottom: Drain only/); assert.match(svg, />Bottom Drain</); assert.match(svg, />Bottom on Skirt</);
+  assert.deepEqual(si.SKIRT_SPOTS.slice(1, 3).map(([, w]) => w), ['Bottom Drain', 'Bottom on Skirt']); }
+// Temperature Defaults: 2 choices (None gone), Probe Type only for Electronic; 4. Temperature only with the Temperature Probe ticked
+assert.deepEqual(vp.POT_TEMP_PICK.map(([k]) => k), ['electronic', 'analog']);
+assert.match(app, /\['_tp', 'Temperature Defaults', 'head'\],\n    \['defTempKind', 'Temperature', 'sel', POT_TEMP_PICK/);
+assert.match(app, /\['_hasTemp', '4\. Temperature Probe', 'tick', null, true\],\n    \.\.\.\(w\.tempKind !== 'none' \? \[\['tempKind', '4\. Temperature', 'sel', POT_TEMP_PICK, true\]\] : \[\]\)/);
+{ const w = si.interviewPot({ vesselParts: { probe: 'fmlc' }, defTempKind: 'analog', defTempMount: 'direct' }, 'vessel'); assert.equal(w.tempKind, 'analog'); assert.equal(w.tempMount, 'direct'); }
+// Skynet Control Defaults: Heating Elements and each Fermentation Cooling control; the interview's tick starts on them
+assert.deepEqual(si.SKY_DEFAULTS.map(([k]) => k), ['skyElement', 'skyChamber', 'skyPeltier', 'skyGlycolCoil', 'skyGlycolJacket']);
+assert.equal(si.skyDefaultOf('peltier', false), false);
+si.setSkyDefaults({ skyPeltier: true, skyElement: false }); assert.equal(si.skyDefaultOf('peltier', false), true); assert.equal(si.heatSkyOn({}, 'v1', 'element'), false); assert.equal(si.coolSkyOn({}, 'f1', 'peltier'), true);
+assert.equal(si.heatSkyOn({}, 'v1', 'gasburner'), true, 'gas is not in the section'); si.setSkyDefaults({});
+assert.match(app, /\['_skd', 'Skynet Control Defaults', 'head'\]/);
+console.log('correct1205 tests passed');
