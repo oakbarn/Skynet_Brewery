@@ -2179,6 +2179,20 @@ Elevation; `skn_Boil_Temp` is still set, from that standard day. Red only when t
 **✔ Acknowledge** button and the **✕**, and stays until one is pressed (a pop-up with a button keeps its own time, Rule 2.74), so
 it can be read across the brewery. ✕ before a click closes the button without asking. Each screen has its own button. Help 238.
 
+2.79 **Every dropdown is one line and grows when it has the focus** (OakBarn Brewery, 2026-12-05, typos fixed: "Any DDLB expand when
+they have the focus to a larger size that can display the entire choice inside a one line DDLB. Return to a smaller size when focus is
+lost. Limit DDLB to One Line"). A dropdown (DDLB) never wraps to a second line. Clicked or tabbed into, it grows wide enough to show its
+longest choice on one line, drawn over what is beside it (nothing on the page moves), never past the right edge of the window; when the
+focus leaves it goes back to its own size. In the whole Panel and its Help (public/ddlbgrow.js). Help 155.
+
+2.80 **A place on a vessel is picked only from the Vessel Layout's places** (OakBarn Brewery, 2026-12-05, typos fixed: "Any DDLB using a
+Choice of WHERE an IP is Placed must only use the Ones available in the Vessel Layout. Front and Back become Part of the Choice list
+i.e. Front Center Low and not just Center Low"). Every dropdown of where an IP is on a vessel offers only the places of 📐 Vessel Layout
+(the 10 places on the Front, the same 10 on the Back, and Left or Right for a Sight Glass), each named with its side: **Front Low
+Center**, never just Center Low. First done on the Drain's Where on the vessel (Setup Interview and Default settings). *Open:* the
+Drain's **Bottom Drain** and **Bottom on Skirt** are not on the Vessel Layout, and the Build a Vessel dialog's own place lists
+(Outlet, Temperature, Tangential, Sparge, Steam Slayer, Heating Element) still use their own words; both are asked of OakBarn Brewery.
+
 ## 3. Names and file names
 
 3.1 **Device names** follow `InterfaceID_Port_GeneralType@DeviceTypeID_Label_TabID`, **one underscore between the parts** (Fritz, 2026-11-05:
@@ -8140,6 +8154,10 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    (the green circle).
 
 ## Change log
+- 2026-12-05: Added Rule 2.79 (OakBarn Brewery: "Any DDLB expand when they have the focus ... Limit DDLB to One Line"): every dropdown is one line and grows to show its longest choice while it has the focus. Help 155.
+- 2026-12-05: Added Rule 2.80 (OakBarn Brewery: "Any DDLB using a Choice of WHERE an IP is Placed must only use the Ones available in the Vessel Layout"): the Drain's first place is Front Low Center (was Center Low). Help 248.
+- 2026-12-05: Rule 2.75 / Default settings (OakBarn Brewery, his Hot Side Vessel Defaults picture: "This replaces the Entire Hot Vessel Defaults"): each vessel shows the parts Tick Boxes with Where on the vessel under them and 📐 Vessel Layout, as in the Setup Interview, then the Drain Valve and Tangential Valve (each only when its part is ticked). OakBarn Brewery, 2026-12-05: "These are the default only and not a Vessel Device and apply Only to a New Vessel and have no effect on existing. These will be the only defaults for a New Vessel ... There is no default for any Heating on the Vessel Default": nothing else of a vessel shows there (its other saved answers stay saved, set in the Setup Interview); its Probe Type comes from the Temperature Probe default, and a new section **Heating Element Defaults** holds the Heating Method a new Heating Element starts on. Section headings on Default settings are square, slate with White (250) text, never like a button. Help 155.
+- 2026-12-05: Outlet Valve is Drain Valve everywhere (OakBarn Brewery: "Outlet Valve becomes Drain Valve in all cases in Skynet"). A vessel valve dropdown's None is Open IP; Choose (no valve picked) is an Open IP too, and a Drain or Tangential Inlet on Choose or Open IP is red (OakBarn Brewery: "The Red is for either Choose or Open IP"). Help 155, 248.
 - 2026-12-04: Rule 9.12 note (OakBarn Brewery: "Keep the pictures for now and 3 sounds is fine but strip everything else"): only the three fallback sounds stay in media/sounds, so every Setup and zip carries only those; the other 23 sounds are parked in the private Sounds Sandbox; the 3 Vessel and Brewzilla 3 sample warning Alarms use alarm_beep.wav. Both programs: the BruControl Import page's two songs are silent until they come back; nothing else changes there. (thread "Shrink Setup exe by removing sounds")
 
 - 2026-12-02: Rule 2.75 changed: the Setup Interview opens by itself each time an Admin opens Skynet until it is complete (✔ Finish), not only on a new installation. Help 248.

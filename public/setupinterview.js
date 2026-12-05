@@ -218,7 +218,8 @@ export const SIGHT_SPOTS = [['left', 'Left'], ['right', 'Right']];
 // Back Low Center, Back Low Right, Back Low Left"; "No other choices for the drain")
 // Bottom Drain (no skirt) then Bottom on Skirt just below it (OakBarn Brewery, 2026-12-02: "On Outlet change Bottom on Skirt to Bottom Drain and
 // just Below Bottom on Skirt")
-export const SKIRT_SPOTS = [['flc', 'Center Low'], ['drain', 'Bottom Drain'], ['bottom', 'Bottom on Skirt'], ...['fmlc', 'flr', 'fll', 'blc', 'blr', 'bll'].map(k => VESSEL_SPOTS.find(([x]) => x === k))];
+// with Front in its name, as on the Vessel Layout (OakBarn Brewery, 2026-12-05, Rule 2.80: "Front and Back become Part of the Choice list")
+export const SKIRT_SPOTS = [['flc', 'Front Low Center'], ['drain', 'Bottom Drain'], ['bottom', 'Bottom on Skirt'], ...['fmlc', 'flr', 'fll', 'blc', 'blr', 'bll'].map(k => VESSEL_SPOTS.find(([x]) => x === k))];
 // the places in the element's drop down (OakBarn Brewery, 2026-12-01, his 4.2 picture): Mid Low and Middle at the top as the most likely,
 // then Low, and the High places in their own section at the bottom. [section, [key, words] ...]
 export const ELEMENT_SPOT_GROUPS = [['Mid Low and Middle', ['mll', 'mlc', 'mlr', 'ml', 'mr']], ['Low', ['ll', 'lc', 'lr']], ['High', ['hl', 'hr']]]
@@ -883,8 +884,9 @@ export const PLAN_VALVES_PAGE = [
 // (OakBarn Brewery, 2026-12-03: "Elbow with ...": the Elbow on the IP, the valve after it, up and down)
 export const MANUAL_VALVES = [['bfly', 'Manual Butterfly'], ['bflyElbow', 'Manual Butterfly with Elbow'], ['elbowBfly', 'Elbow with Manual Butterfly'], ['mball', 'Manual Ball Valve'], ['mballElbow', 'Manual Ball Valve with Elbow'],
   ['elbowMball', 'Elbow with Manual Ball Valve'],
-  // (OakBarn Brewery, 2026-11-29: "Also add None"): no valve there, the opening left open (a Motorized Valve is added on the Build Tab)
-  ['none', 'None']];
+  // (OakBarn Brewery, 2026-11-29: "Also add None"): no valve there, the opening left open (a Motorized Valve is added on the Build Tab);
+  // called Open IP (OakBarn Brewery, 2026-12-05: "None becomes Open IP")
+  ['none', 'Open IP']];
 // what runs the Brain (the Setup Interview's Your Brain page)
 // his words on the Your Brain page (OakBarn Brewery, 2026-11-30, his 5.17 picture; typos corrected)
 export const BRAIN_PAGE = [
@@ -913,7 +915,7 @@ export const BRAIN_KINDS = [['computer', 'Computer'], ['pi', 'Raspberry Pi']];
 export const VALVE_CONNS = [['qd', 'Hose with Quick Disconnects'], ['hose', 'Hose Connected to Manifold'], ['pipe', 'Pipe Connected to Manifold'], ['open', 'Leave as Open IP']];
 export const valveConnOf = (bd, id) => { const c = bd?.[id + 'Conn']; return VALVE_CONNS.some(([k]) => k === c) ? c : ''; };
 // a vessel's openings that can have one: [key in the answers, words, the pot's field]
-export const VALVE_OPENINGS = [['Outlet', 'Outlet', 'outlet'], ['Tangential', 'Tangential Inlet', 'tangential']];
+export const VALVE_OPENINGS = [['Outlet', 'Drain', 'outlet'], ['Tangential', 'Tangential Inlet', 'tangential']];
 // the vessel's short name in the questions: its use, as on the Build Tab (BK, HLT, MLT), else Vessel n
 const valveWho = (a, v) => { const u = useWords(a, v);
   return v === 'vessel' ? 'Your vessel' : `Vessel ${v.slice(1)}${u ? ` (${u})` : ''}`; };
@@ -922,17 +924,17 @@ const valveWho = (a, v) => { const u = useWords(a, v);
 // Outlet, Tangential Inlet, Sparge Return and Steam Slayer, a valve drop down and its Connection to Manifold. [key in the answers, words,
 // the pot's field (where it is), the pot's valve field, the valves]. A row's answers: <v><key>Valve and <v><key>ValveConn; '' is as on the
 // vessel's box (a Motorized one, set there). The Steam Slayer's valve (on its cold water) is kept, not built yet
-export const SPARGE_VALVES = [['mball', 'Manual Ball Valve'], ['elbowMball', 'Elbow with Manual Ball Valve'], ['none', 'None']];
+export const SPARGE_VALVES = [['mball', 'Manual Ball Valve'], ['elbowMball', 'Elbow with Manual Ball Valve'], ['none', 'Open IP']];
 // the Steam Slayer row's choices by its IP size (OakBarn Brewery, 2026-12-04, his Steam Slayer picture: "if IP = 2.0 TC" / "if IP = 1.5 TC";
 // "None is Ok on a High IP"); its first is the vessel's own Steam Slayer
 export const STEAM_CHOICES = { '2.0': [['rSlayer', 'Reducer with Steam Slayer'], ['reducer', 'Reducer'], ['rElbowMball', 'Reducer with Elbow with Manual Ball Valve'],
-  ['rElbowMotor', 'Reducer with Elbow and Motorized Ball Valve'], ['none', 'None']],
-  '1.5': [['slayer', 'Steam Slayer'], ['elbowMball', 'Elbow with Manual Ball Valve'], ['elbowMotor', 'Elbow and Motorized Ball Valve'], ['none', 'None']] };
+  ['rElbowMotor', 'Reducer with Elbow and Motorized Ball Valve'], ['none', 'Open IP']],
+  '1.5': [['slayer', 'Steam Slayer'], ['elbowMball', 'Elbow with Manual Ball Valve'], ['elbowMotor', 'Elbow and Motorized Ball Valve'], ['none', 'Open IP']] };
 export const steamChoicesOf = w => STEAM_CHOICES[w?.steamIp === '1.5' ? '1.5' : '2.0'];
 // what is on the Steam Slayer's IP: the Steam row's answer when it fits the IP size, else the Steam Slayer (with its Reducer on a 2.0 TC IP,
 // or as the vessel's box Reducer says on an older answer)
 export const steamFitOf = (w, x) => { const l = steamChoicesOf(w); return l.some(([k]) => k === x) ? x : l[0][0]; };
-export const VALVE_PLACES = [['Outlet', 'Outlet', 'outlet', 'outletValve', MANUAL_VALVES], ['Tangential', 'Tangential Inlet', 'tangential', 'tangentialValve', MANUAL_VALVES],
+export const VALVE_PLACES = [['Outlet', 'Drain', 'outlet', 'outletValve', MANUAL_VALVES], ['Tangential', 'Tangential Inlet', 'tangential', 'tangentialValve', MANUAL_VALVES],
   ['Sparge', 'Sparge Return', 'sparge', 'spargeShut', SPARGE_VALVES], ['Steam', 'Steam Slayer', 'steam', null, MANUAL_VALVES]];
 // a vessel's rows: on (the vessel has it; not: ⛔), its answer ids, and the valve it starts on
 export function valveRowsOf(a, v, defaults = null) {
@@ -950,7 +952,7 @@ export const valvesConnMissing = (a, v) => valveRowsOf(a, v).some(r => r.on && r
 // the rows set to None: the red warning (his words)
 // a Sparge Return or Steam Slayer is a High IP: None is fine there, no warning (OakBarn Brewery, 2026-12-04: "None is Ok on a High IP")
 export const valvesNone = (a, v) => valveRowsOf(a, v).filter(r => r.on && rowValveOf(a, r) === 'none' && !['Sparge', 'Steam'].includes(r.key));
-export const VALVE_NONE_WARN = words => `None means an open ${words} letting the liquid fall to the brewery floor.`;
+export const VALVE_NONE_WARN = words => `Open IP means an open ${words} letting the liquid fall to the brewery floor.`;
 // the vessel's box page: the same red warning, only for an Outlet or a Tangential Inlet on the vessel with its valve None; a Sparge Return
 // can be open and a Steam Slayer gets its own fittings (OakBarn Brewery, 2026-12-03, his 4.19 picture: "the Outlet is on the vessel, it
 // needs something other than None, For the Outlet Valve, The same with a Tangential Inlet, warning if none. The steam slayer get a steam

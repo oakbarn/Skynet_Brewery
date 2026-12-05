@@ -2335,3 +2335,23 @@ button.ivProbeSet { background: #c62828; color: #fafafa; border-color: #8e0000; 
 button.ivProbeSet:hover { background: #e53935; }
 span.ivProbeRow { display: flex; gap: 6px; align-items: center; }
 span.ivProbeRow > select { flex: 1; min-width: 0; }
+/* Rule 2.79 (OakBarn Brewery, 2026-12-05: "Limit DDLB to One Line"): every dropdown is one line; with the focus it grows to show its
+   longest choice (public/ddlbgrow.js) and goes back to its size when the focus leaves */
+select:not([multiple]):not([size]) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+select.ddlbGrown { box-shadow: 0 2px 10px rgba(0, 0, 0, .45); }
+/* Default settings section headings (OakBarn Brewery, 2026-12-05: "The section dividers in the Default settings all get square ends and a
+   different color with contrasting text ... THEY MUST NOT RESEMBLE A BUTTON"): square, full width, slate with White (250) text, never the
+   blue of a button */
+:root { --secHead: #4b5866; --on-secHead: #fafafa; }
+.defTab .dlgHead, .defTab > h3:not(:first-child), .defTab .defVHead { background: var(--secHead); color: var(--on-secHead); border-radius: 0; box-shadow: none;
+  border: 0; border-left: 6px solid var(--on-secHead); cursor: default; user-select: none; }
+.defTab .dlgHead .hh, .defTab .dlgHead a { color: var(--on-secHead); }
+/* Hot Side Vessel Defaults (OakBarn Brewery, 2026-12-05, his picture): the parts Tick Boxes as in the Setup Interview, each with its Where on
+   the vessel under it, 📐 Vessel Layout under them; a part's own row is gone (its drop down kept out of sight for Save) */
+.defTab .defVParts .setupMulti { display: grid; grid-template-columns: repeat(6, 11em); gap: 0 14px; align-items: start; margin: 6px 0 8px 6px; }
+.defTab .defVParts .setupTick { max-width: none; }
+.defTab .defVParts .setupWhere select { min-width: 0; width: 100%; }
+.defTab .defVParts .setupMultiTick > span:first-child { min-height: 2.5em; }
+.defTab .defVLayoutBtn { margin: 4px 0 10px 6px; }
+.defTab .defVRow.defVGone { display: none !important; }
+.defTab .defVRow.defVPartOff { display: none; }

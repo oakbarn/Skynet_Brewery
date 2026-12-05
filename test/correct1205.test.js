@@ -1,0 +1,32 @@
+// MIT License Granted
+// Copyright (c) OakBarn Brewery 2026
+// Fritz's corrections of 2026-12-05 (Hot Side Vessel Defaults picture): Rules 2.79 and 2.80, Drain Valve, Open IP, Heating Element Defaults
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = f => fs.readFileSync(path.join(root, f), 'utf8');
+const app = read('public/app.js'), css = read('public/style.css'), si = await import('../public/setupinterview.js'), vp = await import('../public/vesselpot.js');
+
+// Rule 2.79: every dropdown one line, grows on focus, back on blur; loaded on every page with dropdowns
+const grow = read('public/ddlbgrow.js');
+assert.match(grow, /addEventListener\('focusin'/); assert.match(grow, /addEventListener\('focusout'/);
+assert.match(read('public/index.html'), /src="ddlbgrow\.js"/); assert.match(read('public/help.html'), /src="ddlbgrow\.js"/);
+assert.match(css, /select:not\(\[multiple\]\):not\(\[size\]\) \{ white-space: nowrap;/);
+// Rule 2.80: the Drain's places carry their side, as on the Vessel Layout
+assert.equal(si.SKIRT_SPOTS[0][1], 'Front Low Center');
+for (const [s, w] of si.VESSEL_SPOTS) assert.match(w, /^(Front|Back) /, s);
+// Outlet Valve is Drain Valve; None on a vessel valve is Open IP
+assert.ok(!/Outlet Valve/.test(app.replace(/\/\/.*$/gm, '')), 'no Outlet Valve on screen');
+assert.equal(si.VALVE_PLACES[0][1], 'Drain');
+for (const l of [vp.POT_VALVES, si.MANUAL_VALVES, si.SPARGE_VALVES, ...Object.values(si.STEAM_CHOICES)]) assert.deepEqual(l.find(([k]) => k === 'none'), ['none', 'Open IP']);
+// Default settings: square slate section headings (not a button); Hot Side Vessel Defaults only the parts and the two valves
+assert.match(css, /\.defTab \.dlgHead, \.defTab > h3:not\(:first-child\), \.defTab \.defVHead \{ background: var\(--secHead\); color: var\(--on-secHead\); border-radius: 0;/);
+assert.match(app, /const defVesselRows = \(v, n\) => \{ const \{ pp \} = defPre\(n\);\n  return \[\[\[\['Drain', pp \+ 'skirt'\]\], \[\['Drain Valve', v \+ 'OutletValve'\]\], \[\], \[\]\],\n    \[\[\['Tangential Inlet', pp \+ 'tangential'\]\], \[\['Tangential Valve', v \+ 'TangentialValve'\]\], \[\], \[\]\]\]; \};/);
+assert.match(app, /\[\['', 'Choose'\], \.\.\.MANUAL_VALVES\]/);
+assert.match(app, /sel\?\.classList\.toggle\('valveNoneSel', on && \(!sel\.value \|\| sel\.value === 'none'\)\)/, 'red on Choose or Open IP');
+// Heating Element Defaults: the Method a new Heating Element starts on
+assert.match(app, /\['_hed', 'Heating Element Defaults', 'head'\]/);
+assert.match(app, /heatMethodKey\(S\.config\.brewDefaults\?\.defHeatMethod\) \|\| 'hysteresis'/);
+console.log('correct1205 tests passed');

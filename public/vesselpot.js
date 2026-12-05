@@ -31,7 +31,8 @@ export const POT_VALVES = [['mballElbow', 'Manual Ball Valve with Elbow'], ['mot
   ['elbowMball', 'Elbow with Manual Ball Valve'], ['elbowMotor', 'Elbow with Motorized Ball Valve'], ['elbowBfly', 'Elbow with Manual Butterfly Valve'], ['elbowMbfly', 'Elbow with Motorized Butterfly Valve'],
   ['mball', 'Manual Ball Valve'], ['motor', 'Motorized Ball Valve'], ['bfly', 'Manual Butterfly Valve'], ['mbfly', 'Motorized Butterfly Valve'], ['endcap', 'End Cap (closed)'],
   // no valve, the opening left open (OakBarn Brewery, 2026-11-29, the Setup Interview's Manual Valves: "Also add None")
-  ['none', 'None']];      // KISS (OakBarn Brewery, 2026-11-30): no words in ( ) on a dropdown; they are in the hover help
+  // None is Open IP (OakBarn Brewery, 2026-12-05, his Tangential Valve picture: "None becomes Open IP")
+  ['none', 'Open IP']];      // KISS (OakBarn Brewery, 2026-11-30): no words in ( ) on a dropdown; they are in the hover help
 // an Additional IP: open, or closed with an End Cap
 export const POT_IP_END = [['open', 'Open'], ['cap', 'End Cap (closed)']];
 // a Mash Tun's False Bottom (2026-11-27 8:32 PM): its Height above the Bottom. The Outlet is below it, so the Outlet keeps its usual height
