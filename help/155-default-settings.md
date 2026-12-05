@@ -9,8 +9,7 @@ These settings belong to the **panel**, so they are the same in every Schema. **
 else can look.
 
 **The sections, in order** (Skynet Rule 2.42): **Mandatory** (Units, Brewer Type), **Your Brewery** (Brewery Name, Airport, Elevation,
-**Piped Manifold**), **Pipes, Hoses and Sizes** with its two sub-sections Pipes, Hoses and Sizes and IP Types (shown only when Piped
-Manifold is On; hidden, they keep their saved values), **New Build** (sub-section New Devices and Widgets), **Hot Side Vessel Defaults**,
+**Piped Manifold**), **Size Defaults** with its two sub-sections Sizes and IP Types (always shown), **New Build** (sub-section New Devices and Widgets), **Hot Side Vessel Defaults**,
 **New User Recipes** (with Yeast Starter usually), then the rest. The parts below explain each setting.
 
 ## Units and your brewery
@@ -29,6 +28,15 @@ The **Typed air pressure** is not here: it is not a default. It is the air press
 How to find your airport's code and your Elevation: [Boil temperature from the air pressure](238-boil-temperature).
 
 ## Pipes, hoses and sizes
+
+### Size Defaults
+
+The sizes a new part starts with, each with its own **IP Type** (Tri-Clamp, NPT, BSP or Quick Disconnect). Each part can still be changed when it is placed.
+
+- **IP Openings**: the size and IP Type of a new opening on a vessel (an Additional IP starts on it).
+- **Pipes** and **Hoses**: explained below.
+- **Fittings: Elbows, Tees ...**: the size and IP Type a new Elbow, Tee or other fitting starts with.
+- **Internal Electric Element**: the size and IP Type of the opening a new heating element goes into (most are 2" Tri-Clamp, some 1.5" or 1" NPT).
 
 ### Default Pipe Size
 

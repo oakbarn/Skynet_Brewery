@@ -43,4 +43,8 @@ assert.equal(si.skyDefaultOf('peltier', false), false);
 si.setSkyDefaults({ skyPeltier: true, skyElement: false }); assert.equal(si.skyDefaultOf('peltier', false), true); assert.equal(si.heatSkyOn({}, 'v1', 'element'), false); assert.equal(si.coolSkyOn({}, 'f1', 'peltier'), true);
 assert.equal(si.heatSkyOn({}, 'v1', 'gasburner'), true, 'gas is not in the section'); si.setSkyDefaults({});
 assert.match(app, /\['_skd', 'Skynet Control Defaults', 'head'\]/);
+// Size Defaults (2026-12-05): IP Openings, Hoses, Pipes, Fittings, Internal Electric Element, each with its IP Type, always shown
+{ const i = ['defOpenSize', 'defHoseSize', 'defPipeSize', 'defFitSize', 'defElemSize'].map(k => app.indexOf(`['${k}', `)); assert.ok(i.every((x, n) => x > 0 && (!n || x > i[n - 1])), 'Size Defaults rows in order');
+  assert.match(app, /\['_ps', 'Size Defaults', 'head'\]/); assert.doesNotMatch(app, /'Pipes, Hoses and Sizes'/);
+  for (const k of ['defOpenIp', 'defFitIp', 'defElemIp']) assert.match(app, new RegExp(`with: \\['${k}', 'IP Type'`)); }
 console.log('correct1205 tests passed');
