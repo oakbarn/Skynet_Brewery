@@ -416,7 +416,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
     assert.equal((one.match(/<circle/g) || []).length, 2); assert.match(one, />Drain</); assert.match(one, />Temperature Probe</); assert.ok(!/>Back</.test(one));
     const two = m.vesselMatchSvg({ skirt: 'bottom', element: 'bmlr', sight: 'right' });
     assert.match(two, />Back</); assert.match(two, /<title>Sight Glass<\/title>/); assert.equal((two.match(/<circle/g) || []).length, 2);
-    assert.ok(!/#fff\b|white/i.test(one + two), 'no pure white (Rule 2.7)'); } assert.equal((svg.match(/<circle/g) || []).length, 24);
+    assert.ok(!/#fff\b|white/i.test(one + two), 'no pure white (Rule 2.7)'); } assert.equal((svg.match(/<circle/g) || []).length, 26);      // + the Bottom's two (2026-12-05)
   assert.ok(!/#fff\b|white/i.test(svg), 'no pure white (Rule 2.7)');
   const parts = SETUP_QUESTIONS.find(q => q.id === 'v1Parts');
   assert.equal(parts.kind, 'multi');
@@ -553,11 +553,11 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
     const vids = shownQuestions(va, ctx()).map(q => q.id);
     assert.deepEqual(vids.slice(vids.indexOf('planValves') + 1, vids.indexOf('brainKind')), ['v1Valves', 'v2Valves'], 'one page a vessel (2026-12-03)');
     assert.ok(!shownQuestions({ ...va, automation: 'wired' }, ctx()).some(q => /^v\dValves$/.test(q.id)), 'only on the Plan');
-    assert.deepEqual(m.valveRowsOf(va, 'v1').map(r => [r.words, r.on]), [['Outlet', true], ['Tangential Inlet', true], ['Sparge Return', false], ['Steam Slayer', false]], 'not on the vessel: ⛔');
+    assert.deepEqual(m.valveRowsOf(va, 'v1').map(r => [r.words, r.on]), [['Drain', true], ['Tangential Inlet', true], ['Sparge Return', false], ['Steam Slayer', false]], 'not on the vessel: ⛔');
     assert.ok(m.valvesConnMissing({ ...va, v1OutletValve: 'bfly' }, 'v1'), 'Next waits for the Connection');
     assert.ok(!m.valvesConnMissing({ ...va, v1OutletValve: 'bfly', v1OutletValveConn: 'pipe', v1TangentialValve: 'none' }, 'v1'));
-    assert.deepEqual(m.valvesNone({ ...va, v1OutletValve: 'none', v1TangentialValve: 'mball' }, 'v1').map(r => r.words), ['Outlet']);
-    assert.equal(m.VALVE_NONE_WARN('Outlet'), 'None means an open Outlet letting the liquid fall to the brewery floor.');
+    assert.deepEqual(m.valvesNone({ ...va, v1OutletValve: 'none', v1TangentialValve: 'mball' }, 'v1').map(r => r.words), ['Drain']);
+    assert.equal(m.VALVE_NONE_WARN('Drain'), 'Open IP means an open Drain letting the liquid fall to the brewery floor.');
     let w = m.interviewPot({ ...va, v1OutletValve: 'bfly', v1OutletValveConn: 'qd', v1TangentialValve: 'none', v1TangentialValveConn: 'qd' }, 'v1');
     assert.equal(w.outletValve, 'bfly'); assert.ok(w.outletQd); assert.equal(w.tangentialValve, 'none'); assert.ok(!w.tangentialQd, 'None: no valve, no QD');
     assert.equal(m.interviewPot({ ...va, v1OutletValve: '', v1Box: { outletValve: 'motor' } }, 'v1').outletValve, 'motor', "'': as on the vessel's box");
@@ -1257,8 +1257,8 @@ console.log('setup interview: size boxes and Click to proceed ok');
   console.log('Manual Valves page: clone + picture ok'); }
 // the vessel's box page warns about an Outlet or Tangential Inlet left with no valve, never a Sparge Return or Steam Slayer (OakBarn Brewery, 2026-12-03, his 4.19 picture)
 { const m = await import('../public/setupinterview.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.deepEqual(m.boxValvesNone({ outlet: 'low', outletValve: 'none', tangential: 'fll', tangentialValve: 'mballElbow', sparge: 'fhl', spargeShut: 'none', steam: 'fhr' }), ['Outlet']);
-  assert.deepEqual(m.boxValvesNone({ outlet: 'low', outletValve: 'none', tangential: 'fll', tangentialValve: 'none' }), ['Outlet', 'Tangential Inlet']);
+  assert.deepEqual(m.boxValvesNone({ outlet: 'low', outletValve: 'none', tangential: 'fll', tangentialValve: 'mballElbow', sparge: 'fhl', spargeShut: 'none', steam: 'fhr' }), ['Drain']);
+  assert.deepEqual(m.boxValvesNone({ outlet: 'low', outletValve: 'none', tangential: 'fll', tangentialValve: 'none' }), ['Drain', 'Tangential Inlet']);
   assert.deepEqual(m.boxValvesNone({ outlet: 'none', outletValve: 'none', tangential: 'none', tangentialValve: 'none' }), [], 'no Outlet on the vessel: nothing to warn');
   assert.match(src, /noneWarn = \(\) => \{ const l = boxValvesNone\(work\); nw\.textContent = l\.length \? VALVE_NONE_WARN\(l\.join\(' and '\)\)/, 'the same red warning, one only');
   console.log('setup interview: vessel box valve None warning ok'); }
@@ -1319,7 +1319,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   console.log('setup interview: Manual Valves rows by name ok'); }
 // 6.14: short names in two groups, the None warning by the heading, the liquid pouring out, the Sample Manifold area under the vessel (OakBarn Brewery, 2026-12-03, his 6.14 picture)
 { const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.match(src, /h\('b', \{ title: r\.words \}, r\.key\)/);
+  assert.match(src, /h\('b', \{ title: r\.words \}, r\.key === 'Outlet' \? 'Drain' : r\.key\)/);      // the Outlet row is Drain (2026-12-05)
   assert.match(src, /body\.querySelector\('\.setupHead2'\)\?\.after\(h\('div', \{ class: 'valveNoneWarn valveNoneTop'/);
   assert.match(src, /if \(v === 'none' && field !== 'steam' && field !== 'sparge'\) \{/, 'None: the liquid pours out (never from a Sparge Return or Steam Slayer)');
   console.log('setup interview: 6.14 Manual Valves look ok'); }
@@ -1350,8 +1350,8 @@ console.log('setup interview: size boxes and Click to proceed ok');
   console.log('glossary: Manifold Symbols ok'); }
 // the Steam Slayer row by its IP size (OakBarn Brewery, 2026-12-04, his Steam Slayer picture; "None is Ok on a High IP")
 { const m = await import('../public/setupinterview.js'), vp = await import('../public/vesselpot.js');
-  assert.deepEqual(m.STEAM_CHOICES['2.0'].map(c => c[1]), ['Reducer with Steam Slayer', 'Reducer', 'Reducer with Elbow with Manual Ball Valve', 'Reducer with Elbow and Motorized Ball Valve', 'None']);
-  assert.deepEqual(m.STEAM_CHOICES['1.5'].map(c => c[1]), ['Steam Slayer', 'Elbow with Manual Ball Valve', 'Elbow and Motorized Ball Valve', 'None']);
+  assert.deepEqual(m.STEAM_CHOICES['2.0'].map(c => c[1]), ['Reducer with Steam Slayer', 'Reducer', 'Reducer with Elbow with Manual Ball Valve', 'Reducer with Elbow and Motorized Ball Valve', 'Open IP']);
+  assert.deepEqual(m.STEAM_CHOICES['1.5'].map(c => c[1]), ['Steam Slayer', 'Elbow with Manual Ball Valve', 'Elbow and Motorized Ball Valve', 'Open IP']);
   const a = { automation: 'newiot', vesselCount: '2', v1Heat: 'gasburner', v1Use: 'bk', v1Parts: { steamSlayer: 'fhr' }, v2Heat: 'gasburner', v2Use: 'hlt' };
   let r = m.valveRowsOf(a, 'v1').find(x => x.key === 'Steam'); assert.ok(r.on); assert.equal(m.rowValveOf(a, r), 'rSlayer', 'a 2.0 TC IP to start: the Steam Slayer on its Reducer');
   assert.equal(m.interviewPot(a, 'v1').steamReducer, 'reducer');
