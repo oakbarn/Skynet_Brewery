@@ -461,7 +461,7 @@ function itemsHtml(r) {
       Tick an item's box to copy its Display Name into its Label box, then change it if you like. The <b>Skynet Name</b> column
       is made with your Label and changes as you type.</p>
       <p><b>Why there is no "tick them all" box:</b> each item must be looked at on its own. A BruControl name is often a code only its
-      builder knows, like <code>M_6_B_1</code>, while the Label should say what it is in your brewery, like <i>HLT</i> or <i>HLT Outlet Valve</i>.
+      builder knows, like <code>M_6_B_1</code>, while the Label should say what it is in your brewery, like <i>HLT</i> or <i>HLT Drain Valve</i>.
       Copying every Display Name at once would carry those codes into every Skynet name.</p>
       <ul>
         <li>A Label can have <b>spaces</b>. In the suggested Skynet name a space becomes <code>~</code>, so <i>Mash Tun</i> is <code>Mash~Tun</code>.</li>
