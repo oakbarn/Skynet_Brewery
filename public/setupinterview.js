@@ -551,7 +551,7 @@ export function interviewPot(a, v, box = true, taken = null) {
     heat: electric || (p.element2 && !gas) ? 'element' : gas ? 'gas' : 'none', heater: (p.element || (!electric && p.element2)) && acrossOf(p.element || p.element2) < 0.5 ? 'backLeft' : 'backRight',
     // no Manual Valve assumed on the Outlet or Tangential Inlet (OakBarn Brewery, 2026-11-30: "Do not assume a manual valve on an outlet.
     // We will ask later"): the openings are left open until the Manual Valve pages
-    ...(simple ? { outletValve: simple.endsWith('Elbow') ? 'mballElbow' : 'mball', tangentialValve: 'none', simplePot: simple } : { outletValve: 'none', tangentialValve: 'none' }) });
+    ...(simple ? { outletValve: simple.endsWith('Elbow') ? 'mballElbow' : 'mball', tangentialValve: 'none', simplePot: simple } : { outletValve: '', tangentialValve: '' }) });      // Choose: nothing picked yet (OakBarn Brewery, 2026-12-05: "Why is this not Choose?")
   // what was changed on the vessel's box (its Height, Diameter and Label are its Size and Label answers); the Manual Valve pages after
   // it still set the valves
   if (w.tempKind === 'electronic' && !w.probeType && a?.defProbeType) w.probeType = a.defProbeType;      // Default settings' Probe Type (2026-12-02)
@@ -969,14 +969,14 @@ export const rowValveOf = (a, r) => { const x = a?.[r.id]; return x && (r.key !=
 export const valvesConnMissing = (a, v) => valveRowsOf(a, v).some(r => r.on && rowValveOf(a, r) && rowValveOf(a, r) !== 'none' && !VALVE_CONNS.some(([k]) => k === a[r.conn]));
 // the rows set to None: the red warning (his words)
 // a Sparge Return or Steam Slayer is a High IP: None is fine there, no warning (OakBarn Brewery, 2026-12-04: "None is Ok on a High IP")
-export const valvesNone = (a, v) => valveRowsOf(a, v).filter(r => r.on && rowValveOf(a, r) === 'none' && !['Sparge', 'Steam'].includes(r.key));
+export const valvesNone = (a, v) => valveRowsOf(a, v).filter(r => r.on && (rowValveOf(a, r) || 'none') === 'none' && !['Sparge', 'Steam'].includes(r.key));
 export const VALVE_NONE_WARN = words => `Open IP means an open ${words} letting the liquid fall to the brewery floor.`;
 // the vessel's box page: the same red warning, only for an Outlet or a Tangential Inlet on the vessel with its valve None; a Sparge Return
 // can be open and a Steam Slayer gets its own fittings (OakBarn Brewery, 2026-12-03, his 4.19 picture: "the Outlet is on the vessel, it
 // needs something other than None, For the Outlet Valve, The same with a Tangential Inlet, warning if none. The steam slayer get a steam
 // slayer and a Sparge Return can be open")
 export const BOX_NONE_PLACES = ['Outlet', 'Tangential'];
-export const boxValvesNone = w => VALVE_PLACES.filter(([k, , field, vf]) => BOX_NONE_PLACES.includes(k) && w?.[field] && w[field] !== 'none' && w[vf] === 'none').map(([, words]) => words);
+export const boxValvesNone = w => VALVE_PLACES.filter(([k, , field, vf]) => BOX_NONE_PLACES.includes(k) && w?.[field] && w[field] !== 'none' && (!w[vf] || w[vf] === 'none')).map(([, words]) => words);      // Choose is an Open IP too (Rule 2.80 picture)
 export const VALVE_PAGES = ['vessel', ...VESSEL_NUMS.map(n => `v${n}`)].map(v => ({
   id: `${v}Valves`, step: 'Interface', kind: 'valves', vessel: v, save: 'defaults', when: { automation: ['newiot', 'knowiot'] },
   // shown for a vessel with no Outlet or Inlet at all too, its rows ⛔ (OakBarn Brewery, 2026-12-04: "draw all the combinations, including a Pot
@@ -1740,7 +1740,7 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
     if (!did(q.id)) continue;
     // a vessel's Manual Valves page: each row's valve and its Connection to Manifold (2026-12-03); a place the vessel does not have: not kept
     if (q.kind === 'valves') { for (const r of valveRowsOf(a, q.vessel)) { const x = a[r.id], c = a[r.conn];
-      if (r.on && r.choices.some(([m]) => m === x)) brewDefaults[r.id] = x; else delete brewDefaults[r.id];
+      if (a[r.id + 'NoDef']) { /* No to the default question: the Default stays as it was */ } else if (r.on && r.choices.some(([m]) => m === x)) brewDefaults[r.id] = x; else delete brewDefaults[r.id];
       if (r.on && VALVE_CONNS.some(([m]) => m === c)) brewDefaults[r.conn] = c; else delete brewDefaults[r.conn]; } continue; }
     if (q.conn) { const c = a[q.id + 'Conn']; if (VALVE_CONNS.some(([x]) => x === c)) brewDefaults[q.id + 'Conn'] = c; else delete brewDefaults[q.id + 'Conn'] }      // how a Manual Valve is connected
     if (q.lbl) { const t = String(a[q.lbl] ?? '').trim(); if (t) brewDefaults[q.lbl] = t; else delete brewDefaults[q.lbl]; }

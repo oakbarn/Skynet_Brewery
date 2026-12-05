@@ -42,15 +42,16 @@ export const potFalseBottom = w => potIsMash(w) && +w.falseBottom > 0 ? +w.false
 // Bottom Drain: through the center of the bottom, no skirt; Bottom on Skirt: the same in a skirt (OakBarn Brewery, 2026-12-02: "On Outlet
 // change Bottom on Skirt to Bottom Drain and just Below Bottom on Skirt")
 // Center Mid Low: the outlet a quarter of the way up, as the Mid Low Center place (OakBarn Brewery, 2026-12-02, his Outlet picture: "Add Center Mid Low")
-export const POT_OUTLET = [['low', 'Center Low'], ['midlow', 'Center Mid Low'], ['drain', 'Bottom Drain'], ['bottom', 'Bottom on Skirt'], ['none', 'None']];
+// every place in Vessel Layout words, with its side (OakBarn Brewery, 2026-12-05, Rule 2.80; the keys stay the same)
+export const POT_OUTLET = [['low', 'Front Low Center'], ['midlow', 'Front Mid Low Center'], ['drain', 'Bottom Drain'], ['bottom', 'Bottom on Skirt'], ['none', 'None']];
 // the words that were in ( ) on the dropdown, now its hover help (OakBarn Brewery, 2026-11-30: "Keep Clutter in the Hover Help! KISS")
-export const POT_OUTLET_TIP = 'Center Low: about 2 in off the bottom. Center Mid Low: a quarter of the way up, at the center. Bottom Drain: through the center of the bottom. Bottom on Skirt: the same, in a 6 in skirt, the drain centered in it.';
+export const POT_OUTLET_TIP = 'Front Low Center: about 2 in off the bottom. Front Mid Low Center: a quarter of the way up, at the center. Bottom Drain: through the center of the bottom. Bottom on Skirt: the same, in a 6 in skirt, the drain centered in it.';
 // "Center above Outlet 1st as 99% correct", then all the other choices
-export const POT_PROBE = [['centerOut', 'Center above the Outlet'], ['left', 'Left'], ['right', 'Right'], ['backLeft', 'Back Left'],
-  ['backCenter', 'Back Center'], ['backRight', 'Back Right'], ['none', 'None']];
+export const POT_PROBE = [['centerOut', 'Front Mid Low Center'], ['left', 'Front Low Left'], ['right', 'Front Low Right'], ['backLeft', 'Back Mid Low Left'],
+  ['backCenter', 'Back Mid Low Center'], ['backRight', 'Back Mid Low Right'], ['none', 'None']];
 // Temperature (2026-11-27 8:29 PM): an Analog Gauge or an Electronic probe (its Probe Type from the drop down of every type), each in a
 // Thermowell or Direct. The place is the list above.
-export const POT_PROBE_TIP = 'Where the probe is. Center above the Outlet: about 5.5 in off the bottom.';
+export const POT_PROBE_TIP = 'Where the probe is. Front Mid Low Center: above the Drain, about 5.5 in off the bottom.';
 export const POT_TEMP = [['electronic', 'Electronic'], ['analog', 'Analog Gauge'], ['none', 'None']];
 // the 4. Temperature drop down: only Electronic and Analog Gauge (OakBarn Brewery, 2026-12-05, his Temperature Defaults picture: None
 // crossed out); no temperature is the vessel's Temperature Tick Box left unticked
@@ -61,30 +62,30 @@ export const potHasTemp = w => w.tempKind !== 'none' && w.probe !== 'none';
 export const POT_FLOAT_LOC = [['none', 'None'], ['left', 'Left'], ['right', 'Right'], ['front', 'Front'], ['back', 'Back']];
 export const POT_FLOAT_NC = [['nc', 'Normally Closed'], ['no', 'Normally Open']];
 // "on the left side every one so make that first choice"
-export const POT_TANGENTIAL = [['left', 'Left Low'], ['right', 'Right Low'], ['none', 'None']];
-export const POT_TANGENTIAL_TIP = 'Left Low and Right Low: about 1.5 in off the bottom.';
+export const POT_TANGENTIAL = [['left', 'Front Low Left'], ['right', 'Front Low Right'], ['none', 'None']];
+export const POT_TANGENTIAL_TIP = 'Front Low Left and Front Low Right: about 1.5 in off the bottom.';
 export const POT_SIGHT = [['left', 'Left'], ['right', 'Right'], ['none', 'None']];
-export const POT_VOLSENSOR = [['right', 'Right Side'], ['left', 'Left Side'], ['back', 'Back Centered'], ['none', 'None']];
+export const POT_VOLSENSOR = [['right', 'Back Low Right'], ['left', 'Back Low Left'], ['back', 'Back Low Center'], ['none', 'None']];
 export const POT_HEAT = [['element', 'Electric Heating Element(s)'], ['gas', 'Gas Burner'], ['none', 'Not heated']];
-export const POT_HEATER = [['backRight', 'Back Right, 2 in TC'], ['backLeft', 'Back Left, 2 in TC'], ['none', 'None']];
+export const POT_HEATER = [['backRight', 'Back Mid Low Right, 2 in TC'], ['backLeft', 'Back Mid Low Left, 2 in TC'], ['none', 'None']];
 export const POT_GAS = [['ng', 'Natural Gas'], ['hplp', 'High Pressure Propane'], ['lplp', 'Low Pressure Propane']];
 export const POT_IGNITER = [['none', '(none)'], ['flat', 'Flat Plate (no Safety)'], ['pilotValve', 'Pilot with Valve Control'], ['pilot', 'Pilot (no Safety)']];
 // "Big Warning on Gas to follow all safety precautions. And they are responsible for all Safety when using Gas. It can Kill or cause a
 // Fire" (2026-11-27, "I think that is good"), then the gas warning of 2026-11-14 (public/flameout.js)
 export const POT_GAS_WARNING = '⚠ Gas can kill or cause a fire. Follow every gas safety precaution. You are responsible for all safety when using gas. OakBarn Brewery and Skynet are not Electricians, Plumbers or HVAC experts. Consult a Licensed Electrician, Plumber or HVAC professional.';
-export const POT_SPARGE = [['right', 'High Right'], ['left', 'High Left'], ['none', 'None']];
+export const POT_SPARGE = [['right', 'Front High Right'], ['left', 'Front High Left'], ['none', 'None']];
 // with an Elbow too (OakBarn Brewery, 2026-11-30, his picture: "2 more choices in addition to above for 11a")
 export const POT_SPARGE_SHUT = [['none', '(none)'], ['mball', 'Manual Ball Valve'], ['motor', 'Motorized Ball Valve'], ['elbowMball', 'Elbow with Manual Ball Valve'], ['elbowMotor', 'Elbow with Motorized Ball Valve']];      // the Elbow on the IP, the valve under it (2026-12-03)
 export const POT_SPARGE_TEE = [['none', '(none)'], ['instrument', 'Instrument Tee'], ['long', 'Long Tee']];
 // HERMS Coil (Immersion) (2026-11-27): its metal, then where its Inlet and Outlet are; on one side, is the Inlet High or Low
 // Drop In: a coil set into the vessel from the top, like a chilling coil, both ends up over the rim, no holes in the wall (OakBarn Brewery,
 // 2026-12-03, his HERMS picture: "Add Drop In where it is similar to a chilling coil drop in")
-export const POT_HERMS = [['none', 'None'], ['lr', 'Inlet Left, Outlet Right'], ['rl', 'Inlet Right, Outlet Left'], ['rr', 'Inlet Right, Outlet Right'], ['ll', 'Inlet Left, Outlet Left'], ['dropin', 'Drop In']];
+export const POT_HERMS = [['none', 'None'], ['lr', 'Inlet Front Middle Left, Outlet Front Middle Right'], ['rl', 'Inlet Front Middle Right, Outlet Front Middle Left'], ['rr', 'Inlet and Outlet Front Middle Right'], ['ll', 'Inlet and Outlet Front Middle Left'], ['dropin', 'Drop In']];
 export const POT_HERMS_MAT = [['copper', 'Copper'], ['stainless', 'Stainless']];
 export const POT_HERMS_IN = [['high', 'Inlet High'], ['low', 'Inlet Low']];
 // the coil's two IPs, from its Inlet and Outlet sides: [inlet key, outlet key] (the panel's HERMS_SIDES has the same)
 export const potHermsKeys = v => v === 'dropin' ? ['dPotHermsIn', 'dPotHermsOut'] : v && v !== 'none' ? [v[0] + 'PotHermsIn', v[1] + 'PotHermsOut'] : [];
-export const POT_STEAM = [['right', 'High Right'], ['left', 'High Left'], ['none', 'None']];
+export const POT_STEAM = [['right', 'Front High Right'], ['left', 'Front High Left'], ['none', 'None']];
 export const POT_REDUCER = [['none', '(None)'], ['reducer', '2 in to 1.5 in Reducer']];
 // the Steam Slayer's IP size (OakBarn Brewery, 2026-12-04, his Steam Slayer picture): on a 2.0 TC IP it goes on a Reducer
 export const POT_STEAM_IP = [['2.0', '2.0 TC'], ['1.5', '1.5 TC']];

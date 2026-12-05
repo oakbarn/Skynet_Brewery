@@ -28,16 +28,16 @@ assert.deepEqual(vbWant({ ...w, probe: 'center' }), { cProbe: 'probe' }, 'Center
 assert.equal(vbSpotIp('backRight'), 'rBackElement');
 assert.equal(vbSpotIp('backCenter'), 'cBackElement', 'Back Center (2026-11-09)');
 assert.deepEqual(vbWant({ ...w, heater: 'backCenter', probe: 'backCenter' }), { cBackElement: 'thermowell' });
-assert.match(vbProblems({ ...w, heater: 'backCenter', probe: 'backCenter' })[0], /both on the Back Center/);
+assert.match(vbProblems({ ...w, heater: 'backCenter', probe: 'backCenter' })[0], /both on the Back Mid Low Center/);
 assert.deepEqual(vbProblems(full), []);
 
 // two things on one spot
-assert.match(vbProblems({ ...w, probe: 'right', heater: 'right' })[0], /both on the Right/);
+assert.match(vbProblems({ ...w, probe: 'right', heater: 'right' })[0], /both on the Front Low Right/);
 assert.match(vbProblems({ ...w, heater: 'left', heater2: 'left' })[0], /Both Heating Elements/);
 assert.match(vbProblems({ ...w, heater2: 'left' })[0], /first Heating Element/);
 
 const lines = vbSummary(full).join('\n');
-assert.match(lines, /Thermowell: Left/); assert.match(lines, /Heating Element: Back Left/); assert.match(lines, /Sparge Arm \/ Steam Slayer: Left \(High\)/);
+assert.match(lines, /Thermowell: Front Low Left/); assert.match(lines, /Heating Element: Back Mid Low Left/); assert.match(lines, /Sparge Arm \/ Steam Slayer: Front High Left/);
 // Pick (Rule 5.31 changed 2026-11-09, only during the initial build): a picked spot is 'ip:<key>', a preset IP or a User IP
 const pk = { ...w, drain: 'ip:u1', tangential: 'ip:lTangential', probe: 'ip:u2', heater: 'right', userIps: [{ key: 'u1', name: 'Picked Drain', x: 0.3, y: 0.95 }, { key: 'u2', name: 'Picked Probe spot', x: 0.6, y: 0.5 }] };
 assert.deepEqual(vbPlaced(pk).sort(), ['lTangential', 'rElement', 'u1', 'u2']);
