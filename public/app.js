@@ -10208,7 +10208,7 @@ function potPortsMake(g, o, want) {
     vbAttach(g, k, kind, e);
   }
   // their readouts one under the other (made together, so each counts the others when it is attached)
-  for (const [kind, top, step] of [['element', 0.36, 70], ['float', 0.7, 60]]) made.filter(e => e.vpKind === kind).forEach((e, i) => { e.y = Math.round(g.y + g.h * top + i * step); });
+  for (const [kind, top, step] of [['element', 0.36, 70], ['float', 0.7, 60]]) made.filter(e => e.vpKind === kind).forEach((e, i) => { e.y = Math.round(g.y + (kind === 'element' ? Math.max(g.h * top, g.h * 0.12 + 80) : g.h * top) + i * step); });
   renderWs();
   toast(`Made: ${made.map(e => e.name).join(', ')}`, false, 8000);
 }
@@ -10235,7 +10235,13 @@ function vbAttach(g, k, kind, e) {
   const nf = draft.elements.filter(x => x.integratedIn === g.id && isVPart(x) && x.vpKind === 'float').length;
   Object.assign(e, { integratedIn: g.id, integratedAs: 'ip:' + k, vpKind: kind, workspace: g.workspace }, kind === 'float' ? {} : VB_LOOK[kind === 'element' ? 'element' : 'probe']);
   if (kind === 'float' && g.vbKinds?.[k]) e.activeLow = g.vbKinds[k] !== 'no';      // Normally Closed or Normally Open, as answered
-  e.x = Math.round(g.x + g.w * 0.17); e.y = Math.round(g.y + (kind === 'element' ? g.h * 0.36 + n * 70 : kind === 'float' ? g.h * 0.7 + nf * 60 : g.h * 0.12));
+  // on the vessel like the Three Vessel sample's (centered, 170 wide), but never over its Sight Gauge: narrower and to the other side of it
+  // (OakBarn Brewery, 2026-12-06: "Temperature or heater displays on a vessel in the Build are on top of underlying things like sight
+  // gauges. The Display should be like the ones in Vessel # sample")
+  { let a0 = 0.08, a1 = 0.92; for (const p of g.userIps || []) if (/^Sight Gauge/.test(p.name || '')) { if (+p.x >= 0.5) a1 = Math.min(a1, +p.x - 0.08); else a0 = Math.max(a0, +p.x + 0.08); }
+    const room = Math.max(0, (a1 - a0) * (+g.w || 200)); if (kind !== 'float') e.w = Math.max(90, Math.min(+e.w || 170, Math.floor(room)));
+    e.x = Math.round(g.x + g.w * a0 + Math.max(0, room - (+e.w || 170)) / 2); }
+  e.y = Math.round(g.y + (kind === 'element' ? Math.max(g.h * 0.36, g.h * 0.12 + 80) + n * 70 : kind === 'float' ? g.h * 0.7 + nf * 60 : g.h * 0.12));
   delete g.vbWant[k]; if (g.vbKinds) { delete g.vbKinds[k]; if (!Object.keys(g.vbKinds).length) delete g.vbKinds; }
   const parts = draft.elements.filter(x => x.integratedIn === g.id && isVPart(x)), probe = parts.find(x => x.type === 'temperature');
   if (probe) for (const x of parts) if (x.vpKind === 'element' && !x.input) x.input = probe.name;      // its Heating Element holds the temperature of its probe

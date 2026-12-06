@@ -56,3 +56,5 @@ assert.match(app, /x\.k === 'spargeValve' \? 'Sparge Return Valve' : x\.k === 's
 assert.match(app, /w\._devs = Object\.fromEntries\(\['spargeProbe', 'spargeValve', 'steamValve'\]/);
 assert.match(app, /for \(const k of w\._placed \|\| \[\]\) placed\.add\(`\$\{tg\}_\$\{k\}`\);/);
 console.log('sparge return and steam slayer build ok');
+// a vessel's readouts never over its Sight Gauge (2026-12-06)
+assert.match(app, /if \(\/\^Sight Gauge\/\.test\(p\.name \|\| ''\)\) \{ if \(\+p\.x >= 0\.5\) a1 = Math\.min\(a1, \+p\.x - 0\.08\); else a0 = Math\.max\(a0, \+p\.x \+ 0\.08\); \}/);
