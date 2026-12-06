@@ -489,7 +489,7 @@ export const VESSEL_PROCESS = { 'Brew Kettle': 'skn_Boil_Temp', 'Mash Tun': 'skn
 export const vesselProcesses = vtype => VESSEL_PROCESS[vtype] ? [1, 2, 3, 4].map(n => `${VESSEL_PROCESS[vtype]}_${n}`) : [];
 // the boxes of a vessel's box that are kept (what was changed from the answers before it): the parts, never its size or Label
 export const VESSEL_BOX_KEYS = ['aioModel', 'vtype', 'process', 'outlet', 'outletValve', 'falseBottom', 'tempKind', 'probeType', 'tempMount', 'probe', 'tangential', 'tangentialValve',
-  'sight', 'volSensor', 'float1', 'float1Ht', 'float1Nc', 'float2', 'float2Ht', 'float2Nc', 'heat', 'heater', 'heaterHt', 'heater2', 'heater2Ht', 'gas', 'igniter',
+  'sight', 'volSensor', 'float1', 'float1Ht', 'float1Nc', 'float2', 'float2Ht', 'float2Nc', 'heat', 'heater', 'heaterHt', 'heaterMethod', 'heater2', 'heater2Ht', 'heater2Method', 'gas', 'igniter',
   'sparge', 'spargeShut', 'spargeTee', 'steam', 'steamIp', 'steamFit', 'steamReducer', 'herms', 'hermsMat', 'hermsIn', 'graphic', 'processMash', 'processHlt', 'aioVol'];
 const VESSEL_BOX_MAPS = ['extras', 'extraCaps', 'extraNames'];
 // a vessel's box as kept: only its known boxes, plain values (null: nothing changed)

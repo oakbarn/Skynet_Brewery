@@ -1,4 +1,7 @@
 {
+  "How Skynet runs this Heating Element. Hysteresis: on below the setpoint, off at it. PID: holds a setpoint. Duty Cycle: on for a part of each cycle. Direct On/Off: full on or off.": "Comment Skynet pilote cette résistance. Hysteresis : allumée sous la consigne, éteinte à la consigne. PID : tient une consigne. Duty Cycle : allumée une partie de chaque cycle. Direct On/Off : tout allumé ou tout éteint.",
+  "A second Heating Element, or None.": "Une seconde résistance (Heating Element), ou None.",
+  "Where the second heating element goes in.": "Où entre la seconde résistance.",
   "A sample question to try a Tick Box. Yes: you are up early and at your best before noon. No: you would rather sleep in. If 11:59 = morning: your morning lasts right up to noon. Nothing is saved: it is only practice.": "Une question d’exemple pour essayer une case à cocher. Yes : vous êtes debout tôt et au mieux avant midi. No : vous préférez faire la grasse matinée. If 11:59 = morning : votre matinée dure jusqu’à midi. Rien n’est enregistré : c’est seulement pour s’entraîner.",
   "Where the {0} is on a new vessel, or none.": "Où se trouve {0} sur une nouvelle cuve, ou aucun.",
   "The valve a new vessel's Drain starts with. Choose or Open IP: no valve, the opening is left open.": "La vanne avec laquelle le Drain d’une nouvelle cuve commence. Choose ou Open IP : pas de vanne, l’ouverture reste ouverte.",

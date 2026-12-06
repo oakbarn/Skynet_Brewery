@@ -2194,6 +2194,8 @@ dialog.setupSame > .setupBody > .setupProceed { margin-top: auto; }
 .setupDlg .ivVesselBox .fldPair.ivSizeRow > input[data-k="statedVol"], .setupDlg .ivVesselBox .fldPair.ivSizeRow > input[data-k="vheight"],
 .setupDlg .ivVesselBox .fldPair.ivSizeRow > input[data-k="diameter"] { flex: none; width: 4em; }
 .setupDlg .ivVesselBox .fldPair.ivSizeRow > .roField { flex: none; width: 6em; }
+.setupDlg .ivVesselBox .fldPair.ivHeatRow > .pairLbl { width: auto; margin-left: .8em; }      /* 10. How Heated, Method, Where on one row (2026-12-06) */
+.setupDlg .ivVesselBox .fldPair.ivHeatRow > select { flex: 1 1 7em; min-width: 0; }
 /* the three Process drop downs of an All in One: wide enough to read the name and see the ▼ (OakBarn Brewery, 2026-12-03, his 4.5 picture) */
 .setupDlg .ivVesselBox .fldPair.ivProcRow > .pairLbl { width: auto; margin-left: .7em; }
 .setupDlg .ivVesselBox .fldPair.ivProcRow > select { flex: 1 1 10.5em; min-width: 10.5em; font-size: 14px; padding: 6px 1.8em 6px 8px; }

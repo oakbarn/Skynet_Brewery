@@ -805,7 +805,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.equal(devs.v3_element.input, 'Other', 'one picked by hand stays');
   assert.equal(S.vesselProbeId('v2'), 'v2_probe');
   const app = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.match(app, /x\.kind === 'element'\) e = \{[^\n]*\.\.\.\(link \? \{ input: IV_VESSEL_PROBE \} : \{\}\)/, 'a new Element starts on its vessel\'s probe');
+  assert.match(app, /x\.kind === 'element'\) \{ e = \{[^\n]*\.\.\.\(link \? \{ input: IV_VESSEL_PROBE \} : \{\}\)/, 'a new Element starts on its vessel\'s probe');
   assert.match(app, /ps\.dataset\.kind = 'ivprobe'[\s\S]{0,200}h\('button', \{ type: 'button', class: 'ivProbeSet'/, 'double-click and the red button');
   assert.match(app, /got = await link\.open\(val\)/, 'the probe\'s Set dialog, then back to the Element');
   assert.match(app, /ivDeviceDialog\(row, v\[row\.id\], ifacesOf\(a\), othersOf\(row\), a\); keepDev\(row, e\);/, 'Save there marks it SAVED on the list');
@@ -1418,4 +1418,13 @@ console.log('setup interview: size boxes and Click to proceed ok');
 { const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), m = await import('../public/setupinterview.js');
   for (const id of ['p1Type', 'p2Type']) assert.equal(m.SETUP_QUESTIONS.find(q => q.id === id)?.startTicked, true, id);
   assert.match(app, /if \(q\.startTicked && tickedOf\(q\) == null\)/);
+  // his 4.5 Heater picture: Method and Where on the How Heated row, Heater 2 under it; a place chosen is locked everywhere else
+  assert.match(app, /const VESSEL_HEAT_METHODS = \[\['hysteresis', 'Hysteresis'\], \['pid', 'PID'\], \['dutyCycle', 'Duty Cycle'\], \['onoff', 'Direct On\/Off \(100% Duty Cycle\)'\]\];/, 'no Deadband for a heater');
+  assert.match(app, /\['heaterMethod', 'Method', 'sel', VESSEL_HEAT_METHODS/); assert.match(app, /\['_h2', '10B\. Heater 2', 'sel', HEATER2_PICK/);
+  assert.match(app, /on\('heater2'\) \? \['heater2Method', 'Method'/, 'Heater 2 Method and Where only with a Heating Element in 10B');
+  assert.match(app, /function placeLock\(box\)/); assert.match(app, /bindForm\(box, ivVesselFields, work\); lock\(\); placeLock\(box\);/);
+  assert.match(app, /e\.heatMethod = m;/, 'its element starts on the box Method');
+  assert.ok(m.SETUP_QUESTIONS && /'heaterMethod'/.test(fs.readFileSync(new URL('../public/setupinterview.js', import.meta.url), 'utf8')));
+  // his Big Mac pictures: a vessel's Heater and Temperature Probe Labels start from its Label
+  assert.match(app, /e\._ivBox = \{ label: `\$\{own\} \$\{x\.kind === 'probe' \? 'Temperature' : x\.k === 'element2' \? 'Heater 2' : 'Heater'\}` \};/);
   console.log('setup interview: Pump Type ticked ok'); }
