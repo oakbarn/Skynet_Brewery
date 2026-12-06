@@ -41,13 +41,13 @@ assert.ok(!/Steam Slayer \(its drawing comes next/.test(app), 'the Vessel Device
   assert.match(f, /out = vbSideOf\(g, 'steamSlayer'\)/, 'always out the side nearest its IP');
   assert.match(f, /vbChainBuild\(g, 'steamSlayer', pieces, how, \[out, 0\]\)/); }
 // the Steam Slayer sits right on the vessel's wall, no pipe out past it (his picture)
-assert.match(app, /else if \(!i && \(tight \|\| \/\^r\?steamSlayer\$\/\.test\(p\)\) && D\[0\]\) at = \[D\[0\] < 0 \? g\.x : g\.x \+ g\.w, prevC\[1\]\];/);
+assert.match(app, /else if \(!i && \(tight \|\| \/\^r\?\[sS\]teamSlayer\$\/\.test\(p\)\) && D\[0\]\) at = \[D\[0\] < 0 \? g\.x : g\.x \+ g\.w, prevC\[1\]\];/);
 // the Sparge Return: one tight daisy chain on the vessel's wall, sized to the vessel like the interview's Built picture (Fritz, 2026-12-06)
 assert.match(app, /function vbChainBuild\(g, k, pieces, valves, dir = null, tight = false\)/);
 assert.match(app, /else if \(tight\) at = \[\.\.\.prevC\];/, 'each piece straight on the one before');
 assert.match(app, /join = face \|\| \(tight && i\) \? id => directJoin\(from, id, ws\)/, 'joined, no pipe between');
 assert.match(app, /if \(pieces\.length\) vbChainBuild\(g, 'sparge', pieces, how, null, true\);/);
-assert.match(app, /const W = \+g\.w \|\| 260, EL = Math\.round\(W \* 0\.125\), VL = Math\.round\(W \* 0\.233\), TW = Math\.round\(W \* 0\.2625\);/, 'in proportion to the vessel');
+assert.match(app, /const W = \+g\.w \|\| 260, EL = Math\.round\(W \* 0\.08\), VL = Math\.round\(W \* 0\.13\), TW = Math\.round\(W \* 0\.168\);/, 'in proportion to the vessel');
 assert.match(app, /if \(elbow\) put\('elbow', \{ fitH: EL \}\);/);
 assert.match(app, /put\('valve', \{ mv: POT_MV_SIDE, px: VL,/);
 { const rs = JSON.parse(fs.readFileSync(path.join(ROOT, 'templates', 'fitting', 'Steam_Slayer_Reducer.json'), 'utf8'));
@@ -83,15 +83,23 @@ for (const word of ['Widget Reservation Area', 'Vessel Reservation Area', 'Manif
 assert.match(app, /x: vesselAreaX\(w\.workspace, g\), y: BUILD_AREAS\.vessel\.y \+ 40/); assert.match(app, /workspace: tab, x: vesselAreaX\(tab\), y: BUILD_AREAS\.vessel\.y \+ 40/);
 assert.match(app, /if \(t\[0\] !== 'f'\) Object\.assign\(w, \{ x: BUILD_AREAS\.widget\.x, y: widgetAreaY\(draft\.elements, w\.workspace\) \}\);/);
 // the Sparge Return's Manual Ball Valve under its Elbow: its handle toward the vessel (OakBarn Brewery, 2026-12-06: "Handle was on wrong side")
-assert.match(app, /put\('valve', \{ mv: POT_MV_SIDE, px: VL, \.\.\.\(elbow && out > 0 \? \{ mvFlipH: false, mvFlipV: true \} : \{\}\) \}\)/);
+assert.match(app, /put\('valve', \{ mv: POT_MV_SIDE, px: VL, \.\.\.\(elbow && out < 0 \? \{ mvFlipH: false, mvFlipV: true \} : \{\}\) \}\)/);
 assert.match(app, /if \(v\.mvFlipH !== undefined \|\| v\.mvFlipV !== undefined\) Object\.assign\(m, \{ mvFlipH: !!v\.mvFlipH, mvFlipV: !!v\.mvFlipV \}\);/);
-assert.match(app, /part\(sv, VL, VL, 0, 0\.5, cx, yy, svTip, out > 0 \? 'rotate\(90deg\) scaleY\(-1\)' : 'rotate\(90deg\)'\)/);
-console.log('sparge valve handle toward the vessel ok');
+assert.match(app, /part\(sv, VL, VL, 0, 0\.5, cx, yy, svTip, out < 0 \? 'rotate\(90deg\) scaleY\(-1\)' : 'rotate\(90deg\)'\)/);
+console.log('sparge valve handle away from the vessel ok');
 // vessels at the Three Vessel sample's scale; the Steam Slayer sized by its vessel; chains move with their vessel (2026-12-06)
 assert.match(app, /const BUILD_V_SCALE = 128\.3514;/);
 assert.match(app, /\[g\.w, g\.h\] = vBox\(g, vMaster\(draft\.workspaces\.find\(x => x\.name === w\.workspace\)\) \? vScaleFor\(w\.workspace\) : BUILD_V_SCALE\);/);
 assert.match(app, /if \(\+g\.fitH > 0\) \{ hh = Math\.round\(\+g\.fitH\); w = Math\.round\(hh \* tw \/ th\); \}/);
-assert.match(app, /fitH: Math\.round\(\(\+g\.h \|\| 300\) \* 0\.37\)/);
+assert.match(app, /fitH: Math\.round\(Math\.round\(\(\+g\.w \|\| 260\) \* 0\.168\) \* 0\.183 \* 93 \/ 12\)/, "the Steam Slayer body as thick as the Tee");
+assert.match(app, /SH = Math\.round\(210 \* 0\.3 \* 0\.183 \* 93 \/ 12\)/, 'in the Built picture too');
 assert.match(app, /if \(Array\.isArray\(x\.points\)\) x\.points = x\.points\.map\(\(\[px, py, \.\.\.r\]\) => \[px \+ dx, py, \.\.\.r\]\); else x\.x = \(\+x\.x \|\| 0\) \+ dx;/);
 assert.match(app, /left = Math\.max\(ext\(\)\[1\], \(\+g\.x \|\| 0\) \+ \(\+g\.w \|\| 200\)\) \+ 60;/);
 console.log('build scale and chains ok');
+
+// Fritz 2026-12-06: Instrument Tee shows its thermowell and probe in its short branch (that end closed); the Steam Slayer's Reducer chain on the wall
+{ const fs = await import('node:fs'), app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /fitW: TW, \.\.\.\(w\.spargeTee === 'long' \? \{\} : \{ image: t\.img, shut: 'branch1' \}\) \}\);/, 'the Instrument Tee with its probe picture');
+  assert.match(app, /if \(how\.image\) u\.image = how\.image;/);
+  assert.match(app, /if \(how\.shut\) \{ const ip = draft\.graphics\.find\(x => x\.kind === 'ip' && x\.attachTo === u\.id && x\.port === how\.shut\);/, 'the probe end has no IP');
+  console.log('sparge tee probe ok'); }

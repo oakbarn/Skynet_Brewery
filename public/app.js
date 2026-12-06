@@ -9839,18 +9839,19 @@ function potSpargeBuild(g, w) {
   (g.vbSparge ||= {}).sparge = 'arm';
   const shut = w.spargeShut || 'none', elbow = /^elbow/.test(shut), out = vbDirOf(g, 'sparge')[0] || 1, pieces = [], how = [];
   const put = (p, o = {}) => { pieces.push(p); how.push(o); };
-  // every piece in proportion to the vessel, as in the Setup Interview's Built picture (its Elbow 0.125 of the vessel's width, the valve 0.233,
-  // the Tee 0.2625 long)
-  const W = +g.w || 260, EL = Math.round(W * 0.125), VL = Math.round(W * 0.233), TW = Math.round(W * 0.2625);
+  // every piece in proportion to the vessel and to each other (OakBarn Brewery, 2026-12-06: "The fitting on the vessel should be much smaller
+  // and only about as wide as a TC Flange. The Ball Valve is out of proportion"): the Elbow about as wide as the vessel's TC flange (0.08 of
+  // its width), the Tee's pipe as thick as the Elbow's (0.168), the Ball Valve about one and a half Elbows long (0.13), as real TC parts
+  const W = +g.w || 260, EL = Math.round(W * 0.08), VL = Math.round(W * 0.13), TW = Math.round(W * 0.168);
   if (elbow) put('elbow', { fitH: EL });
   if (shut !== 'none') { const motor = /motor/i.test(shut), e = motor ? potMbv(g, w, 'spargeValve', !elbow) : null;
-    if (e) put('valve', { dev: e.name }); else if (!motor) put('valve', { mv: POT_MV_SIDE, px: VL, ...(elbow && out > 0 ? { mvFlipH: false, mvFlipV: true } : {}) }); }      // a Motorized one with no Device on the list: none; under an Elbow its handle toward the vessel (OakBarn Brewery, 2026-12-06: "Handle was on wrong side")
+    if (e) put('valve', { dev: e.name }); else if (!motor) put('valve', { mv: POT_MV_SIDE, px: VL, ...(elbow && out < 0 ? { mvFlipH: false, mvFlipV: true } : {}) }); }      // a Motorized one with no Device on the list: none; under an Elbow its handle away from the vessel (OakBarn Brewery, 2026-12-06: "The Ball Valve Handle is on the wrong side", after it was turned toward the vessel)
   if (w.spargeTee && w.spargeTee !== 'none') {
     const kind = w.spargeTee === 'long' ? 'Long_Branch' : 'Instrument_Branch', t = PROBE_TEES[kind], rot = elbow ? (out > 0 ? 270 : 90) : 0;
     const th = Math.round(TW * t.size[1] / t.size[0]);
     const pr = potChainDev(g, w, 'spargeProbe', { subtype: 'probeTee', probeTee: kind, backpath: t.img, background: 1, rot, w: rot ? th : TW, h: rot ? TW : th });
     if (pr) { delete pr.thermowell; if (!rot) delete pr.rot; put('valve', { dev: pr.name }); }
-    else put(w.spargeTee === 'long' ? 'tee' : 'instrumentTee', { rots: [elbow ? (out > 0 ? 270 : 90) : 0], fitW: TW });      // no probe on the list: the Tee, for one
+    else put(w.spargeTee === 'long' ? 'tee' : 'instrumentTee', { rots: [elbow ? (out > 0 ? 270 : 90) : 0], fitW: TW, ...(w.spargeTee === 'long' ? {} : { image: t.img, shut: 'branch1' }) });      // no probe on the list yet: the Instrument Tee still shows its thermowell and probe in its short branch (OakBarn Brewery, 2026-12-06), that end closed
   }
   if (pieces.length) vbChainBuild(g, 'sparge', pieces, how, null, true);
   (g.vbChains ||= {}).sparge = pieces;
@@ -9866,7 +9867,7 @@ function potSteamBuild(g, w) {
   // his two pictures (OakBarn Brewery, 2026-12-06: "Use the supplied images"): the Steam Slayer, or the Steam Slayer on its Reducer, as one piece
   // drawn as big beside the vessel as in his picture (OakBarn Brewery, 2026-12-06: "Total Fail Again"; it was sized to its pipe, far too small
   // beside a big vessel): its tube about 0.28 of the vessel's height, so the whole picture (hose too) 0.37
-  if (/^r?[sS]layer$/.test(fit)) put(rd ? 'rSteamSlayer' : 'steamSlayer', { rots: [0], flipH: out < 0, fitH: Math.round((+g.h || 300) * 0.37) });
+  if (/^r?[sS]layer$/.test(fit)) put(rd ? 'rSteamSlayer' : 'steamSlayer', { rots: [0], flipH: out < 0, fitH: Math.round(Math.round((+g.w || 260) * 0.168) * 0.183 * 93 / 12) });      // in proportion (OakBarn Brewery, 2026-12-06: "It is the same length as a Tee and has the same 1.5 TC on the end", "Body width exact as a Tee"): its tube (12 of its picture's width units, 93 high) as thick as the Sparge Return Tee's pipe (0.183 of its length, 0.168 of the vessel's width)
   else if (rd || fit === 'reducer') put('reducer', { rots: [out > 0 ? 0 : 180] });      // its big end on the IP
   else if (/[eE]lbow/.test(fit)) { put('elbow'); const motor = /Motor$/.test(fit), e = motor ? potMbv(g, w, 'steamValve', false) : null;
     if (e) put('valve', { dev: e.name }); else if (!motor) put('valve', { mv: POT_MV_SIDE }); }
@@ -10120,7 +10121,7 @@ function potLook(w, mode, PW = 240) {
         box.append(h('div', { title: `${p.name}: Elbow`, style: `position:absolute;left:${out > 0 ? ix : ix - EL}px;top:${eTop}px;width:${EL}px;height:${EL}px;background:url("${media('Images/Skynet/Other_Equipment/Skynet_TC15_Elbow_90.svg')}") center/100% 100% no-repeat${out > 0 ? ';transform:scaleX(-1)' : ''}` }));
         let yy = eTop + EL;      // the Elbow's bottom IP
         if (sv && motor) { part(SPARGE_MOTOR_SIDE.v, MA, ML, 0.5, 0, cx, yy, svTip); yy += ML; }
-        else if (sv) { part(sv, VL, VL, 0, 0.5, cx, yy, svTip, out > 0 ? 'rotate(90deg) scaleY(-1)' : 'rotate(90deg)'); yy += VL; }      // its pipe up and down, from its top IP; its handle toward the vessel (OakBarn Brewery, 2026-12-06: "Handle was on wrong side")
+        else if (sv) { part(sv, VL, VL, 0, 0.5, cx, yy, svTip, out < 0 ? 'rotate(90deg) scaleY(-1)' : 'rotate(90deg)'); yy += VL; }      // its pipe up and down, from its top IP; its handle away from the vessel (OakBarn Brewery, 2026-12-06: "Handle was on wrong side", "The Ball Valve Handle is on the wrong side")
         if (teeSrc) { part(teeSrc, TW, TH, 0, TY, cx, yy, teeTip, out > 0 ? 'rotate(90deg) scaleY(-1)' : 'rotate(90deg)'); yy += TW; }
         end(cx, yy, `${p.name}: open end`); box._spargeEnd = [cx, yy, true];      // the end of its chain: a hose or pipe joins there
       } else {
@@ -10147,8 +10148,8 @@ function potLook(w, mode, PW = 240) {
         else if (/Slayer$|^slayer$/.test(fit)) {      // his Steam Slayer picture (Skynet picture 292, OakBarn Brewery, 2026-12-06: "What a Steam Slayer should look like!
           // Use the Image I supplied"): its short side outlet on the IP, on a Reducer on a 2.0 TC IP
           // his own two pictures, pixel for pixel, as big beside the pot as in his picture: the Steam Slayer (91 x 93), or the Steam Slayer on its Reducer (105 x 93); the side
-          // outlet (or the Reducer's 2.0 end) at its left, at 0.548 (0.5) of its height, the foot at 0.176 (0.333) of its width
-          const [PWD, IY, FX] = rd ? [105, 0.5, 0.333] : [91, 0.548, 0.176], SH = Math.round(PW * 0.44), SW = Math.round(SH * PWD / 93), flip = out < 0 ? 'scaleX(-1)' : '';
+          // outlet (or the Reducer's 2.0 end) at its left, at 0.548 (0.5) of its height, the foot at 0.176 (0.3) of its width
+          const [PWD, IY, FX] = rd ? [100, 0.5, 0.3] : [91, 0.548, 0.176], SH = Math.round(210 * 0.3 * 0.183 * 93 / 12), SW = Math.round(SH * PWD / 93), flip = out < 0 ? 'scaleX(-1)' : '';
           const wall = M + potWalls(w)[out > 0 ? 1 : 0] * PW;      // right on the wall, as in his picture
           const l = out > 0 ? wall : wall - SW, top = Math.round(y - SH * IY);
           box.append(h('div', { class: 'potLookSlayer', title: rd ? `${p.name}: 2.0 TC Reducer 1.5 Steam Slayer` : p.name, style: `position:absolute;left:${l}px;top:${top}px;width:${SW}px;height:${SH}px;background:url("${media(rd ? R_SLAYER_PIC : SLAYER_PIC)}") center/contain no-repeat${flip ? `;transform:${flip}` : ''}` }));
@@ -10411,7 +10412,7 @@ function vbPipe(ws, from, to, a, b, size) {
 // on the left side of a vessel flipped)
 function vbPlaceFit(kind, ws, at, D, turn, join, how = {}) {
   const t = tplOf('fitting', VB_PIECE_TPL[kind]); if (!t) throw new Error(`There is no ${VB_PIECE_TPL[kind]} Template`);
-  const u = placeTabFitting(t, ws, tcName(t, draft.graphics), null); u.labelVisible = false; if (how.flipH) u.flipH = true; if (how.fitH) u.fitH = how.fitH; if (how.fitW) u.fitW = how.fitW; placeUnitParts(u);
+  const u = placeTabFitting(t, ws, tcName(t, draft.graphics), null); u.labelVisible = false; if (how.flipH) u.flipH = true; if (how.fitH) u.fitH = how.fitH; if (how.fitW) u.fitW = how.fitW; if (how.image) u.image = how.image; placeUnitParts(u);
   const noBend = !fitOf(u)?.bend; if (noBend) fitOf(u).bend = '0.5,0.5';      // a Reducer: its two ends are in line, through its middle (only while it is placed)
   let hit = null;
   for (const r of how.rots || (t.upright ? [0] : [0, 90, 180, 270])) {
@@ -10424,6 +10425,7 @@ function vbPlaceFit(kind, ws, at, D, turn, join, how = {}) {
   const align = () => { const c0 = tcArms(u).arms.find(q => q.id === hit[0]).c; u.x = +((u.x || 0) + at[0] - c0[0]).toFixed(2); u.y = +((u.y || 0) + at[1] - c0[1]).toFixed(2); placeUnitParts(u); };
   align(); join(hit[0], at);                     // its pipe from the piece before, then it takes that pipe's size (Rule 5.36) and its end goes back on the pipe
   if (autoSized(u)) { autoSizeUnit(u); align(); }
+  if (how.shut) { const ip = draft.graphics.find(x => x.kind === 'ip' && x.attachTo === u.id && x.port === how.shut); if (ip) draft.graphics = draft.graphics.filter(x => x !== ip); delete fitOf(u).ipPos?.[how.shut]; if (u.ipPos) delete u.ipPos[how.shut]; }      // an end with a probe in it: no IP
   const arms = tcArms(u).arms; if (noBend) delete u.fit.bend;
   return { u, inA: arms.find(q => q.id === hit[0]), outA: arms.find(q => q.id === hit[1]) };
 }
@@ -10462,7 +10464,7 @@ function vbChainBuild(g, k, pieces, valves, dir = null, tight = false) {      //
   pieces.forEach((p, i) => {
     const face = !i && p === 'valve' && /_Front(_Elbow)?_(Open|Closed)\.svg$/.test(valves[i]?.mv || '');      // a valve seen face on sits right on its IP
     let at = [prevC[0] + D[0] * VB_GAP, prevC[1] + D[1] * VB_GAP];
-    if (face) at = [...prevC]; else if (!i && (tight || /^r?steamSlayer$/.test(p)) && D[0]) at = [D[0] < 0 ? g.x : g.x + g.w, prevC[1]];      // a Steam Slayer sits right on the vessel's wall (his picture)
+    if (face) at = [...prevC]; else if (!i && (tight || /^r?[sS]teamSlayer$/.test(p)) && D[0]) at = [D[0] < 0 ? g.x : g.x + g.w, prevC[1]];      // a Steam Slayer sits right on the vessel's wall (his picture)
     else if (!i) at = vbClear(g, at, D);      // the first piece sits outside the vessel (an IP on its face runs out past its wall or bottom)
     else if (tight) at = [...prevC];      // straight on the piece before
     const from = prevId, fromC = prevC, join = face || (tight && i) ? id => directJoin(from, id, ws) : (id, c) => vbPipe(ws, from, id, fromC, c, size);
@@ -10495,7 +10497,7 @@ async function vbChainDlg(g, k, opening) {
     // a Steam Slayer on the IP, its drain down (2026-12-06: the same Steam Slayer the Setup Interview builds)
     if (opening === 'sparge' && /^r?[sS]layer$/.test(o.sKind)) { const sp = o.sKind === 'rSlayer' ? 'rSteamSlayer' : 'steamSlayer';
       const keep = { graphics: clone(draft.graphics), elements: clone(draft.elements) };
-      try { const gg = draft.graphics.find(x => x.id === g.id); vbChainBuild(gg, k, [sp], [{ rots: [0], flipH: vbSideOf(gg, k) < 0, fitH: Math.round((+gg.h || 300) * 0.37) }], [vbSideOf(gg, k), 0]);
+      try { const gg = draft.graphics.find(x => x.id === g.id); vbChainBuild(gg, k, [sp], [{ rots: [0], flipH: vbSideOf(gg, k) < 0, fitH: Math.round(Math.round((+gg.w || 260) * 0.168) * 0.183 * 93 / 12) }], [vbSideOf(gg, k), 0]);
         (gg.vbChains ||= {})[k] = [sp]; if (gg.vbSparge) delete gg.vbSparge[k];
         wsName = gg.workspace; sel = { kind: 'gfx', id: gg.id }; renderTabs(); renderWs(); renderVbPanel(); toast('Steam Slayer on it. Save layout keeps it.'); }
       catch (err) { Object.assign(draft, keep); renderWs(); renderVbPanel(); toast(err.message, true, 9000); }
@@ -24726,3 +24728,4 @@ window.addEventListener('beforeunload', ev => { if (cfgDirty || dirty) { ev.prev
 
 watchButtons();      // every dialog's Cancel, Save, Close, Delete and OK get their icon (public/buttons.js)
 load().then(() => { soundOnStart(); connect(); setView('workspace'); firstRunSamples(); checkUpdate(); }).catch(e => toast('Cannot reach the server: ' + e.message, true));
+

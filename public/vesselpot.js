@@ -18,7 +18,7 @@ export const POT_IN = {
   volSensor: 1,          // "1 in off bottom"
   heater: 4,             // a Heater's Height above Bottom starts here; the user types the real one
   sparge: 2,             // Sparge Return and Steam Slayer: High, this far down from the top
-  steamSlayer: 4,
+  steamSlayer: 2,         // as high as the Sparge Return (OakBarn Brewery, 2026-12-06: "Steam Slayer higher. The Sparge height looks about right")
   rim: 1, handle: 1.2,   // the picture: the rim above the pot and a handle out each side
   wallIn: 1.8,           // a port near a wall sits this far in from it on the picture
 };
