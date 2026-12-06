@@ -2217,7 +2217,12 @@ circled), its Drain Valve, Tangential Valve and Probe Type, each one that is not
 the Outlet, Drain Valve, Temperature, Probe Type, Thermowell, Where It Is, Tangential Inlet and Tangential Valve are in the same
 question, except the Tangential Inlet tick (OakBarn Brewery, 2026-12-06: "I want only the Valve defaulted but not the check box"),
 on the parts page too; only what is shown is asked ("If they are not visible then they did not get changed so they do not become defaults (example
-Temperature is Analog Dial Gauge on vessel 1. That becomes the default and probe stays as choose for the default)"). Yes saves them all here at once, No is not asked again for the same answers. Vessel 2 and on start on the default as it is then.
+Temperature is Analog Dial Gauge on vessel 1. That becomes the default and probe stays as choose for the default)"). Yes saves them all here at once, No is not asked again for the same answers. Vessel 2 and on start on the default as it is then. **Vessel box musts and focus order** (OakBarn Brewery,
+2026-12-06, his 4.5 picture: "Focus Order 3A. Drain Valve (mandatory), if there is a Tangential outlet 5A. Tangential Valve (mandatory),
+4. Temperature, if 4. Temperature is left as Electronic 4A. Probe Type (mandatory). All become defaults 3A, 4, 5A, 4A. Ask the default
+Question"): on every vessel box, 3A. Drain Valve, 5A. Tangential Valve (with a Tangential Inlet) and 4A. Probe Type (Electronic) must be
+picked off Choose before Next (Open IP is a pick); Next names the first one left in red and focuses it. The box opens on 3A (the Label
+first while it is blank) and each pick moves the focus on in that order. The Temperature is asked until a Default Temperature is saved.
 
 ## 3. Names and file names
 
@@ -8206,6 +8211,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    (the green circle).
 
 ## Change log
+- 2026-12-06: Rule 2.81 (OakBarn Brewery, his 4.5 picture: "Focus Order ... All become defaults 3A, 4, 5A, 4A. Ask the default Question"): vessel box musts 3A. Drain Valve, 5A. Tangential Valve, 4A. Probe Type before Next; focus order 3A, 5A, 4, 4A; Vessel 1's Temperature asked until a Default is saved. Help 248.
 - 2026-12-06: Rule 2.75 Screen 3 (OakBarn Brewery, his 1.3 picture: "Add this text and arrow"): a red ⬅ beside "Are you a morning person?" with "Hover Mouse Pointer here to see Hover Help, then Click so it comes up with a Close Button." Help 248.
 - 2026-12-06: Rule 5.37 (OakBarn Brewery: "I want a means to add a pivot point on an existing hose"): in Edit layout a hose has a small ring halfway between each two of its points; one click adds a bend point there that drags at once; two quick clicks on a bend point take it away; ↩ Put back (Ctrl+Z) undoes it. Help 153 (and French). BruControl Import: its Build page is the Panel's Edit layout, so it works the same there.
 - 2026-12-05: Default settings Skynet Control Defaults (OakBarn Brewery: "A New Default section dealing with Skynet Control. In that section: 1. Heating Elements, 2. Peltier Control (and all other Fermentation Cooling Type Controls)"): one Tick Box each for Heating Elements (also the Bottom Heater), Fermentation Chamber, Peltier, Glycol Coil and Glycol Jacket; the Setup Interview's Skynet Control? tick starts on it (Peltier unticked, the rest ticked, as before). Help 155.

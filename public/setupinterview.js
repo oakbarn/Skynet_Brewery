@@ -1652,12 +1652,21 @@ export function answerWords(q, v, ctx, a) {
   if (q.kind === 'pick') return choicesOf(q, ctx).find(([k]) => String(k) === String(v))?.[1] ?? String(v ?? '');
   return v === '' || v == null ? '(empty)' : String(v);
 }
+// the vessel box's musts, in their focus order (OakBarn Brewery, 2026-12-06, his 4.5 picture: "Focus Order 3A. Drain Valve (mandatory), if
+// there is a Tangential outlet 5A. Tangential Valve (mandatory), 4. Temperature, if 4. Temperature is left as Electronic 4A. Probe Type
+// (mandatory)"): a Drain Valve and a Tangential Valve must be picked off Choose (Open IP is a pick), an Electronic probe needs its Probe Type
+export const BOX_FOCUS = [['outletValve', '3A. Drain Valve'], ['tangentialValve', '5A. Tangential Valve'], ['tempKind', '4. Temperature'], ['probeType', '4A. Probe Type']];
+export const boxShows = (w, k) => !w || w.aio || w.simplePot ? false : k === 'outletValve' ? !!w.outlet && w.outlet !== 'none' : k === 'tangentialValve' ? !!w.tangential && w.tangential !== 'none'
+  : k === 'tempKind' ? !!w.tempKind && w.tempKind !== 'none' : k === 'probeType' ? w.tempKind === 'electronic' : false;
+export const boxMustMissing = w => BOX_FOCUS.filter(([k]) => k !== 'tempKind' && boxShows(w, k) && !w[k]);
 // a typed answer that is no good (null: fine)
 export function answerError(q, v, a) {
   // a vessel's Label is a must before Next ▶ (OakBarn Brewery, 2026-12-04: "On the vessel Build make the Label mandatory before Next"):
   // it names the vessel and every Device on it (Rule 3.1)
   if (q.lbl && !String(a?.[q.lbl] ?? '').trim()) return 'Type a Label for this vessel first: it names the vessel and its Devices.';
   if (q.kind === 'vesselbox' && a && !String(a[q.vessel + 'Label'] ?? '').trim()) return 'Type a Label for this vessel first: it names the vessel and its Devices.';
+  if (q.kind === 'vesselbox' && a) { let w = null; try { w = interviewPot(a, q.vessel); } catch { }
+    const m = w ? boxMustMissing(w) : []; if (m.length) return `${m[0][1]} is mandatory: choose one before Next${m[0][0] === 'probeType' ? '' : ' (Open IP if it has no valve)'}.`; }
   if (q.other && v === q.other.tick && !String(a?.[q.other.key] ?? '').trim()) return 'Other: type what it is, the box may not be blank.';
   if (q.id === 'elevation' && v !== '' && v != null && !(Number.isFinite(+v) && +v >= -500 && +v <= 30000)) return 'Elevation must be a number (or empty).';
   if (q.kind === 'size' && v && typeof v === 'object') {
