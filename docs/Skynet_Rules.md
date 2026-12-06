@@ -2230,7 +2230,7 @@ only (OakBarn Brewery, 2026-12-06, his Sparge Return picture, typos fixed: "If O
 (mandatory, not Choose), 3B. False Bottom, if 4 is Electronic and 4A is Choose, 4A. Probe Type (mandatory, not Choose). If Sparge Return
 is checked, 11A. Sparge Return (relabel as 1 line), 11B."): the box opens on the first of these; 11A's label is "11A. Sparge Return"
 (Build a Vessel's 9a too), its shutoff in its Hover Help. Fermentors get a mandatory Label too (OakBarn Brewery, 2026-12-06: "Fermentors get
-mandatory labels"), at the top of each fermentor's first page. The Temperature is asked until a Default Temperature is saved.
+mandatory labels"), at the top of each fermentor's first page. Its Devices on the Interface list start their Label as the fermentor's Label + their name (Brew Built Peltier; his Peltier picture: "Label was added when Built"). The Temperature is asked until a Default Temperature is saved.
 
 ## 3. Names and file names
 
@@ -8219,6 +8219,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    (the green circle).
 
 ## Change log
+- 2026-12-06: Rule 2.81 (OakBarn Brewery, his Add Device: Fermentor 1: Peltier picture: "Label was added when Built"): a fermentor's Devices on the Interface list (Peltier, Peltier Heat, Fermentation Chamber Cooling, Glycol Valve, Temperature) start their Label as the fermentor's Label + their name, as a vessel's do. Help 248.
 - 2026-12-06: Rule 2.81 (OakBarn Brewery, his Sparge Return picture): the vessel box focus passes by a must already picked (3A, 5A, 4A only while on Choose), 4. Temperature is in the order on Vessel 1 only, and 11A is relabeled "11A. Sparge Return" on one line (Build a Vessel 9a too). Help 248.
 - 2026-12-06: Rules 6.18, 6.33 (OakBarn Brewery, his Gas Burner Valve and Igniter pictures: "label Defaults to Vessel Label + Gas Valve. Additional Voice Command Vessel Label + Burner ... Turn on Brew Kettle Burner would open the gas valve and ignitor if required"): a Gas Valve's Burner Voice Command (burnerVoice) is a Home Assistant switch: ON turns its Igniter (flameIgniter) on, then opens the gas; OFF closes both; both must be Read & Control; Unique like any Voice Command. Interview Labels: <vessel> Gas Valve, <vessel> Igniter; the build ties the Igniter to its Gas Valve. Help 248.
 - 2026-12-06: Rule 2.81 (OakBarn Brewery, his Interface pictures): the Sparge Return probe and a fermentor's probe start on the Default Probe Type (Vessel 1's), no Type of Temperature Probe pop-up; Type of Gas Valve is a drop down ("Change to DDLB"). Help 248.
