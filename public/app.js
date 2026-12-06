@@ -8026,7 +8026,7 @@ async function buildBrewery(a, how) {
   for (const x of list) {
     const dv = devs[x.id]; if (!dv || placed.has(x.id)) continue;
     // under its own vessel (a gas burner valve, an igniter), side by side; a fermentor's Devices to the right of the vessels
-    const wsT = tabOf(dv, x.t), u = under[x.t] ??= wsT === tab ? { x: left, y: 60, n: 0 } : { x: 40, y: 60 + (+x.t.slice(1) - 1) * 200, n: 0 };
+    const wsT = tabOf(dv, x.t), u = under[x.t] ??= wsT === tab ? { x: left, y: 60, n: 0 } : { x: left, y: 60 + (+x.t.slice(1) - 1) * 200, n: 0 };      // a fermentor's: to the right of the vessels, never on top of them (2026-12-06, his picture)
     if (dv.external) {      // Externally Controlled (a Peltier): no Interface or Port, a Switch set by hand like a Manual control, with its Label and Voice Command
       const w = { type: 'switch', label: dv.label, workspace: wsT, x: u.x + u.n * 180, y: u.y, w: 150, h: 150, confirmation: true, ...(x.k === 'peltier' ? { byHandNote: MONITOR_NOTE } : {}), ...(dv.apiName ? { apiName: dv.apiName } : {}) }; u.n++;
       w.name = widgetSuggestion(w); autoNamed.add(w); keepOnBuild(w); stackNew(w); draft.elements.push(w); placed.add(x.id); continue;
@@ -8049,7 +8049,7 @@ async function buildBrewery(a, how) {
   for (const t of new Set(list.map(x => x.t))) {
     const cool = devs[`${t}_peltier`], heat = devs[`${t}_peltierHeat`], probe = devs[`${t}_probe`];
     if (!cool || cool.external || !heat || !probe) continue;
-    const u = under[t] ??= { x: left, y: 60, n: 0 }, label = `${targetWords(t)} Peltier`;
+    const u = under[t] ??= { x: left, y: 60 + (t[0] === 'f' ? (+t.slice(1) - 1) * 200 : 0), n: 0 }, label = `${targetWords(t)} Peltier`;
     const e = { type: FERM_TYPE, label, workspace: tabOf(cool, t), input: probe.name, heat: heat.name, cool: cool.name, mode: 'auto', ...Object.fromEntries(FERM_SETTINGS.map(([, k, , d]) => [k, d])),
       x: u.x + u.n * 210, y: u.y, w: 190, h: 60, offText: 'OFF' }; u.n++;
     const base = plainLetters(label).replace(/\s+/g, '_').replace(/[^\w]/g, '');
@@ -8059,7 +8059,7 @@ async function buildBrewery(a, how) {
   // a heat source or a way of cooling with Skynet Control? unticked: a Manual control (a Switch with a confirmation), under its vessel or
   // fermentor (OakBarn Brewery, 2026-12-04, his 4.2 picture: "Unchecked becomes manual widget with confirmation"; his 4.25 picture)
   const manualCtl = (t, words, note) => {
-    const u = under[t] ??= { x: left, y: 60, n: 0 }, label = `${targetLabel(a, t)} ${words}`;
+    const u = under[t] ??= { x: left, y: 60 + (t[0] === 'f' ? (+t.slice(1) - 1) * 200 : 0), n: 0 }, label = `${targetLabel(a, t)} ${words}`;
     const w = { type: 'switch', label, workspace: tabOf(null, t), x: u.x + u.n * 180, y: u.y, w: 150, h: 150, confirmation: true, ...(note ? { byHandNote: note } : {}) }; u.n++;
     w.name = widgetSuggestion(w); autoNamed.add(w); keepOnBuild(w); stackNew(w); draft.elements.push(w);
   };
@@ -8145,7 +8145,7 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
     // (OakBarn Brewery, 2026-12-06, his Gas Burner Valve picture: "label Defaults to Vessel Label + Gas Valve. Additional Voice Command Vessel
     // Label + Burner")
     { const own = ownerLabel(a, x.t), word = x.k === 'spargeProbe' ? 'Sparge Return Temperature' : x.kind === 'probe' ? 'Temperature' : x.k === 'element2' ? 'Heater 2' : x.kind === 'element' ? 'Heater'
-        : x.k === 'burner' ? 'Gas Valve' : x.k === 'igniter' ? 'Igniter' : x.k === 'spargeValve' ? 'Sparge Return Valve' : x.k === 'steamValve' ? 'Steam Slayer Valve' : '';
+        : x.k === 'burner' ? 'Gas Valve' : x.k === 'igniter' ? 'Igniter' : x.k === 'spargeValve' ? 'Sparge Return Valve' : x.k === 'steamValve' ? 'Steam Slayer Valve' : x.t[0] === 'f' ? x.words : '';      // a fermentor's: "Brew Built Peltier" (2026-12-06, his picture: "Label was added when Built")
       if (own && word) e._ivBox = { label: `${own} ${word}` };      // the Label box starts on it
       if (own && x.k === 'burner') e.burnerVoice = `${own} Burner`; }
   }
@@ -9471,7 +9471,7 @@ function potFields(w) {
     ...(w.heat === 'element' ? [['heater', '8a. Heater 1', 'sel', POT_HEATER, true], ...(on('heater') ? [['heaterHt', `8a. Heater 1: Height above the Bottom (${u})`, 'num'],
       ['heater2', '8b. Heater 2', 'sel', POT_HEATER, true], ...(on('heater2') ? [['heater2Ht', `8b. Heater 2: Height above the Bottom (${u})`, 'num']] : [])] : [])] : []),
     ...(w.heat === 'gas' ? [['_gas', POT_GAS_WARNING, 'warn'], ['gas', '8a. Gas', 'sel', POT_GAS], ['igniter', '8b. Igniter', 'sel', POT_IGNITER]] : []),
-    ['sparge', '9. Sparge Return', 'sel', POT_SPARGE, true], ...(on('sparge') ? [['spargeShut', '9a. Sparge Return Inlet Shutoff', 'sel', POT_SPARGE_SHUT], ['spargeTee', '9b. Temperature Probe', 'sel', POT_SPARGE_TEE]] : []),
+    ['sparge', '9. Sparge Return', 'sel', POT_SPARGE, true], ...(on('sparge') ? [['spargeShut', '9a. Sparge Return', 'sel', POT_SPARGE_SHUT], ['spargeTee', '9b. Temperature Probe', 'sel', POT_SPARGE_TEE]] : []),
     ['steam', '10. Steam Slayer', 'sel', POT_STEAM, true], ...(on('steam') ? [(w.steamPick ||= steamPickOf(w), ['steamPick', '10a. Steam Slayer IP', 'sel', STEAM_PICKS])] : []),
     ['herms', '11. HERMS Coil (Immersion)', 'sel', POT_HERMS, true], ...(on('herms') ? [['hermsMat', '11a. HERMS Coil: its metal', 'sel', POT_HERMS_MAT],
       ...(w.herms[0] === w.herms[1] ? [['hermsIn', '11b. HERMS Coil: the Inlet', 'sel', POT_HERMS_IN]] : [])] : []),
@@ -9605,7 +9605,7 @@ function ivVesselFields(w) {
       ['sparge', '11. Sparge Return', 'sel', POT_SPARGE, true, false, { tip: LAYOUT_TIP('The inlet near the top where wort or water comes back in.') }]])
       : two(['heat', '10. How Heated', 'sel', POT_HEAT, true, false, { tip: 'What heats this vessel.' }], ['sparge', '11. Sparge Return', 'sel', POT_SPARGE, true, false, { tip: LAYOUT_TIP('The inlet near the top where wort or water comes back in.') }])),
     ...(w.heat === 'gas' ? [['_gas', POT_GAS_WARNING, 'warn'], ...two(['gas', '10A. Gas', 'sel', POT_GAS, false, false, { tip: 'The gas valve on the burner.' }], ['igniter', '10B. Igniter', 'sel', POT_IGNITER, false, false, { tip: 'What lights the burner.' }])] : []),
-    ...(on('sparge') ? two(['spargeShut', '11A. Sparge Return Inlet Shutoff', 'sel', POT_SPARGE_SHUT, false, false, { tip: 'The shutoff on the Sparge Return inlet.' }], ['spargeTee', '11B. Temperature Probe', 'sel', POT_SPARGE_TEE, false, false, { tip: 'A Tee with a Temperature Probe on the Sparge Return, to read what comes back in.' }]) : []),
+    ...(on('sparge') ? two(['spargeShut', '11A. Sparge Return', 'sel', POT_SPARGE_SHUT, false, false, { tip: 'The shutoff on the Sparge Return inlet.' }], ['spargeTee', '11B. Temperature Probe', 'sel', POT_SPARGE_TEE, false, false, { tip: 'A Tee with a Temperature Probe on the Sparge Return, to read what comes back in.' }]) : []),
     // 11C. Sparge Probe: its Probe Type, starting on the vessel's own (4A) default (OakBarn Brewery, 2026-12-06, his 4.12 picture: "default to
     // same default as 4A default"); its Device is on the Interface list, Labelled "<vessel Label> Sparge Return Temperature"
     ...(on('sparge') && on('spargeTee') ? [(w.spargeProbeType ||= w.probeType || S.config.brewDefaults?.defProbeType || '', ['spargeProbeType', '11C. Sparge Probe', 'sel', probeChoices(), false, false, { tip: PROBE_TYPE_TIP }])] : []),
@@ -18295,10 +18295,14 @@ async function setupInterview({ first = false } = {}) {
           const fieldOf = k => { const n = box.querySelector(`[data-k="${k}"]`); return n && !n.disabled && n.offsetParent ? n : null; };
           const focusSel = k => { const n = fieldOf(k); if (n) { n.focus(); return true; } return false; };
           const mustGlow = () => { const miss = new Set(boxMustMissing(work).map(([k]) => k)); box.querySelector('select[data-k="probeType"]')?.classList.toggle('valveNoneSel', miss.has('probeType')); };
+          // (his Sparge Return picture, same day: "3A. Drain Valve (mandatory not Choose) [only] if 3A is Choose, 3B. False Bottom, 4A. Probe
+          // Type [only] if 4 is Electronic and 4A is Choose, if Sparge Return is Checked 11A, 11B"): a must already picked is passed by, and
+          // 4. Temperature is in the order only on Vessel 1, where it sets the Default (Rule 2.81)
+          const inOrder = x => boxShows(work, x) && !!fieldOf(x) && (!BOX_FOCUS.find(([k]) => k === x)[2] || boxMustMissing(work).some(([k]) => k === x)) && (x !== 'tempKind' || isVesselOne(v));
           box.addEventListener('change', e => { const k = e.target?.dataset?.k, at = BOX_FOCUS.findIndex(([x]) => x === k); mustGlow(); if (at < 0) return;
-            setTimeout(() => { for (const [x] of BOX_FOCUS.slice(at + 1)) if (boxShows(work, x) && focusSel(x)) return; }, 0); });
-          setTimeout(() => { mustGlow(); if (!box.isConnected || !String(a[v + 'Label'] ?? '').trim()) return; const m = boxMustMissing(work)[0];
-            if (m && focusSel(m[0])) return; const e0 = BOX_FOCUS.find(([x]) => boxShows(work, x) && fieldOf(x) && !fieldOf(x).value); if (e0 && focusSel(e0[0])) return;
+            setTimeout(() => { for (const [x] of BOX_FOCUS.slice(at + 1)) if (inOrder(x) && focusSel(x)) return; }, 0); });
+          setTimeout(() => { mustGlow(); if (!box.isConnected || !String(a[v + 'Label'] ?? '').trim()) return;
+            for (const [x] of BOX_FOCUS) if (inOrder(x) && focusSel(x)) return;
             for (const [x] of BOX_FOCUS) if (boxShows(work, x) && focusSel(x)) break; }, 60);
           // an All in One: Skynet Control? beside its heading (the same Tick Box as under its All in One tick), and 15. Graphic: its name,
           // the pictures pop up from 🖼 Choose (OakBarn Brewery, 2026-12-02, his 4.5 picture: "Put Name here but have the Picture Picker
