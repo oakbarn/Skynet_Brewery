@@ -7979,6 +7979,7 @@ async function buildBrewery(a, how) {
   const tab = interviewTabs(a)[0]; if (!draft.workspaces.some(x => x.name === tab)) throw new Error('This Schema has no Tab to build on');
   const tabOf = (dv, t) => draft.workspaces.some(x => x.name === dv?.workspace) ? dv.workspace : interviewTabOf(a, t);
   const placed = new Set(), made = [], under = {};
+  const was0 = new Set(draft.graphics.map(x => x.id)), wasEl0 = new Set(draft.elements);      // what was there before the vessels (to center them after)
   let left = BUILD_AREAS.vessel.x;      // each vessel to the right of the one before, in the order picked (left to right), in the Vessel Reservation Area
   for (const tg of (how?.order?.length ? how.order : buildTargets(a))) {
     // an All in One picked by its picture: placed from its Vessel Template (its IPs, and the Brewzilla's QD hose, come with it); its
@@ -8026,6 +8027,16 @@ async function buildBrewery(a, how) {
       if (e.vpKind === 'element') for (const f of ['input', 'heatMethod', ...HEAT_METHODS.flatMap(([m]) => HEAT_SETTINGS[m].map(z => z[1]))]) if (dv[f] !== undefined) e[f] = dv[f];
       placed.add(`${tg}_${BUILD_SPOT_DEV[k]}`); }
   }
+  // the vessels, with their chains and Devices, centered across the Vessel Reservation Area (OakBarn Brewery, 2026-12-06: "Center the
+  // vessel horizontal in the Vessel area")
+  { const vt = draft.graphics.find(x => !was0.has(x.id) && eqClass(x))?.workspace, ws = draft.workspaces.find(x => x.name === vt), W = +ws?.width || 1920,
+      ng = draft.graphics.filter(x => !was0.has(x.id) && x.workspace === vt), ne = draft.elements.filter(e => !wasEl0.has(e) && e.workspace === vt), xs = [];
+    for (const x of ng) if (Array.isArray(x.points)) for (const [px] of x.points) xs.push(px, px); else xs.push(+x.x || 0, (+x.x || 0) + (+x.w || 0));
+    for (const e of ne) xs.push(+e.x || 0, (+e.x || 0) + (+e.w || 0));
+    if (xs.length) { const lo = Math.min(...xs), hi = Math.max(...xs), A = BUILD_AREAS.vessel.x, R = W - 20, dx = Math.round(A + Math.max(0, (R - A - (hi - lo)) / 2) - lo);
+      if (dx) { for (const x of ng) { if (Array.isArray(x.points)) x.points = x.points.map(([px, py, ...r]) => [px + dx, py, ...r]); else x.x = (+x.x || 0) + dx; }
+        for (const e of ne) e.x = (+e.x || 0) + dx;
+        for (const u of Object.values(under)) u.x += dx; } } }
   // the Manifold Section (OakBarn Brewery, 2026-11-30, his Save and Build picture): the pumps in one row under the vessels, left to right
   // in the order picked, each a Skynet pump (as saved on the list) or a Manual Pump
   const mY = Math.max(BUILD_AREAS.manifold.y, ...Object.values(under).map(u => u.y + 200)), mOrder = how?.mOrder?.length ? how.mOrder : manifoldItems(a);
@@ -8223,7 +8234,9 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
 const PROBE_KIND_TIP = 'The kind of probe. Pick another one and the box opens again for it, keeping its Label, Tab and Voice Command.';
 const API_SAME_TIP = 'Ticked: the Voice Command is the Label, and follows it when the Label changes.';
 const apiSameField = w => ['_apiSame', 'Voice Command same as Label', 'tick', null, false, false, { tip: API_SAME_TIP }];
-const apiSameStart = w => { w._apiSame = !!String(w.label ?? '').trim() && cleanApiName(w.apiName) === cleanApiName(w.label); };
+// ticked to start on every dialog (OakBarn Brewery, 2026-12-06: "Default the Voice Command same as Label to checked on all dialogs"), unless
+// its Voice Command was already typed different from its Label
+const apiSameStart = w => { w._apiSame = !String(w.apiName ?? '').trim() || cleanApiName(w.apiName) === cleanApiName(w.label); };
 // a dialog's fields with the Voice Command moved to right after Label Visible (a line of its own, the third), and the "same as Label" Tick
 // Box on the Label Visible line (or on the Voice Command line when Label Visible already has a box beside it)
 function voiceUp(fields) {
@@ -8344,7 +8357,7 @@ async function newDeviceDialog(e, hint, what) {
   if (ivDevice && !e._ivSaved && String(e._ivBox?.label ?? '').trim()) work.label = e._ivBox.label;
   if (e._ivKeep) { const k = { ...e._ivKeep }; if (/^tP_\w+_\d+$/.test(k.label || '')) delete k.label; Object.assign(work, k); if (k.device) e.device = k.device; if (k.workspace) e.workspace = k.workspace; delete e._ivKeep; }      // ✎ Change on the Setup Interview's list: its own Label and Name, as saved
   if (ivDevice) work.apiName = e.apiName ?? '';
-  if (ivDevice) apiSameStart(work);
+  apiSameStart(work);
   if (ivDevice && e.type === 'temperature') work._probeKind = tempKey(e);
   if (dd) { work.database = e.database; work.api = e.api; work.apiName = e.apiName; dbToWork(work); }       // Database and .API in its ⬢ pop-up (Fritz's screen 7)
   if (dd) Object.assign(work, { x: e.x, y: e.y, imageOff: e.imageOff, subtype: e.subtype, tap: pr ? undefined : e.tap || 'toggle', imageOverlay: e.imageOverlay, flipH: e.flipH, flipV: e.flipV, nameFontSize: e.nameFontSize, nameFontFamily: e.nameFontFamily, nameBold: e.nameBold, nameColor: e.nameColor, nameBg: e.nameBg, nameAlign: e.nameAlign });
@@ -8425,7 +8438,7 @@ async function newDeviceDialog(e, hint, what) {
     ivProbeNext = { key: ev.target.value, keep: Object.fromEntries(['label', 'hideName', 'apiName', 'workspace', 'device'].filter(k => w[k] !== undefined).map(k => [k, w[k]])) };
     $('#dlg').close('ivKind'); };
   if (ivDevice && e.type === 'temperature') dlgEl.addEventListener('change', probeKind, true);
-  if (ivDevice) { dlgEl.addEventListener('input', apiSame, true); dlgEl.addEventListener('change', apiSame, true); setTimeout(() => apiSameSync(dlgEl), 0); }
+  dlgEl.addEventListener('input', apiSame, true); dlgEl.addEventListener('change', apiSame, true); setTimeout(() => apiSameSync(dlgEl), 0);      // every Device dialog
   try {
     const autoNames = new Set();      // every Suggested Name this box has filled in: a name still one of them was not typed (OakBarn Brewery, 2026-11-24: "I did not suggest the name, Skynet did")
     for (;;) {

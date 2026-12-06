@@ -103,3 +103,11 @@ console.log('build scale and chains ok');
   assert.match(app, /if \(how\.image\) u\.image = how\.image;/);
   assert.match(app, /if \(how\.shut\) \{ const ip = draft\.graphics\.find\(x => x\.kind === 'ip' && x\.attachTo === u\.id && x\.port === how\.shut\);/, 'the probe end has no IP');
   console.log('sparge tee probe ok'); }
+// Fritz 2026-12-06: "Center the vessel horizontal in the Vessel area"; "Default the Voice Command same as Label to checked on all dialogs"
+{ const fs = await import('node:fs'), app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /const was0 = new Set\(draft\.graphics\.map\(x => x\.id\)\), wasEl0 = new Set\(draft\.elements\);/);
+  assert.match(app, /dx = Math\.round\(A \+ Math\.max\(0, \(R - A - \(hi - lo\)\) \/ 2\) - lo\);/, 'centered across the Vessel Reservation Area');
+  assert.match(app, /for \(const u of Object\.values\(under\)\) u\.x \+= dx;/, 'the Devices under them go with them');
+  assert.match(app, /const apiSameStart = w => \{ w\._apiSame = !String\(w\.apiName \?\? ''\)\.trim\(\) \|\| cleanApiName\(w\.apiName\) === cleanApiName\(w\.label\); \};/, 'ticked to start');
+  assert.ok(!/if \(ivDevice\) apiSameStart\(work\);/.test(app), 'every Device dialog, not only the interview');
+  console.log('vessels centered, Voice Command same as Label ticked ok'); }
