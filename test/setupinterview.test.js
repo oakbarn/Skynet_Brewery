@@ -1369,3 +1369,14 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.ok(m.SETUP_TICK_HELP && !/Fritz|Rule/.test(m.SETUP_TICK_HELP));
   assert.match(app, /fieldTip\(SETUP_TICK\.ask, SETUP_TICK_HELP\)\); return l; \}\)\(h\('span', \{ class: 'tipLbl', 'data-help': SETUP_TICK_HELP \}, SETUP_TICK\.ask\)\)/);
   console.log('setup interview: morning person Hover Help ok'); }
+// 2026-12-05 ("Vessel 1 sets the defaults. When a field is changed, Skynet wants to know if that is the Default"): only Vessel 1 asks,
+// on every change that is not the default; Vessel 2 and on start on the default; Build a Vessel no longer asks
+{ const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), m = await import('../public/setupinterview.js');
+  assert.match(app, /const isVesselOne = v => v === 'vessel' \|\| v === 'v1';/);
+  assert.match(app, /!isVesselOne\(v\) \|\| \(S\.config\.brewDefaults \|\| \{\}\)\[key\] === val\) return;/, 'valves: Vessel 1 only, not when it is already the default');
+  assert.match(app, /if \(x\) askDefaultValve\(a, v, r\.key, x, r\.choices\)/); assert.ok(!/BV_VALVE_SEL/.test(app), 'Build a Vessel does not ask');
+  assert.match(app, /async function askDefaultPart\(was, now\)/); assert.match(app, /setupPartRows\(mrows, v, \(\) => \{ asked\(\{ \.\.\.v \}\); draw\(\); \}\)/);
+  assert.match(app, /one \? label === d\.defProbeType : set \|\| defProbeAsked\.has\(box\)/, 'probe: Vessel 1 asks on every change');
+  assert.match(app, /partsSeeded\.add\(q\.id\); const hp = partsClean\(S\.config\.brewDefaults\?\.hsvParts\)/, 'Vessel 2 starts on the default as it is now');
+  assert.equal(m.SETUP_QUESTIONS.find(q => q.id === 'v2Parts').start({ defaults: { hsvParts: { skirt: 'flc' }, v2Parts: {} } }, {}).skirt, 'flc', 'none saved: the default');
+  console.log('setup interview: Vessel 1 sets the defaults ok'); }

@@ -62,7 +62,7 @@ for (const l of [vp.POT_OUTLET, vp.POT_PROBE, vp.POT_TANGENTIAL, vp.POT_VOLSENSO
   assert.deepEqual(si.boxValvesNone(w), ['Drain', 'Tangential Inlet'], 'Choose is red like Open IP'); }
 assert.match(app, /const POT_VALVES_CHOOSE = \[\['', 'Choose'\], \.\.\.POT_VALVES\]/);
 assert.match(app, /const defProbeAsked = new WeakSet\(\)/);
-// Choose moved off asks to make the pick the default (his 2nd vessel box picture); No keeps the Default at the interview's Finish
-assert.match(app, /if \(!was\) askDefaultValve\(a, v, k, work\[vf\], choices\)/); assert.match(app, /if \(!was && x\) askDefaultValve\(a, v, r\.key, x, r\.choices\)/);
+// a changed valve asks to make the pick the default (Vessel 1 only); No keeps the Default at the interview's Finish
+assert.match(app, /askDefaultValve\(a, v, k, work\[vf\], choices\)/); assert.match(app, /if \(x\) askDefaultValve\(a, v, r\.key, x, r\.choices\)/);   // Vessel 1 asks on every change (2026-12-05)
 assert.match(si.setupSave.toString(), /a\[r\.id \+ 'NoDef'\]/);
 console.log('correct1205 tests passed');

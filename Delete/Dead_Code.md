@@ -756,3 +756,19 @@ function defVesselGrids(body, units) {
       for (const [k, x] of Object.entries(typed)) if (x !== undefined && x !== '') w[k] = x;
       const box = vesselBoxDiff(w, base); if (box) d[v + 'Box'] = box; else delete d[v + 'Box']; }
 ```
+
+
+## PR 708: Build a Vessel no longer asks for the default (2026-12-05)
+
+OakBarn Brewery: "Vessel 1 sets the defaults" (Rule 2.81). Only Vessel 1 of the Setup Interview asks now.
+
+### 708a. public/app.js: Build a Vessel's Drain and Tangential Valve ask
+
+```js
+// Build a Vessel's Drain Valve and Tangential Valve: moved off Choose, asks to make it the Hot Side Vessel Default, the same as the Setup
+// Interview (OakBarn Brewery, 2026-12-05: "Choice triggers the ask User Default pop up"); the interview's vessel box asks on its own
+const BV_VALVE_SEL = 'select[data-k="outletValve"], select[data-k="tangentialValve"]';
+document.addEventListener('focusin', ev => { const t = ev.target; if (t?.matches?.(BV_VALVE_SEL)) t.dataset.was = t.value; }, true);
+document.addEventListener('change', ev => { const t = ev.target; if (!t?.matches?.(BV_VALVE_SEL) || t.closest('.ivVesselBox') || t.dataset.was !== '' || !t.value) return;
+  t.dataset.was = t.value; askDefaultValve(null, 'vessel', t.dataset.k === 'outletValve' ? 'Outlet' : 'Tangential', t.value, POT_VALVES).catch(e => toast(e.message, true)); }, true);
+```

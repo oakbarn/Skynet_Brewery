@@ -368,7 +368,7 @@ function buildRows(v, who, of, when, partsStart, sizeStart, partsShow) {
   // an All in One placed from its Vessel Template (its picture picked): no size and no pictures, the Template has them
   const notTpl = v === 'vessel' ? { show: a => !aioTemplateOf(a) } : {};
   return [
-    // a new vessel (no parts of its own saved yet) starts on the one Hot Side Vessel Default (OakBarn Brewery, 2026-12-05: "No Vessel 1 - 8,
+    // a new vessel (no parts of its own saved yet, or none ticked) starts on the one Hot Side Vessel Default (OakBarn Brewery, 2026-12-05: "No Vessel 1 - 8,
     // just Hot Side Vessel Default ... Applies to any new vessel")
     // the parts, with how Skynet places the IPs above them on the same page (OakBarn Brewery, 2026-11-28: "combine into 1", his words
     // in place of the IP Placements page)
@@ -376,7 +376,7 @@ function buildRows(v, who, of, when, partsStart, sizeStart, partsShow) {
       ask: 'Does your vessel have any of these?', why: 'Tick every one it has (or none), and pick where it is on the vessel. Skynet builds the vessel from them.',
       choices: (ctx, a) => PARTS_ASKED((a ?? ctx?.answers)?.[v + 'Heat']),
       // an Internal Electric Element is one of the parts, where its Tick Box said it is
-      start: (ctx, a) => { const o = { ...(ctx?.defaults?.[v + 'Parts'] == null ? partsClean(ctx?.defaults?.hsvParts) : {}), ...(partsStart(ctx, a) || {}) }; if (a?.[v + 'Heat'] === 'element') o.element = a?.[v + 'Parts']?.element || o.element || PART_SPOT.element; return o; } },
+      start: (ctx, a) => { const o = { ...(!Object.keys(partsClean(ctx?.defaults?.[v + 'Parts'])).length ? partsClean(ctx?.defaults?.hsvParts) : {}), ...(partsStart(ctx, a) || {}) }; if (a?.[v + 'Heat'] === 'element') o.element = a?.[v + 'Parts']?.element || o.element || PART_SPOT.element; return o; } },
     // the vessel's box, laid out as Build a Vessel on the Build Tab (OakBarn Brewery, 2026-11-30, his Setup Interview 3.5 picture: "IT should
     // go at 3.5 and then the old 3.5 becomes 3.6"; "The 3.1 to 3.4 stay and the new 3.5 is fed by 3.1 to 3.4"): every box starts from the
     // answers before it (how heated, used for, the parts); only what is changed here is kept (vesselBoxClean)
