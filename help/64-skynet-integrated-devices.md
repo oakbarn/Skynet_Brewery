@@ -37,7 +37,7 @@ A RIMS tube put on a Tab from **☰ Menu > Equipment Templates** (the **RIMS_Tub
 
 ## Thermowells
 
-A **Thermowell** is a Temperature Device drawn as a TC 1.5 thermowell. There are three: **Short**, **Medium** and **Long**. Pick **Devices: Skynet > Thermowell, Short** (or Medium, Long) in the Add list. A pop-up asks **2a. Type of Temperature Probe** in it; then the New Device box goes on as for every Device (Interface, Device Type, Available Ports, Label).
+A **Thermowell** is a Temperature Device drawn as a TC 1.5 thermowell. There are three: **Short**, **Medium** and **Long**. Pick **Devices: Skynet > Thermowell, Short** (or Medium, Long) in the Add list. A pop-up asks **2a. Type of Temperature Probe** in it (a drop down starting on Choose, then OK); then the New Device box goes on as for every Device (Interface, Device Type, Available Ports, Label).
 
 ## Skynet TC 1.5 fittings
 

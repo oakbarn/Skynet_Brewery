@@ -37,7 +37,7 @@ Un tube RIMS mis sur un Tab depuis **☰ Menu > Equipment Templates** (le Templa
 
 ## Doigts de gant {#thermowells}
 
-Un **Thermowell** (doigt de gant) est un Device de température dessiné comme un doigt de gant TC 1.5. Il y en a trois : **Short**, **Medium** et **Long**. Choisissez **Devices: Skynet > Thermowell, Short** (ou Medium, Long) dans la liste Add. Une fenêtre demande **2a. Type of Temperature Probe** (type de sonde) qui y va ; puis la fenêtre New Device continue comme pour chaque Device (Interface, Device Type, Available Ports, Label).
+Un **Thermowell** (doigt de gant) est un Device de température dessiné comme un doigt de gant TC 1.5. Il y en a trois : **Short**, **Medium** et **Long**. Choisissez **Devices: Skynet > Thermowell, Short** (ou Medium, Long) dans la liste Add. Une fenêtre demande **2a. Type of Temperature Probe** (type de sonde) qui y va (une liste déroulante qui commence sur Choose, puis OK) ; puis la fenêtre New Device continue comme pour chaque Device (Interface, Device Type, Available Ports, Label).
 
 ## Raccords Skynet TC 1.5 {#skynet-tc-1-5-fittings}
 
