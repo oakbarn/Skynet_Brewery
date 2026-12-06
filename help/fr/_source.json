@@ -62,7 +62,7 @@
  "61-check-valves-and-flow-meters": "a21e48ba40243d8d",
  "62-skynet-vessels": "6977d0606115a604",
  "63-allowed-names": "3c22bf1da552fdcf",
- "64-skynet-integrated-devices": "65a8654824088216",
+ "64-skynet-integrated-devices": "fb317e5bd6a31e33",
  "65-skynet-integrated-electric-kettle": "77a359b1970e796d",
  "66-add-a-vessel": "dfcfe799b404ac6e",
  "67-every-screen-in-the-menu": "08bba74eb6faa0a7",
@@ -241,7 +241,7 @@
  "245-value-widget-formats": "862fd1499939fe6f",
  "246-skynet-brew-timers": "e1a030f685c7d932",
  "247-fix-before-next-brew-day": "339ba9bebba8a2c8",
- "248-setup-interview": "6c7d6baa5593495f",
+ "248-setup-interview": "4c4d56a5815bba7e",
  "249-recipe-interview": "a1587ebdcb315284",
  "250-transfer-profile": "ecb6aef6f7bdc2f2",
  "251-reserved-voice-commands": "3ca4ef063599e8b1"

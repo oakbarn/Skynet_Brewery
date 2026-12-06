@@ -4245,7 +4245,10 @@ function noticeDialog(title, text, button = 'Acknowledge') {
   });
 }
 // same: the buttons the same width, one line each, what each one is in its Hover Help (OakBarn Brewery, 2026-11-30: "KISS")
+// over six choices: a drop down and OK, never a long column of buttons (Rule 2.6: "Over 6 must be DDLB"; OakBarn Brewery, 2026-12-06, his
+// Type of Temperature Probe picture: "Change to a DDLB"); it starts on Choose, OK waits for a pick
 function choose(title, buttons, current, same = false) {
+  if (buttons.length > 6) return chooseDrop(title, buttons, current);
   return new Promise(res => {
     const d = $('#valDlg'); d.innerHTML = '';
     const close = v => { d.close(); res(v); };
@@ -4255,6 +4258,21 @@ function choose(title, buttons, current, same = false) {
       h('div', { class: 'vdBtns' }, h('button', { type: 'button', class: 'big', onclick: () => close(undefined) }, 'Cancel')));
     d.oncancel = () => res(undefined);
     d.showModal();
+  });
+}
+
+function chooseDrop(title, buttons, current) {
+  return new Promise(res => {
+    const d = $('#valDlg'); d.innerHTML = '';
+    const close = v => { d.close(); res(v); };
+    const tt = h('div', { class: 'vdTitle' }); setRich(tt, title);
+    const sel = h('select', { class: 'vdDrop' }, h('option', { value: '' }, 'Choose'), ...buttons.map(([label, , tip], i) => h('option', { value: String(i), ...(tip ? { title: tip } : {}) }, label)));
+    const at = buttons.findIndex(([, val]) => val === current && current !== undefined); if (at >= 0) sel.value = String(at);
+    const ok = h('button', { type: 'button', class: 'big primary', disabled: sel.value === '', onclick: () => { if (sel.value !== '') close(buttons[+sel.value][1]); } }, 'OK');
+    sel.onchange = () => { ok.disabled = sel.value === ''; if (!ok.disabled) ok.focus(); };
+    d.append(tt, h('div', { class: 'vdRow' }, sel), h('div', { class: 'vdBtns' }, ok, h('button', { type: 'button', class: 'big', onclick: () => close(undefined) }, 'Cancel')));
+    d.oncancel = () => res(undefined);
+    d.showModal(); setTimeout(() => sel.focus(), 50);
   });
 }
 
@@ -8089,9 +8107,12 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
     if (x.kind === 'probe') {
       // no Type of Temperature Probe pop-up when the vessel's box picked the Probe Type (OakBarn Brewery, 2026-11-30, his picture: "One
       // Click Rule!"); its Device Type drop down changes it
-      let key = ivProbeSwap?.key; if (!key) { try { const pt = x.t[0] === 'f' ? '' : interviewPot(a, x.t)[x.k === 'spargeProbe' ? 'spargeProbeType' : 'probeType']; key = tempKinds().find(([, l]) => l === pt)?.[0]; } catch { } }
+      // a Sparge Return probe or a fermentor's probe with none picked starts on the Default Probe Type, Vessel 1's (OakBarn Brewery, 2026-12-06,
+      // his Interface picture: "Default this to the same default as Vessel 1 Temperature Probe Default")
+      let key = ivProbeSwap?.key; if (!key) { let pt = ''; try { pt = x.t[0] === 'f' ? '' : interviewPot(a, x.t)[x.k === 'spargeProbe' ? 'spargeProbeType' : 'probeType']; } catch { }
+        key = tempKinds().find(([, l]) => l === (pt || S.config.brewDefaults?.defProbeType || a?.defProbeType))?.[0]; }
       // nothing picked before: the short Type of Temperature Probe pop-up (OakBarn Brewery, 2026-11-30: "now without all the clutter it is OK")
-      if (!key) { key = await choose(`Type of Temperature Probe: ${title}`, tempKinds().map(([k, l, x]) => [l, k, PROBE_SHORT_TIPS[probeShortKey(x)]]), tempKinds()[0][0], true); if (key === undefined) return null; }
+      if (!key) { key = await choose(`Type of Temperature Probe: ${title}`, tempKinds().map(([k, l, x]) => [l, k, PROBE_SHORT_TIPS[probeShortKey(x)]]), undefined, true); if (key === undefined) return null; }
       const [img, w] = THERMOWELLS.Short;
       e = { name: 'Temp_New', type: 'temperature', subtype: 'thermowell', thermowell: 'Short', w, h: 60, units: '°F', precision: 1, ...clone(tempKindOf(key)), backpath: img, background: 1 };
       if (ivProbeSwap) e._ivKeep = ivProbeSwap.keep;
@@ -8101,7 +8122,7 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
     } else if (x.kind === 'element') { e = { name: 'H_ElementNew', ...clone(PRESETS.element), imageOff: ELEM_OFF, imageOn: ELEM_ON, _title: title, ...(link ? { input: IV_VESSEL_PROBE } : {}) };      // on its vessel's probe
       try { const m = interviewPot(a, x.t)[x.k === 'element2' ? 'heater2Method' : 'heaterMethod']; if (VESSEL_HEAT_METHODS.some(([k]) => k === m)) e.heatMethod = m; } catch { } }      // the Method on its vessel's box (2026-12-06)
     else if (x.k === 'burner') {      // the Gas Burner Valve: built from the real valve, picked first (OakBarn Brewery, 2026-11-30)
-      const kind = await choose(`Type of Gas Valve: ${title}`, GAS_VALVE_TYPES.map(([k, w]) => [shortWords(w), k, GAS_VALVE_TIPS[k]]), GAS_VALVE_TYPES[0][0], true);
+      const kind = await chooseDrop(`Type of Gas Valve: ${title}`, GAS_VALVE_TYPES.map(([k, w]) => [shortWords(w), k, GAS_VALVE_TIPS[k]]));      // a drop down (OakBarn Brewery, 2026-12-06: "Change to DDLB")
       if (kind === undefined) return null;
       const g = GAS_VALVE_TYPES.find(([k]) => k === kind);
       e = { name: 'GasValveNew', ...clone(PRESETS.valve), imageOff: 'Images/Skynet/Valves/Valve_Gas_Solenoid_ClosedH.svg', gasValve: kind, gasPower: g[2], tap: 'toggle', _title: `${title}: ${shortWords(g[1])}` };
@@ -8776,7 +8797,7 @@ function sizeProbeTee(e, pw) {
 }
 async function newProbeTee(kind) {
   const t = PROBE_TEES[kind]; if (!t) return;
-  const key = await choose(`2a. Type of Temperature Probe in the ${t.label}`, tempKinds().map(([k, l]) => [l, k]), tempKinds()[0][0]);
+  const key = await choose(`2a. Type of Temperature Probe in the ${t.label}`, tempKinds().map(([k, l]) => [l, k]), undefined);
   if (key === undefined) return;
   const D = TD(), e = { name: 'Temp_New', type: 'temperature', subtype: 'probeTee', probeTee: kind, workspace: wsName, x: D.x, y: D.y, w: t.size[0], h: t.size[1], units: '°C', precision: 1, ...clone(tempKindOf(key)), backpath: t.img, background: 1 };
   if (!D.visible) e.visibility = 'hidden';
@@ -8787,7 +8808,7 @@ async function newProbeTee(kind) {
 }
 async function newThermowell(length) {
   const [img, w] = THERMOWELLS[length] || THERMOWELLS.Short;
-  const key = await choose(`2a. Type of Temperature Probe in the ${length} Thermowell`, tempKinds().map(([k, l]) => [l, k]), tempKinds()[0][0]);
+  const key = await choose(`2a. Type of Temperature Probe in the ${length} Thermowell`, tempKinds().map(([k, l]) => [l, k]), undefined);
   if (key === undefined) return;
   const D = TD(), e = { name: 'Temp_New', type: 'temperature', subtype: 'thermowell', thermowell: length, workspace: wsName, x: D.x, y: D.y, w, h: 60, units: '°C', precision: 1, ...clone(tempKindOf(key)), backpath: img, background: 1 };
   if (!D.visible) e.visibility = 'hidden';

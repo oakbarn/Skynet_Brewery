@@ -551,6 +551,9 @@ export function interviewPot(a, v, box = true, taken = null) {
   // it still set the valves
   if (w.tempKind === 'electronic' && !w.probeType && a?.defProbeType) w.probeType = a.defProbeType;      // Default settings' Probe Type (2026-12-02)
   const bx = box ? vesselBoxClean(a?.[v + 'Box']) : null; if (bx) Object.assign(w, bx);
+  // 11C. Sparge Probe: on the Default Probe Type, Vessel 1's, until picked (OakBarn Brewery, 2026-12-06: "Default this to the same default as
+  // Vessel 1 Temperature Probe Default")
+  if (!w.spargeProbeType && (a?.defProbeType || w.probeType)) w.spargeProbeType = a?.defProbeType || w.probeType;
   // 4d. Process: one of its General Type's; not set by hand, the first one no vessel before it uses
   const tk = /^v\d+$/.test(v) ? taken || processTakenBefore(a, v) : new Set(), free = (k, l) => { if (!(l.includes(w[k]) && bx?.[k] !== undefined)) w[k] = l.find(x => !tk.has(x)) || l[0] || ''; };
   free('process', vesselProcesses(w.vtype));

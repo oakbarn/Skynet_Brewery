@@ -1454,3 +1454,12 @@ console.log('setup interview: size boxes and Click to proceed ok');
 { for (let n = 1; n <= 9; n++) { const q = SETUP_QUESTIONS.find(x => x.id === `f${n}Type`); if (!q) continue; assert.equal(q.lbl, `f${n}Label`);
     assert.match(answerError(q, 'conical', { [`f${n}Label`]: ' ' }), /Type a Label/); assert.equal(answerError(q, 'conical', { [`f${n}Label`]: 'Big Bertha' }), null); }
   console.log('setup interview: fermentor Labels ok'); }
+// a pop-up with more than six choices is a drop down (Rule 2.6; OakBarn Brewery, 2026-12-06: "Change to a DDLB")
+{ assert.match(app, /if \(buttons\.length > 6\) return chooseDrop\(title, buttons, current\);/);
+  assert.match(app, /h\('option', \{ value: '' \}, 'Choose'\)/);
+  assert.ok(!/tempKinds\(\)\[0\]\[0\]\)/.test(app), 'the Type of Temperature Probe pop-ups start on Choose');
+  console.log('setup interview: over six choices = drop down ok'); }
+// 11C. Sparge Probe starts on the Default Probe Type (OakBarn Brewery, 2026-12-06: "same default as Vessel 1 Temperature Probe Default")
+{ const pot = ivPot({ vesselCount: '2', v1Heat: 'noheat', v1Parts: { sparge: 'fhr' }, v1Box: { spargeTee: 'instrument' }, defProbeType: 'PT100 RTD (MAX31865 board)' }, 'v1');
+  assert.equal(pot.spargeProbeType, 'PT100 RTD (MAX31865 board)');
+  console.log('setup interview: sparge probe default ok'); }

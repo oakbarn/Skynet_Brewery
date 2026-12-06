@@ -653,7 +653,8 @@ the Panel Updates sandbox to change one at a time. A list that can grow ("Add ne
 item 3: "Change Slider to DDLB"; on the Rule 2.6 question: "it is the normal way that DDLBs work. and It is actually sort of 3. Click
 Down Arrow to show choices, Slider if list is long. Click to Select. So any DDLB as a way to choose something works that way in any
 program, not just Skynet"; "The rule should be if desired. Not if always just allowed"; "Over 6 must be DDLB"):
-- **More than six choices:** a dropdown, always. **CHANGED 2026-11-27 for Tick Boxes** (OakBarn Brewery: "Make the dialogs a little
+- **More than six choices:** a dropdown, always (a pop-up with more than six buttons shows a dropdown starting on Choose and OK instead, 2026-12-06,
+  OakBarn Brewery, his Type of Temperature Probe picture: "Change to a DDLB"). **CHANGED 2026-11-27 for Tick Boxes** (OakBarn Brewery: "Make the dialogs a little
   wider so they can accept up to 8 Check Boxes. That will be a change that you can have up to 8 Tick Boxes"): **Tick Boxes** (a pick-one
   shown as boxes to tick, as in the Setup Interview, Rule 2.75) may have **up to 8** on one line; more than 8 is a dropdown. One-click
   boxes and other lists keep six. The Setup Interview dialog is 900 px wide so 8 fit, each label wrapping to up to 4 lines.
@@ -8214,6 +8215,8 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    (the green circle).
 
 ## Change log
+- 2026-12-06: Rule 2.81 (OakBarn Brewery, his Interface pictures): the Sparge Return probe and a fermentor's probe start on the Default Probe Type (Vessel 1's), no Type of Temperature Probe pop-up; Type of Gas Valve is a drop down ("Change to DDLB"). Help 248.
+- 2026-12-06: Rule 2.6 (OakBarn Brewery, his Type of Temperature Probe picture: "Change to a DDLB"): every pick-one pop-up with more than six choices is a dropdown starting on Choose, with OK and Cancel; the Type of Temperature Probe pop-ups start on Choose.
 - 2026-12-06: Rule 2.81: focus order adds 3B. False Bottom, 11A and 11B (his Vessel 2 picture); Fermentors get mandatory labels (OakBarn Brewery). Help 248.
 - 2026-12-06: Rule 2.81 (OakBarn Brewery, his 4.5 picture: "Focus Order ... All become defaults 3A, 4, 5A, 4A. Ask the default Question"): vessel box musts 3A. Drain Valve, 5A. Tangential Valve, 4A. Probe Type before Next; focus order 3A, 5A, 4, 4A; Vessel 1's Temperature asked until a Default is saved. Help 248.
 - 2026-12-06: Rule 2.75 Screen 3 (OakBarn Brewery, his 1.3 picture: "Add this text and arrow"): a red ⬅ beside "Are you a morning person?" with "Hover Mouse Pointer here to see Hover Help, then Click so it comes up with a Close Button." Help 248.
