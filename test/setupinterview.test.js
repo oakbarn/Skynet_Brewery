@@ -1119,7 +1119,8 @@ console.log('setup interview: size boxes and Click to proceed ok');
 // the Steam Slayer drawn on the Built picture, with its Reducer when picked (OakBarn Brewery, 2026-11-30: "and on a steam slayer")
 { const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(src, /if \(mode === 'built'\) \{ const out = p\.x < 0\.5 \? -1 : 1, rd = steamRd\(w\), fit = w\.steamFit/);
-  assert.match(src, /d\.innerHTML = steamSlayerSvg\(out\)/);
+  assert.match(src, /const SLAYER_PIC = 'Images\/Skynet\/Other_Equipment\/Skynet_TC15_Steam_Slayer\.svg';/, 'his picture, as on the Build Tab (2026-12-06)');
+  assert.match(src, /class: 'potLookSlayer', title: p\.name, style: `position:absolute;left:\$\{l\}px;top:\$\{top\}px;width:\$\{SW\}px;height:\$\{SH\}px;background:url\("\$\{media\(SLAYER_PIC\)\}"\)/);
   console.log('setup interview: Steam Slayer built ok'); }
 // ⧉ Copy Pump, and Voice Command on the pump box with the same-as-Label switch (OakBarn Brewery, 2026-11-30)
 { const m = await import('../public/setupinterview.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');

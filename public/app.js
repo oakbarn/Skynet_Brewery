@@ -9884,12 +9884,8 @@ function potBaseSvg(kind) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 40" width="100%" height="100%" preserveAspectRatio="none">${k}</svg>`;
 }
 // one picture of the pot: mode 'built' (as on Brew Day), 'pipes' (built, with sample pipes) or 'build' (its IPs, as on the Build Tab)
-// a Steam Slayer as Built, out the side of the vessel (out: 1 right, -1 left): its 2 in stub, the tube hanging down, a cold water inlet
-// near the top and its drain at the bottom
-const steamSlayerSvg = out => { const f = out > 0 ? '' : ' transform="translate(44 0) scale(-1 1)"';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 96" width="44" height="96"><defs><linearGradient id="ssg" x1="0" x2="1"><stop offset="0" stop-color="#8d9399"/><stop offset=".45" stop-color="#e3e6e9"/><stop offset="1" stop-color="#7b8187"/></linearGradient></defs><g${f}>`
-    + `<rect x="2" y="7" width="18" height="14" fill="url(#ssg)" stroke="#3d4247" stroke-width="1.5"/><rect x="18" y="2" width="20" height="86" rx="3" fill="url(#ssg)" stroke="#3d4247" stroke-width="1.5"/>`
-    + `<rect x="37" y="10" width="6" height="8" fill="#2f86c9" stroke="#1d5a88" stroke-width="1"/><rect x="24" y="87" width="8" height="8" fill="url(#ssg)" stroke="#3d4247" stroke-width="1.5"/></g></svg>`; };
+// a Steam Slayer as Built: his picture, the same as on the Build Tab (Skynet picture 292)
+const SLAYER_PIC = 'Images/Skynet/Other_Equipment/Skynet_TC15_Steam_Slayer.svg';
 // a HERMS Coil as Built: loops stacked between its two ends (back halves darker), a lead from each end to its IP at the wall, a ring
 // fitting on each IP; copper or stainless
 function hermsCoilSvg(w, a, b, cx, PW, BW, BH, up = null) {      // up: a Drop In's two IPs over the rim, each end runs straight up to one
@@ -10124,10 +10120,14 @@ function potLook(w, mode, PW = 240) {
       // or Motorized Ball Valve, each on a Reducer on a 2.0 TC IP; None leaves the IP open
       if (mode === 'built') { const out = p.x < 0.5 ? -1 : 1, rd = steamRd(w), fit = w.steamFit || (rd ? 'rSlayer' : 'slayer'), rdTip = `${p.name}: 2.0 TC Reducer 1.5`;
         if (fit === 'none') end(x, y, p.name);
-        else if (/Slayer$|^slayer$/.test(fit)) { const d = h('div', { class: 'potLookSlayer', title: rd ? rdTip : p.name,
-            style: `position:absolute;left:${out > 0 ? x : x - 44}px;top:${y - 14}px;width:44px;height:96px` });
-          d.innerHTML = steamSlayerSvg(out); box.append(d);
-          { const l = out > 0 ? x : x - 44, fx = k => out > 0 ? l + k : l + 44 - k; end(fx(28), y - 14 + 95, `${p.name}: drain`); box._steamEnd = [fx(28), y - 14 + 95, true]; } }      // its bottom end only (his 4.22 picture: no dot on its side connection)
+        else if (/Slayer$|^slayer$/.test(fit)) {      // his Steam Slayer picture (Skynet picture 292, OakBarn Brewery, 2026-12-06: "What a Steam Slayer should look like!
+          // Use the Image I supplied"): its short side outlet on the IP, on a Reducer on a 2.0 TC IP
+          const SW = 26, SH = Math.round(SW * 144 / 58), RL = rd ? 18 : 0, flip = out < 0 ? 'scaleX(-1)' : '';
+          const wall = M + potWalls(w)[out > 0 ? 1 : 0] * PW;      // outside the wall, as in his picture
+          const l = out > 0 ? wall + RL - 1 : wall - RL - SW + 1, top = Math.round(y - SH * 0.403);
+          if (rd) pic('Images/Skynet/Other_Equipment/Skynet_TC2_1_Reducer_Concentric.svg', wall + out * RL / 2, y, RL, 16, rdTip, flip);
+          box.append(h('div', { class: 'potLookSlayer', title: p.name, style: `position:absolute;left:${l}px;top:${top}px;width:${SW}px;height:${SH}px;background:url("${media(SLAYER_PIC)}") center/contain no-repeat${flip ? `;transform:${flip}` : ''}` }));
+          { const fx = out > 0 ? l + SW * 0.616 : l + SW * (1 - 0.616); end(fx, top + SH, `${p.name}: drain`); box._steamEnd = [fx, top + SH, true]; } }      // its bottom end only (his 4.22 picture: no dot on its side connection)
         else if (fit === 'reducer') { pic('Images/Skynet/Other_Equipment/Skynet_TC2_1_Reducer_Concentric.svg', x + out * 14, y, 28, 20, rdTip, out < 0 ? 'scaleX(-1)' : ''); end(x + out * 28, y, `${p.name}: Reducer end`); box._steamEnd = [x + out * 28, y, false]; }
         else { const ex = x + out * (rd ? 30 : 14);      // an Elbow turning down, its valve under it
           if (rd) pic('Images/Skynet/Other_Equipment/Skynet_TC2_1_Reducer_Concentric.svg', x + out * 12, y, 24, 18, rdTip, out < 0 ? 'scaleX(-1)' : '');
