@@ -84,6 +84,12 @@ A pipe or hose can change after it is saved, once its ends are let go:
    - a **pipe** end slides along the pipe's own line, so the pipe gets **shorter or longer** and stays Horizontal, Vertical or 45
      (Rule 5.19). It is never shorter than 10 pixels.
    - a **hose** end goes **anywhere**, and the hose bends to follow. The round handles in the middle of a hose change its bends.
+
+**Adding or taking away a bend point on a hose.** In **Edit layout**, an unlocked hose has a small hollow ring halfway between each two
+of its points. Click a ring and a new bend point (a round handle) is made right there; keep the button down and drag it to shape the
+hose. Two quick clicks on a bend point take it away, and the hose runs on through the points either side. Its ends do not move, and a
+🔒 locked hose has no rings. **↩ Put back** (Ctrl+Z) undoes each one, and **Save layout** keeps the new shape. A pipe has no rings: it
+stays straight and turns only at fittings (Rule 5.19).
 3. Drop the end on an IP (within 14 pixels) and it joins that IP. Dropped anywhere else, it stays an open end.
 
 A let-go end can be grabbed even where it sits on a pump, valve or vessel IP. On a fitting (a tee, an elbow, any fitting) the

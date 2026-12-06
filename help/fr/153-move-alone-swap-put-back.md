@@ -86,6 +86,13 @@ Un tuyau (pipe) ou un tuyau souple (hose) peut changer après avoir été enregi
    - un bout de **tuyau** glisse le long de la propre ligne du tuyau, donc le tuyau devient **plus court ou plus long** et reste Horizontal, Vertical ou à 45
      (Règle 5.19). Il n'est jamais plus court que 10 pixels.
    - un bout de **tuyau souple** va **n'importe où**, et le tuyau souple se courbe pour suivre. Les poignées rondes au milieu d'un tuyau souple changent ses courbes.
+
+**Ajouter ou enlever un point de courbe sur un tuyau souple.** En **Edit layout**, un tuyau souple non verrouillé a un petit anneau creux à
+mi-chemin entre chaque paire de ses points. Cliquez sur un anneau et un nouveau point de courbe (une poignée ronde) est créé juste là ;
+gardez le bouton enfoncé et traînez-le pour donner sa forme au tuyau souple. Deux clics rapides sur un point de courbe l'enlèvent, et le
+tuyau souple passe alors droit par les points de chaque côté. Ses bouts ne bougent pas, et un tuyau souple 🔒 verrouillé n'a pas
+d'anneaux. **↩ Put back** (Ctrl+Z) annule chaque changement, et **Save layout** garde la nouvelle forme. Un tuyau (pipe) n'a pas
+d'anneaux : il reste droit et ne tourne qu'aux raccords (Règle 5.19).
 3. Lâchez le bout sur un IP (à moins de 14 pixels) et il se joint à cet IP. Lâché ailleurs, il reste un bout ouvert.
 
 Un bout détaché peut être attrapé même là où il est posé sur un IP de pompe, de vanne ou de cuve. Sur un raccord (un té, un coude,
