@@ -759,7 +759,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   console.log('setup interview: Open Fitting drawn ok'); }
 // the Steam Slayer is drawn in the vessel pictures (2026-11-28: "Building a vessel steam slayer did not create IP")
 { const app = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.match(app, /else if \(p\.part === 'steamSlayer'\) \{[^\n]*\n\s*\{ const big = w\.steamIp === '2\.0'[^\n]*box\.append\(h\('div', \{ class: 'potLookOpen' \+ \(big \? ' potLookSteam' : ''\)/);
+  assert.match(app, /else if \(p\.part === 'steamSlayer'\) \{[^\n]*\n[^\n]*\n\s*if \(!\(mode === 'built' && [^\n]*\)\) \{ const big = w\.steamIp === '2\.0'[^\n]*box\.append\(h\('div', \{ class: 'potLookOpen' \+ \(big \? ' potLookSteam' : ''\)/);
   console.log('setup interview: Steam Slayer drawn ok'); }
 // ⧉ Copy: an exact copy of a vessel before it, on a vessel's first question (2026-11-28: "a Copy Button to make an exact copy of a previous build")
 { const m = await import('../public/setupinterview.js');
@@ -1119,7 +1119,8 @@ console.log('setup interview: size boxes and Click to proceed ok');
 // the Steam Slayer drawn on the Built picture, with its Reducer when picked (OakBarn Brewery, 2026-11-30: "and on a steam slayer")
 { const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(src, /if \(mode === 'built'\) \{ const out = p\.x < 0\.5 \? -1 : 1, rd = steamRd\(w\), fit = w\.steamFit/);
-  assert.match(src, /d\.innerHTML = steamSlayerSvg\(out\)/);
+  assert.match(src, /const SLAYER_PIC = 'Images\/Skynet\/Other_Equipment\/Skynet_TC15_Steam_Slayer\.svg', R_SLAYER_PIC = 'Images\/Skynet\/Other_Equipment\/Skynet_TC2_Reducer_Steam_Slayer\.svg';/, 'his two pictures, as on the Build Tab (2026-12-06)');
+  assert.match(src, /class: 'potLookSlayer', title: rd \? `\$\{p\.name\}: 2\.0 TC Reducer 1\.5 Steam Slayer` : p\.name, style: `position:absolute;left:\$\{l\}px;top:\$\{top\}px;width:\$\{SW\}px;height:\$\{SH\}px;background:url\("\$\{media\(rd \? R_SLAYER_PIC : SLAYER_PIC\)\}"\)/);
   console.log('setup interview: Steam Slayer built ok'); }
 // ⧉ Copy Pump, and Voice Command on the pump box with the same-as-Label switch (OakBarn Brewery, 2026-11-30)
 { const m = await import('../public/setupinterview.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');

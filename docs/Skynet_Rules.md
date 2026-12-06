@@ -2032,7 +2032,10 @@ answers and changes nothing until **✔ Finish**.
   and only when every Device of the list is SAVED: it saves the answers, makes the new Schema (`POST /ui/schemas`, empty) or uses this
   one, adds the interview's Interfaces (an Interface ID already used stops it), then builds each vessel one at a time in that order
   with the same 🔨 Build a Vessel as the Build Tab (`buildBrewery` -> `potBuild`, quiet), left to right, each Device of the list on
-  its IP with the Name, Label, Interface and Port it was SAVED with. A Device with no IP on a vessel (Gas Burner Valve, Igniter, a
+  its IP with the Name, Label, Interface and Port it was SAVED with. **Three areas** (OakBarn Brewery, 2026-12-06, his Build layout
+  picture): the **Widget Reservation Area** down the left side (x 20 to 420: the Tab's Widgets and a Hot Side Manual control, one under
+  the other), the **Vessel Reservation Area** along the top to its right (vessels from x 440, left to right) and the **Manifold Area**
+  under it (the pumps, from x 440, y 360 or lower). A Device with no IP on a vessel (Gas Burner Valve, Igniter, a
   fermentor's cooling and probe) goes on the 🔨 Build Tab under its vessel (a fermentor's to the right of the vessels). Edit layout is
   left open on the Build Tab: pipe them, then Save or ✅ Finish Build ..., as for any build. Next ▶ goes on without building.
 - **CHANGED 2026-11-30, always a new Schema** (OakBarn Brewery, his picture of the page: the name box under the heading, "Save and Build
@@ -2467,7 +2470,11 @@ first Public Production, so no old way is kept).
 
 4.1 **Every new Device, Widget or copy of a Template starts on the 🔨 Build Tab, never on a regular Tab** (OakBarn Brewery,
 2026-11-12: "When adding a new Device or Widget, automatically Start on the Build Tab and not a Regular Tab. It will be moved to the
-Regular Tab at the End of the Build chain."). **Saving never ends a Build** (OakBarn Brewery, 2026-11-16: "IT is a bug because I was
+Regular Tab at the End of the Build chain."). **The Build Tab shows three areas** (OakBarn Brewery, 2026-12-06, his Build layout picture:
+"Incorporate the areas on the Build Tab"), dashed, with their names: the **Widget Reservation Area** down the left side, the **Vessel
+Reservation Area** along the top to its right and the **Manifold Area** under it (Rule 2.75, Save and Build all). A new vessel (🔨 Build a
+Vessel, a Vessel Template) goes in the Vessel Reservation Area, to the right of the vessels already on its Tab. They are only drawn:
+anything can still be put anywhere. **Saving never ends a Build** (OakBarn Brewery, 2026-11-16: "IT is a bug because I was
 Not finished Building. I want to add things to an existing Build and leave in Build Mode so needs to be fixed."; "Lets do A"):
 - **💾 Save layout** saves the regular Tabs. The Build stays open on the 🔨 Build Tab and you stay in Edit layout, to keep adding to it.
 - **An unfinished Build is kept on the Brain**, in the Schema, never run and never shown on Brew Day. It survives a restart and
@@ -8231,8 +8238,10 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    Instrument Tee): the **Sparge Return** from its IP: its Inlet Shutoff (an Elbow turned down with the valve under it, or the valve out
    the side), then the Instrument Tee or Long Tee with its Temperature Probe in the branch, the branch straight out from the run (out from
    the vessel after an Elbow, down in a level run); the **Steam Slayer** from its IP: the **Steam Slayer** itself (a TC Pipe Fittings Widget,
-   Skynet picture 292, drawn as OakBarn Brewery's Steam Slayer picture: upright, its short 1.5 TC side outlet on the IP; flipped on the left
-   side), straight on a 1.5 TC IP (to start, no Reducer) or on a 2 to 1.5 Reducer on a 2.0 TC IP; no Elbow and no valve (OakBarn Brewery,
+   Skynet picture 292, OakBarn Brewery's own Steam Slayer picture pixel for pixel: upright, its short 1.5 TC side outlet on the IP, its
+   cold water hose from the top; flipped on the left side), straight on a 1.5 TC IP (to start, no Reducer), or on a 2.0 TC IP his
+   Reducer 1.5 Steam Slayer picture as one piece (Template Steam_Slayer_Reducer, Skynet picture 293). It always goes out the side of the
+   vessel nearest its IP and sits right on the vessel's wall, never on its face (OakBarn Brewery, 2026-12-06: "Use the supplied images"); no Elbow and no valve (OakBarn Brewery,
    2026-12-06: "It does not need an Elbow to attach to a vessel but is 1.5 TC fittings ... On DDLBs take out Elbow with Steam Slayer";
    "Steam Slayer no reducer"). Each chain's end is left open for a hose or pipe. From the
    Setup Interview the Sparge Return's Temperature Probe and a **Motorized Ball Valve** on either (each on the Interface list, with its
@@ -8275,6 +8284,9 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-06: Rule 5.37 (OakBarn Brewery: "I want a means to add a pivot point on an existing hose"): in Edit layout a hose has a small ring halfway between each two of its points; one click adds a bend point there that drags at once; two quick clicks on a bend point take it away; ↩ Put back (Ctrl+Z) undoes it. Help 153 (and French). BruControl Import: its Build page is the Panel's Edit layout, so it works the same there.
 - 2026-12-05: Default settings Skynet Control Defaults (OakBarn Brewery: "A New Default section dealing with Skynet Control. In that section: 1. Heating Elements, 2. Peltier Control (and all other Fermentation Cooling Type Controls)"): one Tick Box each for Heating Elements (also the Bottom Heater), Fermentation Chamber, Peltier, Glycol Coil and Glycol Jacket; the Setup Interview's Skynet Control? tick starts on it (Peltier unticked, the rest ticked, as before). Help 155.
 - 2026-12-05: Default settings Temperature Defaults (OakBarn Brewery, his Temperature Defaults picture: "Electronic will be original Skynet Default. The Choice here are only 2 Choices here and on a Vessel Dialog"; "Only appears if Temperature is Electronic"; "Only displayed on a Vessel Properties if the Temperature Check Box is checked"): the section Temperature Probe is now Temperature Defaults with Temperature (Electronic or Analog Gauge), Thermowell, and Probe Type only for Electronic; a vessel's 4. Temperature has only Electronic and Analog Gauge (None gone) and shows only with its Temperature Probe ticked (Build a Vessel: a 4. Temperature Probe Tick Box; Setup Interview: the parts page). Help 155, 166, 248.
+- 2026-12-06: the Setup Interview's Built picture draws the Steam Slayer with picture 292, his picture, outside the vessel wall (OakBarn Brewery: "What a Steam Slayer should look like!!!!!! Use the Image I supplied"), on its Reducer on a 2.0 TC IP.
+- 2026-12-06: Rules 4.1 and 19.13 (OakBarn Brewery: "Total Fail. No Change. Use the supplied images"; "Incorporate the areas on the Build Tab"; "place the vessel in vessel area"): the Steam Slayer (picture 292) and the Reducer 1.5 Steam Slayer (new picture 293, Template Steam_Slayer_Reducer) are his own pictures pixel for pixel, on the Build Tab and in the Built picture; on the Build Tab it sits right on the vessel's wall on the side nearest its IP; the Build Tab draws the three areas, and a new vessel goes in the Vessel Reservation Area. Help 248.
+- 2026-12-06: Save and Build all has three areas (OakBarn Brewery, his Build layout picture): Widget Reservation Area (left), Vessel Reservation Area (top right), Manifold Area (under the vessels). Help 248.
 - 2026-12-06: Rule 19.5 (OakBarn Brewery: "Temperature or heater displays on a vessel in the Build are on top of underlying things like sight gauges. The Display should be like the ones in Vessel # sample"): a vessel's Temperature and Heater readouts sit like the Three Vessel sample's, never over its Sight Gauge, the Heater readout under the Temperature one.
 - 2026-12-06: Rule 19.13 Steam Slayer (OakBarn Brewery, his Steam Slayer picture: "It does not need an Elbow to attach to a vessel but is 1.5 TC fittings. The short side outlet is what attaches to the vessel. On DDLBs take out Elbow with Steam Slayer and just have Steam Slayer and Reducer 1.5 Steam Slayer"; "Steam Slayer no reducer"): its lists are 1.5 TC Steam Slayer (to start) and 2.0 TC Reducer 1.5 Steam Slayer; picture 292 redrawn as his picture. Help 166, 248.
 - 2026-12-06: Rule 19.13 item 3: a Fermentation Chamber under Skynet Control picks its Method of Control (Hysteresis / Dead Band (2 Ports)) and its Chamber Temperature (Separate Chamber Gauge or a chamber fermentor's probe); Save and Build adds its Fermentor Control (OakBarn Brewery, his Fermzilla picture). Help 248.

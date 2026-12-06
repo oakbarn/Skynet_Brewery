@@ -17,7 +17,7 @@ export const vbFermWant = w => !w.fctl || w.fctl === 'none' ? {} : { ...(w.fctl 
 // greyed out. Sparge Arm: drawn inside the vessel, opposite its IP, with its own chain outside (no Priming Tee).
 export const VB_PIECES = [['none', 'None'], ['valve', 'Valve'], ['elbow', 'Elbow'], ['tee', 'Tee'], ['primingTee', 'Priming Tee']];
 export const VB_PIECE_TPL = { elbow: 'Elbow_90', tee: 'Tee', primingTee: 'Priming_Tee',
-  instrumentTee: 'Instrument_Tee', reducer: 'Reducer_2_1_Concentric', steamSlayer: 'Steam_Slayer' };      // the last three: the Sparge Return and Steam Slayer as the Setup Interview built them (2026-12-06)
+  instrumentTee: 'Instrument_Tee', reducer: 'Reducer_2_1_Concentric', steamSlayer: 'Steam_Slayer', rSteamSlayer: 'Steam_Slayer_Reducer' };      // the last three: the Sparge Return and Steam Slayer as the Setup Interview built them (2026-12-06)
 export const VB_OPENING_WORD = { drain: 'Drain', tangential: 'Tangential Inlet', sparge: 'Sparge Arm' };
 export const vbPieceList = opening => opening === 'drain' ? VB_PIECES : VB_PIECES.filter(([k]) => k !== 'primingTee');
 // the pieces kept: up to 3, ending at the first None

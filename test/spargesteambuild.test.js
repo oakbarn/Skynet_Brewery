@@ -16,7 +16,8 @@ const ss = JSON.parse(fs.readFileSync(path.join(ROOT, 'templates', 'fitting', 'S
 assert.equal(ss.fittings[0].kind, 'steamSlayer'); assert.ok(FITTING_KINDS.steamSlayer);
 assert.equal(ss.image, 'Images/Skynet/Other_Equipment/Skynet_TC15_Steam_Slayer.svg');
 assert.ok(fs.existsSync(path.join(ROOT, 'media', ss.image)), 'its picture');
-assert.deepEqual(ss.ipPos, { start: '0.069,0.403', end: '0.616,0.99' }); assert.equal(ss.bend, '0.616,0.403', 'his picture: the short side outlet goes on the vessel');
+assert.deepEqual(ss.ipPos, { start: '0,0.548', end: '0.176,0.995' }); assert.equal(ss.bend, '0.176,0.548', 'his picture: the short side outlet goes on the vessel');
+assert.match(fs.readFileSync(path.join(ROOT, 'media', ss.image), 'utf8'), /viewBox="0 0 91 93"/, 'his own picture, pixel for pixel');
 assert.ok(ss.upright, 'never turned: flipped on the left side');
 assert.match(fs.readFileSync(path.join(ROOT, 'lib', 'skynetpicids.json'), 'utf8'), /"id": 292, "file": "Other_Equipment\/Skynet_TC15_Steam_Slayer\.svg"/);
 assert.match(app, /const PLAIN_FIT_KINDS = \[[^\]]*'steamSlayer'\]/);
@@ -35,9 +36,16 @@ assert.ok(!/Steam Slayer \(its drawing comes next/.test(app), 'the Vessel Device
   assert.match(f, /rot = elbow \? \(out > 0 \? 270 : 90\) : 0/, 'after an Elbow the branch points out from the vessel; in a level run, down'); }
 // the Steam Slayer: Reducer on a 2.0 TC IP, then the Steam Slayer or an Elbow with its valve
 { const f = app.slice(app.indexOf('function potSteamBuild('), app.indexOf('// the Sight Glass bundled on'));
-  assert.match(f, /if \(rd \|\| fit === 'reducer'\) put\('reducer', \{ rots: \[out > 0 \? 0 : 180\] \}\)/);
-  assert.match(f, /put\('steamSlayer', \{ rots: \[0\], flipH: out < 0 \}\)/);
-  assert.match(f, /put\('elbow'\)/); }
+  assert.match(f, /else if \(rd \|\| fit === 'reducer'\) put\('reducer', \{ rots: \[out > 0 \? 0 : 180\] \}\)/);
+  assert.match(f, /put\(rd \? 'rSteamSlayer' : 'steamSlayer', \{ rots: \[0\], flipH: out < 0 \}\)/, 'his Steam Slayer picture, or his Reducer 1.5 Steam Slayer picture, as one piece');
+  assert.match(f, /out = vbSideOf\(g, 'steamSlayer'\)/, 'always out the side nearest its IP');
+  assert.match(f, /vbChainBuild\(g, 'steamSlayer', pieces, how, \[out, 0\]\)/); }
+// the Steam Slayer sits right on the vessel's wall, no pipe out past it (his picture)
+assert.match(app, /else if \(!i && \/\^r\?steamSlayer\$\/\.test\(p\) && D\[0\]\) at = \[D\[0\] < 0 \? g\.x : g\.x \+ g\.w, prevC\[1\]\];/);
+{ const rs = JSON.parse(fs.readFileSync(path.join(ROOT, 'templates', 'fitting', 'Steam_Slayer_Reducer.json'), 'utf8'));
+  assert.equal(rs.image, 'Images/Skynet/Other_Equipment/Skynet_TC2_Reducer_Steam_Slayer.svg'); assert.equal(rs.std.size, 2); assert.equal(rs.ipPos.start, '0,0.5');
+  assert.equal(VB_PIECE_TPL.rSteamSlayer, 'Steam_Slayer_Reducer'); }
+assert.match(app.slice(app.indexOf('function potSteamBuild('), app.indexOf('// the Sight Glass bundled on')), /put\('elbow'\)/);
 // a Reducer has no bend in its Template: one in its middle only while it is placed
 assert.match(app, /const noBend = !fitOf\(u\)\?\.bend; if \(noBend\) fitOf\(u\)\.bend = '0\.5,0\.5';/);
 assert.match(app, /const arms = tcArms\(u\)\.arms; if \(noBend\) delete u\.fit\.bend;/);
@@ -58,3 +66,11 @@ assert.match(app, /for \(const k of w\._placed \|\| \[\]\) placed\.add\(`\$\{tg\
 console.log('sparge return and steam slayer build ok');
 // a vessel's readouts never over its Sight Gauge (2026-12-06)
 assert.match(app, /if \(\/\^Sight Gauge\/\.test\(p\.name \|\| ''\)\) \{ if \(\+p\.x >= 0\.5\) a1 = Math\.min\(a1, \+p\.x - 0\.08\); else a0 = Math\.max\(a0, \+p\.x \+ 0\.08\); \}/);
+// Save and Build's three areas (his Build layout picture, 2026-12-06)
+assert.match(app, /const BUILD_AREAS = \{ widget: \{ x: 20, w: 400 \}, vessel: \{ x: 440, y: 20 \}, manifold: \{ x: 440, y: 360 \} \};/);
+assert.match(app, /let left = BUILD_AREAS\.vessel\.x;/); assert.match(app, /let mx = BUILD_AREAS\.manifold\.x, mp = 0;/);
+// on the Build Tab: the three areas drawn, a new vessel (Build a Vessel, a Vessel Template) in the Vessel Reservation Area
+assert.match(app, /function drawBuildAreas\(\)/); assert.match(app, /function drawBuildMark\(\) \{\n  drawBuildAreas\(\);/);
+for (const word of ['Widget Reservation Area', 'Vessel Reservation Area', 'Manifold Area']) assert.ok(app.includes(`'${word}'`), word);
+assert.match(app, /x: vesselAreaX\(w\.workspace, g\), y: BUILD_AREAS\.vessel\.y \+ 40/); assert.match(app, /workspace: tab, x: vesselAreaX\(tab\), y: BUILD_AREAS\.vessel\.y \+ 40/);
+assert.match(app, /if \(t\[0\] !== 'f'\) Object\.assign\(w, \{ x: BUILD_AREAS\.widget\.x, y: widgetAreaY\(draft\.elements, w\.workspace\) \}\);/);

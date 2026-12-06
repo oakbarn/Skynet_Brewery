@@ -19,15 +19,15 @@
   ],
   "image": "Images/Skynet/Other_Equipment/Skynet_TC15_Steam_Slayer.svg",
   "size": [
-    77,
-    192
+    91,
+    93
   ],
-  "body": 0.397,
+  "body": 0.21,
   "ipPos": {
-    "start": "0.069,0.403",
-    "end": "0.616,0.99"
+    "start": "0,0.548",
+    "end": "0.176,0.995"
   },
   "upright": true,
-  "notes": "A Steam Slayer, 1.5 TC fittings (OakBarn Brewery, 2026-12-06, his Steam Slayer picture: \"It does not need an Elbow to attach to a vessel but is 1.5 TC fittings. The short side outlet is what attaches to the vessel\"). Its short side outlet goes on the vessel's Steam Slayer IP (start, at the left), its foot at the bottom (end). It never turns: on the left side of a vessel it is flipped.",
-  "bend": "0.616,0.403"
+  "notes": "A Steam Slayer, 1.5 TC fittings, drawn pixel for pixel from OakBarn Brewery's own Steam Slayer picture (2026-12-06: \"Use the supplied images\"). Its short side outlet goes on the vessel's Steam Slayer IP (start, at the left), its foot at the bottom (end), its cold water hose from the top. It never turns: on the left side of a vessel it is flipped.",
+  "bend": "0.176,0.548"
 }
