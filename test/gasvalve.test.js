@@ -45,7 +45,7 @@ test('the Probe and Gas Valve type buttons: short, one line, the same width, the
   assert.match(app, /choose\(`Type of Temperature Probe: \$\{title\}`, tempKinds\(\)\.map\(\(\[k, l, x\]\) => \[l, k, PROBE_SHORT_TIPS\[probeShortKey\(x\)\]\]\), tempKinds\(\)\[0\]\[0\], true\)/);
   assert.match(app, /const probeChoices = \(\) => \[\['', CHOOSE_PROBE\], \.\.\.tempKinds\(\)\.map\(\(\[, l\]\) => \[l, l\]\)\];/, 'Choose Probe first, then the Build Tab words');
   assert.ok((app.match(/'sel', probeChoices\(\)/g) || []).length >= 3, 'every Probe Type drop down: the interview box, Build a Vessel and Default settings');
-  assert.match(app, /async function askDefaultProbe\(label, box\)[\s\S]{0,300}if \(!label \|\| set \|\| defProbeAsked\.has\(box\)/, 'asked only while the Default is Choose Probe, once for each box');
+  assert.match(app, /async function askDefaultProbe\(label, box\)[\s\S]{0,500}box\?\.closest\?\.\('\.ivVesselBox'\) \|\| set \|\| defProbeAsked\.has\(box\)\) return;/, 'outside the interview: only while the Default is Choose Probe, once each');
   assert.match(app, /select\[data-k="probeType"\]/);
   const css0 = fs.readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');
   assert.match(css0, /--hhBg: #fffbe0; --hhInk: #000;/); assert.match(css0, /dialog\.tipDlg \{ background: var\(--hhBg\); color: var\(--hhInk\);/, 'the Help on screen: black on tan, like the Hover Help');
@@ -89,7 +89,7 @@ test('a Peltier run by Skynet is built with its Fermentor Control: Peltier Cool 
 });
 
 test('interview probe: no type pop-up when the vessel box picked it; Device Type is a drop down that opens the box again as that type', () => {
-  assert.match(app, /let key = ivProbeSwap\?\.key; if \(!key\) \{ try \{ const pt = x\.t\[0\] === 'f' \? '' : interviewPot\(a, x\.t\)\.probeType;/);
+  assert.match(app, /let key = ivProbeSwap\?\.key; if \(!key\) \{ try \{ const pt = x\.t\[0\] === 'f' \? '' : interviewPot\(a, x\.t\)\[x\.k === 'spargeProbe' \? 'spargeProbeType' : 'probeType'\];/);
   assert.match(app, /if \(!key\) \{ key = await choose\(`Type of Temperature Probe: \$\{title\}`/);
   assert.match(app, /\['_probeKind', 'Device Type', 'sel', tempKinds\(\)\.map/);
   assert.match(app, /\$\('#dlg'\)\.close\('ivKind'\)/);

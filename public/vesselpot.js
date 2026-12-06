@@ -89,6 +89,16 @@ export const POT_STEAM = [['right', 'Front High Right'], ['left', 'Front High Le
 // the Steam Slayer's IP size (OakBarn Brewery, 2026-12-04, his Steam Slayer picture): on a 2.0 TC IP it goes on a Reducer
 export const POT_STEAM_IP = [['2.0', '2.0 TC'], ['1.5', '1.5 TC']];
 // a Steam Slayer on a 2.0 TC IP sits on a 2 in to 1.5 in Reducer; what the Setup Interview's Steam row put there (steamFit) says it first
+// 12A. Steam Slayer IP: ONE drop down for its IP size and what is on it (OakBarn Brewery, 2026-12-06, his 4.19 picture with the Steam
+// Slayer DDLB Choices, typos fixed; "Have graphic build to match"). [IP size:what is on it, words]; the drawing follows it
+export const STEAM_PICKS = [['2.0:none', '2.0 TC Open IP'], ['1.5:none', '1.5 TC Open IP'], ['2.0:reducer', '2.0 TC Reducer 1.5 Open IP'],
+  ['2.0:rSlayer', '2.0 TC Reducer 1.5 Steam Slayer'], ['2.0:rElbowMball', '2.0 TC Reducer 1.5 Elbow Manual Ball Valve'], ['2.0:rElbowMotor', '2.0 TC Reducer 1.5 Elbow Motorized Ball Valve'],
+  ['1.5:slayer', '1.5 TC Steam Slayer'], ['1.5:elbowMball', '1.5 TC Elbow Manual Ball Valve'], ['1.5:elbowMotor', '1.5 TC Elbow Motorized Ball Valve']];
+export const steamPickOf = w => { const ip = w?.steamIp === '1.5' ? '1.5' : '2.0', k = `${ip}:${w?.steamFit || (ip === '1.5' ? 'slayer' : 'rSlayer')}`;
+  return STEAM_PICKS.some(([x]) => x === k) ? k : `${ip}:${ip === '1.5' ? 'slayer' : 'rSlayer'}`; };
+// the drop down's answer into the IP size (steamIp) and what is on it (steamFit, steamReducer)
+export const steamPickRead = w => { if (!STEAM_PICKS.some(([x]) => x === w?.steamPick)) return w; const [ip, fit] = w.steamPick.split(':');
+  w.steamIp = ip; w.steamFit = fit; w.steamReducer = fit[0] === 'r' ? 'reducer' : 'none'; return w; };
 export const steamRd = w => w.steamFit ? w.steamFit[0] === 'r' : w.steamIp !== '1.5';
 // Additional IPs: "All Positions not already Occupied from above", each with its IP Type
 export const POT_IP_TYPES = [['', '(none)'], ['TC 1.5', '1.5 TC'], ['TC 2', '2.0 TC'], ['TC 3/4', '3/4 TC'], ['TC 1/2', '1/2 TC'], ['BSP 1/2', '1/2 BSP'],

@@ -187,11 +187,11 @@ assert.equal(nsiLevelOf(undefined, 'allgrain'), null);
 const app = fs.readFileSync('public/app.js', 'utf8');
 assert.match(app, /if \(setupNeeded\(S\.config\)\) await setupInterview\(\{ first: true \}\);/);
 assert.match(app, /item\('🧭 Setup Interview'/);
-assert.ok(!/\['vesselCount', `Number of Hot Side Vessels/.test(app), 'no Number of Hot Side Vessels on Default settings (Rule 2.81)');
+assert.match(app, /\['vesselCount', `Number of Hot Side Vessels \(\$\{VESSELS_MIN\} to \$\{VESSELS_MAX\}\)`, 'num'/);   // kept over the one default (2026-12-05)
 assert.match(app, /\['_ub', 'Mandatory', 'head'\]/);
 assert.match(app, /\['_yb', 'Your Brewery', 'head'\]/);
 assert.match(app, /\['_nbh', 'New Build', 'head'\]/);
-assert.match(app, /\['_bv', 'Hot Side Vessel Default', 'head'\],\n    \.\.\.hsvFields\(\),/);
+assert.match(app, /\['_bv', 'Hot Side Vessel Default', 'head'\],\n[\s\S]{0,600}\['vesselCount', [^\n]*\n    \.\.\.hsvFields\(\),/);
 assert.match(app, /  defHsvGrid\(f\.body\);\n/);   // one Hot Side Vessel Default for any new vessel, no Vessel 1 to 8 (Rule 2.81)
 assert.match(app, /\['yeastStarter', 'Yeast Starter usually', 'bool'/);
 assert.match(app, /\['pipedManifold', 'Piped Manifold', 'bool'/);
@@ -496,7 +496,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   // two places, both opening: after the Welcome pages, and an unfinished interview opened again (2026-11-30)
   assert.equal((app.match(/nextOpen\(/g) || []).length, 2, 'nextOpen only where the interview opens');
-  assert.match(app, /answered\.add\(q\.id\); persist\(\); go\(langBack\(\)\);/);      // langBack: at + 1 unless 9. Help Language was clicked from another page
+  assert.match(app, /answered\.add\(q\.id\); persist\(\);\n[\s\S]{0,200}const v1 = [^\n]*, to = langBack\(\);[\s\S]{0,300}\n        go\(to\);/);      // langBack: at + 1 unless 9. Help Language was clicked from another page
 }
 
 // the Interface step (2026-11-28): first question Fritz's 4 Tick Boxes; No Automation skips the rest; New to IoT: Read Me then Plan;
@@ -710,7 +710,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   console.log('setup interview: Open Fitting drawn ok'); }
 // the Steam Slayer is drawn in the vessel pictures (2026-11-28: "Building a vessel steam slayer did not create IP")
 { const app = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.match(app, /else if \(p\.part === 'steamSlayer'\) \{[^\n]*\n\s*box\.append\(h\('div', \{ class: 'potLookOpen potLookSteam'/);
+  assert.match(app, /else if \(p\.part === 'steamSlayer'\) \{[^\n]*\n\s*\{ const big = w\.steamIp !== '1\.5'[^\n]*box\.append\(h\('div', \{ class: 'potLookOpen' \+ \(big \? ' potLookSteam' : ''\)/);
   console.log('setup interview: Steam Slayer drawn ok'); }
 // ⧉ Copy: an exact copy of a vessel before it, on a vessel's first question (2026-11-28: "a Copy Button to make an exact copy of a previous build")
 { const m = await import('../public/setupinterview.js');
@@ -805,7 +805,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.equal(devs.v3_element.input, 'Other', 'one picked by hand stays');
   assert.equal(S.vesselProbeId('v2'), 'v2_probe');
   const app = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.match(app, /x\.kind === 'element'\) e = \{[^\n]*\.\.\.\(link \? \{ input: IV_VESSEL_PROBE \} : \{\}\)/, 'a new Element starts on its vessel\'s probe');
+  assert.match(app, /x\.kind === 'element'\) \{ e = \{[^\n]*\.\.\.\(link \? \{ input: IV_VESSEL_PROBE \} : \{\}\)/, 'a new Element starts on its vessel\'s probe');
   assert.match(app, /ps\.dataset\.kind = 'ivprobe'[\s\S]{0,200}h\('button', \{ type: 'button', class: 'ivProbeSet'/, 'double-click and the red button');
   assert.match(app, /got = await link\.open\(val\)/, 'the probe\'s Set dialog, then back to the Element');
   assert.match(app, /ivDeviceDialog\(row, v\[row\.id\], ifacesOf\(a\), othersOf\(row\), a\); keepDev\(row, e\);/, 'Save there marks it SAVED on the list');
@@ -1114,7 +1114,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
 { const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(src, /const stepShut = \(st, qs\) => st !== 'Help Language' && \(mustMissing/);
   assert.match(src, /const langBack = \(\) => \{ if \(q\?\.id !== 'helpLang' \|\| langFrom == null\) return at \+ 1;/);
-  assert.match(src, /persist\(\); go\(langBack\(\)\);/); assert.match(src, /return go\(langBack\(\)\); \}/);
+  assert.match(src, /, to = langBack\(\);/); assert.match(src, /return go\(langBack\(\)\); \}/);
   assert.match(src, /if \(s === 'Help Language'\) langFrom = at;/);
   console.log('setup interview: Help Language return ok'); }
 // 6. Initial Build: its own step after the Interface, open only when every Device has its Interface and Port (OakBarn Brewery, 2026-12-01)
@@ -1336,8 +1336,8 @@ console.log('setup interview: size boxes and Click to proceed ok');
   console.log('glossary: Manifold Symbols ok'); }
 // the Steam Slayer row by its IP size (OakBarn Brewery, 2026-12-04, his Steam Slayer picture; "None is Ok on a High IP")
 { const m = await import('../public/setupinterview.js'), vp = await import('../public/vesselpot.js');
-  assert.deepEqual(m.STEAM_CHOICES['2.0'].map(c => c[1]), ['Reducer with Steam Slayer', 'Reducer', 'Reducer with Elbow with Manual Ball Valve', 'Reducer with Elbow and Motorized Ball Valve', 'Open IP']);
-  assert.deepEqual(m.STEAM_CHOICES['1.5'].map(c => c[1]), ['Steam Slayer', 'Elbow with Manual Ball Valve', 'Elbow and Motorized Ball Valve', 'Open IP']);
+  assert.deepEqual(m.STEAM_CHOICES['2.0'].map(c => c[1]), ['Reducer 1.5 Steam Slayer', 'Reducer 1.5 Open IP', 'Reducer 1.5 Elbow Manual Ball Valve', 'Reducer 1.5 Elbow Motorized Ball Valve', 'Open IP']);
+  assert.deepEqual(m.STEAM_CHOICES['1.5'].map(c => c[1]), ['Steam Slayer', 'Elbow Manual Ball Valve', 'Elbow Motorized Ball Valve', 'Open IP']);
   const a = { automation: 'newiot', vesselCount: '2', v1Heat: 'gasburner', v1Use: 'bk', v1Parts: { steamSlayer: 'fhr' }, v2Heat: 'gasburner', v2Use: 'hlt' };
   let r = m.valveRowsOf(a, 'v1').find(x => x.key === 'Steam'); assert.ok(r.on); assert.equal(m.rowValveOf(a, r), 'rSlayer', 'a 2.0 TC IP to start: the Steam Slayer on its Reducer');
   assert.equal(m.interviewPot(a, 'v1').steamReducer, 'reducer');
@@ -1361,3 +1361,75 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(src, /from: ip\.id, to: null, tplHose: g\.id \};\n\s*stampIpType\(p\); giveName\(p, draft\.graphics\); draft\.graphics\.push\(p\); \};/, 'its far end open, moving with the vessel');
   assert.match(src, /qd\(end\); conn\(end, true\); continue;/); assert.match(src, /qd\(end\); conn\(end, \/Elbow\/\.test\(w\[q\]\)\);/);
   console.log('setup interview: Hose or Pipe to connect to Manifold ok'); }
+// 2026-12-05: the sample Tick Box question has its own Hover Help, shown like any question's (point at it; a click keeps it)
+{ const m = await import('../public/setupinterview.js'), app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.ok(m.SETUP_TICK_HELP && !/Fritz|Rule/.test(m.SETUP_TICK_HELP));
+  assert.match(app, /fieldTip\(SETUP_TICK\.ask, SETUP_TICK_HELP\)\); return l; \}\)\(h\('span', \{ class: 'tipLbl', 'data-help': SETUP_TICK_HELP \}, SETUP_TICK\.ask\)\)/);
+  console.log('setup interview: morning person Hover Help ok'); }
+// 2026-12-05 ("Vessel 1 sets the defaults. When a field is changed, Skynet wants to know if that is the Default"): only Vessel 1 asks,
+// once, at Next, for all that is not the default; Vessel 2 and on start on the default; Build a Vessel no longer asks
+{ const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), m = await import('../public/setupinterview.js');
+  assert.match(app, /const isVesselOne = v => v === 'vessel' \|\| v === 'v1';/);
+  // ONE question when Next is clicked on Vessel 1's parts, box or Manual Valves page (2026-12-05: "We could ask one time at the end")
+  assert.ok(!/askDefaultValve|askDefaultPart|BV_VALVE_SEL/.test(app), 'no question on each change; Build a Vessel does not ask');
+  assert.match(app, /if \(isVesselOne\(v1\) && \(q\.id === v1 \+ 'Parts' \|\| q\.id === v1 \+ 'Box' \|\| q\.kind === 'valves'\)\) return askVesselOneDefaults\(a, v1\)/);
+  assert.match(app, /Do you want to save \$\{list\} as defaults for future vessel builds\?/);
+  assert.match(app, /VESSEL_ONE_DEFAULTS = \['skirt', 'probe'\];/, 'only Drain and Temperature Probe; the Tangential Inlet tick is not a default, only its valve');
+  // his Vessel 1 box picture: the box's Outlet, Temperature, Thermowell, Probe Type, Where It Is and Tangential Inlet are in the one question
+  assert.match(app, /const BOX_TO_SPOT = \{ skirt: \['outlet'/, 'box places go back to the vessel places');
+  assert.ok(!/tangential: \['tangential', \{ left: 'fll'/.test(app), 'the Tangential Inlet tick on the box is not a default, only its valve');
+  assert.match(app, /as the Temperature`/); assert.match(app, /as the Thermowell`/);
+  assert.match(app, /if \(w\.tempKind === 'electronic' && w\.probeType/, 'an Analog Gauge leaves the Probe Type on Choose');
+  assert.match(app, /if \(yes !== true\) \{ for \(const x of l\) defDeclined\.add\(x\.words\); return; \}/, 'No is not asked again');
+  assert.match(app, /partsSeeded\.add\(q\.id\); const hp = partsClean\(S\.config\.brewDefaults\?\.hsvParts\)/, 'Vessel 2 starts on the default as it is now');
+  assert.equal(m.SETUP_QUESTIONS.find(q => q.id === 'v2Parts').start({ defaults: { hsvParts: { skirt: 'flc' }, v2Parts: {} } }, {}).skirt, 'flc', 'none saved: the default');
+  console.log('setup interview: Vessel 1 sets the defaults ok'); }
+// 2026-12-06 (his Vessel 2 picture, "this is all Vessels"): what a Label is, over the Label box of every vessel; a tick with the Label
+// blank shows a quick red note
+{ const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /const VESSEL_LABEL_WHY = units => 'The label is how YOU identify this vessel\./);
+  assert.match(app, /h\('p', \{ class: 'setupLabelWhy' \}, VESSEL_LABEL_WHY\(a\.units\)\), h\('p', \{ class: 'setupPlace setupLabel' \}/, 'over the Label, wherever a Label box is');
+  assert.match(app, /if \(lblBlank\(q\)\) toast\(LABEL_NEEDED, true\);/, 'quick red note');
+  assert.match(app, /if \(lblBlank\(q\)\) toast\(`Vessel \$\{vn\} is now a copy of Vessel \$\{f\}\. \$\{LABEL_NEEDED\}`, true\)/, 'Copy Vessel: red note when the Label is blank');
+  assert.match(app, /querySelector\('input\.setupLabelIn'\); if \(n && lblBlank\(q\)\) n\.focus\(\)/, 'Copy Vessel: the Label gets the focus back');
+  assert.match(app, /units === 'Metric' \? '190 liter' : '50 gallon'/, 'liters in Metric');
+  console.log('setup interview: Label words ok'); }
+// 2026-12-06 (his How is Vessel N heated? pictures): None is ticked when nothing else is; it is unticked only by ticking another
+{ const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), m = await import('../public/setupinterview.js');
+  for (const id of ['vesselHeat', 'v2Heat', 'v6Heat']) assert.equal(m.SETUP_QUESTIONS.find(q => q.id === id)?.noneTick, 'noheat', id);
+  assert.match(app, /if \(q\.noneTick && tickedOf\(q\) == null && ch\.some/, 'None to start');
+  assert.match(app, /else if \(q\.noneTick\) \{ if \(String\(k\) === String\(q\.noneTick\)\) \{ e\.target\.checked = true; return; \} a\[q\.id\] = q\.noneTick;/, 'untick: back to None; None stays');
+  console.log('setup interview: None ticked ok'); }
+// 2026-12-06 (his Steam Slayer DDLB Choices): ONE 12A drop down for the IP size and what is on it; the drawing follows it
+{ const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), vp = await import('../public/vesselpot.js'), m = await import('../public/setupinterview.js');
+  assert.deepEqual(vp.STEAM_PICKS.map(c => c[1]), ['2.0 TC Open IP', '1.5 TC Open IP', '2.0 TC Reducer 1.5 Open IP', '2.0 TC Reducer 1.5 Steam Slayer', '2.0 TC Reducer 1.5 Elbow Manual Ball Valve',
+    '2.0 TC Reducer 1.5 Elbow Motorized Ball Valve', '1.5 TC Steam Slayer', '1.5 TC Elbow Manual Ball Valve', '1.5 TC Elbow Motorized Ball Valve']);
+  for (const [k] of vp.STEAM_PICKS) { const [ip, fit] = k.split(':'), w = vp.steamPickRead({ steamPick: k });
+    assert.equal(w.steamIp, ip); assert.equal(w.steamFit, fit); assert.equal(vp.steamRd(w), fit[0] === 'r', k); assert.equal(vp.steamPickOf(w), k);
+    assert.ok(m.STEAM_CHOICES[ip].some(([x]) => x === fit), 'the Manual Valves Steam row has it too: ' + k);
+    assert.equal(m.interviewPot({ v1Parts: { steamSlayer: 'fhr' }, v1Box: { steamIp: ip, steamFit: fit } }, 'v1').steamFit, fit, 'kept on the box: ' + k); }
+  assert.equal(vp.steamPickOf({ steamIp: '2.0' }), '2.0:rSlayer'); assert.equal(vp.steamPickOf({ steamIp: '1.5' }), '1.5:slayer');
+  assert.match(app, /\['steamPick', '12A\. Steam Slayer IP', 'sel', STEAM_PICKS/); assert.match(app, /\['steamPick', '10a\. Steam Slayer IP', 'sel', STEAM_PICKS\]/);
+  assert.match(app, /a\[v \+ 'SteamValve'\] = work\.steamFit;/, 'the Steam row follows the box');
+  assert.match(app, /if \(r\.key === 'Steam' && r\.on\) \{ const pick = steamPickOf/, 'the Manual Valves Steam row has the same ONE list (his 6.16 picture)');
+  assert.match(app, /a\[v \+ 'Box'\] = \{ \.\.\.\(a\[v \+ 'Box'\] \|\| \{\}\), steamIp: ip, steamFit: fit \}; a\[r\.id\] = fit;/);
+  console.log('setup interview: Steam Slayer IP ok'); }
+// 2026-12-06 (his Pump 1 of 2 picture): the Pump Type starts ticked on its default, like the Pump
+{ const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), m = await import('../public/setupinterview.js');
+  for (const id of ['p1Type', 'p2Type']) assert.equal(m.SETUP_QUESTIONS.find(q => q.id === id)?.startTicked, true, id);
+  assert.match(app, /if \(q\.startTicked && tickedOf\(q\) == null\)/);
+  // his 4.5 Heater picture: Method and Where on the How Heated row, Heater 2 under it; a place chosen is locked everywhere else
+  assert.match(app, /const VESSEL_HEAT_METHODS = \[\['hysteresis', 'Hysteresis'\], \['pid', 'PID'\], \['dutyCycle', 'Duty Cycle'\], \['onoff', 'Direct On\/Off \(100% Duty Cycle\)'\]\];/, 'no Deadband for a heater');
+  assert.match(app, /\['heaterMethod', 'Method', 'sel', VESSEL_HEAT_METHODS/); assert.match(app, /\['_h2', '10B\. Heater 2', 'sel', HEATER2_PICK/);
+  assert.match(app, /on\('heater2'\) \? \['heater2Method', 'Method'/, 'Heater 2 Method and Where only with a Heating Element in 10B');
+  assert.match(app, /function placeLock\(box\)/); assert.match(app, /bindForm\(box, ivVesselFields, work\); lock\(\); placeLock\(box\);/);
+  assert.match(app, /e\.heatMethod = m;/, 'its element starts on the box Method');
+  assert.ok(m.SETUP_QUESTIONS && /'heaterMethod'/.test(fs.readFileSync(new URL('../public/setupinterview.js', import.meta.url), 'utf8')));
+  // his Big Mac pictures: a vessel's Heater and Temperature Probe Labels start from its Label
+  assert.match(app, /e\._ivBox = \{ label: `\$\{own\} \$\{x\.k === 'spargeProbe' \? 'Sparge Return Temperature' : x\.kind === 'probe' \? 'Temperature' : x\.k === 'element2' \? 'Heater 2' : 'Heater'\}` \};/);
+  // his 4.12 picture: 11B. Temperature Probe, 11C. Sparge Probe (its Probe Type, from 4A's default), its Device on the Interface list
+  assert.match(app, /\['spargeTee', '11B\. Temperature Probe'/); assert.match(app, /\['spargeProbeType', '11C\. Sparge Probe', 'sel', probeChoices\(\)/);
+  { const a0 = { vesselCount: '2', v1Heat: 'noheat', v1Parts: { sparge: 'fhr' } };
+    assert.ok(!m.portNeeds(a0, 'v1').some(([k]) => k === 'spargeProbe'), 'no Tee: no Sparge Probe');
+    assert.ok(m.portNeeds({ ...a0, v1Box: { spargeTee: 'instrument' } }, 'v1').some(([k]) => k === 'spargeProbe'), 'a Tee: its Sparge Probe needs a Port'); }
+  console.log('setup interview: Pump Type ticked ok'); }

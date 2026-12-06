@@ -336,7 +336,7 @@ export function vesselRows(n) {
   const of = a => `Vessel ${n} of ${vesselCountOf(a?.vesselCount) ?? n}`, D = (ctx, k) => ctx.defaults?.[v + k];
   const ok = (list, x) => list.some(([k]) => k === x) ? x : '';
   return [
-    { id: v + 'Heat', lbl: v + 'Label', noSkipLine: true, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head: of,
+    { id: v + 'Heat', lbl: v + 'Label', noneTick: 'noheat', noSkipLine: true, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head: of,
       ask: `How is Vessel ${n} heated?`, why: 'Tick the one that heats this vessel.', choices: MULTI_HEATS, place: { tick: 'element', parts: v + 'Parts', part: 'element' }, start: ctx => ok(MULTI_HEATS, D(ctx, 'Heat')),
       sky: { ticks: [...MULTI_HEATS.map(([k]) => k).filter(k => k !== 'noheat')], key: v + 'Skynet', use: v + 'Use', start: k => k === 'aio' ? true : skyDefaultOf(k, HEAT_SKY_START[k]),
         tip: k => k === 'aio' ? 'Ticked: Skynet runs this All in One through its own app connection (API), like a BrewZilla Gen 4.1. Unticked: you run it by hand.' : HEAT_SKY_TIP } },
@@ -362,7 +362,7 @@ function buildRows(v, who, of, when, partsStart, sizeStart, partsShow) {
   // an All in One placed from its Vessel Template (its picture picked): no size and no pictures, the Template has them
   const notTpl = v === 'vessel' ? { show: a => !aioTemplateOf(a) } : {};
   return [
-    // a new vessel (no parts of its own saved yet) starts on the one Hot Side Vessel Default (OakBarn Brewery, 2026-12-05: "No Vessel 1 - 8,
+    // a new vessel (no parts of its own saved yet, or none ticked) starts on the one Hot Side Vessel Default (OakBarn Brewery, 2026-12-05: "No Vessel 1 - 8,
     // just Hot Side Vessel Default ... Applies to any new vessel")
     // the parts, with how Skynet places the IPs above them on the same page (OakBarn Brewery, 2026-11-28: "combine into 1", his words
     // in place of the IP Placements page)
@@ -370,7 +370,7 @@ function buildRows(v, who, of, when, partsStart, sizeStart, partsShow) {
       ask: 'Does your vessel have any of these?', why: 'Tick every one it has (or none), and pick where it is on the vessel. Skynet builds the vessel from them.',
       choices: (ctx, a) => PARTS_ASKED((a ?? ctx?.answers)?.[v + 'Heat']),
       // an Internal Electric Element is one of the parts, where its Tick Box said it is
-      start: (ctx, a) => { const o = { ...(ctx?.defaults?.[v + 'Parts'] == null ? partsClean(ctx?.defaults?.hsvParts) : {}), ...(partsStart(ctx, a) || {}) }; if (a?.[v + 'Heat'] === 'element') o.element = a?.[v + 'Parts']?.element || o.element || PART_SPOT.element; return o; } },
+      start: (ctx, a) => { const o = { ...(!Object.keys(partsClean(ctx?.defaults?.[v + 'Parts'])).length ? partsClean(ctx?.defaults?.hsvParts) : {}), ...(partsStart(ctx, a) || {}) }; if (a?.[v + 'Heat'] === 'element') o.element = a?.[v + 'Parts']?.element || o.element || PART_SPOT.element; return o; } },
     // the vessel's box, laid out as Build a Vessel on the Build Tab (OakBarn Brewery, 2026-11-30, his Setup Interview 3.5 picture: "IT should
     // go at 3.5 and then the old 3.5 becomes 3.6"; "The 3.1 to 3.4 stay and the new 3.5 is fed by 3.1 to 3.4"): every box starts from the
     // answers before it (how heated, used for, the parts); only what is changed here is kept (vesselBoxClean)
@@ -489,8 +489,8 @@ export const VESSEL_PROCESS = { 'Brew Kettle': 'skn_Boil_Temp', 'Mash Tun': 'skn
 export const vesselProcesses = vtype => VESSEL_PROCESS[vtype] ? [1, 2, 3, 4].map(n => `${VESSEL_PROCESS[vtype]}_${n}`) : [];
 // the boxes of a vessel's box that are kept (what was changed from the answers before it): the parts, never its size or Label
 export const VESSEL_BOX_KEYS = ['aioModel', 'vtype', 'process', 'outlet', 'outletValve', 'falseBottom', 'tempKind', 'probeType', 'tempMount', 'probe', 'tangential', 'tangentialValve',
-  'sight', 'volSensor', 'float1', 'float1Ht', 'float1Nc', 'float2', 'float2Ht', 'float2Nc', 'heat', 'heater', 'heaterHt', 'heater2', 'heater2Ht', 'gas', 'igniter',
-  'sparge', 'spargeShut', 'spargeTee', 'steam', 'steamIp', 'steamReducer', 'herms', 'hermsMat', 'hermsIn', 'graphic', 'processMash', 'processHlt', 'aioVol'];
+  'sight', 'volSensor', 'float1', 'float1Ht', 'float1Nc', 'float2', 'float2Ht', 'float2Nc', 'heat', 'heater', 'heaterHt', 'heaterMethod', 'heater2', 'heater2Ht', 'heater2Method', 'gas', 'igniter',
+  'sparge', 'spargeShut', 'spargeTee', 'spargeProbeType', 'steam', 'steamIp', 'steamFit', 'steamReducer', 'herms', 'hermsMat', 'hermsIn', 'graphic', 'processMash', 'processHlt', 'aioVol'];
 const VESSEL_BOX_MAPS = ['extras', 'extraCaps', 'extraNames'];
 // a vessel's box as kept: only its known boxes, plain values (null: nothing changed)
 export function vesselBoxClean(v) {
@@ -567,7 +567,8 @@ export function interviewPot(a, v, box = true, taken = null) {
     if (field !== 'sparge' && w[vf] && w[vf] !== 'none' && a?.[`${v}${k}ValveConn`] === 'qd') w[field + 'Qd'] = true;
     if (field !== 'sparge' && w[vf] && w[vf] !== 'none' && ['hose', 'pipe'].includes(a?.[`${v}${k}ValveConn`])) w[field + 'Conn'] = a[`${v}${k}ValveConn`]; }
   // the Steam Slayer's IP: what the Steam row put there, and its Reducer (2026-12-04)
-  if (w.steam && w.steam !== 'none' && ['newiot', 'knowiot'].includes(a?.automation)) { w.steamFit = steamFitOf(w, a?.[`${v}SteamValve`]); w.steamReducer = w.steamFit[0] === 'r' ? 'reducer' : 'none'; }
+  if (w.steam && w.steam !== 'none') { w.steamFit = steamFitOf(w, a?.[`${v}SteamValve`] || w.steamFit);      // the box's 12A or the Steam row, the last one set (2026-12-06)
+     w.steamReducer = w.steamFit[0] === 'r' ? 'reducer' : 'none'; }
   // the Additional Heating Element: Heater 2, on the other side from Heater 1
   if (p.element2 && electric) w.heater2 = w.heater === 'backLeft' ? 'backRight' : 'backLeft';
   // an End Cap is an Additional IP closed with an End Cap; an Open Fitting (hole) is one left open
@@ -793,7 +794,7 @@ export const pumpTypeOf = (a, n) => PUMP_TYPES.some(([k]) => k === a?.[`p${n}Typ
 export const PUMP_ROWS = PUMP_NUMS.flatMap(n => { const when = { pumpTotal: pumpsUpTo(n) }, head = a => `Pump ${n} of ${pumpTotalOf(a?.pumpTotal) ?? n}`;
   // pair: the Pump is a drop down on the Pump Type page, under the Tick Boxes, not a page of pictures (OakBarn Brewery, 2026-12-02, his
   // 5.2 picture); both start from Default settings, and the user may change them
-  return [{ id: `p${n}Type`, step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head, tickSlots: PUMP_TYPE_SLOTS, noSkipLine: true, pair: `p${n}Model`, model: n,
+  return [{ id: `p${n}Type`, startTicked: true, step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head, tickSlots: PUMP_TYPE_SLOTS, noSkipLine: true, pair: `p${n}Model`, model: n,
       ask: 'Pump Type:', why: 'Tick the kind of pump. Skynet: Skynet turns it on and off from a Port. Manual: you switch it by hand.',
       // a new pump starts on Default settings' Pump Type (OakBarn Brewery, 2026-12-02)
       choices: PUMP_TYPES, start: ctx => [ctx.defaults?.[`p${n}Type`], ctx.defaults?.pumpType].find(t => PUMP_TYPES.some(([k]) => k === t)) || 'onoff' },
@@ -938,9 +939,10 @@ const valveWho = (a, v) => { const u = useWords(a, v);
 export const SPARGE_VALVES = [['mball', 'Manual Ball Valve'], ['elbowMball', 'Elbow with Manual Ball Valve'], ['none', 'Open IP']];
 // the Steam Slayer row's choices by its IP size (OakBarn Brewery, 2026-12-04, his Steam Slayer picture: "if IP = 2.0 TC" / "if IP = 1.5 TC";
 // "None is Ok on a High IP"); its first is the vessel's own Steam Slayer
-export const STEAM_CHOICES = { '2.0': [['rSlayer', 'Reducer with Steam Slayer'], ['reducer', 'Reducer'], ['rElbowMball', 'Reducer with Elbow with Manual Ball Valve'],
-  ['rElbowMotor', 'Reducer with Elbow and Motorized Ball Valve'], ['none', 'Open IP']],
-  '1.5': [['slayer', 'Steam Slayer'], ['elbowMball', 'Elbow with Manual Ball Valve'], ['elbowMotor', 'Elbow and Motorized Ball Valve'], ['none', 'Open IP']] };
+// the same words as the vessel box's 12A. Steam Slayer IP (OakBarn Brewery, 2026-12-06), without its IP size
+export const STEAM_CHOICES = { '2.0': [['rSlayer', 'Reducer 1.5 Steam Slayer'], ['reducer', 'Reducer 1.5 Open IP'], ['rElbowMball', 'Reducer 1.5 Elbow Manual Ball Valve'],
+  ['rElbowMotor', 'Reducer 1.5 Elbow Motorized Ball Valve'], ['none', 'Open IP']],
+  '1.5': [['slayer', 'Steam Slayer'], ['elbowMball', 'Elbow Manual Ball Valve'], ['elbowMotor', 'Elbow Motorized Ball Valve'], ['none', 'Open IP']] };
 export const steamChoicesOf = w => STEAM_CHOICES[w?.steamIp === '1.5' ? '1.5' : '2.0'];
 // what is on the Steam Slayer's IP: the Steam row's answer when it fits the IP size, else the Steam Slayer (with its Reducer on a 2.0 TC IP,
 // or as the vessel's box Reducer says on an older answer)
@@ -1102,7 +1104,7 @@ export const GAS_VALVE_POWER = [['12vdc', '12V DC'], ['24vdc', '24V DC'], ['24va
 export const PLUG_HEATS = ['electricstove', 'hotplate'], GAS_HEATS = ['gasstove', 'turkeyfryer'];
 export const PORT_DEVS = { pump: ['pump', 'Pump'], element: ['element', 'Heating Element'], element2: ['element', 'Additional Heating Element'], probe: ['probe', 'Temperature Probe'],
   burner: ['valve', 'Gas Burner Valve'], igniter: ['relay', 'Igniter'], chamber: ['relay', 'Fermentation Chamber Cooling'], peltier: ['relay', 'Peltier'], peltierHeat: ['relay', 'Peltier Heat'],
-  glycol: ['valve', 'Glycol Valve'] };
+  glycol: ['valve', 'Glycol Valve'], spargeProbe: ['probe', 'Sparge Return Temperature Probe'] };
 // whose Devices: the one vessel, Vessels 1 to 6, Fermentors 1 to 9
 export const PORT_TARGETS = ['vessel', ...VESSEL_NUMS.map(n => `v${n}`), ...PUMP_NUMS.map(n => `p${n}`), ...Array.from({ length: FERMENTORS_MAX }, (_, i) => `f${i + 1}`)];
 export const targetWords = t => t === 'vessel' ? 'Your vessel' : t[0] === 'f' ? `Fermentor ${t.slice(1)}` : t[0] === 'p' ? `Pump ${t.slice(1)}` : `Vessel ${t.slice(1)}`;
@@ -1135,6 +1137,9 @@ export function portNeeds(a, t) {
   if (sky && (adds.includes('burner') || GAS_HEATS.includes(heat))) { put('burner'); if (!GAS_SELF_LIT.includes(a?.devicePorts?.[`${t}_burner`]?.gasValve)) put('igniter'); }
   if (sky && parts.element2) put('element2');
   if (adds.includes('probe') || parts.probe) put('probe');
+  // the Temperature Probe in the Sparge Return's Tee (OakBarn Brewery, 2026-12-06, his 4.12 picture: "Needed to be added to the Interface
+  // portion to set port")
+  try { const w = interviewPot(a, t); if (w.sparge && w.sparge !== 'none' && w.spargeTee && w.spargeTee !== 'none') put('spargeProbe'); } catch { }
   return out;
 }
 // every Device on the list: { id (v1_element ...), t, k, kind, words, owner }
@@ -1245,6 +1250,9 @@ export const SETUP_TICK = {
   boxes: ['Yes', 'If 11:59 = morning', 'No'],
   ticked: 1,
 };
+// the sample question's Hover Help, like any question's (OakBarn Brewery, 2026-12-05: "Create some generic Hover Help about being a
+// morning person. Have it show like normal hover help"): pointing at the question shows it; a click shows it until it is closed
+export const SETUP_TICK_HELP = 'A sample question to try a Tick Box. Yes: you are up early and at your best before noon. No: you would rather sleep in. If 11:59 = morning: your morning lasts right up to noon. Nothing is saved: it is only practice.';
 
 // Screen 4, how to answer (OakBarn Brewery, 2026-11-27, "next screen", his picture, spelling and grammar corrected): the second method is
 // a Drop Down list, shown closed, open and with Chocolate picked (the first one can be tried)
@@ -1341,7 +1349,7 @@ export const SETUP_QUESTIONS = [
   // place: the Internal Electric Element asks where it is on the vessel, under its Tick Box on the same page (OakBarn Brewery, 2026-11-28:
   // "Still missing where on vessel"); it is the element of the vessel's parts
   // no "Skip keeps Skynet's answer" line under the heat Tick Boxes (OakBarn Brewery, 2026-11-30, his picture with it crossed out)
-  { id: 'vesselHeat', lbl: 'vesselLabel', noSkipLine: true, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when: { vesselCount: '1' }, place: { tick: 'element', parts: 'vesselParts', part: 'element' },
+  { id: 'vesselHeat', lbl: 'vesselLabel', noneTick: 'noheat', noSkipLine: true, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when: { vesselCount: '1' }, place: { tick: 'element', parts: 'vesselParts', part: 'element' },
     ask: 'How is the vessel heated?', why: 'Tick the one that heats your vessel.',
     sky: { ticks: Object.keys(HEAT_SKY_START), key: 'vesselSkynet', start: k => skyDefaultOf(k, HEAT_SKY_START[k]), tip: () => HEAT_SKY_TIP },
     tickRow: 5, choices: VESSEL_HEATS, start: ctx => VESSEL_HEATS.some(([k]) => k === ctx.defaults?.vesselHeat) ? ctx.defaults.vesselHeat : '' },
