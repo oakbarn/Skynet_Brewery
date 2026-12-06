@@ -404,8 +404,8 @@ test('a pump or valve still joined to its pipes lets them go and cuts the pipe i
 test('valve boxes are fitted before valves are lined up on their pipes', async () => {
   const fs = await import('node:fs');
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.match(app, /if \(on\) \{ fitValveBoxes\(draft\); mvJoinEnds\(draft\); centerOnPipes\(draft\);/);
-  assert.match(app, /if \(!editing\) \{ fitValveBoxes\(L\(\)\); mvJoinEnds\(L\(\), w\.name\); centerOnPipes\(L\(\), w\.name\); \}/);
+  assert.match(app, /if \(on\) \{ fitValveBoxes\(draft\); centerOnPipes\(draft\);/);
+  assert.match(app, /if \(!editing\) \{ fitValveBoxes\(L\(\)\); centerOnPipes\(L\(\), w\.name\); \}/);
 });
 
 // OakBarn Brewery, 2026-11-24: "going from Valve Red IP to Pump Red IP would not lock trace" (Rule 5.37)

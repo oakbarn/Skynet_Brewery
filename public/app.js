@@ -745,7 +745,7 @@ function drawWs() {
   if (editing && draft) tcFitJoints(w.name);         // IP elbows, tees and crosses become TC Pipe Fittings Widgets (Rule 5.25)
   if (editing && draft) sizeToPipes(w.name);       // every pipe fitting takes the size of its pipe (Rule 5.36)
   if (editing && draft) syncSupplies(draft, w.name);      // a tap water valve's Water Supply on its TAP side (Rule 6.15)
-  if (!editing) { fitValveBoxes(L()); mvJoinEnds(L(), w.name); centerOnPipes(L(), w.name); }      // valves and pumps on their pipes (Rule 5.23); Edit layout does it once when it opens
+  if (!editing) { fitValveBoxes(L()); centerOnPipes(L(), w.name); }      // valves and pumps on their pipes (Rule 5.23); Edit layout does it once when it opens
   // Layer Order (Rule 1.29): drawn from the bottom of the list up, so Layer Order 1 is on top
   // Every item, pipes and IP-kind items too, goes on the Tab in that order (no z-index, so each item's own markers stay as they were)
   const gfxs = new Set(L().graphics), clones = [];
@@ -3041,27 +3041,6 @@ function teeOnHose(u) {
     return { ok: true, text: `${p.name || 'The hose'} was cut in two at ${u.name}: ${[p.name, q.name].filter(Boolean).join(', ')} (Rule 5.30).` };
   }
   return null;
-}
-// Older Schemas (Rule 15.2): a pipe joined to the middle of a Manual Valve Widget (its one IP before Rule 5.24) is joined to the
-// nearer of its two ends instead (two pipes take one end each). Done as a Tab is drawn and once when Edit layout opens, so Save
-// layout keeps it. Returns how many pipe ends moved.
-function mvJoinEnds(lay, ws) {
-  let n = 0;
-  const far = (p, k) => { const pts = p.points || []; return k === 'from' ? pts[1] || pts[0] : pts[pts.length - 2] || pts[pts.length - 1]; };
-  for (const g of (lay?.graphics || []).filter(g => isMv(g) && (!ws || g.workspace === ws))) {
-    const ends = eqPorts(g), pipes = lay.graphics.filter(p => p.kind === 'pipe' && p.workspace === g.workspace);
-    if (!pipes.some(p => p.from === g.id || p.to === g.id)) continue;
-    const taken = new Set(pipes.flatMap(p => [p.from, p.to]).filter(id => ends.some(q => q.id === id)));
-    for (const p of pipes) for (const k of ['from', 'to']) {
-      if (p[k] !== g.id) continue;
-      const c = far(p, k), d = q => c ? Math.hypot(q.c[0] - c[0], q.c[1] - c[1]) : 0;
-      const q = [...ends].sort((a, b) => (taken.has(a.id) - taken.has(b.id)) || d(a) - d(b))[0];
-      p[k] = q.id; taken.add(q.id); n++;
-      const pts = p.points || [], i = k === 'from' ? 0 : pts.length - 1;
-      if (pts[i]) pts[i] = [...q.c];
-    }
-  }
-  return n;
 }
 function buildDevIp(e, q) {
   // a tap water valve's TAP side always shows its TAP mark, and is not clicked on (OakBarn Brewery, 2026-11-25: "Tap when Tap water is
@@ -5650,7 +5629,7 @@ function setEditing(on) {
   // (OakBarn Brewery, 2026-11-24: "It may be they are joined to the Valves, but the IPs are not aligned")
   // a Valve Tee or Supply Manifold placed before it broke apart breaks apart now (Rule 5.35), kept with the next Save layout
   if (on && TPL) { const n = draft.graphics.filter(isMf).filter(g => breakMf(g)).length; if (n) toast(`${n} Valve Tee or Supply Manifold${n > 1 ? 's' : ''} broke apart into Long Tees and valves, each its own Device or Widget (Rule 5.35). Save layout keeps it.`, false, 8000); }
-  if (on) { fitValveBoxes(draft); mvJoinEnds(draft); centerOnPipes(draft); openLostEnds(draft); plainLonelyEnds(draft); }              // valves and pumps on their pipes (Rule 5.23), kept with the next Save layout
+  if (on) { fitValveBoxes(draft); centerOnPipes(draft); openLostEnds(draft); plainLonelyEnds(draft); }              // valves and pumps on their pipes (Rule 5.23), kept with the next Save layout
   if (on) (TPL ? Promise.resolve(TPL) : loadTemplates()).then(() => { if (draft && refreshSkyFits()) renderWs(); }).catch(() => {});
   if (!on) wsName = curWs()?.name;          // leaving Edit layout on a Hidden_ Tab goes to the first Tab you can see
   $('#ws').classList.remove('drawing');
@@ -16566,10 +16545,6 @@ function dbToWork(work) {
   const d = work.database || {};
   work.db_frequency = d.frequency || 'none';
   for (const k of ['every', 'interval', 'at', 'process', 'groups', 'attribute']) if (d[k] !== undefined) work['db_' + k] = d[k];
-  if (d.group && !d.groups) work.db_groups = [d.group];
-  if (work.db_frequency === 'group') work.db_frequency = 'ondemand';     // the old In a Group (2026-11-06)
-  // an older "Every 1 day at 12 AM" opens as At clock time 12 AM (the Every choices have no clock time now)
-  if (d.at && work.db_frequency === 'days' && (d.every === undefined || +d.every === 1)) { work.db_frequency = 'clock'; delete work.db_every; }
   work.api = work.api || 'off';
   work.apiName = work.apiName || '';
   delete work.database;

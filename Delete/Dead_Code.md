@@ -762,7 +762,456 @@ export const VESSEL_SIZE_KEYS = VOLS.concat(LENS);
 
 ### Rabbit holes found 2026-12-05 (nothing changed, no rewrites)
 
-1. **Code kept alive only by a test (23 pieces).** Nothing in the Panel, the Importer or the Brain uses them, but a test still checks each one, so they stay until you say. They are: fileDay (lib/filedate.js), isHeater (lib/heatersoff.js), startFolder (lib/importer.js), skynetGroupOf + SKYNET_PICTURES + SORT (lib/picgroups.js), _forgetKeys (lib/seal.js), boilAt (lib/sensors.js), orderChain (lib/store.js), nearestStand (brewcalc.js), displayWord (datadisplay.js), ALL_TOPICS + DB_TRIGGER + RIGHT_CLICK_PAGE + MENU_ALL (helpmap.js), hoverDelayNow (hoverhelp.js), chainsFromLinks (importer/connect.js), LABEL_WARN (labelguard.js), AUDIO_PATRON (mediapaths.js), hydroPort + HYDRO_PORT_BASE (naming.js), PIECE_OWN (pipefit.js), yeastAmountText (recipecalc.js), isSemi + SEMI_TYPES (semi.js), addsNote + BUILD_ADDS + PUMP_TYPE_WORDS (setupinterview.js), constantLabel (skconst.js), VERSION_RE (vername.js), vbSummary (vesselbuilder.js).
-2. **Two vessel builders.** Build a Vessel (the Stainless Pot, Rule 19.13) is the one you use. The old template Vessel Device Builder's answers (public/vesselbuilder.js, 149 lines, and about 140 vb… names in app.js) live on only as a go-between: the BruControl Import's Vessels step still sends old-style answers (#vb=), which potFromVb turns into Stainless Pot answers, and the Vessel Builder panel beside a vessel on the Build Tab still uses vbWant, vbChains and the rest. When the Importer work starts again, having it send Stainless Pot answers straight away would let most of this go.
-3. **Paths for things saved before a change.** About 8 places still read an older save their old way: a Hose Bib saved before it had an Inlet, an Alarm made before alarm subclasses, an old "both" way Tap Water valve, a Tab saved before Hose Size, a Schema saved before IDs were kept, old IP elbows and tees turned into Pipe Fittings Widgets. Your rule says no old ways before the first Public Production, but taking these out changes how your own saved Schemas open, so they were left in.
+1. **Code kept alive only by a test.** DONE 2026-12-06 (PR 706, item 1): taken out, see entries below. Kept as test tools only: skynetGroupOf, SKYNET_PICTURES, SORT, _forgetKeys, ALL_TOPICS, DB_TRIGGER, RIGHT_CLICK_PAGE and MENU_ALL (each checks a real list the Panel uses).
+2. **Two vessel builders.** DONE 2026-12-06 (PR 706, item 2): the old Vessel Device Builder go-between is out (the Importer's 🔨 Build column, vbFromHash, potFromVb and most of public/vesselbuilder.js). Build a Vessel is the one builder.
+3. **Paths for things saved before a change.** PARTLY DONE 2026-12-06 (PR 706, item 3): out are the Brew Process step renames (Add Grain, Cool), the Database dialog's old In a Group and Every 1 day at 12 AM, and mvJoinEnds (pipes joined to the middle of a Manual Valve). KEPT for now, because the samples Skynet ships (Three Vessel One Pump, BrewZilla) are still saved the old way and load through them: an Interface with no saved ID (ifaceIdOf), Vessels with no Gallons, Alarms with no alarmClass, the US-to-metric once-over (lib/store.js, lib/equipment.js, lib/profiles.js) and the Schema-wide Equipment Profile move (lib/schemas.js toTabs). They go once the samples are re-made under the new rules. The Heaters Off list of older controls (lib/heatersoff.js OLD_CONTROLS) stays: those Device types are still made, and it is a safety stop.
 4. **Very long functions, where bugs hide.** server.js route (one function of about 1,200 lines that answers every request), public/app.js setupInterview (783 lines), fieldOne (484), newDeviceDialog (404), lib/engine.js compileText (395), editItem (346), renderDefaultTab (315). public/app.js is 24,520 lines in one file. Splitting them would be a rewrite, so nothing was changed.
+
+## PR 706: items 1 to 3 (2026-12-06)
+
+OakBarn Brewery: "do away with 1 2 and 3. We are going to create some new schema with all the new rules"; "BruControl had no vessels".
+
+### Item 1, code only a test used
+
+### 66. lib/filedate.js (lines taken out)
+
+```js
+export const fileDay = (d = new Date()) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+```
+
+### 67. lib/heatersoff.js (lines taken out)
+
+```js
+export const isHeater = el => isHeaterElement(el) || OLD_CONTROLS.includes(el?.type) || isSgasValve(el);
+```
+
+### 68. lib/importer.js (lines taken out)
+
+```js
+// The first of the default folders that is there; if none is, the first one (shown as "not found, pick your folder")
+export function startFolder(candidates, exists = p => { try { return fs.statSync(p).isDirectory(); } catch { return false; } }) {
+  return candidates.find(p => exists(p)) ?? candidates[0] ?? '';
+}
+```
+
+### 69. lib/sensors.js (lines taken out)
+
+```js
+// Where water boils at an altitude (feet above sea level), for the high point: about 1 °F lower for every 500 ft
+export const boilAt = (feet, units) => { const f = 212 - (Number(feet) || 0) / 500; return isCelsius(units) ? (f - 32) * 5 / 9 : f; };
+```
+
+### 70. lib/store.js (lines taken out)
+
+```js
+// The Alarm Chain of a timer is kept in the order its steps go On (OakBarn Brewery 2026-11-09): on a count-down timer the most time
+// left first, on a count-up timer the least first. Steps with no time keep their order after them. A new step is put in its place.
+export function orderChain(chain, countdown = true) {
+  if (!Array.isArray(chain)) return chain;
+  const timed = chain.filter(s => s?.at), rest = chain.filter(s => !s?.at);
+  timed.sort((a, b) => countdown ? chainAt(b) - chainAt(a) : chainAt(a) - chainAt(b));
+  return [...timed, ...rest];
+}
+```
+
+### 71. public/app.js (lines taken out)
+
+```js
+import { PELTIER_DB_POP, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMP_COVER_PICKS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_GRAPHICS, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, vesselCountOf, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, sizeClean, VESSEL_SIZE_FIELDS, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, GAS_BURNER_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve } from './setupinterview.js';
+import { POT_TEMPLATE, POT_TEMP_PICK, POT_VALVES, POT_IP_END, POT_OUTLET, POT_OUTLET_TIP, POT_PROBE, POT_PROBE_TIP, POT_TANGENTIAL, POT_TANGENTIAL_TIP, POT_SIGHT, POT_VOLSENSOR, POT_HEAT, POT_HEATER, POT_GAS, POT_IGNITER, POT_GAS_WARNING, POT_SPARGE, POT_SPARGE_SHUT, POT_HERMS, POT_HERMS_MAT, POT_HERMS_IN, potHermsKeys, POT_SPARGE_TEE, POT_STEAM, POT_REDUCER, POT_STEAM_IP, steamRd, POT_IP_TYPES, POT_TEMP, POT_TEMP_MOUNT, POT_FLOAT_LOC, POT_FLOAT_NC, potIsMash, potStart, potSpots, potFreePlaces, potProblems, potSvg, potAspect, potSummary, potWalls } from './vesselpot.js';
+```
+
+### 72. public/brewcalc.js (lines taken out)
+
+```js
+// the stand a temperature is nearest to (stands with no temperature are left out)
+export const nearestStand = (tempC, stands) => { const st = stands.filter(s => s.tempC !== null); return st.length ? st.reduce((a, s) => Math.abs(s.tempC - tempC) < Math.abs(a.tempC - tempC) ? s : a, st[0]).key : standByTemp(tempC); };
+```
+
+### 73. public/datadisplay.js (lines taken out)
+
+```js
+// the words for a pick (for the Properties and the notes)
+export const displayWord = (el, k) => (displayChoices(el) ?? DISPLAY_CHOICES[kindOf(el)] ?? []).find(([key]) => key === k)?.[1] ?? '';
+```
+
+### 74. public/hoverhelp.js (lines taken out)
+
+```js
+export const hoverDelayNow = () => hoverDelay;
+```
+
+### 75. public/importer/connect.js (lines taken out)
+
+```js
+export function chainsFromLinks(links) {
+  const chains = [];
+  for (const l of links) addLink(chains, l);
+  return chains;
+}
+```
+
+### 76. public/labelguard.js (lines taken out)
+
+```js
+export const LABEL_WARN = 'The Label cannot be blank.';
+```
+
+### 77. public/mediapaths.js (lines taken out)
+
+```js
+export const AUDIO_PATRON = 'Patron';
+```
+
+### 78. public/naming.js (lines taken out)
+
+```js
+// Virtual ports, as BruControl numbers them (Fritz, 2026-10-23): a hydrometer (Hydro: a Tilt or any other) has no pin,
+// so the 1st one is port 200, the 2nd 201 ... (index from 1). It is the Hydrometer's Port, and in its name (Rule 6.25).
+export const HYDRO_PORT_BASE = 200;
+export const hydroPort = index => String(HYDRO_PORT_BASE + Math.max(1, Math.trunc(Number(index) || 1)) - 1);
+```
+
+### 79. public/pipefit.js (lines taken out)
+
+```js
+export const PIECE_OWN = ['id', '_key', 'name', 'label', 'labelVisible', 'points', 'from', 'to'];
+```
+
+### 80. public/recipecalc.js (lines taken out)
+
+```js
+// "1 Pack", "2 Packs", "11.5 g"
+export function yeastAmountText(y) {
+  const a = y?.amount ?? 1, un = yeastUnitOf(y);
+  return `${round(n(a), 2)} ${un === 'Packs' && n(a) === 1 ? 'Pack' : un}`;
+}
+```
+
+### 81. public/semi.js (lines taken out)
+
+```js
+export const SEMI_TYPES = [...SEMI_CONTROL_TYPES, 'manualValve'];
+export const isSemi = el => SEMI_TYPES.includes(el?.type);
+```
+
+### 82. public/setupinterview.js (lines taken out)
+
+```js
+// what the end build adds for the way it is heated (2026-11-27: "on something like a Brewery Gas Burner it would add the burner and
+// ignition to the end build"); kept in the Brewery Build as `adds`
+export const BUILD_ADDS = { burner: 'Gas Burner', igniter: 'Burner Igniter', element: 'Heating Element', probe: 'Temperature Probe' };
+// the words for what the build adds ('' when it adds nothing)
+export const addsNote = (a, heatKey = 'vesselHeat') => { const ad = ONE_VESSEL_HEATS[a?.[heatKey]]?.adds; return ad?.length ? `Your build also gets: ${ad.map(k => BUILD_ADDS[k]).join(' and ')}.` : ''; };
+export const AIO_GRAPHICS = AIO_PICKS.filter(([k]) => AIO_PICS[k]);
+export const PUMP_COVER_PICKS = [['None', 'None (no cover)'], ...Object.keys(PUMP_COVER_COLORS).map(c => [c, c + ' cover']), ['User', 'User Add']];      // the same as Add Pump on the Build Tab (2026-11-30); User Add's color is set in its Add Pump box
+export const PUMP_TYPE_WORDS = k => (PUMP_TYPES.find(([x]) => x === k)?.[1] || '').replace(/\n/g, ' ');
+```
+
+### 83. public/skconst.js (lines taken out)
+
+```js
+// its Label: "Liters per Gallon"
+export const constantLabel = name => BY_NAME.get(String(name ?? '').toLowerCase())?.[4] ?? '';
+```
+
+### 84. public/vername.js (lines taken out)
+
+```js
+export const VERSION_RE = /^\d{6}_\d{2}_\d{2}_\d+$/;
+```
+
+### 85. public/vesselpot.js (lines taken out)
+
+```js
+export const POT_REDUCER = [['none', '(None)'], ['reducer', '2 in to 1.5 in Reducer']];
+// one line for each thing chosen
+export function potSummary(w) {
+  const word = (list, k) => list.find(([x]) => x === k)?.[1] || k, u = metricOf(w) ? 'cm' : 'in', L = [];
+  L.push(`${w.label || '(no Label)'}: ${w.vtype}, ${w.diameter || '?'} ${u} across and ${w.vheight || '?'} ${u} high`);
+  if (w.outlet !== 'none') L.push(`Outlet: ${word(POT_OUTLET, w.outlet)}, ${word(POT_VALVES, w.outletValve)}`);
+  if (potFalseBottom(w)) L.push(`False Bottom: ${potFalseBottom(w)} ${u} above the bottom`);
+  if (potHasTemp(w)) L.push(`Temperature: ${word(POT_TEMP, w.tempKind)}${w.tempKind === 'electronic' && w.probeType ? ' ' + w.probeType : ''}, ${word(POT_TEMP_MOUNT, w.tempMount)}, ${word(POT_PROBE, w.probe)}`);
+  for (const n of [1, 2]) if (w['float' + n] && w['float' + n] !== 'none') L.push(`Level or Float ${n}: ${word(POT_FLOAT_LOC, w['float' + n])}, ${w[`float${n}Ht`]} ${u} from the bottom, ${word(POT_FLOAT_NC, w[`float${n}Nc`])}`);
+  if (w.tangential !== 'none') L.push(`Tangential Inlet: ${word(POT_TANGENTIAL, w.tangential)}, ${word(POT_VALVES, w.tangentialValve)}`);
+  if (w.sight !== 'none') L.push(`Sight Gauge: ${word(POT_SIGHT, w.sight)}`);
+  if (w.volSensor !== 'none') L.push(`Volume Pressure Sensor: ${word(POT_VOLSENSOR, w.volSensor)}`);
+  if (w.heat === 'element') for (const [k, ht, n] of [['heater', 'heaterHt', 1], ['heater2', 'heater2Ht', 2]]) if (w[k] !== 'none') L.push(`Heater ${n}: ${word(POT_HEATER, w[k])}, ${w[ht]} ${u} above the bottom`);
+  if (w.heat === 'gas') L.push(`Gas Burner: ${word(POT_GAS, w.gas)}, Igniter ${word(POT_IGNITER, w.igniter)}`);
+  if (w.sparge !== 'none') L.push(`Sparge Return: ${word(POT_SPARGE, w.sparge)}; shutoff ${word(POT_SPARGE_SHUT, w.spargeShut)}; tee ${word(POT_SPARGE_TEE, w.spargeTee)}`);
+  if (w.steam !== 'none') L.push(`Steam Slayer: ${word(POT_STEAM, w.steam)}, IP ${w.steamIp === '1.5' ? '1.5' : '2.0'} TC${steamRd(w) ? ', 2 in to 1.5 in Reducer' : ''}`);
+  if (w.herms && w.herms !== 'none') L.push(`HERMS Coil: ${word(POT_HERMS_MAT, w.hermsMat)}, ${word(POT_HERMS, w.herms)}${w.herms[0] === w.herms[1] ? ', ' + word(POT_HERMS_IN, w.hermsIn) : ''}`);
+  const x = Object.entries(w.extras || {}).filter(([, v]) => v); if (x.length) L.push(`Additional IPs: ${x.map(([k, v]) => `${potFreePlaces({}).find(([p]) => p === k)?.[1] || k} ${word(POT_IP_TYPES, v)}${w.extraCaps?.[k] ? ' with an End Cap' : ''}`).join(', ')}`);
+  return L;
+}
+```
+
+### Item 2, the old Vessel Device Builder go-between (Importer 🔨 Build column, vbFromHash, potFromVb, most of vesselbuilder.js)
+
+### 86. importer.js (lines taken out)
+
+```js
+    if (['/style.css', '/favicon.svg', '/favicon.ico', '/hoverhelp.js', '/naming.js', '/semi.js', '/vesselbuilder.js', '/links.js', '/heatmethod.js', '/hydrometer.js', '/themes.js', '/themeboot.js', '/extlinks.js'].includes(p)) return sendFile(res, path.join(PUBLIC, p.slice(1)));
+```
+
+### 87. public/app.js (lines taken out)
+
+```js
+import { VB_TEMPLATE, VB_GENERAL, vbUserType, VB_DRAIN, VB_TANGENTIAL, VB_SPARGE, VB_PROBE_SPOTS, VB_HEAT_SPOTS, VB_HERMS, VB_PICKABLE, vbPicked, vbStart, vbSpotIp, vbRealGallons, vbSizeMethod, vbWant, vbPlaced, vbProblems, VB_PIECE_TPL, VB_OPENING_WORD, vbPieceList, vbOpenings, vbChainClean, vbChainProblems } from './vesselbuilder.js';
+    pick(); addEventListener('hashchange', () => { if (pick()) { setView('workspace'); renderTabs(); renderWs(); } else vbFromHash(); });
+  if (S.importBuild) vbFromHash();      // the BruControl Import's Vessels step: build this vessel
+// the BruControl Import's Vessels step opens the Build page with #vb=<answers> (one vessel): the builder starts from them
+function vbFromHash() {
+  const m = location.hash.match(/^#vb=(.+)$/); if (!m) return;
+  let pre = null; try { pre = JSON.parse(decodeURIComponent(m[1])); } catch { return; }
+  history.replaceState(null, '', location.pathname);
+  if (pre && typeof pre === 'object') vesselBuilder(pre);
+}
+// pre: answers to start from (the BruControl Import's Vessels step: vbFromImport), with heaterPart / probePart, the imported ones
+  const tabs = vbTabs(), part = pre && draft.elements.find(e => e.name === pre.heaterPart || e.name === pre.probePart);
+  const from = part?.workspace && tabs.some(([n]) => n === part.workspace) ? part.workspace : buildWs()?.name === wsName ? buildWs().from || wsName : wsName;      // an imported vessel goes on its Heater's or Probe's Tab
+  const w = potStart({ probeType: bd.defProbeType || '', tempKind: bd.defTempKind === 'analog' ? 'analog' : 'electronic', tempMount: bd.defTempMount === 'direct' ? 'direct' : 'thermowell', ...potFromVb(pre || {}), workspace: tabs.some(([n]) => n === from) ? from : tabs[0]?.[0] || '' });
+// the old builder's answers (the BruControl Import's Vessels step) as the Stainless Pot's
+function potFromVb(v) {
+  const o = { ...v }; delete o.drain; delete o.probe; delete o.heater; delete o.heater2; delete o.tangential; delete o.sparge;
+  if (v.drain) o.outlet = v.drain === 'cBottomOutlet' ? 'bottom' : v.drain === 'none' ? 'none' : 'low';
+  if (v.tangential) o.tangential = v.tangential === 'right' ? 'right' : v.tangential === 'none' ? 'none' : 'left';
+  if (v.sparge) o.sparge = v.sparge === 'left' ? 'left' : v.sparge === 'right' ? 'right' : 'none';
+  if (v.heaterPart || (v.heater && v.heater !== 'none')) Object.assign(o, { heat: 'element', heater: 'backRight' });
+  if (v.probe === 'none') o.probe = 'none';
+  return o;
+}
+    const pre = {}; if (w.heaterPart && want.element1) pre.element1 = w.heaterPart; if (w.probePart && want.probe) pre.probe = w.probePart;
+    if (Object.keys(pre).length) g.vbPre = pre; else delete g.vbPre;
+  if (g.vbPre) { delete g.vbPre[k]; if (!Object.keys(g.vbPre).length) delete g.vbPre; }
+  const o = { pick: have.find(e => e.name === g.vbPre?.[k])?.name ?? have[0]?.name ?? NEW };      // the imported one first (BruControl Import)
+```
+
+### 88. public/importer/importer.js (lines taken out)
+
+```js
+import { vbFromImport } from '../vesselbuilder.js';
+// 🔨 Build (OakBarn Brewery, 2026-11-09: "go ahead and create it in the Importer"): each vessel is built with the Panel's own Vessel
+// Device Builder on the Build page, starting from these answers; its pickers list the imported Heating Elements and Probes.
+    <p><b>🔨 Build</b> on a vessel opens the Skynet Panel's own <b>Vessel Device Builder</b> on the Build page, starting from that row's
+      answers. Its Heating Element and Probe pickers list the ones imported from your BruControl file (the row's own are picked first).
+      Build each vessel there, press <b>Save layout</b>, then come back and <b>Accept</b>. <span id="vbNote" class="small muted"></span></p>
+    <div class="vesWrap"><table class="vesTable"><tr><th>Vessel</th><th>Side</th><th></th><th>Vessel Device Builder</th><th>Volume (${state.units === 'Metric' ? 'L' : 'gal'})</th><th>Height (${state.units === 'Metric' ? 'cm' : 'in'})</th><th>Diameter (${state.units === 'Metric' ? 'cm' : 'in'})</th><th>Heater Element</th><th>Thermowell with Probe</th><th>Outlet</th><th>Tangential Inlet</th><th>Sparge Arm / Steam Slayer</th><th>HERMS Coil</th><th>Motorized Ball Valve</th><th>Manual Valves</th></tr>
+      `<button type="button" class="vBuild primary" data-v="${esc(v.key)}" title="Build ${esc(v.name)} in the Vessel Device Builder on the Build page, starting from this row's answers">🔨 Build</button>`,
+// open the Build page with the Vessel Device Builder for one vessel (its answers ride in the address, #vb=)
+async function buildVessel(v, b) {
+  if (!v) return;
+  const note = $('#vbNote'); b.disabled = true; if (note) note.textContent = 'Starting the Build page…';
+  try {
+    const r = await api('POST', '/api/build/open', { keepTabs: [...(state.keepTabs ?? [])], tabsPicked: !!state.keepTabs });
+    const w = window.open(`${r.url}&vb=${encodeURIComponent(JSON.stringify(vbFromImport(v, state.units)))}`, 'skynetBuild');
+    if (note) note.textContent = w ? `${v.name}: the Vessel Device Builder is open in its own window.` : 'Your browser blocked the window: allow pop-ups for the Importer, then click again.';
+  } catch (e) { if (note) note.textContent = e.message; } finally { b.disabled = false; }
+}
+      const vb = e.target.closest('.vBuild');
+      if (vb) { buildVessel(vs.find(v => v.key === vb.dataset.v), vb); return; }
+```
+
+### 89. public/vesselbuilder.js (lines taken out)
+
+```js
+// ---- The Vessel Device Builder (OakBarn Brewery, 2026-11-08, Rule 19.5, Help 166). It is the same interview in the Skynet Panel and
+// in the BruControl Importer ("the end result will be the same look and feel Skynet Panel or Importer"), so the questions live here,
+// with no screen code. First the Question Dialog; then the Build Tab shows the vessel with its Heating Element, Thermowell and HERMS
+// coil, and the dialogs for what was chosen (the Heater and Probe pickers now; the Outlet, Tangential and Sparge pieces next).
+
+export const VB_TEMPLATE = 'Skynet_Vessel_Widget';
+// Pick (OakBarn Brewery, 2026-11-09, Rule 5.31 changed, only during the initial build): double-click the spot on a blank vessel. Near a
+// preset IP it takes that IP; anywhere else it makes a User IP on this vessel. A picked spot is kept as 'ip:<its IP key>'.
+export const VB_PICK = ['pick', 'Pick (double-click the spot on the vessel)'];
+export const VB_DRAIN = [['none', 'None'], ['cOutlet', 'Front Low Center'], ['cBottomOutlet', 'Bottom Drain'], VB_PICK];
+export const VB_TANGENTIAL = [['none', 'None'], ['left', 'Front Low Left'], ['right', 'Front Low Right'], VB_PICK];
+export const VB_SPARGE = [['none', 'None'], ['right', 'Front High Right'], ['left', 'Front High Left'], VB_PICK];
+// where the Thermowell / Probe and the Heating Element go. They make no IP of their own; on an IP they close it like an End Cap.
+export const VB_PROBE_SPOTS = [['none', 'None'], ['center', 'Front Mid Low Center'], ['left', 'Front Low Left'], ['right', 'Front Low Right'], ['backLeft', 'Back Mid Low Left'], ['backCenter', 'Back Mid Low Center'], ['backRight', 'Back Mid Low Right'], VB_PICK];
+export const VB_HEAT_SPOTS = VB_PROBE_SPOTS.filter(([k]) => k !== 'center');
+// HERMS Coil (no Pick); a crossed coil goes in on one side and out the other (OakBarn Brewery, 2026-11-09, Rule 5.31 changed)
+export const VB_HERMS = [['none', 'None'], ['left', 'Left'], ['right', 'Right'], ['crossRL', 'Outlet Right & Inlet Left'], ['crossLR', 'Outlet Left & Inlet Right']];
+const HERMS_IPS = { left: ['lHermsIn', 'lHermsOut'], right: ['rHermsIn', 'rHermsOut'], crossRL: ['lHermsIn', 'rHermsOut'], crossLR: ['rHermsIn', 'lHermsOut'] };
+// the questions that can be Picked, with the name a new User IP gets
+export const VB_PICKABLE = { drain: 'Picked Drain', tangential: 'Picked Tangential Inlet', sparge: 'Picked Sparge', probe: 'Picked Probe spot', heater: 'Picked Element spot', heater2: 'Picked Element spot 2' };
+export const vbPicked = v => typeof v === 'string' && v.startsWith('ip:') ? v.slice(3) : '';
+const SPOT_IP = { center: 'cProbe', left: 'lElement', right: 'rElement', backLeft: 'lBackElement', backCenter: 'cBackElement', backRight: 'rBackElement' };
+const SIDE = { left: 'l', right: 'r' };
+const spotWord = k => vbPicked(k) ? 'picked spot' : VB_PROBE_SPOTS.find(([x]) => x === k)?.[1] || k;
+
+// a new interview's answers: a 10 gallon vessel (Rule 19.1) with nothing chosen yet but a Center Bottom Drain
+export function vbStart(over = {}) {
+  return { label: '', vtype: 'HLT', units: 'US', volume: 10, vheight: '', diameter: '', drain: 'cBottomOutlet', tangential: 'none', sparge: 'none',
+    probe: 'none', heater: 'none', heater2: 'none', herms: 'none', fctl: 'none', ...over };
+}
+// the IP a spot is on
+export const vbSpotIp = k => SPOT_IP[k] || vbPicked(k);
+// Proportional unless both a Height and a Diameter are typed (Rule 19.2)
+export const vbSizeMethod = w => +w.vheight > 0 && +w.diameter > 0 ? 'diameter' : 'proportional';
+// what the Build Tab still needs picked for this vessel: { IP: 'element' | 'thermowell' | 'probe' }
+export function vbWant(w) {
+  const out = {};
+  if (w.probe !== 'none' && vbSpotIp(w.probe)) out[vbSpotIp(w.probe)] = w.probe === 'center' || vbSpotIp(w.probe) === 'cProbe' ? 'probe' : 'thermowell';
+  for (const k of [w.heater, w.heater2]) if (k && k !== 'none' && vbSpotIp(k) && !out[vbSpotIp(k)]) out[vbSpotIp(k)] = 'element';
+  return out;
+}
+// the IPs that are Placed; every other spot is Not Placed (Rule 19.4)
+export function vbPlaced(w) {
+  const on = new Set(Object.keys(vbWant(w)));
+  if (w.drain && w.drain !== 'none' && w.drain !== 'pick') on.add(vbPicked(w.drain) || w.drain);
+  for (const [q, word] of [['tangential', 'Tangential'], ['sparge', 'Sparge']]) { const v = w[q]; if (SIDE[v]) on.add(SIDE[v] + word); else if (vbPicked(v)) on.add(vbPicked(v)); }
+  for (const k of HERMS_IPS[w.herms] || []) on.add(k);
+  return [...on];
+}
+// what is wrong (plain words), or [] when it can be built
+export function vbProblems(w, { metric = w.units === 'Metric' } = {}) {
+  const out = [], blank = v => v === undefined || v === null || String(v).trim() === '';
+  if (blank(w.label)) out.push('Type its Label (for example HLT). The Label can not be blank.');
+  if (blank(w.vtype) || w.vtype === '__add__') out.push('Pick its General Type.');
+  if (!(+w.volume > 0)) out.push(`Type the Volume in ${metric ? 'Liters' : 'Gallons'} (more than 0).`);
+  if ((+w.vheight > 0) !== (+w.diameter > 0)) out.push('Type both the Height and the Diameter, or leave both empty for the plain vessel shape.');
+  if (w.probe !== 'none' && (w.probe === w.heater || w.probe === w.heater2)) out.push(`The Thermowell / Probe and a Heating Element are both on the ${spotWord(w.probe)}. Pick another spot for one of them.`);
+  if (w.heater !== 'none' && w.heater === w.heater2) out.push(`Both Heating Elements are on the ${spotWord(w.heater)}. Pick another spot for the second one.`);
+  if (w.heater === 'none' && w.heater2 !== 'none') out.push('Pick the first Heating Element before a second one.');
+  if (w.fctl && w.fctl !== 'none' && (!w.probe || w.probe === 'none')) out.push('A Fermentor Control needs the Thermowell / Probe that reads the beer: pick its spot.');
+  for (const k of Object.keys(VB_PICKABLE)) if (w[k] === 'pick') out.push('Double-click the spot for each Pick (choose Pick again to open the vessel).');
+  const ipOf = k => { const v = w[k]; if (!v || v === 'none' || v === 'pick') return ''; if (vbPicked(v)) return vbPicked(v);
+    return k === 'drain' ? v : k === 'tangential' || k === 'sparge' ? (SIDE[v] || '') + (k === 'sparge' ? 'Sparge' : 'Tangential') : vbSpotIp(v); };
+  const used = Object.keys(VB_PICKABLE).map(ipOf).filter(Boolean);
+  if (new Set(used).size < used.length && !out.some(t => /both on/i.test(t))) out.push('Two things are on the same spot. Pick another spot for one of them.');
+  return out;
+}
+// one line for each thing chosen
+export function vbSummary(w, { metric = w.units === 'Metric' } = {}) {
+  const word = (list, k) => list.find(([x]) => x === k)?.[1] || k, L = [];
+  L.push(`${w.label || '(no Label)'}: ${w.vtype}, ${+w.volume || 0} ${metric ? 'Liters' : 'Gallons'}` +
+    (vbSizeMethod(w) === 'diameter' ? `, ${w.diameter} ${metric ? 'cm' : 'in'} across and ${w.vheight} ${metric ? 'cm' : 'in'} high` : ', the plain vessel shape'));
+  const say = (list, k) => vbPicked(k) ? 'a picked spot' : word(list, k);
+  if (w.drain !== 'none') L.push(`Drain: ${say(VB_DRAIN, w.drain)}`);
+  if (w.tangential !== 'none') L.push(`Tangential Inlet: ${say(VB_TANGENTIAL, w.tangential)}`);
+  if (w.sparge !== 'none') L.push(`Sparge Arm / Steam Slayer: ${say(VB_SPARGE, w.sparge)}`);
+  if (w.probe !== 'none') L.push(`${w.probe === 'center' ? 'Probe' : 'Thermowell'}: ${spotWord(w.probe)}`);
+  for (const k of [w.heater, w.heater2]) if (k !== 'none') L.push(`Heating Element: ${spotWord(k)}`);
+  if (w.herms !== 'none') L.push(`HERMS Coil: ${word(VB_HERMS, w.herms)}`);
+  if (w.fctl && w.fctl !== 'none') L.push(`Fermentor Control: ${word(VB_FERM, w.fctl)}`);
+  return L;
+}
+// the openings that get pieces: { IP: 'drain' | 'tangential' | 'sparge' }
+export function vbOpenings(w) {
+  const out = {}, ipOf = (q, word) => { const v = w[q]; return vbPicked(v) || (q === 'drain' ? v : SIDE[v] ? SIDE[v] + word : ''); };
+  for (const [q, word] of [['drain', ''], ['tangential', 'Tangential'], ['sparge', 'Sparge']]) { const k = w[q] && w[q] !== 'none' && w[q] !== 'pick' ? ipOf(q, word) : ''; if (k) out[k] = q; }
+  return out;
+}
+// ---- The BruControl Import (OakBarn Brewery, 2026-11-09: "go ahead and create it in the Importer"; "When updating the Vessel Device
+// builder do both unless I say only for Importer or Only for Skynet"). The Importer's Vessels step opens this same builder on its Build
+// page, starting from what the import found for that vessel. Its Heating Element and Probe are the imported ones (heaterPart, probePart:
+// their Skynet names), picked first in the pickers. BruControl does not know which side a Tangential Inlet is on, or where the Heating
+// Element and Probe sit, so those start on a usual spot and are changed in the questions.
+const IMPORT_TYPE = { HLT: 'HLT', MLT: 'Mash Tun', BK: 'Brew Kettle', FV: 'Fermentor' };
+const IMPORT_DRAIN = { none: 'none', low: 'cOutlet', bottom: 'cBottomOutlet' };
+const IMPORT_HERMS = { left: 'left', right: 'right', outLeftInRight: 'crossLR', outRightInLeft: 'crossRL' };
+export function vbFromImport(v, units) {
+  const d = v?.details || {}, name = String(v?.name ?? '').trim();
+  const w = vbStart({ label: name, vtype: IMPORT_TYPE[v?.key] || (VB_GENERAL.includes(name) ? name : 'HLT'), units: units === 'Metric' ? 'Metric' : 'US' });
+  for (const k of ['volume', 'vheight', 'diameter']) if (+d[k] > 0) w[k] = +d[k];
+  if (IMPORT_DRAIN[d.outlet]) w.drain = IMPORT_DRAIN[d.outlet];
+  if (d.tangential === 'yes') w.tangential = 'right';
+  if (d.sparge === 'left' || d.sparge === 'right') w.sparge = d.sparge;
+  w.herms = IMPORT_HERMS[d.herms] || 'none';
+  if (d.heater?.id) Object.assign(w, { heater: 'backCenter', heaterPart: String(d.heater.id) });
+  if (d.probe?.id) Object.assign(w, { probe: 'left', probePart: String(d.probe.id) });
+  return w;
+}
+```
+
+### 90. server.js (lines taken out)
+
+```js
+    const q = new URL(req.url, 'http://x').searchParams, tab = q.get('tab') ?? '', vb = q.get('vb') ?? '';      // the Importer's Build Tab page for one Tab, or the Vessel Device Builder for one vessel
+    res.writeHead(302, { 'Set-Cookie': `${IMPORT_COOKIE}=${k}; Path=/; HttpOnly; SameSite=Strict`, Location: vb ? `/#vb=${encodeURIComponent(vb.slice(0, 4000))}` : tab ? `/#tab=${encodeURIComponent(tab)}` : '/' }); return res.end();
+```
+
+### Item 3, paths for things saved before a change
+
+### 91. lib/brewprocess.js: OLD_STEPS (Brew Process steps renamed 2026-11-07)
+
+```js
+const OLD_STEPS = { Add_Grain: 'Strike', Cool: 'Chill' };
+```
+
+### 92. lib/brewprocess.js: ProcessTemplates._moveOldSteps (User Templates of renamed steps)
+
+```js
+  constructor(skynetDir, userDir) { this.skynetDir = skynetDir; this.userDir = userDir; this._moveOldSteps(); }
+  // User Process Templates of a renamed step move with it (Add_Grain -> Strike, Cool -> Chill); none is ever lost
+  _moveOldSteps() {
+    for (const [from, to] of Object.entries(OLD_STEPS)) {
+      const d = path.join(this.userDir, from);
+      if (!fs.existsSync(d)) continue;
+      fs.mkdirSync(path.join(this.userDir, to), { recursive: true });
+      for (const f of fs.readdirSync(d)) { const t = path.join(this.userDir, to, f); if (!fs.existsSync(t)) fs.renameSync(path.join(d, f), t); }
+      if (!fs.readdirSync(d).length) fs.rmdirSync(d);
+    }
+  }
+```
+
+### 93. lib/brewprocess.js: brewSetup: Brew Process saved before 2026-11-07
+
+```js
+  // a Brew Process saved before 2026-11-07: Add Grain is now Strike, Cool is now Chill. A User Cool Template also moved the
+  // wort to the fermenter, so Transfer to Fermentor is skipped for it.
+  for (const [from, to] of Object.entries(OLD_STEPS)) if (from in old) {
+    const n = old[from]; delete old[from];
+    if (!(to in old)) old[to] = n === DEFAULT_TEMPLATE(from) ? DEFAULT_TEMPLATE(to) : n;
+    if (from === 'Cool' && n !== DEFAULT_TEMPLATE(from) && !('Transfer_to_Fermentor' in old)) old.Transfer_to_Fermentor = SKIP;
+  }
+```
+
+### 94. public/app.js: Database dialog: old In a Group and Every 1 day at 12 AM
+
+```js
+  if (d.group && !d.groups) work.db_groups = [d.group];
+  if (work.db_frequency === 'group') work.db_frequency = 'ondemand';     // the old In a Group (2026-11-06)
+  // an older "Every 1 day at 12 AM" opens as At clock time 12 AM (the Every choices have no clock time now)
+  if (d.at && work.db_frequency === 'days' && (d.every === undefined || +d.every === 1)) { work.db_frequency = 'clock'; delete work.db_every; }
+```
+
+### 95. public/app.js: mvJoinEnds (pipes joined to the middle of a Manual Valve in older Schemas)
+
+```js
+// Older Schemas (Rule 15.2): a pipe joined to the middle of a Manual Valve Widget (its one IP before Rule 5.24) is joined to the
+// nearer of its two ends instead (two pipes take one end each). Done as a Tab is drawn and once when Edit layout opens, so Save
+// layout keeps it. Returns how many pipe ends moved.
+function mvJoinEnds(lay, ws) {
+  let n = 0;
+  const far = (p, k) => { const pts = p.points || []; return k === 'from' ? pts[1] || pts[0] : pts[pts.length - 2] || pts[pts.length - 1]; };
+  for (const g of (lay?.graphics || []).filter(g => isMv(g) && (!ws || g.workspace === ws))) {
+    const ends = eqPorts(g), pipes = lay.graphics.filter(p => p.kind === 'pipe' && p.workspace === g.workspace);
+    if (!pipes.some(p => p.from === g.id || p.to === g.id)) continue;
+    const taken = new Set(pipes.flatMap(p => [p.from, p.to]).filter(id => ends.some(q => q.id === id)));
+    for (const p of pipes) for (const k of ['from', 'to']) {
+      if (p[k] !== g.id) continue;
+      const c = far(p, k), d = q => c ? Math.hypot(q.c[0] - c[0], q.c[1] - c[1]) : 0;
+      const q = [...ends].sort((a, b) => (taken.has(a.id) - taken.has(b.id)) || d(a) - d(b))[0];
+      p[k] = q.id; taken.add(q.id); n++;
+      const pts = p.points || [], i = k === 'from' ? 0 : pts.length - 1;
+      if (pts[i]) pts[i] = [...q.c];
+    }
+  }
+  return n;
+}
+```
+
+### 96. public/app.js: mvJoinEnds call (Tab drawn)
+
+```js
+  if (!editing) { fitValveBoxes(L()); mvJoinEnds(L(), w.name); centerOnPipes(L(), w.name); }
+```
+
+### 97. public/app.js: mvJoinEnds call (Edit layout)
+
+```js
+if (on) { fitValveBoxes(draft); mvJoinEnds(draft); centerOnPipes(draft);
+```
+

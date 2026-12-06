@@ -93,13 +93,6 @@ assert.deepEqual(brewNames(brewSetup({})), ['Brew_1_PreBrew', 'Brew_2_Heat_Strik
 const wp = brewSetup({ brewProcess: { templates: { Whirlpool_and_Chill: 'Skynet_Whirlpool_and_Chill', Chill: '' } } });
 assert.equal(brewNames(wp)[5], 'Brew_6_Whirlpool_and_Chill'); assert.equal(usedSteps(wp).length, 9);
 assert.throws(() => buildBrewDay({ templates: Object.fromEntries(MAJOR_STEPS.map(s => [s.key, ''])), fields: {} }, pt, elements), /Every step is skipped/);
-// a Brew Process saved before the new list: Add Grain is Strike, Cool is Chill; a User Cool also did the transfer
-let old = brewSetup({ brewProcess: { templates: { Add_Grain: 'Skynet_Add_Grain', Cool: 'Skynet_Cool' } } });
-assert.equal(old.templates.Strike, 'Skynet_Strike'); assert.equal(old.templates.Chill, 'Skynet_Chill'); assert.equal(old.templates.Transfer_to_Fermentor, 'Skynet_Transfer_to_Fermentor');
-old = brewSetup({ brewProcess: { templates: { Cool: 'My_Cool' } } });
-assert.equal(old.templates.Chill, 'My_Cool'); assert.equal(old.templates.Transfer_to_Fermentor, '');
-const ud = path.join(d, 'olduser'); fs.mkdirSync(path.join(ud, 'Cool'), { recursive: true }); fs.writeFileSync(path.join(ud, 'Cool', 'My_Cool.txt'), 'ask "x"\n');
-assert.ok(new ProcessTemplates(root, ud).find('Chill', 'My_Cool'), 'a User Cool Template moves to Chill'); assert.ok(!fs.existsSync(path.join(ud, 'Cool')));
 assert.throws(() => buildBrewDay({ ...brewSetup({}), fields: { HLT_Probe: 'PID_HLT' } }, pt, elements), /not a temperature/);
 // User Process Templates
 pt.saveUser('Mash', 'My_Mash', '//About: mine\nask "stir"\n');
