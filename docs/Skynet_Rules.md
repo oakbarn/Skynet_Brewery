@@ -2224,9 +2224,13 @@ Temperature is Analog Dial Gauge on vessel 1. That becomes the default and probe
 Question"): on every vessel box, 3A. Drain Valve, 5A. Tangential Valve (with a Tangential Inlet) and 4A. Probe Type (Electronic) must be
 picked off Choose before Next (Open IP is a pick); Next names the first one left in red and focuses it. The box opens on the first one still empty (the Label
 first while it is blank) and each pick moves the focus on in that order; then 3B. False Bottom (after 3A) and, with a Sparge Return,
-11A. Sparge Return Inlet Shutoff and 11B. Temperature Probe (his Vessel 2 picture: "Focus Order 3B. False Bottom, if Sparge Check Box is
-checked 11A Sparge Return, 11B. Temperature Probe"). Fermentors get a mandatory Label too (OakBarn Brewery, 2026-12-06: "Fermentors get
-mandatory labels"), at the top of each fermentor's first page. The Temperature is asked until a Default Temperature is saved.
+11A. Sparge Return and 11B. Temperature Probe (his Vessel 2 picture: "Focus Order 3B. False Bottom, if Sparge Check Box is
+checked 11A Sparge Return, 11B. Temperature Probe"). A must already picked is passed by, and 4. Temperature is in the order on Vessel 1
+only (OakBarn Brewery, 2026-12-06, his Sparge Return picture, typos fixed: "If Outlet is checked and 3A is Choose, 3A. Drain Valve
+(mandatory, not Choose), 3B. False Bottom, if 4 is Electronic and 4A is Choose, 4A. Probe Type (mandatory, not Choose). If Sparge Return
+is checked, 11A. Sparge Return (relabel as 1 line), 11B."): the box opens on the first of these; 11A's label is "11A. Sparge Return"
+(Build a Vessel's 9a too), its shutoff in its Hover Help. Fermentors get a mandatory Label too (OakBarn Brewery, 2026-12-06: "Fermentors get
+mandatory labels"), at the top of each fermentor's first page. Its Devices on the Interface list start their Label as the fermentor's Label + their name (Brew Built Peltier; his Peltier picture: "Label was added when Built"). The Temperature is asked until a Default Temperature is saved.
 
 ## 3. Names and file names
 
@@ -2534,6 +2538,9 @@ Tab first (Rule 5.21).
   computer shut down"): the unfinished Build is kept on the Brain a few seconds after each change and at once when the Setup
   Interview's 🔨 Save and Build all builds it; it is part of its Schema file. On the next start a note says it is kept, with
   🔨 Open the Build. Help 55.
+- **Exception: the Setup Interview's fermentors** (OakBarn Brewery, 2026-12-06: "And fermentors go to a Fermentor Tab"; "This is Hot
+  side only"): 🔨 Save and Build all puts a fermentor's Devices and controls straight on the Fermentor Tab, one row per fermentor; the
+  Build Tab keeps the Hot Side only.
 
 4.2 **New Device order** (the **Add Device** box, Fritz 2026-11-04, "to build a name that follows my naming conventions"):
 **1 Label** (typed, or filled in as Type_n where Rule 18.15 says; Fritz 2026-11-04/05), **2 Interface**, **3 Port** (Available Ports/Pins: only free ones that fit), **4 Tab**,
@@ -7926,7 +7933,7 @@ result will be the same look and feel Skynet Panel or Importer"; thread "Build t
    **Valve** is picked from the Motorized valves not on a pipe yet, **➕ Add New Motorized Ball Valve** (the usual Add dialogs),
    or **➕ Add Manual Valve Widget** (Plain, Manual Ball Valve side view, or Manual Butterfly Valve; turned for an up and down
    run; a Confirmation Widget, Rule 1.28). Only valves get a hot spot. The **Sparge Arm** is drawn inside the vessel from its
-   IP toward the other side. *To come:* the **Steam Slayer** (its pieces, a 2" to 1.5" Reducer, then the Steam Slayer), the
+   IP toward the other side. The **Steam Slayer** choice puts the Steam Slayer on the IP, its drain down (2026-12-06). *To come:* the
    **Integrate** button that saves a **Vessel Device Template** for the Add Vessel list, the standard Templates, and the BruControl
    Import using the same interview (a prebuilt Template may be picked first).
 6. **Pick** (2026-11-09, Rule 5.31 changed): the Drain, Tangential, Sparge Arm / Steam Slayer, Thermowell / Probe and Heating
@@ -8181,8 +8188,14 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    Right or Left; HERMS Coil Inlet and Outlet (Copper or Stainless; on one side, Inlet High or Low); Level or Float 1 and 2 (Left, Right,
    Front or Back, at a typed Height from the Bottom, Normally Closed or Normally Open); Additional IPs on any place of the Vessel Layout
    not already taken (1.5, 2.0, 3/4 or 1/2 TC, 1/2 BSP, 1/2 MPT, 1/2 FPT).
-3. **Temperature:** Electronic (its Probe Type from the list of every Temperature probe type) or an Analog Gauge, each in a Thermowell or
-   Direct. An Analog Gauge has no Device.
+3. **Temperature:** Electronic (its Probe Type from the list of every Temperature probe type), an Analog Gauge or **External**, each in a
+   Thermowell or Direct. An Analog Gauge has no Device. **External** (OakBarn Brewery, 2026-12-06: "For Temperatures need to add External
+   Temperature and treat like a Dial Gauge, Check it and acknowledgement. When Peltier is chosen for a fermentor, the temperature gauge
+   cannot be read by Skynet so total Manual control. Same with All in Ones. And possibly elsewhere so always a choice, then no interface")
+   is shown on its own controller: like an Analog Gauge it has no Device and no Port, and picking it anywhere (a vessel box, Build a
+   Vessel, Default settings, a fermentor) shows one blue pop-up to Acknowledge. Only an Electronic probe gets a Port on the Setup
+   Interview's Interface list. A fermentor's Temperature is a choice on its cooled page: under Skynet Control it is the Electronic probe;
+   a Peltier on its own controller (External Control) starts on External, so it is run by hand and has no probe Port.
 4. **Left and Right are as you face the vessel** (OakBarn Brewery, 2026-11-27: "Left as you face it").
 5. A **Mash Tun** asks its **False Bottom** height (blank: none), drawn as a dashed line. The Outlet stays below it at its usual height
    ("the Outlet is below the false bottom so the standard height is probably correct").
@@ -8192,8 +8205,19 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    experts. Consult a Licensed Electrician, Plumber or HVAC professional."
 7. **Bundled at once:** a Manual Valve on the Outlet and the Tangential Inlet (Ball or Butterfly, with an Elbow or not), a Manual Ball
    Valve on the Sparge Return, and the Sight Glass standing between the Sight Gauge IPs. A Motorized Valve, the Heaters, the Probe and the
-   Level or Float switches are picked or added beside it in the Vessel Builder panel, as in Rule 19.5. The Sparge Tee with its probe, the
-   Steam Slayer with its Reducer and the Gas Burner with its Igniter are listed there and come in the next update.
+   Level or Float switches are picked or added beside it in the Vessel Builder panel, as in Rule 19.5.
+   **The Sparge Return and the Steam Slayer are built on the Build Tab as the Setup Interview's Built picture shows them** (OakBarn
+   Brewery, 2026-12-06: "In the Build Tab the Steam Slayer and the Sparge Return are nothing like the Built earlier in the interview. They
+   should be built on the Build Tab like the Built in the interview"; his picture of a Sparge Return with an Elbow, Manual valve and
+   Instrument Tee): the **Sparge Return** from its IP: its Inlet Shutoff (an Elbow turned down with the valve under it, or the valve out
+   the side), then the Instrument Tee or Long Tee with its Temperature Probe in the branch, the branch straight out from the run (out from
+   the vessel after an Elbow, down in a level run); the **Steam Slayer** from its IP: on a 2.0 TC IP a 2 to 1.5 Reducer first, then the
+   **Steam Slayer** itself (a TC Pipe Fittings Widget, Skynet picture 292, its drain down; flipped on the left side), or an Elbow turned
+   down with its Manual or Motorized Ball Valve under it, or the Reducer only. Each chain's end is left open for a hose or pipe. From the
+   Setup Interview the Sparge Return's Temperature Probe and a **Motorized Ball Valve** on either (each on the Interface list, with its
+   Port; Labels "<vessel Label> Sparge Return Valve" and "<vessel Label> Steam Slayer Valve") go in their chain. Built outside the
+   interview, the Tee goes in with no probe (a Tee with a Temperature Probe can take its place, Rule 5.30) and a Motorized valve is
+   listed in the Vessel Builder panel to add.
 8. **🔌 Interface, Ports and Names** (OakBarn Brewery, 2026-11-27: "on the Builder Tab it might need a second tab to popup about the
    interface and Port then save"; "and Suggest Name"): right after 🔨 Build, a second pop-up asks the Interface and each part's Port
    (or 1-Wire Index) for the Temperature probe, Heaters and Level or Float switches; Save makes them all, built in, each with its
@@ -8215,6 +8239,12 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    (the green circle).
 
 ## Change log
+- 2026-12-06: Rule 19.13 item 3 and Rule 2.81 (OakBarn Brewery: "For Temperatures need to add External Temperature and treat like a Dial Gauge, Check it and acknowledgement ..."): Temperature choice External everywhere (no Device, no Port, one Acknowledge pop-up); an Analog Gauge no longer asks a Port either; a fermentor's Temperature is a choice on its cooled page (a Peltier on External Control starts External). Help 155, 166, 248.
+- 2026-12-06: Rule 4.1 exception (OakBarn Brewery: "And fermentors go to a Fermentor Tab"; "This is Hot side only"): the Setup Interview's Save and Build puts a fermentor's Devices and controls straight on the Fermentor Tab, one row per fermentor; the Build Tab keeps the Hot Side only. Help 248.
+- 2026-12-06: Rule 2.75 (OakBarn Brewery, his Build Tab picture): Save and Build puts a fermentor's Devices and controls to the right of the vessels on the Build Tab, one row per fermentor; they were stacked on Vessel 1. Replaced the same day by the Rule 4.1 exception: they go on the Fermentor Tab.
+- 2026-12-06: Rule 2.81 (OakBarn Brewery, his Add Device: Fermentor 1: Peltier picture: "Label was added when Built"): a fermentor's Devices on the Interface list (Peltier, Peltier Heat, Fermentation Chamber Cooling, Glycol Valve, Temperature) start their Label as the fermentor's Label + their name, as a vessel's do. Help 248.
+- 2026-12-06: Rule 2.81 (OakBarn Brewery, his Sparge Return picture): the vessel box focus passes by a must already picked (3A, 5A, 4A only while on Choose), 4. Temperature is in the order on Vessel 1 only, and 11A is relabeled "11A. Sparge Return" on one line (Build a Vessel 9a too). Help 248.
+- 2026-12-06: Rules 19.13 and 19.5 (OakBarn Brewery: "In the Build Tab the Steam Slayer and the Sparge Return are nothing like the Built earlier in the interview. They should be built on the Build Tab like the Built in the interview", with his picture of a Sparge Return with an Elbow, Manual valve and Instrument Tee): the Sparge Return (Inlet Shutoff, then the Tee with its probe) and the Steam Slayer (Reducer, Steam Slayer or Elbow with its valve) are built on the Build Tab as the interview's Built picture shows them. New Steam Slayer TC Pipe Fittings Widget (template Steam_Slayer, Skynet picture 292, the interview's drawing). A Motorized Ball Valve on either is on the Setup Interview's Interface list. Help 166, 248.
 - 2026-12-06: Rules 6.18, 6.33 (OakBarn Brewery, his Gas Burner Valve and Igniter pictures: "label Defaults to Vessel Label + Gas Valve. Additional Voice Command Vessel Label + Burner ... Turn on Brew Kettle Burner would open the gas valve and ignitor if required"): a Gas Valve's Burner Voice Command (burnerVoice) is a Home Assistant switch: ON turns its Igniter (flameIgniter) on, then opens the gas; OFF closes both; both must be Read & Control; Unique like any Voice Command. Interview Labels: <vessel> Gas Valve, <vessel> Igniter; the build ties the Igniter to its Gas Valve. Help 248.
 - 2026-12-06: Rule 2.81 (OakBarn Brewery, his Interface pictures): the Sparge Return probe and a fermentor's probe start on the Default Probe Type (Vessel 1's), no Type of Temperature Probe pop-up; Type of Gas Valve is a drop down ("Change to DDLB"). Help 248.
 - 2026-12-06: Rule 2.6 (OakBarn Brewery, his Type of Temperature Probe picture: "Change to a DDLB"): every pick-one pop-up with more than six choices is a dropdown starting on Choose, with OK and Cancel; the Type of Temperature Probe pop-ups start on Choose.

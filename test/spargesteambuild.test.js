@@ -1,0 +1,59 @@
+// The Sparge Return and the Steam Slayer are built on the Build Tab as the Setup Interview's Built picture shows them (Rule 19.13;
+// OakBarn Brewery, 2026-12-06: "They should be built on the Build Tab like the Built in the interview")
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import * as m from '../public/setupinterview.js';
+import { VB_PIECE_TPL } from '../public/vesselbuilder.js';
+import { FITTING_KINDS } from '../public/templates.js';
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const app = fs.readFileSync(path.join(ROOT, 'public', 'app.js'), 'utf8');
+
+// the Steam Slayer: a TC Pipe Fittings Widget with the interview's drawing, its stub on the IP and its drain down
+const ss = JSON.parse(fs.readFileSync(path.join(ROOT, 'templates', 'fitting', 'Steam_Slayer.json'), 'utf8'));
+assert.equal(ss.fittings[0].kind, 'steamSlayer'); assert.ok(FITTING_KINDS.steamSlayer);
+assert.equal(ss.image, 'Images/Skynet/Other_Equipment/Skynet_TC15_Steam_Slayer.svg');
+assert.ok(fs.existsSync(path.join(ROOT, 'media', ss.image)), 'its picture');
+assert.deepEqual(ss.ipPos, { start: '0.045,0.146', end: '0.636,0.99' }); assert.equal(ss.bend, '0.636,0.146');
+assert.ok(ss.upright, 'never turned: flipped on the left side');
+assert.match(fs.readFileSync(path.join(ROOT, 'lib', 'skynetpicids.json'), 'utf8'), /"id": 292, "file": "Other_Equipment\/Skynet_TC15_Steam_Slayer\.svg"/);
+assert.match(app, /const PLAIN_FIT_KINDS = \[[^\]]*'steamSlayer'\]/);
+// the chain pieces it uses
+assert.deepEqual([VB_PIECE_TPL.instrumentTee, VB_PIECE_TPL.reducer, VB_PIECE_TPL.steamSlayer, VB_PIECE_TPL.tee], ['Instrument_Tee', 'Reducer_2_1_Concentric', 'Steam_Slayer', 'Tee']);
+
+// potBuild builds both chains (no more "comes in the next update")
+assert.match(app, /if \(openings\.sparge\) potSpargeBuild\(g, w\);/);
+assert.match(app, /if \(w\.steam && w\.steam !== 'none'\) potSteamBuild\(g, w\);/);
+assert.ok(!/comes in the next update`\);/.test(app), 'no "next update" notes for the Sparge Tee or Steam Slayer');
+assert.ok(!/Steam Slayer \(its drawing comes next/.test(app), 'the Vessel Device Builder\'s Steam Slayer choice builds it');
+// the Sparge Return: Elbow, valve, then the Tee with its probe, its branch out from the run (his picture: Elbow, Manual valve, Instrument Tee)
+{ const f = app.slice(app.indexOf('function potSpargeBuild('), app.indexOf('function potSteamBuild('));
+  assert.ok(f.indexOf("put('elbow')") < f.indexOf("put('valve'") && f.indexOf("put('valve'") < f.indexOf("'spargeProbe'"), 'Elbow, then the valve, then the Tee');
+  assert.match(f, /kind = w\.spargeTee === 'long' \? 'Long_Branch' : 'Instrument_Branch'/);
+  assert.match(f, /rot = elbow \? \(out > 0 \? 270 : 90\) : 0/, 'after an Elbow the branch points out from the vessel; in a level run, down'); }
+// the Steam Slayer: Reducer on a 2.0 TC IP, then the Steam Slayer or an Elbow with its valve
+{ const f = app.slice(app.indexOf('function potSteamBuild('), app.indexOf('// the Sight Glass bundled on'));
+  assert.match(f, /if \(rd \|\| fit === 'reducer'\) put\('reducer', \{ rots: \[out > 0 \? 0 : 180\] \}\)/);
+  assert.match(f, /put\('steamSlayer', \{ rots: \[0\], flipH: out < 0 \}\)/);
+  assert.match(f, /put\('elbow'\)/); }
+// a Reducer has no bend in its Template: one in its middle only while it is placed
+assert.match(app, /const noBend = !fitOf\(u\)\?\.bend; if \(noBend\) fitOf\(u\)\.bend = '0\.5,0\.5';/);
+assert.match(app, /const arms = tcArms\(u\)\.arms; if \(noBend\) delete u\.fit\.bend;/);
+// the build-only keys (_devs, _placed) are not saved with the vessel's answers
+assert.match(app, /const potKeep = w => .*k\[0\] !== '_'/);
+
+// a Motorized Ball Valve on the Sparge Return (11A) or the Steam Slayer (12A) is on the Interface list, with its Port
+{ const a0 = { vesselCount: '2', v1Heat: 'noheat', v1Parts: { sparge: 'fhr', steamSlayer: 'fhl' } }, keys = a => m.portNeeds(a, 'v1').map(([k]) => k);
+  assert.ok(!keys(a0).includes('spargeValve') && !keys(a0).includes('steamValve'), 'Manual or none: no Port');
+  assert.ok(keys({ ...a0, v1Box: { spargeShut: 'elbowMotor' } }).includes('spargeValve'));
+  assert.ok(keys({ ...a0, v1Box: { spargeShut: 'motor' } }).includes('spargeValve'));
+  assert.ok(keys({ ...a0, v1Box: { steamIp: '2.0', steamFit: 'rElbowMotor' } }).includes('steamValve'));
+  assert.ok(!keys({ ...a0, v1Box: { steamIp: '2.0', steamFit: 'rElbowMball' } }).includes('steamValve'));
+  assert.deepEqual(m.PORT_DEVS.spargeValve, ['valve', 'Sparge Return Motorized Ball Valve']); assert.deepEqual(m.PORT_DEVS.steamValve, ['valve', 'Steam Slayer Motorized Ball Valve']); }
+assert.match(app, /x\.k === 'spargeValve' \? 'Sparge Return Valve' : x\.k === 'steamValve' \? 'Steam Slayer Valve'/);
+// Build all hands those Devices to the vessel's build, which puts them in their chains (not under the vessel)
+assert.match(app, /w\._devs = Object\.fromEntries\(\['spargeProbe', 'spargeValve', 'steamValve'\]/);
+assert.match(app, /for \(const k of w\._placed \|\| \[\]\) placed\.add\(`\$\{tg\}_\$\{k\}`\);/);
+console.log('sparge return and steam slayer build ok');

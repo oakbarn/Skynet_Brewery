@@ -23,7 +23,7 @@ habituelle au-dessus du fond intérieur, mesurée sur de vraies cuves, quelle qu
 | Tab | le Tab où elle va quand le Build est enregistré |
 | 3. Sortie | Front Low Center (environ 2 po au-dessus du fond), Front Mid Low Center (au quart de la hauteur, au centre), Bottom Drain (par le centre du fond), Bottom on Skirt (la même, dans une jupe de 6 po, la vidange centrée dedans), None. Sa vanne : Manual Ball Valve with Elbow, Motorized Ball Valve with Elbow, Manual Butterfly Valve with Elbow, Motorized Butterfly Valve with Elbow, Elbow with Manual Ball Valve, Elbow with Motorized Ball Valve, Elbow with Manual Butterfly Valve, Elbow with Motorized Butterfly Valve, Manual Ball Valve, Motorized Ball Valve, Manual Butterfly Valve, Motorized Butterfly Valve (**... with Elbow** : la vanne à plat sur l’IP, le coude sur sa sortie ; **Elbow with ...** : le coude sur l’IP, la vanne après lui, de haut en bas), ou **End Cap (closed)** : le raccord est là mais fermé, et le panneau le dit |
 | 3b. Faux fond (Mash Tun seulement) | sa Hauteur au-dessus du fond, vide s'il n'y en a pas. Il est dessiné en pointillés. La Sortie reste en dessous, à sa hauteur habituelle. |
-| 4. Température | Une case à cocher **4. Temperature Probe** : décochée, la cuve n'a pas de température. Cochée, **4. Temperature** apparaît : Electronic (puis son Probe Type) ou Analog Gauge, en commençant sur les Temperature Defaults de Default settings. Puis Thermowell ou Direct, puis l'endroit : Front Mid Low Center (environ 5,5 po au-dessus du fond), Front Low Left, Front Low Right, Back Mid Low Left, Back Mid Low Center, Back Mid Low Right |
+| 4. Température | Une case à cocher **4. Temperature Probe** : décochée, la cuve n'a pas de température. Cochée, **4. Temperature** apparaît : Electronic (puis son Probe Type), Analog Gauge ou External, en commençant sur les Temperature Defaults de Default settings. **External** est une température affichée sur son propre contrôleur (celui d’un Peltier, d’un All in One) : Skynet ne peut pas la lire, donc comme une Analog Gauge elle n’a ni Device ni Port, et la choisir montre une fenêtre à **✔ Acknowledge**. Puis Thermowell ou Direct, puis l'endroit : Front Mid Low Center (environ 5,5 po au-dessus du fond), Front Low Left, Front Low Right, Back Mid Low Left, Back Mid Low Center, Back Mid Low Right |
 | 5. Entrée tangentielle | Front Low Left (environ 1,5 po au-dessus du fond), Front Low Right, None. Sa vanne : les mêmes choix que la Sortie, End Cap aussi. |
 | 6. Indicateur de niveau | Left, Right, None. Son IP du bas est à 1 po du fond, son IP du haut juste au-dessus, à 1 po du haut. |
 | 7. Capteur de volume par pression | Back Low Right, Back Low Left, Back Low Center, None (1 po au-dessus du fond) |
@@ -82,8 +82,14 @@ Le panneau **Vessel Builder** est à droite. Il a une ligne pour chaque chose qu
 - **Quelle vanne :** une vanne motorisée que vous avez déjà (une qui n'est pas encore sur un tuyau), **➕ Add New Motorized Ball Valve** (les cases
   d'ajout habituelles), ou **➕ Add Manual Valve Widget** : Plain, Manual Ball Valve (vue de côté) ou Manual Butterfly Valve. Une Manual Valve est
   tournée pour aller sur un parcours vertical, et vous la confirmez à la main (Confirmation Widget).
-- Le **Sparge Arm** est dessiné dans la cuve, depuis son ouverture vers l'autre côté. Le **Sparge Tee**, le **Steam Slayer** et le **Gas Burner** arrivent dans la prochaine
-  mise à jour.
+- Le **Sparge Arm** est dessiné dans la cuve, depuis son ouverture vers l'autre côté. Le choix **Steam Slayer** met un Steam Slayer
+  sur l'ouverture, son drain vers le bas. Le **Gas Burner** arrive dans la prochaine mise à jour.
+- **🔨 Build a Vessel** construit le **Sparge Return** et le **Steam Slayer** comme les montre l'image Built du Setup Interview. Le
+  Sparge Return : son Inlet Shutoff (un coude tourné vers le bas avec la vanne dessous, ou la vanne sur le côté), puis l'Instrument Tee
+  ou le Long Tee, sa branche droit vers l'extérieur. Le Steam Slayer : sur une ouverture 2.0 TC, d'abord une réduction 2 à 1.5, puis le
+  Steam Slayer (son drain vers le bas), ou un coude tourné vers le bas avec sa vanne dessous, ou la réduction seule. Le bout de chacun
+  reste ouvert pour un tuyau ou un flexible. Un Tee avec une sonde de température peut prendre la place du Tee simple ; une vanne
+  Motorized Ball Valve est listée dans le panneau, à ajouter.
 
 Double-cliquez sur l'image d'une pièce sur la cuve pour ouvrir ses propres Properties (une image pâle ouvre son choix). Les Properties de la cuve
 montrent une section pour chaque résistance et pour le Thermowell / Probe (aide : Vessel Widget).

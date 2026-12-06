@@ -1,0 +1,33 @@
+{
+  "std": {
+    "type": "TC",
+    "size": 1.5
+  },
+  "fittings": [
+    {
+      "kind": "steamSlayer"
+    },
+    {
+      "kind": "none"
+    },
+    {
+      "kind": "none"
+    },
+    {
+      "kind": "none"
+    }
+  ],
+  "image": "Images/Skynet/Other_Equipment/Skynet_TC15_Steam_Slayer.svg",
+  "size": [
+    88,
+    192
+  ],
+  "body": 0.318,
+  "ipPos": {
+    "start": "0.045,0.146",
+    "end": "0.636,0.99"
+  },
+  "upright": true,
+  "notes": "A Steam Slayer, as drawn on the vessel's Built picture of the Setup Interview (OakBarn Brewery, 2026-12-06: \"They should be built on the Build Tab like the Built in the interview\"). Its stub goes on the vessel's Steam Slayer IP (start, at the left), its drain at the bottom (end). It never turns: on the left side of a vessel it is flipped.",
+  "bend": "0.636,0.146"
+}

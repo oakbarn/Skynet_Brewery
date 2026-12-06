@@ -23,7 +23,7 @@ inside bottom, measured on real kettles, whatever their size. Left and Right are
 | Tab | the Tab it goes on when the Build is saved |
 | 3. Outlet | Front Low Center (about 2 in off the bottom), Front Mid Low Center (a quarter of the way up, at the center), Bottom Drain (through the center of the bottom), Bottom on Skirt (the same, in a 6 in skirt, the drain centered in it), None. Its valve: Manual Ball Valve with Elbow, Motorized Ball Valve with Elbow, Manual Butterfly Valve with Elbow, Motorized Butterfly Valve with Elbow, Elbow with Manual Ball Valve, Elbow with Motorized Ball Valve, Elbow with Manual Butterfly Valve, Elbow with Motorized Butterfly Valve, Manual Ball Valve, Motorized Ball Valve, Manual Butterfly Valve, Motorized Butterfly Valve (**... with Elbow**: the valve level on the IP, the Elbow on its outlet; **Elbow with ...**: the Elbow on the IP, the valve after it, up and down), or **End Cap (closed)**: the fitting is there but closed, and the panel says so |
 | 3b. False Bottom (Mash Tun only) | its Height above the Bottom, blank for none. It is drawn as a dashed line. The Outlet stays below it at its usual height. |
-| 4. Temperature | A **4. Temperature Probe** Tick Box: unticked, the vessel has no temperature. Ticked, **4. Temperature** shows: Electronic (then its Probe Type) or Analog Gauge, starting on the Temperature Defaults of Default settings. Then Thermowell or Direct, then where: Front Mid Low Center (about 5.5 in off the bottom), Front Low Left, Front Low Right, Back Mid Low Left, Back Mid Low Center, Back Mid Low Right |
+| 4. Temperature | A **4. Temperature Probe** Tick Box: unticked, the vessel has no temperature. Ticked, **4. Temperature** shows: Electronic (then its Probe Type), Analog Gauge or External, starting on the Temperature Defaults of Default settings. **External** is a temperature shown on its own controller (a Peltier's, an All in One's): Skynet cannot read it, so like an Analog Gauge it has no Device and no Port, and picking it shows one pop-up to **✔ Acknowledge**. Then Thermowell or Direct, then where: Front Mid Low Center (about 5.5 in off the bottom), Front Low Left, Front Low Right, Back Mid Low Left, Back Mid Low Center, Back Mid Low Right |
 | 5. Tangential Inlet | Front Low Left (about 1.5 in off the bottom), Front Low Right, None. Its valve: the same choices as the Outlet, End Cap too. |
 | 6. Sight Gauge | Left, Right, None. Its Bottom IP is 1 in off the bottom, its Top IP directly above, 1 in off the top. |
 | 7. Volume Pressure Sensor | Back Low Right, Back Low Left, Back Low Center, None (1 in off the bottom) |
@@ -80,8 +80,13 @@ The **Vessel Builder** panel is on the right. It has a line for each thing you s
 - **Which Valve:** a Motorized valve you already have (one not on a pipe yet), **➕ Add New Motorized Ball Valve** (the usual Add
   dialogs), or **➕ Add Manual Valve Widget**: Plain, Manual Ball Valve (side view) or Manual Butterfly Valve. A Manual Valve is
   turned to fit an up and down run, and you confirm it by hand (Confirmation Widget).
-- The **Sparge Arm** is drawn inside the vessel, from its opening toward the other side. The **Sparge Tee**, the **Steam Slayer** and the **Gas Burner** come in the next
-  update.
+- The **Sparge Arm** is drawn inside the vessel, from its opening toward the other side. The **Steam Slayer** choice puts a Steam Slayer
+  on the opening, its drain down. The **Gas Burner** comes in the next update.
+- **🔨 Build a Vessel** builds the **Sparge Return** and the **Steam Slayer** as the Setup Interview's Built picture shows them. The
+  Sparge Return: its Inlet Shutoff (an Elbow turned down with the valve under it, or the valve out the side), then the Instrument Tee or
+  Long Tee, its branch straight out. The Steam Slayer: on a 2.0 TC opening a 2 to 1.5 Reducer first, then the Steam Slayer (its drain
+  down), or an Elbow turned down with its valve under it, or the Reducer only. The end of each is left open for a hose or pipe. A Tee
+  with a Temperature Probe can take the plain Tee's place; a Motorized Ball Valve is listed in the panel to add.
 
 Double-click a part's picture on the vessel to open its own Properties (a faint one opens its picker). The vessel's Properties
 show a section for each Heating Element and the Thermowell / Probe (Help: Vessel Widget).

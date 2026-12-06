@@ -52,7 +52,14 @@ export const POT_PROBE = [['centerOut', 'Front Mid Low Center'], ['left', 'Front
 // Temperature (2026-11-27 8:29 PM): an Analog Gauge or an Electronic probe (its Probe Type from the drop down of every type), each in a
 // Thermowell or Direct. The place is the list above.
 export const POT_PROBE_TIP = 'Where the probe is. Front Mid Low Center: above the Drain, about 5.5 in off the bottom.';
-export const POT_TEMP = [['electronic', 'Electronic'], ['analog', 'Analog Gauge'], ['none', 'None']];
+// External (OakBarn Brewery, 2026-12-06: "For Temperatures need to add External Temperature and treat like a Dial Gauge"): read on its own
+// controller (a Peltier's, an All in One's), never by Skynet: no Device, no Interface, like an Analog Gauge
+export const POT_TEMP = [['electronic', 'Electronic'], ['analog', 'Analog Gauge'], ['external', 'External'], ['none', 'None']];
+export const TEMP_READ = k => k === 'electronic';      // only an Electronic probe is read by Skynet (has a Device and a Port)
+export const TEMP_KIND_TIP = 'Electronic: a probe Skynet reads. Analog Gauge: a dial you read yourself. External: shown on its own controller; Skynet cannot read it.';
+export const DEF_TEMP_TIP = 'What a new vessel\'s Temperature starts as. Electronic: a probe Skynet reads. Analog Gauge: a dial you read yourself. External: shown on its own controller; Skynet cannot read it.';
+export const EXTERNAL_ACK = ['External Temperature', ['Skynet cannot read an External Temperature: it is shown on its own controller.', 'You watch it and control the heat or cooling by hand.']];
+export const tempKindOk = k => POT_TEMP.some(([x]) => x === k) && k !== 'none';
 // the 4. Temperature drop down: only Electronic and Analog Gauge (OakBarn Brewery, 2026-12-05, his Temperature Defaults picture: None
 // crossed out); no temperature is the vessel's Temperature Tick Box left unticked
 export const POT_TEMP_PICK = POT_TEMP.filter(([k]) => k !== 'none');
@@ -154,7 +161,7 @@ export function potSpots(w) {
   if (w.outlet === 'drain') add('outlet', 'Bottom Drain', 'outlet', { x: 0.5, y: +((b.rim + b.H) / b.T).toFixed(4) });
   if (potHasTemp(w)) {
     const across = w.probe === 'centerOut' ? 0.5 : SIDE_OF[w.probe] && !w.probe.startsWith('back') ? nearWall(w, w.probe) : backAcross(w.probe);
-    const name = w.tempKind === 'analog' ? 'Temperature Gauge' : 'Temperature Probe', part = w.tempKind === 'analog' ? 'gauge' : 'probe';
+    const name = w.tempKind === 'analog' ? 'Temperature Gauge' : w.tempKind === 'external' ? 'External Temperature' : 'Temperature Probe', part = TEMP_READ(w.tempKind) ? 'probe' : 'gauge';
     add('probe', name, part, at(w, across, len(w, POT_IN.probe)), { back: w.probe.startsWith('back'), mount: w.tempMount === 'direct' ? 'direct' : 'thermowell' });
   }
   if (w.tangential !== 'none') add('tangential', 'Tangential Inlet', 'tangential', at(w, nearWall(w, w.tangential), len(w, POT_IN.tangential)));
@@ -219,7 +226,7 @@ export function potProblems(w) {
     if (w.heater !== 'none' && w.heater === w.heater2) out.push('Heater 1 and Heater 2 are on the same side. Put Heater 2 on the other side.');
     for (const [k, ht, n] of [['heater', 'heaterHt', 1], ['heater2', 'heater2Ht', 2]]) if (w[k] !== 'none' && !(+w[ht] > 0 && +w[ht] < +w.vheight)) out.push(`Type Heater ${n}'s Height above the Bottom (${u}, more than 0 and below the Height).`);
   }
-  if (w.fctl && w.fctl !== 'none' && (!potHasTemp(w) || w.tempKind === 'analog')) out.push('A Fermentor Control needs an Electronic Temperature probe: pick it and where it is.');
+  if (w.fctl && w.fctl !== 'none' && (!potHasTemp(w) || !TEMP_READ(w.tempKind))) out.push('A Fermentor Control needs an Electronic Temperature probe: pick it and where it is.');
   if (potIsMash(w) && String(w.falseBottom ?? '').trim() !== '' && !(+w.falseBottom >= 0 && +w.falseBottom < +w.vheight)) out.push(`The False Bottom's Height above the Bottom is ${u}, 0 or more and below the Height (blank: none).`);
   for (const n of [1, 2]) if (w['float' + n] && w['float' + n] !== 'none' && !(+w[`float${n}Ht`] > 0 && +w[`float${n}Ht`] < +w.vheight)) out.push(`Type Level or Float ${n}'s Height from the Bottom (${u}, more than 0 and below the Height).`);
   return out;

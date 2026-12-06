@@ -24,6 +24,7 @@ export const FITTING_KINDS = {
   none: 'None', valve: 'Valve', tee: 'Tee', elbow90: '90 Degree Elbow', elbow45: '45 Degree Elbow', u: 'U', cipBallValve: 'CIP Ball Valve', reducer: 'Reducer', cap: 'End Cap',
   primingTee: 'Priming Tee',      // an Instrument Tee with a Manual Valve on its short side, always up (OakBarn Brewery, 2026-11-09)
   check: 'Check Valve', flowMeter: 'Flow Meter', flowMeterTemp: 'Flow Meter with Temperature', sightGlass: 'Sight Glass',
+  steamSlayer: 'Steam Slayer',      // a Steam Slayer on its vessel IP, its drain down (OakBarn Brewery, 2026-12-06)
   valveTee: 'Long Tee with a Valve',      // a Valve Tee or a Supply Manifold (Fritz, 2026-11-06, Rule 5.35): a valve built into the branch
 };
 export const FITTING_SLOTS = ['First Fitting', 'Second Fitting', 'Third Fitting', 'Fourth Fitting'];

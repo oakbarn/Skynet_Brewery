@@ -509,6 +509,7 @@ Every IP is the center of a ferrule's outer face, or the center of the opening o
 | Check_Valve | Check valve (one way, Left to Right) | Left, Right |
 | Sight_Glass | Sight glass, plain glass; **Length** (inches, 2 to 48, 6 when placed) stretches only the glass (Rule 5.32, Help 139) | Left, Right |
 | Sight_Glass_Caged | Sight glass with a stainless cage round the glass; **Length** as above | Left, Right |
+| Steam_Slayer | Steam Slayer: its stub on a vessel's Steam Slayer IP, its drain down; flipped on a vessel's left side. Built by 🔨 Build a Vessel and the Setup Interview (Rule 19.13), or the Vessel Device Builder's Steam Slayer choice | Stub (left), Drain (bottom) |
 | Butterfly_Valve_1in | Reducer, 1 in valve, Reducer | Left, Right |
 | CIP_Ball_Valve | CIP spray ball with valve | |
 | Flow_Meter | Flow meter (either way) | Left, Right; pick Flow meter Device |
@@ -608,3 +609,4 @@ gKonstant and gAPI became one class, gGlobal, on 2026-10-30 (Skynet Rule 1.16, H
 - 2026-11-15: A Chiller (Plate chiller, Chilling coil) is the same as a pipe (Rule 5.41): no On / Off, no Size, Units or Dead space, no built-in Thermowell. (thread "Make the Chiller a flexible Special Widget")
 - 2026-11-15: Sump Pump by hand row (a Manual Pump with the Sump pump picture, Label Sump 1) and the new Ice Water Can (Rule 19.8, Help 201). (thread "Add a manual Sump Pump widget")
 - 2026-11-18: Process Widget name is now `wgt_PSW_Label_TabID` (type letters PSW, a Switch Widget that is a Process subclass, Rule 3.14 and 1.31); PRC is gone.
+- 2026-12-06: Steam_Slayer TC Pipe Fittings Widget (Rule 19.13, Skynet picture 292): the Setup Interview's Steam Slayer drawing, built on the Build Tab on the vessel's Steam Slayer IP (OakBarn Brewery: "They should be built on the Build Tab like the Built in the interview").
