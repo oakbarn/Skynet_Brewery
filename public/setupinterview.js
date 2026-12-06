@@ -336,7 +336,7 @@ export function vesselRows(n) {
   const of = a => `Vessel ${n} of ${vesselCountOf(a?.vesselCount) ?? n}`, D = (ctx, k) => ctx.defaults?.[v + k];
   const ok = (list, x) => list.some(([k]) => k === x) ? x : '';
   return [
-    { id: v + 'Heat', lbl: v + 'Label', noSkipLine: true, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head: of,
+    { id: v + 'Heat', lbl: v + 'Label', noneTick: 'noheat', noSkipLine: true, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head: of,
       ask: `How is Vessel ${n} heated?`, why: 'Tick the one that heats this vessel.', choices: MULTI_HEATS, place: { tick: 'element', parts: v + 'Parts', part: 'element' }, start: ctx => ok(MULTI_HEATS, D(ctx, 'Heat')),
       sky: { ticks: [...MULTI_HEATS.map(([k]) => k).filter(k => k !== 'noheat')], key: v + 'Skynet', use: v + 'Use', start: k => k === 'aio' ? true : skyDefaultOf(k, HEAT_SKY_START[k]),
         tip: k => k === 'aio' ? 'Ticked: Skynet runs this All in One through its own app connection (API), like a BrewZilla Gen 4.1. Unticked: you run it by hand.' : HEAT_SKY_TIP } },
@@ -1344,7 +1344,7 @@ export const SETUP_QUESTIONS = [
   // place: the Internal Electric Element asks where it is on the vessel, under its Tick Box on the same page (OakBarn Brewery, 2026-11-28:
   // "Still missing where on vessel"); it is the element of the vessel's parts
   // no "Skip keeps Skynet's answer" line under the heat Tick Boxes (OakBarn Brewery, 2026-11-30, his picture with it crossed out)
-  { id: 'vesselHeat', lbl: 'vesselLabel', noSkipLine: true, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when: { vesselCount: '1' }, place: { tick: 'element', parts: 'vesselParts', part: 'element' },
+  { id: 'vesselHeat', lbl: 'vesselLabel', noneTick: 'noheat', noSkipLine: true, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when: { vesselCount: '1' }, place: { tick: 'element', parts: 'vesselParts', part: 'element' },
     ask: 'How is the vessel heated?', why: 'Tick the one that heats your vessel.',
     sky: { ticks: Object.keys(HEAT_SKY_START), key: 'vesselSkynet', start: k => skyDefaultOf(k, HEAT_SKY_START[k]), tip: () => HEAT_SKY_TIP },
     tickRow: 5, choices: VESSEL_HEATS, start: ctx => VESSEL_HEATS.some(([k]) => k === ctx.defaults?.vesselHeat) ? ctx.defaults.vesselHeat : '' },

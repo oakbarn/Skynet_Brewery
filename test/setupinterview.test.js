@@ -1394,3 +1394,9 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(app, /querySelector\('input\.setupLabelIn'\); if \(n && lblBlank\(q\)\) n\.focus\(\)/, 'Copy Vessel: the Label gets the focus back');
   assert.match(app, /units === 'Metric' \? '190 liter' : '50 gallon'/, 'liters in Metric');
   console.log('setup interview: Label words ok'); }
+// 2026-12-06 (his How is Vessel N heated? pictures): None is ticked when nothing else is; it is unticked only by ticking another
+{ const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), m = await import('../public/setupinterview.js');
+  for (const id of ['vesselHeat', 'v2Heat', 'v6Heat']) assert.equal(m.SETUP_QUESTIONS.find(q => q.id === id)?.noneTick, 'noheat', id);
+  assert.match(app, /if \(q\.noneTick && tickedOf\(q\) == null && ch\.some/, 'None to start');
+  assert.match(app, /else if \(q\.noneTick\) \{ if \(String\(k\) === String\(q\.noneTick\)\) \{ e\.target\.checked = true; return; \} a\[q\.id\] = q\.noneTick;/, 'untick: back to None; None stays');
+  console.log('setup interview: None ticked ok'); }

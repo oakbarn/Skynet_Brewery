@@ -17917,6 +17917,9 @@ async function setupInterview({ first = false } = {}) {
             if (lblBlank(q)) lblIn.focus(); else if (tickedOf(q) != null) lblIn.closest('dialog')?.querySelector('.setupProceed button.primary')?.focus(); };
           if (!lblTyping) setTimeout(focusNow); }
         const ch = asTicks(q, ctx, a) ? tickChoices(q, ctx, a) : choicesOf(q, ctx, a);
+        // None is ticked when nothing else is (OakBarn Brewery, 2026-12-06, his "How is Vessel N heated?" pictures: "None should be
+        // checked if no other one is"; "only way to uncheck None is for another Box to be checked")
+        if (q.noneTick && tickedOf(q) == null && ch.some(([k]) => k === q.noneTick)) { a[q.id] = q.noneTick; ticked.set(q.id, q.noneTick); }
         if (asTicks(q, ctx, a)) {
           // Tick Boxes (screen 3's method): a tick picks it but does not go on; Next ▶ (at the top and after Click to proceed) has the ⛔
           // until one is ticked
@@ -17935,6 +17938,7 @@ async function setupInterview({ first = false } = {}) {
               if (e.target.checked && q.sky && String(a[q.id]) !== String(k)) delete a[q.sky.key];
               if (e.target.checked) { a[q.id] = k; ticked.set(q.id, k); if (q.onPickPop?.[k]) bluePopup(q.onPickPop[k].title, q.onPickPop[k].lines); if (q.id === 'units') { for (const x of SETUP_QUESTIONS) if (x.byUnits) a[x.id] = x.start(ctx, a);
                 for (const x of SETUP_QUESTIONS) if (x.vol) a[x.vol] = volShown(a[x.vol + 'L'], a.units); } }
+              else if (q.noneTick) { if (String(k) === String(q.noneTick)) { e.target.checked = true; return; } a[q.id] = q.noneTick; ticked.set(q.id, q.noneTick); delete a[q.sky?.key]; }
               else ticked.set(q.id, null);
               draw();
               // a tick with the Label still blank: a quick red note; the Label keeps the focus (OakBarn Brewery, 2026-12-06: "we need a
