@@ -248,6 +248,13 @@ export function defaultTabId(name, taken) {
   for (const x of tries) if (x.length === 2 && !t.has(x)) return x;
   return freeId(initials(name) || 'T', taken);
 }
+// The Setup Interview's first Tab in place of a new Schema's empty starting Tab (Main): a NEW Tab (no hidden key, its own ID), keeping
+// the old Tab's size and look. Renaming Main would keep its saved ID, and giving it a new one is not allowed (Rule 3.2).
+export function startTabFor(old, tab, takenIds) {
+  const { _ref, _key, id, name, build, ...look } = old ?? {};
+  const want = String(tab?.id ?? '').toUpperCase(), taken = takenSet(takenIds);
+  return { ...look, ...tab, id: want && ID_RE.test(want) && !taken.has(want) ? want : defaultTabId(tab.name, takenIds) };
+}
 // Once saved, an ID is never changed, not even by an Admin (Rule 3.2). before / after: the saved list and the one being saved;
 // an item is the same item when its hidden key matches (names only when neither has a key). A message, or ''.
 export function lockedIdError(before, after, what) {
