@@ -2538,6 +2538,9 @@ Tab first (Rule 5.21).
   computer shut down"): the unfinished Build is kept on the Brain a few seconds after each change and at once when the Setup
   Interview's 🔨 Save and Build all builds it; it is part of its Schema file. On the next start a note says it is kept, with
   🔨 Open the Build. Help 55.
+- **Exception: the Setup Interview's fermentors** (OakBarn Brewery, 2026-12-06: "And fermentors go to a Fermentor Tab"; "This is Hot
+  side only"): 🔨 Save and Build all puts a fermentor's Devices and controls straight on the Fermentor Tab, one row per fermentor; the
+  Build Tab keeps the Hot Side only.
 
 4.2 **New Device order** (the **Add Device** box, Fritz 2026-11-04, "to build a name that follows my naming conventions"):
 **1 Label** (typed, or filled in as Type_n where Rule 18.15 says; Fritz 2026-11-04/05), **2 Interface**, **3 Port** (Available Ports/Pins: only free ones that fit), **4 Tab**,
@@ -8185,8 +8188,14 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    Right or Left; HERMS Coil Inlet and Outlet (Copper or Stainless; on one side, Inlet High or Low); Level or Float 1 and 2 (Left, Right,
    Front or Back, at a typed Height from the Bottom, Normally Closed or Normally Open); Additional IPs on any place of the Vessel Layout
    not already taken (1.5, 2.0, 3/4 or 1/2 TC, 1/2 BSP, 1/2 MPT, 1/2 FPT).
-3. **Temperature:** Electronic (its Probe Type from the list of every Temperature probe type) or an Analog Gauge, each in a Thermowell or
-   Direct. An Analog Gauge has no Device.
+3. **Temperature:** Electronic (its Probe Type from the list of every Temperature probe type), an Analog Gauge or **External**, each in a
+   Thermowell or Direct. An Analog Gauge has no Device. **External** (OakBarn Brewery, 2026-12-06: "For Temperatures need to add External
+   Temperature and treat like a Dial Gauge, Check it and acknowledgement. When Peltier is chosen for a fermentor, the temperature gauge
+   cannot be read by Skynet so total Manual control. Same with All in Ones. And possibly elsewhere so always a choice, then no interface")
+   is shown on its own controller: like an Analog Gauge it has no Device and no Port, and picking it anywhere (a vessel box, Build a
+   Vessel, Default settings, a fermentor) shows one blue pop-up to Acknowledge. Only an Electronic probe gets a Port on the Setup
+   Interview's Interface list. A fermentor's Temperature is a choice on its cooled page: under Skynet Control it is the Electronic probe;
+   a Peltier on its own controller (External Control) starts on External, so it is run by hand and has no probe Port.
 4. **Left and Right are as you face the vessel** (OakBarn Brewery, 2026-11-27: "Left as you face it").
 5. A **Mash Tun** asks its **False Bottom** height (blank: none), drawn as a dashed line. The Outlet stays below it at its usual height
    ("the Outlet is below the false bottom so the standard height is probably correct").
@@ -8230,7 +8239,9 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    (the green circle).
 
 ## Change log
-- 2026-12-06: Rule 2.75 (OakBarn Brewery, his Build Tab picture): Save and Build puts a fermentor's Devices and controls to the right of the vessels on the Build Tab, one row per fermentor; they were stacked on Vessel 1.
+- 2026-12-06: Rule 19.13 item 3 and Rule 2.81 (OakBarn Brewery: "For Temperatures need to add External Temperature and treat like a Dial Gauge, Check it and acknowledgement ..."): Temperature choice External everywhere (no Device, no Port, one Acknowledge pop-up); an Analog Gauge no longer asks a Port either; a fermentor's Temperature is a choice on its cooled page (a Peltier on External Control starts External). Help 155, 166, 248.
+- 2026-12-06: Rule 4.1 exception (OakBarn Brewery: "And fermentors go to a Fermentor Tab"; "This is Hot side only"): the Setup Interview's Save and Build puts a fermentor's Devices and controls straight on the Fermentor Tab, one row per fermentor; the Build Tab keeps the Hot Side only. Help 248.
+- 2026-12-06: Rule 2.75 (OakBarn Brewery, his Build Tab picture): Save and Build puts a fermentor's Devices and controls to the right of the vessels on the Build Tab, one row per fermentor; they were stacked on Vessel 1. Replaced the same day by the Rule 4.1 exception: they go on the Fermentor Tab.
 - 2026-12-06: Rule 2.81 (OakBarn Brewery, his Add Device: Fermentor 1: Peltier picture: "Label was added when Built"): a fermentor's Devices on the Interface list (Peltier, Peltier Heat, Fermentation Chamber Cooling, Glycol Valve, Temperature) start their Label as the fermentor's Label + their name, as a vessel's do. Help 248.
 - 2026-12-06: Rule 2.81 (OakBarn Brewery, his Sparge Return picture): the vessel box focus passes by a must already picked (3A, 5A, 4A only while on Choose), 4. Temperature is in the order on Vessel 1 only, and 11A is relabeled "11A. Sparge Return" on one line (Build a Vessel 9a too). Help 248.
 - 2026-12-06: Rules 19.13 and 19.5 (OakBarn Brewery: "In the Build Tab the Steam Slayer and the Sparge Return are nothing like the Built earlier in the interview. They should be built on the Build Tab like the Built in the interview", with his picture of a Sparge Return with an Elbow, Manual valve and Instrument Tee): the Sparge Return (Inlet Shutoff, then the Tee with its probe) and the Steam Slayer (Reducer, Steam Slayer or Elbow with its valve) are built on the Build Tab as the interview's Built picture shows them. New Steam Slayer TC Pipe Fittings Widget (template Steam_Slayer, Skynet picture 292, the interview's drawing). A Motorized Ball Valve on either is on the Setup Interview's Interface list. Help 166, 248.

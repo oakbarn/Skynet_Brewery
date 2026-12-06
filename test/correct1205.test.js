@@ -41,7 +41,7 @@ assert.match(app, /heatMethodKey\(S\.config\.brewDefaults\?\.defHeatMethod\) \|\
 { const svg = si.vesselLayoutSvg({ skirt: 'drain' }); assert.match(svg, /Bottom: Drain only/); assert.match(svg, />Bottom Drain</); assert.match(svg, />Bottom on Skirt</);
   assert.deepEqual(si.SKIRT_SPOTS.slice(1, 3).map(([, w]) => w), ['Bottom Drain', 'Bottom on Skirt']); }
 // Temperature Defaults: 2 choices (None gone), Probe Type only for Electronic; 4. Temperature only with the Temperature Probe ticked
-assert.deepEqual(vp.POT_TEMP_PICK.map(([k]) => k), ['electronic', 'analog']);
+assert.deepEqual(vp.POT_TEMP_PICK.map(([k]) => k), ['electronic', 'analog', 'external'], 'no None; External added 2026-12-06');
 assert.match(app, /\['_tp', 'Temperature Defaults', 'head'\],\n    \['defTempKind', 'Temperature', 'sel', POT_TEMP_PICK/);
 assert.match(app, /\['_hasTemp', '4\. Temperature Probe', 'tick', null, true\],\n    \.\.\.\(w\.tempKind !== 'none' \? \[\['tempKind', '4\. Temperature', 'sel', POT_TEMP_PICK, true\]\] : \[\]\)/);
 { const w = si.interviewPot({ vesselParts: { probe: 'fmlc' }, defTempKind: 'analog', defTempMount: 'direct' }, 'vessel'); assert.equal(w.tempKind, 'analog'); assert.equal(w.tempMount, 'direct'); }

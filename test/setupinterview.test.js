@@ -183,10 +183,21 @@ assert.ok(answerError(SETUP_QUESTIONS.find(q => q.id === 'elevation'), 'high'));
     assert.match(app, /two\(\['spargeShut', '11A\. Sparge Return', 'sel'/); assert.match(app, /\['spargeShut', '9a\. Sparge Return', 'sel'/);
     assert.equal(BOX_FOCUS.find(([k]) => k === 'spargeShut')[1], '11A. Sparge Return'); }
   // a fermentor's Devices start their Label on the fermentor's Label (his Peltier picture: "Label was added when Built")
-  { const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'); assert.match(app, /x\.k === 'igniter' \? 'Igniter' : x\.t\[0\] === 'f' \? x\.words : ''/); }
-  // a fermentor's Devices go to the right of the vessels on the Build Tab, one row per fermentor, never on top of Vessel 1 (his picture)
-  { const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'); assert.ok(!app.includes(': { x: 40, y: 60 + (+x.t.slice(1) - 1) * 200, n: 0 }'));
-    assert.match(app, /: \{ x: left, y: 60 \+ \(\+x\.t\.slice\(1\) - 1\) \* 200, n: 0 \}/); assert.equal(app.split("under[t] ??= { x: left, y: 60 + (t[0] === 'f' ? (+t.slice(1) - 1) * 200 : 0), n: 0 }").length, 3); }
+  { const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'); assert.match(app, /x\.k === 'steamValve' \? 'Steam Slayer Valve' : x\.t\[0\] === 'f' \? x\.words : ''/); }
+  // the Build Tab is the Hot Side only: a fermentor's Devices go straight on the Fermentor Tab, one row each (his picture; Rule 4.1 exception)
+  { const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+    assert.match(app, /const hotOnly = \(e, t\) => \{ if \(t\[0\] !== 'f' \|\| !draft\.workspaces\.some\(w => w\.name === e\.workspace && !w\.build\)\) keepOnBuild\(e\); \};/);
+    assert.equal(app.split('hotOnly(').length - 1, 4, 'used for the external switch, the Devices, the Fermentor Control and the Manual controls');
+    assert.match(app, /: \{ x: 40, y: 60 \+ \(\+x\.t\.slice\(1\) - 1\) \* 200, n: 0 \}/); }
+  // External Temperature (2026-12-06): no Port for an Analog Gauge or External; a fermentor's Temperature is a choice; a Peltier on its own controller starts External
+  { const m = await import('../public/setupinterview.js'), b = { fermentorCount: '1', f1Type: 'conical', f1Cool: 'peltier' }, has = (a, t) => m.portNeeds(a, t).some(([k]) => k === 'probe');
+    assert.equal(m.fermTempOf(b, 1), 'external'); assert.ok(!has(b, 'f1'), 'Peltier on its own controller: Skynet cannot read the temperature, no Port');
+    assert.equal(m.fermTempOf({ ...b, f1Skynet: true }, 1), 'electronic'); assert.ok(has({ ...b, f1Skynet: true }, 'f1'), 'under Skynet Control: its probe');
+    assert.ok(has({ ...b, f1Temp: 'electronic' }, 'f1'));
+    for (const tk of ['analog', 'external']) assert.ok(!has({ vesselCount: '2', v1Heat: 'noheat', v1Parts: { probe: 'fmlc' }, v1Box: { tempKind: tk } }, 'v1'), tk + ': no Port');
+    assert.ok(has({ vesselCount: '2', v1Heat: 'noheat', v1Parts: { probe: 'fmlc' }, v1Box: { tempKind: 'electronic' } }, 'v1'));
+    const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+    assert.match(app, /\/\^\(tempKind\|defTempKind\|f\\d\+Temp\)\$\/\.test\(t\.dataset\?\.k \|\| ''\) && t\.value === 'external'\) bluePopup\(\.\.\.EXTERNAL_ACK\)/, 'one Acknowledge pop-up when External is picked'); }
   // Focus first on the Label, then Next ▶ once both are made; Next ▶ shows Do Not Enter until then (OakBarn Brewery, 2026-12-05)
   const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(src, /if \(lblBlank\(q\)\) lblIn\.focus\(\); else if \(tickedOf\(q\) != null\)/, 'Label blank: the Label box; filled and ticked: Next');
@@ -785,12 +796,12 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.deepEqual(S.deviceList(a).map(x => x.id), ['v1_element', 'v1_element2', 'v1_probe', 'v2_burner', 'v2_igniter', 'f1_glycol', 'f1_probe']);
   assert.equal(S.deviceList(a)[3].owner, 'Vessel 2');
   assert.deepEqual(S.portNeeds({ ...a, vesselCount: '1', vesselHeat: 'bottom', vesselParts: {} }, 'vessel').map(([k]) => k), ['element', 'probe']);
-  assert.deepEqual(S.portNeeds({ ...a, f1Cool: 'peltier' }, 'f1').map(([k]) => k), ['peltier', 'probe']);
+  assert.deepEqual(S.portNeeds({ ...a, f1Cool: 'peltier' }, 'f1').map(([k]) => k), ['peltier'], 'on its own controller: Skynet cannot read its temperature (2026-12-06)');
   assert.match(S.PELTIER_DB_POP.lines.join(' '), /never through the Interface board/);
   // a Peltier run by Skynet (External Control not ticked): two Ports, Peltier Cool and Peltier Heat
   { const pa = { ...a, f1Cool: 'peltier', devicePorts: { f1_peltier: { name: 'PC', device: 'Brew Mega', channel: 5, external: false } } };
     assert.deepEqual(S.portNeeds(pa, 'f1').map(([k, , w]) => `${k}:${w}`), ['peltier:Peltier Cool', 'peltierHeat:Peltier Heat', 'probe:Temperature Probe']);
-    assert.deepEqual(S.portNeeds({ ...pa, devicePorts: { f1_peltier: { name: 'PC', external: true } } }, 'f1').map(([k]) => k), ['peltier', 'probe']);
+    assert.deepEqual(S.portNeeds({ ...pa, devicePorts: { f1_peltier: { name: 'PC', external: true } } }, 'f1').map(([k]) => k), ['peltier'], 'External Control: its temperature is External, no probe Port (2026-12-06)');
     assert.match(S.PELTIER_DB_POP.lines.join(' '), /two Ports: Peltier Cool and Peltier Heat/); assert.match(S.PELTIER_DB_POP.lines.join(' '), /never turns both on together/); }
   assert.equal(S.devPortWords({ name: 'Peltier_F1', external: true }), 'Peltier_F1: Externally Controlled');
   assert.ok(S.devPortsClean({ f1_peltier: { name: 'Peltier_F1', external: true } }, { ...a, f1Cool: 'peltier' }).f1_peltier, 'Externally Controlled: kept with no Interface');

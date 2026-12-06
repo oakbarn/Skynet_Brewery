@@ -12,7 +12,9 @@ const help = fs.readFileSync(new URL('../help/55-build-tab.md', import.meta.url)
 assert.doesNotMatch(app, /if \(e\.workspace && e\.workspace !== wsName\) \{ wsName = e\.workspace; renderTabs\(\); \}/, 'no new Device goes straight on its Tab any more');
 const add = app.slice(app.indexOf('async function addThing('), app.indexOf('function elemVesselBuild('));
 assert.match(add, /useTabProfile\(e\);[^\n]*\n\s*keepOnBuild\(e\);/, 'addThing keeps it on the Build Tab, after taking its Tab\'s look');
-assert.equal((app.match(/useTabProfile\(e\); keepOnBuild\(e\);/g) || []).length, 4, 'Thermowell, Probe Tee and the Setup Interview Save and Build all too (its Devices and its Manifold Section pumps)');
+assert.equal((app.match(/useTabProfile\(e\); keepOnBuild\(e\);/g) || []).length, 3, 'Thermowell, Probe Tee and the Setup Interview Save and Build all\'s Manifold Section pumps');
+// the Setup Interview's Save and Build all: its Devices too, but a fermentor's go straight on the Fermentor Tab (Rule 4.1 exception, 2026-12-06: "This is Hot side only")
+assert.match(app, /useTabProfile\(e\); hotOnly\(e, x\.t\);/); assert.match(app, /const hotOnly = \(e, t\) => \{ if \(t\[0\] !== 'f' \|\| [^}]*\) keepOnBuild\(e\); \};/);
 assert.match(app, /const parts = breakMf\(g\) \|\| \[\];\n\s*for \(const x of parts\) keepOnBuild\(x\);/, 'a Valve Tee: its Long Tees, valves and IPs too (Rule 5.35)');
 const keep = app.slice(app.indexOf('function keepOnBuild('), app.indexOf('function keepOnBuild(') + 700);
 assert.match(keep, /x\.buildTo = to\.name/, 'the picked Tab is remembered');
