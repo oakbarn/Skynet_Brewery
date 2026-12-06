@@ -8705,7 +8705,7 @@ function vesselOneDiffs(a, v) {
   // only the Drain, the Temperature Probe and the Tangential Inlet can become defaults on Vessel 1 (OakBarn Brewery, 2026-12-05, his
   // Vessel # 1 picture with those three circled)
   for (const [k, t] of VESSEL_PARTS) { if (!VESSEL_ONE_DEFAULTS.includes(k) || (hsv[k] || '') === (now[k] || '')) continue;
-    const word = PARTS_WORDS[k] || t, at = now[k] ? spotsOf(k).find(([x]) => x === now[k])?.[1] : '';
+    const word = partWord(k), at = now[k] ? spotsOf(k).find(([x]) => x === now[k])?.[1] : '';
     out.push({ words: now[k] ? `${word} at ${at}` : `no ${word}`, set: nd => { const p = partsClean(nd.hsvParts); if (now[k]) p[k] = now[k]; else delete p[k]; nd.hsvParts = p; } }); }
   for (const [k, part, vf] of [['Outlet', 'skirt', 'outletValve'], ['Tangential', 'tangential', 'tangentialValve']]) { if (!now[part] && !(part === 'tangential' && w && w.tangential && w.tangential !== 'none')) continue;
     const x = a?.[`${v}${k}Valve`] || w?.[vf] || '', l = MANUAL_VALVES.find(([y]) => y === x)?.[1];
@@ -18539,7 +18539,8 @@ async function setupInterview({ first = false } = {}) {
           const pickIt = h('select', { class: 'setupDrop setupDropPicked', onchange: e => { was.textContent = `${e.target.value} was selected.`; } },
             ...D.choices.map((c, i) => h('option', { value: c, ...(i === D.picked ? { selected: true } : {}) }, c)));
           return [was, h('div', { class: 'setupDropTry' }, pickIt, h('span', { class: 'setupHintArrow' }, '⬅'), h('b', {}, D.tryIt))]; })(), proceed);
-      else if (page === 'tick') body.replaceChildren(h('p', { class: 'setupGuideIntro' }, SETUP_TICK.intro), h('p', { class: 'setupGuideIntro' }, (l => { l.addEventListener('click', () => fieldTip(SETUP_TICK.ask, SETUP_TICK_HELP)); return l; })(h('span', { class: 'tipLbl', 'data-help': SETUP_TICK_HELP }, SETUP_TICK.ask))),
+      else if (page === 'tick') body.replaceChildren(h('p', { class: 'setupGuideIntro' }, SETUP_TICK.intro), h('div', { class: 'setupGuideIntro setupDropTry' }, (l => { l.addEventListener('click', () => fieldTip(SETUP_TICK.ask, SETUP_TICK_HELP)); return l; })(h('span', { class: 'tipLbl', 'data-help': SETUP_TICK_HELP }, SETUP_TICK.ask)),
+          h('span', { class: 'setupHintArrow' }, '⬅'), h('span', { class: 'setupTickHint' }, SETUP_TICK.hint)),
         ticks(-1, true), h('div', { class: 'setupClick' }), ticks(SETUP_TICK.ticked, false), proceed);
       // the Welcome page body in a bigger font, down to just above Click to proceed (OakBarn Brewery, 2026-12-01, his 1.1 picture)
       else if (page === 'welcome') body.replaceChildren(h('div', { class: 'setupWelcomeNote' }, SETUP_WELCOME.note), ...SETUP_WELCOME.paras.map(t => h('p', { class: 'setupWelcomeText setupWelcomeBig' }, t)), proceed);
