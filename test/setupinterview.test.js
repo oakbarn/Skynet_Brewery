@@ -187,13 +187,25 @@ assert.ok(answerError(SETUP_QUESTIONS.find(q => q.id === 'elevation'), 'high'));
   // the Build Tab is the Hot Side only: a fermentor's Devices go straight on the Fermentor Tab, one row each (his picture; Rule 4.1 exception)
   { const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
     assert.match(app, /const hotOnly = \(e, t\) => \{ if \(t\[0\] !== 'f' \|\| !draft\.workspaces\.some\(w => w\.name === e\.workspace && !w\.build\)\) keepOnBuild\(e\); \};/);
-    assert.equal(app.split('hotOnly(').length - 1, 4, 'used for the external switch, the Devices, the Fermentor Control and the Manual controls');
+    assert.equal(app.split('hotOnly(').length - 1, 5, 'used for the external switch, the Devices, the Peltier and Chamber Fermentor Controls and the Manual controls');
     assert.match(app, /: \{ x: 40, y: 60 \+ \(\+x\.t\.slice\(1\) - 1\) \* 200, n: 0 \}/); }
   // External Temperature (2026-12-06): no Port for an Analog Gauge or External; a fermentor's Temperature is a choice; a Peltier on its own controller starts External
   { const m = await import('../public/setupinterview.js'), b = { fermentorCount: '1', f1Type: 'conical', f1Cool: 'peltier' }, has = (a, t) => m.portNeeds(a, t).some(([k]) => k === 'probe');
     assert.equal(m.fermTempOf(b, 1), 'external'); assert.ok(!has(b, 'f1'), 'Peltier on its own controller: Skynet cannot read the temperature, no Port');
     assert.equal(m.fermTempOf({ ...b, f1Skynet: true }, 1), 'electronic'); assert.ok(has({ ...b, f1Skynet: true }, 'f1'), 'under Skynet Control: its probe');
     assert.ok(has({ ...b, f1Temp: 'electronic' }, 'f1'));
+    // a Fermentation Chamber under Skynet Control (his Fermzilla picture): Method of Control and its own Temperature
+    { const c2 = { fermentorCount: '2', f1Type: 'conical', f1Cool: 'chamber', f1Label: 'Fermzilla', f2Type: 'conical', f2Cool: 'chamber', f2Temp: 'electronic', f2Label: 'Big Bertha' }, k = (x, t) => m.portNeeds(x, t).map(([q]) => q);
+      assert.deepEqual(m.CHAMBER_METHODS.map(([, w]) => w), ['Hysteresis', 'Dead Band (2 Ports)']);
+      assert.deepEqual(m.chamberProbeChoices(c2, 1).map(([, w]) => w), ['Separate Chamber Gauge', 'Fermentor 1: Fermzilla Temperature', 'Fermentor 2: Big Bertha Temperature']);
+      assert.deepEqual(k(c2, 'f1'), ['chamber', 'chamberProbe', 'probe'], 'Hysteresis, its own gauge, and the fermentor its own probe');
+      assert.deepEqual(k({ ...c2, f1Temp: 'analog' }, 'f1'), ['chamber', 'chamberProbe'], 'the fermentor may have a gauge Skynet cannot read');
+      assert.deepEqual(k({ ...c2, f1ChMethod: 'deadband', f1ChTemp: 'f1' }, 'f1'), ['chamber', 'chamberHeat', 'probe'], 'Dead Band: 2 Ports; on its fermentor\'s probe');
+      assert.ok(m.fermTempLocked({ ...c2, f1ChTemp: 'f1' }, 1) && !m.fermTempLocked(c2, 1));
+      assert.deepEqual(k({ ...c2, f1ChTemp: 'f2' }, 'f1'), ['chamber', 'probe'], 'on another chamber fermentor\'s probe');
+      assert.equal(m.chamberProbeOf({ ...c2, f1ChTemp: 'f2', f2Temp: 'analog' }, 1), 'own', 'a probe Skynet cannot read is not offered');
+      const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+      assert.match(app, /probe = src === CHAMBER_OWN \? devs\[`\$\{t\}_chamberProbe`\] : devs\[`\$\{src\}_probe`\]/, 'its Fermentor Control runs on the Chamber Temperature'); }
     // any fermentor without Skynet Control starts on External (his 4.27 picture: "Should be External if no Skynet Control")
     const ch = { fermentorCount: '1', f1Type: 'conical', f1Cool: 'chamber' };
     assert.equal(m.fermTempOf({ ...ch, f1Skynet: false }, 1), 'external'); assert.equal(m.fermTempOf({ ...ch, f1Skynet: true }, 1), 'electronic');
@@ -1467,7 +1479,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(app, /e\.heatMethod = m;/, 'its element starts on the box Method');
   assert.ok(m.SETUP_QUESTIONS && /'heaterMethod'/.test(fs.readFileSync(new URL('../public/setupinterview.js', import.meta.url), 'utf8')));
   // his Big Mac pictures: a vessel's Heater and Temperature Probe Labels start from its Label
-  assert.match(app, /word = x\.k === 'spargeProbe' \? 'Sparge Return Temperature' : x\.kind === 'probe' \? 'Temperature' : x\.k === 'element2' \? 'Heater 2' : x\.kind === 'element' \? 'Heater'/);
+  assert.match(app, /word = x\.k === 'spargeProbe' \? 'Sparge Return Temperature' : x\.k === 'chamberProbe' \? 'Chamber Temperature' : x\.kind === 'probe' \? 'Temperature' : x\.k === 'element2' \? 'Heater 2' : x\.kind === 'element' \? 'Heater'/);
   assert.match(app, /if \(own && word\) e\._ivBox = \{ label: `\$\{own\} \$\{word\}` \};/);
   // his 4.12 picture: 11B. Temperature Probe, 11C. Sparge Probe (its Probe Type, from 4A's default), its Device on the Interface list
   assert.match(app, /\['spargeTee', '11B\. Temperature Probe'/); assert.match(app, /\['spargeProbeType', '11C\. Sparge Probe', 'sel', probeChoices\(\)/);
