@@ -19,15 +19,15 @@
   ],
   "image": "Images/Skynet/Other_Equipment/Skynet_TC2_Reducer_Steam_Slayer.svg",
   "size": [
-    119,
+    145,
     100
   ],
   "body": 0.25,
   "ipPos": {
     "start": "0,0.6",
-    "end": "0.479,0.995"
+    "end": "0.572,0.995"
   },
   "upright": true,
-  "notes": "A Steam Slayer on a 2.0 TC Reducer 1.5, drawn pixel for pixel from OakBarn Brewery's own picture (2026-12-06). The Reducer's 2.0 end goes on the vessel's 2.0 TC Steam Slayer IP (start, at the left), the Steam Slayer's foot at the bottom (end). It never turns: on the left side of a vessel it is flipped.",
-  "bend": "0.479,0.6"
+  "notes": "A Steam Slayer on a 2.0 TC Reducer 1.5, drawn pixel for pixel from OakBarn Brewery's own picture (2026-12-06). The short stub out of the vessel's wall, its 2.0 TC flanges clamped, then the Reducer (start, at the left, on the vessel's 2.0 TC Steam Slayer IP), the Steam Slayer's foot at the bottom (end). It never turns: on the left side of a vessel it is flipped.",
+  "bend": "0.572,0.6"
 }

@@ -41,17 +41,19 @@ assert.ok(!/Steam Slayer \(its drawing comes next/.test(app), 'the Vessel Device
   assert.match(f, /out = vbSideOf\(g, 'steamSlayer'\)/, 'always out the side nearest its IP');
   assert.match(f, /vbChainBuild\(g, 'steamSlayer', pieces, how, \[out, 0\]\)/); }
 // the Steam Slayer sits right on the vessel's wall, no pipe out past it (his picture)
-assert.match(app, /else if \(!i && \(tight \|\| \/\^r\?\[sS\]teamSlayer\$\/\.test\(p\)\) && D\[0\]\) at = \[D\[0\] < 0 \? g\.x : g\.x \+ g\.w, prevC\[1\]\];/);
+assert.match(app, /const onWall = !face && !i && \(tight \|\| \/\^r\?\[sS\]teamSlayer\$\/\.test\(p\)\) && !!D\[0\];/);
+assert.match(app, /else if \(onWall\) at = \[g\.pot \? g\.x \+ g\.w \* potWalls\(g\.pot\)\[D\[0\] < 0 \? 0 : 1\] : D\[0\] < 0 \? g\.x : g\.x \+ g\.w, prevC\[1\]\];/, 'on the wall, not the handle');
+assert.match(app, /join = face \|\| onWall \|\| \(tight && i\) \? id => directJoin\(from, id, ws\)/, 'no pipe out of the wall');
 // the Sparge Return: one tight daisy chain on the vessel's wall, sized to the vessel like the interview's Built picture (Fritz, 2026-12-06)
 assert.match(app, /function vbChainBuild\(g, k, pieces, valves, dir = null, tight = false\)/);
 assert.match(app, /else if \(tight\) at = \[\.\.\.prevC\];/, 'each piece straight on the one before');
-assert.match(app, /join = face \|\| \(tight && i\) \? id => directJoin\(from, id, ws\)/, 'joined, no pipe between');
+
 assert.match(app, /if \(pieces\.length\) vbChainBuild\(g, 'sparge', pieces, how, null, true\);/);
 assert.match(app, /const W = \+g\.w \|\| 260, EL = Math\.round\(W \* 0\.08\), VL = Math\.round\(W \* 0\.13\), TW = Math\.round\(W \* 0\.168\);/, 'in proportion to the vessel');
 assert.match(app, /if \(elbow\) put\('elbow', \{ fitH: EL \}\);/);
 assert.match(app, /put\('valve', \{ mv: POT_MV_SIDE, px: VL,/);
 { const rs = JSON.parse(fs.readFileSync(path.join(ROOT, 'templates', 'fitting', 'Steam_Slayer_Reducer.json'), 'utf8'));
-  assert.equal(rs.image, 'Images/Skynet/Other_Equipment/Skynet_TC2_Reducer_Steam_Slayer.svg'); assert.equal(rs.std.size, 2); assert.equal(rs.ipPos.start, '0,0.6'); assert.deepEqual(rs.size, [119, 100], 'his second Reducer 1.5 Steam Slayer picture');
+  assert.equal(rs.image, 'Images/Skynet/Other_Equipment/Skynet_TC2_Reducer_Steam_Slayer.svg'); assert.equal(rs.std.size, 2); assert.equal(rs.ipPos.start, '0,0.6'); assert.deepEqual(rs.size, [145, 100], 'his second Reducer 1.5 Steam Slayer picture');
   assert.equal(VB_PIECE_TPL.rSteamSlayer, 'Steam_Slayer_Reducer'); }
 assert.match(app.slice(app.indexOf('function potSteamBuild('), app.indexOf('// the Sight Glass bundled on')), /put\('elbow'\)/);
 // a Reducer has no bend in its Template: one in its middle only while it is placed

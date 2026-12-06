@@ -10163,8 +10163,8 @@ function potLook(w, mode, PW = 240) {
         else if (/Slayer$|^slayer$/.test(fit)) {      // his Steam Slayer picture (Skynet picture 292, OakBarn Brewery, 2026-12-06: "What a Steam Slayer should look like!
           // Use the Image I supplied"): its short side outlet on the IP, on a Reducer on a 2.0 TC IP
           // his own two pictures, pixel for pixel, as big beside the pot as in his picture: the Steam Slayer (91 x 93), or the Steam Slayer on its Reducer (105 x 93); the side
-          // outlet (or the Reducer's 2.0 end) at its left, at 0.548 (0.6) of its height, the foot at 0.176 (0.479) of its width
-          const [PWD, PHT, IY, FX] = rd ? [119, 100, 0.6, 0.479] : [91, 93, 0.548, 0.176], SH = Math.round(210 * 0.3 * 0.183 * SLAYER_TUBE[rd ? 'rSteamSlayer' : 'steamSlayer']), SW = Math.round(SH * PWD / PHT), flip = out < 0 ? 'scaleX(-1)' : '';
+          // outlet (or the Reducer's 2.0 end) at its left, at 0.548 (0.6) of its height, the foot at 0.176 (0.572) of its width
+          const [PWD, PHT, IY, FX] = rd ? [145, 100, 0.6, 0.572] : [91, 93, 0.548, 0.176], SH = Math.round(210 * 0.3 * 0.183 * SLAYER_TUBE[rd ? 'rSteamSlayer' : 'steamSlayer']), SW = Math.round(SH * PWD / PHT), flip = out < 0 ? 'scaleX(-1)' : '';
           const wall = M + potWalls(w)[out > 0 ? 1 : 0] * PW;      // right on the wall, as in his picture
           const l = out > 0 ? wall : wall - SW, top = Math.round(y - SH * IY);
           box.append(h('div', { class: 'potLookSlayer', title: rd ? `${p.name}: 2.0 TC Reducer 1.5 Steam Slayer` : p.name, style: `position:absolute;left:${l}px;top:${top}px;width:${SW}px;height:${SH}px;background:url("${media(rd ? R_SLAYER_PIC : SLAYER_PIC)}") center/contain no-repeat${flip ? `;transform:${flip}` : ''}` }));
@@ -10479,10 +10479,13 @@ function vbChainBuild(g, k, pieces, valves, dir = null, tight = false) {      //
   pieces.forEach((p, i) => {
     const face = !i && p === 'valve' && /_Front(_Elbow)?_(Open|Closed)\.svg$/.test(valves[i]?.mv || '');      // a valve seen face on sits right on its IP
     let at = [prevC[0] + D[0] * VB_GAP, prevC[1] + D[1] * VB_GAP];
-    if (face) at = [...prevC]; else if (!i && (tight || /^r?[sS]teamSlayer$/.test(p)) && D[0]) at = [D[0] < 0 ? g.x : g.x + g.w, prevC[1]];      // a Steam Slayer sits right on the vessel's wall (his picture)
+    const onWall = !face && !i && (tight || /^r?[sS]teamSlayer$/.test(p)) && !!D[0];      // the first piece right on the vessel's wall
+    // joined straight to its IP, no pipe out of the wall (OakBarn Brewery, 2026-12-06: "The vessel join does not protrude out and the flange
+    // is the same size as the one it joins": the join is in the piece's own picture)
+    if (face) at = [...prevC]; else if (onWall) at = [g.pot ? g.x + g.w * potWalls(g.pot)[D[0] < 0 ? 0 : 1] : D[0] < 0 ? g.x : g.x + g.w, prevC[1]];      // its wall, not the end of its handle      // a Steam Slayer sits right on the vessel's wall (his picture)
     else if (!i) at = vbClear(g, at, D);      // the first piece sits outside the vessel (an IP on its face runs out past its wall or bottom)
     else if (tight) at = [...prevC];      // straight on the piece before
-    const from = prevId, fromC = prevC, join = face || (tight && i) ? id => directJoin(from, id, ws) : (id, c) => vbPipe(ws, from, id, fromC, c, size);
+    const from = prevId, fromC = prevC, join = face || onWall || (tight && i) ? id => directJoin(from, id, ws) : (id, c) => vbPipe(ws, from, id, fromC, c, size);
     if (p === 'valve') { const r = vbPlaceValve({ ...valves[i], size }, ws, at, D, join); prevId = r.outId; prevC = r.outC; return; }
     const turn = D[1] ? [fx < 0.45 ? -1 : 1, 0] : [0, 1];      // a level run turns down; a downward one turns away from the middle (from the middle: Right)
     const r = vbPlaceFit(p, ws, at, D, turn, join, valves[i] || {});
