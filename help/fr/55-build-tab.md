@@ -38,6 +38,16 @@ Une copie pâle du Tab où va votre construction s'affiche derrière tout sur le
 - Un Build pour un Template n'a pas de filigrane, car un Template ne va dans aucun Tab.
 - **🗺 Watermark On** dans la barre Edit layout (il ne s'affiche que sur le Build Tab) l'éteint ; **🗺 Watermark Off** le rallume. Ce navigateur se souvient de votre choix.
 
+### Les trois zones {#the-three-areas}
+
+Le Build Tab montre trois zones en pointillé, chacune avec son nom dans son coin en bas à droite :
+
+- **Widget Reservation Area** (zone réservée aux Widgets) sur le côté gauche : les Widgets du Tab et les commandes manuelles, l'un sous l'autre.
+- **Vessel Reservation Area** (zone réservée aux cuves) en haut, à sa droite : les cuves, de gauche à droite. Une nouvelle cuve (🔨 Build a Vessel, ou un Template de cuve) va ici, à droite des cuves déjà sur son Tab.
+- **Manifold Area** (zone du collecteur) sous les cuves : les pompes et le collecteur.
+
+Elles montrent seulement où vont les choses. Vous pouvez toujours mettre n'importe quoi n'importe où.
+
 ### Il brille jusqu'à ce que vous cliquiez dessus {#it-glows-until-you-click-it}
 
 Quand Finish Build déplace quelque chose sur un Tab normal (Brew House dans l'exemple, par exemple), son bord **brille en rouge avec une pulsation lente**, pour qu'il soit facile à trouver. Dès que vous cliquez dessus, la lueur s'arrête. La lueur n'est jamais enregistrée : recharger la page l'arrête aussi.

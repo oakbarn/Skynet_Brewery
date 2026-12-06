@@ -38,6 +38,16 @@ A faint copy of the Tab your build goes to shows behind everything on the Build 
 - A Build for a Template has no watermark, because a Template goes to no Tab.
 - **🗺 Watermark On** on the Edit layout bar (it shows only on the Build Tab) turns it off; **🗺 Watermark Off** turns it back on. This browser remembers your choice.
 
+### The three areas
+
+The Build Tab shows three dashed areas, each with its name in its lower right corner:
+
+- **Widget Reservation Area** down the left side: the Tab's Widgets and Manual controls, one under the other.
+- **Vessel Reservation Area** along the top, to its right: the vessels, left to right. A new vessel (🔨 Build a Vessel, or a vessel Template) goes here, to the right of the vessels already on its Tab.
+- **Manifold Area** under the vessels: the pumps and the manifold.
+
+They only show where things go. You can still put anything anywhere.
+
 ### It glows until you click it
 
 When Finish Build moves something onto a regular Tab (Brew House in the sample, for example), its border **glows red with a slow pulse**, so it is easy to find. As soon as you click it, the glow stops. The glow is never saved: reloading the page ends it too.

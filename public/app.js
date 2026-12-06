@@ -7945,6 +7945,9 @@ function reviewWire(iface, port, portName = 'Available Ports') {
 // down the left side, the Vessel Reservation Area along the top right, the Manifold Area under it
 const BUILD_AREAS = { widget: { x: 20, w: 400 }, vessel: { x: 440, y: 20 }, manifold: { x: 440, y: 360 } };
 // the next free spot in the Widget Reservation Area of a Tab: under what is already there
+// a new vessel goes in the Vessel Reservation Area (OakBarn Brewery, 2026-12-06: "place the vessel in vessel area"), to the right of the
+// vessels already there
+const vesselAreaX = (tab, me = null) => Math.max(BUILD_AREAS.vessel.x, ...draft.graphics.filter(x => x !== me && x.workspace === tab && eqClass(x) && (+x.x || 0) >= BUILD_AREAS.vessel.x && (+x.y || 0) < BUILD_AREAS.manifold.y).map(x => (+x.x || 0) + (+x.w || 200) + 120));
 const widgetAreaY = (els, tab) => Math.max(20, ...els.filter(e => e.workspace === tab && (+e.x || 0) < BUILD_AREAS.widget.x + BUILD_AREAS.widget.w).map(e => (+e.y || 0) + (+e.h || 60) + 20));
 async function buildBrewery(a, how) {
   if (!TPL) await loadTemplates();
@@ -9364,7 +9367,7 @@ function addVesselWidget(c) {
   const base = C.title.replace(/[^A-Za-z0-9]+/g, '_');       // a Name has no spaces (Rule 3.1): Stove_Top_Vessel_1, Unheated_mash_tun_1
   let i = 1; while (draft.graphics.some(g => g.kind === 'vessel' && g.name === base + '_' + i)) i++;
   const n = draft.graphics.filter(g => eqClass(g) && g.workspace === tab).length;
-  const g = { id: newId(), kind: 'vessel', vesselType: c, workspace: tab, x: 60 + (n % 5) * 280, y: 60 + Math.floor(n / 5) * 340, w: C.size[0], h: C.size[1],
+  const g = { id: newId(), kind: 'vessel', vesselType: c, workspace: tab, x: vesselAreaX(tab), y: BUILD_AREAS.vessel.y + 40, w: C.size[0], h: C.size[1],
     name: base + '_' + i, vtype: C.types[0], label: C.types[0], image: C.image, labelAlign: 'above', labelSize: 16, labelVisible: true, ports: eqDefaultPorts(c), isNew: true };
   if (c === 'stoveTopOut') g.ipTypeOut = defaultIpType(S.config.brewDefaults || {}, { female: true });         // its Bottom Outlet's connector (Rule 5.40)
   if (c === 'iceCan') { g.flowColor = ICECAN_FLOW; g.label = 'Ice Water'; }      // cold water: its Out flow starts Blue (Rule 19.8)
@@ -9764,7 +9767,7 @@ function potBuild(t, w, quiet = false) {      // quiet: the Setup Interview's Bu
     if (Object.keys(kinds).length) g.vbKinds = kinds; else delete g.vbKinds;
     const openings = {}; for (const p of spots) if (['outlet', 'tangential', 'sparge'].includes(p.part)) openings[p.key] = p.part === 'outlet' ? 'drain' : p.part;
     g.pot = { vheight: +w.vheight, diameter: +w.diameter, units: w.units, outlet: w.outlet, answers: potKeep(w) };
-    Object.assign(g, { label: String(w.label).trim(), vtype: w.vtype, units: w.units, x: 240, y: 60, vbOpen: true, vbBuilt: true, vbWant: want, vbOpenings: openings, probeStyle: 'front',
+    Object.assign(g, { label: String(w.label).trim(), vtype: w.vtype, units: w.units, x: vesselAreaX(w.workspace, g), y: BUILD_AREAS.vessel.y + 40, vbOpen: true, vbBuilt: true, vbWant: want, vbOpenings: openings, probeStyle: 'front',
       sizeMethod: 'diameter', diameter: +w.diameter, vheight: +w.vheight });
     g.volume = +vbRealGallons(w.diameter, w.vheight, w.units === 'Metric').toFixed(2) * (w.units === 'Metric' ? 3.78541 : 1);
     [g.w, g.h] = vBox(g, vScaleFor(w.workspace));
@@ -9840,14 +9843,16 @@ function potSpargeBuild(g, w) {
 // drain down, or an Elbow turned down with its Manual or Motorized Ball Valve under it; a Reducer only, or None (the IP left open)
 function potSteamBuild(g, w) {
   if (!vbIpOf(g, 'steamSlayer')) return;
-  const rd = steamRd(w), fit = w.steamFit || (rd ? 'rSlayer' : 'slayer'), out = vbDirOf(g, 'steamSlayer')[0] || 1, pieces = [], how = [];
+  // always out the side of the vessel nearest its IP, as in his Steam Slayer pictures (OakBarn Brewery, 2026-12-06), never on its face
+  const rd = steamRd(w), fit = w.steamFit || (rd ? 'rSlayer' : 'slayer'), out = vbSideOf(g, 'steamSlayer'), pieces = [], how = [];
   if (fit === 'none') return;
   const put = (p, o = {}) => { pieces.push(p); how.push(o); };
-  if (rd || fit === 'reducer') put('reducer', { rots: [out > 0 ? 0 : 180] });      // its big end on the IP
-  if (/^r?[sS]layer$/.test(fit)) put('steamSlayer', { rots: [0], flipH: out < 0 });
+  // his two pictures (OakBarn Brewery, 2026-12-06: "Use the supplied images"): the Steam Slayer, or the Steam Slayer on its Reducer, as one piece
+  if (/^r?[sS]layer$/.test(fit)) put(rd ? 'rSteamSlayer' : 'steamSlayer', { rots: [0], flipH: out < 0 });
+  else if (rd || fit === 'reducer') put('reducer', { rots: [out > 0 ? 0 : 180] });      // its big end on the IP
   else if (/[eE]lbow/.test(fit)) { put('elbow'); const motor = /Motor$/.test(fit), e = motor ? potMbv(g, w, 'steamValve', false) : null;
     if (e) put('valve', { dev: e.name }); else if (!motor) put('valve', { mv: POT_MV_SIDE }); }
-  if (pieces.length) vbChainBuild(g, 'steamSlayer', pieces, how);
+  if (pieces.length) vbChainBuild(g, 'steamSlayer', pieces, how, [out, 0]);
   (g.vbChains ||= {}).steamSlayer = pieces;
 }
 // the Sight Glass bundled on (Rule 5.32): a TC 1.5 Sight Glass standing up between the Sight Gauge Top and Bottom IPs, on the vessel (it
@@ -9885,7 +9890,7 @@ function potBaseSvg(kind) {
 }
 // one picture of the pot: mode 'built' (as on Brew Day), 'pipes' (built, with sample pipes) or 'build' (its IPs, as on the Build Tab)
 // a Steam Slayer as Built: his picture, the same as on the Build Tab (Skynet picture 292)
-const SLAYER_PIC = 'Images/Skynet/Other_Equipment/Skynet_TC15_Steam_Slayer.svg';
+const SLAYER_PIC = 'Images/Skynet/Other_Equipment/Skynet_TC15_Steam_Slayer.svg', R_SLAYER_PIC = 'Images/Skynet/Other_Equipment/Skynet_TC2_Reducer_Steam_Slayer.svg';
 // a HERMS Coil as Built: loops stacked between its two ends (back halves darker), a lead from each end to its IP at the wall, a ring
 // fitting on each IP; copper or stainless
 function hermsCoilSvg(w, a, b, cx, PW, BW, BH, up = null) {      // up: a Drop In's two IPs over the rim, each end runs straight up to one
@@ -10113,7 +10118,8 @@ function potLook(w, mode, PW = 240) {
     // the Steam Slayer: its 2 in fitting on its IP, with a sample pipe out to the side (its own drawing comes later; OakBarn Brewery,
     // 2026-11-28: "Building a vessel steam slayer did not create IP": nothing was drawn there)
     else if (p.part === 'steamSlayer') { if (mode === 'pipes') bar(x, y, p.x < 0.5 ? 0 : PW + 2 * M, y);
-      { const big = w.steamIp === '2.0', r = big ? 11 : 8; box.append(h('div', { class: 'potLookOpen' + (big ? ' potLookSteam' : ''), title: `${p.name}: ${big ? '2.0' : '1.5'} TC IP`, style: `left:${x - r}px;top:${y - r}px` })); }      // its IP's size (2026-12-06)
+      // as Built with a Steam Slayer on it, no ring: his picture shows only the Steam Slayer on the wall
+      if (!(mode === 'built' && /Slayer$|^slayer$/.test(w.steamFit || (steamRd(w) ? 'rSlayer' : 'slayer')))) { const big = w.steamIp === '2.0', r = big ? 11 : 8; box.append(h('div', { class: 'potLookOpen' + (big ? ' potLookSteam' : ''), title: `${p.name}: ${big ? '2.0' : '1.5'} TC IP`, style: `left:${x - r}px;top:${y - r}px` })); }      // its IP's size (2026-12-06)
       // as Built: the Steam Slayer itself out the side, a tube hanging down with its cold water inlet, and its Reducer when picked
       // (OakBarn Brewery, 2026-11-30: "and on a steam slayer": nothing was drawn on the Built picture)
       // what is on its IP (OakBarn Brewery, 2026-12-04, his Steam Slayer picture): the Steam Slayer, a Reducer only, or an Elbow with a Manual
@@ -10122,12 +10128,13 @@ function potLook(w, mode, PW = 240) {
         if (fit === 'none') end(x, y, p.name);
         else if (/Slayer$|^slayer$/.test(fit)) {      // his Steam Slayer picture (Skynet picture 292, OakBarn Brewery, 2026-12-06: "What a Steam Slayer should look like!
           // Use the Image I supplied"): its short side outlet on the IP, on a Reducer on a 2.0 TC IP
-          const SW = 26, SH = Math.round(SW * 144 / 58), RL = rd ? 18 : 0, flip = out < 0 ? 'scaleX(-1)' : '';
-          const wall = M + potWalls(w)[out > 0 ? 1 : 0] * PW;      // outside the wall, as in his picture
-          const l = out > 0 ? wall + RL - 1 : wall - RL - SW + 1, top = Math.round(y - SH * 0.403);
-          if (rd) pic('Images/Skynet/Other_Equipment/Skynet_TC2_1_Reducer_Concentric.svg', wall + out * RL / 2, y, RL, 16, rdTip, flip);
-          box.append(h('div', { class: 'potLookSlayer', title: p.name, style: `position:absolute;left:${l}px;top:${top}px;width:${SW}px;height:${SH}px;background:url("${media(SLAYER_PIC)}") center/contain no-repeat${flip ? `;transform:${flip}` : ''}` }));
-          { const fx = out > 0 ? l + SW * 0.616 : l + SW * (1 - 0.616); end(fx, top + SH, `${p.name}: drain`); box._steamEnd = [fx, top + SH, true]; } }      // its bottom end only (his 4.22 picture: no dot on its side connection)
+          // his own two pictures, pixel for pixel, as big beside the pot as in his picture: the Steam Slayer (91 x 93), or the Steam Slayer on its Reducer (105 x 93); the side
+          // outlet (or the Reducer's 2.0 end) at its left, at 0.548 (0.5) of its height, the foot at 0.176 (0.333) of its width
+          const [PWD, IY, FX] = rd ? [105, 0.5, 0.333] : [91, 0.548, 0.176], SH = Math.round(PW * 0.44), SW = Math.round(SH * PWD / 93), flip = out < 0 ? 'scaleX(-1)' : '';
+          const wall = M + potWalls(w)[out > 0 ? 1 : 0] * PW;      // right on the wall, as in his picture
+          const l = out > 0 ? wall : wall - SW, top = Math.round(y - SH * IY);
+          box.append(h('div', { class: 'potLookSlayer', title: rd ? `${p.name}: 2.0 TC Reducer 1.5 Steam Slayer` : p.name, style: `position:absolute;left:${l}px;top:${top}px;width:${SW}px;height:${SH}px;background:url("${media(rd ? R_SLAYER_PIC : SLAYER_PIC)}") center/contain no-repeat${flip ? `;transform:${flip}` : ''}` }));
+          { const fx = out > 0 ? l + SW * FX : l + SW * (1 - FX); end(fx, top + SH, `${p.name}: drain`); box._steamEnd = [fx, top + SH, true]; } }      // its bottom end only (his 4.22 picture: no dot on its side connection)
         else if (fit === 'reducer') { pic('Images/Skynet/Other_Equipment/Skynet_TC2_1_Reducer_Concentric.svg', x + out * 14, y, 28, 20, rdTip, out < 0 ? 'scaleX(-1)' : ''); end(x + out * 28, y, `${p.name}: Reducer end`); box._steamEnd = [x + out * 28, y, false]; }
         else { const ex = x + out * (rd ? 30 : 14);      // an Elbow turning down, its valve under it
           if (rd) pic('Images/Skynet/Other_Equipment/Skynet_TC2_1_Reducer_Concentric.svg', x + out * 12, y, 24, 18, rdTip, out < 0 ? 'scaleX(-1)' : '');
@@ -10369,6 +10376,8 @@ const VB_GAP = 40, vbDot = (a, b) => a[0] * b[0] + a[1] * b[1];
 const vbPieceWord = k => ({ valve: 'Valve', elbow: 'Elbow', tee: 'Tee', primingTee: 'Priming Tee' }[k] || k);
 const vbIpOf = (g, k) => draft.graphics.find(x => x.kind === 'ip' && x.attachTo === g.id && x.port === k);
 // which way it runs out of the vessel: Left, Right, or down (the Drain, and a picked spot near the middle)
+// the side of the vessel an IP is nearest: -1 Left, 1 Right
+const vbSideOf = (g, k) => { const u = (g.userIps || []).find(q => q.key === k), ip = vbIpOf(g, k); const x = u ? +u.x : ip ? (ipCenter(ip)[0] - g.x) / (g.w || 1) : 1; return x < 0.5 ? -1 : 1; };
 function vbDirOf(g, k) {
   if (/^l(Tangential|Sparge)$/.test(k)) return [-1, 0];
   if (/^r(Tangential|Sparge)$/.test(k)) return [1, 0];
@@ -10390,7 +10399,7 @@ function vbPlaceFit(kind, ws, at, D, turn, join, how = {}) {
   for (const r of how.rots || (t.upright ? [0] : [0, 90, 180, 270])) {
     if (r) u.rot = r; else delete u.rot;
     const arms = tcArms(u)?.arms || [], inA = arms.find(q => vbDot(q.v, D) < -0.9); if (!inA) continue;
-    const outA = arms.find(q => q !== inA && vbDot(q.v, kind === 'elbow' || kind === 'steamSlayer' ? turn : D) > 0.9);      // a Steam Slayer turns down to its drain
+    const outA = arms.find(q => q !== inA && vbDot(q.v, kind === 'elbow' || /^r?[sS]teamSlayer$/.test(kind) ? turn : D) > 0.9);      // a Steam Slayer turns down to its drain
     if (outA) { hit = [inA.id, outA.id]; break; }
   }
   if (!hit) { draft.graphics = draft.graphics.filter(x => x !== u && x.attachTo !== u.id); throw new Error(`The ${vbPieceWord(kind) || kind} can not go that way. Put an Elbow before it.`); }
@@ -10424,14 +10433,15 @@ function vbPlaceValve(v, ws, at, D, join) {
 // a point on a run going along D, moved on until it is clear of the vessel's box by the gap
 const vbClear = (g, at, D) => [D[0] < 0 ? Math.min(at[0], g.x - VB_GAP) : D[0] > 0 ? Math.max(at[0], g.x + g.w + VB_GAP) : at[0],
   D[1] > 0 ? Math.max(at[1], g.y + g.h + VB_GAP) : D[1] < 0 ? Math.min(at[1], g.y - VB_GAP) : at[1]];
-function vbChainBuild(g, k, pieces, valves) {
+function vbChainBuild(g, k, pieces, valves, dir = null) {      // dir: the way the run leaves the vessel, when not from where its IP is
   const ws = g.workspace, ip = vbIpOf(g, k); if (!ip) throw new Error('Its IP is not on the vessel');
-  let D = vbDirOf(g, k), prevId = ip.id, prevC = ipCenter(ip);
+  let D = dir || vbDirOf(g, k), prevId = ip.id, prevC = ipCenter(ip);
   const fx = (prevC[0] - g.x) / (g.w || 1), size = g.std?.size || 1.5;       // its pipes are the size of the vessel's opening
   pieces.forEach((p, i) => {
     const face = !i && p === 'valve' && /_Front(_Elbow)?_(Open|Closed)\.svg$/.test(valves[i]?.mv || '');      // a valve seen face on sits right on its IP
     let at = [prevC[0] + D[0] * VB_GAP, prevC[1] + D[1] * VB_GAP];
-    if (face) at = [...prevC]; else if (!i) at = vbClear(g, at, D);      // the first piece sits outside the vessel (an IP on its face runs out past its wall or bottom)
+    if (face) at = [...prevC]; else if (!i && /^r?steamSlayer$/.test(p) && D[0]) at = [D[0] < 0 ? g.x : g.x + g.w, prevC[1]];      // a Steam Slayer sits right on the vessel's wall (his picture)
+    else if (!i) at = vbClear(g, at, D);      // the first piece sits outside the vessel (an IP on its face runs out past its wall or bottom)
     const from = prevId, fromC = prevC, join = face ? id => directJoin(from, id, ws) : (id, c) => vbPipe(ws, from, id, fromC, c, size);
     if (p === 'valve') { const r = vbPlaceValve({ ...valves[i], size }, ws, at, D, join); prevId = r.outId; prevC = r.outC; return; }
     const turn = D[1] ? [fx < 0.45 ? -1 : 1, 0] : [0, 1];      // a level run turns down; a downward one turns away from the middle (from the middle: Right)
@@ -10453,17 +10463,17 @@ async function vbChainDlg(g, k, opening) {
     const r = await dialog(`${g.label || g.name}: the ${VB_OPENING_WORD[opening]} on the ${g.ports?.[k]?.label || vpName(k)}`, w => {
       const on = n => [0, 1, 2].slice(0, n).every(i => w['p' + i] && w['p' + i] !== 'none');
       return [['_cn', `Up to 3 pieces, from the vessel out. None ends it. An Elbow turns the run; the Priming Tee always points up, so it goes only in a level run.${opening === 'sparge' ? ' The Sparge Arm is drawn inside the vessel, opposite its IP.' : ''}`, 'note'],
-        ...(opening === 'sparge' ? [['sKind', 'Sparge Arm or Steam Slayer', 'sel', [['arm', 'Sparge Arm'], ['slayer', 'Steam Slayer']], true]] : []),
+        ...(opening === 'sparge' ? [['sKind', 'Sparge Arm or Steam Slayer', 'sel', [['arm', 'Sparge Arm'], ['slayer', 'Steam Slayer'], ['rSlayer', 'Reducer 1.5 Steam Slayer']], true]] : []),
         ...[0, 1, 2].flatMap(i => on(i) ? [['p' + i, `Piece ${i + 1}`, 'sel', list, true], ...(w['p' + i] === 'valve' ? [['v' + i, `Piece ${i + 1}: which Valve`, 'sel', valveChoices]] : [])]
           : [['_p' + i, `Piece ${i + 1}`, 'ro', 'None (the piece before it is None)']])];
     }, o, false, ['vessel-device-builder']);
     if (r !== 'ok') return;
     readFields(o, $('#dlgBody'));
     // a Steam Slayer on the IP, its drain down (2026-12-06: the same Steam Slayer the Setup Interview builds)
-    if (opening === 'sparge' && o.sKind === 'slayer') {
+    if (opening === 'sparge' && /^r?[sS]layer$/.test(o.sKind)) { const sp = o.sKind === 'rSlayer' ? 'rSteamSlayer' : 'steamSlayer';
       const keep = { graphics: clone(draft.graphics), elements: clone(draft.elements) };
-      try { const gg = draft.graphics.find(x => x.id === g.id); vbChainBuild(gg, k, ['steamSlayer'], [{ rots: [0], flipH: vbDirOf(gg, k)[0] < 0 }]);
-        (gg.vbChains ||= {})[k] = ['steamSlayer']; if (gg.vbSparge) delete gg.vbSparge[k];
+      try { const gg = draft.graphics.find(x => x.id === g.id); vbChainBuild(gg, k, [sp], [{ rots: [0], flipH: vbSideOf(gg, k) < 0 }], [vbSideOf(gg, k), 0]);
+        (gg.vbChains ||= {})[k] = [sp]; if (gg.vbSparge) delete gg.vbSparge[k];
         wsName = gg.workspace; sel = { kind: 'gfx', id: gg.id }; renderTabs(); renderWs(); renderVbPanel(); toast('Steam Slayer on it. Save layout keeps it.'); }
       catch (err) { Object.assign(draft, keep); renderWs(); renderVbPanel(); toast(err.message, true, 9000); }
       return;
@@ -10779,7 +10789,23 @@ function buildMarkCopy(to) {
     });
   } finally { ({ wsName, editing, previewing, sel } = keep); bmBusy = false; }
 }
+// the three areas on the Build Tab (OakBarn Brewery, 2026-12-06, his Build layout picture: "Incorporate the areas on the Build Tab"): the
+// Widget Reservation Area on the left, the Vessel Reservation Area top right and the Manifold Area under it, where the Setup Interview
+// and Build a Vessel put things. Only drawn; anything can still be put anywhere.
+function drawBuildAreas() {
+  const ws = curWs(), old = $('#ws .buildAreas');
+  if (!editing || !ws?.build || previewing) { if (old) old.replaceWith(); return; }
+  const W = ws.width || 1920, H = ws.height || 1040, A = BUILD_AREAS, sig = `${W}x${H}`;
+  if (old?.dataset.sig === sig) return;
+  const box = h('div', { class: 'buildAreas', 'aria-hidden': 'true' }); box.dataset.sig = sig;
+  for (const [cls, word, x, y, w, hh] of [['bmWidget', 'Widget Reservation Area', A.widget.x, A.vessel.y, A.widget.w, H - A.vessel.y - 20],
+    ['bmVessel', 'Vessel Reservation Area', A.vessel.x, A.vessel.y, W - A.vessel.x - 20, A.manifold.y - A.vessel.y - 20],
+    ['bmManifold', 'Manifold Area', A.manifold.x, A.manifold.y, W - A.manifold.x - 20, H - A.manifold.y - 20]])
+    box.append(h('div', { class: 'buildArea ' + cls, style: `left:${x}px;top:${y}px;width:${w}px;height:${hh}px` }, h('span', {}, word)));
+  if (old) old.replaceWith(); $('#ws').prepend(box);
+}
 function drawBuildMark() {
+  drawBuildAreas();
   if (bmBusy) return;
   const btn = $('#buildMark'), b = editing && curWs()?.build, to = buildMarkTab();
   if (btn) { btn.classList.toggle('hidden', !b); btn.classList.toggle('on', buildMarkOn); btn.textContent = buildMarkOn ? '🗺 Watermark On' : '🗺 Watermark Off'; btn.title = buildMarkOn ? 'A faint copy of the Tab it goes to (every Device and Widget on it) is behind the Build Tab, so you can place new things where they belong. Click to turn it Off.' : 'Click to turn it On: a faint copy of the Tab it goes to (every Device and Widget on it) shows behind the Build Tab.'; }
@@ -23379,8 +23405,8 @@ function tplInsert(kind, t) {
   if (menuTab) { renderMenuPane(); [...document.querySelectorAll('#menuPane .tplIcon')].find(x => x.dataset.tpl === full.name)?.focus(); }
 }
 function placeTabVessel(t, tab, name) {
-  const C = vClassOf(t), n = draft.graphics.filter(x => eqClass(x) && x.workspace === tab).length;
-  const g = { id: newId(), kind: 'vessel', vesselType: EQ[t.vesselType] ? t.vesselType : 'vessel', workspace: tab, x: 60 + (n % 5) * 280, y: 60 + Math.floor(n / 5) * 340, w: (t.size || C.size)[0], h: (t.size || C.size)[1],
+  const C = vClassOf(t);
+  const g = { id: newId(), kind: 'vessel', vesselType: EQ[t.vesselType] ? t.vesselType : 'vessel', workspace: tab, x: vesselAreaX(tab), y: BUILD_AREAS.vessel.y + 40, w: (t.size || C.size)[0], h: (t.size || C.size)[1],
     labelAlign: 'above', labelSize: 16, labelVisible: true, name, template: t.name, templateCls: t.cls, image: t.image || C.image, bundled: true, ports: {} };
   for (const k of ['vtype', 'otherType', 'units', 'volume', 'deadspace', 'safeVolume', 'extraTrub', 'maxVolume', 'minVolume', 'heatKind', 'otherHeat', 'std', 'notes', 'integrated', 'appliance', 'vwidget', 'probeStyle', 'sizeMethod', 'diameter', 'vheight', 'material']) if (t[k] !== undefined) g[k] = clone(t[k]);
   if (t.vwidget && g.volume === undefined) g.volume = g.units === 'Metric' ? 37.9 : 10;      // 10 gallons to start (Rule 5.32)
