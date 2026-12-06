@@ -9880,7 +9880,7 @@ function potSteamBuild(g, w) {
   // his two pictures (OakBarn Brewery, 2026-12-06: "Use the supplied images"): the Steam Slayer, or the Steam Slayer on its Reducer, as one piece
   // drawn as big beside the vessel as in his picture (OakBarn Brewery, 2026-12-06: "Total Fail Again"; it was sized to its pipe, far too small
   // beside a big vessel): its tube about 0.28 of the vessel's height, so the whole picture (hose too) 0.37
-  if (/^r?[sS]layer$/.test(fit)) put(rd ? 'rSteamSlayer' : 'steamSlayer', { rots: [0], flipH: out < 0, fitH: Math.round(Math.round((+g.w || 260) * 0.168) * 0.183 * 93 / 12) });      // in proportion (OakBarn Brewery, 2026-12-06: "It is the same length as a Tee and has the same 1.5 TC on the end", "Body width exact as a Tee"): its tube (12 of its picture's width units, 93 high) as thick as the Sparge Return Tee's pipe (0.183 of its length, 0.168 of the vessel's width)
+  if (/^r?[sS]layer$/.test(fit)) put(rd ? 'rSteamSlayer' : 'steamSlayer', { rots: [0], flipH: out < 0, fitH: Math.round(Math.round((+g.w || 260) * 0.168) * 0.183 * 93 / 10.7) });      // in proportion (OakBarn Brewery, 2026-12-06: "It is the same length as a Tee and has the same 1.5 TC on the end", "Body width exact as a Tee"): its tube (10.7 of its picture's width units inside its outline, 93 high; OakBarn Brewery, 2026-12-06: "Steam Slayer should be as fat as a Tee") as thick as the Sparge Return Tee's pipe (0.183 of its length, 0.168 of the vessel's width)
   else if (rd || fit === 'reducer') put('reducer', { rots: [out > 0 ? 0 : 180] });      // its big end on the IP
   else if (/[eE]lbow/.test(fit)) { put('elbow'); const motor = /Motor$/.test(fit), e = motor ? potMbv(g, w, 'steamValve', false) : null;
     if (e) put('valve', { dev: e.name }); else if (!motor) put('valve', { mv: POT_MV_SIDE }); }
@@ -10162,7 +10162,7 @@ function potLook(w, mode, PW = 240) {
           // Use the Image I supplied"): its short side outlet on the IP, on a Reducer on a 2.0 TC IP
           // his own two pictures, pixel for pixel, as big beside the pot as in his picture: the Steam Slayer (91 x 93), or the Steam Slayer on its Reducer (105 x 93); the side
           // outlet (or the Reducer's 2.0 end) at its left, at 0.548 (0.5) of its height, the foot at 0.176 (0.3) of its width
-          const [PWD, IY, FX] = rd ? [100, 0.5, 0.3] : [91, 0.548, 0.176], SH = Math.round(210 * 0.3 * 0.183 * 93 / 12), SW = Math.round(SH * PWD / 93), flip = out < 0 ? 'scaleX(-1)' : '';
+          const [PWD, IY, FX] = rd ? [100, 0.5, 0.3] : [91, 0.548, 0.176], SH = Math.round(210 * 0.3 * 0.183 * 93 / 10.7), SW = Math.round(SH * PWD / 93), flip = out < 0 ? 'scaleX(-1)' : '';
           const wall = M + potWalls(w)[out > 0 ? 1 : 0] * PW;      // right on the wall, as in his picture
           const l = out > 0 ? wall : wall - SW, top = Math.round(y - SH * IY);
           box.append(h('div', { class: 'potLookSlayer', title: rd ? `${p.name}: 2.0 TC Reducer 1.5 Steam Slayer` : p.name, style: `position:absolute;left:${l}px;top:${top}px;width:${SW}px;height:${SH}px;background:url("${media(rd ? R_SLAYER_PIC : SLAYER_PIC)}") center/contain no-repeat${flip ? `;transform:${flip}` : ''}` }));
@@ -10510,7 +10510,7 @@ async function vbChainDlg(g, k, opening) {
     // a Steam Slayer on the IP, its drain down (2026-12-06: the same Steam Slayer the Setup Interview builds)
     if (opening === 'sparge' && /^r?[sS]layer$/.test(o.sKind)) { const sp = o.sKind === 'rSlayer' ? 'rSteamSlayer' : 'steamSlayer';
       const keep = { graphics: clone(draft.graphics), elements: clone(draft.elements) };
-      try { const gg = draft.graphics.find(x => x.id === g.id); vbChainBuild(gg, k, [sp], [{ rots: [0], flipH: vbSideOf(gg, k) < 0, fitH: Math.round(Math.round((+gg.w || 260) * 0.168) * 0.183 * 93 / 12) }], [vbSideOf(gg, k), 0]);
+      try { const gg = draft.graphics.find(x => x.id === g.id); vbChainBuild(gg, k, [sp], [{ rots: [0], flipH: vbSideOf(gg, k) < 0, fitH: Math.round(Math.round((+gg.w || 260) * 0.168) * 0.183 * 93 / 10.7) }], [vbSideOf(gg, k), 0]);
         (gg.vbChains ||= {})[k] = [sp]; if (gg.vbSparge) delete gg.vbSparge[k];
         wsName = gg.workspace; sel = { kind: 'gfx', id: gg.id }; renderTabs(); renderWs(); renderVbPanel(); toast('Steam Slayer on it. Save layout keeps it.'); }
       catch (err) { Object.assign(draft, keep); renderWs(); renderVbPanel(); toast(err.message, true, 9000); }
