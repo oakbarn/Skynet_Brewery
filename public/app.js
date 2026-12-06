@@ -8137,7 +8137,13 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
     e.device = ifaces[0]?.name;
     // its Label starts from its vessel's Label: "Big Mac Heater", "Big Mac Temperature" (OakBarn Brewery, 2026-12-06, his pictures: "Label
     // Defaulted to Vessel Label and Heater. User can Change"; "Default Label for any Temperature Probe Associated With Vessel")
-    { const own = ownerLabel(a, x.t); if (own && (x.kind === 'element' || x.kind === 'probe')) e._ivBox = { label: `${own} ${x.k === 'spargeProbe' ? 'Sparge Return Temperature' : x.kind === 'probe' ? 'Temperature' : x.k === 'element2' ? 'Heater 2' : 'Heater'}` }; }      // the Label box starts on it
+    // a Gas Burner Valve: "<vessel Label> Gas Valve", its Igniter "<vessel Label> Igniter", and the Burner Voice Command "<vessel Label> Burner"
+    // (OakBarn Brewery, 2026-12-06, his Gas Burner Valve picture: "label Defaults to Vessel Label + Gas Valve. Additional Voice Command Vessel
+    // Label + Burner")
+    { const own = ownerLabel(a, x.t), word = x.k === 'spargeProbe' ? 'Sparge Return Temperature' : x.kind === 'probe' ? 'Temperature' : x.k === 'element2' ? 'Heater 2' : x.kind === 'element' ? 'Heater'
+        : x.k === 'burner' ? 'Gas Valve' : x.k === 'igniter' ? 'Igniter' : '';
+      if (own && word) e._ivBox = { label: `${own} ${word}` };      // the Label box starts on it
+      if (own && x.k === 'burner') e.burnerVoice = `${own} Burner`; }
   }
   if (EXT_KINDS.includes(x.k)) e._extOk = x.k;
   // a probe: the Vessel Type of the vessel it is on, from the interview (a probe in a Brew Kettle is the Boil Probe)
@@ -8240,6 +8246,7 @@ async function newDeviceDialog(e, hint, what) {
     ...(ext ? [['external', 'External Control', 'bool', null, false, false, { tip: EXT_CTL_TIP, inTitle: true }]] : []), ['label', n() + 'Label', 'text', null, false, false, { tip: T.label, ...(dd ? { up: 2, attr: LABEL_POP } : {}) }], ['hideName', 'Label Visible', 'show', null, false, false, { tip: isPumpDev(e) ? LABEL_VISIBLE_PUMP_TIP : mbv ? T.vLabelVisible : T.labelVisible , ...(ivDevice ? { with: apiSameField() } : {}) }],
     // the Voice Command right under Label Visible, the third line (OakBarn Brewery, 2026-12-01)
     ...(ivDevice ? [['apiName', 'Voice Command', 'text', null, false, false, { tip: DB_TIPS.apiName }]] : []),      // shown at once (OakBarn Brewery, 2026-11-30: "Add Voice Command Field")
+    ...(e.gasValve ? [['burnerVoice', 'Burner Voice Command', 'text', null, false, false, { tip: BURNER_VOICE_TIP }]] : []),      // a Gas Valve's Burner (2026-12-06)
     ['device', n() + 'Interface', 'dev', 'addnewid', false, false, { tip: ifaceTip(e), wired: true, ...(pinPort ? { with: [...portF.slice(0, 4), ...(portF.length < 4 ? [undefined] : []), false, false, { tip: pr && isOneWire(e) ? T.pNum : portTip(e) }] } : {}) }],
     ...(pinPort ? [] : [[...portF.slice(0, 1), n() + portF[1], ...portF.slice(2), ...(portF.length < 4 ? [undefined] : []), false, false, { tip: T.port, wired: true }]]),
     ...(elem ? addMethodFields() : []),      // the Primary Heating Method's settings, a line below the Port (OakBarn Brewery, 2026-12-04)
@@ -8279,7 +8286,7 @@ async function newDeviceDialog(e, hint, what) {
   // Fritz, 2026-11-05 (Rule 18.15 changed): some Devices start with their Label filled in as Type_n, n the next number not used yet
   // (a Motorized Ball Valve: mBV_1, mBV_2 ...); it can be changed, never left blank, and the focus starts on the next empty field
   if (mbv && !String(work.label ?? '').trim()) work.label = autoLabel(e.gasValve ? 'user_GV' : 'mBV');      // a Gas Valve: user_GV_1 (OakBarn Brewery, 2026-11-30: "label will start with user_")
-  if (e.gasValve) Object.assign(work, { gasValve: e.gasValve, gasPower: e.gasPower });
+  if (e.gasValve) Object.assign(work, { gasValve: e.gasValve, gasPower: e.gasPower, burnerVoice: e.burnerVoice ?? '' });
   if (e.igniter) work.igniter = e.igniter;
   { const hm = heatMode(e); if (hm != null && !String(work.label ?? '').trim()) work.label = autoLabel(hm ? 'hE_' + hm : 'hE'); }     // a Heating Element: hE_1 (its method can change, Rule 6.19); the old control Devices hE_PID_1 ...
   if (pr && !String(work.label ?? '').trim()) work.label = probeAutoLabel(work.typeCode || defaultCode(e));       // a Temperature Probe: tP_1W_1, tP_RTD_1 ... (Rule 18.26)
@@ -8568,7 +8575,9 @@ async function newDeviceDialog(e, hint, what) {
         for (const k of ['label', 'hideName', 'device', 'channel', 'probeIndex', 'owCircuit', 'typeCode', 'workspace', ...PORT_POP_KEYS, ...(dd ? [...(pwm ? [] : ['tap']), 'imageOff', 'imageOverlay', 'flipH', 'flipV', 'nameFontSize', 'nameFontFamily', 'nameBold', 'nameColor', 'nameBg', 'nameAlign'] : []),
           ...(isPumpDev(e) ? ['cover', 'coverColor', 'pumpIn', 'pumpOut', 'pumpLink', 'ipTypeIn', 'ipTypeOut', ...PUMP_TYPE_KEYS] : []), ...(elem && !isSkyElem(e) ? ['imageOn'] : []), ...(mbv ? ['tapwater', 'closeAll', 'openAll'] : []), ...(pwm ? ['initial', 'precision', 'signal', 'units', 'rangeLow', 'rangeHigh', 'voltTable'] : []), ...(pr ? ['units', 'precision', 'offset', 'probeVessel', ...PROBE_SETTING_KEYS] : []), ...(mbv && !e.template ? ['imageOn', 'orientation', 'ipInX', 'ipInY', 'ipOutX', 'ipOutY'] : [])]) if (work[k] === undefined || work[k] === '') delete e[k]; else e[k] = work[k];
         if (e.igniter) e.igniter = work.igniter || e.igniter;
-        if (e.gasValve) { e.gasValve = work.gasValve || e.gasValve; e.gasPower = work.gasPower || e.gasPower; e.tap = 'toggle'; }      // a Gas Valve: On / Off only
+        if (e.gasValve) { e.gasValve = work.gasValve || e.gasValve; e.gasPower = work.gasPower || e.gasPower; e.tap = 'toggle'; const bv = cleanApiName(work.burnerVoice);
+          if (bv) { const bad = apiNameProblem(bv); if (bad) throw new Error(bad); const other = apiNameOwner(apiNameItems(draft || S.config), bv, e) || (apiNameOwner([{ name: e.name, apiName: work.apiName }], bv, null));
+            if (other) throw new Error(`Burner Voice Command "${bv}" is already used by ${other.name}: a Voice Command must be Unique`); e.burnerVoice = bv; } else delete e.burnerVoice; }      // a Gas Valve: On / Off only
         if (elem && work.heatMethod) { e.heatMethod = work.heatMethod; if (work.heatMethod !== 'onoff') e['methodSpot_' + work.heatMethod] = true; addMethodSave(work, e); }      // its Primary Heating Method, in use
         if (profKind === 'valve') e._valveProfile = work.useProfile;        // applied once the box closes (addThing)
         if (pr) {        // Orientation (Rotate) and Flip: the box turns with the picture (Rule 5.30)
@@ -8682,6 +8691,7 @@ const tempKindOf = key => tempKinds().find(t => t[0] === key)?.[2] || { sensor: 
 // select on the Normal Build Tab. Skynet should have a consistent look and feel"; "On the First Screen the Choice DDLB For a Temperature
 // should start with Choose Probe")
 const CHOOSE_PROBE = 'Choose Probe';
+const BURNER_VOICE_TIP = 'A second Voice Command for this burner, such as Brew Kettle Burner. Turn on turns its Igniter on, if it has one, and opens the gas valve; Turn off closes both. The gas valve and its Igniter must both be Read & Control (.API).';
 const probeChoices = () => [['', CHOOSE_PROBE], ...tempKinds().map(([, l]) => [l, l])];
 // a Probe Type picked while the Default Temperature Probe is Choose Probe: one question, make it the Default? (OakBarn Brewery, 2026-12-05:
 // "Once a Probe is selected, ask user if he want to make that the default from Temperature Probes. If Yes, Set the Default Temperature
@@ -11975,7 +11985,8 @@ const FLAME_TIPS = {
 function flameFields(it, x = {}) {
   const els = (draft || S.config).elements, T = FLAME_TIPS;
   const out = isHeatElem(it) ? [['gasBurner', 'Gas burner', 'bool', null, true, false, { tip: T.gasBurner, ...x }]] : [];
-  if (!isGasBurner(it)) return out;
+  const bvRow = it.gasValve || isGasBurner(it) ? [['burnerVoice', 'Burner Voice Command', 'text', null, false, false, { tip: BURNER_VOICE_TIP, ...x }]] : [];      // 2026-12-06
+  if (!isGasBurner(it)) return [...out, ...bvRow];
   const probe = els.find(e => e.name === it.input), s = flameSettings(it, probe?.units), tc = needsTurn(probe?.units, showUnits()) ? showUnits() === 'Metric' : s.c, u = tc ? '°C' : '°F', d = tc ? FLAME_DEFAULTS_C : FLAME_DEFAULTS_F;      // in the Units (Rule 2.59)
   const temps = [['', '(none)'], ...els.filter(e => e.type === 'temperature').map(e => [e.name, e.name]).sort((a, b) => a[0].localeCompare(b[0]))];
   if (it.input && !temps.some(t => t[0] === it.input)) temps.push([it.input, it.input]);
@@ -11988,6 +11999,7 @@ function flameFields(it, x = {}) {
     ['_flameNote', `⚠ Flame Out: ${NOT_UL} ` + (s.safety === 'thermocouple' ? BACKUP_NOTE : s.safety === 'cutoff' ? CUTOFF_NOTE.replace(/^⚠ /, '') : HELPER_NOTE), 'note', null, false, false, x],
     ...(isHeatElem(it) ? [] : [['input', 'Temperature Probe', 'sel', temps, true, false, { tip: T.input, ...x }]]),
     ['flameOut', 'Flame Out', 'sel', [['on', 'On'], ['off', 'Off']], false, false, { tip: T.flameOut, with: [['flameIgniter', 'Igniter', 'sel', igniters, false, false, { tip: T.flameIgniter }]], ...x }],
+    ...bvRow,
     ['flameMinutes', 'No rise (minutes)', 'num', null, false, false, { tip: T.flameMinutes, def: d.flameMinutes, with: [num('flameRise', `Rise (${u})`), num('flameDrop', `Drop (${u})`)], ...x }],
     ['flamePause', 'Pause (minutes)', 'num', null, false, false, { tip: T.flamePause, def: d.flamePause, with: [num('flameSmooth', 'Smoothing (seconds)'), num('flameBoil', `Boil point (${u})`)], ...x }],
   ];
@@ -12679,7 +12691,7 @@ function genDeviceFields(it, item, f) {
       ...(onPic ? [['imageOn', 'Path (on)', 'gpick', null, false, false, { tip: 'A second picture while it is on (optional: the Overlay is the preferred way).' }]] : []),
       ['imageOverlay', 'Overlay', 'sel', OVERLAY_CHOICES(it.imageOverlay, it), false, false, { tip: 'Drawn on top of its picture while it is On. The ⬢ beside it holds Database and.API.', dbPop: true, ...(out ? { with: ['tap', 'Toggle', 'sel', TAP_CHOICES_FOR(it), false, false, { tip: T.toggle }] } : {}) }]] : []),
     ...(!pics && out && !part ? [['tap', 'Toggle', 'sel', TAP_CHOICES_FOR(it), false, false, { tip: T.toggle }]] : []),
-    ...own, ...(isHeatElem(it) ? [...heatFields(it), ...flameFields(it)] : isCoolPump(it) ? pumpMethodFields(it) : isGasBurner(it) ? flameFields(it) : []), ...dbLine,
+    ...own, ...(isHeatElem(it) ? [...heatFields(it), ...flameFields(it)] : isCoolPump(it) ? pumpMethodFields(it) : isGasBurner(it) || it.gasValve ? flameFields(it) : []), ...dbLine,
     ...(part ? [] : [['_txt', 'Text attributes', 'attrhead', null, false, false, { attr: GEN_TEXT_POP }],
       ['x', 'X (Horizontal)', 'num', null, false, false, { tip: T.xy }], ['y', 'Y (Vertical)', 'num', null, false, false, { tip: T.xy }],
       ['w', 'Width (pixels)', 'num', null, false, false, { tip: T.size }], ['h', 'Height (pixels)', 'num', null, false, false, { tip: T.size }]]),

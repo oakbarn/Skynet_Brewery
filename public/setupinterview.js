@@ -1165,6 +1165,9 @@ export const vesselProbeId = t => `${t}_probe`;
 export function elemProbesResolve(devs, list) {
   for (const x of list) { const d = devs[x.id]; if (x.kind !== 'element' || !d || d.input !== IV_VESSEL_PROBE) continue;
     const p = devs[vesselProbeId(x.t)]; if (p?.name) d.input = p.name; else delete d.input; }
+  // a Gas Burner Valve and its vessel's Igniter go together: the Burner Voice Command turns both on, Flame Out turns both off (OakBarn
+  // Brewery, 2026-12-06: "Brew Kettle Burner which includes both the Gas Valve and any Igniter if needed")
+  for (const x of list) { const d = devs[x.id]; if (x.k !== 'burner' || !d) continue; const ig = devs[`${x.t}_igniter`]; if (ig?.name) d.flameIgniter = ig.name; else delete d.flameIgniter; }
   return devs;
 }
 export const devPortWords = e => e?.external ? `${e.name}: Externally Controlled` : e ? `${e.name}: ${e.device}, ${e.probeIndex ? `1-Wire Index ${e.probeIndex}` : `Port ${e.channel ?? '?'}`}` : 'Not set yet';

@@ -1435,7 +1435,8 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(app, /e\.heatMethod = m;/, 'its element starts on the box Method');
   assert.ok(m.SETUP_QUESTIONS && /'heaterMethod'/.test(fs.readFileSync(new URL('../public/setupinterview.js', import.meta.url), 'utf8')));
   // his Big Mac pictures: a vessel's Heater and Temperature Probe Labels start from its Label
-  assert.match(app, /e\._ivBox = \{ label: `\$\{own\} \$\{x\.k === 'spargeProbe' \? 'Sparge Return Temperature' : x\.kind === 'probe' \? 'Temperature' : x\.k === 'element2' \? 'Heater 2' : 'Heater'\}` \};/);
+  assert.match(app, /word = x\.k === 'spargeProbe' \? 'Sparge Return Temperature' : x\.kind === 'probe' \? 'Temperature' : x\.k === 'element2' \? 'Heater 2' : x\.kind === 'element' \? 'Heater'/);
+  assert.match(app, /if \(own && word\) e\._ivBox = \{ label: `\$\{own\} \$\{word\}` \};/);
   // his 4.12 picture: 11B. Temperature Probe, 11C. Sparge Probe (its Probe Type, from 4A's default), its Device on the Interface list
   assert.match(app, /\['spargeTee', '11B\. Temperature Probe'/); assert.match(app, /\['spargeProbeType', '11C\. Sparge Probe', 'sel', probeChoices\(\)/);
   { const a0 = { vesselCount: '2', v1Heat: 'noheat', v1Parts: { sparge: 'fhr' } };

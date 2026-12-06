@@ -8215,6 +8215,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    (the green circle).
 
 ## Change log
+- 2026-12-06: Rules 6.18, 6.33 (OakBarn Brewery, his Gas Burner Valve and Igniter pictures: "label Defaults to Vessel Label + Gas Valve. Additional Voice Command Vessel Label + Burner ... Turn on Brew Kettle Burner would open the gas valve and ignitor if required"): a Gas Valve's Burner Voice Command (burnerVoice) is a Home Assistant switch: ON turns its Igniter (flameIgniter) on, then opens the gas; OFF closes both; both must be Read & Control; Unique like any Voice Command. Interview Labels: <vessel> Gas Valve, <vessel> Igniter; the build ties the Igniter to its Gas Valve. Help 248.
 - 2026-12-06: Rule 2.81 (OakBarn Brewery, his Interface pictures): the Sparge Return probe and a fermentor's probe start on the Default Probe Type (Vessel 1's), no Type of Temperature Probe pop-up; Type of Gas Valve is a drop down ("Change to DDLB"). Help 248.
 - 2026-12-06: Rule 2.6 (OakBarn Brewery, his Type of Temperature Probe picture: "Change to a DDLB"): every pick-one pop-up with more than six choices is a dropdown starting on Choose, with OK and Cancel; the Type of Temperature Probe pop-ups start on Choose.
 - 2026-12-06: Rule 2.81: focus order adds 3B. False Bottom, 11A and 11B (his Vessel 2 picture); Fermentors get mandatory labels (OakBarn Brewery). Help 248.
