@@ -972,10 +972,10 @@ export const SPARGE_VALVES = [['mball', 'Manual Ball Valve'], ['elbowMball', 'El
 // the Steam Slayer row's choices by its IP size (OakBarn Brewery, 2026-12-04, his Steam Slayer picture: "if IP = 2.0 TC" / "if IP = 1.5 TC";
 // "None is Ok on a High IP"); its first is the vessel's own Steam Slayer
 // the same words as the vessel box's 12A. Steam Slayer IP (OakBarn Brewery, 2026-12-06), without its IP size
-export const STEAM_CHOICES = { '2.0': [['rSlayer', 'Reducer 1.5 Steam Slayer'], ['reducer', 'Reducer 1.5 Open IP'], ['rElbowMball', 'Reducer 1.5 Elbow Manual Ball Valve'],
-  ['rElbowMotor', 'Reducer 1.5 Elbow Motorized Ball Valve'], ['none', 'Open IP']],
-  '1.5': [['slayer', 'Steam Slayer'], ['elbowMball', 'Elbow Manual Ball Valve'], ['elbowMotor', 'Elbow Motorized Ball Valve'], ['none', 'Open IP']] };
-export const steamChoicesOf = w => STEAM_CHOICES[w?.steamIp === '1.5' ? '1.5' : '2.0'];
+// only the Steam Slayer itself (OakBarn Brewery, 2026-12-06: "On DDLBs take out Elbow with Steam Slayer and just have Steam Slayer and
+// Reducer 1.5 Steam Slayer")
+export const STEAM_CHOICES = { '2.0': [['rSlayer', 'Reducer 1.5 Steam Slayer']], '1.5': [['slayer', 'Steam Slayer']] };
+export const steamChoicesOf = w => STEAM_CHOICES[w?.steamIp === '2.0' ? '2.0' : '1.5'];
 // what is on the Steam Slayer's IP: the Steam row's answer when it fits the IP size, else the Steam Slayer (with its Reducer on a 2.0 TC IP,
 // or as the vessel's box Reducer says on an older answer)
 export const steamFitOf = (w, x) => { const l = steamChoicesOf(w); return l.some(([k]) => k === x) ? x : l[0][0]; };
@@ -1180,9 +1180,9 @@ export function portNeeds(a, t) {
   // the Temperature Probe in the Sparge Return's Tee (OakBarn Brewery, 2026-12-06, his 4.12 picture: "Needed to be added to the Interface
   // portion to set port")
   try { const w = interviewPot(a, t); if (w.sparge && w.sparge !== 'none' && w.spargeTee && w.spargeTee !== 'none') put('spargeProbe');
-    // a Motorized Ball Valve on the Sparge Return (11A) or the Steam Slayer (12A) needs its Port too (2026-12-06: built in its chain on the Build Tab)
+    // a Motorized Ball Valve on the Sparge Return (11A) needs its Port too (2026-12-06: built in its chain on the Build Tab)
     if (w.sparge && w.sparge !== 'none' && /motor/i.test(w.spargeShut || '')) put('spargeValve');
-    if (w.steam && w.steam !== 'none' && /Motor$/.test(w.steamFit || '')) put('steamValve'); } catch { }
+    /* a Steam Slayer has no valve of its own on its IP (2026-12-06: only the Steam Slayer, or its Reducer and the Steam Slayer) */ } catch { }
   return out;
 }
 // every Device on the list: { id (v1_element ...), t, k, kind, words, owner }

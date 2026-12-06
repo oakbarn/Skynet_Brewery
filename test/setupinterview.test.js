@@ -759,7 +759,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   console.log('setup interview: Open Fitting drawn ok'); }
 // the Steam Slayer is drawn in the vessel pictures (2026-11-28: "Building a vessel steam slayer did not create IP")
 { const app = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.match(app, /else if \(p\.part === 'steamSlayer'\) \{[^\n]*\n\s*\{ const big = w\.steamIp !== '1\.5'[^\n]*box\.append\(h\('div', \{ class: 'potLookOpen' \+ \(big \? ' potLookSteam' : ''\)/);
+  assert.match(app, /else if \(p\.part === 'steamSlayer'\) \{[^\n]*\n\s*\{ const big = w\.steamIp === '2\.0'[^\n]*box\.append\(h\('div', \{ class: 'potLookOpen' \+ \(big \? ' potLookSteam' : ''\)/);
   console.log('setup interview: Steam Slayer drawn ok'); }
 // ⧉ Copy: an exact copy of a vessel before it, on a vessel's first question (2026-11-28: "a Copy Button to make an exact copy of a previous build")
 { const m = await import('../public/setupinterview.js');
@@ -1389,15 +1389,16 @@ console.log('setup interview: size boxes and Click to proceed ok');
   console.log('glossary: Manifold Symbols ok'); }
 // the Steam Slayer row by its IP size (OakBarn Brewery, 2026-12-04, his Steam Slayer picture; "None is Ok on a High IP")
 { const m = await import('../public/setupinterview.js'), vp = await import('../public/vesselpot.js');
-  assert.deepEqual(m.STEAM_CHOICES['2.0'].map(c => c[1]), ['Reducer 1.5 Steam Slayer', 'Reducer 1.5 Open IP', 'Reducer 1.5 Elbow Manual Ball Valve', 'Reducer 1.5 Elbow Motorized Ball Valve', 'Open IP']);
-  assert.deepEqual(m.STEAM_CHOICES['1.5'].map(c => c[1]), ['Steam Slayer', 'Elbow Manual Ball Valve', 'Elbow Motorized Ball Valve', 'Open IP']);
+  assert.deepEqual(m.STEAM_CHOICES['2.0'].map(c => c[1]), ['Reducer 1.5 Steam Slayer'], 'his Steam Slayer picture: no Elbows (2026-12-06)');
+  assert.deepEqual(m.STEAM_CHOICES['1.5'].map(c => c[1]), ['Steam Slayer']);
   const a = { automation: 'newiot', vesselCount: '2', v1Heat: 'gasburner', v1Use: 'bk', v1Parts: { steamSlayer: 'fhr' }, v2Heat: 'gasburner', v2Use: 'hlt' };
-  let r = m.valveRowsOf(a, 'v1').find(x => x.key === 'Steam'); assert.ok(r.on); assert.equal(m.rowValveOf(a, r), 'rSlayer', 'a 2.0 TC IP to start: the Steam Slayer on its Reducer');
-  assert.equal(m.interviewPot(a, 'v1').steamReducer, 'reducer');
+  let r = m.valveRowsOf(a, 'v1').find(x => x.key === 'Steam'); assert.ok(r.on); assert.equal(m.rowValveOf(a, r), 'slayer', 'a 1.5 TC IP to start: the Steam Slayer, no Reducer (his picture, 2026-12-06)');
+  assert.equal(m.interviewPot(a, 'v1').steamReducer, 'none');
+  const b2 = { ...a, v1Box: { steamIp: '2.0' } }; r = m.valveRowsOf(b2, 'v1').find(x => x.key === 'Steam');
+  assert.equal(m.rowValveOf(b2, r), 'rSlayer', 'a 2.0 TC IP: its Reducer'); assert.equal(m.interviewPot(b2, 'v1').steamReducer, 'reducer');
   const b = { ...a, v1Box: { steamIp: '1.5' }, v1SteamValve: 'rSlayer' }; r = m.valveRowsOf(b, 'v1').find(x => x.key === 'Steam');
   assert.equal(m.rowValveOf(b, r), 'slayer', 'an answer that does not fit the IP size: the Steam Slayer'); assert.equal(m.interviewPot(b, 'v1').steamReducer, 'none');
-  assert.equal(m.interviewPot({ ...b, v1SteamValve: 'elbowMotor' }, 'v1').steamFit, 'elbowMotor');
-  assert.ok(!m.valvesNone({ ...a, v1SteamValve: 'none' }, 'v1').some(x => x.key === 'Steam'), 'None on a High IP: no warning');
+  assert.equal(m.interviewPot({ ...b, v1SteamValve: 'elbowMotor' }, 'v1').steamFit, 'slayer', 'no Elbow choice any more: the Steam Slayer');
   assert.equal(vp.steamRd({ steamIp: '2.0' }), true); assert.equal(vp.steamRd({ steamIp: '1.5' }), false);
   console.log('setup interview: Steam Slayer by IP size ok'); }
 // 6.18 How many Interfaces: zero to 9, with his words under the hint (OakBarn Brewery, 2026-12-04, his 6.18 picture)
@@ -1455,8 +1456,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   console.log('setup interview: None ticked ok'); }
 // 2026-12-06 (his Steam Slayer DDLB Choices): ONE 12A drop down for the IP size and what is on it; the drawing follows it
 { const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), vp = await import('../public/vesselpot.js'), m = await import('../public/setupinterview.js');
-  assert.deepEqual(vp.STEAM_PICKS.map(c => c[1]), ['2.0 TC Open IP', '1.5 TC Open IP', '2.0 TC Reducer 1.5 Open IP', '2.0 TC Reducer 1.5 Steam Slayer', '2.0 TC Reducer 1.5 Elbow Manual Ball Valve',
-    '2.0 TC Reducer 1.5 Elbow Motorized Ball Valve', '1.5 TC Steam Slayer', '1.5 TC Elbow Manual Ball Valve', '1.5 TC Elbow Motorized Ball Valve']);
+  assert.deepEqual(vp.STEAM_PICKS.map(c => c[1]), ['1.5 TC Steam Slayer', '2.0 TC Reducer 1.5 Steam Slayer'], 'his Steam Slayer picture: just the Steam Slayer (2026-12-06)');
   for (const [k] of vp.STEAM_PICKS) { const [ip, fit] = k.split(':'), w = vp.steamPickRead({ steamPick: k });
     assert.equal(w.steamIp, ip); assert.equal(w.steamFit, fit); assert.equal(vp.steamRd(w), fit[0] === 'r', k); assert.equal(vp.steamPickOf(w), k);
     assert.ok(m.STEAM_CHOICES[ip].some(([x]) => x === fit), 'the Manual Valves Steam row has it too: ' + k);

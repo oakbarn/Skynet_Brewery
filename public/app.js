@@ -10110,7 +10110,7 @@ function potLook(w, mode, PW = 240) {
     // the Steam Slayer: its 2 in fitting on its IP, with a sample pipe out to the side (its own drawing comes later; OakBarn Brewery,
     // 2026-11-28: "Building a vessel steam slayer did not create IP": nothing was drawn there)
     else if (p.part === 'steamSlayer') { if (mode === 'pipes') bar(x, y, p.x < 0.5 ? 0 : PW + 2 * M, y);
-      { const big = w.steamIp !== '1.5', r = big ? 11 : 8; box.append(h('div', { class: 'potLookOpen' + (big ? ' potLookSteam' : ''), title: `${p.name}: ${big ? '2.0' : '1.5'} TC IP`, style: `left:${x - r}px;top:${y - r}px` })); }      // its IP's size (2026-12-06)
+      { const big = w.steamIp === '2.0', r = big ? 11 : 8; box.append(h('div', { class: 'potLookOpen' + (big ? ' potLookSteam' : ''), title: `${p.name}: ${big ? '2.0' : '1.5'} TC IP`, style: `left:${x - r}px;top:${y - r}px` })); }      // its IP's size (2026-12-06)
       // as Built: the Steam Slayer itself out the side, a tube hanging down with its cold water inlet, and its Reducer when picked
       // (OakBarn Brewery, 2026-11-30: "and on a steam slayer": nothing was drawn on the Built picture)
       // what is on its IP (OakBarn Brewery, 2026-12-04, his Steam Slayer picture): the Steam Slayer, a Reducer only, or an Elbow with a Manual

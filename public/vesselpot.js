@@ -98,15 +98,17 @@ export const POT_STEAM_IP = [['2.0', '2.0 TC'], ['1.5', '1.5 TC']];
 // a Steam Slayer on a 2.0 TC IP sits on a 2 in to 1.5 in Reducer; what the Setup Interview's Steam row put there (steamFit) says it first
 // 12A. Steam Slayer IP: ONE drop down for its IP size and what is on it (OakBarn Brewery, 2026-12-06, his 4.19 picture with the Steam
 // Slayer DDLB Choices, typos fixed; "Have graphic build to match"). [IP size:what is on it, words]; the drawing follows it
-export const STEAM_PICKS = [['2.0:none', '2.0 TC Open IP'], ['1.5:none', '1.5 TC Open IP'], ['2.0:reducer', '2.0 TC Reducer 1.5 Open IP'],
-  ['2.0:rSlayer', '2.0 TC Reducer 1.5 Steam Slayer'], ['2.0:rElbowMball', '2.0 TC Reducer 1.5 Elbow Manual Ball Valve'], ['2.0:rElbowMotor', '2.0 TC Reducer 1.5 Elbow Motorized Ball Valve'],
-  ['1.5:slayer', '1.5 TC Steam Slayer'], ['1.5:elbowMball', '1.5 TC Elbow Manual Ball Valve'], ['1.5:elbowMotor', '1.5 TC Elbow Motorized Ball Valve']];
-export const steamPickOf = w => { const ip = w?.steamIp === '1.5' ? '1.5' : '2.0', k = `${ip}:${w?.steamFit || (ip === '1.5' ? 'slayer' : 'rSlayer')}`;
+// only the Steam Slayer itself, on a 1.5 TC IP or with its Reducer on a 2.0 TC IP (OakBarn Brewery, 2026-12-06, his Steam Slayer picture: "It
+// does not need an Elbow to attach to a vessel but is 1.5 TC fittings ... On DDLBs take out Elbow with Steam Slayer and just have Steam
+// Slayer and Reducer 1.5 Steam Slayer")
+export const STEAM_PICKS = [['1.5:slayer', '1.5 TC Steam Slayer'], ['2.0:rSlayer', '2.0 TC Reducer 1.5 Steam Slayer']];
+// it starts straight on a 1.5 TC IP, no Reducer (OakBarn Brewery, 2026-12-06, his Built picture: "Steam Slayer no reducer"); a 2.0 TC IP takes the Reducer
+export const steamPickOf = w => { const ip = w?.steamIp === '2.0' ? '2.0' : '1.5', k = `${ip}:${w?.steamFit || (ip === '1.5' ? 'slayer' : 'rSlayer')}`;
   return STEAM_PICKS.some(([x]) => x === k) ? k : `${ip}:${ip === '1.5' ? 'slayer' : 'rSlayer'}`; };
 // the drop down's answer into the IP size (steamIp) and what is on it (steamFit, steamReducer)
 export const steamPickRead = w => { if (!STEAM_PICKS.some(([x]) => x === w?.steamPick)) return w; const [ip, fit] = w.steamPick.split(':');
   w.steamIp = ip; w.steamFit = fit; w.steamReducer = fit[0] === 'r' ? 'reducer' : 'none'; return w; };
-export const steamRd = w => w.steamFit ? w.steamFit[0] === 'r' : w.steamIp !== '1.5';
+export const steamRd = w => w.steamFit ? w.steamFit[0] === 'r' : w.steamIp === '2.0';
 // Additional IPs: "All Positions not already Occupied from above", each with its IP Type
 export const POT_IP_TYPES = [['', '(none)'], ['TC 1.5', '1.5 TC'], ['TC 2', '2.0 TC'], ['TC 3/4', '3/4 TC'], ['TC 1/2', '1/2 TC'], ['BSP 1/2', '1/2 BSP'],
   ['NPT 1/2 MPT', '1/2 MPT'], ['NPT 1/2 FPT', '1/2 FPT']];
@@ -122,7 +124,7 @@ export function potStart(over = {}) {
   return { label: '', vtype: 'Brew Kettle', units: 'US', vheight: '', diameter: '', outlet: 'low', outletValve: 'mballElbow', tempKind: 'electronic', probeType: '', tempMount: 'thermowell', probe: 'centerOut',
     tangential: 'left', tangentialValve: 'mballElbow', sight: 'none', volSensor: 'none', heat: 'none', heater: 'backRight', heaterHt: POT_IN.heater,
     heater2: 'none', heater2Ht: POT_IN.heater, gas: 'ng', igniter: 'none', sparge: 'none', spargeShut: 'none', spargeTee: 'none', steam: 'none',
-    steamReducer: 'none', steamIp: '2.0', falseBottom: '', float1: 'none', float1Ht: '', float1Nc: 'nc', float2: 'none', float2Ht: '', float2Nc: 'nc', herms: 'none', hermsMat: 'copper', hermsIn: 'high', fctl: 'none', extras: {}, ...over };
+    steamReducer: 'none', steamIp: '1.5', falseBottom: '', float1: 'none', float1Ht: '', float1Nc: 'nc', float2: 'none', float2Ht: '', float2Nc: 'nc', herms: 'none', hermsMat: 'copper', hermsIn: 'high', fctl: 'none', extras: {}, ...over };
 }
 const metricOf = w => w.units === 'Metric';
 // a measured height in the vessel's own units
@@ -189,7 +191,7 @@ export function potSpots(w) {
     add(ko, 'HERMS Outlet', 'herms', at(w, nearWall(w, w.herms[1] === 'l' ? 'left' : 'right'), inHigh ? lo : hi));
   }
   if (w.sparge !== 'none') add('sparge', 'Sparge Return', 'sparge', at(w, nearWall(w, w.sparge), b.H - len(w, POT_IN.sparge)));
-  if (w.steam !== 'none') add('steamSlayer', 'Steam Slayer', 'steamSlayer', at(w, nearWall(w, w.steam), b.H - len(w, POT_IN.steamSlayer)), { std: w.steamIp === '1.5' ? 'TC 1.5' : 'TC 2' });      // its IP size (2026-12-04)
+  if (w.steam !== 'none') add('steamSlayer', 'Steam Slayer', 'steamSlayer', at(w, nearWall(w, w.steam), b.H - len(w, POT_IN.steamSlayer)), { std: w.steamIp === '2.0' ? 'TC 2' : 'TC 1.5' });      // its IP size (2026-12-04)
   // Additional IPs on the places not already taken
   for (const [key, std] of Object.entries(w.extras || {})) {
     if (!std) continue;

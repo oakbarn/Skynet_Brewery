@@ -16,7 +16,7 @@ const ss = JSON.parse(fs.readFileSync(path.join(ROOT, 'templates', 'fitting', 'S
 assert.equal(ss.fittings[0].kind, 'steamSlayer'); assert.ok(FITTING_KINDS.steamSlayer);
 assert.equal(ss.image, 'Images/Skynet/Other_Equipment/Skynet_TC15_Steam_Slayer.svg');
 assert.ok(fs.existsSync(path.join(ROOT, 'media', ss.image)), 'its picture');
-assert.deepEqual(ss.ipPos, { start: '0.045,0.146', end: '0.636,0.99' }); assert.equal(ss.bend, '0.636,0.146');
+assert.deepEqual(ss.ipPos, { start: '0.069,0.403', end: '0.616,0.99' }); assert.equal(ss.bend, '0.616,0.403', 'his picture: the short side outlet goes on the vessel');
 assert.ok(ss.upright, 'never turned: flipped on the left side');
 assert.match(fs.readFileSync(path.join(ROOT, 'lib', 'skynetpicids.json'), 'utf8'), /"id": 292, "file": "Other_Equipment\/Skynet_TC15_Steam_Slayer\.svg"/);
 assert.match(app, /const PLAIN_FIT_KINDS = \[[^\]]*'steamSlayer'\]/);
@@ -49,8 +49,7 @@ assert.match(app, /const potKeep = w => .*k\[0\] !== '_'/);
   assert.ok(!keys(a0).includes('spargeValve') && !keys(a0).includes('steamValve'), 'Manual or none: no Port');
   assert.ok(keys({ ...a0, v1Box: { spargeShut: 'elbowMotor' } }).includes('spargeValve'));
   assert.ok(keys({ ...a0, v1Box: { spargeShut: 'motor' } }).includes('spargeValve'));
-  assert.ok(keys({ ...a0, v1Box: { steamIp: '2.0', steamFit: 'rElbowMotor' } }).includes('steamValve'));
-  assert.ok(!keys({ ...a0, v1Box: { steamIp: '2.0', steamFit: 'rElbowMball' } }).includes('steamValve'));
+  assert.ok(!keys({ ...a0, v1Box: { steamIp: '2.0', steamFit: 'rElbowMotor' } }).includes('steamValve'), 'a Steam Slayer has no valve (2026-12-06)');
   assert.deepEqual(m.PORT_DEVS.spargeValve, ['valve', 'Sparge Return Motorized Ball Valve']); assert.deepEqual(m.PORT_DEVS.steamValve, ['valve', 'Steam Slayer Motorized Ball Valve']); }
 assert.match(app, /x\.k === 'spargeValve' \? 'Sparge Return Valve' : x\.k === 'steamValve' \? 'Steam Slayer Valve'/);
 // Build all hands those Devices to the vessel's build, which puts them in their chains (not under the vessel)
