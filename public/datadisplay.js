@@ -32,5 +32,3 @@ export function displayKey(el, v) {
   if (!hit) throw new Error(`"${el?.name}": display must be one of ${c.map(([, w]) => w.replace(/\s*\(.*\)$/, '')).join(', ') || '(nothing: it has one value)'}`);
   return hit[0];
 }
-// the words for a pick (for the Properties and the notes)
-export const displayWord = (el, k) => (displayChoices(el) ?? DISPLAY_CHOICES[kindOf(el)] ?? []).find(([key]) => key === k)?.[1] ?? '';

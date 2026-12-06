@@ -145,11 +145,6 @@ export const yeastUnitOf = y => YEAST_UNITS[y?.unit] ? y.unit : 'Packs';
 export const YEAST_FORMS = ['Dry', 'Liquid', 'Slurry', 'Culture'];
 export const YEAST_TYPES = ['Ale', 'Lager', 'Wheat', 'Wine', 'Champagne'];
 export const YEAST_FLOCS = ['Low', 'Medium', 'High', 'Very High'];
-// "1 Pack", "2 Packs", "11.5 g"
-export function yeastAmountText(y) {
-  const a = y?.amount ?? 1, un = yeastUnitOf(y);
-  return `${round(n(a), 2)} ${un === 'Packs' && n(a) === 1 ? 'Pack' : un}`;
-}
 // Gravity points (the PPG>SG box, Fritz's Grain tab 2026-10-31): Potential (yield %) x 46.214 (the points of 1 lb of pure
 // sugar in 1 gallon) = PPG; points = PPG x pounds x efficiency / gallons in the batch. Grains and adjuncts are mashed, so the
 // brewhouse efficiency counts; extracts, sugars, fruit and juice give all their sugar (100%). Expected Gravity = 1 + all points / 1000.

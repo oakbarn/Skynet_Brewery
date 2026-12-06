@@ -92,7 +92,6 @@ export const forShow = Object.fromEntries(Object.keys(KINDS).map(k => [k, (p, to
   const was = { ...p }; delete was.graphics;      // the Vessels of a drawing remember their own
   return { ...s, [SHOWN]: { units: to, was } };
 }]));
-export const VESSEL_SIZE_KEYS = VOLS.concat(LENS);
 
 // The Default settings: Boil Start and Ferment temperatures of older saves were in the Units; now in °C (boilStartTempC, fermentTempC)
 export function defaultsToMetric(d) {

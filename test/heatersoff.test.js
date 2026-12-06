@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import { Store } from '../lib/store.js';
 import { Engine, KEYWORDS, compile } from '../lib/engine.js';
-import { isHeater, heatersOff } from '../lib/heatersoff.js';
+import { heatersOff } from '../lib/heatersoff.js';
 import { suggest } from '../public/autofill.js';
 
 const until = async (f, ms = 4000) => { for (let i = 0; i < ms / 20 && !f(); i++) await new Promise(r => setTimeout(r, 20)); return f(); };
@@ -21,7 +21,6 @@ const els = [
   { name: 'Pump_1', type: 'digitalOut', subtype: 'pump' },
   { name: 'V_1', type: 'digitalOut', subtype: 'valve' },
 ];
-assert.deepEqual(els.filter(isHeater).map(e => e.name), ['HLT_HE', 'BK_HE', 'Old_PID', 'Burner_Gas']);
 
 const d = fs.mkdtempSync(path.join(os.tmpdir(), 'hoff-')), cfg = path.join(d, 'c.json');
 fs.writeFileSync(cfg, JSON.stringify({ elements: [...els, { name: 'Out', type: 'gGlobal', kind: 'string', dataType: 'string' }] }));

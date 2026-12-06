@@ -19,8 +19,6 @@ export const SEMI_KINDS = {
   led: { title: 'LED', tap: 'none', look: 'led', w: 80, h: 80, prefix: 'led_' },
 };
 export const SEMI_CONTROL_TYPES = Object.keys(SEMI_KINDS);       // the ones with device_controlled
-export const SEMI_TYPES = [...SEMI_CONTROL_TYPES, 'manualValve'];
-export const isSemi = el => SEMI_TYPES.includes(el?.type);
 export const hasDeviceControlled = el => SEMI_CONTROL_TYPES.includes(el?.type);
 export const NONE = 'None';
 export const PULSE_MS = 100;

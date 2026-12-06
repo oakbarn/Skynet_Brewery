@@ -7,7 +7,7 @@ import fs from 'node:fs';
 const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
 const cut = (a, b) => app.slice(app.indexOf(a), app.indexOf(b));
 // the look code itself, run here: Orientation, Left / Right and Inlet -> turn and mirror, and a spot on the Tab -> the picture's own box
-const src = [app.match(/^const TAP_PIC = .*$/m)[0], app.match(/^const isTapMv = .*$/m)[0], cut('const MV_BFLY', '// the Skynet Manual Ball'), cut('const mvFront', 'const mvPic'),
+const src = [app.match(/^const TAP_PIC = .*$/m)[0], app.match(/^const isTapMv = .*$/m)[0], cut('const MV_BFLY', 'const mvFront'), cut('const mvFront', 'const mvPic'),
   cut('function hbToPic', '// all 8 spots'), app.match(/^const mMul = .*$/m)[0]].join('\n');
 const T = new Function('isMv', `${src}\nreturn { mvLook, mvTransform, hbToPic, mvInletOf, mvFlips, TAP_PIC };`)(() => true);
 const hb = (o, s, i) => ({ image: T.TAP_PIC, mvOrient: o, mvSide: s, ...(i ? { mvInlet: i } : {}) });

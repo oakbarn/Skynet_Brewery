@@ -4,7 +4,7 @@ import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'
 import { Store } from '../lib/store.js';
 import { Engine } from '../lib/engine.js';
 import { apiPut } from '../lib/itemapi.js';
-import { SEMI_TYPES, canControl, controllableNames, checkControlled, isSemi } from '../public/semi.js';
+import { canControl, controllableNames, checkControlled } from '../public/semi.js';
 
 const d = fs.mkdtempSync(path.join(os.tmpdir(), 'semi'));
 const cfg = path.join(d, 'c.json');
@@ -29,8 +29,6 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const st = n => store.getProp(n, 'state');
 
 // the class
-assert.deepEqual(SEMI_TYPES, ['switch', 'pushButton', 'pulseButton', 'led', 'manualValve']);
-assert.ok(isSemi({ type: 'manualValve' }) && isSemi({ type: 'led' }) && !isSemi({ type: 'digitalOut' }));
 // only Devices with an ON / OFF state can be picked: not a Manual valve Device, not an input, not another Widget
 assert.deepEqual(controllableNames(elements), ['HLT_PID', 'Pump_1', 'Pump_2']);
 assert.ok(!canControl(elements.find(e => e.name === 'VGC_Manual')) && !canControl(elements.find(e => e.name === 'Float')));

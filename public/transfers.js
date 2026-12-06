@@ -15,7 +15,6 @@ export const calSec = (g, first) => { const f = cleanFirst(first), gal = vesselG
 export const L_PER_GAL = 3.785411784;
 export const HIST_MAX = 20;                 // the newest 20 measured rates are kept per column
 export const TAP = 'Tap Water';
-export const COLS = [['low', 'Low'], ['regular', 'Regular']];
 
 // a Vessel liquid is filled into or moved from: a Vessel, a Stove Top Vessel or an Ice Water Can, not a chiller, coil or fitting
 export const TANK_TYPES = ['vessel', 'stoveTop', 'stoveTopOut', 'iceCan'];

@@ -6,7 +6,6 @@
 // The same for a Port, when the Device needs one, except that a blank Port never keeps the focus.
 // One shared helper for every Device and Widget dialog: it watches the whole page, so a dialog needs no code of its own for the
 // Label. A Port is marked by its dialog with data-guard="Port" and data-guard-allow="label device" (the fields it may go back to).
-export const LABEL_WARN = 'The Label cannot be blank.';
 export const LABEL_WARN_MS = 2000;      // 2 seconds, like every note (Rule 2.74; was 5)
 export const blankWarn = what => `The ${what} cannot be blank.`;
 

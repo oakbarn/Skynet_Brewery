@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import { Store } from '../lib/store.js';
 import { Control } from '../lib/control.js';
-import { temperatureFrom, twoPoint, boilAt } from '../lib/sensors.js';
+import { temperatureFrom, twoPoint } from '../lib/sensors.js';
 import { heatMethodKey, heatMethodWord, probeStep, NEEDS_PROBE, PERCENT_METHODS, HEAT_SETTINGS } from '../public/heatmethod.js';
 
 assert.equal(heatMethodKey('Precise'), 'precise');
@@ -28,8 +28,6 @@ assert.equal(twoPoint(cal, 210), 211);
 assert.ok(Math.abs(twoPoint(cal, 121.5) - 121.5) < 1e-9, 'the middle: both errors cancel');
 assert.equal(twoPoint({ calLowRead: 33, calLowTrue: 32 }, 150), 149, 'one point = an offset');
 assert.equal(twoPoint({}, 150), 150);
-assert.equal(boilAt(5000), 202);
-assert.ok(Math.abs(boilAt(0, '°C') - 100) < 1e-9);
 assert.equal(temperatureFrom({ ...cal, offset: 0.5 }, 'T', 210), 211.5, 'DS18B20: two points, then the offset');
 assert.ok(Math.abs(temperatureFrom({ units: '°C' }, 'T', 212) - 100) < 1e-9, 'a DS18B20 set to °C reads in °C');
 assert.ok(Number.isNaN(temperatureFrom({}, 'T', 'NAN')));

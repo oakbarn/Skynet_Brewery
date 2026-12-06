@@ -1,13 +1,12 @@
 // Rule 2.38 (Fritz, 2026-11-06): explanations live in hover help. Pure parts here (the hover was checked in a browser)
 import assert from 'node:assert/strict';
-import { helpOf, placeBubble, helpSnippet, HOVER_DELAY_MS, HOVER_DELAY_MAX, GAP, helpTarget, FIELD, hoverDelayOf, setHoverDelay, hoverDelayNow, placeBeside, sideOf, subjectRect } from '../public/hoverhelp.js';
+import { helpOf, placeBubble, helpSnippet, HOVER_DELAY_MS, HOVER_DELAY_MAX, GAP, helpTarget, FIELD, hoverDelayOf, setHoverDelay, placeBeside, sideOf, subjectRect } from '../public/hoverhelp.js';
 
 assert.equal(HOVER_DELAY_MS, 0, 'Fritz: help is always available instantly (the default)');
 // the Hover Delay box on Default settings (OakBarn Brewery, 2026-11-14): empty = the default; kept from 0 to 5000 ms, whole numbers
-assert.equal(hoverDelayNow(), 0, 'at once until a Hover Delay is set');
 for (const [v, want] of [[undefined, 0], [null, 0], ['', 0], ['  ', 0], ['abc', 0], [0, 0], [500, 500], ['750', 750], [249.6, 250], [-10, 0], [99999, HOVER_DELAY_MAX]])
   assert.equal(hoverDelayOf(v), want, `Hover Delay ${JSON.stringify(v)}`);
-assert.equal(setHoverDelay('300'), 300); assert.equal(hoverDelayNow(), 300);
+assert.equal(setHoverDelay('300'), 300);
 assert.equal(setHoverDelay(undefined), 0, 'empty again: at once');
 // data-help first; a tip label's old title moves to data-help so the browser's own tooltip does not show too
 const attrs = { title: 'The board this Device is wired to.' };

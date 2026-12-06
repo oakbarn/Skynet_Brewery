@@ -1,8 +1,7 @@
 // Rule 18.28 (Fritz, 2026-11-05): the Label can't be blank. Pure parts here (the clicks were checked in a browser)
 import assert from 'node:assert/strict';
-import { isBlank, isCancelButton, isDeleteButton, guardingField, allowedWhileBlank, LABEL_WARN, LABEL_WARN_MS } from '../public/labelguard.js';
+import { isBlank, isCancelButton, isDeleteButton, guardingField, allowedWhileBlank, LABEL_WARN_MS } from '../public/labelguard.js';
 
-assert.equal(LABEL_WARN, 'The Label cannot be blank.');
 assert.equal(LABEL_WARN_MS, 2000, 'the pop-up goes away by itself after 2 seconds (Rule 2.74; was 5)');
 for (const v of ['', '   ', null, undefined, '\t']) assert.ok(isBlank(v), `"${v}" is blank`);
 for (const v of ['mBV_1', ' a ', '0']) assert.ok(!isBlank(v), `"${v}" is not blank`);

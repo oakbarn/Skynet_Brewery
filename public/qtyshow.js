@@ -39,8 +39,6 @@ export const qNeedsTurn = (own, to, as) => {
 };
 // the unit word shown after the number
 export const qUnitShown = (own, to, as) => !qNeedsTurn(own, to, as) ? own : asOf(own, to, as) ?? QTY_FAMILIES[unitOf(own)[0]][to === 'Metric' ? 0 : 1];
-// the metric unit a Process works in for this unit (bar, L, L/min, kg)
-export const qMetricUnit = own => unitOf(own) ? QTY_FAMILIES[unitOf(own)[0]][0] : own;
 
 // kept (in "own") to metric (bar, L, L/min, kg) and back, full precision
 export const qToMetric = (v, own) => { const u = unitOf(own); return u && isNum(v) ? +v * u[1] : v; };
