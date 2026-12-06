@@ -8629,9 +8629,8 @@ const probeChoices = () => [['', CHOOSE_PROBE], ...tempKinds().map(([, l]) => [l
 const defProbeAsked = new WeakSet();
 async function askDefaultProbe(label, box) {
   const d = S.config?.brewDefaults || {}, set = d.defProbeType && probeChoices().some(([x]) => x && x === d.defProbeType);
-  // Vessel 1 sets the defaults (2026-12-05): its probe changed to one that is not the default asks every time
-  const one = isVesselOne(box?.closest?.('.ivVesselBox')?.dataset.v || '');
-  if (!label || !can('admin') || (one ? label === d.defProbeType : set || defProbeAsked.has(box))) return;
+  // the Setup Interview's vessel boxes never ask here: Vessel 1 asks once, at its Next (askVesselOneDefaults)
+  if (!label || !can('admin') || box?.closest?.('.ivVesselBox') || set || defProbeAsked.has(box)) return;
   defProbeAsked.add(box);
   const yes = await choose(`Make ${label} the Default Temperature Probe?\nA new vessel's probe then starts on it (☰ Menu > Default settings > Probe Type).`, [['Yes', true], ['No', false]], undefined);
   if (yes !== true) return;
@@ -8639,40 +8638,50 @@ async function askDefaultProbe(label, box) {
   await api('PUT', '/ui/settings', { brewDefaults: nd });
   toast(`${label} is the Default Temperature Probe`);
 }
-// a Drain or Tangential valve moved off Choose (OakBarn Brewery, 2026-12-05, his vessel box picture: "Default choice until something chosen
-// is Choose. Choose and Open IP both get the Red Warning but Choose triggers the ask User Default pop-up"): one question, make it the
-// default of a new vessel there (☰ Menu > Default settings > Hot Side Vessel Default)? Yes saves it now; No keeps the Default as it was,
-// and the Setup Interview's Finish then leaves it too
-async function askDefaultValve(a, v, k, val, choices) {
-  // one Hot Side Vessel Default for any new vessel (OakBarn Brewery, 2026-12-05: "No Vessel 1 - 8, just Hot Side Vessel Default")
-  // Vessel 1 sets the defaults (OakBarn Brewery, 2026-12-05: "Vessel 1 sets the defaults. When a field is changed, Skynet wants to know
-  // if that is the Default"): only Vessel 1 asks, each time its value is changed to one that is not the default
-  const key = `hsv${k}Valve`, own = `${v}${k}Valve`, label = choices.find(([x]) => x === val)?.[1];
-  if (!label || !['Outlet', 'Tangential'].includes(k) || !can('admin') || !isVesselOne(v) || (S.config.brewDefaults || {})[key] === val) return;
-  const which = 'a new vessel', kind = k === 'Outlet' ? 'Drain Valve' : 'Tangential Valve';
-  const yes = await choose(`Make ${label} the default ${kind} of ${which}?\n(☰ Menu > Default settings > Hot Side Vessel Default)`, [['Yes', true], ['No', false]], undefined);
-  if (yes !== true) { if (a) a[own + 'NoDef'] = true; return; }
-  if (a) { delete a[own + 'NoDef']; a[key] = val; }
-  const nd = S.config.brewDefaults ||= {}; nd[key] = val;      // the same object an open Setup Interview keeps, so its Finish keeps it
-  await api('PUT', '/ui/settings', { brewDefaults: nd });
-  toast(`${label} is the default ${kind} of ${which}`);
-}
 document.addEventListener('change', ev => { const t = ev.target; if (t?.matches?.('select[data-k="probeType"]') && t.value) askDefaultProbe(t.value, t).catch(e => toast(e.message, true)); }, true);
 // Vessel 1 of the Setup Interview: the one vessel ('vessel') or Vessel 1 of 2 or more ('v1'); its answers set the defaults
 const isVesselOne = v => v === 'vessel' || v === 'v1';
 const partsSeeded = new Set();      // the vessels' parts pages already started on the default (once each, so None ticked stays none)
-// a Vessel 1 part ticked, unticked or moved: make it the Hot Side Vessel Default (☰ Menu > Default settings)? (OakBarn Brewery, 2026-12-05:
-// "Vessel 1 sets the defaults. When a field is changed, Skynet wants to know if that is the Default. This applies to several fields")
-async function askDefaultPart(was, now) {
-  if (!can('admin')) return;
-  const d = S.config.brewDefaults || {}, hsv = partsClean(d.hsvParts);
-  for (const [k, t] of VESSEL_PARTS) { if (k === 'element' || (was[k] || '') === (now[k] || '') || (hsv[k] || '') === (now[k] || '')) continue;
+// Vessel 1 sets the defaults, asked ONE time when Next is clicked on its page (OakBarn Brewery, 2026-12-05: "Vessel 1 sets the defaults";
+// "We could ask one time at the end when the user clicks next: Do you want to save "xxx" and "xxxx" as defaults for future vessel
+// builds?"): every part, place, Drain Valve, Tangential Valve and Probe Type of Vessel 1 that is not the default is listed in one
+// question; Yes saves them all to the Hot Side Vessel Default (☰ Menu > Default settings). What was said No to is not asked again
+const defDeclined = new Set(), VESSEL_ONE_DEFAULTS = ['skirt', 'probe', 'tangential'];
+// a Vessel 1 box place back to its part's place on the vessel (the box's Outlet, Temperature Where It Is and Tangential Inlet)
+const BOX_TO_SPOT = { skirt: ['outlet', { low: 'flc', midlow: 'fmlc', drain: 'drain', bottom: 'bottom' }], probe: ['probe', { centerOut: 'fmlc', left: 'fmll', right: 'fmlr', backLeft: 'bmll', backCenter: 'bmlc', backRight: 'bmlr' }],
+  tangential: ['tangential', { left: 'fll', right: 'flr' }] };
+function vesselOneDiffs(a, v) {
+  const d = S.config.brewDefaults || {}, hsv = partsClean(d.hsvParts), parts = partsClean(a?.[v + 'Parts']), out = [];
+  let w = null, base = null; try { w = interviewPot(a, v); base = interviewPot(a, v, false); } catch { }
+  // what Vessel 1 has now: its parts page, with what its box changed (the box's Outlet, Where It Is, Tangential Inlet)
+  const now = { ...parts };
+  for (const [k, [f, map]] of Object.entries(BOX_TO_SPOT)) if (w && base && w[f] !== base[f]) { if (map[w[f]]) now[k] = map[w[f]]; else delete now[k]; }
+  // only the Drain, the Temperature Probe and the Tangential Inlet can become defaults on Vessel 1 (OakBarn Brewery, 2026-12-05, his
+  // Vessel # 1 picture with those three circled)
+  for (const [k, t] of VESSEL_PARTS) { if (!VESSEL_ONE_DEFAULTS.includes(k) || (hsv[k] || '') === (now[k] || '')) continue;
     const word = PARTS_WORDS[k] || t, at = now[k] ? spotsOf(k).find(([x]) => x === now[k])?.[1] : '';
-    const yes = await choose(`Make ${now[k] ? `${word} at ${at}` : `no ${word}`} the default for a new vessel?\n(☰ Menu > Default settings > Hot Side Vessel Default)`, [['Yes', true], ['No', false]], undefined);
-    if (yes !== true) continue;
-    const nd = S.config.brewDefaults ||= {}, p = partsClean(nd.hsvParts); if (now[k]) p[k] = now[k]; else delete p[k]; nd.hsvParts = p;
-    await api('PUT', '/ui/settings', { brewDefaults: nd });
-    toast(now[k] ? `${word} at ${at} is the default for a new vessel` : `A new vessel starts with no ${word}`); }
+    out.push({ words: now[k] ? `${word} at ${at}` : `no ${word}`, set: nd => { const p = partsClean(nd.hsvParts); if (now[k]) p[k] = now[k]; else delete p[k]; nd.hsvParts = p; } }); }
+  for (const [k, part, vf] of [['Outlet', 'skirt', 'outletValve'], ['Tangential', 'tangential', 'tangentialValve']]) { if (!now[part]) continue;
+    const x = a?.[`${v}${k}Valve`] || w?.[vf] || '', l = MANUAL_VALVES.find(([y]) => y === x)?.[1];
+    if (l && x !== (d[`hsv${k}Valve`] || '')) out.push({ words: `${l} as the ${k === 'Outlet' ? 'Drain' : 'Tangential'} Valve`, set: nd => { nd[`hsv${k}Valve`] = x; } }); }
+  // the Temperature (Electronic or Analog Gauge), the Thermowell and, for an Electronic one, its Probe Type (his vessel box picture:
+  // "Temperature is Analog Dial Gauge on vessel 1. That becomes the default and probe stays as Choose for the default")
+  if (now.probe && w && ['electronic', 'analog'].includes(w.tempKind)) {
+    if (w.tempKind !== (d.defTempKind || 'electronic')) out.push({ words: `${w.tempKind === 'analog' ? 'Analog Gauge' : 'Electronic'} as the Temperature`, set: nd => { nd.defTempKind = w.tempKind; } });
+    if (w.tempMount && w.tempMount !== (d.defTempMount || 'thermowell')) out.push({ words: `${w.tempMount === 'direct' ? 'Direct' : 'Thermowell'} as the Thermowell`, set: nd => { nd.defTempMount = w.tempMount; } });
+    if (w.tempKind === 'electronic' && w.probeType && w.probeType !== d.defProbeType) out.push({ words: `${w.probeType} as the Probe Type`, set: nd => { nd.defProbeType = w.probeType; } }); }
+  return out.filter(x => !defDeclined.has(x.words));
+}
+async function askVesselOneDefaults(a, v) {
+  if (!can('admin') || !isVesselOne(v)) return;
+  const l = vesselOneDiffs(a, v); if (!l.length) return;
+  const said = l.map(x => `"${x.words}"`), list = said.length > 1 ? `${said.slice(0, -1).join(', ')} and ${said.at(-1)}` : said[0];
+  const yes = await choose(`Do you want to save ${list} as defaults for future vessel builds?\n(☰ Menu > Default settings > Hot Side Vessel Default)`, [['Yes', true], ['No', false]], undefined);
+  if (yes !== true) { for (const x of l) defDeclined.add(x.words); return; }
+  const nd = S.config.brewDefaults ||= {}; for (const x of l) x.set(nd);      // the same object an open Setup Interview keeps, so its Finish keeps it
+  for (const k of ['hsvOutletValve', 'hsvTangentialValve', 'defProbeType', 'defTempKind', 'defTempMount']) if (k in nd && a) a[k] = nd[k];
+  await api('PUT', '/ui/settings', { brewDefaults: nd });
+  toast('Saved as defaults for future vessel builds');
 }
 // ---- Tees with a Temperature Probe (Fritz, 2026-11-02): Temperature Device subtypes drawn as a TC 1.5 Instrument Tee or Long
 // Tee with the probe (purple) in the branch or in from one end. The probe fills that opening, so the other two are its IPs, at
@@ -17780,7 +17789,11 @@ async function setupInterview({ first = false } = {}) {
         // no auto skip (OakBarn Brewery, 2026-11-27: "No skipping of any question in the interview, answered or not. Skip only with the
         // Next or Skip button. No auto skip"): Next always goes to the very next question, even one already answered
         if (q.kind === 'branch') return go(at + 1);
-        skipped.delete(q.id); answered.add(q.id); persist(); go(langBack());
+        skipped.delete(q.id); answered.add(q.id); persist();
+        // Vessel 1's parts, its box or its Manual Valves: one question for what is not the default yet, then on (2026-12-05)
+        const v1 = q.kind === 'valves' ? q.vessel : q.id.replace(/(Parts|Box)$/, ''), to = langBack();
+        if (isVesselOne(v1) && (q.id === v1 + 'Parts' || q.id === v1 + 'Box' || q.kind === 'valves')) return askVesselOneDefaults(a, v1).catch(e => toast(e.message, true)).finally(() => go(to));
+        go(to);
       };
       // back to the page 9. Help Language was opened from, else the next page
       const langBack = () => { if (q?.id !== 'helpLang' || langFrom == null) return at + 1; const n = langFrom; langFrom = null; return n; };
@@ -18008,7 +18021,7 @@ async function setupInterview({ first = false } = {}) {
           const row = r => {
             const cur = rowValveOf(a, r), needs = r.on && cur && cur !== 'none';
             const sel = h('select', { class: 'valveSel', ...(r.on ? {} : { disabled: true }), title: r.on ? `The Manual Valve on the ${r.words}` : `This vessel has no ${r.words}. Add it on the vessel's box, in the Brewery step.`,
-              onchange: e => { const x = e.target.value, was = rowValveOf(a, r); a[r.id] = x; if (r.vf && x) a[v + 'Box'] = { ...(a[v + 'Box'] || {}), [r.vf]: x }; persist(); draw(); if (x) askDefaultValve(a, v, r.key, x, r.choices).catch(er => toast(er.message, true)); } },
+              onchange: e => { const x = e.target.value; a[r.id] = x; if (r.vf && x) a[v + 'Box'] = { ...(a[v + 'Box'] || {}), [r.vf]: x }; persist(); draw(); } },
               // what is on the vessel, by its name, never a cryptic "(as on the vessel)" (OakBarn Brewery, 2026-12-03, his Manual Valves picture:
               // "KISS ... Get rid of it and Put what is on the Vessel not something cryptic"): a Motorized valve picked on the vessel's box is in
               // the list too, and it starts on the box's valve (None when the vessel has none)
@@ -18049,7 +18062,7 @@ async function setupInterview({ first = false } = {}) {
             { const c = box.querySelector('.ivSizeRow .roField'); if (c) { const x = sizeVolume({ diameter: work.diameter, vheight: work.vheight }, work.units === 'Metric' ? 'Metric' : 'US'); c.value = x ? `${x} ${work.units === 'Metric' ? 'L' : 'gal'}` : ''; } }
             // a valve picked here is the Manual Valve page's answer too (it confirms it later, Interface step); both ways, the last one set is
             // the choice (OakBarn Brewery, 2026-12-03: "Change here change every where like a clone")
-            for (const [k, , , vf, choices] of VALVE_PLACES) if (vf && work[vf] !== (a[`${v}${k}Valve`] || 'none') && choices.some(([x]) => x === work[vf])) { const was = a[`${v}${k}Valve`] || ''; a[`${v}${k}Valve`] = work[vf]; askDefaultValve(a, v, k, work[vf], choices).catch(e => toast(e.message, true)); }
+            for (const [k, , , vf, choices] of VALVE_PLACES) if (vf && work[vf] !== (a[`${v}${k}Valve`] || 'none') && choices.some(([x]) => x === work[vf])) a[`${v}${k}Valve`] = work[vf];
             proc(); noneWarn(); };
           // an Outlet or Tangential Inlet with its valve None: the Manual Valves page's red warning, one only, kept up to date as you change
           // the boxes, beside Next ▶ (OakBarn Brewery, 2026-12-03, his 4.19 picture)
@@ -18115,9 +18128,8 @@ async function setupInterview({ first = false } = {}) {
           // more than q.tickRow: the rest on a second row, at the right (his picture: Open Fitting under End Cap)
           const mch = choicesOf(q, ctx, a), mrows = q.tickRow && mch.length > q.tickRow ? [mch.slice(0, q.tickRow), mch.slice(q.tickRow)] : [mch];
           // Vessel 1 sets the defaults: a part ticked, unticked or moved asks if it is the default (2026-12-05)
-          const one = isVesselOne(q.id.replace(/Parts$/, '')), was = { ...v }, asked = now => { if (one) askDefaultPart(was, now).catch(e => toast(e.message, true)); };
-          body.append(...setupPartRows(mrows, v, () => { asked({ ...v }); draw(); }),
-            h('p', {}, h('button', { type: 'button', title: 'Show the places on a sample vessel: Front, Back and Sight Glass', onclick: () => vesselLayoutPop({ ...v }, mrows, pv => { a[q.id] = { ...pv }; persist(); asked({ ...pv }); draw(); }) }, '📐 Vessel Layout')),
+          body.append(...setupPartRows(mrows, v, draw),
+            h('p', {}, h('button', { type: 'button', title: 'Show the places on a sample vessel: Front, Back and Sight Glass', onclick: () => vesselLayoutPop({ ...v }, mrows, pv => { a[q.id] = { ...pv }; persist(); draw(); }) }, '📐 Vessel Layout')),
             h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶')));
         } else if (q.kind === 'branch') {
           // the branch's first page: what it asks

@@ -31,7 +31,7 @@ assert.match(app, /d\.hsvParts = partsClean\(/);
 assert.equal(si.SETUP_QUESTIONS.find(q => q.id === 'v2Parts').start({ defaults: { hsvParts: { skirt: 'flc', sight: 'right' } } }, {}).sight, 'right', 'a new vessel starts on the default');
 assert.deepEqual(si.SETUP_QUESTIONS.find(q => q.id === 'v2Parts').start({ defaults: { hsvParts: { skirt: 'flc' }, v2Parts: { sight: 'left' } } }, {}), { sight: 'left' }, 'its own answers stay its own');
 assert.equal(si.valveRowsOf({ v2Parts: { skirt: 'flc' } }, 'v2', { hsvOutletValve: 'mball' })[0].start, 'mball', 'the Drain Valve starts on the default');
-assert.match(app, /const key = `hsv\$\{k\}Valve`/);
+assert.match(app, /nd\[`hsv\$\{k\}Valve`\] = x;/);
 assert.match(app, /\['hsvOutletValve', 'Drain Valve', 'sel', \[\['', 'Choose'\], \.\.\.MANUAL_VALVES\]/);
 assert.match(app, /sel\?\.classList\.toggle\('valveNoneSel', !!on && \(!sel\.value \|\| sel\.value === 'none'\)\)/, 'red on Choose or Open IP');
 // Heating Element Defaults: the Method a new Heating Element starts on
@@ -63,6 +63,6 @@ for (const l of [vp.POT_OUTLET, vp.POT_PROBE, vp.POT_TANGENTIAL, vp.POT_VOLSENSO
 assert.match(app, /const POT_VALVES_CHOOSE = \[\['', 'Choose'\], \.\.\.POT_VALVES\]/);
 assert.match(app, /const defProbeAsked = new WeakSet\(\)/);
 // a changed valve asks to make the pick the default (Vessel 1 only); No keeps the Default at the interview's Finish
-assert.match(app, /askDefaultValve\(a, v, k, work\[vf\], choices\)/); assert.match(app, /if \(x\) askDefaultValve\(a, v, r\.key, x, r\.choices\)/);   // Vessel 1 asks on every change (2026-12-05)
+assert.ok(!/askDefaultValve/.test(app), 'no question on each change');   // Vessel 1 asks on every change (2026-12-05)
 assert.match(si.setupSave.toString(), /a\[r\.id \+ 'NoDef'\]/);
 console.log('correct1205 tests passed');

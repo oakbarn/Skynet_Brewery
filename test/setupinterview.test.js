@@ -496,7 +496,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   // two places, both opening: after the Welcome pages, and an unfinished interview opened again (2026-11-30)
   assert.equal((app.match(/nextOpen\(/g) || []).length, 2, 'nextOpen only where the interview opens');
-  assert.match(app, /answered\.add\(q\.id\); persist\(\); go\(langBack\(\)\);/);      // langBack: at + 1 unless 9. Help Language was clicked from another page
+  assert.match(app, /answered\.add\(q\.id\); persist\(\);\n[\s\S]{0,200}const v1 = [^\n]*, to = langBack\(\);[\s\S]{0,300}\n        go\(to\);/);      // langBack: at + 1 unless 9. Help Language was clicked from another page
 }
 
 // the Interface step (2026-11-28): first question Fritz's 4 Tick Boxes; No Automation skips the rest; New to IoT: Read Me then Plan;
@@ -1114,7 +1114,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
 { const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(src, /const stepShut = \(st, qs\) => st !== 'Help Language' && \(mustMissing/);
   assert.match(src, /const langBack = \(\) => \{ if \(q\?\.id !== 'helpLang' \|\| langFrom == null\) return at \+ 1;/);
-  assert.match(src, /persist\(\); go\(langBack\(\)\);/); assert.match(src, /return go\(langBack\(\)\); \}/);
+  assert.match(src, /, to = langBack\(\);/); assert.match(src, /return go\(langBack\(\)\); \}/);
   assert.match(src, /if \(s === 'Help Language'\) langFrom = at;/);
   console.log('setup interview: Help Language return ok'); }
 // 6. Initial Build: its own step after the Interface, open only when every Device has its Interface and Port (OakBarn Brewery, 2026-12-01)
@@ -1367,13 +1367,20 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(app, /fieldTip\(SETUP_TICK\.ask, SETUP_TICK_HELP\)\); return l; \}\)\(h\('span', \{ class: 'tipLbl', 'data-help': SETUP_TICK_HELP \}, SETUP_TICK\.ask\)\)/);
   console.log('setup interview: morning person Hover Help ok'); }
 // 2026-12-05 ("Vessel 1 sets the defaults. When a field is changed, Skynet wants to know if that is the Default"): only Vessel 1 asks,
-// on every change that is not the default; Vessel 2 and on start on the default; Build a Vessel no longer asks
+// once, at Next, for all that is not the default; Vessel 2 and on start on the default; Build a Vessel no longer asks
 { const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), m = await import('../public/setupinterview.js');
   assert.match(app, /const isVesselOne = v => v === 'vessel' \|\| v === 'v1';/);
-  assert.match(app, /!isVesselOne\(v\) \|\| \(S\.config\.brewDefaults \|\| \{\}\)\[key\] === val\) return;/, 'valves: Vessel 1 only, not when it is already the default');
-  assert.match(app, /if \(x\) askDefaultValve\(a, v, r\.key, x, r\.choices\)/); assert.ok(!/BV_VALVE_SEL/.test(app), 'Build a Vessel does not ask');
-  assert.match(app, /async function askDefaultPart\(was, now\)/); assert.match(app, /setupPartRows\(mrows, v, \(\) => \{ asked\(\{ \.\.\.v \}\); draw\(\); \}\)/);
-  assert.match(app, /one \? label === d\.defProbeType : set \|\| defProbeAsked\.has\(box\)/, 'probe: Vessel 1 asks on every change');
+  // ONE question when Next is clicked on Vessel 1's parts, box or Manual Valves page (2026-12-05: "We could ask one time at the end")
+  assert.ok(!/askDefaultValve|askDefaultPart|BV_VALVE_SEL/.test(app), 'no question on each change; Build a Vessel does not ask');
+  assert.match(app, /if \(isVesselOne\(v1\) && \(q\.id === v1 \+ 'Parts' \|\| q\.id === v1 \+ 'Box' \|\| q\.kind === 'valves'\)\) return askVesselOneDefaults\(a, v1\)/);
+  assert.match(app, /Do you want to save \$\{list\} as defaults for future vessel builds\?/);
+  assert.match(app, /VESSEL_ONE_DEFAULTS = \['skirt', 'probe', 'tangential'\]/, 'only Drain, Temperature Probe and Tangential Inlet (his picture)');
+  // his Vessel 1 box picture: the box's Outlet, Temperature, Thermowell, Probe Type, Where It Is and Tangential Inlet are in the one question
+  assert.match(app, /const BOX_TO_SPOT = \{ skirt: \['outlet'/, 'box places go back to the vessel places');
+  assert.match(app, /tangential: \['tangential', \{ left: 'fll', right: 'flr' \}\]/, 'the Tangential Inlet ticked on the box is saved too');
+  assert.match(app, /as the Temperature`/); assert.match(app, /as the Thermowell`/);
+  assert.match(app, /if \(w\.tempKind === 'electronic' && w\.probeType/, 'an Analog Gauge leaves the Probe Type on Choose');
+  assert.match(app, /if \(yes !== true\) \{ for \(const x of l\) defDeclined\.add\(x\.words\); return; \}/, 'No is not asked again');
   assert.match(app, /partsSeeded\.add\(q\.id\); const hp = partsClean\(S\.config\.brewDefaults\?\.hsvParts\)/, 'Vessel 2 starts on the default as it is now');
   assert.equal(m.SETUP_QUESTIONS.find(q => q.id === 'v2Parts').start({ defaults: { hsvParts: { skirt: 'flc' }, v2Parts: {} } }, {}).skirt, 'flc', 'none saved: the default');
   console.log('setup interview: Vessel 1 sets the defaults ok'); }

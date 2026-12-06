@@ -1449,3 +1449,41 @@ document.addEventListener('focusin', ev => { const t = ev.target; if (t?.matches
 document.addEventListener('change', ev => { const t = ev.target; if (!t?.matches?.(BV_VALVE_SEL) || t.closest('.ivVesselBox') || t.dataset.was !== '' || !t.value) return;
   t.dataset.was = t.value; askDefaultValve(null, 'vessel', t.dataset.k === 'outletValve' ? 'Outlet' : 'Tangential', t.value, POT_VALVES).catch(e => toast(e.message, true)); }, true);
 ```
+
+### 708b. public/app.js: askDefaultValve and askDefaultPart (a question on each change)
+
+OakBarn Brewery, 2026-12-05: "We could ask one time at the end when the user clicks next". Replaced by askVesselOneDefaults.
+
+```js
+// a Drain or Tangential valve moved off Choose (OakBarn Brewery, 2026-12-05, his vessel box picture: "Default choice until something chosen
+// is Choose. Choose and Open IP both get the Red Warning but Choose triggers the ask User Default pop-up"): one question, make it the
+// default of a new vessel there (☰ Menu > Default settings > Hot Side Vessel Default)? Yes saves it now; No keeps the Default as it was,
+// and the Setup Interview's Finish then leaves it too
+async function askDefaultValve(a, v, k, val, choices) {
+  // one Hot Side Vessel Default for any new vessel (OakBarn Brewery, 2026-12-05: "No Vessel 1 - 8, just Hot Side Vessel Default")
+  // Vessel 1 sets the defaults (OakBarn Brewery, 2026-12-05: "Vessel 1 sets the defaults. When a field is changed, Skynet wants to know
+  // if that is the Default"): only Vessel 1 asks, each time its value is changed to one that is not the default
+  const key = `hsv${k}Valve`, own = `${v}${k}Valve`, label = choices.find(([x]) => x === val)?.[1];
+  if (!label || !['Outlet', 'Tangential'].includes(k) || !can('admin') || !isVesselOne(v) || (S.config.brewDefaults || {})[key] === val) return;
+  const which = 'a new vessel', kind = k === 'Outlet' ? 'Drain Valve' : 'Tangential Valve';
+  const yes = await choose(`Make ${label} the default ${kind} of ${which}?\n(☰ Menu > Default settings > Hot Side Vessel Default)`, [['Yes', true], ['No', false]], undefined);
+  if (yes !== true) { if (a) a[own + 'NoDef'] = true; return; }
+  if (a) { delete a[own + 'NoDef']; a[key] = val; }
+  const nd = S.config.brewDefaults ||= {}; nd[key] = val;      // the same object an open Setup Interview keeps, so its Finish keeps it
+  await api('PUT', '/ui/settings', { brewDefaults: nd });
+  toast(`${label} is the default ${kind} of ${which}`);
+}
+// a Vessel 1 part ticked, unticked or moved: make it the Hot Side Vessel Default (☰ Menu > Default settings)? (OakBarn Brewery, 2026-12-05:
+// "Vessel 1 sets the defaults. When a field is changed, Skynet wants to know if that is the Default. This applies to several fields")
+async function askDefaultPart(was, now) {
+  if (!can('admin')) return;
+  const d = S.config.brewDefaults || {}, hsv = partsClean(d.hsvParts);
+  for (const [k, t] of VESSEL_PARTS) { if (k === 'element' || (was[k] || '') === (now[k] || '') || (hsv[k] || '') === (now[k] || '')) continue;
+    const word = PARTS_WORDS[k] || t, at = now[k] ? spotsOf(k).find(([x]) => x === now[k])?.[1] : '';
+    const yes = await choose(`Make ${now[k] ? `${word} at ${at}` : `no ${word}`} the default for a new vessel?\n(☰ Menu > Default settings > Hot Side Vessel Default)`, [['Yes', true], ['No', false]], undefined);
+    if (yes !== true) continue;
+    const nd = S.config.brewDefaults ||= {}, p = partsClean(nd.hsvParts); if (now[k]) p[k] = now[k]; else delete p[k]; nd.hsvParts = p;
+    await api('PUT', '/ui/settings', { brewDefaults: nd });
+    toast(now[k] ? `${word} at ${at} is the default for a new vessel` : `A new vessel starts with no ${word}`); }
+}
+```
