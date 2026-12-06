@@ -77,9 +77,6 @@ export const GROW_TICK_MAX = 8;
 // is Vessel 1 heated? for more), only while the Sound icon is on (Rule 2.69)
 export const BUILD_SONG = 'sounds/Skynet/Songs/Skynet_Brewery_Construction_Rap.mp3';
 export const BUILD_SONG_AT = ['vesselHeat', 'v1Heat'];
-// what the end build adds for the way it is heated (2026-11-27: "on something like a Brewery Gas Burner it would add the burner and
-// ignition to the end build"); kept in the Brewery Build as `adds`
-export const BUILD_ADDS = { burner: 'Gas Burner', igniter: 'Burner Igniter', element: 'Heating Element', probe: 'Temperature Probe' };
 // the heading and what the build adds, by how the one vessel is heated (every VESSEL_HEATS answer has its own branch). No Vessel Templates:
 // the vessel is built from the answers (OakBarn Brewery, 2026-11-28: "Remove any connection to a Vessel Template as we are building our own")
 export const ONE_VESSEL_HEATS = { noheat: { head: 'Single Vessel Brewer' }, electricstove: { head: 'Electric Stove Top Brewer' },
@@ -160,8 +157,6 @@ export function sizeIn(v, units) {
   }
   return out;
 }
-// the words for what the build adds ('' when it adds nothing)
-export const addsNote = (a, heatKey = 'vesselHeat') => { const ad = ONE_VESSEL_HEATS[a?.[heatKey]]?.adds; return ad?.length ? `Your build also gets: ${ad.map(k => BUILD_ADDS[k]).join(' and ')}.` : ''; };
 const oneHeat = a => ONE_VESSEL_HEATS[a?.vesselHeat] || ONE_VESSEL_HEATS.noheat;
 
 // ---- Two vessels (OakBarn Brewery, 2026-11-27: "start the two Vessel, First Vessel with How Heated. No Boil only for a 1 vessel
@@ -417,7 +412,6 @@ export const aioTemplateOf = (a, v = 'vessel') => v === 'vessel' ? vesselCountOf
   : isAioVessel(a, v) ? AIO_TEMPLATES[a?.[v + 'Skynet'] === false ? 'aiomanual' : 'aiocontrol'][aioGraphicOf(a, v)] || '' : '';
 // an All in One among 2 or more vessels: its 15. Graphic (the All in One pictures; BrewZilla to start), on its vessel box page
 // (OakBarn Brewery, 2026-12-02, his 4.5 picture: "All In One Skynet Pictures: Put Name here but have the Picture Picker come up the red Hexagon")
-export const AIO_GRAPHICS = AIO_PICKS.filter(([k]) => AIO_PICS[k]);
 // the All in Ones in Default settings (OakBarn Brewery, 2026-12-03: "Create Default setting for the Brewzilla Gen 4 and put all the Height
 // Diameter defaults there as well"; "Get rid of the clash as they will be set from the defaults"; "that Picture link will be one of the
 // defaults"; Gen 4, Gen 3, DigiBoil, Grainfather; "a Way for a User to Add a new All in One"). Skynet's own until Default settings saves its
@@ -754,7 +748,6 @@ export const PUMP_PICS = {};
 // Pump Cover Overlays (Fritz, 2026-11-02; one per color since 2026-11-05, Rule 7.13): White is RGB 250 250 250 (Fritz, 2026-11-05)
 export const PUMP_COVER_COLORS = { Red: '#d32f2f', Yellow: '#f6c21c', Blue: '#1e63c8', Green: '#2e9e44', Purple: '#7b3fa8', Orange: '#f57c00', White: '#fafafa' };
 // the interview's Cover Tick Boxes: None and the Skynet colors (another color: User Add in the Add Pump box)
-export const PUMP_COVER_PICKS = [['None', 'None (no cover)'], ...Object.keys(PUMP_COVER_COLORS).map(c => [c, c + ' cover']), ['User', 'User Add']];      // the same as Add Pump on the Build Tab (2026-11-30); User Add's color is set in its Add Pump box
 const pumpsUpTo = n => Array.from({ length: PUMPS_MAX - n + 1 }, (_, i) => String(n + i));      // pump n shows when there are n or more
 // the Pump Type, first for each pump (OakBarn Brewery's picture, 2026-11-30): Skynet runs the top row from a Port; the Manual ones are
 // switched by hand (a Manual Pump Widget, no Port). Laid out as his picture, in the six even columns of every Tick Box page: the Manual
@@ -762,7 +755,6 @@ const pumpsUpTo = n => Array.from({ length: PUMPS_MAX - n + 1 }, (_, i) => Strin
 export const PUMP_TYPES = [['onoff', 'Brew Pump\nOn/Off\nSkynet'], ['pwm', 'Proportional Pump\n(PWM)\nSkynet'], ['analog', 'Proportional Pump\n(0-10v)\nSkynet'],
   ['sump', 'Sump Pump\nOn/Off\nSkynet'], ['manual', 'Brew Pump\nOn/Off\nManual'], ['sumpManual', 'Sump Pump\nOn/Off\nManual']];
 export const PUMP_TYPE_SLOTS = [['onoff', 'pwm', 'analog', 'sump', null, null], ['manual', null, null, 'sumpManual', null, null]];
-export const PUMP_TYPE_WORDS = k => (PUMP_TYPES.find(([x]) => x === k)?.[1] || '').replace(/\n/g, ' ');
 export const isSumpType = k => k === 'sump' || k === 'sumpManual';
 export const isManualType = k => k === 'manual' || k === 'sumpManual';
 // the pictures after the Pump Type (OakBarn Brewery, 2026-11-30: "this format to pick ... after the selection of Brew Pump On/Off. Do it

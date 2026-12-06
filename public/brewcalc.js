@@ -92,8 +92,6 @@ export function hopStands(rc = null, _d = {}, bp = null) {
 }
 // a stand the chill stops at: both its temperature and its time answered
 export const standReady = s => !!s && s.tempC !== null && s.min !== null;
-// the stand a temperature is nearest to (stands with no temperature are left out)
-export const nearestStand = (tempC, stands) => { const st = stands.filter(s => s.tempC !== null); return st.length ? st.reduce((a, s) => Math.abs(s.tempC - tempC) < Math.abs(a.tempC - tempC) ? s : a, st[0]).key : standByTemp(tempC); };
 // the stand a whirlpool temperature fits (an imported whirlpool hop with its own temperature goes there, 2026-11-19):
 // High at 170 °F (76.7 °C) and above, Middle from 140 °F (60 °C), Low below that
 export const standByTemp = tempC => tempC >= (170 - 32) / 1.8 ? 'High' : tempC >= (140 - 32) / 1.8 ? 'Middle' : 'Low';

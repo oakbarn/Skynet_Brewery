@@ -3,13 +3,13 @@
 // their IPs, and every setting the pipe had; a new pipe drawn on to a pipe takes its size, IP Type and color.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { splitAt, fitOnPipe, cutPieces, takeNeighbour, PIECE_OWN } from '../public/pipefit.js';
+import { splitAt, fitOnPipe, cutPieces, takeNeighbour } from '../public/pipefit.js';
 
 const PIPE = () => ({ id: 'p1', _key: 'k1', kind: 'pipe', workspace: 'Brew House', name: 'Pipe_1', label: 'pipe_1', labelVisible: true, straight: true,
   from: 'ipA', to: 'ipB', points: [[0, 110], [400, 110]], size: '1.5', sizeUnits: 'in', color: '#123456', flowColor: 'Mash',
   ipTypeFrom: 'TC1.5', ipTypeTo: 'TC1.5', locked: false, layer: 7, newLook: { labelFore: '#fff' } });
 let n = 0; const newId = () => 'new' + (++n);
-const kept = (p, q) => { for (const k of Object.keys(p)) if (!PIECE_OWN.includes(k)) assert.deepEqual(q[k], p[k], `${k} is kept`); };
+const kept = (p, q) => { for (const k of Object.keys(p)) if (!['id', '_key', 'name', 'label', 'labelVisible', 'points', 'from', 'to'].includes(k)) assert.deepEqual(q[k], p[k], `${k} is kept`); };
 function check(plan, what, joints = []) {
   assert.equal(plan.ok, true, what);
   const p = PIPE(), was = JSON.parse(JSON.stringify(p));

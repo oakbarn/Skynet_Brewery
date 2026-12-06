@@ -388,11 +388,6 @@ export function chainLinks(c) {
 export const allLinks = chains => chains.flatMap(chainLinks);
 // Links (from the AI's answer, or the picture) made into chains: a link that starts where a chain ends carries that chain on
 const sameItem = (a, b) => (a.kind === 'pump' || a.kind === 'valve') ? a.kind === b.kind && a.id === b.id : endKey(a) === endKey(b);
-export function chainsFromLinks(links) {
-  const chains = [];
-  for (const l of links) addLink(chains, l);
-  return chains;
-}
 // Hose or Pipe: the guess is Pipe, unless one end is a QD (then Hose) (Fritz, 2026-11-07)
 export const guessBy = (a, b) => a?.kind === 'qd' || b?.kind === 'qd' ? 'hose' : 'pipe';
 // One more link: it carries on the chain that ends where it starts, or starts a new chain; chains that now meet are joined

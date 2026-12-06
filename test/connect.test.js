@@ -1,6 +1,6 @@
 // Connect your brewery (Rule 15.4, Fritz 2026-11-07): the parts, the guesses, the chains and reading an AI's answer
 import assert from 'node:assert/strict';
-import { findParts, guessChains, guessFermenters, chainLinks, chainsFromLinks, addLink, looseItems, endText, readAiAnswer, aiQuestion, connectReport, guessBy } from '../public/importer/connect.js';
+import { findParts, guessChains, guessFermenters, chainLinks, addLink, looseItems, endText, readAiAnswer, aiQuestion, connectReport, guessBy } from '../public/importer/connect.js';
 import { readClues } from '../lib/importer.js';
 
 const el = (name, label, type = 'digitalOut', extra = {}) => ({ name, label, type, workspace: 'Main', x: 0, y: 0, w: 100, h: 60, bru: { name: label }, ...extra });
@@ -60,12 +60,6 @@ addLink(two, { from: { kind: 'pump', id: 'MP_45_DO_M_HLT_Pump', side: 'out' }, t
 assert.equal(two.length, 1, 'a link from the end of a chain carries it on');
 assert.equal(chainLinks(two[0])[2].from.side, 'out');
 assert.equal(guessBy({ kind: 'qd' }, { kind: 'valve' }), 'hose', 'a QD end is a Hose');
-// links that meet are joined into one chain, in any order
-const joined = chainsFromLinks([
-  { from: { kind: 'valve', id: 'MP_35_DO_M_V1' }, to: { kind: 'pump', id: 'MP_46_DO_M_Mash_Pump', side: 'in' } },
-  { from: { kind: 'vessel', key: 'MLT', at: 'cBottomOutlet' }, to: { kind: 'valve', id: 'MP_35_DO_M_V1' } },
-]);
-assert.equal(joined.length, 1); assert.equal(say(joined[0]), 'Mash Tun Center Bottom Outlet > M_V1 > M_Mash Pump In');
 
 // Ask an AI: the question lists the exact names; the answer is read back with plain matching, never guessed
 const q = aiQuestion(parts);
@@ -78,7 +72,6 @@ assert.equal(a.links.length, 3);
 assert.deepEqual(a.links.map(l => l.by), ['pipe', 'hose', 'pipe']);
 assert.ok(a.links.every(l => l.source === 'ai'));
 assert.deepEqual(a.unread, ['From The Big Tank To M_V1 by Pipe'], 'a line it cannot read is listed');
-assert.equal(say(chainsFromLinks(a.links)[0]), 'HLT Center Bottom Outlet > M_V1 > M_HLT Pump In > Tap Water');
 
 // what goes in the Schema file
 const rep = connectReport({ parts, chains, fermenters: [fv] });

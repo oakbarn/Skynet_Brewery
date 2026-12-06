@@ -2,7 +2,7 @@
 // fixed conversion numbers a Process can use, never changed, named skn_const_ + a short code (skn_const_L_p_Gal) with a plain Label.
 import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
-import { SKYNET_CONSTANTS, SKYNET_CONSTANT_WORDS, skynetConstant, isSkynetConstantName, constantLabel, showConstant } from '../public/skconst.js';
+import { SKYNET_CONSTANTS, SKYNET_CONSTANT_WORDS, skynetConstant, isSkynetConstantName, showConstant } from '../public/skconst.js';
 import { Store } from '../lib/store.js'; import { Engine } from '../lib/engine.js';
 import { elementNameError } from '../public/names.js';
 import { suggest } from '../public/autofill.js';
@@ -10,7 +10,6 @@ import { classify, CLASSES, notepadPlusPlus } from '../public/colorize.js';
 
 const near = (a, b, msg) => assert.ok(Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(b)), `${msg}: ${a} vs ${b}`);
 near(skynetConstant('skn_const_L_p_Gal'), 3.785411784, 'L in a US gallon');
-assert.equal(constantLabel('skn_const_L_p_Gal'), 'Liters per Gallon', 'its Label');
 near(skynetConstant('SKN_CONST_L_P_GAL'), 3.785411784, 'any case');
 near(skynetConstant('skn_const_Lb_p_Kg'), 2.20462262, 'lb in a kg');
 near(skynetConstant('skn_const_Kg_p_Lb'), 0.45359237, 'kg in a lb');

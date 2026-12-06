@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { suggestName, uniqueName, hydroPort, oneWirePort, parseLabel, upgradeCode, TYPE_CODES, TYPE_NAMES, defaultInterfaceId, cleanInterfaceId, defaultTabId, cleanTabId, lockedIdError, assignIds, checkIds, defaultCode, typeCodes, portClash, busCheck, freePins, pinTag, pinLabel, rtdPinError, RTD_CS_PINS, ethernetPinError } from '../public/naming.js';
+import { suggestName, uniqueName, oneWirePort, parseLabel, upgradeCode, TYPE_CODES, TYPE_NAMES, defaultInterfaceId, cleanInterfaceId, defaultTabId, cleanTabId, lockedIdError, assignIds, checkIds, defaultCode, typeCodes, portClash, busCheck, freePins, pinTag, pinLabel, rtdPinError, RTD_CS_PINS, ethernetPinError } from '../public/naming.js';
 import { tokenize } from '../lib/engine.js';
 import { temperatureFrom } from '../lib/sensors.js';
 import { Store } from '../lib/store.js';
@@ -73,8 +73,6 @@ assert.equal(assignIds(c), false, 'nothing changes the second time');
 assert.throws(() => checkIds([{ name: 'A', id: 'MB' }, { name: 'B', id: 'mb' }], 'interface'), /used twice/);
 assert.deepEqual(checkIds([{ name: 'Sparge' }, { name: 'S', id: 'sp' }], 'tab').map(w => w.id), ['SA', 'SP'], 'a typed ID wins, the missing one is given');
 
-assert.equal(hydroPort(1), '200', 'the first hydrometer is virtual port 200, as in BruControl');
-assert.equal(hydroPort(3), '202');
 // 1-Wire Index (Rule 6.37): circuit + probe number, BM1w1_2
 assert.equal(oneWirePort(1), '1w1_1', 'probe 1 on circuit 1');
 assert.equal(oneWirePort(2, 3), '1w3_2', 'probe 2 on circuit 3');
