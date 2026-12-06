@@ -291,6 +291,7 @@
   { "id": 288, "file": "Other_Equipment/Burner_Ignition_Off.svg" },
   { "id": 289, "file": "Other_Equipment/Burner_Ignition_On.svg" },
   { "id": 290, "file": "Other_Equipment/Burner_Pilot_Off.svg" },
-  { "id": 291, "file": "Other_Equipment/Burner_Pilot_On.svg" }
+  { "id": 291, "file": "Other_Equipment/Burner_Pilot_On.svg" },
+  { "id": 292, "file": "Other_Equipment/Skynet_TC15_Steam_Slayer.svg" }
  ]
 }

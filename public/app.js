@@ -2108,7 +2108,7 @@ const isFitting = g => g && g.kind === 'ip' && g.fitting && g.fitting !== 'point
 // settings but where they are (.x .y) and how big (.width .height), plus Autosize to pipe: on (the default) a fitting takes
 // the size of the pipes joined to its IPs, and Width and Height are greyed out until it is switched off. Turning and flipping
 // stay on the Edit layout bar's turn buttons. Pipe fittings have no Clone. A Manual Valve is not one: it is its own Widget.
-const PLAIN_FIT_KINDS = ['tee', 'elbow90', 'elbow45', 'u', 'reducer', 'cap', 'check', 'sightGlass'];      // a check valve too: always one way, its orientation shows which (Fritz, 2026-10-28)
+const PLAIN_FIT_KINDS = ['tee', 'elbow90', 'elbow45', 'u', 'reducer', 'cap', 'check', 'sightGlass', 'steamSlayer'];      // a check valve too: always one way, its orientation shows which (Fritz, 2026-10-28)
 const plainFittings = fs => (fs || []).some(f => f.kind !== 'none') && (fs || []).every(f => f.kind === 'none' || (PLAIN_FIT_KINDS.includes(f.kind) && !f.thermowell));
 const isPlainUnit = g => isUnit(g) && plainFittings(g.fittings);
 const isIpFit = g => isFitting(g) && g.fitting !== 'manualValve';
@@ -2358,7 +2358,7 @@ function sizeFitting(g) {
 }
 // Skynet gives every pipe, hose, fitting and IP widget a fixed name (Fritz: Pipe_1, Pipe_2, Elbow_1 ...). It is shown in
 // its settings and in the IP lists but cannot be typed over; the Label stays free text. Vessels keep the names users give them.
-const NAME_PREFIX = { text: 'w_Text', point: 'IP', pipe: 'Straight', tee: 'Tee', elbow90: 'Elbow', elbow45: 'Elbow45', cross: 'Cross', manualValve: 'ManualValve', primingTee: 'PrimingTee', coupling: 'Coupling', qd: 'QD', cap: 'Cap' };
+const NAME_PREFIX = { text: 'w_Text', point: 'IP', pipe: 'Straight', tee: 'Tee', elbow90: 'Elbow', elbow45: 'Elbow45', cross: 'Cross', manualValve: 'ManualValve', primingTee: 'PrimingTee', steamSlayer: 'SteamSlayer', coupling: 'Coupling', qd: 'QD', cap: 'Cap' };
 const autoPrefix = g => g.kind === 'pipe' ? (g.hose ? 'Hose' : 'Pipe') : g.kind === 'ip' && !g.port ? NAME_PREFIX[g.fitting || 'point'] || 'IP' : g.kind === 'text' ? 'w_Text' : null;
 // Every Widget has a Name and a Label, and the Label is never blank (OakBarn Brewery, 2026-11-15: "All Widgets get a name and label",
 // Rule 3.14). Pipes, hoses and pipe fittings keep their own Names (Pipe_1, Hose_1, Tee_1, Elbow_1); a blank Label starts as the Name in
@@ -7977,13 +7977,17 @@ async function buildBrewery(a, how) {
     w.workspace = tab;
     if (pr) { const k = tempKinds().find(([x]) => x === tempKey(pr)); if (k) w.probeType = k[1]; }
     const bad = potProblems(w); if (bad.length) { toast(`${w.label}: ${bad.join(' ')}`, true, 9000); continue; }
-    const was = new Set(draft.graphics.map(x => x.id));
+    // the Sparge Return's probe and the Motorized valves on the Sparge Return and Steam Slayer go in their chains on the vessel (2026-12-06)
+    w._devs = Object.fromEntries(['spargeProbe', 'spargeValve', 'steamValve'].filter(k => devs[`${tg}_${k}`]).map(k => [k, devs[`${tg}_${k}`]]));
+    const was = new Set(draft.graphics.map(x => x.id)), wasEl = new Set(draft.elements);
     if (!potBuild(t, w, true)) continue;
+    for (const k of w._placed || []) placed.add(`${tg}_${k}`);
     const g = sel?.kind === 'gfx' && draft.graphics.find(x => x.id === sel.id); if (!g) continue;
     { const dx = left - (+g.x || 0), parts = new Set(bundleParts(g));
       g.x = (+g.x || 0) + dx; shiftVesselParts(g, dx, 0); left += (+g.w || 200) + 120;      // its IPs and fittings go with it
       // and the Manual Valves built on its Outlet and Tangential Inlet (joined to its IPs, not part of it): they stayed where it was built
       for (const x of draft.graphics) if (!was.has(x.id) && x !== g && !parts.has(x) && x.kind === 'ip' && !isQd(x)) x.x = (+x.x || 0) + dx;
+      for (const e of draft.elements) if (!wasEl.has(e)) e.x = (+e.x || 0) + dx;      // the Devices in its chains (a Sparge Return probe, a Motorized valve)
       for (const x of draft.graphics) if (isQd(x)) qdOnto(x); }
     made.push(g.label || g.name); under[tg] = { x: +g.x || 0, y: (+g.y || 0) + (+g.h || 300) + 30, n: 0, w: +g.w || 200 };
     const want = Object.entries(g.vbWant || {}).filter(([k, kind]) => POT_PORT_KINDS.includes(kind) && devs[`${tg}_${BUILD_SPOT_DEV[k]}`]);
@@ -8141,7 +8145,7 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
     // (OakBarn Brewery, 2026-12-06, his Gas Burner Valve picture: "label Defaults to Vessel Label + Gas Valve. Additional Voice Command Vessel
     // Label + Burner")
     { const own = ownerLabel(a, x.t), word = x.k === 'spargeProbe' ? 'Sparge Return Temperature' : x.kind === 'probe' ? 'Temperature' : x.k === 'element2' ? 'Heater 2' : x.kind === 'element' ? 'Heater'
-        : x.k === 'burner' ? 'Gas Valve' : x.k === 'igniter' ? 'Igniter' : '';
+        : x.k === 'burner' ? 'Gas Valve' : x.k === 'igniter' ? 'Igniter' : x.k === 'spargeValve' ? 'Sparge Return Valve' : x.k === 'steamValve' ? 'Steam Slayer Valve' : '';
       if (own && word) e._ivBox = { label: `${own} ${word}` };      // the Label box starts on it
       if (own && x.k === 'burner') e.burnerVoice = `${own} Burner`; }
   }
@@ -9759,10 +9763,10 @@ function potBuild(t, w, quiet = false) {      // quiet: the Setup Interview's Bu
       const end = vbChainBuild(g, k, ['valve'], [{ mv: POT_MV[w[q]] }]);      // face on, right on its IP; an elbow faces down
       (g.vbChains ||= {})[k] = ['valve']; qd(end); conn(end, /Elbow/.test(w[q]));
     }
-    if (openings.sparge && w.spargeShut === 'mball') { vbChainBuild(g, 'sparge', ['valve'], [{ mv: POT_MV_SIDE }]); (g.vbChains ||= {}).sparge = ['valve']; (g.vbSparge ||= {}).sparge = 'arm'; }
-    // Elbow with Manual Ball Valve: the Elbow on the IP, the valve under it (OakBarn Brewery, 2026-12-03: "Elbow with Manual Ball Valve get the correct picture")
-    if (openings.sparge && w.spargeShut === 'elbowMball') { potElbowValve(g, 'sparge', POT_MV_SIDE); (g.vbChains ||= {}).sparge = ['elbow', 'valve']; (g.vbSparge ||= {}).sparge = 'arm'; }
-    if (openings.sparge && w.spargeShut === 'none' && w.spargeTee === 'none') { (g.vbChains ||= {}).sparge = []; (g.vbSparge ||= {}).sparge = 'arm'; }
+    // the Sparge Return and the Steam Slayer as the Setup Interview's Built picture shows them (OakBarn Brewery, 2026-12-06: "They should
+    // be built on the Build Tab like the Built in the interview")
+    if (openings.sparge) potSpargeBuild(g, w);
+    if (w.steam && w.steam !== 'none') potSteamBuild(g, w);
     if (w.sight !== 'none') potSightGlass(g, w);
     for (const k of Object.keys(w.extraCaps || {})) if (w.extras?.[k]) potEndCap(g, 'x' + k);      // an Additional IP closed with an End Cap
     sel = { kind: 'gfx', id: g.id };
@@ -9775,6 +9779,48 @@ function potBuild(t, w, quiet = false) {      // quiet: the Setup Interview's Bu
     toast(err.message, true, 9000);
     return false;
   }
+}
+// a Device saved on the Setup Interview's list (w._devs, from its Build all) put in a chain on the vessel: the Sparge Return's Temperature
+// Probe or a Motorized Ball Valve. On the Build Tab, as saved on the list; w._placed says which, so Build all does not place it again
+function potChainDev(g, w, k, more = {}) {
+  const dv = w._devs?.[k]; if (!dv) return null;
+  const e = { ...clone(dv), ...more, workspace: g.workspace }; useTabProfile(e); Object.assign(e, more); keepOnBuild(e); draft.elements.push(e);
+  (w._placed ||= []).push(k); return e;
+}
+// a Motorized Ball Valve from the list, its picture for the run it is in (level or up and down)
+const potMbv = (g, w, k, level) => potChainDev(g, w, k, level ? { orientation: 'h', imageOff: SPARGE_MOTOR_SIDE.h, w: 150, h: 75 } : { orientation: 'v', imageOff: SPARGE_MOTOR_SIDE.v, w: 75, h: 150 });
+// the Sparge Return (OakBarn Brewery, 2026-12-06, his picture "What a Sparge Return should look like on the Build Tab with an Elbow, Manual
+// valve and Instrument Tee"): from its IP, the Inlet Shutoff (an Elbow turned down, the valve under it; or the valve out the side), then the
+// Tee with its Temperature Probe, its branch straight out from the run. Its end is left open for a hose or pipe.
+function potSpargeBuild(g, w) {
+  (g.vbSparge ||= {}).sparge = 'arm';
+  const shut = w.spargeShut || 'none', elbow = /^elbow/.test(shut), out = vbDirOf(g, 'sparge')[0] || 1, pieces = [], how = [];
+  const put = (p, o = {}) => { pieces.push(p); how.push(o); };
+  if (elbow) put('elbow');
+  if (shut !== 'none') { const motor = /motor/i.test(shut), e = motor ? potMbv(g, w, 'spargeValve', !elbow) : null;
+    if (e) put('valve', { dev: e.name }); else if (!motor) put('valve', { mv: POT_MV_SIDE }); }      // a Motorized one with no Device on the list: none
+  if (w.spargeTee && w.spargeTee !== 'none') {
+    const kind = w.spargeTee === 'long' ? 'Long_Branch' : 'Instrument_Branch', t = PROBE_TEES[kind], rot = elbow ? (out > 0 ? 270 : 90) : 0;
+    const pr = potChainDev(g, w, 'spargeProbe', { subtype: 'probeTee', probeTee: kind, backpath: t.img, background: 1, rot, w: rot ? t.size[1] : t.size[0], h: rot ? t.size[0] : t.size[1] });
+    if (pr) { delete pr.thermowell; if (!rot) delete pr.rot; put('valve', { dev: pr.name }); }
+    else put(w.spargeTee === 'long' ? 'tee' : 'instrumentTee', { rots: [elbow ? (out > 0 ? 270 : 90) : 0] });      // no probe on the list: the Tee, for one
+  }
+  if (pieces.length) vbChainBuild(g, 'sparge', pieces, how);
+  (g.vbChains ||= {}).sparge = pieces;
+}
+// the Steam Slayer (OakBarn Brewery, 2026-12-04, his Steam Slayer picture): on a 2.0 TC IP a Reducer first; then the Steam Slayer itself, its
+// drain down, or an Elbow turned down with its Manual or Motorized Ball Valve under it; a Reducer only, or None (the IP left open)
+function potSteamBuild(g, w) {
+  if (!vbIpOf(g, 'steamSlayer')) return;
+  const rd = steamRd(w), fit = w.steamFit || (rd ? 'rSlayer' : 'slayer'), out = vbDirOf(g, 'steamSlayer')[0] || 1, pieces = [], how = [];
+  if (fit === 'none') return;
+  const put = (p, o = {}) => { pieces.push(p); how.push(o); };
+  if (rd || fit === 'reducer') put('reducer', { rots: [out > 0 ? 0 : 180] });      // its big end on the IP
+  if (/^r?[sS]layer$/.test(fit)) put('steamSlayer', { rots: [0], flipH: out < 0 });
+  else if (/[eE]lbow/.test(fit)) { put('elbow'); const motor = /Motor$/.test(fit), e = motor ? potMbv(g, w, 'steamValve', false) : null;
+    if (e) put('valve', { dev: e.name }); else if (!motor) put('valve', { mv: POT_MV_SIDE }); }
+  if (pieces.length) vbChainBuild(g, 'steamSlayer', pieces, how);
+  (g.vbChains ||= {}).steamSlayer = pieces;
 }
 // the Sight Glass bundled on (Rule 5.32): a TC 1.5 Sight Glass standing up between the Sight Gauge Top and Bottom IPs, on the vessel (it
 // moves with it). Its Length is the real one, the Height less 1 in at each end; it is drawn from IP to IP.
@@ -10089,12 +10135,13 @@ async function potFirstLook(w) {
   }
   try { localStorage.setItem(POT_LOOK_KEY, '1'); } catch { /* no browser storage: it shows again next time */ }
 }
-// what the Stainless Pot's answers asked for that is bundled on in the next update (its IP is there already)
+// what the Stainless Pot's answers asked for that is not on the Build Tab yet: a Motorized Ball Valve on the Sparge Return or the Steam
+// Slayer made outside the Setup Interview (its Device, with its Port, is added by hand: Add Device > Motorized Ball Valve)
 function potLater(g) {
   const w = g.pot?.answers; if (!w) return [];
-  const word = (list, k) => list.find(([x]) => x === k)?.[1] || k, out = [];
-  if (w.sparge !== 'none' && w.spargeTee !== 'none') out.push(`Sparge Return: the ${word(POT_SPARGE_TEE, w.spargeTee)} with its Temperature Probe comes in the next update`);
-  if (w.steam !== 'none') out.push(`Steam Slayer${w.steamReducer === 'reducer' ? ' and its 2 in to 1.5 in Reducer' : ''}: its drawing comes in the next update`);
+  const out = [], has = k => (g.vbChains?.[k] || []).includes('valve');
+  if (w.sparge && w.sparge !== 'none' && /motor/i.test(w.spargeShut || '') && !has('sparge')) out.push('Sparge Return: add its Motorized Ball Valve (Add Device) and join it on');
+  if (w.steam && w.steam !== 'none' && /Motor$/.test(w.steamFit || '') && !has('steamSlayer')) out.push('Steam Slayer: add its Motorized Ball Valve (Add Device) and join it on');
   return out;
 }
 // 🔌 Interface, Ports and Names (OakBarn Brewery, 2026-11-27: "on the Builder Tab it might need a second tab to popup about the interface
@@ -10145,7 +10192,7 @@ function potPortsMake(g, o, want) {
   toast(`Made: ${made.map(e => e.name).join(', ')}`, false, 8000);
 }
 // the answers kept on the vessel (the Vessel Builder panel shows what is still to do from them)
-const potKeep = w => Object.fromEntries(Object.entries(w).filter(([k]) => !/^x[ptc]\d$/.test(k) && k !== 'userIps'));
+const potKeep = w => Object.fromEntries(Object.entries(w).filter(([k]) => !/^x[ptc]\d$/.test(k) && k !== 'userIps' && k[0] !== '_'));
 // the readouts of its Heating Element and Probe sit on the vessel, like the Three Vessel sample's HLT
 const VB_LOOK = { element: { w: 170, h: 60, look: 'dark', onText: 'HEAT', offText: 'idle' }, probe: { w: 170, h: 74, look: 'lcd' } };
 // Integrated Instances (OakBarn Brewery, 2026-11-09: "It is not a Clone but an Instance ... An Integrated Device Inherits its Properties
@@ -10299,21 +10346,24 @@ function vbPipe(ws, from, to, a, b, size) {
   stampIpType(p); giveName(p, draft.graphics); draft.graphics.push(p); return p;
 }
 // a TC Pipe Fittings Widget with one end at `at`, its other end going on along D (an Elbow: turning to `turn`)
-function vbPlaceFit(kind, ws, at, D, turn, join) {
+// how: { rots: the turns to try, flipH } (a Tee's branch out the side it is drawn on the Setup Interview's Built picture, a Steam Slayer
+// on the left side of a vessel flipped)
+function vbPlaceFit(kind, ws, at, D, turn, join, how = {}) {
   const t = tplOf('fitting', VB_PIECE_TPL[kind]); if (!t) throw new Error(`There is no ${VB_PIECE_TPL[kind]} Template`);
-  const u = placeTabFitting(t, ws, tcName(t, draft.graphics), null); u.labelVisible = false; placeUnitParts(u);
+  const u = placeTabFitting(t, ws, tcName(t, draft.graphics), null); u.labelVisible = false; if (how.flipH) u.flipH = true; placeUnitParts(u);
+  const noBend = !fitOf(u)?.bend; if (noBend) fitOf(u).bend = '0.5,0.5';      // a Reducer: its two ends are in line, through its middle (only while it is placed)
   let hit = null;
-  for (const r of t.upright ? [0] : [0, 90, 180, 270]) {
+  for (const r of how.rots || (t.upright ? [0] : [0, 90, 180, 270])) {
     if (r) u.rot = r; else delete u.rot;
     const arms = tcArms(u)?.arms || [], inA = arms.find(q => vbDot(q.v, D) < -0.9); if (!inA) continue;
-    const outA = arms.find(q => q !== inA && vbDot(q.v, kind === 'elbow' ? turn : D) > 0.9);
+    const outA = arms.find(q => q !== inA && vbDot(q.v, kind === 'elbow' || kind === 'steamSlayer' ? turn : D) > 0.9);      // a Steam Slayer turns down to its drain
     if (outA) { hit = [inA.id, outA.id]; break; }
   }
-  if (!hit) { draft.graphics = draft.graphics.filter(x => x !== u && x.attachTo !== u.id); throw new Error(`The ${vbPieceWord(kind)} can not go that way. Put an Elbow before it.`); }
+  if (!hit) { draft.graphics = draft.graphics.filter(x => x !== u && x.attachTo !== u.id); throw new Error(`The ${vbPieceWord(kind) || kind} can not go that way. Put an Elbow before it.`); }
   const align = () => { const c0 = tcArms(u).arms.find(q => q.id === hit[0]).c; u.x = +((u.x || 0) + at[0] - c0[0]).toFixed(2); u.y = +((u.y || 0) + at[1] - c0[1]).toFixed(2); placeUnitParts(u); };
   align(); join(hit[0], at);                     // its pipe from the piece before, then it takes that pipe's size (Rule 5.36) and its end goes back on the pipe
   if (autoSized(u)) { autoSizeUnit(u); align(); }
-  const arms = tcArms(u).arms;
+  const arms = tcArms(u).arms; if (noBend) delete u.fit.bend;
   return { u, inA: arms.find(q => q.id === hit[0]), outA: arms.find(q => q.id === hit[1]) };
 }
 // a valve: a Manual Valve Widget (its two ends, Rule 5.24) or a Motorized valve Device (its IN and OUT IPs). Its first end goes on `at`;
@@ -10351,7 +10401,7 @@ function vbChainBuild(g, k, pieces, valves) {
     const from = prevId, fromC = prevC, join = face ? id => directJoin(from, id, ws) : (id, c) => vbPipe(ws, from, id, fromC, c, size);
     if (p === 'valve') { const r = vbPlaceValve({ ...valves[i], size }, ws, at, D, join); prevId = r.outId; prevC = r.outC; return; }
     const turn = D[1] ? [fx < 0.45 ? -1 : 1, 0] : [0, 1];      // a level run turns down; a downward one turns away from the middle (from the middle: Right)
-    const r = vbPlaceFit(p, ws, at, D, turn, join);
+    const r = vbPlaceFit(p, ws, at, D, turn, join, valves[i] || {});
     prevId = r.outA.id; prevC = r.outA.c; D = r.outA.v.map(Math.round);
   });
   return prevId;      // the IP at the end of the run
@@ -10369,13 +10419,21 @@ async function vbChainDlg(g, k, opening) {
     const r = await dialog(`${g.label || g.name}: the ${VB_OPENING_WORD[opening]} on the ${g.ports?.[k]?.label || vpName(k)}`, w => {
       const on = n => [0, 1, 2].slice(0, n).every(i => w['p' + i] && w['p' + i] !== 'none');
       return [['_cn', `Up to 3 pieces, from the vessel out. None ends it. An Elbow turns the run; the Priming Tee always points up, so it goes only in a level run.${opening === 'sparge' ? ' The Sparge Arm is drawn inside the vessel, opposite its IP.' : ''}`, 'note'],
-        ...(opening === 'sparge' ? [['sKind', 'Sparge Arm or Steam Slayer', 'sel', [['arm', 'Sparge Arm'], ['slayer', 'Steam Slayer (its drawing comes next: nothing is made yet)']], true]] : []),
+        ...(opening === 'sparge' ? [['sKind', 'Sparge Arm or Steam Slayer', 'sel', [['arm', 'Sparge Arm'], ['slayer', 'Steam Slayer']], true]] : []),
         ...[0, 1, 2].flatMap(i => on(i) ? [['p' + i, `Piece ${i + 1}`, 'sel', list, true], ...(w['p' + i] === 'valve' ? [['v' + i, `Piece ${i + 1}: which Valve`, 'sel', valveChoices]] : [])]
           : [['_p' + i, `Piece ${i + 1}`, 'ro', 'None (the piece before it is None)']])];
     }, o, false, ['vessel-device-builder']);
     if (r !== 'ok') return;
     readFields(o, $('#dlgBody'));
-    if (opening === 'sparge' && o.sKind === 'slayer') return toast('The Steam Slayer comes in the next update of the Vessel Device Builder.', true, 7000);
+    // a Steam Slayer on the IP, its drain down (2026-12-06: the same Steam Slayer the Setup Interview builds)
+    if (opening === 'sparge' && o.sKind === 'slayer') {
+      const keep = { graphics: clone(draft.graphics), elements: clone(draft.elements) };
+      try { const gg = draft.graphics.find(x => x.id === g.id); vbChainBuild(gg, k, ['steamSlayer'], [{ rots: [0], flipH: vbDirOf(gg, k)[0] < 0 }]);
+        (gg.vbChains ||= {})[k] = ['steamSlayer']; if (gg.vbSparge) delete gg.vbSparge[k];
+        wsName = gg.workspace; sel = { kind: 'gfx', id: gg.id }; renderTabs(); renderWs(); renderVbPanel(); toast('Steam Slayer on it. Save layout keeps it.'); }
+      catch (err) { Object.assign(draft, keep); renderWs(); renderVbPanel(); toast(err.message, true, 9000); }
+      return;
+    }
     const pieces = vbChainClean([o.p0, o.p1, o.p2]), bad = vbChainProblems(pieces, start, opening);
     if (bad.length) { toast(bad.join(' '), true, 9000); continue; }
     // the valves: a new Motorized Ball Valve runs the usual Add dialog first

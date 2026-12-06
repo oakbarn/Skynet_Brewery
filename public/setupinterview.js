@@ -1108,7 +1108,8 @@ export const GAS_VALVE_POWER = [['12vdc', '12V DC'], ['24vdc', '24V DC'], ['24va
 export const PLUG_HEATS = ['electricstove', 'hotplate'], GAS_HEATS = ['gasstove', 'turkeyfryer'];
 export const PORT_DEVS = { pump: ['pump', 'Pump'], element: ['element', 'Heating Element'], element2: ['element', 'Additional Heating Element'], probe: ['probe', 'Temperature Probe'],
   burner: ['valve', 'Gas Burner Valve'], igniter: ['relay', 'Igniter'], chamber: ['relay', 'Fermentation Chamber Cooling'], peltier: ['relay', 'Peltier'], peltierHeat: ['relay', 'Peltier Heat'],
-  glycol: ['valve', 'Glycol Valve'], spargeProbe: ['probe', 'Sparge Return Temperature Probe'] };
+  glycol: ['valve', 'Glycol Valve'], spargeProbe: ['probe', 'Sparge Return Temperature Probe'],
+  spargeValve: ['valve', 'Sparge Return Motorized Ball Valve'], steamValve: ['valve', 'Steam Slayer Motorized Ball Valve'] };
 // whose Devices: the one vessel, Vessels 1 to 6, Fermentors 1 to 9
 export const PORT_TARGETS = ['vessel', ...VESSEL_NUMS.map(n => `v${n}`), ...PUMP_NUMS.map(n => `p${n}`), ...Array.from({ length: FERMENTORS_MAX }, (_, i) => `f${i + 1}`)];
 export const targetWords = t => t === 'vessel' ? 'Your vessel' : t[0] === 'f' ? `Fermentor ${t.slice(1)}` : t[0] === 'p' ? `Pump ${t.slice(1)}` : `Vessel ${t.slice(1)}`;
@@ -1143,7 +1144,10 @@ export function portNeeds(a, t) {
   if (adds.includes('probe') || parts.probe) put('probe');
   // the Temperature Probe in the Sparge Return's Tee (OakBarn Brewery, 2026-12-06, his 4.12 picture: "Needed to be added to the Interface
   // portion to set port")
-  try { const w = interviewPot(a, t); if (w.sparge && w.sparge !== 'none' && w.spargeTee && w.spargeTee !== 'none') put('spargeProbe'); } catch { }
+  try { const w = interviewPot(a, t); if (w.sparge && w.sparge !== 'none' && w.spargeTee && w.spargeTee !== 'none') put('spargeProbe');
+    // a Motorized Ball Valve on the Sparge Return (11A) or the Steam Slayer (12A) needs its Port too (2026-12-06: built in its chain on the Build Tab)
+    if (w.sparge && w.sparge !== 'none' && /motor/i.test(w.spargeShut || '')) put('spargeValve');
+    if (w.steam && w.steam !== 'none' && /Motor$/.test(w.steamFit || '')) put('steamValve'); } catch { }
   return out;
 }
 // every Device on the list: { id (v1_element ...), t, k, kind, words, owner }

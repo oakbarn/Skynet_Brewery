@@ -80,8 +80,13 @@ The **Vessel Builder** panel is on the right. It has a line for each thing you s
 - **Which Valve:** a Motorized valve you already have (one not on a pipe yet), **➕ Add New Motorized Ball Valve** (the usual Add
   dialogs), or **➕ Add Manual Valve Widget**: Plain, Manual Ball Valve (side view) or Manual Butterfly Valve. A Manual Valve is
   turned to fit an up and down run, and you confirm it by hand (Confirmation Widget).
-- The **Sparge Arm** is drawn inside the vessel, from its opening toward the other side. The **Sparge Tee**, the **Steam Slayer** and the **Gas Burner** come in the next
-  update.
+- The **Sparge Arm** is drawn inside the vessel, from its opening toward the other side. The **Steam Slayer** choice puts a Steam Slayer
+  on the opening, its drain down. The **Gas Burner** comes in the next update.
+- **🔨 Build a Vessel** builds the **Sparge Return** and the **Steam Slayer** as the Setup Interview's Built picture shows them. The
+  Sparge Return: its Inlet Shutoff (an Elbow turned down with the valve under it, or the valve out the side), then the Instrument Tee or
+  Long Tee, its branch straight out. The Steam Slayer: on a 2.0 TC opening a 2 to 1.5 Reducer first, then the Steam Slayer (its drain
+  down), or an Elbow turned down with its valve under it, or the Reducer only. The end of each is left open for a hose or pipe. A Tee
+  with a Temperature Probe can take the plain Tee's place; a Motorized Ball Valve is listed in the panel to add.
 
 Double-click a part's picture on the vessel to open its own Properties (a faint one opens its picker). The vessel's Properties
 show a section for each Heating Element and the Thermowell / Probe (Help: Vessel Widget).

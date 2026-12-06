@@ -82,8 +82,14 @@ Le panneau **Vessel Builder** est à droite. Il a une ligne pour chaque chose qu
 - **Quelle vanne :** une vanne motorisée que vous avez déjà (une qui n'est pas encore sur un tuyau), **➕ Add New Motorized Ball Valve** (les cases
   d'ajout habituelles), ou **➕ Add Manual Valve Widget** : Plain, Manual Ball Valve (vue de côté) ou Manual Butterfly Valve. Une Manual Valve est
   tournée pour aller sur un parcours vertical, et vous la confirmez à la main (Confirmation Widget).
-- Le **Sparge Arm** est dessiné dans la cuve, depuis son ouverture vers l'autre côté. Le **Sparge Tee**, le **Steam Slayer** et le **Gas Burner** arrivent dans la prochaine
-  mise à jour.
+- Le **Sparge Arm** est dessiné dans la cuve, depuis son ouverture vers l'autre côté. Le choix **Steam Slayer** met un Steam Slayer
+  sur l'ouverture, son drain vers le bas. Le **Gas Burner** arrive dans la prochaine mise à jour.
+- **🔨 Build a Vessel** construit le **Sparge Return** et le **Steam Slayer** comme les montre l'image Built du Setup Interview. Le
+  Sparge Return : son Inlet Shutoff (un coude tourné vers le bas avec la vanne dessous, ou la vanne sur le côté), puis l'Instrument Tee
+  ou le Long Tee, sa branche droit vers l'extérieur. Le Steam Slayer : sur une ouverture 2.0 TC, d'abord une réduction 2 à 1.5, puis le
+  Steam Slayer (son drain vers le bas), ou un coude tourné vers le bas avec sa vanne dessous, ou la réduction seule. Le bout de chacun
+  reste ouvert pour un tuyau ou un flexible. Un Tee avec une sonde de température peut prendre la place du Tee simple ; une vanne
+  Motorized Ball Valve est listée dans le panneau, à ajouter.
 
 Double-cliquez sur l'image d'une pièce sur la cuve pour ouvrir ses propres Properties (une image pâle ouvre son choix). Les Properties de la cuve
 montrent une section pour chaque résistance et pour le Thermowell / Probe (aide : Vessel Widget).

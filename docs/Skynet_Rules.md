@@ -7926,7 +7926,7 @@ result will be the same look and feel Skynet Panel or Importer"; thread "Build t
    **Valve** is picked from the Motorized valves not on a pipe yet, **➕ Add New Motorized Ball Valve** (the usual Add dialogs),
    or **➕ Add Manual Valve Widget** (Plain, Manual Ball Valve side view, or Manual Butterfly Valve; turned for an up and down
    run; a Confirmation Widget, Rule 1.28). Only valves get a hot spot. The **Sparge Arm** is drawn inside the vessel from its
-   IP toward the other side. *To come:* the **Steam Slayer** (its pieces, a 2" to 1.5" Reducer, then the Steam Slayer), the
+   IP toward the other side. The **Steam Slayer** choice puts the Steam Slayer on the IP, its drain down (2026-12-06). *To come:* the
    **Integrate** button that saves a **Vessel Device Template** for the Add Vessel list, the standard Templates, and the BruControl
    Import using the same interview (a prebuilt Template may be picked first).
 6. **Pick** (2026-11-09, Rule 5.31 changed): the Drain, Tangential, Sparge Arm / Steam Slayer, Thermowell / Probe and Heating
@@ -8192,8 +8192,19 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    experts. Consult a Licensed Electrician, Plumber or HVAC professional."
 7. **Bundled at once:** a Manual Valve on the Outlet and the Tangential Inlet (Ball or Butterfly, with an Elbow or not), a Manual Ball
    Valve on the Sparge Return, and the Sight Glass standing between the Sight Gauge IPs. A Motorized Valve, the Heaters, the Probe and the
-   Level or Float switches are picked or added beside it in the Vessel Builder panel, as in Rule 19.5. The Sparge Tee with its probe, the
-   Steam Slayer with its Reducer and the Gas Burner with its Igniter are listed there and come in the next update.
+   Level or Float switches are picked or added beside it in the Vessel Builder panel, as in Rule 19.5.
+   **The Sparge Return and the Steam Slayer are built on the Build Tab as the Setup Interview's Built picture shows them** (OakBarn
+   Brewery, 2026-12-06: "In the Build Tab the Steam Slayer and the Sparge Return are nothing like the Built earlier in the interview. They
+   should be built on the Build Tab like the Built in the interview"; his picture of a Sparge Return with an Elbow, Manual valve and
+   Instrument Tee): the **Sparge Return** from its IP: its Inlet Shutoff (an Elbow turned down with the valve under it, or the valve out
+   the side), then the Instrument Tee or Long Tee with its Temperature Probe in the branch, the branch straight out from the run (out from
+   the vessel after an Elbow, down in a level run); the **Steam Slayer** from its IP: on a 2.0 TC IP a 2 to 1.5 Reducer first, then the
+   **Steam Slayer** itself (a TC Pipe Fittings Widget, Skynet picture 292, its drain down; flipped on the left side), or an Elbow turned
+   down with its Manual or Motorized Ball Valve under it, or the Reducer only. Each chain's end is left open for a hose or pipe. From the
+   Setup Interview the Sparge Return's Temperature Probe and a **Motorized Ball Valve** on either (each on the Interface list, with its
+   Port; Labels "<vessel Label> Sparge Return Valve" and "<vessel Label> Steam Slayer Valve") go in their chain. Built outside the
+   interview, the Tee goes in with no probe (a Tee with a Temperature Probe can take its place, Rule 5.30) and a Motorized valve is
+   listed in the Vessel Builder panel to add.
 8. **🔌 Interface, Ports and Names** (OakBarn Brewery, 2026-11-27: "on the Builder Tab it might need a second tab to popup about the
    interface and Port then save"; "and Suggest Name"): right after 🔨 Build, a second pop-up asks the Interface and each part's Port
    (or 1-Wire Index) for the Temperature probe, Heaters and Level or Float switches; Save makes them all, built in, each with its
@@ -8215,6 +8226,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    (the green circle).
 
 ## Change log
+- 2026-12-06: Rules 19.13 and 19.5 (OakBarn Brewery: "In the Build Tab the Steam Slayer and the Sparge Return are nothing like the Built earlier in the interview. They should be built on the Build Tab like the Built in the interview", with his picture of a Sparge Return with an Elbow, Manual valve and Instrument Tee): the Sparge Return (Inlet Shutoff, then the Tee with its probe) and the Steam Slayer (Reducer, Steam Slayer or Elbow with its valve) are built on the Build Tab as the interview's Built picture shows them. New Steam Slayer TC Pipe Fittings Widget (template Steam_Slayer, Skynet picture 292, the interview's drawing). A Motorized Ball Valve on either is on the Setup Interview's Interface list. Help 166, 248.
 - 2026-12-06: Rules 6.18, 6.33 (OakBarn Brewery, his Gas Burner Valve and Igniter pictures: "label Defaults to Vessel Label + Gas Valve. Additional Voice Command Vessel Label + Burner ... Turn on Brew Kettle Burner would open the gas valve and ignitor if required"): a Gas Valve's Burner Voice Command (burnerVoice) is a Home Assistant switch: ON turns its Igniter (flameIgniter) on, then opens the gas; OFF closes both; both must be Read & Control; Unique like any Voice Command. Interview Labels: <vessel> Gas Valve, <vessel> Igniter; the build ties the Igniter to its Gas Valve. Help 248.
 - 2026-12-06: Rule 2.81 (OakBarn Brewery, his Interface pictures): the Sparge Return probe and a fermentor's probe start on the Default Probe Type (Vessel 1's), no Type of Temperature Probe pop-up; Type of Gas Valve is a drop down ("Change to DDLB"). Help 248.
 - 2026-12-06: Rule 2.6 (OakBarn Brewery, his Type of Temperature Probe picture: "Change to a DDLB"): every pick-one pop-up with more than six choices is a dropdown starting on Choose, with OK and Cancel; the Type of Temperature Probe pop-ups start on Choose.
