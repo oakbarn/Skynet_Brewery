@@ -2119,6 +2119,11 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   **External Control** on the title line, ticked to start: no Interface or Port, its Name Ext_Label_TabID, built as a Switch set by hand (.confirmation). Off, Skynet runs it
   from a Port, and a Peltier shows a blue pop-up with the wiring it needs ("the User must create the wiring to conform with how Skynet
   Deadband works").
+  **CHANGED 2026-12-06** (OakBarn Brewery, his Peltier picture: "This is not a device but a widget. All control is external and Skynet
+  does not need to know. It should not even show on the Interface Page as it is manually controlled external to Skynet"): a Peltier or
+  Fermentation Chamber without Skynet Control (its Skynet Control? unticked) is **not on the list**: Save and Build makes it a Manual
+  control Widget (a Switch with a confirmation) on the Fermentor Tab, never a Device. Only one under Skynet Control is on the list, its
+  External Control unticked; ticking it there unticks its Skynet Control? and takes it off the list.
 - **CHANGED 2026-11-30, Peltier run by Skynet = two Ports** (OakBarn Brewery: "since it both heats and cools, I would assume 2"; DIY
   Peltier builds swap its polarity with two relays): a Peltier saved with External Control not ticked becomes **Peltier Cool** and
   **Peltier Heat** on the list, each on its own Port; the two relays swap the Peltier's + and -. Save and Build adds a **Fermentor
@@ -2194,7 +2199,10 @@ it can be read across the brewery. ✕ before a click closes the button without 
 they have the focus to a larger size that can display the entire choice inside a one line DDLB. Return to a smaller size when focus is
 lost. Limit DDLB to One Line"). A dropdown (DDLB) never wraps to a second line. Clicked or tabbed into, it grows wide enough to show its
 longest choice on one line, drawn over what is beside it (nothing on the page moves), never past the right edge of the window; when the
-focus leaves it goes back to its own size. In the whole Panel and its Help (public/ddlbgrow.js). Help 155.
+focus leaves it goes back to its own size. **Enter in a dropdown goes to the next field; it does not open the choices** (OakBarn
+Brewery, 2026-12-06: "In a DDLB, Enter should go to the next field, not bring up choices"); from the last field it goes to the main
+button (Next, Save, OK). A click, the arrow keys and Alt+Down still open or change the list. In the whole Panel and its Help
+(public/ddlbgrow.js). Help 155.
 
 2.80 **A place on a vessel is picked only from the Vessel Layout's places** (OakBarn Brewery, 2026-12-05, typos fixed: "Any DDLB using a
 Choice of WHERE an IP is Placed must only use the Ones available in the Vessel Layout. Front and Back become Part of the Choice list
@@ -7005,7 +7013,8 @@ greyed out with its pump name. A **User pump** (its own picture) has **one path 
 saves from a field. **Exception, a new Device:** until it is added, Enter (or picking from one of its dropdowns) jumps to the next
 field of its sequence: 1 Label, 2 Interface, 3 Available Ports, 4 Tab, then Orientation (a Pump), then the **➕ Add Device**
 button, where Enter adds it. The Name, Cover, X, Y, Width and Height are skipped by Enter (Tab or a click reaches them). The box
-opens with the focus on the first empty field of the sequence. Arrow keys change a dropdown without jumping on. (Help 82) The Pump
+opens with the focus on the first empty field of the sequence. Arrow keys change a dropdown without jumping on. Outside these
+dialogs too, Enter in a dropdown goes to the next field (Rule 2.79). (Help 82) The Pump
 Add box has its own order of focus (Rule 18.38).
 
 18.21 **Pump Device Properties are Fritz's screen 9** (2026-11-04, [docs/Blichmann_Pump_Sequence.png](Blichmann_Pump_Sequence.png)):
@@ -8195,7 +8204,8 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    is shown on its own controller: like an Analog Gauge it has no Device and no Port, and picking it anywhere (a vessel box, Build a
    Vessel, Default settings, a fermentor) shows one blue pop-up to Acknowledge. Only an Electronic probe gets a Port on the Setup
    Interview's Interface list. A fermentor's Temperature is a choice on its cooled page: under Skynet Control it is the Electronic probe;
-   a Peltier on its own controller (External Control) starts on External, so it is run by hand and has no probe Port.
+   without Skynet Control (Skynet Control? unticked, or Not Cooled) it starts on External (OakBarn Brewery, 2026-12-06, his 4.27
+   picture: "Should be External if no Skynet Control"), so it is run by hand and has no probe Port; changing the tick sets it again.
 4. **Left and Right are as you face the vessel** (OakBarn Brewery, 2026-11-27: "Left as you face it").
 5. A **Mash Tun** asks its **False Bottom** height (blank: none), drawn as a dashed line. The Outlet stays below it at its usual height
    ("the Outlet is below the false bottom so the standard height is probably correct").
@@ -8254,6 +8264,9 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-06: Rule 5.37 (OakBarn Brewery: "I want a means to add a pivot point on an existing hose"): in Edit layout a hose has a small ring halfway between each two of its points; one click adds a bend point there that drags at once; two quick clicks on a bend point take it away; ↩ Put back (Ctrl+Z) undoes it. Help 153 (and French). BruControl Import: its Build page is the Panel's Edit layout, so it works the same there.
 - 2026-12-05: Default settings Skynet Control Defaults (OakBarn Brewery: "A New Default section dealing with Skynet Control. In that section: 1. Heating Elements, 2. Peltier Control (and all other Fermentation Cooling Type Controls)"): one Tick Box each for Heating Elements (also the Bottom Heater), Fermentation Chamber, Peltier, Glycol Coil and Glycol Jacket; the Setup Interview's Skynet Control? tick starts on it (Peltier unticked, the rest ticked, as before). Help 155.
 - 2026-12-05: Default settings Temperature Defaults (OakBarn Brewery, his Temperature Defaults picture: "Electronic will be original Skynet Default. The Choice here are only 2 Choices here and on a Vessel Dialog"; "Only appears if Temperature is Electronic"; "Only displayed on a Vessel Properties if the Temperature Check Box is checked"): the section Temperature Probe is now Temperature Defaults with Temperature (Electronic or Analog Gauge), Thermowell, and Probe Type only for Electronic; a vessel's 4. Temperature has only Electronic and Analog Gauge (None gone) and shows only with its Temperature Probe ticked (Build a Vessel: a 4. Temperature Probe Tick Box; Setup Interview: the parts page). Help 155, 166, 248.
+- 2026-12-06: Rule 2.75 External Control changed (OakBarn Brewery, his Peltier picture: "This is not a device but a widget ... It should not even show on the Interface Page"): a Peltier or Fermentation Chamber without Skynet Control is a Manual control Widget on the Fermentor Tab, not on the Match each Device to a Port list. Help 248.
+- 2026-12-06: Rule 19.13 item 3 amended (OakBarn Brewery, his 4.27 picture: "Should be External if no Skynet Control"): a fermentor's Temperature starts on External whenever it is not under Skynet Control (was only a Peltier); the Skynet Control? tick sets it again. Help 248.
+- 2026-12-06: Rule 2.79 amended (OakBarn Brewery: "In a DDLB, Enter should go to the next field, not bring up choices"): Enter in any dropdown, anywhere, moves to the next field (last field: the main button); Rule 18.20 points to it. Help 155, 82.
 - 2026-12-05: Added Rule 2.79 (OakBarn Brewery: "Any DDLB expand when they have the focus ... Limit DDLB to One Line"): every dropdown is one line and grows to show its longest choice while it has the focus. Help 155.
 - 2026-12-05: Rule 2.80 (OakBarn Brewery: "Add Bottom"): the Vessel Layout gets a Bottom picture with Bottom Drain and Bottom on Skirt, the Drain's two bottom places. Help 248.
 - 2026-12-05: Added Rule 2.80 (OakBarn Brewery: "Any DDLB using a Choice of WHERE an IP is Placed must only use the Ones available in the Vessel Layout"): the Drain's first place is Front Low Center (was Center Low). Help 248.

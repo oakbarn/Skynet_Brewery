@@ -649,10 +649,11 @@ export const skyOn = (a, key, tick, start) => a?.[key] ?? start ?? true;
 export const heatSkyOn = (a, v, heat) => skyOn(a, v + 'Skynet', heat, skyDefaultOf(heat, HEAT_SKY_START[heat]));
 // a fermentor's Temperature (OakBarn Brewery, 2026-12-06: "When Peltier is chosen for a fermentor, the temperature gauge cannot be read by
 // Skynet so total Manual control ... so always a choice, then no interface"): cooled under Skynet Control it is the Electronic probe Skynet
-// reads; else its pick, a Peltier on its own controller starting on External, any other on the Default Temperature
-export const fermSkyOn = (a, n) => { const c = a?.[`f${n}Cool`]; const dp = a?.devicePorts?.[`f${n}_peltier`]; return c === 'peltier' ? a?.[`f${n}Skynet`] === true || (!!dp && !dp.external) : !!c && c !== 'none' && FERMENTOR_COOLS.some(([k]) => k === c) && coolSkyOn(a, `f${n}`, c); };
+// reads; else its pick, starting on External (2026-12-06, his 4.27 picture: "Should be External if no Skynet Control")
+export const fermSkyOn = (a, n) => { const c = a?.[`f${n}Cool`], dp = a?.devicePorts?.[`f${n}_peltier`];
+  return c === 'peltier' ? (a?.[`f${n}Skynet`] ?? (dp ? !dp.external : skyDefaultOf('peltier', PELTIER_SKYNET_START))) === true : !!c && c !== 'none' && FERMENTOR_COOLS.some(([k]) => k === c) && coolSkyOn(a, `f${n}`, c); };
 export const fermTempOf = (a, n) => { if (fermSkyOn(a, n)) return 'electronic'; const v = a?.[`f${n}Temp`]; if (POT_TEMP_PICK.some(([k]) => k === v)) return v;
-  return a?.[`f${n}Cool`] === 'peltier' ? 'external' : POT_TEMP_PICK.some(([k]) => k === a?.defTempKind) ? a.defTempKind : 'electronic'; };
+  return 'external'; };
 export const coolSkyOn = (a, f, cool) => skyOn(a, f + 'Skynet', cool, skyDefaultOf(cool, cool === 'peltier' ? PELTIER_SKYNET_START : COOL_SKY_START[cool]));
 const HEAT_SKY_TIP = 'Ticked: Skynet turns it on and off from a Port (a relay or SSR, or a gas valve and igniter). Unticked: a Manual control on the Tab; you turn it on and off by hand and press Done.';
 const COOL_SKY_TIP = 'Ticked: Skynet turns the cooling on and off from a Port, from the fermentor\'s probe. Unticked: a Manual control on the Tab; you turn it on and off by hand and press Done.';
@@ -1129,9 +1130,12 @@ export function portNeeds(a, t) {
   if (t[0] === 'f') {
     const n = +t.slice(1); if (!(fermentorCountOf(a?.fermentorCount) >= n)) return out;
     const c = a?.[`f${n}Cool`]; if (!coolsFor(a?.[`f${n}Type`]).some(([k]) => k === c)) return out;
+    // not under Skynet Control (a Peltier or Fermentation Chamber on External Control too): a Manual control Widget on the Fermentor Tab,
+    // never a Device, so not on this list (2026-12-04; OakBarn Brewery, 2026-12-06, his Peltier picture: "This is not a device but a widget.
+    // All control is external and Skynet does not need to know. It should not even show on the Interface Page")
+    if (c !== 'none' && !fermSkyOn(a, n)) { /* Manual */ }
     // a Peltier saved with External Control not ticked heats and cools: Peltier Cool and Peltier Heat, two Ports
-    if (c === 'peltier' && a?.devicePorts?.[`f${n}_peltier`] && !a.devicePorts[`f${n}_peltier`].external) out.push(['peltier', 'relay', 'Peltier Cool'], ['peltierHeat', ...PORT_DEVS.peltierHeat]);
-    else if (c !== 'peltier' && !coolSkyOn(a, `f${n}`, c)) { /* Manual: a Manual control on the Tab, no Port (2026-12-04) */ }
+    else if (c === 'peltier' && a?.devicePorts?.[`f${n}_peltier`] && !a.devicePorts[`f${n}_peltier`].external) out.push(['peltier', 'relay', 'Peltier Cool'], ['peltierHeat', ...PORT_DEVS.peltierHeat]);
     else if (c === 'chamber' || c === 'peltier') put(c); else if (c === 'glycolcoil' || c === 'glycoljacket') put('glycol'); else return out;
     if (TEMP_READ(fermTempOf(a, n))) put('probe');      // only a probe Skynet reads has a Port (2026-12-06)
     return out;
