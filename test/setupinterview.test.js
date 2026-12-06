@@ -184,6 +184,9 @@ assert.ok(answerError(SETUP_QUESTIONS.find(q => q.id === 'elevation'), 'high'));
     assert.equal(BOX_FOCUS.find(([k]) => k === 'spargeShut')[1], '11A. Sparge Return'); }
   // a fermentor's Devices start their Label on the fermentor's Label (his Peltier picture: "Label was added when Built")
   { const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'); assert.match(app, /x\.k === 'igniter' \? 'Igniter' : x\.t\[0\] === 'f' \? x\.words : ''/); }
+  // a fermentor's Devices go to the right of the vessels on the Build Tab, one row per fermentor, never on top of Vessel 1 (his picture)
+  { const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'); assert.ok(!app.includes(': { x: 40, y: 60 + (+x.t.slice(1) - 1) * 200, n: 0 }'));
+    assert.match(app, /: \{ x: left, y: 60 \+ \(\+x\.t\.slice\(1\) - 1\) \* 200, n: 0 \}/); assert.equal(app.split("under[t] ??= { x: left, y: 60 + (t[0] === 'f' ? (+t.slice(1) - 1) * 200 : 0), n: 0 }").length, 3); }
   // Focus first on the Label, then Next ▶ once both are made; Next ▶ shows Do Not Enter until then (OakBarn Brewery, 2026-12-05)
   const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(src, /if \(lblBlank\(q\)\) lblIn\.focus\(\); else if \(tickedOf\(q\) != null\)/, 'Label blank: the Label box; filled and ticked: Next');

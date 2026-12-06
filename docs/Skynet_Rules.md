@@ -8219,6 +8219,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    (the green circle).
 
 ## Change log
+- 2026-12-06: Rule 2.75 (OakBarn Brewery, his Build Tab picture): Save and Build puts a fermentor's Devices and controls to the right of the vessels on the Build Tab, one row per fermentor; they were stacked on Vessel 1.
 - 2026-12-06: Rule 2.81 (OakBarn Brewery, his Add Device: Fermentor 1: Peltier picture: "Label was added when Built"): a fermentor's Devices on the Interface list (Peltier, Peltier Heat, Fermentation Chamber Cooling, Glycol Valve, Temperature) start their Label as the fermentor's Label + their name, as a vessel's do. Help 248.
 - 2026-12-06: Rule 2.81 (OakBarn Brewery, his Sparge Return picture): the vessel box focus passes by a must already picked (3A, 5A, 4A only while on Choose), 4. Temperature is in the order on Vessel 1 only, and 11A is relabeled "11A. Sparge Return" on one line (Build a Vessel 9a too). Help 248.
 - 2026-12-06: Rules 6.18, 6.33 (OakBarn Brewery, his Gas Burner Valve and Igniter pictures: "label Defaults to Vessel Label + Gas Valve. Additional Voice Command Vessel Label + Burner ... Turn on Brew Kettle Burner would open the gas valve and ignitor if required"): a Gas Valve's Burner Voice Command (burnerVoice) is a Home Assistant switch: ON turns its Igniter (flameIgniter) on, then opens the gas; OFF closes both; both must be Read & Control; Unique like any Voice Command. Interview Labels: <vessel> Gas Valve, <vessel> Igniter; the build ties the Igniter to its Gas Valve. Help 248.

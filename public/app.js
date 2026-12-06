@@ -8022,7 +8022,7 @@ async function buildBrewery(a, how) {
   for (const x of list) {
     const dv = devs[x.id]; if (!dv || placed.has(x.id)) continue;
     // under its own vessel (a gas burner valve, an igniter), side by side; a fermentor's Devices to the right of the vessels
-    const wsT = tabOf(dv, x.t), u = under[x.t] ??= wsT === tab ? { x: left, y: 60, n: 0 } : { x: 40, y: 60 + (+x.t.slice(1) - 1) * 200, n: 0 };
+    const wsT = tabOf(dv, x.t), u = under[x.t] ??= wsT === tab ? { x: left, y: 60, n: 0 } : { x: left, y: 60 + (+x.t.slice(1) - 1) * 200, n: 0 };      // a fermentor's: to the right of the vessels, never on top of them (2026-12-06, his picture)
     if (dv.external) {      // Externally Controlled (a Peltier): no Interface or Port, a Switch set by hand like a Manual control, with its Label and Voice Command
       const w = { type: 'switch', label: dv.label, workspace: wsT, x: u.x + u.n * 180, y: u.y, w: 150, h: 150, confirmation: true, ...(x.k === 'peltier' ? { byHandNote: MONITOR_NOTE } : {}), ...(dv.apiName ? { apiName: dv.apiName } : {}) }; u.n++;
       w.name = widgetSuggestion(w); autoNamed.add(w); keepOnBuild(w); stackNew(w); draft.elements.push(w); placed.add(x.id); continue;
@@ -8045,7 +8045,7 @@ async function buildBrewery(a, how) {
   for (const t of new Set(list.map(x => x.t))) {
     const cool = devs[`${t}_peltier`], heat = devs[`${t}_peltierHeat`], probe = devs[`${t}_probe`];
     if (!cool || cool.external || !heat || !probe) continue;
-    const u = under[t] ??= { x: left, y: 60, n: 0 }, label = `${targetWords(t)} Peltier`;
+    const u = under[t] ??= { x: left, y: 60 + (t[0] === 'f' ? (+t.slice(1) - 1) * 200 : 0), n: 0 }, label = `${targetWords(t)} Peltier`;
     const e = { type: FERM_TYPE, label, workspace: tabOf(cool, t), input: probe.name, heat: heat.name, cool: cool.name, mode: 'auto', ...Object.fromEntries(FERM_SETTINGS.map(([, k, , d]) => [k, d])),
       x: u.x + u.n * 210, y: u.y, w: 190, h: 60, offText: 'OFF' }; u.n++;
     const base = plainLetters(label).replace(/\s+/g, '_').replace(/[^\w]/g, '');
@@ -8055,7 +8055,7 @@ async function buildBrewery(a, how) {
   // a heat source or a way of cooling with Skynet Control? unticked: a Manual control (a Switch with a confirmation), under its vessel or
   // fermentor (OakBarn Brewery, 2026-12-04, his 4.2 picture: "Unchecked becomes manual widget with confirmation"; his 4.25 picture)
   const manualCtl = (t, words, note) => {
-    const u = under[t] ??= { x: left, y: 60, n: 0 }, label = `${targetLabel(a, t)} ${words}`;
+    const u = under[t] ??= { x: left, y: 60 + (t[0] === 'f' ? (+t.slice(1) - 1) * 200 : 0), n: 0 }, label = `${targetLabel(a, t)} ${words}`;
     const w = { type: 'switch', label, workspace: tabOf(null, t), x: u.x + u.n * 180, y: u.y, w: 150, h: 150, confirmation: true, ...(note ? { byHandNote: note } : {}) }; u.n++;
     w.name = widgetSuggestion(w); autoNamed.add(w); keepOnBuild(w); stackNew(w); draft.elements.push(w);
   };
