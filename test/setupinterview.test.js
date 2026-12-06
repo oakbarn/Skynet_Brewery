@@ -187,13 +187,31 @@ assert.ok(answerError(SETUP_QUESTIONS.find(q => q.id === 'elevation'), 'high'));
   // the Build Tab is the Hot Side only: a fermentor's Devices go straight on the Fermentor Tab, one row each (his picture; Rule 4.1 exception)
   { const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
     assert.match(app, /const hotOnly = \(e, t\) => \{ if \(t\[0\] !== 'f' \|\| !draft\.workspaces\.some\(w => w\.name === e\.workspace && !w\.build\)\) keepOnBuild\(e\); \};/);
-    assert.equal(app.split('hotOnly(').length - 1, 4, 'used for the external switch, the Devices, the Fermentor Control and the Manual controls');
+    assert.equal(app.split('hotOnly(').length - 1, 5, 'used for the external switch, the Devices, the Peltier and Chamber Fermentor Controls and the Manual controls');
     assert.match(app, /: \{ x: 40, y: 60 \+ \(\+x\.t\.slice\(1\) - 1\) \* 200, n: 0 \}/); }
   // External Temperature (2026-12-06): no Port for an Analog Gauge or External; a fermentor's Temperature is a choice; a Peltier on its own controller starts External
   { const m = await import('../public/setupinterview.js'), b = { fermentorCount: '1', f1Type: 'conical', f1Cool: 'peltier' }, has = (a, t) => m.portNeeds(a, t).some(([k]) => k === 'probe');
     assert.equal(m.fermTempOf(b, 1), 'external'); assert.ok(!has(b, 'f1'), 'Peltier on its own controller: Skynet cannot read the temperature, no Port');
     assert.equal(m.fermTempOf({ ...b, f1Skynet: true }, 1), 'electronic'); assert.ok(has({ ...b, f1Skynet: true }, 'f1'), 'under Skynet Control: its probe');
     assert.ok(has({ ...b, f1Temp: 'electronic' }, 'f1'));
+    // a Fermentation Chamber under Skynet Control (his Fermzilla picture): Method of Control and its own Temperature
+    { const c2 = { fermentorCount: '2', f1Type: 'conical', f1Cool: 'chamber', f1Label: 'Fermzilla', f2Type: 'conical', f2Cool: 'chamber', f2Temp: 'electronic', f2Label: 'Big Bertha' }, k = (x, t) => m.portNeeds(x, t).map(([q]) => q);
+      assert.deepEqual(m.CHAMBER_METHODS.map(([, w]) => w), ['Hysteresis', 'Dead Band (2 Ports)']);
+      assert.deepEqual(m.chamberProbeChoices(c2, 1).map(([, w]) => w), ['Separate Chamber Gauge', 'Fermentor 1: Fermzilla Temperature', 'Fermentor 2: Big Bertha Temperature']);
+      assert.deepEqual(k(c2, 'f1'), ['chamber', 'chamberProbe', 'probe'], 'Hysteresis, its own gauge, and the fermentor its own probe');
+      assert.deepEqual(k({ ...c2, f1Temp: 'analog' }, 'f1'), ['chamber', 'chamberProbe'], 'the fermentor may have a gauge Skynet cannot read');
+      assert.deepEqual(k({ ...c2, f1ChMethod: 'deadband', f1ChTemp: 'f1' }, 'f1'), ['chamber', 'chamberHeat', 'probe'], 'Dead Band: 2 Ports; on its fermentor\'s probe');
+      assert.ok(m.fermTempLocked({ ...c2, f1ChTemp: 'f1' }, 1) && !m.fermTempLocked(c2, 1));
+      assert.deepEqual(k({ ...c2, f1ChTemp: 'f2' }, 'f1'), ['chamber', 'probe'], 'on another chamber fermentor\'s probe');
+      assert.equal(m.chamberProbeOf({ ...c2, f1ChTemp: 'f2', f2Temp: 'analog' }, 1), 'own', 'a probe Skynet cannot read is not offered');
+      const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+      assert.match(app, /probe = src === CHAMBER_OWN \? devs\[`\$\{t\}_chamberProbe`\] : devs\[`\$\{src\}_probe`\]/, 'its Fermentor Control runs on the Chamber Temperature'); }
+    // any fermentor without Skynet Control starts on External (his 4.27 picture: "Should be External if no Skynet Control")
+    const ch = { fermentorCount: '1', f1Type: 'conical', f1Cool: 'chamber' };
+    assert.equal(m.fermTempOf({ ...ch, f1Skynet: false }, 1), 'external'); assert.equal(m.fermTempOf({ ...ch, f1Skynet: true }, 1), 'electronic');
+    assert.equal(m.fermTempOf({ ...ch, f1Skynet: false, f1Temp: 'analog' }, 1), 'analog', 'a pick is kept');
+    assert.equal(m.fermTempOf({ ...ch, f1Cool: 'none' }, 1), 'external');
+    assert.match(fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), /if \(q\.temp\) \{ delete a\[q\.temp\];/, 'the tick sets it again');
     for (const tk of ['analog', 'external']) assert.ok(!has({ vesselCount: '2', v1Heat: 'noheat', v1Parts: { probe: 'fmlc' }, v1Box: { tempKind: tk } }, 'v1'), tk + ': no Port');
     assert.ok(has({ vesselCount: '2', v1Heat: 'noheat', v1Parts: { probe: 'fmlc' }, v1Box: { tempKind: 'electronic' } }, 'v1'));
     const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
@@ -741,7 +759,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   console.log('setup interview: Open Fitting drawn ok'); }
 // the Steam Slayer is drawn in the vessel pictures (2026-11-28: "Building a vessel steam slayer did not create IP")
 { const app = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.match(app, /else if \(p\.part === 'steamSlayer'\) \{[^\n]*\n\s*\{ const big = w\.steamIp !== '1\.5'[^\n]*box\.append\(h\('div', \{ class: 'potLookOpen' \+ \(big \? ' potLookSteam' : ''\)/);
+  assert.match(app, /else if \(p\.part === 'steamSlayer'\) \{[^\n]*\n\s*\{ const big = w\.steamIp === '2\.0'[^\n]*box\.append\(h\('div', \{ class: 'potLookOpen' \+ \(big \? ' potLookSteam' : ''\)/);
   console.log('setup interview: Steam Slayer drawn ok'); }
 // ⧉ Copy: an exact copy of a vessel before it, on a vessel's first question (2026-11-28: "a Copy Button to make an exact copy of a previous build")
 { const m = await import('../public/setupinterview.js');
@@ -796,15 +814,18 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.deepEqual(S.deviceList(a).map(x => x.id), ['v1_element', 'v1_element2', 'v1_probe', 'v2_burner', 'v2_igniter', 'f1_glycol', 'f1_probe']);
   assert.equal(S.deviceList(a)[3].owner, 'Vessel 2');
   assert.deepEqual(S.portNeeds({ ...a, vesselCount: '1', vesselHeat: 'bottom', vesselParts: {} }, 'vessel').map(([k]) => k), ['element', 'probe']);
-  assert.deepEqual(S.portNeeds({ ...a, f1Cool: 'peltier' }, 'f1').map(([k]) => k), ['peltier'], 'on its own controller: Skynet cannot read its temperature (2026-12-06)');
+  assert.deepEqual(S.portNeeds({ ...a, f1Cool: 'peltier' }, 'f1').map(([k]) => k), [], 'on its own controller: a Manual control Widget, not on the Interface list (2026-12-06)');
+  assert.deepEqual(S.portNeeds({ ...a, f1Cool: 'peltier', f1Skynet: true }, 'f1').map(([k]) => k), ['peltier', 'probe'], 'under Skynet Control: on the list');
+  assert.deepEqual(S.portNeeds({ ...a, f1Cool: 'chamber', f1Skynet: false }, 'f1').map(([k]) => k), [], 'a Fermentation Chamber on External Control: not on the list either');
   assert.match(S.PELTIER_DB_POP.lines.join(' '), /never through the Interface board/);
   // a Peltier run by Skynet (External Control not ticked): two Ports, Peltier Cool and Peltier Heat
   { const pa = { ...a, f1Cool: 'peltier', devicePorts: { f1_peltier: { name: 'PC', device: 'Brew Mega', channel: 5, external: false } } };
     assert.deepEqual(S.portNeeds(pa, 'f1').map(([k, , w]) => `${k}:${w}`), ['peltier:Peltier Cool', 'peltierHeat:Peltier Heat', 'probe:Temperature Probe']);
-    assert.deepEqual(S.portNeeds({ ...pa, devicePorts: { f1_peltier: { name: 'PC', external: true } } }, 'f1').map(([k]) => k), ['peltier'], 'External Control: its temperature is External, no probe Port (2026-12-06)');
+    assert.deepEqual(S.portNeeds({ ...pa, devicePorts: { f1_peltier: { name: 'PC', external: true } } }, 'f1').map(([k]) => k), [], 'External Control: a Widget, no Device and no probe Port (2026-12-06)');
+    assert.deepEqual(S.portNeeds({ ...pa, f1Skynet: false }, 'f1').map(([k]) => k), [], 'Skynet Control? unticked wins over an old saved Port');
     assert.match(S.PELTIER_DB_POP.lines.join(' '), /two Ports: Peltier Cool and Peltier Heat/); assert.match(S.PELTIER_DB_POP.lines.join(' '), /never turns both on together/); }
   assert.equal(S.devPortWords({ name: 'Peltier_F1', external: true }), 'Peltier_F1: Externally Controlled');
-  assert.ok(S.devPortsClean({ f1_peltier: { name: 'Peltier_F1', external: true } }, { ...a, f1Cool: 'peltier' }).f1_peltier, 'Externally Controlled: kept with no Interface');
+  assert.ok(!S.devPortsClean({ f1_peltier: { name: 'Peltier_F1', external: true } }, { ...a, f1Cool: 'peltier' }).f1_peltier, 'Externally Controlled: a Widget, not a Device (2026-12-06)');
   const q = S.shownQuestions(a, ctx()).find(x => x.id === 'devicePorts');
   assert.ok(q && q.step === 'Interface' && q.kind === 'devports', 'one page after the Interfaces');
   assert.ok(!S.shownQuestions({ ...a, automation: 'none' }, ctx()).some(x => x.id === 'devicePorts'), 'No Automation: no Ports');
@@ -1285,7 +1306,8 @@ console.log('setup interview: size boxes and Click to proceed ok');
   const q = m.SETUP_QUESTIONS.find(x => x.id === 'f1Cool');
   assert.deepEqual([m.skyTicksOf(q).includes('peltier'), q.sky.key, m.skyStartOf(q, 'peltier')], [true, 'f1Skynet', m.PELTIER_SKYNET_START]);
   assert.equal(m.PELTIER_SKYNET_START, false, 'almost always external: unticked to start');
-  assert.match(src, /external: !\(x\.k === 'peltier' && a\?\.\[x\.t \+ 'Skynet'\] === true\)/, 'its External Control starts the other way round');
+  assert.match(src, /EXT_KINDS\.includes\(x\.k\) \? \{ external: false \}/, 'on the list only under Skynet Control, so External Control starts unticked (2026-12-06)');
+  assert.match(src, /\(c in COOL_SKY_START \|\| c === 'peltier'\) && !fermSkyOn\(a, n\)\) manualCtl\(/, 'without Skynet Control a Peltier is a Manual control Widget (2026-12-06)');
   assert.match(src, /if \(e && x\.k === 'peltier'\) \{ a\[x\.t \+ 'Skynet'\] = !e\.external;/, 'and a change there changes it here');
   assert.match(src, /confirmation: true, \.\.\.\(x\.k === 'peltier' \? \{ byHandNote: MONITOR_NOTE \} : \{\}\)/, 'manual: Done, and the message to watch it');
   assert.match(cf.MONITOR_NOTE, /Skynet cannot run or watch it/);
@@ -1367,15 +1389,16 @@ console.log('setup interview: size boxes and Click to proceed ok');
   console.log('glossary: Manifold Symbols ok'); }
 // the Steam Slayer row by its IP size (OakBarn Brewery, 2026-12-04, his Steam Slayer picture; "None is Ok on a High IP")
 { const m = await import('../public/setupinterview.js'), vp = await import('../public/vesselpot.js');
-  assert.deepEqual(m.STEAM_CHOICES['2.0'].map(c => c[1]), ['Reducer 1.5 Steam Slayer', 'Reducer 1.5 Open IP', 'Reducer 1.5 Elbow Manual Ball Valve', 'Reducer 1.5 Elbow Motorized Ball Valve', 'Open IP']);
-  assert.deepEqual(m.STEAM_CHOICES['1.5'].map(c => c[1]), ['Steam Slayer', 'Elbow Manual Ball Valve', 'Elbow Motorized Ball Valve', 'Open IP']);
+  assert.deepEqual(m.STEAM_CHOICES['2.0'].map(c => c[1]), ['Reducer 1.5 Steam Slayer'], 'his Steam Slayer picture: no Elbows (2026-12-06)');
+  assert.deepEqual(m.STEAM_CHOICES['1.5'].map(c => c[1]), ['Steam Slayer']);
   const a = { automation: 'newiot', vesselCount: '2', v1Heat: 'gasburner', v1Use: 'bk', v1Parts: { steamSlayer: 'fhr' }, v2Heat: 'gasburner', v2Use: 'hlt' };
-  let r = m.valveRowsOf(a, 'v1').find(x => x.key === 'Steam'); assert.ok(r.on); assert.equal(m.rowValveOf(a, r), 'rSlayer', 'a 2.0 TC IP to start: the Steam Slayer on its Reducer');
-  assert.equal(m.interviewPot(a, 'v1').steamReducer, 'reducer');
+  let r = m.valveRowsOf(a, 'v1').find(x => x.key === 'Steam'); assert.ok(r.on); assert.equal(m.rowValveOf(a, r), 'slayer', 'a 1.5 TC IP to start: the Steam Slayer, no Reducer (his picture, 2026-12-06)');
+  assert.equal(m.interviewPot(a, 'v1').steamReducer, 'none');
+  const b2 = { ...a, v1Box: { steamIp: '2.0' } }; r = m.valveRowsOf(b2, 'v1').find(x => x.key === 'Steam');
+  assert.equal(m.rowValveOf(b2, r), 'rSlayer', 'a 2.0 TC IP: its Reducer'); assert.equal(m.interviewPot(b2, 'v1').steamReducer, 'reducer');
   const b = { ...a, v1Box: { steamIp: '1.5' }, v1SteamValve: 'rSlayer' }; r = m.valveRowsOf(b, 'v1').find(x => x.key === 'Steam');
   assert.equal(m.rowValveOf(b, r), 'slayer', 'an answer that does not fit the IP size: the Steam Slayer'); assert.equal(m.interviewPot(b, 'v1').steamReducer, 'none');
-  assert.equal(m.interviewPot({ ...b, v1SteamValve: 'elbowMotor' }, 'v1').steamFit, 'elbowMotor');
-  assert.ok(!m.valvesNone({ ...a, v1SteamValve: 'none' }, 'v1').some(x => x.key === 'Steam'), 'None on a High IP: no warning');
+  assert.equal(m.interviewPot({ ...b, v1SteamValve: 'elbowMotor' }, 'v1').steamFit, 'slayer', 'no Elbow choice any more: the Steam Slayer');
   assert.equal(vp.steamRd({ steamIp: '2.0' }), true); assert.equal(vp.steamRd({ steamIp: '1.5' }), false);
   console.log('setup interview: Steam Slayer by IP size ok'); }
 // 6.18 How many Interfaces: zero to 9, with his words under the hint (OakBarn Brewery, 2026-12-04, his 6.18 picture)
@@ -1433,8 +1456,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   console.log('setup interview: None ticked ok'); }
 // 2026-12-06 (his Steam Slayer DDLB Choices): ONE 12A drop down for the IP size and what is on it; the drawing follows it
 { const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), vp = await import('../public/vesselpot.js'), m = await import('../public/setupinterview.js');
-  assert.deepEqual(vp.STEAM_PICKS.map(c => c[1]), ['2.0 TC Open IP', '1.5 TC Open IP', '2.0 TC Reducer 1.5 Open IP', '2.0 TC Reducer 1.5 Steam Slayer', '2.0 TC Reducer 1.5 Elbow Manual Ball Valve',
-    '2.0 TC Reducer 1.5 Elbow Motorized Ball Valve', '1.5 TC Steam Slayer', '1.5 TC Elbow Manual Ball Valve', '1.5 TC Elbow Motorized Ball Valve']);
+  assert.deepEqual(vp.STEAM_PICKS.map(c => c[1]), ['1.5 TC Steam Slayer', '2.0 TC Reducer 1.5 Steam Slayer'], 'his Steam Slayer picture: just the Steam Slayer (2026-12-06)');
   for (const [k] of vp.STEAM_PICKS) { const [ip, fit] = k.split(':'), w = vp.steamPickRead({ steamPick: k });
     assert.equal(w.steamIp, ip); assert.equal(w.steamFit, fit); assert.equal(vp.steamRd(w), fit[0] === 'r', k); assert.equal(vp.steamPickOf(w), k);
     assert.ok(m.STEAM_CHOICES[ip].some(([x]) => x === fit), 'the Manual Valves Steam row has it too: ' + k);
@@ -1457,7 +1479,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(app, /e\.heatMethod = m;/, 'its element starts on the box Method');
   assert.ok(m.SETUP_QUESTIONS && /'heaterMethod'/.test(fs.readFileSync(new URL('../public/setupinterview.js', import.meta.url), 'utf8')));
   // his Big Mac pictures: a vessel's Heater and Temperature Probe Labels start from its Label
-  assert.match(app, /word = x\.k === 'spargeProbe' \? 'Sparge Return Temperature' : x\.kind === 'probe' \? 'Temperature' : x\.k === 'element2' \? 'Heater 2' : x\.kind === 'element' \? 'Heater'/);
+  assert.match(app, /word = x\.k === 'spargeProbe' \? 'Sparge Return Temperature' : x\.k === 'chamberProbe' \? 'Chamber Temperature' : x\.kind === 'probe' \? 'Temperature' : x\.k === 'element2' \? 'Heater 2' : x\.kind === 'element' \? 'Heater'/);
   assert.match(app, /if \(own && word\) e\._ivBox = \{ label: `\$\{own\} \$\{word\}` \};/);
   // his 4.12 picture: 11B. Temperature Probe, 11C. Sparge Probe (its Probe Type, from 4A's default), its Device on the Interface list
   assert.match(app, /\['spargeTee', '11B\. Temperature Probe'/); assert.match(app, /\['spargeProbeType', '11C\. Sparge Probe', 'sel', probeChoices\(\)/);

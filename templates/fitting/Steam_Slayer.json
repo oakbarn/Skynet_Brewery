@@ -19,15 +19,15 @@
   ],
   "image": "Images/Skynet/Other_Equipment/Skynet_TC15_Steam_Slayer.svg",
   "size": [
-    88,
+    77,
     192
   ],
-  "body": 0.318,
+  "body": 0.397,
   "ipPos": {
-    "start": "0.045,0.146",
-    "end": "0.636,0.99"
+    "start": "0.069,0.403",
+    "end": "0.616,0.99"
   },
   "upright": true,
-  "notes": "A Steam Slayer, as drawn on the vessel's Built picture of the Setup Interview (OakBarn Brewery, 2026-12-06: \"They should be built on the Build Tab like the Built in the interview\"). Its stub goes on the vessel's Steam Slayer IP (start, at the left), its drain at the bottom (end). It never turns: on the left side of a vessel it is flipped.",
-  "bend": "0.636,0.146"
+  "notes": "A Steam Slayer, 1.5 TC fittings (OakBarn Brewery, 2026-12-06, his Steam Slayer picture: \"It does not need an Elbow to attach to a vessel but is 1.5 TC fittings. The short side outlet is what attaches to the vessel\"). Its short side outlet goes on the vessel's Steam Slayer IP (start, at the left), its foot at the bottom (end). It never turns: on the left side of a vessel it is flipped.",
+  "bend": "0.616,0.403"
 }

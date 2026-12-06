@@ -30,7 +30,7 @@ habituelle au-dessus du fond intérieur, mesurée sur de vraies cuves, quelle qu
 | 7a, 7b. Niveau ou flotteur 1 et 2 | Left, Right, Front, Back, None ; sa Hauteur depuis le fond ; Normally Closed ou Normally Open |
 | 8. Chauffage | Résistance(s) électrique(s) : Heater 1 et Heater 2, Back Mid Low Right ou Back Mid Low Left (TC 2 po), chacune avec sa Hauteur au-dessus du fond. Brûleur à gaz : Natural Gas, High Pressure Propane ou Low Pressure Propane, et son allumeur : (none), Flat Plate (no Safety), Pilot with Valve Control, Pilot (no Safety). Pas chauffée. |
 | 9. Retour de rinçage | Front High Right, Front High Left, None. Son arrêt : (none), Manual Ball Valve, Motorized Ball Valve. Son té avec sonde de température : (none), Instrument Tee, Long Tee. |
-| 10. Steam Slayer | Front High Right, Front High Left, None. 10a. Steam Slayer IP : la taille de son IP et ce qui est dessus, dans une seule liste : 2.0 TC Open IP, 1.5 TC Open IP, 2.0 TC Reducer 1.5 Open IP, 2.0 TC Reducer 1.5 Steam Slayer, 2.0 TC Reducer 1.5 Elbow Manual Ball Valve, 2.0 TC Reducer 1.5 Elbow Motorized Ball Valve, 1.5 TC Steam Slayer, 1.5 TC Elbow Manual Ball Valve, 1.5 TC Elbow Motorized Ball Valve. L’image de la cuve le montre |
+| 10. Steam Slayer | Front High Right, Front High Left, None. 10a. Steam Slayer IP : la taille de son IP et ce qui est dessus, dans une seule liste : 1.5 TC Steam Slayer (au départ, sans réduction) ou 2.0 TC Reducer 1.5 Steam Slayer. Un Steam Slayer est en 1.5 TC ; sa courte sortie latérale va sur l’IP, sans coude. L’image de la cuve le montre |
 | 11. Serpentin HERMS (immersion) | Inlet Front Middle Left, Outlet Front Middle Right ; Inlet Front Middle Right, Outlet Front Middle Left ; Inlet and Outlet Front Middle Right ; Inlet and Outlet Front Middle Left (d'un seul côté : Inlet High ou Inlet Low). Cuivre ou inox. |
 | 12. Contrôle de fermenteur | Chauffage et refroidissement tenus par une seule consigne (il faut une sonde de température Electronic) |
 | 13. IP supplémentaires | jusqu'à 4, sur tout endroit du Vessel Layout qu'aucune pièce ci-dessus n'a pris : 1.5 TC, 2.0 TC, 3/4 TC, 1/2 TC, 1/2 BSP, 1/2 MPT, 1/2 FPT. Chacune est **Open** ou fermée par un **End Cap** |
@@ -86,8 +86,8 @@ Le panneau **Vessel Builder** est à droite. Il a une ligne pour chaque chose qu
   sur l'ouverture, son drain vers le bas. Le **Gas Burner** arrive dans la prochaine mise à jour.
 - **🔨 Build a Vessel** construit le **Sparge Return** et le **Steam Slayer** comme les montre l'image Built du Setup Interview. Le
   Sparge Return : son Inlet Shutoff (un coude tourné vers le bas avec la vanne dessous, ou la vanne sur le côté), puis l'Instrument Tee
-  ou le Long Tee, sa branche droit vers l'extérieur. Le Steam Slayer : sur une ouverture 2.0 TC, d'abord une réduction 2 à 1.5, puis le
-  Steam Slayer (son drain vers le bas), ou un coude tourné vers le bas avec sa vanne dessous, ou la réduction seule. Le bout de chacun
+  ou le Long Tee, sa branche droit vers l'extérieur. Le Steam Slayer : sa courte sortie latérale directement sur une ouverture 1.5 TC (sur une
+  ouverture 2.0 TC, d'abord une réduction 2 à 1.5), debout. Le bout de chacun
   reste ouvert pour un tuyau ou un flexible. Un Tee avec une sonde de température peut prendre la place du Tee simple ; une vanne
   Motorized Ball Valve est listée dans le panneau, à ajouter.
 

@@ -20,7 +20,7 @@ for (const [s, w] of si.VESSEL_SPOTS) assert.match(w, /^(Front|Back) /, s);
 // Outlet Valve is Drain Valve; None on a vessel valve is Open IP
 assert.ok(!/Outlet Valve/.test(app.replace(/\/\/.*$/gm, '')), 'no Outlet Valve on screen');
 assert.equal(si.VALVE_PLACES[0][1], 'Drain');
-for (const l of [vp.POT_VALVES, si.MANUAL_VALVES, si.SPARGE_VALVES, ...Object.values(si.STEAM_CHOICES)]) assert.deepEqual(l.find(([k]) => k === 'none'), ['none', 'Open IP']);
+for (const l of [vp.POT_VALVES, si.MANUAL_VALVES, si.SPARGE_VALVES]) assert.deepEqual(l.find(([k]) => k === 'none'), ['none', 'Open IP']);
 // Default settings: square slate section headings (not a button); Hot Side Vessel Defaults only the parts and the two valves
 assert.match(css, /\.defTab \.dlgHead, \.defTab > h3:not\(:first-child\), \.defTab \.defVHead \{ background: var\(--secHead\); color: var\(--on-secHead\); border-radius: 0;/);
 // one Hot Side Vessel Default for any new vessel (Rule 2.81): the parts, then the Drain Valve, the Tangential Valve and the Sight Gauge

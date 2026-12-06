@@ -36,7 +36,27 @@ const shrink = sel => {
   before.delete(sel); Object.assign(sel.style, was);
   sel.classList.remove('ddlbGrown');
 };
+// Enter in a dropdown goes to the next field, it does not open the choices (OakBarn Brewery, 2026-12-06, Rule 2.79: "In a DDLB,
+// enter should go to the next field, not Bring up choices"). Everywhere: dialogs, the Setup Interview, Default settings, pages.
+// Runs after a field's own Enter handling (bubbling), so a dialog that already moves the focus itself (Rule 18.20) keeps its way.
+// From the last field Enter goes to the main button (Next, Save, OK). The arrow keys, a click and Alt+Down still open the list.
+const FIELDS = 'input, select, textarea';
+const usable = x => !x.disabled && x.type !== 'hidden' && x.tabIndex >= 0 && !x.dataset.mouseOnly && x.offsetParent !== null;
+export function nextField(sel) {
+  const box = sel.closest('dialog[open], [role="dialog"], form') || sel.ownerDocument.body;
+  const all = [...box.querySelectorAll(FIELDS)].filter(x => x === sel || usable(x)), i = all.indexOf(sel);
+  const main = [...box.querySelectorAll('.setupProceed button.primary, button.primary, button[value="ok"]')].filter(usable)[0];
+  return all[i + 1] || main || null;
+}
+export function ddlbEnter(ev) {
+  const t = ev.target;
+  if (ev.key !== 'Enter' || ev.defaultPrevented || t?.tagName !== 'SELECT' || t.multiple || t.size > 1) return;
+  if (ev.shiftKey || ev.altKey || ev.ctrlKey || ev.metaKey || ev.isComposing) return;
+  ev.preventDefault();
+  nextField(t)?.focus();
+}
 if (typeof document !== 'undefined') {
+  document.addEventListener('keydown', ddlbEnter);
   document.addEventListener('focusin', e => { if (e.target?.tagName === 'SELECT') grow(e.target); }, true);
   document.addEventListener('focusout', e => { if (e.target?.tagName === 'SELECT') shrink(e.target); }, true);
 }

@@ -649,10 +649,31 @@ export const skyOn = (a, key, tick, start) => a?.[key] ?? start ?? true;
 export const heatSkyOn = (a, v, heat) => skyOn(a, v + 'Skynet', heat, skyDefaultOf(heat, HEAT_SKY_START[heat]));
 // a fermentor's Temperature (OakBarn Brewery, 2026-12-06: "When Peltier is chosen for a fermentor, the temperature gauge cannot be read by
 // Skynet so total Manual control ... so always a choice, then no interface"): cooled under Skynet Control it is the Electronic probe Skynet
-// reads; else its pick, a Peltier on its own controller starting on External, any other on the Default Temperature
-export const fermSkyOn = (a, n) => { const c = a?.[`f${n}Cool`]; const dp = a?.devicePorts?.[`f${n}_peltier`]; return c === 'peltier' ? a?.[`f${n}Skynet`] === true || (!!dp && !dp.external) : !!c && c !== 'none' && FERMENTOR_COOLS.some(([k]) => k === c) && coolSkyOn(a, `f${n}`, c); };
-export const fermTempOf = (a, n) => { if (fermSkyOn(a, n)) return 'electronic'; const v = a?.[`f${n}Temp`]; if (POT_TEMP_PICK.some(([k]) => k === v)) return v;
-  return a?.[`f${n}Cool`] === 'peltier' ? 'external' : POT_TEMP_PICK.some(([k]) => k === a?.defTempKind) ? a.defTempKind : 'electronic'; };
+// reads; else its pick, starting on External (2026-12-06, his 4.27 picture: "Should be External if no Skynet Control")
+export const fermSkyOn = (a, n) => { const c = a?.[`f${n}Cool`], dp = a?.devicePorts?.[`f${n}_peltier`];
+  return c === 'peltier' ? (a?.[`f${n}Skynet`] ?? (dp ? !dp.external : skyDefaultOf('peltier', PELTIER_SKYNET_START))) === true : !!c && c !== 'none' && FERMENTOR_COOLS.some(([k]) => k === c) && coolSkyOn(a, `f${n}`, c); };
+export const fermTempOf = (a, n) => { if (fermTempLocked(a, n)) return 'electronic'; const v = a?.[`f${n}Temp`]; if (POT_TEMP_PICK.some(([k]) => k === v)) return v;
+  return fermSkyOn(a, n) ? (POT_TEMP_PICK.some(([k]) => k === a?.defTempKind) ? a.defTempKind : 'electronic') : 'external'; };
+// A Fermentation Chamber has its own Temperature Gauge besides the fermentor's (OakBarn Brewery, 2026-12-06, his Fermzilla picture: "A
+// fermentation Chamber would have its own Temperature Gauge in addition to one in Fermentor. The Fermentor could or could not have its own
+// Temperature Gauge that Skynet could read ... If under Skynet Control DDLB Methods of control: Hysteresis, Dead Band (2 Ports) and a
+// Temperature Gauge with Option to use one in a fermentor or a separate gauge. The list would be populated with all fermentors that are
+// Fermentation Chamber"). Under Skynet Control its Fermentor Control runs on that probe: Hysteresis cools only (one Port), Dead Band
+// heats and cools (two Ports, never both on)
+export const CHAMBER_METHODS = [['hysteresis', 'Hysteresis'], ['deadband', 'Dead Band (2 Ports)']];
+export const CHAMBER_OWN = 'own', CHAMBER_OWN_WORDS = 'Separate Chamber Gauge';
+export const chamberOn = (a, n) => a?.[`f${n}Cool`] === 'chamber' && fermSkyOn(a, n);
+export const chamberMethodOf = (a, n) => CHAMBER_METHODS.some(([k]) => k === a?.[`f${n}ChMethod`]) ? a[`f${n}ChMethod`] : 'hysteresis';
+// its Temperature choices: its own gauge, or the probe of any fermentor cooled by a Fermentation Chamber (this one's own, or another's
+// that Skynet reads)
+export const chamberProbeChoices = (a, n) => [[CHAMBER_OWN, CHAMBER_OWN_WORDS], ...Array.from({ length: fermentorCountOf(a?.fermentorCount) || 0 }, (_, i) => i + 1)
+  .filter(m => a?.[`f${m}Cool`] === 'chamber' && (m === n || TEMP_READ(fermTempOf(a, m))))
+  .map(m => [`f${m}`, `Fermentor ${m}${String(a?.[`f${m}Label`] ?? '').trim() ? `: ${String(a[`f${m}Label`]).trim()}` : ''} Temperature`])];
+export const chamberProbeOf = (a, n) => { const v = a?.[`f${n}ChTemp`]; return v && chamberProbeChoices(a, n).some(([k]) => k === v) ? v : CHAMBER_OWN; };
+// a fermentor's Temperature is set for it (Electronic, greyed out): a Peltier or Glycol under Skynet Control reads it, and so does a
+// Chamber that uses this fermentor's probe; a Chamber with its own gauge leaves the fermentor's Temperature a free choice
+export const fermTempLocked = (a, n) => fermSkyOn(a, n) && (a?.[`f${n}Cool`] !== 'chamber' || a?.[`f${n}ChTemp`] === `f${n}`);
+
 export const coolSkyOn = (a, f, cool) => skyOn(a, f + 'Skynet', cool, skyDefaultOf(cool, cool === 'peltier' ? PELTIER_SKYNET_START : COOL_SKY_START[cool]));
 const HEAT_SKY_TIP = 'Ticked: Skynet turns it on and off from a Port (a relay or SSR, or a gas valve and igniter). Unticked: a Manual control on the Tab; you turn it on and off by hand and press Done.';
 const COOL_SKY_TIP = 'Ticked: Skynet turns the cooling on and off from a Port, from the fermentor\'s probe. Unticked: a Manual control on the Tab; you turn it on and off by hand and press Done.';
@@ -729,6 +750,7 @@ export const FERMENTOR_ROWS = Array.from({ length: FERMENTORS_MAX }, (_, i) => {
     { id: coolId, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head,
       // its size on the same page (OakBarn Brewery, 2026-11-30: "add Gallons Size field on same screen"): kept in liters (Rule 2.59)
       vol: `f${n}Size`, temp: `f${n}Temp`,      // its Temperature (2026-12-06): Electronic, Analog Gauge or External
+      chamber: { method: `f${n}ChMethod`, temp: `f${n}ChTemp` },      // a Fermentation Chamber under Skynet Control: its Method of Control and its Temperature (2026-12-06)
       ask: `How is Fermentor ${n} cooled?`, why: 'Tick the one that cools this fermentor, or Not Cooled. Only the ways that fit its kind are here. Type its size too.',
       choices: (ctx, a) => a ? coolsFor(a[typeId]) : FERMENTOR_COOLS,
       // Skynet Control? under Peltier only (OakBarn Brewery, 2026-12-03, his 4.25 picture: "If Peltier is selected, the Skynet Control Check
@@ -950,10 +972,10 @@ export const SPARGE_VALVES = [['mball', 'Manual Ball Valve'], ['elbowMball', 'El
 // the Steam Slayer row's choices by its IP size (OakBarn Brewery, 2026-12-04, his Steam Slayer picture: "if IP = 2.0 TC" / "if IP = 1.5 TC";
 // "None is Ok on a High IP"); its first is the vessel's own Steam Slayer
 // the same words as the vessel box's 12A. Steam Slayer IP (OakBarn Brewery, 2026-12-06), without its IP size
-export const STEAM_CHOICES = { '2.0': [['rSlayer', 'Reducer 1.5 Steam Slayer'], ['reducer', 'Reducer 1.5 Open IP'], ['rElbowMball', 'Reducer 1.5 Elbow Manual Ball Valve'],
-  ['rElbowMotor', 'Reducer 1.5 Elbow Motorized Ball Valve'], ['none', 'Open IP']],
-  '1.5': [['slayer', 'Steam Slayer'], ['elbowMball', 'Elbow Manual Ball Valve'], ['elbowMotor', 'Elbow Motorized Ball Valve'], ['none', 'Open IP']] };
-export const steamChoicesOf = w => STEAM_CHOICES[w?.steamIp === '1.5' ? '1.5' : '2.0'];
+// only the Steam Slayer itself (OakBarn Brewery, 2026-12-06: "On DDLBs take out Elbow with Steam Slayer and just have Steam Slayer and
+// Reducer 1.5 Steam Slayer")
+export const STEAM_CHOICES = { '2.0': [['rSlayer', 'Reducer 1.5 Steam Slayer']], '1.5': [['slayer', 'Steam Slayer']] };
+export const steamChoicesOf = w => STEAM_CHOICES[w?.steamIp === '2.0' ? '2.0' : '1.5'];
 // what is on the Steam Slayer's IP: the Steam row's answer when it fits the IP size, else the Steam Slayer (with its Reducer on a 2.0 TC IP,
 // or as the vessel's box Reducer says on an older answer)
 export const steamFitOf = (w, x) => { const l = steamChoicesOf(w); return l.some(([k]) => k === x) ? x : l[0][0]; };
@@ -1113,7 +1135,7 @@ export const GAS_VALVE_POWER = [['12vdc', '12V DC'], ['24vdc', '24V DC'], ['24va
 // heats Skynet can run once ticked: plugged in through a relay or SSR, or gas through a gas valve and an igniter
 export const PLUG_HEATS = ['electricstove', 'hotplate'], GAS_HEATS = ['gasstove', 'turkeyfryer'];
 export const PORT_DEVS = { pump: ['pump', 'Pump'], element: ['element', 'Heating Element'], element2: ['element', 'Additional Heating Element'], probe: ['probe', 'Temperature Probe'],
-  burner: ['valve', 'Gas Burner Valve'], igniter: ['relay', 'Igniter'], chamber: ['relay', 'Fermentation Chamber Cooling'], peltier: ['relay', 'Peltier'], peltierHeat: ['relay', 'Peltier Heat'],
+  burner: ['valve', 'Gas Burner Valve'], igniter: ['relay', 'Igniter'], chamber: ['relay', 'Fermentation Chamber Cooling'], chamberHeat: ['relay', 'Fermentation Chamber Heat'], chamberProbe: ['probe', 'Fermentation Chamber Temperature Probe'], peltier: ['relay', 'Peltier'], peltierHeat: ['relay', 'Peltier Heat'],
   glycol: ['valve', 'Glycol Valve'], spargeProbe: ['probe', 'Sparge Return Temperature Probe'],
   spargeValve: ['valve', 'Sparge Return Motorized Ball Valve'], steamValve: ['valve', 'Steam Slayer Motorized Ball Valve'] };
 // whose Devices: the one vessel, Vessels 1 to 6, Fermentors 1 to 9
@@ -1129,10 +1151,15 @@ export function portNeeds(a, t) {
   if (t[0] === 'f') {
     const n = +t.slice(1); if (!(fermentorCountOf(a?.fermentorCount) >= n)) return out;
     const c = a?.[`f${n}Cool`]; if (!coolsFor(a?.[`f${n}Type`]).some(([k]) => k === c)) return out;
+    // not under Skynet Control (a Peltier or Fermentation Chamber on External Control too): a Manual control Widget on the Fermentor Tab,
+    // never a Device, so not on this list (2026-12-04; OakBarn Brewery, 2026-12-06, his Peltier picture: "This is not a device but a widget.
+    // All control is external and Skynet does not need to know. It should not even show on the Interface Page")
+    if (c !== 'none' && !fermSkyOn(a, n)) { /* Manual */ }
     // a Peltier saved with External Control not ticked heats and cools: Peltier Cool and Peltier Heat, two Ports
-    if (c === 'peltier' && a?.devicePorts?.[`f${n}_peltier`] && !a.devicePorts[`f${n}_peltier`].external) out.push(['peltier', 'relay', 'Peltier Cool'], ['peltierHeat', ...PORT_DEVS.peltierHeat]);
-    else if (c !== 'peltier' && !coolSkyOn(a, `f${n}`, c)) { /* Manual: a Manual control on the Tab, no Port (2026-12-04) */ }
-    else if (c === 'chamber' || c === 'peltier') put(c); else if (c === 'glycolcoil' || c === 'glycoljacket') put('glycol'); else return out;
+    else if (c === 'peltier' && a?.devicePorts?.[`f${n}_peltier`] && !a.devicePorts[`f${n}_peltier`].external) out.push(['peltier', 'relay', 'Peltier Cool'], ['peltierHeat', ...PORT_DEVS.peltierHeat]);
+    // a Fermentation Chamber: its Cooling, its Heat with Dead Band, its own gauge unless it uses a fermentor's probe (2026-12-06)
+    else if (c === 'chamber') { put('chamber'); if (chamberMethodOf(a, n) === 'deadband') put('chamberHeat'); if (chamberProbeOf(a, n) === CHAMBER_OWN) put('chamberProbe'); }
+    else if (c === 'peltier') put(c); else if (c === 'glycolcoil' || c === 'glycoljacket') put('glycol'); else return out;
     if (TEMP_READ(fermTempOf(a, n))) put('probe');      // only a probe Skynet reads has a Port (2026-12-06)
     return out;
   }
@@ -1153,9 +1180,9 @@ export function portNeeds(a, t) {
   // the Temperature Probe in the Sparge Return's Tee (OakBarn Brewery, 2026-12-06, his 4.12 picture: "Needed to be added to the Interface
   // portion to set port")
   try { const w = interviewPot(a, t); if (w.sparge && w.sparge !== 'none' && w.spargeTee && w.spargeTee !== 'none') put('spargeProbe');
-    // a Motorized Ball Valve on the Sparge Return (11A) or the Steam Slayer (12A) needs its Port too (2026-12-06: built in its chain on the Build Tab)
+    // a Motorized Ball Valve on the Sparge Return (11A) needs its Port too (2026-12-06: built in its chain on the Build Tab)
     if (w.sparge && w.sparge !== 'none' && /motor/i.test(w.spargeShut || '')) put('spargeValve');
-    if (w.steam && w.steam !== 'none' && /Motor$/.test(w.steamFit || '')) put('steamValve'); } catch { }
+    /* a Steam Slayer has no valve of its own on its IP (2026-12-06: only the Steam Slayer, or its Reducer and the Steam Slayer) */ } catch { }
   return out;
 }
 // every Device on the list: { id (v1_element ...), t, k, kind, words, owner }
@@ -1644,7 +1671,8 @@ export function startAnswers(ctx, list = SETUP_QUESTIONS) {
   for (const q of list) if (q.sky) { const st = a[q.id] ? !!skyStartOf(q, a[q.id]) : true; a[q.sky.key] = st ? ctx.defaults?.[q.sky.key] !== false : ctx.defaults?.[q.sky.key] === true; }      // Skynet Control?: the start of the one ticked unless saved the other way
   if (ctx.defaults?.defProbeType) a.defProbeType = ctx.defaults.defProbeType;
   for (const k of ['defTempKind', 'defTempMount', 'hsvOutletValve', 'hsvTangentialValve']) if (ctx.defaults?.[k]) a[k] = ctx.defaults[k];      // Temperature Defaults (2026-12-05)      // Default settings' Probe Type: a new vessel's probe starts on it
-  for (const q of list) if (q.temp && ctx.defaults?.[q.temp]) a[q.temp] = ctx.defaults[q.temp];      // a fermentor's Temperature (2026-12-06)
+  for (const q of list) if (q.temp && ctx.defaults?.[q.temp]) a[q.temp] = ctx.defaults[q.temp];
+  for (const q of list) if (q.chamber) for (const k of [q.chamber.method, q.chamber.temp]) if (ctx.defaults?.[k]) a[k] = ctx.defaults[k];      // a Chamber's Method and Temperature      // a fermentor's Temperature (2026-12-06)
   for (const q of list) if (q.vol) { const l = ctx.defaults?.[q.vol + 'L']; a[q.vol + 'L'] = l ?? null; a[q.vol] = volShown(l, a.units); }      // a size beside the Tick Boxes
   return a;
 }
@@ -1783,6 +1811,7 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
     if (q.sky) { const t = a[q.id]; if (skyTicksOf(q).some(x => String(x) === String(t))) { if (q.sky.use && t === 'aio') brewDefaults[q.sky.use] = 'aio'; const on = a[q.sky.key] ?? skyStartOf(q, t); if (!!on !== !!skyStartOf(q, t)) brewDefaults[q.sky.key] = !!on; else delete brewDefaults[q.sky.key]; } else delete brewDefaults[q.sky.key]; }
     if (q.other) { const t = String(a[q.other.key] ?? '').trim(); if (t && a[q.id] === q.other.tick) brewDefaults[q.other.key] = t; else delete brewDefaults[q.other.key]; }      // a vessel's Label
     if (q.temp) { const t = a[q.temp]; if (POT_TEMP_PICK.some(([k]) => k === t)) brewDefaults[q.temp] = t; else delete brewDefaults[q.temp]; }
+    if (q.chamber) for (const k of [q.chamber.method, q.chamber.temp]) { if (a[k]) brewDefaults[k] = a[k]; else delete brewDefaults[k]; }
     if (q.vol) { const l = a[q.vol + 'L']; if (+l > 0) brewDefaults[q.vol + 'L'] = Math.round(+l * 1000) / 1000; else delete brewDefaults[q.vol + 'L']; }      // a size, in liters
     if (q.save === 'defaults') {
       if (q.id === 'breweryName') { const t = String(v ?? '').trim(); if (t) brewDefaults.breweryName = t; else delete brewDefaults.breweryName; }

@@ -2119,6 +2119,11 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   **External Control** on the title line, ticked to start: no Interface or Port, its Name Ext_Label_TabID, built as a Switch set by hand (.confirmation). Off, Skynet runs it
   from a Port, and a Peltier shows a blue pop-up with the wiring it needs ("the User must create the wiring to conform with how Skynet
   Deadband works").
+  **CHANGED 2026-12-06** (OakBarn Brewery, his Peltier picture: "This is not a device but a widget. All control is external and Skynet
+  does not need to know. It should not even show on the Interface Page as it is manually controlled external to Skynet"): a Peltier or
+  Fermentation Chamber without Skynet Control (its Skynet Control? unticked) is **not on the list**: Save and Build makes it a Manual
+  control Widget (a Switch with a confirmation) on the Fermentor Tab, never a Device. Only one under Skynet Control is on the list, its
+  External Control unticked; ticking it there unticks its Skynet Control? and takes it off the list.
 - **CHANGED 2026-11-30, Peltier run by Skynet = two Ports** (OakBarn Brewery: "since it both heats and cools, I would assume 2"; DIY
   Peltier builds swap its polarity with two relays): a Peltier saved with External Control not ticked becomes **Peltier Cool** and
   **Peltier Heat** on the list, each on its own Port; the two relays swap the Peltier's + and -. Save and Build adds a **Fermentor
@@ -2194,7 +2199,10 @@ it can be read across the brewery. ✕ before a click closes the button without 
 they have the focus to a larger size that can display the entire choice inside a one line DDLB. Return to a smaller size when focus is
 lost. Limit DDLB to One Line"). A dropdown (DDLB) never wraps to a second line. Clicked or tabbed into, it grows wide enough to show its
 longest choice on one line, drawn over what is beside it (nothing on the page moves), never past the right edge of the window; when the
-focus leaves it goes back to its own size. In the whole Panel and its Help (public/ddlbgrow.js). Help 155.
+focus leaves it goes back to its own size. **Enter in a dropdown goes to the next field; it does not open the choices** (OakBarn
+Brewery, 2026-12-06: "In a DDLB, Enter should go to the next field, not bring up choices"); from the last field it goes to the main
+button (Next, Save, OK). A click, the arrow keys and Alt+Down still open or change the list. In the whole Panel and its Help
+(public/ddlbgrow.js). Help 155.
 
 2.80 **A place on a vessel is picked only from the Vessel Layout's places** (OakBarn Brewery, 2026-12-05, typos fixed: "Any DDLB using a
 Choice of WHERE an IP is Placed must only use the Ones available in the Vessel Layout. Front and Back become Part of the Choice list
@@ -7005,7 +7013,8 @@ greyed out with its pump name. A **User pump** (its own picture) has **one path 
 saves from a field. **Exception, a new Device:** until it is added, Enter (or picking from one of its dropdowns) jumps to the next
 field of its sequence: 1 Label, 2 Interface, 3 Available Ports, 4 Tab, then Orientation (a Pump), then the **➕ Add Device**
 button, where Enter adds it. The Name, Cover, X, Y, Width and Height are skipped by Enter (Tab or a click reaches them). The box
-opens with the focus on the first empty field of the sequence. Arrow keys change a dropdown without jumping on. (Help 82) The Pump
+opens with the focus on the first empty field of the sequence. Arrow keys change a dropdown without jumping on. Outside these
+dialogs too, Enter in a dropdown goes to the next field (Rule 2.79). (Help 82) The Pump
 Add box has its own order of focus (Rule 18.38).
 
 18.21 **Pump Device Properties are Fritz's screen 9** (2026-11-04, [docs/Blichmann_Pump_Sequence.png](Blichmann_Pump_Sequence.png)):
@@ -7924,7 +7933,8 @@ result will be the same look and feel Skynet Panel or Importer"; thread "Build t
    **Vessel Builder** panel is on **the other side**, with a dialog only for what was chosen.
 4. **Heater and Probe pickers:** a dropdown of the existing Heating Elements (or Temperature Probes) not built into anything, and
    **➕ Add new**, which runs the usual Add dialogs. The one picked is **built into the vessel** (Rule 5.31) and keeps its name and
-   Port; its readout sits on the vessel like the Three Vessel sample's HLT and its picture gets a hot spot. Until one is picked the
+   Port; its readout sits on the vessel like the Three Vessel sample's HLT, never over its Sight Gauge (narrower and to the
+   other side of it; OakBarn Brewery, 2026-12-06), and its picture gets a hot spot. Until one is picked the
    spot shows faintly, closed, and its hot spot opens the picker.
 5. **The Drain, Tangential and Sparge Arm pieces** (2026-11-09): each one chosen has a row on the Vessel Builder panel; it opens
    **up to 3 pieces**, from the vessel out: **None, Valve, Elbow, Tee, Priming Tee** (a Tangential Inlet and a Sparge Arm have
@@ -8195,7 +8205,16 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    is shown on its own controller: like an Analog Gauge it has no Device and no Port, and picking it anywhere (a vessel box, Build a
    Vessel, Default settings, a fermentor) shows one blue pop-up to Acknowledge. Only an Electronic probe gets a Port on the Setup
    Interview's Interface list. A fermentor's Temperature is a choice on its cooled page: under Skynet Control it is the Electronic probe;
-   a Peltier on its own controller (External Control) starts on External, so it is run by hand and has no probe Port.
+   without Skynet Control (Skynet Control? unticked, or Not Cooled) it starts on External (OakBarn Brewery, 2026-12-06, his 4.27
+   picture: "Should be External if no Skynet Control"), so it is run by hand and has no probe Port; changing the tick sets it again.
+   A **Fermentation Chamber** has its own temperature gauge besides the fermentor's (OakBarn Brewery, 2026-12-06, his Fermzilla picture:
+   "A fermentation Chamber would have its own Temperature Gauge in addition to one in Fermentor ... If under Skynet Control DDLB Methods
+   of control: Hysteresis, Dead Band (2 Ports) and a Temperature Gauge with Option to use one in a fermentor or a separate gauge. The
+   list would be populated with all fermentors that are Fermentation Chamber"). Under Skynet Control: **Method of Control** Hysteresis
+   (cooling only, one Port) or Dead Band (2 Ports) (Chamber Cool + Chamber Heat, never both on); **Chamber Temperature** Separate Chamber
+   Gauge (its own probe Device) or the probe of any fermentor cooled by a Fermentation Chamber that Skynet reads (picking its own
+   fermentor's makes that Temperature Electronic). Save and Build adds a Fermentor Control (Rule 6.30) on it. The fermentor's own
+   Temperature stays a free choice under a Chamber with its own gauge.
 4. **Left and Right are as you face the vessel** (OakBarn Brewery, 2026-11-27: "Left as you face it").
 5. A **Mash Tun** asks its **False Bottom** height (blank: none), drawn as a dashed line. The Outlet stays below it at its usual height
    ("the Outlet is below the false bottom so the standard height is probably correct").
@@ -8211,9 +8230,11 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    should be built on the Build Tab like the Built in the interview"; his picture of a Sparge Return with an Elbow, Manual valve and
    Instrument Tee): the **Sparge Return** from its IP: its Inlet Shutoff (an Elbow turned down with the valve under it, or the valve out
    the side), then the Instrument Tee or Long Tee with its Temperature Probe in the branch, the branch straight out from the run (out from
-   the vessel after an Elbow, down in a level run); the **Steam Slayer** from its IP: on a 2.0 TC IP a 2 to 1.5 Reducer first, then the
-   **Steam Slayer** itself (a TC Pipe Fittings Widget, Skynet picture 292, its drain down; flipped on the left side), or an Elbow turned
-   down with its Manual or Motorized Ball Valve under it, or the Reducer only. Each chain's end is left open for a hose or pipe. From the
+   the vessel after an Elbow, down in a level run); the **Steam Slayer** from its IP: the **Steam Slayer** itself (a TC Pipe Fittings Widget,
+   Skynet picture 292, drawn as OakBarn Brewery's Steam Slayer picture: upright, its short 1.5 TC side outlet on the IP; flipped on the left
+   side), straight on a 1.5 TC IP (to start, no Reducer) or on a 2 to 1.5 Reducer on a 2.0 TC IP; no Elbow and no valve (OakBarn Brewery,
+   2026-12-06: "It does not need an Elbow to attach to a vessel but is 1.5 TC fittings ... On DDLBs take out Elbow with Steam Slayer";
+   "Steam Slayer no reducer"). Each chain's end is left open for a hose or pipe. From the
    Setup Interview the Sparge Return's Temperature Probe and a **Motorized Ball Valve** on either (each on the Interface list, with its
    Port; Labels "<vessel Label> Sparge Return Valve" and "<vessel Label> Steam Slayer Valve") go in their chain. Built outside the
    interview, the Tee goes in with no probe (a Tee with a Temperature Probe can take its place, Rule 5.30) and a Motorized valve is
@@ -8254,6 +8275,12 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-06: Rule 5.37 (OakBarn Brewery: "I want a means to add a pivot point on an existing hose"): in Edit layout a hose has a small ring halfway between each two of its points; one click adds a bend point there that drags at once; two quick clicks on a bend point take it away; ↩ Put back (Ctrl+Z) undoes it. Help 153 (and French). BruControl Import: its Build page is the Panel's Edit layout, so it works the same there.
 - 2026-12-05: Default settings Skynet Control Defaults (OakBarn Brewery: "A New Default section dealing with Skynet Control. In that section: 1. Heating Elements, 2. Peltier Control (and all other Fermentation Cooling Type Controls)"): one Tick Box each for Heating Elements (also the Bottom Heater), Fermentation Chamber, Peltier, Glycol Coil and Glycol Jacket; the Setup Interview's Skynet Control? tick starts on it (Peltier unticked, the rest ticked, as before). Help 155.
 - 2026-12-05: Default settings Temperature Defaults (OakBarn Brewery, his Temperature Defaults picture: "Electronic will be original Skynet Default. The Choice here are only 2 Choices here and on a Vessel Dialog"; "Only appears if Temperature is Electronic"; "Only displayed on a Vessel Properties if the Temperature Check Box is checked"): the section Temperature Probe is now Temperature Defaults with Temperature (Electronic or Analog Gauge), Thermowell, and Probe Type only for Electronic; a vessel's 4. Temperature has only Electronic and Analog Gauge (None gone) and shows only with its Temperature Probe ticked (Build a Vessel: a 4. Temperature Probe Tick Box; Setup Interview: the parts page). Help 155, 166, 248.
+- 2026-12-06: Rule 19.5 (OakBarn Brewery: "Temperature or heater displays on a vessel in the Build are on top of underlying things like sight gauges. The Display should be like the ones in Vessel # sample"): a vessel's Temperature and Heater readouts sit like the Three Vessel sample's, never over its Sight Gauge, the Heater readout under the Temperature one.
+- 2026-12-06: Rule 19.13 Steam Slayer (OakBarn Brewery, his Steam Slayer picture: "It does not need an Elbow to attach to a vessel but is 1.5 TC fittings. The short side outlet is what attaches to the vessel. On DDLBs take out Elbow with Steam Slayer and just have Steam Slayer and Reducer 1.5 Steam Slayer"; "Steam Slayer no reducer"): its lists are 1.5 TC Steam Slayer (to start) and 2.0 TC Reducer 1.5 Steam Slayer; picture 292 redrawn as his picture. Help 166, 248.
+- 2026-12-06: Rule 19.13 item 3: a Fermentation Chamber under Skynet Control picks its Method of Control (Hysteresis / Dead Band (2 Ports)) and its Chamber Temperature (Separate Chamber Gauge or a chamber fermentor's probe); Save and Build adds its Fermentor Control (OakBarn Brewery, his Fermzilla picture). Help 248.
+- 2026-12-06: Rule 2.75 External Control changed (OakBarn Brewery, his Peltier picture: "This is not a device but a widget ... It should not even show on the Interface Page"): a Peltier or Fermentation Chamber without Skynet Control is a Manual control Widget on the Fermentor Tab, not on the Match each Device to a Port list. Help 248.
+- 2026-12-06: Rule 19.13 item 3 amended (OakBarn Brewery, his 4.27 picture: "Should be External if no Skynet Control"): a fermentor's Temperature starts on External whenever it is not under Skynet Control (was only a Peltier); the Skynet Control? tick sets it again. Help 248.
+- 2026-12-06: Rule 2.79 amended (OakBarn Brewery: "In a DDLB, Enter should go to the next field, not bring up choices"): Enter in any dropdown, anywhere, moves to the next field (last field: the main button); Rule 18.20 points to it. Help 155, 82.
 - 2026-12-05: Added Rule 2.79 (OakBarn Brewery: "Any DDLB expand when they have the focus ... Limit DDLB to One Line"): every dropdown is one line and grows to show its longest choice while it has the focus. Help 155.
 - 2026-12-05: Rule 2.80 (OakBarn Brewery: "Add Bottom"): the Vessel Layout gets a Bottom picture with Bottom Drain and Bottom on Skirt, the Drain's two bottom places. Help 248.
 - 2026-12-05: Added Rule 2.80 (OakBarn Brewery: "Any DDLB using a Choice of WHERE an IP is Placed must only use the Ones available in the Vessel Layout"): the Drain's first place is Front Low Center (was Center Low). Help 248.

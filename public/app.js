@@ -37,7 +37,7 @@ import { CAL_KINDS, CAL_TYPES, calSummary, pairsFrom, pairsText, pwmVolts } from
 import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, startTabFor, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, cloneName, cloneNumber, widgetTypeId, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe } from './recipeinterview.js';
-import { PELTIER_DB_POP, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, GAS_BURNER_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf } from './setupinterview.js';
+import { PELTIER_DB_POP, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, GAS_BURNER_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeChoices, chamberProbeOf } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -8062,6 +8062,19 @@ async function buildBrewery(a, how) {
     let name = base; for (let i = 2; [...draft.elements, ...draft.graphics].some(q => String(q.name ?? '').toLowerCase() === name.toLowerCase()); i++) name = `${base}_${i}`;
     e.name = name; hotOnly(e, t); stackNew(e); draft.elements.push(e);
   }
+  // a Fermentation Chamber under Skynet Control: its Fermentor Control on the Chamber Temperature, cooling only (Hysteresis) or heating and
+  // cooling (Dead Band, 2 Ports) (OakBarn Brewery, 2026-12-06, his Fermzilla picture)
+  for (const t of new Set(list.map(x => x.t))) {
+    const cool = devs[`${t}_chamber`]; if (t[0] !== 'f' || !cool || cool.external) continue;
+    const n = +t.slice(1), src = chamberProbeOf(a, n), probe = src === CHAMBER_OWN ? devs[`${t}_chamberProbe`] : devs[`${src}_probe`];
+    const heat = chamberMethodOf(a, n) === 'deadband' ? devs[`${t}_chamberHeat`] : null; if (!probe) continue;
+    const u = under[t] ??= { x: 40, y: 60 + (n - 1) * 200, n: 0 }, label = `${targetWords(t)} Chamber`;
+    const e = { type: FERM_TYPE, label, workspace: tabOf(cool, t), input: probe.name, heat: heat?.name ?? '', cool: cool.name, mode: 'auto', ...Object.fromEntries(FERM_SETTINGS.map(([, k, , d]) => [k, d])),
+      x: u.x + u.n * 210, y: u.y, w: 190, h: 60, offText: 'OFF' }; u.n++;
+    const base = plainLetters(label).replace(/\s+/g, '_').replace(/[^\w]/g, '');
+    let name = base; for (let i = 2; [...draft.elements, ...draft.graphics].some(q => String(q.name ?? '').toLowerCase() === name.toLowerCase()); i++) name = `${base}_${i}`;
+    e.name = name; hotOnly(e, t); stackNew(e); draft.elements.push(e);
+  }
   // a heat source or a way of cooling with Skynet Control? unticked: a Manual control (a Switch with a confirmation), under its vessel or
   // fermentor (OakBarn Brewery, 2026-12-04, his 4.2 picture: "Unchecked becomes manual widget with confirmation"; his 4.25 picture)
   const manualCtl = (t, words, note) => {
@@ -8072,7 +8085,7 @@ async function buildBrewery(a, how) {
   for (const tg of buildTargets(a)) { const heat = a[tg === 'vessel' ? 'vesselHeat' : tg + 'Heat'];
     if (heat in HEAT_SKY_START && !heatSkyOn(a, tg, heat)) manualCtl(tg, (VESSEL_HEATS.find(([k]) => k === heat)?.[1] || 'Heat').replace(/\n/g, ' ')); }
   for (let n = 1; n <= (fermentorCountOf(a.fermentorCount) || 0); n++) { const c = a[`f${n}Cool`];
-    if (c in COOL_SKY_START && !coolSkyOn(a, `f${n}`, c)) manualCtl(`f${n}`, (FERMENTOR_COOLS.find(([k]) => k === c)?.[1] || 'Cooling'), MONITOR_NOTE); }
+    if ((c in COOL_SKY_START || c === 'peltier') && !fermSkyOn(a, n)) manualCtl(`f${n}`, (FERMENTOR_COOLS.find(([k]) => k === c)?.[1] || 'Cooling'), MONITOR_NOTE); }
   renderTabs(); renderWs();
   // kept on the Brain at once, so the Build is never lost, even if Skynet, the Brain or the computer is shut down before it is
   // finished (OakBarn Brewery, 2026-12-04: "A temporary Build if not saved must not be trashed even with a computer shut down"; Rule 4.1)
@@ -8139,7 +8152,7 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
       // a Standing Pilot or Electronic Ignition valve: the burner picture is the valve itself (OakBarn Brewery, 2026-12-04: "Also set the Burner Graphic")
       if (GAS_BURNER_PICS[kind]) { [e.imageOff, e.imageOn] = GAS_BURNER_PICS[kind]; e.w = e.h = 200; }
     } else if (x.kind === 'valve') e = { name: 'ValveNew', ...clone(PRESETS.valve) };
-    else e = { ...(EXT_KINDS.includes(x.k) ? { external: !(x.k === 'peltier' && a?.[x.t + 'Skynet'] === true) } : {}),      // a Peltier: its Skynet Control? on the cooled page (his 4.25 picture)
+    else e = { ...(EXT_KINDS.includes(x.k) ? { external: false } : {}),      // only on this list under Skynet Control (his 4.25 picture; External = a Widget, 2026-12-06)
       name: 'DO_New', type: 'digitalOut', w: 150, h: 150, imageOn: 'Images/Skynet/Lights_LEDs/led_green.svg', imageOff: 'Images/Skynet/Lights_LEDs/led_red.svg', label: x.words.replace(/\s+/g, '') };
     // an Igniter: the kind picked for the vessel (10B. Igniter) goes with it (OakBarn Brewery, 2026-12-04: "there was a previous question as to
     // type of igniter. It is not on the Digital Output Device property sheet but should be")
@@ -8150,7 +8163,7 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
     // a Gas Burner Valve: "<vessel Label> Gas Valve", its Igniter "<vessel Label> Igniter", and the Burner Voice Command "<vessel Label> Burner"
     // (OakBarn Brewery, 2026-12-06, his Gas Burner Valve picture: "label Defaults to Vessel Label + Gas Valve. Additional Voice Command Vessel
     // Label + Burner")
-    { const own = ownerLabel(a, x.t), word = x.k === 'spargeProbe' ? 'Sparge Return Temperature' : x.kind === 'probe' ? 'Temperature' : x.k === 'element2' ? 'Heater 2' : x.kind === 'element' ? 'Heater'
+    { const own = ownerLabel(a, x.t), word = x.k === 'spargeProbe' ? 'Sparge Return Temperature' : x.k === 'chamberProbe' ? 'Chamber Temperature' : x.kind === 'probe' ? 'Temperature' : x.k === 'element2' ? 'Heater 2' : x.kind === 'element' ? 'Heater'
         : x.k === 'burner' ? 'Gas Valve' : x.k === 'igniter' ? 'Igniter' : x.k === 'spargeValve' ? 'Sparge Return Valve' : x.k === 'steamValve' ? 'Steam Slayer Valve' : x.t[0] === 'f' ? x.words : '';      // a fermentor's: "Brew Built Peltier" (2026-12-06, his picture: "Label was added when Built")
       if (own && word) e._ivBox = { label: `${own} ${word}` };      // the Label box starts on it
       if (own && x.k === 'burner') e.burnerVoice = `${own} Burner`; }
@@ -9509,7 +9522,9 @@ const probeShortKey = x => x.sensor === 'thermocouple' ? (x.tcType === 'K' ? 'tc
 const probeShort = (l, x) => PROBE_SHORT[probeShortKey(x)] || shortWords(l);
 // External Control (a Peltier or Fermentation Chamber of the Setup Interview): its own controller does the work, set by hand like a Manual control
 const EXT_KINDS = ['peltier', 'chamber'];
-const EXT_CTL_TIP = 'Ticked: it has its own controller and is set by hand, like a Manual control. No Interface or Port. Not ticked: Skynet runs it from a Port (a Peltier from two: Peltier Cool and Peltier Heat).';
+const CHAMBER_METHOD_TIP = 'Hysteresis: Skynet turns the cooling on and off from the Chamber Temperature, one Port. Dead Band (2 Ports): Skynet heats and cools, a Port for each, never both on.';
+const CHAMBER_TEMP_TIP = 'The temperature Skynet runs the chamber on: its own gauge in the chamber, or the probe of a fermentor in a Fermentation Chamber.';
+const EXT_CTL_TIP = 'Ticked: it has its own controller and is set by hand. It leaves this list and is built as a Manual control Widget, not a Device. Not ticked: Skynet runs it from a Port (a Peltier from two: Peltier Cool and Peltier Heat).';
 // its Name with no Interface or Port: Ext_Label_TabID, unique
 const extSuggestion = (w, self) => uniqueName(noSpaces(`Ext_${String(w.label ?? '').trim()}_${tabIdOf(w.workspace) || ''}`).replace(/_+$/, ''), n => nameTaken(n, self), tabIdOf(w.workspace));
 // the Gas Valve kinds in short words; the rest in its Hover Help
@@ -10095,7 +10110,7 @@ function potLook(w, mode, PW = 240) {
     // the Steam Slayer: its 2 in fitting on its IP, with a sample pipe out to the side (its own drawing comes later; OakBarn Brewery,
     // 2026-11-28: "Building a vessel steam slayer did not create IP": nothing was drawn there)
     else if (p.part === 'steamSlayer') { if (mode === 'pipes') bar(x, y, p.x < 0.5 ? 0 : PW + 2 * M, y);
-      { const big = w.steamIp !== '1.5', r = big ? 11 : 8; box.append(h('div', { class: 'potLookOpen' + (big ? ' potLookSteam' : ''), title: `${p.name}: ${big ? '2.0' : '1.5'} TC IP`, style: `left:${x - r}px;top:${y - r}px` })); }      // its IP's size (2026-12-06)
+      { const big = w.steamIp === '2.0', r = big ? 11 : 8; box.append(h('div', { class: 'potLookOpen' + (big ? ' potLookSteam' : ''), title: `${p.name}: ${big ? '2.0' : '1.5'} TC IP`, style: `left:${x - r}px;top:${y - r}px` })); }      // its IP's size (2026-12-06)
       // as Built: the Steam Slayer itself out the side, a tube hanging down with its cold water inlet, and its Reducer when picked
       // (OakBarn Brewery, 2026-11-30: "and on a steam slayer": nothing was drawn on the Built picture)
       // what is on its IP (OakBarn Brewery, 2026-12-04, his Steam Slayer picture): the Steam Slayer, a Reducer only, or an Elbow with a Manual
@@ -10193,7 +10208,7 @@ function potPortsMake(g, o, want) {
     vbAttach(g, k, kind, e);
   }
   // their readouts one under the other (made together, so each counts the others when it is attached)
-  for (const [kind, top, step] of [['element', 0.36, 70], ['float', 0.7, 60]]) made.filter(e => e.vpKind === kind).forEach((e, i) => { e.y = Math.round(g.y + g.h * top + i * step); });
+  for (const [kind, top, step] of [['element', 0.36, 70], ['float', 0.7, 60]]) made.filter(e => e.vpKind === kind).forEach((e, i) => { e.y = Math.round(g.y + (kind === 'element' ? Math.max(g.h * top, g.h * 0.12 + 80) : g.h * top) + i * step); });
   renderWs();
   toast(`Made: ${made.map(e => e.name).join(', ')}`, false, 8000);
 }
@@ -10220,7 +10235,13 @@ function vbAttach(g, k, kind, e) {
   const nf = draft.elements.filter(x => x.integratedIn === g.id && isVPart(x) && x.vpKind === 'float').length;
   Object.assign(e, { integratedIn: g.id, integratedAs: 'ip:' + k, vpKind: kind, workspace: g.workspace }, kind === 'float' ? {} : VB_LOOK[kind === 'element' ? 'element' : 'probe']);
   if (kind === 'float' && g.vbKinds?.[k]) e.activeLow = g.vbKinds[k] !== 'no';      // Normally Closed or Normally Open, as answered
-  e.x = Math.round(g.x + g.w * 0.17); e.y = Math.round(g.y + (kind === 'element' ? g.h * 0.36 + n * 70 : kind === 'float' ? g.h * 0.7 + nf * 60 : g.h * 0.12));
+  // on the vessel like the Three Vessel sample's (centered, 170 wide), but never over its Sight Gauge: narrower and to the other side of it
+  // (OakBarn Brewery, 2026-12-06: "Temperature or heater displays on a vessel in the Build are on top of underlying things like sight
+  // gauges. The Display should be like the ones in Vessel # sample")
+  { let a0 = 0.08, a1 = 0.92; for (const p of g.userIps || []) if (/^Sight Gauge/.test(p.name || '')) { if (+p.x >= 0.5) a1 = Math.min(a1, +p.x - 0.08); else a0 = Math.max(a0, +p.x + 0.08); }
+    const room = Math.max(0, (a1 - a0) * (+g.w || 200)); if (kind !== 'float') e.w = Math.max(90, Math.min(+e.w || 170, Math.floor(room)));
+    e.x = Math.round(g.x + g.w * a0 + Math.max(0, room - (+e.w || 170)) / 2); }
+  e.y = Math.round(g.y + (kind === 'element' ? Math.max(g.h * 0.36, g.h * 0.12 + 80) + n * 70 : kind === 'float' ? g.h * 0.7 + nf * 60 : g.h * 0.12));
   delete g.vbWant[k]; if (g.vbKinds) { delete g.vbKinds[k]; if (!Object.keys(g.vbKinds).length) delete g.vbKinds; }
   const parts = draft.elements.filter(x => x.integratedIn === g.id && isVPart(x)), probe = parts.find(x => x.type === 'temperature');
   if (probe) for (const x of parts) if (x.vpKind === 'element' && !x.input) x.input = probe.name;      // its Heating Element holds the temperature of its probe
@@ -18143,7 +18164,12 @@ async function setupInterview({ first = false } = {}) {
             // every heat source and way of cooling gets it (OakBarn Brewery, 2026-12-04, his 4.2 and 4.25 pictures), and each change brings
             // the blue pop-up with ✔ Acknowledge, for Skynet or for Manual
             q.sky && on != null && skyTicksOf(q).some(t => String(t) === String(on)) ? underTick(h('p', { class: 'setupPlace setupUnder setupSky' }, h('label', { title: skyTipOf(q, on) },
-              'Skynet Control? ', h('input', { type: 'checkbox', ...((a[q.sky.key] ?? skyStartOf(q, on)) ? { checked: true } : {}), onchange: e => { a[q.sky.key] = e.target.checked; persist();
+              'Skynet Control? ', h('input', { type: 'checkbox', ...((a[q.sky.key] ?? skyStartOf(q, on)) ? { checked: true } : {}), onchange: e => { a[q.sky.key] = e.target.checked;
+                // a fermentor's Temperature follows the tick: Electronic under Skynet Control, External without it (OakBarn Brewery,
+                // 2026-12-06, his 4.27 picture: "Should be External if no Skynet Control"); a pick made after the tick is kept
+                if (q.temp) { delete a[q.temp]; const ts = e.target.closest('dialog, body')?.querySelector(`select[data-k="${q.temp}"]`), n = +q.temp.slice(1, -4);
+                  if (ts) { ts.value = fermTempOf(a, n); ts.disabled = fermTempLocked(a, n); ts.title = ts.disabled ? 'Under Skynet Control: the Electronic probe Skynet reads.' : ''; } }
+                persist(); if (q.chamber && on === 'chamber') draw();      // its Method of Control and Temperature show or go
                 const what = ch.find(([k]) => String(k) === String(on))?.[1]?.replace(/\n/g, ' ') || 'It';
                 if (e.target.checked && on === 'peltier') bluePopup(PELTIER_DB_POP.title, PELTIER_DB_POP.lines); else { const pp = skyPop(what, e.target.checked); bluePopup(pp.title, pp.lines); } } })))) : '',
             // Other ticked: its box under it, never blank (OakBarn Brewery, 2026-12-02, his 4.3 picture: "if Other selected the Other Field
@@ -18175,8 +18201,16 @@ async function setupInterview({ first = false } = {}) {
               value: a[q.vol] ?? '', oninput: e => { a[q.vol] = e.target.value; a[q.vol + 'L'] = volLiters(e.target.value, a.units); } }), ' ', a.units === 'Metric' ? 'liters' : 'gallons')) : '',
             // its Temperature (OakBarn Brewery, 2026-12-06): Electronic, Analog Gauge or External; under Skynet Control it is the probe Skynet reads
             q.temp && a[q.id] ? h('p', { class: 'setupPlace' }, h('label', { title: TEMP_KIND_TIP }, h('b', {}, 'Temperature: '),
-              (sel => { const n = +q.temp.slice(1, -4), sky = fermSkyOn(a, n); sel.value = fermTempOf(a, n); sel.disabled = sky; if (sky) sel.title = 'Under Skynet Control: the Electronic probe Skynet reads.';
-                return sel; })(h('select', { 'data-k': q.temp, onchange: e => { a[q.temp] = e.target.value; persist(); } }, ...POT_TEMP_PICK.map(([k, w]) => h('option', { value: k }, w)))))) : '',
+              (sel => { const n = +q.temp.slice(1, -4), sky = fermTempLocked(a, n); sel.value = fermTempOf(a, n); sel.disabled = sky; if (sky) sel.title = 'Under Skynet Control: the Electronic probe Skynet reads.';
+                return sel; })(h('select', { 'data-k': q.temp, onchange: e => { a[q.temp] = e.target.value; persist(); if (q.chamber) draw(); } }, ...POT_TEMP_PICK.map(([k, w]) => h('option', { value: k }, w)))))) : '',
+            // a Fermentation Chamber under Skynet Control: its Method of Control and its own Temperature (OakBarn Brewery, 2026-12-06, his
+            // Fermzilla picture: "If under Skynet Control DDLB Methods of control ... and a Temperature Gauge with Option to use one in a
+            // fermentor or a separate gauge")
+            q.chamber && a[q.id] === 'chamber' && chamberOn(a, +q.chamber.temp.slice(1, -6)) ? (() => { const n = +q.chamber.temp.slice(1, -6);
+              const pick = (k, list, now, tip) => h('select', { 'data-k': k, title: tip, onchange: e => { a[k] = e.target.value; persist(); draw(); } },
+                ...list.map(([v, w]) => h('option', { value: v, ...(v === now ? { selected: true } : {}) }, w)));
+              return h('div', {}, h('p', { class: 'setupPlace' }, h('label', { title: CHAMBER_METHOD_TIP }, h('b', {}, 'Method of Control: '), pick(q.chamber.method, CHAMBER_METHODS, chamberMethodOf(a, n), CHAMBER_METHOD_TIP))),
+                h('p', { class: 'setupPlace' }, h('label', { title: CHAMBER_TEMP_TIP }, h('b', {}, 'Chamber Temperature: '), pick(q.chamber.temp, chamberProbeChoices(a, n), chamberProbeOf(a, n), CHAMBER_TEMP_TIP)))); })() : '',
             // no "Skip keeps Skynet's answer" line on any page (OakBarn Brewery, 2026-12-02, his 6.1 picture: "TMI KISS and there is no None
             // regardless!"; also crossed out on 4.3)
             h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', (tickedOf(q) == null && !q.nextBlank) || connMissing(q) || lblBlank(q) ? noNext()
@@ -18464,6 +18498,7 @@ async function setupInterview({ first = false } = {}) {
             // a 1-Wire circuit made in it goes on that Interface's answer
             for (const d of ivIfacesAfter || []) for (const i of IFACE_NUMS) if (a[`iface${i}`]?.name === d.name && d.oneWire) Object.assign(a[`iface${i}`], { oneWire: d.oneWire, oneWireLast: d.oneWireLast });
             // a Peltier's External Control is its Skynet Control? on the cooled page, the other way round: a change here changes it there
+            if (e && x.k === 'chamber' && e.external) a[x.t + 'Skynet'] = false;      // External Control ticked here: a Manual control Widget, off the list
             if (e && x.k === 'peltier') { a[x.t + 'Skynet'] = !e.external; if (a[x.t + 'Skynet'] !== PELTIER_SKYNET_START) S.config.brewDefaults = { ...(S.config.brewDefaults || {}), [x.t + 'Skynet']: a[x.t + 'Skynet'] }; else if (S.config.brewDefaults) delete S.config.brewDefaults[x.t + 'Skynet']; }
             if (e) { v[x.id] = e; saving = saving.then(async () => { const bd = { ...(S.config.brewDefaults || {}), devicePorts: devPortsClean(v, a), ...Object.fromEntries(IFACE_NUMS.filter(i => a[`iface${i}`]).map(i => [`iface${i}`, ifaceClean(a[`iface${i}`])])) };
               await api('PUT', '/ui/settings', { brewDefaults: bd }); S.config.brewDefaults = bd; ctx.defaults = bd; }).catch(err => toast('Setup Interview: the Device was not saved: ' + err.message, true));
