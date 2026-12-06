@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { defaultFolders, startFolder, findConfigs, isConfigName, summarize, settingsFile, loadSettings, saveSettings, pickFolderScript, pickFileScript, isoLocal } from '../lib/importer.js';
+import { defaultFolders, findConfigs, isConfigName, summarize, settingsFile, loadSettings, saveSettings, pickFolderScript, pickFileScript, isoLocal } from '../lib/importer.js';
 import { importerProfileDir, profileDir, openAppWindow } from '../lib/appwindow.js';
 
 // ONLY Documents\BruControl (the real Documents folder Windows reports); nowhere else (Fritz, 2026-11-06)
@@ -12,8 +12,6 @@ assert.deepEqual(defaultFolders(env, 'C:\\Users\\Fritz\\OneDrive\\Documents'), [
 assert.deepEqual(defaultFolders(env), ['C:\\Users\\Fritz\\Documents\\BruControl']);
 assert.ok(isConfigName('Oakbarn.BRUCFG') && isConfigName('default.config') && isConfigName('Default.brucfg'));
 assert.ok(!isConfigName('app.config') && !isConfigName('notes.txt'), 'only BruControl config files');
-assert.equal(startFolder(['a', 'b', 'c'], p => p === 'b'), 'b', 'the first folder that is there');
-assert.equal(startFolder(['a', 'b'], () => false), 'a', 'none there: the usual one, shown as not found');
 
 // a folder with config files in it and in a Backups subfolder; other files are left out
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bruimp-'));

@@ -197,8 +197,6 @@ export const SKYNET_CONSTANT_WORDS = [...SKYNET_CONSTANTS.map(c => c[0]), ...SKY
 // the value of a Skynet Constant (any upper or lower case), or undefined
 export const skynetConstant = name => BY_NAME.get(String(name ?? '').toLowerCase())?.[1];
 export const isSkynetConstant = name => BY_NAME.has(String(name ?? '').toLowerCase());
-// its Label: "Liters per Gallon"
-export const constantLabel = name => BY_NAME.get(String(name ?? '').toLowerCase())?.[4] ?? '';
 // skn_const_ names are kept for Skynet Constants: a Device, Widget or variable can't start with it
 export const isSkynetConstantName = name => String(name ?? '').toLowerCase().startsWith(SKYNET_CONSTANT_PREFIX);
 // how a constant shows in a list: 2.20462 (6 significant digits, no trailing zeros)

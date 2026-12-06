@@ -86,7 +86,6 @@ export const POT_HERMS_IN = [['high', 'Inlet High'], ['low', 'Inlet Low']];
 // the coil's two IPs, from its Inlet and Outlet sides: [inlet key, outlet key] (the panel's HERMS_SIDES has the same)
 export const potHermsKeys = v => v === 'dropin' ? ['dPotHermsIn', 'dPotHermsOut'] : v && v !== 'none' ? [v[0] + 'PotHermsIn', v[1] + 'PotHermsOut'] : [];
 export const POT_STEAM = [['right', 'Front High Right'], ['left', 'Front High Left'], ['none', 'None']];
-export const POT_REDUCER = [['none', '(None)'], ['reducer', '2 in to 1.5 in Reducer']];
 // the Steam Slayer's IP size (OakBarn Brewery, 2026-12-04, his Steam Slayer picture): on a 2.0 TC IP it goes on a Reducer
 export const POT_STEAM_IP = [['2.0', '2.0 TC'], ['1.5', '1.5 TC']];
 // a Steam Slayer on a 2.0 TC IP sits on a 2 in to 1.5 in Reducer; what the Setup Interview's Steam row put there (steamFit) says it first
@@ -230,23 +229,4 @@ export function potSvg(w) {
     `<rect x="1.5" y="${hy}" width="${hw}" height="${hh}" rx="3" fill="#808080" stroke="#111" stroke-width="2.5"/>` +
     `<rect x="${x1}" y="${hy}" width="${f(hw - 1.5)}" height="${hh}" rx="3" fill="#808080" stroke="#111" stroke-width="2.5"/>` +
     '</svg>';
-}
-// one line for each thing chosen
-export function potSummary(w) {
-  const word = (list, k) => list.find(([x]) => x === k)?.[1] || k, u = metricOf(w) ? 'cm' : 'in', L = [];
-  L.push(`${w.label || '(no Label)'}: ${w.vtype}, ${w.diameter || '?'} ${u} across and ${w.vheight || '?'} ${u} high`);
-  if (w.outlet !== 'none') L.push(`Outlet: ${word(POT_OUTLET, w.outlet)}, ${word(POT_VALVES, w.outletValve)}`);
-  if (potFalseBottom(w)) L.push(`False Bottom: ${potFalseBottom(w)} ${u} above the bottom`);
-  if (potHasTemp(w)) L.push(`Temperature: ${word(POT_TEMP, w.tempKind)}${w.tempKind === 'electronic' && w.probeType ? ' ' + w.probeType : ''}, ${word(POT_TEMP_MOUNT, w.tempMount)}, ${word(POT_PROBE, w.probe)}`);
-  for (const n of [1, 2]) if (w['float' + n] && w['float' + n] !== 'none') L.push(`Level or Float ${n}: ${word(POT_FLOAT_LOC, w['float' + n])}, ${w[`float${n}Ht`]} ${u} from the bottom, ${word(POT_FLOAT_NC, w[`float${n}Nc`])}`);
-  if (w.tangential !== 'none') L.push(`Tangential Inlet: ${word(POT_TANGENTIAL, w.tangential)}, ${word(POT_VALVES, w.tangentialValve)}`);
-  if (w.sight !== 'none') L.push(`Sight Gauge: ${word(POT_SIGHT, w.sight)}`);
-  if (w.volSensor !== 'none') L.push(`Volume Pressure Sensor: ${word(POT_VOLSENSOR, w.volSensor)}`);
-  if (w.heat === 'element') for (const [k, ht, n] of [['heater', 'heaterHt', 1], ['heater2', 'heater2Ht', 2]]) if (w[k] !== 'none') L.push(`Heater ${n}: ${word(POT_HEATER, w[k])}, ${w[ht]} ${u} above the bottom`);
-  if (w.heat === 'gas') L.push(`Gas Burner: ${word(POT_GAS, w.gas)}, Igniter ${word(POT_IGNITER, w.igniter)}`);
-  if (w.sparge !== 'none') L.push(`Sparge Return: ${word(POT_SPARGE, w.sparge)}; shutoff ${word(POT_SPARGE_SHUT, w.spargeShut)}; tee ${word(POT_SPARGE_TEE, w.spargeTee)}`);
-  if (w.steam !== 'none') L.push(`Steam Slayer: ${word(POT_STEAM, w.steam)}, IP ${w.steamIp === '1.5' ? '1.5' : '2.0'} TC${steamRd(w) ? ', 2 in to 1.5 in Reducer' : ''}`);
-  if (w.herms && w.herms !== 'none') L.push(`HERMS Coil: ${word(POT_HERMS_MAT, w.hermsMat)}, ${word(POT_HERMS, w.herms)}${w.herms[0] === w.herms[1] ? ', ' + word(POT_HERMS_IN, w.hermsIn) : ''}`);
-  const x = Object.entries(w.extras || {}).filter(([, v]) => v); if (x.length) L.push(`Additional IPs: ${x.map(([k, v]) => `${potFreePlaces({}).find(([p]) => p === k)?.[1] || k} ${word(POT_IP_TYPES, v)}${w.extraCaps?.[k] ? ' with an End Cap' : ''}`).join(', ')}`);
-  return L;
 }

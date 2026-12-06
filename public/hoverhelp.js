@@ -15,7 +15,6 @@ export function hoverDelayOf(v) {
 }
 let hoverDelay = HOVER_DELAY_MS;
 export const setHoverDelay = v => { hoverDelay = hoverDelayOf(v); return hoverDelay; };      // Panel: from its Default settings; Import: from the Panel's
-export const hoverDelayNow = () => hoverDelay;
 let layoutPic = null;
 export const setLayoutPic = f => { layoutPic = f; };      // the Panel draws the Vessel Layout for ⟪layout:⟫
 export const GAP = 6;                   // pixels between the name and the help box

@@ -3,7 +3,7 @@
 // and the importer folding stacked look-alikes (gblS_Brewery_Top_1/2/3) into one.
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import assert from 'node:assert/strict';
-import { Store, SOUND_PLAYER, orderChain } from '../lib/store.js'; import { Engine, compile } from '../lib/engine.js';
+import { Store, SOUND_PLAYER } from '../lib/store.js'; import { Engine, compile } from '../lib/engine.js';
 import { TimeVal } from '../lib/values.js';
 import { foldStacked, guessAlarmKind, rewriteAlarmLines } from '../lib/fold.js';
 
@@ -206,8 +206,6 @@ assert.equal(f.report[0].hidesDropped, 2);
   assert.throws(() => st.setProp('alm_Plain', 'step', 1), /0 to 0/);
   st.setProp('alm_Brew', 'setgraphic', 'Images/Skynet/Alarms/Alarm_Set_Hop.svg'); assert.equal(g('setgraphic'), 'Images/Skynet/Alarms/Alarm_Set_Hop.svg');
   // a timer's Alarm Chain: ordered by when each step goes On; a timed step goes to that step and sounds the Alarm
-  assert.deepEqual(orderChain([{ label: 'a', at: '00:05:00' }, { label: 'b' }, { label: 'c', at: '01:00:00' }]).map(x => x.label), ['c', 'a', 'b']);
-  assert.deepEqual(orderChain([{ label: 'a', at: '00:05:00' }, { label: 'c', at: '01:00:00' }], false).map(x => x.label), ['a', 'c']);
   const hd = fs.mkdtempSync(path.join(os.tmpdir(), 'almht'));
   fs.writeFileSync(path.join(hd, 'c.json'), JSON.stringify({ elements: [
     { name: 'alm_Hops', type: 'alarm', kind: 'hop', alarmClass: 'basic', timer: 'tm_B', chain: [{ label: 'Bittering', at: '00:20:00', foreColor: '#e74c3c' }, { label: 'Aroma', at: '00:05:00', foreColor: '#f1c40f' }] },

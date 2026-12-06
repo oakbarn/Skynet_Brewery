@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { POT_TEMPLATE, POT_IN, POT_PROBE, POT_TANGENTIAL, POT_GAS_WARNING, POT_TEMP, POT_FLOAT_LOC, POT_FLOAT_NC, potStart, potBox, potSpots, potProblems,
-  potSvg, potSummary, potFreePlaces, potHermsKeys, potHasTemp, potFalseBottom } from '../public/vesselpot.js';
+  potSvg, potFreePlaces, potHermsKeys, potHasTemp, potFalseBottom } from '../public/vesselpot.js';
 
 assert.ok(fs.existsSync(`templates/vessel/${POT_TEMPLATE}.json`), 'its Template is there');
 const tpl = JSON.parse(fs.readFileSync(`templates/vessel/${POT_TEMPLATE}.json`, 'utf8'));
@@ -55,7 +55,6 @@ assert.ok(!potFreePlaces(w).some(([k]) => k === 'flc'), 'the Outlet takes Front 
 assert.equal(spot({ ...w, extras: { bhl: 'TC 1.5' } }, 'xbhl').std, 'TC 1.5');
 // the picture: no pure white (Rule 2.7), drawn to its box
 assert.ok(!/#fff\b|#ffffff/i.test(potSvg(w))); assert.ok(potSvg(w).includes('preserveAspectRatio="none"'));
-assert.ok(potSummary(fl).some(t => /Level or Float 2: Back, 4 in from the bottom, Normally Open/.test(t)));
 console.log('vesselpot ok');
 // the Interface, Ports and Names pop-up right after 🔨 Build (2026-11-27: "a second tab to popup about the interface and Port then save";
 // "and Suggest Name"): every part needing a Port, then the parts made built in, with their Suggested Names (applyVParts)

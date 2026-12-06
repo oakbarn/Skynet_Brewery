@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import { Store } from '../lib/store.js';
-import { displayChoices, displayKey, displayWord } from '../public/datadisplay.js';
+import { displayChoices, displayKey } from '../public/datadisplay.js';
 import { importBruControl } from '../lib/bruimport.js';
 
 assert.equal(displayChoices({ type: 'temperature' }), null, 'a probe has one value');
@@ -14,7 +14,6 @@ assert.equal(displayKey({ type: 'flowMeter' }, 'Total'), 'total');
 assert.equal(displayKey({ type: 'pid' }, 'output %'), 'output');
 assert.equal(displayKey({ type: 'pid' }, 'Reading'), 'reading', 'the words without the ( ) part work');
 assert.throws(() => displayKey({ type: 'flowMeter', name: 'F' }, 'Volts'), /Rate and Total, Rate, Total/);
-assert.equal(displayWord({ type: 'scale' }, 'weight'), 'Weight');
 
 const d = fs.mkdtempSync(path.join(os.tmpdir(), 'ddisp'));
 const cfg = path.join(d, 'c.json');

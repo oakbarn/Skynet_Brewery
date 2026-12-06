@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Store } from '../lib/store.js';
-import { AUDIO_FOLDERS, AUDIO_PATRON, audioPicFor, audioFolderPic } from '../public/mediapaths.js';
+import { AUDIO_FOLDERS, audioPicFor, audioFolderPic } from '../public/mediapaths.js';
 import { searchTab, searchHelp, snippet } from '../public/skysearch.js';
 import { ON_TOP } from '../public/ontop.js';
 import { hopGroupOf, HOP_GROUPS, minutesHms, pullDate, importedActual, COMMON_ADJUNCTS, OTHER_ADJUNCT, MISC_TYPES, MISC_USES, MISC_LINE_UNITS, MISC_TIME_UNITS } from '../public/recipecalc.js';
@@ -19,7 +19,6 @@ const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
 // ---- items 1 and 2: six Audio folders (and Patron), each with its drawing; the Audio Widget's picture follows its sound's folder
 assert.deepEqual([...AUDIO_FOLDERS], ['Songs', 'Text_to_voice', 'Fanfare', 'Beep', 'Nature', 'Go_to_work']);
-assert.equal(AUDIO_PATRON, 'Patron');
 for (const f of AUDIO_FOLDERS) {
   assert.ok(fs.existsSync(path.join(ROOT, 'media', audioFolderPic(f))), `drawing for ${f}`);
   assert.ok(fs.existsSync(path.join(ROOT, 'media/sounds/Skynet', f)) || f !== 'Songs', 'Songs is in the release');

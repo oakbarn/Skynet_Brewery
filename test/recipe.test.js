@@ -1,11 +1,11 @@
 // The Skynet Recipe: BeerSmith .bsmx and BeerXML import, the Recipe tab sums, hop order and merged alerts, Skynet_Fields
-import { hopStands, nearestStand, standOf, standByTemp } from '../public/brewcalc.js';
+import { hopStands, standOf, standByTemp } from '../public/brewcalc.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { readRecipeFile, readBsmx, cleanRecipe, RecipeStore, HopAlerts, defaultBrewOn, brewOnEfficiency, recipeForBrowser, brewOnFromBrowser } from '../lib/recipe.js';
-import { hopUnitOf, yeastUnitOf, yeastAmountText, hopSchedule, calculateRecipe, recipeFieldValues, RECIPE_FIELDS, hopKgToUse, toKg, KG_OZ, sortHops, hopActualProblems, recipeField, HOP_FIELDS, gravityPoints, expectedGravity, RECIPE_LEVELS, recipeLevel, levelShowsTab, levelShowsBox, levelFermTypes, blankRecipe, RECIPE_DEFAULTS, measuredEfficiency, averageEfficiency, EFF_AVERAGE_OF } from '../public/recipecalc.js';
+import { hopUnitOf, yeastUnitOf, hopSchedule, calculateRecipe, recipeFieldValues, RECIPE_FIELDS, hopKgToUse, toKg, KG_OZ, sortHops, hopActualProblems, recipeField, HOP_FIELDS, gravityPoints, expectedGravity, RECIPE_LEVELS, recipeLevel, levelShowsTab, levelShowsBox, levelFermTypes, blankRecipe, RECIPE_DEFAULTS, measuredEfficiency, averageEfficiency, EFF_AVERAGE_OF } from '../public/recipecalc.js';
 import { ProfileStore } from '../lib/profiles.js';
 import { recipeValues } from '../lib/brewprocess.js';
 import { SCHEMA_KEYS } from '../lib/schemas.js';
@@ -255,7 +255,6 @@ assert.equal(tv.skn_rcp_Water_Ca, 40, 'no Water Profile picked: Tap Water');
 // a whirlpool temperature goes to the stand it fits: High 170 °F and above, Middle from 140 °F, Low below (no Defaults, 2026-11-19)
 {
   const st = hopStands({ pitchTempC: 20 });
-  assert.equal(nearestStand(67.5, st), 'Middle'); assert.equal(nearestStand(85, st), 'High'); assert.equal(nearestStand(25, st), 'Low');
   assert.equal(standOf({ stand: 'Low', wpTempC: 80 }, st), 'Low', 'its own pick first'); assert.equal(standOf({ wpTempC: 66 }, st), 'Middle'); assert.equal(standOf({}, st), '', 'no stand picked: none (no Defaults)');
   assert.ok(st.every(x => x.tempC === null && x.min === null), 'no Skynet numbers filled in');
   assert.equal(standByTemp(76.7), 'High'); assert.equal(standByTemp(76.6), 'Middle'); assert.equal(standByTemp(60), 'Middle'); assert.equal(standByTemp(59.9), 'Low');
@@ -280,7 +279,7 @@ assert.equal(tv.skn_rcp_Water_Ca, 40, 'no Water Profile picked: Tap Water');
   assert.ok(/^Add the Start of Boil hops now: 1 oz A/.test(hopSchedule(ru, { units: 'Metric' }).alerts.find(a => a.at === 0).text), 'the alert says the hop in its own unit');
   // oz to g: only the unit changes, the kg is kept
   ru.ingredients.hops[0].unit = 'g'; assert.equal(recipeFieldValues(ru, { units: 'US' }).skn_rcp_Hop_1_Amount, 28.35);
-  assert.equal(hopUnitOf({}, { hopUnit: 'g' }), 'g'); assert.equal(yeastUnitOf({ unit: 'cups' }), 'Packs'); assert.equal(yeastAmountText({ amount: 1 }), '1 Pack');
+  assert.equal(hopUnitOf({}, { hopUnit: 'g' }), 'g'); assert.equal(yeastUnitOf({ unit: 'cups' }), 'Packs');
   const cy = cleanRecipe({ ingredients: { hops: [{ name: 'a', unit: 'lb' }, { name: 'b', unit: 'g' }], yeasts: [{ name: 'y', amount: 5, unit: 'ml' }, { name: 'z' }] } });
   assert.equal(cy.ingredients.hops.find(h => h.name === 'a').unit, undefined, 'a hop unit not oz or g is not kept: the line follows Units'); assert.equal(cy.ingredients.hops.find(h => h.name === 'b').unit, 'g');
   assert.deepEqual(cy.ingredients.yeasts.map(y => [y.amount, y.unit]), [[5, 'ml'], [1, 'Packs']]);

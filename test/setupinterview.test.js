@@ -2,7 +2,7 @@
 // Help language and Brewer Type must be answered (Panel Update 17), every other question has Skip; the questions are data in one list
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { sizeVolume, sizeSafe, sizeIn, sizeClean, sizeFieldsOf, breweryBuildOf, headOf, ONE_VESSEL_HEATS, VESSEL_HEATS, addsNote, brewerLevelOf, vesselAnswersOf, VESSEL_KEYS, VESSELS_3UP, joinedBranch, numTyped, shownQuestions as shownQs, PARTS_ASKED, PARTS_INTRO, interviewPot as ivPot } from '../public/setupinterview.js';
+import { sizeVolume, sizeSafe, sizeIn, sizeClean, sizeFieldsOf, breweryBuildOf, headOf, ONE_VESSEL_HEATS, VESSEL_HEATS, brewerLevelOf, vesselAnswersOf, VESSEL_KEYS, VESSELS_3UP, joinedBranch, numTyped, shownQuestions as shownQs, PARTS_ASKED, PARTS_INTRO, interviewPot as ivPot } from '../public/setupinterview.js';
 import { pairedRow, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG } from '../public/setupinterview.js';
 import { SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, startAnswers, answerWords, answerError, setupSave, asDropdown, choicesOf, asTicks, tickChoices } from '../public/setupinterview.js';
 
@@ -333,7 +333,6 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   assert.deepEqual(breweryBuildOf({ vesselCount: '1', vesselHeat: 'gasburner' }).adds, ['burner', 'igniter']);
   assert.deepEqual(breweryBuildOf({ vesselCount: '1', vesselHeat: 'element' }).adds, ['element', 'probe']);
   assert.equal(breweryBuildOf({ vesselCount: '1', vesselHeat: 'gasstove' }).adds, undefined);
-  assert.equal(addsNote({ vesselHeat: 'gasburner' }), 'Your build also gets: Gas Burner and Burner Igniter.');
 }
 
 // ---- Size of your Vessel (2026-11-27: "ask the Height and Diameter of a Vessel so the brewery could be drawn inside Skynet"; "also
@@ -444,7 +443,6 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   assert.equal(out.v1Size.safeVolume, 6.1);
   assert.deepEqual(out.breweryBuild.vessels.map(v => [v.n, v.use, v.template, v.adds]), [[1, 'hlt', undefined, ['element', 'probe']], [2, 'bk', undefined, ['burner', 'igniter']]]);
   assert.equal(out.breweryBuild.adds, undefined, 'the one vessel adds: only for one vessel');
-  assert.equal(addsNote(a, 'v2Heat'), 'Your build also gets: Gas Burner and Burner Igniter.');
   assert.equal(breweryBuildOf({ vesselCount: '1', vesselHeat: 'gasstove' }).vessels, undefined);
 }
 
@@ -950,7 +948,6 @@ console.log('setup interview: size boxes and Click to proceed ok');
   const q = m.SETUP_QUESTIONS.find(x => x.id === 'p1Type');
   assert.equal(q.ask, 'Pump Type:'); assert.ok(q.tick && q.noSkipLine);
   assert.deepEqual(q.tickSlots, [['onoff', 'pwm', 'analog', 'sump', null, null], ['manual', null, null, 'sumpManual', null, null]], 'row 2: Manual under Brew Pump and Sump Pump');
-  assert.equal(m.PUMP_TYPE_WORDS('analog'), 'Proportional Pump (0-10v) Skynet');
   assert.equal(m.pumpTypeOf({}, 1), 'onoff'); assert.equal(m.pumpTypeOf({ p1Type: 'odd' }, 1), 'onoff'); assert.equal(m.pumpTypeOf({ p2Type: 'sumpManual' }, 2), 'sumpManual');
   const ids = a => m.shownQuestions({ ...m.startAnswers(c), vesselCount: '2', pumpTotal: '2', ...a }, c).filter(x => x.step === 'Manifold').map(x => x.id);
   assert.deepEqual(ids({ p1Type: 'sump', p2Type: 'manual' }), ['_manifold', 'pumpTotal', 'p1Type', 'p1Model', 'p1Box', 'p2Type', 'p2Model', 'p2Box', 'waterTabs'], 'a sump pump has its color pictures and its box');

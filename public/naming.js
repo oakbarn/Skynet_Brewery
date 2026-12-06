@@ -133,10 +133,6 @@ export const labelNoMsg = s => [/[©®™]/.test(s) ? COPYRIGHT_MSG : '', /[@~]/
 export const parseLabel = s => [...cleanLabel(s).replace(/\p{Cc}/gu, '')].filter(ch => !isEmoji(ch)).join('').trim()
   .replace(/\S+/g, plainLetters).replace(/\s+/g, '~').replace(/[^A-Za-z0-9_~@°]/g, '~');      // ß ss, æ ae, ø o (public/letters.js)
 
-// Virtual ports, as BruControl numbers them (Fritz, 2026-10-23): a hydrometer (Hydro: a Tilt or any other) has no pin,
-// so the 1st one is port 200, the 2nd 201 ... (index from 1). It is the Hydrometer's Port, and in its name (Rule 6.25).
-export const HYDRO_PORT_BASE = 200;
-export const hydroPort = index => String(HYDRO_PORT_BASE + Math.max(1, Math.trunc(Number(index) || 1)) - 1);
 // 1-Wire circuits (OakBarn Brewery, 2026-11-19, Rule 6.37: "A One wire circuit is Board and Pin Related. You could have two different One
 // Wire circuits on the same Board"; "an 1 wire Index IP like BM1w1_1 would be for the first 1 wire hooked up to the First created On wire
 // using An Interface and Port. The second one on the same circuit would be BM1w1_2. If a Second 1 wire was created on the same board it

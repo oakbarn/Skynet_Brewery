@@ -60,7 +60,6 @@ export const pickLabel = (p, id) => { const f = fileOf(p) || String(p ?? ''); re
 // and the same six under sounds/Skynet/Patron. Each has its own Skynet line drawing, the picture an Audio Widget shows when it has no
 // picture of its own (by the folder its sound is in). All Skynet sounds start in Songs; OakBarn Brewery sorts them later.
 export const AUDIO_FOLDERS = Object.freeze(['Songs', 'Text_to_voice', 'Fanfare', 'Beep', 'Nature', 'Go_to_work']);
-export const AUDIO_PATRON = 'Patron';
 export const audioFolderPic = f => `Images/Skynet/Miscellaneous/Skynet_Audio_${f}.svg`;
 // "sounds/Skynet/Fanfare/Taps.mp3" (or under Patron) -> the Fanfare drawing; any other sound (or none) -> the Songs drawing
 export function audioPicFor(soundPath) {

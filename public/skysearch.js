@@ -57,4 +57,3 @@ export function openSkySearch({ tabItems, helpPages, onItem, onHelp, tabName = '
   inp.focus();
 }
 export const skySearchOpen = () => !!box?.isConnected;
-export function closeSkySearch() { box?.remove(); box = null; }

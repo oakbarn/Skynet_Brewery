@@ -235,7 +235,6 @@ export function inLine(a, e, c, off = 1.5) {
 // IP Types, color, Flow Color, lock ...). Only the Name, Label and permanent key are new for a new piece (never used twice, Rules
 // 3.14 and 3.2), and its Show label starts off. pieces: [{ from, to, pts }], idOf turns 'A', 'B', a joint or a port into an IP id.
 // (OakBarn Brewery, 2026-11-16: "the pipe is devided in two pipes and all the IPs and other properties are set and proties inheietrd")
-export const PIECE_OWN = ['id', '_key', 'name', 'label', 'labelVisible', 'points', 'from', 'to'];
 export function cutPieces(p, pieces, idOf, newId) {
   return pieces.map((pc, i) => {
     const q = i ? Object.assign(JSON.parse(JSON.stringify(p)), { id: newId() }) : p;
