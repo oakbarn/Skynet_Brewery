@@ -66,7 +66,8 @@ Chaque passage commence par six écrans avant la première question. **Next ▶*
    1. Units et 2. Brewer Type tant qu’ils n’ont pas de réponse ; Close et ✕ tant que 1 et 2 n’ont pas de réponse). Posez la souris sur
    **☰ Hamburger Menu** (ou touchez-le) pour voir comment rouvrir le Setup Interview depuis le Menu.
 3. **Comment répondre** : on répond aux questions de deux façons. La première est une **case à cocher** (« Are you a morning
-   person? »), montrée avant et après un clic ; vous pouvez essayer la première ligne.
+   person? »), montrée avant et après un clic ; vous pouvez essayer la première ligne. Pointez la question pour voir son aide au
+   survol, comme pour toute question ; cliquez dessus et la même aide reste jusqu’à ce que vous la fermiez.
 4. **Comment répondre, la deuxième façon** : une **liste déroulante** (« Favorite Ice Cream? »), montrée fermée, ouverte puis avec
    Chocolate choisi ; vous pouvez essayer la première. Elle limite vos choix : il y a parfois un choix Other pour ce qui n’est pas
    dans la liste ; sinon, choisissez la réponse la meilleure ou la plus proche. Les deux exemples sont aussi dans

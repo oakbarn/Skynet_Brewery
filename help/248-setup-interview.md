@@ -61,7 +61,8 @@ goes on; **◀ Back** goes to the screen before.
    2. Brewer Type until answered; Close and ✕ until 1 and 2 are answered). Rest the mouse on **☰ Hamburger Menu** (or tap it) to see
    how to open the Setup Interview again from the Menu.
 3. **How to answer**: questions are answered in two methods. The first is a **Tick Box** ("Are you a morning person?"), shown before
-   and after a click; you can try the first row.
+   and after a click; you can try the first row. Point at the question to see its Hover Help, the same as on any question; click it
+   and the same Help stays until you close it.
 4. **How to answer, the second method**: a **Drop Down list** ("Favorite Ice Cream?"), shown closed, open and with Chocolate picked;
    you can try the first one. It limits your choices: sometimes there is an Other choice for something not on the list; if not,
    choose the best or closest answer. Both samples are also in [Getting started](01-getting-started).

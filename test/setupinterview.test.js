@@ -187,11 +187,11 @@ assert.equal(nsiLevelOf(undefined, 'allgrain'), null);
 const app = fs.readFileSync('public/app.js', 'utf8');
 assert.match(app, /if \(setupNeeded\(S\.config\)\) await setupInterview\(\{ first: true \}\);/);
 assert.match(app, /item\('🧭 Setup Interview'/);
-assert.ok(!/\['vesselCount', `Number of Hot Side Vessels/.test(app), 'no Number of Hot Side Vessels on Default settings (Rule 2.81)');
+assert.match(app, /\['vesselCount', `Number of Hot Side Vessels \(\$\{VESSELS_MIN\} to \$\{VESSELS_MAX\}\)`, 'num'/);   // kept over the one default (2026-12-05)
 assert.match(app, /\['_ub', 'Mandatory', 'head'\]/);
 assert.match(app, /\['_yb', 'Your Brewery', 'head'\]/);
 assert.match(app, /\['_nbh', 'New Build', 'head'\]/);
-assert.match(app, /\['_bv', 'Hot Side Vessel Default', 'head'\],\n    \.\.\.hsvFields\(\),/);
+assert.match(app, /\['_bv', 'Hot Side Vessel Default', 'head'\],\n[\s\S]{0,600}\['vesselCount', [^\n]*\n    \.\.\.hsvFields\(\),/);
 assert.match(app, /  defHsvGrid\(f\.body\);\n/);   // one Hot Side Vessel Default for any new vessel, no Vessel 1 to 8 (Rule 2.81)
 assert.match(app, /\['yeastStarter', 'Yeast Starter usually', 'bool'/);
 assert.match(app, /\['pipedManifold', 'Piped Manifold', 'bool'/);
@@ -1364,3 +1364,8 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(src, /from: ip\.id, to: null, tplHose: g\.id \};\n\s*stampIpType\(p\); giveName\(p, draft\.graphics\); draft\.graphics\.push\(p\); \};/, 'its far end open, moving with the vessel');
   assert.match(src, /qd\(end\); conn\(end, true\); continue;/); assert.match(src, /qd\(end\); conn\(end, \/Elbow\/\.test\(w\[q\]\)\);/);
   console.log('setup interview: Hose or Pipe to connect to Manifold ok'); }
+// 2026-12-05: the sample Tick Box question has its own Hover Help, shown like any question's (point at it; a click keeps it)
+{ const m = await import('../public/setupinterview.js'), app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.ok(m.SETUP_TICK_HELP && !/Fritz|Rule/.test(m.SETUP_TICK_HELP));
+  assert.match(app, /fieldTip\(SETUP_TICK\.ask, SETUP_TICK_HELP\)\); return l; \}\)\(h\('span', \{ class: 'tipLbl', 'data-help': SETUP_TICK_HELP \}, SETUP_TICK\.ask\)\)/);
+  console.log('setup interview: morning person Hover Help ok'); }

@@ -1255,6 +1255,9 @@ export const SETUP_TICK = {
   boxes: ['Yes', 'If 11:59 = morning', 'No'],
   ticked: 1,
 };
+// the sample question's Hover Help, like any question's (OakBarn Brewery, 2026-12-05: "Create some generic Hover Help about being a
+// morning person. Have it show like normal hover help"): pointing at the question shows it; a click shows it until it is closed
+export const SETUP_TICK_HELP = 'A sample question to try a Tick Box. Yes: you are up early and at your best before noon. No: you would rather sleep in. If 11:59 = morning: your morning lasts right up to noon. Nothing is saved: it is only practice.';
 
 // Screen 4, how to answer (OakBarn Brewery, 2026-11-27, "next screen", his picture, spelling and grammar corrected): the second method is
 // a Drop Down list, shown closed, open and with Chocolate picked (the first one can be tried)
