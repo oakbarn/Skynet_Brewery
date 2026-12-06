@@ -70,7 +70,7 @@ import { APPLIANCES, isAppliance, setpointWords } from './appliance.js';
 import { HYDRO_MODELS, HYDRO_MODEL_KEYS, HYDRO_CONNECTIONS, TILT_COLOR_NAMES, GRAVITY_UNITS, GRAPH_GRAVITY, gravitySeries, hydroModel, hydroConnection, hydroGrey, hydroMissing, hydroClash, readSg } from './hydrometer.js';
 import { VB_FERM, vbFermWant } from './vesselbuilder.js';
 import { POT_TEMPLATE, POT_TEMP_PICK, POT_VALVES, POT_IP_END, POT_OUTLET, POT_OUTLET_TIP, POT_PROBE, POT_PROBE_TIP, POT_TANGENTIAL, POT_TANGENTIAL_TIP, POT_SIGHT, POT_VOLSENSOR, POT_HEAT, POT_HEATER, POT_GAS, POT_IGNITER, POT_GAS_WARNING, POT_SPARGE, POT_SPARGE_SHUT, POT_HERMS, POT_HERMS_MAT, POT_HERMS_IN, potHermsKeys, POT_SPARGE_TEE, POT_STEAM, POT_REDUCER, POT_STEAM_IP, steamRd, POT_IP_TYPES, POT_TEMP, POT_TEMP_MOUNT, POT_FLOAT_LOC, POT_FLOAT_NC, potIsMash, potStart, potSpots, potFreePlaces, potProblems, potSvg, potAspect, potSummary, potWalls } from './vesselpot.js';
-import { VB_TEMPLATE, VB_GENERAL, vbUserType, VB_DRAIN, VB_TANGENTIAL, VB_SPARGE, VB_PROBE_SPOTS, VB_HEAT_SPOTS, VB_HERMS, VB_PICKABLE, vbPicked, vbStart, vbSpotIp, vbRealGallons, vbSizeMethod, vbWant, vbPlaced, vbProblems, VB_PIECE_TPL, VB_OPENING_WORD, vbPieceList, vbOpenings, vbChainClean, vbChainProblems } from './vesselbuilder.js';
+import { VB_GENERAL, vbUserType, vbRealGallons, VB_PIECE_TPL, VB_OPENING_WORD, vbPieceList, vbChainClean, vbChainProblems } from './vesselbuilder.js';
 import { forShow, toMetric } from './unitconvert.js';
 import { needsTurn, unitShown, showLetter, tShow, dShow, tBack, boxShow, boxBack } from './tempshow.js';
 import { qNeedsTurn, qShow, qUnitShown, qBoxShow, qBoxBack, qtyFamily, METRIC_PRESSURE } from './qtyshow.js';
@@ -500,14 +500,13 @@ async function load() {
   if (S.importBuild && !load.hashTab) {
     load.hashTab = true;
     const pick = () => { const n = decodeURIComponent((location.hash.match(/^#tab=(.+)$/) ?? [])[1] ?? ''); if (n && S.config.workspaces.some(w => w.name === n)) { wsName = n; return true; } return false; };
-    pick(); addEventListener('hashchange', () => { if (pick()) { setView('workspace'); renderTabs(); renderWs(); } else vbFromHash(); });
+    pick(); addEventListener('hashchange', () => { if (pick()) { setView('workspace'); renderTabs(); renderWs(); } });
   }
   if (!wsName || !S.config.workspaces.some(w => w.name === wsName)) wsName = S.config.workspaces[0]?.name;
   fillAddType();
   document.body.classList.toggle('hideMenuBar', menuBarHides());
   renderAll();
   startupView();
-  if (S.importBuild) vbFromHash();      // the BruControl Import's Vessels step: build this vessel
 }
 function renderAll() { renderValves(S.valves); renderOverrides(); renderBrewTimers(S.brewTimers); renderSchemaPick(); renderTabs(); renderMenu(); renderWs(); renderScripts(); renderGlobals(); renderDevices(); renderSettings(); renderMqtt(); renderConsole(); renderSimBar(); }
 
@@ -9316,23 +9315,15 @@ const VB_WHAT = { element: 'Heating Element', thermowell: 'Thermowell', probe: '
 // a new Level or Float Switch (the Add menu's Float / level switch); Normally Closed is active low
 const VB_FLOAT = ['digitalIn', 'Float', { mode: 'switch', onText: 'FULL', offText: 'LOW', onDelay: 2, offDelay: 2 }];
 const vbTabs = () => draft.workspaces.filter(x => !x.build).map(x => [x.name, x.id ? `${x.id}: ${x.name}` : x.name]);
-// the BruControl Import's Vessels step opens the Build page with #vb=<answers> (one vessel): the builder starts from them
-function vbFromHash() {
-  const m = location.hash.match(/^#vb=(.+)$/); if (!m) return;
-  let pre = null; try { pre = JSON.parse(decodeURIComponent(m[1])); } catch { return; }
-  history.replaceState(null, '', location.pathname);
-  if (pre && typeof pre === 'object') vesselBuilder(pre);
-}
-// pre: answers to start from (the BruControl Import's Vessels step: vbFromImport), with heaterPart / probePart, the imported ones
+// pre: answers to start from (the Equipment Profile's interview: Label, General Type, Units, Volume, Tab)
 async function vesselBuilder(pre = null) {
   if (!TPL) await loadTemplates();
   const t = tplOf('vessel', POT_TEMPLATE); if (!t) return toast(`The Skynet Template ${POT_TEMPLATE} is missing`, true);
   if (menuTab) leaveMenuTab();
   if (!editing) setEditing(true);
-  const tabs = vbTabs(), part = pre && draft.elements.find(e => e.name === pre.heaterPart || e.name === pre.probePart);
-  const from = part?.workspace && tabs.some(([n]) => n === part.workspace) ? part.workspace : buildWs()?.name === wsName ? buildWs().from || wsName : wsName;      // an imported vessel goes on its Heater's or Probe's Tab
+  const tabs = vbTabs(), from = buildWs()?.name === wsName ? buildWs().from || wsName : wsName;
   const bd = S.config.brewDefaults || {};      // Temperature Defaults (2026-12-05): Electronic or Analog Gauge, Thermowell or Direct, Probe Type
-  const w = potStart({ probeType: bd.defProbeType || '', tempKind: bd.defTempKind === 'analog' ? 'analog' : 'electronic', tempMount: bd.defTempMount === 'direct' ? 'direct' : 'thermowell', ...potFromVb(pre || {}), workspace: tabs.some(([n]) => n === from) ? from : tabs[0]?.[0] || '' });
+  const w = potStart({ probeType: bd.defProbeType || '', tempKind: bd.defTempKind === 'analog' ? 'analog' : 'electronic', tempMount: bd.defTempMount === 'direct' ? 'direct' : 'thermowell', ...(pre || {}), workspace: tabs.some(([n]) => n === from) ? from : tabs[0]?.[0] || '' });
   const oks = $$('#dlg button[value="ok"]'), tips = oks.map(b => b.title);
   try {
     for (;;) {
@@ -9498,16 +9489,6 @@ function potExtrasRead(w) {
   const free = new Set(potFreePlaces(w).map(([k]) => k)); w.extras = Object.fromEntries(Object.entries(x).filter(([k]) => free.has(k)));
   w.extraCaps = Object.fromEntries(Object.entries(c).filter(([k]) => free.has(k)));      // closed with an End Cap
   const ln = Object.fromEntries(Object.entries(l).filter(([k]) => free.has(k))); if (Object.keys(ln).length) w.extraNames = ln; else delete w.extraNames;      // its IP Label (the Setup Interview's vessel box)
-}
-// the old builder's answers (the BruControl Import's Vessels step) as the Stainless Pot's
-function potFromVb(v) {
-  const o = { ...v }; delete o.drain; delete o.probe; delete o.heater; delete o.heater2; delete o.tangential; delete o.sparge;
-  if (v.drain) o.outlet = v.drain === 'cBottomOutlet' ? 'bottom' : v.drain === 'none' ? 'none' : 'low';
-  if (v.tangential) o.tangential = v.tangential === 'right' ? 'right' : v.tangential === 'none' ? 'none' : 'left';
-  if (v.sparge) o.sparge = v.sparge === 'left' ? 'left' : v.sparge === 'right' ? 'right' : 'none';
-  if (v.heaterPart || (v.heater && v.heater !== 'none')) Object.assign(o, { heat: 'element', heater: 'backRight' });
-  if (v.probe === 'none') o.probe = 'none';
-  return o;
 }
 // 🔨 Build the Stainless Pot: the vessel on the 🔨 Build Tab, an IP for each part at its height (User IPs, Rule 5.31), its Heaters and
 // Probe to pick or add beside it, its valves made at once (a Motorized one is picked or added beside it). Nothing is left behind when
@@ -9721,8 +9702,6 @@ function potBuild(t, w, quiet = false) {      // quiet: the Setup Interview's Bu
     for (const p of spots) if (p.part === 'float') kinds[p.key] = p.nc ? 'nc' : 'no';      // a Level or Float: Normally Closed or Open
     if (Object.keys(kinds).length) g.vbKinds = kinds; else delete g.vbKinds;
     const openings = {}; for (const p of spots) if (['outlet', 'tangential', 'sparge'].includes(p.part)) openings[p.key] = p.part === 'outlet' ? 'drain' : p.part;
-    const pre = {}; if (w.heaterPart && want.element1) pre.element1 = w.heaterPart; if (w.probePart && want.probe) pre.probe = w.probePart;
-    if (Object.keys(pre).length) g.vbPre = pre; else delete g.vbPre;
     g.pot = { vheight: +w.vheight, diameter: +w.diameter, units: w.units, outlet: w.outlet, answers: potKeep(w) };
     Object.assign(g, { label: String(w.label).trim(), vtype: w.vtype, units: w.units, x: 240, y: 60, vbOpen: true, vbBuilt: true, vbWant: want, vbOpenings: openings, probeStyle: 'front',
       sizeMethod: 'diameter', diameter: +w.diameter, vheight: +w.vheight });
@@ -10159,7 +10138,6 @@ function vbAttach(g, k, kind, e) {
   if (kind === 'float' && g.vbKinds?.[k]) e.activeLow = g.vbKinds[k] !== 'no';      // Normally Closed or Normally Open, as answered
   e.x = Math.round(g.x + g.w * 0.17); e.y = Math.round(g.y + (kind === 'element' ? g.h * 0.36 + n * 70 : kind === 'float' ? g.h * 0.7 + nf * 60 : g.h * 0.12));
   delete g.vbWant[k]; if (g.vbKinds) { delete g.vbKinds[k]; if (!Object.keys(g.vbKinds).length) delete g.vbKinds; }
-  if (g.vbPre) { delete g.vbPre[k]; if (!Object.keys(g.vbPre).length) delete g.vbPre; }
   const parts = draft.elements.filter(x => x.integratedIn === g.id && isVPart(x)), probe = parts.find(x => x.type === 'temperature');
   if (probe) for (const x of parts) if (x.vpKind === 'element' && !x.input) x.input = probe.name;      // its Heating Element holds the temperature of its probe
   vbFermMake(g);
@@ -10172,7 +10150,7 @@ async function vbPickPart(g, k) {
   const kind = g.vbWant?.[k]; if (!kind) return;
   const what = VB_WHAT[kind], fits = e => !e.integratedIn && !isMfPart(e) && (kind === 'element' ? isHeatElem(e) : kind === 'float' ? e.type === 'digitalIn' && e.mode !== 'analog' : e.type === 'temperature');
   const have = draft.elements.filter(fits), NEW = '\0new';
-  const o = { pick: have.find(e => e.name === g.vbPre?.[k])?.name ?? have[0]?.name ?? NEW };      // the imported one first (BruControl Import)
+  const o = { pick: have[0]?.name ?? NEW };
   const r = await dialog(`${g.label || g.name}: the ${what} on the ${g.ports?.[k]?.label || vpName(k)}`, () => [
     ['_p', kind === 'element' ? `Pick an existing ${what}: an Integrated Instance of it is built into the vessel: a copy of its Properties on the same Port, independent from then on (its own On / Off, method and Setpoint). The one on its Tab stays. A Process calls the Instance ${vesselProcName(g)}.Name. Or add a new one.`
       : `Pick an existing ${what}: it is built into the vessel and keeps its name and Port. Or add a new one. One already built into a vessel (the Three Vessel sample's too) is not listed: it stays in its own vessel.`, 'note'],
