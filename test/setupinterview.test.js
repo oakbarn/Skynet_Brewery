@@ -1384,3 +1384,10 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(app, /partsSeeded\.add\(q\.id\); const hp = partsClean\(S\.config\.brewDefaults\?\.hsvParts\)/, 'Vessel 2 starts on the default as it is now');
   assert.equal(m.SETUP_QUESTIONS.find(q => q.id === 'v2Parts').start({ defaults: { hsvParts: { skirt: 'flc' }, v2Parts: {} } }, {}).skirt, 'flc', 'none saved: the default');
   console.log('setup interview: Vessel 1 sets the defaults ok'); }
+// 2026-12-06 (his Vessel 2 picture, "this is all Vessels"): what a Label is, over the Label box of every vessel; a tick with the Label
+// blank shows a quick red note
+{ const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /const VESSEL_LABEL_WHY = 'The label is how YOU identify this vessel\./);
+  assert.match(app, /h\('p', \{ class: 'setupLabelWhy' \}, VESSEL_LABEL_WHY\), h\('p', \{ class: 'setupPlace setupLabel' \}/, 'over the Label, wherever a Label box is');
+  assert.match(app, /if \(lblBlank\(q\)\) toast\(LABEL_NEEDED, true\);/, 'quick red note');
+  console.log('setup interview: Label words ok'); }

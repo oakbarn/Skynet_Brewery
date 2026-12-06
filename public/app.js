@@ -8646,6 +8646,9 @@ const partsSeeded = new Set();      // the vessels' parts pages already started 
 // "We could ask one time at the end when the user clicks next: Do you want to save "xxx" and "xxxx" as defaults for future vessel
 // builds?"): every part, place, Drain Valve, Tangential Valve and Probe Type of Vessel 1 that is not the default is listed in one
 // question; Yes saves them all to the Hot Side Vessel Default (☰ Menu > Default settings). What was said No to is not asked again
+// a vessel's Label (OakBarn Brewery, 2026-12-06, his Vessel 2 picture, word for word, typos fixed)
+const VESSEL_LABEL_WHY = 'The label is how YOU identify this vessel. It affects the suggested name but does not even need to be unique. It should be in YOUR plain way that you would refer to it in YOUR Brewery to a fellow brewer. OakBarn Brewery calls its 50 gallon HLT the Big Mac. So ours is labeled Big Mac. This field must be filled in.';
+const LABEL_NEEDED = 'The Label is mandatory and must be filled in before Next will unlock.';
 const defDeclined = new Set(), VESSEL_ONE_DEFAULTS = ['skirt', 'probe', 'tangential'];
 // a Vessel 1 box place back to its part's place on the vessel (the box's Outlet, Temperature Where It Is and Tangential Inlet)
 const BOX_TO_SPOT = { skirt: ['outlet', { low: 'flc', midlow: 'fmlc', drain: 'drain', bottom: 'bottom' }], probe: ['probe', { centerOut: 'fmlc', left: 'fmll', right: 'fmlr', backLeft: 'bmll', backCenter: 'bmlc', backRight: 'bmlr' }],
@@ -17901,7 +17904,8 @@ async function setupInterview({ first = false } = {}) {
           oninput: e => { const was = lblBlank(q); a[q.lbl] = e.target.value;
             if (was !== lblBlank(q)) { const at = e.target.selectionStart, dlg = e.target.closest('dialog'); lblTyping = true; try { draw(); } finally { lblTyping = false; } const n = dlg?.querySelector('input.setupLabelIn'); if (n) { n.focus(); n.setSelectionRange(at, at); } } },
           onkeydown: e => { if (e.key === 'Enter' && !lblBlank(q) && tickedOf(q) != null) { e.preventDefault(); e.target.closest('dialog')?.querySelector('.setupProceed button.primary')?.focus(); } } });
-          body.append(h('p', { class: 'setupPlace setupLabel' }, h('label', {}, h('b', {}, 'Label: '), lblIn)));
+          // what the Label is, over it, on every vessel (OakBarn Brewery, 2026-12-06, his Vessel 2 picture: "this is all Vessels")
+          body.append(h('p', { class: 'setupLabelWhy' }, VESSEL_LABEL_WHY), h('p', { class: 'setupPlace setupLabel' }, h('label', {}, h('b', {}, 'Label: '), lblIn)));
           // a blue pop-up on top (Skynet Control?, a heat's note): once it is closed
           const focusNow = () => { if (!lblIn.isConnected) return;
             if (document.querySelector('.bluePopBox')) return setTimeout(focusNow, 300);
@@ -17927,7 +17931,10 @@ async function setupInterview({ first = false } = {}) {
               if (e.target.checked) { a[q.id] = k; ticked.set(q.id, k); if (q.onPickPop?.[k]) bluePopup(q.onPickPop[k].title, q.onPickPop[k].lines); if (q.id === 'units') { for (const x of SETUP_QUESTIONS) if (x.byUnits) a[x.id] = x.start(ctx, a);
                 for (const x of SETUP_QUESTIONS) if (x.vol) a[x.vol] = volShown(a[x.vol + 'L'], a.units); } }
               else ticked.set(q.id, null);
-              draw(); } })))(c))))),
+              draw();
+              // a tick with the Label still blank: a quick red note; the Label keeps the focus (OakBarn Brewery, 2026-12-06: "we need a
+              // quick Red Pop up the label is mandatory and must be filled in before Next will unlock")
+              if (lblBlank(q)) toast(LABEL_NEEDED, true); } })))(c))))),
             q.id === 'units' && tickedOf(q) == null ? h('div', { class: 'setupHint setupHintOne' + (!q.tickCol && tickN < 6 ? ' setupHintSide' : ''), style: '--n:' + tickN, 'aria-hidden': 'true' }, h('span', { class: 'setupHintArrow' }, '⬅'), 'Click One') : ''),
             // where it is on the vessel, under the Tick Boxes once it is ticked (the Internal Electric Element, OakBarn Brewery, 2026-11-28:
             // "Still missing where on vessel"): it is that part of the vessel's parts, so the parts question shows it ticked there
