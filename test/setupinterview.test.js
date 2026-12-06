@@ -911,7 +911,8 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(app, /async function buildBrewery\(a, how\)/);
   assert.match(app, /await api\('POST', '\/ui\/schemas', \{ name, empty: true \}\);/, 'a new Schema');
   assert.match(app, /if \(!potBuild\(t, w, true\)\) continue;/, 'each vessel with the same Build a Vessel as the Build Tab, one at a time');
-  assert.match(app, /shiftVesselParts\(g, dx, 0\); left \+= /, 'left to right in the order picked');
+  assert.match(app, /shiftVesselParts\(g, dx, 0\);      \/\/ its IPs and fittings go with it/, 'left to right in the order picked');
+  assert.match(app, /left = Math\.max\(ext\(\)\[1\], \(\+g\.x \|\| 0\) \+ \(\+g\.w \|\| 200\)\) \+ 60;/, 'the next vessel past its chains');
   assert.match(app, /function potBuild\(t, w, quiet = false\)/);
   assert.match(app, /if \(!ivDevice\) await api\('PUT', '\/ui\/layout', \{ devices: list \}\);/, 'a 1-Wire circuit made in the interview is not put in the Schema');
   assert.match(app, /answered\.add\(q\.id\); finishing = true; await save\(\); end\('build'\);\s+try \{ await buildBrewery\(a, v\); \}/, 'by the button only');
@@ -1509,3 +1510,14 @@ console.log('setup interview: size boxes and Click to proceed ok');
 { const pot = ivPot({ vesselCount: '2', v1Heat: 'noheat', v1Parts: { sparge: 'fhr' }, v1Box: { spargeTee: 'instrument' }, defProbeType: 'PT100 RTD (MAX31865 board)' }, 'v1');
   assert.equal(pot.spargeProbeType, 'PT100 RTD (MAX31865 board)');
   console.log('setup interview: sparge probe default ok'); }
+// a page with nothing to fill in: Next ▶ has the focus (OakBarn Brewery, 2026-12-06, his 4.7 Vessel 1: as Built picture)
+{ const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(src, /const fillableIn = box => \[\.\.\.box\.querySelectorAll\('input, select, textarea'\)\]\.filter\(x => !x\.disabled && x\.type !== 'hidden' && !x\.readOnly && x\.offsetParent !== null\);/);
+  assert.match(src, /const nb = d\.querySelector\('\.setupProceed button\.primary'\)[^\n]*\n[^\n]*\n\s*if \(nb && !nb\.disabled && !fillableIn\(body\)\.length && ae !== nb\) nb\.focus\(\); \};/); assert.match(src, /const drawPage = draw; draw = \(\.\.\.x\) => \{/);
+  console.log('setup interview: Next has the focus on a page with nothing to fill in ok'); }
+// every Label in the Setup Interview is a must, the pump's too (OakBarn Brewery, 2026-12-06: "ALL Labels in the interview are mandatory")
+{ const q = SETUP_QUESTIONS.find(x => x.kind === 'pumpbox') || { kind: 'pumpbox', pump: 1, id: 'p1Box' }, n = q.pump || 1;
+  assert.match(answerError({ ...q, kind: 'pumpbox', pump: n }, null, { [`p${n}Box`]: { label: ' ' } }), /Type a Label for this pump first/);
+  assert.match(answerError({ ...q, kind: 'pumpbox', pump: n }, null, {}), /Type a Label for this pump first/);
+  assert.equal(answerError({ ...q, kind: 'pumpbox', pump: n }, null, { [`p${n}Box`]: { label: 'Wort Pump' } }), null);
+  console.log('setup interview: pump Label a must ok'); }

@@ -42,9 +42,12 @@ const shrink = sel => {
 // From the last field Enter goes to the main button (Next, Save, OK). The arrow keys, a click and Alt+Down still open the list.
 const FIELDS = 'input, select, textarea';
 const usable = x => !x.disabled && x.type !== 'hidden' && x.tabIndex >= 0 && !x.dataset.mouseOnly && x.offsetParent !== null;
+// a part that was not ticked (its drop down marked data-enter-skip, still None or blank) is passed by Enter (OakBarn Brewery, 2026-12-06:
+// "If the check boxes were not clicked, do not enter on all DDLBs"); the Tab key and a click still reach it
+export const enterSkips = x => x.tagName === 'SELECT' && !!x.dataset?.enterSkip && (!x.value || x.value === 'none');
 export function nextField(sel) {
   const box = sel.closest('dialog[open], [role="dialog"], form') || sel.ownerDocument.body;
-  const all = [...box.querySelectorAll(FIELDS)].filter(x => x === sel || usable(x)), i = all.indexOf(sel);
+  const all = [...box.querySelectorAll(FIELDS)].filter(x => x === sel || (usable(x) && !enterSkips(x))), i = all.indexOf(sel);
   const main = [...box.querySelectorAll('.setupProceed button.primary, button.primary, button[value="ok"]')].filter(usable)[0];
   return all[i + 1] || main || null;
 }

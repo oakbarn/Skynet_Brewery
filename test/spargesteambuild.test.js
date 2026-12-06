@@ -31,17 +31,25 @@ assert.ok(!/comes in the next update`\);/.test(app), 'no "next update" notes for
 assert.ok(!/Steam Slayer \(its drawing comes next/.test(app), 'the Vessel Device Builder\'s Steam Slayer choice builds it');
 // the Sparge Return: Elbow, valve, then the Tee with its probe, its branch out from the run (his picture: Elbow, Manual valve, Instrument Tee)
 { const f = app.slice(app.indexOf('function potSpargeBuild('), app.indexOf('function potSteamBuild('));
-  assert.ok(f.indexOf("put('elbow')") < f.indexOf("put('valve'") && f.indexOf("put('valve'") < f.indexOf("'spargeProbe'"), 'Elbow, then the valve, then the Tee');
+  assert.ok(f.indexOf("put('elbow'") < f.indexOf("put('valve'") && f.indexOf("put('valve'") < f.indexOf("'spargeProbe'"), 'Elbow, then the valve, then the Tee');
   assert.match(f, /kind = w\.spargeTee === 'long' \? 'Long_Branch' : 'Instrument_Branch'/);
   assert.match(f, /rot = elbow \? \(out > 0 \? 270 : 90\) : 0/, 'after an Elbow the branch points out from the vessel; in a level run, down'); }
 // the Steam Slayer: Reducer on a 2.0 TC IP, then the Steam Slayer or an Elbow with its valve
 { const f = app.slice(app.indexOf('function potSteamBuild('), app.indexOf('// the Sight Glass bundled on'));
   assert.match(f, /else if \(rd \|\| fit === 'reducer'\) put\('reducer', \{ rots: \[out > 0 \? 0 : 180\] \}\)/);
-  assert.match(f, /put\(rd \? 'rSteamSlayer' : 'steamSlayer', \{ rots: \[0\], flipH: out < 0 \}\)/, 'his Steam Slayer picture, or his Reducer 1.5 Steam Slayer picture, as one piece');
+  assert.match(f, /put\(rd \? 'rSteamSlayer' : 'steamSlayer', \{ rots: \[0\], flipH: out < 0, fitH: /, 'his Steam Slayer picture, or his Reducer 1.5 Steam Slayer picture, as one piece');
   assert.match(f, /out = vbSideOf\(g, 'steamSlayer'\)/, 'always out the side nearest its IP');
   assert.match(f, /vbChainBuild\(g, 'steamSlayer', pieces, how, \[out, 0\]\)/); }
 // the Steam Slayer sits right on the vessel's wall, no pipe out past it (his picture)
-assert.match(app, /else if \(!i && \/\^r\?steamSlayer\$\/\.test\(p\) && D\[0\]\) at = \[D\[0\] < 0 \? g\.x : g\.x \+ g\.w, prevC\[1\]\];/);
+assert.match(app, /else if \(!i && \(tight \|\| \/\^r\?steamSlayer\$\/\.test\(p\)\) && D\[0\]\) at = \[D\[0\] < 0 \? g\.x : g\.x \+ g\.w, prevC\[1\]\];/);
+// the Sparge Return: one tight daisy chain on the vessel's wall, sized to the vessel like the interview's Built picture (Fritz, 2026-12-06)
+assert.match(app, /function vbChainBuild\(g, k, pieces, valves, dir = null, tight = false\)/);
+assert.match(app, /else if \(tight\) at = \[\.\.\.prevC\];/, 'each piece straight on the one before');
+assert.match(app, /join = face \|\| \(tight && i\) \? id => directJoin\(from, id, ws\)/, 'joined, no pipe between');
+assert.match(app, /if \(pieces\.length\) vbChainBuild\(g, 'sparge', pieces, how, null, true\);/);
+assert.match(app, /const W = \+g\.w \|\| 260, EL = Math\.round\(W \* 0\.125\), VL = Math\.round\(W \* 0\.233\), TW = Math\.round\(W \* 0\.2625\);/, 'in proportion to the vessel');
+assert.match(app, /if \(elbow\) put\('elbow', \{ fitH: EL \}\);/);
+assert.match(app, /put\('valve', \{ mv: POT_MV_SIDE, px: VL,/);
 { const rs = JSON.parse(fs.readFileSync(path.join(ROOT, 'templates', 'fitting', 'Steam_Slayer_Reducer.json'), 'utf8'));
   assert.equal(rs.image, 'Images/Skynet/Other_Equipment/Skynet_TC2_Reducer_Steam_Slayer.svg'); assert.equal(rs.std.size, 2); assert.equal(rs.ipPos.start, '0,0.5');
   assert.equal(VB_PIECE_TPL.rSteamSlayer, 'Steam_Slayer_Reducer'); }
@@ -74,3 +82,16 @@ assert.match(app, /function drawBuildAreas\(\)/); assert.match(app, /function dr
 for (const word of ['Widget Reservation Area', 'Vessel Reservation Area', 'Manifold Area']) assert.ok(app.includes(`'${word}'`), word);
 assert.match(app, /x: vesselAreaX\(w\.workspace, g\), y: BUILD_AREAS\.vessel\.y \+ 40/); assert.match(app, /workspace: tab, x: vesselAreaX\(tab\), y: BUILD_AREAS\.vessel\.y \+ 40/);
 assert.match(app, /if \(t\[0\] !== 'f'\) Object\.assign\(w, \{ x: BUILD_AREAS\.widget\.x, y: widgetAreaY\(draft\.elements, w\.workspace\) \}\);/);
+// the Sparge Return's Manual Ball Valve under its Elbow: its handle toward the vessel (OakBarn Brewery, 2026-12-06: "Handle was on wrong side")
+assert.match(app, /put\('valve', \{ mv: POT_MV_SIDE, px: VL, \.\.\.\(elbow && out > 0 \? \{ mvFlipH: false, mvFlipV: true \} : \{\}\) \}\)/);
+assert.match(app, /if \(v\.mvFlipH !== undefined \|\| v\.mvFlipV !== undefined\) Object\.assign\(m, \{ mvFlipH: !!v\.mvFlipH, mvFlipV: !!v\.mvFlipV \}\);/);
+assert.match(app, /part\(sv, VL, VL, 0, 0\.5, cx, yy, svTip, out > 0 \? 'rotate\(90deg\) scaleY\(-1\)' : 'rotate\(90deg\)'\)/);
+console.log('sparge valve handle toward the vessel ok');
+// vessels at the Three Vessel sample's scale; the Steam Slayer sized by its vessel; chains move with their vessel (2026-12-06)
+assert.match(app, /const BUILD_V_SCALE = 128\.3514;/);
+assert.match(app, /\[g\.w, g\.h\] = vBox\(g, vMaster\(draft\.workspaces\.find\(x => x\.name === w\.workspace\)\) \? vScaleFor\(w\.workspace\) : BUILD_V_SCALE\);/);
+assert.match(app, /if \(\+g\.fitH > 0\) \{ hh = Math\.round\(\+g\.fitH\); w = Math\.round\(hh \* tw \/ th\); \}/);
+assert.match(app, /fitH: Math\.round\(\(\+g\.h \|\| 300\) \* 0\.37\)/);
+assert.match(app, /if \(Array\.isArray\(x\.points\)\) x\.points = x\.points\.map\(\(\[px, py, \.\.\.r\]\) => \[px \+ dx, py, \.\.\.r\]\); else x\.x = \(\+x\.x \|\| 0\) \+ dx;/);
+assert.match(app, /left = Math\.max\(ext\(\)\[1\], \(\+g\.x \|\| 0\) \+ \(\+g\.w \|\| 200\)\) \+ 60;/);
+console.log('build scale and chains ok');
