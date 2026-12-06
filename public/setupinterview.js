@@ -368,13 +368,15 @@ function buildRows(v, who, of, when, partsStart, sizeStart, partsShow) {
   // an All in One placed from its Vessel Template (its picture picked): no size and no pictures, the Template has them
   const notTpl = v === 'vessel' ? { show: a => !aioTemplateOf(a) } : {};
   return [
+    // a new vessel (no parts of its own saved yet) starts on the one Hot Side Vessel Default (OakBarn Brewery, 2026-12-05: "No Vessel 1 - 8,
+    // just Hot Side Vessel Default ... Applies to any new vessel")
     // the parts, with how Skynet places the IPs above them on the same page (OakBarn Brewery, 2026-11-28: "combine into 1", his words
     // in place of the IP Placements page)
     { id: v + 'Parts', step: 'Brewery', kind: 'multi', save: 'defaults', when, ...show, head: `Vessel # ${v === 'vessel' ? 1 : v.slice(1)}`, intro: PARTS_INTRO, tickRow: 6, noWhy: true,
       ask: 'Does your vessel have any of these?', why: 'Tick every one it has (or none), and pick where it is on the vessel. Skynet builds the vessel from them.',
       choices: (ctx, a) => PARTS_ASKED((a ?? ctx?.answers)?.[v + 'Heat']),
       // an Internal Electric Element is one of the parts, where its Tick Box said it is
-      start: (ctx, a) => { const o = { ...(partsStart(ctx, a) || {}) }; if (a?.[v + 'Heat'] === 'element') o.element = a?.[v + 'Parts']?.element || o.element || PART_SPOT.element; return o; } },
+      start: (ctx, a) => { const o = { ...(ctx?.defaults?.[v + 'Parts'] == null ? partsClean(ctx?.defaults?.hsvParts) : {}), ...(partsStart(ctx, a) || {}) }; if (a?.[v + 'Heat'] === 'element') o.element = a?.[v + 'Parts']?.element || o.element || PART_SPOT.element; return o; } },
     // the vessel's box, laid out as Build a Vessel on the Build Tab (OakBarn Brewery, 2026-11-30, his Setup Interview 3.5 picture: "IT should
     // go at 3.5 and then the old 3.5 becomes 3.6"; "The 3.1 to 3.4 stay and the new 3.5 is fed by 3.1 to 3.4"): every box starts from the
     // answers before it (how heated, used for, the parts); only what is changed here is kept (vesselBoxClean)
@@ -551,7 +553,7 @@ export function interviewPot(a, v, box = true, taken = null) {
     heat: electric || (p.element2 && !gas) ? 'element' : gas ? 'gas' : 'none', heater: (p.element || (!electric && p.element2)) && acrossOf(p.element || p.element2) < 0.5 ? 'backLeft' : 'backRight',
     // no Manual Valve assumed on the Outlet or Tangential Inlet (OakBarn Brewery, 2026-11-30: "Do not assume a manual valve on an outlet.
     // We will ask later"): the openings are left open until the Manual Valve pages
-    ...(simple ? { outletValve: simple.endsWith('Elbow') ? 'mballElbow' : 'mball', tangentialValve: 'none', simplePot: simple } : { outletValve: '', tangentialValve: '' }) });      // Choose: nothing picked yet (OakBarn Brewery, 2026-12-05: "Why is this not Choose?")
+    ...(simple ? { outletValve: simple.endsWith('Elbow') ? 'mballElbow' : 'mball', tangentialValve: 'none', simplePot: simple } : { outletValve: a?.hsvOutletValve || '', tangentialValve: a?.hsvTangentialValve || '' }) });      // Choose: nothing picked yet (OakBarn Brewery, 2026-12-05: "Why is this not Choose?")
   // what was changed on the vessel's box (its Height, Diameter and Label are its Size and Label answers); the Manual Valve pages after
   // it still set the valves
   if (w.tempKind === 'electronic' && !w.probeType && a?.defProbeType) w.probeType = a.defProbeType;      // Default settings' Probe Type (2026-12-02)
@@ -958,7 +960,7 @@ export const VALVE_PLACES = [['Outlet', 'Drain', 'outlet', 'outletValve', MANUAL
 export function valveRowsOf(a, v, defaults = null) {
   const bare = { ...a }; for (const [k] of VALVE_PLACES) delete bare[`${v}${k}Valve`];
   const w = interviewPot(bare, v);
-  return VALVE_PLACES.map(([k, words, field, vf, choices]) => { const id = `${v}${k}Valve`, d = defaults?.[id]; let b = vf ? w[vf] : '';
+  return VALVE_PLACES.map(([k, words, field, vf, choices]) => { const id = `${v}${k}Valve`, d = defaults?.[id] ?? defaults?.[`hsv${k}Valve`]; let b = vf ? w[vf] : '';
     if (k === 'Steam') { choices = steamChoicesOf(w); b = choices[0][0]; }      // the Steam Slayer's own list, by its IP size
     return { key: k, words, field, vf, choices, id, conn: id + 'Conn', on: !!w[field] && w[field] !== 'none', box: b,
       start: choices.some(([x]) => x === d) ? d : choices.some(([x]) => x === b) ? b : '' }; });
@@ -1622,7 +1624,7 @@ export function startAnswers(ctx, list = SETUP_QUESTIONS) {
   for (const q of list) if (q.other) a[q.other.key] = String(ctx.defaults?.[q.other.key] ?? '');      // Other's own words (2026-12-02)
   for (const q of list) if (q.sky) { const st = a[q.id] ? !!skyStartOf(q, a[q.id]) : true; a[q.sky.key] = st ? ctx.defaults?.[q.sky.key] !== false : ctx.defaults?.[q.sky.key] === true; }      // Skynet Control?: the start of the one ticked unless saved the other way
   if (ctx.defaults?.defProbeType) a.defProbeType = ctx.defaults.defProbeType;
-  for (const k of ['defTempKind', 'defTempMount']) if (ctx.defaults?.[k]) a[k] = ctx.defaults[k];      // Temperature Defaults (2026-12-05)      // Default settings' Probe Type: a new vessel's probe starts on it
+  for (const k of ['defTempKind', 'defTempMount', 'hsvOutletValve', 'hsvTangentialValve']) if (ctx.defaults?.[k]) a[k] = ctx.defaults[k];      // Temperature Defaults (2026-12-05)      // Default settings' Probe Type: a new vessel's probe starts on it
   for (const q of list) if (q.vol) { const l = ctx.defaults?.[q.vol + 'L']; a[q.vol + 'L'] = l ?? null; a[q.vol] = volShown(l, a.units); }      // a size beside the Tick Boxes
   return a;
 }

@@ -187,12 +187,12 @@ assert.equal(nsiLevelOf(undefined, 'allgrain'), null);
 const app = fs.readFileSync('public/app.js', 'utf8');
 assert.match(app, /if \(setupNeeded\(S\.config\)\) await setupInterview\(\{ first: true \}\);/);
 assert.match(app, /item\('🧭 Setup Interview'/);
-assert.match(app, /\['vesselCount', `Number of Hot Side Vessels \(\$\{VESSELS_MIN\} to \$\{VESSELS_MAX\}\)`, 'num'/);
+assert.ok(!/\['vesselCount', `Number of Hot Side Vessels/.test(app), 'no Number of Hot Side Vessels on Default settings (Rule 2.81)');
 assert.match(app, /\['_ub', 'Mandatory', 'head'\]/);
 assert.match(app, /\['_yb', 'Your Brewery', 'head'\]/);
 assert.match(app, /\['_nbh', 'New Build', 'head'\]/);
-assert.match(app, /\['_bv', 'Hot Side Vessel Defaults', 'head'\]/);
-assert.match(app, /const showVessels = defVesselGrids\(f\.body, shownUnits\)/);   // his Default settings picture (2026-12-02): each vessel in four columns
+assert.match(app, /\['_bv', 'Hot Side Vessel Default', 'head'\],\n    \.\.\.hsvFields\(\),/);
+assert.match(app, /  defHsvGrid\(f\.body\);\n/);   // one Hot Side Vessel Default for any new vessel, no Vessel 1 to 8 (Rule 2.81)
 assert.match(app, /\['yeastStarter', 'Yeast Starter usually', 'bool'/);
 assert.match(app, /\['pipedManifold', 'Piped Manifold', 'bool'/);
 assert.match(app, /setupPop\('red', setupMustMsg\(qs\)/);
@@ -284,8 +284,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   const brew = v => shownQuestions({ ...startAnswers(ctx()), vesselCount: v }, ctx()).filter(q => q.step === 'Brewery').map(q => q.id);
   assert.deepEqual(brew('1'), ['_brewery', 'vesselCount', 'vesselHeat', 'fermentorCount']); assert.deepEqual(brew('2').slice(0, 3), ['_brewery', 'vesselCount', 'v1Heat']); assert.ok(!brew('2').includes('vesselHeat')); assert.deepEqual(brew(1), ['_brewery', 'vesselCount', 'vesselHeat', 'fermentorCount']);
   assert.equal(setupSave({ ...startAnswers(ctx()), vesselCount: '1', vesselHeat: 'turkeyfryer' }, ctx(), undefined, new Set(['vesselCount', 'vesselHeat'])).brewDefaults.vesselHeat, 'turkeyfryer');
-  const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.match(src, /\[v \+ 'Heat', `\$\{of\}: Heating`, 'sel', \[\['', '\(not set\)'\], \.\.\.\(n \? MULTI_HEATS : VESSEL_HEATS\)\]/); }
+ }
 // one vessel (2026-11-28: "Remove any connection to a Vessel Template as we are building our own"): built from its parts, no Template
 { const brew = (heat) => shownQuestions({ ...startAnswers(ctx()), vesselCount: '1', vesselHeat: heat }, ctx()).map(q => q.id);
   const ids = brew('gasburner');
@@ -309,7 +308,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   assert.deepEqual(parts.start(ctx(), { vesselHeat: 'bottom' }), { probe: 'fmlc' }, 'a Bottom Heater: its element is under the floor, not a part');
   const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.ok(!/vesselTemplate'|VESSEL_POOL|ONE_VESSEL_PICKS/.test(src), 'no Template links in the Panel');
-  assert.match(src, /\[pp \+ k, `\$\{of\}: \$\{t\}`, 'sel', \[\['', '\(none\)'\], \.\.\.spotsOf\(k\)\]/); }
+  assert.match(src, /\['_hsv_' \+ k, t, 'sel', \[\['', '\(none\)'\], \.\.\.spotsOf\(k\)\]/); }
 
 // ---- the Brewery Build (2026-11-27: "we have to store the answer on the Brewery Build"): the Brewery answers kept together
 {
@@ -940,11 +939,6 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(src, /\['Go to the first one not SAVED', true\]/); assert.match(src, /tr\[data-dev="\$\{CSS\.escape\(devFirst\)\}"\]/);
   assert.ok(src.indexOf('if (endPop(qs)) return;\n            // Devices not SAVED') > 0, 'the questions that must be answered come first');
   console.log('setup interview: Save and Build goes to the first missing ok'); }
-// Default settings: Skynet Control? only on an All in One, which then shows only its first line and its Drain Outlet (2026-12-02)
-{ const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.match(src, /const aio = ctl\(v \+ 'Use'\)\?\.value === 'aio';/); assert.match(src, /sky\.closest\('\.defVPair'\)\?\.classList\.toggle\('hidden', !aio\)/);
-  assert.match(src, /el\.classList\.toggle\('hidden', aio && i > 0 && k !== pp \+ 'skirt'\)/);
-  console.log('default settings: Skynet Control? only on an All in One ok'); }
 // a fermentor's size on its cooled page (2026-11-30: "add Gallons Size field on same screen"): typed in the Units, kept in liters
 { const m = await import('../public/setupinterview.js');
   const q = m.SETUP_QUESTIONS.find(x => x.id === 'f1Cool'); assert.equal(q.vol, 'f1Size');
@@ -1183,11 +1177,6 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(hh, /⟪\(imgw\|img\|b\|layout\):/, 'the balloon draws ⟪layout:⟫'); assert.match(app, /setLayoutPic\(\(\) => vesselLayoutSvg\(\{\}\)\)/);
   assert.match(seg, /wait skn_HLT_Temp_1 >= 168/, '4D explained');
   console.log('setup interview: vessel box hover help ok'); }
-
-// 2026-12-02 (his Vessel 4 picture): a vessel past the number, opened with its button, has ✕ Close and ✕ beside its heading
-{ const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.match(app, /class: 'defVShut hidden'/, 'Close beside the heading'); assert.match(app, /toggleOpen = n => \{ if \(open\.has\(n\)\) open\.delete\(n\); else open\.add\(n\); showFor\(lastCount\); \};/);
-  console.log('default settings: Vessel 4 Close ok'); }
 
 // 2026-12-02: one Default settings Probe Type, right before Pumps; a new vessel's probe starts on it
 { const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
