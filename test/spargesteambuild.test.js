@@ -51,7 +51,7 @@ assert.match(app, /const W = \+g\.w \|\| 260, EL = Math\.round\(W \* 0\.08\), VL
 assert.match(app, /if \(elbow\) put\('elbow', \{ fitH: EL \}\);/);
 assert.match(app, /put\('valve', \{ mv: POT_MV_SIDE, px: VL,/);
 { const rs = JSON.parse(fs.readFileSync(path.join(ROOT, 'templates', 'fitting', 'Steam_Slayer_Reducer.json'), 'utf8'));
-  assert.equal(rs.image, 'Images/Skynet/Other_Equipment/Skynet_TC2_Reducer_Steam_Slayer.svg'); assert.equal(rs.std.size, 2); assert.equal(rs.ipPos.start, '0,0.5');
+  assert.equal(rs.image, 'Images/Skynet/Other_Equipment/Skynet_TC2_Reducer_Steam_Slayer.svg'); assert.equal(rs.std.size, 2); assert.equal(rs.ipPos.start, '0,0.6'); assert.deepEqual(rs.size, [119, 100], 'his second Reducer 1.5 Steam Slayer picture');
   assert.equal(VB_PIECE_TPL.rSteamSlayer, 'Steam_Slayer_Reducer'); }
 assert.match(app.slice(app.indexOf('function potSteamBuild('), app.indexOf('// the Sight Glass bundled on')), /put\('elbow'\)/);
 // a Reducer has no bend in its Template: one in its middle only while it is placed
@@ -91,8 +91,9 @@ console.log('sparge valve handle away from the vessel ok');
 assert.match(app, /const BUILD_V_SCALE = 128\.3514;/);
 assert.match(app, /\[g\.w, g\.h\] = vBox\(g, vMaster\(draft\.workspaces\.find\(x => x\.name === w\.workspace\)\) \? vScaleFor\(w\.workspace\) : BUILD_V_SCALE\);/);
 assert.match(app, /if \(\+g\.fitH > 0\) \{ hh = Math\.round\(\+g\.fitH\); w = Math\.round\(hh \* tw \/ th\); \}/);
-assert.match(app, /fitH: Math\.round\(Math\.round\(\(\+g\.w \|\| 260\) \* 0\.168\) \* 0\.183 \* 93 \/ 10\.7\)/, "the Steam Slayer body as thick as the Tee");
-assert.match(app, /SH = Math\.round\(210 \* 0\.3 \* 0\.183 \* 93 \/ 10\.7\)/, 'in the Built picture too');
+assert.match(app, /fitH: Math\.round\(Math\.round\(\(\+g\.w \|\| 260\) \* 0\.168\) \* 0\.183 \* SLAYER_TUBE\[rd \? 'rSteamSlayer' : 'steamSlayer'\]\)/, "the Steam Slayer body as thick as the Tee");
+assert.match(app, /SH = Math\.round\(210 \* 0\.3 \* 0\.183 \* SLAYER_TUBE\[rd \? 'rSteamSlayer' : 'steamSlayer'\]\)/, 'in the Built picture too');
+assert.match(app, /const SLAYER_TUBE = \{ steamSlayer: 93 \/ 10\.7, rSteamSlayer: 100 \/ 13\.4 \};/);
 assert.match(app, /if \(Array\.isArray\(x\.points\)\) x\.points = x\.points\.map\(\(\[px, py, \.\.\.r\]\) => \[px \+ dx, py, \.\.\.r\]\); else x\.x = \(\+x\.x \|\| 0\) \+ dx;/);
 assert.match(app, /left = Math\.max\(ext\(\)\[1\], \(\+g\.x \|\| 0\) \+ \(\+g\.w \|\| 200\)\) \+ 60;/);
 console.log('build scale and chains ok');
