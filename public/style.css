@@ -1394,6 +1394,9 @@ dialog.tipDlg .tipHead { position: sticky; top: 0; z-index: 2; display: flex; al
 dialog.tipDlg { background: var(--hhBg); color: var(--hhInk); border: 1px solid #c9b25a; }
 dialog.tipDlg .tipHead h4 { color: var(--hhInk); }
 dialog.tipDlg .tipHead h4 { margin: 0; }
+/* its ✖ Close: black on light, easy to read on the tan (OakBarn Brewery, 2026-12-05, his 5A picture: "Hard to read") */
+dialog.tipDlg .tipHead button { background: #fafafa; color: #000; border: 1px solid #8a7a3a; font-weight: 600; }
+dialog.tipDlg .tipHead button:hover, dialog.tipDlg .tipHead button:focus-visible { background: #f0e6b8; color: #000; border-color: #5a4d1a; }
 dialog.tipDlg .hhPic { max-width: 100%; }
 .fldPair { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .fldPair > select:first-child { flex: 1; min-width: 0; }
