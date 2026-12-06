@@ -23,9 +23,17 @@ assert.equal(si.VALVE_PLACES[0][1], 'Drain');
 for (const l of [vp.POT_VALVES, si.MANUAL_VALVES, si.SPARGE_VALVES, ...Object.values(si.STEAM_CHOICES)]) assert.deepEqual(l.find(([k]) => k === 'none'), ['none', 'Open IP']);
 // Default settings: square slate section headings (not a button); Hot Side Vessel Defaults only the parts and the two valves
 assert.match(css, /\.defTab \.dlgHead, \.defTab > h3:not\(:first-child\), \.defTab \.defVHead \{ background: var\(--secHead\); color: var\(--on-secHead\); border-radius: 0;/);
-assert.match(app, /const defVesselRows = \(v, n\) => \{ const \{ pp \} = defPre\(n\);\n  return \[\[\[\['Drain', pp \+ 'skirt'\]\], \[\['Drain Valve', v \+ 'OutletValve'\]\], \[\], \[\]\],\n    \[\[\['Tangential Inlet', pp \+ 'tangential'\]\], \[\['Tangential Valve', v \+ 'TangentialValve'\]\], \[\], \[\]\]\]; \};/);
-assert.match(app, /\[\['', 'Choose'\], \.\.\.MANUAL_VALVES\]/);
-assert.match(app, /sel\?\.classList\.toggle\('valveNoneSel', on && \(!sel\.value \|\| sel\.value === 'none'\)\)/, 'red on Choose or Open IP');
+// one Hot Side Vessel Default for any new vessel (Rule 2.81): the parts, then the Drain Valve, the Tangential Valve and the Sight Gauge
+assert.match(app, /const dRow = line\('Drain Valve', drain\), tRow = line\('Tangential Valve', tang\), gRow = line\('Sight Gauge', gauge\);/);
+assert.match(app, /gauge\.addEventListener\('change', \(\) => \{ if \(!pv\.sight\) return; pv\.sight = gauge\.value; sync\(\); \}\);/);
+assert.match(app, /gRow\.classList\.toggle\('hidden', !pv\.sight\)/);
+assert.match(app, /d\.hsvParts = partsClean\(/);
+assert.equal(si.SETUP_QUESTIONS.find(q => q.id === 'v2Parts').start({ defaults: { hsvParts: { skirt: 'flc', sight: 'right' } } }, {}).sight, 'right', 'a new vessel starts on the default');
+assert.deepEqual(si.SETUP_QUESTIONS.find(q => q.id === 'v2Parts').start({ defaults: { hsvParts: { skirt: 'flc' }, v2Parts: { sight: 'left' } } }, {}), { sight: 'left' }, 'its own answers stay its own');
+assert.equal(si.valveRowsOf({ v2Parts: { skirt: 'flc' } }, 'v2', { hsvOutletValve: 'mball' })[0].start, 'mball', 'the Drain Valve starts on the default');
+assert.match(app, /const key = `hsv\$\{k\}Valve`/);
+assert.match(app, /\['hsvOutletValve', 'Drain Valve', 'sel', \[\['', 'Choose'\], \.\.\.MANUAL_VALVES\]/);
+assert.match(app, /sel\?\.classList\.toggle\('valveNoneSel', !!on && \(!sel\.value \|\| sel\.value === 'none'\)\)/, 'red on Choose or Open IP');
 // Heating Element Defaults: the Method a new Heating Element starts on
 assert.match(app, /\['_hed', 'Heating Element Defaults', 'head'\]/);
 assert.match(app, /heatMethodKey\(S\.config\.brewDefaults\?\.defHeatMethod\) \|\| 'hysteresis'/);
