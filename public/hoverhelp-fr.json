@@ -1,4 +1,10 @@
 {
+  "Where the {0} is on a new vessel, or none.": "Où se trouve {0} sur une nouvelle cuve, ou aucun.",
+  "The valve a new vessel's Drain starts with. Choose or Open IP: no valve, the opening is left open.": "La vanne avec laquelle le Drain d’une nouvelle cuve commence. Choose ou Open IP : pas de vanne, l’ouverture reste ouverte.",
+  "The valve a new vessel's Tangential Inlet starts with. Choose or Open IP: no valve, the opening is left open.": "La vanne avec laquelle la Tangential Inlet d’une nouvelle cuve commence. Choose ou Open IP : pas de vanne, l’ouverture reste ouverte.",
+  "The side the Sight Gauge is on, as you face the vessel.": "Le côté où se trouve le Sight Gauge, face à la cuve.",
+  "The valve on the Tangential Inlet, or Open IP. A Motorized one is run by Skynet from a Port.": "La vanne sur la Tangential Inlet, ou Open IP. Une vanne motorisée est commandée par Skynet depuis un Port.",
+  "An All in One has its Outlet at the Front Low Center.": "Un All in One a sa sortie au Front Low Center.",
   "The size a new opening (IP) on a vessel starts with.": "La taille avec laquelle une nouvelle ouverture (IP) sur une cuve commence.",
   "The IP Type a new opening on a vessel starts with.": "L’IP Type avec lequel une nouvelle ouverture sur une cuve commence.",
   "The size a new Elbow, Tee or other fitting starts with. A fitting joined to a pipe still sizes to the pipe.": "La taille avec laquelle un nouveau coude, té ou autre raccord commence. Un raccord joint à un tuyau prend toujours la taille du tuyau.",

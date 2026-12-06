@@ -1215,3 +1215,221 @@ function mvJoinEnds(lay, ws) {
 if (on) { fitValveBoxes(draft); mvJoinEnds(draft); centerOnPipes(draft);
 ```
 
+
+## PR 707: one Hot Side Vessel Default (2026-12-05)
+
+OakBarn Brewery: "No Vessel 1 - 8, just Hot Side Vessel Default ... Applies to any new vessel" (Rule 2.81). The vessels' own answers stay saved and are set in the Setup Interview.
+
+### 707a. public/app.js: defPre, DEF_BOX_KEYS, defVesselFields, defVesselRows, defVesselGrids (Hot Side Vessel Defaults per vessel, Vessel 1 to 8)
+
+```js
+// ---- the Hot Side Vessel Defaults of Default settings (OakBarn Brewery, 2026-12-02, his Default settings picture): each vessel under its own
+// blue heading, its boxes in four columns, Vessel 4 to 8 (the ones past the Number of Hot Side Vessels) behind a button each. The same
+// answers as the Setup Interview (Rule 2.42): v is the answers' prefix ('vessel' for one vessel, v1 ... v8), n its number (0: one vessel)
+const defPre = n => ({ pp: n ? `_vp${n}_` : '_vp0_', sp: n ? `_v${n}s_` : '_vs_', bx: `_vb${n}_` });
+// the vessel's box fields shown here (the rest stay on Build a Vessel and the interview's vessel box)
+const DEF_BOX_KEYS = ['tempMount', 'probeType', 'spargeShut', 'spargeTee'];
+function defVesselFields(v, n, units) {
+  const { pp, sp, bx } = defPre(n), lu = units === 'Metric' ? 'cm' : 'in', vu = units === 'Metric' ? 'L' : 'gal', of = n ? `Vessel ${n}` : 'Vessel 1 (one vessel)';
+  const part = (k, t) => [pp + k, `${of}: ${t}`, 'sel', [['', '(none)'], ...spotsOf(k)], false, false, { tip: `Where the ${t} is on the vessel, or none. A place another part uses shows ⛔.` }];
+  const num = (k, t, tip) => [sp + k, `${of}: ${t}`, 'num', null, false, false, { tip }];
+  return [
+    // Skynet Control? (OakBarn Brewery, 2026-12-02, his Default settings picture): ticked to start
+    [v + 'Skynet', `${of}: Skynet Control?`, 'bool', true, false, false, { tip: 'An All in One only: ticked, Skynet runs it through its own app connection (API); unticked, you run it by hand.' }],
+    [v + 'Use', `${of}: Used for`, 'sel', [['', '(not set)'], ...VESSEL_USES], false, false, { tip: 'What this vessel does on Brew Day.' }],
+    [v + 'UseOther', `${of}: Other`, 'text', null, false, false, { tip: 'What this vessel is used for, in your words. Only for Other.' }],
+    [v + 'Heat', `${of}: Heating`, 'sel', [['', '(not set)'], ...(n ? MULTI_HEATS : VESSEL_HEATS)], false, false, { tip: 'What heats this vessel.' }],
+    ...(n ? [] : [['vesselAio', 'The All in One (one vessel)', 'sel', [['', '(not set)'], ...AIO_PICKS], false, false, { tip: 'Only for an All in One: the one Skynet places, or Build it from parts.' }]]),
+    [v + 'HeatMethod', `${of}: Heating Method`, 'sel', [['', '(not set)'], ...HEAT_METHODS.map(([k, w]) => [k, w])], false, false, { tip: 'How Skynet runs the heating element: the same Methods as a Heating Element on the Build Tab. Hysteresis: on below the Setpoint, off above it.' }],
+    [v + 'Heat2Method', `${of}: Additional Heating Element: Heating Method`, 'sel', [['', '(not set)'], ...HEAT_METHODS.map(([k, w]) => [k, w])], false, false, { tip: 'How Skynet runs the Additional Heating Element: the same Methods as a Heating Element on the Build Tab.' }],
+    ...VESSEL_PARTS.map(([k, t]) => part(k, t)),
+    num('vheight', `Height (${lu})`, 'Inside, from the bottom to the top.'), num('diameter', `Diameter (${lu})`, 'Inside, wall to wall.'),
+    num('volume', `Volume (${vu})`, 'What it is sold as. Calculated beside it is worked out from the Height and Diameter.'),
+    num('deadspace', `Dead Space (${vu})`, 'What stays in the vessel when it is drained, if you know it.'),
+    num('deadDepth', `Dead Space (${lu})`, 'From the top of the vessel down to what stays in it.'),
+    num('elementDepth', `Safe Element (${lu})`, 'From the top of the vessel down to the top of the element. Safe Element beside it is the least liquid that covers the element.'),
+    // Choose is an Open IP until a valve is picked; red on Choose or Open IP (OakBarn Brewery, 2026-12-05, his Tangential Valve picture)
+    ...VALVE_OPENINGS.flatMap(([k, words]) => [[`${v}${k}Valve`, `${of}: ${words} Valve`, 'sel', [['', 'Choose'], ...MANUAL_VALVES], false, false, { tip: 'The manual valve on this opening. Choose or Open IP: no valve, the opening is left open.' }],
+      [`${v}${k}ValveConn`, `${of}: ${words} Manifold Connection`, 'sel', [['', 'Choose'], ...VALVE_CONNS], false, false, { tip: 'How the end of this valve is connected to the Manifold.' }]]),
+    [bx + 'tempMount', `${of}: Thermowell`, 'sel', POT_TEMP_MOUNT, false, false, { tip: 'The probe in a Thermowell, or Direct in the liquid.' }],
+    [bx + 'probeType', `${of}: Probe Type`, 'sel', probeChoices(), false, false, { tip: PROBE_TYPE_TIP }],
+    [bx + 'spargeShut', `${of}: Sparge Valve`, 'sel', POT_SPARGE_SHUT, false, false, { tip: 'The shutoff on the Sparge Return inlet.' }],
+    [bx + 'spargeTee', `${of}: Sparge RTN Temperature`, 'sel', POT_SPARGE_TEE, false, false, { tip: 'A Tee with a Temperature Probe on the Sparge Return.' }]];
+}
+// the four columns of each row: [label, key] cells; '=calc' and '=safe' are worked out; 'sight' is two Tick Boxes
+// Hot Side Vessel Defaults hold only his picture (OakBarn Brewery, 2026-12-05: "These are the default only and not a Vessel Device and
+// apply Only to a New Vessel ... These will be the only defaults for a New Vessel"): the parts and their places (drawn as Tick Boxes) and
+// the Drain Valve and Tangential Valve. The vessel's other saved answers (Size, Used for, Heating, Probe Type ...) stay saved as they are
+// and are set in the Setup Interview; Probe Type comes from Temperature Probe, the Heating Method from Heating Element Defaults
+const defVesselRows = (v, n) => { const { pp } = defPre(n);
+  return [[[['Drain', pp + 'skirt']], [['Drain Valve', v + 'OutletValve']], [], []],
+    [[['Tangential Inlet', pp + 'tangential']], [['Tangential Valve', v + 'TangentialValve']], [], []],
+    // the Sight Gauge under the valves, Left or Right, only when Sight Glass is ticked (OakBarn Brewery, 2026-12-06, his Hot Side Vessel
+    // Defaults picture: "Remember this?"); the same side as the Where under its Tick Box, kept the same both ways
+    [[['Sight Glass', '=sight']], [['Sight Gauge', '=gauge']], [], []]]; };
+// moves each vessel's boxes (drawn by the form) into its four columns; returns a function that shows the vessels for a Number of Hot Side
+// Vessels. The boxes keep their data-k, so Save reads them as before
+function defVesselGrids(body, units) {
+  const rowOf = e => { while (e?.parentElement && !e.parentElement.matches('.menuForm, .dlgBox')) e = e.parentElement; return e; };
+  const ctl = k => body.querySelector(`[data-k="${k}"]`);
+  const take = k => { const e = ctl(k), row = rowOf(e); if (!row) return null; const lab = row.previousElementSibling; lab?.remove(); row.remove(); row.classList.add('defVCtl'); return row; };
+  const at = rowOf(ctl('vesselCount')); if (!at) return () => { };
+  const grids = new Map(), open = new Set(), shuts = new Map();
+  // a vessel past the number, opened with its button: ✕ Close beside its heading closes it again (OakBarn Brewery, 2026-12-02, his Vessel 4 picture)
+  let toggleOpen = () => { };
+  const all = [['vessel', 0], ...VESSEL_NUMS.map(n => ['v' + n, n])];
+  let last = at;
+  for (const [v, n] of all) {
+    const { pp, sp } = defPre(n), grid = h('div', { class: 'full defVGrid' }), shut = h('span', { class: 'defVShut hidden' }, h('button', { type: 'button', class: 'primary', title: `Close the boxes of Vessel ${n}`, onclick: () => toggleOpen(n) }, '✕ Close'),
+      h('button', { type: 'button', class: 'boxX', title: `Close the boxes of Vessel ${n}`, 'aria-label': 'Close', onclick: () => toggleOpen(n) }, '✕')),
+      wrap = h('div', { class: 'full defVessel hidden' }, h('div', { class: 'defVHeadRow' }, h('div', { class: 'defVHead' }, `Vessel ${n || 1}`), shut), grid);
+    shuts.set(n, shut);
+    const parts = () => Object.fromEntries(VESSEL_PARTS.map(([k]) => [k, ctl(pp + k)?.value || '']).filter(([, x]) => x));
+    const size = () => Object.fromEntries(VESSEL_SIZE_FIELDS.map(([k]) => [k, ctl(sp + k)?.value ?? '']));
+    const calc = h('span', { class: 'defVCalc', title: 'The Volume worked out from the Height and Diameter.' }), safe = h('span', { class: 'defVCalc', title: 'The least liquid that covers the element (plus 1 in), worked out from the Safe Element depth.' });
+    const sightSel = ctl(pp + 'sight'), sightRow = sightSel ? take(pp + 'sight') : null;
+    // None, Left, Right: one ticked (OakBarn Brewery, 2026-12-02: "Sight Glass needs a none")
+    const sight = h('span', { class: 'defVSight' }, ...[['', 'None'], ...SIGHT_SPOTS].map(([s, w]) => h('label', {}, w, h('input', { type: 'checkbox', ...((sightSel?.value || '') === s ? { checked: true } : {}), onchange: e => {
+      if (!sightSel) return; if (!e.target.checked && s) { e.target.checked = true; return; } sightSel.value = e.target.checked ? s : 'left';      // None unticked: Left and Right show, Left ticked
+      sight.querySelectorAll('input').forEach((o, i) => { o.checked = (['', ...SIGHT_SPOTS.map(([x]) => x)][i]) === sightSel.value; }); sightSel.dispatchEvent(new Event('change', { bubbles: true })); } }))));
+    if (sightRow) { sightRow.classList.add('hidden'); grid.append(sightRow); }
+    // Skynet Control?: a plain Tick Box on the hidden switch the form drew (Save reads the switch)
+    const skySw = ctl(v + 'Skynet'), skyRow = skySw ? take(v + 'Skynet') : null;
+    if (skyRow) { skyRow.classList.add('hidden'); grid.append(skyRow); }
+    const sky = h('input', { type: 'checkbox', class: 'defVSkyTick', ...(skySw?.checked !== false ? { checked: true } : {}), onchange: e => { if (skySw) { skySw.checked = e.target.checked; skySw.dispatchEvent(new Event('change', { bubbles: true })); } } });
+    const gauge = h('select', { class: 'defVGauge', title: 'The side the Sight Gauge is on, as you face the vessel.' }, ...SIGHT_SPOTS.map(([s, w]) => h('option', { value: s }, w)));
+    const cellOf = {};
+    const cell = list => { const el = h('div', { class: 'defVCell' }, ...list.map(([t, k]) => { const c = k === '=calc' ? calc : k === '=safe' ? safe : k === '=sight' ? sight : k === '=gauge' ? gauge : k === '=sky' ? sky : take(k);
+      return c ? h('label', { class: 'defVPair' + (k === '=sky' ? ' defVSkyPair' : k === v + 'UseOther' ? ' defVOtherPair' : '') }, h('span', { class: 'defVLab' }, t), c) : ''; })); list.forEach(([, k]) => { cellOf[k] = el; }); return el; };
+    // each row its own line: clicking in it lights up the whole line (OakBarn Brewery, 2026-12-02: "Highlight the entire line for the Attributes");
+    // the boxes after the first show only when the first is not None or not set ("Only display the other DDLB or check boxes if the most left
+    // is not None or Choose")
+    const rows = defVesselRows(v, n).map(r => { const el = h('div', { class: 'defVRow' }, ...r.map(cell)); grid.append(el); return [el, r[0][0]?.[1]]; });
+    // the parts as in the Setup Interview and the Vessel Layout pop-up (OakBarn Brewery, 2026-12-05, his Hot Side Vessel Defaults picture:
+    // "This replaces the Entire Hot Vessel Defaults"): a Tick Box for each part, its Where on the vessel under it, 📐 Vessel Layout under
+    // them, then the Drain Valve and Tangential Valve. The part's own drop down (the one Save reads) is kept out of sight; the boxes that
+    // belong to a part (its valve, Probe Type, Sparge Valve ...) still show only when it is ticked. Nothing saved is dropped
+    const partKeys = new Set([...PARTS_ASKED('').map(([k]) => pp + k), '=sight']), stash = h('div', { class: 'hidden defVStash' });
+    for (const r of rows) { const [el, k] = r; if (!partKeys.has(k)) continue;
+      const first = el.firstElementChild; if (first) stash.append(first); r.push(true);
+      if (![...el.children].some(c => c.children.length)) el.classList.add('defVGone'); }
+    const mrows = (l => l.length > 6 ? [l.slice(0, 6), l.slice(6)] : [l])(PARTS_ASKED(''));
+    const pv = parts(), partsBox = h('div', { class: 'defVParts vesselLayoutTicks' });
+    const syncParts = () => { for (const [k] of VESSEL_PARTS) { if (k === 'element') continue; const sel = ctl(pp + k); if (!sel) continue; const x = pv[k] || '';
+        if (sel.value !== x) { sel.value = x; sel.dispatchEvent(new Event('change', { bubbles: true })); } }
+      drawParts(); };
+    const drawParts = () => partsBox.replaceChildren(...setupPartRows(mrows, pv, syncParts),
+      h('p', { class: 'setupPlace defVLayoutBtn' }, h('button', { type: 'button', title: 'Show the places on a sample vessel: Front, Back and Sight Glass', onclick: () => vesselLayoutPop(pv, mrows, syncParts) }, '📐 Vessel Layout')));
+    drawParts();
+    gauge.value = pv.sight || 'left';
+    gauge.addEventListener('change', () => { if (!pv.sight) return; pv.sight = gauge.value; syncParts(); });
+    // the Drain, Tangential and Sight Gauge rows right under the parts, then the rest
+    const valveRowEls = rows.filter(([, k]) => k === pp + 'skirt' || k === pp + 'tangential' || k === '=sight').map(([el]) => el);
+    grid.prepend(partsBox, ...valveRowEls); grid.append(stash);
+    // every other box of this vessel the form drew: kept out of sight, so Save keeps its saved value as it is
+    for (const [k] of defVesselFields(v, n, units)) { if (k === pp + 'element') continue; const row = ctl(k) && !grid.contains(ctl(k)) ? take(k) : null; if (row) stash.append(row); }
+    { const er = ctl(pp + 'element') && !grid.contains(ctl(pp + 'element')) ? take(pp + 'element') : null; if (er) stash.append(er); }
+    grid.addEventListener('focusin', e => { for (const [el] of rows) el.classList.toggle('on', el.contains(e.target)); });
+    grid.addEventListener('focusout', e => { if (!grid.contains(e.relatedTarget)) for (const [el] of rows) el.classList.remove('on'); });
+    const leftOn = k => { const x = k === '=sight' ? sightSel?.value : ctl(k)?.value; return !!x && x !== 'noheat'; };
+    const redo = () => { const z = size(), u = units; const c = sizeVolume(z, u), sf = sizeSafe(z, u); calc.textContent = c ? String(c) : ''; safe.textContent = sf ? String(sf) : '';
+      // one place, one IP: a place another part uses shows ⛔ (the same as the Setup Interview)
+      rows.forEach(([el, k, part]) => { if (k) for (const c of [...el.children].slice(part ? 0 : 1)) c.classList.toggle('defVOff', !leftOn(k));
+        if (part) el.classList.toggle('defVPartOff', !leftOn(k)); });      // a part not ticked: its line is not shown
+      // a Drain or Tangential Inlet valve on Choose or Open IP: red (OakBarn Brewery, 2026-12-05: "The Red is for either Choose or Open IP")
+      for (const [k] of VALVE_OPENINGS) { const sel = ctl(`${v}${k}Valve`), on = leftOn(pp + (k === 'Outlet' ? 'skirt' : 'tangential'));
+        sel?.classList.toggle('valveNoneSel', on && (!sel.value || sel.value === 'none')); }
+      // Other's own words only when Used for is Other (2026-12-02)
+      ctl(v + 'UseOther')?.closest('.defVPair')?.classList.toggle('hidden', ctl(v + 'Use')?.value !== 'other');
+      // Skynet Control? is only for an All in One (one with an API, like a Brewzilla 4.1): an All in One shows only its first line and its
+      // Drain Outlet, ticked or not; every other vessel has no Skynet Control? and shows every line (OakBarn Brewery, 2026-12-02, his
+      // Default Setting picture: "The Skynet Control only applies to All in One Vessels ... These 2 lines show up if control is checked or unchecked")
+      const aio = ctl(v + 'Use')?.value === 'aio';
+      sky.closest('.defVPair')?.classList.toggle('hidden', !aio);
+      rows.forEach(([el, k], i) => el.classList.toggle('hidden', aio && i > 0 && k !== pp + 'skirt'));
+      if (sightSel?.value) gauge.value = sightSel.value;
+      if (sightSel) sight.querySelectorAll('label').forEach((l, i) => { if (i) l.classList.toggle('hidden', !sightSel.value); });
+      const p = parts();
+      for (const [k] of VESSEL_PARTS) { const sel = ctl(pp + k); if (!sel || k === 'sight') continue;
+        for (const o of sel.options) { const by = o.value && spotTakenBy(p, o.value, k); o.disabled = !!by; o.textContent = (by ? '⛔ ' : '') + o.textContent.replace(/^⛔ /, ''); o.title = by ? `Used by the ${partWord(by)}` : ''; } } };
+    grid.addEventListener('input', redo); grid.addEventListener('change', redo);
+    last.after(wrap); last = wrap; grids.set(n, wrap); redo();
+  }
+  // Vessel 4 to 8 (the ones past the number): a button each opens its boxes
+  const btns = h('div', { class: 'full defVBtns hidden' }), btnHead = h('div', { class: 'defVHead' }), btnList = h('div', { class: 'defVBtnList' });
+  btns.append(btnHead, btnList); last.after(btns);
+  let lastCount;
+  const showFor = count => {
+    lastCount = count; const c = vesselCountOf(count);
+    for (const [n, x] of shuts) x.classList.toggle('hidden', !(n && c && n > c && open.has(n)));
+    for (const [n, w] of grids) w.classList.toggle('hidden', !(c === 1 ? n === 0 : c > 1 && n >= 1 && (n <= c || open.has(n))));
+    const rest = c ? VESSEL_NUMS.filter(n => n > c) : [];
+    btns.classList.toggle('hidden', !rest.length);
+    if (rest.length) { btnHead.textContent = rest.length > 1 ? `Vessel ${rest[0]} - ${VESSELS_MAX}: Click On Button` : `Vessel ${rest[0]}: Click On Button`;
+      btnList.replaceChildren(...rest.map(n => h('button', { type: 'button', class: 'primary' + (open.has(n) ? ' cur' : ''), title: `Show or hide the boxes of Vessel ${n}`,
+        onclick: () => toggleOpen(n) }, `Vessel ${n}`))); }
+  };
+  toggleOpen = n => { if (open.has(n)) open.delete(n); else open.add(n); showFor(lastCount); };
+  return showFor;
+}
+```
+
+### 707b. public/app.js: Default settings fields (Number of Hot Side Vessels, each vessel's boxes)
+
+```js
+    ['_bv', 'Hot Side Vessel Defaults', 'head'],
+    ['vesselCount', `Number of Hot Side Vessels (${VESSELS_MIN} to ${VESSELS_MAX})`, 'num', null, false, false, { tip: 'Kettles, Mash Tuns and Hot Liquor Tanks (HLT), not the fermentors. With the questions under it, it works out your Brewer Level: it picks the Level a new Brewing Tab starts on in the New Schema Interview.' }],
+    // each vessel's boxes (OakBarn Brewery, 2026-12-02, his Default settings picture): laid out in four columns under its own blue Vessel
+    // heading after the form is drawn (defVesselGrids); one vessel keeps its own answers (vessel...), 2 to 8 vessels theirs (v1 ... v8)
+    ...defVesselFields('vessel', 0, shownUnits), ...VESSEL_NUMS.flatMap(n => defVesselFields('v' + n, n, shownUnits)),
+```
+
+### 707c. public/app.js: Default settings load of each vessel's boxes
+
+```js
+  { const z = sizeIn(d.vesselSize, d.units === 'Metric' ? 'Metric' : 'US'); for (const [k] of VESSEL_SIZE_FIELDS) d['_vs_' + k] = z[k] ?? ''; }      // the vessel size, shown in the Units
+  { const p = partsClean(d.vesselParts); for (const [k] of VESSEL_PARTS) d[`_vp0_${k}`] = p[k] ?? ''; }      // one vessel: its parts
+  for (const n of VESSEL_NUMS) {      // 2 to 6 vessels: the parts and the sizes in their own boxes
+    const p = partsClean(d[`v${n}Parts`]), z = sizeIn(d[`v${n}Size`], d.units === 'Metric' ? 'Metric' : 'US');
+    for (const [k] of VESSEL_PARTS) d[`_vp${n}_${k}`] = p[k] ?? '';
+    for (const [k] of VESSEL_SIZE_FIELDS) d[`_v${n}s_${k}`] = z[k] ?? '';
+  }
+  // the vessel box fields on Hot Side Vessel Defaults: as the vessel would be built from the answers (with what its box changed)
+  for (const [v, n] of [['vessel', 0], ...VESSEL_NUMS.map(n => ['v' + n, n])]) { const w = interviewPot(d, v); for (const k of DEF_BOX_KEYS) d[`_vb${n}_${k}`] = w[k] ?? '';
+    if (!d[v + 'HeatMethod'] && w.heat === 'element') d[v + 'HeatMethod'] = 'hysteresis'; }      // an element starts on Hysteresis (his picture)
+```
+
+### 707d. public/app.js: Default settings save of each vessel's boxes (1)
+
+```js
+    { const z = sizeClean(Object.fromEntries(VESSEL_SIZE_FIELDS.map(([k]) => [k, d['_vs_' + k]])), shownUnits); if (z) d.vesselSize = z; else delete d.vesselSize; for (const [k] of VESSEL_SIZE_FIELDS) delete d['_vs_' + k]; }
+    d.vesselParts = partsClean(Object.fromEntries(VESSEL_PARTS.map(([k]) => [k, d[`_vp0_${k}`]]))); for (const [k] of VESSEL_PARTS) delete d[`_vp0_${k}`];      // one vessel: its parts
+```
+
+### 707e. public/app.js: Default settings save of each vessel's boxes (2)
+
+```js
+    // the vessel box fields of Hot Side Vessel Defaults back into each vessel's box: only what differs from the vessel built from the answers
+    for (const [v, n] of [['vessel', 0], ...VESSEL_NUMS.map(n => ['v' + n, n])]) {
+      const typed = Object.fromEntries(DEF_BOX_KEYS.map(k => [k, d[`_vb${n}_${k}`]])); for (const k of DEF_BOX_KEYS) delete d[`_vb${n}_${k}`];
+      for (const k of ['HeatMethod', 'Heat2Method', 'Use']) if (d[v + k] === '') delete d[v + k];
+      if (d[v + 'Use'] !== 'other' || !String(d[v + 'UseOther'] ?? '').trim()) delete d[v + 'UseOther']; else d[v + 'UseOther'] = String(d[v + 'UseOther']).trim();
+      if (d[v + 'Skynet'] !== false) delete d[v + 'Skynet'];      // Skynet Control? is ticked unless it is saved false
+      d['_vbt' + n] = typed; }
+    for (const n of VESSEL_NUMS) {      // 2 to 6 vessels: the parts and the sizes back together
+      d[`v${n}Parts`] = partsClean(Object.fromEntries(VESSEL_PARTS.map(([k]) => [k, d[`_vp${n}_${k}`]]))); for (const [k] of VESSEL_PARTS) delete d[`_vp${n}_${k}`];
+      const z = sizeClean(Object.fromEntries(VESSEL_SIZE_FIELDS.map(([k]) => [k, d[`_v${n}s_${k}`]])), shownUnits); if (z) d[`v${n}Size`] = z; else delete d[`v${n}Size`];
+      for (const [k] of VESSEL_SIZE_FIELDS) delete d[`_v${n}s_${k}`];
+      for (const k of ['Heat', 'Use']) if (d[`v${n}${k}`] === '') delete d[`v${n}${k}`];
+    }
+```
+
+### 707f. public/app.js: Default settings save of each vessel's boxes (3)
+
+```js
+    for (const [v, n] of [['vessel', 0], ...VESSEL_NUMS.map(n => ['v' + n, n])]) {      // now the parts and sizes are back: the boxes
+      const typed = d['_vbt' + n]; delete d['_vbt' + n];
+      const base = interviewPot(d, v, false), w = { ...interviewPot(d, v) };
+      for (const [k, x] of Object.entries(typed)) if (x !== undefined && x !== '') w[k] = x;
+      const box = vesselBoxDiff(w, base); if (box) d[v + 'Box'] = box; else delete d[v + 'Box']; }
+```
