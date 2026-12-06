@@ -490,7 +490,7 @@ export const vesselProcesses = vtype => VESSEL_PROCESS[vtype] ? [1, 2, 3, 4].map
 // the boxes of a vessel's box that are kept (what was changed from the answers before it): the parts, never its size or Label
 export const VESSEL_BOX_KEYS = ['aioModel', 'vtype', 'process', 'outlet', 'outletValve', 'falseBottom', 'tempKind', 'probeType', 'tempMount', 'probe', 'tangential', 'tangentialValve',
   'sight', 'volSensor', 'float1', 'float1Ht', 'float1Nc', 'float2', 'float2Ht', 'float2Nc', 'heat', 'heater', 'heaterHt', 'heater2', 'heater2Ht', 'gas', 'igniter',
-  'sparge', 'spargeShut', 'spargeTee', 'steam', 'steamIp', 'steamReducer', 'herms', 'hermsMat', 'hermsIn', 'graphic', 'processMash', 'processHlt', 'aioVol'];
+  'sparge', 'spargeShut', 'spargeTee', 'steam', 'steamIp', 'steamFit', 'steamReducer', 'herms', 'hermsMat', 'hermsIn', 'graphic', 'processMash', 'processHlt', 'aioVol'];
 const VESSEL_BOX_MAPS = ['extras', 'extraCaps', 'extraNames'];
 // a vessel's box as kept: only its known boxes, plain values (null: nothing changed)
 export function vesselBoxClean(v) {
@@ -567,7 +567,8 @@ export function interviewPot(a, v, box = true, taken = null) {
     if (field !== 'sparge' && w[vf] && w[vf] !== 'none' && a?.[`${v}${k}ValveConn`] === 'qd') w[field + 'Qd'] = true;
     if (field !== 'sparge' && w[vf] && w[vf] !== 'none' && ['hose', 'pipe'].includes(a?.[`${v}${k}ValveConn`])) w[field + 'Conn'] = a[`${v}${k}ValveConn`]; }
   // the Steam Slayer's IP: what the Steam row put there, and its Reducer (2026-12-04)
-  if (w.steam && w.steam !== 'none' && ['newiot', 'knowiot'].includes(a?.automation)) { w.steamFit = steamFitOf(w, a?.[`${v}SteamValve`]); w.steamReducer = w.steamFit[0] === 'r' ? 'reducer' : 'none'; }
+  if (w.steam && w.steam !== 'none') { w.steamFit = steamFitOf(w, a?.[`${v}SteamValve`] || w.steamFit);      // the box's 12A or the Steam row, the last one set (2026-12-06)
+     w.steamReducer = w.steamFit[0] === 'r' ? 'reducer' : 'none'; }
   // the Additional Heating Element: Heater 2, on the other side from Heater 1
   if (p.element2 && electric) w.heater2 = w.heater === 'backLeft' ? 'backRight' : 'backLeft';
   // an End Cap is an Additional IP closed with an End Cap; an Open Fitting (hole) is one left open
@@ -938,9 +939,10 @@ const valveWho = (a, v) => { const u = useWords(a, v);
 export const SPARGE_VALVES = [['mball', 'Manual Ball Valve'], ['elbowMball', 'Elbow with Manual Ball Valve'], ['none', 'Open IP']];
 // the Steam Slayer row's choices by its IP size (OakBarn Brewery, 2026-12-04, his Steam Slayer picture: "if IP = 2.0 TC" / "if IP = 1.5 TC";
 // "None is Ok on a High IP"); its first is the vessel's own Steam Slayer
-export const STEAM_CHOICES = { '2.0': [['rSlayer', 'Reducer with Steam Slayer'], ['reducer', 'Reducer'], ['rElbowMball', 'Reducer with Elbow with Manual Ball Valve'],
-  ['rElbowMotor', 'Reducer with Elbow and Motorized Ball Valve'], ['none', 'Open IP']],
-  '1.5': [['slayer', 'Steam Slayer'], ['elbowMball', 'Elbow with Manual Ball Valve'], ['elbowMotor', 'Elbow and Motorized Ball Valve'], ['none', 'Open IP']] };
+// the same words as the vessel box's 12A. Steam Slayer IP (OakBarn Brewery, 2026-12-06), without its IP size
+export const STEAM_CHOICES = { '2.0': [['rSlayer', 'Reducer 1.5 Steam Slayer'], ['reducer', 'Reducer 1.5 Open IP'], ['rElbowMball', 'Reducer 1.5 Elbow Manual Ball Valve'],
+  ['rElbowMotor', 'Reducer 1.5 Elbow Motorized Ball Valve'], ['none', 'Open IP']],
+  '1.5': [['slayer', 'Steam Slayer'], ['elbowMball', 'Elbow Manual Ball Valve'], ['elbowMotor', 'Elbow Motorized Ball Valve'], ['none', 'Open IP']] };
 export const steamChoicesOf = w => STEAM_CHOICES[w?.steamIp === '1.5' ? '1.5' : '2.0'];
 // what is on the Steam Slayer's IP: the Steam row's answer when it fits the IP size, else the Steam Slayer (with its Reducer on a 2.0 TC IP,
 // or as the vessel's box Reducer says on an older answer)
