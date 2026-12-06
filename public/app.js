@@ -8647,12 +8647,13 @@ const partsSeeded = new Set();      // the vessels' parts pages already started 
 // builds?"): every part, place, Drain Valve, Tangential Valve and Probe Type of Vessel 1 that is not the default is listed in one
 // question; Yes saves them all to the Hot Side Vessel Default (☰ Menu > Default settings). What was said No to is not asked again
 // a vessel's Label (OakBarn Brewery, 2026-12-06, his Vessel 2 picture, word for word, typos fixed)
-const VESSEL_LABEL_WHY = 'The label is how YOU identify this vessel. It affects the suggested name but does not even need to be unique. It should be in YOUR plain way that you would refer to it in YOUR Brewery to a fellow brewer. OakBarn Brewery calls its 50 gallon HLT the Big Mac. So ours is labeled Big Mac. This field must be filled in.';
+const VESSEL_LABEL_WHY = units => 'The label is how YOU identify this vessel. It affects the suggested name but does not even need to be unique. It should be in YOUR plain way that you would refer to it in YOUR Brewery to a fellow brewer. OakBarn Brewery calls its ' + (units === 'Metric' ? '190 liter' : '50 gallon') + ' HLT the Big Mac. So ours is labeled Big Mac. This field must be filled in.';      // liters in Metric (OakBarn Brewery, 2026-12-06)
 const LABEL_NEEDED = 'The Label is mandatory and must be filled in before Next will unlock.';
-const defDeclined = new Set(), VESSEL_ONE_DEFAULTS = ['skirt', 'probe', 'tangential'];
+const defDeclined = new Set(), VESSEL_ONE_DEFAULTS = ['skirt', 'probe'];      // the Tangential Inlet tick is not a default, only its valve (2026-12-06)
 // a Vessel 1 box place back to its part's place on the vessel (the box's Outlet, Temperature Where It Is and Tangential Inlet)
-const BOX_TO_SPOT = { skirt: ['outlet', { low: 'flc', midlow: 'fmlc', drain: 'drain', bottom: 'bottom' }], probe: ['probe', { centerOut: 'fmlc', left: 'fmll', right: 'fmlr', backLeft: 'bmll', backCenter: 'bmlc', backRight: 'bmlr' }],
-  tangential: ['tangential', { left: 'fll', right: 'flr' }] };
+// the box's Tangential Inlet tick is NOT a default, only its Tangential Valve (OakBarn Brewery, 2026-12-06: "It was not an error. I want
+// only the Valve defaulted but not the check box")
+const BOX_TO_SPOT = { skirt: ['outlet', { low: 'flc', midlow: 'fmlc', drain: 'drain', bottom: 'bottom' }], probe: ['probe', { centerOut: 'fmlc', left: 'fmll', right: 'fmlr', backLeft: 'bmll', backCenter: 'bmlc', backRight: 'bmlr' }] };
 function vesselOneDiffs(a, v) {
   const d = S.config.brewDefaults || {}, hsv = partsClean(d.hsvParts), parts = partsClean(a?.[v + 'Parts']), out = [];
   let w = null, base = null; try { w = interviewPot(a, v); base = interviewPot(a, v, false); } catch { }
@@ -8664,7 +8665,7 @@ function vesselOneDiffs(a, v) {
   for (const [k, t] of VESSEL_PARTS) { if (!VESSEL_ONE_DEFAULTS.includes(k) || (hsv[k] || '') === (now[k] || '')) continue;
     const word = PARTS_WORDS[k] || t, at = now[k] ? spotsOf(k).find(([x]) => x === now[k])?.[1] : '';
     out.push({ words: now[k] ? `${word} at ${at}` : `no ${word}`, set: nd => { const p = partsClean(nd.hsvParts); if (now[k]) p[k] = now[k]; else delete p[k]; nd.hsvParts = p; } }); }
-  for (const [k, part, vf] of [['Outlet', 'skirt', 'outletValve'], ['Tangential', 'tangential', 'tangentialValve']]) { if (!now[part]) continue;
+  for (const [k, part, vf] of [['Outlet', 'skirt', 'outletValve'], ['Tangential', 'tangential', 'tangentialValve']]) { if (!now[part] && !(part === 'tangential' && w && w.tangential && w.tangential !== 'none')) continue;
     const x = a?.[`${v}${k}Valve`] || w?.[vf] || '', l = MANUAL_VALVES.find(([y]) => y === x)?.[1];
     if (l && x !== (d[`hsv${k}Valve`] || '')) out.push({ words: `${l} as the ${k === 'Outlet' ? 'Drain' : 'Tangential'} Valve`, set: nd => { nd[`hsv${k}Valve`] = x; } }); }
   // the Temperature (Electronic or Analog Gauge), the Thermowell and, for an Electronic one, its Probe Type (his vessel box picture:
@@ -17886,7 +17887,11 @@ async function setupInterview({ first = false } = {}) {
             ...Array.from({ length: vn - 1 }, (_, i) => i + 1).map(f => h('button', { type: 'button', title: `Make Vessel ${vn} an exact copy of Vessel ${f} (how heated, used for, its parts and its size). Then change anything that differs.`,
               onclick: () => { const c = copyVessel(a, f, vn); if (!Object.keys(c).length) return toast(`Vessel ${f} has no answers to copy yet`, true);
                 Object.assign(a, c); for (const id of Object.keys(c)) { skipped.delete(id); if (/(Heat|Use)$/.test(id)) ticked.set(id, c[id]); }
-                persist(); toast(`Vessel ${vn} is now a copy of Vessel ${f}. Change anything that differs, then Next ▶.`); draw(); } }, `⧉ Copy Vessel ${f}`)))); }
+                persist(); const dlg = document.activeElement?.closest?.('dialog');
+                // after the copy, the Label has the focus when it is blank, with the quick red note (OakBarn Brewery, 2026-12-06, his
+                // Vessel 3 picture: "after clicking copy then focus and red popup needed if label blank")
+                if (lblBlank(q)) toast(`Vessel ${vn} is now a copy of Vessel ${f}. ${LABEL_NEEDED}`, true); else toast(`Vessel ${vn} is now a copy of Vessel ${f}. Change anything that differs, then Next ▶.`);
+                draw(); setTimeout(() => { const n = (dlg || document).querySelector('input.setupLabelIn'); if (n && lblBlank(q)) n.focus(); }, 50); } }, `⧉ Copy Vessel ${f}`)))); }
         // ⧉ Copy on a pump's first question (Pump 2 on), the same way (OakBarn Brewery, 2026-11-30: "add copy of pump just like with the vessels")
         { const pn = pumpOfType(q.id);
           if (pn >= 2) body.append(h('p', { class: 'setupCopy' }, h('span', { class: 'muted' }, 'Same as one before? Copy it, then change what differs: '),
@@ -17905,7 +17910,7 @@ async function setupInterview({ first = false } = {}) {
             if (was !== lblBlank(q)) { const at = e.target.selectionStart, dlg = e.target.closest('dialog'); lblTyping = true; try { draw(); } finally { lblTyping = false; } const n = dlg?.querySelector('input.setupLabelIn'); if (n) { n.focus(); n.setSelectionRange(at, at); } } },
           onkeydown: e => { if (e.key === 'Enter' && !lblBlank(q) && tickedOf(q) != null) { e.preventDefault(); e.target.closest('dialog')?.querySelector('.setupProceed button.primary')?.focus(); } } });
           // what the Label is, over it, on every vessel (OakBarn Brewery, 2026-12-06, his Vessel 2 picture: "this is all Vessels")
-          body.append(h('p', { class: 'setupLabelWhy' }, VESSEL_LABEL_WHY), h('p', { class: 'setupPlace setupLabel' }, h('label', {}, h('b', {}, 'Label: '), lblIn)));
+          body.append(h('p', { class: 'setupLabelWhy' }, VESSEL_LABEL_WHY(a.units)), h('p', { class: 'setupPlace setupLabel' }, h('label', {}, h('b', {}, 'Label: '), lblIn)));
           // a blue pop-up on top (Skynet Control?, a heat's note): once it is closed
           const focusNow = () => { if (!lblIn.isConnected) return;
             if (document.querySelector('.bluePopBox')) return setTimeout(focusNow, 300);

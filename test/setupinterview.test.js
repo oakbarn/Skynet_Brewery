@@ -1374,10 +1374,10 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.ok(!/askDefaultValve|askDefaultPart|BV_VALVE_SEL/.test(app), 'no question on each change; Build a Vessel does not ask');
   assert.match(app, /if \(isVesselOne\(v1\) && \(q\.id === v1 \+ 'Parts' \|\| q\.id === v1 \+ 'Box' \|\| q\.kind === 'valves'\)\) return askVesselOneDefaults\(a, v1\)/);
   assert.match(app, /Do you want to save \$\{list\} as defaults for future vessel builds\?/);
-  assert.match(app, /VESSEL_ONE_DEFAULTS = \['skirt', 'probe', 'tangential'\]/, 'only Drain, Temperature Probe and Tangential Inlet (his picture)');
+  assert.match(app, /VESSEL_ONE_DEFAULTS = \['skirt', 'probe'\];/, 'only Drain and Temperature Probe; the Tangential Inlet tick is not a default, only its valve');
   // his Vessel 1 box picture: the box's Outlet, Temperature, Thermowell, Probe Type, Where It Is and Tangential Inlet are in the one question
   assert.match(app, /const BOX_TO_SPOT = \{ skirt: \['outlet'/, 'box places go back to the vessel places');
-  assert.match(app, /tangential: \['tangential', \{ left: 'fll', right: 'flr' \}\]/, 'the Tangential Inlet ticked on the box is saved too');
+  assert.ok(!/tangential: \['tangential', \{ left: 'fll'/.test(app), 'the Tangential Inlet tick on the box is not a default, only its valve');
   assert.match(app, /as the Temperature`/); assert.match(app, /as the Thermowell`/);
   assert.match(app, /if \(w\.tempKind === 'electronic' && w\.probeType/, 'an Analog Gauge leaves the Probe Type on Choose');
   assert.match(app, /if \(yes !== true\) \{ for \(const x of l\) defDeclined\.add\(x\.words\); return; \}/, 'No is not asked again');
@@ -1387,7 +1387,10 @@ console.log('setup interview: size boxes and Click to proceed ok');
 // 2026-12-06 (his Vessel 2 picture, "this is all Vessels"): what a Label is, over the Label box of every vessel; a tick with the Label
 // blank shows a quick red note
 { const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.match(app, /const VESSEL_LABEL_WHY = 'The label is how YOU identify this vessel\./);
-  assert.match(app, /h\('p', \{ class: 'setupLabelWhy' \}, VESSEL_LABEL_WHY\), h\('p', \{ class: 'setupPlace setupLabel' \}/, 'over the Label, wherever a Label box is');
+  assert.match(app, /const VESSEL_LABEL_WHY = units => 'The label is how YOU identify this vessel\./);
+  assert.match(app, /h\('p', \{ class: 'setupLabelWhy' \}, VESSEL_LABEL_WHY\(a\.units\)\), h\('p', \{ class: 'setupPlace setupLabel' \}/, 'over the Label, wherever a Label box is');
   assert.match(app, /if \(lblBlank\(q\)\) toast\(LABEL_NEEDED, true\);/, 'quick red note');
+  assert.match(app, /if \(lblBlank\(q\)\) toast\(`Vessel \$\{vn\} is now a copy of Vessel \$\{f\}\. \$\{LABEL_NEEDED\}`, true\)/, 'Copy Vessel: red note when the Label is blank');
+  assert.match(app, /querySelector\('input\.setupLabelIn'\); if \(n && lblBlank\(q\)\) n\.focus\(\)/, 'Copy Vessel: the Label gets the focus back');
+  assert.match(app, /units === 'Metric' \? '190 liter' : '50 gallon'/, 'liters in Metric');
   console.log('setup interview: Label words ok'); }

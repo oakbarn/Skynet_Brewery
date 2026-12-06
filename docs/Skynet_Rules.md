@@ -2214,9 +2214,9 @@ its box or its Manual Valves page, Skynet asks ONE time ("Do you want to save "x
 builds?") for Vessel 1's Drain, Temperature Probe and Tangential Inlet (ticked or not, and where; his Vessel # 1 picture with those three
 circled), its Drain Valve, Tangential Valve and Probe Type, each one that is not the default. On Vessel 1's box (his 4.5 picture)
 the Outlet, Drain Valve, Temperature, Probe Type, Thermowell, Where It Is, Tangential Inlet and Tangential Valve are in the same
-question; only what is shown is asked ("If they are not visible then they did not get changed so they do not become defaults (example
-Temperature is Analog Dial Gauge on vessel 1. That becomes the default and probe stays as choose for the default)"), and a Tangential
-Inlet ticked on the box is saved like its Tangential Valve. Yes saves them all here at once, No is not asked again for the same answers. Vessel 2 and on start on the default as it is then.
+question, except the Tangential Inlet tick (OakBarn Brewery, 2026-12-06: "I want only the Valve defaulted but not the check box"),
+on the parts page too; only what is shown is asked ("If they are not visible then they did not get changed so they do not become defaults (example
+Temperature is Analog Dial Gauge on vessel 1. That becomes the default and probe stays as choose for the default)"). Yes saves them all here at once, No is not asked again for the same answers. Vessel 2 and on start on the default as it is then.
 
 ## 3. Names and file names
 
