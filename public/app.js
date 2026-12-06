@@ -8051,7 +8051,7 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
     if (x.kind === 'probe') {
       // no Type of Temperature Probe pop-up when the vessel's box picked the Probe Type (OakBarn Brewery, 2026-11-30, his picture: "One
       // Click Rule!"); its Device Type drop down changes it
-      let key = ivProbeSwap?.key; if (!key) { try { const pt = x.t[0] === 'f' ? '' : interviewPot(a, x.t).probeType; key = tempKinds().find(([, l]) => l === pt)?.[0]; } catch { } }
+      let key = ivProbeSwap?.key; if (!key) { try { const pt = x.t[0] === 'f' ? '' : interviewPot(a, x.t)[x.k === 'spargeProbe' ? 'spargeProbeType' : 'probeType']; key = tempKinds().find(([, l]) => l === pt)?.[0]; } catch { } }
       // nothing picked before: the short Type of Temperature Probe pop-up (OakBarn Brewery, 2026-11-30: "now without all the clutter it is OK")
       if (!key) { key = await choose(`Type of Temperature Probe: ${title}`, tempKinds().map(([k, l, x]) => [l, k, PROBE_SHORT_TIPS[probeShortKey(x)]]), tempKinds()[0][0], true); if (key === undefined) return null; }
       const [img, w] = THERMOWELLS.Short;
@@ -8078,7 +8078,7 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
     e.device = ifaces[0]?.name;
     // its Label starts from its vessel's Label: "Big Mac Heater", "Big Mac Temperature" (OakBarn Brewery, 2026-12-06, his pictures: "Label
     // Defaulted to Vessel Label and Heater. User can Change"; "Default Label for any Temperature Probe Associated With Vessel")
-    { const own = ownerLabel(a, x.t); if (own && (x.kind === 'element' || x.kind === 'probe')) e._ivBox = { label: `${own} ${x.kind === 'probe' ? 'Temperature' : x.k === 'element2' ? 'Heater 2' : 'Heater'}` }; }      // the Label box starts on it
+    { const own = ownerLabel(a, x.t); if (own && (x.kind === 'element' || x.kind === 'probe')) e._ivBox = { label: `${own} ${x.k === 'spargeProbe' ? 'Sparge Return Temperature' : x.kind === 'probe' ? 'Temperature' : x.k === 'element2' ? 'Heater 2' : 'Heater'}` }; }      // the Label box starts on it
   }
   if (EXT_KINDS.includes(x.k)) e._extOk = x.k;
   // a probe: the Vessel Type of the vessel it is on, from the interview (a probe in a Brew Kettle is the Boil Probe)
@@ -9397,7 +9397,7 @@ function potFields(w) {
     ...(w.heat === 'element' ? [['heater', '8a. Heater 1', 'sel', POT_HEATER, true], ...(on('heater') ? [['heaterHt', `8a. Heater 1: Height above the Bottom (${u})`, 'num'],
       ['heater2', '8b. Heater 2', 'sel', POT_HEATER, true], ...(on('heater2') ? [['heater2Ht', `8b. Heater 2: Height above the Bottom (${u})`, 'num']] : [])] : [])] : []),
     ...(w.heat === 'gas' ? [['_gas', POT_GAS_WARNING, 'warn'], ['gas', '8a. Gas', 'sel', POT_GAS], ['igniter', '8b. Igniter', 'sel', POT_IGNITER]] : []),
-    ['sparge', '9. Sparge Return', 'sel', POT_SPARGE, true], ...(on('sparge') ? [['spargeShut', '9a. Sparge Return Inlet Shutoff', 'sel', POT_SPARGE_SHUT], ['spargeTee', '9b. Tee with Temperature Probe', 'sel', POT_SPARGE_TEE]] : []),
+    ['sparge', '9. Sparge Return', 'sel', POT_SPARGE, true], ...(on('sparge') ? [['spargeShut', '9a. Sparge Return Inlet Shutoff', 'sel', POT_SPARGE_SHUT], ['spargeTee', '9b. Temperature Probe', 'sel', POT_SPARGE_TEE]] : []),
     ['steam', '10. Steam Slayer', 'sel', POT_STEAM, true], ...(on('steam') ? [(w.steamPick ||= steamPickOf(w), ['steamPick', '10a. Steam Slayer IP', 'sel', STEAM_PICKS])] : []),
     ['herms', '11. HERMS Coil (Immersion)', 'sel', POT_HERMS, true], ...(on('herms') ? [['hermsMat', '11a. HERMS Coil: its metal', 'sel', POT_HERMS_MAT],
       ...(w.herms[0] === w.herms[1] ? [['hermsIn', '11b. HERMS Coil: the Inlet', 'sel', POT_HERMS_IN]] : [])] : []),
@@ -9531,7 +9531,10 @@ function ivVesselFields(w) {
       ['sparge', '11. Sparge Return', 'sel', POT_SPARGE, true, false, { tip: LAYOUT_TIP('The inlet near the top where wort or water comes back in.') }]])
       : two(['heat', '10. How Heated', 'sel', POT_HEAT, true, false, { tip: 'What heats this vessel.' }], ['sparge', '11. Sparge Return', 'sel', POT_SPARGE, true, false, { tip: LAYOUT_TIP('The inlet near the top where wort or water comes back in.') }])),
     ...(w.heat === 'gas' ? [['_gas', POT_GAS_WARNING, 'warn'], ...two(['gas', '10A. Gas', 'sel', POT_GAS, false, false, { tip: 'The gas valve on the burner.' }], ['igniter', '10B. Igniter', 'sel', POT_IGNITER, false, false, { tip: 'What lights the burner.' }])] : []),
-    ...(on('sparge') ? two(['spargeShut', '11A. Sparge Return Inlet Shutoff', 'sel', POT_SPARGE_SHUT, false, false, { tip: 'The shutoff on the Sparge Return inlet.' }], ['spargeTee', '11B. Tee with Temperature Probe', 'sel', POT_SPARGE_TEE, false, false, { tip: 'A Tee with a Temperature Probe on the Sparge Return, to read what comes back in.' }]) : []),
+    ...(on('sparge') ? two(['spargeShut', '11A. Sparge Return Inlet Shutoff', 'sel', POT_SPARGE_SHUT, false, false, { tip: 'The shutoff on the Sparge Return inlet.' }], ['spargeTee', '11B. Temperature Probe', 'sel', POT_SPARGE_TEE, false, false, { tip: 'A Tee with a Temperature Probe on the Sparge Return, to read what comes back in.' }]) : []),
+    // 11C. Sparge Probe: its Probe Type, starting on the vessel's own (4A) default (OakBarn Brewery, 2026-12-06, his 4.12 picture: "default to
+    // same default as 4A default"); its Device is on the Interface list, Labelled "<vessel Label> Sparge Return Temperature"
+    ...(on('sparge') && on('spargeTee') ? [(w.spargeProbeType ||= w.probeType || S.config.brewDefaults?.defProbeType || '', ['spargeProbeType', '11C. Sparge Probe', 'sel', probeChoices(), false, false, { tip: PROBE_TYPE_TIP }])] : []),
     ...two(['steam', '12. Steam Slayer', 'sel', POT_STEAM, true, false, { tip: LAYOUT_TIP('A Steam Slayer takes the steam out of the boil with a cold water spray.') }], ['herms', '13. HERMS Coil (Immersion)', 'sel', POT_HERMS, true, false, { tip: 'A coil in this vessel that heats the wort pumped through it, and where its two ends come out.' }]),
     // its IP size, not a Reducer box (OakBarn Brewery, 2026-12-04, his Steam Slayer picture): a 2.0 TC IP takes a Reducer, set on the Steam row
     // ONE drop down for its IP size and what is on it (OakBarn Brewery, 2026-12-06, his Steam Slayer DDLB Choices)

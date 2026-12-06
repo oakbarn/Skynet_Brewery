@@ -490,7 +490,7 @@ export const vesselProcesses = vtype => VESSEL_PROCESS[vtype] ? [1, 2, 3, 4].map
 // the boxes of a vessel's box that are kept (what was changed from the answers before it): the parts, never its size or Label
 export const VESSEL_BOX_KEYS = ['aioModel', 'vtype', 'process', 'outlet', 'outletValve', 'falseBottom', 'tempKind', 'probeType', 'tempMount', 'probe', 'tangential', 'tangentialValve',
   'sight', 'volSensor', 'float1', 'float1Ht', 'float1Nc', 'float2', 'float2Ht', 'float2Nc', 'heat', 'heater', 'heaterHt', 'heaterMethod', 'heater2', 'heater2Ht', 'heater2Method', 'gas', 'igniter',
-  'sparge', 'spargeShut', 'spargeTee', 'steam', 'steamIp', 'steamFit', 'steamReducer', 'herms', 'hermsMat', 'hermsIn', 'graphic', 'processMash', 'processHlt', 'aioVol'];
+  'sparge', 'spargeShut', 'spargeTee', 'spargeProbeType', 'steam', 'steamIp', 'steamFit', 'steamReducer', 'herms', 'hermsMat', 'hermsIn', 'graphic', 'processMash', 'processHlt', 'aioVol'];
 const VESSEL_BOX_MAPS = ['extras', 'extraCaps', 'extraNames'];
 // a vessel's box as kept: only its known boxes, plain values (null: nothing changed)
 export function vesselBoxClean(v) {
@@ -1104,7 +1104,7 @@ export const GAS_VALVE_POWER = [['12vdc', '12V DC'], ['24vdc', '24V DC'], ['24va
 export const PLUG_HEATS = ['electricstove', 'hotplate'], GAS_HEATS = ['gasstove', 'turkeyfryer'];
 export const PORT_DEVS = { pump: ['pump', 'Pump'], element: ['element', 'Heating Element'], element2: ['element', 'Additional Heating Element'], probe: ['probe', 'Temperature Probe'],
   burner: ['valve', 'Gas Burner Valve'], igniter: ['relay', 'Igniter'], chamber: ['relay', 'Fermentation Chamber Cooling'], peltier: ['relay', 'Peltier'], peltierHeat: ['relay', 'Peltier Heat'],
-  glycol: ['valve', 'Glycol Valve'] };
+  glycol: ['valve', 'Glycol Valve'], spargeProbe: ['probe', 'Sparge Return Temperature Probe'] };
 // whose Devices: the one vessel, Vessels 1 to 6, Fermentors 1 to 9
 export const PORT_TARGETS = ['vessel', ...VESSEL_NUMS.map(n => `v${n}`), ...PUMP_NUMS.map(n => `p${n}`), ...Array.from({ length: FERMENTORS_MAX }, (_, i) => `f${i + 1}`)];
 export const targetWords = t => t === 'vessel' ? 'Your vessel' : t[0] === 'f' ? `Fermentor ${t.slice(1)}` : t[0] === 'p' ? `Pump ${t.slice(1)}` : `Vessel ${t.slice(1)}`;
@@ -1137,6 +1137,9 @@ export function portNeeds(a, t) {
   if (sky && (adds.includes('burner') || GAS_HEATS.includes(heat))) { put('burner'); if (!GAS_SELF_LIT.includes(a?.devicePorts?.[`${t}_burner`]?.gasValve)) put('igniter'); }
   if (sky && parts.element2) put('element2');
   if (adds.includes('probe') || parts.probe) put('probe');
+  // the Temperature Probe in the Sparge Return's Tee (OakBarn Brewery, 2026-12-06, his 4.12 picture: "Needed to be added to the Interface
+  // portion to set port")
+  try { const w = interviewPot(a, t); if (w.sparge && w.sparge !== 'none' && w.spargeTee && w.spargeTee !== 'none') put('spargeProbe'); } catch { }
   return out;
 }
 // every Device on the list: { id (v1_element ...), t, k, kind, words, owner }

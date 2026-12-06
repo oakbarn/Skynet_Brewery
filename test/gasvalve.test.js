@@ -89,7 +89,7 @@ test('a Peltier run by Skynet is built with its Fermentor Control: Peltier Cool 
 });
 
 test('interview probe: no type pop-up when the vessel box picked it; Device Type is a drop down that opens the box again as that type', () => {
-  assert.match(app, /let key = ivProbeSwap\?\.key; if \(!key\) \{ try \{ const pt = x\.t\[0\] === 'f' \? '' : interviewPot\(a, x\.t\)\.probeType;/);
+  assert.match(app, /let key = ivProbeSwap\?\.key; if \(!key\) \{ try \{ const pt = x\.t\[0\] === 'f' \? '' : interviewPot\(a, x\.t\)\[x\.k === 'spargeProbe' \? 'spargeProbeType' : 'probeType'\];/);
   assert.match(app, /if \(!key\) \{ key = await choose\(`Type of Temperature Probe: \$\{title\}`/);
   assert.match(app, /\['_probeKind', 'Device Type', 'sel', tempKinds\(\)\.map/);
   assert.match(app, /\$\('#dlg'\)\.close\('ivKind'\)/);
