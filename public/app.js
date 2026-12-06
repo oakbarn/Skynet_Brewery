@@ -17989,7 +17989,7 @@ async function setupInterview({ first = false } = {}) {
         // label filled go focus next button bottom"; "Do not Enter until both Label and choice made"): the Label box has the focus when it
         // is blank; once it is filled and a choice is ticked, the Next ▶ at the bottom. Next ▶ shows Do Not Enter until both are made.
         if (q.lbl) { const lblIn = h('input', { type: 'text', maxlength: 40, style: 'width:16em', class: 'setupLabelIn',
-          placeholder: q.lbl === 'vesselLabel' ? 'Your vessel' : `Vessel ${vesselOfHeat(q.id)}`, title: 'The name of this vessel on the Build Tab, for example HLT or Kettle', value: a[q.lbl] ?? '',
+          placeholder: q.lbl === 'vesselLabel' ? 'Your vessel' : /^f\d+Label$/.test(q.lbl) ? `Fermentor ${q.lbl.match(/\d+/)[0]}` : `Vessel ${vesselOfHeat(q.id)}`, title: 'The name of this vessel on the Build Tab, for example HLT or Kettle', value: a[q.lbl] ?? '',
           oninput: e => { const was = lblBlank(q); a[q.lbl] = e.target.value;
             if (was !== lblBlank(q)) { const at = e.target.selectionStart, dlg = e.target.closest('dialog'); lblTyping = true; try { draw(); } finally { lblTyping = false; } const n = dlg?.querySelector('input.setupLabelIn'); if (n) { n.focus(); n.setSelectionRange(at, at); } } },
           onkeydown: e => { if (e.key === 'Enter' && !lblBlank(q) && tickedOf(q) != null) { e.preventDefault(); e.target.closest('dialog')?.querySelector('.setupProceed button.primary')?.focus(); } } });
@@ -18200,12 +18200,15 @@ async function setupInterview({ first = false } = {}) {
           // the focus order (OakBarn Brewery, 2026-12-06, his 4.5 picture): 3A. Drain Valve, 5A. Tangential Valve (if a Tangential Inlet),
           // 4. Temperature, 4A. Probe Type (if Electronic); each pick moves on to the next one shown. The box opens on the first must still
           // on Choose, else on 3A (the Label first while it is blank)
-          const focusSel = k => { const n = box.querySelector(`select[data-k="${k}"]`); if (n && !n.disabled && n.offsetParent) { n.focus(); return true; } return false; };
+          // (his Vessel 2 picture: then 3B. False Bottom, and 11A and 11B with a Sparge Return); it opens on the first one still empty
+          const fieldOf = k => { const n = box.querySelector(`[data-k="${k}"]`); return n && !n.disabled && n.offsetParent ? n : null; };
+          const focusSel = k => { const n = fieldOf(k); if (n) { n.focus(); return true; } return false; };
           const mustGlow = () => { const miss = new Set(boxMustMissing(work).map(([k]) => k)); box.querySelector('select[data-k="probeType"]')?.classList.toggle('valveNoneSel', miss.has('probeType')); };
           box.addEventListener('change', e => { const k = e.target?.dataset?.k, at = BOX_FOCUS.findIndex(([x]) => x === k); mustGlow(); if (at < 0) return;
             setTimeout(() => { for (const [x] of BOX_FOCUS.slice(at + 1)) if (boxShows(work, x) && focusSel(x)) return; }, 0); });
           setTimeout(() => { mustGlow(); if (!box.isConnected || !String(a[v + 'Label'] ?? '').trim()) return; const m = boxMustMissing(work)[0];
-            if (!(m && focusSel(m[0]))) for (const [x] of BOX_FOCUS) if (boxShows(work, x) && focusSel(x)) break; }, 60);
+            if (m && focusSel(m[0])) return; const e0 = BOX_FOCUS.find(([x]) => boxShows(work, x) && fieldOf(x) && !fieldOf(x).value); if (e0 && focusSel(e0[0])) return;
+            for (const [x] of BOX_FOCUS) if (boxShows(work, x) && focusSel(x)) break; }, 60);
           // an All in One: Skynet Control? beside its heading (the same Tick Box as under its All in One tick), and 15. Graphic: its name,
           // the pictures pop up from 🖼 Choose (OakBarn Brewery, 2026-12-02, his 4.5 picture: "Put Name here but have the Picture Picker
           // come up the red Hexagon")

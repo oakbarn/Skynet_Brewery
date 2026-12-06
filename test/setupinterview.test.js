@@ -174,7 +174,8 @@ assert.ok(answerError(SETUP_QUESTIONS.find(q => q.id === 'elevation'), 'high'));
     assert.match(answerError(bq, '', { v1Label: 'B', v1Parts: p3, v1Box: { outletValve: 'bflyElbow', tangentialValve: 'none' } }), /^4A\. Probe Type is mandatory/);
     assert.equal(answerError(bq, '', { v1Label: 'B', v1Parts: p3, v1Box: { outletValve: 'bflyElbow', tangentialValve: 'mballElbow', probeType: 'PT100' } }), null);
     assert.equal(answerError(bq, '', { v1Label: 'B', v1Parts: p3, v1Box: { outletValve: 'none', tangentialValve: 'none', tempKind: 'analog' } }), null, 'Analog: no Probe Type');
-    assert.deepEqual(BOX_FOCUS.map(([k]) => k), ['outletValve', 'tangentialValve', 'tempKind', 'probeType']); }
+    assert.deepEqual(BOX_FOCUS.map(([k]) => k), ['outletValve', 'falseBottom', 'tangentialValve', 'tempKind', 'probeType', 'spargeShut', 'spargeTee']);
+    assert.deepEqual(BOX_FOCUS.filter(x => x[2]).map(([k]) => k), ['outletValve', 'tangentialValve', 'probeType']); }
   // Focus first on the Label, then Next ▶ once both are made; Next ▶ shows Do Not Enter until then (OakBarn Brewery, 2026-12-05)
   const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(src, /if \(lblBlank\(q\)\) lblIn\.focus\(\); else if \(tickedOf\(q\) != null\)/, 'Label blank: the Label box; filled and ticked: Next');
@@ -1449,3 +1450,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.deepEqual(used.filter(x => !made.has(x)), [], 'app.js uses a CAPS constant it never makes or imports');
   assert.match(app, /const word = partWord\(k\), at = now/, 'Vessel 1 defaults name the part with partWord');
   console.log('setup interview: every constant defined ok'); }
+// Fermentors get mandatory labels (OakBarn Brewery, 2026-12-06): the Label box on each fermentor's first page, a must before Next
+{ for (let n = 1; n <= 9; n++) { const q = SETUP_QUESTIONS.find(x => x.id === `f${n}Type`); if (!q) continue; assert.equal(q.lbl, `f${n}Label`);
+    assert.match(answerError(q, 'conical', { [`f${n}Label`]: ' ' }), /Type a Label/); assert.equal(answerError(q, 'conical', { [`f${n}Label`]: 'Big Bertha' }), null); }
+  console.log('setup interview: fermentor Labels ok'); }

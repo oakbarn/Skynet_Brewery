@@ -712,7 +712,8 @@ const upTo = n => Array.from({ length: FERMENTORS_MAX - n + 1 }, (_, i) => Strin
 // fit that kind)
 export const FERMENTOR_ROWS = Array.from({ length: FERMENTORS_MAX }, (_, i) => { const n = i + 1, when = { fermentorCount: upTo(n) },
     head = a => `Cold Side: Fermentor ${n} of ${fermentorCountOf(a?.fermentorCount) ?? n}`, typeId = `f${n}Type`, coolId = `f${n}Cool`;
-  return [{ id: typeId, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head, pics: FERMENTOR_PICS,
+  // its Label at the top, mandatory like a hot side vessel's (OakBarn Brewery, 2026-12-06: "Fermentors get mandatory labels")
+  return [{ id: typeId, lbl: `f${n}Label`, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head, pics: FERMENTOR_PICS,
       ask: `What kind of fermentor is Fermentor ${n}?`, why: 'Tick the one that is most like it.', choices: FERMENTOR_TYPES.map(([k, w]) => [k, w]),
       tickRow: FERMENTOR_TYPE_ROW,
       start: ctx => FERMENTOR_TYPES.some(([k]) => k === ctx.defaults?.[typeId]) ? ctx.defaults[typeId] : '' },
@@ -1655,10 +1656,14 @@ export function answerWords(q, v, ctx, a) {
 // the vessel box's musts, in their focus order (OakBarn Brewery, 2026-12-06, his 4.5 picture: "Focus Order 3A. Drain Valve (mandatory), if
 // there is a Tangential outlet 5A. Tangential Valve (mandatory), 4. Temperature, if 4. Temperature is left as Electronic 4A. Probe Type
 // (mandatory)"): a Drain Valve and a Tangential Valve must be picked off Choose (Open IP is a pick), an Electronic probe needs its Probe Type
-export const BOX_FOCUS = [['outletValve', '3A. Drain Valve'], ['tangentialValve', '5A. Tangential Valve'], ['tempKind', '4. Temperature'], ['probeType', '4A. Probe Type']];
+// (his Vessel 2 picture, same day: "Focus Order 3B. False Bottom, if Sparge Check Box is checked 11A Sparge Return, 11B. Temperature Probe"):
+// [key, label, must]; the False Bottom and the Sparge Return's two follow where the vessel has them
+export const BOX_FOCUS = [['outletValve', '3A. Drain Valve', true], ['falseBottom', '3B. False Bottom'], ['tangentialValve', '5A. Tangential Valve', true], ['tempKind', '4. Temperature'],
+  ['probeType', '4A. Probe Type', true], ['spargeShut', '11A. Sparge Return Inlet Shutoff'], ['spargeTee', '11B. Temperature Probe']];
 export const boxShows = (w, k) => !w || w.aio || w.simplePot ? false : k === 'outletValve' ? !!w.outlet && w.outlet !== 'none' : k === 'tangentialValve' ? !!w.tangential && w.tangential !== 'none'
-  : k === 'tempKind' ? !!w.tempKind && w.tempKind !== 'none' : k === 'probeType' ? w.tempKind === 'electronic' : false;
-export const boxMustMissing = w => BOX_FOCUS.filter(([k]) => k !== 'tempKind' && boxShows(w, k) && !w[k]);
+  : k === 'tempKind' ? !!w.tempKind && w.tempKind !== 'none' : k === 'probeType' ? w.tempKind === 'electronic' : k === 'spargeShut' || k === 'spargeTee' ? !!w.sparge && w.sparge !== 'none'
+  : k === 'falseBottom';      // the False Bottom: on a Mash Tun's box only (the page knows)
+export const boxMustMissing = w => BOX_FOCUS.filter(([k, , must]) => must && boxShows(w, k) && !w[k]);
 // a typed answer that is no good (null: fine)
 export function answerError(q, v, a) {
   // a vessel's Label is a must before Next ▶ (OakBarn Brewery, 2026-12-04: "On the vessel Build make the Label mandatory before Next"):
@@ -1739,7 +1744,7 @@ export function breweryBuildOf(d, list = SETUP_QUESTIONS) {
   { const dv = devPortsClean(d.devicePorts, d); if (Object.keys(dv).length) b.devices = dv; }
   // the Cold Side: each fermentor and how it is cooled
   const fc = fermentorCountOf(d.fermentorCount);
-  if (fc) b.fermentors = Array.from({ length: fc }, (_, i) => { const o = { n: i + 1 }, c = d[`f${i + 1}Cool`], t = d[`f${i + 1}Type`]; if (t) o.type = t; if (c && coolsFor(t).some(([k]) => k === c)) o.cool = c; return o; });
+  if (fc) b.fermentors = Array.from({ length: fc }, (_, i) => { const o = { n: i + 1 }, c = d[`f${i + 1}Cool`], t = d[`f${i + 1}Type`], l = String(d[`f${i + 1}Label`] ?? '').trim(); if (t) o.type = t; if (l) o.label = l; if (c && coolsFor(t).some(([k]) => k === c)) o.cool = c; return o; });
   const lv = brewerLevelOf(d); if (lv) b.brewerLevel = lv;
   return b;
 }
