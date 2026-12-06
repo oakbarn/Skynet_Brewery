@@ -58,3 +58,7 @@ assert.match(app, /for \(const k of w\._placed \|\| \[\]\) placed\.add\(`\$\{tg\
 console.log('sparge return and steam slayer build ok');
 // a vessel's readouts never over its Sight Gauge (2026-12-06)
 assert.match(app, /if \(\/\^Sight Gauge\/\.test\(p\.name \|\| ''\)\) \{ if \(\+p\.x >= 0\.5\) a1 = Math\.min\(a1, \+p\.x - 0\.08\); else a0 = Math\.max\(a0, \+p\.x \+ 0\.08\); \}/);
+// Save and Build's three areas (his Build layout picture, 2026-12-06)
+assert.match(app, /const BUILD_AREAS = \{ widget: \{ x: 20, w: 400 \}, vessel: \{ x: 440, y: 20 \}, manifold: \{ x: 440, y: 360 \} \};/);
+assert.match(app, /let left = BUILD_AREAS\.vessel\.x;/); assert.match(app, /let mx = BUILD_AREAS\.manifold\.x, mp = 0;/);
+assert.match(app, /if \(t\[0\] !== 'f'\) Object\.assign\(w, \{ x: BUILD_AREAS\.widget\.x, y: widgetAreaY\(draft\.elements, w\.workspace\) \}\);/);

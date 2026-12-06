@@ -7941,6 +7941,11 @@ function reviewWire(iface, port, portName = 'Available Ports') {
 // the same 🔨 Build a Vessel as the Build Tab (potBuild), each Device on its IP with the Name, Interface and Port saved on the list;
 // the Devices with no IP (a gas burner, an igniter, a fermentor's cooling and probe) go on the 🔨 Build Tab beside them. Edit layout is
 // left open on the Build Tab: Save (or ✅ Finish Build ...) as for any build.
+// Save and Build's three areas of the Brewing Tab (OakBarn Brewery, 2026-12-06, his Build layout picture): the Widget Reservation Area
+// down the left side, the Vessel Reservation Area along the top right, the Manifold Area under it
+const BUILD_AREAS = { widget: { x: 20, w: 400 }, vessel: { x: 440, y: 20 }, manifold: { x: 440, y: 360 } };
+// the next free spot in the Widget Reservation Area of a Tab: under what is already there
+const widgetAreaY = (els, tab) => Math.max(20, ...els.filter(e => e.workspace === tab && (+e.x || 0) < BUILD_AREAS.widget.x + BUILD_AREAS.widget.w).map(e => (+e.y || 0) + (+e.h || 60) + 20));
 async function buildBrewery(a, how) {
   if (!TPL) await loadTemplates();
   const t = tplOf('vessel', POT_TEMPLATE); if (!t) throw new Error(`The Skynet Template ${POT_TEMPLATE} is missing`);
@@ -7968,7 +7973,7 @@ async function buildBrewery(a, how) {
   const tab = interviewTabs(a)[0]; if (!draft.workspaces.some(x => x.name === tab)) throw new Error('This Schema has no Tab to build on');
   const tabOf = (dv, t) => draft.workspaces.some(x => x.name === dv?.workspace) ? dv.workspace : interviewTabOf(a, t);
   const placed = new Set(), made = [], under = {};
-  let left = 40;      // each vessel to the right of the one before, in the order picked (left to right)
+  let left = BUILD_AREAS.vessel.x;      // each vessel to the right of the one before, in the order picked (left to right), in the Vessel Reservation Area
   for (const tg of (how?.order?.length ? how.order : buildTargets(a))) {
     // an All in One picked by its picture: placed from its Vessel Template (its IPs, and the Brewzilla's QD hose, come with it); its
     // Devices go under it
@@ -8008,8 +8013,8 @@ async function buildBrewery(a, how) {
   }
   // the Manifold Section (OakBarn Brewery, 2026-11-30, his Save and Build picture): the pumps in one row under the vessels, left to right
   // in the order picked, each a Skynet pump (as saved on the list) or a Manual Pump
-  const mY = Math.max(60, ...Object.values(under).map(u => u.y + 200)), mOrder = how?.mOrder?.length ? how.mOrder : manifoldItems(a);
-  let mx = 40, mp = 0;
+  const mY = Math.max(BUILD_AREAS.manifold.y, ...Object.values(under).map(u => u.y + 200)), mOrder = how?.mOrder?.length ? how.mOrder : manifoldItems(a);
+  let mx = BUILD_AREAS.manifold.x, mp = 0;      // the Manifold Area
   for (const key of mOrder) {
     const n = +key.slice(1); if (!(pumpTotalOf(a.pumpTotal) >= n)) continue;
     const ty = pumpTypeOf(a, n), dv = devs[`p${n}_pump`];
@@ -8079,7 +8084,9 @@ async function buildBrewery(a, how) {
   // fermentor (OakBarn Brewery, 2026-12-04, his 4.2 picture: "Unchecked becomes manual widget with confirmation"; his 4.25 picture)
   const manualCtl = (t, words, note) => {
     const u = under[t] ??= t[0] === 'f' ? { x: 40, y: 60 + (+t.slice(1) - 1) * 200, n: 0 } : { x: left, y: 60, n: 0 }, label = `${targetLabel(a, t)} ${words}`;
-    const w = { type: 'switch', label, workspace: tabOf(null, t), x: u.x + u.n * 180, y: u.y, w: 150, h: 150, confirmation: true, ...(note ? { byHandNote: note } : {}) }; u.n++;
+    const w = { type: 'switch', label, workspace: tabOf(null, t), x: u.x + u.n * 180, y: u.y, w: 150, h: 150, confirmation: true, ...(note ? { byHandNote: note } : {}) };
+    // a Hot Side one is a Widget: in the Widget Reservation Area, one under the other (his Build layout picture)
+    if (t[0] !== 'f') Object.assign(w, { x: BUILD_AREAS.widget.x, y: widgetAreaY(draft.elements, w.workspace) }); else u.n++;
     w.name = widgetSuggestion(w); autoNamed.add(w); hotOnly(w, t); stackNew(w); draft.elements.push(w);
   };
   for (const tg of buildTargets(a)) { const heat = a[tg === 'vessel' ? 'vesselHeat' : tg + 'Heat'];
