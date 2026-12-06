@@ -176,6 +176,12 @@ assert.ok(answerError(SETUP_QUESTIONS.find(q => q.id === 'elevation'), 'high'));
     assert.equal(answerError(bq, '', { v1Label: 'B', v1Parts: p3, v1Box: { outletValve: 'none', tangentialValve: 'none', tempKind: 'analog' } }), null, 'Analog: no Probe Type');
     assert.deepEqual(BOX_FOCUS.map(([k]) => k), ['outletValve', 'falseBottom', 'tangentialValve', 'tempKind', 'probeType', 'spargeShut', 'spargeTee']);
     assert.deepEqual(BOX_FOCUS.filter(x => x[2]).map(([k]) => k), ['outletValve', 'tangentialValve', 'probeType']); }
+  // his Sparge Return picture (2026-12-06): a must already picked is passed by, 4. Temperature only on Vessel 1, 11A on one line
+  { const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+    assert.match(app, /const inOrder = x => boxShows\(work, x\) && !!fieldOf\(x\) && \(!BOX_FOCUS\.find\(\(\[k\]\) => k === x\)\[2\] \|\| boxMustMissing\(work\)\.some\(\(\[k\]\) => k === x\)\) && \(x !== 'tempKind' \|\| isVesselOne\(v\)\)/);
+    assert.match(app, /for \(const \[x\] of BOX_FOCUS\.slice\(at \+ 1\)\) if \(inOrder\(x\) && focusSel\(x\)\) return;/);
+    assert.match(app, /two\(\['spargeShut', '11A\. Sparge Return', 'sel'/); assert.match(app, /\['spargeShut', '9a\. Sparge Return', 'sel'/);
+    assert.equal(BOX_FOCUS.find(([k]) => k === 'spargeShut')[1], '11A. Sparge Return'); }
   // Focus first on the Label, then Next ▶ once both are made; Next ▶ shows Do Not Enter until then (OakBarn Brewery, 2026-12-05)
   const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(src, /if \(lblBlank\(q\)\) lblIn\.focus\(\); else if \(tickedOf\(q\) != null\)/, 'Label blank: the Label box; filled and ticked: Next');

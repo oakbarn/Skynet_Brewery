@@ -1665,7 +1665,7 @@ export function answerWords(q, v, ctx, a) {
 // (his Vessel 2 picture, same day: "Focus Order 3B. False Bottom, if Sparge Check Box is checked 11A Sparge Return, 11B. Temperature Probe"):
 // [key, label, must]; the False Bottom and the Sparge Return's two follow where the vessel has them
 export const BOX_FOCUS = [['outletValve', '3A. Drain Valve', true], ['falseBottom', '3B. False Bottom'], ['tangentialValve', '5A. Tangential Valve', true], ['tempKind', '4. Temperature'],
-  ['probeType', '4A. Probe Type', true], ['spargeShut', '11A. Sparge Return Inlet Shutoff'], ['spargeTee', '11B. Temperature Probe']];
+  ['probeType', '4A. Probe Type', true], ['spargeShut', '11A. Sparge Return'], ['spargeTee', '11B. Temperature Probe']];
 export const boxShows = (w, k) => !w || w.aio || w.simplePot ? false : k === 'outletValve' ? !!w.outlet && w.outlet !== 'none' : k === 'tangentialValve' ? !!w.tangential && w.tangential !== 'none'
   : k === 'tempKind' ? !!w.tempKind && w.tempKind !== 'none' : k === 'probeType' ? w.tempKind === 'electronic' : k === 'spargeShut' || k === 'spargeTee' ? !!w.sparge && w.sparge !== 'none'
   : k === 'falseBottom';      // the False Bottom: on a Mash Tun's box only (the page knows)

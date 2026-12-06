@@ -9467,7 +9467,7 @@ function potFields(w) {
     ...(w.heat === 'element' ? [['heater', '8a. Heater 1', 'sel', POT_HEATER, true], ...(on('heater') ? [['heaterHt', `8a. Heater 1: Height above the Bottom (${u})`, 'num'],
       ['heater2', '8b. Heater 2', 'sel', POT_HEATER, true], ...(on('heater2') ? [['heater2Ht', `8b. Heater 2: Height above the Bottom (${u})`, 'num']] : [])] : [])] : []),
     ...(w.heat === 'gas' ? [['_gas', POT_GAS_WARNING, 'warn'], ['gas', '8a. Gas', 'sel', POT_GAS], ['igniter', '8b. Igniter', 'sel', POT_IGNITER]] : []),
-    ['sparge', '9. Sparge Return', 'sel', POT_SPARGE, true], ...(on('sparge') ? [['spargeShut', '9a. Sparge Return Inlet Shutoff', 'sel', POT_SPARGE_SHUT], ['spargeTee', '9b. Temperature Probe', 'sel', POT_SPARGE_TEE]] : []),
+    ['sparge', '9. Sparge Return', 'sel', POT_SPARGE, true], ...(on('sparge') ? [['spargeShut', '9a. Sparge Return', 'sel', POT_SPARGE_SHUT], ['spargeTee', '9b. Temperature Probe', 'sel', POT_SPARGE_TEE]] : []),
     ['steam', '10. Steam Slayer', 'sel', POT_STEAM, true], ...(on('steam') ? [(w.steamPick ||= steamPickOf(w), ['steamPick', '10a. Steam Slayer IP', 'sel', STEAM_PICKS])] : []),
     ['herms', '11. HERMS Coil (Immersion)', 'sel', POT_HERMS, true], ...(on('herms') ? [['hermsMat', '11a. HERMS Coil: its metal', 'sel', POT_HERMS_MAT],
       ...(w.herms[0] === w.herms[1] ? [['hermsIn', '11b. HERMS Coil: the Inlet', 'sel', POT_HERMS_IN]] : [])] : []),
@@ -9601,7 +9601,7 @@ function ivVesselFields(w) {
       ['sparge', '11. Sparge Return', 'sel', POT_SPARGE, true, false, { tip: LAYOUT_TIP('The inlet near the top where wort or water comes back in.') }]])
       : two(['heat', '10. How Heated', 'sel', POT_HEAT, true, false, { tip: 'What heats this vessel.' }], ['sparge', '11. Sparge Return', 'sel', POT_SPARGE, true, false, { tip: LAYOUT_TIP('The inlet near the top where wort or water comes back in.') }])),
     ...(w.heat === 'gas' ? [['_gas', POT_GAS_WARNING, 'warn'], ...two(['gas', '10A. Gas', 'sel', POT_GAS, false, false, { tip: 'The gas valve on the burner.' }], ['igniter', '10B. Igniter', 'sel', POT_IGNITER, false, false, { tip: 'What lights the burner.' }])] : []),
-    ...(on('sparge') ? two(['spargeShut', '11A. Sparge Return Inlet Shutoff', 'sel', POT_SPARGE_SHUT, false, false, { tip: 'The shutoff on the Sparge Return inlet.' }], ['spargeTee', '11B. Temperature Probe', 'sel', POT_SPARGE_TEE, false, false, { tip: 'A Tee with a Temperature Probe on the Sparge Return, to read what comes back in.' }]) : []),
+    ...(on('sparge') ? two(['spargeShut', '11A. Sparge Return', 'sel', POT_SPARGE_SHUT, false, false, { tip: 'The shutoff on the Sparge Return inlet.' }], ['spargeTee', '11B. Temperature Probe', 'sel', POT_SPARGE_TEE, false, false, { tip: 'A Tee with a Temperature Probe on the Sparge Return, to read what comes back in.' }]) : []),
     // 11C. Sparge Probe: its Probe Type, starting on the vessel's own (4A) default (OakBarn Brewery, 2026-12-06, his 4.12 picture: "default to
     // same default as 4A default"); its Device is on the Interface list, Labelled "<vessel Label> Sparge Return Temperature"
     ...(on('sparge') && on('spargeTee') ? [(w.spargeProbeType ||= w.probeType || S.config.brewDefaults?.defProbeType || '', ['spargeProbeType', '11C. Sparge Probe', 'sel', probeChoices(), false, false, { tip: PROBE_TYPE_TIP }])] : []),
@@ -18237,10 +18237,14 @@ async function setupInterview({ first = false } = {}) {
           const fieldOf = k => { const n = box.querySelector(`[data-k="${k}"]`); return n && !n.disabled && n.offsetParent ? n : null; };
           const focusSel = k => { const n = fieldOf(k); if (n) { n.focus(); return true; } return false; };
           const mustGlow = () => { const miss = new Set(boxMustMissing(work).map(([k]) => k)); box.querySelector('select[data-k="probeType"]')?.classList.toggle('valveNoneSel', miss.has('probeType')); };
+          // (his Sparge Return picture, same day: "3A. Drain Valve (mandatory not Choose) [only] if 3A is Choose, 3B. False Bottom, 4A. Probe
+          // Type [only] if 4 is Electronic and 4A is Choose, if Sparge Return is Checked 11A, 11B"): a must already picked is passed by, and
+          // 4. Temperature is in the order only on Vessel 1, where it sets the Default (Rule 2.81)
+          const inOrder = x => boxShows(work, x) && !!fieldOf(x) && (!BOX_FOCUS.find(([k]) => k === x)[2] || boxMustMissing(work).some(([k]) => k === x)) && (x !== 'tempKind' || isVesselOne(v));
           box.addEventListener('change', e => { const k = e.target?.dataset?.k, at = BOX_FOCUS.findIndex(([x]) => x === k); mustGlow(); if (at < 0) return;
-            setTimeout(() => { for (const [x] of BOX_FOCUS.slice(at + 1)) if (boxShows(work, x) && focusSel(x)) return; }, 0); });
-          setTimeout(() => { mustGlow(); if (!box.isConnected || !String(a[v + 'Label'] ?? '').trim()) return; const m = boxMustMissing(work)[0];
-            if (m && focusSel(m[0])) return; const e0 = BOX_FOCUS.find(([x]) => boxShows(work, x) && fieldOf(x) && !fieldOf(x).value); if (e0 && focusSel(e0[0])) return;
+            setTimeout(() => { for (const [x] of BOX_FOCUS.slice(at + 1)) if (inOrder(x) && focusSel(x)) return; }, 0); });
+          setTimeout(() => { mustGlow(); if (!box.isConnected || !String(a[v + 'Label'] ?? '').trim()) return;
+            for (const [x] of BOX_FOCUS) if (inOrder(x) && focusSel(x)) return;
             for (const [x] of BOX_FOCUS) if (boxShows(work, x) && focusSel(x)) break; }, 60);
           // an All in One: Skynet Control? beside its heading (the same Tick Box as under its All in One tick), and 15. Graphic: its name,
           // the pictures pop up from 🖼 Choose (OakBarn Brewery, 2026-12-02, his 4.5 picture: "Put Name here but have the Picture Picker

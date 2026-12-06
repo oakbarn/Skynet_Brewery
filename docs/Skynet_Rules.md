@@ -2224,8 +2224,12 @@ Temperature is Analog Dial Gauge on vessel 1. That becomes the default and probe
 Question"): on every vessel box, 3A. Drain Valve, 5A. Tangential Valve (with a Tangential Inlet) and 4A. Probe Type (Electronic) must be
 picked off Choose before Next (Open IP is a pick); Next names the first one left in red and focuses it. The box opens on the first one still empty (the Label
 first while it is blank) and each pick moves the focus on in that order; then 3B. False Bottom (after 3A) and, with a Sparge Return,
-11A. Sparge Return Inlet Shutoff and 11B. Temperature Probe (his Vessel 2 picture: "Focus Order 3B. False Bottom, if Sparge Check Box is
-checked 11A Sparge Return, 11B. Temperature Probe"). Fermentors get a mandatory Label too (OakBarn Brewery, 2026-12-06: "Fermentors get
+11A. Sparge Return and 11B. Temperature Probe (his Vessel 2 picture: "Focus Order 3B. False Bottom, if Sparge Check Box is
+checked 11A Sparge Return, 11B. Temperature Probe"). A must already picked is passed by, and 4. Temperature is in the order on Vessel 1
+only (OakBarn Brewery, 2026-12-06, his Sparge Return picture, typos fixed: "If Outlet is checked and 3A is Choose, 3A. Drain Valve
+(mandatory, not Choose), 3B. False Bottom, if 4 is Electronic and 4A is Choose, 4A. Probe Type (mandatory, not Choose). If Sparge Return
+is checked, 11A. Sparge Return (relabel as 1 line), 11B."): the box opens on the first of these; 11A's label is "11A. Sparge Return"
+(Build a Vessel's 9a too), its shutoff in its Hover Help. Fermentors get a mandatory Label too (OakBarn Brewery, 2026-12-06: "Fermentors get
 mandatory labels"), at the top of each fermentor's first page. The Temperature is asked until a Default Temperature is saved.
 
 ## 3. Names and file names
@@ -8215,6 +8219,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    (the green circle).
 
 ## Change log
+- 2026-12-06: Rule 2.81 (OakBarn Brewery, his Sparge Return picture): the vessel box focus passes by a must already picked (3A, 5A, 4A only while on Choose), 4. Temperature is in the order on Vessel 1 only, and 11A is relabeled "11A. Sparge Return" on one line (Build a Vessel 9a too). Help 248.
 - 2026-12-06: Rules 6.18, 6.33 (OakBarn Brewery, his Gas Burner Valve and Igniter pictures: "label Defaults to Vessel Label + Gas Valve. Additional Voice Command Vessel Label + Burner ... Turn on Brew Kettle Burner would open the gas valve and ignitor if required"): a Gas Valve's Burner Voice Command (burnerVoice) is a Home Assistant switch: ON turns its Igniter (flameIgniter) on, then opens the gas; OFF closes both; both must be Read & Control; Unique like any Voice Command. Interview Labels: <vessel> Gas Valve, <vessel> Igniter; the build ties the Igniter to its Gas Valve. Help 248.
 - 2026-12-06: Rule 2.81 (OakBarn Brewery, his Interface pictures): the Sparge Return probe and a fermentor's probe start on the Default Probe Type (Vessel 1's), no Type of Temperature Probe pop-up; Type of Gas Valve is a drop down ("Change to DDLB"). Help 248.
 - 2026-12-06: Rule 2.6 (OakBarn Brewery, his Type of Temperature Probe picture: "Change to a DDLB"): every pick-one pop-up with more than six choices is a dropdown starting on Choose, with OK and Cancel; the Type of Temperature Probe pop-ups start on Choose.
