@@ -1,4 +1,5 @@
 {
+  "Hover Mouse Pointer here to see Hover Help, then Click so it comes up with a Close Button.": "Placez le pointeur de la souris ici pour voir l’aide au survol, puis cliquez pour qu’elle s’ouvre avec un bouton Close.",
   "How Skynet runs this Heating Element. Hysteresis: on below the setpoint, off at it. PID: holds a setpoint. Duty Cycle: on for a part of each cycle. Direct On/Off: full on or off.": "Comment Skynet pilote cette résistance. Hysteresis : allumée sous la consigne, éteinte à la consigne. PID : tient une consigne. Duty Cycle : allumée une partie de chaque cycle. Direct On/Off : tout allumé ou tout éteint.",
   "A second Heating Element, or None.": "Une seconde résistance (Heating Element), ou None.",
   "Where the second heating element goes in.": "Où entre la seconde résistance.",

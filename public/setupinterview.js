@@ -1249,6 +1249,8 @@ export const SETUP_TICK = {
   ask: 'Are you a morning person?',
   boxes: ['Yes', 'If 11:59 = morning', 'No'],
   ticked: 1,
+  // beside the question, with an arrow pointing at it (OakBarn Brewery, 2026-12-06, his 1.3 picture, spelling corrected)
+  hint: 'Hover Mouse Pointer here to see Hover Help, then Click so it comes up with a Close Button.',
 };
 // the sample question's Hover Help, like any question's (OakBarn Brewery, 2026-12-05: "Create some generic Hover Help about being a
 // morning person. Have it show like normal hover help"): pointing at the question shows it; a click shows it until it is closed

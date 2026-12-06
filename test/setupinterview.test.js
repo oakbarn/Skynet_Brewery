@@ -1433,3 +1433,11 @@ console.log('setup interview: size boxes and Click to proceed ok');
     assert.ok(!m.portNeeds(a0, 'v1').some(([k]) => k === 'spargeProbe'), 'no Tee: no Sparge Probe');
     assert.ok(m.portNeeds({ ...a0, v1Box: { spargeTee: 'instrument' } }, 'v1').some(([k]) => k === 'spargeProbe'), 'a Tee: its Sparge Probe needs a Port'); }
   console.log('setup interview: Pump Type ticked ok'); }
+// every CAPS_NAME constant app.js uses is made there or imported (2026-12-06: "PARTS_WORDS is not defined" on Vessel 1's Next)
+{ const code = app.replace(/\/\/[^\n]*/g, '').replace(/'(?:\\.|[^'\\\n])*'/g, "''").replace(/"(?:\\.|[^"\\\n])*"/g, '""');
+  const imp = [...app.matchAll(/^import \{([^}]*)\}/gm)].flatMap(m => m[1].split(',').map(x => x.trim().split(/\s+as\s+/).pop()));
+  const made = new Set([...imp, ...[...app.matchAll(/(?:const|let|var|function)\s+([A-Z][A-Z0-9_]+)/g)].map(m => m[1]), ...[...app.matchAll(/,\s*([A-Z][A-Z0-9_]+)\s*=/g)].map(m => m[1]), 'V_L', 'V_R']);
+  const used = [...new Set([...code.matchAll(/(?<![.\w$])([A-Z][A-Z0-9]*_[A-Z0-9_]+)\b(?!\s*:)/g)].map(m => m[1]))];
+  assert.deepEqual(used.filter(x => !made.has(x)), [], 'app.js uses a CAPS constant it never makes or imports');
+  assert.match(app, /const word = partWord\(k\), at = now/, 'Vessel 1 defaults name the part with partWord');
+  console.log('setup interview: every constant defined ok'); }

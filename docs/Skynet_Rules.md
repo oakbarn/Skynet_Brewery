@@ -1837,7 +1837,8 @@ answers and changes nothing until **✔ Finish**.
 - **Screen 2, the button guide** (OakBarn Brewery, 2026-11-27, "Screen Interview 2"): each button of the bar as it looks, with what it
   does, and the ⛔ ones (Skip and Next on unanswered 1 and 2; Close and ✕ until 1 and 2 are answered). **Screen 3, how to answer**
   ("Screen 3"): questions are answered in two methods; the first is a **Tick Box** ("Are you a morning person?" Yes · If 11:59 =
-  morning · No), shown before and after a click (the first row can be tried). **Screen 4** ("next screen"): the second method, a
+  morning · No), shown before and after a click (the first row can be tried); a red ⬅ beside the question says "Hover Mouse Pointer
+  here to see Hover Help, then Click so it comes up with a Close Button." (2026-12-06). **Screen 4** ("next screen"): the second method, a
   **Drop Down list** ("Favorite Ice Cream?": Vanilla, Chocolate, Strawberry, Mint, Cookie, Orange Sherbet; no Other "as the Skynet
   Shop only has these flavors available today"), shown closed, open and with Chocolate picked (the first one can be tried). Screens
   1 to 4 come before question 1, every run; their Skip goes on like Next ▶. **Screen 5, Hot Spots** ("We are almost ready to start
@@ -8205,6 +8206,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    (the green circle).
 
 ## Change log
+- 2026-12-06: Rule 2.75 Screen 3 (OakBarn Brewery, his 1.3 picture: "Add this text and arrow"): a red ⬅ beside "Are you a morning person?" with "Hover Mouse Pointer here to see Hover Help, then Click so it comes up with a Close Button." Help 248.
 - 2026-12-06: Rule 5.37 (OakBarn Brewery: "I want a means to add a pivot point on an existing hose"): in Edit layout a hose has a small ring halfway between each two of its points; one click adds a bend point there that drags at once; two quick clicks on a bend point take it away; ↩ Put back (Ctrl+Z) undoes it. Help 153 (and French). BruControl Import: its Build page is the Panel's Edit layout, so it works the same there.
 - 2026-12-05: Default settings Skynet Control Defaults (OakBarn Brewery: "A New Default section dealing with Skynet Control. In that section: 1. Heating Elements, 2. Peltier Control (and all other Fermentation Cooling Type Controls)"): one Tick Box each for Heating Elements (also the Bottom Heater), Fermentation Chamber, Peltier, Glycol Coil and Glycol Jacket; the Setup Interview's Skynet Control? tick starts on it (Peltier unticked, the rest ticked, as before). Help 155.
 - 2026-12-05: Default settings Temperature Defaults (OakBarn Brewery, his Temperature Defaults picture: "Electronic will be original Skynet Default. The Choice here are only 2 Choices here and on a Vessel Dialog"; "Only appears if Temperature is Electronic"; "Only displayed on a Vessel Properties if the Temperature Check Box is checked"): the section Temperature Probe is now Temperature Defaults with Temperature (Electronic or Analog Gauge), Thermowell, and Probe Type only for Electronic; a vessel's 4. Temperature has only Electronic and Analog Gauge (None gone) and shows only with its Temperature Probe ticked (Build a Vessel: a 4. Temperature Probe Tick Box; Setup Interview: the parts page). Help 155, 166, 248.
