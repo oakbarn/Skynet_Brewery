@@ -32,6 +32,7 @@
   "The kind of igniter that lights the burner, as picked for the vessel.": "Le type d'allumeur qui allume le brûleur, comme choisi pour la cuve.",
   "Connection to Manifold": "Connexion au Manifold",
  "{0}: Elbow": "{0} : coude",
+ "The Steam Slayer IP: its size and what is on it": "Le Steam Slayer IP : sa taille et ce qui est dessus",
  "{0}: {1} TC IP": "{0} : IP {1} TC",
   "The pump every new pump starts on. Also on Default settings. Click to choose it from the pictures.": "La pompe sur laquelle chaque nouvelle pompe démarre. Aussi dans Default settings. Cliquez pour la choisir parmi les images.",
   "Choose the Default Pump from the pictures": "Choisir la Default Pump parmi les images",

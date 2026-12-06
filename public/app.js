@@ -9786,10 +9786,12 @@ function valveConnPic(w, list, PW = 170) {
   const toward = (a, b) => [Math.sign(b[0] - a[0]), Math.sign(b[1] - a[1])];
   // a pipe with an Elbow on each bend
   const pipeFit = pts => pipe(pts) + pts.slice(1, -1).map((q, i) => fitting(q[0], q[1], [toward(q, pts[i]), toward(q, pts[i + 2])])).join('');
-  let svg = '';
+  let svg = '', dots = '';      // dots: the red dots on Open IPs, drawn last so they are on top
   const cols = [], qds = [];
   for (const [field, v, conn] of list) {
     const p = spots.find(s => s.part === (field === 'steam' ? 'steamSlayer' : field)); if (!p) continue;
+    // an Open IP: a red dot on it (OakBarn Brewery, 2026-12-06, his 6.15 picture: "Red DOT IP")
+    if (v === 'none') dots += S('circle', { cx: OX + M + p.x * PW, cy: 12 + p.y * PH, r: 6, fill: '#e0312b', stroke: '#7a1510', 'stroke-width': 1.5 });
     // None: the liquid pours out of the opening onto the floor (his 6.14 picture); an End Cap or Leave as Open IP: nothing goes to the Manifold
     // (a Sparge Return or Steam Slayer is high on the wall: nothing pours out of it, as its None needs no warning, his 4.19 picture)
     if (v === 'none' && field !== 'steam' && field !== 'sparge') { const x = OX + M + p.x * PW, y = 12 + p.y * PH, out = p.x < 0.35 ? -1 : p.x > 0.65 ? 1 : 0;
@@ -9834,7 +9836,7 @@ function valveConnPic(w, list, PW = 170) {
     svg += fitting(x0, MY, [[0, -1], [1, 0]]) + fitting(xt, MY, [[-1, 0], [1, 0], [0, 1]])
       + cols.slice(1).map(c => pipe([[c.cx, MY - 20], [c.cx, MY + 34]]) + band(c.cx, MY + 34, true)).join('');
   }
-  const ov = h('div', { class: 'valveConnLine', 'aria-hidden': 'true' }); ov.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${svg}</svg>`;
+  const ov = h('div', { class: 'valveConnLine', 'aria-hidden': 'true' }); ov.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${svg}${dots}</svg>`;
   wrap.append(ov);
   // the Quick Disconnect on a free hose end, the same picture as on a Tab (Rule 5.28)
   for (const [x, y] of qds) wrap.append(h('div', { class: 'valveConnQd', title: 'Quick Disconnect: the hose end is left free', style: `left:${x - 12}px;top:${y - 12}px;background-image:url("${media('Images/Skynet/Valves/Quick_Disconnect.svg')}")` }));
@@ -17921,6 +17923,9 @@ async function setupInterview({ first = false } = {}) {
         // None is ticked when nothing else is (OakBarn Brewery, 2026-12-06, his "How is Vessel N heated?" pictures: "None should be
         // checked if no other one is"; "only way to uncheck None is for another Box to be checked")
         if (q.noneTick && tickedOf(q) == null && ch.some(([k]) => k === q.noneTick)) { a[q.id] = q.noneTick; ticked.set(q.id, q.noneTick); }
+        // its default shows ticked, like the Pump under it (OakBarn Brewery, 2026-12-06, his Pump 1 of 2 picture: "Now only the Pump is
+        // defaulted. The Check Box should be also")
+        if (q.startTicked && tickedOf(q) == null) { const x = a[q.id] ?? q.start?.(ctx, a); if (x != null && x !== '' && ch.some(([k]) => String(k) === String(x))) { a[q.id] = x; ticked.set(q.id, x); } }
         if (asTicks(q, ctx, a)) {
           // Tick Boxes (screen 3's method): a tick picks it but does not go on; Next ▶ (at the top and after Click to proceed) has the ⛔
           // until one is ticked
@@ -18037,6 +18042,15 @@ async function setupInterview({ first = false } = {}) {
           // Manifold drawn in under it (2026-12-04)
           const row = r => {
             const cur = rowValveOf(a, r), needs = r.on && cur && cur !== 'none';
+            // the Steam row: the same ONE list as the vessel box's 12A. Steam Slayer IP, its IP size and what is on it (OakBarn Brewery,
+            // 2026-12-06, his 6.16 picture with the Steam Slayer DDLB Choices); a change here is the box's too, like a clone
+            if (r.key === 'Steam' && r.on) { const pick = steamPickOf({ steamIp: interviewPot(a, v).steamIp, steamFit: cur });
+              const ss = h('select', { class: 'valveSel', title: 'The Steam Slayer IP: its size and what is on it', onchange: e => { const [ip, fit] = e.target.value.split(':');
+                a[v + 'Box'] = { ...(a[v + 'Box'] || {}), steamIp: ip, steamFit: fit }; a[r.id] = fit; persist(); draw(); } },
+                ...STEAM_PICKS.map(([k, t]) => h('option', { value: k, ...(k === pick ? { selected: true } : {}) }, t)));
+              const sc = needs ? h('label', { class: 'valveConnLbl' }, h('b', { title: 'Connection to Manifold' }, 'Manifold '), h('select', { class: 'setupConn', title: 'How the end of this valve is connected to the Manifold', onchange: e => { a[r.conn] = e.target.value; persist(); draw(); } },
+                h('option', { value: '' }, 'Choose'), ...VALVE_CONNS.map(([k, t]) => h('option', { value: k, ...(a[r.conn] === k ? { selected: true } : {}) }, t)))) : h('span');
+              return h('div', { class: 'valveRow' }, h('b', { title: r.words }, r.key), ss, sc); }
             const sel = h('select', { class: 'valveSel', ...(r.on ? {} : { disabled: true }), title: r.on ? `The Manual Valve on the ${r.words}` : `This vessel has no ${r.words}. Add it on the vessel's box, in the Brewery step.`,
               onchange: e => { const x = e.target.value; a[r.id] = x; if (r.vf && x) a[v + 'Box'] = { ...(a[v + 'Box'] || {}), [r.vf]: x }; persist(); draw(); } },
               // what is on the vessel, by its name, never a cryptic "(as on the vessel)" (OakBarn Brewery, 2026-12-03, his Manual Valves picture:

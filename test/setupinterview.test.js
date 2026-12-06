@@ -1411,4 +1411,11 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.equal(vp.steamPickOf({ steamIp: '2.0' }), '2.0:rSlayer'); assert.equal(vp.steamPickOf({ steamIp: '1.5' }), '1.5:slayer');
   assert.match(app, /\['steamPick', '12A\. Steam Slayer IP', 'sel', STEAM_PICKS/); assert.match(app, /\['steamPick', '10a\. Steam Slayer IP', 'sel', STEAM_PICKS\]/);
   assert.match(app, /a\[v \+ 'SteamValve'\] = work\.steamFit;/, 'the Steam row follows the box');
+  assert.match(app, /if \(r\.key === 'Steam' && r\.on\) \{ const pick = steamPickOf/, 'the Manual Valves Steam row has the same ONE list (his 6.16 picture)');
+  assert.match(app, /a\[v \+ 'Box'\] = \{ \.\.\.\(a\[v \+ 'Box'\] \|\| \{\}\), steamIp: ip, steamFit: fit \}; a\[r\.id\] = fit;/);
   console.log('setup interview: Steam Slayer IP ok'); }
+// 2026-12-06 (his Pump 1 of 2 picture): the Pump Type starts ticked on its default, like the Pump
+{ const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), m = await import('../public/setupinterview.js');
+  for (const id of ['p1Type', 'p2Type']) assert.equal(m.SETUP_QUESTIONS.find(q => q.id === id)?.startTicked, true, id);
+  assert.match(app, /if \(q\.startTicked && tickedOf\(q\) == null\)/);
+  console.log('setup interview: Pump Type ticked ok'); }
