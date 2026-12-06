@@ -66,6 +66,9 @@ body.previewing #editBar .editRow > :not(#previewBuild):not(#saveBuild):not(#can
 .pipes .hit { fill: none; stroke: transparent; stroke-width: 16; cursor: pointer; pointer-events: none; }
 #ws.editing .pipes .hit { pointer-events: stroke; }
 .pipes .handle { fill: var(--accent); stroke: #000; cursor: move; }
+/* a hose's add ring: a small hollow ring halfway between its points; one click makes a bend point there (Rule 5.37) */
+.pipes .addBend { fill: rgba(0,0,0,0.25); stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 2 1.5; cursor: copy; opacity: 0.75; }
+.pipes .addBend:hover { r: 6; opacity: 1; fill: var(--accent); }
 /* the free end of a Quick Disconnect hose (Rule 5.28): grabbed outside Edit layout with the right mouse button or a finger */
 #ws > .qdEnd { position: absolute; z-index: 50; box-sizing: border-box; border-radius: 50%; background: rgba(255,255,255,.15); border: 3px dashed #ffd24a; cursor: grab; touch-action: none; }
 #ws > .qdEnd:hover { background: rgba(255,210,74,.35); }
@@ -115,7 +118,7 @@ body.previewing #editBar .editRow > :not(#previewBuild):not(#saveBuild):not(#can
 .rs-sw { left: 0; bottom: 0; cursor: nesw-resize; } .rs-w { left: 0; top: calc(50% - 6px); cursor: ew-resize; }
 #ws.editing .rs-se, #ws.editing .sel:not(.ip) > .rs { display: block; }
 .geoTip { position: fixed; z-index: 50; pointer-events: none; padding: 2px 6px; border-radius: 4px; background: #001f5b; color: #fafafa; font: 12px/1.4 monospace; white-space: pre; }
-#ws.editing.nomove .rs, #ws.nomove circle.handle { display: none; }   /* phone or tablet: nothing to drag */
+#ws.editing.nomove .rs, #ws.nomove circle.handle, #ws.nomove circle.addBend { display: none; }   /* phone or tablet: nothing to drag */
 .lock { position: absolute; right: 1px; bottom: 1px; font-size: 13px; line-height: 1; padding: 1px 2px; border-radius: 4px; background: rgba(255,255,255,.85); pointer-events: none; display: none; }
 #ws.editing .lock { display: block; }
 /* a Cloned Device (shown in Edit layout): the same Device as its parent on another Tab */

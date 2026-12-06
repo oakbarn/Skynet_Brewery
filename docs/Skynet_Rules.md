@@ -3525,6 +3525,11 @@ Fitting or Widget, but the Option to Unlock as the user may not want to, and may
   *Added (OakBarn Brewery, 2026-11-23: "Tried to grab this and it ask me to unlock? It is not connected"):* an end with a **red ring**
   (on no IP, because what it was joined to is gone) is a let-go end too: it can be grabbed (no pop-up), it gets its coupling when
   grabbed, and dropped on an IP it joins it. Fittings still win (Rule 5.20).
+  *Added (OakBarn Brewery, 2026-12-06: "I want a means to add a pivot point on an existing hose"):* an unlocked hose has a small
+  hollow **ring halfway between each two of its points**. One click on a ring makes a new bend point there, held by the button so it
+  drags at once (no pop-up, no key). **Two quick clicks on a bend point take it away.** The hose's ends stay as they are; a 🔒 locked
+  hose (Rule 2.12), a Water Supply (Rule 6.15) and a phone or tablet get no rings. ↩ Put back (Ctrl+Z) undoes each one. Pipes get
+  none: they never bend (Rule 5.19).
   **Both programs:** the BruControl Import's Build page is the Panel's Edit layout, so it works the same there.
 - **Deleting a pipe or hose takes its own IPs with it** (OakBarn Brewery, 2026-11-14: "I deleted a Pipe but the IPs where still on
   the Build"; "Check same issue for Hose"), from this pop-up or from its Properties: a coupling or IP point on one of its ends goes
@@ -8192,6 +8197,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    (the green circle).
 
 ## Change log
+- 2026-12-06: Rule 5.37 (OakBarn Brewery: "I want a means to add a pivot point on an existing hose"): in Edit layout a hose has a small ring halfway between each two of its points; one click adds a bend point there that drags at once; two quick clicks on a bend point take it away; ↩ Put back (Ctrl+Z) undoes it. Help 153 (and French). BruControl Import: its Build page is the Panel's Edit layout, so it works the same there.
 - 2026-12-05: Default settings Skynet Control Defaults (OakBarn Brewery: "A New Default section dealing with Skynet Control. In that section: 1. Heating Elements, 2. Peltier Control (and all other Fermentation Cooling Type Controls)"): one Tick Box each for Heating Elements (also the Bottom Heater), Fermentation Chamber, Peltier, Glycol Coil and Glycol Jacket; the Setup Interview's Skynet Control? tick starts on it (Peltier unticked, the rest ticked, as before). Help 155.
 - 2026-12-05: Default settings Temperature Defaults (OakBarn Brewery, his Temperature Defaults picture: "Electronic will be original Skynet Default. The Choice here are only 2 Choices here and on a Vessel Dialog"; "Only appears if Temperature is Electronic"; "Only displayed on a Vessel Properties if the Temperature Check Box is checked"): the section Temperature Probe is now Temperature Defaults with Temperature (Electronic or Analog Gauge), Thermowell, and Probe Type only for Electronic; a vessel's 4. Temperature has only Electronic and Analog Gauge (None gone) and shows only with its Temperature Probe ticked (Build a Vessel: a 4. Temperature Probe Tick Box; Setup Interview: the parts page). Help 155, 166, 248.
 - 2026-12-05: Added Rule 2.79 (OakBarn Brewery: "Any DDLB expand when they have the focus ... Limit DDLB to One Line"): every dropdown is one line and grows to show its longest choice while it has the focus. Help 155.

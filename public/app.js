@@ -5453,6 +5453,12 @@ function hoseD(pts) {
   }
   return d;
 }
+// the spot on the drawn hose halfway between points i and i + 1 (the same curve as hoseD), where a new bend point goes
+function hoseMid(pts, i) {
+  const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+  const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+  return [0, 1].map(k => Math.round((p1[k] + 3 * c1[k] + 3 * c2[k] + p2[k]) / 8));
+}
 // Where pipes or hoses of different sizes meet on one IP, a reducer joins them: a cone from the bigger size down to the
 // smaller one, drawn on the smaller pipe just outside the fitting (or from the IP itself when there is no fitting).
 function reducers(pipes, ws) {
@@ -5548,8 +5554,15 @@ function renderPipes() {
       if (!p.locked && !isSupply(p) && (p.points || []).length > 1) (p.points || []).forEach((q, i) => {      // a Water Supply has no handles: Skynet draws it (Rule 6.15)
         if (!(i > 0 && i < p.points.length - 1 && p.hose) && !endMoves(p, i)) return;
         const plain = i === 0 ? p.plainFrom && !p.from : i === p.points.length - 1 && p.plainTo && !p.to;      // a plain end's handle is its red dot
-        g.append(mk('circle', { class: plain ? 'handle plainDot' : 'handle', cx: q[0], cy: q[1], r: plain ? 5.5 : 6, 'data-gid': p.id, 'data-pi': i }));
+        const bend = p.hose && i > 0 && i < p.points.length - 1;
+        g.append(mk('circle', { class: plain ? 'handle plainDot' : 'handle', cx: q[0], cy: q[1], r: plain ? 5.5 : 6, 'data-gid': p.id, 'data-pi': i, ...(bend ? { 'data-help': 'Drag to bend the hose here. Double-click to take this bend point away.' } : {}) }));
       });
+      // a small ring halfway between each two points of a hose: one click adds a bend point there, and it can be dragged at once
+      // (OakBarn Brewery, 2026-12-06: "I want a means to add a pivot point on an existing hose"; Rule 5.37)
+      if (p.hose && !p.locked && !isSupply(p) && (p.points || []).length > 1) for (let i = 0; i < p.points.length - 1; i++) {
+        const m = hoseMid(p.points, i);
+        g.append(mk('circle', { class: 'addBend', cx: m[0], cy: m[1], r: 4.5, 'data-gid': p.id, 'data-at': i + 1, 'data-help': 'Click to add a bend point here, then drag it.' }));
+      }
     }
     const own = layers.get(p.id); if (own) own.append(g); else { const n = pipeLayer(p.id); n.append(g); mine.push(n); }      // in its own place in the Layer Order (Rule 1.29)
     drawn.set(p.id, { g, width });
@@ -5575,7 +5588,7 @@ function renderPipes() {
     const over = mk('g', { class: 'pipeCross', 'pointer-events': 'none' });
     over.append(box('e', 0), box('p', 3), mk('polyline', { points: x.seg.map(q => q.join(',')).join(' '), stroke: 'rgba(0,0,0,0.6)', 'stroke-width': f.width + 2 * CROSS_EDGE, fill: 'none', 'clip-path': `url(#${id}e)` }));
     const copy = f.g.cloneNode(true); copy.removeAttribute('data-gid'); copy.removeAttribute('class'); copy.setAttribute('clip-path', `url(#${id}p)`);
-    for (const n of copy.querySelectorAll('.hit, .handle, .loose, .pipeLabel, [stroke-dasharray="4 3"]')) n.parentNode.removeChild(n);
+    for (const n of copy.querySelectorAll('.hit, .handle, .addBend, .loose, .pipeLabel, [stroke-dasharray="4 3"]')) n.parentNode.removeChild(n);
     over.append(copy); top.append(over);
   });
   if (drawPts) {
@@ -6079,7 +6092,7 @@ document.addEventListener('keydown', ev => {
   if (item.locked || profileFrozen(item)) return toast(`🔒 ${who} is locked, so the Delete key leaves it. Unlock it first, or use Delete in its Properties.`, true);
   deleteItem(kind, item);
 });
-let drag = null, lastPipeTap = null, hitUnit = null;
+let drag = null, lastPipeTap = null, hitUnit = null, lastBendTap = null, bendTapAt = 0;      // bendTapAt: a bend point was just added or taken away
 // 🔴 a red dot (the coupling on an open pipe end) can be opened and deleted (OakBarn Brewery, 2026-11-24: "trying to get the properties
 // up so I can delete these coupling"; Rule 5.37): a press on it still grabs the pipe end to drag it, the Delete key then deletes its
 // pipe with it (2026-11-24: "it is still there"), and two quick presses (outside the Zoom box, where a double-click starts a trace) open the dot's Properties
@@ -6130,7 +6143,28 @@ $('#ws').addEventListener('pointerdown', ev => {
     if (redDotPress(cp, cp.from === cg.id ? 0 : cp.points.length - 1)) { ev.preventDefault(); return; }
     sel = { kind: 'gfx', id: cp.id }; drag = { mode: 'point', item: cp, i: cp.from === cg.id ? 0 : cp.points.length - 1 }; ev.preventDefault(); return;
   }
+  // a hose's add ring: a new bend point right there, held by the pointer so it drags at once (OakBarn Brewery, 2026-12-06: "I want a
+  // means to add a pivot point on an existing hose"). ↩ Put back (Ctrl+Z) takes it away again.
+  const addRing = ev.target.closest('circle.addBend'), ah = addRing && !noMove() && findItem('gfx', addRing.dataset.gid);
+  if (ah && ah.hose && !ah.locked) {
+    const at = +addRing.dataset.at;
+    pushUndo(`add a bend point to ${ah.label || ah.name || 'the hose'}`);
+    ah.points.splice(at, 0, [+addRing.getAttribute('cx'), +addRing.getAttribute('cy')]); delete ah.qdAuto;
+    sel = { kind: 'gfx', id: ah.id }; drag = { mode: 'point', item: ah, i: at, moved: true }; bendTapAt = Date.now(); lastBendTap = null;
+    renderWs(); ev.preventDefault(); return;
+  }
   const handle = ev.target.closest('circle.handle');
+  // two quick clicks on a bend point of a hose take it away (the hose then runs straight through from the points either side)
+  if (handle && !noMove()) {
+    const hh = findItem('gfx', handle.dataset.gid), hi = +handle.dataset.pi, now = Date.now();
+    const again = lastBendTap && lastBendTap.id === hh?.id && lastBendTap.i === hi && now - lastBendTap.t < 450;
+    lastBendTap = hh?.hose && !hh.locked && hi > 0 && hi < hh.points.length - 1 ? { id: hh.id, i: hi, t: now } : null;
+    if (again && hh.points.length > 2) {
+      lastBendTap = null; pushUndo(`take a bend point off ${hh.label || hh.name || 'the hose'}`);
+      hh.points.splice(hi, 1); delete hh.qdAuto; sel = { kind: 'gfx', id: hh.id }; drag = null; bendTapAt = now;
+      renderWs(); ev.preventDefault(); return;
+    }
+  }
   if (handle) { sel = { kind: 'gfx', id: handle.dataset.gid }; drag = noMove() ? null : { mode: 'point', item: findItem('gfx', sel.id), i: +handle.dataset.pi }; if (drag?.item) delete drag.item.qdAuto; ev.preventDefault(); return; }
   const hit = ev.target.closest('.pipes g');
   const pip = ev.target.closest('.devip');
@@ -6367,6 +6401,7 @@ $('#ws').addEventListener('dblclick', ev => {
   // already finished it, so the double-click's second half is not a new double-click on what lies under it (the Tab, a valve ...);
   // a double-click on the start point only starts the hose
   if (Date.now() - pipeDoneAt < 700) return;
+  if (Date.now() - bendTapAt < 700) return;      // the second click of adding or taking away a hose bend point: not Properties
   if (drawPts && drawHose && new Set(drawPts.map(q => q.join())).size < 2) return;
   if (drawPts) { if (drawHose) finishPipe(); else drawStraight(ev); return; }
   const vpart = vpPartAt(ev);      // a part built into a Vessel Device: its own Properties (Fritz, 2026-11-07); a faint one: its picker
