@@ -2382,3 +2382,11 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 .el.plateGlow { filter: drop-shadow(0 0 2px #ff3b1f) drop-shadow(0 0 5px #ff5a1f) drop-shadow(0 0 9px rgba(255, 90, 31, .7)); animation: plateGlow 1.6s ease-in-out infinite alternate; }
 @keyframes plateGlow { from { filter: drop-shadow(0 0 2px #ff3b1f) drop-shadow(0 0 4px #ff5a1f); } to { filter: drop-shadow(0 0 3px #ff3b1f) drop-shadow(0 0 7px #ff5a1f) drop-shadow(0 0 12px rgba(255, 90, 31, .8)); } }
 @media (prefers-reduced-motion: reduce) { .el.plateGlow { animation: none; } }
+
+/* Edit layout (OakBarn Brewery, 2026-12-07, Manifold 1, item 3: "get rid of the Green Circle (Valve Open) ... it does not need to show when
+   on the build Tab"): a valve's open sign (the Manual Valve green ring, a Valve Tee's ring or bolt) shows only on Brew Day */
+#ws.editing .mvOver, #ws.editing .mfOver { display: none; }
+/* a Skynet Fitting turned on its side (a Sight Glass standing up, rotated 90 or 270): the dashed Edit layout outline is drawn round its
+   turned picture, not round its unturned box (Manifold 1, item 5) */
+#ws.editing .gfx.unitSide { outline: none; box-shadow: none; pointer-events: none; }
+#ws.editing .gfx.unitSide > .bfImg { outline: 2px dashed #fafafa; box-shadow: 0 0 0 2px #000; pointer-events: auto; }

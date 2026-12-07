@@ -71,6 +71,8 @@ Là où des tuyaux de tailles différentes se rejoignent sur le même IP ou le m
 
 ## Supprimer un tuyau ou un flexible {#deleting-a-pipe-or-hose}
 
+Un nouveau tuyau rigide ou souple est gardé dès que vous finissez de le tracer : aucune fenêtre Properties ne s'ouvre. Il reste sélectionné, donc s'il n'est pas bien tracé, appuyez sur la touche **Delete** pour l'enlever. Double-cliquez dessus à tout moment pour ouvrir ses Properties.
+
 Supprimez un tuyau rigide ou souple depuis ses Properties (🗑 Delete), ou attrapez-le dans Edit layout : la fenêtre **Move** a un
 bouton rouge **🗑 Delete Pipe** (ou **Delete Hose**). Ses propres IP partent avec lui : un raccord (coupling) ou un point IP à l'un de
 ses bouts est supprimé aussi quand rien d'autre n'y est (pas d'autre tuyau, de Quick Disconnect ni d'End Cap, et pas une ouverture

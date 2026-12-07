@@ -71,6 +71,8 @@ Where pipes or hoses of different sizes meet on the same IP or fitting, a **redu
 
 ## Deleting a pipe or hose
 
+A new pipe or hose is kept as soon as you finish drawing it: no Properties pop-up comes up. It stays picked, so if it is not drawn right, press the **Delete** key to take it away. Double-click it any time to open its Properties.
+
 Delete a pipe or hose from its Properties (🗑 Delete), or grab it in Edit layout: the **Move** pop-up has a red **🗑 Delete Pipe**
 (or **Delete Hose**) button. Its own IPs go with it: a coupling or IP point on one of its ends is deleted too when nothing else is on
 it (no other pipe, Quick Disconnect or End Cap, and not an opening on a vessel). **↩ Put back** (Ctrl+Z) brings it back.

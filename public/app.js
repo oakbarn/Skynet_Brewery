@@ -1769,7 +1769,7 @@ function syncVesselPorts(g, old) {
       continue;
     }
     if (!ip) {
-      ip = { id: newId(), kind: 'ip', workspace: g.workspace, w: 30, h: 30, color: '#e8a33a', attachTo: g.id, port: k, labelVisible: true, labelAlign: 'below', labelSize: 12 };
+      ip = { id: newId(), kind: 'ip', workspace: g.workspace, w: 30, h: 30, color: '#e8a33a', attachTo: g.id, port: k, labelVisible: false, labelAlign: 'below', labelSize: 12, quietLabel: true };      // its name shows on hover only (Manifold 1, item 4)
       draft.graphics.push(ip);
     } else if (was.position === p.position && ip.workspace === g.workspace) { ip.label = vPortLabel(g, k, p); continue; }
     const [cx, cy] = vPortXY(g, k, p.position);
@@ -1863,6 +1863,7 @@ function buildVessel(g) {
   const t = VESSELS[g.vesselType] ? g.vesselType : 'vessel';
   const n = h('div', { class: `gfx vessel v-${t}` + (g.image ? ' has-img' : '') + (g.visibility === 'hidden' || g.hidden === true ? ' vhidden' : ''), 'data-gid': g.id, 'data-heater': g.heater || '', title: (eqClass(g) && g.name ? g.name + ': ' : '') + (g.label || (g.template ? (t === 'bfit' ? 'Tab_Fitting' : 'Tab_Vessel') + ' from ' + g.template : VESSELS[t])) });
   place(n, g);
+  if (g.image && isUnit({ ...g, loose: false }) && unitRot(g) % 180 === 90) n.classList.add('unitSide');      // its Edit layout outline turns with its picture (Manifold 1, item 5)
   if (g.image && isUnit({ ...g, loose: false })) n.append(h('div', { class: 'bfImg', style: `background-image:url("${isSightGlass({ ...g, loose: false }) ? sgPic(g) : media(g.image)}");transform:${unitTransform(g)}` }));   // a Skynet Fitting: flipped and rotated (a Sight Glass drawn for its Length, Rule 5.32)
   if (isMf(g)) n.append(mfValves(g));         // a Valve Tee or Supply Manifold: its valves, Manual or Motorized, open or closed (Rule 5.35)
   else if (g.image && isSkyV({ ...g, loose: false }) && (g.flipH || g.flipV || unitRot(g))) {     // a Skynet vessel flipped or rotated
@@ -5692,7 +5693,7 @@ function setEditing(on) {
   // (OakBarn Brewery, 2026-11-24: "It may be they are joined to the Valves, but the IPs are not aligned")
   // a Valve Tee or Supply Manifold placed before it broke apart breaks apart now (Rule 5.35), kept with the next Save layout
   if (on && TPL) { const n = draft.graphics.filter(isMf).filter(g => breakMf(g)).length; if (n) toast(`${n} Valve Tee or Supply Manifold${n > 1 ? 's' : ''} broke apart into Long Tees and valves, each its own Device or Widget (Rule 5.35). Save layout keeps it.`, false, 8000); }
-  if (on) { fitValveBoxes(draft); centerOnPipes(draft); openLostEnds(draft); plainLonelyEnds(draft); }              // valves and pumps on their pipes (Rule 5.23), kept with the next Save layout
+  if (on) { fitValveBoxes(draft); centerOnPipes(draft); openLostEnds(draft); plainLonelyEnds(draft); quietPortLabels(draft); }              // valves and pumps on their pipes (Rule 5.23), kept with the next Save layout
   if (on) (TPL ? Promise.resolve(TPL) : loadTemplates()).then(() => { if (draft && refreshSkyFits()) renderWs(); }).catch(() => {});
   if (!on) wsName = curWs()?.name;          // leaving Edit layout on a Hidden_ Tab goes to the first Tab you can see
   $('#ws').classList.remove('drawing');
@@ -6876,6 +6877,12 @@ function plainLonelyEnds(d) {
   }
   return n;
 }
+// a vessel opening's name (Outlet, Sight Gauge Top, Steam Slayer, Sparge Return ...) shows only on hover in Edit layout (OakBarn Brewery,
+// 2026-12-07, Manifold 1, item 4: "Clutter and No Purpose. Remove"): the names Skynet showed before are switched off once (quietLabel);
+// a name switched on again in its Properties stays on
+function quietPortLabels(d) {
+  for (const g of d.graphics) if (g.kind === 'ip' && g.attachTo && g.port && !g.fitting && !g.quietLabel) { g.labelVisible = false; g.quietLabel = true; }
+}
 // Deleting a pipe or hose takes its own IPs with it (OakBarn Brewery, 2026-11-14: "I deleted a Pipe but the IPs where still on the
 // Build"; "Check same issue for Hose"): a coupling or plain IP point on one of its ends goes too when nothing else is on it (no other
 // pipe, Quick Disconnect or End Cap, and not an opening on a vessel). Returns how many IPs went.
@@ -6966,7 +6973,9 @@ function finishPipe(to) {
     if (id) takeNeighbour(g, draft.graphics.find(x => x.kind === 'pipe' && !x.hose && x !== g && x.workspace === wsName && (x.from === id || x.to === id)), id);
   }
   giveName(g, draft.graphics);
-  draft.graphics.push(g); sel = { kind: 'gfx', id: g.id }; renderWs(); editItem('gfx', g.id);
+  // saved as drawn, with no Properties pop-up (OakBarn Brewery, 2026-12-07, Manifold 1: "Save should be implicit for a Pipe or Hose and no
+  // need for the Pop Up Dialog. If Not drawn correctly you can use the Delete Key"): it stays picked, so the Delete key takes it away
+  draft.graphics.push(g); sel = { kind: 'gfx', id: g.id }; renderWs();
 }
 // Moving a straight pipe: it keeps its length and moves as one piece. Its own open-end couplings go with it; an end that was on
 // a shared IP (a fitting, pump, valve or vessel port) lets go. Dropped with an end on another IP, it joins that IP.
@@ -9450,7 +9459,9 @@ function addEquipment(t) {
   let i = 1; while (draft.graphics.some(g => g.kind === 'vessel' && g.label === base + ' ' + i)) i++;
   const size = [200, 260];
   const g = { id: newId(), kind: 'vessel', vesselType: t, workspace: wsName, x: 60, y: 60, w: size[0], h: size[1], image: '', label: base + ' ' + i, labelAlign: 'top', labelColor: '#fafafa', labelSize: 16, labelVisible: true };
-  draft.graphics.push(g); sel = { kind: 'gfx', id: g.id }; renderWs(); editItem('gfx', g.id);
+  // saved as drawn, with no Properties pop-up (OakBarn Brewery, 2026-12-07, Manifold 1: "Save should be implicit for a Pipe or Hose and no
+  // need for the Pop Up Dialog. If Not drawn correctly you can use the Delete Key"): it stays picked, so the Delete key takes it away
+  draft.graphics.push(g); sel = { kind: 'gfx', id: g.id }; renderWs();
 };
 // ---- Add a Vessel (Kettle, HLT, MLT ...) (Fritz, 2026-10-23). First: a Widget or Integrated?
 // Widget: pick one of the Skynet Vessel Widgets (a picture with its IPs built in and nothing else; the Template itself is set
