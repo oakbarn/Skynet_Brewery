@@ -189,7 +189,7 @@ assert.ok(answerError(SETUP_QUESTIONS.find(q => q.id === 'elevation'), 'high'));
   // the Build Tab is the Hot Side only: a fermentor's Devices go straight on the Fermentor Tab, one row each (his picture; Rule 4.1 exception)
   { const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
     assert.match(app, /const hotOnly = \(e, t\) => \{ if \(t\[0\] !== 'f' \|\| !draft\.workspaces\.some\(w => w\.name === e\.workspace && !w\.build\)\) keepOnBuild\(e\); \};/);
-    assert.equal(app.split('hotOnly(').length - 1, 5, 'used for the external switch, the Devices, the Peltier and Chamber Fermentor Controls and the Manual controls');
+    assert.equal(app.split('hotOnly(').length - 1, 4, 'used for the external switch, the Devices, the Fermentor Controls and the Manual controls');
     assert.match(app, /: fermRow\(x\.t\);/); }      // a fermentor's row on its Fermentor Tab, beside its picture (2026-12-07)
   // External Temperature (2026-12-06): no Port for an Analog Gauge or External; a fermentor's Temperature is a choice; a Peltier on its own controller starts External
   { const m = await import('../public/setupinterview.js'), b = { fermentorCount: '1', f1Type: 'conical', f1Cool: 'peltier' }, has = (a, t) => m.portNeeds(a, t).some(([k]) => k === 'probe');
@@ -199,15 +199,22 @@ assert.ok(answerError(SETUP_QUESTIONS.find(q => q.id === 'elevation'), 'high'));
     // a Fermentation Chamber under Skynet Control (his Fermzilla picture): Method of Control and its own Temperature
     { const c2 = { fermentorCount: '2', f1Type: 'conical', f1Cool: 'chamber', f1Label: 'Fermzilla', f2Type: 'conical', f2Cool: 'chamber', f2Temp: 'electronic', f2Label: 'Big Bertha' }, k = (x, t) => m.portNeeds(x, t).map(([q]) => q);
       assert.deepEqual(m.CHAMBER_METHODS.map(([, w]) => w), ['Hysteresis', 'Dead Band (2 Ports)']);
-      assert.deepEqual(m.chamberProbeChoices(c2, 1).map(([, w]) => w), ['Separate Chamber Gauge', 'Fermentor 1: Fermzilla Temperature', 'Fermentor 2: Big Bertha Temperature']);
-      assert.deepEqual(k(c2, 'f1'), ['probe', 'chamberProbe', 'chamber'], 'Hysteresis, its own gauge, and the fermentor its own probe');
+      // the Chamber Temperature list = the Probe Types + Analog Gauge, External Controlled and None (2026-12-07): a probe type = its own probe
+      assert.deepEqual(m.CHAMBER_NO_PORT.map(([k]) => k), ['none', 'analog', 'external']);
+      assert.deepEqual(k(c2, 'f1'), ['probe', 'chamberProbe', 'chamber'], 'Hysteresis, its own probe, and the fermentor its own probe');
       assert.deepEqual(k({ ...c2, f1Temp: 'analog' }, 'f1'), ['chamberProbe', 'chamber'], 'the fermentor may have a gauge Skynet cannot read');
-      assert.deepEqual(k({ ...c2, f1ChMethod: 'deadband', f1ChTemp: 'f1' }, 'f1'), ['probe', 'chamber', 'chamberHeat'], 'Dead Band: 2 Ports; on its fermentor\'s probe');
-      assert.ok(m.fermTempLocked({ ...c2, f1ChTemp: 'f1' }, 1) && !m.fermTempLocked(c2, 1));
-      assert.deepEqual(k({ ...c2, f1ChTemp: 'f2' }, 'f1'), ['probe', 'chamber'], 'on another chamber fermentor\'s probe');
-      assert.equal(m.chamberProbeOf({ ...c2, f1ChTemp: 'f2', f2Temp: 'analog' }, 1), 'own', 'a probe Skynet cannot read is not offered');
+      for (const v of ['none', 'analog', 'external']) assert.deepEqual(k({ ...c2, f1ChTemp: v }, 'f1'), ['probe', 'chamber'], v + ': no chamber Port, it runs on the fermentor\'s probe');
+      assert.deepEqual(k({ ...c2, f1ChMethod: 'deadband', f1ChTemp: 'none' }, 'f1'), ['probe', 'chamber', 'chamberHeat'], 'Dead Band: 2 Ports on the one probe');
+      assert.deepEqual(k({ ...c2, f1ChMethod: 'deadband' }, 'f1'), ['probe', 'chamberProbe', 'chamber', 'chamberHeat'], 'Dead Band on its own chamber probe');
+      assert.ok(m.fermTempLocked({ ...c2, f1ChTemp: 'none' }, 1) && !m.fermTempLocked(c2, 1));
+      // every way of cooling under Skynet Control has a Method of Control (his "For Fermentor Temp Control" picture)
+      const g = { fermentorCount: '1', f1Type: 'conical', f1Cool: 'glycoljacket' };
+      assert.equal(m.fermMethodOf(g, 1), 'hysteresis'); assert.equal(m.fermMethodOf({ ...b }, 1), 'deadband', 'a Peltier starts on Dead Band');
+      assert.deepEqual(k(g, 'f1'), ['probe', 'glycol']); assert.deepEqual(k({ ...g, f1ChMethod: 'deadband' }, 'f1'), ['probe', 'glycol', 'fermHeat']);
+      assert.deepEqual(k({ ...b, f1Skynet: true }, 'f1'), ['probe', 'peltier', 'peltierHeat']); assert.deepEqual(k({ ...b, f1Skynet: true, f1ChMethod: 'hysteresis' }, 'f1'), ['probe', 'peltier']);
       const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-      assert.match(app, /probe = src === CHAMBER_OWN \? devs\[`\$\{t\}_chamberProbe`\] : devs\[`\$\{src\}_probe`\]/, 'its Fermentor Control runs on the Chamber Temperature'); }
+      assert.match(app, /probe = own \? devs\[`\$\{t\}_chamberProbe`\] : devs\[`\$\{t\}_probe`\]/, 'a Chamber runs on its own probe, else the fermentor\'s');
+      assert.ok(!app.includes("'Heating Temperature: '") && app.includes("'Method of Control: '"), 'one Temperature row, Dead Band too ("so just adjust for the single probe")'); }
     // any fermentor without Skynet Control starts on External (his 4.27 picture: "Should be External if no Skynet Control")
     const ch = { fermentorCount: '1', f1Type: 'conical', f1Cool: 'chamber' };
     assert.equal(m.fermTempOf({ ...ch, f1Skynet: false }, 1), 'external'); assert.equal(m.fermTempOf({ ...ch, f1Skynet: true }, 1), 'electronic');
@@ -819,7 +826,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.equal(S.deviceList(a)[3].owner, 'Vessel 2');
   assert.deepEqual(S.portNeeds({ ...a, vesselCount: '1', vesselHeat: 'bottom', vesselParts: {} }, 'vessel').map(([k]) => k), ['probe', 'element']);
   assert.deepEqual(S.portNeeds({ ...a, f1Cool: 'peltier' }, 'f1').map(([k]) => k), [], 'on its own controller: a Manual control Widget, not on the Interface list (2026-12-06)');
-  assert.deepEqual(S.portNeeds({ ...a, f1Cool: 'peltier', f1Skynet: true }, 'f1').map(([k]) => k), ['probe', 'peltier'], 'under Skynet Control: on the list');
+  assert.deepEqual(S.portNeeds({ ...a, f1Cool: 'peltier', f1Skynet: true }, 'f1').map(([k]) => k), ['probe', 'peltier', 'peltierHeat'], 'under Skynet Control: on the list, Dead Band (2026-12-07)');
   assert.deepEqual(S.portNeeds({ ...a, f1Cool: 'chamber', f1Skynet: false }, 'f1').map(([k]) => k), [], 'a Fermentation Chamber on External Control: not on the list either');
   assert.match(S.PELTIER_DB_POP.lines.join(' '), /never through the Interface board/);
   // a Peltier run by Skynet (External Control not ticked): two Ports, Peltier Cool and Peltier Heat

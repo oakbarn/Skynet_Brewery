@@ -669,18 +669,24 @@ export const fermTempOf = (a, n) => { if (fermTempLocked(a, n)) return 'electron
 // Fermentation Chamber"). Under Skynet Control its Fermentor Control runs on that probe: Hysteresis cools only (one Port), Dead Band
 // heats and cools (two Ports, never both on)
 export const CHAMBER_METHODS = [['hysteresis', 'Hysteresis'], ['deadband', 'Dead Band (2 Ports)']];
-export const CHAMBER_OWN = 'own', CHAMBER_OWN_WORDS = 'Separate Chamber Gauge';
+// every way of cooling under Skynet Control has a Method of Control, above its Temperature (OakBarn Brewery, 2026-12-07, his "For Fermentor
+// Temp Control" picture): Hysteresis cools only (one Port); Dead Band (2 Ports) cools and heats, never both on, on the same one probe
+// (2026-12-07: "so just adjust for the single probe"). A Peltier starts on Dead Band (it heats and cools, 2026-11-30), the others on Hysteresis
+export const FERM_METHODS = CHAMBER_METHODS;
+export const fermMethodOf = (a, n) => FERM_METHODS.some(([k]) => k === a?.[`f${n}ChMethod`]) ? a[`f${n}ChMethod`] : a?.[`f${n}Cool`] === 'peltier' ? 'deadband' : 'hysteresis';
+export const fermDeadBand = (a, n) => fermSkyOn(a, n) && fermMethodOf(a, n) === 'deadband';
+export const chamberMethodOf = fermMethodOf;
+export const CHAMBER_OWN = 'own';
 export const chamberOn = (a, n) => a?.[`f${n}Cool`] === 'chamber' && fermSkyOn(a, n);
-export const chamberMethodOf = (a, n) => CHAMBER_METHODS.some(([k]) => k === a?.[`f${n}ChMethod`]) ? a[`f${n}ChMethod`] : 'hysteresis';
-// its Temperature choices: its own gauge, or the probe of any fermentor cooled by a Fermentation Chamber (this one's own, or another's
-// that Skynet reads)
-export const chamberProbeChoices = (a, n) => [[CHAMBER_OWN, CHAMBER_OWN_WORDS], ...Array.from({ length: fermentorCountOf(a?.fermentorCount) || 0 }, (_, i) => i + 1)
-  .filter(m => a?.[`f${m}Cool`] === 'chamber' && (m === n || TEMP_READ(fermTempOf(a, m))))
-  .map(m => [`f${m}`, `Fermentor ${m}${String(a?.[`f${m}Label`] ?? '').trim() ? `: ${String(a[`f${m}Label`]).trim()}` : ''} Temperature`])];
-export const chamberProbeOf = (a, n) => { const v = a?.[`f${n}ChTemp`]; return v && chamberProbeChoices(a, n).some(([k]) => k === v) ? v : CHAMBER_OWN; };
-// a fermentor's Temperature is set for it (Electronic, greyed out): a Peltier or Glycol under Skynet Control reads it, and so does a
-// Chamber that uses this fermentor's probe; a Chamber with its own gauge leaves the fermentor's Temperature a free choice
-export const fermTempLocked = (a, n) => fermSkyOn(a, n) && (a?.[`f${n}Cool`] !== 'chamber' || a?.[`f${n}ChTemp`] === `f${n}`);
+// the Chamber Temperature list is the same as a vessel's 4. Probe Type, plus None (OakBarn Brewery, 2026-12-07: "Change DDLB to the same
+// as on the Heater on a vessel but also None, so all the available probes, analog gauge, external and none"): a probe type is the chamber's
+// own probe (a Port; the chamber runs on it, its type in f<n>ChProbeType); None, Analog Gauge and External give no Port, and the chamber
+// runs on the fermentor's own probe
+export const CHAMBER_NO_PORT = [['none', 'None'], ['analog', 'Analog Gauge'], ['external', 'External Controlled']];
+export const chamberProbeOf = (a, n) => { const v = a?.[`f${n}ChTemp`]; return CHAMBER_NO_PORT.some(([k]) => k === v) ? v : CHAMBER_OWN; };
+// a fermentor's Temperature is set for it (a probe Skynet reads): a Peltier or Glycol under Skynet Control reads it, and so does a
+// Chamber without its own probe; a Chamber with its own probe leaves the fermentor's Temperature a free choice
+export const fermTempLocked = (a, n) => fermSkyOn(a, n) && (a?.[`f${n}Cool`] !== 'chamber' || chamberProbeOf(a, n) !== CHAMBER_OWN);
 
 export const coolSkyOn = (a, f, cool) => skyOn(a, f + 'Skynet', cool, skyDefaultOf(cool, cool === 'peltier' ? PELTIER_SKYNET_START : COOL_SKY_START[cool]));
 const HEAT_SKY_TIP = 'Ticked: Skynet turns it on and off from a Port (a relay or SSR, or a gas valve and igniter). Unticked: a Manual control on the Tab; you turn it on and off by hand and press Done.';
@@ -1143,7 +1149,7 @@ export const GAS_VALVE_POWER = [['12vdc', '12V DC'], ['24vdc', '24V DC'], ['24va
 // heats Skynet can run once ticked: plugged in through a relay or SSR, or gas through a gas valve and an igniter
 export const PLUG_HEATS = ['electricstove', 'hotplate'], GAS_HEATS = ['gasstove', 'turkeyfryer'];
 export const PORT_DEVS = { pump: ['pump', 'Pump'], element: ['element', 'Heating Element'], element2: ['element', 'Additional Heating Element'], probe: ['probe', 'Temperature Probe'],
-  burner: ['valve', 'Gas Burner Valve'], igniter: ['relay', 'Igniter'], chamber: ['relay', 'Fermentation Chamber Cooling'], chamberHeat: ['relay', 'Fermentation Chamber Heat'], chamberProbe: ['probe', 'Fermentation Chamber Temperature Probe'], peltier: ['relay', 'Peltier'], peltierHeat: ['relay', 'Peltier Heat'],
+  burner: ['valve', 'Gas Burner Valve'], igniter: ['relay', 'Igniter'], chamber: ['relay', 'Fermentation Chamber Cooling'], chamberHeat: ['relay', 'Fermentation Chamber Heat'], chamberProbe: ['probe', 'Fermentation Chamber Temperature Probe'], fermHeat: ['relay', 'Fermentor Heat'], peltier: ['relay', 'Peltier'], peltierHeat: ['relay', 'Peltier Heat'],
   glycol: ['valve', 'Glycol Valve'], spargeProbe: ['probe', 'Sparge Return Temperature Probe'],
   spargeValve: ['valve', 'Sparge Return Motorized Ball Valve'], steamValve: ['valve', 'Steam Slayer Motorized Ball Valve'] };
 // whose Devices: the one vessel, Vessels 1 to 6, Fermentors 1 to 9
@@ -1164,10 +1170,11 @@ function portNeedsAny(a, t) {
     // All control is external and Skynet does not need to know. It should not even show on the Interface Page")
     if (c !== 'none' && !fermSkyOn(a, n)) { /* Manual */ }
     // a Peltier saved with External Control not ticked heats and cools: Peltier Cool and Peltier Heat, two Ports
-    else if (c === 'peltier' && a?.devicePorts?.[`f${n}_peltier`] && !a.devicePorts[`f${n}_peltier`].external) out.push(['peltier', 'relay', 'Peltier Cool'], ['peltierHeat', ...PORT_DEVS.peltierHeat]);
-    // a Fermentation Chamber: its Cooling, its Heat with Dead Band, its own gauge unless it uses a fermentor's probe (2026-12-06)
-    else if (c === 'chamber') { put('chamber'); if (chamberMethodOf(a, n) === 'deadband') put('chamberHeat'); if (chamberProbeOf(a, n) === CHAMBER_OWN) put('chamberProbe'); }
-    else if (c === 'peltier') put(c); else if (c === 'glycolcoil' || c === 'glycoljacket') put('glycol'); else return out;
+    // its Method of Control (2026-12-07): Dead Band (2 Ports) adds the Heat Port, on the same one probe ("just adjust for the single probe")
+    else if (c === 'peltier') { if (fermDeadBand(a, n)) out.push(['peltier', 'relay', 'Peltier Cool'], ['peltierHeat', ...PORT_DEVS.peltierHeat]); else put('peltier'); }
+    // a Fermentation Chamber: its Cooling, its Heat with Dead Band, its own probe when its Chamber Temperature is a probe type (2026-12-06)
+    else if (c === 'chamber') { put('chamber'); if (fermDeadBand(a, n)) put('chamberHeat'); if (chamberProbeOf(a, n) === CHAMBER_OWN) put('chamberProbe'); }
+    else if (c === 'glycolcoil' || c === 'glycoljacket') { put('glycol'); if (fermDeadBand(a, n)) put('fermHeat'); } else return out;
     if (TEMP_READ(fermTempOf(a, n))) put('probe');      // only a probe Skynet reads has a Port (2026-12-06)
     return out;
   }
@@ -1684,7 +1691,7 @@ export function startAnswers(ctx, list = SETUP_QUESTIONS) {
   if (ctx.defaults?.defProbeType) a.defProbeType = ctx.defaults.defProbeType;
   for (const k of ['defTempKind', 'defTempMount', 'hsvOutletValve', 'hsvTangentialValve', 'defGas']) if (ctx.defaults?.[k]) a[k] = ctx.defaults[k];      // Temperature Defaults (2026-12-05)      // Default settings' Probe Type: a new vessel's probe starts on it
   for (const q of list) if (q.temp && ctx.defaults?.[q.temp]) a[q.temp] = ctx.defaults[q.temp];
-  for (const q of list) if (q.chamber) for (const k of [q.chamber.method, q.chamber.temp]) if (ctx.defaults?.[k]) a[k] = ctx.defaults[k];      // a Chamber's Method and Temperature      // a fermentor's Temperature (2026-12-06)
+  for (const q of list) if (q.chamber) for (const k of [q.chamber.method, q.chamber.temp, ...['ChProbeType', 'ProbeType'].map(x => q.chamber.temp.replace(/ChTemp$/, x))]) if (ctx.defaults?.[k]) a[k] = ctx.defaults[k];      // a Chamber's Method and Temperature      // a fermentor's Temperature (2026-12-06)
   for (const q of list) if (q.vol) { const l = ctx.defaults?.[q.vol + 'L']; a[q.vol + 'L'] = l ?? null; a[q.vol] = volShown(l, a.units); }      // a size beside the Tick Boxes
   return a;
 }
@@ -1828,7 +1835,7 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
     if (q.other) { const t = String(a[q.other.key] ?? '').trim(); if (t && a[q.id] === q.other.tick) brewDefaults[q.other.key] = t; else delete brewDefaults[q.other.key]; }      // a vessel's Label
     if (q.temp) { const t = a[q.temp]; if (POT_TEMP_PICK.some(([k]) => k === t)) brewDefaults[q.temp] = t; else delete brewDefaults[q.temp];
       const pk = q.temp.replace(/Temp$/, 'ProbeType'); if (a[pk]) brewDefaults[pk] = a[pk]; else delete brewDefaults[pk]; }      // and its Probe Type (2026-12-07)
-    if (q.chamber) for (const k of [q.chamber.method, q.chamber.temp]) { if (a[k]) brewDefaults[k] = a[k]; else delete brewDefaults[k]; }
+    if (q.chamber) for (const k of [q.chamber.method, q.chamber.temp, q.chamber.temp.replace(/ChTemp$/, 'ChProbeType')]) { if (a[k]) brewDefaults[k] = a[k]; else delete brewDefaults[k]; }      // its Method, Chamber Temperature and their probe types (2026-12-07)
     if (q.vol) { const l = a[q.vol + 'L']; if (+l > 0) brewDefaults[q.vol + 'L'] = Math.round(+l * 1000) / 1000; else delete brewDefaults[q.vol + 'L']; }      // a size, in liters
     if (q.save === 'defaults') {
       if (q.id === 'breweryName') { const t = String(v ?? '').trim(); if (t) brewDefaults.breweryName = t; else delete brewDefaults.breweryName; }

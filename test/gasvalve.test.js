@@ -83,13 +83,15 @@ test('Boil Probe is a Vessel Type drop down: the probe in the Brew Kettle; the i
 });
 
 test('a Peltier run by Skynet is built with its Fermentor Control: Peltier Cool and Peltier Heat on the fermentor probe', () => {
-  assert.match(app, /const cool = devs\[`\$\{t\}_peltier`\], heat = devs\[`\$\{t\}_peltierHeat`\], probe = devs\[`\$\{t\}_probe`\];/);
-  assert.match(app, /if \(!cool \|\| cool\.external \|\| !heat \|\| !probe\) continue;/);
-  assert.match(app, /type: FERM_TYPE, label, workspace: tabOf\(cool, t\), input: probe\.name, heat: heat\.name, cool: cool\.name, mode: 'auto'/);
+  // every way of cooling under Skynet Control, on its Method of Control (2026-12-07): Dead Band adds its Heat Port, on the one probe
+  assert.match(app, /const \[ck, hk, word\] = c === 'peltier' \? \['peltier', 'peltierHeat', 'Peltier'\]/);
+  assert.match(app, /if \(!cool \|\| cool\.external \|\| !probe \|\| !fermSkyOn\(a, n\)\) continue;/);
+  assert.match(app, /const heat = fermDeadBand\(a, n\) \? devs\[`\$\{t\}_\$\{hk\}`\] : null;/);
+  assert.match(app, /type: FERM_TYPE, label, workspace: tabOf\(cool, t\), input: probe\.name, heat: heat\?\.name \?\? '', cool: cool\.name, mode: 'auto'/);
 });
 
 test('interview probe: no type pop-up when the vessel box picked it; Device Type is a drop down that opens the box again as that type', () => {
-  assert.match(app, /let key = ivProbeSwap\?\.key; if \(!key\) \{ let pt = ''; try \{ pt = x\.t\[0\] === 'f' \? a\?\.\[`\$\{x\.t\}ProbeType`\] \|\| '' : interviewPot\(a, x\.t\)\[x\.k === 'spargeProbe' \? 'spargeProbeType' : 'probeType'\]; \} catch \{ \}/);
+  assert.match(app, /let key = ivProbeSwap\?\.key; if \(!key\) \{ let pt = ''; try \{ pt = x\.t\[0\] === 'f' \? a\?\.\[`\$\{x\.t\}\$\{x\.k === 'chamberProbe' \? 'ChProbeType' : 'ProbeType'\}`\] \|\| '' : interviewPot\(a, x\.t\)\[x\.k === 'spargeProbe' \? 'spargeProbeType' : 'probeType'\]; \} catch \{ \}/);
   assert.match(app, /l === \(pt \|\| S\.config\.brewDefaults\?\.defProbeType \|\| a\?\.defProbeType\)/, 'none picked: the Default Probe Type, no pop-up');
   assert.match(app, /if \(!key\) \{ key = await choose\(`Type of Temperature Probe: \$\{title\}`/);
   assert.match(app, /\['_probeKind', 'Device Type', 'sel', tempKinds\(\)\.map/);
