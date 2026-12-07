@@ -748,13 +748,17 @@ function drawWs() {
   if (editing && draft) tcFitJoints(w.name);         // IP elbows, tees and crosses become TC Pipe Fittings Widgets (Rule 5.25)
   if (editing && draft) sizeToPipes(w.name);       // every pipe fitting takes the size of its pipe (Rule 5.36)
   if (editing && draft) syncSupplies(draft, w.name);      // a tap water valve's Water Supply on its TAP side (Rule 6.15)
+  seatIgniters(L());      // a Burner's Igniter on its jet (Rule 2.75)
   if (!editing) { fitValveBoxes(L()); centerOnPipes(L(), w.name); }      // valves and pumps on their pipes (Rule 5.23); Edit layout does it once when it opens
   // Layer Order (Rule 1.29): drawn from the bottom of the list up, so Layer Order 1 is on top
   // Every item, pipes and IP-kind items too, goes on the Tab in that order (no z-index, so each item's own markers stay as they were)
   const gfxs = new Set(L().graphics), clones = [];
   const capped = cappedIps();          // an opening closed by an End Cap shows the cap, not its IP; a plugged Vessel Device IP is hidden
   for (const o of withParts(L(), runStack(layerStack(tabItems(L(), w.name, gTab))), runStack).reverse()) {      // a vessel's parts just above it (Rule 1.29)      // a Process can move a Text Widget to another Tab (.tab)
-    if (!gfxs.has(o)) ws.append(buildEl(o));
+    if (!gfxs.has(o)) {
+      if (burnerOfIg(o)) continue;      // a Burner's built-in Igniter: drawn on its Burner, just above it
+      ws.append(buildEl(o)); const ig = burnerIgniter(o); if (ig && ig.workspace === w.name) ws.append(buildEl(ig));
+    }
     else if (isClone(o)) { const e = cloneEl(o); if (e) { clones.push(e); ws.append(buildEl(e)); } }
     else if (o.kind === 'vessel') ws.append(buildVessel(o));
     else if (o.kind === 'pipe') ws.append(pipeLayer(o.id));      // its place; renderPipes draws it in there
@@ -799,6 +803,7 @@ function editDeco(n, o) {
   if (o.locked) { n.classList.add('locked'); n.append(h('div', { class: 'lock', title: 'Locked in place' }, '🔒')); }
   else if (o.cloneId) n.append(h('div', { class: 'cloneMark', title: `Clone of ${o.cloneOf}: it moves, its size is its parent's` }, '⧉'));
   else if (o.bundled && !isUnit(o) && !isSkyV(o)) n.append(h('div', { class: 'lock', title: 'Bundled with its IPs: moves as one, no editing' }, '📦'));
+  else if (o.burnerOf) return;         // a Burner's built-in Igniter sizes with its Burner (Rule 2.75): no grab points
   else if (autoSized(o)) return;       // a pipe fitting sizes to its pipes (always, Rule 5.36): no grab points
   else if (isSized(o) && vMaster(draft?.workspaces.find(w => w.name === o.workspace))?.id !== o.id) return;    // Vessel Rules: only the Master Vessel Sizer is resized
   else {
@@ -1739,8 +1744,35 @@ const IGNITER_BURNER = {
 IGNITER_BURNER.pilotValve = IGNITER_BURNER.pilot;
 const igniterOnBurner = e => Object.values(IGNITER_BURNER).find(b => b.pics[0] === e?.imageOff);
 const IGNITER_PICS = new Set(['Images/Skynet/Lights_LEDs/led_green.svg', 'Images/Skynet/Lights_LEDs/led_red.svg', 'Images/Skynet/Lights_LEDs/led_off.svg', ...IGNITER_PIC.flat, ...IGNITER_PIC.pilot, ...Object.values(IGNITER_BURNER).flatMap(b => b.pics)]);
+// ---- The Gas Burner, a combo Device like a Vessel Device (OakBarn Brewery, 2026-12-07: "a sort of a combo device like a Vessel"; he picked
+// "Fold it into the Burner" over a Hidden Locked Igniter): the Gas Valve Device IS the Burner (its pictures are the burner, the flame while
+// the valve is open), and its Igniter (Flat Plate or Pilot) is built in: .burnerOf = the Gas Valve's Name. The Igniter keeps its own Port
+// and its own Properties (double-click it), sits on the burner's front center jet, moves, sizes, locks and deletes with the Burner, and is
+// never an item of its own on the Tab (Rule 2.75).
+const burnerOfIg = (e, els = L().elements) => e?.burnerOf ? els.find(x => x.name === e.burnerOf && x.gasValve) || null : null;
+const burnerIgniter = (b, els = L().elements) => b?.gasValve && !b.burnerOf ? els.find(x => x.burnerOf === b.name) || null : null;
+function seatIgniter(ig, b) {
+  const t = IGNITER_BURNER[ig.igniter] || igniterOnBurner(ig) || IGNITER_BURNER.flat, f = t.at, r = elGeom(b), bw = +r.w || 200;
+  Object.assign(ig, { workspace: b.workspace, x: Math.round((+r.x || 0) + bw * f.x), y: Math.round((+r.y || 0) + bw * f.y), w: Math.max(6, Math.round(bw * f.w)), h: Math.max(10, Math.round(bw * f.h)), hideName: true, hideValue: true });
+  if (!ig.imageOn || IGNITER_PICS.has(ig.imageOn)) [ig.imageOff, ig.imageOn] = t.pics;      // its Igniter Type picks its pictures (a picture of the user's own stays)
+}
+// a Gas Burner Valve (the Burner, Rule 2.75): its Type and what opens it, as in its Add box, and the Igniter built into it
+function gasBurnerRows(it) {
+  const ig = burnerIgniter(it, (draft || S.config).elements);
+  return [['gasValve', 'Gas Valve Type', 'sel', GAS_VALVE_TYPES.map(([k, w]) => [k, shortWords(w)]), false, false, { tip: 'The kind of gas valve it is, as on the real valve.' }],
+    ['gasPower', 'Opens on', 'sel', GAS_VALVE_POWER, false, false, { tip: 'The power that opens the valve, as on its label.' }],
+    ...(ig ? [['_bIg', 'Igniter (built in)', 'ro', `${ig.label || ig.name} (${ig.name})`, false, false, { tip: BURNER_PART_TIP }]] : [])];
+}
+// every built-in Igniter back on its Burner (Edit layout opens, a Burner moved or resized, Save layout)
+function seatIgniters(d) { for (const ig of d.elements.filter(e => e.burnerOf)) { const b = burnerOfIg(ig, d.elements); if (b) seatIgniter(ig, b); } }
+// while a Burner is dragged or resized: its Igniter goes with it on the screen
+function seatIgniterNode(b) {
+  const ig = burnerIgniter(b, draft.elements); if (!ig) return;
+  seatIgniter(ig, b); const n = $(`#ws .el[data-name="${CSS.escape(ig.name)}"]`); if (n) place(n, elGeom(ig));
+}
 // the kinds of Igniter, the same words as the vessel's 10B. Igniter (no "(none)": a Device that is an Igniter is one)
 const IGNITER_TYPES = POT_IGNITER.filter(([k]) => k !== 'none');
+const BURNER_PART_TIP = 'The Igniter is built into its Burner: it sits on the burner and moves, sizes and deletes with it. It keeps its own Port. Double-click it for its own settings.';
 const IGNITER_TIP = 'The kind of igniter that lights the burner, as picked for the vessel.';
 const IGNITER_LEAVE = 'Generally a bad idea to have other pictures than igniters on an Igniter.';
 const inGroup = (p, g) => !g || (g === IGNITER_GROUP ? IGNITER_PICS.has(p) : g === '-' ? !groupOf(p) : groupOf(p).toLowerCase() === g.toLowerCase());
@@ -2433,8 +2465,9 @@ function buildIp(g) {
 
 // Pumps and valves are Digital Output devices of kind "pump" or "valve". Each comes with two built-in IPs on the sides of its box:
 // a pump has an inlet and an outlet, a valve has one at each end (flow can go either way through it).
-const hasIps = e => e && !isVPart(e) && !isMfPart(e) && !isAvPart(e) && (((e.type === 'digitalOut' || isManualPump(e)) && (e.subtype === 'pump' || e.subtype === 'valve')) || isPropValve(e) || isInline(e) || isThermowell(e));
-// (a part built into a Vessel Device's IP has no IPs of its own: it sits in the vessel's IP, Rule 5.31 exception)
+const hasIps = e => e && !isVPart(e) && !isMfPart(e) && !isAvPart(e) && !e.gasValve && (((e.type === 'digitalOut' || isManualPump(e)) && (e.subtype === 'pump' || e.subtype === 'valve')) || isPropValve(e) || isInline(e) || isThermowell(e));
+// (a part built into a Vessel Device's IP has no IPs of its own: it sits in the vessel's IP, Rule 5.31 exception; a Gas Burner Valve is the
+// Burner, with no wort IPs: gas is not piped on a Tab, Rule 2.75)
 // Inline sensors sit in a pipe and always let flow through: a flow meter (from the PLC device library), or any input marked
 // "Inline in a pipe" (for example a flow switch). They get IN and OUT IPs.
 const isInline = e => e && (e.type === 'flowMeter' || (e.inline === true && ['digitalIn', 'analogIn'].includes(e.type)) || isProbeTee(e));
@@ -5732,7 +5765,7 @@ function setEditing(on) {
   // (OakBarn Brewery, 2026-11-24: "It may be they are joined to the Valves, but the IPs are not aligned")
   // a Valve Tee or Supply Manifold placed before it broke apart breaks apart now (Rule 5.35), kept with the next Save layout
   if (on && TPL) { const n = draft.graphics.filter(isMf).filter(g => breakMf(g)).length; if (n) toast(`${n} Valve Tee or Supply Manifold${n > 1 ? 's' : ''} broke apart into Long Tees and valves, each its own Device or Widget (Rule 5.35). Save layout keeps it.`, false, 8000); }
-  if (on) { fitValveBoxes(draft); centerOnPipes(draft); openLostEnds(draft); plainLonelyEnds(draft); quietPortLabels(draft); labelFromName(draft); }              // valves and pumps on their pipes (Rule 5.23), kept with the next Save layout
+  if (on) { fitValveBoxes(draft); centerOnPipes(draft); openLostEnds(draft); plainLonelyEnds(draft); quietPortLabels(draft); labelFromName(draft); seatIgniters(draft); }              // valves and pumps on their pipes (Rule 5.23), kept with the next Save layout
   if (on) (TPL ? Promise.resolve(TPL) : loadTemplates()).then(() => { if (draft && refreshSkyFits()) renderWs(); }).catch(() => {});
   if (!on) wsName = curWs()?.name;          // leaving Edit layout on a Hidden_ Tab goes to the first Tab you can see
   $('#ws').classList.remove('drawing');
@@ -6277,6 +6310,8 @@ $('#ws').addEventListener('pointerdown', ev => {
   const own = item?.kind === 'ip' && item.attachTo ? draft.graphics.find(x => x.id === item.attachTo) : null;
   hitUnit = isUnit(item) ? item.id : isUnit(own) ? own.id : null;        // a Skynet Fitting on a bundled vessel: the drag moves the vessel, a double-click opens the fitting
   if (bundle) { item = bundle; sel = { kind: 'gfx', id: bundle.id }; node = $(`#ws .gfx[data-gid="${CSS.escape(bundle.id)}"]`) || node; }
+  const bHost = sel.kind === 'el' && burnerOfIg(item, draft.elements);      // a Burner's Igniter: the drag moves the Burner, a double-click opens the Igniter (Rule 2.75)
+  if (bHost) { item = bHost; sel = { kind: 'el', id: bHost.name }; node = $(`#ws .el[data-name="${CSS.escape(bHost.name)}"]`) || node; }
   startLongPress(ev, sel.kind, hitUnit || sel.id);
   $$('#ws .sel').forEach(n => n.classList.remove('sel')); node.classList.add('sel'); updLockBtn();
   if (noMove()) { drag = null; ev.preventDefault(); return; }   // a phone or tablet: select only, no move or resize
@@ -6342,11 +6377,11 @@ $('#ws').addEventListener('pointermove', ev => {
   if (drag.mode === 'move') {
     drag.item.x = drag.orig.x + mx; drag.item.y = drag.orig.y + my;
     const de = isClone(drag.item) ? cloneEl(drag.item) : drag.item;      // a clone is drawn as its parent, at its own place
-    place(drag.node, de.kind ? de : elGeom(de)); if (hasIps(de)) placeDevIps(de); if (isMv(de)) placeEqIps(de); if (de.kind === 'ip' || hasIps(de)) renderPipes();
+    place(drag.node, de.kind ? de : elGeom(de)); if (hasIps(de)) placeDevIps(de); if (isMv(de)) placeEqIps(de); if (de.kind === 'ip' || hasIps(de)) renderPipes(); if (de.gasValve) seatIgniterNode(de);
   }
   else if (drag.mode === 'resize') {
     const k = !drag.item.kind ? elK(drag.item) : 1;   // dragging the corner of a scaled device: store its size at pipe size 10
-    resizeBy(drag, dx, dy, k); place(drag.node, drag.item.kind ? drag.item : elGeom(drag.item)); if (hasIps(drag.item)) placeDevIps(drag.item); placeEqIps(drag.item); if (isUnit(drag.item) || isSkyV(drag.item)) placeUnitParts(drag.item); if (drag.item.kind === 'ip' || hasIps(drag.item) || eqPorts(drag.item).length || isUnit(drag.item) || isSkyV(drag.item)) renderPipes(); }
+    resizeBy(drag, dx, dy, k); place(drag.node, drag.item.kind ? drag.item : elGeom(drag.item)); if (drag.item.gasValve) seatIgniterNode(drag.item); if (hasIps(drag.item)) placeDevIps(drag.item); placeEqIps(drag.item); if (isUnit(drag.item) || isSkyV(drag.item)) placeUnitParts(drag.item); if (drag.item.kind === 'ip' || hasIps(drag.item) || eqPorts(drag.item).length || isUnit(drag.item) || isSkyV(drag.item)) renderPipes(); }
   if (drag.mode === 'move' || drag.mode === 'resize') showGeo(ev, drag.item);
   if (drag.mode === 'point' && !drag.item.hose) { shortenPipe(drag.item, drag.i, p); renderWs(); }
   else if (drag.mode === 'point') { if (isQdHose(drag.item) && drag.i === drag.item.points.length - 1) drag.item.to = null; drag.item.points[drag.i] = [snap(p[0]), snap(p[1])]; endCouplingTo(drag.item, drag.i); renderWs(); }
@@ -6496,6 +6531,8 @@ $('#ws').addEventListener('dblclick', ev => {
   if (drawPts) { if (drawHose) finishPipe(); else drawStraight(ev); return; }
   const vpart = vpPartAt(ev);      // a part built into a Vessel Device: its own Properties (Fritz, 2026-11-07); a faint one: its picker
   if (vpart) return vpPartOpen(vpart)();
+  const igAt = document.elementFromPoint(ev.clientX, ev.clientY)?.closest?.('.el[data-name]');      // a Burner's built-in Igniter: its own Properties (Rule 2.75)
+  if (igAt && draft?.elements.some(e => e.name === igAt.dataset.name && e.burnerOf)) return editItem('el', igAt.dataset.name);
   const pip = ev.target.closest('.devip');
   const node = ev.target.closest('.el,.gfx');
   const pipe = ev.target.closest('.pipes g');
@@ -8188,19 +8225,13 @@ async function buildBrewery(a, how) {
       const w = { type: 'switch', label: dv.label, workspace: wsT, x: u.x + u.n * 180, y: u.y, w: 150, h: 150, confirmation: true, ...(x.k === 'peltier' ? { byHandNote: MONITOR_NOTE } : {}), ...(dv.apiName ? { apiName: dv.apiName } : {}) }; u.n++;
       w.name = widgetSuggestion(w); autoNamed.add(w); hotOnly(w, x.t); stackNew(w); draft.elements.push(w); placed.add(x.id); continue;
     }
-    // the Gas Burner under its vessel, its flame on while its Gas Burner Valve is open; the valve and igniter under it (OakBarn Brewery,
-    // 2026-12-04: "where is gas burner image?")
-    if (x.k === 'burner' && !u.burner && !GAS_BURNER_PICS[dv.gasValve]) {      // a Gas Solenoid or Motorized Gas Ball Valve: the valve and the burner (C11)
-      const bw = Math.min(200, u.w || 200), b = { type: 'picture', label: `${dv.label || 'Gas'} Burner`, hideName: true, workspace: wsT, x: u.x + Math.round(((u.w || bw) - bw) / 2), y: u.y - 20, w: bw, h: bw,
-        imageOff: BURNER_OFF, imageOn: BURNER_ON, follow: dv.name, tap: 'none' };
-      b.name = widgetSuggestion(b); autoNamed.add(b); keepOnBuild(b); stackNew(b); draft.elements.push(b); u.burner = true; u.burnerAt = { x: b.x, y: b.y, w: bw }; u.y += bw - 10;
-    }
     const e = clone(dv); e.workspace = wsT;
-    // a burner that is its own valve (Standing Pilot, Electronic Ignition): where the burner goes, under its vessel, centered
-    if (x.k === 'burner' && GAS_BURNER_PICS[dv.gasValve] && !u.burner) { const bw = Math.min(200, u.w || 200); Object.assign(e, { w: bw, h: bw, x: u.x + Math.round(((u.w || bw) - bw) / 2), y: u.y - 20 }); u.burner = true; u.y += bw - 10; }
-    // the Igniter on its Gas Burner picture: its Pilot Light over the burner's front center jet (OakBarn Brewery, 2026-12-06)
-    else if (x.k === 'igniter' && u.burnerAt && igniterOnBurner(e)) { const r = u.burnerAt, f = igniterOnBurner(e).at;
-      Object.assign(e, { x: Math.round(r.x + r.w * f.x), y: Math.round(r.y + r.w * f.y), w: Math.max(6, Math.round(r.w * f.w)), h: Math.max(10, Math.round(r.w * f.h)), hideName: true, hideValue: true }); }      // no ON / OFF text over the flame
+    // the Gas Burner under its vessel, centered: the Gas Burner Valve IS the Burner, its flame on while the valve is open (OakBarn Brewery,
+    // 2026-12-04: "where is gas burner image?"; 2026-12-07: "a sort of a combo device like a Vessel", Rule 2.75)
+    if (x.k === 'burner' && !u.burner) { const bw = Math.min(200, u.w || 200); if (!GAS_BURNER_PICS[e.gasValve]) [e.imageOff, e.imageOn] = [BURNER_OFF, BURNER_ON];
+      Object.assign(e, { w: bw, h: bw, x: u.x + Math.round(((u.w || bw) - bw) / 2), y: u.y - 20, hideValue: true }); u.burner = e; u.y += bw - 10; }
+    // the Igniter built into its Burner, on the burner's front center jet (OakBarn Brewery, 2026-12-06; folded in 2026-12-07)
+    else if (x.k === 'igniter' && u.burner && !GAS_BURNER_PICS[u.burner.gasValve]) { e.burnerOf = u.burner.name; u.burner.flameIgniter = e.name; seatIgniter(e, u.burner); }
     else { e.x = u.x + u.n * ((+e.w || 150) + 30); e.y = u.y; u.n++; }
     useTabProfile(e); hotOnly(e, x.t); stackNew(e); draft.elements.push(e); placed.add(x.id);
   }
@@ -8243,6 +8274,7 @@ async function buildBrewery(a, how) {
   for (let n = 1; n <= (fermentorCountOf(a.fermentorCount) || 0); n++) { const c = a[`f${n}Cool`];
     if ((c in COOL_SKY_START || c === 'peltier') && !fermSkyOn(a, n)) manualCtl(`f${n}`, (FERMENTOR_COOLS.find(([k]) => k === c)?.[1] || 'Cooling'), MONITOR_NOTE); }
   labelFromName(draft);      // every built Widget's blank Label is its Name (Rule 18.15)
+  seatIgniters(draft);       // each Burner's Igniter on its jet (Rule 2.75)
   renderTabs(); renderWs();
   // kept on the Brain at once, so the Build is never lost, even if Skynet, the Brain or the computer is shut down before it is
   // finished (OakBarn Brewery, 2026-12-04: "A temporary Build if not saved must not be trashed even with a computer shut down"; Rule 4.1)
@@ -8305,9 +8337,10 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
       const kind = await chooseDrop(`Type of Gas Valve: ${title}`, GAS_VALVE_TYPES.map(([k, w]) => [shortWords(w), k, GAS_VALVE_TIPS[k]]));      // a drop down (OakBarn Brewery, 2026-12-06: "Change to DDLB")
       if (kind === undefined) return null;
       const g = GAS_VALVE_TYPES.find(([k]) => k === kind);
-      e = { name: 'GasValveNew', ...clone(PRESETS.valve), imageOff: 'Images/Skynet/Valves/Valve_Gas_Solenoid_ClosedH.svg', gasValve: kind, gasPower: g[2], tap: 'toggle', _title: `${title}: ${shortWords(g[1])}` };
-      // a Standing Pilot or Electronic Ignition valve: the burner picture is the valve itself (OakBarn Brewery, 2026-12-04: "Also set the Burner Graphic")
-      if (GAS_BURNER_PICS[kind]) { [e.imageOff, e.imageOn] = GAS_BURNER_PICS[kind]; e.w = e.h = 200; }
+      e = { name: 'GasValveNew', ...clone(PRESETS.valve), gasValve: kind, gasPower: g[2], tap: 'toggle', _title: `${title}: ${shortWords(g[1])}`, w: 200, h: 200 };
+      // the valve IS the Burner: a Standing Pilot or Electronic Ignition valve shows its own burner, the others the Gas Burner with its Igniter
+      // built in (OakBarn Brewery, 2026-12-04: "Also set the Burner Graphic"; 2026-12-07: "a sort of a combo device like a Vessel")
+      [e.imageOff, e.imageOn] = GAS_BURNER_PICS[kind] || [BURNER_OFF, BURNER_ON];
     } else if (x.kind === 'valve') e = { name: 'ValveNew', ...clone(PRESETS.valve) };
     else e = { ...(EXT_KINDS.includes(x.k) ? { external: false } : {}),      // only on this list under Skynet Control (his 4.25 picture; External = a Widget, 2026-12-06)
       name: 'DO_New', type: 'digitalOut', w: 150, h: 150, imageOn: 'Images/Skynet/Lights_LEDs/led_green.svg', imageOff: 'Images/Skynet/Lights_LEDs/led_red.svg', label: x.words.replace(/\s+/g, '') };
@@ -11311,6 +11344,7 @@ const saveLayout = guard(async ({ leave = false } = {}) => {
   const look = lookSnap(S.config.brewDefaults);      // a new item keeps the Default tab as it is now (Rule 2.42: Defaults are for new things only)
   for (const x of [...draft.elements, ...draft.graphics]) { if (!x || onB.has(x)) continue; if (!x._old && look && !x.newLook) x.newLook = { ...look }; delete x._old; }
   labelFromName(draft);          // a blank Label is its Name (Rule 18.15)
+  seatIgniters(draft);           // each Burner's Igniter on its jet (Rule 2.75)
   renumberLayers(draft);         // every Tab's Layer Order runs 1, 2, 3 ... with no gaps, new items on top (Rule 1.29)
   const bTab = buildWs()?.name;
   // renamed items are found on the Brain by their hidden keys (lib/keys.js), so no list of renames is sent
@@ -11475,7 +11509,10 @@ const F = {
     ['nameColor', 'Name color (over Fore color)', 'color'], ['nameBg', 'Name background color', 'color'], ['valueColor', 'Value color (over Fore color)', 'color'], ['valueBg', 'Value background color', 'color'],
     ['nameFont', 'Name font, more (JSON, e.g. {"bold":true,"italic":true})', 'json'], ['valueFont', 'Value font (JSON)', 'json'], ['nameAlign', 'Name alignment', 'sel', [['', '(default)'], 'TopLeft', 'TopCenter', 'TopRight', 'MiddleLeft', 'MiddleCenter', 'MiddleRight', 'BottomLeft', 'BottomCenter', 'BottomRight']], ['valueAlign', 'Value alignment', 'sel', [['', '(default)'], 'TopLeft', 'TopCenter', 'TopRight', 'MiddleLeft', 'MiddleCenter', 'MiddleRight', 'BottomLeft', 'BottomCenter', 'BottomRight']], ['border', 'Border', 'sel', ['default', 'hidden', 'visible']]],
   global: [['dataType', 'Data type', 'sel', ['value', 'string', 'bool', 'time', 'datetime']], ['initial', 'Initial value', 'text'], ['precision', 'Decimals', 'num'], ['units', 'Units', 'gpick', 'units'], ['step', '+ / - step', 'num'], ['min', 'Lowest allowed', 'num'], ['max', 'Highest allowed', 'num'], ['readOnly', 'Read only on screen', 'bool']],
-  digitalOut: it => [...(it.igniter ? [['igniter', 'Igniter Type', 'sel', IGNITER_TYPES, false, false, { tip: IGNITER_TIP }]] : []), ['subtype', 'Kind (pumps and valves have IPs for pipes)', 'sel', [['plain', 'plain'], ['pump', 'pump'], ['valve', 'valve'], ['element', 'element (electric heating element)']], true], ...(it.subtype === 'valve' ? [['valveType', 'Valve type', 'sel', [['electric', 'Electro_Mechanical (switched by its pin)'], ['manual', 'Manual (turned by hand: a Process shows a pop-up and waits for Done)']]],
+  digitalOut: it => [...(it.igniter ? [['igniter', 'Igniter Type', 'sel', IGNITER_TYPES, false, false, { tip: IGNITER_TIP }]] : []),
+    // the Gas Burner combo (Rule 2.75): the Igniter names its Burner
+    ...(it.burnerOf ? [['_bOf', 'Built into the Burner', 'ro', it.burnerOf, false, false, { tip: BURNER_PART_TIP }]] : []),
+['subtype', 'Kind (pumps and valves have IPs for pipes)', 'sel', [['plain', 'plain'], ['pump', 'pump'], ['valve', 'valve'], ['element', 'element (electric heating element)']], true], ...(it.subtype === 'valve' ? [['valveType', 'Valve type', 'sel', [['electric', 'Electro_Mechanical (switched by its pin)'], ['manual', 'Manual (turned by hand: a Process shows a pop-up and waits for Done)']]],
     ['orientation', 'Orientation (where its two pipe ends are)', 'sel', [['', '(by its shape)'], ['h', 'Horizontal'], ['v', 'Vertical'], ['l45', '45 degrees Left'], ['r45', '45 degrees Right']]],
     ...IP_AT_FIELDS,
     ['service', 'Service (what flows through it; a Gas valve can heat a vessel)', 'sel', [['', '(not set)'], ...Object.entries(VALVE_SERVICE)]], ['tapwater', 'Tap water valve (open = tap water flows, no pump needed)', 'bool', undefined, true], ['tapwaterOut', 'Tap Water flows (a tap water valve only; the choices follow the way it sits)', 'sel', tapOutChoices(it)], ...VALVE_LIST_FIELDS(it)] : []), ['device', 'Device', 'dev'], ['channel', 'Pin (e.g. 22, or A5 = 59)', 'pin', 'digital'], ['activeLow', 'Invert (swaps On and Off)', 'bool'], ['oneShot', 'One-shot time in ms (0 = off)', 'num'], ['oneShotDirection', 'One-shot pulses OFF (off = pulses ON)', 'bool'], ['imageOn', 'Picture when on', 'gpick'], ['imageOff', 'Picture when off', 'gpick'], ['onText', 'Text when on', 'text'], ['offText', 'Text when off', 'text']],
@@ -12288,7 +12325,8 @@ const FLAME_TIPS = {
 function flameFields(it, x = {}) {
   const els = (draft || S.config).elements, T = FLAME_TIPS;
   const out = isHeatElem(it) ? [['gasBurner', 'Gas burner', 'bool', null, true, false, { tip: T.gasBurner, ...x }]] : [];
-  const bvRow = it.gasValve || isGasBurner(it) ? [['burnerVoice', 'Burner Voice Command', 'text', null, false, false, { tip: BURNER_VOICE_TIP, ...x }]] : [];      // 2026-12-06
+  const bvRow = it.gasValve || isGasBurner(it) ? [['burnerVoice', 'Burner Voice Command', 'text', null, false, false, { tip: BURNER_VOICE_TIP, ...x }]] : [];
+  const ig = burnerIgniter(it, els); if (ig) bvRow.push(['_bIg', 'Igniter (built in)', 'ro', `${ig.label || ig.name} (${ig.name})`, false, false, { tip: BURNER_PART_TIP, ...x }]);      // the Gas Burner combo (Rule 2.75)      // 2026-12-06
   if (!isGasBurner(it)) return [...out, ...bvRow];
   const probe = els.find(e => e.name === it.input), s = flameSettings(it, probe?.units), tc = needsTurn(probe?.units, showUnits()) ? showUnits() === 'Metric' : s.c, u = tc ? '°C' : '°F', d = tc ? FLAME_DEFAULTS_C : FLAME_DEFAULTS_F;      // in the Units (Rule 2.59)
   const temps = [['', '(none)'], ...els.filter(e => e.type === 'temperature').map(e => [e.name, e.name]).sort((a, b) => a[0].localeCompare(b[0]))];
@@ -12416,7 +12454,7 @@ function mbvDeviceFields(it, item) {
     ['workspace', '3. Tab', 'ws', 'addnewid', false, false, { tip: tabTip(it) }],
     ['name', '4. Name', 'text', null, false, false, { tip: nameTip(it) }],
     ['_sug', `Suggested Name: ${deviceSuggestion(it, item) || '(type a Label and pick the Interface and Port)'}` + (autoNamed.has(item) ? '  (this new Valve follows it until you type a name of your own)' : ''), 'note'],
-    ...MBV_GRAPHIC_FIELDS(it), ...MBV_TOGGLE_OVERLAY(it), ...MBV_OWN(it),
+    ...MBV_GRAPHIC_FIELDS(it), ...MBV_TOGGLE_OVERLAY(it), ...(it.gasValve ? gasBurnerRows(it) : MBV_OWN(it)),      // a Gas Valve is not on the valve lists
     ...PUMP_XYWH()];      // X, Y, Width and Height on one line, as the Pump (Rule 18.41)
 }
 
@@ -15181,6 +15219,8 @@ async function deleteItem(kind, item) {
   const type = kind === 'el' ? item.type : item.kind;
   const host = kind === 'el' && item.integratedIn && draft.graphics.find(g => g.id === item.integratedIn && !g.loose);
   if (host) return toast(`${item.name} is built into ${host.label || host.name} (a Skynet_Integrated_Device), so it can't be taken out of it. Delete ${host.label || host.name} to delete it too.`, true);
+  const bHost = kind === 'el' && burnerOfIg(item, draft.elements);
+  if (bHost) return toast(`${item.label || item.name} is built into the Burner ${bHost.label || bHost.name}, so it can't be taken out of it. Delete the Burner to delete it too.`, true);
   const kids = kind === 'el' ? clonesOf(item.name, draft.graphics) : [];       // a Device's clones go with it
   // a Device with Clones (OakBarn Brewery, 2026-11-10, Rule 4.4): 1. delete it and all its Clones, or 2. / 3. a Clone the user picks
   // becomes the Device (the Parent) where that Clone is; the other Clones stay its Clones
@@ -15194,7 +15234,7 @@ async function deleteItem(kind, item) {
   // no "Delete this item?" box (OakBarn Brewery, 2026-11-23: "getting the annoying Do you really want do delete nanny popup. Could a
   // simple CTRL + Z restore a Delete ?"; Rules 2.64 and 5.37): it goes at once, and ↩ Put back (Ctrl+Z) brings it back
   const delWho = item.label || item.name || lockName(item); pushUndo(`delete ${delWho}`);
-  if (kind === 'el') draft.elements = draft.elements.filter(e => e !== item); else if (item.kind === 'pipe') deletePipe(item); else draft.graphics = draft.graphics.filter(g => g !== item);
+  if (kind === 'el') draft.elements = draft.elements.filter(e => e !== item && !(item.gasValve && e.burnerOf === item.name)); else if (item.kind === 'pipe') deletePipe(item); else draft.graphics = draft.graphics.filter(g => g !== item);
   const gone = type === 'ip' ? [item.id, ...eqPorts(item).map(q => q.id)] : hasIps(item) ? devIps(item).map(q => q.id) : isClone(item) ? [`dev:${item.name}:in`, `dev:${item.name}:out`] : eqPorts(item).map(q => q.id);
   for (const g of kids) gone.push(`dev:${g.name}:in`, `dev:${g.name}:out`);
   draft.graphics = draft.graphics.filter(g => !kids.includes(g));

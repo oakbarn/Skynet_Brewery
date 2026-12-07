@@ -2173,7 +2173,10 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   valve is wrong"). **A Heating Element's Temperature Probe** starts on its vessel's probe; a double-click on its box, or the red ⚙
   beside it, opens the probe's own Set dialog, and Save there marks it SAVED on the Devices list ("Yes mark saved if it is saved").
   **The Type of Gas Valve sets the burner picture** ("Also set the Burner Graphic"): Gas Solenoid and Motorized Gas Ball Valve = the
-  valve and the burner (a Clone), the Igniter its own Device; Standing Pilot (both) = the burner as the valve, with its pilot light;
+  valve IS the Burner, **a combo Device like a Vessel Device** (2026-12-07: "a sort of a combo device like a Vessel"; picked "Fold it into
+  the Burner" over a Hidden Locked Igniter): its flame on while the valve is open, no wort IPs, and its **Igniter built in** (`.burnerOf` =
+  the Gas Valve's Name): the Igniter keeps its own Port and its own Properties (double-click it), sits on the burner's front center jet,
+  moves, sizes, locks and deletes with the Burner, can't be taken out alone, and is not an item of its own in the Tab's Layer list; Standing Pilot (both) = the burner as the valve, with its pilot light;
   Electronic Ignition = the burner with built-in ignition. A Standing Pilot or Electronic Ignition valve has no Igniter on the list.
   Help 248.
 
@@ -8288,6 +8291,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    (the green circle).
 
 ## Change log
+- 2026-12-07: Rule 2.75 (OakBarn Brewery: "a sort of a combo device like a Vessel"; picked "Fold it into the Burner" over "I found a use for the Hidden Locked"): the Gas Burner Valve IS the Burner (burner pictures, no wort IPs, no ON / OFF text); its Igniter is built in (.burnerOf), drawn on the jet just above it, moves, sizes, locks and deletes with it; a drag on the Igniter moves the Burner, a double-click opens the Igniter; its Igniter Type picks its pictures. Help 248, 13.
 - 2026-12-07: Rule 18.19 (OakBarn Brewery sent his Pilot Light and Burner pictures: "These need to be aligned and overlay on the Burner"): new Skynet pictures 294 (Pilot Light not lit) and 295 (Pilot Light lit), his pictures pixel for pixel; the Igniter of a Gas Burner with a Gas Solenoid or Motorized Gas Ball Valve uses them, and Build lays it on the burner's front center jet (no Label, no ON / OFF text). Next free Skynet picture 298.
 - 2026-12-07: Rule 18.19 (OakBarn Brewery: "flat plate igniter own device already", "You could make the flat plate glow red", Electronic Ignition "Flashing Lightning Bolt when firing", picked "First 10 s after gas turns on"): new Skynet pictures 296 (Flat Plate cold) and 297 (Flat Plate hot), his pictures pixel for pixel; the Flat Plate stays its own Igniter Device, laid on the Gas Burner's front center jet like the Pilot Light, and glows red while on. Pictures 288/289 redone with his Electronic Ignition jet; for the first 10 seconds after the gas turns on the burner shows no flame and a lightning bolt flashes on that jet, then the lit burner. Next free Skynet picture 298.
 - 2026-12-07: Rules 5.37, 2.41 notes (OakBarn Brewery, Manifold 1 markup): 1-2 a pipe or hose is kept as soon as it is drawn, no Properties pop-up ("Save should be implicit for a Pipe or Hose"); it stays picked so the Delete key takes it away. 3 in Edit layout a valve's open sign (Manual Valve green ring, Valve Tee ring or bolt) is not drawn ("it does not need to show when on the build Tab"). 4 a vessel opening's name (Outlet, Sight Gauge Top, Steam Slayer, Sparge Return ...) shows on hover only ("Clutter and No Purpose. Remove"); names Skynet showed before are switched off once when Edit layout opens (quietLabel). 5 a Skynet Fitting turned on its side (the Sight Glass) has its dashed outline round its turned picture.

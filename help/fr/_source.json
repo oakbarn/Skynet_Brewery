@@ -12,7 +12,7 @@
  "10-login": "b98376587c4ee227",
  "11-api": "0ba2eddade5a9f6e",
  "12-editing-help": "4a8d79f4d1567cee",
- "13-glossary": "5a1b3d2b501acc2b",
+ "13-glossary": "cf9a72b69fe766c8",
  "14-equipment": "dd1e9cb3cdb53131",
  "15-mqtt-and-voice": "ded25644db06c8cd",
  "16-stepper-motors": "dcf1af1089add89e",
@@ -241,7 +241,7 @@
  "245-value-widget-formats": "862fd1499939fe6f",
  "246-skynet-brew-timers": "e1a030f685c7d932",
  "247-fix-before-next-brew-day": "339ba9bebba8a2c8",
- "248-setup-interview": "8d05982df017ed59",
+ "248-setup-interview": "761a9d9e691a7b4c",
  "249-recipe-interview": "a1587ebdcb315284",
  "250-transfer-profile": "ecb6aef6f7bdc2f2",
  "251-reserved-voice-commands": "d8e4db4c735be976"

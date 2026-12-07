@@ -887,8 +887,8 @@ console.log('setup interview: size boxes and Click to proceed ok');
     for (const f of S.GAS_BURNER_PICS[g]) assert.ok(fs.existsSync(new URL('../media/' + f, import.meta.url)), f); }
   assert.ok(!S.GAS_BURNER_PICS.solenoid && !S.GAS_BURNER_PICS.ballValve, 'those two: the valve and the burner picture');
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.match(app, /if \(GAS_BURNER_PICS\[kind\]\) \{ \[e\.imageOff, e\.imageOn\] = GAS_BURNER_PICS\[kind\];/, 'the valve is the burner picture');
-  assert.match(app, /if \(x\.k === 'burner' && !u\.burner && !GAS_BURNER_PICS\[dv\.gasValve\]\)/, 'no second burner picture then');
+  assert.ok(app.includes('[e.imageOff, e.imageOn] = GAS_BURNER_PICS[kind] || [BURNER_OFF, BURNER_ON];'), 'the valve is the burner picture, every Type (the Burner combo, 2026-12-07)');
+  assert.ok(!app.includes('follow: dv.name'), 'no second burner picture');
   console.log('setup interview: Gas Valve sets the burner picture ok'); }
 
 // ---- 🔨 Save and Build all (OakBarn Brewery, 2026-11-28): the vessels left to right, a new Schema (most common) or this one, by button
