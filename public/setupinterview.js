@@ -1150,7 +1150,7 @@ export const PORT_DEVS = { pump: ['pump', 'Pump'], element: ['element', 'Heating
 export const PORT_TARGETS = ['vessel', ...VESSEL_NUMS.map(n => `v${n}`), ...PUMP_NUMS.map(n => `p${n}`), ...Array.from({ length: FERMENTORS_MAX }, (_, i) => `f${i + 1}`)];
 export const targetWords = t => t === 'vessel' ? 'Your vessel' : t[0] === 'f' ? `Fermentor ${t.slice(1)}` : t[0] === 'p' ? `Pump ${t.slice(1)}` : `Vessel ${t.slice(1)}`;
 // the Devices of one vessel or fermentor that need a Port, in order: [key, kind, words]
-export function portNeeds(a, t) {
+function portNeedsAny(a, t) {
   const out = [], put = k => { if (!out.some(([x]) => x === k)) out.push([k, ...PORT_DEVS[k]]); };
   // a pump of the Manifold Interview: the pump itself (its Add Pump box, as on the Build Tab)
   // (No Automation: no Ports, so no pumps on the list)
@@ -1193,6 +1193,10 @@ export function portNeeds(a, t) {
     /* a Steam Slayer has no valve of its own on its IP (2026-12-06: only the Steam Slayer, or its Reducer and the Steam Slayer) */ } catch { }
   return out;
 }
+// a vessel's or fermentor's Temperature first, then its heating or cooling (OakBarn Brewery, 2026-12-06, his 6.13 picture: "Change the
+// Order so Temperature before Heating or Cooling of same vessel")
+const TEMP_FIRST = ['probe', 'chamberProbe'];
+export const portNeeds = (a, t) => { const l = portNeedsAny(a, t); return [...TEMP_FIRST.flatMap(x => l.filter(([k]) => k === x)), ...l.filter(([k]) => !TEMP_FIRST.includes(k))]; };
 // every Device on the list: { id (v1_element ...), t, k, kind, words, owner }
 export const deviceList = a => PORT_TARGETS.flatMap(t => portNeeds(a, t).map(([k, kind, words]) => ({ id: `${t}_${k}`, t, k, kind, words, owner: targetWords(t) })));
 // the answer: { id: the Device as the Add Device dialog saved it (its Name, Interface, Port or 1-Wire Index, Tab ...) }; only Devices

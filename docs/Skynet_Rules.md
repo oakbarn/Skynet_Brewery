@@ -8288,6 +8288,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    (the green circle).
 
 ## Change log
+- 2026-12-07: Rule 2.81 (OakBarn Brewery, his 6.13 picture: "Change the Order so Temperature before Heating or Cooling of same vessel"): on Match each Device to a Port, each vessel's and fermentor's Temperature Probe (and a Chamber's own gauge) comes before its heating or cooling. Help 248.
 - 2026-12-07: Rule 2.79 (OakBarn Brewery, his Pump 1 picture: "Enter does nothing in the Label field"): Enter in any typed box of the Setup Interview goes to the next field, the last one to Next ▶. Help 248.
 - 2026-12-07: Added Rule 2.82 (OakBarn Brewery, his 4.4 / 4.5 picture: "If the Checkboxes are unchecked, the choices are not available in a DDLB"): a vessel box drop down whose part is not ticked shows ⛔ None, locked; no Drain ticked = no Outlet. Help 248.
 - 2026-12-06: Rule 19.13 item 3 and Rule 2.81 (OakBarn Brewery: "For Temperatures need to add External Temperature and treat like a Dial Gauge, Check it and acknowledgement ..."): Temperature choice External everywhere (no Device, no Port, one Acknowledge pop-up); an Analog Gauge no longer asks a Port either; a fermentor's Temperature is a choice on its cooled page (a Peltier on External Control starts External). Help 155, 166, 248.
