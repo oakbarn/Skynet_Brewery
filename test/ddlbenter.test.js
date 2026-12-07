@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { ddlbEnter, nextField } from '../public/ddlbgrow.js';
 
 const field = (tagName, extra = {}) => ({ tagName, type: tagName === 'SELECT' ? 'select-one' : 'text', disabled: false, tabIndex: 0, dataset: {}, offsetParent: {}, multiple: false, size: 0, focused: false, focus() { this.focused = true; }, ...extra });
-const make = (fields, buttons = []) => {
+const make = (fields, buttons = [], interview = false) => {
   const box = { querySelectorAll: q => q.startsWith('input') ? fields : buttons };
-  for (const f of [...fields, ...buttons]) f.closest = () => box;
+  for (const f of [...fields, ...buttons]) f.closest = q => q === '.setupDlg' && !interview ? null : box;
   return box;
 };
 const press = (target, more = {}) => { const ev = { key: 'Enter', target, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; }, ...more }; ddlbEnter(ev); return ev; };
@@ -36,4 +36,8 @@ assert.ok(!press(field('SELECT', { multiple: true })).defaultPrevented);
     assert.match(app, new RegExp(`\\[${k.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')}, 'sel', [A-Z0-9_]+, (true|false), false, \\{ enterSkip: true,`), k);
   assert.equal((app.match(/\['sparge', '11\. Sparge Return', 'sel', POT_SPARGE, true, false, \{ enterSkip: true,/g) || []).length, 2, 'Sparge Return, both heat rows');
   assert.match(app, /if \(x\?\.enterSkip && out\[1\]\)/); }
+// a typed box in the Setup Interview (a pump's Label): Enter goes on to the next field (2026-12-06, his Pump 1 picture)
+{ const lbl = field('INPUT'), vc = field('INPUT', { disabled: true }), sel = field('SELECT'), nx = field('BUTTON');
+  make([lbl, vc, sel], [nx], true); assert.ok(press(lbl).defaultPrevented); assert.ok(sel.focused, 'the Label: Enter goes to the next field');
+  const cb = field('INPUT', { type: 'checkbox' }); make([cb, sel], [nx], true); assert.ok(!press(cb).defaultPrevented, 'a Tick Box: left alone'); }
 console.log('ddlbenter ok');

@@ -159,7 +159,7 @@ When you build it (and later in its Properties), the **Heating method** part has
   balloons as under the Element on its Tab, and they work together: **click Duty Cycle here or on the Tab** and Duty Cycle becomes the
   Current Method in both places, red, and the one before turns yellow.
 
-An Element **built into a Vessel Device or RIMS tube** works the same way: open its Properties (double-click it, or its ⚙) for
+An Element **built into a Vessel Device or RIMS tube** works the same way: open its Properties (double-click it, or click its tools hotspot) for
 its Heating method and the other methods allowed. Older Schemas whose built in Element was a separate Hysteresis or PID Device
 are changed to a Heating Element when they load, keeping its name and settings.
 

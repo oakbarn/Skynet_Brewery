@@ -12,6 +12,8 @@ In Skynet Brewery you can easily add interactive **Pipes**, **Hoses**, **Pumps**
 2. Double-click (or tap) the start, then double-click (or tap) the end. A pipe is one straight piece that runs only **Horizontal, Vertical or at 45 degrees**; it turns only at a fitting (an elbow, tee or cross), which Skynet puts where two pipes meet. See [Pipe angles and upright kettles](105-pipe-angles-and-upright-kettles).
 3. Double-click the pipe to open its settings.
 
+**The start sets the level.** End a pipe on the open end of an up and down pipe, no more than 40 degrees from level, and the new pipe is drawn level at its start's height. The up and down pipe's open end slides along its own line to meet it, and the two join with an elbow.
+
 ## Hoses
 
 A hose is a flexible pipe: it bends in smooth curves.
@@ -70,6 +72,8 @@ A new pipe starts with the **Default pipe IP Type**, and a new hose with the **D
 Where pipes or hoses of different sizes meet on the same IP or fitting, a **reducer** appears by itself: a cone from the bigger size down to the smaller one, in proportion to both sides. There is nothing to add or set. A fitting (tee, elbow, cross, coupling, manual valve) takes the size of the biggest pipe joined to it.
 
 ## Deleting a pipe or hose
+
+A new pipe or hose is kept as soon as you finish drawing it: no Properties pop-up comes up. It stays picked, so if it is not drawn right, press the **Delete** key to take it away. Double-click it any time to open its Properties.
 
 Delete a pipe or hose from its Properties (🗑 Delete), or grab it in Edit layout: the **Move** pop-up has a red **🗑 Delete Pipe**
 (or **Delete Hose**) button. Its own IPs go with it: a coupling or IP point on one of its ends is deleted too when nothing else is on

@@ -124,6 +124,8 @@ Every special word in Skynet, from A to Z. Pick a letter to jump to it, or type 
 
 ## M
 
+**Manifold Zoom (Zoom box)**: in Edit layout, point at a pipe, valve or fitting and press **Z**: the whole manifold joined to it shows 2.5 times bigger, so ends can be joined exactly. **Z** or **Esc** closes it. See [Zoom in on a join](153-move-alone-swap-put-back).
+
 **Manual Valve Widget**: a valve you turn by hand. A click on it turns it; a Process asks you to turn it and waits until you confirm. See [Manual valves](29-manual-valves).
 
 **Mash Profile**: up to 4 mash steps (temperature and time) and the sparge. See [Mash and Boil Profiles](35-mash-and-boil-profiles).
@@ -251,7 +253,7 @@ The pictures used on a Tab, the Build Tab and the Setup Interview for the parts 
 | Symbol | Name | What it means |
 |---|---|---|
 | 🔴 | **Open IP (red dot)** | An IP (Initial Point) with nothing joined yet: a pipe, hose or fitting can join here. Seen in Edit layout and on the Build Tab. |
-| 🟢 | **Joined IP (green dot)** | An IP with a pipe or hose joined to it. |
+| (no dot) | **Joined IP** | An IP with a pipe or hose joined to it shows no dot in Edit layout; only open IPs show their red dot. Pick it to see its circle and name. |
 | ▬ grey | **Pipe** | A hard pipe, drawn grey and straight (level, upright or 45 degrees); it turns only at a fitting. |
 | 〰 white | **Hose** | A soft hose, drawn white; it can bend anywhere. |
 | ![Symbol: Quick Disconnect (QD)](Images/Skynet/Valves/Quick_Disconnect.svg) | **Quick Disconnect (QD)** | The red four point star with a grey middle: a hose end clicked on and off by hand. A Hose with Quick Disconnects is not joined to the Manifold. |

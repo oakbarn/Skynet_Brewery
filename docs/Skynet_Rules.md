@@ -1053,10 +1053,10 @@ as `.showas` (`wgt_TMR_Boil_BH.format = "hh:mm"`; "" puts back its Properties' p
 2.41 **Properties hotspots on a Vessel Device** (Fritz, 2026-11-07: "A Hotspot on a Vessel device to bring up its property dialog";
 "And if not done, the same Method for a Heating Element integrated to the Vessel Device"; "And a Temp Probe and Valve Hot spots";
 thread "Add a Properties hotspot on Vessel Devices", Help 154).
-- In **Edit layout**, a **Vessel Device** (Rule 5.31) has a small **⚙ hotspot** in its **top right corner**. **One click** on it
+- In **Edit layout**, a **Vessel Device** (Rule 5.31) has a small **tools hotspot** (OakBarn Brewery's hammer and square picture, 2026-12-07; was a ⚙) just **right of its Label** (was its top right corner; OakBarn Brewery, 2026-12-07: "Always Show Vessel Labels on Build Tab. Display as Black Background with White Text. Double Click for Vessel Properties": in Edit layout a vessel's Label always shows, white on black, and a double-click on it opens the vessel's Properties). **One click** on it
   opens the **Vessel Device's own Properties**, even where its built in parts cover the vessel.
 - Each part **built into** it, a **Heating Element**, **Temperature Probe** (or Thermowell with its probe) or **Valve**, has its own
-  **⚙ hotspot** on the middle of its top edge; one click opens **that part's own Properties** (the Pump drill-down, Rule 18.31).
+  **tools hotspot** on the middle of its top edge; one click opens **that part's own Properties** (the Pump drill-down, Rule 18.31).
 - **Flow Color hotspot** (Fritz: "A hot spot to change the flow color on a pipe connected to the Vessel ... if a valve or
   pipefitting is at the end of the integrated Vessel Device, the Hot spot needs to be at the end"): each open IP of a Vessel Device
   with a pipe or hose on it, or a pipe fitting joined to it, has a small **🎨 hotspot** where the pipe begins: on the IP, at the
@@ -2213,7 +2213,9 @@ button (Next, Save, OK). A click, the arrow keys and Alt+Down still open or chan
 (public/ddlbgrow.js). **Enter passes a part that was not ticked** (OakBarn Brewery, 2026-12-06, typos fixed: "If the check boxes were
 not clicked, do not Enter on all DDLBs", his Vessel 1 box picture): on a vessel's box (6. Sight Gauge, 7. Volume Pressure Sensor, 8 and
 9. Float/Level, 10B. Heater 2, 11. Sparge Return, 12. Steam Slayer, 13. HERMS Coil, 14. Additional IP) a drop down still on None goes
-by; one with a place picked stops Enter. The Tab key and a click still reach every one. Help 155.
+by; one with a place picked stops Enter. The Tab key and a click still reach every one. Help 155. **A typed box in the Setup Interview** (a Label, a Voice
+Command, a number) does the same: Enter goes to the next field, from the last one to Next ▶ (OakBarn Brewery, 2026-12-06, his Pump 1
+picture, typos fixed: "Enter does nothing in the Label field, just stays in fields"); a blank Label still keeps the cursor (Rule 18.28).
 
 2.80 **A place on a vessel is picked only from the Vessel Layout's places** (OakBarn Brewery, 2026-12-05, typos fixed: "Any DDLB using a
 Choice of WHERE an IP is Placed must only use the Ones available in the Vessel Layout. Front and Back become Part of the Choice list
@@ -2250,6 +2252,15 @@ only (OakBarn Brewery, 2026-12-06, his Sparge Return picture, typos fixed: "If O
 is checked, 11A. Sparge Return (relabel as 1 line), 11B."): the box opens on the first of these; 11A's label is "11A. Sparge Return"
 (Build a Vessel's 9a too), its shutoff in its Hover Help. Fermentors get a mandatory Label too (OakBarn Brewery, 2026-12-06: "Fermentors get
 mandatory labels"), at the top of each fermentor's first page. Its Devices on the Interface list start their Label as the fermentor's Label + their name (Brew Built Peltier; his Peltier picture: "Label was added when Built"). The Temperature is asked until a Default Temperature is saved.
+
+2.82 **A part not ticked has nothing to pick** (OakBarn Brewery, 2026-12-07, his 4.4 / 4.5 picture, typos fixed: "If the Checkboxes are
+unchecked, the choices are not available in a DDLB. All in all dialogs of the Interview"). In the Setup Interview, a drop down that
+belongs to a Tick Box on the vessel's parts page shows **⛔ None**, locked, while that Tick Box is not ticked: Drain → 3. Outlet,
+Tangential Inlet → 5. Tangential Inlet, Sight Glass → 6. Sight Gauge, Sparge Arm → 11. Sparge Return, Steam Slayer → 12. Steam
+Slayer, Additional Heating Element → 10B. Heater 2, End Cap or Open Fitting → 14. Additional IP. A Temperature Probe not ticked
+hides 4. Temperature and its rows (Rule 2.81). To add the part, tick it on the parts page. An answer kept on the box for a part
+not ticked is not used, so the vessel is never built with it. Enter passes a locked box (Rule 2.79); the Manual Valves page already
+shows ⛔ for a place the vessel does not have. Help 248.
 
 ## 3. Names and file names
 
@@ -2927,7 +2938,7 @@ unless you are back off a Fitting"):* in Edit layout, pressing on a fitting (a S
 than a coupling, or one of their IPs) grabs the fitting, even where a coupling or a let-go pipe end lies on top of it. A coupling or
 let-go end is grabbed only off a fitting; on a pump, valve or vessel IP it still wins (Rule 5.37). Also in the Zoom box. (Help 153)
 *Dot colors (OakBarn Brewery, 2026-11-23: "Change the color of Connected ips to green and unconnected to red"):* an IP dot joined
-to a pipe or hose is **green**; an open one (nothing joined) stays **red**. Device, valve and Widget IPs alike. (Help 13)
+to a pipe or hose shows **no dot** (OakBarn Brewery, 2026-12-07: "Actually remove all Green IPs. They really serve no purpose"; it was green from 2026-11-23); an open one (nothing joined) stays **red**. Picked, a joined IP shows its circle and name. Device, valve and Widget IPs alike. (Help 13)
 
 5.21 **Pipe and Hose Widgets and Flow Colors** (Fritz, 2026-11-03, thread "Add flow colors to pipe and hose Widgets", Help 116):
 - A Pipe or Hose is a Widget, but it is **not in the Widget List**. The only way to make one is **Draw pipe** or **Draw hose** on the
@@ -8277,6 +8288,20 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    (the green circle).
 
 ## Change log
+- 2026-12-07: Rule 18.19 (OakBarn Brewery sent his Pilot Light and Burner pictures: "These need to be aligned and overlay on the Burner"): new Skynet pictures 294 (Pilot Light not lit) and 295 (Pilot Light lit), his pictures pixel for pixel; the Igniter of a Gas Burner with a Gas Solenoid or Motorized Gas Ball Valve uses them, and Build lays it on the burner's front center jet (no Label, no ON / OFF text). Next free Skynet picture 298.
+- 2026-12-07: Rule 18.19 (OakBarn Brewery: "flat plate igniter own device already", "You could make the flat plate glow red", Electronic Ignition "Flashing Lightning Bolt when firing", picked "First 10 s after gas turns on"): new Skynet pictures 296 (Flat Plate cold) and 297 (Flat Plate hot), his pictures pixel for pixel; the Flat Plate stays its own Igniter Device, laid on the Gas Burner's front center jet like the Pilot Light, and glows red while on. Pictures 288/289 redone with his Electronic Ignition jet; for the first 10 seconds after the gas turns on the burner shows no flame and a lightning bolt flashes on that jet, then the lit burner. Next free Skynet picture 298.
+- 2026-12-07: Rules 5.37, 2.41 notes (OakBarn Brewery, Manifold 1 markup): 1-2 a pipe or hose is kept as soon as it is drawn, no Properties pop-up ("Save should be implicit for a Pipe or Hose"); it stays picked so the Delete key takes it away. 3 in Edit layout a valve's open sign (Manual Valve green ring, Valve Tee ring or bolt) is not drawn ("it does not need to show when on the build Tab"). 4 a vessel opening's name (Outlet, Sight Gauge Top, Steam Slayer, Sparge Return ...) shows on hover only ("Clutter and No Purpose. Remove"); names Skynet showed before are switched off once when Edit layout opens (quietLabel). 5 a Skynet Fitting turned on its side (the Sight Glass) has its dashed outline round its turned picture.
+- 2026-12-07: Rule 5.37 note (OakBarn Brewery: "Add the Manifold Zoom to the Help and Z to the Short Cut Keys to Zoom when on the Build Tab"): the Zoom box is called the Manifold Zoom in Help 153, 82, 113 and the Glossary (EN + FR); Z listed in Help 113 and docs/Skynet_Key_Combinations.
+- 2026-12-07: Rule 2.41 note (OakBarn Brewery's picture, arrows from the corner ⚙ to his hammer and square tools picture): every Properties hotspot shows his tools picture (public/icons/Properties_Tools.png, cut from his picture as given) in place of the ⚙; the 🎨 Flow Color hotspot stays. Help 154, 150 EN/FR.
+- 2026-12-07: Rule 5.20 changed (OakBarn Brewery: "Remove Green IPs from Sight Glass. They serve no Purpose when attached Directly to a vessel"; then "Actually remove all Green IPs. They really serve no purpose"): a joined IP shows no dot in Edit layout (was green); open IPs stay red. Also "clutter labels on Tangential and Outlet": every vessel opening name is hover only (quietPortLabels, all vessel ports). Help 13, 166 EN/FR.
+- 2026-12-07: Rule 2.41 changed (OakBarn Brewery's picture: "Always Show Vessel Labels on Build Tab. Display as Black Background with White Text. Double Click for Vessel Properties", Properties icon {Moved}): in Edit layout a vessel's Label always shows, white (#fafafa) on black; the vessel's tools hotspot sits just right of it; a double-click on the Label opens the vessel's Properties. Help 154 EN/FR.
+- 2026-12-07: Rules 18.15, 5.37 notes (OakBarn Brewery, Manual Valve Widget picture: "All the generic type Widgets Label automatically get the name when Built"; "When Built, the Label will be the Name when it is left blank or implicitly saved like a Pipe or Hose. This does not apply to the Mandatory Labels in an interview"; "a Combo Widget like this with a Valve and an Elbow only need One IP Released and that at the end of the elbow ... the Outlet End of the IP is the One Needing Release"): a blank Label is set to the Name when built, at Save layout and when Edit layout opens (labelFromName; IP points and couplings excluded); a piece of a combo on a vessel (pieces joined straight on each other) has 🔓 Unlock Outlet in its Properties: only the outlet end's pipe lets go (comboOf). Help 153, 87 EN/FR.
+- 2026-12-07: Rule 5.19 note (OakBarn Brewery's picture: "Start of Pipe sets level"; "Pipe Joins and pipe goes to start level"; "Only works on 40 degrees or less angle between level and the red dashed line"): a straight pipe ended on the open end of an up and down pipe at 40 degrees or less from level is drawn level at its start's height; that pipe's open end slides along its own line to meet it and they join (an elbow, Rule 5.25) (levelJoin). Help 24 EN/FR.
+- 2026-12-07: Rule 18.19 (OakBarn Brewery, his Igniter picture: "Should be active"): the Igniter's Add box Graphic shows its Igniter picture (it showed only OFF) and its ⬢ opens its two Pictures. His new burner pictures (with and without flame) to come.
+- 2026-12-07: Rule 18.20 (OakBarn Brewery, his Heater and Igniter pictures: "If only one Interface, the Do Not Enter as there is nothing to change to ... treat all the Interface Dialogs like the Heater"): in every Device dialog, one Interface to pick shows ⛔ and Available Ports has the focus; more than one, the first is picked and 2. Interface has the focus, then Available Ports (a must before Save). A little more room under the top line of every dialog. Help 248.
+- 2026-12-07: Rule 2.81 (OakBarn Brewery, his 6.13 picture: "Change the Order so Temperature before Heating or Cooling of same vessel"): on Match each Device to a Port, each vessel's and fermentor's Temperature Probe (and a Chamber's own gauge) comes before its heating or cooling. Help 248.
+- 2026-12-07: Rule 2.79 (OakBarn Brewery, his Pump 1 picture: "Enter does nothing in the Label field"): Enter in any typed box of the Setup Interview goes to the next field, the last one to Next ▶. Help 248.
+- 2026-12-07: Added Rule 2.82 (OakBarn Brewery, his 4.4 / 4.5 picture: "If the Checkboxes are unchecked, the choices are not available in a DDLB"): a vessel box drop down whose part is not ticked shows ⛔ None, locked; no Drain ticked = no Outlet. Help 248.
 - 2026-12-06: Rule 19.13 item 3 and Rule 2.81 (OakBarn Brewery: "For Temperatures need to add External Temperature and treat like a Dial Gauge, Check it and acknowledgement ..."): Temperature choice External everywhere (no Device, no Port, one Acknowledge pop-up); an Analog Gauge no longer asks a Port either; a fermentor's Temperature is a choice on its cooled page (a Peltier on External Control starts External). Help 155, 166, 248.
 - 2026-12-06: Rule 4.1 exception (OakBarn Brewery: "And fermentors go to a Fermentor Tab"; "This is Hot side only"): the Setup Interview's Save and Build puts a fermentor's Devices and controls straight on the Fermentor Tab, one row per fermentor; the Build Tab keeps the Hot Side only. Help 248.
 - 2026-12-06: Rule 2.75 (OakBarn Brewery, his Build Tab picture): Save and Build puts a fermentor's Devices and controls to the right of the vessels on the Build Tab, one row per fermentor; they were stacked on Vessel 1. Replaced the same day by the Rule 4.1 exception: they go on the Fermentor Tab.

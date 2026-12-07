@@ -113,7 +113,8 @@ test('the Igniter: its type, its picture group and pictures; the Gas Burner unde
     assert.ok(fs.existsSync(new URL('../media/Images/Skynet/Other_Equipment/' + n, import.meta.url)), n + ' is there');
   }
   assert.ok(app.includes("const IGNITER_TYPES = POT_IGNITER.filter(([k]) => k !== 'none');"), 'the vessel\'s 10B. Igniter words');
-  assert.ok(app.includes("[e.imageOff, e.imageOn] = IGNITER_PIC[e.igniter]; }"), 'an Igniter of the interview gets its type and the drawing of that type');
+  assert.ok(app.includes("[e.imageOff, e.imageOn] = GAS_BURNER_PICS[a?.devicePorts?.[`${x.t}_burner`]?.gasValve] ? IGNITER_PIC[e.igniter] : IGNITER_BURNER[e.igniter].pics; }"), 'an Igniter of the interview gets its type and the drawing of that type; on the Gas Burner picture its Pilot Light (2026-12-06)');
+  assert.ok(/else if \(x\.k === 'igniter' && u\.burnerAt && igniterOnBurner\(e\)\)/.test(app), 'the Igniter lies on the burner picture');
   assert.ok(app.includes("digitalOut: it => [...(it.igniter ? [['igniter', 'Igniter Type', 'sel', IGNITER_TYPES,"), 'Igniter Type on its Properties');
   assert.ok(app.includes("...(e.igniter ? [['igniter', 'Igniter Type', 'sel', IGNITER_TYPES,"), 'and on its Add box');
   assert.ok(app.includes("g === IGNITER_GROUP ? IGNITER_PICS.has(p)") && app.includes("if (ign) groups.unshift([IGNITER_GROUP, 'Igniter']);") && app.includes('let g = ign ? IGNITER_GROUP'), 'the Igniter group, picked to start');

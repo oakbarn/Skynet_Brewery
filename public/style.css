@@ -321,8 +321,9 @@ table.grid.empty tbody::after { content: "None yet"; display: block; padding: 6p
 #ws.editing .gfx.ip:not(.fit):not(.has-img):not(:hover):not(.sel) { border-color: transparent; background: none; box-shadow: none; pointer-events: none; }
 #ws.editing .gfx.ip:not(.fit):not(.has-img):not(:hover):not(.sel) > span { visibility: hidden; }
 #ws.editing .gfx.ip:not(.fit):not(.has-img)::before { content: ''; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; background: #e01b12; border: 2px solid #fafafa; box-shadow: 0 0 0 1px #000; pointer-events: auto; }
-/* joined IPs are green dots, open ones stay red (OakBarn Brewery, 2026-11-23: "Change the color of Connected ips to green and unconnected to red") */
-#ws.editing .gfx.ip.joined:not(.fit):not(.has-img)::before { background: #1e9e3a; }
+/* joined IPs show no dot, open ones stay red (OakBarn Brewery, 2026-12-07: "Actually remove all Green IPs. They really serve no purpose";
+   it was a green dot, 2026-11-23). Picked, it still shows its full circle and name */
+#ws.editing .gfx.ip.joined:not(.fit):not(.has-img):not(.sel)::before { display: none; }
 /* an open pipe end (a coupling on one pipe end) is a red IP dot like any open IP (OakBarn Brewery, 2026-11-24: "these should all be the red dot") */
 #ws.editing .gfx.ip.fit.lonely { outline: none; box-shadow: none; border-color: transparent; background: none; }
 #ws.editing .gfx.ip.fit.lonely > svg { display: none; }
@@ -522,7 +523,10 @@ body.importBuild #views button:disabled, body.importBuild #procTab:disabled { op
 /* the Properties hotspot (Rule 5.38): one click opens the Vessel Device's, or its built in Heating Element's, Properties */
 #ws .propsHot { position: absolute; width: 18px; height: 18px; font-size: 13px; line-height: 18px; text-align: center; border-radius: 50%; background: rgba(255,255,255,.9); color: #333; box-shadow: 0 0 0 1px rgba(0,0,0,.35); cursor: pointer; pointer-events: auto; z-index: 6; user-select: none; }
 #ws .propsHot:hover { background: #ffd54a; }
+#ws .propsHot > img { display: block; width: 14px; height: 14px; margin: 2px; pointer-events: none; }      /* the hammer and square tools picture (OakBarn Brewery, 2026-12-07) */
 #ws .gfx.vessel .vdHot { right: 2px; top: 2px; }
+#ws.editing .vlabel.vlabelEdit { pointer-events: auto; }      /* a double-click on it opens the vessel's Properties */
+#ws .gfx.vessel .vdHot.inLabel { position: relative; right: auto; top: auto; display: inline-block; vertical-align: middle; margin-left: 6px; }      /* just right of the vessel's Label (OakBarn Brewery, 2026-12-07) */
 #ws .propsHot.flowHot { z-index: 7; font-size: 11px; box-shadow: 0 0 0 2px var(--fc, transparent), 0 0 0 3px rgba(0,0,0,.4); }
 #ws .propsHot.flowHot:not(.set) { box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
 #ws .gfx.vessel .vwPart.vwOff { opacity: .3; outline: 1px dashed rgba(255,255,255,.7); }
@@ -2367,3 +2371,26 @@ select.ddlbGrown { box-shadow: 0 2px 10px rgba(0, 0, 0, .45); }
 #ws .buildAreas { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 0; }
 #ws .buildAreas .buildArea { position: absolute; border: 2px dashed rgba(201, 206, 211, .35); border-radius: 6px; box-sizing: border-box; }
 #ws .buildAreas .buildArea span { position: absolute; right: 10px; bottom: 6px; font-size: 18px; font-weight: bold; color: rgba(201, 206, 211, .45); }
+/* the Interface dialog: a little more room under the top line and under Board Settings, so the lines do not run together
+   (OakBarn Brewery, 2026-12-06, his Add Interface picture: "Spacing a little more room so lines do not run together") */
+/* every dialog of its kind: the same room under the top line (2026-12-06, his Heater picture too: "a little spacing so lines not together") */
+dialog#dlg #dlgBody { padding-top: .75em; }
+dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { position: static; padding: 0 0 .35em; margin: 1em 0 .75em; }
+/* an Electronic Ignition burner: the lightning bolt flashing on its front center jet for its first 10 seconds on (OakBarn Brewery, 2026-12-06) */
+.el > .igniteBolt { position: absolute; left: 47.5%; top: 50%; width: 6%; height: 10%; pointer-events: none; animation: igniteFlash .25s steps(2, jump-none) infinite; z-index: 3; }
+.el > .igniteBolt svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 3px #ffe14d); }
+@keyframes igniteFlash { 0% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .el > .igniteBolt { animation: none; } }
+
+/* a Flat Plate igniter glows red while it is hot (on the burner, Skynet pictures 296/297) */
+.el.plateGlow { filter: drop-shadow(0 0 2px #ff3b1f) drop-shadow(0 0 5px #ff5a1f) drop-shadow(0 0 9px rgba(255, 90, 31, .7)); animation: plateGlow 1.6s ease-in-out infinite alternate; }
+@keyframes plateGlow { from { filter: drop-shadow(0 0 2px #ff3b1f) drop-shadow(0 0 4px #ff5a1f); } to { filter: drop-shadow(0 0 3px #ff3b1f) drop-shadow(0 0 7px #ff5a1f) drop-shadow(0 0 12px rgba(255, 90, 31, .8)); } }
+@media (prefers-reduced-motion: reduce) { .el.plateGlow { animation: none; } }
+
+/* Edit layout (OakBarn Brewery, 2026-12-07, Manifold 1, item 3: "get rid of the Green Circle (Valve Open) ... it does not need to show when
+   on the build Tab"): a valve's open sign (the Manual Valve green ring, a Valve Tee's ring or bolt) shows only on Brew Day */
+#ws.editing .mvOver, #ws.editing .mfOver { display: none; }
+/* a Skynet Fitting turned on its side (a Sight Glass standing up, rotated 90 or 270): the dashed Edit layout outline is drawn round its
+   turned picture, not round its unturned box (Manifold 1, item 5) */
+#ws.editing .gfx.unitSide { outline: none; box-shadow: none; pointer-events: none; }
+#ws.editing .gfx.unitSide > .bfImg { outline: 2px dashed #fafafa; box-shadow: 0 0 0 2px #000; pointer-events: auto; }

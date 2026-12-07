@@ -51,9 +51,14 @@ export function nextField(sel) {
   const main = [...box.querySelectorAll('.setupProceed button.primary, button.primary, button[value="ok"]')].filter(usable)[0];
   return all[i + 1] || main || null;
 }
+// a typed box of the Setup Interview (a Label, a Voice Command, a number) moves on the same way (OakBarn Brewery, 2026-12-06, his Pump 1
+// picture: "Enter does nothing in the Label field, just stays in fields"); a box with its own Enter keeps it
+const TYPED = new Set(['text', 'number', 'search', 'email', 'url', 'tel', 'password', '']);
+const typedInInterview = t => t?.tagName === 'INPUT' && TYPED.has(t.type) && !t.dataset.mouseOnly && !!t.closest?.('.setupDlg');
 export function ddlbEnter(ev) {
   const t = ev.target;
-  if (ev.key !== 'Enter' || ev.defaultPrevented || t?.tagName !== 'SELECT' || t.multiple || t.size > 1) return;
+  if (ev.key !== 'Enter' || ev.defaultPrevented) return;
+  if (!typedInInterview(t) && (t?.tagName !== 'SELECT' || t.multiple || t.size > 1)) return;
   if (ev.shiftKey || ev.altKey || ev.ctrlKey || ev.metaKey || ev.isComposing) return;
   ev.preventDefault();
   nextField(t)?.focus();

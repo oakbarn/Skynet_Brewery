@@ -9,7 +9,7 @@ const fn = app.slice(app.indexOf('function propsHotspot('), app.indexOf('functio
 assert.match(fn, /onpointerdown: stop/, 'a click on a hotspot never starts a drag');
 assert.match(fn, /onclick: ev => \{ ev\.stopPropagation\(\); ev\.preventDefault\(\); open\(\); \}/, 'one click opens it');
 assert.match(app, /const VP_WHAT = \{ element: 'Heating Element', probe: 'Temperature Probe'/, 'each part kind is named in its hover help');
-assert.match(app, /if \(editing && isVDev\(g\)\) n\.append\(propsHotspot\('vdHot'[^\n]*editItem\('gfx', g\.id\)/, 'the Vessel Device hotspot opens the vessel');
+assert.match(app, /if \(editing && isVDev\(g\)\) \{ const hot = propsHotspot\('vdHot'[^\n]*editItem\('gfx', g\.id\)[^\n]*lbEl\.append\(hot\)/, 'the Vessel Device hotspot opens the vessel');
 const parts = app.slice(app.indexOf('function vpParts('), app.indexOf('// ---- Valve Tees and Supply Manifolds'));
 assert.match(parts, /if \(editing\) out\.push\(propsHotspot\('vpHot vpHot-' \+ e\.vpKind[^\n]*editItem\('el', e\.name\)/, 'every built in part has its own hotspot');
 assert.match(css, /#ws \.propsHot \{[^}]*pointer-events: auto/, 'hotspots can be clicked');

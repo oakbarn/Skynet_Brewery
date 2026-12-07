@@ -530,6 +530,8 @@ export function processTakenBy(a, v) {
     for (const f of ['process', 'processMash', 'processHlt']) if (bx[f] && processNamesOf(w, a, k).includes(bx[f]) && !by.has(bx[f])) by.set(bx[f], u); }
   return by;
 }
+// each Tick Box of the parts page and the box's drop down it opens (Rule 2.82); End Cap and Open Fitting open 14. Additional IP
+export const TICK_FIELDS = [['skirt', 'outlet'], ['tangential', 'tangential'], ['sight', 'sight'], ['sparge', 'sparge'], ['steamSlayer', 'steam'], ['element2', '_h2']];
 export function interviewPot(a, v, box = true, taken = null) {
   const units = a?.units === 'Metric' ? 'Metric' : 'US', size = a?.[v + 'Size'] || {}, p = { ...partsClean(a?.[v + 'Parts']) }, heat = a?.[v + 'Heat'], use = a?.[v + 'Use'];
   const typed = +size.diameter > 0 && +size.vheight > 0, sz = typed ? sizeIn(size, units) : POT_SAMPLE_SIZE[units];
@@ -551,6 +553,12 @@ export function interviewPot(a, v, box = true, taken = null) {
   // it still set the valves
   if (w.tempKind === 'electronic' && !w.probeType && a?.defProbeType) w.probeType = a.defProbeType;      // Default settings' Probe Type (2026-12-02)
   const bx = box ? vesselBoxClean(a?.[v + 'Box']) : null; if (bx) Object.assign(w, bx);
+  // a part not ticked on its parts page: its drop down on the box is None and locked (OakBarn Brewery, 2026-12-07, his 4.4 / 4.5 picture,
+  // typos fixed: "If the Checkboxes are unchecked, the choices are not available in a DDLB. All in all dialogs of the Interview")
+  if (!simple) { w._noPart = {};
+    for (const [k, f] of TICK_FIELDS) if (!p[k]) { w._noPart[f] = k; w[f] = 'none'; }
+    if (!p.element2 && w._noPart._h2) w.heater2 = 'none';
+    if (!p.endcap && !p.openfit) { w._noPart.xp0 = 'endcap'; delete w.extras; delete w.extraCaps; delete w.extraNames; } }
   // 11C. Sparge Probe: on the Default Probe Type, Vessel 1's, until picked (OakBarn Brewery, 2026-12-06: "Default this to the same default as
   // Vessel 1 Temperature Probe Default")
   if (!w.spargeProbeType && (a?.defProbeType || w.probeType)) w.spargeProbeType = a?.defProbeType || w.probeType;
@@ -1142,7 +1150,7 @@ export const PORT_DEVS = { pump: ['pump', 'Pump'], element: ['element', 'Heating
 export const PORT_TARGETS = ['vessel', ...VESSEL_NUMS.map(n => `v${n}`), ...PUMP_NUMS.map(n => `p${n}`), ...Array.from({ length: FERMENTORS_MAX }, (_, i) => `f${i + 1}`)];
 export const targetWords = t => t === 'vessel' ? 'Your vessel' : t[0] === 'f' ? `Fermentor ${t.slice(1)}` : t[0] === 'p' ? `Pump ${t.slice(1)}` : `Vessel ${t.slice(1)}`;
 // the Devices of one vessel or fermentor that need a Port, in order: [key, kind, words]
-export function portNeeds(a, t) {
+function portNeedsAny(a, t) {
   const out = [], put = k => { if (!out.some(([x]) => x === k)) out.push([k, ...PORT_DEVS[k]]); };
   // a pump of the Manifold Interview: the pump itself (its Add Pump box, as on the Build Tab)
   // (No Automation: no Ports, so no pumps on the list)
@@ -1185,6 +1193,10 @@ export function portNeeds(a, t) {
     /* a Steam Slayer has no valve of its own on its IP (2026-12-06: only the Steam Slayer, or its Reducer and the Steam Slayer) */ } catch { }
   return out;
 }
+// a vessel's or fermentor's Temperature first, then its heating or cooling (OakBarn Brewery, 2026-12-06, his 6.13 picture: "Change the
+// Order so Temperature before Heating or Cooling of same vessel")
+const TEMP_FIRST = ['probe', 'chamberProbe'];
+export const portNeeds = (a, t) => { const l = portNeedsAny(a, t); return [...TEMP_FIRST.flatMap(x => l.filter(([k]) => k === x)), ...l.filter(([k]) => !TEMP_FIRST.includes(k))]; };
 // every Device on the list: { id (v1_element ...), t, k, kind, words, owner }
 export const deviceList = a => PORT_TARGETS.flatMap(t => portNeeds(a, t).map(([k, kind, words]) => ({ id: `${t}_${k}`, t, k, kind, words, owner: targetWords(t) })));
 // the answer: { id: the Device as the Add Device dialog saved it (its Name, Interface, Port or 1-Wire Index, Tab ...) }; only Devices

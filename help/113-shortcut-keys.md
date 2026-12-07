@@ -10,6 +10,7 @@ Entry Dialogs (the red ⬆ Up Arrow, Rule 18.1), the Process editor and Schema.j
 | **Shift + Enter** | **Shift + Enter** | Types `\n`, the new line code. The text goes onto a new line where it is shown. |
 | **Ctrl + B** | **⌘ + B** | Bold. With words picked, puts `\b` before and after them. With nothing picked, types `\b\b` with the cursor in between, so you type the bold words there. |
 | **Ctrl + Shift + D** | **⌘ + Shift + D** | Types **°F** or **°C**, whichever **Temperatures** is set to on the ☰ Menu > **Default** tab. |
+| **Z** | **Z** | **Manifold Zoom.** In Edit layout, on the 🔨 Build Tab or any Tab: point at a pipe, valve or fitting and press **Z**. The Zoom box shows the whole manifold joined to it 2.5 times bigger. **Z** or **Esc** closes it. Not while typing in a box. See [Zoom in on a join](153-move-alone-swap-put-back). |
 
 `\n` and `\b` are Rich Text Embedded Codes: see [Text boxes](49-text-boxes) and [Rich Text Embedded Code](90-rich-text-embedded-code).
 Everything these keys type can be taken back with Undo, like any other typing.

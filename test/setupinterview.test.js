@@ -166,7 +166,8 @@ assert.ok(answerError(SETUP_QUESTIONS.find(q => q.id === 'elevation'), 'high'));
 { const hq = SETUP_QUESTIONS.find(q => q.id === 'v1Heat'), bq = SETUP_QUESTIONS.find(q => q.kind === 'vesselbox' && q.vessel === 'v1');
   assert.match(answerError(hq, 'element', { v1Label: '  ' }), /Type a Label for this vessel first/);
   assert.equal(answerError(hq, 'element', { v1Label: 'Big Mac' }), null);
-  if (bq) { assert.match(answerError(bq, '', { v1Label: '' }), /Type a Label/); assert.match(answerError(bq, '', { v1Label: 'Big Mac' }), /^3A\. Drain Valve is mandatory/);
+  if (bq) { assert.match(answerError(bq, '', { v1Label: '' }), /Type a Label/); assert.match(answerError(bq, '', { v1Label: 'Big Mac', v1Parts: { skirt: 'flc' } }), /^3A\. Drain Valve is mandatory/);
+    assert.equal(answerError(bq, '', { v1Label: 'Big Mac', v1Parts: {} }), null);      // no Drain ticked: no Outlet, no Drain Valve (Rule 2.82)
     // the box's musts in focus order (OakBarn Brewery, 2026-12-06): 3A. Drain Valve, 5A. Tangential Valve, 4A. Probe Type; Open IP is a pick
     const p3 = { skirt: 'flc', probe: 'fmlc', tangential: 'fll' };
     assert.match(answerError(bq, '', { v1Label: 'B', v1Parts: p3 }), /^3A\. Drain Valve is mandatory/);
@@ -198,11 +199,11 @@ assert.ok(answerError(SETUP_QUESTIONS.find(q => q.id === 'elevation'), 'high'));
     { const c2 = { fermentorCount: '2', f1Type: 'conical', f1Cool: 'chamber', f1Label: 'Fermzilla', f2Type: 'conical', f2Cool: 'chamber', f2Temp: 'electronic', f2Label: 'Big Bertha' }, k = (x, t) => m.portNeeds(x, t).map(([q]) => q);
       assert.deepEqual(m.CHAMBER_METHODS.map(([, w]) => w), ['Hysteresis', 'Dead Band (2 Ports)']);
       assert.deepEqual(m.chamberProbeChoices(c2, 1).map(([, w]) => w), ['Separate Chamber Gauge', 'Fermentor 1: Fermzilla Temperature', 'Fermentor 2: Big Bertha Temperature']);
-      assert.deepEqual(k(c2, 'f1'), ['chamber', 'chamberProbe', 'probe'], 'Hysteresis, its own gauge, and the fermentor its own probe');
-      assert.deepEqual(k({ ...c2, f1Temp: 'analog' }, 'f1'), ['chamber', 'chamberProbe'], 'the fermentor may have a gauge Skynet cannot read');
-      assert.deepEqual(k({ ...c2, f1ChMethod: 'deadband', f1ChTemp: 'f1' }, 'f1'), ['chamber', 'chamberHeat', 'probe'], 'Dead Band: 2 Ports; on its fermentor\'s probe');
+      assert.deepEqual(k(c2, 'f1'), ['probe', 'chamberProbe', 'chamber'], 'Hysteresis, its own gauge, and the fermentor its own probe');
+      assert.deepEqual(k({ ...c2, f1Temp: 'analog' }, 'f1'), ['chamberProbe', 'chamber'], 'the fermentor may have a gauge Skynet cannot read');
+      assert.deepEqual(k({ ...c2, f1ChMethod: 'deadband', f1ChTemp: 'f1' }, 'f1'), ['probe', 'chamber', 'chamberHeat'], 'Dead Band: 2 Ports; on its fermentor\'s probe');
       assert.ok(m.fermTempLocked({ ...c2, f1ChTemp: 'f1' }, 1) && !m.fermTempLocked(c2, 1));
-      assert.deepEqual(k({ ...c2, f1ChTemp: 'f2' }, 'f1'), ['chamber', 'probe'], 'on another chamber fermentor\'s probe');
+      assert.deepEqual(k({ ...c2, f1ChTemp: 'f2' }, 'f1'), ['probe', 'chamber'], 'on another chamber fermentor\'s probe');
       assert.equal(m.chamberProbeOf({ ...c2, f1ChTemp: 'f2', f2Temp: 'analog' }, 1), 'own', 'a probe Skynet cannot read is not offered');
       const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
       assert.match(app, /probe = src === CHAMBER_OWN \? devs\[`\$\{t\}_chamberProbe`\] : devs\[`\$\{src\}_probe`\]/, 'its Fermentor Control runs on the Chamber Temperature'); }
@@ -446,7 +447,8 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   assert.equal(m.interviewPot({ v1Heat: 'gasburner', v1Parts: { skirt: 'drain' } }, 'v1').outlet, 'drain', 'through the bottom, no skirt');
   assert.equal(m.PART_SPOT.skirt, 'flc', 'Center Low is the default');
   assert.equal(m.interviewPot({ v1Heat: 'gasburner', v1Parts: { skirt: 'bottom' } }, 'v1').outlet, 'bottom', 'on its skirt');
-  assert.equal(m.interviewPot({ v1Heat: 'gasburner', v1Parts: { skirt: 'fllc' } }, 'v1').outlet, 'low', 'low on the side');
+  assert.equal(m.interviewPot({ v1Heat: 'gasburner', v1Parts: { skirt: 'flc' } }, 'v1').outlet, 'low', 'low on the side');
+  assert.equal(m.interviewPot({ v1Heat: 'gasburner', v1Parts: {} }, 'v1').outlet, 'none', 'no Drain ticked: no Outlet (Rule 2.82)');
   // his Vessel Layout picture: the same 10 places on the Front and the Back; "Sight Glass left or Right only"
   // Left and Right as you face the vessel (2026-11-27: "Left as you face it"): every Left place on the left of the picture
   assert.deepEqual(m.LAYOUT_PLACES.map(([, w]) => w), ['High Left', 'High Right', 'Middle Left', 'Middle Right', 'Mid Low Left', 'Mid Low Center', 'Mid Low Right', 'Low Left', 'Low Center', 'Low Right']);
@@ -595,7 +597,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
     assert.ok(JSON.stringify(m.PLAN_VALVES_PAGE).includes('“Done” or “Manual Valve Set”') && !JSON.stringify(m.PLAN_VALVES_PAGE).includes('Manual Valve Opened'), 'the voice commands as they are now (2026-12-03)');
     // the Manual Valve on each Outlet and Tangential Inlet of the vessels built earlier: 4 manual valves + None, a QD Check Box, Skip
     assert.deepEqual(m.MANUAL_VALVES.map(([k]) => k), ['bfly', 'bflyElbow', 'elbowBfly', 'mball', 'mballElbow', 'elbowMball', 'none']);
-    const va = { ...startAnswers(ctx()), automation: 'newiot', planKind: 'novice', vesselCount: '2', v1Heat: 'gasburner', v1Use: 'bk', v1Parts: { tangential: 'fll' }, v2Heat: 'gasburner', v2Use: 'hlt', v2Parts: {} };
+    const va = { ...startAnswers(ctx()), automation: 'newiot', planKind: 'novice', vesselCount: '2', v1Heat: 'gasburner', v1Use: 'bk', v1Parts: { skirt: 'flc', tangential: 'fll' }, v2Heat: 'gasburner', v2Use: 'hlt', v2Parts: { skirt: 'flc' } };
     const vids = shownQuestions(va, ctx()).map(q => q.id);
     assert.deepEqual(vids.slice(vids.indexOf('planValves') + 1, vids.indexOf('brainKind')), ['v1Valves', 'v2Valves'], 'one page a vessel (2026-12-03)');
     assert.ok(!shownQuestions({ ...va, automation: 'wired' }, ctx()).some(q => /^v\dValves$/.test(q.id)), 'only on the Plan');
@@ -655,7 +657,7 @@ console.log('setup interview: Bottom Heater and element place ok');
   for (const k of m.AIO_HEATS) assert.equal(m.brewerLevelOf({ vesselCount: '1', vesselHeat: k }), '4', 'an All in One is Level 4');
   assert.equal(m.brewerLevelOf({ vesselCount: '1', vesselHeat: 'gasstove' }), '1');
   const a = { ...startAnswers(ctx()), vesselCount: '1', vesselParts: {} };
-  assert.deepEqual(m.portNeeds({ ...a, vesselHeat: 'aiocontrol' }, 'vessel').map(([k]) => k), ['element', 'probe']);
+  assert.deepEqual(m.portNeeds({ ...a, vesselHeat: 'aiocontrol' }, 'vessel').map(([k]) => k), ['probe', 'element']);
   assert.deepEqual(m.portNeeds({ ...a, vesselHeat: 'aiomanual' }, 'vessel'), []);
   assert.equal(m.interviewPot({ ...a, vesselHeat: 'aiomanual' }, 'vessel').heat, 'element', 'drawn with its element');
   const shown = (h, k) => m.shownQuestions({ ...a, vesselHeat: h, vesselAio: k }, ctx()).map(q => q.id);
@@ -811,16 +813,16 @@ console.log('setup interview: size boxes and Click to proceed ok');
 { const S = await import('../public/setupinterview.js');
   const a = { units: 'US', brewerType: 'allgrain', vesselCount: '2', v1Heat: 'element', v1Parts: { probe: 'fmlc', element: 'bmlr', element2: 'bmll' }, v2Heat: 'gasburner', v2Parts: {},
     fermentorCount: '2', f1Type: 'conical', f1Cool: 'glycolcoil', f2Type: 'conical', f2Cool: 'none', automation: 'wired', interfaceCount: '1', iface1: { name: 'Brew Mega', id: 'BM', board: 'mega', connection: 'serial', port: 'COM3' } };
-  assert.deepEqual(S.deviceList(a).map(x => x.id), ['v1_element', 'v1_element2', 'v1_probe', 'v2_burner', 'v2_igniter', 'f1_glycol', 'f1_probe']);
+  assert.deepEqual(S.deviceList(a).map(x => x.id), ['v1_probe', 'v1_element', 'v1_element2', 'v2_burner', 'v2_igniter', 'f1_probe', 'f1_glycol'], 'Temperature first on each (2026-12-06)');
   assert.equal(S.deviceList(a)[3].owner, 'Vessel 2');
-  assert.deepEqual(S.portNeeds({ ...a, vesselCount: '1', vesselHeat: 'bottom', vesselParts: {} }, 'vessel').map(([k]) => k), ['element', 'probe']);
+  assert.deepEqual(S.portNeeds({ ...a, vesselCount: '1', vesselHeat: 'bottom', vesselParts: {} }, 'vessel').map(([k]) => k), ['probe', 'element']);
   assert.deepEqual(S.portNeeds({ ...a, f1Cool: 'peltier' }, 'f1').map(([k]) => k), [], 'on its own controller: a Manual control Widget, not on the Interface list (2026-12-06)');
-  assert.deepEqual(S.portNeeds({ ...a, f1Cool: 'peltier', f1Skynet: true }, 'f1').map(([k]) => k), ['peltier', 'probe'], 'under Skynet Control: on the list');
+  assert.deepEqual(S.portNeeds({ ...a, f1Cool: 'peltier', f1Skynet: true }, 'f1').map(([k]) => k), ['probe', 'peltier'], 'under Skynet Control: on the list');
   assert.deepEqual(S.portNeeds({ ...a, f1Cool: 'chamber', f1Skynet: false }, 'f1').map(([k]) => k), [], 'a Fermentation Chamber on External Control: not on the list either');
   assert.match(S.PELTIER_DB_POP.lines.join(' '), /never through the Interface board/);
   // a Peltier run by Skynet (External Control not ticked): two Ports, Peltier Cool and Peltier Heat
   { const pa = { ...a, f1Cool: 'peltier', devicePorts: { f1_peltier: { name: 'PC', device: 'Brew Mega', channel: 5, external: false } } };
-    assert.deepEqual(S.portNeeds(pa, 'f1').map(([k, , w]) => `${k}:${w}`), ['peltier:Peltier Cool', 'peltierHeat:Peltier Heat', 'probe:Temperature Probe']);
+    assert.deepEqual(S.portNeeds(pa, 'f1').map(([k, , w]) => `${k}:${w}`), ['probe:Temperature Probe', 'peltier:Peltier Cool', 'peltierHeat:Peltier Heat']);
     assert.deepEqual(S.portNeeds({ ...pa, devicePorts: { f1_peltier: { name: 'PC', external: true } } }, 'f1').map(([k]) => k), [], 'External Control: a Widget, no Device and no probe Port (2026-12-06)');
     assert.deepEqual(S.portNeeds({ ...pa, f1Skynet: false }, 'f1').map(([k]) => k), [], 'Skynet Control? unticked wins over an old saved Port');
     assert.match(S.PELTIER_DB_POP.lines.join(' '), /two Ports: Peltier Cool and Peltier Heat/); assert.match(S.PELTIER_DB_POP.lines.join(' '), /never turns both on together/); }
@@ -901,7 +903,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.equal(S.targetLabel(a, 'v2'), 'HLT');
   assert.equal(S.targetLabel({ vesselUse: 'bk' }, 'vessel'), 'Boil Kettle'); assert.equal(S.targetLabel({}, 'v3'), 'Vessel 3', 'no Label, no Type: Vessel n');
   assert.equal(S.pumpOrderLabel({ p1Box: { label: 'Wort' } }, 'p1'), 'Wort'); assert.equal(S.pumpOrderLabel({ p2Model: 'Pump_Chugger_SS_Center_Inlet', p2Box: { cover: 'Red' } }, 'p2'), 'Red Pump'); assert.equal(S.pumpOrderLabel({}, 'p3'), 'Pump 3');
-  assert.deepEqual(S.devicesLeft({ ...a, vesselCount: '1', vesselHeat: 'element', vesselParts: {} }).map(x => x.id), ['vessel_element', 'vessel_probe']);
+  assert.deepEqual(S.devicesLeft({ ...a, vesselCount: '1', vesselHeat: 'element', vesselParts: {} }).map(x => x.id), ['vessel_probe', 'vessel_element']);
   const q = S.shownQuestions(a, ctx()).find(x => x.id === 'buildAll');
   assert.ok(q && q.step === 'Initial Build' && q.kind === 'buildall', 'the 6. Initial Build page');
   const qs = S.shownQuestions(a, ctx()).map(x => x.id); assert.ok(qs.indexOf('buildAll') > qs.indexOf('devicePorts'), 'after the Devices list');
@@ -1038,16 +1040,25 @@ console.log('setup interview: size boxes and Click to proceed ok');
 // becomes 3.6"; "The 3.1 to 3.4 stay and the new 3.5 is fed by 3.1 to 3.4"; "Tab goes on New Schema and Do Not Enter")
 { const m = await import('../public/setupinterview.js');
   const bx = SETUP_QUESTIONS.find(q => q.id === 'v1Box'); assert.equal(bx.kind, 'vesselbox'); assert.equal(bx.vessel, 'v1');
-  const a = { ...startAnswers(ctx()), units: 'US', vesselCount: '2', v1Heat: 'element', v1Use: 'hlt', v1Parts: { probe: 'fmlc', tangential: 'fll' } };
+  const a = { ...startAnswers(ctx()), units: 'US', vesselCount: '2', v1Heat: 'element', v1Use: 'hlt', v1Parts: { probe: 'fmlc', tangential: 'fll', sight: 'left' } };
   const base = m.interviewPot(a, 'v1');
+  // a part not ticked: its drop down is None and locked, a box answer for it is not used (OakBarn Brewery, 2026-12-07, Rule 2.82)
+  { const n = m.interviewPot({ ...a, v1Parts: { probe: 'fmlc' }, v1Box: { sight: 'left', tangential: 'right', sparge: 'left', steam: 'right' } }, 'v1');
+    for (const k of ['outlet', 'tangential', 'sight', 'sparge', 'steam']) { assert.equal(n[k], 'none', k); assert.ok(n._noPart[k], k + ' locked'); }
+    assert.ok(n._noPart.xp0, 'no End Cap or Open Fitting: 14. Additional IP locked'); assert.ok(!n.extras);
+    assert.ok(!m.interviewPot(a, 'v1')._noPart.tangential, 'ticked: not locked');
+    // every box drop down of a Tick Box is drawn through tk(), which locks it (⛔ None, disabled)
+    const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), iv = src.slice(src.indexOf('function ivVesselFields('), src.indexOf('function potExtrasRead('));
+    for (const [, f] of m.TICK_FIELDS) assert.ok(iv.includes(`tk(['${f}'`), f + ' goes through tk()');
+    assert.ok(iv.includes("tk(['xp0'"), '14. Additional IP too'); }
   assert.equal(base.vtype, 'HLT', 'fed by Used for'); assert.equal(base.heat, 'element', 'fed by How heated'); assert.equal(base.tangential, 'left', 'fed by the parts');
   // only what is changed is kept; the rest still follows the answers before it
-  const d = m.vesselBoxDiff({ ...base, sight: 'left' }, base); assert.deepEqual(d, { sight: 'left' });
+  const d = m.vesselBoxDiff({ ...base, sight: 'right' }, base); assert.deepEqual(d, { sight: 'right' });
   assert.equal(m.vesselBoxDiff({ ...base }, base), null);
-  assert.equal(m.interviewPot({ ...a, v1Box: d }, 'v1').sight, 'left');
+  assert.equal(m.interviewPot({ ...a, v1Box: d }, 'v1').sight, 'right');
   assert.equal(m.interviewPot({ ...a, v1Box: d, v1Use: 'mlt' }, 'v1').vtype, 'Mash Tun', 'a later Used for still feeds it');
   assert.equal(m.vesselBoxClean({ workspace: 'BH', label: 'x', vheight: 5, nope: 1 }), null, 'never its Tab, Label or size');
-  const sv = setupSave({ ...a, v1Box: d }, ctx(), undefined, new Set(['v1Box'])).brewDefaults; assert.deepEqual(sv.v1Box, { sight: 'left' });
+  const sv = setupSave({ ...a, v1Box: d }, ctx(), undefined, new Set(['v1Box'])).brewDefaults; assert.deepEqual(sv.v1Box, { sight: 'right' });
   assert.match(answerWords(bx, d), /1 box changed/);
   assert.ok(m.VESSEL_COPY_KEYS.includes('Box'));
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
@@ -1064,7 +1075,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   console.log('setup interview: vessel box Process ok'); }
 // 14a. IP Label: an Additional IP's own Label (OakBarn Brewery, 2026-11-30)
 { const m = await import('../public/setupinterview.js'), vp = await import('../public/vesselpot.js');
-  const a = { ...startAnswers(ctx()), vesselCount: '2', v1Heat: 'element', v1Use: 'bk', v1Parts: { probe: 'fmlc' } };
+  const a = { ...startAnswers(ctx()), vesselCount: '2', v1Heat: 'element', v1Use: 'bk', v1Parts: { probe: 'fmlc', openfit: 'fmll' } };
   const w = m.interviewPot({ ...a, v1Box: { extras: { fll: 'TC 1.5' }, extraNames: { fll: 'Whirlpool In' } } }, 'v1');
   assert.ok(vp.potSpots(w).some(p => p.part === 'extra' && p.name === 'Whirlpool In'));
   assert.ok(vp.potSpots({ ...w, extraNames: {} }).some(p => p.part === 'extra' && p.name !== 'Whirlpool In'), 'blank: where it is');
@@ -1324,7 +1335,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.ok(m.skyTicksOf(oq).includes('element') && !m.skyTicksOf(oq).includes('noheat'));
   assert.deepEqual(m.skyTicksOf(cq), ['chamber', 'peltier', 'glycolcoil', 'glycoljacket'], 'every cooling but Not Cooled and the Ice Bath');
   const two = x => ({ vesselCount: '2', v1Heat: 'element', ...x }), ks = a => m.portNeeds(a, 'v1').map(([k]) => k);
-  assert.deepEqual(ks(two({})), ['element', 'probe'], 'an element starts ticked: its Port');
+  assert.deepEqual(ks(two({})), ['probe', 'element'], 'an element starts ticked: its Port');
   assert.deepEqual(ks(two({ v1Skynet: false })), ['probe'], 'unticked: no Port for it');
   assert.deepEqual(ks(two({ v1Heat: 'hotplate' })), [], 'a hot plate starts unticked');
   assert.deepEqual(ks(two({ v1Heat: 'hotplate', v1Skynet: true })), ['element'], 'ticked: on a relay or SSR');

@@ -12,6 +12,8 @@ Les **IP** (les points de raccordement ronds sur les pompes, les vannes, les cuv
 2. Double-cliquez (ou touchez) le début, puis double-cliquez (ou touchez) la fin. Un tuyau est un seul morceau droit qui ne va qu'à l'**horizontale, à la verticale ou à 45 degrés** ; il ne tourne qu'à un raccord (un coude, un té ou une croix), que Skynet met là où deux tuyaux se rejoignent. Voir [Angles des tuyaux et bouilloires debout](105-pipe-angles-and-upright-kettles).
 3. Double-cliquez sur le tuyau pour ouvrir ses réglages.
 
+**Le début fixe le niveau.** Finissez un tuyau sur le bout ouvert d'un tuyau vertical, à 40 degrés ou moins du niveau, et le nouveau tuyau est tracé à niveau, à la hauteur de son début. Le bout ouvert du tuyau vertical glisse le long de sa propre ligne pour le rejoindre, et les deux se joignent avec un coude.
+
 ## Tuyaux souples (Hoses) {#hoses}
 
 Un tuyau souple est un tuyau flexible : il se courbe en arcs doux.
@@ -70,6 +72,8 @@ Un nouveau tuyau commence avec le **Default pipe IP Type**, et un nouveau flexib
 Là où des tuyaux de tailles différentes se rejoignent sur le même IP ou le même raccord, un **réducteur** (reducer) apparaît tout seul : un cône de la plus grande taille vers la plus petite, en proportion des deux côtés. Il n'y a rien à ajouter ni à régler. Un raccord (té, coude, croix, manchon, vanne manuelle) prend la taille du plus gros tuyau qui lui est relié.
 
 ## Supprimer un tuyau ou un flexible {#deleting-a-pipe-or-hose}
+
+Un nouveau tuyau rigide ou souple est gardé dès que vous finissez de le tracer : aucune fenêtre Properties ne s'ouvre. Il reste sélectionné, donc s'il n'est pas bien tracé, appuyez sur la touche **Delete** pour l'enlever. Double-cliquez dessus à tout moment pour ouvrir ses Properties.
 
 Supprimez un tuyau rigide ou souple depuis ses Properties (🗑 Delete), ou attrapez-le dans Edit layout : la fenêtre **Move** a un
 bouton rouge **🗑 Delete Pipe** (ou **Delete Hose**). Ses propres IP partent avec lui : un raccord (coupling) ou un point IP à l'un de

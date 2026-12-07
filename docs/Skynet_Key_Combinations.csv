@@ -114,7 +114,7 @@ Shift + right click,The browser's own menu,The browser's own menu,The browser's 
 Right click,Browser menu,Browser menu (or Ctrl + click),Browser menu,Browser menu,In use,Help for what is under the mouse (Rule 2.11); never drags (Rule 2.9),,
 Left hold (0.4 s) then drag,,,,,In use,"Moves a QD hose end, chiller or Template icon outside Edit layout (Rule 2.9)",,
 Double-click,,,,,In use,Opens Properties in Edit layout; finishes a hose,,
-Z,,,,,In use,"Zoom box on / off (Edit layout, Rule 5.37)",Not in a text box or dialog.,
+Z,,,,,In use,"Manifold Zoom: the Zoom box on / off (Edit layout, on the Build Tab or any Tab; shows the whole manifold under the mouse 2.5 times bigger; Rule 5.37, Help 153 and 113)",Not in a text box or dialog.,
 R,,,,,In use,"Turns the picked fitting a quarter turn right; Shift + R left (Edit layout, Rule 5.5)","Not in a text box or dialog; only with a fitting that can turn picked.",
 Shift + R,,,,,In use,"Turns the picked fitting a quarter turn left (Edit layout, Rule 5.5)",Not in a text box or dialog.,
 H,,,,,In use,"Flips the picked fitting left to right (Edit layout, Rule 5.5); in the Zoom box also a picked valve (its Flip Horizontal)",Not in a text box or dialog.,
