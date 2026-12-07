@@ -1932,6 +1932,9 @@ function vAspect(g) {        // its shape: Height / Width of its box
   return V1_GAL[1] / V1_GAL[0];
 }
 const V1_SCALE = V1_GAL[0] * Math.cbrt(V1_GAL[1] / V1_GAL[0]);        // with no Master yet: 1 gallon is 197 x 237
+// a vessel built by 🔨 Build a Vessel or the Setup Interview on a Tab with no Master Vessel Sizer: drawn at the Three Vessel sample's
+// scale (OakBarn Brewery, 2026-12-06: "All of the vessels are too big. Look at the 3 vessel sample": its 10 gallon vessels are 260 x 320)
+const BUILD_V_SCALE = 128.3514;
 const vScaleFor = tab => { const ws = draft?.workspaces.find(w => w.name === tab), m = vMaster(ws); return !m ? V1_SCALE : +ws.vScale > 0 ? ws.vScale : vScaleOf(m); };
 const vMaster = ws => { const id = ws?.vSizer; return id ? draft?.graphics.find(g => g.id === id && isSized(g) && g.workspace === ws.name) || null : null; };
 // the gallons it is drawn for: a Diameter vessel is drawn by its real size (OakBarn Brewery, 2026-11-09: "if we use the size rather than
@@ -7971,11 +7974,12 @@ async function buildBrewery(a, how) {
     // a new Schema's empty first Tab (Main, already saved with its ID MA) is swapped for a new Brew House Tab with its own ID: a
     // saved Tab ID never changes (Rule 3.2), so renaming Main and giving it BH made every Save layout fail (Fritz, 2026-12-06)
     if (how?.how === 'new' && first && !tabItems(draft, first.name).length && !draft.workspaces.some(x => x.name === tabs[0].name))
-      draft.workspaces[draft.workspaces.indexOf(first)] = startTabFor(first, tabs[0], draft.workspaces.filter(x => x !== first).map(x => x.id));
+      draft.workspaces[draft.workspaces.indexOf(first)] = (nt => +nt.width > 0 && +nt.height > 0 ? nt : { ...nt, ...newTabSize() })(startTabFor(first, tabs[0], draft.workspaces.filter(x => x !== first).map(x => x.id)));      // its size too (it had none)
     for (const t of tabs) if (!draft.workspaces.some(x => x.name === t.name)) draft.workspaces.push({ ...t, id: defaultTabId(t.name, draft.workspaces.map(x => x.id)), ...newTabSize(), ...tabLook() }); }
   const tab = interviewTabs(a)[0]; if (!draft.workspaces.some(x => x.name === tab)) throw new Error('This Schema has no Tab to build on');
   const tabOf = (dv, t) => draft.workspaces.some(x => x.name === dv?.workspace) ? dv.workspace : interviewTabOf(a, t);
   const placed = new Set(), made = [], under = {};
+  const was0 = new Set(draft.graphics.map(x => x.id)), wasEl0 = new Set(draft.elements);      // what was there before the vessels (to center them after)
   let left = BUILD_AREAS.vessel.x;      // each vessel to the right of the one before, in the order picked (left to right), in the Vessel Reservation Area
   for (const tg of (how?.order?.length ? how.order : buildTargets(a))) {
     // an All in One picked by its picture: placed from its Vessel Template (its IPs, and the Brewzilla's QD hose, come with it); its
@@ -7994,12 +7998,21 @@ async function buildBrewery(a, how) {
     if (!potBuild(t, w, true)) continue;
     for (const k of w._placed || []) placed.add(`${tg}_${k}`);
     const g = sel?.kind === 'gfx' && draft.graphics.find(x => x.id === sel.id); if (!g) continue;
-    { const dx = left - (+g.x || 0), parts = new Set(bundleParts(g));
-      g.x = (+g.x || 0) + dx; shiftVesselParts(g, dx, 0); left += (+g.w || 200) + 120;      // its IPs and fittings go with it
+    // room for its chains (OakBarn Brewery, 2026-12-06, his Build Tab picture: a Steam Slayer squeezed against the next vessel's Sparge
+    // Return): the vessel goes so that its own chains out its left side start at `left`, and the next vessel starts past its right-side chains
+    const ext = () => { const xs = []; for (const x of draft.graphics) if (!was.has(x.id) && x.workspace === g.workspace) {
+      if (Array.isArray(x.points)) for (const [px] of x.points) xs.push([px, px]); else xs.push([+x.x || 0, (+x.x || 0) + (+x.w || 0)]); }
+      for (const e of draft.elements) if (!wasEl.has(e) && e.workspace === g.workspace) xs.push([+e.x || 0, (+e.x || 0) + (+e.w || 0)]);
+      return xs.length ? [Math.min(...xs.map(q => q[0])), Math.max(...xs.map(q => q[1]))] : [+g.x || 0, (+g.x || 0) + (+g.w || 200)]; };
+    { const pad = Math.max(0, (+g.x || 0) - ext()[0]), dx = left + pad - (+g.x || 0), parts = new Set(bundleParts(g));
+      g.x = (+g.x || 0) + dx; shiftVesselParts(g, dx, 0);      // its IPs and fittings go with it
       // and the Manual Valves built on its Outlet and Tangential Inlet (joined to its IPs, not part of it): they stayed where it was built
-      for (const x of draft.graphics) if (!was.has(x.id) && x !== g && !parts.has(x) && x.kind === 'ip' && !isQd(x)) x.x = (+x.x || 0) + dx;
+      // and its chains (Sparge Return, Steam Slayer: their fittings and pipes), so they stay on it (OakBarn Brewery, 2026-12-06: a chain was
+      // left where the vessel was built)
+      for (const x of draft.graphics) if (!was.has(x.id) && x !== g && !parts.has(x) && !isQd(x)) { if (Array.isArray(x.points)) x.points = x.points.map(([px, py, ...r]) => [px + dx, py, ...r]); else x.x = (+x.x || 0) + dx; }
       for (const e of draft.elements) if (!wasEl.has(e)) e.x = (+e.x || 0) + dx;      // the Devices in its chains (a Sparge Return probe, a Motorized valve)
-      for (const x of draft.graphics) if (isQd(x)) qdOnto(x); }
+      for (const x of draft.graphics) if (isQd(x)) qdOnto(x);
+      left = Math.max(ext()[1], (+g.x || 0) + (+g.w || 200)) + 60; }
     made.push(g.label || g.name); under[tg] = { x: +g.x || 0, y: (+g.y || 0) + (+g.h || 300) + 30, n: 0, w: +g.w || 200 };
     const want = Object.entries(g.vbWant || {}).filter(([k, kind]) => POT_PORT_KINDS.includes(kind) && devs[`${tg}_${BUILD_SPOT_DEV[k]}`]);
     if (!want.length) continue;
@@ -8014,6 +8027,16 @@ async function buildBrewery(a, how) {
       if (e.vpKind === 'element') for (const f of ['input', 'heatMethod', ...HEAT_METHODS.flatMap(([m]) => HEAT_SETTINGS[m].map(z => z[1]))]) if (dv[f] !== undefined) e[f] = dv[f];
       placed.add(`${tg}_${BUILD_SPOT_DEV[k]}`); }
   }
+  // the vessels, with their chains and Devices, centered across the Vessel Reservation Area (OakBarn Brewery, 2026-12-06: "Center the
+  // vessel horizontal in the Vessel area")
+  { const vt = draft.graphics.find(x => !was0.has(x.id) && eqClass(x))?.workspace, ws = draft.workspaces.find(x => x.name === vt), W = +ws?.width || 1920,
+      ng = draft.graphics.filter(x => !was0.has(x.id) && x.workspace === vt), ne = draft.elements.filter(e => !wasEl0.has(e) && e.workspace === vt), xs = [];
+    for (const x of ng) if (Array.isArray(x.points)) for (const [px] of x.points) xs.push(px, px); else xs.push(+x.x || 0, (+x.x || 0) + (+x.w || 0));
+    for (const e of ne) xs.push(+e.x || 0, (+e.x || 0) + (+e.w || 0));
+    if (xs.length) { const lo = Math.min(...xs), hi = Math.max(...xs), A = BUILD_AREAS.vessel.x, R = W - 20, dx = Math.round(A + Math.max(0, (R - A - (hi - lo)) / 2) - lo);
+      if (dx) { for (const x of ng) { if (Array.isArray(x.points)) x.points = x.points.map(([px, py, ...r]) => [px + dx, py, ...r]); else x.x = (+x.x || 0) + dx; }
+        for (const e of ne) e.x = (+e.x || 0) + dx;
+        for (const u of Object.values(under)) u.x += dx; } } }
   // the Manifold Section (OakBarn Brewery, 2026-11-30, his Save and Build picture): the pumps in one row under the vessels, left to right
   // in the order picked, each a Skynet pump (as saved on the list) or a Manual Pump
   const mY = Math.max(BUILD_AREAS.manifold.y, ...Object.values(under).map(u => u.y + 200)), mOrder = how?.mOrder?.length ? how.mOrder : manifoldItems(a);
@@ -8211,7 +8234,9 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
 const PROBE_KIND_TIP = 'The kind of probe. Pick another one and the box opens again for it, keeping its Label, Tab and Voice Command.';
 const API_SAME_TIP = 'Ticked: the Voice Command is the Label, and follows it when the Label changes.';
 const apiSameField = w => ['_apiSame', 'Voice Command same as Label', 'tick', null, false, false, { tip: API_SAME_TIP }];
-const apiSameStart = w => { w._apiSame = !!String(w.label ?? '').trim() && cleanApiName(w.apiName) === cleanApiName(w.label); };
+// ticked to start on every dialog (OakBarn Brewery, 2026-12-06: "Default the Voice Command same as Label to checked on all dialogs"), unless
+// its Voice Command was already typed different from its Label
+const apiSameStart = w => { w._apiSame = !String(w.apiName ?? '').trim() || cleanApiName(w.apiName) === cleanApiName(w.label); };
 // a dialog's fields with the Voice Command moved to right after Label Visible (a line of its own, the third), and the "same as Label" Tick
 // Box on the Label Visible line (or on the Voice Command line when Label Visible already has a box beside it)
 function voiceUp(fields) {
@@ -8332,7 +8357,7 @@ async function newDeviceDialog(e, hint, what) {
   if (ivDevice && !e._ivSaved && String(e._ivBox?.label ?? '').trim()) work.label = e._ivBox.label;
   if (e._ivKeep) { const k = { ...e._ivKeep }; if (/^tP_\w+_\d+$/.test(k.label || '')) delete k.label; Object.assign(work, k); if (k.device) e.device = k.device; if (k.workspace) e.workspace = k.workspace; delete e._ivKeep; }      // ✎ Change on the Setup Interview's list: its own Label and Name, as saved
   if (ivDevice) work.apiName = e.apiName ?? '';
-  if (ivDevice) apiSameStart(work);
+  apiSameStart(work);
   if (ivDevice && e.type === 'temperature') work._probeKind = tempKey(e);
   if (dd) { work.database = e.database; work.api = e.api; work.apiName = e.apiName; dbToWork(work); }       // Database and .API in its ⬢ pop-up (Fritz's screen 7)
   if (dd) Object.assign(work, { x: e.x, y: e.y, imageOff: e.imageOff, subtype: e.subtype, tap: pr ? undefined : e.tap || 'toggle', imageOverlay: e.imageOverlay, flipH: e.flipH, flipV: e.flipV, nameFontSize: e.nameFontSize, nameFontFamily: e.nameFontFamily, nameBold: e.nameBold, nameColor: e.nameColor, nameBg: e.nameBg, nameAlign: e.nameAlign });
@@ -8413,7 +8438,7 @@ async function newDeviceDialog(e, hint, what) {
     ivProbeNext = { key: ev.target.value, keep: Object.fromEntries(['label', 'hideName', 'apiName', 'workspace', 'device'].filter(k => w[k] !== undefined).map(k => [k, w[k]])) };
     $('#dlg').close('ivKind'); };
   if (ivDevice && e.type === 'temperature') dlgEl.addEventListener('change', probeKind, true);
-  if (ivDevice) { dlgEl.addEventListener('input', apiSame, true); dlgEl.addEventListener('change', apiSame, true); setTimeout(() => apiSameSync(dlgEl), 0); }
+  dlgEl.addEventListener('input', apiSame, true); dlgEl.addEventListener('change', apiSame, true); setTimeout(() => apiSameSync(dlgEl), 0);      // every Device dialog
   try {
     const autoNames = new Set();      // every Suggested Name this box has filled in: a name still one of them was not typed (OakBarn Brewery, 2026-11-24: "I did not suggest the name, Skynet did")
     for (;;) {
@@ -9579,7 +9604,7 @@ function ivVesselFields(w) {
   const xs = []; for (let i = 0; i < POT_EXTRA_ROWS; i++) { if (i && !w['xp' + (i - 1)]) break;
     // 14a. IP Label: the Additional IP's own Label (OakBarn Brewery, 2026-11-30: "14a. was not a duplicate label but the label for any additional IP")
     // shown only when there is an Additional IP (OakBarn Brewery, 2026-11-30, his picture: "On display if there is an additional IP")
-    xs.push(['xp' + i, `14. Additional IP${i ? ` ${i + 1}` : ''}`, 'sel', [['', 'None'], ...free], true, false, { tip: LAYOUT_TIP('One more hole in the vessel, at a place no other part uses.') }],
+    xs.push(['xp' + i, `14. Additional IP${i ? ` ${i + 1}` : ''}`, 'sel', [['', 'None'], ...free], true, false, { enterSkip: true, tip: LAYOUT_TIP('One more hole in the vessel, at a place no other part uses.') }],
       ...(w['xp' + i] ? [['xl' + i, '14a. IP Label', 'text', null, false, false, { tip: 'Its own Label, shown on the Build Tab. Blank: where it is on the vessel.' }], ...two(['xt' + i, '14b. IP Type', 'sel', POT_IP_TYPES.filter(([k]) => k), false, false, { tip: 'The connector on it, with its size.' }], ['xc' + i, '14c. Open or Closed', 'sel', POT_IP_END, false, false, { tip: 'Open: something joins it. Closed: an End Cap on it.' }])] : [])); }
   // the top row: Units, Stated Vol, 1. Height, 2. Diameter, Calc Vol (OakBarn Brewery, 2026-12-03, his 4.5 picture); an All in One has its
   // Volume drop down in place of Stated Vol
@@ -9617,9 +9642,9 @@ function ivVesselFields(w) {
     ...(w.tempKind !== 'none' ? two(['tempMount', `4${el ? 'B' : 'A'}. Thermowell`, 'sel', POT_TEMP_MOUNT, false, false, { tip: 'Thermowell: the probe sits in a closed stainless tube. Direct: the probe is in the liquid.' }], ['probe', `4${el ? 'C' : 'B'}. Where It Is`, 'sel', POT_PROBE.filter(([k]) => k !== 'none'), false, false, { tip: LAYOUT_TIP(POT_PROBE_TIP) }]) : []),
     ...(el ? [['process', '4d. Process', 'sel', vesselProcesses(w.vtype).length ? vesselProcesses(w.vtype).map(x => [x, x]) : [['', 'None']], false, false, { tip: 'A Process Item: in any Process line, this name is the Temperature this probe reads. For example, the line wait skn_HLT_Temp_1 >= 168 waits until this probe reads 168 or more. The names come from the General Type.' }]] : []),
     ...two(['tangential', '5. Tangential Inlet', 'sel', POT_TANGENTIAL, true, false, { tip: LAYOUT_TIP(POT_TANGENTIAL_TIP) }], on('tangential') ? ['tangentialValve', '5A. Tangential Valve', 'sel', POT_VALVES_CHOOSE, false, false, { tip: 'The valve on the Tangential Inlet, or Open IP. A Motorized one is run by Skynet from a Port.' }] : null),      // OakBarn Brewery, 2026-11-30, his picture: "5a. Tangential Valve"
-    ...two(['sight', '6. Sight Gauge', 'sel', POT_SIGHT, false, false, { tip: LAYOUT_TIP('Its Bottom IP 1 in off the bottom, its Top IP directly above, 1 in off the top.') }],
-      ['volSensor', '7. Volume Pressure Sensor', 'sel', POT_VOLSENSOR, false, false, { tip: LAYOUT_TIP('It goes 1 in off the bottom.') }]),
-    ...two(['float1', '8. Float/Level 1', 'sel', POT_FLOAT_LOC, true, false, { tip: LAYOUT_TIP('A float switch that tells Skynet the liquid is up to it.') }], ['float2', '9. Float/Level 2', 'sel', POT_FLOAT_LOC, true, false, { tip: LAYOUT_TIP('A second float switch, for example a low one and a high one.') }]),
+    ...two(['sight', '6. Sight Gauge', 'sel', POT_SIGHT, false, false, { enterSkip: true, tip: LAYOUT_TIP('Its Bottom IP 1 in off the bottom, its Top IP directly above, 1 in off the top.') }],
+      ['volSensor', '7. Volume Pressure Sensor', 'sel', POT_VOLSENSOR, false, false, { enterSkip: true, tip: LAYOUT_TIP('It goes 1 in off the bottom.') }]),
+    ...two(['float1', '8. Float/Level 1', 'sel', POT_FLOAT_LOC, true, false, { enterSkip: true, tip: LAYOUT_TIP('A float switch that tells Skynet the liquid is up to it.') }], ['float2', '9. Float/Level 2', 'sel', POT_FLOAT_LOC, true, false, { enterSkip: true, tip: LAYOUT_TIP('A second float switch, for example a low one and a high one.') }]),
     ...[1, 2].flatMap(n => on('float' + n) ? two([`float${n}Ht`, `${n + 7}A. Float/Level ${n}: Height (${u})`, 'num', null, false, false, { tip: 'How high the float is, from the bottom.' }], [`float${n}Nc`, `${n + 7}B. Open or Closed`, 'sel', POT_FLOAT_NC, false, false, { tip: 'Normally Open or Normally Closed: what the switch does when the liquid is below it.' }]) : []),
     // a Heating Element: its Method and Where on the How Heated row, Heater 2 under it (OakBarn Brewery, 2026-12-06, his 4.5 picture: "Method
     // DDLB and Where only visible if Heating Element in 10b"; Method "Hysteresis (Default), PID, Duty Cycle, Direct On/Off (100% Duty Cycle)";
@@ -9628,19 +9653,19 @@ function ivVesselFields(w) {
       ...two(['heat', '10. How Heated', 'sel', POT_HEAT, true, false, { tip: 'What heats this vessel.', pairCls: 'ivHeatRow' }],
         ['heaterMethod', 'Method', 'sel', VESSEL_HEAT_METHODS, false, false, { tip: VESSEL_HEAT_METHOD_TIP }],
         ['heater', 'Where', 'sel', POT_HEATER.filter(([k]) => k !== 'none'), true, false, { tip: LAYOUT_TIP('Where the heating element goes in.') }]),
-      ...two(['_h2', '10B. Heater 2', 'sel', HEATER2_PICK, true, false, { tip: 'A second Heating Element, or None.', pairCls: 'ivHeatRow' }],
+      ...two(['_h2', '10B. Heater 2', 'sel', HEATER2_PICK, true, false, { enterSkip: true, tip: 'A second Heating Element, or None.', pairCls: 'ivHeatRow' }],
         on('heater2') ? ['heater2Method', 'Method', 'sel', VESSEL_HEAT_METHODS, false, false, { tip: VESSEL_HEAT_METHOD_TIP }] : null,
         on('heater2') ? ['heater2', 'Where', 'sel', POT_HEATER.filter(([k]) => k !== 'none'), true, false, { tip: LAYOUT_TIP('Where the second heating element goes in.') }] : null),
       ...two(['heaterHt', `10C. Heater 1 Height (${u})`, 'num', null, false, false, { tip: 'How high the element is, from the bottom.' }],
         on('heater2') ? ['heater2Ht', `10D. Heater 2 Height (${u})`, 'num', null, false, false, { tip: 'How high the second element is, from the bottom.' }] : null),
-      ['sparge', '11. Sparge Return', 'sel', POT_SPARGE, true, false, { tip: LAYOUT_TIP('The inlet near the top where wort or water comes back in.') }]])
-      : two(['heat', '10. How Heated', 'sel', POT_HEAT, true, false, { tip: 'What heats this vessel.' }], ['sparge', '11. Sparge Return', 'sel', POT_SPARGE, true, false, { tip: LAYOUT_TIP('The inlet near the top where wort or water comes back in.') }])),
+      ['sparge', '11. Sparge Return', 'sel', POT_SPARGE, true, false, { enterSkip: true, tip: LAYOUT_TIP('The inlet near the top where wort or water comes back in.') }]])
+      : two(['heat', '10. How Heated', 'sel', POT_HEAT, true, false, { tip: 'What heats this vessel.' }], ['sparge', '11. Sparge Return', 'sel', POT_SPARGE, true, false, { enterSkip: true, tip: LAYOUT_TIP('The inlet near the top where wort or water comes back in.') }])),
     ...(w.heat === 'gas' ? [['_gas', POT_GAS_WARNING, 'warn'], ...two(['gas', '10A. Gas', 'sel', POT_GAS, false, false, { tip: 'The gas valve on the burner.' }], ['igniter', '10B. Igniter', 'sel', POT_IGNITER, false, false, { tip: 'What lights the burner.' }])] : []),
     ...(on('sparge') ? two(['spargeShut', '11A. Sparge Return', 'sel', POT_SPARGE_SHUT, false, false, { tip: 'The shutoff on the Sparge Return inlet.' }], ['spargeTee', '11B. Temperature Probe', 'sel', POT_SPARGE_TEE, false, false, { tip: 'A Tee with a Temperature Probe on the Sparge Return, to read what comes back in.' }]) : []),
     // 11C. Sparge Probe: its Probe Type, starting on the vessel's own (4A) default (OakBarn Brewery, 2026-12-06, his 4.12 picture: "default to
     // same default as 4A default"); its Device is on the Interface list, Labelled "<vessel Label> Sparge Return Temperature"
     ...(on('sparge') && on('spargeTee') ? [(w.spargeProbeType ||= w.probeType || S.config.brewDefaults?.defProbeType || '', ['spargeProbeType', '11C. Sparge Probe', 'sel', probeChoices(), false, false, { tip: PROBE_TYPE_TIP }])] : []),
-    ...two(['steam', '12. Steam Slayer', 'sel', POT_STEAM, true, false, { tip: LAYOUT_TIP('A Steam Slayer takes the steam out of the boil with a cold water spray.') }], ['herms', '13. HERMS Coil (Immersion)', 'sel', POT_HERMS, true, false, { tip: 'A coil in this vessel that heats the wort pumped through it, and where its two ends come out.' }]),
+    ...two(['steam', '12. Steam Slayer', 'sel', POT_STEAM, true, false, { enterSkip: true, tip: LAYOUT_TIP('A Steam Slayer takes the steam out of the boil with a cold water spray.') }], ['herms', '13. HERMS Coil (Immersion)', 'sel', POT_HERMS, true, false, { enterSkip: true, tip: 'A coil in this vessel that heats the wort pumped through it, and where its two ends come out.' }]),
     // its IP size, not a Reducer box (OakBarn Brewery, 2026-12-04, his Steam Slayer picture): a 2.0 TC IP takes a Reducer, set on the Steam row
     // ONE drop down for its IP size and what is on it (OakBarn Brewery, 2026-12-06, his Steam Slayer DDLB Choices)
     ...(on('steam') ? [(w.steamPick ||= steamPickOf(w), ['steamPick', '12A. Steam Slayer IP', 'sel', STEAM_PICKS, false, false, { tip: 'The size of the IP the Steam Slayer goes on, and what is on it. A Steam Slayer is 1.5 TC, so a 2.0 TC IP takes a Reducer to 1.5.' }])] : []),
@@ -9770,7 +9795,7 @@ function potBuild(t, w, quiet = false) {      // quiet: the Setup Interview's Bu
     Object.assign(g, { label: String(w.label).trim(), vtype: w.vtype, units: w.units, x: vesselAreaX(w.workspace, g), y: BUILD_AREAS.vessel.y + 40, vbOpen: true, vbBuilt: true, vbWant: want, vbOpenings: openings, probeStyle: 'front',
       sizeMethod: 'diameter', diameter: +w.diameter, vheight: +w.vheight });
     g.volume = +vbRealGallons(w.diameter, w.vheight, w.units === 'Metric').toFixed(2) * (w.units === 'Metric' ? 3.78541 : 1);
-    [g.w, g.h] = vBox(g, vScaleFor(w.workspace));
+    [g.w, g.h] = vBox(g, vMaster(draft.workspaces.find(x => x.name === w.workspace)) ? vScaleFor(w.workspace) : BUILD_V_SCALE);
     if (w.herms !== 'none') Object.assign(g, { herms: w.herms, hermsMat: w.hermsMat }); else { delete g.herms; delete g.hermsMat; }
     if (w.fctl && w.fctl !== 'none') Object.assign(g, { vbFerm: w.fctl, vbFermWant: vbFermWant(w) }); else { delete g.vbFerm; delete g.vbFermWant; }      // Rule 6.30
     if (w.heat === 'gas') g.vbGas = { gas: w.gas, igniter: w.igniter }; else delete g.vbGas;
@@ -9827,16 +9852,21 @@ function potSpargeBuild(g, w) {
   (g.vbSparge ||= {}).sparge = 'arm';
   const shut = w.spargeShut || 'none', elbow = /^elbow/.test(shut), out = vbDirOf(g, 'sparge')[0] || 1, pieces = [], how = [];
   const put = (p, o = {}) => { pieces.push(p); how.push(o); };
-  if (elbow) put('elbow');
+  // every piece in proportion to the vessel and to each other (OakBarn Brewery, 2026-12-06: "The fitting on the vessel should be much smaller
+  // and only about as wide as a TC Flange. The Ball Valve is out of proportion"): the Elbow about as wide as the vessel's TC flange (0.08 of
+  // its width), the Tee's pipe as thick as the Elbow's (0.168), the Ball Valve about one and a half Elbows long (0.13), as real TC parts
+  const W = +g.w || 260, EL = Math.round(W * 0.08), VL = Math.round(W * 0.13), TW = Math.round(W * 0.168);
+  if (elbow) put('elbow', { fitH: EL });
   if (shut !== 'none') { const motor = /motor/i.test(shut), e = motor ? potMbv(g, w, 'spargeValve', !elbow) : null;
-    if (e) put('valve', { dev: e.name }); else if (!motor) put('valve', { mv: POT_MV_SIDE }); }      // a Motorized one with no Device on the list: none
+    if (e) put('valve', { dev: e.name }); else if (!motor) put('valve', { mv: POT_MV_SIDE, px: VL, ...(elbow && out < 0 ? { mvFlipH: false, mvFlipV: true } : {}) }); }      // a Motorized one with no Device on the list: none; under an Elbow its handle away from the vessel (OakBarn Brewery, 2026-12-06: "The Ball Valve Handle is on the wrong side", after it was turned toward the vessel)
   if (w.spargeTee && w.spargeTee !== 'none') {
     const kind = w.spargeTee === 'long' ? 'Long_Branch' : 'Instrument_Branch', t = PROBE_TEES[kind], rot = elbow ? (out > 0 ? 270 : 90) : 0;
-    const pr = potChainDev(g, w, 'spargeProbe', { subtype: 'probeTee', probeTee: kind, backpath: t.img, background: 1, rot, w: rot ? t.size[1] : t.size[0], h: rot ? t.size[0] : t.size[1] });
+    const th = Math.round(TW * t.size[1] / t.size[0]);
+    const pr = potChainDev(g, w, 'spargeProbe', { subtype: 'probeTee', probeTee: kind, backpath: t.img, background: 1, rot, w: rot ? th : TW, h: rot ? TW : th });
     if (pr) { delete pr.thermowell; if (!rot) delete pr.rot; put('valve', { dev: pr.name }); }
-    else put(w.spargeTee === 'long' ? 'tee' : 'instrumentTee', { rots: [elbow ? (out > 0 ? 270 : 90) : 0] });      // no probe on the list: the Tee, for one
+    else put(w.spargeTee === 'long' ? 'tee' : 'instrumentTee', { rots: [elbow ? (out > 0 ? 270 : 90) : 0], fitW: TW, ...(w.spargeTee === 'long' ? {} : { image: t.img, shut: 'branch1' }) });      // no probe on the list yet: the Instrument Tee still shows its thermowell and probe in its short branch (OakBarn Brewery, 2026-12-06), that end closed
   }
-  if (pieces.length) vbChainBuild(g, 'sparge', pieces, how);
+  if (pieces.length) vbChainBuild(g, 'sparge', pieces, how, null, true);
   (g.vbChains ||= {}).sparge = pieces;
 }
 // the Steam Slayer (OakBarn Brewery, 2026-12-04, his Steam Slayer picture): on a 2.0 TC IP a Reducer first; then the Steam Slayer itself, its
@@ -9848,7 +9878,9 @@ function potSteamBuild(g, w) {
   if (fit === 'none') return;
   const put = (p, o = {}) => { pieces.push(p); how.push(o); };
   // his two pictures (OakBarn Brewery, 2026-12-06: "Use the supplied images"): the Steam Slayer, or the Steam Slayer on its Reducer, as one piece
-  if (/^r?[sS]layer$/.test(fit)) put(rd ? 'rSteamSlayer' : 'steamSlayer', { rots: [0], flipH: out < 0 });
+  // drawn as big beside the vessel as in his picture (OakBarn Brewery, 2026-12-06: "Total Fail Again"; it was sized to its pipe, far too small
+  // beside a big vessel): its tube about 0.28 of the vessel's height, so the whole picture (hose too) 0.37
+  if (/^r?[sS]layer$/.test(fit)) put(rd ? 'rSteamSlayer' : 'steamSlayer', { rots: [0], flipH: out < 0, fitH: Math.round(Math.round((+g.w || 260) * 0.168) * 0.183 * SLAYER_TUBE[rd ? 'rSteamSlayer' : 'steamSlayer']) });      // in proportion (OakBarn Brewery, 2026-12-06: "It is the same length as a Tee and has the same 1.5 TC on the end", "Body width exact as a Tee"): its tube (10.7 of its picture's width units inside its outline, 93 high; OakBarn Brewery, 2026-12-06: "Steam Slayer should be as fat as a Tee") as thick as the Sparge Return Tee's pipe (0.183 of its length, 0.168 of the vessel's width)
   else if (rd || fit === 'reducer') put('reducer', { rots: [out > 0 ? 0 : 180] });      // its big end on the IP
   else if (/[eE]lbow/.test(fit)) { put('elbow'); const motor = /Motor$/.test(fit), e = motor ? potMbv(g, w, 'steamValve', false) : null;
     if (e) put('valve', { dev: e.name }); else if (!motor) put('valve', { mv: POT_MV_SIDE }); }
@@ -9890,6 +9922,8 @@ function potBaseSvg(kind) {
 }
 // one picture of the pot: mode 'built' (as on Brew Day), 'pipes' (built, with sample pipes) or 'build' (its IPs, as on the Build Tab)
 // a Steam Slayer as Built: his picture, the same as on the Build Tab (Skynet picture 292)
+// how tall each Steam Slayer picture is for one unit of its tube's thickness, so its body is as thick as a Tee (OakBarn Brewery, 2026-12-06)
+const SLAYER_TUBE = { steamSlayer: 93 / 10.7, rSteamSlayer: 100 / 13.4 };
 const SLAYER_PIC = 'Images/Skynet/Other_Equipment/Skynet_TC15_Steam_Slayer.svg', R_SLAYER_PIC = 'Images/Skynet/Other_Equipment/Skynet_TC2_Reducer_Steam_Slayer.svg';
 // a HERMS Coil as Built: loops stacked between its two ends (back halves darker), a lead from each end to its IP at the wall, a ring
 // fitting on each IP; copper or stainless
@@ -10102,7 +10136,7 @@ function potLook(w, mode, PW = 240) {
         box.append(h('div', { title: `${p.name}: Elbow`, style: `position:absolute;left:${out > 0 ? ix : ix - EL}px;top:${eTop}px;width:${EL}px;height:${EL}px;background:url("${media('Images/Skynet/Other_Equipment/Skynet_TC15_Elbow_90.svg')}") center/100% 100% no-repeat${out > 0 ? ';transform:scaleX(-1)' : ''}` }));
         let yy = eTop + EL;      // the Elbow's bottom IP
         if (sv && motor) { part(SPARGE_MOTOR_SIDE.v, MA, ML, 0.5, 0, cx, yy, svTip); yy += ML; }
-        else if (sv) { part(sv, VL, VL, 0, 0.5, cx, yy, svTip, 'rotate(90deg)'); yy += VL; }      // its pipe up and down, from its top IP
+        else if (sv) { part(sv, VL, VL, 0, 0.5, cx, yy, svTip, out < 0 ? 'rotate(90deg) scaleY(-1)' : 'rotate(90deg)'); yy += VL; }      // its pipe up and down, from its top IP; its handle away from the vessel (OakBarn Brewery, 2026-12-06: "Handle was on wrong side", "The Ball Valve Handle is on the wrong side")
         if (teeSrc) { part(teeSrc, TW, TH, 0, TY, cx, yy, teeTip, out > 0 ? 'rotate(90deg) scaleY(-1)' : 'rotate(90deg)'); yy += TW; }
         end(cx, yy, `${p.name}: open end`); box._spargeEnd = [cx, yy, true];      // the end of its chain: a hose or pipe joins there
       } else {
@@ -10129,8 +10163,8 @@ function potLook(w, mode, PW = 240) {
         else if (/Slayer$|^slayer$/.test(fit)) {      // his Steam Slayer picture (Skynet picture 292, OakBarn Brewery, 2026-12-06: "What a Steam Slayer should look like!
           // Use the Image I supplied"): its short side outlet on the IP, on a Reducer on a 2.0 TC IP
           // his own two pictures, pixel for pixel, as big beside the pot as in his picture: the Steam Slayer (91 x 93), or the Steam Slayer on its Reducer (105 x 93); the side
-          // outlet (or the Reducer's 2.0 end) at its left, at 0.548 (0.5) of its height, the foot at 0.176 (0.333) of its width
-          const [PWD, IY, FX] = rd ? [105, 0.5, 0.333] : [91, 0.548, 0.176], SH = Math.round(PW * 0.44), SW = Math.round(SH * PWD / 93), flip = out < 0 ? 'scaleX(-1)' : '';
+          // outlet (or the Reducer's 2.0 end) at its left, at 0.548 (0.6) of its height, the foot at 0.176 (0.572) of its width
+          const [PWD, PHT, IY, FX] = rd ? [145, 100, 0.6, 0.572] : [91, 93, 0.548, 0.176], SH = Math.round(210 * 0.3 * 0.183 * SLAYER_TUBE[rd ? 'rSteamSlayer' : 'steamSlayer']), SW = Math.round(SH * PWD / PHT), flip = out < 0 ? 'scaleX(-1)' : '';
           const wall = M + potWalls(w)[out > 0 ? 1 : 0] * PW;      // right on the wall, as in his picture
           const l = out > 0 ? wall : wall - SW, top = Math.round(y - SH * IY);
           box.append(h('div', { class: 'potLookSlayer', title: rd ? `${p.name}: 2.0 TC Reducer 1.5 Steam Slayer` : p.name, style: `position:absolute;left:${l}px;top:${top}px;width:${SW}px;height:${SH}px;background:url("${media(rd ? R_SLAYER_PIC : SLAYER_PIC)}") center/contain no-repeat${flip ? `;transform:${flip}` : ''}` }));
@@ -10393,7 +10427,7 @@ function vbPipe(ws, from, to, a, b, size) {
 // on the left side of a vessel flipped)
 function vbPlaceFit(kind, ws, at, D, turn, join, how = {}) {
   const t = tplOf('fitting', VB_PIECE_TPL[kind]); if (!t) throw new Error(`There is no ${VB_PIECE_TPL[kind]} Template`);
-  const u = placeTabFitting(t, ws, tcName(t, draft.graphics), null); u.labelVisible = false; if (how.flipH) u.flipH = true; placeUnitParts(u);
+  const u = placeTabFitting(t, ws, tcName(t, draft.graphics), null); u.labelVisible = false; if (how.flipH) u.flipH = true; if (how.fitH) u.fitH = how.fitH; if (how.fitW) u.fitW = how.fitW; if (how.image) u.image = how.image; placeUnitParts(u);
   const noBend = !fitOf(u)?.bend; if (noBend) fitOf(u).bend = '0.5,0.5';      // a Reducer: its two ends are in line, through its middle (only while it is placed)
   let hit = null;
   for (const r of how.rots || (t.upright ? [0] : [0, 90, 180, 270])) {
@@ -10406,6 +10440,7 @@ function vbPlaceFit(kind, ws, at, D, turn, join, how = {}) {
   const align = () => { const c0 = tcArms(u).arms.find(q => q.id === hit[0]).c; u.x = +((u.x || 0) + at[0] - c0[0]).toFixed(2); u.y = +((u.y || 0) + at[1] - c0[1]).toFixed(2); placeUnitParts(u); };
   align(); join(hit[0], at);                     // its pipe from the piece before, then it takes that pipe's size (Rule 5.36) and its end goes back on the pipe
   if (autoSized(u)) { autoSizeUnit(u); align(); }
+  if (how.shut) { const ip = draft.graphics.find(x => x.kind === 'ip' && x.attachTo === u.id && x.port === how.shut); if (ip) draft.graphics = draft.graphics.filter(x => x !== ip); delete fitOf(u).ipPos?.[how.shut]; if (u.ipPos) delete u.ipPos[how.shut]; }      // an end with a probe in it: no IP
   const arms = tcArms(u).arms; if (noBend) delete u.fit.bend;
   return { u, inA: arms.find(q => q.id === hit[0]), outA: arms.find(q => q.id === hit[1]) };
 }
@@ -10414,9 +10449,10 @@ function vbPlaceFit(kind, ws, at, D, turn, join, how = {}) {
 function vbPlaceValve(v, ws, at, D, join) {
   let ends, move;
   if (v.mv !== undefined) {         // an up and down run turns its (level) picture 90; it is drawn 5 x as big as its pipe (sizeFitting)
-    const w = Math.round(5 * pipeSize(ws) * (+v.size || 1.5) / 0.5);
+    const w = +v.px > 0 ? Math.round(+v.px) : Math.round(5 * pipeSize(ws) * (+v.size || 1.5) / 0.5);      // px: sized by its vessel (a Setup Interview chain)
     const m = { id: newId(), kind: 'ip', fitting: 'manualValve', workspace: ws, x: 0, y: 0, w, h: w, color: '#8a8f96', confirmation: true };
     if (v.mv) m.image = v.mv;
+    if (v.mvFlipH !== undefined || v.mvFlipV !== undefined) Object.assign(m, { mvFlipH: !!v.mvFlipH, mvFlipV: !!v.mvFlipV });      // which way its handle points
     if (D[1] && !v.upright && !/_Front(_Elbow)?_(Open|Closed)\.svg$/.test(v.mv || '')) m.rotate = 90;      // an up and down picture (upright) is never turned      // a front view is never turned: its elbow faces down (OakBarn Brewery, 2026-11-27)
     draft.graphics.push(m); giveName(m, draft.graphics);
     ends = () => mvEnds(m); move = (dx, dy) => { m.x = Math.round(m.x + dx); m.y = Math.round(m.y + dy); };
@@ -10433,16 +10469,23 @@ function vbPlaceValve(v, ws, at, D, join) {
 // a point on a run going along D, moved on until it is clear of the vessel's box by the gap
 const vbClear = (g, at, D) => [D[0] < 0 ? Math.min(at[0], g.x - VB_GAP) : D[0] > 0 ? Math.max(at[0], g.x + g.w + VB_GAP) : at[0],
   D[1] > 0 ? Math.max(at[1], g.y + g.h + VB_GAP) : D[1] < 0 ? Math.min(at[1], g.y - VB_GAP) : at[1]];
-function vbChainBuild(g, k, pieces, valves, dir = null) {      // dir: the way the run leaves the vessel, when not from where its IP is
+// tight (the Setup Interview's chains, OakBarn Brewery, 2026-12-06: "The Sparge outlet is disjointed and huge and not the daisy chain picture.
+// It needs to look like the ones and in proportion to the ones in the interview"): the first piece right on the vessel's wall, each next one
+// joined straight on the one before (no pipe between), every piece sized by the vessel (how.fitH, fitW, px)
+function vbChainBuild(g, k, pieces, valves, dir = null, tight = false) {      // dir: the way the run leaves the vessel, when not from where its IP is
   const ws = g.workspace, ip = vbIpOf(g, k); if (!ip) throw new Error('Its IP is not on the vessel');
   let D = dir || vbDirOf(g, k), prevId = ip.id, prevC = ipCenter(ip);
   const fx = (prevC[0] - g.x) / (g.w || 1), size = g.std?.size || 1.5;       // its pipes are the size of the vessel's opening
   pieces.forEach((p, i) => {
     const face = !i && p === 'valve' && /_Front(_Elbow)?_(Open|Closed)\.svg$/.test(valves[i]?.mv || '');      // a valve seen face on sits right on its IP
     let at = [prevC[0] + D[0] * VB_GAP, prevC[1] + D[1] * VB_GAP];
-    if (face) at = [...prevC]; else if (!i && /^r?steamSlayer$/.test(p) && D[0]) at = [D[0] < 0 ? g.x : g.x + g.w, prevC[1]];      // a Steam Slayer sits right on the vessel's wall (his picture)
+    const onWall = !face && !i && (tight || /^r?[sS]teamSlayer$/.test(p)) && !!D[0];      // the first piece right on the vessel's wall
+    // joined straight to its IP, no pipe out of the wall (OakBarn Brewery, 2026-12-06: "The vessel join does not protrude out and the flange
+    // is the same size as the one it joins": the join is in the piece's own picture)
+    if (face) at = [...prevC]; else if (onWall) at = [g.pot ? g.x + g.w * potWalls(g.pot)[D[0] < 0 ? 0 : 1] : D[0] < 0 ? g.x : g.x + g.w, prevC[1]];      // its wall, not the end of its handle      // a Steam Slayer sits right on the vessel's wall (his picture)
     else if (!i) at = vbClear(g, at, D);      // the first piece sits outside the vessel (an IP on its face runs out past its wall or bottom)
-    const from = prevId, fromC = prevC, join = face ? id => directJoin(from, id, ws) : (id, c) => vbPipe(ws, from, id, fromC, c, size);
+    else if (tight) at = [...prevC];      // straight on the piece before
+    const from = prevId, fromC = prevC, join = face || onWall || (tight && i) ? id => directJoin(from, id, ws) : (id, c) => vbPipe(ws, from, id, fromC, c, size);
     if (p === 'valve') { const r = vbPlaceValve({ ...valves[i], size }, ws, at, D, join); prevId = r.outId; prevC = r.outC; return; }
     const turn = D[1] ? [fx < 0.45 ? -1 : 1, 0] : [0, 1];      // a level run turns down; a downward one turns away from the middle (from the middle: Right)
     const r = vbPlaceFit(p, ws, at, D, turn, join, valves[i] || {});
@@ -10472,7 +10515,7 @@ async function vbChainDlg(g, k, opening) {
     // a Steam Slayer on the IP, its drain down (2026-12-06: the same Steam Slayer the Setup Interview builds)
     if (opening === 'sparge' && /^r?[sS]layer$/.test(o.sKind)) { const sp = o.sKind === 'rSlayer' ? 'rSteamSlayer' : 'steamSlayer';
       const keep = { graphics: clone(draft.graphics), elements: clone(draft.elements) };
-      try { const gg = draft.graphics.find(x => x.id === g.id); vbChainBuild(gg, k, [sp], [{ rots: [0], flipH: vbSideOf(gg, k) < 0 }], [vbSideOf(gg, k), 0]);
+      try { const gg = draft.graphics.find(x => x.id === g.id); vbChainBuild(gg, k, [sp], [{ rots: [0], flipH: vbSideOf(gg, k) < 0, fitH: Math.round(Math.round((+gg.w || 260) * 0.168) * 0.183 * SLAYER_TUBE[sp]) }], [vbSideOf(gg, k), 0]);
         (gg.vbChains ||= {})[k] = [sp]; if (gg.vbSparge) delete gg.vbSparge[k];
         wsName = gg.workspace; sel = { kind: 'gfx', id: gg.id }; renderTabs(); renderWs(); renderVbPanel(); toast('Steam Slayer on it. Save layout keeps it.'); }
       catch (err) { Object.assign(draft, keep); renderWs(); renderVbPanel(); toast(err.message, true, 9000); }
@@ -13131,6 +13174,9 @@ function field(f, obj) {
   if (f[2] === 'attrhead' && x?.attr) return [h('div', { class: 'full dlgHead attrHead' }, f[1], ' ',
     h('button', { type: 'button', class: 'fldIcon fldAttr', title: x.attr.title, onclick: ev => { ev.preventDefault(); attrEntry(x.attr, obj); } }, '⬢'))];
   if (x?.cls && out[1]) out[1].classList.add(x.cls);
+  // a part not ticked (still None): Enter goes past it (OakBarn Brewery, 2026-12-06: "If the check boxes were not clicked, do not enter on all
+  // DDLBs"); the Tab key and a click still reach it (Rule 2.79)
+  if (x?.enterSkip && out[1]) for (const i of [out[1], ...out[1].querySelectorAll('select')]) if (i.tagName === 'SELECT') i.dataset.enterSkip = '1';
   // User Add, the Pump Cover color (OakBarn Brewery, 2026-11-11): picking it pops up the Color Picker; a color must be picked, or ◀ Back sets the
   // Cover back to None (no cover)
   if (x?.coverRow) for (const el of out) if (el) { el.dataset.coverRow = '1'; el.classList.toggle('coverOff', !isUserCover(obj.cover)); }
@@ -17905,6 +17951,8 @@ function iotReadMe(after) {
   d.addEventListener('cancel', e => { e.preventDefault(); close(); });
   document.body.append(d); d.showModal();
 }
+// the fields of a page someone could fill in: shown, not greyed out (the Next ▶ and other buttons are not fields)
+const fillableIn = box => [...box.querySelectorAll('input, select, textarea')].filter(x => !x.disabled && x.type !== 'hidden' && !x.readOnly && x.offsetParent !== null);
 async function setupInterview({ first = false } = {}) {
   if (!can('admin')) return;
   // never two at once (OakBarn Brewery, 2026-12-04, his 6.5 picture: two Setup Interview headers stacked): one already open stays the one
@@ -17995,7 +18043,7 @@ async function setupInterview({ first = false } = {}) {
         h('button', { type: 'button', class: 'boxX setupNoSkip setupNo', 'aria-disabled': 'true', 'aria-label': 'Close', title: 'Not available until 1. Units and 2. Brewer Type are answered.' }, '✕')]
       : [h('button', { type: 'button', title: 'Stop the interview. The answers so far are saved.', onclick: close }, '✖ Close'),
         h('button', { type: 'button', class: 'boxX', title: 'Close', 'aria-label': 'Close', onclick: close }, '✕')];
-    const draw = () => {
+    let draw = () => {
       const qs = shownQuestions(a, ctx), done = at >= qs.length, q = qs[at];
       // the 1.2 arrow and the bigger intro text are only on their own pages
       d.querySelector('.setupGuideArrow')?.remove(); body.classList.remove('setupIntroBig');
@@ -18023,7 +18071,7 @@ async function setupInterview({ first = false } = {}) {
         // nothing ticked on a page that lets Next go on (What is it used for?): like Skip, not answered; Finish waits for it
         if (q?.nextBlank && tickedOf(q) == null) return go(at + 1);
         const err = q && (answerError(q, a[q.id], a) || (pq && answerError(pq, a[pq.id], a)));
-        if (err) { toast(err, true); if (q.kind === 'vesselbox') { const m = BOX_FOCUS.find(([, l]) => err.startsWith(l)); if (m) document.querySelector(`.ivVesselBox select[data-k="${m[0]}"]`)?.focus(); } return; }
+        if (err) { toast(err, true); if (q.kind === 'vesselbox') { const m = BOX_FOCUS.find(([, l]) => err.startsWith(l)); if (m) document.querySelector(`.ivVesselBox select[data-k="${m[0]}"]`)?.focus(); } if (q.kind === 'pumpbox') document.querySelector('dialog[open] .ivDevBody [data-k="label"]')?.focus(); return; }
         if (pq) { skipped.delete(pq.id); answered.add(pq.id); }
         // no auto skip (OakBarn Brewery, 2026-11-27: "No skipping of any question in the interview, answered or not. Skip only with the
         // Next or Skip button. No auto skip"): Next always goes to the very next question, even one already answered
@@ -18635,6 +18683,14 @@ async function setupInterview({ first = false } = {}) {
       // the steps strip of this page (it was stuck on a comment line, so a question page kept the strip of the page before)
       stripBox.replaceChildren(strip);
     };
+    // a page with no fields to fill in (a picture, words, every box greyed out): Next ▶ has the focus, so Enter goes on (OakBarn Brewery,
+    // 2026-12-06, his 4.7 Vessel 1: as Built picture: "When there are no fields to complete Next has focus"); after every page drawn
+    const drawPage = draw; draw = (...x) => { const r = drawPage(...x);
+      const nextFocus = () => { if (!body.isConnected) return; const nb = d.querySelector('.setupProceed button.primary'), ae = document.activeElement;
+        if (ae && ae !== document.body && !d.contains(ae)) return;      // the focus is on a pop-up on top
+        if (nb && !nb.disabled && !fillableIn(body).length && ae !== nb) nb.focus(); };
+      setTimeout(nextFocus, 80); setTimeout(nextFocus, 400);
+      return r; };
     // 🆕 Start a new Brewery Schema: the Brewery, Manifold and Interface answers start over (blank), saved at once; the rest stay
     const newBrewery = async () => {
       if (!await skyConfirm('Start a new Brewery Schema?\n\nThe Brewery, Manifold and Interface answers start over. Your Schemas stay as they are, and the other steps keep their answers.', { ok: '🆕 Start over', danger: false })) return;
@@ -22437,6 +22493,8 @@ function autoSizeUnit(g) {
   const t = fitOf(g), [tw, th] = t?.size || [90, 90];
   let w = Math.round(pw / (t?.body || FIT_BODY)), hh = Math.round(w * th / tw);    // body: how thick the pipe is on its picture (a 2 to 1 reducer's big end is 55 %)
   if (isSightGlass(g)) { hh = Math.round(pw / SG_BODY); w = Math.round(hh * sgRatio(g.sgLength)); }       // a Sight Glass: as thick as its pipe, as long as its Length (Rule 5.32)
+  if (+g.fitH > 0) { hh = Math.round(+g.fitH); w = Math.round(hh * tw / th); }      // a Steam Slayer: as big beside its vessel as in his picture (fitH, 2026-12-06)
+  else if (+g.fitW > 0) { w = Math.round(+g.fitW); hh = Math.round(w * th / tw); }      // a piece of a Setup Interview chain: sized by its vessel (2026-12-06)
   if (w === g.w && hh === g.h) return;
   const b0 = tcBend(g, t);         // a TC Pipe Fitting grows about its bend, so its IPs stay on their pipes' lines (Rule 5.25)
   const cx = (g.x || 0) + (g.w || 90) / 2, cy = (g.y || 0) + (g.h || 90) / 2;
@@ -24688,3 +24746,4 @@ window.addEventListener('beforeunload', ev => { if (cfgDirty || dirty) { ev.prev
 
 watchButtons();      // every dialog's Cancel, Save, Close, Delete and OK get their icon (public/buttons.js)
 load().then(() => { soundOnStart(); connect(); setView('workspace'); firstRunSamples(); checkUpdate(); }).catch(e => toast('Cannot reach the server: ' + e.message, true));
+

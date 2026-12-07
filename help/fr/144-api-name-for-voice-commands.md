@@ -2,7 +2,7 @@
 
 Chaque Device et Widget qui a une valeur a une case API_Name, appelée **Voice Command**, sur la troisième ligne de ses Properties, juste
 sous **Label Visible**. Cochez **Voice Command same as Label** (à côté de Label Visible) et c'est le Label, qui suit le Label quand
-il change. C'est une String (du texte), et c'est le nom qu'utilise une **Voice Command** (commande vocale, Règle Skynet 6.18).
+il change. Elle est cochée au départ ; décochez-la pour taper une autre Voice Command. C'est une String (du texte), et c'est le nom qu'utilise une **Voice Command** (commande vocale, Règle Skynet 6.18).
 
 ## Unique
 

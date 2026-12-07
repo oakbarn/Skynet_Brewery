@@ -2,7 +2,7 @@
 
 Every Device and Widget that has a value has an API_Name box, called **Voice Command**, on the third line of its Properties, right
 under **Label Visible**. Tick **Voice Command same as Label** (beside Label Visible) and it is the Label, and follows the Label when
-it changes. It is a String (text), and it is the name a **Voice Command** uses (Skynet Rule 6.18).
+it changes. It starts ticked; untick it to type a different Voice Command. It is a String (text), and it is the name a **Voice Command** uses (Skynet Rule 6.18).
 
 ## Unique
 

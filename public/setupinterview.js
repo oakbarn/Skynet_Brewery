@@ -1717,6 +1717,8 @@ export function answerError(q, v, a) {
   // it names the vessel and every Device on it (Rule 3.1)
   if (q.lbl && !String(a?.[q.lbl] ?? '').trim()) return 'Type a Label for this vessel first: it names the vessel and its Devices.';
   if (q.kind === 'vesselbox' && a && !String(a[q.vessel + 'Label'] ?? '').trim()) return 'Type a Label for this vessel first: it names the vessel and its Devices.';
+  // every Label in the Setup Interview is a must (OakBarn Brewery, 2026-12-06: "ALL Labels in the interview are mandatory. Pump is not right now")
+  if (q.kind === 'pumpbox' && a && !String(pumpBoxOf(a, q.pump).label ?? '').trim()) return 'Type a Label for this pump first (1. Label): it names the pump.';
   if (q.kind === 'vesselbox' && a) { let w = null; try { w = interviewPot(a, q.vessel); } catch { }
     const m = w ? boxMustMissing(w) : []; if (m.length) return `${m[0][1]} is mandatory: choose one before Next${m[0][0] === 'probeType' ? '' : ' (Open IP if it has no valve)'}.`; }
   if (q.other && v === q.other.tick && !String(a?.[q.other.key] ?? '').trim()) return 'Other: type what it is, the box may not be blank.';

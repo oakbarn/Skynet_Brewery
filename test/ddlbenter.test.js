@@ -26,4 +26,14 @@ assert.ok(!press(d, { key: 'ArrowDown' }).defaultPrevented);
 assert.ok(!press(d, { altKey: true }).defaultPrevented);
 assert.ok(!press(e).defaultPrevented);
 assert.ok(!press(field('SELECT', { multiple: true })).defaultPrevented);
+// a part that was not ticked (still None) is passed by Enter; one with a place picked stops it (2026-12-06)
+{ const s1 = field('SELECT'), skip = field('SELECT', { value: 'none', dataset: { enterSkip: '1' } }), blank = field('SELECT', { value: '', dataset: { enterSkip: '1' } }),
+    picked = field('SELECT', { value: 'fhr', dataset: { enterSkip: '1' } }), nx = field('BUTTON');
+  make([s1, skip, blank, picked], [nx]); press(s1); assert.ok(picked.focused && !skip.focused, 'None passed by, a picked place stops Enter');
+  make([s1, skip], [nx]); press(s1); assert.ok(nx.focused, 'all None after it: Enter goes to Next'); }
+{ const fs = await import('node:fs'), app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  for (const k of ["'sight', '6. Sight Gauge'", "'volSensor', '7. Volume Pressure Sensor'", "'float1', '8. Float/Level 1'", "'float2', '9. Float/Level 2'", "'_h2', '10B. Heater 2'", "'steam', '12. Steam Slayer'", "'herms', '13. HERMS Coil (Immersion)'"])
+    assert.match(app, new RegExp(`\\[${k.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')}, 'sel', [A-Z0-9_]+, (true|false), false, \\{ enterSkip: true,`), k);
+  assert.equal((app.match(/\['sparge', '11\. Sparge Return', 'sel', POT_SPARGE, true, false, \{ enterSkip: true,/g) || []).length, 2, 'Sparge Return, both heat rows');
+  assert.match(app, /if \(x\?\.enterSkip && out\[1\]\)/); }
 console.log('ddlbenter ok');
