@@ -543,7 +543,7 @@ export function interviewPot(a, v, box = true, taken = null) {
   const electric = heat === 'element' || heat === 'bottom' || heat === 'aio' || AIO_HEATS.includes(heat), gas = ['gasburner', 'turkeyfryer'].includes(heat);
   const w = potStart({ label, vtype, units, diameter: +sz.diameter, vheight: +sz.vheight, sample: !typed, base,
     outlet: simple === 'plain' ? 'none' : p.skirt === 'bottom' || p.skirt === 'drain' ? p.skirt : p.skirt === 'fmlc' ? 'midlow' : 'low', tempKind: !p.probe ? 'none' : simple || a?.automation === 'none' ? 'analog' : ['analog', 'external'].includes(a?.defTempKind) ? a.defTempKind : 'electronic',      // Temperature Defaults (2026-12-05); External (2026-12-06)
-    ...(a?.defTempMount === 'direct' ? { tempMount: 'direct' } : {}), tangential: p.tangential ? sideOfPlace(p.tangential) : 'none', sparge: p.sparge ? sideOfPlace(p.sparge) : 'none',
+    ...(a?.defTempMount === 'direct' ? { tempMount: 'direct' } : {}), ...(['ng', 'hplp', 'lplp'].includes(a?.defGas) ? { gas: a.defGas } : {}), tangential: p.tangential ? sideOfPlace(p.tangential) : 'none', sparge: p.sparge ? sideOfPlace(p.sparge) : 'none',
     steam: p.steamSlayer ? sideOfPlace(p.steamSlayer) : 'none', sight: p.sight || 'none', probe,
     heat: electric || (p.element2 && !gas) ? 'element' : gas ? 'gas' : 'none', heater: (p.element || (!electric && p.element2)) && acrossOf(p.element || p.element2) < 0.5 ? 'backLeft' : 'backRight',
     // no Manual Valve assumed on the Outlet or Tangential Inlet (OakBarn Brewery, 2026-11-30: "Do not assume a manual valve on an outlet.
@@ -1682,7 +1682,7 @@ export function startAnswers(ctx, list = SETUP_QUESTIONS) {
   for (const q of list) if (q.other) a[q.other.key] = String(ctx.defaults?.[q.other.key] ?? '');      // Other's own words (2026-12-02)
   for (const q of list) if (q.sky) { const st = a[q.id] ? !!skyStartOf(q, a[q.id]) : true; a[q.sky.key] = st ? ctx.defaults?.[q.sky.key] !== false : ctx.defaults?.[q.sky.key] === true; }      // Skynet Control?: the start of the one ticked unless saved the other way
   if (ctx.defaults?.defProbeType) a.defProbeType = ctx.defaults.defProbeType;
-  for (const k of ['defTempKind', 'defTempMount', 'hsvOutletValve', 'hsvTangentialValve']) if (ctx.defaults?.[k]) a[k] = ctx.defaults[k];      // Temperature Defaults (2026-12-05)      // Default settings' Probe Type: a new vessel's probe starts on it
+  for (const k of ['defTempKind', 'defTempMount', 'hsvOutletValve', 'hsvTangentialValve', 'defGas']) if (ctx.defaults?.[k]) a[k] = ctx.defaults[k];      // Temperature Defaults (2026-12-05)      // Default settings' Probe Type: a new vessel's probe starts on it
   for (const q of list) if (q.temp && ctx.defaults?.[q.temp]) a[q.temp] = ctx.defaults[q.temp];
   for (const q of list) if (q.chamber) for (const k of [q.chamber.method, q.chamber.temp]) if (ctx.defaults?.[k]) a[k] = ctx.defaults[k];      // a Chamber's Method and Temperature      // a fermentor's Temperature (2026-12-06)
   for (const q of list) if (q.vol) { const l = ctx.defaults?.[q.vol + 'L']; a[q.vol + 'L'] = l ?? null; a[q.vol] = volShown(l, a.units); }      // a size beside the Tick Boxes
@@ -1826,7 +1826,8 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
     // an All in One: Used for is All in One (its other pages are not asked); Skynet Control? saved only when unticked (as on Default settings)
     if (q.sky) { const t = a[q.id]; if (skyTicksOf(q).some(x => String(x) === String(t))) { if (q.sky.use && t === 'aio') brewDefaults[q.sky.use] = 'aio'; const on = a[q.sky.key] ?? skyStartOf(q, t); if (!!on !== !!skyStartOf(q, t)) brewDefaults[q.sky.key] = !!on; else delete brewDefaults[q.sky.key]; } else delete brewDefaults[q.sky.key]; }
     if (q.other) { const t = String(a[q.other.key] ?? '').trim(); if (t && a[q.id] === q.other.tick) brewDefaults[q.other.key] = t; else delete brewDefaults[q.other.key]; }      // a vessel's Label
-    if (q.temp) { const t = a[q.temp]; if (POT_TEMP_PICK.some(([k]) => k === t)) brewDefaults[q.temp] = t; else delete brewDefaults[q.temp]; }
+    if (q.temp) { const t = a[q.temp]; if (POT_TEMP_PICK.some(([k]) => k === t)) brewDefaults[q.temp] = t; else delete brewDefaults[q.temp];
+      const pk = q.temp.replace(/Temp$/, 'ProbeType'); if (a[pk]) brewDefaults[pk] = a[pk]; else delete brewDefaults[pk]; }      // and its Probe Type (2026-12-07)
     if (q.chamber) for (const k of [q.chamber.method, q.chamber.temp]) { if (a[k]) brewDefaults[k] = a[k]; else delete brewDefaults[k]; }
     if (q.vol) { const l = a[q.vol + 'L']; if (+l > 0) brewDefaults[q.vol + 'L'] = Math.round(+l * 1000) / 1000; else delete brewDefaults[q.vol + 'L']; }      // a size, in liters
     if (q.save === 'defaults') {

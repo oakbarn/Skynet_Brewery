@@ -37,7 +37,7 @@ import { CAL_KINDS, CAL_TYPES, calSummary, pairsFrom, pairsText, pwmVolts } from
 import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, startTabFor, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, cloneName, cloneNumber, widgetTypeId, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe } from './recipeinterview.js';
-import { PELTIER_DB_POP, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, GAS_BURNER_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeChoices, chamberProbeOf } from './setupinterview.js';
+import { PELTIER_DB_POP, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, GAS_BURNER_PICS, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeChoices, chamberProbeOf } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -233,7 +233,7 @@ const IFACE_USB_NOTE = 'USB Not assigned. The USB cable must be connected betwee
 let ivIfaceAuto = null;      // the Setup Interview's Interface page that last opened Add Interface by itself
 // an External Temperature picked anywhere (a vessel box, Build a Vessel, Default settings, a fermentor): one Acknowledge pop-up (OakBarn
 // Brewery, 2026-12-06: "treat like a Dial Gauge, Check it and acknowledgement")
-document.addEventListener('change', e => { const t = e.target; if (t?.tagName === 'SELECT' && /^(tempKind|_probe4|defTempKind|f\d+Temp)$/.test(t.dataset?.k || '') && t.value === 'external') bluePopup(...EXTERNAL_ACK); }, true);
+document.addEventListener('change', e => { const t = e.target; if (t?.tagName === 'SELECT' && /^(tempKind|_probe4|_defProbe4|defTempKind|f\d+Temp)$/.test(t.dataset?.k || '') && t.value === 'external') bluePopup(...EXTERNAL_ACK); }, true);
 function bluePopup(title, lines, cls = 'blue') {      // cls 'bad': the red one (an Interface turned Off)
   const box = h('div', { class: 'bluePopBox center' }), shut = () => box.remove();
   box.append(h('div', { class: 'boilAskNotice ' + cls, role: cls === 'bad' ? 'alert' : 'status' }, h('button', { type: 'button', class: 'boilAskClose', title: 'Close', onclick: shut }, '✕'),
@@ -1728,6 +1728,9 @@ function groupChoices(sound, paths) {
 // not a folder, the pictures that suit an Igniter. It is the first group of an Igniter's picture lists and is picked to start.
 const IGNITER_GROUP = 'Igniter';
 // the Gas Burner picture under a gas heated vessel: no flame, and the flame while its Gas Burner Valve is open
+// a fermentor's picture on its Tab: the drawing ticked for it in the Setup Interview, its lines grey (the page's color is not there)
+const FERM_H = 240;
+const fermPicSvg = k => FERMENTOR_PICS[k].replace(/currentColor/g, '#7f7f7f').replace(/ width="60" height="90"/, ' preserveAspectRatio="none"');
 const BURNER_OFF = 'Images/Skynet/Other_Equipment/Burner No Flame.svg', BURNER_ON = 'Images/Skynet/Other_Equipment/Burner_Jet_Flame.svg';
 // the Flat Plate and Pilot drawings, cold (off) and lit (on), for the kind picked (OakBarn Brewery, 2026-12-04: "LEDs are Fine but Graphic of Flat
 // Plate and Pilot if that was chosen")
@@ -1907,6 +1910,7 @@ function buildVessel(g) {
   else if (g.image && t === 'bfit' && +g.turn) n.append(h('div', { class: 'bfImg', style: `background-image:url("${media(g.image)}");transform:rotate(${+g.turn}deg)` }));   // a turned Tab_Fitting
   else if (!g.image && isIceCan(g)) { n.classList.add('has-img'); n.style.backgroundImage = `url("${iceCanPic(g.w, g.h)}")`; }     // the Ice Water Can: drawn for its own box (Rule 19.8)
   else if (!g.image && isStove(g)) { n.classList.add('has-img'); n.style.backgroundImage = `url("${stovePic(g.w, g.h, stoveOutType(g))}")`; }     // a Stove Top Vessel: drawn for its own box (Rule 19.7)
+  else if (g.fermPic && FERMENTOR_PICS[g.fermPic]) { n.classList.add('has-img'); n.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(fermPicSvg(g.fermPic))}")`; }     // a fermentor: the picture ticked for it (2026-12-07)
   else if (g.pot) { n.classList.add('has-img'); n.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(potSvg({ ...g.pot, vtype: g.vtype, falseBottom: g.pot.answers?.falseBottom, vheight: g.vheight ?? g.pot.vheight, diameter: g.diameter ?? g.pot.diameter, units: g.units || g.pot.units }))}")`; }     // the Stainless Pot: drawn to its Height and Diameter (Rule 19.13)
   else if (g.image && !isUnit({ ...g, loose: false })) n.style.backgroundImage = `url("${hasMaterial(g) ? matPic(g.image, g.material) : media(g.image)}")`;     // a Skynet Fitting is drawn once only, by its .bfImg above (not a second time, unturned, behind it)
   if (g.vwidget && isSkyV(g)) n.append(...vwParts(g));       // a Vessel Widget draws its Probe and Element, and in Edit layout what is not Placed
@@ -8216,11 +8220,32 @@ async function buildBrewery(a, how) {
   // the Build Tab is the Hot Side only: a fermentor's Devices and controls go straight on the Fermentor Tab, one row per fermentor (OakBarn
   // Brewery, 2026-12-06: "fermentors go to a Fermentor Tab"; "This is Hot side only"; a Rule 4.1 exception)
   const hotOnly = (e, t) => { if (t[0] !== 'f' || !draft.workspaces.some(w => w.name === e.workspace && !w.build)) keepOnBuild(e); };
+  // each fermentor's own picture on its Fermentor Tab, the one ticked for it, at the left of its row (OakBarn Brewery, 2026-12-07, his
+  // Fermentor 1 of 3 picture: "Graphic becomes the Fermentor Graphic when placed on the Ferment Tab"), sized to each other by their
+  // Gallons (the same, "Make graphic proportional to each other based on Gallons"): the biggest FERM_H tall, the others by the cube root
+  // of their Volume (twice the gallons, 1.26 times as tall, as Rule 5.32); one with no Volume as the smallest
+  const fermGeo = {}; { const nF = fermentorCountOf(a.fermentorCount) || 0, ls = n => +a[`f${n}SizeL`] || +volLiters(a[`f${n}Size`], a.units) || 0;
+    const vols = Array.from({ length: nF }, (_, i) => ls(i + 1)), big = Math.max(0, ...vols), small = Math.min(...vols.filter(v => v > 0), big) || 0;
+    let y = 60;
+    for (let n = 1; n <= nF; n++) {
+      const v = vols[n - 1] || small, hh = Math.round(big ? FERM_H * Math.cbrt(v / big) : FERM_H), ww = Math.round(hh * 2 / 3), t = `f${n}`;
+      fermGeo[t] = { x: 40, y, w: ww, h: hh, row: { x: 40 + Math.round(FERM_H * 2 / 3) + 40, y: y + 20, n: 0 } };
+      const pic = a[`f${n}Type`], ws = interviewTabOf(a, t);
+      if (FERMENTOR_PICS[pic] && draft.workspaces.some(x => x.name === ws)) {
+        const label = String(a[`f${n}Label`] ?? '').trim() || `Fermentor ${n}`;
+        const base = plainLetters(label).replace(/\s+/g, '_').replace(/[^\w]/g, '') || `Fermentor_${n}`;
+        let name = base; for (let i = 2; [...draft.elements, ...draft.graphics].some(q => String(q.name ?? '').toLowerCase() === name.toLowerCase()); i++) name = `${base}_${i}`;
+        const g = { id: newId(), kind: 'vessel', vesselType: 'vessel', vtype: 'Fermenter', fermPic: pic, name, label, workspace: ws, x: 40, y: y + Math.round((FERM_H - hh) / 2), w: ww, h: hh, units: a.units, ...(v ? { capacity: v } : {}) };
+        stackNew(g); draft.graphics.push(g); made.push(label);
+      }
+      y += Math.max(200, FERM_H + 40);
+    } }
+  const fermRow = t => fermGeo[t]?.row ? { ...fermGeo[t].row } : { x: 40, y: 60 + (+t.slice(1) - 1) * 200, n: 0 };
   // the Devices with no IP on a vessel: on the Build Tab, as saved on the list
   for (const x of list) {
     const dv = devs[x.id]; if (!dv || placed.has(x.id)) continue;
     // under its own vessel (a gas burner valve, an igniter), side by side; a fermentor's Devices to the right of the vessels
-    const wsT = tabOf(dv, x.t), u = under[x.t] ??= wsT === tab ? { x: left, y: 60, n: 0 } : { x: 40, y: 60 + (+x.t.slice(1) - 1) * 200, n: 0 };      // a fermentor's: on its Fermentor Tab, one row each (2026-12-06)
+    const wsT = tabOf(dv, x.t), u = under[x.t] ??= wsT === tab ? { x: left, y: 60, n: 0 } : fermRow(x.t);      // a fermentor's: on its Fermentor Tab, one row each (2026-12-06)
     if (dv.external) {      // Externally Controlled (a Peltier): no Interface or Port, a Switch set by hand like a Manual control, with its Label and Voice Command
       const w = { type: 'switch', label: dv.label, workspace: wsT, x: u.x + u.n * 180, y: u.y, w: 150, h: 150, confirmation: true, ...(x.k === 'peltier' ? { byHandNote: MONITOR_NOTE } : {}), ...(dv.apiName ? { apiName: dv.apiName } : {}) }; u.n++;
       w.name = widgetSuggestion(w); autoNamed.add(w); hotOnly(w, x.t); stackNew(w); draft.elements.push(w); placed.add(x.id); continue;
@@ -8240,7 +8265,7 @@ async function buildBrewery(a, how) {
   for (const t of new Set(list.map(x => x.t))) {
     const cool = devs[`${t}_peltier`], heat = devs[`${t}_peltierHeat`], probe = devs[`${t}_probe`];
     if (!cool || cool.external || !heat || !probe) continue;
-    const u = under[t] ??= t[0] === 'f' ? { x: 40, y: 60 + (+t.slice(1) - 1) * 200, n: 0 } : { x: left, y: 60, n: 0 }, label = `${targetWords(t)} Peltier`;
+    const u = under[t] ??= t[0] === 'f' ? fermRow(t) : { x: left, y: 60, n: 0 }, label = `${targetWords(t)} Peltier`;
     const e = { type: FERM_TYPE, label, workspace: tabOf(cool, t), input: probe.name, heat: heat.name, cool: cool.name, mode: 'auto', ...Object.fromEntries(FERM_SETTINGS.map(([, k, , d]) => [k, d])),
       x: u.x + u.n * 210, y: u.y, w: 190, h: 60, offText: 'OFF' }; u.n++;
     const base = plainLetters(label).replace(/\s+/g, '_').replace(/[^\w]/g, '');
@@ -8263,7 +8288,7 @@ async function buildBrewery(a, how) {
   // a heat source or a way of cooling with Skynet Control? unticked: a Manual control (a Switch with a confirmation), under its vessel or
   // fermentor (OakBarn Brewery, 2026-12-04, his 4.2 picture: "Unchecked becomes manual widget with confirmation"; his 4.25 picture)
   const manualCtl = (t, words, note) => {
-    const u = under[t] ??= t[0] === 'f' ? { x: 40, y: 60 + (+t.slice(1) - 1) * 200, n: 0 } : { x: left, y: 60, n: 0 }, label = `${targetLabel(a, t)} ${words}`;
+    const u = under[t] ??= t[0] === 'f' ? fermRow(t) : { x: left, y: 60, n: 0 }, label = `${targetLabel(a, t)} ${words}`;
     const w = { type: 'switch', label, workspace: tabOf(null, t), x: u.x + u.n * 180, y: u.y, w: 150, h: 150, confirmation: true, ...(note ? { byHandNote: note } : {}) };
     // a Hot Side one is a Widget: in the Widget Reservation Area, one under the other (his Build layout picture)
     if (t[0] !== 'f') Object.assign(w, { x: BUILD_AREAS.widget.x, y: widgetAreaY(draft.elements, w.workspace) }); else u.n++;
@@ -8321,7 +8346,7 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
       // Click Rule!"); its Device Type drop down changes it
       // a Sparge Return probe or a fermentor's probe with none picked starts on the Default Probe Type, Vessel 1's (OakBarn Brewery, 2026-12-06,
       // his Interface picture: "Default this to the same default as Vessel 1 Temperature Probe Default")
-      let key = ivProbeSwap?.key; if (!key) { let pt = ''; try { pt = x.t[0] === 'f' ? '' : interviewPot(a, x.t)[x.k === 'spargeProbe' ? 'spargeProbeType' : 'probeType']; } catch { }
+      let key = ivProbeSwap?.key; if (!key) { let pt = ''; try { pt = x.t[0] === 'f' ? a?.[`${x.t}ProbeType`] || '' : interviewPot(a, x.t)[x.k === 'spargeProbe' ? 'spargeProbeType' : 'probeType']; } catch { }
         key = tempKinds().find(([, l]) => l === (pt || S.config.brewDefaults?.defProbeType || a?.defProbeType))?.[0]; }
       // nothing picked before: the short Type of Temperature Probe pop-up (OakBarn Brewery, 2026-11-30: "now without all the clutter it is OK")
       if (!key) { key = await choose(`Type of Temperature Probe: ${title}`, tempKinds().map(([k, l, x]) => [l, k, PROBE_SHORT_TIPS[probeShortKey(x)]]), undefined, true); if (key === undefined) return null; }
@@ -8952,7 +8977,10 @@ const partsSeeded = new Set();      // the vessels' parts pages already started 
 // a vessel's Label (OakBarn Brewery, 2026-12-06, his Vessel 2 picture, word for word, typos fixed)
 const VESSEL_LABEL_WHY = units => 'The label is how YOU identify this vessel. It affects the suggested name but does not even need to be unique. It should be in YOUR plain way that you would refer to it in YOUR Brewery to a fellow brewer. OakBarn Brewery calls its ' + (units === 'Metric' ? '190 liter' : '50 gallon') + ' HLT the Big Mac. So ours is labeled Big Mac. This field must be filled in.';      // liters in Metric (OakBarn Brewery, 2026-12-06)
 const LABEL_NEEDED = 'The Label is mandatory and must be filled in before Next will unlock.';
-const defDeclined = new Set(), VESSEL_ONE_DEFAULTS = ['skirt', 'probe'];      // the Tangential Inlet tick is not a default, only its valve (2026-12-06)
+// a default asked once in a Setup Interview is never asked again in it, whether the answer was Yes or No (OakBarn Brewery, 2026-12-07:
+// "Once set in an interview, the Save Default dialog should not come up again ... select once, then does not come again"); by the
+// Default settings key each answer saves
+const defAsked = new Set(), VESSEL_ONE_DEFAULTS = ['skirt', 'probe'];      // the Tangential Inlet tick is not a default, only its valve (2026-12-06)
 // a Vessel 1 box place back to its part's place on the vessel (the box's Outlet, Temperature Where It Is and Tangential Inlet)
 // the box's Tangential Inlet tick is NOT a default, only its Tangential Valve (OakBarn Brewery, 2026-12-06: "It was not an error. I want
 // only the Valve defaulted but not the check box")
@@ -8967,27 +8995,35 @@ function vesselOneDiffs(a, v) {
   // Vessel # 1 picture with those three circled)
   for (const [k, t] of VESSEL_PARTS) { if (!VESSEL_ONE_DEFAULTS.includes(k) || (hsv[k] || '') === (now[k] || '')) continue;
     const word = partWord(k), at = now[k] ? spotsOf(k).find(([x]) => x === now[k])?.[1] : '';
-    out.push({ words: now[k] ? `${word} at ${at}` : `no ${word}`, set: nd => { const p = partsClean(nd.hsvParts); if (now[k]) p[k] = now[k]; else delete p[k]; nd.hsvParts = p; } }); }
+    out.push({ key: 'hsvParts.' + k, words: now[k] ? `${word} at ${at}` : `no ${word}`, set: nd => { const p = partsClean(nd.hsvParts); if (now[k]) p[k] = now[k]; else delete p[k]; nd.hsvParts = p; } }); }
   for (const [k, part, vf] of [['Outlet', 'skirt', 'outletValve'], ['Tangential', 'tangential', 'tangentialValve']]) { if (!now[part] && !(part === 'tangential' && w && w.tangential && w.tangential !== 'none')) continue;
     const x = a?.[`${v}${k}Valve`] || w?.[vf] || '', l = MANUAL_VALVES.find(([y]) => y === x)?.[1];
-    if (l && x !== (d[`hsv${k}Valve`] || '')) out.push({ words: `${l} as the ${k === 'Outlet' ? 'Drain' : 'Tangential'} Valve`, set: nd => { nd[`hsv${k}Valve`] = x; } }); }
+    if (l && x !== (d[`hsv${k}Valve`] || '')) out.push({ key: `hsv${k}Valve`, words: `${l} as the ${k === 'Outlet' ? 'Drain' : 'Tangential'} Valve`, set: nd => { nd[`hsv${k}Valve`] = x; } }); }
   // the Temperature (Electronic or Analog Gauge; asked until a Default is saved, 2026-12-06: "All become defaults 3A, 4, 5A, 4A"), the
   // Thermowell and, for an Electronic one, its Probe Type (his vessel box picture:
   // "Temperature is Analog Dial Gauge on vessel 1. That becomes the default and probe stays as Choose for the default")
   if (now.probe && w && tempKindOk(w.tempKind)) {
-    if (w.tempKind !== d.defTempKind) out.push({ words: `${POT_TEMP.find(([k]) => k === w.tempKind)?.[1] || 'Electronic'} as the Temperature`, set: nd => { nd.defTempKind = w.tempKind; } });
-    if (w.tempMount && w.tempMount !== (d.defTempMount || 'thermowell')) out.push({ words: `${w.tempMount === 'direct' ? 'Direct' : 'Thermowell'} as the Thermowell`, set: nd => { nd.defTempMount = w.tempMount; } });
-    if (w.tempKind === 'electronic' && w.probeType && w.probeType !== d.defProbeType) out.push({ words: `${w.probeType} as the Probe Type`, set: nd => { nd.defProbeType = w.probeType; } }); }
-  return out.filter(x => !defDeclined.has(x.words));
+    if (w.tempKind !== d.defTempKind) out.push({ key: 'defTempKind', words: `${POT_TEMP.find(([k]) => k === w.tempKind)?.[1] || 'Electronic'} as the Temperature`, set: nd => { nd.defTempKind = w.tempKind; } });
+    if (w.tempMount && w.tempMount !== (d.defTempMount || 'thermowell')) out.push({ key: 'defTempMount', words: `${w.tempMount === 'direct' ? 'Direct' : 'Thermowell'} as the Thermowell`, set: nd => { nd.defTempMount = w.tempMount; } });
+    if (w.tempKind === 'electronic' && w.probeType && w.probeType !== d.defProbeType) out.push({ key: 'defProbeType', words: `${w.probeType} as the Probe Type`, set: nd => { nd.defProbeType = w.probeType; } }); }
+  return out;
 }
-async function askVesselOneDefaults(a, v) {
-  if (!can('admin') || !isVesselOne(v)) return;
-  const l = vesselOneDiffs(a, v); if (!l.length) return;
+// the Gas Type a new burner starts on (OakBarn Brewery, 2026-12-07: "Need a Default for type of Gas (Natural or Propane)"; "Set on first
+// occurrence of Gas Type in the interview"): the first vessel box with a Gas Burner offers its Gas as the default
+function gasDiffs(a, v) {
+  let w = null; try { w = interviewPot(a, v); } catch { }
+  const g = w?.heat === 'gas' ? POT_GAS.find(([k]) => k === w.gas) : null, d = S.config.brewDefaults || {};
+  return g && g[0] !== d.defGas ? [{ key: 'defGas', words: `${g[1]} as the Gas Type`, set: nd => { nd.defGas = g[0]; } }] : [];
+}
+async function askVesselOneDefaults(a, v, gasOnly = false) {
+  if (!can('admin') || (!gasOnly && !isVesselOne(v))) return;
+  const l = [...(gasOnly ? [] : vesselOneDiffs(a, v)), ...gasDiffs(a, v)].filter(x => !defAsked.has(x.key)); if (!l.length) return;
+  for (const x of l) defAsked.add(x.key);
   const said = l.map(x => `"${x.words}"`), list = said.length > 1 ? `${said.slice(0, -1).join(', ')} and ${said.at(-1)}` : said[0];
   const yes = await choose(`Do you want to save ${list} as defaults for future vessel builds?\n(☰ Menu > Default settings > Hot Side Vessel Default)`, [['Yes', true], ['No', false]], undefined);
-  if (yes !== true) { for (const x of l) defDeclined.add(x.words); return; }
+  if (yes !== true) return;
   const nd = S.config.brewDefaults ||= {}; for (const x of l) x.set(nd);      // the same object an open Setup Interview keeps, so its Finish keeps it
-  for (const k of ['hsvOutletValve', 'hsvTangentialValve', 'defProbeType', 'defTempKind', 'defTempMount']) if (k in nd && a) a[k] = nd[k];
+  for (const k of ['hsvOutletValve', 'hsvTangentialValve', 'defProbeType', 'defTempKind', 'defTempMount', 'defGas']) if (k in nd && a) a[k] = nd[k];
   await api('PUT', '/ui/settings', { brewDefaults: nd });
   toast('Saved as defaults for future vessel builds');
 }
@@ -9645,7 +9681,7 @@ async function vesselBuilder(pre = null) {
   // a new vessel starts on the one Hot Side Vessel Default (OakBarn Brewery, 2026-12-05: "Applies to any new vessel"): its parts where it
   // has them, its Drain Valve and Tangential Valve (Choose until one is picked)
   const hp = bd.hsvParts ? interviewPot({ ...bd }, 'hsv', false) : null, hs = hp ? Object.fromEntries(['outlet', 'tangential', 'sparge', 'steam', 'sight', 'probe'].map(k => [k, hp[k]])) : {};
-  const w = potStart({ probeType: bd.defProbeType || '', tempKind: tempKindOk(bd.defTempKind) ? bd.defTempKind : 'electronic', tempMount: bd.defTempMount === 'direct' ? 'direct' : 'thermowell',
+  const w = potStart({ ...(POT_GAS.some(([k]) => k === bd.defGas) ? { gas: bd.defGas } : {}), probeType: bd.defProbeType || '', tempKind: tempKindOk(bd.defTempKind) ? bd.defTempKind : 'electronic', tempMount: bd.defTempMount === 'direct' ? 'direct' : 'thermowell',
     ...hs, ...(hp && hs.probe === 'none' ? { tempKind: 'none' } : {}), outletValve: bd.hsvOutletValve || '', tangentialValve: bd.hsvTangentialValve || '', ...(pre || {}), workspace: tabs.some(([n]) => n === from) ? from : tabs[0]?.[0] || '' });
   const oks = $$('#dlg button[value="ok"]'), tips = oks.map(b => b.title);
   try {
@@ -18148,7 +18184,7 @@ async function setupInterview({ first = false } = {}) {
   // never two at once (OakBarn Brewery, 2026-12-04, his 6.5 picture: two Setup Interview headers stacked): one already open stays the one
   if (document.querySelector('dialog.setupDlg[open]')) return;
   if (!S.boil) try { S.boil = await api('GET', '/ui/boiltemp'); } catch { }
-  const ctx = setupCtx(), a = setupStart(ctx), answered = answeredAtStart(ctx);
+  const ctx = setupCtx(), a = setupStart(ctx), answered = answeredAtStart(ctx); defAsked.clear();      // each Setup Interview asks each default once
   // a must question (1. Units, 2. Brewer Type) whose answer is saved counts as answered, even when the list of answered questions was not
   // kept (a new Schema, an older save), so the step hot spots are never all ⛔ past them (OakBarn Brewery, 2026-11-30: "why are the section
   // hot spots do not enter. I want to navigate back so I should be able to")
@@ -18270,6 +18306,7 @@ async function setupInterview({ first = false } = {}) {
         // Vessel 1's parts, its box or its Manual Valves: one question for what is not the default yet, then on (2026-12-05)
         const v1 = q.kind === 'valves' ? q.vessel : q.id.replace(/(Parts|Box)$/, ''), to = langBack();
         if (isVesselOne(v1) && (q.id === v1 + 'Parts' || q.id === v1 + 'Box' || q.kind === 'valves')) return askVesselOneDefaults(a, v1).catch(e => toast(e.message, true)).finally(() => go(to));
+        if (q.kind === 'vesselbox' && !defAsked.has('defGas')) return askVesselOneDefaults(a, v1, true).catch(e => toast(e.message, true)).finally(() => go(to));      // any vessel's box: its Gas Type, once
         go(to);
       };
       // back to the page 9. Help Language was opened from, else the next page
@@ -18438,9 +18475,8 @@ async function setupInterview({ first = false } = {}) {
               'Skynet Control? ', h('input', { type: 'checkbox', ...((a[q.sky.key] ?? skyStartOf(q, on)) ? { checked: true } : {}), onchange: e => { a[q.sky.key] = e.target.checked;
                 // a fermentor's Temperature follows the tick: Electronic under Skynet Control, External without it (OakBarn Brewery,
                 // 2026-12-06, his 4.27 picture: "Should be External if no Skynet Control"); a pick made after the tick is kept
-                if (q.temp) { delete a[q.temp]; const ts = e.target.closest('dialog, body')?.querySelector(`select[data-k="${q.temp}"]`), n = +q.temp.slice(1, -4);
-                  if (ts) { ts.value = fermTempOf(a, n); ts.disabled = fermTempLocked(a, n); ts.title = ts.disabled ? 'Under Skynet Control: the Electronic probe Skynet reads.' : ''; } }
-                persist(); if (q.chamber && on === 'chamber') draw();      // its Method of Control and Temperature show or go
+                if (q.temp) delete a[q.temp];
+                persist(); if (q.temp || (q.chamber && on === 'chamber')) draw();      // its Temperature list follows the tick; a Chamber's Method of Control and Temperature show or go
                 const what = ch.find(([k]) => String(k) === String(on))?.[1]?.replace(/\n/g, ' ') || 'It';
                 if (e.target.checked && on === 'peltier') bluePopup(PELTIER_DB_POP.title, PELTIER_DB_POP.lines); else { const pp = skyPop(what, e.target.checked); bluePopup(pp.title, pp.lines); } } })))) : '',
             // Other ticked: its box under it, never blank (OakBarn Brewery, 2026-12-02, his 4.3 picture: "if Other selected the Other Field
@@ -18471,9 +18507,18 @@ async function setupInterview({ first = false } = {}) {
             q.vol ? h('p', { class: 'setupPlace' }, h('label', {}, h('b', {}, 'Size: '), h('input', { type: 'number', min: 0, step: 'any', inputmode: 'decimal', style: 'width:7em', title: 'How much this fermentor holds',
               value: a[q.vol] ?? '', oninput: e => { a[q.vol] = e.target.value; a[q.vol + 'L'] = volLiters(e.target.value, a.units); } }), ' ', a.units === 'Metric' ? 'liters' : 'gallons')) : '',
             // its Temperature (OakBarn Brewery, 2026-12-06): Electronic, Analog Gauge or External; under Skynet Control it is the probe Skynet reads
-            q.temp && a[q.id] ? h('p', { class: 'setupPlace' }, h('label', { title: TEMP_KIND_TIP }, h('b', {}, 'Temperature: '),
-              (sel => { const n = +q.temp.slice(1, -4), sky = fermTempLocked(a, n); sel.value = fermTempOf(a, n); sel.disabled = sky; if (sky) sel.title = 'Under Skynet Control: the Electronic probe Skynet reads.';
-                return sel; })(h('select', { 'data-k': q.temp, onchange: e => { a[q.temp] = e.target.value; persist(); if (q.chamber) draw(); } }, ...POT_TEMP_PICK.map(([k, w]) => h('option', { value: k }, w)))))) : '',
+            // one Temperature list, as on the vessel box: under Skynet Control only the Probe Types Skynet reads, starting on the Default Temperature
+            // Probe; without it the probes, Analog Gauge and External Controlled (OakBarn Brewery, 2026-12-07, his Fermentor 2 picture: "DDLB of
+            // Temperature Types available for Skynet control. Defaults to the standard Default for Temperature Probes")
+            q.temp && a[q.id] ? h('p', { class: 'setupPlace' }, h('label', { title: PROBE4_TIP }, h('b', {}, 'Temperature: '),
+              (() => { const n = +q.temp.slice(1, -4), pk = `f${n}ProbeType`, sky = fermTempLocked(a, n), probes = probeChoices().filter(([k]) => k);
+                const def = probes.find(([k]) => k === (a[pk] || S.config.brewDefaults?.defProbeType || a.defProbeType))?.[0] || probes[0]?.[0] || '';
+                const kind = fermTempOf(a, n), sel = h('select', { 'data-k': q.temp, title: sky ? 'Under Skynet Control: the Probe Type Skynet reads.' : '', onchange: e => { const v = e.target.value;
+                  if (PROBE4_MORE.some(([k]) => k === v)) a[q.temp] = v; else { a[q.temp] = 'electronic'; a[pk] = v; } persist(); if (q.chamber) draw(); } },
+                  // no Skynet Control: only External Controlled and Analog Gauge (OakBarn Brewery, 2026-12-07, his Fermentor 1 picture:
+                  // "For No Skynet control DDLB limited to External, Analog Gauge")
+                  ...(sky ? probes : [...PROBE4_MORE].reverse()).map(([k, w]) => h('option', { value: k }, w)));
+                sel.value = sky ? (kind === 'electronic' ? def : kind) : (kind === 'analog' ? 'analog' : 'external'); return sel; })())) : '',
             // a Fermentation Chamber under Skynet Control: its Method of Control and its own Temperature (OakBarn Brewery, 2026-12-06, his
             // Fermzilla picture: "If under Skynet Control DDLB Methods of control ... and a Temperature Gauge with Option to use one in a
             // fermentor or a separate gauge")
@@ -21018,10 +21063,13 @@ function renderDefaultTab(box) {
     // control starts with in the Setup Interview (ticked: Skynet runs it from a Port; unticked: a Manual control you switch by hand)
     ['_skd', 'Skynet Control Defaults', 'head'],
     ...SKY_DEFAULTS.map(([k, w]) => [k, w, 'tick', null, false, false, { tip: `Ticked: a new ${w.replace(/s$/, '')} starts with Skynet Control (Skynet turns it on and off from a Port). Unticked: it starts as a Manual control you switch by hand.` }]),
+    // Gas Defaults (OakBarn Brewery, 2026-12-07: "Need a Default for type of Gas (Natural or Propane)"): the Gas a new Gas Burner starts on
+    ['_gsd', 'Gas Defaults', 'head'],
+    ['defGas', 'Gas Type', 'sel', [['', 'Choose'], ...POT_GAS], false, false, { tip: 'The Gas a new Gas Burner starts on. The Setup Interview asks once, at the first Gas Burner.' }],
     ['_tp', 'Temperature Defaults', 'head'],
-    ['defTempKind', 'Temperature', 'sel', POT_TEMP_PICK, false, false, { tip: DEF_TEMP_TIP }],
+    // one Probe Type list, as on the vessel box (OakBarn Brewery, 2026-12-07, his Vessel # 1 picture: "Add Analog Gauge, External Controlled")
+    ['_defProbe4', 'Probe Type', 'sel', probe4Choices(), false, false, { tip: 'What a new vessel\'s Temperature Probe starts with. ' + PROBE4_TIP }],
     ['defTempMount', 'Thermowell', 'sel', POT_TEMP_MOUNT, false, false, { tip: 'Thermowell: the probe sits in a closed stainless tube. Direct: the probe is in the liquid.' }],
-    ['defProbeType', 'Probe Type', 'sel', probeChoices(), false, false, { tip: 'The Probe Type a new vessel\'s Temperature Probe starts with. ' + PROBE_TYPE_TIP }],
     ['_mf', 'Pumps', 'head'],      // Pumps (OakBarn Brewery, 2026-12-02, his Pumps picture; was Manifold)
     // only the two simple defaults (OakBarn Brewery, 2026-12-02: "Pumps only those 2 simple defaults no pump 1 - n"): what a new pump starts
     // with in the Setup Interview; the pumps themselves are set there
@@ -21083,6 +21131,7 @@ function renderDefaultTab(box) {
   const du = displayUnits(d);
   if (d.waterToGrain !== undefined) d._w2g = Math.round(ratioTo(d.waterToGrain, du.ratioUnit) * 100) / 100;
   { const p = partsClean(d.hsvParts); for (const [k] of HSV_PARTS) d['_hsv_' + k] = p[k] ?? ''; }      // the Hot Side Vessel Default: its parts
+  d._defProbe4 = probe4Read({ tempKind: tempKindOk(d.defTempKind) ? d.defTempKind : 'electronic', probeType: d.defProbeType || '' })._probe4;      // its one Probe Type list
   d._batch = Math.round(lTo(d.batchL, volUnit(d.units)) * 100) / 100;      // kept in liters, shown in Gallons or Liters (Default Tab 3)
   d._grainLabel = grainWtLabel(d.units);
   // the boil temperature place (☰ Menu > Default settings > Boil temperature): kept in metres and hPa, shown per Units (Rule 2.59)
@@ -21094,11 +21143,6 @@ function renderDefaultTab(box) {
   Object.assign(d, mdWas);
   const f = paneForm(fields, d, () => { }, !admin);
   defHsvGrid(f.body);
-  // Probe Type only when the Temperature is Electronic (2026-12-05)
-  { const tk = f.box.querySelector('[data-k="defTempKind"]'), pt = f.box.querySelector('[data-k="defProbeType"]');
-    const rowOf = e => { while (e?.parentElement && !e.parentElement.matches('.menuForm, .dlgBox')) e = e.parentElement; return e; };
-    const sync = () => { const row = rowOf(pt); if (!row) return; const off = !TEMP_READ(tk?.value); row.classList.toggle('hidden', off); row.previousElementSibling?.classList.toggle('hidden', off); };
-    tk?.addEventListener('change', sync); sync(); }
   if (admin) profAddWatch(f.box, { mashProfile: 'mash', boilProfile: 'boil', waterProfile: 'water' });
   // the Brewery Name is a Patron perk (Panel Update 10, item 4): greyed out with the ⛔ for a non-Patron (Rule 18.46); what was typed is kept
   if (!S.patron?.brewery) { const bn = f.box.querySelector('[data-k="breweryName"]'); if (bn) bn.disabled = true; }
@@ -21166,7 +21210,7 @@ function renderDefaultTab(box) {
     delete d.vesselPot;      // no simple pot picks any more (2026-11-29): built from its parts and Size
     if (d.vesselAio === '') delete d.vesselAio;
     if (d.pumpModel === '') delete d.pumpModel;
-    if (d.defProbeType === '') delete d.defProbeType;
+    { const t = probe4Read({ tempKind: 'electronic', _probe4: d._defProbe4 ?? '' }); d.defTempKind = t.tempKind; if (t.tempKind === 'electronic' && t.probeType) d.defProbeType = t.probeType; else delete d.defProbeType; delete d._defProbe4; }      // the one Probe Type list back into the Temperature and Probe Type
     delete d.vesselTemplate; for (const n of VESSEL_NUMS) delete d[`v${n}Template`];      // no Vessel Templates (2026-11-28): built from the answers
     // the Cold Side: a whole number 1 to 9, or empty (not set)
     if (d.fermentorCount === '' || d.fermentorCount == null) delete d.fermentorCount;
