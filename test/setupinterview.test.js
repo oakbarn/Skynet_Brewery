@@ -869,7 +869,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.equal(S.vesselProbeId('v2'), 'v2_probe');
   const app = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(app, /x\.kind === 'element'\) \{ e = \{[^\n]*\.\.\.\(link \? \{ input: IV_VESSEL_PROBE \} : \{\}\)/, 'a new Element starts on its vessel\'s probe');
-  assert.match(app, /ps\.dataset\.kind = 'ivprobe'[\s\S]{0,200}h\('button', \{ type: 'button', class: 'ivProbeSet'/, 'double-click and the red button');
+  assert.match(app, /if \(ps\) ps\.dataset\.kind = 'ivprobe'; \}/, 'double-click opens it'); assert.ok(!app.includes("class: 'ivProbeSet'"), 'no gear (2026-12-07)');
   assert.match(app, /got = await link\.open\(val\)/, 'the probe\'s Set dialog, then back to the Element');
   assert.match(app, /ivDeviceDialog\(row, v\[row\.id\], ifacesOf\(a\), othersOf\(row\), a\); keepDev\(row, e\);/, 'Save there marks it SAVED on the list');
   assert.match(app, /devs = elemProbesResolve\(devPortsClean\(a\.devicePorts, a\), list\)/, 'the build puts each Element on its probe');

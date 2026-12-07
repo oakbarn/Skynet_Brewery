@@ -8326,7 +8326,6 @@ let ivProbeSwap = null, ivProbeNext = null;
 // the Heating Element's Temperature Probe in the Setup Interview (OakBarn Brewery, 2026-12-04, his pictures): { words, saved(), open(value) }.
 // A double-click on the box, or its red ⚙ button, opens the probe's own Set dialog, the same as ⚙ Set on the Devices list
 let ivProbeLink = null;
-const IV_PROBE_SET_TIP = 'Opens this Temperature Probe\'s own Set dialog, the same as ⚙ Set on the Devices list. Double-clicking the box does the same.';
 async function ivDeviceDialog(x, was, ifaces, others, a, link = null) {
   ivProbeSwap = ivProbeNext = null;
   for (let w = was; ;) { const r = await ivDeviceDialogOnce(x, w, ifaces, others, a, link); ivProbeSwap = null; if (!ivProbeNext) return r; ivProbeSwap = ivProbeNext; ivProbeNext = null; w = null; }
@@ -8625,11 +8624,10 @@ async function newDeviceDialog(e, hint, what) {
       dlgDetour = true;          // a double-click on a Tab (or other) choice opens its Properties and comes back here (Rule 4.7)
       const shown = dialog(isPumpDev(e) && pumpModelOf(e) ? pumpModelOf(e) : mbv ? mbvTitle(e) : pr ? probeTitle(e) : elem ? e._title || elemTitle(e) : pwm ? `Add ${TYPE_TITLE[e.type]}${e.type === 'analogOut' && e.signal ? ' ' + e.signal : ''}` : `Add Device: ${what ? what.replace(/^➕ New /, '').replace(/\s*\(.*$/, '') : elTitle(e).replace(/ Device$/, '')}`, isPumpDev(e) ? fields : deviceModel(e, e, fields), work, false, ['edit-layout-bar', 'add-device']);      // the Add box in the Blichmann's layout too (2026-11-19)
       gate();
-      // the Setup Interview's Element: a double-click on its Temperature Probe box, or the red ⚙ beside it, opens the probe's own Set
-      // dialog, the same as ⚙ Set on the Devices list (OakBarn Brewery, 2026-12-04, his picture: "DOUBLE-CLICK", "CLICK")
-      if (ivDevice && elem && ivProbeLink) { const ps = body.querySelector('select[data-k="_hm_input"]');
-        if (ps) { ps.dataset.kind = 'ivprobe'; const row = h('span', { class: 'ivProbeRow' }); ps.replaceWith(row);
-          row.append(ps, h('button', { type: 'button', class: 'ivProbeSet', title: IV_PROBE_SET_TIP, onclick: () => pickerOpen(ps, ps.value) }, '⚙')); } }
+      // the Setup Interview's Element: a double-click on its Temperature Probe box opens the probe's own Set dialog, the same as ⚙ Set on
+      // the Devices list (OakBarn Brewery, 2026-12-04, his picture: "DOUBLE-CLICK"). No ⚙ beside it (2026-12-07: "Do we need the gear at
+      // All?"): the probe is saved before its Element can be opened (probeFirst)
+      if (ivDevice && elem && ivProbeLink) { const ps = body.querySelector('select[data-k="_hm_input"]'); if (ps) ps.dataset.kind = 'ivprobe'; }
       const nameBox = body.querySelector('[data-k="name"]');
       if (!touched) nameBox.value = last;
       // Externally Controlled turned Off: Skynet runs it from a Port, so the wiring it needs shows (OakBarn Brewery, 2026-11-30)
