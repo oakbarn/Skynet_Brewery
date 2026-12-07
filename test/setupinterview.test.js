@@ -1575,3 +1575,8 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(app, /if \(!String\(lb\.value\)\.trim\(\)\) lb\.focus\(\); else nb\.focus\(\);/, 'opens on a blank Label, else Next');
   assert.ok(app.includes("['newPumpOverlay', 'Overlay', 'sel', OVERLAY_CHOICES(BOLT, { type: 'pump' })") && app.includes("newPumpOverlay: BOLT,") && app.includes('const OVERLAY_DEFAULTS = { pump: BOLT, valve: BOLT };'), 'Default Pump Overlay: Lightning Bolt');
   console.log('setup interview: mandatory red, pump focus, pump overlay ok'); }
+// the probe first (OakBarn Brewery, 2026-12-07, his Initial Build picture): a Device that runs on a temperature waits for its probe
+{ const m = await import('../public/setupinterview.js'), l = [{ id: 'v1_probe', t: 'v1', k: 'probe' }, { id: 'v1_element', t: 'v1', k: 'element' }, { id: 'f1_chamberProbe', t: 'f1', k: 'chamberProbe' }, { id: 'f1_chamber', t: 'f1', k: 'chamber' }, { id: 'f1_probe', t: 'f1', k: 'probe' }];
+  assert.equal(m.probeFirst(l, l[1]).id, 'v1_probe'); assert.equal(m.probeFirst(l, l[3]).id, 'f1_chamberProbe', 'a Chamber on its own probe'); assert.equal(m.probeFirst(l, l[0]), null);
+  assert.ok(fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8').includes("class: 'setupDevWait', disabled: true"), '⛔ Set until then');
+  console.log('setup interview: probe first ok'); }

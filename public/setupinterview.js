@@ -1205,6 +1205,14 @@ function portNeedsAny(a, t) {
 const TEMP_FIRST = ['probe', 'chamberProbe'];
 export const portNeeds = (a, t) => { const l = portNeedsAny(a, t); return [...TEMP_FIRST.flatMap(x => l.filter(([k]) => k === x)), ...l.filter(([k]) => !TEMP_FIRST.includes(k))]; };
 // every Device on the list: { id (v1_element ...), t, k, kind, words, owner }
+// a Device under Skynet Control that runs on a temperature waits for its probe: its ⚙ Set is locked (⛔) until that probe is saved
+// (OakBarn Brewery, 2026-12-07, his Initial Build picture: "When there is a combination where a heating element or a glycol pump or
+// something under Skynet control, the temperature must be set first before you can even open the controlled device dependent on a
+// temperature probe"). A Chamber with its own probe waits for that one
+export const PROBE_DEPENDS = ['element', 'element2', 'burner', 'peltier', 'peltierHeat', 'chamber', 'chamberHeat', 'glycol', 'fermHeat'];
+export const probeFirst = (list, x) => { if (!PROBE_DEPENDS.includes(x?.k)) return null;
+  const own = (x.k === 'chamber' || x.k === 'chamberHeat') && list.some(y => y.t === x.t && y.k === 'chamberProbe');
+  return list.find(y => y.t === x.t && y.k === (own ? 'chamberProbe' : 'probe')) || null; };
 export const deviceList = a => PORT_TARGETS.flatMap(t => portNeeds(a, t).map(([k, kind, words]) => ({ id: `${t}_${k}`, t, k, kind, words, owner: targetWords(t) })));
 // the answer: { id: the Device as the Add Device dialog saved it (its Name, Interface, Port or 1-Wire Index, Tab ...) }; only Devices
 // still on the list, each on one of the Interfaces
