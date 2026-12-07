@@ -2369,5 +2369,6 @@ select.ddlbGrown { box-shadow: 0 2px 10px rgba(0, 0, 0, .45); }
 #ws .buildAreas .buildArea span { position: absolute; right: 10px; bottom: 6px; font-size: 18px; font-weight: bold; color: rgba(201, 206, 211, .45); }
 /* the Interface dialog: a little more room under the top line and under Board Settings, so the lines do not run together
    (OakBarn Brewery, 2026-12-06, his Add Interface picture: "Spacing a little more room so lines do not run together") */
-dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody { padding-top: .75em; }
+/* every dialog of its kind: the same room under the top line (2026-12-06, his Heater picture too: "a little spacing so lines not together") */
+dialog#dlg #dlgBody { padding-top: .75em; }
 dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { position: static; padding: 0 0 .35em; margin: 1em 0 .75em; }

@@ -8469,6 +8469,17 @@ async function newDeviceDialog(e, hint, what) {
         portSel.value = cur;
       };
       fillFree(work); gate();
+      // the Interface (OakBarn Brewery, 2026-12-06, his Heater picture, typos fixed: "If only one Interface, the Do Not Enter as there is nothing
+      // to change to. If Interface > 1, the default to the 1st one and field has focus. If only one, Available Ports has focus (mandatory).
+      // If Interface > 1, Available Ports has focus next and is mandatory"; "treat all the Interface Dialogs like the Heater"): one choice
+      // only shows ⛔ and the Available Ports has the focus; more, the first is picked and the Interface has the focus
+      if (!confirmed) { const dv = body.querySelector('select[data-k="device"]');
+        if (dv && !dv.disabled) { const real = [...dv.options].filter(o => o.value && !o.value.startsWith('\0') && o.value !== ADD_IFACE);
+          if (!dv.value && real.length) { dv.value = real[0].value; dv.dispatchEvent(new Event('change', { bubbles: true })); }
+          const one = real.length === 1 && (ivDevice || ![...dv.options].some(o => o.value === ADD_IFACE));      // the Setup Interview adds Interfaces on its own pages
+          if (one) { dv.disabled = true; dv.removeAttribute('title'); dv.dataset.oneIface = '1'; }
+          const lab = body.querySelector('[data-k="label"]'), ps = body.querySelector(`[data-k="${port[0]}"]`);
+          if (String(lab?.value ?? '').trim()) setTimeout(() => { if (!body.isConnected) return; const t = one ? ps : dv; if (t && !t.disabled) t.focus(); }, 80); } }
       // a true PWM Device on an Interface with no free PWM pin: Add Interface, or Pseudo PWM (once for each Interface)
       const asked = new Set();
       const noPwm = async w => {
@@ -24752,4 +24763,5 @@ window.addEventListener('beforeunload', ev => { if (cfgDirty || dirty) { ev.prev
 
 watchButtons();      // every dialog's Cancel, Save, Close, Delete and OK get their icon (public/buttons.js)
 load().then(() => { soundOnStart(); connect(); setView('workspace'); firstRunSamples(); checkUpdate(); }).catch(e => toast('Cannot reach the server: ' + e.message, true));
+
 
