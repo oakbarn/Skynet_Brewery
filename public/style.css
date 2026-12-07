@@ -321,8 +321,9 @@ table.grid.empty tbody::after { content: "None yet"; display: block; padding: 6p
 #ws.editing .gfx.ip:not(.fit):not(.has-img):not(:hover):not(.sel) { border-color: transparent; background: none; box-shadow: none; pointer-events: none; }
 #ws.editing .gfx.ip:not(.fit):not(.has-img):not(:hover):not(.sel) > span { visibility: hidden; }
 #ws.editing .gfx.ip:not(.fit):not(.has-img)::before { content: ''; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; background: #e01b12; border: 2px solid #fafafa; box-shadow: 0 0 0 1px #000; pointer-events: auto; }
-/* joined IPs are green dots, open ones stay red (OakBarn Brewery, 2026-11-23: "Change the color of Connected ips to green and unconnected to red") */
-#ws.editing .gfx.ip.joined:not(.fit):not(.has-img)::before { background: #1e9e3a; }
+/* joined IPs show no dot, open ones stay red (OakBarn Brewery, 2026-12-07: "Actually remove all Green IPs. They really serve no purpose";
+   it was a green dot, 2026-11-23). Picked, it still shows its full circle and name */
+#ws.editing .gfx.ip.joined:not(.fit):not(.has-img):not(.sel)::before { display: none; }
 /* an open pipe end (a coupling on one pipe end) is a red IP dot like any open IP (OakBarn Brewery, 2026-11-24: "these should all be the red dot") */
 #ws.editing .gfx.ip.fit.lonely { outline: none; box-shadow: none; border-color: transparent; background: none; }
 #ws.editing .gfx.ip.fit.lonely > svg { display: none; }

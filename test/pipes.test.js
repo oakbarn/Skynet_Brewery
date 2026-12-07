@@ -168,7 +168,7 @@ test('a let-go end of a pipe or hose can be dragged and joins an IP it is droppe
   assert.match(app, /const ZOOM_EDGE = 28, ZOOM_PAN = 8;/, 'the Zoom box moves its view near an edge with a button held');
   assert.match(app, /const propsDone = \(\) => setTimeout\(\(\) => \$\('#dlg\[open\] button\[value="ok"\]'\)\?\.click\(\), 0\);/, 'Unlock in Properties saves and closes it: one click (Rule 2.44)');
   assert.match(app, /const ipJoined = id =>/, 'a joined IP dot is green, an open one red');
-  assert.match((await import('node:fs')).readFileSync(new URL('../public/style.css', import.meta.url), 'utf8'), /\.gfx\.ip\.joined:not\(\.fit\):not\(\.has-img\)::before \{ background: #1e9e3a; \}/);
+  assert.match((await import('node:fs')).readFileSync(new URL('../public/style.css', import.meta.url), 'utf8'), /\.gfx\.ip\.joined:not\(\.fit\):not\(\.has-img\):not\(\.sel\)::before \{ display: none; \}/);
   assert.ok(app.indexOf('const oe = !noMove() && !onFit && openEndAt(p);') < app.indexOf("const pip = ev.target.closest('.devip');"), '... before a pump or valve IP');
   assert.match(app, /return !L\(\)\.graphics\.find\(x => x\.id === \(i === 0 \? p\.from : p\.to\)\)\?\.locked;/, 'an end on a locked IP (No Unlock too) stays put');
   assert.match(app, /if \(!p \|\| p\.locked/, 'a locked pipe or hose stays put');

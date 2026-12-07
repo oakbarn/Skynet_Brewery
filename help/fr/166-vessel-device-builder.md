@@ -42,7 +42,7 @@ Quand **Gas Burner** est choisi, un grand avertissement rouge s'affiche :
 > climatisation. Consultez un électricien, un plombier ou un professionnel du chauffage et de la climatisation agréé.
 
 Appuyez sur **🔨 Build**. Une vanne manuelle sur la Sortie, l'Entrée tangentielle ou le Retour de rinçage est posée tout de suite, ainsi
-que le **Sight Glass**, debout entre les deux IP de l'indicateur de niveau. Les deux IP sur lesquelles il se tient s'affichent comme reliées (vert).
+que le **Sight Glass**, debout entre les deux IP de l'indicateur de niveau. Les deux IP sur lesquelles il se tient sont reliées, donc elles ne montrent pas de point.
 
 Un interrupteur **Level or Float** et un **Volume Sensor** ont chacun leur propre image sur la cuve. Le Volume Sensor ferme son ouverture.
 

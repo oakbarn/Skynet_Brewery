@@ -253,7 +253,7 @@ The pictures used on a Tab, the Build Tab and the Setup Interview for the parts 
 | Symbol | Name | What it means |
 |---|---|---|
 | 🔴 | **Open IP (red dot)** | An IP (Initial Point) with nothing joined yet: a pipe, hose or fitting can join here. Seen in Edit layout and on the Build Tab. |
-| 🟢 | **Joined IP (green dot)** | An IP with a pipe or hose joined to it. |
+| (no dot) | **Joined IP** | An IP with a pipe or hose joined to it shows no dot in Edit layout; only open IPs show their red dot. Pick it to see its circle and name. |
 | ▬ grey | **Pipe** | A hard pipe, drawn grey and straight (level, upright or 45 degrees); it turns only at a fitting. |
 | 〰 white | **Hose** | A soft hose, drawn white; it can bend anywhere. |
 | ![Symbol: Quick Disconnect (QD)](Images/Skynet/Valves/Quick_Disconnect.svg) | **Quick Disconnect (QD)** | The red four point star with a grey middle: a hose end clicked on and off by hand. A Hose with Quick Disconnects is not joined to the Manifold. |
