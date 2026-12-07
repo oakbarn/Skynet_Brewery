@@ -8317,7 +8317,9 @@ async function newDeviceDialog(e, hint, what) {
     // Hysteresis as the default")
     ...(e.gasValve ? [['gasValve', 'Gas Valve Type', 'sel', GAS_VALVE_TYPES.map(([k, w]) => [k, shortWords(w)]), false, false, { tip: 'The kind of gas valve it is, as on the real valve.' }],
       ['gasPower', 'Opens on', 'sel', GAS_VALVE_POWER, false, false, { tip: 'The power that opens the valve, as on its label.' }]] : []),
-    ...(e.igniter ? [['igniter', 'Igniter Type', 'sel', IGNITER_TYPES, false, false, { tip: IGNITER_TIP }]] : []),
+    ...(e.igniter ? [['igniter', 'Igniter Type', 'sel', IGNITER_TYPES, false, false, { tip: IGNITER_TIP }],
+      // its Graphic is active: a click opens its two Pictures (OakBarn Brewery, 2026-12-06, his Igniter picture: "Should be active")
+      ['imageOn', 'Picture when on', 'gpick', 'onoff', false, false, after], ['imageOff', 'Picture when off', 'gpick', 'onoff', false, false, after]] : []),
     ...(elem ? [['heatMethod', 'Primary Heating Method', 'sel', methodChoices(), false, false, { tip: 'The method it starts in. It can be switched on the Tab at any time, or by a Process.' }]] : []),
     // a Device SAVED on the Setup Interview's list (✎ Change): its Name greyed out with the Change Name box and ✏ Change Name below it, as in
     // its Properties on the Build Tab (OakBarn Brewery, 2026-11-30: "It will also need the Change Name Button"; Rule 18.45)
@@ -8345,7 +8347,7 @@ async function newDeviceDialog(e, hint, what) {
   // (a Motorized Ball Valve: mBV_1, mBV_2 ...); it can be changed, never left blank, and the focus starts on the next empty field
   if (mbv && !String(work.label ?? '').trim()) work.label = autoLabel(e.gasValve ? 'user_GV' : 'mBV');      // a Gas Valve: user_GV_1 (OakBarn Brewery, 2026-11-30: "label will start with user_")
   if (e.gasValve) Object.assign(work, { gasValve: e.gasValve, gasPower: e.gasPower, burnerVoice: e.burnerVoice ?? '' });
-  if (e.igniter) work.igniter = e.igniter;
+  if (e.igniter) Object.assign(work, { igniter: e.igniter, imageOff: e.imageOff, imageOn: e.imageOn });      // its pictures show on its Graphic
   { const hm = heatMode(e); if (hm != null && !String(work.label ?? '').trim()) work.label = autoLabel(hm ? 'hE_' + hm : 'hE'); }     // a Heating Element: hE_1 (its method can change, Rule 6.19); the old control Devices hE_PID_1 ...
   if (pr && !String(work.label ?? '').trim()) work.label = probeAutoLabel(work.typeCode || defaultCode(e));       // a Temperature Probe: tP_1W_1, tP_RTD_1 ... (Rule 18.26)
   if (pwm && !String(work.label ?? '').trim()) work.label = autoLabel(pwmAutoLabel(e));      // PWM_1, 4_20_1, 0_10_1 ... (Fritz, 2026-11-05, Rule 18.25)
@@ -24763,5 +24765,6 @@ window.addEventListener('beforeunload', ev => { if (cfgDirty || dirty) { ev.prev
 
 watchButtons();      // every dialog's Cancel, Save, Close, Delete and OK get their icon (public/buttons.js)
 load().then(() => { soundOnStart(); connect(); setView('workspace'); firstRunSamples(); checkUpdate(); }).catch(e => toast('Cannot reach the server: ' + e.message, true));
+
 
 

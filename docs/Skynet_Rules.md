@@ -8288,6 +8288,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    (the green circle).
 
 ## Change log
+- 2026-12-07: Rule 18.19 (OakBarn Brewery, his Igniter picture: "Should be active"): the Igniter's Add box Graphic shows its Igniter picture (it showed only OFF) and its ⬢ opens its two Pictures. His new burner pictures (with and without flame) to come.
 - 2026-12-07: Rule 18.20 (OakBarn Brewery, his Heater and Igniter pictures: "If only one Interface, the Do Not Enter as there is nothing to change to ... treat all the Interface Dialogs like the Heater"): in every Device dialog, one Interface to pick shows ⛔ and Available Ports has the focus; more than one, the first is picked and 2. Interface has the focus, then Available Ports (a must before Save). A little more room under the top line of every dialog. Help 248.
 - 2026-12-07: Rule 2.81 (OakBarn Brewery, his 6.13 picture: "Change the Order so Temperature before Heating or Cooling of same vessel"): on Match each Device to a Port, each vessel's and fermentor's Temperature Probe (and a Chamber's own gauge) comes before its heating or cooling. Help 248.
 - 2026-12-07: Rule 2.79 (OakBarn Brewery, his Pump 1 picture: "Enter does nothing in the Label field"): Enter in any typed box of the Setup Interview goes to the next field, the last one to Next ▶. Help 248.
