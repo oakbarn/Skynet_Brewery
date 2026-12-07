@@ -1727,7 +1727,16 @@ const BURNER_OFF = 'Images/Skynet/Other_Equipment/Burner No Flame.svg', BURNER_O
 const IGNITER_PIC = { flat: ['Images/Skynet/Other_Equipment/Igniter_Flat_Plate_Off.svg', 'Images/Skynet/Other_Equipment/Igniter_Flat_Plate_On.svg'],
   pilot: ['Images/Skynet/Other_Equipment/Igniter_Pilot_Off.svg', 'Images/Skynet/Other_Equipment/Igniter_Pilot_On.svg'] };
 IGNITER_PIC.pilotValve = IGNITER_PIC.pilot;
-const IGNITER_PICS = new Set(['Images/Skynet/Lights_LEDs/led_green.svg', 'Images/Skynet/Lights_LEDs/led_red.svg', 'Images/Skynet/Lights_LEDs/led_off.svg', ...IGNITER_PIC.flat, ...IGNITER_PIC.pilot]);
+// the Igniter of a Gas Burner (a Gas Solenoid or Motorized Gas Ball Valve): OakBarn Brewery's own pictures, pixel for pixel, laid on the
+// burner's front center jet (2026-12-06: "These need to be aligned and overlay on the Burner"): a Pilot Light, lit and not lit (Skynet
+// pictures 294, 295), or a Flat Plate, grey when cold and red when hot (296, 297). at: its spot on the 400 x 400 Burner No Flame.svg
+const OE = 'Images/Skynet/Other_Equipment/';
+const IGNITER_BURNER = {
+  flat: { pics: [OE + 'Skynet_Burner_Flat_Plate_Off.svg', OE + 'Skynet_Burner_Flat_Plate_On.svg'], at: { x: 193.5 / 400, y: 228 / 400, w: 14.5 / 400, h: 24.5 / 400 } },
+  pilot: { pics: [OE + 'Skynet_Burner_Pilot_Light_Off.svg', OE + 'Skynet_Burner_Pilot_Light_On.svg'], at: { x: 189.5 / 400, y: 207.5 / 400, w: 24.5 / 400, h: 53.5 / 400 } } };
+IGNITER_BURNER.pilotValve = IGNITER_BURNER.pilot;
+const igniterOnBurner = e => Object.values(IGNITER_BURNER).find(b => b.pics[0] === e?.imageOff);
+const IGNITER_PICS = new Set(['Images/Skynet/Lights_LEDs/led_green.svg', 'Images/Skynet/Lights_LEDs/led_red.svg', 'Images/Skynet/Lights_LEDs/led_off.svg', ...IGNITER_PIC.flat, ...IGNITER_PIC.pilot, ...Object.values(IGNITER_BURNER).flatMap(b => b.pics)]);
 // the kinds of Igniter, the same words as the vessel's 10B. Igniter (no "(none)": a Device that is an Igniter is one)
 const IGNITER_TYPES = POT_IGNITER.filter(([k]) => k !== 'none');
 const IGNITER_TIP = 'The kind of igniter that lights the burner, as picked for the vessel.';
@@ -3531,6 +3540,21 @@ function fitPvSv(vl) {
   vl._pvKey = key; vl._pvPx = w.style.fontSize;
 }
 
+// an Electronic Ignition burner (OakBarn Brewery, 2026-12-06, his Electronic Ignition picture: "Flashing Lighting Bolt when firing"; he picked
+// "First 10 s after gas turns on"): for the first 10 seconds after it turns on, a lightning bolt flashes on its front center jet (the
+// spot of his ignition jet on the 400 x 400 burner), then the burner shows all its flames
+const IGNITE_PIC = 'Images/Skynet/Other_Equipment/Burner_Ignition_On.svg', IGNITE_MS = 10000;
+const IGNITE_BOLT = '<svg viewBox="0 0 20 32" xmlns="http://www.w3.org/2000/svg"><path d="M12 0 2 18h7l-3 14L18 12h-7z" fill="#ffe14d" stroke="#b8860b" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+function igniteBolt(n, e, e0, on, img) {
+  const mine = (e.imageOn || '') === IGNITE_PIC;
+  let b = n.querySelector(':scope > .igniteBolt');
+  if (!mine || !on || editing) { n._igniteAt = 0; clearTimeout(n._igniteT); b?.remove(); return img; }
+  const at = n._igniteAt ||= Date.now(), left = IGNITE_MS - (Date.now() - at);
+  if (left <= 0) { b?.remove(); return img; }
+  if (!b) { b = h('div', { class: 'igniteBolt', 'aria-hidden': 'true' }); b.innerHTML = IGNITE_BOLT; n.append(b); }
+  clearTimeout(n._igniteT); n._igniteT = setTimeout(() => { if (n.isConnected) fillEl(n, e0); }, left + 50);      // then all the flames
+  return e.imageOff || img;
+}
 function fillEl(n, e0) {
   // a clone shows its parent's values, with its own Visible (a Process moving the parent leaves the clone where it is)
   let v0 = e0.cloneOf ? { ...S.values[e0.cloneOf], visibility: e0.visibility === 'hidden' ? 'hidden' : 'visible', hidden: false, xposition: '', yposition: '' } : S.values[e0.name] || {};
@@ -3710,6 +3734,8 @@ function fillEl(n, e0) {
     nm.style.color = e.nameColor || ts.titleFore || '#fafafa'; nm.style.backgroundColor = e.nameBg || ts.titleBack || '#000000';
   }
   n.classList.toggle('on', on && e.type !== 'picture');
+  img = igniteBolt(n, e, e0, on, img);      // firing: the burner without flames, the bolt on its jet
+  n.classList.toggle('plateGlow', on && !editing && (e.imageOn || '') === IGNITER_BURNER.flat.pics[1]);      // a Flat Plate igniter glows red while it is hot
   n.classList.toggle('vhidden', v.visibility === 'hidden' || v.hidden === true || (e.type === 'alarm' && !!e.alarmClass && !v.active) || (e.type === 'soundPlayer' && !v.active));   // .hidden = true wins over .visible = true; an Alarm Widget shows only while it is On (Rule 7.21; faint in Edit layout)
   n.classList.toggle('fault', !!v.fault);
   // a picture that is not in the media folders (BruControl pictures not copied yet) would leave a see-through
@@ -8073,11 +8099,14 @@ async function buildBrewery(a, how) {
     if (x.k === 'burner' && !u.burner && !GAS_BURNER_PICS[dv.gasValve]) {      // a Gas Solenoid or Motorized Gas Ball Valve: the valve and the burner (C11)
       const bw = Math.min(200, u.w || 200), b = { type: 'picture', label: `${dv.label || 'Gas'} Burner`, hideName: true, workspace: wsT, x: u.x + Math.round(((u.w || bw) - bw) / 2), y: u.y - 20, w: bw, h: bw,
         imageOff: BURNER_OFF, imageOn: BURNER_ON, follow: dv.name, tap: 'none' };
-      b.name = widgetSuggestion(b); autoNamed.add(b); keepOnBuild(b); stackNew(b); draft.elements.push(b); u.burner = true; u.y += bw - 10;
+      b.name = widgetSuggestion(b); autoNamed.add(b); keepOnBuild(b); stackNew(b); draft.elements.push(b); u.burner = true; u.burnerAt = { x: b.x, y: b.y, w: bw }; u.y += bw - 10;
     }
     const e = clone(dv); e.workspace = wsT;
     // a burner that is its own valve (Standing Pilot, Electronic Ignition): where the burner goes, under its vessel, centered
     if (x.k === 'burner' && GAS_BURNER_PICS[dv.gasValve] && !u.burner) { const bw = Math.min(200, u.w || 200); Object.assign(e, { w: bw, h: bw, x: u.x + Math.round(((u.w || bw) - bw) / 2), y: u.y - 20 }); u.burner = true; u.y += bw - 10; }
+    // the Igniter on its Gas Burner picture: its Pilot Light over the burner's front center jet (OakBarn Brewery, 2026-12-06)
+    else if (x.k === 'igniter' && u.burnerAt && igniterOnBurner(e)) { const r = u.burnerAt, f = igniterOnBurner(e).at;
+      Object.assign(e, { x: Math.round(r.x + r.w * f.x), y: Math.round(r.y + r.w * f.y), w: Math.max(6, Math.round(r.w * f.w)), h: Math.max(10, Math.round(r.w * f.h)), hideName: true, hideValue: true }); }      // no ON / OFF text over the flame
     else { e.x = u.x + u.n * ((+e.w || 150) + 30); e.y = u.y; u.n++; }
     useTabProfile(e); hotOnly(e, x.t); stackNew(e); draft.elements.push(e); placed.add(x.id);
   }
@@ -8189,7 +8218,7 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
       name: 'DO_New', type: 'digitalOut', w: 150, h: 150, imageOn: 'Images/Skynet/Lights_LEDs/led_green.svg', imageOff: 'Images/Skynet/Lights_LEDs/led_red.svg', label: x.words.replace(/\s+/g, '') };
     // an Igniter: the kind picked for the vessel (10B. Igniter) goes with it (OakBarn Brewery, 2026-12-04: "there was a previous question as to
     // type of igniter. It is not on the Digital Output Device property sheet but should be")
-    if (x.k === 'igniter') { let t = ''; try { t = interviewPot(a, x.t).igniter; } catch { } e.igniter = IGNITER_TYPES.some(([k]) => k === t) ? t : IGNITER_TYPES[0][0]; [e.imageOff, e.imageOn] = IGNITER_PIC[e.igniter]; }
+    if (x.k === 'igniter') { let t = ''; try { t = interviewPot(a, x.t).igniter; } catch { } e.igniter = IGNITER_TYPES.some(([k]) => k === t) ? t : IGNITER_TYPES[0][0]; [e.imageOff, e.imageOn] = GAS_BURNER_PICS[a?.devicePorts?.[`${x.t}_burner`]?.gasValve] ? IGNITER_PIC[e.igniter] : IGNITER_BURNER[e.igniter].pics; }      // on the Gas Burner picture: its Pilot Light
     e.device = ifaces[0]?.name;
     // its Label starts from its vessel's Label: "Big Mac Heater", "Big Mac Temperature" (OakBarn Brewery, 2026-12-06, his pictures: "Label
     // Defaulted to Vessel Label and Heater. User can Change"; "Default Label for any Temperature Probe Associated With Vessel")
@@ -24765,6 +24794,7 @@ window.addEventListener('beforeunload', ev => { if (cfgDirty || dirty) { ev.prev
 
 watchButtons();      // every dialog's Cancel, Save, Close, Delete and OK get their icon (public/buttons.js)
 load().then(() => { soundOnStart(); connect(); setView('workspace'); firstRunSamples(); checkUpdate(); }).catch(e => toast('Cannot reach the server: ' + e.message, true));
+
 
 
 
