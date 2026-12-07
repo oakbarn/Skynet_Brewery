@@ -2213,7 +2213,9 @@ button (Next, Save, OK). A click, the arrow keys and Alt+Down still open or chan
 (public/ddlbgrow.js). **Enter passes a part that was not ticked** (OakBarn Brewery, 2026-12-06, typos fixed: "If the check boxes were
 not clicked, do not Enter on all DDLBs", his Vessel 1 box picture): on a vessel's box (6. Sight Gauge, 7. Volume Pressure Sensor, 8 and
 9. Float/Level, 10B. Heater 2, 11. Sparge Return, 12. Steam Slayer, 13. HERMS Coil, 14. Additional IP) a drop down still on None goes
-by; one with a place picked stops Enter. The Tab key and a click still reach every one. Help 155.
+by; one with a place picked stops Enter. The Tab key and a click still reach every one. Help 155. **A typed box in the Setup Interview** (a Label, a Voice
+Command, a number) does the same: Enter goes to the next field, from the last one to Next ▶ (OakBarn Brewery, 2026-12-06, his Pump 1
+picture, typos fixed: "Enter does nothing in the Label field, just stays in fields"); a blank Label still keeps the cursor (Rule 18.28).
 
 2.80 **A place on a vessel is picked only from the Vessel Layout's places** (OakBarn Brewery, 2026-12-05, typos fixed: "Any DDLB using a
 Choice of WHERE an IP is Placed must only use the Ones available in the Vessel Layout. Front and Back become Part of the Choice list
@@ -8286,6 +8288,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    (the green circle).
 
 ## Change log
+- 2026-12-07: Rule 2.79 (OakBarn Brewery, his Pump 1 picture: "Enter does nothing in the Label field"): Enter in any typed box of the Setup Interview goes to the next field, the last one to Next ▶. Help 248.
 - 2026-12-07: Added Rule 2.82 (OakBarn Brewery, his 4.4 / 4.5 picture: "If the Checkboxes are unchecked, the choices are not available in a DDLB"): a vessel box drop down whose part is not ticked shows ⛔ None, locked; no Drain ticked = no Outlet. Help 248.
 - 2026-12-06: Rule 19.13 item 3 and Rule 2.81 (OakBarn Brewery: "For Temperatures need to add External Temperature and treat like a Dial Gauge, Check it and acknowledgement ..."): Temperature choice External everywhere (no Device, no Port, one Acknowledge pop-up); an Analog Gauge no longer asks a Port either; a fermentor's Temperature is a choice on its cooled page (a Peltier on External Control starts External). Help 155, 166, 248.
 - 2026-12-06: Rule 4.1 exception (OakBarn Brewery: "And fermentors go to a Fermentor Tab"; "This is Hot side only"): the Setup Interview's Save and Build puts a fermentor's Devices and controls straight on the Fermentor Tab, one row per fermentor; the Build Tab keeps the Hot Side only. Help 248.
