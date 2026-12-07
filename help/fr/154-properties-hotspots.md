@@ -5,7 +5,7 @@ Un **Vessel Device** (une cuve construite à partir d'un Vessel Widget Template,
 
 | Où est le point actif outils | Ce qu'ouvre un clic |
 |---|---|
-| Le **coin en haut à droite** de la cuve | Les **Properties du Vessel Device lui-même** (son Name, ses Labels, ses Gallons, son Interface, les Ports de ses pièces, etc.) |
+| Juste **à droite du Label de la cuve** (dans Edit layout le Label d'une cuve s'affiche toujours, blanc sur noir ; un double-clic sur le Label ouvre aussi les Properties de la cuve) | Les **Properties du Vessel Device lui-même** (son Name, ses Labels, ses Gallons, son Interface, les Ports de ses pièces, etc.) |
 | Le milieu du bord supérieur d'un **Heating Element** intégré | Les Properties de cette **résistance chauffante** (sa méthode de chauffe, son Port, etc.) |
 | Le milieu du bord supérieur d'une **Temperature Probe** ou d'un **Thermowell** intégré | Les Properties de cette **sonde de température** |
 | Le milieu du bord supérieur d'une **Valve** intégrée | Les Properties de cette **vanne** |
@@ -36,7 +36,7 @@ tant qu'elle est en marche. Une résistance est en marche tant qu'elle est Enabl
 ## Pourquoi des points actifs {#why-hotspots}
 
 Pourquoi : les pièces sont intégrées à la cuve et posées dessus, donc un double-clic sur la cuve tombe souvent sur une pièce et ouvre la
-pièce au lieu de la cuve. Le point actif outils du coin ouvre toujours la cuve elle-même, et chaque pièce a son propre point actif outils pour qu'on sache clairement laquelle
+pièce au lieu de la cuve. Le point actif outils à côté du Label ouvre toujours la cuve elle-même, et chaque pièce a son propre point actif outils pour qu'on sache clairement laquelle
 va s'ouvrir.
 
 - **Le double-clic marche toujours** comme avant (Règle Skynet 2.9) : sur la cuve pour la cuve, sur une pièce pour cette pièce.

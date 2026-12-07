@@ -525,6 +525,8 @@ body.importBuild #views button:disabled, body.importBuild #procTab:disabled { op
 #ws .propsHot:hover { background: #ffd54a; }
 #ws .propsHot > img { display: block; width: 14px; height: 14px; margin: 2px; pointer-events: none; }      /* the hammer and square tools picture (OakBarn Brewery, 2026-12-07) */
 #ws .gfx.vessel .vdHot { right: 2px; top: 2px; }
+#ws.editing .vlabel.vlabelEdit { pointer-events: auto; }      /* a double-click on it opens the vessel's Properties */
+#ws .gfx.vessel .vdHot.inLabel { position: relative; right: auto; top: auto; display: inline-block; vertical-align: middle; margin-left: 6px; }      /* just right of the vessel's Label (OakBarn Brewery, 2026-12-07) */
 #ws .propsHot.flowHot { z-index: 7; font-size: 11px; box-shadow: 0 0 0 2px var(--fc, transparent), 0 0 0 3px rgba(0,0,0,.4); }
 #ws .propsHot.flowHot:not(.set) { box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
 #ws .gfx.vessel .vwPart.vwOff { opacity: .3; outline: 1px dashed rgba(255,255,255,.7); }

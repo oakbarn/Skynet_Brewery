@@ -5,7 +5,7 @@ A **Vessel Device** (a vessel built from a Vessel Widget Template, Skynet Rule 5
 
 | Where the tools hotspot sits | What one click opens |
 |---|---|
-| The **top right corner** of the vessel | The **Vessel Device's own Properties** (its Name, Labels, Gallons, Interface, the Ports of its parts and so on) |
+| Just **right of the vessel's Label** (in Edit layout a vessel's Label always shows, white on black; a double-click on the Label opens the vessel's Properties too) | The **Vessel Device's own Properties** (its Name, Labels, Gallons, Interface, the Ports of its parts and so on) |
 | The middle of the top edge of a built in **Heating Element** | That **Heating Element's** own Properties (its heating method, Port, and so on) |
 | The middle of the top edge of a built in **Temperature Probe** or **Thermowell** | That **Temperature Probe's** own Properties |
 | The middle of the top edge of a built in **Valve** | That **Valve's** own Properties |
@@ -36,7 +36,7 @@ while it is on. A Heating Element is on while it is Enabled (Skynet Rule 7.9), a
 ## Why hotspots
 
 Why: the parts are built into the vessel and sit on top of it, so a double-click on the vessel often lands on a part and opens the
-part instead of the vessel. The tools hotspot in the corner always opens the vessel itself, and each part has its own tools hotspot so it is clear which
+part instead of the vessel. The tools hotspot beside the Label always opens the vessel itself, and each part has its own tools hotspot so it is clear which
 one will open.
 
 - **Double-click still works** the same as before (Skynet Rule 2.9): on the vessel for the vessel, on a part for that part.

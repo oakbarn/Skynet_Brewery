@@ -1888,9 +1888,15 @@ function buildVessel(g) {
   }
   if (t === 'bfit' && (g.fittings || []).some(f => METERS.includes(f.kind) && f.meter)) n.append(h('div', { class: 'fmRead', 'data-gid': g.id }, meterText(g)));
   const lbl = g.label || (g.template ? g.name : '');       // a Tab_Vessel or Tab_Fitting: empty Label = its Name
-  if (g.labelVisible !== false && lbl && !isPlainUnit(g)) n.append(widgetLabel({ ...g, label: lbl }, 'top'));     // a pipe fitting has no label
+  // in Edit layout a vessel's Label always shows, white on black, with its Properties hotspot just right of it (OakBarn Brewery, 2026-12-07:
+  // "Always Show Vessel Labels on Build Tab. Display as Black Background with White Text. Double Click for Vessel Properties"; the hotspot
+  // {Moved} from the top right corner). A double-click on the Label opens the vessel's Properties, as on the vessel itself (Rule 2.9).
+  const realV = isVDev(g) || !!g.pot, editLbl = editing && realV && !isPlainUnit(g);
+  let lbEl = null;
+  if ((g.labelVisible !== false || editLbl) && lbl && !isPlainUnit(g)) n.append(lbEl = widgetLabel({ ...g, label: lbl }, 'top'));     // a pipe fitting has no label
+  if (lbEl && editLbl) { lbEl.classList.add('vlabelEdit'); lbEl.style.color = '#fafafa'; lbEl.style.backgroundColor = '#000'; lbEl.style.textShadow = 'none'; }
   if (editing) { editDeco(n, g); if (sel?.kind === 'gfx' && sel.id === g.id) n.classList.add('sel'); }
-  if (editing && isVDev(g)) n.append(propsHotspot('vdHot', `${g.label || g.name || 'Vessel'}: one click opens this Vessel Device's own Properties (Rule 5.38)`, () => editItem('gfx', g.id)));
+  if (editing && isVDev(g)) { const hot = propsHotspot('vdHot', `${g.label || g.name || 'Vessel'}: one click opens this Vessel Device's own Properties (Rule 2.41)`, () => editItem('gfx', g.id)); if (lbEl) { hot.classList.add('inLabel'); lbEl.append(hot); } else n.append(hot); }
   return n;
 }
 // ---- The Vessel Widget class (Fritz, 2026-11-05, Rule 5.31): a Skynet vessel whose Template has every spot Fritz can think of
