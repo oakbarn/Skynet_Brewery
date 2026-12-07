@@ -123,4 +123,18 @@ export function installLabelGuard(doc = document) {
   doc.addEventListener('input', clear, true); doc.addEventListener('change', clear, true);
 }
 
-if (typeof document !== 'undefined') installLabelGuard(document);
+// every mandatory field is red while it is blank, in all dialogs (OakBarn Brewery, 2026-12-07, his Pump 1 of 1 picture: "Red for any
+// Mandatory Fields in all dialogs"): a dialog's Label, a Port it needs (data-guard), any field marked data-must, and the Setup
+// Interview's vessel and fermentor Label
+export const MUST_FIELDS = 'dialog[open] input[data-k="label"], dialog[open] textarea[data-k="label"], dialog[open] [data-guard], [data-must], input.setupLabelIn';
+export function markMusts(doc = document) {
+  for (const f of doc.querySelectorAll(MUST_FIELDS)) f.classList.toggle('mustEmpty', showing(f) && isBlank(f.value));
+}
+export function installMustMark(doc = document) {
+  let at = 0; const soon = () => { if (!at) at = requestAnimationFrame(() => { at = 0; markMusts(doc); }); };
+  for (const type of ['input', 'change', 'focusin']) doc.addEventListener(type, soon, true);
+  new MutationObserver(soon).observe(doc.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['open'] });
+  soon();
+}
+
+if (typeof document !== 'undefined') { installLabelGuard(document); installMustMark(document); }

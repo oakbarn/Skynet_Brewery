@@ -1568,3 +1568,10 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.equal((app.match(/fermRow\(/g) || []).length, 3, 'its Devices beside it');
   assert.ok(app.includes("['_defProbe4', 'Probe Type', 'sel', probe4Choices()"), 'Default settings: the one Probe Type list too');
   console.log('setup interview: fermentor pictures on the Fermentor Tab ok'); }
+// Pump 1 of 1 picture (OakBarn Brewery, 2026-12-07): mandatory fields red in all dialogs; pump box focus Label then Next; Default Pump Overlay
+{ const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), lg = fs.readFileSync(new URL('../public/labelguard.js', import.meta.url), 'utf8');
+  assert.match(lg, /export const MUST_FIELDS = 'dialog\[open\] input\[data-k="label"\]/); assert.match(lg, /installLabelGuard\(document\); installMustMark\(document\);/);
+  assert.match(fs.readFileSync(new URL('../public/style.css', import.meta.url), 'utf8'), /\.mustEmpty \{ border: 2px solid var\(--bad\) !important;/);
+  assert.match(app, /if \(!String\(lb\.value\)\.trim\(\)\) lb\.focus\(\); else nb\.focus\(\);/, 'opens on a blank Label, else Next');
+  assert.ok(app.includes("['newPumpOverlay', 'Overlay', 'sel', OVERLAY_CHOICES(BOLT, { type: 'pump' })") && app.includes("newPumpOverlay: BOLT,") && app.includes('const OVERLAY_DEFAULTS = { pump: BOLT, valve: BOLT };'), 'Default Pump Overlay: Lightning Bolt');
+  console.log('setup interview: mandatory red, pump focus, pump overlay ok'); }

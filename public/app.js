@@ -1648,9 +1648,11 @@ const BOLT = 'Images/Skynet/On_Off/Overlay_Bolt.svg', BOLT_FLASH = 'Images/Skyne
 // the lockout a new Pulse button starts with (Rule 6.7): ☰ Menu > Default settings > Push Lockout (s), 3 unless changed (OakBarn
 // Brewery, 2026-11-17: "Skynet Panel Setting", off Default settings)
 const newLockout = () => Math.round((+S.config.brewDefaults?.pushLockout > 0 ? +S.config.brewDefaults.pushLockout : 3) * 1000);
-const OVERLAY_DEFAULTS = { pump: 'Images/Skynet/On_Off/Overlay_Glow_Ring.svg', valve: BOLT };
-const newOverlay = kind => (v => v === undefined || v === null ? OVERLAY_DEFAULTS[kind] : v === 'none' ? '' : v)(S[kind === 'pump' ? 'pumpProfiles' : 'valveProfiles']?.find(p => p.isDefault)?.imageOverlay
-  ?? S.config.brewDefaults?.[kind === 'pump' ? 'newPumpOverlay' : 'newValveOverlay']);
+// a new pump's Overlay: Default settings > Pumps > Overlay, starting on the Lightning Bolt (OakBarn Brewery, 2026-12-07, his Pump 1 of 1
+// picture: "Should be a Default Pump on Overlay. Set as Lightning Bolt")
+const OVERLAY_DEFAULTS = { pump: BOLT, valve: BOLT };
+const newOverlay = kind => (v => v === undefined || v === null ? OVERLAY_DEFAULTS[kind] : v === 'none' ? '' : v)(kind === 'pump' ? S.config.brewDefaults?.newPumpOverlay ?? S.pumpProfiles?.find(p => p.isDefault)?.imageOverlay
+  : S.valveProfiles?.find(p => p.isDefault)?.imageOverlay ?? S.config.brewDefaults?.newValveOverlay);
 const OVERLAY_GRAPHICS = [['Lightning Bolt', BOLT], ['Flashing Lightning Bolt', BOLT_FLASH], ['Corner Badge Bolt', 'Images/Skynet/On_Off/Overlay_Bolt_Corner.svg'], ['See Through Lightning Bolt', 'Images/Skynet/On_Off/Overlay_Bolt_Center.svg'],
   ['Green Glow Ring', 'Images/Skynet/On_Off/Overlay_Glow_Ring.svg'], ...Object.entries(TINTS).map(([k, t]) => [t[0], 'tint:' + k])];
 // lists behind the dropdowns. Every list can be added to ("Add new ..."); additions are kept in the settings (vesselLists).
@@ -8311,7 +8313,7 @@ function ivPumpStart(a, n) {
   const e = ty === 'sump' || ty === 'sumpManual' ? { name: 'PumpNew', ...clone(PRESETS.pump), ...sumpPics(k), imageOverlay: newOverlay('pump') }
     : (p => { delete p.imageOn; return p; })({ name: 'PumpNew', ...clone(PRESETS.pump), imageOff: pumpPic(k), imageOverlay: newOverlay('pump'), cover: 'None' });
   if (ty === 'pwm' || ty === 'analog') e.pwm = 'pwm';
-  if (!Object.keys(box).length) applyPumpProfile(e, markedProfile('pump'));
+  if (!Object.keys(box).length) { applyPumpProfile(e, markedProfile('pump')); e.imageOverlay = newOverlay('pump'); }      // the Default settings Overlay wins
   Object.assign(e, clone(box)); e._ivBox = clone(box); if (!hasCover(k)) delete e.cover; else e._ivCover = e.cover || 'None';
   e._title = ALL_PUMP_MODELS.find(([, m]) => m === k)?.[0] || '';
   return e;
@@ -18563,7 +18565,13 @@ async function setupInterview({ first = false } = {}) {
           for (const l of box.querySelectorAll('label, .tipLbl, .pairLbl')) l.classList.add('tipAlways');      // a ⛔ box's name shows its help too
           box.addEventListener('input', keep); box.addEventListener('change', keep);
           keep();
-          body.append(h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶')));
+          const nb = h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶');
+          body.append(h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', nb));
+          // the focus: on the Label while it is blank, else on Next ▶; Enter in a typed Label goes to Next ▶ (OakBarn Brewery, 2026-12-07, his
+          // Pump 1 of 1 picture: "Open with focus on Label if blank, then focus Next after filled in")
+          const lb = box.querySelector('[data-k="label"]');
+          lb?.addEventListener('keydown', ev => { if (ev.key === 'Enter' && String(lb.value).trim()) { ev.preventDefault(); nb.focus(); } });
+          queueMicrotask(() => { if (!lb?.isConnected) return; if (!String(lb.value).trim()) lb.focus(); else nb.focus(); });
         } else if (q.kind === 'valves') {
           // all the Manual Valves of a vessel on one page (OakBarn Brewery, 2026-12-03, his 6.14 picture): a row for each place, its valve and its
           // Connection to Manifold; a place the vessel does not have shows ⛔. A valve set here is the vessel box's too, and the box's is this
@@ -20977,7 +20985,7 @@ function btSend(now, set, was, metric) {
 }
 function renderDefaultTab(box) {
   const admin = can('admin'), d = { units: 'US', hideMenuBar: true, defPipeSize: '0.5', defHoseSize: '0.5', defPipeIp: 'tc', defHoseIp: 'qd', defOpenSize: '1.5', defOpenIp: 'tc', defFitSize: '1.5', defFitIp: 'tc', defElemSize: '2', defElemIp: 'tc', ...freshTextBoxes(),
-    newSchemaLook: 'officeBlack', ...Object.fromEntries(SKY_DEFAULTS.map(([k, , , on]) => [k, on])), defTempKind: 'electronic', defTempMount: 'thermowell', breweryName: BREWERY_NAME, brewerType: BREWER_TYPE_DEFAULT, brewerLevel: BREWER_LEVEL_DEFAULT, yeastStarter: false, pipedManifold: false, ...NEW_RECIPE, ...(S.config.brewDefaults || {}),
+    newSchemaLook: 'officeBlack', newPumpOverlay: BOLT, ...Object.fromEntries(SKY_DEFAULTS.map(([k, , , on]) => [k, on])), defTempKind: 'electronic', defTempMount: 'thermowell', breweryName: BREWERY_NAME, brewerType: BREWER_TYPE_DEFAULT, brewerLevel: BREWER_LEVEL_DEFAULT, yeastStarter: false, pipedManifold: false, ...NEW_RECIPE, ...(S.config.brewDefaults || {}),
     // Brewery Vessels: the saved answers, or the ones of the saved Brewer Level
     ...Object.fromEntries(VESSEL_KEYS.map(k => [k, vesselStart(S.config.brewDefaults || {}, k)])) };
   d.pumpModel = defaultPumpOf(d);      // there is always a Default Pump (Rule 18.40)
@@ -21075,6 +21083,7 @@ function renderDefaultTab(box) {
     // with in the Setup Interview; the pumps themselves are set there
     ['pumpType', 'Pump Type', 'sel', PUMP_TYPES.map(([k, t]) => [k, t.replace(/\n/g, ' ')]), false, false, { tip: 'The Pump Type a new pump starts with. Skynet runs it from a Port, or you switch it by hand (Manual).' }],
     ['pumpModel', 'Pump', 'sel', ALL_PUMP_MODELS.map(([t, k]) => [k, t]), false, false, { tip: 'The pump a new pump starts with (the Default Pump, always set). The list shows the pumps of the Pump Type.' }],
+    ['newPumpOverlay', 'Overlay', 'sel', OVERLAY_CHOICES(BOLT, { type: 'pump' }), false, false, { tip: 'The Overlay a new pump starts with: drawn on top of it while it is On. Skynet starts on the Lightning Bolt.' }],
     ['allInOne', 'An All In One?', 'bool', null, false, false, { tip: 'One electric vessel with a basket and a pump built in (BrewZilla, Grainfather, Foundry ...).' }],
     ['kettleOutlet', 'Kettle has an outlet (a ball valve low on the side)', 'bool', null, false, false, { tip: 'Off: you pour or siphon.' }],
     ['kettlePump', 'A pump (whirlpool, transfer or chiller)', 'bool', null, false, false, { tip: 'A pump with your stove top kettle.' }],
