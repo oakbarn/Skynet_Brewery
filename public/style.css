@@ -1468,6 +1468,8 @@ dialog :is(input, select, textarea):focus, dialog button:focus-visible { outline
 .labelWarn { position: fixed; left: 50%; top: 18%; transform: translateX(-50%); z-index: 1000; background: var(--panel2); color: var(--text); border: 2px solid var(--bad); border-radius: 10px; padding: 12px 18px; box-shadow: 0 6px 24px rgba(0,0,0,.45); display: flex; flex-direction: column; gap: 4px; text-align: center; max-width: 86vw; cursor: pointer; }
 .labelWarn b { color: var(--bad); font-size: 1.1em; }
 input.labelBlank, textarea.labelBlank { outline: 2px solid var(--bad); outline-offset: 1px; }
+/* a mandatory field while it is blank, in every dialog (public/labelguard.js markMusts; OakBarn Brewery, 2026-12-07) */
+.mustEmpty { border: 2px solid var(--bad) !important; box-shadow: 0 0 0 2px rgba(211, 47, 47, .35); }
 /* Valve Tees and Supply Manifolds (Fritz, 2026-11-06): in Edit layout each valve shows its number, as Valve 1, 2, 3 in its dialogs */
 #ws .gfx.vessel .mfNum, .mfPrev .mfNum { position: absolute; transform: translate(-50%, -50%); min-width: 22px; height: 22px; padding: 0 4px; border-radius: 11px; background: #f1c40f; color: #111;
   border: 2px solid #111; font: bold 14px/18px sans-serif; text-align: center; pointer-events: none; box-sizing: border-box; z-index: 2; }
@@ -1985,7 +1987,7 @@ dialog.errLogDlg { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh
    Next ▶ never move (OakBarn Brewery, 2026-11-30); only the page between them scrolls */
 .miniDlg.setupDlg.setupSame[open] { display: flex; flex-direction: column; height: min(1000px, calc(100vh - 32px)); max-height: none; margin: 16px auto auto; overflow: hidden; }
 .setupDlg.setupSame .setupHead { flex: none; position: static; }
-.setupDlg.setupSame .setupBody { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 8px 0 0; padding-right: 4px; }
+.setupDlg.setupSame .setupBody { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; margin: 8px 0 0; padding-right: 4px; }      /* never a side scroll bar (OakBarn Brewery, 2026-12-07: "Why is there a scroll Bar?") */
 .setupDlg.setupSame .setupFoot { flex: none; min-height: 3.2em; display: flex; flex-direction: column; justify-content: center; border-top: 1px solid var(--line); padding: 6px 0 2px; }
 .setupDlg.setupSame .setupFoot .setupProceed { margin: 2px 0; display: flex; justify-content: flex-start; align-items: center; gap: 8px; flex-wrap: wrap; }
 /* at the bottom left as in OakBarn Brewery's picture: the words in a box of one width, so Next ▶ is in the same spot on every page;
@@ -2341,10 +2343,6 @@ input.tickBox { width: 20px; height: 20px; margin: 0 0 0 4px; vertical-align: mi
 select.valveNoneSel { border: 2px solid #d32f2f !important; background-color: rgba(211, 47, 47, .28) !important; box-shadow: 0 0 0 3px rgba(211, 47, 47, .45), 0 0 10px rgba(211, 47, 47, .7); animation: valveNoneGlow 1.6s ease-in-out infinite; }
 @keyframes valveNoneGlow { 50% { box-shadow: 0 0 0 3px rgba(211, 47, 47, .2), 0 0 4px rgba(211, 47, 47, .3); } }
 /* the Setup Interview's Heating Element: the red ⚙ beside its Temperature Probe opens the probe's own Set dialog (OakBarn Brewery, 2026-12-04) */
-button.ivProbeSet { background: #c62828; color: #fafafa; border-color: #8e0000; padding: 2px 8px; }
-button.ivProbeSet:hover { background: #e53935; }
-span.ivProbeRow { display: flex; gap: 6px; align-items: center; }
-span.ivProbeRow > select { flex: 1; min-width: 0; }
 /* Rule 2.79 (OakBarn Brewery, 2026-12-05: "Limit DDLB to One Line"): every dropdown is one line; with the focus it grows to show its
    longest choice (public/ddlbgrow.js) and goes back to its size when the focus leaves */
 select:not([multiple]):not([size]) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -444,6 +444,7 @@ Les pièces et les mots techniques des listes de câblage, en mots simples : ce 
 
 - **Ce qu'il fait :** fait une étincelle (ou une pointe chauffée au rouge) pour allumer le brûleur.
 - **Ce dont Skynet a besoin :** module d'étincelle 12 V continu ou allumeur à surface chaude 120 V alternatif, commandé par un canal de Relay Module. Éteint par un déclenchement Flame Out.
+- **Sur le Tab :** intégré à son Burner (la Gas Burner Valve), sur le jet avant au centre du brûleur. Il garde son propre Port et se déplace, se redimensionne et se supprime avec le Burner.
 - **Comment le câbler :** [Pas à pas : câbler une électrovanne gaz et un allumeur](219-step-by-step-wire-a-gas-solenoid-and-igniter)
 - **Pièces suggérées :** modules d'allumage à étincelles 12 V ; allumeurs à surface chaude pour brûleurs à gaz
 - **Où acheter :** *(lien à venir)* Cherchez sur Amazon "12V spark igniter module".

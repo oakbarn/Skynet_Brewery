@@ -444,6 +444,7 @@ The parts and technical words in the wiring lists, in plain words: what each one
 
 - **What it does:** Makes a spark (or a hot glowing tip) to light the burner.
 - **What Skynet needs:** 12 V DC spark module or 120 V AC hot surface igniter, switched by a Relay Module channel. Turned off by a Flame Out trip.
+- **On the Tab:** built into its Burner (the Gas Burner Valve), on the burner's front center jet. It keeps its own Port and moves, sizes and deletes with the Burner.
 - **How to wire it:** [Step by Step: Wire a Gas Solenoid and Igniter](219-step-by-step-wire-a-gas-solenoid-and-igniter)
 - **Suggested parts:** 12 V pulse spark igniter modules; hot surface igniters for gas burners
 - **Where to buy:** *(link coming)* Search Amazon for "12V spark igniter module".

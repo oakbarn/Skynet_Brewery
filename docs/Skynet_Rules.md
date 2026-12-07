@@ -2173,7 +2173,10 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   valve is wrong"). **A Heating Element's Temperature Probe** starts on its vessel's probe; a double-click on its box, or the red ⚙
   beside it, opens the probe's own Set dialog, and Save there marks it SAVED on the Devices list ("Yes mark saved if it is saved").
   **The Type of Gas Valve sets the burner picture** ("Also set the Burner Graphic"): Gas Solenoid and Motorized Gas Ball Valve = the
-  valve and the burner (a Clone), the Igniter its own Device; Standing Pilot (both) = the burner as the valve, with its pilot light;
+  valve IS the Burner, **a combo Device like a Vessel Device** (2026-12-07: "a sort of a combo device like a Vessel"; picked "Fold it into
+  the Burner" over a Hidden Locked Igniter): its flame on while the valve is open, no wort IPs, and its **Igniter built in** (`.burnerOf` =
+  the Gas Valve's Name): the Igniter keeps its own Port and its own Properties (double-click it), sits on the burner's front center jet,
+  moves, sizes, locks and deletes with the Burner, can't be taken out alone, and is not an item of its own in the Tab's Layer list; Standing Pilot (both) = the burner as the valve, with its pilot light;
   Electronic Ignition = the burner with built-in ignition. A Standing Pilot or Electronic Ignition valve has no Igniter on the list.
   Help 248.
 
@@ -2206,7 +2209,8 @@ it can be read across the brewery. ✕ before a click closes the button without 
 2.79 **Every dropdown is one line and grows when it has the focus** (OakBarn Brewery, 2026-12-05, typos fixed: "Any DDLB expand when
 they have the focus to a larger size that can display the entire choice inside a one line DDLB. Return to a smaller size when focus is
 lost. Limit DDLB to One Line"). A dropdown (DDLB) never wraps to a second line. Clicked or tabbed into, it grows wide enough to show its
-longest choice on one line, drawn over what is beside it (nothing on the page moves), never past the right edge of the window; when the
+longest choice on one line, drawn over what is beside it (nothing on the page moves), never past the right edge of the window or of
+the box it scrolls in (with no room on its right it grows to the left, over its label; 2026-12-07: "Why is there a scroll Bar?"); when the
 focus leaves it goes back to its own size. **Enter in a dropdown goes to the next field; it does not open the choices** (OakBarn
 Brewery, 2026-12-06: "In a DDLB, Enter should go to the next field, not bring up choices"); from the last field it goes to the main
 button (Next, Save, OK). A click, the arrow keys and Alt+Down still open or change the list. In the whole Panel and its Help
@@ -2239,26 +2243,25 @@ circled), its Drain Valve, Tangential Valve and Probe Type, each one that is not
 the Outlet, Drain Valve, Temperature, Probe Type, Thermowell, Where It Is, Tangential Inlet and Tangential Valve are in the same
 question, except the Tangential Inlet tick (OakBarn Brewery, 2026-12-06: "I want only the Valve defaulted but not the check box"),
 on the parts page too; only what is shown is asked ("If they are not visible then they did not get changed so they do not become defaults (example
-Temperature is Analog Dial Gauge on vessel 1. That becomes the default and probe stays as choose for the default)"). Yes saves them all here at once, No is not asked again for the same answers. Vessel 2 and on start on the default as it is then. **Vessel box musts and focus order** (OakBarn Brewery,
+Temperature is Analog Dial Gauge on vessel 1. That becomes the default and probe stays as choose for the default)"). Yes saves them all here at once. Each default is asked ONCE per Setup Interview, Yes or No (2026-12-07: "Once set in an interview, the Save Default dialog should not come up again"). **Gas Type default** (2026-12-07): Default settings > Gas Defaults > Gas Type; the first vessel box with a Gas Burner asks once; a new Gas Burner starts on it. Vessel 2 and on start on the default as it is then. **Vessel box musts and focus order** (OakBarn Brewery,
 2026-12-06, his 4.5 picture: "Focus Order 3A. Drain Valve (mandatory), if there is a Tangential outlet 5A. Tangential Valve (mandatory),
 4. Temperature, if 4. Temperature is left as Electronic 4A. Probe Type (mandatory). All become defaults 3A, 4, 5A, 4A. Ask the default
-Question"): on every vessel box, 3A. Drain Valve, 5A. Tangential Valve (with a Tangential Inlet) and 4A. Probe Type (Electronic) must be
+Question"): on every vessel box, 3A. Drain Valve, 4. Probe Type and 5A. Tangential Valve (with a Tangential Inlet) must be
 picked off Choose before Next (Open IP is a pick); Next names the first one left in red and focuses it. The box opens on the first one still empty (the Label
 first while it is blank) and each pick moves the focus on in that order; then 3B. False Bottom (after 3A) and, with a Sparge Return,
 11A. Sparge Return and 11B. Temperature Probe (his Vessel 2 picture: "Focus Order 3B. False Bottom, if Sparge Check Box is
-checked 11A Sparge Return, 11B. Temperature Probe"). A must already picked is passed by, and 4. Temperature is in the order on Vessel 1
-only (OakBarn Brewery, 2026-12-06, his Sparge Return picture, typos fixed: "If Outlet is checked and 3A is Choose, 3A. Drain Valve
+checked 11A Sparge Return, 11B. Temperature Probe"). A must already picked is passed by (OakBarn Brewery, 2026-12-06, his Sparge Return picture, typos fixed: "If Outlet is checked and 3A is Choose, 3A. Drain Valve
 (mandatory, not Choose), 3B. False Bottom, if 4 is Electronic and 4A is Choose, 4A. Probe Type (mandatory, not Choose). If Sparge Return
 is checked, 11A. Sparge Return (relabel as 1 line), 11B."): the box opens on the first of these; 11A's label is "11A. Sparge Return"
 (Build a Vessel's 9a too), its shutoff in its Hover Help. Fermentors get a mandatory Label too (OakBarn Brewery, 2026-12-06: "Fermentors get
-mandatory labels"), at the top of each fermentor's first page. Its Devices on the Interface list start their Label as the fermentor's Label + their name (Brew Built Peltier; his Peltier picture: "Label was added when Built"). The Temperature is asked until a Default Temperature is saved.
+mandatory labels"), at the top of each fermentor's first page. Its Devices on the Interface list start their Label as the fermentor's Label + their name (Brew Built Peltier; his Peltier picture: "Label was added when Built"). **One 4. Probe Type list** (OakBarn Brewery, 2026-12-07, his Vessel # 1 picture, typos fixed: "Add Analog Gauge, External Controlled"; "Change 4A to 4 and remove the 4. Temperature and DDLB. 4B and 4C get updated to 4A and 4B. Focus Order 3A, 4, 5A, Next"): every vessel box and Build a Vessel have one **4. Probe Type** list, the probes Skynet reads, then Analog Gauge and External Controlled (Choose Probe is not a pick); a probe is an Electronic Temperature with that Probe Type; Default settings' Temperature Defaults has the same one list. Then 4A. Thermowell, 4B. Where It Is, 4C. Process (an All in One: 4C. Boil, 4D. Mash, 4E. HLT Process). The focus order is 3A. Drain Valve, 3B. False Bottom, 4. Probe Type, 5A. Tangential Valve, 11A, 11B, then Next.
 
 2.82 **A part not ticked has nothing to pick** (OakBarn Brewery, 2026-12-07, his 4.4 / 4.5 picture, typos fixed: "If the Checkboxes are
 unchecked, the choices are not available in a DDLB. All in all dialogs of the Interview"). In the Setup Interview, a drop down that
 belongs to a Tick Box on the vessel's parts page shows **⛔ None**, locked, while that Tick Box is not ticked: Drain → 3. Outlet,
 Tangential Inlet → 5. Tangential Inlet, Sight Glass → 6. Sight Gauge, Sparge Arm → 11. Sparge Return, Steam Slayer → 12. Steam
 Slayer, Additional Heating Element → 10B. Heater 2, End Cap or Open Fitting → 14. Additional IP. A Temperature Probe not ticked
-hides 4. Temperature and its rows (Rule 2.81). To add the part, tick it on the parts page. An answer kept on the box for a part
+hides 4. Probe Type and its rows (Rule 2.81). To add the part, tick it on the parts page. An answer kept on the box for a part
 not ticked is not used, so the vessel is never built with it. Enter passes a locked box (Rule 2.79); the Manual Valves page already
 shows ⛔ for a place the vessel does not have. Help 248.
 
@@ -7211,7 +7214,9 @@ States the Label Cannot be Blank. Dialog self distructs after 5 seconds"; OakBar
   into the DDLB. If the new Interface is aborted, the default Interface is posted back to the DDLB"): the new Interface is picked in
   the Interface dropdown; if the new Interface is cancelled, the default Interface (the one that was there before) is put back.
 - It is one shared helper (public/labelguard.js) that watches every dialog, so a new dialog with a Label gets it by itself.
-
+- **Red while blank (2026-12-07)**: every mandatory field in every dialog (its Label, a Port it needs, any field marked
+  data-must, the Setup Interview's vessel and fermentor Label) has a red border while it is blank (OakBarn Brewery, his Pump 1 of 1
+  picture: "Red for any Mandatory Fields in all dialogs").
 18.29 **Valve Tees and Supply Manifolds: the Pump's drill-down** (Fritz, 2026-11-06: "The long tees with valves and all those other
 intergraded ones you built need their property dialog and the Build look and feel like the Pump Drill down", thread "Add valve Tees
 and supply manifolds", Help 146). The Valve Tee, Double and Triple Supply Manifold (Rule 5.35) get the Pump's Add box and Properties
@@ -8236,11 +8241,14 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    A **Fermentation Chamber** has its own temperature gauge besides the fermentor's (OakBarn Brewery, 2026-12-06, his Fermzilla picture:
    "A fermentation Chamber would have its own Temperature Gauge in addition to one in Fermentor ... If under Skynet Control DDLB Methods
    of control: Hysteresis, Dead Band (2 Ports) and a Temperature Gauge with Option to use one in a fermentor or a separate gauge. The
-   list would be populated with all fermentors that are Fermentation Chamber"). Under Skynet Control: **Method of Control** Hysteresis
-   (cooling only, one Port) or Dead Band (2 Ports) (Chamber Cool + Chamber Heat, never both on); **Chamber Temperature** Separate Chamber
-   Gauge (its own probe Device) or the probe of any fermentor cooled by a Fermentation Chamber that Skynet reads (picking its own
-   fermentor's makes that Temperature Electronic). Save and Build adds a Fermentor Control (Rule 6.30) on it. The fermentor's own
-   Temperature stays a free choice under a Chamber with its own gauge.
+   list would be populated with all fermentors that are Fermentation Chamber"). **CHANGED 2026-12-07** (his "For Fermentor Temp Control"
+   picture): EVERY way of cooling under Skynet Control (Chamber, Peltier, Glycol Coil/Jacket) has **Method of Control** above its
+   Temperature: Hysteresis (cooling only, one Port) or Dead Band (2 Ports) (Cool + Heat, never both on; a Peltier starts on Dead Band;
+   a Glycol's Heat is a Fermentor Heat Port). Dead Band cools and heats on the same one probe (his card answer "One probe for both";
+   "so just adjust for the single probe"). **Chamber Temperature** = the vessel's 4. Probe Type list plus None
+   ("Change DDLB to the same as on the Heater on a vessel but also None, so all the available probes, analog gauge, external and none"):
+   a probe type is its own probe Device and the chamber runs on it (the fermentor's own Temperature is then a free choice); None, Analog
+   Gauge or External Controlled = no Port, the chamber runs on the fermentor's probe. Save and Build adds a Fermentor Control for each.
 4. **Left and Right are as you face the vessel** (OakBarn Brewery, 2026-11-27: "Left as you face it").
 5. A **Mash Tun** asks its **False Bottom** height (blank: none), drawn as a dashed line. The Outlet stays below it at its usual height
    ("the Outlet is below the false bottom so the standard height is probably correct").
@@ -8288,6 +8296,17 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    (the green circle).
 
 ## Change log
+- 2026-12-07: Rule 2.75 (OakBarn Brewery, his Fermentor 1 of 3 picture: "Graphic becomes the Fermentor Graphic when placed on the Ferment Tab"; "Make graphic proportional to each other based on Gallons"): 🔨 Save and Build all puts each fermentor's ticked picture on its Fermentor Tab (a Fermenter vessel, .fermPic, .capacity its Volume) at the left of its row, its Devices beside it; heights by the cube root of their Volume, the biggest 240 px. Help 248.
+- 2026-12-07: Rule 2.81 Default settings' Temperature Defaults: Temperature + Probe Type are one Probe Type list too (the same as the vessel box).
+- 2026-12-07: Rule 2.75 (OakBarn Brewery, his Fermentor 1 picture: "For No Skynet control DDLB limited to External, Analog Gauge"): a fermentor's Temperature list under Skynet Control = the probe types Skynet reads (starts on the Default Temperature Probe); without it only External Controlled and Analog Gauge.
+- 2026-12-07: Rule 2.75 (OakBarn Brewery: "Do we need the gear at All?"): the red ⚙ beside an interview Heating Element's Temperature Probe is gone (the probe is saved first); a double-click on the box still opens the probe's Set.
+- 2026-12-07: Rule 2.75 (OakBarn Brewery, his Initial Build picture: "the temperature must be set first before you can even open the controlled device dependent on a temperature probe"): on Match each Device to a Port, a Heating Element, Additional Heating Element, Gas Burner Valve, Peltier, Chamber or Glycol (and their Heat Ports) shows ⛔ Set, locked, until the probe it runs on (its vessel's or fermentor's, or the Chamber's own) is saved (probeFirst).
+- 2026-12-07: Rule 18.28 (OakBarn Brewery, his Pump 1 of 1 picture: "Red for any Mandatory Fields in all dialogs. Open with focus on Label if blank, then focus Next after filled in. Should be a Default Pump on Overlay. Set as Lightning Bolt"): every mandatory field (a dialog's Label, a needed Port, data-must, the interview Labels) has a red border while blank (labelguard.js markMusts, .mustEmpty); the interview pump box opens on a blank Label, else Next ▶, Enter in a typed Label goes to Next ▶; Default settings > Pumps > Overlay (newPumpOverlay, starts Lightning Bolt) is a new pump's Overlay.
+- 2026-12-07: Rule 2.75 (OakBarn Brewery, his "For Fermentor Temp Control" picture): every way of cooling a fermentor under Skynet Control has Method of Control (Hysteresis, Dead Band (2 Ports); Peltier starts Dead Band) above its Temperature; Dead Band cools and heats on the one probe (Fritz: "so just adjust for the single probe"; Glycol heat = Fermentor Heat Port). Chamber Temperature = the vessel 4. Probe Type list + None ("so all the available probes, analog gauge, external and none"): a probe type = the chamber's own probe; None/Analog/External = no Port, runs on the fermentor's probe. "Separate Chamber Gauge" and using another fermentor's probe are gone.
+- 2026-12-07: Rule 2.81 (OakBarn Brewery: "Need a Default for type of Gas (Natural or Propane)"; "Set on first occurrence of Gas Type in the interview. And once set in an interview, the Save Default dialog should not come up again"): Default settings > Gas Defaults > Gas Type (defGas: Natural Gas, High Pressure Propane, Low Pressure Propane; starts on Choose); a new Gas Burner (Setup Interview and Build a Vessel) starts on it; the first vessel box with a Gas Burner asks once to make its Gas the default. Every Save Default question is asked once per Setup Interview, Yes or No (by its Default settings key), so the Manual Valves page never asks again what the box asked.
+- 2026-12-07: Rule 2.81 (OakBarn Brewery, his Vessel # 1 picture: "Add Analog Gauge, External Controlled"; "Change 4A to 4 and remove the 4. Temperature and DDLB"; "Focus Order 3A, 4, 5A, Next"): one 4. Probe Type list (probes, Analog Gauge, External Controlled) on every vessel box and Build a Vessel; 4A. Thermowell, 4B. Where It Is, 4C. Process; focus 3A, 3B, 4, 5A, 11A, 11B, Next. Help 248, 166.
+- 2026-12-07: Rule 2.79 (OakBarn Brewery, his Vessel # 2 picture: "Why is there a scroll Bar? Does not seem to do anything so should not be there and certainly not get the focus"): a dropdown that grows on focus never grows past the box it scrolls in (it grows to the left over its label when there is no room on its right); the Setup Interview's page never has a side scroll bar.
+- 2026-12-07: Rule 2.75 (OakBarn Brewery: "a sort of a combo device like a Vessel"; picked "Fold it into the Burner" over "I found a use for the Hidden Locked"): the Gas Burner Valve IS the Burner (burner pictures, no wort IPs, no ON / OFF text); its Igniter is built in (.burnerOf), drawn on the jet just above it, moves, sizes, locks and deletes with it; a drag on the Igniter moves the Burner, a double-click opens the Igniter; its Igniter Type picks its pictures. Help 248, 13.
 - 2026-12-07: Rule 18.19 (OakBarn Brewery sent his Pilot Light and Burner pictures: "These need to be aligned and overlay on the Burner"): new Skynet pictures 294 (Pilot Light not lit) and 295 (Pilot Light lit), his pictures pixel for pixel; the Igniter of a Gas Burner with a Gas Solenoid or Motorized Gas Ball Valve uses them, and Build lays it on the burner's front center jet (no Label, no ON / OFF text). Next free Skynet picture 298.
 - 2026-12-07: Rule 18.19 (OakBarn Brewery: "flat plate igniter own device already", "You could make the flat plate glow red", Electronic Ignition "Flashing Lightning Bolt when firing", picked "First 10 s after gas turns on"): new Skynet pictures 296 (Flat Plate cold) and 297 (Flat Plate hot), his pictures pixel for pixel; the Flat Plate stays its own Igniter Device, laid on the Gas Burner's front center jet like the Pilot Light, and glows red while on. Pictures 288/289 redone with his Electronic Ignition jet; for the first 10 seconds after the gas turns on the burner shows no flame and a lightning bolt flashes on that jet, then the lit burner. Next free Skynet picture 298.
 - 2026-12-07: Rules 5.37, 2.41 notes (OakBarn Brewery, Manifold 1 markup): 1-2 a pipe or hose is kept as soon as it is drawn, no Properties pop-up ("Save should be implicit for a Pipe or Hose"); it stays picked so the Delete key takes it away. 3 in Edit layout a valve's open sign (Manual Valve green ring, Valve Tee ring or bolt) is not drawn ("it does not need to show when on the build Tab"). 4 a vessel opening's name (Outlet, Sight Gauge Top, Steam Slayer, Sparge Return ...) shows on hover only ("Clutter and No Purpose. Remove"); names Skynet showed before are switched off once when Edit layout opens (quietLabel). 5 a Skynet Fitting turned on its side (the Sight Glass) has its dashed outline round its turned picture.

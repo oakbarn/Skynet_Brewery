@@ -18,7 +18,7 @@ test('the Gas Burner Valve asks its type first, then shows the warning, On / Off
   assert.match(app, /x\.k === 'burner'[\s\S]{0,200}chooseDrop\(`Type of Gas Valve/);
   assert.match(app, /e\.gasValve \? \[\['_gasWarn', POT_GAS_WARNING, 'warn'\]\]/);
   assert.match(app, /it\.gasValve \? \[\['toggle', 'On \/ Off'\]\]/);
-  assert.match(app, /'GasValveNew', \.\.\.clone\(PRESETS\.valve\), imageOff: 'Images\/Skynet\/Valves\/Valve_Gas_Solenoid_ClosedH\.svg'/);
+  assert.match(app, /'GasValveNew', \.\.\.clone\(PRESETS\.valve\), gasValve: kind/);
   assert.match(app, /autoLabel\(e\.gasValve \? 'user_GV' : 'mBV'\)/);
   assert.match(app, /if \(e\.gasValve\) \{[^}]*e\.tap = 'toggle'/);
 });
@@ -44,7 +44,7 @@ test('the Probe and Gas Valve type buttons: short, one line, the same width, the
   // the Probe Types in the Build Tab's own words (OakBarn Brewery, 2026-12-05: "just copy what you would select on the Normal Build Tab")
   assert.match(app, /choose\(`Type of Temperature Probe: \$\{title\}`, tempKinds\(\)\.map\(\(\[k, l, x\]\) => \[l, k, PROBE_SHORT_TIPS\[probeShortKey\(x\)\]\]\), undefined, true\)/);
   assert.match(app, /const probeChoices = \(\) => \[\['', CHOOSE_PROBE\], \.\.\.tempKinds\(\)\.map\(\(\[, l\]\) => \[l, l\]\)\];/, 'Choose Probe first, then the Build Tab words');
-  assert.ok((app.match(/'sel', probeChoices\(\)/g) || []).length >= 3, 'every Probe Type drop down: the interview box, Build a Vessel and Default settings');
+  assert.ok((app.match(/'sel', probeChoices\(\)/g) || []).length >= 1 && (app.match(/'sel', probe4Choices\(\)/g) || []).length === 3, 'every Probe Type drop down: the Sparge Probe; Default settings, the vessel box and Build a Vessel with Analog Gauge and External Controlled (2026-12-07)');
   assert.match(app, /async function askDefaultProbe\(label, box\)[\s\S]{0,500}box\?\.closest\?\.\('\.ivVesselBox'\) \|\| set \|\| defProbeAsked\.has\(box\)\) return;/, 'outside the interview: only while the Default is Choose Probe, once each');
   assert.match(app, /select\[data-k="probeType"\]/);
   const css0 = fs.readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');
@@ -83,13 +83,15 @@ test('Boil Probe is a Vessel Type drop down: the probe in the Brew Kettle; the i
 });
 
 test('a Peltier run by Skynet is built with its Fermentor Control: Peltier Cool and Peltier Heat on the fermentor probe', () => {
-  assert.match(app, /const cool = devs\[`\$\{t\}_peltier`\], heat = devs\[`\$\{t\}_peltierHeat`\], probe = devs\[`\$\{t\}_probe`\];/);
-  assert.match(app, /if \(!cool \|\| cool\.external \|\| !heat \|\| !probe\) continue;/);
-  assert.match(app, /type: FERM_TYPE, label, workspace: tabOf\(cool, t\), input: probe\.name, heat: heat\.name, cool: cool\.name, mode: 'auto'/);
+  // every way of cooling under Skynet Control, on its Method of Control (2026-12-07): Dead Band adds its Heat Port, on the one probe
+  assert.match(app, /const \[ck, hk, word\] = c === 'peltier' \? \['peltier', 'peltierHeat', 'Peltier'\]/);
+  assert.match(app, /if \(!cool \|\| cool\.external \|\| !probe \|\| !fermSkyOn\(a, n\)\) continue;/);
+  assert.match(app, /const heat = fermDeadBand\(a, n\) \? devs\[`\$\{t\}_\$\{hk\}`\] : null;/);
+  assert.match(app, /type: FERM_TYPE, label, workspace: tabOf\(cool, t\), input: probe\.name, heat: heat\?\.name \?\? '', cool: cool\.name, mode: 'auto'/);
 });
 
 test('interview probe: no type pop-up when the vessel box picked it; Device Type is a drop down that opens the box again as that type', () => {
-  assert.match(app, /let key = ivProbeSwap\?\.key; if \(!key\) \{ let pt = ''; try \{ pt = x\.t\[0\] === 'f' \? '' : interviewPot\(a, x\.t\)\[x\.k === 'spargeProbe' \? 'spargeProbeType' : 'probeType'\]; \} catch \{ \}/);
+  assert.match(app, /let key = ivProbeSwap\?\.key; if \(!key\) \{ let pt = ''; try \{ pt = x\.t\[0\] === 'f' \? a\?\.\[`\$\{x\.t\}\$\{x\.k === 'chamberProbe' \? 'ChProbeType' : 'ProbeType'\}`\] \|\| '' : interviewPot\(a, x\.t\)\[x\.k === 'spargeProbe' \? 'spargeProbeType' : 'probeType'\]; \} catch \{ \}/);
   assert.match(app, /l === \(pt \|\| S\.config\.brewDefaults\?\.defProbeType \|\| a\?\.defProbeType\)/, 'none picked: the Default Probe Type, no pop-up');
   assert.match(app, /if \(!key\) \{ key = await choose\(`Type of Temperature Probe: \$\{title\}`/);
   assert.match(app, /\['_probeKind', 'Device Type', 'sel', tempKinds\(\)\.map/);
@@ -114,11 +116,24 @@ test('the Igniter: its type, its picture group and pictures; the Gas Burner unde
   }
   assert.ok(app.includes("const IGNITER_TYPES = POT_IGNITER.filter(([k]) => k !== 'none');"), 'the vessel\'s 10B. Igniter words');
   assert.ok(app.includes("[e.imageOff, e.imageOn] = GAS_BURNER_PICS[a?.devicePorts?.[`${x.t}_burner`]?.gasValve] ? IGNITER_PIC[e.igniter] : IGNITER_BURNER[e.igniter].pics; }"), 'an Igniter of the interview gets its type and the drawing of that type; on the Gas Burner picture its Pilot Light (2026-12-06)');
-  assert.ok(/else if \(x\.k === 'igniter' && u\.burnerAt && igniterOnBurner\(e\)\)/.test(app), 'the Igniter lies on the burner picture');
+  assert.ok(app.includes("else if (x.k === 'igniter' && u.burner && !GAS_BURNER_PICS[u.burner.gasValve]) { e.burnerOf = u.burner.name; u.burner.flameIgniter = e.name; seatIgniter(e, u.burner); }"), 'the Igniter is built into its Burner, on its jet (2026-12-07)');
   assert.ok(app.includes("digitalOut: it => [...(it.igniter ? [['igniter', 'Igniter Type', 'sel', IGNITER_TYPES,"), 'Igniter Type on its Properties');
   assert.ok(app.includes("...(e.igniter ? [['igniter', 'Igniter Type', 'sel', IGNITER_TYPES,"), 'and on its Add box');
   assert.ok(app.includes("g === IGNITER_GROUP ? IGNITER_PICS.has(p)") && app.includes("if (ign) groups.unshift([IGNITER_GROUP, 'Igniter']);") && app.includes('let g = ign ? IGNITER_GROUP'), 'the Igniter group, picked to start');
   assert.ok(app.includes("await choose(IGNITER_LEAVE, [['Back', 'back'], ['Change groups', 'change']], 'back', true)) !== 'change') { gs.value = g; return; }"), 'leaving it: one warning, Back or Change groups');
-  assert.ok(app.includes("imageOff: BURNER_OFF, imageOn: BURNER_ON, follow: dv.name, tap: 'none' };"), 'the Gas Burner picture follows its Gas Burner Valve');
+  assert.ok(app.includes("if (!GAS_BURNER_PICS[e.gasValve]) [e.imageOff, e.imageOn] = [BURNER_OFF, BURNER_ON];") && !app.includes('follow: dv.name'), 'the Gas Burner Valve IS the Burner (no picture that follows it, 2026-12-07)');
   assert.ok(!app.includes('and Igniter (${word(POT_IGNITER, w.igniter)}): come in the next update'), 'no longer "next update"');
+});
+
+// The Gas Burner, a combo Device like a Vessel Device (OakBarn Brewery, 2026-12-07: "a sort of a combo device like a Vessel"; picked "Fold it
+// into the Burner"): its Igniter is built in (.burnerOf), drawn on the jet, moves, sizes and deletes with it, and can't be taken out alone
+test('the Gas Burner combo: its Igniter built in', () => {
+  assert.ok(app.includes("const burnerOfIg = (e, els = L().elements) => e?.burnerOf ? els.find(x => x.name === e.burnerOf && x.gasValve) || null : null;"));
+  assert.ok(app.includes('if (burnerOfIg(o)) continue;') && app.includes('const ig = burnerIgniter(o); if (ig && ig.workspace === w.name) ws.append(buildEl(ig));'), 'drawn just above its Burner, not on its own');
+  assert.ok(app.includes("if (bHost) { item = bHost; sel = { kind: 'el', id: bHost.name };"), 'a drag on the Igniter moves the Burner');
+  assert.ok(app.includes('if (de.gasValve) seatIgniterNode(de);') && app.includes('if (drag.item.gasValve) seatIgniterNode(drag.item);'), 'it goes with the Burner while moved or resized');
+  assert.ok(app.includes("is built into the Burner ${bHost.label || bHost.name}, so it can't be taken out of it."), 'not deleted alone');
+  assert.ok(app.includes('!(item.gasValve && e.burnerOf === item.name)'), 'deleted with its Burner');
+  assert.equal((app.match(/seatIgniters\(draft\)/g) || []).length, 3, 'Edit layout open, the build and Save layout'); assert.ok(app.includes('  seatIgniters(L());'), 'and every Tab drawn');
+  assert.ok(app.includes('[e.imageOff, e.imageOn] = GAS_BURNER_PICS[kind] || [BURNER_OFF, BURNER_ON];'), 'a new Gas Burner Valve shows the Burner');
 });
