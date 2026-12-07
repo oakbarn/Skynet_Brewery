@@ -1508,7 +1508,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(app, /e\.heatMethod = m;/, 'its element starts on the box Method');
   assert.ok(m.SETUP_QUESTIONS && /'heaterMethod'/.test(fs.readFileSync(new URL('../public/setupinterview.js', import.meta.url), 'utf8')));
   // his Big Mac pictures: a vessel's Heater and Temperature Probe Labels start from its Label
-  assert.match(app, /word = x\.k === 'spargeProbe' \? 'Sparge Return Temperature' : x\.k === 'chamberProbe' \? 'Chamber Temperature' : x\.kind === 'probe' \? 'Temperature' : x\.k === 'element2' \? 'Heater 2' : x\.kind === 'element' \? 'Heater'/);
+  assert.match(app, /word = \/\^probe\\d\+\$\/\.test\(x\.k\) \? `Temperature \$\{x\.k\.slice\(5\)\}` : x\.k === 'spargeProbe' \? 'Sparge Return Temperature' : x\.k === 'chamberProbe' \? 'Chamber Temperature' : x\.kind === 'probe' \? 'Temperature' : x\.k === 'element2' \? 'Heater 2' : x\.kind === 'element' \? 'Heater'/);
   assert.match(app, /if \(own && word\) e\._ivBox = \{ label: `\$\{own\} \$\{word\}` \};/);
   // his 4.12 picture: 11B. Temperature Probe, 11C. Sparge Probe (its Probe Type, from 4A's default), its Device on the Interface list
   assert.match(app, /\['spargeTee', '11B\. Temperature Probe'/); assert.match(app, /\['spargeProbeType', '11C\. Sparge Probe', 'sel', probeChoices\(\)/);
@@ -1580,3 +1580,11 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.equal(m.probeFirst(l, l[1]).id, 'v1_probe'); assert.equal(m.probeFirst(l, l[3]).id, 'f1_chamberProbe', 'a Chamber on its own probe'); assert.equal(m.probeFirst(l, l[0]), null);
   assert.ok(fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8').includes("class: 'setupDevWait', disabled: true"), '⛔ Set until then');
   console.log('setup interview: probe first ok'); }
+// a Heating Element's Temperature Probe list (OakBarn Brewery, 2026-12-07, his picture: "This should be a list of Available Ported Gauges
+// and a create new"): the probes by Label (Name), ➕ Create new last; a new one in the interview is Temperature Probe 2 ... on the list
+{ const m = await import('../public/setupinterview.js'), app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  const a = { vesselCount: '1', vesselHeat: 'element', vesselParts: { probe: 'fmlc' }, devicePorts: { vessel_probe2: { name: 'P2', device: 'MB' } } };
+  assert.deepEqual(m.portNeeds(a, 'vessel').map(([k]) => k), ['probe', 'probe2', 'element']); assert.equal(m.nextExtraProbe(a, 'vessel'), 3); assert.equal(m.nextExtraProbe({}, 'v1'), 2);
+  assert.ok(app.includes("temps.push([ADD_PROBE, '➕ Create new Temperature Probe…']);") && app.includes('[IV_VESSEL_PROBE, p ? probeWords(p) : ivProbeLink.words]'));
+  assert.match(app, /if \(val === ADD_PROBE\) \{ const n = nextExtraProbe\(a, x\.t\)/); assert.match(app, /if \(r === 'addProbe'\) \{/);
+  console.log('setup interview: heater probe list ok'); }

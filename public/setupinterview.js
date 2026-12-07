@@ -1203,7 +1203,14 @@ function portNeedsAny(a, t) {
 // a vessel's or fermentor's Temperature first, then its heating or cooling (OakBarn Brewery, 2026-12-06, his 6.13 picture: "Change the
 // Order so Temperature before Heating or Cooling of same vessel")
 const TEMP_FIRST = ['probe', 'chamberProbe'];
-export const portNeeds = (a, t) => { const l = portNeedsAny(a, t); return [...TEMP_FIRST.flatMap(x => l.filter(([k]) => k === x)), ...l.filter(([k]) => !TEMP_FIRST.includes(k))]; };
+// more Temperature Probes made with ➕ Create new Temperature Probe in a Heating Element's Temperature Probe list (OakBarn Brewery,
+// 2026-12-07, his Heating Element picture: "This should be a list of Available Ported Gauges and a create new"): each one saved is on
+// the list as Temperature Probe 2, 3 ..., right after its vessel's own probe (kept in devicePorts as <t>_probe2 ...)
+export const extraProbesOf = (a, t) => Object.keys(a?.devicePorts || {}).map(id => id.match(new RegExp(`^${t}_probe(\\d+)$`))?.[1]).filter(Boolean).map(Number).sort((x, y) => x - y);
+export const nextExtraProbe = (a, t) => { const l = extraProbesOf(a, t); return Math.max(1, ...l) + 1; };
+export const portNeeds = (a, t) => { const l = portNeedsAny(a, t); if (!l.length) return l;
+  const more = t[0] === 'p' ? [] : extraProbesOf(a, t).map(n => [`probe${n}`, 'probe', `Temperature Probe ${n}`]);
+  return [...TEMP_FIRST.flatMap(x => l.filter(([k]) => k === x)), ...more, ...l.filter(([k]) => !TEMP_FIRST.includes(k))]; };
 // every Device on the list: { id (v1_element ...), t, k, kind, words, owner }
 // a Device under Skynet Control that runs on a temperature waits for its probe: its ⚙ Set is locked (⛔) until that probe is saved
 // (OakBarn Brewery, 2026-12-07, his Initial Build picture: "When there is a combination where a heating element or a glycol pump or
