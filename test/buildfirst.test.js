@@ -12,7 +12,7 @@ const help = fs.readFileSync(new URL('../help/55-build-tab.md', import.meta.url)
 assert.doesNotMatch(app, /if \(e\.workspace && e\.workspace !== wsName\) \{ wsName = e\.workspace; renderTabs\(\); \}/, 'no new Device goes straight on its Tab any more');
 const add = app.slice(app.indexOf('async function addThing('), app.indexOf('function elemVesselBuild('));
 assert.match(add, /useTabProfile\(e\);[^\n]*\n\s*keepOnBuild\(e\);/, 'addThing keeps it on the Build Tab, after taking its Tab\'s look');
-assert.equal((app.match(/useTabProfile\(e\); keepOnBuild\(e\);/g) || []).length, 3, 'Thermowell, Probe Tee and the Setup Interview Save and Build all\'s Manifold Section pumps');
+assert.equal((app.match(/useTabProfile\(e\); keepOnBuild\(e\);/g) || []).length, 4, 'Thermowell, Probe Tee, a Create new Temperature Probe and the Setup Interview Save and Build all\'s Manifold Section pumps');
 // the Setup Interview's Save and Build all: its Devices too, but a fermentor's go straight on the Fermentor Tab (Rule 4.1 exception, 2026-12-06: "This is Hot side only")
 assert.match(app, /useTabProfile\(e\); hotOnly\(e, x\.t\);/); assert.match(app, /const hotOnly = \(e, t\) => \{ if \(t\[0\] !== 'f' \|\| [^}]*\) keepOnBuild\(e\); \};/);
 assert.match(app, /const parts = breakMf\(g\) \|\| \[\];\n\s*for \(const x of parts\) keepOnBuild\(x\);/, 'a Valve Tee: its Long Tees, valves and IPs too (Rule 5.35)');
@@ -75,5 +75,13 @@ assert.match(help, /### The Watermark/, 'Help 55 Watermark');
   assert.match(srv, /p === '\/ui\/build' && m === 'PUT'/, 'the Brain keeps the Build');
   assert.match(srv, /if \('buildDraft' in body\) setBuildDraft\(body\.buildDraft\);/, 'Save layout keeps or lets go of the Build');
   assert.ok(!/Save Build/.test(src), 'the button is ✅ Finish Build ...');
+}
+{ // Save and Build all built only the last vessel (2026-12-07): a stray line in potPortsMake threw after the first vessel with Devices
+  const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  const body = src.slice(src.indexOf('function potPortsMake('), src.indexOf('\n}\n', src.indexOf('function potPortsMake(')));
+  assert.ok(!/\bip\.x\b/.test(body), 'potPortsMake has no stray ip.x line');
+  const bb = src.slice(src.indexOf('async function buildBrewery('), src.indexOf('\n}\n', src.indexOf('async function buildBrewery(')));
+  assert.match(bb, /try \{ potPortsMake\(g, o, want\); \} catch \(err\) \{ fails\.push/, 'one vessel\'s Devices failing never stops the others');
+  assert.match(bb, / Not built: \$\{fails\.join/, 'what was not built is listed at the end');
 }
 console.log('buildfirst ok');
