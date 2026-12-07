@@ -162,7 +162,7 @@ Quand vous la construisez (et plus tard dans ses Properties), la partie **Heatin
   bulles que sous la résistance sur son Tab, et elles marchent ensemble : **cliquez sur Duty Cycle ici ou sur le Tab** et Duty Cycle devient la
   Current Method aux deux endroits, en rouge, et la précédente passe en jaune.
 
-Une résistance **intégrée à un Vessel Device ou à un RIMS tube** marche de même : ouvrez ses Properties (double-cliquez dessus, ou sur son ⚙) pour
+Une résistance **intégrée à un Vessel Device ou à un RIMS tube** marche de même : ouvrez ses Properties (double-cliquez dessus, ou sur son point actif outils) pour
 sa Heating method et les autres méthodes permises. Les anciens Schemas dont la résistance intégrée était un Device Hysteresis ou PID séparé
 sont changés en Heating Element au chargement, en gardant son nom et ses réglages.
 

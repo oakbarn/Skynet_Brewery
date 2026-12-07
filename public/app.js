@@ -1063,10 +1063,12 @@ function hermsCoilCross(w, hh, yl, yr, s) {
 // A Properties hotspot (Fritz, 2026-11-07, Rule 5.38, Help 154): a small ⚙ in Edit layout; ONE click opens the Properties
 // (a double-click still works too, Rule 2.9). It never starts a drag, so a click on it can't move the vessel or its pipes.
 const VP_WHAT = { element: 'Heating Element', probe: 'Temperature Probe', thermowell: 'Temperature Probe (in its Thermowell)', valve: 'Valve', float: 'Level or Float Switch' };
+// its picture: the hammer and square tools (OakBarn Brewery, 2026-12-07, his picture in place of the ⚙)
+const PROPS_ICON = 'icons/Properties_Tools.png';
 function propsHotspot(cls, tip, open, style = '') {
   const stop = ev => ev.stopPropagation();
   return h('div', { class: 'propsHot ' + cls, title: tip, style, onpointerdown: stop, ondblclick: stop,
-    onclick: ev => { ev.stopPropagation(); ev.preventDefault(); open(); } }, '⚙');
+    onclick: ev => { ev.stopPropagation(); ev.preventDefault(); open(); } }, h('img', { src: PROPS_ICON, alt: '', draggable: 'false' }));
 }
 // Flow Color hotspots on a Vessel Device (Fritz, 2026-11-07, Rule 2.41, Help 154): in Edit layout, each open IP of the vessel that
 // has a pipe or hose on it, or a pipe fitting (a valve, an elbow ...) joined to it, gets a small 🎨 where the pipe begins: on the IP,
