@@ -1717,12 +1717,14 @@ export function answerWords(q, v, ctx, a) {
 // (mandatory)"): a Drain Valve and a Tangential Valve must be picked off Choose (Open IP is a pick), an Electronic probe needs its Probe Type
 // (his Vessel 2 picture, same day: "Focus Order 3B. False Bottom, if Sparge Check Box is checked 11A Sparge Return, 11B. Temperature Probe"):
 // [key, label, must]; the False Bottom and the Sparge Return's two follow where the vessel has them
-export const BOX_FOCUS = [['outletValve', '3A. Drain Valve', true], ['falseBottom', '3B. False Bottom'], ['tangentialValve', '5A. Tangential Valve', true], ['tempKind', '4. Temperature'],
-  ['probeType', '4A. Probe Type', true], ['spargeShut', '11A. Sparge Return'], ['spargeTee', '11B. Temperature Probe']];
+// (his Vessel # 1 picture, 2026-12-07: "Change 4A to 4 and remove the 4. Temperature and DDLB"; "Focus Order 3A, 4, 5A, Next"): one 4. Probe
+// Type list (the probes, Analog Gauge, External Controlled) in place of 4. Temperature and 4A. Probe Type; Choose Probe is not a pick
+export const BOX_FOCUS = [['outletValve', '3A. Drain Valve', true], ['falseBottom', '3B. False Bottom'], ['_probe4', '4. Probe Type', true], ['tangentialValve', '5A. Tangential Valve', true],
+  ['spargeShut', '11A. Sparge Return'], ['spargeTee', '11B. Temperature Probe']];
 export const boxShows = (w, k) => !w || w.aio || w.simplePot ? false : k === 'outletValve' ? !!w.outlet && w.outlet !== 'none' : k === 'tangentialValve' ? !!w.tangential && w.tangential !== 'none'
-  : k === 'tempKind' ? !!w.tempKind && w.tempKind !== 'none' : k === 'probeType' ? w.tempKind === 'electronic' : k === 'spargeShut' || k === 'spargeTee' ? !!w.sparge && w.sparge !== 'none'
+  : k === '_probe4' ? !!w.tempKind && w.tempKind !== 'none' : k === 'spargeShut' || k === 'spargeTee' ? !!w.sparge && w.sparge !== 'none'
   : k === 'falseBottom';      // the False Bottom: on a Mash Tun's box only (the page knows)
-export const boxMustMissing = w => BOX_FOCUS.filter(([k, , must]) => must && boxShows(w, k) && !w[k]);
+export const boxMustMissing = w => BOX_FOCUS.filter(([k, , must]) => must && boxShows(w, k) && (k === '_probe4' ? w.tempKind === 'electronic' && !w.probeType : !w[k]));      // 4: an Electronic probe needs its type
 // a typed answer that is no good (null: fine)
 export function answerError(q, v, a) {
   // a vessel's Label is a must before Next ▶ (OakBarn Brewery, 2026-12-04: "On the vessel Build make the Label mandatory before Next"):
@@ -1732,7 +1734,7 @@ export function answerError(q, v, a) {
   // every Label in the Setup Interview is a must (OakBarn Brewery, 2026-12-06: "ALL Labels in the interview are mandatory. Pump is not right now")
   if (q.kind === 'pumpbox' && a && !String(pumpBoxOf(a, q.pump).label ?? '').trim()) return 'Type a Label for this pump first (1. Label): it names the pump.';
   if (q.kind === 'vesselbox' && a) { let w = null; try { w = interviewPot(a, q.vessel); } catch { }
-    const m = w ? boxMustMissing(w) : []; if (m.length) return `${m[0][1]} is mandatory: choose one before Next${m[0][0] === 'probeType' ? '' : ' (Open IP if it has no valve)'}.`; }
+    const m = w ? boxMustMissing(w) : []; if (m.length) return `${m[0][1]} is mandatory: choose one before Next${m[0][0] === '_probe4' ? '' : ' (Open IP if it has no valve)'}.`; }
   if (q.other && v === q.other.tick && !String(a?.[q.other.key] ?? '').trim()) return 'Other: type what it is, the box may not be blank.';
   if (q.id === 'elevation' && v !== '' && v != null && !(Number.isFinite(+v) && +v >= -500 && +v <= 30000)) return 'Elevation must be a number (or empty).';
   if (q.kind === 'size' && v && typeof v === 'object') {

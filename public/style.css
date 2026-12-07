@@ -1985,7 +1985,7 @@ dialog.errLogDlg { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh
    Next ▶ never move (OakBarn Brewery, 2026-11-30); only the page between them scrolls */
 .miniDlg.setupDlg.setupSame[open] { display: flex; flex-direction: column; height: min(1000px, calc(100vh - 32px)); max-height: none; margin: 16px auto auto; overflow: hidden; }
 .setupDlg.setupSame .setupHead { flex: none; position: static; }
-.setupDlg.setupSame .setupBody { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 8px 0 0; padding-right: 4px; }
+.setupDlg.setupSame .setupBody { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; margin: 8px 0 0; padding-right: 4px; }      /* never a side scroll bar (OakBarn Brewery, 2026-12-07: "Why is there a scroll Bar?") */
 .setupDlg.setupSame .setupFoot { flex: none; min-height: 3.2em; display: flex; flex-direction: column; justify-content: center; border-top: 1px solid var(--line); padding: 6px 0 2px; }
 .setupDlg.setupSame .setupFoot .setupProceed { margin: 2px 0; display: flex; justify-content: flex-start; align-items: center; gap: 8px; flex-wrap: wrap; }
 /* at the bottom left as in OakBarn Brewery's picture: the words in a box of one width, so Next ▶ is in the same spot on every page;

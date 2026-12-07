@@ -55,6 +55,15 @@ export const POT_PROBE_TIP = 'Where the probe is. Front Mid Low Center: above th
 // External (OakBarn Brewery, 2026-12-06: "For Temperatures need to add External Temperature and treat like a Dial Gauge"): read on its own
 // controller (a Peltier's, an All in One's), never by Skynet: no Device, no Interface, like an Analog Gauge
 export const POT_TEMP = [['electronic', 'Electronic'], ['analog', 'Analog Gauge'], ['external', 'External'], ['none', 'None']];
+// the 4. Probe Type list (OakBarn Brewery, 2026-12-07, his Vessel # 1 picture: "Add Analog Gauge, External Controlled"): after the probes
+export const PROBE4_MORE = [['analog', 'Analog Gauge'], ['external', 'External Controlled']];
+// its pick back into the vessel's answers: Analog Gauge or External Controlled is the Temperature; a probe is Electronic with that Probe Type
+export function probe4Read(w) {
+  if (w._probe4 !== undefined && w.tempKind && w.tempKind !== 'none') {
+    if (PROBE4_MORE.some(([k]) => k === w._probe4)) w.tempKind = w._probe4; else { w.tempKind = 'electronic'; w.probeType = w._probe4; }
+  }
+  w._probe4 = w.tempKind === 'electronic' ? w.probeType || '' : w.tempKind; return w;
+}
 export const TEMP_READ = k => k === 'electronic';      // only an Electronic probe is read by Skynet (has a Device and a Port)
 export const TEMP_KIND_TIP = 'Electronic: a probe Skynet reads. Analog Gauge: a dial you read yourself. External: shown on its own controller; Skynet cannot read it.';
 export const DEF_TEMP_TIP = 'What a new vessel\'s Temperature starts as. Electronic: a probe Skynet reads. Analog Gauge: a dial you read yourself. External: shown on its own controller; Skynet cannot read it.';

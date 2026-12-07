@@ -15,20 +15,27 @@ const textWidth = (sel, text) => {
 // the width that shows its longest choice on one line
 export const ddlbWidth = sel => Math.ceil(Math.max(0, ...[...sel.options].map(o => textWidth(sel, (o.label || o.text || '').trim()))) + PAD);
 
-const PROPS = ['minWidth', 'width', 'maxWidth', 'flex', 'marginRight', 'position', 'zIndex'];
+const PROPS = ['minWidth', 'width', 'maxWidth', 'flex', 'marginRight', 'position', 'zIndex', 'left'];
+// the nearest box round it that scrolls or clips (its right and left edges, inside its own scroll bar)
+const clipBox = el => { for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) { const o = getComputedStyle(p);
+  if (/(auto|scroll|hidden|clip)/.test(o.overflowX + o.overflow)) { const b = p.getBoundingClientRect(); return { left: b.left + p.clientLeft, right: b.left + p.clientLeft + p.clientWidth }; } } return null; };
 const before = new WeakMap();          // a grown dropdown's own style, put back when the focus leaves
 const grow = sel => {
   if (sel.multiple || sel.size > 1 || before.has(sel)) return;
-  const was = sel.getBoundingClientRect().width; if (!was) return;
-  const room = Math.max(was, window.innerWidth - sel.getBoundingClientRect().left - 8);
-  const want = Math.min(ddlbWidth(sel), room); if (want <= was + 1) return;
+  const r = sel.getBoundingClientRect(), was = r.width; if (!was) return;
+  // never past the edge of the box it scrolls in (a dialog body): a grown one there made a scroll bar that took the focus (OakBarn Brewery,
+  // 2026-12-07, his Vessel # 2 picture: "Why is there a scroll Bar? ... should not be there and certainly not get the focus"); when there is
+  // no room to its right it grows to the left, over the label beside it
+  const box = clipBox(sel), right = Math.min(window.innerWidth - 8, box ? box.right - 4 : Infinity), left = Math.max(8, box ? box.left + 4 : 8);
+  const want = Math.min(ddlbWidth(sel), Math.max(was, right - left)); if (want <= was + 1) return;
+  const shift = Math.max(0, Math.min(r.left - left, r.left + want - right));
   before.set(sel, Object.fromEntries(PROPS.map(k => [k, sel.style[k]])));
   // wider, drawn over what is to its right: the extra width is taken back by the right margin, so nothing beside it moves
   sel.style.minWidth = sel.style.width = sel.style.maxWidth = `${want}px`;
   const pf = sel.parentElement && getComputedStyle(sel.parentElement);
   if (pf?.display.includes('flex') && !pf.flexDirection.startsWith('column')) sel.style.flex = `0 0 ${want}px`;      // in a row: its width (in a column it would be its height)
   sel.style.marginRight = `${(parseFloat(getComputedStyle(sel).marginRight) || 0) - (want - was)}px`;
-  sel.style.position = 'relative'; sel.style.zIndex = '30';
+  sel.style.position = 'relative'; sel.style.zIndex = '30'; if (shift > 0) sel.style.left = `${-shift}px`;
   sel.classList.add('ddlbGrown');
 };
 const shrink = sel => {

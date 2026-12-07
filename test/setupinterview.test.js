@@ -168,18 +168,19 @@ assert.ok(answerError(SETUP_QUESTIONS.find(q => q.id === 'elevation'), 'high'));
   assert.equal(answerError(hq, 'element', { v1Label: 'Big Mac' }), null);
   if (bq) { assert.match(answerError(bq, '', { v1Label: '' }), /Type a Label/); assert.match(answerError(bq, '', { v1Label: 'Big Mac', v1Parts: { skirt: 'flc' } }), /^3A\. Drain Valve is mandatory/);
     assert.equal(answerError(bq, '', { v1Label: 'Big Mac', v1Parts: {} }), null);      // no Drain ticked: no Outlet, no Drain Valve (Rule 2.82)
-    // the box's musts in focus order (OakBarn Brewery, 2026-12-06): 3A. Drain Valve, 5A. Tangential Valve, 4A. Probe Type; Open IP is a pick
+    // the box's musts in focus order (OakBarn Brewery, 2026-12-07, his Vessel # 1 picture: "Focus Order 3A, 4, 5A, Next"); Open IP is a pick
     const p3 = { skirt: 'flc', probe: 'fmlc', tangential: 'fll' };
     assert.match(answerError(bq, '', { v1Label: 'B', v1Parts: p3 }), /^3A\. Drain Valve is mandatory/);
-    assert.match(answerError(bq, '', { v1Label: 'B', v1Parts: p3, v1Box: { outletValve: 'bflyElbow' } }), /^5A\. Tangential Valve is mandatory/);
-    assert.match(answerError(bq, '', { v1Label: 'B', v1Parts: p3, v1Box: { outletValve: 'bflyElbow', tangentialValve: 'none' } }), /^4A\. Probe Type is mandatory/);
+    assert.match(answerError(bq, '', { v1Label: 'B', v1Parts: p3, v1Box: { outletValve: 'bflyElbow' } }), /^4\. Probe Type is mandatory/);
+    assert.match(answerError(bq, '', { v1Label: 'B', v1Parts: p3, v1Box: { outletValve: 'bflyElbow', probeType: 'PT100' } }), /^5A\. Tangential Valve is mandatory/);
+    assert.equal(answerError(bq, '', { v1Label: 'B', v1Parts: p3, v1Box: { outletValve: 'none', tangentialValve: 'none', tempKind: 'external' } }), null, 'External Controlled: no Probe Type');
     assert.equal(answerError(bq, '', { v1Label: 'B', v1Parts: p3, v1Box: { outletValve: 'bflyElbow', tangentialValve: 'mballElbow', probeType: 'PT100' } }), null);
     assert.equal(answerError(bq, '', { v1Label: 'B', v1Parts: p3, v1Box: { outletValve: 'none', tangentialValve: 'none', tempKind: 'analog' } }), null, 'Analog: no Probe Type');
-    assert.deepEqual(BOX_FOCUS.map(([k]) => k), ['outletValve', 'falseBottom', 'tangentialValve', 'tempKind', 'probeType', 'spargeShut', 'spargeTee']);
-    assert.deepEqual(BOX_FOCUS.filter(x => x[2]).map(([k]) => k), ['outletValve', 'tangentialValve', 'probeType']); }
-  // his Sparge Return picture (2026-12-06): a must already picked is passed by, 4. Temperature only on Vessel 1, 11A on one line
+    assert.deepEqual(BOX_FOCUS.map(([k]) => k), ['outletValve', 'falseBottom', '_probe4', 'tangentialValve', 'spargeShut', 'spargeTee']);
+    assert.deepEqual(BOX_FOCUS.filter(x => x[2]).map(([k]) => k), ['outletValve', '_probe4', 'tangentialValve']); }
+  // his Sparge Return picture (2026-12-06): a must already picked is passed by, 11A on one line
   { const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-    assert.match(app, /const inOrder = x => boxShows\(work, x\) && !!fieldOf\(x\) && \(!BOX_FOCUS\.find\(\(\[k\]\) => k === x\)\[2\] \|\| boxMustMissing\(work\)\.some\(\(\[k\]\) => k === x\)\) && \(x !== 'tempKind' \|\| isVesselOne\(v\)\)/);
+    assert.match(app, /const inOrder = x => boxShows\(work, x\) && !!fieldOf\(x\) && \(!BOX_FOCUS\.find\(\(\[k\]\) => k === x\)\[2\] \|\| boxMustMissing\(work\)\.some\(\(\[k\]\) => k === x\)\);/);
     assert.match(app, /for \(const \[x\] of BOX_FOCUS\.slice\(at \+ 1\)\) if \(inOrder\(x\) && focusSel\(x\)\) return;/);
     assert.match(app, /two\(\['spargeShut', '11A\. Sparge Return', 'sel'/); assert.match(app, /\['spargeShut', '9a\. Sparge Return', 'sel'/);
     assert.equal(BOX_FOCUS.find(([k]) => k === 'spargeShut')[1], '11A. Sparge Return'); }
@@ -216,7 +217,7 @@ assert.ok(answerError(SETUP_QUESTIONS.find(q => q.id === 'elevation'), 'high'));
     for (const tk of ['analog', 'external']) assert.ok(!has({ vesselCount: '2', v1Heat: 'noheat', v1Parts: { probe: 'fmlc' }, v1Box: { tempKind: tk } }, 'v1'), tk + ': no Port');
     assert.ok(has({ vesselCount: '2', v1Heat: 'noheat', v1Parts: { probe: 'fmlc' }, v1Box: { tempKind: 'electronic' } }, 'v1'));
     const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-    assert.match(app, /\/\^\(tempKind\|defTempKind\|f\\d\+Temp\)\$\/\.test\(t\.dataset\?\.k \|\| ''\) && t\.value === 'external'\) bluePopup\(\.\.\.EXTERNAL_ACK\)/, 'one Acknowledge pop-up when External is picked'); }
+    assert.match(app, /\/\^\(tempKind\|_probe4\|defTempKind\|f\\d\+Temp\)\$\/\.test\(t\.dataset\?\.k \|\| ''\) && t\.value === 'external'\) bluePopup\(\.\.\.EXTERNAL_ACK\)/, 'one Acknowledge pop-up when External is picked'); }
   // Focus first on the Label, then Next ▶ once both are made; Next ▶ shows Do Not Enter until then (OakBarn Brewery, 2026-12-05)
   const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(src, /if \(lblBlank\(q\)\) lblIn\.focus\(\); else if \(tickedOf\(q\) != null\)/, 'Label blank: the Label box; filled and ticked: Next');
@@ -1532,3 +1533,15 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(answerError({ ...q, kind: 'pumpbox', pump: n }, null, {}), /Type a Label for this pump first/);
   assert.equal(answerError({ ...q, kind: 'pumpbox', pump: n }, null, { [`p${n}Box`]: { label: 'Wort Pump' } }), null);
   console.log('setup interview: pump Label a must ok'); }
+
+// one 4. Probe Type list on the vessel box and in Build a Vessel (OakBarn Brewery, 2026-12-07, his Vessel # 1 picture: "Add Analog Gauge,
+// External Controlled"; "Change 4A to 4 and remove the 4. Temperature and DDLB"; "4B and 4C get updated to 4A and 4B")
+{ const P = await import('../public/vesselpot.js'), app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.deepEqual(P.PROBE4_MORE, [['analog', 'Analog Gauge'], ['external', 'External Controlled']]);
+  const w = P.probe4Read({ tempKind: 'electronic', probeType: 'PT100' }); assert.equal(w._probe4, 'PT100', 'shows its Probe Type');
+  w._probe4 = 'analog'; P.probe4Read(w); assert.equal(w.tempKind, 'analog');
+  w._probe4 = 'DS18B20'; P.probe4Read(w); assert.deepEqual([w.tempKind, w.probeType], ['electronic', 'DS18B20']);
+  assert.ok(app.includes("two(['_probe4', '4. Probe Type', 'sel', probe4Choices(), true") && app.includes("['_probe4', '4. Probe Type', 'sel', probe4Choices(), true"), 'the vessel box and Build a Vessel');
+  assert.ok(!app.includes("['tempKind', '4. Temperature'"), 'no 4. Temperature');
+  assert.ok(app.includes("'4A. Thermowell'") && app.includes("'4B. Where It Is'") && app.includes("'4C. Process'"), 'renumbered');
+  console.log('setup interview: one 4. Probe Type list ok'); }

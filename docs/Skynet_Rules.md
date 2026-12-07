@@ -2209,7 +2209,8 @@ it can be read across the brewery. ✕ before a click closes the button without 
 2.79 **Every dropdown is one line and grows when it has the focus** (OakBarn Brewery, 2026-12-05, typos fixed: "Any DDLB expand when
 they have the focus to a larger size that can display the entire choice inside a one line DDLB. Return to a smaller size when focus is
 lost. Limit DDLB to One Line"). A dropdown (DDLB) never wraps to a second line. Clicked or tabbed into, it grows wide enough to show its
-longest choice on one line, drawn over what is beside it (nothing on the page moves), never past the right edge of the window; when the
+longest choice on one line, drawn over what is beside it (nothing on the page moves), never past the right edge of the window or of
+the box it scrolls in (with no room on its right it grows to the left, over its label; 2026-12-07: "Why is there a scroll Bar?"); when the
 focus leaves it goes back to its own size. **Enter in a dropdown goes to the next field; it does not open the choices** (OakBarn
 Brewery, 2026-12-06: "In a DDLB, Enter should go to the next field, not bring up choices"); from the last field it goes to the main
 button (Next, Save, OK). A click, the arrow keys and Alt+Down still open or change the list. In the whole Panel and its Help
@@ -2245,23 +2246,22 @@ on the parts page too; only what is shown is asked ("If they are not visible the
 Temperature is Analog Dial Gauge on vessel 1. That becomes the default and probe stays as choose for the default)"). Yes saves them all here at once, No is not asked again for the same answers. Vessel 2 and on start on the default as it is then. **Vessel box musts and focus order** (OakBarn Brewery,
 2026-12-06, his 4.5 picture: "Focus Order 3A. Drain Valve (mandatory), if there is a Tangential outlet 5A. Tangential Valve (mandatory),
 4. Temperature, if 4. Temperature is left as Electronic 4A. Probe Type (mandatory). All become defaults 3A, 4, 5A, 4A. Ask the default
-Question"): on every vessel box, 3A. Drain Valve, 5A. Tangential Valve (with a Tangential Inlet) and 4A. Probe Type (Electronic) must be
+Question"): on every vessel box, 3A. Drain Valve, 4. Probe Type and 5A. Tangential Valve (with a Tangential Inlet) must be
 picked off Choose before Next (Open IP is a pick); Next names the first one left in red and focuses it. The box opens on the first one still empty (the Label
 first while it is blank) and each pick moves the focus on in that order; then 3B. False Bottom (after 3A) and, with a Sparge Return,
 11A. Sparge Return and 11B. Temperature Probe (his Vessel 2 picture: "Focus Order 3B. False Bottom, if Sparge Check Box is
-checked 11A Sparge Return, 11B. Temperature Probe"). A must already picked is passed by, and 4. Temperature is in the order on Vessel 1
-only (OakBarn Brewery, 2026-12-06, his Sparge Return picture, typos fixed: "If Outlet is checked and 3A is Choose, 3A. Drain Valve
+checked 11A Sparge Return, 11B. Temperature Probe"). A must already picked is passed by (OakBarn Brewery, 2026-12-06, his Sparge Return picture, typos fixed: "If Outlet is checked and 3A is Choose, 3A. Drain Valve
 (mandatory, not Choose), 3B. False Bottom, if 4 is Electronic and 4A is Choose, 4A. Probe Type (mandatory, not Choose). If Sparge Return
 is checked, 11A. Sparge Return (relabel as 1 line), 11B."): the box opens on the first of these; 11A's label is "11A. Sparge Return"
 (Build a Vessel's 9a too), its shutoff in its Hover Help. Fermentors get a mandatory Label too (OakBarn Brewery, 2026-12-06: "Fermentors get
-mandatory labels"), at the top of each fermentor's first page. Its Devices on the Interface list start their Label as the fermentor's Label + their name (Brew Built Peltier; his Peltier picture: "Label was added when Built"). The Temperature is asked until a Default Temperature is saved.
+mandatory labels"), at the top of each fermentor's first page. Its Devices on the Interface list start their Label as the fermentor's Label + their name (Brew Built Peltier; his Peltier picture: "Label was added when Built"). **One 4. Probe Type list** (OakBarn Brewery, 2026-12-07, his Vessel # 1 picture, typos fixed: "Add Analog Gauge, External Controlled"; "Change 4A to 4 and remove the 4. Temperature and DDLB. 4B and 4C get updated to 4A and 4B. Focus Order 3A, 4, 5A, Next"): every vessel box and Build a Vessel have one **4. Probe Type** list, the probes Skynet reads, then Analog Gauge and External Controlled (Choose Probe is not a pick); a probe is an Electronic Temperature with that Probe Type. Then 4A. Thermowell, 4B. Where It Is, 4C. Process (an All in One: 4C. Boil, 4D. Mash, 4E. HLT Process). The focus order is 3A. Drain Valve, 3B. False Bottom, 4. Probe Type, 5A. Tangential Valve, 11A, 11B, then Next.
 
 2.82 **A part not ticked has nothing to pick** (OakBarn Brewery, 2026-12-07, his 4.4 / 4.5 picture, typos fixed: "If the Checkboxes are
 unchecked, the choices are not available in a DDLB. All in all dialogs of the Interview"). In the Setup Interview, a drop down that
 belongs to a Tick Box on the vessel's parts page shows **⛔ None**, locked, while that Tick Box is not ticked: Drain → 3. Outlet,
 Tangential Inlet → 5. Tangential Inlet, Sight Glass → 6. Sight Gauge, Sparge Arm → 11. Sparge Return, Steam Slayer → 12. Steam
 Slayer, Additional Heating Element → 10B. Heater 2, End Cap or Open Fitting → 14. Additional IP. A Temperature Probe not ticked
-hides 4. Temperature and its rows (Rule 2.81). To add the part, tick it on the parts page. An answer kept on the box for a part
+hides 4. Probe Type and its rows (Rule 2.81). To add the part, tick it on the parts page. An answer kept on the box for a part
 not ticked is not used, so the vessel is never built with it. Enter passes a locked box (Rule 2.79); the Manual Valves page already
 shows ⛔ for a place the vessel does not have. Help 248.
 
@@ -8291,6 +8291,8 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    (the green circle).
 
 ## Change log
+- 2026-12-07: Rule 2.81 (OakBarn Brewery, his Vessel # 1 picture: "Add Analog Gauge, External Controlled"; "Change 4A to 4 and remove the 4. Temperature and DDLB"; "Focus Order 3A, 4, 5A, Next"): one 4. Probe Type list (probes, Analog Gauge, External Controlled) on every vessel box and Build a Vessel; 4A. Thermowell, 4B. Where It Is, 4C. Process; focus 3A, 3B, 4, 5A, 11A, 11B, Next. Help 248, 166.
+- 2026-12-07: Rule 2.79 (OakBarn Brewery, his Vessel # 2 picture: "Why is there a scroll Bar? Does not seem to do anything so should not be there and certainly not get the focus"): a dropdown that grows on focus never grows past the box it scrolls in (it grows to the left over its label when there is no room on its right); the Setup Interview's page never has a side scroll bar.
 - 2026-12-07: Rule 2.75 (OakBarn Brewery: "a sort of a combo device like a Vessel"; picked "Fold it into the Burner" over "I found a use for the Hidden Locked"): the Gas Burner Valve IS the Burner (burner pictures, no wort IPs, no ON / OFF text); its Igniter is built in (.burnerOf), drawn on the jet just above it, moves, sizes, locks and deletes with it; a drag on the Igniter moves the Burner, a double-click opens the Igniter; its Igniter Type picks its pictures. Help 248, 13.
 - 2026-12-07: Rule 18.19 (OakBarn Brewery sent his Pilot Light and Burner pictures: "These need to be aligned and overlay on the Burner"): new Skynet pictures 294 (Pilot Light not lit) and 295 (Pilot Light lit), his pictures pixel for pixel; the Igniter of a Gas Burner with a Gas Solenoid or Motorized Gas Ball Valve uses them, and Build lays it on the burner's front center jet (no Label, no ON / OFF text). Next free Skynet picture 298.
 - 2026-12-07: Rule 18.19 (OakBarn Brewery: "flat plate igniter own device already", "You could make the flat plate glow red", Electronic Ignition "Flashing Lightning Bolt when firing", picked "First 10 s after gas turns on"): new Skynet pictures 296 (Flat Plate cold) and 297 (Flat Plate hot), his pictures pixel for pixel; the Flat Plate stays its own Igniter Device, laid on the Gas Burner's front center jet like the Pilot Light, and glows red while on. Pictures 288/289 redone with his Electronic Ignition jet; for the first 10 seconds after the gas turns on the burner shows no flame and a lightning bolt flashes on that jet, then the lit burner. Next free Skynet picture 298.
