@@ -84,4 +84,11 @@ assert.match(help, /### The Watermark/, 'Help 55 Watermark');
   assert.match(bb, /try \{ potPortsMake\(g, o, want\); \} catch \(err\) \{ fails\.push/, 'one vessel\'s Devices failing never stops the others');
   assert.match(bb, / Not built: \$\{fails\.join/, 'what was not built is listed at the end');
 }
+{ // Draw pipe / Draw hose stay on for the next one until something else is picked (2026-12-07: "Both Pipe and Hose need that")
+  const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  for (const b of ['drawPipe', 'drawQdHose', 'drawHose']) assert.ok(src.includes(`$('#${b}').onclick = () => { stopDrawing(); drawAgain = '${b}';`), b + ' stays on');
+  assert.match(src, /const again = drawAgain; stopDrawing\(true\);/, 'finishing one keeps it on');
+  assert.match(src, /renderWs\(\); reArm\(\);\n\}/, 'and arms the next one');
+  assert.match(src, /if \(b && b\.id !== drawAgain && b\.id !== 'finishPipe'\) stopDrawing\(\);/, 'any other button lets go');
+}
 console.log('buildfirst ok');

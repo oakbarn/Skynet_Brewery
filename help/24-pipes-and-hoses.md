@@ -10,7 +10,8 @@ In Skynet Brewery you can easily add interactive **Pipes**, **Hoses**, **Pumps**
 
 1. Pick **🛠 Build (Edit layout)** and press **Draw pipe**.
 2. Double-click (or tap) the start, then double-click (or tap) the end. A pipe is one straight piece that runs only **Horizontal, Vertical or at 45 degrees**; it turns only at a fitting (an elbow, tee or cross), which Skynet puts where two pipes meet. See [Pipe angles and upright kettles](105-pipe-angles-and-upright-kettles).
-3. Double-click the pipe to open its settings.
+3. **Draw pipe stays on**: double-click the start of the next pipe, then its end, and so on. It stays on until you pick anything else (Draw hose, Add equipment, any other button or the Menu), press Esc or leave Edit layout.
+4. Double-click a pipe to open its settings.
 
 **The start sets the level.** End a pipe on the open end of an up and down pipe, no more than 40 degrees from level, and the new pipe is drawn level at its start's height. The up and down pipe's open end slides along its own line to meet it, and the two join with an elbow.
 
@@ -19,7 +20,7 @@ In Skynet Brewery you can easily add interactive **Pipes**, **Hoses**, **Pumps**
 A hose is a flexible pipe: it bends in smooth curves.
 
 1. Press **Draw hose**.
-2. Click the start IP (or any spot), click a few points for the hose to curve through, then click the end IP. Double-click or press Enter to finish.
+2. Click the start IP (or any spot), click a few points for the hose to curve through, then click the end IP. Double-click or press Enter to finish. **Draw hose stays on** for the next hose (Draw QD hose too), until you pick anything else, press Esc or leave Edit layout.
 3. A hose end that is not on an IP gets a **coupling**, so a hose always has an IP at both ends. Another pipe or hose can be joined to that coupling later.
 
 A coupling with only one hose on it is an open end: when flow reaches it, it shows flowing (like a hose pouring into a fermenter). Drag a hose's points in Edit layout to change its curve.

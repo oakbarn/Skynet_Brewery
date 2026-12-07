@@ -5759,7 +5759,7 @@ function setEditing(on) {
   // older pipes and fittings get their Skynet names (saved with the next layout save). Before editing turns on: a name needs its Tab
   // ID (tabIdOf reads L()), and L() is the draft once editing is on, which is not made yet. A graphic with no name stopped Edit layout.
   if (on) nameAll(S.config.graphics);
-  editing = on; sel = null; drawPts = null; drawCursor = null; drawFrom = null;
+  editing = on; sel = null; drawPts = null; drawCursor = null; drawFrom = null; drawAgain = null;
   undoList = []; grabWith.clear(); grabNoAsk = false; updUndoBtn();      // ↩ Put back and the grab pop-up start fresh (Rule 5.37)
   draft = on ? clone(S.config) : null;
   if (draft) for (const x of [...draft.elements, ...draft.graphics]) if (x) x._old = 1;      // made before this Edit layout (never saved)
@@ -6554,6 +6554,9 @@ document.addEventListener('keydown', ev => {
   if (ev.key === 'Enter' && drawHose) { ev.preventDefault(); finishPipe(); }   // without preventDefault the same Enter press hits the properties dialog and presses Delete
   if (ev.key === 'Escape') stopDrawing();
 });
+// any other button or drop down of Edit layout lets go of Draw pipe / Draw hose (the button itself starts a new one)
+document.addEventListener('pointerdown', ev => { if (!drawAgain) return; const b = ev.target?.closest?.('#editBar button, #editBar select, .menuBtn, .tabs button');
+  if (b && b.id !== drawAgain && b.id !== 'finishPipe') stopDrawing(); }, true);
 // Touch screens have no double-click: hold a finger on an item for 0.6 s to open its properties
 let lp = null;
 function startLongPress(ev, kind, id) {
@@ -6948,7 +6951,12 @@ function drawStraight(ev) {
   if (e.id && e.id === drawFrom) return;
   drawPts.push(e.c); finishPipe(e.id || undefined);
 }
-function stopDrawing() {
+// Draw pipe, Draw hose and Draw QD hose stay on after each one is drawn, until something else is picked (OakBarn Brewery, 2026-12-07:
+// "have the draw pipe and draw hose to be the until something else is chosen ... Double Click start IP of next Pipe ... until something
+// like Add Hose or any thing else in the menu"): drawAgain is the button that is on; Esc, Exit or any other button lets go of it
+let drawAgain = null;
+function stopDrawing(keep = false) {
+  if (!keep) drawAgain = null;
   drawPts = null; drawCursor = null; drawFrom = null; drawHose = false; drawOnIp = null; drawQd = false;
   $('#ws').classList.remove('drawing'); $('#editHint').textContent = ''; $('#finishPipe').classList.add('hidden'); renderPipes();
 }
@@ -7079,8 +7087,9 @@ let pipeDoneAt = 0;      // when the last pipe or hose was finished: the rest of
 function finishPipe(to) {
   pipeDoneAt = Date.now();
   const pts = (drawPts || []).filter((q, i, all) => !i || q[0] !== all[i - 1][0] || q[1] !== all[i - 1][1]), from = drawFrom, hose = drawHose, qd = drawHose && drawQd;   // a double-click adds its point twice
-  stopDrawing();
-  if (pts.length < 2) return;
+  const again = drawAgain; stopDrawing(true);
+  const reArm = () => { if (again && editing && draft) { $('#' + again).onclick(); drawAgain = again; } };
+  if (pts.length < 2) return reArm();
   const g = { id: newId(), kind: 'pipe', workspace: wsName, points: pts, color: hose ? '#c9ced3' : '#8a8f96', size: String(hose ? defHoseIn() : defPipeIn()) };     // the Default pipe or hose size
   if (hose) g.hose = true; else g.straight = true;
   if (qd) g.qd = true;
@@ -7103,7 +7112,7 @@ function finishPipe(to) {
   // saved as drawn, with no Properties pop-up (OakBarn Brewery, 2026-12-07, Manifold 1: "Save should be implicit for a Pipe or Hose and no
   // need for the Pop Up Dialog. If Not drawn correctly you can use the Delete Key"): it stays picked, so the Delete key takes it away
   if (!String(g.label ?? '').trim()) g.label = g.name;      // its Label is its Name (Rule 18.15)
-  draft.graphics.push(g); sel = { kind: 'gfx', id: g.id }; renderWs();
+  draft.graphics.push(g); sel = { kind: 'gfx', id: g.id }; renderWs(); reArm();
 }
 // Moving a straight pipe: it keeps its length and moves as one piece. Its own open-end couplings go with it; an end that was on
 // a shared IP (a fitting, pump, valve or vessel port) lets go. Dropped with an end on another IP, it joins that IP.
@@ -9615,9 +9624,9 @@ function convertAllNames() {
 $('#sugAllNames').onclick = convertAllNames;
 $('#lockAll').onclick = () => lockTab(true);
 $('#unlockAll').onclick = () => lockTab(false);
-$('#drawPipe').onclick = () => { stopDrawing(); drawPts = []; $('#ws').classList.add('drawing'); $('#editHint').textContent = 'Double-click (or tap) where the pipe starts: on an IP, or anywhere. Pipes run only Horizontal, Vertical or at 45 degrees; they turn only at a fitting (an elbow or tee joins them where two pipes meet). Esc cancels.'; renderPipes(); };
-$('#drawQdHose').onclick = () => { stopDrawing(); $('#finishPipe').classList.remove('hidden'); drawPts = []; drawHose = true; drawQd = true; $('#ws').classList.add('drawing'); $('#editHint').textContent = 'Quick Disconnect hose: click the pump IP it hangs from, a few points to bend through, then the IP, Quick Disconnect or vessel top it goes to (or double-click to leave the end loose). Its end can be moved at any time.'; renderPipes(); };
-$('#drawHose').onclick = () => { stopDrawing(); $('#finishPipe').classList.remove('hidden'); drawPts = []; drawHose = true; $('#ws').classList.add('drawing'); $('#editHint').textContent = 'Click the start IP (or any point), click a few points for the hose to bend through, then click the end IP. Double-click or Enter to finish, Esc to cancel. Loose ends get a coupling.'; renderPipes(); };
+$('#drawPipe').onclick = () => { stopDrawing(); drawAgain = 'drawPipe'; drawPts = []; $('#ws').classList.add('drawing'); $('#editHint').textContent = 'Double-click (or tap) where the pipe starts: on an IP, or anywhere. Pipes run only Horizontal, Vertical or at 45 degrees; they turn only at a fitting (an elbow or tee joins them where two pipes meet). It stays on for the next pipe until you pick something else. Esc stops.'; renderPipes(); };
+$('#drawQdHose').onclick = () => { stopDrawing(); drawAgain = 'drawQdHose'; $('#finishPipe').classList.remove('hidden'); drawPts = []; drawHose = true; drawQd = true; $('#ws').classList.add('drawing'); $('#editHint').textContent = 'Quick Disconnect hose: click the pump IP it hangs from, a few points to bend through, then the IP, Quick Disconnect or vessel top it goes to (or double-click to leave the end loose). Its end can be moved at any time. It stays on for the next hose until you pick something else.'; renderPipes(); };
+$('#drawHose').onclick = () => { stopDrawing(); drawAgain = 'drawHose'; $('#finishPipe').classList.remove('hidden'); drawPts = []; drawHose = true; $('#ws').classList.add('drawing'); $('#editHint').textContent = 'Click the start IP (or any point), click a few points for the hose to bend through, then click the end IP. Double-click or Enter to finish, Esc to stop. Loose ends get a coupling. It stays on for the next hose until you pick something else.'; renderPipes(); };
 // a new equipment widget (pipe fittings too): made on the Build Tab, then Finish Build ... puts it on a Tab
 function addVesselWidget(c) {
   const C = EQ[c];
