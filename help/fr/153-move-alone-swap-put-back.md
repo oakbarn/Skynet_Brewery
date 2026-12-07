@@ -44,6 +44,8 @@ joint. Une note nomme alors ces tuyaux et prévient que d'autres tuyaux ou racco
 Choisissez un IP dans la liste et seul ce bout de tuyau se détache ; les autres restent joints. Les Properties s'enregistrent et se
 ferment toutes seules, et **↩ Put back** (Ctrl+Z) le rejoint.
 
+**🔓 Unlock Outlet** est là sur une pièce d'un combo construit sur une cuve : une vanne avec un coude, ou une vanne avec un té (comme un combo Sparge Return), jointes directement l'une sur l'autre. Seul le tuyau rigide ou souple sur la sortie du combo se détache ; le combo reste sur sa cuve. Les Properties s'enregistrent et se ferment toutes seules, et **↩ Put back** (Ctrl+Z) le rejoint.
+
 Les boutons sont gris quand rien n'y est joint, quand l'objet est 🔒 verrouillé (déverrouillez-le d'abord) ou quand l'équipement de son
 Tab est verrouillé (lock_Equipment). Posez la souris dessus pour voir pourquoi.
 

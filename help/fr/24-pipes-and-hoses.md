@@ -12,6 +12,8 @@ Les **IP** (les points de raccordement ronds sur les pompes, les vannes, les cuv
 2. Double-cliquez (ou touchez) le début, puis double-cliquez (ou touchez) la fin. Un tuyau est un seul morceau droit qui ne va qu'à l'**horizontale, à la verticale ou à 45 degrés** ; il ne tourne qu'à un raccord (un coude, un té ou une croix), que Skynet met là où deux tuyaux se rejoignent. Voir [Angles des tuyaux et bouilloires debout](105-pipe-angles-and-upright-kettles).
 3. Double-cliquez sur le tuyau pour ouvrir ses réglages.
 
+**Le début fixe le niveau.** Finissez un tuyau sur le bout ouvert d'un tuyau vertical, à 40 degrés ou moins du niveau, et le nouveau tuyau est tracé à niveau, à la hauteur de son début. Le bout ouvert du tuyau vertical glisse le long de sa propre ligne pour le rejoindre, et les deux se joignent avec un coude.
+
 ## Tuyaux souples (Hoses) {#hoses}
 
 Un tuyau souple est un tuyau flexible : il se courbe en arcs doux.

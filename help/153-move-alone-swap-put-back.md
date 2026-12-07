@@ -44,6 +44,8 @@ those pipes and warns that more pipes or fittings (elbows) may be needed there; 
 in the list and only that pipe end lets go; the others stay joined. Properties saves and closes by itself, and **↩ Put back**
 (Ctrl+Z) joins it again.
 
+**🔓 Unlock Outlet** is there on a piece of a combo built on a vessel: a valve with an elbow, or a valve with a tee (such as a Sparge Return combo), joined straight on each other. Only the pipe or hose on the combo's outlet end lets go; the combo stays on its vessel. Properties saves and closes by itself, and **↩ Put back** (Ctrl+Z) joins it again.
+
 The buttons are grey when nothing is joined to it, when the item is 🔒 locked (unlock it first) or when the equipment on its Tab is
 locked (lock_Equipment). Rest the mouse on it to see why.
 

@@ -229,7 +229,7 @@ test('a pipe end whose IP is deleted is left a plain end, and leftover red dots 
   const css = fs.readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');
   assert.match(app, /function openLostEnds\(d\)/);
   assert.match(app, /openLostEnds\(draft\);\s+\/\/ the pipe ends that were on it/, 'after a delete');
-  assert.match(app, /centerOnPipes\(draft\); openLostEnds\(draft\); plainLonelyEnds\(draft\); quietPortLabels\(draft\); \}/, 'and when Edit layout opens');
+  assert.match(app, /centerOnPipes\(draft\); openLostEnds\(draft\); plainLonelyEnds\(draft\); quietPortLabels\(draft\); labelFromName\(draft\); \}/, 'and when Edit layout opens');
   const f = app.slice(app.indexOf('function openLostEnds(d)'), app.indexOf('function plainLonelyEnds(d)'));
   assert.match(f, /delete p\[k\]; p\[plain\] = true;/, 'no coupling, a plain end');
   assert.doesNotMatch(f, /endCoupling\(/);

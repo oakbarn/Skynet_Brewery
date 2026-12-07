@@ -5268,9 +5268,40 @@ function propsUnlockIps(it, onLetGo) {
     toast(`🔓 ${who}: ${label} let go. The other ${n - 1 > 1 ? n - 1 + ' stay' : 'one stays'} joined. ↩ Put back (Ctrl+Z) joins it again.`, false, 7000);
     propsDone();
   };
-  const b0 = b.onclick; b.onclick = ev => { b0(ev); if (b.disabled) { if (w) w.disabled = true; if (one) one.disabled = true; } };
-  const t = h('span', { class: 'ttlExtra', 'data-for': '_unlockIps' }, b, one, w);
+  // 🔓 Unlock Outlet (OakBarn Brewery, 2026-12-07: "a Combo Widget like this with a Valve and an Elbow only need One IP Released and that
+  // at the end of the elbow. In the case of an elbow and Valve or Tee combo (like a Sparge Return Combo), the Outlet End of the IP is the
+  // One Needing Release"): on a piece of a combo built on a vessel (valve, elbow, tee ... joined straight on each other), only the pipe
+  // ends on the combo's outlet let go; the combo stays on its vessel
+  const co = pipe || (it.kind === 'vessel' && !isUnit(it)) ? null : comboOf(it);      // a vessel itself is not a piece of a combo
+  const out = co && co.onVessel && co.parts.length >= 2 ? h('button', { type: 'button', class: 'propsUnlockIps propsUnlockOutlet tipLbl', disabled: !!why || !co.outs.length || null,
+    'data-help': 'Only the pipe or hose on the outlet end of this combo (its valve and elbow or tee on the vessel) lets go where it is (an open end); the combo stays on its vessel. ↩ Put back (Ctrl+Z) joins it again.' + (why ? `\n\nNot now: ${why}` : !co.outs.length ? '\n\nNot now: nothing is joined to its outlet.' : '') }, '🔓 Unlock Outlet') : null;
+  if (out) out.onclick = ev => {
+    ev.preventDefault(); if (out.disabled) return;
+    const now = comboOf(it).outs; if (!now.length) return;
+    pushUndo(`unlock outlet of ${who}`); unlockJoins(now); onLetGo?.(); renderWs();
+    out.disabled = b.disabled = true; if (w) w.disabled = true; if (one) one.disabled = true; out.textContent = '🔓 Outlet let go';
+    toast(`🔓 ${who}: the outlet let go (${now.length} pipe end${now.length > 1 ? 's' : ''}). ↩ Put back (Ctrl+Z) joins ${now.length > 1 ? 'them' : 'it'} again.`, false, 7000);
+    propsDone();
+  };
+  const b0 = b.onclick; b.onclick = ev => { b0(ev); if (b.disabled) { if (w) w.disabled = true; if (one) one.disabled = true; if (out) out.disabled = true; } };
+  const t = h('span', { class: 'ttlExtra', 'data-for': '_unlockIps' }, b, one, w, out);
   setTimeout(() => setTimeout(() => { const ttl = $('#dlgTitle'); for (const o of ttl.querySelectorAll('.ttlExtra[data-for="_unlockIps"]')) o.remove(); ttl.append(t); }, 0), 0);      // after the lock, Visible and Hidden Locked
+}
+// a combo built on a vessel: the pieces joined straight on each other (pipes of no length) from this one, whether it reaches a vessel,
+// and the pipe ends on the combo that are not those joins (its outlet: the real pipe or hose on the far end)
+function comboOf(it) {
+  const seen = new Set([it]), todo = [it], outs = []; let onVessel = false;
+  while (todo.length) {
+    const m = todo.pop();
+    for (const j of grabJoins(m)) {
+      const other = j.k === 'from' ? j.p.to : j.p.from, o = other ? zoomMover(other) : null;
+      const ov = o?.kind === 'ip' && o.attachTo && !o.fitting ? draft.graphics.find(g => g.id === o.attachTo) : o;      // an opening's IP: its vessel
+      if (ov && ov.kind === 'vessel' && !isUnit(ov)) { onVessel = true; continue; }      // the vessel's own opening
+      if (j.p.direct) { if (o && !seen.has(o)) { seen.add(o); todo.push(o); } continue; }
+      if (!outs.some(x => x.p === j.p && x.k === j.k)) outs.push(j);
+    }
+  }
+  return { parts: [...seen], onVessel, outs };
 }
 // an item dropped where something let go of its pipes: each open end whose IP was within REJOIN_PX of the same end of this item
 // (the inlet on an inlet ...) joins it again, as it was (Rule 5.37). Returns how many joined.
@@ -5701,7 +5732,7 @@ function setEditing(on) {
   // (OakBarn Brewery, 2026-11-24: "It may be they are joined to the Valves, but the IPs are not aligned")
   // a Valve Tee or Supply Manifold placed before it broke apart breaks apart now (Rule 5.35), kept with the next Save layout
   if (on && TPL) { const n = draft.graphics.filter(isMf).filter(g => breakMf(g)).length; if (n) toast(`${n} Valve Tee or Supply Manifold${n > 1 ? 's' : ''} broke apart into Long Tees and valves, each its own Device or Widget (Rule 5.35). Save layout keeps it.`, false, 8000); }
-  if (on) { fitValveBoxes(draft); centerOnPipes(draft); openLostEnds(draft); plainLonelyEnds(draft); quietPortLabels(draft); }              // valves and pumps on their pipes (Rule 5.23), kept with the next Save layout
+  if (on) { fitValveBoxes(draft); centerOnPipes(draft); openLostEnds(draft); plainLonelyEnds(draft); quietPortLabels(draft); labelFromName(draft); }              // valves and pumps on their pipes (Rule 5.23), kept with the next Save layout
   if (on) (TPL ? Promise.resolve(TPL) : loadTemplates()).then(() => { if (draft && refreshSkyFits()) renderWs(); }).catch(() => {});
   if (!on) wsName = curWs()?.name;          // leaving Edit layout on a Hidden_ Tab goes to the first Tab you can see
   $('#ws').classList.remove('drawing');
@@ -6833,10 +6864,43 @@ function straightEnd(a, c, id) {
 // length; turns are made with elbows and tees.
 // a pipe drawn to the bend of a TC Pipe Fitting: the fitting turns back into a joint, which then becomes the fitting the pipes need
 function bendJoint(id) { if (!id?.startsWith('bend:')) return id; const u = draft.graphics.find(g => g.id === id.slice(5)); return u ? unitToJoint(u) : null; }
+// The start of a pipe sets its level (OakBarn Brewery, 2026-12-07, his picture: "Start of Pipe sets level"; "Pipe Joins and pipe goes to
+// start level"; "Only works on 40 degrees or less angle between level and the red dashed line"): a straight pipe ended on the open end of
+// an up and down pipe, at no more than 40 degrees from level, is drawn level at the start's height, and that pipe's open end slides along
+// its own line to meet it; the two ends join (an elbow, Rule 5.25). Returns { c, id } or null.
+const LEVEL_MAX_DEG = 40;
+function levelJoin(a, p) {
+  if (drawHose) return null;
+  const r = 16 / Z();
+  let best = null;
+  for (const q of draft.graphics.filter(g => g.kind === 'pipe' && g.straight && !g.direct && !g.locked && g.workspace === wsName && (g.points || []).length >= 2)) {
+    for (const [k, i, j] of [['from', 0, 1], ['to', q.points.length - 1, q.points.length - 2]]) {
+      const id = q[k], cp = id ? draft.graphics.find(x => x.id === id && x.kind === 'ip' && x.fitting === 'coupling') : null;
+      if (id && !cp) continue;                     // joined to something: not an open end
+      if (cp && pipesOn(cp.id, wsName).length !== 1) continue;
+      const end = q.points[i], nx = q.points[j];
+      if (Math.abs(end[0] - nx[0]) > 0.5) continue;      // only an up and down pipe slides to the level
+      const d = Math.hypot(end[0] - p[0], end[1] - p[1]); if (d > r || (best && d >= best.d)) continue;
+      best = { d, q, k, i, cp };
+    }
+  }
+  if (!best) return null;
+  const { q, k, i, cp } = best, end = q.points[i], dx = end[0] - a[0], dy = end[1] - a[1];
+  if (!dx || Math.atan2(Math.abs(dy), Math.abs(dx)) * 180 / Math.PI > LEVEL_MAX_DEG) return null;
+  const nx = q.points[k === 'from' ? 1 : q.points.length - 2];
+  if (Math.abs(nx[1] - a[1]) < 5) return null;      // the up and down pipe would shrink to nothing
+  end[1] = a[1];
+  let cid = cp?.id;
+  if (cp) { cp.y = a[1] - 15; }
+  else { cid = endCoupling(q.points, i, k === 'from' ? 1 : q.points.length - 2); q[k] = cid; delete q[k === 'from' ? 'plainFrom' : 'plainTo']; }
+  return { c: [end[0], a[1]], id: cid };
+}
 function drawStraight(ev) {
   const s0 = drawSnap(ev), c = s0.c, id = bendJoint(s0.id);
   if (!drawPts.length) { drawPts.push(c); drawFrom = id; $('#editHint').textContent = 'Start set. Move to the length you want and double-click (or tap) the end. Esc cancels.'; renderPipes(); return; }
-  const a = drawPts[0], e = straightEnd(a, c, id);
+  const a = drawPts[0], lv = levelJoin(a, canvasPt(ev));
+  if (lv) { drawPts.push(lv.c); finishPipe(lv.id); return; }
+  const e = straightEnd(a, c, id);
   if (e.c[0] === a[0] && e.c[1] === a[1]) return;
   if (e.id && e.id === drawFrom) return;
   drawPts.push(e.c); finishPipe(e.id || undefined);
@@ -6884,6 +6948,18 @@ function plainLonelyEnds(d) {
     delete p[k]; p[k === 'from' ? 'plainFrom' : 'plainTo'] = true; d.graphics = d.graphics.filter(x => x !== g); n++;
   }
   return n;
+}
+// a Label left blank is the Name (OakBarn Brewery, 2026-12-07: "All the generic type Widgets Label automatically get the name when Built";
+// "When Built, the Label will be the Name when it is left blank or implicitly saved like a Pipe or Hose. This does not apply to the
+// Mandatory Labels in an interview"; Rule 18.15): every named Device, Widget, pipe, hose and fitting, when built, saved or Edit layout opens.
+// An IP point and an open pipe end's coupling are not Widgets and keep theirs.
+function labelFromName(d) {
+  for (const x of [...d.elements, ...d.graphics]) {
+    if (!x?.name || String(x.label ?? '').trim()) continue;
+    if (x.kind === 'ip' && (!x.fitting || x.fitting === 'coupling')) continue;
+    if (isClone(x)) continue;
+    x.label = x.name;
+  }
 }
 // a vessel opening's name (Outlet, Sight Gauge Top, Steam Slayer, Sparge Return ...) shows only on hover in Edit layout (OakBarn Brewery,
 // 2026-12-07, Manifold 1, item 4: "Clutter and No Purpose. Remove"): the names Skynet showed before are switched off once (quietLabel);
@@ -6983,6 +7059,7 @@ function finishPipe(to) {
   giveName(g, draft.graphics);
   // saved as drawn, with no Properties pop-up (OakBarn Brewery, 2026-12-07, Manifold 1: "Save should be implicit for a Pipe or Hose and no
   // need for the Pop Up Dialog. If Not drawn correctly you can use the Delete Key"): it stays picked, so the Delete key takes it away
+  if (!String(g.label ?? '').trim()) g.label = g.name;      // its Label is its Name (Rule 18.15)
   draft.graphics.push(g); sel = { kind: 'gfx', id: g.id }; renderWs();
 }
 // Moving a straight pipe: it keeps its length and moves as one piece. Its own open-end couplings go with it; an end that was on
@@ -8165,6 +8242,7 @@ async function buildBrewery(a, how) {
     if (heat in HEAT_SKY_START && !heatSkyOn(a, tg, heat)) manualCtl(tg, (VESSEL_HEATS.find(([k]) => k === heat)?.[1] || 'Heat').replace(/\n/g, ' ')); }
   for (let n = 1; n <= (fermentorCountOf(a.fermentorCount) || 0); n++) { const c = a[`f${n}Cool`];
     if ((c in COOL_SKY_START || c === 'peltier') && !fermSkyOn(a, n)) manualCtl(`f${n}`, (FERMENTOR_COOLS.find(([k]) => k === c)?.[1] || 'Cooling'), MONITOR_NOTE); }
+  labelFromName(draft);      // every built Widget's blank Label is its Name (Rule 18.15)
   renderTabs(); renderWs();
   // kept on the Brain at once, so the Build is never lost, even if Skynet, the Brain or the computer is shut down before it is
   // finished (OakBarn Brewery, 2026-12-04: "A temporary Build if not saved must not be trashed even with a computer shut down"; Rule 4.1)
@@ -10307,7 +10385,7 @@ async function potPortsDlg(g) {
 }
 // make the parts from the pop-up: applyVParts builds them into their IPs with their Suggested Names; then each is finished like a picked one
 function potPortsMake(g, o, want) {
-  const before = new Set(draft.elements.filter(e => e.integratedIn === g.id && isVPart(e)).map(e => e.name));
+  ip.x = Math.round(g.x + g.w * potWalls(g.pot)[0]) - 15; const before = new Set(draft.elements.filter(e => e.integratedIn === g.id && isVPart(e)).map(e => e.name));
   const vp = { vpIface: o.vpIface };
   for (const k of Object.keys(vwClassOf(g).ports)) { const e = vpEl(g, k, draft.elements); if (e) Object.assign(vp, { [k + '_part']: e.vpKind, [k + '_pin']: e.channel ?? '', [k + '_ptk']: e.type === 'temperature' ? tempKey(e) : '', [k + '_pidx']: e.probeIndex ?? '' }); }
   for (const [k] of want) for (const x of ['_part', '_ptk', '_pin', '_pidx']) vp[k + x] = o[k + x];
@@ -11232,6 +11310,7 @@ const saveLayout = guard(async ({ leave = false } = {}) => {
   for (const x of [...draft.elements, ...draft.graphics]) if (x && !onB.has(x)) delete x.buildTo;      // only for the Build Tab (Rule 4.1)
   const look = lookSnap(S.config.brewDefaults);      // a new item keeps the Default tab as it is now (Rule 2.42: Defaults are for new things only)
   for (const x of [...draft.elements, ...draft.graphics]) { if (!x || onB.has(x)) continue; if (!x._old && look && !x.newLook) x.newLook = { ...look }; delete x._old; }
+  labelFromName(draft);          // a blank Label is its Name (Rule 18.15)
   renumberLayers(draft);         // every Tab's Layer Order runs 1, 2, 3 ... with no gaps, new items on top (Rule 1.29)
   const bTab = buildWs()?.name;
   // renamed items are found on the Brain by their hidden keys (lib/keys.js), so no list of renames is sent
