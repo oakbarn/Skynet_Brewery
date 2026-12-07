@@ -91,4 +91,11 @@ assert.match(help, /### The Watermark/, 'Help 55 Watermark');
   assert.match(src, /renderWs\(\); reArm\(\);\n\}/, 'and arms the next one');
   assert.match(src, /if \(b && b\.id !== drawAgain && b\.id !== 'finishPipe'\) stopDrawing\(\);/, 'any other button lets go');
 }
+{ // Finish Build fits a Build that is too big into its Tab (2026-12-07: "It should be built to fit the screen")
+  const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(src, /if \(fitInto\(list, to\)\) centerOn\(list, to\);/, 'too big: made smaller and centered');
+  const f = src.slice(src.indexOf('function fitInto('), src.indexOf('\n}\n', src.indexOf('function fitInto(')));
+  assert.match(f, /k = Math\.min\(1, W \/ /, 'never made bigger');
+  assert.match(f, /placeUnitParts\(g\)/, 'a vessel\'s parts stay on it'); assert.match(f, /syncPipeEnds\(p\)/, 'pipes stay joined');
+}
 console.log('buildfirst ok');

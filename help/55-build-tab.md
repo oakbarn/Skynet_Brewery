@@ -98,7 +98,7 @@ Press **✅ Finish Build ...** on the Edit layout bar. A pop-up asks where it sh
 
 | Pick | What happens |
 |---|---|
-| **Move to Tab** | Pick the Tab (the one picked for the new item is first; otherwise the one you came from) and press **Move to Tab**. Everything on the Build Tab moves there at the size it is now. To the Tab picked for it, it keeps its spot from the Build Tab; to another Tab it goes to the middle. It glows red until clicked. Then press **Save layout**. |
+| **Move to Tab** | Pick the Tab (the one picked for the new item is first; otherwise the one you came from) and press **Move to Tab**. Everything on the Build Tab moves there at the size it is now. To the Tab picked for it, it keeps its spot from the Build Tab; to another Tab it goes to the middle. When it is wider or taller than the Tab, it is all made smaller together (every spot, size and pipe by the same amount) to fit the Tab, in the middle, so the Tab needs no scroll bar at Zoom Fit screen. It glows red until clicked. Then press **Save layout**. |
 | **As a Template** | Type a **Template Name** (no spaces, unique) and press **Save as Template**. It is saved at once in **☰ Menu**, and the Build Tab closes. Use **Add to Tab** on the Template to put it on a Tab. |
 | **Throw it away** | Everything on the Build Tab is deleted (it asks first), and the Ports of its Devices are free again. |
 | **Keep building** | Back to building on the Build Tab, nothing changes. If 👁 Preview was on, it is turned off so you can move and change things again. |

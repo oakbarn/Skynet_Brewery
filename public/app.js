@@ -11207,7 +11207,10 @@ function moveBuildTo(tab, own = false) {
   for (const [to, list] of groups) {
     // OakBarn Brewery, 2026-11-12: "Moving an Item on the Build Tab will be the Position on the Tab it is sent to": a build that goes to
     // the Tab picked for it (the one its watermark shows) keeps its spot; anything else goes to the middle, as before
-    if (!list.some(x => buildToOf(host(x) || x) === to.name)) centerOn(list, to); else kept.add(to);
+    // too big for the Tab: made smaller, all of it together, to fit the Tab, and centered (OakBarn Brewery, 2026-12-07: "It has Both Vertical
+    // and Horizontal scroll bars. It should be built to fit the screen, not any wider or taller than Full Screen")
+    if (fitInto(list, to)) centerOn(list, to);
+    else if (!list.some(x => buildToOf(host(x) || x) === to.name)) centerOn(list, to); else kept.add(to);
     for (const x of list) { x.workspace = to.name; delete x.buildTo; }
     if (vMaster(to)) for (const v of list.filter(isVW)) vResize(v, ...vBox(v, vScaleFor(to.name)));       // a Tab with a Master Vessel Sizer: a new Vessel takes its scale (Rule 5.32)
   }
@@ -11225,6 +11228,33 @@ function moveBuildTo(tab, own = false) {
   draft.workspaces = draft.workspaces.filter(w => w !== b);
   wsName = (groups.has(to0) ? to0 : [...groups.keys()][0]).name; sel = null;
   return [...groups].map(([to, list]) => ({ tab: to.name, n: list.length, kept: kept.has(to) }));
+}
+// the box around these items: [x0, y0, x1, y1], or null
+function itemsBox(items) {
+  const bx = [];
+  for (const x of items) {
+    if (x.kind === 'pipe') { for (const c of x.points || []) bx.push([c[0], c[1], c[0], c[1]]); continue; }
+    const g = x.kind ? x : elGeom(x), X = +g.x || 0, Y = +g.y || 0;
+    bx.push([X, Y, X + (+g.w || 120), Y + (+g.h || 60)]);
+  }
+  return bx.length ? [Math.min(...bx.map(q => q[0])), Math.min(...bx.map(q => q[1])), Math.max(...bx.map(q => q[2])), Math.max(...bx.map(q => q[3]))] : null;
+}
+// items wider or taller than the Tab (less FIT_MARGIN all round) are made smaller together, every spot, size and pipe point by the same
+// amount, so they keep their places to each other and fit the Tab with no scroll bar at Fit screen. True when they were made smaller.
+const FIT_MARGIN = 30;
+function fitInto(items, to) {
+  const b = itemsBox(items); if (!b) return false;
+  const W = (+to.width || 1600) - 2 * FIT_MARGIN, H = (+to.height || 900) - 2 * FIT_MARGIN, k = Math.min(1, W / Math.max(1, b[2] - b[0]), H / Math.max(1, b[3] - b[1]));
+  if (!(k < 0.999)) return false;
+  const [x0, y0] = b, sx = v => Math.round(x0 + (v - x0) * k), sy = v => Math.round(y0 + (v - y0) * k), sz = v => Math.max(1, Math.round(v * k));
+  for (const x of items) {
+    if (x.kind === 'pipe') { x.points = (x.points || []).map(([px, py, ...r]) => [sx(px), sy(py), ...r]); continue; }
+    if (x.x !== undefined) x.x = sx(+x.x || 0); if (x.y !== undefined) x.y = sy(+x.y || 0);
+    if (+x.w > 0) x.w = sz(+x.w); if (+x.h > 0) x.h = sz(+x.h);
+  }
+  for (const g of items.filter(x => x.kind === 'vessel')) placeUnitParts(g);      // its IPs and fittings on it
+  for (const p of items.filter(x => x.kind === 'pipe')) syncPipeEnds(p);
+  return true;
 }
 // shift these items as one so the box around them sits in the middle of the Tab (never off its top or left edge)
 function centerOn(items, to) {
