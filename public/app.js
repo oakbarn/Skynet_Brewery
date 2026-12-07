@@ -18374,7 +18374,7 @@ async function setupInterview({ first = false } = {}) {
             ? noNext()
             : h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶'),
           ...closeBtns(qs)));
-      body.replaceChildren();
+      body.replaceChildren(); body.onkeydown = null;
       if (done) {
         body.append(h('p', {}, 'Here is every answer. ✎ goes back to that question. ✔ Finish saves them all; each one is on ☰ Menu > Default settings too, where you can change it any time.'),
           // by step: the step's name, then each of its questions with its answer
@@ -18468,6 +18468,10 @@ async function setupInterview({ first = false } = {}) {
           // Tick Boxes (screen 3's method): a tick picks it but does not go on; Next ▶ (at the top and after Click to proceed) has the ⛔
           // until one is ticked
           const on = tickedOf(q);
+          // Enter on a Tick Box: once one is ticked and the Label (where the page has one) is not blank, Enter goes to Next ▶ (OakBarn Brewery,
+          // 2026-12-07, his How is Vessel 3 heated? picture, typos fixed: "If selection made and Label is not blank, Enter goes to Next"; Rule 2.79)
+          body.onkeydown = e => { if (e.key !== 'Enter' || e.altKey || e.ctrlKey || e.target?.type !== 'checkbox') return;
+            e.preventDefault(); if (!lblBlank(q) && tickedOf(q) != null) body.closest('dialog')?.querySelector('.setupProceed button.primary')?.focus(); };
           if (q.id === 'helpLang' && langFrom != null) body.append(h('p', { class: 'setupAsk setupLangBack' }, `Next ▶ takes you back to ${langNum(langFrom)}.`));
           // tickSlots: each row six places, a gap where it is null (the Pump Type page, OakBarn Brewery's picture, 2026-11-30)
           const slotRows = q.tickSlots ? q.tickSlots.map(r => r.map(k => k == null ? null : ch.find(([x]) => x === k)).filter((x, i, l) => x !== undefined)) : null;
@@ -18704,8 +18708,16 @@ async function setupInterview({ first = false } = {}) {
           // Type [only] if 4 is Electronic and 4A is Choose, if Sparge Return is Checked 11A, 11B"): a must already picked is passed by, and
           // 4. Temperature is in the order only on Vessel 1, where it sets the Default (Rule 2.81)
           const inOrder = x => boxShows(work, x) && !!fieldOf(x) && (!BOX_FOCUS.find(([k]) => k === x)[2] || boxMustMissing(work).some(([k]) => k === x));
-          box.addEventListener('change', e => { const k = e.target?.dataset?.k, at = BOX_FOCUS.findIndex(([x]) => x === k); mustGlow(); if (at < 0) return;
-            setTimeout(() => { for (const [x] of BOX_FOCUS.slice(at + 1)) if (inOrder(x) && focusSel(x)) return; }, 0); });
+          // the next one in the focus order after `k`, else Next ▶ (OakBarn Brewery, 2026-12-07, his Vessel # 2 picture: "Focus order when 1st
+          // open" 3B. False Bottom, 11A. Sparge Return, 11B. Temperature Probe, then Click to proceed: Next): Enter in a typed one (3B) and a pick
+          // in a drop down both go on in this order, not down the page; after the last one, Next ▶
+          const goOn = k => { const at = BOX_FOCUS.findIndex(([x]) => x === k);
+            for (const [x] of BOX_FOCUS.slice(at + 1)) if (inOrder(x) && focusSel(x)) return;
+            box.closest('dialog')?.querySelector('.setupProceed button.primary')?.focus(); };
+          box.addEventListener('change', e => { const k = e.target?.dataset?.k; mustGlow(); if (e.target?.tagName !== 'SELECT' || !BOX_FOCUS.some(([x]) => x === k)) return;
+            setTimeout(() => goOn(k), 0); });
+          box.addEventListener('keydown', e => { const k = e.target?.dataset?.k; if (e.key !== 'Enter' || e.altKey || e.ctrlKey || !BOX_FOCUS.some(([x]) => x === k)) return;
+            e.preventDefault(); keep(); goOn(k); });
           setTimeout(() => { mustGlow(); if (!box.isConnected || !String(a[v + 'Label'] ?? '').trim()) return;
             for (const [x] of BOX_FOCUS) if (inOrder(x) && focusSel(x)) return;
             for (const [x] of BOX_FOCUS) if (boxShows(work, x) && focusSel(x)) break; }, 60);

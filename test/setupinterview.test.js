@@ -1588,3 +1588,14 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.ok(app.includes("temps.push([ADD_PROBE, '➕ Create new Temperature Probe…']);") && app.includes('[IV_VESSEL_PROBE, p ? probeWords(p) : ivProbeLink.words]'));
   assert.match(app, /if \(val === ADD_PROBE\) \{ const n = nextExtraProbe\(a, x\.t\)/); assert.match(app, /if \(r === 'addProbe'\) \{/);
   console.log('setup interview: heater probe list ok'); }
+
+{ // the vessel box focus order goes on to Next ▶ after the last one, and Enter follows it (2026-12-07, his Vessel # 2 picture)
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /const goOn = k => \{[^\n]*\n[^\n]*inOrder\(x\) && focusSel\(x\)\) return;\n[^\n]*\.setupProceed button\.primary'\)\?\.focus\(\)/, 'after the last one in the order, Next');
+  assert.match(app, /e\.key !== 'Enter'[^\n]*BOX_FOCUS\.some[^\n]*\n\s*e\.preventDefault\(\); keep\(\); goOn\(k\);/, 'Enter goes on in the focus order');
+}
+{ // Enter on a Tick Box goes to Next ▶ once one is ticked and the Label is filled (2026-12-07, his How is Vessel 3 heated? picture)
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /body\.onkeydown = e => \{ if \(e\.key !== 'Enter'[^\n]*type !== 'checkbox'\) return;\n\s*e\.preventDefault\(\); if \(!lblBlank\(q\) && tickedOf\(q\) != null\)[^\n]*\.setupProceed button\.primary/, 'Enter on a Tick Box');
+  assert.match(app, /body\.replaceChildren\(\); body\.onkeydown = null;/, 'only on Tick Box pages');
+}
