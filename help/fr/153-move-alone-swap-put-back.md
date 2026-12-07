@@ -49,6 +49,8 @@ Tab est verrouillé (lock_Equipment). Posez la souris dessus pour voir pourquoi.
 
 ## Zoomer sur un raccord (Z) {#zoom-in-on-a-join-z}
 
+C'est le **Manifold Zoom** : la façon de voir un manifold (ses tuyaux, vannes, raccords et pompes) en plus grand pendant que vous le construisez, sur le 🔨 Build Tab ou n'importe quel Tab. **Z** est dans la liste des autres [Raccourcis clavier](113-shortcut-keys).
+
 En **Edit layout**, pointez un tuyau ou un raccord et appuyez sur **Z** (pas pendant que vous tapez dans une case). Une fenêtre
 s'ouvre sur toute la zone de travail. Elle montre ce que vous avez pointé **2,5 fois plus grand**. Quand tout le collecteur pointé (les tuyaux, raccords, vannes et
 pompes qui y sont joints, avec 50 pixels tout autour) tient à 2,5x, la fenêtre est centrée dessus ; sinon, sur la souris. Elle reste où elle s'est ouverte. Un clic ou un double-clic

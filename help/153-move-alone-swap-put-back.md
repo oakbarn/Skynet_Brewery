@@ -49,6 +49,8 @@ locked (lock_Equipment). Rest the mouse on it to see why.
 
 ## Zoom in on a join (Z)
 
+This is the **Manifold Zoom**: the way to see a manifold (its pipes, valves, fittings and pumps) bigger while you build it, on the 🔨 Build Tab or any Tab. **Z** is listed with the other [Shortcut keys](113-shortcut-keys).
+
 In **Edit layout**, point at a pipe or fitting and press **Z** (not while typing in a box). A box opens over the whole work area.
 It shows what you pointed at **2.5 times bigger**. When the whole manifold you pointed at (the pipes, fittings, valves and pumps
 joined to it, with 50 pixels all round) fits at 2.5x, the box is centered on it; when it doesn't, on the mouse.

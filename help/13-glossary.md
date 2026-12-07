@@ -124,6 +124,8 @@ Every special word in Skynet, from A to Z. Pick a letter to jump to it, or type 
 
 ## M
 
+**Manifold Zoom (Zoom box)**: in Edit layout, point at a pipe, valve or fitting and press **Z**: the whole manifold joined to it shows 2.5 times bigger, so ends can be joined exactly. **Z** or **Esc** closes it. See [Zoom in on a join](153-move-alone-swap-put-back).
+
 **Manual Valve Widget**: a valve you turn by hand. A click on it turns it; a Process asks you to turn it and waits until you confirm. See [Manual valves](29-manual-valves).
 
 **Mash Profile**: up to 4 mash steps (temperature and time) and the sparge. See [Mash and Boil Profiles](35-mash-and-boil-profiles).

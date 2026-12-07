@@ -124,6 +124,8 @@ Chaque mot spécial de Skynet, de A à Z. Choisissez une lettre pour y sauter, o
 
 ## M {#m}
 
+**Manifold Zoom (Zoom box)** : dans Edit layout, pointez un tuyau, une vanne ou un raccord et appuyez sur **Z** : tout le manifold relié s'affiche 2,5 fois plus grand, pour joindre les bouts exactement. **Z** ou **Échap** la ferme. Voir [Zoom sur un raccordement](153-move-alone-swap-put-back).
+
 **Manual Valve Widget** (Widget de vanne manuelle) : une vanne que vous tournez à la main. Un clic dessus la tourne ; un Process vous demande de la tourner et attend votre confirmation. Voir [Vannes manuelles](29-manual-valves).
 
 **Mash Profile** (profil d'empâtage) : jusqu'à 4 paliers d'empâtage (température et durée) et le rinçage des drêches (sparge). Voir [Mash Profiles et Boil Profiles](35-mash-and-boil-profiles).

@@ -10,6 +10,8 @@ La barre **Edit layout** (appuyez sur le bouton bleu Edit layout à côté de **
 
 Le **?** orange à côté de 👻 Hidden Tab explique dans une fenêtre comment marche Edit layout (glisser, redimensionner, double-cliquer pour les propriétés, verrous, Hidden Tabs, Update Schema Version). **Close** est en haut et en bas.
 
+**Manifold Zoom (Z) :** pointez un tuyau, une vanne ou un raccord d'un manifold et appuyez sur **Z**. La Zoom box s'ouvre sur la zone de travail avec tout le manifold 2,5 fois plus grand, pour joindre les bouts exactement. **Z** ou **Échap** la ferme. Voir [Zoom sur un raccordement](153-move-alone-swap-put-back) et [Raccourcis clavier](113-shortcut-keys).
+
 ## Devices : Select Device Type et Add Device {#devices-select-device-type-and-add-device}
 
 Un **Device** est lié à une broche d'une carte (une Interface).

@@ -10,6 +10,8 @@ The **Edit layout** bar (press the blue Edit layout button beside **☰ Menu**) 
 
 The **orange ?** beside 👻 Hidden Tab pops up how Edit layout works (drag, resize, double-click for properties, locks, Hidden Tabs, Update Schema Version). **Close** is at the top and the bottom.
 
+**Manifold Zoom (Z):** point at a pipe, valve or fitting of a manifold and press **Z**. The Zoom box opens over the work area with the whole manifold 2.5 times bigger, so you can join ends exactly. **Z** or **Esc** closes it. See [Zoom in on a join](153-move-alone-swap-put-back) and [Shortcut keys](113-shortcut-keys).
+
 ## Devices: Select Device Type and Add Device
 
 A **Device** is tied to a pin on a board (an Interface).

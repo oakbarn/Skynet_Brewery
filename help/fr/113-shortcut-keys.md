@@ -10,6 +10,7 @@ String Entry (la flèche rouge ⬆, Règle 18.1), l'éditeur de Process et Schem
 | **Maj + Entrée** | **Maj + Entrée** | Tape `\n`, le code de nouvelle ligne. Le texte passe à la ligne là où il est affiché. |
 | **Ctrl + B** | **⌘ + B** | Gras. Avec des mots choisis, met `\b` avant et après eux. Sans rien de choisi, tape `\b\b` avec le curseur entre les deux, pour que vous y tapiez les mots en gras. |
 | **Ctrl + Maj + D** | **⌘ + Maj + D** | Tape **°F** ou **°C**, selon le réglage **Temperatures** du Tab ☰ Menu > **Default**. |
+| **Z** | **Z** | **Manifold Zoom.** Dans Edit layout, sur le 🔨 Build Tab ou n'importe quel Tab : pointez un tuyau, une vanne ou un raccord et appuyez sur **Z**. La Zoom box montre tout le manifold relié 2,5 fois plus grand. **Z** ou **Échap** la ferme. Pas pendant la saisie dans une case. Voir [Zoom sur un raccordement](153-move-alone-swap-put-back). |
 
 `\n` et `\b` sont des Rich Text Embedded Codes : voir [Les zones de texte](49-text-boxes) et [Rich Text Embedded Code](90-rich-text-embedded-code).
 Tout ce que tapent ces touches peut être annulé avec Annuler, comme toute autre frappe.
