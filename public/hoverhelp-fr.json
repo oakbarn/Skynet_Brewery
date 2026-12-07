@@ -1,4 +1,5 @@
 {
+ "Burner Lit Alarm: the Alarm Widget that sounds 10 seconds after the burner turns on, until it is acknowledged, so you check that it is lit. None: no alarm.": "Burner Lit Alarm : le Widget Alarm qui sonne 10 secondes après l'allumage du brûleur, jusqu'à ce qu'il soit acquitté, pour vérifier qu'il est allumé. None : pas d'alarme.",
  "Set the {0} first: this {1} runs on its temperature.": "Réglez d'abord {0} : ce {1} fonctionne sur sa température.",
  "The Overlay a new pump starts with: drawn on top of it while it is On. Skynet starts on the Lightning Bolt.": "L'Overlay avec lequel une nouvelle pompe commence : dessiné par-dessus quand elle est On. Skynet commence sur le Lightning Bolt.",
  "Hysteresis: Skynet turns the cooling on and off from the Temperature, one Port. Dead Band (2 Ports): Skynet cools and heats from the same Temperature, a Port for each, never both on.": "Hysteresis : Skynet allume et éteint le refroidissement selon la Temperature, un Port. Dead Band (2 Ports) : Skynet refroidit et chauffe selon la même Temperature, un Port pour chacun, jamais les deux allumés.",

@@ -23,7 +23,7 @@ assert.match(app, /tab: tabIdOf\(nameTab\(e\)\)/, 'its Suggested Name keeps the 
 const mv = app.slice(app.indexOf('function moveBuildTo('), app.indexOf('function centerOn('));
 assert.match(mv, /if \(!list\.some\(x => buildToOf\(host\(x\) \|\| x\) === to\.name\)\) centerOn\(list, to\);/, 'its spot is kept on the Tab picked for it');
 assert.match(mv, /delete x\.buildTo/, 'buildTo goes when it is moved');
-assert.match(mv, /freshMoved\.add\(freshKey\(x\)\)/, 'it glows once moved');
+assert.match(mv, /if \(glow\.length === 1\) freshMoved\.add\(freshKey\(glow\[0\]\)\)/, 'one item moved alone glows');
 assert.match(app, /for \(const x of \[\.\.\.draft\.elements, \.\.\.draft\.graphics\]\) if \(x && !onB\.has\(x\)\) delete x\.buildTo;/, 'buildTo is never saved on a regular Tab (only in the kept Build)');
 assert.match(app, /const first = picked\[0\] \|\| b\.from;/, 'Finish Build offers the picked Tab first');
 assert.match(html, /<button id="buildMark" class="hidden"/, 'the Watermark switch on the Edit layout bar');
@@ -98,4 +98,6 @@ assert.match(help, /### The Watermark/, 'Help 55 Watermark');
   assert.match(f, /k = Math\.min\(1, W \/ /, 'never made bigger');
   assert.match(f, /placeUnitParts\(g\)/, 'a vessel\'s parts stay on it'); assert.match(f, /syncPipeEnds\(p\)/, 'pipes stay joined');
 }
+{ const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(src, /if \(glow\.length === 1\) freshMoved\.add\(freshKey\(glow\[0\]\)\);/, 'only one item moved alone glows (2026-12-07: "get rid of all the red Boxes")'); }
 console.log('buildfirst ok');
