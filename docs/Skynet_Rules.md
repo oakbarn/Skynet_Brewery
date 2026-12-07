@@ -2251,6 +2251,15 @@ is checked, 11A. Sparge Return (relabel as 1 line), 11B."): the box opens on the
 (Build a Vessel's 9a too), its shutoff in its Hover Help. Fermentors get a mandatory Label too (OakBarn Brewery, 2026-12-06: "Fermentors get
 mandatory labels"), at the top of each fermentor's first page. Its Devices on the Interface list start their Label as the fermentor's Label + their name (Brew Built Peltier; his Peltier picture: "Label was added when Built"). The Temperature is asked until a Default Temperature is saved.
 
+2.82 **A part not ticked has nothing to pick** (OakBarn Brewery, 2026-12-07, his 4.4 / 4.5 picture, typos fixed: "If the Checkboxes are
+unchecked, the choices are not available in a DDLB. All in all dialogs of the Interview"). In the Setup Interview, a drop down that
+belongs to a Tick Box on the vessel's parts page shows **⛔ None**, locked, while that Tick Box is not ticked: Drain → 3. Outlet,
+Tangential Inlet → 5. Tangential Inlet, Sight Glass → 6. Sight Gauge, Sparge Arm → 11. Sparge Return, Steam Slayer → 12. Steam
+Slayer, Additional Heating Element → 10B. Heater 2, End Cap or Open Fitting → 14. Additional IP. A Temperature Probe not ticked
+hides 4. Temperature and its rows (Rule 2.81). To add the part, tick it on the parts page. An answer kept on the box for a part
+not ticked is not used, so the vessel is never built with it. Enter passes a locked box (Rule 2.79); the Manual Valves page already
+shows ⛔ for a place the vessel does not have. Help 248.
+
 ## 3. Names and file names
 
 3.1 **Device names** follow `InterfaceID_Port_GeneralType@DeviceTypeID_Label_TabID`, **one underscore between the parts** (Fritz, 2026-11-05:
@@ -8277,6 +8286,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    (the green circle).
 
 ## Change log
+- 2026-12-07: Added Rule 2.82 (OakBarn Brewery, his 4.4 / 4.5 picture: "If the Checkboxes are unchecked, the choices are not available in a DDLB"): a vessel box drop down whose part is not ticked shows ⛔ None, locked; no Drain ticked = no Outlet. Help 248.
 - 2026-12-06: Rule 19.13 item 3 and Rule 2.81 (OakBarn Brewery: "For Temperatures need to add External Temperature and treat like a Dial Gauge, Check it and acknowledgement ..."): Temperature choice External everywhere (no Device, no Port, one Acknowledge pop-up); an Analog Gauge no longer asks a Port either; a fermentor's Temperature is a choice on its cooled page (a Peltier on External Control starts External). Help 155, 166, 248.
 - 2026-12-06: Rule 4.1 exception (OakBarn Brewery: "And fermentors go to a Fermentor Tab"; "This is Hot side only"): the Setup Interview's Save and Build puts a fermentor's Devices and controls straight on the Fermentor Tab, one row per fermentor; the Build Tab keeps the Hot Side only. Help 248.
 - 2026-12-06: Rule 2.75 (OakBarn Brewery, his Build Tab picture): Save and Build puts a fermentor's Devices and controls to the right of the vessels on the Build Tab, one row per fermentor; they were stacked on Vessel 1. Replaced the same day by the Rule 4.1 exception: they go on the Fermentor Tab.

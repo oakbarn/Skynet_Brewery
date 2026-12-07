@@ -530,6 +530,8 @@ export function processTakenBy(a, v) {
     for (const f of ['process', 'processMash', 'processHlt']) if (bx[f] && processNamesOf(w, a, k).includes(bx[f]) && !by.has(bx[f])) by.set(bx[f], u); }
   return by;
 }
+// each Tick Box of the parts page and the box's drop down it opens (Rule 2.82); End Cap and Open Fitting open 14. Additional IP
+export const TICK_FIELDS = [['skirt', 'outlet'], ['tangential', 'tangential'], ['sight', 'sight'], ['sparge', 'sparge'], ['steamSlayer', 'steam'], ['element2', '_h2']];
 export function interviewPot(a, v, box = true, taken = null) {
   const units = a?.units === 'Metric' ? 'Metric' : 'US', size = a?.[v + 'Size'] || {}, p = { ...partsClean(a?.[v + 'Parts']) }, heat = a?.[v + 'Heat'], use = a?.[v + 'Use'];
   const typed = +size.diameter > 0 && +size.vheight > 0, sz = typed ? sizeIn(size, units) : POT_SAMPLE_SIZE[units];
@@ -551,6 +553,12 @@ export function interviewPot(a, v, box = true, taken = null) {
   // it still set the valves
   if (w.tempKind === 'electronic' && !w.probeType && a?.defProbeType) w.probeType = a.defProbeType;      // Default settings' Probe Type (2026-12-02)
   const bx = box ? vesselBoxClean(a?.[v + 'Box']) : null; if (bx) Object.assign(w, bx);
+  // a part not ticked on its parts page: its drop down on the box is None and locked (OakBarn Brewery, 2026-12-07, his 4.4 / 4.5 picture,
+  // typos fixed: "If the Checkboxes are unchecked, the choices are not available in a DDLB. All in all dialogs of the Interview")
+  if (!simple) { w._noPart = {};
+    for (const [k, f] of TICK_FIELDS) if (!p[k]) { w._noPart[f] = k; w[f] = 'none'; }
+    if (!p.element2 && w._noPart._h2) w.heater2 = 'none';
+    if (!p.endcap && !p.openfit) { w._noPart.xp0 = 'endcap'; delete w.extras; delete w.extraCaps; delete w.extraNames; } }
   // 11C. Sparge Probe: on the Default Probe Type, Vessel 1's, until picked (OakBarn Brewery, 2026-12-06: "Default this to the same default as
   // Vessel 1 Temperature Probe Default")
   if (!w.spargeProbeType && (a?.defProbeType || w.probeType)) w.spargeProbeType = a?.defProbeType || w.probeType;
