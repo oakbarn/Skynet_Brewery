@@ -176,7 +176,7 @@ assert.ok(answerError(SETUP_QUESTIONS.find(q => q.id === 'elevation'), 'high'));
     assert.equal(answerError(bq, '', { v1Label: 'B', v1Parts: p3, v1Box: { outletValve: 'none', tangentialValve: 'none', tempKind: 'external' } }), null, 'External Controlled: no Probe Type');
     assert.equal(answerError(bq, '', { v1Label: 'B', v1Parts: p3, v1Box: { outletValve: 'bflyElbow', tangentialValve: 'mballElbow', probeType: 'PT100' } }), null);
     assert.equal(answerError(bq, '', { v1Label: 'B', v1Parts: p3, v1Box: { outletValve: 'none', tangentialValve: 'none', tempKind: 'analog' } }), null, 'Analog: no Probe Type');
-    assert.deepEqual(BOX_FOCUS.map(([k]) => k), ['outletValve', 'falseBottom', '_probe4', 'tangentialValve', 'spargeShut', 'spargeTee']);
+    assert.deepEqual(BOX_FOCUS.map(([k]) => k), ['outletValve', 'falseBottom', '_probe4', 'tangentialValve', 'spargeShut', 'spargeTee', 'steamPick']);
     assert.deepEqual(BOX_FOCUS.filter(x => x[2]).map(([k]) => k), ['outletValve', '_probe4', 'tangentialValve']); }
   // his Sparge Return picture (2026-12-06): a must already picked is passed by, 11A on one line
   { const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
@@ -1598,4 +1598,13 @@ console.log('setup interview: size boxes and Click to proceed ok');
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(app, /body\.onkeydown = e => \{ if \(e\.key !== 'Enter'[^\n]*type !== 'checkbox'\) return;\n\s*e\.preventDefault\(\); if \(!lblBlank\(q\) && tickedOf\(q\) != null\)[^\n]*\.setupProceed button\.primary/, 'Enter on a Tick Box');
   assert.match(app, /body\.replaceChildren\(\); body\.onkeydown = null;/, 'only on Tick Box pages');
+}
+{ // a tick puts the focus on Next ▶ on every Tick Box page (2026-12-07, his What is Vessel 3 used for? picture)
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /else if \(tickedOf\(q\) != null\) \{ const go = \(\) => \{[^\n]*bluePopBox[^\n]*\n[^\n]*\.setupProceed button\.primary'\)\?\.focus\(\); \};\n\s*setTimeout\(go\);/, 'a tick focuses Next');
+}
+{ // 12A. Steam Slayer IP in the vessel box focus order, after 11B (2026-12-07, his Vessel # 3 picture)
+  const { boxShows: boxShowsT } = await import('../public/setupinterview.js');
+  assert.deepEqual(BOX_FOCUS.map(([k]) => k), ['outletValve', 'falseBottom', '_probe4', 'tangentialValve', 'spargeShut', 'spargeTee', 'steamPick']);
+  assert.ok(boxShowsT({ steam: 'right' }, 'steamPick') && !boxShowsT({ steam: 'none' }, 'steamPick'), '12A only with a Steam Slayer');
 }

@@ -18491,7 +18491,13 @@ async function setupInterview({ first = false } = {}) {
               draw();
               // a tick with the Label still blank: a quick red note; the Label keeps the focus (OakBarn Brewery, 2026-12-06: "we need a
               // quick Red Pop up the label is mandatory and must be filled in before Next will unlock")
-              if (lblBlank(q)) toast(LABEL_NEEDED, true); } })))(c))))),
+              if (lblBlank(q)) toast(LABEL_NEEDED, true);
+              // else Next ▶ at the bottom has the focus at once, on every Tick Box page (OakBarn Brewery, 2026-12-07, his What is Vessel 3
+              // used for? picture: "After Clicking selection ... Next also has Focus. This can be for any dialog like this"); a page that shows
+              // more to fill in under the ticks (where it is, a drop down) keeps it there. A web page can not move the mouse pointer.
+              else if (tickedOf(q) != null) { const go = () => { if (!body.isConnected) return; if (document.querySelector('.bluePopBox')) return setTimeout(go, 300);
+                if (!body.querySelector('select, input[type=text], input[type=number]')) body.closest('dialog')?.querySelector('.setupProceed button.primary')?.focus(); };
+                setTimeout(go); } } })))(c))))),
             q.id === 'units' && tickedOf(q) == null ? h('div', { class: 'setupHint setupHintOne' + (!q.tickCol && tickN < 6 ? ' setupHintSide' : ''), style: '--n:' + tickN, 'aria-hidden': 'true' }, h('span', { class: 'setupHintArrow' }, '⬅'), 'Click One') : ''),
             // where it is on the vessel, under the Tick Boxes once it is ticked (the Internal Electric Element, OakBarn Brewery, 2026-11-28:
             // "Still missing where on vessel"): it is that part of the vessel's parts, so the parts question shows it ticked there
