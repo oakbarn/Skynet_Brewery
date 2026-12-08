@@ -2396,3 +2396,4 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
    turned picture, not round its unturned box (Manifold 1, item 5) */
 #ws.editing .gfx.unitSide { outline: none; box-shadow: none; pointer-events: none; }
 #ws.editing .gfx.unitSide > .bfImg { outline: 2px dashed #fafafa; box-shadow: 0 0 0 2px #000; pointer-events: auto; }
+.setupSvgPic svg { max-width: 100%; height: auto; display: block; margin: .5em auto; }
