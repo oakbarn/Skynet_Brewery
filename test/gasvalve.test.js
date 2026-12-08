@@ -99,7 +99,7 @@ test('interview probe: no type pop-up when the vessel box picked it; Device Type
 });
 
 test('interview pump: the Label set in its Manifold box carries into its Set box', () => {
-  assert.match(app, /if \(ivDevice && !e\._ivSaved && String\(e\._ivBox\?\.label \?\? ''\)\.trim\(\)\) work\.label = e\._ivBox\.label;/);
+  assert.match(app, /if \(\(ivDevice \|\| e\._labelStart\) && !e\._ivSaved && String\(e\._ivBox\?\.label \?\? ''\)\.trim\(\)\) work\.label = e\._ivBox\.label;/);
 });
 
 test('the Welcome sample picker opens only from the Menu', () => {
