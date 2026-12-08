@@ -15,6 +15,9 @@ Les **IP** (les points de raccordement ronds sur les pompes, les vannes, les cuv
 
 **Le début fixe le niveau.** Finissez un tuyau sur le bout ouvert d'un tuyau vertical, à 40 degrés ou moins du niveau, et le nouveau tuyau est tracé à niveau, à la hauteur de son début. Le bout ouvert du tuyau vertical glisse le long de sa propre ligne pour le rejoindre, et les deux se joignent avec un coude.
 
+
+**La zone de jonction.** Pendant que vous dessinez un tuyau ou un flexible, le cercle sous le pointeur est la **zone de jonction** : il est vert quand un IP est dedans, et le tuyau ou le flexible se joint à cet IP. Quand plus d'un IP est dedans, une fenêtre montre la zone agrandie avec un numéro sur chaque IP : cliquez le numéro (ou son bouton) de celui à joindre. Close ne choisit rien, vous pouvez choisir à nouveau.
+
 ## Tuyaux souples (Hoses) {#hoses}
 
 Un tuyau souple est un tuyau flexible : il se courbe en arcs doux.

@@ -1,4 +1,6 @@
 {
+ "Join this one": "Joindre celui-ci",
+ "Join nothing: pick again": "Ne rien joindre : choisir à nouveau",
  "Mirrors it left to right. Its IPs follow. Key H does the same.": "Le retourne de gauche à droite. Ses IP suivent. La touche H fait de même.",
  "Mirrors it top to bottom. Its IPs follow. Key V does the same.": "Le retourne de haut en bas. Ses IP suivent. La touche V fait de même.",
  "Turns it clockwise. Its IPs follow. Key R turns it a quarter turn.": "Le tourne dans le sens des aiguilles d'une montre. Ses IP suivent. La touche R le tourne d'un quart de tour.",

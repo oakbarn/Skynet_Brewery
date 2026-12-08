@@ -3630,6 +3630,12 @@ Fitting or Widget, but the Option to Unlock as the user may not want to, and may
   too when nothing else is on it (no other pipe, Quick Disconnect or End Cap, and not an opening on a vessel).
 - **BruControl Import:** checked, not changed; it does not move things on a Tab. Schemas it makes get this in the Panel.
 
+- **Join area** (OakBarn Brewery, 2026-12-08, his picture: "There is a green circle when trying to draw a pipe between two IPs. The join
+  area is to jump to align pipes and Joins need to be in that green circle area. If in more than one, ask which to join in dialog with
+  Numbers on the IPs of the join area enlarged"; "jump area too small"; "Only if join area has more than one circle when adding pipe or
+  hose. Green circle could be larger"): while drawing a pipe or hose the circle under the pointer is the join area, 40 px on the screen
+  at any zoom (was 16); green when an IP is in it. More than one IP in it (for a straight pipe, the ones it can reach straight, Rule
+  5.19): a pop-up shows the area enlarged, each IP numbered; the one picked is joined. Help 24.
 5.39 **Hand-set appliance vessels: the DigiBoil and the 65 L Brewzilla** (Fritz, 2026-11-07: "a DigiBoil Widget Vessel. It has its
 own Heating but no control from Skynet at all"; "The 65 L Brewzilla Widget has 4 switches one Intergrated Bottom Drain Pump, 3
 Heater"; thread "Add DigiBoil manual vessel widget", Help 158).
@@ -8361,6 +8367,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-07: Rule 2.81 Default settings' Temperature Defaults: Temperature + Probe Type are one Probe Type list too (the same as the vessel box).
 - 2026-12-07: Rule 2.75 (OakBarn Brewery, his Fermentor 1 picture: "For No Skynet control DDLB limited to External, Analog Gauge"): a fermentor's Temperature list under Skynet Control = the probe types Skynet reads (starts on the Default Temperature Probe); without it only External Controlled and Analog Gauge.
 - 2026-12-07: Rule 4.1 (OakBarn Brewery: "And what is all the red?"; "get rid of all the red Boxes"): the red glow after Finish Build shows only when ONE item is moved; a whole build (more than one item) shows no red boxes.
+- 2026-12-08: Rule 5.37 (OakBarn Brewery, his Boil kettle picture: join area too small): Draw pipe / Draw hose join area 40 px on screen (DRAW_JOIN_PX), ring at the pointer, pickJoin pop-up (area enlarged, IPs numbered) when more than one IP is in it. Help 24. Checked against both programs: Panel only.
 - 2026-12-08: Rule 19.13 (OakBarn Brewery, his build after the Setup Interview: "The displays are not like the ones on the 3 vessel sample"): a vessel's Temperature and Heating Element readouts are built with their Label shown on top, as on the sample (VB_LOOK hideName false). The Device dialog still starts Label Visible at No (Rule 18.15); only the readout the build puts on a vessel shows it. Checked against both programs: Panel only.
 - 2026-12-08: Rule 5.26 bug fix (OakBarn Brewery, his picture "Place Valve Here but jumps to"): a valve or pump dropped where two pipes run through its box cuts the pipe nearest its IPs' line, not the one nearest the middle of its box (a Motorized valve's box takes in its motor, so it jumped to the pipe above). When the pipe in line with its IPs can't be cut (too short), it says so and cuts no other pipe (Fritz: "I made the pipe longer and it linked properly"). Checked against both programs: Panel only.
 - 2026-12-08: Rule 5.5 (OakBarn Brewery, his Elbow 90 box picture: "Need to be able to flip both Horizontal and Vertical"; "For Tees, the same"): a plain TC Pipe Fittings Widget's Properties have Flip Horizontal, Flip Vertical and Rotate (End Cap none, Priming Tee Flip Horizontal only); pipe ends it no longer meets let go. Help 124. Checked against both programs: Panel only.

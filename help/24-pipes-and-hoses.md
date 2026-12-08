@@ -15,6 +15,8 @@ In Skynet Brewery you can easily add interactive **Pipes**, **Hoses**, **Pumps**
 
 **The start sets the level.** End a pipe on the open end of an up and down pipe, no more than 40 degrees from level, and the new pipe is drawn level at its start's height. The up and down pipe's open end slides along its own line to meet it, and the two join with an elbow.
 
+**The join area.** While you draw a pipe or hose, the circle under the pointer is the **join area**: it is green when an IP is inside it, and the pipe or hose joins that IP. When more than one IP is inside it, a pop-up shows the join area enlarged with a number on each IP: click the number (or its button) of the one to join. Close picks nothing, so you can pick again.
+
 ## Hoses
 
 A hose is a flexible pipe: it bends in smooth curves.
