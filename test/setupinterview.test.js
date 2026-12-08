@@ -109,8 +109,8 @@ assert.ok(shownQuestions({ ...a, pipedManifold: true }, ctx(), ALL).some(q => q.
 // Finish: every answer is a default (Rule 2.42), merged into what was there; the Elevation is kept in meters (Rule 2.59)
 let out = setupSave({ ...a, units: 'US', elevation: 663, airport: 'kdfw', vesselCount: '1', allInOne: false, kettlePump: true, pipedManifold: true, yeastStarter: true, batch: 10 }, ctx({ defaults: { tabStyle: 'x' } }), ALL);
 assert.deepEqual(out.brewDefaults, { tabStyle: 'x', units: 'US', brewerType: 'allgrain', vesselCount: '1', allInOne: false, kettleOutlet: false, kettlePump: true, pipedManifold: true, defPipeSize: '0.5', defHoseSize: '0.5',
-  yeastStarter: true, batchL: 37.854, mashProfile: 'skynet-single-batch', boilProfile: 'skynet-boil-60', brewerLevel: '3', waterTabs: 'none',
-  breweryBuild: { vesselCount: 1, allInOne: false, kettleOutlet: false, kettlePump: true, pipedManifold: true, defPipeSize: '0.5', defHoseSize: '0.5', brewerLevel: '3', waterTabs: 'none' }, buildAll: { how: 'new', name: 'My Brewery', order: ['vessel'], mOrder: [] }, setupDone: true });
+  yeastStarter: true, batchL: 37.854, mashProfile: 'skynet-single-batch', boilProfile: 'skynet-boil-60', brewerLevel: '3', waterTabs: 'none', brewProcs: ['PreBrew', 'Heat_Strike', 'Strike', 'Mash', 'Boil', 'Chill', 'Transfer_to_Fermentor', 'Clean'],
+  breweryBuild: { vesselCount: 1, allInOne: false, kettleOutlet: false, kettlePump: true, pipedManifold: true, defPipeSize: '0.5', defHoseSize: '0.5', brewerLevel: '3', waterTabs: 'none', brewProcs: ['PreBrew', 'Heat_Strike', 'Strike', 'Mash', 'Boil', 'Chill', 'Transfer_to_Fermentor', 'Clean'] }, buildAll: { how: 'new', name: 'My Brewery', order: ['vessel'], mOrder: [] }, setupDone: true });
 assert.ok(!('_brewery' in out.brewDefaults));
 assert.equal(setupSave({ ...a, brewerType: 'allgrainmill' }, ctx()).brewDefaults.brewerType, 'allgrainmill');
 assert.equal(setupSave({ ...a, units: 'Metric', batch: '20' }, ctx()).brewDefaults.batchL, 20);
@@ -145,13 +145,15 @@ assert.equal(qs0[nextOpen(qs0, gB)].id, '_manifold', 'then the Manifold step (20
 gB.add('pumpTotal');
 assert.equal(qs0[nextOpen(qs0, gB)].id, '_manifold', 'the Water page is in the Manifold step (2026-12-04)');
 gB.add('waterTabs');
+assert.equal(qs0[nextOpen(qs0, gB)].id, '_manifold', 'the Brew Process page is in the Manifold step, before the Interface (2026-12-08)');
+gB.add('brewProcs');
 assert.equal(qs0[nextOpen(qs0, gB)].id, 'automation', 'then the Interface step');
 assert.equal(qs0[nextOpen(qs0, new Set([...gB, 'automation']))].id, 'buildAll', 'Save and Build all: the vessels are built even with No Automation');
 assert.equal(qs0[nextOpen(qs0, new Set([...gB, 'automation', 'buildAll']))].id, '_other');
 assert.equal(nextOpen(qs0, new Set(qs0.map(q => q.id))), qs0.length, 'all green: Done');
 // saved and read back; an older finished install counts what it saved
 const saved = setupSave(a, ctx(), ALL, gB).brewDefaults;
-assert.deepEqual(saved.setupAnswered.filter(x => !/^v\d/.test(x)), ['units', 'brewerType', 'vesselCount', 'fermentorCount', 'recirculate', 'allGrainPlus', 'pipedManifold', 'pumpTotal', 'waterTabs']);
+assert.deepEqual(saved.setupAnswered.filter(x => !/^v\d/.test(x)), ['units', 'brewerType', 'vesselCount', 'fermentorCount', 'recirculate', 'allGrainPlus', 'pipedManifold', 'pumpTotal', 'waterTabs', 'brewProcs']);
 assert.deepEqual([...answeredAtStart(ctx({ defaults: saved }))], saved.setupAnswered);
 assert.ok(answeredAtStart(ctx({ defaults: { setupDone: true, units: 'US', brewerType: 'allgrain', batchL: 20 } })).has('batch'));
 // Close: red until steps 1 and 2 are green, then the blue words
@@ -949,9 +951,9 @@ console.log('setup interview: size boxes and Click to proceed ok');
 // the type and covers"; "We need to make them just as the Build Tab"): how many, each pump's picture (Add Pump's), its Cover
 { const m = await import('../public/setupinterview.js');
   const c = ctx(), ids = a => shownQuestions({ ...startAnswers(c), vesselCount: '2', ...a }, c).filter(q => q.step === 'Manifold').map(q => q.id);
-  assert.deepEqual(ids({}), ['_manifold', 'pumpTotal', 'waterTabs'], 'no number typed: no pump pages');
-  assert.deepEqual(ids({ pumpTotal: '0' }), ['_manifold', 'pumpTotal', 'waterTabs']);
-  assert.deepEqual(ids({ pumpTotal: '2' }), ['_manifold', 'pumpTotal', 'p1Type', 'p1Model', 'p1Box', 'p2Type', 'p2Model', 'p2Box', 'waterTabs']);
+  assert.deepEqual(ids({}), ['_manifold', 'pumpTotal', 'waterTabs', 'brewProcs'], 'no number typed: no pump pages');
+  assert.deepEqual(ids({ pumpTotal: '0' }), ['_manifold', 'pumpTotal', 'waterTabs', 'brewProcs']);
+  assert.deepEqual(ids({ pumpTotal: '2' }), ['_manifold', 'pumpTotal', 'p1Type', 'p1Model', 'p1Box', 'p2Type', 'p2Model', 'p2Box', 'waterTabs', 'brewProcs']);
   // the Water page last, after the pumps (2026-12-04: "Water is Option in setup interview then on Hamburger Menu"): Tick Boxes, SPG only with Water
   { const w = SETUP_QUESTIONS.find(q => q.id === 'waterTabs'); assert.equal(w.kind, 'pick'); assert.ok(w.tick); assert.deepEqual(choicesOf(w, c).map(([k]) => k), ['none', 'water', 'spg']); assert.equal(startAnswers(c).waterTabs, 'none'); assert.equal(startAnswers(ctx({ defaults: { waterTabs: 'spg' } })).waterTabs, 'spg'); }
   assert.equal(m.PUMPS_MAX, 8); assert.equal(answerError(SETUP_QUESTIONS.find(q => q.id === 'pumpTotal'), '9', {}), 'Type a whole number from 0 to 8.');
@@ -1014,7 +1016,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.deepEqual(q.tickSlots, [['onoff', 'pwm', 'analog', 'sump', null, null], ['manual', null, null, 'sumpManual', null, null]], 'row 2: Manual under Brew Pump and Sump Pump');
   assert.equal(m.pumpTypeOf({}, 1), 'onoff'); assert.equal(m.pumpTypeOf({ p1Type: 'odd' }, 1), 'onoff'); assert.equal(m.pumpTypeOf({ p2Type: 'sumpManual' }, 2), 'sumpManual');
   const ids = a => m.shownQuestions({ ...m.startAnswers(c), vesselCount: '2', pumpTotal: '2', ...a }, c).filter(x => x.step === 'Manifold').map(x => x.id);
-  assert.deepEqual(ids({ p1Type: 'sump', p2Type: 'manual' }), ['_manifold', 'pumpTotal', 'p1Type', 'p1Model', 'p1Box', 'p2Type', 'p2Model', 'p2Box', 'waterTabs'], 'a sump pump has its color pictures and its box');
+  assert.deepEqual(ids({ p1Type: 'sump', p2Type: 'manual' }), ['_manifold', 'pumpTotal', 'p1Type', 'p1Model', 'p1Box', 'p2Type', 'p2Model', 'p2Box', 'waterTabs', 'brewProcs'], 'a sump pump has its color pictures and its box');
   // the pictures after the Pump Type (2026-11-30): Sump Pumps in four colors, Proportional ones drawn from the kinds sold
   const pm = m.SETUP_QUESTIONS.find(x => x.id === 'p1Model'), keys = ty => m.choicesOf(pm, c, { p1Type: ty }).map(([k]) => k);
   assert.deepEqual(keys('sump'), ['Pump_Sump_Stainless', 'Pump_Sump_Green', 'Pump_Sump_Black', 'Pump_Sump_Red']); assert.deepEqual(keys('sumpManual'), keys('sump'));
@@ -1022,8 +1024,8 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.ok(keys('pwm').includes('Pump_DC_Brushless_SS_Center_Inlet') && keys('analog').includes('Pump_VS_Drive_On_Motor_SS_Center_Inlet'));
   for (const [, k] of m.ALL_PUMP_MODELS) for (const f of k.startsWith('Pump_Sump_') ? [k + '_On', k + '_Off'] : [k]) assert.ok(fs.existsSync(new URL(`../media/Images/Skynet/Pumps/${f}.svg`, import.meta.url)), f);
   assert.equal(m.PUMP_PICS.Pump_Sump_Red, 'Images/Skynet/Pumps/Pump_Sump_Red_Off.svg');
-  assert.deepEqual(ids({ pumpTotal: '1', p1Type: 'analog', p1Model: 'Pump_VS_Drive_Box_SS_Center_Inlet' }), ['_manifold', 'pumpTotal', 'p1Type', 'p1Model', 'p1Box', 'waterTabs'], 'its box');
-  assert.deepEqual(ids({ pumpTotal: '1', p1Type: 'pwm', p1Model: 'Pump_Topsflo_TD5_Poly_Center_Inlet' }), ['_manifold', 'pumpTotal', 'p1Type', 'p1Model', 'p1Box', 'waterTabs'], 'its box');
+  assert.deepEqual(ids({ pumpTotal: '1', p1Type: 'analog', p1Model: 'Pump_VS_Drive_Box_SS_Center_Inlet' }), ['_manifold', 'pumpTotal', 'p1Type', 'p1Model', 'p1Box', 'waterTabs', 'brewProcs'], 'its box');
+  assert.deepEqual(ids({ pumpTotal: '1', p1Type: 'pwm', p1Model: 'Pump_Topsflo_TD5_Poly_Center_Inlet' }), ['_manifold', 'pumpTotal', 'p1Type', 'p1Model', 'p1Box', 'waterTabs', 'brewProcs'], 'its box');
   assert.equal(m.ivPumpModel({ p1Type: 'sump', p1Model: 'Pump_Chugger_SS_Center_Inlet' }, 1), 'Pump_Sump_Stainless', 'a picture of another Pump Type is not kept');
   const a = { ...m.startAnswers(c), vesselCount: '2', pumpTotal: '3', p1Type: 'pwm', p2Type: 'manual', p3Type: 'sumpManual' };
   assert.deepEqual(m.deviceList(a).filter(x => x.t[0] === 'p').map(x => x.id), ['p1_pump'], 'Manual pumps need no Port');
@@ -1607,4 +1609,32 @@ console.log('setup interview: size boxes and Click to proceed ok');
   const { boxShows: boxShowsT } = await import('../public/setupinterview.js');
   assert.deepEqual(BOX_FOCUS.map(([k]) => k), ['outletValve', 'falseBottom', '_probe4', 'tangentialValve', 'spargeShut', 'spargeTee', 'steamPick']);
   assert.ok(boxShowsT({ steam: 'right' }, 'steamPick') && !boxShowsT({ steam: 'none' }, 'steamPick'), '12A only with a Steam Slayer');
+}
+
+// the premade Brew Processes in the interview (OakBarn Brewery, 2026-12-08: "make the premade process part of the new build as an option prior
+// to the interface"; "a way to assign the Interface Port to the place in the pre made process during the interview"; Rule 2.75)
+{
+  const m = await import('../public/setupinterview.js'), { MAJOR_STEPS, FIELDS } = await import('../lib/brewprocess.js');
+  assert.deepEqual(m.BREW_STEPS.map(([k]) => k), MAJOR_STEPS.map(s => s.key), 'the same steps as ☰ Menu > Brew Process');
+  for (const j of Object.keys(m.BREW_JOB_KIND)) assert.ok(FIELDS[j], j + ' is a Brew Process job');
+  const qi = id => SETUP_QUESTIONS.findIndex(q => q.id === id);
+  assert.ok(qi('waterTabs') < qi('brewProcs') && qi('brewProcs') < qi('automation'), 'after Water, before the Interface');
+  assert.deepEqual(m.brewStepsStart({ vesselCount: '3' }), ['PreBrew', 'Heat_Strike', 'Strike', 'Mash', 'Boil', 'Chill', 'Transfer_to_Fermentor', 'Clean']);
+  assert.ok(m.brewStepsStart({ vesselCount: '3', fermentorCount: '1' }).includes('Ferment'), 'Ferment with a Fermentor');
+  const tpl = [{ step: 'Mash', name: 'Skynet_Mash' }, { step: 'Mash', name: 'Skynet_Mash_1_Vessel' }, { step: 'Mash', name: 'Skynet_Mash_2_Vessel' }];
+  assert.equal(m.brewTemplateOf({ vesselCount: '1' }, 'Mash', tpl), 'Skynet_Mash_1_Vessel');
+  assert.equal(m.brewTemplateOf({ vesselCount: '2' }, 'Mash', tpl), 'Skynet_Mash_2_Vessel');
+  assert.equal(m.brewTemplateOf({ vesselCount: '3' }, 'Mash', tpl), 'Skynet_Mash');
+  assert.equal(m.brewTemplateOf({ vesselCount: '1' }, 'Boil', tpl), 'Skynet_Boil', 'no 1 vessel one: the standard one');
+  const list = [['v1', 'element', 'element'], ['v1', 'probe', 'probe'], ['v2', 'probe', 'probe'], ['v3', 'element', 'element'], ['v3', 'probe', 'probe'], ['v3', 'burner', 'valve'], ['p1', 'pump', 'pump'], ['p2', 'pump', 'pump'], ['f1', 'probe', 'probe']]
+    .map(([t, k, kind]) => ({ id: `${t}_${k}`, t, k, kind }));
+  assert.deepEqual(m.brewJobsAuto({ vesselCount: '3', v1Use: 'hlt', v2Use: 'mlt', v3Use: 'bk' }, list), { HLT_Heater: 'v1_element', HLT_Probe: 'v1_probe', Mash_Probe: 'v2_probe',
+    Boil_Heater: 'v3_element', Boil_Probe: 'v3_probe', Mash_Pump: 'p1_pump', Clean_Pump: 'p1_pump', Whirlpool_Pump: 'p2_pump', Chill_Pump: 'p2_pump', Transfer_Pump: 'p2_pump', Ferment_Probe: 'f1_probe' }, 'from what each vessel is used for');
+  assert.ok(!m.brewJobFits('Chill_Water', list.find(x => x.k === 'burner')), 'a Gas Burner Valve is no water valve');
+  assert.deepEqual(m.brewJobsClean({ Mash_Pump: 'p9_pump', Boil_Probe: '', Nope: 'v1_probe', HLT_Probe: 'v1_probe' }, list), { Boil_Probe: '', HLT_Probe: 'v1_probe' });
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.ok(app.includes("} else if (q.kind === 'procticks') {") && app.includes('if (CHILL_PAIR.includes(k)) for (const o of CHILL_PAIR) if (o !== k) cur.delete(o);'), 'Tick Boxes; Whirlpool and Chill or Chill');
+  assert.ok(app.includes("h('h4', {}, 'Brew Process jobs')") && app.includes('...list.filter(x => brewJobFits(j, x))'), 'the jobs on the Port page');
+  assert.ok(app.includes('else { setEditing(false); waterAfterBuild(); brewAfterBuild(); }') && app.includes("await api('PUT', '/ui/brewprocess', { templates, fields });"), 'built once the build is saved');
+  console.log('setup interview: premade Brew Processes ok');
 }

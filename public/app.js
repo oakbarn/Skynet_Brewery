@@ -37,7 +37,7 @@ import { CAL_KINDS, CAL_TYPES, calSummary, pairsFrom, pairsText, pwmVolts } from
 import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, startTabFor, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, cloneName, cloneNumber, widgetTypeId, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe } from './recipeinterview.js';
-import { PELTIER_DB_POP, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, GAS_BURNER_PICS, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, nextExtraProbe } from './setupinterview.js';
+import { PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, GAS_BURNER_PICS, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, nextExtraProbe } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -8345,6 +8345,9 @@ async function buildBrewery(a, how) {
   renderTabs(); renderWs();
   // kept on the Brain at once, so the Build is never lost, even if Skynet, the Brain or the computer is shut down before it is
   // finished (OakBarn Brewery, 2026-12-04: "A temporary Build if not saved must not be trashed even with a computer shut down"; Rule 4.1)
+  // the premade Brew Processes ticked (Rule 2.75, 2026-12-08), each job on the Name its Device was saved with, built once this build is saved
+  { const steps = brewStepsClean(a.brewProcs) ?? [], jobs = brewJobsClean(a.brewJobs ?? S.config.brewDefaults?.brewJobs, list);
+    brewAfterSave = steps.length ? { steps, fields: Object.fromEntries(Object.entries(jobs).map(([j, id]) => [j, devs[id]?.name || ''])), a: { vesselCount: a.vesselCount } } : null; }
   await keepBuildNow();
   waterAfterSave = wantsWater(a.waterTabs) ? waterPick(a.waterTabs) : null;      // the Water Tab (and SPG Tab) once this build is saved (Rule 16.15)
   toast(`Built on the 🔨 Build Tab: ${made.join(', ') || 'no vessels'}${placed.size ? ` and ${placed.size} Devices` : ''}${mp ? ` and ${mp} Manual Pumps` : ''}. Pipe them, then Save (or ✅ Finish Build ...).${waterAfterSave ? ` The Water Tab${waterAfterSave === 'spg' ? ' and SPG Tab are' : ' is'} made when it is saved.` : ''}${fails.length ? ` Not built: ${fails.join(' ')}` : ''}`, fails.length > 0, fails.length ? 20000 : 12000);
@@ -11689,7 +11692,7 @@ const saveLayout = guard(async ({ leave = false } = {}) => {
   toast((r?.version ? `Layout saved. New Schema version: ${r.version}` : 'Layout saved') + note + kept, false, note || kept ? 9000 : 0);
   editing = false; await load();
   if (snap && !leave) { setEditing(true); const b = buildWs(); if (b) { wsName = b.name; $('#editHint').textContent = BUILD_HINT; renderTabs(); renderWs(); } else if (bTab) wsName = bTab; }
-  else { setEditing(false); waterAfterBuild(); }      // the Setup Interview's Water Tab, once its build is saved (Rule 16.15)
+  else { setEditing(false); waterAfterBuild(); brewAfterBuild(); }      // the Setup Interview's Water Tab, once its build is saved (Rule 16.15)
 });
 // the Update Version switch is remembered on this browser
 try { $('#updateVersion').checked = localStorage.getItem('bp.updateVersion') === '1'; } catch { }
@@ -19045,6 +19048,15 @@ async function setupInterview({ first = false } = {}) {
             h('p', { class: 'setupProceed' }, h('button', { type: 'button', title: 'Go back to the parts and add or move a fitting or part', onclick: () => go(back < 0 ? at - 1 : back) }, '↺ Redo'),
               ' ', h('button', { type: 'button', title: 'Go back to how this vessel is heated and answer its questions again', onclick: () => go(again < 0 ? at - 1 : again) }, '⟲ Start over'),
               ' ', h('b', {}, SETUP_WELCOME.proceed), ' ', h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶')));
+        } else if (q.kind === 'procticks') {
+          // the premade Brew Processes (Rule 2.75, 2026-12-08): Tick Boxes, more than one; Whirlpool and Chill or Chill, never both (they do
+          // the same job); none ticked is an answer too
+          const v = a[q.id] = brewStepsClean(a[q.id]) ?? q.start(ctx, a), ch = choicesOf(q, ctx, a);
+          const tick = (k, on) => { const cur = new Set(a[q.id]); if (on) { cur.add(k); if (CHILL_PAIR.includes(k)) for (const o of CHILL_PAIR) if (o !== k) cur.delete(o); } else cur.delete(k);
+            a[q.id] = brewStepsClean([...cur]); persist(); draw(); };
+          body.append(h('div', { class: 'setupTicks setupProcTicks' }, ...ch.map(([k, t]) => h('label', { class: 'setupTick' }, h('span', {}, t),
+              h('input', { type: 'checkbox', value: k, ...(v.includes(k) ? { checked: true } : {}), onchange: e => tick(k, e.target.checked) })))),
+            h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶')));
         } else if (q.kind === 'multi') {
           // Tick Boxes that may tick more than one (2026-11-27: "If you do in Tick Box format they can pick more than 1 and ask where on
           // vessel"): each ticked one gets a Drop Down of where it is on the vessel (13 places: a Drop Down, Rule 2.6). None ticked is
@@ -19178,6 +19190,28 @@ async function setupInterview({ first = false } = {}) {
                 // its probe first (Rule 2.75, 2026-12-07): ⛔ until the probe it runs on is saved
                 ? h('button', { type: 'button', class: 'setupDevWait', disabled: true, title: `Set the ${p.words} first: this ${x.words} runs on its temperature.` }, '⛔ Set')
                 : h('button', { type: 'button', class: v[x.id] ? '' : 'primary', title: 'Opens the same Add Device pop-up as a build; Save brings it back to this list', onclick: () => set(x).catch(err => toast(err.message, true)) }, v[x.id] ? '✎ Change' : '⚙ Set'))(probeFirst(list, x))))))));
+          // the jobs of the premade Brew Processes ticked on the Brew Process page (Rule 2.75, OakBarn Brewery, 2026-12-08: "a way to assign the
+          // Interface Port to the place in the pre made process during the interview (on the same page as assigning the Interface Port now")
+          // a Drop Down of the Devices on this list that can do it, Skynet's pick to start (brewJobsAuto); kept on brewDefaults.brewJobs
+          const steps = brewStepsClean(a.brewProcs) ?? [];
+          if (steps.length) {
+            const box = h('div', { class: 'setupJobs' }); body.append(box);
+            (ivBrewProcess ? Promise.resolve(ivBrewProcess) : api('GET', '/ui/brewprocess').then(b => (ivBrewProcess = b))).then(bp => {
+              const used = [...new Set(steps.flatMap(k => bp.templates.find(t => t.step === k && t.name === brewTemplateOf(a, k, bp.templates))?.fields || []))].filter(j => BREW_JOB_KIND[j]);
+              if (!used.length || !box.isConnected) return;
+              const jobs = a.brewJobs = { ...brewJobsAuto(a, list), ...brewJobsClean(a.brewJobs ?? S.config.brewDefaults?.brewJobs, list) };
+              const keepJobs = () => { saving = saving.then(async () => { const bd = { ...(S.config.brewDefaults || {}), brewJobs: a.brewJobs };
+                await api('PUT', '/ui/settings', { brewDefaults: bd }); S.config.brewDefaults = bd; ctx.defaults = bd; }).catch(err => toast('Setup Interview: the job was not saved: ' + err.message, true)); };
+              const nameOf = x => `${ownerLabel(a, x.t) || x.owner} ${x.words}${v[x.id]?.name ? ` (${v[x.id].name})` : ' (not Set yet)'}`;
+              box.replaceChildren(h('h4', {}, 'Brew Process jobs'),
+                h('p', { class: 'muted' }, 'The Device that does each job in the Brew Processes you ticked. Skynet picked them from what each vessel is used for; change any of them here.'),
+                h('table', { class: 'setupDevList setupJobList' }, h('tbody', {}, ...used.map(j => h('tr', {}, h('td', {}, bp.fields[j]?.title || j),
+                  h('td', {}, h('select', { 'data-job': j, title: 'The Device for this job. None: the Process asks you to do it by hand.', onchange: e => { a.brewJobs = { ...a.brewJobs, [j]: e.target.value }; keepJobs(); } },
+                    h('option', { value: '' }, '(none: Skynet asks you to do it by hand)'),
+                    ...list.filter(x => brewJobFits(j, x)).map(x => h('option', { value: x.id, ...(jobs[j] === x.id ? { selected: true } : {}) }, nameOf(x))))))))));
+              keepJobs();
+            }).catch(err => box.replaceChildren(h('p', { class: 'bad' }, 'Brew Process jobs: ' + err.message)));
+          }
           if (devFirst) { const row = body.querySelector(`tr[data-dev="${CSS.escape(devFirst)}"]`); devFirst = null; if (row) requestAnimationFrame(() => row.scrollIntoView({ block: 'center' })); }
         } else if (q.kind === 'size') {
           // the size of the vessel: a box for each, its unit beside it, and the Volume Skynet works out from Diameter and Height
@@ -21738,6 +21772,7 @@ function tapWaterSection(admin) {
 // Water to each vessel, each vessel to the others; rows already there are kept), a Fill Process and button for each vessel with its
 // Override (Rule 16.11), and with SPG the SPG Tab: each path's gblV_SPG_ gGlobal (Rule 1.19: only to view it or set it by hand) and
 // the SPG Calibrate button. Nothing already there is added again, and no Process is ever written over (they are shared by every Schema).
+let ivBrewProcess = null;      // ☰ Menu > Brew Process's steps, jobs and Templates, read once for the Setup Interview
 let waterAfterSave = null;      // the Setup Interview's pick, made once its build is saved
 const WATER_TAB_TIP = 'Water Tab: a Fill button for each vessel (it asks how much, then fills by its SPG) with its Override. SPG Tab: each fill rate (seconds per gallon) as a gGlobal you can view or set by hand, and the SPG Calibrate button. Only what is not there yet is added.';
 async function makeWaterTabs(pick) {
@@ -21784,6 +21819,22 @@ async function makeWaterTabs(pick) {
   if (plan.elements.length || plan.graphics.length || tabs.length) { await api('PUT', '/ui/layout', { workspaces: work.workspaces, elements: work.elements, graphics: work.graphics }); await load(); renderTabs(); }
   const placed = plan.elements.filter(e => e.type === 'gGlobal' && e.workspace).length, fills = plan.elements.filter(e => e.type === 'processWidget').length;
   return `${tabs.length ? `Made the ${tabs.join(' and ')} Tab${tabs.length > 1 ? 's' : ''}. ` : ''}${fills ? `${fills} button${fills === 1 ? '' : 's'} added` : 'No new buttons'}${placed ? `, ${placed} SPG gGlobal${placed === 1 ? '' : 's'} on the SPG Tab` : ''}${wrote.length ? `. New Processes: ${wrote.join(', ')}` : ''}. The Transfer Profile has ${rows.length} rows: pick each row's valves and pumps on ☰ Menu > Default settings > Transfer Profile.`;
+}
+let brewAfterSave = null;      // the Setup Interview's premade Brew Processes, built once its build is saved
+// the setup interview's build was saved: its premade Brew Processes now (once), as ☰ Menu > Brew Process builds them (Rule 2.75, OakBarn
+// Brewery, 2026-12-08: "with something to update the premade process"): the ticked steps on their Skynet Templates (the 1 or 2 vessel one
+// where there is one), the others skipped, each job on the Device picked on the Port page (one the build did not make is left to ask by hand)
+async function brewAfterBuild() {
+  if (!brewAfterSave || editing) return;
+  const p = brewAfterSave; brewAfterSave = null;
+  try {
+    const bp = await api('GET', '/ui/brewprocess'), names = new Set((S.config.elements || []).map(e => e.name));
+    const templates = Object.fromEntries(bp.steps.map(st => [st.key, p.steps.includes(st.key) ? brewTemplateOf(p.a, st.key, bp.templates) : '']));
+    const fields = Object.fromEntries(Object.keys(BREW_JOB_KIND).map(j => [j, names.has(p.fields[j]) ? p.fields[j] : '']));
+    await api('PUT', '/ui/brewprocess', { templates, fields });
+    const r = await api('POST', '/ui/brewprocess/build'); BP = null; await load(); renderTabs(); renderWs();
+    toast(`Brew Process built: ${r.built.join(', ')}. ☰ Menu > Brew Process shows each one and its Devices.`, false, 12000);
+  } catch (e) { toast('The Brew Process was not built: ' + e.message + ' Build it on ☰ Menu > Brew Process.', true, 12000); }
 }
 // the setup interview's build was saved: its Water Tab now (once)
 function waterAfterBuild() {

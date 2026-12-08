@@ -1220,6 +1220,44 @@ export const PROBE_DEPENDS = ['element', 'element2', 'burner', 'peltier', 'pelti
 export const probeFirst = (list, x) => { if (!PROBE_DEPENDS.includes(x?.k)) return null;
   const own = (x.k === 'chamber' || x.k === 'chamberHeat') && list.some(y => y.t === x.t && y.k === 'chamberProbe');
   return list.find(y => y.t === x.t && y.k === (own ? 'chamberProbe' : 'probe')) || null; };
+// ---- Premade Brew Processes in the interview (OakBarn Brewery, 2026-12-08: "For the pre made ones, a way to assign the Interface Port to the
+// place in the pre made process during the interview (on the same page as assigning the Interface Port now, with something to update the
+// premade process. Also need to make the premade process part of the new build as an option prior to the interface")
+// the steps, as lib/brewprocess.js MAJOR_STEPS (a test keeps them the same)
+export const BREW_STEPS = [['PreBrew', 'PreBrew'], ['Heat_Strike', 'Heat Strike'], ['Strike', 'Strike'], ['Mash', 'Mash'], ['Boil', 'Boil'],
+  ['Whirlpool_and_Chill', 'Whirlpool and Chill'], ['Chill', 'Chill'], ['Transfer_to_Fermentor', 'Transfer to Fermentor'], ['Ferment', 'Ferment'], ['Clean', 'Clean']];
+export const CHILL_PAIR = ['Whirlpool_and_Chill', 'Chill'];      // two ways to do the same job: a Brew Day uses one of them
+export const brewStepsClean = v => Array.isArray(v) ? BREW_STEPS.map(([k]) => k).filter(k => v.includes(k)) : null;
+// Skynet's picks to start: every step but Whirlpool and Chill (Chill does that job); Ferment only with a Fermentor
+export const brewStepsStart = a => BREW_STEPS.map(([k]) => k).filter(k => k !== 'Whirlpool_and_Chill' && (k !== 'Ferment' || (fermentorCountOf(a?.fermentorCount) ?? 0) > 0));
+// the Premade Process Template a step uses: its 1 or 2 vessel one when there is one, from the list of Templates (lib/brewprocess.js)
+export const brewTemplateOf = (a, key, templates = []) => { const n = vesselCountOf(a?.vesselCount), v = `Skynet_${key}_${n}_Vessel`;
+  return (n === 1 || n === 2) && templates.some(t => t.step === key && t.name === v) ? v : `Skynet_${key}`; };
+// the kind of Device on the Port list that can do each job (a job with none, a timer or the Fermenter control, is not asked here)
+export const BREW_JOB_KIND = { HLT_Heater: 'element', HLT_Probe: 'probe', Mash_Heater: 'element', Mash_Probe: 'probe', Mash_Pump: 'pump',
+  Boil_Heater: 'element', Boil_Probe: 'probe', Chill_Pump: 'pump', Wort_Probe: 'probe', Chill_Water: 'valve', Hop_Infuser_Valve: 'valve',
+  Whirlpool_Pump: 'pump', Transfer_Pump: 'pump', Clean_Pump: 'pump', Ferment_Probe: 'probe' };
+export const brewJobFits = (job, x) => !!x && x.kind === BREW_JOB_KIND[job] && x.k !== 'burner';      // a Gas Burner Valve is no water valve
+// Skynet's pick for each job, from what each vessel is used for: { job: id on the Device list }
+const useOfTarget = (a, t) => t === 'vessel' ? 'one' : a?.[t + 'Use'];
+export function brewJobsAuto(a, list) {
+  const o = {}, put = (j, x) => { if (x && !o[j] && brewJobFits(j, x)) o[j] = x.id; }, devOf = (t, k) => list.find(x => x.t === t && x.k === k);
+  for (const t of buildTargets(a)) {
+    const u = useOfTarget(a, t), heat = devOf(t, 'element'), probe = devOf(t, 'probe');
+    if (['hlt', 'bkhlt', 'one'].includes(u)) { put('HLT_Heater', heat); put('HLT_Probe', probe); }
+    if (['mlt', 'one', 'aio'].includes(u)) { put('Mash_Heater', heat); put('Mash_Probe', probe); }
+    if (['bk', 'bkhlt', 'one', 'aio'].includes(u)) { put('Boil_Heater', heat); put('Boil_Probe', probe); }
+  }
+  // one pump does every pump job; with two or more, Pump 1 recirculates the mash and cleans, Pump 2 does the kettle's jobs
+  const pumps = list.filter(x => x.k === 'pump');
+  if (pumps.length) { put('Mash_Pump', pumps[0]); put('Clean_Pump', pumps[0]); for (const j of ['Whirlpool_Pump', 'Chill_Pump', 'Transfer_Pump']) put(j, pumps[1] || pumps[0]); }
+  put('Ferment_Probe', list.find(x => x.t === 'f1' && x.k === 'probe'));
+  return o;
+}
+// the answer: { job: id on the Device list, or '' for none (Skynet asks for it by hand) }; picks no longer on the list go
+export const brewJobsClean = (v, list) => { const ids = new Set(list.map(x => x.id)), o = {};
+  for (const [j, id] of Object.entries(v && typeof v === 'object' ? v : {})) if (BREW_JOB_KIND[j] && (id === '' || ids.has(id))) o[j] = id;
+  return o; };
 export const deviceList = a => PORT_TARGETS.flatMap(t => portNeeds(a, t).map(([k, kind, words]) => ({ id: `${t}_${k}`, t, k, kind, words, owner: targetWords(t) })));
 // the answer: { id: the Device as the Add Device dialog saved it (its Name, Interface, Port or 1-Wire Index, Tab ...) }; only Devices
 // still on the list, each on one of the Interfaces
@@ -1515,6 +1553,14 @@ export const SETUP_QUESTIONS = [
     why: 'Water Tab: a Fill button for each vessel. It asks how much, sets the manifold and fills by time from its SPG (seconds per gallon), then asks what went in. SPG Tab: each fill rate to view or set by hand, and an SPG Calibrate button that times a fill of each vessel. Both are made when you save the build, and you can make them later on ☰ Menu > Water and SPG Tabs.',
     choices: WATER_PICKS,
     start: ctx => waterPick(ctx.defaults?.waterTabs) },
+
+  // the premade Brew Processes (OakBarn Brewery, 2026-12-08: "make the premade process part of the new build as an option prior to the
+  // interface"): one page of Tick Boxes, Skynet's picks to start; built with the brewery's own Devices once the build is saved
+  { id: 'brewProcs', step: 'Manifold', kind: 'procticks', save: 'defaults',
+    head: 'Brew Process', ask: 'Which premade Brew Processes do you want?',
+    why: 'Each one is a premade Process for one step of a brew day. Skynet builds the ticked ones with your own Devices once your brewery is saved, and the Match each Device to a Port page shows which Device does each job. Tick none for no Processes. They are on ☰ Menu > Brew Process later.',
+    choices: BREW_STEPS,
+    start: (ctx, a) => brewStepsClean(ctx.defaults?.brewProcs) ?? brewStepsStart(a ?? ctx.defaults) },
 
   // ---- 5 Interface: right after the Manifold (some Brewery parts need an Interface and a Port first; a user can add most of the
   // information now and change it after the Interface is set). First question: Fritz's four Tick Boxes; each answer branches
