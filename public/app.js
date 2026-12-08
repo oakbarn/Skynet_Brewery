@@ -698,23 +698,38 @@ function layerStack(items) {
 // Vessel Device Layer would be how it plays with others", Rule 1.29): a Device built into a vessel (its Heating Element, Probe ...) is not
 // in its Tab's list. Its Layer Order counts only among the other parts of the same vessel (1 = the top part), and the whole group is
 // drawn just above its vessel, at the vessel's own place on the Tab.
-const layerVessel = (src, e) => e?.integratedIn ? src.graphics.find(g => g.id === e.integratedIn && g.kind === 'vessel' && g.workspace === e.workspace) ?? null : null;
+const layerVessel = (src, e) => e?.integratedIn && !isTopReadout(e) ? src.graphics.find(g => g.id === e.integratedIn && g.kind === 'vessel' && g.workspace === e.workspace) ?? null : null;
 const inVesselLayers = (src, e) => !!layerVessel(src, e);
-const vesselParts = (src, g) => src.elements.filter(e => e.integratedIn === g.id && e.workspace === g.workspace && !isMfPart(e) && !isAvPart(e));
+const vesselParts = (src, g) => src.elements.filter(e => e.integratedIn === g.id && e.workspace === g.workspace && !isMfPart(e) && !isAvPart(e) && !isTopReadout(e));
 // a Tab's stack (top first) with each vessel's parts put just above it, in their own order inside the vessel
-const withParts = (src, stack, run = x => x) => stack.flatMap(o => o.kind === 'vessel' && !isEqFit(o) && src.graphics.includes(o) ? [...run(layerStack(vesselParts(src, o))), o] : [o]);
-const layerList = (src, item) => { const v = layerVessel(src, item); return v ? layerStack(vesselParts(src, v)) : layerStack(tabItems(src, item.workspace)); };
+// The fittings that sit on a vessel (its Sight Glass, outlet valves ...) go with it too, under its parts: a vessel's Temperature and Heater
+// readouts are never covered by its own Sight Glass (OakBarn Brewery, 2026-12-08: "need a way to bring this to the top layer above anything
+// on the screen. If I enlarge to be able to see it like on the 3 Vessel, the Sight glass covers part of it")
+const withParts = (src, stack, run = x => x) => {
+  const vs = new Set(stack.filter(o => o.kind === 'vessel' && !isEqFit(o) && src.graphics.includes(o)).map(o => o.id));
+  const onV = o => o !== undefined && o.onVessel && vs.has(o.onVessel) && o.onVessel !== o.id;
+  return stack.filter(o => !onV(o)).flatMap(o => vs.has(o.id) && o.kind === 'vessel' && src.graphics.includes(o) ? [...run(layerStack(vesselParts(src, o))), ...stack.filter(f => onV(f) && f.onVessel === o.id), o] : [o]);
+};
+const layerList = (src, item, wsName = item.workspace) => { const v = layerVessel(src, item); return isTopReadout(item) ? layerStack(topItems(src, wsName)) : v ? layerStack(vesselParts(src, v)) : layerStack(regItems(src, wsName)); };
 const layerNow = (src, item) => layerList(src, item).indexOf(item) + 1;
 // put one item at Layer Order n on its Tab (or inside its Vessel Device) and number that list again, 1, 2, 3 ... (BruControl's up / down arrows)
 function moveLayer(src, wsName, item, n) {
-  const st = (layerVessel(src, item) ? layerList(src, item) : layerStack(tabItems(src, wsName))).filter(o => o !== item);
+  const st = layerList(src, item, wsName).filter(o => o !== item);
   st.splice(Math.max(0, Math.min(st.length, n - 1)), 0, item);
   st.forEach((o, i) => { o.layer = i + 1; });
 }
 const renumberLayers = src => {
-  for (const w of src.workspaces) layerStack(tabItems(src, w.name)).forEach((o, i) => { o.layer = i + 1; });
+  for (const w of src.workspaces) for (const list of [regItems(src, w.name), topItems(src, w.name)]) layerStack(list).forEach((o, i) => { o.layer = i + 1; });      // the Top Layer numbered on its own
   for (const g of src.graphics.filter(g => g.kind === 'vessel')) layerStack(vesselParts(src, g)).forEach((o, i) => { o.layer = i + 1; });
 };
+// The Top Layer: every Temperature readout and Heater control is on top of everything else on its Tab, in Edit layout too (OakBarn Brewery,
+// 2026-12-08: "just always make it layer Zero (and any other Temperatures or the heater Controls as they need to be on top always)"; "Have a
+// subset of levels similar to the vessel layer but called Top Layer. Then they could be sequential in the Top Layer, but any top layer is
+// above the regular level. Then they could be user arranged among their own layer group"). Their Layer Order (Top Layer) counts only among
+// the Top Layer items of their Tab, 1, 2, 3 ..., a vessel's built-in readouts too. A Temperature or Heater shown as a picture stays a regular item.
+const isTopReadout = o => !!o && !o.kind && (o.type === 'temperature' || o.subtype === 'element') && (['lcd', 'led', 'dark', 'dial', 'bar'].includes(o.look) || (!o.imageOff && !o.image));      // a readout look wins over its picture (a vessel's Heater has both)
+const topItems = (src, ws) => tabItems(src, ws).filter(isTopReadout), regItems = (src, ws) => tabItems(src, ws).filter(o => !isTopReadout(o));
+const alwaysTop = stack => [...stack.filter(isTopReadout), ...stack.filter(o => !isTopReadout(o))];
 // outside Edit layout a Process may have moved an item (Pump_1.layer = 1): it goes to that place and the rest move down one
 function runStack(stack) {
   if (editing) return stack;
@@ -754,7 +769,7 @@ function drawWs() {
   // Every item, pipes and IP-kind items too, goes on the Tab in that order (no z-index, so each item's own markers stay as they were)
   const gfxs = new Set(L().graphics), clones = [];
   const capped = cappedIps();          // an opening closed by an End Cap shows the cap, not its IP; a plugged Vessel Device IP is hidden
-  for (const o of withParts(L(), runStack(layerStack(tabItems(L(), w.name, gTab))), runStack).reverse()) {      // a vessel's parts just above it (Rule 1.29)      // a Process can move a Text Widget to another Tab (.tab)
+  for (const o of alwaysTop(withParts(L(), runStack(layerStack(tabItems(L(), w.name, gTab))), runStack)).reverse()) {      // a vessel's parts just above it (Rule 1.29)      // a Process can move a Text Widget to another Tab (.tab)
     if (!gfxs.has(o)) {
       if (burnerOfIg(o)) continue;      // a Burner's built-in Igniter: drawn on its Burner, just above it
       ws.append(buildEl(o)); const ig = burnerIgniter(o); if (ig && ig.workspace === w.name) ws.append(buildEl(ig));
@@ -13562,7 +13577,7 @@ function gfxModel(item, list) {
   const look = GFX_LABEL_LOOK.map(take).filter(Boolean);
   const lab = take('label'), lv = take('labelVisible') || take('hideName'), tab = take('workspace'), nm = take('name');
   const inV = inLayers(item) && !!layerVessel(L(), item);      // its Layer Order right under the Tab (or the Name), as on the Model (Rule 18.47)
-  const layer = take('layer') || (inLayers(item) ? ['layer', inV ? 'Inside Vessel Device Layer' : 'Layer Order', 'num', null, false, false, { tip: inV ? LAYER_TIP_IN_VESSEL : LAYER_TIP }] : null);
+  const layer = take('layer') || (inLayers(item) ? ['layer', isTopReadout(item) ? 'Top Layer' : inV ? 'Vessel Layer' : 'Layer Order', 'num', null, false, false, { tip: isTopReadout(item) ? LAYER_TIP_TOP : inV ? LAYER_TIP_IN_VESSEL : LAYER_TIP }] : null);
   const used = new Set([lab, lv, tab, nm, take('layer'), ...title.map(t => take(t[0])), ...look].filter(Boolean));
   const rest = list.filter(f => !used.has(f));
   const place = ['x', 'y', 'w', 'h'].map(k => rest.find(f => isF(f) && f[0] === k && f[2] === 'num')).filter(Boolean);
@@ -13697,6 +13712,7 @@ function oldWidgetModel(it, f) {
 // and Widget's Properties have it, right after its Size (or its place, or its Tab, when it has no Size). It is added here, once, so
 // no dialog's own layout changes (Rule 18.10).
 const LAYER_TIP_IN_VESSEL = 'This Device is built into a Vessel Device, so its Layer Order counts only inside that vessel: 1 is the top part, 2 is under it, and so on. Where the whole vessel sits among the other items on the Tab is the Vessel Device\'s own Layer Order.';
+const LAYER_TIP_TOP = 'Temperature readouts and Heater controls are in the Top Layer: always on top of everything else on the Tab. This number counts only among them: 1 is on top, 2 is under it, and so on.';
 const LAYER_TIP = 'Layer Order: which one is drawn on top when items overlap on a Tab. 1 is on top, 2 is under it, and so on. A new item gets 1 and the others move down one. Type a new number and the item moves to that place; the others are numbered again with no gaps. A Process uses .layer (name.layer = 1).';
 // every item is in the Layer Order list, pipes and IP-kind items too (Rule 1.29)
 const inLayers = item => !!item;
@@ -13712,7 +13728,7 @@ function withLayer(fields, item) {
   const at = numTab >= 0 ? numTab : ['h', 'y', 'workspace'].map(k => fields.findIndex(f => isF(f, k))).find(i => i >= 0) ?? -1;
   const { tip, with: _w, set: _s, inTitle, ...same } = (at >= 0 && fields[at][6]) || {};       // the same box or row as its Size
   const inV = !!layerVessel(L(), item);      // inside its Vessel Device only (Rule 1.29)
-  const f = ['layer', inV ? 'Inside Vessel Device Layer' : 'Layer Order', 'num', null, false, false, { tip: inV ? LAYER_TIP_IN_VESSEL : LAYER_TIP, ...same }];
+  const top = isTopReadout(item), f = ['layer', top ? 'Top Layer' : inV ? 'Vessel Layer' : 'Layer Order', 'num', null, false, false, { tip: top ? LAYER_TIP_TOP : inV ? LAYER_TIP_IN_VESSEL : LAYER_TIP, ...same }];
   return at >= 0 ? [...fields.slice(0, at + 1), f, ...fields.slice(at + 1)] : [...fields, f];
 }
 function fieldsFor(item) {
@@ -17452,7 +17468,7 @@ function dbFields(it) {
     ['api', '.API', 'sel', Object.entries(API_LABEL), false, false, hydroWeb(it) ? { grey: 'This Hydrometer talks to Skynet through the web, so its .API is always on (Read only): Rule 6.25', tip: DB_TIPS.api } : { tip: DB_TIPS.api }],
     // API_Name (Fritz, 2026-11-06, Rule 6.18): what a Voice Command says; Unique in the Schema; may be blank, with a warning
     ['apiName', 'Voice Command', 'text', null, true, false, { tip: DB_TIPS.apiName }],      // called Voice Command on the pop-up (his picture); it is still the API_Name
-    ...(cleanApiName(it.apiName) ? [] : [['_apiw', '⚠ Voice Command is blank: a Voice Command can\'t be used for this item.', 'note']]),
+    ...(cleanApiName(it.apiName) || (it._apiSame && cleanApiName(it.label)) ? [] : [['_apiw', '⚠ Voice Command is blank: a Voice Command can\'t be used for this item.', 'note']]),
     ['', '', 'boxend']];
 }
 function dbToWork(work) {

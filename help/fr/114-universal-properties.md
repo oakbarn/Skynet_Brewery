@@ -54,5 +54,12 @@ autres parties intégrées) a un Layer Order qui ne compte **qu'à l'intérieur 
 pas dans la liste du Tab. La place de toute la cuve parmi les autres éléments du Tab est le **propre Layer Order du Vessel Device**, et ses
 parties intégrées vont toujours avec elle, dessinées par-dessus la cuve. Un Process marche de la même façon : `HLT_Vessel.hE_1.layer = 1` met cette partie
 au-dessus des autres parties du HLT, pas au-dessus du Tab.
+Les raccords posés sur une cuve (son Sight Glass, ses vannes de sortie ...) vont aussi avec elle, sous ses parties intégrées : un
+affichage de Temperature ou de Heater sur la cuve n'est donc jamais caché par son propre Sight Glass.
+
+**Top Layer :** chaque affichage de Temperature et chaque commande de Heater (montrée comme un affichage, pas comme une image) est dans
+le **Top Layer**, toujours au-dessus de tout le reste de son Tab, les affichages intégrés d'une cuve aussi. Ses Properties appellent son
+numéro **Top Layer** : il compte seulement parmi les éléments du Top Layer du Tab, 1 au-dessus, 2 en dessous, et ainsi de suite, pour
+que vous puissiez les ranger entre eux.
 
 Le standard complet est dans le document Skynet **Universal Properties** (docs/Universal_Properties.md).

@@ -54,5 +54,11 @@ other built-in parts) has a Layer Order that counts **only inside that vessel**.
 not in the Tab's list. Where the whole vessel sits among the other items on the Tab is the **Vessel Device's own Layer Order**, and its
 built-in parts always go with it, drawn on top of the vessel. A Process works the same way: `HLT_Vessel.hE_1.layer = 1` puts that part
 on top of the other parts of the HLT, not on top of the Tab.
+The fittings that sit on a vessel (its Sight Glass, its outlet valves ...) go with it too, under its built-in parts, so a
+Temperature or Heater readout on the vessel is never covered by its own Sight Glass.
+
+**Top Layer:** every Temperature readout and Heater control (one shown as a readout, not as a picture) is in the **Top Layer**, always
+on top of everything else on its Tab, a vessel's built-in readouts too. Its Properties call its number **Top Layer**: it counts only
+among the Top Layer items of the Tab, 1 on top, 2 under it, and so on, so you can arrange them among themselves.
 
 The full standard is in the Skynet document **Universal Properties** (docs/Universal_Properties.md).

@@ -1,4 +1,5 @@
 {
+ "Temperature readouts and Heater controls are in the Top Layer: always on top of everything else on the Tab. This number counts only among them: 1 is on top, 2 is under it, and so on.": "Les affichages de Temperature et les commandes de Heater sont dans le Top Layer : toujours au-dessus de tout le reste du Tab. Ce numéro compte seulement parmi eux : 1 est au-dessus, 2 en dessous, et ainsi de suite.",
  "Join this one": "Joindre celui-ci",
  "Join nothing: pick again": "Ne rien joindre : choisir à nouveau",
  "Mirrors it left to right. Its IPs follow. Key H does the same.": "Le retourne de gauche à droite. Ses IP suivent. La touche H fait de même.",
