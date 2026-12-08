@@ -2020,6 +2020,12 @@ dialog.errLogDlg { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh
 .setupDlg .setupTicksCol .setupTick { flex-direction: row; justify-content: space-between; text-align: left; max-width: 40em; font-size: 1.05em; }
 .setupDlg .setupTick .setupTickTip { font-weight: 400; font-size: .85em; }
 :is(.setupDlg, .vesselLayoutTicks) .setupTick input { width: 1.6em; height: 1.6em; min-width: 0; accent-color: var(--ok); cursor: pointer; }
+/* a Plan pot page (2026-12-08, his "Plan :One Pot Brewer" picture): each row its words at the left, then its Tick Boxes; the Skynet picture in place of a word */
+.setupDlg .setupPlanRow { display: flex; align-items: flex-end; gap: 12px; margin: 14px 0 6px; }
+.setupDlg .setupPlanLbl { flex: 0 0 9em; padding-bottom: .3em; }
+.setupDlg .setupPlanTicks { margin: 0; flex: 1 1 auto; }
+.setupDlg .setupTicks.setupPlanTicks:not(.setupTicksCol) > .setupTick { flex: 0 0 8em; max-width: 8em; }
+.setupDlg .setupPlanPic { width: 62px; height: 60px; object-fit: cover; border-radius: 3px; }
 .setupDlg .setupMulti { align-items: flex-start; }
 :is(.setupDlg, .vesselLayoutTicks) .setupMulti .setupTick { max-width: 12em; cursor: default; justify-content: flex-start; }
 :is(.setupDlg, .vesselLayoutTicks) .setupMultiTick, :is(.setupDlg, .vesselLayoutTicks) .setupWhere { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
