@@ -19,7 +19,7 @@ You can go back and forth between the Build Tab and your other Tabs at any time.
 
 ## Where it goes
 
-A new Device or Widget always starts on the Build Tab. The **Tab** you pick in its Add box is where it will go when the build is done:
+A new Device or Widget added while a regular Tab is open in Edit layout goes on that Tab, in the middle of what you see, and everything else on the Tab can still be moved and piped. Anywhere else (on the Build Tab, or with another Tab picked in its Add box) it starts on the Build Tab. The **Tab** you pick in its Add box is where it will go when the build is done:
 
 - Its **Suggested Name** already ends with that Tab's ID (for example `BM_22_DO@Pump_Pump_BH` for Brew House).
 - Its Properties show that Tab in the **Tab** box. Pick another Tab there and it will go to that one instead. It stays on the Build Tab until then.

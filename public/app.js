@@ -37,7 +37,7 @@ import { CAL_KINDS, CAL_TYPES, calSummary, pairsFrom, pairsText, pwmVolts } from
 import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, startTabFor, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, cloneName, cloneNumber, widgetTypeId, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe } from './recipeinterview.js';
-import { PELTIER_DB_POP, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, GAS_BURNER_PICS, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, nextExtraProbe } from './setupinterview.js';
+import { PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, GAS_BURNER_PICS, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, nextExtraProbe, mfPlanOf } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -4789,7 +4789,7 @@ function isOn(name) {
   if ('running' in v) return !!v.running;
   return !!v.value && v.value !== '0' && v.value !== 'false';
 }
-let drawPts = null, drawCursor = null, drawFrom = null, drawHose = false, drawOnIp = null, drawQd = false;
+let drawPts = null, drawAt = null, drawCursor = null, drawFrom = null, drawHose = false, drawOnIp = null, drawQd = false;
 // Quick Disconnects and Quick Disconnect hoses (Rule 5.28; the rest is with the End Cap code further down)
 const isQd = g => g?.kind === 'ip' && g.fitting === 'qd';
 const isQdHose = p => p?.kind === 'pipe' && p.hose && p.qd;
@@ -5771,9 +5771,11 @@ function renderPipes() {
     for (const q of drawPts) svg.append(mk('circle', { class: 'drawmark set', cx: q[0], cy: q[1], r: 9 }));
     // a big marker under the pointer, green when it is on an IP the pipe will join
     if (drawCursor) {
-      const [x, y] = drawCursor, on = !!drawOnIp, g = mk('g', { class: 'drawmark' + (on ? ' on' : '') });
-      const d = `M${x - 24} ${y}H${x - 7}M${x + 7} ${y}H${x + 24}M${x} ${y - 24}V${y - 7}M${x} ${y + 7}V${y + 24}`, r = on ? 16 : 12;
-      for (const cls of ['bk', 'wh']) g.append(mk('circle', { class: cls, cx: x, cy: y, r }), mk('path', { class: cls, d }));
+      // the circle is the join area (DRAW_JOIN_PX on the screen): every IP inside it can be joined
+      const [x, y] = drawCursor, on = !!drawOnIp, g = mk('g', { class: 'drawmark' + (on ? ' on' : '') }), r = drawJoinR(), k = Math.min(24, r * 0.6);
+      const d = `M${x - k} ${y}H${x - 5}M${x + 5} ${y}H${x + k}M${x} ${y - k}V${y - 5}M${x} ${y + 5}V${y + k}`;
+      const [ax, ay] = drawAt || drawCursor;
+      for (const cls of ['bk', 'wh']) g.append(mk('circle', { class: cls, cx: ax, cy: ay, r }), mk('path', { class: cls, d }));
       svg.append(g);
     }
   }
@@ -6290,15 +6292,10 @@ $('#ws').addEventListener('pointerdown', ev => {
   if (drawPts) {                                   // drawing a pipe or hose
     ev.preventDefault();
     if (!drawHose) { if (ev.pointerType !== 'mouse') drawStraight(ev); return; }   // a mouse sets pipe ends by double-click (see dblclick); a finger by tapping
-    const { c, id: ipId } = drawSnap(ev), last = drawPts[drawPts.length - 1];
-    if (ipId) {                                    // a hose starts on the first IP clicked and ends on the next one
-      if (!last) { drawFrom = ipId; drawPts.push(c); renderPipes(); return; }
-      if (ipId === drawFrom) return;
-      drawPts.push(c); finishPipe(ipId); return;
-    }
-    drawPts.push(c); renderPipes(); return;
-  }
-  // a fitting under the pointer wins over a coupling or let-go pipe end lying on it (OakBarn Brewery, 2026-11-23: "A Tee Should win ...
+    const s1 = drawSnap(ev);
+    if (s1.near.length > 1) { pickJoin(s1, p, ch => { if (drawPts) hoseClick(ch); }); return; }
+    hoseClick(s1); return;
+  }  // a fitting under the pointer wins over a coupling or let-go pipe end lying on it (OakBarn Brewery, 2026-11-23: "A Tee Should win ...
   // I am not sure we should even be able to grab a coupling unless you are back off a Fitting"; Rule 5.20): the end is grabbed off the fitting
   const onFit = fittingUnder(ev);
   // a let-go end under the pointer wins over the valve, pump or vessel IP it sits on, so it can always be grabbed
@@ -6394,7 +6391,8 @@ $('#ws').addEventListener('pointerdown', ev => {
 $('#ws').addEventListener('pointermove', ev => {
   if (lp && Math.hypot(ev.clientX - lp.x, ev.clientY - lp.y) > 8) cancelLongPress();
   if (drawPts) {
-    const { c, id } = drawSnap(ev), last = drawPts[drawPts.length - 1];
+    drawAt = canvasPt(ev);
+    const { c, id } = drawSnap(ev, drawAt), last = drawPts[drawPts.length - 1];
     drawCursor = !drawHose && last ? straightEnd(last, c, id).c : c; drawOnIp = id && (!last || drawHose || straightEnd(last, c, id).id) ? id : null;
     renderPipes(); return;
   }
@@ -6935,15 +6933,46 @@ function tcFitOnPipe(u) {
 }
 const TC_FIT_ROWS = () => TC_FIT_ADD.map(n => tplOf('fitting', n)).filter(Boolean).map(t => [`${t.name.replace(/_/g, ' ')}`, () => addTcFit(t.name)]);
 // Drawing: the pointer snaps onto an IP when it is close to one, else to the 5 px grid
-function drawSnap(ev) {
-  const p = canvasPt(ev), r = 16 / Z();
-  let best = null;
-  for (const q of allIps(wsName)) { const c = ipPoint(q.id, wsName); if (c) { const d = Math.hypot(c[0] - p[0], c[1] - p[1]); if (d <= r && (!best || d < best.d)) best = { d, c, id: q.id }; } }
+// The join area while drawing (OakBarn Brewery, 2026-12-08, his picture: "There is a green circle when trying to draw a pipe between two
+// IPs. The join area is to jump to align pipes and Joins need to be in that green circle area. If in more than one, ask which to join in
+// dialog with Numbers on the IPs of the join area enlarged"; "jump area too small"; Rule 5.37): the circle under the pointer is the join
+// area, DRAW_JOIN_PX on the screen at any zoom; every IP (or TC bend, pump spot) in it can be joined. near: all of them, nearest first
+const DRAW_JOIN_PX = 40;
+const drawJoinR = () => DRAW_JOIN_PX / Z();
+function drawSnap(ev, at) {
+  const p = at || canvasPt(ev), r = drawJoinR();
+  const near = [];
+  for (const q of allIps(wsName)) { const c = ipPoint(q.id, wsName); if (c) { const d = Math.hypot(c[0] - p[0], c[1] - p[1]); if (d <= r) near.push({ d, c, id: q.id }); } }
   if (!drawHose) for (const u of draft.graphics.filter(g => g.workspace === wsName && isTcFit(g) && TC_FIT_TPL[(g.fittings || [])[0]?.kind])) {     // the bend of a TC Pipe Fitting (Rule 5.25)
-    const c = tcBend(u); if (c) { const d = Math.hypot(c[0] - p[0], c[1] - p[1]); if (d <= r && (!best || d < best.d)) best = { d, c: c.map(Math.round), id: 'bend:' + u.id }; }
+    const c = tcBend(u); if (c) { const d = Math.hypot(c[0] - p[0], c[1] - p[1]); if (d <= r) near.push({ d, c: c.map(Math.round), id: 'bend:' + u.id }); }
   }
-  if (!best) best = pumpSpotHit(wsName, p, r, true);      // on or near a pump: the nearest of its 8 IPs (Rule 5.27)
-  return best ? { c: [...best.c], id: best.id } : { c: [snap(p[0]), snap(p[1])], id: null };
+  if (!near.length) { const sp = pumpSpotHit(wsName, p, r, true); if (sp) near.push({ d: 0, ...sp }); }      // on or near a pump: the nearest of its 8 IPs (Rule 5.27)
+  near.sort((a, b) => a.d - b.d);
+  // the same place twice (an IP and the bend on it) is one choice
+  const one = near.filter((x, i) => !near.slice(0, i).some(y => Math.hypot(y.c[0] - x.c[0], y.c[1] - x.c[1]) < 1));
+  const best = one[0];
+  return best ? { c: [...best.c], id: best.id, near: one.map(x => ({ c: [...x.c], id: x.id })) } : { c: [snap(p[0]), snap(p[1])], id: null, near: [] };
+}
+// more than one IP in the join area: the area enlarged in a pop-up, each IP numbered; a click on a number (or its button) joins it
+function pickJoin(s, at, done) {
+  const K = 3, BOX = 420, r = drawJoinR();
+  const view = h('div', { class: 'joinView', style: `width:${BOX}px;height:${BOX}px` });
+  const ws = $('#ws'), copy = ws.cloneNode(true);
+  copy.querySelectorAll('.drawmark').forEach(n => n.remove());
+  copy.classList.add('joinCopy'); copy.style.transform = `scale(${K})`; copy.style.transformOrigin = '0 0';
+  copy.style.left = `${BOX / 2 - at[0] * K}px`; copy.style.top = `${BOX / 2 - at[1] * K}px`;
+  view.append(copy, h('div', { class: 'joinRing', style: `left:${BOX / 2 - r * K}px;top:${BOX / 2 - r * K}px;width:${2 * r * K}px;height:${2 * r * K}px` }));
+  const close = () => d.close();
+  const go = x => { close(); done({ c: [...x.c], id: x.id }); };
+  s.near.forEach((x, i) => view.append(h('button', { type: 'button', class: 'joinNum', title: 'Join this one', style: `left:${BOX / 2 + (x.c[0] - at[0]) * K}px;top:${BOX / 2 + (x.c[1] - at[1]) * K}px`, onclick: () => go(x) }, String(i + 1))));
+  const labels = new Map(allIps(wsName).map(q => [q.id, q.label])), nameOf = x => x.id.startsWith('bend:') ? 'The bend of the fitting' : labels.get(x.id) || (g => g ? ipName(g) : x.id)(draft.graphics.find(y => y.id === x.id));
+  const d = h('dialog', { class: 'infoDlg joinDlg', 'data-nomenu': true },
+    h('div', { class: 'bar' }, h('h3', {}, 'Which one should it join?'), h('span', { class: 'spacer' }), h('button', { type: 'button', class: 'big', title: 'Join nothing: pick again', onclick: close }, 'Cancel')),
+    h('p', {}, `${s.near.length} IPs are in the join area. Click the number of the one to join.`),
+    view,
+    h('div', { class: 'vdBtns' }, ...s.near.map((x, i) => h('button', { type: 'button', class: 'big', title: nameOf(x), onclick: () => go(x) }, `${i + 1}. ${nameOf(x)}`))));
+  d.addEventListener('close', () => { d.remove(); renderPipes(); });
+  document.body.append(d); d.showModal();
 }
 // A pipe runs only Horizontal, Vertical or at 45 degrees from its start (Fritz, 2026-11-02, Rule 5.19). It ends on the IP picked
 // only when that IP is on one of those lines from the start; anywhere else the end goes on the nearest line, level with the pointer.
@@ -6986,10 +7015,24 @@ function levelJoin(a, p) {
   else { cid = endCoupling(q.points, i, k === 'from' ? 1 : q.points.length - 2); q[k] = cid; delete q[k === 'from' ? 'plainFrom' : 'plainTo']; }
   return { c: [end[0], a[1]], id: cid };
 }
-function drawStraight(ev) {
-  const s0 = drawSnap(ev), c = s0.c, id = bendJoint(s0.id);
+// a hose click on the point picked: a hose starts on the first IP clicked and ends on the next one
+function hoseClick({ c, id: ipId }) {
+  const last = drawPts[drawPts.length - 1];
+  if (ipId) {
+    if (!last) { drawFrom = ipId; drawPts.push(c); renderPipes(); return; }
+    if (ipId === drawFrom) return;
+    drawPts.push(c); finishPipe(ipId); return;
+  }
+  drawPts.push(c); renderPipes();
+}
+function drawStraight(ev, picked) {
+  const at = ev.at || canvasPt(ev), s1 = picked || drawSnap(ev, at);
+  // with its start set, only the IPs the pipe can reach straight (Rule 5.19) are choices
+  if (!picked && drawPts.length) s1.near = s1.near.filter(x => straightEnd(drawPts[0], x.c, x.id).id);
+  if (!picked && s1.near.length > 1) { pickJoin(s1, at, ch => { if (drawPts) drawStraight({ at }, ch); }); return; }
+  const s0 = s1, c = s0.c, id = bendJoint(s0.id);
   if (!drawPts.length) { drawPts.push(c); drawFrom = id; $('#editHint').textContent = 'Start set. Move to the length you want and double-click (or tap) the end. Esc cancels.'; renderPipes(); return; }
-  const a = drawPts[0], lv = levelJoin(a, canvasPt(ev));
+  const a = drawPts[0], lv = picked?.id ? null : levelJoin(a, at);
   if (lv) { drawPts.push(lv.c); finishPipe(lv.id); return; }
   const e = straightEnd(a, c, id);
   if (e.c[0] === a[0] && e.c[1] === a[1]) return;
@@ -7353,7 +7396,7 @@ const ADD_MENU = [
 ];
 // make one new Device or Widget of a type list on the Edit layout bar on the Build Tab and open its Properties
 async function addThing(pick, prefix, extra, what) {      // what: the list line it was picked in (the Add Device box's title)
-  toBuild();          // Fritz, 2026-10-22: new things are made on the clean Build Tab first
+  tabForNew();          // the Tab open in Edit layout, else the clean Build Tab (Rule 4.1)
   if (pick === 'integratedDevice') return newIntegratedDevice(extra.template);
   if (pick === 'thermowell') return newThermowell(extra.length);
   if (pick === 'manual') extra = { ...extra, units: showUnits() === 'Metric' ? '°C' : '°F', volumeUnits: showUnits() === 'Metric' ? 'L' : 'gal' };      // a Manual vessel starts in the Units (Rule 2.59)
@@ -7425,7 +7468,7 @@ async function addThing(pick, prefix, extra, what) {      // what: the list line
   if (pick === 'valve' && e._valveProfile) useValveProfile(e, e._valveProfile);      // the Add box's Profile dropdown
   delete e._valveProfile;
   useTabProfile(e);       // the look of the Tab picked in the Add box
-  keepOnBuild(e);         // it starts on the 🔨 Build Tab; Finish Build ... moves it to the Tab picked in the Add box (Rule 4.1, 2026-11-12)
+  placeNew(e);         // on the Tab you are editing, else the 🔨 Build Tab; Finish Build ... moves it to the Tab picked in the Add box (Rule 4.1)
   if (!e._keepXY) { centerNew(e); stackNew(e); }     // X and Y typed in the Add box are kept
   delete e._keepXY;
   if (!isDevice(e) && widgetTypeId(e)) {      // a new Widget's name: wgt_Type_Label_TabID (Fritz, 2026-11-06, Rule 3.14); it follows its Label and Tab
@@ -8198,7 +8241,7 @@ async function buildBrewery(a, how) {
   const tabOf = (dv, t) => draft.workspaces.some(x => x.name === dv?.workspace) ? dv.workspace : interviewTabOf(a, t);
   // what could not be built, each with why: listed at the end, so one vessel's problem never stops the others or is hidden (OakBarn
   // Brewery, 2026-12-07: "only got a Brew Kettle, no other vessels valves or pump")
-  const placed = new Set(), made = [], under = {}, fails = [];
+  const placed = new Set(), made = [], under = {}, fails = [], vMade = [], pMade = [];
   const was0 = new Set(draft.graphics.map(x => x.id)), wasEl0 = new Set(draft.elements);      // what was there before the vessels (to center them after)
   let left = BUILD_AREAS.vessel.x;      // each vessel to the right of the one before, in the order picked (left to right), in the Vessel Reservation Area
   for (const tg of (how?.order?.length ? how.order : buildTargets(a))) {
@@ -8207,7 +8250,7 @@ async function buildBrewery(a, how) {
     const tn = aioTemplateOf(a, tg), tt = tn && tplOf('vessel', tn);
     if (tt) { const g = placeTabVessel(tt, tab, ((n, i = 2) => { let x = n; while ([...draft.graphics, ...draft.elements].some(q => (q.name || '').toLowerCase() === x.toLowerCase())) x = `${n}_${i++}`; return x; })(plainLetters(String(a[tg + 'Label'] ?? '').trim()).replace(/\s+/g, '~').replace(/[^\w~]/g, '') || AIO_PICKS.find(([k]) => k === (tg === 'vessel' ? a.vesselAio : aioGraphicOf(a, tg)))?.[1].replace(/\s+/g, '') || 'AllInOne'));
       const dx = left - (+g.x || 0); g.x = (+g.x || 0) + dx; shiftVesselParts(g, dx, 0); shiftTplHoses(g, dx);
-      left += (+g.w || 200) + 120; made.push(g.label || g.name); under[tg] = { x: +g.x || 0, y: (+g.y || 0) + (+g.h || 300) + 30, n: 0, w: +g.w || 200 }; continue; }
+      left += (+g.w || 200) + 120; made.push(g.label || g.name); vMade.push(g); under[tg] = { x: +g.x || 0, y: (+g.y || 0) + (+g.h || 300) + 30, n: 0, w: +g.w || 200 }; continue; }
     const w = interviewPot(a, tg), pr = devs[`${tg}_probe`];
     w.workspace = tab;
     if (pr) { const k = tempKinds().find(([x]) => x === tempKey(pr)); if (k) w.probeType = k[1]; }
@@ -8233,7 +8276,7 @@ async function buildBrewery(a, how) {
       for (const e of draft.elements) if (!wasEl.has(e)) e.x = (+e.x || 0) + dx;      // the Devices in its chains (a Sparge Return probe, a Motorized valve)
       for (const x of draft.graphics) if (isQd(x)) qdOnto(x);
       left = Math.max(ext()[1], (+g.x || 0) + (+g.w || 200)) + 60; }
-    made.push(g.label || g.name); under[tg] = { x: +g.x || 0, y: (+g.y || 0) + (+g.h || 300) + 30, n: 0, w: +g.w || 200 };
+    made.push(g.label || g.name); vMade.push(g); under[tg] = { x: +g.x || 0, y: (+g.y || 0) + (+g.h || 300) + 30, n: 0, w: +g.w || 200 };
     const want = Object.entries(g.vbWant || {}).filter(([k, kind]) => POT_PORT_KINDS.includes(kind) && devs[`${tg}_${BUILD_SPOT_DEV[k]}`]);
     if (!want.length) continue;
     const o = {};
@@ -8268,15 +8311,21 @@ async function buildBrewery(a, how) {
     if (!isManualType(ty) && a.automation !== 'none') {
       if (!dv) continue;
       const e = clone(dv); e.workspace = tabOf(dv, `p${n}`); e.x = mx; e.y = mY; mx += (+e.w || 150) + 30;
-      useTabProfile(e); keepOnBuild(e); stackNew(e); draft.elements.push(e); placed.add(`p${n}_pump`); continue;
+      useTabProfile(e); keepOnBuild(e); stackNew(e); draft.elements.push(e); pMade.push(e); placed.add(`p${n}_pump`); continue;
     }
     // a Manual pump (Pump Type Manual; every pump with No Automation): a Manual Pump Widget with its picture, Label, Cover and Overlay
     const sump = isSumpType(ty), k = ivPumpModel(a, n), box = pumpBoxOf(a, n);
     const e = { type: MANUAL_PUMP_TYPE, subtype: 'pump', label: manifoldLabel(a, key), workspace: tab, x: mx, y: mY, w: 150, h: 150, ipIn: 'left', ipOut: 'right',
       ...(sump ? sumpPics(k) : { imageOff: pumpPic(k), cover: pumpCoverOf(a, n) }), imageOverlay: box.imageOverlay ?? newOverlay('pump'),
       hideValue: true, tap: box.tap || 'toggle', onText: 'ON', offText: 'OFF', confirmation: true };
-    mx += 180; e.name = widgetSuggestion(e); autoNamed.add(e); keepOnBuild(e); stackNew(e); draft.elements.push(e); mp++;
+    mx += 180; e.name = widgetSuggestion(e); autoNamed.add(e); keepOnBuild(e); stackNew(e); draft.elements.push(e); pMade.push(e); mp++;
   }
+  // Skynet's Pre-Made Manifold picked (Rule 2.75, 2026-12-08, his 3 vessel 1 pump pictures): its pipes and fittings under the vessels,
+  // joined to their Outlet and Tangential Inlet runs, with the pumps on it
+  if (String(a.mfPick || '').startsWith('skynet') && vMade.length) {
+    const bws = vMade[0].workspace;      // the Build Tab they are on
+    try { premadeBuild(vMade.filter(g => g.workspace === bws), pMade.filter(e => e.workspace === bws), mfPlanOf(a), bws); }
+    catch (err) { fails.push(`The Pre-Made Manifold was not built (${err.message}).`); } }
   // the Build Tab is the Hot Side only: a fermentor's Devices and controls go straight on the Fermentor Tab, one row per fermentor (OakBarn
   // Brewery, 2026-12-06: "fermentors go to a Fermentor Tab"; "This is Hot side only"; a Rule 4.1 exception)
   const hotOnly = (e, t) => { if (t[0] !== 'f' || !draft.workspaces.some(w => w.name === e.workspace && !w.build)) keepOnBuild(e); };
@@ -8360,9 +8409,105 @@ async function buildBrewery(a, how) {
   renderTabs(); renderWs();
   // kept on the Brain at once, so the Build is never lost, even if Skynet, the Brain or the computer is shut down before it is
   // finished (OakBarn Brewery, 2026-12-04: "A temporary Build if not saved must not be trashed even with a computer shut down"; Rule 4.1)
+  // the premade Brew Processes ticked (Rule 2.75, 2026-12-08), each job on the Name its Device was saved with, built once this build is saved
+  { const steps = brewStepsClean(a.brewProcs) ?? [], jobs = brewJobsClean(a.brewJobs ?? S.config.brewDefaults?.brewJobs, list);
+    brewAfterSave = steps.length ? { steps, fields: Object.fromEntries(Object.entries(jobs).map(([j, id]) => [j, devs[id]?.name || ''])), a: { vesselCount: a.vesselCount } } : null; }
   await keepBuildNow();
   waterAfterSave = wantsWater(a.waterTabs) ? waterPick(a.waterTabs) : null;      // the Water Tab (and SPG Tab) once this build is saved (Rule 16.15)
   toast(`Built on the 🔨 Build Tab: ${made.join(', ') || 'no vessels'}${placed.size ? ` and ${placed.size} Devices` : ''}${mp ? ` and ${mp} Manual Pumps` : ''}. Pipe them, then Save (or ✅ Finish Build ...).${waterAfterSave ? ` The Water Tab${waterAfterSave === 'spg' ? ' and SPG Tab are' : ' is'} made when it is saved.` : ''}${fails.length ? ` Not built: ${fails.join(' ')}` : ''}`, fails.length > 0, fails.length ? 20000 : 12000);
+}
+// Skynet's Pre-Made Manifold on the Build Tab (Rule 2.75, OakBarn Brewery, 2026-12-08, his "3 vessel 1 Pump with optional Fermenter
+// outlet", "one pump 3 vessels" and "One Vessel 1 Pump" pictures): under the vessels a Return row (each vessel's Tangential Inlet run
+// comes down onto it) and under that an Outlet row (each vessel's Outlet run comes down onto it, crossing the Return row). The Outlet
+// row goes on past the last vessel and turns down to an open end over the pump: a hose from there to the pump's Inlet. The Return row
+// goes on further and turns down a riser, then left to an open end: a hose from the pump's Outlet to it. The Fermenter outlet (when
+// picked): a Tee on the riser, a pipe out to the right with a gap for its valve, and an Elbow turned down. Built without valves (his
+// words: "build the sample without Valves"): a gap (two open ends) is a valve's place. A vessel's run with no open end to start from:
+// its line starts open under the vessel. Pumps after the first get their own rows later (one pump for now).
+const PM_GAP = 60, PM_ROW = 60;
+function premadeBuild(vessels, pumps, plan, ws) {
+  if (!vessels.length) return;
+  const size = defPipeIn(), ends = new Set();
+  const pipe = (A, B) => vbPipe(ws, A.id, B.id, A.c, B.c, size);
+  const open = c => ({ id: null, c: c.map(Math.round), open: true });
+  // a pipe from an IP (or an open point) to another (or an open point): an open point gets its own coupling (a red dot, Rule 5.20)
+  const run = (A, B) => { const p = vbPipe(ws, A.id, B.id, A.c, B.c, size);
+    if (!A.id) p.from = endCoupling(p.points, 0, 1, ws); if (!B.id) p.to = endCoupling(p.points, 1, 0, ws); return p; };
+  // an Elbow or Tee with its bend on `at`, its arms the ways given ([dx, dy] each); returns its arms in that order ({ id, c })
+  const fit = (kind, at, dirs) => {
+    const t = tplOf('fitting', VB_PIECE_TPL[kind]); if (!t) throw new Error(`There is no ${VB_PIECE_TPL[kind]} Template`);
+    const u = placeTabFitting(t, ws, tcName(t, draft.graphics), null); u.labelVisible = false; placeUnitParts(u);
+    for (const r of [0, 90, 180, 270]) {
+      if (r) u.rot = r; else delete u.rot;
+      const A = tcArms(u); if (!A || A.arms.length !== dirs.length) continue;
+      const got = dirs.map(d => A.arms.find(q => q.v[0] * d[0] + q.v[1] * d[1] > 0.9));
+      if (got.some(x => !x) || new Set(got).size !== dirs.length) continue;
+      u.x = +((u.x || 0) + at[0] - A.b[0]).toFixed(2); u.y = +((u.y || 0) + at[1] - A.b[1]).toFixed(2); placeUnitParts(u);
+      const B = tcArms(u).arms; return got.map(q => ({ id: q.id, c: B.find(z => z.id === q.id).c }));
+    }
+    draft.graphics = draft.graphics.filter(x => x !== u && x.attachTo !== u.id);
+    throw new Error(`the ${kind === 'tee' ? 'Tee' : 'Elbow'} could not be turned that way`);
+  };
+  const L = [-1, 0], R = [1, 0], U = [0, -1], D = [0, 1];
+  // where each vessel's Outlet and Tangential Inlet runs end: their open end (a coupling with only that pipe), nearest the vessel's IP
+  const freeEnds = () => draft.graphics.filter(x => x.kind === 'ip' && x.workspace === ws && x.fitting === 'coupling' && !ends.has(x.id) && pipesOn(x.id, ws).length === 1);
+  const runEnd = (g, k) => { const ip = vbIpOf(g, k); if (!ip) return null; const c0 = ipCenter(ip);
+    const best = freeEnds().map(x => ({ x, c: ipCenter(x) })).filter(q => Math.abs(q.c[0] - c0[0]) < (+g.w || 200) && q.c[1] > (+g.y || 0) + (+g.h || 0) * 0.3)
+      .sort((p, q) => Math.hypot(p.c[0] - c0[0], p.c[1] - c0[1]) - Math.hypot(q.c[0] - c0[0], q.c[1] - c0[1]))[0];
+    if (best) { ends.add(best.x.id); const p = pipesOn(best.x.id, ws)[0], i = p.from === best.x.id ? 0 : p.points.length - 1, j = i ? i - 1 : 1;
+      return { id: Math.abs(p.points[i][0] - p.points[j][0]) < 1 ? best.x.id : null, c: best.c.map(Math.round) }; }      // a level end: the line starts beside it, open
+    return { id: null, c: [Math.round(c0[0]), Math.round(c0[1] + 40)] }; };
+  const lines = [];
+  for (const g of vessels) {
+    const bot = (+g.y || 0) + (+g.h || 0);
+    const o = runEnd(g, 'outlet') || open([(+g.x || 0) + (+g.w || 200) * 0.4, bot + 20]);
+    let r = runEnd(g, 'tangential') || open([(+g.x || 0) + (+g.w || 200) * 0.8, bot + 20]);
+    if (Math.abs(r.c[0] - o.c[0]) < 40) r = open([o.c[0] + 60, Math.max(r.c[1], bot + 20)]);      // never on top of each other
+    lines.push({ g, out: o, ret: r });
+  }
+  const top = Math.max(...lines.flatMap(l => [l.out.c[1], l.ret.c[1]]), ...vessels.map(g => (+g.y || 0) + (+g.h || 0)));
+  const yR = Math.round(top + 70), yO = yR + PM_ROW;
+  const xs = lines.flatMap(l => [l.out.c[0], l.ret.c[0]]), outs0 = lines.map(l => l.out.c[0]).sort((p, q) => p - q), m0 = Math.floor((outs0.length - 1) / 2);
+  const dropAt = outs0.length > 1 ? Math.round((outs0[m0] + outs0[m0 + 1]) / 2) : Math.round(outs0[0] + 190), riserX = Math.round(Math.max(Math.max(...xs) + 120, dropAt + 170));
+  // the Return row: each vessel's line down onto it, the first one on an Elbow, the others on Tees, then on to the riser
+  const rets = [...lines].sort((p, q) => p.ret.c[0] - q.ret.c[0]);
+  let prev = null;
+  rets.forEach((l, i) => { const x = l.ret.c[0];
+    const [up, ...side] = i ? fit('tee', [x, yR], [U, L, R]) : fit('elbow', [x, yR], [U, R]);
+    run(l.ret, up); if (prev) pipe(prev, side[0]); prev = side[side.length - 1]; });
+  const [rL, rD] = fit('elbow', [riserX, yR], [L, D]); pipe(prev, rL);
+  // the Outlet row the same way, the ends on Elbows; its drop to the pump on a Tee between the middle vessels (his 2 and 3 vessel pictures),
+  // or on an Elbow past the one vessel's line (his One Vessel picture); down to the open end over the pump
+  const outs = [...lines].sort((p, q) => p.out.c[0] - q.out.c[0]), n = outs.length, mid = Math.floor((n - 1) / 2);
+  const dropX = dropAt;
+  const stops = [...outs.map(l => ({ x: l.out.c[0], l })), { x: dropX, drop: true }].sort((p, q) => p.x - q.x);
+  let oD = null; prev = null;
+  stops.forEach((st, i) => {
+    const first = !i, last = i === stops.length - 1, ways = [st.drop ? D : U, ...(first ? [] : [L]), ...(last ? [] : [R])];
+    const arms = fit(ways.length === 3 ? 'tee' : 'elbow', [st.x, yO], ways);
+    if (st.drop) oD = arms[0]; else run(st.l.out, arms[0]);
+    if (!first) pipe(prev, arms[1]); prev = arms[arms.length - 1];
+  });
+  const inEnd = open([dropX, yO + 80]); const pIn = run(oD, inEnd);
+  // the riser: the Fermenter outlet Tee on it (when picked), down to an Elbow, left to the open end the pump's Outlet hose goes to
+  let riserTop = rD;
+  if (plan.fermenter) {
+    const [fu, fd, fr] = fit('tee', [riserX, yO + 20], [U, D, R]); pipe(riserTop, fu); riserTop = fd;
+    run(fr, open([riserX + 70, yO + 20]));       // the valve's place: a gap between two open ends
+    const [eL, eD] = fit('elbow', [riserX + 200, yO + 20], [L, D]); run(open([riserX + 130, yO + 20]), eL); run(eD, open([riserX + 200, yO + 70]));
+  }
+  const [bU, bL] = fit('elbow', [riserX, yO + 150], [U, L]); pipe(riserTop, bU);
+  const outEnd = open([Math.max(dropX + 60, riserX - 160), yO + 150]); const pOut = run(bL, outEnd);
+  // the first pump under the drop, to its left, joined by hoses (his pictures); the others stay in the Manifold Area for now
+  const e = pumps[0]; if (!e) return;
+  const gm = elGeom(e); e.x = Math.round(dropX - 80 - (gm.w || 150)); e.y = Math.round(yO + 170);
+  if (e.type === MANUAL_PUMP_TYPE) { e.ipIn = 'right'; e.ipOut = 'top'; }      // its Inlet toward the drop, its Outlet up
+  const ips = devIps(e), inIp = ips.find(q => /:in$/.test(q.id)) || ips[0], outIp = ips.find(q => /:out$/.test(q.id)) || ips[1];
+  const hose = (fromId, a, toId, b) => {
+    const p = { id: newId(), kind: 'pipe', hose: true, workspace: ws, points: [a.map(Math.round), b.map(Math.round)], color: '#c9ced3', size: String(defHoseIn()), from: fromId, to: toId };
+    stampIpType(p); giveName(p, draft.graphics); draft.graphics.push(p); return p; };
+  if (inIp) hose(pIn.to, pIn.points[1], inIp.id, inIp.c);
+  if (outIp) hose(outIp.id, outIp.c, pOut.to, pOut.points[1]);
 }
 // a gas burner's Burner Lit Alarm (Rule 2.75): a Basic Skynet Alarm, hidden until the Brain makes it active, its sound looping until it
 // is acknowledged; returns it
@@ -9176,7 +9321,7 @@ async function newProbeTee(kind) {
   if (!D.visible) e.visibility = 'hidden';
   centerNew(e);       // so the Add box shows where it will go (Rule 18.26, as the Pump's)
   if (!(await newDeviceDialog(e, 'Temp', probeTitle(e)))) return;
-  useTabProfile(e); keepOnBuild(e); if (!e._keepXY) stackNew(e); delete e._keepXY;      // on the 🔨 Build Tab first (Rule 4.1)
+  useTabProfile(e); placeNew(e); if (!e._keepXY) stackNew(e); delete e._keepXY;      // on the Tab you are editing, else the 🔨 Build Tab (Rule 4.1)
   draft.elements.push(e); sel = { kind: 'el', id: e.name }; renderWs(); editItem('el', e.name);
 }
 // a new Temperature Probe for a Heating Element's ➕ Create new Temperature Probe… (2026-12-07): a Short Thermowell of the type picked,
@@ -9199,7 +9344,7 @@ async function newThermowell(length) {
   if (!D.visible) e.visibility = 'hidden';
   centerNew(e);       // so the Add box shows where it will go (Rule 18.26, as the Pump's)
   if (!(await newDeviceDialog(e, 'Temp', probeTitle(e)))) return;
-  useTabProfile(e); keepOnBuild(e); if (!e._keepXY) stackNew(e); delete e._keepXY;      // on the 🔨 Build Tab first (Rule 4.1)
+  useTabProfile(e); placeNew(e); if (!e._keepXY) stackNew(e); delete e._keepXY;      // on the Tab you are editing, else the 🔨 Build Tab (Rule 4.1)
   draft.elements.push(e); sel = { kind: 'el', id: e.name }; renderWs(); editItem('el', e.name);
 }
 
@@ -9404,7 +9549,7 @@ async function newIntegratedDevice(tname) {
 // A new Device or Widget goes in the center of the 🔨 Build Tab, in the part you see on the screen (OakBarn Brewery, 2026-11-13:
 // "X Y Positions of new items not needed as they are moved on a Build tab. A new Item on the Build Tab should go to Center")
 function centerNew(e) {
-  const b = curWs(); if (!b?.build) return;
+  const b = curWs(); if (!b?.build && !(b && editing)) return;      // the middle of the Build Tab, or of the Tab open in Edit layout
   const tw = +b.width || 1600, th = +b.height || 900, box = $('#wsScroll'), z = Z();
   const cx = box && box.clientWidth ? (box.scrollLeft + box.clientWidth / 2) / z : tw / 2;
   const cy = box && box.clientHeight ? (box.scrollTop + box.clientHeight / 2) / z : th / 2;
@@ -11070,7 +11215,7 @@ function addIpFit(fit, kind) {
 // picks the pump from the same list as Add Pump (and the Sump pump); its drawing, IPs, Cover and Overlay are a Pump Device's. No
 // Interface or Port: it is switched by hand, so it is a Confirmation Widget (.confirmation on). Made on the 🔨 Build Tab (Rule 4.1).
 async function addManualPump(pick) {
-  toBuild();
+  tabForNew();
   const k = pick || await pickModel('2. Pick the pump (a Manual Pump: you switch it by hand)', [...PUMP_MODELS.map(([t, k]) => [t, k, pumpPic(k)]), ['Sump pump', 'sump', SUMP[3].imageOff]]);
   if (!k) return;
   const D = TD(), sump = k === 'sump';
@@ -11234,6 +11379,15 @@ const TO_TPL = '\0toTemplates';       // "📁 Templates" in the Tab list of a v
 let wsTplOption = false;              // the Tab list being drawn offers it
 function nameTab(x) { return buildToOf(x) || x?.workspace; }      // the Tab whose ID ends its Suggested Name
 // put a new item on the Build Tab; the regular Tab it was given (the one picked in its Add box) is kept as buildTo
+// a Device or Widget added one by one while a regular Tab is open in Edit layout stays on that Tab, in the middle of what you see, and
+// the rest of the Tab stays as it is (OakBarn Brewery, 2026-12-08: "if you add a device the device is placed but the build tab remains
+// in built edit mode"); going to another Tab, or added on the 🔨 Build Tab, it starts on the Build Tab as before (Rule 4.1)
+function tabForNew() { const on = editing && curWs(); return on && !on.build ? on : toBuild(); }
+function placeNew(x) {
+  const on = editing && curWs();
+  if (on && !on.build && x?.workspace === on.name) return;
+  keepOnBuild(x);
+}
 function keepOnBuild(x) {
   const b = buildWs() || toBuild(); if (!b || !x) return;
   const to = x.workspace !== b.name && draft.workspaces.find(w => w.name === x.workspace && !w.build);
@@ -11261,7 +11415,7 @@ function toBuild() {
 }
 $('#buildTab').onclick = () => toBuild();
 $('#saveBuild').onclick = guard(saveBuild);
-const BUILD_HINT = '🔨 Build Tab: every new thing starts here (Add Device, Add Widget, Add equipment, fittings, pipes). The faint 🗺 Watermark is the Tab it goes to: its spot here is its spot there. 👁 Preview shows how it looks on Brew Day. Then press ✅ Finish Build ... to put it on its Tab or save it as a Template.';
+const BUILD_HINT = '🔨 Build Tab: every new thing starts here (Add Device, Add Widget, Add equipment, fittings, pipes); a Device or Widget added while another Tab is open in Edit layout goes on that Tab. The faint 🗺 Watermark is the Tab it goes to: its spot here is its spot there. 👁 Preview shows how it looks on Brew Day. Then press ✅ Finish Build ... to put it on its Tab or save it as a Template.';
 function setPreview(on) {
   if (on && !toBuild()) return;
   previewing = !!on && !!buildWs(); sel = null; drag = null;
@@ -11704,7 +11858,7 @@ const saveLayout = guard(async ({ leave = false } = {}) => {
   toast((r?.version ? `Layout saved. New Schema version: ${r.version}` : 'Layout saved') + note + kept, false, note || kept ? 9000 : 0);
   editing = false; await load();
   if (snap && !leave) { setEditing(true); const b = buildWs(); if (b) { wsName = b.name; $('#editHint').textContent = BUILD_HINT; renderTabs(); renderWs(); } else if (bTab) wsName = bTab; }
-  else { setEditing(false); waterAfterBuild(); }      // the Setup Interview's Water Tab, once its build is saved (Rule 16.15)
+  else { setEditing(false); waterAfterBuild(); brewAfterBuild(); }      // the Setup Interview's Water Tab, once its build is saved (Rule 16.15)
 });
 // the Update Version switch is remembered on this browser
 try { $('#updateVersion').checked = localStorage.getItem('bp.updateVersion') === '1'; } catch { }
@@ -19061,6 +19215,15 @@ async function setupInterview({ first = false } = {}) {
             h('p', { class: 'setupProceed' }, h('button', { type: 'button', title: 'Go back to the parts and add or move a fitting or part', onclick: () => go(back < 0 ? at - 1 : back) }, '↺ Redo'),
               ' ', h('button', { type: 'button', title: 'Go back to how this vessel is heated and answer its questions again', onclick: () => go(again < 0 ? at - 1 : again) }, '⟲ Start over'),
               ' ', h('b', {}, SETUP_WELCOME.proceed), ' ', h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶')));
+        } else if (q.kind === 'procticks') {
+          // the premade Brew Processes (Rule 2.75, 2026-12-08): Tick Boxes, more than one; Whirlpool and Chill or Chill, never both (they do
+          // the same job); none ticked is an answer too
+          const v = a[q.id] = brewStepsClean(a[q.id]) ?? q.start(ctx, a), ch = choicesOf(q, ctx, a);
+          const tick = (k, on) => { const cur = new Set(a[q.id]); if (on) { cur.add(k); if (CHILL_PAIR.includes(k)) for (const o of CHILL_PAIR) if (o !== k) cur.delete(o); } else cur.delete(k);
+            a[q.id] = brewStepsClean([...cur]); persist(); draw(); };
+          body.append(h('div', { class: 'setupTicks setupProcTicks' }, ...ch.map(([k, t]) => h('label', { class: 'setupTick' }, h('span', {}, t),
+              h('input', { type: 'checkbox', value: k, ...(v.includes(k) ? { checked: true } : {}), onchange: e => tick(k, e.target.checked) })))),
+            h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶')));
         } else if (q.kind === 'multi') {
           // Tick Boxes that may tick more than one (2026-11-27: "If you do in Tick Box format they can pick more than 1 and ask where on
           // vessel"): each ticked one gets a Drop Down of where it is on the vessel (13 places: a Drop Down, Rule 2.6). None ticked is
@@ -19194,6 +19357,28 @@ async function setupInterview({ first = false } = {}) {
                 // its probe first (Rule 2.75, 2026-12-07): ⛔ until the probe it runs on is saved
                 ? h('button', { type: 'button', class: 'setupDevWait', disabled: true, title: `Set the ${p.words} first: this ${x.words} runs on its temperature.` }, '⛔ Set')
                 : h('button', { type: 'button', class: v[x.id] ? '' : 'primary', title: 'Opens the same Add Device pop-up as a build; Save brings it back to this list', onclick: () => set(x).catch(err => toast(err.message, true)) }, v[x.id] ? '✎ Change' : '⚙ Set'))(probeFirst(list, x))))))));
+          // the jobs of the premade Brew Processes ticked on the Brew Process page (Rule 2.75, OakBarn Brewery, 2026-12-08: "a way to assign the
+          // Interface Port to the place in the pre made process during the interview (on the same page as assigning the Interface Port now")
+          // a Drop Down of the Devices on this list that can do it, Skynet's pick to start (brewJobsAuto); kept on brewDefaults.brewJobs
+          const steps = brewStepsClean(a.brewProcs) ?? [];
+          if (steps.length) {
+            const box = h('div', { class: 'setupJobs' }); body.append(box);
+            (ivBrewProcess ? Promise.resolve(ivBrewProcess) : api('GET', '/ui/brewprocess').then(b => (ivBrewProcess = b))).then(bp => {
+              const used = [...new Set(steps.flatMap(k => bp.templates.find(t => t.step === k && t.name === brewTemplateOf(a, k, bp.templates))?.fields || []))].filter(j => BREW_JOB_KIND[j]);
+              if (!used.length || !box.isConnected) return;
+              const jobs = a.brewJobs = { ...brewJobsAuto(a, list), ...brewJobsClean(a.brewJobs ?? S.config.brewDefaults?.brewJobs, list) };
+              const keepJobs = () => { saving = saving.then(async () => { const bd = { ...(S.config.brewDefaults || {}), brewJobs: a.brewJobs };
+                await api('PUT', '/ui/settings', { brewDefaults: bd }); S.config.brewDefaults = bd; ctx.defaults = bd; }).catch(err => toast('Setup Interview: the job was not saved: ' + err.message, true)); };
+              const nameOf = x => `${ownerLabel(a, x.t) || x.owner} ${x.words}${v[x.id]?.name ? ` (${v[x.id].name})` : ' (not Set yet)'}`;
+              box.replaceChildren(h('h4', {}, 'Brew Process jobs'),
+                h('p', { class: 'muted' }, 'The Device that does each job in the Brew Processes you ticked. Skynet picked them from what each vessel is used for; change any of them here.'),
+                h('table', { class: 'setupDevList setupJobList' }, h('tbody', {}, ...used.map(j => h('tr', {}, h('td', {}, bp.fields[j]?.title || j),
+                  h('td', {}, h('select', { 'data-job': j, title: 'The Device for this job. None: the Process asks you to do it by hand.', onchange: e => { a.brewJobs = { ...a.brewJobs, [j]: e.target.value }; keepJobs(); } },
+                    h('option', { value: '' }, '(none: Skynet asks you to do it by hand)'),
+                    ...list.filter(x => brewJobFits(j, x)).map(x => h('option', { value: x.id, ...(jobs[j] === x.id ? { selected: true } : {}) }, nameOf(x))))))))));
+              keepJobs();
+            }).catch(err => box.replaceChildren(h('p', { class: 'bad' }, 'Brew Process jobs: ' + err.message)));
+          }
           if (devFirst) { const row = body.querySelector(`tr[data-dev="${CSS.escape(devFirst)}"]`); devFirst = null; if (row) requestAnimationFrame(() => row.scrollIntoView({ block: 'center' })); }
         } else if (q.kind === 'size') {
           // the size of the vessel: a box for each, its unit beside it, and the Volume Skynet works out from Diameter and Height
@@ -19269,6 +19454,8 @@ async function setupInterview({ first = false } = {}) {
         }
       }
       if (!done && q.more) { const m = q.more(ctx); if (m) body.append(h('p', { class: 'muted' }, m)); }
+      // a picture made from the answers (Skynet's Pre-Made Manifold, Rule 2.75): under the Tick Boxes, the width of the page
+      if (!done && q.svg) { const sv = q.svg(a, ctx); if (sv) { const pic = h('div', { class: 'setupSvgPic' }); pic.innerHTML = sv; body.append(pic); } }
       // every question ends with Click to proceed: Next ▶ (OakBarn Brewery, 2026-11-28: "add to bottom of interview dialogs as a default");
       // a must one that is not answered yet has the ⛔ there too; "I will decide which do not get them": a question with proceed: false has none
       if (!done && q.kind !== 'branch' && q.proceed !== false && !body.querySelector('.setupProceed b')) body.append(h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ',
@@ -21754,6 +21941,7 @@ function tapWaterSection(admin) {
 // Water to each vessel, each vessel to the others; rows already there are kept), a Fill Process and button for each vessel with its
 // Override (Rule 16.11), and with SPG the SPG Tab: each path's gblV_SPG_ gGlobal (Rule 1.19: only to view it or set it by hand) and
 // the SPG Calibrate button. Nothing already there is added again, and no Process is ever written over (they are shared by every Schema).
+let ivBrewProcess = null;      // ☰ Menu > Brew Process's steps, jobs and Templates, read once for the Setup Interview
 let waterAfterSave = null;      // the Setup Interview's pick, made once its build is saved
 const WATER_TAB_TIP = 'Water Tab: a Fill button for each vessel (it asks how much, then fills by its SPG) with its Override. SPG Tab: each fill rate (seconds per gallon) as a gGlobal you can view or set by hand, and the SPG Calibrate button. Only what is not there yet is added.';
 async function makeWaterTabs(pick) {
@@ -21800,6 +21988,22 @@ async function makeWaterTabs(pick) {
   if (plan.elements.length || plan.graphics.length || tabs.length) { await api('PUT', '/ui/layout', { workspaces: work.workspaces, elements: work.elements, graphics: work.graphics }); await load(); renderTabs(); }
   const placed = plan.elements.filter(e => e.type === 'gGlobal' && e.workspace).length, fills = plan.elements.filter(e => e.type === 'processWidget').length;
   return `${tabs.length ? `Made the ${tabs.join(' and ')} Tab${tabs.length > 1 ? 's' : ''}. ` : ''}${fills ? `${fills} button${fills === 1 ? '' : 's'} added` : 'No new buttons'}${placed ? `, ${placed} SPG gGlobal${placed === 1 ? '' : 's'} on the SPG Tab` : ''}${wrote.length ? `. New Processes: ${wrote.join(', ')}` : ''}. The Transfer Profile has ${rows.length} rows: pick each row's valves and pumps on ☰ Menu > Default settings > Transfer Profile.`;
+}
+let brewAfterSave = null;      // the Setup Interview's premade Brew Processes, built once its build is saved
+// the setup interview's build was saved: its premade Brew Processes now (once), as ☰ Menu > Brew Process builds them (Rule 2.75, OakBarn
+// Brewery, 2026-12-08: "with something to update the premade process"): the ticked steps on their Skynet Templates (the 1 or 2 vessel one
+// where there is one), the others skipped, each job on the Device picked on the Port page (one the build did not make is left to ask by hand)
+async function brewAfterBuild() {
+  if (!brewAfterSave || editing) return;
+  const p = brewAfterSave; brewAfterSave = null;
+  try {
+    const bp = await api('GET', '/ui/brewprocess'), names = new Set((S.config.elements || []).map(e => e.name));
+    const templates = Object.fromEntries(bp.steps.map(st => [st.key, p.steps.includes(st.key) ? brewTemplateOf(p.a, st.key, bp.templates) : '']));
+    const fields = Object.fromEntries(Object.keys(BREW_JOB_KIND).map(j => [j, names.has(p.fields[j]) ? p.fields[j] : '']));
+    await api('PUT', '/ui/brewprocess', { templates, fields });
+    const r = await api('POST', '/ui/brewprocess/build'); BP = null; await load(); renderTabs(); renderWs();
+    toast(`Brew Process built: ${r.built.join(', ')}. ☰ Menu > Brew Process shows each one and its Devices.`, false, 12000);
+  } catch (e) { toast('The Brew Process was not built: ' + e.message + ' Build it on ☰ Menu > Brew Process.', true, 12000); }
 }
 // the setup interview's build was saved: its Water Tab now (once)
 function waterAfterBuild() {
