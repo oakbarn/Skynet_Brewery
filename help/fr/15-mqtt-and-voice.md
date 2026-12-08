@@ -5,7 +5,13 @@
 ## L'activer {#turn-it-on}
 
 1. Installez Mosquitto sur le Pi (les étapes sont dans `docs/MQTT_AND_VOICE.md` dans le dossier du panel).
-2. Dans **Settings > MQTT and voice**, cochez **Turn on MQTT**, tapez le **Broker address** (`localhost` quand Mosquitto tourne sur le Pi), et le nom d'utilisateur et le mot de passe si vous en avez mis un.
+2. Dans **Settings > MQTT and voice**, cochez **Turn on MQTT**, puis cochez **How is the MQTT Broker connected** (comment le broker MQTT est relié) :
+   - **Home network** (réseau de la maison) : le broker est sur votre propre réseau. Connexion simple, port 1883. Cochez ensuite où il tourne :
+     - **On a Pi or other computer (Home Assistant)** (sur un Pi ou un autre ordinateur) : tapez l'adresse de cet ordinateur comme **Broker address** (par exemple `192.168.1.108`), avec l'utilisateur Mosquitto créé là.
+     - **On this computer (the Brain)** (sur cet ordinateur, le Brain) : le **Broker address** est rempli avec `localhost`. Mosquitto doit être installé vous-même sur le Brain : le Setup Skynet ne l'installe pas.
+   - **Cloud (over the internet)** (cloud, par Internet) : le broker est un service MQTT dans le cloud. Le **Broker address** est le nom que le service vous a donné (par exemple `abc123.hivemq.cloud`), pas un numéro 192.168. Toujours chiffré (TLS), port 8883 sauf si le service en donne un autre.
+
+   Seules les cases de ce choix s'affichent. Tapez le nom d'utilisateur et le mot de passe si le broker en a un.
 3. Laissez **Announce to Home Assistant** coché si vous voulez la commande vocale.
 4. Touchez **Save MQTT and voice**. La ligne d'état indique s'il est connecté.
 

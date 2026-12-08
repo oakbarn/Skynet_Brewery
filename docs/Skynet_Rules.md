@@ -4089,6 +4089,14 @@ Widget with a value has an **API_Name** String, called **Voice Command**, on the
   and voice ticks per item any more; Settings > MQTT and voice lists the shared items with their .API. Silencing a shared alarm and
   stopping Processes are always allowed; starting a Process only when ticked there. A gGlobal is never shared (Rule 1.33). Both
   programs: the Panel (lib/mqtt.js, lib/itemapi.js); the BruControl Import has no MQTT.
+- **How is the MQTT Broker connected** (OakBarn Brewery, 2026-12-08: "only offer what is possible so we do not confuse user. So a
+  TickBox of How is the MQTT Broker connected"; "the appropriate boxes and Check marks for Cloud or Home"): Settings > MQTT and voice
+  asks it with two Tick Boxes, one at a time: **Home network** (plain connection, port 1883, address = Home Assistant's; localhost
+  only when the user installed Mosquitto on the Brain, the Setup does not) or **Cloud (over the internet)** (always encrypted TLS, port 8883, address = the name the service gave). The boxes
+  show only after a tick, with the hints for that choice. Home network then asks where (2026-12-08: "under at Home more Tick Boxes
+  for Brain On this computer then Local host gets filled in, if On a Brain On a Pi"): **On this computer (the Brain)** = Broker
+  address localhost, filled in and locked (config.mqtt.homeAt brain), or **On a Pi or other computer (Home Assistant)** = type it. There is no separate Encrypted (TLS) switch: the tick sets it
+  (config.mqtt.where). A save from before it reads as Home unless TLS was on with an internet address.
 - **Every Voice Command is Unique** (OakBarn Brewery, 2026-11-18: "That could be an issue with any voice command so in the next PR
   add Voice Command must be Unique"): an API_Name is Unique across **every Device and Widget**, a Hose Bib (Rule 18.49) too, in the
   Panel and on the Brain. What a Voice Command says is the API_Name, else the Label, else the Name; a Label that more than one shared
@@ -8369,6 +8377,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-08: Rule 6.14 How is the MQTT Broker connected (OakBarn Brewery: "only offer what is possible so we do not confuse user"; "the appropriate boxes and Check marks for Cloud or Home"): Settings > MQTT and voice has Home network / Cloud Tick Boxes in place of the Encrypted (TLS) switch; Home = plain, port 1883, then On this computer (the Brain, localhost filled in) or On a Pi or other computer; Cloud = TLS, port 8883; Broker address hints for each. Help 15 (and French). Checked against both programs: the BruControl Import has no MQTT.
 - 2026-12-07: Rule 2.75 (OakBarn Brewery, his Fermentor 1 of 3 picture: "Graphic becomes the Fermentor Graphic when placed on the Ferment Tab"; "Make graphic proportional to each other based on Gallons"): 🔨 Save and Build all puts each fermentor's ticked picture on its Fermentor Tab (a Fermenter vessel, .fermPic, .capacity its Volume) at the left of its row, its Devices beside it; heights by the cube root of their Volume, the biggest 240 px. Help 248.
 - 2026-12-07: Rule 2.81 Default settings' Temperature Defaults: Temperature + Probe Type are one Probe Type list too (the same as the vessel box).
 - 2026-12-07: Rule 2.75 (OakBarn Brewery, his Fermentor 1 picture: "For No Skynet control DDLB limited to External, Analog Gauge"): a fermentor's Temperature list under Skynet Control = the probe types Skynet reads (starts on the Default Temperature Probe); without it only External Controlled and Analog Gauge.

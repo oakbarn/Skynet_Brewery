@@ -1,4 +1,9 @@
 {
+ "Mosquitto runs on this computer, the Brain. The Broker address is localhost.": "Mosquitto tourne sur cet ordinateur, le Brain. Le Broker address est localhost.",
+ "Mosquitto runs on another computer, such as Home Assistant on a Raspberry Pi. Type its address.": "Mosquitto tourne sur un autre ordinateur, comme Home Assistant sur un Raspberry Pi. Tapez son adresse.",
+ "⛔ Filled in: the broker is on this computer": "⛔ Rempli : le broker est sur cet ordinateur",
+ "The broker is on your own network: usually Mosquitto in Home Assistant. Plain connection, port 1883.": "Le broker est sur votre propre réseau : en général Mosquitto dans Home Assistant. Connexion simple, port 1883.",
+ "The broker is a cloud MQTT service on the internet. Always encrypted (TLS), port 8883.": "Le broker est un service MQTT dans le cloud, sur Internet. Toujours chiffré (TLS), port 8883.",
  "Temperature readouts and Heater controls are in the Top Layer: always on top of everything else on the Tab. This number counts only among them: 1 is on top, 2 is under it, and so on.": "Les affichages de Temperature et les commandes de Heater sont dans le Top Layer : toujours au-dessus de tout le reste du Tab. Ce numéro compte seulement parmi eux : 1 est au-dessus, 2 en dessous, et ainsi de suite.",
  "Join this one": "Joindre celui-ci",
  "Join nothing: pick again": "Ne rien joindre : choisir à nouveau",

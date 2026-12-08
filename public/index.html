@@ -632,9 +632,22 @@
     <div class="form admin-only">
       <p class="muted">Shares every Device and Widget whose .API is on with an MQTT broker (for example Mosquitto on the Raspberry Pi), so ESP32 boards, Node-RED or Home Assistant can read and change them. Through Home Assistant you can also ask Alexa, Google Home or Siri. Setup steps: <code>docs/MQTT_AND_VOICE.md</code>.</p>
       <div id="mqttStatus" class="mqtt-status"></div>
-      <div class="checks"><label><input type="checkbox" class="swc" id="mqEnabled"> Turn on MQTT</label><label><input type="checkbox" class="swc" id="mqTls"> Encrypted (TLS)</label></div>
-      <div class="form row">
-        <label>Broker address<input id="mqHost" placeholder="localhost"></label>
+      <div class="checks"><label><input type="checkbox" class="swc" id="mqEnabled"> Turn on MQTT</label></div>
+      <div class="mqWhereRow"><b>How is the MQTT Broker connected</b>
+        <div class="checks" id="mqWhere">
+          <label title="The broker is on your own network: usually Mosquitto in Home Assistant. Plain connection, port 1883."><input type="checkbox" value="home"> Home network</label>
+          <label title="The broker is a cloud MQTT service on the internet. Always encrypted (TLS), port 8883."><input type="checkbox" value="cloud"> Cloud (over the internet)</label>
+        </div>
+      </div>
+      <div class="mqWhereRow hidden" id="mqHomeRow"><b>Where is the broker on your Home network</b>
+        <div class="checks" id="mqHomeAt">
+          <label title="Mosquitto runs on this computer, the Brain. The Broker address is localhost."><input type="checkbox" value="brain"> On this computer (the Brain)</label>
+          <label title="Mosquitto runs on another computer, such as Home Assistant on a Raspberry Pi. Type its address."><input type="checkbox" value="other"> On a Pi or other computer (Home Assistant)</label>
+        </div>
+      </div>
+      <p class="muted" id="mqWhereNote"></p>
+      <div class="form row" id="mqFields">
+        <label>Broker address<input id="mqHost" placeholder="your Home Assistant address, such as 192.168.1.x"></label>
         <label>Port<input id="mqPort" type="number" placeholder="1883" style="width:7em"></label>
         <label>User name<input id="mqUser" autocomplete="off"></label>
         <label>Password<input id="mqPass" type="password" autocomplete="new-password"></label>

@@ -1077,6 +1077,8 @@ async function route(req, res) {
     const body = await jsonBody(req), old = store.config.mqtt ?? {};
     const c = {
       enabled: !!body.enabled, host: String(body.host ?? '').trim(), port: Number(body.port) || (body.tls ? 8883 : 1883), tls: !!body.tls,
+      // How is the MQTT Broker connected (Rule 6.14): Home network = plain, Cloud = always TLS
+      ...(body.where === 'home' || body.where === 'cloud' ? { where: body.where, ...(body.where === 'home' && (body.homeAt === 'brain' || body.homeAt === 'other') ? { homeAt: body.homeAt, ...(body.homeAt === 'brain' ? { host: 'localhost' } : {}) } : {}), tls: body.where === 'cloud', port: Number(body.port) || (body.where === 'cloud' ? 8883 : 1883) } : {}),
       username: String(body.username ?? '').trim(), password: body.password === undefined ? (old.password ?? '') : String(body.password),
       baseTopic: String(body.baseTopic ?? 'brewpanel').trim() || 'brewpanel',
       homeAssistant: { enabled: body.homeAssistant?.enabled !== false, prefix: String(body.homeAssistant?.prefix ?? 'homeassistant').trim() || 'homeassistant' },

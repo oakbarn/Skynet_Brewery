@@ -5,7 +5,13 @@
 ## Turn it on
 
 1. Install Mosquitto on the Pi (steps in `docs/MQTT_AND_VOICE.md` in the panel folder).
-2. In **Settings > MQTT and voice**, tick **Turn on MQTT**, type the **Broker address** (`localhost` when Mosquitto runs on the Pi), and the user name and password if you set one.
+2. In **Settings > MQTT and voice**, tick **Turn on MQTT**, then tick **How is the MQTT Broker connected**:
+   - **Home network**: the broker is on your own network. Plain connection, port 1883. Then tick where it runs:
+     - **On a Pi or other computer (Home Assistant)**: type that computer's address as the **Broker address** (such as `192.168.1.108`), with the Mosquitto user you made there.
+     - **On this computer (the Brain)**: the **Broker address** is filled in as `localhost`. Mosquitto must be installed on the Brain yourself: the Skynet Setup does not install it.
+   - **Cloud (over the internet)**: the broker is a cloud MQTT service. The **Broker address** is the name the service gave you (such as `abc123.hivemq.cloud`), not a 192.168 number. Always encrypted (TLS), port 8883 unless the service gives another.
+
+   Only the boxes for that choice show. Type the user name and password if the broker has one.
 3. Leave **Announce to Home Assistant** ticked if you want voice control.
 4. Tap **Save MQTT and voice**. The status line shows whether it is connected.
 
