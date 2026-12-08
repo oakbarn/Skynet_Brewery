@@ -11,8 +11,18 @@ const help = fs.readFileSync(new URL('../help/55-build-tab.md', import.meta.url)
 
 assert.doesNotMatch(app, /if \(e\.workspace && e\.workspace !== wsName\) \{ wsName = e\.workspace; renderTabs\(\); \}/, 'no new Device goes straight on its Tab any more');
 const add = app.slice(app.indexOf('async function addThing('), app.indexOf('function elemVesselBuild('));
-assert.match(add, /useTabProfile\(e\);[^\n]*\n\s*keepOnBuild\(e\);/, 'addThing keeps it on the Build Tab, after taking its Tab\'s look');
-assert.equal((app.match(/useTabProfile\(e\); keepOnBuild\(e\);/g) || []).length, 4, 'Thermowell, Probe Tee, a Create new Temperature Probe and the Setup Interview Save and Build all\'s Manifold Section pumps');
+assert.match(add, /useTabProfile\(e\);[^\n]*\n\s*placeNew\(e\);/, 'addThing keeps it on the Build Tab (or the Tab open in Edit layout), after taking its Tab\'s look');
+assert.equal((app.match(/useTabProfile\(e\); keepOnBuild\(e\);/g) || []).length, 2, 'a Create new Temperature Probe and the Setup Interview Save and Build all\'s Manifold Section pumps');
+assert.equal((app.match(/useTabProfile\(e\); placeNew\(e\);/g) || []).length, 2, 'Thermowell and Probe Tee');
+// 2026-12-08 (OakBarn Brewery: "Critical Fail I placed a Pump Device and now all the rest of the Build is no longer available for edit"):
+// added one by one while a regular Tab is open in Edit layout, it stays on that Tab (Rule 4.1 exception)
+assert.match(app, /function tabForNew\(\) \{ const on = editing && curWs\(\); return on && !on\.build \? on : toBuild\(\); \}/);
+assert.match(app, /function placeNew\(x\) \{\n\s*const on = editing && curWs\(\);\n\s*if \(on && !on\.build && x\?\.workspace === on\.name\) return;\n\s*keepOnBuild\(x\);/);
+assert.match(add, /^async function addThing\([^\n]*\n\s*tabForNew\(\);/, 'Add Device, Pumps, Add Widget');
+assert.match(app, /async function addManualPump\(pick\) \{\n\s*tabForNew\(\);/, 'a Manual Pump too');
+assert.match(app, /const b = curWs\(\); if \(!b\?\.build && !\(b && editing\)\) return;/, 'in the middle of what you see');
+assert.match(rules, /Exception: a Device or Widget added one by one while a regular Tab is open in Edit layout goes\non that Tab/);
+assert.match(help, /goes on that Tab, in the middle of what you see/);
 // the Setup Interview's Save and Build all: its Devices too, but a fermentor's go straight on the Fermentor Tab (Rule 4.1 exception, 2026-12-06: "This is Hot side only")
 assert.match(app, /useTabProfile\(e\); hotOnly\(e, x\.t\);/); assert.match(app, /const hotOnly = \(e, t\) => \{ if \(t\[0\] !== 'f' \|\| [^}]*\) keepOnBuild\(e\); \};/);
 assert.match(app, /const parts = breakMf\(g\) \|\| \[\];\n\s*for \(const x of parts\) keepOnBuild\(x\);/, 'a Valve Tee: its Long Tees, valves and IPs too (Rule 5.35)');
@@ -52,7 +62,7 @@ assert.match(help, /### The Watermark/, 'Help 55 Watermark');
   assert.match(src, /function toBuild\(\) \{\n  if \(!editing\) return;\n  let b = buildWs\(\);/, 'the open Build Tab is used, a new one only when there is none');
   for (const f of ['addTcFit', 'addThing', 'addIpFit', 'addEquipment', 'addText']) {
     const i = src.indexOf(`function ${f}(`); assert.ok(i > 0, f);
-    assert.ok(/toBuild\(\)|keepOnBuild\(/.test(src.slice(i, i + 2500)), `${f} puts the new item on the open Build Tab`);
+    assert.ok(/toBuild\(\)|keepOnBuild\(|tabForNew\(\)/.test(src.slice(i, i + 2500)), `${f} puts the new item on the open Build Tab`);
   }
   assert.match(src, /window\.addEventListener\('beforeunload', e => \{ if \(dirty \|\| \(editing && JSON\.stringify\(draft\) !== JSON\.stringify\(S\.config\)\)\)/, 'closing the page with an unsaved Build warns');
 }
