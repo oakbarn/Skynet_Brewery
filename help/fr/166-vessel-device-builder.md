@@ -7,7 +7,7 @@ seules.
 ## Où le trouver {#where-to-find-it}
 
 En **Edit layout**, ouvrez **Vessel** sur la barre Edit layout et choisissez **🔨 Build a Vessel (a plain stainless pot, then its parts)**.
-Il est aussi sous **Add Widget > Vessels**.
+Il est aussi sous **Add Widget > Vessels**, et dans le **☰ Menu** sous **🔨 Add Vessel** (il active Edit layout).
 
 ## 1. Les questions {#1-the-questions}
 
@@ -96,5 +96,23 @@ montrent une section pour chaque résistance et pour le Thermowell / Probe (aide
 
 Appuyez sur **✔ Done** pour fermer le panneau. Puis appuyez sur **✅ Finish Build ... > Move to Tab** pour mettre la cuve sur son Tab.
 
-**Une fois sur un Tab et le layout enregistré, ses ouvertures et ses pièces intégrées sont verrouillées pour toujours.** Son Name, ses Labels, son Volume,
-son Tab et sa position peuvent encore changer.
+**Une fois sur un Tab et le layout enregistré, ses ouvertures et ses pièces intégrées ne peuvent pas changer une par une.** Son Name, ses Labels,
+son Volume, son Tab et sa position peuvent encore changer, et toute la cuve peut être construite à nouveau avec ses questions de l'interview (ci-dessous).
+
+## 3. La changer avec les questions de l'interview {#3-change-it-with-the-interview-questions}
+
+En Edit layout, double-cliquez sur la cuve et appuyez sur **📋 Interview questions** dans la ligne de titre de ses Properties. Les mêmes questions
+s'ouvrent, remplies avec les réponses de la cuve : changez-en, ajoutez un Outlet, un Tangential Inlet, un Sparge Return, un Steam Slayer, une
+Temperature Probe ... Son Port et son Interface ne sont jamais demandés. Une cuve faite avant les questions (comme celles du 3 Vessel sample) part
+de ce que Skynet lit sur elle : vérifiez sa **Height** et son **Diameter** (ils commencent égaux, pour son volume).
+
+**🔨 Rebuild** retire la cuve de son Tab et la construit à nouveau sur le **🔨 Build Tab**, au même endroit et avec le même Name, pour que
+ses Processes la trouvent toujours :
+
+- Chaque tuyau ou tuyau souple joint à elle **se détache** là où il est (un bout ouvert) : joignez-les à nouveau après.
+- Les pièces construites sur ses ouvertures (vanne, coude, Sparge Return, Steam Slayer) sont construites à nouveau d'après les réponses.
+- Sa Temperature Probe, ses Heating Elements, ses Level or Float switches, la sonde du Sparge Return et ses vannes motorisées reviennent avec
+  leur propre Name, Label, Interface, Port et réglages. Celui qui n'a pas de place dans les nouvelles réponses est nommé dans le message.
+- **↩ Put back** (Ctrl+Z) remet la cuve comme elle était.
+
+Puis **✅ Finish Build ... > Move to Tab** la remet sur son Tab.

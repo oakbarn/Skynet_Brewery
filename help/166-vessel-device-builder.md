@@ -7,7 +7,7 @@ their own.
 ## Where to find it
 
 In **Edit layout**, open **Vessel** on the Edit layout bar and pick **🔨 Build a Vessel (a plain stainless pot, then its parts)**.
-It is also under **Add Widget > Vessels**.
+It is also under **Add Widget > Vessels**, and on the **☰ Menu** as **🔨 Add Vessel** (it turns Edit layout on).
 
 ## 1. The questions
 
@@ -93,5 +93,23 @@ show a section for each Heating Element and the Thermowell / Probe (Help: Vessel
 
 Press **✔ Done** to close the panel. Then press **✅ Finish Build ... > Move to Tab** to put the vessel on its Tab.
 
-**Once it is on a Tab and the layout is saved, its openings and built in parts are locked for good.** Its Name, Labels, Volume,
-Tab and place can still change.
+**Once it is on a Tab and the layout is saved, its openings and built in parts can't be changed one by one.** Its Name, Labels,
+Volume, Tab and place can still change, and the whole vessel can be built again with its interview questions (below).
+
+## 3. Change it with the interview questions
+
+In Edit layout, double-click the vessel and press **📋 Interview questions** in its Properties title line. The same questions open,
+filled with the vessel's own answers: change any of them, add an Outlet, a Tangential Inlet, a Sparge Return, a Steam Slayer, a
+Temperature Probe ... Its Port and Interface are never asked. A vessel made before the questions (like the 3 Vessel sample's) starts
+from what Skynet reads off it: check its **Height** and **Diameter** (they start the same, for its volume).
+
+**🔨 Rebuild** takes the vessel off its Tab and builds it again on the **🔨 Build Tab**, at the same spot and with the same Name, so
+its Processes still find it:
+
+- Every pipe or hose joined to it **lets go** where it is (an open end): join them again after.
+- The pieces built on its openings (valve, elbow, Sparge Return, Steam Slayer) are built again from the answers.
+- Its Temperature Probe, Heating Elements, Level or Float switches, Sparge Return probe and Motorized valves go back with their own
+  Name, Label, Interface, Port and settings. One that has no place in the new answers is named in the message.
+- **↩ Put back** (Ctrl+Z) brings the vessel back as it was.
+
+Then **✅ Finish Build ... > Move to Tab** puts it back on its Tab.

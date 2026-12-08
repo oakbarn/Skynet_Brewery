@@ -3273,8 +3273,9 @@ Template"; thread "Build the Vessel Widget class", Help 133).
     (the coil's look follows the Template's IPs), and the coil's ends **are** those two IPs, locked together: flow in one comes out
     the other.
   - **Once it is built and saved** (on a Tab, not the 🔨 Build Tab, and the layout saved), **its IPs (Place), parts and HERMS coil
-    can't be changed and it can't be un-bundled: there is no way back** (Fritz: "No Way to Back Out Once Built and Saved"). Its
-    Name, Labels, Gallons, Tab and place can still change.
+    can't be changed one by one and it can't be un-bundled** (Fritz: "No Way to Back Out Once Built and Saved"). Its
+    Name, Labels, Gallons, Tab and place can still change. The whole vessel can be built again with its **📋 Interview questions**
+    (Rule 19.13 item 12, 2026-12-07): its Devices keep their Interface and Port.
   - **A heater integrated into a Vessel Device becomes an inseparable part of that Device** (OakBarn Brewery, 2026-11-09). It has its
     own Properties that are first inherited from its Template, but once on a Vessel Device those Properties are unique to the Vessel
     Device and never have any connection with any other Instance of that heater, EXCEPT: **Last One Rules!** See Rule 6.28. You can
@@ -8294,12 +8295,27 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    have IP like the Small Circles"): a Level or Float switch and a Volume Sensor each have a Skynet picture (face on, and from the
    side on a side IP; pictures 256 to 259); the Volume Sensor closes its opening. The two IPs a Sight Glass stands on show joined
    (the green circle).
+12. **📋 Interview questions** (OakBarn Brewery, 2026-12-07: "On the vessel Widget Properties I would like to be able to change the
+   vessel with the interview questions about the vessel with all its attributes ... changeable and able to add things like Outlets
+   and sparge arms just like the Setup Interview, but not change the Port or Interface of any item"; "I would say release all pipe
+   joins"; "But an Add Vessel on the Menu for a new one"): every vessel's Properties title line has **📋 Interview questions**: the
+   questions of item 1, filled with the vessel's own answers. A vessel made before them (a Vessel Widget, like the 3 Vessel sample's)
+   starts from what Skynet reads off it (Label, Type, Units, a Height the same as its Diameter for its volume, its placed Outlet,
+   Tangential and Sparge IPs, its Temperature Probe and Heating Elements) and becomes a Stainless Pot vessel (he picked "Convert it on
+   first open"). **🔨 Rebuild** takes it off its Tab and builds it again on the 🔨 Build Tab, at the same spot and with the same Name:
+   every pipe or hose joined to it lets go where it is (an open end); the pieces built on its openings (valve, elbow, Sparge Return,
+   Steam Slayer) are built again from the answers; its Temperature Probe, Heating Elements and Level or Float switches, and its
+   Sparge Return probe and Motorized valves, go back with their own Name, Label, Interface, Port and settings. Port and Interface
+   are never asked. A Device with no place in the new answers is named in the toast; ↩ Put back (Ctrl+Z) undoes it all. ✅ Finish
+   Build ... > Move to Tab puts it back on its Tab. **☰ Menu > 🔨 Add Vessel** opens the same questions for a new vessel (🔨 Build a
+   Vessel).
 
 ## Change log
 - 2026-12-07: Rule 2.75 (OakBarn Brewery, his Fermentor 1 of 3 picture: "Graphic becomes the Fermentor Graphic when placed on the Ferment Tab"; "Make graphic proportional to each other based on Gallons"): 🔨 Save and Build all puts each fermentor's ticked picture on its Fermentor Tab (a Fermenter vessel, .fermPic, .capacity its Volume) at the left of its row, its Devices beside it; heights by the cube root of their Volume, the biggest 240 px. Help 248.
 - 2026-12-07: Rule 2.81 Default settings' Temperature Defaults: Temperature + Probe Type are one Probe Type list too (the same as the vessel box).
 - 2026-12-07: Rule 2.75 (OakBarn Brewery, his Fermentor 1 picture: "For No Skynet control DDLB limited to External, Analog Gauge"): a fermentor's Temperature list under Skynet Control = the probe types Skynet reads (starts on the Default Temperature Probe); without it only External Controlled and Analog Gauge.
 - 2026-12-07: Rule 4.1 (OakBarn Brewery: "And what is all the red?"; "get rid of all the red Boxes"): the red glow after Finish Build shows only when ONE item is moved; a whole build (more than one item) shows no red boxes.
+- 2026-12-07: Rules 19.13 item 12 and 5.31 (OakBarn Brewery: "change the vessel with the interview questions ... but not change the Port or Interface of any item"; "I would say release all pipe joins"; "But an Add Vessel on the Menu for a new one"): 📋 Interview questions in every vessel's Properties rebuilds it from the answers on the 🔨 Build Tab (an older Vessel Widget converted, his pick "Convert it on first open"); ☰ Menu > 🔨 Add Vessel. Rule 5.31 "no way back" now: not one by one; the whole vessel can be built again
 - 2026-12-07: Rule 2.75 (OakBarn Brewery: "when a burner is first turned on, the ignitor or electronic ignition should flash the small lightning bolt for 8 second, the blue flame should appear, and the flash (and ignition on) for a further 2 seconds ... A warning pops up (with sound so use a real alarm widget.) This must be acknowledged to check the Burner is lit. Do this every time manually or by process turned on"; "Gas Valve opens, Ignition starts if there is ignition, wait 8 second, flame, 2 seconds Ignition off, Warning Pop up"; "gas valve, after 8 seconds Blue Flame, after 10 second Warning"; "On pilot light"): each time a gas burner turns on, the gas valve and its Igniter (not a Pilot Light) turn on together; the bolt flashes (Electronic Ignition, Flat Plate), the flames show at 8 s, the Igniter turns off at 10 s (the Brain, lib/burnerlight.js), then the burner's Burner Lit Alarm (.litAlarm, a Basic Skynet Alarm made by Save and Build all, sound looping) is active until acknowledged. It is a Skynet alarm, named skn_ALM_<Label> (Fritz: "It can be a special Skn_Device Alarm but must have all the attributes of a normal alarm widget except delete"): every Alarm Widget setting, but it can't be deleted alone; it goes with its Burner.
 - 2026-12-07: Rule 4.1 (OakBarn Brewery: "It has Both Vertical and Horizontal scroll bars. It should be built to fit the screen, not any wider or taller than Full Screen"): Finish Build > Move to Tab makes a Build that is wider or taller than its Tab smaller, all together (every spot, size and pipe point by the same amount), to fit the Tab less 30 px all round, centered. The Tab keeps its size.
 - 2026-12-07: Rule 5.37 (OakBarn Brewery: "have the draw pipe and draw hose to be the until something else is chosen ... until something like Add Hose or any thing else in the menu"; "Both Pipe and Hose need that"): Draw pipe, Draw hose and Draw QD hose stay on after each one is drawn, for the next one, until another button, a drop down of the Edit bar, the Menu or a Tab is picked, Esc is pressed or Edit layout is left. Each one drawn is saved as drawn (no pop-up).
