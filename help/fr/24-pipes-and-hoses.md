@@ -66,7 +66,7 @@ Chaque bout est **dessiné selon son IP Type**, pour que vous le voyiez sur le T
 
 Un bout de **flexible** en **Quick Disconnect** peut être décroché et déplacé à tout moment, pas seulement dans Edit layout, comme un flexible QD (voir Help 127). Prenez un bout à la fois ; l'autre reste. Les tuyaux rigides ne bougent pas ainsi.
 
-Un nouveau tuyau commence avec le **Default pipe IP Type**, et un nouveau flexible avec le **Default hose IP Type**, à sa propre taille, aux deux bouts. Les deux sont dans ☰ Menu > Default settings, à côté des tailles. Un flexible QD est toujours Quick Disconnect aux deux bouts. Changer un Default ne change jamais un tuyau ou un flexible déjà fait.
+Un nouveau tuyau commence avec le **Default pipe IP Type**, et un nouveau flexible avec le **Default hose IP Type**, à sa propre taille, aux deux bouts. Les deux sont dans ☰ Menu > Default settings, à côté des tailles. Un flexible normal n'est jamais Quick Disconnect (le Default hose IP Type n'a pas de Quick Disconnect) ; un flexible QD, fait avec **Draw QD hose**, est toujours Quick Disconnect aux deux bouts. Changer un Default ne change jamais un tuyau ou un flexible déjà fait.
 
 ## Réducteurs {#reducers}
 

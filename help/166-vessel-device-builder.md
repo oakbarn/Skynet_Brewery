@@ -16,7 +16,7 @@ inside bottom, measured on real kettles, whatever their size. Left and Right are
 
 | Question | Choices |
 | --- | --- |
-| Units | US (gallons, inches) or Metric (liters, cm) |
+| Units | US (gallons, inches) or Metric (liters, cm). It starts on the Default settings Units; changing it turns every Height and Diameter with it |
 | 1. Height, 2. Diameter | inside, first. The pot is drawn to them and its volume comes from them. |
 | Label | for example HLT (it can't be blank) |
 | General Type | HLT, Mash Tun, Brew Kettle, All In One, Whirlpool, Fermentor, Bright Tank. **Other** asks you to type one. |
@@ -107,7 +107,9 @@ from what Skynet reads off it: check its **Height** and **Diameter** (they start
 its Processes still find it:
 
 - Every pipe or hose joined to it **lets go** where it is (an open end): join them again after.
-- The pieces built on its openings (valve, elbow, Sparge Return, Steam Slayer) are built again from the answers.
+- The pieces built on its openings (valve, elbow, Sparge Return, Steam Slayer) are built again from the answers, in proportion to the
+  other fittings on its Tab.
+- Its Temperature and Heater readouts are the 3 Vessel sample's style and size, on any Build.
 - Its Temperature Probe, Heating Elements, Level or Float switches, Sparge Return probe and Motorized valves go back with their own
   Name, Label, Interface, Port and settings. One that has no place in the new answers is named in the message.
 - **↩ Put back** (Ctrl+Z) brings the vessel back as it was.

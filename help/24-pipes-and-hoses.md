@@ -66,7 +66,7 @@ Each end is **drawn as its IP Type**, so you can see it on the Tab: a Tri-Clamp 
 
 A **hose** end that is **Quick Disconnect** can be unhooked and moved at any time, not only in Edit layout, the same way as a QD hose (see Help 127). Grab one end at a time; the other stays. Pipes do not move this way.
 
-A new pipe starts with the **Default pipe IP Type**, and a new hose with the **Default hose IP Type**, in its own size, on both ends. Both are on ☰ Menu > Default settings, beside the sizes. A Quick Disconnect hose is always Quick Disconnect on both ends. Changing a Default never changes a pipe or hose already made.
+A new pipe starts with the **Default pipe IP Type**, and a new hose with the **Default hose IP Type**, in its own size, on both ends. Both are on ☰ Menu > Default settings, beside the sizes. A regular hose is never Quick Disconnect (the Default hose IP Type has no Quick Disconnect); a Quick Disconnect hose, from **Draw QD hose**, is always Quick Disconnect on both ends. Changing a Default never changes a pipe or hose already made.
 
 ## Reducers
 

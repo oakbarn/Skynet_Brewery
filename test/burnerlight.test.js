@@ -64,3 +64,8 @@ assert.match(app, /\$\('#donateDone'\)\.onclick = \(\) => \{ openLink\(PATRON_PA
 const { DONATE_LINK } = await import('../lib/donation.js');
 assert.match(app, /const list = \$\('#menuList'\); list\.innerHTML = '';\n  \/\/[^\n]*\n  list\.append\(h\('button'[^\n]*openLink\(S\.donateLink\)/, '🍺 Buy Fritz a beer heads the ☰ Menu');
 assert.equal(DONATE_LINK, 'https://www.paypal.com/donate/?hosted_button_id=P89REAV28LFF6');
+// Rebuild of the 3 Vessel Mash tun (2026-12-07): Units turn the lengths, start on the Default Units; chains sized by the Tab's fittings; readouts sample size
+assert.match(app, /function potUnitsTurn\(w\)/, 'a Units change turns Height and Diameter');
+assert.match(app, /w\._u = w\.units; w\.units = showUnits\(\);/, 'the questions start in the Default settings Units');
+assert.match(app, /const W = chainBase\(g\), EL = /, 'the Sparge Return chain is sized from the fittings on its Tab');
+assert.match(app, /const lk = VB_LOOK\[x\.vpKind === 'element' \? 'element' : 'probe'\]; x\.w = lk\.w; x\.h = lk\.h; continue;/, 'a fitted Build keeps the readouts at the sample size');

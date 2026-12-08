@@ -16,7 +16,7 @@ habituelle au-dessus du fond intérieur, mesurée sur de vraies cuves, quelle qu
 
 | Question | Choix |
 | --- | --- |
-| Units | US (gallons, pouces) ou Metric (litres, cm) |
+| Units | US (gallons, pouces) ou Metric (litres, cm). Commence sur les Units des Default settings ; le changer convertit chaque Height et Diameter avec lui |
 | 1. Hauteur, 2. Diamètre | intérieurs, en premier. La marmite est dessinée selon eux et son volume en découle. |
 | Label | par exemple HLT (il ne peut pas être vide) |
 | General Type | HLT, Mash Tun, Brew Kettle, All In One, Whirlpool, Fermentor, Bright Tank. **Other** vous demande d'en taper un. |
@@ -110,6 +110,8 @@ de ce que Skynet lit sur elle : vérifiez sa **Height** et son **Diameter** (ils
 ses Processes la trouvent toujours :
 
 - Chaque tuyau ou tuyau souple joint à elle **se détache** là où il est (un bout ouvert) : joignez-les à nouveau après.
+- Les pièces sur ses ouvertures (Sparge Return, Steam Slayer) sont en proportion des autres raccords de son Tab, et ses affichages de Temperature
+  et de Heater ont le style et la taille du 3 Vessel sample, sur tout Build.
 - Les pièces construites sur ses ouvertures (vanne, coude, Sparge Return, Steam Slayer) sont construites à nouveau d'après les réponses.
 - Sa Temperature Probe, ses Heating Elements, ses Level or Float switches, la sonde du Sparge Return et ses vannes motorisées reviennent avec
   leur propre Name, Label, Interface, Port et réglages. Celui qui n'a pas de place dans les nouvelles réponses est nommé dans le message.

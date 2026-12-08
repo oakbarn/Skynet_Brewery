@@ -26,7 +26,8 @@ assert.deepEqual(ipTypeChoices(['TC2', 'TC1.5'], ['FPT1/2'], ['MPT1/2', 'junk'])
 assert.equal(sizedIp('tc', 0.5), 'TC1.5'); assert.equal(sizedIp('tc', 2), 'TC2'); assert.equal(sizedIp('npt', 0.75), 'MPT3/4'); assert.equal(sizedIp('npt', 0.5, { female: true }), 'FPT1/2');
 assert.equal(toSized('bsp', 1), 'BSP1'); assert.equal(toSized('FPT1', 3), 'FPT1', 'a code stays as it is');
 assert.equal(defaultIpType({}), 'TC1.5', 'a new pipe: Tri-Clamp in its size');
-assert.equal(defaultIpType({}, { hose: true }), 'MSSQD1/2', 'a new hose: Quick Disconnect');
+assert.equal(defaultIpType({}, { hose: true }), 'TC1.5', 'a new regular hose: Tri-Clamp, never Quick Disconnect (2026-12-07)');
+assert.equal(defaultIpType({ defHoseIp: 'qd' }, { hose: true }), 'TC1.5', 'an old Quick Disconnect hose Default counts as Tri-Clamp');
 assert.equal(defaultIpType({ defPipeIp: 'bsp' }), 'BSP1/2', 'the Default pipe IP Type');
 assert.equal(defaultIpType({ defHoseIp: 'tc' }, { hose: true, qd: true }), 'MSSQD1/2', 'a QD hose is always Quick Disconnect');
 assert.equal(defaultIpType({}, { inch: 0.25 }), 'MPT1/4', 'a 1/4" pipe never starts Tri-Clamp');

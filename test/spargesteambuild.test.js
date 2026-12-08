@@ -49,7 +49,7 @@ assert.match(app, /function vbChainBuild\(g, k, pieces, valves, dir = null, tigh
 assert.match(app, /else if \(tight\) at = \[\.\.\.prevC\];/, 'each piece straight on the one before');
 
 assert.match(app, /if \(pieces\.length\) vbChainBuild\(g, 'sparge', pieces, how, null, true\);/);
-assert.match(app, /const W = \+g\.w \|\| 260, EL = Math\.round\(W \* 0\.08\), VL = Math\.round\(W \* 0\.13\), TW = Math\.round\(W \* 0\.168\);/, 'in proportion to the vessel');
+assert.match(app, /const W = chainBase\(g\), EL = Math\.round\(W \* 0\.08\), VL = Math\.round\(W \* 0\.13\), TW = Math\.round\(W \* 0\.168\);/, 'in proportion to each other, sized by the fittings on its Tab (2026-12-07)');
 assert.match(app, /if \(elbow\) put\('elbow', \{ fitH: EL \}\);/);
 assert.match(app, /put\('valve', \{ mv: POT_MV_SIDE, px: VL,/);
 { const rs = JSON.parse(fs.readFileSync(path.join(ROOT, 'templates', 'fitting', 'Steam_Slayer_Reducer.json'), 'utf8'));
@@ -93,7 +93,7 @@ console.log('sparge valve handle away from the vessel ok');
 assert.match(app, /const BUILD_V_SCALE = 128\.3514;/);
 assert.match(app, /\[g\.w, g\.h\] = vBox\(g, vMaster\(draft\.workspaces\.find\(x => x\.name === w\.workspace\)\) \? vScaleFor\(w\.workspace\) : BUILD_V_SCALE\);/);
 assert.match(app, /if \(\+g\.fitH > 0\) \{ hh = Math\.round\(\+g\.fitH\); w = Math\.round\(hh \* tw \/ th\); \}/);
-assert.match(app, /fitH: Math\.round\(Math\.round\(\(\+g\.w \|\| 260\) \* 0\.168\) \* 0\.183 \* SLAYER_TUBE\[rd \? 'rSteamSlayer' : 'steamSlayer'\]\)/, "the Steam Slayer body as thick as the Tee");
+assert.match(app, /fitH: Math\.round\(Math\.round\(chainBase\(g\) \* 0\.168\) \* 0\.183 \* SLAYER_TUBE\[rd \? 'rSteamSlayer' : 'steamSlayer'\]\)/, "the Steam Slayer body as thick as the Tee");
 assert.match(app, /SH = Math\.round\(210 \* 0\.3 \* 0\.183 \* SLAYER_TUBE\[rd \? 'rSteamSlayer' : 'steamSlayer'\]\)/, 'in the Built picture too');
 assert.match(app, /const SLAYER_TUBE = \{ steamSlayer: 93 \/ 10\.7, rSteamSlayer: 100 \/ 13\.4 \};/);
 assert.match(app, /if \(Array\.isArray\(x\.points\)\) x\.points = x\.points\.map\(\(\[px, py, \.\.\.r\]\) => \[px \+ dx, py, \.\.\.r\]\); else x\.x = \(\+x\.x \|\| 0\) \+ dx;/);

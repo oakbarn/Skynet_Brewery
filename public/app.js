@@ -9737,6 +9737,7 @@ async function vesselBuilder(pre = null) {
   const hp = bd.hsvParts ? interviewPot({ ...bd }, 'hsv', false) : null, hs = hp ? Object.fromEntries(['outlet', 'tangential', 'sparge', 'steam', 'sight', 'probe'].map(k => [k, hp[k]])) : {};
   const w = potStart({ ...(POT_GAS.some(([k]) => k === bd.defGas) ? { gas: bd.defGas } : {}), probeType: bd.defProbeType || '', tempKind: tempKindOk(bd.defTempKind) ? bd.defTempKind : 'electronic', tempMount: bd.defTempMount === 'direct' ? 'direct' : 'thermowell',
     ...hs, ...(hp && hs.probe === 'none' ? { tempKind: 'none' } : {}), outletValve: bd.hsvOutletValve || '', tangentialValve: bd.hsvTangentialValve || '', ...(pre || {}), workspace: tabs.some(([n]) => n === from) ? from : tabs[0]?.[0] || '' });
+  if (!pre?.units) { w._u = w.units; w.units = showUnits(); }      // a new vessel starts in the Default settings Units
   const oks = $$('#dlg button[value="ok"]'), tips = oks.map(b => b.title);
   try {
     for (;;) {
@@ -9796,6 +9797,7 @@ async function vesselQuestions(g0) {
   const g = draft.graphics.find(x => x.id === g0.id); if (!g) return;
   const old = !g.pot?.answers, bd = S.config.brewDefaults || {};
   const w = potStart({ probeType: bd.defProbeType || '', ...(old ? potFromOld(g) : clone(g.pot.answers)), label: g.label || g.name, workspace: g.workspace });
+  w._u = w.units; w.units = showUnits();      // in the Default settings Units: its lengths turn with it
   const tabs = vbTabs(); if (!tabs.some(([n]) => n === w.workspace)) w.workspace = tabs[0]?.[0] || '';
   const oks = $$('#dlg button[value="ok"]'), tips = oks.map(b => b.title);
   try {
@@ -9892,7 +9894,21 @@ const POT_EXTRA_ROWS = 4;
 // the Additional IP's IP Type for a Size Default (an IP Type and a size in inches), when the list has it
 const potIpTypeOf = (t, inch) => { const fr = { 0.5: '1/2', 0.75: '3/4', 1.5: '1.5', 2: '2' }[+inch], k = t === 'tc' ? (fr === '2' ? 'TC 2' : fr && `TC ${fr}`) : t === 'bsp' && fr === '1/2' ? 'BSP 1/2' : (t === 'npt' || t === 'fpt' || t === 'mpt') && fr === '1/2' ? 'NPT 1/2 MPT' : '';
   return POT_IP_TYPES.some(([x]) => x === k) ? k : ''; };
+// Units changed in the questions: every length answer turns with it (OakBarn Brewery, 2026-12-07: "It put the height and Diameter in CM
+// but I changed to US but did not resize the numbers to inches"); skn_const_Cm_p_In. The questions start in the Default settings Units
+// ("In a rebuild it should be in the default format (US or Metric) so user does not have to change units")
+const POT_LENGTHS = ['vheight', 'diameter', 'falseBottom', 'float1Ht', 'float2Ht', 'heaterHt', 'heater2Ht'];
+const CM_P_IN = SKYNET_CONSTANTS.find(c => c[0] === 'skn_const_Cm_p_In')[1];
+function potUnitsTurn(w) {
+  if (w._u && w._u !== w.units) {
+    const f = w.units === 'Metric' ? CM_P_IN : 1 / CM_P_IN;
+    const r = w.units === 'Metric' ? 10 : 100;      // cm to one decimal, inches to two (so turning back and forth keeps the number)
+    for (const k of POT_LENGTHS) if (w[k] !== '' && w[k] != null && isFinite(+w[k])) w[k] = Math.round(+w[k] * f * r) / r;
+  }
+  w._u = w.units;
+}
 function potFields(w) {
+  potUnitsTurn(w);
   // the Temperature Tick Box: unticked is no temperature; ticked starts on the Temperature Defaults (Electronic, the Skynet default)
   if (w._hasTemp === false) w.tempKind = 'none';
   else if (w._hasTemp === true && w.tempKind === 'none') { const d = S.config.brewDefaults || {}; w.tempKind = tempKindOk(d.defTempKind) ? d.defTempKind : 'electronic'; w.tempMount = d.defTempMount === 'direct' ? 'direct' : 'thermowell'; }
@@ -10251,6 +10267,15 @@ const potMbv = (g, w, k, level) => potChainDev(g, w, k, level ? { orientation: '
 // the Sparge Return (OakBarn Brewery, 2026-12-06, his picture "What a Sparge Return should look like on the Build Tab with an Elbow, Manual
 // valve and Instrument Tee"): from its IP, the Inlet Shutoff (an Elbow turned down, the valve under it; or the valve out the side), then the
 // Tee with its Temperature Probe, its branch straight out from the run. Its end is left open for a hose or pipe.
+// the chains on a vessel (Sparge Return, Steam Slayer) in proportion to the other fittings on its Tab (OakBarn Brewery, 2026-12-07, Rebuild of
+// the 3 Vessel Mash tun: "Sparge daisy chain not proportional to other fitting widgets"): sized from the Elbows already on its Tab (an Elbow is
+// 0.08 of the base), else its Tees (0.168), else by the vessel's width as before; the pieces keep their sizes to each other
+const chainBase = g => {
+  const tab = g.buildTo || g.workspace, on = draft.graphics.filter(x => (x.workspace === tab || x.workspace === g.workspace) && x.kind === 'vessel' && x.id !== g.id && +x.w > 0 && !x.attachTo);
+  const mid = a => { const v = a.map(x => +x.w).sort((p, q) => p - q); return v[v.length >> 1]; };
+  const els = on.filter(x => /^Elbow_90/.test(x.template || '')), tees = on.filter(x => /^Tee$/.test(x.template || ''));
+  return Math.round(els.length ? mid(els) / 0.08 : tees.length ? mid(tees) / 0.168 : +g.w || 260);
+};
 function potSpargeBuild(g, w) {
   (g.vbSparge ||= {}).sparge = 'arm';
   const shut = w.spargeShut || 'none', elbow = /^elbow/.test(shut), out = vbDirOf(g, 'sparge')[0] || 1, pieces = [], how = [];
@@ -10258,7 +10283,7 @@ function potSpargeBuild(g, w) {
   // every piece in proportion to the vessel and to each other (OakBarn Brewery, 2026-12-06: "The fitting on the vessel should be much smaller
   // and only about as wide as a TC Flange. The Ball Valve is out of proportion"): the Elbow about as wide as the vessel's TC flange (0.08 of
   // its width), the Tee's pipe as thick as the Elbow's (0.168), the Ball Valve about one and a half Elbows long (0.13), as real TC parts
-  const W = +g.w || 260, EL = Math.round(W * 0.08), VL = Math.round(W * 0.13), TW = Math.round(W * 0.168);
+  const W = chainBase(g), EL = Math.round(W * 0.08), VL = Math.round(W * 0.13), TW = Math.round(W * 0.168);
   if (elbow) put('elbow', { fitH: EL });
   if (shut !== 'none') { const motor = /motor/i.test(shut), e = motor ? potMbv(g, w, 'spargeValve', !elbow) : null;
     if (e) put('valve', { dev: e.name }); else if (!motor) put('valve', { mv: POT_MV_SIDE, px: VL, ...(elbow && out < 0 ? { mvFlipH: false, mvFlipV: true } : {}) }); }      // a Motorized one with no Device on the list: none; under an Elbow its handle away from the vessel (OakBarn Brewery, 2026-12-06: "The Ball Valve Handle is on the wrong side", after it was turned toward the vessel)
@@ -10283,7 +10308,7 @@ function potSteamBuild(g, w) {
   // his two pictures (OakBarn Brewery, 2026-12-06: "Use the supplied images"): the Steam Slayer, or the Steam Slayer on its Reducer, as one piece
   // drawn as big beside the vessel as in his picture (OakBarn Brewery, 2026-12-06: "Total Fail Again"; it was sized to its pipe, far too small
   // beside a big vessel): its tube about 0.28 of the vessel's height, so the whole picture (hose too) 0.37
-  if (/^r?[sS]layer$/.test(fit)) put(rd ? 'rSteamSlayer' : 'steamSlayer', { rots: [0], flipH: out < 0, fitH: Math.round(Math.round((+g.w || 260) * 0.168) * 0.183 * SLAYER_TUBE[rd ? 'rSteamSlayer' : 'steamSlayer']) });      // in proportion (OakBarn Brewery, 2026-12-06: "It is the same length as a Tee and has the same 1.5 TC on the end", "Body width exact as a Tee"): its tube (10.7 of its picture's width units inside its outline, 93 high; OakBarn Brewery, 2026-12-06: "Steam Slayer should be as fat as a Tee") as thick as the Sparge Return Tee's pipe (0.183 of its length, 0.168 of the vessel's width)
+  if (/^r?[sS]layer$/.test(fit)) put(rd ? 'rSteamSlayer' : 'steamSlayer', { rots: [0], flipH: out < 0, fitH: Math.round(Math.round(chainBase(g) * 0.168) * 0.183 * SLAYER_TUBE[rd ? 'rSteamSlayer' : 'steamSlayer']) });      // in proportion (OakBarn Brewery, 2026-12-06: "It is the same length as a Tee and has the same 1.5 TC on the end", "Body width exact as a Tee"): its tube (10.7 of its picture's width units inside its outline, 93 high; OakBarn Brewery, 2026-12-06: "Steam Slayer should be as fat as a Tee") as thick as the Sparge Return Tee's pipe (0.183 of its length, 0.168 of the vessel's width)
   else if (rd || fit === 'reducer') put('reducer', { rots: [out > 0 ? 0 : 180] });      // its big end on the IP
   else if (/[eE]lbow/.test(fit)) { put('elbow'); const motor = /Motor$/.test(fit), e = motor ? potMbv(g, w, 'steamValve', false) : null;
     if (e) put('valve', { dev: e.name }); else if (!motor) put('valve', { mv: POT_MV_SIDE }); }
@@ -10690,8 +10715,10 @@ function vbAttach(g, k, kind, e) {
   // (OakBarn Brewery, 2026-12-06: "Temperature or heater displays on a vessel in the Build are on top of underlying things like sight
   // gauges. The Display should be like the ones in Vessel # sample")
   { let a0 = 0.08, a1 = 0.92; for (const p of g.userIps || []) if (/^Sight Gauge/.test(p.name || '')) { if (+p.x >= 0.5) a1 = Math.min(a1, +p.x - 0.08); else a0 = Math.max(a0, +p.x + 0.08); }
-    const room = Math.max(0, (a1 - a0) * (+g.w || 200)); if (kind !== 'float') e.w = Math.max(90, Math.min(+e.w || 170, Math.floor(room)));
-    e.x = Math.round(g.x + g.w * a0 + Math.max(0, room - (+e.w || 170)) / 2); }
+    // always the sample's size (OakBarn Brewery, 2026-12-07: "This style and size on any new Build. The one at the end of the setup interview
+    // were too small"): too wide for the room beside a Sight Gauge, it stays clear of the Gauge and reaches past the vessel's other side
+    const room = Math.max(0, (a1 - a0) * (+g.w || 200)), ew = +e.w || 170, gx = +g.x || 0, gw = +g.w || 200;
+    e.x = Math.round(room >= ew ? gx + gw * a0 + (room - ew) / 2 : a1 < 0.92 ? gx + gw * a1 - ew : a0 > 0.08 ? gx + gw * a0 : gx + (gw - ew) / 2); }
   e.y = Math.round(g.y + (kind === 'element' ? Math.max(g.h * 0.36, g.h * 0.12 + 80) + n * 70 : kind === 'float' ? g.h * 0.7 + nf * 60 : g.h * 0.12));
   delete g.vbWant[k]; if (g.vbKinds) { delete g.vbKinds[k]; if (!Object.keys(g.vbKinds).length) delete g.vbKinds; }
   const parts = draft.elements.filter(x => x.integratedIn === g.id && isVPart(x)), probe = parts.find(x => x.type === 'temperature');
@@ -10918,7 +10945,7 @@ async function vbChainDlg(g, k, opening) {
     // a Steam Slayer on the IP, its drain down (2026-12-06: the same Steam Slayer the Setup Interview builds)
     if (opening === 'sparge' && /^r?[sS]layer$/.test(o.sKind)) { const sp = o.sKind === 'rSlayer' ? 'rSteamSlayer' : 'steamSlayer';
       const keep = { graphics: clone(draft.graphics), elements: clone(draft.elements) };
-      try { const gg = draft.graphics.find(x => x.id === g.id); vbChainBuild(gg, k, [sp], [{ rots: [0], flipH: vbSideOf(gg, k) < 0, fitH: Math.round(Math.round((+gg.w || 260) * 0.168) * 0.183 * SLAYER_TUBE[sp]) }], [vbSideOf(gg, k), 0]);
+      try { const gg = draft.graphics.find(x => x.id === g.id); vbChainBuild(gg, k, [sp], [{ rots: [0], flipH: vbSideOf(gg, k) < 0, fitH: Math.round(Math.round(chainBase(gg) * 0.168) * 0.183 * SLAYER_TUBE[sp]) }], [vbSideOf(gg, k), 0]);
         (gg.vbChains ||= {})[k] = [sp]; if (gg.vbSparge) delete gg.vbSparge[k];
         wsName = gg.workspace; sel = { kind: 'gfx', id: gg.id }; renderTabs(); renderWs(); renderVbPanel(); toast('Steam Slayer on it. Save layout keeps it.'); }
       catch (err) { Object.assign(draft, keep); renderWs(); renderVbPanel(); toast(err.message, true, 9000); }
@@ -11407,6 +11434,9 @@ function fitInto(items, to) {
   for (const x of items) {
     if (x.kind === 'pipe') { x.points = (x.points || []).map(([px, py, ...r]) => [sx(px), sy(py), ...r]); continue; }
     if (x.x !== undefined) x.x = sx(+x.x || 0); if (x.y !== undefined) x.y = sy(+x.y || 0);
+    if (!x.kind && VB_LOOK[x.vpKind === 'element' ? 'element' : 'probe'] && x.integratedIn && (x.type === 'temperature' || x.vpKind === 'element')) {      // a vessel's Probe or Heater readout keeps
+      const lk = VB_LOOK[x.vpKind === 'element' ? 'element' : 'probe']; x.w = lk.w; x.h = lk.h; continue;      // the 3 Vessel sample's size (OakBarn Brewery, 2026-12-07: "This style and size on any new Build. The one at the end of the setup interview were too small")
+    }
     if (+x.w > 0) x.w = sz(+x.w); if (+x.h > 0) x.h = sz(+x.h);
   }
   for (const g of items.filter(x => x.kind === 'vessel')) placeUnitParts(g);      // its IPs and fittings on it
@@ -21149,7 +21179,7 @@ const IP_TYPE_TIP = 'The connector on this end, with its size: Tri-Clamp (TC1.5)
 // The Default settings Tab's Hover Help: OakBarn Brewery's text, word for word, only the spelling fixed (Default Tab 3, 2026-11-16;
 // Rules 2.37, 11.12). The sentences about things Skynet does not do yet wait in Sandbox/Panel_Updates/Panel_Updates.md until they are built.
 const DEF_IP_TIPS = { pipe: 'The default connector a new pipe has on both ends: Tri-Clamp, NPT, BSP or Quick Disconnect. It is the size of the pipe. Pipes when placed keep connector type. The Individual IPs on a Pipe end can be changed. Set the Pipe Default IP type for the way most of your Pipes are set up. For Brewing Pipes, the most common are 1.5 Tri Clamp. (TC1.5) When Pipes are Joined, the IPs are auto typed to the join. Once locked, they stay until unlocked. Generally, it is done automatically after your first pipe join.',
-  hose: 'The default connector a new Hose has on both ends: Tri-Clamp, NPT, BSP or Quick Disconnect. It is the size of the hose. Hoses when placed keep connector type. The Individual IPs on a Hose end can be changed. Set the Hose Default IP type for the way most of your hoses are set up. When Hoses are Joined, the IPs are auto typed to the join. Once locked, they stay until unlocked. Generally, it is done automatically after your first hose join.' };
+  hose: 'The default connector a new Hose has on both ends: Tri-Clamp, NPT or BSP. A Quick Disconnect hose has its own Draw QD hose button. It is the size of the hose. Hoses when placed keep connector type. The Individual IPs on a Hose end can be changed. Set the Hose Default IP type for the way most of your hoses are set up. When Hoses are Joined, the IPs are auto typed to the join. Once locked, they stay until unlocked. Generally, it is done automatically after your first hose join.' };
 const DEF_TIPS = {
   pipe: 'Common size of the most Pipes to be placed on a new Tab. Pipe Fittings are added automatically and will auto size to the pipe joined. Individual pipe size can be changed when they are placed and any new pipe joined to that different size are auto sized to that pipe size. You can change a pipe size individually and the pipe size will cascade to auto size. You can create a manifold that looks like the real world one in your brewery to a large degree. The most common Pipes are 1/2". The end type IPs are set by the IP Type but can be changed individually on a Pipe IP.\n\nIPs snap together and are locked.\n\nIPs lock automatically and a Pipe\'s IPs need to be unlocked to move or resize a Pipe. That can only be done in a Build mode for Pipes.\n\nPipes have a flow simulation.',
   hose: 'Common size of the hoses to be placed on a new Tab. Individual hose size can be changed when they are placed. Hoses can join Pipes, Fittings and anything with IPs but retain their size unlike a Pipe. There is no auto sizing of Hoses. You can create a manifold that looks like the real world one in your brewery to a large degree. The most common Hoses are 1/2". The end type IPs are set by the IP Type but can be changed individually on a Hose IP.\n\nIPs snap together and are locked.\n\nHoses connected with Quick Disconnect IPs can be quickly unlocked and moved even while brewing.\n\nVessel Devices and Widgets have a large area Quick Disconnect IP at the Top where a Hose can simulate being hooked over the top of the Vessel.\n\nHoses have a flow simulation.',
@@ -21243,7 +21273,7 @@ function btSend(now, set, was, metric) {
   return { airport: now._btAirport, elevationM, pressure: set.pressureHpa ?? null };
 }
 function renderDefaultTab(box) {
-  const admin = can('admin'), d = { units: 'US', hideMenuBar: true, defPipeSize: '0.5', defHoseSize: '0.5', defPipeIp: 'tc', defHoseIp: 'qd', defOpenSize: '1.5', defOpenIp: 'tc', defFitSize: '1.5', defFitIp: 'tc', defElemSize: '2', defElemIp: 'tc', ...freshTextBoxes(),
+  const admin = can('admin'), d = { units: 'US', hideMenuBar: true, defPipeSize: '0.5', defHoseSize: '0.5', defPipeIp: 'tc', defHoseIp: 'tc', defOpenSize: '1.5', defOpenIp: 'tc', defFitSize: '1.5', defFitIp: 'tc', defElemSize: '2', defElemIp: 'tc', ...freshTextBoxes(),
     newSchemaLook: 'officeBlack', newPumpOverlay: BOLT, ...Object.fromEntries(SKY_DEFAULTS.map(([k, , , on]) => [k, on])), defTempKind: 'electronic', defTempMount: 'thermowell', breweryName: BREWERY_NAME, brewerType: BREWER_TYPE_DEFAULT, brewerLevel: BREWER_LEVEL_DEFAULT, yeastStarter: false, pipedManifold: false, ...NEW_RECIPE, ...(S.config.brewDefaults || {}),
     // Brewery Vessels: the saved answers, or the ones of the saved Brewer Level
     ...Object.fromEntries(VESSEL_KEYS.map(k => [k, vesselStart(S.config.brewDefaults || {}, k)])) };
@@ -21277,7 +21307,7 @@ function renderDefaultTab(box) {
     ['_ps', 'Size Defaults', 'head'],
     ['_psb', 'Sizes', 'box'],
     ['defOpenSize', 'IP Openings', 'sel', sizePick(OPEN_SIZES), true, false, { tip: 'The size a new opening (IP) on a vessel starts with.', with: ['defOpenIp', 'IP Type', 'sel', ipTypePick(+d.defOpenSize || 1.5), false, false, { tip: 'The IP Type a new opening on a vessel starts with.' }] }],
-    ['defHoseSize', 'Default Hose Size', 'sel', sizePick(HOSE_SIZES), true, false, { tip: DEF_TIPS.hose, with: ['defHoseIp', 'IP Type', 'sel', ipTypePick(+d.defHoseSize || 0.5), false, false, { tip: DEF_IP_TIPS.hose }] }],
+    ['defHoseSize', 'Default Hose Size', 'sel', sizePick(HOSE_SIZES), true, false, { tip: DEF_TIPS.hose, with: ['defHoseIp', 'IP Type', 'sel', ipTypePick(+d.defHoseSize || 0.5).filter(([t]) => ipFamily(t) !== 'qd'), false, false, { tip: DEF_IP_TIPS.hose }] }],
     ['defPipeSize', 'Default Pipe Size', 'sel', sizePick(PIPE_SIZES), true, false, { tip: DEF_TIPS.pipe, with: ['defPipeIp', 'IP Type', 'sel', ipTypePick(+d.defPipeSize || 0.5), false, false, { tip: DEF_IP_TIPS.pipe }] }],
     // the Pipe and Hose pixels moved into the Tab Profile with the New Tabs boxes (OakBarn Brewery, 2026-11-17: "Tab Profile")
     // IP Type sizes (OakBarn Brewery, 2026-11-16: "A list of the sizes and type in Defualts with a TickBox to show in the List"; "all
