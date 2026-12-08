@@ -153,3 +153,9 @@ test('a valve dropped between two pipes goes on the pipe at its IPs', () => {
   assert.ok(!app.includes('const mid = [box.x + box.w / 2, box.y + box.h / 2];'));
   assert.ok(app.includes('if (why && (!best || why.d < best.d)) best = null;'), 'the pipe at its IPs too short: it says so, never jumps to another pipe (2026-12-08)');
 });
+
+// the vessel readouts the interview builds show their Label on top, as the 3 Vessel sample's do (OakBarn Brewery, 2026-12-08)
+test('vessel readouts: Label shown, like the sample', () => {
+  assert.ok(app.includes("probe: { w: 170, h: 74, look: 'lcd', hideName: false } };"));
+  assert.ok(app.includes("if (e.vpKind === 'element' || e.type === 'temperature') e.hideName = false;"));
+});

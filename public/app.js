@@ -8228,6 +8228,7 @@ async function buildBrewery(a, how) {
     // each one as saved on the list: its Name, Label, Interface and Device Type
     for (const [k] of want) { const dv = devs[`${tg}_${BUILD_SPOT_DEV[k]}`], e = vpEl(g, k, draft.elements); if (!e) continue;
       for (const f of ['name', 'label', 'device', 'typeCode', 'hideName']) if (dv[f] !== undefined) e[f] = dv[f];
+      if (e.vpKind === 'element' || e.type === 'temperature') e.hideName = false;      // its Label on top, as on the 3 Vessel sample (2026-12-08, VB_LOOK)
       // an Element: its Temperature Probe (its vessel's probe to start) and its Heating Method's settings, as saved on the list
       if (e.vpKind === 'element') for (const f of ['input', 'heatMethod', ...HEAT_METHODS.flatMap(([m]) => HEAT_SETTINGS[m].map(z => z[1]))]) if (dv[f] !== undefined) e[f] = dv[f];
       placed.add(`${tg}_${BUILD_SPOT_DEV[k]}`); }
@@ -10730,7 +10731,9 @@ function potPortsMake(g, o, want) {
 // the answers kept on the vessel (the Vessel Builder panel shows what is still to do from them)
 const potKeep = w => Object.fromEntries(Object.entries(w).filter(([k]) => !/^x[ptc]\d$/.test(k) && k !== 'userIps' && k[0] !== '_'));
 // the readouts of its Heating Element and Probe sit on the vessel, like the Three Vessel sample's HLT
-const VB_LOOK = { element: { w: 170, h: 60, look: 'dark', onText: 'HEAT', offText: 'idle' }, probe: { w: 170, h: 74, look: 'lcd' } };
+// Their Label shows on top, as on the sample (OakBarn Brewery, 2026-12-08: "The displays are not like the ones on the 3 vessel sample. This is
+// the build after the setup interview"): the one exception to Label Visible starting at No (Rule 18.15)
+const VB_LOOK = { element: { w: 170, h: 60, look: 'dark', onText: 'HEAT', offText: 'idle', hideName: false }, probe: { w: 170, h: 74, look: 'lcd', hideName: false } };
 // Integrated Instances (OakBarn Brewery, 2026-11-09: "It is not a Clone but an Instance ... An Integrated Device Inherits its Properties
 // ... and then becomes independent. No longer part of the Borg Hive but More like a Bob in the Bobaverse"; "change the Rule to allow an
 // Integrated Instance", Rule 6.1 exception): building a Heating Element that is already on a Tab into a Vessel Device makes a copy of
