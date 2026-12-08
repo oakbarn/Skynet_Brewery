@@ -53,3 +53,10 @@ assert.match(app, /unlockJoins\(\[\.\.\.goes, \.\.\.goneEls\]/, 'every pipe join
 assert.match(app, /\[k \+ '_pin'\]: dv\.channel \?\? ''/, 'its Devices go back on the same Port');
 assert.match(app, /item\('🔨 Add Vessel', guard\(menuAddVessel\)/, '☰ Menu > 🔨 Add Vessel');
 
+// Beer money pop-up: "Already donated" became Become a Patron (Rule 12.3)
+const idx = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+assert.match(idx, /<button id="donateDone">Become a Patron<\/button>/, 'Beer money pop-up has Become a Patron');
+assert.doesNotMatch(idx, /Already donated|donateSettings|fritz\.range/, 'no Already donated, no Beer money settings on Settings');
+assert.match(app, /\$\('#donateGo'\)\.onclick = \(\) => \{ openLink\(d\.link\); close\(d\.donatedDays\)/, 'Buy Fritz a beer: gone for 180 days');
+assert.match(app, /if \(S\.patron\?\.active\) return;/, 'a Patron never sees it');
+assert.match(app, /\$\('#donateDone'\)\.onclick = \(\) => \{ openLink\(PATRON_PAGE\)/, 'Become a Patron opens the Patron page');

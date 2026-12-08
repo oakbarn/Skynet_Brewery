@@ -619,19 +619,6 @@
       <h3 id="sec-patron">Patron</h3>
       <div id="patronBox"></div>
     </div>
-    <div class="form admin-only" id="donateSettings">
-      <h3 id="sec-beerMoney">Beer money pop-up</h3>
-      <p class="muted">About once a month each phone or computer gets a small pop-up asking for a few dollars of beer money. It never shows while a Process is running (other than ones that start with the server), while a tab is being edited, or over another window.</p>
-      <label class="check"><input type="checkbox" class="swc" id="donOn"> Show the pop-up</label>
-      <p>Donations go to Fritz's PayPal (fritz.range@gmail.com). This is built in and cannot be changed here.</p>
-      <label>Message (leave empty for the standard one)<textarea id="donMsg" rows="3"></textarea></label>
-      <label>Button text (leave empty for "Buy Fritz a beer")<input id="donBtn"></label>
-      <div class="form row">
-        <label>Show every (days)<input type="number" id="donEvery" min="1" max="3650"></label>
-        <label>After "Already donated", wait (days)<input type="number" id="donDone" min="1" max="3650"></label>
-      </div>
-      <div class="bar"><button id="donSave" class="primary">Save pop-up settings</button><button id="donPreview">Show it now</button></div>
-    </div>
     <div class="form" id="pictures">
       <h3 id="sec-pictures">Pictures (PNG / JPG to SVG)</h3>
       <p class="muted">Every PNG or JPG put in a media folder gets an SVG copy next to it, so it stays sharp at any size. The original file is never changed, so other programs can still use it. Tracing works best on drawings and icons; photo-like pictures come out blotchy, so check them here.</p>
@@ -723,7 +710,7 @@
 <dialog id="valDlg"></dialog>
 <dialog id="sampleDlg" data-nomenu><h3>Welcome to the Skynet Brew Panel</h3><p>Pick a ready-made brewery Schema to start from. You can change anything afterwards, and load another one any time under <em>Settings &gt; Start from a sample Schema</em>.</p><div id="sampleDlgList" class="samples"></div><div class="bar"><span class="spacer"></span><button id="sampleKeep">Keep what I have</button></div></dialog>
 <dialog id="donateDlg" data-nomenu><h3>🍺 Beer money</h3><p id="donateText"></p>
-  <div class="bar"><button id="donateDone">Already donated</button><span class="spacer"></span><button id="donateLater">Maybe later</button><button id="donateGo" class="primary"></button></div></dialog>
+  <div class="bar"><button id="donateDone">Become a Patron</button><span class="spacer"></span><button id="donateLater">Maybe later</button><button id="donateGo" class="primary"></button></div></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <script type="module" src="ontop.js"></script>
 <script type="module" src="ddlbgrow.js"></script>

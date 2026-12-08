@@ -19340,7 +19340,6 @@ function renderSettings() {
   const alarms = (c.elements || []).filter(e => e.type === 'alarm');
   $('#setRestartAlarm').replaceChildren(h('option', { value: '' }, 'None'), ...alarms.map(e => h('option', { value: e.name }, e.name)));
   $('#setRestartAlarm').value = alarms.some(e => e.name === c.restartAlarm) ? c.restartAlarm : '';
-  renderDonate();
   renderSimSettings();
   renderPanelSettings();
   renderPasswordRules();
@@ -19630,7 +19629,7 @@ $('#saveSettings').onclick = guard(async () => { await savePanelForm(); await lo
 
 // ---------------------------------------------------------------- beer money pop-up
 // Each browser remembers when to ask next (localStorage). A first visit waits one full interval,
-// so new users are not asked straight away. Admins can preview it under Settings.
+// so new users are not asked straight away.
 const DONATE_KEY = 'brewpanel.donateNext', DAY = 86400000;
 const DONATE_MSG = 'Enjoying the Brew Panel? It is free and built in spare time between brew days. If it has made brewing a bit easier for you, a few dollars of beer money for Fritz is always appreciated. Cheers!';
 const donation = () => ({ enabled: true, message: '', button: '', everyDays: 30, donatedDays: 180, ...(S.config.donation || {}), link: S.donateLink });   // the link is fixed on the server (lib/donation.js)
@@ -19643,15 +19642,16 @@ function showDonate(preview) {
   $('#donateText').textContent = d.message.trim() || DONATE_MSG;
   $('#donateGo').textContent = d.button.trim() || 'Buy Fritz a beer';
   const close = days => { if (!preview) donateSnooze(days); dlg.close(); };
-  $('#donateGo').onclick = () => { openLink(d.link); close(d.everyDays); };
+  $('#donateGo').onclick = () => { openLink(d.link); close(d.donatedDays); };   // Buy Fritz a beer: gone for 180 days
   $('#donateLater').onclick = () => close(d.everyDays);
-  $('#donateDone').onclick = () => { close(d.donatedDays); toast('Thank you, cheers! 🍺'); };
+  $('#donateDone').onclick = () => { openLink(PATRON_PAGE); close(d.donatedDays); toast('Thank you, cheers! 🍺'); };   // Become a Patron: the Patron page, then the longer wait
   dlg.oncancel = e => { e.preventDefault(); close(d.everyDays); };   // Esc counts as "Maybe later"
   dlg.showModal();
 }
 function maybeDonate() {
   const d = donation(), next = donateGet();
   if (!d.enabled || next < 0) return;                                    // turned off, or this browser cannot remember
+  if (S.patron?.active) return;                                          // a Patron never sees it
   if (!next) return donateSnooze(d.everyDays);                           // first visit: start the clock
   if (Date.now() < next) return;
   if (brewing() || editing || document.hidden || $('dialog[open]')) return;   // try again at the next check
@@ -19659,18 +19659,7 @@ function maybeDonate() {
 }
 setTimeout(() => { if (S) { maybeDonate(); setInterval(maybeDonate, 5 * 60000); } }, 30000);
 
-function renderDonate() {
-  const d = donation();
-  $('#donOn').checked = d.enabled; $('#donMsg').value = d.message;
-  $('#donBtn').value = d.button; $('#donEvery').value = d.everyDays; $('#donDone').value = d.donatedDays;
-  $('#donMsg').placeholder = DONATE_MSG;
-}
-$('#donSave').onclick = guard(async () => {
-  await api('PUT', '/ui/settings', { donation: { enabled: $('#donOn').checked, message: $('#donMsg').value,
-    button: $('#donBtn').value, everyDays: $('#donEvery').value, donatedDays: $('#donDone').value } });
-  await load(); savedPop('Pop-up settings saved');
-});
-$('#donPreview').onclick = () => showDonate(true);
+// The Beer money settings are not on Settings (OakBarn Brewery, 2026-12-07: "All of this should not be visible to a user"); defaults above.
 
 // ---------------------------------------------------------------- MQTT and voice
 const TYPE_WORD = { gGlobal: 'gGlobal', global: 'Global', digitalOut: 'Output', switch: 'Switch', digitalIn: 'Input', temperature: 'Temperature', analogIn: 'Analog input', timer: 'Timer', alarm: 'Alarm', soundPlayer: 'Audio Widget' };
@@ -20876,7 +20865,7 @@ const PAGE_PARTS = {
   import: [['BeerSmith recipe', '#sec-beersmith']],
   settings: [['Start from a sample Schema', '#sec-samples'], ['My account (password)', '#sec-account'], ['Sign-in codes by email or text', '#sec-signinCodes'],
     ['Users', '#sec-users'], ['Password rules', '#sec-pwRules'], ['Recovery code', '#sec-recovery'], ['Approved Devices', '#sec-devices'], ['Sending codes (email and text)', '#sec-sending'],
-    ['Patron', '#sec-patron'], ['Beer money pop-up', '#sec-beerMoney'],
+    ['Patron', '#sec-patron'],
     ['Pictures (PNG / JPG to SVG)', '#sec-pictures'], ['MQTT and voice', '#mqtt']],
   config: [['Backups', '#cfgBackups']],
 };

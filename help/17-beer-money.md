@@ -4,8 +4,8 @@ About once a month, each phone or computer shows a small pop-up asking for a few
 
 The buttons:
 
-- The **beer** button opens PayPal. Donations go to the Skynet Brewery PayPal account; this is built in and cannot be changed.
+- The **beer** button opens PayPal and the pop-up stays away for 180 days. Donations go to the Skynet Brewery PayPal account; this is built in and cannot be changed.
 - **Maybe later** asks again after the usual wait.
-- **Already donated** waits longer before asking again.
+- **Become a Patron** opens the Patron page on oakbarnbrewery.com and waits longer before asking again.
 
-An admin can change it in **Settings > Beer money pop-up**: turn it off, change the message or button text, set how many days between pop-ups, and tap **Show it now** to see it.
+A Patron never sees the pop-up. Its settings are built in and are not shown in Settings.
