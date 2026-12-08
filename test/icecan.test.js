@@ -21,7 +21,7 @@ const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'
 assert.match(app, /const SUMP_BY_HAND_ROW = \['Sump Pump by hand[^\]]*\(\) => addManualPump\('sump'\)\]/, 'Sump Pump by hand row');
 assert.match(app, /SUMP, MANUAL_PUMP_ROW, SUMP_BY_HAND_ROW\]\]/, 'in Select Device Type > Pumps');
 assert.match(app, /MANUAL_PUMP_ROW, SUMP_BY_HAND_ROW,\n/, 'in Select Widget Type > Semi_Widgets_Devices');
-assert.match(app, /async function addManualPump\(pick\) \{\n  toBuild\(\);\n  const k = pick \|\| await pickModel\(/, 'a picked pump skips step 2');
+assert.match(app, /async function addManualPump\(pick\) \{\n  tabForNew\(\);\n  const k = pick \|\| await pickModel\(/, 'a picked pump skips step 2');
 assert.match(app, /const word = sump \? 'Sump ' : 'Pump '/, 'a Sump pump\'s Label starts Sump 1');
 // the Ice Water Can
 assert.match(app, /iceCan: 'Ice Water Can \(cold water for a Sump Pump and chiller\)'/, 'in Add equipment');

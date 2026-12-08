@@ -7338,7 +7338,7 @@ const ADD_MENU = [
 ];
 // make one new Device or Widget of a type list on the Edit layout bar on the Build Tab and open its Properties
 async function addThing(pick, prefix, extra, what) {      // what: the list line it was picked in (the Add Device box's title)
-  toBuild();          // Fritz, 2026-10-22: new things are made on the clean Build Tab first
+  tabForNew();          // the Tab open in Edit layout, else the clean Build Tab (Rule 4.1)
   if (pick === 'integratedDevice') return newIntegratedDevice(extra.template);
   if (pick === 'thermowell') return newThermowell(extra.length);
   if (pick === 'manual') extra = { ...extra, units: showUnits() === 'Metric' ? '°C' : '°F', volumeUnits: showUnits() === 'Metric' ? 'L' : 'gal' };      // a Manual vessel starts in the Units (Rule 2.59)
@@ -7410,7 +7410,7 @@ async function addThing(pick, prefix, extra, what) {      // what: the list line
   if (pick === 'valve' && e._valveProfile) useValveProfile(e, e._valveProfile);      // the Add box's Profile dropdown
   delete e._valveProfile;
   useTabProfile(e);       // the look of the Tab picked in the Add box
-  keepOnBuild(e);         // it starts on the 🔨 Build Tab; Finish Build ... moves it to the Tab picked in the Add box (Rule 4.1, 2026-11-12)
+  placeNew(e);         // on the Tab you are editing, else the 🔨 Build Tab; Finish Build ... moves it to the Tab picked in the Add box (Rule 4.1)
   if (!e._keepXY) { centerNew(e); stackNew(e); }     // X and Y typed in the Add box are kept
   delete e._keepXY;
   if (!isDevice(e) && widgetTypeId(e)) {      // a new Widget's name: wgt_Type_Label_TabID (Fritz, 2026-11-06, Rule 3.14); it follows its Label and Tab
@@ -9161,7 +9161,7 @@ async function newProbeTee(kind) {
   if (!D.visible) e.visibility = 'hidden';
   centerNew(e);       // so the Add box shows where it will go (Rule 18.26, as the Pump's)
   if (!(await newDeviceDialog(e, 'Temp', probeTitle(e)))) return;
-  useTabProfile(e); keepOnBuild(e); if (!e._keepXY) stackNew(e); delete e._keepXY;      // on the 🔨 Build Tab first (Rule 4.1)
+  useTabProfile(e); placeNew(e); if (!e._keepXY) stackNew(e); delete e._keepXY;      // on the Tab you are editing, else the 🔨 Build Tab (Rule 4.1)
   draft.elements.push(e); sel = { kind: 'el', id: e.name }; renderWs(); editItem('el', e.name);
 }
 // a new Temperature Probe for a Heating Element's ➕ Create new Temperature Probe… (2026-12-07): a Short Thermowell of the type picked,
@@ -9184,7 +9184,7 @@ async function newThermowell(length) {
   if (!D.visible) e.visibility = 'hidden';
   centerNew(e);       // so the Add box shows where it will go (Rule 18.26, as the Pump's)
   if (!(await newDeviceDialog(e, 'Temp', probeTitle(e)))) return;
-  useTabProfile(e); keepOnBuild(e); if (!e._keepXY) stackNew(e); delete e._keepXY;      // on the 🔨 Build Tab first (Rule 4.1)
+  useTabProfile(e); placeNew(e); if (!e._keepXY) stackNew(e); delete e._keepXY;      // on the Tab you are editing, else the 🔨 Build Tab (Rule 4.1)
   draft.elements.push(e); sel = { kind: 'el', id: e.name }; renderWs(); editItem('el', e.name);
 }
 
@@ -9389,7 +9389,7 @@ async function newIntegratedDevice(tname) {
 // A new Device or Widget goes in the center of the 🔨 Build Tab, in the part you see on the screen (OakBarn Brewery, 2026-11-13:
 // "X Y Positions of new items not needed as they are moved on a Build tab. A new Item on the Build Tab should go to Center")
 function centerNew(e) {
-  const b = curWs(); if (!b?.build) return;
+  const b = curWs(); if (!b?.build && !(b && editing)) return;      // the middle of the Build Tab, or of the Tab open in Edit layout
   const tw = +b.width || 1600, th = +b.height || 900, box = $('#wsScroll'), z = Z();
   const cx = box && box.clientWidth ? (box.scrollLeft + box.clientWidth / 2) / z : tw / 2;
   const cy = box && box.clientHeight ? (box.scrollTop + box.clientHeight / 2) / z : th / 2;
@@ -11055,7 +11055,7 @@ function addIpFit(fit, kind) {
 // picks the pump from the same list as Add Pump (and the Sump pump); its drawing, IPs, Cover and Overlay are a Pump Device's. No
 // Interface or Port: it is switched by hand, so it is a Confirmation Widget (.confirmation on). Made on the 🔨 Build Tab (Rule 4.1).
 async function addManualPump(pick) {
-  toBuild();
+  tabForNew();
   const k = pick || await pickModel('2. Pick the pump (a Manual Pump: you switch it by hand)', [...PUMP_MODELS.map(([t, k]) => [t, k, pumpPic(k)]), ['Sump pump', 'sump', SUMP[3].imageOff]]);
   if (!k) return;
   const D = TD(), sump = k === 'sump';
@@ -11219,6 +11219,15 @@ const TO_TPL = '\0toTemplates';       // "📁 Templates" in the Tab list of a v
 let wsTplOption = false;              // the Tab list being drawn offers it
 function nameTab(x) { return buildToOf(x) || x?.workspace; }      // the Tab whose ID ends its Suggested Name
 // put a new item on the Build Tab; the regular Tab it was given (the one picked in its Add box) is kept as buildTo
+// a Device or Widget added one by one while a regular Tab is open in Edit layout stays on that Tab, in the middle of what you see, and
+// the rest of the Tab stays as it is (OakBarn Brewery, 2026-12-08: "if you add a device the device is placed but the build tab remains
+// in built edit mode"); going to another Tab, or added on the 🔨 Build Tab, it starts on the Build Tab as before (Rule 4.1)
+function tabForNew() { const on = editing && curWs(); return on && !on.build ? on : toBuild(); }
+function placeNew(x) {
+  const on = editing && curWs();
+  if (on && !on.build && x?.workspace === on.name) return;
+  keepOnBuild(x);
+}
 function keepOnBuild(x) {
   const b = buildWs() || toBuild(); if (!b || !x) return;
   const to = x.workspace !== b.name && draft.workspaces.find(w => w.name === x.workspace && !w.build);
@@ -11246,7 +11255,7 @@ function toBuild() {
 }
 $('#buildTab').onclick = () => toBuild();
 $('#saveBuild').onclick = guard(saveBuild);
-const BUILD_HINT = '🔨 Build Tab: every new thing starts here (Add Device, Add Widget, Add equipment, fittings, pipes). The faint 🗺 Watermark is the Tab it goes to: its spot here is its spot there. 👁 Preview shows how it looks on Brew Day. Then press ✅ Finish Build ... to put it on its Tab or save it as a Template.';
+const BUILD_HINT = '🔨 Build Tab: every new thing starts here (Add Device, Add Widget, Add equipment, fittings, pipes); a Device or Widget added while another Tab is open in Edit layout goes on that Tab. The faint 🗺 Watermark is the Tab it goes to: its spot here is its spot there. 👁 Preview shows how it looks on Brew Day. Then press ✅ Finish Build ... to put it on its Tab or save it as a Template.';
 function setPreview(on) {
   if (on && !toBuild()) return;
   previewing = !!on && !!buildWs(); sel = null; drag = null;
