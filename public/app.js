@@ -4774,7 +4774,7 @@ function isOn(name) {
   if ('running' in v) return !!v.running;
   return !!v.value && v.value !== '0' && v.value !== 'false';
 }
-let drawPts = null, drawCursor = null, drawFrom = null, drawHose = false, drawOnIp = null, drawQd = false;
+let drawPts = null, drawAt = null, drawCursor = null, drawFrom = null, drawHose = false, drawOnIp = null, drawQd = false;
 // Quick Disconnects and Quick Disconnect hoses (Rule 5.28; the rest is with the End Cap code further down)
 const isQd = g => g?.kind === 'ip' && g.fitting === 'qd';
 const isQdHose = p => p?.kind === 'pipe' && p.hose && p.qd;
@@ -5756,9 +5756,11 @@ function renderPipes() {
     for (const q of drawPts) svg.append(mk('circle', { class: 'drawmark set', cx: q[0], cy: q[1], r: 9 }));
     // a big marker under the pointer, green when it is on an IP the pipe will join
     if (drawCursor) {
-      const [x, y] = drawCursor, on = !!drawOnIp, g = mk('g', { class: 'drawmark' + (on ? ' on' : '') });
-      const d = `M${x - 24} ${y}H${x - 7}M${x + 7} ${y}H${x + 24}M${x} ${y - 24}V${y - 7}M${x} ${y + 7}V${y + 24}`, r = on ? 16 : 12;
-      for (const cls of ['bk', 'wh']) g.append(mk('circle', { class: cls, cx: x, cy: y, r }), mk('path', { class: cls, d }));
+      // the circle is the join area (DRAW_JOIN_PX on the screen): every IP inside it can be joined
+      const [x, y] = drawCursor, on = !!drawOnIp, g = mk('g', { class: 'drawmark' + (on ? ' on' : '') }), r = drawJoinR(), k = Math.min(24, r * 0.6);
+      const d = `M${x - k} ${y}H${x - 5}M${x + 5} ${y}H${x + k}M${x} ${y - k}V${y - 5}M${x} ${y + 5}V${y + k}`;
+      const [ax, ay] = drawAt || drawCursor;
+      for (const cls of ['bk', 'wh']) g.append(mk('circle', { class: cls, cx: ax, cy: ay, r }), mk('path', { class: cls, d }));
       svg.append(g);
     }
   }
@@ -6275,15 +6277,10 @@ $('#ws').addEventListener('pointerdown', ev => {
   if (drawPts) {                                   // drawing a pipe or hose
     ev.preventDefault();
     if (!drawHose) { if (ev.pointerType !== 'mouse') drawStraight(ev); return; }   // a mouse sets pipe ends by double-click (see dblclick); a finger by tapping
-    const { c, id: ipId } = drawSnap(ev), last = drawPts[drawPts.length - 1];
-    if (ipId) {                                    // a hose starts on the first IP clicked and ends on the next one
-      if (!last) { drawFrom = ipId; drawPts.push(c); renderPipes(); return; }
-      if (ipId === drawFrom) return;
-      drawPts.push(c); finishPipe(ipId); return;
-    }
-    drawPts.push(c); renderPipes(); return;
-  }
-  // a fitting under the pointer wins over a coupling or let-go pipe end lying on it (OakBarn Brewery, 2026-11-23: "A Tee Should win ...
+    const s1 = drawSnap(ev);
+    if (s1.near.length > 1) { pickJoin(s1, p, ch => { if (drawPts) hoseClick(ch); }); return; }
+    hoseClick(s1); return;
+  }  // a fitting under the pointer wins over a coupling or let-go pipe end lying on it (OakBarn Brewery, 2026-11-23: "A Tee Should win ...
   // I am not sure we should even be able to grab a coupling unless you are back off a Fitting"; Rule 5.20): the end is grabbed off the fitting
   const onFit = fittingUnder(ev);
   // a let-go end under the pointer wins over the valve, pump or vessel IP it sits on, so it can always be grabbed
@@ -6379,7 +6376,8 @@ $('#ws').addEventListener('pointerdown', ev => {
 $('#ws').addEventListener('pointermove', ev => {
   if (lp && Math.hypot(ev.clientX - lp.x, ev.clientY - lp.y) > 8) cancelLongPress();
   if (drawPts) {
-    const { c, id } = drawSnap(ev), last = drawPts[drawPts.length - 1];
+    drawAt = canvasPt(ev);
+    const { c, id } = drawSnap(ev, drawAt), last = drawPts[drawPts.length - 1];
     drawCursor = !drawHose && last ? straightEnd(last, c, id).c : c; drawOnIp = id && (!last || drawHose || straightEnd(last, c, id).id) ? id : null;
     renderPipes(); return;
   }
@@ -6920,15 +6918,46 @@ function tcFitOnPipe(u) {
 }
 const TC_FIT_ROWS = () => TC_FIT_ADD.map(n => tplOf('fitting', n)).filter(Boolean).map(t => [`${t.name.replace(/_/g, ' ')}`, () => addTcFit(t.name)]);
 // Drawing: the pointer snaps onto an IP when it is close to one, else to the 5 px grid
-function drawSnap(ev) {
-  const p = canvasPt(ev), r = 16 / Z();
-  let best = null;
-  for (const q of allIps(wsName)) { const c = ipPoint(q.id, wsName); if (c) { const d = Math.hypot(c[0] - p[0], c[1] - p[1]); if (d <= r && (!best || d < best.d)) best = { d, c, id: q.id }; } }
+// The join area while drawing (OakBarn Brewery, 2026-12-08, his picture: "There is a green circle when trying to draw a pipe between two
+// IPs. The join area is to jump to align pipes and Joins need to be in that green circle area. If in more than one, ask which to join in
+// dialog with Numbers on the IPs of the join area enlarged"; "jump area too small"; Rule 5.37): the circle under the pointer is the join
+// area, DRAW_JOIN_PX on the screen at any zoom; every IP (or TC bend, pump spot) in it can be joined. near: all of them, nearest first
+const DRAW_JOIN_PX = 40;
+const drawJoinR = () => DRAW_JOIN_PX / Z();
+function drawSnap(ev, at) {
+  const p = at || canvasPt(ev), r = drawJoinR();
+  const near = [];
+  for (const q of allIps(wsName)) { const c = ipPoint(q.id, wsName); if (c) { const d = Math.hypot(c[0] - p[0], c[1] - p[1]); if (d <= r) near.push({ d, c, id: q.id }); } }
   if (!drawHose) for (const u of draft.graphics.filter(g => g.workspace === wsName && isTcFit(g) && TC_FIT_TPL[(g.fittings || [])[0]?.kind])) {     // the bend of a TC Pipe Fitting (Rule 5.25)
-    const c = tcBend(u); if (c) { const d = Math.hypot(c[0] - p[0], c[1] - p[1]); if (d <= r && (!best || d < best.d)) best = { d, c: c.map(Math.round), id: 'bend:' + u.id }; }
+    const c = tcBend(u); if (c) { const d = Math.hypot(c[0] - p[0], c[1] - p[1]); if (d <= r) near.push({ d, c: c.map(Math.round), id: 'bend:' + u.id }); }
   }
-  if (!best) best = pumpSpotHit(wsName, p, r, true);      // on or near a pump: the nearest of its 8 IPs (Rule 5.27)
-  return best ? { c: [...best.c], id: best.id } : { c: [snap(p[0]), snap(p[1])], id: null };
+  if (!near.length) { const sp = pumpSpotHit(wsName, p, r, true); if (sp) near.push({ d: 0, ...sp }); }      // on or near a pump: the nearest of its 8 IPs (Rule 5.27)
+  near.sort((a, b) => a.d - b.d);
+  // the same place twice (an IP and the bend on it) is one choice
+  const one = near.filter((x, i) => !near.slice(0, i).some(y => Math.hypot(y.c[0] - x.c[0], y.c[1] - x.c[1]) < 1));
+  const best = one[0];
+  return best ? { c: [...best.c], id: best.id, near: one.map(x => ({ c: [...x.c], id: x.id })) } : { c: [snap(p[0]), snap(p[1])], id: null, near: [] };
+}
+// more than one IP in the join area: the area enlarged in a pop-up, each IP numbered; a click on a number (or its button) joins it
+function pickJoin(s, at, done) {
+  const K = 3, BOX = 420, r = drawJoinR();
+  const view = h('div', { class: 'joinView', style: `width:${BOX}px;height:${BOX}px` });
+  const ws = $('#ws'), copy = ws.cloneNode(true);
+  copy.querySelectorAll('.drawmark').forEach(n => n.remove());
+  copy.classList.add('joinCopy'); copy.style.transform = `scale(${K})`; copy.style.transformOrigin = '0 0';
+  copy.style.left = `${BOX / 2 - at[0] * K}px`; copy.style.top = `${BOX / 2 - at[1] * K}px`;
+  view.append(copy, h('div', { class: 'joinRing', style: `left:${BOX / 2 - r * K}px;top:${BOX / 2 - r * K}px;width:${2 * r * K}px;height:${2 * r * K}px` }));
+  const close = () => d.close();
+  const go = x => { close(); done({ c: [...x.c], id: x.id }); };
+  s.near.forEach((x, i) => view.append(h('button', { type: 'button', class: 'joinNum', title: 'Join this one', style: `left:${BOX / 2 + (x.c[0] - at[0]) * K}px;top:${BOX / 2 + (x.c[1] - at[1]) * K}px`, onclick: () => go(x) }, String(i + 1))));
+  const labels = new Map(allIps(wsName).map(q => [q.id, q.label])), nameOf = x => x.id.startsWith('bend:') ? 'The bend of the fitting' : labels.get(x.id) || (g => g ? ipName(g) : x.id)(draft.graphics.find(y => y.id === x.id));
+  const d = h('dialog', { class: 'infoDlg joinDlg', 'data-nomenu': true },
+    h('div', { class: 'bar' }, h('h3', {}, 'Which one should it join?'), h('span', { class: 'spacer' }), h('button', { type: 'button', class: 'big', title: 'Join nothing: pick again', onclick: close }, 'Cancel')),
+    h('p', {}, `${s.near.length} IPs are in the join area. Click the number of the one to join.`),
+    view,
+    h('div', { class: 'vdBtns' }, ...s.near.map((x, i) => h('button', { type: 'button', class: 'big', title: nameOf(x), onclick: () => go(x) }, `${i + 1}. ${nameOf(x)}`))));
+  d.addEventListener('close', () => { d.remove(); renderPipes(); });
+  document.body.append(d); d.showModal();
 }
 // A pipe runs only Horizontal, Vertical or at 45 degrees from its start (Fritz, 2026-11-02, Rule 5.19). It ends on the IP picked
 // only when that IP is on one of those lines from the start; anywhere else the end goes on the nearest line, level with the pointer.
@@ -6971,10 +7000,24 @@ function levelJoin(a, p) {
   else { cid = endCoupling(q.points, i, k === 'from' ? 1 : q.points.length - 2); q[k] = cid; delete q[k === 'from' ? 'plainFrom' : 'plainTo']; }
   return { c: [end[0], a[1]], id: cid };
 }
-function drawStraight(ev) {
-  const s0 = drawSnap(ev), c = s0.c, id = bendJoint(s0.id);
+// a hose click on the point picked: a hose starts on the first IP clicked and ends on the next one
+function hoseClick({ c, id: ipId }) {
+  const last = drawPts[drawPts.length - 1];
+  if (ipId) {
+    if (!last) { drawFrom = ipId; drawPts.push(c); renderPipes(); return; }
+    if (ipId === drawFrom) return;
+    drawPts.push(c); finishPipe(ipId); return;
+  }
+  drawPts.push(c); renderPipes();
+}
+function drawStraight(ev, picked) {
+  const at = ev.at || canvasPt(ev), s1 = picked || drawSnap(ev, at);
+  // with its start set, only the IPs the pipe can reach straight (Rule 5.19) are choices
+  if (!picked && drawPts.length) s1.near = s1.near.filter(x => straightEnd(drawPts[0], x.c, x.id).id);
+  if (!picked && s1.near.length > 1) { pickJoin(s1, at, ch => { if (drawPts) drawStraight({ at }, ch); }); return; }
+  const s0 = s1, c = s0.c, id = bendJoint(s0.id);
   if (!drawPts.length) { drawPts.push(c); drawFrom = id; $('#editHint').textContent = 'Start set. Move to the length you want and double-click (or tap) the end. Esc cancels.'; renderPipes(); return; }
-  const a = drawPts[0], lv = levelJoin(a, canvasPt(ev));
+  const a = drawPts[0], lv = picked?.id ? null : levelJoin(a, at);
   if (lv) { drawPts.push(lv.c); finishPipe(lv.id); return; }
   const e = straightEnd(a, c, id);
   if (e.c[0] === a[0] && e.c[1] === a[1]) return;
