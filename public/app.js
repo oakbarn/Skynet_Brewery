@@ -15374,7 +15374,8 @@ async function deleteItem(kind, item) {
   // no "Delete this item?" box (OakBarn Brewery, 2026-11-23: "getting the annoying Do you really want do delete nanny popup. Could a
   // simple CTRL + Z restore a Delete ?"; Rules 2.64 and 5.37): it goes at once, and ↩ Put back (Ctrl+Z) brings it back
   const delWho = item.label || item.name || lockName(item); pushUndo(`delete ${delWho}`);
-  if (kind === 'el') draft.elements = draft.elements.filter(e => e !== item && !(item.gasValve && e.burnerOf === item.name) && !(item.litAlarm && e.name === item.litAlarm && e.litFor === item.name));      // its Burner Lit Alarm goes with it else if (item.kind === 'pipe') deletePipe(item); else draft.graphics = draft.graphics.filter(g => g !== item);
+  if (kind === 'el') draft.elements = draft.elements.filter(e => e !== item && !(item.gasValve && e.burnerOf === item.name) && !(item.litAlarm && e.name === item.litAlarm && e.litFor === item.name));      // its Burner Lit Alarm goes with it
+  else if (item.kind === 'pipe') deletePipe(item); else draft.graphics = draft.graphics.filter(g => g !== item);      // a comment once hid this line (PR 722): nothing on a Tab but Devices and Widgets was deleted
   const gone = type === 'ip' ? [item.id, ...eqPorts(item).map(q => q.id)] : hasIps(item) ? devIps(item).map(q => q.id) : isClone(item) ? [`dev:${item.name}:in`, `dev:${item.name}:out`] : eqPorts(item).map(q => q.id);
   for (const g of kids) gone.push(`dev:${g.name}:in`, `dev:${g.name}:out`);
   draft.graphics = draft.graphics.filter(g => !kids.includes(g));

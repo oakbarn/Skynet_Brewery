@@ -39,6 +39,7 @@ const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'
 assert.match(srv, /new BurnerLight\(\{ store/, 'the Brain runs it');
 assert.match(app, /if \(x\.k === 'burner'\) e\.litAlarm = burnerLitAlarm\(/, 'Save and Build all gives each burner its Burner Lit Alarm');
 assert.match(app, /IGNITE_MS = 10000, FLAME_AT_MS = 8000/, 'the bolt 10 s, the flames from 8 s');
+assert.match(app, /\n  else if \(item\.kind === 'pipe'\) deletePipe\(item\); else draft\.graphics = draft\.graphics\.filter\(g => g !== item\);/, 'Delete takes pipes, hoses, fittings and vessels off the Tab (not hidden in a comment)');
 assert.match(app, /ovl = lit && !isGasBurner\(e\) &&/, 'a gas burner never draws its On Overlay: the flames show it is on');
 assert.match(app, /const base = 'skn_ALM_' \+/, 'a Skynet alarm (skn_)');
 assert.match(app, /if \(litOf\) return toast\(/, 'it can not be deleted alone');
