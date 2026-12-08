@@ -8,4 +8,6 @@ The buttons:
 - **Maybe later** asks again after the usual wait.
 - **Become a Patron** opens the Patron page on oakbarnbrewery.com and waits longer before asking again.
 
+The **🍺 beer** item at the top of the **☰ Menu** opens the same PayPal page any time.
+
 A Patron never sees the pop-up. Its settings are built in and are not shown in Settings.

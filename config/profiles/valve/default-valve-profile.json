@@ -1,0 +1,11 @@
+{
+  "name": "Default Valve Profile",
+  "notes": "The Valve Profile a new User Defined valve starts with: the vertical ball valve picture (motor right) and the Lightning Bolt Overlay. Change it here, or make another and mark it Default.",
+  "imageClosed": "Images/Skynet/Valves/Motorized_TC15_Ball_Valve_Vertical.svg",
+  "orientation": "v",
+  "imageOverlay": "Images/Skynet/On_Off/Overlay_Bolt.svg",
+  "isDefault": true,
+  "created": "2026-12-08T02:16:21.882Z",
+  "updated": "2026-12-08T02:16:21.882Z",
+  "_key": "ke4b6296a650bcc84"
+}

@@ -20418,6 +20418,8 @@ const paneDirty = () => menuTab === 'equipment' ? eqDirty : !!profDirty[menuTab]
 function renderMenu() {
   if (!S?.profiles) return;
   const list = $('#menuList'); list.innerHTML = '';
+  // OakBarn Brewery, 2026-12-07: "we could put the button at the top of the Hamburger menu also": Buy Fritz a beer heads the ☰ Menu for everyone
+  list.append(h('button', { role: 'menuitem', class: 'menuItem', title: 'Opens the PayPal Donate page', onclick: () => { closeMenuList(); openLink(S.donateLink); } }, '🍺 ' + (donation().button.trim() || 'Buy Fritz a beer')));
   if (view === 'workspace' && !menuTab && menuBarHides()) list.append(h('button', { role: 'menuitem', class: 'menuItem', title: 'The Top Line: Schema, Processes, Variables, Log, Settings, Help, Sign out', onclick: () => { closeMenuList(); showMenuBar(menuBarHidden()); } }, menuBarHidden() ? '▼ Show Top Line' : '▲ Hide Top Line'));
   menuItems(list, fn => () => { closeMenuList(); fn(); });
   const tabs = $('#menuTabs'); tabs.innerHTML = '';

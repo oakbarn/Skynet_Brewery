@@ -60,3 +60,7 @@ assert.doesNotMatch(idx, /Already donated|donateSettings|fritz\.range/, 'no Alre
 assert.match(app, /\$\('#donateGo'\)\.onclick = \(\) => \{ openLink\(d\.link\); close\(d\.donatedDays\)/, 'Buy Fritz a beer: gone for 180 days');
 assert.match(app, /if \(S\.patron\?\.active\) return;/, 'a Patron never sees it');
 assert.match(app, /\$\('#donateDone'\)\.onclick = \(\) => \{ openLink\(PATRON_PAGE\)/, 'Become a Patron opens the Patron page');
+// Buy Fritz a beer goes to OakBarn Brewery's PayPal Donate button (hosted_button_id, no email in the link)
+const { DONATE_LINK } = await import('../lib/donation.js');
+assert.match(app, /const list = \$\('#menuList'\); list\.innerHTML = '';\n  \/\/[^\n]*\n  list\.append\(h\('button'[^\n]*openLink\(S\.donateLink\)/, '🍺 Buy Fritz a beer heads the ☰ Menu');
+assert.equal(DONATE_LINK, 'https://www.paypal.com/donate/?hosted_button_id=P89REAV28LFF6');

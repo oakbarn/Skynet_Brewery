@@ -8,4 +8,6 @@ Les boutons :
 - **Maybe later** (peut-être plus tard) redemande après l'attente habituelle.
 - **Become a Patron** (devenir Patron) ouvre la page Patron sur oakbarnbrewery.com et attend plus longtemps avant de redemander.
 
+L'élément **🍺 bière** en haut du **☰ Menu** ouvre la même page PayPal à tout moment.
+
 Un Patron ne voit jamais la fenêtre. Ses réglages sont intégrés et ne s'affichent pas dans Settings.
