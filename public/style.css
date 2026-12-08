@@ -2381,9 +2381,13 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 @media (prefers-reduced-motion: reduce) { .el > .igniteBolt { animation: none; } }
 
 /* a Flat Plate igniter glows red while it is hot (on the burner, Skynet pictures 296/297) */
-.el.plateGlow { filter: drop-shadow(0 0 2px #ff3b1f) drop-shadow(0 0 5px #ff5a1f) drop-shadow(0 0 9px rgba(255, 90, 31, .7)); animation: plateGlow 1.6s ease-in-out infinite alternate; }
-@keyframes plateGlow { from { filter: drop-shadow(0 0 2px #ff3b1f) drop-shadow(0 0 4px #ff5a1f); } to { filter: drop-shadow(0 0 3px #ff3b1f) drop-shadow(0 0 7px #ff5a1f) drop-shadow(0 0 12px rgba(255, 90, 31, .8)); } }
-@media (prefers-reduced-motion: reduce) { .el.plateGlow { animation: none; } }
+/* an Igniter while it is On (2026-12-08): its Overlay, a Red, Orange or Yellow Glow (--igGlow), or a Small Flashing Lightning Bolt */
+.el.igGlow { filter: drop-shadow(0 0 2px var(--igGlow)) drop-shadow(0 0 5px var(--igGlow)); animation: igGlow 1.6s ease-in-out infinite alternate; }
+@keyframes igGlow { from { filter: drop-shadow(0 0 2px var(--igGlow)) drop-shadow(0 0 4px var(--igGlow)); } to { filter: drop-shadow(0 0 3px var(--igGlow)) drop-shadow(0 0 7px var(--igGlow)) drop-shadow(0 0 12px var(--igGlow)); } }
+.el > .igBolt { position: absolute; left: 50%; top: 50%; width: 30%; max-width: 24px; aspect-ratio: 20 / 32; transform: translate(-50%, -50%); pointer-events: none; animation: igniteFlash .25s steps(2, jump-none) infinite; z-index: 3; }
+.el > .igBolt svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 3px #ffe14d); }
+@media (prefers-reduced-motion: reduce) { .el.igGlow, .el > .igBolt { animation: none; } }
+#dlgBody > .igHide { display: none !important; }
 
 /* Edit layout (OakBarn Brewery, 2026-12-07, Manifold 1, item 3: "get rid of the Green Circle (Valve Open) ... it does not need to show when
    on the build Tab"): a valve's open sign (the Manual Valve green ring, a Valve Tee's ring or bolt) shows only on Brew Day */

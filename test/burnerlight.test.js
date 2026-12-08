@@ -69,3 +69,13 @@ assert.match(app, /function potUnitsTurn\(w\)/, 'a Units change turns Height and
 assert.match(app, /w\._u = w\.units; w\.units = showUnits\(\);/, 'the questions start in the Default settings Units');
 assert.match(app, /const W = chainBase\(g\), EL = /, 'the Sparge Return chain is sized from the fittings on its Tab');
 assert.match(app, /const lk = VB_LOOK\[x\.vpKind === 'element' \? 'element' : 'probe'\]; x\.w = lk\.w; x\.h = lk\.h; continue;/, 'a fitted Build keeps the readouts at the sample size');
+// a Gas Burner Valve has no Overlay row (2026-12-07): its Toggle and Database and .API stay
+assert.match(app, /const MBV_TOGGLE_OVERLAY = \(it, x = \{\}\) => it\?\.gasValve \? noOverlayRows\(/, 'no Overlay in its Add box');
+assert.match(app, /if \(isGasBurner\(it\) \|\| it\?\.gasValve \|\| it\?\.igniter\) list = list\.flatMap\(f => Array\.isArray\(f\) && f\[0\] === 'imageOverlay' \? noOverlayRows\(f\) : \[f\]\);/, 'no Overlay in its Properties');
+// the Igniter's box (2026-12-08, his Gas Burner Valve PDF): Overlay Type and Overlay; Stand Alone pictures; Width and Height only Stand Alone
+assert.match(app, /const IGNITER_LOOKS = \[\['integrated', 'Integrated'\], \['standalone', 'Stand Alone'\]\];/);
+assert.match(app, /const IGNITER_GLOWS = \[\['bolt', 'Small Flashing Lightning Bolt'\], \['red', 'Red Glow'\], \['orange', 'Orange Glow'\], \['yellow', 'Yellow Glow'\]\];/);
+assert.match(app, /c\?\.classList\.toggle\('igHide', !alone\)/, 'Width and Height only when Stand Alone');
+assert.match(app, /if \(k === 'igniter'\) setTimeout\(\(\) => oks\[0\]\?\.focus\(\), 0\);/, 'Igniter Type, then Save');
+assert.match(app, /const burnerOfIg = \(e, els = L\(\)\.elements\) => e\?\.burnerOf && !igniterAlone\(e\)/, 'a Stand Alone igniter is not drawn on its Burner');
+for (const f of ['Flat_Plate_Off', 'Flat_Plate_On', 'Pilot_Off', 'Pilot_On']) assert.ok(fs.existsSync(new URL(`../media/Images/Skynet/Other_Equipment/Skynet_Igniter_${f}.svg`, import.meta.url)), f);

@@ -1747,15 +1747,25 @@ const IGNITER_BURNER = {
   flat: { pics: [OE + 'Skynet_Burner_Flat_Plate_Off.svg', OE + 'Skynet_Burner_Flat_Plate_On.svg'], at: { x: 193.5 / 400, y: 228 / 400, w: 14.5 / 400, h: 24.5 / 400 } },
   pilot: { pics: [OE + 'Skynet_Burner_Pilot_Light_Off.svg', OE + 'Skynet_Burner_Pilot_Light_On.svg'], at: { x: 189.5 / 400, y: 207.5 / 400, w: 24.5 / 400, h: 53.5 / 400 } } };
 IGNITER_BURNER.pilotValve = IGNITER_BURNER.pilot;
+// the Igniter's Overlay Type and Overlay (OakBarn Brewery, 2026-12-08, his Gas Burner Valve PDF): Integrated, laid on its Burner's front center
+// jet (the pictures above), or Stand Alone, an item of its own with its own Width and Height and its own pictures (Skynet drawings 298-301,
+// "Draw my own like it", "Draw a Stand alone Pilot Flame"); while it is On it shows a Small Flashing Lightning Bolt or a Red, Orange or Yellow Glow
+const IGNITER_LOOKS = [['integrated', 'Integrated'], ['standalone', 'Stand Alone']];
+const IGNITER_GLOWS = [['bolt', 'Small Flashing Lightning Bolt'], ['red', 'Red Glow'], ['orange', 'Orange Glow'], ['yellow', 'Yellow Glow']];
+const IGNITER_GLOW_COLOR = { red: '#ff3b1f', orange: '#ff8a1f', yellow: '#ffd21f' };
+const IGNITER_ALONE = { flat: [OE + 'Skynet_Igniter_Flat_Plate_Off.svg', OE + 'Skynet_Igniter_Flat_Plate_On.svg'], pilot: [OE + 'Skynet_Igniter_Pilot_Off.svg', OE + 'Skynet_Igniter_Pilot_On.svg'] };
+IGNITER_ALONE.pilotValve = IGNITER_ALONE.pilot;
+const igniterAlone = e => e?.igniterLook === 'standalone';
+const igniterPics = e => (igniterAlone(e) ? IGNITER_ALONE[e.igniter] : IGNITER_BURNER[e.igniter]?.pics) || IGNITER_BURNER.flat.pics;
 const igniterOnBurner = e => Object.values(IGNITER_BURNER).find(b => b.pics[0] === e?.imageOff);
-const IGNITER_PICS = new Set(['Images/Skynet/Lights_LEDs/led_green.svg', 'Images/Skynet/Lights_LEDs/led_red.svg', 'Images/Skynet/Lights_LEDs/led_off.svg', ...IGNITER_PIC.flat, ...IGNITER_PIC.pilot, ...Object.values(IGNITER_BURNER).flatMap(b => b.pics)]);
+const IGNITER_PICS = new Set(['Images/Skynet/Lights_LEDs/led_green.svg', 'Images/Skynet/Lights_LEDs/led_red.svg', 'Images/Skynet/Lights_LEDs/led_off.svg', ...IGNITER_PIC.flat, ...IGNITER_PIC.pilot, ...Object.values(IGNITER_BURNER).flatMap(b => b.pics), ...Object.values(IGNITER_ALONE).flat()]);
 // ---- The Gas Burner, a combo Device like a Vessel Device (OakBarn Brewery, 2026-12-07: "a sort of a combo device like a Vessel"; he picked
 // "Fold it into the Burner" over a Hidden Locked Igniter): the Gas Valve Device IS the Burner (its pictures are the burner, the flame while
 // the valve is open), and its Igniter (Flat Plate or Pilot) is built in: .burnerOf = the Gas Valve's Name. The Igniter keeps its own Port
 // and its own Properties (double-click it), sits on the burner's front center jet, moves, sizes, locks and deletes with the Burner, and is
 // never an item of its own on the Tab (Rule 2.75).
-const burnerOfIg = (e, els = L().elements) => e?.burnerOf ? els.find(x => x.name === e.burnerOf && x.gasValve) || null : null;
-const burnerIgniter = (b, els = L().elements) => b?.gasValve && !b.burnerOf ? els.find(x => x.burnerOf === b.name) || null : null;
+const burnerOfIg = (e, els = L().elements) => e?.burnerOf && !igniterAlone(e) ? els.find(x => x.name === e.burnerOf && x.gasValve) || null : null;
+const burnerIgniter = (b, els = L().elements) => b?.gasValve && !b.burnerOf ? els.find(x => x.burnerOf === b.name && !igniterAlone(x)) || null : null;
 function seatIgniter(ig, b) {
   const t = IGNITER_BURNER[ig.igniter] || igniterOnBurner(ig) || IGNITER_BURNER.flat, f = t.at, r = elGeom(b), bw = +r.w || 200;
   Object.assign(ig, { workspace: b.workspace, x: Math.round((+r.x || 0) + bw * f.x), y: Math.round((+r.y || 0) + bw * f.y), w: Math.max(6, Math.round(bw * f.w)), h: Math.max(10, Math.round(bw * f.h)), hideName: true, hideValue: true });
@@ -1769,7 +1779,10 @@ function gasBurnerRows(it) {
     ...(ig ? [['_bIg', 'Igniter (built in)', 'ro', `${ig.label || ig.name} (${ig.name})`, false, false, { tip: BURNER_PART_TIP }]] : [])];
 }
 // every built-in Igniter back on its Burner (Edit layout opens, a Burner moved or resized, Save layout)
-function seatIgniters(d) { for (const ig of d.elements.filter(e => e.burnerOf)) { const b = burnerOfIg(ig, d.elements); if (b) seatIgniter(ig, b); } }
+function seatIgniters(d) {
+  for (const ig of d.elements.filter(e => e.igniter && igniterAlone(e) && (!e.imageOn || IGNITER_PICS.has(e.imageOn)))) [ig.imageOff, ig.imageOn] = igniterPics(ig);      // Stand Alone: its own pictures (a picture of the user's own stays)
+  for (const ig of d.elements.filter(e => e.burnerOf)) { const b = burnerOfIg(ig, d.elements); if (b) seatIgniter(ig, b); }
+}
 // while a Burner is dragged or resized: its Igniter goes with it on the screen
 function seatIgniterNode(b) {
   const ig = burnerIgniter(b, draft.elements); if (!ig) return;
@@ -1779,6 +1792,8 @@ function seatIgniterNode(b) {
 const IGNITER_TYPES = POT_IGNITER.filter(([k]) => k !== 'none');
 const BURNER_PART_TIP = 'The Igniter is built into its Burner: it sits on the burner and moves, sizes and deletes with it. It keeps its own Port. Double-click it for its own settings.';
 const IGNITER_TIP = 'The kind of igniter that lights the burner, as picked for the vessel.';
+const IGNITER_LOOK_TIP = 'Integrated: the igniter sits on the front center jet of its burner and moves with it. Stand Alone: an item of its own, with its own picture, Width and Height.';
+const IGNITER_GLOW_TIP = 'What shows on the igniter while it is On: a small flashing lightning bolt, or a red, orange or yellow glow.';
 const IGNITER_LEAVE = 'Generally a bad idea to have other pictures than igniters on an Igniter.';
 const inGroup = (p, g) => !g || (g === IGNITER_GROUP ? IGNITER_PICS.has(p) : g === '-' ? !groupOf(p) : groupOf(p).toLowerCase() === g.toLowerCase());
 let lastGroup = {}; try { lastGroup = JSON.parse(localStorage.getItem('picGroup') || '{}'); } catch { }
@@ -2995,7 +3010,9 @@ function splitPipeFor(it) {
   const ws = it.workspace, ports = splitPorts(it);
   if (ports.length !== 2) return null;
   const gm = mv ? it : elGeom(it), box = { x: gm.x || 0, y: gm.y || 0, w: gm.w || (mv ? 30 : 120), h: gm.h || (mv ? 30 : 60) };
-  const mid = [box.x + box.w / 2, box.y + box.h / 2];
+  // the pipe nearest its IPs' line wins, not the one nearest the middle of its box: a Motorized valve's box takes in its motor too, so its
+  // middle can sit nearer a pipe above it (OakBarn Brewery, 2026-12-08: "Place Valve Here but jumps to" the pipe above)
+  const mid = [(ports[0].c[0] + ports[1].c[0]) / 2, (ports[0].c[1] + ports[1].c[1]) / 2];
   // still joined to its own pipes and dropped on another pipe: it lets go of them (their ends stay, red), then cuts the pipe it is on
   // (OakBarn Brewery, 2026-11-24: "Still cannot join a Pump to a pipe"; Rule 5.26); ↩ Put back (Ctrl+Z) undoes the move
   const own = [...ports.map(q => q.id), ...(mv ? [it.id] : [])].flatMap(id => pipesOn(id, ws));
@@ -3004,10 +3021,15 @@ function splitPipeFor(it) {
     const gap = Math.max(45, Math.ceil(9 * pipeWidth(p) / 5) * 5);      // room for a TC elbow (Rule 5.25) between the turns
     const plan = splitAt(p.points[0], p.points[1], box, ports, { gap, aOpen: !!ownCoupling(p.from, p), bOpen: !!ownCoupling(p.to, p) });
     if (!plan) continue;
-    if (!plan.ok) { why = why || { ok: false, text: `${p.name || 'The pipe'} was not cut: ${plan.why}. Flip it or move it and drop it again (Rule 5.26).` }; continue; }
     const d = p.points[0][1] === p.points[1][1] ? Math.abs(p.points[0][1] - mid[1]) : Math.abs(p.points[0][0] - mid[0]);
+    // the pipe at its IPs too short to cut: it stays and says so, never jumps to another pipe that runs through its box (OakBarn Brewery,
+    // 2026-12-08: "I made the pipe longer and it linked properly")
+    const along = (p.points[0][1] === p.points[1][1]) === (Math.abs(ports[0].c[0] - ports[1].c[0]) >= Math.abs(ports[0].c[1] - ports[1].c[1]));      // runs the way its IPs do
+    if (!plan.ok) { if (!why || (along ? d : Infinity) < why.d) why = { ok: false, d: along ? d : Infinity, text: `${p.name || 'The pipe'} was not cut: ${plan.why}. Flip it or move it and drop it again (Rule 5.26).` }; continue; }
     if (!best || d < best.d) best = { p, plan, d };
   }
+  if (why && (!best || why.d < best.d)) best = null;
+  if (why) delete why.d;
   if (!best) return why;
   let letGo = 0; if (own.length) { const j = grabJoins(it); unlockJoins(j); letGo = j.length; }
   const r = applySplit(it, best.p, best.plan, mv ? (it.name || 'the Manual Valve') : it.name, '5.26');
@@ -3598,8 +3620,7 @@ const IGNITE_BOLT = '<svg viewBox="0 0 20 32" xmlns="http://www.w3.org/2000/svg"
 function igniteBolt(n, e, e0, on, img) {
   // every gas burner: no flames for its first 8 s ("gas valve, after 8 seconds Blue Flame, after 10 second Warning"); the bolt only with ignition
   // (2026-12-07: "On pilot light": a Pilot Light burner has no bolt, only the flames at 8 s)
-  const ig = e.flameIgniter && (draft || S.config).elements.find(x => x.name === e.flameIgniter);
-  const bolt = (e.imageOn || '') === IGNITE_PIC || (!!ig && !/Pilot_Light/.test(`${ig.imageOff || ''} ${ig.imageOn || ''}`)), mine = bolt || isGasBurner(e);
+  const bolt = (e.imageOn || '') === IGNITE_PIC, mine = bolt || isGasBurner(e);      // an Igniter shows its own Overlay while it is On (2026-12-08)
   let b = n.querySelector(':scope > .igniteBolt');
   if (!mine || !on || editing) { n._igniteAt = 0; clearTimeout(n._igniteT); b?.remove(); return img; }
   const at = n._igniteAt ||= Date.now(), gone = Date.now() - at, left = IGNITE_MS - gone;
@@ -3790,7 +3811,9 @@ function fillEl(n, e0) {
   }
   n.classList.toggle('on', on && e.type !== 'picture');
   img = igniteBolt(n, e, e0, on, img);      // firing: the burner without flames, the bolt on its jet
-  n.classList.toggle('plateGlow', on && !editing && (e.imageOn || '') === IGNITER_BURNER.flat.pics[1]);      // a Flat Plate igniter glows red while it is hot
+  { const gl = e.igniter && on && !editing ? e.igniterGlow || 'bolt' : '', col = IGNITER_GLOW_COLOR[gl];      // an Igniter while it is On: its Overlay (2026-12-08)
+    n.classList.toggle('igGlow', !!col); if (col) n.style.setProperty('--igGlow', col); else n.style.removeProperty('--igGlow');
+    let ib = n.querySelector(':scope > .igBolt'); if (gl === 'bolt' && !ib) { ib = h('div', { class: 'igBolt', 'aria-hidden': 'true' }); ib.innerHTML = IGNITE_BOLT; n.append(ib); } else if (gl !== 'bolt') ib?.remove(); }
   n.classList.toggle('vhidden', v.visibility === 'hidden' || v.hidden === true || (e.type === 'alarm' && !!e.alarmClass && !v.active) || (e.type === 'soundPlayer' && !v.active));   // .hidden = true wins over .visible = true; an Alarm Widget shows only while it is On (Rule 7.21; faint in Edit layout)
   n.classList.toggle('fault', !!v.fault);
   // a picture that is not in the media folders (BruControl pictures not copied yet) would leave a see-through
@@ -8205,6 +8228,7 @@ async function buildBrewery(a, how) {
     // each one as saved on the list: its Name, Label, Interface and Device Type
     for (const [k] of want) { const dv = devs[`${tg}_${BUILD_SPOT_DEV[k]}`], e = vpEl(g, k, draft.elements); if (!e) continue;
       for (const f of ['name', 'label', 'device', 'typeCode', 'hideName']) if (dv[f] !== undefined) e[f] = dv[f];
+      if (e.vpKind === 'element' || e.type === 'temperature') e.hideName = false;      // its Label on top, as on the 3 Vessel sample (2026-12-08, VB_LOOK)
       // an Element: its Temperature Probe (its vessel's probe to start) and its Heating Method's settings, as saved on the list
       if (e.vpKind === 'element') for (const f of ['input', 'heatMethod', ...HEAT_METHODS.flatMap(([m]) => HEAT_SETTINGS[m].map(z => z[1]))]) if (dv[f] !== undefined) e[f] = dv[f];
       placed.add(`${tg}_${BUILD_SPOT_DEV[k]}`); }
@@ -8277,7 +8301,8 @@ async function buildBrewery(a, how) {
     if (x.k === 'burner' && !u.burner) { const bw = Math.min(200, u.w || 200); if (!GAS_BURNER_PICS[e.gasValve]) [e.imageOff, e.imageOn] = [BURNER_OFF, BURNER_ON];
       Object.assign(e, { w: bw, h: bw, x: u.x + Math.round(((u.w || bw) - bw) / 2), y: u.y - 20, hideValue: true }); u.burner = e; u.y += bw - 10; }
     // the Igniter built into its Burner, on the burner's front center jet (OakBarn Brewery, 2026-12-06; folded in 2026-12-07)
-    else if (x.k === 'igniter' && u.burner && !GAS_BURNER_PICS[u.burner.gasValve]) { e.burnerOf = u.burner.name; u.burner.flameIgniter = e.name; seatIgniter(e, u.burner); }
+    else if (x.k === 'igniter' && u.burner && !GAS_BURNER_PICS[u.burner.gasValve] && !igniterAlone(e)) { e.burnerOf = u.burner.name; u.burner.flameIgniter = e.name; seatIgniter(e, u.burner); }
+    else if (x.k === 'igniter' && u.burner && igniterAlone(e)) { u.burner.flameIgniter = e.name; e.x = u.x + u.n * ((+e.w || 150) + 30); e.y = u.y; u.n++; }      // Stand Alone: beside its Burner, still its Flame Out igniter
     else { e.x = u.x + u.n * ((+e.w || 150) + 30); e.y = u.y; u.n++; }
     useTabProfile(e); hotOnly(e, x.t); stackNew(e); draft.elements.push(e); placed.add(x.id);
     // its Burner Lit Alarm (OakBarn Brewery, 2026-12-07: "A warning pops up (with sound so use a real alarm widget.) This must be
@@ -8524,6 +8549,7 @@ async function newDeviceDialog(e, hint, what) {
     ...(e.gasValve ? [['gasValve', 'Gas Valve Type', 'sel', GAS_VALVE_TYPES.map(([k, w]) => [k, shortWords(w)]), false, false, { tip: 'The kind of gas valve it is, as on the real valve.' }],
       ['gasPower', 'Opens on', 'sel', GAS_VALVE_POWER, false, false, { tip: 'The power that opens the valve, as on its label.' }]] : []),
     ...(e.igniter ? [['igniter', 'Igniter Type', 'sel', IGNITER_TYPES, false, false, { tip: IGNITER_TIP }],
+      ['igniterLook', 'Overlay Type', 'sel', IGNITER_LOOKS, false, false, { tip: IGNITER_LOOK_TIP }], ['igniterGlow', 'Overlay', 'sel', IGNITER_GLOWS, false, false, { tip: IGNITER_GLOW_TIP }],
       // its Graphic is active: a click opens its two Pictures (OakBarn Brewery, 2026-12-06, his Igniter picture: "Should be active")
       ['imageOn', 'Picture when on', 'gpick', 'onoff', false, false, after], ['imageOff', 'Picture when off', 'gpick', 'onoff', false, false, after]] : []),
     ...(elem ? [['heatMethod', 'Primary Heating Method', 'sel', methodChoices(), false, false, { tip: 'The method it starts in. It can be switched on the Tab at any time, or by a Process.' }]] : []),
@@ -8553,7 +8579,7 @@ async function newDeviceDialog(e, hint, what) {
   // (a Motorized Ball Valve: mBV_1, mBV_2 ...); it can be changed, never left blank, and the focus starts on the next empty field
   if (mbv && !String(work.label ?? '').trim()) work.label = autoLabel(e.gasValve ? 'user_GV' : 'mBV');      // a Gas Valve: user_GV_1 (OakBarn Brewery, 2026-11-30: "label will start with user_")
   if (e.gasValve) Object.assign(work, { gasValve: e.gasValve, gasPower: e.gasPower, burnerVoice: e.burnerVoice ?? '' });
-  if (e.igniter) Object.assign(work, { igniter: e.igniter, imageOff: e.imageOff, imageOn: e.imageOn });      // its pictures show on its Graphic
+  if (e.igniter) Object.assign(work, { igniter: e.igniter, igniterLook: e.igniterLook || 'integrated', igniterGlow: e.igniterGlow || 'bolt', imageOff: e.imageOff, imageOn: e.imageOn });      // its pictures show on its Graphic
   { const hm = heatMode(e); if (hm != null && !String(work.label ?? '').trim()) work.label = autoLabel(hm ? 'hE_' + hm : 'hE'); }     // a Heating Element: hE_1 (its method can change, Rule 6.19); the old control Devices hE_PID_1 ...
   if (pr && !String(work.label ?? '').trim()) work.label = probeAutoLabel(work.typeCode || defaultCode(e));       // a Temperature Probe: tP_1W_1, tP_RTD_1 ... (Rule 18.26)
   if (pwm && !String(work.label ?? '').trim()) work.label = autoLabel(pwmAutoLabel(e));      // PWM_1, 4_20_1, 0_10_1 ... (Fritz, 2026-11-05, Rule 18.25)
@@ -8647,6 +8673,19 @@ async function newDeviceDialog(e, hint, what) {
     $('#dlg').close('ivKind'); };
   if (ivDevice && e.type === 'temperature') dlgEl.addEventListener('change', probeKind, true);
   dlgEl.addEventListener('input', apiSame, true); dlgEl.addEventListener('change', apiSame, true); setTimeout(() => apiSameSync(dlgEl), 0);      // every Device dialog
+  // an Igniter (OakBarn Brewery, 2026-12-08, his Gas Burner Valve PDF): the focus on 1. Igniter Type, then 2. Save; Width and Height only when
+  // Stand Alone (an Integrated one is sized by its Burner); its Graphic follows its Igniter Type and Overlay Type
+  const igBox = ev => {
+    if (!e.igniter) return;
+    const k = ev?.target?.dataset?.k, v = kk => body.querySelector(`[data-k="${kk}"]`)?.value, alone = v('igniterLook') === 'standalone';
+    for (const kk of ['w', 'h']) { const cell = body.querySelector(`[data-k="${kk}"]`)?.closest('#dlgBody > *'); if (cell) for (const c of [cell, cell.previousElementSibling]) c?.classList.toggle('igHide', !alone); }
+    if (k === 'igniter' || k === 'igniterLook') {
+      const [off, on] = igniterPics({ igniter: v('igniter'), igniterLook: v('igniterLook') });
+      for (const [kk, pic] of [['imageOff', off], ['imageOn', on]]) { const i = body.querySelector(`[data-k="${kk}"]`); if (i && (!i.value || IGNITER_PICS.has(i.value))) { if (![...(i.options || [])].some(o => o.value === pic) && i.tagName === 'SELECT') i.append(h('option', { value: pic }, pic.split('/').pop())); i.value = pic; i.dispatchEvent(new Event('change', { bubbles: true })); } }
+    }
+    if (k === 'igniter') setTimeout(() => oks[0]?.focus(), 0);
+  };
+  if (e.igniter) { dlgEl.addEventListener('change', igBox, true); setTimeout(() => { igBox(); body.querySelector('[data-k="igniter"]')?.focus(); }, 60); }
   try {
     const autoNames = new Set();      // every Suggested Name this box has filled in: a name still one of them was not typed (OakBarn Brewery, 2026-11-24: "I did not suggest the name, Skynet did")
     for (;;) {
@@ -8869,7 +8908,8 @@ async function newDeviceDialog(e, hint, what) {
         if (work.pseudoPwm && canPseudoPwm(e)) e.pseudoPwm = true;       // a plain pin, switched by the Brain (Fritz, 2026-11-05)
         for (const k of ['label', 'hideName', 'device', 'channel', 'probeIndex', 'owCircuit', 'typeCode', 'workspace', ...PORT_POP_KEYS, ...(dd ? [...(pwm ? [] : ['tap']), 'imageOff', 'imageOverlay', 'flipH', 'flipV', 'nameFontSize', 'nameFontFamily', 'nameBold', 'nameColor', 'nameBg', 'nameAlign'] : []),
           ...(isPumpDev(e) ? ['cover', 'coverColor', 'pumpIn', 'pumpOut', 'pumpLink', 'ipTypeIn', 'ipTypeOut', ...PUMP_TYPE_KEYS] : []), ...(elem && !isSkyElem(e) ? ['imageOn'] : []), ...(mbv ? ['tapwater', 'closeAll', 'openAll'] : []), ...(pwm ? ['initial', 'precision', 'signal', 'units', 'rangeLow', 'rangeHigh', 'voltTable'] : []), ...(pr ? ['units', 'precision', 'offset', 'probeVessel', ...PROBE_SETTING_KEYS] : []), ...(mbv && !e.template ? ['imageOn', 'orientation', 'ipInX', 'ipInY', 'ipOutX', 'ipOutY'] : [])]) if (work[k] === undefined || work[k] === '') delete e[k]; else e[k] = work[k];
-        if (e.igniter) e.igniter = work.igniter || e.igniter;
+        if (e.igniter) { e.igniter = work.igniter || e.igniter; e.igniterLook = work.igniterLook || 'integrated'; e.igniterGlow = work.igniterGlow || 'bolt';      // its Type, Overlay Type and Overlay (2026-12-08)
+          if (!work.imageOn || IGNITER_PICS.has(work.imageOn)) [e.imageOff, e.imageOn] = igniterPics(e); else [e.imageOff, e.imageOn] = [work.imageOff, work.imageOn]; }
         if (e.gasValve) { e.gasValve = work.gasValve || e.gasValve; e.gasPower = work.gasPower || e.gasPower; e.tap = 'toggle'; const bv = cleanApiName(work.burnerVoice);
           if (bv) { const bad = apiNameProblem(bv); if (bad) throw new Error(bad); const other = apiNameOwner(apiNameItems(draft || S.config), bv, e) || (apiNameOwner([{ name: e.name, apiName: work.apiName }], bv, null));
             if (other) throw new Error(`Burner Voice Command "${bv}" is already used by ${other.name}: a Voice Command must be Unique`); e.burnerVoice = bv; } else delete e.burnerVoice; }      // a Gas Valve: On / Off only
@@ -8904,7 +8944,7 @@ async function newDeviceDialog(e, hint, what) {
         return true;
       } catch (err) { toast(err.message, true); work.name = noSpaces(work.name || ''); }
     }
-  } finally { dlgEnterSeq = null; body.oninput = body.onchange = null; dlgEl.removeEventListener('keydown', pumpTabKey, true); dlgEl.removeEventListener('change', extChange, true); dlgEl.removeEventListener('input', apiSame, true); dlgEl.removeEventListener('change', apiSame, true); dlgEl.removeEventListener('change', probeKind, true); for (const b of oks) { b.textContent = was[0]; b.disabled = false; b.title = ''; delete b.dataset.help; b.classList.remove('waitStep'); } for (const b of cancels) b.textContent = was[1]; }
+  } finally { dlgEnterSeq = null; body.oninput = body.onchange = null; dlgEl.removeEventListener('keydown', pumpTabKey, true); dlgEl.removeEventListener('change', extChange, true); dlgEl.removeEventListener('input', apiSame, true); dlgEl.removeEventListener('change', apiSame, true); dlgEl.removeEventListener('change', probeKind, true); dlgEl.removeEventListener('change', igBox, true); for (const b of oks) { b.textContent = was[0]; b.disabled = false; b.title = ''; delete b.dataset.help; b.classList.remove('waitStep'); } for (const b of cancels) b.textContent = was[1]; }
 }
 // ---- The Add Widget box of a Picture Widget (Fritz, 2026-11-05, Rule 18.27): the Add Device box's look and sequence for a Widget.
 // 1 Label (⬢) and Label Visible, 2 Picture, 3 Tab (the 🔨 Build Tab, Rule 4.1; greyed out), then the Name and the rest show. Enter
@@ -10691,7 +10731,9 @@ function potPortsMake(g, o, want) {
 // the answers kept on the vessel (the Vessel Builder panel shows what is still to do from them)
 const potKeep = w => Object.fromEntries(Object.entries(w).filter(([k]) => !/^x[ptc]\d$/.test(k) && k !== 'userIps' && k[0] !== '_'));
 // the readouts of its Heating Element and Probe sit on the vessel, like the Three Vessel sample's HLT
-const VB_LOOK = { element: { w: 170, h: 60, look: 'dark', onText: 'HEAT', offText: 'idle' }, probe: { w: 170, h: 74, look: 'lcd' } };
+// Their Label shows on top, as on the sample (OakBarn Brewery, 2026-12-08: "The displays are not like the ones on the 3 vessel sample. This is
+// the build after the setup interview"): the one exception to Label Visible starting at No (Rule 18.15)
+const VB_LOOK = { element: { w: 170, h: 60, look: 'dark', onText: 'HEAT', offText: 'idle', hideName: false }, probe: { w: 170, h: 74, look: 'lcd', hideName: false } };
 // Integrated Instances (OakBarn Brewery, 2026-11-09: "It is not a Clone but an Instance ... An Integrated Device Inherits its Properties
 // ... and then becomes independent. No longer part of the Borg Hive but More like a Bob in the Bobaverse"; "change the Rule to allow an
 // Integrated Instance", Rule 6.1 exception): building a Heating Element that is already on a Tab into a Vessel Device makes a copy of
@@ -11801,7 +11843,7 @@ const F = {
     ['nameColor', 'Name color (over Fore color)', 'color'], ['nameBg', 'Name background color', 'color'], ['valueColor', 'Value color (over Fore color)', 'color'], ['valueBg', 'Value background color', 'color'],
     ['nameFont', 'Name font, more (JSON, e.g. {"bold":true,"italic":true})', 'json'], ['valueFont', 'Value font (JSON)', 'json'], ['nameAlign', 'Name alignment', 'sel', [['', '(default)'], 'TopLeft', 'TopCenter', 'TopRight', 'MiddleLeft', 'MiddleCenter', 'MiddleRight', 'BottomLeft', 'BottomCenter', 'BottomRight']], ['valueAlign', 'Value alignment', 'sel', [['', '(default)'], 'TopLeft', 'TopCenter', 'TopRight', 'MiddleLeft', 'MiddleCenter', 'MiddleRight', 'BottomLeft', 'BottomCenter', 'BottomRight']], ['border', 'Border', 'sel', ['default', 'hidden', 'visible']]],
   global: [['dataType', 'Data type', 'sel', ['value', 'string', 'bool', 'time', 'datetime']], ['initial', 'Initial value', 'text'], ['precision', 'Decimals', 'num'], ['units', 'Units', 'gpick', 'units'], ['step', '+ / - step', 'num'], ['min', 'Lowest allowed', 'num'], ['max', 'Highest allowed', 'num'], ['readOnly', 'Read only on screen', 'bool']],
-  digitalOut: it => [...(it.igniter ? [['igniter', 'Igniter Type', 'sel', IGNITER_TYPES, false, false, { tip: IGNITER_TIP }]] : []),
+  digitalOut: it => [...(it.igniter ? [['igniter', 'Igniter Type', 'sel', IGNITER_TYPES, false, false, { tip: IGNITER_TIP }], ['igniterLook', 'Overlay Type', 'sel', IGNITER_LOOKS, false, false, { tip: IGNITER_LOOK_TIP }], ['igniterGlow', 'Overlay', 'sel', IGNITER_GLOWS, false, false, { tip: IGNITER_GLOW_TIP }]] : []),
     // the Gas Burner combo (Rule 2.75): the Igniter names its Burner
     ...(it.burnerOf ? [['_bOf', 'Built into the Burner', 'ro', it.burnerOf, false, false, { tip: BURNER_PART_TIP }]] : []),
 ['subtype', 'Kind (pumps and valves have IPs for pipes)', 'sel', [['plain', 'plain'], ['pump', 'pump'], ['valve', 'valve'], ['element', 'element (electric heating element)']], true], ...(it.subtype === 'valve' ? [['valveType', 'Valve type', 'sel', [['electric', 'Electro_Mechanical (switched by its pin)'], ['manual', 'Manual (turned by hand: a Process shows a pop-up and waits for Done)']]],
@@ -12732,7 +12774,10 @@ const MBV_GRAPHIC_FIELDS = (it, x = {}) => {
 // a Gas Valve: On / Off only, never a Push Button (OakBarn Brewery, 2026-11-30: "Toggle should just be On/Off not push button")
 const MBV_TOGGLE = it => ['tap', 'Toggle', 'sel', it.gasValve ? [['toggle', 'On / Off']] : ONE_CLICK_TAP(it.tap), false, false, { tip: it.gasValve ? 'One click opens or closes the gas valve. There is no Push Button on a gas valve.' : DEVICE_TIPS.vToggle }];
 // Panel Update 14: the Flips took the Toggle's place beside the Orientation, so the Toggle is on the Overlay's line
-const MBV_TOGGLE_OVERLAY = (it, x = {}) => [['imageOverlay', 'Overlay', 'sel', OVERLAY_CHOICES(it.imageOverlay, it), false, false, { tip: DEVICE_TIPS.vOverlay, dbPop: true, with: MBV_TOGGLE(it), ...x }]];
+// a Gas Burner Valve: no Overlay, the flames show it is on (OakBarn Brewery, 2026-12-07); its Toggle and the Database and .API ⬢ stay
+const noOverlayRows = (f, x = {}) => { const w = f[6]?.with, ws = !w ? [] : Array.isArray(w[0]) ? w : [w];
+  return [...ws.map(r => [...r.slice(0, 6), { ...(r[6] || {}), ...x }]), ...(f[6]?.dbPop ? [['_dbHead', 'Database and .API', 'attrhead', null, false, false, { attr: DB_POP, ...x }]] : [])]; };
+const MBV_TOGGLE_OVERLAY = (it, x = {}) => it?.gasValve ? noOverlayRows(['imageOverlay', 'Overlay', 'sel', [], false, false, { dbPop: true, with: MBV_TOGGLE(it) }], x) : [['imageOverlay', 'Overlay', 'sel', OVERLAY_CHOICES(it.imageOverlay, it), false, false, { tip: DEVICE_TIPS.vOverlay, dbPop: true, with: MBV_TOGGLE(it), ...x }]];
 // a valve's own (Rule 18.22): Tap water (Rule 6.15) and the Close all / Open all valves lists
 // Fritz, 2026-11-05: short names (On Close List, On Open List) and the three switches on one line, in the Add box too
 // Fritz, 2026-11-07: a Tap water valve shows On Close List on and On Open List off, both greyed out (Rule 6.15)
@@ -13394,6 +13439,9 @@ const DEV_MODEL_TIPS = {
   graphic: 'It as it will be on the Tab. The ⬢ beside it holds its picture Paths.', db: 'Its.database and.API names.' };
 function deviceModel(it, item, list) {
   if (!Array.isArray(list)) return list;
+  // a Gas Burner Valve has no Overlay (OakBarn Brewery, 2026-12-07: "Remove overlay from Gas Burner Valve when Graphic is a Burner. The Flame
+  // is enough to know it is on"): its Database and .API ⬢ stays, on a line of its own
+  if (isGasBurner(it) || it?.gasValve || it?.igniter) list = list.flatMap(f => Array.isArray(f) && f[0] === 'imageOverlay' ? noOverlayRows(f) : [f]);
   const isF = f => Array.isArray(f) && typeof f[0] === 'string';
   const opt = (f, x) => { const g = [...f]; while (g.length < 6) g.push(g.length === 3 ? null : false); g[6] = { ...(f[6] || {}), ...x }; if (g[6].with === undefined) delete g[6].with; return g; };
   const rows = list.filter(isF), used = new Set();
@@ -15886,6 +15934,7 @@ async function editItem(kind, id) {
       const placed = syncVesselPorts(item, before.isNew ? null : before);
       if (isSkyV(item)) turnVesselParts(item, before);         // flipped or rotated: its IPs and fittings turn with it
       placeUnitParts(item);
+      if (isUnit(item) && before && ['rot', 'flipH', 'flipV'].some(k => String(item[k] || '') !== String(before[k] || ''))) { renderWs(); letGoBentEnds(); }      // flipped or turned here: a pipe end it no longer meets lets go, as with the turn buttons (Rule 5.19)
       if (isSized(item)) vSizeAfterEdit(item, before);
       if (!bf && !isSkyV(item) && !isStove(item) && !isIceCan(item) && (placed.length || before.isNew)) vesselPopup(item, placed);      // a Stove Top Vessel's IP is fixed: nothing to check
       delete item.isNew;
@@ -24074,12 +24123,19 @@ F.tabFitting = it => [['_t', `Tab_Fitting, made from the Bundled Fitting Templat
   ['_look', 'Label and place', 'head'], ['labelVisible', 'Show label', 'yn', true], ['labelAlign', 'Label position', 'sel', LABEL_POS], ['labelColor', 'Label color', 'color'], ['labelSize', 'Label size', 'num'],
   ['workspace', 'Tab (pipes only join IPs on the same tab)', 'ws'], ['x', 'X (pixels from the left)', 'num'], ['y', 'Y (pixels from the top)', 'num'], ['w', 'Width', 'num'], ['h', 'Height', 'num'], ['locked', 'Lock position (no drag or resize)', 'lock'],
   ['bundled', 'Bundled with its IPs (move as one unit; no editing until switched off)', 'bool']];
+// an Elbow, Tee (a plain TC Pipe Fittings Widget) flips and turns in its Properties too, as the turn buttons do (OakBarn Brewery, 2026-12-08:
+// "Need to be able to flip both Horizontal and Vertical so I can set orientation almost any way. For Tees, the same."). Not an End Cap; a
+// Priming Tee's valve always points up (Flip Horizontal only, Rule 5.5)
+const PLAIN_FLIPS = it => isCapOnly(it) ? [] : isUprightFit(it) ? [['flipH', 'Flip Horizontal', 'bool', undefined, false, false, { tip: FIT_FLIP_TIPS.h }]]
+  : [['flipH', 'Flip Horizontal', 'bool', undefined, false, false, { tip: FIT_FLIP_TIPS.h }], ['flipV', 'Flip Vertical', 'bool', undefined, false, false, { tip: FIT_FLIP_TIPS.v }], ['rot', 'Rotate', 'sel', ROTATE, false, false, { tip: FIT_FLIP_TIPS.r }]];
+const FIT_FLIP_TIPS = { h: 'Mirrors it left to right. Its IPs follow. Key H does the same.', v: 'Mirrors it top to bottom. Its IPs follow. Key V does the same.',
+  r: 'Turns it clockwise. Its IPs follow. Key R turns it a quarter turn.' };
 // the Properties of a Skynet Fitting: no IP settings (every opening has its IP built in), and Flip / Rotate for its orientation
 F.skynetFitting = it => {
   const made = (it.fittings || []).filter(f => f.kind !== 'none').map(f => FITTING_KINDS[f.kind] + (f.thermowell ? ' with a thermowell' : '')).join(', ');
   if (isPlainUnit(it)) return [['_t', isCapOnly(it) ? `Skynet End Cap: a pipe fitting. Drag it onto an opening to close it; drag it off to open it again.${it.capOn ? ' It is on an opening now.' : ''}` :
-      `Skynet TC Pipe Fittings Widget ${it.template || ''}: a ${made}. Every opening has a two-way IP built in. It has no settings but its place and its size. Turn or flip it with the turn buttons on the Edit layout bar.`, 'note'],
-    ['name', 'Name', 'text'], ...(isSightGlass(it) ? [['label', 'Label (never blank: it starts as site_glass_n)', 'text'],
+      `Skynet TC Pipe Fittings Widget ${it.template || ''}: a ${made}. Every opening has a two-way IP built in. It has no settings but its orientation, its place and its size. Turn or flip it here, or with the turn buttons on the Edit layout bar.`, 'note'],
+    ['name', 'Name', 'text'], ...PLAIN_FLIPS(it), ...(isSightGlass(it) ? [['label', 'Label (never blank: it starts as site_glass_n)', 'text'],
       ['sgLength', `Length (inches, ferrule face to ferrule face, ${SG_MIN} to ${SG_MAX}; only the glass${sgCaged(it) ? ' and its cage' : ''} stretches)`, 'num']] : []),
     ...(it.onVessel ? [['_j', 'It sits on a port of its vessel and moves with it.', 'note']] : []), ...FIT_PLACE(it)];
   const picks = fittingSlotFields(it, true).filter(f => /^f[vpm]\d$/.test(f[0]));       // only the valve and probe it uses are picked here

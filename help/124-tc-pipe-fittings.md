@@ -35,8 +35,8 @@ each pipe ends on one of its IPs.
 
 One pick adds it at once, with no Properties box, and you stay in Edit layout. The new fitting goes on the Build Tab like every
 new item (Rule 4.1), except when the Zoom box is open: then it goes in the middle of the Zoom box, on the Tab you are zooming.
-Double-click it for its Properties. Turn and flip it with the turn buttons on the Edit layout
-bar (Rule 5.5), then join pipes to its IPs.
+Double-click it for its Properties. Turn and flip it there (Flip Horizontal, Flip Vertical and Rotate), with the turn buttons
+on the Edit layout bar, or with the keys H, V and R (Rule 5.5), then join pipes to its IPs. A pipe end it no longer meets lets go.
 
 ## Dropping a tee or a cross on a pipe
 

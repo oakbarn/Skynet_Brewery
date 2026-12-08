@@ -297,6 +297,10 @@
   { "id": 294, "file": "Other_Equipment/Skynet_Burner_Pilot_Light_Off.svg" },
   { "id": 295, "file": "Other_Equipment/Skynet_Burner_Pilot_Light_On.svg" },
   { "id": 296, "file": "Other_Equipment/Skynet_Burner_Flat_Plate_Off.svg" },
-  { "id": 297, "file": "Other_Equipment/Skynet_Burner_Flat_Plate_On.svg" }
+  { "id": 297, "file": "Other_Equipment/Skynet_Burner_Flat_Plate_On.svg" },
+  { "id": 298, "file": "Other_Equipment/Skynet_Igniter_Flat_Plate_Off.svg" },
+  { "id": 299, "file": "Other_Equipment/Skynet_Igniter_Flat_Plate_On.svg" },
+  { "id": 300, "file": "Other_Equipment/Skynet_Igniter_Pilot_Off.svg" },
+  { "id": 301, "file": "Other_Equipment/Skynet_Igniter_Pilot_On.svg" }
  ]
 }
