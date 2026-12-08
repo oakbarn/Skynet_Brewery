@@ -3736,7 +3736,8 @@ function fillEl(n, e0) {
     if (lk) fitOverlay(n, lo, v.imageoff || e.imageOff || img, stretchPic(e, v));
   }
   // On overlay: drawn on top while on. With no "Picture when on" the off picture stays underneath.
-  const lit = on || (e.type === 'alarm' && !!v.active), ovlRaw = v.imageoverlay || e.imageOverlay, ovl = lit && (ovlRaw === 'none' ? '' : ovlRaw);      // 'none': an Alarm Chain step took it off (Rule 7.16), or Overlay None
+  const lit = on || (e.type === 'alarm' && !!v.active), ovlRaw = v.imageoverlay || e.imageOverlay, ovl = lit && !isGasBurner(e) && (ovlRaw === 'none' ? '' : ovlRaw);      // 'none': an Alarm Chain step took it off (Rule 7.16), or Overlay None
+  // a gas burner never draws its Overlay (OakBarn Brewery, 2026-12-07: "The big lightning bolt on the burner needs to go, the flames tell me it is on")
   // a pump On with Overlay None and no on picture shows its own picture (it showed an empty box, found 2026-11-16 making the Overlay picture)
   if ((ovl || (lit && isPumpDev(e))) && img === pic) img = (e.type === 'alarm' ? v.imageoff : (v.imageoff || e.imageOff)) || pic;
   // a Heating Element with Overlay None (OakBarn Brewery, 2026-11-09: "In Overlay None should mean None"): nothing changes on its picture
