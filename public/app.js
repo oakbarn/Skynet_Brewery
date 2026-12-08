@@ -3591,17 +3591,23 @@ function fitPvSv(vl) {
 // an Electronic Ignition burner (OakBarn Brewery, 2026-12-06, his Electronic Ignition picture: "Flashing Lighting Bolt when firing"; he picked
 // "First 10 s after gas turns on"): for the first 10 seconds after it turns on, a lightning bolt flashes on its front center jet (the
 // spot of his ignition jet on the 400 x 400 burner), then the burner shows all its flames
-const IGNITE_PIC = 'Images/Skynet/Other_Equipment/Burner_Ignition_On.svg', IGNITE_MS = 10000;
+// (2026-12-07: "Gas Valve opens, Ignition starts if there is ignition, wait 8 second, flame, 2 seconds Ignition off"): the bolt flashes
+// IGNITE_MS, the flames show from FLAME_AT_MS, with the bolt still flashing; a burner with its own Igniter Device flashes it the same way
+const IGNITE_PIC = 'Images/Skynet/Other_Equipment/Burner_Ignition_On.svg', IGNITE_MS = 10000, FLAME_AT_MS = 8000;
 const IGNITE_BOLT = '<svg viewBox="0 0 20 32" xmlns="http://www.w3.org/2000/svg"><path d="M12 0 2 18h7l-3 14L18 12h-7z" fill="#ffe14d" stroke="#b8860b" stroke-width="1.2" stroke-linejoin="round"/></svg>';
 function igniteBolt(n, e, e0, on, img) {
-  const mine = (e.imageOn || '') === IGNITE_PIC;
+  // every gas burner: no flames for its first 8 s ("gas valve, after 8 seconds Blue Flame, after 10 second Warning"); the bolt only with ignition
+  // (2026-12-07: "On pilot light": a Pilot Light burner has no bolt, only the flames at 8 s)
+  const ig = e.flameIgniter && (draft || S.config).elements.find(x => x.name === e.flameIgniter);
+  const bolt = (e.imageOn || '') === IGNITE_PIC || (!!ig && !/Pilot_Light/.test(`${ig.imageOff || ''} ${ig.imageOn || ''}`)), mine = bolt || isGasBurner(e);
   let b = n.querySelector(':scope > .igniteBolt');
   if (!mine || !on || editing) { n._igniteAt = 0; clearTimeout(n._igniteT); b?.remove(); return img; }
-  const at = n._igniteAt ||= Date.now(), left = IGNITE_MS - (Date.now() - at);
+  const at = n._igniteAt ||= Date.now(), gone = Date.now() - at, left = IGNITE_MS - gone;
   if (left <= 0) { b?.remove(); return img; }
-  if (!b) { b = h('div', { class: 'igniteBolt', 'aria-hidden': 'true' }); b.innerHTML = IGNITE_BOLT; n.append(b); }
-  clearTimeout(n._igniteT); n._igniteT = setTimeout(() => { if (n.isConnected) fillEl(n, e0); }, left + 50);      // then all the flames
-  return e.imageOff || img;
+  if (bolt && !b) { b = h('div', { class: 'igniteBolt', 'aria-hidden': 'true' }); b.innerHTML = IGNITE_BOLT; n.append(b); }
+  if (!bolt && gone >= FLAME_AT_MS) return img;
+  clearTimeout(n._igniteT); n._igniteT = setTimeout(() => { if (n.isConnected) fillEl(n, e0); }, (gone < FLAME_AT_MS ? FLAME_AT_MS - gone : left) + 50);      // the flames at 8 s, the bolt gone at 10 s
+  return gone < FLAME_AT_MS ? e.imageOff || img : img;
 }
 function fillEl(n, e0) {
   // a clone shows its parent's values, with its own Visible (a Process moving the parent leaves the clone where it is)
@@ -8273,6 +8279,10 @@ async function buildBrewery(a, how) {
     else if (x.k === 'igniter' && u.burner && !GAS_BURNER_PICS[u.burner.gasValve]) { e.burnerOf = u.burner.name; u.burner.flameIgniter = e.name; seatIgniter(e, u.burner); }
     else { e.x = u.x + u.n * ((+e.w || 150) + 30); e.y = u.y; u.n++; }
     useTabProfile(e); hotOnly(e, x.t); stackNew(e); draft.elements.push(e); placed.add(x.id);
+    // its Burner Lit Alarm (OakBarn Brewery, 2026-12-07: "A warning pops up (with sound so use a real alarm widget.) This must be
+    // acknowledged to check the Burner is lit"): a Basic Skynet Alarm in the Widget Reservation Area, made active by the Brain 10 s after
+    // the burner turns on (lib/burnerlight.js), sounding until acknowledged
+    if (x.k === 'burner') e.litAlarm = burnerLitAlarm(e, wsT, `${targetLabel(a, x.t)} Burner Lit?`).name;
   }
   // a way of cooling under Skynet Control (a Peltier, a Fermentation Chamber, a Glycol Coil or Jacket): its Fermentor Control on its Method of
   // Control (OakBarn Brewery, 2026-12-07, his "For Fermentor Temp Control" picture): Hysteresis cools only, one Port; Dead Band (2 Ports)
@@ -8312,6 +8322,14 @@ async function buildBrewery(a, how) {
   await keepBuildNow();
   waterAfterSave = wantsWater(a.waterTabs) ? waterPick(a.waterTabs) : null;      // the Water Tab (and SPG Tab) once this build is saved (Rule 16.15)
   toast(`Built on the 🔨 Build Tab: ${made.join(', ') || 'no vessels'}${placed.size ? ` and ${placed.size} Devices` : ''}${mp ? ` and ${mp} Manual Pumps` : ''}. Pipe them, then Save (or ✅ Finish Build ...).${waterAfterSave ? ` The Water Tab${waterAfterSave === 'spg' ? ' and SPG Tab are' : ' is'} made when it is saved.` : ''}${fails.length ? ` Not built: ${fails.join(' ')}` : ''}`, fails.length > 0, fails.length ? 20000 : 12000);
+}
+// a gas burner's Burner Lit Alarm (Rule 2.75): a Basic Skynet Alarm, hidden until the Brain makes it active, its sound looping until it
+// is acknowledged; returns it
+function burnerLitAlarm(burner, ws, label) {
+  const al = { type: 'alarm', alarmClass: 'basic', kind: 'general', label, workspace: ws, w: 150, h: 150, x: BUILD_AREAS.widget.x, y: widgetAreaY(draft.elements, ws),
+    backColor: ALM_COLORS.back, foreColor: ALM_COLORS.fore, setGraphic: '', imageOverlay: ALM_DIR + 'Alarm_Active_Red.svg', sound: 'sounds/alarm_beep.wav', loop: true, litFor: burner.name };
+  const base = 'skn_ALM_' + (plainLetters(label).replace(/\s+/g, '_').replace(/[^\w]/g, '') || 'Burner_Lit');      // a Skynet alarm (skn_, Rule 3.20)
+  al.name = base; for (let i = 2; [...draft.elements, ...draft.graphics].some(q => String(q.name ?? '').toLowerCase() === al.name.toLowerCase()); i++) al.name = `${base}_${i}`; keepOnBuild(al); stackNew(al); draft.elements.push(al); return al;
 }
 // The Setup Interview's ⚙ Set (OakBarn Brewery, 2026-11-28: "a list of non matched Devices and a button to set and bring up the same
 // Dialog but save only goes back to the list as saved"): the Add Device dialog of a build for one Device of the list. Its Interfaces are
@@ -11207,7 +11225,10 @@ function moveBuildTo(tab, own = false) {
   for (const [to, list] of groups) {
     // OakBarn Brewery, 2026-11-12: "Moving an Item on the Build Tab will be the Position on the Tab it is sent to": a build that goes to
     // the Tab picked for it (the one its watermark shows) keeps its spot; anything else goes to the middle, as before
-    if (!list.some(x => buildToOf(host(x) || x) === to.name)) centerOn(list, to); else kept.add(to);
+    // too big for the Tab: made smaller, all of it together, to fit the Tab, and centered (OakBarn Brewery, 2026-12-07: "It has Both Vertical
+    // and Horizontal scroll bars. It should be built to fit the screen, not any wider or taller than Full Screen")
+    if (fitInto(list, to)) centerOn(list, to);
+    else if (!list.some(x => buildToOf(host(x) || x) === to.name)) centerOn(list, to); else kept.add(to);
     for (const x of list) { x.workspace = to.name; delete x.buildTo; }
     if (vMaster(to)) for (const v of list.filter(isVW)) vResize(v, ...vBox(v, vScaleFor(to.name)));       // a Tab with a Master Vessel Sizer: a new Vessel takes its scale (Rule 5.32)
   }
@@ -11221,10 +11242,40 @@ function moveBuildTo(tab, own = false) {
     const n = graphicWidgetName(g);
     if (n && n !== g.name) { swapName(items.filter(x => x !== g), g.name, n); g.name = n; }
   }
-  for (const x of items) if (x.kind !== 'pipe' && !x.integratedIn && !(x.kind === 'ip' && x.attachTo)) freshMoved.add(freshKey(x));      // it glows until clicked
+  // it glows until clicked: one item moved alone; a whole build (more than one item) shows no red boxes (OakBarn Brewery, 2026-12-07: "get
+  // rid of all the red Boxes")
+  const glow = items.filter(x => x.kind !== 'pipe' && !x.integratedIn && !(x.kind === 'ip' && x.attachTo));
+  if (glow.length === 1) freshMoved.add(freshKey(glow[0]));
   draft.workspaces = draft.workspaces.filter(w => w !== b);
   wsName = (groups.has(to0) ? to0 : [...groups.keys()][0]).name; sel = null;
   return [...groups].map(([to, list]) => ({ tab: to.name, n: list.length, kept: kept.has(to) }));
+}
+// the box around these items: [x0, y0, x1, y1], or null
+function itemsBox(items) {
+  const bx = [];
+  for (const x of items) {
+    if (x.kind === 'pipe') { for (const c of x.points || []) bx.push([c[0], c[1], c[0], c[1]]); continue; }
+    const g = x.kind ? x : elGeom(x), X = +g.x || 0, Y = +g.y || 0;
+    bx.push([X, Y, X + (+g.w || 120), Y + (+g.h || 60)]);
+  }
+  return bx.length ? [Math.min(...bx.map(q => q[0])), Math.min(...bx.map(q => q[1])), Math.max(...bx.map(q => q[2])), Math.max(...bx.map(q => q[3]))] : null;
+}
+// items wider or taller than the Tab (less FIT_MARGIN all round) are made smaller together, every spot, size and pipe point by the same
+// amount, so they keep their places to each other and fit the Tab with no scroll bar at Fit screen. True when they were made smaller.
+const FIT_MARGIN = 30;
+function fitInto(items, to) {
+  const b = itemsBox(items); if (!b) return false;
+  const W = (+to.width || 1600) - 2 * FIT_MARGIN, H = (+to.height || 900) - 2 * FIT_MARGIN, k = Math.min(1, W / Math.max(1, b[2] - b[0]), H / Math.max(1, b[3] - b[1]));
+  if (!(k < 0.999)) return false;
+  const [x0, y0] = b, sx = v => Math.round(x0 + (v - x0) * k), sy = v => Math.round(y0 + (v - y0) * k), sz = v => Math.max(1, Math.round(v * k));
+  for (const x of items) {
+    if (x.kind === 'pipe') { x.points = (x.points || []).map(([px, py, ...r]) => [sx(px), sy(py), ...r]); continue; }
+    if (x.x !== undefined) x.x = sx(+x.x || 0); if (x.y !== undefined) x.y = sy(+x.y || 0);
+    if (+x.w > 0) x.w = sz(+x.w); if (+x.h > 0) x.h = sz(+x.h);
+  }
+  for (const g of items.filter(x => x.kind === 'vessel')) placeUnitParts(g);      // its IPs and fittings on it
+  for (const p of items.filter(x => x.kind === 'pipe')) syncPipeEnds(p);
+  return true;
 }
 // shift these items as one so the box around them sits in the middle of the Tab (never off its top or left edge)
 function centerOn(items, to) {
@@ -12401,6 +12452,7 @@ const FLAME_TIPS = {
   flameBoil: 'Boil point: a rolling boil stops rising with the flame on, so within 3 °F of this the No rise test rests (the Drop test still works). Water boils about 1 °F lower for every 500 ft above sea level: 212 °F at sea level, 202 °F at 5,000 ft.',
   flameIgniter: 'Igniter: the burner\'s igniter (a Burner igniter Device), turned Off with the gas when Flame Out trips. None if it has none.',
   input: 'Temperature Probe: the probe in the pot this burner heats. Flame Out watches it.',
+  litAlarm: 'Burner Lit Alarm: the Alarm Widget that sounds 10 seconds after the burner turns on, until it is acknowledged, so you check that it is lit. None: no alarm.',
 };
 function flameFields(it, x = {}) {
   const els = (draft || S.config).elements, T = FLAME_TIPS;
@@ -12413,6 +12465,8 @@ function flameFields(it, x = {}) {
   if (it.input && !temps.some(t => t[0] === it.input)) temps.push([it.input, it.input]);
   const igniters = [['', 'None'], ...els.filter(e => e.type === 'digitalOut' && e.typeCode === 'Ignit' && e.name !== it.name).map(e => [e.name, e.name]).sort((a, b) => a[0].localeCompare(b[0]))];
   if (it.flameIgniter && !igniters.some(t => t[0] === it.flameIgniter)) igniters.push([it.flameIgniter, it.flameIgniter]);
+  const alarms = [['', 'None'], ...els.filter(e => e.type === 'alarm' && e.alarmClass).map(e => [e.name, e.label && e.label !== e.name ? `${e.label} (${e.name})` : e.name]).sort((a, b) => a[1].localeCompare(b[1]))];
+  if (it.litAlarm && !alarms.some(t => t[0] === it.litAlarm)) alarms.push([it.litAlarm, it.litAlarm]);
   const num = (k, label) => [k, label, 'num', null, false, false, { tip: T[k], def: d[k] }];
   return [...out,
     ['_flameHead', 'Flame Out safety', 'head', null, false, false, { tip: T.head, ...x }],
@@ -12420,6 +12474,7 @@ function flameFields(it, x = {}) {
     ['_flameNote', `⚠ Flame Out: ${NOT_UL} ` + (s.safety === 'thermocouple' ? BACKUP_NOTE : s.safety === 'cutoff' ? CUTOFF_NOTE.replace(/^⚠ /, '') : HELPER_NOTE), 'note', null, false, false, x],
     ...(isHeatElem(it) ? [] : [['input', 'Temperature Probe', 'sel', temps, true, false, { tip: T.input, ...x }]]),
     ['flameOut', 'Flame Out', 'sel', [['on', 'On'], ['off', 'Off']], false, false, { tip: T.flameOut, with: [['flameIgniter', 'Igniter', 'sel', igniters, false, false, { tip: T.flameIgniter }]], ...x }],
+    ['litAlarm', 'Burner Lit Alarm', 'sel', alarms, false, false, { tip: T.litAlarm, ...x }],      // Rule 2.75 (2026-12-07)
     ...bvRow,
     ['flameMinutes', 'No rise (minutes)', 'num', null, false, false, { tip: T.flameMinutes, def: d.flameMinutes, with: [num('flameRise', `Rise (${u})`), num('flameDrop', `Drop (${u})`)], ...x }],
     ['flamePause', 'Pause (minutes)', 'num', null, false, false, { tip: T.flamePause, def: d.flamePause, with: [num('flameSmooth', 'Smoothing (seconds)'), num('flameBoil', `Boil point (${u})`)], ...x }],
@@ -15301,6 +15356,10 @@ async function deleteItem(kind, item) {
   if (host) return toast(`${item.name} is built into ${host.label || host.name} (a Skynet_Integrated_Device), so it can't be taken out of it. Delete ${host.label || host.name} to delete it too.`, true);
   const bHost = kind === 'el' && burnerOfIg(item, draft.elements);
   if (bHost) return toast(`${item.label || item.name} is built into the Burner ${bHost.label || bHost.name}, so it can't be taken out of it. Delete the Burner to delete it too.`, true);
+  // a Burner Lit Alarm (a Skynet alarm, skn_): everything of an Alarm Widget but Delete; it goes with its Burner (OakBarn Brewery, 2026-12-07:
+  // "It can be a special Skn_Device Alarm but must have all the attributes of a normal alarm widget except delete")
+  const litOf = kind === 'el' && item.litFor && draft.elements.find(e => e.name === item.litFor && e.litAlarm === item.name);
+  if (litOf) return toast(`${item.label || item.name} is the Burner Lit Alarm of ${litOf.label || litOf.name}, a Skynet alarm, so it can't be deleted alone. Delete the Burner to delete it too.`, true);
   const kids = kind === 'el' ? clonesOf(item.name, draft.graphics) : [];       // a Device's clones go with it
   // a Device with Clones (OakBarn Brewery, 2026-11-10, Rule 4.4): 1. delete it and all its Clones, or 2. / 3. a Clone the user picks
   // becomes the Device (the Parent) where that Clone is; the other Clones stay its Clones
@@ -15314,7 +15373,7 @@ async function deleteItem(kind, item) {
   // no "Delete this item?" box (OakBarn Brewery, 2026-11-23: "getting the annoying Do you really want do delete nanny popup. Could a
   // simple CTRL + Z restore a Delete ?"; Rules 2.64 and 5.37): it goes at once, and ↩ Put back (Ctrl+Z) brings it back
   const delWho = item.label || item.name || lockName(item); pushUndo(`delete ${delWho}`);
-  if (kind === 'el') draft.elements = draft.elements.filter(e => e !== item && !(item.gasValve && e.burnerOf === item.name)); else if (item.kind === 'pipe') deletePipe(item); else draft.graphics = draft.graphics.filter(g => g !== item);
+  if (kind === 'el') draft.elements = draft.elements.filter(e => e !== item && !(item.gasValve && e.burnerOf === item.name) && !(item.litAlarm && e.name === item.litAlarm && e.litFor === item.name));      // its Burner Lit Alarm goes with it else if (item.kind === 'pipe') deletePipe(item); else draft.graphics = draft.graphics.filter(g => g !== item);
   const gone = type === 'ip' ? [item.id, ...eqPorts(item).map(q => q.id)] : hasIps(item) ? devIps(item).map(q => q.id) : isClone(item) ? [`dev:${item.name}:in`, `dev:${item.name}:out`] : eqPorts(item).map(q => q.id);
   for (const g of kids) gone.push(`dev:${g.name}:in`, `dev:${g.name}:out`);
   draft.graphics = draft.graphics.filter(g => !kids.includes(g));

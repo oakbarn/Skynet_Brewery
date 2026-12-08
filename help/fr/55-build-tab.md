@@ -50,7 +50,7 @@ Elles montrent seulement où vont les choses. Vous pouvez toujours mettre n'impo
 
 ### Il brille jusqu'à ce que vous cliquiez dessus {#it-glows-until-you-click-it}
 
-Quand Finish Build déplace quelque chose sur un Tab normal (Brew House dans l'exemple, par exemple), son bord **brille en rouge avec une pulsation lente**, pour qu'il soit facile à trouver. Dès que vous cliquez dessus, la lueur s'arrête. La lueur n'est jamais enregistrée : recharger la page l'arrête aussi.
+Quand Finish Build déplace quelque chose sur un Tab normal (Brew House dans l'exemple, par exemple), son bord **brille en rouge avec une pulsation lente**, pour qu'il soit facile à trouver (un build entier, plus d'un élément, comme un Save and Build all, ne brille pas). Dès que vous cliquez dessus, la lueur s'arrête. La lueur n'est jamais enregistrée : recharger la page l'arrête aussi.
 
 ### Templates dans la liste des Tabs {#templates-in-the-tab-list}
 
@@ -98,7 +98,7 @@ Appuyez sur **✅ Finish Build ...** dans la barre Edit layout. Une fenêtre dem
 
 | Choix | Ce qui se passe |
 |---|---|
-| **Move to Tab** | Choisissez le Tab (celui choisi pour le nouvel élément est en premier ; sinon celui d'où vous venez) et appuyez sur **Move to Tab**. Tout ce qui est sur le Build Tab y va à sa taille actuelle. Vers le Tab choisi pour lui, il garde sa place du Build Tab ; vers un autre Tab il va au milieu. Il brille en rouge jusqu'à ce qu'on clique dessus. Appuyez ensuite sur **Save layout**. |
+| **Move to Tab** | Choisissez le Tab (celui choisi pour le nouvel élément est en premier ; sinon celui d'où vous venez) et appuyez sur **Move to Tab**. Tout ce qui est sur le Build Tab y va à sa taille actuelle. Vers le Tab choisi pour lui, il garde sa place du Build Tab ; vers un autre Tab il va au milieu. Quand il est plus large ou plus haut que le Tab, tout est rapetissé ensemble (chaque place, taille et tuyau de la même façon) pour tenir dans le Tab, au milieu, donc le Tab n'a pas besoin de barre de défilement en Zoom Fit screen. Un élément seul brille en rouge jusqu'à ce qu'on clique dessus. Appuyez ensuite sur **Save layout**. |
 | **As a Template** | Tapez un **Template Name** (sans espaces, unique) et appuyez sur **Save as Template**. Il est enregistré tout de suite dans **☰ Menu**, et le Build Tab se ferme. Utilisez **Add to Tab** sur le Template pour le mettre sur un Tab. |
 | **Throw it away** | Tout ce qui est sur le Build Tab est supprimé (il demande d'abord), et les Ports de ses Devices sont de nouveau libres. |
 | **Keep building** | Retour à la construction sur le Build Tab, rien ne change. Si 👁 Preview était actif, il est désactivé pour que vous puissiez de nouveau déplacer et modifier les éléments. |

@@ -1,0 +1,46 @@
+// Lighting a gas burner (2026-12-07, Rule 2.75): the Igniter on with the gas, off 10 s later, then the Burner Lit Alarm active
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { EventEmitter } from 'node:events';
+import { BurnerLight, LIGHT_MS } from '../lib/burnerlight.js';
+
+const els = {
+  Burner: { name: 'Burner', type: 'digitalOut', subtype: 'element', gasBurner: true, flameIgniter: 'Ign', litAlarm: 'Lit' },
+  Ign: { name: 'Ign', type: 'digitalOut' }, Lit: { name: 'Lit', type: 'alarm', alarmClass: 'basic' }
+};
+const vals = {};
+const store = Object.assign(new EventEmitter(), {
+  get: n => els[n], setProp(n, p, v, src) { vals[`${n}.${p}`] = v; this.emit('change', n, p, v, src); }
+});
+let timers = [];
+const bl = new BurnerLight({ store, setTimer: (f, ms) => { const t = { f, ms }; timers.push(t); return t; }, clearTimer: t => { timers = timers.filter(x => x !== t); } });
+assert.equal(LIGHT_MS, 10000);
+store.setProp('Burner', 'state', true, 'user');
+assert.equal(vals['Ign.state'], true, 'the Igniter turns on with the gas');
+assert.equal(timers.length, 1); assert.equal(timers[0].ms, 10000);
+timers.shift().f();
+assert.equal(vals['Ign.state'], false, 'the Igniter turns off at 10 s');
+assert.equal(vals['Lit.active'], true, 'the Burner Lit Alarm goes active');
+// turned off before 10 s: no alarm
+vals['Lit.active'] = false;
+store.setProp('Burner', 'state', false, 'user'); store.setProp('Burner', 'state', true, 'process');
+assert.equal(timers.length, 1);
+store.setProp('Burner', 'state', false, 'user');
+assert.equal(timers.length, 0, 'turned off: the wait is cancelled'); assert.equal(vals['Ign.state'], false); assert.equal(vals['Lit.active'], false);
+// every time it turns on, by a Process too
+store.setProp('Burner', 'state', true, 'process'); timers.shift().f(); assert.equal(vals['Lit.active'], true);
+// a Pilot Light: never turned on or off here, the alarm still comes
+els.Ign.imageOff = 'Images/Skynet/Other_Equipment/Skynet_Burner_Pilot_Light_Off.svg'; vals['Ign.state'] = 'lit';
+store.setProp('Burner', 'state', false, 'user'); store.setProp('Burner', 'state', true, 'user'); vals['Lit.active'] = false;
+assert.equal(vals['Ign.state'], 'lit', 'a Pilot Light is left as it is'); timers.shift().f(); assert.equal(vals['Ign.state'], 'lit'); assert.equal(vals['Lit.active'], true);
+void bl;
+
+const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), srv = fs.readFileSync(new URL('../server.js', import.meta.url), 'utf8');
+assert.match(srv, /new BurnerLight\(\{ store/, 'the Brain runs it');
+assert.match(app, /if \(x\.k === 'burner'\) e\.litAlarm = burnerLitAlarm\(/, 'Save and Build all gives each burner its Burner Lit Alarm');
+assert.match(app, /IGNITE_MS = 10000, FLAME_AT_MS = 8000/, 'the bolt 10 s, the flames from 8 s');
+assert.match(app, /const base = 'skn_ALM_' \+/, 'a Skynet alarm (skn_)');
+assert.match(app, /if \(litOf\) return toast\(/, 'it can not be deleted alone');
+assert.match(app, /!\(item\.litAlarm && e\.name === item\.litAlarm && e\.litFor === item\.name\)/, 'it goes with its Burner');
+assert.match(app, /\['litAlarm', 'Burner Lit Alarm', 'sel', alarms/, 'picked in the burner\'s Properties');
+console.log('burnerlight tests passed');
