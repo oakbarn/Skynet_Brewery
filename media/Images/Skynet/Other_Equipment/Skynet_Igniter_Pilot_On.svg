@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="160" viewBox="0 0 100 160">
+  <!-- Skynet drawing (OakBarn Brewery, 2026-12-08, his Gas Burner Valve PDF: "Draw a Stand alone Pilot Flame"): a stand-alone Pilot, lit: a small blue pilot flame. Skynet picture 301. -->
+  <defs>
+    <linearGradient id="tube" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6b5220"/><stop offset=".4" stop-color="#d9b25a"/><stop offset="1" stop-color="#8a6a2a"/></linearGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5d6166"/><stop offset=".45" stop-color="#c9cdd1"/><stop offset="1" stop-color="#6d7277"/></linearGradient>
+    <linearGradient id="pf" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#1e3cff"/><stop offset=".55" stop-color="#3fa0ff" stop-opacity=".9"/><stop offset="1" stop-color="#8fd0ff" stop-opacity=".35"/></linearGradient><radialGradient id="pfGlow" cx=".5" cy=".7" r=".6"><stop offset="0" stop-color="#7fc4ff" stop-opacity=".45"/><stop offset="1" stop-color="#7fc4ff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect x="14" y="146" width="72" height="10" rx="3" fill="#3b4044"/>
+  <rect x="44" y="86" width="12" height="62" rx="3" fill="url(#tube)" stroke="#5a4418" stroke-width="1.2"/>
+  <path d="M36 88 H64 L60 70 H40 Z" fill="url(#steel)" stroke="#3b4044" stroke-width="1.5"/>
+  <rect x="38" y="66" width="24" height="6" rx="2" fill="#4f5458"/>
+  <rect x="66" y="74" width="7" height="74" rx="3" fill="url(#steel)" stroke="#3b4044" stroke-width="1.2"/>
+  <circle cx="69.5" cy="74" r="4.5" fill="#9aa0a5" stroke="#3b4044" stroke-width="1.2"/>
+  <ellipse cx="54" cy="46" rx="26" ry="30" fill="url(#pfGlow)"/><path d="M41 68 C36 50 46 38 52 10 C58 34 70 44 66 64 C64 70 60 72 54 72 C48 72 43 71 41 68 Z" fill="url(#pf)"/><path d="M47 68 C45 56 51 50 53 34 C56 48 62 54 60 66 C58 70 50 71 47 68 Z" fill="#d6ecff" opacity=".85"/>
+</svg>

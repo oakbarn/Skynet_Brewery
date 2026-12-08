@@ -116,7 +116,7 @@ test('the Igniter: its type, its picture group and pictures; the Gas Burner unde
   }
   assert.ok(app.includes("const IGNITER_TYPES = POT_IGNITER.filter(([k]) => k !== 'none');"), 'the vessel\'s 10B. Igniter words');
   assert.ok(app.includes("[e.imageOff, e.imageOn] = GAS_BURNER_PICS[a?.devicePorts?.[`${x.t}_burner`]?.gasValve] ? IGNITER_PIC[e.igniter] : IGNITER_BURNER[e.igniter].pics; }"), 'an Igniter of the interview gets its type and the drawing of that type; on the Gas Burner picture its Pilot Light (2026-12-06)');
-  assert.ok(app.includes("else if (x.k === 'igniter' && u.burner && !GAS_BURNER_PICS[u.burner.gasValve]) { e.burnerOf = u.burner.name; u.burner.flameIgniter = e.name; seatIgniter(e, u.burner); }"), 'the Igniter is built into its Burner, on its jet (2026-12-07)');
+  assert.ok(app.includes("else if (x.k === 'igniter' && u.burner && !GAS_BURNER_PICS[u.burner.gasValve] && !igniterAlone(e)) { e.burnerOf = u.burner.name; u.burner.flameIgniter = e.name; seatIgniter(e, u.burner); }"), 'the Igniter is built into its Burner, on its jet (2026-12-07)');
   assert.ok(app.includes("digitalOut: it => [...(it.igniter ? [['igniter', 'Igniter Type', 'sel', IGNITER_TYPES,"), 'Igniter Type on its Properties');
   assert.ok(app.includes("...(e.igniter ? [['igniter', 'Igniter Type', 'sel', IGNITER_TYPES,"), 'and on its Add box');
   assert.ok(app.includes("g === IGNITER_GROUP ? IGNITER_PICS.has(p)") && app.includes("if (ign) groups.unshift([IGNITER_GROUP, 'Igniter']);") && app.includes('let g = ign ? IGNITER_GROUP'), 'the Igniter group, picked to start');
@@ -128,7 +128,7 @@ test('the Igniter: its type, its picture group and pictures; the Gas Burner unde
 // The Gas Burner, a combo Device like a Vessel Device (OakBarn Brewery, 2026-12-07: "a sort of a combo device like a Vessel"; picked "Fold it
 // into the Burner"): its Igniter is built in (.burnerOf), drawn on the jet, moves, sizes and deletes with it, and can't be taken out alone
 test('the Gas Burner combo: its Igniter built in', () => {
-  assert.ok(app.includes("const burnerOfIg = (e, els = L().elements) => e?.burnerOf ? els.find(x => x.name === e.burnerOf && x.gasValve) || null : null;"));
+  assert.ok(app.includes("const burnerOfIg = (e, els = L().elements) => e?.burnerOf && !igniterAlone(e) ? els.find(x => x.name === e.burnerOf && x.gasValve) || null : null;"), 'a Stand Alone Igniter is not built in (2026-12-08)');
   assert.ok(app.includes('if (burnerOfIg(o)) continue;') && app.includes('const ig = burnerIgniter(o); if (ig && ig.workspace === w.name) ws.append(buildEl(ig));'), 'drawn just above its Burner, not on its own');
   assert.ok(app.includes("if (bHost) { item = bHost; sel = { kind: 'el', id: bHost.name };"), 'a drag on the Igniter moves the Burner');
   assert.ok(app.includes('if (de.gasValve) seatIgniterNode(de);') && app.includes('if (drag.item.gasValve) seatIgniterNode(drag.item);'), 'it goes with the Burner while moved or resized');
