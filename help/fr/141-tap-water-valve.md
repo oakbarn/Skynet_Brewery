@@ -43,7 +43,7 @@ avec l'image, donc en Vertical il est en haut ou en bas (Flip Vertical). Joignez
 
 Exactement comme tout Manual Valve Widget (Règle Skynet 5.15, voir la page Pipe fittings and Manual Valves) :
 
-- **Un clic dessus sur son Tab l'ouvre ou le ferme**, à tout moment. Tant qu'il est ouvert, le signe ouvert (un anneau vert et une coche) est
+- **Un clic dessus sur son Tab l'ouvre ou le ferme**, à tout moment. Tant qu'il est ouvert, le signe ouvert (un petit rond vert avec une marque jaune d'ouverture) est
   dessiné dessus.
 - Une ligne de Process comme `ManualValve_1.state = true` ne le tourne **pas**. Le Tab affiche « Open it by hand » (ouvrez-le à la main), le robinet clignote, et
   le Process attend que quelqu'un clique pour l'ouvrir. C'est votre rappel d'aller ouvrir l'eau.
@@ -85,8 +85,8 @@ pas.
 
 ![Hose Bib IP spots](help_pictures/Hose_Bib_IP_Spots.png)
 
-**Overlay** : ce qui est dessiné par-dessus tant qu'il est ouvert. Vide est le signe ouvert de la Manual Valve (un anneau vert et une
-coche) ; les autres sont les Overlays de la Pump (Lightning Bolt ...).
+**Overlay** : ce qui est dessiné par-dessus tant qu'il est ouvert. Vide est le signe ouvert de la Manual Valve (un petit rond vert avec une marque
+jaune d'ouverture) ; les autres sont les Overlays de la Pump (Lightning Bolt ...).
 
 **Cover** et **Toggle** (Règle Skynet 18.49) : le Cover est un cache de couleur sur le robinet (les couleurs de la Pump), par
 exemple un cache en mousse. Le Toggle est ce que fait un clic dessus sur son Tab : **On/Off** (un clic l'ouvre, le suivant le ferme)

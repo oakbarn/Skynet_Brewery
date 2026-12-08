@@ -37,7 +37,7 @@ Le **Widget Manual Valve** est le même Widget spécial qu'avant : son état ouv
 - **Manual Ball Valve, side view** (vue de côté) : le tuyau passe au milieu.
 - **Manual Ball Valve, front view** (vue de face) : en regardant dans le tuyau.
 
-L'image reste la même ouverte ou fermée ; tant qu'elle est ouverte, la **superposition ouverte** (un anneau vert et une coche) est dessinée par-dessus (les images Open sont retirées).
+L'image reste la même ouverte ou fermée ; tant qu'elle est ouverte, la **superposition ouverte** (un petit rond vert avec une marque jaune d'ouverture) est dessinée par-dessus (les images Open sont retirées).
 - **Manual Ball Valve on a front elbow** (sur un coude de face) : la même, avec la jambe du coude qui descend.
 - **Manual Butterfly Valve, front view** et **Manual Butterfly Valve on a front elbow** : les deux mêmes, avec le levier d'une vanne papillon en haut. Elles vont sur la face d'une cuve, à sa sortie basse centrale (Low Center Outlet), comme sur l'exemple 3 Vessel.
 
