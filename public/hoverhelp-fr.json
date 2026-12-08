@@ -1,6 +1,7 @@
 {
  "Mosquitto runs on this computer, the Brain. The Broker address is localhost.": "Mosquitto tourne sur cet ordinateur, le Brain. Le Broker address est localhost.",
- "Mosquitto runs on another computer, such as Home Assistant on a Raspberry Pi. Type its address.": "Mosquitto tourne sur un autre ordinateur, comme Home Assistant sur un Raspberry Pi. Tapez son adresse.",
+ "Mosquitto runs as the Mosquitto broker add-on in Home Assistant. Type the Home Assistant address.": "Mosquitto tourne comme module Mosquitto broker dans Home Assistant. Tapez l'adresse de Home Assistant.",
+ "Mosquitto runs on another Raspberry Pi or computer on your network. Type its address.": "Mosquitto tourne sur un autre Raspberry Pi ou ordinateur de votre réseau. Tapez son adresse.",
  "⛔ Filled in: the broker is on this computer": "⛔ Rempli : le broker est sur cet ordinateur",
  "The broker is on your own network: usually Mosquitto in Home Assistant. Plain connection, port 1883.": "Le broker est sur votre propre réseau : en général Mosquitto dans Home Assistant. Connexion simple, port 1883.",
  "The broker is a cloud MQTT service on the internet. Always encrypted (TLS), port 8883.": "Le broker est un service MQTT dans le cloud, sur Internet. Toujours chiffré (TLS), port 8883.",

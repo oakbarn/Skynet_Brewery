@@ -642,10 +642,12 @@
       <div class="mqWhereRow hidden" id="mqHomeRow"><b>Where is the broker on your Home network</b>
         <div class="checks" id="mqHomeAt">
           <label title="Mosquitto runs on this computer, the Brain. The Broker address is localhost."><input type="checkbox" value="brain"> On this computer (the Brain)</label>
-          <label title="Mosquitto runs on another computer, such as Home Assistant on a Raspberry Pi. Type its address."><input type="checkbox" value="other"> On a Pi or other computer (Home Assistant)</label>
+          <label title="Mosquitto runs as the Mosquitto broker add-on in Home Assistant. Type the Home Assistant address."><input type="checkbox" value="ha"> On Home Assistant</label>
+          <label title="Mosquitto runs on another Raspberry Pi or computer on your network. Type its address."><input type="checkbox" value="other"> On another Pi or computer</label>
         </div>
       </div>
       <p class="muted" id="mqWhereNote"></p>
+      <div id="mqStepsBox" class="hidden"><b id="mqStepsHead">What to do</b><ol id="mqSteps"></ol></div>
       <div class="form row" id="mqFields">
         <label>Broker address<input id="mqHost" placeholder="your Home Assistant address, such as 192.168.1.x"></label>
         <label>Port<input id="mqPort" type="number" placeholder="1883" style="width:7em"></label>

@@ -4095,7 +4095,13 @@ Widget with a value has an **API_Name** String, called **Voice Command**, on the
   only when the user installed Mosquitto on the Brain, the Setup does not) or **Cloud (over the internet)** (always encrypted TLS, port 8883, address = the name the service gave). The boxes
   show only after a tick, with the hints for that choice. Home network then asks where (2026-12-08: "under at Home more Tick Boxes
   for Brain On this computer then Local host gets filled in, if On a Brain On a Pi"): **On this computer (the Brain)** = Broker
-  address localhost, filled in and locked (config.mqtt.homeAt brain), or **On a Pi or other computer (Home Assistant)** = type it. There is no separate Encrypted (TLS) switch: the tick sets it
+  address localhost, filled in and locked (config.mqtt.homeAt brain), **On Home Assistant** (ha) or **On another Pi or computer**
+  (other) = type it. Each choice, and Cloud, lists **What to do** step by step ("set up the Branching Questions based on where the
+  Brain Resides and what a User need to do in each case"); On this computer shows the steps for the Brain's own computer
+  (Windows, Raspberry Pi or Linux, Mac; /ui/state brainOs). Pi install and Move Brain ("if on a Pi install or transfer, step by
+  step on setting MQTT"): skynet-first-install-pi.sh step [6/7] asks Install the MQTT broker (Mosquitto) on THIS Pi? [y/N] (user
+  name, password twice, listener 1883 with password file, starts by itself) and its last step says what to type; ☰ Menu > Move
+  Brain step 4. MQTT says nothing to do, or (broker was on the old Brain) the install steps for this computer. There is no separate Encrypted (TLS) switch: the tick sets it
   (config.mqtt.where). A save from before it reads as Home unless TLS was on with an internet address.
 - **Every Voice Command is Unique** (OakBarn Brewery, 2026-11-18: "That could be an issue with any voice command so in the next PR
   add Voice Command must be Unique"): an API_Name is Unique across **every Device and Widget**, a Hose Bib (Rule 18.49) too, in the
@@ -8377,7 +8383,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
-- 2026-12-08: Rule 6.14 How is the MQTT Broker connected (OakBarn Brewery: "only offer what is possible so we do not confuse user"; "the appropriate boxes and Check marks for Cloud or Home"): Settings > MQTT and voice has Home network / Cloud Tick Boxes in place of the Encrypted (TLS) switch; Home = plain, port 1883, then On this computer (the Brain, localhost filled in) or On a Pi or other computer; Cloud = TLS, port 8883; Broker address hints for each. Help 15 (and French). Checked against both programs: the BruControl Import has no MQTT.
+- 2026-12-08: Rule 6.14 How is the MQTT Broker connected (OakBarn Brewery: "only offer what is possible so we do not confuse user"; "the appropriate boxes and Check marks for Cloud or Home"): Settings > MQTT and voice has Home network / Cloud Tick Boxes in place of the Encrypted (TLS) switch; Home = plain, port 1883, then On this computer (the Brain, localhost filled in), On Home Assistant or On another Pi or computer, each with What to do steps (Brain steps by its computer: Windows, Pi or Linux, Mac); Pi first install step [6/7] installs Mosquitto on y; Move Brain step 4. MQTT; Cloud = TLS, port 8883; Broker address hints for each. Help 15 (and French). Checked against both programs: the BruControl Import has no MQTT.
 - 2026-12-07: Rule 2.75 (OakBarn Brewery, his Fermentor 1 of 3 picture: "Graphic becomes the Fermentor Graphic when placed on the Ferment Tab"; "Make graphic proportional to each other based on Gallons"): 🔨 Save and Build all puts each fermentor's ticked picture on its Fermentor Tab (a Fermenter vessel, .fermPic, .capacity its Volume) at the left of its row, its Devices beside it; heights by the cube root of their Volume, the biggest 240 px. Help 248.
 - 2026-12-07: Rule 2.81 Default settings' Temperature Defaults: Temperature + Probe Type are one Probe Type list too (the same as the vessel box).
 - 2026-12-07: Rule 2.75 (OakBarn Brewery, his Fermentor 1 picture: "For No Skynet control DDLB limited to External, Analog Gauge"): a fermentor's Temperature list under Skynet Control = the probe types Skynet reads (starts on the Default Temperature Probe); without it only External Controlled and Analog Gauge.
