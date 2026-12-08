@@ -439,6 +439,12 @@ other parts of the same Vessel Device (1 = its top part, numbered 1, 2, 3 ... wi
 inside its Vessel Device**. The **Vessel Device's own Layer Order** is its place in the Tab's list; its built-in parts always go with it,
 drawn just above the vessel. A Process `.layer` on a built-in part moves it only among the vessel's parts. The **BruControl Import** brings the Z Order across as `.layer`: BruControl's file has no Z Order field, its order is
 the order of each Workspace's Elements list, the first one on top (Layer Order 1) (Rule 15.4). Help 114.
+   **Top Layer** (OakBarn Brewery, 2026-12-08: "just always make it layer Zero (and any other Temperatures or the heater Controls as they
+   need to be on top always)"; "Have a subset of levels similar to the vessel layer but called Top Layer ... any top layer is above the
+   regular level. Then they could be user arranged among their own layer group"): every Temperature readout and Heater control shown as
+   a readout (not a picture), a vessel's built-in ones too, is in its Tab's Top Layer, always above every regular item. Its Properties
+   row is **Top Layer**, numbered 1, 2, 3 ... only among the Tab's Top Layer items. The fittings on a vessel (its Sight Glass ...) are
+   drawn with the vessel, under its built-in parts.
 
 1.30 **A gGlobal takes only its own Kind of value** (OakBarn Brewery, 2026-11-09: "A gGlobal accepts a value that is only its
 type. An error is thrown if you try to put the wrong type of data"). `gT_HopDrop_1 = 00:15:00` works; `gT_HopDrop_1 = "My Hop
@@ -4190,7 +4196,7 @@ off (OakBarn Brewery, 2026-11-09: "On/Off Change to Direct").
   (Heating, greyed) with **Offset** beside it, picked from a list of every half degree its Hardware Controller allows (Rule 6.29);
   **Predictive** with **Delay** beside it. Each of the two lines has a small wave drawing: the temperature (red) going between the
   Setpoint (blue) and the Offset (yellow). Data Display calls the probe reading **Temperature**. A Device built into a Vessel Device
-  shows its layer as **Inside Vessel Device Layer**.
+  shows its layer as **Vessel Layer** (2026-12-08, OakBarn Brewery: "this should just be Vessel Layer not Inside Vessel Device Layer"; was Inside Vessel Device Layer).
 - **Direction and the sign of the Offset** (OakBarn Brewery, 2026-11-10: "Plain English and not a Who's on First Confusion where
   + = - and - = +"): the Direction is greyed and says which way the Hysteresis works. The sign of the Offset says where it turns On:
   **On at Setpoint + Offset**, every time. A Heating Element is **Heating** with **Offset (-)** (the HLT element: -1, On at 149 °F with
@@ -8340,6 +8346,9 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-07: Rule 2.81 Default settings' Temperature Defaults: Temperature + Probe Type are one Probe Type list too (the same as the vessel box).
 - 2026-12-07: Rule 2.75 (OakBarn Brewery, his Fermentor 1 picture: "For No Skynet control DDLB limited to External, Analog Gauge"): a fermentor's Temperature list under Skynet Control = the probe types Skynet reads (starts on the Default Temperature Probe); without it only External Controlled and Analog Gauge.
 - 2026-12-07: Rule 4.1 (OakBarn Brewery: "And what is all the red?"; "get rid of all the red Boxes"): the red glow after Finish Build shows only when ONE item is moved; a whole build (more than one item) shows no red boxes.
+- 2026-12-08: Rule 1.29 / 6.19 wording (OakBarn Brewery, his Thermowell box picture: "on other than a temperature or heater control this should just be Vessel Layer not Inside Vessel Device Layer"): the built-in part's row is Vessel Layer; a Temperature readout or Heater control's row is Top Layer. Same picture: "Voice Command is blank" no longer shows when Voice Command Same as Label is ticked and the Label is filled.
+- 2026-12-08: Rule 1.29 TOP LAYER (OakBarn Brewery: "just always make it layer Zero (and any other Temperatures or the heater Controls as they need to be on top always)", then "Have a subset of levels similar to the vessel layer but called Top Layer"): every Temperature readout and Heater control drawn as a readout (no picture), a vessel's built-in ones too, is in its Tab's Top Layer (topItems), above every regular item, in Edit layout too (alwaysTop); Properties row Top Layer numbered only among them. Help 114. Checked against both programs: Panel only.
+- 2026-12-08: Rule 1.29 (OakBarn Brewery, his Thermowell readout picture: "need a way to bring this to the top layer above anything on the screen. If I enlarge to be able to see it like on the 3 Vessel, the Sight glass covers part of it"): the fittings on a vessel (onVessel: Sight Glass, outlet chain ...) are drawn with it, under its built-in parts, so its readouts are never under its own Sight Glass (withParts). Help 114. Checked against both programs: Panel only.
 - 2026-12-08: Rule 19.13 (OakBarn Brewery, his build after the Setup Interview: "The displays are not like the ones on the 3 vessel sample"): a vessel's Temperature and Heating Element readouts are built with their Label shown on top, as on the sample (VB_LOOK hideName false). The Device dialog still starts Label Visible at No (Rule 18.15); only the readout the build puts on a vessel shows it. Checked against both programs: Panel only.
 - 2026-12-08: Rule 5.26 bug fix (OakBarn Brewery, his picture "Place Valve Here but jumps to"): a valve or pump dropped where two pipes run through its box cuts the pipe nearest its IPs' line, not the one nearest the middle of its box (a Motorized valve's box takes in its motor, so it jumped to the pipe above). When the pipe in line with its IPs can't be cut (too short), it says so and cuts no other pipe (Fritz: "I made the pipe longer and it linked properly"). Checked against both programs: Panel only.
 - 2026-12-08: Rule 5.5 (OakBarn Brewery, his Elbow 90 box picture: "Need to be able to flip both Horizontal and Vertical"; "For Tees, the same"): a plain TC Pipe Fittings Widget's Properties have Flip Horizontal, Flip Vertical and Rotate (End Cap none, Priming Tee Flip Horizontal only); pipe ends it no longer meets let go. Help 124. Checked against both programs: Panel only.

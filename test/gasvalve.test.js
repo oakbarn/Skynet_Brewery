@@ -159,3 +159,21 @@ test('vessel readouts: Label shown, like the sample', () => {
   assert.ok(app.includes("probe: { w: 170, h: 74, look: 'lcd', hideName: false } };"));
   assert.ok(app.includes("if (e.vpKind === 'element' || e.type === 'temperature') e.hideName = false;"));
 });
+
+// a vessel's readouts are never under its own Sight Glass (OakBarn Brewery, 2026-12-08; Rule 1.29)
+test('the fittings on a vessel are drawn under its built-in parts', () => {
+  assert.ok(app.includes("[...run(layerStack(vesselParts(src, o))), ...stack.filter(f => onV(f) && f.onVessel === o.id), o]"));
+});
+
+// Layer zero: Temperature readouts and Heater controls always on top (OakBarn Brewery, 2026-12-08; Rule 1.29)
+test('Temperature readouts and Heater controls are always on top, in a Top Layer of their own', () => {
+  assert.ok(app.includes("return isTopReadout(item) ? layerStack(topItems(src, wsName)) : v ? layerStack(vesselParts(src, v)) : layerStack(regItems(src, wsName)); };"), 'numbered only among themselves');
+  assert.ok(app.includes("['layer', top ? 'Top Layer' : inV ? 'Vessel Layer' : 'Layer Order'"), 'its Properties row');
+  assert.ok(app.includes("const isTopReadout = o => !!o && !o.kind && (o.type === 'temperature' || o.subtype === 'element') && (['lcd', 'led', 'dark', 'dial', 'bar'].includes(o.look) || (!o.imageOff && !o.image));      // a readout look wins over its picture (a vessel's Heater has both)"));
+  assert.ok(app.includes('for (const o of alwaysTop(withParts(L(), runStack(layerStack(tabItems(L(), w.name, gTab))), runStack)).reverse()) {'));
+});
+
+// Voice Command same as Label ticked: no "Voice Command is blank" warning (OakBarn Brewery, 2026-12-08, his Thermowell picture)
+test('no blank Voice Command warning when it is the Label', () => {
+  assert.ok(app.includes("...(cleanApiName(it.apiName) || (it._apiSame && cleanApiName(it.label)) ? [] : [['_apiw',"));
+});
