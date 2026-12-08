@@ -1805,7 +1805,10 @@ answers and changes nothing until **✔ Finish**.
   Manifolds"), then **Do you have a Manifold now?** Yes: How many Pumps in the Manifold (not a pump that is part of a vessel; starts on the pumps answered), Does it
   have valves (Yes: How many Manual Valves, How many Motorized Valves, 0 to 30; more than 0 Motorized: Separate Wires for On/Off =
   Dual Throw, Rule 6.22, or Reverse Polarity With Relay = one Port). No: plan and display a Pre-Made Manifold now (Yes) or not (No:
-  a page says one can be added any time, or drawn to match YOUR Manifold). Then **Pre-Made Manifolds**: Draw my Own or a sample.
+  a page says one can be added any time, or drawn to match YOUR Manifold). Then **Pre-Made Manifolds**: Draw my Own, Skynet's
+  Pre-Made Manifold, or the same with a Fermenter outlet (his 3 vessel 1 pump pictures: a Return row over an Outlet row, the Outlet
+  row to the pump's Inlet, the pump's Outlet up to the Return row; Fermenter outlet = Tee on the riser, valve, Elbow down; with 2+
+  pumps each vessel line meets each pump's rows on a branch with a valve place; public/premanifold.js), its picture under the ticks.
 - **Nothing to fill in: Next ▶ has the focus** (OakBarn Brewery, 2026-12-06: "When there are no fields to complete Next has focus",
   his 4.7 Vessel 1: as Built picture): a page with no box to fill in (a picture, words, or every box greyed out) puts the focus on
   Next ▶, so Enter goes on.

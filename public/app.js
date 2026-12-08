@@ -19287,6 +19287,8 @@ async function setupInterview({ first = false } = {}) {
         }
       }
       if (!done && q.more) { const m = q.more(ctx); if (m) body.append(h('p', { class: 'muted' }, m)); }
+      // a picture made from the answers (Skynet's Pre-Made Manifold, Rule 2.75): under the Tick Boxes, the width of the page
+      if (!done && q.svg) { const sv = q.svg(a, ctx); if (sv) { const pic = h('div', { class: 'setupSvgPic' }); pic.innerHTML = sv; body.append(pic); } }
       // every question ends with Click to proceed: Next ▶ (OakBarn Brewery, 2026-11-28: "add to bottom of interview dialogs as a default");
       // a must one that is not answered yet has the ⛔ there too; "I will decide which do not get them": a question with proceed: false has none
       if (!done && q.kind !== 'branch' && q.proceed !== false && !body.querySelector('.setupProceed b')) body.append(h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ',

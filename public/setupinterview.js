@@ -32,6 +32,7 @@
 import { potStart, POT_TEMP_PICK, TEMP_READ } from './vesselpot.js';
 import { BOARDS, connChoices } from './links.js';
 import { WATER_PICKS, waterPick } from './watertabs.js';
+import { premadeSvg } from './premanifold.js';
 
 export const BREWER_LEVELS = [
   ['1', '1 Stove Top, One Pot, No Outlet', 'One kettle on the stove. You pour or siphon. No pump.'],
@@ -1270,7 +1271,15 @@ export const mfValvesOf = v => { const n = Number(String(v ?? '').trim()); retur
 // how a Motorized Valve is run: Separate Wires = a Dual Throw valve (two Ports, Rule 6.22); Reverse Polarity = one Port through a relay
 export const MF_MOTOR_WIRING = [['separate', 'Separate Wires for On/Off'], ['reverse', 'Reverse Polarity With Relay']];
 // the Manifolds to pick from (Draw my Own first); the sample Manifolds are added as they are made
-export const MF_PICKS = [['own', 'Draw my Own'], ['threeVessel', '3 Vessel Sample Manifold']];
+export const MF_PICKS = [['own', 'Draw my Own'], ['skynet', "Skynet's Pre-Made Manifold"], ['skynetFerm', "Skynet's Pre-Made Manifold with a Fermenter outlet"]];
+// the Manifold Skynet makes from the answers: the vessels, the pumps in the Manifold (or the pumps answered), the Fermenter outlet, the
+// valves answered (OakBarn Brewery, 2026-12-08, his 3 vessel 1 pump pictures)
+export const mfPlanOf = a => ({ vessels: vesselCountOf(a?.vesselCount) ?? 1,
+  pumps: a?.haveManifold === 'yes' && pumpTotalOf(a?.mfPumps) != null ? pumpTotalOf(a.mfPumps) : pumpTotalOf(a?.pumpTotal) ?? 1,
+  fermenter: a?.mfPick === 'skynetFerm',
+  manual: a?.haveManifold === 'yes' && a?.mfValves === 'yes' ? mfValvesOf(a?.mfManual) ?? 0 : 0,
+  motor: a?.haveManifold === 'yes' && a?.mfValves === 'yes' ? mfValvesOf(a?.mfMotor) ?? 0 : 0,
+  labels: Array.from({ length: vesselCountOf(a?.vesselCount) ?? 1 }, (_, i) => ownerLabel(a, (vesselCountOf(a?.vesselCount) ?? 1) === 1 ? 'vessel' : `v${i + 1}`)) });
 export const FUTURE_MANIFOLD_PAGE = [
   'A Pre-Made Manifold can be added at any time to an existing Schema.',
   'Or a Manifold may be drawn to exactly match YOUR existing Manifold on the Build Tab.'];
@@ -1609,8 +1618,9 @@ export const SETUP_QUESTIONS = [
     head: 'Your Manifold', ask: 'A Manifold any time', readme: FUTURE_MANIFOLD_PAGE, why: 'Next ▶ goes on.' },
   { id: 'mfPick', step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, show: a => mfShowPick(a),
     head: 'Pre-Made Manifolds', ask: 'Pick a Manifold, or Draw my Own',
-    why: 'Each Pre-Made Manifold goes with the Pre-Made Processes made for it. Draw my Own: you draw it on the Build Tab.',
-    choices: MF_PICKS, start: ctx => ctx.defaults?.mfPick || '' },
+    why: "Skynet's Pre-Made Manifold is made from your vessels and the pumps in the Manifold, with your valves on it; it goes with the Pre-Made Processes. The Fermenter outlet is a valve on the pump's outlet that sends the wort to a fermenter. Draw my Own: you draw it on the Build Tab.",
+    choices: MF_PICKS, start: ctx => MF_PICKS.some(([k]) => k === ctx.defaults?.mfPick) ? ctx.defaults.mfPick : '',
+    svg: a => String(a?.mfPick || '').startsWith('skynet') ? premadeSvg(mfPlanOf(a)) : '' },
 
   // the premade Brew Processes (OakBarn Brewery, 2026-12-08: "make the premade process part of the new build as an option prior to the
   // interface"): one page of Tick Boxes, Skynet's picks to start; built with the brewery's own Devices once the build is saved
