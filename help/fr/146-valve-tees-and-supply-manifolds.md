@@ -68,7 +68,7 @@ Port, rendez-la **Manual**, Save, puis de nouveau **Motorized** et choisissez le
 ## L'utiliser {#using-it}
 
 - **Cliquez sur une vanne** sur son Tab pour l'ouvrir ou la fermer (opérateurs et admins). Une vanne motorisée ouverte montre l'éclair ; une vanne manuelle ouverte
-  montre l'anneau vert.
+  montre le petit rond vert d'ouverture.
 - Dans un Process, utilisez le nom de la vanne elle-même, par exemple `MB_22_DO@Valve_E_manifold_2_1_V1_BH.state = true`. Le Label de chaque vanne est le
   Label du raccord suivi de **V1**, **V2**, **V3**, et son nom est fait à partir de là (le Suggested Name).
 - Les vannes motorisées sont dans les listes de vannes **Close all** et **Open all**, comme toute vanne qu'un Process peut commander.

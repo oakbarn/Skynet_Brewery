@@ -43,7 +43,7 @@ with the picture, so on Vertical it is at the Top or the Bottom (Flip Vertical).
 
 Exactly like every Manual Valve Widget (Skynet Rule 5.15, see the Pipe fittings and Manual Valves page):
 
-- **One click on it on its Tab opens or closes it**, at any time. While it is open the open overlay (a green ring and a tick) is
+- **One click on it on its Tab opens or closes it**, at any time. While it is open the open overlay (a small green dot with a yellow open mark) is
   drawn on it.
 - A Process line such as `ManualValve_1.state = true` does **not** turn it. The Tab shows "Open it by hand", the valve blinks, and
   the Process waits until someone clicks it open. That is your reminder to go out and turn on the water.
@@ -82,7 +82,7 @@ spot stays where you see it when you change the Orientation or a Flip, so the ho
 
 ![Hose Bib IP spots](help_pictures/Hose_Bib_IP_Spots.png)
 
-**Overlay**: what is drawn on top of it while it is open. Empty is the Manual Valve open sign (a green ring and a tick); the others
+**Overlay**: what is drawn on top of it while it is open. Empty is the Manual Valve open sign (a small green dot with a yellow open mark); the others
 are the Pump's Overlays (Lightning Bolt ...).
 
 **Cover** and **Toggle** (Skynet Rule 18.49): the Cover is a colored cover over the hose bib (the Pump's colors), for example a foam
