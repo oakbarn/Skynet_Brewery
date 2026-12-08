@@ -35,8 +35,9 @@ chaque tuyau finit sur un de ses IP.
 
 Un seul choix l'ajoute tout de suite, sans boîte de Properties, et vous restez dans Edit layout. Le nouveau raccord va sur le
 Build Tab comme chaque nouvel élément (Règle 4.1), sauf quand la fenêtre de zoom est ouverte : il va alors au milieu de la fenêtre
-de zoom, sur le Tab que vous zoomez. Double-cliquez dessus pour ses Properties. Tournez-le et retournez-le avec les boutons pour tourner de la barre Edit layout
-(Règle 5.5), puis joignez des tuyaux à ses IP.
+de zoom, sur le Tab que vous zoomez. Double-cliquez dessus pour ses Properties. Tournez-le et retournez-le là (Flip Horizontal, Flip Vertical et Rotate),
+avec les boutons pour tourner de la barre Edit layout, ou avec les touches H, V et R (Règle 5.5), puis joignez des tuyaux à ses IP.
+Un bout de tuyau qu'il ne touche plus se détache.
 
 ## Lâcher un té ou une croix sur un tuyau {#dropping-a-tee-or-a-cross-on-a-pipe}
 

@@ -3010,7 +3010,9 @@ function splitPipeFor(it) {
   const ws = it.workspace, ports = splitPorts(it);
   if (ports.length !== 2) return null;
   const gm = mv ? it : elGeom(it), box = { x: gm.x || 0, y: gm.y || 0, w: gm.w || (mv ? 30 : 120), h: gm.h || (mv ? 30 : 60) };
-  const mid = [box.x + box.w / 2, box.y + box.h / 2];
+  // the pipe nearest its IPs' line wins, not the one nearest the middle of its box: a Motorized valve's box takes in its motor too, so its
+  // middle can sit nearer a pipe above it (OakBarn Brewery, 2026-12-08: "Place Valve Here but jumps to" the pipe above)
+  const mid = [(ports[0].c[0] + ports[1].c[0]) / 2, (ports[0].c[1] + ports[1].c[1]) / 2];
   // still joined to its own pipes and dropped on another pipe: it lets go of them (their ends stay, red), then cuts the pipe it is on
   // (OakBarn Brewery, 2026-11-24: "Still cannot join a Pump to a pipe"; Rule 5.26); ↩ Put back (Ctrl+Z) undoes the move
   const own = [...ports.map(q => q.id), ...(mv ? [it.id] : [])].flatMap(id => pipesOn(id, ws));
@@ -3019,10 +3021,15 @@ function splitPipeFor(it) {
     const gap = Math.max(45, Math.ceil(9 * pipeWidth(p) / 5) * 5);      // room for a TC elbow (Rule 5.25) between the turns
     const plan = splitAt(p.points[0], p.points[1], box, ports, { gap, aOpen: !!ownCoupling(p.from, p), bOpen: !!ownCoupling(p.to, p) });
     if (!plan) continue;
-    if (!plan.ok) { why = why || { ok: false, text: `${p.name || 'The pipe'} was not cut: ${plan.why}. Flip it or move it and drop it again (Rule 5.26).` }; continue; }
     const d = p.points[0][1] === p.points[1][1] ? Math.abs(p.points[0][1] - mid[1]) : Math.abs(p.points[0][0] - mid[0]);
+    // the pipe at its IPs too short to cut: it stays and says so, never jumps to another pipe that runs through its box (OakBarn Brewery,
+    // 2026-12-08: "I made the pipe longer and it linked properly")
+    const along = (p.points[0][1] === p.points[1][1]) === (Math.abs(ports[0].c[0] - ports[1].c[0]) >= Math.abs(ports[0].c[1] - ports[1].c[1]));      // runs the way its IPs do
+    if (!plan.ok) { if (!why || (along ? d : Infinity) < why.d) why = { ok: false, d: along ? d : Infinity, text: `${p.name || 'The pipe'} was not cut: ${plan.why}. Flip it or move it and drop it again (Rule 5.26).` }; continue; }
     if (!best || d < best.d) best = { p, plan, d };
   }
+  if (why && (!best || why.d < best.d)) best = null;
+  if (why) delete why.d;
   if (!best) return why;
   let letGo = 0; if (own.length) { const j = grabJoins(it); unlockJoins(j); letGo = j.length; }
   const r = applySplit(it, best.p, best.plan, mv ? (it.name || 'the Manual Valve') : it.name, '5.26');
@@ -15924,6 +15931,7 @@ async function editItem(kind, id) {
       const placed = syncVesselPorts(item, before.isNew ? null : before);
       if (isSkyV(item)) turnVesselParts(item, before);         // flipped or rotated: its IPs and fittings turn with it
       placeUnitParts(item);
+      if (isUnit(item) && before && ['rot', 'flipH', 'flipV'].some(k => String(item[k] || '') !== String(before[k] || ''))) { renderWs(); letGoBentEnds(); }      // flipped or turned here: a pipe end it no longer meets lets go, as with the turn buttons (Rule 5.19)
       if (isSized(item)) vSizeAfterEdit(item, before);
       if (!bf && !isSkyV(item) && !isStove(item) && !isIceCan(item) && (placed.length || before.isNew)) vesselPopup(item, placed);      // a Stove Top Vessel's IP is fixed: nothing to check
       delete item.isNew;
@@ -24112,12 +24120,19 @@ F.tabFitting = it => [['_t', `Tab_Fitting, made from the Bundled Fitting Templat
   ['_look', 'Label and place', 'head'], ['labelVisible', 'Show label', 'yn', true], ['labelAlign', 'Label position', 'sel', LABEL_POS], ['labelColor', 'Label color', 'color'], ['labelSize', 'Label size', 'num'],
   ['workspace', 'Tab (pipes only join IPs on the same tab)', 'ws'], ['x', 'X (pixels from the left)', 'num'], ['y', 'Y (pixels from the top)', 'num'], ['w', 'Width', 'num'], ['h', 'Height', 'num'], ['locked', 'Lock position (no drag or resize)', 'lock'],
   ['bundled', 'Bundled with its IPs (move as one unit; no editing until switched off)', 'bool']];
+// an Elbow, Tee (a plain TC Pipe Fittings Widget) flips and turns in its Properties too, as the turn buttons do (OakBarn Brewery, 2026-12-08:
+// "Need to be able to flip both Horizontal and Vertical so I can set orientation almost any way. For Tees, the same."). Not an End Cap; a
+// Priming Tee's valve always points up (Flip Horizontal only, Rule 5.5)
+const PLAIN_FLIPS = it => isCapOnly(it) ? [] : isUprightFit(it) ? [['flipH', 'Flip Horizontal', 'bool', undefined, false, false, { tip: FIT_FLIP_TIPS.h }]]
+  : [['flipH', 'Flip Horizontal', 'bool', undefined, false, false, { tip: FIT_FLIP_TIPS.h }], ['flipV', 'Flip Vertical', 'bool', undefined, false, false, { tip: FIT_FLIP_TIPS.v }], ['rot', 'Rotate', 'sel', ROTATE, false, false, { tip: FIT_FLIP_TIPS.r }]];
+const FIT_FLIP_TIPS = { h: 'Mirrors it left to right. Its IPs follow. Key H does the same.', v: 'Mirrors it top to bottom. Its IPs follow. Key V does the same.',
+  r: 'Turns it clockwise. Its IPs follow. Key R turns it a quarter turn.' };
 // the Properties of a Skynet Fitting: no IP settings (every opening has its IP built in), and Flip / Rotate for its orientation
 F.skynetFitting = it => {
   const made = (it.fittings || []).filter(f => f.kind !== 'none').map(f => FITTING_KINDS[f.kind] + (f.thermowell ? ' with a thermowell' : '')).join(', ');
   if (isPlainUnit(it)) return [['_t', isCapOnly(it) ? `Skynet End Cap: a pipe fitting. Drag it onto an opening to close it; drag it off to open it again.${it.capOn ? ' It is on an opening now.' : ''}` :
-      `Skynet TC Pipe Fittings Widget ${it.template || ''}: a ${made}. Every opening has a two-way IP built in. It has no settings but its place and its size. Turn or flip it with the turn buttons on the Edit layout bar.`, 'note'],
-    ['name', 'Name', 'text'], ...(isSightGlass(it) ? [['label', 'Label (never blank: it starts as site_glass_n)', 'text'],
+      `Skynet TC Pipe Fittings Widget ${it.template || ''}: a ${made}. Every opening has a two-way IP built in. It has no settings but its orientation, its place and its size. Turn or flip it here, or with the turn buttons on the Edit layout bar.`, 'note'],
+    ['name', 'Name', 'text'], ...PLAIN_FLIPS(it), ...(isSightGlass(it) ? [['label', 'Label (never blank: it starts as site_glass_n)', 'text'],
       ['sgLength', `Length (inches, ferrule face to ferrule face, ${SG_MIN} to ${SG_MAX}; only the glass${sgCaged(it) ? ' and its cage' : ''} stretches)`, 'num']] : []),
     ...(it.onVessel ? [['_j', 'It sits on a port of its vessel and moves with it.', 'note']] : []), ...FIT_PLACE(it)];
   const picks = fittingSlotFields(it, true).filter(f => /^f[vpm]\d$/.test(f[0]));       // only the valve and probe it uses are picked here
