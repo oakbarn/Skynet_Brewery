@@ -69,3 +69,6 @@ assert.match(app, /function potUnitsTurn\(w\)/, 'a Units change turns Height and
 assert.match(app, /w\._u = w\.units; w\.units = showUnits\(\);/, 'the questions start in the Default settings Units');
 assert.match(app, /const W = chainBase\(g\), EL = /, 'the Sparge Return chain is sized from the fittings on its Tab');
 assert.match(app, /const lk = VB_LOOK\[x\.vpKind === 'element' \? 'element' : 'probe'\]; x\.w = lk\.w; x\.h = lk\.h; continue;/, 'a fitted Build keeps the readouts at the sample size');
+// a Gas Burner Valve has no Overlay row (2026-12-07): its Toggle and Database and .API stay
+assert.match(app, /const MBV_TOGGLE_OVERLAY = \(it, x = \{\}\) => it\?\.gasValve \? noOverlayRows\(/, 'no Overlay in its Add box');
+assert.match(app, /if \(isGasBurner\(it\) \|\| it\?\.gasValve\) list = list\.flatMap\(f => Array\.isArray\(f\) && f\[0\] === 'imageOverlay' \? noOverlayRows\(f\) : \[f\]\);/, 'no Overlay in its Properties');

@@ -12732,7 +12732,10 @@ const MBV_GRAPHIC_FIELDS = (it, x = {}) => {
 // a Gas Valve: On / Off only, never a Push Button (OakBarn Brewery, 2026-11-30: "Toggle should just be On/Off not push button")
 const MBV_TOGGLE = it => ['tap', 'Toggle', 'sel', it.gasValve ? [['toggle', 'On / Off']] : ONE_CLICK_TAP(it.tap), false, false, { tip: it.gasValve ? 'One click opens or closes the gas valve. There is no Push Button on a gas valve.' : DEVICE_TIPS.vToggle }];
 // Panel Update 14: the Flips took the Toggle's place beside the Orientation, so the Toggle is on the Overlay's line
-const MBV_TOGGLE_OVERLAY = (it, x = {}) => [['imageOverlay', 'Overlay', 'sel', OVERLAY_CHOICES(it.imageOverlay, it), false, false, { tip: DEVICE_TIPS.vOverlay, dbPop: true, with: MBV_TOGGLE(it), ...x }]];
+// a Gas Burner Valve: no Overlay, the flames show it is on (OakBarn Brewery, 2026-12-07); its Toggle and the Database and .API ⬢ stay
+const noOverlayRows = (f, x = {}) => { const w = f[6]?.with, ws = !w ? [] : Array.isArray(w[0]) ? w : [w];
+  return [...ws.map(r => [...r.slice(0, 6), { ...(r[6] || {}), ...x }]), ...(f[6]?.dbPop ? [['_dbHead', 'Database and .API', 'attrhead', null, false, false, { attr: DB_POP, ...x }]] : [])]; };
+const MBV_TOGGLE_OVERLAY = (it, x = {}) => it?.gasValve ? noOverlayRows(['imageOverlay', 'Overlay', 'sel', [], false, false, { dbPop: true, with: MBV_TOGGLE(it) }], x) : [['imageOverlay', 'Overlay', 'sel', OVERLAY_CHOICES(it.imageOverlay, it), false, false, { tip: DEVICE_TIPS.vOverlay, dbPop: true, with: MBV_TOGGLE(it), ...x }]];
 // a valve's own (Rule 18.22): Tap water (Rule 6.15) and the Close all / Open all valves lists
 // Fritz, 2026-11-05: short names (On Close List, On Open List) and the three switches on one line, in the Add box too
 // Fritz, 2026-11-07: a Tap water valve shows On Close List on and On Open List off, both greyed out (Rule 6.15)
@@ -13394,6 +13397,9 @@ const DEV_MODEL_TIPS = {
   graphic: 'It as it will be on the Tab. The ⬢ beside it holds its picture Paths.', db: 'Its.database and.API names.' };
 function deviceModel(it, item, list) {
   if (!Array.isArray(list)) return list;
+  // a Gas Burner Valve has no Overlay (OakBarn Brewery, 2026-12-07: "Remove overlay from Gas Burner Valve when Graphic is a Burner. The Flame
+  // is enough to know it is on"): its Database and .API ⬢ stays, on a line of its own
+  if (isGasBurner(it) || it?.gasValve) list = list.flatMap(f => Array.isArray(f) && f[0] === 'imageOverlay' ? noOverlayRows(f) : [f]);
   const isF = f => Array.isArray(f) && typeof f[0] === 'string';
   const opt = (f, x) => { const g = [...f]; while (g.length < 6) g.push(g.length === 3 ? null : false); g[6] = { ...(f[6] || {}), ...x }; if (g[6].with === undefined) delete g[6].with; return g; };
   const rows = list.filter(isF), used = new Set();
