@@ -37,7 +37,7 @@ The **Manual Valve Widget** is the same special Widget as before: its Open/Close
 - **Manual Ball Valve, side view**: the pipe runs across the middle.
 - **Manual Ball Valve, front view**: looking down the pipe.
 
-The picture stays the same open or closed; while open the **open overlay** (a green ring and a tick) is drawn on top (the Open pictures are retired).
+The picture stays the same open or closed; while open the **open overlay** (a small green dot with a yellow open mark) is drawn on top (the Open pictures are retired).
 - **Manual Ball Valve on a front elbow**: the same, with the elbow's leg going down.
 - **Manual Butterfly Valve, front view** and **Manual Butterfly Valve on a front elbow**: the same two, with a butterfly valve's lever on top. They fit a valve on the face of a vessel, at its Low Center Outlet, as on the 3 Vessel sample.
 

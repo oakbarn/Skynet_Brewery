@@ -6,7 +6,7 @@ du dépôt GitHub, jamais jetées, et tout ce qui venait avec Skynet utilise mai
 ## Les vannes se montrent ouvertes avec une superposition {#valves-show-open-with-an-overlay}
 
 Les vannes Skynet ne passent plus à une seconde image « Open ». Une vanne garde sa seule image, et tant qu'elle est ouverte (On), son
-**On overlay** est dessinée par-dessus : l'éclair rouge et jaune sur une vanne motorisée, ou l'anneau vert et la coche sur un
+**On overlay** est dessinée par-dessus : l'éclair rouge et jaune sur une vanne motorisée, ou le petit rond vert d'ouverture sur un
 Widget Manual Valve. Chaque Template de vanne Skynet, les Schemas exemples et le Schema par défaut marchent ainsi.
 
 Vos propres images peuvent toujours venir en paire On et Off si vous le voulez (Règle 7.8) ; celles de Skynet, non.

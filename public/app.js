@@ -1219,7 +1219,7 @@ const mfInfo = g => MF_TPLS[g?.template] || { what: 'Valve Tee', prefix: 'ValveT
 const mfNum = k => +String(k).replace(/\D/g, '') || 1;
 // its next free Name (ValveTee_1, Manifold2_1 ...) and Label (valve_tee_1, manifold_2_1 ...: never blank, Rule 18.15)
 const mfNext = (p, used) => { const u = new Set(used.map(x => String(x || '').toLowerCase())); let n = 1; while (u.has(`${p}_${n}`.toLowerCase())) n++; return `${p}_${n}`; };
-// the valves drawn on it, turned and flipped with its picture; open: the On overlay (Motorized: the bolt, Manual: the green ring)
+// the valves drawn on it, turned and flipped with its picture; open: the On overlay (Motorized: the bolt, Manual: the small green open dot)
 function mfValves(g) {
   const keys = mfKeys(g), N = keys.length || 1, wrap = h('div', { class: 'mfVals', style: `transform:${unitTransform(g)}` });
   keys.forEach((k, i) => {
@@ -3736,7 +3736,8 @@ function fillEl(n, e0) {
     if (lk) fitOverlay(n, lo, v.imageoff || e.imageOff || img, stretchPic(e, v));
   }
   // On overlay: drawn on top while on. With no "Picture when on" the off picture stays underneath.
-  const lit = on || (e.type === 'alarm' && !!v.active), ovlRaw = v.imageoverlay || e.imageOverlay, ovl = lit && (ovlRaw === 'none' ? '' : ovlRaw);      // 'none': an Alarm Chain step took it off (Rule 7.16), or Overlay None
+  const lit = on || (e.type === 'alarm' && !!v.active), ovlRaw = v.imageoverlay || e.imageOverlay, ovl = lit && !isGasBurner(e) && (ovlRaw === 'none' ? '' : ovlRaw);      // 'none': an Alarm Chain step took it off (Rule 7.16), or Overlay None
+  // a gas burner never draws its Overlay (OakBarn Brewery, 2026-12-07: "The big lightning bolt on the burner needs to go, the flames tell me it is on")
   // a pump On with Overlay None and no on picture shows its own picture (it showed an empty box, found 2026-11-16 making the Overlay picture)
   if ((ovl || (lit && isPumpDev(e))) && img === pic) img = (e.type === 'alarm' ? v.imageoff : (v.imageoff || e.imageOff)) || pic;
   // a Heating Element with Overlay None (OakBarn Brewery, 2026-11-09: "In Overlay None should mean None"): nothing changes on its picture
@@ -12958,7 +12959,7 @@ const MV_TIPS = {
 const MV_FLIPS = (it, T) => { const off = mvFront(it) ? { disabled: true, tip: MV_TIPS.front } : {};
   return [['mvFlipH', 'Flip Horizontal', 'bool', undefined, false, false, { tip: T.flipH, ...off }], ['mvFlipV', 'Flip Vertical', 'bool', undefined, false, false, { tip: T.flipV, ...off }]]; };
 const HOSE_BIB_IN = 'MPT1/2';      // the house pipe end a hose bib screws onto: 1/2" male pipe thread to start (Rule 18.49)
-const HB_OVERLAYS = v => [['', 'Manual Valve open (green ring and tick)'], ...OVERLAY_GRAPHICS.filter(([, p]) => !p.startsWith('tint:')).map(([t, p]) => [p, t]),
+const HB_OVERLAYS = v => [['', 'Manual Valve open (small green open dot)'], ...OVERLAY_GRAPHICS.filter(([, p]) => !p.startsWith('tint:')).map(([t, p]) => [p, t]),
   ...(v && !v.startsWith('tint:') && !OVERLAY_GRAPHICS.some(g => g[1] === v) ? [[v, String(v).split('/').pop()]] : [])];
 const MV_ORIENTS = [['h', 'Horizontal'], ['v', 'Vertical']], MV_SIDES = [['r', 'Right'], ['l', 'Left']];
 const HB_TIPS = {
@@ -12968,7 +12969,7 @@ const HB_TIPS = {
   flipH: 'Off: the Inlet (the wall side, TAP, where the house water comes in) on the Left, so the water goes Left to Right (Horizontal), or the handle to the Left (Vertical). On: mirrored left to right. Its IPs go with the picture.',
   flipV: 'Off: the handle on top (Horizontal), or the Inlet (TAP) at the Bottom, so the water goes Bottom to Top (Vertical). On: mirrored top to bottom. Its IPs go with the picture.',
   link: 'Draws its inside piece from the hose thread to the IP as a Hose or as a Pipe.',
-  overlay: 'What is drawn on top of the Hose Bib while it is open. Empty: the Manual Valve open sign (a green ring and a tick). The others are the Pump\'s Overlays.',
+  overlay: 'What is drawn on top of the Hose Bib while it is open. Empty: the Manual Valve open sign (a small green dot with a yellow open mark). The others are the Pump\'s Overlays.',
   cover: 'A colored cover over the Hose Bib, as a Pump\'s Cover: for example a foam faucet cover that keeps it from freezing, or a color that tells hose bibs apart. None: the plain brass hose bib.',
   toggle: 'What a click on it on its Tab does. On/Off: one click opens it, the next closes it. Push Button: it is open only while it is held down, for topping off a vessel by hand (no Done to press: holding it is the confirmation). With .confirmation on, On/Off asks Done first.',
   inlet: 'Inlet IP Fitting: the fitting on the wall side, where the house water pipe comes in (MPT1/2 to start). Its Inlet IP is on the Tab: join a pipe to it to draw the house water pipe. Open, water flows in along that pipe; a closed valve on it stops the water, and nothing flows out of the hose either. With nothing joined, the house plumbing is not drawn and it always has water.',
@@ -15373,7 +15374,8 @@ async function deleteItem(kind, item) {
   // no "Delete this item?" box (OakBarn Brewery, 2026-11-23: "getting the annoying Do you really want do delete nanny popup. Could a
   // simple CTRL + Z restore a Delete ?"; Rules 2.64 and 5.37): it goes at once, and ↩ Put back (Ctrl+Z) brings it back
   const delWho = item.label || item.name || lockName(item); pushUndo(`delete ${delWho}`);
-  if (kind === 'el') draft.elements = draft.elements.filter(e => e !== item && !(item.gasValve && e.burnerOf === item.name) && !(item.litAlarm && e.name === item.litAlarm && e.litFor === item.name));      // its Burner Lit Alarm goes with it else if (item.kind === 'pipe') deletePipe(item); else draft.graphics = draft.graphics.filter(g => g !== item);
+  if (kind === 'el') draft.elements = draft.elements.filter(e => e !== item && !(item.gasValve && e.burnerOf === item.name) && !(item.litAlarm && e.name === item.litAlarm && e.litFor === item.name));      // its Burner Lit Alarm goes with it
+  else if (item.kind === 'pipe') deletePipe(item); else draft.graphics = draft.graphics.filter(g => g !== item);      // a comment once hid this line (PR 722): nothing on a Tab but Devices and Widgets was deleted
   const gone = type === 'ip' ? [item.id, ...eqPorts(item).map(q => q.id)] : hasIps(item) ? devIps(item).map(q => q.id) : isClone(item) ? [`dev:${item.name}:in`, `dev:${item.name}:out`] : eqPorts(item).map(q => q.id);
   for (const g of kids) gone.push(`dev:${g.name}:in`, `dev:${g.name}:out`);
   draft.graphics = draft.graphics.filter(g => !kids.includes(g));
