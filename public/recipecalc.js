@@ -226,6 +226,7 @@ export function recipeLevel(r) {
   const t = String(r?.type || '').toLowerCase();
   return t === 'extract' ? 2 : t === 'partial mash' ? 3 : 4;
 }
+export const isNoBoil = r => r?.noBoil === true;
 export const levelOf = r => RECIPE_LEVELS.find(x => x.level === recipeLevel(r));
 export const levelShowsTab = (r, tab) => levelOf(r).tabs.includes(tab);
 export const levelFermTypes = r => levelOf(r).fermTypes;
@@ -474,6 +475,10 @@ export const RECIPE_FIELDS = [
   ['skn_rcp_Sparge_Temp', 'Sparge Temperature', (r, u) => cTo(r.spargeTempC, u.tempUnit)],
   ['skn_rcp_Boil_Volume', 'PreBoil Volume', (r, u) => lTo(r.volumes?.boilLiters, u.volumeUnit)],
   ['skn_rcp_Boil_Minutes', 'Boil Minutes', r => r.boilTime],
+  // No Boil (OakBarn Brewery, 2026-12-08: "So No Boil which would be No Boil Kits, Some Recipe or Mead, but would come from the recipe";
+  // "So we likely need a no Boil { Check Box} in the recipe"): a Tick Box on any Recipe. The Skynet Process Templates branch on it and on
+  // skn_rcp_Level (Rule 16.1)
+  ['skn_rcp_No_Boil', 'No Boil (a No Boil kit, a Mead or any Recipe with no boil: no Mash, Boil or Chill on Brew Day)', r => isNoBoil(r)],
   ['skn_rcp_Whirlpool_Minutes', 'Whirlpool Minutes', r => r.whirlpoolMinutes],
   ['skn_rcp_Boil_Profile', 'Boil Profile (its id)', r => r.boilProfile ?? ''],
   // the three Hop Stands: the Recipe's own numbers here (the Brain fills in the rest from the Boil Profile and Default settings)

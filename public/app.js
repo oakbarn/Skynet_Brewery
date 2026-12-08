@@ -24932,6 +24932,10 @@ function rcMain(pane, rc, u, changed) {
       rcBox('b', 'PreBoil Volume', rcInput(rc.volumes, 'boilLiters', vol), { ...V, field: 'skn_rcp_Boil_Volume' }),
       rcBox('g', 'Boil Profile', rcBoilPick(rc, changed), { wide: true, field: 'skn_rcp_Boil_Profile', tip: 'A Skynet Boil Profile, one of your own (☰ Menu > Boil Profile), or none. Picking one fills in the Boil Minutes and its Hop Stands.' }),
       rcBox('g', 'Boil Minutes', rcInput(rc, 'boilTime', { d: 0, ...c }), { unit: 'min', field: 'skn_rcp_Boil_Minutes', tip: '0 = No Boil. Each kit has its own boil time (some are No Boil): read the kit. A Can Kit starts at 0' }),
+      // No Boil (OakBarn Brewery, 2026-12-08: "So we likely need a no Boil { Check Box} in the recipe"): a No Boil kit, a Mead or any Recipe;
+      // the Brew Day passes the Mash, Boil and Chill and sterilizes and cools the water instead (Rule 16.1)
+      rcBox('g', 'No Boil', h('input', { type: 'checkbox', class: 'rcNoBoil', ...(rc.noBoil ? { checked: true } : {}), ...(can('operator') ? {} : { disabled: true }),
+        onchange: e => { rc.noBoil = e.target.checked; changed(); } }), { field: 'skn_rcp_No_Boil', tip: 'Tick for a No Boil kit, a Mead, a Ginger Beer, a Root Beer or any Recipe with no boil. On Brew Day the water is sterilized and cooled, then the kit, honey or extract is stirred in, with no Mash, Boil or Chill.' }),
       rcBox('g', 'Whirlpool Minutes', rcInput(rc, 'whirlpoolMinutes', { d: 0, ...c }), { unit: 'min', field: 'skn_rcp_Whirlpool_Minutes' }),
       rcBox('r', 'Pitch At', rcInput(rc, 'pitchTempC', { ...tmp, d: 0 }), { ...T, field: 'skn_rcp_Pitch_Temp' }),
       rcBox('g', `Grain Ratio/${u.ratioUnit === 'qt/lb' ? 'Qt' : 'L'}`, rcInput(rc, 'waterToGrain', { to: v => ratioTo(v, u.ratioUnit), from: v => toRatio(v, u.ratioUnit), ...c }), { unit: u.ratioUnit, field: 'skn_rcp_Grain_Ratio' }),
