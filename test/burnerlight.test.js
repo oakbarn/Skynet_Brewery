@@ -46,3 +46,21 @@ assert.match(app, /if \(litOf\) return toast\(/, 'it can not be deleted alone');
 assert.match(app, /!\(item\.litAlarm && e\.name === item\.litAlarm && e\.litFor === item\.name\)/, 'it goes with its Burner');
 assert.match(app, /\['litAlarm', 'Burner Lit Alarm', 'sel', alarms/, 'picked in the burner\'s Properties');
 console.log('burnerlight tests passed');
+// 📋 Interview questions on a vessel and ☰ Menu > 🔨 Add Vessel (2026-12-07, Rule 19.13 item 12)
+assert.match(app, /propsQuestions\(item\);/, 'every vessel Properties gets the 📋 Interview questions button');
+assert.match(app, /function vesselRebuild\(g, w, t\)/, 'the vessel is built again from the answers');
+assert.match(app, /unlockJoins\(\[\.\.\.goes, \.\.\.goneEls\]/, 'every pipe joined to it lets go (Fritz: "release all pipe joins")');
+assert.match(app, /\[k \+ '_pin'\]: dv\.channel \?\? ''/, 'its Devices go back on the same Port');
+assert.match(app, /item\('🔨 Add Vessel', guard\(menuAddVessel\)/, '☰ Menu > 🔨 Add Vessel');
+
+// Beer money pop-up: "Already donated" became Become a Patron (Rule 12.3)
+const idx = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+assert.match(idx, /<button id="donateDone">Become a Patron<\/button>/, 'Beer money pop-up has Become a Patron');
+assert.doesNotMatch(idx, /Already donated|donateSettings|fritz\.range/, 'no Already donated, no Beer money settings on Settings');
+assert.match(app, /\$\('#donateGo'\)\.onclick = \(\) => \{ openLink\(d\.link\); close\(d\.donatedDays\)/, 'Buy Fritz a beer: gone for 180 days');
+assert.match(app, /if \(S\.patron\?\.active\) return;/, 'a Patron never sees it');
+assert.match(app, /\$\('#donateDone'\)\.onclick = \(\) => \{ openLink\(PATRON_PAGE\)/, 'Become a Patron opens the Patron page');
+// Buy Fritz a beer goes to OakBarn Brewery's PayPal Donate button (hosted_button_id, no email in the link)
+const { DONATE_LINK } = await import('../lib/donation.js');
+assert.match(app, /const list = \$\('#menuList'\); list\.innerHTML = '';\n  \/\/[^\n]*\n  list\.append\(h\('button'[^\n]*openLink\(S\.donateLink\)/, '🍺 Buy Fritz a beer heads the ☰ Menu');
+assert.equal(DONATE_LINK, 'https://www.paypal.com/donate/?hosted_button_id=P89REAV28LFF6');
