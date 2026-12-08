@@ -1809,6 +1809,9 @@ answers and changes nothing until **✔ Finish**.
   Pre-Made Manifold, or the same with a Fermenter outlet (his 3 vessel 1 pump pictures: a Return row over an Outlet row, the Outlet
   row to the pump's Inlet, the pump's Outlet up to the Return row; Fermenter outlet = Tee on the riser, valve, Elbow down; with 2+
   pumps each vessel line meets each pump's rows on a branch with a valve place; public/premanifold.js), its picture under the ticks.
+  🔨 Save and Build all builds it on the Build Tab (premadeBuild; his 1, 2 and 3 vessel 1 pump pictures): Return row, Outlet row with
+  its drop Tee between the middle vessels, riser at the right, the first pump under the drop joined by hoses, built WITHOUT valves (his
+  words: "build the sample without Valves"; a gap is a valve's place). Pumps after the first: Manifold Area for now.
 - **Nothing to fill in: Next ▶ has the focus** (OakBarn Brewery, 2026-12-06: "When there are no fields to complete Next has focus",
   his 4.7 Vessel 1: as Built picture): a page with no box to fill in (a picture, words, or every box greyed out) puts the focus on
   Next ▶, so Enter goes on.

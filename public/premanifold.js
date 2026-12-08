@@ -3,7 +3,8 @@
 // with optional Fermenter outlet" picture). One layout made from the number of vessels and the number of pumps in the Manifold:
 // - each pump has a Return row (top) with each vessel's Return line on it, and an Outlet row (under it) with each vessel's Outlet line
 //   on it; a vessel's Outlet line crosses the Return rows on its way down (unjoined, Rule 5.44);
-// - the Outlet row goes on to the pump's Inlet (down and in); the pump's Outlet goes up a riser to its Return row;
+// - the Outlet row drops on a Tee between the middle vessels to the pump's Inlet (a hose); the Return row goes on past the last vessel and
+//   down a riser, then left to the pump's Outlet (a hose);
 // - the Fermenter outlet (optional): a Tee on the last pump's riser, a pipe, a valve and an Elbow turned down;
 // - with one pump the vessel lines join the rows straight (each vessel's own Drain valve is on the vessel); with two or more pumps a
 //   vessel's line meets each pump's row on a short branch with a valve place on it, so the pumps can be kept apart.
@@ -15,6 +16,7 @@ export const PM = { vx0: 140, vgap: 300, vw: 170, vtop: 20, vh: 120, row0: 210, 
 export function premadeLayout(vessels, pumps, { fermenter = false } = {}) {
   const V = Math.max(1, Math.min(8, Math.round(+vessels || 0))), P = Math.max(0, Math.min(8, Math.round(+pumps || 0)));
   const vs = [], pipes = [], tees = [], elbows = [], spots = [], pm = [];
+  let right = 0;
   for (let i = 0; i < V; i++) { const cx = PM.vx0 + i * PM.vgap; vs.push({ i, cx, x: cx - PM.vw / 2, y: PM.vtop, w: PM.vw, h: PM.vh, outX: cx - 45, retX: cx + 45 }); }
   const bottom = PM.vtop + PM.vh, lastX = vs[V - 1].cx + PM.vw / 2;
   const ret = p => PM.row0 + p * PM.rowGap, out = p => ret(p) + PM.retToOut;
@@ -36,23 +38,28 @@ export function premadeLayout(vessels, pumps, { fermenter = false } = {}) {
     }
   }
   for (let p = 0; p < P; p++) {
-    const r = ret(p), o = out(p), px = lastX + 150, py = o + 110, inX = px - 26;
-    const xr0 = vs[0].retX + (branch ? PM.stub : 0), xo0 = vs[0].outX + (branch ? PM.stub : 0), sx = px - 70;
-    // the vessels on the rows: the first one on the row's end (an Elbow), the others on Tees
-    for (const v of vs) { joinAt({ x: v.retX + (branch ? PM.stub : 0), y: r }, v.i === 0); joinAt({ x: v.outX + (branch ? PM.stub : 0), y: o }, v.i === 0); }
-    // the Outlet row on to the pump's Inlet: along, down, and in
-    pipes.push([xo0, o, sx, o], [sx, o, sx, py], [sx, py, inX, py]); elbows.push({ x: sx, y: o }, { x: sx, y: py });
-    // the pump's Outlet up its riser to the Return row
-    pipes.push([px, py - 26, px, r], [xr0, r, px, r]); elbows.push({ x: px, y: r });
-    pm.push({ p, x: px, y: py });
+    // his pictures: the Outlet row has an Elbow at each end and a Tee between the middle vessels (past the one vessel's line) that drops to
+    // the pump's Inlet; the Return row goes on past the last vessel to an Elbow and a riser down, then an Elbow left to the pump's Outlet
+    const r = ret(p), o = out(p), sx = v => v.outX + (branch ? PM.stub : 0), rx = v => v.retX + (branch ? PM.stub : 0);
+    const mid = Math.floor((V - 1) / 2), dropX = V > 1 ? Math.round((sx(vs[mid]) + sx(vs[mid + 1])) / 2) : sx(vs[0]) + 190;
+    const riserX = Math.max(Math.max(...vs.map(rx)) + 90, dropX + 170), py = o + 150, px = dropX - 110;
+    right = Math.max(right, riserX + (fermenter && p === P - 1 ? 260 : 80));
+    const xsO = [...vs.map(sx), dropX].sort((a, b) => a - b);
+    pipes.push([xsO[0], o, xsO[xsO.length - 1], o]);
+    xsO.forEach((x, i) => (i === 0 || i === xsO.length - 1 ? elbows : tees).push({ x, y: o }));
+    pipes.push([rx(vs[0]), r, riserX, r]);
+    for (const v of vs) (v.i === 0 ? elbows : tees).push({ x: rx(v), y: r });
+    elbows.push({ x: riserX, y: r }, { x: riserX, y: py - 20 });
+    pipes.push([dropX, o, dropX, o + 60], [riserX, r, riserX, py - 20], [riserX, py - 20, dropX + 70, py - 20]);
+    pm.push({ p, x: px, y: py, hoses: [[dropX, o + 60, px + 26, py], [px, py - 26, dropX + 70, py - 20]] });
     // the Fermenter outlet on the last pump: a Tee on the riser, a pipe, a valve place and an Elbow turned down
     if (fermenter && p === P - 1) {
-      const fy = o + 40, fx = px + 200;
-      tees.push({ x: px, y: fy }); pipes.push([px, fy, fx, fy], [fx, fy, fx, fy + 24]); elbows.push({ x: fx, y: fy });
-      spots.push({ vessel: -1, pump: p, side: 'fermenter', x: px + 100, y: fy });
+      const fy = o + 20, fx = riserX + 200;
+      tees.push({ x: riserX, y: fy }); pipes.push([riserX, fy, fx, fy], [fx, fy, fx, fy + 30]); elbows.push({ x: fx, y: fy });
+      spots.push({ vessel: -1, pump: p, side: 'fermenter', x: riserX + 100, y: fy });
     }
   }
-  const W = lastX + (P ? 150 + (fermenter ? 260 : 120) : 40), H = P ? out(P - 1) + 180 : bottom + 70;
+  const W = Math.max(lastX + 40, right), H = P ? out(P - 1) + 210 : bottom + 70;
   return { vessels: vs, pumps: pm, pipes, tees, elbows, spots, w: W, h: H, V, P };
 }
 
@@ -93,6 +100,7 @@ export function premadeSvg({ vessels, pumps, fermenter = false, labels = [], man
     if (s.side === 'fermenter') o.push(`<text x="${s.x + 100}" y="${s.y + 50}" text-anchor="middle" font-size="14" fill="#eee">to Fermenter</text>`);
   }
   for (const p of L.pumps) {
+    for (const [x1, y1, x2, y2] of p.hoses) o.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#e8ecef" stroke-width="6" stroke-linecap="round"/>`);
     o.push(`<circle cx="${p.x}" cy="${p.y}" r="26" fill="#c0392b" stroke="#fff" stroke-width="3"/>`);
     o.push(`<text x="${p.x}" y="${p.y + 46}" text-anchor="middle" font-size="16" font-weight="700" fill="#eee">Pump ${p.p + 1}</text>`);
   }

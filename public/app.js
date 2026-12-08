@@ -37,7 +37,7 @@ import { CAL_KINDS, CAL_TYPES, calSummary, pairsFrom, pairsText, pwmVolts } from
 import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, startTabFor, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, cloneName, cloneNumber, widgetTypeId, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe } from './recipeinterview.js';
-import { PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, GAS_BURNER_PICS, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, nextExtraProbe } from './setupinterview.js';
+import { PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, GAS_BURNER_PICS, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, nextExtraProbe, mfPlanOf } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -8183,7 +8183,7 @@ async function buildBrewery(a, how) {
   const tabOf = (dv, t) => draft.workspaces.some(x => x.name === dv?.workspace) ? dv.workspace : interviewTabOf(a, t);
   // what could not be built, each with why: listed at the end, so one vessel's problem never stops the others or is hidden (OakBarn
   // Brewery, 2026-12-07: "only got a Brew Kettle, no other vessels valves or pump")
-  const placed = new Set(), made = [], under = {}, fails = [];
+  const placed = new Set(), made = [], under = {}, fails = [], vMade = [], pMade = [];
   const was0 = new Set(draft.graphics.map(x => x.id)), wasEl0 = new Set(draft.elements);      // what was there before the vessels (to center them after)
   let left = BUILD_AREAS.vessel.x;      // each vessel to the right of the one before, in the order picked (left to right), in the Vessel Reservation Area
   for (const tg of (how?.order?.length ? how.order : buildTargets(a))) {
@@ -8192,7 +8192,7 @@ async function buildBrewery(a, how) {
     const tn = aioTemplateOf(a, tg), tt = tn && tplOf('vessel', tn);
     if (tt) { const g = placeTabVessel(tt, tab, ((n, i = 2) => { let x = n; while ([...draft.graphics, ...draft.elements].some(q => (q.name || '').toLowerCase() === x.toLowerCase())) x = `${n}_${i++}`; return x; })(plainLetters(String(a[tg + 'Label'] ?? '').trim()).replace(/\s+/g, '~').replace(/[^\w~]/g, '') || AIO_PICKS.find(([k]) => k === (tg === 'vessel' ? a.vesselAio : aioGraphicOf(a, tg)))?.[1].replace(/\s+/g, '') || 'AllInOne'));
       const dx = left - (+g.x || 0); g.x = (+g.x || 0) + dx; shiftVesselParts(g, dx, 0); shiftTplHoses(g, dx);
-      left += (+g.w || 200) + 120; made.push(g.label || g.name); under[tg] = { x: +g.x || 0, y: (+g.y || 0) + (+g.h || 300) + 30, n: 0, w: +g.w || 200 }; continue; }
+      left += (+g.w || 200) + 120; made.push(g.label || g.name); vMade.push(g); under[tg] = { x: +g.x || 0, y: (+g.y || 0) + (+g.h || 300) + 30, n: 0, w: +g.w || 200 }; continue; }
     const w = interviewPot(a, tg), pr = devs[`${tg}_probe`];
     w.workspace = tab;
     if (pr) { const k = tempKinds().find(([x]) => x === tempKey(pr)); if (k) w.probeType = k[1]; }
@@ -8218,7 +8218,7 @@ async function buildBrewery(a, how) {
       for (const e of draft.elements) if (!wasEl.has(e)) e.x = (+e.x || 0) + dx;      // the Devices in its chains (a Sparge Return probe, a Motorized valve)
       for (const x of draft.graphics) if (isQd(x)) qdOnto(x);
       left = Math.max(ext()[1], (+g.x || 0) + (+g.w || 200)) + 60; }
-    made.push(g.label || g.name); under[tg] = { x: +g.x || 0, y: (+g.y || 0) + (+g.h || 300) + 30, n: 0, w: +g.w || 200 };
+    made.push(g.label || g.name); vMade.push(g); under[tg] = { x: +g.x || 0, y: (+g.y || 0) + (+g.h || 300) + 30, n: 0, w: +g.w || 200 };
     const want = Object.entries(g.vbWant || {}).filter(([k, kind]) => POT_PORT_KINDS.includes(kind) && devs[`${tg}_${BUILD_SPOT_DEV[k]}`]);
     if (!want.length) continue;
     const o = {};
@@ -8253,15 +8253,21 @@ async function buildBrewery(a, how) {
     if (!isManualType(ty) && a.automation !== 'none') {
       if (!dv) continue;
       const e = clone(dv); e.workspace = tabOf(dv, `p${n}`); e.x = mx; e.y = mY; mx += (+e.w || 150) + 30;
-      useTabProfile(e); keepOnBuild(e); stackNew(e); draft.elements.push(e); placed.add(`p${n}_pump`); continue;
+      useTabProfile(e); keepOnBuild(e); stackNew(e); draft.elements.push(e); pMade.push(e); placed.add(`p${n}_pump`); continue;
     }
     // a Manual pump (Pump Type Manual; every pump with No Automation): a Manual Pump Widget with its picture, Label, Cover and Overlay
     const sump = isSumpType(ty), k = ivPumpModel(a, n), box = pumpBoxOf(a, n);
     const e = { type: MANUAL_PUMP_TYPE, subtype: 'pump', label: manifoldLabel(a, key), workspace: tab, x: mx, y: mY, w: 150, h: 150, ipIn: 'left', ipOut: 'right',
       ...(sump ? sumpPics(k) : { imageOff: pumpPic(k), cover: pumpCoverOf(a, n) }), imageOverlay: box.imageOverlay ?? newOverlay('pump'),
       hideValue: true, tap: box.tap || 'toggle', onText: 'ON', offText: 'OFF', confirmation: true };
-    mx += 180; e.name = widgetSuggestion(e); autoNamed.add(e); keepOnBuild(e); stackNew(e); draft.elements.push(e); mp++;
+    mx += 180; e.name = widgetSuggestion(e); autoNamed.add(e); keepOnBuild(e); stackNew(e); draft.elements.push(e); pMade.push(e); mp++;
   }
+  // Skynet's Pre-Made Manifold picked (Rule 2.75, 2026-12-08, his 3 vessel 1 pump pictures): its pipes and fittings under the vessels,
+  // joined to their Outlet and Tangential Inlet runs, with the pumps on it
+  if (String(a.mfPick || '').startsWith('skynet') && vMade.length) {
+    const bws = vMade[0].workspace;      // the Build Tab they are on
+    try { premadeBuild(vMade.filter(g => g.workspace === bws), pMade.filter(e => e.workspace === bws), mfPlanOf(a), bws); }
+    catch (err) { fails.push(`The Pre-Made Manifold was not built (${err.message}).`); } }
   // the Build Tab is the Hot Side only: a fermentor's Devices and controls go straight on the Fermentor Tab, one row per fermentor (OakBarn
   // Brewery, 2026-12-06: "fermentors go to a Fermentor Tab"; "This is Hot side only"; a Rule 4.1 exception)
   const hotOnly = (e, t) => { if (t[0] !== 'f' || !draft.workspaces.some(w => w.name === e.workspace && !w.build)) keepOnBuild(e); };
@@ -8351,6 +8357,99 @@ async function buildBrewery(a, how) {
   await keepBuildNow();
   waterAfterSave = wantsWater(a.waterTabs) ? waterPick(a.waterTabs) : null;      // the Water Tab (and SPG Tab) once this build is saved (Rule 16.15)
   toast(`Built on the 🔨 Build Tab: ${made.join(', ') || 'no vessels'}${placed.size ? ` and ${placed.size} Devices` : ''}${mp ? ` and ${mp} Manual Pumps` : ''}. Pipe them, then Save (or ✅ Finish Build ...).${waterAfterSave ? ` The Water Tab${waterAfterSave === 'spg' ? ' and SPG Tab are' : ' is'} made when it is saved.` : ''}${fails.length ? ` Not built: ${fails.join(' ')}` : ''}`, fails.length > 0, fails.length ? 20000 : 12000);
+}
+// Skynet's Pre-Made Manifold on the Build Tab (Rule 2.75, OakBarn Brewery, 2026-12-08, his "3 vessel 1 Pump with optional Fermenter
+// outlet", "one pump 3 vessels" and "One Vessel 1 Pump" pictures): under the vessels a Return row (each vessel's Tangential Inlet run
+// comes down onto it) and under that an Outlet row (each vessel's Outlet run comes down onto it, crossing the Return row). The Outlet
+// row goes on past the last vessel and turns down to an open end over the pump: a hose from there to the pump's Inlet. The Return row
+// goes on further and turns down a riser, then left to an open end: a hose from the pump's Outlet to it. The Fermenter outlet (when
+// picked): a Tee on the riser, a pipe out to the right with a gap for its valve, and an Elbow turned down. Built without valves (his
+// words: "build the sample without Valves"): a gap (two open ends) is a valve's place. A vessel's run with no open end to start from:
+// its line starts open under the vessel. Pumps after the first get their own rows later (one pump for now).
+const PM_GAP = 60, PM_ROW = 60;
+function premadeBuild(vessels, pumps, plan, ws) {
+  if (!vessels.length) return;
+  const size = defPipeIn(), ends = new Set();
+  const pipe = (A, B) => vbPipe(ws, A.id, B.id, A.c, B.c, size);
+  const open = c => ({ id: null, c: c.map(Math.round), open: true });
+  // a pipe from an IP (or an open point) to another (or an open point): an open point gets its own coupling (a red dot, Rule 5.20)
+  const run = (A, B) => { const p = vbPipe(ws, A.id, B.id, A.c, B.c, size);
+    if (!A.id) p.from = endCoupling(p.points, 0, 1, ws); if (!B.id) p.to = endCoupling(p.points, 1, 0, ws); return p; };
+  // an Elbow or Tee with its bend on `at`, its arms the ways given ([dx, dy] each); returns its arms in that order ({ id, c })
+  const fit = (kind, at, dirs) => {
+    const t = tplOf('fitting', VB_PIECE_TPL[kind]); if (!t) throw new Error(`There is no ${VB_PIECE_TPL[kind]} Template`);
+    const u = placeTabFitting(t, ws, tcName(t, draft.graphics), null); u.labelVisible = false; placeUnitParts(u);
+    for (const r of [0, 90, 180, 270]) {
+      if (r) u.rot = r; else delete u.rot;
+      const A = tcArms(u); if (!A || A.arms.length !== dirs.length) continue;
+      const got = dirs.map(d => A.arms.find(q => q.v[0] * d[0] + q.v[1] * d[1] > 0.9));
+      if (got.some(x => !x) || new Set(got).size !== dirs.length) continue;
+      u.x = +((u.x || 0) + at[0] - A.b[0]).toFixed(2); u.y = +((u.y || 0) + at[1] - A.b[1]).toFixed(2); placeUnitParts(u);
+      const B = tcArms(u).arms; return got.map(q => ({ id: q.id, c: B.find(z => z.id === q.id).c }));
+    }
+    draft.graphics = draft.graphics.filter(x => x !== u && x.attachTo !== u.id);
+    throw new Error(`the ${kind === 'tee' ? 'Tee' : 'Elbow'} could not be turned that way`);
+  };
+  const L = [-1, 0], R = [1, 0], U = [0, -1], D = [0, 1];
+  // where each vessel's Outlet and Tangential Inlet runs end: their open end (a coupling with only that pipe), nearest the vessel's IP
+  const freeEnds = () => draft.graphics.filter(x => x.kind === 'ip' && x.workspace === ws && x.fitting === 'coupling' && !ends.has(x.id) && pipesOn(x.id, ws).length === 1);
+  const runEnd = (g, k) => { const ip = vbIpOf(g, k); if (!ip) return null; const c0 = ipCenter(ip);
+    const best = freeEnds().map(x => ({ x, c: ipCenter(x) })).filter(q => Math.abs(q.c[0] - c0[0]) < (+g.w || 200) && q.c[1] > (+g.y || 0) + (+g.h || 0) * 0.3)
+      .sort((p, q) => Math.hypot(p.c[0] - c0[0], p.c[1] - c0[1]) - Math.hypot(q.c[0] - c0[0], q.c[1] - c0[1]))[0];
+    if (best) { ends.add(best.x.id); const p = pipesOn(best.x.id, ws)[0], i = p.from === best.x.id ? 0 : p.points.length - 1, j = i ? i - 1 : 1;
+      return { id: Math.abs(p.points[i][0] - p.points[j][0]) < 1 ? best.x.id : null, c: best.c.map(Math.round) }; }      // a level end: the line starts beside it, open
+    return { id: null, c: [Math.round(c0[0]), Math.round(c0[1] + 40)] }; };
+  const lines = [];
+  for (const g of vessels) {
+    const bot = (+g.y || 0) + (+g.h || 0);
+    const o = runEnd(g, 'outlet') || open([(+g.x || 0) + (+g.w || 200) * 0.4, bot + 20]);
+    let r = runEnd(g, 'tangential') || open([(+g.x || 0) + (+g.w || 200) * 0.8, bot + 20]);
+    if (Math.abs(r.c[0] - o.c[0]) < 40) r = open([o.c[0] + 60, Math.max(r.c[1], bot + 20)]);      // never on top of each other
+    lines.push({ g, out: o, ret: r });
+  }
+  const top = Math.max(...lines.flatMap(l => [l.out.c[1], l.ret.c[1]]), ...vessels.map(g => (+g.y || 0) + (+g.h || 0)));
+  const yR = Math.round(top + 70), yO = yR + PM_ROW;
+  const xs = lines.flatMap(l => [l.out.c[0], l.ret.c[0]]), outs0 = lines.map(l => l.out.c[0]).sort((p, q) => p - q), m0 = Math.floor((outs0.length - 1) / 2);
+  const dropAt = outs0.length > 1 ? Math.round((outs0[m0] + outs0[m0 + 1]) / 2) : Math.round(outs0[0] + 190), riserX = Math.round(Math.max(Math.max(...xs) + 120, dropAt + 170));
+  // the Return row: each vessel's line down onto it, the first one on an Elbow, the others on Tees, then on to the riser
+  const rets = [...lines].sort((p, q) => p.ret.c[0] - q.ret.c[0]);
+  let prev = null;
+  rets.forEach((l, i) => { const x = l.ret.c[0];
+    const [up, ...side] = i ? fit('tee', [x, yR], [U, L, R]) : fit('elbow', [x, yR], [U, R]);
+    run(l.ret, up); if (prev) pipe(prev, side[0]); prev = side[side.length - 1]; });
+  const [rL, rD] = fit('elbow', [riserX, yR], [L, D]); pipe(prev, rL);
+  // the Outlet row the same way, the ends on Elbows; its drop to the pump on a Tee between the middle vessels (his 2 and 3 vessel pictures),
+  // or on an Elbow past the one vessel's line (his One Vessel picture); down to the open end over the pump
+  const outs = [...lines].sort((p, q) => p.out.c[0] - q.out.c[0]), n = outs.length, mid = Math.floor((n - 1) / 2);
+  const dropX = dropAt;
+  const stops = [...outs.map(l => ({ x: l.out.c[0], l })), { x: dropX, drop: true }].sort((p, q) => p.x - q.x);
+  let oD = null; prev = null;
+  stops.forEach((st, i) => {
+    const first = !i, last = i === stops.length - 1, ways = [st.drop ? D : U, ...(first ? [] : [L]), ...(last ? [] : [R])];
+    const arms = fit(ways.length === 3 ? 'tee' : 'elbow', [st.x, yO], ways);
+    if (st.drop) oD = arms[0]; else run(st.l.out, arms[0]);
+    if (!first) pipe(prev, arms[1]); prev = arms[arms.length - 1];
+  });
+  const inEnd = open([dropX, yO + 80]); const pIn = run(oD, inEnd);
+  // the riser: the Fermenter outlet Tee on it (when picked), down to an Elbow, left to the open end the pump's Outlet hose goes to
+  let riserTop = rD;
+  if (plan.fermenter) {
+    const [fu, fd, fr] = fit('tee', [riserX, yO + 20], [U, D, R]); pipe(riserTop, fu); riserTop = fd;
+    run(fr, open([riserX + 70, yO + 20]));       // the valve's place: a gap between two open ends
+    const [eL, eD] = fit('elbow', [riserX + 200, yO + 20], [L, D]); run(open([riserX + 130, yO + 20]), eL); run(eD, open([riserX + 200, yO + 70]));
+  }
+  const [bU, bL] = fit('elbow', [riserX, yO + 150], [U, L]); pipe(riserTop, bU);
+  const outEnd = open([Math.max(dropX + 60, riserX - 160), yO + 150]); const pOut = run(bL, outEnd);
+  // the first pump under the drop, to its left, joined by hoses (his pictures); the others stay in the Manifold Area for now
+  const e = pumps[0]; if (!e) return;
+  const gm = elGeom(e); e.x = Math.round(dropX - 80 - (gm.w || 150)); e.y = Math.round(yO + 170);
+  if (e.type === MANUAL_PUMP_TYPE) { e.ipIn = 'right'; e.ipOut = 'top'; }      // its Inlet toward the drop, its Outlet up
+  const ips = devIps(e), inIp = ips.find(q => /:in$/.test(q.id)) || ips[0], outIp = ips.find(q => /:out$/.test(q.id)) || ips[1];
+  const hose = (fromId, a, toId, b) => {
+    const p = { id: newId(), kind: 'pipe', hose: true, workspace: ws, points: [a.map(Math.round), b.map(Math.round)], color: '#c9ced3', size: String(defHoseIn()), from: fromId, to: toId };
+    stampIpType(p); giveName(p, draft.graphics); draft.graphics.push(p); return p; };
+  if (inIp) hose(pIn.to, pIn.points[1], inIp.id, inIp.c);
+  if (outIp) hose(outIp.id, outIp.c, pOut.to, pOut.points[1]);
 }
 // a gas burner's Burner Lit Alarm (Rule 2.75): a Basic Skynet Alarm, hidden until the Brain makes it active, its sound looping until it
 // is acknowledged; returns it
