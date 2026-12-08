@@ -87,7 +87,9 @@ export const toSized = (t, inch, opts) => isIpCode(t) ? t : ipFamily(t) ? sizedI
 // the pipe's size; a Quick Disconnect hose is always Quick Disconnect
 export function defaultIpType(d = {}, { hose = false, qd = false, inch = 0.5, female = false } = {}) {
   if (qd) return sizedIp('qd', inch);
-  const t = hose ? d.defHoseIp || 'qd' : d.defPipeIp || 'tc';
+  // a regular hose is never Quick Disconnect: that is the QD hose's own (OakBarn Brewery, 2026-12-07: "Regular Hose was added here but has QD
+  // Type IPs"); a Default hose IP Type of Quick Disconnect (the old start) counts as Tri-Clamp
+  const t = hose ? (ipFamily(d.defHoseIp || 'tc') === 'qd' ? 'tc' : d.defHoseIp || 'tc') : d.defPipeIp || 'tc';
   return sizedIp(ipTypeSizeOk(t, inch) ? ipFamily(t) || 'tc' : 'npt', inch, { female });
 }
 // a pump's In and Out IPs: its Ports when they are one of the sizes (FPT1/2), else read from its Ports text (TC is Tri-Clamp, FPT or
