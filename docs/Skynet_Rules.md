@@ -1829,7 +1829,8 @@ answers and changes nothing until **✔ Finish**.
   row to the pump's Inlet, the pump's Outlet up to the Return row; Fermenter outlet = Tee on the riser, valve, Elbow down; with 2+
   pumps each vessel line meets each pump's rows on a branch with a valve place; public/premanifold.js), its picture under the ticks.
   🔨 Save and Build all builds it on the Build Tab (premadeBuild; his 1, 2 and 3 vessel 1 pump pictures): Return row, Outlet row with
-  its drop Tee between the middle vessels, riser at the right, the first pump under the drop joined by hoses, built WITHOUT valves (his
+  its drop Tee between the middle vessels (3+ vessels; 1 or 2 vessels: an Elbow past the last Outlet line, 2026-12-09 his "1 pump 2
+  vessels" Build Tab), riser at the right, the first pump under the drop joined by hoses, built WITHOUT valves (his
   words: "build the sample without Valves"; a gap is a valve's place). Pumps after the first: Manifold Area for now. Its lines up to the
   vessels end open at one height, NOT joined to the vessels (2026-12-08, his Build Tab picture: "NOT connected to any vessels as we need to add valves").
 - **Nothing to fill in: Next ▶ has the focus** (OakBarn Brewery, 2026-12-06: "When there are no fields to complete Next has focus",
@@ -8383,6 +8384,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-09: Rule 2.75 Pre-Made Manifold on the Build Tab (OakBarn Brewery, his "1 pump 2 vessels" Build Tab): with 1 or 2 vessels the Outlet row ends on an Elbow past the last vessel's Outlet line and drops to the pump there (was a Tee between the 2 vessels); 3 or more keep the Tee between the middle vessels. Help 248 (and French). Checked against both programs: the BruControl Import has no Pre-Made Manifold.
 - 2026-12-07: Rule 2.75 (OakBarn Brewery, his Fermentor 1 of 3 picture: "Graphic becomes the Fermentor Graphic when placed on the Ferment Tab"; "Make graphic proportional to each other based on Gallons"): 🔨 Save and Build all puts each fermentor's ticked picture on its Fermentor Tab (a Fermenter vessel, .fermPic, .capacity its Volume) at the left of its row, its Devices beside it; heights by the cube root of their Volume, the biggest 240 px. Help 248.
 - 2026-12-07: Rule 2.81 Default settings' Temperature Defaults: Temperature + Probe Type are one Probe Type list too (the same as the vessel box).
 - 2026-12-07: Rule 2.75 (OakBarn Brewery, his Fermentor 1 picture: "For No Skynet control DDLB limited to External, Analog Gauge"): a fermentor's Temperature list under Skynet Control = the probe types Skynet reads (starts on the Default Temperature Probe); without it only External Controlled and Analog Gauge.
