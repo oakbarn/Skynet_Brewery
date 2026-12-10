@@ -1358,6 +1358,10 @@ label.tipLbl, .tipLbl, [data-help] { cursor: help; text-decoration: underline do
   background: var(--hhBg); color: var(--hhInk); border: 1px solid #c9b25a; border-radius: 7px; box-shadow: 0 4px 14px rgba(0,0,0,.35);
   font: 13px/1.4 var(--font); white-space: pre-line; text-align: left; pointer-events: none; }
 .hoverHelp:not([popover]):not(.show) { display: none; }
+/* the Hover Help page before Vessel 1's Size page (Rule 2.75, 2026-12-09): the balloon shown open beside the sample boxes, his words under them */
+.hoverHelp.hhDemo { display: block; position: static; z-index: auto; flex: 0 1 340px; box-shadow: 0 2px 8px rgba(0,0,0,.35); border: 3px solid #111; }
+.hhDemoTop { display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap; }
+.hhDemoWords { display: inline-block; margin: 18px 0 0 8px; padding: 10px 16px; background: var(--white-op, #fafafa); color: #d01818; font-weight: 700; font-size: 1.35em; border-radius: 4px; }
 .hhMark { color: #d01818; font-weight: 700; }
 .hhIcon { color: #e02424; font-weight: 700; }
 .hhPic { display: block; max-width: min(100%, 240px); height: auto; margin: 2px 0; border-radius: 4px; }

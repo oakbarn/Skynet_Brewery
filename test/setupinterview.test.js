@@ -140,7 +140,7 @@ g3.add('potKind');
 assert.equal(qs0[nextOpen(qs0, g3)].id, '_brewery', 'then the Brewery branch page');
 assert.ok(stepGreen('Units', qs0, g3) && !stepGreen('Brewery', qs0, g3));
 const vIds = qs0.filter(q => /^v\d/.test(q.id)).map(q => q.id);      // each vessel's questions (3 vessels here)
-assert.equal(vIds.length, 21);      // 7 a vessel: How heated, Used for, Parts, its box, Size and the two pictures
+assert.equal(vIds.length, 22);      // 7 a vessel: How heated, Used for, Parts, its box, Size and the two pictures; + Vessel 1's Hover Help page before its Size (2026-12-09)
 const gB = new Set([...g3, 'vesselCount', ...vIds, 'recirculate', 'allGrainPlus', 'pipedManifold', 'fermentorCount']);
 assert.ok(isGreen(qs0.find(q => q.id === '_brewery'), qs0, gB) && stepGreen('Brewery', qs0, gB));
 assert.equal(qs0[nextOpen(qs0, gB)].id, '_manifold', 'then the Manifold step (2026-11-29)');
@@ -353,11 +353,11 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
 // one vessel (2026-11-28: "Remove any connection to a Vessel Template as we are building our own"): built from its parts, no Template
 { const brew = (heat) => shownQuestions({ ...startAnswers(ctx()), vesselCount: '1', vesselHeat: heat }, ctx()).map(q => q.id);
   const ids = brew('gasburner');
-  assert.deepEqual(ids.slice(ids.indexOf('vesselHeat'), ids.indexOf('vesselHeat') + 5), ['vesselHeat', 'vesselParts', 'vesselBox', 'vesselSize', 'vesselBuilt']);
+  assert.deepEqual(ids.slice(ids.indexOf('vesselHeat'), ids.indexOf('vesselHeat') + 6), ['vesselHeat', 'vesselParts', 'vesselBox', 'vesselHoverDemo', 'vesselSize', 'vesselBuilt']);
   // no simple pots any more (2026-11-29: "just make all vessels with the exception of the all in Ones ... built from H and D"; "Keep only
   // the all in one as they cannot be modified"): a stove, a hot plate, a Turkey Fryer or None asks the parts and the Size like the others
   for (const heat of ['noheat', 'electricstove', 'gasstove', 'hotplate', 'turkeyfryer']) {
-    const x = brew(heat); assert.deepEqual(x.slice(x.indexOf('vesselHeat'), x.indexOf('vesselHeat') + 5), ['vesselHeat', 'vesselParts', 'vesselBox', 'vesselSize', 'vesselBuilt'], heat); }
+    const x = brew(heat); assert.deepEqual(x.slice(x.indexOf('vesselHeat'), x.indexOf('vesselHeat') + 6), ['vesselHeat', 'vesselParts', 'vesselBox', 'vesselHoverDemo', 'vesselSize', 'vesselBuilt'], heat); }
   assert.ok(!SETUP_QUESTIONS.some(q => q.id === 'vesselPot'), 'no simple pot page');
   const m = await import('../public/setupinterview.js');
   { const pot = m.interviewPot({ vesselCount: '1', vesselHeat: 'turkeyfryer', vesselPot: 'plain', vesselParts: { sight: 'left' } }, 'vessel');
@@ -407,7 +407,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   const sz = SETUP_QUESTIONS.find(q => q.id === 'vesselSize');
   for (const [heat] of VESSEL_HEATS) {
     const ids = shownQuestions({ ...startAnswers(ctx()), vesselCount: '1', vesselHeat: heat, ...(heat.startsWith('aio') ? { vesselAio: 'build' } : {}) }, ctx()).map(q => q.id);
-    assert.ok(ids.indexOf('vesselSize') === Math.max(ids.indexOf('vesselParts'), ids.indexOf('vesselPot')) + 2 && ids.indexOf('vesselBox') === ids.indexOf('vesselSize') - 1, `${heat}: the vessel box, then the size, right after the parts`); assert.ok(!ids.includes('vesselIpCheck'));
+    assert.ok(ids.indexOf('vesselSize') === Math.max(ids.indexOf('vesselParts'), ids.indexOf('vesselPot')) + 3 && ids.indexOf('vesselBox') === ids.indexOf('vesselSize') - 2 && ids.indexOf('vesselHoverDemo') === ids.indexOf('vesselSize') - 1, `${heat}: the vessel box, then the size, right after the parts`); assert.ok(!ids.includes('vesselIpCheck'));
   }
   assert.ok(!sizeFieldsOf({ vesselHeat: 'gasstove' }).some(([k]) => k === 'elementDepth'));
   assert.ok(sizeFieldsOf({ vesselHeat: 'element' }).some(([k]) => k === 'elementDepth'), 'down to the top of the element: only an electric vessel');
@@ -437,12 +437,12 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   const m = await import('../public/setupinterview.js');
   const a0 = { ...startAnswers(ctx()), vesselCount: '2' };
   const ids = shownQuestions(a0, ctx()).filter(q => q.step === 'Brewery').map(q => q.id);
-  assert.deepEqual(ids, ['_brewery', 'vesselCount', 'v1Heat', 'v1Use', 'v1Parts', 'v1Box', 'v1Size', 'v1Built', 'v1BuildTab', 'v2Heat', 'v2Use', 'v2Parts', 'v2Box', 'v2Size', 'v2Built', 'v2BuildTab', 'fermentorCount']);
+  assert.deepEqual(ids, ['_brewery', 'vesselCount', 'v1Heat', 'v1Use', 'v1Parts', 'v1Box', 'v1HoverDemo', 'v1Size', 'v1Built', 'v1BuildTab', 'v2Heat', 'v2Use', 'v2Parts', 'v2Box', 'v2Size', 'v2Built', 'v2BuildTab', 'fermentorCount']);
   assert.ok(!shownQuestions({ ...a0, vesselCount: '1' }, ctx()).some(q => q.id.startsWith('v1')), '1 vessel: not the vessel rows');
   // every vessel in the Vessel 1 format (2026-11-28: "Build the Interview for all vessels"): 3 to 6 vessels, each with its heading
   for (const c of [3, 4, 5, 6]) {
     const a3 = { ...a0, vesselCount: String(c) }, got = shownQuestions(a3, ctx()).filter(q => q.step === 'Brewery').map(q => q.id);
-    assert.deepEqual(got.filter(x => /^v\d/.test(x)), Array.from({ length: c }, (_, i) => ['Heat', 'Use', 'Parts', 'Box', 'Size', 'Built', 'BuildTab'].map(k => `v${i + 1}${k}`)).flat(), `${c} vessels`);
+    assert.deepEqual(got.filter(x => /^v\d/.test(x)), Array.from({ length: c }, (_, i) => (i ? ['Heat', 'Use', 'Parts', 'Box', 'Size', 'Built', 'BuildTab'] : ['Heat', 'Use', 'Parts', 'Box', 'HoverDemo', 'Size', 'Built', 'BuildTab']).map(k => `v${i + 1}${k}`)).flat(), `${c} vessels`);
     assert.equal(headOf(SETUP_QUESTIONS.find(q => q.id === `v${c}Heat`), a3), `Vessel ${c} of ${c}`);
     assert.equal(headOf(SETUP_QUESTIONS.find(q => q.id === 'v1Heat'), a3), `Vessel 1 of ${c}`);
   }
@@ -678,7 +678,7 @@ console.log('setup interview: Bottom Heater and element place ok');
   const shown = (h, k) => m.shownQuestions({ ...a, vesselHeat: h, vesselAio: k }, ctx()).map(q => q.id);
   assert.ok(!shown('aiomanual', 'build').includes('vesselPot') && shown('aiomanual', 'build').includes('vesselParts'), 'Build it from parts: the parts, no simple pot');
   // 2026-11-29: the Grainfather, Brewzilla and DigiBoil pictures as Vessel Templates (Rule 2.75 exception)
-  for (const h of m.AIO_HEATS) { const ids = shown(h, 'brewzilla'); assert.ok(ids.includes('vesselAio') && !ids.includes('vesselParts') && !ids.includes('vesselSize') && !ids.includes('vesselBuilt'), h + ': a picture, no parts or size'); }
+  for (const h of m.AIO_HEATS) { const ids = shown(h, 'brewzilla'); assert.ok(ids.includes('vesselAio') && !ids.includes('vesselParts') && !ids.includes('vesselSize') && !ids.includes('vesselHoverDemo') && !ids.includes('vesselBuilt'), h + ': a picture, no parts or size'); }
   assert.ok(!shown('gasstove').includes('vesselAio'));
   assert.deepEqual(m.AIO_PICKS.map(([k]) => k), ['brewzilla', 'grainfather', 'digiboil', 'build']);
   assert.equal(m.aioTemplateOf({ vesselCount: '1', vesselHeat: 'aiomanual', vesselAio: 'brewzilla' }), 'Kettle_Brewzilla_65L');
@@ -709,7 +709,7 @@ console.log('setup interview: Brewery Construction Rap ok');
 // 2026-11-28: IP Placements info before the parts, the IPs drawn after them with ↺ Redo (his picture)
 { const m = await import('../public/setupinterview.js');
   const ids = shownQuestions({ ...startAnswers(ctx()), vesselCount: '2' }, ctx()).map(q => q.id);
-  assert.deepEqual(ids.slice(ids.indexOf('v1Parts'), ids.indexOf('v1Parts') + 4), ['v1Parts', 'v1Box', 'v1Size', 'v1Built']);
+  assert.deepEqual(ids.slice(ids.indexOf('v1Parts'), ids.indexOf('v1Parts') + 5), ['v1Parts', 'v1Box', 'v1HoverDemo', 'v1Size', 'v1Built']);
   const parts = { probe: 'fmlc', sight: 'left', tangential: 'fll', element: 'bmr' };
   assert.deepEqual(m.ipList(parts).map(([n]) => n), ['1', '2a', '2b', '3', '4']);
   const svg = m.ipLayoutSvg(parts);
@@ -1689,3 +1689,10 @@ console.log('setup interview: size boxes and Click to proceed ok');
   const s = m.setupSave({ ...a, units: 'US', vesselSize: { units: 'US', diameter: '12', vheight: '14', volume: '7' } }, c, m.SETUP_QUESTIONS).brewDefaults;
   assert.deepEqual([s.onePot, s.potKind, s.vesselSize.diameter, s.vesselParts.skirt], [{ outlet: 'ball', heat: 'fryer' }, 'one', 12, 'flc']);
   console.log('setup interview: One Pot Brewer plan ok'); }
+
+// 2026-12-09: Vessel 2 box left on Choose ('') keeps the Vessel 1 default Drain Valve
+{ const a = { ...startAnswers(ctx()), vesselCount: '2', hsvOutletValve: 'mbv', v2Box: { outletValve: '', tangentialValve: '' } };
+  const { interviewPot } = await import('../public/setupinterview.js');
+  const w = interviewPot(a, 'v2');
+  assert.notEqual(w.outletValve, '', 'Choose in the box is not an answer'); }
+console.log('setup interview: Vessel 2 default Drain Valve ok');
