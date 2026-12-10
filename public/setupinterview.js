@@ -379,6 +379,11 @@ function buildRows(v, who, of, when, partsStart, sizeStart, partsShow) {
       ask: `${who[0].toUpperCase() + who.slice(1)}, as Skynet will build it:`, noWhy: true,
       why: 'The same boxes as Build a Vessel on the Build Tab, filled in from your answers so far. Change any that are not right.',
       start: ctx => vesselBoxClean(ctx.defaults?.[v + 'Box']) || '' },
+    // How Hover Help works, once, right before Vessel 1's Size page (OakBarn Brewery, 2026-12-09, his 4.6 markup: "Have this page right before
+    // the real 4.6 so they can see the hover help and how to access"): the Size boxes as a sample, the real Hover Help of Inside Diameter
+    // shown open beside them, and his words under them. Nothing to answer; Next ▶ goes on
+    ...(v === 'vessel' || v === 'v1' ? [{ id: v + 'HoverDemo', step: 'Brewery', kind: 'info', demo: 'hover', save: 'none', when, ...(v === 'vessel' ? { show: a => !aioTemplateOf(a) && !onePotPlan(a) } : {}),
+      head: 'Hover Help', ask: 'How to see Hover Help:', noWhy: true }] : []),
     // the size after the Tick Boxes, then straight to the pictures (OakBarn Brewery, 2026-11-28: "just go from Ticks to size"; the IPs
     // page deleted, the IPs explained picture shows them)
     { id: v + 'Size', step: 'Brewery', kind: 'size', save: 'defaults', when, ...(v === 'vessel' ? { show: a => !aioTemplateOf(a) && !onePotPlan(a) } : {}), heat: v + 'Heat', head: `Size of ${who}`,
@@ -553,7 +558,9 @@ export function interviewPot(a, v, box = true, taken = null) {
   // what was changed on the vessel's box (its Height, Diameter and Label are its Size and Label answers); the Manual Valve pages after
   // it still set the valves
   if (w.tempKind === 'electronic' && !w.probeType && a?.defProbeType) w.probeType = a.defProbeType;      // Default settings' Probe Type (2026-12-02)
-  const bx = box ? vesselBoxClean(a?.[v + 'Box']) : null; if (bx) Object.assign(w, bx);
+  // a box saved on Choose ('') picked nothing: the Hot Side Vessel Default (Vessel 1's, Rule 2.81) still fills it (OakBarn Brewery,
+  // 2026-12-09, his 4.12 Vessel # 2 picture: "default saved on vessel 1. This is not defaulted")
+  const bx = box ? vesselBoxClean(a?.[v + 'Box']) : null; if (bx) { for (const k of ['outletValve', 'tangentialValve']) if (bx[k] === '') delete bx[k]; Object.assign(w, bx); }
   // a part not ticked on its parts page: its drop down on the box is None and locked (OakBarn Brewery, 2026-12-07, his 4.4 / 4.5 picture,
   // typos fixed: "If the Checkboxes are unchecked, the choices are not available in a DDLB. All in all dialogs of the Interview")
   if (!simple) { w._noPart = {};

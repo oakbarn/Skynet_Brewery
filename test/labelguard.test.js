@@ -54,3 +54,15 @@ console.log('labelguard Rule 18.28 open fields ok');
 const fieldName = { closest: q => q === 'dialog' ? {} : null };
 assert.ok(allowedWhileBlank(fieldName, blankLabel), 'the Tab\'s name may be double-clicked with a blank Label');
 console.log('labelguard field names ok');
+
+// Rule 18.28 (OakBarn Brewery, 2026-12-09): Save, Next ▶ or Skip never leave a dialog while a mandatory field is blank; Close, ✕ and ◀ Back do
+{ const { isLeaveButton, blankMust } = await import('../public/labelguard.js');
+  const b = t => ({ dataset: {}, textContent: t });
+  for (const t of ['Next ▶', '▶ Next', 'Skip', '💾 Save']) assert.ok(isLeaveButton(b(t)), `${t} leaves`);
+  for (const t of ['Close', '✕', '◀ Back', 'Cancel']) assert.ok(!isLeaveButton(b(t)), `${t} is not held`);
+  const must = { dataset: { must: 'Drain Valve' }, value: '', disabled: false, readOnly: false, offsetParent: {} };
+  const d = { querySelectorAll: () => [must] }, btn = { closest: q => q === 'dialog[open]' ? d : null };
+  assert.equal(blankMust(btn), must, 'a blank must holds Next');
+  must.value = 'mbv'; assert.equal(blankMust(btn), null, 'filled: Next goes on');
+  assert.equal(blankMust({ closest: () => null }), null, 'no open dialog'); }
+console.log('labelguard: no leaving with a must blank ok');

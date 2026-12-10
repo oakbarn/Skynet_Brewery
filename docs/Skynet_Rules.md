@@ -7265,6 +7265,11 @@ States the Label Cannot be Blank. Dialog self distructs after 5 seconds"; OakBar
   The pop-up **goes away by itself after 2 seconds** (or when tapped; Rule 2.74, was 5 seconds).
 - A field's **name** (its Hover Help) may be clicked or double-clicked too: a double-click on the Tab's name opens its Tab settings
   (OakBarn Brewery, 2026-11-15: a double-click on the Tab with a blank Label after Confirm gave the warning: fixed).
+- **No leaving with a mandatory field blank** (OakBarn Brewery, 2026-12-09, his 4.12 Vessel # 2 picture: "should never get off a
+  screen with save or next if a field is mandatory. Only close"): in every dialog and every Setup Interview page, **Save, ➕ Add,
+  Next ▶ and Skip** do nothing while a mandatory field (a Label, a needed Port, any field shown red, Rule 2.75 musts such as 3A.
+  Drain Valve) is blank or on Choose: the same small pop-up names it. **Close and ✕ always leave** (and Delete, above). **◀ Back**
+  is not leaving: it still goes back. Skip on an Interview page goes on only when Skynet's own answer fills every mandatory field.
 - **Enter** on a blank Label stays on it. A blank Label left for nothing (a click on empty space, a title, a greyed out box) gets
   the focus back.
 - **The Cancel button is "hot"** (Fritz, 2026-11-05: "The Cancel Button is Hot is part of the Rule"): ✖ Cancel (and Esc) always
@@ -8384,6 +8389,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-09: Rule 18.28 No leaving with a mandatory field blank (OakBarn Brewery: "should never get off a screen with save or next if a field is mandatory. Only close"): Save, ➕ Add, Next ▶ and Skip wait in every dialog and Setup Interview page; only Close and ✕ (and Delete) leave; ◀ Back still goes back. Rule 2.75: a Hover Help page right before Vessel 1's Size page ("Have this page right before the real 4.6 so they can see the hover help and how to access"; "Enter any field and like clicking next, goes to the regular 4.6"); a vessel box saved on Choose takes the Hot Side Vessel Default Drain / Tangential Valve ("default saved on vessel 1. This is not defaulted"). Help 248 (and French). Checked against both programs: the BruControl Import keeps its own dialogs (Rule 18.28 already covers its Label).
 - 2026-12-09: Rule 2.75 Pre-Made Manifold on the Build Tab (OakBarn Brewery, his "1 pump 2 vessels" Build Tab): with 1 or 2 vessels the Outlet row ends on an Elbow past the last vessel's Outlet line and drops to the pump there (was a Tee between the 2 vessels); 3 or more keep the Tee between the middle vessels. Help 248 (and French). Checked against both programs: the BruControl Import has no Pre-Made Manifold.
 - 2026-12-07: Rule 2.75 (OakBarn Brewery, his Fermentor 1 of 3 picture: "Graphic becomes the Fermentor Graphic when placed on the Ferment Tab"; "Make graphic proportional to each other based on Gallons"): 🔨 Save and Build all puts each fermentor's ticked picture on its Fermentor Tab (a Fermenter vessel, .fermPic, .capacity its Volume) at the left of its row, its Devices beside it; heights by the cube root of their Volume, the biggest 240 px. Help 248.
 - 2026-12-07: Rule 2.81 Default settings' Temperature Defaults: Temperature + Probe Type are one Probe Type list too (the same as the vessel box).

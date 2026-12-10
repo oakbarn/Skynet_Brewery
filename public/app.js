@@ -8542,6 +8542,20 @@ function premadeBuild(vessels, pumps, plan, ws) {
   if (inIp) hose(pIn.to, pIn.points[1], inIp.id, inIp.c);
   if (outIp) hose(outIp.id, outIp.c, pOut.to, pOut.points[1]);
 }
+// The Hover Help page before Vessel 1's Size page (Rule 2.75, OakBarn Brewery, 2026-12-09, his 4.6 markup): the Size boxes as they will
+// be (a sample: 13.5 in the Inside Diameter, nothing kept), each name with its real Hover Help, and the Hover Help of Inside Diameter
+// shown open beside them, the same balloon the mouse brings up; under them his words in red on white. Going into any box is the same
+// as Next ▶: it goes on to the real Size page (OakBarn Brewery, 2026-12-09: "Enter any field and like clicking next, goes to the regular 4.6")
+const HOVER_DEMO_WORDS = 'Hover with the mouse over the label and Hover Help may pop up.';
+function hoverDemo(a, next) {
+  const units = a.units === 'Metric' ? 'Metric' : 'US';
+  const rows = sizeFieldsOf(a, 'vesselHeat').map(([k, w, kind]) => h('label', { class: 'setupSizeRow' }, h('span', { class: 'tipLbl', 'data-help': VESSEL_SIZE_TIPS[k] || '' }, w),
+    h('span', { class: 'setupSizeBox' }, h('input', { type: 'text', readonly: '', value: k === 'diameter' ? (units === 'Metric' ? '34' : '13.5') : '', onfocus: () => next() }),
+      h('span', { class: 'muted' }, sizeUnit(kind, units)))));
+  const balloon = h('div', { class: 'hoverHelp hhWide hhDemo' }, ...helpNodes(balloonText(VESSEL_SIZE_TIPS.diameter)));
+  return h('div', { class: 'hhDemoPage' }, h('div', { class: 'hhDemoTop' }, h('div', { class: 'setupSize' }, ...rows), balloon),
+    h('p', { class: 'hhDemoWords' }, HOVER_DEMO_WORDS));
+}
 // a gas burner's Burner Lit Alarm (Rule 2.75): a Basic Skynet Alarm, hidden until the Brain makes it active, its sound looping until it
 // is acknowledged; returns it
 function burnerLitAlarm(burner, ws, label) {
@@ -18841,6 +18855,10 @@ async function setupInterview({ first = false } = {}) {
       const keep = x => { if (x.start) { a[x.id] = x.start(ctx, a); skipped.add(x.id); if (answered.delete(x.id)) persist(); } };
       // Skip on a branch's first page skips every question of the branch; inside it, Skip skips that question
       const skip = () => {
+        // Skip never leaves a page with a mandatory answer missing: Skynet's own answer must fill it, else only Close leaves (OakBarn
+        // Brewery, 2026-12-09: "should never get off a screen with save or next if a field is mandatory. Only close"; Rule 18.28)
+        if (q.kind !== 'branch' && !joined && q.start) { const was = a[q.id], t = q.start(ctx, a); a[q.id] = t; const err = answerError(q, t, a); a[q.id] = was;
+          if (err) { toast(err + ' Pick it, or Close.', true); return; } }
         if (q.kind !== 'branch' && !joined) { keep(q); if (pq) keep(pq); return go(langBack()); }
         let n = joined ? at : at + 1; while (n < qs.length && qs[n].step === q.step) keep(qs[n++]);
         // the answers kept may change which questions show (Skynet's Number of Hot Side Vessels): go to the next step's first question
@@ -19488,6 +19506,7 @@ async function setupInterview({ first = false } = {}) {
           // a page to read (the New to IoT Arduino dialogs and the Plan): nothing to answer, Next ▶ goes on. A New to IoT dialog has its
           // words (q.readme) and 📖 Read Me, all the dialogs together in one page (OakBarn Brewery, 2026-11-29: "Make it a series of Dialogs
           // rather than a read me. You can have the read me as a compilation of all the dialogs")
+          if (q.demo === 'hover') body.append(hoverDemo(a, next));
           if (q.readme) body.append(iotBlocks(q.readme), !q.id.startsWith('ifaceIot') ? '' : h('p', {}, h('button', { type: 'button', title: 'All of these pages together, to read or print', onclick: () => iotReadMe(() => { const j = qs.findIndex((x, i) => i > at && !x.id.startsWith('ifaceIot')); go(j < 0 ? at : j); }) }, '📖 Read Me (all the pages)')));
           body.append(h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶')));
         } else if (q.kind === 'yesno') {
