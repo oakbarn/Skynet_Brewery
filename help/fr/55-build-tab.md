@@ -12,6 +12,7 @@ Chaque étape, en images : [Pas à pas : ajouter un Device](207-step-by-step-add
 2. Faites l'une de ces choses :
    - Choisissez un Device dans **Add Device** (ou un raccourci : **Pumps**, **Valves**, **Probe**, **Heating Element**, **PWM**), un Widget dans **Add Widget**, ou appuyez sur **Picture ➕**, **Text ➕**, **Vessel**, **Manual Valve ➕**, **Add equipment ➕** ou **Elbows, Tees …** (voir [Barre Edit layout](82-edit-layout-bar)). Le Build Tab s'ouvre tout seul et le nouvel élément y est fait, **jamais sur un Tab normal**. Le Tab que vous choisissez dans sa fenêtre Add est retenu : c'est là qu'il ira à la fin (voir **Où il va** plus bas).
    - Appuyez sur **🔨 Build Tab** dans la barre Edit layout pour l'ouvrir vide.
+   - Un brûleur à gaz : choisissez **Valves/Equipment > Gas Valve (makes the Burner and its Igniter)**. Choisissez le type de vanne à gaz, remplissez sa fenêtre Add, puis celle de son Igniter (pas pour une vanne qui a sa propre veilleuse) : la Gas Valve est le brûleur, et son Igniter est intégré sur le gicleur avant du brûleur, comme dans le Setup Interview.
    - Dans **☰ Menu > Vessel Templates**, **Equipment Templates** ou **Fitting Templates**, ouvrez un Template (un Template Skynet ou un Template groupé de l'utilisateur) et appuyez sur **Add to Tab** ou **Clone**. La copie est faite sur le Build Tab (voir **Copies de Templates** plus bas).
 3. Construisez-le sur le Build Tab : réglez ses propriétés, ajoutez ses IP, tracez ses tuyaux. Tout ce qui est dans la barre Edit layout y marche.
 
