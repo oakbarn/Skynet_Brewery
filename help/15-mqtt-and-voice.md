@@ -57,3 +57,5 @@ A voice assistant may not hear "one point zero five two". An SG item (Units SG, 
 Every built-in Voice Command, and the names you shouldn't give your own items, is in [Reserved Voice Commands](251-reserved-voice-commands).
 
 The full guide, with the topic list and Alexa setup, is `docs/MQTT_AND_VOICE.md`.
+
+To shut down a Raspberry Pi running Home Assistant before you remove its power, step by step: [Shutting off the power to a Pi with Home Assistant](https://github.com/oakbarn/Skynet_Brewery/blob/claude/project-thread-vzxi0a/docs/Pi_Home_Assistant_Shutdown.md).
