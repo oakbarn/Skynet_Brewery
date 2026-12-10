@@ -8369,6 +8369,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-10: Help buttons that name a page alone (Setup Interview, Recipe Interview, Sky Search) open that page again; they opened a broken link to Help page "2".
 - 2026-12-07: Rule 2.75 (OakBarn Brewery, his Fermentor 1 of 3 picture: "Graphic becomes the Fermentor Graphic when placed on the Ferment Tab"; "Make graphic proportional to each other based on Gallons"): 🔨 Save and Build all puts each fermentor's ticked picture on its Fermentor Tab (a Fermenter vessel, .fermPic, .capacity its Volume) at the left of its row, its Devices beside it; heights by the cube root of their Volume, the biggest 240 px. Help 248.
 - 2026-12-07: Rule 2.81 Default settings' Temperature Defaults: Temperature + Probe Type are one Probe Type list too (the same as the vessel box).
 - 2026-12-07: Rule 2.75 (OakBarn Brewery, his Fermentor 1 picture: "For No Skynet control DDLB limited to External, Analog Gauge"): a fermentor's Temperature list under Skynet Control = the probe types Skynet reads (starts on the Default Temperature Probe); without it only External Controlled and Analog Gauge.

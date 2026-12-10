@@ -6642,6 +6642,8 @@ function helpWindow([page, section] = []) {
   return true;
 }
 function openHelp(topic, quiet = false) {
+  // a page name alone ('248-setup-interview') is [page]: read as letters it opened Help page "2", part "4" (2026-12-10, Setup Interview ? Help)
+  if (typeof topic === 'string') topic = [topic];
   if (!quiet && helpWindow(topic || undefined)) return;
   if (!quiet && !helpBlockedSaid) { helpBlockedSaid = true; toast('The browser blocked the Help window, so Help is shown here. Allow pop-ups for the panel to read Help beside it.', true); }
   setView('help', true);
