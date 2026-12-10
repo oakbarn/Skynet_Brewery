@@ -17,7 +17,7 @@ assert.deepEqual(SETUP_STEPS, ['Units', 'Brewer Type', 'Brewery', 'Manifold', 'I
 assert.equal(SETUP_QUESTIONS[0].id, 'units');
 assert.equal(SETUP_QUESTIONS[0].must, true);
 assert.deepEqual(SETUP_QUESTIONS.filter(q => q.must).map(q => q.id), ['units', 'brewerType']);
-for (const q of SETUP_QUESTIONS) assert.equal(!!q.must, SETUP_STEPS.indexOf(q.step) < 2, q.id);
+for (const q of SETUP_QUESTIONS) assert.equal(!!q.must, SETUP_STEPS.indexOf(q.step) < 2 && !q.plan, q.id);      // the Plan pages after Brewer Type are not musts (2026-12-08)
 assert.deepEqual(SETUP_QUESTIONS.map(q => SETUP_STEPS.indexOf(q.step)), SETUP_QUESTIONS.map(q => SETUP_STEPS.indexOf(q.step)).sort((x, y) => x - y));
 assert.deepEqual(SETUP_QUESTIONS.filter(q => q.kind === 'branch').map(q => q.step), ['Brewery', 'Manifold', 'Other Defaults', 'Recipe Defaults']);
 assert.equal(SETUP_QUESTIONS.find(q => q.step === 'Help Language').id, 'helpLang');
@@ -135,7 +135,9 @@ const qs0 = shownQuestions(a, ctx(), ALL);
 assert.equal(answeredAtStart(ctx()).size, 0);
 assert.equal(nextOpen(qs0, new Set()), 0);
 const g3 = new Set(['units', 'brewerType']);
-assert.equal(qs0[nextOpen(qs0, g3)].id, '_brewery', 'steps 1 and 2 green: it opens on the Brewery branch page');
+assert.equal(qs0[nextOpen(qs0, g3)].id, 'potKind', 'steps 1 and 2 green: it opens on the Plan page after Brewer Type (2026-12-08)');
+g3.add('potKind');
+assert.equal(qs0[nextOpen(qs0, g3)].id, '_brewery', 'then the Brewery branch page');
 assert.ok(stepGreen('Units', qs0, g3) && !stepGreen('Brewery', qs0, g3));
 const vIds = qs0.filter(q => /^v\d/.test(q.id)).map(q => q.id);      // each vessel's questions (3 vessels here)
 assert.equal(vIds.length, 21);      // 7 a vessel: How heated, Used for, Parts, its box, Size and the two pictures
@@ -155,7 +157,7 @@ assert.equal(qs0[nextOpen(qs0, new Set([...gB, 'automation', 'buildAll']))].id, 
 assert.equal(nextOpen(qs0, new Set(qs0.map(q => q.id))), qs0.length, 'all green: Done');
 // saved and read back; an older finished install counts what it saved
 const saved = setupSave(a, ctx(), ALL, gB).brewDefaults;
-assert.deepEqual(saved.setupAnswered.filter(x => !/^v\d/.test(x)), ['units', 'brewerType', 'vesselCount', 'fermentorCount', 'recirculate', 'allGrainPlus', 'pipedManifold', 'pumpTotal', 'waterTabs', 'premadeIntro', 'haveManifold', 'mfPlanNow', 'mfFuture', 'mfPick', 'brewProcs']);
+assert.deepEqual(saved.setupAnswered.filter(x => !/^v\d/.test(x)), ['units', 'brewerType', 'potKind', 'vesselCount', 'fermentorCount', 'recirculate', 'allGrainPlus', 'pipedManifold', 'pumpTotal', 'waterTabs', 'premadeIntro', 'haveManifold', 'mfPlanNow', 'mfFuture', 'mfPick', 'brewProcs']);
 assert.deepEqual([...answeredAtStart(ctx({ defaults: saved }))], saved.setupAnswered);
 assert.ok(answeredAtStart(ctx({ defaults: { setupDone: true, units: 'US', brewerType: 'allgrain', batchL: 20 } })).has('batch'));
 // Close: red until steps 1 and 2 are green, then the blue words
@@ -1560,7 +1562,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   const w = P.probe4Read({ tempKind: 'electronic', probeType: 'PT100' }); assert.equal(w._probe4, 'PT100', 'shows its Probe Type');
   w._probe4 = 'analog'; P.probe4Read(w); assert.equal(w.tempKind, 'analog');
   w._probe4 = 'DS18B20'; P.probe4Read(w); assert.deepEqual([w.tempKind, w.probeType], ['electronic', 'DS18B20']);
-  assert.ok(app.includes("two(['_probe4', '4. Probe Type', 'sel', probe4Choices(), true") && app.includes("['_probe4', '4. Probe Type', 'sel', probe4Choices(), true"), 'the vessel box and Build a Vessel');
+  assert.ok(app.includes("two(['_probe4', '4. Probe Type', 'sel', probe4Choices(w), true") && app.includes("['_probe4', '4. Probe Type', 'sel', probe4Choices(w), true"), 'the vessel box and Build a Vessel');
   assert.ok(!app.includes("['tempKind', '4. Temperature'"), 'no 4. Temperature');
   assert.ok(app.includes("'4A. Thermowell'") && app.includes("'4B. Where It Is'") && app.includes("'4C. Process'"), 'renumbered');
   console.log('setup interview: one 4. Probe Type list ok'); }
@@ -1570,7 +1572,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.ok(app.includes("vtype: 'Fermenter', fermPic: pic,") && app.includes('Math.round(big ? FERM_H * Math.cbrt(v / big) : FERM_H)'), 'its ticked picture, its height by the cube root of its Volume');
   assert.ok(app.includes("else if (g.fermPic && FERMENTOR_PICS[g.fermPic])"), 'drawn from its picture');
   assert.equal((app.match(/fermRow\(/g) || []).length, 3, 'its Devices beside it');
-  assert.ok(app.includes("['_defProbe4', 'Probe Type', 'sel', probe4Choices()"), 'Default settings: the one Probe Type list too');
+  assert.ok(app.includes("['_defProbe4', 'Probe Type', 'sel', [...probeChoices(), ...PROBE4_MORE]"), 'Default settings: the one Probe Type list too (no hand thermometers, 2026-12-08)');
   console.log('setup interview: fermentor pictures on the Fermentor Tab ok'); }
 // Pump 1 of 1 picture (OakBarn Brewery, 2026-12-07): mandatory fields red in all dialogs; pump box focus Label then Next; Default Pump Overlay
 { const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), lg = fs.readFileSync(new URL('../public/labelguard.js', import.meta.url), 'utf8');
@@ -1670,3 +1672,20 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.ok(SETUP_QUESTIONS.find(q => q.id === 'mfPick').svg({ vesselCount: '2', pumpTotal: '1', mfPick: 'skynet' }).startsWith('<svg'));
   assert.equal(SETUP_QUESTIONS.find(q => q.id === 'mfPick').svg({ mfPick: 'own' }), '');
   console.log('setup interview: Pre-Made Manifold picture ok'); }
+
+// the Plan pot pages after Brewer Type (OakBarn Brewery, 2026-12-08): One Pot Brewer with no Skynet Control fills the Brewery questions (⛔)
+// and leaves out the parts, box and size pages for one page (Size and Temperature); with Skynet Control the questions are asked as usual
+{ const m = await import('../public/setupinterview.js'), c = { defaults: {}, brewerTypes: [] };
+  assert.deepEqual(m.POT_KINDS.map(([k]) => k), ['one', 'two', 'three', 'multi', 'aio', 'biab']);
+  assert.deepEqual(m.onePotStart(null), { outlet: 'none', heat: 'none' }, 'the first one on each row ticked');
+  assert.deepEqual(m.onePotStart({ heat: 'element' }), { outlet: 'none', heat: 'element', ctl: 'external' }, 'the element row only with an element');
+  const a = m.onePotFill({ potKind: 'one', onePot: { outlet: 'ball', heat: 'fryer' } });
+  assert.deepEqual([a.vesselCount, a.vesselHeat, a.vesselParts.skirt, a.vesselBox.outletValve], ['1', 'turkeyfryer', 'flc', 'mball']);
+  assert.ok(m.onePotPlan(a) && m.PLAN_FIXED.vesselHeat(a) === 'turkeyfryer' && m.PLAN_FIXED.vesselCount(a) === '1');
+  const ids = m.shownQuestions(a, c).map(q => q.id);
+  assert.ok(ids.includes('vesselOnePot') && !ids.includes('vesselParts') && !ids.includes('vesselBox') && !ids.includes('vesselSize') && ids.includes('vesselBuilt'));
+  const b = m.onePotFill({ potKind: 'one', onePot: { outlet: 'none', heat: 'element', ctl: 'skynet' } }), bi = m.shownQuestions(b, c).map(q => q.id);
+  assert.ok(!m.onePotPlan(b) && b.vesselSkynet === true && !b.vesselParts.skirt && bi.includes('vesselParts') && !bi.includes('vesselOnePot'), 'Skynet Control: asked as usual');
+  const s = m.setupSave({ ...a, units: 'US', vesselSize: { units: 'US', diameter: '12', vheight: '14', volume: '7' } }, c, m.SETUP_QUESTIONS).brewDefaults;
+  assert.deepEqual([s.onePot, s.potKind, s.vesselSize.diameter, s.vesselParts.skirt], [{ outlet: 'ball', heat: 'fryer' }, 'one', 12, 'flc']);
+  console.log('setup interview: One Pot Brewer plan ok'); }
