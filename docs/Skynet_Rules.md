@@ -2310,6 +2310,12 @@ hides 4. Probe Type and its rows (Rule 2.81). To add the part, tick it on the pa
 not ticked is not used, so the vessel is never built with it. Enter passes a locked box (Rule 2.79); the Manual Valves page already
 shows ⛔ for a place the vessel does not have. Help 248.
 
+2.83 **A Yes / No pop-up starts on Yes** (OakBarn Brewery, 2026-12-10, his save-defaults picture: "Default to Yes Not Help"). A
+Skynet pop-up that asks a Yes / No question (Save as defaults for future vessel builds?, Make it the Default Temperature Probe?,
+Copy the Processes?) opens with the focus on **Yes**, not on the ☰ in its corner, so Enter answers Yes. An ON / OFF pop-up and a
+Start / Stop confirmation keep no starting button, so a stray Enter turns nothing on; a big delete or change keeps the focus on
+Close (Rule 2.64).
+
 ## 3. Names and file names
 
 3.1 **Device names** follow `InterfaceID_Port_GeneralType@DeviceTypeID_Label_TabID`, **one underscore between the parts** (Fritz, 2026-11-05:
@@ -8403,6 +8409,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-10: Added Rule 2.83 A Yes / No pop-up starts on Yes (OakBarn Brewery, his save-defaults picture: "Default to Yes Not Help"): the shared Yes / No pop-up puts the focus on Yes when it opens, not on the ☰.
 - 2026-12-08: Rule 6.14 How is the MQTT Broker connected (OakBarn Brewery: "only offer what is possible so we do not confuse user"; "the appropriate boxes and Check marks for Cloud or Home"): Settings > MQTT and voice has Home network / Cloud Tick Boxes in place of the Encrypted (TLS) switch; Home = plain, port 1883, then On this computer (the Brain, localhost filled in), On Home Assistant or On another Pi or computer, each with What to do steps (Brain steps by its computer: Windows, Pi or Linux, Mac); Pi first install step [6/7] installs Mosquitto on y; Move Brain step 4. MQTT; Cloud = TLS, port 8883; Broker address hints for each. Help 15 (and French). Checked against both programs: the BruControl Import has no MQTT.
 - 2026-12-10: Setup Interview markups (OakBarn Brewery): 4.17 What is Vessel n used for? starts on the use still needed (2 vessels: BK, HLT or BK and HLT -> Mash Tun, Mash Tun -> BK and HLT; Vessel 3 = the one of HLT, Mash Tun, BK left; Vessel 2 of 3 only when Vessel 1 is BK and HLT; not found, and Vessel 4 on: nothing ticked); 6.12 the focus on the highest blue ⚙ Set, all saved: Next ▶; the ⚙ Set pop-up of an Igniter (Igniter Type, Overlay Type, Overlay, then 💾 Save) and a Pump (Cover, Overlay, then 💾 Save); Open IP warning in his words; 7.1 a section with one item or none not shown, and the counts list gone; the Vessel Builder panel shows only what is still to pick (no ✓ lines, no panel when nothing is left) and sits under the Edit layout bar. Help 166, 248.
 - 2026-12-10: Help buttons that name a page alone (Setup Interview, Recipe Interview, Sky Search) open that page again; they opened a broken link to Help page "2".
