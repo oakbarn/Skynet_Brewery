@@ -5,7 +5,18 @@
 ## L'activer {#turn-it-on}
 
 1. Installez Mosquitto sur le Pi (les étapes sont dans `docs/MQTT_AND_VOICE.md` dans le dossier du panel).
-2. Dans **Settings > MQTT and voice**, cochez **Turn on MQTT**, tapez le **Broker address** (`localhost` quand Mosquitto tourne sur le Pi), et le nom d'utilisateur et le mot de passe si vous en avez mis un.
+2. Dans **Settings > MQTT and voice**, cochez **Turn on MQTT**, puis cochez **How is the MQTT Broker connected** (comment le broker MQTT est relié) :
+   - **Home network** (réseau de la maison) : le broker est sur votre propre réseau. Connexion simple, port 1883. Cochez ensuite où il tourne (la page montre **What to do**, quoi faire, étape par étape pour chacun) :
+     - **On this computer (the Brain)** (sur cet ordinateur, le Brain) : le **Broker address** est rempli avec `localhost`. Mosquitto doit être installé vous-même sur le Brain : le Setup Skynet ne l'installe pas. Les étapes montrées sont celles de l'ordinateur du Brain (Windows, Raspberry Pi ou Linux, ou Mac).
+     - **On Home Assistant** (sur Home Assistant) : installez le module **Mosquitto broker** dans Home Assistant, ajoutez un utilisateur Home Assistant pour le broker, et tapez l'adresse de Home Assistant (par exemple `192.168.1.108`).
+     - **On another Pi or computer** (sur un autre Pi ou ordinateur) : installez Mosquitto dessus avec un utilisateur et un mot de passe, et tapez son adresse.
+
+     Réservez l'adresse du broker dans votre routeur pour qu'elle ne change jamais.
+   - **Cloud (over the internet)** (cloud, par Internet) : le broker est un service MQTT dans le cloud. Le **Broker address** est le nom que le service vous a donné (par exemple `abc123.hivemq.cloud`), pas un numéro 192.168. Toujours chiffré (TLS), port 8883 sauf si le service en donne un autre.
+
+   Seules les cases de ce choix s'affichent.
+
+   Sur un Raspberry Pi, le fichier de première installation peut installer le broker pour vous : l'étape [6/7] demande **Install the MQTT broker (Mosquitto) on THIS Pi?** (installer le broker MQTT sur CE Pi ?). Après un **Move Brain**, l'étape **4. MQTT** dans ☰ Menu > Move Brain dit s'il y a quelque chose à faire : un broker qui était sur l'ancien Brain lui-même doit être installé sur le nouveau (les étapes y sont listées). Tapez le nom d'utilisateur et le mot de passe si le broker en a un.
 3. Laissez **Announce to Home Assistant** coché si vous voulez la commande vocale.
 4. Touchez **Save MQTT and voice**. La ligne d'état indique s'il est connecté.
 

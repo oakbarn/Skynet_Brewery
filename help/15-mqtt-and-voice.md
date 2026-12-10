@@ -5,7 +5,18 @@
 ## Turn it on
 
 1. Install Mosquitto on the Pi (steps in `docs/MQTT_AND_VOICE.md` in the panel folder).
-2. In **Settings > MQTT and voice**, tick **Turn on MQTT**, type the **Broker address** (`localhost` when Mosquitto runs on the Pi), and the user name and password if you set one.
+2. In **Settings > MQTT and voice**, tick **Turn on MQTT**, then tick **How is the MQTT Broker connected**:
+   - **Home network**: the broker is on your own network. Plain connection, port 1883. Then tick where it runs (the page lists **What to do** for each one, step by step):
+     - **On this computer (the Brain)**: the **Broker address** is filled in as `localhost`. Mosquitto must be installed on the Brain yourself: the Skynet Setup does not install it. The steps shown are for the Brain's own computer (Windows, Raspberry Pi or Linux, or Mac).
+     - **On Home Assistant**: install the **Mosquitto broker** add-on in Home Assistant, add a Home Assistant user for the broker, and type the Home Assistant address (such as `192.168.1.108`).
+     - **On another Pi or computer**: install Mosquitto there with a user and password, and type its address.
+
+     Reserve the broker's address on your router so it never changes.
+   - **Cloud (over the internet)**: the broker is a cloud MQTT service. The **Broker address** is the name the service gave you (such as `abc123.hivemq.cloud`), not a 192.168 number. Always encrypted (TLS), port 8883 unless the service gives another.
+
+   Only the boxes for that choice show.
+
+   On a Raspberry Pi, the first install file can install the broker for you: step [6/7] asks **Install the MQTT broker (Mosquitto) on THIS Pi?** After a **Move Brain**, step **4. MQTT** on ☰ Menu > Move Brain says whether anything needs doing: a broker that was on the old Brain itself must be installed on the new one (the steps are listed there). Type the user name and password if the broker has one.
 3. Leave **Announce to Home Assistant** ticked if you want voice control.
 4. Tap **Save MQTT and voice**. The status line shows whether it is connected.
 

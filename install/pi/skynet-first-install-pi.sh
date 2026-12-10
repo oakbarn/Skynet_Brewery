@@ -34,7 +34,7 @@ bold "==================================================="
 Unzip Skynet_BrewPanel_(date).zip so you get the folder Brewing/BrewPanel in your home
 folder, with server.js inside it. See step 7 of ReadMe_Raspberry_Pi.txt"
 cd "$PANEL" || exit 1
-echo "[1/6] Found the panel in $PANEL"
+echo "[1/7] Found the panel in $PANEL"
 
 # Already had the panel here? Its work is in config, data, media and processes (a new zip has none of them).
 # scripts: the name the processes folder had in earlier trial versions.
@@ -85,10 +85,10 @@ node -e "const [a,b]=process.versions.node.split('.').map(Number);process.exit(a
 then run this file again."
 command -v npm >/dev/null || stop "Node.js is there but npm is missing. Do step 6 of ReadMe_Raspberry_Pi.txt again."
 NODE_BIN="$(command -v node)"
-echo "[2/6] Node.js $(node -v) is installed. Good."
+echo "[2/7] Node.js $(node -v) is installed. Good."
 
 # 3. USB board support (the serialport package). Needs the internet.
-echo "[3/6] Getting the USB board support. This needs the internet and can take a few minutes..."
+echo "[3/7] Getting the USB board support. This needs the internet and can take a few minutes..."
 if ! { npm install --no-audit --no-fund && node -e "import('serialport').catch(()=>process.exit(1))"; }; then
   echo
   echo "      Could not get the USB board support. The panel still works with the simulator."
@@ -97,14 +97,14 @@ fi
 
 # 4. Permission to use USB boards (the dialout group)
 if ! id -nG "$USER" | grep -qw dialout; then
-  echo "[4/6] Letting $USER use USB boards. Type your password if asked."
+  echo "[4/7] Letting $USER use USB boards. Type your password if asked."
   sudo usermod -aG dialout "$USER"
 else
-  echo "[4/6] USB permission is already set."
+  echo "[4/7] USB permission is already set."
 fi
 
 # 5. Start by itself at every boot (a systemd service)
-echo "[5/6] Setting the panel to start by itself whenever the Pi starts. Type your password if asked."
+echo "[5/7] Setting the panel to start by itself whenever the Pi starts. Type your password if asked."
 sudo tee "/etc/systemd/system/$SERVICE.service" >/dev/null <<EOF
 # Skynet Brew Panel. Made by skynet-first-install-pi.sh
 [Unit]
@@ -148,11 +148,37 @@ EOF
   chmod +x "$DESKTOP_DIR/skynet-brewer.desktop"
 fi
 
-# 6. Check it is running
+# 6. The MQTT broker (Mosquitto) on this Pi, step by step (OakBarn Brewery, 2026-12-08: "if on a Pi install or transfer, step by step
+# on setting MQTT"; Rule 6.14). Only when the broker is to be on this Pi: Home Assistant has its own Mosquitto broker add-on.
+echo
+echo "[6/7] MQTT broker (for Home Assistant, Alexa and other voice, ESP32 boards)."
+echo "      Skip it (N) if you have no MQTT, or the broker is on Home Assistant, another computer or a cloud service."
+read -r -p "      Install the MQTT broker (Mosquitto) on THIS Pi? [y/N] " MQ_YES
+if [[ "$MQ_YES" =~ ^[Yy] ]]; then
+  sudo apt-get update -qq && sudo apt-get install -y mosquitto mosquitto-clients || stop "Mosquitto did not install. Check the internet and run this again."
+  read -r -p "      Broker user name [brewer]: " MQ_USER
+  MQ_USER="${MQ_USER:-brewer}"
+  echo "      Type the broker password twice (nothing shows while you type)."
+  until sudo mosquitto_passwd -c /etc/mosquitto/passwd "$MQ_USER"; do echo "      The two passwords were not the same. Try again."; done
+  sudo chown root:mosquitto /etc/mosquitto/passwd 2>/dev/null; sudo chmod 640 /etc/mosquitto/passwd
+  printf 'listener 1883\nallow_anonymous false\npassword_file /etc/mosquitto/passwd\n' | sudo tee /etc/mosquitto/conf.d/brewpanel.conf >/dev/null
+  sudo systemctl enable mosquitto >/dev/null 2>&1
+  sudo systemctl restart mosquitto
+  if systemctl is-active --quiet mosquitto; then
+    echo "      Mosquitto is RUNNING on this Pi, and starts by itself every time."
+    MQ_DONE=1
+  else
+    echo "      Mosquitto did not start: journalctl -u mosquitto shows why. The panel install goes on."
+  fi
+else
+  echo "      Skipped. You can set MQTT later in Settings > MQTT and voice."
+fi
+
+# 7. Check it is running
 sleep 4
 IP="$(hostname -I 2>/dev/null | awk '{print $1}')"
 if systemctl is-active --quiet "$SERVICE"; then
-  bold "[6/6] Done. The panel is RUNNING, and it starts by itself every time the Pi starts."
+  bold "[6/7] Done. The panel is RUNNING, and it starts by itself every time the Pi starts."
   echo
   echo "  Open it on this Pi:              http://localhost:$PORT"
   [ -n "$IP" ] && echo "  From a phone or PC at home:      http://$IP:$PORT"
@@ -163,6 +189,12 @@ if systemctl is-active --quiet "$SERVICE"; then
   echo "  Is it running?  systemctl status $SERVICE"
   echo "  Its messages:   journalctl -u $SERVICE -f      (Ctrl+C to stop watching)"
   echo
+  if [ -n "$MQ_DONE" ]; then
+    echo "  MQTT: in the panel, Settings > MQTT and voice: tick Home network, then On this computer (the Brain)."
+    echo "        The Broker address is localhost. Type the user name $MQ_USER and its password, tick Turn on MQTT, Save."
+    [ -n "$IP" ] && echo "        Home Assistant and ESP32 boards use $IP, port 1883. Reserve that address on your router."
+    echo
+  fi
   echo "  Restart the Pi once (sudo reboot) so the USB permission works for everything."
 else
   stop "The panel did not start. Its last messages:

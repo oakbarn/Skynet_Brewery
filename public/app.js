@@ -20072,7 +20072,8 @@ function renderMqttStatus() {
 }
 function renderMqtt() {
   const c = S.config.mqtt || {};
-  $('#mqEnabled').checked = !!c.enabled; $('#mqTls').checked = !!c.tls;
+  $('#mqEnabled').checked = !!c.enabled;
+  mqWhereSet(mqWhereOf(c), mqHomeAtOf(c));
   $('#mqHost').value = c.host || ''; $('#mqPort').value = c.port || ''; $('#mqUser').value = c.username || '';
   $('#mqPass').value = ''; $('#mqPass').placeholder = c.hasPassword ? 'saved (type to change)' : '';
   $('#mqBase').value = c.baseTopic || 'brewpanel';
@@ -20086,15 +20087,102 @@ function renderMqtt() {
   for (const s of S.scripts) sb.append(h('label', {}, h('input', { type: 'checkbox', value: s.name, ...((c.scripts || []).includes(s.name) ? { checked: true } : {}) }), s.name));
   renderMqttStatus();
 }
+// How is the MQTT Broker connected (OakBarn Brewery, 2026-12-08: "only offer what is possible so we do not confuse user. So a TickBox
+// of How is the MQTT Broker connected"; "the appropriate boxes and Check marks for Cloud or Home"; Rule 6.14): Home network = plain,
+// port 1883; Cloud = always encrypted (TLS), port 8883, its address a name the service gives. No separate Encrypted (TLS) switch.
+const MQ_LOCAL = /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|[^.]+$|.*\.local$)/i;
+function mqWhereOf(c) {
+  if (c.where === 'home' || c.where === 'cloud') return c.where;
+  if (!c.host) return '';
+  return c.tls && !MQ_LOCAL.test(c.host) ? 'cloud' : 'home';
+}
+// Home network then asks where (OakBarn Brewery, 2026-12-08: "under at Home more Tick Boxes for Brain On this computer then Local host
+// gets filled in, if On a Brain On a Pi"): On this computer (the Brain) = localhost filled in and locked; On a Pi or other computer =
+// type its address.
+const mqHomeAtOf = c => ['brain', 'ha', 'other'].includes(c.homeAt) ? c.homeAt : !c.host ? '' : /^(localhost|127\.)/i.test(c.host) ? 'brain' : 'ha';
+const MQ_HOME_AT = {
+  brain: { note: 'On this computer: Mosquitto must be installed on this computer, the Brain (the Skynet Setup does not install it). The Broker address is localhost. Plain connection, port 1883.' },
+  ha: { host: 'the Home Assistant address, such as 192.168.1.x', note: 'On Home Assistant: the Broker address is the Home Assistant address. Plain connection, port 1883.' },
+  other: { host: 'its address, such as 192.168.1.x', note: 'On another Pi or computer: the Broker address is that computer\'s address. Plain connection, port 1883.' },
+};
+// What a user needs to do in each case (OakBarn Brewery, 2026-12-08: "set up the Branching Questions based on where the Brain Resides and
+// what a User need to do in each case"). On this computer: the steps for the Brain's own computer (Windows, Raspberry Pi or Linux, Mac).
+const MQ_PI_STEPS = [
+  'Open a terminal on it and type: sudo apt update, then sudo apt install -y mosquitto mosquitto-clients',
+  'Make the broker user (any name, here brewer); it asks for the password twice: sudo mosquitto_passwd -c /etc/mosquitto/passwd brewer',
+  'Type: sudo nano /etc/mosquitto/conf.d/brewpanel.conf and put in these three lines: listener 1883, allow_anonymous false, password_file /etc/mosquitto/passwd (save with Ctrl+O, Enter, Ctrl+X)',
+  'Start it now and at every start: sudo systemctl enable mosquitto, then sudo systemctl restart mosquitto',
+];
+const MQ_STEPS = {
+  win32: ['This Brain is a Windows computer. Download the Windows installer (64-bit) from mosquitto.org/download and run it; leave Service ticked.',
+    'Open Notepad as administrator, open C:\\Program Files\\mosquitto\\mosquitto.conf and add these three lines at the end: listener 1883, allow_anonymous false, password_file C:\\Program Files\\mosquitto\\passwd',
+    'Open Command Prompt as administrator and make the broker user (any name, here brewer); it asks for the password twice: "C:\\Program Files\\mosquitto\\mosquitto_passwd" -c "C:\\Program Files\\mosquitto\\passwd" brewer',
+    'Restart it: in the Windows Services app, right-click Mosquitto Broker and pick Restart.',
+    'If Home Assistant or ESP32 boards connect to it too: allow port 1883 in Windows Firewall, and reserve this computer\'s address on your router.',
+    'Here: the Broker address is localhost. Type the user name and password you made, tick Turn on MQTT and Save.'],
+  linux: ['This Brain is a Raspberry Pi or Linux computer.', ...MQ_PI_STEPS,
+    'If Home Assistant or ESP32 boards connect to it too: reserve this computer\'s address on your router.',
+    'Here: the Broker address is localhost. Type the user name and password you made, tick Turn on MQTT and Save.'],
+  darwin: ['This Brain is a Mac. Install Homebrew (brew.sh), then in Terminal type: brew install mosquitto',
+    'Make the broker user (any name, here brewer): $(brew --prefix)/sbin/mosquitto_passwd -c $(brew --prefix)/etc/mosquitto/passwd brewer',
+    'Add these three lines to $(brew --prefix)/etc/mosquitto/mosquitto.conf: listener 1883, allow_anonymous false, password_file followed by the passwd path above',
+    'Start it now and at every start: brew services start mosquitto',
+    'Here: the Broker address is localhost. Type the user name and password you made, tick Turn on MQTT and Save.'],
+  ha: ['In Home Assistant: Settings > Add-ons > Add-on Store > Mosquitto broker > Install, then Start (leave Start on boot on).',
+    'In Home Assistant: Settings > People > Users > Add user (turn on Advanced mode in your profile if Users is not there), for example brewer with a password. This is the broker user.',
+    'In Home Assistant: Settings > Devices & services shows MQTT as Discovered: pick Configure, then Submit.',
+    'Reserve the Home Assistant address on your router so it never changes.',
+    'Here: type the Home Assistant address as the Broker address, the user name and password you made, tick Turn on MQTT and Save. Keep Announce to Home Assistant ticked for voice.'],
+  other: ['On that Raspberry Pi or computer (a Pi or Linux computer here; for Windows use the same steps as a Windows Brain):', ...MQ_PI_STEPS,
+    'Reserve that computer\'s address on your router so it never changes.',
+    'Here: type that computer\'s address as the Broker address, the user name and password you made, tick Turn on MQTT and Save.'],
+  cloud: ['Make an account with a cloud MQTT service (for example HiveMQ Cloud; many have a free plan) and make a broker in it.',
+    'In the service, make a user name and password for the broker, and copy its host name (it ends in the service\'s name, not a 192.168 number).',
+    'For voice, Home Assistant must use the same cloud broker: in Home Assistant, Settings > Devices & services > Add integration > MQTT, with that host name, port 8883 and TLS on.',
+    'Here: paste the host name as the Broker address, leave Port blank for 8883 unless the service gives another, type the user name and password, tick Turn on MQTT and Save. It is always encrypted (TLS).'],
+};
+const MQ_OS_WORD = { win32: 'Windows computer', linux: 'Raspberry Pi or Linux computer', darwin: 'Mac' };
+const mqStepsOf = (w, at) => w === 'cloud' ? MQ_STEPS.cloud : w !== 'home' ? null : at === 'brain' ? MQ_STEPS[S.brainOs] || MQ_STEPS.linux : MQ_STEPS[at] || null;
+const MQ_WHERE = {
+  home: { host: 'your Home Assistant address, such as 192.168.1.x', port: 1883, note: 'Home network: tick where the broker runs.' },
+  cloud: { host: 'the name the cloud service gave you', port: 8883, note: 'Cloud: the Broker address is the name the cloud MQTT service gave you (no 192.168 number). Always encrypted (TLS), port 8883 unless the service gives another. Use the user name and password from the service.' },
+};
+const mqWhereNow = () => $('#mqWhere input:checked')?.value || '';
+const mqHomeAtNow = () => mqWhereNow() === 'home' ? $('#mqHomeAt input:checked')?.value || '' : '';
+function mqWhereSet(w, at = '') {
+  for (const i of $$('#mqWhere input')) i.checked = i.value === w;
+  for (const i of $$('#mqHomeAt input')) i.checked = w === 'home' && i.value === at;
+  $('#mqHomeRow').classList.toggle('hidden', w !== 'home');
+  const d = w === 'home' ? (MQ_HOME_AT[at] && { ...MQ_WHERE.home, ...MQ_HOME_AT[at] }) : MQ_WHERE[w];
+  $('#mqFields').classList.toggle('hidden', !d);
+  $('#mqWhereNote').textContent = d ? d.note : w === 'home' ? MQ_WHERE.home.note : 'Tick how the MQTT Broker is connected first.';
+  const host = $('#mqHost'), brain = w === 'home' && at === 'brain';
+  if (brain) host.value = 'localhost';
+  else if (host.disabled) host.value = '';      // was localhost from the Brain tick
+  host.disabled = brain; host.title = brain ? '⛔ Filled in: the broker is on this computer' : '';
+  if (d) { host.placeholder = d.host || 'localhost'; $('#mqPort').placeholder = d.port; }
+  const steps = mqStepsOf(w, at), list = $('#mqSteps'); list.innerHTML = '';
+  $('#mqStepsBox').classList.toggle('hidden', !steps);
+  $('#mqStepsHead').textContent = at === 'brain' && w === 'home' ? `What to do on this ${MQ_OS_WORD[S.brainOs] || 'computer'}` : 'What to do';
+  for (const s of steps || []) list.append(h('li', {}, s));
+}
+for (const i of $$('#mqWhere input')) i.onchange = () => {
+  mqWhereSet(i.checked ? i.value : '', mqHomeAtNow());
+  const p = +$('#mqPort').value; if (p === 1883 || p === 8883) $('#mqPort').value = '';      // the other place's port does not fit
+};
+for (const i of $$('#mqHomeAt input')) i.onchange = () => mqWhereSet('home', i.checked ? i.value : '');
 $('#saveMqtt').onclick = guard(async () => {
   const items = {};
+  const where = mqWhereNow();
+  if ($('#mqEnabled').checked && !where) throw new Error('Tick how the MQTT Broker is connected: Home network or Cloud');
+  if ($('#mqEnabled').checked && where === 'home' && !mqHomeAtNow()) throw new Error('Tick where the broker is: On this computer, On Home Assistant, or On another Pi or computer');
   const body = {
-    enabled: $('#mqEnabled').checked, tls: $('#mqTls').checked, host: $('#mqHost').value.trim(), port: +$('#mqPort').value || 0,
+    enabled: $('#mqEnabled').checked, where, homeAt: mqHomeAtNow(), tls: where === 'cloud', host: $('#mqHost').value.trim(), port: +$('#mqPort').value || 0,
     username: $('#mqUser').value.trim(), baseTopic: $('#mqBase').value.trim(), homeAssistant: { enabled: $('#mqHa').checked },
     scripts: $$('#mqScripts input:checked').map(i => i.value), items,
   };
   if ($('#mqPass').value) body.password = $('#mqPass').value;
-  if (body.enabled && !body.host) throw new Error('Enter the broker address (localhost when Mosquitto runs on this Pi)');
+  if (body.enabled && !body.host) throw new Error(where === 'cloud' ? 'Enter the Broker address the cloud service gave you' : 'Enter the Broker address (your Home Assistant address)');
   await api('PUT', '/ui/mqtt', body);
   await load(); savedPop('MQTT and voice saved');
 });
@@ -21247,7 +21335,23 @@ function renderBrainMoveTab(box) {
     h('div', { class: 'row' }, file, p3), saveBar(bring, go), out2,
     h('h4', {}, '3. On the NEW Brain, after the move: USB ports'),
     h('p', { class: 'muted' }, 'Plug the boards into the new Brain. Each Interface\'s old port is changed in every Schema at once. A board the old Brain saw is found by its serial number and picked for you. Ethernet and WiFi boards need nothing.'),
-    portsBox));
+    portsBox,
+    h('h4', {}, '4. On the NEW Brain, after the move: MQTT'), brainMoveMqtt()));
+}
+// Move Brain step 4 (OakBarn Brewery, 2026-12-08: "if on a Pi install or transfer, step by step on setting MQTT"; Rule 6.14): the MQTT
+// settings came with the move. A broker on the old Brain itself (localhost) is not on this one: install it here (the steps for this
+// computer), or tick where it is now. A broker on Home Assistant, another computer or the cloud needs nothing.
+function brainMoveMqtt() {
+  const c = S.config.mqtt || {}, w = mqWhereOf(c), at = mqHomeAtOf(c);
+  const open = h('button', { onclick: () => { leaveMenuTab(); setView('settings'); setTimeout(() => $('#mqtt')?.scrollIntoView(), 300); } }, '📡 Open Settings > MQTT and voice');
+  if (!c.enabled || !w) return h('div', {}, h('p', { class: 'muted' }, 'MQTT is off. Nothing to do. To use it, set it in Settings > MQTT and voice.'), saveBar(open));
+  if (!(w === 'home' && at === 'brain')) return h('div', {}, h('p', { class: 'muted' }, `The broker is ${w === 'cloud' ? 'a cloud service' : at === 'ha' ? 'on Home Assistant' : 'on another computer'} (${c.host}): nothing to do. This Brain uses the same address, user name and password.`), saveBar(open));
+  return h('div', {},
+    h('p', { class: 'bad' }, `The broker was on the OLD Brain (localhost). It is not on this ${MQ_OS_WORD[S.brainOs] || 'computer'} yet: MQTT can't connect until it is.`),
+    h('p', {}, 'Either install the broker here, step by step:'),
+    h('ol', {}, ...(MQ_STEPS[S.brainOs] || MQ_STEPS.linux).map(s => h('li', {}, s))),
+    h('p', { class: 'muted' }, 'Or, if the broker is somewhere else now (Home Assistant, another computer, a cloud service), tick where it is in Settings > MQTT and voice. Home Assistant and ESP32 boards that used the old Brain\'s address must use this Brain\'s address now.'),
+    saveBar(open));
 }
 function showMoving(service) {
   if ($('.closedPage')) return;

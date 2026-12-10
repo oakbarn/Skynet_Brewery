@@ -1,4 +1,10 @@
 {
+ "Mosquitto runs on this computer, the Brain. The Broker address is localhost.": "Mosquitto tourne sur cet ordinateur, le Brain. Le Broker address est localhost.",
+ "Mosquitto runs as the Mosquitto broker add-on in Home Assistant. Type the Home Assistant address.": "Mosquitto tourne comme module Mosquitto broker dans Home Assistant. Tapez l'adresse de Home Assistant.",
+ "Mosquitto runs on another Raspberry Pi or computer on your network. Type its address.": "Mosquitto tourne sur un autre Raspberry Pi ou ordinateur de votre réseau. Tapez son adresse.",
+ "⛔ Filled in: the broker is on this computer": "⛔ Rempli : le broker est sur cet ordinateur",
+ "The broker is on your own network: usually Mosquitto in Home Assistant. Plain connection, port 1883.": "Le broker est sur votre propre réseau : en général Mosquitto dans Home Assistant. Connexion simple, port 1883.",
+ "The broker is a cloud MQTT service on the internet. Always encrypted (TLS), port 8883.": "Le broker est un service MQTT dans le cloud, sur Internet. Toujours chiffré (TLS), port 8883.",
  "The probe Skynet reads, or Analog Gauge (a dial you read yourself), or External Controlled (its own controller; Skynet cannot read it), or a Floating or Instant Read Thermometer (read by hand, not on the vessel). When the heat is under Skynet Control, only the probes Skynet reads.": "La sonde que Skynet lit, ou Analog Gauge (un cadran que vous lisez vous-même), ou External Controlled (son propre contrôleur ; Skynet ne peut pas la lire), ou un Floating ou Instant Read Thermometer (lu à la main, pas sur la cuve). Quand le chauffage est sous contrôle Skynet, seulement les sondes que Skynet lit.",
  "Tick it when the pot has a Temperature Probe or a gauge. Unticked: no temperature.": "Cochez-la quand la marmite a une sonde de température ou un cadran. Non cochée : pas de température.",
  "Filled in from your Plan (One Pot Brewer): change it on the Plan page.": "Rempli d’après votre plan (One Pot Brewer) : changez-le sur la page Plan.",

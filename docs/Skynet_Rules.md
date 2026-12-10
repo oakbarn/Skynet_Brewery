@@ -4104,6 +4104,20 @@ Widget with a value has an **API_Name** String, called **Voice Command**, on the
   and voice ticks per item any more; Settings > MQTT and voice lists the shared items with their .API. Silencing a shared alarm and
   stopping Processes are always allowed; starting a Process only when ticked there. A gGlobal is never shared (Rule 1.33). Both
   programs: the Panel (lib/mqtt.js, lib/itemapi.js); the BruControl Import has no MQTT.
+- **How is the MQTT Broker connected** (OakBarn Brewery, 2026-12-08: "only offer what is possible so we do not confuse user. So a
+  TickBox of How is the MQTT Broker connected"; "the appropriate boxes and Check marks for Cloud or Home"): Settings > MQTT and voice
+  asks it with two Tick Boxes, one at a time: **Home network** (plain connection, port 1883, address = Home Assistant's; localhost
+  only when the user installed Mosquitto on the Brain, the Setup does not) or **Cloud (over the internet)** (always encrypted TLS, port 8883, address = the name the service gave). The boxes
+  show only after a tick, with the hints for that choice. Home network then asks where (2026-12-08: "under at Home more Tick Boxes
+  for Brain On this computer then Local host gets filled in, if On a Brain On a Pi"): **On this computer (the Brain)** = Broker
+  address localhost, filled in and locked (config.mqtt.homeAt brain), **On Home Assistant** (ha) or **On another Pi or computer**
+  (other) = type it. Each choice, and Cloud, lists **What to do** step by step ("set up the Branching Questions based on where the
+  Brain Resides and what a User need to do in each case"); On this computer shows the steps for the Brain's own computer
+  (Windows, Raspberry Pi or Linux, Mac; /ui/state brainOs). Pi install and Move Brain ("if on a Pi install or transfer, step by
+  step on setting MQTT"): skynet-first-install-pi.sh step [6/7] asks Install the MQTT broker (Mosquitto) on THIS Pi? [y/N] (user
+  name, password twice, listener 1883 with password file, starts by itself) and its last step says what to type; ☰ Menu > Move
+  Brain step 4. MQTT says nothing to do, or (broker was on the old Brain) the install steps for this computer. There is no separate Encrypted (TLS) switch: the tick sets it
+  (config.mqtt.where). A save from before it reads as Home unless TLS was on with an internet address.
 - **Every Voice Command is Unique** (OakBarn Brewery, 2026-11-18: "That could be an issue with any voice command so in the next PR
   add Voice Command must be Unique"): an API_Name is Unique across **every Device and Widget**, a Hose Bib (Rule 18.49) too, in the
   Panel and on the Brain. What a Voice Command says is the API_Name, else the Label, else the Name; a Label that more than one shared
@@ -8389,6 +8403,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-08: Rule 6.14 How is the MQTT Broker connected (OakBarn Brewery: "only offer what is possible so we do not confuse user"; "the appropriate boxes and Check marks for Cloud or Home"): Settings > MQTT and voice has Home network / Cloud Tick Boxes in place of the Encrypted (TLS) switch; Home = plain, port 1883, then On this computer (the Brain, localhost filled in), On Home Assistant or On another Pi or computer, each with What to do steps (Brain steps by its computer: Windows, Pi or Linux, Mac); Pi first install step [6/7] installs Mosquitto on y; Move Brain step 4. MQTT; Cloud = TLS, port 8883; Broker address hints for each. Help 15 (and French). Checked against both programs: the BruControl Import has no MQTT.
 - 2026-12-10: Setup Interview markups (OakBarn Brewery): 4.17 What is Vessel n used for? starts on the use still needed (2 vessels: BK, HLT or BK and HLT -> Mash Tun, Mash Tun -> BK and HLT; Vessel 3 = the one of HLT, Mash Tun, BK left; Vessel 2 of 3 only when Vessel 1 is BK and HLT; not found, and Vessel 4 on: nothing ticked); 6.12 the focus on the highest blue ⚙ Set, all saved: Next ▶; the ⚙ Set pop-up of an Igniter (Igniter Type, Overlay Type, Overlay, then 💾 Save) and a Pump (Cover, Overlay, then 💾 Save); Open IP warning in his words; 7.1 a section with one item or none not shown, and the counts list gone; the Vessel Builder panel shows only what is still to pick (no ✓ lines, no panel when nothing is left) and sits under the Edit layout bar. Help 166, 248.
 - 2026-12-10: Help buttons that name a page alone (Setup Interview, Recipe Interview, Sky Search) open that page again; they opened a broken link to Help page "2".
 - 2026-12-09: Rule 18.28 No leaving with a mandatory field blank (OakBarn Brewery: "should never get off a screen with save or next if a field is mandatory. Only close"): Save, ➕ Add, Next ▶ and Skip wait in every dialog and Setup Interview page; only Close and ✕ (and Delete) leave; ◀ Back still goes back. Rule 2.75: a Hover Help page right before Vessel 1's Size page ("Have this page right before the real 4.6 so they can see the hover help and how to access"; "Enter any field and like clicking next, goes to the regular 4.6"); a vessel box saved on Choose takes the Hot Side Vessel Default Drain / Tangential Valve ("default saved on vessel 1. This is not defaulted"). Help 248 (and French). Checked against both programs: the BruControl Import keeps its own dialogs (Rule 18.28 already covers its Label).
