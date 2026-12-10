@@ -25,3 +25,10 @@ assert.deepEqual(graphicTopic({ kind: 'pipe', hose: true }), ['pipe-and-hose-flo
 assert.deepEqual(graphicTopic({ kind: 'pipe', hose: true, qd: true }), ['quick-disconnects-and-qd-hoses', 'the-quick-disconnect-hose'], 'Rule 5.28');
 assert.deepEqual(graphicTopic({ kind: 'ip', fitting: 'qd' }), ['quick-disconnects-and-qd-hoses', 'the-quick-disconnect-widget'], 'Rule 5.28');
 console.log('helpmap tests passed');
+
+// 2026-12-10: the Setup Interview ? Help opened "There is no Help page 2": a page name alone was read letter by letter ([page, section])
+{ const fs = await import('node:fs'); const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  const body = app.slice(app.indexOf('function openHelp('), app.indexOf('function openHelp(') + 400);
+  assert.match(body, /if \(typeof topic === 'string'\) topic = \[topic\];[\s\S]*helpWindow\(topic/, 'a page name becomes [page] before the Help window opens');
+  for (const m of app.matchAll(/openHelp\('([^']+)'\)/g)) assert.ok(fs.existsSync(new URL(`../help/${m[1]}.md`, import.meta.url)), `Help page ${m[1]} is there`); }
+console.log('helpmap: a page name alone opens its page ok');

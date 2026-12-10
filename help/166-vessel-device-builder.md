@@ -66,7 +66,7 @@ panel. With no Interface yet, the pop-up is not shown: add the parts later, once
 The vessel is on the left of the **🔨 Build Tab**, showing its Heating Element, Thermowell and HERMS coil, and the openings of its
 Drain, Tangential Inlet, Sparge Arm or Steam Slayer and HERMS coil. Every opening you didn't pick is hidden.
 
-The **Vessel Builder** panel is on the right. It has a line for each thing you still need to pick:
+The **Vessel Builder** panel is on the right. It has a line for each thing you still need to pick, under the Edit layout bar. A part already picked has no line, and with nothing left to pick there is no panel:
 
 - **Heating Element** or **Thermowell / Probe**: click the line (or the small hot spot on its faint picture) and pick an
   existing one from the list, or **➕ Add new …**, which opens the usual Add dialog. The one you pick is built into the vessel

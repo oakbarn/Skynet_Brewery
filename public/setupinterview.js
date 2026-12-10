@@ -176,6 +176,20 @@ export const isAioVessel = (a, v) => a?.[v + 'Heat'] === 'aio';
 export const VESSEL_USES = [['bk', 'Boil Kettle (BK)'], ['hlt', 'Hot Liquor Tank (HLT)'], ['bkhlt', 'BK and HLT'], ['mlt', 'Mash Tun (MLT)'], ['aio', 'All in One'], ['other', 'Other']];
 // the interview's Used for: All in One is ticked on How is it heated instead (2026-12-02)
 export const IV_USES = VESSEL_USES.filter(([k]) => k !== 'aio');
+// What is Vessel n used for? starts on the use the other vessels still need (OakBarn Brewery, 2026-12-10, his 4.17 picture):
+// 2 vessels: Vessel 1 BK, HLT or BK and HLT -> Vessel 2 Mash Tun; Vessel 1 Mash Tun -> BK and HLT.
+// 3 vessels: Vessel 3 = the one of HLT, Mash Tun, BK that Vessels 1 and 2 left (HLT + BK -> Mash Tun, Mash Tun + BK -> HLT,
+// HLT + Mash Tun -> BK); Vessel 2 = the one Vessel 1 and its BK and HLT leave (BK and HLT -> Mash Tun). A combination not found,
+// Vessel 2 of 3 otherwise, and Vessel 4 and on: nothing ticked. Vessel 1 keeps its saved default (null).
+export function useDefaultOf(a, n) {
+  if (n <= 1) return null;
+  const c = +a?.vesselCount || 0, us = Array.from({ length: n - 1 }, (_, i) => a?.[`v${i + 1}Use`] ?? '');
+  if (n > 3 || c < n || !us.every(u => ['hlt', 'mlt', 'bk', 'bkhlt'].includes(u)) || new Set(us).size !== us.length) return '';
+  const has = new Set(us.flatMap(u => u === 'bkhlt' ? ['bk', 'hlt'] : [u])), left = ['hlt', 'mlt', 'bk'].filter(k => !has.has(k));
+  if (c === 2) return us[0] === 'mlt' ? 'bkhlt' : 'mlt';      // 2 vessels: BK, HLT or BK and HLT -> Mash Tun; Mash Tun -> BK and HLT
+  if (n === 2) return left.length === 1 ? left[0] : '';      // Vessel 2 of 3 or more: only when Vessel 1 is BK and HLT
+  return left.length === 1 ? left[0] : '';      // Vessel 3: the one of HLT, Mash Tun, BK still missing
+}
 // a vessel's use in a few words: Other is its typed words
 export const useWords = (a, v) => { const u = a?.[v + 'Use']; return u === 'other' ? String(a?.[v + 'UseOther'] ?? '').trim() : { mlt: 'MLT', hlt: 'HLT', bk: 'BK', bkhlt: 'BK and HLT', aio: 'All in One' }[u]; };
 // the parts asked about, each with where it is on the vessel
@@ -1055,7 +1069,8 @@ export const valvesConnMissing = (a, v) => valveRowsOf(a, v).some(r => r.on && r
 // the rows set to None: the red warning (his words)
 // a Sparge Return or Steam Slayer is a High IP: None is fine there, no warning (OakBarn Brewery, 2026-12-04: "None is Ok on a High IP")
 export const valvesNone = (a, v) => valveRowsOf(a, v).filter(r => r.on && (rowValveOf(a, r) || 'none') === 'none' && !['Sparge', 'Steam'].includes(r.key));
-export const VALVE_NONE_WARN = words => `Open IP means an open ${words} letting the liquid fall to the brewery floor.`;
+// his words (OakBarn Brewery, 2026-12-10): "the Open IP must be fixed or Skynet will think the vessel is pouring out its contents on the brewery floor"
+export const VALVE_NONE_WARN = words => `Open IP on the ${words}: it must be fixed, or Skynet will think the vessel is pouring out its contents on the brewery floor.`;
 // the vessel's box page: the same red warning, only for an Outlet or a Tangential Inlet on the vessel with its valve None; a Sparge Return
 // can be open and a Steam Slayer gets its own fittings (OakBarn Brewery, 2026-12-03, his 4.19 picture: "the Outlet is on the vessel, it
 // needs something other than None, For the Outlet Valve, The same with a Tangential Inlet, warning if none. The steam slayer get a steam

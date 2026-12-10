@@ -620,7 +620,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
     assert.ok(m.valvesConnMissing({ ...va, v1OutletValve: 'bfly' }, 'v1'), 'Next waits for the Connection');
     assert.ok(!m.valvesConnMissing({ ...va, v1OutletValve: 'bfly', v1OutletValveConn: 'pipe', v1TangentialValve: 'none' }, 'v1'));
     assert.deepEqual(m.valvesNone({ ...va, v1OutletValve: 'none', v1TangentialValve: 'mball' }, 'v1').map(r => r.words), ['Drain']);
-    assert.equal(m.VALVE_NONE_WARN('Drain'), 'Open IP means an open Drain letting the liquid fall to the brewery floor.');
+    assert.equal(m.VALVE_NONE_WARN('Drain'), 'Open IP on the Drain: it must be fixed, or Skynet will think the vessel is pouring out its contents on the brewery floor.');
     let w = m.interviewPot({ ...va, v1OutletValve: 'bfly', v1OutletValveConn: 'qd', v1TangentialValve: 'none', v1TangentialValveConn: 'qd' }, 'v1');
     assert.equal(w.outletValve, 'bfly'); assert.ok(w.outletQd); assert.equal(w.tangentialValve, 'none'); assert.ok(!w.tangentialQd, 'None: no valve, no QD');
     assert.equal(m.interviewPot({ ...va, v1OutletValve: '', v1Box: { outletValve: 'motor' } }, 'v1').outletValve, 'motor', "'': as on the vessel's box");
@@ -1546,7 +1546,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
 // a page with nothing to fill in: Next ▶ has the focus (OakBarn Brewery, 2026-12-06, his 4.7 Vessel 1: as Built picture)
 { const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(src, /const fillableIn = box => \[\.\.\.box\.querySelectorAll\('input, select, textarea'\)\]\.filter\(x => !x\.disabled && x\.type !== 'hidden' && !x\.readOnly && x\.offsetParent !== null\);/);
-  assert.match(src, /const nb = d\.querySelector\('\.setupProceed button\.primary'\)[^\n]*\n[^\n]*\n\s*if \(nb && !nb\.disabled && !fillableIn\(body\)\.length && ae !== nb\) nb\.focus\(\); \};/); assert.match(src, /const drawPage = draw; draw = \(\.\.\.x\) => \{/);
+  assert.match(src, /const nb = d\.querySelector\('\.setupProceed button\.primary'\)[\s\S]{0,900}?\n\s*if \(nb && !nb\.disabled && !fillableIn\(body\)\.length && ae !== nb\) nb\.focus\(\); \};/); assert.match(src, /const drawPage = draw; draw = \(\.\.\.x\) => \{/);
   console.log('setup interview: Next has the focus on a page with nothing to fill in ok'); }
 // every Label in the Setup Interview is a must, the pump's too (OakBarn Brewery, 2026-12-06: "ALL Labels in the interview are mandatory")
 { const q = SETUP_QUESTIONS.find(x => x.kind === 'pumpbox') || { kind: 'pumpbox', pump: 1, id: 'p1Box' }, n = q.pump || 1;
@@ -1673,6 +1673,19 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.equal(SETUP_QUESTIONS.find(q => q.id === 'mfPick').svg({ mfPick: 'own' }), '');
   console.log('setup interview: Pre-Made Manifold picture ok'); }
 
+// 2026-12-10 markups: vessel use defaults (4.17), 6.12 focus, 7.1 one-item sections, Vessel Builder panel only what is to pick
+{ const { useDefaultOf } = await import('../public/setupinterview.js'); const f = (c, a) => useDefaultOf({ vesselCount: String(c), ...a }, Object.keys(a).length + 1);
+  assert.equal(f(3, { v1Use: 'hlt', v2Use: 'bk' }), 'mlt'); assert.equal(f(3, { v1Use: 'mlt', v2Use: 'bk' }), 'hlt'); assert.equal(f(3, { v1Use: 'hlt', v2Use: 'mlt' }), 'bk');
+  assert.equal(f(3, { v1Use: 'bk', v2Use: 'bk' }), '', 'combination not found: nothing ticked');
+  for (const u of ['bk', 'hlt', 'bkhlt']) assert.equal(f(2, { v1Use: u }), 'mlt', `2 vessels: ${u} -> Mash Tun`);
+  assert.equal(f(4, { v1Use: 'hlt', v2Use: 'mlt', v3Use: 'bk' }), '', 'Vessel 4 on: nothing ticked');
+  assert.equal(useDefaultOf({ vesselCount: '3' }, 1), null, 'Vessel 1 keeps its default');
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.ok(app.includes("devList.querySelector('button.primary:not(:disabled)') || (nb && !nb.disabled ? nb : null)"), '6.12: the highest blue Set, then Next');
+  assert.ok(app.includes("e.igniter ? ['igniter', 'igniterLook', 'igniterGlow'] : isPumpDev(e) ? ['cover', 'imageOverlay']"), 'Igniter and Pump focus order');
+  assert.ok(app.includes("v.order.length > 1 ? buildOrder('Top Vessel Section'")); assert.ok(!/Vessels, built one at a time/.test(app), 'no counts list');
+  assert.ok(app.includes('if (!todo.length && !waits.length) return;'), 'no Vessel Builder panel with nothing to pick'); }
+console.log('setup interview: 2026-12-10 markups ok');
 // the Plan pot pages after Brewer Type (OakBarn Brewery, 2026-12-08): One Pot Brewer with no Skynet Control fills the Brewery questions (⛔)
 // and leaves out the parts, box and size pages for one page (Size and Temperature); with Skynet Control the questions are asked as usual
 { const m = await import('../public/setupinterview.js'), c = { defaults: {}, brewerTypes: [] };
