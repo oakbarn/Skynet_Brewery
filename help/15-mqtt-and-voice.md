@@ -8,7 +8,7 @@
 2. In **Settings > MQTT and voice**, tick **Turn on MQTT**, then tick **How is the MQTT Broker connected**:
    - **Home network**: the broker is on your own network. Plain connection, port 1883. Then tick where it runs (the page lists **What to do** for each one, step by step):
      - **On this computer (the Brain)**: the **Broker address** is filled in as `localhost`. Mosquitto must be installed on the Brain yourself: the Skynet Setup does not install it. The steps shown are for the Brain's own computer (Windows, Raspberry Pi or Linux, or Mac).
-     - **On Home Assistant**: install the **Mosquitto broker** app in Home Assistant (Settings > Apps; older versions call them Add-ons), add a person for the broker in Settings > People with **Allow login** on (not an administrator), and type the Home Assistant address (such as `192.168.1.108`).
+     - **On Home Assistant**: open Home Assistant in a browser at `http://` and its address, such as `http://192.168.1.108` (versions before 2026.8 add `:8123` at the end). Install the **Mosquitto broker** app in Home Assistant (Settings > Apps; older versions call them Add-ons), add a person for the broker in Settings > People with **Allow login** on (not an administrator), and type the Home Assistant address (such as `192.168.1.108`).
      - **On another Pi or computer**: install Mosquitto there with a user and password, and type its address.
 
      Reserve the broker's address on your router so it never changes.
