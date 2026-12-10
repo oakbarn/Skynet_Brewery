@@ -176,6 +176,20 @@ export const isAioVessel = (a, v) => a?.[v + 'Heat'] === 'aio';
 export const VESSEL_USES = [['bk', 'Boil Kettle (BK)'], ['hlt', 'Hot Liquor Tank (HLT)'], ['bkhlt', 'BK and HLT'], ['mlt', 'Mash Tun (MLT)'], ['aio', 'All in One'], ['other', 'Other']];
 // the interview's Used for: All in One is ticked on How is it heated instead (2026-12-02)
 export const IV_USES = VESSEL_USES.filter(([k]) => k !== 'aio');
+// What is Vessel n used for? starts on the use the other vessels still need (OakBarn Brewery, 2026-12-10, his 4.17 picture):
+// 2 vessels: Vessel 1 BK, HLT or BK and HLT -> Vessel 2 Mash Tun; Vessel 1 Mash Tun -> BK and HLT.
+// 3 vessels: Vessel 3 = the one of HLT, Mash Tun, BK that Vessels 1 and 2 left (HLT + BK -> Mash Tun, Mash Tun + BK -> HLT,
+// HLT + Mash Tun -> BK); Vessel 2 = the one Vessel 1 and its BK and HLT leave (BK and HLT -> Mash Tun). A combination not found,
+// Vessel 2 of 3 otherwise, and Vessel 4 and on: nothing ticked. Vessel 1 keeps its saved default (null).
+export function useDefaultOf(a, n) {
+  if (n <= 1) return null;
+  const c = +a?.vesselCount || 0, us = Array.from({ length: n - 1 }, (_, i) => a?.[`v${i + 1}Use`] ?? '');
+  if (n > 3 || c < n || !us.every(u => ['hlt', 'mlt', 'bk', 'bkhlt'].includes(u)) || new Set(us).size !== us.length) return '';
+  const has = new Set(us.flatMap(u => u === 'bkhlt' ? ['bk', 'hlt'] : [u])), left = ['hlt', 'mlt', 'bk'].filter(k => !has.has(k));
+  if (c === 2) return us[0] === 'mlt' ? 'bkhlt' : 'mlt';      // 2 vessels: BK, HLT or BK and HLT -> Mash Tun; Mash Tun -> BK and HLT
+  if (n === 2) return left.length === 1 ? left[0] : '';      // Vessel 2 of 3 or more: only when Vessel 1 is BK and HLT
+  return left.length === 1 ? left[0] : '';      // Vessel 3: the one of HLT, Mash Tun, BK still missing
+}
 // a vessel's use in a few words: Other is its typed words
 export const useWords = (a, v) => { const u = a?.[v + 'Use']; return u === 'other' ? String(a?.[v + 'UseOther'] ?? '').trim() : { mlt: 'MLT', hlt: 'HLT', bk: 'BK', bkhlt: 'BK and HLT', aio: 'All in One' }[u]; };
 // the parts asked about, each with where it is on the vessel
@@ -375,13 +389,18 @@ function buildRows(v, who, of, when, partsStart, sizeStart, partsShow) {
     // the vessel's box, laid out as Build a Vessel on the Build Tab (OakBarn Brewery, 2026-11-30, his Setup Interview 3.5 picture: "IT should
     // go at 3.5 and then the old 3.5 becomes 3.6"; "The 3.1 to 3.4 stay and the new 3.5 is fed by 3.1 to 3.4"): every box starts from the
     // answers before it (how heated, used for, the parts); only what is changed here is kept (vesselBoxClean)
-    { id: v + 'Box', step: 'Brewery', kind: 'vesselbox', save: 'defaults', ifSet: true, when, ...show, ...notTpl, vessel: v, head: `Vessel # ${v === 'vessel' ? 1 : v.slice(1)}`,
+    { id: v + 'Box', step: 'Brewery', kind: 'vesselbox', save: 'defaults', ifSet: true, when, ...show, ...notTpl, ...(v === 'vessel' ? { show: a => !aioTemplateOf(a) && !onePotPlan(a) } : {}), vessel: v, head: `Vessel # ${v === 'vessel' ? 1 : v.slice(1)}`,
       ask: `${who[0].toUpperCase() + who.slice(1)}, as Skynet will build it:`, noWhy: true,
       why: 'The same boxes as Build a Vessel on the Build Tab, filled in from your answers so far. Change any that are not right.',
       start: ctx => vesselBoxClean(ctx.defaults?.[v + 'Box']) || '' },
+    // How Hover Help works, once, right before Vessel 1's Size page (OakBarn Brewery, 2026-12-09, his 4.6 markup: "Have this page right before
+    // the real 4.6 so they can see the hover help and how to access"): the Size boxes as a sample, the real Hover Help of Inside Diameter
+    // shown open beside them, and his words under them. Nothing to answer; Next ▶ goes on
+    ...(v === 'vessel' || v === 'v1' ? [{ id: v + 'HoverDemo', step: 'Brewery', kind: 'info', demo: 'hover', save: 'none', when, ...(v === 'vessel' ? { show: a => !aioTemplateOf(a) && !onePotPlan(a) } : {}),
+      head: 'Hover Help', ask: 'How to see Hover Help:', noWhy: true }] : []),
     // the size after the Tick Boxes, then straight to the pictures (OakBarn Brewery, 2026-11-28: "just go from Ticks to size"; the IPs
     // page deleted, the IPs explained picture shows them)
-    { id: v + 'Size', step: 'Brewery', kind: 'size', save: 'defaults', when, ...notTpl, heat: v + 'Heat', head: `Size of ${who}`,
+    { id: v + 'Size', step: 'Brewery', kind: 'size', save: 'defaults', when, ...(v === 'vessel' ? { show: a => !aioTemplateOf(a) && !onePotPlan(a) } : {}), heat: v + 'Heat', head: `Size of ${who}`,
       ask: `Measure the inside of ${who}:`,
       why: 'Type the inside Diameter and Height: Skynet works out the Volume and draws the vessel to size. The rest only if you know them. Skip draws it at a sample size.',
       start: (ctx, a) => sizeIn(sizeStart(ctx), a?.units === 'Metric' ? 'Metric' : 'US') },
@@ -389,7 +408,7 @@ function buildRows(v, who, of, when, partsStart, sizeStart, partsShow) {
     // replaced by the 3 pictures of the built, explained outlet side by side and final side by side. All 3 get to start over or Redo
     // in case a fitting or Device is missing")
     ...POT_LOOKS.map(([k, ask, why]) => ({ id: v + k, step: 'Brewery', kind: 'potlook', look: k, save: 'none', when, ...notTpl, head: `Vessel # ${v === 'vessel' ? 1 : v.slice(1)}`, vessel: v, parts: v + 'Parts', restart: v + 'Heat',
-      ask: ask.replace('{0}', who[0].toUpperCase() + who.slice(1)), why, ...(partsShow ? { redoTo: a => partsShow(a) ? v + 'Parts' : 'vesselAio' } : {}) }))];
+      ask: ask.replace('{0}', who[0].toUpperCase() + who.slice(1)), why, ...(partsShow ? { redoTo: a => onePotPlan(a) ? 'vesselOnePot' : partsShow(a) ? v + 'Parts' : 'vesselAio' } : {}) }))];
 }
 // one vessel on a stove, a hot plate, a Turkey Fryer or not heated (None): a few simple pots Skynet draws, no Templates (OakBarn Brewery,
 // 2026-11-28: "Right now keep the Plain Pot, the pot with an Outlet, Pot with outlet and Temp Probe and optional Gas or Electric Cook
@@ -553,7 +572,9 @@ export function interviewPot(a, v, box = true, taken = null) {
   // what was changed on the vessel's box (its Height, Diameter and Label are its Size and Label answers); the Manual Valve pages after
   // it still set the valves
   if (w.tempKind === 'electronic' && !w.probeType && a?.defProbeType) w.probeType = a.defProbeType;      // Default settings' Probe Type (2026-12-02)
-  const bx = box ? vesselBoxClean(a?.[v + 'Box']) : null; if (bx) Object.assign(w, bx);
+  // a box saved on Choose ('') picked nothing: the Hot Side Vessel Default (Vessel 1's, Rule 2.81) still fills it (OakBarn Brewery,
+  // 2026-12-09, his 4.12 Vessel # 2 picture: "default saved on vessel 1. This is not defaulted")
+  const bx = box ? vesselBoxClean(a?.[v + 'Box']) : null; if (bx) { for (const k of ['outletValve', 'tangentialValve']) if (bx[k] === '') delete bx[k]; Object.assign(w, bx); }
   // a part not ticked on its parts page: its drop down on the box is None and locked (OakBarn Brewery, 2026-12-07, his 4.4 / 4.5 picture,
   // typos fixed: "If the Checkboxes are unchecked, the choices are not available in a DDLB. All in all dialogs of the Interview")
   if (!simple) { w._noPart = {};
@@ -915,6 +936,42 @@ export const PLAN_KINDS = [['novice', 'I am a novice brewer and do not want or n
   ['biab', 'I am a BIAB Brewer and do not need any Automation.'], ['biablittle', 'I am a BIAB Brewer and want to add a little Automation.'],
   ['grain', 'I am an All Grain Brewer but do not need any Automation.'], ['grainplan', 'I am an All Grain Brewer and want a Plan to Automate.'],
   ['grainwired', 'I am an All Grain Brewer and my Brewery is wired for IoT.']];
+// the Plan pot pages, right after Brewer Type, before the Brewery questions (OakBarn Brewery, 2026-12-08, his Plan picture: One Pot Brewer,
+// Two Pot Brewer, Three Pot Brewer, Multi Pot Brewer; "Need to add All in One"; "And BIAB"; picked "Move Plan before Brewery"). One Tick Box.
+export const POT_KINDS = [['one', 'One Pot Brewer'], ['two', 'Two Pot Brewer'], ['three', 'Three Pot Brewer'], ['multi', 'Multi Pot Brewer'],
+  ['aio', 'All in One Brewer'], ['biab', 'BIAB Brewer']];
+// his "Plan :One Pot Brewer" page (2026-12-08): one Tick Box on each row, the first one ticked to start; the Internal Heating Element row
+// "Only displayed if Internal Heating element Clicked". [key, words, choices, shown when]
+export const ONE_POT_ROWS = [['outlet', 'Pot Outlet', [['none', 'No Outlet'], ['spigot', 'Spigot'], ['ball', 'Ball Valve']]],
+  ['heat', 'Pot Heated', [['none', 'Not Heated'], ['stove', 'Stove Top'], ['fryer', 'Turkey Fryer'], ['element', 'Internal Heating Element']]],
+  ['ctl', 'Internal Heating Element', [['external', 'External Controller'], ['skynet', 'Skynet', 'icons/Skynet_Control.png']], o => o.heat === 'element']];
+export const onePotClean = v => { if (!v || typeof v !== 'object') return null; const o = {};
+  for (const [k, , ch, when] of ONE_POT_ROWS) if ((!when || when(o)) && ch.some(([x]) => x === v[k])) o[k] = v[k];
+  return Object.keys(o).length ? o : null; };
+export const onePotStart = v => { const o = { ...(onePotClean(v) || {}) }; for (const [k, , ch] of ONE_POT_ROWS) if (!o[k]) o[k] = ch[0][0]; if (o.heat !== 'element') delete o.ctl; return o; };
+// how the pot is heated, as the Brewery's How is the vessel heated? answer
+export const ONE_POT_HEAT_OF = { none: 'noheat', stove: 'electricstove', fryer: 'turkeyfryer', element: 'element' };
+// a One Pot Brewer with no Skynet Control (OakBarn Brewery, 2026-12-08: "For the One Pot Brews (except for Skynet Control, will skip those
+// questions"; "a Modified Brewery Questions with some things filled in and Not changeable, But we would still like some answers about the
+// Pot size"): the Plan's answers fill the Brewery questions, shown with the ⛔; the parts and the vessel box are left out (a branch, Rule
+// 2.75), and one page asks the Size and the Temperature
+export const onePotPlan = a => a?.potKind === 'one' && !!onePotClean(a?.onePot) && !(a.onePot.heat === 'element' && a.onePot.ctl === 'skynet');
+// what the Plan fills in, by question (null: not filled)
+export const PLAN_FIXED = { vesselCount: a => onePotPlan(a) ? '1' : null, vesselHeat: a => onePotPlan(a) ? ONE_POT_HEAT_OF[a.onePot.heat] || 'noheat' : null };
+export const PLAN_FIXED_TIP = 'Filled in from your Plan (One Pot Brewer): change it on the Plan page.';
+// the One Pot answers into the Brewery answers (also with Skynet Control: there they are only where the questions start)
+export function onePotFill(a) {
+  const o = onePotClean(a?.onePot); if (a?.potKind !== 'one' || !o) return a;
+  a.vesselCount = '1'; a.vesselHeat = ONE_POT_HEAT_OF[o.heat] || 'noheat';
+  if (o.heat === 'element') a.vesselSkynet = o.ctl === 'skynet';
+  const p = { ...partsClean(a.vesselParts) }; if (o.outlet === 'none') delete p.skirt; else p.skirt = p.skirt || PART_SPOT.skirt;
+  if (o.heat === 'element') p.element = p.element || PART_SPOT.element; else delete p.element;
+  a.vesselParts = p;
+  // the Pot Outlet's valve: a Spigot or a Ball Valve is a Manual Ball Valve (no Spigot picture yet)
+  const bx = { ...(vesselBoxClean(a.vesselBox) || {}) }; if (o.outlet === 'none') delete bx.outletValve; else bx.outletValve = 'mball';
+  a.vesselBox = Object.keys(bx).length ? bx : '';
+  return a;
+}
 // the four with no Automation (his red arrows, 2026-11-29): they get Plan page 2, Not every Brewer wants or needs Automation
 export const PLAN_NO_AUTO = ['novice', 'aio', 'biab', 'grain'];
 // Plan page 2, his words (typos fixed: durning, prehaps, msy); { line, smiley, after } a line with the embarrassed smiley near its end
@@ -1012,7 +1069,8 @@ export const valvesConnMissing = (a, v) => valveRowsOf(a, v).some(r => r.on && r
 // the rows set to None: the red warning (his words)
 // a Sparge Return or Steam Slayer is a High IP: None is fine there, no warning (OakBarn Brewery, 2026-12-04: "None is Ok on a High IP")
 export const valvesNone = (a, v) => valveRowsOf(a, v).filter(r => r.on && (rowValveOf(a, r) || 'none') === 'none' && !['Sparge', 'Steam'].includes(r.key));
-export const VALVE_NONE_WARN = words => `Open IP means an open ${words} letting the liquid fall to the brewery floor.`;
+// his words (OakBarn Brewery, 2026-12-10): "the Open IP must be fixed or Skynet will think the vessel is pouring out its contents on the brewery floor"
+export const VALVE_NONE_WARN = words => `Open IP on the ${words}: it must be fixed, or Skynet will think the vessel is pouring out its contents on the brewery floor.`;
 // the vessel's box page: the same red warning, only for an Outlet or a Tangential Inlet on the vessel with its valve None; a Sparge Return
 // can be open and a Steam Slayer gets its own fittings (OakBarn Brewery, 2026-12-03, his 4.19 picture: "the Outlet is on the vessel, it
 // needs something other than None, For the Outlet Valve, The same with a Tangential Inlet, warning if none. The steam slayer get a steam
@@ -1471,6 +1529,15 @@ export const SETUP_QUESTIONS = [
     why: '',
     choices: ctx => BREWER_TICKS.filter(([k]) => ctx.brewerTypes.some(([t]) => t === k)),
     start: ctx => { const t = ctx.defaults?.brewerType; return ctx.brewerTypes.some(([k]) => k === t) ? t : ctx.brewerTypeDefault; } },
+  // the Plan, right after Brewer Type (OakBarn Brewery, 2026-12-08, his Plan picture and "Move Plan before Brewery"): what kind of pot brewer,
+  // then a page for that kind; One Pot first (his "Plan :One Pot Brewer" picture), the others to come
+  { id: 'potKind', step: 'Brewer Type', plan: true, kind: 'pick', tick: true, tickCol: true, save: 'defaults', ifSet: true,
+    head: 'Plan', ask: 'Only Click One Box', why: 'The one that fits you best. Your Plan is made from it.',
+    choices: POT_KINDS, start: ctx => POT_KINDS.some(([k]) => k === ctx.defaults?.potKind) ? ctx.defaults.potKind : '' },
+  { id: 'onePot', step: 'Brewer Type', plan: true, kind: 'potplan', save: 'defaults', when: { potKind: 'one' }, rows: ONE_POT_ROWS,
+    head: 'Plan: One Pot Brewer', ask: 'The one that fits you best. Your Plan is made from it.', noWhy: true,
+    why: 'One Tick Box on each row. Without Skynet Control these answers fill in the Brewery questions.',
+    start: ctx => onePotStart(ctx.defaults?.onePot) },
 
   // ---- 3 Brewery: the Brewery Equipment Interview (Panel Update 17, items 5, 8, 9: "Equipment in the Brewery you have or Building
   // and we will expand this to several questions"; "Can skip"; Pipe size and Hose size "Under the Equipment Branch")
@@ -1503,11 +1570,16 @@ export const SETUP_QUESTIONS = [
   { id: 'vesselAio', step: 'Brewery', kind: 'potpick', pics: AIO_PICS, save: 'defaults', ifSet: true, when: { vesselCount: '1', vesselHeat: AIO_HEATS }, head: a => oneHeat(a).head,
     ask: 'Choose the All in One that matches yours:', why: 'Click its picture, then Next ▶. Not here? Build it from parts asks where each part is.',
     choices: AIO_PICKS, start: ctx => AIO_PICKS.some(([k]) => k === ctx.defaults?.vesselAio) ? ctx.defaults.vesselAio : '' },
+  // a One Pot Brewer with no Skynet Control: the Size and the Temperature of the pot on one page, in place of its parts, box and size pages
+  // (OakBarn Brewery, 2026-12-08: "we would still like some answers about the Pot size"; Label, Size, Height and Diameter, Temperature;
+  // "ask the question in the same way in the One Pot, Two Pot Dialogs": the Temperature Probe Tick Box, then its Probe Type list)
+  { id: 'vesselOnePot', step: 'Brewery', kind: 'onepotsize', save: 'defaults', when: { vesselCount: '1' }, show: a => onePotPlan(a), head: 'One Pot Brewer: your Pot',
+    ask: 'The size of your pot and its Temperature:', noWhy: true, start: ctx => ctx.defaults?.vesselSize || '', why: 'Type the inside Height and Diameter: Skynet works out the Volume and draws the pot to size.' },
   // one vessel, built from the answers (its parts start with what its heat adds: an Internal Electric Element's element and probe)
   ...buildRows('vessel', 'your vessel', a => oneHeat(a).head, { vesselCount: '1', vesselHeat: Object.keys(ONE_VESSEL_HEATS) },
     (ctx, a) => ctx.defaults?.vesselParts ? partsClean(ctx.defaults.vesselParts)
       : Object.fromEntries((ONE_VESSEL_HEATS[a?.vesselHeat]?.adds || []).filter(k => PART_SPOT[k] && (k !== 'element' || a?.vesselHeat === 'element')).map(k => [k, PART_SPOT[k]])),
-    ctx => ctx.defaults?.vesselSize, a => AIO_HEATS.includes(a?.vesselHeat) ? a?.vesselAio === 'build' : true),
+    ctx => ctx.defaults?.vesselSize, a => onePotPlan(a) ? false : AIO_HEATS.includes(a?.vesselHeat) ? a?.vesselAio === 'build' : true),
   // 2 to 6 vessels: the same questions for Vessel 1, then Vessel 2, and on to the last one
   ...ALL_VESSEL_ROWS,
   // the Cold Side: for every Brewer Type, after the Hot Side
@@ -1841,6 +1913,8 @@ export function answerWords(q, v, ctx, a) {
     { const sf = sizeSafe(v, u); if (sf) w.push(`element covered (plus 1 in) at ${sf} ${V}`); }
     return w.join(', ');
   }
+  if (q.kind === 'potplan') { const o = onePotClean(v) || {}; return ONE_POT_ROWS.filter(([k]) => o[k]).map(([k, w, ch]) => `${w}: ${ch.find(([x]) => x === o[k])[1]}`).join(', '); }
+  if (q.kind === 'onepotsize') { const sz = answerWords({ kind: 'size' }, a?.vesselSize); const t = a?.vesselParts?.probe ? 'Temperature Probe' : 'no Temperature Probe'; return sz ? `${sz}, ${t}` : t; }
   if (q.kind === 'multi') return partsWords(v);
   if (q.kind === 'iface') return ifaceWords(v);
   if (q.kind === 'buildall') { const o = buildAllClean(v, ctx, a); return o.how === 'new' ? `A new Schema: ${o.name}` : 'Add to the Schema loaded now'; }
@@ -1976,6 +2050,10 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
       else if (q.id === 'fermentorCount') { if (fermentorCountOf(v)) brewDefaults.fermentorCount = String(fermentorCountOf(v)); }      // not typed: not set
       else if (q.id === 'pumpTotal') { if (pumpTotalOf(v) != null) brewDefaults.pumpTotal = String(pumpTotalOf(v)); }      // not typed: not set (0 pumps is an answer)
       else if (q.kind === 'vesselbox') { const o = vesselBoxClean(v); if (o) brewDefaults[q.id] = o; else delete brewDefaults[q.id]; }
+      else if (q.kind === 'potplan') { const o = onePotClean(v); if (o) brewDefaults[q.id] = o; else delete brewDefaults[q.id]; }
+      // the One Pot page: the pot's size, parts and box (their own pages are left out)
+      else if (q.kind === 'onepotsize') { const z = sizeClean(a.vesselSize, a.units); if (z) brewDefaults.vesselSize = z; else delete brewDefaults.vesselSize;
+        brewDefaults.vesselParts = partsClean(a.vesselParts); const o = vesselBoxClean(a.vesselBox); if (o) brewDefaults.vesselBox = o; else delete brewDefaults.vesselBox; }
       else if (q.ifSet) { if (v && (typeof q.choices !== 'function' || q.kind !== 'pick' || choicesOf(q, ctx, a).some(([k]) => k === v))) brewDefaults[q.id] = v; }      // not picked (or no longer one of its choices): not set
       else if (q.kind === 'iface') brewDefaults[q.id] = ifaceClean(v);
       else if (q.kind === 'devports') brewDefaults[q.id] = devPortsClean(v, a);

@@ -32,7 +32,7 @@ const el = { ...w, heat: 'element', heater: 'backRight', heaterHt: 6, heater2: '
 assert.equal(spot(el, 'element1').std, 'TC 2'); assert.ok(spot(el, 'element1').back); assert.ok(spot(el, 'element1').x > spot(el, 'element2').x);
 assert.ok(potProblems({ ...el, heater2: 'backRight' }).length);
 // Temperature: Analog Gauge or Electronic, Thermowell or Direct
-assert.deepEqual(POT_TEMP.map(([k]) => k), ['electronic', 'analog', 'external', 'none'], 'External: on its own controller, no Device (2026-12-06)');
+assert.deepEqual(POT_TEMP.map(([k]) => k), ['electronic', 'analog', 'external', 'floating', 'instant', 'none'], 'External: on its own controller, no Device (2026-12-06); Floating and Instant Read Thermometers (2026-12-08)');
 assert.equal(spot({ ...w, tempKind: 'analog' }, 'probe').part, 'gauge'); assert.equal(spot({ ...w, tempMount: 'direct' }, 'probe').mount, 'direct');
 assert.ok(!potHasTemp({ ...w, tempKind: 'none' })); assert.equal(spot({ ...w, tempKind: 'none' }, 'probe'), undefined);
 assert.ok(potProblems({ ...w, tempKind: 'analog', fctl: 'heatcool' }).length, 'a Fermentor Control needs an Electronic probe');
