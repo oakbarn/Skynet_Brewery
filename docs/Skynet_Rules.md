@@ -7124,7 +7124,10 @@ greyed out with its pump name. A **User pump** (its own picture) has **one path 
 **Tab** moves field to field and **Enter jumps to the next field** (from the last field to the Save button); Enter no longer
 saves from a field. **Exception, a new Device:** until it is added, Enter (or picking from one of its dropdowns) jumps to the next
 field of its sequence: 1 Label, 2 Interface, 3 Available Ports, 4 Tab, then Orientation (a Pump), then the **➕ Add Device**
-button, where Enter adds it. The Name, Cover, X, Y, Width and Height are skipped by Enter (Tab or a click reaches them). The box
+button, where Enter adds it. The Name, Cover, X, Y, Width and Height are skipped by Enter (Tab or a click reaches them). **The Device
+Type is never jumped to** (no focus from Enter or a pick, as in Rule 18.38; Tab or a click reaches it). A box with its own order after
+the Port (an Igniter: Igniter Type, Overlay Type, Overlay, then Save) goes from the Port to its first field (OakBarn Brewery, 2026-12-10,
+his Vessel 3: Igniter picture: "focus not set as requested"). The box
 opens with the focus on the first empty field of the sequence. Arrow keys change a dropdown without jumping on. Outside these
 dialogs too, Enter in a dropdown goes to the next field (Rule 2.79). (Help 82) The Pump
 Add box has its own order of focus (Rule 18.38).

@@ -8895,10 +8895,10 @@ async function newDeviceDialog(e, hint, what) {
     }
     if (k === 'igniter') setTimeout(() => oks[0]?.focus(), 0);
   };
-  if (e.igniter) { dlgEl.addEventListener('change', igBox, true); setTimeout(() => { igBox(); body.querySelector('[data-k="igniter"]')?.focus(); }, 60); }
+  if (e.igniter) { dlgEl.addEventListener('change', igBox, true); setTimeout(igBox, 60); }      // its focus: the Label or Port while blank, then Igniter Type (below)
   // a Setup Interview ⚙ Set pop-up already wired (Label, Interface and Port filled): the focus on the fields still to look at, in order, then
   // 💾 Save (OakBarn Brewery, 2026-12-10, his 6.12 pictures: an Igniter 1 Igniter Type, 2 Overlay Type, 3 Overlay; a Pump 1 Cover, 2 Overlay, 3 Save)
-  const ivOrder = ivDevice ? (e.igniter ? ['igniter', 'igniterLook', 'igniterGlow'] : isPumpDev(e) ? ['cover', 'imageOverlay'] : null) : null;
+  const ivOrder = e.igniter ? ['igniter', 'igniterLook', 'igniterGlow'] : ivDevice && isPumpDev(e) ? ['cover', 'imageOverlay'] : null;      // an Igniter's box anywhere
   const ivFld = k => { const n = body.querySelector(`[data-k="${k}"]`); return n && !n.disabled && n.offsetParent !== null ? n : null; };
   const ivOrderKey = ev => {
     if (!ivOrder || (ev.type === 'keydown' && ev.key !== 'Enter') || !body.contains(ev.target)) return;
@@ -8980,10 +8980,14 @@ async function newDeviceDialog(e, hint, what) {
       };
       // Fritz's Blichmann Pump Sequence (2026-11-04, Rule 18.20): Enter goes 1 Label, 2 Interface, 3 Available Ports, 4 Tab,
       // then Orientation (a Pump) and last the ➕ Add Device button; picking from a dropdown of the sequence goes on to the next one.
+      // The Device Type is never jumped to (Rules 18.20 and 18.38: it gets no focus; the Tab key or a click still reach it). A Setup
+      // Interview box with its own order (an Igniter: Igniter Type, Overlay Type, Overlay; OakBarn Brewery, 2026-12-10: "focus not set as
+      // requested") goes on from the Port to its first field, then 💾 Save
       const seq = () => [body.querySelector('[data-k="label"]'), body.querySelector('[data-k="device"]'), body.querySelector(`[data-k="${port[0]}"]`),
-        body.querySelector('select[data-k="typeCode"]'), body.querySelector('[data-k="workspace"]'), body.querySelector('select.orientSel')]
+        body.querySelector('[data-k="workspace"]'), body.querySelector('select.orientSel')]
         .filter(x => x && !x.disabled && x.offsetParent !== null);
-      const seqNext = t => { const l = seq(), i = l.indexOf(t); (i >= 0 && l[i + 1] || oks.filter(b => b.offsetParent !== null).pop())?.focus(); };
+      const seqNext = t => { const l = seq(), i = l.indexOf(t), own = ivOrder && t?.dataset?.k === port[0] && ivOrder.map(ivFld).find(Boolean);
+        (own || i >= 0 && l[i + 1] || oks.filter(b => b.offsetParent !== null).pop())?.focus(); };
       // Blichmann RipTide Dialog 1 (OakBarn Brewery, 2026-11-15, Rule 18.38): until the Interface and Port are Confirmed, the Enter key
       // stops only on the Label and the Port ("All"). ⬆, ⬢, Label Visible, Interface and Tab are reached by the Tab key or the mouse
       // only ("TMF"), at any time, and are never jumped to. Device Type gets no focus ("NF"). The ? Help, ✖ Cancel and ➕ Add Device
@@ -9001,7 +9005,10 @@ async function newDeviceDialog(e, hint, what) {
       dlgEnterSeq = t => {
         if (pumpFocus && !confirmed && body.contains(t)) return pumpEnter(t);
         if (dd && t?.dataset?.k === port[0]) { const w = { ...work }; try { readFields(w, body); } catch { } if (wireKey(w) && confirmed !== wireKey(w)) { askReview(w); return true; } }
-        if (seq().includes(t)) { seqNext(t); return true; } return false;
+        if (seq().includes(t)) { seqNext(t); return true; }
+        const oi = ivOrder ? ivOrder.indexOf(t?.dataset?.k) : -1;      // its own order (an Igniter), then 💾 Save: never the Device Type
+        if (oi >= 0 && body.contains(t)) { (ivOrder.slice(oi + 1).map(ivFld).find(Boolean) || oks[0])?.focus(); return true; }
+        return false;
       };
       // Fritz, 2026-11-05: a blank Label gets the focus; a Label Skynet filled in is skipped (taken as accepted, still editable) and
       // the focus goes to the Interface, which has its default to accept or change

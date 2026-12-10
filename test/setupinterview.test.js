@@ -1682,7 +1682,13 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.equal(useDefaultOf({ vesselCount: '3' }, 1), null, 'Vessel 1 keeps its default');
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.ok(app.includes("devList.querySelector('button.primary:not(:disabled)') || (nb && !nb.disabled ? nb : null)"), '6.12: the highest blue Set, then Next');
-  assert.ok(app.includes("e.igniter ? ['igniter', 'igniterLook', 'igniterGlow'] : isPumpDev(e) ? ['cover', 'imageOverlay']"), 'Igniter and Pump focus order');
+  assert.ok(app.includes("e.igniter ? ['igniter', 'igniterLook', 'igniterGlow'] : ivDevice && isPumpDev(e) ? ['cover', 'imageOverlay']"), 'Igniter and Pump focus order');
+  // 2026-12-10 "focus not set as requested": picking the Port goes to Igniter Type, never to the Device Type (Rules 18.20, 18.38)
+  { const sq = app.slice(app.indexOf('const seq = () =>'), app.indexOf('const seqNext = t =>'));
+    assert.ok(sq && !sq.includes('typeCode'), 'the Device Type is not in the Enter / pick order');
+    assert.ok(app.includes("own = ivOrder && t?.dataset?.k === port[0] && ivOrder.map(ivFld).find(Boolean)"), 'the Port goes on to the Igniter Type');
+    assert.ok(app.includes("(ivOrder.slice(oi + 1).map(ivFld).find(Boolean) || oks[0])?.focus(); return true;"), 'Enter on Overlay goes to Save');
+    assert.ok(!app.includes("igBox(); body.querySelector('[data-k=\"igniter\"]')?.focus();"), 'a blank Label keeps the focus'); }
   assert.ok(app.includes("v.order.length > 1 ? buildOrder('Top Vessel Section'")); assert.ok(!/Vessels, built one at a time/.test(app), 'no counts list');
   assert.ok(app.includes('if (!todo.length && !waits.length) return;'), 'no Vessel Builder panel with nothing to pick'); }
 console.log('setup interview: 2026-12-10 markups ok');
