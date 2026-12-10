@@ -8499,7 +8499,9 @@ function premadeBuild(vessels, pumps, plan, ws) {
   // Manifold should be more like this and NOT connected to any vessels as we need to add valves")
   const yUp = yR - 55;
   const xs = lines.flatMap(l => [l.out.c[0], l.ret.c[0]]), outs0 = lines.map(l => l.out.c[0]).sort((p, q) => p - q), m0 = Math.floor((outs0.length - 1) / 2);
-  const dropAt = outs0.length > 1 ? Math.round((outs0[m0] + outs0[m0 + 1]) / 2) : Math.round(outs0[0] + 190), riserX = Math.round(Math.max(Math.max(...xs) + 120, dropAt + 170));
+  // the drop: between the middle vessels (3 or more), past the last Outlet line on an Elbow for 1 or 2 vessels (OakBarn Brewery,
+  // 2026-12-09, his "1 pump 2 vessels" Build Tab: the Outlet row ends on an Elbow down to the pump, right of the second vessel's line)
+  const dropAt = outs0.length > 2 ? Math.round((outs0[m0] + outs0[m0 + 1]) / 2) : Math.round(outs0[outs0.length - 1] + (outs0.length > 1 ? 160 : 190)), riserX = Math.round(Math.max(Math.max(...xs) + 120, dropAt + 170));
   // the Return row: each vessel's line down onto it, the first one on an Elbow, the others on Tees, then on to the riser
   const rets = [...lines].sort((p, q) => p.ret.c[0] - q.ret.c[0]);
   let prev = null;
@@ -8507,8 +8509,8 @@ function premadeBuild(vessels, pumps, plan, ws) {
     const [up, ...side] = i ? fit('tee', [x, yR], [U, L, R]) : fit('elbow', [x, yR], [U, R]);
     run(open([x, yUp]), up); if (prev) pipe(prev, side[0]); prev = side[side.length - 1]; });
   const [rL, rD] = fit('elbow', [riserX, yR], [L, D]); pipe(prev, rL);
-  // the Outlet row the same way, the ends on Elbows; its drop to the pump on a Tee between the middle vessels (his 2 and 3 vessel pictures),
-  // or on an Elbow past the one vessel's line (his One Vessel picture); down to the open end over the pump
+  // the Outlet row the same way, the ends on Elbows; its drop to the pump on a Tee between the middle vessels (his 3 vessel pictures),
+  // or on an Elbow past the last vessel's line (his One Vessel and 2 vessel pictures); down to the open end over the pump
   const outs = [...lines].sort((p, q) => p.out.c[0] - q.out.c[0]), n = outs.length, mid = Math.floor((n - 1) / 2);
   const dropX = dropAt;
   const stops = [...outs.map(l => ({ x: l.out.c[0], l })), { x: dropX, drop: true }].sort((p, q) => p.x - q.x);
