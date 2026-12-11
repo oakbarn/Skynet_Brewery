@@ -122,3 +122,11 @@ everything since the last Save layout.
 
 **Delete key:** click an item in Edit layout and press **Delete** (or **Backspace**; on a Mac, the **delete** key) to delete it, the
 same as Delete in its Properties. Ctrl+Z (Cmd+Z on a Mac) brings it back. It does nothing while you are typing in a box or a dialog is open, and a locked item stays where it is.
+
+## The Sparge Return and the Steam Slayer move with their vessel
+
+The pieces Skynet builds for a vessel's **Sparge Return** or **Steam Slayer** (the Elbow, the valve, the Instrument Tee and its probe, the
+Steam Slayer, and the pipes between them) are one bundle. While the bundle is joined to the vessel's IP, drag the vessel, or any piece
+of the bundle, and the vessel and the whole bundle move together, with no pop-up for it. To move the bundle alone, unlock that join
+(**🔓 Unlock its IPs** on the vessel): then dragging any piece moves the whole bundle as one unit, and the vessel stays where it is. Join it to
+the vessel's IP again and it moves with the vessel again.
