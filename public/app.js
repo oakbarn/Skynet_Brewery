@@ -62,6 +62,7 @@ import { copyTabProfile } from './tabprofile.js';      // a Tab Profile is copie
 import { tabPieces, copyTab, nextFree, processesUsing, processCopyName } from './copytab.js';
 import { skyConfirm } from './skyconfirm.js';      // the one shared Skynet confirm box (Rule 2.64)
 import { ifaceUse, useNames, inUse, moveIface, pinsShown, removeTip, devicesOffBoard } from './ifaceremove.js';      // Removing an Interface safely (Panel Updates entry 29, Rule 2.63)      // Copy a whole Tab on New tab (Rule 4.8)
+import { wiringRows, wiringKind, portChoices, owChoiceText, owChoiceOf, wiredAs, rowProblem, applyWiring } from './wiring.js';      // the Wiring Table (Rule 6.43)
 import { pipeCrossings, crossBox, CROSS_EDGE } from './pipecross.js';      // a pipe crossing with no joint never looks joined (Rule 5.44)
 import { openColorPicker, hexToRgb, rgbText, rgbNums, parseRgb } from './colorpick.js';      // the Color Picker (Pickr, Rule 2.48)
 import { CV_FORMATS, cvDataType, isCodeValue, codeWithValue } from './codevalue.js';
@@ -18448,6 +18449,112 @@ async function addInterfaceDialog(start = {}, { title, edit = false, keep = fals
   }
 }
 $('#addIfaceBtn').onclick = guard(() => addInterfaceDialog());
+// ---- The Wiring Table (OakBarn Brewery, 2026-12-11: "I want a Dialog Built where I can add Interfaces and set ports on all devices in
+// 3 Vessel Sample to match my existing wiring"; Rule 6.43, Help 253; public/wiring.js). One table of every wired Device in the Schema:
+// its Interface and Port are picked from the free ones, ➕ Add Interface opens the same Add Interface pop-up as everywhere else, and a
+// Device whose Name was its Suggested Name follows the new one (shown in the row, with a Tick Box to keep the old Name). Problems show in
+// the row: a red one stops Save, a warning is said once in the row (no pop-ups). Save · Undo · Close · ✕ (Rule 2.54).
+$('#wiringBtn').onclick = guard(() => wiringDialog());
+const WIRING_TIPS = {
+  tab: 'The Tab the Device is on.',
+  label: 'The Label shown on the Tab.',
+  type: 'The Device Type.',
+  iface: 'The board this Device is wired to. ➕ Add new Interface… adds a board.',
+  port: 'The pin on the board it is wired to, from the free ones. A DS18B20 probe has its 1-Wire Index instead.',
+  name: 'The Device name. A Device that has its Suggested Name follows its new Port. Untick to keep the old name.',
+  fixed: 'Set in its own Properties.',
+};
+async function wiringDialog() {
+  if (!can('admin')) { toast('Only an admin can change the wiring', true); return; }
+  if (editing) { toast(MENU_BUILD_MSG); return; }
+  const picks = new Map();      // name -> { iface, port, rename } for the rows changed since the last Save
+  const dlg = h('dialog', { class: 'wiringDlg', 'data-nomenu': '' });
+  document.body.append(dlg);
+  dlg.addEventListener('close', () => dlg.remove());
+  const original = name => S.config.elements.find(e => e.name === name);
+  const savedPick = e => ({ iface: e.device || '', port: isOneWire(e) ? owChoiceOf(e) : String(e.channel ?? '') });
+  const moved = e => { const p = picks.get(e.name), s = savedPick(e); return !!p && (p.iface !== s.iface || p.port !== s.port); };
+  const dirty = () => [...picks.keys()].some(n => { const e = original(n); return e && moved(e); });
+  const pickOf = e => picks.get(e.name) || savedPick(e);
+  const nowOf = e => picks.has(e.name) ? wiredAs(e, picks.get(e.name).iface, picks.get(e.name).port) : e;
+  const working = () => S.config.elements.map(nowOf);
+  const rawSug = e => { try { return suggestName({ iface: ifaceIdOf(e.device), port: portForName(e), code: e.typeCode ?? defaultCode(e), type: e.type, label: e.label, tab: tabIdOf(nameTab(e)) }); } catch { return ''; } };
+  const follows = e => { try { return deviceSuggestion(e) === e.name; } catch { return false; } };      // its Name is its Suggested Name
+  const renameOf = e => picks.get(e.name)?.rename ?? follows(e);
+  const ifText = n => { const id = ifaceIdOf(n); return id ? `${id}: ${n}` : n; };
+  const body = h('tbody');
+  const set = (e, change) => { const p = { ...pickOf(e), rename: renameOf(e), ...change }; picks.set(e.name, p); draw(); };
+  function draw() {
+    const els = working(), devs = S.config.devices || [], rows = wiringRows(S.config);
+    const preview = applyWiring(S.config, new Map(rows.map(e => [e.name, { ...pickOf(e), rename: renameOf(e) }])), rawSug, e => tabIdOf(nameTab(e)));
+    const newName = new Map(rows.map(e => [e.name, preview.elements[S.config.elements.indexOf(e)]?.name || e.name]));
+    body.replaceChildren();
+    for (const e of rows) {
+      const kind = wiringKind(e), now = nowOf(e), p = pickOf(e), changed = moved(e);
+      const tab = (S.config.workspaces || []).find(w => w.name === e.workspace), fixedTip = { title: WIRING_TIPS.fixed };
+      let ifCell, portCell;
+      if (kind === 'fixed') {
+        ifCell = h('span', { class: 'greyed', ...fixedTip }, e.device ? ifText(e.device) : '(none)', ' ⛔');
+        portCell = h('span', { class: 'greyed', ...fixedTip }, pinsShown(e).join(', ') || '(none)', ' ⛔');
+      } else {
+        const ifSel = h('select', { 'aria-label': `Interface of ${e.label || e.name}` }, ...(p.iface ? [] : [h('option', { value: '' }, '(pick)')]),
+          ...(p.iface && !devs.some(d => d.name === p.iface) ? [h('option', { value: p.iface, class: 'devNoIface' }, `⚠ No Interface (${p.iface})`)] : []),
+          ...devs.map(d => h('option', { value: d.name }, ifText(d.name))), h('option', { value: ADD_IFACE }, '➕ Add new Interface…'));
+        addNewFirst(ifSel); ifSel.value = p.iface;
+        ifSel.onchange = guard(async () => {
+          let to = ifSel.value;
+          if (to === ADD_IFACE) { to = await addInterfaceDialog({}); if (!to) { ifSel.value = p.iface; return; } await load(); }
+          // a new Interface: the same Port when it is free there, else the first free one that fits
+          const free = portChoices(e, to, els, S.config.devices || []);
+          set(e, { iface: to, port: free.includes(p.port) ? p.port : free[0] ?? '' });
+        });
+        const free = portChoices(e, p.iface, els, devs), b = boardOfDevice({ device: p.iface }, devs), id = ifaceIdOf(p.iface);
+        const portSel = h('select', { class: 'pinSel', 'aria-label': `Port of ${e.label || e.name}` }, h('option', { value: '' }, !p.iface ? '(Interface first)' : free.length ? '(pick)' : '(no free Port)'),
+          ...free.map(x => kind === 'onewire' ? h('option', { value: x }, owChoiceText(x, id)) : pinOption(x, b, now, p.iface)),
+          ...(p.port && !free.includes(p.port) ? [h('option', { value: p.port }, kind === 'onewire' ? owChoiceText(p.port, id) : pinLabel(p.port, b, now))] : []));
+        portSel.value = p.port;
+        portSel.onchange = () => set(e, { port: portSel.value });
+        ifCell = ifSel;
+        portCell = h('span', {}, portSel, hasDualThrow(e) ? h('span', { class: 'muted', ...fixedTip }, ` + ${e.dualThrowChannel}`) : '');
+      }
+      const nn = newName.get(e.name), willRename = nn !== e.name;
+      const sug = kind === 'fixed' || !portKeys(now).length ? '' : rawSug(now), showTick = changed && !!sug && sug !== e.name;
+      const tick = showTick ? h('label', { class: 'wiringTick', title: WIRING_TIPS.name }, h('input', { type: 'checkbox', class: 'tick', ...(renameOf(e) ? { checked: true } : {}), onchange: ev => set(e, { rename: ev.target.checked }) }), ' New Name') : '';
+      const nameCell = h('td', { class: 'wiringName' }, h('div', {}, e.name), willRename ? h('div', { class: 'wiringNew' }, '→ ', nn) : '', tick);
+      const prob = kind === 'fixed' ? null : rowProblem(now, els, devs), warn = prob?.error || (changed ? prob?.warn : '');
+      body.append(h('tr', { class: changed ? 'wiringChanged' : '' }, h('td', {}, tab?.id ? `${tab.id}: ${tab.name}` : e.workspace || ''), h('td', {}, e.label || ''), h('td', {}, shownType(e)),
+        h('td', {}, ifCell), h('td', {}, portCell), nameCell));
+      if (warn) body.append(h('tr', { class: 'wiringWarn' }, h('td', { colspan: 6, class: prob?.error ? 'bad' : 'warnTxt' }, (prob?.error ? '⛔ ' : '⚠ ') + warn)));
+    }
+    if (!rows.length) body.append(h('tr', {}, h('td', { colspan: 6, class: 'muted' }, 'No Device on an Interface yet.')));
+    undo.disabled = save.disabled = !dirty();
+  }
+  const save = h('button', { type: 'button', class: 'primary', title: 'Save the Interfaces, Ports and Names shown.' }, '💾 Save');
+  const undo = h('button', { type: 'button', title: 'Go back to the last Save.' }, 'Undo');
+  const close = h('button', { type: 'button', title: 'Close. Asks first when something is not saved.' }, 'Close');
+  const x = h('button', { type: 'button', class: 'boxX', title: 'Close. Asks first when something is not saved.', 'aria-label': 'Close' }, '✕');
+  const shut = async () => { if (dirty() && !await skyConfirm('Close the Wiring Table without saving your changes?', { ok: 'Close', danger: false })) return; dlg.close(); };
+  close.onclick = shut; x.onclick = shut;
+  dlg.oncancel = ev => { ev.preventDefault(); shut(); };
+  undo.onclick = async () => { if (dirty() && !await skyConfirm('Undo every change since the last Save?', { ok: 'Undo', danger: false })) return; picks.clear(); draw(); };
+  save.onclick = guard(async () => {
+    const els = working(), rows = wiringRows(S.config);
+    const bad = rows.map(e => [e, wiringKind(e) === 'fixed' ? null : rowProblem(nowOf(e), els, S.config.devices || [])]).find(([, p]) => p?.error);
+    if (bad) throw new Error(`${bad[0].label || bad[0].name}: ${bad[1].error}`);
+    const r0 = applyWiring(S.config, new Map(rows.filter(e => picks.has(e.name)).map(e => [e.name, { ...pickOf(e), rename: renameOf(e) }])), rawSug, e => tabIdOf(nameTab(e)));
+    if (!r0.changed.length && !r0.renames.size) { picks.clear(); draw(); return; }
+    const r = await api('PUT', '/ui/layout', { elements: r0.elements, graphics: r0.graphics });
+    picks.clear(); await load(); draw();
+    savedPop(`${r0.changed.length} Device${r0.changed.length === 1 ? '' : 's'} rewired` + (r0.renames.size ? `, ${r0.renames.size} renamed.` : '.') + renameNote(r));
+  });
+  const addIf = h('button', { type: 'button', title: 'Add a board. It is then in every Interface list here.', onclick: guard(async () => { if (await addInterfaceDialog({})) { await load(); draw(); } }) }, '➕ Add Interface…');
+  const th = (t, k) => h('th', { 'data-help': WIRING_TIPS[k] }, t);
+  dlg.append(h('div', { class: 'bar dlgBar' }, h('h3', {}, '🧵 Wiring Table'), h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' }, save, undo, close, x)),
+    h('div', { class: 'bar' }, addIf),
+    h('table', { class: 'grid wiringTable', 'data-hover-titles': '' }, h('thead', {}, h('tr', {}, th('Tab', 'tab'), th('Label', 'label'), th('Device Type', 'type'), th('Interface', 'iface'), th('Port', 'port'), th('Name', 'name'))), body));
+  draw();
+  dlg.showModal();
+}
 
 // ---------------------------------------------------------------- import
 // BeerSmith recipe: a .bsmx (BeerSmith 3 or 4) or BeerXML .xml file becomes the Skynet Recipe (☰ Menu > Recipe). An .xml file also
@@ -21370,7 +21477,7 @@ const PAGE_PARTS = {
   scripts: [['Find in all Processes', '#findAllBtn'], ['Recycle Bin (deleted Processes)', '#binBtn'], ['Color key', '#colorKey']],
   globals: [['gGlobal', '#sec-gglobal']],
   log: [['Download CSV', '#sec-csv'], ['Show readings', '#sec-readings']],
-  devices: [['Interfaces (boards)', '#sec-interfaces'], ['Add Interface', '#sec-addInterface'], ['1-Wire circuits', '#sec-owCircuits'], ['1-Wire Indexes', '#sec-probeIndex'], ['OneWire probes seen', '#sec-probesSeen']],
+  devices: [['Interfaces (boards)', '#sec-interfaces'], ['Add Interface', '#sec-addInterface'], ['Wiring Table', '#wiringBtn'], ['1-Wire circuits', '#sec-owCircuits'], ['1-Wire Indexes', '#sec-probeIndex'], ['OneWire probes seen', '#sec-probesSeen']],
   import: [['BeerSmith recipe', '#sec-beersmith']],
   settings: [['Start from a sample Schema', '#sec-samples'], ['My account (password)', '#sec-account'], ['Sign-in codes by email or text', '#sec-signinCodes'],
     ['Users', '#sec-users'], ['Password rules', '#sec-pwRules'], ['Recovery code', '#sec-recovery'], ['Approved Devices', '#sec-devices'], ['Sending codes (email and text)', '#sec-sending'],

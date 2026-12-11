@@ -1,0 +1,81 @@
+// The Wiring Table (Rule 6.43, Help 253), checked on the 3 Vessel 1 Pump sample
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { wiringRows, wiringKind, portChoices, owChoiceText, owChoiceOf, wiredAs, rowProblem, applyWiring } from '../public/wiring.js';
+import { suggestName, defaultCode, oneWirePort, owCircuitOf, isDevice } from '../public/naming.js';
+
+const c = JSON.parse(fs.readFileSync(new URL('../samples/configs/three-vessel-one-pump/config.json', import.meta.url)));
+const BM = 'Brewery Mega', SM = 'Spare Mega';
+const cfg = { ...c, devices: [...c.devices, { name: SM, id: 'SM', board: 'mega' }] };
+const ids = { [BM]: 'BM', [SM]: 'SM' };
+const tabId = e => (cfg.workspaces.find(w => w.name === e.workspace) || {}).id || '';
+const isOw = e => e.type === 'temperature' && (!e.sensor || e.sensor === 'ds18b20');
+const sug = e => suggestName({ iface: ids[e.device], port: isOw(e) ? oneWirePort(e.probeIndex, owCircuitOf(e)) : e.channel, code: e.typeCode ?? defaultCode(e), type: e.type, label: e.label, tab: tabId(e) });
+
+// every wired Device of the sample is a row; each one's name is its Suggested Name
+const rows = wiringRows(cfg);
+assert.equal(rows.length, c.elements.filter(e => e.device && isDevice(e)).length, 'every Device on an Interface is a row');
+assert.ok(rows.length >= 15);
+for (const e of rows) assert.equal(sug(e), e.name, `${e.name} has its Suggested Name`);
+assert.equal(rows.filter(e => wiringKind(e) === 'onewire').length, 3, 'the three DS18B20 probes');
+assert.equal(wiringKind({ type: 'hydrometer', name: 'x' }), '', 'a Hydrometer is not wired');
+assert.equal(wiringKind({ type: 'scale', name: 'x', device: BM, channel: '26,28' }), 'fixed', 'a scale is set in its Properties');
+// no problem in the sample as it is
+for (const e of rows) assert.equal(rowProblem(e, c.elements, cfg.devices)?.error, undefined, e.name);
+
+// the free Ports: its own, never one another Device has
+const pump = rows.find(e => e.name === 'BM_22_DO@Pump_Pump_BH'), valve = rows.find(e => e.name === 'BM_24_DO@Valve_E_HLT~out_BH');
+const free = portChoices(pump, BM, c.elements, cfg.devices);
+assert.ok(free.includes('22') && !free.includes('24') && !free.includes('8'), 'own pin offered, used pins not');
+assert.ok(portChoices(pump, SM, c.elements, cfg.devices).includes('24'), 'every pin is free on a new board');
+// 1-Wire: the free Indexes on the circuit, one past the highest
+const probe = rows.find(e => e.name === 'BM1w1_2_Mash_BH');
+assert.deepEqual(portChoices(probe, BM, c.elements, cfg.devices), ['1_2', '1_4']);
+assert.equal(owChoiceText('1_4', 'BM'), 'BM1w1_4');
+assert.equal(owChoiceOf(probe), '1_2');
+
+// a Port another Device has: an error that stops Save
+const clash = wiredAs(pump, BM, '24');
+assert.match(rowProblem(clash, c.elements.map(e => e.name === pump.name ? clash : e), cfg.devices).error, /Port 24 is used by BM_24_DO@Valve_E_HLT~out_BH/);
+assert.match(rowProblem(wiredAs(pump, '', ''), c.elements, cfg.devices).error, /Pick its Interface/);
+assert.match(rowProblem(wiredAs(pump, BM, ''), c.elements, cfg.devices).error, /Pick its Port/);
+
+// Save: the Pump to pin 23 and the HLT out valve to the new board, both follow their Suggested Name; the Kettle probe to Index 4, kept name
+const picks = new Map([[pump.name, { iface: BM, port: '23', rename: true }], [valve.name, { iface: SM, port: '24', rename: true }],
+  ['BM1w1_3_Kettle_BH', { iface: BM, port: '1_4', rename: false }]]);
+const r = applyWiring(cfg, picks, sug, tabId);
+assert.deepEqual(r.changed.sort(), ['BM1w1_3_Kettle_BH', pump.name, valve.name].sort());
+assert.deepEqual([...r.renames], [[pump.name, 'BM_23_DO@Pump_Pump_BH'], [valve.name, 'SM_24_DO@Valve_E_HLT~out_BH']]);
+const nP = r.elements.find(e => e.name === 'BM_23_DO@Pump_Pump_BH');
+assert.equal(nP.channel, '23'); assert.equal(nP._key ?? nP.key, pump._key ?? pump.key, 'its hidden key stays (Processes follow it)');
+assert.equal(r.elements.find(e => e.name === 'SM_24_DO@Valve_E_HLT~out_BH').device, SM);
+const k = r.elements.find(e => e.name === 'BM1w1_3_Kettle_BH');
+assert.equal(k.probeIndex, 4, 'the probe has its new Index'); assert.equal(k.owCircuit ?? 1, 1, 'still circuit 1');
+// everything that named them follows: settings, pictures, pipe ends on its IPs
+const all = JSON.stringify({ e: r.elements, g: r.graphics });
+assert.ok(!all.includes(`"${pump.name}"`) && !all.includes(`dev:${pump.name}:`), 'nothing still names the old Pump');
+assert.equal(JSON.stringify(cfg.elements).includes(pump.name), true, 'the config given is not changed');
+// a Clone follows its parent
+{ const cc = { ...cfg, graphics: [...cfg.graphics, { kind: 'clone', name: pump.name + '_Clone_1', of: pump.name }, { kind: 'pipe', from: `dev:${pump.name}_Clone_1:in`, to: 'x' }] };
+  const r2 = applyWiring(cc, new Map([[pump.name, { iface: BM, port: '23', rename: true }]]), sug, tabId);
+  const cl = r2.graphics.find(g => g.kind === 'clone' && String(g.name).endsWith('Pump_BH_Clone_1'));
+  assert.equal(cl.of, 'BM_23_DO@Pump_Pump_BH'); assert.equal(cl.name, 'BM_23_DO@Pump_Pump_BH_Clone_1');
+  assert.equal(r2.graphics.find(g => g.kind === 'pipe' && g.to === 'x').from, 'dev:BM_23_DO@Pump_Pump_BH_Clone_1:in'); }
+// a taken Suggested Name gets _2 before the Tab ID; unticked keeps its Name
+{ const cc = { ...cfg, elements: [...cfg.elements, { name: 'BM_23_DO@Pump_Pump_BH', type: 'switch', workspace: 'Brew House' }] };
+  const r3 = applyWiring(cc, new Map([[pump.name, { iface: BM, port: '23', rename: true }]]), sug, tabId);
+  assert.ok(r3.renames.get(pump.name) === 'BM_23_DO@Pump_Pump_2_BH', r3.renames.get(pump.name));
+  const r4 = applyWiring(cfg, new Map([[pump.name, { iface: BM, port: '23', rename: false }]]), sug, tabId);
+  assert.equal(r4.renames.size, 0); assert.equal(r4.elements.find(e => e.name === pump.name).channel, '23'); }
+
+// the dialog: on the Devices page and in the ☰ Menu, Save · Undo · Close · ✕, the shared Add Interface pop-up
+const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), html = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+assert.match(html, /id="wiringBtn"/);
+assert.match(app, /\['Wiring Table', '#wiringBtn'\]/);
+const dlg = app.slice(app.indexOf('async function wiringDialog'), app.indexOf('async function wiringDialog') + 9000);
+assert.match(dlg, /dlgBtnGroup' }, save, undo, close, x\)/, 'Save · Undo · Close · ✕');
+assert.match(dlg, /addInterfaceDialog\(\{\}\)/, 'the same Add Interface pop-up');
+assert.ok(!/\bconfirm\(|alert\(/.test(dlg.replace(/skyConfirm\(/g, '')), 'no browser pop-ups');
+// no Port picked yet: no new Name
+{ const r5 = applyWiring(cfg, new Map([[pump.name, { iface: BM, port: '', rename: true }]]), sug, tabId); assert.equal(r5.renames.size, 0); }
+console.log('wiring tests passed');

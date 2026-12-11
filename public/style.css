@@ -1371,6 +1371,22 @@ label.tipLbl, .tipLbl, [data-help] { cursor: help; text-decoration: underline do
 /* a large warning balloon (Panel Updates entry 29, OakBarn Brewery: "When you Hover the Remove Button Large Warning Pop Up") */
 .hoverHelp.hhBig { max-width: min(480px, calc(100vw - 16px)); font-size: 15px; padding: 10px 14px; border: 3px solid #d01818; }
 .hoverHelp.hhBig .hhWarn { font-size: 1.15em; }
+/* the Wiring Table (Rule 6.43): frozen top, one row per wired Device */
+.wiringDlg { width: min(1180px, calc(100vw - 16px)); max-height: calc(100vh - 32px); padding-top: 0; }
+.wiringDlg .dlgBar { position: sticky; top: 0; background: var(--panel, inherit); z-index: 2; padding-top: 8px; }
+.wiringDlg h3 { margin: 0; }
+.wiringTable { width: 100%; }
+.wiringTable thead th { position: sticky; top: 46px; background: var(--panel, inherit); z-index: 1; }
+.wiringTable td { vertical-align: top; }
+.wiringTable select { max-width: 100%; }
+.wiringTable .wiringName { white-space: nowrap; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+.wiringTable .wiringNew { color: var(--ok); }
+.wiringTable .wiringTick { font-family: inherit; display: inline-flex; align-items: center; gap: 4px; }
+.wiringTable tr.wiringChanged > td { background: color-mix(in srgb, var(--accent, #1D56B0) 12%, transparent); }
+.wiringTable tr.wiringWarn > td { padding-top: 0; font-weight: bold; }
+.wiringTable tr.wiringWarn > td.bad { color: var(--bad); }
+.wiringTable tr.wiringWarn > td.warnTxt { color: var(--warn); }
+.wiringTable .greyed { opacity: .55; }
 /* Remove Interface (Panel Updates entry 29, Rule 2.63) */
 .ifRmDlg { max-width: min(640px, calc(100vw - 16px)); }
 .ifRmDlg .dlgBar { position: sticky; top: 0; background: var(--panel, inherit); z-index: 1; }
