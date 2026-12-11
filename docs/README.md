@@ -37,6 +37,7 @@ These GitHub copies are the main copies (Rule 13.7). This repo is public: privat
 | [Signing the Setup .exe](Code_Signing_Setup.md) | Step-by-step: set up Microsoft Artifact Signing (Azure) so Windows Smart App Control lets the Setup .exe run. |
 | [Remote access](REMOTE_ACCESS.md) | Reaching the panel from outside the house. |
 | [MQTT and voice](MQTT_AND_VOICE.md) | MQTT and voice assistant hookups. |
+| [Voice control with Home Assistant](Voice_Assistant_Setup.md) | Step by step: Skynet to Home Assistant over MQTT, then Alexa and Google Home (Home Assistant Link) and Siri (HomeKit Bridge), with "Alexa, turn on Brew Pump" as the example (2026-12-10). |
 | [Device protocol](DEVICE_PROTOCOL.md) | The message language between the Brain and the boards. |
 | [Moving from BruControl: board connections](BruControl_Connections.md) | How BruControl connects to its boards on Windows, what Skynet does today, and the gaps to close (Rule 6.16). |
 | [Hysteresis code review](Hysteresis_Code_Review.md) | Every place in the code that deals with Hysteresis and its Offset, with plain notes, for review (2026-11-10). |
