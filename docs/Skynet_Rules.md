@@ -5146,6 +5146,8 @@ Alarm), in OakBarn Brewery's words. **Common to all:**
   dialog or by a Process). **`.fore` and `.back`** color its text, **`.string`** and **`.playtime`** as the Pre-Hop Alarm.
 - **Shows the hop alerts** (a Pre-Hop or User Alarm, 2026-12-05): switched on, the Recipe's hop alerts come on in it, their words as
   its Text (Rule 17.4).
+- **Shows the Process alarms** (a Pre-Hop or User Alarm, 2026-12-11): switched on, a Process's plain `ask` and its Recipe Steps come on
+  in it, their words as its Text, in its own look, pictures and sound (Rule 16.5); an ask that needs typing has both, the Alarm and its pop-up.
 **Priority:** the spec's `.alarmchain` number is the Alarm's **`.priority`** (Rule 7.18), because Alarm Chain is already the steps
 (Rule 7.16). Kind numbers: Brew Flow 1, Hop 2, Pre-Hop 3, User 4, Sound only 5. The three Pre-Hop watermarks are placeholder drawings
 (`media/Images/Skynet/Alarms/Alarm_PreHop_Mark_1.svg` to `_3`, Skynet Picture numbers 195 to 197) until OakBarn Brewery sends its own; they are not in the Image Library.
@@ -5462,6 +5464,9 @@ Media zip carry only those. The other 23 Skynet sounds, voice lines and songs ar
 (Skynet_Private `Sandbox/Sounds`) until OakBarn Brewery picks a short list for a fresh install; their rows stay in Media_Licenses.csv.
 The Fire Hose and Manifold warning Alarms of the 3 Vessel and Brewzilla 3 samples now use alarm_beep.wav; the Setup Interview's
 Brewery Construction Rap and the BruControl Import page's songs are simply silent until they come back. Pictures are not changed.
+*2026-12-11, the first pick for the short list (OakBarn Brewery: "Skynet_Westminster_Chime_Short.mp3 (14 s) for the pre hop warning"):*
+`media/sounds/Skynet/Songs/Skynet_Westminster_Chime_Short.mp3` (Skynet's own, made by tools/make-skynet-sounds.py) ships too, so the
+Pre-Hop warning (Rule 17.4) has its sound. It is in the Media Setup and zip like the rest, not in defaults/media.
 **Exception** (OakBarn Brewery, 2026-11-10, "Keep the Beep", "Song and clip also with the brain"): the three fallback sounds,
 sounds/alarm_beep.wav, sounds/Skynet/Alarm_Sound_Missing.mp3 and sounds/Skynet/Find_The_File_Connecting.mp3, also stay in the
 panel zip and the Skynet Brewer Setup (in defaults/media, copied in only when missing), so an Alarm or Sound Player can always
@@ -6481,7 +6486,21 @@ building again keeps the old ones as .bak, and a Brew_ Process the list no longe
 they come from the ☰ Menu > Default tab's Mash and Boil Profiles. **PreBrew starts with the Recipe**: load, clear and import,
 make, or review it.
 
-16.5 **`ask "text"`** in a Process shows a pop-up on every screen with ✔ Done and waits until an operator or Admin presses it.
+16.5 **`ask "text"`** in a Process is a **Process alarm** (OakBarn Brewery, 2026-12-11: "Process alarms should be Alarm Widgets so a User
+can add his own pictures and sounds"): it turns On every Alarm Widget with **Shows the Process alarms** switched on (a Pre-Hop or User
+Alarm, Rule 7.21), its words as the Alarm's Text with "Tap the Alarm when it is done." under them, in the Alarm's own look, pictures
+and sound, and the Process waits. **Tapping the Alarm Off is Done**; Done and Alarm Off by voice or MQTT (Rule 6.14) do the same. Two at
+once (two Processes) come one after the other, oldest first. When it is done, or its Process stops, the Alarm goes Off. With no such
+Alarm on a Tab (OakBarn Brewery, 2026-12-11: "have the process not wait for now", until he sees it in a test), a plain one is
+**skipped**: no pop-up and no wait; the Process log keeps its words and says why. An ask that needs typing or a choice still has its
+pop-up for the answer. *Replaced (2026-12-11):* "the pop-up with ✔ Done shows it ... and the Process log says why, once a run". Building the Brew Day (Rule 16.3) puts a **Brew Day** Alarm (User Alarm, Brew Flow kind, Shows the Process alarms) on the
+Brew Day's Tab when the Schema has none; the 3 Vessel 1 Pump sample has one on its Brew House. Recipe Steps (Rule 17.24) come the same
+way. *Replaced (2026-12-11):* "shows a pop-up on every screen with ✔ Done and waits until an operator or Admin presses it." An `ask` that
+needs typing (`ask "text" Name`, below) has **both** (OakBarn Brewery, 2026-12-11: "an Ask could have Both. An Alarm and the Ask"): the
+Alarm comes On with "Answer it in the pop-up." under the words, and the pop-up takes the answer; answering it turns the Alarm Off
+(tapping the Alarm Off only quiets it, and Done by voice does not answer it). The Transfer Profile's asks (Rule 16.15) have both the
+same way: its volumes, and Save the new rate / Keep the saved rate; its blue "SPG is good" keeps its pop-up too, and tapping the Alarm
+Off is Done for it.
 **`ask "text" Name`** (OakBarn Brewery, 2026-11-20, on the Fire Hose Set Time: "a dialog ask for the time a global variable") adds a
 **box for the answer** to the same pop-up, filled with what Name holds now. Name is a gGlobal, a Value Widget, a Time Widget or a DateTime Widget (Time and DateTime added 2026-11-26); ✔ Done puts the answer
 in it (a time as hh:mm:ss, a number, or words, by its kind) and the Process goes on. A blank or wrong answer is not taken: the pop-up
@@ -6650,7 +6669,8 @@ with their SPG Rate (seconds per gallon)").
   user if so"; "If less than .04 Blue PopUp that SPG was good"; was 2 standard deviations, 2026-11-20): each fill's real rate (seconds
   run / volume moved) goes in its column's history. The first is saved as the starting rate. After that it is compared with the saved
   rate, 5 decimals, in the shown unit: off by 0.049 or less, a blue pop-up says the SPG (SPL) is good and the saved rate stays; off by
-  more, one pop-up offers Save the new rate / Keep the saved rate, and the user decides.
+  more, one pop-up offers Save the new rate / Keep the saved rate, and the user decides. Each of these asks also turns On the Alarms
+  that show the Process alarms (Rule 16.5, 2026-12-11: "an Ask could have Both").
 - **No rate yet:** the first fill is a **1 minute calibration**, or **30 seconds** into a vessel of 5 gal or less (OakBarn Brewery,
   2026-12-04: "If the vessel is small (5 gal or less) a 2 minute fill might overfill it. So I would say start with a minute for a Vessel
   > 5 g."; "I may change the initial test fill time"; was 2 minutes). Both times are boxes under **First fill** on the Transfer
@@ -6725,7 +6745,21 @@ Pop Up"; "The XML import on the other hand is controlled and has no user input o
 Process, the Hop Warnings become Alarm Widgets"): it turns On every Alarm Widget with **Shows the hop alerts** switched on (a Pre-Hop or
 User Alarm, the ones with a Text, Rule 7.21). The alert's words are its Text, green behind them for a warning and red for a drop; a
 second alert before it is tapped Off is added under the first (a drop keeps the red). Its sound is the Alarm's own; every screen then
-says the alert (Rule 17.5). With no such Alarm on a Tab the Process log shows the alert and says so. Building the Brew Day (☰ Menu >
+says the alert (Rule 17.5). With no such Alarm on a Tab the Process log shows the alert and says so.
+**A drop holds its Process; a warning never does** (OakBarn Brewery, 2026-12-11: "Add the Hops would be an Alarm that needs to pause to
+be clicked before proceeding. The Pre Hop alarm does not need to be clicked to proceed but is based on a time before proceeding"): a
+drop sent by a Process's `start_hop_alerts` or `hop_alert` **stops that Process the moment it fires** (OakBarn Brewery, 2026-12-11:
+"Yes", even inside a long wait): a sleep it is in stands still (its time left runs after the click), a wait it is in does not go on
+even when its condition comes true, and no further line runs, until the drop's Alarm is clicked Off, or Done is pressed (by voice too; its Alarm then goes
+Off). With no hop Alarm on a Tab a Brew Day pop-up with ✔ Done takes the click, so a drop always waits. The boil timer runs on. Hop
+alerts started from the Recipe tab hold nothing.
+**The Pre-Hop warning** (OakBarn Brewery, 2026-12-11: "Skynet_Westminster_Chime_Short.mp3 (14 s) for the pre hop warning and make the
+wait that long") plays `sounds/Skynet/Songs/Skynet_Westminster_Chime_Short.mp3` (Default settings: Pre-Hop warning sound; empty = the chime)
+and is On **14 s**, the chime's length, then Off by itself; it never holds a Process. A drop plays the hop Alarm's own sound.
+**Hop alerts are Skynet back house** (OakBarn Brewery, 2026-12-11: "And the prehop warning is skynet back house"; "All Hop warning should
+work in manual mode"): the Brain runs them by itself. When a Process starts the boil timer (`skn_Boil_Timer`, or the Brew Process's Boil
+timer pick, Rule 16.3) and none are running, the Brain starts them on that timer (the log says so); its drops hold that Process.
+They never act on a Device, so every hop warning and drop works in Manual mode. `start_hop_alerts` still starts them by hand. Building the Brew Day (☰ Menu >
 Brew Process, Rule 16.3), as after a BeerXML or .bsmx import, puts a **Hop Alerts** Alarm (Pre-Hop, Shows the hop alerts) on the Brew
 Day's Tab when the Schema has none; the 3 Vessel 1 Pump sample has one on its Brew House. *Replaced (2026-12-05):* "a bar at the top of
 every screen (green for a warning, red for a drop) that stays until it is closed".
@@ -7038,7 +7072,7 @@ Recipe or Recipe Interview on Pre Brew"; then "I think in the recipe interview o
 what Beer Smith cannot"). A Recipe holds a list of **Recipe Steps** (☰ Menu > Recipe > **Recipe Steps** tab, on every Level; and the
 Recipe Interview's last page, B4, which also runs from the No Recipe Found pop-up of PreBrew): each is **What** (the words), **In** (one of
 Rule 16.1's major steps) and **When**: at the **start** or the **end** of that step, or, for the Boil, **minutes left in the boil**. A
-start or end step shows as an `ask` with Done (Rule 16.5), in order, through the Process command **`recipe_steps "Boil", "start"`**
+start or end step shows as an `ask` (Rule 16.5: a Process alarm on the Alarm Widgets that show them, 2026-12-11), in order, through the Process command **`recipe_steps "Boil", "start"`**
 (the major step and "start" or "end"; none, or no Recipe: nothing shows). **Every Skynet Process Template gains one line at its start and
 one at its end** (PreBrew: just after `ask_recipe`); no standard line is changed or taken out. A minutes-left step joins the boil's drop
 groups like a late extract (Rule 17.23): it shows on the Drops tab and comes as a boil alert. A line with no words yet is kept and shows
@@ -8618,6 +8652,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-01: Rule 2.75 changed: the 9. Help Language step is always open (no ⛔), and clicked from any page its Next ▶ or Skip goes back to that page. Help 248.
 - 2026-12-01: Rule 2.75 changed: the Welcome page is numbered 1.1 at the top (every page gets its number from OakBarn Brewery, page by page; a daughter dialog uses a letter, 1.1a) and its text is in a bigger font. Help 248.
 - 2026-12-01: Rule 2.75 changed: on the Units page only (to show how), ⬅ Click One sits beside the Tick Boxes until one is ticked, then Click Next ⬇ points at Next ▶. Help 248.
+- 2026-12-11: Rules 16.5, 17.24 and 7.21 changed (OakBarn Brewery: "Process alarms should be Alarm Widgets so a User can add his own pictures and sounds"): a plain `ask` and the Recipe Steps turn On the Alarm Widgets with Shows the Process alarms switched on; tapping the Alarm Off is Done; no such Alarm: the pop-up, and the log says why. Building the Brew Day adds a Brew Day Alarm; the 3 Vessel 1 Pump sample has one. An `ask` with an answer box has both ("an Ask could have Both. An Alarm and the Ask"): the Alarm On and the pop-up for the answer; answering turns the Alarm Off; the Transfer Profile's asks too (Rule 16.15; the blue SPG is good keeps its pop-up, tapping the Alarm Off is Done for it). Then ("have the process not wait for now"): with no such Alarm a plain ask is skipped (no pop-up, no wait; the log keeps it). Rule 17.4 extended ("Add the Hops would be an Alarm that needs to pause to be clicked before proceeding. The Pre Hop alarm does not need to be clicked"): a hop drop stops the Process that sent it the moment it fires, even inside a long wait or sleep, until clicked (no hop Alarm: a pop-up with Done); a warning never holds. The Pre-Hop warning plays Skynet_Westminster_Chime_Short.mp3 (media/sounds/Skynet/Songs) and is On 14 s, then Off. Hop alerts are back house: the Brain starts them when a Process starts the boil timer; no Device actions, so they work in Manual mode. Help 15, 99, 100, 107, 250 (and French). Checked against both programs: the BruControl Import has no ask (only written in Skynet Processes).
 - 2026-12-05: Rules 2.26, 17.4, 17.20 and 6.14 changed (OakBarn Brewery: "Alarms like Hop Warnings are Alarm Widgets, not the Red Pop Up. Same true for Override Button. It needs to be a Widget"; "Change all to the new standard"; "Need Voice Command to Cancel Alarm like 'Alarm Off'"): hop alerts turn On the Alarm Widgets with Shows the hop alerts (no bar on top); the Override pop-up is gone, an Override button can Show Only while its Process waits; building the Brew Day adds a Hop Alerts Alarm and that Override when the Schema has none; the 3 Vessel 1 Pump sample has both; voice and MQTT Alarm Off. Red pop-ups stay where the user writes no code (the Setup Interview, Save checks, the Error pop-up, Brain notices). Help 96, 99, 107, 15, 22, 240 (and French). Checked against both programs: the BruControl Import makes Alarm Widgets already and has no hop alerts or Override pop-up. (thread "Make Process alarms and Override Widgets", Process Updates Sandbox entry 16)
 - 2026-11-28: Rule 2.75 changed: Match each Device to a Port: a list of every Device; ⚙ Set opens the Add Device dialog of a build and 💾 Save keeps it on the list. Help 248.
 - 2026-11-28: Rule 2.75 changed: 🔨 Save and Build all: a new Schema (default) or this one, the vessels left to right (◀ ▶), built by the button only, each Device as SAVED on the list. Help 248.

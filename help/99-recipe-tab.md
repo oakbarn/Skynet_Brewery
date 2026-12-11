@@ -205,7 +205,7 @@ Extra steps this Recipe needs that the Brew Day does not have, case by case (Sky
 
 - **Step N**: what to do, in your own words.
 - **In**: the step of the Brew Day it belongs to (PreBrew, Heat Strike, Strike, Mash, Boil, Whirlpool and Chill, Chill, Transfer to Fermentor, Ferment, Clean).
-- **When**: **At the start** or **At the end** of that step: a pop-up with Done shows it then, and the Brew Day waits for Done. For a Boil step, **Minutes left in the boil** too: then it is a boil alert, like a hop, and it shows on the Drops tab.
+- **When**: **At the start** or **At the end** of that step: the **Brew Day** Alarm shows it then (an Alarm with **Shows the Process alarms** on), and the Brew Day waits until it is tapped Off. For a Boil step, **Minutes left in the boil** too: then it is a boil alert, like a hop, and it shows on the Drops tab.
 
 For example, on an All In One: Boil, minutes left 45, "Run the wort through the hose to sanitize it". A line with no words shows nothing. The Recipe Interview's last page fills this tab too.
 
@@ -273,7 +273,11 @@ Each boil Hop Group (and each Boil Misc item) gets:
 
 When two alerts land at the same time, for example a drop and the next group's warning, Skynet makes **one alert that has both**. The Drops tab marks those with ⚠ and lists them under the alerts.
 
-On brew day each alert turns On the **Hop Alerts** Alarm on a Tab: an Alarm Widget (a Pre-Hop or User Alarm) with **Shows the hop alerts** switched on in its Properties. Its Text is the alert (green behind it for a warning, red for a drop), and a second alert before it is tapped Off is added under the first. With sound on, it plays the Alarm's sound and then says the alert out loud on every screen. There is no bar on top. Building the Brew Day (☰ Menu > Brew Process) puts a Hop Alerts Alarm on the Brew Day's Tab when the Schema has none, and the 3 Vessel 1 Pump sample has one on its Brew House. With no such Alarm the Process console shows the alert. See [Alarm Widget](107-alarm-widget).
+On brew day each alert turns On the **Hop Alerts** Alarm on a Tab: an Alarm Widget (a Pre-Hop or User Alarm) with **Shows the hop alerts** switched on in its Properties. Its Text is the alert (green behind it for a warning, red for a drop), and a second alert before it is tapped Off is added under the first. With sound on, it plays the Alarm's sound and then says the alert out loud on every screen. There is no bar on top. Building the Brew Day (☰ Menu > Brew Process) puts a Hop Alerts Alarm on the Brew Day's Tab when the Schema has none, and the 3 Vessel 1 Pump sample has one on its Brew House. With no such Alarm the Process console shows the alert.
+
+**Add the hops waits for you; a warning does not.** A drop ("Add Hop Group 2 now") from a Process stops that Process the moment it fires, even in the middle of a long wait (a sleep's time left runs after), until you click the hop Alarm Off (or press Done, or say it). With no hop Alarm on a Tab, a pop-up with **✔ Done** takes the click. A warning (get the hops ready) never holds anything: it plays the **Westminster Chime Short** (14 s; another sound in ☰ Menu > Default settings, Pre-Hop warning sound) and goes Off by itself after 14 s. The boil timer keeps running.
+
+**Skynet runs them by itself.** When a Process starts the boil timer and no hop alerts are running, Skynet starts them on that timer. They never turn on a Device, so they work in Manual mode too. See [Alarm Widget](107-alarm-widget).
 
 Start the alerts from a Process (below), or with **▶ Start hop alerts** on the Drops tab. They can run on Skynet's own clock from that moment, or follow a countdown **timer** such as the Boil timer, so a paused timer or the Simulator's time skips are followed too.
 

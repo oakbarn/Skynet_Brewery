@@ -11,6 +11,7 @@ fs.writeFileSync(cfg, JSON.stringify({ elements: [
   { name: 'VGC_Kettle_Out', type: 'digitalOut', subtype: 'valve', valveType: 'manual', label: 'Kettle outlet', apiName: 'Kettle Valve' },
   { name: 'VGC_MLT_Out', type: 'digitalOut', subtype: 'valve', valveType: 'manual', label: 'MLT outlet' },
   { name: 'Done', type: 'gGlobal', kind: 'value' },
+  { name: 'BD_Alarm', type: 'alarm', alarmClass: 'user', kind: 'brewflow', label: 'Brew Day', processAlarms: true },      // shows the asks (Rule 16.5)
 ] }));
 const store = new Store(cfg, path.join(d, 'data')); store.load();
 const eng = new Engine(store, path.join(d, 'scripts'), { logNow() { } });
