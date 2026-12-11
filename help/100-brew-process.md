@@ -27,7 +27,7 @@ Any step can be set to **(skip this step)** in its dropdown. A skipped step is g
 
 Each major step has its own **minor steps** (the `step "..."` lines you see on the Processes screen while it runs, like **House cleaning: pumps off, valves closed**).
 
-**Recipe Steps:** a Recipe can add its own extra steps to any major step, at its start or its end, or with minutes left in the boil (☰ Menu > Recipe > Recipe Steps, or the Recipe Interview's last page; Skynet Rule 17.24). Each Skynet Process Template has a `recipe_steps` line at its start and its end that shows them, one pop-up with Done each. With none, nothing shows. The standard steps never change.
+**Recipe Steps:** a Recipe can add its own extra steps to any major step, at its start or its end, or with minutes left in the boil (☰ Menu > Recipe > Recipe Steps, or the Recipe Interview's last page; Skynet Rule 17.24). Each Skynet Process Template has a `recipe_steps` line at its start and its end that shows them, one at a time, on the **Brew Day** Alarm (any Alarm with **Shows the Process alarms** on); tap it Off when each is done. With none, nothing shows. The standard steps never change.
 
 ## Process Templates
 
@@ -51,7 +51,7 @@ Leave a job on **(none: Skynet asks you to do it by hand)** and the Brew Day sho
 ## Build and start
 
 1. Pick the Templates and the Devices, then press **💾 Save**.
-2. Press **🔨 Build the Brew Day** (Admins). It makes one Flow Process for each step used, numbered in order over those steps: **Brew_1_PreBrew**, **Brew_2_Heat_Strike** ... **Brew_9_Clean**. Each one starts the next when it ends. Building again replaces them, and the old ones are kept as `.bak`. A Brew_ Process the new list no longer has (a step you skipped, or one whose number moved) goes to the bin. Build again after you change a pick or a Template. When the Schema has none yet, it also puts a **Hop Alerts** Alarm (the hop alerts show in it) and an **Override** button that shows only while a Process waits on the Brew Day's Tab, so nothing on Brew Day needs a pop-up. See [Override button](96-override-button) and [Recipe tab](99-recipe-tab).
+2. Press **🔨 Build the Brew Day** (Admins). It makes one Flow Process for each step used, numbered in order over those steps: **Brew_1_PreBrew**, **Brew_2_Heat_Strike** ... **Brew_9_Clean**. Each one starts the next when it ends. Building again replaces them, and the old ones are kept as `.bak`. A Brew_ Process the new list no longer has (a step you skipped, or one whose number moved) goes to the bin. Build again after you change a pick or a Template. When the Schema has none yet, it also puts a **Hop Alerts** Alarm (the hop alerts show in it), a **Brew Day** Alarm (the `ask` lines and Recipe Steps show in it) and an **Override** button that shows only while a Process waits on the Brew Day's Tab, so nothing on Brew Day needs a pop-up. See [Override button](96-override-button) and [Recipe tab](99-recipe-tab).
 3. Press **▶ Start Brew Day** (operators and Admins), or start **Brew_1_PreBrew** on the Processes screen.
 
 A new Recipe needs no new build: the Processes read the Recipe when they run.
@@ -98,7 +98,7 @@ The Brew Process screen shows every value as it is now.
 
 | Command | What it does |
 |---|---|
-| `ask "Add the grain, then press Done"` | a pop-up on every screen with **✔ Done**; the Process waits until an operator or Admin presses it. Text codes work (`\b`, `\n` ...). |
+| `ask "Add the grain, then press Done"` | a **Process alarm**: it turns On every Alarm with **Shows the Process alarms** on (the **Brew Day** Alarm), its words as the Alarm's Text, in that Alarm's own look, pictures and sound. The Process waits until the Alarm is tapped Off (or Done or Alarm Off is said). With no such Alarm on a Tab, a pop-up with **✔ Done** shows it. Text codes work (`\b`, `\n` ...). |
 | `ask "Set the Run Time (hh:mm:ss)" wgt_TM_Set~Timer_BH` | the same pop-up with a **box for the answer**, filled with what the gGlobal, Value Widget, Time Widget or DateTime Widget holds now; **✔ Done** puts the answer in it (a time as hh:mm:ss, a number, or words), then the Process goes on. Skynet Rule 16.5. |
 | `ask_Tab "Set the manifold, then click Done when ready"` | the same ask with **✔ Done**, as a bar on top instead of a pop-up, so the Tab can still be run while it is up (valves, pumps, Override ...). Edit layout waits until Done. Put `show "Brew House"` before it to take every screen to the Tab it is about. Skynet Rule 16.5. |
 | `newSec vV_Seconds = wgt_TMR_Boil_BH` | makes the Process variable **vV_Seconds** and puts in it the **seconds** of a Timer, a Time Widget or a time in any format (`01:02:03`, `02:03` is mm:ss, `1h 30m`, `90 s`, `7:30 PM` ...). To keep it in a gGlobal that already exists: `gblV_Seconds = vV_Seconds`. To show it: `wgt_TM_Elapsed_BH = vV_Seconds` (a Time Widget shows 90 as 00:01:30). Skynet Rule 1.34. |

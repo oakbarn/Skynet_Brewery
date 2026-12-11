@@ -205,7 +205,7 @@ Les étapes en plus dont cette recette a besoin et que le jour de brassage n'a p
 
 - **Step N** : ce qu'il faut faire, avec vos propres mots.
 - **In** : l'étape du jour de brassage à laquelle elle appartient (PreBrew, Heat Strike, Strike, Mash, Boil, Whirlpool and Chill, Chill, Transfer to Fermentor, Ferment, Clean).
-- **When** : **At the start** ou **At the end** de cette étape : une fenêtre avec Done la montre à ce moment, et le jour de brassage attend Done. Pour une étape Boil, aussi **Minutes left in the boil** : c'est alors une alerte d'ébullition, comme un houblon, et elle se montre dans l'onglet Drops.
+- **When** : **At the start** ou **At the end** de cette étape : l'Alarm **Brew Day** la montre à ce moment (une Alarm avec **Shows the Process alarms** sur On), et le jour de brassage attend qu'on la touche pour l'éteindre. Pour une étape Boil, aussi **Minutes left in the boil** : c'est alors une alerte d'ébullition, comme un houblon, et elle se montre dans l'onglet Drops.
 
 Par exemple, sur un tout-en-un : Boil, minutes left 45, « Faire passer le moût dans le tuyau pour le désinfecter ». Une ligne sans mots ne montre rien. La dernière page de la Recipe Interview remplit aussi cet onglet.
 

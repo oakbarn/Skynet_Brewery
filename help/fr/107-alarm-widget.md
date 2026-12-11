@@ -43,6 +43,7 @@ Les listes Set Graphic et Active overlay ne contiennent que des images Skynet : 
 - **Fore color** et **Back color** : les couleurs de son texte (`.fore` et `.back` dans un Process).
 - **Play time** : combien de secondes elle reste On, puis elle se met Off toute seule. Vide = jusqu'à ce qu'on la touche.
 - **Shows the hop alerts** : On, les alertes houblon de la Recipe s'allument dans cette Alarm, leurs mots comme son Text (vert pour un avertissement, rouge pour un ajout). Voir [Onglet Recipe](99-recipe-tab).
+- **Shows the Process alarms** : On, les lignes `ask` d'un Process et les Recipe Steps s'allument dans cette Alarm, leurs mots comme son Text, avec son propre aspect, ses images et son son. Touchez-la pour l'éteindre quand c'est fait : le Process continue. Deux à la fois viennent l'une après l'autre. Voir [Brew Process](100-brew-process).
 
 ## Pre-Hop Alarm
 

@@ -205,7 +205,7 @@ Extra steps this Recipe needs that the Brew Day does not have, case by case (Sky
 
 - **Step N**: what to do, in your own words.
 - **In**: the step of the Brew Day it belongs to (PreBrew, Heat Strike, Strike, Mash, Boil, Whirlpool and Chill, Chill, Transfer to Fermentor, Ferment, Clean).
-- **When**: **At the start** or **At the end** of that step: a pop-up with Done shows it then, and the Brew Day waits for Done. For a Boil step, **Minutes left in the boil** too: then it is a boil alert, like a hop, and it shows on the Drops tab.
+- **When**: **At the start** or **At the end** of that step: the **Brew Day** Alarm shows it then (an Alarm with **Shows the Process alarms** on), and the Brew Day waits until it is tapped Off. For a Boil step, **Minutes left in the boil** too: then it is a boil alert, like a hop, and it shows on the Drops tab.
 
 For example, on an All In One: Boil, minutes left 45, "Run the wort through the hose to sanitize it". A line with no words shows nothing. The Recipe Interview's last page fills this tab too.
 

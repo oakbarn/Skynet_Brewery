@@ -268,7 +268,7 @@ function renderValves(all = []) {
   renderMvAsks(all.filter(a => a.widget || a.free));
   renderReadings(all.filter(a => a.reading));
   renderRecipeAsks(all.filter(a => a.recipe));
-  const list = all.filter(a => !a.widget && !a.reading && !a.recipe && !a.free);
+  const list = all.filter(a => !a.widget && !a.reading && !a.recipe && !a.free && !a.alarms?.length);      // a Process alarm on its Alarm Widget: no pop-up (2026-12-11)
   for (const n of $$('#ws .gfx.ip[data-fit="manualValve"]')) { const g = L().graphics.find(x => x.id === n.dataset.gid); n.classList.toggle('mvAsk', !!g && mvAsked(g)); }
   let d = $('#valveDlg');
   if (!list.length) { if (d?.open) d.close(); return; }
@@ -12480,6 +12480,7 @@ const ALM_GRAPHIC_POP = { title: 'Graphic Dialog: the other background pictures'
 const ALM_PRIORITY_TIP = 'When two Alarms sound at once, the lower Priority plays first: all the 1s before the first 2, and 1 before 1.1 before 1.15 before 1.2. Up to two decimal places, so an Alarm can go in between others without renumbering. Empty = its Kind\'s number (Brew Flow 1, Hop 2, Pre-Hop 3, General 4, Sound only 5). Two with the same Priority play in the order they went On: the first one On is 1a, the next 1b, even when they go On in the same second. A Process: alm_Name.priority = 1.15';
 const ALM_STRING_TIP = 'The text the Alarm shows. Rich Text codes work in it. A Process: alm_Name.string = "Add the Flavor Hops"';
 // the Recipe's hop alerts show on this Alarm (OakBarn Brewery, 2026-12-05: "Alarms like Hop Warnings are Alarm Widgets", Rules 17.4, 17.20)
+const ALM_PROCALARMS_TIP = 'On: a Process alarm (an ask line, a Recipe Step) comes on in this Alarm, with its words as the Text, in this Alarm\'s own look and sound. Tap it Off when it is done: the Process goes on. Two at once come one after the other.';
 const ALM_HOPALERTS_TIP = 'On: the hop alerts of the Recipe come on in this Alarm, with their words as its Text: green for a warning, red for a drop. Two alerts before it is tapped Off show together. A click turns it Off.';
 const ALM_PLAYTIME_TIP = 'How many seconds the Alarm stays On; then it turns itself Off. A click turns it Off sooner. Empty or 0 = it stays On until it is tapped. A Process: alm_Name.playtime = 30';
 // The Alarm Widgets in the Hose Bib Model's order ("Recheck dialogs", OakBarn Brewery 2026-11-18, Rules 18.47, 18.50): the lock and
@@ -12511,7 +12512,8 @@ function alarmWidgetFields(it) {
     ['priority', 'Priority (lower plays first)', 'num', null, false, false, { tip: ALM_PRIORITY_TIP }],
     A.sound, A.sounds, A.fileIndex, A.loop,
     ...(basic ? [] : [['string', 'Text', 'text', null, false, 'b', { up: 4, tip: ALM_STRING_TIP }], ['playTime', 'Play Time', 'num', null, false, false, { tip: ALM_PLAYTIME_TIP }],
-      ['recipeAlerts', 'Shows the hop alerts', 'bool', null, false, false, { tip: ALM_HOPALERTS_TIP }]]),
+      ['recipeAlerts', 'Shows the hop alerts', 'bool', null, false, false, { tip: ALM_HOPALERTS_TIP }],
+      ['processAlarms', 'Shows the Process alarms', 'bool', null, false, false, { tip: ALM_PROCALARMS_TIP }]]),
     ...EMAIL_FIELDS,
     ...ALARM_OUT_FIELDS,      // Alarm Digital Outputs (Rule 7.19)
     ...chainFields(it), ['_end', '', 'boxend'],

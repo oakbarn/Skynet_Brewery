@@ -43,6 +43,7 @@ The Set Graphic and Active overlay lists hold only Skynet pictures: the `Alarm_S
 - **Fore color** and **Back color**: the colors of its text (`.fore` and `.back` in a Process).
 - **Play time**: how many seconds it stays On, then it turns itself Off. Empty = until it is tapped.
 - **Shows the hop alerts**: On, the Recipe's hop alerts come on in this Alarm, their words as its Text (green for a warning, red for a drop). See [Recipe tab](99-recipe-tab).
+- **Shows the Process alarms**: On, a Process's `ask` lines and the Recipe Steps come on in this Alarm, their words as its Text, in its own look, pictures and sound. Tap it Off when it is done: the Process goes on. Two at once come one after the other. See [Brew Process](100-brew-process).
 
 ## Pre-Hop Alarm
 
