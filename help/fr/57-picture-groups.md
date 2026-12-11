@@ -62,7 +62,7 @@ Chaque liste d'images dans une fenêtre Properties (Picture when on / off, Graph
 - **Skynet pictures**, **My pictures** ou **Both** (les deux). Elle commence à Skynet pictures, car la plupart des brasseurs n'utilisent que celles-là.
 - Un **groupe** : **All groups** (tous), ou un seul groupe.
 
-Les deux sont retenues sur cet ordinateur ou ce téléphone. L'image déjà choisie est toujours dans la liste. Appuyez sur le bouton **🖼** à côté de la liste pour choisir parmi des **icônes**, comme l'affichage Grandes icônes de l'Explorateur Windows : cliquez sur une image et appuyez sur **Use this one**, ou double-cliquez dessus. Les listes de sons n'ont que la liste des groupes (les dossiers de `media/sounds`). **Add new ...** accepte toujours n'importe quel chemin, par exemple `Valves/MyValve_On.png`.
+La liste des groupes a aussi **Burners** : pas un dossier, mais toutes les images d'un brûleur, d'une flamme ou d'un allumeur, où qu'elles soient rangées. Les listes d'images d'une Gas Valve commencent sur Burners. Les deux sont retenues sur cet ordinateur ou ce téléphone. L'image déjà choisie est toujours dans la liste. Appuyez sur le bouton **🖼** à côté de la liste pour choisir parmi des **icônes**, comme l'affichage Grandes icônes de l'Explorateur Windows : cliquez sur une image et appuyez sur **Use this one**, ou double-cliquez dessus. Les listes de sons n'ont que la liste des groupes (les dossiers de `media/sounds`). **Add new ...** accepte toujours n'importe quel chemin, par exemple `Valves/MyValve_On.png`.
 
 ## Dans l'éditeur de Process : Alt+P {#in-the-process-editor-alt-p}
 

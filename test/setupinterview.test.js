@@ -1682,7 +1682,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.equal(useDefaultOf({ vesselCount: '3' }, 1), null, 'Vessel 1 keeps its default');
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.ok(app.includes("devList.querySelector('button.primary:not(:disabled)') || (nb && !nb.disabled ? nb : null)"), '6.12: the highest blue Set, then Next');
-  assert.ok(app.includes("e.igniter ? ['igniter', 'igniterLook', 'igniterGlow'] : isPumpDev(e) ? ['cover', 'imageOverlay']"), 'Igniter and Pump focus order');
+  assert.ok(app.includes("e.igniter ? ['igniter', 'igniterLook', 'igniterGlow', 'igniterSec'] : isPumpDev(e) ? ['cover', 'imageOverlay']"), 'Igniter and Pump focus order');
   assert.ok(app.includes("v.order.length > 1 ? buildOrder('Top Vessel Section'")); assert.ok(!/Vessels, built one at a time/.test(app), 'no counts list');
   assert.ok(app.includes('if (!todo.length && !waits.length) return;'), 'no Vessel Builder panel with nothing to pick'); }
 console.log('setup interview: 2026-12-10 markups ok');

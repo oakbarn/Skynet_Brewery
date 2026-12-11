@@ -79,3 +79,15 @@ assert.match(app, /c\?\.classList\.toggle\('igHide', !alone\)/, 'Width and Heigh
 assert.match(app, /if \(k === 'igniter'\) setTimeout\(\(\) => oks\[0\]\?\.focus\(\), 0\);/, 'Igniter Type, then Save');
 assert.match(app, /const burnerOfIg = \(e, els = L\(\)\.elements\) => e\?\.burnerOf && !igniterAlone\(e\)/, 'a Stand Alone igniter is not drawn on its Burner');
 for (const f of ['Flat_Plate_Off', 'Flat_Plate_On', 'Pilot_Off', 'Pilot_On']) assert.ok(fs.existsSync(new URL(`../media/Images/Skynet/Other_Equipment/Skynet_Igniter_${f}.svg`, import.meta.url)), f);
+
+// the Igniter's On Time (2026-12-10: "on for 10 seconds (settable)"): its own, else the Default settings', else 10 s
+{
+  const e2 = { B: { name: 'B', type: 'digitalOut', gasValve: 'solenoid', typeCode: 'Valve_E', flameIgniter: 'I' }, I: { name: 'I', type: 'digitalOut', igniter: 'flat' } };
+  const st = Object.assign(new EventEmitter(), { get: n => e2[n], setProp(n, p, v) { this.emit('change', n, p, v); } });
+  let tt = [], defs = {};
+  new BurnerLight({ store: st, defaults: () => defs, setTimer: (f, ms) => { const t = { f, ms }; tt.push(t); return t; }, clearTimer: t => { tt = tt.filter(x => x !== t); } });
+  st.setProp('B', 'state', true); assert.equal(tt.length, 1, 'any Gas Valve is a burner, even DO@Valve_E'); assert.equal(tt[0].ms, 10000);
+  st.setProp('B', 'state', false); defs = { igniterSec: 6 }; st.setProp('B', 'state', true); assert.equal(tt[0].ms, 6000, 'the Default settings On Time');
+  st.setProp('B', 'state', false); e2.I.igniterSec = 15; st.setProp('B', 'state', true); assert.equal(tt[0].ms, 15000, 'its own On Time');
+  assert.match(srv, /new BurnerLight\(\{ store, defaults: \(\) => store\.config\.brewDefaults/);
+}
