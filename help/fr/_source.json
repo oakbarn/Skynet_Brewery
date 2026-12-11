@@ -138,7 +138,7 @@
  "141-tap-water-valve": "57e6a62ebdcbf773",
  "142-connect-a-qd-hose-from-a-process": "f403e006b3c11b20",
  "143-brucontrol-importer": "be6351ee326f6f33",
- "144-api-name-for-voice-commands": "9b34d25c62004a4f",
+ "144-api-name-for-voice-commands": "e2b599b62e017eef",
  "145-make-a-gglobal-in-a-process": "91bb09d2be9855c9",
  "146-valve-tees-and-supply-manifolds": "07e4485ab0ad3870",
  "147-hover-help": "74e5630e19a7dab5",
@@ -241,9 +241,10 @@
  "245-value-widget-formats": "862fd1499939fe6f",
  "246-skynet-brew-timers": "e1a030f685c7d932",
  "247-fix-before-next-brew-day": "339ba9bebba8a2c8",
- "248-setup-interview": "2331c3f9b8991503",
+ "248-setup-interview": "905bd9d7e163c8cd",
  "249-recipe-interview": "a1587ebdcb315284",
  "250-transfer-profile": "ecb6aef6f7bdc2f2",
  "251-reserved-voice-commands": "d8e4db4c735be976",
+ "252-home-assistant-pi-power-relay": "3e3be7b0158f40ee",
  "253-wiring-table": "626c72e2138a0f06"
 }

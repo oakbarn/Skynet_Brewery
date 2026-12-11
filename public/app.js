@@ -8746,7 +8746,10 @@ const API_SAME_TIP = 'Ticked: the Voice Command is the Label, and follows it whe
 const apiSameField = w => ['_apiSame', 'Voice Command same as Label', 'tick', null, false, false, { tip: API_SAME_TIP }];
 // ticked to start on every dialog (OakBarn Brewery, 2026-12-06: "Default the Voice Command same as Label to checked on all dialogs"), unless
 // its Voice Command was already typed different from its Label
-const apiSameStart = w => { w._apiSame = !String(w.apiName ?? '').trim() || cleanApiName(w.apiName) === cleanApiName(w.label) || cleanApiName(w.apiName) === apiFromLabel(w.label); };
+// Voice Commands (OakBarn Brewery, 2026-12-11, Settings > MQTT and voice and the Setup Interview): ticked, the box starts ticked; not
+// ticked, it starts unticked (a Voice Command already the same as the Label still shows ticked) and the user can still tick it
+const voiceOn = () => S.config?.brewDefaults?.voiceCommands !== false;
+const apiSameStart = w => { const typed = String(w.apiName ?? '').trim(); w._apiSame = typed ? cleanApiName(w.apiName) === cleanApiName(w.label) || cleanApiName(w.apiName) === apiFromLabel(w.label) : voiceOn(); };
 // a dialog's fields with the Voice Command moved to right after Label Visible (a line of its own, the third), and the "same as Label" Tick
 // Box on the Label Visible line (or on the Voice Command line when Label Visible already has a box beside it)
 function voiceUp(fields) {
@@ -17676,9 +17679,18 @@ function dbToWork(work) {
   const d = work.database || {};
   work.db_frequency = d.frequency || 'none';
   for (const k of ['every', 'interval', 'at', 'process', 'groups', 'attribute']) if (d[k] !== undefined) work['db_' + k] = d[k];
-  work.api = work.api || 'off';
+  work.api = work.api || apiStartOf(work);
   work.apiName = work.apiName || '';
   delete work.database;
+}
+// .API of a new Device or Widget (Rule 6.14, OakBarn Brewery, 2026-12-11, picked "Read & Control"): with Voice Commands ticked it starts
+// at Read & Control (a board reading at Read Only, it can't be changed from outside anyway), so a Voice Command works at once; without
+// it, Off. An item already saved keeps what it has; Off picked on a new item is kept as Off.
+const API_NO_VALUE = ['gGlobal', 'global', 'picture', 'label', 'manual'];
+function apiStartOf(w) {
+  const known = n => !!n && [...(S.config?.elements || []), ...(draft?.elements || [])].some(x => x.name === n);
+  if (!voiceOn() || known(w.name) || API_NO_VALUE.includes(w.type)) return 'off';
+  return ['temperature', 'digitalIn', 'analogIn'].includes(w.type) ? 'get' : 'getput';
 }
 // db_ fields -> work.database (checked); throws a message for a setting that can't work
 function dbFromWork(work, self) {
@@ -17695,7 +17707,7 @@ function dbFromWork(work, self) {
   for (const k of ['every', 'interval', 'at', 'process', 'groups', 'attribute']) { if (work['db_' + k] !== undefined && work['db_' + k] !== '') d[k] = work['db_' + k]; delete work['db_' + k]; }
   if (d.groups) { d.groups = d.groups.filter(id => (S.config.dbGroups || []).some(g => g.id === id)); if (!d.groups.length) delete d.groups; }
   delete work.db_frequency;
-  if (!work.api || work.api === 'off') delete work.api;
+  if (!work.api || (work.api === 'off' && !voiceOn())) delete work.api;      // with Voice Commands, an Off picked is kept (apiStartOf)
   if (f === 'none' || !f) { delete work.database; return; }
   if (f === 'process' && !d.process) throw new Error('Database: pick the Process that sends this value');
   if (f === 'hms' && !/^\d+:\d{1,2}(:\d{1,2})?$/.test(d.interval || '')) throw new Error('Database: the interval must look like 00:05:00');
@@ -20339,6 +20351,14 @@ function renderMqtt() {
   $('#mqPass').value = ''; $('#mqPass').placeholder = c.hasPassword ? 'saved (type to change)' : '';
   $('#mqBase').value = c.baseTopic || 'brewpanel';
   $('#mqHa').checked = c.homeAssistant?.enabled !== false;
+  // Voice Commands (OakBarn Brewery, 2026-12-11): the start of every dialog's Voice Command same as Label Tick Box (brewDefaults.voiceCommands)
+  $('#mqVoice').checked = voiceOn();
+  // Home Assistant on a Pi, Pi Auto Shutdown and its power relay (Rule 6.42, Help 252)
+  $('#mqHaPi').checked = !!c.haPi; $('#mqHaAuto').checked = !!c.haAutoShutdown;
+  const rs = $('#mqHaRelay'), outs = (S.config.elements || []).filter(e => e.type === 'digitalOut' && !['pump', 'valve', 'element'].includes(e.subtype));
+  rs.replaceChildren(h('option', { value: '' }, 'Choose Relay'), ...outs.map(e => h('option', { value: e.name, ...(e.name === c.haRelay ? { selected: true } : {}) }, e.label && e.label !== e.name ? `${e.label}  (${e.name})` : e.name)));
+  if (c.haRelay && !outs.some(e => e.name === c.haRelay)) rs.append(h('option', { value: c.haRelay, selected: true }, `${c.haRelay} (not in this Schema)`));
+  mqHaShow();
   const body = $('#mqItems'); body.innerHTML = '';
   for (const it of S.mqtt?.items || []) {
     // .API is the one switch (Rule 6.18): set in the item's Properties, shown here
@@ -20433,6 +20453,12 @@ for (const i of $$('#mqWhere input')) i.onchange = () => {
   const p = +$('#mqPort').value; if (p === 1883 || p === 8883) $('#mqPort').value = '';      // the other place's port does not fit
 };
 for (const i of $$('#mqHomeAt input')) i.onchange = () => mqWhereSet('home', i.checked ? i.value : '');
+function mqHaShow() {
+  $('#mqHaPiBox').classList.toggle('hidden', !$('#mqHaPi').checked);
+  $('#mqHaAutoBox').classList.toggle('hidden', !($('#mqHaPi').checked && $('#mqHaAuto').checked));
+}
+$('#mqHaPi').onchange = mqHaShow; $('#mqHaAuto').onchange = mqHaShow;
+$('#mqHaHelp').onclick = e => { e.preventDefault(); openHelp('252-home-assistant-pi-power-relay'); };
 $('#saveMqtt').onclick = guard(async () => {
   const items = {};
   const where = mqWhereNow();
@@ -20442,10 +20468,13 @@ $('#saveMqtt').onclick = guard(async () => {
     enabled: $('#mqEnabled').checked, where, homeAt: mqHomeAtNow(), tls: where === 'cloud', host: $('#mqHost').value.trim(), port: +$('#mqPort').value || 0,
     username: $('#mqUser').value.trim(), baseTopic: $('#mqBase').value.trim(), homeAssistant: { enabled: $('#mqHa').checked },
     scripts: $$('#mqScripts input:checked').map(i => i.value), items,
+    haPi: $('#mqHaPi').checked, haAutoShutdown: $('#mqHaPi').checked && $('#mqHaAuto').checked, haRelay: $('#mqHaRelay').value,
   };
+  if (body.haAutoShutdown && !body.haRelay) throw new Error('Pi Auto Shutdown: choose the Power relay (add it on the Build Tab first), or untick Pi Auto Shutdown');
   if ($('#mqPass').value) body.password = $('#mqPass').value;
   if (body.enabled && !body.host) throw new Error(where === 'cloud' ? 'Enter the Broker address the cloud service gave you' : 'Enter the Broker address (your Home Assistant address)');
   await api('PUT', '/ui/mqtt', body);
+  if ($('#mqVoice').checked !== voiceOn()) await api('PUT', '/ui/settings', { brewDefaults: { ...(S.config.brewDefaults || {}), voiceCommands: $('#mqVoice').checked } });
   await load(); savedPop('MQTT and voice saved');
 });
 

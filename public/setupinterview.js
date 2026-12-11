@@ -1804,6 +1804,12 @@ export const SETUP_QUESTIONS = [
     ask: a => `How high is your brewery above sea level (${a.units === 'Metric' ? 'meters' : 'feet'})?`,
     why: 'Water boils at a lower temperature up high. Skynet keeps it in meters inside and shows it in your Units.',
     start: (ctx, a) => ctx.boil?.elevationM == null ? '' : Math.round(a?.units === 'Metric' ? ctx.boil.elevationM : ctx.boil.elevationM / US_FT) },
+  // Voice Commands (OakBarn Brewery, 2026-12-11: "a Check Box for Voice Commands that is in settings and the interview"), the same tick as
+  // Settings > MQTT and voice: Yes, every dialog's Voice Command same as Label starts ticked; No, it starts unticked and can still be ticked
+  { id: 'voiceCommands', step: 'Other Defaults', kind: 'yesno', tick: true, save: 'defaults',
+    ask: 'Will you use Voice Commands (Alexa, Google Home or Siri, through Home Assistant)?',
+    why: 'Yes: each new Device and Widget starts with its Voice Command the same as its Label and its .API at Read & Control, so the voice assistant can use it. No: it starts empty and Off, and you can still give any item one. It is also in Settings > MQTT and voice.',
+    start: ctx => ctx.defaults?.voiceCommands !== false },
 
   // ---- 6 Recipe Defaults: the Recipe Default Interview (Panel Update 17: "Opens the Recipe Default Interview"; item 7: "Yeast Starter goes to
   // Recipe Interview"). The defaults of a new User Recipe (☰ Menu > Default settings > New User Recipes). The Recipe Interview of a
