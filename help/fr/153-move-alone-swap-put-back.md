@@ -127,3 +127,11 @@ tout depuis le dernier Save layout.
 **Touche Suppr :** cliquez sur un objet en Edit layout et appuyez sur **Suppr** (Delete) ou sur **Retour arrière** (sur un Mac, la touche
 **delete**) pour le supprimer, comme Delete dans ses Properties. Ctrl+Z (Cmd+Z sur un Mac) le ramène. Elle ne fait rien pendant que vous tapez dans une case ou qu'une fenêtre est ouverte, et un objet
 verrouillé reste où il est.
+
+## Le Sparge Return et le Steam Slayer bougent avec leur cuve {#the-sparge-return-and-the-steam-slayer-move-with-their-vessel}
+
+Les pièces que Skynet construit pour le **Sparge Return** ou le **Steam Slayer** d'une cuve (le coude, la vanne, le Instrument Tee et sa sonde,
+le Steam Slayer, et les tuyaux entre eux) forment un seul ensemble. Tant que l'ensemble est joint à l'IP de la cuve, faites glisser la cuve,
+ou n'importe quelle pièce de l'ensemble, et la cuve et tout l'ensemble bougent ensemble, sans fenêtre pour cela. Pour déplacer l'ensemble
+seul, détachez ce joint (**🔓 Unlock its IPs** sur la cuve) : faire glisser n'importe quelle pièce déplace alors tout l'ensemble d'un bloc, et
+la cuve reste où elle est. Joignez-le de nouveau à l'IP de la cuve et il bouge de nouveau avec la cuve.

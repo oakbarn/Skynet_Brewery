@@ -5661,7 +5661,7 @@ function grabPopup(it, locked = []) {
   document.body.append(d); d.showModal();
 }
 // ask before this drag moves pipes? (not for a resize, a phone, or something the user already said to move with its pipes)
-const grabAsks = it => !grabNoAsk && !grabWith.has(it.id || it.name) && grabJoins(it).length > 0;
+const grabAsks = it => !grabNoAsk && !grabWith.has(it.id || it.name) && grabJoins(it).some(j => !(it.kind === 'vessel' && j.p.chainOf === it.id));      // its own Sparge Return / Steam Slayer run moves with it
 // A hose is a pipe that bends: a smooth curve through its points (Catmull-Rom spline drawn as Bezier curves)
 function hoseD(pts) {
   if (!pts.length) return '';
@@ -6406,6 +6406,9 @@ $('#ws').addEventListener('pointerdown', ev => {
   if (bundle) { item = bundle; sel = { kind: 'gfx', id: bundle.id }; node = $(`#ws .gfx[data-gid="${CSS.escape(bundle.id)}"]`) || node; }
   const bHost = sel.kind === 'el' && burnerOfIg(item, draft.elements);      // a Burner's Igniter: the drag moves the Burner, a double-click opens the Igniter (Rule 2.75)
   if (bHost) { item = bHost; sel = { kind: 'el', id: bHost.name }; node = $(`#ws .el[data-name="${CSS.escape(bHost.name)}"]`) || node; }
+  const cHost = chainHost(item);      // a piece of a Sparge Return / Steam Slayer run joined to its vessel: the drag moves the vessel and the run
+  const cRun = !cHost && item?.chainOf && !item.locked ? [[item.chainOf, item.chainK]] : null;      // let go of its vessel: the run moves as one unit
+  if (cHost) { hitUnit ||= item.id; item = cHost; sel = { kind: 'gfx', id: cHost.id }; node = $(`#ws .gfx[data-gid="${CSS.escape(cHost.id)}"]`) || node; }
   startLongPress(ev, sel.kind, hitUnit || sel.id);
   $$('#ws .sel').forEach(n => n.classList.remove('sel')); node.classList.add('sel'); updLockBtn();
   if (noMove()) { drag = null; ev.preventDefault(); return; }   // a phone or tablet: select only, no move or resize
@@ -6420,8 +6423,10 @@ $('#ws').addEventListener('pointerdown', ev => {
     if (grabJoins(item).length && !lockedRiders(item, true).length) { drag.ask = true; drag.riders = riders; }
     ev.preventDefault(); return;
   }
-  drag = { mode: !pip && !bundle && (!item.bundled || isUnit(item) || isSkyV(item)) && ev.target.classList.contains('rs') ? 'resize' : 'move', dir: ev.target.dataset?.rs || 'se', item, node, start: p, orig: { x: item.x || 0, y: item.y || 0, w: item.w || 120, h: item.h || 60 } };
+  drag = { mode: !pip && !bundle && !cHost && (!item.bundled || isUnit(item) || isSkyV(item)) && ev.target.classList.contains('rs') ? 'resize' : 'move', dir: ev.target.dataset?.rs || 'se', item, node, start: p, orig: { x: item.x || 0, y: item.y || 0, w: item.w || 120, h: item.h || 60 } };
   if (item.kind === 'vessel') drag.ports = bundleParts(item).map(g => ({ g, x: g.x || 0, y: g.y || 0 }));
+  if (drag.mode === 'move' && item.kind === 'vessel' && chainsOn(item).length) drag.chain = chainGroup(chainsOn(item));
+  if (drag.mode === 'move' && cRun) Object.assign(drag, { mode: 'group' }, chainGroup(cRun));
   // pipes joined to it: ask first (Rule 5.37); Shift held as it is pressed moves it with all its pipes at once (OakBarn Brewery,
   // 2026-11-24: "Left Mouse Key + a Key to move something with all connected pipes"; Shift + left click is free on every system, Rule 2.73)
   if (drag.mode === 'move' && grabAsks(item) && !ev.shiftKey) drag.ask = true;
@@ -6475,6 +6480,7 @@ $('#ws').addEventListener('pointermove', ev => {
     drag.item.x = drag.orig.x + mx; drag.item.y = drag.orig.y + my;
     const de = isClone(drag.item) ? cloneEl(drag.item) : drag.item;      // a clone is drawn as its parent, at its own place
     place(drag.node, de.kind ? de : elGeom(de)); if (hasIps(de)) placeDevIps(de); if (isMv(de)) placeEqIps(de); if (de.kind === 'ip' || hasIps(de)) renderPipes(); if (de.gasValve) seatIgniterNode(de);
+    if (drag.chain) moveGroup(drag.chain, mx, my);      // its Sparge Return / Steam Slayer run comes along
   }
   else if (drag.mode === 'resize') {
     const k = !drag.item.kind ? elK(drag.item) : 1;   // dragging the corner of a scaled device: store its size at pipe size 10
@@ -11250,8 +11256,42 @@ const vbClear = (g, at, D) => [D[0] < 0 ? Math.min(at[0], g.x - VB_GAP) : D[0] >
 // tight (the Setup Interview's chains, OakBarn Brewery, 2026-12-06: "The Sparge outlet is disjointed and huge and not the daisy chain picture.
 // It needs to look like the ones and in proportion to the ones in the interview"): the first piece right on the vessel's wall, each next one
 // joined straight on the one before (no pipe between), every piece sized by the vessel (how.fitH, fitW, px)
+// The Sparge Return and the Steam Slayer are one bundle (OakBarn Brewery, 2026-12-11: "connect the parts elbow, valve, Instrument tee into a
+// bundle"; "steam slayer and sparge move with vessel unless the IP connection to vessel is unlocked, then as a unit by itself"): every piece
+// built for the run (fittings, their IPs, valves, the probe, the pipes between them) carries chainOf (the vessel) and chainK (its opening).
+// While the run is joined to the vessel's IP, a drag on the vessel or on any piece moves the vessel with the whole run; 🔓 Unlock its IPs
+// on the vessel lets go of that join, and then a drag on any piece moves the run as one unit, the vessel staying put.
+const isChainRun = (k, pieces) => /sparge|steamSlayer/i.test(k) || pieces.some(p => /^r?[sS]teamSlayer$/.test(p));
+function chainTag(g, k, before, valves) {
+  for (const o of draft.graphics) if (!before.has(o) && o.workspace === g.workspace) Object.assign(o, { chainOf: g.id, chainK: k });
+  for (const v of valves || []) { const e = v?.dev && draft.elements.find(x => x.name === v.dev); if (e) Object.assign(e, { chainOf: g.id, chainK: k }); }
+}
+const chainItems = (vid, k) => [...draft.graphics, ...draft.elements].filter(o => o.chainOf === vid && o.chainK === k);
+// the run is joined to its vessel while one of its pipes still ends on the vessel's IP for it
+function chainJoined(v, k) {
+  const ip = v && vbIpOf(v, k); if (!ip) return false;
+  return draft.graphics.some(p => p.kind === 'pipe' && p.chainOf === v.id && p.chainK === k && (p.from === ip.id || p.to === ip.id));
+}
+// the vessel a piece moves with: its run is still joined to it
+function chainHost(it) {
+  if (!it?.chainOf) return null;
+  const v = draft.graphics.find(x => x.id === it.chainOf && x.kind === 'vessel');
+  return v && chainJoined(v, it.chainK) ? v : null;
+}
+// what moves with a run, as moveGroup takes it: its pieces whole, its own pipes whole; another pipe on one of its IPs moves only that end
+function chainGroup(runs) {
+  const items = runs.flatMap(([vid, k]) => chainItems(vid, k)), things = items.filter(o => o.kind !== 'pipe'), own = new Set(items.filter(o => o.kind === 'pipe'));
+  const ids = new Set(things.flatMap(o => [...(o.kind === 'ip' ? [o.id] : []), ...grabIpIds(o)]));
+  const pipes = [...own].map(p => ({ p, k: 'all', pts: clone(p.points) }));
+  for (const p of draft.graphics.filter(g => g.kind === 'pipe' && !own.has(g) && !g.locked && (g.points || []).length >= 2)) {
+    const a = ids.has(p.from), b = ids.has(p.to); if (a || b) pipes.push({ p, k: a && b ? 'all' : a ? 'from' : 'to', pts: clone(p.points) });
+  }
+  return { things: things.map(o => ({ o, x: o.x || 0, y: o.y || 0 })), pipes };
+}
+const chainsOn = v => Object.keys(v?.vbChains || {}).filter(k => chainJoined(v, k)).map(k => [v.id, k]);
 function vbChainBuild(g, k, pieces, valves, dir = null, tight = false) {      // dir: the way the run leaves the vessel, when not from where its IP is
   const ws = g.workspace, ip = vbIpOf(g, k); if (!ip) throw new Error('Its IP is not on the vessel');
+  const before = new Set(draft.graphics);
   let D = dir || vbDirOf(g, k), prevId = ip.id, prevC = ipCenter(ip);
   const fx = (prevC[0] - g.x) / (g.w || 1), size = g.std?.size || 1.5;       // its pipes are the size of the vessel's opening
   pieces.forEach((p, i) => {
@@ -11269,6 +11309,7 @@ function vbChainBuild(g, k, pieces, valves, dir = null, tight = false) {      //
     const r = vbPlaceFit(p, ws, at, D, turn, join, valves[i] || {});
     prevId = r.outA.id; prevC = r.outA.c; D = r.outA.v.map(Math.round);
   });
+  if (isChainRun(k, pieces)) chainTag(g, k, before, valves);
   return prevId;      // the IP at the end of the run
 }
 // the pieces dialog for one opening; a valve is picked from the existing ones, or added (a Motorized Ball Valve, or a Manual Valve Widget)
