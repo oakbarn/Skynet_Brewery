@@ -281,6 +281,9 @@ const boilProfileOf = rc => brewProfiles.boil.list().find(x => x.id === (rc?.boi
 const sendHopAlert = a => {
   const alarms = hopAlertToAlarms(store, a);
   if (!alarms.length) engine.print('system', `Hop alert: ${a.text} (no Alarm on a Tab shows the hop alerts: switch on Shows the hop alerts on a Pre-Hop or User Alarm)`);
+  // "Add the Hops would be an Alarm that needs to pause to be clicked before proceeding. The Pre Hop alarm does not need to be clicked to
+  // proceed" (OakBarn Brewery, 2026-12-11): a drop holds the Process that runs the hop alerts until it is clicked; a warning never does
+  if (a.kind === 'drop' && /^Process /.test(a.by ?? '')) engine.hopHold(a.by.slice(8), a, alarms);
   broadcast('hopAlert', { ...a, alarms });
 };
 const hopAlerts = new HopAlerts({ store, timers: engine.brewTimers, clock: () => clock.now(), send: sendHopAlert, defaults: () => store.config.brewDefaults ?? {}, recipe: currentRecipe, boilProfile: boilProfileOf });
@@ -314,7 +317,7 @@ engine.onRecipe = (cmd, args, by) => {
   }
   if (cmd === 'start') return hopAlerts.start(args[0], `Process ${by}`, args[1]);
   if (cmd === 'stop') return hopAlerts.stop() ? 'Hop alerts stopped' : 'Hop alerts were not running';
-  if (cmd === 'alert') return hopAlerts.sendAlert(args[0]);      // hop_alert "Mash" (Rule 17.20)
+  if (cmd === 'alert') return hopAlerts.sendAlert(args[0], `Process ${by}`);      // hop_alert "Mash" (Rule 17.20)
 };
 if (schemas.ensure()) console.log(`Your setup is now the Schema "${store.config.schema.name}" (config/schemas)`);
 // no daily backup: a Schema is backed up every time a change is saved (OakBarn Brewery, 2026-11-13, Rule 9.17)
@@ -337,7 +340,7 @@ function broadcast(type, data) {
 }
 function flush() { if (Object.keys(pending).length) { broadcast('values', pending); pending = Object.create(null); } }
 store.on('change', (name, prop, v) => {
-  if (prop === 'active' && v === false) hopAlarmOff(store, name);      // the next hop alert starts a new text
+  if (prop === 'active' && v === false) { hopAlarmOff(store, name); engine.hopSweep(); }      // the next hop alert starts a new text; a hop drop clicked Off lets its Process go on
   // a Momentary button's short "true" is sent at once so every screen sees the flash
   if (v === false && pending[name]?.[prop] === true) flush();
   (pending[name] ??= {})[prop] = plain(v);

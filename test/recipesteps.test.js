@@ -53,7 +53,7 @@ assert.deepEqual(interviewRecipe(a).recipeSteps, [{ what: 'Run the wort through 
 
 // the Process: each due step is an ask with Done, in order; none: straight on
 const d = fs.mkdtempSync(path.join(os.tmpdir(), 'skrs-'));
-fs.writeFileSync(path.join(d, 'c.json'), JSON.stringify({ elements: [] }));
+fs.writeFileSync(path.join(d, 'c.json'), JSON.stringify({ elements: [{ name: 'BD', type: 'alarm', alarmClass: 'user', kind: 'brewflow', label: 'Brew Day', processAlarms: true }] }));      // its Alarm shows them (Rule 16.5)
 const store = new Store(path.join(d, 'c.json'), path.join(d, 'data')); store.load();
 const eng = new Engine(store, path.join(d, 'scripts'), { logNow() {} });
 fs.mkdirSync(path.join(d, 'scripts'), { recursive: true });

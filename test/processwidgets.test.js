@@ -108,15 +108,66 @@ assert.equal(get('Music', 'active'), true, 'a Sound only Alarm keeps playing');
   assert.equal(st.getProp('g_Ans', 'value'), 5);
   assert.equal(on(), true, 'answered: the next one comes On'); assert.match(text(), /^Add the Whirlfloc/);
   st.setProp(bd.name, 'active', false, 'user'); await wait(400); assert.equal(on(), false);
+  // the Transfer Profile's asks have both too ("an Ask could have Both"): its choice of buttons and its blue "SPG is good"
+  {
+    const src = fs.readFileSync(path.join(ROOT, 'lib/engine.js'), 'utf8');
+    const tx = src.slice(src.indexOf('confirm what is in ${nm} now'), src.indexOf('is good.`, null, false, null, { good: true, alarm: true })') + 60);
+    assert.equal((tx.match(/alarm: true/g) || []).length, 5, 'every Transfer Profile ask is a Process alarm');
+    const inst = { name: 'tx', stopFlag: false };
+    const q = eng._ask(inst, 'Save the new rate?', null, false, [['✔ Save the new rate', 'yes'], ['✖ Keep the saved rate', 'no']], { alarm: true });
+    await wait(200);
+    const qa = asks.find(a => a.process === 'tx');
+    assert.ok(qa?.both && qa.choices, 'choices: the pop-up shows with the Alarm');
+    assert.equal(on(), true); assert.equal(text(), `Save the new rate?\n${ASK_BOTH_TAIL}`);
+    eng.confirmValve('ask:tx', 'no'); assert.equal((await q).answer, 'no');
+    assert.equal(on(), false, 'answered: the Alarm goes Off');
+    const g = eng._ask(inst, 'The SPG is good.', null, false, null, { good: true, alarm: true }); await wait(200);
+    assert.ok(asks.find(a => a.process === 'tx')?.both, 'the blue note keeps its pop-up too');
+    assert.equal(text(), `The SPG is good.\n${ASK_ALARM_TAIL}`, 'tapping the Alarm Off is Done for it');
+    st.setProp(bd.name, 'active', false, 'user'); await g; assert.equal(on(), false);
+  }
   // a stopped Process takes its alarm away
   eng.start('pa'); await wait(300); assert.equal(on(), true);
   eng.stop('pa'); await wait(300); assert.equal(on(), false, 'stopped: Off');
-  // no Alarm shows them: the pop-up, and the log says why, once
+  // no Alarm shows them ("have the process not wait for now"): a plain ask is skipped, no pop-up, and the log keeps its words
   st.config.elements[0].processAlarms = false; out.length = 0;
   eng.start('pa'); await wait(300);
-  assert.ok(!asks.find(a => a.process === 'pa')?.alarms, 'the pop-up shows it');
-  assert.ok(out.some(t => /no Alarm on a Tab shows the Process alarms/.test(t)));
-  eng.stop('pa'); await wait(200);
+  assert.ok(!asks.find(a => a.process === 'pa'), 'no pop-up');
+  assert.ok(out.includes('after one'), 'no wait');
+  assert.ok(out.some(t => /^Skipped, no Alarm on a Tab shows the Process alarms .*: Add the Whirlfloc/.test(t)));
+  // one that needs typing still has its pop-up for the answer
+  eng.start('pi'); await wait(300);
+  assert.ok(asks.find(a => a.process === 'pi')?.input, 'the pop-up takes the answer');
+  eng.confirmValve('ask:pi', '7'); await wait(300);
+  st.config.elements[0].processAlarms = true;
+
+  // a hop drop holds its Process until clicked; a warning never does (2026-12-11)
+  const hopEl = { name: 'Hop_Alm', type: 'alarm', alarmClass: 'prehop', kind: 'hop', label: 'Hop', recipeAlerts: true, workspace: 'Brew House' };
+  fs.writeFileSync(path.join(d2, 'scripts', 'boil.txt'), 'sleep 300\nprint "boil line 2"\nsleep 300\nprint "boil done"\n');
+  out.length = 0; eng.start('boil'); await wait(100);
+  eng.hopHold('boil', { kind: 'drop', text: 'Add Hop Group 1 now' }, []);      // no Alarm: a pop-up with Done
+  await wait(500);
+  const hp = asks.find(a => a.process === 'boil' && a.hop);
+  assert.ok(hp && !hp.alarms && /Press Done when they are in/.test(hp.label), 'no hop Alarm: the pop-up takes the click');
+  assert.ok(!out.includes('boil line 2'), 'the Process waits after the line it was on');
+  eng.confirmValve(hp.name); await wait(300);
+  assert.ok(out.includes('boil line 2'), 'clicked: it goes on');
+  await wait(400); assert.ok(out.includes('boil done'));
+  // with a hop Alarm: clicking the Alarm Off lets it go on; Done by voice turns the Alarm Off too
+  st.config.elements.push(hopEl); st.load?.call && 0;
+  out.length = 0; eng.start('boil'); await wait(100);
+  st.rt.set('Hop_Alm', { active: true });
+  eng.hopHold('boil', { kind: 'drop', text: 'Add Hop Group 2 now' }, ['Hop_Alm']); await wait(500);
+  assert.ok(asks.find(a => a.process === 'boil' && a.hop)?.alarms, 'on the Alarm: no pop-up');
+  assert.ok(!out.includes('boil line 2'));
+  st.rt.get('Hop_Alm').active = false; eng.hopSweep(); await wait(300);
+  assert.ok(out.includes('boil line 2'), 'the Alarm clicked Off: it goes on');
+  await wait(400);
+  // stopped while held: the hold goes
+  out.length = 0; eng.start('boil'); await wait(100);
+  eng.hopHold('boil', { kind: 'drop', text: 'Add Hop Group 3 now' }, []); await wait(400);
+  eng.stop('boil'); await wait(300);
+  assert.ok(!asks.some(a => a.hop), 'stopped: no hop pop-up left');
   clearTimeout(st._persistTimer);
 }
 
@@ -154,6 +205,9 @@ assert.equal(get('Music', 'active'), true, 'a Sound only Alarm keeps playing');
   assert.ok(app.includes('!(a.alarms?.length && !a.both)'), 'a Process alarm on its Alarm shows no pop-up, unless it needs an answer');
   const srv = fs.readFileSync(path.join(ROOT, 'server.js'), 'utf8');
   assert.ok(srv.includes('send: sendHopAlert') && srv.includes('brewWidgets(store.config'));
+  assert.ok(srv.includes("a.kind === 'drop' && /^Process /.test(a.by ?? '')) engine.hopHold(") && srv.includes('engine.hopSweep()'), 'a drop holds the Process that runs the hop alerts');
+  const rcp = fs.readFileSync(path.join(ROOT, 'lib/recipe.js'), 'utf8');
+  assert.ok(rcp.includes('by: R.by }') && rcp.includes("...(by ? { by } : {})"), 'each alert says which Process sent it');
 }
 
 clearTimeout(store._persistTimer);

@@ -6488,13 +6488,16 @@ can add his own pictures and sounds"): it turns On every Alarm Widget with **Sho
 Alarm, Rule 7.21), its words as the Alarm's Text with "Tap the Alarm when it is done." under them, in the Alarm's own look, pictures
 and sound, and the Process waits. **Tapping the Alarm Off is Done**; Done and Alarm Off by voice or MQTT (Rule 6.14) do the same. Two at
 once (two Processes) come one after the other, oldest first. When it is done, or its Process stops, the Alarm goes Off. With no such
-Alarm on a Tab, the pop-up with ✔ Done shows it (so a Process never waits on something nobody can see) and the Process log says why,
-once a run. Building the Brew Day (Rule 16.3) puts a **Brew Day** Alarm (User Alarm, Brew Flow kind, Shows the Process alarms) on the
+Alarm on a Tab (OakBarn Brewery, 2026-12-11: "have the process not wait for now", until he sees it in a test), a plain one is
+**skipped**: no pop-up and no wait; the Process log keeps its words and says why. An ask that needs typing or a choice still has its
+pop-up for the answer. *Replaced (2026-12-11):* "the pop-up with ✔ Done shows it ... and the Process log says why, once a run". Building the Brew Day (Rule 16.3) puts a **Brew Day** Alarm (User Alarm, Brew Flow kind, Shows the Process alarms) on the
 Brew Day's Tab when the Schema has none; the 3 Vessel 1 Pump sample has one on its Brew House. Recipe Steps (Rule 17.24) come the same
 way. *Replaced (2026-12-11):* "shows a pop-up on every screen with ✔ Done and waits until an operator or Admin presses it." An `ask` that
 needs typing (`ask "text" Name`, below) has **both** (OakBarn Brewery, 2026-12-11: "an Ask could have Both. An Alarm and the Ask"): the
 Alarm comes On with "Answer it in the pop-up." under the words, and the pop-up takes the answer; answering it turns the Alarm Off
-(tapping the Alarm Off only quiets it, and Done by voice does not answer it). The Transfer Profile's asks (Rule 16.15) stay pop-ups.
+(tapping the Alarm Off only quiets it, and Done by voice does not answer it). The Transfer Profile's asks (Rule 16.15) have both the
+same way: its volumes, and Save the new rate / Keep the saved rate; its blue "SPG is good" keeps its pop-up too, and tapping the Alarm
+Off is Done for it.
 **`ask "text" Name`** (OakBarn Brewery, 2026-11-20, on the Fire Hose Set Time: "a dialog ask for the time a global variable") adds a
 **box for the answer** to the same pop-up, filled with what Name holds now. Name is a gGlobal, a Value Widget, a Time Widget or a DateTime Widget (Time and DateTime added 2026-11-26); ✔ Done puts the answer
 in it (a time as hh:mm:ss, a number, or words, by its kind) and the Process goes on. A blank or wrong answer is not taken: the pop-up
@@ -6663,7 +6666,8 @@ with their SPG Rate (seconds per gallon)").
   user if so"; "If less than .04 Blue PopUp that SPG was good"; was 2 standard deviations, 2026-11-20): each fill's real rate (seconds
   run / volume moved) goes in its column's history. The first is saved as the starting rate. After that it is compared with the saved
   rate, 5 decimals, in the shown unit: off by 0.049 or less, a blue pop-up says the SPG (SPL) is good and the saved rate stays; off by
-  more, one pop-up offers Save the new rate / Keep the saved rate, and the user decides.
+  more, one pop-up offers Save the new rate / Keep the saved rate, and the user decides. Each of these asks also turns On the Alarms
+  that show the Process alarms (Rule 16.5, 2026-12-11: "an Ask could have Both").
 - **No rate yet:** the first fill is a **1 minute calibration**, or **30 seconds** into a vessel of 5 gal or less (OakBarn Brewery,
   2026-12-04: "If the vessel is small (5 gal or less) a 2 minute fill might overfill it. So I would say start with a minute for a Vessel
   > 5 g."; "I may change the initial test fill time"; was 2 minutes). Both times are boxes under **First fill** on the Transfer
@@ -6738,7 +6742,13 @@ Pop Up"; "The XML import on the other hand is controlled and has no user input o
 Process, the Hop Warnings become Alarm Widgets"): it turns On every Alarm Widget with **Shows the hop alerts** switched on (a Pre-Hop or
 User Alarm, the ones with a Text, Rule 7.21). The alert's words are its Text, green behind them for a warning and red for a drop; a
 second alert before it is tapped Off is added under the first (a drop keeps the red). Its sound is the Alarm's own; every screen then
-says the alert (Rule 17.5). With no such Alarm on a Tab the Process log shows the alert and says so. Building the Brew Day (☰ Menu >
+says the alert (Rule 17.5). With no such Alarm on a Tab the Process log shows the alert and says so.
+**A drop holds its Process; a warning never does** (OakBarn Brewery, 2026-12-11: "Add the Hops would be an Alarm that needs to pause to
+be clicked before proceeding. The Pre Hop alarm does not need to be clicked to proceed but is based on a time before proceeding"): a
+drop sent by a Process's `start_hop_alerts` or `hop_alert` keeps that Process from going past the line it is on (a wait for the boil
+timer ends as normal; the next line waits) until the drop's Alarm is clicked Off, or Done is pressed (by voice too; its Alarm then goes
+Off). With no hop Alarm on a Tab a Brew Day pop-up with ✔ Done takes the click, so a drop always waits. The boil timer runs on. Hop
+alerts started from the Recipe tab hold nothing. Building the Brew Day (☰ Menu >
 Brew Process, Rule 16.3), as after a BeerXML or .bsmx import, puts a **Hop Alerts** Alarm (Pre-Hop, Shows the hop alerts) on the Brew
 Day's Tab when the Schema has none; the 3 Vessel 1 Pump sample has one on its Brew House. *Replaced (2026-12-05):* "a bar at the top of
 every screen (green for a warning, red for a drop) that stays until it is closed".
@@ -8631,7 +8641,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-01: Rule 2.75 changed: the 9. Help Language step is always open (no ⛔), and clicked from any page its Next ▶ or Skip goes back to that page. Help 248.
 - 2026-12-01: Rule 2.75 changed: the Welcome page is numbered 1.1 at the top (every page gets its number from OakBarn Brewery, page by page; a daughter dialog uses a letter, 1.1a) and its text is in a bigger font. Help 248.
 - 2026-12-01: Rule 2.75 changed: on the Units page only (to show how), ⬅ Click One sits beside the Tick Boxes until one is ticked, then Click Next ⬇ points at Next ▶. Help 248.
-- 2026-12-11: Rules 16.5, 17.24 and 7.21 changed (OakBarn Brewery: "Process alarms should be Alarm Widgets so a User can add his own pictures and sounds"): a plain `ask` and the Recipe Steps turn On the Alarm Widgets with Shows the Process alarms switched on; tapping the Alarm Off is Done; no such Alarm: the pop-up, and the log says why. Building the Brew Day adds a Brew Day Alarm; the 3 Vessel 1 Pump sample has one. An `ask` with an answer box has both ("an Ask could have Both. An Alarm and the Ask"): the Alarm On and the pop-up for the answer; answering turns the Alarm Off. Help 15, 99, 100, 107 (and French). Checked against both programs: the BruControl Import has no ask (only written in Skynet Processes).
+- 2026-12-11: Rules 16.5, 17.24 and 7.21 changed (OakBarn Brewery: "Process alarms should be Alarm Widgets so a User can add his own pictures and sounds"): a plain `ask` and the Recipe Steps turn On the Alarm Widgets with Shows the Process alarms switched on; tapping the Alarm Off is Done; no such Alarm: the pop-up, and the log says why. Building the Brew Day adds a Brew Day Alarm; the 3 Vessel 1 Pump sample has one. An `ask` with an answer box has both ("an Ask could have Both. An Alarm and the Ask"): the Alarm On and the pop-up for the answer; answering turns the Alarm Off; the Transfer Profile's asks too (Rule 16.15; the blue SPG is good keeps its pop-up, tapping the Alarm Off is Done for it). Then ("have the process not wait for now"): with no such Alarm a plain ask is skipped (no pop-up, no wait; the log keeps it). Rule 17.4 extended ("Add the Hops would be an Alarm that needs to pause to be clicked before proceeding. The Pre Hop alarm does not need to be clicked"): a hop drop holds the Process that sent it until clicked (no hop Alarm: a pop-up with Done); a warning never holds. Help 15, 99, 100, 107, 250 (and French). Checked against both programs: the BruControl Import has no ask (only written in Skynet Processes).
 - 2026-12-05: Rules 2.26, 17.4, 17.20 and 6.14 changed (OakBarn Brewery: "Alarms like Hop Warnings are Alarm Widgets, not the Red Pop Up. Same true for Override Button. It needs to be a Widget"; "Change all to the new standard"; "Need Voice Command to Cancel Alarm like 'Alarm Off'"): hop alerts turn On the Alarm Widgets with Shows the hop alerts (no bar on top); the Override pop-up is gone, an Override button can Show Only while its Process waits; building the Brew Day adds a Hop Alerts Alarm and that Override when the Schema has none; the 3 Vessel 1 Pump sample has both; voice and MQTT Alarm Off. Red pop-ups stay where the user writes no code (the Setup Interview, Save checks, the Error pop-up, Brain notices). Help 96, 99, 107, 15, 22, 240 (and French). Checked against both programs: the BruControl Import makes Alarm Widgets already and has no hop alerts or Override pop-up. (thread "Make Process alarms and Override Widgets", Process Updates Sandbox entry 16)
 - 2026-11-28: Rule 2.75 changed: Match each Device to a Port: a list of every Device; ⚙ Set opens the Add Device dialog of a build and 💾 Save keeps it on the list. Help 248.
 - 2026-11-28: Rule 2.75 changed: 🔨 Save and Build all: a new Schema (default) or this one, the vessels left to right (◀ ▶), built by the button only, each Device as SAVED on the list. Help 248.

@@ -56,6 +56,10 @@ chaque colonne.
   **Keep the saved rate** (garder le débit enregistré) si le remplissage s'est mal passé (un tuyau a glissé, le robinet était à moitié
   ouvert).
 
+Chacune de ces demandes (les volumes, le débit) allume aussi l'Alarm **Brew Day**, avec vos images et votre son : une Alarm avec
+**Shows the Process alarms** sur On. Répondez dans la fenêtre ; cela éteint l'Alarm. Pour la fenêtre bleue SPG est bon, toucher
+l'Alarm pour l'éteindre vaut aussi Done. Voir [Alarm Widget](107-alarm-widget).
+
 **Pas encore de débit ?** Le premier remplissage est un **étalonnage de 1 minute** (30 secondes dans une cuve de 5 gallons ou moins,
 pour ne pas la faire déborder). Changez ces deux durées dans **First fill** du Profil de transfert. Skynet le fait couler, demande le
 Measured Volume, garde le débit, puis remplit le reste à ce débit.
