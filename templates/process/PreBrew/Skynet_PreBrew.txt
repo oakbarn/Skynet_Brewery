@@ -3,6 +3,9 @@
 //About: Load or check the Recipe, pick the chilling water, pumps off and every valve closed, the equipment checked and locked. The same in every Schema.
 //MIT License Granted for all Scripts and Configurations
 //Copyright © OakBarn Brewery 2026
+// Home Assistant on its own Pi, powered by a relay only on brew days (Rule 6.42): on first, it starts while the Recipe is checked.
+// Nothing happens unless Pi Auto Shutdown is ticked in Settings > MQTT and voice
+ha_power_on
 step "Recipe"
 // A Brew Day always has a Recipe (Rule 16.14): with none loaded, the No Recipe Found pop-up leads the way to one
 ask_recipe
@@ -15,6 +18,7 @@ step "House cleaning: pumps off, valves closed"
 all_pumps_off
 sleep 1000
 close_all_valves
+wait_ha 5
 step "Equipment check"
 ask "Walk the brewery:\n- hoses on and clamped, drains closed\n- vessels clean and sanitizer ready\n- power or gas on, chiller water ready\nPress Done when all is ready."
 lock_Equipment

@@ -4027,7 +4027,9 @@ with a value has a **Database and .API** box at the end of its Properties:
 - Each reading is kept with its **time stamp** and the item's **hidden key** (Rule 3.10), so a renamed item keeps
   all its readings under today's name. The key never leaves the Brain. The database is SQLite on the Brain
   (free, SQL). An outside database (offload, reports and CSV from it, a "Database Not Available" pop-up) is later.
-- **.API**: Off (the start), **Read Only (Get: outside programs like Node-Red can read it.)**, **Read & Control (Get & Put:
+- **.API**: Off (the start; with **Voice Commands** ticked a new Device or Widget starts at **Read & Control**, a board reading at Read
+  Only, so a Voice Command works at once: OakBarn Brewery, 2026-12-11, picked "Read & Control"; an item already saved keeps what it
+  has, and Off picked on a new item stays Off), **Read Only (Get: outside programs like Node-Red can read it.)**, **Read & Control (Get & Put:
   outside programs like Node-Red can also control it.)** (Fritz, 2026-11-06, renamed from Get only / Get and Put; elsewhere in these Rules Get only = Read Only and
   Get and Put = Read & Control). Only items with .API on are in `/api/items`, MQTT and Home Assistant; only Read & Control can be
   changed from outside.
@@ -4103,7 +4105,7 @@ Inner Band Drive 1, Outer Band Drive 5, Calc Time 10 s, Output window 2 s. (thre
 
 6.18 **API_Name: the name a Voice Command says** (Fritz, 2026-11-06: "a new string field associated with API. API_Name. This
 field must be Unique. It is what a Voice Command would use. It would only be on the Database and API Popup"). Every Device and
-Widget with a value has an **API_Name** String, called **Voice Command**, on the **third line of its Properties, right under Label Visible**, with a **Voice Command same as Label** Tick Box beside Label Visible (ticked, it is the Label and follows it). It starts ticked on every dialog, unless its Voice Command was already typed different from its Label (OakBarn Brewery, 2026-12-06: "Default the Voice Command same as Label to checked on all dialogs"). It is not in the Database and .API pop-up.
+Widget with a value has an **API_Name** String, called **Voice Command**, on the **third line of its Properties, right under Label Visible**, with a **Voice Command same as Label** Tick Box beside Label Visible (ticked, it is the Label and follows it). It starts ticked on every dialog while **Voice Commands** is ticked, and unticked while it is not (the user can still tick it), unless its Voice Command was already typed (then ticked only when it is the same as its Label) (OakBarn Brewery, 2026-12-11: "a Check Box for Voice Commands that is in settings and the interview. If Clicked Yes, then the Check Box in any of the Dialogs for Voice Command as Label is Checked Yes. If No, the Check box is No, but still available for the User"). Voice Commands is in Settings > MQTT and voice and on the Setup Interview's Other Defaults (brewDefaults.voiceCommands, ticked to start). *Replaced (2026-12-06): "Default the Voice Command same as Label to checked on all dialogs".* It is not in the Database and .API pop-up.
 - It **must be Unique** in the Schema; capitals and extra spaces don't count (`Red Pump` = `red  pump`). Saving one that is
   already used is refused and says which item has it. Spaces are allowed; `< > : " / \ | ? *` are not; at most 60 characters.
 - It **may be blank, with a warning** that a Voice Command can't be used for that item (Fritz, 2026-11-06: "It can be blank,
@@ -4866,6 +4868,27 @@ Valves close. But that could be a SkyNet Button"; "And maybe fashioned after a r
    the big one after 2 seconds of hover. With no dialog open the Menu Bar's own are used. The rest of the Menu Bar stays behind the
    dialog.
 Help 244.
+6.42 **Home Assistant on a Pi, powered by a relay only on brew days** (OakBarn Brewery, 2026-12-11: "build the process in the back
+house where the user would supply the interface port for the relay to the Power supply and a simple diagram of how it would work with
+the Electric caveat displayed"; "a field ... for HA on Pi Check Box and under it an Pi Auto Shutdown check box in setting in the MQTT
+Section"). Home Assistant may run on its own Raspberry Pi and be on only on brew days.
+- **The start is by hand:** the brewer turns the Pi on and shuts it down from its web page. Settings > MQTT and voice has a **Home
+  Assistant on a Pi** Tick Box, and under it (shown only when ticked) **Pi Auto Shutdown** and its **Power relay**: a Digital Out the
+  brewer adds on the Build Tab on the Interface and Port that switches the Pi's power. Under it, the electrical warning (Rule 6.20)
+  and a link to Help 252, with a drawing of the wiring (switch the 5 V USB-C side; the wall power only with a rated relay wired by a
+  Licensed Electrician).
+- **Four Process commands**, in the Skynet PreBrew and Clean Templates (only added, Rule 16.1) and usable in any Process; they do
+  nothing (one Console line) while Pi Auto Shutdown is not ticked: `ha_power_on` (the relay On, PreBrew's first line), `wait_ha
+  [minutes]` (5 to start, 1 to 30: held like a wait until the MQTT broker answers; PreBrew, before the Equipment check),
+  `shutdown_ha [seconds]` (60 to start, 10 to 600; Clean, before the valves open to dry) and `ha_power_off` (right after it).
+- **The handshake:** shutdown_ha sends `shut down?` on `<Topic name>/ha/shutdown`; a Home Assistant automation (its YAML in Help
+  252) answers `shutting down` on `<Topic name>/ha/reply` and runs the host shutdown. Skynet waits until the broker is gone, then 30
+  seconds, then the next line turns the relay Off.
+- **Skynet never cuts the power by itself:** no MQTT, no answer, or a broker still up after 3 minutes is an error on that line with
+  the power left On, and the brewer picks (Rule 10.14): try again, or shut it down by hand and Resume at the next line.
+- **Quiet while off on purpose:** after the answer, a lost broker is not an error; Settings shows "Home Assistant is off" until it
+  connects again. **Emergency Off** (Rule 6.41) leaves the Power relay as it is. The simulator never asks the real Home Assistant.
+- Both programs: the Panel (lib/engine.js, lib/mqtt.js); the BruControl Import has no MQTT. Help 252.
 
 6.43 **The Wiring Table** (OakBarn Brewery, 2026-12-11: "I want a Dialog Built where I can add Interfaces and set ports on all devices in
 3 Vessel Sample to match my existing wiring"). One dialog sets the Interface and Port of every wired Device of the Schema loaded, so a
@@ -8464,6 +8487,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-10: Added Rule 2.83 A Yes / No pop-up starts on Yes (OakBarn Brewery, his save-defaults picture: "Default to Yes Not Help"): the shared Yes / No pop-up puts the focus on Yes when it opens, not on the ☰.
 - 2026-12-08: Rule 6.14 How is the MQTT Broker connected (OakBarn Brewery: "only offer what is possible so we do not confuse user"; "the appropriate boxes and Check marks for Cloud or Home"): Settings > MQTT and voice has Home network / Cloud Tick Boxes in place of the Encrypted (TLS) switch; Home = plain, port 1883, then On this computer (the Brain, localhost filled in), On Home Assistant or On another Pi or computer, each with What to do steps (Brain steps by its computer: Windows, Pi or Linux, Mac); Pi first install step [6/7] installs Mosquitto on y; Move Brain step 4. MQTT; Cloud = TLS, port 8883; Broker address hints for each. Help 15 (and French). Checked against both programs: the BruControl Import has no MQTT.
 - 2026-12-10: Setup Interview markups (OakBarn Brewery): 4.17 What is Vessel n used for? starts on the use still needed (2 vessels: BK, HLT or BK and HLT -> Mash Tun, Mash Tun -> BK and HLT; Vessel 3 = the one of HLT, Mash Tun, BK left; Vessel 2 of 3 only when Vessel 1 is BK and HLT; not found, and Vessel 4 on: nothing ticked); 6.12 the focus on the highest blue ⚙ Set, all saved: Next ▶; the ⚙ Set pop-up of an Igniter (Igniter Type, Overlay Type, Overlay, then 💾 Save) and a Pump (Cover, Overlay, then 💾 Save); Open IP warning in his words; 7.1 a section with one item or none not shown, and the counts list gone; the Vessel Builder panel shows only what is still to pick (no ✓ lines, no panel when nothing is left) and sits under the Edit layout bar. Help 166, 248.
+- 2026-12-11: Added Rule 6.42 Home Assistant on a Pi, powered by a relay only on brew days (OakBarn Brewery): Settings > MQTT and voice Home Assistant on a Pi, Pi Auto Shutdown and Power relay; ha_power_on, wait_ha, shutdown_ha, ha_power_off in PreBrew and Clean; the MQTT handshake; never cuts the power by itself; quiet while off; Emergency Off leaves the relay. Rule 6.18: Voice Commands Tick Box (Settings and Setup Interview) decides how Voice Command same as Label starts. Rule 6.14: with Voice Commands ticked a new item's .API starts at Read & Control (board readings Read Only). Help 252, 144.
 - 2026-12-10: Help buttons that name a page alone (Setup Interview, Recipe Interview, Sky Search) open that page again; they opened a broken link to Help page "2".
 - 2026-12-09: Rule 18.28 No leaving with a mandatory field blank (OakBarn Brewery: "should never get off a screen with save or next if a field is mandatory. Only close"): Save, ➕ Add, Next ▶ and Skip wait in every dialog and Setup Interview page; only Close and ✕ (and Delete) leave; ◀ Back still goes back. Rule 2.75: a Hover Help page right before Vessel 1's Size page ("Have this page right before the real 4.6 so they can see the hover help and how to access"; "Enter any field and like clicking next, goes to the regular 4.6"); a vessel box saved on Choose takes the Hot Side Vessel Default Drain / Tangential Valve ("default saved on vessel 1. This is not defaulted"). Help 248 (and French). Checked against both programs: the BruControl Import keeps its own dialogs (Rule 18.28 already covers its Label).
 - 2026-12-09: Rule 2.75 Pre-Made Manifold on the Build Tab (OakBarn Brewery, his "1 pump 2 vessels" Build Tab): with 1 or 2 vessels the Outlet row ends on an Elbow past the last vessel's Outlet line and drops to the pump there (was a Tee between the 2 vessels); 3 or more keep the Tee between the middle vessels. Help 248 (and French). Checked against both programs: the BruControl Import has no Pre-Made Manifold.

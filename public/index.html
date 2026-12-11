@@ -658,6 +658,16 @@
         <label>Topic name<input id="mqBase" placeholder="brewpanel"></label>
       </div>
       <div class="checks"><label><input type="checkbox" class="swc" id="mqHa"> Announce to Home Assistant (needed for Alexa, Google Home and Siri)</label></div>
+      <div class="checks"><label title="Ticked: new Devices and Widgets start with Voice Command same as Label ticked and .API at Read &amp; Control. Not ticked: unticked and Off, and you can still change them."><input type="checkbox" id="mqVoice"> Voice Commands</label></div>
+      <div class="checks"><label title="Home Assistant runs on its own Raspberry Pi."><input type="checkbox" id="mqHaPi"> Home Assistant on a Pi</label></div>
+      <div id="mqHaPiBox" class="hidden" style="margin-left:1.6em">
+        <div class="checks"><label title="A relay powers the Home Assistant Pi only on brew days. The Brew Day turns it on at PreBrew and asks Home Assistant to shut down at the end of Clean, then turns it off. Not ticked: turn it on and off by hand."><input type="checkbox" id="mqHaAuto"> Pi Auto Shutdown</label></div>
+        <div id="mqHaAutoBox" class="hidden">
+          <div style="display:flex;align-items:center;gap:.5em"><label for="mqHaRelay">Power relay</label><select id="mqHaRelay" style="width:auto;min-width:16em" title="The relay that switches the Home Assistant Pi's power: a Digital Out on its Interface and Port. Add it on the Build Tab first."></select></div>
+          <p class="bad"><b>⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.</b></p>
+          <p class="muted">Home Assistant needs a small automation that answers Skynet before it shuts down. <a href="#" id="mqHaHelp">How it works, the wiring and the automation (Help)</a></p>
+        </div>
+      </div>
       <p class="muted"><b>.API is the one switch</b> for the web API, MQTT and voice, in each Device's or Widget's Properties: <b>Off</b> = not shared, <b>Read Only</b> = they can read it, <b>Read &amp; Control</b> = they can also change it. Inputs from hardware are always read only. A shared alarm can always be silenced, and every process can be stopped. They can only start the processes you tick below.</p>
       <table class="grid"><thead><tr><th>Device or Widget</th><th>Type</th><th>.API</th></tr></thead><tbody id="mqItems"></tbody></table>
       <div>Voice and MQTT may <b>start</b> these processes:</div>
