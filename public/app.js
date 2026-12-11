@@ -63,6 +63,7 @@ import { tabPieces, copyTab, nextFree, processesUsing, processCopyName } from '.
 import { skyConfirm } from './skyconfirm.js';      // the one shared Skynet confirm box (Rule 2.64)
 import { ifaceUse, useNames, inUse, moveIface, pinsShown, removeTip, devicesOffBoard } from './ifaceremove.js';      // Removing an Interface safely (Panel Updates entry 29, Rule 2.63)      // Copy a whole Tab on New tab (Rule 4.8)
 import { wiringRows, wiringKind, portChoices, owChoiceText, owChoiceOf, wiredAs, rowProblem, applyWiring, portLocked } from './wiring.js';      // the Wiring Table (Rule 6.43)
+import { roleMatch } from './rolematch.js';      // Brew Process jobs from what each vessel is (Rule 6.44)
 import { pipeCrossings, crossBox, CROSS_EDGE } from './pipecross.js';      // a pipe crossing with no joint never looks joined (Rule 5.44)
 import { openColorPicker, hexToRgb, rgbText, rgbNums, parseRgb } from './colorpick.js';      // the Color Picker (Pickr, Rule 2.48)
 import { CV_FORMATS, cvDataType, isCodeValue, codeWithValue } from './codevalue.js';
@@ -18587,7 +18588,30 @@ const WIRING_TIPS = {
   name: 'The Device name. A Device that has its Suggested Name follows its new Port. Untick to keep the old name.',
   fixed: 'Set in its own Properties.',
   real: 'Wired to a real board: its Port is locked. Only a sample board\'s Ports change here.',
+  jobs: 'Fills the heater and probe jobs of the Brew Process from what each vessel is (HLT, Mash Tun, Brew Kettle). When two vessels do the same job, you pick which one.',
 };
+// Brew Process jobs from what each vessel is (OakBarn Brewery, 2026-12-11, Rule 6.44): each heater and probe job of the Brew Process
+// (☰ Menu > Brew Process) takes the Device built into the vessel with that role (HLT, Mash Tun, Brew Kettle). When two or more
+// vessels have the role (two HLTs), the brewer picks once for that job. The Brew Day Processes are built again when they exist.
+async function brewJobsFromVessels() {
+  const bp = await api('GET', '/ui/brewprocess'), cur = bp.setup?.fields || {}, m = roleMatch(S.config, cur, { refill: true });
+  if (!Object.keys(m.set).length && !m.ask.length) { toast('No vessel is set as an HLT, Mash Tun or Brew Kettle with a heater or probe built in, so there is nothing to fill.', true, 9000); return; }
+  const fields = { ...m.set };
+  for (const a of m.ask) {
+    const pick = await choose(`${bp.fields[a.job]?.title || a.job}: more than one vessel can do this job. Which one does the Brew Process use?`,
+      a.choices.map(c => [`${c.vessel}: ${c.name}`, c.name]), cur[a.job]);
+    if (pick === undefined) return;      // Cancel: nothing changes
+    fields[a.job] = pick;
+  }
+  const changes = Object.entries(fields).filter(([j, n]) => cur[j] !== n);
+  if (!changes.length) { toast('The Brew Process jobs already match your vessels.'); return; }
+  if (!await skyConfirm('Change these Brew Process jobs?\n\n' + changes.map(([j, n]) => `${bp.fields[j]?.title || j}: ${n}`).join('\n'), { ok: 'Save', danger: false })) return;
+  await api('PUT', '/ui/brewprocess', { fields }); BP = null;
+  if (bp.processes?.length) {
+    const r = await api('POST', '/ui/brewprocess/build'); await load(); renderTabs(); renderWs();
+    savedPop(`${changes.length} Brew Process job${changes.length === 1 ? '' : 's'} set. Built again: ${r.built.join(', ')}.`);
+  } else { await load(); savedPop(`${changes.length} Brew Process job${changes.length === 1 ? '' : 's'} set. Build the Brew Day on ☰ Menu > Brew Process.`); }
+}
 async function wiringDialog() {
   if (!can('admin')) { toast('Only an admin can change the wiring', true); return; }
   if (editing) { toast(MENU_BUILD_MSG); return; }
@@ -18672,9 +18696,13 @@ async function wiringDialog() {
     savedPop(`${r0.changed.length} Device${r0.changed.length === 1 ? '' : 's'} rewired` + (r0.renames.size ? `, ${r0.renames.size} renamed.` : '.') + renameNote(r));
   });
   const addIf = h('button', { type: 'button', title: 'Add a board. It is then in every Interface list here.', onclick: guard(async () => { if (await addInterfaceDialog({})) { await load(); draw(); } }) }, '➕ Add Interface…');
+  const jobsBtn = h('button', { type: 'button', 'data-help': WIRING_TIPS.jobs, onclick: guard(async () => {
+    if (dirty()) throw new Error('Save the wiring first: the Brew Process jobs use the saved Device names.');
+    await brewJobsFromVessels();
+  }) }, '🍺 Brew Process jobs from vessels…');
   const th = (t, k) => h('th', { 'data-help': WIRING_TIPS[k] }, t);
   dlg.append(h('div', { class: 'bar dlgBar' }, h('h3', {}, '🧵 Wiring Table'), h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' }, save, undo, close, x)),
-    h('div', { class: 'bar' }, addIf),
+    h('div', { class: 'bar' }, addIf, jobsBtn),
     h('table', { class: 'grid wiringTable', 'data-hover-titles': '' }, h('thead', {}, h('tr', {}, th('Tab', 'tab'), th('Label', 'label'), th('Device Type', 'type'), th('Interface', 'iface'), th('Port', 'port'), th('Name', 'name'))), body));
   draw();
   dlg.showModal();

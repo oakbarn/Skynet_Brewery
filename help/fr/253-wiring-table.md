@@ -65,3 +65,20 @@ s'affiche une fois sous une ligne que vous avez changée ; il n'empêche pas Sav
 
 En haut à droite, toujours dans le même ordre : **💾 Save** enregistre et reste ouvert, **Undo** revient au dernier enregistrement,
 **Close** et **✕** ferment (ils demandent d'abord si quelque chose n'est pas enregistré).
+
+## Tâches du Brew Process d'après vos cuves {#brew-process-jobs-from-your-vessels}
+
+Chaque cuve sait ce qu'elle est : un HLT, une Mash Tun ou une Brew Kettle. Une fois vos appareils câblés, appuyez sur
+**🍺 Brew Process jobs from vessels…** au-dessus du tableau. Les tâches de chauffe et de sonde du Brew Process (☰ Menu > Brew Process)
+reçoivent les appareils intégrés à la cuve qui fait chaque tâche : la chauffe et la sonde du HLT, la sonde de la Mash Tun, la chauffe
+et la sonde de la Brew Kettle.
+
+- Quand deux cuves peuvent faire la même tâche (deux HLT, par exemple), on vous demande une seule fois pour cette tâche laquelle le
+  Brew Process utilise.
+- Avant tout changement, une fenêtre liste les tâches qui changent ; **Save** les règle.
+- Quand vos Process du Brew Day sont déjà construits, ils sont reconstruits avec les nouveaux appareils. Sinon, construisez-les dans
+  **☰ Menu > Brew Process**.
+- Enregistrez d'abord votre câblage : les tâches utilisent les noms d'appareils enregistrés.
+
+Le Setup Interview fait de même sur sa page des ports : une tâche que deux cuves peuvent faire commence non choisie, en rouge, jusqu'à
+ce que vous choisissiez laquelle.
