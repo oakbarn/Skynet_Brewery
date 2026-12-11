@@ -10,13 +10,14 @@ une petite fenêtre demande ce que vous voulez :
 - **🔓 Unlock its IPs** (les points de connexion) : chaque bout de tuyau dessus se détache et reste où il est, un bout simple ouvert avec son point rouge (aucun coupling n'est ajouté). Attrapez-le de nouveau
   et il bouge **seul** ; les tuyaux et raccords ne bougent pas. Cela marche aussi quand un tuyau ou raccord **verrouillé** y est joint (avant,
   il ne pouvait pas bouger du tout).
-- **Move it with its pipes** : comme avant (Règle 5.19). Un tuyau avec un bout ouvert suit, un bout de tuyau glisse le long de sa propre ligne, et un
-  tuyau tiré de côté se détache. Attrapez-le de nouveau pour le déplacer.
+- **Move it with its pipes** : tout ce qui y est joint suit, comme **Shift + glisser** plus bas : ses tuyaux et tuyaux souples, et les
+  raccords, vannes et pompes dessus, et ainsi de suite. Les tuyaux qui vont à une cuve restent sur la cuve et s'allongent ou raccourcissent.
+  Attrapez-le de nouveau pour le déplacer.
 - **🔁 Swap places with...** (pompes, vannes et Manual Valves) : choisissez-en un autre de la même sorte, sur ce Tab ou un autre (le 🔨
   Build Tab aussi). Celui que vous choisissez prend **la place, la taille, les retournements et les tuyaux** de celui-ci, et celui-ci va là où était l'autre.
 - **Cancel** : rien ne change.
 
-**Don't ask again** déplace les choses avec leurs tuyaux sans demander jusqu'à ce que vous quittiez Edit layout. Sur un Pipe, la fenêtre propose
+**Don't ask again** déplace les choses avec tout ce qui y est joint sans demander jusqu'à ce que vous quittiez Edit layout. Sur un Pipe, la fenêtre propose
 **🔓 Unlock its ends** (le tuyau se détache de ce à quoi il est joint et bouge seul), **🗑 Delete Pipe** ou Cancel.
 
 ## Unlock its IPs depuis les Properties {#unlock-its-ips-from-properties}
@@ -32,7 +33,7 @@ quelque chose sans que vous le vouliez, par exemple un tuyau souple qui s'est ac
 3. Traînez le bout ouvert où vous le voulez. **↩ Put back** (Ctrl+Z) le joint de nouveau.
 
 À côté, **↔ Move with pipes** est l'autre choix de la fenêtre : appuyez dessus (les Properties s'enregistrent et se ferment toutes seules), puis attrapez l'objet et il bouge
-**avec** ses tuyaux, sans la fenêtre. Il n'est pas sur un Pipe ou un Hose, et il est gris quand un tuyau ou raccord 🔒 verrouillé devrait bouger avec lui.
+**avec tout ce qui y est joint** (comme Shift + glisser), sans la fenêtre. Il n'est pas sur un Pipe ou un Hose, et il est gris quand un tuyau ou raccord 🔒 verrouillé devrait bouger avec lui.
 
 **Maj + glisser :** tenez **Maj** (Shift) en appuyant sur le bouton gauche de la souris sur un objet, puis faites glisser : il bouge avec
 **tout ce qui y est joint** par ses tuyaux (raccords, vannes, pompes et les tuyaux entre eux), sans fenêtre. Les tuyaux qui vont à une cuve

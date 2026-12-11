@@ -10,13 +10,14 @@ a small pop-up asks what you want:
 - **🔓 Unlock its IPs** (connection points): every pipe end on it lets go and stays where it is, a plain open end with its red dot (no coupling is added). Grab it again
   and it moves **alone**; the pipes and fittings stay put. This also works when a **locked** pipe or fitting is joined to it (before,
   it could not move at all).
-- **Move it with its pipes**: as before (Rule 5.19). A pipe with an open end moves along, a pipe end slides along its own line, and a
-  pipe pulled off to the side lets go. Grab it again to move it.
+- **Move it with its pipes**: everything joined to it moves along, the same as **Shift + drag** below: its pipes and hoses, and the
+  fittings, valves and pumps on them, and on from there. Pipes that run to a vessel stay on the vessel and get longer or shorter. Grab it
+  again to move it.
 - **🔁 Swap places with...** (pumps, valves and Manual Valves): pick another one of the same kind, on this Tab or another (the 🔨
   Build Tab too). The one you pick takes this one's **place, size, flips and pipes**, and this one goes where the other was.
 - **Cancel**: nothing changes.
 
-**Don't ask again** moves things with their pipes without asking until you leave Edit layout. On a Pipe the pop-up offers
+**Don't ask again** moves things with everything joined to them without asking until you leave Edit layout. On a Pipe the pop-up offers
 **🔓 Unlock its ends** (the pipe lets go of what it is joined to and moves alone), **🗑 Delete Pipe** or Cancel.
 
 ## Unlock its IPs from Properties
@@ -31,8 +32,8 @@ Tee's IP:
    is, as an open end, and Properties saves and closes by itself (one click).
 3. Drag the open end where you want it. **↩ Put back** (Ctrl+Z) joins it again.
 
-Beside it, **↔ Move with pipes** is the pop-up's other choice: press it (Properties saves and closes by itself), then grab the item and it moves **with** its
-pipes, without the pop-up. It is not on a Pipe or Hose, and it is grey when a 🔒 locked pipe or fitting would have to move with it.
+Beside it, **↔ Move with pipes** is the pop-up's other choice: press it (Properties saves and closes by itself), then grab the item and it moves **with everything
+joined to it** (as Shift + drag), without the pop-up. It is not on a Pipe or Hose, and it is grey when a 🔒 locked pipe or fitting would have to move with it.
 
 **Shift + drag:** hold **Shift** as you press the left mouse button on an item, then drag: it moves together with **everything joined
 to it** through its pipes (fittings, valves, pumps and the pipes between them), with no pop-up. Pipes that run to a vessel stay on the
