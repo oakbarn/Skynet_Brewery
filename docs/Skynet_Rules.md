@@ -3663,6 +3663,18 @@ Fitting or Widget, but the Option to Unlock as the user may not want to, and may
   hose. Green circle could be larger"): while drawing a pipe or hose the circle under the pointer is the join area, 40 px on the screen
   at any zoom (was 16); green when an IP is in it. More than one IP in it (for a straight pipe, the ones it can reach straight, Rule
   5.19): a pop-up shows the area enlarged, each IP numbered; the one picked is joined. Help 24.
+- **Sparge Return and Steam Slayer bundle** (OakBarn Brewery, 2026-12-11: "connect the parts elbow, valve, Instrument tee into a bundle";
+  "steam slayer and sparge move with vessel unless the IP connection to vessel is unlocked, then as a unit by itself"): every piece built
+  for a vessel's Sparge Return or Steam Slayer (Setup Interview or Vessel Device Builder: fittings, valves, the probe, the pipes between
+  them) belongs to that run. While the run is joined to the vessel's IP, dragging the vessel or any piece moves the vessel and the whole
+  run, and the run does not make the grab pop-up ask. Once that join is unlocked (🔓 Unlock its IPs), dragging any piece moves the run as
+  one unit by itself and the vessel stays put; join it again and it moves with the vessel again. Help 153.
+- **Rejoin let-go ends** (OakBarn Brewery, 2026-12-10: "These pipes got unjoined by accident so I would like to easily reconnect the
+  IPs"; "It does not rejoin now"; "This is not joining either"; "Each IP should be numbered"): a red pipe or hose end (what it was joined
+  to is gone) or a plain end is a numbered choice in the join area ("The open end of" the pipe), closest first; picking it joins it (its
+  coupling is made). The bend of a TC Pipe Fitting is offered only when no real IP is in the area. A red end dragged onto an IP joins it;
+  when the IP is off the pipe's line and the pipe's other end is free, the whole pipe moves over to it. **🔗 Rejoin ends** (Edit layout
+  bar): every let-go end within 25 px of an IP joins it, two let-go ends within 25 px join each other; ↩ Put back undoes it. Help 24.
 5.39 **Hand-set appliance vessels: the DigiBoil and the 65 L Brewzilla** (Fritz, 2026-11-07: "a DigiBoil Widget Vessel. It has its
 own Heating but no control from Skynet at all"; "The 65 L Brewzilla Widget has 4 switches one Intergrated Bottom Drain Pump, 3
 Heater"; thread "Add DigiBoil manual vessel widget", Help 158).
@@ -8446,6 +8458,8 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-11: Rule 5.37 Sparge Return and Steam Slayer bundle (OakBarn Brewery: "steam slayer and sparge move with vessel unless the IP connection to vessel is unlocked, then as a unit by itself"): pieces carry chainOf/chainK; joined run moves with its vessel, unlocked run moves as one unit. Help 153 EN+FR.
+- 2026-12-11: Rule 5.37 Rejoin let-go ends (OakBarn Brewery: "These pipes got unjoined by accident", "Each IP should be numbered"): red/plain pipe ends are numbered join choices, picking joins, bends only with no real IP near, red end drag rejoin (pipe moves when its other end is free), 🔗 Rejoin ends button. Help 24 EN+FR.
 - 2026-12-11: Rule 2.75 and Rule 18.18 (OakBarn Brewery: "How do I get to the Igniter Properties", "Have a Group Burners", "The Igniter should have had the glow and on for 10 seconds (settable)", "This alarm should display anytime a burner is lit and program can only proceed when it is acknowledged", "the fore and Back colors are not working", "Dead space did not get set in the interview"): the Gas Valve's Igniter (built in) row has ✏ Open (the Igniter's Properties, then back to the Gas Valve; the Igniter's Built into the Burner row opens the Burner); a Burners picture group (every burner, flame and igniter picture; a Gas Valve's lists start on it); every Gas Valve is a gas burner (DO@Valve_Sgas, as Rule 18.18 says; one from the Build Tab was DO@Valve_E, so its Igniter never fired and no Burner Lit Alarm came) and never draws an Overlay; the Igniter's On Time (seconds), 10 to start, Default settings Igniter On Time; a Process that turns a burner on waits until its Burner Lit Alarm is acknowledged; a Build Tab Gas Valve gets its Burner Lit Alarm; Voice Command same as Label leaves out the characters an API_Name can't have (the "?" of "Burner Lit?" refused every Save, so the alarm's colors never changed); the Setup Interview's Dead Space and Safe Element Volume go on the vessel it builds. Help 13, 57, 248. Checked against the Importer: it makes no Gas Valves or Burner Lit Alarms.
 - 2026-12-10: Added Rule 2.83 A Yes / No pop-up starts on Yes (OakBarn Brewery, his save-defaults picture: "Default to Yes Not Help"): the shared Yes / No pop-up puts the focus on Yes when it opens, not on the ☰.
 - 2026-12-08: Rule 6.14 How is the MQTT Broker connected (OakBarn Brewery: "only offer what is possible so we do not confuse user"; "the appropriate boxes and Check marks for Cloud or Home"): Settings > MQTT and voice has Home network / Cloud Tick Boxes in place of the Encrypted (TLS) switch; Home = plain, port 1883, then On this computer (the Brain, localhost filled in), On Home Assistant or On another Pi or computer, each with What to do steps (Brain steps by its computer: Windows, Pi or Linux, Mac); Pi first install step [6/7] installs Mosquitto on y; Move Brain step 4. MQTT; Cloud = TLS, port 8883; Broker address hints for each. Help 15 (and French). Checked against both programs: the BruControl Import has no MQTT.
