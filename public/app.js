@@ -8676,7 +8676,10 @@ const API_SAME_TIP = 'Ticked: the Voice Command is the Label, and follows it whe
 const apiSameField = w => ['_apiSame', 'Voice Command same as Label', 'tick', null, false, false, { tip: API_SAME_TIP }];
 // ticked to start on every dialog (OakBarn Brewery, 2026-12-06: "Default the Voice Command same as Label to checked on all dialogs"), unless
 // its Voice Command was already typed different from its Label
-const apiSameStart = w => { w._apiSame = !String(w.apiName ?? '').trim() || cleanApiName(w.apiName) === cleanApiName(w.label); };
+// Voice Commands (OakBarn Brewery, 2026-12-11, Settings > MQTT and voice and the Setup Interview): ticked, the box starts ticked; not
+// ticked, it starts unticked (a Voice Command already the same as the Label still shows ticked) and the user can still tick it
+const voiceOn = () => S.config?.brewDefaults?.voiceCommands !== false;
+const apiSameStart = w => { const typed = String(w.apiName ?? '').trim(); w._apiSame = typed ? cleanApiName(w.apiName) === cleanApiName(w.label) : voiceOn(); };
 // a dialog's fields with the Voice Command moved to right after Label Visible (a line of its own, the third), and the "same as Label" Tick
 // Box on the Label Visible line (or on the Voice Command line when Label Visible already has a box beside it)
 function voiceUp(fields) {
@@ -20078,6 +20081,14 @@ function renderMqtt() {
   $('#mqPass').value = ''; $('#mqPass').placeholder = c.hasPassword ? 'saved (type to change)' : '';
   $('#mqBase').value = c.baseTopic || 'brewpanel';
   $('#mqHa').checked = c.homeAssistant?.enabled !== false;
+  // Voice Commands (OakBarn Brewery, 2026-12-11): the start of every dialog's Voice Command same as Label Tick Box (brewDefaults.voiceCommands)
+  $('#mqVoice').checked = voiceOn();
+  // Home Assistant on a Pi, Pi Auto Shutdown and its power relay (Rule 6.42, Help 252)
+  $('#mqHaPi').checked = !!c.haPi; $('#mqHaAuto').checked = !!c.haAutoShutdown;
+  const rs = $('#mqHaRelay'), outs = (S.config.elements || []).filter(e => e.type === 'digitalOut' && !['pump', 'valve', 'element'].includes(e.subtype));
+  rs.replaceChildren(h('option', { value: '' }, 'Choose Relay'), ...outs.map(e => h('option', { value: e.name, ...(e.name === c.haRelay ? { selected: true } : {}) }, e.label && e.label !== e.name ? `${e.label}  (${e.name})` : e.name)));
+  if (c.haRelay && !outs.some(e => e.name === c.haRelay)) rs.append(h('option', { value: c.haRelay, selected: true }, `${c.haRelay} (not in this Schema)`));
+  mqHaShow();
   const body = $('#mqItems'); body.innerHTML = '';
   for (const it of S.mqtt?.items || []) {
     // .API is the one switch (Rule 6.18): set in the item's Properties, shown here
@@ -20171,6 +20182,12 @@ for (const i of $$('#mqWhere input')) i.onchange = () => {
   const p = +$('#mqPort').value; if (p === 1883 || p === 8883) $('#mqPort').value = '';      // the other place's port does not fit
 };
 for (const i of $$('#mqHomeAt input')) i.onchange = () => mqWhereSet('home', i.checked ? i.value : '');
+function mqHaShow() {
+  $('#mqHaPiBox').classList.toggle('hidden', !$('#mqHaPi').checked);
+  $('#mqHaAutoBox').classList.toggle('hidden', !($('#mqHaPi').checked && $('#mqHaAuto').checked));
+}
+$('#mqHaPi').onchange = mqHaShow; $('#mqHaAuto').onchange = mqHaShow;
+$('#mqHaHelp').onclick = e => { e.preventDefault(); openHelp('252-home-assistant-pi-power-relay'); };
 $('#saveMqtt').onclick = guard(async () => {
   const items = {};
   const where = mqWhereNow();
@@ -20180,10 +20197,13 @@ $('#saveMqtt').onclick = guard(async () => {
     enabled: $('#mqEnabled').checked, where, homeAt: mqHomeAtNow(), tls: where === 'cloud', host: $('#mqHost').value.trim(), port: +$('#mqPort').value || 0,
     username: $('#mqUser').value.trim(), baseTopic: $('#mqBase').value.trim(), homeAssistant: { enabled: $('#mqHa').checked },
     scripts: $$('#mqScripts input:checked').map(i => i.value), items,
+    haPi: $('#mqHaPi').checked, haAutoShutdown: $('#mqHaPi').checked && $('#mqHaAuto').checked, haRelay: $('#mqHaRelay').value,
   };
+  if (body.haAutoShutdown && !body.haRelay) throw new Error('Pi Auto Shutdown: choose the Power relay (add it on the Build Tab first), or untick Pi Auto Shutdown');
   if ($('#mqPass').value) body.password = $('#mqPass').value;
   if (body.enabled && !body.host) throw new Error(where === 'cloud' ? 'Enter the Broker address the cloud service gave you' : 'Enter the Broker address (your Home Assistant address)');
   await api('PUT', '/ui/mqtt', body);
+  if ($('#mqVoice').checked !== voiceOn()) await api('PUT', '/ui/settings', { brewDefaults: { ...(S.config.brewDefaults || {}), voiceCommands: $('#mqVoice').checked } });
   await load(); savedPop('MQTT and voice saved');
 });
 

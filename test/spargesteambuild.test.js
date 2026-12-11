@@ -111,6 +111,6 @@ console.log('build scale and chains ok');
   assert.match(app, /const was0 = new Set\(draft\.graphics\.map\(x => x\.id\)\), wasEl0 = new Set\(draft\.elements\);/);
   assert.match(app, /dx = Math\.round\(A \+ Math\.max\(0, \(R - A - \(hi - lo\)\) \/ 2\) - lo\);/, 'centered across the Vessel Reservation Area');
   assert.match(app, /for \(const u of Object\.values\(under\)\) u\.x \+= dx;/, 'the Devices under them go with them');
-  assert.match(app, /const apiSameStart = w => \{ w\._apiSame = !String\(w\.apiName \?\? ''\)\.trim\(\) \|\| cleanApiName\(w\.apiName\) === cleanApiName\(w\.label\); \};/, 'ticked to start');
+  assert.match(app, /const apiSameStart = w => \{ const typed = String\(w\.apiName \?\? ''\)\.trim\(\); w\._apiSame = typed \? cleanApiName\(w\.apiName\) === cleanApiName\(w\.label\) : voiceOn\(\); \};/, 'ticked to start while Voice Commands is ticked (Rule 6.18)');
   assert.ok(!/if \(ivDevice\) apiSameStart\(work\);/.test(app), 'every Device dialog, not only the interview');
   console.log('vessels centered, Voice Command same as Label ticked ok'); }
