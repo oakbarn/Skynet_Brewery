@@ -4890,6 +4890,33 @@ Section"). Home Assistant may run on its own Raspberry Pi and be on only on brew
   connects again. **Emergency Off** (Rule 6.41) leaves the Power relay as it is. The simulator never asks the real Home Assistant.
 - Both programs: the Panel (lib/engine.js, lib/mqtt.js); the BruControl Import has no MQTT. Help 252.
 
+6.43 **The Wiring Table** (OakBarn Brewery, 2026-12-11: "I want a Dialog Built where I can add Interfaces and set ports on all devices in
+3 Vessel Sample to match my existing wiring"). One dialog sets the Interface and Port of every wired Device of the Schema loaded, so a
+sample (the 3 Vessel 1 Pump sample first) is made to match a real brewery's wiring in one place. It works on any Schema.
+1. **Where:** Devices page > 🔌 Interfaces > **🧵 Wiring Table…**, and ☰ Menu > Devices > ↳ Wiring Table. Admin only; not while
+   building (Edit layout).
+2. **One row per wired Device** (on an Interface Port or a 1-Wire Index), by Tab, then Interface, then Port: **Tab**, **Label**,
+   **Device Type**, **Interface**, **Port**, **Name**. A Hydrometer and an Externally Controlled Device are not wired, so they are not
+   listed. A scale, a stepper, an ADS1115 channel and an Integrated Instance show their Interface and Port greyed with ⛔: they are set in
+   their own Properties.
+3. **Interface** is a dropdown of the Interfaces (**ID: Name**) with **➕ Add new Interface…** first (Rule 2.6); it opens the same Add
+   Interface pop-up as everywhere else (Rule 18.39) and comes back with the new Interface picked. **➕ Add Interface…** above the table
+   does the same. A Device moved to another Interface keeps its Port there when it is free, else takes the first free one that fits.
+4. **Sample Ports only** (Rule 18.35 exception): a Device on a **Sample Interface** (a pretend board, Simulator connection, as in a
+   sample Schema) can be given another Port or a real Interface; a Device already on a Port of a **real** Interface shows its Interface
+   and Port greyed with ⛔ (locked, Rule 18.35).
+   **Port** lists only the free Ports that fit the Device, the same list as Available Ports (Rule 4.2), so two Devices never get one
+   Port (Rule 6.1). A DS18B20 probe picks its **1-Wire Index** (BM1w1_4) instead (Rule 6.37); which real probe is which stays on
+   Devices > 🌡 OneWire Probes.
+5. **Name:** a Device whose Name is its Suggested Name follows its new Interface and Port (Rule 3.1): the row shows the new Name in
+   green under the old one, with a **New Name** Tick Box, ticked; untick it to keep the old Name. A Device with a Name of its own keeps it
+   (the box starts unticked). Nothing is renamed until Save (Rule 3.5: the brewer does it). Every Process, setting, picture, pipe end,
+   Clone and Transfer Profile row that used the old Name follows it (Rule 3.6).
+6. **Problems show in the row**, never as a pop-up: in red with ⛔ when Save can't go on (no Interface or Port picked, a bus pin, an RTD
+   or Ethernet pin), and one warning for a changed row (a few-of-a-kind pin, a 3.3 V board).
+7. **Buttons** (Rule 2.54), frozen at the top: **💾 Save** (✔ Saved, stays open) · **Undo** (back to the last Save) · **Close** · **✕**
+   (Close asks first when something is not saved). A changed row is shaded until it is saved.
+Help 253.
 ## 7. Pictures
 
 7.1 **All Skynet pictures are SVG only.** (2026-10-22) Fritz's PNG drawings are redrawn as SVG and
@@ -7548,6 +7575,11 @@ Confirm Button and a Back Button."; "Do Not Lock the Interface or Port until the
   pressed before the Review brings the Review up.
 - **✔ Confirm** greys out the Interface and Available Ports line in the Add box; the rest of the box opens once the Label and Tab are
   filled in too. They are set for good only when **➕ Add Device** saves the Device; **Cancel** before that keeps nothing.
+  *Exception, Sample Interfaces only* (OakBarn Brewery, 2026-12-11: "those are not real ports in a sample with a real interface. They
+  are sorta pseudo Ports in the samples and it is only a means to update to a real world one. So there is an exception for Sample Ports
+  Interfaces only"): a Device on a **Sample Interface** (a pretend board: Simulator connection, no real board yet, as in a sample Schema)
+  has pseudo Ports, and the **Wiring Table** (Rule 6.43) may move it to another Port or to a real Interface. A Port on a real Interface
+  stays locked, in the Wiring Table too.
 - **➕ Add Device's own Hover Help** (OakBarn Brewery, 2026-11-12, Dialog 1 #2: "The Hover Help for the Add Device should be the same
   with Just that the Label or Port needs to be set first"): while it waits, its balloon is the line that says what is missing
   ("Type a Label first", "Pick the Port first" ...), a blank line, then the same balloon as that box (Label, Interface, Available
@@ -9493,8 +9525,8 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-04: Setup Interview How many Interfaces (OakBarn Brewery, his 6.18 picture): a whole number from 0 to 9 (was 1 to 9), his two paragraphs word for word under the hint (typos corrected).
 - 2026-12-04: Rule 18.39 changed (OakBarn Brewery, Setup Interview Add Interface markup: "For Boards like an ESP-32 (and others) you need the WiFi"): a board with WiFi built in (ESP32, ESP8266, Arduino Nano ESP32, Arduino GIGA R1 WiFi) starts on Connection WiFi (built in) when it is picked, so the Network address shows instead of the USB Port; USB and Ethernet stay choices, and a Connection picked by hand stays. Same pop-up on the Devices page and in the Setup Interview (shared). Help 76 (and French). Checked against both programs: the BruControl Import's Build page uses the same pop-up; an imported Interface keeps its own Connection.
 - 2026-12-04: Rule 6.19 changed (OakBarn Brewery, Heating Element markup: "When Hysteresis is chosen, add the addition attributes for Hysteresis on the Dialog ... add in line below Port. When Duty Cycle is chosen add the Duty Cycle attributes. If PID is chosen add the attributes"): the Add box of a Heating Element (Build Tab and Setup Interview, shared) shows the Primary Heating Method above the Interface, under the Voice Command (the Voice Command back on the third line, as asked 2026-12-01), and the picked method's own settings a line below the Port, two to a line; only the picked method's show, and Save keeps the ones typed (an empty box keeps Skynet's start, Rule 18.36). Deadband's Cooling / Heating Ports and the Temperature Input sync are not built yet (questions to OakBarn Brewery one at a time). Help 137 (and French). Checked against both programs: the BruControl Import's Build page uses the same Add box; nothing it imports changes.
+- 2026-12-11: Added Rule 6.43 The Wiring Table (OakBarn Brewery: "I want a Dialog Built where I can add Interfaces and set ports on all devices in 3 Vessel Sample to match my existing wiring"): one table of every wired Device, Interface and Port picked from the free ones (Sample Interface Ports only: Rule 18.35 exception), ➕ Add Interface, Names follow the new Port (New Name Tick Box). Help 253. A Transfer Profile row now follows a renamed valve or pump too.
 - 2026-12-05: Rule 6.18 Reserved Voice Commands (OakBarn Brewery: "Need to come up with a list of reserved Voice Command Built in and put that list in Help"; "Refuse exact reserved names"): Done, Acknowledge, Override, Manual Valve Set, Stop all processes, Running processes and Alarm Off can't be an API_Name; a Label that is one is called by its Name. Help 251 (and French), Help 15 and 144 link to it.
 - 2026-12-04: Rule 6.19 (OakBarn Brewery, Heating Element Properties markup: "For Element Methods that have the associated Temperature Probe add those fields here as well. Add the additional field for the different methods as appropriate"; Voice Command moved up under Label Visible): the Heating Element box (Add and a saved one opened again) has the Temperature Probe first among the method's settings for Hysteresis, PID, Deadband and Precise, picked from the probes there are; a saved one shows its settings and probe again. Making a new probe from here and the two-way sync with the probe's own line are not built yet. Help 137 (and French).
 - 2026-12-04: Igniter and Gas Burner (OakBarn Brewery, Igniter Device markup: "Need Igniter group that only shows appropriate for Igniters and there was a previous question as to type of igniter. It is not on the Digital Output Device property sheet but should be"; "LEDs are Fine but Graphic of Flat Plate and Pilot if that was chosen"; "Once Igniter group set, put it in the Group selector slot. When changing from Igniter warning with back and change groups. Generally a bad idea to have other pix than igniters"; "where is gas burner image?"; "Get all this done"). An Igniter Device keeps its Igniter Type (Flat Plate (no Safety), Pilot with Valve Control, Pilot (no Safety), the vessel's 10B. Igniter words) on its Add box and its Properties, and starts on that type's new Skynet drawing (Igniter_Flat_Plate_Off/On, Igniter_Pilot_Off/On, pictures 284 to 287, Other_Equipment, added to the Image Library with his OK). Its picture lists show the Igniter group first and picked (the LEDs and the igniter drawings; not a folder); leaving it gives one warning, Back or Change groups. A gas heated vessel gets the Gas Burner Picture Widget under it when the brewery is built (Burner No Flame, Burner_Jet_Flame while its Gas Burner Valve is open), with the valve and igniter under it; the Vessel Builder no longer says the Gas Burner and Igniter come in the next update. Help 248 (and French). Checked against both programs: the BruControl Import has no igniters; its picture lists are unchanged.
 - 2026-12-03: Added Rule 17.25 Maximum Brew Length (OakBarn Brewery, thread "Check all grain brew day on 3 Vessel": "Add a field in the Equipment Profile for the Maximum Beer Length and give the warnings based on that"; "autoset of the Equipment Profile based on the brew length"): a field on every Equipment Profile and Tab, one Done warning when the Brew Day starts, and Brew on set to the smallest Tab it fits. Rule 17.13 Brew on start changed to match.
-

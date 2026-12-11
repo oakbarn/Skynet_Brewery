@@ -61,7 +61,9 @@ The Interface has **IO Pins** that provide the Trigger Signal. These are the **P
 Interface, and the **Available Ports** list in the New Device box shows only the free Ports on this board that fit that type of
 Device, for example 22, or A5 = 59. Digital Outputs have the most ports, true PWM Ports are much more limited (Help
 [Interface, Tab and Device names](46-interface-tab-device-names)). Once a Port is Confirmed and the Device is saved, it is greyed out
-and no longer changeable: it is the wiring (Help [Pump Device Properties](115-pump-device-properties)).
+and no longer changeable there: it is the wiring (Help [Pump Device Properties](115-pump-device-properties)). When the wiring
+really changes, or to make a sample match your brewery, the [Wiring Table](253-wiring-table) sets the Interface and Port of every
+Device in one place.
 
 ## The Trigger Signal
 

@@ -73,7 +73,7 @@
  "73-double-click-in-pickers": "c2556ec2cd4bd29d",
  "74-picture-widget": "928a639cf5a22b60",
  "75-build-tab-add-button": "92478527e0a0781b",
- "76-interfaces": "faec326557a87122",
+ "76-interfaces": "7c1159abe3c3f65b",
  "77-simulator-or-real-boards": "b6b16b33ebe4039d",
  "78-raspberry-pi-gpio-pins": "4f5487803743cd91",
  "79-predictive-text": "c89cf6403d9fd7c2",
@@ -245,5 +245,6 @@
  "249-recipe-interview": "a1587ebdcb315284",
  "250-transfer-profile": "ecb6aef6f7bdc2f2",
  "251-reserved-voice-commands": "d8e4db4c735be976",
- "252-home-assistant-pi-power-relay": "3e3be7b0158f40ee"
+ "252-home-assistant-pi-power-relay": "3e3be7b0158f40ee",
+ "253-wiring-table": "d434bd4d6faf7d9e"
 }
