@@ -5464,6 +5464,9 @@ Media zip carry only those. The other 23 Skynet sounds, voice lines and songs ar
 (Skynet_Private `Sandbox/Sounds`) until OakBarn Brewery picks a short list for a fresh install; their rows stay in Media_Licenses.csv.
 The Fire Hose and Manifold warning Alarms of the 3 Vessel and Brewzilla 3 samples now use alarm_beep.wav; the Setup Interview's
 Brewery Construction Rap and the BruControl Import page's songs are simply silent until they come back. Pictures are not changed.
+*2026-12-11, the first pick for the short list (OakBarn Brewery: "Skynet_Westminster_Chime_Short.mp3 (14 s) for the pre hop warning"):*
+`media/sounds/Skynet/Songs/Skynet_Westminster_Chime_Short.mp3` (Skynet's own, made by tools/make-skynet-sounds.py) ships too, so the
+Pre-Hop warning (Rule 17.4) has its sound. It is in the Media Setup and zip like the rest, not in defaults/media.
 **Exception** (OakBarn Brewery, 2026-11-10, "Keep the Beep", "Song and clip also with the brain"): the three fallback sounds,
 sounds/alarm_beep.wav, sounds/Skynet/Alarm_Sound_Missing.mp3 and sounds/Skynet/Find_The_File_Connecting.mp3, also stay in the
 panel zip and the Skynet Brewer Setup (in defaults/media, copied in only when missing), so an Alarm or Sound Player can always
