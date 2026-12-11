@@ -52,6 +52,10 @@ A pop-up or Widget button can be pressed by MQTT or by voice (Home Assistant get
 - It never turns a Manual valve by itself: turn the real valve first, then say Done.
 - **Your own words:** the voice assistant decides what you say. For example, an Alexa Routine "Alexa, Roger" or "Alexa, Tally Ho" presses Acknowledge, and "Alexa, Roger Wilco" presses Done.
 
+## When voice commands stop working
+
+Most often the broker's address changed: a new or reset router handed out new addresses, or Home Assistant now runs on a different machine (each machine has its own address). Skynet then can't reach the broker, and the status line no longer says connected. To fix it, reserve Home Assistant's address on your router, then set **Broker address** in **Settings > MQTT and voice** to the address of the machine that is running now, and tap **Save MQTT and voice**. Run only one Home Assistant with Mosquitto at a time.
+
 ## Gravity by voice
 
 A voice assistant may not hear "one point zero five two". An SG item (Units SG, or a Hydrometer in SG) takes **gravity points**: "set OG to 52" keeps **1.052**. 1052 works too.

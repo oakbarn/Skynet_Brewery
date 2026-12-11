@@ -100,4 +100,22 @@ Good to know:
 2. In Home Assistant: **Settings > Voice assistants > Expose**, turn it on with a short alias (step 5).
 3. **Alexa:** say "Alexa, discover devices". **Google:** picks it up by itself. **Siri:** add its domain in the HomeKit Bridge **Configure** if it is not a Switch.
 
+## 10. When voice commands stop working
+
+The most common cause is that **the broker's address changed**. Skynet sends everything to the **Broker address** in
+**Settings > MQTT and voice**. If Home Assistant (with Mosquitto) now has a different address, Skynet can't reach it. Alexa,
+Google and Siri still answer, but nothing reaches Skynet, and the status line on the MQTT and voice page no longer says connected.
+
+This happens when:
+- **You change or reset your router.** A new router, or one put back to its factory settings, hands out new addresses and forgets your reservations.
+- **You switch which machine runs Home Assistant**, for example from a Pi to a PC plugged into the same network cable. Each machine has its own address.
+
+To fix it:
+1. Find Home Assistant's address now: in your router's list of connected devices, or in Home Assistant at **Settings > System > Network**.
+2. **Reserve** that address on your router (often called Address Reservation or DHCP Reservation), so it never changes again.
+3. In Skynet: **Settings > MQTT and voice** > **Broker address** = that address > **Save MQTT and voice**. The status line says it is connected.
+4. Run only **one** Home Assistant with Mosquitto at a time.
+
+If you moved to a **different** Home Assistant (a new install or another machine), it has its own settings: do steps 1, 3 and 5 to 8 again on it.
+
 More about what MQTT and voice may change: Help page **MQTT and voice**, and [MQTT and voice](MQTT_AND_VOICE.md).

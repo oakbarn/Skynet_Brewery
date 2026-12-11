@@ -52,6 +52,10 @@ Un bouton de fenêtre ou de Widget peut être appuyé par MQTT ou par la voix (H
 - Elle ne tourne jamais une vanne manuelle d'elle-même : tournez d'abord la vraie vanne, puis dites Done.
 - **Vos propres mots :** l'assistant vocal décide de ce que vous dites. Par exemple, une Routine Alexa « Alexa, Roger » ou « Alexa, Tally Ho » appuie sur Acknowledge, et « Alexa, Roger Wilco » appuie sur Done.
 
+## Quand les commandes vocales ne marchent plus {#when-voice-commands-stop-working}
+
+Le plus souvent, l'adresse du broker a changé : un routeur neuf ou remis à zéro a donné de nouvelles adresses, ou Home Assistant tourne maintenant sur une autre machine (chaque machine a sa propre adresse). Skynet ne joint alors plus le broker, et la ligne d'état n'indique plus qu'il est connecté. Pour réparer : réservez l'adresse de Home Assistant dans votre routeur, puis mettez dans **Broker address** de **Settings > MQTT and voice** l'adresse de la machine qui tourne maintenant, et touchez **Save MQTT and voice**. Ne faites tourner qu'un seul Home Assistant avec Mosquitto à la fois.
+
 ## La densité par la voix {#gravity-by-voice}
 
 Un assistant vocal peut mal entendre « un virgule zéro cinq deux ». Un élément SG (Units SG, ou un Hydrometer en SG) prend des **points de densité** : « set OG to 52 » garde **1,052**. 1052 marche aussi.
