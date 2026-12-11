@@ -407,7 +407,7 @@ const power = IMPORT_BUILD || STANDBY ? null : new BrainPower({ store, engine, h
 const flame = IMPORT_BUILD ? null : new FlameWatch({ store, notify: list => broadcast('flameOut', list), log: text => { console.log(text); engine.print('system', text); } });
 flame?.start(() => clock.now());      // the simulator's clock, so a faster simulation counts the minutes faster too
 // each time a gas burner turns on: its Igniter for 10 s, then its Burner Lit Alarm until acknowledged (OakBarn Brewery, 2026-12-07, Rule 2.75)
-const burnerLight = IMPORT_BUILD ? null : new BurnerLight({ store, log: text => { console.log(text); engine.print('system', text); } });
+const burnerLight = IMPORT_BUILD ? null : new BurnerLight({ store, defaults: () => store.config.brewDefaults ?? {}, log: text => { console.log(text); engine.print('system', text); } });
 pictures.on('changed', () => broadcast('config', {}));
 mqtt.on('status', () => broadcast('mqtt', mqtt.status()));
 // Acknowledge from MQTT or voice (Rule 6.14): Flame Out and the Brain notices close here, the blue pop-ups on every screen
