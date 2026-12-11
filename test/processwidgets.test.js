@@ -6,7 +6,7 @@ import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'
 import { Store, PREHOP_MARKS } from '../lib/store.js';
 import { Engine } from '../lib/engine.js';
 import { MqttBridge } from '../lib/mqtt.js';
-import { hopAlertToAlarms, hopAlarmOff, brewWidgets, brewTab, showsHopAlerts, canShowHopAlerts, HOP_ALERT_LOOK, showsProcessAlarms, ASK_ALARM_TAIL } from '../lib/processwidgets.js';
+import { hopAlertToAlarms, hopAlarmOff, brewWidgets, brewTab, showsHopAlerts, canShowHopAlerts, HOP_ALERT_LOOK, showsProcessAlarms, ASK_ALARM_TAIL, ASK_BOTH_TAIL } from '../lib/processwidgets.js';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const d = fs.mkdtempSync(path.join(os.tmpdir(), 'procwgt'));
@@ -94,10 +94,20 @@ assert.equal(get('Music', 'active'), true, 'a Sound only Alarm keeps playing');
   assert.equal(on(), true, 'the next one comes On'); assert.match(text(), /^Check the chiller/);
   assert.equal(eng.pressDone(), '', 'Done by voice works too'); await wait(400);
   assert.ok(out.includes('after two')); assert.equal(on(), false, 'Done: the Alarm goes Off'); assert.equal(text(), '');
-  // an ask with an answer box stays a pop-up: an Alarm can't take typing
+  // an ask with an answer box has both ("an Ask could have Both. An Alarm and the Ask"): the Alarm On and the pop-up for the answer
   eng.start('pi'); await wait(300);
-  assert.equal(on(), false); assert.ok(!asks.find(a => a.process === 'pi')?.alarms);
-  eng.confirmValve('ask:pi', '5'); await wait(300); assert.ok(out.includes('after input'));
+  const pi = asks.find(a => a.process === 'pi');
+  assert.equal(on(), true); assert.ok(pi?.both && pi.alarms?.length, 'both: the pop-up shows too');
+  assert.equal(text(), `How much?\n${ASK_BOTH_TAIL}`);
+  st.setProp(bd.name, 'active', false, 'user'); await wait(300);
+  assert.ok(!out.includes('after input'), 'tapping the Alarm Off only quiets it: the answer is in the pop-up');
+  assert.equal(eng.pressDone(), 'no pop-up with a Done button is showing', 'Done by voice does not answer it');
+  eng.start('pa'); await wait(300);
+  assert.equal(on(), false, 'a plain ask waits its turn behind it');
+  eng.confirmValve('ask:pi', '5'); await wait(400); assert.ok(out.includes('after input'));
+  assert.equal(st.getProp('g_Ans', 'value'), 5);
+  assert.equal(on(), true, 'answered: the next one comes On'); assert.match(text(), /^Add the Whirlfloc/);
+  st.setProp(bd.name, 'active', false, 'user'); await wait(400); assert.equal(on(), false);
   // a stopped Process takes its alarm away
   eng.start('pa'); await wait(300); assert.equal(on(), true);
   eng.stop('pa'); await wait(300); assert.equal(on(), false, 'stopped: Off');
@@ -141,7 +151,7 @@ assert.equal(get('Music', 'active'), true, 'a Sound only Alarm keeps playing');
   assert.ok(!app.includes('hopAlertBar') && !css.includes('hopAlertBar'), 'no hop alert bar');
   assert.ok(!css.includes('.ovrPop'), 'no Override pop-up');
   assert.ok(app.includes("['recipeAlerts', 'Shows the hop alerts', 'bool'") && app.includes("['processAlarms', 'Shows the Process alarms', 'bool'"));
-  assert.ok(app.includes('!a.alarms?.length'), 'a Process alarm on its Alarm shows no pop-up');
+  assert.ok(app.includes('!(a.alarms?.length && !a.both)'), 'a Process alarm on its Alarm shows no pop-up, unless it needs an answer');
   const srv = fs.readFileSync(path.join(ROOT, 'server.js'), 'utf8');
   assert.ok(srv.includes('send: sendHopAlert') && srv.includes('brewWidgets(store.config'));
 }

@@ -268,7 +268,7 @@ function renderValves(all = []) {
   renderMvAsks(all.filter(a => a.widget || a.free));
   renderReadings(all.filter(a => a.reading));
   renderRecipeAsks(all.filter(a => a.recipe));
-  const list = all.filter(a => !a.widget && !a.reading && !a.recipe && !a.free && !a.alarms?.length);      // a Process alarm on its Alarm Widget: no pop-up (2026-12-11)
+  const list = all.filter(a => !a.widget && !a.reading && !a.recipe && !a.free && !(a.alarms?.length && !a.both));      // a Process alarm on its Alarm Widget: no pop-up, unless it needs typing or a choice (both, 2026-12-11)
   for (const n of $$('#ws .gfx.ip[data-fit="manualValve"]')) { const g = L().graphics.find(x => x.id === n.dataset.gid); n.classList.toggle('mvAsk', !!g && mvAsked(g)); }
   let d = $('#valveDlg');
   if (!list.length) { if (d?.open) d.close(); return; }
