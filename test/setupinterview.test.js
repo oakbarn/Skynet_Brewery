@@ -1635,6 +1635,10 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.deepEqual(m.brewJobsAuto({ vesselCount: '3', v1Use: 'hlt', v2Use: 'mlt', v3Use: 'bk' }, list), { HLT_Heater: 'v1_element', HLT_Probe: 'v1_probe', Mash_Probe: 'v2_probe',
     Boil_Heater: 'v3_element', Boil_Probe: 'v3_probe', Mash_Pump: 'p1_pump', Clean_Pump: 'p1_pump', Whirlpool_Pump: 'p2_pump', Chill_Pump: 'p2_pump', Transfer_Pump: 'p2_pump', Ferment_Probe: 'f1_probe' }, 'from what each vessel is used for');
   assert.ok(!m.brewJobFits('Chill_Water', list.find(x => x.k === 'burner')), 'a Gas Burner Valve is no water valve');
+  { const two = [...list, { id: 'v4_element', t: 'v4', k: 'element', kind: 'element' }, { id: 'v4_probe', t: 'v4', k: 'probe', kind: 'probe' }];
+    const o = m.brewJobsAuto({ vesselCount: '4', v1Use: 'hlt', v2Use: 'mlt', v3Use: 'bk', v4Use: 'hlt' }, two);
+    assert.deepEqual(o.ask.sort(), ['HLT_Heater', 'HLT_Probe'], 'two HLTs: the brewer is asked which one');
+    assert.ok(!o.HLT_Heater && !o.HLT_Probe && o.Boil_Probe === 'v3_probe', 'no pick for a job two vessels can do; the rest still picked'); }
   assert.deepEqual(m.brewJobsClean({ Mash_Pump: 'p9_pump', Boil_Probe: '', Nope: 'v1_probe', HLT_Probe: 'v1_probe' }, list), { Boil_Probe: '', HLT_Probe: 'v1_probe' });
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.ok(app.includes("} else if (q.kind === 'procticks') {") && app.includes('if (CHILL_PAIR.includes(k)) for (const o of CHILL_PAIR) if (o !== k) cur.delete(o);'), 'Tick Boxes; Whirlpool and Chill or Chill');

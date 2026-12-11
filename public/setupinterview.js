@@ -1305,12 +1305,18 @@ export const brewJobFits = (job, x) => !!x && x.kind === BREW_JOB_KIND[job] && x
 const useOfTarget = (a, t) => t === 'vessel' ? 'one' : a?.[t + 'Use'];
 export function brewJobsAuto(a, list) {
   const o = {}, put = (j, x) => { if (x && !o[j] && brewJobFits(j, x)) o[j] = x.id; }, devOf = (t, k) => list.find(x => x.t === t && x.k === k);
+  // a vessel job two or more vessels can do (two HLTs ...): no pick, so the brewer is asked which one (OakBarn Brewery, 2026-12-11: "If more
+  // than a single vessel was an HLT, there could be a question for each instance"); brewJobsAuto(...).ask lists those jobs
+  const fits = {}, may = (j, x) => { if (x && brewJobFits(j, x)) (fits[j] ??= new Set()).add(x.id); };
   for (const t of buildTargets(a)) {
     const u = useOfTarget(a, t), heat = devOf(t, 'element'), probe = devOf(t, 'probe');
-    if (['hlt', 'bkhlt', 'one'].includes(u)) { put('HLT_Heater', heat); put('HLT_Probe', probe); }
-    if (['mlt', 'one', 'aio'].includes(u)) { put('Mash_Heater', heat); put('Mash_Probe', probe); }
-    if (['bk', 'bkhlt', 'one', 'aio'].includes(u)) { put('Boil_Heater', heat); put('Boil_Probe', probe); }
+    if (['hlt', 'bkhlt', 'one'].includes(u)) { may('HLT_Heater', heat); may('HLT_Probe', probe); }
+    if (['mlt', 'one', 'aio'].includes(u)) { may('Mash_Heater', heat); may('Mash_Probe', probe); }
+    if (['bk', 'bkhlt', 'one', 'aio'].includes(u)) { may('Boil_Heater', heat); may('Boil_Probe', probe); }
   }
+  const ask = Object.keys(fits).filter(j => fits[j].size > 1);
+  for (const [j, ids] of Object.entries(fits)) if (ids.size === 1) o[j] = [...ids][0];
+  Object.defineProperty(o, 'ask', { value: ask, enumerable: false });
   // one pump does every pump job; with two or more, Pump 1 recirculates the mash and cleans, Pump 2 does the kettle's jobs
   const pumps = list.filter(x => x.k === 'pump');
   if (pumps.length) { put('Mash_Pump', pumps[0]); put('Clean_Pump', pumps[0]); for (const j of ['Whirlpool_Pump', 'Chill_Pump', 'Transfer_Pump']) put(j, pumps[1] || pumps[0]); }

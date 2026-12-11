@@ -62,3 +62,17 @@ stop Save.
 
 At the top right, always in the same order: **💾 Save** saves and stays open, **Undo** goes back to the last Save, **Close** and
 **✕** close it (they ask first when something is not saved).
+
+## Brew Process jobs from your vessels
+
+Each vessel knows what it is: an HLT, a Mash Tun or a Brew Kettle. Once your Devices are wired, press **🍺 Brew Process jobs from
+vessels…** above the table. The heater and probe jobs of the Brew Process (☰ Menu > Brew Process) are filled with the Devices built
+into the vessel that does each job: the HLT's heater and probe, the Mash Tun's probe, the Brew Kettle's heater and probe.
+
+- When two vessels can do the same job (two HLTs, for example), you are asked once for that job which one the Brew Process uses.
+- Before anything changes, a box lists the jobs that change; **Save** sets them.
+- When your Brew Day Processes are already built, they are built again with the new Devices. If not, build them on
+  **☰ Menu > Brew Process**.
+- Save your wiring first: the jobs use the saved Device names.
+
+The Setup Interview does the same on its Port page: a job two vessels can do starts unpicked, in red, until you pick which one.

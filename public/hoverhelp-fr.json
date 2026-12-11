@@ -1,5 +1,7 @@
 {
  "Wired to a real board: its Port is locked. Only a sample board's Ports change here.": "Câblé à une carte réelle : son port est verrouillé. Seuls les ports d'une carte d'exemple changent ici.",
+  "Fills the heater and probe jobs of the Brew Process from what each vessel is (HLT, Mash Tun, Brew Kettle). When two vessels do the same job, you pick which one.": "Remplit les tâches de chauffe et de sonde du Brew Process selon ce qu'est chaque cuve (HLT, Mash Tun, Brew Kettle). Quand deux cuves font la même tâche, vous choisissez laquelle.",
+  "More than one vessel can do this job: pick the one the Brew Process uses.": "Plus d'une cuve peut faire cette tâche : choisissez celle que le Brew Process utilise.",
  "The Tab the Device is on.": "L'onglet où se trouve l'appareil.",
  "The Device Type.": "Le type d'appareil.",
  "The board this Device is wired to. ➕ Add new Interface… adds a board.": "La carte à laquelle cet appareil est câblé. ➕ Add new Interface… ajoute une carte.",
