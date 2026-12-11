@@ -18,7 +18,7 @@ Open Home Assistant
 
 6. Click Download to download the Encryption Key. Print it and keep it in a safe place.
 7. Click Next
-8. Choose the Recommended. It makes 3 backups a day and stores them on your Home
+8. Choose the Recommended. It makes 1 backup a day, keeps the last 3, and stores them on your Home
    Assistant and one on the cloud for free. You cannot restore them without the Encryption
    Key.
 
