@@ -279,8 +279,11 @@ const boilProfileOf = rc => brewProfiles.boil.list().find(x => x.id === (rc?.boi
 // A hop alert turns On the Alarm Widgets that show the hop alerts (OakBarn Brewery, 2026-12-05, Rules 17.4, 17.20): no bar on top. With none
 // on a Tab, the Process log says so with the alert's words. Every screen still gets it for the voice.
 const sendHopAlert = a => {
-  const alarms = hopAlertToAlarms(store, a);
+  const alarms = hopAlertToAlarms(store, a, store.config.brewDefaults ?? {});
   if (!alarms.length) engine.print('system', `Hop alert: ${a.text} (no Alarm on a Tab shows the hop alerts: switch on Shows the hop alerts on a Pre-Hop or User Alarm)`);
+  // "Add the Hops would be an Alarm that needs to pause to be clicked before proceeding. The Pre Hop alarm does not need to be clicked to
+  // proceed" (OakBarn Brewery, 2026-12-11): a drop holds the Process that runs the hop alerts until it is clicked; a warning never does
+  if (a.kind === 'drop' && /^Process /.test(a.by ?? '')) engine.hopHold(a.by.slice(8), a, alarms);
   broadcast('hopAlert', { ...a, alarms });
 };
 const hopAlerts = new HopAlerts({ store, timers: engine.brewTimers, clock: () => clock.now(), send: sendHopAlert, defaults: () => store.config.brewDefaults ?? {}, recipe: currentRecipe, boilProfile: boilProfileOf });
@@ -314,8 +317,17 @@ engine.onRecipe = (cmd, args, by) => {
   }
   if (cmd === 'start') return hopAlerts.start(args[0], `Process ${by}`, args[1]);
   if (cmd === 'stop') return hopAlerts.stop() ? 'Hop alerts stopped' : 'Hop alerts were not running';
-  if (cmd === 'alert') return hopAlerts.sendAlert(args[0]);      // hop_alert "Mash" (Rule 17.20)
+  if (cmd === 'alert') return hopAlerts.sendAlert(args[0], `Process ${by}`);      // hop_alert "Mash" (Rule 17.20)
 };
+// Hop alerts are Skynet back house (OakBarn Brewery, 2026-12-11: "And the prehop warning is skynet back house"; "All Hop warning should
+// work in manual mode"): the Brain runs them by itself. When a Process starts the boil timer (skn_Boil_Timer, or the Brew Process's
+// Boil timer pick) and none are running, the Brain starts them on that timer; its drops hold that Process. They never act on a Device.
+engine.on('timerStart', ({ name, process }) => {
+  const boil = brewSetup(store.config).fields?.Boil_Timer;
+  if (name !== 'skn_Boil_Timer' && name !== boil) return;
+  if (hopAlerts.run || !currentRecipe()) return;
+  try { engine.print(process, `Skynet: ${hopAlerts.start(name, `Process ${process}`)}`); } catch (x) { engine.print(process, `Skynet: no hop alerts (${x.message})`); }
+});
 if (schemas.ensure()) console.log(`Your setup is now the Schema "${store.config.schema.name}" (config/schemas)`);
 // no daily backup: a Schema is backed up every time a change is saved (OakBarn Brewery, 2026-11-13, Rule 9.17)
 
@@ -337,7 +349,7 @@ function broadcast(type, data) {
 }
 function flush() { if (Object.keys(pending).length) { broadcast('values', pending); pending = Object.create(null); } }
 store.on('change', (name, prop, v) => {
-  if (prop === 'active' && v === false) hopAlarmOff(store, name);      // the next hop alert starts a new text
+  if (prop === 'active' && v === false) { hopAlarmOff(store, name); engine.hopSweep(); }      // the next hop alert starts a new text; a hop drop clicked Off lets its Process go on
   // a Momentary button's short "true" is sent at once so every screen sees the flash
   if (v === false && pending[name]?.[prop] === true) flush();
   (pending[name] ??= {})[prop] = plain(v);

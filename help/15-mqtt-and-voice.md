@@ -42,7 +42,7 @@ A pop-up or Widget button can be pressed by MQTT or by voice (Home Assistant get
 
 | Command | Topic | What it presses |
 |---|---|---|
-| **Done** | `brewpanel/cmd/done` | Done on a pop-up showing now: a Manual valve (Opened or Closed), a Confirmation, a hose, a plain ask, a "set it by hand" ask |
+| **Done** | `brewpanel/cmd/done` | Done on a pop-up showing now: a Manual valve (Opened or Closed), a Confirmation, a hose, a plain ask (also on its Alarm), a "set it by hand" ask |
 | **Acknowledge** | `brewpanel/cmd/acknowledge` | Every ✔ Acknowledge pop-up: the blue ones on every screen, Flame Out, Brain notices |
 | **Override** | `brewpanel/cmd/override` | The Override button (send a Process name, or nothing for Any) |
 | **Alarm Off** | `brewpanel/cmd/alarmoff` | Turns Off the Alarm that went On first; the next one stays On until you say it again (music is left alone) |
@@ -67,3 +67,5 @@ Every built-in Voice Command, and the names you shouldn't give your own items, i
 The full guide, with the topic list and Alexa setup, is `docs/MQTT_AND_VOICE.md`.
 
 To shut down a Raspberry Pi running Home Assistant before you remove its power, step by step: [Shutting off the power to a Pi with Home Assistant](https://github.com/oakbarn/Skynet_Brewery/blob/claude/project-thread-vzxi0a/docs/Pi_Home_Assistant_Shutdown.md).
+
+To set up automatic, encrypted backups of Home Assistant (kept on the Pi and on the cloud), step by step: [Home Assistant Automatic Backup](https://github.com/oakbarn/Skynet_Brewery/blob/claude/project-thread-vzxi0a/docs/Home_Assistant_Backup.md).

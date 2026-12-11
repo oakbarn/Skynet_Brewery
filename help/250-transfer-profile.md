@@ -51,6 +51,10 @@ After each fill, Skynet works out the real rate: seconds run / volume moved. It 
 - Off by more than 0.049: it asks **Save the new rate?** You decide. **Keep the saved rate** if the fill went wrong (a hose
   slipped, the tap was half open).
 
+Each of these asks (the volumes, the rate) also turns On the **Brew Day** Alarm, with your pictures and sound: an Alarm with
+**Shows the Process alarms** on. Answer in the pop-up; that turns the Alarm Off. For the blue SPG is good, tapping the Alarm Off is
+Done too. See [Alarm Widget](107-alarm-widget).
+
 **No rate yet?** The first fill is a **1 minute calibration** (30 seconds into a vessel of 5 gallons or less, so it does not overfill).
 Change both times in **First fill** on the Transfer Profile. Skynet runs it, asks the Measured Volume, saves the rate,
 then fills the rest at that rate.

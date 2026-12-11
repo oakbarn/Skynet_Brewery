@@ -3,7 +3,7 @@
 There are two Music Packs. Use their sounds in an Alarm, a Audio Widget or a Process like any other sound.
 
 - **Skynet Music Pack**: public domain marches and bugle calls, for example **First Call**, **Mail Call**, **Taps**, **Semper Fidelis** and **The Stars and Stripes Forever**. They go into `media/sounds/Skynet_Music`.
-- **OakBarn Brewery Songs 1**: OakBarn Brewery's own brewing songs, for example **The Mash Tun Song**, **Meet Me By The Brew Kettle**, **Prost auf Freundschaft** and **Brauhaus Polka**. They go into `media/sounds/Skynet_Music/OakBarn_Songs`.
+- **OakBarn Brewery Songs 1**: OakBarn Brewery's own brewing songs, for example **The Mash Tun Song**, **Meet Me By The Brew Kettle**, **Prost auf Freundschaft**, **Brauhaus Polka** and **Don't Cry Over Spilled Malt**. They go into `media/sounds/Skynet_Music/OakBarn_Songs`.
 
 They are **not** in the Setups, so the Setups stay small. **☰ Menu > Get Music Pack** copies a pack onto your Brain.
 

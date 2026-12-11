@@ -205,7 +205,7 @@ Les étapes en plus dont cette recette a besoin et que le jour de brassage n'a p
 
 - **Step N** : ce qu'il faut faire, avec vos propres mots.
 - **In** : l'étape du jour de brassage à laquelle elle appartient (PreBrew, Heat Strike, Strike, Mash, Boil, Whirlpool and Chill, Chill, Transfer to Fermentor, Ferment, Clean).
-- **When** : **At the start** ou **At the end** de cette étape : une fenêtre avec Done la montre à ce moment, et le jour de brassage attend Done. Pour une étape Boil, aussi **Minutes left in the boil** : c'est alors une alerte d'ébullition, comme un houblon, et elle se montre dans l'onglet Drops.
+- **When** : **At the start** ou **At the end** de cette étape : l'Alarm **Brew Day** la montre à ce moment (une Alarm avec **Shows the Process alarms** sur On), et le jour de brassage attend qu'on la touche pour l'éteindre. Pour une étape Boil, aussi **Minutes left in the boil** : c'est alors une alerte d'ébullition, comme un houblon, et elle se montre dans l'onglet Drops.
 
 Par exemple, sur un tout-en-un : Boil, minutes left 45, « Faire passer le moût dans le tuyau pour le désinfecter ». Une ligne sans mots ne montre rien. La dernière page de la Recipe Interview remplit aussi cet onglet.
 
@@ -273,7 +273,11 @@ Chaque groupe de houblons d'ébullition (et chaque élément Misc Boil) reçoit 
 
 Quand deux alertes tombent au même moment, par exemple un ajout et l'avertissement du groupe suivant, Skynet fait **une seule alerte qui contient les deux**. L'onglet Drops les marque avec ⚠ et les liste sous les alertes.
 
-Le jour du brassage, chaque alerte met On l'Alarm **Hop Alerts** sur un Tab : un Alarm Widget (une Pre-Hop ou User Alarm) avec **Shows the hop alerts** activé dans ses Properties. Son Text est l'alerte (vert derrière pour un avertissement, rouge pour un ajout), et une deuxième alerte avant qu'on la touche Off s'ajoute sous la première. Avec le son activé, elle joue le son de l'Alarm puis dit l'alerte à voix haute sur chaque écran. Il n'y a pas de barre en haut. Construire le Brew Day (☰ Menu > Brew Process) met une Alarm Hop Alerts sur le Tab du Brew Day quand le Schema n'en a pas, et l'exemple 3 Vessel 1 Pump en a une sur son Brew House. Sans une telle Alarm, la console du Process montre l'alerte. Voir [Alarm Widget](107-alarm-widget).
+Le jour du brassage, chaque alerte met On l'Alarm **Hop Alerts** sur un Tab : un Alarm Widget (une Pre-Hop ou User Alarm) avec **Shows the hop alerts** activé dans ses Properties. Son Text est l'alerte (vert derrière pour un avertissement, rouge pour un ajout), et une deuxième alerte avant qu'on la touche Off s'ajoute sous la première. Avec le son activé, elle joue le son de l'Alarm puis dit l'alerte à voix haute sur chaque écran. Il n'y a pas de barre en haut. Construire le Brew Day (☰ Menu > Brew Process) met une Alarm Hop Alerts sur le Tab du Brew Day quand le Schema n'en a pas, et l'exemple 3 Vessel 1 Pump en a une sur son Brew House. Sans une telle Alarm, la console du Process montre l'alerte.
+
+**Ajouter les houblons vous attend ; un avertissement non.** Un ajout (« Add Hop Group 2 now ») venant d'un Process arrête ce Process dès qu'il arrive, même au milieu d'une longue attente (le temps qui reste d'un sleep repart après), jusqu'à ce que vous éteigniez l'Alarm houblon d'un clic (ou appuyiez sur Done, ou le disiez). Sans Alarm houblon sur un Tab, une fenêtre avec **✔ Done** prend le clic. Un avertissement (préparer les houblons) ne retient jamais rien : il joue le **Westminster Chime Short** (14 s ; un autre son dans ☰ Menu > Default settings, Pre-Hop warning sound) et s'éteint tout seul après 14 s. Le minuteur d'ébullition continue.
+
+**Skynet les fait tourner tout seul.** Quand un Process démarre le minuteur d'ébullition et qu'aucune alerte houblon ne tourne, Skynet les démarre sur ce minuteur. Elles n'allument jamais un Device, donc elles marchent aussi en mode Manual. Voir [Alarm Widget](107-alarm-widget).
 
 Démarrez les alertes depuis un Process (plus bas), ou avec **▶ Start hop alerts** sur l'onglet Drops. Elles peuvent tourner sur la propre horloge de Skynet à partir de ce moment, ou suivre une **minuterie** à rebours comme la minuterie d'ébullition, donc une minuterie en pause ou les sauts de temps du simulateur sont suivis aussi.
 
