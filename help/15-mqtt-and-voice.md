@@ -67,3 +67,5 @@ Every built-in Voice Command, and the names you shouldn't give your own items, i
 The full guide, with the topic list and Alexa setup, is `docs/MQTT_AND_VOICE.md`.
 
 To shut down a Raspberry Pi running Home Assistant before you remove its power, step by step: [Shutting off the power to a Pi with Home Assistant](https://github.com/oakbarn/Skynet_Brewery/blob/claude/project-thread-vzxi0a/docs/Pi_Home_Assistant_Shutdown.md).
+
+To set up automatic, encrypted backups of Home Assistant (kept on the Pi and on the cloud), step by step: [Home Assistant Automatic Backup](https://github.com/oakbarn/Skynet_Brewery/blob/claude/project-thread-vzxi0a/docs/Home_Assistant_Backup.md).
