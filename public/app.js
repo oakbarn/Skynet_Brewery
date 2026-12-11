@@ -19517,15 +19517,17 @@ async function setupInterview({ first = false } = {}) {
             (ivBrewProcess ? Promise.resolve(ivBrewProcess) : api('GET', '/ui/brewprocess').then(b => (ivBrewProcess = b))).then(bp => {
               const used = [...new Set(steps.flatMap(k => bp.templates.find(t => t.step === k && t.name === brewTemplateOf(a, k, bp.templates))?.fields || []))].filter(j => BREW_JOB_KIND[j]);
               if (!used.length || !box.isConnected) return;
-              const jobs = a.brewJobs = { ...brewJobsAuto(a, list), ...brewJobsClean(a.brewJobs ?? S.config.brewDefaults?.brewJobs, list) };
+              const auto = brewJobsAuto(a, list), jobs = a.brewJobs = { ...auto, ...brewJobsClean(a.brewJobs ?? S.config.brewDefaults?.brewJobs, list) };
+              const askJob = j => auto.ask.includes(j) && !a.brewJobs[j];      // two or more vessels can do it (two HLTs): red until one is picked
               const keepJobs = () => { saving = saving.then(async () => { const bd = { ...(S.config.brewDefaults || {}), brewJobs: a.brewJobs };
                 await api('PUT', '/ui/settings', { brewDefaults: bd }); S.config.brewDefaults = bd; ctx.defaults = bd; }).catch(err => toast('Setup Interview: the job was not saved: ' + err.message, true)); };
               const nameOf = x => `${ownerLabel(a, x.t) || x.owner} ${x.words}${v[x.id]?.name ? ` (${v[x.id].name})` : ' (not Set yet)'}`;
               box.replaceChildren(h('h4', {}, 'Brew Process jobs'),
                 h('p', { class: 'muted' }, 'The Device that does each job in the Brew Processes you ticked. Skynet picked them from what each vessel is used for; change any of them here.'),
                 h('table', { class: 'setupDevList setupJobList' }, h('tbody', {}, ...used.map(j => h('tr', {}, h('td', {}, bp.fields[j]?.title || j),
-                  h('td', {}, h('select', { 'data-job': j, title: 'The Device for this job. None: the Process asks you to do it by hand.', onchange: e => { a.brewJobs = { ...a.brewJobs, [j]: e.target.value }; keepJobs(); } },
-                    h('option', { value: '' }, '(none: Skynet asks you to do it by hand)'),
+                  h('td', {}, h('select', { 'data-job': j, class: askJob(j) ? 'mustEmpty' : '', title: askJob(j) ? 'More than one vessel can do this job: pick the one the Brew Process uses.' : 'The Device for this job. None: the Process asks you to do it by hand.',
+                    onchange: e => { a.brewJobs = { ...a.brewJobs, [j]: e.target.value }; e.target.classList.toggle('mustEmpty', askJob(j) && !e.target.value); keepJobs(); } },
+                    h('option', { value: '' }, askJob(j) ? '(pick which one: more than one vessel fits)' : '(none: Skynet asks you to do it by hand)'),
                     ...list.filter(x => brewJobFits(j, x)).map(x => h('option', { value: x.id, ...(jobs[j] === x.id ? { selected: true } : {}) }, nameOf(x))))))))));
               keepJobs();
             }).catch(err => box.replaceChildren(h('p', { class: 'bad' }, 'Brew Process jobs: ' + err.message)));
