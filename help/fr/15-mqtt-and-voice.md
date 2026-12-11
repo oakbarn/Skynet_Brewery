@@ -57,3 +57,5 @@ Un assistant vocal peut mal entendre « un virgule zéro cinq deux ». Un élém
 Chaque commande vocale intégrée, et les noms à ne pas donner à vos propres éléments, sont dans [Commandes vocales réservées](251-reserved-voice-commands).
 
 Le guide complet, avec la liste des sujets (topics) et la configuration d'Alexa, est `docs/MQTT_AND_VOICE.md`.
+
+Pour éteindre un Raspberry Pi qui fait tourner Home Assistant avant de couper son alimentation, étape par étape : [Shutting off the power to a Pi with Home Assistant](https://github.com/oakbarn/Skynet_Brewery/blob/claude/project-thread-vzxi0a/docs/Pi_Home_Assistant_Shutdown.md).
