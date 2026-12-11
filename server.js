@@ -264,6 +264,7 @@ try {
   const n = Object.values(brewProfiles).reduce((a, ps) => a + ps.keepMetric(), 0) + profiles.keepMetric() + templates.keepMetric();
   if (n) console.log(`Kept in metric (Rule 2.59): ${n} saved profile${n > 1 ? 's' : ''} and template${n > 1 ? 's' : ''} turned from US units`);
 } catch (e) { console.log('Metric numbers: ' + e.message); }
+engine.mqtt = mqtt;      // ha_power_on, wait_ha, shutdown_ha: Home Assistant powered by a relay only on brew days (Rule 6.42)
 engine.templates = templates;      // place_Chiller = Immersion_Chiller, BK_Vessel picks a Chiller Template (Rule 5.42)
 // The Standard Skynet Brew Process (☰ Menu > Brew Process): Skynet Process Templates ship in templates/process, User ones live
 // in config/process_templates. skn_rcp_ Recipe values use the Default tab's Mash and Boil Profiles while no Recipe is loaded.
@@ -1092,6 +1093,8 @@ async function route(req, res) {
       homeAssistant: { enabled: body.homeAssistant?.enabled !== false, prefix: String(body.homeAssistant?.prefix ?? 'homeassistant').trim() || 'homeassistant' },
       scripts: Array.isArray(body.scripts) ? body.scripts.map(String) : (old.scripts ?? []),
       items: cleanItems(store, body.items && typeof body.items === 'object' ? body.items : (old.items ?? {})),
+      // Home Assistant on a Pi, Pi Auto Shutdown and its power relay (Rule 6.42): only on brew days, switched by the Brew Day
+      ...(body.haPi ? { haPi: true, ...(body.haAutoShutdown ? { haAutoShutdown: true } : {}), ...(body.haRelay ? { haRelay: String(body.haRelay) } : {}) } : {}),
     };
     store.config.mqtt = c; store.writeConfig(); mqtt.restart(); broadcast('config', {});
     return ok(res, mqttView());

@@ -44,6 +44,11 @@ export const COMMANDS = [
   // the Transfer Profile (Rule 16.15): a row and the litres
   ['transfer', 'fill or move a volume: transfer "Tap Water to HLT", liters (a Transfer Profile row)'],
   ['wait_boil', 'until the Boil Probe reaches skn_Boil_Temp (wait_boil -1: 1 degree under)'],
+  // Home Assistant on its own Pi, powered by a relay only on brew days (Rule 6.42, Help 252)
+  ['ha_power_on', 'turns the Home Assistant Pi power relay On (Settings > MQTT and voice, Pi Auto Shutdown)'],
+  ['wait_ha', 'waits until Home Assistant has started (wait_ha 5: up to 5 minutes)'],
+  ['shutdown_ha', 'asks Home Assistant to shut down and waits until it is off'],
+  ['ha_power_off', 'turns the Home Assistant Pi power relay Off (after shutdown_ha)'],
   // newSec (OakBarn Brewery, 2026-11-26, Rule 1.34): a Process variable with the seconds of a Timer, Time Widget or any time
   ['newSec', 'newSec vV_Seconds = a Timer, Time Widget or time: makes vV_Seconds the seconds'],
   // the Chiller Overlay (OakBarn Brewery, 2026-11-15, Rule 5.42): picking one opens the list of Chiller Templates, then of Vessels

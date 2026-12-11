@@ -132,6 +132,7 @@ question comes back to the Let's get to the Interview screen.
 | 6 Other Defaults | **Brewery Name** (Patrons only) | The name at the top of every Tab | Skynet Panel |
 | 6 Other Defaults | **Airport** | The airport (ICAO code, for example KDFW) whose weather report gives the air pressure for the boil temperature. **Test** fetches it now | empty: standard air |
 | 6 Other Defaults | **Elevation** | How high your brewery is, in feet (US) or meters (Metric); kept in meters | empty |
+| 6 Other Defaults | **Voice Commands** | Yes: each new Device and Widget starts with Voice Command same as Label ticked and its .API at Read & Control. No: it starts unticked (you can still tick it). Also in Settings > MQTT and voice | Yes |
 | 7 Recipe Defaults | **Yeast Starter** | Information only: PreBrew reminds you a day or two ahead | No |
 | 7 Recipe Defaults | **Batch Size** | How much beer a new Recipe makes, into the fermenter, in gallons (US) or liters (Metric); kept in liters | 5 gallons (18.9 liters) |
 | 7 Recipe Defaults | **Mash Profile** (All Grain only) and **Boil Profile** | The Profiles a new Recipe starts with | Single Step, Batch Sparge and Skynet's 60 minute Boil Profile |
