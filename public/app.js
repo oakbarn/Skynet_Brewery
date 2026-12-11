@@ -4379,10 +4379,13 @@ function choose(title, buttons, current, same = false) {
     const close = v => { d.close(); res(v); };
     const tt = h('div', { class: 'vdTitle' }); setRich(tt, title);
     d.append(tt,
-      h('div', { class: 'vdBtns' + (same ? ' vdSame' : '') }, ...buttons.map(([label, val, tip]) => h('button', { type: 'button', class: 'big' + (val === current ? ' cur' : '') + (val === true ? ' onb' : val === false ? ' offb' : ''), ...(tip ? { 'data-help': tip } : {}), onclick: () => close(val) }, label))),
+      h('div', { class: 'vdBtns' + (same ? ' vdSame' : '') }, ...buttons.map(([label, val, tip]) => h('button', { type: 'button', class: 'big' + (val === current ? ' cur' : '') + (val === true ? ' onb' : val === false ? ' offb' : ''), ...(val === true && /^Yes\b/.test(label) ? { 'data-yes': '' } : {}), ...(tip ? { 'data-help': tip } : {}), onclick: () => close(val) }, label))),
       h('div', { class: 'vdBtns' }, h('button', { type: 'button', class: 'big', onclick: () => close(undefined) }, 'Cancel')));
     d.oncancel = () => res(undefined);
     d.showModal();
+    // a Yes / No question starts on Yes, not on the ☰ (OakBarn Brewery, 2026-12-10, his save-defaults picture: "Default to Yes Not
+    // Help"; Rule 2.83): Enter answers Yes. An ON / OFF or Start / Stop pop-up keeps no starting button, so a stray Enter does nothing.
+    d.querySelector('.vdBtns button.onb[data-yes]')?.focus();
   });
 }
 
