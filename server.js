@@ -972,6 +972,8 @@ async function route(req, res) {
       out.renamed = [...renames].map(([from, to]) => ({ from, to, clone: clones.has(from) }));
       out.processes = renameInProcesses(engine, renames);              // the processes/ folder: shared by every Schema
       if (store.config.logSets) { store.config.logSets = store.config.logSets.map(s => renameElementRefs(s, renames)); store.writeConfig(); }
+      // the Transfer Profile rows name their valves and pumps (open / close lists): they follow a rename too (Wiring Table, Rule 6.43)
+      if (Array.isArray(store.config.transfers)) { store.config.transfers = store.config.transfers.map(t => renameElementRefs(t, renames)); store.writeConfig(); }
       out.otherSchemas = schemas.usingNames([...renames.keys()]);   // other Schemas that still have a Device or Widget by the old name
     }
     if (body.updateVersion) Object.assign(out, schemas.newVersion());   // the "Update Version" switch next to Save

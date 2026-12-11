@@ -61,7 +61,9 @@ L'Interface a des **broches IO** qui fournissent le signal de commande. Ce sont 
 Interface, et la liste **Available Ports** de la fenêtre New Device ne montre que les Ports libres de cette carte qui conviennent à ce type de
 Device, par exemple 22, ou A5 = 59. Les Digital Outputs ont le plus de ports, les vrais Ports PWM sont bien plus limités (aide
 [Les noms des Interfaces, des Tabs et des Devices](46-interface-tab-device-names)). Une fois un Port confirmé et le Device enregistré, il est grisé
-et ne peut plus être changé : c'est le câblage (aide [Properties du Device Pump (le détail)](115-pump-device-properties)).
+et ne peut plus être changé là : c'est le câblage (aide [Properties du Device Pump (le détail)](115-pump-device-properties)). Quand le
+câblage change vraiment, ou pour qu'un exemple corresponde à votre brasserie, le [Wiring Table](253-wiring-table) règle l'interface et
+le port de chaque Device en un seul endroit.
 
 ## Le signal de commande {#the-trigger-signal}
 

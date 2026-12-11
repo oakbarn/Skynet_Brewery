@@ -1,0 +1,67 @@
+# Tableau de câblage {#wiring-table}
+
+Le **Wiring Table** (tableau de câblage) règle l'interface et le port de chaque appareil en un seul endroit, pour qu'un Schema
+corresponde au câblage réel de votre brasserie. Partez d'un exemple (l'exemple 3 Vessel 1 Pump, par exemple), ouvrez le Wiring Table
+et donnez à chaque appareil la carte et la broche où il est câblé.
+
+## L'ouvrir {#opening-it}
+
+- **☰ Menu > Devices > ↳ Wiring Table**
+- **Page Devices > 🔌 Interfaces > 🧵 Wiring Table…**
+
+Seul un Admin peut l'ouvrir, et pas pendant que vous construisez (Edit layout).
+
+## Le tableau {#the-table}
+
+Chaque ligne est un appareil câblé à une carte. Laissez la souris sur le nom d'une colonne pour son aide au survol.
+
+| Colonne | Ce qu'elle montre |
+|---|---|
+| **Tab** | L'onglet où se trouve l'appareil. |
+| **Label** | Le Label affiché sur l'onglet. |
+| **Device Type** | Le type d'appareil, par exemple DO@Pump. |
+| **Interface** | La carte à laquelle cet appareil est câblé. **➕ Add new Interface…** (le premier choix) ajoute une carte. |
+| **Port** | La broche de la carte où il est câblé, parmi les libres. Une sonde DS18B20 a son index 1-Wire (BM1w1_4) à la place. |
+| **Name** | Le nom de l'appareil, et son nouveau nom quand il change. |
+
+**Seuls les ports d'exemple changent ici.** La carte d'un Schema d'exemple est une carte fictive (une Sample Interface, en
+Simulator) : ses ports ne sont là que pour être déplacés vers votre câblage réel. Un appareil déjà sur un port d'une carte **réelle**
+montre son interface et son port grisés avec ⛔ : un port réel est verrouillé une fois enregistré.
+
+Une balance, un moteur pas à pas, un canal ADS1115 et un Heating Element intégré à une cuve à partir d'un autre montrent leur
+interface et leur port grisés avec ⛔ : ils se règlent dans leurs propres propriétés.
+
+## Changer un port {#changing-a-port}
+
+1. Choisissez l'**Interface**. Déplacé vers une autre carte, l'appareil garde son port s'il y est libre, sinon il prend le premier
+   port libre.
+2. Choisissez le **Port**. La liste n'a que les ports libres qui conviennent à l'appareil, comme Available Ports dans ses propriétés,
+   donc deux appareils ne partagent jamais un port.
+3. La ligne reste ombrée jusqu'à **💾 Save**.
+
+Besoin d'une autre carte ? Appuyez sur **➕ Add Interface…** au-dessus du tableau, ou choisissez **➕ Add new Interface…** dans une
+ligne. La même fenêtre Add Interface que partout ailleurs s'ouvre (voir [Interfaces](76-interfaces)) ; la nouvelle carte figure
+ensuite dans chaque liste d'interfaces.
+
+Une sonde DS18B20 choisit son **index 1-Wire** au lieu d'une broche. Quelle sonde réelle est laquelle se règle dans
+**Devices > 🌡 OneWire Probes**.
+
+## Le nom suit le port {#the-name-follows-the-port}
+
+Le port fait partie du nom d'un appareil (BM_22_DO@Pump_Pump_BH est sur la broche 22 de BM). Quand le port change, un appareil qui
+porte son nom suggéré montre son nouveau nom en vert sous l'ancien, avec la case **New Name** cochée. Décochez-la pour garder l'ancien
+nom. Un appareil qui a son propre nom le garde, sauf si vous cochez la case.
+
+Rien n'est renommé avant Save. Ensuite chaque Process, image, tuyau, Clone et Transfer Profile qui utilisait l'ancien nom suit le
+nouveau tout seul.
+
+## Problèmes {#problems}
+
+Un problème s'affiche en rouge sous sa ligne, avec ⛔, et Save attend qu'il soit réglé : aucune interface ou aucun port choisi, ou une
+broche que la carte garde pour autre chose. Un avertissement (une broche qu'il vaut mieux garder pour le PWM, une carte 3,3 V)
+s'affiche une fois sous une ligne que vous avez changée ; il n'empêche pas Save.
+
+## Les boutons {#the-buttons}
+
+En haut à droite, toujours dans le même ordre : **💾 Save** enregistre et reste ouvert, **Undo** revient au dernier enregistrement,
+**Close** et **✕** ferment (ils demandent d'abord si quelque chose n'est pas enregistré).
