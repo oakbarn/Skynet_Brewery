@@ -8914,7 +8914,7 @@ async function newDeviceDialog(e, hint, what) {
   if (e.igniter) { dlgEl.addEventListener('change', igBox, true); setTimeout(() => { igBox(); body.querySelector('[data-k="igniter"]')?.focus(); }, 60); }
   // a Setup Interview ⚙ Set pop-up already wired (Label, Interface and Port filled): the focus on the fields still to look at, in order, then
   // 💾 Save (OakBarn Brewery, 2026-12-10, his 6.12 pictures: an Igniter 1 Igniter Type, 2 Overlay Type, 3 Overlay; a Pump 1 Cover, 2 Overlay, 3 Save)
-  const ivOrder = ivDevice ? (e.igniter ? ['igniter', 'igniterLook', 'igniterGlow', 'igniterSec'] : isPumpDev(e) ? ['cover', 'imageOverlay'] : null) : null;
+  const ivOrder = ivDevice ? (e.igniter ? ['igniter', 'igniterLook', 'igniterGlow'] : isPumpDev(e) ? ['cover', 'imageOverlay'] : null) : null;
   const ivFld = k => { const n = body.querySelector(`[data-k="${k}"]`); return n && !n.disabled && n.offsetParent !== null ? n : null; };
   const ivOrderKey = ev => {
     if (!ivOrder || (ev.type === 'keydown' && ev.key !== 'Enter') || !body.contains(ev.target)) return;
