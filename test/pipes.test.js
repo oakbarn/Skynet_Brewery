@@ -357,7 +357,7 @@ test('a plain pipe end shows the red dot, and an IP dropped near it joins it', a
   const fs = await import('node:fs');
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(app, /class: plain \? 'handle plainDot' : 'handle'/, 'the plain end handle is a red dot');
-  assert.match(app, /own = p\[k\] \? ownCoupling\(p\[k\], p\) : p\[pk\] \? \{ plain: true \} : null;/, 'rejoinEnds takes a plain end');
+  assert.match(app, /own = p\[k\] \? ownCoupling\(p\[k\], p\) \|\| \(ipPoint\(p\[k\], p\.workspace\) \? null : \{ gone: true \}\) : p\[pk\] \? \{ plain: true \} : null;/, 'rejoinEnds takes a plain end');
   assert.match(app, /function snapOpenEnd\(it\)/);
   assert.match(app, /if \(drag\?\.mode === 'move' && drag\.moved && !endJoined\) \{/, 'not cut into a pipe once joined');
   const css = fs.readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');
@@ -425,7 +425,7 @@ test('Shift + drag moves an item with its pipes, no grab pop-up', async () => {
   const fs = await import('node:fs');
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(app, /if \(drag\.mode === 'move' && grabAsks\(item\) && !ev\.shiftKey\) drag\.ask = true;/);
-  assert.match(app, /if \(drag\.mode === 'move' && ev\.shiftKey && grabJoins\(item\)\.length\) \{ const g = joinedGroup\(item\);/, 'the whole joined group');
+  assert.match(app, /if \(drag\.mode === 'move' && \(ev\.shiftKey \|\| grabNoAsk \|\| grabWith\.has\(item\.id \|\| item\.name\)\) && grabJoins\(item\)\.length\) \{ const g = joinedGroup\(item\);/, 'the whole joined group, also for Move with pipes and Don\'t ask again');
   assert.match(app, /function moveGroup\(d, mx, my\)/);
   assert.match(app, /More pipes or fittings \(elbows\) may be needed there\.`, \(\) => undoLast\(\), 8000, '⟲ Revert'\);/, 'the clean up warns, with Revert');
   assert.match(app, /q\.p\.points = i === 0 \? \[b0, \.\.\.mid\.reverse\(\), a0\] : \[a0, \.\.\.mid, b0\];/, 'a jog with two bends');
