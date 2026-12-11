@@ -2,6 +2,8 @@
 
 **Settings > MQTT and voice** (admin) connects the panel to an **MQTT broker**, a small message program such as Mosquitto on the Raspberry Pi. ESP32 boards, Tasmota plugs, Node-RED and **Home Assistant** can then read and change values. Home Assistant links the panel to **Alexa**, **Google Home** and **Apple Home (Siri)**, so you can ask "Alexa, what is the Kettle temperature?"
 
+Step by step, from Home Assistant to "Alexa, turn on Brew Pump" (and Google Home and Siri): [Voice control with Home Assistant](https://github.com/oakbarn/Skynet_Brewery/blob/claude/project-thread-vzxi0a/docs/Voice_Assistant_Setup.md).
+
 ## Turn it on
 
 1. Install Mosquitto on the Pi (steps in `docs/MQTT_AND_VOICE.md` in the panel folder).
@@ -51,6 +53,10 @@ A pop-up or Widget button can be pressed by MQTT or by voice (Home Assistant get
 - Pop-ups that need typing or a choice (an answer box, a reading, No Recipe Found, the Error pop-up) are left for you.
 - It never turns a Manual valve by itself: turn the real valve first, then say Done.
 - **Your own words:** the voice assistant decides what you say. For example, an Alexa Routine "Alexa, Roger" or "Alexa, Tally Ho" presses Acknowledge, and "Alexa, Roger Wilco" presses Done.
+
+## When voice commands stop working
+
+Most often the broker's address changed: a new or reset router handed out new addresses, or Home Assistant now runs on a different machine (each machine has its own address). Skynet then can't reach the broker, and the status line no longer says connected. To fix it, reserve Home Assistant's address on your router, then set **Broker address** in **Settings > MQTT and voice** to the address of the machine that is running now, and tap **Save MQTT and voice**. Run only one Home Assistant with Mosquitto at a time.
 
 ## Gravity by voice
 
