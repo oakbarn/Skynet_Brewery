@@ -8,7 +8,7 @@
 2. In **Settings > MQTT and voice**, tick **Turn on MQTT**, then tick **How is the MQTT Broker connected**:
    - **Home network**: the broker is on your own network. Plain connection, port 1883. Then tick where it runs (the page lists **What to do** for each one, step by step):
      - **On this computer (the Brain)**: the **Broker address** is filled in as `localhost`. Mosquitto must be installed on the Brain yourself: the Skynet Setup does not install it. The steps shown are for the Brain's own computer (Windows, Raspberry Pi or Linux, or Mac).
-     - **On Home Assistant**: install the **Mosquitto broker** add-on in Home Assistant, add a Home Assistant user for the broker, and type the Home Assistant address (such as `192.168.1.108`).
+     - **On Home Assistant**: open Home Assistant in a browser at `http://` and its address, such as `http://192.168.1.108` (versions before 2026.8 add `:8123` at the end). Install the **Mosquitto broker** app in Home Assistant (Settings > Apps; older versions call them Add-ons), add a person for the broker in Settings > People with **Allow login** on (not an administrator), and type the Home Assistant address (such as `192.168.1.108`).
      - **On another Pi or computer**: install Mosquitto there with a user and password, and type its address.
 
      Reserve the broker's address on your router so it never changes.
@@ -18,7 +18,9 @@
 
    On a Raspberry Pi, the first install file can install the broker for you: step [6/7] asks **Install the MQTT broker (Mosquitto) on THIS Pi?** After a **Move Brain**, step **4. MQTT** on ☰ Menu > Move Brain says whether anything needs doing: a broker that was on the old Brain itself must be installed on the new one (the steps are listed there). Type the user name and password if the broker has one.
 3. Leave **Announce to Home Assistant** ticked if you want voice control.
-4. Tap **Save MQTT and voice**. The status line shows whether it is connected.
+4. Tap **Save MQTT and voice** at the bottom of the section. Nothing is kept until you do, not even Turn on MQTT. The status line shows whether it is connected.
+
+The broker password is locked (encrypted) on the Brain with the Brain's own key, like the email app password, so a copied settings file or backup cannot be read. It never comes back to the page: the box shows **saved (type to change)**.
 
 ## What it may do
 
@@ -57,3 +59,5 @@ A voice assistant may not hear "one point zero five two". An SG item (Units SG, 
 Every built-in Voice Command, and the names you shouldn't give your own items, is in [Reserved Voice Commands](251-reserved-voice-commands).
 
 The full guide, with the topic list and Alexa setup, is `docs/MQTT_AND_VOICE.md`.
+
+To shut down a Raspberry Pi running Home Assistant before you remove its power, step by step: [Shutting off the power to a Pi with Home Assistant](https://github.com/oakbarn/Skynet_Brewery/blob/claude/project-thread-vzxi0a/docs/Pi_Home_Assistant_Shutdown.md).
