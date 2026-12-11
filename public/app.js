@@ -19569,7 +19569,7 @@ async function setupInterview({ first = false } = {}) {
           // the pictures pop up from 🖼 Choose (OakBarn Brewery, 2026-12-02, his 4.5 picture: "Put Name here but have the Picture Picker
           // come up the red Hexagon")
           if (w0.aio) {
-            body.querySelector('.setupHead2')?.append(' ', h('label', { class: 'setupSkyHead', title: 'Ticked: Skynet runs this All in One through its own app connection (API), like a BrewZilla Gen 4.1. Unticked: you run it by hand.' },
+            body.querySelector('.setupHead2')?.append(' ', h('label', { class: 'setupSkyHead', title: 'Ticked: Skynet runs its heater and reads its probe from Ports on your Interface. Unticked: you run it by hand.' },
               'Skynet Control? ', h('input', { type: 'checkbox', ...(a[v + 'Skynet'] !== false ? { checked: true } : {}), onchange: e => { a[v + 'Skynet'] = e.target.checked; persist(); draw(); } })));
             // the All in Ones of Default settings (OakBarn Brewery, 2026-12-03: "you have to have what is set in defaults to be able to choose an
             // All in One"): a new one has its own Volume list, so the Volume is picked again; its Like is the Graphic it is placed from

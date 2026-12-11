@@ -1,4 +1,6 @@
 {
+  "Ticked: Skynet runs its heater and reads its probe from Ports on your Interface. Unticked: you run it by hand.": "Cochée : Skynet commande sa résistance et lit sa sonde par des Ports de votre Interface. Décochée : vous le réglez à la main.",
+  "Skynet runs its heater from a Port": "Skynet commande sa résistance par un Port",
  "Wired to a real board: its Port is locked. Only a sample board's Ports change here.": "Câblé à une carte réelle : son port est verrouillé. Seuls les ports d'une carte d'exemple changent ici.",
   "Fills the heater and probe jobs of the Brew Process from what each vessel is (HLT, Mash Tun, Brew Kettle). When two vessels do the same job, you pick which one.": "Remplit les tâches de chauffe et de sonde du Brew Process selon ce qu'est chaque cuve (HLT, Mash Tun, Brew Kettle). Quand deux cuves font la même tâche, vous choisissez laquelle.",
   "More than one vessel can do this job: pick the one the Brew Process uses.": "Plus d'une cuve peut faire cette tâche : choisissez celle que le Brew Process utilise.",
@@ -2252,7 +2254,6 @@
  "The pump that matches this one. Click to choose it from the pictures.": "La pompe qui correspond à celle-ci. Cliquez pour la choisir parmi les images.",
  "Choose the pump from the pictures of the Pump Type ticked": "Choisissez la pompe parmi les images du Pump Type coché",
  "An All in One only: ticked, Skynet runs it through its own app connection (API); unticked, you run it by hand.": "Seulement pour un All in One : cochée, Skynet le pilote par sa propre connexion d’application (API) ; décochée, vous le pilotez à la main.",
- "Ticked: Skynet runs this All in One through its own app connection (API), like a BrewZilla Gen 4.1. Unticked: you run it by hand.": "Cochée : Skynet pilote cet All in One par sa propre connexion d’application (API), comme un BrewZilla Gen 4.1. Décochée : vous le pilotez à la main.",
  "Shown on the Tab, for example BrewZilla. Never blank.": "Affiché sur l’onglet, par exemple BrewZilla. Jamais vide.",
  "The valve on the Outlet, or None.": "La vanne sur la sortie, ou None.",
  "The picture of this All in One on the Build Tab, with its IPs.": "L’image de cet All in One sur le Build Tab, avec ses IP.",
