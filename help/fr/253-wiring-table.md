@@ -24,6 +24,10 @@ Chaque ligne est un appareil câblé à une carte. Laissez la souris sur le nom 
 | **Port** | La broche de la carte où il est câblé, parmi les libres. Une sonde DS18B20 a son index 1-Wire (BM1w1_4) à la place. |
 | **Name** | Le nom de l'appareil, et son nouveau nom quand il change. |
 
+**Seuls les ports d'exemple changent ici.** La carte d'un Schema d'exemple est une carte fictive (une Sample Interface, en
+Simulator) : ses ports ne sont là que pour être déplacés vers votre câblage réel. Un appareil déjà sur un port d'une carte **réelle**
+montre son interface et son port grisés avec ⛔ : un port réel est verrouillé une fois enregistré.
+
 Une balance, un moteur pas à pas, un canal ADS1115 et un Heating Element intégré à une cuve à partir d'un autre montrent leur
 interface et leur port grisés avec ⛔ : ils se règlent dans leurs propres propriétés.
 

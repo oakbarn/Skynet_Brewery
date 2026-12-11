@@ -18,6 +18,12 @@ export function wiringKind(e) {
   if (!e.device && (e.channel === undefined || e.channel === '')) return ['hysteresis', 'pid', 'deadband', 'dutyCycle'].includes(e.type) ? '' : 'pin';
   return 'pin';
 }
+// A Sample Interface (OakBarn Brewery, 2026-12-11: "those are not real ports in a sample with a real interface. They are sorta pseudo
+// Ports in the samples and it is only a means to update to a real world one. So there is an exception for Sample Ports Interfaces
+// only"): a pretend board (Simulator connection, no real board yet), as a sample Schema or a Schema Template has. Its Ports are pseudo
+// Ports, so the Wiring Table may change them. A Device saved on a Port of a real Interface keeps it (Rule 18.35): locked here too.
+export const isSampleIface = d => !!d && d.connection === 'simulator';
+export const portLocked = (e, devices) => { const d = (devices || []).find(x => x.name === e?.device); return !!d && !isSampleIface(d) && portKeys(e).length > 0; };
 // the pins a Device's Port list draws from: analog for an analog sensor, else digital (the board's list does PWM / counters first)
 export const pinPool = e => e.type === 'analogIn' || ANALOG_TEMP.includes(e.sensor) ? 'analog' : 'digital';
 
@@ -82,7 +88,7 @@ export function applyWiring(cfg, picks, suggest, tabOf = () => '') {
   const elements = (cfg?.elements || []).map(e => ({ ...e })), graphics = (cfg?.graphics || []).map(g => ({ ...g }));
   const changed = [], renaming = [];
   for (const [i, e] of elements.entries()) {
-    const p = picks.get(e.name); if (!p) continue;
+    const p = picks.get(e.name); if (!p || portLocked(e, cfg.devices)) continue;      // a real Interface's Port stays (Rule 18.35)
     const w = wiredAs(e, p.iface, p.port);
     if (w.device !== e.device || String(w.channel ?? '') !== String(e.channel ?? '') || owChoiceOf(w) !== owChoiceOf(e)) { elements[i] = w; changed.push(e.name); }
     if (p.rename) renaming.push(i);

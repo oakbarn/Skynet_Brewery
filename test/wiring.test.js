@@ -78,4 +78,11 @@ assert.match(dlg, /addInterfaceDialog\(\{\}\)/, 'the same Add Interface pop-up')
 assert.ok(!/\bconfirm\(|alert\(/.test(dlg.replace(/skyConfirm\(/g, '')), 'no browser pop-ups');
 // no Port picked yet: no new Name
 { const r5 = applyWiring(cfg, new Map([[pump.name, { iface: BM, port: '', rename: true }]]), sug, tabId); assert.equal(r5.renames.size, 0); }
+// Rule 18.35 exception: only a Sample Interface's Ports change; a Port on a real Interface stays
+{ const { portLocked, isSampleIface } = await import('../public/wiring.js');
+  assert.ok(isSampleIface(c.devices[0]), 'the sample board is a Sample Interface');
+  const real = { ...cfg, devices: cfg.devices.map(d => d.name === BM ? { ...d, connection: 'serial' } : d) };
+  assert.ok(portLocked(pump, real.devices) && !portLocked(pump, cfg.devices));
+  const r6 = applyWiring(real, new Map([[pump.name, { iface: BM, port: '23', rename: true }]]), sug, tabId);
+  assert.equal(r6.changed.length, 0, 'a real Port is not changed'); }
 console.log('wiring tests passed');

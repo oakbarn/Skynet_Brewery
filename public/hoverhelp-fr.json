@@ -1,4 +1,5 @@
 {
+ "Wired to a real board: its Port is locked. Only a sample board's Ports change here.": "Câblé à une carte réelle : son port est verrouillé. Seuls les ports d'une carte d'exemple changent ici.",
  "The Tab the Device is on.": "L'onglet où se trouve l'appareil.",
  "The Device Type.": "Le type d'appareil.",
  "The board this Device is wired to. ➕ Add new Interface… adds a board.": "La carte à laquelle cet appareil est câblé. ➕ Add new Interface… ajoute une carte.",

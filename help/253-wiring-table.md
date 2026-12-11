@@ -24,6 +24,10 @@ Each row is one Device that is wired to a board. Rest the mouse on a column name
 | **Port** | The pin on the board it is wired to, from the free ones. A DS18B20 probe has its 1-Wire Index (BM1w1_4) instead. |
 | **Name** | The Device name, and its new Name when it changes. |
 
+**Only sample Ports change here.** A sample Schema's board is a pretend one (a Sample Interface, in Simulator): its Ports are only
+there to be moved to your real wiring. A Device already on a Port of a **real** board shows its Interface and Port greyed with ⛔: a
+real Port is locked once it is saved.
+
 A scale, a stepper motor, an ADS1115 channel and a Heating Element built into a vessel from another one show their Interface and Port
 greyed with ⛔: they are set in their own Properties.
 

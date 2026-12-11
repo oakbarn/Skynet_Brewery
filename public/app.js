@@ -62,7 +62,7 @@ import { copyTabProfile } from './tabprofile.js';      // a Tab Profile is copie
 import { tabPieces, copyTab, nextFree, processesUsing, processCopyName } from './copytab.js';
 import { skyConfirm } from './skyconfirm.js';      // the one shared Skynet confirm box (Rule 2.64)
 import { ifaceUse, useNames, inUse, moveIface, pinsShown, removeTip, devicesOffBoard } from './ifaceremove.js';      // Removing an Interface safely (Panel Updates entry 29, Rule 2.63)      // Copy a whole Tab on New tab (Rule 4.8)
-import { wiringRows, wiringKind, portChoices, owChoiceText, owChoiceOf, wiredAs, rowProblem, applyWiring } from './wiring.js';      // the Wiring Table (Rule 6.43)
+import { wiringRows, wiringKind, portChoices, owChoiceText, owChoiceOf, wiredAs, rowProblem, applyWiring, portLocked } from './wiring.js';      // the Wiring Table (Rule 6.43)
 import { pipeCrossings, crossBox, CROSS_EDGE } from './pipecross.js';      // a pipe crossing with no joint never looks joined (Rule 5.44)
 import { openColorPicker, hexToRgb, rgbText, rgbNums, parseRgb } from './colorpick.js';      // the Color Picker (Pickr, Rule 2.48)
 import { CV_FORMATS, cvDataType, isCodeValue, codeWithValue } from './codevalue.js';
@@ -18473,6 +18473,7 @@ const WIRING_TIPS = {
   port: 'The pin on the board it is wired to, from the free ones. A DS18B20 probe has its 1-Wire Index instead.',
   name: 'The Device name. A Device that has its Suggested Name follows its new Port. Untick to keep the old name.',
   fixed: 'Set in its own Properties.',
+  real: 'Wired to a real board: its Port is locked. Only a sample board\'s Ports change here.',
 };
 async function wiringDialog() {
   if (!can('admin')) { toast('Only an admin can change the wiring', true); return; }
@@ -18500,8 +18501,8 @@ async function wiringDialog() {
     const newName = new Map(rows.map(e => [e.name, preview.elements[S.config.elements.indexOf(e)]?.name || e.name]));
     body.replaceChildren();
     for (const e of rows) {
-      const kind = wiringKind(e), now = nowOf(e), p = pickOf(e), changed = moved(e);
-      const tab = (S.config.workspaces || []).find(w => w.name === e.workspace), fixedTip = { title: WIRING_TIPS.fixed };
+      const locked = portLocked(e, devs), kind = locked ? 'fixed' : wiringKind(e), now = nowOf(e), p = pickOf(e), changed = moved(e);
+      const tab = (S.config.workspaces || []).find(w => w.name === e.workspace), fixedTip = { title: locked ? WIRING_TIPS.real : WIRING_TIPS.fixed };
       let ifCell, portCell;
       if (kind === 'fixed') {
         ifCell = h('span', { class: 'greyed', ...fixedTip }, e.device ? ifText(e.device) : '(none)', ' ⛔');
@@ -18549,7 +18550,7 @@ async function wiringDialog() {
   undo.onclick = async () => { if (dirty() && !await skyConfirm('Undo every change since the last Save?', { ok: 'Undo', danger: false })) return; picks.clear(); draw(); };
   save.onclick = guard(async () => {
     const els = working(), rows = wiringRows(S.config);
-    const bad = rows.map(e => [e, wiringKind(e) === 'fixed' ? null : rowProblem(nowOf(e), els, S.config.devices || [])]).find(([, p]) => p?.error);
+    const bad = rows.map(e => [e, wiringKind(e) === 'fixed' || portLocked(e, S.config.devices) ? null : rowProblem(nowOf(e), els, S.config.devices || [])]).find(([, p]) => p?.error);
     if (bad) throw new Error(`${bad[0].label || bad[0].name}: ${bad[1].error}`);
     const r0 = applyWiring(S.config, new Map(rows.filter(e => picks.has(e.name)).map(e => [e.name, { ...pickOf(e), rename: renameOf(e) }])), rawSug, e => tabIdOf(nameTab(e)));
     if (!r0.changed.length && !r0.renames.size) { picks.clear(); draw(); return; }
