@@ -652,7 +652,9 @@ console.log('setup interview: Interface step ok');
     assert.equal(m.aioTemplateOf(a, 'v2'), '', 'not an All in One');
     assert.ok(ids.includes('v2Use'), 'the next vessel is asked'); assert.equal(a.v1Skynet, true, 'Skynet Control? ticked to start');
     const o = setupSave({ ...a, v1Skynet: false }, c).brewDefaults; assert.equal(o.v1Use, 'aio'); assert.equal(o.v1Skynet, false);
-    assert.ok(!m.deviceList(a).some(x => x.t === 'v1'), 'no Port for an All in One among several'); }
+    // under Skynet Control its heater and probe have Ports, as one All in One (Controllable) (OakBarn Brewery, 2026-12-11: RAPT can do little)
+    assert.deepEqual(m.deviceList(a).filter(x => x.t === 'v1').map(x => x.k).sort(), ['element', 'probe'], 'Skynet Control: its heater and probe on Ports');
+    assert.ok(!m.deviceList({ ...a, v1Skynet: false }).some(x => x.t === 'v1'), 'set by hand: no Port'); }
   assert.ok(asTicks(SETUP_QUESTIONS.find(q => q.id === 'v1Heat'), ctx()), 'Tick Boxes: no limit (Rule 2.6, 2026-11-29)');
   const parts = SETUP_QUESTIONS.find(q => q.id === 'v1Parts');
   assert.ok(!choicesOf(parts, ctx(), { v1Heat: 'element' }).some(([k]) => k === 'element') && m.partsFor('element').some(([k]) => k === 'element'));      // the first element is placed under the Heat Tick Boxes

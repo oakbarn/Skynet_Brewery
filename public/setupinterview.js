@@ -68,7 +68,7 @@ export const VESSEL_HEATS = [['noheat', 'None'], ['electricstove', 'Electric Sto
   // like a Gen3.1 Brewzilla or DigiBoil) and Controllable like the Brewzilla gen 4.1)"): only for one vessel. Manual: you set it by hand on
   // its own screen and Skynet tells you what to set (like the Brewzilla 3 sample). Controllable: Skynet runs its heater and reads its probe.
   ['aiomanual', 'All in One (Manual)', 'Set by hand, like a BrewZilla Gen 3.1 or DigiBoil'],
-  ['aiocontrol', 'All in One (Controllable)', 'Skynet runs it, like a BrewZilla Gen 4.1']];
+  ['aiocontrol', 'All in One (Controllable)', 'Skynet runs its heater from a Port']];
 // the All in One kinds (one vessel only)
 export const AIO_HEATS = ['aiomanual', 'aiocontrol'];
 // a Tick Box list that grows (users add to it) is a Drop Down list past this many (Rule 2.6, case by case)
@@ -169,7 +169,8 @@ const oneHeat = a => ONE_VESSEL_HEATS[a?.vesselHeat] || ONE_VESSEL_HEATS.noheat;
 // None first (a cooler Mash Tun); the last is All in One in place of Bottom Heater, with its Skynet Control? Tick Box (OakBarn Brewery,
 // 2026-12-02, his 4.2 picture: "Change to All In One"; "All in One chosen: Vessel Layout disappears and the Skynet Control Check Box appears")
 export const MULTI_HEATS = [...VESSEL_HEATS.filter(([k]) => !AIO_HEATS.includes(k) && k !== 'bottom'), ['aio', 'All in One']];
-// an All in One among several vessels: its own app runs it (Skynet Control?, an API like a BrewZilla Gen 4.1), so none of its other pages
+// an All in One among several vessels: Skynet Control? ticked, Skynet runs its heater and reads its probe from Ports (a BrewZilla Gen 4.1 is
+// set by hand like a Gen 3: its RAPT app gives Skynet little more than its temperature, OakBarn Brewery 2026-12-11), so none of its other pages
 // are asked: Next ▶ goes on to the next vessel ("Goes to Next Vessel")
 export const isAioVessel = (a, v) => a?.[v + 'Heat'] === 'aio';
 // All in One and Other (OakBarn Brewery, 2026-12-02, his 4.3 picture): Other has its own words (v<n>UseOther), never blank
@@ -354,7 +355,7 @@ export function vesselRows(n) {
     { id: v + 'Heat', lbl: v + 'Label', noneTick: 'noheat', noSkipLine: true, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head: of,
       ask: `How is Vessel ${n} heated?`, why: 'Tick the one that heats this vessel.', choices: MULTI_HEATS, place: { tick: 'element', parts: v + 'Parts', part: 'element' }, start: ctx => ok(MULTI_HEATS, D(ctx, 'Heat')),
       sky: { ticks: [...MULTI_HEATS.map(([k]) => k).filter(k => k !== 'noheat')], key: v + 'Skynet', use: v + 'Use', start: k => k === 'aio' ? true : skyDefaultOf(k, HEAT_SKY_START[k]),
-        tip: k => k === 'aio' ? 'Ticked: Skynet runs this All in One through its own app connection (API), like a BrewZilla Gen 4.1. Unticked: you run it by hand.' : HEAT_SKY_TIP } },
+        tip: k => k === 'aio' ? 'Ticked: Skynet runs its heater and reads its probe from Ports on your Interface. Unticked: you run it by hand.' : HEAT_SKY_TIP } },
     // must be answered before the interview is finished, but Skip and Next go on (OakBarn Brewery, 2026-12-02, his 4.3 picture: "Must Pick
     // One but can skip or next but cannot finish interview until done"); no Skip line; Other shows its box under it, never blank
     { id: v + 'Use', step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head: of, mustEnd: true, noSkipLine: true, nextBlank: true,
@@ -1244,7 +1245,8 @@ function portNeedsAny(a, t) {
   const one = t === 'vessel', n = one ? 1 : +t.slice(1), count = vesselCountOf(a?.vesselCount);
   if (one ? count !== 1 : !(count >= 2 && count >= n)) return out;
   const heat = a?.[one ? 'vesselHeat' : `v${n}Heat`], parts = a?.[one ? 'vesselParts' : `v${n}Parts`] || {}, adds = ONE_VESSEL_HEATS[heat]?.adds || [];
-  if (heat === 'aio') return out;      // an All in One among several: run through its own app, no Port
+  // an All in One among several: under Skynet Control its heater and probe on Ports, as one All in One (Controllable); else no Port
+  if (heat === 'aio') { if (heatSkyOn(a, one ? 'vessel' : `v${n}`, heat)) { put('element'); put('probe'); } return out; }
   // Skynet Control? (2026-12-04): ticked, its heat gets Ports (a stove top or hot plate on a relay or SSR; a gas stove or turkey fryer
   // a gas valve and igniter); unticked, a Manual control on the Tab, no Port
   const sky = heatSkyOn(a, one ? 'vessel' : `v${n}`, heat);

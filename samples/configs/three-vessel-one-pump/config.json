@@ -1137,6 +1137,25 @@
    "backpath_2": "Images/Skynet/Alarms/Alarm_PreHop_Mark_2.svg",
    "backpath_3": "Images/Skynet/Alarms/Alarm_PreHop_Mark_3.svg",
    "layer": 121
+  },
+  {
+   "workspace": "Brew House",
+   "name": "wgt_ALM_Brew~Day_BH",
+   "type": "alarm",
+   "alarmClass": "user",
+   "kind": "brewflow",
+   "label": "Brew Day",
+   "processAlarms": true,
+   "foreColor": "#fafafa",
+   "backColor": "#1f4e79",
+   "x": 1600,
+   "y": 260,
+   "w": 280,
+   "h": 120,
+   "string": "",
+   "loop": false,
+   "sound": "sounds/alarm_beep.wav",
+   "layer": 123
   }
  ],
  "graphics": [
