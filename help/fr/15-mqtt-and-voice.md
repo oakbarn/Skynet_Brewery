@@ -2,6 +2,8 @@
 
 **Settings > MQTT and voice** (Admin) relie le panel à un **broker MQTT**, un petit programme de messages comme Mosquitto sur le Raspberry Pi. Les cartes ESP32, les prises Tasmota, Node-RED et **Home Assistant** peuvent alors lire et changer des valeurs. Home Assistant relie le panel à **Alexa**, **Google Home** et **Apple Home (Siri)**, pour que vous puissiez demander « Alexa, what is the Kettle temperature? » (quelle est la température de la cuve ?).
 
+Étape par étape, de Home Assistant jusqu'à « Alexa, turn on Brew Pump » (et Google Home et Siri) : [Voice control with Home Assistant](https://github.com/oakbarn/Skynet_Brewery/blob/claude/project-thread-vzxi0a/docs/Voice_Assistant_Setup.md).
+
 ## L'activer {#turn-it-on}
 
 1. Installez Mosquitto sur le Pi (les étapes sont dans `docs/MQTT_AND_VOICE.md` dans le dossier du panel).
