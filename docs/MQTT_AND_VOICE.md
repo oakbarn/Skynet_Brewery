@@ -69,7 +69,9 @@ The first one shows `hello`.
 5. **User name / Password**: the ones you made above.
 6. **Save MQTT and voice.** The status line turns green: *Connected to localhost:1883*.
 
-The password is stored in `config/brewery.json` on the Pi and is never sent to a browser.
+The password is stored locked (encrypted) in `config/brewery.json` with the Brain's own key (`data/seal.key`, Skynet Rule 8.5) and is never sent to a browser.
+
+Home Assistant 2026.8 and later answers at `http://` and its address with no port (port 80); older versions use `:8123`.
 
 ## 3. What is shared
 
