@@ -22375,10 +22375,11 @@ const panelSetFields = w => [
     ['hopWarnMinutes', 'Warning before each hop drop (minutes; 0 = no warning)', 'num', null, false, false, { def: RECIPE_DEFAULTS.hopWarnMinutes }],
     ['alertMergeMinutes', 'Alerts this close together become one alert (minutes)', 'num', null, false, false, { def: RECIPE_DEFAULTS.alertMergeMinutes }],
     ['hopAlertSound', 'Sound before each hop alert (a sound in your media folders, for example sounds/alarm_beep.wav, or a web link to an MP3)', 'text', null, false, false, { tip: 'Empty: none.' }],
+    ['preHopSound', 'Pre-Hop warning sound (it shows 14 s, then goes Off by itself)', 'text', null, false, false, { tip: 'Empty: the Westminster Chime Short. A drop plays the hop Alarm\'s own sound.' }],
     ['speakAlerts', 'Say each hop alert out loud (its voice file in media/Audio/Hops, or the browser\'s own voice)', 'bool', true],
     ['voiceName', 'Browser voice', 'sel', [['', '(the usual voice)'], ...(window.speechSynthesis?.getVoices() || []).map(v => [v.name, `${v.name} (${v.lang})`])]]];
 const PANEL_SET_KEYS = ['units', 'shutDownBrain', 'tabStyle', 'hideMenuBar', 'soundOnStart', 'startZoom', 'startFullScreen', 'textLarge', 'hoverDelay', 'pushLockout', 'touchEdit', 'touchMove',
-  'grainLabelVisible', 'ppgLabel', 'boilTimerLabel', 'mashTimerLabel', 'whirlpoolTimerLabel', 'hopWarnMinutes', 'alertMergeMinutes', 'hopAlertSound', 'speakAlerts', 'voiceName'];
+  'grainLabelVisible', 'ppgLabel', 'boilTimerLabel', 'mashTimerLabel', 'whirlpoolTimerLabel', 'hopWarnMinutes', 'alertMergeMinutes', 'hopAlertSound', 'preHopSound', 'speakAlerts', 'voiceName'];
 function menuOrderTable(admin) {
   return h('table', { class: 'grid menuOrder' }, h('thead', {}, h('tr', {}, h('th', {}, 'Order'), h('th', {}, 'Menu tab'), h('th', {}, ''))),
     h('tbody', {}, ...menuSorted().map((m, i) => {

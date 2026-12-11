@@ -6,7 +6,7 @@ import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'
 import { Store, PREHOP_MARKS } from '../lib/store.js';
 import { Engine } from '../lib/engine.js';
 import { MqttBridge } from '../lib/mqtt.js';
-import { hopAlertToAlarms, hopAlarmOff, brewWidgets, brewTab, showsHopAlerts, canShowHopAlerts, HOP_ALERT_LOOK, showsProcessAlarms, ASK_ALARM_TAIL, ASK_BOTH_TAIL } from '../lib/processwidgets.js';
+import { hopAlertToAlarms, hopAlarmOff, brewWidgets, brewTab, showsHopAlerts, canShowHopAlerts, HOP_ALERT_LOOK, showsProcessAlarms, ASK_ALARM_TAIL, ASK_BOTH_TAIL, PREHOP_WARN_SOUND, PREHOP_WARN_MS } from '../lib/processwidgets.js';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const d = fs.mkdtempSync(path.join(os.tmpdir(), 'procwgt'));
@@ -41,6 +41,26 @@ store.setProp(hop.name, 'active', false, 'user'); hopAlarmOff(store, hop.name);
 hopAlertToAlarms(store, { kind: 'warn', text: 'Fresh' });
 assert.equal(get(hop.name, 'string'), 'Fresh');
 assert.equal(get(hop.name, 'backcolor'), HOP_ALERT_LOOK.warn.back);
+
+// the Pre-Hop warning (2026-12-11): the Westminster Chime Short, On 14 s (the chime's length), then Off by itself; a drop keeps
+// the Alarm's own sound and stays On until clicked
+{
+  assert.equal(PREHOP_WARN_MS, 14000);
+  assert.ok(fs.existsSync(path.join(ROOT, 'media', PREHOP_WARN_SOUND)), 'the chime is in the media');
+  store.setProp(hop.name, 'active', false, 'user'); hopAlarmOff(store, hop.name);
+  hopAlertToAlarms(store, { kind: 'warn', text: 'Get Hop Group 3 ready' }, {}, 200);
+  assert.equal(get(hop.name, 'sound'), PREHOP_WARN_SOUND);
+  await new Promise(r => setTimeout(r, 350));
+  assert.equal(get(hop.name, 'active'), false, 'Off by itself after its time');
+  hopAlertToAlarms(store, { kind: 'warn', text: 'Get Hop Group 4 ready' }, { preHopSound: 'sounds/mine.mp3' }, 200);
+  assert.equal(get(hop.name, 'sound'), 'sounds/mine.mp3', 'a Default setting picks another');
+  hopAlertToAlarms(store, { kind: 'drop', text: 'Add Hop Group 4 now' }, {}, 200);
+  assert.equal(get(hop.name, 'sound'), hop.sound, 'a drop: the Alarm\'s own sound');
+  await new Promise(r => setTimeout(r, 350));
+  assert.equal(get(hop.name, 'active'), true, 'a drop stays On until clicked');
+  store.setProp(hop.name, 'active', false, 'user'); hopAlarmOff(store, hop.name);
+  hopAlertToAlarms(store, { kind: 'drop', text: 'Fresh' });      // On again for Alarm Off below
+}
 
 // Alarm Off: the Alarm that went On first; music is left alone
 store.setProp('Music', 'active', true, 'user');
@@ -163,6 +183,27 @@ assert.equal(get('Music', 'active'), true, 'a Sound only Alarm keeps playing');
   st.rt.get('Hop_Alm').active = false; eng.hopSweep(); await wait(300);
   assert.ok(out.includes('boil line 2'), 'the Alarm clicked Off: it goes on');
   await wait(400);
+  // it stops the moment it fires, inside a long sleep or wait (OakBarn Brewery, 2026-12-11: "Yes")
+  fs.writeFileSync(path.join(d2, 'scripts', 'longs.txt'), 'sleep 1500\nprint "slept"\n');
+  out.length = 0; eng.start('longs'); await wait(300);
+  eng.hopHold('longs', { kind: 'drop', text: 'Add Hop Group 4 now' }, []); await wait(1800);
+  assert.ok(!out.includes('slept'), 'the sleep stands still while the hops wait');
+  assert.ok(out.some(t => /Waiting for the hops/.test(t)), 'the log says so at once');
+  eng.confirmValve(asks.find(a => a.hop && a.process === 'longs').name);
+  await wait(600); assert.ok(!out.includes('slept'), 'its time left runs after the click');
+  await wait(1000); assert.ok(out.includes('slept'));
+  fs.writeFileSync(path.join(d2, 'scripts', 'longw.txt'), 'wait g_Ans >= 100\nprint "waited"\n');
+  st.setProp('g_Ans', 'value', 0, 'user'); out.length = 0; eng.start('longw'); await wait(200);
+  eng.hopHold('longw', { kind: 'drop', text: 'Add Hop Group 5 now' }, []); await wait(300);
+  st.setProp('g_Ans', 'value', 150, 'user'); await wait(400);
+  assert.ok(!out.includes('waited'), 'the wait came true while held: it still waits for the hops');
+  eng.confirmValve(asks.find(a => a.hop && a.process === 'longw').name); await wait(400);
+  assert.ok(out.includes('waited'), 'clicked: it goes on');
+  // starting the boil timer tells the Brain (it starts the hop alerts: back house)
+  { const got = []; eng.on('timerStart', x => got.push(x));
+    fs.writeFileSync(path.join(d2, 'scripts', 'tb.txt'), 'start skn_Boil_Timer\nstop skn_Boil_Timer\n');
+    eng.start('tb'); await wait(300);
+    assert.deepEqual(got, [{ name: 'skn_Boil_Timer', process: 'tb' }]); }
   // stopped while held: the hold goes
   out.length = 0; eng.start('boil'); await wait(100);
   eng.hopHold('boil', { kind: 'drop', text: 'Add Hop Group 3 now' }, []); await wait(400);
@@ -207,6 +248,7 @@ assert.equal(get('Music', 'active'), true, 'a Sound only Alarm keeps playing');
   assert.ok(srv.includes('send: sendHopAlert') && srv.includes('brewWidgets(store.config'));
   assert.ok(srv.includes("a.kind === 'drop' && /^Process /.test(a.by ?? '')) engine.hopHold(") && srv.includes('engine.hopSweep()'), 'a drop holds the Process that runs the hop alerts');
   const rcp = fs.readFileSync(path.join(ROOT, 'lib/recipe.js'), 'utf8');
+  assert.ok(srv.includes("engine.on('timerStart'") && srv.includes("hopAlerts.start(name, `Process ${process}`)"), 'the Brain starts the hop alerts with the boil timer');
   assert.ok(rcp.includes('by: R.by }') && rcp.includes("...(by ? { by } : {})"), 'each alert says which Process sent it');
 }
 
