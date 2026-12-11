@@ -5219,7 +5219,8 @@ Settings > Users > Add user) has Skynet's own **key** button that makes a strong
 2026-11-14: "Reword all about Password to the way it works", "Can we encrypt all passwords, reset codes and e mails"):
 - **Never kept:** passwords, recovery codes, sign-in codes and sign-ins are saved only as a one-way scramble (a salted hash); nobody can
   turn one back into the password.
-- **Locked (encrypted):** what the Brain must read back to send a message: the email account's app password, the Twilio token, and each
+- **Locked (encrypted):** what the Brain must read back to send a message: the email account's app password, the Twilio token, the MQTT
+  broker password (Settings > MQTT and voice; Fritz, 2026-12-10: "Can the password be encrypted"), and each
   user's email address and mobile number. They are locked with a key kept on the Brain (data/seal.key), so a file or backup copied
   without it cannot be read. Plain ones from before are locked when the Brain starts. Moving the Brain (Rule 9.9) takes the key along.
   Messages the Brain sends go over a locked connection (TLS).
