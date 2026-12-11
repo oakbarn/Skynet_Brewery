@@ -642,7 +642,7 @@
       <div class="mqWhereRow hidden" id="mqHomeRow"><b>Where is the broker on your Home network</b>
         <div class="checks" id="mqHomeAt">
           <label title="Mosquitto runs on this computer, the Brain. The Broker address is localhost."><input type="checkbox" value="brain"> On this computer (the Brain)</label>
-          <label title="Mosquitto runs as the Mosquitto broker add-on in Home Assistant. Type the Home Assistant address."><input type="checkbox" value="ha"> On Home Assistant</label>
+          <label title="Mosquitto runs as the Mosquitto broker app (add-on) in Home Assistant. Type the Home Assistant address."><input type="checkbox" value="ha"> On Home Assistant</label>
           <label title="Mosquitto runs on another Raspberry Pi or computer on your network. Type its address."><input type="checkbox" value="other"> On another Pi or computer</label>
         </div>
       </div>
@@ -656,7 +656,7 @@
         <label>Topic name<input id="mqBase" placeholder="brewpanel"></label>
       </div>
       <div class="checks"><label><input type="checkbox" class="swc" id="mqHa"> Announce to Home Assistant (needed for Alexa, Google Home and Siri)</label></div>
-      <div class="checks"><label title="Ticked: new Devices and Widgets start with Voice Command same as Label ticked. Not ticked: it starts unticked, and you can still tick it."><input type="checkbox" id="mqVoice"> Voice Commands</label></div>
+      <div class="checks"><label title="Ticked: new Devices and Widgets start with Voice Command same as Label ticked and .API at Read &amp; Control. Not ticked: unticked and Off, and you can still change them."><input type="checkbox" id="mqVoice"> Voice Commands</label></div>
       <div class="checks"><label title="Home Assistant runs on its own Raspberry Pi."><input type="checkbox" id="mqHaPi"> Home Assistant on a Pi</label></div>
       <div id="mqHaPiBox" class="hidden" style="margin-left:1.6em">
         <div class="checks"><label title="A relay powers the Home Assistant Pi only on brew days. The Brew Day turns it on at PreBrew and asks Home Assistant to shut down at the end of Clean, then turns it off. Not ticked: turn it on and off by hand."><input type="checkbox" id="mqHaAuto"> Pi Auto Shutdown</label></div>

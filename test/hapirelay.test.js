@@ -104,5 +104,11 @@ hw.emergencyOff();
 assert.equal(store.getProp('Pump', 'state'), false);
 assert.equal(store.getProp('MB_D40_DO_HA~Pi_BH', 'state'), true);
 
+// 8. Voice Commands ticked: a new item's .API starts at Read & Control (Rule 6.14, OakBarn Brewery picked "Read & Control"), a board reading Read Only
+{ const app = fs.readFileSync(path.join(root, 'public/app.js'), 'utf8');
+  assert.match(app, /work\.api = work\.api \|\| apiStartOf\(work\);/);
+  assert.match(app, /if \(!voiceOn\(\) \|\| known\(w\.name\) \|\| API_NO_VALUE\.includes\(w\.type\)\) return 'off';/);
+  assert.match(app, /\['temperature', 'digitalIn', 'analogIn'\]\.includes\(w\.type\) \? 'get' : 'getput'/); }
+
 console.log('Home Assistant Pi relay tests passed');
 process.exit(0);

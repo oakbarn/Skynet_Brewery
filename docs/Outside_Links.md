@@ -9,6 +9,7 @@ it stays, or it is taken out.
 
 | Link | Help page | Status |
 |---|---|---|
+| https://github.com/oakbarn/Skynet_Brewery/blob/claude/project-thread-vzxi0a/docs/Voice_Assistant_Setup.md | 15 MQTT and voice | Directed (2026-12-10) |
 | https://en.wikipedia.org/wiki/Who%27s_on_First%3F | 1 Getting started, 46 Interface, Tab and Device names | Directed (2026-11-10) |
 | https://www.youtube.com/watch?v=5FsJe4DScDs | 1 Getting started, 46 Interface, Tab and Device names | Directed (2026-11-12) |
 | https://tailscale.com/download | 0 Tailscale on Windows | Before 11.10 |
@@ -19,3 +20,4 @@ it stays, or it is taken out.
 | https://github.com/oakbarn/skynet_brewery/releases/latest | 19 Installing | Before 11.10 |
 | https://github.com/oakbarn/skynet_brewery/releases | 19 Installing | Before 11.10 |
 | https://github.com/oakbarn/Skynet_Brewery/blob/claude/project-thread-vzxi0a/docs/Special_Characters.md | 46 Interface, Tab and Device names, 63 Allowed names | Directed (2026-11-11) |
+| https://github.com/oakbarn/Skynet_Brewery/blob/claude/project-thread-vzxi0a/docs/Pi_Home_Assistant_Shutdown.md | 15 MQTT and voice | Directed (2026-12-10) |

@@ -46,7 +46,7 @@ import { PASTE_WHAT, pastePieces, pastePlan, applyRenames, numberChanges } from 
 import { fileOf, folderOf, joinPath, pickLabel, isSkynetMedia, mediaDefaults, isLink as isWebLink, DEFAULT_WORDS, userFolderError, audioPicFor } from './mediapaths.js';
 import { VAR_KINDS, isVarKind, samplesToAdd } from './gkinds.js';
 import { TIME_FORMATS, DATETIME_FORMATS, formatChoices, formatTime, formatDateTime } from './timeformat.js';
-import { cleanApiName, apiNameProblem, apiNameOwner, apiNameItems } from './apiname.js';
+import { cleanApiName, apiNameProblem, apiNameOwner, apiNameItems, apiFromLabel } from './apiname.js';
 import { SEMI_KINDS, SEMI_CLASS, controllableNames, BOOL_CLASS, boolStyleOf, boolStyleName, boolStyleTip, SWITCH_LOOKS } from './semi.js';
 import { STOVE_GALLONS, stoveAspect, stovePic } from './stovetop.js';      // the Stove Top Vessel (Rule 19.7)
 import { ICECAN_SIZE, ICECAN_FLOW, iceCanPic } from './icecan.js';      // the Ice Water Can (Rule 19.8)
@@ -1739,8 +1739,13 @@ function groupChoices(sound, paths) {
   const out = sound ? [] : picGroups.map(g => [g.name, g.label + (g.standard ? '' : ' (yours)')]);
   for (const g of [...seen].sort()) if (!out.some(([n]) => n.toLowerCase() === g.toLowerCase())) out.push([g, g]);
   if (paths.some(p => p && !groupOf(p))) out.push(['-', `Not in a group (loose in ${top})`]);
+  if (!sound && paths.some(isBurnerPic)) { const at = out.findIndex(([n]) => n.toLowerCase() === 'other_equipment'); out.splice(at < 0 ? out.length : at + 1, 0, [BURNER_GROUP, 'Burners']); }
   return out;
 }
+// The Burners group (OakBarn Brewery, 2026-12-10: "Have a Group Burners"): not a folder, every picture of a burner, a flame or an igniter,
+// wherever it is kept. A Gas Valve's picture lists start on it.
+const BURNER_GROUP = 'Burners';
+const isBurnerPic = p => /^Images\//i.test(p || '') && /burner|flame|igniter|pilot/i.test(fileOf(p));
 // The Igniter group (OakBarn Brewery, 2026-12-04, his Igniter Device markup: "Need Igniter group that only shows appropriate for Igniters"):
 // not a folder, the pictures that suit an Igniter. It is the first group of an Igniter's picture lists and is picked to start.
 const IGNITER_GROUP = 'Igniter';
@@ -1791,7 +1796,7 @@ function gasBurnerRows(it) {
   const ig = burnerIgniter(it, (draft || S.config).elements);
   return [['gasValve', 'Gas Valve Type', 'sel', GAS_VALVE_TYPES.map(([k, w]) => [k, shortWords(w)]), false, false, { tip: 'The kind of gas valve it is, as on the real valve.' }],
     ['gasPower', 'Opens on', 'sel', GAS_VALVE_POWER, false, false, { tip: 'The power that opens the valve, as on its label.' }],
-    ...(ig ? [['_bIg', 'Igniter (built in)', 'ro', `${ig.label || ig.name} (${ig.name})`, false, false, { tip: BURNER_PART_TIP }]] : [])];
+    ...(ig ? [['_bIg', 'Igniter (built in)', 'ro', `${ig.label || ig.name} (${ig.name})`, false, false, { tip: BURNER_PART_TIP, open: igniterOpen(ig) }]] : [])];
 }
 // every built-in Igniter back on its Burner (Edit layout opens, a Burner moved or resized, Save layout)
 function seatIgniters(d) {
@@ -1805,12 +1810,20 @@ function seatIgniterNode(b) {
 }
 // the kinds of Igniter, the same words as the vessel's 10B. Igniter (no "(none)": a Device that is an Igniter is one)
 const IGNITER_TYPES = POT_IGNITER.filter(([k]) => k !== 'none');
-const BURNER_PART_TIP = 'The Igniter is built into its Burner: it sits on the burner and moves, sizes and deletes with it. It keeps its own Port. Double-click it for its own settings.';
+const BURNER_PART_TIP = 'The Igniter is built into its Burner: it sits on the burner and moves, sizes and deletes with it. It keeps its own Port. Press ✏ Open, or double-click it on the burner, for its own settings.';
+const BURNER_OF_TIP = 'The Igniter is built into this Burner: it sits on the burner and moves, sizes and deletes with it. It keeps its own Port. Press ✏ Open for the Burner\'s settings.';
+const igniterOpen = ig => ({ go: () => editItem('el', ig.name), what: `the Properties of ${ig.label || ig.name}`, tip: 'Opens the Igniter\'s own settings. When you close them, the Gas Valve comes back.' });
 const IGNITER_TIP = 'The kind of igniter that lights the burner, as picked for the vessel.';
 const IGNITER_LOOK_TIP = 'Integrated: the igniter sits on the front center jet of its burner and moves with it. Stand Alone: an item of its own, with its own picture, Width and Height.';
+// how long an Igniter stays On (and shows its Overlay) each time its burner turns on (OakBarn Brewery, 2026-12-10: "on for 10 seconds (settable)");
+// its own On Time, or the Default settings' Igniter On Time, or 10 s. The Brain turns it off then (lib/burnerlight.js)
+const IGNITER_SEC = 10;
+const igniterSecDefault = () => +S.config.brewDefaults?.igniterSec > 0 ? +S.config.brewDefaults.igniterSec : IGNITER_SEC;
+const IGNITER_SEC_TIP = 'How many seconds the igniter stays on, with its Overlay, each time the burner turns on. Then it turns off and the Burner Lit Alarm asks you to check the flame.';
+const IGNITER_SEC_ROW = () => ['igniterSec', 'On Time (seconds)', 'num', null, false, false, { tip: IGNITER_SEC_TIP, def: igniterSecDefault() }];
 const IGNITER_GLOW_TIP = 'What shows on the igniter while it is On: a small flashing lightning bolt, or a red, orange or yellow glow.';
 const IGNITER_LEAVE = 'Generally a bad idea to have other pictures than igniters on an Igniter.';
-const inGroup = (p, g) => !g || (g === IGNITER_GROUP ? IGNITER_PICS.has(p) : g === '-' ? !groupOf(p) : groupOf(p).toLowerCase() === g.toLowerCase());
+const inGroup = (p, g) => !g || (g === IGNITER_GROUP ? IGNITER_PICS.has(p) : g === BURNER_GROUP ? isBurnerPic(p) : g === '-' ? !groupOf(p) : groupOf(p).toLowerCase() === g.toLowerCase());
 let lastGroup = {}; try { lastGroup = JSON.parse(localStorage.getItem('picGroup') || '{}'); } catch { }
 const srcPick = () => SOURCES.some(([k]) => k === lastGroup.src) ? lastGroup.src : 'skynet';      // most people only use the Skynet ones
 const keepGroup = (kind, g) => { lastGroup[kind] = g; try { localStorage.setItem('picGroup', JSON.stringify(lastGroup)); } catch { } };
@@ -3772,8 +3785,9 @@ function fillEl(n, e0) {
     if (lk) fitOverlay(n, lo, v.imageoff || e.imageOff || img, stretchPic(e, v));
   }
   // On overlay: drawn on top while on. With no "Picture when on" the off picture stays underneath.
-  const lit = on || (e.type === 'alarm' && !!v.active), ovlRaw = v.imageoverlay || e.imageOverlay, ovl = lit && !isGasBurner(e) && (ovlRaw === 'none' ? '' : ovlRaw);      // 'none': an Alarm Chain step took it off (Rule 7.16), or Overlay None
-  // a gas burner never draws its Overlay (OakBarn Brewery, 2026-12-07: "The big lightning bolt on the burner needs to go, the flames tell me it is on")
+  const lit = on || (e.type === 'alarm' && !!v.active), ovlRaw = v.imageoverlay || e.imageOverlay, ovl = lit && !isGasBurner(e) && !e.gasValve && (ovlRaw === 'none' ? '' : ovlRaw);      // 'none': an Alarm Chain step took it off (Rule 7.16), or Overlay None
+  // a gas burner never draws its Overlay (OakBarn Brewery, 2026-12-07: "The big lightning bolt on the burner needs to go, the flames tell me it is on"),
+  // nor does any Gas Valve, which IS the Burner (2026-12-10: one from the Build Tab still drew the valve's starting bolt; it has no Overlay row)
   // a pump On with Overlay None and no on picture shows its own picture (it showed an empty box, found 2026-11-16 making the Overlay picture)
   if ((ovl || (lit && isPumpDev(e))) && img === pic) img = (e.type === 'alarm' ? v.imageoff : (v.imageoff || e.imageOff)) || pic;
   // a Heating Element with Overlay None (OakBarn Brewery, 2026-11-09: "In Overlay None should mean None"): nothing changes on its picture
@@ -4379,10 +4393,13 @@ function choose(title, buttons, current, same = false) {
     const close = v => { d.close(); res(v); };
     const tt = h('div', { class: 'vdTitle' }); setRich(tt, title);
     d.append(tt,
-      h('div', { class: 'vdBtns' + (same ? ' vdSame' : '') }, ...buttons.map(([label, val, tip]) => h('button', { type: 'button', class: 'big' + (val === current ? ' cur' : '') + (val === true ? ' onb' : val === false ? ' offb' : ''), ...(tip ? { 'data-help': tip } : {}), onclick: () => close(val) }, label))),
+      h('div', { class: 'vdBtns' + (same ? ' vdSame' : '') }, ...buttons.map(([label, val, tip]) => h('button', { type: 'button', class: 'big' + (val === current ? ' cur' : '') + (val === true ? ' onb' : val === false ? ' offb' : ''), ...(val === true && /^Yes\b/.test(label) ? { 'data-yes': '' } : {}), ...(tip ? { 'data-help': tip } : {}), onclick: () => close(val) }, label))),
       h('div', { class: 'vdBtns' }, h('button', { type: 'button', class: 'big', onclick: () => close(undefined) }, 'Cancel')));
     d.oncancel = () => res(undefined);
     d.showModal();
+    // a Yes / No question starts on Yes, not on the ☰ (OakBarn Brewery, 2026-12-10, his save-defaults picture: "Default to Yes Not
+    // Help"; Rule 2.83): Enter answers Yes. An ON / OFF or Start / Stop pop-up keeps no starting button, so a stray Enter does nothing.
+    d.querySelector('.vdBtns button.onb[data-yes]')?.focus();
   });
 }
 
@@ -7506,6 +7523,8 @@ async function addGasBurner() {
       if (igniterAlone(ig)) { ig.x = (+e.x || 0) + (+e.w || 200) + 30; ig.y = +e.y || 0; } else { ig.burnerOf = e.name; seatIgniter(ig, e); }
       draft.elements.push(ig); }
   }
+  // its Burner Lit Alarm, as the Setup Interview's burners have (OakBarn Brewery, 2026-12-10: "This alarm should display anytime a burner is lit")
+  if (!e.litAlarm) e.litAlarm = burnerLitAlarm(e, e.workspace, `${String(e.label ?? '').replace(/\s*Gas Valve$/i, '').trim() || 'Burner'} Burner Lit?`).name;
   sel = { kind: 'el', id: e.name }; renderWs(); editItem('el', e.name);
 }
 // the Vessel of "Vessel Device Template" built on the 🔨 Build Tab with its Element Placed and linked to the new Heating Element
@@ -8679,7 +8698,7 @@ const apiSameField = w => ['_apiSame', 'Voice Command same as Label', 'tick', nu
 // Voice Commands (OakBarn Brewery, 2026-12-11, Settings > MQTT and voice and the Setup Interview): ticked, the box starts ticked; not
 // ticked, it starts unticked (a Voice Command already the same as the Label still shows ticked) and the user can still tick it
 const voiceOn = () => S.config?.brewDefaults?.voiceCommands !== false;
-const apiSameStart = w => { const typed = String(w.apiName ?? '').trim(); w._apiSame = typed ? cleanApiName(w.apiName) === cleanApiName(w.label) : voiceOn(); };
+const apiSameStart = w => { const typed = String(w.apiName ?? '').trim(); w._apiSame = typed ? cleanApiName(w.apiName) === cleanApiName(w.label) || cleanApiName(w.apiName) === apiFromLabel(w.label) : voiceOn(); };
 // a dialog's fields with the Voice Command moved to right after Label Visible (a line of its own, the third), and the "same as Label" Tick
 // Box on the Label Visible line (or on the Voice Command line when Label Visible already has a box beside it)
 function voiceUp(fields) {
@@ -8705,7 +8724,7 @@ function voiceUp(fields) {
 function apiSameSync(root) {
   const tick = root.querySelector('[data-k="_apiSame"]'), lab = root.querySelector('[data-k="label"]'), api = root.querySelector('[data-k="apiName"]');
   if (!tick || !api) return;
-  if (tick.checked && lab) api.value = lab.value;
+  if (tick.checked && lab) api.value = apiFromLabel(lab.value);
   api.readOnly = tick.checked; api.classList.toggle('apiSameOn', tick.checked);
 }
 async function newDeviceDialog(e, hint, what) {
@@ -8761,7 +8780,7 @@ async function newDeviceDialog(e, hint, what) {
     ...(e.gasValve ? [['gasValve', 'Gas Valve Type', 'sel', GAS_VALVE_TYPES.map(([k, w]) => [k, shortWords(w)]), false, false, { tip: 'The kind of gas valve it is, as on the real valve.' }],
       ['gasPower', 'Opens on', 'sel', GAS_VALVE_POWER, false, false, { tip: 'The power that opens the valve, as on its label.' }]] : []),
     ...(e.igniter ? [['igniter', 'Igniter Type', 'sel', IGNITER_TYPES, false, false, { tip: IGNITER_TIP }],
-      ['igniterLook', 'Overlay Type', 'sel', IGNITER_LOOKS, false, false, { tip: IGNITER_LOOK_TIP }], ['igniterGlow', 'Overlay', 'sel', IGNITER_GLOWS, false, false, { tip: IGNITER_GLOW_TIP }],
+      ['igniterLook', 'Overlay Type', 'sel', IGNITER_LOOKS, false, false, { tip: IGNITER_LOOK_TIP }], ['igniterGlow', 'Overlay', 'sel', IGNITER_GLOWS, false, false, { tip: IGNITER_GLOW_TIP }], IGNITER_SEC_ROW(),
       // its Graphic is active: a click opens its two Pictures (OakBarn Brewery, 2026-12-06, his Igniter picture: "Should be active")
       ['imageOn', 'Picture when on', 'gpick', 'onoff', false, false, after], ['imageOff', 'Picture when off', 'gpick', 'onoff', false, false, after]] : []),
     ...(elem ? [['heatMethod', 'Primary Heating Method', 'sel', methodChoices(), false, false, { tip: 'The method it starts in. It can be switched on the Tab at any time, or by a Process.' }]] : []),
@@ -8898,10 +8917,10 @@ async function newDeviceDialog(e, hint, what) {
     }
     if (k === 'igniter') setTimeout(() => oks[0]?.focus(), 0);
   };
-  if (e.igniter) { dlgEl.addEventListener('change', igBox, true); setTimeout(() => { igBox(); body.querySelector('[data-k="igniter"]')?.focus(); }, 60); }
+  if (e.igniter) { dlgEl.addEventListener('change', igBox, true); setTimeout(igBox, 60); }      // its focus: the Label or Port while blank, then Igniter Type (below)
   // a Setup Interview ⚙ Set pop-up already wired (Label, Interface and Port filled): the focus on the fields still to look at, in order, then
   // 💾 Save (OakBarn Brewery, 2026-12-10, his 6.12 pictures: an Igniter 1 Igniter Type, 2 Overlay Type, 3 Overlay; a Pump 1 Cover, 2 Overlay, 3 Save)
-  const ivOrder = ivDevice ? (e.igniter ? ['igniter', 'igniterLook', 'igniterGlow'] : isPumpDev(e) ? ['cover', 'imageOverlay'] : null) : null;
+  const ivOrder = e.igniter ? ['igniter', 'igniterLook', 'igniterGlow'] : ivDevice && isPumpDev(e) ? ['cover', 'imageOverlay'] : null;      // an Igniter's box anywhere
   const ivFld = k => { const n = body.querySelector(`[data-k="${k}"]`); return n && !n.disabled && n.offsetParent !== null ? n : null; };
   const ivOrderKey = ev => {
     if (!ivOrder || (ev.type === 'keydown' && ev.key !== 'Enter') || !body.contains(ev.target)) return;
@@ -8983,10 +9002,14 @@ async function newDeviceDialog(e, hint, what) {
       };
       // Fritz's Blichmann Pump Sequence (2026-11-04, Rule 18.20): Enter goes 1 Label, 2 Interface, 3 Available Ports, 4 Tab,
       // then Orientation (a Pump) and last the ➕ Add Device button; picking from a dropdown of the sequence goes on to the next one.
+      // The Device Type is never jumped to (Rules 18.20 and 18.38: it gets no focus; the Tab key or a click still reach it). A Setup
+      // Interview box with its own order (an Igniter: Igniter Type, Overlay Type, Overlay; OakBarn Brewery, 2026-12-10: "focus not set as
+      // requested") goes on from the Port to its first field, then 💾 Save
       const seq = () => [body.querySelector('[data-k="label"]'), body.querySelector('[data-k="device"]'), body.querySelector(`[data-k="${port[0]}"]`),
-        body.querySelector('select[data-k="typeCode"]'), body.querySelector('[data-k="workspace"]'), body.querySelector('select.orientSel')]
+        body.querySelector('[data-k="workspace"]'), body.querySelector('select.orientSel')]
         .filter(x => x && !x.disabled && x.offsetParent !== null);
-      const seqNext = t => { const l = seq(), i = l.indexOf(t); (i >= 0 && l[i + 1] || oks.filter(b => b.offsetParent !== null).pop())?.focus(); };
+      const seqNext = t => { const l = seq(), i = l.indexOf(t), own = ivOrder && t?.dataset?.k === port[0] && ivOrder.map(ivFld).find(Boolean);
+        (own || i >= 0 && l[i + 1] || oks.filter(b => b.offsetParent !== null).pop())?.focus(); };
       // Blichmann RipTide Dialog 1 (OakBarn Brewery, 2026-11-15, Rule 18.38): until the Interface and Port are Confirmed, the Enter key
       // stops only on the Label and the Port ("All"). ⬆, ⬢, Label Visible, Interface and Tab are reached by the Tab key or the mouse
       // only ("TMF"), at any time, and are never jumped to. Device Type gets no focus ("NF"). The ? Help, ✖ Cancel and ➕ Add Device
@@ -9004,7 +9027,10 @@ async function newDeviceDialog(e, hint, what) {
       dlgEnterSeq = t => {
         if (pumpFocus && !confirmed && body.contains(t)) return pumpEnter(t);
         if (dd && t?.dataset?.k === port[0]) { const w = { ...work }; try { readFields(w, body); } catch { } if (wireKey(w) && confirmed !== wireKey(w)) { askReview(w); return true; } }
-        if (seq().includes(t)) { seqNext(t); return true; } return false;
+        if (seq().includes(t)) { seqNext(t); return true; }
+        const oi = ivOrder ? ivOrder.indexOf(t?.dataset?.k) : -1;      // its own order (an Igniter), then 💾 Save: never the Device Type
+        if (oi >= 0 && body.contains(t)) { (ivOrder.slice(oi + 1).map(ivFld).find(Boolean) || oks[0])?.focus(); return true; }
+        return false;
       };
       // Fritz, 2026-11-05: a blank Label gets the focus; a Label Skynet filled in is skipped (taken as accepted, still editable) and
       // the focus goes to the Interface, which has its default to accept or change
@@ -9137,7 +9163,7 @@ async function newDeviceDialog(e, hint, what) {
         if (work.pseudoPwm && canPseudoPwm(e)) e.pseudoPwm = true;       // a plain pin, switched by the Brain (Fritz, 2026-11-05)
         for (const k of ['label', 'hideName', 'device', 'channel', 'probeIndex', 'owCircuit', 'typeCode', 'workspace', ...PORT_POP_KEYS, ...(dd ? [...(pwm ? [] : ['tap']), 'imageOff', 'imageOverlay', 'flipH', 'flipV', 'nameFontSize', 'nameFontFamily', 'nameBold', 'nameColor', 'nameBg', 'nameAlign'] : []),
           ...(isPumpDev(e) ? ['cover', 'coverColor', 'pumpIn', 'pumpOut', 'pumpLink', 'ipTypeIn', 'ipTypeOut', ...PUMP_TYPE_KEYS] : []), ...(elem && !isSkyElem(e) ? ['imageOn'] : []), ...(mbv ? ['tapwater', 'closeAll', 'openAll'] : []), ...(pwm ? ['initial', 'precision', 'signal', 'units', 'rangeLow', 'rangeHigh', 'voltTable'] : []), ...(pr ? ['units', 'precision', 'offset', 'probeVessel', ...PROBE_SETTING_KEYS] : []), ...(mbv && !e.template ? ['imageOn', 'orientation', 'ipInX', 'ipInY', 'ipOutX', 'ipOutY'] : [])]) if (work[k] === undefined || work[k] === '') delete e[k]; else e[k] = work[k];
-        if (e.igniter) { e.igniter = work.igniter || e.igniter; e.igniterLook = work.igniterLook || 'integrated'; e.igniterGlow = work.igniterGlow || 'bolt';      // its Type, Overlay Type and Overlay (2026-12-08)
+        if (e.igniter) { e.igniter = work.igniter || e.igniter; e.igniterLook = work.igniterLook || 'integrated'; e.igniterGlow = work.igniterGlow || 'bolt'; e.igniterSec = +work.igniterSec > 0 ? +work.igniterSec : igniterSecDefault();      // its Type, Overlay Type, Overlay (2026-12-08) and On Time (2026-12-10)
           if (!work.imageOn || IGNITER_PICS.has(work.imageOn)) [e.imageOff, e.imageOn] = igniterPics(e); else [e.imageOff, e.imageOn] = [work.imageOff, work.imageOn]; }
         if (e.gasValve) { e.gasValve = work.gasValve || e.gasValve; e.gasPower = work.gasPower || e.gasPower; e.tap = 'toggle'; const bv = cleanApiName(work.burnerVoice);
           if (bv) { const bad = apiNameProblem(bv); if (bad) throw new Error(bad); const other = apiNameOwner(apiNameItems(draft || S.config), bv, e) || (apiNameOwner([{ name: e.name, apiName: work.apiName }], bv, null));
@@ -10486,6 +10512,7 @@ function potBuild(t, w, quiet = false) {      // quiet: the Setup Interview's Bu
     g.pot = { vheight: +w.vheight, diameter: +w.diameter, units: w.units, outlet: w.outlet, answers: potKeep(w) };
     Object.assign(g, { label: String(w.label).trim(), vtype: w.vtype, units: w.units, x: vesselAreaX(w.workspace, g), y: BUILD_AREAS.vessel.y + 40, vbOpen: true, vbBuilt: true, vbWant: want, vbOpenings: openings, probeStyle: 'front',
       sizeMethod: 'diameter', diameter: +w.diameter, vheight: +w.vheight });
+    for (const k of ['deadspace', 'safeVolume']) if (Number.isFinite(+w[k]) && w[k] !== '' && w[k] !== undefined) g[k] = +w[k];      // from the Size page (2026-12-10)
     g.volume = +vbRealGallons(w.diameter, w.vheight, w.units === 'Metric').toFixed(2) * (w.units === 'Metric' ? 3.78541 : 1);
     [g.w, g.h] = vBox(g, vMaster(draft.workspaces.find(x => x.name === w.workspace)) ? vScaleFor(w.workspace) : BUILD_V_SCALE);
     if (w.herms !== 'none') Object.assign(g, { herms: w.herms, hermsMat: w.hermsMat }); else { delete g.herms; delete g.hermsMat; }
@@ -12091,9 +12118,9 @@ const F = {
     ['nameColor', 'Name color (over Fore color)', 'color'], ['nameBg', 'Name background color', 'color'], ['valueColor', 'Value color (over Fore color)', 'color'], ['valueBg', 'Value background color', 'color'],
     ['nameFont', 'Name font, more (JSON, e.g. {"bold":true,"italic":true})', 'json'], ['valueFont', 'Value font (JSON)', 'json'], ['nameAlign', 'Name alignment', 'sel', [['', '(default)'], 'TopLeft', 'TopCenter', 'TopRight', 'MiddleLeft', 'MiddleCenter', 'MiddleRight', 'BottomLeft', 'BottomCenter', 'BottomRight']], ['valueAlign', 'Value alignment', 'sel', [['', '(default)'], 'TopLeft', 'TopCenter', 'TopRight', 'MiddleLeft', 'MiddleCenter', 'MiddleRight', 'BottomLeft', 'BottomCenter', 'BottomRight']], ['border', 'Border', 'sel', ['default', 'hidden', 'visible']]],
   global: [['dataType', 'Data type', 'sel', ['value', 'string', 'bool', 'time', 'datetime']], ['initial', 'Initial value', 'text'], ['precision', 'Decimals', 'num'], ['units', 'Units', 'gpick', 'units'], ['step', '+ / - step', 'num'], ['min', 'Lowest allowed', 'num'], ['max', 'Highest allowed', 'num'], ['readOnly', 'Read only on screen', 'bool']],
-  digitalOut: it => [...(it.igniter ? [['igniter', 'Igniter Type', 'sel', IGNITER_TYPES, false, false, { tip: IGNITER_TIP }], ['igniterLook', 'Overlay Type', 'sel', IGNITER_LOOKS, false, false, { tip: IGNITER_LOOK_TIP }], ['igniterGlow', 'Overlay', 'sel', IGNITER_GLOWS, false, false, { tip: IGNITER_GLOW_TIP }]] : []),
+  digitalOut: it => [...(it.igniter ? [['igniter', 'Igniter Type', 'sel', IGNITER_TYPES, false, false, { tip: IGNITER_TIP }], ['igniterLook', 'Overlay Type', 'sel', IGNITER_LOOKS, false, false, { tip: IGNITER_LOOK_TIP }], ['igniterGlow', 'Overlay', 'sel', IGNITER_GLOWS, false, false, { tip: IGNITER_GLOW_TIP }], IGNITER_SEC_ROW()] : []),
     // the Gas Burner combo (Rule 2.75): the Igniter names its Burner
-    ...(it.burnerOf ? [['_bOf', 'Built into the Burner', 'ro', it.burnerOf, false, false, { tip: BURNER_PART_TIP }]] : []),
+    ...(it.burnerOf ? [['_bOf', 'Built into the Burner', 'ro', it.burnerOf, false, false, { tip: BURNER_OF_TIP, open: { go: () => editItem('el', it.burnerOf), what: `the Properties of ${it.burnerOf}`, tip: 'Opens the Burner\'s own settings (its Gas Valve). When you close them, the Igniter comes back.' } }]] : []),
 ['subtype', 'Kind (pumps and valves have IPs for pipes)', 'sel', [['plain', 'plain'], ['pump', 'pump'], ['valve', 'valve'], ['element', 'element (electric heating element)']], true], ...(it.subtype === 'valve' ? [['valveType', 'Valve type', 'sel', [['electric', 'Electro_Mechanical (switched by its pin)'], ['manual', 'Manual (turned by hand: a Process shows a pop-up and waits for Done)']]],
     ['orientation', 'Orientation (where its two pipe ends are)', 'sel', [['', '(by its shape)'], ['h', 'Horizontal'], ['v', 'Vertical'], ['l45', '45 degrees Left'], ['r45', '45 degrees Right']]],
     ...IP_AT_FIELDS,
@@ -12914,7 +12941,7 @@ function flameFields(it, x = {}) {
   const els = (draft || S.config).elements, T = FLAME_TIPS;
   const out = isHeatElem(it) ? [['gasBurner', 'Gas burner', 'bool', null, true, false, { tip: T.gasBurner, ...x }]] : [];
   const bvRow = it.gasValve || isGasBurner(it) ? [['burnerVoice', 'Burner Voice Command', 'text', null, false, false, { tip: BURNER_VOICE_TIP, ...x }]] : [];
-  const ig = burnerIgniter(it, els); if (ig) bvRow.push(['_bIg', 'Igniter (built in)', 'ro', `${ig.label || ig.name} (${ig.name})`, false, false, { tip: BURNER_PART_TIP, ...x }]);      // the Gas Burner combo (Rule 2.75)      // 2026-12-06
+  const ig = burnerIgniter(it, els); if (ig) bvRow.push(['_bIg', 'Igniter (built in)', 'ro', `${ig.label || ig.name} (${ig.name})`, false, false, { tip: BURNER_PART_TIP, ...x, open: igniterOpen(ig) }]);      // the Gas Burner combo (Rule 2.75)      // 2026-12-06
   if (!isGasBurner(it)) return [...out, ...bvRow];
   const probe = els.find(e => e.name === it.input), s = flameSettings(it, probe?.units), tc = needsTurn(probe?.units, showUnits()) ? showUnits() === 'Metric' : s.c, u = tc ? '°C' : '°F', d = tc ? FLAME_DEFAULTS_C : FLAME_DEFAULTS_F;      // in the Units (Rule 2.59)
   const temps = [['', '(none)'], ...els.filter(e => e.type === 'temperature').map(e => [e.name, e.name]).sort((a, b) => a[0].localeCompare(b[0]))];
@@ -13952,6 +13979,9 @@ function field(f, obj) {
   if (f[2] === 'attrhead' && x?.attr) return [h('div', { class: 'full dlgHead attrHead' }, f[1], ' ',
     h('button', { type: 'button', class: 'fldIcon fldAttr', title: x.attr.title, onclick: ev => { ev.preventDefault(); attrEntry(x.attr, obj); } }, '⬢'))];
   if (x?.cls && out[1]) out[1].classList.add(x.cls);
+  // a part's own Properties from this dialog (OakBarn Brewery, 2026-12-10: "How do I get to the Igniter Properties"): ✏ Open beside it
+  // opens them, and when they close these Properties come back (Rule 4.7)
+  if (x?.open && out[1]) out[1] = h('div', { class: 'nameRow' }, out[1], h('button', { type: 'button', class: 'nameBtn openPartBtn', 'data-help': x.open.tip, onclick: ev => { ev.preventDefault(); openFromDlg(x.open.go, x.open.what); } }, '✏ Open'));
   // a part not ticked (still None): Enter goes past it (OakBarn Brewery, 2026-12-06: "If the check boxes were not clicked, do not enter on all
   // DDLBs"); the Tab key and a click still reach it (Rule 2.79)
   if (x?.enterSkip && out[1]) for (const i of [out[1], ...out[1].querySelectorAll('select')]) if (i.tagName === 'SELECT') i.dataset.enterSkip = '1';
@@ -14431,7 +14461,8 @@ function fieldOne([key, label, kind, opts, rerender], obj) {
     const gk = list === 'sounds' ? 'sounds' : 'pictures', groups = groupChoices(gk === 'sounds', os).filter(([n]) => list !== 'backgrounds' || os.some(p => inGroup(p, n)));
     const ign = gk === 'pictures' && !!obj?.igniter && list === 'onoff';      // an Igniter: the Igniter group first, picked to start
     if (ign) groups.unshift([IGNITER_GROUP, 'Igniter']);
-    let g = ign ? IGNITER_GROUP : lastGroup[gk] || ''; if (!groups.some(([n]) => n === g)) g = '';
+    const brn = gk === 'pictures' && !!obj?.gasValve && !obj.burnerOf;      // a Gas Valve (the Burner): the Burners group picked to start
+    let g = ign ? IGNITER_GROUP : brn && groups.some(([n]) => n === BURNER_GROUP) ? BURNER_GROUP : lastGroup[gk] || ''; if (!groups.some(([n]) => n === g)) g = '';
     let src = gk === 'sounds' ? 'both' : srcPick();
     if (list === 'backgrounds' && src === 'skynet' && !os.some(isSkynetPic)) src = 'both';      // no Skynet Tab backgrounds yet: show yours
     const fill = () => {
@@ -14465,11 +14496,11 @@ function fieldOne([key, label, kind, opts, rerender], obj) {
       s.value = np; s.dispatchEvent(new Event('change', { bubbles: true }));
     });
     fill();
-    const gs = groups.length ? h('select', { class: 'gpickGroup', title: 'Show the pictures of one group, or All', onchange: async ev => { ev.stopPropagation();
+    const gs = groups.length ? h('select', { class: 'gpickGroup gpickGrp', title: 'Show the pictures of one group, or All', onchange: async ev => { ev.stopPropagation();
       // leaving the Igniter group: one warning, Back or Change groups (OakBarn Brewery, 2026-12-04: "When changing from Igniter warning with back
       // and change groups. Generally a bad idea to have other pix than igniters")
       if (ign && g === IGNITER_GROUP && gs.value !== IGNITER_GROUP && (await choose(IGNITER_LEAVE, [['Back', 'back'], ['Change groups', 'change']], 'back', true)) !== 'change') { gs.value = g; return; }
-      g = gs.value; if (!ign) keepGroup(gk, g); fill(); } },
+      g = gs.value; if (!ign && !brn) keepGroup(gk, g); fill(); } },
       h('option', { value: '' }, 'All groups'), ...groups.map(([n, l]) => h('option', { value: n, ...(n === g ? { selected: true } : {}) }, l))) : null;
     s.addEventListener('change', () => { const sv = s.value === CHAIN_KEEP ? '' : s.value; if (pic && sv !== '__add__') { pv.classList.toggle('hidden', !sv || isTint(sv)); if (sv && !isTint(sv)) pv.src = media(sv); } showFolder(); });
     const ss = gk === 'sounds' ? null : h('select', { class: 'gpickGroup', title: 'Show the Skynet pictures, your own, or both', onchange: ev => { ev.stopPropagation(); src = ss.value; keepGroup('src', src); fill(); } },
@@ -15785,6 +15816,14 @@ function pickerDbl(root) {
   });
 }
 pickerDbl(document);
+// Properties of another item opened from a button in a dialog: asks first when something was changed here, then these come back (Rule 4.7)
+function openFromDlg(go, what) {
+  const d = $('#dlg'), inDlg = d.open;
+  if (inDlg && formSnap() !== (d._snap ?? formSnap()) && !confirm(`Leave these Properties without saving your changes, and open ${what}?`)) return;
+  const back = inDlg ? d._back : null;
+  if (inDlg) d.close('cancel');
+  setTimeout(() => comeBack(go, back), 0);
+}
 const rowDbl = open => ev => { if (ev.target.closest('input,select,button,textarea,a')) return; window.getSelection?.().removeAllRanges(); open(); };
 function openProps(kind, id) {
   if (!can('admin')) return toast('Only an admin can open Properties (they are changed in Edit layout)', true);
@@ -16694,7 +16733,7 @@ async function ppOpen(kind, cur) {
 }
 const ppPaths = () => $('#ppKind').value === 'sounds' ? mediaSounds : mediaPics;
 function ppGroups() {
-  const kind = $('#ppKind').value, groups = groupChoices(kind === 'sounds', ppPaths()), g = lastGroup[kind] || '';
+  const kind = $('#ppKind').value, groups = groupChoices(kind === 'sounds', ppPaths()), g = ppFor?.parentElement?.querySelector('.gpickGrp')?.value ?? lastGroup[kind] ?? '';      // the 🖼 icons start on the group its list shows
   $('#ppGroup').replaceChildren(h('option', { value: '' }, 'All groups'), ...groups.map(([n, l]) => h('option', { value: n }, l)));
   $('#ppGroup').value = groups.some(([n]) => n === g) ? g : '';
 }
@@ -17554,9 +17593,18 @@ function dbToWork(work) {
   const d = work.database || {};
   work.db_frequency = d.frequency || 'none';
   for (const k of ['every', 'interval', 'at', 'process', 'groups', 'attribute']) if (d[k] !== undefined) work['db_' + k] = d[k];
-  work.api = work.api || 'off';
+  work.api = work.api || apiStartOf(work);
   work.apiName = work.apiName || '';
   delete work.database;
+}
+// .API of a new Device or Widget (Rule 6.14, OakBarn Brewery, 2026-12-11, picked "Read & Control"): with Voice Commands ticked it starts
+// at Read & Control (a board reading at Read Only, it can't be changed from outside anyway), so a Voice Command works at once; without
+// it, Off. An item already saved keeps what it has; Off picked on a new item is kept as Off.
+const API_NO_VALUE = ['gGlobal', 'global', 'picture', 'label', 'manual'];
+function apiStartOf(w) {
+  const known = n => !!n && [...(S.config?.elements || []), ...(draft?.elements || [])].some(x => x.name === n);
+  if (!voiceOn() || known(w.name) || API_NO_VALUE.includes(w.type)) return 'off';
+  return ['temperature', 'digitalIn', 'analogIn'].includes(w.type) ? 'get' : 'getput';
 }
 // db_ fields -> work.database (checked); throws a message for a setting that can't work
 function dbFromWork(work, self) {
@@ -17573,7 +17621,7 @@ function dbFromWork(work, self) {
   for (const k of ['every', 'interval', 'at', 'process', 'groups', 'attribute']) { if (work['db_' + k] !== undefined && work['db_' + k] !== '') d[k] = work['db_' + k]; delete work['db_' + k]; }
   if (d.groups) { d.groups = d.groups.filter(id => (S.config.dbGroups || []).some(g => g.id === id)); if (!d.groups.length) delete d.groups; }
   delete work.db_frequency;
-  if (!work.api || work.api === 'off') delete work.api;
+  if (!work.api || (work.api === 'off' && !voiceOn())) delete work.api;      // with Voice Commands, an Off picked is kept (apiStartOf)
   if (f === 'none' || !f) { delete work.database; return; }
   if (f === 'process' && !d.process) throw new Error('Database: pick the Process that sends this value');
   if (f === 'hms' && !/^\d+:\d{1,2}(:\d{1,2})?$/.test(d.interval || '')) throw new Error('Database: the interval must look like 00:05:00');
@@ -20130,27 +20178,28 @@ const MQ_STEPS = {
     'Open Command Prompt as administrator and make the broker user (any name, here brewer); it asks for the password twice: "C:\\Program Files\\mosquitto\\mosquitto_passwd" -c "C:\\Program Files\\mosquitto\\passwd" brewer',
     'Restart it: in the Windows Services app, right-click Mosquitto Broker and pick Restart.',
     'If Home Assistant or ESP32 boards connect to it too: allow port 1883 in Windows Firewall, and reserve this computer\'s address on your router.',
-    'Here: the Broker address is localhost. Type the user name and password you made, tick Turn on MQTT and Save.'],
+    'Here: the Broker address is localhost. Type the user name and password you made, turn on Turn on MQTT, then click Save MQTT and voice at the bottom of this section.'],
   linux: ['This Brain is a Raspberry Pi or Linux computer.', ...MQ_PI_STEPS,
     'If Home Assistant or ESP32 boards connect to it too: reserve this computer\'s address on your router.',
-    'Here: the Broker address is localhost. Type the user name and password you made, tick Turn on MQTT and Save.'],
+    'Here: the Broker address is localhost. Type the user name and password you made, turn on Turn on MQTT, then click Save MQTT and voice at the bottom of this section.'],
   darwin: ['This Brain is a Mac. Install Homebrew (brew.sh), then in Terminal type: brew install mosquitto',
     'Make the broker user (any name, here brewer): $(brew --prefix)/sbin/mosquitto_passwd -c $(brew --prefix)/etc/mosquitto/passwd brewer',
     'Add these three lines to $(brew --prefix)/etc/mosquitto/mosquitto.conf: listener 1883, allow_anonymous false, password_file followed by the passwd path above',
     'Start it now and at every start: brew services start mosquitto',
-    'Here: the Broker address is localhost. Type the user name and password you made, tick Turn on MQTT and Save.'],
-  ha: ['In Home Assistant: Settings > Add-ons > Add-on Store > Mosquitto broker > Install, then Start (leave Start on boot on).',
-    'In Home Assistant: Settings > People > Users > Add user (turn on Advanced mode in your profile if Users is not there), for example brewer with a password. This is the broker user.',
+    'Here: the Broker address is localhost. Type the user name and password you made, turn on Turn on MQTT, then click Save MQTT and voice at the bottom of this section.'],
+  ha: ['Open Home Assistant in a browser at http:// and its address, such as http://192.168.1.x (versions before 2026.8 add :8123 at the end).',
+    'In Home Assistant: Settings > Apps (Add-ons in older versions) > the Store > Mosquitto broker > Install, then Start (leave Start on boot on).',
+    'In Home Assistant: Settings > People > Add person, for example skynet, turn on Allow login and give it a password (leave it not an administrator). This is the broker user.',
     'In Home Assistant: Settings > Devices & services shows MQTT as Discovered: pick Configure, then Submit.',
     'Reserve the Home Assistant address on your router so it never changes.',
-    'Here: type the Home Assistant address as the Broker address, the user name and password you made, tick Turn on MQTT and Save. Keep Announce to Home Assistant ticked for voice.'],
+    'Here: type the Home Assistant address as the Broker address, the user name and password you made, turn on Turn on MQTT, then click Save MQTT and voice at the bottom of this section. Keep Announce to Home Assistant ticked for voice.'],
   other: ['On that Raspberry Pi or computer (a Pi or Linux computer here; for Windows use the same steps as a Windows Brain):', ...MQ_PI_STEPS,
     'Reserve that computer\'s address on your router so it never changes.',
-    'Here: type that computer\'s address as the Broker address, the user name and password you made, tick Turn on MQTT and Save.'],
+    'Here: type that computer\'s address as the Broker address, the user name and password you made, turn on Turn on MQTT, then click Save MQTT and voice at the bottom of this section.'],
   cloud: ['Make an account with a cloud MQTT service (for example HiveMQ Cloud; many have a free plan) and make a broker in it.',
     'In the service, make a user name and password for the broker, and copy its host name (it ends in the service\'s name, not a 192.168 number).',
     'For voice, Home Assistant must use the same cloud broker: in Home Assistant, Settings > Devices & services > Add integration > MQTT, with that host name, port 8883 and TLS on.',
-    'Here: paste the host name as the Broker address, leave Port blank for 8883 unless the service gives another, type the user name and password, tick Turn on MQTT and Save. It is always encrypted (TLS).'],
+    'Here: paste the host name as the Broker address, leave Port blank for 8883 unless the service gives another, type the user name and password, turn on Turn on MQTT, then click Save MQTT and voice at the bottom of this section. It is always encrypted (TLS).'],
 };
 const MQ_OS_WORD = { win32: 'Windows computer', linux: 'Raspberry Pi or Linux computer', darwin: 'Mac' };
 const mqStepsOf = (w, at) => w === 'cloud' ? MQ_STEPS.cloud : w !== 'home' ? null : at === 'brain' ? MQ_STEPS[S.brainOs] || MQ_STEPS.linux : MQ_STEPS[at] || null;
@@ -21860,6 +21909,7 @@ function renderDefaultTab(box) {
     // Gas Defaults (OakBarn Brewery, 2026-12-07: "Need a Default for type of Gas (Natural or Propane)"): the Gas a new Gas Burner starts on
     ['_gsd', 'Gas Defaults', 'head'],
     ['defGas', 'Gas Type', 'sel', [['', 'Choose'], ...POT_GAS], false, false, { tip: 'The Gas a new Gas Burner starts on. The Setup Interview asks once, at the first Gas Burner.' }],
+    ['igniterSec', 'Igniter On Time (seconds)', 'num', null, false, false, { tip: 'How many seconds a new igniter stays on each time its burner turns on. Each igniter can still have its own.', def: IGNITER_SEC }],
     ['_tp', 'Temperature Defaults', 'head'],
     // one Probe Type list, as on the vessel box (OakBarn Brewery, 2026-12-07, his Vessel # 1 picture: "Add Analog Gauge, External Controlled")
     ['_defProbe4', 'Probe Type', 'sel', [...probeChoices(), ...PROBE4_MORE], false, false, { tip: 'What a new vessel\'s Temperature Probe starts with. ' + PROBE4_TIP }],

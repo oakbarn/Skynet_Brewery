@@ -2310,6 +2310,12 @@ hides 4. Probe Type and its rows (Rule 2.81). To add the part, tick it on the pa
 not ticked is not used, so the vessel is never built with it. Enter passes a locked box (Rule 2.79); the Manual Valves page already
 shows ⛔ for a place the vessel does not have. Help 248.
 
+2.83 **A Yes / No pop-up starts on Yes** (OakBarn Brewery, 2026-12-10, his save-defaults picture: "Default to Yes Not Help"). A
+Skynet pop-up that asks a Yes / No question (Save as defaults for future vessel builds?, Make it the Default Temperature Probe?,
+Copy the Processes?) opens with the focus on **Yes**, not on the ☰ in its corner, so Enter answers Yes. An ON / OFF pop-up and a
+Start / Stop confirmation keep no starting button, so a stray Enter turns nothing on; a big delete or change keeps the focus on
+Close (Rule 2.64).
+
 ## 3. Names and file names
 
 3.1 **Device names** follow `InterfaceID_Port_GeneralType@DeviceTypeID_Label_TabID`, **one underscore between the parts** (Fritz, 2026-11-05:
@@ -4009,7 +4015,9 @@ with a value has a **Database and .API** box at the end of its Properties:
 - Each reading is kept with its **time stamp** and the item's **hidden key** (Rule 3.10), so a renamed item keeps
   all its readings under today's name. The key never leaves the Brain. The database is SQLite on the Brain
   (free, SQL). An outside database (offload, reports and CSV from it, a "Database Not Available" pop-up) is later.
-- **.API**: Off (the start), **Read Only (Get: outside programs like Node-Red can read it.)**, **Read & Control (Get & Put:
+- **.API**: Off (the start; with **Voice Commands** ticked a new Device or Widget starts at **Read & Control**, a board reading at Read
+  Only, so a Voice Command works at once: OakBarn Brewery, 2026-12-11, picked "Read & Control"; an item already saved keeps what it
+  has, and Off picked on a new item stays Off), **Read Only (Get: outside programs like Node-Red can read it.)**, **Read & Control (Get & Put:
   outside programs like Node-Red can also control it.)** (Fritz, 2026-11-06, renamed from Get only / Get and Put; elsewhere in these Rules Get only = Read Only and
   Get and Put = Read & Control). Only items with .API on are in `/api/items`, MQTT and Home Assistant; only Read & Control can be
   changed from outside.
@@ -5235,7 +5243,8 @@ Settings > Users > Add user) has Skynet's own **key** button that makes a strong
 2026-11-14: "Reword all about Password to the way it works", "Can we encrypt all passwords, reset codes and e mails"):
 - **Never kept:** passwords, recovery codes, sign-in codes and sign-ins are saved only as a one-way scramble (a salted hash); nobody can
   turn one back into the password.
-- **Locked (encrypted):** what the Brain must read back to send a message: the email account's app password, the Twilio token, and each
+- **Locked (encrypted):** what the Brain must read back to send a message: the email account's app password, the Twilio token, the MQTT
+  broker password (Settings > MQTT and voice; Fritz, 2026-12-10: "Can the password be encrypted"), and each
   user's email address and mobile number. They are locked with a key kept on the Brain (data/seal.key), so a file or backup copied
   without it cannot be read. Plain ones from before are locked when the Brain starts. Moving the Brain (Rule 9.9) takes the key along.
   Messages the Brain sends go over a locked connection (TLS).
@@ -7146,7 +7155,10 @@ greyed out with its pump name. A **User pump** (its own picture) has **one path 
 **Tab** moves field to field and **Enter jumps to the next field** (from the last field to the Save button); Enter no longer
 saves from a field. **Exception, a new Device:** until it is added, Enter (or picking from one of its dropdowns) jumps to the next
 field of its sequence: 1 Label, 2 Interface, 3 Available Ports, 4 Tab, then Orientation (a Pump), then the **➕ Add Device**
-button, where Enter adds it. The Name, Cover, X, Y, Width and Height are skipped by Enter (Tab or a click reaches them). The box
+button, where Enter adds it. The Name, Cover, X, Y, Width and Height are skipped by Enter (Tab or a click reaches them). **The Device
+Type is never jumped to** (no focus from Enter or a pick, as in Rule 18.38; Tab or a click reaches it). A box with its own order after
+the Port (an Igniter: Igniter Type, Overlay Type, Overlay, then Save) goes from the Port to its first field (OakBarn Brewery, 2026-12-10,
+his Vessel 3: Igniter picture: "focus not set as requested"). The box
 opens with the focus on the first empty field of the sequence. Arrow keys change a dropdown without jumping on. Outside these
 dialogs too, Enter in a dropdown goes to the next field (Rule 2.79). (Help 82) The Pump
 Add box has its own order of focus (Rule 18.38).
@@ -8425,9 +8437,11 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-11: Rule 2.75 and Rule 18.18 (OakBarn Brewery: "How do I get to the Igniter Properties", "Have a Group Burners", "The Igniter should have had the glow and on for 10 seconds (settable)", "This alarm should display anytime a burner is lit and program can only proceed when it is acknowledged", "the fore and Back colors are not working", "Dead space did not get set in the interview"): the Gas Valve's Igniter (built in) row has ✏ Open (the Igniter's Properties, then back to the Gas Valve; the Igniter's Built into the Burner row opens the Burner); a Burners picture group (every burner, flame and igniter picture; a Gas Valve's lists start on it); every Gas Valve is a gas burner (DO@Valve_Sgas, as Rule 18.18 says; one from the Build Tab was DO@Valve_E, so its Igniter never fired and no Burner Lit Alarm came) and never draws an Overlay; the Igniter's On Time (seconds), 10 to start, Default settings Igniter On Time; a Process that turns a burner on waits until its Burner Lit Alarm is acknowledged; a Build Tab Gas Valve gets its Burner Lit Alarm; Voice Command same as Label leaves out the characters an API_Name can't have (the "?" of "Burner Lit?" refused every Save, so the alarm's colors never changed); the Setup Interview's Dead Space and Safe Element Volume go on the vessel it builds. Help 13, 57, 248. Checked against the Importer: it makes no Gas Valves or Burner Lit Alarms.
+- 2026-12-10: Added Rule 2.83 A Yes / No pop-up starts on Yes (OakBarn Brewery, his save-defaults picture: "Default to Yes Not Help"): the shared Yes / No pop-up puts the focus on Yes when it opens, not on the ☰.
 - 2026-12-08: Rule 6.14 How is the MQTT Broker connected (OakBarn Brewery: "only offer what is possible so we do not confuse user"; "the appropriate boxes and Check marks for Cloud or Home"): Settings > MQTT and voice has Home network / Cloud Tick Boxes in place of the Encrypted (TLS) switch; Home = plain, port 1883, then On this computer (the Brain, localhost filled in), On Home Assistant or On another Pi or computer, each with What to do steps (Brain steps by its computer: Windows, Pi or Linux, Mac); Pi first install step [6/7] installs Mosquitto on y; Move Brain step 4. MQTT; Cloud = TLS, port 8883; Broker address hints for each. Help 15 (and French). Checked against both programs: the BruControl Import has no MQTT.
 - 2026-12-10: Setup Interview markups (OakBarn Brewery): 4.17 What is Vessel n used for? starts on the use still needed (2 vessels: BK, HLT or BK and HLT -> Mash Tun, Mash Tun -> BK and HLT; Vessel 3 = the one of HLT, Mash Tun, BK left; Vessel 2 of 3 only when Vessel 1 is BK and HLT; not found, and Vessel 4 on: nothing ticked); 6.12 the focus on the highest blue ⚙ Set, all saved: Next ▶; the ⚙ Set pop-up of an Igniter (Igniter Type, Overlay Type, Overlay, then 💾 Save) and a Pump (Cover, Overlay, then 💾 Save); Open IP warning in his words; 7.1 a section with one item or none not shown, and the counts list gone; the Vessel Builder panel shows only what is still to pick (no ✓ lines, no panel when nothing is left) and sits under the Edit layout bar. Help 166, 248.
-- 2026-12-11: Added Rule 6.42 Home Assistant on a Pi, powered by a relay only on brew days (OakBarn Brewery): Settings > MQTT and voice Home Assistant on a Pi, Pi Auto Shutdown and Power relay; ha_power_on, wait_ha, shutdown_ha, ha_power_off in PreBrew and Clean; the MQTT handshake; never cuts the power by itself; quiet while off; Emergency Off leaves the relay. Rule 6.18: Voice Commands Tick Box (Settings and Setup Interview) decides how Voice Command same as Label starts. Help 252, 144.
+- 2026-12-11: Added Rule 6.42 Home Assistant on a Pi, powered by a relay only on brew days (OakBarn Brewery): Settings > MQTT and voice Home Assistant on a Pi, Pi Auto Shutdown and Power relay; ha_power_on, wait_ha, shutdown_ha, ha_power_off in PreBrew and Clean; the MQTT handshake; never cuts the power by itself; quiet while off; Emergency Off leaves the relay. Rule 6.18: Voice Commands Tick Box (Settings and Setup Interview) decides how Voice Command same as Label starts. Rule 6.14: with Voice Commands ticked a new item's .API starts at Read & Control (board readings Read Only). Help 252, 144.
 - 2026-12-10: Help buttons that name a page alone (Setup Interview, Recipe Interview, Sky Search) open that page again; they opened a broken link to Help page "2".
 - 2026-12-09: Rule 18.28 No leaving with a mandatory field blank (OakBarn Brewery: "should never get off a screen with save or next if a field is mandatory. Only close"): Save, ➕ Add, Next ▶ and Skip wait in every dialog and Setup Interview page; only Close and ✕ (and Delete) leave; ◀ Back still goes back. Rule 2.75: a Hover Help page right before Vessel 1's Size page ("Have this page right before the real 4.6 so they can see the hover help and how to access"; "Enter any field and like clicking next, goes to the regular 4.6"); a vessel box saved on Choose takes the Hot Side Vessel Default Drain / Tangential Valve ("default saved on vessel 1. This is not defaulted"). Help 248 (and French). Checked against both programs: the BruControl Import keeps its own dialogs (Rule 18.28 already covers its Label).
 - 2026-12-09: Rule 2.75 Pre-Made Manifold on the Build Tab (OakBarn Brewery, his "1 pump 2 vessels" Build Tab): with 1 or 2 vessels the Outlet row ends on an Elbow past the last vessel's Outlet line and drops to the pump there (was a Tee between the 2 vessels); 3 or more keep the Tee between the middle vessels. Help 248 (and French). Checked against both programs: the BruControl Import has no Pre-Made Manifold.

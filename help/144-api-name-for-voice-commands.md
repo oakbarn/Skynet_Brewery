@@ -2,7 +2,7 @@
 
 Every Device and Widget that has a value has an API_Name box, called **Voice Command**, on the third line of its Properties, right
 under **Label Visible**. Tick **Voice Command same as Label** (beside Label Visible) and it is the Label, and follows the Label when
-it changes. It starts ticked while **Voice Commands** is ticked (☰ Menu > Settings > MQTT and voice, or the Setup Interview), and unticked when it is not; either way you can tick or untick it, and untick it to type a different Voice Command. It is a String (text), and it is the name a **Voice Command** uses (Skynet Rule 6.18).
+it changes. It starts ticked while **Voice Commands** is ticked (☰ Menu > Settings > MQTT and voice, or the Setup Interview), and unticked when it is not; either way you can tick or untick it, and untick it to type a different Voice Command. With **Voice Commands** ticked, a new Device or Widget also starts with its **.API** at **Read & Control** (a board reading at Read Only), so a Voice Command works at once. It is a String (text), and it is the name a **Voice Command** uses (Skynet Rule 6.18).
 
 ## Unique
 

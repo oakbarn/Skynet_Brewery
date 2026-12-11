@@ -1,0 +1,55 @@
+// The Igniter's own Properties from its Gas Valve, the Burners picture group, and no bolt on a Gas Valve (OakBarn Brewery, 2026-12-10)
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+
+test('Igniter (built in) has ✏ Open to the Igniter, and the Igniter has ✏ Open back to its Burner', () => {
+  assert.match(app, /'Igniter \(built in\)', 'ro', [^\n]*open: igniterOpen\(ig\)/);
+  assert.equal((app.match(/open: igniterOpen\(ig\)/g) || []).length, 2);
+  assert.match(app, /'Built into the Burner', 'ro', [^\n]*open: \{ go: \(\) => editItem\('el', it\.burnerOf\)/);
+  assert.match(app, /if \(x\?\.open && out\[1\]\) out\[1\] = h\('div', \{ class: 'nameRow' \}/);
+  assert.match(app, /function openFromDlg\(go, what\) \{[\s\S]{0,400}comeBack\(go, back\)/);      // the Gas Valve comes back (Rule 4.7)
+});
+
+test('a Gas Valve never draws its Overlay', () => {
+  assert.match(app, /ovl = lit && !isGasBurner\(e\) && !e\.gasValve && /);
+});
+
+test('the Burners picture group: burner, flame and igniter pictures; a Gas Valve starts on it', () => {
+  assert.match(app, /const BURNER_GROUP = 'Burners';/);
+  assert.match(app, /const isBurnerPic = p => [^\n]*burner\|flame\|igniter\|pilot/);
+  assert.match(app, /g === BURNER_GROUP \? isBurnerPic\(p\)/);
+  assert.match(app, /const brn = gk === 'pictures' && !!obj\?\.gasValve && !obj\.burnerOf;/);
+});
+
+test('Voice Command same as Label leaves out what an API_Name cannot have', async () => {
+  const { apiFromLabel, apiNameProblem } = await import('../public/apiname.js');
+  assert.equal(apiFromLabel('Brew Kettle Burner Lit?'), 'Brew Kettle Burner Lit');
+  assert.equal(apiNameProblem(apiFromLabel('a?b*c')), '');
+  assert.match(app, /if \(tick\.checked && lab\) api\.value = apiFromLabel\(lab\.value\);/);
+});
+
+test('a Gas Valve is a gas burner and gets DO@Valve_Sgas; a Build Tab Gas Valve gets its Burner Lit Alarm', async () => {
+  const { isGasBurner } = await import('../public/flameout.js');
+  const { defaultCode } = await import('../public/naming.js');
+  assert.equal(isGasBurner({ type: 'digitalOut', subtype: 'valve', gasValve: 'solenoid', typeCode: 'Valve_E' }), true);
+  assert.equal(defaultCode({ type: 'digitalOut', subtype: 'valve', gasValve: 'solenoid' }), 'Valve_Sgas');
+  assert.equal(defaultCode({ type: 'digitalOut', subtype: 'valve' }), 'Valve_E');
+  assert.match(app, /if \(!e\.litAlarm\) e\.litAlarm = burnerLitAlarm\(e, e\.workspace,/);
+});
+
+test('a Process that lights a burner waits for its Burner Lit Alarm to be acknowledged', () => {
+  const eng = fs.readFileSync(new URL('../lib/engine.js', import.meta.url), 'utf8');
+  assert.match(eng, /if \(lightIt\) await this\._burnerLitWait\(inst, el, L\);/);
+  assert.match(eng, /async _burnerLitWait\(inst, el, L\) \{[\s\S]{0,500}if \(seen && !act\) break;/);
+});
+
+test('the Interview Dead Space and Safe Element Volume go on the vessel it builds', async () => {
+  const { interviewPot } = await import('../public/setupinterview.js');
+  const w = interviewPot({ units: 'US', vesselCount: 1, v1Size: { units: 'US', diameter: 13.5, vheight: 16.5, deadDepth: 15, elementDepth: 12 }, v1Heat: 'element' }, 'v1');
+  assert.equal(w.deadspace, 0.93); assert.equal(w.safeVolume, 3.4);
+  assert.equal(interviewPot({ units: 'US', v1Size: { units: 'US', diameter: 13.5, vheight: 16.5, deadspace: 0.5 } }, 'v1').deadspace, 0.5);
+  assert.match(app, /for \(const k of \['deadspace', 'safeVolume'\]\) if \(Number\.isFinite\(\+w\[k\]\)/);
+});

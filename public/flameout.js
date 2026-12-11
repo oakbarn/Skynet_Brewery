@@ -26,7 +26,7 @@ export const TRIP_TEXT = 'Burner may be out: check the flame. Gas is turned off.
 export const FLAME_SAFETY = [['none', 'None (plain solenoid valve)'], ['thermocouple', 'Thermocouple gas valve (UL or CSA listed)'], ['cutoff', 'Flame-out cutoff (K-type thermocouple and controller, not listed)']];
 
 // A gas burner: a Heating Element with Gas burner switched on, or a Solenoid Gas Valve (DO@Valve_Sgas)
-export const isSgasValve = el => el?.type === 'digitalOut' && el.typeCode === 'Valve_Sgas';
+export const isSgasValve = el => el?.type === 'digitalOut' && (el.typeCode === 'Valve_Sgas' || !!el.gasValve);      // any Gas Valve: it IS the Burner (Rule 2.75; 2026-12-10, one with DO@Valve_E never lit its Igniter)
 export const isGasBurner = el => (el?.type === 'digitalOut' && el.subtype === 'element' && el.gasBurner === true) || isSgasValve(el);
 
 // The starting numbers (OakBarn Brewery, 2026-11-14: "Yes"): in °F; with a °C probe the degrees are the same amount of heat in °C

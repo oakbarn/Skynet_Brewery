@@ -572,6 +572,10 @@ export function interviewPot(a, v, box = true, taken = null) {
   // what was changed on the vessel's box (its Height, Diameter and Label are its Size and Label answers); the Manual Valve pages after
   // it still set the valves
   if (w.tempKind === 'electronic' && !w.probeType && a?.defProbeType) w.probeType = a.defProbeType;      // Default settings' Probe Type (2026-12-02)
+  // its Dead Space (typed, or worked out from the Dead Space from the top) and Safe Element Volume go on the vessel it builds (OakBarn
+  // Brewery, 2026-12-10: "Dead space did not get set in the interview": the Size page kept them, the built vessel had them blank)
+  if (typed) { const ds = num(sz.deadspace) ?? (deadSpaceOf(sz, units) === '' ? null : deadSpaceOf(sz, units)), sf = sizeSafe(sz, units);
+    if (ds !== null) w.deadspace = ds; if (sf) w.safeVolume = sf; }
   // a box saved on Choose ('') picked nothing: the Hot Side Vessel Default (Vessel 1's, Rule 2.81) still fills it (OakBarn Brewery,
   // 2026-12-09, his 4.12 Vessel # 2 picture: "default saved on vessel 1. This is not defaulted")
   const bx = box ? vesselBoxClean(a?.[v + 'Box']) : null; if (bx) { for (const k of ['outletValve', 'tangentialValve']) if (bx[k] === '') delete bx[k]; Object.assign(w, bx); }
@@ -1798,7 +1802,7 @@ export const SETUP_QUESTIONS = [
   // Settings > MQTT and voice: Yes, every dialog's Voice Command same as Label starts ticked; No, it starts unticked and can still be ticked
   { id: 'voiceCommands', step: 'Other Defaults', kind: 'yesno', tick: true, save: 'defaults',
     ask: 'Will you use Voice Commands (Alexa, Google Home or Siri, through Home Assistant)?',
-    why: 'Yes: each new Device and Widget starts with its Voice Command the same as its Label. No: it starts empty, and you can still give any item one. It is also in Settings > MQTT and voice.',
+    why: 'Yes: each new Device and Widget starts with its Voice Command the same as its Label and its .API at Read & Control, so the voice assistant can use it. No: it starts empty and Off, and you can still give any item one. It is also in Settings > MQTT and voice.',
     start: ctx => ctx.defaults?.voiceCommands !== false },
 
   // ---- 6 Recipe Defaults: the Recipe Default Interview (Panel Update 17: "Opens the Recipe Default Interview"; item 7: "Yeast Starter goes to

@@ -1,6 +1,6 @@
 {
  "Mosquitto runs on this computer, the Brain. The Broker address is localhost.": "Mosquitto tourne sur cet ordinateur, le Brain. Le Broker address est localhost.",
- "Mosquitto runs as the Mosquitto broker add-on in Home Assistant. Type the Home Assistant address.": "Mosquitto tourne comme module Mosquitto broker dans Home Assistant. Tapez l'adresse de Home Assistant.",
+ "Mosquitto runs as the Mosquitto broker app (add-on) in Home Assistant. Type the Home Assistant address.": "Mosquitto tourne comme app Mosquitto broker (module) dans Home Assistant. Tapez l'adresse de Home Assistant.",
  "Mosquitto runs on another Raspberry Pi or computer on your network. Type its address.": "Mosquitto tourne sur un autre Raspberry Pi ou ordinateur de votre réseau. Tapez son adresse.",
  "⛔ Filled in: the broker is on this computer": "⛔ Rempli : le broker est sur cet ordinateur",
  "The broker is on your own network: usually Mosquitto in Home Assistant. Plain connection, port 1883.": "Le broker est sur votre propre réseau : en général Mosquitto dans Home Assistant. Connexion simple, port 1883.",
@@ -2175,7 +2175,7 @@
  "Make Pump {0} a copy of Pump {1} (its Pump Type, picture and box, not its Label or Voice Command). Then change anything that differs.": "Faire de la pompe {0} une copie de la pompe {1} (son Pump Type, son image et sa boîte, pas son Label ni sa Voice Command). Puis changez ce qui diffère.",
  "The Label of the vessel or pump this Device is on": "Le Label de la cuve ou de la pompe où se trouve ce Device",
  "Ticked: the Voice Command is the Label, and follows it when the Label changes.": "Coché : la Voice Command est le Label, et le suit quand le Label change.",
- "Ticked: new Devices and Widgets start with Voice Command same as Label ticked. Not ticked: it starts unticked, and you can still tick it.": "Coché : les nouveaux Devices et Widgets commencent avec Voice Command same as Label coché. Non coché : il commence décoché, et vous pouvez toujours le cocher.",
+ "Ticked: new Devices and Widgets start with Voice Command same as Label ticked and .API at Read & Control. Not ticked: unticked and Off, and you can still change them.": "Coché : les nouveaux Devices et Widgets commencent avec Voice Command same as Label coché et .API à Read & Control. Non coché : décoché et Off, et vous pouvez toujours les changer.",
  "Home Assistant runs on its own Raspberry Pi.": "Home Assistant tourne sur son propre Raspberry Pi.",
  "A relay powers the Home Assistant Pi only on brew days. The Brew Day turns it on at PreBrew and asks Home Assistant to shut down at the end of Clean, then turns it off. Not ticked: turn it on and off by hand.": "Un relais alimente le Pi de Home Assistant seulement les jours de brassage. Le Brew Day l’allume au PreBrew et demande à Home Assistant de s’éteindre à la fin du Clean, puis le coupe. Non coché : allumez-le et éteignez-le à la main.",
  "The relay that switches the Home Assistant Pi's power: a Digital Out on its Interface and Port. Add it on the Build Tab first.": "Le relais qui commute l’alimentation du Pi de Home Assistant : une Digital Out sur son Interface et son Port. Ajoutez-la d’abord sur le Build Tab.",
@@ -2262,5 +2262,11 @@
   "Go on past this wait, like an Override press does, and check up to the next wait or step": "Continuer après ce wait, comme le fait un appui sur Override, et vérifier jusqu'au wait ou à l'étape suivante",
   "Say the first alert now, to check the sound and the voice": "Dire la première alerte maintenant, pour vérifier le son et la voix",
   "Drag to bend the hose here. Double-click to take this bend point away.": "Traînez pour courber le tuyau souple ici. Double-cliquez pour enlever ce point de courbe.",
-  "Click to add a bend point here, then drag it.": "Cliquez pour ajouter un point de courbe ici, puis traînez-le."
+  "Click to add a bend point here, then drag it.": "Cliquez pour ajouter un point de courbe ici, puis traînez-le.",
+ "The Igniter is built into its Burner: it sits on the burner and moves, sizes and deletes with it. It keeps its own Port. Press ✏ Open, or double-click it on the burner, for its own settings.": "L'allumeur est intégré à son brûleur : il est posé sur le brûleur et se déplace, se redimensionne et se supprime avec lui. Il garde son propre Port. Appuyez sur ✏ Open, ou double-cliquez-le sur le brûleur, pour ses propres réglages.",
+ "The Igniter is built into this Burner: it sits on the burner and moves, sizes and deletes with it. It keeps its own Port. Press ✏ Open for the Burner's settings.": "L'allumeur est intégré à ce brûleur : il est posé sur le brûleur et se déplace, se redimensionne et se supprime avec lui. Il garde son propre Port. Appuyez sur ✏ Open pour les réglages du brûleur.",
+ "Opens the Igniter's own settings. When you close them, the Gas Valve comes back.": "Ouvre les réglages de l'allumeur. Quand vous les fermez, la Gas Valve revient.",
+ "How many seconds the igniter stays on, with its Overlay, each time the burner turns on. Then it turns off and the Burner Lit Alarm asks you to check the flame.": "Combien de secondes l'allumeur reste allumé, avec son Overlay, chaque fois que le brûleur s'allume. Ensuite il s'éteint et la Burner Lit Alarm vous demande de vérifier la flamme.",
+ "Opens the Burner's own settings (its Gas Valve). When you close them, the Igniter comes back.": "Ouvre les réglages du brûleur (sa Gas Valve). Quand vous les fermez, l'allumeur revient.",
+ "How many seconds a new igniter stays on each time its burner turns on. Each igniter can still have its own.": "Combien de secondes un nouvel allumeur reste allumé chaque fois que son brûleur s'allume. Chaque allumeur peut quand même avoir le sien."
 }
