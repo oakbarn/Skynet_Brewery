@@ -64,6 +64,7 @@ import { helpPictureSvg } from './lib/helppictext.js';
 import { MediaFiles } from './lib/mediafiles.js';
 import { FileMove, missingMedia, ownMedia } from './lib/filemove.js';
 import { MqttBridge, isShared, itemRule, cleanItems } from './lib/mqtt.js';
+import { seal } from './lib/seal.js';
 import { plain } from './lib/values.js';
 import { Help, IMPORTER_HELP } from './lib/help.js';
 import { englishPieces, exportParts, importParts, keepEnglish, ownKeep, saveOwnKeep, userLanguage, userBalloons, userStatus, userFonts, addUserFont, removeUserFont, packageFonts, fontsCss, fontFileName, FONT_TYPES, PART_KB } from './lib/helplang.js';
@@ -211,7 +212,14 @@ const help = new Help(HELP, null, 'en', HELP_USER);                 // Help tab:
 engine.on('started', n => logger.scriptStarted(n));
 engine.on('started', n => broadcast('started', { script: n }));      // Panel Update 13 item 4: the Output's Reset every Start
 if (moved) for (const l of moved.lines) engine.print('system', l);
-const mqtt = new MqttBridge(store, engine);
+// The MQTT broker password is locked like the email app password (Rule 8.5, lib/seal.js): a plain one is locked when the Brain
+// starts and after a Config Editor save; lib/mqtt.js unlocks it only to connect. It never goes to a browser.
+function lockMqttPassword() {
+  const c = store.config.mqtt;
+  if (c?.password && seal(DATA, c.password) !== c.password) { c.password = seal(DATA, c.password); store.writeConfig(); }
+}
+lockMqttPassword();
+const mqtt = new MqttBridge(store, engine, { dataDir: DATA });
 if (!STANDBY) mqtt.start();
 // Schemas (the Schema dropdown at the top) and Equipment Profiles (☰ Menu > Equipment Profile)
 const profiles = new EquipmentProfiles(path.join(path.dirname(CONFIG), 'equipment'));
@@ -399,7 +407,7 @@ const power = IMPORT_BUILD || STANDBY ? null : new BrainPower({ store, engine, h
 const flame = IMPORT_BUILD ? null : new FlameWatch({ store, notify: list => broadcast('flameOut', list), log: text => { console.log(text); engine.print('system', text); } });
 flame?.start(() => clock.now());      // the simulator's clock, so a faster simulation counts the minutes faster too
 // each time a gas burner turns on: its Igniter for 10 s, then its Burner Lit Alarm until acknowledged (OakBarn Brewery, 2026-12-07, Rule 2.75)
-const burnerLight = IMPORT_BUILD ? null : new BurnerLight({ store, log: text => { console.log(text); engine.print('system', text); } });
+const burnerLight = IMPORT_BUILD ? null : new BurnerLight({ store, defaults: () => store.config.brewDefaults ?? {}, log: text => { console.log(text); engine.print('system', text); } });
 pictures.on('changed', () => broadcast('config', {}));
 mqtt.on('status', () => broadcast('mqtt', mqtt.status()));
 // Acknowledge from MQTT or voice (Rule 6.14): Flame Out and the Brain notices close here, the blue pop-ups on every screen
@@ -1081,7 +1089,7 @@ async function route(req, res) {
       enabled: !!body.enabled, host: String(body.host ?? '').trim(), port: Number(body.port) || (body.tls ? 8883 : 1883), tls: !!body.tls,
       // How is the MQTT Broker connected (Rule 6.14): Home network = plain, Cloud = always TLS
       ...(body.where === 'home' || body.where === 'cloud' ? { where: body.where, ...(body.where === 'home' && ['brain', 'ha', 'other'].includes(body.homeAt) ? { homeAt: body.homeAt, ...(body.homeAt === 'brain' ? { host: 'localhost' } : {}) } : {}), tls: body.where === 'cloud', port: Number(body.port) || (body.where === 'cloud' ? 8883 : 1883) } : {}),
-      username: String(body.username ?? '').trim(), password: body.password === undefined ? (old.password ?? '') : String(body.password),
+      username: String(body.username ?? '').trim(), password: body.password === undefined ? (old.password ?? '') : seal(DATA, String(body.password)),
       baseTopic: String(body.baseTopic ?? 'brewpanel').trim() || 'brewpanel',
       homeAssistant: { enabled: body.homeAssistant?.enabled !== false, prefix: String(body.homeAssistant?.prefix ?? 'homeassistant').trim() || 'homeassistant' },
       scripts: Array.isArray(body.scripts) ? body.scripts.map(String) : (old.scripts ?? []),
@@ -1100,14 +1108,14 @@ async function route(req, res) {
     let text = await readBody(req, 16 * 1024 * 1024);
     try { const problem = checkConfigText(text, DATA); if (problem) return ok(res, { ok: false, problem }); } catch { /* applyConfigText says what is wrong */ }
     try { text = JSON.stringify(keepKeysByName(dropKeys(JSON.parse(text)), store.config), null, 2); } catch { /* not JSON: applyConfigText says so */ }
-    try { return ok(res, { ok: true, ...applyConfigText(text, { store, engine, hw, pictures, dataDir: DATA }) }); }
+    try { const r = applyConfigText(text, { store, engine, hw, pictures, dataDir: DATA }); lockMqttPassword(); return ok(res, { ok: true, ...r }); }
     catch (e) { if (e.problem) return ok(res, { ok: false, problem: e.problem }); throw e; }
   }
   if (p === '/ui/config/backups' && m === 'GET') return ok(res, listBackups(store));
   const cb = /^\/ui\/config\/backups\/([^/]+?)(\/restore)?$/.exec(p);
   if (cb && m === 'GET' && !cb[2]) return ok(res, stripKeysText(readBackup(store, cb[1])));
   if (cb && m === 'POST' && cb[2]) {
-    const r = applyConfigText(readBackup(store, cb[1]), { store, engine, hw, pictures, dataDir: DATA });
+    const r = applyConfigText(readBackup(store, cb[1]), { store, engine, hw, pictures, dataDir: DATA }); lockMqttPassword();
     return ok(res, { ok: true, ...r, text: stripKeysText(fs.readFileSync(CONFIG, 'utf8')) });
   }
   if (p === '/ui/samples' && m === 'GET') return ok(res, listSamples(SAMPLES));

@@ -11,6 +11,9 @@ const BAD = /[<>:"/\\|?*\u0000-\u001f]/;
 export const cleanApiName = v => typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '';
 // How two API_Names are compared: capitals and spaces don't count
 export const apiNameKey = v => cleanApiName(v).toLowerCase();
+// The Voice Command of "Voice Command same as Label": the Label without the characters an API_Name can't have (OakBarn Brewery,
+// 2026-12-10: a Burner Lit Alarm's Label "Brew Kettle Burner Lit?" made its Voice Command refuse every Save, so its colors never changed)
+export const apiFromLabel = v => cleanApiName(String(v ?? '').replace(/[<>:"/\\|?*\u0000-\u001f]/g, ' '));
 
 // Reserved Voice Commands (OakBarn Brewery, 2026-12-05: "Refuse exact reserved names", Rule 6.18, Help 251): the names of the
 // Skynet buttons Home Assistant gets (lib/mqtt.js). An API_Name can't be one of them; a Label that is one is called by its Name.
