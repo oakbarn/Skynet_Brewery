@@ -8655,10 +8655,13 @@ function premadeBuild(vessels, pumps, plan, ws) {
 // shown open beside them, the same balloon the mouse brings up; under them his words in red on white. Going into any box is the same
 // as Next ▶: it goes on to the real Size page (OakBarn Brewery, 2026-12-09: "Enter any field and like clicking next, goes to the regular 4.6")
 const HOVER_DEMO_WORDS = 'Hover with the mouse over the label and Hover Help may pop up.';
-function hoverDemo(a, next) {
-  const units = a.units === 'Metric' ? 'Metric' : 'US';
-  const rows = sizeFieldsOf(a, 'vesselHeat').map(([k, w, kind]) => h('label', { class: 'setupSizeRow' }, h('span', { class: 'tipLbl', 'data-help': VESSEL_SIZE_TIPS[k] || '' }, w),
-    h('span', { class: 'setupSizeBox' }, h('input', { type: 'text', readonly: '', value: k === 'diameter' ? (units === 'Metric' ? '34' : '13.5') : '', onfocus: () => next() }),
+// the vessel's own size answers show in the boxes once typed, so coming back through this page never looks like they were lost (OakBarn
+// Brewery, 2026-12-12: "went back to change the location of the Temperature Probe and lost all the entries on this dialog"); none typed: a sample Diameter
+function hoverDemo(a, next, id = 'vesselHoverDemo') {
+  const units = a.units === 'Metric' ? 'Metric' : 'US', v = id.replace(/HoverDemo$/, '');
+  const own = a[v + 'Size']?.units ? sizeIn(a[v + 'Size'], units) : (a[v + 'Size'] || {}), typed = Object.keys(own).some(k => k !== 'units' && String(own[k] ?? '').trim() !== '');
+  const rows = sizeFieldsOf(a, v + 'Heat').map(([k, w, kind]) => h('label', { class: 'setupSizeRow' }, h('span', { class: 'tipLbl', 'data-help': VESSEL_SIZE_TIPS[k] || '' }, w),
+    h('span', { class: 'setupSizeBox' }, h('input', { type: 'text', readonly: '', value: typed ? own[k] ?? '' : k === 'diameter' ? (units === 'Metric' ? '34' : '13.5') : '', onfocus: () => next() }),
       h('span', { class: 'muted' }, sizeUnit(kind, units)))));
   const balloon = h('div', { class: 'hoverHelp hhWide hhDemo' }, ...helpNodes(balloonText(VESSEL_SIZE_TIPS.diameter)));
   return h('div', { class: 'hhDemoPage' }, h('div', { class: 'hhDemoTop' }, h('div', { class: 'setupSize' }, ...rows), balloon),
@@ -20031,7 +20034,7 @@ async function setupInterview({ first = false } = {}) {
           // a page to read (the New to IoT Arduino dialogs and the Plan): nothing to answer, Next ▶ goes on. A New to IoT dialog has its
           // words (q.readme) and 📖 Read Me, all the dialogs together in one page (OakBarn Brewery, 2026-11-29: "Make it a series of Dialogs
           // rather than a read me. You can have the read me as a compilation of all the dialogs")
-          if (q.demo === 'hover') body.append(hoverDemo(a, next));
+          if (q.demo === 'hover') body.append(hoverDemo(a, next, q.id));
           if (q.readme) body.append(iotBlocks(q.readme), !q.id.startsWith('ifaceIot') ? '' : h('p', {}, h('button', { type: 'button', title: 'All of these pages together, to read or print', onclick: () => iotReadMe(() => { const j = qs.findIndex((x, i) => i > at && !x.id.startsWith('ifaceIot')); go(j < 0 ? at : j); }) }, '📖 Read Me (all the pages)')));
           body.append(h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶')));
         } else if (q.kind === 'yesno') {
