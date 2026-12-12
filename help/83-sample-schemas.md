@@ -37,6 +37,18 @@ The new Schema is named after the sample. If you already have a Schema with that
 
 A sample always comes in as a Schema of its own. The Schema you were using is saved just as it was and stays in the Schema list: pick it to go back. You can rename, clone or delete the sample copy like any other Schema.
 
+## Save as User sample
+
+Changes you make on a sample's Schema stay in that Schema. Adding the sample again gives you a fresh copy.
+
+To keep a Schema as a starting point of your own, pick **Save as User sample ...** in the Schema list. Give it a name and, if you
+like, one line on what it is. The Schema and your Processes, as they are now, are kept as a **User sample**, listed with 👤 under
+**Add a Sample Schema**. Adding it later makes a new Schema, the same as any sample.
+
+- A name already in the sample list gets #2, #3 ...: no sample is ever written over, and the Skynet samples are never changed.
+- The Schema you have loaded is not changed and stays loaded.
+- User samples are kept with your settings (config/user_samples), so an update never touches them and Move Brain takes them along.
+
 ## Nothing real is switched
 
 - Every Interface (board) in a Sample Schema has **Connection Simulator**, so it talks to a pretend board, never a real one.

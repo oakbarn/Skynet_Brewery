@@ -18789,7 +18789,7 @@ async function sampleCards(box, after) {
   samples ??= await api('GET', '/ui/samples');
   box.innerHTML = '';
   for (const sm of samples) box.append(h('div', { class: 'sampleCard' + (S.config.sample === sm.id ? ' cur' : '') },
-    h('div', { class: 'sampleName' }, sm.name), h('div', { class: 'muted' }, sm.description || ''),
+    h('div', { class: 'sampleName' }, (sm.user ? '👤 ' : '') + sm.name), h('div', { class: 'muted' }, sm.description || ''),
     sm.needs ? h('div', { class: 'sampleNeeds' }, sm.needs) : '',
     h('button', { class: 'primary', onclick: guard(async () => {
       if (!confirm(`Add the sample "${sm.name}" as a new Schema and load it?\n\nYour own Schemas are kept just as they are. Running processes are stopped, and the panel goes to Simulator mode so nothing real is switched.`)) return;
@@ -20679,10 +20679,11 @@ function fillSchemaSelect(s) {
     h('option', { value: '__del' }, 'Delete a Schema ...'),
     // Rule 10.9: share a Schema with another brewer, or add one from another brewer (the Schema.json page's two buttons)
     h('option', { value: '__exp', title: 'Save a Schema as a .json file to give to another brewer' }, 'Export to share ...'),
-    h('option', { value: '__imp', title: "Add a Schema file another brewer gave you (put it in the Import folder, or pick it on this computer)" }, "Import a brewer's Schema ...")));
+    h('option', { value: '__imp', title: "Add a Schema file another brewer gave you (put it in the Import folder, or pick it on this computer)" }, "Import a brewer's Schema ..."),
+    h('option', { value: '__usmp', title: 'Keep this Schema as a sample of your own, listed under Add a Sample Schema' }, 'Save as User sample ...')));      // Rule 9.27
   // Sample Schemas (Fritz, 2026-10-28): picking one adds a copy of that sample as a new Schema; yours are never written over
   if (can('admin') && samples?.length) s.append(h('optgroup', { label: '── Add a Sample Schema ──' },
-    ...samples.map(x => h('option', { value: '__smp:' + x.id, title: x.description || '' }, '➕ ' + x.name))));
+    ...samples.map(x => h('option', { value: '__smp:' + x.id, title: x.description || '' }, '➕ ' + (x.user ? '👤 ' : '') + x.name))));      // 👤 a User sample (Rule 9.27)
   else if (can('admin') && !samples && !samplesAsked) { samplesAsked = true; api('GET', '/ui/samples').then(r => { samples = r; renderSchemaPick(); if (menuTab === 'schema') renderMenuPane(); }).catch(() => { }); }
   const loads = can('admin') || S.me?.role === 'admin';      // run mode on a phone or tablet (Rule 2.35): an admin still loads a Schema
   s.disabled = !loads || (!can('admin') && sc.list.length < 2);
@@ -20880,6 +20881,7 @@ const schemaPicked = guard(async ev => {
     if (v === '__clone') return cloneSchema(act.id);
     if (v === '__exp') return exportSchemaFile();
     if (v === '__imp') return importSchemaFile();
+    if (v === '__usmp') return saveUserSample();
     if (v.startsWith('__smp:')) return addSampleSchema(v.slice(6));
     if (v === '__ren') {
       const n = await nameChange(act?.name || '', { title: 'Name Change: Schema', spaces: true, check: n => S.schemas.list.some(x => !x.active && x.name.toLowerCase() === n.toLowerCase()) ? `There is already a Schema called "${n}"` : null });
@@ -21132,6 +21134,18 @@ async function nsiLand() {
 }
 // Add a Sample Schema (Fritz, 2026-10-28): a copy of a ready-made sample comes in as a new Schema of its own and is loaded.
 // Every Interface in it is a simulator and the panel goes to Simulator mode, so nothing real is switched.
+// Save as User sample (OakBarn Brewery, 2026-12-12: "Maybe an option to save as a different User sample?"; Rule 9.27, Help 83): the
+// loaded Schema and the Processes, as they are now, become a sample of your own, listed with 👤 under Add a Sample Schema. Add-only:
+// a name already in the list gets #2; no sample is ever written over. The loaded Schema is not changed and stays loaded.
+async function saveUserSample() {
+  const act = S.schemas?.active, w = { name: act?.name || '', description: '' };
+  if (await dialog('Save as User sample', [['name', 'Name of the User sample', 'text'], ['description', 'What is it? (one line, shown in the sample list)', 'text'],
+    ['_n', `A copy of "${act?.name}" and the Processes as they are now is kept as a sample of your own. It is listed with 👤 under Add a Sample Schema. Adding it later makes a new Schema, the same as any sample. A name already in the list gets #2. "${act?.name}" is not changed.`, 'note']], w) !== 'ok') return;
+  readFields(w);
+  const r = await api('POST', '/ui/samples/user', { name: w.name, description: w.description });
+  samples = await api('GET', '/ui/samples'); renderSchemaPick(); if (menuTab === 'schema') renderMenuPane();
+  savedPop(`User sample "${r.name}" kept with ${r.processes} Process${r.processes === 1 ? '' : 'es'}.`);
+}
 async function addSampleSchema(id, name = '') {
   const sm = (samples || []).find(x => x.id === id); if (!sm) return toast('No such sample', true);
   if (!await okToSwitch(name || sm.name, 'Adding the Sample Schema')) return;

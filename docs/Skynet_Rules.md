@@ -5743,6 +5743,22 @@ makes is **Skynet_Brewer_Update_<version>.exe**, and its first screen says Skyne
 (it installs a new panel or updates one, Rule 9.22). The **Full Setup** keeps its name. The release check finds the newest release by
 either name, so an older Setup still updates. Help 18, 19, 183, 184, 191.
 
+9.27 **Save as User sample** (OakBarn Brewery, 2026-12-12: "A save on a sample until reload. Maybe an option to save as a different User
+sample?"). Saves on a sample's Schema stay in that Schema; adding the sample again gives a fresh copy (Rule 10.6). A brewer can also
+keep a Schema as a **User sample** of their own:
+1. **Where:** the Schema list (Menu Bar dropdown and ☰ Menu > 🗂 Schema) > **Save as User sample ...**. Admin only. One box: **Name of
+   the User sample** (starts on the Schema's name) and **What is it?** (one line, shown in the sample list).
+2. **What is kept:** the loaded Schema (the Schema keys only, never the panel settings, logins or MQTT) and every Process, as they are now.
+   Left out: the sample mark, an unfinished Build, the Look undo list and the brew Efficiency log.
+3. **Where it is kept:** `config/user_samples/user-<name>/` (sample.json, config.json, processes/), with the rest of the config, so an
+   update never touches it and Move Brain (Rule 9.9) takes it along.
+4. **Add-only, like every sample** (Rule 9.13): a new folder each time; a name already in the sample list (Skynet or User) gets #2, #3 ...
+   No Skynet sample (samples/configs, sample_schemas) is ever written. The loaded Schema is not changed and stays loaded.
+5. **Listed** under Add a Sample Schema and on Settings > Start from a sample Schema after the Skynet samples, marked 👤. Adding it makes a
+   new Schema of its own, on the Simulator, the same as any sample (Rule 10.6); its Processes are written then (older ones backed up).
+6. Both programs: the Panel only (lib/samples.js saveUserSample, POST /ui/samples/user); the BruControl Import has no Sample Schemas.
+   Help 83.
+
 ## 10. Testing
 
 10.1 **Updates keep logins.** Installing a new version never removes users, passwords, sign-ins or the
@@ -9620,6 +9636,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-04: Rule 6.19 changed (OakBarn Brewery, Heating Element markup: "When Hysteresis is chosen, add the addition attributes for Hysteresis on the Dialog ... add in line below Port. When Duty Cycle is chosen add the Duty Cycle attributes. If PID is chosen add the attributes"): the Add box of a Heating Element (Build Tab and Setup Interview, shared) shows the Primary Heating Method above the Interface, under the Voice Command (the Voice Command back on the third line, as asked 2026-12-01), and the picked method's own settings a line below the Port, two to a line; only the picked method's show, and Save keeps the ones typed (an empty box keeps Skynet's start, Rule 18.36). Deadband's Cooling / Heating Ports and the Temperature Input sync are not built yet (questions to OakBarn Brewery one at a time). Help 137 (and French). Checked against both programs: the BruControl Import's Build page uses the same Add box; nothing it imports changes.
 - 2026-12-11: Added Rule 6.43 The Wiring Table (OakBarn Brewery: "I want a Dialog Built where I can add Interfaces and set ports on all devices in 3 Vessel Sample to match my existing wiring"): one table of every wired Device, Interface and Port picked from the free ones (Sample Interface Ports only: Rule 18.35 exception), ➕ Add Interface, Names follow the new Port (New Name Tick Box). Help 253. A Transfer Profile row now follows a renamed valve or pump too.
 - 2026-12-11: Added Rule 6.44 Brew Process jobs from vessel roles (Setup Interview asks when two vessels fit a job; Wiring Table button). Help 253.
+- 2026-12-12: Added Rule 9.27 Save as User sample (OakBarn Brewery: "A save on a sample until reload. Maybe an option to save as a different User sample?"): the Schema and its Processes kept add-only in config/user_samples, listed with 👤 under Add a Sample Schema. Help 83.
 - 2026-12-11: Rule 9.25 changed (OakBarn Brewery: "add to music pak"): OakBarn Brewery Songs 1 gets Don't Cry Over Spilled Malt (by Winter Misery, OakBarn Brewery's own Treblo song); 13 songs.
 - 2026-12-05: Rule 6.18 Reserved Voice Commands (OakBarn Brewery: "Need to come up with a list of reserved Voice Command Built in and put that list in Help"; "Refuse exact reserved names"): Done, Acknowledge, Override, Manual Valve Set, Stop all processes, Running processes and Alarm Off can't be an API_Name; a Label that is one is called by its Name. Help 251 (and French), Help 15 and 144 link to it.
 - 2026-12-04: Rule 6.19 (OakBarn Brewery, Heating Element Properties markup: "For Element Methods that have the associated Temperature Probe add those fields here as well. Add the additional field for the different methods as appropriate"; Voice Command moved up under Label Visible): the Heating Element box (Add and a saved one opened again) has the Temperature Probe first among the method's settings for Hysteresis, PID, Deadband and Precise, picked from the probes there are; a saved one shows its settings and probe again. Making a new probe from here and the two-way sync with the probe's own line are not built yet. Help 137 (and French).

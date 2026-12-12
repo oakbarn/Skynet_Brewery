@@ -1,4 +1,7 @@
 {
+ "Keep this Schema as a sample of your own, listed under Add a Sample Schema": "Garder ce Schema comme exemple à vous, listé sous Add a Sample Schema",
+ "One line, shown in the sample list.": "Une ligne, affichée dans la liste des exemples.",
+ "A copy of \"{0}\" and the Processes as they are now is kept as a sample of your own. It is listed with 👤 under Add a Sample Schema. Adding it later makes a new Schema, the same as any sample. A name already in the list gets #2. \"{1}\" is not changed.": "Une copie de « {0} » et des Processes tels qu'ils sont maintenant est gardée comme exemple à vous. Elle est listée avec 👤 sous Add a Sample Schema. L'ajouter plus tard crée un nouveau Schema, comme pour tout exemple. Un nom déjà dans la liste reçoit #2. « {1} » ne change pas.",
   "Ticked: Skynet runs its heater and reads its probe from Ports on your Interface. Unticked: you run it by hand.": "Cochée : Skynet commande sa résistance et lit sa sonde par des Ports de votre Interface. Décochée : vous le réglez à la main.",
   "Skynet runs its heater from a Port": "Skynet commande sa résistance par un Port",
  "Wired to a real board: its Port is locked. Only a sample board's Ports change here.": "Câblé à une carte réelle : son port est verrouillé. Seuls les ports d'une carte d'exemple changent ici.",

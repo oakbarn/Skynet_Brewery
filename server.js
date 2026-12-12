@@ -42,8 +42,8 @@ import { Hardware } from './lib/hardware.js';
 import { parseWifiReport, hydroFor, decodeBle, hydroForBle } from './public/hydrometer.js';
 import { importBeerXml } from './lib/beerxml.js';
 import { Control } from './lib/control.js';
-import { listSamples, loadSample } from './lib/samples.js';
-import { Schemas, tabLockedMsg } from './lib/schemas.js';
+import { listSamples, loadSample, saveUserSample } from './lib/samples.js';
+import { Schemas, tabLockedMsg, SCHEMA_KEYS } from './lib/schemas.js';
 import { cleanTransfers, cleanFirst, cleanLowFactor, isTank } from './public/transfers.js';
 import { pushRateGlobals } from './lib/xferglobals.js';
 import { importFolder, listSchemaFiles, readSchemaFile } from './lib/importer.js';
@@ -113,7 +113,10 @@ const PROCESSES = path.resolve(process.env.BREWPANEL_PROCESSES ?? path.join(ROOT
 const PUBLIC = path.join(ROOT, 'public');
 // The 3 Vessel sample ships in the panel (samples/configs); every other Sample Schema comes with the add-only Skynet Sample Schemas
 // Setup into sample_schemas/ (Rule 9.13). Both are listed together.
-const SAMPLES = [path.join(ROOT, 'samples', 'configs'), path.join(ROOT, 'sample_schemas')];
+// A brewer's own User samples (Rule 9.27) are in config/user_samples: with the rest of the config, so an update never touches them
+// and Move Brain takes them along. Listed last: a Skynet sample's id always wins.
+const USER_SAMPLES = path.join(path.dirname(CONFIG), 'user_samples');
+const SAMPLES = [path.join(ROOT, 'samples', 'configs'), path.join(ROOT, 'sample_schemas'), USER_SAMPLES];
 const HELP = path.resolve(process.env.BREWPANEL_HELP ?? path.join(ROOT, 'help'));
 // The BruControl Importer's Build page (OakBarn Brewery, 2026-11-08: "Connect to your Brewery will use the same Build page as in
 // Skynet Panel"; "The Only thing I see is the Process Icon needs to be greyed Out"). The Importer starts this same Panel with
@@ -1146,6 +1149,13 @@ async function route(req, res) {
     return ok(res, { ok: true, ...r, text: stripKeysText(fs.readFileSync(CONFIG, 'utf8')) });
   }
   if (p === '/ui/samples' && m === 'GET') return ok(res, listSamples(SAMPLES));
+  // Save as User sample (Rule 9.27): the loaded Schema and the Processes become a sample of your own in config/user_samples, add-only
+  if (p === '/ui/samples/user' && m === 'POST') {
+    const b = await jsonBody(req);
+    store.persistNow?.();
+    const processes = engine.names().map(n => { try { return { name: n, text: engine.read(n) }; } catch { return null; } }).filter(Boolean);
+    return ok(res, { ok: true, ...saveUserSample(SAMPLES, USER_SAMPLES, { name: b.name, description: b.description, config: store.config, keys: SCHEMA_KEYS, processes }) });
+  }
   const smp = /^\/ui\/samples\/([\w-]+)\/load$/.exec(p);
   if (smp && m === 'POST') {
     const meta = listSamples(SAMPLES).find(x => x.id === smp[1]); if (!meta) return fail(res, 404, 'No such sample');

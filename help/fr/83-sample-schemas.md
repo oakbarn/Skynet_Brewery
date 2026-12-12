@@ -37,6 +37,20 @@ Le nouveau Schema est nommé d'après l'exemple. Si vous avez déjà un Schema d
 
 Un exemple arrive toujours comme un Schema à lui. Le Schema que vous utilisiez est enregistré tel qu'il était et reste dans la liste des Schemas : choisissez-le pour y revenir. Vous pouvez renommer, cloner ou supprimer la copie de l'exemple comme tout autre Schema.
 
+## Save as User sample {#save-as-user-sample}
+
+Les changements faits sur le Schema d'un exemple restent dans ce Schema. Ajouter l'exemple de nouveau vous en donne une copie neuve.
+
+Pour garder un Schema comme point de départ à vous, choisissez **Save as User sample ...** dans la liste des Schemas. Donnez-lui un
+nom et, si vous voulez, une ligne sur ce que c'est. Le Schema et vos Processes, tels qu'ils sont maintenant, sont gardés comme
+**User sample** (exemple à vous), listé avec 👤 sous **Add a Sample Schema**. L'ajouter plus tard crée un nouveau Schema, comme pour
+tout exemple.
+
+- Un nom déjà dans la liste des exemples reçoit #2, #3 ... : aucun exemple n'est jamais écrasé, et les exemples Skynet ne changent
+  jamais.
+- Le Schema chargé ne change pas et reste chargé.
+- Les User samples sont gardés avec vos réglages (config/user_samples) : une mise à jour n'y touche jamais et Move Brain les emporte.
+
 ## Rien de réel n'est commandé {#nothing-real-is-switched}
 
 - Chaque Interface (carte) d'un Schema exemple a **Connection Simulator**, elle parle donc à une carte fictive, jamais à une vraie.
