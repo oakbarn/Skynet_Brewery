@@ -82,5 +82,56 @@ assert.ok(out.includes('after'));
 engine.start('P'); await wait(300);
 assert.match(engine.pressDone(), /no pop-up with a Done button/);
 engine.stopAll(); await wait(200);
+
+// After an update (OakBarn Brewery, 2026-12-12: the Three Vessel Brewery he had loaded showed no New Brew Day): a Schema with a
+// Start Brew Day gets the button and BrewDay_New once, made from its own BrewDay_Stop, without loading the sample again
+{
+  const { addNewBrewDay } = await import('../lib/newbrewday.js');
+  const d2 = fs.mkdtempSync(path.join(os.tmpdir(), 'nbd2'));
+  fs.mkdirSync(path.join(d2, 'config')); fs.mkdirSync(path.join(d2, 'scripts'));
+  // the 3 Vessel sample as it was before PR 759: Start Brew Day 200 wide, Stop (all off) 180, no New Brew Day, no BrewDay_New
+  const SD = path.join(ROOT, 'samples', 'configs', 'three-vessel-one-pump'), old = JSON.parse(fs.readFileSync(path.join(SD, 'config.json'), 'utf8'));
+  old.elements = old.elements.filter(e => e.process !== 'BrewDay_New');
+  for (const e of old.elements) { if (e.process === 'BrewDay_Flow') Object.assign(e, { x: 0, w: 200 }); if (e.process === 'BrewDay_Stop') Object.assign(e, { x: 210, w: 180 }); }
+  fs.writeFileSync(path.join(d2, 'config', 'brewery.json'), JSON.stringify(old));
+  for (const f of fs.readdirSync(path.join(SD, 'processes'))) if (f !== 'BrewDay_New.txt') fs.copyFileSync(path.join(SD, 'processes', f), path.join(d2, 'scripts', f));
+  fs.appendFileSync(path.join(d2, 'scripts', 'BrewDay_Stop.txt'), 'BM_99_DO@Gone_BH = false\n');      // a line naming what this Schema does not have
+  const st = new Store(path.join(d2, 'config', 'brewery.json'), path.join(d2, 'data')); st.load();
+  const en = new Engine(st, path.join(d2, 'scripts'), { logNow() { }, scriptStarted() { } }); en.onRecipe = () => '';
+  assert.ok(!st.config.elements.some(e => e.process === 'BrewDay_New') && !en.exists('BrewDay_New'), 'none yet');
+  const r = addNewBrewDay(st, en);
+  assert.deepEqual(r.widgets, ['wgt_PSW_New~Brew~Day_BH']); assert.equal(r.process, true);
+  const nb = st.config.elements.find(e => e.name === 'wgt_PSW_New~Brew~Day_BH'), stop = st.config.elements.find(e => e.name === 'wgt_PSW_Stop~all~off_BH');
+  assert.ok(nb.w === stop.w && nb.h === stop.h, 'the size of Stop (all off)');
+  for (const e of [...st.config.elements, ...st.config.graphics].filter(e => e.workspace === 'Brew House' && e !== nb && [e.x, e.y, e.w, e.h].every(Number.isFinite)))
+    assert.ok(!(e.x < nb.x + nb.w && nb.x < e.x + e.w && e.y < nb.y + nb.h && nb.y < e.y + e.h), `not on top of ${e.name}`);
+  const txt = en.read('BrewDay_New');
+  assert.deepEqual(en.check(txt).errors, [], 'it checks clean');
+  assert.match(txt, /^pick_recipe$/m); assert.match(txt, /^restart "BrewDay_Flow"$/m); assert.match(txt, /^wgt_VAL_Strike~volume_RE = null$/m); assert.match(txt, /^wgt_ALM_Hop~Alerts_BH = false$/m);
+  assert.match(txt, /^BM_22_DO@Pump_Pump_BH = false$/m, 'its own BrewDay_Stop lines');
+  assert.doesNotMatch(txt, /BM_99_DO@Gone_BH/, 'a line naming what this Schema does not have is left out');
+  // kept: after a restart of the Brain it is still there, and it is added only once (a deleted button is not put back)
+  const st2 = new Store(path.join(d2, 'config', 'brewery.json'), path.join(d2, 'data')); st2.load();
+  assert.ok(st2.config.elements.some(e => e.name === 'wgt_PSW_New~Brew~Day_BH') && st2.config.workspaces.find(w => w.name === 'Brew House').newBrewDay);
+  st2.saveLayout({ elements: st2.config.elements.filter(e => e.name !== 'wgt_PSW_New~Brew~Day_BH') });
+  const r2 = addNewBrewDay(st2, en); assert.deepEqual(r2.widgets, []); assert.equal(r2.process, false);
+  // it runs: Keep, then the Brew Day from step 1
+  en.start('BrewDay_Flow'); await wait(300); st.setProp('gblV_Brew_Status', 'value', 101, 'ui'); await wait(300);
+  st.config.recipe = { name: 'Bitter', volumes: { batchLiters: 10 }, ingredients: { fermentables: [], hops: [], yeasts: [], miscs: [] } };
+  let got = []; en.on('valves', l => { got = l; });
+  en.start('BrewDay_New'); await wait(300);
+  const k = got.find(x => x.recipe && x.process === 'BrewDay_New'); assert.ok(k?.pick === 'Bitter');
+  en.confirmValve(k.name); await wait(1500);
+  assert.ok(en.running.has('BrewDay_Flow') && st.getProp('gblV_Brew_Status', 'value') === 100, 'started again at step 1');
+  en.stopAll(); await wait(200);
+  // Processes are shared: a Skynet-made BrewDay_New that names what this Schema does not have is made again; the brewer's own is kept
+  en.write('BrewDay_New', en.read('BrewDay_New') + 'BM_98_DO@Other_BH = false\n');
+  st.config.workspaces.find(w => w.name === 'Brew House').newBrewDay = false;
+  assert.equal(addNewBrewDay(st, en).process, true); assert.deepEqual(en.check(en.read('BrewDay_New')).errors, []);
+  en.write('BrewDay_New', '//mine\nBM_98_DO@Other_BH = false\n'); st.config.workspaces.find(w => w.name === 'Brew House').newBrewDay = false;
+  assert.equal(addNewBrewDay(st, en).process, false); assert.match(en.read('BrewDay_New'), /^\/\/mine/);
+  // the sample loaded now already has both: nothing added
+  const r3 = addNewBrewDay(store, engine); assert.deepEqual(r3.widgets, []); assert.equal(r3.process, false);
+}
 console.log('New Brew Day tests passed');
 process.exit(0);

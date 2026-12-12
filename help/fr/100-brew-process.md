@@ -104,6 +104,8 @@ Ensuite la journée de brassage en cours s'arrête, tout s'éteint (pompes, vann
 
 Elle ne change jamais la recette, le Schema ni vos réglages. C'est le Process d'exemple **BrewDay_New**, vous pouvez donc le modifier.
 
+Un Schema que vous avez déjà, avec un bouton **Start Brew Day**, reçoit **New Brew Day** tout seul, une fois, quand Skynet démarre ou quand le Schema est chargé : le bouton se place à côté de **Stop (all off)** (déplacez-le sur le Build Tab si vous voulez), et **BrewDay_New** est fait à partir de votre propre **BrewDay_Stop**. Si vous supprimez le bouton, il n'est pas remis.
+
 L'écran Brew Process montre chaque valeur telle qu'elle est maintenant.
 
 ## Nouvelles commandes de Process {#new-process-commands}
