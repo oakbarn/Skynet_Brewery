@@ -59,7 +59,7 @@ assert.match(app, /isSkyV\(v\) \|\| isStove\(v\) \|\| isIceCan\(v\)\) && v !== g
 assert.match(app, /!isStove\(item\) && !isIceCan\(item\) && \(placed\.length \|\| before\.isNew\)\) vesselPopup/, 'no "check where the IPs went" pop-up');
 assert.match(app, /if \(isStove\(g\)\) \{        \/\/ a Stove Top Vessel's Bottom Outlet stays at the center of its bottom/, 'resized: its outlet stays at the center of the bottom');
 assert.match(app, /isStove\(g\) \? `\$\{eqClass\(g\)\.ports\[k\]\.name\} \(\$\{stoveOutType\(g\)/, 'its IP is labelled with its IP Type');
-assert.match(app, /\.includes\(k\)\)\.map\(\(\[k, t\]\) => \[t, \(\) => addEquipment\(k\)\]\);/, 'Add equipment rows show their plain names and work');
+assert.match(app, /\.includes\(k\)\)\.map\(\(\[k, t\]\) => \[t, \(\) => addEquipment\(k\)\]\)/, 'Add equipment rows show their plain names and work');
 assert.match(app, /const base = C\.title\.replace\(\/\[\^A-Za-z0-9\]\+\/g, '_'\)/, 'a Name has no spaces');
 
 // a Process line Hose_1.connect = Stove_Top_Vessel_1 (Rule 5.34)

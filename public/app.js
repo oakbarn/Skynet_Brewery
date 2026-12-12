@@ -2215,7 +2215,7 @@ const isFitting = g => g && g.kind === 'ip' && g.fitting && g.fitting !== 'point
 // settings but where they are (.x .y) and how big (.width .height), plus Autosize to pipe: on (the default) a fitting takes
 // the size of the pipes joined to its IPs, and Width and Height are greyed out until it is switched off. Turning and flipping
 // stay on the Edit layout bar's turn buttons. Pipe fittings have no Clone. A Manual Valve is not one: it is its own Widget.
-const PLAIN_FIT_KINDS = ['tee', 'elbow90', 'elbow45', 'u', 'reducer', 'cap', 'check', 'sightGlass', 'steamSlayer'];      // a check valve too: always one way, its orientation shows which (Fritz, 2026-10-28)
+const PLAIN_FIT_KINDS = ['tee', 'elbow90', 'elbow45', 'u', 'reducer', 'cap', 'check', 'sightGlass', 'steamSlayer', 'spargeArm'];      // a check valve too: always one way, its orientation shows which (Fritz, 2026-10-28)
 const plainFittings = fs => (fs || []).some(f => f.kind !== 'none') && (fs || []).every(f => f.kind === 'none' || (PLAIN_FIT_KINDS.includes(f.kind) && !f.thermowell));
 const isPlainUnit = g => isUnit(g) && plainFittings(g.fittings);
 const isIpFit = g => isFitting(g) && g.fitting !== 'manualValve';
@@ -2465,7 +2465,7 @@ function sizeFitting(g) {
 }
 // Skynet gives every pipe, hose, fitting and IP widget a fixed name (Fritz: Pipe_1, Pipe_2, Elbow_1 ...). It is shown in
 // its settings and in the IP lists but cannot be typed over; the Label stays free text. Vessels keep the names users give them.
-const NAME_PREFIX = { text: 'w_Text', point: 'IP', pipe: 'Straight', tee: 'Tee', elbow90: 'Elbow', elbow45: 'Elbow45', cross: 'Cross', manualValve: 'ManualValve', primingTee: 'PrimingTee', steamSlayer: 'SteamSlayer', coupling: 'Coupling', qd: 'QD', cap: 'Cap' };
+const NAME_PREFIX = { text: 'w_Text', point: 'IP', pipe: 'Straight', tee: 'Tee', elbow90: 'Elbow', elbow45: 'Elbow45', cross: 'Cross', manualValve: 'ManualValve', primingTee: 'PrimingTee', steamSlayer: 'SteamSlayer', spargeArm: 'SpargeArm', coupling: 'Coupling', qd: 'QD', cap: 'Cap' };
 const autoPrefix = g => g.kind === 'pipe' ? (g.hose ? 'Hose' : 'Pipe') : g.kind === 'ip' && !g.port ? NAME_PREFIX[g.fitting || 'point'] || 'IP' : g.kind === 'text' ? 'w_Text' : null;
 // Every Widget has a Name and a Label, and the Label is never blank (OakBarn Brewery, 2026-11-15: "All Widgets get a name and label",
 // Rule 3.14). Pipes, hoses and pipe fittings keep their own Names (Pipe_1, Hose_1, Tee_1, Elbow_1); a blank Label starts as the Name in
@@ -7834,7 +7834,11 @@ const WGT_TYPES = () => [
 const VESSEL_ROWS = [['🔨 Build a Vessel (a plain stainless pot, then its parts) ...', () => vesselBuilder()], ['Skynet Vessel Templates (build on them) ...', () => addVessel('widget')], ['Integrated vessel (ready-made) ...', () => addVessel('integrated')],
   ['Manual vessel (BrewZilla, DigiBoil: you set it by hand)', () => { const r = am('Manual vessel'); return addThing(r[1], r[2], r[3]); }]];
 // pipe fittings are TC Pipe Fittings now (Rule 5.25). Each row shows its plain name (it showed the hidden key, and did nothing, before)
-const EQUIP_ROWS = () => Object.entries(VESSELS).filter(([k]) => k !== 'vessel' && !['eqTee', 'eqElbow90', 'eqElbow45', 'eqCross'].includes(k)).map(([k, t]) => [t, () => addEquipment(k)]);
+// then the Sparge Arm, the Steam Slayer and an Open IP (OakBarn Brewery, 2026-12-12: "In equipment add sparge arm and steam slayer and open IP";
+// Rule 5.47): the same pieces the Setup Interview and Vessel Device Builder put on a vessel, one by one, on the 🔨 Build Tab
+const EQUIP_ROWS = () => [...Object.entries(VESSELS).filter(([k]) => k !== 'vessel' && !['eqTee', 'eqElbow90', 'eqElbow45', 'eqCross'].includes(k)).map(([k, t]) => [t, () => addEquipment(k)]),
+  ...EQUIP_PIECES.filter(([, n]) => tplOf('fitting', n)).map(([t, n]) => [t, () => addTcFit(n)]), ['Open IP', () => addIpFit('point')]];
+const EQUIP_PIECES = [['Sparge Arm', 'Sparge_Arm'], ['Steam Slayer', 'Steam_Slayer'], ['Steam Slayer with Reducer (2.0 TC)', 'Steam_Slayer_Reducer']];
 const FIT_ROWS = () => Object.entries(FITTINGS).filter(([k]) => !TC_FIT_TPL[k] && k !== 'manualValve').map(([k, t]) => [t, () => addIpFit(k)]);     // elbows, tees and crosses are TC Pipe Fittings (Rule 5.25)
 // a dropdown whose first line is its name; picking a row runs it and the dropdown shows its name again
 function fillPick(sel, head, groups) {

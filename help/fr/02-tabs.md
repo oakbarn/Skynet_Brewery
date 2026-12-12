@@ -24,7 +24,7 @@ Appuyez sur le **cercle bleu avec les outils jaunes** (un marteau et une pioche 
 | **Select Widget Type**, **Add Widget** | La même chose pour les Widgets : images et textes, commandes à l'écran, cuves, équipements, raccords, variables. |
 | **Picture ➕**, **Text ➕**, **Manual Valve ➕** | Un clic chacun. Il est d'abord créé sur le **Build Tab**. |
 | **Vessel** | Un Widget de cuve (Vessel Widget), une cuve intégrée (Integrated) ou une cuve manuelle. |
-| **Add equipment ➕** | Refroidisseurs, serpentins, filtre à trub, tube RIMS et raccords de tuyau. |
+| **Add equipment ➕** | Refroidisseurs, serpentins, filtre à trub, tube RIMS, cuves Stove Top, bac d'eau glacée (Ice Water Can), **Sparge Arm** (bras de rinçage), **Steam Slayer** (seul, ou avec son réducteur 2.0 TC) et **Open IP** (IP ouvert). Le Sparge Arm va dans la cuve : posez son IP sur l'IP Sparge de la cuve. |
 | **Elbows, Tees …** | Un point d'écoulement ou un raccord de tuyau (voir plus bas), à côté de Draw pipe et Draw hose. |
 | **Draw pipe** | Cliquez des points sur le Tab ; double-cliquez ou appuyez sur Entrée pour finir, Échap pour annuler. Sur un téléphone, utilisez **Finish pipe**. |
 | **Draw hose** | Comme un tuyau rigide, mais il se courbe en arcs doux. Les bouts libres reçoivent un raccord. Voir [Tuyaux, tuyaux souples et réducteurs](24-pipes-and-hoses). |

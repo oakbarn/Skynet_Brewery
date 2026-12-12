@@ -25,6 +25,7 @@ export const FITTING_KINDS = {
   primingTee: 'Priming Tee',      // an Instrument Tee with a Manual Valve on its short side, always up (OakBarn Brewery, 2026-11-09)
   check: 'Check Valve', flowMeter: 'Flow Meter', flowMeterTemp: 'Flow Meter with Temperature', sightGlass: 'Sight Glass',
   steamSlayer: 'Steam Slayer',      // a Steam Slayer on its vessel IP, its drain down (OakBarn Brewery, 2026-12-06)
+  spargeArm: 'Sparge Arm',      // inside the vessel from its Sparge IP, its far end closed: the water sprays out of its holes (OakBarn Brewery, 2026-12-12)
   valveTee: 'Long Tee with a Valve',      // a Valve Tee or a Supply Manifold (Fritz, 2026-11-06, Rule 5.35): a valve built into the branch
 };
 export const FITTING_SLOTS = ['First Fitting', 'Second Fitting', 'Third Fitting', 'Fourth Fitting'];
@@ -96,7 +97,7 @@ export function cleanFitting(b = {}) {
 export function fittingEnds(t) {
   const fs = (t.fittings || []).filter(f => f.kind !== 'none');
   if (!fs.length) return [];
-  const ends = fs[fs.length - 1].kind === 'cap' ? [] : [{ key: 'end', name: fs.some(f => f.kind === 'valveTee') ? 'Open end 2' : 'End' }];
+  const ends = ['cap', 'spargeArm'].includes(fs[fs.length - 1].kind) ? [] : [{ key: 'end', name: fs.some(f => f.kind === 'valveTee') ? 'Open end 2' : 'End' }];
   fs.forEach((f, i) => { if (f.kind === 'tee' && !f.thermowell) ends.push({ key: 'branch' + (i + 1), name: `Tee ${i + 1} branch` }); });
   fs.forEach((f, i) => { if (f.kind === 'valveTee') ends.push({ key: 'branch' + (i + 1), name: `Valve ${i + 1} end` }); });     // the far end of the valve (Rule 5.35)
   return ends;
