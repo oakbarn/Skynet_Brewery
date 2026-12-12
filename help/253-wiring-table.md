@@ -89,5 +89,6 @@ into the vessel that does each job: the HLT's heater and probe, the Mash Tun's p
 - When your Brew Day Processes are already built, they are built again with the new Devices. If not, build them on
   **☰ Menu > Brew Process**.
 - Save your wiring first: the jobs use the saved Device names.
+- A renamed Device: its Brew Process jobs follow the new name, as its Processes do.
 
 The Setup Interview does the same on its Port page: a job two vessels can do starts unpicked, in red, until you pick which one.

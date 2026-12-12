@@ -95,6 +95,7 @@ et la sonde de la Brew Kettle.
 - Quand vos Process du Brew Day sont déjà construits, ils sont reconstruits avec les nouveaux appareils. Sinon, construisez-les dans
   **☰ Menu > Brew Process**.
 - Enregistrez d'abord votre câblage : les tâches utilisent les noms d'appareils enregistrés.
+- Un appareil renommé : ses tâches du Brew Process suivent le nouveau nom, comme ses Process.
 
 Le Setup Interview fait de même sur sa page des ports : une tâche que deux cuves peuvent faire commence non choisie, en rouge, jusqu'à
 ce que vous choisissiez laquelle.

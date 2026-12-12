@@ -987,6 +987,11 @@ async function route(req, res) {
       if (store.config.logSets) { store.config.logSets = store.config.logSets.map(s => renameElementRefs(s, renames)); store.writeConfig(); }
       // the Transfer Profile rows name their valves and pumps (open / close lists): they follow a rename too (Wiring Table, Rule 6.43)
       if (Array.isArray(store.config.transfers)) { store.config.transfers = store.config.transfers.map(t => renameElementRefs(t, renames)); store.writeConfig(); }
+      // the Brew Process jobs (☰ Menu > Brew Process) name their Devices: they follow a rename too, so the Brew_ Processes built again use
+      // the new name (Rule 6.44); the Setup Interview's jobs still to build follow it as well
+      if (store.config.brewProcess?.fields) { renameElementRefs(store.config.brewProcess.fields, renames, false); store.writeConfig(); }
+      const pend = store.config.brewDefaults?.brewPending?.jobs;
+      if (pend) { for (const x of Object.values(pend)) if (x && renames.has(x.name)) x.name = renames.get(x.name); store.writeConfig(); }
       out.otherSchemas = schemas.usingNames([...renames.keys()]);   // other Schemas that still have a Device or Widget by the old name
     }
     if (body.updateVersion) Object.assign(out, schemas.newVersion());   // the "Update Version" switch next to Save
@@ -996,6 +1001,13 @@ async function route(req, res) {
     const body = await jsonBody(req);
     const tl = body.brewDefaults?.textLarge;         // \L large text in strings: bigger than normal text (18 px)
     if (tl !== undefined && tl !== null && !(+tl > 18 && +tl <= 200)) return fail(res, 400, 'Large text size must be more than 18 (normal text) and at most 200');
+    // the Setup Interview's Brew Processes still to build (brewPending, public/app.js brewAfterBuild) stay until they are built: a save of the
+    // Default settings that does not name them keeps them; null clears them
+    if (body.brewDefaults && typeof body.brewDefaults === 'object') {
+      const bd = body.brewDefaults;
+      if (!('brewPending' in bd) && store.config.brewDefaults?.brewPending) bd.brewPending = store.config.brewDefaults.brewPending;
+      if (bd.brewPending === null) delete bd.brewPending;
+    }
     for (const k of ['mediaRoots', 'apiKey', 'autostart', 'beerxml', 'title', 'chooseSample', 'vesselLists', 'warnOffBrainPaths', 'restartLimit', 'restartAlarm', 'brewDefaults', 'menuOrder']) if (k in body) store.config[k] = body[k];
     if ('mediaDefaults' in body) {       // the User Graphic and User Audio folders (Rule 7.23); the Skynet ones can never be changed
       const md = body.mediaDefaults ?? {}, out = {};

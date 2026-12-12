@@ -63,7 +63,7 @@ import { tabPieces, copyTab, nextFree, processesUsing, processCopyName } from '.
 import { skyConfirm } from './skyconfirm.js';      // the one shared Skynet confirm box (Rule 2.64)
 import { ifaceUse, useNames, inUse, moveIface, pinsShown, removeTip, devicesOffBoard } from './ifaceremove.js';      // Removing an Interface safely (Panel Updates entry 29, Rule 2.63)      // Copy a whole Tab on New tab (Rule 4.8)
 import { wiringRows, wiringKind, portChoices, owChoiceText, owChoiceOf, wiredAs, rowProblem, applyWiring, portLocked, saveAsStart, saveAsCheck } from './wiring.js';      // the Wiring Table (Rule 6.43, Save as a Schema Rule 6.45)
-import { roleMatch } from './rolematch.js';      // Brew Process jobs from what each vessel is (Rule 6.44)
+import { roleMatch, brewJobDevice } from './rolematch.js';      // Brew Process jobs from what each vessel is (Rule 6.44)
 import { pipeCrossings, crossBox, CROSS_EDGE } from './pipecross.js';      // a pipe crossing with no joint never looks joined (Rule 5.44)
 import { openColorPicker, hexToRgb, rgbText, rgbNums, parseRgb } from './colorpick.js';      // the Color Picker (Pickr, Rule 2.48)
 import { CV_FORMATS, cvDataType, isCodeValue, codeWithValue } from './codevalue.js';
@@ -8543,8 +8543,10 @@ async function buildBrewery(a, how) {
   // kept on the Brain at once, so the Build is never lost, even if Skynet, the Brain or the computer is shut down before it is
   // finished (OakBarn Brewery, 2026-12-04: "A temporary Build if not saved must not be trashed even with a computer shut down"; Rule 4.1)
   // the premade Brew Processes ticked (Rule 2.75, 2026-12-08), each job on the Name its Device was saved with, built once this build is saved
+  // each job also keeps its Device's Interface and Port, so it is found after Finish Build ... > Move to Tab adds the Tab ID to its name
   { const steps = brewStepsClean(a.brewProcs) ?? [], jobs = brewJobsClean(a.brewJobs ?? S.config.brewDefaults?.brewJobs, list);
-    brewAfterSave = steps.length ? { steps, fields: Object.fromEntries(Object.entries(jobs).map(([j, id]) => [j, devs[id]?.name || ''])), a: { vesselCount: a.vesselCount } } : null; }
+    const jobOf = id => { const n = devs[id]?.name || '', e = n && draft.elements.find(x => x.name === n); return n ? { name: n, type: e?.type || '', ports: e ? portKeys(e) : [] } : null; };
+    await keepBrewPending(steps.length ? { steps, jobs: Object.fromEntries(Object.entries(jobs).map(([j, id]) => [j, jobOf(id)]).filter(([, x]) => x)), vesselCount: a.vesselCount } : null); }
   await keepBuildNow();
   waterAfterSave = wantsWater(a.waterTabs) ? waterPick(a.waterTabs) : null;      // the Water Tab (and SPG Tab) once this build is saved (Rule 16.15)
   toast(`Built on the 🔨 Build Tab: ${made.join(', ') || 'no vessels'}${placed.size ? ` and ${placed.size} Devices` : ''}${mp ? ` and ${mp} Manual Pumps` : ''}. Pipe them, then Save (or ✅ Finish Build ...).${waterAfterSave ? ` The Water Tab${waterAfterSave === 'spg' ? ' and SPG Tab are' : ' is'} made when it is saved.` : ''}${fails.length ? ` Not built: ${fails.join(' ')}` : ''}`, fails.length > 0, fails.length ? 20000 : 12000);
@@ -12083,7 +12085,7 @@ const saveLayout = guard(async ({ leave = false } = {}) => {
   toast((r?.version ? `Layout saved. New Schema version: ${r.version}` : 'Layout saved') + note + kept, false, note || kept ? 9000 : 0);
   editing = false; await load();
   if (snap && !leave) { setEditing(true); const b = buildWs(); if (b) { wsName = b.name; $('#editHint').textContent = BUILD_HINT; renderTabs(); renderWs(); } else if (bTab) wsName = bTab; }
-  else { setEditing(false); waterAfterBuild(); brewAfterBuild(); }      // the Setup Interview's Water Tab, once its build is saved (Rule 16.15)
+  else { setEditing(false); if (!snap) afterInterviewBuild(); }      // the Setup Interview's Water Tab and Brew Processes, once its Build is done and saved (Rule 16.15)
 });
 // the Update Version switch is remembered on this browser
 try { $('#updateVersion').checked = localStorage.getItem('bp.updateVersion') === '1'; } catch { }
@@ -22590,27 +22592,45 @@ async function makeWaterTabs(pick) {
   const placed = plan.elements.filter(e => e.type === 'gGlobal' && e.workspace).length, fills = plan.elements.filter(e => e.type === 'processWidget').length;
   return `${tabs.length ? `Made the ${tabs.join(' and ')} Tab${tabs.length > 1 ? 's' : ''}. ` : ''}${fills ? `${fills} button${fills === 1 ? '' : 's'} added` : 'No new buttons'}${placed ? `, ${placed} SPG gGlobal${placed === 1 ? '' : 's'} on the SPG Tab` : ''}${wrote.length ? `. New Processes: ${wrote.join(', ')}` : ''}. The Transfer Profile has ${rows.length} rows: pick each row's valves and pumps on ☰ Menu > Default settings > Transfer Profile.`;
 }
-let brewAfterSave = null;      // the Setup Interview's premade Brew Processes, built once its build is saved
-// the setup interview's build was saved: its premade Brew Processes now (once), as ☰ Menu > Brew Process builds them (Rule 2.75, OakBarn
-// Brewery, 2026-12-08: "with something to update the premade process"): the ticked steps on their Skynet Templates (the 1 or 2 vessel one
-// where there is one), the others skipped, each job on the Device picked on the Port page (one the build did not make is left to ask by hand)
-async function brewAfterBuild() {
-  if (!brewAfterSave || editing) return;
-  const p = brewAfterSave; brewAfterSave = null;
-  try {
-    const bp = await api('GET', '/ui/brewprocess'), names = new Set((S.config.elements || []).map(e => e.name));
-    const templates = Object.fromEntries(bp.steps.map(st => [st.key, p.steps.includes(st.key) ? brewTemplateOf(p.a, st.key, bp.templates) : '']));
-    const fields = Object.fromEntries(Object.keys(BREW_JOB_KIND).map(j => [j, names.has(p.fields[j]) ? p.fields[j] : '']));
-    await api('PUT', '/ui/brewprocess', { templates, fields });
-    const r = await api('POST', '/ui/brewprocess/build'); BP = null; await load(); renderTabs(); renderWs();
-    toast(`Brew Process built: ${r.built.join(', ')}. ☰ Menu > Brew Process shows each one and its Devices.`, false, 12000);
-  } catch (e) { toast('The Brew Process was not built: ' + e.message + ' Build it on ☰ Menu > Brew Process.', true, 12000); }
+// the Setup Interview's premade Brew Processes, built once its build is saved. Kept on the Brain (brewDefaults.brewPending), not only in this
+// browser (OakBarn Brewery, 2026-12-12: "at the end of a build after you finish build, I did not see any update of Processes"): a reload,
+// a closed browser or a shut down computer between the interview's build and the Save loses nothing (Rule 4.1)
+async function keepBrewPending(p) {
+  const bd = { ...(S.config.brewDefaults || {}), brewPending: p || null };      // null clears it on the Brain (server.js keeps it otherwise)
+  await api('PUT', '/ui/settings', { brewDefaults: bd }); if (!p) delete bd.brewPending; S.config.brewDefaults = bd;
 }
-// the setup interview's build was saved: its Water Tab now (once)
-function waterAfterBuild() {
-  if (!waterAfterSave || editing || !waterVessels(S.config.graphics).length) return;
-  const p = waterAfterSave; waterAfterSave = null;
-  makeWaterTabs(p).then(t => toast(t, false, 12000)).catch(e => toast(e.message, true, 9000));
+// the setup interview's build was saved and the 🔨 Build Tab is done: its premade Brew Processes now (once), as ☰ Menu > Brew Process
+// builds them (Rule 2.75, OakBarn Brewery, 2026-12-08: "with something to update the premade process"): the ticked steps on their Skynet
+// Templates (the 1 or 2 vessel one where there is one), the others skipped, each job on the Device picked on the Port page; a job with no
+// Device yet takes the one built into the vessel with that role, asked once when two vessels can do it (Rule 6.44). Returns its note.
+async function brewAfterBuild() {
+  const p = S.config.brewDefaults?.brewPending;
+  if (!p?.steps?.length || editing) return '';
+  try {
+    const bp = await api('GET', '/ui/brewprocess'), els = S.config.elements || [];
+    const templates = Object.fromEntries(bp.steps.map(st => [st.key, p.steps.includes(st.key) ? brewTemplateOf({ vesselCount: p.vesselCount }, st.key, bp.templates) : '']));
+    const fields = Object.fromEntries(Object.keys(BREW_JOB_KIND).map(j => [j, brewJobDevice(els, p.jobs?.[j])]));
+    const m = roleMatch(S.config, fields);
+    Object.assign(fields, m.set);
+    for (const x of m.ask) {
+      const pick = await choose(`${bp.fields[x.job]?.title || x.job}: more than one vessel can do this job. Which one does the Brew Process use?`, x.choices.map(c => [`${c.vessel}: ${c.name}`, c.name]));
+      if (pick !== undefined) fields[x.job] = pick;      // Cancel: left blank, set on ☰ Menu > Brew Process
+    }
+    await api('PUT', '/ui/brewprocess', { templates, fields });
+    const r = await api('POST', '/ui/brewprocess/build'); BP = null; await keepBrewPending(null); await load(); renderTabs(); renderWs();
+    const blank = Object.entries(fields).filter(([j, n]) => !n && bp.templates.some(t => p.steps.includes(t.step) && t.name === templates[t.step] && (t.fields || []).includes(j))).length;
+    return `Brew Processes built: ${r.built.join(', ')}.${blank ? ` ${blank} job${blank === 1 ? '' : 's'} to pick on ☰ Menu > Brew Process.` : ''}`;
+  } catch (e) { return `The Brew Processes were not built: ${e.message} Build them on ☰ Menu > Brew Process.`; }
+}
+// the setup interview's build was saved: its Water Tab and its Brew Processes, told in one note (one after the other, so neither hides the other)
+async function afterInterviewBuild() {
+  const notes = [];
+  if (waterAfterSave && !editing && waterVessels(S.config.graphics).length) {
+    const p = waterAfterSave; waterAfterSave = null;
+    try { notes.push(await makeWaterTabs(p)); } catch (e) { notes.push(e.message); }
+  }
+  const b = await brewAfterBuild(); if (b) notes.push(b);
+  if (notes.length) toast(notes.join(' '), notes.some(n => /not built|was not/.test(n)));
 }
 // ☰ Menu > Water and SPG Tabs
 function renderWaterTabsTab(box) {
