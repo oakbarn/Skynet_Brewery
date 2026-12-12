@@ -128,3 +128,22 @@ function refsFollow(o, map, top = true) {
     else if (v && typeof v === 'object') { o[k] = Array.isArray(v) ? [...v] : { ...v }; refsFollow(o[k], map, false); }
   }
 }
+
+// Save asks for the Schema's name (OakBarn Brewery, 2026-12-12: "when you change the Wiring Tab changes and save, pop up name of new
+// schema and always save from a sample to new schema"; Rule 6.45). active: the loaded Schema's name; fromSample: it came in from a
+// Sample Schema (config.sample, Rule 10.6); names: every Schema's name. A sample's copy is never saved over: it always goes to a new
+// Schema. Your own Schema starts on its own name (Save writes over it) and any other free name makes a new one.
+// The first name shown: your own Schema's name, or for a sample the first free "<name> #2", "#3" ... (the Name #2 rule, Rule 9.13)
+export function saveAsStart(active, fromSample, names = []) {
+  if (!fromSample) return active;
+  const taken = new Set(names.map(n => String(n).toLowerCase()));
+  for (let i = 2; ; i++) { const n = `${active} #${i}`; if (!taken.has(n.toLowerCase())) return n; }
+}
+// { error } stops Save; { same: true } saves into the loaded Schema; { fresh: true } makes a new Schema with this name
+export function saveAsCheck(name, { active, fromSample, names = [] }) {
+  const n = String(name ?? '').trim(), low = n.toLowerCase();
+  if (!n) return { error: 'Give the Schema a name.' };
+  if (low === String(active ?? '').toLowerCase()) return fromSample ? { error: 'This Schema came from a sample. Give the new Schema its own name, so the sample stays as it is.' } : { same: true };
+  if (names.some(x => String(x).toLowerCase() === low)) return { error: `There is already a Schema called "${n}".` };
+  return { fresh: true };
+}

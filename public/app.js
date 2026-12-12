@@ -62,7 +62,7 @@ import { copyTabProfile } from './tabprofile.js';      // a Tab Profile is copie
 import { tabPieces, copyTab, nextFree, processesUsing, processCopyName } from './copytab.js';
 import { skyConfirm } from './skyconfirm.js';      // the one shared Skynet confirm box (Rule 2.64)
 import { ifaceUse, useNames, inUse, moveIface, pinsShown, removeTip, devicesOffBoard } from './ifaceremove.js';      // Removing an Interface safely (Panel Updates entry 29, Rule 2.63)      // Copy a whole Tab on New tab (Rule 4.8)
-import { wiringRows, wiringKind, portChoices, owChoiceText, owChoiceOf, wiredAs, rowProblem, applyWiring, portLocked } from './wiring.js';      // the Wiring Table (Rule 6.43)
+import { wiringRows, wiringKind, portChoices, owChoiceText, owChoiceOf, wiredAs, rowProblem, applyWiring, portLocked, saveAsStart, saveAsCheck } from './wiring.js';      // the Wiring Table (Rule 6.43, Save as a Schema Rule 6.45)
 import { roleMatch } from './rolematch.js';      // Brew Process jobs from what each vessel is (Rule 6.44)
 import { pipeCrossings, crossBox, CROSS_EDGE } from './pipecross.js';      // a pipe crossing with no joint never looks joined (Rule 5.44)
 import { openColorPicker, hexToRgb, rgbText, rgbNums, parseRgb } from './colorpick.js';      // the Color Picker (Pickr, Rule 2.48)
@@ -18647,6 +18647,39 @@ const WIRING_TIPS = {
   real: 'Wired to a real board: its Port is locked. Only a sample board\'s Ports change here.',
   jobs: 'Fills the heater and probe jobs of the Brew Process from what each vessel is (HLT, Mash Tun, Brew Kettle). When two vessels do the same job, you pick which one.',
 };
+// Save asks the name of the Schema (OakBarn Brewery, 2026-12-12: "when you change the Wiring Tab changes and save, pop up name of new
+// schema and always save from a sample to new schema"; Rule 6.45, Help 253). ONE pop-up, starting on Save (Rule 2.83). A Schema that came
+// from a sample (Rule 10.6) always goes to a new Schema, so the sample's copy stays as it was; your own Schema starts on its own name
+// (Save writes over it) and any other free name makes a new Schema with this wiring, loaded at once. Resolves { name, fresh } or null.
+function wiringSaveAs() {
+  const act = S.schemas?.active?.name || '', fromSample = !!S.config.sample, names = (S.schemas?.list || []).map(x => x.name), run = runningProcs();
+  return new Promise(res => {
+    const d = h('dialog', { class: 'skyConfirm wiringSaveAs', 'data-nomenu': '' });
+    const box = h('input', { type: 'text', class: 'wiringSaveName', value: saveAsStart(act, fromSample, names), 'aria-label': 'Name of the Schema', title: 'The name of the Schema the wiring is saved in.' });
+    const say = h('div', { class: 'skyAskText' });
+    const go = h('button', { type: 'button', class: 'primary', title: 'Save the wiring in the Schema named here.' }, '💾 Save');
+    const close = h('button', { type: 'button', title: 'Close: nothing is saved.' }, 'Close');
+    const x = h('button', { type: 'button', class: 'boxX', title: 'Close: nothing is saved.', 'aria-label': 'Close' }, '✕');
+    const check = () => {
+      const c = saveAsCheck(box.value, { active: act, fromSample, names }), n = box.value.trim();
+      go.disabled = !!c.error;
+      say.replaceChildren(c.error ? h('span', { class: 'bad' }, '⛔ ' + c.error)
+        : c.same ? `The wiring is saved in "${act}".`
+        : `A new Schema "${n}" is made with this wiring and loaded. "${act}" stays just as it is. Every output is switched off first.` +
+          (run.length ? ` ${run.length} running Process${run.length > 1 ? 'es are' : ' is'} stopped.` : ''));
+      return c;
+    };
+    box.oninput = check;
+    box.onkeydown = ev => { if (ev.key === 'Enter') { ev.preventDefault(); go.click(); } };
+    go.onclick = () => { const c = check(); if (c.error) return; d.close('ok'); };
+    close.onclick = x.onclick = () => d.close('close');
+    d.oncancel = ev => { ev.preventDefault(); d.close('close'); };
+    d.onclose = () => { const c = saveAsCheck(box.value, { active: act, fromSample, names }); d.remove(); res(d.returnValue === 'ok' && !c.error ? { name: box.value.trim(), fresh: !!c.fresh } : null); };
+    d.append(h('div', { class: 'bar dlgBar' }, h('h3', { class: 'skyAskHead' }, 'Save the wiring in a Schema'), h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' }, go, close, x)),
+      h('label', { class: 'wiringSaveRow' }, 'Name of the Schema ', box), say);
+    document.body.append(d); check(); d.showModal(); go.focus();
+  });
+}
 // Brew Process jobs from what each vessel is (OakBarn Brewery, 2026-12-11, Rule 6.44): each heater and probe job of the Brew Process
 // (☰ Menu > Brew Process) takes the Device built into the vessel with that role (HLT, Mash Tun, Brew Kettle). When two or more
 // vessels have the role (two HLTs), the brewer picks once for that job. The Brew Day Processes are built again when they exist.
@@ -18734,7 +18767,7 @@ async function wiringDialog() {
     if (!rows.length) body.append(h('tr', {}, h('td', { colspan: 6, class: 'muted' }, 'No Device on an Interface yet.')));
     undo.disabled = save.disabled = !dirty();
   }
-  const save = h('button', { type: 'button', class: 'primary', title: 'Save the Interfaces, Ports and Names shown.' }, '💾 Save');
+  const save = h('button', { type: 'button', class: 'primary', title: 'Save the Interfaces, Ports and Names shown. Asks the name of the Schema first.' }, '💾 Save');
   const undo = h('button', { type: 'button', title: 'Go back to the last Save.' }, 'Undo');
   const close = h('button', { type: 'button', title: 'Close. Asks first when something is not saved.' }, 'Close');
   const x = h('button', { type: 'button', class: 'boxX', title: 'Close. Asks first when something is not saved.', 'aria-label': 'Close' }, '✕');
@@ -18748,9 +18781,11 @@ async function wiringDialog() {
     if (bad) throw new Error(`${bad[0].label || bad[0].name}: ${bad[1].error}`);
     const r0 = applyWiring(S.config, new Map(rows.filter(e => picks.has(e.name)).map(e => [e.name, { ...pickOf(e), rename: renameOf(e) }])), rawSug, e => tabIdOf(nameTab(e)));
     if (!r0.changed.length && !r0.renames.size) { picks.clear(); draw(); return; }
+    const to = await wiringSaveAs(); if (!to) return;      // Close: nothing is saved, the changes stay in the table
+    if (to.fresh) { await api('POST', '/ui/schemas', { name: to.name, own: true }); S.schemas = await api('GET', '/ui/schemas'); renderSchemaPick(); }
     const r = await api('PUT', '/ui/layout', { elements: r0.elements, graphics: r0.graphics });
     picks.clear(); await load(); draw();
-    savedPop(`${r0.changed.length} Device${r0.changed.length === 1 ? '' : 's'} rewired` + (r0.renames.size ? `, ${r0.renames.size} renamed.` : '.') + renameNote(r));
+    savedPop((to.fresh ? `New Schema "${to.name}" made and loaded. ` : '') + `${r0.changed.length} Device${r0.changed.length === 1 ? '' : 's'} rewired` + (r0.renames.size ? `, ${r0.renames.size} renamed.` : '.') + renameNote(r));
   });
   const addIf = h('button', { type: 'button', title: 'Add a board. It is then in every Interface list here.', onclick: guard(async () => { if (await addInterfaceDialog({})) { await load(); draw(); } }) }, '➕ Add Interface…');
   const jobsBtn = h('button', { type: 'button', 'data-help': WIRING_TIPS.jobs, onclick: guard(async () => {

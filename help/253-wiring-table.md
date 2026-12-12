@@ -63,6 +63,21 @@ stop Save.
 At the top right, always in the same order: **💾 Save** saves and stays open, **Undo** goes back to the last Save, **Close** and
 **✕** close it (they ask first when something is not saved).
 
+## Save asks for the Schema's name
+
+When you press **💾 Save**, one pop-up asks for the **Name of the Schema** the wiring is saved in. It starts on **💾 Save**, so Enter
+saves.
+
+- **A Schema that came from a sample** (the 3 Vessel 1 Pump sample, for example) is never saved over. The name starts as the next free
+  one, for example "3 Vessel 1 Pump #2"; type the name of your brewery. A new Schema with your wiring is made and loaded, and the
+  sample's Schema stays just as it was. The new one is your own Schema from then on.
+- **Your own Schema** starts on its own name: Save writes the wiring into it. Type another name to make a new Schema with this wiring
+  instead; the one you had stays just as it is.
+- A name another Schema already has can't be used. A new Schema is loaded at once, so every output is switched off first.
+- **Close** or **✕** saves nothing: your changes stay in the table.
+
+A sample itself is never changed: loading a sample always makes a Schema of its own (see [Sample Schemas](83-sample-schemas)).
+
 ## Brew Process jobs from your vessels
 
 Each vessel knows what it is: an HLT, a Mash Tun or a Brew Kettle. Once your Devices are wired, press **🍺 Brew Process jobs from
