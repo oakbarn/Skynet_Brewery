@@ -62,6 +62,7 @@ import { copyTabProfile } from './tabprofile.js';      // a Tab Profile is copie
 import { tabPieces, copyTab, nextFree, processesUsing, processCopyName } from './copytab.js';
 import { skyConfirm } from './skyconfirm.js';      // the one shared Skynet confirm box (Rule 2.64)
 import { ifaceUse, useNames, inUse, moveIface, pinsShown, removeTip, devicesOffBoard } from './ifaceremove.js';      // Removing an Interface safely (Panel Updates entry 29, Rule 2.63)      // Copy a whole Tab on New tab (Rule 4.8)
+import { portsFromFile, itemPortWords, itemFits, importPortsClean, putIfaces, typedIfaces, sharedPorts, hysName, VESSEL_ROLES, vesselPartItems, rolePicks, roleGuesses, pickedItem, startFromItem } from './importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
 import { wiringRows, wiringKind, portChoices, owChoiceText, owChoiceOf, wiredAs, rowProblem, applyWiring, portLocked, saveAsStart, saveAsCheck } from './wiring.js';      // the Wiring Table (Rule 6.43, Save as a Schema Rule 6.45)
 import { roleMatch, brewJobDevice } from './rolematch.js';      // Brew Process jobs from what each vessel is (Rule 6.44)
 import { pipeCrossings, crossBox, CROSS_EDGE } from './pipecross.js';      // a pipe crossing with no joint never looks joined (Rule 5.44)
@@ -8696,6 +8697,93 @@ let ivProbeSwap = null, ivProbeNext = null;
 // the Heating Element's Temperature Probe in the Setup Interview (OakBarn Brewery, 2026-12-04, his pictures): { words, saved(), open(value) }.
 // A double-click on the box, or its red ⚙ button, opens the probe's own Set dialog, the same as ⚙ Set on the Devices list
 let ivProbeLink = null;
+// ---- Interfaces and Ports from the Importer's file (Rule 6.46; OakBarn Brewery, 2026-12-12: "Maybe at the interface dialog is where the choice
+// to import so they are imported and no user interface is created there"; "access those interfaces and ports at the end of the interview where
+// a user assigned the interfaces and ports"). Only the Interfaces and the items on their Ports come over: each item's name, Display Name and type.
+// the file: one from the Import folder (newest first) or a .json file on this computer; resolves { file, ifaces, items } or null (closed)
+async function ivPortsFile() {
+  const dir = await api('GET', '/ui/schemas/importfolder'), PC = '__pc';
+  const w = { pick: dir.files[0]?.name ?? PC };
+  const fields = [['pick', 'The Importer\'s file', 'sel', [...dir.files.map(f => [f.name, `${f.name}   (${f.modified})`]), [PC, 'A .json file on this computer…']]],
+    ['_n', dir.exists ? `Files in the Import folder (${dir.folder}), newest first. The Importer saves its file there.` : `The Import folder (${dir.folder}) is not there yet. The Importer makes it when it saves its file.`, 'note'],
+    ['_p', 'Only the Interfaces and the items on their Ports are read: each one\'s name, Display Name and type. Nothing else in the file is used.', 'note']];
+  if (await dialog('Interfaces from the Importer\'s file', fields, w) !== 'ok') return null;
+  readFields(w);
+  if (w.pick !== PC) return { file: w.pick, ...await api('GET', '/ui/schemas/importports?file=' + encodeURIComponent(w.pick)) };
+  const inp = h('input', { type: 'file', accept: '.json,application/json' });
+  const f = await new Promise(res => { inp.onchange = () => res(inp.files[0]); inp.click(); });
+  if (!f) return null;
+  let obj; try { obj = JSON.parse(await f.text()); } catch { throw new Error('That file is not a Skynet Schema file (it is not JSON).'); }
+  return { file: f.name, ...portsFromFile(obj) };
+}
+const ivBoardWords = d => `${BOARDS.find(([b]) => b === d.board)?.[1] || d.board}, ${connChoices(d.board).find(([c]) => c === d.connection)?.[1] || d.connection}${d.port ? `, USB Port ${d.port}` : d.host ? `, ${d.host}` : ''}`;
+// The Interface step (How many Interfaces): the file's Interfaces, each with a Use Tick Box (ticked to start). Save makes the ticked ones the
+// Interview's Interfaces (none are typed in by hand: they replace any there) and keeps the file's items for the Ports page.
+// Resolves { ifaces, keep } or null (closed)
+async function ivImportIfaces(a) {
+  const got = await ivPortsFile(); if (!got) return null;
+  const mine = typedIfaces(a); let how = mine.length ? 'keep' : 'replace';
+  if (!got.ifaces.length) throw new Error(`${got.file} has no Interfaces.`);
+  const use = new Map(got.ifaces.map(d => [d.name, true]));
+  return new Promise(resolve => {
+    const dlg = h('dialog', { class: 'wiringDlg ivImportDlg', 'data-nomenu': '' }); document.body.append(dlg);
+    let out = null; dlg.addEventListener('close', () => { dlg.remove(); resolve(out); });
+    const body = h('tbody'), count = h('p', { class: 'muted' });
+    const draw = () => { body.replaceChildren(...got.ifaces.map(d => { const n = got.items.filter(it => it.iface === d.name).length;
+      return h('tr', {}, h('td', {}, h('input', { type: 'checkbox', class: 'tick', title: 'Ticked: this Interface is used', ...(use.get(d.name) ? { checked: true } : {}), onchange: e => { use.set(d.name, e.target.checked); draw(); } })),
+        h('td', {}, d.id), h('td', {}, d.name), h('td', {}, ivBoardWords(d)), h('td', {}, `${n} item${n === 1 ? '' : 's'} on its Ports`)); }));
+      const k = [...use.values()].filter(Boolean).length; save.disabled = !k;
+      count.textContent = `${k} of ${got.ifaces.length} ticked. You can still change each one on the Interface pages. The Setup Interview takes up to ${INTERFACES_MAX} Interfaces.`; };
+    const save = h('button', { type: 'button', class: 'primary', title: 'Use the ticked Interfaces' }, '💾 Save');
+    const close = h('button', { type: 'button', title: 'Close without changing your Interfaces' }, 'Close');
+    const x = h('button', { type: 'button', class: 'boxX', title: 'Close without changing your Interfaces', 'aria-label': 'Close' }, '✕');
+    close.onclick = x.onclick = () => dlg.close();
+    save.onclick = () => { out = { how, ifaces: got.ifaces.filter(d => use.get(d.name)), keep: { file: got.file, items: got.items, picks: {} } }; dlg.close(); };
+    // the brewer's choice when Interfaces were already typed (OakBarn Brewery, 2026-12-12: "User Choice")
+    const howBox = !mine.length ? '' : h('p', {}, h('b', {}, `You already have ${mine.length} Interface${mine.length === 1 ? '' : 's'}: `), h('select', { class: 'ivIfaceHow', 'data-help': 'Keep mine: your Interfaces stay and these are added (one with the same ID or Name is updated). Replace mine: only the ticked Interfaces are used.', onchange: e => { how = e.target.value; } },
+      h('option', { value: 'keep', selected: true }, 'Keep mine and add these'), h('option', { value: 'replace' }, 'Replace mine with these')));
+    dlg.append(h('div', { class: 'bar dlgBar' }, h('h3', {}, '📥 Interfaces from the Importer\'s file'), h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' }, save, close, x)),
+      h('p', {}, h('b', {}, got.file)), howBox, count,
+      h('table', { class: 'grid wiringTable' }, h('thead', {}, h('tr', {}, h('th', {}, 'Use'), h('th', {}, 'ID'), h('th', {}, 'Name'), h('th', {}, 'Board'), h('th', {}, 'Items'))), body));
+    draw(); dlg.showModal();
+  });
+}
+// a pop-up with a table and its buttons (the same look as the Wiring Table): resolves what save() gives, or null (Close, ✕)
+function ivTablePop(title, intro, head, rows, save, saveWord = '💾 Save') {
+  return new Promise(resolve => {
+    const dlg = h('dialog', { class: 'wiringDlg ivImportDlg', 'data-nomenu': '' }); document.body.append(dlg);
+    let out = null; dlg.addEventListener('close', () => { dlg.remove(); resolve(out); });
+    const ok = h('button', { type: 'button', class: 'primary' }, saveWord), close = h('button', { type: 'button' }, 'Close'), x = h('button', { type: 'button', class: 'boxX', 'aria-label': 'Close' }, '✕');
+    close.onclick = x.onclick = () => dlg.close(); ok.onclick = () => { out = save(); dlg.close(); };
+    dlg.append(h('div', { class: 'bar dlgBar' }, h('h3', {}, title), h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' }, ok, close, x)), ...intro,
+      h('table', { class: 'grid wiringTable' }, h('thead', {}, h('tr', {}, ...head.map(t => h('th', {}, t)))), h('tbody', {}, ...rows)));
+    dlg.showModal(); requestAnimationFrame(() => ok.focus());
+  });
+}
+const ivIfaceIdOf = (it, ifaces) => ifaces.find(i => i.name === it.iface)?.id || it.iface;
+// Shared Ports (Rule 6.1; OakBarn Brewery, 2026-12-12: "we have the one interface one port rule so those shared ports from Brucontrol become
+// one. And maybe that might be an earlier dialog for the user who is importing"): only when the file has a Port with more than one item.
+// Read only: what each one becomes. Resolves true (OK) or null.
+function ivSharedPorts(ip, ifaces) {
+  const sh = sharedPorts(ip.items); if (!sh.length) return Promise.resolve(true);
+  return ivTablePop('🔗 Shared Ports', [h('p', {}, 'In Skynet one Port is one Device. These Ports had more than one item, so each one becomes one Device. A heater and its Hysteresis (or PID, Duty Cycle ...) become one Heating Element that can use each method.')],
+    ['Interface', 'Port', 'Items on it', 'Becomes'], sh.map(({ item: it, names }) => h('tr', {}, h('td', {}, ivIfaceIdOf(it, ifaces)), h('td', {}, itemPortWords(it)), h('td', {}, names.join(' + ')),
+      h('td', {}, it.also.some(x => x.method) || ['hysteresis', 'pid', 'dutyCycle', 'deadband'].includes(it.type) ? 'One Heating Element' : `One Device (${it.name})`))), () => true, 'OK');
+}
+// Vessel parts (OakBarn Brewery, 2026-12-12, his markup): every Port that can be part of a vessel (Temperature, Heaters, outputs), by its
+// imported name, with its Hysteresis and Interface, and one Tick per row: BK, HLT, BK&HLT, Mash Tun, Other, None. The ticks pre-pick the
+// Existing Port of each vessel's Devices on Match each Device to a Port. Resolves { item key: role } or null.
+function ivVesselParts(ip, ifaces) {
+  const guess = roleGuesses(ip.items, ip.roles || {}), roles = { ...(ip.roles || {}), ...guess }, parts = vesselPartItems(ip.items);
+  const row = it => { const ticks = VESSEL_ROLES.map(([r, w]) => h('td', { class: 'ivRoleTick' }, h('input', { type: 'checkbox', class: 'tick', 'data-role': r, title: w, ...(roles[it.key] === r ? { checked: true } : {}),
+    onchange: e => { const tr = e.target.closest('tr'); for (const b of tr.querySelectorAll('input[data-role]')) if (b !== e.target) b.checked = false; if (e.target.checked) roles[it.key] = r; else delete roles[it.key]; } })));      // one Tick per row
+    return h('tr', guess[it.key] ? { class: 'ivGuess', title: 'Skynet\'s guess from its name or the probe its heater runs on: check it' } : {}, h('td', {}, it.display && it.display !== it.name ? h('span', { title: `Display Name: ${it.display}` }, it.name) : it.name), h('td', {}, hysName(it)), h('td', {}, `${ivIfaceIdOf(it, ifaces)} ${itemPortWords(it)}`), ...ticks); };
+  return ivTablePop('🏷 Vessel parts', [h('p', {}, 'Tick the vessel each Port belongs to. Skynet then picks it for that vessel\'s Device on Match each Device to a Port. One Tick per row; None or Other: you pick it there yourself.'), ...(Object.keys(guess).length ? [h('p', { class: 'ivGuessNote' }, `Skynet ticked ${Object.keys(guess).length} rows (shaded) from their names and the probe each heater runs on. Check each one.`)] : [])],
+    ['Element/Device', 'Hys', 'Interface', ...VESSEL_ROLES.map(([, w]) => w)], parts.map(row), () => roles);
+}
+// an item of the file in a list: PUMP 1 (Display Name: Wort Pump), Pump Output, BR Port 25
+const ivItemWords = (it, ifaces) => { const d = ifaces.find(i => i.name === it.iface);
+  return `${it.name}${it.also?.length ? ` + ${it.also.map(x => x.name).join(' + ')}` : ''}${it.display ? ` (Display Name: ${it.display})` : ''}, ${shownType({ type: it.type, sensor: it.sensor })}, ${d?.id || it.iface} ${itemPortWords(it)}`; };
 async function ivDeviceDialog(x, was, ifaces, others, a, link = null) {
   ivProbeSwap = ivProbeNext = null;
   for (let w = was; ;) { const r = await ivDeviceDialogOnce(x, w, ifaces, others, a, link); ivProbeSwap = null; if (!ivProbeNext) return r; ivProbeSwap = ivProbeNext; ivProbeNext = null; w = null; }
@@ -8746,6 +8834,10 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
       if (own && word) e._ivBox = { label: `${own} ${word}` };      // the Label box starts on it
       if (own && x.k === 'burner') e.burnerVoice = `${own} Burner`; }
   }
+  // an item picked for it from the Importer's file (Rule 6.46): it opens on that item's Interface and Port; a new one's Label starts on the
+  // item's Display Name (else its name), a SAVED one keeps its Label
+  { const it = pickedItem(importPortsClean(S.config.brewDefaults?.importPorts), x.id);
+    if (it && ifaces.some(i => i.name === it.iface)) { if (!was) startFromItem(e, it); else { const lb = e._ivBox; startFromItem(e, it); if (lb) e._ivBox = lb; else delete e._ivBox; } } }      // SAVED: only its Interface and Port
   if (EXT_KINDS.includes(x.k)) e._extOk = x.k;
   // a probe: the Vessel Type of the vessel it is on, from the interview (a probe in a Brew Kettle is the Boil Probe)
   if (x.kind === 'probe' && !was) { try { e.probeVessel = x.t[0] === 'f' ? 'Fermenter' : interviewPot(a, x.t).vtype || ''; } catch { } }      // a Peltier or a Fermentation Chamber: the External Control tick box
@@ -19841,9 +19933,31 @@ async function setupInterview({ first = false } = {}) {
               toast(`Saved: ${e.name}`); }
           };
           const saved = list.filter(x => v[x.id]).length;
+          // the Ports from the Importer's file (Rule 6.46; OakBarn Brewery, 2026-12-12: "the end choice assignment has to change as we want to
+          // assign an existing interface port to the devices created in the interview"): each row picks the item already wired on that Port
+          // (the ones that fit first, then every other one); picking one opens ⚙ Set on that item's Interface and Port. The file is the one
+          // picked on the Interface step, else 📥 picks one here.
+          const ip = importPortsClean(S.config.brewDefaults?.importPorts), here = new Set(ifacesOf(a).map(i => i.name));
+          const keepIp = async o => { const bd = { ...(S.config.brewDefaults || {}), importPorts: o }; await api('PUT', '/ui/settings', { brewDefaults: bd }); S.config.brewDefaults = bd; ctx.defaults = bd; };
+          const importBtn = h('button', { type: 'button', class: 'ivImportPorts', title: 'Use the file the Importer saved: each Device can then pick the Interface Port it already has',
+            onclick: guard(async () => { const got = await ivPortsFile(); if (!got) return; await keepIp({ file: got.file, items: got.items, picks: {} }); toast(`${got.items.length} items from ${got.file}`); draw(); }) },
+            ip ? `📥 Another Importer's file… (now ${ip.file})` : '📥 Ports from the Importer\'s file…');
+          const taken = new Map(Object.entries(ip?.picks || {}).map(([id, k]) => [k, id]));
+          const fromFile = x => { if (!ip) return '';
+            const opt = it => { const by = taken.get(it.key), other = by && by !== x.id ? list.find(y => y.id === by) : null;
+              const off = !here.has(it.iface) ? ' (its Interface is not used)' : other ? ` (taken: ${other.owner} ${other.words})` : '';
+              return h('option', { value: it.key, ...(off ? { disabled: true } : {}), ...(ip.picks[x.id] === it.key ? { selected: true } : {}) }, ivItemWords(it, ifacesOf(a)) + off); };
+            const fit = ip.items.filter(it => itemFits(x.kind, it)), rest = ip.items.filter(it => !itemFits(x.kind, it));
+            return h('select', { class: 'ivFromFile', 'data-help': 'The Interface Port this Device already has, from the Importer\'s file. Picking one opens ⚙ Set on it.',
+              onchange: guard(async ev => { const k = ev.target.value, picks = { ...ip.picks }; if (k) picks[x.id] = k; else delete picks[x.id];
+                await keepIp({ ...ip, picks }); if (k) await set(x); else draw(); }) },
+              h('option', { value: '' }, '(Existing Port: none)'), ...fit.map(opt), ...(rest.length ? [h('optgroup', { label: 'Other items' }, ...rest.map(opt))] : [])); };
+          const partsBtn = !ip ? '' : h('button', { type: 'button', class: 'ivVesselParts', title: 'Tick the vessel each Port of the file belongs to: Skynet then picks it for that vessel\'s Device',
+            onclick: guard(async () => { const roles = await ivVesselParts(ip, ifacesOf(a)); if (!roles) return; const o = { ...ip, roles }; o.picks = rolePicks(a, list.filter(x => !v[x.id]), o, here); await keepIp(o); draw(); }) }, '🏷 Vessel parts…');
+          body.append(h('p', {}, importBtn, ' ', partsBtn));
           body.append(h('p', { class: 'setupDevCount' }, `${saved} of ${list.length} saved`),
             h('table', { class: 'setupDevList' }, h('tbody', {}, ...list.map(x => h('tr', { class: v[x.id] ? 'setupDevSaved' : devFirst === x.id ? 'setupDevFirst' : '', 'data-dev': x.id },
-              h('td', {}, x.owner), h('td', { class: 'setupDevLabel' }, ownerLabel(a, x.t)), h('td', {}, x.words), h('td', {}, v[x.id] ? '✔ SAVED: ' + devPortWords(v[x.id]) : 'Not set yet'),
+              h('td', {}, x.owner), h('td', { class: 'setupDevLabel' }, ownerLabel(a, x.t)), h('td', {}, x.words), h('td', {}, v[x.id] ? '✔ SAVED: ' + devPortWords(v[x.id]) : 'Not set yet'), ...(ip ? [h('td', {}, fromFile(x))] : []),
               h('td', {}, (p => p && !v[p.id]
                 // its probe first (Rule 2.75, 2026-12-07): ⛔ until the probe it runs on is saved
                 ? h('button', { type: 'button', class: 'setupDevWait', disabled: true, title: `Set the ${p.words} first: this ${x.words} runs on its temperature.` }, '⛔ Set')
@@ -19944,6 +20058,19 @@ async function setupInterview({ first = false } = {}) {
                 res.textContent = btLine(S.boil); }) }, 'Test') : ''),
               pq.why ? h('p', { class: 'muted' }, pq.why) : '', res);
           }
+          // the Interface step (Rule 6.46; OakBarn Brewery, 2026-12-12: "at the interface dialog is where the choice to import so they are
+          // imported and no user interface is created there"): the Interfaces from the Importer's file instead of typing them
+          if (q.id === 'interfaceCount') body.append(h('p', {}, h('button', { type: 'button', class: 'ivImportIfaces', title: 'Use the Interfaces in the file the Importer saved, so none are typed in here',
+            onclick: guard(async () => {
+              const r = await ivImportIfaces(a); if (!r) return;
+              const put = putIfaces(a, r.ifaces, r.how, INTERFACES_MAX);
+              for (const n of IFACE_NUMS) answered.add(`iface${n}`); answered.add('interfaceCount');
+              if (put.full.length) toast(`No room for ${put.full.join(', ')}: the Setup Interview takes up to ${INTERFACES_MAX} Interfaces.`, true, 8000);
+              // then the Shared Ports (only when there are any) and the Vessel parts; Close on either keeps what is done so far
+              const ifs = ifacesOf(a), keep = r.keep;
+              if (await ivSharedPorts(keep, ifs)) { const roles = await ivVesselParts(keep, ifs); if (roles) { keep.roles = roles; keep.picks = rolePicks(a, devicesLeft(a), keep, new Set(ifs.map(i => i.name))); } }
+              const bd = { ...(S.config.brewDefaults || {}), importPorts: keep }; S.config.brewDefaults = bd; ctx.defaults = bd;
+              await persist(); toast(`From ${r.keep.file}: ${put.added.length} added${put.updated.length ? `, ${put.updated.length} updated` : ''}`); draw(); }) }, '📥 Interfaces from the Importer\'s file…')));
           queueMicrotask(() => inp.focus());
         }
       }
