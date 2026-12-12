@@ -4467,6 +4467,8 @@ bottom (layered, as BruControl's): **Linear Offset**, **Linear Multiplier**, **L
   remove, and a switch to turn one off without losing it. A probe's Properties show them as one line (More calibrations) with the ⬢.
 - **Where they start:** a probe and a flow meter (its rate) start from their own reading (after the probe type's formula and its
   offsets); an Analog In with calibrations starts from its raw 0-1023 reading (instead of its Signal settings), as in BruControl.
+- **A 10K thermistor from the Importer** (2026-12-12, Rule 6.46 point 8): Steinhart-Hart then Kelvin to °F (or °C) on an Analog In is not
+  kept as two calibrations: it becomes an NTC Temperature Probe with those Steinhart-Hart A, B, C; any later calibration stays a layer.
 - **Smoothing** (OakBarn Brewery, 2026-11-09: "Smoothing might be added to more things than a Counter"; "my 10K NTC would be better
   with smoothing as they sometimes jump"; BruControl's Avg Weight): **Smoothing %** (`avgWeight`) is how much each new reading counts;
   the shown value moves that many % of the way to it, 100 = none. On every Temperature Probe, Analog In, Flow meter (the rate; the
@@ -5014,6 +5016,18 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
    **SPI RTD probe** (a MAX31865 board) as a real Temperature Probe on its chip select pin: PT100 when its RTD reference is 430, PT1000 when
    4300; the reference is its type, not a calibration (OakBarn Brewery, 2026-12-12: "I think those are RTD Types in BruControl"). Flow
    meters (counter pins) stay Placeholders. Pure code: public/importports.js; lib/bruimport.js. Help 248.
+8. **More the Importer brings as Skynet Devices** (OakBarn Brewery, 2026-12-12, from his own file):
+   - **10K thermistors:** an Analog In whose calibrations start with **Steinhart-Hart** then **Kelvin to °F** (or °C) is an **NTC
+     Temperature Probe** with that probe's own **Steinhart-Hart A, B, C** and pad resistor (the Series resistor), so it reads as before; any
+     calibration after those two stays a layer after the probe's formula. Both programs: a Panel NTC probe has **Steinhart-Hart A, B and C**
+     boxes; blank A = the Beta value is used.
+   - **Valves with an Open and a Close circuit** ("My Valves require 2 ports. There are different types of valves. Mine have separate on
+     off circuits. Some do reverse polarity"): two Digital Outs on the same Interface whose names are the same words with **On** and **Off**
+     are ONE **Motorized Valve**: the On one's Port opens it, the Off one's Port is its **Dual Throw second Port** (Rule 6.22). With no
+     Display Name its Label is the shared words (Back Drain). Found by the names, so the report lists every pair to check. A name with
+     **Pump Valve** is a valve, not a pump.
+   - **A PWM output on a heater's Port:** a PWM output on a Port that has a Hysteresis, PID, Duty Cycle or Deadband joins that one Heating
+     Element as its **PWM** method (Rule 6.19). A PWM output alone, or a pump's PWM speed, stays as it is.
 
 ## 7. Pictures
 
@@ -9688,6 +9702,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-12: Rule 2.75 changed (OakBarn Brewery: "It is not asking me the name of the Schema at the end of the interview"): 🔨 Save and Build all asks the new Schema's name in one pop-up (the box on top of the page is gone); a taken name is refused in red before anything is saved. Help 248 (and French).
 - 2026-12-12: Added Rule 6.45 Wiring Table Save asks for the Schema's name (OakBarn Brewery: "when you change the Wiring Tab changes and save, pop up name of new schema and always save from a sample to new schema"): one pop-up, a Schema from a sample always saves to a new Schema, your own Schema starts on its own name. Help 253.
 - 2026-12-12: Added Rule 6.46 Interfaces and Ports from the Importer's file (OakBarn Brewery: "I want to bring over the interfaces and Ports assignments"): 📥 on How many Interfaces, Existing Port drop down on Match each Device to a Port. Help 248.
+- 2026-12-12: Rule 6.46 point 8 (OakBarn Brewery's own file): 10K thermistors (Steinhart-Hart) = NTC probes with their own A, B, C (Panel NTC probes get Steinhart-Hart A, B, C boxes); On/Off valve pairs = one Motorized Valve with Dual Throw ("My Valves require 2 ports"); a PWM output on a heater's Port joins the Heating Element (Rule 6.19); a Pump Valve is a valve.
 - 2026-12-11: Rule 9.25 changed (OakBarn Brewery: "add to music pak"): OakBarn Brewery Songs 1 gets Don't Cry Over Spilled Malt (by Winter Misery, OakBarn Brewery's own Treblo song); 13 songs.
 - 2026-12-05: Rule 6.18 Reserved Voice Commands (OakBarn Brewery: "Need to come up with a list of reserved Voice Command Built in and put that list in Help"; "Refuse exact reserved names"): Done, Acknowledge, Override, Manual Valve Set, Stop all processes, Running processes and Alarm Off can't be an API_Name; a Label that is one is called by its Name. Help 251 (and French), Help 15 and 144 link to it.
 - 2026-12-04: Rule 6.19 (OakBarn Brewery, Heating Element Properties markup: "For Element Methods that have the associated Temperature Probe add those fields here as well. Add the additional field for the different methods as appropriate"; Voice Command moved up under Label Visible): the Heating Element box (Add and a saved one opened again) has the Temperature Probe first among the method's settings for Hysteresis, PID, Deadband and Precise, picked from the probes there are; a saved one shows its settings and probe again. Making a new probe from here and the two-way sync with the probe's own line are not built yet. Help 137 (and French).
