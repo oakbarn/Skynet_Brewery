@@ -917,6 +917,13 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.deepEqual(S.buildAllClean(undefined, ctx(), a), { how: 'new', name: 'My Brewery', order: ['v1', 'v2', 'v3'], mOrder: [] }, 'a new Schema is the default, Vessel 1 on the left');
   assert.deepEqual(S.buildAllClean({ how: 'add', order: ['v3', 'v9', 'v1'] }, ctx(), a).order, ['v3', 'v1', 'v2'], 'the order kept, gone vessels dropped, new ones added on the right');
   assert.equal(S.buildAllClean({ how: 'x' }, ctx({ defaults: { breweryName: 'Oak' } }), a).name, 'Oak');
+  // the new Schema's name, asked in a pop-up on 🔨 Save and Build all (2026-12-12)
+  assert.equal(S.buildNameStart('Oak', ['Three Vessel']), 'Oak', 'a free name is kept');
+  assert.equal(S.buildNameStart('Oak', ['oak', 'Oak #2']), 'Oak #3', 'a taken name gets the first free #n');
+  assert.equal(S.buildNameStart('  ', []), 'My Brewery');
+  assert.ok(S.buildNameCheck(' ', []).error, 'a blank name is refused');
+  assert.ok(S.buildNameCheck('OAK', ['Oak']).error, 'a name another Schema has is refused');
+  assert.deepEqual(S.buildNameCheck(' Oak 2 ', ['Oak']), { name: 'Oak 2' });
   assert.equal(S.targetLabel(a, 'v2'), 'HLT');
   assert.equal(S.targetLabel({ vesselUse: 'bk' }, 'vessel'), 'Boil Kettle'); assert.equal(S.targetLabel({}, 'v3'), 'Vessel 3', 'no Label, no Type: Vessel n');
   assert.equal(S.pumpOrderLabel({ p1Box: { label: 'Wort' } }, 'p1'), 'Wort'); assert.equal(S.pumpOrderLabel({ p2Model: 'Pump_Chugger_SS_Center_Inlet', p2Box: { cover: 'Red' } }, 'p2'), 'Red Pump'); assert.equal(S.pumpOrderLabel({}, 'p3'), 'Pump 3');
@@ -1111,7 +1118,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), /q\.onPick\?\.\[on\]/);
   console.log('setup interview: Brain first ok'); }
 
-// Save and Build your Brewery: always a new Schema, its name on top (OakBarn Brewery, 2026-11-30, his picture)
+// Save and Build your Brewery: always a new Schema, its name asked in a pop-up (OakBarn Brewery, 2026-11-30, 2026-12-12)
 { const S = await import('../public/setupinterview.js');
   const q = S.SETUP_QUESTIONS.find(x => x.id === 'buildAll');
   assert.ok(q.noAsk, 'no "Where should your brewery be built?"');
@@ -1119,7 +1126,9 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.equal(S.buildAllClean({ how: 'add' }, { defaults: {} }, {}).how, 'new');
   const app = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.doesNotMatch(app, /howTicks/);
-  assert.match(app, /hd = body\.querySelector\('\.setupHead2'\); if \(hd\) hd\.after\(nameP\)/);
+  // the name asked in a pop-up on 🔨 Save and Build all, not a box on the page (OakBarn Brewery, 2026-12-12)
+  assert.doesNotMatch(app, /setupBuildName/);
+  assert.match(app, /const nm = await ivSchemaName\(v\.name\); if \(!nm\) return; v\.name = nm;/);
 }
 // the vessel box: 5A. Tangential Valve; 14a. IP Label only once an Additional IP is picked (OakBarn Brewery, 2026-11-30, his picture)
 { const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
