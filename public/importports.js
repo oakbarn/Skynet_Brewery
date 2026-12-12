@@ -46,7 +46,7 @@ export function portsFromFile(obj) {
     const controls = Array.isArray(e.heatControls) ? e.heatControls.filter(c => str(c?.bruName || c?.name) && str(c.bruName || c.name) !== name).map(c => ({ name: str(c.bruName || c.name), method: str(c.method) })) : [];
     const had = items.find(it => it.key === key);
     if (had) { had.also.push({ name, type: e.type, ...(display ? { display } : {}) }, ...controls); continue; }
-    items.push({ key, name, display, type: e.type, ...(e.sensor ? { sensor: e.sensor } : {}), ...(e.subtype ? { subtype: e.subtype } : {}), ...(e.input ? { input: e.input } : {}), ...(Number.isFinite(+e.target) && +e.target > 0 && HEAT_TYPES.includes(e.type) ? { target: +e.target } : {}), el: e.name, ...(e.heatMethod ? { method: str(e.heatMethod) } : {}), iface: e.device,
+    items.push({ key, name, display, type: e.type, ...(e.sensor ? { sensor: e.sensor } : {}), ...(e.subtype ? { subtype: e.subtype } : {}), ...(e.gasBurner ? { gas: true } : {}), ...(e.input ? { input: e.input } : {}), ...(Number.isFinite(+e.target) && +e.target > 0 && HEAT_TYPES.includes(e.type) ? { target: +e.target } : {}), el: e.name, ...(e.heatMethod ? { method: str(e.heatMethod) } : {}), iface: e.device,
       ...(one ? { probeIndex: +e.probeIndex, owCircuit: owCircuitOf(e) } : { port: str(e.channel) }), also: controls });
   }
   // a heater's probe (its .input, the Skynet Name of the probe it runs on): the key of that probe's item
@@ -114,6 +114,39 @@ export function roleGuesses(items, roles = {}) {
     if (has(it.key) && !has(p.key)) out[p.key] = has(it.key); else if (has(p.key) && !has(it.key)) out[it.key] = has(p.key); }
   return out;
 }
+// a heater: a heating control, or an output the Importer made a Heating Element (a heater's controls on one Port, Rule 6.19)
+export const isHeater = it => HEAT_LOOPS.includes(it?.type) || it?.subtype === 'element' || !!it?.method
+  || (['digitalOut', 'pwmOut'].includes(it?.type) && !['valve', 'pump'].includes(it?.subtype) && /burner|element|heater|\bheat\b|\bhtr\b/i.test(`${it?.name} ${it?.display}`.replace(/[_~.-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2')));
+// a gas burner by what the Importer says, else by its name
+const isGas = it => !!it?.gas || /\b(gas|burner|propane|lp)\b/i.test(`${it?.name} ${it?.display}`.replace(/[_~.-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2'));
+// Model vessels from the import (OakBarn Brewery, 2026-12-12: "Can we build a model vessels off what we have"; earlier "have Skynet set the
+// number of vessels and Build them as a proposal in the beginning of the interview"): one vessel for each use ticked on Vessel parts (HLT,
+// Mash Tun, BK, BK and HLT, in brewing order), heated the way its heater says (a gas burner, else an Internal Electric Element; no heater:
+// left for the brewer), Skynet Control when it has a heater, and a Label from its probe's Display Name (HLT °F -> HLT) else the use. A
+// proposal only: the brewer sees each page and changes any of it (Rule 10.14). [{ use, heat, sky, label, heater, probe }]
+export const PROPOSAL_ORDER = ['hlt', 'mlt', 'bk', 'bkhlt'];
+const USE_WORDS = { hlt: 'HLT', mlt: 'Mash Tun', bk: 'Boil Kettle', bkhlt: 'BK and HLT' };
+export function vesselProposal(items, roles = {}) {
+  const parts = vesselPartItems(items), out = [];
+  for (const use of PROPOSAL_ORDER) {
+    const mine = parts.filter(it => roles[it.key] === use); if (!mine.length) continue;
+    const heaters = mine.filter(isHeater), heater = heaters[0] ?? null;
+    const probe = (heater?.probe && mine.find(it => it.key === heater.probe)) || mine.find(it => it.type === 'temperature') || null;
+    const words = str(probe?.display || '').replace(/°\s*[FC]\b/gi, '').replace(/\b(temp(erature)?|probe)\b/gi, '').replace(/\s+/g, ' ').trim();
+    out.push({ use, heat: heater ? (isGas(heater) ? 'gasburner' : 'element') : '', sky: !!heater, label: (words || USE_WORDS[use]).slice(0, 40),
+      heater: heater?.key ?? null, probe: probe?.key ?? null, heaters: heaters.length });
+  }
+  return out;
+}
+// The proposal as Setup Interview answers: { vesselCount, then per vessel its Heat, Skynet, Use and Label } (one vessel: vesselHeat ...; it
+// has no Use question)
+export function proposalAnswers(list) {
+  const n = list.length; if (!n) return {};
+  if (n === 1) { const v = list[0]; return { vesselCount: '1', ...(v.heat ? { vesselHeat: v.heat, vesselSkynet: v.sky } : {}), vesselLabel: v.label }; }
+  const o = { vesselCount: String(n) };
+  list.forEach((v, i) => { const p = `v${i + 1}`; Object.assign(o, { [p + 'Use']: v.use, [p + 'Label']: v.label }, v.heat ? { [p + 'Heat']: v.heat, [p + 'Skynet']: v.sky } : {}); });
+  return o;
+}
 // a vessel's use on the Interview (vesselUse, v1Use ...); the one vessel matches any role
 const useOf = (a, t) => t === 'vessel' ? 'one' : a?.[`${t}Use`];
 // The picks Skynet makes from the Vessel parts ticks: a Device of a vessel (not a pump or fermentor) with no pick yet takes the one item
@@ -125,7 +158,7 @@ export function rolePicks(a, list, ip, used = null) {
     const u = useOf(a, x.t);
     const fit = (ip?.items || []).filter(it => !taken.has(it.key) && (!used || used.has(it.iface)) && roles[it.key] && !['none', 'other'].includes(roles[it.key])
       && (u === 'one' || roles[it.key] === u) && itemFits(x.kind, it));
-    const best = x.kind === 'element' ? (fit.filter(it => HEAT_LOOPS.includes(it.type)).length ? fit.filter(it => HEAT_LOOPS.includes(it.type)) : fit) : fit;
+    const best = x.kind === 'element' ? (fit.filter(isHeater).length ? fit.filter(isHeater) : fit.filter(it => it.subtype !== 'valve')) : fit;
     if (best.length === 1) { picks[x.id] = best[0].key; taken.add(best[0].key); }
   }
   return picks;
