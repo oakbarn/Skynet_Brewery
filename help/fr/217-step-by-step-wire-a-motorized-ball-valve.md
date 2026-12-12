@@ -41,9 +41,45 @@ Ajoutez-le comme dans [Pas à pas : ajouter un Device](207-step-by-step-add-a-de
 
 Mettez le Device On : après quelques secondes la vanne tourne pour s'ouvrir. Off : elle tourne pour se fermer. Si elle fait l'inverse, votre vanne est du type « courant pour fermer » : passez sur son autre fil comme le montre son étiquette.
 
+## Autres sortes de vannes motorisées {#other-kinds-of-motorized-valves}
+
+Deux fils seuls ne disent pas comment une vanne fonctionne. Avant de la câbler, lisez son étiquette ou son schéma pour ses **volts**, **AC ou DC**, et si elle est **normalement ouverte** ou **normalement fermée**. Coupez le courant avant de toucher au câblage.
+
+| Votre vanne | Comment elle fonctionne | Ports dans Skynet |
+|---|---|---|
+| **3 fils : alimentation +, un fil de commande, GND** (ce guide) | Le courant sur le fil de commande l'ouvre | Un |
+| **3 fils : un fil commun, un fil Open et un fil Close** | Le courant entre le commun et le fil Open l'ouvre ; entre le commun et le fil Close la ferme. La polarité n'est jamais inversée | Deux (**Dual Throw**) |
+| **2 fils, retour par ressort** | Le courant la fait bouger ; un ressort la ramène quand le courant est coupé | Un |
+| **2 fils, inversion de polarité (DC)** | Inverser + et - l'ouvre ou la ferme ; elle reste en place sans courant | Un, par un relais avec contacts NC et NO, ou deux avec un pont en H |
+| **5 fils** | Deux fils moteur la font marcher comme une vanne à inversion de polarité ; les autres fils disent seulement ouverte ou fermée (ils allument un voyant). Skynet ne les utilise pas | Comme l'inversion de polarité |
+
+### Un fil commun, un fil Open et un fil Close {#a-common-wire-an-open-wire-and-a-close-wire}
+
+Câblez le fil commun au **-V** de l'alimentation. Câblez le fil **Open** par un relais (son **NO**, avec **COM** sur **+V**) sur le Port **D24**, et le fil **Close** par un second relais sur le Port **D25**. Dans les Properties du Device, ⬢ Pin attributes, réglez **Dual Throw: second Port** sur **D25** : Skynet allume alors D24 pour ouvrir et D25 pour fermer, jamais les deux ensemble (voir [Dual throw](167-dual-throw)).
+
+### 2 fils, retour par ressort {#2-wires-spring-return}
+
+Câblez-la comme aux étapes 1 à 4, avec ses deux fils à la place des fils d'alimentation et de commande. Si son étiquette dit **normalement ouverte** (le courant la ferme), activez **Invert / active low** dans ses ⬢ Pin attributes, pour que On reste ouvert.
+
+### 2 fils, inversion de polarité : un relais avec contacts NC et NO {#2-wires-reverse-polarity-a-relay-with-nc-and-no-contacts}
+
+La plupart des brasseurs utilisent un relais avec **contacts NC et NO sur deux pôles** (un relais DPDT) pour inverser les deux fils. Un Port le commande. Relais au repos : la vanne reçoit - sur le fil A et + sur le fil B, et se ferme. Relais activé : + sur le fil A et - sur le fil B, et elle s'ouvre. Si elle fait l'inverse, échangez le fil A et le fil B.
+
+![Câblage : vanne à 2 fils, inversion de polarité par un relais](help_pictures/Step_Wire_MBV_02_Reverse_Relay.svg)
+
+### 2 fils, inversion de polarité : un pont en H {#2-wires-reverse-polarity-an-h-bridge}
+
+Une **carte pont en H** (un canal moteur, comme un L298N ou un DRV8871) inverse aussi les fils. Elle prend deux Ports : **IN1** sur **D24** et **IN2** sur **D25**. Réglez **Dual Throw: second Port** sur **D25**, pour que D25 soit toujours l'inverse de D24 : D24 allumé l'ouvre, D25 allumé la ferme. Reliez le GND de la carte, le GND du pont en H et le -V de l'alimentation.
+
+![Câblage : vanne à 2 fils, inversion de polarité par un pont en H](help_pictures/Step_Wire_MBV_03_HBridge.svg)
+
+### 5 fils {#5-wires}
+
+Câblez ses **deux fils moteur** comme une vanne à inversion de polarité (un relais avec contacts NC et NO, ou un pont en H). Ses fils ouverte et fermée servent seulement à un voyant hors de Skynet : laissez-les hors de la carte, ou câblez-les à votre voyant comme son schéma l'indique.
+
 ## Autres cartes {#other-boards}
 
-- **Une vanne avec un fil Ouvrir et un fil Fermer** (2 fils de commande) demande deux relais et deux Ports : activez **Dual Throw** dans ses Properties, pour que les deux ne soient jamais On ensemble (voir [Dual throw](167-dual-throw)).
+- **Une vanne avec un fil commun, un fil Open et un fil Close, ou une vanne à 2 ou 5 fils :** voir [Autres sortes de vannes motorisées](#other-kinds-of-motorized-valves) plus haut.
 - **Un actionneur AC** (120 V) : câblez-le comme une pompe sur un SSR ou un relais, par un électricien qualifié.
 - **Arduino Opta :** utilisez un de ses relais à la place de la carte relais.
 

@@ -39,7 +39,11 @@ export function portsFromFile(obj) {
     const one = k === 'onewire';
     if (one ? !(+e.probeIndex >= 1) : str(e.channel) === '') continue;
     const name = str(e.bru?.name) || str(e.name), d0 = e.bru ? str(e.bru.display) : str(e.label), display = d0 !== name ? d0 : '';      // a Display Name the same as the name: none
-    const key = `${e.device}|${one ? `1w${owCircuitOf(e)}_${+e.probeIndex}` : str(e.channel)}`;
+    // a 1-Wire probe is never shared (OakBarn Brewery, 2026-12-12: "the one wire are different virtual Ports and not the same"): a file
+    // that gave two probes the same Index (an older Importer did) gets the next free probe number on that circuit (Rule 6.37)
+    let pi = +e.probeIndex;
+    if (one) while (items.some(it => it.key === `${e.device}|1w${owCircuitOf(e)}_${pi}`)) pi++;
+    const key = `${e.device}|${one ? `1w${owCircuitOf(e)}_${pi}` : str(e.channel)}`;
     // One Port, One Device (Rule 6.1; OakBarn Brewery, 2026-12-12: "we have the one interface one port rule so those shared ports from
     // Brucontrol become one"): the Importer already makes a heater's controls on one Port ONE Heating Element (.heatControls, Rule 6.19);
     // any other item on a Port already taken joins that one as well. .also lists the other items, with their type or heating method.
@@ -47,7 +51,7 @@ export function portsFromFile(obj) {
     const had = items.find(it => it.key === key);
     if (had) { had.also.push({ name, type: e.type, ...(display ? { display } : {}) }, ...controls); continue; }
     items.push({ key, name, display, type: e.type, ...(e.sensor ? { sensor: e.sensor } : {}), ...(e.subtype ? { subtype: e.subtype } : {}), ...(e.gasBurner ? { gas: true } : {}), ...(e.input ? { input: e.input } : {}), ...(Number.isFinite(+e.target) && +e.target > 0 && HEAT_TYPES.includes(e.type) ? { target: +e.target } : {}), el: e.name, ...(e.heatMethod ? { method: str(e.heatMethod) } : {}), iface: e.device,
-      ...(one ? { probeIndex: +e.probeIndex, owCircuit: owCircuitOf(e) } : { port: str(e.channel) }), also: controls });
+      ...(one ? { probeIndex: pi, owCircuit: owCircuitOf(e) } : { port: str(e.channel) }), also: controls });
   }
   // a heater's probe (its .input, the Skynet Name of the probe it runs on): the key of that probe's item
   const byEl = new Map(items.map(it => [it.el, it.key]));

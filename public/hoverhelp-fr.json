@@ -2309,5 +2309,8 @@
  "Display Name: {0}": "Display Name : {0}",
  "Tick the vessel each Port of the file belongs to: Skynet then picks it for that vessel's Device": "Cochez la cuve à laquelle appartient chaque Port du fichier : Skynet le choisit alors pour le Device de cette cuve",
  "Skynet's guess from its name or the probe its heater runs on: check it": "Supposition de Skynet d'après son nom ou la sonde de sa résistance : vérifiez-la",
- "Skynet proposes your vessels from the file the Importer saved: how many, what each is used for and how it is heated. You still see and can change every page.": "Skynet propose vos cuves d’après le fichier enregistré par l’Importer : combien, à quoi sert chacune et comment elle est chauffée. Vous voyez toujours chaque page et pouvez la changer."
+ "Skynet proposes your vessels from the file the Importer saved: how many, what each is used for and how it is heated. You still see and can change every page.": "Skynet propose vos cuves d’après le fichier enregistré par l’Importer : combien, à quoi sert chacune et comment elle est chauffée. Vous voyez toujours chaque page et pouvez la changer.",
+ "Where the file is on the Brain. The Importer saves import.json in the Import folder; type another Path, or a folder to list its files.": "Où se trouve le fichier sur le Brain. L’Importer enregistre import.json dans le dossier Import ; tapez un autre chemin, ou un dossier pour lister ses fichiers.",
+ "The Importer saves its latest file as {0}. Type a folder to list its .json files.": "L’Importer enregistre son dernier fichier sous {0}. Tapez un dossier pour lister ses fichiers .json.",
+ "Read the Interfaces and Ports from this file.": "Lire les Interfaces et les Ports de ce fichier."
 }

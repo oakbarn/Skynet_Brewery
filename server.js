@@ -47,7 +47,7 @@ import { listSamples, loadSample } from './lib/samples.js';
 import { Schemas, tabLockedMsg } from './lib/schemas.js';
 import { cleanTransfers, cleanFirst, cleanLowFactor, isTank } from './public/transfers.js';
 import { pushRateGlobals } from './lib/xferglobals.js';
-import { importFolder, listSchemaFiles, readSchemaFile } from './lib/importer.js';
+import { importFolder, listSchemaFiles, listJsonFiles, IMPORT_LATEST, readSchemaFile } from './lib/importer.js';
 import { portsFromFile } from './public/importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
 import { THEME_KEYS, forceLookOnTabs, restoreTabs } from './public/themes.js';
 import { EquipmentProfiles, withVolumes, lockedMsg as lockedMsgFor } from './lib/equipment.js';
@@ -1207,11 +1207,21 @@ async function route(req, res) {
   // written over (OakBarn Brewery, 2026-11-13, Rule 9.17): one with the same name but other text comes in as Name_1 (_2 ...), and the
   // imported Schema's Process lines and Process Widgets point to it.
   if (p === '/ui/schemas/importfolder' && m === 'GET') return ok(res, listSchemaFiles(importFolder(ROOT)));
-  // Interfaces and Ports from the Importer's file (Rule 6.46): only its Interfaces and the items on their Ports (name, Display Name, type)
+  // Interfaces and Ports from the Importer's file (Rule 6.46): only its Interfaces and the items on their Ports (name, Display Name, type).
+  // The file is a Path on the Brain (OakBarn Brewery, 2026-12-12: "The Importer's file should be a Path and C:\Brewing\Import the default
+  // directory"): it starts at Import\import.json; the .json files of a typed folder (and its subfolders) are listed to pick from. Admin only.
+  if (p === '/ui/schemas/importpath' && m === 'GET') {
+    if (me.role !== 'admin') return fail(res, 403, 'Only an admin can do that');
+    const def = importFolder(ROOT), dir = url.searchParams.get('dir');
+    const folder = dir ? path.resolve(dir.trim()) : def;
+    return ok(res, { ...listJsonFiles(folder), defaultFolder: def, latest: path.join(def, IMPORT_LATEST), sep: path.sep });
+  }
   if (p === '/ui/schemas/importports' && m === 'GET') {
-    const pick = url.searchParams.get('file') || '';
-    if (!/^[^\\/:*?"<>|]+\.json$/i.test(pick)) return fail(res, 400, 'Pick a .json file from the Import folder');
-    let raw; try { raw = fs.readFileSync(path.join(importFolder(ROOT), pick), 'utf8'); } catch { return fail(res, 404, 'That file is not in the Import folder any more'); }
+    if (me.role !== 'admin') return fail(res, 403, 'Only an admin can do that');
+    const want = (url.searchParams.get('path') || '').trim();
+    if (!want || !/\.json$/i.test(want)) return fail(res, 400, 'Type the Path of a .json file (the Importer saves import.json in the Import folder)');
+    const full = path.resolve(want);
+    let raw; try { raw = fs.readFileSync(full, 'utf8'); } catch { return fail(res, 404, `There is no file at ${full}`); }
     try { return ok(res, portsFromFile(JSON.parse(raw.replace(/^\uFEFF/, '')))); } catch (e) { return fail(res, 400, e instanceof SyntaxError ? 'That file is not a Skynet Schema file (it is not JSON).' : e.message); }
   }
   // Share with other brewers (Rule 10.9): the loaded Schema's own pictures and sounds, to save and send with its file

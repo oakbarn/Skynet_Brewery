@@ -41,9 +41,45 @@ Add it as in [Step by Step: Add a Device](207-step-by-step-add-a-device): pick *
 
 Turn the Device On: after a few seconds the valve turns open. Off: it turns closed. If it does the opposite, your valve is a "power to close" kind: swap to its other wire as its label shows.
 
+## Other kinds of motorized valves
+
+Two wires alone don't tell you how a valve works. Before you wire one, check its label or wiring diagram for its **volts**, **AC or DC**, and whether it is **normally open** or **normally closed**. Turn the power off before you work on the wiring.
+
+| Your valve | How it works | Ports in Skynet |
+|---|---|---|
+| **3 wires: power +, one control wire, GND** (this guide) | Power on the control wire opens it | One |
+| **3 wires: a common wire, an Open wire and a Close wire** | Power between the common and the Open wire opens it; between the common and the Close wire closes it. The polarity is never reversed | Two (**Dual Throw**) |
+| **2 wires, spring return** | Power moves it; a spring moves it back when the power is off | One |
+| **2 wires, reverse polarity (DC)** | Swapping + and - opens or closes it; it stays where it is with the power off | One, through a relay with NC and NO contacts, or two with an H-bridge |
+| **5 wires** | Two motor wires run it like a reverse polarity valve; the other wires only tell open and closed (they light a lamp). Skynet does not use them | Like reverse polarity |
+
+### A common wire, an Open wire and a Close wire
+
+Wire the common wire to the supply's **-V**. Wire the **Open** wire through one relay (its **NO**, with **COM** on **+V**) on Port **D24**, and the **Close** wire through a second relay on Port **D25**. In the Device's Properties, ⬢ Pin attributes, set **Dual Throw: second Port** to **D25**: Skynet then turns on D24 to open and D25 to close, never both together (see [Dual throw](167-dual-throw)).
+
+### 2 wires, spring return
+
+Wire it as in Steps 1 to 4, with its two wires in place of the power and control wires. If its label says **normally open** (power closes it), turn on **Invert / active low** in its ⬢ Pin attributes, so On is still open.
+
+### 2 wires, reverse polarity: a relay with NC and NO contacts
+
+Most brewers use a relay with **NC and NO contacts on two poles** (a DPDT relay) to swap the two wires. One Port runs it. Relay off: the valve gets - on Wire A and + on Wire B, and closes. Relay on: + on Wire A and - on Wire B, and it opens. If it does the opposite, swap Wire A and Wire B.
+
+![Wiring: 2-Wire Valve, Reverse Polarity with a Relay](help_pictures/Step_Wire_MBV_02_Reverse_Relay.svg)
+
+### 2 wires, reverse polarity: an H-bridge
+
+An **H-bridge board** (one motor channel, such as an L298N or DRV8871) swaps the wires too. It takes two Ports: **IN1** on **D24** and **IN2** on **D25**. Set **Dual Throw: second Port** to **D25**, so D25 is always the opposite of D24: D24 on opens it, D25 on closes it. Join the board's GND, the H-bridge's GND and the supply's -V.
+
+![Wiring: 2-Wire Valve, Reverse Polarity with an H-Bridge](help_pictures/Step_Wire_MBV_03_HBridge.svg)
+
+### 5 wires
+
+Wire its **two motor wires** as a reverse polarity valve (a relay with NC and NO contacts, or an H-bridge). Its open and closed wires are only for a lamp outside Skynet: leave them off the board, or wire them to your lamp as its diagram shows.
+
 ## Other boards
 
-- **A valve with an Open wire and a Close wire** (2 control wires) needs two relays and two Ports: turn on **Dual Throw** in its Properties, so the two are never on together (see [Dual throw](167-dual-throw)).
+- **A valve with a common, an Open and a Close wire, or a 2-wire or 5-wire valve:** see [Other kinds of motorized valves](#other-kinds-of-motorized-valves) above.
 - **An AC actuator** (120 V): wire it like a pump on an SSR or relay, by a Licensed Electrician.
 - **Arduino Opta:** use one of its relays in place of the relay board.
 

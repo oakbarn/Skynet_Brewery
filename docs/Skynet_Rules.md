@@ -1320,7 +1320,7 @@ Valve, Tab Background, Mash, Boil and Water Profile tabs.
 be the same"): **every dialog** follows this order, the Blichmann Model (the Pump) too: every Properties and Add box, every ⬢ and ⬆
 pop-up and every other dialog. The buttons sit together at the right end of the frozen top row: **Delete · Save · Undo · Close · ✕**.
 In a dialog **Cancel is called Close** (it closes without saving and asks first when something was changed) and the boxed **✕** does
-the same. Save is called **💾 Keep** in a pop-up opened from a dialog and **➕ Add Device** (or Add Widget) in an Add box. A dialog whose
+the same. Save is called **💾 Keep** in a pop-up opened from a dialog, **➕ Add Device** (or Add Widget) in an Add box and **📥 Import** in the Setup Interview's Interfaces from the Importer's file (OakBarn Brewery, 2026-12-12: "Rather than Save, Import"). A dialog whose
 Save closes it has no Undo (there is no earlier Save to go back to: Close lets the changes go). A dialog that had its buttons only at
 the bottom gets them in a frozen row at the top. The buttons that are not one of these (COPY, Tick all, Convert ...) stay where they
 were. Help 115, 128, 148. Both programs: the BruControl Import's Build page shares the Panel's dialogs.
@@ -1828,9 +1828,11 @@ answers and changes nothing until **✔ Finish**.
 - **Pre-Made Processes and Pre-Made Manifolds** (OakBarn Brewery, 2026-12-08, his page, typos fixed): before the Brew Process page,
   a page to read (they come as a pair: "These are set up for different levels of automation and are set to go with certain pre-made
   Manifolds"), then **Do you have a Manifold now?** Yes: How many Pumps in the Manifold (not a pump that is part of a vessel; starts on the pumps answered), Does it
-  have valves (Yes: How many Manual Valves, How many Motorized Valves, 0 to 30; more than 0 Motorized: Separate Wires for On/Off =
-  Dual Throw, Rule 6.22, or Reverse Polarity With Relay = one Port through a relay with both NC and NO contacts; a 5-wire valve is the
-  same in Skynet, its feedback wires only light a lamp outside Skynet: OakBarn Brewery, 2026-12-12). No: plan and display a Pre-Made Manifold now (Yes) or not (No:
+  have valves (Yes: How many Manual Valves, How many Motorized Valves, 0 to 30; more than 0 Motorized, four Tick Boxes (OakBarn Brewery,
+  2026-12-12, his 5.15 markup): 2 Wire Reverse Polarity (one Port through a relay with NC and NO contacts, or two Ports with an H-bridge),
+  2 Wire Spring RTN (one Port; a spring moves it back with the power off), 3 Wire on/off (2 Ports: a common, an Open and a Close wire;
+  power goes to one or the other, the polarity is never reversed = Dual Throw, Rule 6.22) and 5 Wire Reverse Polarity (run like 2 Wire
+  Reverse Polarity; its feedback wires only light a lamp outside Skynet)). No: plan and display a Pre-Made Manifold now (Yes) or not (No:
   a page says one can be added any time, or drawn to match YOUR Manifold). Then **Pre-Made Manifolds**: Draw my Own, Skynet's
   Pre-Made Manifold, or the same with a Fermenter outlet (his 3 vessel 1 pump pictures: a Return row over an Outlet row, the Outlet
   row to the pump's Inlet, the pump's Outlet up to the Return row; Fermenter outlet = Tee on the riser, valve, Elbow down; with 2+
@@ -4988,8 +4990,11 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
 1. **Only that comes over:** the file's Interfaces (Name, Interface ID, Board, Connection, USB Port or Network address) and the items on their
    Ports or 1-Wire Indexes, each with its **name**, its **Display Name** (if it has one), its **type**, its Interface and its Port. Nothing
    else in the file is read (no Tabs, pictures, Widgets, settings or Processes). A Hydrometer and anything not on a Port are left out.
-2. **The Interface step:** How many Interfaces has **📥 Interfaces from the Importer's file…**. It picks the file (the Import folder's files,
-   newest first, or a .json file on this computer), then one pop-up lists its Interfaces (Use Tick Box, ticked to start, ID, Name, Board,
+2. **The Interface step:** How many Interfaces has **📥 Interfaces from the Importer's file…**. It picks the file: **The Importer's File (Path)**
+   on the Brain, starting at `Import\import.json` (OakBarn Brewery, 2026-12-12: "The Importer's file should be a Path and C:\Brewing\Import
+   the default directory"; the Importer saves its latest file as **import.json** too, beside the dated copy, "so if defaults were used it
+   would pop up here automatically"); a typed folder lists its .json files and its subfolders', newest first; or a .json file on this
+   computer. Its Save is **📥 Import** (Rule 2.54). Then one pop-up lists its Interfaces (Use Tick Box, ticked to start, ID, Name, Board,
    how many items on its Ports) with 💾 Save · Close · ✕. Save makes the ticked ones the Interview's Interfaces **in place of any there**
    (none are typed in by hand), sets How many Interfaces, and keeps the file's items for the Ports (`brewDefaults.importPorts`). Each
    Interface page then shows it set up; it can still be changed there. Up to 9 (the Interview's most).
@@ -5003,7 +5008,13 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
 5. **Shared Ports** (Rule 6.1; OakBarn Brewery, 2026-12-12: "those shared ports from Brucontrol become one. And maybe that might be an
    earlier dialog for the user who is importing"): after Save, only when the file has a Port with more than one item, a read-only pop-up
    (OK · Close · ✕) lists each one: Interface, Port, the items on it and what they become: a heater and its Hysteresis, PID, Duty Cycle or
-   Deadband are **One Heating Element** that can use each method (the Importer's merge, Rule 6.19); anything else **One Device**.
+   Deadband are **One Heating Element** that can use each method (the Importer's merge, Rule 6.19); anything else **One Device**. Its text
+   is his (2026-12-12 markup): "In Skynet there is a One Interface One Port Rule. Heating Elements on the same Skynet Port can have different
+   methods of control (Hysteresis, PID, Deadband,...). The same Port can change methods of heating either through a Process (code) or on
+   screen. You still have full control of the heating element. So shared Ports become one Device in Skynet rather than separate Elements."
+   **A 1-Wire probe is never shared** (OakBarn Brewery, 2026-12-12: "the one wire are different virtual Ports and not the same"): each
+   BruControl 1-Wire Port is its own probe. The Importer gives it its SensorIndex + 1 as its probe number, or the next free number when
+   another 1-Wire Port of that Interface has it (Rule 6.37); a file that already gave two the same Index gets the next free one here.
 6. **Vessel parts** (OakBarn Brewery, 2026-12-12, his markup; "Yes HLT and Hys is hysteresis"): then every Port that can be part of a vessel
    (Temperature Probes, heating controls and outputs, not pumps), by its imported name, with **Hys** (✔ when it is a Hysteresis, else the
    Hysteresis joined to it) and **Interface** (ID and Port), and one Tick per row: **BK**, **HLT**, **BK&HLT**, **Mash Tun**, **Other**,
@@ -9718,6 +9729,8 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-12: Rule 6.46 point 8 (OakBarn Brewery's own file): 10K thermistors (Steinhart-Hart) = NTC probes with their own A, B, C (Panel NTC probes get Steinhart-Hart A, B, C boxes); On/Off valve pairs = one Motorized Valve with Dual Throw ("My Valves require 2 ports"); a PWM output on a heater's Port joins the Heating Element (Rule 6.19); a Pump Valve is a valve.
 - 2026-12-12: Rule 2.75 Manifold: Reverse Polarity With Relay needs a relay with NC and NO contacts; a 5-wire valve works the same in Skynet (feedback wires are outside Skynet, OakBarn Brewery).
 - 2026-12-12: Rule 6.46 point 9 Model vessels from the Importer's file (OakBarn Brewery: "Can we build a model vessels off what we have"): 🛢 on Number of Hot Side Vessels proposes the vessels from the Vessel parts ticks. Help 248.
+- 2026-12-12: Rule 2.75 How are the Motorized Valves operated? now four Tick Boxes (OakBarn Brewery's 5.15 markup): 2 Wire Reverse Polarity, 2 Wire Spring RTN, 3 Wire on/off (2 Ports), 5 Wire Reverse Polarity. Help 217 (other kinds of valves, relay and H-bridge drawings) and 248.
+- 2026-12-12: Rule 6.46 changed (OakBarn Brewery: "The Importer's file should be a Path and C:\Brewing\Import the default directory", "make the export file name something generic ... import.json", "Rather than Save, Import"): the Importer saves its latest file as import.json too (beside the dated copy); the Interview's Importer's File is a Path on the Brain starting at Import\import.json, a typed folder lists its .json files (subfolders too), and the pop-up's Save is 📥 Import (Rule 2.54 names it). Both programs. Help 248 (and French). Shared Ports: his words for its text, and a 1-Wire probe is never shared (two BruControl 1-Wire Ports with the same SensorIndex got the same Index and were merged); fixed in the Importer and in the Interview.
 - 2026-12-11: Rule 9.25 changed (OakBarn Brewery: "add to music pak"): OakBarn Brewery Songs 1 gets Don't Cry Over Spilled Malt (by Winter Misery, OakBarn Brewery's own Treblo song); 13 songs.
 - 2026-12-05: Rule 6.18 Reserved Voice Commands (OakBarn Brewery: "Need to come up with a list of reserved Voice Command Built in and put that list in Help"; "Refuse exact reserved names"): Done, Acknowledge, Override, Manual Valve Set, Stop all processes, Running processes and Alarm Off can't be an API_Name; a Label that is one is called by its Name. Help 251 (and French), Help 15 and 144 link to it.
 - 2026-12-04: Rule 6.19 (OakBarn Brewery, Heating Element Properties markup: "For Element Methods that have the associated Temperature Probe add those fields here as well. Add the additional field for the different methods as appropriate"; Voice Command moved up under Label Visible): the Heating Element box (Add and a saved one opened again) has the Temperature Probe first among the method's settings for Hysteresis, PID, Deadband and Precise, picked from the probes there are; a saved one shows its settings and probe again. Making a new probe from here and the two-way sync with the probe's own line are not built yet. Help 137 (and French).

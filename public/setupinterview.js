@@ -1338,8 +1338,12 @@ export const PREMADE_PAGE = [
 export const YES_NO_TICKS = [['yes', 'Yes'], ['no', 'No']];
 export const MF_VALVES_MIN = 0, MF_VALVES_MAX = 30;
 export const mfValvesOf = v => { const n = Number(String(v ?? '').trim()); return String(v ?? '').trim() !== '' && Number.isInteger(n) && n >= MF_VALVES_MIN && n <= MF_VALVES_MAX ? n : null; };
-// how a Motorized Valve is run: Separate Wires = a Dual Throw valve (two Ports, Rule 6.22); Reverse Polarity = one Port through a relay
-export const MF_MOTOR_WIRING = [['separate', 'Separate Wires for On/Off'], ['reverse', 'Reverse Polarity With Relay']];
+// how a Motorized Valve is run (OakBarn Brewery, 2026-12-12, his 5.15 markup): 2 Wire Reverse Polarity = one Port through a relay with NC and
+// NO contacts (or an H-bridge on two Ports); 2 Wire Spring Return = one Port, a spring moves it back with the power off; 3 Wire on/off = a
+// common, an Open and a Close wire, a Dual Throw valve (two Ports, Rule 6.22); 5 Wire Reverse Polarity = run like 2 Wire Reverse Polarity
+export const MF_MOTOR_WIRING = [['reverse', '2 Wire\nReverse Polarity'], ['spring', '2 Wire\nSpring RTN'], ['separate', '3 Wire\non/off\n(2 Ports)'], ['reverse5', '5 Wire\nReverse Polarity']];
+// the Ports each kind takes
+export const MOTOR_WIRING_PORTS = { reverse: 1, spring: 1, separate: 2, reverse5: 1 };
 // the Manifolds to pick from (Draw my Own first); the sample Manifolds are added as they are made
 export const MF_PICKS = [['own', 'Draw my Own'], ['skynet', "Skynet's Pre-Made Manifold"], ['skynetFerm', "Skynet's Pre-Made Manifold with a Fermenter outlet"]];
 // the Manifold Skynet makes from the answers: the vessels, the pumps in the Manifold (or the pumps answered), the Fermenter outlet, the
@@ -1700,7 +1704,7 @@ export const SETUP_QUESTIONS = [
   { id: 'mfMotorWiring', step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when: { haveManifold: 'yes', mfValves: 'yes' },
     show: a => (mfValvesOf(a?.mfMotor) ?? 0) > 0,
     head: 'Your Manifold', ask: 'How are the Motorized Valves operated?',
-    why: 'Separate Wires for On/Off: one wire opens and one closes, so each valve takes two Ports. Reverse Polarity With Relay: a relay with both NC and NO contacts swaps the two wires, so each valve takes one Port. A 5-wire valve is run the same way; its other wires only light a lamp.',
+    why: '2 Wire Reverse Polarity: swapping + and - opens or closes it. One Port, through a relay with NC and NO contacts (or two Ports with an H-bridge). 2 Wire Spring RTN (Spring Return): power moves it, and a spring moves it back when the power is off. One Port. 3 Wire on/off: a common wire, an Open wire and a Close wire. Power goes to one or the other, never reversed, so each valve takes two Ports. 5 Wire Reverse Polarity: run the same as 2 Wire Reverse Polarity; its other wires only light a lamp.',
     choices: MF_MOTOR_WIRING, start: ctx => ctx.defaults?.mfMotorWiring || '' },
   { id: 'mfPlanNow', step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when: { haveManifold: 'no' },
     head: 'Your Manifold', ask: 'Do you want to plan and display a Pre-Made Manifold now, or Draw Your Own?',

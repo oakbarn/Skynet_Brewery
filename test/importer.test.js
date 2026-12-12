@@ -137,7 +137,7 @@ fs.rmSync(dir, { recursive: true, force: true });
 console.log('importer tests passed');
 
 // ---- the Schema file: Importer -> Brewing\Import -> Panel (Fritz, 2026-11-06)
-import { brewingFolder, importFolder, importFileName, safeName, buildSchemaFile, readSchemaFile, listSchemaFiles, SCHEMA_FILE_KIND } from '../lib/importer.js';
+import { brewingFolder, importFolder, importFileName, safeName, buildSchemaFile, readSchemaFile, listSchemaFiles, listJsonFiles, IMPORT_LATEST, SCHEMA_FILE_KIND } from '../lib/importer.js';
 import { Schemas } from '../lib/schemas.js';
 assert.equal(brewingFolder(path.join('C:', 'Brewing', 'BrewPanel')), path.join('C:', 'Brewing'), 'the folder above BrewPanel');
 assert.equal(importFolder(path.join('x', 'Brewing', 'BrewPanel'), {}), path.join('x', 'Brewing', 'Import'));
@@ -173,6 +173,13 @@ assert.equal(importFileName('Oakbarn', new Date(2026, 10, 6, 18, 5, 9).getTime()
   fs.writeFileSync(path.join(sdir, 'notes.txt'), 'x');
   assert.equal(listSchemaFiles(sdir).files.length, 2);
   assert.equal(listSchemaFiles(path.join(sdir, 'none')).exists, false);
+  // the Interview's Path list (Rule 6.46): subfolders too, progress.json left out, a missing folder says so
+  fs.mkdirSync(path.join(sdir, 'OakBarn')); fs.writeFileSync(path.join(sdir, 'OakBarn', 'deep.json'), '{}'); fs.writeFileSync(path.join(sdir, 'progress.json'), '{}');
+  const jl = listJsonFiles(sdir);
+  assert.ok(jl.exists && jl.files.some(f => f.name === path.join('OakBarn', 'deep.json') && f.path === path.join(sdir, 'OakBarn', 'deep.json')), 'a file in a subfolder is listed');
+  assert.ok(!jl.files.some(f => f.name === 'progress.json'), 'the Importer\'s progress file is not listed');
+  assert.equal(listJsonFiles(path.join(sdir, 'none')).exists, false);
+  assert.equal(IMPORT_LATEST, 'import.json');
   fs.rmSync(sdir, { recursive: true, force: true });
 }
 console.log('importer Schema file tests passed');
