@@ -1645,7 +1645,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.ok(app.includes("} else if (q.kind === 'procticks') {") && app.includes('if (CHILL_PAIR.includes(k)) for (const o of CHILL_PAIR) if (o !== k) cur.delete(o);'), 'Tick Boxes; Whirlpool and Chill or Chill');
   assert.ok(app.includes("h('h4', {}, 'Brew Process jobs')") && app.includes('...list.filter(x => brewJobFits(j, x))'), 'the jobs on the Port page');
-  assert.ok(app.includes('else { setEditing(false); waterAfterBuild(); brewAfterBuild(); }') && app.includes("await api('PUT', '/ui/brewprocess', { templates, fields });"), 'built once the build is saved');
+  assert.ok(app.includes('else { setEditing(false); if (!snap) afterInterviewBuild(); }') && app.includes("await api('PUT', '/ui/brewprocess', { templates, fields });"), 'built once the build is saved');
   console.log('setup interview: premade Brew Processes ok');
 }
 
