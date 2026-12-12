@@ -8703,21 +8703,47 @@ let ivProbeLink = null;
 // ---- Interfaces and Ports from the Importer's file (Rule 6.46; OakBarn Brewery, 2026-12-12: "Maybe at the interface dialog is where the choice
 // to import so they are imported and no user interface is created there"; "access those interfaces and ports at the end of the interview where
 // a user assigned the interfaces and ports"). Only the Interfaces and the items on their Ports come over: each item's name, Display Name and type.
-// the file: one from the Import folder (newest first) or a .json file on this computer; resolves { file, ifaces, items } or null (closed)
+// the file: a Path on the Brain (OakBarn Brewery, 2026-12-12: "The Importer's file should be a Path and C:\Brewing\Import the default
+// directory"). It starts at Import\import.json (the Importer's latest file, always saved under that name). Typing a folder lists its .json
+// files (and its subfolders') to pick from; a .json file on this computer still works. Resolves { file, ifaces, items } or null (closed)
 async function ivPortsFile() {
-  const dir = await api('GET', '/ui/schemas/importfolder'), PC = '__pc';
-  const w = { pick: dir.files[0]?.name ?? PC };
-  const fields = [['pick', 'The Importer\'s file', 'sel', [...dir.files.map(f => [f.name, `${f.name}   (${f.modified})`]), [PC, 'A .json file on this computer…']]],
-    ['_n', dir.exists ? `Files in the Import folder (${dir.folder}), newest first. The Importer saves its file there.` : `The Import folder (${dir.folder}) is not there yet. The Importer makes it when it saves its file.`, 'note'],
+  const first = await api('GET', '/ui/schemas/importpath'), PC = '__pc';
+  const w = { path: first.latest, pick: '' };
+  const listOpts = l => [['', l.files.length ? `Choose a file (${l.files.length}), newest first` : 'No .json files in this folder'], ...l.files.map(f => [f.path, `${f.name}   (${f.modified})`])];
+  let fromPc = null;
+  const fields = [['path', 'The Importer\'s File (Path)', 'text', null, false, false, { tip: 'Where the file is on the Brain. The Importer saves import.json in the Import folder; type another Path, or a folder to list its files.' }],
+    ['pick', 'Files in its folder', 'sel', listOpts(first)],
+    ['_n', `The Importer saves its latest file as ${first.latest}. Type a folder to list its .json files.`, 'note'],
+    ['_pc', '📂 A .json file on this computer…', 'go', guard(async ev => {
+      ev.preventDefault();
+      const inp = h('input', { type: 'file', accept: '.json,application/json' });
+      const f = await new Promise(res => { inp.onchange = () => res(inp.files[0]); inp.click(); });
+      if (!f) return;
+      let obj; try { obj = JSON.parse(await f.text()); } catch { throw new Error('That file is not a Skynet Schema file (it is not JSON).'); }
+      fromPc = { file: f.name, ...portsFromFile(obj) }; $('#dlg').close('ok');
+    })],
     ['_p', 'Only the Interfaces and the items on their Ports are read: each one\'s name, Display Name and type. Nothing else in the file is used.', 'note']];
-  if (await dialog('Interfaces from the Importer\'s file', fields, w) !== 'ok') return null;
-  readFields(w);
-  if (w.pick !== PC) return { file: w.pick, ...await api('GET', '/ui/schemas/importports?file=' + encodeURIComponent(w.pick)) };
-  const inp = h('input', { type: 'file', accept: '.json,application/json' });
-  const f = await new Promise(res => { inp.onchange = () => res(inp.files[0]); inp.click(); });
-  if (!f) return null;
-  let obj; try { obj = JSON.parse(await f.text()); } catch { throw new Error('That file is not a Skynet Schema file (it is not JSON).'); }
-  return { file: f.name, ...portsFromFile(obj) };
+  const shown = dialog('Interfaces from the Importer\'s file', fields, w), db = $('#dlgBody');
+  const pb = db.querySelector('[data-k="path"]'), sb = db.querySelector('[data-k="pick"]');
+  // its Save is called Import (OakBarn Brewery, 2026-12-12: "Rather than Save, Import on the switch"; Rule 2.54 names Save for what it does)
+  const oks = $$('#dlg button[value="ok"]'), was = oks.map(b => [b.textContent, b.title]);
+  for (const b of oks) { b.textContent = '📥 Import'; b.title = 'Read the Interfaces and Ports from this file.'; }
+  shown.finally(() => oks.forEach((b, i) => { b.textContent = was[i][0]; b.title = was[i][1]; }));
+  const folderOf = v => /\.json$/i.test(v) ? v.slice(0, Math.max(v.lastIndexOf('/'), v.lastIndexOf('\\'))) : v;
+  let lastDir = folderOf(first.latest);
+  const relist = async () => {
+    const dir = folderOf(pb.value.trim()); if (!dir || dir === lastDir) return;
+    lastDir = dir;
+    try { const l = await api('GET', '/ui/schemas/importpath?dir=' + encodeURIComponent(dir)); sb.replaceChildren(...listOpts(l).map(([v, t]) => h('option', { value: v }, t))); }
+    catch (e) { toast(e.message, true); }
+  };
+  if (pb) { pb.style.width = '100%'; pb.addEventListener('change', relist); }
+  if (sb) sb.addEventListener('change', ev => { ev.stopPropagation(); if (sb.value) pb.value = sb.value; });
+  if (await shown !== 'ok') return null;
+  if (fromPc) return fromPc;
+  const want = pb.value.trim();
+  if (!/\.json$/i.test(want)) throw new Error(`Type the Path of a .json file, or pick one from the list (the folder ${want || first.defaultFolder} has ${sb.options.length - 1} file(s)).`);
+  return { file: want.split(/[\\/]/).pop(), ...await api('GET', '/ui/schemas/importports?path=' + encodeURIComponent(want)) };
 }
 const ivBoardWords = d => `${BOARDS.find(([b]) => b === d.board)?.[1] || d.board}, ${connChoices(d.board).find(([c]) => c === d.connection)?.[1] || d.connection}${d.port ? `, USB Port ${d.port}` : d.host ? `, ${d.host}` : ''}`;
 // The Interface step (How many Interfaces): the file's Interfaces, each with a Use Tick Box (ticked to start). Save makes the ticked ones the
@@ -8764,12 +8790,12 @@ function ivTablePop(title, intro, head, rows, save, saveWord = '💾 Save') {
   });
 }
 const ivIfaceIdOf = (it, ifaces) => ifaces.find(i => i.name === it.iface)?.id || it.iface;
-// Shared Ports (Rule 6.1; OakBarn Brewery, 2026-12-12: "we have the one interface one port rule so those shared ports from Brucontrol become
+// Shared Ports (Rule 6.1; its words are his, 2026-12-12 markup; OakBarn Brewery, 2026-12-12: "we have the one interface one port rule so those shared ports from Brucontrol become
 // one. And maybe that might be an earlier dialog for the user who is importing"): only when the file has a Port with more than one item.
 // Read only: what each one becomes. Resolves true (OK) or null.
 function ivSharedPorts(ip, ifaces) {
   const sh = sharedPorts(ip.items); if (!sh.length) return Promise.resolve(true);
-  return ivTablePop('🔗 Shared Ports', [h('p', {}, 'In Skynet one Port is one Device. These Ports had more than one item, so each one becomes one Device. A heater and its Hysteresis (or PID, Duty Cycle ...) become one Heating Element that can use each method.')],
+  return ivTablePop('🔗 Shared Ports', [h('p', {}, 'In Skynet there is a One Interface One Port Rule. Heating Elements on the same Skynet Port can have different methods of control (Hysteresis, PID, Deadband,...). The same Port can change methods of heating either through a Process (code) or on screen. You still have full control of the heating element. So shared Ports become one Device in Skynet rather than separate Elements.')],
     ['Interface', 'Port', 'Items on it', 'Becomes'], sh.map(({ item: it, names }) => h('tr', {}, h('td', {}, ivIfaceIdOf(it, ifaces)), h('td', {}, itemPortWords(it)), h('td', {}, names.join(' + ')),
       h('td', {}, it.also.some(x => x.method) || ['hysteresis', 'pid', 'dutyCycle', 'deadband'].includes(it.type) ? 'One Heating Element' : `One Device (${it.name})`))), () => true, 'OK');
 }
@@ -20092,7 +20118,8 @@ async function setupInterview({ first = false } = {}) {
               const c = proposalAnswers(list); Object.assign(a, c);
               for (const id of Object.keys(c)) { skipped.delete(id); if (/(Heat|Use)$/.test(id)) ticked.set(id, c[id]); if (/^v\d+Use$/.test(id)) useSeeded.add(id); }
               await persist(); toast(`${list.length} vessel${list.length === 1 ? '' : 's'} proposed. Check each page, then Next ▶.`); draw(); }) }, '🛢 Model vessels from the Importer\'s file…')));
-          if (q.id === 'interfaceCount') body.append(h('p', {}, h('button', { type: 'button', class: 'ivImportIfaces', title: 'Use the Interfaces in the file the Importer saved, so none are typed in here',
+          // the button sits at the top, between the heading and the question (OakBarn Brewery, 2026-12-12, his markup of this page)
+          if (q.id === 'interfaceCount') (p => askP ? askP.before(p) : body.append(p))(h('p', {}, h('button', { type: 'button', class: 'ivImportIfaces', title: 'Use the Interfaces in the file the Importer saved, so none are typed in here',
             onclick: guard(async () => {
               const r = await ivImportIfaces(a); if (!r) return;
               const put = putIfaces(a, r.ifaces, r.how, INTERFACES_MAX);

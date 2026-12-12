@@ -296,7 +296,7 @@ step).
 
 **Save the Schema** saves what the Importer made as one Skynet Schema file (`.json`) in the **Import folder**:
 `C:\Brewing\Import` when the panel is in `C:\Brewing\BrewPanel`. Type the Schema's name (spaces become `_`) and click
-**💾 Save the Schema**. The file is named `<Name>_YYYY-MM-DDTHHMMSS.json`, so an older one is never written over.
+**💾 Save the Schema**. The file is named `<Name>_YYYY-MM-DDTHHMMSS.json`, so an older one is never written over. The same file is also saved as `import.json`, always the latest one: the Setup Interview's 📥 Interfaces from the Importer's file opens it by itself.
 **📂 Open the Import folder** shows it in File Explorer.
 
 The file holds the Schema (Interfaces, Tabs, the items on a board port and the Placeholders) and the import report. It is
