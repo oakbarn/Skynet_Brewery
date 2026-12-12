@@ -1,7 +1,7 @@
 // The Wiring Table (Rule 6.43, Help 253), checked on the 3 Vessel 1 Pump sample
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { wiringRows, wiringKind, portChoices, owChoiceText, owChoiceOf, wiredAs, rowProblem, applyWiring } from '../public/wiring.js';
+import { wiringRows, wiringKind, portChoices, owChoiceText, owChoiceOf, wiredAs, rowProblem, applyWiring, saveAsStart, saveAsCheck } from '../public/wiring.js';
 import { suggestName, defaultCode, oneWirePort, owCircuitOf, isDevice } from '../public/naming.js';
 
 const c = JSON.parse(fs.readFileSync(new URL('../samples/configs/three-vessel-one-pump/config.json', import.meta.url)));
@@ -86,3 +86,20 @@ assert.ok(!/\bconfirm\(|alert\(/.test(dlg.replace(/skyConfirm\(/g, '')), 'no bro
   const r6 = applyWiring(real, new Map([[pump.name, { iface: BM, port: '23', rename: true }]]), sug, tabId);
   assert.equal(r6.changed.length, 0, 'a real Port is not changed'); }
 console.log('wiring tests passed');
+
+// Save asks for the Schema's name (Rule 6.45): a sample's Schema is never saved over; your own starts on its own name
+{
+  const names = ['3 Vessel 1 Pump', '3 Vessel 1 Pump #2', 'Home'];
+  assert.equal(saveAsStart('3 Vessel 1 Pump', true, names), '3 Vessel 1 Pump #3', 'a sample starts on the first free #n');
+  assert.equal(saveAsStart('Home', false, names), 'Home', 'your own Schema starts on its own name');
+  assert.ok(saveAsCheck('3 vessel 1 pump', { active: '3 Vessel 1 Pump', fromSample: true, names }).error, 'a sample never saves over itself');
+  assert.deepEqual(saveAsCheck('Home', { active: 'Home', fromSample: false, names }), { same: true });
+  assert.deepEqual(saveAsCheck(' OakBarn ', { active: 'Home', fromSample: false, names }), { fresh: true });
+  assert.ok(saveAsCheck('home', { active: '3 Vessel 1 Pump', fromSample: true, names }).error, 'a taken name is refused');
+  assert.ok(saveAsCheck('  ', { active: 'Home', fromSample: false, names }).error, 'a name is needed');
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), srv = fs.readFileSync(new URL('../server.js', import.meta.url), 'utf8');
+  const fn = app.slice(app.indexOf('function wiringSaveAs('), app.indexOf('async function brewJobsFromVessels('));
+  assert.ok(/go\.focus\(\)/.test(fn), 'the pop-up starts on Save (Rule 2.83)');
+  assert.ok(app.includes("api('POST', '/ui/schemas', { name: to.name, own: true })"), 'a new name makes a new Schema first');
+  assert.ok(/b\.own && store\.config\.sample\) \{ delete store\.config\.sample/.test(srv), 'the new Schema is your own, not the sample');
+}
