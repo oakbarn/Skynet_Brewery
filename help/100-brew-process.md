@@ -104,6 +104,8 @@ Then the brew day running now stops, everything goes off (pumps, valves, heaters
 
 The Recipe, the Schema and your settings are never changed by it. It is the sample Process **BrewDay_New**, so you can change it.
 
+A Schema you already have with a **Start Brew Day** button gets **New Brew Day** by itself, once, when Skynet starts or the Schema is loaded: the button goes beside **Stop (all off)** (move it on the Build Tab if you like), and **BrewDay_New** is made from your own **BrewDay_Stop**. If you delete the button, it is not put back.
+
 The Brew Process screen shows every value as it is now.
 
 ## New Process commands

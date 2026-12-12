@@ -42,6 +42,7 @@ import { Hardware } from './lib/hardware.js';
 import { parseWifiReport, hydroFor, decodeBle, hydroForBle } from './public/hydrometer.js';
 import { importBeerXml } from './lib/beerxml.js';
 import { Control } from './lib/control.js';
+import { addNewBrewDay } from './lib/newbrewday.js';
 import { listSamples, loadSample } from './lib/samples.js';
 import { Schemas, tabLockedMsg } from './lib/schemas.js';
 import { cleanTransfers, cleanFirst, cleanLowFactor, isTank } from './public/transfers.js';
@@ -224,6 +225,14 @@ if (!STANDBY) mqtt.start();
 // Schemas (the Schema dropdown at the top) and Equipment Profiles (☰ Menu > Equipment Profile)
 const profiles = new EquipmentProfiles(path.join(path.dirname(CONFIG), 'equipment'));
 const schemas = new Schemas(store, { engine, hw, profiles });
+// New Brew Day (Rule 16.16, lib/newbrewday.js): a Schema with a Start Brew Day button gets its New Brew Day button and Process once,
+// when the Brain starts and when a Schema or a sample is loaded, so an update brings it without loading the sample again
+const catchUpNewBrewDay = () => {
+  if (IMPORT_BUILD) return;
+  try { const r = addNewBrewDay(store, engine); if (r.widgets.length || r.process) console.log(`New Brew Day added: ${[...r.widgets, ...(r.process ? ['Process BrewDay_New'] : [])].join(', ')}`); }
+  catch (e) { console.error(`New Brew Day not added: ${e.message}`); }
+};
+schemas.onLoaded = catchUpNewBrewDay;
 // Mash and Boil Profiles (Menu > Mash Profile / Boil Profile), shared by every Schema
 const brewProfiles = Object.fromEntries(Object.keys(PROFILE_KINDS).map(k => [k, new ProfileStore(path.join(path.dirname(CONFIG), 'profiles', k), k)]));
 schemas.tabLooks = brewProfiles.tab;      // a Tab Profile is only copied onto a Tab, never linked (Rule 2.62 #9)
@@ -329,6 +338,7 @@ engine.on('timerStart', ({ name, process }) => {
   try { engine.print(process, `Skynet: ${hopAlerts.start(name, `Process ${process}`)}`); } catch (x) { engine.print(process, `Skynet: no hop alerts (${x.message})`); }
 });
 if (schemas.ensure()) console.log(`Your setup is now the Schema "${store.config.schema.name}" (config/schemas)`);
+catchUpNewBrewDay();      // New Brew Day for the Schema loaded now (Rule 16.16)
 // no daily backup: a Schema is backed up every time a change is saved (OakBarn Brewery, 2026-11-13, Rule 9.17)
 
 // ---------------- live updates to browsers (Server-Sent Events) ----------------
@@ -1146,7 +1156,8 @@ async function route(req, res) {
     // its Interfaces are all simulated, and the whole panel goes to Simulator mode too, as for a new empty Schema (Rule 10.5)
     const wasSim = sim.cfg.on;
     if (!wasSim) sim.save({ on: true });
-    return ok(res, { ...loadSample(SAMPLES, smp[1], { store, engine, hw }), schema: store.config.schema, wasSim });
+    const loaded = loadSample(SAMPLES, smp[1], { store, engine, hw }); catchUpNewBrewDay();
+    return ok(res, { ...loaded, schema: store.config.schema, wasSim });
   }
 
   // Schemas: everyone sees the list, admins load, add, rename and delete
