@@ -92,6 +92,18 @@ So PreBrew starts with `ask_recipe`. With a Recipe loaded it goes straight on. W
 
 The dropdown starts on your **Brewer Type** (☰ Menu > Default settings). You can make the Recipe well before Brew Day on ☰ Menu > Recipe, and save it to the Recipe library to use again.
 
+## New Brew Day
+
+To brew again from the start, press **New Brew Day** on the Brew House Tab (beside **Start Brew Day** and **Stop (all off)**). It works any time, even in the middle of a brew day. (Skynet Rule 16.16)
+
+The **New Brew Day** pop-up starts on **Keep:** and the name of the Recipe now open. Pick it to brew that Recipe again, or pick **Saved Recipe** or a NEW Recipe, the same choices as No Recipe Found. Then **Open ▶**.
+
+Then the brew day running now stops, everything goes off (pumps, valves, heaters), the timers, alarms and hop alerts are cleared, and so are the numbers on the Reporting Tab (they went to the database at their step). The Brew Day starts again at step 1 with that Recipe.
+
+**✕** (or a click on **New Brew Day** again) closes it: no new Brew Day, nothing changes, the brew day goes on.
+
+The Recipe, the Schema and your settings are never changed by it. It is the sample Process **BrewDay_New**, so you can change it.
+
 The Brew Process screen shows every value as it is now.
 
 ## New Process commands
@@ -106,6 +118,7 @@ The Brew Process screen shows every value as it is now.
 | `open_all_valves` | opens every valve on the **Open all valves** list (never a tap water valve; how things are left after cleaning), then asks **Have you opened all Manual Valves?** and waits for **✔ Done** |
 | `all_pumps_off` | turns every pump off |
 | `ask_recipe` | with no Recipe loaded, the **No Recipe Found** pop-up (above); the Process waits until a Recipe is opened, IMPORTed or saved. With one loaded, it goes straight on. Skynet Rule 16.14. |
+| `pick_recipe` | the **New Brew Day** pop-up (above), even with a Recipe loaded: **Keep** goes on at once; another Recipe goes on once it is opened, IMPORTed or saved. With no Recipe loaded it is **No Recipe Found**. Skynet Rule 16.16. |
 | `wait_boil -1` | waits until the Boil Probe is 1 degree (in your Units) under today's boil temperature. See [Boil temperature](238-boil-temperature). Skynet Rule 1.18. |
 | `start skn_Boil_Timer` | starts the Skynet Boil Timer from the Recipe's boil time; the hop alerts follow it. See [The Skynet Brew Timers](246-skynet-brew-timers). Skynet Rule 2.68. |
 | `all_heaters_off` | turns every heater off: each Heating Element (on any method, so its PID or Hysteresis can't turn it back on), any older PID, Hysteresis, Duty Cycle or Deadband control, and each gas burner (its Solenoid Gas Valve closed, its igniter off). The same heaters as Emergency Off. Skynet Rule 6.15. |

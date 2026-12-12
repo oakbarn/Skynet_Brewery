@@ -40,6 +40,7 @@ export const COMMANDS = [
   ['import_recipe', 'a .bsmx or .xml file'], ['start_hop_alerts', 'hop alerts for the boil'], ['stop_hop_alerts', 'stop the hop alerts'], ['hop_alert', 'one hop alert: "Pre Boil", "Mash", "1st Wort", "Hop Stand High", "Fermenter" ...'],
   ['take_reading', 'a gravity read by hand (Refractometer or Glass), waits for it'],
   ['ask_recipe', 'no Recipe loaded: the No Recipe Found pop-up, waits for one'],
+  ['pick_recipe', 'the New Brew Day pop-up: keep this Recipe or pick another, then goes on'],
   ['recipe_steps', 'the Recipe\'s own extra steps: recipe_steps "Boil", "start" (or "end")'],
   // the Transfer Profile (Rule 16.15): a row and the litres
   ['transfer', 'fill or move a volume: transfer "Tap Water to HLT", liters (a Transfer Profile row)'],

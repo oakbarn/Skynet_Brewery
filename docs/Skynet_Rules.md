@@ -6733,6 +6733,17 @@ with their SPG Rate (seconds per gallon)").
 Help 250, 22 and 155. **Both programs:** the BruControl Import maps OakBarn Brewery's SPGal and Current Volume Globals later
 (Importer Sandbox, Change Pattern 2; the Importer build is on hold).
 
+16.16 **New Brew Day: start a fresh Brew Day, keep the Recipe or change it** (OakBarn Brewery, 2026-12-12: "Need a method to restart
+a fresh brew day", "also change recipe"; picked A, a New Brew Day button). The 3 Vessel 1 Pump sample's Brew House has a **New Brew
+Day** Process Widget beside Start Brew Day and Stop (all off), running the sample Process **BrewDay_New**. It works any time, even
+mid brew day. Its one pop-up is the confirmation: the Process command **`pick_recipe`** shows the **New Brew Day** pop-up even with a
+Recipe loaded, its dropdown starting on **Keep: <the Recipe now open>**, then Saved Recipe and the NEW Recipe choices of No Recipe
+Found (Rule 16.14). Keep goes on at once; another Recipe goes on once it is opened, IMPORTed or saved; with no Recipe loaded it is No
+Recipe Found. **✕** (or the button clicked again) stops it and nothing changes. Then BrewDay_New stops the brew day running, turns
+everything off, clears the timers, alarms, hop alerts and the Reporting Tab values (sent to the database at their step), and
+restarts BrewDay_Flow at step 1. It never changes the Recipe, the Schema or saved settings. Done by voice never answers the pop-up.
+Help 100, 22, 5. **Both programs:** the BruControl Import has no Recipe step and no New Brew Day (only written in Skynet Processes).
+
 ## 17. Recipes
 
 17.1 **The Recipe tab follows Fritz's layout** (☰ Menu > Recipe, 2026-10-31): IMPORT and NEW at the top, Cancel and Save,
@@ -8549,6 +8560,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-12: Added Rule 16.16 New Brew Day (OakBarn Brewery: "Need a method to restart a fresh brew day", "also change recipe"; picked A): a New Brew Day button on the 3 Vessel 1 Pump Brew House (sample Process BrewDay_New) and the Process command `pick_recipe` (the New Brew Day pop-up, Keep this Recipe or pick another, ✕ changes nothing); then everything off, timers, alarms and Reporting values cleared, BrewDay_Flow again from step 1. Start Brew Day and Stop (all off) narrowed to fit the row. Help 100, 22, 5 (and French). Checked against both programs: the BruControl Import has no Recipe step.
 - 2026-12-12: Added Rule 5.47 Add equipment ➕ has the Sparge Arm, the Steam Slayer and an Open IP (OakBarn Brewery: "In equipment add sparge arm and steam slayer and open IP"): new Sparge_Arm TC Pipe Fittings Widget (Skynet picture 302, one IP, far end closed), Steam Slayer and Steam Slayer with Reducer (2.0 TC), and Open IP (an IP point) on the Add equipment list. Help 2 (and French). (thread "Add Sparge Arm, SteamSlayer and Open IP")
 - 2026-12-11: Rule 5.37 Sparge Return and Steam Slayer bundle (OakBarn Brewery: "steam slayer and sparge move with vessel unless the IP connection to vessel is unlocked, then as a unit by itself"): pieces carry chainOf/chainK; joined run moves with its vessel, unlocked run moves as one unit. Help 153 EN+FR.
 - 2026-12-11: Rule 5.37 Rejoin let-go ends (OakBarn Brewery: "These pipes got unjoined by accident", "Each IP should be numbered"): red/plain pipe ends are numbered join choices, picking joins, bends only with no real IP near, red end drag rejoin (pipe moves when its other end is free), 🔗 Rejoin ends button. Help 24 EN+FR.

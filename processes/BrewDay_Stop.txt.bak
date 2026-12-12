@@ -1,0 +1,25 @@
+//BrewDay_Stop
+// Use at YOUR own Risk! Follow Your Own Safety Guidelines. You are Responsible.
+//MIT License Granted for all Scripts and Configurations
+//Copyright © OakBarn Brewery 2026
+//Stops the brew day and turns everything off.
+stop "BrewDay_Flow"
+stop "looper_Advance_Switch"
+stop "wgt_TMR_Step~timer_BH"
+stop "wgt_TMR_Brew~day_BH"
+stop_hop_alerts
+wgt_ALM_Step~alarm_BH = false
+wgt_SW_Advance_BH.visible = false
+BM_22_DO@Pump_Pump_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = false
+BM_25_DO@Valve_E_Mash~tun~out_BH = false
+BM_26_DO@Valve_E_Kettle~out_BH = false
+BM_27_DO@Valve_E_To~mash~tun_BH = false
+BM_28_DO@Valve_E_To~kettle_BH = false
+BM_29_DO@Valve_E_To~fermenter_BH = false
+HLT_Vessel.BM_8_DO@H_Element_HLT~element_BH = off
+BK_Vessel.BM_9_DO@H_Element_Kettle~element_BH = off
+BM_30_DO@Chill_Chiller~water_BH = false
+gblV_Brew_Status = 0
+wgt_TXT_Advance~label_BH = "Stopped"
+wgt_TXT_Step~text_BH = "Stopped. Everything is off."
