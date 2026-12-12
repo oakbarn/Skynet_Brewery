@@ -301,6 +301,7 @@
   { "id": 298, "file": "Other_Equipment/Skynet_Igniter_Flat_Plate_Off.svg" },
   { "id": 299, "file": "Other_Equipment/Skynet_Igniter_Flat_Plate_On.svg" },
   { "id": 300, "file": "Other_Equipment/Skynet_Igniter_Pilot_Off.svg" },
-  { "id": 301, "file": "Other_Equipment/Skynet_Igniter_Pilot_On.svg" }
+  { "id": 301, "file": "Other_Equipment/Skynet_Igniter_Pilot_On.svg" },
+  { "id": 302, "file": "Other_Equipment/Skynet_TC15_Sparge_Arm.svg" }
  ]
 }

@@ -2223,6 +2223,12 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   298-301, and **Width** and **Height** shown only then). Its Graphic follows its Igniter Type and Overlay Type. **Overlay** (while the
   Igniter is On): **Small Flashing Lightning Bolt** (to start), **Red Glow**, **Orange Glow** or **Yellow Glow**. A Gas Burner Valve has
   no Overlay of its own (2026-12-07: "The Flame is enough to know it is on").
+  An **Integrated** Igniter's Overlay is drawn **on top of its Burner's picture**, at the Igniter's spot on the front center jet, at least
+  14 px wide (2026-12-12: "clicking burner does nothing": the burner shows no flames for its first 8 s, and the Overlay was drawn on the
+  Igniter itself, a few pixels wide and under the burner picture, so a click looked dead). It shows from the click until the Igniter turns off.
+  An **Integrated** Igniter **follows its Burner's .API** for the Burner Voice Command (2026-12-12: "Brew Kettle burner does not work on
+  voice": its Igniter's .API was Off, so "Turn on Brew Kettle Burner" stopped at the Igniter): the Gas Valve at Read & Control is enough;
+  a Gas Valve that is not turns nothing on. A **Stand Alone** Igniter keeps its own .API (Rule 6.14).
   Help 248.
 
 2.76 **A dialog with a selection or menu at the top keeps its top frozen** (OakBarn Brewery, 2026-11-27, of the Setup Interview: "Also
@@ -3891,6 +3897,18 @@ same way as a Hose Bib's Inlet (Rule 18.52 #7, "if another valve is on that side
   stood still under the valve. On the Water Tab both valves are fed from the plain Tap Water Supply IP, so they work as before.
 Help 31 (and French). Checked against both programs: the BruControl Import brings pipes in as they are and draws no flow; nothing
 changes there.
+
+5.47 **Add equipment ➕ has the Sparge Arm, the Steam Slayer and an Open IP** (OakBarn Brewery, 2026-12-12, word for word: "In
+equipment add sparge arm and steam slayer and open IP"). On the Edit layout bar, **Add equipment ➕** lists, after the Ice Water Can:
+- **Sparge Arm:** a TC Pipe Fittings Widget (Template Sparge_Arm, Skynet picture 302), the same Sparge Arm a vessel's Sparge Return
+  draws inside the vessel (Rule 19.5): a 1.5 TC end with its one IP, a pipe across, its end turned down, spray holes along it. Its far
+  end is closed (no IP there): the water sprays out of the holes. Put its IP on the vessel's Sparge IP from inside; Flip Horizontal
+  for a Sparge IP on the right.
+- **Steam Slayer** and **Steam Slayer with Reducer (2.0 TC)**: the Templates Steam_Slayer and Steam_Slayer_Reducer that the Setup
+  Interview and the Vessel Device Builder put on a vessel's Steam Slayer IP (Rule 19.13), now also by themselves.
+- **Open IP:** a plain IP point (the same as Elbows, Tees … > IP point): an opening with nothing joined to it yet.
+Each one is made on the 🔨 Build Tab, like every new thing (Rule 4.1), with no Properties box (double-click it for them). Help 2 (and
+French). Checked against both programs: the BruControl Import makes none of these by itself; nothing changes there.
 
 ## 6. Devices, connections and safety
 
@@ -8543,9 +8561,12 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 
 ## Change log
 - 2026-12-12: Added Rule 16.16 New Brew Day (OakBarn Brewery: "Need a method to restart a fresh brew day", "also change recipe"; picked A): a New Brew Day button on the 3 Vessel 1 Pump Brew House (sample Process BrewDay_New) and the Process command `pick_recipe` (the New Brew Day pop-up, Keep this Recipe or pick another, ✕ changes nothing); then everything off, timers, alarms and Reporting values cleared, BrewDay_Flow again from step 1. Start Brew Day and Stop (all off) narrowed to fit the row. Help 100, 22, 5 (and French). Checked against both programs: the BruControl Import has no Recipe step.
+- 2026-12-12: Added Rule 5.47 Add equipment ➕ has the Sparge Arm, the Steam Slayer and an Open IP (OakBarn Brewery: "In equipment add sparge arm and steam slayer and open IP"): new Sparge_Arm TC Pipe Fittings Widget (Skynet picture 302, one IP, far end closed), Steam Slayer and Steam Slayer with Reducer (2.0 TC), and Open IP (an IP point) on the Add equipment list. Help 2 (and French). (thread "Add Sparge Arm, SteamSlayer and Open IP")
 - 2026-12-11: Rule 5.37 Sparge Return and Steam Slayer bundle (OakBarn Brewery: "steam slayer and sparge move with vessel unless the IP connection to vessel is unlocked, then as a unit by itself"): pieces carry chainOf/chainK; joined run moves with its vessel, unlocked run moves as one unit. Help 153 EN+FR.
 - 2026-12-11: Rule 5.37 Rejoin let-go ends (OakBarn Brewery: "These pipes got unjoined by accident", "Each IP should be numbered"): red/plain pipe ends are numbered join choices, picking joins, bends only with no real IP near, red end drag rejoin (pipe moves when its other end is free), 🔗 Rejoin ends button. Help 24 EN+FR.
 - 2026-12-11: Rule 2.75 and Rule 18.18 (OakBarn Brewery: "How do I get to the Igniter Properties", "Have a Group Burners", "The Igniter should have had the glow and on for 10 seconds (settable)", "This alarm should display anytime a burner is lit and program can only proceed when it is acknowledged", "the fore and Back colors are not working", "Dead space did not get set in the interview"): the Gas Valve's Igniter (built in) row has ✏ Open (the Igniter's Properties, then back to the Gas Valve; the Igniter's Built into the Burner row opens the Burner); a Burners picture group (every burner, flame and igniter picture; a Gas Valve's lists start on it); every Gas Valve is a gas burner (DO@Valve_Sgas, as Rule 18.18 says; one from the Build Tab was DO@Valve_E, so its Igniter never fired and no Burner Lit Alarm came) and never draws an Overlay; the Igniter's On Time (seconds), 10 to start, Default settings Igniter On Time; a Process that turns a burner on waits until its Burner Lit Alarm is acknowledged; a Build Tab Gas Valve gets its Burner Lit Alarm; Voice Command same as Label leaves out the characters an API_Name can't have (the "?" of "Burner Lit?" refused every Save, so the alarm's colors never changed); the Setup Interview's Dead Space and Safe Element Volume go on the vessel it builds. Help 13, 57, 248. Checked against the Importer: it makes no Gas Valves or Burner Lit Alarms.
+- 2026-12-12: Rule 2.75 (OakBarn Brewery: "clicking burner does nothing"; it lit after 10 s): an Integrated Igniter's Overlay (Small Flashing Lightning Bolt or Glow) is drawn on top of its Burner at the Igniter's spot, big enough to see, from the click until the Igniter turns off; the Igniter's own tiny copy under the burner is dropped. The Brain was already turning the gas and Igniter on at once; only the picture gave no sign. Checked against both programs: Panel only.
+- 2026-12-12: Rules 2.75, 6.18 (OakBarn Brewery: "Brew Kettle burner does not work on voice"): the Burner Voice Command needed the Igniter at Read & Control too (2026-12-06 "both must be Read & Control"), and a built Igniter's .API is Off, so the gas never opened. An Integrated Igniter now follows its Gas Valve's .API; a Stand Alone Igniter keeps its own. Help 248, 251 (and French). Checked against both programs: Panel only.
 - 2026-12-10: Added Rule 2.83 A Yes / No pop-up starts on Yes (OakBarn Brewery, his save-defaults picture: "Default to Yes Not Help"): the shared Yes / No pop-up puts the focus on Yes when it opens, not on the ☰.
 - 2026-12-08: Rule 6.14 How is the MQTT Broker connected (OakBarn Brewery: "only offer what is possible so we do not confuse user"; "the appropriate boxes and Check marks for Cloud or Home"): Settings > MQTT and voice has Home network / Cloud Tick Boxes in place of the Encrypted (TLS) switch; Home = plain, port 1883, then On this computer (the Brain, localhost filled in), On Home Assistant or On another Pi or computer, each with What to do steps (Brain steps by its computer: Windows, Pi or Linux, Mac); Pi first install step [6/7] installs Mosquitto on y; Move Brain step 4. MQTT; Cloud = TLS, port 8883; Broker address hints for each. Help 15 (and French). Checked against both programs: the BruControl Import has no MQTT.
 - 2026-12-10: Setup Interview markups (OakBarn Brewery): 4.17 What is Vessel n used for? starts on the use still needed (2 vessels: BK, HLT or BK and HLT -> Mash Tun, Mash Tun -> BK and HLT; Vessel 3 = the one of HLT, Mash Tun, BK left; Vessel 2 of 3 only when Vessel 1 is BK and HLT; not found, and Vessel 4 on: nothing ticked); 6.12 the focus on the highest blue ⚙ Set, all saved: Next ▶; the ⚙ Set pop-up of an Igniter (Igniter Type, Overlay Type, Overlay, then 💾 Save) and a Pump (Cover, Overlay, then 💾 Save); Open IP warning in his words; 7.1 a section with one item or none not shown, and the counts list gone; the Vessel Builder panel shows only what is still to pick (no ✓ lines, no panel when nothing is left) and sits under the Edit layout bar. Help 166, 248.

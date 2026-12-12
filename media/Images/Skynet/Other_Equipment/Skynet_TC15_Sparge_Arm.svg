@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 40" width="160" height="40">
+  <!-- Skynet Sparge Arm: a 1.5 TC ferrule (left, its IP: it goes on the vessel's Sparge IP from inside), a pipe across the vessel, its end turned down, spray holes along it -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M8 10 H140 q9 0 9 9 V34" stroke="#8a8f96" stroke-width="9"/>
+    <path d="M8 10 H140 q9 0 9 9 V34" stroke="#d6dade" stroke-width="3"/>
+  </g>
+  <rect x="0" y="1" width="8" height="18" rx="1.5" fill="#b8bdc3" stroke="#6b7178" stroke-width="1"/>
+  <g stroke="#4fa3e0" stroke-width="2" stroke-dasharray="2.5 2">
+    <path d="M40 16 v12"/><path d="M62 16 v12"/><path d="M84 16 v12"/><path d="M106 16 v12"/><path d="M128 16 v12"/>
+  </g>
+</svg>

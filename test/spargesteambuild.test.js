@@ -20,7 +20,7 @@ assert.deepEqual(ss.ipPos, { start: '0,0.548', end: '0.176,0.995' }); assert.equ
 assert.match(fs.readFileSync(path.join(ROOT, 'media', ss.image), 'utf8'), /viewBox="0 0 91 93"/, 'his own picture, pixel for pixel');
 assert.ok(ss.upright, 'never turned: flipped on the left side');
 assert.match(fs.readFileSync(path.join(ROOT, 'lib', 'skynetpicids.json'), 'utf8'), /"id": 292, "file": "Other_Equipment\/Skynet_TC15_Steam_Slayer\.svg"/);
-assert.match(app, /const PLAIN_FIT_KINDS = \[[^\]]*'steamSlayer'\]/);
+assert.match(app, /const PLAIN_FIT_KINDS = \[[^\]]*'steamSlayer'[^\]]*\]/);
 // the chain pieces it uses
 assert.deepEqual([VB_PIECE_TPL.instrumentTee, VB_PIECE_TPL.reducer, VB_PIECE_TPL.steamSlayer, VB_PIECE_TPL.tee], ['Instrument_Tee', 'Reducer_2_1_Concentric', 'Steam_Slayer', 'Tee']);
 

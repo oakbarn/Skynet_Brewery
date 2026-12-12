@@ -107,8 +107,22 @@ assert.equal(store.getProp('MB_D40_DO_HA~Pi_BH', 'state'), true);
 // 8. Voice Commands ticked: a new item's .API starts at Read & Control (Rule 6.14, OakBarn Brewery picked "Read & Control"), a board reading Read Only
 { const app = fs.readFileSync(path.join(root, 'public/app.js'), 'utf8');
   assert.match(app, /work\.api = work\.api \|\| apiStartOf\(work\);/);
-  assert.match(app, /if \(!voiceOn\(\) \|\| known\(w\.name\) \|\| API_NO_VALUE\.includes\(w\.type\)\) return 'off';/);
-  assert.match(app, /\['temperature', 'digitalIn', 'analogIn'\]\.includes\(w\.type\) \? 'get' : 'getput'/); }
+  assert.match(app, /if \(!voiceOn\(\) \|\| \(!fresh && known\(w\.name\)\) \|\| API_NO_VALUE\.includes\(w\.type\) \|\| !hasDbValue\(w\)\) return 'off';/);
+  assert.match(app, /\['temperature', 'digitalIn', 'analogIn'\]\.includes\(w\.type\) \? 'get' : 'getput'/);
+  // the Setup Interview too (2026-12-11, "Did not automatically set .api"): its pump box starts it and keeps it, and its build gives every new one it
+  assert.match(app, /dbToWork\(work\); work\.apiName = an; \}/);
+  assert.match(app, /Object\.assign\(w, dbOfBox\(w, pumpBoxOf\(a, n\)\)\); a\[q\.id\] = pumpBoxClean\(w\);/);
+  assert.match(app, /readFields\(obj, body\); unfill\(\); obj\._afterAttr\?\.\(\);/);
+  assert.match(app, /apiStartNew\(draft\.elements\.filter\(e => !wasEl0\.has\(e\)\)\);/);
+  const { PUMP_BOX_KEYS } = await import('../public/setupinterview.js');
+  assert.ok(PUMP_BOX_KEYS.includes('api') && PUMP_BOX_KEYS.includes('database'));
+  // apiStartOf + apiStartNew as they run: new items Read & Control (a probe Read Only), an Off picked kept, nothing with Voice Commands off
+  const grab = n => { const i = app.indexOf(`function ${n}(`); let d = 0, j = app.indexOf('{', i); for (; j < app.length; j++) { if (app[j] === '{') d++; else if (app[j] === '}' && !--d) break; } return app.slice(i, j + 1); };
+  const run = voice => new Function('S', 'draft', 'voiceOn', 'hasDbValue', `const API_NO_VALUE = ['gGlobal', 'global', 'picture', 'label', 'manual']; ${grab('apiStartOf')} ${grab('apiStartNew')} return apiStartNew;`)(
+    { config: { elements: [] } }, null, () => voice, e => !['picture', 'label', 'manual', 'gGlobal'].includes(e?.type));
+  const els = () => [{ name: 'P', type: 'digitalOut' }, { name: 'T', type: 'temperature' }, { name: 'O', type: 'digitalOut', api: 'off' }, { name: 'L', type: 'label' }];
+  const on = els(); run(true)(on); assert.deepEqual(on.map(e => e.api), ['getput', 'get', 'off', undefined]);
+  const off = els(); run(false)(off); assert.deepEqual(off.map(e => e.api), [undefined, undefined, 'off', undefined]); }
 
 console.log('Home Assistant Pi relay tests passed');
 process.exit(0);

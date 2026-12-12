@@ -683,7 +683,7 @@
  "Click points on the tab. Double-click or Enter to finish, Esc to cancel.": "Cliquez des points sur le Tab. Double-clic ou Entrée pour finir, Échap pour annuler.",
  "A hose bends: click points for it to curve through. Double-click or Enter to finish, Esc to cancel. Loose ends get a coupling (an IP).": "Un tuyau souple qui se courbe : cliquez des points par lesquels il passe. Double-clic ou Entrée pour finir, Échap pour annuler. Les bouts libres reçoivent un raccord (un IP).",
  "Fittings and IPs: an IP point, a tee, elbows, a cross, a coupling or a cap. Pick one and it is made on the 🔨 Build Tab": "Raccords et IPs : un point IP, un té, des coudes, une croix, un manchon ou un bouchon. Choisissez-en un et il est créé sur le 🔨 Build Tab",
- "Equipment Widgets: chillers, coils, trub filter, RIMS tube, pipe fittings": "Equipment Widgets : refroidisseurs, serpentins, filtre à trub, tube RIMS, raccords de tuyau",
+ "Equipment Widgets: chillers, coils, trub filter, RIMS tube, Sparge Arm, Steam Slayer, Open IP": "Equipment Widgets : refroidisseurs, serpentins, filtre à trub, tube RIMS, Sparge Arm (bras de rinçage), Steam Slayer, Open IP (IP ouvert)",
  "↩ Put back: undoes the last move, unlock or swap (Ctrl+Z). Up to 30 steps.": "↩ Put back : annule le dernier déplacement, déverrouillage ou échange (Ctrl+Z). Jusqu'à 30 étapes.",
  "Opens the {0} tab": "Ouvre l'onglet {0}",
  "Turn or flip the picked fitting or vessel. Its IPs and what is joined to it follow.": "Tourner ou retourner le raccord ou la cuve choisi. Ses IPs et ce qui y est relié suivent.",

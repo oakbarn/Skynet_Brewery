@@ -2225,7 +2225,7 @@ const isFitting = g => g && g.kind === 'ip' && g.fitting && g.fitting !== 'point
 // settings but where they are (.x .y) and how big (.width .height), plus Autosize to pipe: on (the default) a fitting takes
 // the size of the pipes joined to its IPs, and Width and Height are greyed out until it is switched off. Turning and flipping
 // stay on the Edit layout bar's turn buttons. Pipe fittings have no Clone. A Manual Valve is not one: it is its own Widget.
-const PLAIN_FIT_KINDS = ['tee', 'elbow90', 'elbow45', 'u', 'reducer', 'cap', 'check', 'sightGlass', 'steamSlayer'];      // a check valve too: always one way, its orientation shows which (Fritz, 2026-10-28)
+const PLAIN_FIT_KINDS = ['tee', 'elbow90', 'elbow45', 'u', 'reducer', 'cap', 'check', 'sightGlass', 'steamSlayer', 'spargeArm'];      // a check valve too: always one way, its orientation shows which (Fritz, 2026-10-28)
 const plainFittings = fs => (fs || []).some(f => f.kind !== 'none') && (fs || []).every(f => f.kind === 'none' || (PLAIN_FIT_KINDS.includes(f.kind) && !f.thermowell));
 const isPlainUnit = g => isUnit(g) && plainFittings(g.fittings);
 const isIpFit = g => isFitting(g) && g.fitting !== 'manualValve';
@@ -2475,7 +2475,7 @@ function sizeFitting(g) {
 }
 // Skynet gives every pipe, hose, fitting and IP widget a fixed name (Fritz: Pipe_1, Pipe_2, Elbow_1 ...). It is shown in
 // its settings and in the IP lists but cannot be typed over; the Label stays free text. Vessels keep the names users give them.
-const NAME_PREFIX = { text: 'w_Text', point: 'IP', pipe: 'Straight', tee: 'Tee', elbow90: 'Elbow', elbow45: 'Elbow45', cross: 'Cross', manualValve: 'ManualValve', primingTee: 'PrimingTee', steamSlayer: 'SteamSlayer', coupling: 'Coupling', qd: 'QD', cap: 'Cap' };
+const NAME_PREFIX = { text: 'w_Text', point: 'IP', pipe: 'Straight', tee: 'Tee', elbow90: 'Elbow', elbow45: 'Elbow45', cross: 'Cross', manualValve: 'ManualValve', primingTee: 'PrimingTee', steamSlayer: 'SteamSlayer', spargeArm: 'SpargeArm', coupling: 'Coupling', qd: 'QD', cap: 'Cap' };
 const autoPrefix = g => g.kind === 'pipe' ? (g.hose ? 'Hose' : 'Pipe') : g.kind === 'ip' && !g.port ? NAME_PREFIX[g.fitting || 'point'] || 'IP' : g.kind === 'text' ? 'w_Text' : null;
 // Every Widget has a Name and a Label, and the Label is never blank (OakBarn Brewery, 2026-11-15: "All Widgets get a name and label",
 // Rule 3.14). Pipes, hoses and pipe fittings keep their own Names (Pipe_1, Hose_1, Tee_1, Elbow_1); a blank Label starts as the Name in
@@ -3662,6 +3662,7 @@ function igniteBolt(n, e, e0, on, img) {
   // (2026-12-07: "On pilot light": a Pilot Light burner has no bolt, only the flames at 8 s)
   const bolt = (e.imageOn || '') === IGNITE_PIC, mine = bolt || isGasBurner(e);      // an Igniter shows its own Overlay while it is On (2026-12-08)
   let b = n.querySelector(':scope > .igniteBolt');
+  burnerIgSpot(n, e);
   if (!mine || !on || editing) { n._igniteAt = 0; clearTimeout(n._igniteT); b?.remove(); return img; }
   const at = n._igniteAt ||= Date.now(), gone = Date.now() - at, left = IGNITE_MS - gone;
   if (left <= 0) { b?.remove(); return img; }
@@ -3669,6 +3670,21 @@ function igniteBolt(n, e, e0, on, img) {
   if (!bolt && gone >= FLAME_AT_MS) return img;
   clearTimeout(n._igniteT); n._igniteT = setTimeout(() => { if (n.isConnected) fillEl(n, e0); }, (gone < FLAME_AT_MS ? FLAME_AT_MS - gone : left) + 50);      // the flames at 8 s, the bolt gone at 10 s
   return gone < FLAME_AT_MS ? e.imageOff || img : img;
+}
+// a Burner's built-in Igniter while it is On (OakBarn Brewery, 2026-12-12, "clicking burner does nothing": the burner showed no flames for
+// its first 8 s and the Igniter's Overlay was drawn on the Igniter, a few pixels wide and under the burner picture, so a click looked dead):
+// its Overlay, the Small Flashing Lightning Bolt or its Glow, is drawn on the Burner's picture at the Igniter's spot, big enough to see
+function burnerIgSpot(n, e) {
+  const ig = !editing && n.dataset.name === e.name && isGasBurner(e) ? burnerIgniter(e) : null;
+  const gl = ig && S.values[ig.name]?.state ? ig.igniterGlow || 'bolt' : '';
+  let s = n.querySelector(':scope > .burnerIg');
+  if (!gl) { s?.remove(); return; }
+  if (!s) { s = h('div', { class: 'burnerIg', 'aria-hidden': 'true' }); n.append(s); }
+  const t = IGNITER_BURNER[ig.igniter] || igniterOnBurner(ig) || IGNITER_BURNER.flat, f = t.at;
+  s.style.left = `${(f.x + f.w / 2) * 100}%`; s.style.top = `${(f.y + f.h / 2) * 100}%`;
+  s.classList.toggle('bolt', gl === 'bolt');
+  if (gl === 'bolt') { if (!s.firstChild) s.innerHTML = IGNITE_BOLT; s.style.removeProperty('--igGlow'); }
+  else { s.replaceChildren(); s.style.setProperty('--igGlow', IGNITER_GLOW_COLOR[gl] || IGNITER_GLOW_COLOR.red); }
 }
 function fillEl(n, e0) {
   // a clone shows its parent's values, with its own Visible (a Process moving the parent leaves the clone where it is)
@@ -3852,7 +3868,7 @@ function fillEl(n, e0) {
   }
   n.classList.toggle('on', on && e.type !== 'picture');
   img = igniteBolt(n, e, e0, on, img);      // firing: the burner without flames, the bolt on its jet
-  { const gl = e.igniter && on && !editing ? e.igniterGlow || 'bolt' : '', col = IGNITER_GLOW_COLOR[gl];      // an Igniter while it is On: its Overlay (2026-12-08)
+  { const gl = e.igniter && on && !editing && !burnerOfIg(e) ? e.igniterGlow || 'bolt' : '', col = IGNITER_GLOW_COLOR[gl];      // an Igniter while it is On: its Overlay (2026-12-08)
     n.classList.toggle('igGlow', !!col); if (col) n.style.setProperty('--igGlow', col); else n.style.removeProperty('--igGlow');
     let ib = n.querySelector(':scope > .igBolt'); if (gl === 'bolt' && !ib) { ib = h('div', { class: 'igBolt', 'aria-hidden': 'true' }); ib.innerHTML = IGNITE_BOLT; n.append(ib); } else if (gl !== 'bolt') ib?.remove(); }
   n.classList.toggle('vhidden', v.visibility === 'hidden' || v.hidden === true || (e.type === 'alarm' && !!e.alarmClass && !v.active) || (e.type === 'soundPlayer' && !v.active));   // .hidden = true wins over .visible = true; an Alarm Widget shows only while it is On (Rule 7.21; faint in Edit layout)
@@ -4166,6 +4182,7 @@ function updateEl(name) {
   const n = $(`#ws .el[data-name="${CSS.escape(name)}"]`);
   const e = elNamed(name);
   if (n && e) fillEl(n, e);
+  { const b = e?.burnerOf && burnerOfIg(e); const bn = b && $(`#ws .el[data-name="${CSS.escape(b.name)}"]`); if (bn) fillEl(bn, b); }      // a built-in Igniter: its Overlay shows on its Burner
   const tn = !e && $(`#ws .gfx.txt[data-tname="${CSS.escape(name)}"]`), t = !e && L().graphics.find(g => g.kind === 'text' && g.name === name);
   if (t && (gTab(t) === wsName) !== !!tn) renderWs();          // a Process moved it to or from this Tab (.tab)
   else if (t && tn) fillText(tn, t);
@@ -7844,7 +7861,11 @@ const WGT_TYPES = () => [
 const VESSEL_ROWS = [['🔨 Build a Vessel (a plain stainless pot, then its parts) ...', () => vesselBuilder()], ['Skynet Vessel Templates (build on them) ...', () => addVessel('widget')], ['Integrated vessel (ready-made) ...', () => addVessel('integrated')],
   ['Manual vessel (BrewZilla, DigiBoil: you set it by hand)', () => { const r = am('Manual vessel'); return addThing(r[1], r[2], r[3]); }]];
 // pipe fittings are TC Pipe Fittings now (Rule 5.25). Each row shows its plain name (it showed the hidden key, and did nothing, before)
-const EQUIP_ROWS = () => Object.entries(VESSELS).filter(([k]) => k !== 'vessel' && !['eqTee', 'eqElbow90', 'eqElbow45', 'eqCross'].includes(k)).map(([k, t]) => [t, () => addEquipment(k)]);
+// then the Sparge Arm, the Steam Slayer and an Open IP (OakBarn Brewery, 2026-12-12: "In equipment add sparge arm and steam slayer and open IP";
+// Rule 5.47): the same pieces the Setup Interview and Vessel Device Builder put on a vessel, one by one, on the 🔨 Build Tab
+const EQUIP_ROWS = () => [...Object.entries(VESSELS).filter(([k]) => k !== 'vessel' && !['eqTee', 'eqElbow90', 'eqElbow45', 'eqCross'].includes(k)).map(([k, t]) => [t, () => addEquipment(k)]),
+  ...EQUIP_PIECES.filter(([, n]) => tplOf('fitting', n)).map(([t, n]) => [t, () => addTcFit(n)]), ['Open IP', () => addIpFit('point')]];
+const EQUIP_PIECES = [['Sparge Arm', 'Sparge_Arm'], ['Steam Slayer', 'Steam_Slayer'], ['Steam Slayer with Reducer (2.0 TC)', 'Steam_Slayer_Reducer']];
 const FIT_ROWS = () => Object.entries(FITTINGS).filter(([k]) => !TC_FIT_TPL[k] && k !== 'manualValve').map(([k, t]) => [t, () => addIpFit(k)]);     // elbows, tees and crosses are TC Pipe Fittings (Rule 5.25)
 // a dropdown whose first line is its name; picking a row runs it and the dropdown shows its name again
 function fillPick(sel, head, groups) {
@@ -8427,7 +8448,8 @@ async function buildBrewery(a, how) {
     const sump = isSumpType(ty), k = ivPumpModel(a, n), box = pumpBoxOf(a, n);
     const e = { type: MANUAL_PUMP_TYPE, subtype: 'pump', label: manifoldLabel(a, key), workspace: tab, x: mx, y: mY, w: 150, h: 150, ipIn: 'left', ipOut: 'right',
       ...(sump ? sumpPics(k) : { imageOff: pumpPic(k), cover: pumpCoverOf(a, n) }), imageOverlay: box.imageOverlay ?? newOverlay('pump'),
-      hideValue: true, tap: box.tap || 'toggle', onText: 'ON', offText: 'OFF', confirmation: true };
+      hideValue: true, tap: box.tap || 'toggle', onText: 'ON', offText: 'OFF', confirmation: true,
+      ...Object.fromEntries(['apiName', 'api', 'database'].filter(k => box[k]).map(k => [k, clone(box[k])])) };      // its box's Voice Command, .API and Database
     mx += 180; e.name = widgetSuggestion(e); autoNamed.add(e); keepOnBuild(e); stackNew(e); draft.elements.push(e); pMade.push(e); mp++;
   }
   // Skynet's Pre-Made Manifold picked (Rule 2.75, 2026-12-08, his 3 vessel 1 pump pictures): its pipes and fittings under the vessels,
@@ -8515,6 +8537,7 @@ async function buildBrewery(a, how) {
   for (let n = 1; n <= (fermentorCountOf(a.fermentorCount) || 0); n++) { const c = a[`f${n}Cool`];
     if ((c in COOL_SKY_START || c === 'peltier') && !fermSkyOn(a, n)) manualCtl(`f${n}`, (FERMENTOR_COOLS.find(([k]) => k === c)?.[1] || 'Cooling'), MONITOR_NOTE); }
   labelFromName(draft);      // every built Widget's blank Label is its Name (Rule 18.15)
+  apiStartNew(draft.elements.filter(e => !wasEl0.has(e)));      // each new one's .API as on the Build Tab (Rule 6.14)
   seatIgniters(draft);       // each Burner's Igniter on its jet (Rule 2.75)
   renderTabs(); renderWs();
   // kept on the Brain at once, so the Build is never lost, even if Skynet, the Brain or the computer is shut down before it is
@@ -15721,7 +15744,7 @@ async function attrEntry(attr, obj) {
   const r = await layerDialog(titleCase(attr.title), b => { body = b; b.classList.add('attrBody'); bindForm(b, attr.fields, obj); }, !!attr.canDelete && !view, { bottom: !attr.noBottom, view });
   if (r === 'delete') { unfill(); return $('#dlg').close('delete'); }      // the Properties pop-up's Delete is the dialog's Delete (it asks first)
   if (r !== 'ok') return unfill();
-  readFields(obj, body); unfill();
+  readFields(obj, body); unfill(); obj._afterAttr?.();
   if (attr.redraw) { const t = $('#dlgBody [data-k="' + attr.redraw + '"]'); if (t) t.dispatchEvent(new Event('change', { bubbles: true })); }      // what it changed shows on the dialog (a User pump's Power and Speed Control)
   for (const inp of $$('#dlgBody [data-k]')) {
     const k = inp.dataset.k, kind = inp.dataset.kind;
@@ -17699,10 +17722,20 @@ function dbToWork(work) {
 // at Read & Control (a board reading at Read Only, it can't be changed from outside anyway), so a Voice Command works at once; without
 // it, Off. An item already saved keeps what it has; Off picked on a new item is kept as Off.
 const API_NO_VALUE = ['gGlobal', 'global', 'picture', 'label', 'manual'];
-function apiStartOf(w) {
+function apiStartOf(w, fresh = false) {      // fresh: made just now (the Setup Interview's build), already in the draft
   const known = n => !!n && [...(S.config?.elements || []), ...(draft?.elements || [])].some(x => x.name === n);
-  if (!voiceOn() || known(w.name) || API_NO_VALUE.includes(w.type)) return 'off';
+  if (!voiceOn() || (!fresh && known(w.name)) || API_NO_VALUE.includes(w.type) || !hasDbValue(w)) return 'off';
   return ['temperature', 'digitalIn', 'analogIn'].includes(w.type) ? 'get' : 'getput';
+}
+// every Device and Widget the Setup Interview's build made with no .API of its own starts the same as one added on the Build Tab (Rule 6.14,
+// OakBarn Brewery, 2026-12-11: "Did not automatically set .api"; the same shared creation flow): an Off the user picked is kept
+function apiStartNew(els) { for (const e of els) if (!e.api) { const v = apiStartOf(e, true); if (v !== 'off') e.api = v; } }
+// the Database and .API of a box that is not a dialog (the Setup Interview's pump box): its db_ fields as a saved item has them, unchecked
+// (the ⚙ Set dialog checks them); a setting that can't work yet keeps the one before
+function dbOfBox(w, before = {}) {
+  const d = { ...w, apiName: '' };
+  try { dbFromWork(d, null); } catch { return { api: before.api, database: before.database }; }
+  return { api: d.api, database: d.database };
 }
 // db_ fields -> work.database (checked); throws a message for a setting that can't work
 function dbFromWork(work, self) {
@@ -19456,7 +19489,10 @@ async function setupInterview({ first = false } = {}) {
             off('_ivX', 'X (Horizontal)', { tip: DEVICE_TIPS.xy, pairCls: 'xywh', with: [off('_ivY', 'Y (Vertical)', { tip: DEVICE_TIPS.xy }), off('_ivW', 'Width', { tip: DEVICE_TIPS.size }), off('_ivH', 'Height', { tip: DEVICE_TIPS.size })] }),
             ['typeCode', 'Device Type', 'ro', shownType({ ...e, typeCode: drillCode(e) }), false, false, { tip: devTypeTip({ ...e, typeCode: drillCode(e) }) }]];
           work.apiName ??= ''; apiSameStart(work);
-          const box = h('div', { class: 'ivDevBody' }), keep = () => { apiSameSync(box); const w = { ...work }; try { readFields(w, box); } catch { } a[q.id] = pumpBoxClean(w); };
+          { const an = work.apiName; dbToWork(work); work.apiName = an; }      // its .API starts as on the Build Tab: Read & Control with Voice Commands (Rule 6.14)
+          const box = h('div', { class: 'ivDevBody' }), keep = () => { apiSameSync(box); const w = { ...work }; try { readFields(w, box); } catch { }
+            Object.assign(w, dbOfBox(w, pumpBoxOf(a, n))); a[q.id] = pumpBoxClean(w); };
+          Object.defineProperty(work, '_afterAttr', { value: keep, enumerable: false });      // its ⬢ pop-up saved: kept in the box at once
           body.append(box);
           bindForm(box, fields, work); apiSameSync(box);
           for (const l of box.querySelectorAll('label, .tipLbl, .pairLbl')) l.classList.add('tipAlways');      // a ⛔ box's name shows its help too
