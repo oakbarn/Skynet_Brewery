@@ -10518,6 +10518,8 @@ function placeLock(box) {
   for (const s of sels) if (!s.dataset.tickOff) for (const o of s.options) { const t = placeWords(o.textContent), by = taken.get(t), lock = !!by && by !== s && !o.selected;
     o.disabled = lock; o.textContent = (lock ? '⛔ ' : '') + o.textContent.replace(/^⛔ /, ''); }
 }
+// the vessel whose All in One Graphic was just picked: its box opens on Volume (the focus order Graphic, Volume, Next ▶; a Volume already picked: Next ▶)
+let ivAioPicked = '';
 function ivVesselFields(w) {
   const u = w.units === 'Metric' ? 'cm' : 'inches', on = k => w[k] && w[k] !== 'none', free = potFreePlaces(w), el = w.tempKind === 'electronic';
   const two = (...fs) => { const l = fs.filter(Boolean); if (!l.length) return []; if (l.length === 1) return [l[0]]; const [a, ...more] = l, g = [...a]; while (g.length < 6) g.push(g.length === 3 ? null : false); g[6] = { ...(a[6] || {}), with: more.length === 1 ? more[0] : more }; return [g]; };
@@ -19793,7 +19795,17 @@ async function setupInterview({ first = false } = {}) {
             setTimeout(() => goOn(k), 0); });
           box.addEventListener('keydown', e => { const k = e.target?.dataset?.k; if (e.key !== 'Enter' || e.altKey || e.ctrlKey || !BOX_FOCUS.some(([x]) => x === k)) return;
             e.preventDefault(); keep(); goOn(k); });
+          // an All in One's focus order: Graphic (🖼 Choose), Volume, Next ▶ (OakBarn Brewery, 2026-12-12, his BrewZilla Gen 3 picture, typos
+          // fixed: "BrewZilla has known dimensions, just need size"; "if you choose size it is correct so focus there"; "So focus Graphic,
+          // Volume, Next"): while the Volume is on (choose) the box opens on 🖼 Choose; a Graphic picked opens it on Volume; a size picked
+          // (it fills in the Height and Diameter) goes on to Next ▶
+          if (w0.aio) box.addEventListener('change', e => { if (e.target?.dataset?.k !== 'aioVol' || !e.target.value) return;
+            setTimeout(() => box.closest('dialog')?.querySelector('.setupProceed button.primary')?.focus(), 0); });
           setTimeout(() => { mustGlow(); if (!box.isConnected || !String(a[v + 'Label'] ?? '').trim()) return;
+            if (work.aio) { const picked = ivAioPicked === v, btn = body.querySelector('.ivAioGraphic .setupPumpPicBtn'), next = box.closest('dialog')?.querySelector('.setupProceed button.primary'); ivAioPicked = '';
+              if (!work.aioVol && picked && focusSel('aioVol')) return;
+              if (!work.aioVol && btn) { btn.focus(); return; }
+              if (work.aioVol && next) { next.focus(); return; } }
             for (const [x] of BOX_FOCUS) if (inOrder(x) && focusSel(x)) return;
             for (const [x] of BOX_FOCUS) if (boxShows(work, x) && focusSel(x)) break; }, 60);
           // an All in One: Skynet Control? beside its heading (the same Tick Box as under its All in One tick), and 15. Graphic: its name,
@@ -19806,7 +19818,7 @@ async function setupInterview({ first = false } = {}) {
             // All in One"): a new one has its own Volume list, so the Volume is picked again; its Like is the Graphic it is placed from
             const models = aioModelsOf(S.config.brewDefaults), cur = aioModelOf(models, work.aioModel, work.graphic);
             const pick = () => pumpPicPop(models.map(m => [m.name, m.id]), cur?.id, k => { const m = models.find(x => x.id === k); if (!m) return; if (k !== cur?.id) work.aioVol = '';
-              work.aioModel = k; work.graphic = m.like; a[v + 'Box'] = vesselBoxDiff(work, base) || ''; persist(); draw(); }, Object.fromEntries(models.map(m => [m.id, m.pic])), 'Choose the All in One', 'Click the picture of your All in One. The list is in ☰ Menu > Default settings > All in Ones, where you can add your own.');
+              work.aioModel = k; work.graphic = m.like; a[v + 'Box'] = vesselBoxDiff(work, base) || ''; ivAioPicked = v; persist(); draw(); }, Object.fromEntries(models.map(m => [m.id, m.pic])), 'Choose the All in One', 'Click the picture of your All in One. The list is in ☰ Menu > Default settings > All in Ones, where you can add your own.');
             // Graphic at the top, the chosen picture under the boxes (OakBarn Brewery, 2026-12-03, his 4.5 picture: "chosen Graphic Here")
             const gName = cur?.name || 'BrewZilla';
             if (cur?.pic) body.append(h('div', { class: 'ivAioPic', title: 'The All in One you chose. Click to choose another.', onclick: pick }, h('img', { src: media(cur.pic), alt: gName })));
