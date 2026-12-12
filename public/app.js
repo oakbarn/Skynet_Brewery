@@ -3652,6 +3652,7 @@ function igniteBolt(n, e, e0, on, img) {
   // (2026-12-07: "On pilot light": a Pilot Light burner has no bolt, only the flames at 8 s)
   const bolt = (e.imageOn || '') === IGNITE_PIC, mine = bolt || isGasBurner(e);      // an Igniter shows its own Overlay while it is On (2026-12-08)
   let b = n.querySelector(':scope > .igniteBolt');
+  burnerIgSpot(n, e);
   if (!mine || !on || editing) { n._igniteAt = 0; clearTimeout(n._igniteT); b?.remove(); return img; }
   const at = n._igniteAt ||= Date.now(), gone = Date.now() - at, left = IGNITE_MS - gone;
   if (left <= 0) { b?.remove(); return img; }
@@ -3659,6 +3660,21 @@ function igniteBolt(n, e, e0, on, img) {
   if (!bolt && gone >= FLAME_AT_MS) return img;
   clearTimeout(n._igniteT); n._igniteT = setTimeout(() => { if (n.isConnected) fillEl(n, e0); }, (gone < FLAME_AT_MS ? FLAME_AT_MS - gone : left) + 50);      // the flames at 8 s, the bolt gone at 10 s
   return gone < FLAME_AT_MS ? e.imageOff || img : img;
+}
+// a Burner's built-in Igniter while it is On (OakBarn Brewery, 2026-12-12, "clicking burner does nothing": the burner showed no flames for
+// its first 8 s and the Igniter's Overlay was drawn on the Igniter, a few pixels wide and under the burner picture, so a click looked dead):
+// its Overlay, the Small Flashing Lightning Bolt or its Glow, is drawn on the Burner's picture at the Igniter's spot, big enough to see
+function burnerIgSpot(n, e) {
+  const ig = !editing && n.dataset.name === e.name && isGasBurner(e) ? burnerIgniter(e) : null;
+  const gl = ig && S.values[ig.name]?.state ? ig.igniterGlow || 'bolt' : '';
+  let s = n.querySelector(':scope > .burnerIg');
+  if (!gl) { s?.remove(); return; }
+  if (!s) { s = h('div', { class: 'burnerIg', 'aria-hidden': 'true' }); n.append(s); }
+  const t = IGNITER_BURNER[ig.igniter] || igniterOnBurner(ig) || IGNITER_BURNER.flat, f = t.at;
+  s.style.left = `${(f.x + f.w / 2) * 100}%`; s.style.top = `${(f.y + f.h / 2) * 100}%`;
+  s.classList.toggle('bolt', gl === 'bolt');
+  if (gl === 'bolt') { if (!s.firstChild) s.innerHTML = IGNITE_BOLT; s.style.removeProperty('--igGlow'); }
+  else { s.replaceChildren(); s.style.setProperty('--igGlow', IGNITER_GLOW_COLOR[gl] || IGNITER_GLOW_COLOR.red); }
 }
 function fillEl(n, e0) {
   // a clone shows its parent's values, with its own Visible (a Process moving the parent leaves the clone where it is)
@@ -3842,7 +3858,7 @@ function fillEl(n, e0) {
   }
   n.classList.toggle('on', on && e.type !== 'picture');
   img = igniteBolt(n, e, e0, on, img);      // firing: the burner without flames, the bolt on its jet
-  { const gl = e.igniter && on && !editing ? e.igniterGlow || 'bolt' : '', col = IGNITER_GLOW_COLOR[gl];      // an Igniter while it is On: its Overlay (2026-12-08)
+  { const gl = e.igniter && on && !editing && !burnerOfIg(e) ? e.igniterGlow || 'bolt' : '', col = IGNITER_GLOW_COLOR[gl];      // an Igniter while it is On: its Overlay (2026-12-08)
     n.classList.toggle('igGlow', !!col); if (col) n.style.setProperty('--igGlow', col); else n.style.removeProperty('--igGlow');
     let ib = n.querySelector(':scope > .igBolt'); if (gl === 'bolt' && !ib) { ib = h('div', { class: 'igBolt', 'aria-hidden': 'true' }); ib.innerHTML = IGNITE_BOLT; n.append(ib); } else if (gl !== 'bolt') ib?.remove(); }
   n.classList.toggle('vhidden', v.visibility === 'hidden' || v.hidden === true || (e.type === 'alarm' && !!e.alarmClass && !v.active) || (e.type === 'soundPlayer' && !v.active));   // .hidden = true wins over .visible = true; an Alarm Widget shows only while it is On (Rule 7.21; faint in Edit layout)
@@ -4156,6 +4172,7 @@ function updateEl(name) {
   const n = $(`#ws .el[data-name="${CSS.escape(name)}"]`);
   const e = elNamed(name);
   if (n && e) fillEl(n, e);
+  { const b = e?.burnerOf && burnerOfIg(e); const bn = b && $(`#ws .el[data-name="${CSS.escape(b.name)}"]`); if (bn) fillEl(bn, b); }      // a built-in Igniter: its Overlay shows on its Burner
   const tn = !e && $(`#ws .gfx.txt[data-tname="${CSS.escape(name)}"]`), t = !e && L().graphics.find(g => g.kind === 'text' && g.name === name);
   if (t && (gTab(t) === wsName) !== !!tn) renderWs();          // a Process moved it to or from this Tab (.tab)
   else if (t && tn) fillText(tn, t);

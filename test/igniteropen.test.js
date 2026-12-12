@@ -53,3 +53,19 @@ test('the Interview Dead Space and Safe Element Volume go on the vessel it build
   assert.equal(interviewPot({ units: 'US', v1Size: { units: 'US', diameter: 13.5, vheight: 16.5, deadspace: 0.5 } }, 'v1').deadspace, 0.5);
   assert.match(app, /for \(const k of \['deadspace', 'safeVolume'\]\) if \(Number\.isFinite\(\+w\[k\]\)/);
 });
+
+const css = fs.readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');
+
+test('the Burner draws its Integrated Igniter\'s Overlay at the Igniter\'s spot while the Igniter is On', () => {
+  assert.match(app, /function burnerIgSpot\(n, e\) \{[\s\S]{0,300}isGasBurner\(e\) \? burnerIgniter\(e\) : null;[\s\S]{0,120}S\.values\[ig\.name\]\?\.state \? ig\.igniterGlow \|\| 'bolt'/);
+  assert.match(app, /burnerIgSpot\(n, e\);\n  if \(!mine \|\| !on \|\| editing\)/);
+});
+
+test('an Igniter turning On or Off redraws its Burner; the Igniter itself draws no tiny copy', () => {
+  assert.match(app, /const b = e\?\.burnerOf && burnerOfIg\(e\); const bn = b && \$\(/);
+  assert.match(app, /const gl = e\.igniter && on && !editing && !burnerOfIg\(e\) \?/);
+});
+
+test('the Overlay on the Burner is big enough to see and never takes the click', () => {
+  assert.match(css, /\.el > \.burnerIg \{ position: absolute; width: max\(14px, 7%\);[^}]*pointer-events: none;/);
+});
