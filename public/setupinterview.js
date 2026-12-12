@@ -858,7 +858,7 @@ export const defaultPumpOf = d => ALL_PUMP_MODELS.some(([, k]) => k === d?.pumpM
 for (const [, k] of ALL_PUMP_MODELS) PUMP_PICS[k] = pumpModelPic(k);
 export const pumpWordsOf = (a, n) => ALL_PUMP_MODELS.find(([, m]) => m === ivPumpModel(a, n))?.[0] || '';
 // what the pump's box keeps (the rest is set on the Interface step)
-export const PUMP_BOX_KEYS = ['label', 'hideName', 'useProfile', 'cover', 'coverColor', 'tap', 'imageOverlay', 'flipH', 'flipV', 'pumpLink', 'pumpIn', 'pumpOut', 'pumpModel', 'ipTypeIn', 'ipTypeOut', 'pwm', 'speed', 'apiName'];      // its Voice Command too (2026-11-30)
+export const PUMP_BOX_KEYS = ['label', 'hideName', 'useProfile', 'cover', 'coverColor', 'tap', 'imageOverlay', 'flipH', 'flipV', 'pumpLink', 'pumpIn', 'pumpOut', 'pumpModel', 'ipTypeIn', 'ipTypeOut', 'pwm', 'speed', 'apiName', 'api', 'database'];      // its ⬢ Database and .API too (2026-12-11)      // its Voice Command too (2026-11-30)
 export const pumpBoxClean = v => Object.fromEntries(PUMP_BOX_KEYS.filter(k => v?.[k] !== undefined).map(k => [k, v[k]]));
 // pump n's box as set, and its Cover (a Cover only on a pump drawing with one: not a Sump Pump)
 export const pumpBoxOf = (a, n) => a?.[`p${n}Box`] && typeof a[`p${n}Box`] === 'object' ? a[`p${n}Box`] : {};

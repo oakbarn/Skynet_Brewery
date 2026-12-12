@@ -8417,7 +8417,8 @@ async function buildBrewery(a, how) {
     const sump = isSumpType(ty), k = ivPumpModel(a, n), box = pumpBoxOf(a, n);
     const e = { type: MANUAL_PUMP_TYPE, subtype: 'pump', label: manifoldLabel(a, key), workspace: tab, x: mx, y: mY, w: 150, h: 150, ipIn: 'left', ipOut: 'right',
       ...(sump ? sumpPics(k) : { imageOff: pumpPic(k), cover: pumpCoverOf(a, n) }), imageOverlay: box.imageOverlay ?? newOverlay('pump'),
-      hideValue: true, tap: box.tap || 'toggle', onText: 'ON', offText: 'OFF', confirmation: true };
+      hideValue: true, tap: box.tap || 'toggle', onText: 'ON', offText: 'OFF', confirmation: true,
+      ...Object.fromEntries(['apiName', 'api', 'database'].filter(k => box[k]).map(k => [k, clone(box[k])])) };      // its box's Voice Command, .API and Database
     mx += 180; e.name = widgetSuggestion(e); autoNamed.add(e); keepOnBuild(e); stackNew(e); draft.elements.push(e); pMade.push(e); mp++;
   }
   // Skynet's Pre-Made Manifold picked (Rule 2.75, 2026-12-08, his 3 vessel 1 pump pictures): its pipes and fittings under the vessels,
@@ -8505,6 +8506,7 @@ async function buildBrewery(a, how) {
   for (let n = 1; n <= (fermentorCountOf(a.fermentorCount) || 0); n++) { const c = a[`f${n}Cool`];
     if ((c in COOL_SKY_START || c === 'peltier') && !fermSkyOn(a, n)) manualCtl(`f${n}`, (FERMENTOR_COOLS.find(([k]) => k === c)?.[1] || 'Cooling'), MONITOR_NOTE); }
   labelFromName(draft);      // every built Widget's blank Label is its Name (Rule 18.15)
+  apiStartNew(draft.elements.filter(e => !wasEl0.has(e)));      // each new one's .API as on the Build Tab (Rule 6.14)
   seatIgniters(draft);       // each Burner's Igniter on its jet (Rule 2.75)
   renderTabs(); renderWs();
   // kept on the Brain at once, so the Build is never lost, even if Skynet, the Brain or the computer is shut down before it is
@@ -15711,7 +15713,7 @@ async function attrEntry(attr, obj) {
   const r = await layerDialog(titleCase(attr.title), b => { body = b; b.classList.add('attrBody'); bindForm(b, attr.fields, obj); }, !!attr.canDelete && !view, { bottom: !attr.noBottom, view });
   if (r === 'delete') { unfill(); return $('#dlg').close('delete'); }      // the Properties pop-up's Delete is the dialog's Delete (it asks first)
   if (r !== 'ok') return unfill();
-  readFields(obj, body); unfill();
+  readFields(obj, body); unfill(); obj._afterAttr?.();
   if (attr.redraw) { const t = $('#dlgBody [data-k="' + attr.redraw + '"]'); if (t) t.dispatchEvent(new Event('change', { bubbles: true })); }      // what it changed shows on the dialog (a User pump's Power and Speed Control)
   for (const inp of $$('#dlgBody [data-k]')) {
     const k = inp.dataset.k, kind = inp.dataset.kind;
@@ -17689,10 +17691,20 @@ function dbToWork(work) {
 // at Read & Control (a board reading at Read Only, it can't be changed from outside anyway), so a Voice Command works at once; without
 // it, Off. An item already saved keeps what it has; Off picked on a new item is kept as Off.
 const API_NO_VALUE = ['gGlobal', 'global', 'picture', 'label', 'manual'];
-function apiStartOf(w) {
+function apiStartOf(w, fresh = false) {      // fresh: made just now (the Setup Interview's build), already in the draft
   const known = n => !!n && [...(S.config?.elements || []), ...(draft?.elements || [])].some(x => x.name === n);
-  if (!voiceOn() || known(w.name) || API_NO_VALUE.includes(w.type)) return 'off';
+  if (!voiceOn() || (!fresh && known(w.name)) || API_NO_VALUE.includes(w.type) || !hasDbValue(w)) return 'off';
   return ['temperature', 'digitalIn', 'analogIn'].includes(w.type) ? 'get' : 'getput';
+}
+// every Device and Widget the Setup Interview's build made with no .API of its own starts the same as one added on the Build Tab (Rule 6.14,
+// OakBarn Brewery, 2026-12-11: "Did not automatically set .api"; the same shared creation flow): an Off the user picked is kept
+function apiStartNew(els) { for (const e of els) if (!e.api) { const v = apiStartOf(e, true); if (v !== 'off') e.api = v; } }
+// the Database and .API of a box that is not a dialog (the Setup Interview's pump box): its db_ fields as a saved item has them, unchecked
+// (the ⚙ Set dialog checks them); a setting that can't work yet keeps the one before
+function dbOfBox(w, before = {}) {
+  const d = { ...w, apiName: '' };
+  try { dbFromWork(d, null); } catch { return { api: before.api, database: before.database }; }
+  return { api: d.api, database: d.database };
 }
 // db_ fields -> work.database (checked); throws a message for a setting that can't work
 function dbFromWork(work, self) {
@@ -19446,7 +19458,10 @@ async function setupInterview({ first = false } = {}) {
             off('_ivX', 'X (Horizontal)', { tip: DEVICE_TIPS.xy, pairCls: 'xywh', with: [off('_ivY', 'Y (Vertical)', { tip: DEVICE_TIPS.xy }), off('_ivW', 'Width', { tip: DEVICE_TIPS.size }), off('_ivH', 'Height', { tip: DEVICE_TIPS.size })] }),
             ['typeCode', 'Device Type', 'ro', shownType({ ...e, typeCode: drillCode(e) }), false, false, { tip: devTypeTip({ ...e, typeCode: drillCode(e) }) }]];
           work.apiName ??= ''; apiSameStart(work);
-          const box = h('div', { class: 'ivDevBody' }), keep = () => { apiSameSync(box); const w = { ...work }; try { readFields(w, box); } catch { } a[q.id] = pumpBoxClean(w); };
+          { const an = work.apiName; dbToWork(work); work.apiName = an; }      // its .API starts as on the Build Tab: Read & Control with Voice Commands (Rule 6.14)
+          const box = h('div', { class: 'ivDevBody' }), keep = () => { apiSameSync(box); const w = { ...work }; try { readFields(w, box); } catch { }
+            Object.assign(w, dbOfBox(w, pumpBoxOf(a, n))); a[q.id] = pumpBoxClean(w); };
+          Object.defineProperty(work, '_afterAttr', { value: keep, enumerable: false });      // its ⬢ pop-up saved: kept in the box at once
           body.append(box);
           bindForm(box, fields, work); apiSameSync(box);
           for (const l of box.querySelectorAll('label, .tipLbl, .pairLbl')) l.classList.add('tipAlways');      // a ⛔ box's name shows its help too
