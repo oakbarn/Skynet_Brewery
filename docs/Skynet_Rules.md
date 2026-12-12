@@ -1819,6 +1819,12 @@ answers and changes nothing until **✔ Finish**.
   Process jobs** gives each job the ticked Processes use a drop down of the Devices that can do it, Skynet's pick first (from what
   each vessel is used for), or none (done by hand); kept in `brewDefaults.brewJobs`. **🔨 Save and Build all** then sets ☰ Menu > Brew
   Process (Templates + jobs, by each Device's Name) and builds the Brew_ Processes.
+  **When:** once the Build is done and saved (the 🔨 Build Tab is empty: ✅ Finish Build ... > Move to Tab, then Save layout). What is
+  still to build is kept on the Brain (`brewDefaults.brewPending`), so a reload or a shut down before that Save loses nothing (2026-12-12,
+  OakBarn Brewery: "at the end of a build after you finish build, I did not see any update of Processes", "after the setup Interview").
+  Each job keeps its Device's Interface and Port too, so a Device renamed by Move to Tab (its Tab ID added, Rule 3.1) is still found; a
+  job with no Device then takes the one built into the vessel with that role (Rule 6.44, asked once when two vessels can do it). One
+  short note says which Brew_ Processes were built (with the Water Tab's note, Rule 16.15) and how many jobs are left to pick.
 - **Pre-Made Processes and Pre-Made Manifolds** (OakBarn Brewery, 2026-12-08, his page, typos fixed): before the Brew Process page,
   a page to read (they come as a pair: "These are set up for different levels of automation and are set to go with certain pre-made
   Manifolds"), then **Do you have a Manifold now?** Yes: How many Pumps in the Manifold (not a pump that is part of a vessel; starts on the pumps answered), Does it
@@ -4948,6 +4954,8 @@ largely be set up for their own Brewery with very little user help"; he picked b
    **🍺 Brew Process jobs from vessels…** in the Wiring Table (Rule 6.43; the wiring must be saved first). The Wiring Table button lists
    the jobs that change and Saves them; Brew Day Processes already built are built again.
 4. Only the Brew Process jobs change; the sample's own Processes are not rewritten (they follow renames, Rule 3.6).
+5. **Renames:** a renamed Device's Brew Process jobs follow the new name (as its Processes do, Rule 3.6), so the Brew_ Processes built
+   again use it (2026-12-12).
 Help 253.
 ## 7. Pictures
 
@@ -8567,6 +8575,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 
 ## Change log
 - 2026-12-12: Rule 16.16 extended (OakBarn Brewery: the update did not show New Brew Day on the Three Vessel Brewery he had loaded): a Schema with a Start Brew Day button gets the New Brew Day button and BrewDay_New (from its own BrewDay_Stop) once, when the Brain starts or a Schema or sample loads. Help 100 (and French).
+- 2026-12-12: Rules 2.75 and 6.44 (OakBarn Brewery: "at the end of a build after you finish build, I did not see any update of Processes", "after the setup Interview"): the Setup Interview's premade Brew Processes were held only in the open browser and named their Devices by the Name they were built with, so a reload lost them and a Device renamed by Finish Build ... > Move to Tab (Tab ID added) left its job blank; their note could also be hidden by the Water Tab's note. Now they are kept on the Brain until built, built when the Build is done and saved, each job found by its Interface and Port when renamed (else from the vessel roles), one note for both; Brew Process jobs follow a Device rename. Help 248, 253 (and French). Checked against both programs: Panel only.
 - 2026-12-12: Added Rule 16.16 New Brew Day (OakBarn Brewery: "Need a method to restart a fresh brew day", "also change recipe"; picked A): a New Brew Day button on the 3 Vessel 1 Pump Brew House (sample Process BrewDay_New) and the Process command `pick_recipe` (the New Brew Day pop-up, Keep this Recipe or pick another, ✕ changes nothing); then everything off, timers, alarms and Reporting values cleared, BrewDay_Flow again from step 1. Start Brew Day and Stop (all off) narrowed to fit the row. Help 100, 22, 5 (and French). Checked against both programs: the BruControl Import has no Recipe step.
 - 2026-12-12: Added Rule 5.47 Add equipment ➕ has the Sparge Arm, the Steam Slayer and an Open IP (OakBarn Brewery: "In equipment add sparge arm and steam slayer and open IP"): new Sparge_Arm TC Pipe Fittings Widget (Skynet picture 302, one IP, far end closed), Steam Slayer and Steam Slayer with Reducer (2.0 TC), and Open IP (an IP point) on the Add equipment list. Help 2 (and French). (thread "Add Sparge Arm, SteamSlayer and Open IP")
 - 2026-12-11: Rule 5.37 Sparge Return and Steam Slayer bundle (OakBarn Brewery: "steam slayer and sparge move with vessel unless the IP connection to vessel is unlocked, then as a unit by itself"): pieces carry chainOf/chainK; joined run moves with its vessel, unlocked run moves as one unit. Help 153 EN+FR.

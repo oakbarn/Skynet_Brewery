@@ -5,6 +5,7 @@
 // Devices built into it know their vessel (integratedIn). A Brew Process job (lib/brewprocess.js FIELDS) that belongs to one role takes
 // the Device of that kind on the one vessel with that role; when two or more vessels have the role, the brewer is asked once for that job.
 // Pure functions (used by public/app.js and test/rolematch.test.js).
+import { portKeys } from './naming.js';
 
 // job -> [vessel role, kind of Device on it]
 export const ROLE_JOBS = {
@@ -39,4 +40,15 @@ export function roleMatch(cfg, fields = {}, { refill = false } = {}) {
     if (choices.length === 1) set[job] = choices[0].name; else ask.push({ job, choices });
   }
   return { set, ask, kept };
+}
+
+// A job the Setup Interview saved ({ name, type, ports }) and its Device now (OakBarn Brewery, 2026-12-12: "at the end of a build after you
+// finish build, I did not see any update of Processes"): by the Name it was built with, else the Device of the same type on the same
+// Interface and Port (✅ Finish Build ... > Move to Tab adds the Tab ID to a suggested name, Rule 3.1), else '' (left to pick).
+export function brewJobDevice(elements, x) {
+  if (!x?.name) return '';
+  const els = elements || [];
+  if (els.some(e => e?.name === x.name)) return x.name;
+  const want = new Set(x.ports || []);
+  return want.size ? els.find(e => e && (!x.type || e.type === x.type) && portKeys(e).some(k => want.has(k)))?.name || '' : '';
 }
