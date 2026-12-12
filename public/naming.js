@@ -317,6 +317,24 @@ export function checkIds(list, what) {
 // The Dual Throw delay (ms) is how long both Ports stay off before the other one turns on, so the two are never on together.
 export const hasDualThrow = el => el?.type === 'digitalOut' && el.subtype !== 'element' && el.dualThrowChannel !== undefined && el.dualThrowChannel !== null && String(el.dualThrowChannel).trim() !== '';
 export const dualThrowDelay = el => Math.max(0, Math.round(Number(el?.dualThrowDelay) || 0));
+// Run time (OakBarn Brewery, 2026-12-12: "I timed mine at about 6 seconds"): a Dual Throw output (a valve with Open and Close wires, or an
+// H-bridge) turns BOTH its Ports off this long after each move, for a valve with no limit switches. In ms; 0 = power stays on. Its own Run
+// time (0 = stays on), else for a motorized valve the Default settings' Valve Run time, else stays on. A one-Port valve (a relay with NC
+// and NO contacts, or spring return) has none: turning its one Port off moves it back
+// Flow Time Factor (OakBarn Brewery, 2026-12-12: "Start close on signal and fully closed but flow time factor is 3 seconds"): while a
+// motorized valve travels it passes part of the flow; the travel equals this many seconds of full flow. Its own, else the Default
+// settings' Valve Flow Time Factor, else 3. Seconds, 0 or more
+export const FLOW_FACTOR_SEC = 3;
+export const valveFlowSec = (el, defaults) => {
+  const ok = v => v !== undefined && v !== null && String(v).trim() !== '' && Number.isFinite(+v) && +v >= 0;
+  return ok(el?.flowFactor) ? +el.flowFactor : ok(defaults?.valveFlowSec) ? +defaults.valveFlowSec : FLOW_FACTOR_SEC;
+};
+export const valveRunMs = (el, defaults) => {
+  if (!hasDualThrow(el)) return 0;
+  const own = el.runTime;
+  if (own !== undefined && own !== null && String(own).trim() !== '') return +own > 0 ? Math.round(+own * 1000) : 0;
+  return el.subtype === 'valve' && +defaults?.valveRunSec > 0 ? Math.round(+defaults.valveRunSec * 1000) : 0;
+};
 export const samePin = (a, b) => pinKey(a) !== '' && pinKey(a) === pinKey(b);
 
 // ---- one Device per Interface port ----
