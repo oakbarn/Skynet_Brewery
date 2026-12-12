@@ -2292,5 +2292,8 @@
  "Rejoin ends: every let-go pipe or hose end within 25 px of an IP, or of another let-go end, is joined to it. ↩ Put back undoes it.": "Rejoin ends : chaque bout de tuyau ou de tuyau souple libre à 25 px ou moins d'un IP, ou d'un autre bout libre, s'y joint. ↩ Put back l'annule.",
  "On: a Process alarm (an ask line, a Recipe Step) comes on in this Alarm, with its words as the Text, in this Alarm's own look and sound. Tap it Off when it is done: the Process goes on. Two at once come one after the other.": "On : une alarme de Process (une ligne ask, une Recipe Step) s'allume dans cette Alarm, ses mots comme Text, avec l'aspect et le son de cette Alarm. Touchez-la pour l'éteindre quand c'est fait : le Process continue. Deux à la fois viennent l'une après l'autre.",
  "It shows 14 s, then goes Off by itself.": "Elle s'affiche 14 s, puis s'éteint toute seule.",
- "Empty: the Westminster Chime Short. A drop plays the hop Alarm's own sound.": "Vide : le Westminster Chime Short. Un ajout joue le son de l'Alarm houblon."
+ "Empty: the Westminster Chime Short. A drop plays the hop Alarm's own sound.": "Vide : le Westminster Chime Short. Un ajout joue le son de l'Alarm houblon.",
+ "The name of the new Schema your brewery is built in.": "Le nom du nouveau Schema où votre brasserie est construite.",
+ "Save the answers and build your brewery in a new Schema with this name.": "Enregistrer les réponses et construire votre brasserie dans un nouveau Schema portant ce nom.",
+ "Close: nothing is built.": "Fermer : rien n'est construit."
 }
