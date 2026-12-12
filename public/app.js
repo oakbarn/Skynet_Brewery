@@ -374,7 +374,7 @@ const askTabUp = () => (S?.valves || []).some(a => a.free);
 // Open: a Saved Recipe is opened from the library (the Process goes on at once); any other is a NEW Recipe at its Level, and the
 // Recipe tab opens ("Opens the Recipe Tab"). Then a bar at the top says the Process waits until the Recipe is saved (or IMPORTed there).
 let recipeAsked = new Set();      // the asks this screen already opened the Recipe tab for: they show as the bar, not the pop-up
-const NO_RECIPE_SAVED = '__saved__';
+const NO_RECIPE_SAVED = '__saved__', NO_RECIPE_KEEP = '__keep__';
 function renderRecipeAsks(list) {
   recipeAsked = new Set([...recipeAsked].filter(n => list.some(a => a.name === n)));
   let d = $('#recipeAskDlg'), bar = $('#recipeAskBar');
@@ -392,14 +392,18 @@ function renderRecipeAsks(list) {
   if (!d) { d = h('dialog', { id: 'recipeAskDlg', class: 'valveDlg', 'data-nomenu': true }); d.addEventListener('cancel', e => e.preventDefault()); document.body.append(d); }
   d.dataset.key = pop.map(a => a.name).join('|');
   const a = pop[0], who = can('operator'), def = brewerTypeOf(S.config.brewDefaults);
-  const pick = h('select', { class: 'askInput', title: 'Saved Recipe: one from the Recipe library. The others start a NEW Recipe at their Level.' },
-    h('option', { value: NO_RECIPE_SAVED }, 'Saved Recipe'), ...BREWER_TYPES.map(t => h('option', { value: t.key, ...(t.key === def.key ? { selected: true } : {}) }, t.name)));
+  // New Brew Day (pick_recipe, Rule 16.16; OakBarn Brewery, 2026-12-12: "Need a method to restart a fresh brew day", "also change recipe"):
+  // the same pop-up with the Recipe now open first, picked. Keep goes on at once; ✕ stops the Process that asked, nothing changed.
+  const pick = h('select', { class: 'askInput', title: a.pick ? 'Keep: brew the Recipe now open again. Saved Recipe: one from the Recipe library. The others start a NEW Recipe at their Level.' : 'Saved Recipe: one from the Recipe library. The others start a NEW Recipe at their Level.' },
+    ...(a.pick ? [h('option', { value: NO_RECIPE_KEEP, selected: true }, `Keep: ${a.pick}`)] : []),
+    h('option', { value: NO_RECIPE_SAVED }, 'Saved Recipe'), ...BREWER_TYPES.map(t => h('option', { value: t.key, ...(!a.pick && t.key === def.key ? { selected: true } : {}) }, t.name)));
   const saved = h('select', { class: 'askInput', title: 'The saved Recipes in the Recipe library' }, h('option', { value: '' }, 'Loading ...'));
   const savedRow = h('div', { class: 'hidden' }, 'Recipe ', saved);
   const show = () => savedRow.classList.toggle('hidden', pick.value !== NO_RECIPE_SAVED);
   pick.onchange = show; show();
   api('GET', '/ui/recipe').then(v => saved.replaceChildren(...(v.saved?.length ? v.saved.map(x => h('option', { value: x.id }, x.name)) : [h('option', { value: '' }, '(no saved Recipes yet)')]))).catch(() => { });
   const open = guard(async () => {
+    if (pick.value === NO_RECIPE_KEEP) { await api('POST', '/ui/valve/confirm', { name: a.name }); d.close(); return; }
     if (pick.value === NO_RECIPE_SAVED) {
       if (!saved.value) return toast('No saved Recipe yet: pick one of the other choices to make one', true);
       await api('POST', `/ui/recipes/${saved.value}/open`); d.close(); rcView = null; openMenuTab('recipe'); return toast('Recipe opened');
@@ -408,15 +412,21 @@ function renderRecipeAsks(list) {
     await api('POST', '/ui/recipe/new', { level: t.level }); recipeAsked.add(a.name); d.close(); rcView = null; rcSub = 'recipe'; openMenuTab('recipe'); renderRecipeAsks(list);
     toast(`New Recipe, ${t.name}`);
   });
-  d.replaceChildren(h('h3', {}, '📋 No Recipe Found'),
-    h('div', { class: 'valveAsk' }, h('div', { class: 'valveDo' }, 'A Brew Day always has a Recipe. Pick one to start:'),
+  const stopIt = guard(async () => { await api('POST', `/ui/scripts/${encodeURIComponent(a.process)}/stop`); d.close(); });
+  d.replaceChildren(a.pick
+    ? h('div', { class: 'bar' }, h('h3', {}, '🍺 New Brew Day'), h('span', { class: 'spacer' }),
+      who ? h('button', { type: 'button', class: 'boxX', title: 'Close: no new Brew Day, nothing changes', 'aria-label': 'Close', onclick: stopIt }, '✕') : '')
+    : h('h3', {}, '📋 No Recipe Found'),
+    h('div', { class: 'valveAsk' }, h('div', { class: 'valveDo' }, a.pick ? 'Brew this Recipe again, or pick another:' : 'A Brew Day always has a Recipe. Pick one to start:'),
       h('div', {}, pick), savedRow,
-      h('div', { class: 'muted' }, `The Process ${a.process} waits until a Recipe is opened, IMPORTed or saved.`),
+      h('div', { class: 'muted' }, a.pick ? `The Process ${a.process} goes on once the Recipe is kept, opened, IMPORTed or saved. ✕ stops it and nothing changes.`
+        : `The Process ${a.process} waits until a Recipe is opened, IMPORTed or saved.`),
       h('div', { class: 'bar' }, h('span', { class: 'spacer' }),
         // the Recipe Interview (Rule 17.22): the same Recipe, made by answering questions; the Process goes on once it is made
         who ? h('button', { title: 'Make the Recipe by answering questions, one page at a time (or IMPORT a file)', onclick: guard(async () => { d.close(); recipeAsked.add(a.name); renderRecipeAsks(list); await recipeInterview(); }) }, '🧭 Recipe Interview') : '',
         who ? h('button', { class: 'primary', onclick: open }, 'Open ▶') : h('span', { class: 'muted' }, 'An operator or admin must pick one.'))));
   if (!d.open) d.showModal();
+  if (a.pick) d.querySelector('button.primary')?.focus();      // it starts on Open ▶, not the ✕ (Rule 2.83)
 }
 function renderMvAsks(list) {
   let bar = $('#mvAskBar');

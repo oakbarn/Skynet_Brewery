@@ -92,6 +92,18 @@ PreBrew commence donc par `ask_recipe`. Avec une recette chargée, il continue t
 
 La liste commence sur votre **Brewer Type** (☰ Menu > Default settings). Vous pouvez préparer la recette bien avant le jour de brassage dans ☰ Menu > Recipe, et l'enregistrer dans la bibliothèque de recettes pour la réutiliser.
 
+## Nouvelle journée de brassage {#new-brew-day}
+
+Pour brasser à nouveau depuis le début, appuyez sur **New Brew Day** sur le Tab Brew House (à côté de **Start Brew Day** et **Stop (all off)**). Cela marche à tout moment, même au milieu d'une journée de brassage. (Skynet Rule 16.16)
+
+La fenêtre **New Brew Day** commence sur **Keep:** et le nom de la recette ouverte. Choisissez-la pour brasser à nouveau cette recette, ou choisissez **Saved Recipe** ou une NOUVELLE recette, les mêmes choix que No Recipe Found. Puis **Open ▶**.
+
+Ensuite la journée de brassage en cours s'arrête, tout s'éteint (pompes, vannes, chauffes), les minuteries, les alarmes et les alertes houblon sont effacées, ainsi que les nombres du Tab Reporting (ils sont allés à la base de données à leur étape). La journée de brassage recommence à l'étape 1 avec cette recette.
+
+**✕** (ou un clic de plus sur **New Brew Day**) la ferme : pas de nouvelle journée de brassage, rien ne change, la journée de brassage continue.
+
+Elle ne change jamais la recette, le Schema ni vos réglages. C'est le Process d'exemple **BrewDay_New**, vous pouvez donc le modifier.
+
 L'écran Brew Process montre chaque valeur telle qu'elle est maintenant.
 
 ## Nouvelles commandes de Process {#new-process-commands}
@@ -106,6 +118,7 @@ L'écran Brew Process montre chaque valeur telle qu'elle est maintenant.
 | `open_all_valves` | ouvre chaque vanne de la liste **Open all valves** (jamais une vanne d'eau du robinet ; l'état dans lequel on laisse tout après le nettoyage), puis demande **Have you opened all Manual Valves?** et attend **✔ Done** |
 | `all_pumps_off` | arrête chaque pompe |
 | `ask_recipe` | sans recette chargée, la fenêtre **No Recipe Found** (ci-dessus) ; le Process attend qu'une recette soit ouverte, importée ou enregistrée. Avec une recette chargée, il continue tout de suite. Skynet Rule 16.14. |
+| `pick_recipe` | la fenêtre **New Brew Day** (ci-dessus), même avec une recette chargée : **Keep** continue tout de suite ; une autre recette continue dès qu'elle est ouverte, importée ou enregistrée. Sans recette chargée, c'est **No Recipe Found**. Skynet Rule 16.16. |
 | `wait_boil -1` | attend que la Boil Probe soit 1 degré (dans vos Units) sous la température d'ébullition du jour. Voir [Température d'ébullition](238-boil-temperature). Règle Skynet 1.18. |
 | `start skn_Boil_Timer` | démarre le Skynet Boil Timer avec le temps d'ébullition de la Recipe ; les alertes houblon le suivent. Voir [Les Skynet Brew Timers](246-skynet-brew-timers). Règle Skynet 2.68. |
 | `all_heaters_off` | arrête chaque chauffage : chaque Heating Element (quelle que soit sa méthode, pour que son PID ou son Hysteresis ne le rallume pas), tout ancien contrôle PID, Hysteresis, Duty Cycle ou Deadband, et chaque brûleur à gaz (sa Solenoid Gas Valve fermée, son allumeur arrêté). Les mêmes chauffages que l'Emergency Off. Règle Skynet 6.15. |
