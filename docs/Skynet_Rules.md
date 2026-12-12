@@ -4969,6 +4969,28 @@ change the Wiring Tab changes and save, pop up name of new schema and always sav
 4. A sample itself (samples/configs, sample_schemas) is never written: loading one already makes a Schema of its own (Rule 10.6).
 5. Both programs: the Panel only (public/wiring.js saveAsStart / saveAsCheck, wiringDialog in public/app.js); the BruControl Import has
    no Wiring Table. Help 253.
+6.46 **Interfaces and Ports from the Importer's file** (OakBarn Brewery, 2026-12-12: "I want to bring over the interfaces and Ports
+assignments"; "Bring the name and the display name if any. Just that. The interfaces, the elements and their names and Display name and
+type"; "Maybe at the interface dialog is where the choice to import so they are imported and no user interface is created there"; "the end
+choice assignment has to change as we want to assign an existing interface port to the devices created in the interview"). The brewer builds
+the brewery with the Setup Interview (Rule 2.75); the Importer's file (the Skynet Schema file it saves in the Brewing folder's Import
+subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and Ports the brewery is already wired to.
+1. **Only that comes over:** the file's Interfaces (Name, Interface ID, Board, Connection, USB Port or Network address) and the items on their
+   Ports or 1-Wire Indexes, each with its **name**, its **Display Name** (if it has one), its **type**, its Interface and its Port. Nothing
+   else in the file is read (no Tabs, pictures, Widgets, settings or Processes). A Hydrometer and anything not on a Port are left out.
+2. **The Interface step:** How many Interfaces has **📥 Interfaces from the Importer's file…**. It picks the file (the Import folder's files,
+   newest first, or a .json file on this computer), then one pop-up lists its Interfaces (Use Tick Box, ticked to start, ID, Name, Board,
+   how many items on its Ports) with 💾 Save · Close · ✕. Save makes the ticked ones the Interview's Interfaces **in place of any there**
+   (none are typed in by hand), sets How many Interfaces, and keeps the file's items for the Ports (`brewDefaults.importPorts`). Each
+   Interface page then shows it set up; it can still be changed there. Up to 9 (the Interview's most).
+3. **Match each Device to a Port:** with a file kept, each Device row has an **Existing Port** drop down of the file's items (name, Display
+   Name, type, Interface ID and Port): the ones that fit the Device first, then **Other items** (any item can be picked: Don't restrict
+   users). An item on an Interface not used, or already picked for another Device, is greyed. Picking one opens **⚙ Set** on that item's
+   Interface and Port; a Device not saved yet gets its Label from the Display Name (else the name). Save there is SAVED as always.
+   **📥 Ports from the Importer's file…** picks a file here when none was picked on the Interface step (another file can be picked later).
+4. **Both programs:** the Panel never shows the word BruControl (Rule 11.3): it says **the Importer's file**. The Importer itself is
+   unchanged; it already writes these Interfaces and Ports (lib/bruimport.js). Pure code: public/importports.js. Help 248.
+
 ## 7. Pictures
 
 7.1 **All Skynet pictures are SVG only.** (2026-10-22) Fritz's PNG drawings are redrawn as SVG and
@@ -9640,6 +9662,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-11: Added Rule 6.43 The Wiring Table (OakBarn Brewery: "I want a Dialog Built where I can add Interfaces and set ports on all devices in 3 Vessel Sample to match my existing wiring"): one table of every wired Device, Interface and Port picked from the free ones (Sample Interface Ports only: Rule 18.35 exception), ➕ Add Interface, Names follow the new Port (New Name Tick Box). Help 253. A Transfer Profile row now follows a renamed valve or pump too.
 - 2026-12-11: Added Rule 6.44 Brew Process jobs from vessel roles (Setup Interview asks when two vessels fit a job; Wiring Table button). Help 253.
 - 2026-12-12: Added Rule 6.45 Wiring Table Save asks for the Schema's name (OakBarn Brewery: "when you change the Wiring Tab changes and save, pop up name of new schema and always save from a sample to new schema"): one pop-up, a Schema from a sample always saves to a new Schema, your own Schema starts on its own name. Help 253.
+- 2026-12-12: Added Rule 6.46 Interfaces and Ports from the Importer's file (OakBarn Brewery: "I want to bring over the interfaces and Ports assignments"): 📥 on How many Interfaces, Existing Port drop down on Match each Device to a Port. Help 248.
 - 2026-12-11: Rule 9.25 changed (OakBarn Brewery: "add to music pak"): OakBarn Brewery Songs 1 gets Don't Cry Over Spilled Malt (by Winter Misery, OakBarn Brewery's own Treblo song); 13 songs.
 - 2026-12-05: Rule 6.18 Reserved Voice Commands (OakBarn Brewery: "Need to come up with a list of reserved Voice Command Built in and put that list in Help"; "Refuse exact reserved names"): Done, Acknowledge, Override, Manual Valve Set, Stop all processes, Running processes and Alarm Off can't be an API_Name; a Label that is one is called by its Name. Help 251 (and French), Help 15 and 144 link to it.
 - 2026-12-04: Rule 6.19 (OakBarn Brewery, Heating Element Properties markup: "For Element Methods that have the associated Temperature Probe add those fields here as well. Add the additional field for the different methods as appropriate"; Voice Command moved up under Label Visible): the Heating Element box (Add and a saved one opened again) has the Temperature Probe first among the method's settings for Hysteresis, PID, Deadband and Precise, picked from the probes there are; a saved one shows its settings and probe again. Making a new probe from here and the two-way sync with the probe's own line are not built yet. Help 137 (and French).

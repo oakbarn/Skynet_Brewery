@@ -48,6 +48,7 @@ import { Schemas, tabLockedMsg } from './lib/schemas.js';
 import { cleanTransfers, cleanFirst, cleanLowFactor, isTank } from './public/transfers.js';
 import { pushRateGlobals } from './lib/xferglobals.js';
 import { importFolder, listSchemaFiles, readSchemaFile } from './lib/importer.js';
+import { portsFromFile } from './public/importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
 import { THEME_KEYS, forceLookOnTabs, restoreTabs } from './public/themes.js';
 import { EquipmentProfiles, withVolumes, lockedMsg as lockedMsgFor } from './lib/equipment.js';
 import { ProfileStore, PROFILE_KINDS, DEFAULT_PUMP_OVERLAY, DEFAULT_VALVE_OVERLAY, NEW_TAB_KEYS } from './lib/profiles.js';
@@ -1206,6 +1207,13 @@ async function route(req, res) {
   // written over (OakBarn Brewery, 2026-11-13, Rule 9.17): one with the same name but other text comes in as Name_1 (_2 ...), and the
   // imported Schema's Process lines and Process Widgets point to it.
   if (p === '/ui/schemas/importfolder' && m === 'GET') return ok(res, listSchemaFiles(importFolder(ROOT)));
+  // Interfaces and Ports from the Importer's file (Rule 6.46): only its Interfaces and the items on their Ports (name, Display Name, type)
+  if (p === '/ui/schemas/importports' && m === 'GET') {
+    const pick = url.searchParams.get('file') || '';
+    if (!/^[^\\/:*?"<>|]+\.json$/i.test(pick)) return fail(res, 400, 'Pick a .json file from the Import folder');
+    let raw; try { raw = fs.readFileSync(path.join(importFolder(ROOT), pick), 'utf8'); } catch { return fail(res, 404, 'That file is not in the Import folder any more'); }
+    try { return ok(res, portsFromFile(JSON.parse(raw.replace(/^\uFEFF/, '')))); } catch (e) { return fail(res, 400, e instanceof SyntaxError ? 'That file is not a Skynet Schema file (it is not JSON).' : e.message); }
+  }
   // Share with other brewers (Rule 10.9): the loaded Schema's own pictures and sounds, to save and send with its file
   if (p === '/ui/schemas/sharemedia' && m === 'GET') return ok(res, { files: ownMedia(store.config, findMedia) });
   if (p === '/ui/schemas/import' && m === 'POST') {
