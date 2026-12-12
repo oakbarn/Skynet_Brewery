@@ -3892,6 +3892,18 @@ same way as a Hose Bib's Inlet (Rule 18.52 #7, "if another valve is on that side
 Help 31 (and French). Checked against both programs: the BruControl Import brings pipes in as they are and draws no flow; nothing
 changes there.
 
+5.47 **Add equipment ➕ has the Sparge Arm, the Steam Slayer and an Open IP** (OakBarn Brewery, 2026-12-12, word for word: "In
+equipment add sparge arm and steam slayer and open IP"). On the Edit layout bar, **Add equipment ➕** lists, after the Ice Water Can:
+- **Sparge Arm:** a TC Pipe Fittings Widget (Template Sparge_Arm, Skynet picture 302), the same Sparge Arm a vessel's Sparge Return
+  draws inside the vessel (Rule 19.5): a 1.5 TC end with its one IP, a pipe across, its end turned down, spray holes along it. Its far
+  end is closed (no IP there): the water sprays out of the holes. Put its IP on the vessel's Sparge IP from inside; Flip Horizontal
+  for a Sparge IP on the right.
+- **Steam Slayer** and **Steam Slayer with Reducer (2.0 TC)**: the Templates Steam_Slayer and Steam_Slayer_Reducer that the Setup
+  Interview and the Vessel Device Builder put on a vessel's Steam Slayer IP (Rule 19.13), now also by themselves.
+- **Open IP:** a plain IP point (the same as Elbows, Tees … > IP point): an opening with nothing joined to it yet.
+Each one is made on the 🔨 Build Tab, like every new thing (Rule 4.1), with no Properties box (double-click it for them). Help 2 (and
+French). Checked against both programs: the BruControl Import makes none of these by itself; nothing changes there.
+
 ## 6. Devices, connections and safety
 
 6.1 **One Interface Port, one Device** (Fritz, 2026-11-07: "That means the is a Limit of One Interface Port to one Device. Another
@@ -8531,6 +8543,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-12: Added Rule 5.47 Add equipment ➕ has the Sparge Arm, the Steam Slayer and an Open IP (OakBarn Brewery: "In equipment add sparge arm and steam slayer and open IP"): new Sparge_Arm TC Pipe Fittings Widget (Skynet picture 302, one IP, far end closed), Steam Slayer and Steam Slayer with Reducer (2.0 TC), and Open IP (an IP point) on the Add equipment list. Help 2 (and French). (thread "Add Sparge Arm, SteamSlayer and Open IP")
 - 2026-12-11: Rule 5.37 Sparge Return and Steam Slayer bundle (OakBarn Brewery: "steam slayer and sparge move with vessel unless the IP connection to vessel is unlocked, then as a unit by itself"): pieces carry chainOf/chainK; joined run moves with its vessel, unlocked run moves as one unit. Help 153 EN+FR.
 - 2026-12-11: Rule 5.37 Rejoin let-go ends (OakBarn Brewery: "These pipes got unjoined by accident", "Each IP should be numbered"): red/plain pipe ends are numbered join choices, picking joins, bends only with no real IP near, red end drag rejoin (pipe moves when its other end is free), 🔗 Rejoin ends button. Help 24 EN+FR.
 - 2026-12-11: Rule 2.75 and Rule 18.18 (OakBarn Brewery: "How do I get to the Igniter Properties", "Have a Group Burners", "The Igniter should have had the glow and on for 10 seconds (settable)", "This alarm should display anytime a burner is lit and program can only proceed when it is acknowledged", "the fore and Back colors are not working", "Dead space did not get set in the interview"): the Gas Valve's Igniter (built in) row has ✏ Open (the Igniter's Properties, then back to the Gas Valve; the Igniter's Built into the Burner row opens the Burner); a Burners picture group (every burner, flame and igniter picture; a Gas Valve's lists start on it); every Gas Valve is a gas burner (DO@Valve_Sgas, as Rule 18.18 says; one from the Build Tab was DO@Valve_E, so its Igniter never fired and no Burner Lit Alarm came) and never draws an Overlay; the Igniter's On Time (seconds), 10 to start, Default settings Igniter On Time; a Process that turns a burner on waits until its Burner Lit Alarm is acknowledged; a Build Tab Gas Valve gets its Burner Lit Alarm; Voice Command same as Label leaves out the characters an API_Name can't have (the "?" of "Burner Lit?" refused every Save, so the alarm's colors never changed); the Setup Interview's Dead Space and Safe Element Volume go on the vessel it builds. Help 13, 57, 248. Checked against the Importer: it makes no Gas Valves or Burner Lit Alarms.
