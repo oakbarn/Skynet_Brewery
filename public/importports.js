@@ -11,6 +11,7 @@ import { BOARDS, connChoices } from './links.js';
 import { wiringKind } from './wiring.js';
 import { oneWirePort, owCircuitOf } from './naming.js';
 
+const HEAT_TYPES = ['hysteresis', 'pid', 'dutyCycle', 'deadband'];
 // the Importer's own file kind (lib/importer.js SCHEMA_FILE_KIND), or a plain Skynet Schema
 const schemaOf = obj => obj && typeof obj === 'object' ? (Array.isArray(obj.schema?.elements) ? obj.schema : obj) : null;
 const str = v => String(v ?? '').trim();
@@ -24,7 +25,8 @@ export function ifaceFromFile(d) {
   return { name: str(d?.name), id: str(d?.id).toUpperCase(), board, connection: conn, port: usb, host: conn === 'serial' ? '' : str(d?.host) };
 }
 
-// What the file holds: { ifaces: [Interface], items: [{ key, name, display, type, iface, port, probeIndex, owCircuit, words }] }.
+// What the file holds: { ifaces: [Interface], items: [{ key, name, display, type, iface, port, probeIndex, owCircuit, also }] }, one item per
+// Interface Port (also: the other items BruControl had on that Port, now part of it).
 // An item is a Device on a Port or a 1-Wire Index of one of the file's Interfaces. Its name and Display Name are the ones the Importer
 // read (kept in .bru), else its Skynet Name and Label. A file that is not a Schema throws a plain message.
 export function portsFromFile(obj) {
@@ -37,13 +39,19 @@ export function portsFromFile(obj) {
     const one = k === 'onewire';
     if (one ? !(+e.probeIndex >= 1) : str(e.channel) === '') continue;
     const name = str(e.bru?.name) || str(e.name), display = e.bru ? str(e.bru.display) : (str(e.label) !== name ? str(e.label) : '');
-    const it = { name, display, type: e.type, ...(e.sensor ? { sensor: e.sensor } : {}), iface: e.device,
-      ...(one ? { probeIndex: +e.probeIndex, owCircuit: owCircuitOf(e) } : { port: str(e.channel) }) };
-    let key = `${it.iface}|${one ? `1w${it.owCircuit}_${it.probeIndex}` : it.port}`;
-    for (let i = 2; keys.has(key); i++) key = `${key}#${i}`;
-    keys.add(key); it.key = key;
-    items.push(it);
+    const key = `${e.device}|${one ? `1w${owCircuitOf(e)}_${+e.probeIndex}` : str(e.channel)}`;
+    // One Port, One Device (Rule 6.1; OakBarn Brewery, 2026-12-12: "we have the one interface one port rule so those shared ports from
+    // Brucontrol become one"): the Importer already makes a heater's controls on one Port ONE Heating Element (.heatControls, Rule 6.19);
+    // any other item on a Port already taken joins that one as well. .also lists the other items, with their type or heating method.
+    const controls = Array.isArray(e.heatControls) ? e.heatControls.filter(c => str(c?.bruName || c?.name) && str(c.bruName || c.name) !== name).map(c => ({ name: str(c.bruName || c.name), method: str(c.method) })) : [];
+    const had = items.find(it => it.key === key);
+    if (had) { had.also.push({ name, type: e.type, ...(display ? { display } : {}) }, ...controls); continue; }
+    items.push({ key, name, display, type: e.type, ...(e.sensor ? { sensor: e.sensor } : {}), ...(e.subtype ? { subtype: e.subtype } : {}), ...(e.input ? { input: e.input } : {}), ...(Number.isFinite(+e.target) && +e.target > 0 && HEAT_TYPES.includes(e.type) ? { target: +e.target } : {}), el: e.name, ...(e.heatMethod ? { method: str(e.heatMethod) } : {}), iface: e.device,
+      ...(one ? { probeIndex: +e.probeIndex, owCircuit: owCircuitOf(e) } : { port: str(e.channel) }), also: controls });
   }
+  // a heater's probe (its .input, the Skynet Name of the probe it runs on): the key of that probe's item
+  const byEl = new Map(items.map(it => [it.el, it.key]));
+  for (const it of items) { const k = it.input && byEl.get(it.input); delete it.input; delete it.el; if (k) it.probe = k; }
   return { ifaces, items };
 }
 // an item's Port as words: Port 25, 1-Wire Index 1w1_2
@@ -80,13 +88,58 @@ export function putIfaces(a, picked, how = 'replace', max = 9) {
 // the Interfaces typed in the Interview so far (named, within How many Interfaces)
 export const typedIfaces = (a, max = 9) => Array.from({ length: Math.min(max, Math.max(0, Math.trunc(+a?.interfaceCount) || 0)) }, (_, i) => a?.[`iface${i + 1}`]).filter(d => str(d?.name));
 
-// The picks kept on the answers (brewDefaults.importPorts): { file, items, picks: { id on the Device list: item key } }; a pick of an
+// The Ports that had more than one item (Rule 6.1): [{ item, names: every name on it }]
+export const sharedPorts = items => (items || []).filter(it => it.also?.length).map(it => ({ item: it, names: [it.name, ...it.also.map(x => x.name)] }));
+// its Hysteresis: the item itself when it is one, else the Hysteresis control that joined it (the Hys column of Vessel parts)
+export const hysName = it => it?.type === 'hysteresis' ? '✔' : it?.also?.find(x => x.type === 'hysteresis' || /hysteresis/i.test(x.method || ''))?.name || '';
+
+// ---- Vessel parts (OakBarn Brewery, 2026-12-12, his markup: "Only Certain Types would be parts of vessels. Temperature, Heaters, some
+// valves, so a list of all Ports (by Imported Name) and maybe tickbox for Each Category including none"; "Yes HLT"): one Tick per Port
+export const VESSEL_ROLES = [['bk', 'BK'], ['hlt', 'HLT'], ['bkhlt', 'BK&HLT'], ['mlt', 'Mash Tun'], ['other', 'Other'], ['none', 'None']];
+const HEAT_LOOPS = ['hysteresis', 'pid', 'dutyCycle', 'deadband'];
+// the items that can be part of a vessel: a probe, a heater (a heating control), an output (a valve or a plain heater)
+export const vesselPartItems = items => (items || []).filter(it => ['temperature', 'digitalOut', 'pwmOut', ...HEAT_LOOPS].includes(it.type) && it.subtype !== 'pump');
+// Skynet's guesses for the Vessel parts ticks (OakBarn Brewery, 2026-12-12: no Scripts needed): a vessel word in the name or Display Name
+// (HLT; Mash, MT, MLT, MTun, HERMS, RIMS; BK, Boil, Kettle), then a heater and the probe it runs on take each other's tick. Only rows
+// with no tick yet; { item key: role }
+const ROLE_WORDS = [['hlt', /\b(hlt|hot\s*liquor)\b/i], ['mlt', /\b(mash|mt|mlt|mtun|herms|rims)\b/i], ['bk', /\b(bk|boil|kettle)\b/i]];
+export function roleGuesses(items, roles = {}) {
+  const out = {}, parts = vesselPartItems(items), has = k => roles[k] || out[k];
+  for (const it of parts) { if (has(it.key)) continue; const t = `${it.name} ${it.display}`.replace(/[_~.-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2');
+    const hit = ROLE_WORDS.filter(([, re]) => re.test(t)); if (hit.length === 1) out[it.key] = hit[0][0]; }
+  // a heater's saved Target as a weak clue (OakBarn Brewery, 2026-12-12: "Maybe for heaters the target attribute"): only a boil Target (200
+  // or more, °F) ticks BK, and only when its name gave nothing; a Target is often whatever the last brew left
+  for (const it of parts) if (!has(it.key) && it.target >= 200) out[it.key] = 'bk';
+  for (const it of parts) { if (!it.probe) continue; const p = parts.find(x => x.key === it.probe); if (!p) continue;
+    if (has(it.key) && !has(p.key)) out[p.key] = has(it.key); else if (has(p.key) && !has(it.key)) out[it.key] = has(p.key); }
+  return out;
+}
+// a vessel's use on the Interview (vesselUse, v1Use ...); the one vessel matches any role
+const useOf = (a, t) => t === 'vessel' ? 'one' : a?.[`${t}Use`];
+// The picks Skynet makes from the Vessel parts ticks: a Device of a vessel (not a pump or fermentor) with no pick yet takes the one item
+// ticked for its vessel's use that fits it and is not taken; two or more that fit: no pick (the brewer picks). Returns new picks.
+export function rolePicks(a, list, ip, used = null) {
+  const picks = { ...(ip?.picks || {}) }, roles = ip?.roles || {}, taken = new Set(Object.values(picks));
+  for (const x of list || []) {
+    if (picks[x.id] || !/^(vessel|v\d+)$/.test(x.t)) continue;
+    const u = useOf(a, x.t);
+    const fit = (ip?.items || []).filter(it => !taken.has(it.key) && (!used || used.has(it.iface)) && roles[it.key] && !['none', 'other'].includes(roles[it.key])
+      && (u === 'one' || roles[it.key] === u) && itemFits(x.kind, it));
+    const best = x.kind === 'element' ? (fit.filter(it => HEAT_LOOPS.includes(it.type)).length ? fit.filter(it => HEAT_LOOPS.includes(it.type)) : fit) : fit;
+    if (best.length === 1) { picks[x.id] = best[0].key; taken.add(best[0].key); }
+  }
+  return picks;
+}
+
+// The picks kept on the answers (brewDefaults.importPorts): { file, items, picks: { id on the Device list: item key }, roles: { item key:
+// Vessel parts tick } }; a pick of an
 // item no longer in the file goes, and two Devices never keep one item (the first one keeps it)
 export function importPortsClean(v) {
   if (!v || typeof v !== 'object' || !Array.isArray(v.items)) return null;
   const items = v.items.filter(it => it && typeof it.key === 'string' && str(it.iface)), keys = new Set(items.map(it => it.key)), seen = new Set(), picks = {};
   for (const [id, k] of Object.entries(v.picks && typeof v.picks === 'object' ? v.picks : {})) if (keys.has(k) && !seen.has(k)) { picks[id] = k; seen.add(k); }
-  return { file: str(v.file), items, picks };
+  const roles = {}; for (const [k, r] of Object.entries(v.roles && typeof v.roles === 'object' ? v.roles : {})) if (keys.has(k) && VESSEL_ROLES.some(([x]) => x === r)) roles[k] = r;
+  return { file: str(v.file), items, picks, roles };
 }
 // the item picked for a Device of the list, or null
 export const pickedItem = (ip, id) => { const k = ip?.picks?.[id]; return k ? ip.items.find(it => it.key === k) ?? null : null; };

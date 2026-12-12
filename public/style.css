@@ -2439,3 +2439,8 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 #ws.editing .gfx.unitSide { outline: none; box-shadow: none; pointer-events: none; }
 #ws.editing .gfx.unitSide > .bfImg { outline: 2px dashed #fafafa; box-shadow: 0 0 0 2px #000; pointer-events: auto; }
 .setupSvgPic svg { max-width: 100%; height: auto; display: block; margin: .5em auto; }
+
+/* Vessel parts (Rule 6.46): a row Skynet ticked as a guess */
+.ivImportDlg tr.ivGuess td { background: rgba(255, 200, 60, .12); }
+.ivImportDlg .ivGuessNote { color: #e0b040; }
+.ivImportDlg td.ivRoleTick { text-align: center; }

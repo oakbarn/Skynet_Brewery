@@ -62,7 +62,7 @@ import { copyTabProfile } from './tabprofile.js';      // a Tab Profile is copie
 import { tabPieces, copyTab, nextFree, processesUsing, processCopyName } from './copytab.js';
 import { skyConfirm } from './skyconfirm.js';      // the one shared Skynet confirm box (Rule 2.64)
 import { ifaceUse, useNames, inUse, moveIface, pinsShown, removeTip, devicesOffBoard } from './ifaceremove.js';      // Removing an Interface safely (Panel Updates entry 29, Rule 2.63)      // Copy a whole Tab on New tab (Rule 4.8)
-import { portsFromFile, itemPortWords, itemFits, importPortsClean, putIfaces, typedIfaces, pickedItem, startFromItem } from './importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
+import { portsFromFile, itemPortWords, itemFits, importPortsClean, putIfaces, typedIfaces, sharedPorts, hysName, VESSEL_ROLES, vesselPartItems, rolePicks, roleGuesses, pickedItem, startFromItem } from './importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
 import { wiringRows, wiringKind, portChoices, owChoiceText, owChoiceOf, wiredAs, rowProblem, applyWiring, portLocked, saveAsStart, saveAsCheck } from './wiring.js';      // the Wiring Table (Rule 6.43, Save as a Schema Rule 6.45)
 import { roleMatch, brewJobDevice } from './rolematch.js';      // Brew Process jobs from what each vessel is (Rule 6.44)
 import { pipeCrossings, crossBox, CROSS_EDGE } from './pipecross.js';      // a pipe crossing with no joint never looks joined (Rule 5.44)
@@ -8748,9 +8748,42 @@ async function ivImportIfaces(a) {
     draw(); dlg.showModal();
   });
 }
+// a pop-up with a table and its buttons (the same look as the Wiring Table): resolves what save() gives, or null (Close, ✕)
+function ivTablePop(title, intro, head, rows, save, saveWord = '💾 Save') {
+  return new Promise(resolve => {
+    const dlg = h('dialog', { class: 'wiringDlg ivImportDlg', 'data-nomenu': '' }); document.body.append(dlg);
+    let out = null; dlg.addEventListener('close', () => { dlg.remove(); resolve(out); });
+    const ok = h('button', { type: 'button', class: 'primary' }, saveWord), close = h('button', { type: 'button' }, 'Close'), x = h('button', { type: 'button', class: 'boxX', 'aria-label': 'Close' }, '✕');
+    close.onclick = x.onclick = () => dlg.close(); ok.onclick = () => { out = save(); dlg.close(); };
+    dlg.append(h('div', { class: 'bar dlgBar' }, h('h3', {}, title), h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' }, ok, close, x)), ...intro,
+      h('table', { class: 'grid wiringTable' }, h('thead', {}, h('tr', {}, ...head.map(t => h('th', {}, t)))), h('tbody', {}, ...rows)));
+    dlg.showModal(); requestAnimationFrame(() => ok.focus());
+  });
+}
+const ivIfaceIdOf = (it, ifaces) => ifaces.find(i => i.name === it.iface)?.id || it.iface;
+// Shared Ports (Rule 6.1; OakBarn Brewery, 2026-12-12: "we have the one interface one port rule so those shared ports from Brucontrol become
+// one. And maybe that might be an earlier dialog for the user who is importing"): only when the file has a Port with more than one item.
+// Read only: what each one becomes. Resolves true (OK) or null.
+function ivSharedPorts(ip, ifaces) {
+  const sh = sharedPorts(ip.items); if (!sh.length) return Promise.resolve(true);
+  return ivTablePop('🔗 Shared Ports', [h('p', {}, 'In Skynet one Port is one Device. These Ports had more than one item, so each one becomes one Device. A heater and its Hysteresis (or PID, Duty Cycle ...) become one Heating Element that can use each method.')],
+    ['Interface', 'Port', 'Items on it', 'Becomes'], sh.map(({ item: it, names }) => h('tr', {}, h('td', {}, ivIfaceIdOf(it, ifaces)), h('td', {}, itemPortWords(it)), h('td', {}, names.join(' + ')),
+      h('td', {}, it.also.some(x => x.method) || ['hysteresis', 'pid', 'dutyCycle', 'deadband'].includes(it.type) ? 'One Heating Element' : `One Device (${it.name})`))), () => true, 'OK');
+}
+// Vessel parts (OakBarn Brewery, 2026-12-12, his markup): every Port that can be part of a vessel (Temperature, Heaters, outputs), by its
+// imported name, with its Hysteresis and Interface, and one Tick per row: BK, HLT, BK&HLT, Mash Tun, Other, None. The ticks pre-pick the
+// Existing Port of each vessel's Devices on Match each Device to a Port. Resolves { item key: role } or null.
+function ivVesselParts(ip, ifaces) {
+  const guess = roleGuesses(ip.items, ip.roles || {}), roles = { ...(ip.roles || {}), ...guess }, parts = vesselPartItems(ip.items);
+  const row = it => { const ticks = VESSEL_ROLES.map(([r, w]) => h('td', { class: 'ivRoleTick' }, h('input', { type: 'checkbox', class: 'tick', 'data-role': r, title: w, ...(roles[it.key] === r ? { checked: true } : {}),
+    onchange: e => { const tr = e.target.closest('tr'); for (const b of tr.querySelectorAll('input[data-role]')) if (b !== e.target) b.checked = false; if (e.target.checked) roles[it.key] = r; else delete roles[it.key]; } })));      // one Tick per row
+    return h('tr', guess[it.key] ? { class: 'ivGuess', title: 'Skynet\'s guess from its name or the probe its heater runs on: check it' } : {}, h('td', {}, it.display && it.display !== it.name ? h('span', { title: `Display Name: ${it.display}` }, it.name) : it.name), h('td', {}, hysName(it)), h('td', {}, `${ivIfaceIdOf(it, ifaces)} ${itemPortWords(it)}`), ...ticks); };
+  return ivTablePop('🏷 Vessel parts', [h('p', {}, 'Tick the vessel each Port belongs to. Skynet then picks it for that vessel\'s Device on Match each Device to a Port. One Tick per row; None or Other: you pick it there yourself.'), ...(Object.keys(guess).length ? [h('p', { class: 'ivGuessNote' }, `Skynet ticked ${Object.keys(guess).length} rows (shaded) from their names and the probe each heater runs on. Check each one.`)] : [])],
+    ['Element/Device', 'Hys', 'Interface', ...VESSEL_ROLES.map(([, w]) => w)], parts.map(row), () => roles);
+}
 // an item of the file in a list: PUMP 1 (Display Name: Wort Pump), Pump Output, BR Port 25
 const ivItemWords = (it, ifaces) => { const d = ifaces.find(i => i.name === it.iface);
-  return `${it.name}${it.display ? ` (Display Name: ${it.display})` : ''}, ${shownType({ type: it.type, sensor: it.sensor })}, ${d?.id || it.iface} ${itemPortWords(it)}`; };
+  return `${it.name}${it.also?.length ? ` + ${it.also.map(x => x.name).join(' + ')}` : ''}${it.display ? ` (Display Name: ${it.display})` : ''}, ${shownType({ type: it.type, sensor: it.sensor })}, ${d?.id || it.iface} ${itemPortWords(it)}`; };
 async function ivDeviceDialog(x, was, ifaces, others, a, link = null) {
   ivProbeSwap = ivProbeNext = null;
   for (let w = was; ;) { const r = await ivDeviceDialogOnce(x, w, ifaces, others, a, link); ivProbeSwap = null; if (!ivProbeNext) return r; ivProbeSwap = ivProbeNext; ivProbeNext = null; w = null; }
@@ -19896,7 +19929,9 @@ async function setupInterview({ first = false } = {}) {
               onchange: guard(async ev => { const k = ev.target.value, picks = { ...ip.picks }; if (k) picks[x.id] = k; else delete picks[x.id];
                 await keepIp({ ...ip, picks }); if (k) await set(x); else draw(); }) },
               h('option', { value: '' }, '(Existing Port: none)'), ...fit.map(opt), ...(rest.length ? [h('optgroup', { label: 'Other items' }, ...rest.map(opt))] : [])); };
-          body.append(h('p', {}, importBtn));
+          const partsBtn = !ip ? '' : h('button', { type: 'button', class: 'ivVesselParts', title: 'Tick the vessel each Port of the file belongs to: Skynet then picks it for that vessel\'s Device',
+            onclick: guard(async () => { const roles = await ivVesselParts(ip, ifacesOf(a)); if (!roles) return; const o = { ...ip, roles }; o.picks = rolePicks(a, list.filter(x => !v[x.id]), o, here); await keepIp(o); draw(); }) }, '🏷 Vessel parts…');
+          body.append(h('p', {}, importBtn, ' ', partsBtn));
           body.append(h('p', { class: 'setupDevCount' }, `${saved} of ${list.length} saved`),
             h('table', { class: 'setupDevList' }, h('tbody', {}, ...list.map(x => h('tr', { class: v[x.id] ? 'setupDevSaved' : devFirst === x.id ? 'setupDevFirst' : '', 'data-dev': x.id },
               h('td', {}, x.owner), h('td', { class: 'setupDevLabel' }, ownerLabel(a, x.t)), h('td', {}, x.words), h('td', {}, v[x.id] ? '✔ SAVED: ' + devPortWords(v[x.id]) : 'Not set yet'), ...(ip ? [h('td', {}, fromFile(x))] : []),
@@ -20008,7 +20043,10 @@ async function setupInterview({ first = false } = {}) {
               const put = putIfaces(a, r.ifaces, r.how, INTERFACES_MAX);
               for (const n of IFACE_NUMS) answered.add(`iface${n}`); answered.add('interfaceCount');
               if (put.full.length) toast(`No room for ${put.full.join(', ')}: the Setup Interview takes up to ${INTERFACES_MAX} Interfaces.`, true, 8000);
-              const bd = { ...(S.config.brewDefaults || {}), importPorts: r.keep }; S.config.brewDefaults = bd; ctx.defaults = bd;
+              // then the Shared Ports (only when there are any) and the Vessel parts; Close on either keeps what is done so far
+              const ifs = ifacesOf(a), keep = r.keep;
+              if (await ivSharedPorts(keep, ifs)) { const roles = await ivVesselParts(keep, ifs); if (roles) { keep.roles = roles; keep.picks = rolePicks(a, devicesLeft(a), keep, new Set(ifs.map(i => i.name))); } }
+              const bd = { ...(S.config.brewDefaults || {}), importPorts: keep }; S.config.brewDefaults = bd; ctx.defaults = bd;
               await persist(); toast(`From ${r.keep.file}: ${put.added.length} added${put.updated.length ? `, ${put.updated.length} updated` : ''}`); draw(); }) }, '📥 Interfaces from the Importer\'s file…')));
           queueMicrotask(() => inp.focus());
         }

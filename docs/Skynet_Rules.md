@@ -4988,8 +4988,25 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
    users). An item on an Interface not used, or already picked for another Device, is greyed. Picking one opens **⚙ Set** on that item's
    Interface and Port; a Device not saved yet gets its Label from the Display Name (else the name). Save there is SAVED as always.
    **📥 Ports from the Importer's file…** picks a file here when none was picked on the Interface step (another file can be picked later).
-4. **Both programs:** the Panel never shows the word BruControl (Rule 11.3): it says **the Importer's file**. The Importer itself is
-   unchanged; it already writes these Interfaces and Ports (lib/bruimport.js). Pure code: public/importports.js. Help 248.
+4. **Keep mine or Replace mine** (OakBarn Brewery, 2026-12-12: "User Choice"): when Interfaces were already typed, the Interfaces pop-up
+   asks **Keep mine and add these** (the start; one with the same Interface ID, else Name, is updated) or **Replace mine with these**.
+5. **Shared Ports** (Rule 6.1; OakBarn Brewery, 2026-12-12: "those shared ports from Brucontrol become one. And maybe that might be an
+   earlier dialog for the user who is importing"): after Save, only when the file has a Port with more than one item, a read-only pop-up
+   (OK · Close · ✕) lists each one: Interface, Port, the items on it and what they become: a heater and its Hysteresis, PID, Duty Cycle or
+   Deadband are **One Heating Element** that can use each method (the Importer's merge, Rule 6.19); anything else **One Device**.
+6. **Vessel parts** (OakBarn Brewery, 2026-12-12, his markup; "Yes HLT and Hys is hysteresis"): then every Port that can be part of a vessel
+   (Temperature Probes, heating controls and outputs, not pumps), by its imported name, with **Hys** (✔ when it is a Hysteresis, else the
+   Hysteresis joined to it) and **Interface** (ID and Port), and one Tick per row: **BK**, **HLT**, **BK&HLT**, **Mash Tun**, **Other**,
+   **None**. 💾 Save · Close · ✕. Skynet ticks its guesses first, shaded, with one line saying how many: a vessel word in the name or
+   Display Name (HLT; Mash, MT, MLT, MTun, HERMS, RIMS; BK, Boil, Kettle), a heater's saved Target of 200 or more (BK; a weak clue, used only
+   when its name gave nothing), and a heater and the probe it runs on take each other's tick (OakBarn Brewery, 2026-12-12: no Scripts
+   needed). The ticks pre-pick the Existing Port of each vessel's Devices (a vessel's use: BK, HLT, BK and HLT, Mash Tun; the one vessel
+   takes any), only where exactly one ticked item fits and is free; a pick is never forced. **🏷 Vessel parts…** on Match each Device to a
+   Port opens it again.
+7. **Both programs:** the Panel never shows the word BruControl (Rule 11.3): it says **the Importer's file**. The Importer brings an
+   **SPI RTD probe** (a MAX31865 board) as a real Temperature Probe on its chip select pin: PT100 when its RTD reference is 430, PT1000 when
+   4300; the reference is its type, not a calibration (OakBarn Brewery, 2026-12-12: "I think those are RTD Types in BruControl"). Flow
+   meters (counter pins) stay Placeholders. Pure code: public/importports.js; lib/bruimport.js. Help 248.
 
 ## 7. Pictures
 

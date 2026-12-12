@@ -2302,5 +2302,8 @@
  "Keep mine: your Interfaces stay and these are added (one with the same ID or Name is updated). Replace mine: only the ticked Interfaces are used.": "Keep mine : vos Interfaces restent et celles-ci sont ajoutées (une avec le même ID ou le même nom est mise à jour). Replace mine : seules les Interfaces cochées sont utilisées.",
  "Use the file the Importer saved: each Device can then pick the Interface Port it already has": "Utiliser le fichier enregistré par l'Importer : chaque Device peut alors choisir le Port d'Interface qu'il a déjà",
  "The Interface Port this Device already has, from the Importer's file. Picking one opens ⚙ Set on it.": "Le Port d'Interface que ce Device a déjà, d'après le fichier de l'Importer. En choisir un ouvre ⚙ Set dessus.",
- "Use the Interfaces in the file the Importer saved, so none are typed in here": "Utiliser les Interfaces du fichier enregistré par l'Importer, sans en taper aucune ici"
+ "Use the Interfaces in the file the Importer saved, so none are typed in here": "Utiliser les Interfaces du fichier enregistré par l'Importer, sans en taper aucune ici",
+ "Display Name: {0}": "Display Name : {0}",
+ "Tick the vessel each Port of the file belongs to: Skynet then picks it for that vessel's Device": "Cochez la cuve à laquelle appartient chaque Port du fichier : Skynet le choisit alors pour le Device de cette cuve",
+ "Skynet's guess from its name or the probe its heater runs on: check it": "Supposition de Skynet d'après son nom ou la sonde de sa résistance : vérifiez-la"
 }
