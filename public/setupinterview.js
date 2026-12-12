@@ -1392,6 +1392,14 @@ export const buildAllClean = (v, ctx, a) => { const all = buildTargets(a ?? ctx?
   // always a new Schema from the Setup Interview (OakBarn Brewery, 2026-11-30, his picture: only the name of the new Schema)
   return { how: 'new', name: String(v?.name ?? '').trim() || String(ctx?.defaults?.breweryName ?? '').trim() || 'My Brewery',
     order: [...new Set([...was, ...all])], mOrder: (m => [...new Set([...(Array.isArray(v?.mOrder) ? v.mOrder.filter(k => m.includes(k)) : []), ...m])])(manifoldItems(a ?? ctx?.defaults)) }; };
+// 🔨 Save and Build all asks the new Schema's name in a pop-up (OakBarn Brewery, 2026-12-12: "It is not asking me the name of the
+// Schema at the end of the interview"; Rule 2.75). The box starts on the name kept from last time (else the brewery's name, else My
+// Brewery), or the first free "<name> #2", "#3" ... when a Schema already has it (the Name #2 rule, Rule 9.13).
+export const buildNameStart = (want, names = []) => { const n = String(want ?? '').trim() || 'My Brewery', taken = new Set(names.map(x => String(x).toLowerCase()));
+  if (!taken.has(n.toLowerCase())) return n; for (let i = 2; ; i++) { const m = `${n} #${i}`; if (!taken.has(m.toLowerCase())) return m; } };
+// { error } keeps the pop-up open (a blank name, or one another Schema has: Schema names are unique); else { name }
+export const buildNameCheck = (name, names = []) => { const n = String(name ?? '').trim(); if (!n) return { error: 'Give the new Schema a name.' };
+  return names.some(x => String(x).toLowerCase() === n.toLowerCase()) ? { error: `There is already a Schema called "${n}".` } : { name: n }; };
 // the Manifold Section of Save and Build (OakBarn Brewery, 2026-11-30, his picture: "Manifold Items: Use Labels"): the manifold items
 // left to right under the vessels, each by its Label; the pumps for now (p1, p2 ...)
 export const manifoldItems = a => PUMP_NUMS.filter(n => pumpTotalOf(a?.pumpTotal) >= n).map(n => `p${n}`);
