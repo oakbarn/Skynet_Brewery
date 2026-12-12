@@ -38,7 +38,7 @@ export function portsFromFile(obj) {
     const k = wiringKind(e); if (!k || k === 'fixed' || !names.has(e.device)) continue;
     const one = k === 'onewire';
     if (one ? !(+e.probeIndex >= 1) : str(e.channel) === '') continue;
-    const name = str(e.bru?.name) || str(e.name), display = e.bru ? str(e.bru.display) : (str(e.label) !== name ? str(e.label) : '');
+    const name = str(e.bru?.name) || str(e.name), d0 = e.bru ? str(e.bru.display) : str(e.label), display = d0 !== name ? d0 : '';      // a Display Name the same as the name: none
     const key = `${e.device}|${one ? `1w${owCircuitOf(e)}_${+e.probeIndex}` : str(e.channel)}`;
     // One Port, One Device (Rule 6.1; OakBarn Brewery, 2026-12-12: "we have the one interface one port rule so those shared ports from
     // Brucontrol become one"): the Importer already makes a heater's controls on one Port ONE Heating Element (.heatControls, Rule 6.19);
