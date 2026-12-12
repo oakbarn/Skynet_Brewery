@@ -2308,5 +2308,6 @@
  "Use the Interfaces in the file the Importer saved, so none are typed in here": "Utiliser les Interfaces du fichier enregistré par l'Importer, sans en taper aucune ici",
  "Display Name: {0}": "Display Name : {0}",
  "Tick the vessel each Port of the file belongs to: Skynet then picks it for that vessel's Device": "Cochez la cuve à laquelle appartient chaque Port du fichier : Skynet le choisit alors pour le Device de cette cuve",
- "Skynet's guess from its name or the probe its heater runs on: check it": "Supposition de Skynet d'après son nom ou la sonde de sa résistance : vérifiez-la"
+ "Skynet's guess from its name or the probe its heater runs on: check it": "Supposition de Skynet d'après son nom ou la sonde de sa résistance : vérifiez-la",
+ "Skynet proposes your vessels from the file the Importer saved: how many, what each is used for and how it is heated. You still see and can change every page.": "Skynet propose vos cuves d’après le fichier enregistré par l’Importer : combien, à quoi sert chacune et comment elle est chauffée. Vous voyez toujours chaque page et pouvez la changer."
 }

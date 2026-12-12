@@ -5029,6 +5029,18 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
      **Pump Valve** is a valve, not a pump.
    - **A PWM output on a heater's Port:** a PWM output on a Port that has a Hysteresis, PID, Duty Cycle or Deadband joins that one Heating
      Element as its **PWM** method (Rule 6.19). A PWM output alone, or a pump's PWM speed, stays as it is.
+9. **Model vessels from the Importer's file** (OakBarn Brewery, 2026-12-12: "Can we build a model vessels off what we have"; "Do that as
+   soon as finished with 766 and get it ready to test"): **🛢 Model vessels from the Importer's file…** on Number of Hot Side Vessels.
+   It brings in the file's Interfaces first when none were (point 2), then Shared Ports and Vessel parts (points 5, 6), then proposes one
+   vessel for each use ticked on Vessel parts, in brewing order HLT, Mash Tun, BK, BK&HLT: **heated by** a Brewery Gas Burner when its
+   heater is a burner (the Importer's gas burner, or burner/gas in its name), else an Internal Electric Element; no heater ticked: left for
+   the brewer. **Skynet Control** when it has a heater. **Label** from its probe's Display Name (Big Mac °F -> Big Mac), else the use.
+   A heater is a heating control, a Heating Element, or an output with burner, element or heater in its name (never a valve or a pump).
+   A pop-up lists them (Vessel, Used for, Label, Heated by, Skynet Control, Its heater, Its probe; Use these · Close · ✕). **Use these**
+   fills in Number of Hot Side Vessels and each vessel's How is it heated (with Skynet Control and Label) and What is it used for; it is a
+   proposal (Rule 10.14): every page is still shown and can be changed. On Match each Device to a Port, each vessel Device's Existing Port
+   is then picked from the Vessel parts ticks, only where exactly one fits. Pure code: vesselProposal, proposalAnswers in public/importports.js.
+
 
 ## 7. Pictures
 
@@ -9705,6 +9717,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-12: Added Rule 6.46 Interfaces and Ports from the Importer's file (OakBarn Brewery: "I want to bring over the interfaces and Ports assignments"): 📥 on How many Interfaces, Existing Port drop down on Match each Device to a Port. Help 248.
 - 2026-12-12: Rule 6.46 point 8 (OakBarn Brewery's own file): 10K thermistors (Steinhart-Hart) = NTC probes with their own A, B, C (Panel NTC probes get Steinhart-Hart A, B, C boxes); On/Off valve pairs = one Motorized Valve with Dual Throw ("My Valves require 2 ports"); a PWM output on a heater's Port joins the Heating Element (Rule 6.19); a Pump Valve is a valve.
 - 2026-12-12: Rule 2.75 Manifold: Reverse Polarity With Relay needs a relay with NC and NO contacts; a 5-wire valve works the same in Skynet (feedback wires are outside Skynet, OakBarn Brewery).
+- 2026-12-12: Rule 6.46 point 9 Model vessels from the Importer's file (OakBarn Brewery: "Can we build a model vessels off what we have"): 🛢 on Number of Hot Side Vessels proposes the vessels from the Vessel parts ticks. Help 248.
 - 2026-12-11: Rule 9.25 changed (OakBarn Brewery: "add to music pak"): OakBarn Brewery Songs 1 gets Don't Cry Over Spilled Malt (by Winter Misery, OakBarn Brewery's own Treblo song); 13 songs.
 - 2026-12-05: Rule 6.18 Reserved Voice Commands (OakBarn Brewery: "Need to come up with a list of reserved Voice Command Built in and put that list in Help"; "Refuse exact reserved names"): Done, Acknowledge, Override, Manual Valve Set, Stop all processes, Running processes and Alarm Off can't be an API_Name; a Label that is one is called by its Name. Help 251 (and French), Help 15 and 144 link to it.
 - 2026-12-04: Rule 6.19 (OakBarn Brewery, Heating Element Properties markup: "For Element Methods that have the associated Temperature Probe add those fields here as well. Add the additional field for the different methods as appropriate"; Voice Command moved up under Label Visible): the Heating Element box (Add and a saved one opened again) has the Temperature Probe first among the method's settings for Hysteresis, PID, Deadband and Precise, picked from the probes there are; a saved one shows its settings and probe again. Making a new probe from here and the two-way sync with the probe's own line are not built yet. Help 137 (and French).

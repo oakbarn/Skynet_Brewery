@@ -130,4 +130,24 @@ console.log('importports shared Ports and Vessel parts tests passed');
   assert.equal(h.length, 1, 'one Device on port 5');
   assert.deepEqual([h[0].subtype, h[0].heatMethod, h[0].heatControls.map(c => c.method)], ['element', 'hysteresis', ['Hysteresis', 'PWM']], 'Hysteresis + PWM = one Heating Element');
   assert.equal(by('MB_09_PWM_RIMs').type, 'pwmOut', 'a PWM output alone stays as it is'); }
+{ const { vesselProposal, proposalAnswers } = await import('../public/importports.js');
+  const items = [{ key: 'B|57', name: 'MB_57', display: 'Big Mac °F', type: 'temperature', sensor: 'ntc', also: [] },
+    { key: 'B|5', name: 'MB_05_Hys_BigMac_H', display: 'Big Mac Hys', type: 'digitalOut', subtype: 'element', method: 'hysteresis', probe: 'B|57', also: [] },
+    { key: 'B|55', name: 'MB_55', display: 'Brew Kettle °F', type: 'temperature', also: [] },
+    { key: 'B|24', name: 'MB_24_do_BrewKettleBurner_B1', display: '', type: 'digitalOut', also: [] },
+    { key: 'B|60', name: 'MB_60', display: 'Mash Tun Out °F', type: 'temperature', also: [] },
+    { key: 'V|39', name: 'VGC_39_Back_Drain_On', display: '', type: 'digitalOut', subtype: 'valve', also: [] }];
+  const roles = { 'B|57': 'hlt', 'B|5': 'hlt', 'B|55': 'bk', 'B|24': 'bk', 'B|60': 'mlt', 'V|39': 'mlt' };
+  const p = vesselProposal(items, roles);
+  assert.deepEqual(p.map(v => [v.use, v.heat, v.sky, v.label, v.heater, v.probe]), [
+    ['hlt', 'element', true, 'Big Mac', 'B|5', 'B|57'],
+    ['mlt', '', false, 'Mash Tun Out', null, 'B|60'],
+    ['bk', 'gasburner', true, 'Brew Kettle', 'B|24', 'B|55']], 'one vessel per use, in brewing order; a valve is not a heater, an output named Burner is');
+  items[3].name = 'MB_24_do_Out'; assert.equal(vesselProposal(items, roles)[2].heat, '', 'a plain output is not a heater');
+  items[3].name = 'MB_24_do_BrewKettleBurner_B1'; items[3].type = 'hysteresis';
+  assert.equal(vesselProposal(items, roles)[2].heat, 'gasburner', 'a burner by its name is a Brewery Gas Burner');
+  const a = proposalAnswers(vesselProposal(items, roles));
+  assert.deepEqual([a.vesselCount, a.v1Use, a.v1Heat, a.v1Skynet, a.v1Label, a.v2Use, a.v2Heat, a.v3Heat], ['3', 'hlt', 'element', true, 'Big Mac', 'mlt', undefined, 'gasburner'], 'the proposal as Interview answers');
+  assert.deepEqual(proposalAnswers([{ use: 'bk', heat: 'element', sky: true, label: 'Kettle' }]), { vesselCount: '1', vesselHeat: 'element', vesselSkynet: true, vesselLabel: 'Kettle' }, 'one vessel has no Use question');
+  assert.deepEqual(proposalAnswers([]), {}, 'nothing ticked: nothing proposed'); }
 console.log('importports guesses and SPI RTD tests passed');
