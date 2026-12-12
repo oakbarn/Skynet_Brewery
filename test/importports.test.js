@@ -96,4 +96,38 @@ console.log('importports shared Ports and Vessel parts tests passed');
   const els = importBruControl(xml).conv.elements;
   assert.deepEqual(els.map(e => [e.type, e.sensor, String(e.channel)]), [['temperature', 'pt100', '27'], ['temperature', 'pt1000', '26']], 'an SPI RTD is a PT100 (Ref 430) or PT1000 (Ref 4300) probe on its pin');
   assert.deepEqual(els[0].calibrations?.map(c => c.type), ['offset'], 'the RTD Ref is its sensor type, not a calibration'); }
+{ const { importBruControl } = await import('../lib/bruimport.js');
+  const { temperatureFrom } = await import('../lib/sensors.js');
+  const { applyCalibrations } = await import('../public/calibrations.js');
+  const port = (kind, id, n, inner = '') => `<DevicePort i:type="${kind}"><ID>${id}</ID><Number>${n}</Number>${inner}</DevicePort>`;
+  const el = (id, name, p, disp = '') => `<Element i:type="DeviceElement"><ID>${id}</ID><Name>${name}</Name>${disp ? `<DisplayName>${disp}</DisplayName>` : ''}<PortID>${p}</PortID></Element>`;
+  const sh = `<CalValue><Calibrations><Calibration i:type="SteinhartHartCalibration"><Enabled>true</Enabled><A>0.001137155</A><B>0.00023259496</B><C>0.0000000954</C><Resistor>9960</Resistor></Calibration><Calibration i:type="KelvinToFahrenheitCalibration"><Enabled>true</Enabled></Calibration></Calibrations></CalValue>`;
+  const xml = `<Configuration><Devices><Device><Name>Brewery</Name><Interface>Serial</Interface><SerialPort>COM3</SerialPort><TypeName>Mega</TypeName><ID>d1</ID><Ports>
+    ${port('AnalogInPort', 'a57', 57, sh)}${port('AnalogInPort', 'a62', 62)}
+    ${port('DigitalOutPort', 'v39', 39)}${port('DigitalOutPort', 'v38', 38)}${port('DigitalOutPort', 'v3', 3)}${port('DigitalOutPort', 'v2', 2)}${port('DigitalOutPort', 'p36', 36)}
+    ${port('HysteresisPort', 'h5', 5, '<Target>185</Target><InputPortID>a57</InputPortID>')}${port('PWMOutPort', 'w5', 5)}${port('PWMOutPort', 'w9', 9)}
+    </Ports></Device></Devices><Workspaces><Workspace><Name>Brew</Name><Elements>
+    ${el('e1', 'MB_57_10kBigMac_B1', 'a57', 'Big Mac °F')}${el('e2', 'MB_62_Volume', 'a62', 'Volume')}
+    ${el('e3', 'VGC_39_Back_Drain_On_B1', 'v39')}${el('e4', 'VGC_38_Back_Drain_Off_V1', 'v38')}${el('e5', 'VGC_3_do_RedPumpValve_On_B1', 'v3')}${el('e6', 'VGC_2_do_RedPumpValve_Off_V1', 'v2')}
+    ${el('e7', 'MB_36_do_RedPump_B1', 'p36', 'Red Pump')}${el('e8', 'MB_05_Hys_BigMac_H', 'h5', 'Big Mac Hys')}${el('e9', 'MB_05_PWM_BigMac', 'w5')}${el('e10', 'MB_09_PWM_RIMs', 'w9')}
+    </Elements></Workspace></Workspaces></Configuration>`;
+  const els = importBruControl(xml).conv.elements, by = n => els.find(e => e.bru?.name === n);
+  // a 10K thermistor: an NTC Temperature Probe with its own Steinhart-Hart numbers, reading what BruControl read
+  const t = by('MB_57_10kBigMac_B1');
+  assert.deepEqual([t.type, t.sensor, t.series, t.shA, t.shB, t.shC, t.units, t.calibrations], ['temperature', 'ntc', 9960, 0.001137155, 0.00023259496, 0.0000000954, '°F', undefined], 'a Steinhart-Hart Analog In is an NTC probe');
+  const raw = 400, want = applyCalibrations([{ type: 'steinhartHart', a: 0.001137155, b: 0.00023259496, c: 0.0000000954, resistor: 9960 }, { type: 'kelvinToFahrenheit' }], raw);
+  assert.ok(Math.abs(temperatureFrom(t, 'A', raw) - want) < 1e-9, 'the probe reads as BruControl did');
+  assert.equal(by('MB_62_Volume').type, 'analogIn', 'an Analog In without a thermistor stays an Analog In');
+  // a valve with an Open and a Close circuit: one Motorized Valve, Dual Throw second Port = the Close circuit
+  const v = by('VGC_39_Back_Drain_On_B1');
+  assert.deepEqual([v.subtype, v.channel, v.dualThrowChannel, v.label, v.bru.closePort.name], ['valve', 39, 38, 'Back Drain', 'VGC_38_Back_Drain_Off_V1'], 'an On and Off pair is one valve');
+  assert.ok(!by('VGC_38_Back_Drain_Off_V1'), 'the Off one is its Close Port, not a Device');
+  const rv = by('VGC_3_do_RedPumpValve_On_B1');
+  assert.deepEqual([rv.subtype, rv.dualThrowChannel, rv.label], ['valve', 2, 'Red Pump Valve'], 'a Pump Valve is a valve, not a pump');
+  assert.equal(by('MB_36_do_RedPump_B1').subtype, 'pump', 'a pump is still a pump');
+  // a PWM output on a port with a Hysteresis: one Heating Element with both methods (Rule 6.19); a PWM alone stays
+  const h = els.filter(e => e.channel === 5 && e.type !== 'temperature');
+  assert.equal(h.length, 1, 'one Device on port 5');
+  assert.deepEqual([h[0].subtype, h[0].heatMethod, h[0].heatControls.map(c => c.method)], ['element', 'hysteresis', ['Hysteresis', 'PWM']], 'Hysteresis + PWM = one Heating Element');
+  assert.equal(by('MB_09_PWM_RIMs').type, 'pwmOut', 'a PWM output alone stays as it is'); }
 console.log('importports guesses and SPI RTD tests passed');

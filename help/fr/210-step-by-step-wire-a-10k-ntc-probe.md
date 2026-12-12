@@ -40,6 +40,8 @@ Ajoutez une sonde (Select Device Type : **Probe (temperature)**) : choisissez **
 
 Tenez la sonde dans de l'eau glacée : elle doit lire environ 32 °F (0 °C). Puis dans l'eau bouillante : environ 212 °F (100 °C) au niveau de la mer. Si elle est un peu décalée, réglez sa Calibration dans les Properties. Si elle lit très faux, vérifiez la valeur Beta et la valeur de la résistance.
 
+Si votre sonde est fournie avec des valeurs **Steinhart-Hart** (A, B et C), tapez-les dans ses Properties sous **Steinhart-Hart A**, **B** et **C**. Skynet les utilise alors à la place de la valeur Beta. Laissez A vide pour utiliser la valeur Beta.
+
 ## Autres cartes {#other-boards}
 
 - **Une carte 3,3 V :** câblez la résistance au **3.3V**, jamais au 5V (Règle 6.35).

@@ -1700,7 +1700,7 @@ export const SETUP_QUESTIONS = [
   { id: 'mfMotorWiring', step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when: { haveManifold: 'yes', mfValves: 'yes' },
     show: a => (mfValvesOf(a?.mfMotor) ?? 0) > 0,
     head: 'Your Manifold', ask: 'How are the Motorized Valves operated?',
-    why: 'Separate Wires for On/Off: one wire opens and one closes, so each valve takes two Ports. Reverse Polarity With Relay: a relay swaps the two wires, so each valve takes one Port.',
+    why: 'Separate Wires for On/Off: one wire opens and one closes, so each valve takes two Ports. Reverse Polarity With Relay: a relay with both NC and NO contacts swaps the two wires, so each valve takes one Port. A 5-wire valve is run the same way; its other wires only light a lamp.',
     choices: MF_MOTOR_WIRING, start: ctx => ctx.defaults?.mfMotorWiring || '' },
   { id: 'mfPlanNow', step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when: { haveManifold: 'no' },
     head: 'Your Manifold', ask: 'Do you want to plan and display a Pre-Made Manifold now, or Draw Your Own?',
