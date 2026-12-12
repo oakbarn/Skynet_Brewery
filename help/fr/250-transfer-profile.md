@@ -39,7 +39,12 @@ Le volume est en **litres** dans un Process (une valeur de Recette l'est déjà)
 3. Allume la liste **Turn on** dans l'ordre. Une vanne manuelle ouvre une fenêtre et attend Done.
 4. **Démarre le temps** quand la dernière est allumée : une vanne motorisée s'ouvre ou la pompe démarre. Avec une vanne manuelle en
    dernier, le temps démarre quand vous appuyez sur son Done.
-5. Fait couler pendant débit x volume. Un **Override** l'arrête plus tôt.
+5. Fait couler pendant débit x volume. Un **Override** l'arrête plus tôt. **Les vannes motorisées mettent du temps à bouger :** en
+   s'ouvrant, une vanne ne laisse passer qu'une partie du débit, et après son signal de fermeture elle en laisse encore passer jusqu'à
+   être tout à fait fermée. Son **Flow Time Factor** est le nombre de secondes de plein débit que représente cette course (3 au départ ;
+   une vanne de 6 secondes laisse passer environ la moitié). Sans pompe (Tap Water), le débit perdu à l'ouverture et le débit gagné à
+   la fermeture s'équilibrent. Quand une pompe est dans la liste, la pompe arrête le débit d'abord, donc le remplissage dure le Flow
+   Time Factor de la vanne la plus lente en plus, et le débit est appris sur le temps à plein débit.
 6. Coupe tout : la pompe d'abord, puis les vannes.
 7. Demande le **Measured Volume** (volume mesuré). Mesurez ce qu'il y a dans la cuve et tapez-le. Il devient le **Current Volume**
    de la cuve. Une cuve d'où le liquide vient perd la même quantité.

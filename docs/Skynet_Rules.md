@@ -4444,6 +4444,19 @@ with an **Open wire and a Close wire**, or a motor that turns forward on one rel
   its second Port comes **on** (a valve is driven closed). Only a lost link (the board's own safety) turns both Ports off.
 - **Both programs:** the Panel's Brain switches the two Ports; the BruControl Importer keeps BruControl's DualThrowPortNum (-1 =
   none) and DualThrowDelay and lists each one in the Import notes. Help 167.
+- **Run time** (OakBarn Brewery, 2026-12-12, yes to the Run time; "I timed mine at about 6 seconds"): for a valve with no limit
+  switches, **Run time (seconds)** in Pin attributes. That long after each move (counted from when the Port comes on) **both Ports go
+  off**; the Device stays On or Off on screen. Empty = **Valve Run time** on Default settings > Motorized Valves (Rule 2.42; a
+  motorized valve only; empty there = the power stays on); 0 = the power stays on for this one. Hover Help: "Time your valve opening
+  and add a second or two." Only with a second Port: a one-Port valve (a relay with NC and NO contacts, or spring return) moves back
+  when its Port turns off, so it has none. A new move before the Run time is over starts it again. Panel only (the Importer has no
+  Run time to bring over). Help 167.
+- **Flow Time Factor** (OakBarn Brewery, 2026-12-12: "Start close on signal and fully closed but flow time factor is 3 seconds"):
+  while a motorized valve travels it passes part of the flow; **Flow Time Factor (seconds)** in Pin attributes is how many seconds
+  of full flow the travel equals. Empty = **Valve Flow Time Factor** on Default settings > Motorized Valves (3 to start). Timed
+  transfers (Rule 16.15) count it: the time starts on the open signal, so the flow lost while opening and gained after the close
+  signal even out with no pump; with a pump in the row (the pump stops the flow first) the fill runs the slowest motorized valve's
+  Flow Time Factor longer, and the rate is learned from the full-flow time. Help 167, 250, 155.
 
 
 6.23 **Predictive Hysteresis: no overshoot, never more starts** (OakBarn Brewery, 2026-11-09: "I think of it as smoothing the
@@ -9747,6 +9760,8 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-12: Rule 6.46 changed (OakBarn Brewery: "The Importer's file should be a Path and C:\Brewing\Import the default directory", "make the export file name something generic ... import.json", "Rather than Save, Import"): the Importer saves its latest file as import.json too (beside the dated copy); the Interview's Importer's File is a Path on the Brain starting at Import\import.json, a typed folder lists its .json files (subfolders too), and the pop-up's Save is 📥 Import (Rule 2.54 names it). Both programs. Help 248 (and French). Shared Ports: his words for its text, and a 1-Wire probe is never shared (two BruControl 1-Wire Ports with the same SensorIndex got the same Index and were merged); fixed in the Importer and in the Interview.
 - 2026-12-12: Rule 6.46 point 6 changed (OakBarn Brewery, his Vessel parts markup): columns Element = Device, Type, Interface, Pin/Port; every row starts on None; only heaters are guessed (their name or their probe's, else a boil Target) and their Input probe follows; rows in vessel order (BK, HLT, BK&HLT, Mash Tun), each heater with its probe under it; rows the same height. Help 248 (and French).
 - 2026-12-12: Rule 6.46 point 6: two pop-ups after Vessel parts (OakBarn Brewery): 🔌 What each On / Off Port runs (Pump, Valve, Light, Siren, Horn, Motor, Fan, Solenoid, Other) and 🏷 Names (Imported Name, Display Name, Skynet Label from the Display Name, Skynet Suggested Name). Help 248 (and French).
+- 2026-12-12: Rule 6.22 Run time added (OakBarn Brewery, yes to it; "I timed mine at about 6 seconds"): a Dual Throw output turns both Ports off its Run time (seconds) after each move; empty = Default settings > Motorized Valves > Valve Run time (motorized valves), 0 = power stays on; one-Port valves have none. Help 167 (and French).
+- 2026-12-12: Rule 6.22 Flow Time Factor added (OakBarn Brewery): seconds of full flow a motorized valve's travel equals (3 default, Default settings > Motorized Valves > Valve Flow Time Factor); a transfer with a pump in its row runs that much longer and learns its rate from the full-flow time (Rule 16.15). Help 167, 250, 155 (and French).
 - 2026-12-11: Rule 9.25 changed (OakBarn Brewery: "add to music pak"): OakBarn Brewery Songs 1 gets Don't Cry Over Spilled Malt (by Winter Misery, OakBarn Brewery's own Treblo song); 13 songs.
 - 2026-12-05: Rule 6.18 Reserved Voice Commands (OakBarn Brewery: "Need to come up with a list of reserved Voice Command Built in and put that list in Help"; "Refuse exact reserved names"): Done, Acknowledge, Override, Manual Valve Set, Stop all processes, Running processes and Alarm Off can't be an API_Name; a Label that is one is called by its Name. Help 251 (and French), Help 15 and 144 link to it.
 - 2026-12-04: Rule 6.19 (OakBarn Brewery, Heating Element Properties markup: "For Element Methods that have the associated Temperature Probe add those fields here as well. Add the additional field for the different methods as appropriate"; Voice Command moved up under Label Visible): the Heating Element box (Add and a saved one opened again) has the Temperature Probe first among the method's settings for Hysteresis, PID, Deadband and Precise, picked from the probes there are; a saved one shows its settings and probe again. Making a new probe from here and the two-way sync with the probe's own line are not built yet. Help 137 (and French).

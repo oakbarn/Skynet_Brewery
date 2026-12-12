@@ -47,6 +47,30 @@ await wait(80);
 assert.ok(sent.includes('DO 23 0') && sent.includes('DO 22 1') && sent.includes('DO 31 1') && sent.includes('DO 30 0'), sent.join(', '));
 hw.devices.clear(); hw.stop();
 
+// Run time (OakBarn Brewery, 2026-12-12: "I timed mine at about 6 seconds"): both Ports go off after each move; the Device stays On
+{
+  const { valveRunMs } = await import('../public/naming.js');
+  assert.equal(valveRunMs({ ...valve, runTime: 6 }), 6000);
+  assert.equal(valveRunMs({ ...valve, runTime: 0 }, { valveRunSec: 8 }), 0, '0 = the power stays on, even with a default');
+  assert.equal(valveRunMs(valve, { valveRunSec: 8 }), 8000, 'none of its own: the Default settings Valve Run time');
+  assert.equal(valveRunMs({ ...valve, subtype: undefined }, { valveRunSec: 8 }), 0, 'the default is for motorized valves only');
+  assert.equal(valveRunMs({ ...valve, dualThrowChannel: '', runTime: 6 }), 0, 'a one-Port valve has no Run time');
+  const d2 = fs.mkdtempSync(path.join(os.tmpdir(), 'runtime')), cfg2 = path.join(d2, 'c.json');
+  fs.writeFileSync(cfg2, JSON.stringify({ devices: [{ name: 'MB', connection: 'simulator' }], elements: [{ ...valve, dualThrowDelay: 0, runTime: 0.06 }] }));
+  const st2 = new Store(cfg2, path.join(d2, 'data')); st2.load();
+  const hw2 = new Hardware(st2), out = [];
+  hw2.devices.set('MB', { name: 'MB', send: l => out.push(l) });
+  st2.setProp('MB_22_MBV_Valve', 'state', true);
+  assert.deepEqual(out, ['DO 23 0', 'DO 22 1']);
+  await wait(100);
+  assert.deepEqual(out, ['DO 23 0', 'DO 22 1', 'DO 22 0', 'DO 23 0'], 'after the Run time both Ports are off');
+  assert.equal(st2.getProp('MB_22_MBV_Valve', 'state'), true, 'the valve still shows Open');
+  out.length = 0;
+  st2.setProp('MB_22_MBV_Valve', 'state', false); await wait(20); st2.setProp('MB_22_MBV_Valve', 'state', true); await wait(100);
+  assert.deepEqual(out, ['DO 22 0', 'DO 23 1', 'DO 23 0', 'DO 22 1', 'DO 22 0', 'DO 23 0'], 'a new move before the Run time is over starts it again');
+  hw2.devices.clear(); hw2.stop();
+}
+
 // the Importer keeps BruControl's DualThrowPortNum and DualThrowDelay (both programs)
 const xml = `<?xml version="1.0"?><Configuration xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
 <Devices><Device><Name>Main Brewery</Name><Interface>Serial</Interface><SerialPort>5</SerialPort><TypeName>Mega 2560</TypeName><Enabled>true</Enabled>

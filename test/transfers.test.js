@@ -92,6 +92,7 @@ const t0 = clock.now();
 let a = await until(() => asked('t_strike'));
 assert.ok(a, 'the Measured Volume is asked');
 assert.ok(clock.now() - t0 >= 2500, 'it ran about 3 s (rate x litres)');
+assert.ok(clock.now() - t0 >= 5500, 'plus 3 s for the motorized valves\' travel (Flow Time Factor, a pump stops the flow), and the flow ran 3 s at full flow');
 assert.ok(!on(PUMP) && !on(HLTOUT) && !on(TOMLT), 'everything Skynet switches is off before the question');
 assert.ok(on(MVHLT), 'the Manual outlet valve stays open: the pump and motorized valves stopped the flow');
 assert.match(a.label, /HLT to Mash tun: the flow ran 3 s\. Measure the volume in Mash tun and type it \(gal\)\./);

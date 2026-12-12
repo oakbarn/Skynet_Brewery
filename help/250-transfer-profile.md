@@ -36,7 +36,11 @@ The volume is in **liters** in a Process (a Recipe value already is). Skynet the
 3. Turns on the **Turn on** list in order. A Manual valve pops up and waits for Done.
 4. **Starts the time** when the last one is on: a motorized valve opens or the pump starts. With a Manual valve last, the time
    starts when you press its Done.
-5. Runs for rate x volume. An **Override** stops it early.
+5. Runs for rate x volume. An **Override** stops it early. **Motorized valves take time to move:** while one opens it lets only part
+   of the flow through, and after its close signal it keeps passing some until it is fully closed. Its **Flow Time Factor** is how many
+   seconds of full flow that travel equals (3 to start; a 6 second valve passes about half). With no pump (Tap Water), the flow lost
+   while opening and the flow gained while closing even out. When a pump is on the list, the pump stops the flow first, so the fill
+   runs the slowest valve's Flow Time Factor longer, and the rate is learned from the full-flow time.
 6. Turns everything off: the pump first, then the valves.
 7. Asks the **Measured Volume**. Measure what is in the vessel and type it. It becomes the vessel's **Current Volume**. A vessel it
    came from loses the same amount.
