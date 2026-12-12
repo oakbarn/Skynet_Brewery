@@ -1298,6 +1298,8 @@ dialog.askDiscard { width: min(420px, 94vw); }
 dialog.skyConfirm { width: min(520px, 94vw); }
 dialog.skyConfirm .skyAskHead { margin: 0; white-space: pre-line; font-size: 1.05em; }
 dialog.skyConfirm .skyAskText { white-space: pre-line; margin: 10px 0 4px; }
+dialog.wiringSaveAs .wiringSaveRow { display: flex; align-items: center; gap: 6px; margin: 10px 0 0; }
+dialog.wiringSaveAs .wiringSaveName { flex: 1; }
 @media (max-width: 520px) {
   dialog.gDlg .gRow { grid-template-columns: 1fr; gap: 2px; }
   dialog.gDlg .gNote { margin-left: 0; }

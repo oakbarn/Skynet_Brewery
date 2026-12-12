@@ -1187,6 +1187,8 @@ async function route(req, res) {
     if (b.fromProfile) { schemas.fromProfile(b.name, String(b.fromProfile)); return ok(res, { ...schemaView(), fromProfile: true }); }   // Rule 19.6 #2
     schemas.create(b.name, { empty: !!b.empty });
     if (real) schemas.useInterface(real);
+    // Wiring Table Save as a new Schema (Rule 6.45): the copy is your own Schema, no longer the sample's (Rule 10.6), so it can be saved over
+    if (b.own && store.config.sample) { delete store.config.sample; store.writeConfig(); }
     // a new empty Schema has no Interface (OakBarn Brewery, 2026-11-14). A Skynet Schema Template with no real Interface to use
     // brings its own pretend Mega (b.pretend, public/schemabuild.js): then the whole panel goes to Simulator mode (Fritz, 2026-10-27)
     const wasSim = sim.cfg.on, pretend = !real && b.pretend && typeof b.pretend === 'object' ? { name: String(b.pretend.name || 'New_Mega_2560_1'), id: String(b.pretend.id || 'NM'), connection: 'simulator', board: 'mega' } : null;

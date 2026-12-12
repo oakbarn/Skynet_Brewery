@@ -66,6 +66,22 @@ s'affiche une fois sous une ligne que vous avez changée ; il n'empêche pas Sav
 En haut à droite, toujours dans le même ordre : **💾 Save** enregistre et reste ouvert, **Undo** revient au dernier enregistrement,
 **Close** et **✕** ferment (ils demandent d'abord si quelque chose n'est pas enregistré).
 
+## Save demande le nom du Schema {#save-asks-for-the-schema-s-name}
+
+Quand vous appuyez sur **💾 Save**, une seule fenêtre demande le **nom du Schema** où le câblage est enregistré. Elle s'ouvre sur
+**💾 Save** : Entrée enregistre.
+
+- **Un Schema venu d'un exemple** (l'exemple 3 Vessel 1 Pump, par exemple) n'est jamais écrasé. Le nom proposé est le suivant qui est
+  libre, par exemple « 3 Vessel 1 Pump #2 » ; tapez le nom de votre brasserie. Un nouveau Schema avec votre câblage est créé et chargé,
+  et le Schema de l'exemple reste tel quel. Le nouveau est ensuite votre propre Schema.
+- **Votre propre Schema** propose son propre nom : Save y enregistre le câblage. Tapez un autre nom pour créer plutôt un nouveau
+  Schema avec ce câblage ; celui que vous aviez reste tel quel.
+- Un nom qu'un autre Schema porte déjà ne peut pas être utilisé. Un nouveau Schema est chargé tout de suite : toutes les sorties sont
+  d'abord coupées.
+- **Close** ou **✕** n'enregistre rien : vos changements restent dans le tableau.
+
+Un exemple lui-même n'est jamais modifié : charger un exemple crée toujours un Schema à lui (voir [Sample Schemas](83-sample-schemas)).
+
 ## Tâches du Brew Process d'après vos cuves {#brew-process-jobs-from-your-vessels}
 
 Chaque cuve sait ce qu'elle est : un HLT, une Mash Tun ou une Brew Kettle. Une fois vos appareils câblés, appuyez sur
