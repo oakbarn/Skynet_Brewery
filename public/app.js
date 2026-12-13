@@ -9071,13 +9071,22 @@ async function ivPortsFile() {
   shown.finally(() => oks.forEach((b, i) => { b.textContent = was[i][0]; b.title = was[i][1]; }));
   const folderOf = v => /\.json$/i.test(v) ? v.slice(0, Math.max(v.lastIndexOf('/'), v.lastIndexOf('\\'))) : v;
   let lastDir = folderOf(first.latest);
-  const relist = async () => {
-    const dir = folderOf(pb.value.trim()); if (!dir || dir === lastDir) return;
-    lastDir = dir;
-    try { const l = await api('GET', '/ui/schemas/importpath?dir=' + encodeURIComponent(dir)); sb.replaceChildren(...listOpts(l).map(([v, t]) => h('option', { value: v }, t))); }
-    catch (e) { toast(e.message, true); }
+  // the list is read again from the folder each time the mouse comes over it or it gets the focus, and every few seconds while the pop-up
+  // is open, so a file saved or downloaded there after the pop-up opened shows up (OakBarn Brewery, 2026-12-13: "it will not find it with
+  // the down triangle unless I close and click import again"); the file picked stays picked
+  let busy = false;
+  const relist = async (again = false) => {
+    const dir = folderOf(pb.value.trim()); if (!dir || (dir === lastDir && !again) || busy) return;
+    lastDir = dir; busy = true;
+    try { const l = await api('GET', '/ui/schemas/importpath?dir=' + encodeURIComponent(dir)), keep = sb.value, opts = listOpts(l);
+      if (opts.map(o => o.join('|')).join('\n') !== [...sb.options].map(o => `${o.value}|${o.textContent}`).join('\n')) {
+        sb.replaceChildren(...opts.map(([v, t]) => h('option', { value: v }, t))); sb.value = opts.some(([v]) => v === keep) ? keep : ''; } }
+    catch (e) { if (!again) toast(e.message, true); }
+    finally { busy = false; }
   };
-  if (pb) { pb.style.width = '100%'; pb.addEventListener('change', relist); }
+  if (pb) { pb.style.width = '100%'; pb.addEventListener('change', () => relist()); }
+  if (sb) { for (const k of ['mouseenter', 'focus']) sb.addEventListener(k, () => relist(true));
+    const tick = setInterval(() => { if (!sb.isConnected || !$('#dlg').open) clearInterval(tick); else relist(true); }, 3000); shown.finally(() => clearInterval(tick)); }
   if (sb) sb.addEventListener('change', ev => { ev.stopPropagation(); if (sb.value) pb.value = sb.value; });
   if (await shown !== 'ok') return null;
   if (fromPc) return fromPc;
