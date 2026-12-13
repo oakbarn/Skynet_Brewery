@@ -33,6 +33,10 @@ assert.equal(startTabFor({ name: 'Main', id: 'MA' }, { name: 'Brew House', id: '
 assert.ok(!/Object\.assign\(first, tabs\[0\]\)/.test(app), 'no rename of the saved first Tab');
 assert.match(app, /if \(how\?\.how === 'new' && first && !tabItems\(draft, first\.name\)\.length && !draft\.workspaces\.some\(x => x\.name === tabs\[0\]\.name\)\)\n\s+draft\.workspaces\[draft\.workspaces\.indexOf\(first\)\] = \(nt => \+nt\.width > 0 && \+nt\.height > 0 \? nt : \{ \.\.\.nt, \.\.\.newTabSize\(\) \}\)\(startTabFor\(first, tabs\[0\]/, 'a new Tab of the new Tab size');
 // Save layout keeps the Build open; Exit without saving keeps the Build on the Brain (Rule 4.1)
-assert.match(app, /if \(snap && !leave\) \{ setEditing\(true\);/);
+assert.match(app, /const keepOpen = snap && !leave;[\s\S]*?if \(keepOpen\) \{ buildJustSaved = true; setEditing\(true\);/);
 assert.match(app, /if \(r === 'discard'\) \{ const snap = buildSnap\(\); if \(snap\) \{ await keepBuild\(snap\);/);
+// right after Save layout the kept Build's note says Layout saved and names what is kept, not "is back" (OakBarn Brewery, 2026-12-13:
+// a Manual Valve on the Build Tab, Save layout, and only "Your unfinished Build is back" showed, so it looked as if Save refused)
+assert.match(app, /saved \? `Layout saved\. Your Build\$\{list \? ` \(\$\{list\}\)` : ''\} is kept on the 🔨 \$\{b\.name\}/);
+assert.match(app, /if \(!keepOpen \|\| r\?\.version \|\| note\) toast\(/, 'one message: no second Layout saved toast under the note');
 console.log('savebuildtab tests passed');

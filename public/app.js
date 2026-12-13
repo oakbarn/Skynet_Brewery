@@ -5909,7 +5909,10 @@ function setEditing(on) {
   undoList = []; grabWith.clear(); grabNoAsk = false; updUndoBtn();      // ↩ Put back and the grab pop-up start fresh (Rule 5.37)
   draft = on ? clone(S.config) : null;
   if (draft) for (const x of [...draft.elements, ...draft.graphics]) if (x) x._old = 1;      // made before this Edit layout (never saved)
-  if (draft && restoreBuild()) setTimeout(buildBackNote, 300);       // an unfinished Build kept on the Brain comes back on its 🔨 Build Tab (Rule 4.1)
+  // an unfinished Build kept on the Brain comes back on its 🔨 Build Tab (Rule 4.1); right after Save layout it says Saved, not "is back"
+  // (OakBarn Brewery, 2026-12-13: a Manual Valve on the Build Tab, Save layout, and only "is back" showed: it looked as if Save refused)
+  if (draft && restoreBuild()) { const sv = buildJustSaved; setTimeout(() => buildBackNote(sv), 300); }
+  buildJustSaved = false;
   buildKeptJson = on ? JSON.stringify(buildSnap()) : null;      // what the Brain holds now: kept again only after a change
   if (!on) $('#buildBack')?.remove();
   if (on) { const up = uprightKettles(draft.graphics); if (up.length) setTimeout(() => toast(`Set upright: ${up.join(', ')}. Kettles flip Horizontal only, never Vertical (Rule 5.5). Save layout keeps it.`), 300); }
@@ -12360,7 +12363,8 @@ function restoreBuild() {
 }
 // A kept Build that comes back says so, with one click to Discard it (OakBarn Brewery, 2026-11-16: "even if the Build was still in the
 // Build mode after restarting, one click to discard"). Discard lets its Ports go; ↩ Undo shows for a few seconds after.
-function buildBackNote() {
+let buildJustSaved = false;
+function buildBackNote(saved = false) {
   $('#buildBack')?.remove();
   const b = buildWs(); if (!editing || !b) return;
   const bar = h('div', { id: 'buildBack', role: 'status' });
@@ -12372,7 +12376,9 @@ function buildBackNote() {
     show(h('span', {}, 'Build discarded: its Ports are free again.'), snap ? h('button', { type: 'button', onclick: undo(snap) }, '↩ Undo') : '');
     clearTimeout(bar._t); bar._t = setTimeout(close, 8000);
   });
-  show(h('span', {}, `Your unfinished Build is back on the 🔨 ${b.name}.`), h('button', { type: 'button', class: 'danger', title: 'Throw this Build away and free its Ports (↩ Undo shows for a few seconds)', onclick: discard }, '🗑 Discard Build'));
+  const what = buildItems(b).map(x => x.label || x.name).filter(Boolean), list = what.length > 3 ? `${what.slice(0, 3).join(', ')} and ${what.length - 3} more` : what.join(', ');
+  show(h('span', {}, saved ? `Layout saved. Your Build${list ? ` (${list})` : ''} is kept on the 🔨 ${b.name}: it goes on its Tab when you press ✅ Finish Build ...`
+    : `Your unfinished Build is back on the 🔨 ${b.name}.`), h('button', { type: 'button', class: 'danger', title: 'Throw this Build away and free its Ports (↩ Undo shows for a few seconds)', onclick: discard }, '🗑 Discard Build'));
   document.body.append(bar);
 }
 function buildKeptNote() {
@@ -12669,9 +12675,10 @@ const saveLayout = guard(async ({ leave = false } = {}) => {
   const procNote = await writeProcCopies();       // the Processes copied with a copied Tab (Rule 4.8)
   const note = renameNote(r) + procNote + (rejoined ? ` Joined ${rejoined} pipe end${rejoined === 1 ? '' : 's'} back on ${rejoined === 1 ? 'its IP' : 'their IPs'}.` : '');
   const kept = snap ? (leave ? ' Your Build is kept: it comes back on the 🔨 Build Tab the next time you open Edit layout.' : ' Your Build stays open on the 🔨 Build Tab: ✅ Finish Build ... when it is done.') : '';
-  toast((r?.version ? `Layout saved. New Schema version: ${r.version}` : 'Layout saved') + note + kept, false, note || kept ? 9000 : 0);
+  const keepOpen = snap && !leave;      // the Build stays open: its note says Layout saved, so the toast has only the rest (one message)
+  if (!keepOpen || r?.version || note) toast((r?.version ? `Layout saved. New Schema version: ${r.version}` : 'Layout saved') + note + (keepOpen ? '' : kept), false, note || kept ? 9000 : 0);
   editing = false; await load();
-  if (snap && !leave) { setEditing(true); const b = buildWs(); if (b) { wsName = b.name; $('#editHint').textContent = BUILD_HINT; renderTabs(); renderWs(); } else if (bTab) wsName = bTab; }
+  if (keepOpen) { buildJustSaved = true; setEditing(true); const b = buildWs(); if (b) { wsName = b.name; $('#editHint').textContent = BUILD_HINT; renderTabs(); renderWs(); } else if (bTab) wsName = bTab; }
   else { setEditing(false); if (!snap) afterInterviewBuild(); }      // the Setup Interview's Water Tab and Brew Processes, once its Build is done and saved (Rule 16.15)
 });
 // the Update Version switch is remembered on this browser
@@ -13029,9 +13036,10 @@ function stepperFields(it) {
   return [['device', 'Device (board)', 'dev'],
     ['driver', 'Driver board (picking one fills in its usual settings)', 'stpick', 'driver'],
     ['wiring', 'Wired with', 'sel', [['stepDir', 'STEP and DIR pins (A4988, DRV8825, TMC, TB6600, DM542)'], ['fourWire', '4 coil pins (ULN2003 board, L298N)']], true],
-    ...(four ? [['channel', 'IN1 pin', 'pin', 'digital'], ['pin2', 'IN2 pin', 'pin', 'digital'], ['pin3', 'IN3 pin', 'pin', 'digital'], ['pin4', 'IN4 pin', 'pin', 'digital']]
-      : [['channel', 'STEP pin', 'pin', 'digital'], ['dirPin', 'DIR (direction) pin', 'pin', 'digital'],
-        ['enablePin', 'ENABLE pin', 'pin', 'digital', false, false, { tip: 'Empty: not wired, driver always on.' }],
+    // every Port box is the same Available Ports dropdown (OakBarn Brewery, 2026-12-13: "all choose Ports should be the same between Dialogs")
+    ...(four ? [['channel', 'IN1 pin', 'pin', 'digital'], ['pin2', 'IN2 Port', 'pinsel', 'digital'], ['pin3', 'IN3 Port', 'pinsel', 'digital'], ['pin4', 'IN4 Port', 'pinsel', 'digital']]
+      : [['channel', 'STEP pin', 'pin', 'digital'], ['dirPin', 'DIR (direction) Port', 'pinsel', 'digital'],
+        ['enablePin', 'ENABLE Port', 'pinsel', 'digital', false, false, { tip: 'Empty: not wired, driver always on.' }],
         ['enableLevel', 'The driver is ON when the ENABLE pin is', 'sel', [['low', 'LOW (A4988, DRV8825, TMC, and TB6600 / DM542 with ENA- to GND)'], ['high', 'HIGH']]],
         ['pulseUs', 'Shortest STEP pulse in microseconds', 'num', null, false, false, { tip: 'Empty: what the driver needs.' }]]),
     ['invertDir', 'Reverse the direction', 'yn'],
@@ -13043,7 +13051,7 @@ function stepperFields(it) {
     ['maxSpeed', 'Top speed (units per second)', 'num'], ['accel', 'Speeds up and slows down by (units per second, each second)', 'num', null, false, false, { tip: 'Empty: 2 x top speed.' }],
     ['holdWhenIdle', 'Keep the motor powered when stopped (holds its place, runs warm)', 'yn', true],
     ['minPos', 'Lowest position allowed', 'num', null, false, false, { tip: 'Empty: no limit.' }], ['maxPos', 'Highest position allowed', 'num', null, false, false, { tip: 'Empty: no limit.' }],
-    ['homePin', 'Home switch pin on the same board', 'pin', 'digital', false, false, { tip: 'Empty: no switch.' }],
+    ['homePin', 'Home switch Port', 'pinsel', 'digital', false, false, { tip: 'Empty: no switch. On the same board.' }],
     ['homeSwitch', 'Home switch', 'sel', [['no', 'Normally open, closes to GND when hit'], ['nc', 'Normally closed to GND, opens when hit']]],
     ['homeDir', 'Home switch is at the', 'sel', [['minus', 'low end (homing turns backward)'], ['plus', 'high end (homing turns forward)']]],
     ['homeSpeed', 'Homing speed (units per second)', 'num', null, false, false, { tip: 'Empty: 1/4 of top speed.' }], ['homePosition', 'Position at the home switch', 'num', null, false, false, { def: 0 }],
@@ -15391,14 +15399,20 @@ function fieldOne([key, label, kind, opts, rerender], obj) {
     input._fill = dev => {
       // the Dual Throw second Port (Rule 6.22): any free Port on the Interface but the Device's own; empty = None
       const dual = key === 'dualThrowChannel';
-      const w = { ...obj, device: dev, name: '\0new', ...(dual ? { dualThrowChannel: undefined } : {}) };
-      const ps = !dev ? [] : freePins(w, (draft || S.config).elements.filter(x => x.name !== obj.name), S.config.devices, opts === 'analog').filter(p => !dual || !samePin(p, obj.channel));
+      // a second Port of a Device (a stepper's DIR, ENABLE or Home switch): judged as a plain pin of its own, not with the Device's other Ports
+      const extra = !dual && key !== 'channel' && opts !== 'analog', w = extra ? { type: key === 'homePin' ? 'digitalIn' : 'digitalOut', device: dev, name: '\0new' }
+        : { ...obj, device: dev, name: '\0new', ...(dual ? { dualThrowChannel: undefined } : {}) };
+      input._dev = dev;
+      // a Port picked in another box of the same dialog is not offered again (a stepper's STEP, DIR, ENABLE and Home switch)
+      const picked = [...(input.closest('dialog')?.querySelectorAll('[data-kind="pin"]') || [])].filter(i => i !== input).map(i => String(i.value ?? '').trim()).filter(Boolean);
+      const ps = !dev ? [] : freePins(w, (draft || S.config).elements.filter(x => x.name !== obj.name), S.config.devices, opts === 'analog').filter(p => !dual || !samePin(p, obj.channel)).filter(p => !picked.some(q => samePin(p, q)));
       const cur = input.value || String(v ?? ''), b = boardOfDevice(w, S.config.devices);
       input.replaceChildren(h('option', { value: '' }, dual ? 'None (no second Port)' : !dev ? '(Interface first)' : ps.length ? '(pick)' : '(no free Port)'), ...ps.map(p => pinOption(p, b, w, dev)),
         ...(cur && !ps.map(String).includes(cur) ? [h('option', { value: cur, label: pinLabel(cur, b, w) }, pinLabel(cur, b, w))] : []));
       input.value = cur;
     };
     input._fill(obj.device);
+    if (key !== 'channel') input.addEventListener('focus', () => input._fill(input.closest('dialog')?.querySelector('select[data-k="device"]')?.value ?? input._dev ?? obj.device));      // fresh when it is opened: the other boxes may have changed
   }      // filled with the free pins      // the Add Device box (Fritz, 2026-11-04): a new Tab built on the spot
   // an Interface that was removed: the Device keeps its name and shows ⚠ No Interface in red until it is moved (Panel Updates entry 29, Rule 2.63)
   else if (kind === 'dev') input = h('select', { 'data-k': key, 'data-kind': kind, ...(rerender === true ? { 'data-rerender': '1' } : {}), ...(v && !(S.config.devices || []).some(d => d.name === v) ? { class: 'devNoIface' } : {}) }, h('option', { value: '' }, '(none)'),

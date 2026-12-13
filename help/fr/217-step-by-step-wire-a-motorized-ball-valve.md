@@ -73,6 +73,23 @@ Une **carte pont en H** (un canal moteur, comme un L298N ou un DRV8871) inverse 
 
 ![Câblage : vanne à 2 fils, inversion de polarité par un pont en H](help_pictures/Step_Wire_MBV_03_HBridge.svg)
 
+- **Pas encore testé sur du vrai matériel :** cette méthode suit les fiches techniques des cartes ; Skynet n'a pas encore commandé une vanne avec.
+- **Choisissez une carte pour la tension de votre vanne.** Pour une vanne 12 V ou 24 V : une carte **L298N** (jusqu'à environ 35 V, 2 A) ou une carte **DRV8871** (jusqu'à 45 V, 3,6 A). Une carte **DRV8833** ne va que jusqu'à environ 10 V : pas pour une vanne 12 V ou 24 V.
+- **Un pont en H s'allume avec HIGH** (la plupart des cartes relais s'allument avec LOW) : activez **Invert / active low** dans ses ⬢ Pin attributes, pour que D24 allumé mette le + sur OUT1.
+- **L298N :** laissez son cavalier **ENA** en place (il allume le canal). Elle perd environ 2 V, donc une vanne 12 V reçoit environ 10 V ; la plupart des vannes 9-24 V s'en accommodent. En 24 V, retirez son cavalier **5V** et alimentez sa broche **+5V** par le 5 V de la Mega.
+- **Votre vanne n'a pas de fins de course ?** Réglez son **Run time** (voir [Dual throw](167-dual-throw)), pour que les deux Ports s'éteignent après chaque mouvement.
+
+### Pont en H fait maison ou tout fait ? {#homemade-or-ready-made-h-bridge}
+
+**Achetez une carte pont en H toute faite.** Un pont en H, ce sont quatre interrupteurs autour du moteur : deux côté + et deux côté -. Un interrupteur + et l'interrupteur - en face font tourner la vanne dans un sens ; l'autre paire la fait tourner dans l'autre sens.
+
+- **Court-circuit (shoot-through) :** si l'interrupteur + et l'interrupteur - du **même côté** sont allumés ensemble, même un instant, ils court-circuitent l'alimentation directement au GND : un transistor grille, un fusible saute ou un fil chauffe. La puce d'une carte toute faite ne peut pas le faire, quoi que reçoivent ses broches IN. Une carte faite maison a besoin de son propre **temps mort** (une courte pause après l'extinction d'un interrupteur avant que l'autre s'allume) et d'un **verrouillage**, pour qu'une mauvaise broche, un redémarrage de la carte ou un fil desserré ne puisse jamais allumer les deux.
+- **Retour de tension :** le moteur renvoie une pointe de tension chaque fois qu'il s'arrête. Les cartes toutes faites ont les diodes intégrées ; une carte faite maison en demande quatre.
+- **Chaleur :** les cartes toutes faites ont un dissipateur, ou une puce qui se coupe seule quand elle chauffe trop ou tire trop de courant.
+- **Coût :** une carte toute faite coûte environ 3 à 10 $, à peu près le prix des pièces pour en faire une.
+
+Le Dual Throw de Skynet éteint un Port avant d'allumer l'autre (le **Dual Throw delay** ajoute une pause), mais cela ne sert à rien quand la carte redémarre ou qu'un fil se desserre : la protection doit être dans le matériel. Si vous voulez construire le vôtre, construisez le **relais avec contacts NC et NO** ci-dessus : un seul relais déplace les deux pôles ensemble, donc, câblé comme son dessin le montre, il ne peut pas court-circuiter l'alimentation.
+
 ### 5 fils {#5-wires}
 
 Câblez ses **deux fils moteur** comme une vanne à inversion de polarité (un relais avec contacts NC et NO, ou un pont en H). Ses fils ouverte et fermée servent seulement à un voyant hors de Skynet : laissez-les hors de la carte, ou câblez-les à votre voyant comme son schéma l'indique.
@@ -87,3 +104,4 @@ Câblez ses **deux fils moteur** comme une vanne à inversion de polarité (un r
 
 - Une vanne consomme le plus pendant qu'elle bouge : dimensionnez l'alimentation pour toutes les vannes qui peuvent bouger en même temps.
 - Dans le programme du Mega (`Mega_BrewPanel.ino`), le Port doit être dans `OUTPUT_PINS`.
+- Une vanne sur pont en H prend ses deux Ports dans `OUTPUT_PINS` (ici D24 et D25).
