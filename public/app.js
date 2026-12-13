@@ -8295,7 +8295,7 @@ const PIN_LIST = { pwmOut: 'pwm', analogOut: 'pwm', analogIn: 'analog', flowMete
 // a name used by another Device or Widget (any capitals)
 const nameTaken = (n, self) => (draft || S.config).elements.some(x => x !== self && x.name.toLowerCase() === n.toLowerCase());
 const pinsOf = e => portKeys(e).map(k => k.split('|')[1]);
-function portError(e, self) {
+function portError(e, self, wired = false) {      // wired: the Port the Importer's file had for it, already wired
   if (hasDualThrow(e) && samePin(e.channel, e.dualThrowChannel)) return `The Dual Throw second Port can't be the Device's own Port ${e.channel}. Pick another Port, or None (Rule 6.22).`;
   const els = (draft || S.config).elements.filter(x => x !== self), c = portClash(e, els);
   const iface = d => `${ifaceIdOf(d) ? ifaceIdOf(d) + '_ ' : ''}${d}`;
@@ -8309,7 +8309,9 @@ function portError(e, self) {
   const b = busCheck(e, els, S.config.devices);      // RTD / thermocouple SPI pins, the OneWire data pin, few PWM and counter pins (Fritz, 2026-10-23)
   if (b?.error) return b.error;
   const pin = pinsOf(e).find(Boolean);
-  if (b?.warn && !confirm(b.warn + `\n\nOK = use pin ${pin} anyway.  Cancel = go back and pick another pin.`)) return b.pin ? `Pick another pin, for example pin ${b.pin}.` : 'Pick another pin.';
+  // a Port from the Importer's file is already wired: no "a better pin is free" advice for it (b.pin), only a real warning (OakBarn
+  // Brewery, 2026-12-13: "Maybe just a quick confirm")
+  if (b?.warn && !(wired && b.pin) && !confirm(b.warn + `\n\nOK = use pin ${pin} anyway.  Cancel = go back and pick another pin.`)) return b.pin ? `Pick another pin, for example pin ${b.pin}.` : 'Pick another pin.';
   // the 3.3 V warnings (Rule 6.35): once, when the Device is put on a Port of a 3.3 V board (not again for a Device already saved there)
   const lv = lowVoltWarning(e, S.config.devices), saved = S.config.elements.some(x => x.name === e.name && x.device === e.device && samePin(x.channel, e.channel));
   if (lv && !saved && !confirm(lv + '\n\nOK = go on.  Cancel = go back.')) return 'Pick another Port or Interface, or change the wiring first.';
@@ -9293,6 +9295,22 @@ async function ivImportMore(keep, ifaces) {
 // an item of the file in a list: PUMP 1 (Display Name: Wort Pump), Pump Output, BR Port 25
 const ivItemWords = (it, ifaces) => { const d = ifaces.find(i => i.name === it.iface);
   return `${it.name}${it.also?.length ? ` + ${it.also.map(x => x.name).join(' + ')}` : ''}${it.display ? ` (Display Name: ${it.display})` : ''}, ${shownType({ type: it.type, sensor: it.sensor })}, ${d?.id || it.iface} ${itemPortWords(it)}`; };
+// ✔ Confirm (OakBarn Brewery, 2026-12-13: "should not most of them been set already from the import file. Maybe just a quick confirm unless
+// there is not something that came from the import"): the same ⚙ Set pop-up, opened on the imported Port, Label and Voice Command, and
+// saved at once when nothing is missing. A question before it (a Gas Valve's type) is still asked; a Save that is refused (something
+// missing) leaves the pop-up open to finish. Returns a stop function.
+let ivDevPage = null;      // the Match each Device to a Port page as last drawn: { set, v, list }
+function ivQuickSave(x) {
+  let done = false, n = 0;
+  const tick = setInterval(() => {
+    if (done || ++n > 600) { clearInterval(tick); return; }      // a minute at most (a question before it may be answered first)
+    const d = $('#dlg'); if (!d?.open || !d.querySelector('[data-k="device"]')) return;
+    const ok = d.querySelector('button[value="ok"]'); if (!ok || ok.disabled) return;
+    done = true; clearInterval(tick); ok.click();
+    setTimeout(() => { if ($('#dlg')?.open && $('#dlg').querySelector('[data-k="device"]')) toast(`${x.owner} ${x.words}: something is still missing. Finish it here, then Save.`, true, 6000); }, 400);
+  }, 100);
+  return () => { done = true; clearInterval(tick); };
+}
 async function ivDeviceDialog(x, was, ifaces, others, a, link = null) {
   ivProbeSwap = ivProbeNext = null;
   for (let w = was; ;) { const r = await ivDeviceDialogOnce(x, w, ifaces, others, a, link); ivProbeSwap = null; if (!ivProbeNext) return r; ivProbeSwap = ivProbeNext; ivProbeNext = null; w = null; }
@@ -9350,7 +9368,9 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
   // an item picked for it from the Importer's file (Rule 6.46): it opens on that item's Interface and Port; a new one's Label starts on the
   // item's Display Name (else its name), a SAVED one keeps its Label
   { const it = pickedItem(importPortsClean(S.config.brewDefaults?.importPorts), x.id);
-    if (it && ifaces.some(i => i.name === it.iface)) { if (!was) { const ipc = importPortsClean(S.config.brewDefaults?.importPorts); startFromItem(e, it, ipc?.labels?.[it.key], startVoice(it, ipc?.labels || {}, ipc?.voices || {})); e._ivImported = true; } else { const lb = e._ivBox; startFromItem(e, it); if (lb) e._ivBox = lb; else delete e._ivBox; } } }      // SAVED: only its Interface and Port
+    if (it && ifaces.some(i => i.name === it.iface)) { if (!was) { const ipc = importPortsClean(S.config.brewDefaults?.importPorts); startFromItem(e, it, ipc?.labels?.[it.key], startVoice(it, ipc?.labels || {}, ipc?.voices || {})); e._ivImported = true;
+      // a heater: the heating method the old program ran it with (Hysteresis, PID ...) when Skynet has it
+      if (x.kind === 'element' && it.method && methodChoices().some(([k]) => k === it.method)) e.heatMethod = it.method; } else { const lb = e._ivBox; startFromItem(e, it); if (lb) e._ivBox = lb; else delete e._ivBox; } } }      // SAVED: only its Interface and Port
   if (EXT_KINDS.includes(x.k)) e._extOk = x.k;
   // a probe: the Vessel Type of the vessel it is on, from the interview (a probe in a Brew Kettle is the Boil Probe)
   if (x.kind === 'probe' && !was) { try { e.probeVessel = x.t[0] === 'f' ? 'Fermenter' : interviewPot(a, x.t).vtype || ''; } catch { } }      // a Peltier or a Fermentation Chamber: the External Control tick box
@@ -9541,6 +9561,7 @@ async function newDeviceDialog(e, hint, what) {
   const ivImported = !!e._ivImported; delete e._ivImported;
   const wireKey = w => w.device && w[port[0]] !== undefined && String(w[port[0]]).trim() !== '' ? `${w.device}\0${w[port[0]]}` : '';
   if (ivSaved || ivImported) confirmed = wireKey(work);
+  const importedKey = ivImported ? wireKey(work) : '';
   const CONFIRM_WHY = 'Confirm the Interface and Port first (2. Interface, Available Ports)';
   // ➕ Add Device and the Name wait for 1-4 (Fritz, 2026-11-04): a Label (or Show label off), the Interface, the Port and the Tab
   const gate = () => {
@@ -9852,7 +9873,7 @@ async function newDeviceDialog(e, hint, what) {
         if (!name) throw new Error('Type a Label (or a Name)');
         const bad = typedNameError(name, { suggestion: sug, was: e.name, what: 'Device' }); if (bad) throw new Error(bad);     // @ ~ only in the Suggested Name
         if (nameTaken(name, e)) throw new Error(`The name ${name} is already used. Device names must be unique.`);
-        const err = xt ? null : portError({ ...e, ...work, name }, e); if (err) throw new Error(err);
+        const err = xt ? null : portError({ ...e, ...work, name }, e, ivImported && !!wireKey(work) && wireKey(work) === importedKey); if (err) throw new Error(err);
         if (name !== sug && !ivSaved && !confirm(OWN_NAME_WARNING(name, sug))) { work.name = name; continue; }      // a SAVED one: ✏ Change Name checked it
         if (work.pseudoPwm && canPseudoPwm(e)) e.pseudoPwm = true;       // a plain pin, switched by the Brain (Fritz, 2026-11-05)
         for (const k of ['label', 'hideName', 'device', 'channel', 'probeIndex', 'owCircuit', 'typeCode', 'workspace', ...PORT_POP_KEYS, ...(dd ? [...(pwm ? [] : ['tap']), 'imageOff', 'imageOverlay', 'flipH', 'flipV', 'nameFontSize', 'nameFontFamily', 'nameBold', 'nameColor', 'nameBg', 'nameAlign'] : []),
@@ -20526,10 +20547,24 @@ async function setupInterview({ first = false } = {}) {
                 const row = list.find(y => y.kind === 'probe' && y.id !== px.id && v[y.id]?.name === val) || px, was = v[row.id]?.name;
                 const e = await ivDeviceDialog(row, v[row.id], ifacesOf(a), othersOf(row), a); keepDev(row, e);
                 return e ? { e, was, mine: row === px } : null; } }; };
-          const set = async x => {
-            const e = await ivDeviceDialog(x, v[x.id], ifacesOf(a), othersOf(x), a, linkOf(x));
-            keepDev(x, e); draw();
+          const set = async (x, quick = false) => {
+            const stop = quick ? ivQuickSave(x) : null;
+            try { const e = await ivDeviceDialog(x, v[x.id], ifacesOf(a), othersOf(x), a, linkOf(x)); keepDev(x, e); } finally { stop?.(); }
+            draw();
           };
+          // ✔ Confirm all from the import: each row with an imported Port not SAVED yet, in list order (a probe before the heater that runs
+          // on it); a row that still needs an answer (a Gas Valve's type) asks it; one whose Save is refused stays open to finish, and
+          // Close there stops the rest
+          // each save draws the page again (a new list and a new set), so every step takes the page as it is now (ivDevPage)
+          ivDevPage = { set, v, list };
+          const confirmAll = guard(async () => {
+            const ids = list.filter(x => !v[x.id] && pickedItem(importPortsClean(S.config.brewDefaults?.importPorts), x.id)).map(x => x.id);
+            let n = 0;
+            for (const id of ids) { const P = ivDevPage, x = P.list.find(y => y.id === id); if (!x || P.v[id]) continue;
+              const pf = probeFirst(P.list, x); if (pf && !P.v[pf.id]) continue;
+              await P.set(x, true); if (!ivDevPage.v[id]) break; n++; }
+            toast(`${n} of ${ids.length} confirmed from the import.`);
+          });
           const keepDev = (x, e) => {
             // kept at once (not only on Next), so a Device saved here stays saved even if the interview is shut
             // a 1-Wire circuit made in it goes on that Interface's answer
@@ -20588,14 +20623,17 @@ async function setupInterview({ first = false } = {}) {
           const clearBtn = !ip ? '' : h('button', { type: 'button', class: 'ivClearImport', title: 'Forget the Importer\'s file and every pick made from it, to start the import over. Your Interfaces, vessels and saved Devices stay.',
             onclick: guard(async () => { const yes = await choose(`Clear the import (${ip.file})? Its Existing Port picks, Vessel parts, On / Off kinds, Names and Voice Commands are forgotten. Your Interfaces, vessels and saved Devices stay.`, [['Yes, clear it', true], ['No', false]]);
               if (yes !== true) return; await keepIp(null); toast('The import is cleared: 📥 picks a file again.'); draw(); }) }, '🗑 Clear the import…');
-          body.append(h('p', {}, importBtn, ' ', partsBtn, ' ', clearBtn));
+          const toConfirm = ip ? list.filter(x => !v[x.id] && ip.picks?.[x.id]).length : 0;
+          const confirmBtn = !toConfirm ? '' : h('button', { type: 'button', class: 'primary ivConfirmAll', title: 'Save every Device that has an Existing Port from the Importer\'s file, one after another, as it came from the file. A question Skynet can\'t answer from the file is still asked.', onclick: confirmAll }, `✔ Confirm all from the import (${toConfirm})`);
+          body.append(h('p', {}, importBtn, ' ', partsBtn, ' ', clearBtn, ...(confirmBtn ? [' ', confirmBtn] : [])));
           body.append(h('p', { class: 'setupDevCount' }, `${saved} of ${list.length} saved`),
             h('table', { class: 'setupDevList' }, h('tbody', {}, ...list.map(x => h('tr', { class: v[x.id] ? 'setupDevSaved' : devFirst === x.id ? 'setupDevFirst' : '', 'data-dev': x.id },
               h('td', {}, x.owner), h('td', { class: 'setupDevLabel' }, ownerLabel(a, x.t)), h('td', {}, x.words), h('td', {}, v[x.id] ? '✔ SAVED: ' + devPortWords(v[x.id]) : 'Not set yet'), ...(ip ? [h('td', {}, fromFile(x))] : []),
               h('td', {}, (p => p && !v[p.id]
                 // its probe first (Rule 2.75, 2026-12-07): ⛔ until the probe it runs on is saved
                 ? h('button', { type: 'button', class: 'setupDevWait', disabled: true, title: `Set the ${p.words} first: this ${x.words} runs on its temperature.` }, '⛔ Set')
-                : h('button', { type: 'button', class: v[x.id] ? '' : 'primary', title: 'Opens the same Add Device pop-up as a build; Save brings it back to this list', onclick: () => set(x).catch(err => toast(err.message, true)) }, v[x.id] ? '✎ Change' : '⚙ Set'))(probeFirst(list, x))))))));
+                : h('span', { class: 'ivSetBtns' }, ...(!v[x.id] && ip?.picks?.[x.id] ? [h('button', { type: 'button', class: 'primary ivConfirm', title: 'Save it as it came from the Importer\'s file: its Interface and Port, Label and Voice Command, the rest on Skynet\'s defaults. A question Skynet can\'t answer from the file is still asked.', onclick: () => set(x, true).catch(err => toast(err.message, true)) }, '✔ Confirm'), ' '] : []),
+                  h('button', { type: 'button', class: v[x.id] || ip?.picks?.[x.id] ? '' : 'primary', title: 'Opens the same Add Device pop-up as a build; Save brings it back to this list', onclick: () => set(x).catch(err => toast(err.message, true)) }, v[x.id] ? '✎ Change' : '⚙ Set')))(probeFirst(list, x))))))));
           // the jobs of the premade Brew Processes ticked on the Brew Process page (Rule 2.75, OakBarn Brewery, 2026-12-08: "a way to assign the
           // Interface Port to the place in the pre made process during the interview (on the same page as assigning the Interface Port now")
           // a Drop Down of the Devices on this list that can do it, Skynet's pick to start (brewJobsAuto); kept on brewDefaults.brewJobs

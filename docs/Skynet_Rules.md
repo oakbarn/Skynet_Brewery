@@ -7991,7 +7991,13 @@ Confirm Button and a Back Button."; "Do Not Lock the Interface or Port until the
   pop-up (Recommendation taken, 2026-12-12, PR 774), unless the vessel's box already picked a Probe Type. **🗑 Clear the import…** on Match
   each Device to a Port (OakBarn Brewery, 2026-12-12: "maybe a way to clear the import and start over"): one Yes / No, then
   `brewDefaults.importPorts` is emptied (file, items, picks, Vessel parts, On / Off kinds, Names, Voice Commands); Interfaces, vessels and
-  SAVED Devices stay.
+  SAVED Devices stay. **✔ Confirm** (OakBarn Brewery, 2026-12-13: "should not most of them been set already from the import file. Maybe
+  just a quick confirm unless there is not something that came from the import"): a row with an Existing Port from the file has ✔ Confirm
+  beside ⚙ Set, and the page has **✔ Confirm all from the import (n)**. Confirm opens the same ⚙ Set pop-up on the file's Interface, Port,
+  Label, Voice Command and heating method (Skynet's defaults for the rest) and saves it at once; a question before it that the file can't
+  answer (a Gas Valve's type) is still asked, and a Save that is refused leaves the pop-up open to finish (Close there stops Confirm all).
+  Confirm all goes down the list, a probe before the heater that runs on it. A Port from the file gets no "a better pin is free" advice
+  (it is already wired); a real warning still shows.
 - **➕ Add Device's own Hover Help** (OakBarn Brewery, 2026-11-12, Dialog 1 #2: "The Hover Help for the Add Device should be the same
   with Just that the Label or Port needs to be set first"): while it waits, its balloon is the line that says what is missing
   ("Type a Label first", "Pick the Port first" ...), a blank line, then the same balloon as that box (Label, Interface, Available
@@ -9968,6 +9974,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-13: Rule 5.48 amended: 📥 From the import puts the Importer's file's motorized valves and pumps on the Manifold Grid where they sat (vessels on row 0 over their ticked probes), each with its Label, and the Ports pop-up after 🔨 Build starts each on its own Interface and Port (a Dual Throw second Port too). Help 254 (and French).
 - 2026-12-12: Rule 6.46 point 6: only Probes, heaters, gas valves and igniters take a vessel tick on Vessel parts (his pick); an Igniter follows its Gas Valve. Rule 18.35: an imported probe skips the Type of Temperature Probe pop-up (Recommendation taken); 🗑 Clear the import… on Match each Device to a Port. Duplicate Voice Command: one red pop-up, box cleared. Help 248 (and French).
 - 2026-12-13: Rule 6.46 point 3 (bug): the Port picks from the Importer's file were sometimes lost (⚙ Set opened on (pick)) because the Brew Process jobs save sent back an older copy of the Default settings; every Setup Interview save of Default settings is now kept at once and sent in turn with the settings as they are then.
+- 2026-12-13: Rule 6.46 point 3: ✔ Confirm and ✔ Confirm all from the import on Match each Device to a Port (the ⚙ Set pop-up saved at once on what came from the file); no better-pin advice for a Port from the file. Help 248 (and French).
 - 2026-12-12: Rule 6.46 point 6: Voice Command column on the Names pop-up (°F said as Temperature, Unique, reserved refused; importPorts.voices). Rule 18.35: no Review for an Interface and Port from the Importer's file (his markup). Match each Device to a Port uses the screen's width, one line per row (his markup: "We have the room on the screen so do not cramp it"). Help 248 (and French).
 - 2026-12-12: Rule 6.46 point 6: two vessels of one use (OakBarn Brewery: "Maybe if More than one BK, Pop up BK1 (with Vessel Name) and BK2 (with Vessel Name)"): on Vessel parts a Tick on a use two or more Interview vessels share asks which one (BK 1 (Label) / BK 2 (Label)); Which vessel column shows it, the heater's probe follows; kept as importPorts.vessels; Match each Device to a Port picks only rows picked for that vessel (none picked: the brewer picks). Help 248 (and French).
 - 2026-12-12: Rule 6.46 point 6: two pop-ups after Vessel parts (OakBarn Brewery): 🔌 What each On / Off Port runs (Pump, Valve, Light, Siren, Horn, Motor, Fan, Solenoid, Other) and 🏷 Names (Imported Name, Display Name, Skynet Label from the Display Name, Skynet Suggested Name). Help 248 (and French).
