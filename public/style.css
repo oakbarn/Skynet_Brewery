@@ -2448,8 +2448,8 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 .setupSvgPic svg { max-width: 100%; height: auto; display: block; margin: .5em auto; }
 
 /* Vessel parts (Rule 6.46): a row Skynet ticked as a guess */
-.ivImportDlg tr.ivGuess td { background: rgba(255, 200, 60, .12); }
-.ivImportDlg .ivGuessNote { color: #e0b040; }
+.ivImportDlg tr.ivGuess td, .mgPortsDlg tr.ivGuess td { background: rgba(255, 200, 60, .12); }
+.ivImportDlg .ivGuessNote, .mgPortsDlg .ivGuessNote { color: #e0b040; }
 .ivImportDlg td.ivRoleTick { text-align: center; }
 .ivImportDlg td.ivCenter { text-align: center; }
 .ivImportDlg button.ivWhich { white-space: nowrap; }

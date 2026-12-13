@@ -281,3 +281,41 @@ console.log('importports match choices tests passed');
   assert.deepEqual(got, { v2_probe: 'B|60', v2_spargeProbe: 'B|59', v5_probe: 'B|58', p1_pump: 'B|32', p2_pump: 'B|34' }, 'each row filled from the names; Brewzilla has no match, never the valve');
   assert.deepEqual(namePicks(list, { ...ip, none: ['p1_pump'] }, new Set(['B']), t => lab[t]).p1_pump, undefined, 'a row set to none by the brewer stays empty'); }
 console.log('importports name picks tests passed');
+
+// The Manifold Grid from the import (Rule 5.48): each motorized valve and pump where it sat, the vessels over their probes, Ports kept
+import { gridFromImport, gridModelFromImport, gridItems } from '../public/importports.js';
+import { mgToFile, mgFromFile, mgSvg } from '../public/manifoldgrid.js';
+{ const f = { schema: { devices: [{ name: 'VG', id: 'VG', board: 'grandCentral', connection: 'serial' }, { name: 'BR', id: 'BR', board: 'mega', connection: 'serial' }], workspaces: [{ name: 'B1' }, { name: 'Other' }],
+    elements: [
+      { name: 'v1', type: 'digitalOut', subtype: 'valve', device: 'VG', channel: 39, dualThrowChannel: 38, workspace: 'B1', x: 100, y: 500, w: 50, h: 50, label: 'Back Drain', bru: { name: 'VGC_39_Back_Drain_On' } },
+      { name: 'v2', type: 'digitalOut', subtype: 'valve', device: 'VG', channel: 5, dualThrowChannel: 4, workspace: 'B1', x: 1100, y: 500, w: 50, h: 50, label: 'Ferment Fill', bru: { name: 'VGC_5_FermentFill_On' } },
+      { name: 'v3', type: 'digitalOut', subtype: 'valve', device: 'VG', channel: 7, workspace: 'B1', x: 1102, y: 502, w: 50, h: 50, label: 'Same Spot', bru: { name: 'VGC_7' } },
+      { name: 'p1', type: 'digitalOut', subtype: 'pump', device: 'BR', channel: 36, workspace: 'B1', x: 525, y: 700, w: 150, h: 150, label: 'Red Pump', bru: { name: 'MB_36', display: 'Red Pump' } },
+      { name: 'p2', type: 'digitalOut', device: 'BR', channel: 33, workspace: 'Other', x: 0, y: 0, w: 150, h: 150, label: 'Odd Pump', bru: { name: 'MB_33' } },
+      { name: 't1', type: 'temperature', sensor: 'ntc', device: 'BR', channel: 54, workspace: 'B1', x: 1000, y: 0, w: 250, h: 90, label: 'Kettle °F', bru: { name: 'BK T' } },
+      { name: 'l1', type: 'digitalOut', device: 'BR', channel: 20, workspace: 'B1', x: 600, y: 600, label: 'Light', bru: { name: 'Light' } }] } };
+  const ip = portsFromFile(f);
+  const v1 = ip.items.find(it => it.port === '39');
+  assert.deepEqual(v1.at, { ws: 'B1', x: 100, y: 500, w: 50, h: 50 }, 'an item keeps where it sat');
+  assert.equal(v1.close, '38', 'a Dual Throw valve keeps its second Port'); assert.equal(v1.lbl, 'Back Drain');
+  ip.kinds = { 'BR|33': 'pump' }; ip.roles = { 'BR|54': 'bk' };
+  assert.deepEqual(gridItems(ip).map(it => it.port).sort(), ['33', '36', '39', '5', '7'], 'valves and pumps only, a pump picked on the On / Off pop-up too; never the light');
+  const g = gridFromImport(ip);
+  assert.equal(g.tab, 'B1'); assert.equal(g.placed, 6); assert.deepEqual(g.left, []);
+  const at = n => g.file.circles.find(c => c.label === n);
+  assert.deepEqual([at('Back Drain').col, at('Back Drain').row], [0, 2], 'the left-most, top-most valve: column 0, row 2');
+  assert.deepEqual([at('Ferment Fill').col, at('Ferment Fill').row], [15, 2], 'the right-most: column 15');
+  assert.ok(at('Same Spot') && !(at('Same Spot').col === 15 && at('Same Spot').row === 2), 'two on one point: the second takes the nearest free one');
+  assert.deepEqual([at('Red Pump').code, at('Red Pump').row], ['P', 9], 'the lowest is on the bottom row');
+  assert.deepEqual(at('Back Drain').port, { iface: 'VG', port: '39', close: '38' });
+  assert.equal(at('Odd Pump').row, 9, 'one on another Tab goes on a free point of the bottom row');
+  assert.deepEqual([at('Kettle').code, at('Kettle').row], ['BK', 0], 'the vessel over its probe on row 0, its Label without °F');
+  assert.equal(at('Kettle').port, undefined, 'a vessel has no Port');
+  const r = gridModelFromImport(ip);
+  assert.deepEqual(r.problems, []); assert.equal(r.m.nodes.length, 6);
+  const back = mgFromFile(mgToFile(r.m)).m.nodes.find(n => n.label === 'Back Drain');
+  assert.deepEqual(back.port, { iface: 'VG', port: '39', close: '38' }, 'Label and Port go through the file and back');
+  assert.match(mgSvg(r.m), /<title>Back Drain: VG Port 39 \+ 38<\/title>/, 'hover a circle: its Label and Port');
+  assert.equal(mgFromFile({ circles: [{ name: 'J1', code: 'J', col: 1, row: 1, label: 'x', port: { iface: 'VG', port: '2' } }] }).m.nodes[0].port, undefined, 'only an EV or P keeps a Port');
+  assert.equal(gridFromImport({ items: [] }).placed, 0); }
+console.log('importports manifold grid tests passed');

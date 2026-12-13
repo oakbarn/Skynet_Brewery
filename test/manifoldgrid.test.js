@@ -68,3 +68,14 @@ test('a valve set H or V: its turning line leaves it that way, a line the other 
   const f = mgToFile(m); assert.equal(f.circles[0].dir, 'H'); assert.equal(mgFromFile(f).m.nodes[0].dir, 'H');
   mgSetDir(m, j.id, 'H'); assert.equal(m.nodes[1].dir, undefined, 'only a valve takes H or V');
 });
+
+test('the import fills the grid and the Ports pop-up (Rule 5.48)', async () => {
+  const fs = await import('node:fs');
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /'📥 From the import'/, 'the grid has a From the import button');
+  assert.match(app, /gridPortsDlg\(r\.ports, r\.start\)/, 'the Build Tab path passes the starting Ports');
+  assert.match(app, /gridPortsDlg\(gridAfter\.ports, gridAfter\.start\)/, 'the Setup Interview path too');
+  assert.match(app, /if \(n\.port\) out\.start\.set\(it\.name, n\.port\)/, 'a valve keeps its circle\'s Port');
+  assert.match(app, /if \(n\.port\) out\.start\.set\(e\.name, n\.port\)/, 'a pump too');
+  assert.match(app, /if \(p\.close\) e\.dualThrowChannel = p\.close/, 'a Dual Throw valve gets its second Port');
+});

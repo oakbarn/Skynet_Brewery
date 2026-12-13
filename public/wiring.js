@@ -80,6 +80,11 @@ export function rowProblem(e, elements, devices) {
   return warn ? { warn } : null;
 }
 
+// Is Port `port` of Interface `iface` free for this Device (no other Device on it, no bus or board rule stopping it)? A Port it already
+// had in the old wiring (the Importer's file) is offered even when the Port lists would hold it back for a Device that needs it more
+// (a PWM pin for a valve, Rule 4.2): the brewer's wires are already there.
+export const portFree = (e, iface, port, elements, devices) => !!iface && String(port ?? '') !== '' && !rowProblem(wiredAs(e, iface, port), (elements || []).filter(x => x.name !== e.name), devices)?.error;
+
 // Save: the Devices with their new Interface and Port, renamed where the Name is to follow the Suggested Name.
 // cfg: the Schema config; picks: Map name -> { iface, port, rename } (rename: use the new Suggested Name);
 // suggest(el): the Suggested Name of a Device before it is made unique (Rule 3.1); tabOf(el): its Tab ID (a _2 goes before it).

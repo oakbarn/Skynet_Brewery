@@ -48,6 +48,18 @@ straight line, not on a turn: put a Joint at the turn instead.
   Properties or the Wiring Table.
 - Save layout keeps it, as for anything else on the Build Tab.
 
+## From the import
+
+When you opened the Importer's file with **📥** on the Setup Interview's Interfaces page, the grid has a **📥 From the import**
+button. It puts each motorized valve and pump of that file on the grid **where it sat on its Tab**, and each vessel you ticked on
+Vessel parts on the top row over its Temperature Probe. The file has no pipes, so there are no lines: you draw them.
+
+- Hover a circle (or click it) to see its **Label** and its **Interface and Port**.
+- Two that sat on the same spot: the second one is put on the nearest free point. Move any circle by deleting it and putting it again.
+- After **🔨 Build**, the 🔌 Ports pop-up starts each of them on **its own Interface and Port** (the row is shaded: check it). A
+  valve with two Ports (Dual Throw) keeps its second Port too. A Port another Device already has is left for you to pick.
+- What was drawn on the grid is replaced, after you say Yes.
+
 ## The Manifold Grid file
 
 **💾 Save file** saves the grid as a small text file (Manifold_Grid.json); **📂 Open file…** puts one on the grid. You can write
