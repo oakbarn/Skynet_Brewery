@@ -846,6 +846,7 @@ function editDeco(n, o) {
 // Vessel widgets (app-only): electrically heated, gas heated, or an unheated mash tun. A background picture by path,
 // a label (alignment, color, size, show / hide), and IPs placed on them become its ports and move with it.
 const VESSELS = { vessel: 'Vessel (kettle, HLT, MLT ...)', pchiller: 'Plate chiller', ccoil: 'Chilling coil', herms: 'HERMS coil', trub: 'Trub filter', rims: 'RIMS tube',
+  grant: 'Wort Grant, blank (you set it)',      // the Wort Grant (OakBarn Brewery, 2026-12-13, Rule 5.50)
   bfit: 'Tab_Fitting (Bundled Fitting)', eqTee: 'Pipe tee', eqElbow90: 'Pipe 90° elbow', eqElbow45: 'Pipe 45° elbow', eqCross: 'Pipe cross',
   // the Stove Top Vessel (OakBarn Brewery, 2026-11-15, Rule 19.7): two of them. The older Electric heated vessel, Gas heated vessel,
   // Unheated mash tun, Cooling coil and Plate chiller are gone (OakBarn Brewery, 2026-11-13: "remove for now. We will build several
@@ -914,8 +915,13 @@ const EQ = {
   herms: { title: 'HERMS coil', types: ['Stainless 25 ft', 'Stainless 50 ft', 'Copper'], image: 'Images/Skynet/Other_Equipment/herms_coil.svg', size: [180, 180], tab: 'Equipment',
     ports: { wortIn: pt('Wort In', CORNERS.concat(SIDE4.slice(0, 2)), { on: true, def: 'Top Left', circuit: 'a' }), wortOut: pt('Wort Out', CORNERS.concat(SIDE4.slice(0, 2)), { on: true, def: 'Top Right', circuit: 'a' }),
       in2: pt('In 2', CORNERS.concat(SIDE4), { def: 'Bottom Left', circuit: 'b' }), out2: pt('Out 2', CORNERS.concat(SIDE4), { def: 'Bottom Right', circuit: 'b' }) } },
-  trub: { title: 'Trub filter', types: ['Inline filter', 'Hop rocket', 'Hop spider'], image: 'Images/Skynet/Other_Equipment/trub_filter.svg', size: [100, 170], tab: 'Equipment',
+  trub: { title: 'Trub filter', types: ['Inline filter', 'Hop rocket', 'Hop spider', 'Y strainer', 'Bazooka screen', 'Water filter'], image: 'Images/Skynet/Other_Equipment/trub_filter.svg', size: [100, 170], tab: 'Equipment',
     ports: { inlet: pt('Inlet', SIDE4.concat(CORNERS), { on: true, def: 'Top', circuit: 'a' }), outlet: pt('Outlet', SIDE4.concat(CORNERS), { on: true, def: 'Bottom', circuit: 'a' }) } },
+  // the Wort Grant (OakBarn Brewery, 2026-12-13: "so also a Trub Filter, wort Grant"; Rule 5.50): a small open pot the Mash Tun drains
+  // into, so the pump never pulls on the grain bed. Like a pipe, flow passes from its Wort In to its Wort Out (Rule 5.41)
+  grant: { title: 'Wort Grant', types: ['Wort Grant'], image: 'Images/Skynet/Other_Equipment/Skynet_Wort_Grant.svg', size: [120, 150], tab: 'Equipment',
+    ports: { inlet: pt('Wort In', [['Top Left', 0.25, 0], ['Top Center', 0.5, 0], ['Left High', 0, 0.2], ['Right High', 1, 0.2]], { on: true, def: 'Top Left', circuit: 'a' }),
+      outlet: pt('Wort Out', [['Right Low', 1, 0.833], ['Left Low', 0, 0.833], ['Bottom Center', 0.5, 1]], { on: true, def: 'Right Low', circuit: 'a' }) } },
   // RIMS tube (Fritz, 2026-10-22): wort in at the top of one end, out at the bottom of the other; the probe goes in one end and
   // the element in the other (both picked on the Tab_Vessel; neither is an IP, so no flow there)
   rims: { title: 'RIMS tube', types: ['RIMS'], image: 'Images/Skynet/Other_Equipment/Equipment_RIMS.svg', size: [200, 100], tab: 'Equipment',
@@ -7885,7 +7891,18 @@ const VESSEL_ROWS = [['🔨 Build a Vessel (a plain stainless pot, then its part
 // pipe fittings are TC Pipe Fittings now (Rule 5.25). Each row shows its plain name (it showed the hidden key, and did nothing, before)
 // then the Sparge Arm, the Steam Slayer and an Open IP (OakBarn Brewery, 2026-12-12: "In equipment add sparge arm and steam slayer and open IP";
 // Rule 5.47): the same pieces the Setup Interview and Vessel Device Builder put on a vessel, one by one, on the 🔨 Build Tab
-const EQUIP_ROWS = () => [...Object.entries(VESSELS).filter(([k]) => k !== 'vessel' && !['eqTee', 'eqElbow90', 'eqElbow45', 'eqCross'].includes(k)).map(([k, t]) => [t, () => addEquipment(k)]),
+// The chillers, the filters and the Wort Grant first, each by its plain name (OakBarn Brewery, 2026-12-13: "No way to add a chiller on
+// the build tab"; "so also a Trub Filter, wort Grant"; Rule 5.50): the Skynet Equipment Templates, with their own pictures and their
+// wort and water IPs, so pipes and hoses join them. The blank kinds follow, where every type and picture is set by hand.
+const EQUIP_NAMED = [['Counterflow chiller', 'Counterflow_Chiller'], ['Counterflow chiller, small', 'Counterflow_Chiller_Small'],
+  ['Copper counterflow chiller', 'Copper_Counterflow_Chiller'], ['Plate chiller', 'Plate_Chiller'], ['Immersion chiller', 'Immersion_Chiller'],
+  ['Immersion chiller, In and Out on one side', 'Immersion_Chiller_Same_Side'],
+  ['Copper Coil (immersion chiller, copper)', 'Immersion_Chiller', { material: 'copper' }],      // "a stand alone Copper Coil" (Material, Panel Update 5 #9)
+  ['Trub filter', 'Trub_Filter'], ['Hop Rocket (inline hop filter)', 'Hop_Filter_Inline'], ['Y Strainer', 'Y_Strainer'], ['Bazooka Screen', 'Bazooka_Screen'],
+  ['Water filter', 'Water_Filter'], ['Wort Grant', 'Wort_Grant']];
+const EQUIP_BLANK = { pchiller: 'Plate or counterflow chiller, blank (you set it)', ccoil: 'Chilling coil, blank (immersion or jacketed)', trub: 'Trub filter, blank (you set it)' };
+const EQUIP_ROWS = () => [...EQUIP_NAMED.filter(([, n]) => tplOf('vessel', n)).map(([t, n, extra]) => [t, () => vesselToBuild(tplOf('vessel', n), extra)]),
+  ...Object.entries(VESSELS).filter(([k]) => k !== 'vessel' && !['eqTee', 'eqElbow90', 'eqElbow45', 'eqCross'].includes(k)).map(([k, t]) => [EQUIP_BLANK[k] ?? t, () => addEquipment(k)]),
   ...EQUIP_PIECES.filter(([, n]) => tplOf('fitting', n)).map(([t, n]) => [t, () => addTcFit(n)]), ['Open IP', () => addIpFit('point')],
   ['▦ Manifold from a grid (circles and lines) ...', () => addManifoldGrid()]];      // the Manifold Grid (OakBarn Brewery, 2026-12-13, Rule 5.48)
 const EQUIP_PIECES = [['Sparge Arm', 'Sparge_Arm'], ['Steam Slayer', 'Steam_Slayer'], ['Steam Slayer with Reducer (2.0 TC)', 'Steam_Slayer_Reducer']];
@@ -7924,7 +7941,14 @@ function fillAddType() {
   fillPick($('#addIpType'), 'Elbows, Tees …', [['TC Pipe Fittings', TC_FIT_ROWS()], ['Valve Tees and Supply Manifolds (Rule 5.35)', MF_ROWS()], ['IPs, couplings and caps', FIT_ROWS()]]);
   fillClones();
 }
-$('#devKind').onchange = $('#wgtKind').onchange = () => fillAddType();
+// picking a Type opens its Add list at once (OakBarn Brewery, 2026-12-13: "The choice now says chillers, coils, filters and it does
+// nothing": the Type only narrowed the Add list beside it, so nothing seemed to happen). Where a browser can't open a list by itself
+// (showPicker), the Add list gets the focus and a short note says to pick there (Rule 5.50)
+const openAddList = (kind, add, what) => () => {
+  fillAddType(); if (!$(kind).value) return;
+  const s = $(add); try { s.showPicker(); } catch { s.focus(); toast(`Now pick one in ${what}`); }
+};
+$('#devKind').onchange = openAddList('#devKind', '#devAdd', 'Add Device'); $('#wgtKind').onchange = openAddList('#wgtKind', '#wgtAdd', 'Add Widget');
 for (const s of $$('#editBar select.typePick')) s.addEventListener('change', () => pickRun(s));
 $('#addManualValve').onclick = () => addIpFit('manualValve');
 // Value ➕, Time ➕, DateTime ➕ (Rule 4.5, Fritz 2026-11-05): one click, the same as Select Widget Type > Value, Time and DateTime Widgets
@@ -10655,11 +10679,12 @@ async function addVessel(how) {      // how: 'widget' or 'integrated' (the Vesse
   return isIntegratedVessel(t) ? newIntegratedDevice(t.name) : vesselToBuild(t);
 }
 // a copy of a Vessel Template on the Build Tab, its Properties open
-function vesselToBuild(t) {
+function vesselToBuild(t, extra) {      // extra: set on the new copy (the Copper Coil's Material, Rule 5.50)
   if (!t) return toast('That Template is gone', true);
   const taken = [...draft.graphics.map(x => x.name), ...draft.elements.map(e => e.name)].filter(Boolean);
   const from = buildWs()?.name === wsName ? buildWs().from || wsName : wsName;
   addTemplateToTab('vessel', t, from, bundleName(t.name, tabIdOf(from) || 'Build', taken));
+  const g = extra && sel && draft.graphics.find(x => x.id === sel.id); if (g) { Object.assign(g, extra); renderWs(); }
   if (sel) editItem('gfx', sel.id);
 }
 // a vessel's Drain or Tangential valve: Choose (nothing picked, an Open IP, red) first (OakBarn Brewery, 2026-12-05: "Why is this not Choose?")
