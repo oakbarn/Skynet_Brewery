@@ -4875,8 +4875,12 @@ Related. You could have two different One Wire circuits on the same Board").
   the probe gets Index 1) and every circuit the Interface has, with its next Index (any free Index can be picked). The first 1-Wire probe
   on an Interface starts with the interview ("the First 1 Wire to a Board sets the first index"). With one circuit, its next Index is
   already picked. **➕ Add 1-Wire circuit** on the Devices page runs the same interview.
-- **Soft limit, one warning** ("We do not restrict the excess, but give a warning once exceeded"; Rule 6.20 one warning): about 6 probes
-  on Board 5V, about 12 on an External supply. Past it, one warning; the probe is still added.
+- **Soft limit, one warning** ("We do not restrict the excess, but give a warning once exceeded"; Rule 6.20 one warning): **10 probes**
+  on a circuit, Board 5V or External supply (*changed* OakBarn Brewery, 2026-12-13: "The general thought is 10 max regardless of what the
+  specs say"; it was about 6 on Board 5V, 12 on External). Past it, one warning; the probe is still added.
+- **Its pin** (OakBarn Brewery, 2026-12-13: "D40 and a second choice for another 1-Wire circuit if needed"): a new circuit's Pin list
+  starts on the board's usual 1-Wire pin (a Mega: **D40**), then its second (a Mega: **D41**, beside D40 on the same header), then the
+  other free pins; a Port already used, or picked in the dialog still open, is never offered (Rule 2.85).
 - **The boards:** the Mega sketch lists its 1-Wire pins in `ONEWIRE_PINS` (D40 to start) and reads every circuit without waiting; the
   panel sends `CFG OW <pin> <bits>` for each circuit when the board connects, and the board reports `T <ROM id> <°F> <pin>`
   (docs/DEVICE_PROTOCOL.md). A Raspberry Pi has one circuit (GPIO 4).
@@ -9919,3 +9923,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-03: Added Rule 17.25 Maximum Brew Length (OakBarn Brewery, thread "Check all grain brew day on 3 Vessel": "Add a field in the Equipment Profile for the Maximum Beer Length and give the warnings based on that"; "autoset of the Equipment Profile based on the brew length"): a field on every Equipment Profile and Tab, one Done warning when the Brew Day starts, and Brew on set to the smallest Tab it fits. Rule 17.13 Brew on start changed to match.
 - 2026-12-13: Added Rule 2.84 Short boxes share a line; no scroll bar (OakBarn Brewery, New Device: RIMS tube markup): Kp Ki Kd and the other short number groups on one line in every dialog; RIMS tube Port beside Interface, 1-Wire Index in place of the probe's Port, Active Low / Enabled at Start / Reversed in More Settings ⬢ (kept). Help 64.
 - 2026-12-13: Rule 2.84: the RIMS tube's Temperature Probe list starts on Choose Probe (Probe Type standard). Added Rule 2.85 Every Choose Port box is the same (Available Ports dropdown everywhere; RIMS tube, Integrated kettle and Vessel Device parts no longer a typed box). Help 46, 64, 65.
+- 2026-12-13: Rule 6.37 changed: 1-Wire soft limit 10 probes on any circuit (was 6 Board 5V / 12 External); Mega 1-Wire pins D40 then D41; a Port picked in the open dialog is never offered. Help 234.

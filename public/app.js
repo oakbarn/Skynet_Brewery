@@ -1,4 +1,5 @@
 import { addEyes } from './eye.js';
+import { BOARD_INFO } from './boards.js';
 import { helpLinkOk, preloadHelpIndex } from './brokenlink.js';
 import { addKey } from './genpw.js';
 import { DIRS, ARMS, dirOf, onAngle, angledEnd, alongLine, inLine, fitFor, splitAt, fitOnPipe, cutPieces, takeNeighbour, pipeLine, sameSize, boxPoint, cutHose, sightGlassSvg, sgRatio, sgLength, SG_BODY, SG_INCH, SG_H, SG_DEFAULT, SG_MIN, SG_MAX } from './pipefit.js';
@@ -8007,8 +8008,9 @@ function owFreePins(dev) {
   for (const i of document.querySelectorAll('dialog[open] [data-kind="pin"]')) if (String(i.value ?? '').trim()) taken.add(String(i.value).trim().toUpperCase());
   if (b === 'pi') return taken.has(String(P.onewire)) ? [] : [String(P.onewire)];
   const free = freePins({ type: 'digitalIn', device: dev, name: '\0ow' }, els, S.config.devices, false).map(String).filter(p => !taken.has(p));
-  const usual = String(P.onewire ?? '');
-  const own = usual && !taken.has(usual) && !els.some(e => e.device === dev && !isOneWire(e) && pinsOf(e).map(String).includes(usual)) ? [usual] : [];
+  // its usual pin first, then its second (OakBarn Brewery, 2026-12-13: "D40 and a second choice for another 1-Wire circuit"; a Mega: D40, D41)
+  const usual = [P.onewire, BOARD_INFO[b]?.onewire2].filter(Boolean).map(String);
+  const own = usual.filter(u => !taken.has(u) && !els.some(e => e.device === dev && !isOneWire(e) && pinsOf(e).map(String).includes(u)));
   return [...new Set([...own, ...free])];
 }
 // the 1-Wire interview: a new circuit on an Interface. Saves it on the Interface and returns its number (null when closed).
@@ -8021,7 +8023,7 @@ async function owInterview(dev, pick = false) {
   const ok = await miniDialog(`New 1-Wire circuit: ${owCircuitId(w.dev, nextOneWireCircuit(owDev(w.dev)))}`, [
     ['_n', 'A 1-Wire circuit is one data pin with its 4.7k pull-up resistor; its DS18B20 probes all share it. The first probe on it gets Index 1.', 'note'],
     ...(pick && devs.length > 1 ? [['dev', 'Interface', 'sel', devs.map(d => [d.name, ifaceIdOf(d.name) ? `${ifaceIdOf(d.name)}: ${d.name}` : d.name])]] : []),
-    ['pin', 'Pin', 'sel', pins(w.dev).length ? pins(w.dev) : [['', '(no free pin)']]],
+    ['pin', 'Available Ports', 'sel', pins(w.dev).length ? pins(w.dev) : [['', '(no free Port)']]],
     ['power', 'Powered by', 'sel', OW_POWER],
     ['bits', 'Resolution', 'sel', OW_BITS.map(b => [String(b), b === 12 ? '12-bit (finest)' : b === 11 ? '11-bit (faster)' : '10-bit (fastest)'])]], w, '➕ Create circuit');
   if (!ok) return null;
