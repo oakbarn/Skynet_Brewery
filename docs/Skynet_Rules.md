@@ -4903,13 +4903,17 @@ Related. You could have two different One Wire circuits on the same Board").
   It starts the probe's name (Rule 3.1). The Index holds the probe's ROM id (Devices > 🌡 OneWire Probes), so a probe is replaced by
   giving its Index the new ROM id.
 - **Adding a probe** ("1. Create an Index for a new One Wire Cicuit 2. Choose an Existing Circuit to add an additional Probe"): the
-  probe's **1-Wire Index** box offers **➕ Create an Index for a new 1-Wire circuit** (a short interview: Pin, Powered by, Resolution;
-  the probe gets Index 1) and every circuit the Interface has, with its next Index (any free Index can be picked). The first 1-Wire probe
-  on an Interface starts with the interview ("the First 1 Wire to a Board sets the first index"). With one circuit, its next Index is
-  already picked. **➕ Add 1-Wire circuit** on the Devices page runs the same interview.
+  probe's **1-Wire Index** box lists one line for each circuit the Interface has, and picking a circuit gives the probe that circuit's
+  next free Index (*changed* OakBarn Brewery, 2026-12-13: "One wire adding should be the circuit then pop up with the next Index
+  available. KISS"; it listed every free Index). Its last line, **➕ New 1-Wire circuit…**, runs a short interview (Port, Powered by,
+  Resolution; the probe gets Index 1); the box's Review and Enter sequence wait for it, so nothing pops up on top and focus stays on the
+  box. The first 1-Wire probe on an Interface starts with the interview ("the First 1 Wire to a Board sets the first index"). With one
+  circuit, its next Index is already picked. A saved probe keeps its own Index on its circuit's line. **➕ Add 1-Wire circuit** on the
+  Devices page runs the same interview. A probe whose Probe Type is picked in a pop-up (an Instrument Tee) starts on **Choose Probe**.
 - **Soft limit, one warning** ("We do not restrict the excess, but give a warning once exceeded"; Rule 6.20 one warning): **10 probes**
   on a circuit, Board 5V or External supply (*changed* OakBarn Brewery, 2026-12-13: "The general thought is 10 max regardless of what the
-  specs say"; it was about 6 on Board 5V, 12 on External). Past it, one warning; the probe is still added.
+  specs say"; it was about 6 on Board 5V, 12 on External). Past it, one warning that suggests a separate circuit (OakBarn Brewery,
+  2026-12-13: "If index > 10 suggest a separate circuit but allow"); the probe is still added.
 - **Its pin** (OakBarn Brewery, 2026-12-13: "D40 and a second choice for another 1-Wire circuit if needed"): a new circuit's Pin list
   starts on the board's usual 1-Wire pin (a Mega: **D40**), then its second (a Mega: **D41**, beside D40 on the same header), then the
   other free pins; a Port already used, or picked in the dialog still open, is never offered (Rule 2.85).
@@ -9960,3 +9964,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-13: Rule 6.37 changed: 1-Wire soft limit 10 probes on any circuit (was 6 Board 5V / 12 External); Mega 1-Wire pins D40 then D41; a Port picked in the open dialog is never offered. Help 234.
 - 2026-12-13: Rule 6.22 H-bridge note (OakBarn Brewery: "Yes and advice about homemade versus ready made"): a 2-wire reverse polarity valve on a ready-made H-bridge board = Dual Throw (two Ports, Invert on), not yet tested on real hardware; homemade versus ready-made advice in Help 217 and 13 (and French), docs/Device_Wiring_Hardware.md 3.3a and the Shopping List.
 - 2026-12-13: Stepper Ports (OakBarn Brewery: "all choose Ports should be the same between Dialogs"): IN2-IN4, DIR, ENABLE and Home switch are Available Ports dropdowns, like every Port box; a Port picked in another box of the same dialog is not offered.
+- 2026-12-13: Rule 6.37 changed: the 1-Wire Index box lists circuits, picking one gives its next free Index; ➕ New 1-Wire circuit… waits without the Review pop-up or a focus jump; past 10 the one warning suggests a separate circuit; the Instrument Tee Probe Type list starts on Choose Probe. Help 234.

@@ -16,16 +16,16 @@ Un numéro de circuit n'est jamais réutilisé après la suppression de son circ
 
 ## Ajouter une sonde 1-Wire {#adding-a-1-wire-probe}
 
-Dans la case **1-Wire Index** de la sonde, choisissez :
+Dans la case **1-Wire Index** de la sonde, choisissez le circuit :
 
-1. **➕ Create an Index for a new 1-Wire circuit** : un court interview demande le Port du circuit (**Available Ports** : D40 d'abord sur une Mega, puis D41), son alimentation (**Powered by**) et sa **Resolution**. La sonde reçoit l'Index 1 sur le nouveau circuit. La première sonde 1-Wire d'une Interface commence toujours ici.
-2. **Un circuit existant** : la sonde reçoit l'Index suivant sur ce circuit. Vous pouvez choisir à la place n'importe quel Index libre de ce circuit.
+1. **Un circuit existant** : chaque circuit a une ligne, et la sonde reçoit l'Index libre suivant sur ce circuit.
+2. **➕ New 1-Wire circuit…** (la dernière ligne) : un court interview demande le Port du circuit (**Available Ports** : D40 d'abord sur une Mega, puis D41), son alimentation (**Powered by**) et sa **Resolution**. La sonde reçoit l'Index 1 sur le nouveau circuit. La première sonde 1-Wire d'une Interface commence toujours ici.
 
-Quand une Interface a un seul circuit, l'Index suivant est déjà choisi.
+Quand une Interface a un seul circuit, l'Index suivant est déjà choisi. Une sonde enregistrée garde son propre Index.
 
 ## Combien de sondes sur un circuit {#how-many-probes-on-a-circuit}
 
-Le 1-Wire n'a pas de limite fixe ; des fils longs, un montage en chaîne et une alimentation faible font perdre des lectures. Skynet a une **limite souple** de **10** sondes sur un circuit, quelle que soit son alimentation. Au-delà vous avez un avertissement, et la sonde est quand même ajoutée. Mettez plus de sondes sur un deuxième circuit si des lectures se perdent.
+Le 1-Wire n'a pas de limite fixe ; des fils longs, un montage en chaîne et une alimentation faible font perdre des lectures. Skynet a une **limite souple** de **10** sondes sur un circuit, quelle que soit son alimentation. Au-delà vous avez un avertissement qui suggère un circuit séparé, et la sonde est quand même ajoutée. Mettez plus de sondes sur un deuxième circuit si des lectures se perdent.
 
 ## Résolution {#resolution}
 

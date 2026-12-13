@@ -2482,3 +2482,6 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 .mgPic [data-node], .mgPic [data-line] { cursor: pointer; }
 .mgNote { margin: 4px 0; }
 .mgProbs { margin: 4px 0; }
+/* the 1-Wire Index box fits its line (Rule 6.37): its circuit lines are short, the rest is in each line's title */
+.owPickBox { min-width: 0; max-width: 100%; }
+.owPickBox select.owPick { max-width: 100%; }

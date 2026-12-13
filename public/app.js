@@ -4440,8 +4440,8 @@ function noticeDialog(title, text, button = 'Acknowledge') {
 // same: the buttons the same width, one line each, what each one is in its Hover Help (OakBarn Brewery, 2026-11-30: "KISS")
 // over six choices: a drop down and OK, never a long column of buttons (Rule 2.6: "Over 6 must be DDLB"; OakBarn Brewery, 2026-12-06, his
 // Type of Temperature Probe picture: "Change to a DDLB"); it starts on Choose, OK waits for a pick
-function choose(title, buttons, current, same = false) {
-  if (buttons.length > 6) return chooseDrop(title, buttons, current);
+function choose(title, buttons, current, same = false, first = 'Choose') {
+  if (buttons.length > 6) return chooseDrop(title, buttons, current, first);
   return new Promise(res => {
     const d = $('#valDlg'); d.innerHTML = '';
     const close = v => { d.close(); res(v); };
@@ -4457,12 +4457,12 @@ function choose(title, buttons, current, same = false) {
   });
 }
 
-function chooseDrop(title, buttons, current) {
+function chooseDrop(title, buttons, current, first = 'Choose') {
   return new Promise(res => {
     const d = $('#valDlg'); d.innerHTML = '';
     const close = v => { d.close(); res(v); };
     const tt = h('div', { class: 'vdTitle' }); setRich(tt, title);
-    const sel = h('select', { class: 'vdDrop' }, h('option', { value: '' }, 'Choose'), ...buttons.map(([label, , tip], i) => h('option', { value: String(i), ...(tip ? { title: tip } : {}) }, label)));
+    const sel = h('select', { class: 'vdDrop' }, h('option', { value: '' }, first), ...buttons.map(([label, , tip], i) => h('option', { value: String(i), ...(tip ? { title: tip } : {}) }, label)));
     const at = buttons.findIndex(([, val]) => val === current && current !== undefined); if (at >= 0) sel.value = String(at);
     const ok = h('button', { type: 'button', class: 'big primary', disabled: sel.value === '', onclick: () => { if (sel.value !== '') close(buttons[+sel.value][1]); } }, 'OK');
     sel.onchange = () => { ok.disabled = sel.value === ''; if (!ok.disabled) ok.focus(); };
@@ -8026,7 +8026,7 @@ const owCircuitText = (dev, c) => `${owCircuitId(dev, c.n)}: pin ${pinLabel(c.pi
 // the probes on a circuit (their Index numbers), not counting the one being edited
 const owUsed = (dev, n, skip) => (draft || S.config).elements.filter(e => e.name !== skip && e.device === dev && isOneWire(e) && owCircuitOf(e) === n && +e.probeIndex >= 1).map(e => +e.probeIndex);
 // one warning past the soft limit (never a block: "We do not restrict the excess, but give a warning once exceeded")
-const owLimitWarn = (dev, c, count) => count > owLimit(c) ? `Heads up: ${count} probes on ${owCircuitId(dev, c.n)}. More than ${owLimit(c)} on ${owPowerWord(c)} may read badly or drop out. It still works if the wiring is good: see Help > 1-Wire probes.` : '';
+const owLimitWarn = (dev, c, count) => count > owLimit(c) ? `Heads up: ${count} probes on ${owCircuitId(dev, c.n)}, more than ${owLimit(c)}. A separate 1-Wire circuit is suggested (➕ New 1-Wire circuit). It is still allowed and works if the wiring is good: see Help > 1-Wire probes.` : '';
 // the pins a new circuit can use on this Interface: its usual 1-Wire pin first (a Raspberry Pi has one 1-Wire pin only)
 function owFreePins(dev) {
   const d = owDev(dev), b = boardOf(d), P = pinProfile(b), els = (draft || S.config).elements, taken = new Set(oneWireCircuits(d).map(c => String(c.pin)));
@@ -8063,38 +8063,49 @@ async function owInterview(dev, pick = false) {
   toast(`${owCircuitText(w.dev, c)} made`);
   return { dev: w.dev, n };
 }
-// the 1-Wire Index box of a DS18B20 probe: ➕ Create an Index for a new 1-Wire circuit, or the next (or any free) Index on a circuit it has
+// the 1-Wire Index box of a DS18B20 probe (OakBarn Brewery, 2026-12-13: "One wire adding should be the circuit then pop up with the next
+// Index available. KISS"): one line per circuit, and picking it gives the probe that circuit's next free Index; ➕ New 1-Wire circuit asks
+// the short circuit interview and gives Index 1. One circuit is picked for you. The probe's own Index stays on its circuit's line.
 function owPickField(key, obj, v) {
   const ck = key === 'probeIndex' ? 'owCircuit' : key + 'Circuit';
   const sel = h('select', { 'data-k': key, 'data-kind': 'owpick', class: 'owPick' }), warn = h('div', { class: 'muted owWarn' });
   let cur = v === undefined || v === null || v === '' ? '' : `${owCircuitOf({ owCircuit: obj?.[ck] })}_${+v}`, first = !cur;
+  const own = cur;      // the Index this probe was saved with
   const box = () => sel.closest('dialog, form, .dlgBody, .menuForm, body');
   const devOf = () => box()?.querySelector('[data-k="device"]')?.value || box()?.querySelector('[data-k="vpIface"]')?.value || obj?.device || '';
+  // the next free Index on a circuit: past every probe on it, and past the other probes picked in this same box
+  const nextOf = (dev, n, self, others) => {
+    const used = new Set([...owUsed(dev, n, self), ...others.filter(x => x.startsWith(n + '_')).map(x => +x.split('_')[1])]);
+    let i = 1; while (used.has(i)) i++; return i;
+  };
   const fill = () => {
     const dev = devOf(), circ = oneWireCircuits(owDev(dev)), self = obj?._ref?.name ?? obj?.name;
-    const others = [...(box()?.querySelectorAll('select.owPick') ?? [])].filter(x => x !== sel).map(x => x.value).filter(Boolean);      // the other probes in this same box
-    const opts = [h('option', { value: '' }, circ.length ? '(pick a circuit)' : '(none yet)'), h('option', { value: 'new' }, '➕ Create an Index for a new 1-Wire circuit…')];
+    const others = [...(box()?.querySelectorAll('select.owPick') ?? [])].filter(x => x !== sel).map(x => x.value).filter(x => x && x !== 'new');      // the other probes in this same box
+    if (first && circ.length === 1 && !cur) cur = `${circ[0].n}_${nextOf(dev, circ[0].n, self, others)}`;      // one circuit: its next Index
+    const opts = [h('option', { value: '' }, circ.length ? 'Choose 1-Wire circuit' : '(no circuit yet)')];
     for (const c of circ) {
-      const used = new Set(owUsed(dev, c.n, self)), slots = (S.config.probes || []).filter(p => (p.device ?? dev) === dev && owCircuitOf(p) === c.n);
-      const top = Math.max(0, ...used, ...slots.map(p => +p.index), ...(cur.startsWith(c.n + '_') ? [+cur.split('_')[1]] : []));
-      const free = []; for (let i = 1; i <= top + 1; i++) if (!used.has(i) && !others.includes(`${c.n}_${i}`)) free.push(i);
-      if (first && circ.length === 1 && !cur) cur = `${c.n}_${free.find(i => !slots.some(p => +p.index === i && p.rom)) ?? free[free.length - 1]}`;      // one circuit: the next Index
-      opts.push(h('optgroup', { label: `${owCircuitText(dev, c)}  (${used.size} probe${used.size === 1 ? '' : 's'})` },
-        ...free.map(i => { const sl = slots.find(p => +p.index === i), val = `${c.n}_${i}`;
-          return h('option', { value: val, ...(val === cur ? { selected: true } : {}) }, `${owCircuitId(dev, c.n)}_${i}${sl?.rom ? '  ' + sl.rom : ''}${sl?.name ? '  ' + sl.name : ''}${i === top + 1 ? '  (next)' : ''}`); })));
+      const n = owUsed(dev, c.n, self).length, mine = cur.startsWith(c.n + '_') ? cur : own.startsWith(c.n + '_') ? own : '';
+      const val = mine || `${c.n}_${nextOf(dev, c.n, self, others)}`;
+      opts.push(h('option', { value: val, title: owCircuitText(dev, c) }, `${owCircuitId(dev, c.n)}_${val.split('_')[1]}  (${String(pinLabel(c.pin, boardOf(owDev(dev)))).replace(/\s*\(.*$/, '')}, ${n} probe${n === 1 ? '' : 's'})`));
     }
-    if (cur && !opts.some(o => o.querySelector?.(`option[value="${cur}"]`))) opts.push(h('option', { value: cur, selected: true }, `${ifaceIdOf(dev)}1w${cur}`));      // its own Index stays, even on a circuit the Interface lost
+    if (cur && !opts.some(o => o.value === cur)) opts.push(h('option', { value: cur }, `${ifaceIdOf(dev)}1w${cur}`));      // its own Index stays, even on a circuit the Interface lost
+    opts.push(h('option', { value: 'new' }, '➕ New 1-Wire circuit…'));
     first = false;
     sel.replaceChildren(...opts); sel.value = cur;
     const c = circ.find(x => cur.startsWith(x.n + '_'));
-    warn.textContent = c ? owLimitWarn(dev, c, owUsed(dev, c.n, self).length + 1) : '';
+    warn.textContent = c ? owLimitWarn(dev, c, Math.max(owUsed(dev, c.n, self).length + 1, +cur.split('_')[1] || 0)) : '';
   };
-  sel.addEventListener('change', guard(async () => {
+  sel.addEventListener('change', guard(async ev => {
     if (sel.value === 'new') {
+      ev.stopImmediatePropagation();      // the box's Review and Enter sequence wait for the new circuit (no pop-up on top, no jump)
       sel.value = cur;
       const made = await owInterview(devOf());
-      if (made) cur = `${made.n}_1`;
-    } else cur = sel.value;
+      if (made) { cur = `${made.n}_1`; fill(); sel.focus(); sel.dispatchEvent(new Event('change', { bubbles: true })); }
+      else fill();
+      sel.dispatchEvent(new Event('input', { bubbles: true }));
+      return;
+    }
+    cur = sel.value;
     fill(); sel.dispatchEvent(new Event('input', { bubbles: true }));
   }));
   setTimeout(() => { fill(); const ds = box()?.querySelectorAll('[data-k="device"], [data-k="vpIface"]'); for (const d of ds ?? []) d.addEventListener('change', () => { cur = ''; first = true; fill(); }); }, 0);
@@ -10075,9 +10086,16 @@ function sizeProbeTee(e, pw) {
   e.x = +((e.x || 0) + b0[0] - b1[0]).toFixed(2); e.y = +((e.y || 0) + b0[1] - b1[1]).toFixed(2);     // elGeom scales about the middle
   return true;
 }
+// the Probe Type pop-up of an Instrument Tee or Thermowell: the Build Tab probe words, starting on Choose Probe (or the Default Temperature
+// Probe when one is set), and the first pick asks once to make it the Default (OakBarn Brewery, 2026-12-13: "Make it the same")
+async function teeProbeType(title) {
+  const kinds = tempKinds(), key = await choose(title, kinds.map(([k, l]) => [l, k]), rimsDefProbe() || undefined, false, CHOOSE_PROBE);
+  if (key !== undefined) await askDefaultProbe(kinds.find(([k]) => k === key)?.[1], {}).catch(e => toast(e.message, true));
+  return key;
+}
 async function newProbeTee(kind) {
   const t = PROBE_TEES[kind]; if (!t) return;
-  const key = await choose(`2a. Type of Temperature Probe in the ${t.label}`, tempKinds().map(([k, l]) => [l, k]), undefined);
+  const key = await teeProbeType(`2a. Type of Temperature Probe in the ${t.label}`);
   if (key === undefined) return;
   const D = TD(), e = { name: 'Temp_New', type: 'temperature', subtype: 'probeTee', probeTee: kind, workspace: wsName, x: D.x, y: D.y, w: t.size[0], h: t.size[1], units: '°C', precision: 1, ...clone(tempKindOf(key)), backpath: t.img, background: 1 };
   if (!D.visible) e.visibility = 'hidden';
@@ -10100,7 +10118,7 @@ async function newProbeFor(tab) {
 }
 async function newThermowell(length) {
   const [img, w] = THERMOWELLS[length] || THERMOWELLS.Short;
-  const key = await choose(`2a. Type of Temperature Probe in the ${length} Thermowell`, tempKinds().map(([k, l]) => [l, k]), undefined);
+  const key = await teeProbeType(`2a. Type of Temperature Probe in the ${length} Thermowell`);
   if (key === undefined) return;
   const D = TD(), e = { name: 'Temp_New', type: 'temperature', subtype: 'thermowell', thermowell: length, workspace: wsName, x: D.x, y: D.y, w, h: 60, units: '°C', precision: 1, ...clone(tempKindOf(key)), backpath: img, background: 1 };
   if (!D.visible) e.visibility = 'hidden';
@@ -14902,7 +14920,7 @@ const DEVICE_TIPS = {
   vTapEnd: 'Which way the tap water flows through it: always one way, from the TAP side to the Out side. Horizontal: Right to Left or Left to Right. Vertical: Bottom to Top or Top to Bottom. A new tap water valve starts Left to Right (Bottom to Top on Vertical). The TAP end goes with the picture: Flip Horizontal (Flip Vertical on Vertical) changes this, and picking the other way here flips the picture. The last one you change wins.',
   vSupply: 'The house water line drawn on its TAP side: a Pipe or a Hose, or None. Only a picture: it always shows blue water flowing to the valve, and moves with it. Its other end is the wall: it joins nothing.',
   // the Temperature Probe (Fritz, 2026-11-05, Rule 18.26)
-  pNum: '1-Wire Index: which 1-Wire circuit this DS18B20 is on and its number there. BM1w1_2 = Interface BM, 1-Wire circuit 1, probe 2. Pick ➕ Create an Index for a new 1-Wire circuit for a new circuit (its pin, how it is powered, its resolution), or a circuit you already have to add another probe to it. Its probe (ROM id) is picked on Devices > 🌡 OneWire Probes.',
+  pNum: '1-Wire Index: which 1-Wire circuit this DS18B20 is on and its number there. BM1w1_2 = Interface BM, 1-Wire circuit 1, probe 2. Pick a circuit you already have: the probe gets its next free Index. Or pick ➕ New 1-Wire circuit… for a new circuit (its Port, how it is powered, its resolution). Its probe (ROM id) is picked on Devices > 🌡 OneWire Probes.',
   tpGraphic: 'The picture of this probe as it will show on the Tab, turned to its Orientation. A Thermowell snaps onto an IP; on a front facing IP it shows from the front. A probe tee cuts a pipe as a tee does.',
   tpPath: 'The Skynet drawing of this Thermowell or probe tee. It is set and cannot be changed.',
   pOrient: 'Turn it 90, 180 or 270 degrees clockwise, and flip it. The Graphic here and the probe on the Tab follow, and its IPs too.',

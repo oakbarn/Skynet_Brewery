@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-const body = app.slice(app.indexOf('function choose(title, buttons, current, same = false) {'), app.indexOf('function chooseDrop('));
+const body = app.slice(app.indexOf('function choose(title, buttons, current, same = false'), app.indexOf('function chooseDrop('));
 assert.match(body, /val === true && \/\^Yes\\b\/\.test\(label\) \? \{ 'data-yes': '' \}/, 'only a true button named Yes is marked');
 assert.match(body, /d\.showModal\(\);\s*\/\/[^\n]*\n[^\n]*\n\s*d\.querySelector\('\.vdBtns button\.onb\[data-yes\]'\)\?\.focus\(\);/, 'Yes gets the focus after the box opens');
 // the Yes / No questions that use it
