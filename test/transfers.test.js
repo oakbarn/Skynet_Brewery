@@ -45,7 +45,10 @@ for (const f of [path.join(SAMPLES, 'three-vessel-one-pump', 'config.json'), pat
   const c = JSON.parse(fs.readFileSync(f, 'utf8')), names = new Set([...c.elements.map(e => e.name), ...c.graphics.map(g => g.name).filter(Boolean)]);
   assert.equal(c.transfers?.length, 7, `${f}: seven rows`);
   for (const r of c.transfers) for (const n of [...r.open, ...r.close]) assert.ok(names.has(n), `${r.name}: ${n} is on the Schema`);
-  assert.deepEqual(c.transfers.find(r => r.name === 'HLT to Mash tun').open.slice(-3), ['BM_24_DO@Valve_E_HLT~out_BH', 'BM_27_DO@Valve_E_To~mash~tun_BH', 'BM_22_DO@Pump_Pump_BH'], 'the pump starts last');
+  // each row picks its Skynet Manifold Set of the same name (Rule 16.17, 2026-12-13): the Set sets the valves, the row turns the pump on last
+  for (const r of c.transfers) { const m = c.manifoldSets.find(x => x.name === r.set); assert.ok(m?.skynet, `${r.name}: its Skynet Manifold Set`); for (const s of m.steps) assert.ok(names.has(s.valve), `${m.name}: ${s.valve} is on the Schema`); }
+  assert.deepEqual(c.transfers.find(r => r.name === 'HLT to Mash tun').open, ['BM_22_DO@Pump_Pump_BH'], 'the pump starts last, after the Set');
+  assert.deepEqual(c.manifoldSets.find(r => r.name === 'HLT to Mash tun').steps.filter(s => s.open).map(s => s.valve).slice(-2), ['BM_24_DO@Valve_E_HLT~out_BH', 'BM_27_DO@Valve_E_To~mash~tun_BH']);
 }
 
 // the first fill: 1 minute, 30 s into a vessel of 5 gal or less (OakBarn Brewery, 2026-12-04)
@@ -80,12 +83,14 @@ vessel('HLT_Vessel').currentVolume = 40; vessel('MLT_Vessel').currentVolume = 0;
 eng.write('t_strike', '//t\ntransfer "HLT to Mash tun", 30\n');
 store.setProp(TOHLT, 'state', true, 'script');
 const MVHLT = 'wgt_MV_HLT~out_BH';
-assert.equal(row('HLT to Mash tun').open[0], MVHLT, 'the sample opens the HLT\'s Manual outlet valve first');
 eng.start('t_strike', 'user');
 await passVols('t_strike', ['From', 'To']);
-assert.ok(await until(() => eng.valveList().some(a => (a.widget || a.confirm) && a.name === MVHLT)), 'a Manual valve: opened by hand, the Process waits');
-assert.ok(!on(PUMP), 'no flow yet: the time starts after the Manual valve');
-eng.confirmValve(MVHLT);                              // Done pressed once it is open by hand
+// the Manifold Set (Rule 16.17): the motorized valves move, the Manual outlet valve is on the one blue list at the end
+let blue = await until(() => asked('t_strike')?.good && asked('t_strike'));
+assert.ok(blue, 'a Manual valve: on the blue list, the Process waits');
+assert.match(blue.label, /Set the manifold "HLT to Mash tun" by hand/); assert.ok(blue.label.includes('Hot liquor tank') || blue.label.includes('✋ by hand'));
+assert.ok(!on(PUMP), 'no flow yet: the time starts after the Done');
+eng.confirmValve(blue.name);                              // Done pressed once it is open by hand
 assert.ok(await until(() => on(PUMP)), 'the pump starts');
 assert.ok(on(HLTOUT) && on(TOMLT), 'its valves open'); assert.ok(!on(TOHLT), 'a valve not in the path is closed first');
 const t0 = clock.now();

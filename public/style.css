@@ -868,6 +868,9 @@ dialog.nameDlg .muted { font-size: 0.85em; }
 /* the blue "SPG is good" pop-up of a transfer (Rule 16.15) */
 .valveAsk.askGood { background: #1f5fae; color: rgb(250, 250, 250); border-radius: 6px; padding: 8px 10px; }
 .valveAsk.askGood .muted { color: rgb(225, 235, 250); }
+/* an empty Skynet Manifold Set (Rule 16.17, one exception to Rule 16.5): red */
+.valveAsk.askBad { background: #d32f2f; color: rgb(250, 250, 250); border-radius: 6px; padding: 8px 10px; }
+.valveAsk.askBad .muted { color: rgb(250, 225, 225); }
 .valveDo { font-size: 1.35em; font-weight: 700; color: var(--warn); margin-bottom: 4px; }
 .askBox { margin: 8px 0; }
 .askBox .askInput { width: 100%; box-sizing: border-box; text-align: center; }
@@ -960,6 +963,10 @@ body.onWorkspace #top .menuCopy { display: none; }
 .xferWrap .xferChip button { border: 0; background: none; padding: 0 4px; cursor: pointer; }
 .xferWrap .xferRate input { width: 90px; }
 @media (max-width: 600px) { .xferWrap .xferGrid { grid-template-columns: 1fr; } .xferWrap .xferChip { white-space: normal; } }
+.xferWrap .maniSteps { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.xferWrap .maniStep { display: grid; grid-template-columns: 52px minmax(0, 1fr) max-content max-content max-content; gap: 8px; align-items: center; }
+.xferWrap .maniNum { width: 52px; }      /* Manifold Sets (Rule 16.17): the order number */
+@media (max-width: 600px) { .xferWrap .maniStep { grid-template-columns: 52px 1fr; } }
 .zoomPick { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 14px; }
 .zoomPick button { min-width: 92px; padding: 10px 12px; font-size: 15px; }
 .zoomPick button.active { outline: 2px solid var(--accent); font-weight: 600; }
