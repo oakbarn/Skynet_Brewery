@@ -96,5 +96,25 @@ assert.ok(await until(() => said.some(m => /P1 is not a valve/.test(m))), said.j
 eng.write('none', 'set_manifold "Nope"\n'); eng.start('none');
 assert.ok(await until(() => said.some(m => /no Manifold Set named "Nope"/.test(m))));
 eng.stopAll?.();
+
+// a Schema saved before Manifold Sets (lib/manifoldcatchup.js): its Transfer rows get Skynet Sets once
+{
+  const { addManifoldSets } = await import('../lib/manifoldcatchup.js');
+  const d2 = fs.mkdtempSync(path.join(os.tmpdir(), 'mscatch')), c2 = path.join(d2, 'c.json');
+  fs.writeFileSync(c2, JSON.stringify({ elements: [
+    { name: 'V1', type: 'digitalOut', subtype: 'valve' }, { name: 'V2', type: 'digitalOut', subtype: 'valve' }, { name: 'MV', type: 'digitalOut', subtype: 'valve', valveType: 'manual' },
+    { name: 'P1', type: 'digitalOut', subtype: 'pump' }],
+    transfers: [{ name: 'A to B', from: 'Tap Water', to: 'B', open: ['MV', 'V1', 'P1'], close: ['V2'] }, { name: 'Empty', open: [], close: [] }, { name: 'Picked', set: 'X', open: ['P1'], close: [] }],
+    manifoldSets: [{ name: 'X', steps: [] }] }));
+  const s2 = new Store(c2, path.join(d2, 'data')); s2.load();
+  const r = addManifoldSets(s2);
+  assert.deepEqual(r, { sets: ['A to B'], rows: ['A to B'] });
+  const row = s2.config.transfers[0], set = s2.config.manifoldSets.find(m => m.name === 'A to B');
+  assert.equal(row.set, 'A to B'); assert.deepEqual(row.open, ['P1'], 'the pump stays on the row'); assert.deepEqual(row.close, []);
+  assert.ok(set.skynet); assert.deepEqual(set.steps.map(x => `${x.valve}:${x.open}`), ['V2:false', 'MV:true', 'V1:true'], 'Close first, then the valves in order');
+  assert.equal(s2.config.transfers[1].set, undefined, 'a row with no valves gets none'); assert.equal(s2.config.transfers[2].set, 'X', 'a picked Set is kept');
+  assert.ok(s2.config.manifoldSetsMade);
+  s2.config.transfers[0].set = ''; assert.deepEqual(addManifoldSets(s2), { sets: [], rows: [] }, 'once: a row set back to None stays');
+}
 console.log('manifoldsets ok');
 process.exit(0);

@@ -6938,9 +6938,13 @@ daisy chain with all Valves and Positions listed and a single done rather than f
   with Done, then a **blue pop-up** says it is set, with Done. This red pop-up is **one exception to Rule 16.5** (OakBarn Brewery,
   2026-12-13, picked "One exception"): every other Process alert stays an Alarm Widget. An empty User Set does nothing (the log says so).
 - **The Transfer Profile uses them** (Rule 16.15): a row may pick a Manifold Set.
+- **An update brings them** (the lesson of Rule 16.16: a sample change never reaches a Schema already saved): when the Brain starts and
+  when a Schema or a sample is loaded, once per Schema, each Transfer Profile row with valves and no Manifold Set gets a Skynet Set of
+  its own name (Close first as Close, then its valves as Open, in that order) and picks it; the row keeps its pump (lib/manifoldcatchup.js).
+  The Schema is marked (`manifoldSetsMade`), so what the brewer changes after that is left as he made it.
 - A Manifold Set can't name a pump (a pump is turned on by a Transfer Profile row, last). A name that is not on the Schema stops the
   Process with the reason.
-Help 255, 250 and 155. **Both programs:** the BruControl Import has no Manifold Sets (only written in Skynet Processes).
+Help 256, 250 and 155. **Both programs:** the BruControl Import has no Manifold Sets (only written in Skynet Processes).
 
 ## 17. Recipes
 
@@ -8766,7 +8770,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
-- 2026-12-13: Rule 16.17 added (OakBarn Brewery: named "back house" manifold daisy chains): Manifold Sets on Default settings, kept with the Schema; `set_manifold "Name"`; motorized valves by themselves, Manual ones Wait for Done or one blue list at the end with one Done; Skynet (canned) and User Sets; an empty Skynet Set = red pop-up then blue (one exception to Rule 16.5, his pick). Rule 16.15 amended: a Transfer Profile row may pick a Manifold Set (recommendation taken); the sample's seven rows do. Help 255, 250, 155 (and French). Checked against both programs: the BruControl Import has no Manifold Sets.
+- 2026-12-13: Rule 16.17 added (OakBarn Brewery: named "back house" manifold daisy chains): Manifold Sets on Default settings, kept with the Schema; `set_manifold "Name"`; motorized valves by themselves, Manual ones Wait for Done or one blue list at the end with one Done; Skynet (canned) and User Sets; an empty Skynet Set = red pop-up then blue (one exception to Rule 16.5, his pick). Rule 16.15 amended: a Transfer Profile row may pick a Manifold Set (recommendation taken); the sample's seven rows do; a Schema saved before them gets its Sets once when it loads. Help 256, 250, 155 (and French). Checked against both programs: the BruControl Import has no Manifold Sets.
 - 2026-12-12: Rules 2.79 and 2.81 (OakBarn Brewery, his Vessel # 1 picture, typos fixed: "add 10A to the focus above the Steam Slayer in the initial focus chain"): the vessel box focus order has 10A. Gas after 5A. Tangential Valve and before 11A, 11B and 12A. Steam Slayer IP, on a vessel heated by a Gas Burner. Checked against both programs: Panel only.
 - 2026-12-12: Rule 16.16 extended (OakBarn Brewery: the update did not show New Brew Day on the Three Vessel Brewery he had loaded): a Schema with a Start Brew Day button gets the New Brew Day button and BrewDay_New (from its own BrewDay_Stop) once, when the Brain starts or a Schema or sample loads. Help 100 (and French).
 - 2026-12-12: Rule 2.75 (OakBarn Brewery, his BrewZilla Gen 3 vessel box picture, typos fixed: "BrewZilla has known dimensions, just need size"; "if you choose size it is correct so focus there"; "So focus Graphic, Volume, Next"): an All in One's vessel box focus order is Graphic (🖼 Choose), Volume, Next ▶ (a blank Label still comes first). While the Volume is on (choose) it opens on 🖼 Choose; a Graphic picked opens it on Volume; a size picked fills in its Height and Diameter as before and goes on to Next ▶; a Volume already picked opens on Next ▶. Help 248 (and French). Checked against both programs: Panel only.

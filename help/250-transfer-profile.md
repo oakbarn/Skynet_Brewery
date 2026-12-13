@@ -15,7 +15,7 @@ One row for each path:
 - **To**: the Vessel it goes into.
 - **Turn on, in order**: the valves, then the pump last. Use **➕ Add…** to add one, ✕ to take one out.
 - **Close first**: valves that must be closed so the liquid goes only where it should.
-- **Manifold Set**: pick one and the Set sets the valves (see [Manifold Sets](255-manifold-sets)); then **Then turn on, in order**
+- **Manifold Set**: pick one and the Set sets the valves (see [Manifold Sets](256-manifold-sets)); then **Then turn on, in order**
   turns on the pump, last. Close first is not used then. **None**: the row's own lists.
 - **Low**: when less than 12 liters (about 3.2 gallons) is moved, the Regular rate times the **Low factor** (0.85 to start, one for
   the Schema, set with First fill). It is shown, not typed. Each Low fill measured is counted, to test the factor.

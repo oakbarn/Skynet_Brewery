@@ -48,4 +48,5 @@ Pas de fenêtre bleue quand chaque vanne manuelle a déjà eu son propre Done, o
 
 Une ligne du Transfer Profile peut choisir un **Manifold Set** : le Set règle les vannes, puis la pompe de la ligne démarre et le
 temps commence. Voir le [Profil de transfert](250-transfer-profile). L'exemple **Three vessels, one pump** a un Set Skynet pour
-chacune de ses sept lignes.
+chacune de ses sept lignes. Un Schema enregistré avant les Manifold Sets les reçoit une fois, au premier chargement : chaque ligne
+du Transfer Profile qui a des vannes reçoit un Set Skynet de son propre nom.

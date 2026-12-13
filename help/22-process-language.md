@@ -222,7 +222,7 @@ Current Volume (`HLT_Vessel.volume`, in liters) is set from it, and the rate is 
 
 ## Set the manifold: set_manifold
 
-`set_manifold` sets the valves of a [Manifold Set](255-manifold-sets) (☰ Menu > Default settings), in their order:
+`set_manifold` sets the valves of a [Manifold Set](256-manifold-sets) (☰ Menu > Default settings), in their order:
 
 ```
 set_manifold "HLT to Mash tun"

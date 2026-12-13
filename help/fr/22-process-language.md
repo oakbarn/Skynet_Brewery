@@ -225,7 +225,7 @@ remplissage.
 
 ## Régler le collecteur : set_manifold {#set-the-manifold-set-manifold}
 
-`set_manifold` règle les vannes d'un [Manifold Set](255-manifold-sets) (☰ Menu > Default settings), dans leur ordre :
+`set_manifold` règle les vannes d'un [Manifold Set](256-manifold-sets) (☰ Menu > Default settings), dans leur ordre :
 
 ```
 set_manifold "HLT to Mash tun"

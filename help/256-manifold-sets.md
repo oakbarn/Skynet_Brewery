@@ -46,4 +46,5 @@ There is no blue pop-up when every Manual valve already had its own Done, or whe
 ## With the Transfer Profile
 
 A Transfer Profile row can pick a **Manifold Set**: the Set sets the valves, then the row's pump turns on and the time starts. See
-[Transfer Profile](250-transfer-profile). The **Three vessels, one pump** sample comes with a Skynet Set for each of its seven rows.
+[Transfer Profile](250-transfer-profile). The **Three vessels, one pump** sample comes with a Skynet Set for each of its seven rows. A Schema you saved before Manifold Sets
+came gets them once, the first time it loads: each Transfer Profile row with valves gets a Skynet Set of its own name.

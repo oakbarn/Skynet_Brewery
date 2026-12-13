@@ -264,6 +264,6 @@ avec le **Current Volume** (volume actuel) de chaque cuve au-dessus. Chaque Sche
 
 Les réglages de vannes nommés du Schema ouvert : chaque Set liste ses vannes dans l'ordre, chacune Open ou Close. Un Process les règle
 toutes avec `set_manifold "Name"` ; les vannes motorisées bougent toutes seules, les manuelles se règlent à la main. Voir
-[Manifold Sets](255-manifold-sets).
+[Manifold Sets](256-manifold-sets).
 
 Les titres des parties de ce Tab ont un fond bleu, pour trouver chaque partie facilement. Le titre et **Save** restent en haut pendant que le reste défile (Règle Skynet 2.51).

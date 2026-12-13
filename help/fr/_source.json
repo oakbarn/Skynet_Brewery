@@ -21,7 +21,7 @@
  "19-installing": "97df260c86ea7f4a",
  "20-simulation": "e7913e6e4e65d170",
  "21-alarms-and-sound": "7784c4da1b5b9be4",
- "22-process-language": "238024e5cd513885",
+ "22-process-language": "3b547918e14e056f",
  "23-restarting-processes": "e262ca9d0c4edc3e",
  "24-pipes-and-hoses": "a4d5c0b4267b0f65",
  "25-picture-paths": "28941ad7551c6970",
@@ -149,7 +149,7 @@
  "152-skynet-dial-and-timer-digits": "72aac9abbaa83357",
  "153-move-alone-swap-put-back": "6378cf26f6c2964a",
  "154-properties-hotspots": "78e227c0852b7842",
- "155-default-settings": "2144b50193138fd3",
+ "155-default-settings": "82ddf2c6ad37d027",
  "156-precise-heating": "8fd94eeafd51a4bb",
  "157-schema-templates": "a27b78e41cbdbb83",
  "158-digiboil-and-brewzilla": "795d4373881bd748",
@@ -243,9 +243,9 @@
  "247-fix-before-next-brew-day": "339ba9bebba8a2c8",
  "248-setup-interview": "804bbb0a82d93082",
  "249-recipe-interview": "a1587ebdcb315284",
- "250-transfer-profile": "6c81882569f1f141",
+ "250-transfer-profile": "9b41546760c13302",
  "251-reserved-voice-commands": "6c865185ee1fdfb0",
  "252-home-assistant-pi-power-relay": "3e3be7b0158f40ee",
  "253-wiring-table": "acdea1b796229324",
- "255-manifold-sets": "a7ec9113fd074b2f"
+ "256-manifold-sets": "4b618f96d5a04174"
 }
