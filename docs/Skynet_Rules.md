@@ -4518,6 +4518,10 @@ with an **Open wire and a Close wire**, or a motor that turns forward on one rel
   transfers (Rule 16.15) count it: the time starts on the open signal, so the flow lost while opening and gained after the close
   signal even out with no pump; with a pump in the row (the pump stops the flow first) the fill runs the slowest motorized valve's
   Flow Time Factor longer, and the rate is learned from the full-flow time. Help 167, 250, 155.
+- **H-bridge** (OakBarn Brewery, 2026-12-13: "Yes and advice about homemade versus ready made"): a 2-wire reverse polarity valve on an
+  H-bridge board is a Dual Throw valve (IN1 = its own Port, IN2 = the second Port, Invert on). Help and the wiring docs say to buy a
+  **ready-made** H-bridge (it can't short the supply, shoot-through), never a homemade one; to build your own, use a relay with NC and
+  NO contacts. Marked **not yet tested on real hardware**. Help 217, 13; docs/Device_Wiring_Hardware.md 3.3a.
 
 
 6.23 **Predictive Hysteresis: no overshoot, never more starts** (OakBarn Brewery, 2026-11-09: "I think of it as smoothing the
@@ -9940,4 +9944,5 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-13: Added Rule 2.84 Short boxes share a line; no scroll bar (OakBarn Brewery, New Device: RIMS tube markup): Kp Ki Kd and the other short number groups on one line in every dialog; RIMS tube Port beside Interface, 1-Wire Index in place of the probe's Port, Active Low / Enabled at Start / Reversed in More Settings ⬢ (kept). Help 64.
 - 2026-12-13: Rule 2.84: the RIMS tube's Temperature Probe list starts on Choose Probe (Probe Type standard). Added Rule 2.85 Every Choose Port box is the same (Available Ports dropdown everywhere; RIMS tube, Integrated kettle and Vessel Device parts no longer a typed box). Help 46, 64, 65.
 - 2026-12-13: Rule 6.37 changed: 1-Wire soft limit 10 probes on any circuit (was 6 Board 5V / 12 External); Mega 1-Wire pins D40 then D41; a Port picked in the open dialog is never offered. Help 234.
+- 2026-12-13: Rule 6.22 H-bridge note (OakBarn Brewery: "Yes and advice about homemade versus ready made"): a 2-wire reverse polarity valve on a ready-made H-bridge board = Dual Throw (two Ports, Invert on), not yet tested on real hardware; homemade versus ready-made advice in Help 217 and 13 (and French), docs/Device_Wiring_Hardware.md 3.3a and the Shopping List.
 - 2026-12-13: Rule 6.37 changed: the 1-Wire Index box lists circuits, picking one gives its next free Index; ➕ New 1-Wire circuit… waits without the Review pop-up or a focus jump; past 10 the one warning suggests a separate circuit; the Instrument Tee Probe Type list starts on Choose Probe. Help 234.
