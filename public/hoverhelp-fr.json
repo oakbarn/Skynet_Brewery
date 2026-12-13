@@ -2342,5 +2342,7 @@
  "Take this valve out of the chain": "Retirer cette vanne de la chaîne",
  "Take this Manifold Set out": "Retirer ce Manifold Set",
  "Add a new Manifold Set": "Ajouter un nouveau Manifold Set",
- "Kept with this Schema: each Schema has its own valves.": "Gardé avec ce Schema : chaque Schema a ses propres vannes."
+ "Kept with this Schema: each Schema has its own valves.": "Gardé avec ce Schema : chaque Schema a ses propres vannes.",
+ "A shield the board is plugged into. BruControl MEGA UniShield: its D terminals switch their bank's power (5 to 24 V DC) to valves, relays, contactor coils and DC pumps, up to 2.5 A each, Active High only. Skynet warns once when a Device there is set to Invert or draws more than 2.5 A. None = the board alone.": "Un shield sur lequel la carte est branchée. BruControl MEGA UniShield : ses bornes D envoient la tension de leur banque (5 à 24 V DC) aux vannes, relais, bobines de contacteur et pompes DC, jusqu'à 2,5 A chacune, Active High seulement. Skynet avertit une fois quand un Device y est réglé sur Invert ou tire plus de 2,5 A. None = la carte seule.",
+ "The current this Device draws while it is on, in amps (from its label: watts ÷ volts = amps; a 2 W valve on 12 V draws about 0.17 A). On a BruControl MEGA UniShield, Skynet warns once if a driver output could go over its 2.5 A. Empty = not known.": "Le courant que ce Device tire quand il est allumé, en ampères (sur son étiquette : watts ÷ volts = ampères ; une vanne de 2 W en 12 V tire environ 0,17 A). Sur un BruControl MEGA UniShield, Skynet avertit une fois si une sortie de puissance peut dépasser ses 2,5 A. Vide = pas connu."
 }
