@@ -5127,6 +5127,20 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
    proposal (Rule 10.14): every page is still shown and can be changed. On Match each Device to a Port, each vessel Device's Existing Port
    is then picked from the Vessel parts ticks, only where exactly one fits. Pure code: vesselProposal, proposalAnswers in public/importports.js.
 
+6.47 **BruControl MEGA UniShield** (OakBarn Brewery, 2026-12-13: "Brucontrol sold some integrated Interface with Relay boards that had
+some limitations on output from the board to a port"; "People could buy a Unishield and it will work fine with skynet"; he picked "Warn
+when wiring (KISS)"). A Mega format board (Arduino Mega 2560, Arduino Due, Adafruit Grand Central M4) may sit on a BruControl MEGA
+UniShield: the Interface pop-up has a **Shield** box (None / BruControl MEGA UniShield) for those three boards only (`d.shield =
+'unishield'`). The board still runs its own Skynet program. Its 48 driver outputs (D terminals) switch their bank's power (5 to 24 V DC),
+per its Product Note: **2.5 A per output, 5 A per driver (4 outputs), 12 A per bank (VA to VD)**, and **Active High only** on a D pin.
+  1. **Running amps (A)** in Pin attributes (`el.runAmps`), for any Device: what it draws while on. Empty = not known.
+  2. **One warning** (Rule 6.20 style; then the brewer decides) when a switching Device on a UniShield Interface is set to Invert (Active
+     Low), or its Running amps is over 2.5 A: in the Add / Properties pop-up (once, when it changes) and in the Wiring Table. No waves, no
+     power budget at brew time (KISS: 22 valves at 2 W each draw about 3.7 A in all).
+  3. **Not built yet:** the 5 A per driver and 12 A per bank checks wait on the Interface Wiring Map (which Port is on which terminal).
+     The **ESP32 UniShield** waits until Skynet has a program that runs an ESP32's own Ports (Recommendation taken). Pure code:
+     public/unishield.js.
+
 
 ## 7. Pictures
 
@@ -6080,6 +6094,9 @@ Help").
     balloons, messages, pop-ups, Help, Hover Help, the README, Template notes and the sample Processes. It is used **only in the
     Importer** (its own pages, its Build page, its Help). Where the Panel must point to the Importer it says **the Importer**.
     Code comments, these Rules and the docs for builders may still say BruControl (no one sees them in the Panel).
+    *Changed 2026-12-13* (OakBarn Brewery: "You could actually name this as it is a Brand someone could have"; "Hardware is OK"):
+    **BruControl hardware** may be named in the Panel by its brand name (BruControl MEGA UniShield, Rule 6.47), anywhere, Help
+    included. The software's name stays forbidden: no comparisons with the BruControl program.
     *This replaces the 2026-11-10 exception* that let a Panel page name the Import screen or "the BruControl Import program"
     (Help 1, 44 and 67): that exception is gone.
   - **Skynet Panel Help and Hover Help say nothing about BruControl:** no comparisons ("like BruControl's ..."), no "From BruControl"
@@ -6700,6 +6717,7 @@ Alarm comes On with "Answer it in the pop-up." under the words, and the pop-up t
 (tapping the Alarm Off only quiets it, and Done by voice does not answer it). The Transfer Profile's asks (Rule 16.15) have both the
 same way: its volumes, and Save the new rate / Keep the saved rate; its blue "SPG is good" keeps its pop-up too, and tapping the Alarm
 Off is Done for it.
+*One exception* (OakBarn Brewery, 2026-12-13): an empty Skynet Manifold Set shows a red pop-up, then a blue one (Rule 16.17).
 **`ask "text" Name`** (OakBarn Brewery, 2026-11-20, on the Fire Hose Set Time: "a dialog ask for the time a global variable") adds a
 **box for the answer** to the same pop-up, filled with what Name holds now. Name is a gGlobal, a Value Widget, a Time Widget or a DateTime Widget (Time and DateTime added 2026-11-26); ✔ Done puts the answer
 in it (a time as hh:mm:ss, a number, or words, by its kind) and the Process goes on. A blank or wrong answer is not taken: the pop-up
@@ -6882,6 +6900,10 @@ with their SPG Rate (seconds per gallon)").
   down the drain...)"; "Override for manual Pump or manual Tap Water Source. Yes for override"): an Override button set to show while
   water flows (Rule 16.11) also shows while a pump on its Tab is on; pressed when no Process is moving on, it turns off the pumps and
   closes the open Tap Water valves on its Tab.
+- **A row may pick a Manifold Set** (Rule 16.17, OakBarn Brewery, 2026-12-13; recommendation taken: one place for a path's valves): the
+  Set sets the valves (Manual ones on its one blue list), then the row's **Then turn on, in order** list (its pump) goes on and the
+  time starts; Close first is not used. At the end the pump goes off and the motorized valves the Set opened close, as before. The 3
+  Vessel 1 Pump sample and the default Schema: each of the seven rows picks the Skynet Manifold Set of the same name.
 - **Each rate is also a gGlobal** (OakBarn Brewery, 2026-12-04, decision card "Also copy each rate to a gGlobal"; "the name will be
   unique but meaningful. gblV_SPG_FromVessel_to_ToVessel"; "gblV_Mash~Tun_to_Brew~Kettle"): the path's From and To labels, ~ for a
   space, Tap for Tap Water ("gblv_SPG_Tap_Vessel~1", "gblv_SPG_Vessel~1_Vessel~2"), one per path, holding its Regular rate: `gblV_SPG_Mash~tun_Boil~kettle` (a second row with the same From and To adds _2). Value
@@ -6928,6 +6950,42 @@ made from that Schema's own BrewDay_Stop (only its lines that check clean), that
 Widgets cleared (lib/newbrewday.js). The Tab is marked (`newBrewDay`), so a deleted button is not put back. A BrewDay_New the brewer
 wrote is never written over; a Skynet-made one that names what this Schema does not have (Processes are shared) is made again.
 Help 100, 22, 5. **Both programs:** the BruControl Import has no Recipe step and no New Brew Day (only written in Skynet Processes).
+
+16.17 **Manifold Sets: named valve daisy chains, set in order** (OakBarn Brewery, 2026-12-13, typos fixed: "a Backhouse manifold
+process where a user can set the valves in a daisy chain by number of order to open or close with a "name" for the backhouse Process to
+set the manifold. This can also be a manual daisy chain so that the user must set the valves. And a Blue PopUp at the End of a Manual
+daisy chain with all Valves and Positions listed and a single done rather than for each valve"). Back house: the Brain runs it.
+- **Where:** ☰ Menu > Default settings > **Manifold Sets**, under the Transfer Profile, **kept with the open Schema** (each Schema has its
+  own valves). Each Set has a **Name** and its valves in order. Layout (his words: "a sequence of DDLBs that could be populated with a
+  valve with add Valve Button at the Top to add another valve to the chain. And have the order number user accessible (no Focus except
+  when clicked) so it could be changed and act like a layer in that it renumber the order of all other valves"): **➕ Add Valve** at
+  the top; each row is its **number** (no focus until clicked; a new number moves the row there and the others close up, like Layer
+  Order, Rule 1.29), the **valve** dropdown, an **Open / Close** switch and, for a Manual valve only, **Wait for Done**.
+- **`set_manifold "Name"`** in a Process runs the Set in order. **Each valve's own type says who turns it** ("The manual or auto is set
+  by the valve type itself. There could be a manual and auto valve mix"): a motorized valve opens or closes by itself at its turn; a
+  Manual valve with **Wait for Done** stops the chain with its own pop-up until Done ("a Done for each manual valve if it needs an
+  individual Acknowledgement before the rest of the daisy chain valves operate"); every other Manual valve goes on **one blue pop-up at
+  the end** ("If there is no done Acknowledgement, it goes on the big Blue List at the end with the one acknowledgement"), which lists
+  the Set's valves and positions in order, the Manual ones marked by hand, **every Manual valve included**, also those already Done
+  ("if there are 3 manual valves and two of them stop the process before proceeding, all three would show"), with **one Done**; Done
+  shows them set. **No blue pop-up** when every Manual valve already had its own Done ("if all manual valves are already acknowledged no
+  blue pop up at the end"), when the Set has only motorized valves, or when every listed Manual valve is already where the Set wants it.
+- **Two branches** ("One Skynet for it canned processes and a User One where he could create his own and call it from a User Process
+  (or a modified canned one)"): **Skynet Manifold Sets** are canned: a Skynet Process calls one by its name, so its name can't be
+  changed and it has no Delete; the user fills in its valves, or not. **User Manifold Sets** are the user's own; **Copy to a User Set**
+  makes one from any Set.
+- **An empty Skynet Set** ("If none has been created for that sequence, then a Red Pop Up that the Manifold needs to be set an
+  acknowledgement then a Blue PopUp that the Manifold is Set with Acknowledgement"): a **red pop-up** says the manifold needs to be set,
+  with Done, then a **blue pop-up** says it is set, with Done. This red pop-up is **one exception to Rule 16.5** (OakBarn Brewery,
+  2026-12-13, picked "One exception"): every other Process alert stays an Alarm Widget. An empty User Set does nothing (the log says so).
+- **The Transfer Profile uses them** (Rule 16.15): a row may pick a Manifold Set.
+- **An update brings them** (the lesson of Rule 16.16: a sample change never reaches a Schema already saved): when the Brain starts and
+  when a Schema or a sample is loaded, once per Schema, each Transfer Profile row with valves and no Manifold Set gets a Skynet Set of
+  its own name (Close first as Close, then its valves as Open, in that order) and picks it; the row keeps its pump (lib/manifoldcatchup.js).
+  The Schema is marked (`manifoldSetsMade`), so what the brewer changes after that is left as he made it.
+- A Manifold Set can't name a pump (a pump is turned on by a Transfer Profile row, last). A name that is not on the Schema stops the
+  Process with the reason.
+Help 256, 250 and 155. **Both programs:** the BruControl Import has no Manifold Sets (only written in Skynet Processes).
 
 ## 17. Recipes
 
@@ -8753,6 +8811,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-13: Rule 16.17 added (OakBarn Brewery: named "back house" manifold daisy chains): Manifold Sets on Default settings, kept with the Schema; `set_manifold "Name"`; motorized valves by themselves, Manual ones Wait for Done or one blue list at the end with one Done; Skynet (canned) and User Sets; an empty Skynet Set = red pop-up then blue (one exception to Rule 16.5, his pick). Rule 16.15 amended: a Transfer Profile row may pick a Manifold Set (recommendation taken); the sample's seven rows do; a Schema saved before them gets its Sets once when it loads. Help 256, 250, 155 (and French). Checked against both programs: the BruControl Import has no Manifold Sets.
 - 2026-12-12: Rules 2.79 and 2.81 (OakBarn Brewery, his Vessel # 1 picture, typos fixed: "add 10A to the focus above the Steam Slayer in the initial focus chain"): the vessel box focus order has 10A. Gas after 5A. Tangential Valve and before 11A, 11B and 12A. Steam Slayer IP, on a vessel heated by a Gas Burner. Checked against both programs: Panel only.
 - 2026-12-12: Rule 16.16 extended (OakBarn Brewery: the update did not show New Brew Day on the Three Vessel Brewery he had loaded): a Schema with a Start Brew Day button gets the New Brew Day button and BrewDay_New (from its own BrewDay_Stop) once, when the Brain starts or a Schema or sample loads. Help 100 (and French).
 - 2026-12-12: Rule 2.75 (OakBarn Brewery, his BrewZilla Gen 3 vessel box picture, typos fixed: "BrewZilla has known dimensions, just need size"; "if you choose size it is correct so focus there"; "So focus Graphic, Volume, Next"): an All in One's vessel box focus order is Graphic (🖼 Choose), Volume, Next ▶ (a blank Label still comes first). While the Volume is on (choose) it opens on 🖼 Choose; a Graphic picked opens it on Volume; a size picked fills in its Height and Diameter as before and goes on to Next ▶; a Volume already picked opens on Next ▶. Help 248 (and French). Checked against both programs: Panel only.
@@ -9819,6 +9878,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-12: Rule 6.46 point 6 changed (OakBarn Brewery, his Vessel parts markup): columns Element = Device, Type, Interface, Pin/Port; every row starts on None; only heaters are guessed (their name or their probe's, else a boil Target) and their Input probe follows; rows in vessel order (BK, HLT, BK&HLT, Mash Tun), each heater with its probe under it; rows the same height. Help 248 (and French).
 - 2026-12-12: Rule 6.46 point 6: a Contactor follows the Heating Element it powers on Vessel parts (OakBarn Brewery: "What about contactors associated with a Heating Element?"). Help 248 (and French).
 - 2026-12-13: Rule 6.46 point 3: Match each Device to a Port starts each row on Choose from N available ..., groups Available / Other free Ports that fit / Taken / Other items (none for a probe), ➕ Add a new ...; empty rows filled from the names (namePicks), importPorts.none keeps a brewer's none. An All in One starts with Skynet Control? unticked (HEAT_SKY_START aio false). Help 248 (and French).
+- 2026-12-13: Rule 6.47 (new): BruControl MEGA UniShield: Shield box on Mega/Due/Grand Central Interfaces, Running amps (Pin attributes), one warning for Invert or more than 2.5 A on a driver output. Rule 11.3 changed: BruControl hardware brand names are allowed in the Panel. Help 255 (and French).
 - 2026-12-12: Rule 6.46 point 6: only Probes, heaters, gas valves and igniters take a vessel tick on Vessel parts (his pick); an Igniter follows its Gas Valve. Rule 18.35: an imported probe skips the Type of Temperature Probe pop-up (Recommendation taken); 🗑 Clear the import… on Match each Device to a Port. Duplicate Voice Command: one red pop-up, box cleared. Help 248 (and French).
 - 2026-12-12: Rule 6.46 point 6: Voice Command column on the Names pop-up (°F said as Temperature, Unique, reserved refused; importPorts.voices). Rule 18.35: no Review for an Interface and Port from the Importer's file (his markup). Match each Device to a Port uses the screen's width, one line per row (his markup: "We have the room on the screen so do not cramp it"). Help 248 (and French).
 - 2026-12-12: Rule 6.46 point 6: two vessels of one use (OakBarn Brewery: "Maybe if More than one BK, Pop up BK1 (with Vessel Name) and BK2 (with Vessel Name)"): on Vessel parts a Tick on a use two or more Interview vessels share asks which one (BK 1 (Label) / BK 2 (Label)); Which vessel column shows it, the heater's probe follows; kept as importPorts.vessels; Match each Device to a Port picks only rows picked for that vessel (none picked: the brewer picks). Help 248 (and French).

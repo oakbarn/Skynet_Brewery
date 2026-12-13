@@ -43,9 +43,11 @@ import { parseWifiReport, hydroFor, decodeBle, hydroForBle } from './public/hydr
 import { importBeerXml } from './lib/beerxml.js';
 import { Control } from './lib/control.js';
 import { addNewBrewDay } from './lib/newbrewday.js';
+import { addManifoldSets } from './lib/manifoldcatchup.js';      // Manifold Sets for a Schema saved before them (Rule 16.17)
 import { listSamples, loadSample } from './lib/samples.js';
 import { Schemas, tabLockedMsg } from './lib/schemas.js';
 import { cleanTransfers, cleanFirst, cleanLowFactor, isTank } from './public/transfers.js';
+import { cleanSets, twiceNamed } from './public/manifoldsets.js';      // Manifold Sets (Rule 16.17)
 import { pushRateGlobals } from './lib/xferglobals.js';
 import { importFolder, listSchemaFiles, listJsonFiles, IMPORT_LATEST, readSchemaFile } from './lib/importer.js';
 import { portsFromFile } from './public/importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
@@ -232,6 +234,9 @@ const catchUpNewBrewDay = () => {
   if (IMPORT_BUILD) return;
   try { const r = addNewBrewDay(store, engine); if (r.widgets.length || r.process) console.log(`New Brew Day added: ${[...r.widgets, ...(r.process ? ['Process BrewDay_New'] : [])].join(', ')}`); }
   catch (e) { console.error(`New Brew Day not added: ${e.message}`); }
+  // Manifold Sets (Rule 16.17, lib/manifoldcatchup.js): the Transfer Profile rows of a Schema saved before them get their Skynet Sets, once
+  try { const m = addManifoldSets(store); if (m.rows.length) { console.log(`Manifold Sets added: ${m.sets.join(', ') || 'none new'} (Transfer Profile rows: ${m.rows.length})`); try { broadcast('config', {}); } catch { } } }
+  catch (e) { console.error(`Manifold Sets not added: ${e.message}`); }
 };
 schemas.onLoaded = catchUpNewBrewDay;
 // Mash and Boil Profiles (Menu > Mash Profile / Boil Profile), shared by every Schema
@@ -1050,6 +1055,15 @@ async function route(req, res) {
     if (b.lowFactor !== undefined) store.config.transferLowFactor = cleanLowFactor(b.lowFactor);      // Low = Regular / this (OakBarn Brewery, 2026-12-04)      // the First fill seconds (OakBarn Brewery, 2026-12-04)
     store.config.transfers = rows; store.writeConfig(); pushRateGlobals(store); broadcast('config', {});
     return ok(res, { transfers: rows, first: cleanFirst(store.config.transferFirst), lowFactor: cleanLowFactor(store.config.transferLowFactor) });
+  }
+  // the Manifold Sets (Rule 16.17), kept with the open Schema: Name + valves in order, each Open or Close
+  if (p === '/ui/manifoldsets' && m === 'PUT') {
+    const b = await jsonBody(req);
+    if (!Array.isArray(b.sets)) return fail(res, 400, 'sets must be a list of Manifold Sets');
+    const sets = cleanSets(b.sets), two = twiceNamed(sets);
+    if (two) return fail(res, 400, `Two Manifold Sets are named "${two}": each name must be different`);
+    store.config.manifoldSets = sets; store.writeConfig(); broadcast('config', {});
+    return ok(res, { sets });
   }
   // the Look on every Tab (Rule 2.39): apply keeps the Tabs' colors first (lookUndo), restore puts them back
   if (p === '/ui/look/tabs' && m === 'POST') {

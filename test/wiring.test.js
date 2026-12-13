@@ -103,3 +103,16 @@ console.log('wiring tests passed');
   assert.ok(app.includes("api('POST', '/ui/schemas', { name: to.name, own: true })"), 'a new name makes a new Schema first');
   assert.ok(/b\.own && store\.config\.sample\) \{ delete store\.config\.sample/.test(srv), 'the new Schema is your own, not the sample');
 }
+// the BruControl MEGA UniShield (Rule 6.47): one warning for Invert or more than 2.5 A on a driver output; only on Mega format boards
+{ const { shieldWarning, shieldOf, shieldSave, runAmpsOf } = await import('../public/unishield.js');
+  const devs = [{ name: 'VGC', board: 'grandCentral', shield: 'unishield' }, { name: 'ESP', board: 'esp32', shield: 'unishield' }, { name: 'MB', board: 'mega' }];
+  assert.equal(shieldOf(devs[0]), 'unishield'); assert.equal(shieldOf(devs[1]), '', 'an ESP32 never has the MEGA UniShield'); assert.equal(shieldOf(devs[2]), '');
+  assert.equal(shieldWarning({ device: 'VGC', type: 'digitalOut', runAmps: '0.17' }, devs), '', 'a valve at 0.17 A: nothing to say');
+  assert.match(shieldWarning({ device: 'VGC', type: 'digitalOut', activeLow: true }, devs), /Active High only/);
+  assert.match(shieldWarning({ device: 'VGC', type: 'pwmOut', runAmps: 3 }, devs), /more than a driver output's 2.5 A/);
+  assert.equal(shieldWarning({ device: 'MB', type: 'digitalOut', activeLow: true, runAmps: 9 }, devs), '', 'no shield: no warning');
+  assert.equal(shieldWarning({ device: 'VGC', type: 'digitalIn', activeLow: true }, devs), '', 'an input is on a P pin');
+  assert.equal(runAmpsOf({ runAmps: '' }), null); assert.equal(runAmpsOf({ runAmps: '1.5' }), 1.5);
+  const d = { board: 'due' }; shieldSave(d, { shield: 'unishield' }); assert.equal(d.shield, 'unishield');
+  const e = { board: 'pi', shield: 'unishield' }; shieldSave(e, { shield: 'unishield' }); assert.equal(e.shield, undefined, 'a Pi keeps no shield'); }
+console.log('UniShield tests passed');

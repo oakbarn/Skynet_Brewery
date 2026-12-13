@@ -63,7 +63,7 @@ Device, par exemple 22, ou A5 = 59. Les Digital Outputs ont le plus de ports, le
 [Les noms des Interfaces, des Tabs et des Devices](46-interface-tab-device-names)). Une fois un Port confirmé et le Device enregistré, il est grisé
 et ne peut plus être changé là : c'est le câblage (aide [Properties du Device Pump (le détail)](115-pump-device-properties)). Quand le
 câblage change vraiment, ou pour qu'un exemple corresponde à votre brasserie, le [Wiring Table](253-wiring-table) règle l'interface et
-le port de chaque Device en un seul endroit.
+le port de chaque Device en un seul endroit. Une carte au format Mega sur un **BruControl MEGA UniShield** le choisit dans **Shield** (aide [BruControl MEGA UniShield](255-mega-unishield)).
 
 ## Le signal de commande {#the-trigger-signal}
 

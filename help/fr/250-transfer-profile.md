@@ -16,6 +16,8 @@ Une ligne pour chaque chemin :
 - **To** : la cuve où il va.
 - **Turn on, in order** : les vannes, puis la pompe en dernier. **➕ Add…** en ajoute une, ✕ en retire une.
 - **Close first** : les vannes qui doivent être fermées pour que le liquide n'aille que là où il doit aller.
+- **Manifold Set** : choisissez-en un et le Set règle les vannes (voir [Manifold Sets](256-manifold-sets)) ; ensuite **Then turn on,
+  in order** démarre la pompe, en dernier. Close first n'est alors pas utilisé. **None** : les listes propres à la ligne.
 - **Low** : quand moins de 12 litres (environ 3,2 gallons) sont déplacés, le débit Regular fois le **Low factor** (0,85 pour
   commencer, un pour le Schema, réglé avec First fill). Il est affiché, pas tapé. Chaque remplissage Low mesuré est compté, pour tester
   le facteur.

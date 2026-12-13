@@ -10,6 +10,7 @@ import { elementTopic, graphicTopic, barTopic, menuTopic, viewTopic, TAB_SPOT, H
 import { attachAutofill } from './autofill.js';
 import { WATER_PICKS, waterPick, wantsWater, waterVessels, fillProcName, fillProcText, SPG_CAL, spgCalText, freeProcName, waterPlan } from './watertabs.js';      // the Water Tab and the SPG Tab (Rule 16.15)
 import { TAP as XFER_TAP, cleanTransfers, suggestRows as suggestTransfers, rateShown as xferRateShown, rateStored as xferRateStored, rateUnit as xferRateUnit, volShown as xferVolShown, volStored as xferVolStored, volUnit as xferVolUnit, isTank as isXferTank, cleanFirst as xferFirst, cleanLowFactor as xferLowF } from './transfers.js';      // the Transfer Profile (Rule 16.15)
+import { cleanSets as cleanManiSets, moveStep as moveManiStep, copySet as copyManiSet } from './manifoldsets.js';      // Manifold Sets (Rule 16.17)
 import { CATEGORY_LISTS, SKN_NAMES, commandText, commandNote, lineAfter, lineOf } from './procinsert.js';      // Insert Line After and the five command buttons (Panel Update 11)
 import { classify, toHtml, processXml, notepadPlusPlus, LEGEND } from './colorize.js';
 import { SKYNET_CONSTANT_GROUPS, SKYNET_CONSTANTS, SKYNET_FUNCTIONS, showConstant } from './skconst.js';
@@ -35,6 +36,7 @@ import { GAS_WARNING, NOT_UL, HELPER_NOTE, BACKUP_NOTE, CUTOFF_NOTE, FLAME_SAFET
 import { HEAT_METHODS, heatSendsPwm, switchedBy, HEAT_SETTINGS, HEAT_MAIN, NEEDS_PROBE, PERCENT_METHODS, AUTO_PERCENT_METHODS, probeStep, isHeatElem, noNoneTap, methodButtonWord, isCoolPump, PUMP_METHOD_KEYS, heatMethodKey, heatMethodWord, heatMethodCode, startMethod, methodChoices, controlMethods, allowedMethods, TYPE_METHOD, switchedByChoices, heatHysRange, heatHysProblem, heatDefault } from './heatmethod.js';
 import { CAL_KINDS, CAL_TYPES, calSummary, pairsFrom, pairsText, pwmVolts } from './calibrations.js';
 import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
+import { SHIELDS, shieldFits, shieldSave, shieldWarning, RUN_AMPS_TIP } from './unishield.js';      // the BruControl MEGA UniShield (Rule 6.47)
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, startTabFor, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, cloneName, cloneNumber, widgetTypeId, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe } from './recipeinterview.js';
 import { useDefaultOf, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, buildNameStart, buildNameCheck, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, GAS_BURNER_PICS, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, nextExtraProbe, mfPlanOf, onePotFill, onePotStart, PLAN_FIXED, PLAN_FIXED_TIP, vesselBoxClean } from './setupinterview.js';
@@ -283,7 +285,7 @@ function renderValves(all = []) {
     h('div', { class: 'bar' }, a.tab && a.tab !== curWs()?.name ? h('button', { onclick: () => { d.close(); wsName = a.tab; setView('workspace'); renderTabs(); renderWs(); renderValves(S.valves); } }, `Go to ${a.tab}`) : '',
       h('span', { class: 'spacer' }), can('operator')
       ? h('button', { class: 'primary', onclick: guard(() => api('POST', '/ui/valve/confirm', { name: a.name })) }, '✔ Done: the hose is on')
-      : h('span', { class: 'muted' }, 'An operator or admin must press Done.'))) : a.ask ? h('div', { class: a.good ? 'valveAsk askGood' : 'valveAsk' },
+      : h('span', { class: 'muted' }, 'An operator or admin must press Done.'))) : a.ask ? h('div', { class: a.good ? 'valveAsk askGood' : a.bad ? 'valveAsk askBad' : 'valveAsk' },
     // ask "..." in a Process (the Brew Process): what to do, and Done when it is done; a.good: the blue "SPG is good" pop-up (Rule 16.15)
     (n => (setRich(n, a.label), n))(h('div', { class: 'valveDo', style: 'white-space: pre-line' })),
     // ask "text" Name (Rule 16.5): a box for the answer, filled with what Name holds now; Done puts it in Name
@@ -8217,7 +8219,7 @@ function liveNames(body, obj) {
   for (const l of body.querySelectorAll('[data-label-tip]')) { const f = l.dataset.labelTip; l.dataset.help = labelTip(w, { attr: f.startsWith('a'), up: +f.replace('a', '') || 0 }); }
 }
 // the Pin attributes pop-up's settings (DEV_PORT_POP), kept when a Device is added
-const PORT_POP_KEYS = ['activeLow', 'oneShot', 'oneShotDirection', 'dualThrowChannel', 'dualThrowDelay', 'runTime', 'flowFactor'];
+const PORT_POP_KEYS = ['activeLow', 'oneShot', 'oneShotDirection', 'dualThrowChannel', 'dualThrowDelay', 'runTime', 'flowFactor', 'runAmps'];
 const autoNamed = new WeakSet();      // new Devices whose name still follows the suggestion (until the layout is saved)
 const PIN_LIST = { pwmOut: 'pwm', analogOut: 'pwm', analogIn: 'analog', flowMeter: 'interrupt' };
 // a name used by another Device or Widget (any capitals)
@@ -8241,6 +8243,9 @@ function portError(e, self) {
   // the 3.3 V warnings (Rule 6.35): once, when the Device is put on a Port of a 3.3 V board (not again for a Device already saved there)
   const lv = lowVoltWarning(e, S.config.devices), saved = S.config.elements.some(x => x.name === e.name && x.device === e.device && samePin(x.channel, e.channel));
   if (lv && !saved && !confirm(lv + '\n\nOK = go on.  Cancel = go back.')) return 'Pick another Port or Interface, or change the wiring first.';
+  // a BruControl MEGA UniShield driver output (Rule 6.47): once, when the Device is put there or its Invert or Running amps change
+  const sw = shieldWarning(e, S.config.devices), was2 = S.config.elements.find(x => x.name === e.name);
+  if (sw && !(saved && was2 && shieldWarning(was2, S.config.devices) === sw) && !confirm(sw + '\n\nOK = go on.  Cancel = go back.')) return 'Untick Invert, or put it on a relay, first.';
   return null;
 }
 // Fritz, 2026-10-27: a name typed instead of the Suggested Name gets this warning first
@@ -13129,7 +13134,8 @@ const FLOW_FACTOR_TIP = 'Motorized valves: while it moves, the valve lets part o
 const DUAL_DELAY_TIP = 'How long both Ports stay off before the other one turns on, in milliseconds (1000 = 1 second), so the two are never on together.';
 const DEV_PORT_POP = { title: 'Pin attributes', fields: [['activeLow', 'Invert (swaps On and Off)', 'bool'], ['oneShot', 'One-shot time in ms (0 = off)', 'num'], ['oneShotDirection', 'One-shot pulses OFF (off = pulses ON)', 'bool'],
   ['dualThrowChannel', 'Dual Throw: second Port (optional)', 'pinsel', 'digital', false, false, { tip: DUAL_THROW_TIP }], ['dualThrowDelay', 'Dual Throw delay (ms)', 'num', null, false, false, { tip: DUAL_DELAY_TIP, def: 0 }],
-  ['runTime', 'Run time (seconds)', 'num', null, false, false, { tip: RUN_TIME_TIP }], ['flowFactor', 'Flow Time Factor (seconds)', 'num', null, false, false, { tip: FLOW_FACTOR_TIP }]] };
+  ['runTime', 'Run time (seconds)', 'num', null, false, false, { tip: RUN_TIME_TIP }], ['flowFactor', 'Flow Time Factor (seconds)', 'num', null, false, false, { tip: FLOW_FACTOR_TIP }],
+  ['runAmps', 'Running amps (A)', 'num', null, false, false, { tip: RUN_AMPS_TIP }]] };
 // the Skynet Dial's settings (Fritz, 2026-11-07, Rule 2.40), in the ⬢ pop-up beside Display (or Look)
 const DIAL_TIP = {
   look: 'How the reading shows on the Tab: a Number, LCD or LED digits, or the Skynet Dial (an arc with a needle and the reading in digits under it). The ⬢ beside it holds the Dial settings.',
@@ -18798,6 +18804,8 @@ const NET_HELP_BEFORE = '⟪b:Before you add it⟫Plug the board in, or power it
 const NET_HELP_FIND = '\n⟪b:How to find it⟫Open your router\'s app or its web page and look at its list of connected devices: the board is there with its address. Then, in the router, reserve that address for the board (it may be called a DHCP reservation, a fixed or a static address), so it never changes. Without that, the board can get a new address after a power cut and the Brain can no longer find it.\n';
 const NET_HELP_SAME = '\n⟪b:Windows, Mac, Linux or a Raspberry Pi⟫It is the same on all of them: the address belongs to the board and your router, not to the Brain\'s computer, and nothing more is installed. The Brain only has to be on the same network (the same router) as the board. The Network port below must be the same as the program on the board (Skynet\'s own programs use 4100).';
 const IFACE_OFF_POP = { title: '⚠ This Interface is Off', lines: ['No Devices on this Interface will work while it is Off.', 'Turn On back on to use them.'] };
+// the Shield box of a Mega format board (Rule 6.47)
+const SHIELD_TIP = 'A shield the board is plugged into. BruControl MEGA UniShield: its D terminals switch their bank\'s power (5 to 24 V DC) to valves, relays, contactor coils and DC pumps, up to 2.5 A each, Active High only. Skynet warns once when a Device there is set to Invert or draws more than 2.5 A. None = the board alone.';
 const IFACE_TIP = {
   name: 'An Interface is the board (PLC) your Devices are wired to: an Arduino Mega, another Arduino board, an ESP32 or a Raspberry Pi. Give it a Name that means something to you: Hot Side, Fermentation, your brewery name. Skynet suggests its Interface ID from the Name.',
   // OakBarn Brewery, 2026-11-19: "I want all standard Arduino Boards added"; "Plan Skynet for a Mega and the warnings if you use a 3.3v
@@ -19038,6 +19046,8 @@ async function addInterfaceDialog(start = {}, { title, edit = false, keep = fals
       ...(old?.id ? [['id', 'Interface ID', 'ro', null, false, false, { tip: ifaceIdTip(o.name, old.id, o.board) }]]
         : [['id', 'Interface ID', 'text', null, false, false, { tip: ifaceIdTip(o.name, idNow(o), o.board) }]]),
       ['board', 'Board', 'sel', [...(o.board ? [] : [['', '(pick the board)']]), ...BOARDS], true, false, { tip: IFACE_TIP.board }],
+      // a Mega format board may sit on a BruControl MEGA UniShield (Rule 6.47)
+      ...(shieldFits(o.board) ? [['shield', 'Shield', 'sel', SHIELDS, true, false, { tip: SHIELD_TIP }]] : []),
       ['connection', 'Connection', 'sel', conns, true, false, { tip: IFACE_TIP.connection + (rt.text ? '\nThis connection: ' + rt.text : '') }],
       // while the Simulator runs nothing goes to the board: the real USB Port (or address) is kept for Real boards and may be changed (entry 29 Part 2)
       ...(S.sim?.on && (o.connection === 'serial' ? o.port : o.host) ? [['_simPort', `🧪 Simulator: nothing goes to this board now. Real ${o.connection === 'serial' ? 'USB Port' : 'Network address'}: ${o.connection === 'serial' ? comPath(o.port, win) : o.host}, used when you switch back to Real boards.`, 'note']] : []),
@@ -19118,7 +19128,7 @@ async function addInterfaceDialog(start = {}, { title, edit = false, keep = fals
         // no USB Port (or Network address) yet is fine: the board is added and shows as not connected until it is filled in
         // (OakBarn Brewery, 2026-11-24: "be able to skip the USB Port and allow the Build to continue and add the Board"); one warning
         const later = d.connection !== 'simulator' && (w.connection === 'serial' ? !d.port : !d.host);
-        boardSave(d, w);
+        boardSave(d, w); shieldSave(d, w);
         if (d.connection === 'simulator') delete d.port;
         if (keep) return d;      // the Setup Interview keeps it (made when the brewery is built)
         const devices = old ? S.config.devices.map(x => x === old ? d : x) : [...S.config.devices, d];
@@ -22973,7 +22983,7 @@ function renderDefaultTab(box) {
     btRes.textContent = btLine(S.boil); btRes.className = S.boil.note ? 'btWarn' : 'muted'; }) }, 'Test');
   const apIn = f.box.querySelector('[data-k="_btAirport"]');
   if (apIn) { const wrap = h('span', { style: 'display:flex;gap:8px;align-items:center' }); apIn.replaceWith(wrap); wrap.append(apIn, btTest); f.box.querySelector('[data-k="_btElev"]')?.closest('.menuForm > *')?.after?.(btRes); }
-  const tap = tapWaterSection(admin), xfer = transferSection(admin);
+  const tap = tapWaterSection(admin), xfer = transferSection(admin), mani = manifoldSetSection(admin);
   const save = guard(async () => {
     f.read();
     { const lv = brewerLevelOf(d); if (lv) d.brewerLevel = lv; }      // the Brewer Level from the Brewery Vessels questions
@@ -23032,6 +23042,7 @@ function renderDefaultTab(box) {
     await api('PUT', '/ui/settings', { brewDefaults: d, ...(mdChanged ? { mediaDefaults: mdNow } : {}) }); S.config.brewDefaults = d; showBreweryName(); showMenuBar(document.body.classList.contains('menuBarOn')); setTextLarge(); setHoverDelay(d.hoverDelay);
     await tap.save();      // Tap Water is saved with the rest (one Save for the whole tab)
     await xfer.save();      // the Transfer Profile too (Rule 16.15), kept with the open Schema
+    await mani.save();      // the Manifold Sets (Rule 16.17), kept with the open Schema
     if (mdChanged) S.config.mediaDefaults = Object.fromEntries(Object.entries(mdNow).filter(([, v]) => v));
     profDirty.default = false; renderWs(); renderMenuPane(); renderPanelSettings(); savedPop('Defaults saved'); });
   const state = h('span', { class: 'muted' }, profDirty.default ? 'Not saved yet' : 'Saved');
@@ -23043,7 +23054,7 @@ function renderDefaultTab(box) {
   const pfm = $('#panelForm'), moved = pfm && admin ? [h('h3', { id: 'sec-panel' }, 'Panel settings'), pfm] : [];
   box.append(h('div', { class: 'defTab' }, h('div', { class: 'defFreeze' }, saveBtn(), h('h3', {}, 'Default settings'), admin ? state : '', adminBtn), h('div', { class: 'menuNarrow' }, f.box),
     ...moved, h('h3', { id: 'sec-menuOrder' }, 'Order of the Menu'), h('p', { class: 'muted' }, 'Type a new number to move a Menu tab there. The others are numbered again to make room, and the Menu sorts itself.'), menuOrderTable(admin),
-    ...tap.nodes, ...xfer.nodes));      // .defTab: section titles highlighted (OakBarn Brewery, 2026-11-14)
+    ...tap.nodes, ...xfer.nodes, ...mani.nodes));      // .defTab: section titles highlighted (OakBarn Brewery, 2026-11-14)
   // any change below the frozen top is 'Not saved yet' until Save (so Close asks first, and Undo has something to go back from)
   if (admin) { const tab = box.lastChild, mark = e => { if (e.target.closest('.defFreeze')) return; profDirty.default = true; state.textContent = 'Not saved yet'; }; tab.addEventListener('input', mark); tab.addEventListener('change', mark); }
 }
@@ -23297,6 +23308,7 @@ const XFER_TIPS = {
   first: 'With no rate yet, the first fill runs this many seconds, then asks the Measured Volume and saves the rate.',
   firstSmall: 'The first fill into a vessel of 5 gallons (about 19 liters) or less, so a small vessel is not overfilled.',
   cur: 'What is in this Vessel now. Each fill\'s Measured Volume sets it; a Process reads it as Name.volume (in liters). It starts at 0.',
+  set: 'A Manifold Set sets the valves (Manifold Sets, below). Then Turn on, in order runs: the pump last. Close first is not used. None: the row\'s own lists.',
   fill: 'Adds a row for Tap Water to each Vessel and for each Vessel to each other Vessel. Rows already there are kept. Then pick the valves and pumps of each one.',
 };
 function transferSection(admin) {
@@ -23341,8 +23353,11 @@ function transferSection(admin) {
           h('label', { title: XFER_TIPS.name }, 'Name'), h('input', { value: r.name, title: XFER_TIPS.name, ...(admin ? {} : { disabled: true }), onchange: e => { r.name = e.target.value.trim() || r.name; mark(); } }),
           h('label', { title: XFER_TIPS.from }, 'From'), sel(r, 'from', fromPick),
           h('label', { title: XFER_TIPS.to }, 'To'), sel(r, 'to', toPick.length ? toPick : [[r.to, r.to]]),
-          h('label', { title: XFER_TIPS.open }, 'Turn on, in order'), chain(r, 'open'),
-          h('label', { title: XFER_TIPS.close }, 'Close first'), chain(r, 'close'),
+          // a Manifold Set sets the valves (Rule 16.17, 2026-12-13); then the row's own Turn on list (its pump)
+          h('label', { title: XFER_TIPS.set }, 'Manifold Set'), (x => (x.value = r.set ?? '', x))(h('select', { title: XFER_TIPS.set, ...(admin ? {} : { disabled: true }), onchange: e => { if (e.target.value) r.set = e.target.value; else delete r.set; mark(); draw(); } },
+            h('option', { value: '' }, 'None'), ...[...new Set([...(S.config.manifoldSets ?? []).map(m => m.name), ...(r.set ? [r.set] : [])])].map(n => h('option', { value: n }, n)))),
+          h('label', { title: XFER_TIPS.open }, r.set ? 'Then turn on, in order' : 'Turn on, in order'), chain(r, 'open'),
+          ...(r.set ? [] : [h('label', { title: XFER_TIPS.close }, 'Close first'), chain(r, 'close')]),
           // Low = Regular x the Low factor (OakBarn Brewery, 2026-12-04): shown, not typed
           h('label', { title: XFER_TIPS.low }, `Low (${ru})`), h('span', { class: 'xferRate muted', title: XFER_TIPS.low }, r.regular.rate ? `${xferRateShown(r.regular.rate * lowF, units)} (Regular x ${lowF})` : 'Regular x Low factor', ` · ${r.low.hist.length} measured`),
           h('label', { title: XFER_TIPS.regular }, `Regular (${ru})`), rateBox(r, 'regular')),
@@ -23358,6 +23373,67 @@ function transferSection(admin) {
     if (firstDirty && !(first.sec >= 1 && first.smallSec >= 1)) throw new Error('First fill: the seconds must be 1 or more');
     const r = await api('PUT', '/ui/transfers', { transfers: rows, ...(volumes ? { volumes } : {}), ...(firstDirty ? { first, lowFactor: lowF } : {}) }); curDirty = false; firstDirty = false; S.config.transferFirst = r.first; S.config.transferLowFactor = r.lowFactor; S.config.transfers = r.transfers; rows = cleanTransfers(clone(r.transfers)); dirty = false; };
   return { nodes: [h('h3', { id: 'sec-transfer', title: 'Kept with this Schema: each Schema has its own vessels, valves and pumps.' }, `Transfer Profile (this Schema: ${S.config.title || ''})`), wrap], save };
+}
+
+// ---- Manifold Sets (OakBarn Brewery, 2026-12-13, Rule 16.17; public/manifoldsets.js) ----
+// A named daisy chain of valves, each Open or Close, in order; a Process runs it with set_manifold "Name". The layout is his: "a
+// sequence of DDLBs that could be populated with a valve with add Valve Button at the Top to add another valve to the chain. And have
+// the order number user accessible (no Focus except when clicked) so it could be changed and act like a layer in that it renumber the
+// order of all other valves". Kept with the open Schema (each Schema has its own valves).
+const MANI_TIPS = {
+  name: 'The name a Process uses: set_manifold "HLT to Mash tun". Each name must be different.',
+  add: 'Add another valve to the end of the chain.',
+  num: 'Its place in the chain. Type another number to move it there; the other valves move up or down one.',
+  valve: 'The valve. A motorized valve moves by itself; a Manual valve is set by hand.',
+  open: 'On = Open, off = Close.',
+  sky: 'Sets a Skynet Process uses. Fill in the valves, or leave one empty and set the manifold by hand when asked.',
+  user: 'Your own Sets, for your own Processes.',
+  skyName: 'A Skynet Process calls it by this name, so it can\'t be changed. Copy it to a User Set to make your own.',
+  copy: 'Make a User Set with the same valves, to change and use in your own Processes.',
+  wait: 'Manual valves: on = the chain stops here until Done is pressed for this valve. Off = it is on the one list at the end, with one Done.',
+};
+function manifoldSetSection(admin) {
+  let sets = cleanManiSets(clone(S.config.manifoldSets ?? [])), dirty = false;
+  // the valves of this Schema: motorized and Manual valves and Manual Valve Widgets
+  const valves = () => [...(S.config.elements ?? []).filter(e => e.type === 'digitalOut' && e.subtype === 'valve').map(e => [e.name, `${e.valveType === 'manual' ? 'Manual' : 'Motorized'}: ${e.label || e.name}`, e.valveType === 'manual']),
+    ...(S.config.graphics ?? []).filter(g => isMv(g) && g.name).map(g => [g.name, `Manual: ${g.label || g.name}`, true])];
+  const isHand = n => valves().find(([k]) => k === n)?.[2] ?? false;
+  const wrap = h('div', { class: 'menuNarrow xferWrap' });
+  const mark = () => { dirty = true; wrap.dispatchEvent(new Event('change', { bubbles: true })); };
+  const sw = (on, tip, onchange) => h('label', { class: 'sw', title: tip }, h('input', { type: 'checkbox', ...(on ? { checked: true } : {}), ...(admin ? {} : { disabled: true }), onchange }), h('span', { class: 'swk' }));
+  const stepRow = (m, s, i) => {
+    const list = valves(), pick = h('select', { title: MANI_TIPS.valve, ...(admin ? {} : { disabled: true }), onchange: e => { s.valve = e.target.value; if (!isHand(s.valve)) s.wait = false; mark(); draw(); } },
+      h('option', { value: '' }, 'Choose Valve'), ...(s.valve && !list.some(([k]) => k === s.valve) ? [[s.valve, `${s.valve} (not on this Schema)`]] : []).concat(list).map(([k, t]) => h('option', { value: k }, t)));
+    pick.value = s.valve;
+    // the number: no focus until clicked (tabindex -1), Enter or leaving it moves the row there, like Layer Order (Rule 1.29)
+    const num = h('input', { class: 'maniNum', type: 'number', min: '1', max: String(m.steps.length), step: '1', value: i + 1, tabindex: '-1', title: MANI_TIPS.num, ...(admin ? {} : { disabled: true }),
+      onchange: e => { m.steps = moveManiStep(m.steps, i, e.target.value); mark(); draw(); } });
+    return h('div', { class: 'maniStep' }, num, pick,
+      h('span', { class: 'stateBox' }, sw(s.open, MANI_TIPS.open, e => { s.open = e.target.checked; mark(); draw(); }), ` ${s.open ? 'Open' : 'Close'}`),
+      isHand(s.valve) ? h('span', { class: 'stateBox' }, sw(s.wait, MANI_TIPS.wait, e => { s.wait = e.target.checked; mark(); }), ' Wait for Done') : h('span'),
+      admin ? h('button', { type: 'button', title: 'Take this valve out of the chain', onclick: () => { m.steps.splice(i, 1); mark(); draw(); } }, '✕') : '');
+  };
+  const setBox = (m, si) => h('div', { class: 'dlgBox xferRow' }, h('div', { class: 'dlgBoxTitle' }, m.name),
+    h('div', { class: 'xferGrid' }, h('label', { title: MANI_TIPS.name }, 'Name'), m.skynet ? h('span', { title: MANI_TIPS.skyName }, m.name)
+      : h('input', { value: m.name, title: MANI_TIPS.name, ...(admin ? {} : { disabled: true }), onchange: e => { m.name = e.target.value.trim() || m.name; mark(); draw(); } })),
+    admin ? h('div', { class: 'bar' }, h('button', { type: 'button', title: MANI_TIPS.add, onclick: () => { m.steps.push({ valve: '', open: true, wait: false }); mark(); draw(); } }, '➕ Add Valve')) : '',
+    m.skynet && !m.steps.length ? h('div', { class: 'muted' }, 'Empty: the Process asks you to set the manifold by hand.') : '',
+    h('div', { class: 'maniSteps' }, ...m.steps.map((s, i) => stepRow(m, s, i))),
+    admin ? h('div', { class: 'bar' }, h('button', { type: 'button', title: MANI_TIPS.copy, onclick: () => { sets.push(copyManiSet(m, sets)); mark(); draw(); } }, 'Copy to a User Set'), h('span', { class: 'spacer' }),
+      m.skynet ? '' : h('button', { type: 'button', title: 'Take this Manifold Set out', onclick: () => { sets.splice(si, 1); mark(); draw(); } }, 'Delete')) : '');
+  const draw = () => {
+    wrap.replaceChildren(
+      h('p', { class: 'muted' }, 'Named valve settings for this Schema. A Process sets one with set_manifold "Name": the valves in their order. Motorized valves move by themselves; a Manual valve with Wait for Done stops the chain until Done; the other Manual valves are on one blue list at the end with one Done.'),
+      // the two branches (OakBarn Brewery, 2026-12-13): Skynet Sets first (canned: the name is fixed, a Skynet Process calls it), then User Sets
+      ...[[true, 'Skynet Manifold Sets'], [false, 'User Manifold Sets']].flatMap(([sky, title]) => [h('div', { class: 'dlgBoxTitle', title: sky ? MANI_TIPS.sky : MANI_TIPS.user }, title),
+        ...sets.map((m, si) => [m, si]).filter(([m]) => m.skynet === sky).map(([m, si]) => setBox(m, si))]),
+      admin ? h('div', { class: 'bar' }, h('button', { type: 'button', title: 'Add a new Manifold Set', onclick: () => { sets.push(cleanManiSets([{ id: 'ms' + Date.now().toString(36), name: `Manifold Set ${sets.length + 1}`, steps: [{ valve: '', open: true }] }])[0]); mark(); draw(); } }, '➕ Add Manifold Set')) : '');
+  };
+  draw();
+  const save = async () => { if (!dirty) return;
+    const r = await api('PUT', '/ui/manifoldsets', { sets: sets.map(m => ({ ...m, steps: m.steps.filter(s => s.valve) })) });
+    S.config.manifoldSets = r.sets; sets = cleanManiSets(clone(r.sets)); dirty = false; draw(); };
+  return { nodes: [h('h3', { id: 'sec-manifoldsets', title: 'Kept with this Schema: each Schema has its own valves.' }, `Manifold Sets (this Schema: ${S.config.title || ''})`), wrap], save };
 }
 
 // ---- Zoom tab: how big the tabs show, and Full screen. Picking one goes back to the tab, so you see it at once.
