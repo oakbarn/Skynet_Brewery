@@ -3944,10 +3944,6 @@ create a manifold"; the cheaper route was picked, a grid in Skynet, no picture r
 - **Then the Ports** ("Once the manifold is built a new dialog with DDLB beside each thing needing a port"): one pop-up lists each new
   Motorized Valve and Pump with an Interface and a Port dropdown; Save gives each its Port and Suggested Name (Rule 3.1); Close leaves
   them with no Port.
-- **The Manifold Grid file** ("have some specific instructions for an external AI to create a file based on a drawing with connected
-  circles that could be imported"): 💾 Save file / 📂 Open file… as plain JSON (skynetManifoldGrid, circles with name, code, col, row,
-  lines as pairs of names, dir H or V on a valve); Help 254 has the words to give an outside AI with a picture of a drawing. What can not be put on the grid
-  is listed; the rest is kept.
 - **From the import** (OakBarn Brewery, 2026-12-13, typos fixed: "Since a BruControl config has position of elements could the import
   put the elements on the manifold grid"; "Add to part of import"; "The ddlb could also be filled as it is known"): with the Importer's
   file opened (📥 on the Setup Interview's Interfaces page, Rule 6.46), the grid has **📥 From the import**. Each motorized valve and
@@ -3957,9 +3953,13 @@ create a manifold"; the cheaper route was picked, a grid in Skynet, no picture r
   old program had no pipes, so the brewer draws them. Each circle keeps its **Label** (shown when the mouse is over it, and given to
   what is built) and its **Interface and Port**: after 🔨 Build the Ports pop-up starts each one on its own Port (shaded, "check it"),
   a Dual Throw valve with its second Port too, when that Port is still free. The file keeps both as optional circle fields: "label"
-  and "port": { "iface", "port", "close" } (pure: public/importports.js gridFromImport).
-Help 254 (and French). Checked against both programs: the Importer makes no Manifold Grid itself; the Panel reads the places
-(x, y, Tab) the Importer already writes for each item, so nothing changes in the Importer.
+  and "port": { "iface", "port", "close" } (pure: public/importports.js gridFromImport). The Panel reads the places (x, y, Tab) the Importer already writes for each item,
+  so nothing changes in the Importer.
+- **The Manifold Grid file** ("have some specific instructions for an external AI to create a file based on a drawing with connected
+  circles that could be imported"): 💾 Save file / 📂 Open file… as plain JSON (skynetManifoldGrid, circles with name, code, col, row,
+  lines as pairs of names, dir H or V on a valve); Help 254 has the words to give an outside AI with a picture of a drawing. What can not be put on the grid
+  is listed; the rest is kept.
+Help 254 (and French). Checked against both programs: the BruControl Import makes no Manifold Grid; nothing changes there.
 
 ## 6. Devices, connections and safety
 
