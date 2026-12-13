@@ -2445,5 +2445,7 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 .ivImportDlg .ivGuessNote { color: #e0b040; }
 .ivImportDlg td.ivRoleTick { text-align: center; }
 .ivImportDlg td.ivCenter { text-align: center; }
+.ivImportDlg button.ivWhich { white-space: nowrap; }
+.ivImportDlg button.ivWhich.must { border-color: #c0392b; color: #c0392b; }
 /* every row the same height, lined up (OakBarn Brewery, 2026-12-12, his Vessel parts markup) */
 .ivImportDlg .wiringTable td { vertical-align: middle; white-space: nowrap; height: 32px; padding-top: 0; padding-bottom: 0; }

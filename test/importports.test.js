@@ -176,3 +176,19 @@ console.log('importports guesses and SPI RTD tests passed');
   const c = importPortsClean({ file: 'f', items, picks: {}, roles: {}, kinds: { 'B|24': 'pump', 'B|9': 'pump', 'B|28': 'nope' }, labels: { 'B|28': 'A~b' } });
   assert.deepEqual([c.kinds, c.labels], [{ 'B|24': 'pump' }, { 'B|28': 'A b' }], 'kept: only known items and kinds'); }
 console.log('importports On / Off kinds and Names tests passed');
+// Two vessels of one use (OakBarn Brewery, 2026-12-12: "if More than one BK, Pop up BK1 (with Vessel Name) and BK2"): which one each row is
+{ const { repeatedUses, repeatedWords, rolePicks, importPortsClean } = await import('../public/importports.js');
+  const a = { vesselCount: '3', v1Use: 'bk', v1Label: 'Kettle', v2Use: 'hlt', v2Label: 'HLT', v3Use: 'bk', v3Label: '' };
+  const r = repeatedUses(a);
+  assert.deepEqual(r, { bk: [{ t: 'v1', n: 1, label: 'Kettle' }, { t: 'v3', n: 2, label: 'Vessel 3' }] }, 'only a use two vessels share');
+  assert.deepEqual(repeatedUses({ vesselCount: '1', vesselUse: 'bk' }), {});
+  assert.equal(repeatedWords('bk', r.bk[1]), 'BK 2 (Vessel 3)');
+  const items = [{ key: 'B|1', iface: 'B', type: 'temperature' }, { key: 'B|2', iface: 'B', type: 'temperature' }];
+  const list = [{ id: 'v1_probe', t: 'v1', kind: 'probe' }, { id: 'v3_probe', t: 'v3', kind: 'probe' }];
+  const ip = { items, picks: {}, roles: { 'B|1': 'bk', 'B|2': 'bk' } };
+  assert.deepEqual(rolePicks(a, list, ip), {}, 'no vessel picked: two fit, the brewer picks');
+  assert.deepEqual(rolePicks(a, list, { ...ip, vessels: { 'B|1': 'v3', 'B|2': 'v1' } }), { v1_probe: 'B|2', v3_probe: 'B|1' }, 'each goes to its own BK');
+  assert.deepEqual(rolePicks(a, list, { items: [items[0]], picks: {}, roles: { 'B|1': 'bk' } }), {}, 'one row, no vessel picked: not put on BK 1');
+  const c = importPortsClean({ ...ip, vessels: { 'B|1': 'v3', 'B|2': 'x', 'B|9': 'v1' } });
+  assert.deepEqual(c.vessels, { 'B|1': 'v3' }, 'kept: only known items with a vessel'); }
+console.log('importports two vessels of one use tests passed');

@@ -178,17 +178,29 @@ const useOf = (a, t) => t === 'vessel' ? 'one' : a?.[`${t}Use`];
 // ticked for its vessel's use that fits it and is not taken; two or more that fit: no pick (the brewer picks). Returns new picks.
 export function rolePicks(a, list, ip, used = null) {
   const picks = { ...(ip?.picks || {}) }, roles = ip?.roles || {}, taken = new Set(Object.values(picks));
+  // a use two vessels share: only the rows picked for that vessel (no vessel picked: the brewer picks it on the Match page)
+  const reps = repeatedUses(a), mineOf = (it, t) => !reps[roles[it.key]] || ip?.vessels?.[it.key] === t;
   for (const x of list || []) {
     if (picks[x.id] || !/^(vessel|v\d+)$/.test(x.t)) continue;
     const u = useOf(a, x.t);
     const fit = (ip?.items || []).filter(it => !taken.has(it.key) && (!used || used.has(it.iface)) && roles[it.key] && !['none', 'other'].includes(roles[it.key])
-      && (u === 'one' || roles[it.key] === u) && itemFits(x.kind, it));
+      && (u === 'one' || roles[it.key] === u) && (u === 'one' || mineOf(it, x.t)) && itemFits(x.kind, it));
     const best = x.kind === 'element' ? (fit.filter(isHeater).length ? fit.filter(isHeater) : fit.filter(it => it.subtype !== 'valve')) : fit;
     if (best.length === 1) { picks[x.id] = best[0].key; taken.add(best[0].key); }
   }
   return picks;
 }
 
+// The Interview's vessels of each use, only for a use two or more vessels share (OakBarn Brewery, 2026-12-12: "Maybe if More than one
+// BK, Pop up BK1 (with Vessel Name) and BK2 (with Vessel Name)"): { bk: [{ t: 'v1', n: 1, label: 'Kettle' }, { t: 'v3', n: 2, ... }] }
+export function repeatedUses(a) {
+  const count = Math.trunc(+a?.vesselCount) || 0, by = {}; if (count < 2) return {};
+  for (let i = 1; i <= count; i++) { const u = a?.[`v${i}Use`]; if (!PROPOSAL_ORDER.includes(u)) continue;
+    (by[u] ||= []).push({ t: `v${i}`, n: by[u].length + 1, label: str(a?.[`v${i}Label`]).trim() || `Vessel ${i}` }); }
+  return Object.fromEntries(Object.entries(by).filter(([, l]) => l.length > 1));
+}
+// a vessel of a repeated use in words: BK 2 (Kettle)
+export const repeatedWords = (role, v) => `${VESSEL_ROLES.find(([r]) => r === role)?.[1] || role} ${v.n} (${v.label})`;
 // The picks kept on the answers (brewDefaults.importPorts): { file, items, picks: { id on the Device list: item key }, roles: { item key:
 // Vessel parts tick } }; a pick of an
 // item no longer in the file goes, and two Devices never keep one item (the first one keeps it)
@@ -199,7 +211,9 @@ export function importPortsClean(v) {
   const roles = {}; for (const [k, r] of Object.entries(v.roles && typeof v.roles === 'object' ? v.roles : {})) if (keys.has(k) && VESSEL_ROLES.some(([x]) => x === r)) roles[k] = r;
   const kinds = {}; for (const [k, r] of Object.entries(v.kinds && typeof v.kinds === 'object' ? v.kinds : {})) if (keys.has(k) && ONOFF_KINDS.some(([x]) => x === r)) kinds[k] = r;
   const labels = {}; for (const [k, l] of Object.entries(v.labels && typeof v.labels === 'object' ? v.labels : {})) if (keys.has(k) && typeof l === 'string') labels[k] = tidyLabel(l).slice(0, 40);
-  return { file: str(v.file), items, picks, roles, kinds, labels };
+  // which vessel of a repeated use a row was picked for: { item key: 'v2' }, only with a vessel tick
+  const vessels = {}; for (const [k, t] of Object.entries(v.vessels && typeof v.vessels === 'object' ? v.vessels : {})) if (keys.has(k) && PROPOSAL_ORDER.includes(roles[k]) && /^v\d+$/.test(t)) vessels[k] = t;
+  return { file: str(v.file), items, picks, roles, kinds, labels, vessels };
 }
 // the item picked for a Device of the list, or null
 export const pickedItem = (ip, id) => { const k = ip?.picks?.[id]; return k ? ip.items.find(it => it.key === k) ?? null : null; };

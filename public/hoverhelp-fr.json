@@ -1,4 +1,5 @@
 {
+ "Which of your vessels this Port belongs to": "À laquelle de vos cuves ce Port appartient",
  "Ticked: Skynet runs its heater and reads its probe from Ports on your Interface. Unticked: you run it by hand.": "Cochée : Skynet commande sa résistance et lit sa sonde par des Ports de votre Interface. Décochée : vous le réglez à la main.",
  "Skynet runs its heater from a Port": "Skynet commande sa résistance par un Port",
  "Wired to a real board: its Port is locked. Only a sample board's Ports change here.": "Câblé à une carte réelle : son port est verrouillé. Seuls les ports d'une carte d'exemple changent ici.",
