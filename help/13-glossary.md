@@ -418,6 +418,14 @@ The parts and technical words in the wiring lists, in plain words: what each one
 - **In plain words:** The common return wire (0 V) every low-voltage part shares, so their signals mean the same thing.
 - **What Skynet needs:** Tie the (-) of a DC Power Supply to the Arduino's GND when it feeds a MOSFET, a 0-10 V Module or a 4-20 mA sensor.
 
+### H-Bridge Board
+
+- **What it does:** A small motor board with four electronic switches that can send power to a DC motor one way or the other way, so a 2-wire reverse polarity valve opens and closes with no relay and no click.
+- **What Skynet needs:** Two Ports per valve (IN1 and IN2), the second one set as the **Dual Throw** second Port (Rule 6.22), with **Invert / active low** on. Rated for the valve's volts: **L298N** (up to about 35 V, 2 A) or **DRV8871** (up to 45 V, 3.6 A); a **DRV8833** is only for up to about 10 V. Buy it ready-made: a homemade one can short the supply (shoot-through).
+- **How to wire it:** [Step by Step: Wire a Motorized Ball Valve](217-step-by-step-wire-a-motorized-ball-valve#2-wires-reverse-polarity-an-h-bridge)
+- **Suggested parts:** L298N dual H-bridge module (one board runs two valves); DRV8871 single motor driver board
+- **Where to buy:** *(link coming)* Search Amazon for "L298N motor driver module".
+
 ### Heat Sink
 
 - **What it does:** A finned metal block an SSR or power regulator is bolted to, so it gets rid of its heat and does not burn out.
@@ -478,7 +486,7 @@ The parts and technical words in the wiring lists, in plain words: what each one
 ### Motorized Ball Valve
 
 - **What it does:** A ball valve with a small motor on top that opens and closes it when power is switched.
-- **What Skynet needs:** 12 V or 24 V DC; stainless body for wort; the wiring on its label: **one control wire** (one relay) or **Open and Close wires** (two relays, Dual Throw, Rule 6.22). Sellers' wire codes (CR02, CR03, CR05...) differ, so read the label.
+- **What Skynet needs:** 12 V or 24 V DC; stainless body for wort; the wiring on its label: **one control wire** (one relay) or **Open and Close wires** (two relays, Dual Throw, Rule 6.22), or **2 reverse polarity wires** (a relay with NC and NO contacts, or an [H-Bridge Board](#h-bridge-board)). Sellers' wire codes (CR02, CR03, CR05...) differ, so read the label.
 - **How to wire it:** [Step by Step: Wire a Motorized Ball Valve](217-step-by-step-wire-a-motorized-ball-valve)
 - **Suggested parts:** Stainless 3-wire motorized ball valves (US Solid, Tsai Fan types), 1/2" NPT or TC 1.5
 - **Where to buy:** *(link coming)* Search Amazon for "motorized ball valve stainless 12V 3 wire".

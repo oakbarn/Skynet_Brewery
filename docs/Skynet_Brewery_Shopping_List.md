@@ -70,6 +70,7 @@ USB or Ethernet is better than WiFi for anything that heats or pumps. On every l
 | ➕ | Heating elements | **SSR, 25-40 A** (Auber, Crydom or Omron; avoid fake "Fotek") on a **heat sink**, one per element | $20-45 each with sink |
 | ➕ | Element on/off safety | **2-pole contactor**, 30-40 A, coil switched by a relay | $20-40 |
 | ➕ | Valves | **Motorized ball valves**, 12 V, stainless, CR02 or CR05 wiring (BruControl "VGC" outputs are valves). Or 12 V **solenoid valves** for water lines. | $25-45 each |
+| ➕ | 2-wire reverse polarity valve switch (either one) | A **DPDT relay** (NC and NO contacts on two poles), one Port per valve, **or** a ready-made **H-bridge board**, two Ports per valve: **L298N** (runs two valves) or **DRV8871**, rated for the valve's volts (a DRV8833 is too small for 12 V or 24 V). Buy the H-bridge ready-made, never homemade. See [Daisy Chained Hardware](Device_Wiring_Hardware.md), 3.3a. | $3-10 per board |
 | ➕ | Pumps | **Riptide** or **Chugger** magnetic-drive brewing pump | $150-220 each |
 | ➕ | Pump switch (either one) | A **relay** channel on the relay board above, **or** an **AC opto SSR, 5-10 A** (switches on from 3-32 V DC, so it suits an ESP32 or the Pi's own 3.3 V pins). See [Daisy Chained Hardware](Device_Wiring_Hardware.md), Pump Switching. | $0 (relay) or $10-15 (SSR) |
 | ➕ | Pump speed / proportional valve | **PWM to 0-10 V** (or 4-20 mA) converter module, for a VFD or proportional valve | $5-15 |
