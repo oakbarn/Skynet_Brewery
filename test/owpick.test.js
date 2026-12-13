@@ -19,4 +19,9 @@ const tee = cut('async function teeProbeType(', '\n}\n');
 assert.match(tee, /CHOOSE_PROBE\)/, 'Instrument Tee starts on Choose Probe');
 assert.match(tee, /askDefaultProbe\(/, 'first pick asks to make it the Default');
 assert.equal((app.match(/await teeProbeType\(/g) || []).length, 2, 'Instrument Tee and Thermowell');
+// a temperature probe's dialog like the RIMS tube's (Rule 2.84): its heading, and its short boxes on one line
+const own = cut('const PROBE_OWN = ', 'const PROBE_LOOKS');
+assert.match(own, /\['_pth', 'Temperature Probe', 'head', null, false, false, \{ \.\.\.x \}\]/, 'heading, waits with its fields in the Add box');
+assert.ok(own.indexOf("['offset'") < own.indexOf('SMOOTH_FIELD[0]') && own.indexOf('SMOOTH_FIELD[0]') < own.indexOf("['setpoint'") && own.indexOf("['setpoint'") < own.indexOf("['_cal2'"), 'offset, smoothing, setpoint next to each other');
+assert.match(app, /\['offset', 'avgWeight', 'setpoint'\]\]/, 'one line');
 console.log('owpick ok');

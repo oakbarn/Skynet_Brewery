@@ -13961,13 +13961,13 @@ function flipFrom(w) { if (w._flip === undefined) return; w.flipH = w._flip.incl
 const PROBE_GRAPHIC_FIELDS = (it, x = {}) => !hasProbePic(it) ? [] : [['_pv', 'Graphic', 'devpic', null, false, false, { tip: DEVICE_TIPS.tpGraphic, ...x }],
   ['_ppath', 'Path', 'ro', String(it.backpath || '').replace(/^Images\//, ''), false, false, { tip: DEVICE_TIPS.tpPath, ...x }],
   ['rot', 'Orientation', 'vorient', EL_ROTATE, false, false, { tip: DEVICE_TIPS.pOrient, with: ['_flip', 'Flip', 'sel', PROBE_FLIP], ...x }]];
-const PROBE_OWN = (it, x = {}) => [['_ptype', 'Probe type', 'ro', probeKindName(it), false, false, { tip: DEVICE_TIPS.pType, attr: PROBE_TYPE_POP, ...x }],
+const PROBE_OWN = (it, x = {}) => [['_pth', 'Temperature Probe', 'head', null, false, false, { ...x }], ['_ptype', 'Probe type', 'ro', probeKindName(it), false, false, { tip: DEVICE_TIPS.pType, attr: PROBE_TYPE_POP, ...x }],
   ['units', 'Units', 'sel', [['°F', '°F'], ['°C', '°C']], false, false, { tip: DEVICE_TIPS.tpUnits, with: ['precision', 'Decimals', 'num'], ...x }],
   ['offset', 'Calibration offset', 'num', null, false, false, { tip: DEVICE_TIPS.pOffset, dbPop: true, ...x }],
+  [SMOOTH_FIELD[0], 'Smoothing %', 'num', null, false, false, { tip: SMOOTH_TIP, ...x }],
+  ['setpoint', 'Setpoint', 'num', null, false, false, { tip: DEVICE_TIPS.pSetpoint, ...x }],      // its SV (Panel Updates 41)
   ['_cal2', 'Two-point calibration', 'ro', TWO_POINT_KEYS.some(k => it[k] !== undefined && it[k] !== '') ? `${it.calLowRead ?? '-'} → ${it.calLowTrue ?? '-'}, ${it.calHighRead ?? '-'} → ${it.calHighTrue ?? '-'}` : 'none', false, false, { tip: DEVICE_TIPS.pCal2, attr: TWO_POINT_POP, ...x }],
   CAL_ROW(it, x),
-  [SMOOTH_FIELD[0], SMOOTH_FIELD[1], 'num', null, false, false, { tip: SMOOTH_TIP, ...x }],
-  ['setpoint', 'Setpoint', 'num', null, false, false, { tip: DEVICE_TIPS.pSetpoint, ...x }],      // its SV (Panel Updates 41)
   ...boilProbeFields(it, x),
   ['look', 'Display', 'sel', PROBE_LOOKS, false, false, { tip: DIAL_TIP.look, attr: DIAL_POP, ...x }]];
 const PROBE_LOOKS = [['', 'Number'], ['lcd', 'LCD digits'], ['led', 'LED digits'], ['dial', 'Skynet Dial'], ['bar', 'Skynet Bar']];
@@ -15778,7 +15778,7 @@ const LABEL_TIPS = {
 const labelTipOf = l => typeof l !== 'string' ? '' : LABEL_TIPS[l.replace(/^\d+\.\s*/, '').replace(/\s*\(.*\)$/, '').replace(/\b\w/g, c => c.toUpperCase())] || '';
 const fieldTipOf = k => typeof k !== 'string' ? '' : FIELD_TIPS[k] || (/^vpx_/.test(k) ? FIELD_TIPS[k.replace(/^vpx_[^_]+_/, '')] || '' : '');
 // the number boxes that share one line (Rule 2.84), each list in its order: PID and Precise, Deadband, Hysteresis, Duty Cycle
-const SHORT_LINES = [['kp', 'ki', 'kd'], ['maxOutput', 'maxIntegral'], ['calcTime', 'outTime'], ['onOffset', 'onDelay'], ['dutyCycle', 'interval'], ['initial', 'precision']];
+const SHORT_LINES = [['kp', 'ki', 'kd'], ['maxOutput', 'maxIntegral'], ['calcTime', 'outTime'], ['onOffset', 'onDelay'], ['dutyCycle', 'interval'], ['initial', 'precision'], ['offset', 'avgWeight', 'setpoint']];
 function cleanFields(list, sink) {
   const fs = list.map(f => {        // a long ( ) explanation after a name becomes its tip
     if (!INPUT_KINDS(f) || typeof f[1] !== 'string' || f[6]?.tip) return f;
@@ -20396,6 +20396,20 @@ async function setupInterview({ first = false } = {}) {
             setTimeout(() => goOn(k), 0); });
           box.addEventListener('keydown', e => { const k = e.target?.dataset?.k; if (e.key !== 'Enter' || e.altKey || e.ctrlKey || !BOX_FOCUS.some(([x]) => x === k)) return;
             e.preventDefault(); keep(); goOn(k); });
+          // the Tab key goes the same way as Enter (OakBarn Brewery, 2026-12-13, his Vessel # 2 picture: "if a vessel has a sparge Arm those
+          // fields should get focus before the next button"; "Both should work the same"; "Except on Next or save type button. Tab changes
+          // focus only on a button"): Tab in one of the focus order's fields goes on to the next one shown, after the last one to Next ▶;
+          // Shift+Tab goes back. On Next ▶ Enter presses it and Tab only moves the focus: back round to the first one in the order. A field
+          // not in the order (picked with the mouse) keeps the page's own Tab order
+          const chain = () => BOX_FOCUS.map(([x]) => x).filter(inOrder);
+          const goBack = k => { const l = chain(), at = l.indexOf(k); if (at > 0) return focusSel(l[at - 1]); return false; };
+          if (!w0.aio) box.addEventListener('keydown', e => { const k = e.target?.dataset?.k; if (e.key !== 'Tab' || e.altKey || e.ctrlKey || e.metaKey || !BOX_FOCUS.some(([x]) => x === k)) return;
+            if (e.shiftKey) { if (goBack(k)) e.preventDefault(); return; }
+            e.preventDefault(); keep(); goOn(k); });
+          if (!w0.aio) setTimeout(() => { const next = box.closest('dialog')?.querySelector('.setupProceed button.primary'); if (!next || next._boxTab) return; next._boxTab = true;
+            next.addEventListener('keydown', e => { const vb = next.closest('dialog')?.querySelector('.ivVesselBox'); if (e.key !== 'Tab' || e.altKey || e.ctrlKey || e.metaKey || !vb?._boxChain) return;
+              const l = vb._boxChain(); if (!l.length) return; e.preventDefault(); vb._boxFocus(e.shiftKey ? l[l.length - 1] : l[0]); }); }, 0);
+          if (!w0.aio) { box._boxChain = chain; box._boxFocus = focusSel; }
           // an All in One's focus order: Graphic (🖼 Choose), Volume, Next ▶ (OakBarn Brewery, 2026-12-12, his BrewZilla Gen 3 picture, typos
           // fixed: "BrewZilla has known dimensions, just need size"; "if you choose size it is correct so focus there"; "So focus Graphic,
           // Volume, Next"): while the Volume is on (choose) the box opens on 🖼 Choose; a Graphic picked opens it on Volume; a size picked

@@ -24,7 +24,7 @@ reading itself (with its Smoothing %). A jump of 2 degrees or more shows at once
 
 Open the Device's **Properties** and set **Smoothing %**. It is on:
 
-- every **Temperature Probe**
+- every **Temperature Probe**: under its **Temperature Probe** heading, on one line with Calibration Offset and Setpoint
 - every **Analog In**
 - a **Flow meter**: its rate is smoothed; its Total always counts every pulse
 - a **Scale**: its weight and volume; Auto tare still works
