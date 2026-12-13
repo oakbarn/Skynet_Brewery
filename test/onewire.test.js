@@ -8,7 +8,7 @@ import { oneWirePort, isOneWirePort, owCircuitOf, nextOneWireCircuit, oneWireCir
 assert.equal(oneWirePort(2, 1), '1w1_2');
 assert.ok(isOneWirePort('1w2_5') && !isOneWirePort('700'));
 assert.equal(owCircuitOf({}), 1, 'no circuit = circuit 1');
-assert.deepEqual(OW_LIMIT, { board: 6, ext: 12 }, 'soft limits: 6 on Board 5V, 12 on an External supply');
+assert.deepEqual(OW_LIMIT, { board: 10, ext: 10 }, 'soft limit: 10 on any circuit (2026-12-13)');
 assert.equal(suggestName({ iface: 'BM', port: '1w2_1', type: 'temperature', code: '1W', label: 'MLT', tab: 'BH' }), 'BM1w2_1_MLT_BH');
 // a deleted circuit's number is never used again
 assert.equal(nextOneWireCircuit({ oneWire: [{ n: 1 }], oneWireLast: 3 }), 4);

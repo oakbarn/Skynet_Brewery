@@ -116,3 +116,12 @@ console.log('wiring tests passed');
   const d = { board: 'due' }; shieldSave(d, { shield: 'unishield' }); assert.equal(d.shield, 'unishield');
   const e = { board: 'pi', shield: 'unishield' }; shieldSave(e, { shield: 'unishield' }); assert.equal(e.shield, undefined, 'a Pi keeps no shield'); }
 console.log('UniShield tests passed');
+
+// an imported Port is offered even where the Port list keeps it for a Device that needs PWM (Rule 5.48, the brewer's wires are there)
+{ const { portFree, portChoices } = await import('../public/wiring.js');
+  const devs = [{ name: 'VG', board: 'grandCentral', connection: 'serial' }], v = { name: 'V1', type: 'digitalOut', subtype: 'valve' };
+  assert.ok(!portChoices(v, 'VG', [], devs).includes('39'), 'a valve is not offered a PWM pin when plain ones are free (Rule 4.2)');
+  assert.ok(portFree(v, 'VG', '39', [], devs), 'but its own old Port 39 is free for it');
+  assert.ok(!portFree(v, 'VG', '39', [{ name: 'X', type: 'digitalOut', device: 'VG', channel: '39' }], devs), 'not when another Device has it');
+  assert.ok(portChoices(v, 'VG', [], devs).length > 0, 'a Grand Central gives Ports (its SPI, 1-Wire and I2C lists were lost before)'); }
+console.log('wiring import Port tests passed');

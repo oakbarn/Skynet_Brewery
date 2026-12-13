@@ -15,9 +15,9 @@ La sonde et la résistance sont deux Devices à part, chacun avec son propre Por
 Elle se fait comme tout autre Device. En **Edit layout**, choisissez **Devices: Skynet > Electric kettle, basic** dans la liste Add et appuyez sur Add. La fenêtre **New Device: electric kettle** demande, dans le même ordre que pour chaque Device (le modèle Blichmann, règle Skynet 18.47) :
 
 1. **Label** (il commence à Kettle), avec **Label Visible** dessous.
-2. **Interface** : la carte à laquelle la bouilloire est câblée.
-3. **Device Type** : electric kettle. Choisissez comment la résistance est commandée : **PID**, **Hysteresis**, **Duty Cycle** ou **PWM**, et le type de **sonde de température** dans son doigt de gant.
-4. **Available Ports / Pins** : une pour la résistance et une pour la sonde de température (une sonde DS18B20 prend plutôt son 1-Wire Index). Les listes montrent les broches libres de cette Interface, les meilleures en premier.
+2. **Interface** : la carte à laquelle la bouilloire est câblée, avec les **Available Ports** de la résistance à côté.
+3. Sous **Heating Element** : sa **Control** (**PID**, **Hysteresis**, **Duty Cycle** ou **PWM**), puis la **Temperature Probe** de son doigt de gant (elle commence sur Choose Probe) avec ses **Available Ports** à côté. Une sonde 1-Wire (DS18B20) a son **1-Wire Index** à cette place. Chaque liste Available Ports montre les Ports libres de cette Interface, les meilleurs en premier.
+4. Les réglages de la Control choisie, les petites cases sur une ligne, et **More Settings ⬢** pour Active Low, Enabled at Start et Reversed (cooling).
 
 Appuyez ensuite sur **➕ Add Device**. La bouilloire va sur le 🔨 Build Tab avec ses deux Devices à côté, et ses Properties s'ouvrent. Les Devices reçoivent des noms proposés, par exemple `MB_9_PID_Kettle_Heat` et `MB1w1_1_Kettle_Temp`.
 

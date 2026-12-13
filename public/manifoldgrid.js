@@ -171,7 +171,7 @@ export function mgSvg(m, { sel = null, from = null, scale = 1 } = {}) {
   const fill = { inline: '#2e9e5b', hosed: '#c0392b', end: '#3a7bd5', vessel: '#9aa3ab', joint: '#7d8790' };
   for (const n of m.nodes) {
     const k = mgKind(n.code), on = sel?.node === n.id || from === n.id, rr = k === 'joint' ? 8 : k === 'vessel' ? 21 : 18, t = mgLabel(m, n);
-    o.push(`<g data-node="${n.id}"><circle cx="${X(n.c)}" cy="${Y(n.r)}" r="${rr}" fill="${fill[k]}" stroke="${on ? '#f2c94c' : '#e7eaed'}" stroke-width="${on ? 4 : 2}"/>`);
+    o.push(`<g data-node="${n.id}">${n.label || n.port ? `<title>${esc([n.label, n.port ? `${n.port.iface} Port ${n.port.port}${n.port.close ? ` + ${n.port.close}` : ''}` : ''].filter(Boolean).join(': '))}</title>` : ''}<circle cx="${X(n.c)}" cy="${Y(n.r)}" r="${rr}" fill="${fill[k]}" stroke="${on ? '#f2c94c' : '#e7eaed'}" stroke-width="${on ? 4 : 2}"/>`);
     if (t) o.push(`<text x="${X(n.c)}" y="${Y(n.r) + 4}" text-anchor="middle" font-size="${t.length > 4 ? 9 : 11}" font-weight="700" fill="#111">${esc(t)}</text>`);
     if (n.dir) o.push(`<text x="${X(n.c) + rr - 2}" y="${Y(n.r) - rr + 4}" font-size="13" font-weight="700" fill="#f2c94c">${n.dir === 'H' ? '↔' : '↕'}</text>`);
     o.push('</g>');
@@ -186,13 +186,21 @@ export function mgSvg(m, { sel = null, from = null, scale = 1 } = {}) {
 //     "circles": [ { "name": "HLT", "code": "HLT", "col": 2, "row": 0 }, { "name": "EV1", "code": "EV", "col": 2, "row": 3, "dir": "V" } ],
 //     "lines":   [ ["HLT", "EV1"] ] }
 // col 0 to 15 left to right, row 0 to 9 top to bottom; each name is used once; a line joins two names; dir (a valve only, optional): H or V.
+// Optional on a circle: "label" (its Label, shown when the mouse is over it and given to what is built) and, on an EV or P only,
+// "port": { "iface": "VG", "port": "39", "close": "38" } (the Interface and Port it starts on in the Ports pop-up after 🔨 Build; close =
+// a Dual Throw valve's second Port). The Importer writes both (OakBarn Brewery, 2026-12-13: "The ddlb could also be filled as it is known").
 export const MG_FILE_KEY = 'skynetManifoldGrid';
 export function mgToFile(m) {
   const names = new Map(), used = {};
   for (const n of m.nodes) { const b = n.code; used[b] = (used[b] || 0) + 1; names.set(n.id, `${b}${used[b]}`); }
   return { [MG_FILE_KEY]: 1, cols: MG.cols, rows: MG.rows,
-    circles: m.nodes.map(n => ({ name: names.get(n.id), code: n.code, col: n.c, row: n.r, ...(n.dir ? { dir: n.dir } : {}) })),
+    circles: m.nodes.map(n => ({ name: names.get(n.id), code: n.code, col: n.c, row: n.r, ...(n.dir ? { dir: n.dir } : {}), ...(n.label ? { label: n.label } : {}), ...(n.port ? { port: { ...n.port } } : {}) })),
     lines: m.lines.map(l => [names.get(l.a), names.get(l.b)]) };
+}
+// a circle's starting Interface and Port: { iface, port, close? } (close: a Dual Throw valve's second Port), or null
+export function mgPortOf(p) {
+  const iface = String(p?.iface ?? '').trim(), port = String(p?.port ?? '').trim(), close = String(p?.close ?? '').trim();
+  return iface && port ? { iface, port, ...(close && close !== port ? { close } : {}) } : null;
 }
 // read a file: { m, problems } (each problem a plain sentence; what could be read is kept, what could not is listed)
 export function mgFromFile(text) {
@@ -206,6 +214,9 @@ export function mgFromFile(text) {
     const r = mgAddNode(m, code === 'RIM' ? 'RIMS' : code, Math.round(+c?.col), Math.round(+c?.row));
     if (r.error) { problems.push(`${name}: ${r.error}`); continue; }
     const dir = String(c?.dir ?? '').trim().toUpperCase()[0]; if (dir === 'H' || dir === 'V') mgSetDir(m, r.id, dir);
+    // optional: its Label, and the Interface and Port it starts on after 🔨 Build (a valve or pump the Importer read, Rule 5.48)
+    const lb = String(c?.label ?? '').trim().slice(0, 40); if (lb && mgKind(r.code) !== 'joint') r.label = lb;
+    const pt = mgPortOf(c?.port); if (pt && ['EV', 'P'].includes(r.code)) r.port = pt;
     byName.set(name.toUpperCase(), r.id);
   }
   for (const l of Array.isArray(f.lines) ? f.lines : []) {

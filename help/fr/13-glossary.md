@@ -418,6 +418,14 @@ Les pièces et les mots techniques des listes de câblage, en mots simples : ce 
 - **En mots simples :** le fil de retour commun (0 V) que partagent toutes les pièces basse tension, pour que leurs signaux veuillent dire la même chose.
 - **Ce dont Skynet a besoin :** reliez le (-) d'une DC Power Supply au GND de l'Arduino quand elle alimente un MOSFET, un module 0-10 V ou un capteur 4-20 mA.
 
+### H-Bridge Board {#h-bridge-board}
+
+- **Ce qu'il fait :** une petite carte moteur à quatre interrupteurs électroniques qui envoie le courant à un moteur continu dans un sens ou dans l'autre, pour qu'une vanne à 2 fils à inversion de polarité s'ouvre et se ferme sans relais et sans clic.
+- **Ce dont Skynet a besoin :** deux Ports par vanne (IN1 et IN2), le second réglé comme **Dual Throw** second Port (Règle 6.22), avec **Invert / active low** activé. Prévue pour la tension de la vanne : **L298N** (jusqu'à environ 35 V, 2 A) ou **DRV8871** (jusqu'à 45 V, 3,6 A) ; une **DRV8833** ne va que jusqu'à environ 10 V. Achetez-la toute faite : une carte faite maison peut court-circuiter l'alimentation (shoot-through).
+- **Comment la câbler :** [Pas à pas : câbler une vanne à bille motorisée](217-step-by-step-wire-a-motorized-ball-valve#2-wires-reverse-polarity-an-h-bridge)
+- **Pièces suggérées :** module double pont en H L298N (une carte commande deux vannes) ; carte de commande moteur simple DRV8871
+- **Où acheter :** *(lien à venir)* Cherchez sur Amazon "L298N motor driver module".
+
 ### Heat Sink {#heat-sink}
 
 - **Ce qu'il fait :** un bloc de métal à ailettes sur lequel on boulonne un SSR ou un régulateur de puissance, pour qu'il évacue sa chaleur et ne grille pas.
@@ -478,7 +486,7 @@ Les pièces et les mots techniques des listes de câblage, en mots simples : ce 
 ### Motorized Ball Valve {#motorized-ball-valve}
 
 - **Ce qu'il fait :** une vanne à boisseau avec un petit moteur dessus qui l'ouvre et la ferme quand le courant est commuté.
-- **Ce dont Skynet a besoin :** 12 V ou 24 V continu ; corps inox pour le moût ; le câblage indiqué sur son étiquette : **un fil de commande** (un relais) ou **un fil Open et un fil Close** (deux relais, Dual Throw, Règle 6.22). Les codes de fils des vendeurs (CR02, CR03, CR05...) diffèrent, donc lisez l'étiquette.
+- **Ce dont Skynet a besoin :** 12 V ou 24 V continu ; corps inox pour le moût ; le câblage indiqué sur son étiquette : **un fil de commande** (un relais) ou **un fil Open et un fil Close** (deux relais, Dual Throw, Règle 6.22), ou **2 fils à inversion de polarité** (un relais avec contacts NC et NO, ou une [H-Bridge Board](#h-bridge-board)). Les codes de fils des vendeurs (CR02, CR03, CR05...) diffèrent, donc lisez l'étiquette.
 - **Comment le câbler :** [Pas à pas : câbler une vanne à bille motorisée](217-step-by-step-wire-a-motorized-ball-valve)
 - **Pièces suggérées :** vannes à boisseau motorisées inox 3 fils (types US Solid, Tsai Fan), 1/2" NPT ou TC 1.5
 - **Où acheter :** *(lien à venir)* Cherchez sur Amazon "motorized ball valve stainless 12V 3 wire".

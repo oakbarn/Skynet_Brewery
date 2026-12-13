@@ -1,4 +1,5 @@
 import { addEyes } from './eye.js';
+import { BOARD_INFO } from './boards.js';
 import { helpLinkOk, preloadHelpIndex } from './brokenlink.js';
 import { addKey } from './genpw.js';
 import { DIRS, ARMS, dirOf, onAngle, angledEnd, alongLine, inLine, fitFor, splitAt, fitOnPipe, cutPieces, takeNeighbour, pipeLine, sameSize, boxPoint, cutHose, sightGlassSvg, sgRatio, sgLength, SG_BODY, SG_INCH, SG_H, SG_DEFAULT, SG_MIN, SG_MAX } from './pipefit.js';
@@ -64,8 +65,8 @@ import { copyTabProfile } from './tabprofile.js';      // a Tab Profile is copie
 import { tabPieces, copyTab, nextFree, processesUsing, processCopyName } from './copytab.js';
 import { skyConfirm } from './skyconfirm.js';      // the one shared Skynet confirm box (Rule 2.64)
 import { ifaceUse, useNames, inUse, moveIface, pinsShown, removeTip, devicesOffBoard } from './ifaceremove.js';      // Removing an Interface safely (Panel Updates entry 29, Rule 2.63)      // Copy a whole Tab on New tab (Rule 4.8)
-import { portsFromFile, itemPortWords, itemFits, importPortsClean, putIfaces, typedIfaces, sharedPorts, hysName, VESSEL_ROLES, vesselPartItems, vesselPartOrder, rolePicks, matchChoices, namePicks, roleGuesses, vesselTickable, followLeaders, isContactor, repeatedUses, repeatedWords, ONOFF_KINDS, onOffItems, kindGuesses, startLabel, startVoice, voiceFromLabel, voiceProblems, clearVoiceClashes, importSuggested, tidyLabel as ivTidyLabel, pickedItem, startFromItem, vesselProposal, proposalAnswers } from './importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
-import { wiringRows, wiringKind, portChoices, owChoiceText, owChoiceOf, wiredAs, rowProblem, applyWiring, portLocked, saveAsStart, saveAsCheck } from './wiring.js';      // the Wiring Table (Rule 6.43, Save as a Schema Rule 6.45)
+import { portsFromFile, itemPortWords, itemFits, importPortsClean, putIfaces, typedIfaces, sharedPorts, hysName, VESSEL_ROLES, vesselPartItems, vesselPartOrder, rolePicks, matchChoices, namePicks, roleGuesses, vesselTickable, followLeaders, isContactor, repeatedUses, repeatedWords, ONOFF_KINDS, onOffItems, kindGuesses, startLabel, startVoice, voiceFromLabel, voiceProblems, clearVoiceClashes, importSuggested, tidyLabel as ivTidyLabel, pickedItem, startFromItem, vesselProposal, proposalAnswers, gridItems, gridModelFromImport } from './importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
+import { wiringRows, wiringKind, portChoices, portFree, owChoiceText, owChoiceOf, wiredAs, rowProblem, applyWiring, portLocked, saveAsStart, saveAsCheck } from './wiring.js';      // the Wiring Table (Rule 6.43, Save as a Schema Rule 6.45)
 import { roleMatch, brewJobDevice } from './rolematch.js';      // Brew Process jobs from what each vessel is (Rule 6.44)
 import { pipeCrossings, crossBox, CROSS_EDGE } from './pipecross.js';      // a pipe crossing with no joint never looks joined (Rule 5.44)
 import { openColorPicker, hexToRgb, rgbText, rgbNums, parseRgb } from './colorpick.js';      // the Color Picker (Pickr, Rule 2.48)
@@ -845,6 +846,7 @@ function editDeco(n, o) {
 // Vessel widgets (app-only): electrically heated, gas heated, or an unheated mash tun. A background picture by path,
 // a label (alignment, color, size, show / hide), and IPs placed on them become its ports and move with it.
 const VESSELS = { vessel: 'Vessel (kettle, HLT, MLT ...)', pchiller: 'Plate chiller', ccoil: 'Chilling coil', herms: 'HERMS coil', trub: 'Trub filter', rims: 'RIMS tube',
+  grant: 'Wort Grant, blank (you set it)',      // the Wort Grant (OakBarn Brewery, 2026-12-13, Rule 5.50)
   bfit: 'Tab_Fitting (Bundled Fitting)', eqTee: 'Pipe tee', eqElbow90: 'Pipe 90° elbow', eqElbow45: 'Pipe 45° elbow', eqCross: 'Pipe cross',
   // the Stove Top Vessel (OakBarn Brewery, 2026-11-15, Rule 19.7): two of them. The older Electric heated vessel, Gas heated vessel,
   // Unheated mash tun, Cooling coil and Plate chiller are gone (OakBarn Brewery, 2026-11-13: "remove for now. We will build several
@@ -913,8 +915,13 @@ const EQ = {
   herms: { title: 'HERMS coil', types: ['Stainless 25 ft', 'Stainless 50 ft', 'Copper'], image: 'Images/Skynet/Other_Equipment/herms_coil.svg', size: [180, 180], tab: 'Equipment',
     ports: { wortIn: pt('Wort In', CORNERS.concat(SIDE4.slice(0, 2)), { on: true, def: 'Top Left', circuit: 'a' }), wortOut: pt('Wort Out', CORNERS.concat(SIDE4.slice(0, 2)), { on: true, def: 'Top Right', circuit: 'a' }),
       in2: pt('In 2', CORNERS.concat(SIDE4), { def: 'Bottom Left', circuit: 'b' }), out2: pt('Out 2', CORNERS.concat(SIDE4), { def: 'Bottom Right', circuit: 'b' }) } },
-  trub: { title: 'Trub filter', types: ['Inline filter', 'Hop rocket', 'Hop spider'], image: 'Images/Skynet/Other_Equipment/trub_filter.svg', size: [100, 170], tab: 'Equipment',
+  trub: { title: 'Trub filter', types: ['Inline filter', 'Hop rocket', 'Hop spider', 'Y strainer', 'Bazooka screen', 'Water filter'], image: 'Images/Skynet/Other_Equipment/trub_filter.svg', size: [100, 170], tab: 'Equipment',
     ports: { inlet: pt('Inlet', SIDE4.concat(CORNERS), { on: true, def: 'Top', circuit: 'a' }), outlet: pt('Outlet', SIDE4.concat(CORNERS), { on: true, def: 'Bottom', circuit: 'a' }) } },
+  // the Wort Grant (OakBarn Brewery, 2026-12-13: "so also a Trub Filter, wort Grant"; Rule 5.50): a small open pot the Mash Tun drains
+  // into, so the pump never pulls on the grain bed. Like a pipe, flow passes from its Wort In to its Wort Out (Rule 5.41)
+  grant: { title: 'Wort Grant', types: ['Wort Grant'], image: 'Images/Skynet/Other_Equipment/Skynet_Wort_Grant.svg', size: [120, 150], tab: 'Equipment',
+    ports: { inlet: pt('Wort In', [['Top Left', 0.25, 0], ['Top Center', 0.5, 0], ['Left High', 0, 0.2], ['Right High', 1, 0.2]], { on: true, def: 'Top Left', circuit: 'a' }),
+      outlet: pt('Wort Out', [['Right Low', 1, 0.833], ['Left Low', 0, 0.833], ['Bottom Center', 0.5, 1]], { on: true, def: 'Right Low', circuit: 'a' }) } },
   // RIMS tube (Fritz, 2026-10-22): wort in at the top of one end, out at the bottom of the other; the probe goes in one end and
   // the element in the other (both picked on the Tab_Vessel; neither is an IP, so no flow there)
   rims: { title: 'RIMS tube', types: ['RIMS'], image: 'Images/Skynet/Other_Equipment/Equipment_RIMS.svg', size: [200, 100], tab: 'Equipment',
@@ -1011,6 +1018,20 @@ function vpWork(g) {
   out.vpIface ??= devs.length === 1 ? devs[0].name : '';
   return out;
 }
+// Every Choose Port box is the same dropdown (OakBarn Brewery, 2026-12-13: "all choose Ports should be the same between Dialogs", Rule 2.85):
+// Available Ports, the free Ports that fit, best first, starting on (pick). A dialog whose Ports are worked out from more than one box (a RIMS
+// tube's element and probe, a vessel's parts: two can't share a Port) keeps its lists here by id; each change fills its boxes again.
+const PIN_LISTS = {};
+function pinListFill(sel, id, v) {
+  const L = PIN_LISTS[id] || { pins: [], dev: '' }, cur = String(sel.value || (v ?? '')), b = L.dev ? boardOfDevice({ device: L.dev }, S.config.devices) : null;
+  sel.replaceChildren(h('option', { value: '' }, !L.dev ? '(Interface first)' : L.pins.length ? '(pick)' : '(no free Port)'), ...L.pins.map(p => pinOption(p, b, L.proto, L.dev)),
+    ...(cur && !L.pins.map(String).includes(cur) ? [h('option', { value: cur, label: pinLabel(cur, b, L.proto) }, pinLabel(cur, b, L.proto))] : []));
+  sel.value = cur;
+}
+function setPinList(id, pins, proto, dev) {
+  PIN_LISTS[id] = { pins, proto, dev };
+  for (const sel of document.querySelectorAll(`select[data-pinlist="${id}"]`)) pinListFill(sel, id);
+}
 const vpProto = (kind, ptk) => kind === 'probe' || kind === 'thermowell' ? { type: 'temperature', ...tempKindOf(ptk) } : kind === 'float' ? { type: VB_FLOAT[0], ...VB_FLOAT[2] }
   : { type: 'digitalOut', subtype: kind === 'valve' ? 'valve' : 'element' };
 function vpFields(it, k, d) {
@@ -1019,7 +1040,7 @@ function vpFields(it, k, d) {
   const kind = it[k + '_part'], probe = kind === 'probe' || kind === 'thermowell', ow = probe && isOneWire(vpProto(kind, it[k + '_ptk']));
   return [[k + '_part', `${d.name}: on this IP`, 'sel', VP_KINDS, true],
     ...(probe ? [[k + '_ptk', `${d.name}: probe type`, 'sel', tempKinds().map(([a, b]) => [a, b]), true]] : []),
-    ...(!kind ? [] : ow ? [[k + '_pidx', `${d.name}: 1-Wire Index`, 'probe']] : [[k + '_pin', `${d.name}: Available Ports / Pins`, 'pin', 'vp_' + k]])];
+    ...(!kind ? [] : ow ? [[k + '_pidx', `${d.name}: 1-Wire Index`, 'probe']] : [[k + '_pin', `${d.name}: Available Ports`, 'pinlist', 'vp_' + k]])];
 }
 // the Available Ports lists of its parts: the free pins on its Interface that fit each one (two parts can't share a pin)
 function vpPinLists(w, g) {
@@ -1029,8 +1050,7 @@ function vpPinLists(w, g) {
     const kind = w[k + '_part'], proto = kind ? vpProto(kind, w[k + '_ptk']) : null;
     const taken = Object.keys(vwClassOf(g).ports).filter(x => x !== k && w[x + '_part'] && w[x + '_pin'] !== '' && w[x + '_pin'] !== undefined).map(x => String(w[x + '_pin']));
     const pins = proto && w.vpIface ? freePins({ ...proto, device: w.vpIface, name: '\0new' }, els, S.config.devices, proto.type === 'temperature' && ANALOG_TEMP.includes(proto.sensor)).filter(p => !taken.includes(String(p))) : [];
-    $('#pins-vp_' + k)?.remove();
-    document.body.append(h('datalist', { id: 'pins-vp_' + k }, ...pins.map(p => pinOption(p, boardOfDevice({ device: w.vpIface }, S.config.devices), proto, w.vpIface))));
+    setPinList('vp_' + k, pins, proto, w.vpIface);
   }
 }
 // make its parts (or bring them up to date) from vp (its Properties). Nothing changes when something is wrong (the error is thrown).
@@ -5902,7 +5922,10 @@ function setEditing(on) {
   undoList = []; grabWith.clear(); grabNoAsk = false; updUndoBtn();      // ↩ Put back and the grab pop-up start fresh (Rule 5.37)
   draft = on ? clone(S.config) : null;
   if (draft) for (const x of [...draft.elements, ...draft.graphics]) if (x) x._old = 1;      // made before this Edit layout (never saved)
-  if (draft && restoreBuild()) setTimeout(buildBackNote, 300);       // an unfinished Build kept on the Brain comes back on its 🔨 Build Tab (Rule 4.1)
+  // an unfinished Build kept on the Brain comes back on its 🔨 Build Tab (Rule 4.1); right after Save layout it says Saved, not "is back"
+  // (OakBarn Brewery, 2026-12-13: a Manual Valve on the Build Tab, Save layout, and only "is back" showed: it looked as if Save refused)
+  if (draft && restoreBuild()) { const sv = buildJustSaved; setTimeout(() => buildBackNote(sv), 300); }
+  buildJustSaved = false;
   buildKeptJson = on ? JSON.stringify(buildSnap()) : null;      // what the Brain holds now: kept again only after a change
   if (!on) $('#buildBack')?.remove();
   if (on) { const up = uprightKettles(draft.graphics); if (up.length) setTimeout(() => toast(`Set upright: ${up.join(', ')}. Kettles flip Horizontal only, never Vertical (Rule 5.5). Save layout keeps it.`), 300); }
@@ -7881,7 +7904,18 @@ const VESSEL_ROWS = [['🔨 Build a Vessel (a plain stainless pot, then its part
 // pipe fittings are TC Pipe Fittings now (Rule 5.25). Each row shows its plain name (it showed the hidden key, and did nothing, before)
 // then the Sparge Arm, the Steam Slayer and an Open IP (OakBarn Brewery, 2026-12-12: "In equipment add sparge arm and steam slayer and open IP";
 // Rule 5.47): the same pieces the Setup Interview and Vessel Device Builder put on a vessel, one by one, on the 🔨 Build Tab
-const EQUIP_ROWS = () => [...Object.entries(VESSELS).filter(([k]) => k !== 'vessel' && !['eqTee', 'eqElbow90', 'eqElbow45', 'eqCross'].includes(k)).map(([k, t]) => [t, () => addEquipment(k)]),
+// The chillers, the filters and the Wort Grant first, each by its plain name (OakBarn Brewery, 2026-12-13: "No way to add a chiller on
+// the build tab"; "so also a Trub Filter, wort Grant"; Rule 5.50): the Skynet Equipment Templates, with their own pictures and their
+// wort and water IPs, so pipes and hoses join them. The blank kinds follow, where every type and picture is set by hand.
+const EQUIP_NAMED = [['Counterflow chiller', 'Counterflow_Chiller'], ['Counterflow chiller, small', 'Counterflow_Chiller_Small'],
+  ['Copper counterflow chiller', 'Copper_Counterflow_Chiller'], ['Plate chiller', 'Plate_Chiller'], ['Immersion chiller', 'Immersion_Chiller'],
+  ['Immersion chiller, In and Out on one side', 'Immersion_Chiller_Same_Side'],
+  ['Copper Coil (immersion chiller, copper)', 'Immersion_Chiller', { material: 'copper' }],      // "a stand alone Copper Coil" (Material, Panel Update 5 #9)
+  ['Trub filter', 'Trub_Filter'], ['Hop Rocket (inline hop filter)', 'Hop_Filter_Inline'], ['Y Strainer', 'Y_Strainer'], ['Bazooka Screen', 'Bazooka_Screen'],
+  ['Water filter', 'Water_Filter'], ['Wort Grant', 'Wort_Grant']];
+const EQUIP_BLANK = { pchiller: 'Plate or counterflow chiller, blank (you set it)', ccoil: 'Chilling coil, blank (immersion or jacketed)', trub: 'Trub filter, blank (you set it)' };
+const EQUIP_ROWS = () => [...EQUIP_NAMED.filter(([, n]) => tplOf('vessel', n)).map(([t, n, extra]) => [t, () => vesselToBuild(tplOf('vessel', n), extra)]),
+  ...Object.entries(VESSELS).filter(([k]) => k !== 'vessel' && !['eqTee', 'eqElbow90', 'eqElbow45', 'eqCross'].includes(k)).map(([k, t]) => [EQUIP_BLANK[k] ?? t, () => addEquipment(k)]),
   ...EQUIP_PIECES.filter(([, n]) => tplOf('fitting', n)).map(([t, n]) => [t, () => addTcFit(n)]), ['Open IP', () => addIpFit('point')],
   ['▦ Manifold from a grid (circles and lines) ...', () => addManifoldGrid()]];      // the Manifold Grid (OakBarn Brewery, 2026-12-13, Rule 5.48)
 const EQUIP_PIECES = [['Sparge Arm', 'Sparge_Arm'], ['Steam Slayer', 'Steam_Slayer'], ['Steam Slayer with Reducer (2.0 TC)', 'Steam_Slayer_Reducer']];
@@ -7920,7 +7954,14 @@ function fillAddType() {
   fillPick($('#addIpType'), 'Elbows, Tees …', [['TC Pipe Fittings', TC_FIT_ROWS()], ['Valve Tees and Supply Manifolds (Rule 5.35)', MF_ROWS()], ['IPs, couplings and caps', FIT_ROWS()]]);
   fillClones();
 }
-$('#devKind').onchange = $('#wgtKind').onchange = () => fillAddType();
+// picking a Type opens its Add list at once (OakBarn Brewery, 2026-12-13: "The choice now says chillers, coils, filters and it does
+// nothing": the Type only narrowed the Add list beside it, so nothing seemed to happen). Where a browser can't open a list by itself
+// (showPicker), the Add list gets the focus and a short note says to pick there (Rule 5.50)
+const openAddList = (kind, add, what) => () => {
+  fillAddType(); if (!$(kind).value) return;
+  const s = $(add); try { s.showPicker(); } catch { s.focus(); toast(`Now pick one in ${what}`); }
+};
+$('#devKind').onchange = openAddList('#devKind', '#devAdd', 'Add Device'); $('#wgtKind').onchange = openAddList('#wgtKind', '#wgtAdd', 'Add Widget');
 for (const s of $$('#editBar select.typePick')) s.addEventListener('change', () => pickRun(s));
 $('#addManualValve').onclick = () => addIpFit('manualValve');
 // Value ➕, Time ➕, DateTime ➕ (Rule 4.5, Fritz 2026-11-05): one click, the same as Select Widget Type > Value, Time and DateTime Widgets
@@ -8002,10 +8043,14 @@ const owLimitWarn = (dev, c, count) => count > owLimit(c) ? `Heads up: ${count} 
 // the pins a new circuit can use on this Interface: its usual 1-Wire pin first (a Raspberry Pi has one 1-Wire pin only)
 function owFreePins(dev) {
   const d = owDev(dev), b = boardOf(d), P = pinProfile(b), els = (draft || S.config).elements, taken = new Set(oneWireCircuits(d).map(c => String(c.pin)));
+  // nor a Port already picked in the dialog that is open but not saved yet (OakBarn Brewery, 2026-12-13: the RIMS tube's heater on 15,
+  // then the New 1-Wire circuit offered D15 too; Rule 2.85)
+  for (const i of document.querySelectorAll('dialog[open] [data-kind="pin"]')) if (String(i.value ?? '').trim()) taken.add(String(i.value).trim().toUpperCase());
   if (b === 'pi') return taken.has(String(P.onewire)) ? [] : [String(P.onewire)];
   const free = freePins({ type: 'digitalIn', device: dev, name: '\0ow' }, els, S.config.devices, false).map(String).filter(p => !taken.has(p));
-  const usual = String(P.onewire ?? '');
-  const own = usual && !taken.has(usual) && !els.some(e => e.device === dev && !isOneWire(e) && pinsOf(e).map(String).includes(usual)) ? [usual] : [];
+  // its usual pin first, then its second (OakBarn Brewery, 2026-12-13: "D40 and a second choice for another 1-Wire circuit"; a Mega: D40, D41)
+  const usual = [P.onewire, BOARD_INFO[b]?.onewire2].filter(Boolean).map(String);
+  const own = usual.filter(u => !taken.has(u) && !els.some(e => e.device === dev && !isOneWire(e) && pinsOf(e).map(String).includes(u)));
   return [...new Set([...own, ...free])];
 }
 // the 1-Wire interview: a new circuit on an Interface. Saves it on the Interface and returns its number (null when closed).
@@ -8018,7 +8063,7 @@ async function owInterview(dev, pick = false) {
   const ok = await miniDialog(`New 1-Wire circuit: ${owCircuitId(w.dev, nextOneWireCircuit(owDev(w.dev)))}`, [
     ['_n', 'A 1-Wire circuit is one data pin with its 4.7k pull-up resistor; its DS18B20 probes all share it. The first probe on it gets Index 1.', 'note'],
     ...(pick && devs.length > 1 ? [['dev', 'Interface', 'sel', devs.map(d => [d.name, ifaceIdOf(d.name) ? `${ifaceIdOf(d.name)}: ${d.name}` : d.name])]] : []),
-    ['pin', 'Pin', 'sel', pins(w.dev).length ? pins(w.dev) : [['', '(no free pin)']]],
+    ['pin', 'Available Ports', 'sel', pins(w.dev).length ? pins(w.dev) : [['', '(no free Port)']]],
     ['power', 'Powered by', 'sel', OW_POWER],
     ['bits', 'Resolution', 'sel', OW_BITS.map(b => [String(b), b === 12 ? '12-bit (finest)' : b === 11 ? '11-bit (faster)' : '10-bit (fastest)'])]], w, '➕ Create circuit');
   if (!ok) return null;
@@ -8481,7 +8526,7 @@ async function buildBrewery(a, how) {
   // Draw my Own on the Manifold Grid (Rule 5.48): what is drawn there is built under the vessels; its Ports are asked after the build
   if (a.mfPick === 'own' && S.config.brewDefaults?.mfGrid?.circles?.length) {
     const m = mgFromFile(S.config.brewDefaults.mfGrid).m, bws = (vMade[0] || pMade[0])?.workspace || buildWs()?.name;
-    if (m && bws && !mgProblems(m).length) { try { const r = gridBuild(m, bws); if (r.ports.length) gridAfter = r.ports; } catch (err) { fails.push(`The Manifold Grid was not built (${err.message}).`); } }
+    if (m && bws && !mgProblems(m).length) { try { const r = gridBuild(m, bws); if (r.ports.length) gridAfter = r; } catch (err) { fails.push(`The Manifold Grid was not built (${err.message}).`); } }
     else if (m && mgProblems(m).length) fails.push(`The Manifold Grid was not built: ${mgProblems(m)[0]}`);
   }
   if (String(a.mfPick || '').startsWith('skynet') && vMade.length) {
@@ -8580,7 +8625,7 @@ async function buildBrewery(a, how) {
   await keepBuildNow();
   waterAfterSave = wantsWater(a.waterTabs) ? waterPick(a.waterTabs) : null;      // the Water Tab (and SPG Tab) once this build is saved (Rule 16.15)
   toast(`Built on the 🔨 Build Tab: ${made.join(', ') || 'no vessels'}${placed.size ? ` and ${placed.size} Devices` : ''}${mp ? ` and ${mp} Manual Pumps` : ''}. Pipe them, then Save (or ✅ Finish Build ...).${waterAfterSave ? ` The Water Tab${waterAfterSave === 'spg' ? ' and SPG Tab are' : ' is'} made when it is saved.` : ''}${fails.length ? ` Not built: ${fails.join(' ')}` : ''}`, fails.length > 0, fails.length ? 20000 : 12000);
-  if (gridAfter) await gridPortsDlg(gridAfter);      // then each one's Interface and Port (OakBarn Brewery, 2026-12-13)
+  if (gridAfter) await gridPortsDlg(gridAfter.ports, gridAfter.start);      // then each one's Interface and Port (OakBarn Brewery, 2026-12-13)
 }
 // Skynet's Pre-Made Manifold on the Build Tab (Rule 2.75, OakBarn Brewery, 2026-12-08, his "3 vessel 1 Pump with optional Fermenter
 // outlet", "one pump 3 vessels" and "One Vessel 1 Pump" pictures): under the vessels a Return row (each vessel's Tangential Inlet run
@@ -8692,6 +8737,7 @@ const MG_TIPS = {
   save: 'Save the grid as a Manifold Grid file (.json).',
   clear: 'Take every circle and line off the grid.',
   dir: 'Set the valve picked Horizontal (↔) or Vertical (↕): its lines leave it that way. Press it again to let its lines decide.',
+  imp: 'Put the motorized valves and pumps of the Importer\'s file on the grid, where they sat on their Tab, and each vessel over its Temperature Probe. Each one keeps its Label and starts on its own Interface and Port after 🔨 Build. Then draw the lines.',
 };
 const mgKept = () => { const f = S.config.brewDefaults?.mfGrid; return f ? mgFromFile(f).m || mgNew() : mgNew(); };
 async function mgKeep(m) {
@@ -8717,7 +8763,9 @@ function manifoldGridDialog({ build = true } = {}) {
       const pr = mgProblems(m); probs.replaceChildren(...pr.map(t => h('div', { class: 'warnTxt' }, '⚠ ' + t)));
       del.disabled = !pick; bld.disabled = !!pr.length;
       const vv = pickedValve(); hBtn.disabled = vBtn.disabled = !vv; hBtn.classList.toggle('on', vv?.dir === 'H'); vBtn.classList.toggle('on', vv?.dir === 'V');
-      note.textContent = from ? `Now click the circle to join ${mgLabel(m, m.nodes.find(n => n.id === from)) || 'the Joint'} to (Esc stops).` : MG_TIPS.tool;
+      const pn = pick?.node && m.nodes.find(n => n.id === pick.node);
+      const fn = from && m.nodes.find(n => n.id === from);
+      note.textContent = from ? `Now click the circle to join ${mgLabel(m, fn) || 'the Joint'}${fn?.label ? ` (${fn.label})` : ''} to (Esc stops).` : pn && (pn.label || pn.port) ? `${mgLabel(m, pn)}: ${[pn.label, pn.port ? `${pn.port.iface} Port ${pn.port.port}${pn.port.close ? ` + ${pn.port.close}` : ''}` : ''].filter(Boolean).join(', ')}` : MG_TIPS.tool;
     }
     pic.onclick = ev => {
       const t = ev.target.closest('[data-node],[data-line],[data-c]'); if (!t) return;
@@ -8743,6 +8791,15 @@ function manifoldGridDialog({ build = true } = {}) {
       if (r.problems.length) toast(`${f.name} was opened. Not put on the grid: ${r.problems.join(' ')}`, true, 15000);
     });
     const open = h('button', { type: 'button', 'data-help': MG_TIPS.open, onclick: () => fileIn.click() }, '📂 Open file…');
+    // the valves and pumps of the Importer's file (Rule 5.48; OakBarn Brewery, 2026-12-13: "Add to part of import")
+    const ipNow = () => S.config.brewDefaults?.importPorts;
+    const fromImp = h('button', { type: 'button', 'data-help': MG_TIPS.imp, hidden: !gridItems(ipNow()).length, onclick: guard(async () => {
+      const g = gridModelFromImport(ipNow());
+      if (!g.placed) throw new Error('The Importer\'s file kept no places for its valves and pumps. Open it again with 📥 on the Interfaces page, then try again.');
+      if (m.nodes.length && !await skyConfirm(`Put the ${g.placed} imported valves, pumps and vessels on the grid in place of what is drawn now?`, { ok: 'Put them', danger: false })) return;
+      m = g.m; pick = from = null; draw();
+      toast(`${g.placed} put on the grid from ${g.tab || 'the import'}. Hover a circle for its Label and Port, then draw the lines between them.${g.left.length ? ` No free point for: ${g.left.join(', ')}.` : ''}${g.problems.length ? ' ' + g.problems.join(' ') : ''}`, !!(g.left.length || g.problems.length), 12000);
+    }) }, '📥 From the import');
     const saveF = h('button', { type: 'button', 'data-help': MG_TIPS.save, onclick: () => download('Manifold_Grid.json', JSON.stringify(mgToFile(m), null, 1), 'application/json') }, '💾 Save file');
     const clear = h('button', { type: 'button', 'data-help': MG_TIPS.clear, onclick: guard(async () => { if (m.nodes.length && !await skyConfirm('Take every circle and line off the grid?', { ok: 'Clear', danger: true })) return; m = mgNew(); pick = from = null; draw(); }) }, 'Clear');
     const bld = h('button', { type: 'button', class: 'primary', 'data-help': MG_TIPS.build }, build ? '🔨 Build' : '✔ Use this');
@@ -8753,7 +8810,7 @@ function manifoldGridDialog({ build = true } = {}) {
     dlg.oncancel = ev => { ev.preventDefault(); if (from) { from = null; draw(); } else done(null); };
     bld.onclick = () => done(m);
     dlg.append(h('div', { class: 'bar dlgBar' }, h('h3', {}, '▦ Manifold Grid ', helpIcon(['manifold-grid'], () => done(null))), h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' }, bld, close, x)),
-      tools, h('div', { class: 'bar' }, del, hBtn, vBtn, open, saveF, clear, fileIn), note, pic, probs);
+      tools, h('div', { class: 'bar' }, del, hBtn, vBtn, fromImp, open, saveF, clear, fileIn), note, pic, probs);
     drawTools(); draw(); dlg.showModal();
   });
 }
@@ -8772,7 +8829,7 @@ async function gridBuildAndPorts(m, ws) {
   catch (err) { Object.assign(draft, keep); renderWs(); throw new Error('The Manifold was not built: ' + err.message); }
   renderTabs(); renderWs();
   toast(`Manifold built on the 🔨 Build Tab: ${r.pipes} pipes, ${r.fits} Tees and Elbows, ${r.items} valves, pumps and equipment.${r.notes.length ? ' ' + r.notes.join(' ') : ''} Save layout keeps it.`, false, 9000);
-  if (r.ports.length) await gridPortsDlg(r.ports);
+  if (r.ports.length) await gridPortsDlg(r.ports, r.start);
 }
 // the vessel a vessel circle stands for: the Build Tab's vessels of that kind, left to right, the first circle the first vessel
 const MG_ROLE = { HLT: /^HLT|Hot Liquor/i, MT: /^Mash|MLT|Mash Tun/i, BK: /Kettle|^BK|Boil/i, FV: /Ferment|^FV/i };
@@ -8784,7 +8841,7 @@ function gridBuild(m, ws) {
   const x0 = BUILD_AREAS.manifold.x + 60, y0 = yTop;
   const P = mgPlan(m, { cell: MG.build, x0, y0 }), pts = new Map(P.points.map(p => [p.key, p]));
   const bt = draft.workspaces.find(w => w.name === ws); if (bt) { bt.width = Math.max(+bt.width || 1600, x0 + (MG.cols - 1) * MG.build + 300); bt.height = Math.max(+bt.height || 900, y0 + (MG.rows - 1) * MG.build + 300); }
-  const size = defPipeIn(), out = { pipes: 0, fits: 0, items: 0, notes: [], ports: [] };
+  const size = defPipeIn(), out = { pipes: 0, fits: 0, items: 0, notes: [], ports: [], start: new Map() };      // start: the Interface and Port each starts on (an imported circle)
   const open = c => ({ id: null, c: c.map(Math.round) });
   const run = (A, B) => { const p = vbPipe(ws, A.id, B.id, A.c, B.c, size); out.pipes++;
     if (!A.id) p.from = endCoupling(p.points, 0, 1, ws); if (!B.id) p.to = endCoupling(p.points, 1, 0, ws); return p; };
@@ -8810,7 +8867,7 @@ function gridBuild(m, ws) {
   const byCode = c => m.nodes.filter(n => n.code === c);
   const centerOn = (gm, at) => { gm.x = Math.round(at[0] - (+gm.w || 150) / 2); gm.y = Math.round(at[1] - (+gm.h || 150) / 2); };
   const devName = base => { let i = 1; while (draft.elements.some(e => e.name === base + i) || draft.graphics.some(g => g.name === base + i)) i++; return base + i; };
-  const label = n => mgLabel(m, n).replace(/^EV/, 'Valve').replace(/^P(?= |$)/, 'Pump');
+  const label = n => n.label || mgLabel(m, n).replace(/^EV/, 'Valve').replace(/^P(?= |$)/, 'Pump');
   const later = [];      // the pieces put on after the pipes
   // a Check Valve (its Template's two openings, Start and End, Left and Right): on its circle, the way the line runs; Flip turns its arrow
   function checkOn(p, dirs) {
@@ -8845,7 +8902,7 @@ function gridBuild(m, ws) {
       const pre = skyDevPreset(MBV_TPL) || clone(PRESETS.valve);
       it = { ...pre, name: devName('ValveNew'), workspace: ws, label: label(n), orientation: level ? 'h' : 'v', imageOverlay: newOverlay('valve') };
       if (!it.w) it.w = it.h = 150;
-      centerOn(it, p.at); draft.elements.push(it); out.ports.push(it);
+      centerOn(it, p.at); draft.elements.push(it); out.ports.push(it); if (n.port) out.start.set(it.name, n.port);
     } else continue;
     out.items++;
     const cut = splitPipeFor(it); if (cut && !cut.ok) out.notes.push(cut.text);
@@ -8861,7 +8918,7 @@ function gridBuild(m, ws) {
     const n = p.node; out.items++;
     if (n.code === 'P') {
       const e = { ...clone(PRESETS.pump), name: devName('PumpNew'), workspace: ws, label: label(n), imageOverlay: newOverlay('pump') };
-      centerOn(e, p.at); draft.elements.push(e); out.ports.push(e); hoseTo(p, devIps(e));
+      centerOn(e, p.at); draft.elements.push(e); out.ports.push(e); if (n.port) out.start.set(e.name, n.port); hoseTo(p, devIps(e));
     } else if (n.code === 'HB') {
       const g = { id: newId(), kind: 'ip', fitting: 'manualValve', workspace: ws, w: 90, h: 90, color: '#8a8f96', confirmation: true, image: TAP_PIC, label: tapLabel(draft.graphics), mvFlipH: false, mvFlipV: false };
       centerOn(g, p.at); draft.graphics.push(g); giveName(g, draft.graphics); hoseTo(p, mvEnds(g).filter(q => q.tap));
@@ -8924,10 +8981,17 @@ function gridBuild(m, ws) {
 // After 🔨 Build (OakBarn Brewery, 2026-12-13: "Once the manifold is built a new dialog with DDLB beside each thing needing a port"): each
 // Motorized Valve and Pump with an Interface and a Port dropdown; Save gives them their Ports and Suggested Names (Rule 3.1). Close leaves
 // them with no Port, to set in their Properties or the Wiring Table.
-async function gridPortsDlg(list) {
+async function gridPortsDlg(list, start = new Map()) {
   const devs = draft.devices || S.config.devices || [];
   if (!devs.length) { toast('No Interface yet: give the new valves and pumps their Ports in their Properties once a board is added.', false, 8000); return; }
   const picks = new Map(list.map(e => [e.name, { iface: devs.length === 1 ? devs[0].name : '', port: '' }]));
+  // an imported circle starts on its own Interface and Port when that Port is still free (OakBarn Brewery, 2026-12-13: "The ddlb could
+  // also be filled as it is known"), one by one so two never start on the same Port; a Dual Throw valve keeps its second Port too
+  const othersOf = e => draft.elements.filter(x => x !== e).map(x => picks.has(x.name) && picks.get(x.name).port ? wiredAs(x, picks.get(x.name).iface, picks.get(x.name).port) : x);
+  const fromImp = new Set();
+  for (const e of list) { const s0 = start.get(e.name); if (!s0 || !devs.some(d => d.name === s0.iface)) continue;
+    if (!portFree(e, s0.iface, s0.port, othersOf(e), devs)) continue;
+    const p = picks.get(e.name); p.iface = s0.iface; p.port = String(s0.port); if (s0.close && e.subtype === 'valve' && portFree(e, s0.iface, s0.close, othersOf(e), devs)) p.close = String(s0.close); fromImp.add(e.name); }
   return new Promise(res => {
     const dlg = h('dialog', { class: 'wiringDlg mgPortsDlg', 'data-nomenu': '' }); document.body.append(dlg);
     const body = h('tbody');
@@ -8936,11 +9000,13 @@ async function gridPortsDlg(list) {
       body.replaceChildren(...list.map(e => {
         const p = picks.get(e.name);
         const ifSel = h('select', { 'aria-label': `Interface of ${e.label}` }, h('option', { value: '' }, '(pick)'), ...devs.map(d => h('option', { value: d.name }, ifaceIdOf(d.name) ? `${ifaceIdOf(d.name)}: ${d.name}` : d.name)));
-        ifSel.value = p.iface; ifSel.onchange = () => { p.iface = ifSel.value; p.port = ''; draw(); };
-        const free = p.iface ? portChoices(e, p.iface, others(e), devs) : [];
+        ifSel.value = p.iface; ifSel.onchange = () => { p.iface = ifSel.value; p.port = ''; delete p.close; fromImp.delete(e.name); draw(); };
+        const free = p.iface ? portChoices(e, p.iface, others(e), devs) : [], s0 = start.get(e.name);
+        if (s0 && s0.iface === p.iface && !free.includes(String(s0.port)) && portFree(e, p.iface, s0.port, others(e), devs)) free.unshift(String(s0.port));      // its own old Port
         const portSel = h('select', { class: 'pinSel', 'aria-label': `Port of ${e.label}` }, h('option', { value: '' }, !p.iface ? '(Interface first)' : free.length ? '(pick)' : '(no free Port)'), ...free.map(x => h('option', { value: x }, x)));
-        portSel.value = p.port; portSel.onchange = () => { p.port = portSel.value; draw(); };
-        return h('tr', {}, h('td', {}, e.label), h('td', {}, e.subtype === 'pump' ? 'Pump' : 'Motorized Valve'), h('td', {}, ifSel), h('td', {}, portSel));
+        portSel.value = p.port; portSel.onchange = () => { p.port = portSel.value; delete p.close; fromImp.delete(e.name); draw(); };
+        return h('tr', fromImp.has(e.name) ? { class: 'ivGuess', title: 'From the Importer\'s file: its own Interface and Port. Check it.' } : {}, h('td', {}, e.label), h('td', {}, e.subtype === 'pump' ? 'Pump' : 'Motorized Valve'), h('td', {}, ifSel),
+          h('td', {}, portSel, p.close ? h('span', { class: 'muted', title: 'Dual Throw: the second Port, from the Importer\'s file' }, ` + ${p.close}`) : ''));
       }));
     }
     const save = h('button', { type: 'button', class: 'primary', title: 'Give each one the Port picked, and its Suggested Name. A row with no Port picked stays with none.' }, '💾 Save');
@@ -8951,11 +9017,12 @@ async function gridPortsDlg(list) {
     save.onclick = () => {
       let n = 0;
       for (const e of list) { const p = picks.get(e.name); if (!p.iface || !p.port) continue;
-        Object.assign(e, wiredAs(e, p.iface, p.port)); const old = e.name; e.name = deviceSuggestion(e); if (old !== e.name) for (const g of draft.graphics) for (const k of ['from', 'to']) if (String(g[k] || '').startsWith(`dev:${old}:`)) g[k] = g[k].replace(`dev:${old}:`, `dev:${e.name}:`); n++; }
+        Object.assign(e, wiredAs(e, p.iface, p.port)); if (p.close) e.dualThrowChannel = p.close;
+        const old = e.name; e.name = deviceSuggestion(e); if (old !== e.name) for (const g of draft.graphics) for (const k of ['from', 'to']) if (String(g[k] || '').startsWith(`dev:${old}:`)) g[k] = g[k].replace(`dev:${old}:`, `dev:${e.name}:`); n++; }
       toast(`${n} of ${list.length} given a Port. Save layout keeps it.`); done();
     };
     dlg.append(h('div', { class: 'bar dlgBar' }, h('h3', {}, '🔌 Ports for the new Manifold'), h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' }, save, close, x)),
-      h('p', { class: 'muted' }, 'Pick the Interface and Port of each valve and pump the Manifold Grid built.'),
+      h('p', { class: 'muted' }, 'Pick the Interface and Port of each valve and pump the Manifold Grid built.'), ...(fromImp.size ? [h('p', { class: 'ivGuessNote' }, `${fromImp.size} start on their own Interface and Port from the Importer's file (shaded). Check each one.`)] : []),
       h('table', { class: 'grid wiringTable' }, h('thead', {}, h('tr', {}, h('th', {}, 'Label'), h('th', {}, 'Device Type'), h('th', {}, 'Interface'), h('th', {}, 'Port'))), body));
     draw(); dlg.showModal();
   });
@@ -9914,6 +9981,8 @@ async function askDefaultProbe(label, box) {
   toast(`${label} is the Default Temperature Probe`);
 }
 document.addEventListener('change', ev => { const t = ev.target; if (t?.matches?.('select[data-k="probeType"]') && t.value) askDefaultProbe(t.value, t).catch(e => toast(e.message, true)); }, true);
+// the RIMS tube's (and Integrated kettle's) Temperature Probe too: its box is drawn again on each pick, so it is asked once a dialog
+document.addEventListener('change', ev => { const t = ev.target; if (t?.matches?.('#dlgBody select[data-k="tempKind"]') && t.value) askDefaultProbe(t.selectedOptions[0]?.textContent, t.closest('dialog')).catch(e => toast(e.message, true)); }, true);
 // Vessel 1 of the Setup Interview: the one vessel ('vessel') or Vessel 1 of 2 or more ('v1'); its answers set the defaults
 const isVesselOne = v => v === 'vessel' || v === 'v1';
 const useSeeded = new Set();      // the What is Vessel n used for? pages already started on the use still needed (once each interview)
@@ -10144,23 +10213,35 @@ const elSettings = type => (Array.isArray(F[type]) ? F[type] : []).filter(([k]) 
 const intEls = g => ({ heat: draft.elements.find(e => e.integratedIn === g.id && e.integratedAs === 'heat'), temp: draft.elements.find(e => e.integratedIn === g.id && e.integratedAs === 'temp') });
 function rimsWork(g) {
   const { heat, temp } = g ? intEls(g) : {}, devs = S.config.devices || [];
-  return { iface: heat?.device ?? temp?.device ?? (devs.length === 1 ? devs[0].name : ''), heatCtl: (isHeatElem(heat) ? { onoff: 'pid', dutyCycle: 'dutyCycle', hysteresis: 'hysteresis', pid: 'pid', deadband: 'pid' }[startMethod(heat)] : heat?.type) || 'pid', heatPin: heat?.channel ?? '',
-    tempKind: temp ? tempKey(temp) : tempKinds()[0][0], tempPin: temp?.channel ?? '', tempProbe: temp?.probeIndex ?? '', tempProbeCircuit: temp?.probeIndex ? owCircuitOf(temp) : '',
-    ...Object.fromEntries(elSettings(heat?.type || 'pid').map(([k]) => ['el_' + k, heat?.[k]])) };
+  // its Control: the method its Heating Element starts with (Rule 6.19); its settings are read by that Control's names
+  const ctl = (isHeatElem(heat) ? { onoff: 'pid', dutyCycle: 'dutyCycle', hysteresis: 'hysteresis', pid: 'pid', deadband: 'pid', pwm: 'pwmOut' }[startMethod(heat)] : heat?.type) || 'pid';
+  return { iface: heat?.device ?? temp?.device ?? (devs.length === 1 ? devs[0].name : ''), heatCtl: ctl, heatPin: heat?.channel ?? '',
+    tempKind: temp ? tempKey(temp) : rimsDefProbe(), tempPin: temp?.channel ?? '', tempProbe: temp?.probeIndex ?? '', tempProbeCircuit: temp?.probeIndex ? owCircuitOf(temp) : '',
+    ...Object.fromEntries(elSettings(ctl).map(([k]) => ['el_' + k, heat?.[k]])) };
 }
 function rimsFields(w, add) {      // add: the Add box, numbered as the Model's (1. Label, Label Visible, 2. Interface; Rule 18.47)
-  const ow = isOneWire({ type: 'temperature', ...tempKindOf(w.tempKind) });
-  // the thermowell is part of the heating element (Fritz, 2026-10-26): its probe is the element's Input
-  return [['iface', add ? '2. Interface' : 'Interface', 'dev'],
-    ['_dt', `Device Type: ${intWhat(w)[0]}, a Skynet_Integrated_Device. Its heating element, with its thermowell, is built in.`, 'note'],
-    ['_he', 'Heating element', 'head'],
-    ['heatCtl', 'Control', 'sel', HEAT_CTL, true],
-    ['heatPin', 'Available Ports / Pins: heating element', 'pin', 'rimsHeat'],
-    ...elSettings(w.heatCtl).map(([k, ...r]) => ['el_' + k, ...r]),
-    ['_tw', 'Heating element: its thermowell (the temperature it holds)', 'head'],
-    ['tempKind', 'Temperature probe in the thermowell', 'sel', tempKinds().map(([k, l]) => [k, l]), true],
-    ow ? ['tempProbe', '1-Wire Index: thermowell probe', 'probe'] : ['tempPin', 'Available Ports / Pins: thermowell probe', 'pin', 'rimsTemp']];
+  const ow = !!w.tempKind && isOneWire({ type: 'temperature', ...tempKindOf(w.tempKind) });
+  // OakBarn Brewery's RIMS tube markup (2026-12-13, Rule 2.84): the element's Port beside the Interface; the probe's Port (or its 1-Wire
+  // Index, never both) beside the probe; everything after Control follows the Control picked; short boxes share a line, no scroll bar.
+  // Active Low, Enabled at Start and Reversed (cooling) have little use on a RIMS tube: kept, out of the way in More Settings ⬢.
+  const els = elSettings(w.heatCtl).map(([k, l, ...r]) => RIMS_WORDS[k] ? ['el_' + k, RIMS_WORDS[k][0], ...rimsTip(r, elemTip(k) || RIMS_WORDS[k][1])] : ['el_' + k, l, ...r]), more = els.filter(f => RIMS_MORE.includes(f[0].slice(3)));
+  return [['iface', add ? '2. Interface' : 'Interface', 'dev', null, false, false, { tip: `The board the ${intWhat(w)[0]} is wired to.`,
+    with: ['heatPin', 'Available Ports', 'pinlist', 'rimsHeat', false, false, { tip: 'The Port its heating element is wired to.' }] }],
+    ['_he', 'Heating Element', 'head'],
+    ['heatCtl', 'Control', 'sel', HEAT_CTL, true, false, { tip: `Device Type: ${intWhat(w)[0]}, a Skynet_Integrated_Device. Its heating element, with its thermowell and probe, is built in. Control is how the heating element is run; the boxes under it follow the Control picked.` }],
+    ['tempKind', 'Temperature Probe', 'sel', [['', CHOOSE_PROBE], ...tempKinds().map(([k, l]) => [k, l])], true, false, { tip: 'The probe in its thermowell: the temperature it holds.',
+      with: ow ? ['tempProbe', '1-Wire Index', 'probe', null, false, false, { tip: 'The 1-Wire Index of the probe in its thermowell. A 1-Wire probe has no Port of its own.' }]
+        : ['tempPin', 'Available Ports', 'pinlist', 'rimsTemp', false, false, { tip: 'The Port the probe in its thermowell is wired to.' }] }],
+    ...els.filter(f => !more.includes(f)),
+    ...(more.length ? [['_more', 'More Settings', 'ro', more.map(f => titleCase(f[1])).join(', '), false, false, { tip: 'Settings a RIMS tube rarely needs. Press the ⬢ to see or change them.', attr: { title: 'More Settings', fields: more } }]] : [])];
 }
+const RIMS_MORE = ['activeLow', 'enabled', 'reversed'];
+// its Probe list is every Probe Type list (PR 700): the Build Tab probe words, starting on Choose Probe, or on the Default Temperature
+// Probe when one is set (☰ Menu > Default settings > Probe Type); the first pick asks to make it the Default
+const rimsDefProbe = () => tempKinds().find(([, l]) => l === S.config?.brewDefaults?.defProbeType)?.[0] || '';
+// shorter names, so each fits beside its box (the rest goes in its Hover Help)
+const RIMS_WORDS = { calcTime: ['Calc Time (s)', 'How often, in seconds, the PID works out a new output %.'], onOffset: ['Offset', ''], onDelay: ['On Delay (s)', ''] };
+const rimsTip = (r, tip) => { const g = [...r]; while (g.length < 4) g.push(g.length === 1 ? null : false); g[4] = { ...(g[4] || {}), tip }; return g; };
 // the Available Ports lists of the two pickers: the free pins on the Interface that fit each Device (best first)
 function rimsPinLists(w, g) {
   const own = g ? Object.values(intEls(g)).filter(Boolean) : [], els = draft.elements.filter(e => !own.includes(e)), tk = tempKindOf(w.tempKind);
@@ -10169,10 +10250,7 @@ function rimsPinLists(w, g) {
     rimsTemp: w.iface ? freePins(protos.rimsTemp, els, S.config.devices, ANALOG_TEMP.includes(tk.sensor)) : [] };
   lists.rimsHeat = lists.rimsHeat.filter(p => p !== String(w.tempPin ?? ''));       // the two can't share a pin
   lists.rimsTemp = lists.rimsTemp.filter(p => p !== String(w.heatPin ?? ''));
-  for (const [k, pins] of Object.entries(lists)) {
-    $('#pins-' + k)?.remove();
-    document.body.append(h('datalist', { id: 'pins-' + k }, ...pins.map(p => pinOption(p, boardOfDevice({ device: w.iface }, S.config.devices), protos[k], w.iface))));
-  }
+  for (const [k, pins] of Object.entries(lists)) setPinList(k, pins, protos[k], w.iface);
 }
 // make the RIMS tube's (or kettle's) own Devices, or bring them up to date, from w (its Properties). tab: the Tab it is on; label: its Label.
 // Nothing changes when something is wrong (the error is thrown). No Interface and no Ports: it has no Devices yet.
@@ -10182,6 +10260,7 @@ function applyRims(g, w, tab, label) {
   if (!h0 && !t0 && none(w.iface) && none(w.heatPin) && none(w.tempPin) && none(w.tempProbe)) return;
   if (none(w.iface)) throw new Error(`Pick the Interface the ${intWhat(g)[0]} is wired to`);
   if (none(w.heatPin)) throw new Error('Pick the Port for the heating element');
+  if (none(w.tempKind)) throw new Error('Pick the Temperature Probe in its thermowell');
   if (ow ? none(w.tempProbe) : none(w.tempPin)) throw new Error(ow ? 'Pick the 1-Wire Index of the temperature probe' : 'Pick the Port for the temperature probe');
   const base = String(label || intWhat(g)[1]).trim();
   const heat = { ...(h0 ? clone(h0) : { w: 130, h: 60, enabled: false }), type: w.heatCtl, device: w.iface, channel: w.heatPin, workspace: tab, integratedIn: g.id, integratedAs: 'heat' };
@@ -10219,7 +10298,7 @@ async function newIntegratedDevice(tname) {
   const w = { ...rimsWork(null), template: t.name, vesselType: t.vesselType, label: lbl };
   // the Add box in the Model's order (Rule 18.47, "Recheck dialogs" 2026-11-18): 1. Label, Label Visible, 2. Interface, then its parts
   const fields = o => [['label', '1. Label', 'text', null, false, false, { tip: `Shown on the Tab, for example ${lbl}.` }], ['labelVisible', 'Label Visible', 'yn', true],
-    ...rimsFields(o, true).map(f => f[0] === 'iface' ? [...f.slice(0, 3), 'addnew'] : f)];
+    ...rimsFields(o, true).map(f => f[0] === 'iface' ? [...f.slice(0, 3), 'addnew', ...f.slice(4)] : f)];
   const body = $('#dlgBody'), oks = $$('#dlg button[value="ok"]'), refresh = () => { const x = { ...w }; try { readFields(x, body); } catch { } rimsPinLists(x, null); };
   const addIface = ev => { if (ev.target.dataset?.k === 'iface' && ev.target.value === ADD_IFACE) $('#dlg').close('addIface'); };
   for (const b of oks) b.textContent = '➕ Add Device';
@@ -10613,11 +10692,12 @@ async function addVessel(how) {      // how: 'widget' or 'integrated' (the Vesse
   return isIntegratedVessel(t) ? newIntegratedDevice(t.name) : vesselToBuild(t);
 }
 // a copy of a Vessel Template on the Build Tab, its Properties open
-function vesselToBuild(t) {
+function vesselToBuild(t, extra) {      // extra: set on the new copy (the Copper Coil's Material, Rule 5.50)
   if (!t) return toast('That Template is gone', true);
   const taken = [...draft.graphics.map(x => x.name), ...draft.elements.map(e => e.name)].filter(Boolean);
   const from = buildWs()?.name === wsName ? buildWs().from || wsName : wsName;
   addTemplateToTab('vessel', t, from, bundleName(t.name, tabIdOf(from) || 'Build', taken));
+  const g = extra && sel && draft.graphics.find(x => x.id === sel.id); if (g) { Object.assign(g, extra); renderWs(); }
   if (sel) editItem('gfx', sel.id);
 }
 // a vessel's Drain or Tangential valve: Choose (nothing picked, an Open IP, red) first (OakBarn Brewery, 2026-12-05: "Why is this not Choose?")
@@ -11567,7 +11647,7 @@ async function potPortsDlg(g) {
   const fields = w => [['_pn', 'Pick the Interface these parts are wired to, then each part\'s Port. Save makes them all, built into the vessel, each named with its Suggested Name. ✖ Close leaves them to pick one at a time in the Vessel Builder panel.', 'note'],
     ['vpIface', 'Interface the parts are wired to', 'dev'],
     ...want.map(([k, kind]) => { const n = spot(k) + (kind === 'thermowell' ? ' (in its Thermowell)' : '');
-      return (kind === 'probe' || kind === 'thermowell') && isOneWire(vpProto(kind, w[k + '_ptk'])) ? [k + '_pidx', `${n}: 1-Wire Index`, 'probe'] : [k + '_pin', `${n}: Available Ports / Pins`, 'pin', 'vp_' + k]; })];
+      return (kind === 'probe' || kind === 'thermowell') && isOneWire(vpProto(kind, w[k + '_ptk'])) ? [k + '_pidx', `${n}: 1-Wire Index`, 'probe'] : [k + '_pin', `${n}: Available Ports`, 'pinlist', 'vp_' + k]; })];
   const refresh = () => { const x = { ...o }; try { readFields(x, $('#dlgBody')); } catch { } vpPinLists(x, g); };
   vpPinLists(o, g); $('#dlgBody').addEventListener('change', refresh);
   try {
@@ -12296,7 +12376,8 @@ function restoreBuild() {
 }
 // A kept Build that comes back says so, with one click to Discard it (OakBarn Brewery, 2026-11-16: "even if the Build was still in the
 // Build mode after restarting, one click to discard"). Discard lets its Ports go; ↩ Undo shows for a few seconds after.
-function buildBackNote() {
+let buildJustSaved = false;
+function buildBackNote(saved = false) {
   $('#buildBack')?.remove();
   const b = buildWs(); if (!editing || !b) return;
   const bar = h('div', { id: 'buildBack', role: 'status' });
@@ -12308,7 +12389,9 @@ function buildBackNote() {
     show(h('span', {}, 'Build discarded: its Ports are free again.'), snap ? h('button', { type: 'button', onclick: undo(snap) }, '↩ Undo') : '');
     clearTimeout(bar._t); bar._t = setTimeout(close, 8000);
   });
-  show(h('span', {}, `Your unfinished Build is back on the 🔨 ${b.name}.`), h('button', { type: 'button', class: 'danger', title: 'Throw this Build away and free its Ports (↩ Undo shows for a few seconds)', onclick: discard }, '🗑 Discard Build'));
+  const what = buildItems(b).map(x => x.label || x.name).filter(Boolean), list = what.length > 3 ? `${what.slice(0, 3).join(', ')} and ${what.length - 3} more` : what.join(', ');
+  show(h('span', {}, saved ? `Layout saved. Your Build${list ? ` (${list})` : ''} is kept on the 🔨 ${b.name}: it goes on its Tab when you press ✅ Finish Build ...`
+    : `Your unfinished Build is back on the 🔨 ${b.name}.`), h('button', { type: 'button', class: 'danger', title: 'Throw this Build away and free its Ports (↩ Undo shows for a few seconds)', onclick: discard }, '🗑 Discard Build'));
   document.body.append(bar);
 }
 function buildKeptNote() {
@@ -12605,9 +12688,10 @@ const saveLayout = guard(async ({ leave = false } = {}) => {
   const procNote = await writeProcCopies();       // the Processes copied with a copied Tab (Rule 4.8)
   const note = renameNote(r) + procNote + (rejoined ? ` Joined ${rejoined} pipe end${rejoined === 1 ? '' : 's'} back on ${rejoined === 1 ? 'its IP' : 'their IPs'}.` : '');
   const kept = snap ? (leave ? ' Your Build is kept: it comes back on the 🔨 Build Tab the next time you open Edit layout.' : ' Your Build stays open on the 🔨 Build Tab: ✅ Finish Build ... when it is done.') : '';
-  toast((r?.version ? `Layout saved. New Schema version: ${r.version}` : 'Layout saved') + note + kept, false, note || kept ? 9000 : 0);
+  const keepOpen = snap && !leave;      // the Build stays open: its note says Layout saved, so the toast has only the rest (one message)
+  if (!keepOpen || r?.version || note) toast((r?.version ? `Layout saved. New Schema version: ${r.version}` : 'Layout saved') + note + (keepOpen ? '' : kept), false, note || kept ? 9000 : 0);
   editing = false; await load();
-  if (snap && !leave) { setEditing(true); const b = buildWs(); if (b) { wsName = b.name; $('#editHint').textContent = BUILD_HINT; renderTabs(); renderWs(); } else if (bTab) wsName = bTab; }
+  if (keepOpen) { buildJustSaved = true; setEditing(true); const b = buildWs(); if (b) { wsName = b.name; $('#editHint').textContent = BUILD_HINT; renderTabs(); renderWs(); } else if (bTab) wsName = bTab; }
   else { setEditing(false); if (!snap) afterInterviewBuild(); }      // the Setup Interview's Water Tab and Brew Processes, once its Build is done and saved (Rule 16.15)
 });
 // the Update Version switch is remembered on this browser
@@ -12965,9 +13049,10 @@ function stepperFields(it) {
   return [['device', 'Device (board)', 'dev'],
     ['driver', 'Driver board (picking one fills in its usual settings)', 'stpick', 'driver'],
     ['wiring', 'Wired with', 'sel', [['stepDir', 'STEP and DIR pins (A4988, DRV8825, TMC, TB6600, DM542)'], ['fourWire', '4 coil pins (ULN2003 board, L298N)']], true],
-    ...(four ? [['channel', 'IN1 pin', 'pin', 'digital'], ['pin2', 'IN2 pin', 'pin', 'digital'], ['pin3', 'IN3 pin', 'pin', 'digital'], ['pin4', 'IN4 pin', 'pin', 'digital']]
-      : [['channel', 'STEP pin', 'pin', 'digital'], ['dirPin', 'DIR (direction) pin', 'pin', 'digital'],
-        ['enablePin', 'ENABLE pin', 'pin', 'digital', false, false, { tip: 'Empty: not wired, driver always on.' }],
+    // every Port box is the same Available Ports dropdown (OakBarn Brewery, 2026-12-13: "all choose Ports should be the same between Dialogs")
+    ...(four ? [['channel', 'IN1 pin', 'pin', 'digital'], ['pin2', 'IN2 Port', 'pinsel', 'digital'], ['pin3', 'IN3 Port', 'pinsel', 'digital'], ['pin4', 'IN4 Port', 'pinsel', 'digital']]
+      : [['channel', 'STEP pin', 'pin', 'digital'], ['dirPin', 'DIR (direction) Port', 'pinsel', 'digital'],
+        ['enablePin', 'ENABLE Port', 'pinsel', 'digital', false, false, { tip: 'Empty: not wired, driver always on.' }],
         ['enableLevel', 'The driver is ON when the ENABLE pin is', 'sel', [['low', 'LOW (A4988, DRV8825, TMC, and TB6600 / DM542 with ENA- to GND)'], ['high', 'HIGH']]],
         ['pulseUs', 'Shortest STEP pulse in microseconds', 'num', null, false, false, { tip: 'Empty: what the driver needs.' }]]),
     ['invertDir', 'Reverse the direction', 'yn'],
@@ -12979,7 +13064,7 @@ function stepperFields(it) {
     ['maxSpeed', 'Top speed (units per second)', 'num'], ['accel', 'Speeds up and slows down by (units per second, each second)', 'num', null, false, false, { tip: 'Empty: 2 x top speed.' }],
     ['holdWhenIdle', 'Keep the motor powered when stopped (holds its place, runs warm)', 'yn', true],
     ['minPos', 'Lowest position allowed', 'num', null, false, false, { tip: 'Empty: no limit.' }], ['maxPos', 'Highest position allowed', 'num', null, false, false, { tip: 'Empty: no limit.' }],
-    ['homePin', 'Home switch pin on the same board', 'pin', 'digital', false, false, { tip: 'Empty: no switch.' }],
+    ['homePin', 'Home switch Port', 'pinsel', 'digital', false, false, { tip: 'Empty: no switch. On the same board.' }],
     ['homeSwitch', 'Home switch', 'sel', [['no', 'Normally open, closes to GND when hit'], ['nc', 'Normally closed to GND, opens when hit']]],
     ['homeDir', 'Home switch is at the', 'sel', [['minus', 'low end (homing turns backward)'], ['plus', 'high end (homing turns forward)']]],
     ['homeSpeed', 'Homing speed (units per second)', 'num', null, false, false, { tip: 'Empty: 1/4 of top speed.' }], ['homePosition', 'Position at the home switch', 'num', null, false, false, { def: 0 }],
@@ -15320,19 +15405,29 @@ function fieldOne([key, label, kind, opts, rerender], obj) {
   else if (kind === 'ws') input = h('select', { 'data-k': key, 'data-kind': kind, title: PICK_TIP }, ...draft.workspaces.filter(w => !String(opts).startsWith('addnew') || !w.build).map(w => h('option', { value: w.name, ...(w.name === v ? { selected: true } : {}) }, w.id ? `${w.id}: ${w.name}` : w.name)),      // Fritz, 2026-11-04: "Tab ID: Tab Name", e.g. BH: Brewhouse
     ...(String(opts).startsWith('addnew') ? [h('option', { value: ADD_TAB }, '➕ Add new Tab…')] : []),
     ...(wsTplOption ? [h('option', { value: TO_TPL, ...(v === TO_TPL ? { selected: true } : {}) }, '📁 Templates (Finish Build ... saves it as a Template)')] : []));
+  else if (kind === 'pinlist') {     // Available Ports worked out by its dialog (setPinList): the same dropdown as pinsel (Rule 2.85)
+    input = h('select', { 'data-k': key, 'data-kind': 'pin', 'data-pinlist': opts, class: 'pinSel' });
+    pinListFill(input, opts, v);
+  }
   else if (kind === 'pinsel') {      // Available Ports: the free pins on the Interface that fit this Device, and its own pin
     input = h('select', { 'data-k': key, 'data-kind': 'pin', class: 'pinSel' });
     input._fill = dev => {
       // the Dual Throw second Port (Rule 6.22): any free Port on the Interface but the Device's own; empty = None
       const dual = key === 'dualThrowChannel';
-      const w = { ...obj, device: dev, name: '\0new', ...(dual ? { dualThrowChannel: undefined } : {}) };
-      const ps = !dev ? [] : freePins(w, (draft || S.config).elements.filter(x => x.name !== obj.name), S.config.devices, opts === 'analog').filter(p => !dual || !samePin(p, obj.channel));
+      // a second Port of a Device (a stepper's DIR, ENABLE or Home switch): judged as a plain pin of its own, not with the Device's other Ports
+      const extra = !dual && key !== 'channel' && opts !== 'analog', w = extra ? { type: key === 'homePin' ? 'digitalIn' : 'digitalOut', device: dev, name: '\0new' }
+        : { ...obj, device: dev, name: '\0new', ...(dual ? { dualThrowChannel: undefined } : {}) };
+      input._dev = dev;
+      // a Port picked in another box of the same dialog is not offered again (a stepper's STEP, DIR, ENABLE and Home switch)
+      const picked = [...(input.closest('dialog')?.querySelectorAll('[data-kind="pin"]') || [])].filter(i => i !== input).map(i => String(i.value ?? '').trim()).filter(Boolean);
+      const ps = !dev ? [] : freePins(w, (draft || S.config).elements.filter(x => x.name !== obj.name), S.config.devices, opts === 'analog').filter(p => !dual || !samePin(p, obj.channel)).filter(p => !picked.some(q => samePin(p, q)));
       const cur = input.value || String(v ?? ''), b = boardOfDevice(w, S.config.devices);
       input.replaceChildren(h('option', { value: '' }, dual ? 'None (no second Port)' : !dev ? '(Interface first)' : ps.length ? '(pick)' : '(no free Port)'), ...ps.map(p => pinOption(p, b, w, dev)),
         ...(cur && !ps.map(String).includes(cur) ? [h('option', { value: cur, label: pinLabel(cur, b, w) }, pinLabel(cur, b, w))] : []));
       input.value = cur;
     };
     input._fill(obj.device);
+    if (key !== 'channel') input.addEventListener('focus', () => input._fill(input.closest('dialog')?.querySelector('select[data-k="device"]')?.value ?? input._dev ?? obj.device));      // fresh when it is opened: the other boxes may have changed
   }      // filled with the free pins      // the Add Device box (Fritz, 2026-11-04): a new Tab built on the spot
   // an Interface that was removed: the Device keeps its name and shows ⚠ No Interface in red until it is moved (Panel Updates entry 29, Rule 2.63)
   else if (kind === 'dev') input = h('select', { 'data-k': key, 'data-kind': kind, ...(rerender === true ? { 'data-rerender': '1' } : {}), ...(v && !(S.config.devices || []).some(d => d.name === v) ? { class: 'devNoIface' } : {}) }, h('option', { value: '' }, '(none)'),
@@ -15608,6 +15703,8 @@ const LABEL_TIPS = {
   'Reading Now': 'What the probe reads right now, with its Calibration Offset added.' };
 const labelTipOf = l => typeof l !== 'string' ? '' : LABEL_TIPS[l.replace(/^\d+\.\s*/, '').replace(/\s*\(.*\)$/, '').replace(/\b\w/g, c => c.toUpperCase())] || '';
 const fieldTipOf = k => typeof k !== 'string' ? '' : FIELD_TIPS[k] || (/^vpx_/.test(k) ? FIELD_TIPS[k.replace(/^vpx_[^_]+_/, '')] || '' : '');
+// the number boxes that share one line (Rule 2.84), each list in its order: PID and Precise, Deadband, Hysteresis, Duty Cycle
+const SHORT_LINES = [['kp', 'ki', 'kd'], ['maxOutput', 'maxIntegral'], ['calcTime', 'outTime'], ['onOffset', 'onDelay'], ['dutyCycle', 'interval'], ['initial', 'precision']];
 function cleanFields(list, sink) {
   const fs = list.map(f => {        // a long ( ) explanation after a name becomes its tip
     if (!INPUT_KINDS(f) || typeof f[1] !== 'string' || f[6]?.tip) return f;
@@ -15637,6 +15734,18 @@ function cleanFields(list, sink) {
     if (!m) continue;
     const g = [...f], why = m[2].charAt(0).toUpperCase() + m[2].slice(1) + (/[.!?]$/.test(m[2]) ? '' : '.');
     g[1] = m[1]; g[6] = { ...f[6], tip: why + '\n\n' + f[6].tip }; fs[i] = g;
+  }
+  // Short boxes share a line in every dialog (OakBarn Brewery, 2026-12-13, Rule 2.84: "fields that have a small entry should not take a
+  // whole line, like the Kp, Ki and Kd fields, on any dialog"): number boxes that go together, one after the other, go on one line
+  for (let i = 0; i < fs.length; i++) {
+    const kOf = f => String(f?.[0] ?? '').replace(/^el_/, ''), plain = f => f?.[2] === 'num' && !f[6]?.with && !f[6]?.showIf && !f[6]?.pairCls;
+    const grp = SHORT_LINES.find(g => g[0] === kOf(fs[i]));
+    if (!grp || !plain(fs[i])) continue;
+    let n = 1; while (n < grp.length && plain(fs[i + n]) && kOf(fs[i + n]) === grp[n]) n++;
+    if (n < 2) continue;
+    const first = [...fs[i]]; while (first.length < 6) first.push(first.length === 3 ? null : false);
+    first[6] = { ...(first[6] || {}), pairCls: 'shortLine', with: fs.slice(i + 1, i + n) };
+    fs.splice(i, n, first);
   }
   // X, Y, Width and Height on one line in every dialog, as on the Pump (Rules 18.41, 18.44)
   for (let i = 0; i + 3 < fs.length; i++) {
