@@ -3987,6 +3987,16 @@ create a manifold"; the cheaper route was picked, a grid in Skynet, no picture r
   is listed; the rest is kept.
 Help 254 (and French). Checked against both programs: the BruControl Import makes no Manifold Grid; nothing changes there.
 
+5.49 **The Skynet Motorized 3-Way L-Port Ball Valve** (OakBarn Brewery, 2026-12-13: "we have to have the different Port outlays for 2
+and 3 port valves"; "I do not have any 2 or 3 port valves so we will need to add a caveat that the configurations were not tested";
+"I use two separate valves rather than 2 port or 3 port valves"). **Not tested on a real brewery yet** (said on its Pick the valve row and
+in Help 88). A Skynet Template (Rule 5.16), Skynet_Motorized_Ball_Valve_3Way_L_H, the second row of **Pick the valve**: a digitalOut
+valve with `valve3: 'L'` and three IPs, In (`dev:<name>:in`, left end), A (`:out`, right end) and B (`:b`, bottom end). **Off = In to A,
+On = In to B**; it never closes. Its picture, Motorized_TC15_3Way_L_Valve_Horizontal.svg, is the Motorized Ball Valve of the Valve
+Standard (Rule 5.29, 150 x 300, not cut to the valve band) with a third port straight down to (150, 225). Horizontal only; the Flips
+mirror it and its IPs. Its Ports are the Motorized Ball Valve's (one, or two with Dual Throw). A pipe size carries through it to all
+three ends (Rule 5.36). Recommendation taken: L-port first; a T-port (more positions) waits.
+
 5.50 **Chillers, filters, strainers and the Wort Grant by name** (OakBarn Brewery, 2026-12-13, typos fixed: "No way to add a chiller on
 the build tab"; "The choice now says chillers, coils, filters and it does nothing, so also a Trub Filter, wort Grant"; "we have plate
 chillers so also a stand alone Copper Coil and Counterflow. Y strainer, Hop Rocket, Bazooka Screen"; "Water filter if Skynet does not
@@ -9944,6 +9954,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-12: Rule 6.46 changed (OakBarn Brewery: "The Importer's file should be a Path and C:\Brewing\Import the default directory", "make the export file name something generic ... import.json", "Rather than Save, Import"): the Importer saves its latest file as import.json too (beside the dated copy); the Interview's Importer's File is a Path on the Brain starting at Import\import.json, a typed folder lists its .json files (subfolders too), and the pop-up's Save is 📥 Import (Rule 2.54 names it). Both programs. Help 248 (and French). Shared Ports: his words for its text, and a 1-Wire probe is never shared (two BruControl 1-Wire Ports with the same SensorIndex got the same Index and were merged); fixed in the Importer and in the Interview.
 - 2026-12-12: Rule 6.46 point 6 changed (OakBarn Brewery, his Vessel parts markup): columns Element = Device, Type, Interface, Pin/Port; every row starts on None; only heaters are guessed (their name or their probe's, else a boil Target) and their Input probe follows; rows in vessel order (BK, HLT, BK&HLT, Mash Tun), each heater with its probe under it; rows the same height. Help 248 (and French).
 - 2026-12-12: Rule 6.46 point 6: a Contactor follows the Heating Element it powers on Vessel parts (OakBarn Brewery: "What about contactors associated with a Heating Element?"). Help 248 (and French).
+- 2026-12-13: Rule 5.49 (new): the Skynet Motorized 3-Way L-Port Ball Valve (not tested yet): In, A, B; Off = In to A, On = In to B. Help 88 (and French), Device Library 4.3d.
 - 2026-12-13: Rule 6.46 point 3: Match each Device to a Port starts each row on Choose from N available ..., groups Available / Other free Ports that fit / Taken / Other items (none for a probe), ➕ Add a new ...; empty rows filled from the names (namePicks), importPorts.none keeps a brewer's none. An All in One starts with Skynet Control? unticked (HEAT_SKY_START aio false). Help 248 (and French).
 - 2026-12-13: Rule 6.47 (new): BruControl MEGA UniShield: Shield box on Mega/Due/Grand Central Interfaces, Running amps (Pin attributes), one warning for Invert or more than 2.5 A on a driver output. Rule 11.3 changed: BruControl hardware brand names are allowed in the Panel. Help 255 (and French).
 - 2026-12-13: Rule 5.48 amended: 📥 From the import puts the Importer's file's motorized valves and pumps on the Manifold Grid where they sat (vessels on row 0 over their ticked probes), each with its Label, and the Ports pop-up after 🔨 Build starts each on its own Interface and Port (a Dual Throw second Port too). Help 254 (and French).

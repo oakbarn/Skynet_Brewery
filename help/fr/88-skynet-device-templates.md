@@ -45,6 +45,22 @@ Si quelque chose essaie d'en changer un, le Brain le remet quand la disposition 
 - **Text On/Off** : activez-le pour afficher le texte On ou Off sur le Tab. Seulement alors **Text when on** et **Text when off** s'affichent dans
   ses Properties.
 
+## La Skynet Motorized 3-Way L-Port Ball Valve {#the-skynet-motorized-3-way-l-port-ball-valve}
+
+**Pas encore testée sur une vraie brasserie.** C'est la deuxième ligne de **Pick the valve** dans la liste **Valves** : **Skynet
+Motorized 3-Way L-Port Ball Valve**. C'est une seule vanne à trois bouts de tuyau, à la place de deux vannes séparées :
+
+| Bout | Où | Quand le flux y va |
+|---|---|---|
+| **In** | le bout de gauche | toujours (le flux entre ici) |
+| **A** | le bout de droite | **Off** : de In vers A |
+| **B** | le bout du bas | **On** : de In vers B |
+
+Elle ne se ferme jamais : le flux va toujours vers A ou vers B. Posez la souris sur l'IP d'un bout pour voir lequel c'est. Elle
+affiche **TO B** quand elle est allumée. Elle est seulement Horizontal : **Flip Horizontal** échange In et A, et **Flip Vertical**
+met B en haut. Ses Ports de carte sont les mêmes que pour la Motorized Ball Valve : un Port, ou deux avec **Dual Throw** pour une
+vanne avec un fil Open et un fil Close.
+
 ## Tourner et retourner {#turning-and-flipping}
 
 Rotate 90 est retiré (Règle 5.5). Utilisez les Flips pour gauche et droite, et des pas de 45 degrés pour tourner. Un quart de tour, c'est deux pas de 45.

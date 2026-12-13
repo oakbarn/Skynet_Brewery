@@ -110,7 +110,7 @@ export function pumpIpType(ports, d = {}) {
 export const HOSE_BIB_PIC = 'Images/Skynet/Valves/Tap_Water_Valve_Hose_Bib.svg', HOSE_BIB_END = 'MGH3/4';
 export function ownerIpType(config, id) {
   if (typeof id !== 'string') return '';
-  const m = /^dev:(.*):(in|out)$/.exec(id);
+  const m = /^dev:(.*):(in|out|b)$/.exec(id);
   if (m) { const e = (config.elements || []).find(x => x.name === m[1] && x.subtype === 'pump'); return e ? (m[2] === 'in' ? e.ipTypeIn : e.ipTypeOut || e.ipTypeIn) || '' : ''; }
   const hb = /^eq:(.*):out$/.exec(id), bib = hb && (config.graphics || []).find(x => x.id === hb[1] && x.kind === 'ip' && x.fitting === 'manualValve' && x.image === HOSE_BIB_PIC);
   if (bib) return bib.ipTypeOut || HOSE_BIB_END;      // a Hose Bib's outlet: MGH3/4 unless changed (Rule 18.49)
