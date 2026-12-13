@@ -9901,6 +9901,8 @@ async function askDefaultProbe(label, box) {
   toast(`${label} is the Default Temperature Probe`);
 }
 document.addEventListener('change', ev => { const t = ev.target; if (t?.matches?.('select[data-k="probeType"]') && t.value) askDefaultProbe(t.value, t).catch(e => toast(e.message, true)); }, true);
+// the RIMS tube's (and Integrated kettle's) Temperature Probe too: its box is drawn again on each pick, so it is asked once a dialog
+document.addEventListener('change', ev => { const t = ev.target; if (t?.matches?.('#dlgBody select[data-k="tempKind"]') && t.value) askDefaultProbe(t.selectedOptions[0]?.textContent, t.closest('dialog')).catch(e => toast(e.message, true)); }, true);
 // Vessel 1 of the Setup Interview: the one vessel ('vessel') or Vessel 1 of 2 or more ('v1'); its answers set the defaults
 const isVesselOne = v => v === 'vessel' || v === 'v1';
 const useSeeded = new Set();      // the What is Vessel n used for? pages already started on the use still needed (once each interview)
@@ -10134,11 +10136,11 @@ function rimsWork(g) {
   // its Control: the method its Heating Element starts with (Rule 6.19); its settings are read by that Control's names
   const ctl = (isHeatElem(heat) ? { onoff: 'pid', dutyCycle: 'dutyCycle', hysteresis: 'hysteresis', pid: 'pid', deadband: 'pid', pwm: 'pwmOut' }[startMethod(heat)] : heat?.type) || 'pid';
   return { iface: heat?.device ?? temp?.device ?? (devs.length === 1 ? devs[0].name : ''), heatCtl: ctl, heatPin: heat?.channel ?? '',
-    tempKind: temp ? tempKey(temp) : tempKinds()[0][0], tempPin: temp?.channel ?? '', tempProbe: temp?.probeIndex ?? '', tempProbeCircuit: temp?.probeIndex ? owCircuitOf(temp) : '',
+    tempKind: temp ? tempKey(temp) : rimsDefProbe(), tempPin: temp?.channel ?? '', tempProbe: temp?.probeIndex ?? '', tempProbeCircuit: temp?.probeIndex ? owCircuitOf(temp) : '',
     ...Object.fromEntries(elSettings(ctl).map(([k]) => ['el_' + k, heat?.[k]])) };
 }
 function rimsFields(w, add) {      // add: the Add box, numbered as the Model's (1. Label, Label Visible, 2. Interface; Rule 18.47)
-  const ow = isOneWire({ type: 'temperature', ...tempKindOf(w.tempKind) });
+  const ow = !!w.tempKind && isOneWire({ type: 'temperature', ...tempKindOf(w.tempKind) });
   // OakBarn Brewery's RIMS tube markup (2026-12-13, Rule 2.84): the element's Port beside the Interface; the probe's Port (or its 1-Wire
   // Index, never both) beside the probe; everything after Control follows the Control picked; short boxes share a line, no scroll bar.
   // Active Low, Enabled at Start and Reversed (cooling) have little use on a RIMS tube: kept, out of the way in More Settings ⬢.
@@ -10147,13 +10149,16 @@ function rimsFields(w, add) {      // add: the Add box, numbered as the Model's 
     with: ['heatPin', 'Port', 'pin', 'rimsHeat', false, false, { tip: 'The Port its heating element is wired to.' }] }],
     ['_he', 'Heating Element', 'head'],
     ['heatCtl', 'Control', 'sel', HEAT_CTL, true, false, { tip: `Device Type: ${intWhat(w)[0]}, a Skynet_Integrated_Device. Its heating element, with its thermowell and probe, is built in. Control is how the heating element is run; the boxes under it follow the Control picked.` }],
-    ['tempKind', 'Temperature Probe', 'sel', tempKinds().map(([k, l]) => [k, l]), true, false, { tip: 'The probe in its thermowell: the temperature it holds.',
+    ['tempKind', 'Temperature Probe', 'sel', [['', CHOOSE_PROBE], ...tempKinds().map(([k, l]) => [k, l])], true, false, { tip: 'The probe in its thermowell: the temperature it holds.',
       with: ow ? ['tempProbe', '1-Wire Index', 'probe', null, false, false, { tip: 'The 1-Wire Index of the probe in its thermowell. A 1-Wire probe has no Port of its own.' }]
         : ['tempPin', 'Port', 'pin', 'rimsTemp', false, false, { tip: 'The Port the probe in its thermowell is wired to.' }] }],
     ...els.filter(f => !more.includes(f)),
     ...(more.length ? [['_more', 'More Settings', 'ro', more.map(f => titleCase(f[1])).join(', '), false, false, { tip: 'Settings a RIMS tube rarely needs. Press the ⬢ to see or change them.', attr: { title: 'More Settings', fields: more } }]] : [])];
 }
 const RIMS_MORE = ['activeLow', 'enabled', 'reversed'];
+// its Probe list is every Probe Type list (PR 700): the Build Tab probe words, starting on Choose Probe, or on the Default Temperature
+// Probe when one is set (☰ Menu > Default settings > Probe Type); the first pick asks to make it the Default
+const rimsDefProbe = () => tempKinds().find(([, l]) => l === S.config?.brewDefaults?.defProbeType)?.[0] || '';
 // shorter names, so each fits beside its box (the rest goes in its Hover Help)
 const RIMS_WORDS = { calcTime: ['Calc Time (s)', 'How often, in seconds, the PID works out a new output %.'], onOffset: ['Offset', ''], onDelay: ['On Delay (s)', ''] };
 const rimsTip = (r, tip) => { const g = [...r]; while (g.length < 4) g.push(g.length === 1 ? null : false); g[4] = { ...(g[4] || {}), tip }; return g; };
@@ -10178,6 +10183,7 @@ function applyRims(g, w, tab, label) {
   if (!h0 && !t0 && none(w.iface) && none(w.heatPin) && none(w.tempPin) && none(w.tempProbe)) return;
   if (none(w.iface)) throw new Error(`Pick the Interface the ${intWhat(g)[0]} is wired to`);
   if (none(w.heatPin)) throw new Error('Pick the Port for the heating element');
+  if (none(w.tempKind)) throw new Error('Pick the Temperature Probe in its thermowell');
   if (ow ? none(w.tempProbe) : none(w.tempPin)) throw new Error(ow ? 'Pick the 1-Wire Index of the temperature probe' : 'Pick the Port for the temperature probe');
   const base = String(label || intWhat(g)[1]).trim();
   const heat = { ...(h0 ? clone(h0) : { w: 130, h: 60, enabled: false }), type: w.heatCtl, device: w.iface, channel: w.heatPin, workspace: tab, integratedIn: g.id, integratedAs: 'heat' };

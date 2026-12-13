@@ -29,4 +29,9 @@ const rules = fs.readFileSync(new URL('../docs/Skynet_Rules.md', import.meta.url
 assert.match(rules, /^2\.84 \*\*Short boxes share a line; no scroll bar\*\*/m);
 for (const f of ['../help/64-skynet-integrated-devices.md', '../help/fr/64-skynet-integrated-devices.md'])
   assert.match(fs.readFileSync(new URL(f, import.meta.url), 'utf8'), /More Settings ⬢/, f);
+// its Probe list is every Probe Type list (PR 700): Choose Probe first, or the Default Temperature Probe; the first pick asks
+assert.match(rims, /\['tempKind', 'Temperature Probe', 'sel', \[\['', CHOOSE_PROBE\], \.\.\.tempKinds\(\)/);
+assert.match(work, /tempKind: temp \? tempKey\(temp\) : rimsDefProbe\(\)/);
+assert.match(app, /select\[data-k="tempKind"\]'\) && t\.value\) askDefaultProbe\(/);
+assert.match(cut('function applyRims(', '\n}\n'), /Pick the Temperature Probe in its thermowell/);
 console.log('rimsdialog ok');
