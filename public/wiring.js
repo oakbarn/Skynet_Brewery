@@ -4,6 +4,7 @@
 // Port from the free ones; ➕ Add Interface uses the same Add Interface pop-up as everywhere else. A Device whose Name is its Suggested
 // Name keeps following it (the Port is part of the Name, Rule 3.1); the brewer sees the new Name and can untick it.
 // Pure functions here (used by public/app.js and test/wiring.test.js); the dialog itself is in public/app.js (wiringDialog).
+import { shieldWarning } from './unishield.js';
 import { isDevice, portClash, busCheck, rtdPinError, ethernetPinError, lowVoltWarning, freePins, oneWirePort, oneWireCircuits, owCircuitOf, uniqueName, portKeys } from './naming.js';
 
 const isOneWire = e => e?.type === 'temperature' && (!e.sensor || e.sensor === 'ds18b20');
@@ -75,7 +76,7 @@ export function rowProblem(e, elements, devices) {
   const rtd = rtdPinError(e, devices); if (rtd) return { error: rtd };
   const eth = ethernetPinError((devices || []).find(x => x.name === e.device), [e]); if (eth) return { error: eth };
   const b = busCheck(e, others, devices); if (b?.error) return { error: b.error };
-  const warn = b?.warn || lowVoltWarning(e, devices);
+  const warn = b?.warn || lowVoltWarning(e, devices) || shieldWarning(e, devices);      // a BruControl MEGA UniShield driver output (Rule 6.47)
   return warn ? { warn } : null;
 }
 

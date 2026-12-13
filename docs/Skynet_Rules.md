@@ -5103,6 +5103,20 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
    proposal (Rule 10.14): every page is still shown and can be changed. On Match each Device to a Port, each vessel Device's Existing Port
    is then picked from the Vessel parts ticks, only where exactly one fits. Pure code: vesselProposal, proposalAnswers in public/importports.js.
 
+6.47 **BruControl MEGA UniShield** (OakBarn Brewery, 2026-12-13: "Brucontrol sold some integrated Interface with Relay boards that had
+some limitations on output from the board to a port"; "People could buy a Unishield and it will work fine with skynet"; he picked "Warn
+when wiring (KISS)"). A Mega format board (Arduino Mega 2560, Arduino Due, Adafruit Grand Central M4) may sit on a BruControl MEGA
+UniShield: the Interface pop-up has a **Shield** box (None / BruControl MEGA UniShield) for those three boards only (`d.shield =
+'unishield'`). The board still runs its own Skynet program. Its 48 driver outputs (D terminals) switch their bank's power (5 to 24 V DC),
+per its Product Note: **2.5 A per output, 5 A per driver (4 outputs), 12 A per bank (VA to VD)**, and **Active High only** on a D pin.
+  1. **Running amps (A)** in Pin attributes (`el.runAmps`), for any Device: what it draws while on. Empty = not known.
+  2. **One warning** (Rule 6.20 style; then the brewer decides) when a switching Device on a UniShield Interface is set to Invert (Active
+     Low), or its Running amps is over 2.5 A: in the Add / Properties pop-up (once, when it changes) and in the Wiring Table. No waves, no
+     power budget at brew time (KISS: 22 valves at 2 W each draw about 3.7 A in all).
+  3. **Not built yet:** the 5 A per driver and 12 A per bank checks wait on the Interface Wiring Map (which Port is on which terminal).
+     The **ESP32 UniShield** waits until Skynet has a program that runs an ESP32's own Ports (Recommendation taken). Pure code:
+     public/unishield.js.
+
 
 ## 7. Pictures
 
@@ -6056,6 +6070,9 @@ Help").
     balloons, messages, pop-ups, Help, Hover Help, the README, Template notes and the sample Processes. It is used **only in the
     Importer** (its own pages, its Build page, its Help). Where the Panel must point to the Importer it says **the Importer**.
     Code comments, these Rules and the docs for builders may still say BruControl (no one sees them in the Panel).
+    *Changed 2026-12-13* (OakBarn Brewery: "You could actually name this as it is a Brand someone could have"; "Hardware is OK"):
+    **BruControl hardware** may be named in the Panel by its brand name (BruControl MEGA UniShield, Rule 6.47), anywhere, Help
+    included. The software's name stays forbidden: no comparisons with the BruControl program.
     *This replaces the 2026-11-10 exception* that let a Panel page name the Import screen or "the BruControl Import program"
     (Help 1, 44 and 67): that exception is gone.
   - **Skynet Panel Help and Hover Help say nothing about BruControl:** no comparisons ("like BruControl's ..."), no "From BruControl"
@@ -9795,6 +9812,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-12: Rule 6.46 point 6 changed (OakBarn Brewery, his Vessel parts markup): columns Element = Device, Type, Interface, Pin/Port; every row starts on None; only heaters are guessed (their name or their probe's, else a boil Target) and their Input probe follows; rows in vessel order (BK, HLT, BK&HLT, Mash Tun), each heater with its probe under it; rows the same height. Help 248 (and French).
 - 2026-12-12: Rule 6.46 point 6: a Contactor follows the Heating Element it powers on Vessel parts (OakBarn Brewery: "What about contactors associated with a Heating Element?"). Help 248 (and French).
 - 2026-12-13: Rule 6.46 point 3: Match each Device to a Port starts each row on Choose from N available ..., groups Available / Other free Ports that fit / Taken / Other items (none for a probe), ➕ Add a new ...; empty rows filled from the names (namePicks), importPorts.none keeps a brewer's none. An All in One starts with Skynet Control? unticked (HEAT_SKY_START aio false). Help 248 (and French).
+- 2026-12-13: Rule 6.47 (new): BruControl MEGA UniShield: Shield box on Mega/Due/Grand Central Interfaces, Running amps (Pin attributes), one warning for Invert or more than 2.5 A on a driver output. Rule 11.3 changed: BruControl hardware brand names are allowed in the Panel. Help 255 (and French).
 - 2026-12-12: Rule 6.46 point 6: only Probes, heaters, gas valves and igniters take a vessel tick on Vessel parts (his pick); an Igniter follows its Gas Valve. Rule 18.35: an imported probe skips the Type of Temperature Probe pop-up (Recommendation taken); 🗑 Clear the import… on Match each Device to a Port. Duplicate Voice Command: one red pop-up, box cleared. Help 248 (and French).
 - 2026-12-12: Rule 6.46 point 6: Voice Command column on the Names pop-up (°F said as Temperature, Unique, reserved refused; importPorts.voices). Rule 18.35: no Review for an Interface and Port from the Importer's file (his markup). Match each Device to a Port uses the screen's width, one line per row (his markup: "We have the room on the screen so do not cramp it"). Help 248 (and French).
 - 2026-12-12: Rule 6.46 point 6: two vessels of one use (OakBarn Brewery: "Maybe if More than one BK, Pop up BK1 (with Vessel Name) and BK2 (with Vessel Name)"): on Vessel parts a Tick on a use two or more Interview vessels share asks which one (BK 1 (Label) / BK 2 (Label)); Which vessel column shows it, the heater's probe follows; kept as importPorts.vessels; Match each Device to a Port picks only rows picked for that vessel (none picked: the brewer picks). Help 248 (and French).
