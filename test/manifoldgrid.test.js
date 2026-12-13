@@ -47,3 +47,24 @@ test('the picture has every circle and line', () => {
   const m = mgNew(); const a = mgAddNode(m, 'EV', 0, 0), b = mgAddNode(m, 'MV', 2, 0); mgAddLine(m, a.id, b.id);
   const s = mgSvg(m); assert.match(s, /data-node="1"/); assert.match(s, />EV</); assert.match(s, /data-line="3"/);
 });
+import { mgToFile, mgFromFile } from '../public/manifoldgrid.js';
+test('the file: written and read back the same; an outside AI\'s ```json fence and small mistakes are handled', () => {
+  const m = mgNew(); const a = mgAddNode(m, 'HLT', 2, 0), e = mgAddNode(m, 'EV', 2, 3), j = mgAddNode(m, 'J', 2, 6), p = mgAddNode(m, 'P', 6, 6);
+  mgAddLine(m, a.id, e.id); mgAddLine(m, e.id, j.id); mgAddLine(m, j.id, p.id);
+  const f = mgToFile(m); assert.equal(f.skynetManifoldGrid, 1); assert.equal(f.circles.length, 4); assert.deepEqual(f.lines[0], ['HLT1', 'EV1']);
+  const back = mgFromFile('```json\n' + JSON.stringify(f) + '\n```');
+  assert.deepEqual(back.problems, []); assert.equal(back.m.nodes.length, 4); assert.equal(back.m.lines.length, 3);
+  const bad = mgFromFile({ circles: [{ name: 'A', code: 'ev', col: 1, row: 1 }, { name: 'A', code: 'MV', col: 2, row: 1 }, { name: 'B', code: 'XX', col: 3, row: 1 }], lines: [['A', 'C']] });
+  assert.equal(bad.m.nodes[0].code, 'EV'); assert.equal(bad.problems.length, 3);
+  assert.match(mgFromFile('hello').problems[0], /not JSON/);
+});
+import { mgSetDir } from '../public/manifoldgrid.js';
+test('a valve set H or V: its turning line leaves it that way, a line the other way is a problem, kept in the file', () => {
+  const m = mgNew(); const v = mgAddNode(m, 'EV', 2, 2), j = mgAddNode(m, 'J', 6, 6);
+  mgSetDir(m, v.id, 'V'); const l = mgAddLine(m, v.id, j.id);
+  assert.deepEqual(mgRoute(m, l), [[2, 2], [2, 6], [6, 6]], 'down from the valve first');
+  assert.deepEqual(mgProblems(m).filter(t => /set/.test(t)), []);
+  mgSetDir(m, v.id, 'H'); assert.match(mgProblems(m).join(' '), /EV is set Horizontal but its line runs up and down/);
+  const f = mgToFile(m); assert.equal(f.circles[0].dir, 'H'); assert.equal(mgFromFile(f).m.nodes[0].dir, 'H');
+  mgSetDir(m, j.id, 'H'); assert.equal(m.nodes[1].dir, undefined, 'only a valve takes H or V');
+});

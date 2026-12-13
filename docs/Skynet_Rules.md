@@ -3926,6 +3926,30 @@ equipment add sparge arm and steam slayer and open IP"). On the Edit layout bar,
 Each one is made on the 🔨 Build Tab, like every new thing (Rule 4.1), with no Properties box (double-click it for them). Help 2 (and
 French). Checked against both programs: the BruControl Import makes none of these by itself; nothing changes there.
 
+5.48 **The Manifold Grid: a Manifold drawn as circles and lines** (OakBarn Brewery, 2026-12-13, typos fixed: "From a simple png. Where
+there are circles with codes like EV for electronic valve and MV for manual valve and others with lines drawn between the circles,
+create a manifold"; the cheaper route was picked, a grid in Skynet, no picture reading). A grid of 16 x 10 points (public/manifoldgrid.js):
+- **Circles** (his list, "Also RIMs"): EV Motorized Valve, MV Manual Valve, CV Check Valve, P Pump, CH Chiller, RIMS RIMS tube, HB Hose
+  Bib, HLT / MT / BK / FV a vessel, and • Joint. A circle is put on a free point; a click on a circle and then another draws a line;
+  any line or circle can be deleted ("able to draw line between them with able to delete line or circle"). A line not on one row or
+  column turns once. Tees, Elbows and Crosses are never drawn: three lines on a point = a Tee, a turn = an Elbow, four = a Cross.
+- **Opened from both places** ("Both"): Edit layout > Add equipment ➕ > ▦ Manifold from a grid, and the Setup Interview's Draw my Own
+  (🔨 Save and Build all builds it). The last grid is kept on the Brain (brewDefaults.mfGrid) and opens again as it was left.
+- **🔨 Build** lays it out under the vessels in the Manifold Area of the 🔨 Build Tab: an EV is a Skynet Motorized Ball Valve, an MV a
+  Manual Valve Widget ("And manual valve a widget"), each cut into its pipe (Rule 5.26); a CV the Check_Valve fitting; P, CH, RIMS and
+  HB sit on their circle joined by hoses. A vessel circle's line joins that vessel's Outlet, or its Return when the line comes from above
+  ("O.K. go with that"); a vessel not on the Build Tab leaves the line open.
+- **Valves set H or V** ("And a method to set valves H or V on the grid"): a picked EV, MV or CV gets ↔ Horizontal or ↕ Vertical (an
+  arrow by its circle; press again for none). A line that has to turn leaves it that way; a line through it the other way is a ⚠.
+- **Then the Ports** ("Once the manifold is built a new dialog with DDLB beside each thing needing a port"): one pop-up lists each new
+  Motorized Valve and Pump with an Interface and a Port dropdown; Save gives each its Port and Suggested Name (Rule 3.1); Close leaves
+  them with no Port.
+- **The Manifold Grid file** ("have some specific instructions for an external AI to create a file based on a drawing with connected
+  circles that could be imported"): 💾 Save file / 📂 Open file… as plain JSON (skynetManifoldGrid, circles with name, code, col, row,
+  lines as pairs of names, dir H or V on a valve); Help 254 has the words to give an outside AI with a picture of a drawing. What can not be put on the grid
+  is listed; the rest is kept.
+Help 254 (and French). Checked against both programs: the BruControl Import makes no Manifold Grid; nothing changes there.
+
 ## 6. Devices, connections and safety
 
 6.1 **One Interface Port, one Device** (Fritz, 2026-11-07: "That means the is a Limit of One Interface Port to one Device. Another

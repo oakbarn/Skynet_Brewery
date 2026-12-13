@@ -33,6 +33,7 @@ import { potStart, POT_TEMP_PICK, TEMP_READ } from './vesselpot.js';
 import { BOARDS, connChoices } from './links.js';
 import { WATER_PICKS, waterPick } from './watertabs.js';
 import { premadeSvg } from './premanifold.js';
+import { mgSvg, mgFromFile } from './manifoldgrid.js';
 
 export const BREWER_LEVELS = [
   ['1', '1 Stove Top, One Pot, No Outlet', 'One kettle on the stove. You pour or siphon. No pump.'],
@@ -1716,9 +1717,10 @@ export const SETUP_QUESTIONS = [
     head: 'Your Manifold', ask: 'A Manifold any time', readme: FUTURE_MANIFOLD_PAGE, why: 'Next ▶ goes on.' },
   { id: 'mfPick', step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, show: a => mfShowPick(a),
     head: 'Pre-Made Manifolds', ask: 'Pick a Manifold, or Draw my Own',
-    why: "Skynet's Pre-Made Manifold is made from your vessels and the pumps in the Manifold, with your valves on it; it goes with the Pre-Made Processes. The Fermenter outlet is a valve on the pump's outlet that sends the wort to a fermenter. Draw my Own: you draw it on the Build Tab.",
+    why: "Skynet's Pre-Made Manifold is made from your vessels and the pumps in the Manifold, with your valves on it; it goes with the Pre-Made Processes. The Fermenter outlet is a valve on the pump's outlet that sends the wort to a fermenter. Draw my Own: you draw it on the Manifold Grid (circles and lines) and Skynet builds it, or you draw it on the Build Tab.",
     choices: MF_PICKS, start: ctx => MF_PICKS.some(([k]) => k === ctx.defaults?.mfPick) ? ctx.defaults.mfPick : '',
-    svg: a => String(a?.mfPick || '').startsWith('skynet') ? premadeSvg(mfPlanOf(a)) : '' },
+    // Draw my Own: the Manifold Grid as it was left (OakBarn Brewery, 2026-12-13, Rule 5.48); its ▦ button opens it
+    svg: (a, ctx) => String(a?.mfPick || '').startsWith('skynet') ? premadeSvg(mfPlanOf(a)) : a?.mfPick === 'own' && ctx?.defaults?.mfGrid ? mgSvg(mgFromFile(ctx.defaults.mfGrid).m || { nodes: [], lines: [] }, { scale: 0.7 }) : '' },
 
   // the premade Brew Processes (OakBarn Brewery, 2026-12-08: "make the premade process part of the new build as an option prior to the
   // interface"): one page of Tick Boxes, Skynet's picks to start; built with the brewery's own Devices once the build is saved

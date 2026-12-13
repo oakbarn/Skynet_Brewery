@@ -46,6 +46,13 @@ export function mgDelNode(m, id) {
   m.nodes = m.nodes.filter(n => n.id !== id); m.lines = m.lines.filter(l => l.a !== id && l.b !== id);
 }
 export function mgDelLine(m, id) { m.lines = m.lines.filter(l => l.id !== id); }
+// a valve set Horizontal or Vertical (OakBarn Brewery, 2026-12-13: "And a method to set valves H or V on the grid"): its lines leave it
+// that way (a line that has to turn turns after it), and a line through it the other way is a problem. '' = by its lines.
+export const MG_DIR_CODES = ['EV', 'MV', 'CV'];
+export function mgSetDir(m, id, dir) {
+  const n = m.nodes.find(x => x.id === id); if (!n || !MG_DIR_CODES.includes(n.code)) return;
+  if (dir === 'H' || dir === 'V') n.dir = dir; else delete n.dir;
+}
 
 // how a line runs: straight when the two circles are on one row or column, else along the row of the first one and then down (or up)
 // the column of the second one, an Elbow at the turn (pipes run only level, up and down, Rule 5.18)
@@ -74,6 +81,8 @@ export function mgAddLine(m, a, b, turn) {
   const A = m.nodes.find(n => n.id === a), B = m.nodes.find(n => n.id === b); if (!A || !B) return { error: 'Pick two circles.' };
   if (m.lines.some(l => (l.a === a && l.b === b) || (l.a === b && l.b === a))) return { error: 'Those two circles are already joined.' };
   for (const n of [A, B]) if (mgLinesOf(m, n.id).length >= mgMaxLines(n.code)) return { error: `${mgLabel(m, n) || 'That Joint'} takes ${mgMaxLines(n.code) === 1 ? 'one line' : `${mgMaxLines(n.code)} lines`} at most.` };
+  // a line that has to turn leaves a valve set Vertical up or down, and comes into one set Horizontal from the side
+  if (!turn && A.c !== B.c && A.r !== B.r && (A.dir === 'V' || B.dir === 'H')) turn = 'col';
   const l = { id: m.next++, a, b, ...(turn === 'col' ? { turn } : {}) };
   // the line may not run over another circle, nor along another line
   const pts = stepsOf(mgRoute({ nodes: m.nodes }, l)), inner = pts.slice(1, -1);
@@ -99,6 +108,10 @@ export function mgProblems(m) {
     if ((k === 'inline' || k === 'joint') && ls.length === 2) {
       const ds = ls.map(l => { const p = mgRoute(m, l), mine = p[0][0] === n.c && p[0][1] === n.r; return dirOf(mine ? p[0] : p[p.length - 1], mine ? p[1] : p[p.length - 2]); });
       if (k === 'inline' && !opposite(ds[0], ds[1])) out.push(`${name} is on a turn: a valve sits on a straight line. Move it, or put a Joint at the turn.`);
+    }
+    if (n.dir && ls.length) {
+      const d = (l => { const p = mgRoute(m, l), mine = p[0][0] === n.c && p[0][1] === n.r; return dirOf(mine ? p[0] : p[p.length - 1], mine ? p[1] : p[p.length - 2]); })(ls[0]);
+      if ((n.dir === 'H') !== (d[1] === 0)) out.push(`${name} is set ${n.dir === 'H' ? 'Horizontal' : 'Vertical'} but its line runs ${d[1] === 0 ? 'level' : 'up and down'}. Set it the other way, or draw its line again.`);
     }
   }
   return out;
@@ -160,8 +173,45 @@ export function mgSvg(m, { sel = null, from = null, scale = 1 } = {}) {
     const k = mgKind(n.code), on = sel?.node === n.id || from === n.id, rr = k === 'joint' ? 8 : k === 'vessel' ? 21 : 18, t = mgLabel(m, n);
     o.push(`<g data-node="${n.id}"><circle cx="${X(n.c)}" cy="${Y(n.r)}" r="${rr}" fill="${fill[k]}" stroke="${on ? '#f2c94c' : '#e7eaed'}" stroke-width="${on ? 4 : 2}"/>`);
     if (t) o.push(`<text x="${X(n.c)}" y="${Y(n.r) + 4}" text-anchor="middle" font-size="${t.length > 4 ? 9 : 11}" font-weight="700" fill="#111">${esc(t)}</text>`);
+    if (n.dir) o.push(`<text x="${X(n.c) + rr - 2}" y="${Y(n.r) - rr + 4}" font-size="13" font-weight="700" fill="#f2c94c">${n.dir === 'H' ? '↔' : '↕'}</text>`);
     o.push('</g>');
   }
   o.push('</svg>');
   return o.join('');
+}
+
+// ---- The Manifold Grid file (OakBarn Brewery, 2026-12-13: "have some specific instructions for an external AI to create a file based on a
+// drawing with connected circles that could be imported"). Plain JSON a person or an outside AI can write by hand:
+//   { "skynetManifoldGrid": 1,
+//     "circles": [ { "name": "HLT", "code": "HLT", "col": 2, "row": 0 }, { "name": "EV1", "code": "EV", "col": 2, "row": 3, "dir": "V" } ],
+//     "lines":   [ ["HLT", "EV1"] ] }
+// col 0 to 15 left to right, row 0 to 9 top to bottom; each name is used once; a line joins two names; dir (a valve only, optional): H or V.
+export const MG_FILE_KEY = 'skynetManifoldGrid';
+export function mgToFile(m) {
+  const names = new Map(), used = {};
+  for (const n of m.nodes) { const b = n.code; used[b] = (used[b] || 0) + 1; names.set(n.id, `${b}${used[b]}`); }
+  return { [MG_FILE_KEY]: 1, cols: MG.cols, rows: MG.rows,
+    circles: m.nodes.map(n => ({ name: names.get(n.id), code: n.code, col: n.c, row: n.r, ...(n.dir ? { dir: n.dir } : {}) })),
+    lines: m.lines.map(l => [names.get(l.a), names.get(l.b)]) };
+}
+// read a file: { m, problems } (each problem a plain sentence; what could be read is kept, what could not is listed)
+export function mgFromFile(text) {
+  let f; try { f = typeof text === 'string' ? JSON.parse(text.replace(/^﻿/, '').replace(/^\s*```(?:json)?\s*|\s*```\s*$/g, '')) : text; }
+  catch { return { m: null, problems: ['The file is not a Manifold Grid file (it is not JSON).'] }; }
+  if (!f || typeof f !== 'object' || !Array.isArray(f.circles)) return { m: null, problems: ['The file has no "circles" list, so it is not a Manifold Grid file.'] };
+  const m = mgNew(), problems = [], byName = new Map();
+  for (const [i, c] of f.circles.entries()) {
+    const code = String(c?.code ?? '').trim().toUpperCase(), name = String(c?.name ?? '').trim() || `${code}${i + 1}`;
+    if (byName.has(name.toUpperCase())) { problems.push(`The name ${name} is used twice; the second one was left out.`); continue; }
+    const r = mgAddNode(m, code === 'RIM' ? 'RIMS' : code, Math.round(+c?.col), Math.round(+c?.row));
+    if (r.error) { problems.push(`${name}: ${r.error}`); continue; }
+    const dir = String(c?.dir ?? '').trim().toUpperCase()[0]; if (dir === 'H' || dir === 'V') mgSetDir(m, r.id, dir);
+    byName.set(name.toUpperCase(), r.id);
+  }
+  for (const l of Array.isArray(f.lines) ? f.lines : []) {
+    const [a, b] = Array.isArray(l) ? l : [l?.from, l?.to], A = byName.get(String(a ?? '').trim().toUpperCase()), B = byName.get(String(b ?? '').trim().toUpperCase());
+    if (!A || !B) { problems.push(`The line ${a} to ${b} names a circle that is not there; it was left out.`); continue; }
+    const r = mgAddLine(m, A, B); if (r.error) problems.push(`The line ${a} to ${b}: ${r.error}`);
+  }
+  return { m, problems };
 }
