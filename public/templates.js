@@ -123,7 +123,7 @@ const cleanSize = v => Array.isArray(v) && v.length === 2 && v.every(x => Number
 export const INTEGRATED = { device: 'Skynet_Integrated_Device', widget: 'Skynet_Integrated_Widget' };
 // a Vessel Template: what today's Vessel tab holds, without the Devices of a Schema (those are picked on the Tab_Vessel),
 // with a Connection Standard and, on each port, a Bundled Fitting
-export const VESSEL_KINDS = { vessel: 'Vessel', pchiller: 'Plate chiller', ccoil: 'Chilling coil', herms: 'HERMS coil', trub: 'Trub filter', rims: 'RIMS tube' };
+export const VESSEL_KINDS = { vessel: 'Vessel', pchiller: 'Plate chiller', ccoil: 'Chilling coil', herms: 'HERMS coil', trub: 'Trub filter', rims: 'RIMS tube', grant: 'Wort Grant' };
 export function cleanVessel(b = {}) {
   const vesselType = VESSEL_KINDS[b.vesselType] ? b.vesselType : 'vessel';
   const t = { vesselType, units: b.units === 'Metric' ? 'Metric' : undefined, vtype: text(b.vtype, 80) || undefined, otherType: text(b.otherType, 80) || undefined, image: text(b.image, 300) || undefined,
