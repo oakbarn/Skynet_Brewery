@@ -5038,7 +5038,14 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
    BK, Boil, Kettle), else a saved Target of 200 or more (BK; a weak clue); then its **Input probe** takes the same tick (OakBarn Brewery,
    2026-12-12: no Scripts needed). **Rows in vessel order** ("Go by Order of BK if more than 1", "or Mash Tun or HLT order if more than
    one"): the ticked rows in the column order (BK, HLT, BK&HLT, Mash Tun), each heater with its probe right under it, two heaters of one
-   vessel one after the other; then Other, then None. **Two vessels of one use** (OakBarn Brewery, 2026-12-12: "Maybe if More than one
+   vessel one after the other; then Other, then None. **Only Probes, heaters, gas valves and igniters** take a vessel tick (OakBarn Brewery,
+   2026-12-12: "I think we need to limit what can be associated with a vessel", his pick; the 3 Vessel sample bundles only a vessel's probe
+   and heater): every other row has its BK, HLT, BK&HLT and Mash Tun ticks greyed and goes to None, then What each On / Off Port runs; a
+   vessel tick saved before on such a row becomes None. Guidance for the import only: the Build Tab still places any Device anywhere. An
+   **Igniter follows its Gas Valve** ("have the associated ignitor just follow the valve"; paired by the words left in their names, e.g.
+   Brew Kettle Ignitor and Brew Kettle Burner): its ticks are greyed and copy the valve's tick and vessel; on Match each Device to a Port the
+   Gas Burner Valve takes the gas valve and the Igniter the igniter. An igniter with no gas valve found keeps its own ticks.
+   **Two vessels of one use** (OakBarn Brewery, 2026-12-12: "Maybe if More than one
    BK, Pop up BK1 (with Vessel Name) and BK2 (with Vessel Name)"): when two or more Interview vessels share a use, a Tick on that use asks
    which one (**BK 1 (Kettle)** / **BK 2 (Small Kettle)**, by each vessel's Label) and a **Which vessel** column shows it (red **Which BK?
    ▾** while none is picked; click to change). The heater's probe (or the probe's heater) with the same Tick follows. Kept as
@@ -5054,7 +5061,7 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
    is placed), with a plain explanation, and a **Voice Command** column (OakBarn Brewery, 2026-12-12: "I want the Degrees F to be displayed
    on the screen but the Voice command to be Temperature ... and degrees symbol is hard to type"; "add it"): the API_Name (Rule 6.18),
    starting from the Label with a trailing °F / °C (or °) said as Temperature, any other ° dropped; follows the Label until typed in;
-   blank = none; Unique on the pop-up and never a reserved Voice Command (Help 251): a problem is red on its row and Save waits. Kept as
+   blank = none; Unique on the pop-up and never a reserved Voice Command (Help 251). A clash is removed from its box with ONE red pop-up naming what it clashed with (OakBarn Brewery, 2026-12-12: "We need to protect a user when that happens with a Red Pop Up and remove the offending data in the field"); from the file, the first keeps it and the later ones start blank (one pop-up for all). Kept as
    `importPorts.voices`; ⚙ Set starts with it. The Labels are kept as `importPorts.labels`; ⚙ Set on that Port starts with it. Close on either keeps what is
    done so far. The ticks pre-pick the Existing Port of each vessel's Devices (a vessel's use: BK, HLT, BK and HLT, Mash Tun; the one vessel
    takes any), only where exactly one ticked item fits and is free; a pick is never forced. **🏷 Vessel parts…** on Match each Device to a
@@ -7807,6 +7814,11 @@ Confirm Button and a Back Button."; "Do Not Lock the Interface or Port until the
   *No Review for a Port from the Importer's file* (OakBarn Brewery, 2026-12-12, his markup: "if an import Interface is set we do not need
   this dialog as already saved"): a Device opened on the Interface and Port of an Existing Port picked on Match each Device to a Port
   (Rule 6.46) starts Confirmed; picking another Interface or Port by hand asks the Review as usual.
+  A probe from the file opens on its own Probe Type (by its sensor: 10K NTC, PT100, PT1000, 1-Wire) with no Type of Temperature Probe
+  pop-up (Recommendation taken, 2026-12-12, PR 774), unless the vessel's box already picked a Probe Type. **🗑 Clear the import…** on Match
+  each Device to a Port (OakBarn Brewery, 2026-12-12: "maybe a way to clear the import and start over"): one Yes / No, then
+  `brewDefaults.importPorts` is emptied (file, items, picks, Vessel parts, On / Off kinds, Names, Voice Commands); Interfaces, vessels and
+  SAVED Devices stay.
 - **➕ Add Device's own Hover Help** (OakBarn Brewery, 2026-11-12, Dialog 1 #2: "The Hover Help for the Add Device should be the same
   with Just that the Label or Port needs to be set first"): while it waits, its balloon is the line that says what is missing
   ("Type a Label first", "Pick the Port first" ...), a blank line, then the same balloon as that box (Label, Interface, Available
@@ -9772,6 +9784,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-12: Rule 2.75 How are the Motorized Valves operated? now four Tick Boxes (OakBarn Brewery's 5.15 markup): 2 Wire Reverse Polarity, 2 Wire Spring RTN, 3 Wire on/off (2 Ports), 5 Wire Reverse Polarity. Help 217 (other kinds of valves, relay and H-bridge drawings) and 248.
 - 2026-12-12: Rule 6.46 changed (OakBarn Brewery: "The Importer's file should be a Path and C:\Brewing\Import the default directory", "make the export file name something generic ... import.json", "Rather than Save, Import"): the Importer saves its latest file as import.json too (beside the dated copy); the Interview's Importer's File is a Path on the Brain starting at Import\import.json, a typed folder lists its .json files (subfolders too), and the pop-up's Save is 📥 Import (Rule 2.54 names it). Both programs. Help 248 (and French). Shared Ports: his words for its text, and a 1-Wire probe is never shared (two BruControl 1-Wire Ports with the same SensorIndex got the same Index and were merged); fixed in the Importer and in the Interview.
 - 2026-12-12: Rule 6.46 point 6 changed (OakBarn Brewery, his Vessel parts markup): columns Element = Device, Type, Interface, Pin/Port; every row starts on None; only heaters are guessed (their name or their probe's, else a boil Target) and their Input probe follows; rows in vessel order (BK, HLT, BK&HLT, Mash Tun), each heater with its probe under it; rows the same height. Help 248 (and French).
+- 2026-12-12: Rule 6.46 point 6: only Probes, heaters, gas valves and igniters take a vessel tick on Vessel parts (his pick); an Igniter follows its Gas Valve. Rule 18.35: an imported probe skips the Type of Temperature Probe pop-up (Recommendation taken); 🗑 Clear the import… on Match each Device to a Port. Duplicate Voice Command: one red pop-up, box cleared. Help 248 (and French).
 - 2026-12-12: Rule 6.46 point 6: Voice Command column on the Names pop-up (°F said as Temperature, Unique, reserved refused; importPorts.voices). Rule 18.35: no Review for an Interface and Port from the Importer's file (his markup). Match each Device to a Port uses the screen's width, one line per row (his markup: "We have the room on the screen so do not cramp it"). Help 248 (and French).
 - 2026-12-12: Rule 6.46 point 6: two vessels of one use (OakBarn Brewery: "Maybe if More than one BK, Pop up BK1 (with Vessel Name) and BK2 (with Vessel Name)"): on Vessel parts a Tick on a use two or more Interview vessels share asks which one (BK 1 (Label) / BK 2 (Label)); Which vessel column shows it, the heater's probe follows; kept as importPorts.vessels; Match each Device to a Port picks only rows picked for that vessel (none picked: the brewer picks). Help 248 (and French).
 - 2026-12-12: Rule 6.46 point 6: two pop-ups after Vessel parts (OakBarn Brewery): 🔌 What each On / Off Port runs (Pump, Valve, Light, Siren, Horn, Motor, Fan, Solenoid, Other) and 🏷 Names (Imported Name, Display Name, Skynet Label from the Display Name, Skynet Suggested Name). Help 248 (and French).
