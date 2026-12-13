@@ -39,7 +39,7 @@ test('interview Devices: Voice Command on every one, a SAVED one keeps its Label
 });
 
 test('the Probe and Gas Valve type buttons: short, one line, the same width, the rest in Hover Help', () => {
-  assert.match(app, /function choose\(title, buttons, current, same = false\)/);
+  assert.match(app, /function choose\(title, buttons, current, same = false(, first = 'Choose')?\)/);
   assert.match(app, /PROBE_SHORT = \{ ds18b20: 'One Wire Probe'/);
   // the Probe Types in the Build Tab's own words (OakBarn Brewery, 2026-12-05: "just copy what you would select on the Normal Build Tab")
   assert.match(app, /choose\(`Type of Temperature Probe: \$\{title\}`, tempKinds\(\)\.map\(\(\[k, l, x\]\) => \[l, k, PROBE_SHORT_TIPS\[probeShortKey\(x\)\]\]\), undefined, true\)/);
