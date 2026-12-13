@@ -23,6 +23,6 @@ assert.match(app, /spargeArm: 'SpargeArm'/, 'named SpargeArm_1 ...');
 
 // the Add equipment list: the equipment, then the three pieces and the Open IP
 assert.match(app, /const EQUIP_PIECES = \[\['Sparge Arm', 'Sparge_Arm'\], \['Steam Slayer', 'Steam_Slayer'\], \['Steam Slayer with Reducer \(2\.0 TC\)', 'Steam_Slayer_Reducer'\]\];/);
-assert.match(app, /\.\.\.EQUIP_PIECES\.filter\(\(\[, n\]\) => tplOf\('fitting', n\)\)\.map\(\(\[t, n\]\) => \[t, \(\) => addTcFit\(n\)\]\), \['Open IP', \(\) => addIpFit\('point'\)\]\]/);
+assert.match(app, /\.\.\.EQUIP_PIECES\.filter\(\(\[, n\]\) => tplOf\('fitting', n\)\)\.map\(\(\[t, n\]\) => \[t, \(\) => addTcFit\(n\)\]\), \['Open IP', \(\) => addIpFit\('point'\)\],/);      // then the Manifold Grid row (Rule 5.48)
 for (const n of ['Sparge_Arm', 'Steam_Slayer', 'Steam_Slayer_Reducer']) assert.ok(fs.existsSync(path.join(ROOT, 'templates', 'fitting', n + '.json')), n);
 console.log('equipadd ok');
