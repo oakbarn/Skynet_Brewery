@@ -1377,7 +1377,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   const q = m.SETUP_QUESTIONS.find(x => x.id === 'pumpTotal');
   assert.equal(q.ask, 'How many pumps do you have (or are you building)?'); assert.equal(q.after, `From ${m.PUMPS_MIN} to ${m.PUMPS_MAX} maximum`); assert.ok(q.defPump && q.noWhy);
   assert.match(src, /joined\.id === '_manifold' \? groupAsks\('Manifold', 'pumpTotal', 'p', 'pump'\)/, 'each pump once, grouped as the vessels');
-  assert.match(src, /const bd = \{ \.\.\.\(S\.config\.brewDefaults \|\| \{\}\), pumpModel: k, pumpType: ty \}/, 'the Default Pump is Default settings\' Pump');
+  assert.match(src, /keepBd\(\{ pumpModel: k, pumpType: ty \}, 'the Default Pump'\)/, 'the Default Pump is Default settings\' Pump');
   assert.equal(m.pumpTypeOfModel(m.pumpModelsOf('sump')[0][1]), 'sump');
   // never (not set): Skynet's own Default Pump until one is picked (Rule 18.40, OakBarn Brewery, 2026-12-04, his 5.2 picture)
   assert.equal(m.defaultPumpOf({}), m.DEFAULT_PUMP_MODEL); assert.equal(m.defaultPumpOf({ pumpModel: 'Pump_Sump_Red' }), 'Pump_Sump_Red');
@@ -1731,3 +1731,11 @@ console.log('setup interview: 2026-12-10 markups ok');
   const w = interviewPot(a, 'v2');
   assert.notEqual(w.outletValve, '', 'Choose in the box is not an answer'); }
 console.log('setup interview: Vessel 2 default Drain Valve ok');
+
+// the Setup Interview's saves of Default settings never undo each other (the Port picks were lost to the Brew Process jobs save)
+{ const fs = await import('node:fs'); const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /const keepBd = \(patch, what\) => \{ S\.config\.brewDefaults = \{ \.\.\.\(S\.config\.brewDefaults \|\| \{\}\), \.\.\.patch \};/, 'kept here at once');
+  assert.match(app, /saving = saving\.then\(\(\) => api\('PUT', '\/ui\/settings', \{ brewDefaults: S\.config\.brewDefaults \}\)\)/, 'sent as they are then, one after another');
+  assert.match(app, /const keepIp = o => keepBd\(\{ importPorts: o \}/); assert.match(app, /const keepJobs = \(\) => keepBd\(\{ brewJobs: a\.brewJobs \}/);
+  assert.ok(!/await api\('PUT', '\/ui\/settings', \{ brewDefaults: bd \}\); S\.config\.brewDefaults = bd; ctx\.defaults = bd;/.test(app), 'no save puts back an old copy after it is sent'); }
+console.log('setup interview save order tests passed');

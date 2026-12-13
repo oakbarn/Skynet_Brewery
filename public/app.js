@@ -19770,10 +19770,18 @@ async function setupInterview({ first = false } = {}) {
     // every answer is saved the moment it is given (OakBarn Brewery, 2026-11-27: "save these like a gGlobal as they need to be
     // persistent ... Even if a computer is shut, these stay"): only the answered (green) ones, one save after another
     let saving = Promise.resolve();
+    // one Default setting (or a few) kept: here at once, then sent to the Brain after the saves before it, with every other one as it is
+    // then. Two saves made close together (the Port picks from the Importer's file and the Brew Process jobs) never undo each other: a
+    // save that copied the settings before the other one was made used to send them back without it (OakBarn Brewery, 2026-12-13: "Why
+    // does this not know the Port? It is from the import")
+    const keepBd = (patch, what) => { S.config.brewDefaults = { ...(S.config.brewDefaults || {}), ...patch }; ctx.defaults = S.config.brewDefaults;
+      saving = saving.then(() => api('PUT', '/ui/settings', { brewDefaults: S.config.brewDefaults })).catch(err => toast(`Setup Interview: ${what} was not saved: ${err.message}`, true));
+      return saving; };
     const persist = () => { saving = saving.then(async () => {
       const out = setupSave(a, ctx, undefined, answered, true);
       if (out.boil) { S.boil = await api('PUT', '/ui/boiltemp', out.boil); ctx.boil = S.boil?.settings ?? ctx.boil; }
-      await api('PUT', '/ui/settings', { brewDefaults: out.brewDefaults }); S.config.brewDefaults = out.brewDefaults; ctx.defaults = out.brewDefaults;
+      S.config.brewDefaults = out.brewDefaults; ctx.defaults = out.brewDefaults;      // kept here first: a pick made while it is sent is not lost
+      await api('PUT', '/ui/settings', { brewDefaults: S.config.brewDefaults });
       if (out.helpLang && answered.has('helpLang')) { try { localStorage.setItem(LANG_KEY, out.helpLang); } catch { } refreshBalloonLang(); }
     }).catch(e => toast('Setup Interview: the answer was not saved: ' + e.message, true)); return saving; };
     const close = guard(async () => {
@@ -19925,8 +19933,7 @@ async function setupInterview({ first = false } = {}) {
         // the Default Pump: the pump every new pump starts on, the same as Pump on ☰ Menu > Default settings (OakBarn Brewery, 2026-12-03,
         // his 5.1 picture and "to set the Default Pump in Default settings"); a pump not set yet follows it
         if (q.defPump) { const d = S.config.brewDefaults || {}, list = ALL_PUMP_MODELS.map(([t, k]) => [t, k]);
-          const pick = () => pumpPicPop(list, defaultPumpOf(d), k => { const ty = pumpTypeOfModel(k); saving = saving.then(async () => { const bd = { ...(S.config.brewDefaults || {}), pumpModel: k, pumpType: ty };
-            await api('PUT', '/ui/settings', { brewDefaults: bd }); S.config.brewDefaults = bd; ctx.defaults = bd; }).catch(err => toast('Setup Interview: the Default Pump was not saved: ' + err.message, true));
+          const pick = () => pumpPicPop(list, defaultPumpOf(d), k => { const ty = pumpTypeOfModel(k); keepBd({ pumpModel: k, pumpType: ty }, 'the Default Pump');
             for (const n of PUMP_NUMS) if (!d[`p${n}Model`] && !d[`p${n}Type`]) { a[`p${n}Type`] = ty; a[`p${n}Model`] = k; }
             S.config.brewDefaults = { ...d, pumpModel: k, pumpType: ty }; draw(); }, PUMP_PICS, 'Choose the Default Pump', 'Click the picture of the pump most of yours are. Every new pump starts on it.');
           body.append(h('p', { class: 'setupHead2' }, 'Default Pump'), h('p', { class: 'setupPlace setupPumpPick' }, h('b', {}, 'Pump '),
@@ -20449,8 +20456,7 @@ async function setupInterview({ first = false } = {}) {
             // a Peltier's External Control is its Skynet Control? on the cooled page, the other way round: a change here changes it there
             if (e && x.k === 'chamber' && e.external) a[x.t + 'Skynet'] = false;      // External Control ticked here: a Manual control Widget, off the list
             if (e && x.k === 'peltier') { a[x.t + 'Skynet'] = !e.external; if (a[x.t + 'Skynet'] !== PELTIER_SKYNET_START) S.config.brewDefaults = { ...(S.config.brewDefaults || {}), [x.t + 'Skynet']: a[x.t + 'Skynet'] }; else if (S.config.brewDefaults) delete S.config.brewDefaults[x.t + 'Skynet']; }
-            if (e) { v[x.id] = e; saving = saving.then(async () => { const bd = { ...(S.config.brewDefaults || {}), devicePorts: devPortsClean(v, a), ...Object.fromEntries(IFACE_NUMS.filter(i => a[`iface${i}`]).map(i => [`iface${i}`, ifaceClean(a[`iface${i}`])])) };
-              await api('PUT', '/ui/settings', { brewDefaults: bd }); S.config.brewDefaults = bd; ctx.defaults = bd; }).catch(err => toast('Setup Interview: the Device was not saved: ' + err.message, true));
+            if (e) { v[x.id] = e; keepBd({ devicePorts: devPortsClean(v, a), ...Object.fromEntries(IFACE_NUMS.filter(i => a[`iface${i}`]).map(i => [`iface${i}`, ifaceClean(a[`iface${i}`])])) }, 'the Device');
               toast(`Saved: ${e.name}`); }
           };
           const saved = list.filter(x => v[x.id]).length;
@@ -20459,7 +20465,7 @@ async function setupInterview({ first = false } = {}) {
           // (the ones that fit first, then every other one); picking one opens ⚙ Set on that item's Interface and Port. The file is the one
           // picked on the Interface step, else 📥 picks one here.
           const ip = importPortsClean(S.config.brewDefaults?.importPorts), here = new Set(ifacesOf(a).map(i => i.name));
-          const keepIp = async o => { const bd = { ...(S.config.brewDefaults || {}), importPorts: o }; await api('PUT', '/ui/settings', { brewDefaults: bd }); S.config.brewDefaults = bd; ctx.defaults = bd; };
+          const keepIp = o => keepBd({ importPorts: o }, 'the Importer\'s file picks');
           const importBtn = h('button', { type: 'button', class: 'ivImportPorts', title: 'Use the file the Importer saved: each Device can then pick the Interface Port it already has',
             onclick: guard(async () => { const got = await ivPortsFile(); if (!got) return; await keepIp({ file: got.file, items: got.items, picks: {} }); toast(`${got.items.length} items from ${got.file}`); draw(); }) },
             ip ? `📥 Another Importer's file… (now ${ip.file})` : '📥 Ports from the Importer\'s file…');
@@ -20520,8 +20526,7 @@ async function setupInterview({ first = false } = {}) {
               if (!used.length || !box.isConnected) return;
               const auto = brewJobsAuto(a, list), jobs = a.brewJobs = { ...auto, ...brewJobsClean(a.brewJobs ?? S.config.brewDefaults?.brewJobs, list) };
               const askJob = j => auto.ask.includes(j) && !a.brewJobs[j];      // two or more vessels can do it (two HLTs): red until one is picked
-              const keepJobs = () => { saving = saving.then(async () => { const bd = { ...(S.config.brewDefaults || {}), brewJobs: a.brewJobs };
-                await api('PUT', '/ui/settings', { brewDefaults: bd }); S.config.brewDefaults = bd; ctx.defaults = bd; }).catch(err => toast('Setup Interview: the job was not saved: ' + err.message, true)); };
+              const keepJobs = () => keepBd({ brewJobs: a.brewJobs }, 'the job');
               const nameOf = x => `${ownerLabel(a, x.t) || x.owner} ${x.words}${v[x.id]?.name ? ` (${v[x.id].name})` : ' (not Set yet)'}`;
               box.replaceChildren(h('h4', {}, 'Brew Process jobs'),
                 h('p', { class: 'muted' }, 'The Device that does each job in the Brew Processes you ticked. Skynet picked them from what each vessel is used for; change any of them here.'),
