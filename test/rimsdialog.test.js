@@ -7,8 +7,8 @@ import fs from 'node:fs';
 const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
 const cut = (a, b) => { const i = app.indexOf(a); assert.ok(i >= 0, a); return app.slice(i, app.indexOf(b, i)); };
 const rims = cut('function rimsFields(', '\n}\n');
-assert.match(rims, /\['iface', add \? '2\. Interface' : 'Interface', 'dev'[^\n]*\n\s*with: \['heatPin', 'Port', 'pin', 'rimsHeat'/, 'the element Port beside the Interface');
-assert.match(rims, /with: ow \? \['tempProbe', '1-Wire Index', 'probe'[^\n]*\n\s*: \['tempPin', 'Port', 'pin', 'rimsTemp'/, '1-Wire Index in place of the probe Port');
+assert.match(rims, /\['iface', add \? '2\. Interface' : 'Interface', 'dev'[^\n]*\n\s*with: \['heatPin', 'Available Ports', 'pinlist', 'rimsHeat'/, 'the element Port beside the Interface');
+assert.match(rims, /with: ow \? \['tempProbe', '1-Wire Index', 'probe'[^\n]*\n\s*: \['tempPin', 'Available Ports', 'pinlist', 'rimsTemp'/, '1-Wire Index in place of the probe Port');
 assert.match(rims, /\['heatCtl', 'Control', 'sel', HEAT_CTL, true/, 'Control redraws the boxes under it');
 assert.match(rims, /elSettings\(w\.heatCtl\)/, 'only the picked Control\'s boxes');
 assert.match(app, /const RIMS_MORE = \['activeLow', 'enabled', 'reversed'\];/);
@@ -34,4 +34,11 @@ assert.match(rims, /\['tempKind', 'Temperature Probe', 'sel', \[\['', CHOOSE_PRO
 assert.match(work, /tempKind: temp \? tempKey\(temp\) : rimsDefProbe\(\)/);
 assert.match(app, /select\[data-k="tempKind"\]'\) && t\.value\) askDefaultProbe\(/);
 assert.match(cut('function applyRims(', '\n}\n'), /Pick the Temperature Probe in its thermowell/);
+// Rule 2.85: every Choose Port box is the same dropdown (no typed box with a datalist)
+assert.ok(!/'pin', '(rims|vp_)/.test(app) && !/'pins-(rims|vp_)/.test(app), 'no typed Port box left for the RIMS tube or vessel parts');
+assert.match(app, /\[k \+ '_pin', `\$\{d\.name\}: Available Ports`, 'pinlist', 'vp_' \+ k\]/);
+assert.match(app, /else if \(kind === 'pinlist'\) \{[^\n]*\n\s*input = h\('select', \{ 'data-k': key, 'data-kind': 'pin', 'data-pinlist': opts, class: 'pinSel' \}\)/);
+assert.match(rules, /^2\.85 \*\*Every Choose Port box is the same\*\*/m);
+// a new 1-Wire circuit never offers a Port already picked in the open dialog
+assert.match(cut('function owFreePins(', '\n}\n'), /dialog\[open\] \[data-kind="pin"\]/);
 console.log('rimsdialog ok');

@@ -2352,6 +2352,17 @@ small boxes adds its group to `SHORT_LINES`.
   and **Reversed (cooling)** have little use on a RIMS tube ("I am not sure that Active Low, Reversed, Enabled on Start have any place
   on a RIMs tube"): they are kept, not taken away (never drop fields), on one **More Settings ⬢** line, as More calibrations is on a
   probe. Help 64.
+- **Its Temperature Probe list** starts on **Choose Probe** (or the Default Temperature Probe once one is set), with the Build Tab
+  probe words, and the first pick asks to make it the Default, as every Probe Type list does (OakBarn Brewery, 2026-12-13: "Yes Make
+  it the same").
+
+2.85 **Every Choose Port box is the same** (OakBarn Brewery, 2026-12-13: "And all choose Ports should be the same between Dialogs").
+Wherever a Port is picked for a Device (the Add Device box, a Device's Properties, the RIMS tube and Integrated kettle, a Vessel
+Device's parts, the 🔌 Interface, Ports and Names pop-up), it is one **dropdown** named **Available Ports**, beside its Interface or its
+probe: the free Ports on that Interface that fit the Device, best first, in the same words (`pinOption`), starting on **(pick)**
+(**(Interface first)** with no Interface, **(no free Port)** when none is left), and a Port already set stays in it. A 1-Wire probe
+has its **1-Wire Index** in that place instead. No typed Port box with a list under it. In code: `pinsel` (one Device) and `pinlist`
+(Ports worked out by the dialog, `setPinList`, when two parts can't share a Port). Help 46, 64, 65.
 
 ## 3. Names and file names
 
@@ -9907,3 +9918,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-11: All in One Skynet Control (OakBarn Brewery: "There is very little that a RAPT can do so the Gen3 and G4 basically the same as you might be able to read temps but that's about it"): a BrewZilla Gen 4.1 is set by hand like a Gen 3; the RAPT App link is no longer a way for Skynet to run an All in One (at most a read-only temperature later, once it can be tested with a RAPT login). Replaced: "BrewZilla Gen 4.1 Skynet Control will only be through the RAPT App" (2026-12-03). All in One (Controllable) and an All in One's Skynet Control? tick now mean the same thing on one vessel or several: Skynet runs its heater and reads its probe from Ports on the Interface, so a ticked All in One among several vessels now gets its Heating Element and Temperature Probe on the Interface step's list (it had no Port). Help 248 (and French). Checked against both programs: the BruControl Import has no All in One Skynet Control.
 - 2026-12-03: Added Rule 17.25 Maximum Brew Length (OakBarn Brewery, thread "Check all grain brew day on 3 Vessel": "Add a field in the Equipment Profile for the Maximum Beer Length and give the warnings based on that"; "autoset of the Equipment Profile based on the brew length"): a field on every Equipment Profile and Tab, one Done warning when the Brew Day starts, and Brew on set to the smallest Tab it fits. Rule 17.13 Brew on start changed to match.
 - 2026-12-13: Added Rule 2.84 Short boxes share a line; no scroll bar (OakBarn Brewery, New Device: RIMS tube markup): Kp Ki Kd and the other short number groups on one line in every dialog; RIMS tube Port beside Interface, 1-Wire Index in place of the probe's Port, Active Low / Enabled at Start / Reversed in More Settings ⬢ (kept). Help 64.
+- 2026-12-13: Rule 2.84: the RIMS tube's Temperature Probe list starts on Choose Probe (Probe Type standard). Added Rule 2.85 Every Choose Port box is the same (Available Ports dropdown everywhere; RIMS tube, Integrated kettle and Vessel Device parts no longer a typed box). Help 46, 64, 65.

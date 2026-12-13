@@ -13,8 +13,8 @@ The RIMS tube has one picture (no choice): TC openings at the top left (wort in)
 It is made like any other Device. In **Edit layout**, pick **Devices: Skynet > RIMS tube** in the Add list and press Add. The **New Device: RIMS tube** box asks, in the same order as every Device (the Blichmann Model, Skynet Rule 18.47):
 
 1. **Label**, with **Label Visible** under it.
-2. **Interface**: the board the RIMS tube is wired to, with the heating element's **Port** beside it. The list shows the free Ports on that Interface, best first.
-3. Under **Heating Element**: its **Control** (**PID**, **Hysteresis**, **Duty Cycle** or **PWM**), then the **Temperature Probe** in its thermowell with its **Port** beside it. A 1-Wire probe (DS18B20) has no Port: its **1-Wire Index** takes that place.
+2. **Interface**: the board the RIMS tube is wired to, with the heating element's **Available Ports** beside it: the same Choose Port dropdown as every Device, showing the free Ports on that Interface, best first.
+3. Under **Heating Element**: its **Control** (**PID**, **Hysteresis**, **Duty Cycle** or **PWM**), then the **Temperature Probe** in its thermowell (it starts on Choose Probe) with its **Available Ports** beside it. A 1-Wire probe (DS18B20) has no Port: its **1-Wire Index** takes that place.
 4. The settings of the Control picked, and only those. Short boxes share a line: **Kp, Ki, Kd** on one line, **Max Output % and Max Integral %** on the next, **Calc Time and Output Window** on the next.
 5. **More Settings ⬢**: Active Low, Enabled at Start and Reversed (cooling). A RIMS tube rarely needs them, so they wait behind the ⬢.
 
@@ -26,7 +26,7 @@ A **PID** or **Hysteresis** heating element holds the temperature that its own p
 
 Double-click the RIMS tube in Edit layout. Its Properties follow the Model: the lock and Visible on the title line, 1. Label, Label Visible, 2. Tab, Layer Order, 3. Name, then the Type, its own settings below, Flip and Rotate, X Y Width Height on one line and the **Device Type** last. Its own settings are:
 
-- **Interface**: the board it is wired to, with the heating element's **Port** beside it.
+- **Interface**: the board it is wired to, with the heating element's **Available Ports** beside it.
 - **Heating Element**: its **Control** (PID, Hysteresis, Duty Cycle or PWM), the **Temperature Probe** in its thermowell with its Port (or its 1-Wire Index), and the settings of that Control (for a PID: Setpoint, Kp, Ki, Kd, Max Output and so on). Change the Control and the settings below it change to match. A PID or Hysteresis element holds the temperature its own probe reads.
 - **More Settings ⬢**: Active Low, Enabled at Start and Reversed (cooling).
 

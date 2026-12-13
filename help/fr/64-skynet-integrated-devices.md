@@ -13,8 +13,8 @@ Le tube RIMS a une seule image (pas de choix) : des ouvertures TC en haut à gau
 Il se fait comme tout autre Device. En **Edit layout**, choisissez **Devices: Skynet > RIMS tube** dans la liste Add et appuyez sur Add. La fenêtre **New Device: RIMS tube** demande, dans le même ordre que pour chaque Device (le modèle Blichmann, règle Skynet 18.47) :
 
 1. **Label**, avec **Label Visible** dessous.
-2. **Interface** : la carte à laquelle le tube RIMS est câblé, avec le **Port** de la résistance à côté. La liste montre les Ports libres de cette Interface, les meilleurs en premier.
-3. Sous **Heating Element** : sa **Control** (**PID**, **Hysteresis**, **Duty Cycle** ou **PWM**), puis la **Temperature Probe** (sonde) de son doigt de gant avec son **Port** à côté. Une sonde 1-Wire (DS18B20) n'a pas de Port : son **1-Wire Index** prend cette place.
+2. **Interface** : la carte à laquelle le tube RIMS est câblé, avec les **Available Ports** de la résistance à côté : la même liste Choose Port que pour chaque Device, qui montre les Ports libres de cette Interface, les meilleurs en premier.
+3. Sous **Heating Element** : sa **Control** (**PID**, **Hysteresis**, **Duty Cycle** ou **PWM**), puis la **Temperature Probe** (sonde) de son doigt de gant (elle commence sur Choose Probe) avec ses **Available Ports** à côté. Une sonde 1-Wire (DS18B20) n'a pas de Port : son **1-Wire Index** prend cette place.
 4. Les réglages de la Control choisie, et seulement ceux-là. Les petites cases partagent une ligne : **Kp, Ki, Kd** sur une ligne, **Max Output % et Max Integral %** sur la suivante, **Calc Time et Output Window** sur la suivante.
 5. **More Settings ⬢** : Active Low, Enabled at Start et Reversed (cooling). Un tube RIMS en a rarement besoin, alors ils attendent derrière le ⬢.
 
@@ -26,7 +26,7 @@ Une résistance en **PID** ou **Hysteresis** tient la température que lit sa pr
 
 Double-cliquez sur le tube RIMS en Edit layout. Ses Properties suivent le modèle : le cadenas et Visible sur la ligne du titre, 1. Label, Label Visible, 2. Tab, Layer Order, 3. Name, puis le Type, ses propres réglages dessous, Flip et Rotate, X Y Width Height sur une ligne et le **Device Type** en dernier. Ses propres réglages sont :
 
-- **Interface** : la carte à laquelle il est câblé, avec le **Port** de la résistance à côté.
+- **Interface** : la carte à laquelle il est câblé, avec les **Available Ports** de la résistance à côté.
 - **Heating Element** : sa **Control** (PID, Hysteresis, Duty Cycle ou PWM), la **Temperature Probe** de son doigt de gant avec son Port (ou son 1-Wire Index), et les réglages de cette Control (pour un PID : Setpoint, Kp, Ki, Kd, Max Output, etc.). Changez la Control et les réglages en dessous changent en conséquence. Une résistance en PID ou Hysteresis tient la température que lit sa propre sonde.
 - **More Settings ⬢** : Active Low, Enabled at Start et Reversed (cooling).
 
