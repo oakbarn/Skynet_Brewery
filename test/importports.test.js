@@ -176,3 +176,59 @@ console.log('importports guesses and SPI RTD tests passed');
   const c = importPortsClean({ file: 'f', items, picks: {}, roles: {}, kinds: { 'B|24': 'pump', 'B|9': 'pump', 'B|28': 'nope' }, labels: { 'B|28': 'A~b' } });
   assert.deepEqual([c.kinds, c.labels], [{ 'B|24': 'pump' }, { 'B|28': 'A b' }], 'kept: only known items and kinds'); }
 console.log('importports On / Off kinds and Names tests passed');
+// Two vessels of one use (OakBarn Brewery, 2026-12-12: "if More than one BK, Pop up BK1 (with Vessel Name) and BK2"): which one each row is
+{ const { repeatedUses, repeatedWords, rolePicks, importPortsClean } = await import('../public/importports.js');
+  const a = { vesselCount: '3', v1Use: 'bk', v1Label: 'Kettle', v2Use: 'hlt', v2Label: 'HLT', v3Use: 'bk', v3Label: '' };
+  const r = repeatedUses(a);
+  assert.deepEqual(r, { bk: [{ t: 'v1', n: 1, label: 'Kettle' }, { t: 'v3', n: 2, label: 'Vessel 3' }] }, 'only a use two vessels share');
+  assert.deepEqual(repeatedUses({ vesselCount: '1', vesselUse: 'bk' }), {});
+  assert.equal(repeatedWords('bk', r.bk[1]), 'BK 2 (Vessel 3)');
+  const items = [{ key: 'B|1', iface: 'B', type: 'temperature' }, { key: 'B|2', iface: 'B', type: 'temperature' }];
+  const list = [{ id: 'v1_probe', t: 'v1', kind: 'probe' }, { id: 'v3_probe', t: 'v3', kind: 'probe' }];
+  const ip = { items, picks: {}, roles: { 'B|1': 'bk', 'B|2': 'bk' } };
+  assert.deepEqual(rolePicks(a, list, ip), {}, 'no vessel picked: two fit, the brewer picks');
+  assert.deepEqual(rolePicks(a, list, { ...ip, vessels: { 'B|1': 'v3', 'B|2': 'v1' } }), { v1_probe: 'B|2', v3_probe: 'B|1' }, 'each goes to its own BK');
+  assert.deepEqual(rolePicks(a, list, { items: [items[0]], picks: {}, roles: { 'B|1': 'bk' } }), {}, 'one row, no vessel picked: not put on BK 1');
+  const c = importPortsClean({ ...ip, vessels: { 'B|1': 'v3', 'B|2': 'x', 'B|9': 'v1' } });
+  assert.deepEqual(c.vessels, { 'B|1': 'v3' }, 'kept: only known items with a vessel'); }
+console.log('importports two vessels of one use tests passed');
+// The Voice Command on the Names pop-up (OakBarn Brewery, 2026-12-12: "I want the Degrees F to be displayed on the screen but the Voice
+// command to be Temperature"): from the Label, a °F said as Temperature; Unique; reserved refused
+{ const { voiceFromLabel, voiceProblems, startVoice, startFromItem, importPortsClean } = await import('../public/importports.js');
+  assert.equal(voiceFromLabel('Brew Kettle °F'), 'Brew Kettle Temperature');
+  assert.equal(voiceFromLabel('Mash Tun Out °C'), 'Mash Tun Out Temperature');
+  assert.equal(voiceFromLabel('HLT°'), 'HLT Temperature');
+  assert.equal(voiceFromLabel('Red Pump'), 'Red Pump');
+  assert.equal(voiceFromLabel('Brew Kettle Burner Lit?'), 'Brew Kettle Burner Lit');
+  assert.equal(startVoice({ key: 'a', display: 'Big Mac °F' }), 'Big Mac Temperature');
+  assert.equal(startVoice({ key: 'a', display: 'Big Mac °F' }, {}, { a: 'Mac' }), 'Mac', 'a saved one wins');
+  const bad = voiceProblems({ a: 'Red Pump', b: 'red  pump', c: 'Done', d: '' });
+  assert.deepEqual(Object.keys(bad).sort(), ['a', 'b', 'c'], 'two the same and a reserved one; blank is fine');
+  const e = startFromItem({}, { iface: 'B', port: 3, display: 'X °F' }, 'X °F', 'X Temperature');
+  assert.equal(e.apiName, 'X Temperature');
+  assert.equal(startFromItem({}, { iface: 'B', port: 3 }, 'X', 'Done').apiName, undefined, 'a reserved one is not set');
+  assert.deepEqual(importPortsClean({ items: [{ key: 'k', iface: 'B' }], voices: { k: ' A  b ', z: 'Q' } }).voices, { k: 'A b' }); }
+console.log('importports Voice Command tests passed');
+// a clash cleared: the first keeps it, a later one the same or a reserved one is made blank (OakBarn Brewery, 2026-12-12: "remove the
+// offending data in the field")
+{ const { clearVoiceClashes } = await import('../public/importports.js');
+  const r = clearVoiceClashes(['a', 'b', 'c', 'd'], { a: 'Cooling Water Temperature', b: 'cooling water  temperature', c: 'Done', d: 'Red Pump' });
+  assert.deepEqual(r.voices, { a: 'Cooling Water Temperature', b: '', c: '', d: 'Red Pump' });
+  assert.deepEqual(r.cleared.map(x => [x.key, x.why === 'a']), [['b', true], ['c', false]]); }
+console.log('importports Voice Command clash tests passed');
+// Only probes, heaters, gas valves and igniters take a vessel tick; an Igniter follows its Gas Valve (OakBarn Brewery, 2026-12-12)
+{ const { vesselTickable, igniterValves, roleGuesses, rolePicks, importPortsClean, vesselPartOrder, vesselPartItems } = await import('../public/importports.js');
+  const it = (key, type, name, extra = {}) => ({ key, iface: 'B', type, name, ...extra });
+  const items = [it('B|24', 'digitalOut', 'MB_24_do_BrewKettleBurner_B1'), it('B|23', 'digitalOut', 'MB_23_do_BrewKettleIgnitor_Wo1', { display: 'Brew Kettle Ignitor' }),
+    it('B|25', 'digitalOut', 'MB_25_do_LittleMacBurner_B1'), it('B|22', 'digitalOut', 'MB_22_do_LittleMacIgnitor_Wo1'),
+    it('B|41', 'digitalOut', 'VGC_41_do_BrewKettleIsolation_On_B1', { subtype: 'valve' }), it('B|36', 'digitalOut', 'MB_36_do_RedPump_B1', { subtype: 'pump' }),
+    it('B|55', 'temperature', 'MB_55_10K_Brew_Kettle_B1'), it('B|26', 'digitalOut', 'MB_26_do_HotBreakFan_B1')];
+  assert.deepEqual(items.map(vesselTickable), [true, true, true, true, false, false, true, false], 'valves, pumps, fans: no vessel tick');
+  assert.deepEqual(igniterValves(items), { 'B|23': 'B|24', 'B|22': 'B|25' }, 'each Igniter and its Gas Valve by name');
+  const g = roleGuesses(items, {}); assert.equal(g['B|24'], 'bk'); assert.equal(g['B|23'], 'bk', 'the Igniter follows the valve');
+  const roles = { 'B|24': 'bk', 'B|23': 'bk', 'B|55': 'bk' };
+  assert.deepEqual(vesselPartOrder(vesselPartItems(items), roles).slice(0, 2).map(x => x.key), ['B|24', 'B|23'], 'the Igniter right under its valve');
+  const list = [{ id: 'vessel_burner', t: 'vessel', k: 'burner', kind: 'valve' }, { id: 'vessel_igniter', t: 'vessel', k: 'igniter', kind: 'relay' }, { id: 'vessel_probe', t: 'vessel', k: 'probe', kind: 'probe' }];
+  assert.deepEqual(rolePicks({ vesselCount: '1' }, list, { items, picks: {}, roles }), { vessel_burner: 'B|24', vessel_igniter: 'B|23', vessel_probe: 'B|55' });
+  assert.equal(importPortsClean({ items, roles: { 'B|41': 'bk', 'B|24': 'bk' } }).roles['B|41'], 'none', 'a valve loses a vessel tick'); }
+console.log('importports vessel ticks limited tests passed');

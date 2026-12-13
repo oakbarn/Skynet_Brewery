@@ -2445,5 +2445,16 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 .ivImportDlg .ivGuessNote { color: #e0b040; }
 .ivImportDlg td.ivRoleTick { text-align: center; }
 .ivImportDlg td.ivCenter { text-align: center; }
+.ivImportDlg button.ivWhich { white-space: nowrap; }
+.ivImportDlg button.ivWhich.must { border-color: #c0392b; color: #c0392b; }
+.ivImportDlg input.ivBad { border-color: #c0392b; color: #c0392b; }
 /* every row the same height, lined up (OakBarn Brewery, 2026-12-12, his Vessel parts markup) */
 .ivImportDlg .wiringTable td { vertical-align: middle; white-space: nowrap; height: 32px; padding-top: 0; padding-bottom: 0; }
+/* Match each Device to a Port uses the room on the screen (OakBarn Brewery, 2026-12-12, his markup: "We have the room on the screen so do
+   not cramp it"): the dialog as wide as its list needs, each row on one line, the ⚙ Set button always whole */
+.miniDlg.setupDlg:has(.setupDevList) { max-width: calc(100vw - 32px); width: fit-content; min-width: min(900px, calc(100vw - 32px)); }
+.miniDlg.setupDlg:has(.setupDevList) .setupBody p { max-width: 860px; }      /* the words wrap as on every page; only the list makes it wider */
+.setupDevList td { white-space: nowrap; vertical-align: middle; }
+.setupDevList td select.ivFromFile { max-width: 46vw; }
+.setupDevList { width: auto; align-self: flex-start; }      /* the columns close together, the ⚙ Set button right after its row */
+.setupDevList td:nth-child(4) { white-space: normal; min-width: 8em; max-width: 22em; }      /* ✔ SAVED: its long name may wrap, so the row fits */

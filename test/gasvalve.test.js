@@ -25,7 +25,7 @@ test('the Gas Burner Valve asks its type first, then shows the warning, On / Off
 
 test('a SAVED Device opens whole with Change: no shortened box, no new As its picture is drawn', () => {
   assert.match(app, /let e = was \? \{ \.\.\.clone\(was\), _ivSaved: true \} : null;/);
-  assert.match(app, /if \(ivSaved\) confirmed = wireKey\(work\);/);
+  assert.match(app, /if \(ivSaved \|\| ivImported\) confirmed = wireKey\(work\);/);      // an Importer's Port is already wired: no Review (Rule 18.35)
   assert.doesNotMatch(app, /'As its picture is drawn'/);
 });
 
