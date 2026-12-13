@@ -65,7 +65,7 @@ import { copyTabProfile } from './tabprofile.js';      // a Tab Profile is copie
 import { tabPieces, copyTab, nextFree, processesUsing, processCopyName } from './copytab.js';
 import { skyConfirm } from './skyconfirm.js';      // the one shared Skynet confirm box (Rule 2.64)
 import { ifaceUse, useNames, inUse, moveIface, pinsShown, removeTip, devicesOffBoard } from './ifaceremove.js';      // Removing an Interface safely (Panel Updates entry 29, Rule 2.63)      // Copy a whole Tab on New tab (Rule 4.8)
-import { portsFromFile, itemPortWords, itemFits, importPortsClean, putIfaces, typedIfaces, sharedPorts, hysName, VESSEL_ROLES, vesselPartItems, vesselPartOrder, rolePicks, matchChoices, namePicks, roleGuesses, vesselTickable, followLeaders, isContactor, repeatedUses, repeatedWords, ONOFF_KINDS, onOffItems, kindGuesses, startLabel, startVoice, voiceFromLabel, voiceProblems, clearVoiceClashes, importSuggested, tidyLabel as ivTidyLabel, pickedItem, startFromItem, vesselProposal, proposalAnswers, gridItems, gridModelFromImport } from './importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
+import { portsFromFile, itemPortWords, itemFits, importPortsClean, putIfaces, typedIfaces, sharedPorts, hysName, VESSEL_ROLES, vesselPartItems, vesselPartOrder, rolePicks, matchChoices, namePicks, roleGuesses, vesselTickable, followLeaders, isContactor, repeatedUses, repeatedWords, ONOFF_KINDS, onOffItems, kindGuesses, startLabel, startVoice, voiceFromLabel, voiceProblems, clearVoiceClashes, importSuggested, tidyLabel as ivTidyLabel, pickedItem, startFromItem, importPortOptions, itemOfPort, vesselProposal, proposalAnswers, gridItems, gridModelFromImport } from './importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
 import { wiringRows, wiringKind, portChoices, portFree, owChoiceText, owChoiceOf, wiredAs, rowProblem, applyWiring, portLocked, saveAsStart, saveAsCheck } from './wiring.js';      // the Wiring Table (Rule 6.43, Save as a Schema Rule 6.45)
 import { roleMatch, brewJobDevice } from './rolematch.js';      // Brew Process jobs from what each vessel is (Rule 6.44)
 import { pipeCrossings, crossBox, CROSS_EDGE } from './pipecross.js';      // a pipe crossing with no joint never looks joined (Rule 5.44)
@@ -9293,6 +9293,7 @@ async function ivImportMore(keep, ifaces) {
   return keep;
 }
 // an item of the file in a list: PUMP 1 (Display Name: Wort Pump), Pump Output, BR Port 25
+const IV_PORT_TIP = 'The Ports from the Importer\'s file that fit this Device. Picking one sets its Interface and Port. Select Port… picks any other free Port.';
 const ivItemWords = (it, ifaces) => { const d = ifaces.find(i => i.name === it.iface);
   return `${it.name}${it.also?.length ? ` + ${it.also.map(x => x.name).join(' + ')}` : ''}${it.display ? ` (Display Name: ${it.display})` : ''}, ${shownType({ type: it.type, sensor: it.sensor })}, ${d?.id || it.iface} ${itemPortWords(it)}`; };
 // ✔ Confirm (OakBarn Brewery, 2026-12-13: "should not most of them been set already from the import file. Maybe just a quick confirm unless
@@ -9371,6 +9372,14 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
     if (it && ifaces.some(i => i.name === it.iface)) { if (!was) { const ipc = importPortsClean(S.config.brewDefaults?.importPorts); startFromItem(e, it, ipc?.labels?.[it.key], startVoice(it, ipc?.labels || {}, ipc?.voices || {})); e._ivImported = true;
       // a heater: the heating method the old program ran it with (Hysteresis, PID ...) when Skynet has it
       if (x.kind === 'element' && it.method && methodChoices().some(([k]) => k === it.method)) e.heatMethod = it.method; } else { const lb = e._ivBox; startFromItem(e, it); if (lb) e._ivBox = lb; else delete e._ivBox; } } }      // SAVED: only its Interface and Port
+  // the Ports of the Importer's file that fit this row, as one drop down at the top of ⚙ Set, with Select Port… for any other Port (OakBarn
+  // Brewery, 2026-12-13: "rather than a Interface Port to select a DDLB of the imported Ports with a select port on the list"; Rule 2.85
+  // exception picked "One exception: imported rows")
+  { const ip = importPortsClean(S.config.brewDefaults?.importPorts);
+    if (ip?.items?.length) { const taken = new Map(Object.entries(ip.picks || {}).map(([id, k]) => [k, id])), here = new Set(ifaces.map(i => i.name));
+      const { best, free } = matchChoices({ ...x, owner: ownerLabel(a, x.t) || x.owner }, ip.items, taken, here, ip.kinds), opts = importPortOptions([...best, ...free]);
+      const what = x.words.replace(/ \d+$/, ''), nb = best.length;      // headed as on the Match page: the ones that fit best first
+      if (opts.length) e._ivPorts = { pick: itemOfPort(opts, e)?.key || '', opts: opts.map((o, i) => ({ ...o, group: i < nb ? `Available ${what}s` : 'Other free Ports that fit', text: ivItemWords(ip.items.find(it => it.key === o.key), ifaces) })) }; } }
   if (EXT_KINDS.includes(x.k)) e._extOk = x.k;
   // a probe: the Vessel Type of the vessel it is on, from the interview (a probe in a Brew Kettle is the Boil Probe)
   if (x.kind === 'probe' && !was) { try { e.probeVessel = x.t[0] === 'f' ? 'Fermenter' : interviewPot(a, x.t).vtype || ''; } catch { } }      // a Peltier or a Fermentation Chamber: the External Control tick box
@@ -9470,6 +9479,7 @@ async function newDeviceDialog(e, hint, what) {
   // the ⬆ and ⬢ in the Add box too (Blichmann PDF, 2026-11-10)
   // a Gas Valve: the big caveat on top (OakBarn Brewery, 2026-11-30: "Big Caveat on this dialog")
   const ext = !!e._extOk, extKind = e._extOk; delete e._extOk;
+  const ivPorts = e._ivPorts || null; delete e._ivPorts; if (ivPorts) work._ivPort = ivPorts.pick;      // the Importer's Ports that fit it (Rule 2.85 exception)
   const devSug = w => ext && w.external ? extSuggestion(w, e) : deviceSuggestion(w);      // Externally Controlled: no Interface or Port in its Name
   const fields = [...(e.gasValve ? [['_gasWarn', POT_GAS_WARNING, 'warn']] : []),
     // a Peltier or Fermentation Chamber of the Setup Interview: External Control ticked to start, on the title line, no Interface or Port, like a
@@ -9478,6 +9488,7 @@ async function newDeviceDialog(e, hint, what) {
     // the Voice Command right under Label Visible, the third line (OakBarn Brewery, 2026-12-01)
     ...(ivDevice ? [['apiName', 'Voice Command', 'text', null, false, false, { tip: DB_TIPS.apiName }]] : []),      // shown at once (OakBarn Brewery, 2026-11-30: "Add Voice Command Field")
     ...(e.gasValve ? [['burnerVoice', 'Burner Voice Command', 'text', null, false, false, { tip: BURNER_VOICE_TIP }]] : []),      // a Gas Valve's Burner (2026-12-06)
+    ...(ivPorts ? [['_ivPort', 'Imported Port', 'sel', [['', 'Select Port…'], ...[...new Set(ivPorts.opts.map(o => o.group))].map(g => ({ group: g, items: ivPorts.opts.filter(o => o.group === g).map(o => [o.key, o.text]) }))], false, false, { tip: IV_PORT_TIP }]] : []),
     ['device', n() + 'Interface', 'dev', 'addnewid', false, false, { tip: ifaceTip(e), wired: true, ...(pinPort ? { with: [...portF.slice(0, 4), ...(portF.length < 4 ? [undefined] : []), false, false, { tip: pr && isOneWire(e) ? T.pNum : portTip(e) }] } : {}) }],
     ...(pinPort ? [] : [[...portF.slice(0, 1), n() + portF[1], ...portF.slice(2), ...(portF.length < 4 ? [undefined] : []), false, false, { tip: T.port, wired: true }]]),
     ...(elem ? addMethodFields() : []),      // the Primary Heating Method's settings, a line below the Port (OakBarn Brewery, 2026-12-04)
@@ -9561,7 +9572,7 @@ async function newDeviceDialog(e, hint, what) {
   const ivImported = !!e._ivImported; delete e._ivImported;
   const wireKey = w => w.device && w[port[0]] !== undefined && String(w[port[0]]).trim() !== '' ? `${w.device}\0${w[port[0]]}` : '';
   if (ivSaved || ivImported) confirmed = wireKey(work);
-  const importedKey = ivImported ? wireKey(work) : '';
+  let importedKey = ivImported ? wireKey(work) : '';
   const CONFIRM_WHY = 'Confirm the Interface and Port first (2. Interface, Available Ports)';
   // ➕ Add Device and the Name wait for 1-4 (Fritz, 2026-11-04): a Label (or Show label off), the Interface, the Port and the Tab
   const gate = () => {
@@ -9678,6 +9689,21 @@ async function newDeviceDialog(e, hint, what) {
         portSel.value = cur;
       };
       fillFree(work); gate();
+      // the Imported Port drop down: one of the file's Ports sets the Interface and Port (already wired, no Review) and hides that line;
+      // Select Port… shows it, to pick any free Port as usual
+      const ivPortSync = first => { const s = body.querySelector('select[data-k="_ivPort"]'); if (!s) return;
+        const o = ivPorts.opts.find(p => p.key === s.value), dv = body.querySelector('[data-k="device"]'), ps = body.querySelector(`[data-k="${port[0]}"]`), pair = dv?.closest('.fldPair');
+        for (const r of [pair, pair?.previousElementSibling]) if (r) r.style.display = o ? 'none' : '';
+        if (o) { const pv = String(o[port[0]] ?? o.channel ?? o.probeIndex ?? ''); work.device = o.device; work[port[0]] = pv; if (o.owCircuit) work.owCircuit = o.owCircuit;
+          if (dv) { if (![...(dv.options || [])].some(x => x.value === o.device)) dv.append(h('option', { value: o.device }, o.device)); dv.value = o.device; }
+          fillFree({ ...work }); if (ps) { if (ps.tagName === 'SELECT' && ![...ps.options].some(x => x.value === pv)) ps.append(h('option', { value: pv }, pv)); ps.value = pv; }
+          confirmed = importedKey = wireKey(work); }
+        else if (!first) { confirmed = importedKey = ''; for (const i of [dv, ps]) if (i && !i.dataset.oneIface) i.disabled = false; pair?.previousElementSibling?.classList.remove('greyed'); setTimeout(() => (dv && !dv.disabled ? dv : ps)?.focus(), 0); }
+        gate(); };
+      // it sits where the Interface line is, with its number (2. Imported Port), whatever order the rest of the box is in
+      if (ivPorts) { const s = body.querySelector('select[data-k="_ivPort"]'), cell = s?.closest('#dlgBody > *'), lab = cell?.previousElementSibling, dl = body.querySelector('[data-k="device"]')?.closest('.fldPair')?.previousElementSibling;
+        if (cell && lab && dl && lab !== dl) { dl.before(lab, cell); const m = /^\d+\. /.exec(dl.textContent.trim()); const t = lab.querySelector('.tipLbl') || lab; if (m && !t.textContent.startsWith(m[0])) t.textContent = m[0] + t.textContent.trim(); } }
+      if (ivPorts) { ivPortSync(true); body.querySelector('select[data-k="_ivPort"]')?.addEventListener('change', () => ivPortSync(false)); }
       // the Interface (OakBarn Brewery, 2026-12-06, his Heater picture, typos fixed: "If only one Interface, the Do Not Enter as there is nothing
       // to change to. If Interface > 1, the default to the 1st one and field has focus. If only one, Available Ports has focus (mandatory).
       // If Interface > 1, Available Ports has focus next and is mandatory"; "treat all the Interface Dialogs like the Heater"): one choice
@@ -20559,7 +20585,11 @@ async function setupInterview({ first = false } = {}) {
             if (e && x.k === 'chamber' && e.external) a[x.t + 'Skynet'] = false;      // External Control ticked here: a Manual control Widget, off the list
             if (e && x.k === 'peltier') { a[x.t + 'Skynet'] = !e.external; if (a[x.t + 'Skynet'] !== PELTIER_SKYNET_START) S.config.brewDefaults = { ...(S.config.brewDefaults || {}), [x.t + 'Skynet']: a[x.t + 'Skynet'] }; else if (S.config.brewDefaults) delete S.config.brewDefaults[x.t + 'Skynet']; }
             if (e) { v[x.id] = e; keepBd({ devicePorts: devPortsClean(v, a), ...Object.fromEntries(IFACE_NUMS.filter(i => a[`iface${i}`]).map(i => [`iface${i}`, ifaceClean(a[`iface${i}`])])) }, 'the Device');
-              toast(`Saved: ${e.name}`); }
+              toast(`Saved: ${e.name}`);
+              // its Existing Port follows the Port it was saved on: one of the file's (picked in ⚙ Set's Imported Port), else none
+              if (ip?.items?.length) { const o = itemOfPort(importPortOptions(ip.items), e), picks = { ...(ip.picks || {}) }, by = o && Object.entries(picks).find(([id, k]) => k === o.key && id !== x.id);
+                if (o && !by) picks[x.id] = o.key; else delete picks[x.id];
+                if (picks[x.id] !== ip.picks?.[x.id]) keepIp({ ...ip, picks }).catch(() => { }); } }
           };
           const saved = list.filter(x => v[x.id]).length;
           // the Ports from the Importer's file (Rule 6.46; OakBarn Brewery, 2026-12-12: "the end choice assignment has to change as we want to

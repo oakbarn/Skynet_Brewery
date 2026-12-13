@@ -1750,3 +1750,16 @@ console.log('setup interview save order tests passed');
   assert.match(app, /if \(x\.kind === 'element' && it\.method && methodChoices\(\)\.some\(\(\[k\]\) => k === it\.method\)\) e\.heatMethod = it\.method;/, 'the heating method from the file');
   assert.match(app, /!\(wired && b\.pin\)/, 'no better-pin advice for a Port from the file'); }
 console.log('setup interview confirm from import tests passed');
+
+// ⚙ Set's Imported Port dropdown (Rule 2.85 exception: imported rows)
+{ const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), ipm = await import('../public/importports.js');
+  const o = ipm.importPortOptions([{ key: 'a', iface: 'BR', port: '5' }, { key: 'b', iface: 'BR', probeIndex: 2 }, { key: 'c', iface: 'BR', port: '7' }]);
+  assert.deepEqual(o.map(x => x.key), ['a', 'b', 'c']);
+  assert.equal(ipm.itemOfPort(o, { device: 'BR', channel: 5 })?.key, 'a', 'the file\'s Port a Device is on');
+  assert.equal(ipm.itemOfPort(o, { device: 'BR', probeIndex: '2', owCircuit: 1 })?.key, 'b', 'a 1-Wire probe by its Index and circuit');
+  assert.equal(ipm.itemOfPort(o, { device: 'BR', channel: '6' }), null, 'any other Port: none');
+  assert.equal(ipm.itemOfPort(o, { device: 'XX', channel: '5' }), null, 'another Interface: none');
+  assert.match(app, /\['_ivPort', 'Imported Port', 'sel', \[\['', 'Select Port…'\]/, 'the file\'s Ports and Select Port…');
+  assert.match(app, /confirmed = importedKey = wireKey\(work\); \}/, 'a Port from the file needs no Review');
+  assert.match(app, /if \(o && !by\) picks\[x\.id\] = o\.key; else delete picks\[x\.id\];/, 'the Existing Port follows the Port saved'); }
+console.log('setup interview imported port dropdown tests passed');

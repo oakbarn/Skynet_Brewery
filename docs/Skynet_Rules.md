@@ -2363,6 +2363,12 @@ probe: the free Ports on that Interface that fit the Device, best first, in the 
 (**(Interface first)** with no Interface, **(no free Port)** when none is left), and a Port already set stays in it. A 1-Wire probe
 has its **1-Wire Index** in that place instead. No typed Port box with a list under it. In code: `pinsel` (one Device) and `pinlist`
 (Ports worked out by the dialog, `setPinList`, when two parts can't share a Port). Help 46, 64, 65.
+  **One exception: imported rows** (OakBarn Brewery, 2026-12-13: "rather than a Interface Port to select a DDLB of the imported Ports with
+  a select port on the list"; he picked "One exception: imported rows"): in the Setup Interview, ⚙ Set (and ✎ Change) on a row of
+  Match each Device to a Port, when the Importer's file has Ports that fit it, shows **2. Imported Port** in the Interface's place: a
+  dropdown of those Ports (the ones that fit best first, as on the Match page) and **Select Port…**. A Port from the file sets the
+  Interface and Port (already wired: no Review) and hides that line; Select Port… shows the Interface and Available Ports as above.
+  Saving makes the row's Existing Port the file's Port it was saved on (none for any other Port). Every other Port box is as above.
 
 ## 3. Names and file names
 
@@ -7993,7 +7999,7 @@ Confirm Button and a Back Button."; "Do Not Lock the Interface or Port until the
   Label, Voice Command and heating method (Skynet's defaults for the rest) and saves it at once; a question before it that the file can't
   answer (a Gas Valve's type) is still asked, and a Save that is refused leaves the pop-up open to finish (Close there stops Confirm all).
   Confirm all goes down the list, a probe before the heater that runs on it. A Port from the file gets no "a better pin is free" advice
-  (it is already wired); a real warning still shows.
+  (it is already wired); a real warning still shows. ⚙ Set's **2. Imported Port** dropdown: Rule 2.85 exception.
 - **➕ Add Device's own Hover Help** (OakBarn Brewery, 2026-11-12, Dialog 1 #2: "The Hover Help for the Add Device should be the same
   with Just that the Label or Port needs to be set first"): while it waits, its balloon is the line that says what is missing
   ("Type a Label first", "Pick the Port first" ...), a blank line, then the same balloon as that box (Label, Interface, Available
@@ -9987,3 +9993,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-13: Rule 6.22 H-bridge note (OakBarn Brewery: "Yes and advice about homemade versus ready made"): a 2-wire reverse polarity valve on a ready-made H-bridge board = Dual Throw (two Ports, Invert on), not yet tested on real hardware; homemade versus ready-made advice in Help 217 and 13 (and French), docs/Device_Wiring_Hardware.md 3.3a and the Shopping List.
 - 2026-12-13: Stepper Ports (OakBarn Brewery: "all choose Ports should be the same between Dialogs"): IN2-IN4, DIR, ENABLE and Home switch are Available Ports dropdowns, like every Port box; a Port picked in another box of the same dialog is not offered.
 - 2026-12-13: Rule 6.37 changed: the 1-Wire Index box lists circuits, picking one gives its next free Index; ➕ New 1-Wire circuit… waits without the Review pop-up or a focus jump; past 10 the one warning suggests a separate circuit; the Instrument Tee Probe Type list starts on Choose Probe. Help 234.
+- 2026-12-13: Rule 2.85 one exception (picked by OakBarn Brewery): ⚙ Set on an imported row of Match each Device to a Port shows 2. Imported Port (the file's Ports that fit, and Select Port…) in the Interface's place; the row's Existing Port follows the Port saved. Rule 6.46 point 3 note. Help 248 (and French).

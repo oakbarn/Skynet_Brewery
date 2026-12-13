@@ -274,6 +274,12 @@ export function importPortsClean(v) {
   return { file: str(v.file), items, picks, roles, kinds, labels, vessels, voices, none };
 }
 // the item picked for a Device of the list, or null
+// The Imported Port drop down of ⚙ Set (Rule 2.85 exception): each item as the Interface and Port it sets (a 1-Wire probe: its Index and
+// circuit), and the one a Device is on now
+export const importPortOptions = items => (items || []).filter(it => it?.key && it.iface).map(it => ({ key: it.key, device: it.iface,
+  ...(it.probeIndex ? { probeIndex: it.probeIndex, owCircuit: it.owCircuit || 1 } : { channel: it.port }) }));
+export const itemOfPort = (opts, e) => !e?.device ? null : (opts || []).find(o => o.device === e.device
+  && (o.probeIndex ? String(o.probeIndex) === String(e.probeIndex ?? '') && (+o.owCircuit || 1) === (+e.owCircuit || 1) : o.channel !== undefined && String(o.channel) === String(e.channel ?? ''))) ?? null;
 export const pickedItem = (ip, id) => { const k = ip?.picks?.[id]; return k ? ip.items.find(it => it.key === k) ?? null : null; };
 // The Device a ⚙ Set opens with when an item was picked for it: on its Interface and Port (or 1-Wire Index), and its Label from the item's
 // Display Name, else its name. e: the Device as the Add Device dialog starts it, changed in place.
