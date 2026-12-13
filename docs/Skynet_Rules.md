@@ -3970,6 +3970,17 @@ create a manifold"; the cheaper route was picked, a grid in Skynet, no picture r
 - **Then the Ports** ("Once the manifold is built a new dialog with DDLB beside each thing needing a port"): one pop-up lists each new
   Motorized Valve and Pump with an Interface and a Port dropdown; Save gives each its Port and Suggested Name (Rule 3.1); Close leaves
   them with no Port.
+- **From the import** (OakBarn Brewery, 2026-12-13, typos fixed: "Since a BruControl config has position of elements could the import
+  put the elements on the manifold grid"; "Add to part of import"; "The ddlb could also be filled as it is known"): with the Importer's
+  file opened (📥 on the Setup Interview's Interfaces page, Rule 6.46), the grid has **📥 From the import**. Each motorized valve and
+  pump of the file (a pump or valve picked on the On / Off pop-up too) becomes an EV or P circle where it sat on its Tab (the Tab with
+  the most of them, spread over the 16 columns and rows 2 to 9; two on one point: the second takes the nearest free one; one on another
+  Tab: a free point of the bottom rows). Each vessel ticked on Vessel parts goes on row 0 over its Temperature Probe. No lines: the
+  old program had no pipes, so the brewer draws them. Each circle keeps its **Label** (shown when the mouse is over it, and given to
+  what is built) and its **Interface and Port**: after 🔨 Build the Ports pop-up starts each one on its own Port (shaded, "check it"),
+  a Dual Throw valve with its second Port too, when that Port is still free. The file keeps both as optional circle fields: "label"
+  and "port": { "iface", "port", "close" } (pure: public/importports.js gridFromImport). The Panel reads the places (x, y, Tab) the Importer already writes for each item,
+  so nothing changes in the Importer.
 - **The Manifold Grid file** ("have some specific instructions for an external AI to create a file based on a drawing with connected
   circles that could be imported"): 💾 Save file / 📂 Open file… as plain JSON (skynetManifoldGrid, circles with name, code, col, row,
   lines as pairs of names, dir H or V on a valve); Help 254 has the words to give an outside AI with a picture of a drawing. What can not be put on the grid
@@ -9909,6 +9920,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-12: Rule 6.46 point 6: a Contactor follows the Heating Element it powers on Vessel parts (OakBarn Brewery: "What about contactors associated with a Heating Element?"). Help 248 (and French).
 - 2026-12-13: Rule 6.46 point 3: Match each Device to a Port starts each row on Choose from N available ..., groups Available / Other free Ports that fit / Taken / Other items (none for a probe), ➕ Add a new ...; empty rows filled from the names (namePicks), importPorts.none keeps a brewer's none. An All in One starts with Skynet Control? unticked (HEAT_SKY_START aio false). Help 248 (and French).
 - 2026-12-13: Rule 6.47 (new): BruControl MEGA UniShield: Shield box on Mega/Due/Grand Central Interfaces, Running amps (Pin attributes), one warning for Invert or more than 2.5 A on a driver output. Rule 11.3 changed: BruControl hardware brand names are allowed in the Panel. Help 255 (and French).
+- 2026-12-13: Rule 5.48 amended: 📥 From the import puts the Importer's file's motorized valves and pumps on the Manifold Grid where they sat (vessels on row 0 over their ticked probes), each with its Label, and the Ports pop-up after 🔨 Build starts each on its own Interface and Port (a Dual Throw second Port too). Help 254 (and French).
 - 2026-12-12: Rule 6.46 point 6: only Probes, heaters, gas valves and igniters take a vessel tick on Vessel parts (his pick); an Igniter follows its Gas Valve. Rule 18.35: an imported probe skips the Type of Temperature Probe pop-up (Recommendation taken); 🗑 Clear the import… on Match each Device to a Port. Duplicate Voice Command: one red pop-up, box cleared. Help 248 (and French).
 - 2026-12-12: Rule 6.46 point 6: Voice Command column on the Names pop-up (°F said as Temperature, Unique, reserved refused; importPorts.voices). Rule 18.35: no Review for an Interface and Port from the Importer's file (his markup). Match each Device to a Port uses the screen's width, one line per row (his markup: "We have the room on the screen so do not cramp it"). Help 248 (and French).
 - 2026-12-12: Rule 6.46 point 6: two vessels of one use (OakBarn Brewery: "Maybe if More than one BK, Pop up BK1 (with Vessel Name) and BK2 (with Vessel Name)"): on Vessel parts a Tick on a use two or more Interview vessels share asks which one (BK 1 (Label) / BK 2 (Label)); Which vessel column shows it, the heater's probe follows; kept as importPorts.vessels; Match each Device to a Port picks only rows picked for that vessel (none picked: the brewer picks). Help 248 (and French).

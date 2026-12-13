@@ -65,8 +65,8 @@ import { copyTabProfile } from './tabprofile.js';      // a Tab Profile is copie
 import { tabPieces, copyTab, nextFree, processesUsing, processCopyName } from './copytab.js';
 import { skyConfirm } from './skyconfirm.js';      // the one shared Skynet confirm box (Rule 2.64)
 import { ifaceUse, useNames, inUse, moveIface, pinsShown, removeTip, devicesOffBoard } from './ifaceremove.js';      // Removing an Interface safely (Panel Updates entry 29, Rule 2.63)      // Copy a whole Tab on New tab (Rule 4.8)
-import { portsFromFile, itemPortWords, itemFits, importPortsClean, putIfaces, typedIfaces, sharedPorts, hysName, VESSEL_ROLES, vesselPartItems, vesselPartOrder, rolePicks, matchChoices, namePicks, roleGuesses, vesselTickable, followLeaders, isContactor, repeatedUses, repeatedWords, ONOFF_KINDS, onOffItems, kindGuesses, startLabel, startVoice, voiceFromLabel, voiceProblems, clearVoiceClashes, importSuggested, tidyLabel as ivTidyLabel, pickedItem, startFromItem, vesselProposal, proposalAnswers } from './importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
-import { wiringRows, wiringKind, portChoices, owChoiceText, owChoiceOf, wiredAs, rowProblem, applyWiring, portLocked, saveAsStart, saveAsCheck } from './wiring.js';      // the Wiring Table (Rule 6.43, Save as a Schema Rule 6.45)
+import { portsFromFile, itemPortWords, itemFits, importPortsClean, putIfaces, typedIfaces, sharedPorts, hysName, VESSEL_ROLES, vesselPartItems, vesselPartOrder, rolePicks, matchChoices, namePicks, roleGuesses, vesselTickable, followLeaders, isContactor, repeatedUses, repeatedWords, ONOFF_KINDS, onOffItems, kindGuesses, startLabel, startVoice, voiceFromLabel, voiceProblems, clearVoiceClashes, importSuggested, tidyLabel as ivTidyLabel, pickedItem, startFromItem, vesselProposal, proposalAnswers, gridItems, gridModelFromImport } from './importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
+import { wiringRows, wiringKind, portChoices, portFree, owChoiceText, owChoiceOf, wiredAs, rowProblem, applyWiring, portLocked, saveAsStart, saveAsCheck } from './wiring.js';      // the Wiring Table (Rule 6.43, Save as a Schema Rule 6.45)
 import { roleMatch, brewJobDevice } from './rolematch.js';      // Brew Process jobs from what each vessel is (Rule 6.44)
 import { pipeCrossings, crossBox, CROSS_EDGE } from './pipecross.js';      // a pipe crossing with no joint never looks joined (Rule 5.44)
 import { openColorPicker, hexToRgb, rgbText, rgbNums, parseRgb } from './colorpick.js';      // the Color Picker (Pickr, Rule 2.48)
@@ -8486,7 +8486,7 @@ async function buildBrewery(a, how) {
   // Draw my Own on the Manifold Grid (Rule 5.48): what is drawn there is built under the vessels; its Ports are asked after the build
   if (a.mfPick === 'own' && S.config.brewDefaults?.mfGrid?.circles?.length) {
     const m = mgFromFile(S.config.brewDefaults.mfGrid).m, bws = (vMade[0] || pMade[0])?.workspace || buildWs()?.name;
-    if (m && bws && !mgProblems(m).length) { try { const r = gridBuild(m, bws); if (r.ports.length) gridAfter = r.ports; } catch (err) { fails.push(`The Manifold Grid was not built (${err.message}).`); } }
+    if (m && bws && !mgProblems(m).length) { try { const r = gridBuild(m, bws); if (r.ports.length) gridAfter = r; } catch (err) { fails.push(`The Manifold Grid was not built (${err.message}).`); } }
     else if (m && mgProblems(m).length) fails.push(`The Manifold Grid was not built: ${mgProblems(m)[0]}`);
   }
   if (String(a.mfPick || '').startsWith('skynet') && vMade.length) {
@@ -8585,7 +8585,7 @@ async function buildBrewery(a, how) {
   await keepBuildNow();
   waterAfterSave = wantsWater(a.waterTabs) ? waterPick(a.waterTabs) : null;      // the Water Tab (and SPG Tab) once this build is saved (Rule 16.15)
   toast(`Built on the 🔨 Build Tab: ${made.join(', ') || 'no vessels'}${placed.size ? ` and ${placed.size} Devices` : ''}${mp ? ` and ${mp} Manual Pumps` : ''}. Pipe them, then Save (or ✅ Finish Build ...).${waterAfterSave ? ` The Water Tab${waterAfterSave === 'spg' ? ' and SPG Tab are' : ' is'} made when it is saved.` : ''}${fails.length ? ` Not built: ${fails.join(' ')}` : ''}`, fails.length > 0, fails.length ? 20000 : 12000);
-  if (gridAfter) await gridPortsDlg(gridAfter);      // then each one's Interface and Port (OakBarn Brewery, 2026-12-13)
+  if (gridAfter) await gridPortsDlg(gridAfter.ports, gridAfter.start);      // then each one's Interface and Port (OakBarn Brewery, 2026-12-13)
 }
 // Skynet's Pre-Made Manifold on the Build Tab (Rule 2.75, OakBarn Brewery, 2026-12-08, his "3 vessel 1 Pump with optional Fermenter
 // outlet", "one pump 3 vessels" and "One Vessel 1 Pump" pictures): under the vessels a Return row (each vessel's Tangential Inlet run
@@ -8697,6 +8697,7 @@ const MG_TIPS = {
   save: 'Save the grid as a Manifold Grid file (.json).',
   clear: 'Take every circle and line off the grid.',
   dir: 'Set the valve picked Horizontal (↔) or Vertical (↕): its lines leave it that way. Press it again to let its lines decide.',
+  imp: 'Put the motorized valves and pumps of the Importer\'s file on the grid, where they sat on their Tab, and each vessel over its Temperature Probe. Each one keeps its Label and starts on its own Interface and Port after 🔨 Build. Then draw the lines.',
 };
 const mgKept = () => { const f = S.config.brewDefaults?.mfGrid; return f ? mgFromFile(f).m || mgNew() : mgNew(); };
 async function mgKeep(m) {
@@ -8722,7 +8723,9 @@ function manifoldGridDialog({ build = true } = {}) {
       const pr = mgProblems(m); probs.replaceChildren(...pr.map(t => h('div', { class: 'warnTxt' }, '⚠ ' + t)));
       del.disabled = !pick; bld.disabled = !!pr.length;
       const vv = pickedValve(); hBtn.disabled = vBtn.disabled = !vv; hBtn.classList.toggle('on', vv?.dir === 'H'); vBtn.classList.toggle('on', vv?.dir === 'V');
-      note.textContent = from ? `Now click the circle to join ${mgLabel(m, m.nodes.find(n => n.id === from)) || 'the Joint'} to (Esc stops).` : MG_TIPS.tool;
+      const pn = pick?.node && m.nodes.find(n => n.id === pick.node);
+      const fn = from && m.nodes.find(n => n.id === from);
+      note.textContent = from ? `Now click the circle to join ${mgLabel(m, fn) || 'the Joint'}${fn?.label ? ` (${fn.label})` : ''} to (Esc stops).` : pn && (pn.label || pn.port) ? `${mgLabel(m, pn)}: ${[pn.label, pn.port ? `${pn.port.iface} Port ${pn.port.port}${pn.port.close ? ` + ${pn.port.close}` : ''}` : ''].filter(Boolean).join(', ')}` : MG_TIPS.tool;
     }
     pic.onclick = ev => {
       const t = ev.target.closest('[data-node],[data-line],[data-c]'); if (!t) return;
@@ -8748,6 +8751,15 @@ function manifoldGridDialog({ build = true } = {}) {
       if (r.problems.length) toast(`${f.name} was opened. Not put on the grid: ${r.problems.join(' ')}`, true, 15000);
     });
     const open = h('button', { type: 'button', 'data-help': MG_TIPS.open, onclick: () => fileIn.click() }, '📂 Open file…');
+    // the valves and pumps of the Importer's file (Rule 5.48; OakBarn Brewery, 2026-12-13: "Add to part of import")
+    const ipNow = () => S.config.brewDefaults?.importPorts;
+    const fromImp = h('button', { type: 'button', 'data-help': MG_TIPS.imp, hidden: !gridItems(ipNow()).length, onclick: guard(async () => {
+      const g = gridModelFromImport(ipNow());
+      if (!g.placed) throw new Error('The Importer\'s file kept no places for its valves and pumps. Open it again with 📥 on the Interfaces page, then try again.');
+      if (m.nodes.length && !await skyConfirm(`Put the ${g.placed} imported valves, pumps and vessels on the grid in place of what is drawn now?`, { ok: 'Put them', danger: false })) return;
+      m = g.m; pick = from = null; draw();
+      toast(`${g.placed} put on the grid from ${g.tab || 'the import'}. Hover a circle for its Label and Port, then draw the lines between them.${g.left.length ? ` No free point for: ${g.left.join(', ')}.` : ''}${g.problems.length ? ' ' + g.problems.join(' ') : ''}`, !!(g.left.length || g.problems.length), 12000);
+    }) }, '📥 From the import');
     const saveF = h('button', { type: 'button', 'data-help': MG_TIPS.save, onclick: () => download('Manifold_Grid.json', JSON.stringify(mgToFile(m), null, 1), 'application/json') }, '💾 Save file');
     const clear = h('button', { type: 'button', 'data-help': MG_TIPS.clear, onclick: guard(async () => { if (m.nodes.length && !await skyConfirm('Take every circle and line off the grid?', { ok: 'Clear', danger: true })) return; m = mgNew(); pick = from = null; draw(); }) }, 'Clear');
     const bld = h('button', { type: 'button', class: 'primary', 'data-help': MG_TIPS.build }, build ? '🔨 Build' : '✔ Use this');
@@ -8758,7 +8770,7 @@ function manifoldGridDialog({ build = true } = {}) {
     dlg.oncancel = ev => { ev.preventDefault(); if (from) { from = null; draw(); } else done(null); };
     bld.onclick = () => done(m);
     dlg.append(h('div', { class: 'bar dlgBar' }, h('h3', {}, '▦ Manifold Grid ', helpIcon(['manifold-grid'], () => done(null))), h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' }, bld, close, x)),
-      tools, h('div', { class: 'bar' }, del, hBtn, vBtn, open, saveF, clear, fileIn), note, pic, probs);
+      tools, h('div', { class: 'bar' }, del, hBtn, vBtn, fromImp, open, saveF, clear, fileIn), note, pic, probs);
     drawTools(); draw(); dlg.showModal();
   });
 }
@@ -8777,7 +8789,7 @@ async function gridBuildAndPorts(m, ws) {
   catch (err) { Object.assign(draft, keep); renderWs(); throw new Error('The Manifold was not built: ' + err.message); }
   renderTabs(); renderWs();
   toast(`Manifold built on the 🔨 Build Tab: ${r.pipes} pipes, ${r.fits} Tees and Elbows, ${r.items} valves, pumps and equipment.${r.notes.length ? ' ' + r.notes.join(' ') : ''} Save layout keeps it.`, false, 9000);
-  if (r.ports.length) await gridPortsDlg(r.ports);
+  if (r.ports.length) await gridPortsDlg(r.ports, r.start);
 }
 // the vessel a vessel circle stands for: the Build Tab's vessels of that kind, left to right, the first circle the first vessel
 const MG_ROLE = { HLT: /^HLT|Hot Liquor/i, MT: /^Mash|MLT|Mash Tun/i, BK: /Kettle|^BK|Boil/i, FV: /Ferment|^FV/i };
@@ -8789,7 +8801,7 @@ function gridBuild(m, ws) {
   const x0 = BUILD_AREAS.manifold.x + 60, y0 = yTop;
   const P = mgPlan(m, { cell: MG.build, x0, y0 }), pts = new Map(P.points.map(p => [p.key, p]));
   const bt = draft.workspaces.find(w => w.name === ws); if (bt) { bt.width = Math.max(+bt.width || 1600, x0 + (MG.cols - 1) * MG.build + 300); bt.height = Math.max(+bt.height || 900, y0 + (MG.rows - 1) * MG.build + 300); }
-  const size = defPipeIn(), out = { pipes: 0, fits: 0, items: 0, notes: [], ports: [] };
+  const size = defPipeIn(), out = { pipes: 0, fits: 0, items: 0, notes: [], ports: [], start: new Map() };      // start: the Interface and Port each starts on (an imported circle)
   const open = c => ({ id: null, c: c.map(Math.round) });
   const run = (A, B) => { const p = vbPipe(ws, A.id, B.id, A.c, B.c, size); out.pipes++;
     if (!A.id) p.from = endCoupling(p.points, 0, 1, ws); if (!B.id) p.to = endCoupling(p.points, 1, 0, ws); return p; };
@@ -8815,7 +8827,7 @@ function gridBuild(m, ws) {
   const byCode = c => m.nodes.filter(n => n.code === c);
   const centerOn = (gm, at) => { gm.x = Math.round(at[0] - (+gm.w || 150) / 2); gm.y = Math.round(at[1] - (+gm.h || 150) / 2); };
   const devName = base => { let i = 1; while (draft.elements.some(e => e.name === base + i) || draft.graphics.some(g => g.name === base + i)) i++; return base + i; };
-  const label = n => mgLabel(m, n).replace(/^EV/, 'Valve').replace(/^P(?= |$)/, 'Pump');
+  const label = n => n.label || mgLabel(m, n).replace(/^EV/, 'Valve').replace(/^P(?= |$)/, 'Pump');
   const later = [];      // the pieces put on after the pipes
   // a Check Valve (its Template's two openings, Start and End, Left and Right): on its circle, the way the line runs; Flip turns its arrow
   function checkOn(p, dirs) {
@@ -8850,7 +8862,7 @@ function gridBuild(m, ws) {
       const pre = skyDevPreset(MBV_TPL) || clone(PRESETS.valve);
       it = { ...pre, name: devName('ValveNew'), workspace: ws, label: label(n), orientation: level ? 'h' : 'v', imageOverlay: newOverlay('valve') };
       if (!it.w) it.w = it.h = 150;
-      centerOn(it, p.at); draft.elements.push(it); out.ports.push(it);
+      centerOn(it, p.at); draft.elements.push(it); out.ports.push(it); if (n.port) out.start.set(it.name, n.port);
     } else continue;
     out.items++;
     const cut = splitPipeFor(it); if (cut && !cut.ok) out.notes.push(cut.text);
@@ -8866,7 +8878,7 @@ function gridBuild(m, ws) {
     const n = p.node; out.items++;
     if (n.code === 'P') {
       const e = { ...clone(PRESETS.pump), name: devName('PumpNew'), workspace: ws, label: label(n), imageOverlay: newOverlay('pump') };
-      centerOn(e, p.at); draft.elements.push(e); out.ports.push(e); hoseTo(p, devIps(e));
+      centerOn(e, p.at); draft.elements.push(e); out.ports.push(e); if (n.port) out.start.set(e.name, n.port); hoseTo(p, devIps(e));
     } else if (n.code === 'HB') {
       const g = { id: newId(), kind: 'ip', fitting: 'manualValve', workspace: ws, w: 90, h: 90, color: '#8a8f96', confirmation: true, image: TAP_PIC, label: tapLabel(draft.graphics), mvFlipH: false, mvFlipV: false };
       centerOn(g, p.at); draft.graphics.push(g); giveName(g, draft.graphics); hoseTo(p, mvEnds(g).filter(q => q.tap));
@@ -8929,10 +8941,17 @@ function gridBuild(m, ws) {
 // After 🔨 Build (OakBarn Brewery, 2026-12-13: "Once the manifold is built a new dialog with DDLB beside each thing needing a port"): each
 // Motorized Valve and Pump with an Interface and a Port dropdown; Save gives them their Ports and Suggested Names (Rule 3.1). Close leaves
 // them with no Port, to set in their Properties or the Wiring Table.
-async function gridPortsDlg(list) {
+async function gridPortsDlg(list, start = new Map()) {
   const devs = draft.devices || S.config.devices || [];
   if (!devs.length) { toast('No Interface yet: give the new valves and pumps their Ports in their Properties once a board is added.', false, 8000); return; }
   const picks = new Map(list.map(e => [e.name, { iface: devs.length === 1 ? devs[0].name : '', port: '' }]));
+  // an imported circle starts on its own Interface and Port when that Port is still free (OakBarn Brewery, 2026-12-13: "The ddlb could
+  // also be filled as it is known"), one by one so two never start on the same Port; a Dual Throw valve keeps its second Port too
+  const othersOf = e => draft.elements.filter(x => x !== e).map(x => picks.has(x.name) && picks.get(x.name).port ? wiredAs(x, picks.get(x.name).iface, picks.get(x.name).port) : x);
+  const fromImp = new Set();
+  for (const e of list) { const s0 = start.get(e.name); if (!s0 || !devs.some(d => d.name === s0.iface)) continue;
+    if (!portFree(e, s0.iface, s0.port, othersOf(e), devs)) continue;
+    const p = picks.get(e.name); p.iface = s0.iface; p.port = String(s0.port); if (s0.close && e.subtype === 'valve' && portFree(e, s0.iface, s0.close, othersOf(e), devs)) p.close = String(s0.close); fromImp.add(e.name); }
   return new Promise(res => {
     const dlg = h('dialog', { class: 'wiringDlg mgPortsDlg', 'data-nomenu': '' }); document.body.append(dlg);
     const body = h('tbody');
@@ -8941,11 +8960,13 @@ async function gridPortsDlg(list) {
       body.replaceChildren(...list.map(e => {
         const p = picks.get(e.name);
         const ifSel = h('select', { 'aria-label': `Interface of ${e.label}` }, h('option', { value: '' }, '(pick)'), ...devs.map(d => h('option', { value: d.name }, ifaceIdOf(d.name) ? `${ifaceIdOf(d.name)}: ${d.name}` : d.name)));
-        ifSel.value = p.iface; ifSel.onchange = () => { p.iface = ifSel.value; p.port = ''; draw(); };
-        const free = p.iface ? portChoices(e, p.iface, others(e), devs) : [];
+        ifSel.value = p.iface; ifSel.onchange = () => { p.iface = ifSel.value; p.port = ''; delete p.close; fromImp.delete(e.name); draw(); };
+        const free = p.iface ? portChoices(e, p.iface, others(e), devs) : [], s0 = start.get(e.name);
+        if (s0 && s0.iface === p.iface && !free.includes(String(s0.port)) && portFree(e, p.iface, s0.port, others(e), devs)) free.unshift(String(s0.port));      // its own old Port
         const portSel = h('select', { class: 'pinSel', 'aria-label': `Port of ${e.label}` }, h('option', { value: '' }, !p.iface ? '(Interface first)' : free.length ? '(pick)' : '(no free Port)'), ...free.map(x => h('option', { value: x }, x)));
-        portSel.value = p.port; portSel.onchange = () => { p.port = portSel.value; draw(); };
-        return h('tr', {}, h('td', {}, e.label), h('td', {}, e.subtype === 'pump' ? 'Pump' : 'Motorized Valve'), h('td', {}, ifSel), h('td', {}, portSel));
+        portSel.value = p.port; portSel.onchange = () => { p.port = portSel.value; delete p.close; fromImp.delete(e.name); draw(); };
+        return h('tr', fromImp.has(e.name) ? { class: 'ivGuess', title: 'From the Importer\'s file: its own Interface and Port. Check it.' } : {}, h('td', {}, e.label), h('td', {}, e.subtype === 'pump' ? 'Pump' : 'Motorized Valve'), h('td', {}, ifSel),
+          h('td', {}, portSel, p.close ? h('span', { class: 'muted', title: 'Dual Throw: the second Port, from the Importer\'s file' }, ` + ${p.close}`) : ''));
       }));
     }
     const save = h('button', { type: 'button', class: 'primary', title: 'Give each one the Port picked, and its Suggested Name. A row with no Port picked stays with none.' }, '💾 Save');
@@ -8956,11 +8977,12 @@ async function gridPortsDlg(list) {
     save.onclick = () => {
       let n = 0;
       for (const e of list) { const p = picks.get(e.name); if (!p.iface || !p.port) continue;
-        Object.assign(e, wiredAs(e, p.iface, p.port)); const old = e.name; e.name = deviceSuggestion(e); if (old !== e.name) for (const g of draft.graphics) for (const k of ['from', 'to']) if (String(g[k] || '').startsWith(`dev:${old}:`)) g[k] = g[k].replace(`dev:${old}:`, `dev:${e.name}:`); n++; }
+        Object.assign(e, wiredAs(e, p.iface, p.port)); if (p.close) e.dualThrowChannel = p.close;
+        const old = e.name; e.name = deviceSuggestion(e); if (old !== e.name) for (const g of draft.graphics) for (const k of ['from', 'to']) if (String(g[k] || '').startsWith(`dev:${old}:`)) g[k] = g[k].replace(`dev:${old}:`, `dev:${e.name}:`); n++; }
       toast(`${n} of ${list.length} given a Port. Save layout keeps it.`); done();
     };
     dlg.append(h('div', { class: 'bar dlgBar' }, h('h3', {}, '🔌 Ports for the new Manifold'), h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' }, save, close, x)),
-      h('p', { class: 'muted' }, 'Pick the Interface and Port of each valve and pump the Manifold Grid built.'),
+      h('p', { class: 'muted' }, 'Pick the Interface and Port of each valve and pump the Manifold Grid built.'), ...(fromImp.size ? [h('p', { class: 'ivGuessNote' }, `${fromImp.size} start on their own Interface and Port from the Importer's file (shaded). Check each one.`)] : []),
       h('table', { class: 'grid wiringTable' }, h('thead', {}, h('tr', {}, h('th', {}, 'Label'), h('th', {}, 'Device Type'), h('th', {}, 'Interface'), h('th', {}, 'Port'))), body));
     draw(); dlg.showModal();
   });

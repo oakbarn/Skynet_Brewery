@@ -2363,5 +2363,8 @@
  "The 1-Wire Index of the probe in its thermowell. A 1-Wire probe has no Port of its own.": "Le 1-Wire Index de la sonde dans son doigt de gant. Une sonde 1-Wire n'a pas de Port à elle.",
  "The Port the probe in its thermowell is wired to.": "Le Port auquel la sonde de son doigt de gant est câblée.",
  "Settings a RIMS tube rarely needs. Press the ⬢ to see or change them.": "Des réglages dont un tube RIMS a rarement besoin. Appuyez sur le ⬢ pour les voir ou les changer.",
- "More Settings": "Plus de réglages"
+ "More Settings": "Plus de réglages",
+ "Put the motorized valves and pumps of the Importer's file on the grid, where they sat on their Tab, and each vessel over its Temperature Probe. Each one keeps its Label and starts on its own Interface and Port after 🔨 Build. Then draw the lines.": "Place les vannes motorisées et les pompes du fichier de l'Importer sur la grille, là où elles étaient sur leur onglet, et chaque cuve au-dessus de sa sonde de température. Chacune garde son libellé et commence sur sa propre interface et son propre port après 🔨 Build. Tracez ensuite les lignes.",
+ "From the Importer's file: its own Interface and Port. Check it.": "Du fichier de l'Importer : sa propre interface et son propre port. Vérifiez-le.",
+ "Dual Throw: the second Port, from the Importer's file": "Dual Throw : le deuxième port, du fichier de l'Importer"
 }

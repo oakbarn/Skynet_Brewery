@@ -45,7 +45,9 @@ export const BOARD_INFO = {
   nanoEsp32: { name: 'Arduino Nano ESP32', volts: 3.3, family: 'wifi', noEthernet: true, weakOut: ['1'], wifiAdc2: ['A4', 'A5', 'A6', 'A7'], pins: range(0, 13), pwm: range(0, 13), counter: range(0, 13), spi: ['11', '12', '13'], onewire: '8', i2c: [], analog: 8, usb: [], label: D },
   grandCentral: { name: 'Adafruit Grand Central M4', volts: 3.3, family: 'arduino', shield: true, pins: range(0, 53),
     pwm: [...range(2, 9), '11', ...range(13, 45), '48', ...range(50, 53)],
-    counter: ['0', '1', '2', '3', '6', '7', '14', '15', '16', '17', '18', '19', '23', '28', '32', '33'],      // one per interrupt (INT 0-15), so every flow meter has its own spi: ['50', '51', '52'], onewire: '40', i2c: ['20', '21'],
+    // counter: one per interrupt (INT 0-15), so every flow meter has its own. (The spi, onewire and i2c lists were cut off by this
+    // comment before 2026-12-13, so any Port pick on a Grand Central failed: "Cannot read properties of undefined")
+    counter: ['0', '1', '2', '3', '6', '7', '14', '15', '16', '17', '18', '19', '23', '28', '32', '33'], spi: ['50', '51', '52'], onewire: '40', i2c: ['20', '21'],
     analog: 16, a0n: i => (i < 8 ? 67 + i : 46 + i), usb: [], label: D },      // BruControl's numbers: A0-A7 = 67-74, A8-A15 = 54-61
   featherM0: { name: 'Adafruit Feather M0 (WiFi)', volts: 3.3, family: 'wifi', pins: ['0', '1', '5', '6', '9', '10', '11', '12', '13'], pwm: ['5', '6', '9', '10', '11', '12', '13'],
     counter: ['0', '1', '5', '6', '9', '10', '11', '12', '13'], spi: [], onewire: '12', i2c: [], analog: 6, usb: [], label: D, wifi: 'WiFi (Feather M0 WiFi only)', noEthernet: true },
