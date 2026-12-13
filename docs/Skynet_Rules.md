@@ -5106,7 +5106,9 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
 2. **The Interface step:** How many Interfaces has **📥 Interfaces from the Importer's file…**. It picks the file: **The Importer's File (Path)**
    on the Brain, starting at `Import\import.json` (OakBarn Brewery, 2026-12-12: "The Importer's file should be a Path and C:\Brewing\Import
    the default directory"; the Importer saves its latest file as **import.json** too, beside the dated copy, "so if defaults were used it
-   would pop up here automatically"); a typed folder lists its .json files and its subfolders', newest first; or a .json file on this
+   would pop up here automatically"); a typed folder lists its .json files and its subfolders', newest first (read again whenever the
+   mouse comes over the list, it gets the focus, and every few seconds, so a file saved there after the pop-up opened shows up; OakBarn
+   Brewery, 2026-12-13: "it will not find it with the down triangle unless I close and click import again"); or a .json file on this
    computer. Its Save is **📥 Import** (Rule 2.54). Then one pop-up lists its Interfaces (Use Tick Box, ticked to start, ID, Name, Board,
    how many items on its Ports) with 💾 Save · Close · ✕. Save makes the ticked ones the Interview's Interfaces **in place of any there**
    (none are typed in by hand), sets How many Interfaces, and keeps the file's items for the Ports (`brewDefaults.importPorts`). Each
@@ -9957,6 +9959,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-13: Rule 5.49 (new): the Skynet Motorized 3-Way L-Port Ball Valve (not tested yet): In, A, B; Off = In to A, On = In to B. Help 88 (and French), Device Library 4.3d.
 - 2026-12-13: Rule 6.46 point 3: Match each Device to a Port starts each row on Choose from N available ..., groups Available / Other free Ports that fit / Taken / Other items (none for a probe), ➕ Add a new ...; empty rows filled from the names (namePicks), importPorts.none keeps a brewer's none. An All in One starts with Skynet Control? unticked (HEAT_SKY_START aio false). Help 248 (and French).
 - 2026-12-13: Rule 6.47 (new): BruControl MEGA UniShield: Shield box on Mega/Due/Grand Central Interfaces, Running amps (Pin attributes), one warning for Invert or more than 2.5 A on a driver output. Rule 11.3 changed: BruControl hardware brand names are allowed in the Panel. Help 255 (and French).
+- 2026-12-13: Rule 6.46 point 1: the Importer's file list is read again from its folder (mouse over, focus, every few seconds), so a file saved after the pop-up opened shows up.
 - 2026-12-13: Rule 5.48 amended: 📥 From the import puts the Importer's file's motorized valves and pumps on the Manifold Grid where they sat (vessels on row 0 over their ticked probes), each with its Label, and the Ports pop-up after 🔨 Build starts each on its own Interface and Port (a Dual Throw second Port too). Help 254 (and French).
 - 2026-12-12: Rule 6.46 point 6: only Probes, heaters, gas valves and igniters take a vessel tick on Vessel parts (his pick); an Igniter follows its Gas Valve. Rule 18.35: an imported probe skips the Type of Temperature Probe pop-up (Recommendation taken); 🗑 Clear the import… on Match each Device to a Port. Duplicate Voice Command: one red pop-up, box cleared. Help 248 (and French).
 - 2026-12-12: Rule 6.46 point 6: Voice Command column on the Names pop-up (°F said as Temperature, Unique, reserved refused; importPorts.voices). Rule 18.35: no Review for an Interface and Port from the Importer's file (his markup). Match each Device to a Port uses the screen's width, one line per row (his markup: "We have the room on the screen so do not cramp it"). Help 248 (and French).
