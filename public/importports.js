@@ -74,6 +74,7 @@ export const FITS = {
 };
 export const itemFits = (kind, it) => (FITS[kind] || ['digitalOut']).includes(it?.type);
 
+
 // The Interfaces of the file on the Interview (OakBarn Brewery, 2026-12-12: "User Choice"): Replace (the ticked ones are the Interview's
 // Interfaces; none typed by hand stay) or Keep mine and add these (one with the same Interface ID, else the same Name, as an Interview
 // Interface updates it; any other goes in the next empty slot, up to max). a: the answers (iface1 ... and interfaceCount), changed in
@@ -223,7 +224,7 @@ export function rolePicks(a, list, ip, used = null) {
   // a use two vessels share: only the rows picked for that vessel (no vessel picked: the brewer picks it on the Match page)
   const reps = repeatedUses(a), mineOf = (it, t) => !reps[roles[it.key]] || ip?.vessels?.[it.key] === t;
   for (const x of list || []) {
-    if (picks[x.id] || !/^(vessel|v\d+)$/.test(x.t)) continue;
+    if (picks[x.id] || (ip?.none || []).includes(x.id) || !/^(vessel|v\d+)$/.test(x.t)) continue;
     const u = useOf(a, x.t);
     const fit = (ip?.items || []).filter(it => !taken.has(it.key) && (!used || used.has(it.iface)) && roles[it.key] && !['none', 'other'].includes(roles[it.key])
       && (u === 'one' || roles[it.key] === u) && (u === 'one' || mineOf(it, x.t)) && itemFits(x.kind, it));
@@ -260,7 +261,9 @@ export function importPortsClean(v) {
   // which vessel of a repeated use a row was picked for: { item key: 'v2' }, only with a vessel tick
   const vessels = {}; for (const [k, t] of Object.entries(v.vessels && typeof v.vessels === 'object' ? v.vessels : {})) if (keys.has(k) && PROPOSAL_ORDER.includes(roles[k]) && /^v\d+$/.test(t)) vessels[k] = t;
   const voices = {}; for (const [k, t] of Object.entries(v.voices && typeof v.voices === 'object' ? v.voices : {})) if (keys.has(k) && typeof t === 'string') voices[k] = cleanApiName(t).slice(0, API_NAME_MAX);
-  return { file: str(v.file), items, picks, roles, kinds, labels, vessels, voices };
+  // the rows the brewer set to no Existing Port (none, or ➕ Add a new ...): never filled again by Skynet
+  const none = [...new Set((Array.isArray(v.none) ? v.none : []).filter(id => typeof id === 'string' && id && !picks[id]))];
+  return { file: str(v.file), items, picks, roles, kinds, labels, vessels, voices, none };
 }
 // the item picked for a Device of the list, or null
 export const pickedItem = (ip, id) => { const k = ip?.picks?.[id]; return k ? ip.items.find(it => it.key === k) ?? null : null; };
@@ -337,4 +340,44 @@ export function importSuggested(it, ifaceId, label, kind) {
   const port = it.probeIndex ? oneWirePort(it.probeIndex, it.owCircuit || 1) : str(it.port);
   const code = it.type === 'temperature' ? (it.sensor === 'ntc' ? '10KNTC' : it.sensor === 'pt1000' ? 'PT1000' : it.sensor === 'pt100' ? 'RTD' : '') : KIND_CODES[kind] || (it.subtype === 'valve' ? 'Valve_E' : it.subtype === 'pump' ? 'Pump' : '');
   return suggestName({ iface: ifaceId, port, code, type: it.type, label: str(label), tab: '' });
+}
+
+// The Existing Port choices of one Device row on Match each Device to a Port (OakBarn Brewery, 2026-12-13: "Need to be able to choose
+// from available Probes, as these were on the previous page, and if not, add Probe option"). x: the row ({ id, k, kind, owner: the
+// vessel's name }); taken: a Map item key -> row id that picked it; here: the Interview's Interface names; kinds: the On / Off tick of each
+// item. Free = fits, not taken by another row, on an Interface in use. Returns { best: the free ones of the row's own sort (every probe for
+// a probe; a heater for a Heating Element; a gas valve, igniter, pump or valve for those), the ones sharing a word with the vessel's name
+// first; free: the other free ones that fit; busy: the taken ones that fit; rest: the items that do not fit }.
+export function matchChoices(x, items, taken = new Map(), here = new Set(), kinds = {}) {
+  // a Temperature Probe only ever reads a temperature item (a probe on an On / Off output can't read anything): no Other items for it
+  const all = items || [], fit = all.filter(it => itemFits(x?.kind, it)), rest = x?.kind === 'probe' ? [] : all.filter(it => !itemFits(x?.kind, it));
+  const isFree = it => here.has(it.iface) && (!taken.has(it.key) || taken.get(it.key) === x?.id);
+  // its On / Off tick, else what the Importer found, else one word of its name (Red Pump; never a Pump Valve)
+  const kd = it => (kinds || {})[it.key] || it.subtype || kindGuesses([it])[it.key];
+  const sort = x?.k === 'igniter' ? isIgniter : x?.k === 'burner' ? (it => isGas(it) && !isIgniter(it))
+    : x?.kind === 'element' ? (it => isHeater(it) && !isContactor(it) && !isIgniter(it) && (!isGas(it) || !!it.method)) : x?.kind === 'pump' ? (it => kd(it) === 'pump')
+    : x?.kind === 'valve' ? (it => kd(it) === 'valve' || it.subtype === 'valve') : () => true;
+  const sc = matchScore(x), ranked = fit.filter(isFree).map((it, i) => ({ it, i, s: sc(it) })).sort((p, q) => q.s[0] - p.s[0] || q.s[1] - p.s[1] || p.i - q.i).map(o => o.it);
+  return { best: ranked.filter(sort), free: ranked.filter(it => !sort(it)), busy: fit.filter(it => !isFree(it)), rest, score: sc };
+}
+// how well an item's words fit a row: [the vessel's (or pump's) Label words and the row's own words (Sparge Return ...) it has, minus the
+// words of its Display Name (else its name) that are in neither]. Brew Kettle °F fits Brew Kettle's probe better than Brew Kettle Out °F
+const MATCH_PLAIN = new Set(['temperature', 'temp', 'probe', 'sensor', '°f', '°c', 'f', 'c', 'k', 'gas', 'burner', 'valve', 'igniter', 'ignitor', 'pump', 'motorized', 'ball', 'additional', 'fermentation', 'chamber', 'cooling']);
+const matchScore = x => { const want = new Set([...tokens(str(x?.owner)), ...tokens(str(x?.words)).filter(w => !MATCH_PLAIN.has(w))]);
+  return it => { const all = new Set([...tokens(str(it.name)), ...tokens(str(it.display))]), shown = tokens(str(it.display) || str(it.name)).filter(w => !MATCH_PLAIN.has(w));
+    return [[...want].filter(w => all.has(w)).length, -shown.filter(w => !want.has(w)).length]; }; };
+// Fill each row still empty from the names (OakBarn Brewery, 2026-12-13: "Fill all as I can't go forward with these things missing"): the
+// free item of the row's own sort whose words fit it best (Mash Tun's probe: Mash Tun Out °F; White Pump: White Pump), only when one fits
+// better than every other; the brewer checks each with ⚙ Set. labelOf(t): the vessel's or pump's Label. Returns the picks with the new ones.
+export function namePicks(list, ip, here, labelOf = () => '') {
+  const picks = { ...(ip?.picks || {}) };
+  for (const x of list || []) {
+    if (picks[x.id] || (ip?.none || []).includes(x.id)) continue;
+    const taken = new Map(Object.entries(picks).map(([id, k]) => [k, id]));
+    const { best, score } = matchChoices({ ...x, owner: labelOf(x.t) || '' }, ip?.items, taken, here, ip?.kinds);
+    if (!best.length) continue;
+    const [p, q] = best.map(score);
+    if (p[0] > 0 && (!q || p[0] > q[0] || (p[0] === q[0] && p[1] > q[1]))) picks[x.id] = best[0].key;
+  }
+  return picks;
 }

@@ -62,7 +62,7 @@ import { copyTabProfile } from './tabprofile.js';      // a Tab Profile is copie
 import { tabPieces, copyTab, nextFree, processesUsing, processCopyName } from './copytab.js';
 import { skyConfirm } from './skyconfirm.js';      // the one shared Skynet confirm box (Rule 2.64)
 import { ifaceUse, useNames, inUse, moveIface, pinsShown, removeTip, devicesOffBoard } from './ifaceremove.js';      // Removing an Interface safely (Panel Updates entry 29, Rule 2.63)      // Copy a whole Tab on New tab (Rule 4.8)
-import { portsFromFile, itemPortWords, itemFits, importPortsClean, putIfaces, typedIfaces, sharedPorts, hysName, VESSEL_ROLES, vesselPartItems, vesselPartOrder, rolePicks, roleGuesses, vesselTickable, followLeaders, isContactor, repeatedUses, repeatedWords, ONOFF_KINDS, onOffItems, kindGuesses, startLabel, startVoice, voiceFromLabel, voiceProblems, clearVoiceClashes, importSuggested, tidyLabel as ivTidyLabel, pickedItem, startFromItem, vesselProposal, proposalAnswers } from './importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
+import { portsFromFile, itemPortWords, itemFits, importPortsClean, putIfaces, typedIfaces, sharedPorts, hysName, VESSEL_ROLES, vesselPartItems, vesselPartOrder, rolePicks, matchChoices, namePicks, roleGuesses, vesselTickable, followLeaders, isContactor, repeatedUses, repeatedWords, ONOFF_KINDS, onOffItems, kindGuesses, startLabel, startVoice, voiceFromLabel, voiceProblems, clearVoiceClashes, importSuggested, tidyLabel as ivTidyLabel, pickedItem, startFromItem, vesselProposal, proposalAnswers } from './importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
 import { wiringRows, wiringKind, portChoices, owChoiceText, owChoiceOf, wiredAs, rowProblem, applyWiring, portLocked, saveAsStart, saveAsCheck } from './wiring.js';      // the Wiring Table (Rule 6.43, Save as a Schema Rule 6.45)
 import { roleMatch, brewJobDevice } from './rolematch.js';      // Brew Process jobs from what each vessel is (Rule 6.44)
 import { pipeCrossings, crossBox, CROSS_EDGE } from './pipecross.js';      // a pipe crossing with no joint never looks joined (Rule 5.44)
@@ -7946,6 +7946,7 @@ for (const ev of ['pointerdown', 'focus', 'keydown']) $('#cloneDev').addEventLis
 const ADD_TAB = '\0addTab';          // "➕ Add new Tab…" in the Add Device box's Tab list
 const ADD_IFACE = '\0addIface';
 const ADD_PROBE = '\0addProbe';      // "➕ Create new Temperature Probe…" in a Heating Element's Temperature Probe list (2026-12-07)      // "➕ Add new Interface…" in an Interface dropdown
+const IV_ADD_NEW = '\0addNew';      // "➕ Add a new ..." at the end of a Device's Existing Port list on Match each Device to a Port (2026-12-13)
 // Rule 2.6 (OakBarn Brewery, 2026-11-23: "I think change the Rule. Add New goes first on every DDLB where appropriate"): in a list that can
 // grow, Add new ... is the first choice (after a "Pick ..." line when the list starts with one). Done on the finished dropdown, and the
 // choice it had picked stays picked, so nothing saved changes. Add new is found by its words (➕ Add new Tab…, Add new Schema ...).
@@ -20078,20 +20079,35 @@ async function setupInterview({ first = false } = {}) {
             onclick: guard(async () => { const got = await ivPortsFile(); if (!got) return; await keepIp({ file: got.file, items: got.items, picks: {} }); toast(`${got.items.length} items from ${got.file}`); draw(); }) },
             ip ? `📥 Another Importer's file… (now ${ip.file})` : '📥 Ports from the Importer\'s file…');
           // the Vessel parts ticks pick each vessel Device's Existing Port once its Devices are listed (only where exactly one fits)
-          if (ip?.roles && Object.keys(ip.roles).length) { const np = rolePicks(a, list.filter(x => !v[x.id]), ip, here);
-            if (Object.keys(np).length !== Object.keys(ip.picks || {}).length) { ip.picks = np; keepIp(ip).catch(() => { }); } }
+          // then every row still empty is filled from the names (2026-12-13: "Fill all as I can't go forward with these things missing"), and
+          // a Temperature Probe never keeps an item that is not a temperature (a pick made before, such as a valve)
+          if (ip) { const open = list.filter(x => !v[x.id]), was = JSON.stringify(ip.picks || {});
+            let np = { ...(ip.picks || {}) };
+            for (const x of list) { const it = np[x.id] && ip.items.find(i => i.key === np[x.id]); if (x.kind === 'probe' && np[x.id] && !itemFits('probe', it)) delete np[x.id]; }
+            if (ip.roles && Object.keys(ip.roles).length) np = rolePicks(a, open, { ...ip, picks: np }, here);
+            np = namePicks(open, { ...ip, picks: np }, here, t => ownerLabel(a, t));
+            if (JSON.stringify(np) !== was) { ip.picks = np; keepIp(ip).catch(() => { }); } }
           const taken = new Map(Object.entries(ip?.picks || {}).map(([id, k]) => [k, id]));
           const fromFile = x => { if (!ip) return '';
             const opt = it => { const by = taken.get(it.key), other = by && by !== x.id ? list.find(y => y.id === by) : null;
               const off = !here.has(it.iface) ? ' (its Interface is not used)' : other ? ` (taken: ${other.owner} ${other.words})` : '';
               return h('option', { value: it.key, ...(off ? { disabled: true } : {}), ...(ip.picks[x.id] === it.key ? { selected: true } : {}) }, ivItemWords(it, ifacesOf(a)) + off); };
-            // what each On / Off Port runs (its tick) puts the same kind first: a pump's list starts with the Ports ticked Pump
-            const same = it => (ip.kinds || {})[it.key] === x.kind ? 0 : 1;
-            const fit = ip.items.filter(it => itemFits(x.kind, it)).sort((p, q) => same(p) - same(q)), rest = ip.items.filter(it => !itemFits(x.kind, it));
-            return h('select', { class: 'ivFromFile', 'data-help': 'The Interface Port this Device already has, from the Importer\'s file. Picking one opens ⚙ Set on it.',
-              onchange: guard(async ev => { const k = ev.target.value, picks = { ...ip.picks }; if (k) picks[x.id] = k; else delete picks[x.id];
-                await keepIp({ ...ip, picks }); if (k) await set(x); else draw(); }) },
-              h('option', { value: '' }, '(Existing Port: none)'), ...fit.map(opt), ...(rest.length ? [h('optgroup', { label: 'Other items' }, ...rest.map(opt))] : [])); };
+            // the free Ports that fit come first (the ones sharing a word with the vessel's name, then the same On / Off kind), then the taken
+            // ones, then every other item; ➕ Add a new ... at the end opens ⚙ Set with no Existing Port (OakBarn Brewery, 2026-12-13: "Need to
+            // be able to choose from available Probes, as these were on the previous page, and if not, add Probe option")
+            const { best, free, busy, rest } = matchChoices({ ...x, owner: ownerLabel(a, x.t) || x.owner }, ip.items, taken, here, ip.kinds), picked = ip.picks[x.id];
+            const what = x.words.replace(/ \d+$/, '');
+            return h('select', { class: 'ivFromFile', 'data-help': 'The Interface Port this Device already has, from the Importer\'s file. Picking one opens ⚙ Set on it. Add a new one opens ⚙ Set with no Port picked.',
+              onchange: guard(async ev => { const k = ev.target.value, picks = { ...ip.picks }, none = (ip.none || []).filter(id => id !== x.id);
+                // none or ➕ Add a new ...: the brewer's own choice, so Skynet never fills this row again
+                if (k && k !== IV_ADD_NEW) picks[x.id] = k; else { delete picks[x.id]; none.push(x.id); }
+                await keepIp({ ...ip, picks, none }); if (k) await set(x); else draw(); }) },
+              h('option', { value: '' }, picked ? '(Existing Port: none)' : best.length ? `Choose from ${best.length} available ${what}${best.length === 1 ? '' : 's'}…` : `(No ${what} available: pick another item or add a new one)`),
+              ...(best.length ? [h('optgroup', { label: `Available ${what}s` }, ...best.map(opt))] : []),
+              ...(free.length ? [h('optgroup', { label: 'Other free Ports that fit' }, ...free.map(opt))] : []),
+              ...(busy.length ? [h('optgroup', { label: 'Taken or Interface not used' }, ...busy.map(opt))] : []),
+              ...(rest.length ? [h('optgroup', { label: 'Other items' }, ...rest.map(opt))] : []),
+              h('option', { value: IV_ADD_NEW }, `➕ Add a new ${what}…`)); };
           const partsBtn = !ip ? '' : h('button', { type: 'button', class: 'ivVesselParts', title: 'Tick the vessel each Port of the file belongs to: Skynet then picks it for that vessel\'s Device',
             onclick: guard(async () => { const roles = await ivVesselParts(ip, ifacesOf(a), a); if (!roles) return; const o = { ...ip, roles }; o.picks = rolePicks(a, list.filter(x => !v[x.id]), o, here); await ivImportMore(o, ifacesOf(a)); await keepIp(o); draw(); }) }, '🏷 Vessel parts…');
           // start the import over (OakBarn Brewery, 2026-12-12: "maybe a way to clear the import and start over"): only what came from the
