@@ -21,6 +21,10 @@ le second Port : ON ouvre la vanne, OFF la ferme.
 2. Choisissez son **Interface** et son **Port**, puis cliquez sur le **⬢** à côté de l'Interface pour ouvrir **Pin attributes**.
 3. Choisissez le **Dual Throw: second Port**. Seuls les Ports libres de la même Interface sont listés. **None** veut dire pas de second Port.
 4. Tapez le **Dual Throw delay** en millisecondes (1000 = 1 seconde). Vide veut dire 0, les deux basculent en même temps, celui qui s'arrête en premier.
+5. Pour une vanne sans fins de course, tapez son **Run time (seconds)** : chronométrez l'ouverture de votre vanne et ajoutez une ou deux
+   secondes (une vanne qui met environ 6 secondes : 8). Ce temps après chaque mouvement, **les deux Ports s'arrêtent** ; la vanne reste
+   où elle est allée et s'affiche toujours ouverte ou fermée. Vide prend le **Valve Run time** de ☰ Menu > Default settings > Motorized
+   Valves (vide là = l'alimentation reste) ; **0** garde l'alimentation pour celle-ci (une vanne avec fins de course s'arrête seule).
 
 Le second Port appartient maintenant à ce Device : aucun autre Device ne peut l'utiliser (un port d'Interface, un Device, Règle 6.1).
 **Invert** (il échange On et Off sur le Port) inverse les deux Ports.
@@ -30,3 +34,8 @@ Le second Port appartient maintenant à ce Device : aucun autre Device ne peut l
 - **OFF met le second Port en marche.** Quand tout est arrêté (un autre Schema est chargé), une vanne Dual Throw passe à OFF, donc son
   fil Close est alimenté et la vanne se ferme. Seule une liaison perdue entre le Brain et la carte arrête les deux Ports.
 - Une **résistance chauffante** et une **vanne manuelle** n'ont pas de Dual Throw.
+- **Flow Time Factor (seconds)**, à côté du Run time : combien de secondes de plein débit représente la course d'une vanne motorisée
+  (3 au départ ; **Valve Flow Time Factor** dans Default settings). Les remplissages et transferts minutés en tiennent compte (voir
+  [Transfer Profile](250-transfer-profile)).
+- **Le Run time n'existe qu'avec deux Ports.** Une vanne à un Port (un relais avec contacts NC et NO, ou à ressort de rappel) revient
+  en arrière quand son Port s'arrête, donc elle n'a pas de Run time.

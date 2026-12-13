@@ -1500,7 +1500,7 @@ function applyMf(g, w, tab, label, loose = false) {
       if (!none(w.mfIface)) e.device = w.mfIface; else delete e.device;
       if (!none(w[k + '_mfpin'])) e.channel = /^\d+$/.test(String(w[k + '_mfpin'])) ? +w[k + '_mfpin'] : w[k + '_mfpin']; else delete e.channel;
       e.imageOverlay = BOLT;
-    } else { for (const x of ['device', 'channel', 'imageOverlay', 'activeLow', 'oneShot', 'oneShotDirection', 'dualThrowChannel', 'dualThrowDelay']) delete e[x]; }
+    } else { for (const x of ['device', 'channel', 'imageOverlay', 'activeLow', 'oneShot', 'oneShotDirection', 'dualThrowChannel', 'dualThrowDelay', 'runTime', 'flowFactor']) delete e[x]; }
     e.typeCode = o?.typeCode && o.valveType === e.valveType ? o.typeCode : defaultCode(e);
     const follow = !o || o.name === deviceSuggestion(o, o) || o.valveType !== e.valveType;       // a name typed by hand stays, unless the valve changed kind
     e.name = follow ? deviceSuggestion(e, o || e) : o.name;
@@ -8214,7 +8214,7 @@ function liveNames(body, obj) {
   for (const l of body.querySelectorAll('[data-label-tip]')) { const f = l.dataset.labelTip; l.dataset.help = labelTip(w, { attr: f.startsWith('a'), up: +f.replace('a', '') || 0 }); }
 }
 // the Pin attributes pop-up's settings (DEV_PORT_POP), kept when a Device is added
-const PORT_POP_KEYS = ['activeLow', 'oneShot', 'oneShotDirection', 'dualThrowChannel', 'dualThrowDelay'];
+const PORT_POP_KEYS = ['activeLow', 'oneShot', 'oneShotDirection', 'dualThrowChannel', 'dualThrowDelay', 'runTime', 'flowFactor'];
 const autoNamed = new WeakSet();      // new Devices whose name still follows the suggestion (until the layout is saved)
 const PIN_LIST = { pwmOut: 'pwm', analogOut: 'pwm', analogIn: 'analog', flowMeter: 'interrupt' };
 // a name used by another Device or Widget (any capitals)
@@ -12740,9 +12740,13 @@ const isPumpDev = e => e?.type === 'digitalOut' && e.subtype === 'pump' && !skyD
 // Dual Throw (OakBarn Brewery, 2026-11-09, Rule 6.22, as BruControl's Dual Throw output): a second Port on the same Interface that is
 // always the opposite of this one, e.g. the Close wire of a valve whose Port is its Open wire
 const DUAL_THROW_TIP = 'Dual Throw: a second Port on the same Interface that is always the opposite of this one. ON = this Port on and the second Port off; OFF = this Port off and the second Port on. For a valve with an Open wire and a Close wire, or a motor that turns forward and backward. None = no second Port.';
+// Run time (OakBarn Brewery, 2026-12-12: "I timed mine at about 6 seconds"): with Dual Throw, both Ports go off this long after each move
+const RUN_TIME_TIP = 'Time your valve opening and add a second or two. Both Ports turn off that long after each move, for a valve with no limit switches. Only with a Dual Throw second Port. Empty = the Valve Run time on Default settings; 0 = the power stays on.';
+const FLOW_FACTOR_TIP = 'Motorized valves: while it moves, the valve lets part of the flow through. How many seconds of full flow its whole travel equals (a 6 second valve: about 3). Timed fills and transfers count it. Empty = the Valve Flow Time Factor on Default settings.';
 const DUAL_DELAY_TIP = 'How long both Ports stay off before the other one turns on, in milliseconds (1000 = 1 second), so the two are never on together.';
 const DEV_PORT_POP = { title: 'Pin attributes', fields: [['activeLow', 'Invert (swaps On and Off)', 'bool'], ['oneShot', 'One-shot time in ms (0 = off)', 'num'], ['oneShotDirection', 'One-shot pulses OFF (off = pulses ON)', 'bool'],
-  ['dualThrowChannel', 'Dual Throw: second Port (optional)', 'pinsel', 'digital', false, false, { tip: DUAL_THROW_TIP }], ['dualThrowDelay', 'Dual Throw delay (ms)', 'num', null, false, false, { tip: DUAL_DELAY_TIP, def: 0 }]] };
+  ['dualThrowChannel', 'Dual Throw: second Port (optional)', 'pinsel', 'digital', false, false, { tip: DUAL_THROW_TIP }], ['dualThrowDelay', 'Dual Throw delay (ms)', 'num', null, false, false, { tip: DUAL_DELAY_TIP, def: 0 }],
+  ['runTime', 'Run time (seconds)', 'num', null, false, false, { tip: RUN_TIME_TIP }], ['flowFactor', 'Flow Time Factor (seconds)', 'num', null, false, false, { tip: FLOW_FACTOR_TIP }]] };
 // the Skynet Dial's settings (Fritz, 2026-11-07, Rule 2.40), in the ⬢ pop-up beside Display (or Look)
 const DIAL_TIP = {
   look: 'How the reading shows on the Tab: a Number, LCD or LED digits, or the Skynet Dial (an arc with a needle and the reading in digits under it). The ⬢ beside it holds the Dial settings.',
@@ -22443,6 +22447,11 @@ function renderDefaultTab(box) {
     ['recirculate', 'Recirculating mash (HERMS or RIMS), two pumps, motorized valves', 'bool', null, false, false, { tip: 'Off: HLT, Mash Tun and Kettle with one pump, like the 3 Vessel sample.' }],
     ['allGrainPlus', 'Controlled fermentors, motorized valves and a tap water Supply Manifold', 'bool', null, false, false, { tip: 'On: All Grain Plus, the top Brewer Level.' }],
     ['_blv', '', 'note'],
+    // Motorized Valves (OakBarn Brewery, 2026-12-12: "I timed mine at about 6 seconds"): the Run time a motorized valve with a Dual Throw
+    // second Port uses when it has none of its own (Rule 2.42)
+    ['_mvd', 'Motorized Valves', 'head'],
+    ['valveRunSec', 'Valve Run time (seconds)', 'num', null, false, false, { tip: 'Time your valve opening and add a second or two. A motorized valve with Open and Close wires (two Ports) turns both off that long after each move. Empty = the power stays on (valves with limit switches). Each valve can still have its own.' }],
+    ['valveFlowSec', 'Valve Flow Time Factor (seconds)', 'num', null, false, false, { tip: 'While it moves, a motorized valve lets part of the flow through: how many seconds of full flow its whole travel equals (a 6 second valve: about 3). Timed fills and transfers count it. Each valve can still have its own.', def: 3 }],
     ['_r', 'New User Recipes', 'head'],
     ['_rn', 'A new Recipe starts with these, and you can change each one in the Recipe.', 'note'],
     // "Move to New User Recipes"
