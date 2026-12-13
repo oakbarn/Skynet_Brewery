@@ -10,6 +10,7 @@
 import { BOARDS, connChoices } from './links.js';
 import { wiringKind } from './wiring.js';
 import { oneWirePort, owCircuitOf, suggestName, tidyLabel as tidy0 } from './naming.js';
+import { apiFromLabel, cleanApiName, apiNameKey, apiNameProblem, API_NAME_MAX } from './apiname.js';
 export const tidyLabel = s => tidy0(s).replace(/\s+/g, ' ');      // a Label: @ ~ become spaces, one space between words
 
 const HEAT_TYPES = ['hysteresis', 'pid', 'dutyCycle', 'deadband'];
@@ -213,19 +214,40 @@ export function importPortsClean(v) {
   const labels = {}; for (const [k, l] of Object.entries(v.labels && typeof v.labels === 'object' ? v.labels : {})) if (keys.has(k) && typeof l === 'string') labels[k] = tidyLabel(l).slice(0, 40);
   // which vessel of a repeated use a row was picked for: { item key: 'v2' }, only with a vessel tick
   const vessels = {}; for (const [k, t] of Object.entries(v.vessels && typeof v.vessels === 'object' ? v.vessels : {})) if (keys.has(k) && PROPOSAL_ORDER.includes(roles[k]) && /^v\d+$/.test(t)) vessels[k] = t;
-  return { file: str(v.file), items, picks, roles, kinds, labels, vessels };
+  const voices = {}; for (const [k, t] of Object.entries(v.voices && typeof v.voices === 'object' ? v.voices : {})) if (keys.has(k) && typeof t === 'string') voices[k] = cleanApiName(t).slice(0, API_NAME_MAX);
+  return { file: str(v.file), items, picks, roles, kinds, labels, vessels, voices };
 }
 // the item picked for a Device of the list, or null
 export const pickedItem = (ip, id) => { const k = ip?.picks?.[id]; return k ? ip.items.find(it => it.key === k) ?? null : null; };
 // The Device a ⚙ Set opens with when an item was picked for it: on its Interface and Port (or 1-Wire Index), and its Label from the item's
 // Display Name, else its name. e: the Device as the Add Device dialog starts it, changed in place.
-export function startFromItem(e, it, own) {      // own: the Skynet Label typed on the Names pop-up
+// The Voice Command (API_Name, Rule 6.18) on the Names pop-up (OakBarn Brewery, 2026-12-12: "I want the Degrees F to be displayed on the
+// screen but the Voice command to be Temperature ... and degrees symbol is hard to type"): it starts from the Label, a °F or °C (or a ° alone)
+// said as Temperature when it ends the Label, any other ° dropped; characters an API_Name can't have become spaces
+export function voiceFromLabel(label) {
+  let t = String(label ?? '').replace(/\s*°\s*[FC]?\s*$/i, ' Temperature').replace(/°\s*[FC]\b/gi, ' ').replace(/°/g, ' ');
+  return apiFromLabel(t).slice(0, API_NAME_MAX).trim();
+}
+export const startVoice = (it, labels = {}, voices = {}) => typeof voices[it.key] === 'string' ? voices[it.key] : voiceFromLabel(startLabel(it, labels));
+// What is wrong with the Voice Commands of the Names pop-up: { item key: message } (blank is fine; a reserved word, a bad character or two
+// rows with the same one are not)
+export function voiceProblems(voices) {
+  const out = {}, seen = new Map();
+  for (const [k, v] of Object.entries(voices || {})) {
+    const bad = apiNameProblem(v); if (bad) { out[k] = bad.replace(/^API_Name/, 'Voice Command'); continue; }
+    const key = apiNameKey(v); if (!key) continue;
+    if (seen.has(key)) { out[k] = out[seen.get(key)] = `Voice Command "${cleanApiName(v)}" is on two rows: each must be Unique`; } else seen.set(key, k);
+  }
+  return out;
+}
+export function startFromItem(e, it, own, voice) {      // own: the Skynet Label typed on the Names pop-up; voice: its Voice Command
   if (!e || !it) return e;
   e.device = it.iface;
   if (it.probeIndex) { e.probeIndex = it.probeIndex; e.owCircuit = it.owCircuit || 1; delete e.channel; }
   else { e.channel = it.port; delete e.probeIndex; }
   const label = (typeof own === 'string' ? own : (it.display || it.name)).slice(0, 40);
   if (label) e._ivBox = { ...(e._ivBox || {}), label };
+  if (typeof voice === 'string' && !apiNameProblem(voice)) e.apiName = cleanApiName(voice);
   return e;
 }
 

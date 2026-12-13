@@ -1,4 +1,5 @@
 {
+ "What you say to Alexa, Google Home or Siri for it. It starts from the Label, a °F or °C said as Temperature": "Ce que vous dites à Alexa, Google Home ou Siri pour lui. Elle part du Label, un °F ou °C dit Temperature",
  "Which of your vessels this Port belongs to": "À laquelle de vos cuves ce Port appartient",
  "Ticked: Skynet runs its heater and reads its probe from Ports on your Interface. Unticked: you run it by hand.": "Cochée : Skynet commande sa résistance et lit sa sonde par des Ports de votre Interface. Décochée : vous le réglez à la main.",
  "Skynet runs its heater from a Port": "Skynet commande sa résistance par un Port",

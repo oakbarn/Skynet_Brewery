@@ -192,3 +192,20 @@ console.log('importports On / Off kinds and Names tests passed');
   const c = importPortsClean({ ...ip, vessels: { 'B|1': 'v3', 'B|2': 'x', 'B|9': 'v1' } });
   assert.deepEqual(c.vessels, { 'B|1': 'v3' }, 'kept: only known items with a vessel'); }
 console.log('importports two vessels of one use tests passed');
+// The Voice Command on the Names pop-up (OakBarn Brewery, 2026-12-12: "I want the Degrees F to be displayed on the screen but the Voice
+// command to be Temperature"): from the Label, a °F said as Temperature; Unique; reserved refused
+{ const { voiceFromLabel, voiceProblems, startVoice, startFromItem, importPortsClean } = await import('../public/importports.js');
+  assert.equal(voiceFromLabel('Brew Kettle °F'), 'Brew Kettle Temperature');
+  assert.equal(voiceFromLabel('Mash Tun Out °C'), 'Mash Tun Out Temperature');
+  assert.equal(voiceFromLabel('HLT°'), 'HLT Temperature');
+  assert.equal(voiceFromLabel('Red Pump'), 'Red Pump');
+  assert.equal(voiceFromLabel('Brew Kettle Burner Lit?'), 'Brew Kettle Burner Lit');
+  assert.equal(startVoice({ key: 'a', display: 'Big Mac °F' }), 'Big Mac Temperature');
+  assert.equal(startVoice({ key: 'a', display: 'Big Mac °F' }, {}, { a: 'Mac' }), 'Mac', 'a saved one wins');
+  const bad = voiceProblems({ a: 'Red Pump', b: 'red  pump', c: 'Done', d: '' });
+  assert.deepEqual(Object.keys(bad).sort(), ['a', 'b', 'c'], 'two the same and a reserved one; blank is fine');
+  const e = startFromItem({}, { iface: 'B', port: 3, display: 'X °F' }, 'X °F', 'X Temperature');
+  assert.equal(e.apiName, 'X Temperature');
+  assert.equal(startFromItem({}, { iface: 'B', port: 3 }, 'X', 'Done').apiName, undefined, 'a reserved one is not set');
+  assert.deepEqual(importPortsClean({ items: [{ key: 'k', iface: 'B' }], voices: { k: ' A  b ', z: 'Q' } }).voices, { k: 'A b' }); }
+console.log('importports Voice Command tests passed');

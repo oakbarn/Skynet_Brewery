@@ -5051,7 +5051,11 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
    the Existing Port list. Then **🏷 Names** ("a third Dialog with Label with the imported Name and Display name with explanation of Skynet
    Suggested Names"; "the SkyNet Label with the import Display name if not blank"): Imported Name, Display Name, **Skynet Label** (starts
    on the Display Name when not blank, Label rules: @ ~ become spaces), **Skynet Suggested Name** (Rule 3.1, without the Tab ID until it
-   is placed), with a plain explanation. Kept as `importPorts.labels`; ⚙ Set on that Port starts with it. Close on either keeps what is
+   is placed), with a plain explanation, and a **Voice Command** column (OakBarn Brewery, 2026-12-12: "I want the Degrees F to be displayed
+   on the screen but the Voice command to be Temperature ... and degrees symbol is hard to type"; "add it"): the API_Name (Rule 6.18),
+   starting from the Label with a trailing °F / °C (or °) said as Temperature, any other ° dropped; follows the Label until typed in;
+   blank = none; Unique on the pop-up and never a reserved Voice Command (Help 251): a problem is red on its row and Save waits. Kept as
+   `importPorts.voices`; ⚙ Set starts with it. The Labels are kept as `importPorts.labels`; ⚙ Set on that Port starts with it. Close on either keeps what is
    done so far. The ticks pre-pick the Existing Port of each vessel's Devices (a vessel's use: BK, HLT, BK and HLT, Mash Tun; the one vessel
    takes any), only where exactly one ticked item fits and is free; a pick is never forced. **🏷 Vessel parts…** on Match each Device to a
    Port opens it again.
@@ -7800,6 +7804,9 @@ Confirm Button and a Back Button."; "Do Not Lock the Interface or Port until the
   Interfaces only"): a Device on a **Sample Interface** (a pretend board: Simulator connection, no real board yet, as in a sample Schema)
   has pseudo Ports, and the **Wiring Table** (Rule 6.43) may move it to another Port or to a real Interface. A Port on a real Interface
   stays locked, in the Wiring Table too.
+  *No Review for a Port from the Importer's file* (OakBarn Brewery, 2026-12-12, his markup: "if an import Interface is set we do not need
+  this dialog as already saved"): a Device opened on the Interface and Port of an Existing Port picked on Match each Device to a Port
+  (Rule 6.46) starts Confirmed; picking another Interface or Port by hand asks the Review as usual.
 - **➕ Add Device's own Hover Help** (OakBarn Brewery, 2026-11-12, Dialog 1 #2: "The Hover Help for the Add Device should be the same
   with Just that the Label or Port needs to be set first"): while it waits, its balloon is the line that says what is missing
   ("Type a Label first", "Pick the Port first" ...), a blank line, then the same balloon as that box (Label, Interface, Available
@@ -9765,6 +9772,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-12: Rule 2.75 How are the Motorized Valves operated? now four Tick Boxes (OakBarn Brewery's 5.15 markup): 2 Wire Reverse Polarity, 2 Wire Spring RTN, 3 Wire on/off (2 Ports), 5 Wire Reverse Polarity. Help 217 (other kinds of valves, relay and H-bridge drawings) and 248.
 - 2026-12-12: Rule 6.46 changed (OakBarn Brewery: "The Importer's file should be a Path and C:\Brewing\Import the default directory", "make the export file name something generic ... import.json", "Rather than Save, Import"): the Importer saves its latest file as import.json too (beside the dated copy); the Interview's Importer's File is a Path on the Brain starting at Import\import.json, a typed folder lists its .json files (subfolders too), and the pop-up's Save is 📥 Import (Rule 2.54 names it). Both programs. Help 248 (and French). Shared Ports: his words for its text, and a 1-Wire probe is never shared (two BruControl 1-Wire Ports with the same SensorIndex got the same Index and were merged); fixed in the Importer and in the Interview.
 - 2026-12-12: Rule 6.46 point 6 changed (OakBarn Brewery, his Vessel parts markup): columns Element = Device, Type, Interface, Pin/Port; every row starts on None; only heaters are guessed (their name or their probe's, else a boil Target) and their Input probe follows; rows in vessel order (BK, HLT, BK&HLT, Mash Tun), each heater with its probe under it; rows the same height. Help 248 (and French).
+- 2026-12-12: Rule 6.46 point 6: Voice Command column on the Names pop-up (°F said as Temperature, Unique, reserved refused; importPorts.voices). Rule 18.35: no Review for an Interface and Port from the Importer's file (his markup). Match each Device to a Port uses the screen's width, one line per row (his markup: "We have the room on the screen so do not cramp it"). Help 248 (and French).
 - 2026-12-12: Rule 6.46 point 6: two vessels of one use (OakBarn Brewery: "Maybe if More than one BK, Pop up BK1 (with Vessel Name) and BK2 (with Vessel Name)"): on Vessel parts a Tick on a use two or more Interview vessels share asks which one (BK 1 (Label) / BK 2 (Label)); Which vessel column shows it, the heater's probe follows; kept as importPorts.vessels; Match each Device to a Port picks only rows picked for that vessel (none picked: the brewer picks). Help 248 (and French).
 - 2026-12-12: Rule 6.46 point 6: two pop-ups after Vessel parts (OakBarn Brewery): 🔌 What each On / Off Port runs (Pump, Valve, Light, Siren, Horn, Motor, Fan, Solenoid, Other) and 🏷 Names (Imported Name, Display Name, Skynet Label from the Display Name, Skynet Suggested Name). Help 248 (and French).
 - 2026-12-12: Rule 6.22 Run time added (OakBarn Brewery, yes to it; "I timed mine at about 6 seconds"): a Dual Throw output turns both Ports off its Run time (seconds) after each move; empty = Default settings > Motorized Valves > Valve Run time (motorized valves), 0 = power stays on; one-Port valves have none. Help 167 (and French).

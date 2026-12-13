@@ -62,7 +62,7 @@ import { copyTabProfile } from './tabprofile.js';      // a Tab Profile is copie
 import { tabPieces, copyTab, nextFree, processesUsing, processCopyName } from './copytab.js';
 import { skyConfirm } from './skyconfirm.js';      // the one shared Skynet confirm box (Rule 2.64)
 import { ifaceUse, useNames, inUse, moveIface, pinsShown, removeTip, devicesOffBoard } from './ifaceremove.js';      // Removing an Interface safely (Panel Updates entry 29, Rule 2.63)      // Copy a whole Tab on New tab (Rule 4.8)
-import { portsFromFile, itemPortWords, itemFits, importPortsClean, putIfaces, typedIfaces, sharedPorts, hysName, VESSEL_ROLES, vesselPartItems, vesselPartOrder, rolePicks, roleGuesses, repeatedUses, repeatedWords, ONOFF_KINDS, onOffItems, kindGuesses, startLabel, importSuggested, tidyLabel as ivTidyLabel, pickedItem, startFromItem, vesselProposal, proposalAnswers } from './importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
+import { portsFromFile, itemPortWords, itemFits, importPortsClean, putIfaces, typedIfaces, sharedPorts, hysName, VESSEL_ROLES, vesselPartItems, vesselPartOrder, rolePicks, roleGuesses, repeatedUses, repeatedWords, ONOFF_KINDS, onOffItems, kindGuesses, startLabel, startVoice, voiceFromLabel, voiceProblems, importSuggested, tidyLabel as ivTidyLabel, pickedItem, startFromItem, vesselProposal, proposalAnswers } from './importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
 import { wiringRows, wiringKind, portChoices, owChoiceText, owChoiceOf, wiredAs, rowProblem, applyWiring, portLocked, saveAsStart, saveAsCheck } from './wiring.js';      // the Wiring Table (Rule 6.43, Save as a Schema Rule 6.45)
 import { roleMatch, brewJobDevice } from './rolematch.js';      // Brew Process jobs from what each vessel is (Rule 6.44)
 import { pipeCrossings, crossBox, CROSS_EDGE } from './pipecross.js';      // a pipe crossing with no joint never looks joined (Rule 5.44)
@@ -8783,7 +8783,7 @@ function ivTablePop(title, intro, head, rows, save, saveWord = '💾 Save') {
     const dlg = h('dialog', { class: 'wiringDlg ivImportDlg', 'data-nomenu': '' }); document.body.append(dlg);
     let out = null; dlg.addEventListener('close', () => { dlg.remove(); resolve(out); });
     const ok = h('button', { type: 'button', class: 'primary' }, saveWord), close = h('button', { type: 'button' }, 'Close'), x = h('button', { type: 'button', class: 'boxX', 'aria-label': 'Close' }, '✕');
-    close.onclick = x.onclick = () => dlg.close(); ok.onclick = () => { out = save(); dlg.close(); };
+    close.onclick = x.onclick = () => dlg.close(); ok.onclick = () => { const r = save(); if (r === undefined) return; out = r; dlg.close(); };      // undefined: a problem shown on the pop-up, it stays open
     dlg.append(h('div', { class: 'bar dlgBar' }, h('h3', {}, title), h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' }, ok, close, x)), ...intro,
       h('table', { class: 'grid wiringTable' }, h('thead', {}, h('tr', {}, ...head.map(t => h('th', {}, t)))), h('tbody', {}, ...rows)));
     dlg.showModal(); requestAnimationFrame(() => ok.focus());
@@ -8850,13 +8850,25 @@ function ivOnOffKinds(ip, ifaces) {
 // Names"; "the SkyNet Label with the import Display name if not blank"): each item's Skynet Label (starting on its Display Name) and the
 // Skynet Suggested Name it makes. Resolves { item key: Label } or null (Close)
 function ivImportNames(ip, ifaces) {
-  const labels = {}; for (const it of ip.items) labels[it.key] = startLabel(it, ip.labels || {});
+  const labels = {}, voices = {}, typed = new Set(), cells = {};
+  for (const it of ip.items) { labels[it.key] = startLabel(it, ip.labels || {}); voices[it.key] = startVoice(it, ip.labels || {}, ip.voices || {}); if (typeof (ip.voices || {})[it.key] === 'string' && ip.voices[it.key] !== voiceFromLabel(labels[it.key])) typed.add(it.key); }
+  // a Voice Command problem shows on its row (no pop-up); Save waits until there is none
+  const showProblems = () => { const bad = voiceProblems(voices); for (const [k, c] of Object.entries(cells)) { c.box.classList.toggle('ivBad', !!bad[k]); c.box.title = bad[k] || 'What you say to Alexa, Google Home or Siri for it. It starts from the Label, a °F or °C said as Temperature'; } return bad; };
   const row = it => { const id = ivIfaceIdOf(it, ifaces), sug = h('td', { class: 'ivSuggested' }, importSuggested(it, id, labels[it.key], (ip.kinds || {})[it.key]));
-    const box = h('input', { type: 'text', maxlength: 40, value: labels[it.key], title: 'The Label shown on the Tab, and the Label part of its Suggested Name',
-      oninput: e => { labels[it.key] = e.target.value; sug.textContent = importSuggested(it, id, e.target.value, (ip.kinds || {})[it.key]); } });
-    return h('tr', {}, h('td', {}, it.name), h('td', {}, it.display || ''), h('td', {}, box), sug); };
-  return ivTablePop('🏷 Names', [h('p', {}, 'The Skynet Label is what shows on the Tab. It starts on the imported Display Name; change any of them. Skynet then gives each Device its Suggested Name: Interface ID _ Port _ Type _ Label _ Tab ID, for example BR_24_DO@Pump_Brew~Pump_BH. A space in the Label becomes ~, and the Tab ID is added when it is placed on a Tab. The name follows the Label, so you never type it. The imported Name only shows where it came from.')],
-    ['Imported Name', 'Display Name', 'Skynet Label', 'Skynet Suggested Name'], ip.items.map(row), () => Object.fromEntries(Object.entries(labels).map(([k, l]) => [k, ivTidyLabel(l).slice(0, 40)])));
+    const vbox = h('input', { type: 'text', class: 'ivVoice', maxlength: 60, value: voices[it.key],
+      oninput: e => { voices[it.key] = e.target.value; typed.add(it.key); showProblems(); } });
+    const box = h('input', { type: 'text', class: 'ivLabel', maxlength: 40, value: labels[it.key], title: 'The Label shown on the Tab, and the Label part of its Suggested Name',
+      oninput: e => { labels[it.key] = e.target.value; sug.textContent = importSuggested(it, id, e.target.value, (ip.kinds || {})[it.key]);
+        if (!typed.has(it.key)) { voices[it.key] = vbox.value = voiceFromLabel(e.target.value); showProblems(); } } });      // the Voice Command follows the Label until it is typed
+    cells[it.key] = { box: vbox };
+    return h('tr', {}, h('td', {}, it.name), h('td', {}, it.display || ''), h('td', {}, box), h('td', {}, vbox), sug); };
+  const rows = ip.items.map(row); queueMicrotask(showProblems);
+  return ivTablePop('🏷 Names', [h('p', {}, 'The Skynet Label is what shows on the Tab. It starts on the imported Display Name; change any of them. Skynet then gives each Device its Suggested Name: Interface ID _ Port _ Type _ Label _ Tab ID, for example BR_24_DO@Pump_Brew~Pump_BH. A space in the Label becomes ~, and the Tab ID is added when it is placed on a Tab. The name follows the Label, so you never type it. The imported Name only shows where it came from.'),
+    h('p', {}, 'The Voice Command is what you say to Alexa, Google Home or Siri. It starts from the Label, with a °F or °C said as Temperature (Brew Kettle °F becomes Brew Kettle Temperature), so the Tab can show °F and you never type a °. Change any of them; leave one blank for no Voice Command. Each must be Unique.')],
+    ['Imported Name', 'Display Name', 'Skynet Label', 'Voice Command', 'Skynet Suggested Name'], rows, () => {
+      const bad = showProblems(); if (Object.keys(bad).length) { toast(`${Object.keys(bad).length} Voice Command${Object.keys(bad).length === 1 ? '' : 's'} to fix (red)`, true, 5000); return undefined; }
+      ip.voices = Object.fromEntries(Object.entries(voices).map(([k, v]) => [k, String(v ?? '').replace(/\s+/g, ' ').trim()]));
+      return Object.fromEntries(Object.entries(labels).map(([k, l]) => [k, ivTidyLabel(l).slice(0, 40)])); });
 }
 // after Vessel parts: What each On / Off Port runs, then Names; Close on either keeps what is done so far. keep: changed in place
 async function ivImportMore(keep, ifaces) {
@@ -8920,7 +8932,7 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
   // an item picked for it from the Importer's file (Rule 6.46): it opens on that item's Interface and Port; a new one's Label starts on the
   // item's Display Name (else its name), a SAVED one keeps its Label
   { const it = pickedItem(importPortsClean(S.config.brewDefaults?.importPorts), x.id);
-    if (it && ifaces.some(i => i.name === it.iface)) { if (!was) startFromItem(e, it, importPortsClean(S.config.brewDefaults?.importPorts)?.labels?.[it.key]); else { const lb = e._ivBox; startFromItem(e, it); if (lb) e._ivBox = lb; else delete e._ivBox; } } }      // SAVED: only its Interface and Port
+    if (it && ifaces.some(i => i.name === it.iface)) { if (!was) { const ipc = importPortsClean(S.config.brewDefaults?.importPorts); startFromItem(e, it, ipc?.labels?.[it.key], startVoice(it, ipc?.labels || {}, ipc?.voices || {})); e._ivImported = true; } else { const lb = e._ivBox; startFromItem(e, it); if (lb) e._ivBox = lb; else delete e._ivBox; } } }      // SAVED: only its Interface and Port
   if (EXT_KINDS.includes(x.k)) e._extOk = x.k;
   // a probe: the Vessel Type of the vessel it is on, from the interview (a probe in a Brew Kettle is the Boil Probe)
   if (x.kind === 'probe' && !was) { try { e.probeVessel = x.t[0] === 'f' ? 'Fermenter' : interviewPot(a, x.t).vtype || ''; } catch { } }      // a Peltier or a Fermentation Chamber: the External Control tick box
@@ -9106,8 +9118,11 @@ async function newDeviceDialog(e, hint, what) {
   // 2026-11-30: "Where are all the properties. I want to change the Orientation. Do not shorten just because it is saved")
   let confirmed = ''; const ivSaved = !!e._ivSaved;
   delete e._ivSaved;
+  // an Interface and Port from the Importer's file are already wired and saved: no Review for them (OakBarn Brewery, 2026-12-12, his
+  // markup: "if an import Interface is set we do not need this dialog as already saved"); another Port picked by hand still asks
+  const ivImported = !!e._ivImported; delete e._ivImported;
   const wireKey = w => w.device && w[port[0]] !== undefined && String(w[port[0]]).trim() !== '' ? `${w.device}\0${w[port[0]]}` : '';
-  if (ivSaved) confirmed = wireKey(work);
+  if (ivSaved || ivImported) confirmed = wireKey(work);
   const CONFIRM_WHY = 'Confirm the Interface and Port first (2. Interface, Available Ports)';
   // ➕ Add Device and the Name wait for 1-4 (Fritz, 2026-11-04): a Label (or Show label off), the Interface, the Port and the Tab
   const gate = () => {
