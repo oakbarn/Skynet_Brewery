@@ -352,6 +352,47 @@ Device Type `DO@Valve_E` with **Dual Throw** (Rule 6.22): the two relays are nev
      Valve OPEN wire     Valve CLOSE wire
 ```
 
+### 3.3a Motorized Valve, 2 wires, reverse polarity
+Device Type `DO@Valve_E`. Swapping + and - opens or closes it; it stays where it is with the power off. A **5 wire** valve is the
+same: its two motor wires go here, its other wires only light a lamp. Two options; pick one.
+
+**Option A: a relay with NC and NO contacts (one Port).** The relay swaps the two wires. One relay moves both poles together, so it
+can't short the supply.
+
+- One (1) Free Arduino [DO Port](#do-di-and-ai-ports)
+- One (1) DPDT relay (a [Relay Module](#relay-module) channel with NC and NO contacts on two poles)
+- One (1) 12 V or 24 V [DC Power Supply](#dc-power-supply) (the valve's voltage)
+- One (1) [Motorized Ball Valve](#motorized-ball-valve), 2 wire, reverse polarity
+
+```
+               12 V / 24 V DC PWR
+                    │
+                    ▼
+  Arduino  ───▶  DPDT Relay  ───▶  Valve Wire A + Wire B
+                 (off: - on A, + on B = closed; on: + on A, - on B = open)
+```
+
+**Option B: an H-Bridge Board (two Ports, Dual Throw).** No relay and no click. **Not yet tested on real hardware.**
+
+- Two (2) Free Arduino DO Ports (IN1 = its own Port, IN2 = the **Dual Throw** second Port, Rule 6.22), with **Invert / active low** on
+- One (1) ready-made [H-Bridge Board](#h-bridge-board) channel rated for the valve's volts (L298N or DRV8871; not a DRV8833 on 12 V or 24 V)
+- One (1) 12 V or 24 V [DC Power Supply](#dc-power-supply) (the valve's voltage)
+- One (1) [Motorized Ball Valve](#motorized-ball-valve), 2 wire, reverse polarity
+- One [GND](#gnd-ground) for the Arduino, the H-bridge and the supply's (-)
+
+```
+               12 V / 24 V DC PWR ───▶ H-Bridge VM + / GND
+                                            │
+  Arduino (Port)       ───▶  IN1            ▼
+  Arduino (Dual Throw) ───▶  IN2   ───▶  OUT1 / OUT2  ───▶  Valve Wire A + Wire B
+```
+
+**Homemade or ready-made H-bridge? Ready-made.** If the + and - switches on the same side of an H-bridge are on together (shoot-through),
+they short the supply. A ready-made board's chip can't do that, and has the kick back diodes, heat protection and heat sink built in, for
+$3 to $10. A homemade one needs its own dead time, an interlock, four diodes and a heat sink. Skynet's Dual Throw turns one Port off
+before the other comes on, but a board restart or a loose wire bypasses it: the protection must be in the hardware. To build your own,
+build Option A.
+
 ### 3.4 Motorized Butterfly Valve
 Device Type `DO@Valve_E`. The same parts and chain as 3.2 or 3.3, by how its actuator is wired. If its actuator is 120 V AC,
 use the AC chain of 1.1 ([GFCI](#gfci-ground-fault-circuit-interrupter) AC Circuit ⚠️ and AC [Opto SSR](#ssr-solid-state-relay-opto-ssr) ⚠️) instead of the [DC Power Supply](#dc-power-supply) and Relay.
@@ -389,7 +430,7 @@ Type ID `P_L_Vlv` (Skynet KLD20T): 0-5 V opens it 0-100 %.
 ```
 
 ### 3.7 Valve Tee and Supply Manifolds
-Each **Motorized** valve on it is one 3.2 or 3.3 chain (its own Port). Each **Manual** valve is a 3.1 (no wiring).
+Each **Motorized** valve on it is one 3.2, 3.3 or 3.3a chain (its own Port). Each **Manual** valve is a 3.1 (no wiring).
 
 ---
 
@@ -859,6 +900,13 @@ Each part with its Term, what it does in plain words, what Skynet needs, and sug
 - **Where to buy:** *(link coming)* Search Amazon for "logic level MOSFET module PWM".
 - **In the Skynet Help:** [Glossary: MOSFET Module](../help/13-glossary.md#mosfet-module)
 
+### H-Bridge Board
+- **What it does:** A small motor board with four electronic switches that can send power to a DC motor one way or the other way, so a 2-wire reverse polarity valve opens and closes with no relay and no click.
+- **What Skynet needs:** Two Ports per valve (IN1 and IN2), the second one set as the **Dual Throw** second Port (Rule 6.22), with **Invert / active low** on. Rated for the valve's volts: **L298N** (up to about 35 V, 2 A; loses about 2 V; on 24 V take off its 5V jumper and feed +5V from the Arduino) or **DRV8871** (up to 45 V, 3.6 A); a **DRV8833** is only for up to about 10 V. Buy it ready-made (shoot-through, above).
+- **Suggested parts:** L298N dual H-bridge module (one board runs two valves); DRV8871 single motor driver board
+- **Where to buy:** *(link coming)* Search Amazon for "L298N motor driver module".
+- **In the Skynet Help:** [Glossary: H-Bridge Board](../help/13-glossary.md#h-bridge-board)
+
 ### DC Power Supply
 - **What it does:** Turns the wall's AC into steady 12 V or 24 V DC for valves, relays, DC pumps and modules.
 - **What Skynet needs:** Voltage to match the parts; AMPS at least the total of everything on it plus 25 %. DIN-rail or enclosed. Its (-) tied to the Arduino's GND when a MOSFET, 0-10 V Module or 4-20 mA sensor is used.
@@ -995,6 +1043,7 @@ Each part with its Term, what it does in plain words, what Skynet needs, and sug
 ---
 
 ## Change log
+- 2026-12-13: Added 3.3a Motorized Valve, 2 wires, reverse polarity: Option A a relay with NC and NO contacts (one Port), Option B an H-Bridge Board (two Ports, Dual Throw; not yet tested on real hardware), with the homemade versus ready-made advice, and the H-Bridge Board in the Parts Glossary (OakBarn Brewery: "Yes and advice about homemade versus ready made").
 - 2026-11-17: Each Parts Glossary word links to its entry in the Skynet Help Glossary (Help 13), where the same words are in the Panel and in French (OakBarn Brewery: "something Technical like 12C needs explanation (Link to Glossary)"; "Since 457 is merged anything need must be in the newer PR").
 - 2026-11-17: Technical words (I2C, SPI, PWM ...) explained in the Glossary, and each Device entry links its terms to them (OakBarn Brewery: "something Technical like I2C needs explanation (Link to Glossary)").
 - 2026-11-17: Added 11 Parts Glossary (OakBarn Brewery: Term, plain words, what Skynet needs, suggested parts; store links later).
