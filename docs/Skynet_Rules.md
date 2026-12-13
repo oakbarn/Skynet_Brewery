@@ -2317,7 +2317,7 @@ Question"): on every vessel box, 3A. Drain Valve, 4. Probe Type and 5A. Tangenti
 picked off Choose before Next (Open IP is a pick); Next names the first one left in red and focuses it. The box opens on the first one still empty (the Label
 first while it is blank) and each pick moves the focus on in that order; then 3B. False Bottom (after 3A) and, with a Sparge Return,
 11A. Sparge Return and 11B. Temperature Probe (his Vessel 2 picture: "Focus Order 3B. False Bottom, if Sparge Check Box is
-checked 11A Sparge Return, 11B. Temperature Probe"). A must already picked is passed by (OakBarn Brewery, 2026-12-06, his Sparge Return picture, typos fixed: "If Outlet is checked and 3A is Choose, 3A. Drain Valve
+checked 11A Sparge Return, 11B. Temperature Probe"). The Tab key goes the same way as Enter (OakBarn Brewery, 2026-12-13, his Vessel # 2 picture: "if a vessel has a sparge Arm those fields should get focus before the next button"; "Both should work the same"; "Except on Next or save type button. Tab changes focus only on a button"): Tab in a field of the focus order goes to the next one shown, after the last to Next ▶; Shift+Tab goes back; on Next ▶ Enter presses it and Tab only moves the focus, back to the first one in the order; a field not in the order keeps the page's own Tab order. A must already picked is passed by (OakBarn Brewery, 2026-12-06, his Sparge Return picture, typos fixed: "If Outlet is checked and 3A is Choose, 3A. Drain Valve
 (mandatory, not Choose), 3B. False Bottom, if 4 is Electronic and 4A is Choose, 4A. Probe Type (mandatory, not Choose). If Sparge Return
 is checked, 11A. Sparge Return (relabel as 1 line), 11B."): the box opens on the first of these; 11A's label is "11A. Sparge Return"
 (Build a Vessel's 9a too), its shutoff in its Hover Help. Fermentors get a mandatory Label too (OakBarn Brewery, 2026-12-06: "Fermentors get
@@ -2343,7 +2343,7 @@ should avoid scroll bars when possible, either by expanding the size left right 
 fact, fields that have a small entry should not take a whole line, like the Kp, Ki, and Kd fields, on any dialog"). In **every
 dialog**, number boxes that go together and take only a few characters sit on **one line** (`SHORT_LINES` in public/app.js, applied by
 `cleanFields`): **Kp, Ki, Kd**; **Max Output %, Max Integral %**; **Calc Time, Output Window**; **Offset, On Delay**; **Duty Cycle %,
-Cycle Time**; **Start Value, Decimals** (only when they come one after the other, as X Y Width Height already do, Rule 18.44). Every box
+Cycle Time**; **Start Value, Decimals**; **Calibration Offset, Smoothing %, Setpoint** (only when they come one after the other, as X Y Width Height already do, Rule 18.44). Every box
 keeps its own name, Kp too. A dialog first combines boxes like these, then grows wider, before it gets a scroll bar. A new dialog with
 small boxes adds its group to `SHORT_LINES`.
 - **The RIMS tube** (same markup), New Device box and Properties: the heating element's **Port** sits beside **2. Interface**; the
@@ -2355,6 +2355,10 @@ small boxes adds its group to `SHORT_LINES`.
 - **Its Temperature Probe list** starts on **Choose Probe** (or the Default Temperature Probe once one is set), with the Build Tab
   probe words, and the first pick asks to make it the Default, as every Probe Type list does (OakBarn Brewery, 2026-12-13: "Yes Make
   it the same").
+- **A temperature probe** (OakBarn Brewery, 2026-12-13: "For the one wire probes make this dialog similar to the new RIMs we set
+  earlier today"), Add box and Properties: **2. Interface** with its Port, or for a 1-Wire probe its **1-Wire Index**, on one line; its
+  own settings under a **Temperature Probe** heading, as the RIMS tube's are under Heating Element; **Calibration Offset, Smoothing %,
+  Setpoint** on one line; Two-point Calibration and More Calibrations stay ⬢ lines. Every field is kept.
 
 2.85 **Every Choose Port box is the same** (OakBarn Brewery, 2026-12-13: "And all choose Ports should be the same between Dialogs").
 Wherever a Port is picked for a Device (the Add Device box, a Device's Properties, the RIMS tube and Integrated kettle, a Vessel
@@ -3987,6 +3991,33 @@ create a manifold"; the cheaper route was picked, a grid in Skynet, no picture r
   is listed; the rest is kept.
 Help 254 (and French). Checked against both programs: the BruControl Import makes no Manifold Grid; nothing changes there.
 
+5.49 **The Skynet Motorized 3-Way L-Port Ball Valve** (OakBarn Brewery, 2026-12-13: "we have to have the different Port outlays for 2
+and 3 port valves"; "I do not have any 2 or 3 port valves so we will need to add a caveat that the configurations were not tested";
+"I use two separate valves rather than 2 port or 3 port valves"). **Not tested on a real brewery yet** (said on its Pick the valve row and
+in Help 88). A Skynet Template (Rule 5.16), Skynet_Motorized_Ball_Valve_3Way_L_H, the second row of **Pick the valve**: a digitalOut
+valve with `valve3: 'L'` and three IPs, In (`dev:<name>:in`, left end), A (`:out`, right end) and B (`:b`, bottom end). **Off = In to A,
+On = In to B**; it never closes. Its picture, Motorized_TC15_3Way_L_Valve_Horizontal.svg, is the Motorized Ball Valve of the Valve
+Standard (Rule 5.29, 150 x 300, not cut to the valve band) with a third port straight down to (150, 225). Horizontal only; the Flips
+mirror it and its IPs. Its Ports are the Motorized Ball Valve's (one, or two with Dual Throw). A pipe size carries through it to all
+three ends (Rule 5.36). Recommendation taken: L-port first; a T-port (more positions) waits.
+
+5.50 **Chillers, filters, strainers and the Wort Grant by name** (OakBarn Brewery, 2026-12-13, typos fixed: "No way to add a chiller on
+the build tab"; "The choice now says chillers, coils, filters and it does nothing, so also a Trub Filter, wort Grant"; "we have plate
+chillers so also a stand alone Copper Coil and Counterflow. Y strainer, Hop Rocket, Bazooka Screen"; "Water filter if Skynet does not
+have those widgets"; "With IPs if they need them").
+- **Picking a Type opens its Add list.** Select Device Type and Select Widget Type only narrowed the Add list beside them, so picking
+  Equipment (chillers, coils, filters) seemed to do nothing. Now the Add Device or Add Widget list opens at once; where a browser cannot
+  open a list by itself, that list gets the focus and a short note says to pick there.
+- **Add equipment ➕ (and Select Widget Type > Equipment) lists them by name first:** Counterflow chiller (also small, and copper),
+  Plate chiller, Immersion chiller (also with In and Out on one side), Copper Coil (an immersion chiller with its Material set to
+  Copper), Trub filter, Hop Rocket (inline hop filter), Y Strainer, Bazooka Screen, Water filter and Wort Grant. Each is its Skynet
+  Equipment Template, made on the 🔨 Build Tab (Rule 4.1). The blank kinds follow, where the type and picture are set by hand.
+- **New, each with its IPs:** Wort Grant (new kind: Wort In at the top, Wort Out low on the side; flow passes through like a pipe,
+  Rule 5.41), Y Strainer (In and Out), Water filter (In and Out on its head), Bazooka Screen (one IP: it goes inside the vessel, its IP
+  on the vessel's outlet IP). Y Strainer, Bazooka Screen and Water filter are Trub filter types. Skynet pictures 303 to 306 (own
+  drawings, not in the Image Library).
+Help 2 (and French). Checked against both programs: the BruControl Import makes none of these by itself; nothing changes there.
+
 ## 6. Devices, connections and safety
 
 6.1 **One Interface Port, one Device** (Fritz, 2026-11-07: "That means the is a Limit of One Interface Port to one Device. Another
@@ -4886,13 +4917,17 @@ Related. You could have two different One Wire circuits on the same Board").
   It starts the probe's name (Rule 3.1). The Index holds the probe's ROM id (Devices > 🌡 OneWire Probes), so a probe is replaced by
   giving its Index the new ROM id.
 - **Adding a probe** ("1. Create an Index for a new One Wire Cicuit 2. Choose an Existing Circuit to add an additional Probe"): the
-  probe's **1-Wire Index** box offers **➕ Create an Index for a new 1-Wire circuit** (a short interview: Pin, Powered by, Resolution;
-  the probe gets Index 1) and every circuit the Interface has, with its next Index (any free Index can be picked). The first 1-Wire probe
-  on an Interface starts with the interview ("the First 1 Wire to a Board sets the first index"). With one circuit, its next Index is
-  already picked. **➕ Add 1-Wire circuit** on the Devices page runs the same interview.
+  probe's **1-Wire Index** box lists one line for each circuit the Interface has, and picking a circuit gives the probe that circuit's
+  next free Index (*changed* OakBarn Brewery, 2026-12-13: "One wire adding should be the circuit then pop up with the next Index
+  available. KISS"; it listed every free Index). Its last line, **➕ New 1-Wire circuit…**, runs a short interview (Port, Powered by,
+  Resolution; the probe gets Index 1); the box's Review and Enter sequence wait for it, so nothing pops up on top and focus stays on the
+  box. The first 1-Wire probe on an Interface starts with the interview ("the First 1 Wire to a Board sets the first index"). With one
+  circuit, its next Index is already picked. A saved probe keeps its own Index on its circuit's line. **➕ Add 1-Wire circuit** on the
+  Devices page runs the same interview. A probe whose Probe Type is picked in a pop-up (an Instrument Tee) starts on **Choose Probe**.
 - **Soft limit, one warning** ("We do not restrict the excess, but give a warning once exceeded"; Rule 6.20 one warning): **10 probes**
   on a circuit, Board 5V or External supply (*changed* OakBarn Brewery, 2026-12-13: "The general thought is 10 max regardless of what the
-  specs say"; it was about 6 on Board 5V, 12 on External). Past it, one warning; the probe is still added.
+  specs say"; it was about 6 on Board 5V, 12 on External). Past it, one warning that suggests a separate circuit (OakBarn Brewery,
+  2026-12-13: "If index > 10 suggest a separate circuit but allow"); the probe is still added.
 - **Its pin** (OakBarn Brewery, 2026-12-13: "D40 and a second choice for another 1-Wire circuit if needed"): a new circuit's Pin list
   starts on the board's usual 1-Wire pin (a Mega: **D40**), then its second (a Mega: **D41**, beside D40 on the same header), then the
   other free pins; a Port already used, or picked in the dialog still open, is never offered (Rule 2.85).
@@ -5075,7 +5110,9 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
 2. **The Interface step:** How many Interfaces has **📥 Interfaces from the Importer's file…**. It picks the file: **The Importer's File (Path)**
    on the Brain, starting at `Import\import.json` (OakBarn Brewery, 2026-12-12: "The Importer's file should be a Path and C:\Brewing\Import
    the default directory"; the Importer saves its latest file as **import.json** too, beside the dated copy, "so if defaults were used it
-   would pop up here automatically"); a typed folder lists its .json files and its subfolders', newest first; or a .json file on this
+   would pop up here automatically"); a typed folder lists its .json files and its subfolders', newest first (read again whenever the
+   mouse comes over the list, it gets the focus, and every few seconds, so a file saved there after the pop-up opened shows up; OakBarn
+   Brewery, 2026-12-13: "it will not find it with the down triangle unless I close and click import again"); or a .json file on this
    computer. Its Save is **📥 Import** (Rule 2.54). Then one pop-up lists its Interfaces (Use Tick Box, ticked to start, ID, Name, Board,
    how many items on its Ports) with 💾 Save · Close · ✕. Save makes the ticked ones the Interview's Interfaces **in place of any there**
    (none are typed in by hand), sets How many Interfaces, and keeps the file's items for the Ports (`brewDefaults.importPorts`). Each
@@ -8862,7 +8899,9 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-13: Added Rule 5.50 Chillers, filters, strainers and the Wort Grant by name (OakBarn Brewery: "No way to add a chiller on the build tab", "it does nothing"): picking a Type opens its Add list; Add equipment ➕ lists Counterflow, Plate, Immersion, Copper Coil, Trub filter, Hop Rocket, Y Strainer, Bazooka Screen, Water filter and Wort Grant by name first; new Wort Grant kind and Y Strainer / Bazooka Screen / Water filter Templates with their IPs (Skynet pictures 303-306).
 - 2026-12-13: Rule 16.17 added (OakBarn Brewery: named "back house" manifold daisy chains): Manifold Sets on Default settings, kept with the Schema; `set_manifold "Name"`; motorized valves by themselves, Manual ones Wait for Done or one blue list at the end with one Done; Skynet (canned) and User Sets; an empty Skynet Set = red pop-up then blue (one exception to Rule 16.5, his pick). Rule 16.15 amended: a Transfer Profile row may pick a Manifold Set (recommendation taken); the sample's seven rows do; a Schema saved before them gets its Sets once when it loads. Help 256, 250, 155 (and French). Checked against both programs: the BruControl Import has no Manifold Sets.
+- 2026-12-13: Rule 2.75 vessel box focus (OakBarn Brewery, his Vessel # 2 picture: "if a vessel has a sparge Arm those fields should get focus before the next button"; "Both should work the same"): the Tab key follows the same focus order as Enter (3B, 11A, 11B ... Next ▶), Shift+Tab back, Tab on Next ▶ back to the first. Checked against both programs: Panel only.
 - 2026-12-12: Rules 2.79 and 2.81 (OakBarn Brewery, his Vessel # 1 picture, typos fixed: "add 10A to the focus above the Steam Slayer in the initial focus chain"): the vessel box focus order has 10A. Gas after 5A. Tangential Valve and before 11A, 11B and 12A. Steam Slayer IP, on a vessel heated by a Gas Burner. Checked against both programs: Panel only.
 - 2026-12-12: Rule 16.16 extended (OakBarn Brewery: the update did not show New Brew Day on the Three Vessel Brewery he had loaded): a Schema with a Start Brew Day button gets the New Brew Day button and BrewDay_New (from its own BrewDay_Stop) once, when the Brain starts or a Schema or sample loads. Help 100 (and French).
 - 2026-12-12: Rule 2.75 (OakBarn Brewery, his BrewZilla Gen 3 vessel box picture, typos fixed: "BrewZilla has known dimensions, just need size"; "if you choose size it is correct so focus there"; "So focus Graphic, Volume, Next"): an All in One's vessel box focus order is Graphic (🖼 Choose), Volume, Next ▶ (a blank Label still comes first). While the Volume is on (choose) it opens on 🖼 Choose; a Graphic picked opens it on Volume; a size picked fills in its Height and Diameter as before and goes on to Next ▶; a Volume already picked opens on Next ▶. Help 248 (and French). Checked against both programs: Panel only.
@@ -9928,8 +9967,10 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-12: Rule 6.46 changed (OakBarn Brewery: "The Importer's file should be a Path and C:\Brewing\Import the default directory", "make the export file name something generic ... import.json", "Rather than Save, Import"): the Importer saves its latest file as import.json too (beside the dated copy); the Interview's Importer's File is a Path on the Brain starting at Import\import.json, a typed folder lists its .json files (subfolders too), and the pop-up's Save is 📥 Import (Rule 2.54 names it). Both programs. Help 248 (and French). Shared Ports: his words for its text, and a 1-Wire probe is never shared (two BruControl 1-Wire Ports with the same SensorIndex got the same Index and were merged); fixed in the Importer and in the Interview.
 - 2026-12-12: Rule 6.46 point 6 changed (OakBarn Brewery, his Vessel parts markup): columns Element = Device, Type, Interface, Pin/Port; every row starts on None; only heaters are guessed (their name or their probe's, else a boil Target) and their Input probe follows; rows in vessel order (BK, HLT, BK&HLT, Mash Tun), each heater with its probe under it; rows the same height. Help 248 (and French).
 - 2026-12-12: Rule 6.46 point 6: a Contactor follows the Heating Element it powers on Vessel parts (OakBarn Brewery: "What about contactors associated with a Heating Element?"). Help 248 (and French).
+- 2026-12-13: Rule 5.49 (new): the Skynet Motorized 3-Way L-Port Ball Valve (not tested yet): In, A, B; Off = In to A, On = In to B. Help 88 (and French), Device Library 4.3d.
 - 2026-12-13: Rule 6.46 point 3: Match each Device to a Port starts each row on Choose from N available ..., groups Available / Other free Ports that fit / Taken / Other items (none for a probe), ➕ Add a new ...; empty rows filled from the names (namePicks), importPorts.none keeps a brewer's none. An All in One starts with Skynet Control? unticked (HEAT_SKY_START aio false). Help 248 (and French).
 - 2026-12-13: Rule 6.47 (new): BruControl MEGA UniShield: Shield box on Mega/Due/Grand Central Interfaces, Running amps (Pin attributes), one warning for Invert or more than 2.5 A on a driver output. Rule 11.3 changed: BruControl hardware brand names are allowed in the Panel. Help 255 (and French).
+- 2026-12-13: Rule 6.46 point 1: the Importer's file list is read again from its folder (mouse over, focus, every few seconds), so a file saved after the pop-up opened shows up.
 - 2026-12-13: Rule 5.48 amended: 📥 From the import puts the Importer's file's motorized valves and pumps on the Manifold Grid where they sat (vessels on row 0 over their ticked probes), each with its Label, and the Ports pop-up after 🔨 Build starts each on its own Interface and Port (a Dual Throw second Port too). Help 254 (and French).
 - 2026-12-12: Rule 6.46 point 6: only Probes, heaters, gas valves and igniters take a vessel tick on Vessel parts (his pick); an Igniter follows its Gas Valve. Rule 18.35: an imported probe skips the Type of Temperature Probe pop-up (Recommendation taken); 🗑 Clear the import… on Match each Device to a Port. Duplicate Voice Command: one red pop-up, box cleared. Help 248 (and French).
 - 2026-12-13: Rule 6.46 point 3 (bug): the Port picks from the Importer's file were sometimes lost (⚙ Set opened on (pick)) because the Brew Process jobs save sent back an older copy of the Default settings; every Setup Interview save of Default settings is now kept at once and sent in turn with the settings as they are then.
@@ -9950,3 +9991,5 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-13: Rule 6.37 changed: 1-Wire soft limit 10 probes on any circuit (was 6 Board 5V / 12 External); Mega 1-Wire pins D40 then D41; a Port picked in the open dialog is never offered. Help 234.
 - 2026-12-13: Rule 6.22 H-bridge note (OakBarn Brewery: "Yes and advice about homemade versus ready made"): a 2-wire reverse polarity valve on a ready-made H-bridge board = Dual Throw (two Ports, Invert on), not yet tested on real hardware; homemade versus ready-made advice in Help 217 and 13 (and French), docs/Device_Wiring_Hardware.md 3.3a and the Shopping List.
 - 2026-12-13: Stepper Ports (OakBarn Brewery: "all choose Ports should be the same between Dialogs"): IN2-IN4, DIR, ENABLE and Home switch are Available Ports dropdowns, like every Port box; a Port picked in another box of the same dialog is not offered.
+- 2026-12-13: Rule 6.37 changed: the 1-Wire Index box lists circuits, picking one gives its next free Index; ➕ New 1-Wire circuit… waits without the Review pop-up or a focus jump; past 10 the one warning suggests a separate circuit; the Instrument Tee Probe Type list starts on Choose Probe. Help 234.
+- 2026-12-13: Rule 2.84: a temperature probe's dialog like the RIMS tube's: Temperature Probe heading; Calibration Offset, Smoothing %, Setpoint on one line. Help 171.

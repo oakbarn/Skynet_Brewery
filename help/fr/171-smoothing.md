@@ -24,7 +24,7 @@ Processes et les Alarmes utilisent la lecture elle-même (avec son Smoothing %).
 
 Ouvrez les **Properties** du Device et réglez **Smoothing %**. Il existe sur :
 
-- chaque **Temperature Probe**
+- chaque **Temperature Probe** : sous son titre **Temperature Probe**, sur une ligne avec Calibration Offset et Setpoint
 - chaque **Analog In**
 - un **débitmètre** : son débit est lissé ; son Total compte toujours chaque impulsion
 - une **balance (Scale)** : son poids et son volume ; Auto tare marche toujours

@@ -1,0 +1,6 @@
+{
+  "tip": "A Bazooka Screen: a mesh tube inside the kettle or mash tun, on the inside of its outlet. Put its IP on the vessel's outlet IP.",
+  "vesselType": "trub", "vtype": "Bazooka screen", "image": "Images/Skynet/Other_Equipment/Skynet_TC15_Bazooka_Screen.svg", "size": [160, 50],
+  "std": { "type": "TC", "size": 1.5 },
+  "ports": { "inlet": { "installed": false, "position": "Right" }, "outlet": { "installed": true, "position": "Left" } }
+}
