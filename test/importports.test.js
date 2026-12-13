@@ -84,7 +84,14 @@ console.log('importports shared Ports and Vessel parts tests passed');
     { name: 'BR_25_DO@Pump', type: 'digitalOut', subtype: 'pump', device: 'B', channel: 25, bru: { name: 'PUMP 1' } }] };
   const p = portsFromFile(f), [t, g, t2, g2] = p.items;
   assert.equal(g.probe, t.key, 'a heater knows the probe it runs on');
-  assert.deepEqual(roleGuesses(p.items), { [t.key]: 'hlt', [g2.key]: 'bk', [g.key]: 'hlt', [t2.key]: 'bk' }, 'name, then boil Target, then heater and probe pair; no pump');
+  assert.deepEqual(roleGuesses(p.items), { [g.key]: 'hlt', [g2.key]: 'bk', [t.key]: 'hlt', [t2.key]: 'bk' }, 'a heater by its name or its probe\'s, else a boil Target; then its Input probe; no pump');
+  // every other row starts on None: a probe with a vessel word that no heater runs on is not guessed (OakBarn Brewery, 2026-12-12)
+  const lone = portsFromFile({ ...f, elements: [...f.elements, { name: 'BR_3_T', type: 'temperature', sensor: 'pt100', device: 'B', channel: 3, bru: { name: 'Mash Temp' } }] }).items.find(i => i.name === 'Mash Temp');
+  assert.equal(roleGuesses([...p.items, lone])[lone.key], undefined, 'a probe alone is not guessed');
+  // the rows in vessel order: BK first, each heater with its probe under it, then HLT ..., None last
+  const { vesselPartOrder, vesselPartItems } = await import('../public/importports.js');
+  const all = [...p.items, lone], r = { ...roleGuesses(all) }; r[lone.key] = 'none';
+  assert.deepEqual(vesselPartOrder(vesselPartItems(all), r).map(i => i.key), [g2.key, t2.key, g.key, t.key, lone.key]);
   assert.deepEqual(roleGuesses(p.items, { [t.key]: 'mlt' })[g.key], 'mlt', 'the brewer\'s tick wins and is followed'); }
 { const { importBruControl } = await import('../lib/bruimport.js');
   const xml = `<Configuration><Devices><Device><Name>Board</Name><Interface>Network</Interface><Address>1.2.3.4</Address><TypeName>ESP32</TypeName><ID>d1</ID><Ports>
@@ -151,3 +158,21 @@ console.log('importports shared Ports and Vessel parts tests passed');
   assert.deepEqual(proposalAnswers([{ use: 'bk', heat: 'element', sky: true, label: 'Kettle' }]), { vesselCount: '1', vesselHeat: 'element', vesselSkynet: true, vesselLabel: 'Kettle' }, 'one vessel has no Use question');
   assert.deepEqual(proposalAnswers([]), {}, 'nothing ticked: nothing proposed'); }
 console.log('importports guesses and SPI RTD tests passed');
+// What each On / Off Port runs and Names (OakBarn Brewery, 2026-12-12): the None rows get a kind; the Label starts on the Display Name
+{ const { onOffItems, kindGuesses, startLabel, importSuggested, importPortsClean } = await import('../public/importports.js');
+  const items = [{ key: 'B|24', name: 'MB_24_do_RedPump_B1', display: 'Red Pump', type: 'digitalOut', subtype: 'pump', port: '24', iface: 'B', also: [] },
+    { key: 'B|39', name: 'VGC_39_Back_Drain_On_B1', display: '', type: 'digitalOut', subtype: 'valve', port: '39', iface: 'B', also: [] },
+    { key: 'B|28', name: 'MB_28_do_ManualAlarm_Light', display: 'Alarm @ Light', type: 'digitalOut', port: '28', iface: 'B', also: [] },
+    { key: 'B|30', name: 'Thing', display: '', type: 'digitalOut', port: '30', iface: 'B', also: [] },
+    { key: 'B|5', name: 'MB_05_Hys', display: 'Big Mac', type: 'digitalOut', subtype: 'element', method: 'hysteresis', port: '5', iface: 'B', also: [] }];
+  const rows = onOffItems(items, { 'B|39': 'none', 'B|30': 'bk' });
+  assert.deepEqual(rows.map(i => i.key), ['B|24', 'B|39', 'B|28'], 'On / Off outputs on None (or not on Vessel parts); not a heater, not one ticked to a vessel');
+  assert.deepEqual(kindGuesses(items, { 'B|39': 'none' }), { 'B|24': 'pump', 'B|39': 'valve', 'B|28': 'light' }, 'a pump or valve the Importer found, else one word of its name; no word: no guess');
+  assert.equal(startLabel(items[2]), 'Alarm Light', 'the Label starts on the Display Name (@ becomes a space)');
+  assert.equal(startLabel(items[1]), '', 'a blank Display Name: an empty Label');
+  assert.equal(startLabel(items[2], { 'B|28': 'Mine' }), 'Mine');
+  assert.equal(importSuggested(items[0], 'BR', 'Red Pump', 'pump'), 'BR_24_DO@Pump_Red~Pump');
+  assert.equal(importSuggested(items[2], 'BR', 'Alarm Light', 'light'), 'BR_28_DO@Light_Alarm~Light');
+  const c = importPortsClean({ file: 'f', items, picks: {}, roles: {}, kinds: { 'B|24': 'pump', 'B|9': 'pump', 'B|28': 'nope' }, labels: { 'B|28': 'A~b' } });
+  assert.deepEqual([c.kinds, c.labels], [{ 'B|24': 'pump' }, { 'B|28': 'A b' }], 'kept: only known items and kinds'); }
+console.log('importports On / Off kinds and Names tests passed');

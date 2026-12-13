@@ -5029,12 +5029,26 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
    BruControl 1-Wire Port is its own probe. The Importer gives it its SensorIndex + 1 as its probe number, or the next free number when
    another 1-Wire Port of that Interface has it (Rule 6.37); a file that already gave two the same Index gets the next free one here.
 6. **Vessel parts** (OakBarn Brewery, 2026-12-12, his markup; "Yes HLT and Hys is hysteresis"): then every Port that can be part of a vessel
-   (Temperature Probes, heating controls and outputs, not pumps), by its imported name, with **Hys** (✔ when it is a Hysteresis, else the
-   Hysteresis joined to it) and **Interface** (ID and Port), and one Tick per row: **BK**, **HLT**, **BK&HLT**, **Mash Tun**, **Other**,
-   **None**. 💾 Save · Close · ✕. Skynet ticks its guesses first, shaded, with one line saying how many: a vessel word in the name or
-   Display Name (HLT; Mash, MT, MLT, MTun, HERMS, RIMS; BK, Boil, Kettle), a heater's saved Target of 200 or more (BK; a weak clue, used only
-   when its name gave nothing), and a heater and the probe it runs on take each other's tick (OakBarn Brewery, 2026-12-12: no Scripts
-   needed). The ticks pre-pick the Existing Port of each vessel's Devices (a vessel's use: BK, HLT, BK and HLT, Mash Tun; the one vessel
+   (Temperature Probes, heating controls and outputs, not pumps), by its imported name. Columns (his second markup, 2026-12-12):
+   **Element = Device**, **Type** (its Device Type, e.g. DO@Valve_E, TEMP@10KNTC; a Hysteresis shows on hover), **Interface** (ID),
+   **Pin/Port**, then one Tick per row: **BK**, **HLT**, **BK&HLT**, **Mash Tun**, **Other**, **None**. Every row is the same height and
+   lined up. 💾 Save · Close · ✕. **Every row starts on None** (OakBarn Brewery: "Default almost all to none. Look at Heaters for a Vessel
+   and then the Input for a Temp Probe for a Heater") except Skynet's guesses, shaded, with one line saying how many: only a **heater** is
+   guessed, from a vessel word in its name or Display Name or in the name of the probe it runs on (HLT; Mash, MT, MLT, MTun, HERMS, RIMS;
+   BK, Boil, Kettle), else a saved Target of 200 or more (BK; a weak clue); then its **Input probe** takes the same tick (OakBarn Brewery,
+   2026-12-12: no Scripts needed). **Rows in vessel order** ("Go by Order of BK if more than 1", "or Mash Tun or HLT order if more than
+   one"): the ticked rows in the column order (BK, HLT, BK&HLT, Mash Tun), each heater with its probe right under it, two heaters of one
+   vessel one after the other; then Other, then None.
+   Then **🔌 What each On / Off Port runs** (OakBarn Brewery, 2026-12-12: "All The DO types could be valves, lights, Pumps are any thing
+   On Off ... the next dialog should be all the 'None' with Check Boxes for common things"; "Pumps, Valve, Light, Siren, Horn, Motor and so
+   on"): every On / Off output (Digital Out, PWM; not a heater) left on None or Other, and the pumps, one Tick per row: **Pump**, **Valve**,
+   **Light**, **Siren**, **Horn**, **Motor**, **Fan**, **Solenoid**, **Other**. Shaded guesses: what the Importer found (pump, Open/Close
+   valve), else one word of the name. Kept as `importPorts.kinds`; the kind names the Device (DO@Pump ...) and puts the same kind first in
+   the Existing Port list. Then **🏷 Names** ("a third Dialog with Label with the imported Name and Display name with explanation of Skynet
+   Suggested Names"; "the SkyNet Label with the import Display name if not blank"): Imported Name, Display Name, **Skynet Label** (starts
+   on the Display Name when not blank, Label rules: @ ~ become spaces), **Skynet Suggested Name** (Rule 3.1, without the Tab ID until it
+   is placed), with a plain explanation. Kept as `importPorts.labels`; ⚙ Set on that Port starts with it. Close on either keeps what is
+   done so far. The ticks pre-pick the Existing Port of each vessel's Devices (a vessel's use: BK, HLT, BK and HLT, Mash Tun; the one vessel
    takes any), only where exactly one ticked item fits and is free; a pick is never forced. **🏷 Vessel parts…** on Match each Device to a
    Port opens it again.
 7. **Both programs:** the Panel never shows the word BruControl (Rule 11.3): it says **the Importer's file**. The Importer brings an
@@ -9746,6 +9760,8 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-12: Rule 6.46 point 9 Model vessels from the Importer's file (OakBarn Brewery: "Can we build a model vessels off what we have"): 🛢 on Number of Hot Side Vessels proposes the vessels from the Vessel parts ticks. Help 248.
 - 2026-12-12: Rule 2.75 How are the Motorized Valves operated? now four Tick Boxes (OakBarn Brewery's 5.15 markup): 2 Wire Reverse Polarity, 2 Wire Spring RTN, 3 Wire on/off (2 Ports), 5 Wire Reverse Polarity. Help 217 (other kinds of valves, relay and H-bridge drawings) and 248.
 - 2026-12-12: Rule 6.46 changed (OakBarn Brewery: "The Importer's file should be a Path and C:\Brewing\Import the default directory", "make the export file name something generic ... import.json", "Rather than Save, Import"): the Importer saves its latest file as import.json too (beside the dated copy); the Interview's Importer's File is a Path on the Brain starting at Import\import.json, a typed folder lists its .json files (subfolders too), and the pop-up's Save is 📥 Import (Rule 2.54 names it). Both programs. Help 248 (and French). Shared Ports: his words for its text, and a 1-Wire probe is never shared (two BruControl 1-Wire Ports with the same SensorIndex got the same Index and were merged); fixed in the Importer and in the Interview.
+- 2026-12-12: Rule 6.46 point 6 changed (OakBarn Brewery, his Vessel parts markup): columns Element = Device, Type, Interface, Pin/Port; every row starts on None; only heaters are guessed (their name or their probe's, else a boil Target) and their Input probe follows; rows in vessel order (BK, HLT, BK&HLT, Mash Tun), each heater with its probe under it; rows the same height. Help 248 (and French).
+- 2026-12-12: Rule 6.46 point 6: two pop-ups after Vessel parts (OakBarn Brewery): 🔌 What each On / Off Port runs (Pump, Valve, Light, Siren, Horn, Motor, Fan, Solenoid, Other) and 🏷 Names (Imported Name, Display Name, Skynet Label from the Display Name, Skynet Suggested Name). Help 248 (and French).
 - 2026-12-12: Rule 6.22 Run time added (OakBarn Brewery, yes to it; "I timed mine at about 6 seconds"): a Dual Throw output turns both Ports off its Run time (seconds) after each move; empty = Default settings > Motorized Valves > Valve Run time (motorized valves), 0 = power stays on; one-Port valves have none. Help 167 (and French).
 - 2026-12-12: Rule 6.22 Flow Time Factor added (OakBarn Brewery): seconds of full flow a motorized valve's travel equals (3 default, Default settings > Motorized Valves > Valve Flow Time Factor); a transfer with a pump in its row runs that much longer and learns its rate from the full-flow time (Rule 16.15). Help 167, 250, 155 (and French).
 - 2026-12-11: Rule 9.25 changed (OakBarn Brewery: "add to music pak"): OakBarn Brewery Songs 1 gets Don't Cry Over Spilled Malt (by Winter Misery, OakBarn Brewery's own Treblo song); 13 songs.
