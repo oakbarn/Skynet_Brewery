@@ -3996,6 +3996,7 @@ On = In to B**; it never closes. Its picture, Motorized_TC15_3Way_L_Valve_Horizo
 Standard (Rule 5.29, 150 x 300, not cut to the valve band) with a third port straight down to (150, 225). Horizontal only; the Flips
 mirror it and its IPs. Its Ports are the Motorized Ball Valve's (one, or two with Dual Throw). A pipe size carries through it to all
 three ends (Rule 5.36). Recommendation taken: L-port first; a T-port (more positions) waits.
+
 5.50 **Chillers, filters, strainers and the Wort Grant by name** (OakBarn Brewery, 2026-12-13, typos fixed: "No way to add a chiller on
 the build tab"; "The choice now says chillers, coils, filters and it does nothing, so also a Trub Filter, wort Grant"; "we have plate
 chillers so also a stand alone Copper Coil and Counterflow. Y strainer, Hop Rocket, Bazooka Screen"; "Water filter if Skynet does not
