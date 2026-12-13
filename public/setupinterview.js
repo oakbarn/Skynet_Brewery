@@ -31,6 +31,7 @@
 // one below has, and a brewer may always pick a lower one (OakBarn Brewery, 2026-11-17)
 import { potStart, POT_TEMP_PICK, TEMP_READ } from './vesselpot.js';
 import { BOARDS, connChoices } from './links.js';
+import { shieldOf, shieldName, UNISHIELD } from './unishield.js';
 import { WATER_PICKS, waterPick } from './watertabs.js';
 import { premadeSvg } from './premanifold.js';
 
@@ -1179,10 +1180,11 @@ export function ifaceClean(v) {
   if (!connChoices(o.board).some(([c]) => c === o.connection)) o.connection = connChoices(o.board)[0][0];
   if (o.connection === 'serial') o.host = ''; else o.port = '';
   o.id = o.id.toUpperCase();
+  if (shieldOf(o) === UNISHIELD) o.shield = UNISHIELD; else delete o.shield;      // a BruControl MEGA UniShield (Rule 6.47)
   return o;
 }
 export const ifaceWords = v => { const o = ifaceClean(v); if (!o.name) return '(not set up)';
-  return `${o.name}${o.id ? ` (${o.id})` : ''}: ${BOARDS.find(([b]) => b === o.board)?.[1] || o.board}, ${connChoices(o.board).find(([c]) => c === o.connection)?.[1] || o.connection}${o.port ? `, USB Port ${o.port}` : o.host ? `, ${o.host}` : ''}`; };
+  return `${o.name}${o.id ? ` (${o.id})` : ''}: ${BOARDS.find(([b]) => b === o.board)?.[1] || o.board}${shieldOf(o) ? ` on a ${shieldName(o)}` : ''}, ${connChoices(o.board).find(([c]) => c === o.connection)?.[1] || o.connection}${o.port ? `, USB Port ${o.port}` : o.host ? `, ${o.host}` : ''}`; };
 export const INTERFACES_WORDS = ['YOU set the number and types of Interfaces you want from zero to 9. Some Brewers might just want a very limited interface and not doing a lot of automation. In that case a board like an ESP32 may be all they want or need. On the other hand, OakBarn Brewery uses an ESP32 (for Tilt Hydrometers) and two Mega 2560 as the brewery has a lot to control with a motorized manifold with 22 ball valves that need two Ports each. Just for the valves is 44 Ports. Crazy I know, but once you have the automations bug.....',
   'You can grow and what you do today can be added to tomorrow (or later this afternoon if that package arrived...) Skynet is designed so that you can grow Skynet if you upgrade your Brewery. You are in Control, not Skynet.'];
 export const IFACE_NUMS = Array.from({ length: INTERFACES_MAX }, (_, i) => i + 1);

@@ -35,6 +35,7 @@ import { GAS_WARNING, NOT_UL, HELPER_NOTE, BACKUP_NOTE, CUTOFF_NOTE, FLAME_SAFET
 import { HEAT_METHODS, heatSendsPwm, switchedBy, HEAT_SETTINGS, HEAT_MAIN, NEEDS_PROBE, PERCENT_METHODS, AUTO_PERCENT_METHODS, probeStep, isHeatElem, noNoneTap, methodButtonWord, isCoolPump, PUMP_METHOD_KEYS, heatMethodKey, heatMethodWord, heatMethodCode, startMethod, methodChoices, controlMethods, allowedMethods, TYPE_METHOD, switchedByChoices, heatHysRange, heatHysProblem, heatDefault } from './heatmethod.js';
 import { CAL_KINDS, CAL_TYPES, calSummary, pairsFrom, pairsText, pwmVolts } from './calibrations.js';
 import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
+import { SHIELDS, shieldFits, shieldSave, shieldWarning, RUN_AMPS_TIP } from './unishield.js';      // the BruControl MEGA UniShield (Rule 6.47)
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, startTabFor, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, cloneName, cloneNumber, widgetTypeId, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe } from './recipeinterview.js';
 import { useDefaultOf, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, buildNameStart, buildNameCheck, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, GAS_BURNER_PICS, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, nextExtraProbe, mfPlanOf, onePotFill, onePotStart, PLAN_FIXED, PLAN_FIXED_TIP, vesselBoxClean } from './setupinterview.js';
@@ -8215,7 +8216,7 @@ function liveNames(body, obj) {
   for (const l of body.querySelectorAll('[data-label-tip]')) { const f = l.dataset.labelTip; l.dataset.help = labelTip(w, { attr: f.startsWith('a'), up: +f.replace('a', '') || 0 }); }
 }
 // the Pin attributes pop-up's settings (DEV_PORT_POP), kept when a Device is added
-const PORT_POP_KEYS = ['activeLow', 'oneShot', 'oneShotDirection', 'dualThrowChannel', 'dualThrowDelay', 'runTime', 'flowFactor'];
+const PORT_POP_KEYS = ['activeLow', 'oneShot', 'oneShotDirection', 'dualThrowChannel', 'dualThrowDelay', 'runTime', 'flowFactor', 'runAmps'];
 const autoNamed = new WeakSet();      // new Devices whose name still follows the suggestion (until the layout is saved)
 const PIN_LIST = { pwmOut: 'pwm', analogOut: 'pwm', analogIn: 'analog', flowMeter: 'interrupt' };
 // a name used by another Device or Widget (any capitals)
@@ -8239,6 +8240,9 @@ function portError(e, self) {
   // the 3.3 V warnings (Rule 6.35): once, when the Device is put on a Port of a 3.3 V board (not again for a Device already saved there)
   const lv = lowVoltWarning(e, S.config.devices), saved = S.config.elements.some(x => x.name === e.name && x.device === e.device && samePin(x.channel, e.channel));
   if (lv && !saved && !confirm(lv + '\n\nOK = go on.  Cancel = go back.')) return 'Pick another Port or Interface, or change the wiring first.';
+  // a BruControl MEGA UniShield driver output (Rule 6.47): once, when the Device is put there or its Invert or Running amps change
+  const sw = shieldWarning(e, S.config.devices), was2 = S.config.elements.find(x => x.name === e.name);
+  if (sw && !(saved && was2 && shieldWarning(was2, S.config.devices) === sw) && !confirm(sw + '\n\nOK = go on.  Cancel = go back.')) return 'Untick Invert, or put it on a relay, first.';
   return null;
 }
 // Fritz, 2026-10-27: a name typed instead of the Suggested Name gets this warning first
@@ -12839,7 +12843,8 @@ const FLOW_FACTOR_TIP = 'Motorized valves: while it moves, the valve lets part o
 const DUAL_DELAY_TIP = 'How long both Ports stay off before the other one turns on, in milliseconds (1000 = 1 second), so the two are never on together.';
 const DEV_PORT_POP = { title: 'Pin attributes', fields: [['activeLow', 'Invert (swaps On and Off)', 'bool'], ['oneShot', 'One-shot time in ms (0 = off)', 'num'], ['oneShotDirection', 'One-shot pulses OFF (off = pulses ON)', 'bool'],
   ['dualThrowChannel', 'Dual Throw: second Port (optional)', 'pinsel', 'digital', false, false, { tip: DUAL_THROW_TIP }], ['dualThrowDelay', 'Dual Throw delay (ms)', 'num', null, false, false, { tip: DUAL_DELAY_TIP, def: 0 }],
-  ['runTime', 'Run time (seconds)', 'num', null, false, false, { tip: RUN_TIME_TIP }], ['flowFactor', 'Flow Time Factor (seconds)', 'num', null, false, false, { tip: FLOW_FACTOR_TIP }]] };
+  ['runTime', 'Run time (seconds)', 'num', null, false, false, { tip: RUN_TIME_TIP }], ['flowFactor', 'Flow Time Factor (seconds)', 'num', null, false, false, { tip: FLOW_FACTOR_TIP }],
+  ['runAmps', 'Running amps (A)', 'num', null, false, false, { tip: RUN_AMPS_TIP }]] };
 // the Skynet Dial's settings (Fritz, 2026-11-07, Rule 2.40), in the ⬢ pop-up beside Display (or Look)
 const DIAL_TIP = {
   look: 'How the reading shows on the Tab: a Number, LCD or LED digits, or the Skynet Dial (an arc with a needle and the reading in digits under it). The ⬢ beside it holds the Dial settings.',
@@ -18508,6 +18513,8 @@ const NET_HELP_BEFORE = '⟪b:Before you add it⟫Plug the board in, or power it
 const NET_HELP_FIND = '\n⟪b:How to find it⟫Open your router\'s app or its web page and look at its list of connected devices: the board is there with its address. Then, in the router, reserve that address for the board (it may be called a DHCP reservation, a fixed or a static address), so it never changes. Without that, the board can get a new address after a power cut and the Brain can no longer find it.\n';
 const NET_HELP_SAME = '\n⟪b:Windows, Mac, Linux or a Raspberry Pi⟫It is the same on all of them: the address belongs to the board and your router, not to the Brain\'s computer, and nothing more is installed. The Brain only has to be on the same network (the same router) as the board. The Network port below must be the same as the program on the board (Skynet\'s own programs use 4100).';
 const IFACE_OFF_POP = { title: '⚠ This Interface is Off', lines: ['No Devices on this Interface will work while it is Off.', 'Turn On back on to use them.'] };
+// the Shield box of a Mega format board (Rule 6.47)
+const SHIELD_TIP = 'A shield the board is plugged into. BruControl MEGA UniShield: its D terminals switch their bank\'s power (5 to 24 V DC) to valves, relays, contactor coils and DC pumps, up to 2.5 A each, Active High only. Skynet warns once when a Device there is set to Invert or draws more than 2.5 A. None = the board alone.';
 const IFACE_TIP = {
   name: 'An Interface is the board (PLC) your Devices are wired to: an Arduino Mega, another Arduino board, an ESP32 or a Raspberry Pi. Give it a Name that means something to you: Hot Side, Fermentation, your brewery name. Skynet suggests its Interface ID from the Name.',
   // OakBarn Brewery, 2026-11-19: "I want all standard Arduino Boards added"; "Plan Skynet for a Mega and the warnings if you use a 3.3v
@@ -18748,6 +18755,8 @@ async function addInterfaceDialog(start = {}, { title, edit = false, keep = fals
       ...(old?.id ? [['id', 'Interface ID', 'ro', null, false, false, { tip: ifaceIdTip(o.name, old.id, o.board) }]]
         : [['id', 'Interface ID', 'text', null, false, false, { tip: ifaceIdTip(o.name, idNow(o), o.board) }]]),
       ['board', 'Board', 'sel', [...(o.board ? [] : [['', '(pick the board)']]), ...BOARDS], true, false, { tip: IFACE_TIP.board }],
+      // a Mega format board may sit on a BruControl MEGA UniShield (Rule 6.47)
+      ...(shieldFits(o.board) ? [['shield', 'Shield', 'sel', SHIELDS, true, false, { tip: SHIELD_TIP }]] : []),
       ['connection', 'Connection', 'sel', conns, true, false, { tip: IFACE_TIP.connection + (rt.text ? '\nThis connection: ' + rt.text : '') }],
       // while the Simulator runs nothing goes to the board: the real USB Port (or address) is kept for Real boards and may be changed (entry 29 Part 2)
       ...(S.sim?.on && (o.connection === 'serial' ? o.port : o.host) ? [['_simPort', `🧪 Simulator: nothing goes to this board now. Real ${o.connection === 'serial' ? 'USB Port' : 'Network address'}: ${o.connection === 'serial' ? comPath(o.port, win) : o.host}, used when you switch back to Real boards.`, 'note']] : []),
@@ -18828,7 +18837,7 @@ async function addInterfaceDialog(start = {}, { title, edit = false, keep = fals
         // no USB Port (or Network address) yet is fine: the board is added and shows as not connected until it is filled in
         // (OakBarn Brewery, 2026-11-24: "be able to skip the USB Port and allow the Build to continue and add the Board"); one warning
         const later = d.connection !== 'simulator' && (w.connection === 'serial' ? !d.port : !d.host);
-        boardSave(d, w);
+        boardSave(d, w); shieldSave(d, w);
         if (d.connection === 'simulator') delete d.port;
         if (keep) return d;      // the Setup Interview keeps it (made when the brewery is built)
         const devices = old ? S.config.devices.map(x => x === old ? d : x) : [...S.config.devices, d];

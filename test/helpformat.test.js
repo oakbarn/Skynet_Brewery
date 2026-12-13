@@ -6,16 +6,19 @@ import fs from 'node:fs';
 
 // BruControl is a forbidden word in the Skynet Panel; only the Importer uses it (Rule 11.3, OakBarn Brewery 2026-11-21: "BruControl is
 // a forbidden word in Skynet Panel and Only used in the Importer"). The Importer's own Help pages are kept in help/ but not listed in the Panel.
+// The hardware's brand name may show (OakBarn Brewery, 2026-12-13: "You could actually name this as it is a Brand someone could have";
+// "Hardware is OK"): BruControl MEGA UniShield and BruControl ESP32 UniShield are left out before the check.
 import { IMPORTER_HELP } from '../lib/help.js';
+const HW = /BruControl[ -](MEGA[ -]|ESP32[ -])?UniShield/gi, noHw = t => t.replace(HW, '');
 for (const f of fs.readdirSync('help').filter(f => f.endsWith('.md'))) {
   const t = fs.readFileSync(`help/${f}`, 'utf8');
   assert.ok(!/fritz/i.test(t), `help/${f} names a person (Rule 11.5)`);
   if (IMPORTER_HELP.has(f.slice(0, -3))) continue;
-  const lines = t.split('\n').filter(l => /brucontrol/i.test(l));
+  const lines = t.split('\n').filter(l => /brucontrol/i.test(noHw(l)));
   assert.deepEqual(lines, [], `help/${f} has the word BruControl; it is only used in the Importer (Rule 11.3)`);
 }
 for (const f of fs.readdirSync('help/fr').filter(f => f.endsWith('.md') && !IMPORTER_HELP.has(f.slice(0, -3))))
-  assert.ok(!/brucontrol/i.test(fs.readFileSync(`help/fr/${f}`, 'utf8')), `help/fr/${f} has the word BruControl (Rule 11.3)`);
+  assert.ok(!/brucontrol/i.test(noHw(fs.readFileSync(`help/fr/${f}`, 'utf8'))), `help/fr/${f} has the word BruControl (Rule 11.3)`);
 // the Panel's own page: no BruControl in what it shows (comments left out)
 const shown = fs.readFileSync('public/index.html', 'utf8').split('<!--').map((part, i) => (i ? part.slice(part.indexOf('-->') + 3) : part)).join('');      // each comment cut at its end
 assert.doesNotMatch(shown, /BruControl/i, 'public/index.html shows BruControl (Rule 11.3)');
