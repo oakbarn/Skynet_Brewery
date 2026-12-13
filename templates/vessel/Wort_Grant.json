@@ -1,0 +1,6 @@
+{
+  "tip": "A wort grant: the mash tun drains into it, and the pump draws from it, so the grain bed is never pulled tight.",
+  "vesselType": "grant", "vtype": "Wort Grant", "image": "Images/Skynet/Other_Equipment/Skynet_Wort_Grant.svg",
+  "std": { "type": "TC", "size": 1.5 },
+  "ports": { "inlet": { "installed": true, "position": "Top Left" }, "outlet": { "installed": true, "position": "Right Low" } }
+}

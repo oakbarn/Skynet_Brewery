@@ -1,0 +1,6 @@
+{
+  "tip": "A water filter: brewing water goes in one side of its head, through the cartridge, and out the other side.",
+  "vesselType": "trub", "vtype": "Water filter", "image": "Images/Skynet/Other_Equipment/Skynet_Water_Filter.svg", "size": [100, 170],
+  "std": { "type": "MPT", "size": 0.75 },
+  "ports": { "inlet": { "installed": true, "position": "Top Left" }, "outlet": { "installed": true, "position": "Top Right" } }
+}
