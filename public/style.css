@@ -960,6 +960,10 @@ body.onWorkspace #top .menuCopy { display: none; }
 .xferWrap .xferChip button { border: 0; background: none; padding: 0 4px; cursor: pointer; }
 .xferWrap .xferRate input { width: 90px; }
 @media (max-width: 600px) { .xferWrap .xferGrid { grid-template-columns: 1fr; } .xferWrap .xferChip { white-space: normal; } }
+.xferWrap .maniSteps { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.xferWrap .maniStep { display: grid; grid-template-columns: 52px minmax(0, 1fr) max-content max-content max-content; gap: 8px; align-items: center; }
+.xferWrap .maniNum { width: 52px; }      /* Manifold Sets (Rule 16.17): the order number */
+@media (max-width: 600px) { .xferWrap .maniStep { grid-template-columns: 52px 1fr; } }
 .zoomPick { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 14px; }
 .zoomPick button { min-width: 92px; padding: 10px 12px; font-size: 15px; }
 .zoomPick button.active { outline: 2px solid var(--accent); font-weight: 600; }

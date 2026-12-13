@@ -41,6 +41,7 @@ export const COMMANDS = [
   ['take_reading', 'a gravity read by hand (Refractometer or Glass), waits for it'],
   ['ask_recipe', 'no Recipe loaded: the No Recipe Found pop-up, waits for one'],
   ['pick_recipe', 'the New Brew Day pop-up: keep this Recipe or pick another, then goes on'],
+  ['set_manifold', 'a Manifold Set: set_manifold "HLT to Mash tun" (its valves in order; Manual ones by hand)'],
   ['recipe_steps', 'the Recipe\'s own extra steps: recipe_steps "Boil", "start" (or "end")'],
   // the Transfer Profile (Rule 16.15): a row and the litres
   ['transfer', 'fill or move a volume: transfer "Tap Water to HLT", liters (a Transfer Profile row)'],

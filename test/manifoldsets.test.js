@@ -1,0 +1,86 @@
+// Manifold Sets (OakBarn Brewery, 2026-12-13, Rule 16.17): set_manifold "Name" runs the Set's valves in order; motorized ones by
+// themselves, a Manual one with Wait for Done stops the chain, the other Manual ones go on ONE blue list at the end (every Manual valve
+// listed), none left = no blue list
+import assert from 'node:assert/strict';
+import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
+import { Store } from '../lib/store.js';
+import { Engine } from '../lib/engine.js';
+import { cleanSets, moveStep, findSet, twiceNamed } from '../public/manifoldsets.js';
+
+// the order number works like Layer Order: the row moves, the others close up
+const st = ['a', 'b', 'c', 'd', 'e'];
+assert.deepEqual(moveStep(st, 4, 2), ['a', 'e', 'b', 'c', 'd']);
+assert.deepEqual(moveStep(st, 0, 3), ['b', 'c', 'a', 'd', 'e']);
+assert.deepEqual(moveStep(st, 1, 99), ['a', 'c', 'd', 'e', 'b'], 'past the end: last');
+assert.deepEqual(moveStep(st, 1, 0), ['b', 'a', 'c', 'd', 'e'], '0: first');
+assert.equal(twiceNamed(cleanSets([{ name: 'A b' }, { name: 'a~B' }])), 'a~B');
+assert.equal(findSet(cleanSets([{ name: 'HLT to Mash tun' }]), 'hlt_to_mash~tun').name, 'HLT to Mash tun');
+assert.deepEqual(cleanSets([{ steps: [{ valve: ' V1 ', open: false, wait: 'yes' }] }])[0].steps[0], { valve: 'V1', open: false, wait: false });
+
+const d = fs.mkdtempSync(path.join(os.tmpdir(), 'msets'));
+const cfg = path.join(d, 'c.json');
+fs.writeFileSync(cfg, JSON.stringify({ elements: [
+  { name: 'M1', type: 'digitalOut', subtype: 'valve', label: 'To HLT' },
+  { name: 'M2', type: 'digitalOut', subtype: 'valve', label: 'HLT out' },
+  { name: 'H1', type: 'digitalOut', subtype: 'valve', valveType: 'manual', label: 'Hand 1' },
+  { name: 'H2', type: 'digitalOut', subtype: 'valve', valveType: 'manual', label: 'Hand 2' },
+  { name: 'H3', type: 'digitalOut', subtype: 'valve', valveType: 'manual', label: 'Hand 3' },
+  { name: 'P1', type: 'digitalOut', subtype: 'pump', label: 'Pump' },
+  { name: 'Done', type: 'gGlobal', kind: 'value' },
+], manifoldSets: [
+  { name: 'Mix', steps: [{ valve: 'M2', open: false }, { valve: 'H1', open: true, wait: true }, { valve: 'M1', open: true }, { valve: 'H2', open: true }, { valve: 'H3', open: false, wait: true }] },
+  { name: 'All waited', steps: [{ valve: 'H1', open: false, wait: true }, { valve: 'M1', open: false }] },
+  { name: 'Motor only', steps: [{ valve: 'M1', open: true }, { valve: 'M2', open: true }] },
+  { name: 'Bad', steps: [{ valve: 'P1', open: true }] },
+] }));
+const store = new Store(cfg, path.join(d, 'data')); store.load();
+store.setProp('H3', 'state', true);
+store.setProp('M2', 'state', true);
+const eng = new Engine(store, path.join(d, 'scripts'), { logNow() { } });
+const said = []; eng.print = (p, m) => said.push(m);
+const until = async (f, ms = 4000) => { for (let i = 0; i < ms / 20 && !f(); i++) await new Promise(r => setTimeout(r, 20)); return f(); };
+
+// Mix: M2 closes, H1 waits for its own Done, then M1 opens, H3 waits; H2 goes on the blue list, which lists every Manual valve
+eng.write('mix', 'set_manifold "Mix"\nDone = 1\n');
+eng.start('mix');
+assert.ok(await until(() => eng.valveList().length === 1));
+assert.equal(store.getProp('M2', 'state'), false, '1. motorized closes by itself');
+assert.equal(eng.valveList()[0].name, 'H1', '2. a Manual valve with Wait for Done stops the chain');
+assert.equal(store.getProp('M1', 'state'), false, 'the rest wait');
+eng.pressDone('');
+assert.ok(await until(() => eng.valveList()[0]?.name === 'H3'), '5. the next waited one');
+assert.equal(store.getProp('M1', 'state'), true, '3. motorized after the Done');
+assert.equal(store.getProp('H2', 'state'), false, '4. no own Done: not asked yet');
+eng.pressDone('');
+assert.ok(await until(() => eng.valveList()[0]?.good));
+const blue = eng.valveList()[0];
+assert.equal(eng.valveList().length, 1, 'ONE blue pop-up');
+for (const w of ['1. HLT out: Closed', '2. Hand 1: Open  ✋ by hand', '3. To HLT: Open', '4. Hand 2: Open  ✋ by hand', '5. Hand 3: Closed  ✋ by hand']) assert.ok(blue.label.includes(w), w);
+eng.pressDone('');
+assert.ok(await until(() => store.getProp('Done', 'value') === 1));
+assert.equal(store.getProp('H2', 'state'), true, 'Done sets the listed Manual valve');
+assert.equal(store.getProp('H3', 'state'), false);
+
+// every Manual valve had its own Done: no blue list
+eng.write('aw', 'set_manifold All~waited\nDone = 2\n');
+eng.start('aw');
+assert.ok(await until(() => eng.valveList().length === 1));
+assert.ok(!eng.valveList()[0].good);
+eng.pressDone('');
+assert.ok(await until(() => store.getProp('Done', 'value') === 2), 'no blue list after');
+assert.equal(store.getProp('M1', 'state'), false);
+
+// motorized only: nothing asked
+eng.write('mo', 'set_manifold "Motor only"\nDone = 3\n');
+eng.start('mo');
+assert.ok(await until(() => store.getProp('Done', 'value') === 3));
+assert.equal(store.getProp('M1', 'state') && store.getProp('M2', 'state'), true);
+
+// a pump or an unknown Set: the Process stops with the reason
+eng.write('bad', 'set_manifold "Bad"\n'); eng.start('bad');
+assert.ok(await until(() => said.some(m => /P1 is not a valve/.test(m))), said.join('\n'));
+eng.write('none', 'set_manifold "Nope"\n'); eng.start('none');
+assert.ok(await until(() => said.some(m => /no Manifold Set named "Nope"/.test(m))));
+eng.stopAll?.();
+console.log('manifoldsets ok');
+process.exit(0);
