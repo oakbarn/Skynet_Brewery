@@ -1,0 +1,6 @@
+{
+  "tip": "A Y strainer: a screen in the line that catches hops and grain bits. Unscrew its cap to clean it.",
+  "vesselType": "trub", "vtype": "Y strainer", "image": "Images/Skynet/Other_Equipment/Skynet_TC15_Y_Strainer.svg", "size": [130, 90],
+  "std": { "type": "TC", "size": 1.5 },
+  "ports": { "inlet": { "installed": true, "position": "Left" }, "outlet": { "installed": true, "position": "Right" } }
+}
