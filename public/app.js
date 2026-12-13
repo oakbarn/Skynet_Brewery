@@ -283,7 +283,7 @@ function renderValves(all = []) {
     h('div', { class: 'bar' }, a.tab && a.tab !== curWs()?.name ? h('button', { onclick: () => { d.close(); wsName = a.tab; setView('workspace'); renderTabs(); renderWs(); renderValves(S.valves); } }, `Go to ${a.tab}`) : '',
       h('span', { class: 'spacer' }), can('operator')
       ? h('button', { class: 'primary', onclick: guard(() => api('POST', '/ui/valve/confirm', { name: a.name })) }, '✔ Done: the hose is on')
-      : h('span', { class: 'muted' }, 'An operator or admin must press Done.'))) : a.ask ? h('div', { class: a.good ? 'valveAsk askGood' : 'valveAsk' },
+      : h('span', { class: 'muted' }, 'An operator or admin must press Done.'))) : a.ask ? h('div', { class: a.good ? 'valveAsk askGood' : a.bad ? 'valveAsk askBad' : 'valveAsk' },
     // ask "..." in a Process (the Brew Process): what to do, and Done when it is done; a.good: the blue "SPG is good" pop-up (Rule 16.15)
     (n => (setRich(n, a.label), n))(h('div', { class: 'valveDo', style: 'white-space: pre-line' })),
     // ask "text" Name (Rule 16.5): a box for the answer, filled with what Name holds now; Done puts it in Name

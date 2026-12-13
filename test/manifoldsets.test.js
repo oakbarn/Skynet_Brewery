@@ -32,6 +32,8 @@ fs.writeFileSync(cfg, JSON.stringify({ elements: [
   { name: 'All waited', steps: [{ valve: 'H1', open: false, wait: true }, { valve: 'M1', open: false }] },
   { name: 'Motor only', steps: [{ valve: 'M1', open: true }, { valve: 'M2', open: true }] },
   { name: 'Bad', steps: [{ valve: 'P1', open: true }] },
+  { name: 'Canned', skynet: true, steps: [] },
+  { name: 'Mine empty', steps: [] },
 ] }));
 const store = new Store(cfg, path.join(d, 'data')); store.load();
 store.setProp('H3', 'state', true);
@@ -75,6 +77,18 @@ eng.write('mo', 'set_manifold "Motor only"\nDone = 3\n');
 eng.start('mo');
 assert.ok(await until(() => store.getProp('Done', 'value') === 3));
 assert.equal(store.getProp('M1', 'state') && store.getProp('M2', 'state'), true);
+
+// an empty Skynet Set: red pop-up with Done, then blue with Done; an empty User Set does nothing
+eng.write('can', 'set_manifold "Canned"\nDone = 4\n'); eng.start('can');
+assert.ok(await until(() => eng.valveList()[0]?.bad));
+assert.match(eng.valveList()[0].label, /The manifold needs to be set: "Canned"/);
+eng.pressDone('');
+assert.ok(await until(() => eng.valveList()[0]?.good));
+assert.match(eng.valveList()[0].label, /"Canned" is set/);
+eng.pressDone('');
+assert.ok(await until(() => store.getProp('Done', 'value') === 4));
+eng.write('me', 'set_manifold "Mine empty"\nDone = 5\n'); eng.start('me');
+assert.ok(await until(() => store.getProp('Done', 'value') === 5));
 
 // a pump or an unknown Set: the Process stops with the reason
 eng.write('bad', 'set_manifold "Bad"\n'); eng.start('bad');
