@@ -1,4 +1,5 @@
 {
+ "Follows its Heating Element {0}": "Suit sa résistance {0}",
  "Follows its Gas Valve {0}": "Suit sa vanne de gaz {0}",
  "Only probes, heaters, gas valves and igniters are part of a vessel": "Seuls les sondes, résistances, vannes de gaz et allumeurs font partie d'une cuve",
  "Forget the Importer's file and every pick made from it, to start the import over. Your Interfaces, vessels and saved Devices stay.": "Oublie le fichier de l'Importer et tous les choix faits à partir de lui, pour recommencer l'import. Vos Interfaces, cuves et Devices enregistrés restent.",

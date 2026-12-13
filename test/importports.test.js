@@ -232,3 +232,19 @@ console.log('importports Voice Command clash tests passed');
   assert.deepEqual(rolePicks({ vesselCount: '1' }, list, { items, picks: {}, roles }), { vessel_burner: 'B|24', vessel_igniter: 'B|23', vessel_probe: 'B|55' });
   assert.equal(importPortsClean({ items, roles: { 'B|41': 'bk', 'B|24': 'bk' } }).roles['B|41'], 'none', 'a valve loses a vessel tick'); }
 console.log('importports vessel ticks limited tests passed');
+// A Contactor follows the Heating Element it powers (OakBarn Brewery, 2026-12-12: "What about contactors associated with a Heating Element?")
+{ const { heaterContactors, roleGuesses, rolePicks, onOffItems } = await import('../public/importports.js');
+  const it = (key, type, name, extra = {}) => ({ key, iface: 'B', type, name, ...extra });
+  const items = [it('B|14', 'digitalOut', 'MB_14_do_RIMs_Contactor_Heat', { display: 'RIMs Contactor' }), it('B|9', 'pwmOut', 'MB_09_PWM_RIMs_Heat', { display: 'RIMs PWM' }),
+    it('B|17', 'digitalOut', 'MB_17_do_BigMac2Contactor_Wo1', { display: 'Big Mac Contactor' }), it('B|5', 'digitalOut', 'MB_05_Hys_BigMac_H', { subtype: 'element', method: 'hysteresis', display: 'Big Mac Hystersis' }),
+    it('B|2', 'digitalOut', 'old_MB_02_Duty80_BigMacElement2_Wo1', { subtype: 'element', method: 'dutyCycle', display: 'Old Big Mac Duty Cyle' }), it('B|15', 'digitalOut', 'oldMB_15_do_QuadzillaContactor_Wo1'), it('B|7', 'digitalOut', 'MB_07_PID_Quadzilla_WO1', { subtype: 'element', method: 'pid' }),
+    it('B|30', 'digitalOut', 'Spare_Contactor')];
+  assert.deepEqual(heaterContactors(items), { 'B|14': 'B|9', 'B|17': 'B|5', 'B|15': 'B|7' }, 'each by its name words; no heater found: none');
+  const g = roleGuesses(items, { 'B|5': 'mlt' }); assert.equal(g['B|17'], 'mlt', 'the contactor follows its heater');
+  assert.ok(onOffItems(items, { 'B|17': 'mlt' }).some(x => x.key === 'B|17'), 'still asked what it is on the On / Off pop-up');
+  const list = [{ id: 'v1_element', t: 'v1', k: 'element', kind: 'element' }];
+  assert.deepEqual(rolePicks({ vesselCount: '2', v1Use: 'mlt', v2Use: 'bk' }, list, { items, picks: {}, roles: { 'B|5': 'mlt', 'B|17': 'mlt' } }), { v1_element: 'B|5' }, 'the Heating Element never takes its contactor'); }
+console.log('importports contactor tests passed');
+{ const { heaterContactors } = await import('../public/importports.js');
+  const it = (key, name) => ({ key, iface: 'B', type: 'digitalOut', subtype: 'element', method: 'pid', name });
+  assert.deepEqual(heaterContactors([{ key: 'c', iface: 'B', type: 'digitalOut', name: 'Mac_Contactor' }, it('a', 'Mac_PID'), it('b', 'Mac_Duty')]), {}, 'two heaters fit the same: none, the brewer ticks it'); }
