@@ -172,7 +172,7 @@ These words belong to the Process language, so none of them can be the name of a
 - **Values:** `NULL`, `true`, `false`, `on`, `off`, `now`, `visible`, `hidden`, `countdown`, `countup`, `none`
 - **Joining words:** `and`, `or`, `not`
 - **Kinds of variable:** `value`, `string`, `bool`, `time`, `datetime`
-- **Commands:** `if`, `elseif`, `else`, `endif`, `goto`, `goLine`, `sleep`, `delay`, `wait`, `start`, `stop`, `restart`, `reset`, `print`, `show`, `new`, `declare`, `play`, `step`, `ask`, `ask_Tab`, `send_db`, `DBSend` (after a name: `HLT_PID.setpoint DBSend`), `send_db_group`, `start_db_group`, `stop_db_group`, `lock_equipment`, `unlock_equipment`, `close_all_valves`, `open_all_valves`, `open_valve`, `close_valve`, `all_pumps_off`, `all_heaters_off`, `import_recipe`, `start_hop_alerts`, `stop_hop_alerts`, `hop_alert`, `take_reading`, `ask_recipe`, `pick_recipe`, `recipe_steps`, `wait_boil`, `place_Chiller`, `remove_Chiller`, `show_Override`, `hide_Override`, `transfer`
+- **Commands:** `if`, `elseif`, `else`, `endif`, `goto`, `goLine`, `sleep`, `delay`, `wait`, `start`, `stop`, `restart`, `reset`, `print`, `show`, `new`, `declare`, `play`, `step`, `ask`, `ask_Tab`, `send_db`, `DBSend` (after a name: `HLT_PID.setpoint DBSend`), `send_db_group`, `start_db_group`, `stop_db_group`, `lock_equipment`, `unlock_equipment`, `close_all_valves`, `open_all_valves`, `open_valve`, `close_valve`, `all_pumps_off`, `all_heaters_off`, `import_recipe`, `start_hop_alerts`, `stop_hop_alerts`, `hop_alert`, `take_reading`, `ask_recipe`, `pick_recipe`, `recipe_steps`, `wait_boil`, `place_Chiller`, `remove_Chiller`, `show_Override`, `hide_Override`, `transfer`, `set_manifold`
 - **Places:** `tab`, `workspace`
 - **Skynet Constants:** every name that starts with `skn_const_` (see above)
 
@@ -219,6 +219,16 @@ transfer "HLT to Mash tun", skn_rcp_Strike_Volume
 
 Skynet asks you to confirm the From and To volumes, sets the valves of that row, times the flow (rate x volume), turns it all off, then asks the Measured Volume. The Vessel's
 Current Volume (`HLT_Vessel.volume`, in liters) is set from it, and the rate is kept for the next fill.
+
+## Set the manifold: set_manifold
+
+`set_manifold` sets the valves of a [Manifold Set](255-manifold-sets) (☰ Menu > Default settings), in their order:
+
+```
+set_manifold "HLT to Mash tun"
+```
+
+Motorized valves move by themselves. A Manual valve with Wait for Done waits for its own Done; the other Manual valves are on one blue pop-up at the end, with one Done.
 
 ## Names have no spaces
 

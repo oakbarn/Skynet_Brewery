@@ -6676,6 +6676,7 @@ Alarm comes On with "Answer it in the pop-up." under the words, and the pop-up t
 (tapping the Alarm Off only quiets it, and Done by voice does not answer it). The Transfer Profile's asks (Rule 16.15) have both the
 same way: its volumes, and Save the new rate / Keep the saved rate; its blue "SPG is good" keeps its pop-up too, and tapping the Alarm
 Off is Done for it.
+*One exception* (OakBarn Brewery, 2026-12-13): an empty Skynet Manifold Set shows a red pop-up, then a blue one (Rule 16.17).
 **`ask "text" Name`** (OakBarn Brewery, 2026-11-20, on the Fire Hose Set Time: "a dialog ask for the time a global variable") adds a
 **box for the answer** to the same pop-up, filled with what Name holds now. Name is a gGlobal, a Value Widget, a Time Widget or a DateTime Widget (Time and DateTime added 2026-11-26); ✔ Done puts the answer
 in it (a time as hh:mm:ss, a number, or words, by its kind) and the Process goes on. A blank or wrong answer is not taken: the pop-up
@@ -6858,6 +6859,10 @@ with their SPG Rate (seconds per gallon)").
   down the drain...)"; "Override for manual Pump or manual Tap Water Source. Yes for override"): an Override button set to show while
   water flows (Rule 16.11) also shows while a pump on its Tab is on; pressed when no Process is moving on, it turns off the pumps and
   closes the open Tap Water valves on its Tab.
+- **A row may pick a Manifold Set** (Rule 16.17, OakBarn Brewery, 2026-12-13; recommendation taken: one place for a path's valves): the
+  Set sets the valves (Manual ones on its one blue list), then the row's **Then turn on, in order** list (its pump) goes on and the
+  time starts; Close first is not used. At the end the pump goes off and the motorized valves the Set opened close, as before. The 3
+  Vessel 1 Pump sample and the default Schema: each of the seven rows picks the Skynet Manifold Set of the same name.
 - **Each rate is also a gGlobal** (OakBarn Brewery, 2026-12-04, decision card "Also copy each rate to a gGlobal"; "the name will be
   unique but meaningful. gblV_SPG_FromVessel_to_ToVessel"; "gblV_Mash~Tun_to_Brew~Kettle"): the path's From and To labels, ~ for a
   space, Tap for Tap Water ("gblv_SPG_Tap_Vessel~1", "gblv_SPG_Vessel~1_Vessel~2"), one per path, holding its Regular rate: `gblV_SPG_Mash~tun_Boil~kettle` (a second row with the same From and To adds _2). Value
@@ -6904,6 +6909,38 @@ made from that Schema's own BrewDay_Stop (only its lines that check clean), that
 Widgets cleared (lib/newbrewday.js). The Tab is marked (`newBrewDay`), so a deleted button is not put back. A BrewDay_New the brewer
 wrote is never written over; a Skynet-made one that names what this Schema does not have (Processes are shared) is made again.
 Help 100, 22, 5. **Both programs:** the BruControl Import has no Recipe step and no New Brew Day (only written in Skynet Processes).
+
+16.17 **Manifold Sets: named valve daisy chains, set in order** (OakBarn Brewery, 2026-12-13, typos fixed: "a Backhouse manifold
+process where a user can set the valves in a daisy chain by number of order to open or close with a "name" for the backhouse Process to
+set the manifold. This can also be a manual daisy chain so that the user must set the valves. And a Blue PopUp at the End of a Manual
+daisy chain with all Valves and Positions listed and a single done rather than for each valve"). Back house: the Brain runs it.
+- **Where:** ☰ Menu > Default settings > **Manifold Sets**, under the Transfer Profile, **kept with the open Schema** (each Schema has its
+  own valves). Each Set has a **Name** and its valves in order. Layout (his words: "a sequence of DDLBs that could be populated with a
+  valve with add Valve Button at the Top to add another valve to the chain. And have the order number user accessible (no Focus except
+  when clicked) so it could be changed and act like a layer in that it renumber the order of all other valves"): **➕ Add Valve** at
+  the top; each row is its **number** (no focus until clicked; a new number moves the row there and the others close up, like Layer
+  Order, Rule 1.29), the **valve** dropdown, an **Open / Close** switch and, for a Manual valve only, **Wait for Done**.
+- **`set_manifold "Name"`** in a Process runs the Set in order. **Each valve's own type says who turns it** ("The manual or auto is set
+  by the valve type itself. There could be a manual and auto valve mix"): a motorized valve opens or closes by itself at its turn; a
+  Manual valve with **Wait for Done** stops the chain with its own pop-up until Done ("a Done for each manual valve if it needs an
+  individual Acknowledgement before the rest of the daisy chain valves operate"); every other Manual valve goes on **one blue pop-up at
+  the end** ("If there is no done Acknowledgement, it goes on the big Blue List at the end with the one acknowledgement"), which lists
+  the Set's valves and positions in order, the Manual ones marked by hand, **every Manual valve included**, also those already Done
+  ("if there are 3 manual valves and two of them stop the process before proceeding, all three would show"), with **one Done**; Done
+  shows them set. **No blue pop-up** when every Manual valve already had its own Done ("if all manual valves are already acknowledged no
+  blue pop up at the end"), when the Set has only motorized valves, or when every listed Manual valve is already where the Set wants it.
+- **Two branches** ("One Skynet for it canned processes and a User One where he could create his own and call it from a User Process
+  (or a modified canned one)"): **Skynet Manifold Sets** are canned: a Skynet Process calls one by its name, so its name can't be
+  changed and it has no Delete; the user fills in its valves, or not. **User Manifold Sets** are the user's own; **Copy to a User Set**
+  makes one from any Set.
+- **An empty Skynet Set** ("If none has been created for that sequence, then a Red Pop Up that the Manifold needs to be set an
+  acknowledgement then a Blue PopUp that the Manifold is Set with Acknowledgement"): a **red pop-up** says the manifold needs to be set,
+  with Done, then a **blue pop-up** says it is set, with Done. This red pop-up is **one exception to Rule 16.5** (OakBarn Brewery,
+  2026-12-13, picked "One exception"): every other Process alert stays an Alarm Widget. An empty User Set does nothing (the log says so).
+- **The Transfer Profile uses them** (Rule 16.15): a row may pick a Manifold Set.
+- A Manifold Set can't name a pump (a pump is turned on by a Transfer Profile row, last). A name that is not on the Schema stops the
+  Process with the reason.
+Help 255, 250 and 155. **Both programs:** the BruControl Import has no Manifold Sets (only written in Skynet Processes).
 
 ## 17. Recipes
 
@@ -8729,6 +8766,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-13: Rule 16.17 added (OakBarn Brewery: named "back house" manifold daisy chains): Manifold Sets on Default settings, kept with the Schema; `set_manifold "Name"`; motorized valves by themselves, Manual ones Wait for Done or one blue list at the end with one Done; Skynet (canned) and User Sets; an empty Skynet Set = red pop-up then blue (one exception to Rule 16.5, his pick). Rule 16.15 amended: a Transfer Profile row may pick a Manifold Set (recommendation taken); the sample's seven rows do. Help 255, 250, 155 (and French). Checked against both programs: the BruControl Import has no Manifold Sets.
 - 2026-12-12: Rules 2.79 and 2.81 (OakBarn Brewery, his Vessel # 1 picture, typos fixed: "add 10A to the focus above the Steam Slayer in the initial focus chain"): the vessel box focus order has 10A. Gas after 5A. Tangential Valve and before 11A, 11B and 12A. Steam Slayer IP, on a vessel heated by a Gas Burner. Checked against both programs: Panel only.
 - 2026-12-12: Rule 16.16 extended (OakBarn Brewery: the update did not show New Brew Day on the Three Vessel Brewery he had loaded): a Schema with a Start Brew Day button gets the New Brew Day button and BrewDay_New (from its own BrewDay_Stop) once, when the Brain starts or a Schema or sample loads. Help 100 (and French).
 - 2026-12-12: Rule 2.75 (OakBarn Brewery, his BrewZilla Gen 3 vessel box picture, typos fixed: "BrewZilla has known dimensions, just need size"; "if you choose size it is correct so focus there"; "So focus Graphic, Volume, Next"): an All in One's vessel box focus order is Graphic (🖼 Choose), Volume, Next ▶ (a blank Label still comes first). While the Volume is on (choose) it opens on 🖼 Choose; a Graphic picked opens it on Volume; a size picked fills in its Height and Diameter as before and goes on to Next ▶; a Volume already picked opens on Next ▶. Help 248 (and French). Checked against both programs: Panel only.

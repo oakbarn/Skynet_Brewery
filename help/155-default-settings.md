@@ -259,4 +259,9 @@ The fills and transfers of the open Schema and how fast each one flows, in secon
 each Vessel's **Current Volume** above them. Each Schema keeps its own. A Process moves a volume with `transfer "Name", liters`.
 See [Transfer Profile](250-transfer-profile).
 
+## Manifold Sets
+
+Named valve settings of the open Schema: each Set lists its valves in order, each Open or Close. A Process sets them all with
+`set_manifold "Name"`; motorized valves move by themselves, Manual ones are set by hand. See [Manifold Sets](255-manifold-sets).
+
 The section titles on this tab have a blue back, so each part is easy to find. The title and **Save** stay at the top while the rest scrolls (Skynet Rule 2.51).

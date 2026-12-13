@@ -174,7 +174,7 @@ Ces mots appartiennent au langage des Processes, donc aucun d'eux ne peut être 
 - **Valeurs :** `NULL`, `true`, `false`, `on`, `off`, `now`, `visible`, `hidden`, `countdown`, `countup`, `none`
 - **Mots de liaison :** `and`, `or`, `not`
 - **Types de variable :** `value`, `string`, `bool`, `time`, `datetime`
-- **Commandes :** `if`, `elseif`, `else`, `endif`, `goto`, `goLine`, `sleep`, `delay`, `wait`, `start`, `stop`, `restart`, `reset`, `print`, `show`, `new`, `declare`, `play`, `step`, `ask`, `ask_Tab`, `send_db`, `DBSend` (après un nom : `HLT_PID.setpoint DBSend`), `send_db_group`, `start_db_group`, `stop_db_group`, `lock_equipment`, `unlock_equipment`, `close_all_valves`, `open_all_valves`, `open_valve`, `close_valve`, `all_pumps_off`, `all_heaters_off`, `import_recipe`, `start_hop_alerts`, `stop_hop_alerts`, `hop_alert`, `take_reading`, `ask_recipe`, `pick_recipe`, `recipe_steps`, `wait_boil`, `place_Chiller`, `remove_Chiller`, `show_Override`, `hide_Override`, `transfer`
+- **Commandes :** `if`, `elseif`, `else`, `endif`, `goto`, `goLine`, `sleep`, `delay`, `wait`, `start`, `stop`, `restart`, `reset`, `print`, `show`, `new`, `declare`, `play`, `step`, `ask`, `ask_Tab`, `send_db`, `DBSend` (après un nom : `HLT_PID.setpoint DBSend`), `send_db_group`, `start_db_group`, `stop_db_group`, `lock_equipment`, `unlock_equipment`, `close_all_valves`, `open_all_valves`, `open_valve`, `close_valve`, `all_pumps_off`, `all_heaters_off`, `import_recipe`, `start_hop_alerts`, `stop_hop_alerts`, `hop_alert`, `take_reading`, `ask_recipe`, `pick_recipe`, `recipe_steps`, `wait_boil`, `place_Chiller`, `remove_Chiller`, `show_Override`, `hide_Override`, `transfer`, `set_manifold`
 - **Lieux :** `tab`, `workspace`
 - **Skynet Constants :** chaque nom qui commence par `skn_const_` (voir plus haut)
 
@@ -222,6 +222,16 @@ transfer "HLT to Mash tun", skn_rcp_Strike_Volume
 Skynet vous demande de confirmer les volumes From et To, règle les vannes de cette ligne, minute l'écoulement (débit x volume), coupe tout, puis demande le Measured Volume (volume
 mesuré). Le Current Volume de la cuve (`HLT_Vessel.volume`, en litres) en est réglé, et le débit est gardé pour le prochain
 remplissage.
+
+## Régler le collecteur : set_manifold {#set-the-manifold-set-manifold}
+
+`set_manifold` règle les vannes d'un [Manifold Set](255-manifold-sets) (☰ Menu > Default settings), dans leur ordre :
+
+```
+set_manifold "HLT to Mash tun"
+```
+
+Les vannes motorisées bougent toutes seules. Une vanne manuelle avec Wait for Done attend son propre Done ; les autres vannes manuelles sont sur une seule fenêtre bleue à la fin, avec un seul Done.
 
 ## Les noms n'ont pas d'espaces {#names-have-no-spaces}
 

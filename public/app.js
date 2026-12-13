@@ -23006,6 +23006,7 @@ const XFER_TIPS = {
   first: 'With no rate yet, the first fill runs this many seconds, then asks the Measured Volume and saves the rate.',
   firstSmall: 'The first fill into a vessel of 5 gallons (about 19 liters) or less, so a small vessel is not overfilled.',
   cur: 'What is in this Vessel now. Each fill\'s Measured Volume sets it; a Process reads it as Name.volume (in liters). It starts at 0.',
+  set: 'A Manifold Set sets the valves (Manifold Sets, below). Then Turn on, in order runs: the pump last. Close first is not used. None: the row\'s own lists.',
   fill: 'Adds a row for Tap Water to each Vessel and for each Vessel to each other Vessel. Rows already there are kept. Then pick the valves and pumps of each one.',
 };
 function transferSection(admin) {
@@ -23050,8 +23051,11 @@ function transferSection(admin) {
           h('label', { title: XFER_TIPS.name }, 'Name'), h('input', { value: r.name, title: XFER_TIPS.name, ...(admin ? {} : { disabled: true }), onchange: e => { r.name = e.target.value.trim() || r.name; mark(); } }),
           h('label', { title: XFER_TIPS.from }, 'From'), sel(r, 'from', fromPick),
           h('label', { title: XFER_TIPS.to }, 'To'), sel(r, 'to', toPick.length ? toPick : [[r.to, r.to]]),
-          h('label', { title: XFER_TIPS.open }, 'Turn on, in order'), chain(r, 'open'),
-          h('label', { title: XFER_TIPS.close }, 'Close first'), chain(r, 'close'),
+          // a Manifold Set sets the valves (Rule 16.17, 2026-12-13); then the row's own Turn on list (its pump)
+          h('label', { title: XFER_TIPS.set }, 'Manifold Set'), (x => (x.value = r.set ?? '', x))(h('select', { title: XFER_TIPS.set, ...(admin ? {} : { disabled: true }), onchange: e => { if (e.target.value) r.set = e.target.value; else delete r.set; mark(); draw(); } },
+            h('option', { value: '' }, 'None'), ...[...new Set([...(S.config.manifoldSets ?? []).map(m => m.name), ...(r.set ? [r.set] : [])])].map(n => h('option', { value: n }, n)))),
+          h('label', { title: XFER_TIPS.open }, r.set ? 'Then turn on, in order' : 'Turn on, in order'), chain(r, 'open'),
+          ...(r.set ? [] : [h('label', { title: XFER_TIPS.close }, 'Close first'), chain(r, 'close')]),
           // Low = Regular x the Low factor (OakBarn Brewery, 2026-12-04): shown, not typed
           h('label', { title: XFER_TIPS.low }, `Low (${ru})`), h('span', { class: 'xferRate muted', title: XFER_TIPS.low }, r.regular.rate ? `${xferRateShown(r.regular.rate * lowF, units)} (Regular x ${lowF})` : 'Regular x Low factor', ` · ${r.low.hist.length} measured`),
           h('label', { title: XFER_TIPS.regular }, `Regular (${ru})`), rateBox(r, 'regular')),
