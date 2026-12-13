@@ -1,0 +1,103 @@
+# Manifold Grid
+
+Draw your Manifold the easy way: put **circles** on a grid, each with a code (EV for a Motorized Valve, MV for a Manual Valve ...),
+and draw **lines** between them. **🔨 Build** then lays it out on the 🔨 Build Tab with real pipes, Tees, Elbows, valves and pumps.
+You never draw a Tee or an Elbow: Skynet puts a Tee where three lines meet, an Elbow where a line turns and a Cross where four meet.
+
+## Opening it
+
+- **Edit layout > Add equipment ➕ > ▦ Manifold from a grid (circles and lines) ...**
+- **Setup Interview > Manifold > Pre-Made Manifolds > Draw my Own > ▦ Draw it on the Manifold Grid…** (🔨 Save and Build all builds it)
+
+The grid is kept: it opens again the way you left it, from either place.
+
+## The circles
+
+| Code | What it builds |
+|---|---|
+| **EV** | A Motorized (electronic) Valve: a Skynet Motorized Ball Valve. It needs a Port. |
+| **MV** | A Manual Valve Widget (no Port: you turn it by hand). |
+| **CV** | A Check Valve (liquid goes one way only). Flip it if its arrow points the wrong way. |
+| **P** | A Pump, joined by hoses to the lines on its circle. It needs a Port. |
+| **CH** | A Chiller, joined by hoses. |
+| **RIMS** | A RIMS tube, joined by hoses. |
+| **HB** | A Hose Bib (tap water), one line only. |
+| **HLT**, **MT**, **BK**, **FV** | A vessel: Hot Liquor Tank, Mash Tun, Boil Kettle, Fermentor. The line is joined to that vessel. |
+| **•** Joint | A plain point where lines meet: it becomes a Tee, an Elbow or a Cross. |
+
+## Drawing
+
+1. Click a circle button at the top, then click a point of the grid to put it there. Keep clicking to put more.
+2. Click a circle, then another circle: a line joins them. A line between two circles that are not on one row or column turns once
+   (an Elbow). Esc stops a line.
+3. Click a circle or a line to pick it, then **🗑 Delete** (or the Delete key). A circle's lines go with it.
+4. A valve (EV, MV, CV) picked: **↔ Horizontal** or **↕ Vertical** sets which way it sits (an arrow shows by its circle). Its lines
+   leave it that way: a line that has to turn turns after the valve. Press it again to let its lines decide.
+
+What is still wrong shows under the grid with a ⚠, and **🔨 Build** waits until it is fixed. A valve (EV, MV, CV) must sit on a
+straight line, not on a turn: put a Joint at the turn instead.
+
+## What Build does
+
+- The Manifold goes under the vessels, in the Manifold Area of the 🔨 Build Tab.
+- A vessel circle's line is joined to that vessel's **Outlet**, or its **Return** when the line comes from above (or is its second
+  line). With two vessels of the same kind, the first circle is the vessel on the left. A vessel not on the Build Tab yet leaves the
+  line open (a red end).
+- Then one pop-up, **🔌 Ports for the new Manifold**, lists each Motorized Valve and Pump with an **Interface** and a **Port**
+  dropdown beside it. 💾 Save gives each one its Port and its Suggested Name. Close leaves them with no Port: set it later in its
+  Properties or the Wiring Table.
+- Save layout keeps it, as for anything else on the Build Tab.
+
+## The Manifold Grid file
+
+**💾 Save file** saves the grid as a small text file (Manifold_Grid.json); **📂 Open file…** puts one on the grid. You can write
+one yourself, or have an outside AI write it from a picture of your drawing. It looks like this:
+
+```json
+{ "skynetManifoldGrid": 1,
+  "circles": [
+    { "name": "HLT1", "code": "HLT", "col": 2, "row": 0 },
+    { "name": "EV1",  "code": "EV",  "col": 2, "row": 3, "dir": "V" },
+    { "name": "J1",   "code": "J",   "col": 2, "row": 6 },
+    { "name": "P1",   "code": "P",   "col": 6, "row": 6 }
+  ],
+  "lines": [ ["HLT1", "EV1"], ["EV1", "J1"], ["J1", "P1"] ] }
+```
+
+- **col** is 0 to 15, left to right; **row** is 0 to 9, top to bottom. One circle on a point.
+- Each **name** is used once; each line joins two names.
+- **dir** (a valve only, and only when you want it): **H** for Horizontal, **V** for Vertical.
+
+## Instructions for an outside AI
+
+Draw your Manifold on paper: circles with their codes, joined by lines. Take a picture of it, then give the picture to an AI (ChatGPT,
+Claude, Gemini ...) with the words below. Save its answer as a file ending in .json and open it with **📂 Open file…**. Check the
+grid before you build: an AI can misread a drawing.
+
+```text
+Turn the drawing in the picture into a Skynet Manifold Grid file. Answer with the JSON only, nothing else.
+
+The drawing has circles, each with a code written in it, joined by lines.
+Codes: EV = motorized valve, MV = manual valve, CV = check valve, P = pump, CH = chiller, RIMS = RIMS tube,
+HB = hose bib (tap water), HLT = hot liquor tank, MT = mash tun, BK = boil kettle, FV = fermentor,
+J = a joint (a dot or a place where lines meet or branch, with no code).
+
+Rules:
+1. Put the circles on a grid of 16 columns (col 0 to 15, left to right) and 10 rows (row 0 to 9, top to bottom),
+   keeping their places in the drawing: circles that line up in the drawing share a row or a column.
+2. Only one circle on a grid point.
+3. Where three or four lines meet and there is no circle, add a J circle there.
+4. EV, MV and CV have at most two lines, in a straight line through them; HB has one line; J has two to four.
+5. Give each circle a name used only once: its code and a number (EV1, EV2, J1 ...).
+   For a valve (EV, MV, CV) add "dir": "H" when it sits on a level line, "V" when on an up and down line.
+6. Each line joins two names. A line may bend once with no circle at the bend; where it bends more than once, add a J
+   at each bend after the first. A line that ends on another line gets a J where they meet.
+
+The format:
+{ "skynetManifoldGrid": 1,
+  "circles": [ { "name": "HLT1", "code": "HLT", "col": 2, "row": 0 } ],
+  "lines": [ ["HLT1", "EV1"] ] }
+```
+
+When the file is opened, anything that could not be put on the grid (a name used twice, a code Skynet does not know, a line to a
+circle that is not there) is listed in a message; the rest is on the grid to fix by hand.

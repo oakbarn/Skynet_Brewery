@@ -1,0 +1,105 @@
+# Grille de collecteur {#manifold-grid}
+
+Dessinez votre collecteur (Manifold) simplement : placez des **cercles** sur une grille, chacun avec un code (EV pour une vanne
+motorisée, MV pour une vanne manuelle ...), et tracez des **lignes** entre eux. **🔨 Build** le construit ensuite sur le 🔨 Build Tab
+avec de vrais tuyaux, tés, coudes, vannes et pompes. Vous ne dessinez jamais un té ni un coude : Skynet met un té là où trois lignes se
+rejoignent, un coude là où une ligne tourne et une croix là où quatre se rejoignent.
+
+## L'ouvrir {#opening-it}
+
+- **Edit layout > Add equipment ➕ > ▦ Manifold from a grid (circles and lines) ...**
+- **Setup Interview > Manifold > Pre-Made Manifolds > Draw my Own > ▦ Draw it on the Manifold Grid…** (🔨 Save and Build all le construit)
+
+La grille est gardée : elle se rouvre comme vous l'avez laissée, depuis l'un ou l'autre endroit.
+
+## Les cercles {#the-circles}
+
+| Code | Ce qu'il construit |
+|---|---|
+| **EV** | Une vanne motorisée (électronique) : une Skynet Motorized Ball Valve. Elle a besoin d'un port. |
+| **MV** | Un Manual Valve Widget (pas de port : vous la tournez à la main). |
+| **CV** | Un clapet anti-retour (le liquide ne passe que dans un sens). Retournez-le si sa flèche pointe du mauvais côté. |
+| **P** | Une pompe, reliée par des tuyaux souples aux lignes de son cercle. Elle a besoin d'un port. |
+| **CH** | Un refroidisseur (Chiller), relié par des tuyaux souples. |
+| **RIMS** | Un tube RIMS, relié par des tuyaux souples. |
+| **HB** | Un robinet d'eau (Hose Bib, eau du réseau), une seule ligne. |
+| **HLT**, **MT**, **BK**, **FV** | Une cuve : Hot Liquor Tank, Mash Tun, Boil Kettle, fermenteur. La ligne est reliée à cette cuve. |
+| **•** Joint | Un simple point où des lignes se rejoignent : il devient un té, un coude ou une croix. |
+
+## Dessiner {#drawing}
+
+1. Cliquez un bouton de cercle en haut, puis un point de la grille pour l'y poser. Continuez à cliquer pour en poser d'autres.
+2. Cliquez un cercle, puis un autre cercle : une ligne les relie. Une ligne entre deux cercles qui ne sont ni sur la même rangée ni
+   sur la même colonne tourne une fois (un coude). Échap arrête une ligne.
+3. Cliquez un cercle ou une ligne pour le choisir, puis **🗑 Delete** (ou la touche Suppr). Les lignes d'un cercle partent avec lui.
+4. Une vanne (EV, MV, CV) choisie : **↔ Horizontal** ou **↕ Vertical** règle dans quel sens elle est posée (une flèche s'affiche près
+   de son cercle). Ses lignes partent de ce côté : une ligne qui doit tourner tourne après la vanne. Appuyez encore pour laisser ses
+   lignes décider.
+
+Ce qui ne va pas encore s'affiche sous la grille avec un ⚠, et **🔨 Build** attend que ce soit corrigé. Une vanne (EV, MV, CV) doit
+être sur une ligne droite, pas dans un virage : mettez plutôt un Joint au virage.
+
+## Ce que fait Build {#what-build-does}
+
+- Le collecteur va sous les cuves, dans la Manifold Area du 🔨 Build Tab.
+- La ligne d'un cercle de cuve est reliée à la **sortie** (Outlet) de cette cuve, ou à son **retour** (Return) quand la ligne vient
+  d'en haut (ou que c'est sa deuxième ligne). Avec deux cuves du même genre, le premier cercle est la cuve de gauche. Une cuve qui
+  n'est pas encore sur le Build Tab laisse la ligne ouverte (une extrémité rouge).
+- Puis une seule fenêtre, **🔌 Ports for the new Manifold**, liste chaque vanne motorisée et chaque pompe avec une liste
+  **Interface** et une liste **Port** à côté. 💾 Save donne à chacune son port et son nom suggéré. Close les laisse sans port :
+  réglez-le plus tard dans ses propriétés ou dans le Wiring Table.
+- Save layout le garde, comme tout ce qui est sur le Build Tab.
+
+## Le fichier Manifold Grid {#the-manifold-grid-file}
+
+**💾 Save file** enregistre la grille dans un petit fichier texte (Manifold_Grid.json) ; **📂 Open file…** en pose un sur la grille.
+Vous pouvez l'écrire vous-même, ou le faire écrire par une IA extérieure à partir d'une photo de votre dessin. Il ressemble à ceci :
+
+```json
+{ "skynetManifoldGrid": 1,
+  "circles": [
+    { "name": "HLT1", "code": "HLT", "col": 2, "row": 0 },
+    { "name": "EV1",  "code": "EV",  "col": 2, "row": 3, "dir": "V" },
+    { "name": "J1",   "code": "J",   "col": 2, "row": 6 },
+    { "name": "P1",   "code": "P",   "col": 6, "row": 6 }
+  ],
+  "lines": [ ["HLT1", "EV1"], ["EV1", "J1"], ["J1", "P1"] ] }
+```
+
+- **col** va de 0 à 15, de gauche à droite ; **row** de 0 à 9, de haut en bas. Un seul cercle par point.
+- Chaque **name** n'est utilisé qu'une fois ; chaque ligne relie deux noms.
+- **dir** (une vanne seulement, et seulement si vous le voulez) : **H** pour horizontale, **V** pour verticale.
+
+## Instructions pour une IA extérieure {#instructions-for-an-outside-ai}
+
+Dessinez votre collecteur sur papier : des cercles avec leurs codes, reliés par des lignes. Prenez-le en photo, puis donnez la photo à
+une IA (ChatGPT, Claude, Gemini ...) avec le texte ci-dessous (il reste en anglais, l'IA le comprend). Enregistrez sa réponse dans un
+fichier qui finit par .json et ouvrez-le avec **📂 Open file…**. Vérifiez la grille avant de construire : une IA peut mal lire un dessin.
+
+```text
+Turn the drawing in the picture into a Skynet Manifold Grid file. Answer with the JSON only, nothing else.
+
+The drawing has circles, each with a code written in it, joined by lines.
+Codes: EV = motorized valve, MV = manual valve, CV = check valve, P = pump, CH = chiller, RIMS = RIMS tube,
+HB = hose bib (tap water), HLT = hot liquor tank, MT = mash tun, BK = boil kettle, FV = fermentor,
+J = a joint (a dot or a place where lines meet or branch, with no code).
+
+Rules:
+1. Put the circles on a grid of 16 columns (col 0 to 15, left to right) and 10 rows (row 0 to 9, top to bottom),
+   keeping their places in the drawing: circles that line up in the drawing share a row or a column.
+2. Only one circle on a grid point.
+3. Where three or four lines meet and there is no circle, add a J circle there.
+4. EV, MV and CV have at most two lines, in a straight line through them; HB has one line; J has two to four.
+5. Give each circle a name used only once: its code and a number (EV1, EV2, J1 ...).
+   For a valve (EV, MV, CV) add "dir": "H" when it sits on a level line, "V" when on an up and down line.
+6. Each line joins two names. A line may bend once with no circle at the bend; where it bends more than once, add a J
+   at each bend after the first. A line that ends on another line gets a J where they meet.
+
+The format:
+{ "skynetManifoldGrid": 1,
+  "circles": [ { "name": "HLT1", "code": "HLT", "col": 2, "row": 0 } ],
+  "lines": [ ["HLT1", "EV1"] ] }
+```
+
+Quand le fichier est ouvert, ce qui n'a pas pu être posé sur la grille (un nom utilisé deux fois, un code que Skynet ne connaît pas,
+une ligne vers un cercle absent) est listé dans un message ; le reste est sur la grille, à corriger à la main.

@@ -63,7 +63,7 @@ Device, for example 22, or A5 = 59. Digital Outputs have the most ports, true PW
 [Interface, Tab and Device names](46-interface-tab-device-names)). Once a Port is Confirmed and the Device is saved, it is greyed out
 and no longer changeable there: it is the wiring (Help [Pump Device Properties](115-pump-device-properties)). When the wiring
 really changes, or to make a sample match your brewery, the [Wiring Table](253-wiring-table) sets the Interface and Port of every
-Device in one place.
+Device in one place. A Mega format board on a **BruControl MEGA UniShield** picks it in **Shield** (Help [BruControl MEGA UniShield](255-mega-unishield)).
 
 ## The Trigger Signal
 
