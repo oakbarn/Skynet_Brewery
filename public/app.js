@@ -9840,23 +9840,32 @@ const elSettings = type => (Array.isArray(F[type]) ? F[type] : []).filter(([k]) 
 const intEls = g => ({ heat: draft.elements.find(e => e.integratedIn === g.id && e.integratedAs === 'heat'), temp: draft.elements.find(e => e.integratedIn === g.id && e.integratedAs === 'temp') });
 function rimsWork(g) {
   const { heat, temp } = g ? intEls(g) : {}, devs = S.config.devices || [];
-  return { iface: heat?.device ?? temp?.device ?? (devs.length === 1 ? devs[0].name : ''), heatCtl: (isHeatElem(heat) ? { onoff: 'pid', dutyCycle: 'dutyCycle', hysteresis: 'hysteresis', pid: 'pid', deadband: 'pid' }[startMethod(heat)] : heat?.type) || 'pid', heatPin: heat?.channel ?? '',
+  // its Control: the method its Heating Element starts with (Rule 6.19); its settings are read by that Control's names
+  const ctl = (isHeatElem(heat) ? { onoff: 'pid', dutyCycle: 'dutyCycle', hysteresis: 'hysteresis', pid: 'pid', deadband: 'pid', pwm: 'pwmOut' }[startMethod(heat)] : heat?.type) || 'pid';
+  return { iface: heat?.device ?? temp?.device ?? (devs.length === 1 ? devs[0].name : ''), heatCtl: ctl, heatPin: heat?.channel ?? '',
     tempKind: temp ? tempKey(temp) : tempKinds()[0][0], tempPin: temp?.channel ?? '', tempProbe: temp?.probeIndex ?? '', tempProbeCircuit: temp?.probeIndex ? owCircuitOf(temp) : '',
-    ...Object.fromEntries(elSettings(heat?.type || 'pid').map(([k]) => ['el_' + k, heat?.[k]])) };
+    ...Object.fromEntries(elSettings(ctl).map(([k]) => ['el_' + k, heat?.[k]])) };
 }
 function rimsFields(w, add) {      // add: the Add box, numbered as the Model's (1. Label, Label Visible, 2. Interface; Rule 18.47)
   const ow = isOneWire({ type: 'temperature', ...tempKindOf(w.tempKind) });
-  // the thermowell is part of the heating element (Fritz, 2026-10-26): its probe is the element's Input
-  return [['iface', add ? '2. Interface' : 'Interface', 'dev'],
-    ['_dt', `Device Type: ${intWhat(w)[0]}, a Skynet_Integrated_Device. Its heating element, with its thermowell, is built in.`, 'note'],
-    ['_he', 'Heating element', 'head'],
-    ['heatCtl', 'Control', 'sel', HEAT_CTL, true],
-    ['heatPin', 'Available Ports / Pins: heating element', 'pin', 'rimsHeat'],
-    ...elSettings(w.heatCtl).map(([k, ...r]) => ['el_' + k, ...r]),
-    ['_tw', 'Heating element: its thermowell (the temperature it holds)', 'head'],
-    ['tempKind', 'Temperature probe in the thermowell', 'sel', tempKinds().map(([k, l]) => [k, l]), true],
-    ow ? ['tempProbe', '1-Wire Index: thermowell probe', 'probe'] : ['tempPin', 'Available Ports / Pins: thermowell probe', 'pin', 'rimsTemp']];
+  // OakBarn Brewery's RIMS tube markup (2026-12-13, Rule 2.84): the element's Port beside the Interface; the probe's Port (or its 1-Wire
+  // Index, never both) beside the probe; everything after Control follows the Control picked; short boxes share a line, no scroll bar.
+  // Active Low, Enabled at Start and Reversed (cooling) have little use on a RIMS tube: kept, out of the way in More Settings ⬢.
+  const els = elSettings(w.heatCtl).map(([k, l, ...r]) => RIMS_WORDS[k] ? ['el_' + k, RIMS_WORDS[k][0], ...rimsTip(r, elemTip(k) || RIMS_WORDS[k][1])] : ['el_' + k, l, ...r]), more = els.filter(f => RIMS_MORE.includes(f[0].slice(3)));
+  return [['iface', add ? '2. Interface' : 'Interface', 'dev', null, false, false, { tip: `The board the ${intWhat(w)[0]} is wired to.`,
+    with: ['heatPin', 'Port', 'pin', 'rimsHeat', false, false, { tip: 'The Port its heating element is wired to.' }] }],
+    ['_he', 'Heating Element', 'head'],
+    ['heatCtl', 'Control', 'sel', HEAT_CTL, true, false, { tip: `Device Type: ${intWhat(w)[0]}, a Skynet_Integrated_Device. Its heating element, with its thermowell and probe, is built in. Control is how the heating element is run; the boxes under it follow the Control picked.` }],
+    ['tempKind', 'Temperature Probe', 'sel', tempKinds().map(([k, l]) => [k, l]), true, false, { tip: 'The probe in its thermowell: the temperature it holds.',
+      with: ow ? ['tempProbe', '1-Wire Index', 'probe', null, false, false, { tip: 'The 1-Wire Index of the probe in its thermowell. A 1-Wire probe has no Port of its own.' }]
+        : ['tempPin', 'Port', 'pin', 'rimsTemp', false, false, { tip: 'The Port the probe in its thermowell is wired to.' }] }],
+    ...els.filter(f => !more.includes(f)),
+    ...(more.length ? [['_more', 'More Settings', 'ro', more.map(f => titleCase(f[1])).join(', '), false, false, { tip: 'Settings a RIMS tube rarely needs. Press the ⬢ to see or change them.', attr: { title: 'More Settings', fields: more } }]] : [])];
 }
+const RIMS_MORE = ['activeLow', 'enabled', 'reversed'];
+// shorter names, so each fits beside its box (the rest goes in its Hover Help)
+const RIMS_WORDS = { calcTime: ['Calc Time (s)', 'How often, in seconds, the PID works out a new output %.'], onOffset: ['Offset', ''], onDelay: ['On Delay (s)', ''] };
+const rimsTip = (r, tip) => { const g = [...r]; while (g.length < 4) g.push(g.length === 1 ? null : false); g[4] = { ...(g[4] || {}), tip }; return g; };
 // the Available Ports lists of the two pickers: the free pins on the Interface that fit each Device (best first)
 function rimsPinLists(w, g) {
   const own = g ? Object.values(intEls(g)).filter(Boolean) : [], els = draft.elements.filter(e => !own.includes(e)), tk = tempKindOf(w.tempKind);
@@ -9915,7 +9924,7 @@ async function newIntegratedDevice(tname) {
   const w = { ...rimsWork(null), template: t.name, vesselType: t.vesselType, label: lbl };
   // the Add box in the Model's order (Rule 18.47, "Recheck dialogs" 2026-11-18): 1. Label, Label Visible, 2. Interface, then its parts
   const fields = o => [['label', '1. Label', 'text', null, false, false, { tip: `Shown on the Tab, for example ${lbl}.` }], ['labelVisible', 'Label Visible', 'yn', true],
-    ...rimsFields(o, true).map(f => f[0] === 'iface' ? [...f.slice(0, 3), 'addnew'] : f)];
+    ...rimsFields(o, true).map(f => f[0] === 'iface' ? [...f.slice(0, 3), 'addnew', ...f.slice(4)] : f)];
   const body = $('#dlgBody'), oks = $$('#dlg button[value="ok"]'), refresh = () => { const x = { ...w }; try { readFields(x, body); } catch { } rimsPinLists(x, null); };
   const addIface = ev => { if (ev.target.dataset?.k === 'iface' && ev.target.value === ADD_IFACE) $('#dlg').close('addIface'); };
   for (const b of oks) b.textContent = '➕ Add Device';
@@ -15302,6 +15311,8 @@ const LABEL_TIPS = {
   'Reading Now': 'What the probe reads right now, with its Calibration Offset added.' };
 const labelTipOf = l => typeof l !== 'string' ? '' : LABEL_TIPS[l.replace(/^\d+\.\s*/, '').replace(/\s*\(.*\)$/, '').replace(/\b\w/g, c => c.toUpperCase())] || '';
 const fieldTipOf = k => typeof k !== 'string' ? '' : FIELD_TIPS[k] || (/^vpx_/.test(k) ? FIELD_TIPS[k.replace(/^vpx_[^_]+_/, '')] || '' : '');
+// the number boxes that share one line (Rule 2.84), each list in its order: PID and Precise, Deadband, Hysteresis, Duty Cycle
+const SHORT_LINES = [['kp', 'ki', 'kd'], ['maxOutput', 'maxIntegral'], ['calcTime', 'outTime'], ['onOffset', 'onDelay'], ['dutyCycle', 'interval'], ['initial', 'precision']];
 function cleanFields(list, sink) {
   const fs = list.map(f => {        // a long ( ) explanation after a name becomes its tip
     if (!INPUT_KINDS(f) || typeof f[1] !== 'string' || f[6]?.tip) return f;
@@ -15331,6 +15342,18 @@ function cleanFields(list, sink) {
     if (!m) continue;
     const g = [...f], why = m[2].charAt(0).toUpperCase() + m[2].slice(1) + (/[.!?]$/.test(m[2]) ? '' : '.');
     g[1] = m[1]; g[6] = { ...f[6], tip: why + '\n\n' + f[6].tip }; fs[i] = g;
+  }
+  // Short boxes share a line in every dialog (OakBarn Brewery, 2026-12-13, Rule 2.84: "fields that have a small entry should not take a
+  // whole line, like the Kp, Ki and Kd fields, on any dialog"): number boxes that go together, one after the other, go on one line
+  for (let i = 0; i < fs.length; i++) {
+    const kOf = f => String(f?.[0] ?? '').replace(/^el_/, ''), plain = f => f?.[2] === 'num' && !f[6]?.with && !f[6]?.showIf && !f[6]?.pairCls;
+    const grp = SHORT_LINES.find(g => g[0] === kOf(fs[i]));
+    if (!grp || !plain(fs[i])) continue;
+    let n = 1; while (n < grp.length && plain(fs[i + n]) && kOf(fs[i + n]) === grp[n]) n++;
+    if (n < 2) continue;
+    const first = [...fs[i]]; while (first.length < 6) first.push(first.length === 3 ? null : false);
+    first[6] = { ...(first[6] || {}), pairCls: 'shortLine', with: fs.slice(i + 1, i + n) };
+    fs.splice(i, n, first);
   }
   // X, Y, Width and Height on one line in every dialog, as on the Pump (Rules 18.41, 18.44)
   for (let i = 0; i + 3 < fs.length; i++) {
