@@ -10,7 +10,7 @@ import { elementTopic, graphicTopic, barTopic, menuTopic, viewTopic, TAB_SPOT, H
 import { attachAutofill } from './autofill.js';
 import { WATER_PICKS, waterPick, wantsWater, waterVessels, fillProcName, fillProcText, SPG_CAL, spgCalText, freeProcName, waterPlan } from './watertabs.js';      // the Water Tab and the SPG Tab (Rule 16.15)
 import { TAP as XFER_TAP, cleanTransfers, suggestRows as suggestTransfers, rateShown as xferRateShown, rateStored as xferRateStored, rateUnit as xferRateUnit, volShown as xferVolShown, volStored as xferVolStored, volUnit as xferVolUnit, isTank as isXferTank, cleanFirst as xferFirst, cleanLowFactor as xferLowF } from './transfers.js';      // the Transfer Profile (Rule 16.15)
-import { cleanSets as cleanManiSets, moveStep as moveManiStep } from './manifoldsets.js';      // Manifold Sets (Rule 16.17)
+import { cleanSets as cleanManiSets, moveStep as moveManiStep, copySet as copyManiSet } from './manifoldsets.js';      // Manifold Sets (Rule 16.17)
 import { CATEGORY_LISTS, SKN_NAMES, commandText, commandNote, lineAfter, lineOf } from './procinsert.js';      // Insert Line After and the five command buttons (Panel Update 11)
 import { classify, toHtml, processXml, notepadPlusPlus, LEGEND } from './colorize.js';
 import { SKYNET_CONSTANT_GROUPS, SKYNET_CONSTANTS, SKYNET_FUNCTIONS, showConstant } from './skconst.js';
@@ -23080,6 +23080,10 @@ const MANI_TIPS = {
   num: 'Its place in the chain. Type another number to move it there; the other valves move up or down one.',
   valve: 'The valve. A motorized valve moves by itself; a Manual valve is set by hand.',
   open: 'On = Open, off = Close.',
+  sky: 'Sets a Skynet Process uses. Fill in the valves, or leave one empty and set the manifold by hand when asked.',
+  user: 'Your own Sets, for your own Processes.',
+  skyName: 'A Skynet Process calls it by this name, so it can\'t be changed. Copy it to a User Set to make your own.',
+  copy: 'Make a User Set with the same valves, to change and use in your own Processes.',
   wait: 'Manual valves: on = the chain stops here until Done is pressed for this valve. Off = it is on the one list at the end, with one Done.',
 };
 function manifoldSetSection(admin) {
@@ -23103,14 +23107,20 @@ function manifoldSetSection(admin) {
       isHand(s.valve) ? h('span', { class: 'stateBox' }, sw(s.wait, MANI_TIPS.wait, e => { s.wait = e.target.checked; mark(); }), ' Wait for Done') : h('span'),
       admin ? h('button', { type: 'button', title: 'Take this valve out of the chain', onclick: () => { m.steps.splice(i, 1); mark(); draw(); } }, '✕') : '');
   };
+  const setBox = (m, si) => h('div', { class: 'dlgBox xferRow' }, h('div', { class: 'dlgBoxTitle' }, m.name),
+    h('div', { class: 'xferGrid' }, h('label', { title: MANI_TIPS.name }, 'Name'), m.skynet ? h('span', { title: MANI_TIPS.skyName }, m.name)
+      : h('input', { value: m.name, title: MANI_TIPS.name, ...(admin ? {} : { disabled: true }), onchange: e => { m.name = e.target.value.trim() || m.name; mark(); draw(); } })),
+    admin ? h('div', { class: 'bar' }, h('button', { type: 'button', title: MANI_TIPS.add, onclick: () => { m.steps.push({ valve: '', open: true, wait: false }); mark(); draw(); } }, '➕ Add Valve')) : '',
+    m.skynet && !m.steps.length ? h('div', { class: 'muted' }, 'Empty: the Process asks you to set the manifold by hand.') : '',
+    h('div', { class: 'maniSteps' }, ...m.steps.map((s, i) => stepRow(m, s, i))),
+    admin ? h('div', { class: 'bar' }, h('button', { type: 'button', title: MANI_TIPS.copy, onclick: () => { sets.push(copyManiSet(m, sets)); mark(); draw(); } }, 'Copy to a User Set'), h('span', { class: 'spacer' }),
+      m.skynet ? '' : h('button', { type: 'button', title: 'Take this Manifold Set out', onclick: () => { sets.splice(si, 1); mark(); draw(); } }, 'Delete')) : '');
   const draw = () => {
     wrap.replaceChildren(
       h('p', { class: 'muted' }, 'Named valve settings for this Schema. A Process sets one with set_manifold "Name": the valves in their order. Motorized valves move by themselves; a Manual valve with Wait for Done stops the chain until Done; the other Manual valves are on one blue list at the end with one Done.'),
-      ...sets.map((m, si) => h('div', { class: 'dlgBox xferRow' }, h('div', { class: 'dlgBoxTitle' }, m.name),
-        h('div', { class: 'xferGrid' }, h('label', { title: MANI_TIPS.name }, 'Name'), h('input', { value: m.name, title: MANI_TIPS.name, ...(admin ? {} : { disabled: true }), onchange: e => { m.name = e.target.value.trim() || m.name; mark(); draw(); } })),
-        admin ? h('div', { class: 'bar' }, h('button', { type: 'button', title: MANI_TIPS.add, onclick: () => { m.steps.push({ valve: '', open: true, wait: false }); mark(); draw(); } }, '➕ Add Valve')) : '',
-        h('div', { class: 'maniSteps' }, ...m.steps.map((s, i) => stepRow(m, s, i))),
-        admin ? h('div', { class: 'bar' }, h('span', { class: 'spacer' }), h('button', { type: 'button', title: 'Take this Manifold Set out', onclick: () => { sets.splice(si, 1); mark(); draw(); } }, 'Delete')) : '')),
+      // the two branches (OakBarn Brewery, 2026-12-13): Skynet Sets first (canned: the name is fixed, a Skynet Process calls it), then User Sets
+      ...[[true, 'Skynet Manifold Sets'], [false, 'User Manifold Sets']].flatMap(([sky, title]) => [h('div', { class: 'dlgBoxTitle', title: sky ? MANI_TIPS.sky : MANI_TIPS.user }, title),
+        ...sets.map((m, si) => [m, si]).filter(([m]) => m.skynet === sky).map(([m, si]) => setBox(m, si))]),
       admin ? h('div', { class: 'bar' }, h('button', { type: 'button', title: 'Add a new Manifold Set', onclick: () => { sets.push(cleanManiSets([{ id: 'ms' + Date.now().toString(36), name: `Manifold Set ${sets.length + 1}`, steps: [{ valve: '', open: true }] }])[0]); mark(); draw(); } }, '➕ Add Manifold Set')) : '');
   };
   draw();

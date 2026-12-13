@@ -10,9 +10,19 @@
 const text = v => String(v ?? '').trim();
 // a row as saved: valve, open (true = Open, false = Close), wait (Wait for Done; only used for a Manual valve)
 export const cleanStep = s => ({ ...(s && typeof s === 'object' ? s : {}), valve: text(s?.valve), open: s?.open !== false && s?.open !== 'close', wait: s?.wait === true });
+// Two branches (OakBarn Brewery, 2026-12-13: "One Skynet for it canned processes and a User One where he could create his own and call it
+// from a User Process (or a modified canned one)"): skynet: true = a canned Set a Skynet Process calls by its name (its name is fixed,
+// the user fills in its valves, or not); the others are User Sets.
 export function cleanSet(m, i = 0) {
   const steps = (Array.isArray(m?.steps) ? m.steps : []).map(cleanStep);
-  return { ...m, id: text(m?.id) || `ms${i + 1}`, name: text(m?.name) || `Manifold Set ${i + 1}`, steps };
+  return { ...m, id: text(m?.id) || `ms${i + 1}`, name: text(m?.name) || `Manifold Set ${i + 1}`, skynet: m?.skynet === true, steps };
+}
+// a User copy of a Set (a modified canned one): its own name, never skynet
+export function copySet(m, list) {
+  const base = `${text(m?.name) || 'Manifold Set'} (mine)`, names = new Set((list ?? []).map(x => key(x?.name)));
+  let name = base, n = 2;
+  while (names.has(key(name))) name = `${base} ${n++}`;
+  return cleanSet({ id: 'ms' + Date.now().toString(36), name, steps: structuredClone(m?.steps ?? []) });
 }
 export const cleanSets = list => (Array.isArray(list) ? list.filter(m => m && typeof m === 'object').map(cleanSet) : []);
 // set_manifold "HLT to Mash tun" finds its Set by its name, any capitals and spaces or ~ or _
