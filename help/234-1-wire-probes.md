@@ -18,14 +18,14 @@ A circuit number is never used again after its circuit is deleted. A gap in the 
 
 In the probe's **1-Wire Index** box, pick one:
 
-1. **➕ Create an Index for a new 1-Wire circuit**: a short interview asks for the circuit's **Pin**, what it is **Powered by** and its **Resolution**. The probe gets Index 1 on the new circuit. The first 1-Wire probe on an Interface always starts here.
+1. **➕ Create an Index for a new 1-Wire circuit**: a short interview asks for the circuit's Port (**Available Ports**: D40 first on a Mega, then D41), what it is **Powered by** and its **Resolution**. The probe gets Index 1 on the new circuit. The first 1-Wire probe on an Interface always starts here.
 2. **An existing circuit**: the probe gets the next Index on it. You can pick any free Index on that circuit instead.
 
 When an Interface has one circuit, the next Index on it is already picked.
 
 ## How many probes on a circuit
 
-1-Wire has no fixed limit; long wires, a daisy chain and weak power make readings drop out. Skynet uses a **soft limit**: about **6** probes on a circuit **Powered by Board 5V**, about **12** on an **External supply**. Past it you get one warning, and the probe is still added. Put more probes on a second circuit if readings drop out.
+1-Wire has no fixed limit; long wires, a daisy chain and weak power make readings drop out. Skynet uses a **soft limit** of **10** probes on a circuit, however it is powered. Past it you get one warning, and the probe is still added. Put more probes on a second circuit if readings drop out.
 
 ## Resolution
 

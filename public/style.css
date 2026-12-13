@@ -574,6 +574,9 @@ input::-ms-reveal, input::-ms-clear { display: none; }
 .fldPair.xywh > input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 .fldPair.xywh > input[type=number]::-webkit-inner-spin-button, .fldPair.xywh > input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .fldPair > input.roField:not([type="checkbox"]) { flex: 0 1 8em; min-width: 0; }      /* a greyed box on a line (a Pump's Use) */
+.fldPair.shortLine { align-items: center; }      /* short boxes on one line (Rule 2.84): Kp, Ki, Kd ... */
+.fldPair.shortLine > input:not([type="checkbox"]) { flex: 1 1 4.5em; min-width: 3.5em; }
+.fldPair.shortLine .pairLbl { white-space: nowrap; }
 .pcr-app { z-index: 2000; }
 .coverOff { display: none !important; }      /* the Cover Color field waits until the Cover is Pick Cover Color */      /* the Color Picker is on top of the dialog it was opened from */
 .cpick .hidden { display: none; }
