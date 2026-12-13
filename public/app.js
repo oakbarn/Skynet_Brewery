@@ -3696,8 +3696,9 @@ function fillEl(n, e0) {
   if (e0.cloneMethod) v0 = { ...v0, label: e0.label, state: !!v0.state && heatMethodKey(v0.method) === e0.cloneMethod };      // a Method Clone: ON only in its method
   // In Edit layout the pictures follow the Properties you just saved (Fritz, 2026-11-05: a valve's new Orientation showed only after
   // Save layout): the Brain's .image / .imageOn / .imageOff / .imageOverlay are last Save layout's, so here they are the item's own
-  // (as the Brain makes them, lib/store.js), as shownName does for the Label
-  const v = editing ? { ...v0, image: e0.backpath ?? '', imageon: e0.imageOn ?? '', imageoff: e0.imageOff ?? '', imageoverlay: e0.imageOverlay ?? '', setgraphic: '' } : v0, e = withLook(e0, v);
+  // (as the Brain makes them, lib/store.js), as shownName does for the Label. A pump's Cover too (OakBarn Brewery, 2026-12-13: Cover
+  // No Cover -> Red, Save, and the Build Tab still showed no cover until Save layout): the Brain's .cover / .coverColor are last Save layout's
+  const v = editing ? { ...v0, image: e0.backpath ?? '', imageon: e0.imageOn ?? '', imageoff: e0.imageOff ?? '', imageoverlay: e0.imageOverlay ?? '', setgraphic: '', cover: e0.cover ?? '', covercolor: e0.coverColor ?? '' } : v0, e = withLook(e0, v);
   const nm = n.querySelector('.nm'), vl = n.querySelector('.vl');
   if (e !== e0 || n._looked) {             // re-apply the colors and placement (they may have been changed back)
     n._looked = e !== e0;
