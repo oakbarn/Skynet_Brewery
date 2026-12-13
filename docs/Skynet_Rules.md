@@ -2343,7 +2343,7 @@ should avoid scroll bars when possible, either by expanding the size left right 
 fact, fields that have a small entry should not take a whole line, like the Kp, Ki, and Kd fields, on any dialog"). In **every
 dialog**, number boxes that go together and take only a few characters sit on **one line** (`SHORT_LINES` in public/app.js, applied by
 `cleanFields`): **Kp, Ki, Kd**; **Max Output %, Max Integral %**; **Calc Time, Output Window**; **Offset, On Delay**; **Duty Cycle %,
-Cycle Time**; **Start Value, Decimals** (only when they come one after the other, as X Y Width Height already do, Rule 18.44). Every box
+Cycle Time**; **Start Value, Decimals**; **Calibration Offset, Smoothing %, Setpoint** (only when they come one after the other, as X Y Width Height already do, Rule 18.44). Every box
 keeps its own name, Kp too. A dialog first combines boxes like these, then grows wider, before it gets a scroll bar. A new dialog with
 small boxes adds its group to `SHORT_LINES`.
 - **The RIMS tube** (same markup), New Device box and Properties: the heating element's **Port** sits beside **2. Interface**; the
@@ -2355,6 +2355,10 @@ small boxes adds its group to `SHORT_LINES`.
 - **Its Temperature Probe list** starts on **Choose Probe** (or the Default Temperature Probe once one is set), with the Build Tab
   probe words, and the first pick asks to make it the Default, as every Probe Type list does (OakBarn Brewery, 2026-12-13: "Yes Make
   it the same").
+- **A temperature probe** (OakBarn Brewery, 2026-12-13: "For the one wire probes make this dialog similar to the new RIMs we set
+  earlier today"), Add box and Properties: **2. Interface** with its Port, or for a 1-Wire probe its **1-Wire Index**, on one line; its
+  own settings under a **Temperature Probe** heading, as the RIMS tube's are under Heating Element; **Calibration Offset, Smoothing %,
+  Setpoint** on one line; Two-point Calibration and More Calibrations stay ⬢ lines. Every field is kept.
 
 2.85 **Every Choose Port box is the same** (OakBarn Brewery, 2026-12-13: "And all choose Ports should be the same between Dialogs").
 Wherever a Port is picked for a Device (the Add Device box, a Device's Properties, the RIMS tube and Integrated kettle, a Vessel
@@ -9965,3 +9969,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-13: Rule 6.22 H-bridge note (OakBarn Brewery: "Yes and advice about homemade versus ready made"): a 2-wire reverse polarity valve on a ready-made H-bridge board = Dual Throw (two Ports, Invert on), not yet tested on real hardware; homemade versus ready-made advice in Help 217 and 13 (and French), docs/Device_Wiring_Hardware.md 3.3a and the Shopping List.
 - 2026-12-13: Stepper Ports (OakBarn Brewery: "all choose Ports should be the same between Dialogs"): IN2-IN4, DIR, ENABLE and Home switch are Available Ports dropdowns, like every Port box; a Port picked in another box of the same dialog is not offered.
 - 2026-12-13: Rule 6.37 changed: the 1-Wire Index box lists circuits, picking one gives its next free Index; ➕ New 1-Wire circuit… waits without the Review pop-up or a focus jump; past 10 the one warning suggests a separate circuit; the Instrument Tee Probe Type list starts on Choose Probe. Help 234.
+- 2026-12-13: Rule 2.84: a temperature probe's dialog like the RIMS tube's: Temperature Probe heading; Calibration Offset, Smoothing %, Setpoint on one line. Help 171.
