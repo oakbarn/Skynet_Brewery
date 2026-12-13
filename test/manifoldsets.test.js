@@ -1,11 +1,11 @@
 // Manifold Sets (OakBarn Brewery, 2026-12-13, Rule 16.17): set_manifold "Name" runs the Set's valves in order; motorized ones by
-// themselves, a Manual one with Wait for Done stops the chain, the other Manual ones go on ONE blue list at the end (every Manual valve
-// listed), none left = no blue list
+// themselves, a Manual one with Wait for Done stops the chain; then ALWAYS one blue check (Is the manifold set correctly? Yes / Set it
+// again) that lists every valve; the Isolation Valve is set last, after the check and after the flow starts
 import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import { Store } from '../lib/store.js';
 import { Engine } from '../lib/engine.js';
-import { cleanSets, moveStep, findSet, twiceNamed } from '../public/manifoldsets.js';
+import { cleanSets, moveStep, findSet, twiceNamed, pickIso } from '../public/manifoldsets.js';
 
 // the order number works like Layer Order: the row moves, the others close up
 const st = ['a', 'b', 'c', 'd', 'e'];
@@ -15,7 +15,11 @@ assert.deepEqual(moveStep(st, 1, 99), ['a', 'c', 'd', 'e', 'b'], 'past the end: 
 assert.deepEqual(moveStep(st, 1, 0), ['b', 'a', 'c', 'd', 'e'], '0: first');
 assert.equal(twiceNamed(cleanSets([{ name: 'A b' }, { name: 'a~B' }])), 'a~B');
 assert.equal(findSet(cleanSets([{ name: 'HLT to Mash tun' }]), 'hlt_to_mash~tun').name, 'HLT to Mash tun');
-assert.deepEqual(cleanSets([{ steps: [{ valve: ' V1 ', open: false, wait: 'yes' }] }])[0].steps[0], { valve: 'V1', open: false, wait: false });
+assert.deepEqual(cleanSets([{ steps: [{ valve: ' V1 ', open: false, wait: 'yes' }] }])[0].steps[0], { valve: 'V1', open: false, wait: false, iso: false });
+// one Isolation Valve per Set: the last one ticked
+assert.deepEqual(pickIso([{ iso: true }, {}, {}], 2).map(x => x.iso), [false, false, true]);
+assert.deepEqual(pickIso([{}, { iso: true }], 1).map(x => x.iso), [false, false], 'ticked again: off');
+assert.deepEqual(cleanSets([{ steps: [{ valve: 'A', iso: true }, { valve: 'B', iso: true }] }])[0].steps.map(x => x.iso), [false, true], 'two saved: the last one');
 
 const d = fs.mkdtempSync(path.join(os.tmpdir(), 'msets'));
 const cfg = path.join(d, 'c.json');
@@ -31,6 +35,7 @@ fs.writeFileSync(cfg, JSON.stringify({ elements: [
   { name: 'Mix', steps: [{ valve: 'M2', open: false }, { valve: 'H1', open: true, wait: true }, { valve: 'M1', open: true }, { valve: 'H2', open: true }, { valve: 'H3', open: false, wait: true }] },
   { name: 'All waited', steps: [{ valve: 'H1', open: false, wait: true }, { valve: 'M1', open: false }] },
   { name: 'Motor only', steps: [{ valve: 'M1', open: true }, { valve: 'M2', open: true }] },
+  { name: 'Iso', steps: [{ valve: 'M2', open: true, iso: true }, { valve: 'M1', open: false }] },
   { name: 'Bad', steps: [{ valve: 'P1', open: true }] },
   { name: 'Canned', skynet: true, steps: [] },
   { name: 'Mine empty', steps: [] },
@@ -57,26 +62,49 @@ eng.pressDone('');
 assert.ok(await until(() => eng.valveList()[0]?.good));
 const blue = eng.valveList()[0];
 assert.equal(eng.valveList().length, 1, 'ONE blue pop-up');
+assert.match(blue.label, /Is the manifold "Mix" set correctly\? Set the valves marked by hand first\./);
+assert.deepEqual(blue.choices.map(c => c[1]), ['yes', 'again']);
 for (const w of ['1. HLT out: Closed', '2. Hand 1: Open  ✋ by hand', '3. To HLT: Open', '4. Hand 2: Open  ✋ by hand', '5. Hand 3: Closed  ✋ by hand']) assert.ok(blue.label.includes(w), w);
 eng.pressDone('');
 assert.ok(await until(() => store.getProp('Done', 'value') === 1));
 assert.equal(store.getProp('H2', 'state'), true, 'Done sets the listed Manual valve');
 assert.equal(store.getProp('H3', 'state'), false);
 
-// every Manual valve had its own Done: no blue list
+// every Manual valve had its own Done: the check is still asked (always, before any flow), with no "by hand" line
 eng.write('aw', 'set_manifold All~waited\nDone = 2\n');
 eng.start('aw');
 assert.ok(await until(() => eng.valveList().length === 1));
 assert.ok(!eng.valveList()[0].good);
 eng.pressDone('');
-assert.ok(await until(() => store.getProp('Done', 'value') === 2), 'no blue list after');
+assert.ok(await until(() => eng.valveList()[0]?.good), 'the check');
+assert.doesNotMatch(eng.valveList()[0].label, /marked by hand first/);
+eng.pressDone('');
+assert.ok(await until(() => store.getProp('Done', 'value') === 2));
 assert.equal(store.getProp('M1', 'state'), false);
 
-// motorized only: nothing asked
+// motorized only: set by themselves, then the check; Set it again runs the chain again and asks again
 eng.write('mo', 'set_manifold "Motor only"\nDone = 3\n');
 eng.start('mo');
-assert.ok(await until(() => store.getProp('Done', 'value') === 3));
+assert.ok(await until(() => eng.valveList()[0]?.good));
 assert.equal(store.getProp('M1', 'state') && store.getProp('M2', 'state'), true);
+store.setProp('M2', 'state', false);
+eng.confirmValve(eng.valveList()[0].name, 'again');
+assert.ok(await until(() => said.some(m => /Motor only: set again/.test(m))));
+assert.ok(await until(() => eng.valveList()[0]?.good), 'asked again');
+assert.equal(store.getProp('M2', 'state'), true, 'set again');
+eng.confirmValve(eng.valveList()[0].name, 'yes');
+assert.ok(await until(() => store.getProp('Done', 'value') === 3));
+
+// the Isolation Valve: listed with its tag, set only after the check (step 1 in the list, last in time)
+store.setProp('M2', 'state', false); store.setProp('M1', 'state', true);
+eng.write('iso', 'set_manifold "Iso"\nDone = 6\n'); eng.start('iso');
+assert.ok(await until(() => eng.valveList()[0]?.good));
+assert.match(eng.valveList()[0].label, /1\. HLT out: Open  \(Isolation Valve: after the flow starts\)/);
+assert.equal(store.getProp('M1', 'state'), false, 'the others first');
+assert.equal(store.getProp('M2', 'state'), false, 'the Isolation Valve waits for the check');
+eng.pressDone('');
+assert.ok(await until(() => store.getProp('Done', 'value') === 6));
+assert.equal(store.getProp('M2', 'state'), true, 'then it opens');
 
 // an empty Skynet Set: red pop-up with Done, then blue with Done; an empty User Set does nothing
 eng.write('can', 'set_manifold "Canned"\nDone = 4\n'); eng.start('can');
@@ -115,6 +143,24 @@ eng.stopAll?.();
   assert.equal(s2.config.transfers[1].set, undefined, 'a row with no valves gets none'); assert.equal(s2.config.transfers[2].set, 'X', 'a picked Set is kept');
   assert.ok(s2.config.manifoldSetsMade);
   s2.config.transfers[0].set = ''; assert.deepEqual(addManifoldSets(s2), { sets: [], rows: [] }, 'once: a row set back to None stays');
+}
+// the Isolation Valve catch-up: a Skynet Set a row picks gets its last motorized Open valve ticked, once; a hand valve last: none
+{
+  const { addManifoldIso } = await import('../lib/manifoldcatchup.js');
+  const d3 = fs.mkdtempSync(path.join(os.tmpdir(), 'msiso')), c3 = path.join(d3, 'c.json');
+  fs.writeFileSync(c3, JSON.stringify({ elements: [
+    { name: 'V1', type: 'digitalOut', subtype: 'valve' }, { name: 'V2', type: 'digitalOut', subtype: 'valve' }, { name: 'MV', type: 'digitalOut', subtype: 'valve', valveType: 'manual' }],
+    transfers: [{ name: 'A', set: 'A' }, { name: 'B', set: 'B' }, { name: 'U', set: 'U' }],
+    manifoldSets: [{ name: 'A', skynet: true, steps: [{ valve: 'V1', open: true }, { valve: 'V2', open: false }] },
+      { name: 'B', skynet: true, steps: [{ valve: 'V1', open: true }, { valve: 'MV', open: true }] },
+      { name: 'U', steps: [{ valve: 'V1', open: true }] }, { name: 'Unused', skynet: true, steps: [{ valve: 'V2', open: true }] }] }));
+  const s3 = new Store(c3, path.join(d3, 'data')); s3.load();
+  assert.deepEqual(addManifoldIso(s3), ['A']);
+  assert.equal(s3.config.manifoldSets[0].steps[0].iso, true, 'the last Open one');
+  assert.ok(!s3.config.manifoldSets[1].steps.some(x => x.iso), 'a hand valve last: left for the brewer');
+  assert.ok(!s3.config.manifoldSets[2].steps[0].iso, 'a User Set is never changed');
+  assert.ok(s3.config.manifoldIsoMade);
+  s3.config.manifoldSets[0].steps[0].iso = false; assert.deepEqual(addManifoldIso(s3), [], 'once');
 }
 console.log('manifoldsets ok');
 process.exit(0);

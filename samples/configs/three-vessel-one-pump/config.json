@@ -5316,7 +5316,8 @@
     {
      "valve": "BM_33_DO@Valve_E_Manifold~Valve_WA",
      "open": true,
-     "wait": false
+     "wait": false,
+     "iso": true
     }
    ]
   },
@@ -5368,7 +5369,8 @@
     {
      "valve": "BM_33_DO@Valve_E_Manifold~Valve_WA",
      "open": true,
-     "wait": false
+     "wait": false,
+     "iso": true
     }
    ]
   },
@@ -5425,7 +5427,8 @@
     {
      "valve": "BM_33_DO@Valve_E_Manifold~Valve_WA",
      "open": true,
-     "wait": false
+     "wait": false,
+     "iso": true
     }
    ]
   },
@@ -5482,7 +5485,8 @@
     {
      "valve": "BM_27_DO@Valve_E_To~mash~tun_BH",
      "open": true,
-     "wait": false
+     "wait": false,
+     "iso": true
     }
    ]
   },
@@ -5544,7 +5548,8 @@
     {
      "valve": "BM_28_DO@Valve_E_To~kettle_BH",
      "open": true,
-     "wait": false
+     "wait": false,
+     "iso": true
     }
    ]
   },
@@ -5606,7 +5611,8 @@
     {
      "valve": "BM_28_DO@Valve_E_To~kettle_BH",
      "open": true,
-     "wait": false
+     "wait": false,
+     "iso": true
     }
    ]
   },
@@ -5663,7 +5669,8 @@
     {
      "valve": "BM_29_DO@Valve_E_To~fermenter_BH",
      "open": true,
-     "wait": false
+     "wait": false,
+     "iso": true
     }
    ]
   }

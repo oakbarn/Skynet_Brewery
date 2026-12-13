@@ -10,7 +10,11 @@ export const SMALL_GAL = 5;
 // the vessel's size in gallons (its volume is kept in its own Units, 10 gal when not set)
 export const vesselGal = g => { const v = +(g?.volume ?? g?.maxVolume); if (!(v > 0)) return null; return g.units === 'Metric' ? v / L_PER_GAL : v; };
 // first: the Schema's First fill seconds (Transfer Profile, Rule 16.15) { sec, smallSec }; empty = 60 and 30
-export const cleanFirst = f => { const n = (v, d) => (Number(v) > 0 ? Math.round(Number(v)) : d); return { sec: n(f?.sec, CAL_SEC), smallSec: n(f?.smallSec, CAL_SMALL_SEC) }; };
+// handSec: a Manual valve in the path (tap water or a pump flow) and no Isolation Valve: the seconds the user has to open it by hand before
+// the flow time starts (OakBarn Brewery, 2026-12-13: "Flow started (a fix amount of seconds for the user) unless there is a isolation
+// valve"); 20 s like the Water delay (Rule 16.11), 0 = no wait
+export const HAND_SEC = 20;
+export const cleanFirst = f => { const n = (v, d) => (Number(v) > 0 ? Math.round(Number(v)) : d), h = Number(f?.handSec); return { sec: n(f?.sec, CAL_SEC), smallSec: n(f?.smallSec, CAL_SMALL_SEC), handSec: f?.handSec !== '' && f?.handSec !== null && Number.isFinite(h) && h >= 0 ? Math.round(h) : HAND_SEC }; };
 export const calSec = (g, first) => { const f = cleanFirst(first), gal = vesselGal(g); return gal !== null && gal <= SMALL_GAL ? f.smallSec : f.sec; };
 export const L_PER_GAL = 3.785411784;
 export const HIST_MAX = 20;                 // the newest 20 measured rates are kept per column

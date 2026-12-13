@@ -18,6 +18,8 @@ own valves. Press **Save** at the top when you are done.
   - **The valve**: pick it in the list. Motorized and Manual valves can be mixed in one Set.
   - **Open / Close**: on = Open, off = Close.
   - **Wait for Done** (Manual valves only): on = the chain stops at this valve until you press its Done.
+  - **Isolation Valve**: the valve set last, after the check and after the flow starts (the pump on), so nothing flows back or
+    drains. With tap water, opening it starts the flow. One per Set: ticking another one moves it there.
   - **✕** takes the valve out.
 
 ## In a Process
@@ -28,11 +30,12 @@ The valves are set in their order:
 
 1. A **motorized** valve opens or closes by itself.
 2. A **Manual** valve with **Wait for Done** shows its own pop-up, and the rest of the chain waits until you press Done.
-3. The other **Manual** valves are not asked one at a time. At the end, **one blue pop-up** lists the Set's valves and their
-   positions; the ones you set by hand are marked ✋. Set them, then press the one **Done**. The list shows every Manual valve in the
-   Set, also the ones that already had their own Done.
-
-There is no blue pop-up when every Manual valve already had its own Done, or when the Set has only motorized valves.
+3. The other **Manual** valves are not asked one at a time. They go on the one blue pop-up at the end, marked ✋.
+4. **Every time**, before a pump starts or tap water flows, **one blue pop-up** asks **Is the manifold set correctly?** It lists the
+   Set's valves and their positions in order: the ones you set by hand are marked ✋ (every Manual valve in the Set, also the ones
+   that already had their own Done), and the Isolation Valve is marked. Set the ✋ valves, check the list, then press **✔ Yes, go
+   on**. **↻ Set it again** runs the Set again and asks again. Done by voice or MQTT is Yes.
+5. The **Isolation Valve** is set last, after the check (in a transfer, after the pump starts).
 
 ## Skynet Sets and User Sets
 
@@ -45,6 +48,9 @@ There is no blue pop-up when every Manual valve already had its own Done, or whe
 
 ## With the Transfer Profile
 
-A Transfer Profile row can pick a **Manifold Set**: the Set sets the valves, then the row's pump turns on and the time starts. See
+A Transfer Profile row can pick a **Manifold Set**: the Set sets the valves and asks its check, then the row's pump turns on, then the
+Isolation Valve opens and the time starts. At the end the Isolation Valve closes first, then the pump stops. With no Isolation Valve
+and a Manual valve in the path, the time starts the **Seconds to open a hand valve** later (20 to start; under First fill). See
 [Transfer Profile](250-transfer-profile). The **Three vessels, one pump** sample comes with a Skynet Set for each of its seven rows. A Schema you saved before Manifold Sets
-came gets them once, the first time it loads: each Transfer Profile row with valves gets a Skynet Set of its own name.
+came gets them once, the first time it loads: each Transfer Profile row with valves gets a Skynet Set of its own name. In the same
+way, each Skynet Set that a row picks gets its last motorized Open valve ticked as its Isolation Valve, once.

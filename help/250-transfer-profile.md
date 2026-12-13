@@ -15,8 +15,9 @@ One row for each path:
 - **To**: the Vessel it goes into.
 - **Turn on, in order**: the valves, then the pump last. Use **➕ Add…** to add one, ✕ to take one out.
 - **Close first**: valves that must be closed so the liquid goes only where it should.
-- **Manifold Set**: pick one and the Set sets the valves (see [Manifold Sets](256-manifold-sets)); then **Then turn on, in order**
-  turns on the pump, last. Close first is not used then. **None**: the row's own lists.
+- **Manifold Set**: pick one and the Set sets the valves and asks if the manifold is set correctly (see
+  [Manifold Sets](256-manifold-sets)); then **Then turn on, in order** turns on the pump, then the Set's **Isolation Valve** opens.
+  Close first is not used then. **None**: the row's own lists.
 - **Low**: when less than 12 liters (about 3.2 gallons) is moved, the Regular rate times the **Low factor** (0.85 to start, one for
   the Schema, set with First fill). It is shown, not typed. Each Low fill measured is counted, to test the factor.
 - **Regular**: the rate when 12 liters or more is moved.
@@ -37,13 +38,15 @@ The volume is in **liters** in a Process (a Recipe value already is). Skynet the
 2. Closes the **Close first** valves.
 3. Turns on the **Turn on** list in order. A Manual valve pops up and waits for Done.
 4. **Starts the time** when the last one is on: a motorized valve opens or the pump starts. With a Manual valve last, the time
-   starts when you press its Done.
+   starts when you press its Done. With a Manifold Set: the time starts when its **Isolation Valve** gets its open signal, and stops
+   when it gets its close signal. A Set with **no Isolation Valve** but a **Manual valve** in the path waits the **Seconds to open a
+   hand valve** (20 to start, under First fill; 0 = no wait) after the check and the pump, then the time starts.
 5. Runs for rate x volume. An **Override** stops it early. **Motorized valves take time to move:** while one opens it lets only part
    of the flow through, and after its close signal it keeps passing some until it is fully closed. Its **Flow Time Factor** is how many
    seconds of full flow that travel equals (3 to start; a 6 second valve passes about half). With no pump (Tap Water), the flow lost
    while opening and the flow gained while closing even out. When a pump is on the list, the pump stops the flow first, so the fill
    runs the slowest valve's Flow Time Factor longer, and the rate is learned from the full-flow time.
-6. Turns everything off: the pump first, then the valves.
+6. Turns everything off: the Isolation Valve first, then the pump, then the valves.
 7. Asks the **Measured Volume**. Measure what is in the vessel and type it. It becomes the vessel's **Current Volume**. A vessel it
    came from loses the same amount.
 

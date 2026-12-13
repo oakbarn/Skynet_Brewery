@@ -56,7 +56,8 @@ assert.equal(T.calSec({ volume: 10 }), 60); assert.equal(T.calSec({ volume: 5 })
 assert.equal(T.calSec({ volume: 20, units: 'Metric' }), 60); assert.equal(T.calSec(null), 60);
 // the First fill seconds can be changed on the Transfer Profile
 assert.equal(T.calSec({ volume: 10 }, { sec: 90, smallSec: 20 }), 90); assert.equal(T.calSec({ volume: 4 }, { sec: 90, smallSec: 20 }), 20);
-assert.deepEqual(T.cleanFirst({ sec: 'x', smallSec: -3 }), { sec: 60, smallSec: 30 });
+assert.deepEqual(T.cleanFirst({ sec: 'x', smallSec: -3 }), { sec: 60, smallSec: 30, handSec: 20 });
+assert.equal(T.cleanFirst({ handSec: 0 }).handSec, 0, '0 = no wait'); assert.equal(T.cleanFirst({ handSec: -1 }).handSec, 20);
 
 // ---- the engine on the 3 Vessel sample ----
 const d = fs.mkdtempSync(path.join(os.tmpdir(), 'xfer'));
@@ -73,6 +74,8 @@ const on = n => !!store.getProp(n, 'state');
 const asked = p => eng.valveList().find(a => a.ask && a.process === p);
 // 1. and 2. the From and To volumes are confirmed first (OakBarn Brewery, 2026-12-04); Tap Water is not asked
 const passVols = async (p, words) => { for (const w of words) { const a = await until(() => asked(p)?.label?.includes(`(${w}), then press Done`) && asked(p)); assert.ok(a, `${p}: the ${w} volume is confirmed first`); eng.confirmValve(a.name, a.input.value); await until(() => !asked(p)?.label?.includes(`(${w}), then press Done`)); } };
+// the manifold check (Rule 16.17), asked before every flow: Yes
+const passCheck = async p => { const a = await until(() => asked(p)?.good && /set correctly/.test(asked(p).label) && asked(p)); assert.ok(a, `${p}: the manifold check`); eng.confirmValve(a.name, 'yes'); await until(() => asked(p) !== a); };
 const row = n => store.config.transfers.find(r => r.name === n);
 const vessel = n => store.config.graphics.find(g => g.name === n);
 const HLTOUT = 'BM_24_DO@Valve_E_HLT~out_BH', TOMLT = 'BM_27_DO@Valve_E_To~mash~tun_BH', PUMP = 'BM_22_DO@Pump_Pump_BH', TOHLT = 'BM_34_DO@Valve_E_To~HLT_BH', MAN = 'BM_33_DO@Valve_E_Manifold~Valve_WA';
@@ -85,12 +88,15 @@ store.setProp(TOHLT, 'state', true, 'script');
 const MVHLT = 'wgt_MV_HLT~out_BH';
 eng.start('t_strike', 'user');
 await passVols('t_strike', ['From', 'To']);
-// the Manifold Set (Rule 16.17): the motorized valves move, the Manual outlet valve is on the one blue list at the end
+// the Manifold Set (Rule 16.17): the motorized valves move, then ALWAYS the one blue check (the Manual outlet valve marked by hand);
+// the Isolation Valve (To Mash tun) waits for the check and the pump
 let blue = await until(() => asked('t_strike')?.good && asked('t_strike'));
-assert.ok(blue, 'a Manual valve: on the blue list, the Process waits');
-assert.match(blue.label, /Set the manifold "HLT to Mash tun" by hand/); assert.ok(blue.label.includes('Hot liquor tank') || blue.label.includes('✋ by hand'));
-assert.ok(!on(PUMP), 'no flow yet: the time starts after the Done');
-eng.confirmValve(blue.name);                              // Done pressed once it is open by hand
+assert.ok(blue, 'the check: the Process waits');
+assert.match(blue.label, /Is the manifold "HLT to Mash tun" set correctly\? Set the valves marked by hand first\./); assert.ok(blue.label.includes('✋ by hand'));
+assert.ok(blue.label.includes('(Isolation Valve: after the flow starts)'));
+assert.ok(!on(PUMP), 'no flow yet: the time starts after the check');
+assert.ok(on(HLTOUT) && !on(TOMLT), 'the Isolation Valve is not open yet');
+eng.confirmValve(blue.name, 'yes');                       // Yes once it is open by hand
 assert.ok(await until(() => on(PUMP)), 'the pump starts');
 assert.ok(on(HLTOUT) && on(TOMLT), 'its valves open'); assert.ok(!on(TOHLT), 'a valve not in the path is closed first');
 const t0 = clock.now();
@@ -130,6 +136,7 @@ row('HLT to Mash tun').regular.rate = 0.1; store.setProp(GR, 'value', T.spgOf(0.
 vessel('HLT_Vessel').currentVolume = 40; vessel('MLT_Vessel').currentVolume = 0;
 eng.start('t_strike', 'user');
 await passVols('t_strike', ['From', 'To']);
+await passCheck('t_strike');
 a = await until(() => asked('t_strike')?.label?.includes('the flow ran') && asked('t_strike'));
 eng.confirmValve(a.name, '6');               // 22.7 L in 3 s: about 0.5 s/gal against 0.379
 a = await until(() => asked('t_strike')?.choices && asked('t_strike'));
@@ -141,11 +148,31 @@ assert.equal(row('HLT to Mash tun').regular.rate, 0.1, 'Keep the saved rate');
 // 1b) Stop while it flows: the pump and the motorized valves go off
 eng.start('t_strike', 'user');
 await passVols('t_strike', ['From', 'To']);
+await passCheck('t_strike');
 assert.ok(await until(() => on(PUMP)), 'flowing again');
 eng.stop('t_strike');
 assert.ok(await until(() => !on(PUMP) && !on(HLTOUT) && !on(TOMLT)), 'Stop turns the chain off');
 assert.ok(await until(() => eng.list().find(x => x.name === 't_strike')?.state !== 'running'));
 vessel('HLT_Vessel').currentVolume = 40;
+
+// 1d) a hand valve in the path and no Isolation Valve (OakBarn Brewery, 2026-12-13: "Flow started (a fix amount of seconds for the
+// user) unless there is a isolation valve"; "for pump flows also"): after the check and the pump, the hand valve seconds, then the time
+{
+  const set = store.config.manifoldSets.find(m => m.name === 'HLT to Mash tun'), isoStep = set.steps.find(x => x.iso);
+  isoStep.iso = false; store.config.transferFirst = { ...(store.config.transferFirst ?? {}), handSec: 2 };
+  vessel('HLT_Vessel').currentVolume = 40; vessel('MLT_Vessel').currentVolume = 0;
+  const said = [], print0 = eng.print; eng.print = (pn, m) => { said.push(m); return print0.call(eng, pn, m); };
+  eng.start('t_strike', 'user');
+  await passVols('t_strike', ['From', 'To']);
+  await passCheck('t_strike');
+  const t1 = clock.now();
+  assert.ok(await until(() => said.some(m => /HLT to Mash tun: 2 s to open the hand valve/.test(m))), said.join('\n'));
+  const q = await until(() => asked('t_strike')?.label?.includes('the flow ran') && asked('t_strike'));
+  assert.ok(clock.now() - t1 >= 2000 + 2500, 'the hand valve seconds come before the flow time');
+  assert.match(q.label, /the flow ran 3 s/, 'the wait is not counted as flow');
+  eng.stop('t_strike'); await until(() => eng.list().find(x => x.name === 't_strike')?.state !== 'running');
+  eng.print = print0; isoStep.iso = true; delete store.config.transferFirst.handSec;
+}
 
 // 2) no rate yet: a 1 minute calibration (the HLT is 10 gal) (the clock runs 100 times as fast), then the rest at the rate just learned
 clock.setSpeed(100);
@@ -153,6 +180,10 @@ vessel('HLT_Vessel').currentVolume = 0;
 eng.write('t_fill', '//t\ntransfer "Tap Water to HLT", 50\n');
 eng.start('t_fill', 'user');
 await passVols('t_fill', ['To']);
+a = await until(() => asked('t_fill')?.good && asked('t_fill'));
+assert.match(a.label, /Is the manifold "Tap Water to HLT" set correctly\?/, 'asked before tap water flows, all motorized too');
+assert.ok(on(TOHLT) && !on(MAN), 'the Isolation Valve (the supply) waits for the check');
+assert.equal(eng.pressDone(''), '', 'Done (MQTT or voice) = Yes');
 assert.ok(await until(() => on(MAN) && on(TOHLT)), 'the manifold is set and the supply valve opens');
 a = await until(() => asked('t_fill'));
 assert.match(a.label, /the flow ran (59|6\d) s/, 'a 60 s calibration');
@@ -162,6 +193,8 @@ a = await until(() => asked('t_fill')?.good && asked('t_fill'));
 assert.match(a.label, /this fill ran at 6(\.\d+)? s\/gal\. It is the first one measured, so it is saved as the starting rate\./);
 eng.confirmValve(a.name);
 assert.ok(await until(() => Math.abs(T.rateShown(row('Tap Water to HLT').regular.rate, 'US') - 6) < 0.3), 'the Regular rate is saved');
+a = await until(() => asked('t_fill')?.good && /set correctly/.test(asked('t_fill').label) && asked('t_fill'));
+eng.confirmValve(a.name, 'yes');
 assert.ok(await until(() => on(MAN)), 'the rest (about 3.2 gal) runs at the new rate');
 a = await until(() => asked('t_fill')?.label?.includes('the flow ran') && asked('t_fill'));
 assert.ok(!on(MAN), 'off again');
