@@ -232,3 +232,52 @@ console.log('importports Voice Command clash tests passed');
   assert.deepEqual(rolePicks({ vesselCount: '1' }, list, { items, picks: {}, roles }), { vessel_burner: 'B|24', vessel_igniter: 'B|23', vessel_probe: 'B|55' });
   assert.equal(importPortsClean({ items, roles: { 'B|41': 'bk', 'B|24': 'bk' } }).roles['B|41'], 'none', 'a valve loses a vessel tick'); }
 console.log('importports vessel ticks limited tests passed');
+// A Contactor follows the Heating Element it powers (OakBarn Brewery, 2026-12-12: "What about contactors associated with a Heating Element?")
+{ const { heaterContactors, roleGuesses, rolePicks, onOffItems } = await import('../public/importports.js');
+  const it = (key, type, name, extra = {}) => ({ key, iface: 'B', type, name, ...extra });
+  const items = [it('B|14', 'digitalOut', 'MB_14_do_RIMs_Contactor_Heat', { display: 'RIMs Contactor' }), it('B|9', 'pwmOut', 'MB_09_PWM_RIMs_Heat', { display: 'RIMs PWM' }),
+    it('B|17', 'digitalOut', 'MB_17_do_BigMac2Contactor_Wo1', { display: 'Big Mac Contactor' }), it('B|5', 'digitalOut', 'MB_05_Hys_BigMac_H', { subtype: 'element', method: 'hysteresis', display: 'Big Mac Hystersis' }),
+    it('B|2', 'digitalOut', 'old_MB_02_Duty80_BigMacElement2_Wo1', { subtype: 'element', method: 'dutyCycle', display: 'Old Big Mac Duty Cyle' }), it('B|15', 'digitalOut', 'oldMB_15_do_QuadzillaContactor_Wo1'), it('B|7', 'digitalOut', 'MB_07_PID_Quadzilla_WO1', { subtype: 'element', method: 'pid' }),
+    it('B|30', 'digitalOut', 'Spare_Contactor')];
+  assert.deepEqual(heaterContactors(items), { 'B|14': 'B|9', 'B|17': 'B|5', 'B|15': 'B|7' }, 'each by its name words; no heater found: none');
+  const g = roleGuesses(items, { 'B|5': 'mlt' }); assert.equal(g['B|17'], 'mlt', 'the contactor follows its heater');
+  assert.ok(onOffItems(items, { 'B|17': 'mlt' }).some(x => x.key === 'B|17'), 'still asked what it is on the On / Off pop-up');
+  const list = [{ id: 'v1_element', t: 'v1', k: 'element', kind: 'element' }];
+  assert.deepEqual(rolePicks({ vesselCount: '2', v1Use: 'mlt', v2Use: 'bk' }, list, { items, picks: {}, roles: { 'B|5': 'mlt', 'B|17': 'mlt' } }), { v1_element: 'B|5' }, 'the Heating Element never takes its contactor'); }
+console.log('importports contactor tests passed');
+{ const { heaterContactors } = await import('../public/importports.js');
+  const it = (key, name) => ({ key, iface: 'B', type: 'digitalOut', subtype: 'element', method: 'pid', name });
+  assert.deepEqual(heaterContactors([{ key: 'c', iface: 'B', type: 'digitalOut', name: 'Mac_Contactor' }, it('a', 'Mac_PID'), it('b', 'Mac_Duty')]), {}, 'two heaters fit the same: none, the brewer ticks it'); }
+{ const { matchChoices } = await import('../public/importports.js');
+  const p = (key, name, display, iface = 'B') => ({ key, iface, type: 'temperature', sensor: 'ntc', name, display });
+  const items = [p('B|55', 'MB_55_10K_Brew_Kettle_B1', 'Brew Kettle °F'), p('B|60', 'MB_60_10K_MLT_Out_B1', 'Mash Tun Out °F'), p('B|59', 'MB_59_10K_MashReturn_B1', 'Mash Return °F'),
+    p('V|3', 'X_3_Probe', 'Far', 'V'), { key: 'B|5', iface: 'B', type: 'digitalOut', name: 'Pump' }];
+  const r = matchChoices({ id: 'v2_probe', k: 'probe', kind: 'probe', owner: 'Mash Tun' }, items, new Map([['B|55', 'v1_probe']]), new Set(['B']));
+  assert.deepEqual(r.best.map(i => i.key), ['B|60', 'B|59'], 'free probes, the ones sharing the vessel\'s words first');
+  assert.deepEqual(r.busy.map(i => i.key), ['B|55', 'V|3'], 'taken by another row, or its Interface not used');
+  assert.deepEqual(r.rest, [], 'a probe row offers no item that is not a temperature');
+  const own = matchChoices({ id: 'v1_probe', k: 'probe', kind: 'probe', owner: 'Brew Kettle' }, items, new Map([['B|55', 'v1_probe']]), new Set(['B']));
+  assert.equal(own.best[0].key, 'B|55', 'the row\'s own pick stays available, first');
+  const outs = [{ key: 'B|24', iface: 'B', type: 'digitalOut', name: 'MB_24_do_BrewKettleBurner_B1' }, { key: 'B|23', iface: 'B', type: 'digitalOut', name: 'MB_23_do_BrewKettleIgnitor_Wo1' },
+    { key: 'B|36', iface: 'B', type: 'digitalOut', name: 'MB_36_do_RedPump_B1' }, { key: 'B|5', iface: 'B', type: 'digitalOut', subtype: 'element', method: 'hys', name: 'MB_05_Hys_BigMac_H' }];
+  const g = matchChoices({ id: 'v1_burner', k: 'burner', kind: 'valve', owner: 'Brew Kettle' }, outs, new Map(), new Set(['B']));
+  assert.deepEqual(g.best.map(i => i.key), ['B|24'], 'a gas valve row: the gas valves');
+  assert.deepEqual(matchChoices({ id: 'v1_igniter', k: 'igniter', kind: 'relay', owner: 'Brew Kettle' }, outs, new Map(), new Set(['B'])).best.map(i => i.key), ['B|23'], 'an igniter row: the igniters');
+  assert.deepEqual(matchChoices({ id: 'v3_element', k: 'element', kind: 'element', owner: 'Big Mac' }, outs, new Map(), new Set(['B'])).best.map(i => i.key), ['B|5'], 'a Heating Element row: the heaters');
+  assert.deepEqual(matchChoices({ id: 'p1_pump', k: 'pump', kind: 'pump', owner: 'Pump 1' }, outs, new Map(), new Set(['B']), { 'B|36': 'pump' }).best.map(i => i.key), ['B|36'], 'a pump row: the Ports ticked Pump'); }
+console.log('importports match choices tests passed');
+{ const { namePicks } = await import('../public/importports.js');
+  const p = (key, name, display, iface = 'B') => ({ key, iface, type: 'temperature', sensor: 'ntc', name, display });
+  const d = (key, name, display, extra = {}) => ({ key, iface: 'B', type: 'digitalOut', name, display, ...extra });
+  const items = [p('B|55', 'MB_55_10K_Brew_Kettle_B1', 'Brew Kettle °F'), p('B|60', 'MB_60_10K_MLT_Out_B1', 'Mash Tun Out  °F'), p('B|59', 'MB_59_10K_MashReturn_B1', 'Mash Return °F'),
+    p('B|58', 'MB_58_10KRadiator_B1', 'Radiator °F'), p('I|1w1_1', 'OneW_200_RadiatorBody_B1', 'Radiator Body  °F', 'B'),
+    d('B|32', 'MB_32_do_WhitePump_B1', 'White Pump'), d('B|34', 'MB_34_do_GreenPump_B1', 'Green Pump'), d('V|39', 'VGC_39_Back_Drain_On_B1', '', { iface: 'V' })];
+  const lab = { v2: 'Mash Tun', v5: 'Radiator', v6: 'Brewzilla', p1: 'White Pump', p2: 'Green Pump' };
+  const list = [{ id: 'v2_probe', t: 'v2', k: 'probe', kind: 'probe', words: 'Temperature Probe' }, { id: 'v2_spargeProbe', t: 'v2', k: 'spargeProbe', kind: 'probe', words: 'Sparge Return Temperature Probe' },
+    { id: 'v5_probe', t: 'v5', k: 'probe', kind: 'probe', words: 'Temperature Probe' }, { id: 'v6_probe', t: 'v6', k: 'probe', kind: 'probe', words: 'Temperature Probe' },
+    { id: 'p1_pump', t: 'p1', k: 'pump', kind: 'pump', words: 'Pump' }, { id: 'p2_pump', t: 'p2', k: 'pump', kind: 'pump', words: 'Pump' }];
+  const ip = { items, picks: {}, kinds: { 'B|32': 'pump', 'B|34': 'pump' } };
+  const got = namePicks(list, ip, new Set(['B', 'V']), t => lab[t]);
+  assert.deepEqual(got, { v2_probe: 'B|60', v2_spargeProbe: 'B|59', v5_probe: 'B|58', p1_pump: 'B|32', p2_pump: 'B|34' }, 'each row filled from the names; Brewzilla has no match, never the valve');
+  assert.deepEqual(namePicks(list, { ...ip, none: ['p1_pump'] }, new Set(['B']), t => lab[t]).p1_pump, undefined, 'a row set to none by the brewer stays empty'); }
+console.log('importports name picks tests passed');

@@ -74,6 +74,7 @@ export const FITS = {
 };
 export const itemFits = (kind, it) => (FITS[kind] || ['digitalOut']).includes(it?.type);
 
+
 // The Interfaces of the file on the Interview (OakBarn Brewery, 2026-12-12: "User Choice"): Replace (the ticked ones are the Interview's
 // Interfaces; none typed by hand stay) or Keep mine and add these (one with the same Interface ID, else the same Name, as an Interview
 // Interface updates it; any other goes in the next empty slot, up to max). a: the answers (iface1 ... and interfaceCount), changed in
@@ -115,15 +116,15 @@ export function roleGuesses(items, roles = {}) {
   const word = it => { const t = `${it?.name ?? ''} ${it?.display ?? ''}`.replace(/[_~.-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2');
     const hit = ROLE_WORDS.filter(([, re]) => re.test(t)); return hit.length === 1 ? hit[0][0] : null; };
   // the heater's own name, else the name of the probe it runs on
-  for (const it of parts) { if (has(it.key) || !isHeater(it)) continue; const w = word(it) || (it.probe && roles[it.probe]) || word(parts.find(x => x.key === it.probe)); if (w && w !== 'none') out[it.key] = w; }
+  for (const it of parts) { if (has(it.key) || !isHeater(it) || isContactor(it)) continue; const w = word(it) || (it.probe && roles[it.probe]) || word(parts.find(x => x.key === it.probe)); if (w && w !== 'none') out[it.key] = w; }
   // a heater's saved Target as a weak clue (OakBarn Brewery, 2026-12-12: "Maybe for heaters the target attribute"): only a boil Target (200
   // or more, °F) ticks BK, and only when its name gave nothing; a Target is often whatever the last brew left
-  for (const it of parts) if (!has(it.key) && isHeater(it) && it.target >= 200) out[it.key] = 'bk';
+  for (const it of parts) if (!has(it.key) && isHeater(it) && !isContactor(it) && it.target >= 200) out[it.key] = 'bk';
   // the heater's Input probe follows the heater (a probe the brewer ticked: the heater follows it)
   for (const it of parts) { if (!it.probe) continue; const p = parts.find(x => x.key === it.probe); if (!p) continue;
     if (has(it.key) && !has(p.key)) out[p.key] = has(it.key); else if (has(p.key) && !has(it.key)) out[it.key] = has(p.key); }
   // the Igniter follows its Gas Valve
-  for (const [ig, v] of Object.entries(igniterValves(items))) if (has(v) && !roles[ig]) out[ig] = has(v);
+  for (const [ig, v] of Object.entries(followLeaders(items))) if (has(v) && !roles[ig]) out[ig] = has(v);
   return out;
 }
 // The rows in vessel order (OakBarn Brewery, 2026-12-12: "Go by Order of BK if more than 1", "or Mash Tun or HLT order if more than one"):
@@ -132,7 +133,7 @@ export function roleGuesses(items, roles = {}) {
 export function vesselPartOrder(parts, roles = {}) {
   const rank = it => { const i = VESSEL_ROLES.findIndex(([r]) => r === (roles[it.key] || 'none')); return i < 0 ? VESSEL_ROLES.length : i; };
   const byRank = [...parts].map((it, i) => ({ it, i })).sort((a, b) => rank(a.it) - rank(b.it) || a.i - b.i).map(x => x.it);
-  const out = [], done = new Set(), igv = igniterValves(parts);
+  const out = [], done = new Set(), igv = followLeaders(parts);
   for (const it of byRank) {
     if (igv[it.key] && !done.has(igv[it.key]) && rank(it) < 4) continue;      // comes under its Gas Valve
     if (done.has(it.key)) continue;
@@ -152,7 +153,7 @@ export const isHeater = it => HEAT_LOOPS.includes(it?.type) || it?.subtype === '
 // pump, light, float ...) has its vessel ticks greyed and goes to None, then What each On / Off Port runs
 const words = it => `${it?.name ?? ''} ${it?.display ?? ''}`.replace(/[_~.-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2');
 export const isIgniter = it => ['digitalOut', 'pwmOut'].includes(it?.type) && /ign(i|e)t(o|e)r|\bspark\b/i.test(words(it));
-export const vesselTickable = it => it?.type === 'temperature' || isIgniter(it) || isHeater(it);
+export const vesselTickable = it => it?.type === 'temperature' || isIgniter(it) || isHeater(it) || isContactor(it);
 // each Igniter and the Gas Valve (burner) it lights, by the words left in their names once burner, igniter and the like are dropped
 // (BrewKettleIgnitor and BrewKettleBurner); an Igniter "just follows the valve" (OakBarn Brewery, 2026-12-12). { igniter key: valve key }
 export function igniterValves(items) {
@@ -161,6 +162,29 @@ export function igniterValves(items) {
   for (const ig of (items || []).filter(isIgniter)) { const c = core(ig); if (!c) continue; const hit = valves.filter(v => core(v) === c); if (hit.length === 1) out[ig.key] = hit[0].key; }
   return out;
 }
+// Each Contactor and the Heating Element it powers (OakBarn Brewery, 2026-12-12: "What about contactors associated with a Heating Element?";
+// "Yes" to following the element as an Igniter follows its Gas Valve): its name words (else its Display Name's), with contactor, heat, do, the
+// board and number parts dropped, all found in one heater's; two heaters fit: the one with the fewest other words; still a tie: none.
+// { contactor key: heater key }
+const NOISE = /^(contactor|contactors|heat|heater|heating|element|elements|do|di|ai|mb|vgc|old|hys|hysteresis|hystersis|duty|dutycycle|cycle|pid|pwm|h|on|b|wo|the)$/;
+const tokens = s => s.replace(/[_~.-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().split(/\s+/).map(w => w.replace(/\d+/g, '')).filter(w => w && !NOISE.test(w));
+export const isContactor = it => ['digitalOut', 'pwmOut'].includes(it?.type) && /contactor/i.test(`${it?.name ?? ''} ${it?.display ?? ''}`);
+export function heaterContactors(items) {
+  const heaters = (items || []).filter(it => isHeater(it) && !isContactor(it) && !isIgniter(it)), out = {};
+  for (const c of (items || []).filter(isContactor)) {
+    let best = null, tie = false, extra = Infinity;
+    for (const src of [c.name, c.display]) {
+      const need = [...new Set(tokens(src || ''))]; if (!need.length) continue;
+      for (const h of heaters) { const have = new Set([...tokens(h.name || ''), ...tokens(h.display || '')]); if (!need.every(w => have.has(w))) continue;
+        const x = have.size - need.length; if (x < extra) { best = h.key; extra = x; tie = false; } else if (x === extra && best !== h.key) tie = true; }
+      if (best) break;
+    }
+    if (best && !tie) out[c.key] = best;
+  }
+  return out;
+}
+// the rows whose ticks follow another row: an Igniter its Gas Valve, a Contactor its Heating Element. { key: leader key }
+export const followLeaders = items => ({ ...heaterContactors(items), ...igniterValves(items) });
 // a gas burner by what the Importer says, else by its name
 const isGas = it => !!it?.gas || /\b(gas|burner|propane|lp)\b/i.test(`${it?.name} ${it?.display}`.replace(/[_~.-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2'));
 // Model vessels from the import (OakBarn Brewery, 2026-12-12: "Can we build a model vessels off what we have"; earlier "have Skynet set the
@@ -200,13 +224,13 @@ export function rolePicks(a, list, ip, used = null) {
   // a use two vessels share: only the rows picked for that vessel (no vessel picked: the brewer picks it on the Match page)
   const reps = repeatedUses(a), mineOf = (it, t) => !reps[roles[it.key]] || ip?.vessels?.[it.key] === t;
   for (const x of list || []) {
-    if (picks[x.id] || !/^(vessel|v\d+)$/.test(x.t)) continue;
+    if (picks[x.id] || (ip?.none || []).includes(x.id) || !/^(vessel|v\d+)$/.test(x.t)) continue;
     const u = useOf(a, x.t);
     const fit = (ip?.items || []).filter(it => !taken.has(it.key) && (!used || used.has(it.iface)) && roles[it.key] && !['none', 'other'].includes(roles[it.key])
       && (u === 'one' || roles[it.key] === u) && (u === 'one' || mineOf(it, x.t)) && itemFits(x.kind, it));
     // a Gas Burner Valve takes the gas heater, an Igniter the igniter, a Heating Element a heater (never the igniter)
     const best = x.k === 'igniter' ? fit.filter(isIgniter) : x.k === 'burner' ? fit.filter(it => isHeater(it) && !isIgniter(it))
-      : x.kind === 'element' ? (fit.filter(isHeater).length ? fit.filter(isHeater) : fit.filter(it => it.subtype !== 'valve' && !isIgniter(it))) : fit;
+      : x.kind === 'element' ? ((h => h.length ? h : fit.filter(it => it.subtype !== 'valve' && !isIgniter(it) && !isContactor(it)))(fit.filter(it => isHeater(it) && !isContactor(it)))) : fit;
     if (best.length === 1) { picks[x.id] = best[0].key; taken.add(best[0].key); }
   }
   return picks;
@@ -237,7 +261,9 @@ export function importPortsClean(v) {
   // which vessel of a repeated use a row was picked for: { item key: 'v2' }, only with a vessel tick
   const vessels = {}; for (const [k, t] of Object.entries(v.vessels && typeof v.vessels === 'object' ? v.vessels : {})) if (keys.has(k) && PROPOSAL_ORDER.includes(roles[k]) && /^v\d+$/.test(t)) vessels[k] = t;
   const voices = {}; for (const [k, t] of Object.entries(v.voices && typeof v.voices === 'object' ? v.voices : {})) if (keys.has(k) && typeof t === 'string') voices[k] = cleanApiName(t).slice(0, API_NAME_MAX);
-  return { file: str(v.file), items, picks, roles, kinds, labels, vessels, voices };
+  // the rows the brewer set to no Existing Port (none, or ➕ Add a new ...): never filled again by Skynet
+  const none = [...new Set((Array.isArray(v.none) ? v.none : []).filter(id => typeof id === 'string' && id && !picks[id]))];
+  return { file: str(v.file), items, picks, roles, kinds, labels, vessels, voices, none };
 }
 // the item picked for a Device of the list, or null
 export const pickedItem = (ip, id) => { const k = ip?.picks?.[id]; return k ? ip.items.find(it => it.key === k) ?? null : null; };
@@ -294,7 +320,7 @@ export const ONOFF_KINDS = [['pump', 'Pump'], ['valve', 'Valve'], ['light', 'Lig
 export const KIND_CODES = { pump: 'Pump', valve: 'Valve_E', light: 'Light', siren: 'Siren', horn: 'Horn', motor: 'Motor', fan: 'Fan', solenoid: 'Solenoid' };
 const KIND_WORDS = [['pump', /\bpump\b(?!\s*valve)/i], ['valve', /\b(valve|mbv|isolation|drain|fill|supply|manifold)\b/i], ['light', /\b(light|lamp|led|lite)\b/i], ['siren', /\bsiren\b/i],
   ['horn', /\b(horn|buzzer|beeper)\b/i], ['motor', /\b(motor|mill|stir|stirrer|auger)\b/i], ['fan', /\b(fan|vent|exhaust)\b/i], ['solenoid', /\bsolenoid\b/i]];
-export const onOffItems = (items, roles = {}) => (items || []).filter(it => ['digitalOut', 'pwmOut'].includes(it.type) && !it.method && it.subtype !== 'element' && ['none', 'other', undefined].includes(roles[it.key]));
+export const onOffItems = (items, roles = {}) => (items || []).filter(it => ['digitalOut', 'pwmOut'].includes(it.type) && !it.method && it.subtype !== 'element' && (['none', 'other', undefined].includes(roles[it.key]) || isContactor(it)));      // a Contactor that follows its heater too: it is its own Device
 // Skynet's guesses (shaded): what the Importer already knows (a pump, a valve made from an Open and Close pair), else one word in its name
 export function kindGuesses(items, roles = {}, kinds = {}) {
   const out = {};
@@ -314,4 +340,44 @@ export function importSuggested(it, ifaceId, label, kind) {
   const port = it.probeIndex ? oneWirePort(it.probeIndex, it.owCircuit || 1) : str(it.port);
   const code = it.type === 'temperature' ? (it.sensor === 'ntc' ? '10KNTC' : it.sensor === 'pt1000' ? 'PT1000' : it.sensor === 'pt100' ? 'RTD' : '') : KIND_CODES[kind] || (it.subtype === 'valve' ? 'Valve_E' : it.subtype === 'pump' ? 'Pump' : '');
   return suggestName({ iface: ifaceId, port, code, type: it.type, label: str(label), tab: '' });
+}
+
+// The Existing Port choices of one Device row on Match each Device to a Port (OakBarn Brewery, 2026-12-13: "Need to be able to choose
+// from available Probes, as these were on the previous page, and if not, add Probe option"). x: the row ({ id, k, kind, owner: the
+// vessel's name }); taken: a Map item key -> row id that picked it; here: the Interview's Interface names; kinds: the On / Off tick of each
+// item. Free = fits, not taken by another row, on an Interface in use. Returns { best: the free ones of the row's own sort (every probe for
+// a probe; a heater for a Heating Element; a gas valve, igniter, pump or valve for those), the ones sharing a word with the vessel's name
+// first; free: the other free ones that fit; busy: the taken ones that fit; rest: the items that do not fit }.
+export function matchChoices(x, items, taken = new Map(), here = new Set(), kinds = {}) {
+  // a Temperature Probe only ever reads a temperature item (a probe on an On / Off output can't read anything): no Other items for it
+  const all = items || [], fit = all.filter(it => itemFits(x?.kind, it)), rest = x?.kind === 'probe' ? [] : all.filter(it => !itemFits(x?.kind, it));
+  const isFree = it => here.has(it.iface) && (!taken.has(it.key) || taken.get(it.key) === x?.id);
+  // its On / Off tick, else what the Importer found, else one word of its name (Red Pump; never a Pump Valve)
+  const kd = it => (kinds || {})[it.key] || it.subtype || kindGuesses([it])[it.key];
+  const sort = x?.k === 'igniter' ? isIgniter : x?.k === 'burner' ? (it => isGas(it) && !isIgniter(it))
+    : x?.kind === 'element' ? (it => isHeater(it) && !isContactor(it) && !isIgniter(it) && (!isGas(it) || !!it.method)) : x?.kind === 'pump' ? (it => kd(it) === 'pump')
+    : x?.kind === 'valve' ? (it => kd(it) === 'valve' || it.subtype === 'valve') : () => true;
+  const sc = matchScore(x), ranked = fit.filter(isFree).map((it, i) => ({ it, i, s: sc(it) })).sort((p, q) => q.s[0] - p.s[0] || q.s[1] - p.s[1] || p.i - q.i).map(o => o.it);
+  return { best: ranked.filter(sort), free: ranked.filter(it => !sort(it)), busy: fit.filter(it => !isFree(it)), rest, score: sc };
+}
+// how well an item's words fit a row: [the vessel's (or pump's) Label words and the row's own words (Sparge Return ...) it has, minus the
+// words of its Display Name (else its name) that are in neither]. Brew Kettle °F fits Brew Kettle's probe better than Brew Kettle Out °F
+const MATCH_PLAIN = new Set(['temperature', 'temp', 'probe', 'sensor', '°f', '°c', 'f', 'c', 'k', 'gas', 'burner', 'valve', 'igniter', 'ignitor', 'pump', 'motorized', 'ball', 'additional', 'fermentation', 'chamber', 'cooling']);
+const matchScore = x => { const want = new Set([...tokens(str(x?.owner)), ...tokens(str(x?.words)).filter(w => !MATCH_PLAIN.has(w))]);
+  return it => { const all = new Set([...tokens(str(it.name)), ...tokens(str(it.display))]), shown = tokens(str(it.display) || str(it.name)).filter(w => !MATCH_PLAIN.has(w));
+    return [[...want].filter(w => all.has(w)).length, -shown.filter(w => !want.has(w)).length]; }; };
+// Fill each row still empty from the names (OakBarn Brewery, 2026-12-13: "Fill all as I can't go forward with these things missing"): the
+// free item of the row's own sort whose words fit it best (Mash Tun's probe: Mash Tun Out °F; White Pump: White Pump), only when one fits
+// better than every other; the brewer checks each with ⚙ Set. labelOf(t): the vessel's or pump's Label. Returns the picks with the new ones.
+export function namePicks(list, ip, here, labelOf = () => '') {
+  const picks = { ...(ip?.picks || {}) };
+  for (const x of list || []) {
+    if (picks[x.id] || (ip?.none || []).includes(x.id)) continue;
+    const taken = new Map(Object.entries(picks).map(([id, k]) => [k, id]));
+    const { best, score } = matchChoices({ ...x, owner: labelOf(x.t) || '' }, ip?.items, taken, here, ip?.kinds);
+    if (!best.length) continue;
+    const [p, q] = best.map(score);
+    if (p[0] > 0 && (!q || p[0] > q[0] || (p[0] === q[0] && p[1] > q[1]))) picks[x.id] = best[0].key;
+  }
+  return picks;
 }

@@ -666,7 +666,9 @@ export const PELTIER_SKYNET_START = false;
 // one for Manual Control. All get the Blue Pop-up with Acknowledgement for Skynet or Manual"). One tick per vessel (v<n>Skynet) or fermentor
 // (f<n>Skynet), shown under the one ticked; changing the heat or cooling puts it back to that one's start.
 // ticked: Skynet runs it from a Port (a heater on a relay or SSR, a gas valve and igniter ...); unticked: a Manual Widget with a confirmation.
-export const HEAT_SKY_START = { element: true, gasburner: true, electricstove: false, gasstove: false, hotplate: false, turkeyfryer: false, bottom: true };
+// an All in One (BrewZilla ...) starts Manual (OakBarn Brewery, 2026-12-13: "All in One Brewzilla are all manual items so do not need to be here"); tick
+// Skynet Control? only when its heater and probe are on Interface Ports
+export const HEAT_SKY_START = { element: true, gasburner: true, electricstove: false, gasstove: false, hotplate: false, turkeyfryer: false, bottom: true, aio: false };
 export const COOL_SKY_START = { chamber: true, glycolcoil: true, glycoljacket: true };
 // Skynet Control Defaults (OakBarn Brewery, 2026-12-05: "A New Default section dealing with Skynet Control. In that section: 1. Heating
 // Elements, 2. Peltier Control (and all other Fermentation Cooling Type Controls)"): what a Skynet Control? tick starts as, set on Default
