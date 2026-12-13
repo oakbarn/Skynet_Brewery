@@ -144,7 +144,8 @@ export const isOneWirePort = p => /^1w\d+_\d+$/.test(String(p ?? ''));
 export const owCircuitOf = el => Math.max(1, Math.trunc(+(el?.owCircuit ?? el?.circuit)) || 1);      // a Device's owCircuit, or a 1-Wire Index slot's circuit
 // an Interface's 1-Wire circuits: [{ n, pin, power: 'board' | 'ext', bits: 9-12 }]
 export const OW_POWER = [['board', 'Board 5V'], ['ext', 'External supply']];
-export const OW_LIMIT = { board: 6, ext: 12 };      // a soft limit: past it, one warning, never a block (OakBarn Brewery, 2026-11-19: "We do not restrict the excess, but give a warning once exceeded")
+export const OW_LIMIT = { board: 10, ext: 10 };      // 10 on any circuit, whatever the specs say (OakBarn Brewery, 2026-12-13: "The general thought is 10 max regardless of what the specs say")
+//      // a soft limit: past it, one warning, never a block (OakBarn Brewery, 2026-11-19: "We do not restrict the excess, but give a warning once exceeded")
 export const OW_BITS = [12, 11, 10];
 export const oneWireCircuits = d => (Array.isArray(d?.oneWire) ? d.oneWire : []).filter(c => c && !c.gone && +c.n >= 1);
 // the next circuit number on an Interface: never one used before, even if that circuit was removed (Rule 3.2)

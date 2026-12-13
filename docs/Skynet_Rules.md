@@ -2338,6 +2338,32 @@ Copy the Processes?) opens with the focus on **Yes**, not on the ☰ in its corn
 Start / Stop confirmation keep no starting button, so a stray Enter turns nothing on; a big delete or change keeps the focus on
 Close (Rule 2.64).
 
+2.84 **Short boxes share a line; no scroll bar** (OakBarn Brewery, 2026-12-13, his New Device: RIMS tube markup, typos fixed: "Dialogs
+should avoid scroll bars when possible, either by expanding the size left right or combining fields like the Kp, Ki, and Kd fields. In
+fact, fields that have a small entry should not take a whole line, like the Kp, Ki, and Kd fields, on any dialog"). In **every
+dialog**, number boxes that go together and take only a few characters sit on **one line** (`SHORT_LINES` in public/app.js, applied by
+`cleanFields`): **Kp, Ki, Kd**; **Max Output %, Max Integral %**; **Calc Time, Output Window**; **Offset, On Delay**; **Duty Cycle %,
+Cycle Time**; **Start Value, Decimals** (only when they come one after the other, as X Y Width Height already do, Rule 18.44). Every box
+keeps its own name, Kp too. A dialog first combines boxes like these, then grows wider, before it gets a scroll bar. A new dialog with
+small boxes adds its group to `SHORT_LINES`.
+- **The RIMS tube** (same markup), New Device box and Properties: the heating element's **Port** sits beside **2. Interface**; the
+  **Temperature Probe** has its **Port** beside it, or, for a 1-Wire probe (DS18B20), its **1-Wire Index** in that place and no Port;
+  everything under **Control** follows the Control picked (PID, Hysteresis, Duty Cycle, PWM). **Active Low**, **Enabled at Start**
+  and **Reversed (cooling)** have little use on a RIMS tube ("I am not sure that Active Low, Reversed, Enabled on Start have any place
+  on a RIMs tube"): they are kept, not taken away (never drop fields), on one **More Settings ⬢** line, as More calibrations is on a
+  probe. Help 64.
+- **Its Temperature Probe list** starts on **Choose Probe** (or the Default Temperature Probe once one is set), with the Build Tab
+  probe words, and the first pick asks to make it the Default, as every Probe Type list does (OakBarn Brewery, 2026-12-13: "Yes Make
+  it the same").
+
+2.85 **Every Choose Port box is the same** (OakBarn Brewery, 2026-12-13: "And all choose Ports should be the same between Dialogs").
+Wherever a Port is picked for a Device (the Add Device box, a Device's Properties, the RIMS tube and Integrated kettle, a Vessel
+Device's parts, the 🔌 Interface, Ports and Names pop-up), it is one **dropdown** named **Available Ports**, beside its Interface or its
+probe: the free Ports on that Interface that fit the Device, best first, in the same words (`pinOption`), starting on **(pick)**
+(**(Interface first)** with no Interface, **(no free Port)** when none is left), and a Port already set stays in it. A 1-Wire probe
+has its **1-Wire Index** in that place instead. No typed Port box with a list under it. In code: `pinsel` (one Device) and `pinlist`
+(Ports worked out by the dialog, `setPinList`, when two parts can't share a Port). Help 46, 64, 65.
+
 ## 3. Names and file names
 
 3.1 **Device names** follow `InterfaceID_Port_GeneralType@DeviceTypeID_Label_TabID`, **one underscore between the parts** (Fritz, 2026-11-05:
@@ -4860,8 +4886,12 @@ Related. You could have two different One Wire circuits on the same Board").
   the probe gets Index 1) and every circuit the Interface has, with its next Index (any free Index can be picked). The first 1-Wire probe
   on an Interface starts with the interview ("the First 1 Wire to a Board sets the first index"). With one circuit, its next Index is
   already picked. **➕ Add 1-Wire circuit** on the Devices page runs the same interview.
-- **Soft limit, one warning** ("We do not restrict the excess, but give a warning once exceeded"; Rule 6.20 one warning): about 6 probes
-  on Board 5V, about 12 on an External supply. Past it, one warning; the probe is still added.
+- **Soft limit, one warning** ("We do not restrict the excess, but give a warning once exceeded"; Rule 6.20 one warning): **10 probes**
+  on a circuit, Board 5V or External supply (*changed* OakBarn Brewery, 2026-12-13: "The general thought is 10 max regardless of what the
+  specs say"; it was about 6 on Board 5V, 12 on External). Past it, one warning; the probe is still added.
+- **Its pin** (OakBarn Brewery, 2026-12-13: "D40 and a second choice for another 1-Wire circuit if needed"): a new circuit's Pin list
+  starts on the board's usual 1-Wire pin (a Mega: **D40**), then its second (a Mega: **D41**, beside D40 on the same header), then the
+  other free pins; a Port already used, or picked in the dialog still open, is never offered (Rule 2.85).
 - **The boards:** the Mega sketch lists its 1-Wire pins in `ONEWIRE_PINS` (D40 to start) and reads every circuit without waiting; the
   panel sends `CFG OW <pin> <bits>` for each circuit when the board connects, and the board reports `T <ROM id> <°F> <pin>`
   (docs/DEVICE_PROTOCOL.md). A Raspberry Pi has one circuit (GPIO 4).
@@ -9903,3 +9933,6 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-04: Igniter and Gas Burner (OakBarn Brewery, Igniter Device markup: "Need Igniter group that only shows appropriate for Igniters and there was a previous question as to type of igniter. It is not on the Digital Output Device property sheet but should be"; "LEDs are Fine but Graphic of Flat Plate and Pilot if that was chosen"; "Once Igniter group set, put it in the Group selector slot. When changing from Igniter warning with back and change groups. Generally a bad idea to have other pix than igniters"; "where is gas burner image?"; "Get all this done"). An Igniter Device keeps its Igniter Type (Flat Plate (no Safety), Pilot with Valve Control, Pilot (no Safety), the vessel's 10B. Igniter words) on its Add box and its Properties, and starts on that type's new Skynet drawing (Igniter_Flat_Plate_Off/On, Igniter_Pilot_Off/On, pictures 284 to 287, Other_Equipment, added to the Image Library with his OK). Its picture lists show the Igniter group first and picked (the LEDs and the igniter drawings; not a folder); leaving it gives one warning, Back or Change groups. A gas heated vessel gets the Gas Burner Picture Widget under it when the brewery is built (Burner No Flame, Burner_Jet_Flame while its Gas Burner Valve is open), with the valve and igniter under it; the Vessel Builder no longer says the Gas Burner and Igniter come in the next update. Help 248 (and French). Checked against both programs: the BruControl Import has no igniters; its picture lists are unchanged.
 - 2026-12-11: All in One Skynet Control (OakBarn Brewery: "There is very little that a RAPT can do so the Gen3 and G4 basically the same as you might be able to read temps but that's about it"): a BrewZilla Gen 4.1 is set by hand like a Gen 3; the RAPT App link is no longer a way for Skynet to run an All in One (at most a read-only temperature later, once it can be tested with a RAPT login). Replaced: "BrewZilla Gen 4.1 Skynet Control will only be through the RAPT App" (2026-12-03). All in One (Controllable) and an All in One's Skynet Control? tick now mean the same thing on one vessel or several: Skynet runs its heater and reads its probe from Ports on the Interface, so a ticked All in One among several vessels now gets its Heating Element and Temperature Probe on the Interface step's list (it had no Port). Help 248 (and French). Checked against both programs: the BruControl Import has no All in One Skynet Control.
 - 2026-12-03: Added Rule 17.25 Maximum Brew Length (OakBarn Brewery, thread "Check all grain brew day on 3 Vessel": "Add a field in the Equipment Profile for the Maximum Beer Length and give the warnings based on that"; "autoset of the Equipment Profile based on the brew length"): a field on every Equipment Profile and Tab, one Done warning when the Brew Day starts, and Brew on set to the smallest Tab it fits. Rule 17.13 Brew on start changed to match.
+- 2026-12-13: Added Rule 2.84 Short boxes share a line; no scroll bar (OakBarn Brewery, New Device: RIMS tube markup): Kp Ki Kd and the other short number groups on one line in every dialog; RIMS tube Port beside Interface, 1-Wire Index in place of the probe's Port, Active Low / Enabled at Start / Reversed in More Settings ⬢ (kept). Help 64.
+- 2026-12-13: Rule 2.84: the RIMS tube's Temperature Probe list starts on Choose Probe (Probe Type standard). Added Rule 2.85 Every Choose Port box is the same (Available Ports dropdown everywhere; RIMS tube, Integrated kettle and Vessel Device parts no longer a typed box). Help 46, 64, 65.
+- 2026-12-13: Rule 6.37 changed: 1-Wire soft limit 10 probes on any circuit (was 6 Board 5V / 12 External); Mega 1-Wire pins D40 then D41; a Port picked in the open dialog is never offered. Help 234.
