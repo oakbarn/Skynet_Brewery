@@ -225,7 +225,7 @@ console.log('templates ok');
     const m = ds.find(x => x.name === t.master);
     assert.equal(t.title.split(':')[0], m.title.split(':')[0], t.name + ': same valve as its main Template');
   }
-  assert.deepEqual(ds.filter(t => !t.master).map(t => t.title).sort(), ['Skynet KLD20T Proportional Valve: Horizontal', 'Skynet Motorized Ball Valve: Horizontal', 'Skynet Motorized Butterfly Valve: Horizontal']);
+  assert.deepEqual(ds.filter(t => !t.master).map(t => t.title).sort(), ['Skynet KLD20T Proportional Valve: Horizontal', 'Skynet Motorized 3-Way L-Port Ball Valve: Horizontal', 'Skynet Motorized Ball Valve: Horizontal', 'Skynet Motorized Butterfly Valve: Horizontal']);
   const app = fs.readFileSync(path.join(ROOT, 'public', 'app.js'), 'utf8');
   assert.match(app, /t\.cls === 'skynet' && !t\.master &&/, 'the add lists show only the main Template of each valve');
   assert.match(app, /\['_orient', 'Orientation \(the picture and its IPs follow\)'/, 'Orientation picks among the set');
