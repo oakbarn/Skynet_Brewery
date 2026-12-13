@@ -1739,3 +1739,13 @@ console.log('setup interview: Vessel 2 default Drain Valve ok');
   assert.match(app, /const keepIp = o => keepBd\(\{ importPorts: o \}/); assert.match(app, /const keepJobs = \(\) => keepBd\(\{ brewJobs: a\.brewJobs \}/);
   assert.ok(!/await api\('PUT', '\/ui\/settings', \{ brewDefaults: bd \}\); S\.config\.brewDefaults = bd; ctx\.defaults = bd;/.test(app), 'no save puts back an old copy after it is sent'); }
 console.log('setup interview save order tests passed');
+
+// ✔ Confirm from the import (Rule 6.46 point 3)
+{ const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /'✔ Confirm'\)/, 'a row from the import has ✔ Confirm');
+  assert.match(app, /✔ Confirm all from the import \(\$\{toConfirm\}\)/, 'and the page Confirm all');
+  assert.match(app, /const stop = quick \? ivQuickSave\(x\) : null;/, 'Confirm is the ⚙ Set pop-up saved at once');
+  assert.match(app, /const P = ivDevPage, x = P\.list\.find\(y => y\.id === id\)/, 'each step on the page as it is now');
+  assert.match(app, /if \(x\.kind === 'element' && it\.method && methodChoices\(\)\.some\(\(\[k\]\) => k === it\.method\)\) e\.heatMethod = it\.method;/, 'the heating method from the file');
+  assert.match(app, /!\(wired && b\.pin\)/, 'no better-pin advice for a Port from the file'); }
+console.log('setup interview confirm from import tests passed');
