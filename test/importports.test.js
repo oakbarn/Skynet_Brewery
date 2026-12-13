@@ -319,3 +319,11 @@ import { mgToFile, mgFromFile, mgSvg } from '../public/manifoldgrid.js';
   assert.equal(mgFromFile({ circles: [{ name: 'J1', code: 'J', col: 1, row: 1, label: 'x', port: { iface: 'VG', port: '2' } }] }).m.nodes[0].port, undefined, 'only an EV or P keeps a Port');
   assert.equal(gridFromImport({ items: [] }).placed, 0); }
 console.log('importports manifold grid tests passed');
+
+// the Importer's file list is read again from its folder while the pop-up is open (Rule 6.46)
+{ const fs = await import('node:fs'); const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  const f = app.slice(app.indexOf('async function ivPortsFile('), app.indexOf('const ivBoardWords'));
+  assert.match(f, /for \(const k of \['mouseenter', 'focus'\]\) sb\.addEventListener\(k, \(\) => relist\(true\)\)/, 'mouse over or focus reads the folder again');
+  assert.match(f, /setInterval\(\(\) => \{[^}]*relist\(true\)/, 'and every few seconds');
+  assert.match(f, /shown\.finally\(\(\) => clearInterval\(tick\)\)/, 'stopped when the pop-up closes'); }
+console.log('importports file list refresh tests passed');
