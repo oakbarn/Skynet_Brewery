@@ -10,6 +10,7 @@
 import { BOARDS, connChoices } from './links.js';
 import { wiringKind } from './wiring.js';
 import { oneWirePort, owCircuitOf, suggestName, tidyLabel as tidy0 } from './naming.js';
+import { MG, MG_FILE_KEY, mgFromFile } from './manifoldgrid.js';
 import { apiFromLabel, cleanApiName, apiNameKey, apiNameProblem, API_NAME_MAX } from './apiname.js';
 export const tidyLabel = s => tidy0(s).replace(/\s+/g, ' ');      // a Label: @ ~ become spaces, one space between words
 
@@ -53,12 +54,19 @@ export function portsFromFile(obj) {
     const had = items.find(it => it.key === key);
     if (had) { had.also.push({ name, type: e.type, ...(display ? { display } : {}) }, ...controls); continue; }
     items.push({ key, name, display, type: e.type, ...(e.sensor ? { sensor: e.sensor } : {}), ...(e.subtype ? { subtype: e.subtype } : {}), ...(e.gasBurner ? { gas: true } : {}), ...(e.input ? { input: e.input } : {}), ...(Number.isFinite(+e.target) && +e.target > 0 && HEAT_TYPES.includes(e.type) ? { target: +e.target } : {}), el: e.name, ...(e.heatMethod ? { method: str(e.heatMethod) } : {}), iface: e.device,
-      ...(one ? { probeIndex: pi, owCircuit: owCircuitOf(e) } : { port: str(e.channel) }), also: controls });
+      ...(one ? { probeIndex: pi, owCircuit: owCircuitOf(e) } : { port: str(e.channel) }), ...(str(e.dualThrowChannel) !== '' && !one ? { close: str(e.dualThrowChannel) } : {}),
+      ...placeOf(e), also: controls });
   }
   // a heater's probe (its .input, the Skynet Name of the probe it runs on): the key of that probe's item
   const byEl = new Map(items.map(it => [it.el, it.key]));
   for (const it of items) { const k = it.input && byEl.get(it.input); delete it.input; delete it.el; if (k) it.probe = k; }
   return { ifaces, items };
+}
+// where the item sat in the old program: its Tab and its box there ({ at: { ws, x, y, w, h } }), and the Label the Importer gave it (lbl);
+// the Manifold Grid puts the valves and pumps where they were (gridFromImport)
+function placeOf(e) {
+  const n = k => Number.isFinite(+e[k]) ? Math.round(+e[k]) : null, x = n('x'), y = n('y');
+  return { ...(x !== null && y !== null ? { at: { ws: str(e.workspace), x, y, w: Math.max(1, n('w') ?? 50), h: Math.max(1, n('h') ?? 50) } } : {}), ...(str(e.label) ? { lbl: tidyLabel(e.label).slice(0, 40) } : {}) };
 }
 // an item's Port as words: Port 25, 1-Wire Index 1w1_2
 export const itemPortWords = it => it?.probeIndex ? `1-Wire Index ${oneWirePort(it.probeIndex, it.owCircuit || 1)}` : `Port ${it?.port ?? '?'}`;
@@ -381,3 +389,73 @@ export function namePicks(list, ip, here, labelOf = () => '') {
   }
   return picks;
 }
+
+// ---- The Manifold Grid from the import (Rule 5.48; OakBarn Brewery, 2026-12-13: "Since a BruControl config has position of elements could
+// the import put the elements on the manifold grid"; "Add to part of import"; "The ddlb could also be filled as it is known"). Each
+// motorized valve and pump of the file (BruControl had no pipes, so no lines) becomes an EV or P circle where it sat on its Tab: the Tab
+// with the most of them, spread over the whole grid width, and its rows (centres within 20 px) spread evenly over rows 2 to 9 (rows 0
+// and 1 stay free for the vessel circles); two that land
+// on one point: the second takes the nearest free point. Those on another Tab, or with no place, go on the free points of the bottom rows.
+// The vessels go on row 0 over the probe ticked for each on Vessel parts (no tick: no vessel circle; the brewer puts it).
+// Each circle keeps its Label and starts on its Interface and Port (and a Dual Throw valve's second Port) in the Ports pop-up after 🔨 Build.
+// Returns { file (a Manifold Grid file), placed, left (the Labels with no free point) }.
+export const gridKindOf = (it, kinds = {}) => {
+  const k = kinds[it?.key] || (it?.subtype === 'valve' ? 'valve' : it?.subtype === 'pump' ? 'pump' : '');
+  return ['digitalOut', 'pwmOut'].includes(it?.type) && (k === 'valve' || k === 'pump') ? k : '';
+};
+export const gridItems = ip => (ip?.items || []).filter(it => gridKindOf(it, ip?.kinds || {}));
+export function gridFromImport(ip, { top = 2 } = {}) {
+  const list = gridItems(ip), labels = ip?.labels || {}, kinds = ip?.kinds || {};
+  const count = {}; for (const it of list) if (it.at) count[it.at.ws] = (count[it.at.ws] || 0) + 1;
+  const ws = Object.keys(count).sort((a, b) => count[b] - count[a])[0];
+  const mid = it => [it.at.x + it.at.w / 2, it.at.y + it.at.h / 2];
+  const on = list.filter(it => it.at && it.at.ws === ws), rest = list.filter(it => !on.includes(it));
+  const xs = on.map(it => mid(it)[0]), ys = on.map(it => mid(it)[1]);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const cols = MG.cols - 1, rows = MG.rows - 1 - top;
+  // the rows go by the old picture's rows, not its height: centres within 20 px are one row, and the rows are spread evenly, so a
+  // valve far above the others does not squeeze all the rest onto two grid rows
+  const ladder = [...new Set(ys)].sort((a, b) => a - b), starts = ladder.filter((y, i) => !i || y - ladder[i - 1] > 20), bands = starts.length;
+  const bandOf = y => starts.filter(s => s <= y).length - 1;
+  const taken = new Set(), key = (c, r) => `${c},${r}`;
+  const nearest = (c, r) => {
+    let best = null;
+    for (let cc = 0; cc < MG.cols; cc++) for (let rr = top; rr < MG.rows; rr++) {
+      if (taken.has(key(cc, rr))) continue;
+      const d = Math.hypot(cc - c, (rr - r) * 1.01) + cc * 1e-6;      // the same distance: the one on the same row, then the one to the left
+      if (!best || d < best.d) best = { c: cc, r: rr, d };
+    }
+    return best;
+  };
+  const circles = [], left = [], used = {};
+  const add = (it, c, r) => {
+    const code = gridKindOf(it, kinds) === 'pump' ? 'P' : 'EV';
+    used[code] = (used[code] || 0) + 1;
+    const label = (typeof labels[it.key] === 'string' && labels[it.key]) || it.lbl || tidyLabel(it.display || '') || tidyLabel(it.name);
+    circles.push({ name: `${code}${used[code]}`, code, col: c, row: r, ...(label ? { label: label.slice(0, 40) } : {}),
+      ...(it.port ? { port: { iface: it.iface, port: it.port, ...(it.close ? { close: it.close } : {}) } } : {}) });
+    taken.add(key(c, r));
+  };
+  // top to bottom, left to right, so the ones in the old picture's rows keep their order
+  for (const it of [...on].sort((a, b) => mid(a)[1] - mid(b)[1] || mid(a)[0] - mid(b)[0])) {
+    const [x, y] = mid(it), c = x1 > x0 ? Math.round((x - x0) / (x1 - x0) * cols) : Math.round(cols / 2), k = bandOf(y), r = top + (bands > 1 ? Math.round(k / (bands - 1) * rows) : Math.round(rows / 2));
+    const p = nearest(c, r); if (p) add(it, p.c, p.r); else left.push(it);
+  }
+  for (const it of rest) { const p = nearest(0, MG.rows - 1); if (p) add(it, p.c, p.r); else left.push(it); }
+  // the vessels on row 0, each over where its Temperature Probe sat (the probes ticked on Vessel parts): HLT, MT or BK, one per vessel
+  const roles = ip?.roles || {}, seen = new Set(), vc = { hlt: 'HLT', mlt: 'MT', bk: 'BK', bkhlt: 'BK' };
+  const probes = (ip?.items || []).filter(it => it.type === 'temperature' && vc[roles[it.key]] && it.at && it.at.ws === ws).sort((a, b) => mid(a)[0] - mid(b)[0]);
+  for (const it of probes) {
+    const one = `${roles[it.key]}|${ip?.vessels?.[it.key] || ''}`; if (seen.has(one)) continue; seen.add(one);
+    const code = vc[roles[it.key]], x = mid(it)[0], c0 = x1 > x0 ? Math.max(0, Math.min(cols, Math.round((x - x0) / (x1 - x0) * cols))) : 0;
+    let c = c0; for (let d = 0; d < MG.cols && taken.has(key(c, 0)); d++) c = [c0 + d, c0 - d].find(q => q >= 0 && q < MG.cols && !taken.has(key(q, 0))) ?? c;
+    if (taken.has(key(c, 0))) continue;
+    used[code] = (used[code] || 0) + 1; taken.add(key(c, 0));
+    const label = (typeof labels[it.key] === 'string' && labels[it.key]) || it.lbl || '';
+    circles.push({ name: `${code}${used[code]}`, code, col: c, row: 0, ...(label ? { label: label.replace(/\s*°[FC]\s*$/i, '').slice(0, 40) } : {}) });
+  }
+  const file = { [MG_FILE_KEY]: 1, cols: MG.cols, rows: MG.rows, circles, lines: [] };
+  return { file, placed: circles.length, left: left.map(it => it.lbl || it.name), tab: ws || '' };
+}
+// the grid read from it, checked by the grid's own rules (mgFromFile)
+export const gridModelFromImport = ip => { const g = gridFromImport(ip); return { ...g, ...mgFromFile(g.file) }; };

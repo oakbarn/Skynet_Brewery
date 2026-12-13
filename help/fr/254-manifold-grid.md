@@ -50,6 +50,21 @@ Ce qui ne va pas encore s'affiche sous la grille avec un ⚠, et **🔨 Build** 
   réglez-le plus tard dans ses propriétés ou dans le Wiring Table.
 - Save layout le garde, comme tout ce qui est sur le Build Tab.
 
+## Depuis l'import {#from-the-import}
+
+Quand vous avez ouvert le fichier de l'Importer avec **📥** sur la page Interfaces du Setup Interview, la grille a un bouton
+**📥 From the import**. Il place chaque vanne motorisée et chaque pompe de ce fichier sur la grille **là où elle était sur son
+onglet**, et chaque cuve cochée sur Vessel parts sur la rangée du haut, au-dessus de sa sonde de température. Le fichier n'a pas de
+tuyaux, donc il n'y a pas de lignes : c'est vous qui les tracez.
+
+- Passez la souris sur un cercle (ou cliquez-le) pour voir son **libellé** (Label) et son **interface et port**.
+- Deux qui étaient au même endroit : la deuxième est placée sur le point libre le plus proche. Pour déplacer un cercle, supprimez-le
+  et placez-le de nouveau.
+- Après **🔨 Build**, la fenêtre 🔌 Ports commence chacune sur **sa propre interface et son propre port** (la ligne est ombrée :
+  vérifiez-la). Une vanne à deux ports (Dual Throw) garde aussi son deuxième port. Un port qu'un autre appareil a déjà est laissé à
+  votre choix.
+- Ce qui était dessiné sur la grille est remplacé, après que vous avez dit Yes.
+
 ## Le fichier Manifold Grid {#the-manifold-grid-file}
 
 **💾 Save file** enregistre la grille dans un petit fichier texte (Manifold_Grid.json) ; **📂 Open file…** en pose un sur la grille.
