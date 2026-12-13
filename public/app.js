@@ -20275,6 +20275,20 @@ async function setupInterview({ first = false } = {}) {
             setTimeout(() => goOn(k), 0); });
           box.addEventListener('keydown', e => { const k = e.target?.dataset?.k; if (e.key !== 'Enter' || e.altKey || e.ctrlKey || !BOX_FOCUS.some(([x]) => x === k)) return;
             e.preventDefault(); keep(); goOn(k); });
+          // the Tab key goes the same way as Enter (OakBarn Brewery, 2026-12-13, his Vessel # 2 picture: "if a vessel has a sparge Arm those
+          // fields should get focus before the next button"; "Both should work the same"; "Except on Next or save type button. Tab changes
+          // focus only on a button"): Tab in one of the focus order's fields goes on to the next one shown, after the last one to Next ▶;
+          // Shift+Tab goes back. On Next ▶ Enter presses it and Tab only moves the focus: back round to the first one in the order. A field
+          // not in the order (picked with the mouse) keeps the page's own Tab order
+          const chain = () => BOX_FOCUS.map(([x]) => x).filter(inOrder);
+          const goBack = k => { const l = chain(), at = l.indexOf(k); if (at > 0) return focusSel(l[at - 1]); return false; };
+          if (!w0.aio) box.addEventListener('keydown', e => { const k = e.target?.dataset?.k; if (e.key !== 'Tab' || e.altKey || e.ctrlKey || e.metaKey || !BOX_FOCUS.some(([x]) => x === k)) return;
+            if (e.shiftKey) { if (goBack(k)) e.preventDefault(); return; }
+            e.preventDefault(); keep(); goOn(k); });
+          if (!w0.aio) setTimeout(() => { const next = box.closest('dialog')?.querySelector('.setupProceed button.primary'); if (!next || next._boxTab) return; next._boxTab = true;
+            next.addEventListener('keydown', e => { const vb = next.closest('dialog')?.querySelector('.ivVesselBox'); if (e.key !== 'Tab' || e.altKey || e.ctrlKey || e.metaKey || !vb?._boxChain) return;
+              const l = vb._boxChain(); if (!l.length) return; e.preventDefault(); vb._boxFocus(e.shiftKey ? l[l.length - 1] : l[0]); }); }, 0);
+          if (!w0.aio) { box._boxChain = chain; box._boxFocus = focusSel; }
           // an All in One's focus order: Graphic (🖼 Choose), Volume, Next ▶ (OakBarn Brewery, 2026-12-12, his BrewZilla Gen 3 picture, typos
           // fixed: "BrewZilla has known dimensions, just need size"; "if you choose size it is correct so focus there"; "So focus Graphic,
           // Volume, Next"): while the Volume is on (choose) the box opens on 🖼 Choose; a Graphic picked opens it on Volume; a size picked
