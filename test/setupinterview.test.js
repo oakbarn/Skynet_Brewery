@@ -1546,8 +1546,9 @@ console.log('setup interview: size boxes and Click to proceed ok');
     assert.match(answerError(q, 'conical', { [`f${n}Label`]: ' ' }), /Type a Label/); assert.equal(answerError(q, 'conical', { [`f${n}Label`]: 'Big Bertha' }), null); }
   console.log('setup interview: fermentor Labels ok'); }
 // a pop-up with more than six choices is a drop down (Rule 2.6; OakBarn Brewery, 2026-12-06: "Change to a DDLB")
-{ assert.match(app, /if \(buttons\.length > 6\) return chooseDrop\(title, buttons, current\);/);
-  assert.match(app, /h\('option', \{ value: '' \}, 'Choose'\)/);
+{ assert.match(app, /if \(buttons\.length > 6\) return chooseDrop\(title, buttons, current, first\);/);
+  assert.match(app, /function chooseDrop\(title, buttons, current, first = 'Choose'\)/);
+  assert.match(app, /h\('option', \{ value: '' \}, first\)/);
   assert.ok(!/tempKinds\(\)\[0\]\[0\]\)/.test(app), 'the Type of Temperature Probe pop-ups start on Choose');
   console.log('setup interview: over six choices = drop down ok'); }
 // 11C. Sparge Probe starts on the Default Probe Type (OakBarn Brewery, 2026-12-06: "same default as Vessel 1 Temperature Probe Default")

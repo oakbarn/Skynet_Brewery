@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 90">
+  <defs><linearGradient id="s" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#7d858d"/><stop offset=".4" stop-color="#e4e8ec"/><stop offset="1" stop-color="#6b737b"/></linearGradient><linearGradient id="v" x1="0" x2="1"><stop offset="0" stop-color="#7d858d"/><stop offset=".4" stop-color="#e4e8ec"/><stop offset="1" stop-color="#6b737b"/></linearGradient></defs>
+  <path d="M60 45 L95 80" stroke="#3b4148" stroke-width="26" stroke-linecap="butt"/><path d="M60 45 L95 80" stroke="url(#v)" stroke-width="20"/>
+  <g stroke="#59616a" stroke-width="1.5" stroke-dasharray="2 3"><path d="M66 44 L92 70"/><path d="M60 50 L86 76"/></g>
+  <rect x="86" y="72" width="26" height="9" rx="2" transform="rotate(45 99 76.5)" fill="#c9ced3" stroke="#3b4148" stroke-width="2"/>
+  <rect x="6" y="32" width="118" height="26" rx="5" fill="url(#s)" stroke="#3b4148" stroke-width="3"/>
+  <rect x="0" y="27" width="8" height="36" rx="2" fill="#c9ced3" stroke="#3b4148" stroke-width="2"/>
+  <rect x="122" y="27" width="8" height="36" rx="2" fill="#c9ced3" stroke="#3b4148" stroke-width="2"/>
+  <path d="M42 45 H70 M64 39 L70 45 L64 51" stroke="#3b4148" stroke-width="2.5" fill="none"/>
+</svg>
