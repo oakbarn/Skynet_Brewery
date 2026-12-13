@@ -11,9 +11,9 @@ assert.match(app, /\['onoff', 'On\/Off', \[[^\]]*MBV, \.\.\.SKY_DEV_ROWS\('digit
 assert.match(app, /\['valves', 'Valves', \[MBV, \.\.\.SKY_DEV_ROWS\(\)/, 'Valves starts with the Motorized Ball Valve row');
 assert.match(app, /\.filter\(t => !isMbvTpl\(t\.name\)\)/, 'the Skynet Motorized Ball Valve is not a row of its own any more');
 assert.ok(!/const VALVE = \[/.test(app), 'the User Defined row is in the picker now');
-assert.match(app, /const MBV_MODELS = \[\['Skynet Motorized Ball Valve', 'sky'.*\n(?:\s*\/\/.*\n)*\s*\['➕ New User Defined Motorized Ball Valve/, 'the picker has both valves; the User Defined row says ➕ New (it makes one, OakBarn Brewery 2026-11-18)');
+assert.match(app, /const MBV_MODELS = \[\['Skynet Motorized Ball Valve', 'sky'.*\n(?:\s*\/\/.*\n|\s*\['Skynet Motorized 3-Way L-Port Ball Valve.*'sky3'.*\n)*\s*\['➕ New User Defined Motorized Ball Valve/, 'the picker has both valves (and the 3-Way L-Port, Rule 5.49); the User Defined row says ➕ New (it makes one, OakBarn Brewery 2026-11-18)');
 assert.match(app, /function pickValve\(\) \{ return pickModel\('2\. Pick the valve', MBV_MODELS\); \}/);
-assert.match(app, /if \(pick === 'mbv'\) \{[\s\S]{0,400}pickValve\(\)[\s\S]{0,300}extra = \{ template: MBV_TPL \}/, 'the Skynet pick makes a User version of its Template');
+assert.match(app, /if \(pick === 'mbv'\) \{[\s\S]{0,400}pickValve\(\)[\s\S]{0,300}extra = \{ template: (?:k === 'sky3' \? MBV3_TPL : )?MBV_TPL \}/, 'the Skynet pick makes a User version of its Template');
 // the Pump's drill-down, no Cover
 const add = app.slice(app.indexOf('async function newDeviceDialog('), app.indexOf('// ---- Thermowell'));
 assert.match(add, /const dd = isDrillDev\(e\), mbv = isMbvDev\(e\)/);

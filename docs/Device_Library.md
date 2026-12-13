@@ -228,6 +228,14 @@ What each ID means:
 - Its IPs sit on the picture's pipe ends and mirror with the Flips. Help 88. At **45 degrees** they turn with the picture and stay on
   the pipe ends (Rule 5.24, 2026-11-04, Help 123; before, they were on the corners of its box).
 
+### 4.3d Skynet Motorized 3-Way L-Port Ball Valve Device (Skynet Template, Rules 5.16, 5.49)
+- **Add menu:** Valves > **Motorized Ball Valve** > **Pick the valve** > **Skynet Motorized 3-Way L-Port Ball Valve** (second row).
+  **Not tested on a real brewery yet.**
+- **Template:** Skynet_Motorized_Ball_Valve_3Way_L_H (`valve3: 'L'`), picture Motorized_TC15_3Way_L_Valve_Horizontal.svg, 150 x 150 on a
+  Tab, Horizontal only (Flips allowed). On text **TO B**, Off text **TO A**.
+- **IPs:** In (left end), A (right end, Off), B (bottom end, On). It never closes: the flow goes to A or to B.
+- **Type ID:** Valve_E. Ports as the Motorized Ball Valve (one, or two with Dual Throw). Help 88.
+
 ### 4.3c User Defined Motorized Ball Valve (Fritz, 2026-11-03)
 **Since 2026-11-05 (Rule 18.23, Help 128):** picked as **Motorized Ball Valve > Pick the valve > User Defined Motorized Ball Valve**;
 its Add box and Properties are the Pump's drill-down without a Cover: **Path (closed)** with ⬢ In and Out IP spots, **Path (open)**,

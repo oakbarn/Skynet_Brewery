@@ -3926,6 +3926,16 @@ equipment add sparge arm and steam slayer and open IP"). On the Edit layout bar,
 Each one is made on the 🔨 Build Tab, like every new thing (Rule 4.1), with no Properties box (double-click it for them). Help 2 (and
 French). Checked against both programs: the BruControl Import makes none of these by itself; nothing changes there.
 
+5.49 **The Skynet Motorized 3-Way L-Port Ball Valve** (OakBarn Brewery, 2026-12-13: "we have to have the different Port outlays for 2
+and 3 port valves"; "I do not have any 2 or 3 port valves so we will need to add a caveat that the configurations were not tested";
+"I use two separate valves rather than 2 port or 3 port valves"). **Not tested on a real brewery yet** (said on its Pick the valve row and
+in Help 88). A Skynet Template (Rule 5.16), Skynet_Motorized_Ball_Valve_3Way_L_H, the second row of **Pick the valve**: a digitalOut
+valve with `valve3: 'L'` and three IPs, In (`dev:<name>:in`, left end), A (`:out`, right end) and B (`:b`, bottom end). **Off = In to A,
+On = In to B**; it never closes. Its picture, Motorized_TC15_3Way_L_Valve_Horizontal.svg, is the Motorized Ball Valve of the Valve
+Standard (Rule 5.29, 150 x 300, not cut to the valve band) with a third port straight down to (150, 225). Horizontal only; the Flips
+mirror it and its IPs. Its Ports are the Motorized Ball Valve's (one, or two with Dual Throw). A pipe size carries through it to all
+three ends (Rule 5.36). Recommendation taken: L-port first; a T-port (more positions) waits.
+
 ## 6. Devices, connections and safety
 
 6.1 **One Interface Port, one Device** (Fritz, 2026-11-07: "That means the is a Limit of One Interface Port to one Device. Another
@@ -9795,6 +9805,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-12: Rule 6.46 point 6 changed (OakBarn Brewery, his Vessel parts markup): columns Element = Device, Type, Interface, Pin/Port; every row starts on None; only heaters are guessed (their name or their probe's, else a boil Target) and their Input probe follows; rows in vessel order (BK, HLT, BK&HLT, Mash Tun), each heater with its probe under it; rows the same height. Help 248 (and French).
 - 2026-12-12: Rule 6.46 point 6: a Contactor follows the Heating Element it powers on Vessel parts (OakBarn Brewery: "What about contactors associated with a Heating Element?"). Help 248 (and French).
 - 2026-12-13: Rule 6.46 point 3: Match each Device to a Port starts each row on Choose from N available ..., groups Available / Other free Ports that fit / Taken / Other items (none for a probe), ➕ Add a new ...; empty rows filled from the names (namePicks), importPorts.none keeps a brewer's none. An All in One starts with Skynet Control? unticked (HEAT_SKY_START aio false). Help 248 (and French).
+- 2026-12-13: Rule 5.49 (new): the Skynet Motorized 3-Way L-Port Ball Valve (not tested yet): In, A, B; Off = In to A, On = In to B. Help 88 (and French), Device Library 4.3d.
 - 2026-12-12: Rule 6.46 point 6: only Probes, heaters, gas valves and igniters take a vessel tick on Vessel parts (his pick); an Igniter follows its Gas Valve. Rule 18.35: an imported probe skips the Type of Temperature Probe pop-up (Recommendation taken); 🗑 Clear the import… on Match each Device to a Port. Duplicate Voice Command: one red pop-up, box cleared. Help 248 (and French).
 - 2026-12-12: Rule 6.46 point 6: Voice Command column on the Names pop-up (°F said as Temperature, Unique, reserved refused; importPorts.voices). Rule 18.35: no Review for an Interface and Port from the Importer's file (his markup). Match each Device to a Port uses the screen's width, one line per row (his markup: "We have the room on the screen so do not cramp it"). Help 248 (and French).
 - 2026-12-12: Rule 6.46 point 6: two vessels of one use (OakBarn Brewery: "Maybe if More than one BK, Pop up BK1 (with Vessel Name) and BK2 (with Vessel Name)"): on Vessel parts a Tick on a use two or more Interview vessels share asks which one (BK 1 (Label) / BK 2 (Label)); Which vessel column shows it, the heater's probe follows; kept as importPorts.vessels; Match each Device to a Port picks only rows picked for that vessel (none picked: the brewer picks). Help 248 (and French).

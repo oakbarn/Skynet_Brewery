@@ -45,6 +45,21 @@ If anything tries to change one of these, the Brain puts it back when the layout
 - **Text On/Off**: switch it on to show the On or Off text on the Tab. Only then do **Text when on** and **Text when off** show in
   its Properties.
 
+## The Skynet Motorized 3-Way L-Port Ball Valve
+
+**Not tested on a real brewery yet.** It is the second row of **Pick the valve** in the **Valves** list: **Skynet Motorized 3-Way
+L-Port Ball Valve**. It is one valve with three pipe ends, in place of two separate valves:
+
+| End | Where | When the flow goes there |
+|---|---|---|
+| **In** | the left end | always (the flow comes in here) |
+| **A** | the right end | **Off**: In to A |
+| **B** | the bottom end | **On**: In to B |
+
+It never closes: the flow always goes to A or to B. Rest the mouse on an end's IP to see which it is. It shows **TO B** while it is on.
+It lies Horizontal only: **Flip Horizontal** swaps In and A, and **Flip Vertical** puts B on top. Its board Ports are the same as for
+the Motorized Ball Valve: one Port, or two with **Dual Throw** for a valve with an Open wire and a Close wire.
+
 ## Turning and flipping
 
 Rotate 90 is retired (Rule 5.5). Use the Flips for left and right, and 45 degree steps to turn. A quarter turn is two 45 steps.

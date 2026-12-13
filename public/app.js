@@ -2596,6 +2596,9 @@ const VALVE_STD = { h: [[0, 0.5], [1, 0.5]], v: [[0.5, 0], [0.5, 1]], f: [[0.5, 
 // a level picture is 150 x 300 (viewBox 75 0 150 300), an upright one 300 x 150, so the IPs are back on the middle of the box ends
 // (public/valvebox.js fits the item's box to it).
 const VALVE_SKN = { h: VALVE_STD.h, v: VALVE_STD.v, f: VALVE_STD.f, fe: [[0.5, 0.5], [0.5, 0.75]] };
+// the 3-Way L-Port Ball Valve (Rule 5.49; OakBarn Brewery, 2026-12-13): the level valve's picture, 150 x 300, with a third end (B) at
+// (150, 225) of the 300 box, straight down from its body: In, A, B
+const VALVE_3WAY = { o: 'h', w: 150, h: 300, ends: [[0, 0.5], [1, 0.5], [0.5, 0.75]] };
 const vstd = (o, kind = o, t = VALVE_SKN) => ({ o, w: o === 'h' && t === VALVE_SKN ? 150 : 300, h: o === 'v' && t === VALVE_SKN ? 150 : 300, ends: t[kind] });
 // and then cut to the valve band (OakBarn Brewery, 2026-11-24: "Valve box more like this"; public/valvebox.js): 150 x 186 level, the
 // pipe 146 / 186 down; 186 x 150 upright, the pipe that far from the motor's side. full: the whole picture, for a valve drawn turned
@@ -2818,7 +2821,11 @@ function pickPump() { return pickModel('2. Pick the pump', PUMP_MODELS.map(([t, 
 // Add Motorized Ball Valve step 2 (Fritz, 2026-11-05: "Create a Motorized Ball Valve Add Dialog using the Pump Drill Down Format.
 // Valves do not have covers but every thing else the same."): pick the valve, each row with its picture, as for a pump.
 const MBV_TPL = 'Skynet_Motorized_Ball_Valve_H';
+const MBV3_TPL = 'Skynet_Motorized_Ball_Valve_3Way_L_H';      // the 3-Way L-Port Ball Valve (Rule 5.49)
 const MBV_MODELS = [['Skynet Motorized Ball Valve', 'sky', 'Images/Skynet/Valves/Motorized_TC15_Ball_Valve_Horizontal.svg'],
+  // OakBarn Brewery, 2026-12-13: "we have to have the different Port outlays for 2 and 3 port valves"; "I do not have any 2 or 3 port
+  // valves so we will need to add a caveat that the configurations were not tested"
+  ['Skynet Motorized 3-Way L-Port Ball Valve: Off = In to A, On = In to B (not tested on a real brewery yet)', 'sky3', 'Images/Skynet/Valves/Motorized_TC15_3Way_L_Valve_Horizontal.svg'],
   // OakBarn Brewery, 2026-11-18 ("if there are no user defined valves, how can you pick one?"): this row MAKES a new valve, it does not
   // pick a saved one, so it says ➕ New
   ['➕ New User Defined Motorized Ball Valve: your own picture, you set its In and Out IPs', 'user', 'Images/Skynet/Valves/Motorized_TC15_Ball_Valve_Vertical.svg']];
@@ -2864,6 +2871,8 @@ function picFlow(path) {
   // (Fritz, 2026-11-04: every Skynet pump has IPs on its inlet and outlet, Rule 5.24)
   if (/(?:^|\/)Pump_[A-Za-z]+_Rip_(?:Off|On)\.(?:svg|png)$/i.test(String(path || ''))) return { k: 'P', ...OLD_PUMP_FLOW.Rip };
   if (/(?:^|\/)Pump_Sump_(?:Off|On)\.svg$/i.test(String(path || ''))) return { k: 'P', ...OLD_PUMP_FLOW.Sump };
+  // the 3-Way L-Port Ball Valve (Rule 5.49): the level valve's two ends and its third, B, straight down from its body
+  if (/(?:^|\/)Motorized_TC15_3Way_L_Valve_Horizontal\.svg$/i.test(String(path || ''))) return { k: 'L3_H', ...VALVE_3WAY };
   const om = String(path || '').match(/(?:^|\/)Motorized_TC15_Ball_Valve_(Horizontal|Vertical(?:_Left)?)\.svg$/i);      // _Left: mirrored, motor left (Rule 18.43)
   if (om) { const k = om[1] === 'Horizontal' ? 'OLD_H' : /Left$/i.test(om[1]) ? 'OLD_VL' : 'OLD_V'; return { k, ...PIC_FLOW[k] }; }
   const m = String(path || '').match(/(?:^|\/)Valve_(Motor_Ball|Manual|Manual_Butterfly|Gas_Solenoid|Motor_Butterfly)_(?:Open|Closed)(H|V_L|V_R|Front_Elbow|Front)C?\.svg$/);
@@ -2972,8 +2981,12 @@ const devIps = e => {
   const pe = picEnds(e), fl = flipPt(e);
   // the Valve Standard (Rule 5.29) puts them on the same spots for every valve picture, a user's own too; a valve with no picture
   // keeps them on the middle of its sides
-  return [{ id: `dev:${e.name}:in`, label: l('in'), text: t('in'), c: fl(pe?.[0] || ipAt(e, 'in') || sidePt(e, o?.[0] || e.ipIn || (wide ? 'left' : 'top'))) },
+  const ips = [{ id: `dev:${e.name}:in`, label: l('in'), text: t('in'), c: fl(pe?.[0] || ipAt(e, 'in') || sidePt(e, o?.[0] || e.ipIn || (wide ? 'left' : 'top'))) },
     { id: `dev:${e.name}:out`, label: l('out'), text: t('out'), c: fl(pe?.[1] || ipAt(e, 'out') || sidePt(e, o?.[1] || e.ipOut || (wide ? 'right' : 'bottom'))) }];
+  // a 3-Way L-Port valve (Rule 5.49): In, A (its out end) and B (its third end); Off = In to A, On = In to B
+  if (isThreeWay(e)) { ips[0].label = `${e.name} In`; ips[1].label = `${e.name} A (Off)`;
+    ips.push({ id: `dev:${e.name}:b`, label: `${e.name} B (On)`, text: '', c: fl(pe?.[2] || sidePt(e, 'bottom')) }); }
+  return ips;
 };
 // A valve or pump sits centered on its pipes (Fritz, 2026-11-04, Rule 5.23): each straight pipe joined to one of its IPs runs on
 // through the IP, so the picture's own pipe (or port) is in line with it. Where an IP is off a pipe's line, the valve or pump moves
@@ -7505,7 +7518,7 @@ async function addThing(pick, prefix, extra, what) {      // what: the list line
     if (!TPL) await loadTemplates().catch(() => {});
     const k = await pickValve(); if (!k) return;
     what = MBV_MODELS.find(m => m[1] === k)[0].replace(/:.*$/, '').replace(/^➕ New /, '');
-    if (k === 'sky') { pick = 'skyDevice'; extra = { template: MBV_TPL }; } else { pick = 'valve'; extra = undefined; }
+    if (k === 'sky' || k === 'sky3') { pick = 'skyDevice'; extra = { template: k === 'sky3' ? MBV3_TPL : MBV_TPL }; } else { pick = 'valve'; extra = undefined; }
   }
   let elemVessel = null;          // Vessel Device Template (Fritz, 2026-11-05): choose the Vessel first, then its Heating Element
   if (pick === 'vesselElement') {
@@ -13336,6 +13349,8 @@ function elemDeviceFields(it, item) {
 // Overlay can be changed too (Fritz, 2026-11-05: an exception to Rule 5.18 for this valve). Besides those, a valve keeps its own set
 // (Rule 18.22): Tap water (Rule 6.15), the Close all / Open all lists, and a User Defined valve's In and Out IP spots (Rule 5.22).
 const isMbvTpl = n => /^Skynet_Motorized_Ball_Valve_/.test(n || '');
+// a 3-Way L-Port valve (Rule 5.49): In, A and B; Off = In to A, On = In to B
+const isThreeWay = e => e?.subtype === 'valve' && e.valve3 === 'L';
 const isMbvDev = e => e?.type === 'digitalOut' && e.subtype === 'valve' && !e.kind && e.valveType !== 'manual' && (e.template ? skyDev(e) && isMbvTpl(e.template) : true);
 // PWM / Analog out (Fritz, 2026-11-05: "PWM Build Dialog", Rule 18.25): a PWM output or an Analog output (0-10 V, 4-20 mA) gets the
 // Pump's drill-down too. Not a Proportional Valve (its own dialog) nor a heating element's PWM (the Heating Element dialog).
@@ -24281,8 +24296,8 @@ function autoSizeUnit(g) {
 // a pump, a probe tee or other inline Device, a Hose Bib, a vessel, a hose and a 🔒 locked pipe; the fittings and valves then take
 // the size of their pipes as always (sizeToPipes).
 const passesSize = id => {
-  const d = /^dev:(.+):(in|out)$/.exec(id || '');
-  if (d) { const e = elNamed(d[1]); return e && (e.subtype === 'valve' || isPropValve(e)) ? [`dev:${d[1]}:${d[2] === 'in' ? 'out' : 'in'}`] : []; }
+  const d = /^dev:(.+):(in|out|b)$/.exec(id || '');
+  if (d) { const e = elNamed(d[1]); return e && (e.subtype === 'valve' || isPropValve(e)) ? (isThreeWay(e) ? ['in', 'out', 'b'] : ['in', 'out']).filter(x => x !== d[2]).map(x => `dev:${d[1]}:${x}`) : []; }
   const m = /^eq:(.+):(in|out)$/.exec(id || '');
   if (m) { const g = draft.graphics.find(x => x.id === m[1]); return isMv(g) && !isTapMv(g) ? [`eq:${m[1]}:${m[2] === 'in' ? 'out' : 'in'}`] : []; }
   const ip = draft.graphics.find(x => x.id === id && x.kind === 'ip'), u = ip?.attachTo && draft.graphics.find(x => x.id === ip.attachTo);
