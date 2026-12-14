@@ -2247,6 +2247,15 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   a Gas Valve that is not turns nothing on. A **Stand Alone** Igniter keeps its own .API (Rule 6.14).
   Help 248.
 
+- **CHANGED 2026-12-14, What is Vessel n used for? is a must** (OakBarn Brewery, his 4.11 picture, typos fixed: "Which Vessel is
+  this? And why was a user able to go Next, as this should be mandatory, so the warning would never happen!"; "I thought I did set
+  them so lost somewhere"). This replaces the 2026-12-02 "Skip and Next go on, but the interview cannot be finished until each vessel
+  has one" and adds a third must to "Only steps 1 and 2 must be answered": on each vessel's **Used for** page, **Next ▶ and Skip show
+  ⛔ until one is ticked** (Other with its box filled in); once ticked, Skip keeps the tick and goes on, the same as Next ▶. The red
+  pop-up at ✔ Finish and 🔨 Save and Build all stays only for a page never opened (a step clicked in the strip), and names each vessel
+  by its **Label** too: "Vessel 2 of 6 (Brew Kettle): What is Vessel 2 used for?". **A saved Used for is never lost**: opening the
+  page starts on the use still needed (2026-12-10) **only when nothing is saved for it**; before, it replaced a saved answer, and from
+  Vessel 4 on (or after a Vessel 1 used for Other) it wiped it blank. Help 248. Checked against both programs: Panel only.
 2.76 **A dialog with a selection or menu at the top keeps its top frozen** (OakBarn Brewery, 2026-11-27, of the Setup Interview: "Also
 this is frozen"; "And that should be a rule on any dialogs that have a selection or menu on the top"). The buttons, the title and the
 menu (steps strip, tabs, a selection) stay in place at the top of the dialog; only what is under them scrolls. First built in the
@@ -8929,6 +8938,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-14: Rule 2.75 changed (OakBarn Brewery, his 4.11 picture: "why was a user able to go Next, as this should be mandatory"; "I thought I did set them so lost somewhere"): What is Vessel n used for? is a must, Next ▶ and Skip ⛔ until one is ticked; the red pop-up names each vessel by its Label; opening the page never replaces or wipes a saved Used for (the use still needed fills in only a blank one). Help 248 (and French). Checked against both programs: Panel only.
 - 2026-12-13: Rule 16.17 changed (OakBarn Brewery: "always ask if the Manifold is set Correctly", "Before having a pump or tap water flow", "A One Pop Up"; the Isolation Valve tick; the flow time with an Isolation Valve or a hand valve, "for pump flows also"): the one blue check every time (Yes / No, No = set by hand + Confirm Manually set: Manifold Ready, or Fix the Set and run it again; replaces the "no blue pop-up when..." line), the Isolation Valve (one per Set, opens after the flow starts, closes first), Seconds to open a hand valve (20) on the Transfer Profile. Rule 16.15 note amended. Help 256, 250 (and French). Checked against both programs: the BruControl Import has no Manifold Sets.
 - 2026-12-13: Added Rule 5.50 Chillers, filters, strainers and the Wort Grant by name (OakBarn Brewery: "No way to add a chiller on the build tab", "it does nothing"): picking a Type opens its Add list; Add equipment ➕ lists Counterflow, Plate, Immersion, Copper Coil, Trub filter, Hop Rocket, Y Strainer, Bazooka Screen, Water filter and Wort Grant by name first; new Wort Grant kind and Y Strainer / Bazooka Screen / Water filter Templates with their IPs (Skynet pictures 303-306).
 - 2026-12-13: Rule 16.17 added (OakBarn Brewery: named "back house" manifold daisy chains): Manifold Sets on Default settings, kept with the Schema; `set_manifold "Name"`; motorized valves by themselves, Manual ones Wait for Done or one blue list at the end with one Done; Skynet (canned) and User Sets; an empty Skynet Set = red pop-up then blue (one exception to Rule 16.5, his pick). Rule 16.15 amended: a Transfer Profile row may pick a Manifold Set (recommendation taken); the sample's seven rows do; a Schema saved before them gets its Sets once when it loads. Help 256, 250, 155 (and French). Checked against both programs: the BruControl Import has no Manifold Sets.

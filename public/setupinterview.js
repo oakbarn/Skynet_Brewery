@@ -358,9 +358,10 @@ export function vesselRows(n) {
       ask: `How is Vessel ${n} heated?`, why: 'Tick the one that heats this vessel.', choices: MULTI_HEATS, place: { tick: 'element', parts: v + 'Parts', part: 'element' }, start: ctx => ok(MULTI_HEATS, D(ctx, 'Heat')),
       sky: { ticks: [...MULTI_HEATS.map(([k]) => k).filter(k => k !== 'noheat')], key: v + 'Skynet', use: v + 'Use', start: k => k === 'aio' ? true : skyDefaultOf(k, HEAT_SKY_START[k]),
         tip: k => k === 'aio' ? 'Ticked: Skynet runs its heater and reads its probe from Ports on your Interface. Unticked: you run it by hand.' : HEAT_SKY_TIP } },
-    // must be answered before the interview is finished, but Skip and Next go on (OakBarn Brewery, 2026-12-02, his 4.3 picture: "Must Pick
-    // One but can skip or next but cannot finish interview until done"); no Skip line; Other shows its box under it, never blank
-    { id: v + 'Use', step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head: of, mustEnd: true, noSkipLine: true, nextBlank: true,
+    // a must: Next ▶ and Skip are ⛔ until one is ticked (OakBarn Brewery, 2026-12-14, his 4.11 picture: "why was a user able to go next as
+    // this should be mandatory, so the warning would never happen!"; was 2026-12-02: Skip and Next went on, Finish waited); the end check
+    // stays for a page never opened (a step clicked in the strip); no Skip line; Other shows its box under it, never blank
+    { id: v + 'Use', step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head: of, mustEnd: true, noSkipLine: true, endLbl: v + 'Label',
       other: { tick: 'other', key: v + 'UseOther' },
       // no All in One here: it is ticked on How is it heated (OakBarn Brewery, 2026-12-02, his 4.3 picture: "all in one gone")
       ask: `What is Vessel ${n} used for?`, why: 'Tick what this vessel does on Brew Day.', choices: IV_USES, start: ctx => ok(IV_USES, D(ctx, 'Use')) },
@@ -2012,7 +2013,7 @@ export function answerError(q, v, a) {
   if (q.id === 'fermentorCount' && fermentorCountOf(v) == null) return `Type a whole number from ${FERMENTORS_MIN} to ${FERMENTORS_MAX}.`;
   if (q.id === 'batch' && v !== '' && v != null && !(Number.isFinite(+v) && +v > 0)) return 'The Batch Size must be more than 0 (or empty).';
   if (q.id === 'airport' && v && !/^[A-Za-z0-9]{3,4}$/.test(String(v).trim())) return 'An airport code is 4 letters, for example KDFW (or leave it empty).';
-  if (q.kind === 'pick' && q.must && (v === '' || v == null)) return 'This one must be answered.';
+  if (q.kind === 'pick' && (q.must || q.mustEnd) && (v === '' || v == null)) return 'This one must be answered.';
   return null;
 }
 // what Finish saves: the Default settings (merged into the ones there), the boil temperature place (in meters), and this browser's
@@ -2144,6 +2145,10 @@ export const stepGreen = (step, qs, answered) => qs.filter(q => q.step === step)
 // the must questions (steps 1 and 2) that are not green yet
 export const mustMissing = (qs, answered) => qs.filter(q => q.must && !answered.has(q.id));
 // the questions to answer before Finish (mustEnd): not ticked, or Other left blank
+// its words in the red pop-up at Finish: Vessel 2 of 6 (Brew Kettle): What is Vessel 2 used for? (OakBarn Brewery, 2026-12-14: "Which
+// Vessel is this?"): the vessel's Label after its heading, when it has one
+export const endWords = (q, a) => { const hd = typeof q.head === 'function' ? q.head(a) : String(q.head ?? ''), l = q.endLbl ? String(a?.[q.endLbl] ?? '').trim() : '';
+  return `${hd}${l ? ` (${l})` : ''}${hd || l ? ': ' : ''}${q.ask}`; };
 export const endMissing = (qs, a) => qs.filter(q => q.mustEnd && (a?.[q.id] == null || a[q.id] === '' || answerError(q, a[q.id], a)));
 // Close (OakBarn Brewery, 2026-11-26, typos fixed): "Close Button 1 - 3: Red Popup that 1 - 3 must be completed first. After that if all
 // not green, Blue Pop up advising they do need completing and setting up Skynet depends on the answers to many of these questions to
