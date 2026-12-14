@@ -1041,6 +1041,9 @@ export const PLAN_KINDS = [['novice', 'I am a novice brewer and do not want or n
   ['grainwired', 'I am an All Grain Brewer and my Brewery is wired for IoT.']];
 // the Plan pot pages, right after Brewer Type, before the Brewery questions (OakBarn Brewery, 2026-12-08, his Plan picture: One Pot Brewer,
 // Two Pot Brewer, Three Pot Brewer, Multi Pot Brewer; "Need to add All in One"; "And BIAB"; picked "Move Plan before Brewery"). One Tick Box.
+// the Import Tick Box on the Plan page, shown only when the Import folder has an Importer's file (2026-12-14), and its words over it
+export const POT_IMPORT = ['import', '.brucfg Import'];
+export const IMPORT_PLAN_PARAS = ['IMPORT WORDS PENDING'];
 export const POT_KINDS = [['one', 'One Pot Brewer'], ['two', 'Two Pot Brewer'], ['three', 'Three Pot Brewer'], ['multi', 'Multi Pot Brewer'],
   ['aio', 'All in One Brewer'], ['biab', 'BIAB Brewer']];
 // his "Plan :One Pot Brewer" page (2026-12-08): one Tick Box on each row, the first one ticked to start; the Internal Heating Element row
@@ -1657,13 +1660,18 @@ export const SETUP_QUESTIONS = [
     start: ctx => { const t = ctx.defaults?.brewerType; return ctx.brewerTypes.some(([k]) => k === t) ? t : ctx.brewerTypeDefault; } },
   // the Plan, right after Brewer Type (OakBarn Brewery, 2026-12-08, his Plan picture and "Move Plan before Brewery"): what kind of pot brewer,
   // then a page for that kind; One Pot first (his "Plan :One Pot Brewer" picture), the others to come
-  { id: 'potKind', step: 'Brewer Type', plan: true, kind: 'pick', tick: true, tickCol: true, save: 'defaults', ifSet: true,
+  { id: 'potKind', step: 'Brewer Type', plan: true, kind: 'pick', tick: true, tickCol: true, startTicked: true, save: 'defaults', ifSet: true,
     // his words over the Tick Boxes (OakBarn Brewery, 2026-12-14, his 804 test "Brewer Type: 3.2" picture), in place of "Only Click One Box"
     head: 'Plan', ask: 'What is YOUR current setup?', noAsk: true, noWhy: true, why: '',
     paras: ['What is YOUR current setup? How do YOU brew? This helps guide the interview only and does not restrict any features in Skynet; '
       + 'it only sets up the Brewery to be the one you have now. Skynet can grow with you if you change, but to get brewing, choose YOUR '
       + 'mode now. If not sure, pick your best guess.'],
-    choices: POT_KINDS, start: ctx => POT_KINDS.some(([k]) => k === ctx.defaults?.potKind) ? ctx.defaults.potKind : '' },
+    // an Importer's file in the Import folder (C:\Brewing\Import): his import words under the Tick Boxes, then one more Tick Box, ticked to
+    // start; with it ticked Next starts the interview for an import, another Tick Box starts from scratch (OakBarn Brewery, 2026-12-14, his
+    // Brewer Type 3.2 picture: "This section Pops up if it discovers files in the c:\brewing\import sub folder")
+    tickTail: ['import'], tailParas: ctx => ctx.importFound ? IMPORT_PLAN_PARAS : [],
+    choices: ctx => [...POT_KINDS, ...(ctx?.importFound ? [POT_IMPORT] : [])],
+    start: ctx => ctx?.importFound && (!ctx.defaults?.potKind || ctx.defaults.potKind === 'import') ? 'import' : POT_KINDS.some(([k]) => k === ctx?.defaults?.potKind) ? ctx.defaults.potKind : '' },
   { id: 'onePot', step: 'Brewer Type', plan: true, kind: 'potplan', save: 'defaults', when: { potKind: 'one' }, rows: ONE_POT_ROWS,
     head: 'Plan: One Pot Brewer', ask: 'The one that fits you best. Your Plan is made from it.', noWhy: true,
     why: 'One Tick Box on each row. Without Skynet Control these answers fill in the Brewery questions.',

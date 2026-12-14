@@ -20228,7 +20228,9 @@ async function setupInterview({ first = false } = {}) {
   // never two at once (OakBarn Brewery, 2026-12-04, his 6.5 picture: two Setup Interview headers stacked): one already open stays the one
   if (document.querySelector('dialog.setupDlg[open]')) return;
   if (!S.boil) try { S.boil = await api('GET', '/ui/boiltemp'); } catch { }
-  const ctx = setupCtx(), a = setupStart(ctx), answered = answeredAtStart(ctx); defAsked.clear(); useSeeded.clear();      // each Setup Interview asks each default once
+  // an Importer's file in the Import folder (C:\Brewing\Import) shows the import words and Tick Box on the Plan page (2026-12-14)
+  const ctx = setupCtx(); try { ctx.importFound = !!(await api('GET', '/ui/schemas/importpath')).files?.length; } catch { ctx.importFound = false; }
+  const a = setupStart(ctx), answered = answeredAtStart(ctx); defAsked.clear(); useSeeded.clear();      // each Setup Interview asks each default once
   // a must question (1. Units, 2. Brewer Type) whose answer is saved counts as answered, even when the list of answered questions was not
   // kept (a new Schema, an older save), so the step hot spots are never all ⛔ past them (OakBarn Brewery, 2026-11-30: "why are the section
   // hot spots do not enter. I want to navigate back so I should be able to")
@@ -20548,8 +20550,10 @@ async function setupInterview({ first = false } = {}) {
           // 2026-12-01, his Units picture: "Once a Choice is made the Left Arrow and Click Me Disappear and the Click Next and down arrow appear")
           // only on the Units page, the first question, to show how (OakBarn Brewery, 2026-12-01: "We are just doing this on the first Page to show them How")
           // the Tick Boxes keep their places (each one sixth of the width); Click One sits just past the last one, or under them when a row is full
-          const tickRows = slotRows || (q.tickRow && ch.length > q.tickRow ? [ch.slice(0, q.tickRow), ch.slice(q.tickRow)] : [ch]), tickN = Math.max(...tickRows.map(r => r.length));
-          body.append(h('div', { class: 'setupTickWrap' }, h('div', { class: 'setupTickRows' }, ...tickRows.map(rowCh => h('div', { class: 'setupTicks' + (q.tickCol ? ' setupTicksCol' : '') + (slotRows ? ' setupTicksSlots' : '') }, ...rowCh.map(c => c == null ? h('span', { class: 'setupTick setupTickGap', 'aria-hidden': 'true' }) : (([k, t, tip]) => h('label', { class: 'setupTick' }, q.pics?.[k] ? (() => { const pic = h('span', { class: 'setupTickPic' }); pic.innerHTML = q.pics[k]; return pic; })() : '', h('span', {}, t), tip ? h('span', { class: 'muted setupTickTip' }, tip) : '',
+          // tickTail: those Tick Boxes on a row of their own, under the tailParas words (the Plan page's Import, 2026-12-14)
+          const tail = q.tickTail ? ch.filter(([k]) => q.tickTail.includes(k)) : [], main = tail.length ? ch.filter(c => !tail.includes(c)) : ch;
+          const tickRows = slotRows || (tail.length ? [main, tail] : q.tickRow && ch.length > q.tickRow ? [ch.slice(0, q.tickRow), ch.slice(q.tickRow)] : [ch]), tickN = Math.max(...tickRows.map(r => r.length));
+          body.append(h('div', { class: 'setupTickWrap' }, h('div', { class: 'setupTickRows' }, ...tickRows.flatMap(rowCh => [...(rowCh === tail && q.tailParas ? q.tailParas(ctx).map(t => h('p', { class: 'setupWelcomeText setupTailText' }, t)) : []), h('div', { class: 'setupTicks' + (q.tickCol ? ' setupTicksCol' : '') + (slotRows ? ' setupTicksSlots' : '') }, ...rowCh.map(c => c == null ? h('span', { class: 'setupTick setupTickGap', 'aria-hidden': 'true' }) : (([k, t, tip]) => h('label', { class: 'setupTick' }, q.pics?.[k] ? (() => { const pic = h('span', { class: 'setupTickPic' }); pic.innerHTML = q.pics[k]; return pic; })() : '', h('span', {}, t), tip ? h('span', { class: 'muted setupTickTip' }, tip) : '',
             h('input', { type: 'checkbox', ...(on != null && String(on) === String(k) ? { checked: true } : {}), onchange: e => {
               // another heat or cooling: its Skynet Control? starts as that one starts (2026-12-04)
               if (e.target.checked && q.sky && String(a[q.id]) !== String(k)) delete a[q.sky.key];
@@ -20575,7 +20579,7 @@ async function setupInterview({ first = false } = {}) {
               // more to fill in under the ticks (where it is, a drop down) keeps it there. A web page can not move the mouse pointer.
               else if (tickedOf(q) != null) { const go = () => { if (!body.isConnected) return; if (document.querySelector('.bluePopBox')) return setTimeout(go, 300);
                 if (!body.querySelector('select, input[type=text], input[type=number]')) body.closest('dialog')?.querySelector('.setupProceed button.primary')?.focus(); };
-                setTimeout(go); } } })))(c))))),
+                setTimeout(go); } } })))(c)))])),
             q.id === 'units' && tickedOf(q) == null ? h('div', { class: 'setupHint setupHintOne' + (!q.tickCol && tickN < 6 ? ' setupHintSide' : ''), style: '--n:' + tickN, 'aria-hidden': 'true' }, h('span', { class: 'setupHintArrow' }, '⬅'), 'Click One') : ''),
             // where it is on the vessel, under the Tick Boxes once it is ticked (the Internal Electric Element, OakBarn Brewery, 2026-11-28:
             // "Still missing where on vessel"): it is that part of the vessel's parts, so the parts question shows it ticked there
