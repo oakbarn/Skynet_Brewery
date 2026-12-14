@@ -10,8 +10,8 @@
 // lines at most, in a straight line); hosed = joined by hoses to its own ends (a pump, a chiller, a RIMS tube); end = one line only;
 // vessel = a vessel's Outlet or Return; joint = a plain point where lines meet (it becomes a Tee, an Elbow or a Cross)
 export const MG_CODES = [
-  ['EV', 'Motorized Valve', 'inline'], ['MV', 'Manual Valve', 'inline'], ['CV', 'Check Valve', 'inline'],
-  ['P', 'Pump', 'hosed'], ['CH', 'Chiller', 'hosed'], ['RIMS', 'RIMS tube', 'hosed'], ['HB', 'Hose Bib (tap water)', 'end'],
+  ['EV', 'Motorized Valve', 'inline'], ['MV', 'Manual Valve', 'inline'], ['CV', 'Check Valve', 'inline'], ['FM', 'Flow Meter', 'inline'],
+  ['P', 'Pump', 'hosed'], ['CH', 'Counterflow Chiller', 'hosed'], ['RIMS', 'RIMS tube', 'hosed'], ['HB', 'Hose Bib (tap water)', 'end'],
   ['HLT', 'Hot Liquor Tank', 'vessel'], ['MT', 'Mash Tun', 'vessel'], ['BK', 'Boil Kettle', 'vessel'], ['FV', 'Fermentor', 'vessel'],
   ['J', 'Joint (a Tee, Elbow or Cross)', 'joint']];
 export const mgKind = code => MG_CODES.find(([c]) => c === code)?.[2] || 'joint';
@@ -21,6 +21,29 @@ const MAX_LINES = { inline: 2, hosed: 2, end: 1, vessel: 2, joint: 4 };
 export const mgMaxLines = code => MAX_LINES[mgKind(code)];
 // the grid: its points, and the room between them on the page and on the Build Tab
 export const MG = { cols: 16, rows: 10, cell: 48, pad: 30, build: 150 };
+
+// The picture palette (OakBarn Brewery, 2026-12-14, his picture: "Like this to place devices and widgets on the Manifold Build ... And place
+// the appropriate Picture on the Tab"): each pick is a circle code, Vertical or Horizontal set by the pick, with its Skynet picture
+export const MG_PALETTE = [
+  { code: 'EV', dir: 'V', word: 'Vertical Motorized Valve' }, { code: 'EV', dir: 'H', word: 'Horizontal Motorized Valve' },
+  { code: 'MV', dir: 'V', word: 'Vertical Manual Valve' }, { code: 'MV', dir: 'H', word: 'Horizontal Manual Valve' },
+  { code: 'HB', word: 'Manual Hose Bib' }, { code: 'P', word: 'Brew Pump' }, { code: 'RIMS', word: 'RIMS Tube' }, { code: 'FM', word: 'Flow Meter' }];
+// a circle's Skynet picture (the one 🔨 Build puts on the Tab): { src, rot } (rot 90: the level picture turned up and down), or null
+const PIC = 'Images/Skynet/';
+export function mgPicOf(n) {
+  const v = n?.dir === 'V';
+  switch (n?.code) {
+    case 'EV': return { src: PIC + (v ? 'Valves/Motorized_TC15_Ball_Valve_Vertical.svg' : 'Valves/Motorized_TC15_Ball_Valve_Horizontal.svg'), rot: 0 };
+    case 'MV': return { src: PIC + 'Valves/Valve_Manual_ClosedH.svg', rot: v ? 90 : 0 };
+    case 'CV': return { src: PIC + 'Valves/Valve_Check.svg', rot: v ? 90 : 0 };
+    case 'FM': return { src: PIC + 'Other_Equipment/Fitting_Flow_Meter.svg', rot: v ? 90 : 0 };
+    case 'HB': return { src: PIC + 'Valves/Tap_Water_Valve_Hose_Bib.svg', rot: 0 };
+    case 'P': return { src: PIC + 'Pumps/Pump_Riptide_SS_Center_Inlet.svg', rot: 0 };
+    case 'RIMS': return { src: PIC + 'Other_Equipment/Equipment_RIMS.svg', rot: 0 };
+    case 'CH': return { src: PIC + 'Chillers/Chiller_Counterflow.svg', rot: 0 };
+    default: return null;
+  }
+}
 
 export const mgNew = () => ({ nodes: [], lines: [], next: 1 });
 const keyOf = (c, r) => `${c},${r}`;
@@ -48,7 +71,7 @@ export function mgDelNode(m, id) {
 export function mgDelLine(m, id) { m.lines = m.lines.filter(l => l.id !== id); }
 // a valve set Horizontal or Vertical (OakBarn Brewery, 2026-12-13: "And a method to set valves H or V on the grid"): its lines leave it
 // that way (a line that has to turn turns after it), and a line through it the other way is a problem. '' = by its lines.
-export const MG_DIR_CODES = ['EV', 'MV', 'CV'];
+export const MG_DIR_CODES = ['EV', 'MV', 'CV', 'FM'];
 export function mgSetDir(m, id, dir) {
   const n = m.nodes.find(x => x.id === id); if (!n || !MG_DIR_CODES.includes(n.code)) return;
   if (dir === 'H' || dir === 'V') n.dir = dir; else delete n.dir;
@@ -139,7 +162,7 @@ export function mgPlan(m, { cell = MG.build, x0 = 0, y0 = 0 } = {}) {
     else if (k === 'inline') p.what = n === 2 && opposite(p.arms[0].d, p.arms[1].d) ? 'item' : 'itemEnd';
     else p.what = n === 1 ? 'end' : n === 2 ? (opposite(p.arms[0].d, p.arms[1].d) ? 'none' : 'elbow') : n === 3 ? 'tee' : 'cross';
     // a Check Valve is a fitting with two ends in a line: it is placed like an Elbow is (Check_Valve Template), not cut into the pipe
-    if (p.node?.code === 'CV' && p.what === 'item') p.what = 'check';
+    if (['CV', 'FM'].includes(p.node?.code) && p.what === 'item') p.what = 'check';      // a Check Valve or Flow Meter: a TC fitting
   }
   // the runs: from each point that is not 'none' or 'item', along each arm to the next such point
   const stop = p => !['none', 'item'].includes(p.what), runs = [], seen = new Set();
@@ -157,7 +180,7 @@ export function mgPlan(m, { cell = MG.build, x0 = 0, y0 = 0 } = {}) {
 }
 
 // the grid as a picture (the dialog draws it, and the Setup Interview shows it under its ticks)
-export function mgSvg(m, { sel = null, from = null, scale = 1 } = {}) {
+export function mgSvg(m, { sel = null, from = null, scale = 1, media = null } = {}) {
   const C = MG.cell, P = MG.pad, W = P * 2 + (MG.cols - 1) * C, H = P * 2 + (MG.rows - 1) * C, X = c => P + c * C, Y = r => P + r * C;
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const o = [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${Math.round(W * scale)}" height="${Math.round(H * scale)}" font-family="Segoe UI, Arial, sans-serif">`,
@@ -170,9 +193,16 @@ export function mgSvg(m, { sel = null, from = null, scale = 1 } = {}) {
   }
   const fill = { inline: '#2e9e5b', hosed: '#c0392b', end: '#3a7bd5', vessel: '#9aa3ab', joint: '#7d8790' };
   for (const n of m.nodes) {
-    const k = mgKind(n.code), on = sel?.node === n.id || from === n.id, rr = k === 'joint' ? 8 : k === 'vessel' ? 21 : 18, t = mgLabel(m, n);
+    const k = mgKind(n.code), on = sel?.node === n.id || from === n.id, pic = media ? mgPicOf(n) : null, rr = k === 'joint' ? 8 : k === 'vessel' ? 21 : pic ? 21 : 18, t = mgLabel(m, n);
     o.push(`<g data-node="${n.id}">${n.label || n.port ? `<title>${esc([n.label, n.port ? `${n.port.iface} Port ${n.port.port}${n.port.close ? ` + ${n.port.close}` : ''}` : ''].filter(Boolean).join(': '))}</title>` : ''}<circle cx="${X(n.c)}" cy="${Y(n.r)}" r="${rr}" fill="${fill[k]}" stroke="${on ? '#f2c94c' : '#e7eaed'}" stroke-width="${on ? 4 : 2}"/>`);
-    if (t) o.push(`<text x="${X(n.c)}" y="${Y(n.r) + 4}" text-anchor="middle" font-size="${t.length > 4 ? 9 : 11}" font-weight="700" fill="#111">${esc(t)}</text>`);
+    // with pictures (the dialog): the white circle with its picture in it, red edge, its code under it (his picture)
+    // a vessel picked by its Label: the Label under it
+    if (k === 'vessel' && n.label) o.push(`<text x="${X(n.c)}" y="${Y(n.r) + rr + 11}" text-anchor="middle" font-size="10" font-weight="700" fill="#e7eaed" pointer-events="none">${esc(n.label.length > 14 ? n.label.slice(0, 13) + '…' : n.label)}</text>`);
+    if (pic) { o[o.length - 1] = o[o.length - 1].replace(`fill="${fill[k]}" stroke="${on ? '#f2c94c' : '#e7eaed'}"`, `fill="#f4f4f4" stroke="${on ? '#f2c94c' : '#e0392b'}"`);
+      const z = rr * 1.5, x0 = X(n.c) - z / 2, y0 = Y(n.r) - z / 2;
+      o.push(`<image href="${esc(media(pic.src))}" x="${x0}" y="${y0}" width="${z}" height="${z}" preserveAspectRatio="xMidYMid meet"${pic.rot ? ` transform="rotate(${pic.rot} ${X(n.c)} ${Y(n.r)})"` : ''} pointer-events="none"/>`);
+      if (t) o.push(`<text x="${X(n.c)}" y="${Y(n.r) + rr + 11}" text-anchor="middle" font-size="10" font-weight="700" fill="#e7eaed" pointer-events="none">${esc(t)}</text>`); }
+    else if (t) o.push(`<text x="${X(n.c)}" y="${Y(n.r) + 4}" text-anchor="middle" font-size="${t.length > 4 ? 9 : 11}" font-weight="700" fill="#111">${esc(t)}</text>`);
     if (n.dir) o.push(`<text x="${X(n.c) + rr - 2}" y="${Y(n.r) - rr + 4}" font-size="13" font-weight="700" fill="#f2c94c">${n.dir === 'H' ? '↔' : '↕'}</text>`);
     o.push('</g>');
   }

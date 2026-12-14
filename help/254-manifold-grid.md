@@ -19,15 +19,24 @@ The grid is kept: it opens again the way you left it, from either place.
 | **MV** | A Manual Valve Widget (no Port: you turn it by hand). |
 | **CV** | A Check Valve (liquid goes one way only). Flip it if its arrow points the wrong way. |
 | **P** | A Pump, joined by hoses to the lines on its circle. It needs a Port. |
-| **CH** | A Chiller, joined by hoses. |
+| **FM** | A Flow Meter (a TC fitting) in the line. |
+| **CH** | A Counterflow Chiller, joined by hoses (on the Hot Side it can make a modified HERMS). |
 | **RIMS** | A RIMS tube, joined by hoses. |
 | **HB** | A Hose Bib (tap water), one line only. |
-| **HLT**, **MT**, **BK**, **FV** | A vessel: Hot Liquor Tank, Mash Tun, Boil Kettle, Fermentor. The line is joined to that vessel. |
+| **HLT**, **MT**, **BK**, **FV** | A vessel end: Hot Liquor Tank, Mash Tun, Boil Kettle, Fermentor. No vessel is built: the line is joined to that vessel. |
 | **•** Joint | A plain point where lines meet: it becomes a Tee, an Elbow or a Cross. |
 
 ## Drawing
 
-1. Click a circle button at the top, then click a point of the grid to put it there. Keep clicking to put more.
+The top row shows each piece with its Skynet picture: **Vertical Motorized Valve**, **Horizontal Motorized Valve**, **Vertical Manual
+Valve**, **Horizontal Manual Valve**, **Manual Hose Bib**, **Brew Pump**, **RIMS Tube** and **Flow Meter**. The less common ones are
+in two lists after them: **Select Device** (Check Valve, Counterflow Chiller, Joint) and **Select Widget** (your vessels, by their
+Label: the ones on the Build Tab and the ones the Setup Interview made; a line joins that vessel, no vessel is built here). Each
+circle on the grid shows the same picture. When the grid opens, each of those vessels is already on the top row by its Label, ready
+for its lines. On the Setup Interview's grid, **Select Widget > ➕ Build a vessel…** adds one more Hot Side vessel: its pages
+open, then the grid comes back with your drawing kept.
+
+1. Click a picture (or pick from a list), then click a point of the grid to put it there. Keep clicking to put more.
 2. Click a circle, then another circle: a line joins them. A line between two circles that are not on one row or column turns once
    (an Elbow). Esc stops a line.
 3. Click a circle or a line to pick it, then **🗑 Delete** (or the Delete key). A circle's lines go with it.
@@ -95,7 +104,7 @@ grid before you build: an AI can misread a drawing.
 Turn the drawing in the picture into a Skynet Manifold Grid file. Answer with the JSON only, nothing else.
 
 The drawing has circles, each with a code written in it, joined by lines.
-Codes: EV = motorized valve, MV = manual valve, CV = check valve, P = pump, CH = chiller, RIMS = RIMS tube,
+Codes: EV = motorized valve, MV = manual valve, CV = check valve, FM = flow meter, P = pump, CH = chiller, RIMS = RIMS tube,
 HB = hose bib (tap water), HLT = hot liquor tank, MT = mash tun, BK = boil kettle, FV = fermentor,
 J = a joint (a dot or a place where lines meet or branch, with no code).
 

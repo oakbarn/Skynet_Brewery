@@ -20,15 +20,24 @@ La grille est gardée : elle se rouvre comme vous l'avez laissée, depuis l'un o
 | **MV** | Un Manual Valve Widget (pas de port : vous la tournez à la main). |
 | **CV** | Un clapet anti-retour (le liquide ne passe que dans un sens). Retournez-le si sa flèche pointe du mauvais côté. |
 | **P** | Une pompe, reliée par des tuyaux souples aux lignes de son cercle. Elle a besoin d'un port. |
-| **CH** | Un refroidisseur (Chiller), relié par des tuyaux souples. |
+| **FM** | Un débitmètre (Flow Meter, un raccord TC) sur la ligne. |
+| **CH** | Un refroidisseur à contre-courant (Counterflow Chiller), relié par des tuyaux souples (côté chaud, il peut faire un HERMS modifié). |
 | **RIMS** | Un tube RIMS, relié par des tuyaux souples. |
 | **HB** | Un robinet d'eau (Hose Bib, eau du réseau), une seule ligne. |
-| **HLT**, **MT**, **BK**, **FV** | Une cuve : Hot Liquor Tank, Mash Tun, Boil Kettle, fermenteur. La ligne est reliée à cette cuve. |
+| **HLT**, **MT**, **BK**, **FV** | Une extrémité de cuve : Hot Liquor Tank, Mash Tun, Boil Kettle, fermenteur. Aucune cuve n'est construite : la ligne est reliée à cette cuve. |
 | **•** Joint | Un simple point où des lignes se rejoignent : il devient un té, un coude ou une croix. |
 
 ## Dessiner {#drawing}
 
-1. Cliquez un bouton de cercle en haut, puis un point de la grille pour l'y poser. Continuez à cliquer pour en poser d'autres.
+La rangée du haut montre chaque pièce avec son image Skynet : **Vertical Motorized Valve**, **Horizontal Motorized Valve**, **Vertical
+Manual Valve**, **Horizontal Manual Valve**, **Manual Hose Bib**, **Brew Pump**, **RIMS Tube** et **Flow Meter**. Les moins courantes
+sont dans deux listes après elles : **Select Device** (clapet anti-retour, Counterflow Chiller, Joint) et **Select Widget** (vos cuves,
+par leur libellé : celles du Build Tab et celles que le Setup Interview a faites ; une ligne rejoint cette cuve, aucune cuve n'est
+construite ici). Chaque cercle sur la grille montre la même image. À l'ouverture de la grille, chacune de ces cuves est déjà sur la
+rangée du haut, par son libellé, prête pour ses lignes. Sur la grille du Setup Interview, **Select Widget > ➕ Build a vessel…** ajoute
+une cuve côté chaud : ses pages s'ouvrent, puis la grille revient avec votre dessin gardé.
+
+1. Cliquez une image (ou choisissez dans une liste), puis un point de la grille pour l'y poser. Continuez à cliquer pour en poser d'autres.
 2. Cliquez un cercle, puis un autre cercle : une ligne les relie. Une ligne entre deux cercles qui ne sont ni sur la même rangée ni
    sur la même colonne tourne une fois (un coude). Échap arrête une ligne.
 3. Cliquez un cercle ou une ligne pour le choisir, puis **🗑 Delete** (ou la touche Suppr). Les lignes d'un cercle partent avec lui.
@@ -101,7 +110,7 @@ fichier qui finit par .json et ouvrez-le avec **📂 Open file…**. Vérifiez l
 Turn the drawing in the picture into a Skynet Manifold Grid file. Answer with the JSON only, nothing else.
 
 The drawing has circles, each with a code written in it, joined by lines.
-Codes: EV = motorized valve, MV = manual valve, CV = check valve, P = pump, CH = chiller, RIMS = RIMS tube,
+Codes: EV = motorized valve, MV = manual valve, CV = check valve, FM = flow meter, P = pump, CH = chiller, RIMS = RIMS tube,
 HB = hose bib (tap water), HLT = hot liquor tank, MT = mash tun, BK = boil kettle, FV = fermentor,
 J = a joint (a dot or a place where lines meet or branch, with no code).
 

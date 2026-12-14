@@ -1175,6 +1175,7 @@
  "Keep this Interface and Port on the circle. 🔨 Build starts it on them.": "Garder cette interface et ce port sur le cercle. 🔨 Build le démarre sur eux.",
  "Take the Interface and Port off the circle.": "Enlever l'interface et le port du cercle.",
  "Close: nothing changes.": "Fermer : rien ne change.",
+ "{0}: pick one, then click a point of the grid to put it there.": "{0} : choisissez-en un, puis cliquez un point de la grille pour l'y poser.",
  "Delete the circle or line picked (its lines go with a circle). The Delete key does the same.": "Supprime le cercle ou la ligne choisi (les lignes d'un cercle partent avec lui). La touche Suppr fait de même.",
  "Open a Manifold Grid file (.json), for example one an outside AI wrote from a picture of your drawing.": "Ouvre un fichier Manifold Grid (.json), par exemple un fichier écrit par une IA extérieure à partir d'une photo de votre dessin.",
  "Save the grid as a Manifold Grid file (.json).": "Enregistre la grille dans un fichier Manifold Grid (.json).",

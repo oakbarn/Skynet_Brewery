@@ -33,7 +33,8 @@ Les boutons, le titre et la bande d’étapes restent figés en haut : seule la 
 - Une question devient **verte** quand vous y répondez (Next). Une étape devient verte quand chacune de ses questions a une réponse.
   Cliquez sur une étape pour y aller.
 - L’entretien s’ouvre sur la première question qui n’est pas verte. **Next ▶** et **Skip** passent toujours à la question
-  suivante, dans l’ordre, même si elle est déjà répondue (verte) : aucune question n’est jamais sautée à votre place.
+  suivante, dans l’ordre, même si elle est déjà répondue (verte) : aucune question n’est jamais sautée à votre place. Une exception : les pages que le fichier de l’Importer a entièrement remplies
+  (les interfaces) sont passées par Next ▶ ; ◀ Back et la barre des étapes les ouvrent toujours.
 - Chaque page commence sur la réponse de Skynet (ou sur votre réponse enregistrée quand vous le relancez) : Next, Next, Next donne un
   panneau qui fonctionne.
 - **La question 1, US or Metric**, commence par quelques mots sur les unités (toutes les données sont gardées en métrique à
