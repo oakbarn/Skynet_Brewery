@@ -406,11 +406,8 @@ function buildRows(v, who, of, when, partsStart, sizeStart, partsShow) {
       ask: `${who[0].toUpperCase() + who.slice(1)}, as Skynet will build it:`, noWhy: true,
       why: 'The same boxes as Build a Vessel on the Build Tab, filled in from your answers so far. Change any that are not right.',
       start: ctx => vesselBoxClean(ctx.defaults?.[v + 'Box']) || '' },
-    // How Hover Help works, once, right before Vessel 1's Size page (OakBarn Brewery, 2026-12-09, his 4.6 markup: "Have this page right before
-    // the real 4.6 so they can see the hover help and how to access"): the Size boxes as a sample, the real Hover Help of Inside Diameter
-    // shown open beside them, and his words under them. Nothing to answer; Next ▶ goes on
-    ...(v === 'vessel' || v === 'v1' ? [{ id: v + 'HoverDemo', step: 'Brewery', kind: 'info', demo: 'hover', save: 'none', when, ...(v === 'vessel' ? { show: a => !aioTemplateOf(a) && !onePotPlan(a) } : {}),
-      head: 'Hover Help', ask: 'How to see Hover Help:', noWhy: true }] : []),
+    // (the Hover Help page before Vessel 1's Size page is gone: its words are on the Size page, OakBarn Brewery, 2026-12-14, 804 test:
+    // "4.6 and 4.7 should be one dialog. The text for the Hover Help should be on 4.7 and 4.6 deleted")
     // the size after the Tick Boxes, then straight to the pictures (OakBarn Brewery, 2026-11-28: "just go from Ticks to size"; the IPs
     // page deleted, the IPs explained picture shows them)
     { id: v + 'Size', step: 'Brewery', kind: 'size', save: 'defaults', when, ...(v === 'vessel' ? { show: a => !aioTemplateOf(a) && !onePotPlan(a) } : {}), heat: v + 'Heat', head: `Size of ${who}`,
