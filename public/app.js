@@ -1708,7 +1708,10 @@ const newLockout = () => Math.round((+S.config.brewDefaults?.pushLockout > 0 ? +
 // a new pump's Overlay: Default settings > Pumps > Overlay, starting on the Lightning Bolt (OakBarn Brewery, 2026-12-07, his Pump 1 of 1
 // picture: "Should be a Default Pump on Overlay. Set as Lightning Bolt")
 const OVERLAY_DEFAULTS = { pump: BOLT, valve: BOLT };
-const newOverlay = kind => (v => v === undefined || v === null ? OVERLAY_DEFAULTS[kind] : v === 'none' ? '' : v)(kind === 'pump' ? S.config.brewDefaults?.newPumpOverlay ?? S.pumpProfiles?.find(p => p.isDefault)?.imageOverlay
+// (OakBarn Brewery, 2026-12-14, 804 test Pump 1 of 6 picture: Default settings showed Lightning Bolt, the pump box Green Glow Ring, "Not set to
+// default in the interview"): Default settings' Overlay is the one, the Lightning Bolt while it was never saved, as it shows there; the
+// Default Pump Profile's Overlay no longer comes first
+const newOverlay = kind => (v => v === undefined || v === null ? OVERLAY_DEFAULTS[kind] : v === 'none' ? '' : v)(kind === 'pump' ? S.config.brewDefaults?.newPumpOverlay
   : S.valveProfiles?.find(p => p.isDefault)?.imageOverlay ?? S.config.brewDefaults?.newValveOverlay);
 const OVERLAY_GRAPHICS = [['Lightning Bolt', BOLT], ['Flashing Lightning Bolt', BOLT_FLASH], ['Corner Badge Bolt', 'Images/Skynet/On_Off/Overlay_Bolt_Corner.svg'], ['See Through Lightning Bolt', 'Images/Skynet/On_Off/Overlay_Bolt_Center.svg'],
   ['Green Glow Ring', 'Images/Skynet/On_Off/Overlay_Glow_Ring.svg'], ...Object.entries(TINTS).map(([k, t]) => [t[0], 'tint:' + k])];
@@ -20615,7 +20618,7 @@ async function setupInterview({ first = false } = {}) {
           work.apiName ??= ''; apiSameStart(work);
           { const an = work.apiName; dbToWork(work); work.apiName = an; }      // its .API starts as on the Build Tab: Read & Control with Voice Commands (Rule 6.14)
           const box = h('div', { class: 'ivDevBody' }), keep = () => { apiSameSync(box); const w = { ...work }; try { readFields(w, box); } catch { }
-            Object.assign(w, dbOfBox(w, pumpBoxOf(a, n))); a[q.id] = pumpBoxClean(w); };
+            Object.assign(w, dbOfBox(w, pumpBoxOf(a, n))); if ((w.imageOverlay || '') === newOverlay('pump')) delete w.imageOverlay; a[q.id] = pumpBoxClean(w); };      // the Default settings Overlay: not kept, so it follows Default settings
           Object.defineProperty(work, '_afterAttr', { value: keep, enumerable: false });      // its ⬢ pop-up saved: kept in the box at once
           body.append(box);
           bindForm(box, fields, work); apiSameSync(box);

@@ -192,7 +192,7 @@ These are used only by **new** things you make yourself. A Skynet Template keeps
 |---|---|
 | **Look of a New Schema** | The Look (theme) a new empty Schema starts with. The open Schema's own Look is changed in ☰ Menu > Default settings ([Panel Looks](151-panel-looks)). |
 
-The **Pump Overlay** is now on each **Pump Profile** and the **Valve Overlay** on each **Valve Profile** ([Tab, Valve and Pump Profiles](36-tab-and-valve-profiles)). **Push Lockout (s)** is in **Panel settings (also in Settings)** below. What was set here is kept.
+The **Overlay** a new pump starts with is under **Pumps** on this page (the Lightning Bolt to start; the Setup Interview's pumps too), and the **Valve Overlay** is on each **Valve Profile** ([Tab, Valve and Pump Profiles](36-tab-and-valve-profiles)). **Push Lockout (s)** is in **Panel settings (also in Settings)** below. What was set here is kept.
 
 Some things have no box because they are always the same (for example the Pump and Valve Standards, and pipe fittings that size to their pipes). **Lost Comm** is set on each Interface ([Interfaces](76-interfaces)). The **Simulator** settings are only on the Simulator bar ([The Simulator bar](85-simulator-bar)).
 

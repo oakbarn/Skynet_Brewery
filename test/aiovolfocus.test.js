@@ -25,3 +25,8 @@ assert.equal(si.boxShows({ outlet: 'low' }, 'process'), false, 'other vessels ke
 const { aioSizeOf, AIO_MODELS } = await import('../public/setupinterview.js');
 assert.deepEqual(aioSizeOf(AIO_MODELS.find(m => m.id === 'bz3'), 'bz65', 'Metric'), { vheight: 80.5, diameter: 40.6 }, 'the size still fills Height and Diameter');
 console.log('All in One focus Graphic, Volume, Next ok');
+// 804 test Pump 1 of 6 picture (2026-12-14, "Not set to default in the interview"): a new pump's Overlay is Default settings' (Lightning
+// Bolt while never saved), not the Default Pump Profile's; the pump box keeps it only when picked off that Default
+assert.match(app, /const newOverlay = kind => \(v => [^\n]*\)\(kind === 'pump' \? S\.config\.brewDefaults\?\.newPumpOverlay\n/, 'Default settings Overlay first');
+assert.match(app, /if \(\(w\.imageOverlay \|\| ''\) === newOverlay\('pump'\)\) delete w\.imageOverlay; a\[q\.id\] = pumpBoxClean\(w\);/);
+console.log('pump Overlay from Default settings ok');

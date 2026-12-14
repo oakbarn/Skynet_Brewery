@@ -193,7 +193,7 @@ Ils ne servent qu'aux **nouvelles** choses que vous faites vous-même. Un Skynet
 |---|---|
 | **Look of a New Schema** | Le Look (thème) avec lequel commence un nouveau Schema vide. Le Look du Schema ouvert se change dans ☰ Menu > Default settings ([Les Looks du panneau (thèmes)](151-panel-looks)). |
 
-Le **Pump Overlay** est maintenant sur chaque **Pump Profile** et le **Valve Overlay** sur chaque **Valve Profile** ([Tab, Valve et Pump Profiles](36-tab-and-valve-profiles)). **Push Lockout (s)** est dans **Panel settings (aussi dans Settings)** plus bas. Ce qui était réglé ici est gardé.
+L'**Overlay** avec lequel une nouvelle pompe commence est sous **Pumps** sur cette page (l'éclair au départ ; les pompes du Setup Interview aussi), et le **Valve Overlay** est sur chaque **Valve Profile** ([Tab, Valve et Pump Profiles](36-tab-and-valve-profiles)). **Push Lockout (s)** est dans **Panel settings (aussi dans Settings)** plus bas. Ce qui était réglé ici est gardé.
 
 Certaines choses n'ont pas de case parce qu'elles sont toujours pareilles (par exemple les Pump et Valve Standards, et les raccords qui prennent la taille de leurs tuyaux). Le **Lost Comm** se règle sur chaque Interface ([Interfaces](76-interfaces)). Les réglages du **Simulator** sont seulement sur la barre du simulateur ([La barre du simulateur](85-simulator-bar)).
 
