@@ -1316,7 +1316,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.deepEqual(M.map(m => m.name), ['BrewZilla Gen 4', 'BrewZilla Gen 3', 'DigiBoil', 'Robobrew', 'Anvil Foundry', 'Braumeister', 'Clawhammer BIAB', 'Ss Brewtech eBIAB', 'Grainfather']);
   assert.deepEqual(aioVolumes(of('bz3')).map(([k]) => k), ['', 'bz35', 'bz65', 'bz100'], 'the old keys kept (Meaningless Key)');
   assert.deepEqual(aioVolumes(of('gf')).map(([, t]) => t).slice(1), ['G30', 'G40', 'G70']);
-  assert.deepEqual(aioVolumes(of('db')).map(([, t]) => t), ['(choose)', '35 L', '65 L']);
+  assert.deepEqual(aioVolumes(of('db')).map(([, t]) => t), ['(choose)', '8 gal', '65 L']);
   assert.deepEqual(aioVolumes(of('foundry')).map(([, t]) => t).slice(1), ['6.5 gal', '10.5 gal']);
   assert.equal(aioModelOf(M, undefined, 'grainfather').id, 'gf', 'no model picked: the first one of its Graphic');
   assert.deepEqual(aioSizeOf(of('bz4'), 'bz4_65', 'Metric'), { vheight: 80.5, diameter: 40.6 }, "the maker's outside Height (his pick B)");

@@ -459,7 +459,9 @@ const BZ = [[35, 31.8, 72], [65, 40.6, 80.5], [100, 52, 70]], gal = (id, g, d, h
 export const AIO_MODELS = [
   { id: 'bz4', name: 'BrewZilla Gen 4', like: 'brewzilla', pic: AIO_PICS.brewzilla, sizes: BZ.map(([l, d, ht]) => ({ id: `bz4_${l}`, vol: l, dia: d, height: ht })) },
   { id: 'bz3', name: 'BrewZilla Gen 3', like: 'brewzilla', pic: AIO_PICS.brewzilla, sizes: BZ.map(([l, d, ht]) => ({ id: `bz${l}`, vol: l, dia: d, height: ht })) },
-  { id: 'db', name: 'DigiBoil', like: 'digiboil', pic: AIO_PICS.digiboil, sizes: [{ id: 'db35', vol: 35, dia: 31, height: 74 }, { id: 'db65', vol: 65, dia: 42, height: 74 }] },
+  // DigiBoil 35 L = the KegLand Gen 2 sold in the US as 8 gallon (OakBarn Brewery, 2026-12-14, 804 test, the retailer's page: 8 gallon,
+  // boil no more than 6.5 gallon, 27 in tall, 12 in wide; inside 19 in tall, 11 3/4 in wide). Its id stays db35 (Meaningless Key)
+  { id: 'db', name: 'DigiBoil', like: 'digiboil', pic: AIO_PICS.digiboil, sizes: [gal('db35', 8, 30.5, 68.6), { id: 'db65', vol: 65, dia: 42, height: 74 }] },
   // (OakBarn Brewery, 2026-12-03: "all the available All in ones including the old Robobrew. Add the graphics"): sizes from the maker's or a
   // retailer's page, outside Height and Diameter; a Braumeister 20 L or 50 L has none found yet, so its boxes start blank for you to type.
   // Robobrew V3 35 L: 32.75 in with its recirculation arm, so the BrewZilla 35 L Height. Clawhammer: the kettle without its lid
