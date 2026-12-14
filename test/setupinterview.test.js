@@ -332,7 +332,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   assert.doesNotMatch(JSON.stringify(u.lead), /perfer|limitaions|Temperatue|seances|eleasphed|caculations|a xml|thing go/);
   const appSrc = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(appSrc, /const stepShut = \(st, qs\) => st !== 'Help Language' && \(mustMissing\(qs, answered\)\.length > 0 \|\| \(st === 'Initial Build' && qs\.some\(x => x\.id === 'devicePorts'\) && devicesLeft\(a\)\.length > 0\)\);/);
-  assert.match(appSrc, /\(asTicks\(q, ctx, a\) \? \(tickedOf\(q\) == null && !q\.nextBlank\) \|\| connMissing\(q\) \|\| lblBlank\(q\) : q\.kind === 'potpick' \? !tickedOf\(q\) : q\.kind === 'valves' \? connMissing\(q\) : q\.kind === 'procpick' \? processPickMissing\(a\)\.length > 0 : q\.must && !answered\.has\(q\.id\)\)/);
+  assert.match(appSrc, /\(asTicks\(q, ctx, a\) \? tickedOf\(q\) == null \|\| useBlank\(q\) \|\| connMissing\(q\) \|\| lblBlank\(q\) : q\.kind === 'potpick' \? !tickedOf\(q\) : q\.kind === 'valves' \? connMissing\(q\) : q\.kind === 'procpick' \? processPickMissing\(a\)\.length > 0 : q\.must && !answered\.has\(q\.id\)\)/);
   // after Brewery: Yes/No and up to 8 choices are Tick Boxes; more than 8 a Drop Down list (2026-11-27, Rule 2.6 changed)
   for (const id of ['yeastStarter', 'mashProfile', 'boilProfile', 'helpLang']) assert.ok(SETUP_QUESTIONS.find(q => q.id === id).tick, id);
   { const ys = SETUP_QUESTIONS.find(q => q.id === 'yeastStarter'), mp = SETUP_QUESTIONS.find(q => q.id === 'mashProfile');
@@ -1264,7 +1264,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.equal(endWords(q2, { vesselCount: '6' }), 'Vessel 2 of 6: What is Vessel 2 used for?', 'no Label: no brackets');
   const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.doesNotMatch(src, /nextBlank/, 'no Next ▶ with nothing ticked');
-  assert.match(src, /const useBlank = q => !!q\?\.mustEnd && \(tickedOf\(q\) == null \|\| tickedOf\(q\) === ''\);/, 'a blank answer is nothing ticked');
+  assert.match(src, /const useBlank = q => !!q\?\.mustEnd && q\.kind === 'pick' && \(tickedOf\(q\) == null \|\| tickedOf\(q\) === ''\);/, 'a blank answer is nothing ticked');
   assert.match(src, /\|\| useBlank\(q\) \|\| \(mustBuild/, 'Skip ⛔ until ticked');
   assert.match(src, /m\.map\(x => endWords\(x, a\)\)/, 'the pop-up names the Label');
   // 2026-12-14 ("I thought I did set them so lost somewhere"): opening a Used for page never replaces or wipes a saved answer
