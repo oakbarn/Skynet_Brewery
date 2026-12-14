@@ -17577,7 +17577,9 @@ const firstTap = () => {
 };
 document.addEventListener('pointerdown', firstTap, true); document.addEventListener('keydown', firstTap, true);
 // Default tab: "Turn Sound On when starting" turns sound on when the panel opens and when a Schema is loaded
-const soundOnStart = () => { if (S.config.brewDefaults?.soundOnStart && !soundOn) setSound(true); };
+// On unless it was turned Off (OakBarn Brewery, 2026-12-14: "Can we not make the default to be on and the option to turn it off if you
+// want"): sound is on when Skynet opens and plays after the first click or tap on the screen (browsers insist on that click)
+const soundOnStart = () => { if (S.config.brewDefaults?.soundOnStart !== false && !soundOn) setSound(true); };
 const isSoundEl = e => e.type === 'alarm' || e.type === 'soundPlayer';
 // the sound file an alarm / sound player plays now. An Alarm's sound is a path to a file or it is not (OakBarn Brewery, 2026-11-21:
 // "No Custom or Default or None"): with none it plays the Missing Alarm Sound (Rule 7.20, an Alarm is never silent)
@@ -23355,7 +23357,7 @@ function btSend(now, set, was, metric) {
   return { airport: now._btAirport, elevationM, pressure: set.pressureHpa ?? null };
 }
 function renderDefaultTab(box) {
-  const admin = can('admin'), d = { units: 'US', hideMenuBar: true, defPipeSize: '0.5', defHoseSize: '0.5', defPipeIp: 'tc', defHoseIp: 'tc', defOpenSize: '1.5', defOpenIp: 'tc', defFitSize: '1.5', defFitIp: 'tc', defElemSize: '2', defElemIp: 'tc', ...freshTextBoxes(),
+  const admin = can('admin'), d = { units: 'US', hideMenuBar: true, soundOnStart: true, defPipeSize: '0.5', defHoseSize: '0.5', defPipeIp: 'tc', defHoseIp: 'tc', defOpenSize: '1.5', defOpenIp: 'tc', defFitSize: '1.5', defFitIp: 'tc', defElemSize: '2', defElemIp: 'tc', ...freshTextBoxes(),
     newSchemaLook: 'officeBlack', newPumpOverlay: BOLT, ...Object.fromEntries(SKY_DEFAULTS.map(([k, , , on]) => [k, on])), defTempKind: 'electronic', defTempMount: 'thermowell', breweryName: BREWERY_NAME, brewerType: BREWER_TYPE_DEFAULT, brewerLevel: BREWER_LEVEL_DEFAULT, yeastStarter: false, pipedManifold: false, ...NEW_RECIPE, ...(S.config.brewDefaults || {}),
     // Brewery Vessels: the saved answers, or the ones of the saved Brewer Level
     ...Object.fromEntries(VESSEL_KEYS.map(k => [k, vesselStart(S.config.brewDefaults || {}, k)])) };
@@ -23709,7 +23711,7 @@ function menuOrderTable(admin) {
 function renderPanelSettings() {
   const box = $('#panelSet'); if (!box) return;
   box.innerHTML = '';
-  const admin = can('admin'), d = { units: 'US', hideMenuBar: true, ...(S.config.brewDefaults || {}) };
+  const admin = can('admin'), d = { units: 'US', hideMenuBar: true, soundOnStart: true, ...(S.config.brewDefaults || {}) };
   d._grainLabel = grainWtLabel(d.units);
   const f = paneForm(panelSetFields, d, () => { }, !admin);
   const save = guard(async () => {
