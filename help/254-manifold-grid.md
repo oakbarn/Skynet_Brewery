@@ -33,6 +33,8 @@ The grid is kept: it opens again the way you left it, from either place.
 3. Click a circle or a line to pick it, then **🗑 Delete** (or the Delete key). A circle's lines go with it.
 4. A valve (EV, MV, CV) picked: **↔ Horizontal** or **↕ Vertical** sets which way it sits (an arrow shows by its circle). Its lines
    leave it that way: a line that has to turn turns after the valve. Press it again to let its lines decide.
+5. **Double-click** a Motorized Valve (EV) or a Pump (P) to give it its **Interface** and **Port** right then. The Port list shows the
+   Ports from the Importer's file for that Interface first (marked imported), then its other free Ports. **No Port** takes it off.
 
 What is still wrong shows under the grid with a ⚠, and **🔨 Build** waits until it is fixed. A valve (EV, MV, CV) must sit on a
 straight line, not on a turn: put a Joint at the turn instead.
@@ -44,7 +46,7 @@ straight line, not on a turn: put a Joint at the turn instead.
   line). With two vessels of the same kind, the first circle is the vessel on the left. A vessel not on the Build Tab yet leaves the
   line open (a red end).
 - Then one pop-up, **🔌 Ports for the new Manifold**, lists each Motorized Valve and Pump with an **Interface** and a **Port**
-  dropdown beside it. 💾 Save gives each one its Port and its Suggested Name. Close leaves them with no Port: set it later in its
+  dropdown beside it. Each one starts on the Interface and Port you gave it with a double-click. 💾 Save gives each one its Port and its Suggested Name. Close leaves them with no Port: set it later in its
   Properties or the Wiring Table.
 - Save layout keeps it, as for anything else on the Build Tab.
 
@@ -53,6 +55,9 @@ straight line, not on a turn: put a Joint at the turn instead.
 When you opened the Importer's file with **📥** on the Setup Interview's Interfaces page, the grid has a **📥 From the import**
 button. It puts each motorized valve and pump of that file on the grid **where it sat on its Tab**, and each vessel you ticked on
 Vessel parts on the top row over its Temperature Probe. The file has no pipes, so there are no lines: you draw them.
+
+Not imported yet? On the Setup Interview's grid, **📥 Importer's file…** opens the Importer's file right there: its Interfaces come into the
+Interview (the Interface step finds them already in), then the valves and pumps go on the grid.
 
 - Hover a circle (or click it) to see its **Label** and its **Interface and Port**.
 - Two that sat on the same spot: the second one is put on the nearest free point. Move any circle by deleting it and putting it again.

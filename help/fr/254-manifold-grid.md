@@ -35,6 +35,9 @@ La grille est gardée : elle se rouvre comme vous l'avez laissée, depuis l'un o
 4. Une vanne (EV, MV, CV) choisie : **↔ Horizontal** ou **↕ Vertical** règle dans quel sens elle est posée (une flèche s'affiche près
    de son cercle). Ses lignes partent de ce côté : une ligne qui doit tourner tourne après la vanne. Appuyez encore pour laisser ses
    lignes décider.
+5. **Double-cliquez** une vanne motorisée (EV) ou une pompe (P) pour lui donner tout de suite son **Interface** et son **Port**. La
+   liste des ports montre d'abord les ports du fichier de l'Importer pour cette interface (marqués imported), puis ses autres ports
+   libres. **No Port** l'enlève.
 
 Ce qui ne va pas encore s'affiche sous la grille avec un ⚠, et **🔨 Build** attend que ce soit corrigé. Une vanne (EV, MV, CV) doit
 être sur une ligne droite, pas dans un virage : mettez plutôt un Joint au virage.
@@ -46,7 +49,7 @@ Ce qui ne va pas encore s'affiche sous la grille avec un ⚠, et **🔨 Build** 
   d'en haut (ou que c'est sa deuxième ligne). Avec deux cuves du même genre, le premier cercle est la cuve de gauche. Une cuve qui
   n'est pas encore sur le Build Tab laisse la ligne ouverte (une extrémité rouge).
 - Puis une seule fenêtre, **🔌 Ports for the new Manifold**, liste chaque vanne motorisée et chaque pompe avec une liste
-  **Interface** et une liste **Port** à côté. 💾 Save donne à chacune son port et son nom suggéré. Close les laisse sans port :
+  **Interface** et une liste **Port** à côté. Chacune commence sur l'interface et le port donnés par un double-clic. 💾 Save donne à chacune son port et son nom suggéré. Close les laisse sans port :
   réglez-le plus tard dans ses propriétés ou dans le Wiring Table.
 - Save layout le garde, comme tout ce qui est sur le Build Tab.
 
@@ -56,6 +59,9 @@ Quand vous avez ouvert le fichier de l'Importer avec **📥** sur la page Interf
 **📥 From the import**. Il place chaque vanne motorisée et chaque pompe de ce fichier sur la grille **là où elle était sur son
 onglet**, et chaque cuve cochée sur Vessel parts sur la rangée du haut, au-dessus de sa sonde de température. Le fichier n'a pas de
 tuyaux, donc il n'y a pas de lignes : c'est vous qui les tracez.
+
+Pas encore importé ? Sur la grille du Setup Interview, **📥 Importer's file…** ouvre le fichier de l'Importer sur place : ses interfaces
+entrent dans l'Interview (l'étape Interface les trouve déjà là), puis les vannes et les pompes vont sur la grille.
 
 - Passez la souris sur un cercle (ou cliquez-le) pour voir son **libellé** (Label) et son **interface et port**.
 - Deux qui étaient au même endroit : la deuxième est placée sur le point libre le plus proche. Pour déplacer un cercle, supprimez-le

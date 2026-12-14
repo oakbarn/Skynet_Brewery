@@ -8746,22 +8746,79 @@ function premadeBuild(vessels, pumps, plan, ws) {
 // The same grid from the Setup Interview (Draw my Own) and the Build Tab's Add equipment ➕ list ("Both"). The last grid is kept on the
 // Brain (brewDefaults.mfGrid, the Manifold Grid file) so it opens again as it was left. Pure parts: public/manifoldgrid.js.
 const MG_TIPS = {
-  tool: 'Pick a circle, then click a point of the grid to put it there. Click a circle, then another circle, to draw a line between them.',
+  tool: 'Pick a circle, then click a point of the grid to put it there. Click a circle, then another circle, to draw a line between them. Double-click a Motorized Valve or Pump to give it its Interface and Port.',
   del: 'Delete the circle or line picked (its lines go with a circle). The Delete key does the same.',
   build: 'Build it on the 🔨 Build Tab: the pipes, a Tee where three lines meet, an Elbow where a line turns, a Cross where four meet, and each valve, pump and piece of equipment. Then pick the Interface and Port of each piece that needs one.',
   open: 'Open a Manifold Grid file (.json), for example one an outside AI wrote from a picture of your drawing.',
   save: 'Save the grid as a Manifold Grid file (.json).',
   clear: 'Take every circle and line off the grid.',
+  impFile: 'Open the file the Importer saved: its Interfaces come into the Setup Interview, and its motorized valves and pumps can go on the grid with their Ports.',
   dir: 'Set the valve picked Horizontal (↔) or Vertical (↕): its lines leave it that way. Press it again to let its lines decide.',
   imp: 'Put the motorized valves and pumps of the Importer\'s file on the grid, where they sat on their Tab, and each vessel over its Temperature Probe. Each one keeps its Label and starts on its own Interface and Port after 🔨 Build. Then draw the lines.',
 };
+// Double-click a Motorized Valve or Pump circle: its Interface and Port right then (OakBarn Brewery, 2026-12-14: "If I add a Device Type,
+// I would like to be able to assign the Interface Port Right then by Double Click. If I have imported it would have the DDLB for existing
+// ports for the selected interface"). The Interfaces: the Build Tab's, the Interview's and the Importer's file's; the Ports: the imported
+// ones of that Interface first (the ones that fit first), then its free Ports. Kept on the circle (its "port"), so the 🔌 Ports pop-up
+// after 🔨 Build starts on it.
+const MG_PORT_CODES = ['EV', 'P'];
+const mgPortWords = p => p ? `${p.iface} Port ${p.port}${p.close ? ` + ${p.close}` : ''}` : '';
+function mgPortPop(m, n) {
+  const kind = n.code === 'P' ? 'pump' : 'valve';
+  const tmp = { name: '\0mg', ...(kind === 'pump' ? clone(PRESETS.pump) : skyDevPreset(MBV_TPL) || clone(PRESETS.valve)) };
+  const ip = importPortsClean(S.config.brewDefaults?.importPorts), items = ip?.items || [];
+  const devs = [...(draft?.devices || S.config.devices || [])], seen = new Set(devs.map(d => d.name));
+  for (const d of ifacesOf(S.config.brewDefaults || {})) if (!seen.has(d.name)) { seen.add(d.name); devs.push(d); }
+  const names = [...devs.map(d => d.name)]; for (const it of items) if (!seen.has(it.iface)) { seen.add(it.iface); names.push(it.iface); }
+  // the Ports other circles of the grid already have
+  const taken = new Set(m.nodes.filter(x => x !== n && x.port).flatMap(x => [x.port.port, x.port.close].filter(Boolean).map(q => `${x.port.iface}\0${q}`)));
+  return new Promise(res => {
+    const p = { iface: n.port?.iface || (names.length === 1 ? names[0] : ''), port: n.port?.port || '' };
+    const dlg = h('dialog', { class: 'miniDlg mgPortDlg', 'data-nomenu': '' }); document.body.append(dlg);
+    const box = h('div');
+    function draw() {
+      const ifSel = h('select', { 'aria-label': 'Interface' }, h('option', { value: '' }, '(pick)'), ...names.map(x => h('option', { value: x }, ifaceIdOf(x) ? `${ifaceIdOf(x)}: ${x}` : x)));
+      ifSel.value = p.iface; ifSel.onchange = () => { p.iface = ifSel.value; p.port = ''; draw(); };
+      const opts = [];
+      if (p.iface) {
+        const mine = items.filter(it => it.iface === p.iface && !it.probeIndex && !taken.has(`${p.iface}\0${it.port}`));
+        for (const it of [...mine.filter(it => itemFits(kind, it)), ...mine.filter(it => !itemFits(kind, it))])
+          opts.push([String(it.port), `${itemPortWords(it)}: ${ip.labels?.[it.key] || it.label || it.name || ''} (imported)`, it]);
+        const d = devs.find(x => x.name === p.iface);
+        if (d) for (const q of portChoices(tmp, p.iface, draft?.elements || S.config.elements || [], devs)) if (!opts.some(o => o[0] === q) && !taken.has(`${p.iface}\0${q}`)) opts.push([q, `Port ${q}`]);
+        if (p.port && !opts.some(o => o[0] === String(p.port))) opts.unshift([String(p.port), `Port ${p.port}`]);
+      }
+      const portSel = h('select', { class: 'pinSel', 'aria-label': 'Port' }, h('option', { value: '' }, !p.iface ? '(Interface first)' : opts.length ? 'Select Port…' : '(no free Port)'), ...opts.map(([v, t]) => h('option', { value: v }, t)));
+      portSel.value = String(p.port || ''); portSel.onchange = () => { p.port = portSel.value; };
+      box.replaceChildren(h('table', { class: 'grid' }, h('tbody', {},
+        h('tr', {}, h('td', {}, 'Interface'), h('td', {}, ifSel)), h('tr', {}, h('td', {}, 'Port'), h('td', {}, portSel)))),
+        ...(names.length ? [] : [h('p', { class: 'muted' }, 'No Interface yet: add one on the Interface step (or 📥 import the Importer\'s file there), or give it a Port after 🔨 Build.')]));
+    }
+    const save = h('button', { type: 'button', class: 'primary', title: 'Keep this Interface and Port on the circle. 🔨 Build starts it on them.' }, '💾 Save');
+    const none = h('button', { type: 'button', title: 'Take the Interface and Port off the circle.' }, 'No Port');
+    const close = h('button', { type: 'button', title: 'Close: nothing changes.' }, 'Close');
+    const x = h('button', { type: 'button', class: 'boxX', title: 'Close', 'aria-label': 'Close' }, '✕');
+    const done = v => { dlg.close(); dlg.remove(); res(v); };
+    close.onclick = x.onclick = () => done(false); dlg.oncancel = ev => { ev.preventDefault(); done(false); };
+    none.onclick = () => { delete n.port; done(true); };
+    save.onclick = () => {
+      if (!p.iface || !p.port) { toast('Pick the Interface and the Port, or press No Port.', true); return; }
+      // a Dual Throw valve's second Port stays only when it is still the imported Port it came with
+      const it = items.find(i => i.iface === p.iface && String(i.port) === String(p.port));
+      const close2 = n.port?.iface === p.iface && String(n.port?.port) === String(p.port) ? n.port.close : it?.close;
+      n.port = { iface: p.iface, port: String(p.port), ...(close2 && kind === 'valve' ? { close: String(close2) } : {}) }; done(true);
+    };
+    dlg.append(h('div', { class: 'bar dlgBar' }, h('h3', {}, `🔌 ${mgLabel(m, n)}${n.label ? `: ${n.label}` : ''}`), h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' }, save, none, close, x)), box);
+    draw(); dlg.showModal(); dlg.querySelector('select')?.focus();
+  });
+}
 const mgKept = () => { const f = S.config.brewDefaults?.mfGrid; return f ? mgFromFile(f).m || mgNew() : mgNew(); };
 async function mgKeep(m) {
   const bd = { ...(S.config.brewDefaults || {}), mfGrid: mgToFile(m) };
   await api('PUT', '/ui/settings', { brewDefaults: bd }); S.config.brewDefaults = bd;
 }
 // the grid pop-up; resolves with the grid on 🔨 Build, or null on Close (what was drawn is kept either way)
-function manifoldGridDialog({ build = true } = {}) {
+function manifoldGridDialog({ build = true, importer = null } = {}) {
   return new Promise(res => {
     let m = mgKept(), tool = 'EV', pick = null, from = null;
     const dlg = h('dialog', { class: 'mgDlg', 'data-nomenu': '' }); document.body.append(dlg);
@@ -8793,6 +8850,13 @@ function manifoldGridDialog({ build = true } = {}) {
       else { const r = mgAddNode(m, tool, +t.dataset.c, +t.dataset.r); if (r.error) toast(r.error, true); else { pick = { node: r.id }; from = null; } }
       draw();
     };
+    pic.ondblclick = guard(async ev => {
+      const t = ev.target.closest('[data-node]'); if (!t) return;
+      const n = m.nodes.find(q => q.id === +t.dataset.node); if (!n) return;
+      from = null; pick = { node: n.id };
+      if (!MG_PORT_CODES.includes(n.code)) { draw(); toast('Only a Motorized Valve (EV) or a Pump (P) takes an Interface and Port.'); return; }
+      if (await mgPortPop(m, n)) { draw(); try { await mgKeep(m); } catch { } } else draw();
+    });
     del.onclick = () => { if (pick?.node) mgDelNode(m, pick.node); else if (pick?.line) mgDelLine(m, pick.line); pick = from = null; draw(); };
     dlg.addEventListener('keydown', ev => {
       if ((ev.key === 'Delete' || ev.key === 'Backspace') && pick && !ev.target.closest('input,select,textarea')) { ev.preventDefault(); del.onclick(); }
@@ -8816,6 +8880,12 @@ function manifoldGridDialog({ build = true } = {}) {
       m = g.m; pick = from = null; draw();
       toast(`${g.placed} put on the grid from ${g.tab || 'the import'}. Hover a circle for its Label and Port, then draw the lines between them.${g.left.length ? ` No free point for: ${g.left.join(', ')}.` : ''}${g.problems.length ? ' ' + g.problems.join(' ') : ''}`, !!(g.left.length || g.problems.length), 12000);
     }) }, '📥 From the import');
+    // 📥 the Importer's file right here when none was brought in yet (Interview only)
+    const impF = h('button', { type: 'button', 'data-help': MG_TIPS.impFile, hidden: !importer || !!importPortsClean(ipNow()), onclick: guard(async () => {
+      if (!await importer()) return;
+      impF.hidden = !!importPortsClean(ipNow()); fromImp.hidden = !gridItems(ipNow()).length; draw();
+      if (!fromImp.hidden) fromImp.click();
+    }) }, '📥 Importer\'s file…');
     const saveF = h('button', { type: 'button', 'data-help': MG_TIPS.save, onclick: () => download('Manifold_Grid.json', JSON.stringify(mgToFile(m), null, 1), 'application/json') }, '💾 Save file');
     const clear = h('button', { type: 'button', 'data-help': MG_TIPS.clear, onclick: guard(async () => { if (m.nodes.length && !await skyConfirm('Take every circle and line off the grid?', { ok: 'Clear', danger: true })) return; m = mgNew(); pick = from = null; draw(); }) }, 'Clear');
     const bld = h('button', { type: 'button', class: 'primary', 'data-help': MG_TIPS.build }, build ? '🔨 Build' : '✔ Use this');
@@ -8826,7 +8896,7 @@ function manifoldGridDialog({ build = true } = {}) {
     dlg.oncancel = ev => { ev.preventDefault(); if (from) { from = null; draw(); } else done(null); };
     bld.onclick = () => done(m);
     dlg.append(h('div', { class: 'bar dlgBar' }, h('h3', {}, '▦ Manifold Grid ', helpIcon(['manifold-grid'], () => done(null))), h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' }, bld, close, x)),
-      tools, h('div', { class: 'bar' }, del, hBtn, vBtn, fromImp, open, saveF, clear, fileIn), note, pic, probs);
+      tools, h('div', { class: 'bar' }, del, hBtn, vBtn, impF, fromImp, open, saveF, clear, fileIn), note, pic, probs);
     drawTools(); draw(); dlg.showModal();
   });
 }
@@ -19985,6 +20055,20 @@ async function setupInterview({ first = false } = {}) {
       const strip = h('ol', { class: 'nsiSteps' }, ...steps.map((s, i) => stepShut(s, qs) ? h('li', { class: (i === now ? 'now ' : '') + 'setupNoSkip setupNoStep', title: shutTip(s) }, s)
         : h('li', { class: i === now ? 'now' : (s === 'Done' ? false : stepGreen(s, qs, answered)) ? 'done' : '',
         style: 'cursor:pointer', title: 'Go to this step', onclick: () => { if (s === 'Help Language' && q?.step !== 'Help Language') langFrom = at; go(s === 'Done' ? qs.length : firstOf(s, true)); } }, s)));
+      // ▦ the Manifold Grid from the Interview (Rule 5.48): with 📥 Interfaces from the Importer's file on it when nothing was imported yet
+      // (OakBarn Brewery, 2026-12-14, picked "A Import button on grid"): the same import as the Interface step's 📥, kept on the answers, so
+      // the circles can start on their imported Ports and the Interface step finds the Interfaces already in
+      const gridImport = async () => {
+        const r = await ivImportIfaces(a); if (!r) return false;
+        const put = putIfaces(a, r.ifaces, r.how, INTERFACES_MAX);
+        for (const n of IFACE_NUMS) answered.add(`iface${n}`); answered.add('interfaceCount');
+        if (put.full.length) toast(`No room for ${put.full.join(', ')}: the Setup Interview takes up to ${INTERFACES_MAX} Interfaces.`, true, 8000);
+        const ifs = ifacesOf(a), keep = r.keep;
+        if (await ivSharedPorts(keep, ifs)) { const roles = await ivVesselParts(keep, ifs, a); if (roles) { keep.roles = roles; keep.picks = rolePicks(a, devicesLeft(a), keep, new Set(ifs.map(i => i.name))); await ivImportMore(keep, ifs); } }
+        const bd = { ...(S.config.brewDefaults || {}), importPorts: keep }; S.config.brewDefaults = bd; ctx.defaults = bd;
+        await persist(); toast(`From ${r.keep.file}: ${put.added.length} added${put.updated.length ? `, ${put.updated.length} updated` : ''}`); return true;
+      };
+      const openGrid = async () => { await manifoldGridDialog({ build: false, importer: gridImport }); ctx.defaults = S.config.brewDefaults; draw(); };
       const next = () => {
         // nothing ticked on a page that lets Next go on (What is it used for?): like Skip, not answered; Finish waits for it
         if (q?.nextBlank && tickedOf(q) == null) return go(at + 1);
@@ -20156,7 +20240,7 @@ async function setupInterview({ first = false } = {}) {
               draw();
               // Draw my Own opens the Manifold Grid at once (OakBarn Brewery, 2026-12-14: "I never got to the build manifold grid"); its
               // ▦ button opens it again
-              if (e.target.checked && q.id === 'mfPick' && k === 'own') queueMicrotask(guard(async () => { await manifoldGridDialog({ build: false }); ctx.defaults = S.config.brewDefaults; draw(); }));
+              if (e.target.checked && q.id === 'mfPick' && k === 'own') queueMicrotask(guard(openGrid));
               // a tick with the Label still blank: a quick red note; the Label keeps the focus (OakBarn Brewery, 2026-12-06: "we need a
               // quick Red Pop up the label is mandatory and must be filled in before Next will unlock")
               if (lblBlank(q)) toast(LABEL_NEEDED, true);
@@ -20832,7 +20916,7 @@ async function setupInterview({ first = false } = {}) {
       if (!done && q.svg) { const sv = q.svg(a, ctx); if (sv) { const pic = h('div', { class: 'setupSvgPic' }); pic.innerHTML = sv; body.append(pic); } }
       // Draw my Own: ▦ the Manifold Grid (OakBarn Brewery, 2026-12-13, Rule 5.48); 🔨 Save and Build all builds what is drawn on it
       if (!done && q.id === 'mfPick' && a.mfPick === 'own') body.append(h('p', {}, h('button', { type: 'button', 'data-help': 'Draw your Manifold on a grid: circles (EV, MV, P ...) joined by lines. Save and Build all builds it on the Build Tab.',
-        onclick: guard(async () => { await manifoldGridDialog({ build: false }); ctx.defaults = S.config.brewDefaults; draw(); }) }, '▦ Draw it on the Manifold Grid…')));
+        onclick: guard(openGrid) }, '▦ Draw it on the Manifold Grid…')));
       // every question ends with Click to proceed: Next ▶ (OakBarn Brewery, 2026-11-28: "add to bottom of interview dialogs as a default");
       // a must one that is not answered yet has the ⛔ there too; "I will decide which do not get them": a question with proceed: false has none
       if (!done && q.kind !== 'branch' && q.proceed !== false && !body.querySelector('.setupProceed b')) body.append(h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ',
