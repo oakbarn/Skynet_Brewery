@@ -8524,6 +8524,12 @@ async function buildBrewery(a, how) {
   const placed = new Set(), made = [], under = {}, fails = [...leftOut.map(n => `${n}: left out on its Port pop-up; add it on the Build Tab.`)], vMade = [], pMade = [];
   let gridAfter = null;      // the Manifold Grid's valves and pumps that need a Port (Rule 5.48)
   const was0 = new Set(draft.graphics.map(x => x.id)), wasEl0 = new Set(draft.elements);      // what was there before the vessels (to center them after)
+  // an All in One's built-in pump: a Manual Pump Widget under it (OakBarn Brewery, 2026-12-14, 804 test: "it is a manual Pump"), from its
+  // Template or built from the answers (Robobrew, Braumeister ...)
+  const aioPumpPut = (g, tg) => { if (!aioPumpOf(a, tg)) return; const u = under[tg];
+    const e = { type: MANUAL_PUMP_TYPE, subtype: 'pump', label: `${g.label || g.name} Pump`, workspace: tab, x: u.x + u.n * 180, y: u.y, w: 150, h: 150, ipIn: 'left', ipOut: 'right',
+      imageOff: pumpPic(AIO_PUMP_MODEL), cover: 'None', imageOverlay: newOverlay('pump'), hideValue: true, tap: 'toggle', onText: 'ON', offText: 'OFF', confirmation: true };
+    u.n++; e.name = widgetSuggestion(e); autoNamed.add(e); keepOnBuild(e); stackNew(e); draft.elements.push(e); made.push(e.label); };
   let left = BUILD_AREAS.vessel.x;      // each vessel to the right of the one before, in the order picked (left to right), in the Vessel Reservation Area
   for (const tg of (how?.order?.length ? how.order : buildTargets(a))) {
     // an All in One picked by its picture: placed from its Vessel Template (its IPs, and the Brewzilla's QD hose, come with it); its
@@ -8534,10 +8540,7 @@ async function buildBrewery(a, how) {
       left += (+g.w || 200) + 120; made.push(g.label || g.name); vMade.push(g); under[tg] = { x: +g.x || 0, y: (+g.y || 0) + (+g.h || 300) + 30, n: 0, w: +g.w || 200 };
       // its built-in pump: a Manual Pump Widget under it (OakBarn Brewery, 2026-12-14, 804 test: "it is a manual Pump"), unless its own
       // Controls already have a Pump switch (the hand-set 65 L Brewzilla, Rule 5.39)
-      if (aioPumpOf(a, tg) && !APPLIANCES[tt.appliance]?.switches.some(([k]) => k === 'pump')) {
-        const u = under[tg], e = { type: MANUAL_PUMP_TYPE, subtype: 'pump', label: `${g.label || g.name} Pump`, workspace: tab, x: u.x + u.n * 180, y: u.y, w: 150, h: 150, ipIn: 'left', ipOut: 'right',
-          imageOff: pumpPic(AIO_PUMP_MODEL), cover: 'None', imageOverlay: newOverlay('pump'), hideValue: true, tap: 'toggle', onText: 'ON', offText: 'OFF', confirmation: true };
-        u.n++; e.name = widgetSuggestion(e); autoNamed.add(e); keepOnBuild(e); stackNew(e); draft.elements.push(e); made.push(e.label); }
+      if (!APPLIANCES[tt.appliance]?.switches.some(([k]) => k === 'pump')) aioPumpPut(g, tg);
       continue; }
     const w = interviewPot(a, tg), pr = devs[`${tg}_probe`];
     w.workspace = tab;
@@ -8565,6 +8568,7 @@ async function buildBrewery(a, how) {
       for (const x of draft.graphics) if (isQd(x)) qdOnto(x);
       left = Math.max(ext()[1], (+g.x || 0) + (+g.w || 200)) + 60; }
     made.push(g.label || g.name); vMade.push(g); under[tg] = { x: +g.x || 0, y: (+g.y || 0) + (+g.h || 300) + 30, n: 0, w: +g.w || 200 };
+    aioPumpPut(g, tg);      // an All in One with no Template (Robobrew, Braumeister ...)
     const want = Object.entries(g.vbWant || {}).filter(([k, kind]) => POT_PORT_KINDS.includes(kind) && devs[`${tg}_${BUILD_SPOT_DEV[k]}`]);
     if (!want.length) continue;
     const o = {};
