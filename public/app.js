@@ -20301,8 +20301,17 @@ async function setupInterview({ first = false } = {}) {
       if (out.helpLang && answered.has('helpLang')) { try { localStorage.setItem(LANG_KEY, out.helpLang); } catch { } refreshBalloonLang(); }
     }).catch(e => toast('Setup Interview: the answer was not saved: ' + e.message, true)); return saving; };
     // the Importer program, from the Plan page's .brucfg Import Tick Box: the answers so far are saved, then the interview closes
-    const toImporter = guard(async () => { await api('POST', '/ui/importer/start');
-      await saving; await save(); toast('The Importer is starting in its own window. Your answers so far are saved.'); end('importer'); });
+    // the Importer runs on the Brain computer and answers there only (localhost): this browser opens it when it is on that computer. A
+    // new tab is opened at once, on the click, so the browser lets it; it goes to the Importer once it answers
+    const toImporter = async () => {
+      const here = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname), tab = here ? window.open('about:blank', '_blank') : null;
+      try { const r = await api('POST', '/ui/importer/start'), url = `http://localhost:${r.port || 8095}`;
+        if (tab) tab.location.href = url;
+        await saving; await save();
+        toast(here ? (tab ? 'The Importer is open in a new tab. Your answers so far are saved.' : `Your browser blocked the new tab: open ${url}. Your answers so far are saved.`)
+          : `The Importer is running on the Brain computer: open ${url} there. Your answers so far are saved.`, here && !tab, 8000);
+        end('importer');
+      } catch (err) { tab?.close(); toast(err.message, true, 8000); } };
     const close = guard(async () => {
       const qs = shownQuestions(a, ctx);
       // Close always works ("they can go back and close at any time"): before steps 1 and 2 are answered, the red pop-up says they
