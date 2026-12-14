@@ -33,8 +33,11 @@ The valves are set in their order:
 3. The other **Manual** valves are not asked one at a time. They go on the one blue pop-up at the end, marked ✋.
 4. **Every time**, before a pump starts or tap water flows, **one blue pop-up** asks **Is the manifold set correctly?** It lists the
    Set's valves and their positions in order: the ones you set by hand are marked ✋ (every Manual valve in the Set, also the ones
-   that already had their own Done), and the Isolation Valve is marked. Set the ✋ valves, check the list, then press **✔ Yes, go
-   on**. **↻ Set it again** runs the Set again and asks again. Done by voice or MQTT is Yes.
+   that already had their own Done), and the Isolation Valve is marked. Set the ✋ valves, check the list, then press **✔ Yes**.
+   Done by voice or MQTT is Yes. **✖ No**: a second pop-up asks you to set the valves by hand as listed, and to correct the Manifold
+   Set or the Process later (the log notes it). Press **✔ Confirm Manually set: Manifold Ready** and the flow goes on. Or press
+   **✎ Fix the Set and run it again**: a bar at the top has **✎ Open the Manifold Set**. Fix the Set, press **Save**, then
+   **↻ Run it again**: the fixed Set runs and asks again, so the fix is tested on the brew day. Confirm Manually set is still there.
 5. The **Isolation Valve** is set last, after the check (in a transfer, after the pump starts).
 
 ## Skynet Sets and User Sets

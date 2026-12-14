@@ -36,8 +36,11 @@ Les vannes sont réglées dans leur ordre :
 4. **À chaque fois**, avant qu'une pompe démarre ou que l'eau du robinet coule, **une seule fenêtre bleue** demande **Le collecteur
    est-il bien réglé ?** Elle liste les vannes du Set et leurs positions dans l'ordre : celles à régler à la main sont marquées ✋
    (toutes les vannes manuelles du Set, même celles qui ont déjà eu leur propre Done), et l'Isolation Valve est marquée. Réglez les
-   vannes ✋, vérifiez la liste, puis appuyez sur **✔ Yes, go on**. **↻ Set it again** relance le Set et redemande. Done par la voix
-   ou par MQTT vaut Yes.
+   vannes ✋, vérifiez la liste, puis appuyez sur **✔ Yes**. Done par la voix ou par MQTT vaut Yes. **✖ No** : une deuxième fenêtre
+   vous demande de régler les vannes à la main comme listé, et de corriger le Manifold Set ou le Process plus tard (le journal le
+   note). Appuyez sur **✔ Confirm Manually set: Manifold Ready** et le débit continue. Ou appuyez sur **✎ Fix the Set and run it
+   again** : une barre en haut a **✎ Open the Manifold Set**. Corrigez le Set, appuyez sur **Save**, puis sur **↻ Run it again** : le
+   Set corrigé est relancé et redemande, donc la correction est testée le jour du brassage. Confirm Manually set est toujours là.
 5. L'**Isolation Valve** est réglée en dernier, après la vérification (dans un transfert, après le démarrage de la pompe).
 
 ## Sets Skynet et Sets de l'utilisateur {#skynet-sets-and-user-sets}

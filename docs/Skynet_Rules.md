@@ -7054,8 +7054,16 @@ daisy chain with all Valves and Positions listed and a single done rather than f
   back process always ask if the Manifold is set Correctly"; "Before having a pump or tap water flow"; picked "A One Pop Up"): that one
   blue pop-up comes **every time**, also when every Manual valve had its own Done or the Set is all motorized, after the valves are set
   and **before a pump starts or tap water flows**. It asks **Is the manifold "Name" set correctly?** and lists every valve and position
-  in order (the Manual ones still to set marked by hand, the Isolation Valve marked), with **✔ Yes, go on** and **↻ Set it again** (the
-  Set runs again, then asks again; recommendation taken, the card on what No does is open). Done by MQTT or voice (Rule 6.14) = Yes.
+  in order (the Manual ones still to set marked by hand, the Isolation Valve marked), with **✔ Yes** and **✖ No**. Done by MQTT or
+  voice (Rule 6.14) = Yes. **No** (OakBarn Brewery, 2026-12-13: "It is just a confirmation that the valves are set. Answer no, the
+  Popup set the valves manually and note to correct the process or choices the Confirm Manually set and Manifold Ready"): a second
+  blue pop-up says to set the valves by hand as listed and to correct the Manifold Set or the Process later (the log notes it too); its
+  **✔ Confirm Manually set: Manifold Ready** lets the flow go on. Its other button, **✎ Fix the Set and run it again** (OakBarn
+  Brewery, 2026-12-13: "an option to pop up the choices again and re run the manifold as another option so the correction is made and
+  tested during the brew day that way it is fixed and no going to occur the next time"), puts a bar on top (the screen stays free) with
+  **✎ Open the Manifold Set** (Default settings, admin), **↻ Run it again** (the Set as just saved runs again, then the check again) and
+  **✔ Confirm Manually set: Manifold Ready**. Either way the flow goes on: never a loop or a third ask ("Do not prevent from going on
+  by user but after the second confirmation assume it is set correctly").
 - **Isolation Valve** (OakBarn Brewery, 2026-12-13: "the last valve is an isolation Valve (Check Box and only one allowed, last one
   checked is the isolation Valve). That will Open after the flow is started so there is no backflow or drain"): a tick on a row, **one
   per Set** (ticking another moves it). It is set **last, after the check and after the flow starts** (a transfer turns its pump on
@@ -8915,7 +8923,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
-- 2026-12-13: Rule 16.17 changed (OakBarn Brewery: "always ask if the Manifold is set Correctly", "Before having a pump or tap water flow", "A One Pop Up"; the Isolation Valve tick; the flow time with an Isolation Valve or a hand valve, "for pump flows also"): the one blue check every time (Yes / Set it again; replaces the "no blue pop-up when..." line), the Isolation Valve (one per Set, opens after the flow starts, closes first), Seconds to open a hand valve (20) on the Transfer Profile. Rule 16.15 note amended. Help 256, 250 (and French). Checked against both programs: the BruControl Import has no Manifold Sets.
+- 2026-12-13: Rule 16.17 changed (OakBarn Brewery: "always ask if the Manifold is set Correctly", "Before having a pump or tap water flow", "A One Pop Up"; the Isolation Valve tick; the flow time with an Isolation Valve or a hand valve, "for pump flows also"): the one blue check every time (Yes / No, No = set by hand + Confirm Manually set: Manifold Ready, or Fix the Set and run it again; replaces the "no blue pop-up when..." line), the Isolation Valve (one per Set, opens after the flow starts, closes first), Seconds to open a hand valve (20) on the Transfer Profile. Rule 16.15 note amended. Help 256, 250 (and French). Checked against both programs: the BruControl Import has no Manifold Sets.
 - 2026-12-13: Added Rule 5.50 Chillers, filters, strainers and the Wort Grant by name (OakBarn Brewery: "No way to add a chiller on the build tab", "it does nothing"): picking a Type opens its Add list; Add equipment ➕ lists Counterflow, Plate, Immersion, Copper Coil, Trub filter, Hop Rocket, Y Strainer, Bazooka Screen, Water filter and Wort Grant by name first; new Wort Grant kind and Y Strainer / Bazooka Screen / Water filter Templates with their IPs (Skynet pictures 303-306).
 - 2026-12-13: Rule 16.17 added (OakBarn Brewery: named "back house" manifold daisy chains): Manifold Sets on Default settings, kept with the Schema; `set_manifold "Name"`; motorized valves by themselves, Manual ones Wait for Done or one blue list at the end with one Done; Skynet (canned) and User Sets; an empty Skynet Set = red pop-up then blue (one exception to Rule 16.5, his pick). Rule 16.15 amended: a Transfer Profile row may pick a Manifold Set (recommendation taken); the sample's seven rows do; a Schema saved before them gets its Sets once when it loads. Help 256, 250, 155 (and French). Checked against both programs: the BruControl Import has no Manifold Sets.
 - 2026-12-13: Rule 2.75 vessel box focus (OakBarn Brewery, his Vessel # 2 picture: "if a vessel has a sparge Arm those fields should get focus before the next button"; "Both should work the same"): the Tab key follows the same focus order as Enter (3B, 11A, 11B ... Next ▶), Shift+Tab back, Tab on Next ▶ back to the first. Checked against both programs: Panel only.

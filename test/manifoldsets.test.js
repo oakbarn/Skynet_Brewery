@@ -1,6 +1,6 @@
 // Manifold Sets (OakBarn Brewery, 2026-12-13, Rule 16.17): set_manifold "Name" runs the Set's valves in order; motorized ones by
 // themselves, a Manual one with Wait for Done stops the chain; then ALWAYS one blue check (Is the manifold set correctly? Yes / Set it
-// again) that lists every valve; the Isolation Valve is set last, after the check and after the flow starts
+// No) that lists every valve; the Isolation Valve is set last, after the check and after the flow starts
 import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import { Store } from '../lib/store.js';
@@ -63,7 +63,7 @@ assert.ok(await until(() => eng.valveList()[0]?.good));
 const blue = eng.valveList()[0];
 assert.equal(eng.valveList().length, 1, 'ONE blue pop-up');
 assert.match(blue.label, /Is the manifold "Mix" set correctly\? Set the valves marked by hand first\./);
-assert.deepEqual(blue.choices.map(c => c[1]), ['yes', 'again']);
+assert.deepEqual(blue.choices.map(c => c[1]), ['yes', 'no']);
 for (const w of ['1. HLT out: Closed', '2. Hand 1: Open  ✋ by hand', '3. To HLT: Open', '4. Hand 2: Open  ✋ by hand', '5. Hand 3: Closed  ✋ by hand']) assert.ok(blue.label.includes(w), w);
 eng.pressDone('');
 assert.ok(await until(() => store.getProp('Done', 'value') === 1));
@@ -82,18 +82,42 @@ eng.pressDone('');
 assert.ok(await until(() => store.getProp('Done', 'value') === 2));
 assert.equal(store.getProp('M1', 'state'), false);
 
-// motorized only: set by themselves, then the check; Set it again runs the chain again and asks again
+// motorized only: set by themselves, then the check; No: a second pop-up says to set them by hand and correct the Set or the
+// Process, and its one button (Confirm Manually set: Manifold Ready) lets the flow go on
 eng.write('mo', 'set_manifold "Motor only"\nDone = 3\n');
 eng.start('mo');
 assert.ok(await until(() => eng.valveList()[0]?.good));
 assert.equal(store.getProp('M1', 'state') && store.getProp('M2', 'state'), true);
-store.setProp('M2', 'state', false);
-eng.confirmValve(eng.valveList()[0].name, 'again');
-assert.ok(await until(() => said.some(m => /Motor only: set again/.test(m))));
-assert.ok(await until(() => eng.valveList()[0]?.good), 'asked again');
-assert.equal(store.getProp('M2', 'state'), true, 'set again');
-eng.confirmValve(eng.valveList()[0].name, 'yes');
+const chk = eng.valveList()[0];
+eng.confirmValve(chk.name, 'no');
+assert.ok(await until(() => eng.valveList()[0]?.choices?.[0]?.[1] === 'ready'), 'the second pop-up');
+assert.match(eng.valveList()[0].label, /Set the manifold "Motor only" by hand, as listed:[\s\S]*correct the Manifold Set or the Process/);
+assert.match(eng.valveList()[0].choices[0][0], /Confirm Manually set: Manifold Ready/);
+assert.ok(said.some(m => /Motor only: answered No, set by hand\. Correct the Manifold Set or the Process/.test(m)), 'noted in the log');
+assert.notEqual(store.getProp('Done', 'value'), 3, 'waits for the confirm');
+assert.deepEqual(eng.valveList()[0].choices.map(c => c[1]), ['ready', 'fix']);
+eng.confirmValve(eng.valveList()[0].name, 'ready');
 assert.ok(await until(() => store.getProp('Done', 'value') === 3));
+
+// No, then Fix the Set: a bar on top (free) with Open the Manifold Set; the Set is fixed and saved, Run it again runs the fixed Set and
+// asks the check again
+store.setProp('M1', 'state', false); store.setProp('M2', 'state', false);
+eng.write('fx', 'set_manifold "Motor only"\nDone = 7\n'); eng.start('fx');
+assert.ok(await until(() => eng.valveList()[0]?.good && /set correctly/.test(eng.valveList()[0].label)));
+eng.confirmValve(eng.valveList()[0].name, 'no');
+assert.ok(await until(() => eng.valveList()[0]?.choices?.some(c => c[1] === 'fix')));
+eng.confirmValve(eng.valveList()[0].name, 'fix');
+assert.ok(await until(() => eng.valveList()[0]?.fixSet === 'Motor only'), 'the Fix bar');
+const fx = eng.valveList()[0];
+assert.ok(fx.free, 'a bar, so the Set can be opened and saved'); assert.deepEqual(fx.choices.map(c => c[1]), ['rerun', 'ready']);
+store.config.manifoldSets.find(m => m.name === 'Motor only').steps[1].open = false;      // fixed: M2 Close
+eng.confirmValve(fx.name, 'rerun');
+assert.ok(await until(() => said.some(m => /Motor only: run again/.test(m))));
+assert.ok(await until(() => eng.valveList()[0]?.good && /set correctly/.test(eng.valveList()[0].label)), 'the check again');
+assert.match(eng.valveList()[0].label, /2\. HLT out: Closed/, 'the fixed Set');
+assert.equal(store.getProp('M2', 'state'), false);
+assert.equal(eng.pressDone(''), '');
+assert.ok(await until(() => store.getProp('Done', 'value') === 7));
 
 // the Isolation Valve: listed with its tag, set only after the check (step 1 in the list, last in time)
 store.setProp('M2', 'state', false); store.setProp('M1', 'state', true);

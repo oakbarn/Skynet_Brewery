@@ -445,9 +445,12 @@ function renderMvAsks(list) {
     if (a.free) {
       bar.append(h('div', { class: 'mvAskRow askTabRow' },
         (n => (setRich(n, a.label), n))(h('div', { class: 'valveDo', style: 'white-space: pre-line' })),
-        h('div', { class: 'bar' }, h('span', { class: 'muted' }, `The Process ${a.process} waits until you press Done. You can run the Tab; Edit layout waits.`), h('span', { class: 'spacer' }),
-          can('operator') ? h('button', { class: 'primary', onclick: guard(() => api('POST', '/ui/valve/confirm', { name: a.name })) }, '✔ Done')
-            : h('span', { class: 'muted' }, 'An operator or admin must press Done.'))));
+        h('div', { class: 'bar' }, h('span', { class: 'muted' }, `The Process ${a.process} waits until you ${a.choices ? 'pick one' : 'press Done'}. You can run the Tab; Edit layout waits.`), h('span', { class: 'spacer' }),
+          // Fix the Set (Rule 16.17): a button opens the Manifold Set on Default settings; its choices answer the Process
+          a.fixSet && can('admin') ? h('button', { title: 'Opens the Manifold Sets on Default settings. Fix the Set, press Save, then Run it again.', onclick: () => { openMenuTab('default'); setTimeout(() => { const el = $('#sec-manifoldsets'); if (el) showPart(el); }, 50); } }, '✎ Open the Manifold Set') : '',
+          !can('operator') ? h('span', { class: 'muted' }, `An operator or admin must ${a.choices ? 'pick one' : 'press Done'}.`)
+            : a.choices ? a.choices.map(([t, v], i) => h('button', { class: i ? '' : 'primary', onclick: guard(() => api('POST', '/ui/valve/confirm', { name: a.name, value: v })) }, t))
+            : h('button', { class: 'primary', onclick: guard(() => api('POST', '/ui/valve/confirm', { name: a.name })) }, '✔ Done'))));
       continue;
     }
     const g = S.config.graphics.find(x => isMv(x) && x.name === a.name), tab = g?.workspace;
