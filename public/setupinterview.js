@@ -543,7 +543,7 @@ export const processNamesOf = (w, a, v) => processFieldsOf(w, a, v).map(([f]) =>
 // the Process boxes a vessel has, each with the General Type its names are for: an All in One Skynet runs has all three (4C. Boil, 4D. Mash,
 // 4E. HLT); any other vessel its 4C. Process when it has an Electronic probe and a Brew Kettle, Mash Tun or HLT General Type
 export const PROCESS_ROLES = [['process', 'Brew Kettle', 'Boil'], ['processMash', 'Mash Tun', 'Mash'], ['processHlt', 'HLT', 'HLT']];
-export const processFieldsOf = (w, a, v) => w.aio ? (a?.[v + 'Skynet'] === false ? [] : PROCESS_ROLES.map(([f, t]) => [f, t]))
+export const processFieldsOf = (w, a, v) => w.aio ? (a?.[v + 'Skynet'] === false ? [] : PROCESS_ROLES.map(([f, t]) => [f, t])) : w.oneAll ? PROCESS_ROLES.map(([f, t]) => [f, t])
   : w.tempKind === 'electronic' && VESSEL_PROCESS[w.vtype] ? [['process', w.vtype]] : [];
 // the vessels that could do each job (a General Type: Brew Kettle, Mash Tun, HLT), as [vessel, its Process box]. Two or more for one job:
 // every one of them starts on Choose, and the names are picked on Brewing Processes after the last vessel (OakBarn Brewery, 2026-12-14,
@@ -645,6 +645,9 @@ export function interviewPot(a, v, box = true, taken = null, share = true) {
     if (shared.includes(t)) { const x = bx?.[k]; w[k] = x === 'none' || l.includes(x) ? x : l.find(y => !tk.has(y)) || ''; return; }
     if (!(l.includes(w[k]) && bx?.[k] !== undefined)) w[k] = l.find(x => !tk.has(x)) || l[0] || ''; };
   free('process', vesselProcesses(w.vtype), w.vtype);
+  // One Pot (one Hot Side vessel) with an Electronic probe does every job: a Boil, a Mash and an HLT Process name, as an All in One and a BIAB
+  // (OakBarn Brewery, 2026-12-14, 804 test: "one pot gets all three Brew, HLT and Mash same as all in one and BIAB")
+  if (v === 'vessel' && w.tempKind === 'electronic' && !w.aio) { w.oneAll = true; for (const [k, t] of PROCESS_ROLES) free(k, vesselProcesses(t), t); }
   // an All in One among 2 or more vessels: its own box (OakBarn Brewery, 2026-12-02, his 4.5 picture): All in One, Center Low Outlet,
   // an Electronic probe inside it, Electric Heating Element(s), a Process name for each of Boil, Mash and HLT, and its Graphic
   if (heat === 'aio' && v !== 'vessel') { Object.assign(w, { aio: true, vtype: 'All in One', outlet: 'low', tempKind: 'electronic', heat: 'element' });
@@ -2040,7 +2043,11 @@ export function answerWords(q, v, ctx, a) {
 export const BOX_FOCUS = [['outletValve', '3A. Drain Valve', true, true], ['falseBottom', '3B. False Bottom'], ['_probe4', '4. Probe Type', true], ['tangentialValve', '5A. Tangential Valve', true],
   ['heat', '10. How Heated'], ['heaterMethod', 'Method'], ['gas', '10A. Gas'], ['steamPick', '12A. Steam Slayer IP'], ['spargeShut', '11A. Sparge Return'], ['spargeTee', '11B. Temperature Probe'],
   // each Additional IP's Fitting must be picked off Choose, as the Drain Valve, after the rest (OakBarn Brewery, 2026-12-13: "replace with fitting")
-  ['xc0', '14. Additional IP: Fitting', true], ['xc1', '14. Additional IP 2: Fitting', true], ['xc2', '14. Additional IP 3: Fitting', true], ['xc3', '14. Additional IP 4: Fitting', true]];
+  // each Additional IP that is there: 14. Additional IP, IP Type, Fitting, then 14A. IP Label, in the focus order every time (OakBarn
+  // Brewery, 2026-12-14, 804 test 4.20 picture: "these in the focus chain if there is an additional IP"); the Fitting is still a must
+  ...[0, 1, 2, 3].flatMap(i => { const n = i ? ` ${i + 1}` : '';
+    return [['xp' + i, `14. Additional IP${n}`, false, true], ['xt' + i, `14. Additional IP${n}: IP Type`, false, true], ['xc' + i, `14. Additional IP${n}: Fitting`, true, true],
+      ['xl' + i, `14A. IP Label${n}`, false, true]]; })];
 // the place of Additional IP i: its row on the box, else the i-th of w.extras
 const extraAt = (w, i) => w['xp' + i] ?? Object.keys(w.extras || {})[i];
 const extraFitOf = (w, i) => w['xc' + i] ?? w.extraFits?.[extraAt(w, i)];
@@ -2049,7 +2056,7 @@ const extraFitOf = (w, i) => w['xc' + i] ?? w.extraFits?.[extraAt(w, i)];
 // with a Gas Burner, after 5A
 export const boxShows = (w, k) => !w || w.aio || w.simplePot ? false : k === 'outletValve' ? !!w.outlet && w.outlet !== 'none' : k === 'tangentialValve' ? !!w.tangential && w.tangential !== 'none'
   : k === '_probe4' ? !!w.tempKind && w.tempKind !== 'none' : k === 'spargeShut' || k === 'spargeTee' ? !!w.sparge && w.sparge !== 'none'
-  : k === 'steamPick' ? !!w.steam && w.steam !== 'none' : k === 'gas' ? w.heat === 'gas' : k === 'heat' ? true : k === 'heaterMethod' ? !!w.heat && w.heat !== 'none' && w.heat !== 'gas' : /^xc\d$/.test(k) ? !w._noPart?.xp0 && !!extraAt(w, +k[2])
+  : k === 'steamPick' ? !!w.steam && w.steam !== 'none' : k === 'gas' ? w.heat === 'gas' : k === 'heat' ? true : k === 'heaterMethod' ? !!w.heat && w.heat !== 'none' && w.heat !== 'gas' : /^x[ptcl]\d$/.test(k) ? !w._noPart?.xp0 && !!extraAt(w, +k[2])
   : k === 'falseBottom';      // the False Bottom: on a Mash Tun's box only (the page knows)
 export const boxMustMissing = w => BOX_FOCUS.filter(([k, , must]) => must && boxShows(w, k) && (k === '_probe4' ? w.tempKind === 'electronic' && !w.probeType : /^xc\d$/.test(k) ? !extraFitOf(w, +k[2]) : !w[k]));      // 4: an Electronic probe needs its type
 // a typed answer that is no good (null: fine)
