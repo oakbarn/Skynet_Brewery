@@ -111,7 +111,7 @@ assert.equal(store.getProp('MB_D40_DO_HA~Pi_BH', 'state'), true);
   assert.match(app, /\['temperature', 'digitalIn', 'analogIn'\]\.includes\(w\.type\) \? 'get' : 'getput'/);
   // the Setup Interview too (2026-12-11, "Did not automatically set .api"): its pump box starts it and keeps it, and its build gives every new one it
   assert.match(app, /dbToWork\(work\); work\.apiName = an; \}/);
-  assert.match(app, /Object\.assign\(w, dbOfBox\(w, pumpBoxOf\(a, n\)\)\); a\[q\.id\] = pumpBoxClean\(w\);/);
+  assert.match(app, /Object\.assign\(w, dbOfBox\(w, pumpBoxOf\(a, n\)\)\); (?:if [^;]*; )?a\[q\.id\] = pumpBoxClean\(w\);/);
   assert.match(app, /readFields\(obj, body\); unfill\(\); obj\._afterAttr\?\.\(\);/);
   assert.match(app, /apiStartNew\(draft\.elements\.filter\(e => !wasEl0\.has\(e\)\)\);/);
   const { PUMP_BOX_KEYS } = await import('../public/setupinterview.js');

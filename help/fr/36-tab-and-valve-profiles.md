@@ -64,4 +64,4 @@ Vous ne choisissez le Valve Profile **qu'au moment de créer une nouvelle vanne*
 
 ## Pump Profile {#pump-profile}
 
-Une nouvelle pompe commence toujours avec le **Default Pump Profile** : Right, pas de Cover, Hose (tuyau souple), et l'Overlay anneau vert lumineux. Il n'y a pas de choix de Pump Profile dans la case d'ajout de pompe ni dans le Setup Interview, et pas d'onglet Pump Profile dans le ☰ Menu (OakBarn Brewery, 2026-11-30 : presque personne ne fait le sien). Changez n'importe quelle case de la nouvelle pompe dans sa case d'ajout ou ses Properties.
+Une nouvelle pompe commence toujours avec le **Default Pump Profile** : Right, pas de Cover et Hose (tuyau souple), avec l'**Overlay** réglé dans ☰ Menu > Default settings > Pumps > **Overlay** (l'éclair au départ). Il n'y a pas de choix de Pump Profile dans la case d'ajout de pompe ni dans le Setup Interview, et pas d'onglet Pump Profile dans le ☰ Menu (OakBarn Brewery, 2026-11-30 : presque personne ne fait le sien). Changez n'importe quelle case de la nouvelle pompe dans sa case d'ajout ou ses Properties.

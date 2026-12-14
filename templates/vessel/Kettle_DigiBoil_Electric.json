@@ -5,8 +5,8 @@
   "image": "Images/Skynet/Vessels/Vessel_DigiBoil.svg",
   "heatKind": "electric",
   "std": {
-    "type": "TC",
-    "size": 1.5
+    "type": "BSPMRc",
+    "size": 0.5
   },
   "size": [
     180,
@@ -16,8 +16,9 @@
     "outlet": {
       "installed": true,
       "position": "Center Bottom",
-      "fitting": "Valve_90"
+      "fitting": "Valve_90",
+      "label": "1/2 in BSP spigot"
     }
   },
-  "notes": "A DigiBoil all-in-one electric kettle (Fritz's drawing): the element is built in, so it only comes as an electric Template. Its tap is at the bottom middle. It has no thermowell: its own thermometer is inside and the panel can't read it, so there is no probe to pick."
+  "notes": "A DigiBoil all-in-one electric kettle (Fritz's drawing): the element is built in, so it only comes as an electric Template. Its tap is at the bottom middle: a 1/2 in BSP spigot (OakBarn Brewery, 2026-12-14). It has no thermowell: its own thermometer is inside and the panel can't read it, so there is no probe to pick."
 }
