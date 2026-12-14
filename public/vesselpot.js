@@ -33,8 +33,9 @@ export const POT_VALVES = [['mballElbow', 'Manual Ball Valve with Elbow'], ['mot
   // no valve, the opening left open (OakBarn Brewery, 2026-11-29, the Setup Interview's Manual Valves: "Also add None")
   // None is Open IP (OakBarn Brewery, 2026-12-05, his Tangential Valve picture: "None becomes Open IP")
   ['none', 'Open IP']];      // KISS (OakBarn Brewery, 2026-11-30): no words in ( ) on a dropdown; they are in the hover help
-// an Additional IP: open, or closed with an End Cap
-export const POT_IP_END = [['open', 'Open'], ['cap', 'End Cap (closed)']];
+// an Additional IP's Fitting: the same list as the Drain Valve (OakBarn Brewery, 2026-12-13, his vessel box picture: "get rid of 14c and
+// replace with fitting"); End Cap (closed) closes it, Open IP leaves it open
+export const potFitMotor = f => /motor|mbfly/i.test(String(f || ''));      // a Motorized valve: its Device is picked or added on the Build Tab
 // a Mash Tun's False Bottom (2026-11-27 8:32 PM): its Height above the Bottom. The Outlet is below it, so the Outlet keeps its usual height
 // ("the Outlet is below the false bottom so the standard height is probably correct"); blank = none
 export const potIsMash = w => /mash/i.test(String(w.vtype || ''));
