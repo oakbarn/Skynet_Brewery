@@ -898,6 +898,8 @@ $('#saveBtn').onclick = async () => {
     box.innerHTML = `<p>✅ Saved <b>${esc(r.file)}</b> in <code>${esc(r.folder)}</code>, and the same file as <b>${esc(r.latest)}</b> (the Setup Interview opens ${esc(r.latest)} by itself).</p>
       <p>${r.interfaces} Interfaces, ${r.tabs} Tabs, ${r.items} items on a board port, ${r.placeholders} Placeholders${r.warnings ? `, ${r.warnings} notes for the report` : ''}.</p>
       <p>Connect your brewery: ${r.links} connection(s) kept${r.loose ? `, ${r.loose} pump(s) or valve(s) not joined yet` : ''}. The pipes and hoses are drawn when the Vessels are built (a later Import step).</p>
+      ${r.scripts || r.bruElements ? `<p>${r.scripts} BruControl Script(s) and ${r.bruElements} Element(s) are carried in the file as they were, ready to be turned into Processes in a later step.</p>` : ''}
+      <p>Pictures and sounds: ${r.mediaFiles} copied into <b>${esc(r.mediaFile)}</b> (and <b>${esc(r.mediaLatest)}</b>)${r.mediaMissing ? `, ${r.mediaMissing} not found on this computer` : ''}${r.mediaTooBig ? `, ${r.mediaTooBig} left out (too big for one file)` : ''}. Open it the same way in the Skynet Panel to put them in its pictures and sounds folders.</p>
       <p>Next: in the Skynet Panel, open <b>Schema.json</b> and click <b>Open a Schema file</b>.</p>
       ${state.start?.windows ? '<button id="openDir">📂 Open the Import folder</button>' : ''}`;
     box.classList.remove('hidden');
