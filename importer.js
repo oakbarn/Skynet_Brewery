@@ -438,12 +438,13 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === '/' || p === '/index.html') return sendFile(res, path.join(PUBLIC, 'importer', 'index.html'));
     if (p.startsWith('/importer/') && /^[\w./-]+$/.test(p) && !p.includes('..')) return sendFile(res, path.join(PUBLIC, p));
-    // the Panel's own look, icon and hover help (one source, Rules 15.4 and 2.38)
+    // the Panel's own look, icon and hover help (one source, Rules 15.4 and 2.38), and every Panel file its page imports (a missing one
+    // stops the whole page: Next did nothing, OakBarn Brewery 2026-12-14; test/importerfiles.test.js checks the list)
     // the Connect your brewery song and rhyme (Fritz's own files, free to use) from the Panel's media\sounds\Skynet
     // the Skynet drawings of a vessel, a pump and a valve for the picture screen (read only, Skynet's own pictures)
     if (/^\/media\/Images\/Skynet\/[\w-]+\/[\w.-]+\.(svg|png)$/.test(p)) return sendFile(res, path.join(ROOT, ...p.slice(1).split('/')));
     if (/^\/sounds\/Skynet\/[\w.-]+\.mp3$/.test(p)) return sendFile(res, path.join(ROOT, 'media', ...p.slice(1).split('/')));
-    if (['/style.css', '/favicon.svg', '/favicon.ico', '/hoverhelp.js', '/naming.js', '/semi.js', '/links.js', '/heatmethod.js', '/hydrometer.js', '/themes.js', '/themeboot.js', '/extlinks.js'].includes(p)) return sendFile(res, path.join(PUBLIC, p.slice(1)));
+    if (['/style.css', '/favicon.svg', '/favicon.ico', '/hoverhelp.js', '/naming.js', '/semi.js', '/links.js', '/heatmethod.js', '/hydrometer.js', '/themes.js', '/themeboot.js', '/extlinks.js', '/processwidget.js', '/letters.js', '/boards.js'].includes(p)) return sendFile(res, path.join(PUBLIC, p.slice(1)));
     res.writeHead(404, { 'Content-Type': 'text/plain' }); res.end('Not found');
   } catch (e) { json(res, 500, { error: e.message }); }
 });
