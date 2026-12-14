@@ -1611,7 +1611,11 @@ export const SETUP_QUESTIONS = [
   // the Plan, right after Brewer Type (OakBarn Brewery, 2026-12-08, his Plan picture and "Move Plan before Brewery"): what kind of pot brewer,
   // then a page for that kind; One Pot first (his "Plan :One Pot Brewer" picture), the others to come
   { id: 'potKind', step: 'Brewer Type', plan: true, kind: 'pick', tick: true, tickCol: true, save: 'defaults', ifSet: true,
-    head: 'Plan', ask: 'Only Click One Box', why: 'The one that fits you best. Your Plan is made from it.',
+    // his words over the Tick Boxes (OakBarn Brewery, 2026-12-14, his 804 test "Brewer Type: 3.2" picture), in place of "Only Click One Box"
+    head: 'Plan', ask: 'What is YOUR current setup?', noAsk: true, noWhy: true, why: '',
+    paras: ['What is YOUR current setup? How do YOU brew? This helps guide the interview only and does not restrict any features in Skynet; '
+      + 'it only sets up the Brewery to be the one you have now. Skynet can grow with you if you change, but to get brewing, choose YOUR '
+      + 'mode now. If not sure, pick your best guess.'],
     choices: POT_KINDS, start: ctx => POT_KINDS.some(([k]) => k === ctx.defaults?.potKind) ? ctx.defaults.potKind : '' },
   { id: 'onePot', step: 'Brewer Type', plan: true, kind: 'potplan', save: 'defaults', when: { potKind: 'one' }, rows: ONE_POT_ROWS,
     head: 'Plan: One Pot Brewer', ask: 'The one that fits you best. Your Plan is made from it.', noWhy: true,
