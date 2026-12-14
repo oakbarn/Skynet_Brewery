@@ -456,21 +456,23 @@ export const aioTemplateOf = (a, v = 'vessel') => v === 'vessel' ? vesselCountOf
 // like any vessel (no Skynet Template for it yet)
 export const AIO_LIKES = [['brewzilla', 'BrewZilla'], ['grainfather', 'Grainfather'], ['digiboil', 'DigiBoil'], ['foundry', 'Foundry'], ['pot', 'Built from its Height and Diameter']];
 const BZ = [[35, 31.8, 72], [65, 40.6, 80.5], [100, 52, 70]], gal = (id, g, d, ht) => ({ id, vol: Math.round(g * 3.785 * 10) / 10, dia: d, height: ht, label: `${g} gal` });
+// pump: a pump built into it (OakBarn Brewery, 2026-12-14, 804 test: "add the Pump onto the Brewzilla and other all in ones that have a Pump";
+// "since integral needs to be on the Brewzilla Vessel Dialog"; "any all in one that has integral pump"; "it is a manual Pump")
 export const AIO_MODELS = [
-  { id: 'bz4', name: 'BrewZilla Gen 4', like: 'brewzilla', pic: AIO_PICS.brewzilla, sizes: BZ.map(([l, d, ht]) => ({ id: `bz4_${l}`, vol: l, dia: d, height: ht })) },
-  { id: 'bz3', name: 'BrewZilla Gen 3', like: 'brewzilla', pic: AIO_PICS.brewzilla, sizes: BZ.map(([l, d, ht]) => ({ id: `bz${l}`, vol: l, dia: d, height: ht })) },
+  { id: 'bz4', name: 'BrewZilla Gen 4', like: 'brewzilla', pic: AIO_PICS.brewzilla, pump: true, sizes: BZ.map(([l, d, ht]) => ({ id: `bz4_${l}`, vol: l, dia: d, height: ht })) },
+  { id: 'bz3', name: 'BrewZilla Gen 3', like: 'brewzilla', pic: AIO_PICS.brewzilla, pump: true, sizes: BZ.map(([l, d, ht]) => ({ id: `bz${l}`, vol: l, dia: d, height: ht })) },
   // DigiBoil 35 L = the KegLand Gen 2 sold in the US as 8 gallon (OakBarn Brewery, 2026-12-14, 804 test, the retailer's page: 8 gallon,
   // boil no more than 6.5 gallon, 27 in tall, 12 in wide; inside 19 in tall, 11 3/4 in wide). Its id stays db35 (Meaningless Key)
   { id: 'db', name: 'DigiBoil', like: 'digiboil', pic: AIO_PICS.digiboil, sizes: [gal('db35', 8, 30.5, 68.6), { id: 'db65', vol: 65, dia: 42, height: 74 }] },
   // (OakBarn Brewery, 2026-12-03: "all the available All in ones including the old Robobrew. Add the graphics"): sizes from the maker's or a
   // retailer's page, outside Height and Diameter; a Braumeister 20 L or 50 L has none found yet, so its boxes start blank for you to type.
   // Robobrew V3 35 L: 32.75 in with its recirculation arm, so the BrewZilla 35 L Height. Clawhammer: the kettle without its lid
-  { id: 'robobrew', name: 'Robobrew', like: 'brewzilla', pic: AIO_MORE_PICS.robobrew, sizes: [{ id: 'rb35', vol: 35, dia: 31.8, height: 72 }] },
+  { id: 'robobrew', name: 'Robobrew', like: 'brewzilla', pic: AIO_MORE_PICS.robobrew, pump: true, sizes: [{ id: 'rb35', vol: 35, dia: 31.8, height: 72 }] },
   { id: 'foundry', name: 'Anvil Foundry', like: 'foundry', pic: AIO_MORE_PICS.foundry, sizes: [gal('af6', 6.5, 31.8, 62.2), gal('af10', 10.5, 31.8, 83.8)] },
-  { id: 'braumeister', name: 'Braumeister', like: 'pot', pic: AIO_MORE_PICS.braumeister, sizes: [{ id: 'bm10', vol: 10, dia: 30, height: 48 }, { id: 'bm20', vol: 20 }, { id: 'bm50', vol: 50 }] },
+  { id: 'braumeister', name: 'Braumeister', like: 'pot', pic: AIO_MORE_PICS.braumeister, pump: true, sizes: [{ id: 'bm10', vol: 10, dia: 30, height: 48 }, { id: 'bm20', vol: 20 }, { id: 'bm50', vol: 50 }] },
   { id: 'clawhammer', name: 'Clawhammer BIAB', like: 'pot', pic: AIO_MORE_PICS.clawhammer, sizes: [gal('ch10', 10, 36.8, 43.2), gal('ch20', 20, 47, 50.2)] },
   { id: 'ssebiab', name: 'Ss Brewtech eBIAB', like: 'pot', pic: AIO_MORE_PICS.ebiab, sizes: [gal('ss10', 10, 35.1, 50.8), gal('ss20', 20, 45, 66)] },
-  { id: 'gf', name: 'Grainfather', like: 'grainfather', pic: AIO_PICS.grainfather, sizes: [{ id: 'gf30', vol: 30, dia: 29.5, height: 68.5, label: 'G30' }, { id: 'gf40', vol: 40, dia: 43, height: 72.5, label: 'G40' }, { id: 'gf70', vol: 70, dia: 43, height: 90, label: 'G70' }] }];
+  { id: 'gf', name: 'Grainfather', like: 'grainfather', pic: AIO_PICS.grainfather, pump: true, sizes: [{ id: 'gf30', vol: 30, dia: 29.5, height: 68.5, label: 'G30' }, { id: 'gf40', vol: 40, dia: 43, height: 72.5, label: 'G40' }, { id: 'gf70', vol: 70, dia: 43, height: 90, label: 'G70' }] }];
 const posNum = x => { const n = +x; return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : null; };
 const idOk = x => typeof x === 'string' && /^[A-Za-z0-9_]{1,24}$/.test(x);
 // one All in One as saved: a bad box is dropped, never the All in One (its Name and Like must be there)
@@ -482,7 +484,7 @@ export function aioModelClean(m) {
   const seen = new Set(), sizes = (Array.isArray(m.sizes) ? m.sizes : []).map(z => { if (!z || !idOk(z.id) || seen.has(z.id)) return null; const vol = posNum(z.vol); if (vol == null) return null; seen.add(z.id);
     const o = { id: z.id, vol }, d = posNum(z.dia), ht = posNum(z.height), l = String(z.label ?? '').trim().slice(0, 16);
     if (d != null) o.dia = d; if (ht != null) o.height = ht; if (l) o.label = l; return o; }).filter(Boolean);
-  return { id: m.id, name, like, pic, sizes };
+  return { id: m.id, name, like, pic, ...(typeof m.pump === 'boolean' ? { pump: m.pump } : {}), sizes };
 }
 // the All in Ones: Default settings' list, else Skynet's own
 export function aioModelsOf(bd) {
@@ -499,6 +501,13 @@ export function aioSizeOf(m, k, units) {
   const f = units === 'Metric' ? 1 : 1 / 2.54, one = x => Math.round(x * f * 10) / 10;
   return { vheight: one(z.height), diameter: one(z.dia) };
 }
+// its built-in pump (16. Pump), a Manual Pump: one All in One by its picture (a BrewZilla or Grainfather has one), else its box's 16. Pump
+export const AIO_PUMP_LIKES = ['brewzilla', 'grainfather'];
+export const AIO_PUMP_MODEL = 'Pump_KegLand_MKII_Poly_Center_Inlet';
+// a list saved before 16. Pump (no pump box): Skynet's own All in One with that id, else by its picture
+export const aioHasPump = m => typeof m?.pump === 'boolean' ? m.pump : !!AIO_MODELS.find(x => x.id === m?.id)?.pump || AIO_PUMP_LIKES.includes(m?.like);
+export const aioPumpOf = (a, v) => v === 'vessel' ? AIO_HEATS.includes(a?.vesselHeat) && AIO_PUMP_LIKES.includes(a?.vesselAio)
+  : isAioVessel(a, v) && (() => { try { return interviewPot(a, v).aioPump === true; } catch { return false; } })();
 export const aioGraphicOf = (a, v) => { const g = vesselBoxClean(a?.[v + 'Box'])?.graphic; return AIO_LIKES.some(([k]) => k === g) ? g : 'brewzilla'; };
 // no simple pot picks any more (OakBarn Brewery, 2026-11-29: "just make all vessels with the exception of the all in Ones ... built from H
 // and D"; "Keep only the all in one as they cannot be modified"): every vessel is built from its parts and Size
@@ -520,7 +529,7 @@ const sideOfPlace = place => acrossOf(place) < 0.5 ? 'left' : 'right';
 export const VESSEL_PROCESS = { 'Brew Kettle': 'skn_Boil_Temp', 'Mash Tun': 'skn_Mash_Temp', HLT: 'skn_HLT_Temp' };
 export const vesselProcesses = vtype => VESSEL_PROCESS[vtype] ? [1, 2, 3, 4].map(n => `${VESSEL_PROCESS[vtype]}_${n}`) : [];
 // the boxes of a vessel's box that are kept (what was changed from the answers before it): the parts, never its size or Label
-export const VESSEL_BOX_KEYS = ['aioModel', 'vtype', 'process', 'outlet', 'outletValve', 'falseBottom', 'tempKind', 'probeType', 'tempMount', 'probe', 'tangential', 'tangentialValve',
+export const VESSEL_BOX_KEYS = ['aioModel', 'aioPump', 'vtype', 'process', 'outlet', 'outletValve', 'falseBottom', 'tempKind', 'probeType', 'tempMount', 'probe', 'tangential', 'tangentialValve',
   'sight', 'volSensor', 'float1', 'float1Ht', 'float1Nc', 'float2', 'float2Ht', 'float2Nc', 'heat', 'heater', 'heaterHt', 'heaterMethod', 'heater2', 'heater2Ht', 'heater2Method', 'gas', 'igniter',
   'sparge', 'spargeShut', 'spargeTee', 'spargeProbeType', 'steam', 'steamIp', 'steamFit', 'steamReducer', 'herms', 'hermsMat', 'hermsIn', 'graphic', 'processMash', 'processHlt', 'aioVol'];
 const VESSEL_BOX_MAPS = ['extras', 'extraFits', 'extraNames'];
@@ -545,7 +554,11 @@ export const processNamesOf = (w, a, v) => processFieldsOf(w, a, v).map(([f]) =>
 // the Process boxes a vessel has, each with the General Type its names are for: an All in One Skynet runs has all three (4C. Boil, 4D. Mash,
 // 4E. HLT); any other vessel its 4C. Process when it has an Electronic probe and a Brew Kettle, Mash Tun or HLT General Type
 export const PROCESS_ROLES = [['process', 'Brew Kettle', 'Boil'], ['processMash', 'Mash Tun', 'Mash'], ['processHlt', 'HLT', 'HLT']];
-export const processFieldsOf = (w, a, v) => w.aio ? (a?.[v + 'Skynet'] === false ? [] : PROCESS_ROLES.map(([f, t]) => [f, t])) : w.oneAll ? PROCESS_ROLES.map(([f, t]) => [f, t])
+// the jobs an All in One does: a DigiBoil heats water only, so only an HLT Process name (OakBarn Brewery, 2026-12-14, 804 test 4.41 picture:
+// "HLT Only"; the maker: "not designed for Brew In Bag or mashing directly in the unit")
+export const AIO_HLT_ONLY = ['digiboil'];
+export const aioRolesOf = w => AIO_HLT_ONLY.includes(w?.graphic) ? PROCESS_ROLES.filter(([f]) => f === 'processHlt') : PROCESS_ROLES;
+export const processFieldsOf = (w, a, v) => w.aio ? (a?.[v + 'Skynet'] === false ? [] : aioRolesOf(w).map(([f, t]) => [f, t])) : w.oneAll ? PROCESS_ROLES.map(([f, t]) => [f, t])
   : w.tempKind === 'electronic' && VESSEL_PROCESS[w.vtype] ? [['process', w.vtype]] : [];
 // the vessels that could do each job (a General Type: Brew Kettle, Mash Tun, HLT), as [vessel, its Process box]. Two or more for one job:
 // every one of them starts on Choose, and the names are picked on Brewing Processes after the last vessel (OakBarn Brewery, 2026-12-14,
@@ -652,9 +665,13 @@ export function interviewPot(a, v, box = true, taken = null, share = true) {
   if (v === 'vessel' && w.tempKind === 'electronic' && !w.aio) { w.oneAll = true; for (const [k, t] of PROCESS_ROLES) free(k, vesselProcesses(t), t); }
   // an All in One among 2 or more vessels: its own box (OakBarn Brewery, 2026-12-02, his 4.5 picture): All in One, Center Low Outlet,
   // an Electronic probe inside it, Electric Heating Element(s), a Process name for each of Boil, Mash and HLT, and its Graphic
-  if (heat === 'aio' && v !== 'vessel') { Object.assign(w, { aio: true, vtype: 'All in One', outlet: 'low', tempKind: 'electronic', heat: 'element' });
-    for (const [k, t] of PROCESS_ROLES) free(k, vesselProcesses(t), t);
-    if (!AIO_LIKES.some(([k]) => k === w.graphic)) w.graphic = 'brewzilla'; }
+  if (heat === 'aio' && v !== 'vessel') { Object.assign(w, { aio: true, vtype: 'All in One', outlet: 'low', tempKind: 'electronic', heat: 'element', skynet: a?.[v + 'Skynet'] !== false });
+    if (!AIO_LIKES.some(([k]) => k === w.graphic)) w.graphic = 'brewzilla';
+    // 16. Pump: its built-in pump, a Manual Pump; ticked to start when the All in One has one (Default settings' All in Ones)
+    if (typeof w.aioPump !== 'boolean') w.aioPump = aioHasPump(aioModelOf(aioModelsOf(a), w.aioModel, w.graphic));
+    // a DigiBoil: its HLT name only (4.41 picture: "HLT Only"), no Boil or Mash name
+    const roles = aioRolesOf(w); for (const [k] of PROCESS_ROLES) if (!roles.some(([f]) => f === k)) delete w[k];
+    for (const [k, t] of roles) free(k, vesselProcesses(t), t); }
   // the Manual Valves picked on the Plan (VALVE_PAGES, one page a vessel): a Motorized one is kept as on the vessel's box; not asked leaves
   // the box's; a QD on the valve's end. The Sparge Return's is its Inlet Shutoff
   // (asked only on the Plan, New to IoT Arduino and Know IoT Brewery not Wired)
@@ -2042,7 +2059,9 @@ export function answerWords(q, v, ctx, a) {
 // (his Vessel # 3 HLT picture, 2026-12-13, typos fixed: "focus goes 3A, then through 10. How Heated and Method, then Steam Slayer if
 // installed, then Sparge Arm if installed, then Next"; Enter and the Tab key alike): 3A. Drain Valve always (the 4th item: in the order
 // even when picked), then 10. How Heated and its Method, then 12A. Steam Slayer IP before 11A and 11B
-export const BOX_FOCUS = [['outletValve', '3A. Drain Valve', true, true], ['falseBottom', '3B. False Bottom'], ['_probe4', '4. Probe Type', true], ['tangentialValve', '5A. Tangential Valve', true],
+// An All in One's box (OakBarn Brewery, 2026-12-14, 804 test DigiBoil 4.41 picture: "Mandatory and Focus Chain"): Volume, 3A. Drain Valve
+// and its Process names, each a must (None is a pick for a Process name), in that order, then Next ▶
+export const BOX_FOCUS = [['aioVol', 'Volume', true, true], ['outletValve', '3A. Drain Valve', true, true], ['falseBottom', '3B. False Bottom'], ['_probe4', '4. Probe Type', true], ['process', '4C. Boil Process', true, true], ['processMash', '4D. Mash Process', true, true], ['processHlt', '4E. HLT Process', true, true], ['tangentialValve', '5A. Tangential Valve', true],
   ['heat', '10. How Heated'], ['heaterMethod', 'Method'], ['gas', '10A. Gas'], ['steamPick', '12A. Steam Slayer IP'], ['spargeShut', '11A. Sparge Return'], ['spargeTee', '11B. Temperature Probe'],
   // each Additional IP's Fitting must be picked off Choose, as the Drain Valve, after the rest (OakBarn Brewery, 2026-12-13: "replace with fitting")
   // each Additional IP that is there: 14. Additional IP, IP Type, Fitting, then 14A. IP Label, in the focus order every time (OakBarn
@@ -2056,7 +2075,8 @@ const extraFitOf = (w, i) => w['xc' + i] ?? w.extraFits?.[extraAt(w, i)];
 // (his Vessel # 3 picture, 2026-12-07: "3A, 4, 5A, 12A. Steam Slayer IP, Next"): 12A follows where the vessel has a Steam Slayer
 // (his Vessel # 1 picture, 2026-12-12, typos fixed: "add 10A to the focus above the Steam Slayer in the initial focus chain"): 10A. Gas,
 // with a Gas Burner, after 5A
-export const boxShows = (w, k) => !w || w.aio || w.simplePot ? false : k === 'outletValve' ? !!w.outlet && w.outlet !== 'none' : k === 'tangentialValve' ? !!w.tangential && w.tangential !== 'none'
+const AIO_SHOWS = (w, k) => k === 'aioVol' || k === 'outletValve' ? true : PROCESS_ROLES.some(([f]) => f === k) ? w.skynet !== false && aioRolesOf(w).some(([f]) => f === k) : false;
+export const boxShows = (w, k) => !w || w.simplePot ? false : w.aio ? AIO_SHOWS(w, k) : k === 'aioVol' || PROCESS_ROLES.some(([f]) => f === k) ? false : k === 'outletValve' ? !!w.outlet && w.outlet !== 'none' : k === 'tangentialValve' ? !!w.tangential && w.tangential !== 'none'
   : k === '_probe4' ? !!w.tempKind && w.tempKind !== 'none' : k === 'spargeShut' || k === 'spargeTee' ? !!w.sparge && w.sparge !== 'none'
   : k === 'steamPick' ? !!w.steam && w.steam !== 'none' : k === 'gas' ? w.heat === 'gas' : k === 'heat' ? true : k === 'heaterMethod' ? !!w.heat && w.heat !== 'none' && w.heat !== 'gas' : /^x[ptcl]\d$/.test(k) ? !w._noPart?.xp0 && !!extraAt(w, +k[2])
   : k === 'falseBottom';      // the False Bottom: on a Mash Tun's box only (the page knows)
@@ -2070,7 +2090,7 @@ export function answerError(q, v, a) {
   // every Label in the Setup Interview is a must (OakBarn Brewery, 2026-12-06: "ALL Labels in the interview are mandatory. Pump is not right now")
   if (q.kind === 'pumpbox' && a && !String(pumpBoxOf(a, q.pump).label ?? '').trim()) return 'Type a Label for this pump first (1. Label): it names the pump.';
   if (q.kind === 'vesselbox' && a) { let w = null; try { w = interviewPot(a, q.vessel); } catch { }
-    const m = w ? boxMustMissing(w) : []; if (m.length) return `${m[0][1]} is mandatory: choose one before Next${m[0][0] === '_probe4' ? '' : ' (Open IP if it has no valve)'}.`; }
+    const m = w ? boxMustMissing(w) : []; if (m.length) return `${m[0][1]} is mandatory: choose one before Next${['outletValve', 'tangentialValve'].includes(m[0][0]) || /^xc\d$/.test(m[0][0]) ? ' (Open IP if it has no valve)' : ''}.`; }
   if (q.other && v === q.other.tick && !String(a?.[q.other.key] ?? '').trim()) return 'Other: type what it is, the box may not be blank.';
   if (q.id === 'elevation' && v !== '' && v != null && !(Number.isFinite(+v) && +v >= -500 && +v <= 30000)) return 'Elevation must be a number (or empty).';
   if (q.kind === 'size' && v && typeof v === 'object') {

@@ -182,10 +182,10 @@ assert.ok(answerError(SETUP_QUESTIONS.find(q => q.id === 'elevation'), 'high'));
     assert.equal(answerError(bq, '', { v1Label: 'B', v1Parts: p3, v1Box: { outletValve: 'none', tangentialValve: 'none', tempKind: 'external' } }), null, 'External Controlled: no Probe Type');
     assert.equal(answerError(bq, '', { v1Label: 'B', v1Parts: p3, v1Box: { outletValve: 'bflyElbow', tangentialValve: 'mballElbow', probeType: 'PT100' } }), null);
     assert.equal(answerError(bq, '', { v1Label: 'B', v1Parts: p3, v1Box: { outletValve: 'none', tangentialValve: 'none', tempKind: 'analog' } }), null, 'Analog: no Probe Type');
-    assert.deepEqual(BOX_FOCUS.map(([k]) => k), ['outletValve', 'falseBottom', '_probe4', 'tangentialValve', 'heat', 'heaterMethod', 'gas', 'steamPick', 'spargeShut', 'spargeTee', ...[0, 1, 2, 3].flatMap(i => ['xp', 'xt', 'xc', 'xl'].map(x => x + i))]);      // 2026-12-14: each Additional IP's row and its 14A. IP Label
+    assert.deepEqual(BOX_FOCUS.map(([k]) => k), ['aioVol', 'outletValve', 'falseBottom', '_probe4', 'process', 'processMash', 'processHlt', 'tangentialValve', 'heat', 'heaterMethod', 'gas', 'steamPick', 'spargeShut', 'spargeTee', ...[0, 1, 2, 3].flatMap(i => ['xp', 'xt', 'xc', 'xl'].map(x => x + i))]);      // 2026-12-14: each Additional IP's row and its 14A. IP Label
     { const { boxShows } = await import('../public/setupinterview.js'), w = { xp0: 'fll', xt0: 'TC 1.5', extras: { fll: 'TC 1.5' } };
       assert.deepEqual(['xp0', 'xt0', 'xc0', 'xl0', 'xp1', 'xl1'].map(k => boxShows(w, k)), [true, true, true, true, false, false], 'only an Additional IP that is there (his 4.20 picture)'); }
-    assert.deepEqual(BOX_FOCUS.filter(x => x[2]).map(([k]) => k), ['outletValve', '_probe4', 'tangentialValve', 'xc0', 'xc1', 'xc2', 'xc3']);
+    assert.deepEqual(BOX_FOCUS.filter(x => x[2]).map(([k]) => k), ['aioVol', 'outletValve', '_probe4', 'process', 'processMash', 'processHlt', 'tangentialValve', 'xc0', 'xc1', 'xc2', 'xc3']);
     // an Additional IP's Fitting (2026-12-13, his picture: "get rid of 14c and replace with fitting"): a must, as the Drain Valve; an End
     // Cap or an Open Fitting ticked starts on End Cap (closed) or Open IP; one added on the box starts on Choose
     const ok = { outletValve: 'bflyElbow', tangentialValve: 'mballElbow', probeType: 'PT100' };
@@ -1660,7 +1660,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
 }
 { // 12A. Steam Slayer IP in the vessel box focus order (2026-12-07, his Vessel # 3 picture), before 11A and 11B (2026-12-13, his Vessel # 3 HLT picture)
   const { boxShows: boxShowsT } = await import('../public/setupinterview.js');
-  assert.deepEqual(BOX_FOCUS.map(([k]) => k), ['outletValve', 'falseBottom', '_probe4', 'tangentialValve', 'heat', 'heaterMethod', 'gas', 'steamPick', 'spargeShut', 'spargeTee', ...[0, 1, 2, 3].flatMap(i => ['xp', 'xt', 'xc', 'xl'].map(x => x + i))]);      // 2026-12-14: each Additional IP's row and its 14A. IP Label
+  assert.deepEqual(BOX_FOCUS.map(([k]) => k), ['aioVol', 'outletValve', 'falseBottom', '_probe4', 'process', 'processMash', 'processHlt', 'tangentialValve', 'heat', 'heaterMethod', 'gas', 'steamPick', 'spargeShut', 'spargeTee', ...[0, 1, 2, 3].flatMap(i => ['xp', 'xt', 'xc', 'xl'].map(x => x + i))]);      // 2026-12-14: each Additional IP's row and its 14A. IP Label
   assert.ok(boxShowsT({ steam: 'right' }, 'steamPick') && !boxShowsT({ steam: 'none' }, 'steamPick'), '12A only with a Steam Slayer');
   assert.ok(boxShowsT({ heat: 'gas' }, 'gas') && !boxShowsT({ heat: 'element' }, 'gas'), '10A only with a Gas Burner');
   // his Vessel # 3 HLT picture (2026-12-13): 3A always, then 10. How Heated and its Method

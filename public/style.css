@@ -2398,7 +2398,8 @@ input.tickBox { width: 20px; height: 20px; margin: 0 0 0 4px; vertical-align: mi
 .procPick { border-collapse: separate; border-spacing: 10px 8px; margin: 6px 0 10px -10px; }
 .procPick th { text-align: left; font-weight: 600; }
 .procPick td:first-child { white-space: nowrap; padding-right: 8px; }
-.procPickSel { min-width: 11em; }
+.procPick .procPickSel { width: 13em; min-width: 0; max-width: 13em; }      /* a set width, so the three columns fit the dialog (804 test 4.42) */
+.setupDlg.setupSame:has(.procPick) { width: min(900px, calc(100vw - 32px)); }      /* Brewing Processes as wide as a vessel box, so the HLT column is never cut off (OakBarn Brewery, 2026-12-14, 804 test 4.42: "make wider so DDLB not cut off") */
 select.valveNoneSel { border: 2px solid #d32f2f !important; background-color: rgba(211, 47, 47, .28) !important; box-shadow: 0 0 0 3px rgba(211, 47, 47, .45), 0 0 10px rgba(211, 47, 47, .7); animation: valveNoneGlow 1.6s ease-in-out infinite; }
 @keyframes valveNoneGlow { 50% { box-shadow: 0 0 0 3px rgba(211, 47, 47, .2), 0 0 4px rgba(211, 47, 47, .3); } }
 /* the Setup Interview's Heating Element: the red ⚙ beside its Temperature Probe opens the probe's own Set dialog (OakBarn Brewery, 2026-12-04) */
