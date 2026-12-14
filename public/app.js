@@ -20447,7 +20447,7 @@ async function setupInterview({ first = false } = {}) {
           // (his Sparge Return picture, same day: "3A. Drain Valve (mandatory not Choose) [only] if 3A is Choose, 3B. False Bottom, 4A. Probe
           // Type [only] if 4 is Electronic and 4A is Choose, if Sparge Return is Checked 11A, 11B"): a must already picked is passed by, and
           // 4. Temperature is in the order only on Vessel 1, where it sets the Default (Rule 2.81)
-          const inOrder = x => boxShows(work, x) && !!fieldOf(x) && (!BOX_FOCUS.find(([k]) => k === x)[2] || boxMustMissing(work).some(([k]) => k === x));
+          const inOrder = x => { const f = BOX_FOCUS.find(([k]) => k === x); return boxShows(work, x) && !!fieldOf(x) && (!f[2] || f[3] || boxMustMissing(work).some(([k]) => k === x)); };
           // the next one in the focus order after `k`, else Next ▶ (OakBarn Brewery, 2026-12-07, his Vessel # 2 picture: "Focus order when 1st
           // open" 3B. False Bottom, 11A. Sparge Return, 11B. Temperature Probe, then Click to proceed: Next): Enter in a typed one (3B) and a pick
           // in a drop down both go on in this order, not down the page; after the last one, Next ▶
