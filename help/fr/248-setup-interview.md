@@ -148,7 +148,7 @@ première question revient à l’écran Let's get to the Interview.
 | 8 Help Language | **Help language** | Anglais ou français pour les pages d’aide et les bulles, dans ce navigateur. Dès qu’une User Language est sur ce Brain (? Help > 🌐 Languages), elle est aussi un choix | English |
 | 8 Help Language | **Move your Brain to the Pi** (la dernière page, seulement avec Raspberry Pi coché dans Your Brain) | Les étapes pour déplacer le Brain de cet ordinateur vers le Pi quand il est prêt : installer le Pi (Set Up a Pi Brain), faire un fichier Brain Move dans ☰ Menu > Move Brain, le faire entrer sur le Pi, se connecter, et changer les ports USB. Next ▶ termine l’Interview | |
 
-**Fractions de pouce** : les cases de taille prennent des décimales, donc tapez une mesure comme 22 3/8 po sous la forme **22.375**. En unités US, ce tableau s’affiche au-dessus des cases de taille, sur la page Size et sur la page Hover Help juste avant.
+**Fractions de pouce** : les cases de taille prennent des décimales, donc tapez une mesure comme 22 3/8 po sous la forme **22.375**. En unités US, ce tableau s’affiche au-dessus des cases de taille, sur la page Size et sur la page Hover Help juste avant, et au-dessus de toute autre case qui prend une taille en pouces (la boîte de la cuve, Build a Vessel, 📐 My Size, les All in One de Default settings et le reste).
 
 | Fraction | 1/8 | 1/4 | 3/8 | 1/2 | 5/8 | 3/4 | 7/8 |
 |---|---|---|---|---|---|---|---|

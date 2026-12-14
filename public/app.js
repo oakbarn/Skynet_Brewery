@@ -11165,6 +11165,10 @@ const potIpTypeOf = (t, inch) => { const fr = { 0.5: '1/2', 0.75: '3/4', 1.5: '1
 const inchFractions = units => units === 'Metric' ? [] : [h('table', { class: 'inchFrac', title: 'Fractions of an inch as decimals: type 22 3/8 in as 22.375.' },
   h('tr', {}, ...INCH_FRACTIONS.map(([f]) => h('td', {}, f))), h('tr', {}, ...INCH_FRACTIONS.map(([, d]) => h('td', {}, d))))];
 const POT_LENGTHS = ['vheight', 'diameter', 'falseBottom', 'float1Ht', 'float2Ht', 'heaterHt', 'heater2Ht'];
+// a dialog's fields have a size in inches: a vessel's lengths in US Units, or a number box whose name says inches
+const INCH_WORDS = /\((?:in|inches)[),]|\binches\b/;
+const inchBoxesIn = (fields, obj) => Array.isArray(fields) && fields.some(f => Array.isArray(f) && f[2] === 'num'
+  && ((POT_LENGTHS.includes(f[0]) && obj?.units !== 'Metric' && !(typeof f[1] === 'string' && /\(cm\)/.test(f[1]))) || (typeof f[1] === 'string' && INCH_WORDS.test(f[1]))));
 const CM_P_IN = SKYNET_CONSTANTS.find(c => c[0] === 'skn_const_Cm_p_In')[1];
 function potUnitsTurn(w) {
   if (w._u && w._u !== w.units) {
@@ -11675,7 +11679,7 @@ function aioModelsEditor(key, v) {
   const save = () => { box.dataset.models = JSON.stringify(list); box.dispatchEvent(new Event('change', { bubbles: true })); };
   const num = (val, set, tip) => h('input', { type: 'number', step: 'any', min: 0, value: val ?? '', title: tip, style: 'width:5.5em', onchange: e => { set(e.target.value); save(); } });
   const draw = () => {
-    box.replaceChildren(...list.map((m, mi) => h('div', { class: 'aioModel' },
+    box.replaceChildren(...inchFractions(metric ? 'Metric' : 'US'), ...list.map((m, mi) => h('div', { class: 'aioModel' },
       h('div', { class: 'aioModelTop' },
         m.pic ? h('img', { src: media(m.pic), alt: m.name, class: 'aioModelPic' }) : '',
         h('label', {}, 'Name ', h('input', { type: 'text', maxlength: 40, value: m.name, title: 'The name the Setup Interview shows for this All in One.', style: 'width:12em', onchange: e => { m.name = e.target.value.trim() || m.name; save(); draw(); } })),
@@ -16133,8 +16137,11 @@ function bindForm(body, fields, obj, onChange) {
   // a 'box' field starts a framed group (Fritz's Text Widget Properties, 2026-10-29): the fields after it go inside, up to the next box or 'boxend'
   const build = () => {
     body.innerHTML = ''; let to = body;
-    const sink = {}, list = cleanFields(typeof fields === 'function' ? fields(obj) : fields, sink);      // explanations into hover help (Rule 2.38)
+    const raw = typeof fields === 'function' ? fields(obj) : fields, sink = {}, list = cleanFields(raw, sink);      // explanations into hover help (Rule 2.38)
     if (sink.titleHelp) body.dataset.titleHelp = sink.titleHelp; else delete body.dataset.titleHelp;
+    // the fractions of an inch over every dialog with a size in inches (OakBarn Brewery, 2026-12-14, 804 test: "It should be every where
+    // there is a size measurement")
+    if (inchBoxesIn(raw, obj)) body.append(h('div', { class: 'full inchFracRow' }, ...inchFractions('US')));
     for (const f of list) {
       if (f[2] === 'box') { to = h('div', { class: 'full dlgBox' }, ...(f[1] ? [h('div', { class: 'full dlgBoxTitle' }, f[1])] : [])); body.append(to); continue; }
       if (f[2] === 'boxend') { to = body; continue; }

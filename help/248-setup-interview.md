@@ -141,7 +141,7 @@ question comes back to the Let's get to the Interview screen.
 | 8 Help Language | **Help language** | English or French for the Help pages and balloons, in this browser. Once a User Language is on this Brain (? Help > 🌐 Languages), it is a choice too | English |
 | 8 Help Language | **Move your Brain to the Pi** (the last page, only with Raspberry Pi ticked on Your Brain) | The steps to move the Brain from this computer to the Pi when it is ready: set up the Pi (Set Up a Pi Brain), make a Brain Move file on ☰ Menu > Move Brain, bring it in on the Pi, sign in, and change the USB ports. Next ▶ finishes the Interview | |
 
-**Fractions of an inch**: the Size boxes take decimals, so type a measure like 22 3/8 in as **22.375**. In US Units this table shows over the Size boxes, on the Size page and on the Hover Help page before it.
+**Fractions of an inch**: the Size boxes take decimals, so type a measure like 22 3/8 in as **22.375**. In US Units this table shows over the Size boxes, on the Size page and on the Hover Help page before it, and over every other box that takes a size in inches (the vessel box, Build a Vessel, 📐 My Size, the All in Ones on Default settings and the rest).
 
 | Fraction | 1/8 | 1/4 | 3/8 | 1/2 | 5/8 | 3/4 | 7/8 |
 |---|---|---|---|---|---|---|---|

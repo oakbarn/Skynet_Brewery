@@ -738,6 +738,11 @@ console.log('setup interview: IP Placements ok');
   assert.equal(m.sizeTyped('12.3456'), '12.345'); assert.equal(m.sizeTyped('22.375'), '22.375'); assert.equal(m.sizeTyped('1a2,5'), '12.5'); assert.equal(m.sizeTyped('1.2.3'), '1.23');
   assert.equal(m.INCH_FRACTIONS.length, 7); assert.deepEqual(m.INCH_FRACTIONS[2], ['3/8', '.375']);      // 2026-12-13: 3 decimals, the fractions table
   assert.match(fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), /h\('div', \{ class: 'hhDemoPage' \}, \.\.\.inchFractions\(units\)/, 'the Hover Help page shows the fractions too (2026-12-14, his 4.6 picture)');
+  { const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');      // and every dialog with a size in inches (2026-12-14)
+    assert.match(app, /if \(inchBoxesIn\(raw, obj\)\) body\.append\(h\('div', \{ class: 'full inchFracRow' \}, \.\.\.inchFractions\('US'\)\)\);/);
+    assert.match(app, /box\.replaceChildren\(\.\.\.inchFractions\(metric \? 'Metric' : 'US'\)/, 'the All in Ones sizes on Default settings');
+    const R = new RegExp(app.match(/const INCH_WORDS = \/(.+)\/;/)[1]);
+    for (const [t, want] of [['Height (in)', true], ['Custom size (inches, e.g. 1.5)', true], ['Move by how much (in, minus = backward)?', true], ['Delay (in seconds)', false], ['Diameter (cm)', false], ['Size (gal)', false]]) assert.equal(R.test(t), want, t); }
   const v = { diameter: 10, vheight: 20, deadspace: 1 };
   const dd = m.deadDepthOf(v, 'US'); assert.ok(dd > 17 && dd < 17.1, 'about 2.94 in of liquid in a 10 in pot');
   assert.ok(Math.abs(m.deadSpaceOf({ ...v, deadspace: '', deadDepth: dd }, 'US') - 1) < 0.01, 'and back');
