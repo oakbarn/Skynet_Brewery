@@ -1600,7 +1600,7 @@ async function route(req, res) {
     try { await messaging.sendEmail('support@oakbarnbrewery.com', 'Skynet: a broken Help link', `${details}\nUser: ${me?.name ?? ''}`); return ok(res, { sent: true }); }
     catch { return ok(res, { sent: false }); }
   }
-  // An outside link from the panel on this computer opens in the default browser, not in Skynet's clean Edge window (lib/appwindow.js).
+  // An outside link from the panel on this computer opens in the default browser, not in Skynet's clean window (lib/appwindow.js).
   // Only for a page on this same computer: a phone or another PC opens its links itself.
   if (p === '/ui/openlink' && m === 'POST') {
     const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(clientIp(req)) && !req.headers['x-forwarded-for'];
@@ -1884,7 +1884,7 @@ server.listen(PORT, () => {
   if (!STANDBY) for (const n of store.config.autostart ?? []) { try { engine.start(n, 'autostart'); } catch (e) { console.error(e.message); } }
   // Windows: the panel opens in its own clean window, whatever .bat started it (Rule 2.36, lib/appwindow.js)
   // started again by Standby or Start (SKYNET_RESTARTED): the window is already open, and its page reconnects by itself
-  if (CLOSABLE && !IMPORT_BUILD && !RESTARTED) { const how = openAppWindow(`http://localhost:${PORT}`, { port: PORT }); if (how !== 'none') console.log(how === 'app' ? 'Opened the panel in its own window.' : 'Opened the panel in your browser (no Edge or Chrome found).'); }
+  if (CLOSABLE && !IMPORT_BUILD && !RESTARTED) { const how = openAppWindow(`http://localhost:${PORT}`, { port: PORT }); if (how !== 'none') console.log(how === 'app' ? 'Opened the panel in its own window.' : 'Opened the panel in your default browser.'); }
 });
 // Skynet Brewer double-clicked while the panel is already running (its window was closed with its X): open the window again
 let portTries = 0;

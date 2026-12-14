@@ -35,7 +35,7 @@ wording, the date Fritz gave it, and where it came from (PR number or thread) wh
   this: Help 46 (the Suggested Name) and Help 1 (getting started).
 - **Outside links open in the default browser** (OakBarn Brewery, 2026-11-12: "The link in the Help On Who's On First used Edge to open
   the Wikipedia Page and not my default browser"): a web link to another site (Help, Versions on GitHub, Buy a beer, an AI site) opens
-  in the person's own default browser, not in Skynet's clean Edge window (Rule 2.36). On the Brain's own computer the page asks the
+  in the person's own default browser, not in Skynet's clean window (Rule 2.36). On the Brain's own computer the page asks the
   Brain to hand it over; on a phone or another PC the page opens it as before. Both programs (Panel and BruControl Importer).
 - **Rule 0: in a new chat, open these Rules first and follow them.** Every new chat or thread
   about Skynet reads this document before it does anything else. (2026-10-27)
@@ -932,15 +932,23 @@ Rule 2.13 still holds. The login and the Brain are not changed. (thread "Add the
 **Touch friendly for running** (Fritz, 2026-11-25: "Yes if possible we want to be touch screen friendly"; he uses a phone mostly for "turning on valves and accessing DDLBs"): a finger held on a Push Button or Dual Action Device or Widget (a valve, a Valve Tee or Supply Manifold valve, a built-in Heating Element) or on a Manual Valve or Hose Bib set to Push Button keeps it held and **never opens its Help**; holding a finger on anything else still opens Help. On a touch screen, **every text box and dropdown uses 16 px text**, so iPhone and iPad Safari do not zoom the page in when one is tapped; a computer with a mouse looks as before. (Help 45)
 
 2.36 **Skynet opens in its own clean window** (Fritz, 2026-11-04): on Windows the panel opens in a window of its own, with **no
-address bar, no bookmarks bar and no tabs**: Microsoft Edge (or Google Chrome when there is no Edge) in "app" mode, filling the
-screen. It uses **its own small browser profile** (in `%LOCALAPPDATA%\SkynetBrewer\AppWindow`), so **the normal browser is never
+address bar, no bookmarks bar and no tabs**: the person's **default browser** in "app" mode, filling the screen. It uses **its own small browser profile** (in `%LOCALAPPDATA%\SkynetBrewer\AppWindow`), so **the normal browser is never
 changed**: its bookmarks bar, settings, tabs and sign-ins look exactly as before once Skynet closes ("restore on close"). The panel
 opens the window itself once it is up, **whatever .bat started it** (an older .bat that opens the browser has that browser tab
-stopped, so only the clean window opens). No Edge or Chrome: the normal browser opens the panel, as before. The window closes
+stopped, so only the clean window opens). The window closes
 when the Brain stops (☰ Menu > Close Skynet Panel and the Brain, Rule 2.25); closing the clean window with its X never stops the
 Brain (Rule 6.32: it runs in the Background), and double-clicking **Skynet Brewer** again opens it again. The first time, sign in once in the
 clean window (it keeps its own sign-in). Phones, tablets and other computers open the panel in their browser as before.
 (thread "Open Skynet in its own clean window", Help 122)
+**The default browser, never Edge by itself** (OakBarn Brewery, 2026-12-14: "I personally never want edge to open and I like Duck
+Duck Go or Chrome as a second, so let's try the default browser"): Skynet reads the default browser from Windows and never picks
+Edge or Chrome on its own (a fresh Edge profile also set off an antivirus warning about Edge's extension download site). Only
+Chromium browsers can make the clean window (Chrome, Edge, Brave, Vivaldi); with one of them as the default it opens as above. Any
+other default browser (DuckDuckGo, Firefox, Opera) opens the panel in **a normal tab** of that browser: it has the address bar
+and tabs, keeps the sign-in and any saved password like any site, and ☰ Menu > Close Skynet Panel and the Brain leaves that tab
+open showing "Skynet Brewer is closed" (the person's own browser is never closed). Edge opens Skynet only when Edge is the default
+browser. To change it, change the default browser in Windows. Both programs (Panel and BruControl Importer). (thread "Open Skynet
+in the default browser", Help 122)
 The clean window shows **the Skynet Brewer beer mug** (the same mug as the Desktop shortcut) on the taskbar, also when it is minimized, and in its title bar; the panel's Help window and the Sign in page show it too, and so do browser tabs. (Fritz, 2026-11-05, thread "Show a beer mug icon when minimized")
 
 2.37 **Correct spelling and plain English at all times** (Fritz, 2026-11-06: "correct spelling at all times", "Plain
@@ -9041,6 +9049,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-14: Rule 2.36 changed (OakBarn Brewery: "I personally never want edge to open and I like Duck Duck Go or Chrome as a second, so let's try the default browser"): on Windows the panel and the BruControl Importer open in the person's default browser, never Edge or Chrome by Skynet's own pick; Chrome, Edge, Brave or Vivaldi as default still get the clean app window with Skynet's own profile, any other default (DuckDuckGo, Firefox) opens a normal tab that Close Skynet Panel and the Brain leaves open. Outside links line updated. Help 122, 95 (and French). Checked against both programs: Panel and Importer (lib/appwindow.js). (thread "Open Skynet in the default browser")
 - 2026-12-14: Rule 2.69 changed (OakBarn Brewery: "Can we not make the default to be on and the option to turn it off if you want"): Turn Sound On when starting is On by default; sound plays after the first click or tap, still no pop-up. Setup Interview Welcome page shows the Sound icon off and on with Hover Help. Help 21, 33 (and French). Checked against both programs: Panel only.
 - 2026-12-14: Rule 2.75 changed (OakBarn Brewery, his 4.11 picture: "why was a user able to go Next, as this should be mandatory"; "I thought I did set them so lost somewhere"): What is Vessel n used for? is a must, Next ▶ and Skip ⛔ until one is ticked; the red pop-up names each vessel by its Label; opening the page never replaces or wipes a saved Used for (the use still needed fills in only a blank one). Help 248 (and French). Checked against both programs: Panel only.
 - 2026-12-14: Rule 15.4 grows (OakBarn Brewery: "bring over the Elements and the Scripts into a JSON file to import into Skynet"; "a file to import media files from BruControl as well"): the Importer's file carries every BruControl Element and Script untranslated under `bru` (never as Processes), and a `_media.json` Media file beside it carries a copy of every picture and sound (stock BruControl pictures swapped for their Skynet backups); the Panel's Open a Schema file puts them in media/Images/User and media/sounds/User, never over a file. Help 143, 44 (English and French). Checked against both programs: the Panel only adds the Media file step (no BruControl word on its screens). (thread "Export BruControl Elements and Scripts to JSON")
