@@ -42,16 +42,17 @@ open, then the grid comes back with your drawing kept. The Manifold Grid uses th
 **One thing is picked at a time**: **⚙ Properties**, a picture, **▬ Pipe** or **〰 Hose**, outlined in yellow. It stays picked until you pick
 something else, and the yellow line over the grid says what to click next.
 
-1. Click a picture (or pick from a list), then click a grey dot of the grid to put it there. Keep clicking to put more. With a picture
-   picked, a click on a circle only picks that circle.
-2. Click **▬ Pipe** (or **〰 Hose**), then **double-click** where it starts and **double-click** where it ends, as on the Build Tab: each
+1. Click a picture (or pick from a list), then click a grey dot of the grid to put it there. Keep clicking to put more.
+2. **Move a circle**: click it (it gets a yellow ring), then click another grey dot: it moves there, its lines with it. Click it
+   again to take the yellow ring off. (Not while ▬ Pipe or 〰 Hose is picked: then clicks are for lines.)
+3. Click **▬ Pipe** (or **〰 Hose**), then **double-click** where it starts and **double-click** where it ends, as on the Build Tab: each
    end jumps to the nearest circle or grey dot (a grey dot becomes a Joint), and a dashed line follows the mouse in between. With a line picked, Pipe or Hose
    changes that line too. A Hose line is green and dashed, and is built as a hose. A line between two circles that are not on one row or column turns once
    (an Elbow). Esc stops a line.
-3. Click a circle or a line to pick it, then **🗑 Delete** (or the Delete key). A circle's lines go with it.
-4. A valve (EV, MV, CV) picked: **↔ Horizontal** or **↕ Vertical** sets which way it sits (an arrow shows by its circle). Its lines
-   leave it that way: a line that has to turn turns after the valve. Press it again to let its lines decide.
-5. With **⚙ Properties** picked, **double-click** a circle to see and set its properties: its **Label**, which way a valve sits, and a
+4. Click a circle or a line to pick it, then **🗑 Delete** (or the Delete key). A circle's lines go with it.
+5. A valve (EV, MV, CV) picked: **↔ Horizontal** or **↕ Vertical** sets which way it sits (an arrow shows by its circle). Its lines
+   leave it that way: a line that has to turn turns after the valve. Press it again to let its lines decide. The **H** and **V** keys do the same.
+6. With **⚙ Properties** picked, **double-click** a circle to see and set its properties: its **Label**, which way a valve sits, and a
    Motorized Valve (EV) or a Pump (P) its **Interface** and **Port**. The Port list shows the
    Ports from the Importer's file for that Interface first (marked imported), then its other free Ports. **No Port** takes it off.
 
@@ -79,7 +80,7 @@ Not imported yet? On the Setup Interview's grid, **📥 Importer's file…** ope
 Interview (the Interface step finds them already in), then the valves and pumps go on the grid.
 
 - Hover a circle (or click it) to see its **Label** and its **Interface and Port**.
-- Two that sat on the same spot: the second one is put on the nearest free point. Move any circle by deleting it and putting it again.
+- Two that sat on the same spot: the second one is put on the nearest free point. Move any circle by clicking it, then another grey dot.
 - After **🔨 Build**, the 🔌 Ports pop-up starts each of them on **its own Interface and Port** (the row is shaded: check it). A
   valve with two Ports (Dual Throw) keeps its second Port too. A Port another Device already has is left for you to pick.
 - What was drawn on the grid is replaced, after you say Yes.

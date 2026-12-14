@@ -8844,7 +8844,7 @@ const MG_TIPS = {
   clear: 'Take every circle and line off the grid.',
   hose: 'Pick Pipe or Hose, then double-click where it starts and double-click where it ends (the nearest grey dot or circle). It stays picked until you pick something else. With a line picked, it changes that line too. A Hose line is green and dashed.',
   impFile: 'Open the file the Importer saved: its Interfaces come into the Setup Interview, and its motorized valves and pumps can go on the grid with their Ports.',
-  dir: 'Set the valve picked Horizontal (↔) or Vertical (↕): its lines leave it that way. Press it again to let its lines decide.',
+  dir: 'Set the valve picked Horizontal (↔) or Vertical (↕): its lines leave it that way. Press it again to let its lines decide. The H and V keys do the same.',
   imp: 'Put the motorized valves and pumps of the Importer\'s file on the grid, where they sat on their Tab, and each vessel over its Temperature Probe. Each one keeps its Label and starts on its own Interface and Port after 🔨 Build. Then draw the lines.',
 };
 // Double-click a Motorized Valve or Pump circle: its Interface and Port right then (OakBarn Brewery, 2026-12-14: "If I add a Device Type,
@@ -8976,7 +8976,10 @@ function manifoldGridDialog({ build = true, importer = null, addVessel = null } 
       const vv = pickedValve(); hBtn.disabled = vBtn.disabled = !vv;      // never shown as picked: the ↔ or ↕ on the circle says which way it is
       const pn = pick?.node && m.nodes.find(n => n.id === pick.node);
       const fn = from && m.nodes.find(n => n.id === from);
-      note.textContent = from ? `Now double-click where the ${hz ? 'Hose' : 'Pipe'} from ${mgLabel(m, fn) || 'the Joint'}${fn?.label ? ` (${fn.label})` : ''} ends: a circle or a grey dot (Esc stops).` : pn && (pn.label || pn.port) ? `${mgLabel(m, pn)}: ${[pn.label, pn.port ? `${pn.port.iface} Port ${pn.port.port}${pn.port.close ? ` + ${pn.port.close}` : ''}` : ''].filter(Boolean).join(', ')}` : mode === 'props' ? 'Properties is picked: double-click a circle to see and set its properties (a Motorized Valve or Pump: its Interface and Port).'
+      const pInfo = pn && (pn.label || pn.port) ? `${mgLabel(m, pn)}: ${[pn.label, pn.port ? `${pn.port.iface} Port ${pn.port.port}${pn.port.close ? ` + ${pn.port.close}` : ''}` : ''].filter(Boolean).join(', ')}. ` : '';
+      note.textContent = from ? `Now double-click where the ${hz ? 'Hose' : 'Pipe'} from ${mgLabel(m, fn) || 'the Joint'}${fn?.label ? ` (${fn.label})` : ''} ends: a circle or a grey dot (Esc stops).`
+        : pn && mode !== 'line' ? `${pInfo}${pInfo ? 'Click' : `${mgLabel(m, pn) || 'The circle'} is picked: click`} another grey dot to move it there${vv ? ', or press H or V to turn it' : ''}.${mode === 'item' ? ' Click it again to let it go.' : ''}`
+        : pInfo ? pInfo.trim() : mode === 'props' ? 'Properties is picked: double-click a circle to see and set its properties (a Motorized Valve or Pump: its Interface and Port).'
         : mode === 'line' ? `${hz ? 'Hose' : 'Pipe'} is picked: double-click where it starts (a circle or a grey dot), then double-click where it ends. To put a picture on the grid, click it above.`
         : `${tool.word.replace(/ \(.*\)$/, '')} is picked: click a grey dot to put one there. To join circles, click ▬ Pipe or 〰 Hose.`;
     }
@@ -8984,11 +8987,16 @@ function manifoldGridDialog({ build = true, importer = null, addVessel = null } 
       const t = ev.target.closest('[data-node],[data-line],[data-c]'); if (!t) return;
       if (t.dataset.node) {
         const id = +t.dataset.node;
-        if (from || pick?.node === id) return; pick = { node: id };      // a click on a circle only picks it (to Delete or Move); a line is drawn with double-clicks
+        // a click on a circle picks it (a yellow ring), to Delete, Move or flip it; again takes the pick off; a line is drawn with double-clicks
+        if (from || (mode !== 'item' && pick?.node === id)) return; pick = pick?.node === id ? null : { node: id };      // Pipe, Hose or Properties picked: no unpick (a double-click there starts a line or opens Properties)
       } else if (t.dataset.line) { if (!from) pick = { line: +t.dataset.line }; }
       else if (mode === 'line') return;      // no redraw under a double-click (it would lose it)
+      // a circle picked, then a different grey dot: it moves there, its lines with it (OakBarn Brewery, 2026-12-14, 804 test: "click on a
+      // Device or Widget and it gets a Yellow Circle. click on a different dot and it moves to the new dot")
+      else if (pick?.node && m.nodes.some(n => n.id === pick.node)) { const n = m.nodes.find(q => q.id === pick.node), c = +t.dataset.c, r = +t.dataset.r;
+        if (mgNodeAt(m, c, r) || mgCornerAt(m, c, r)) toast('A circle or a turn of a line is there. Pick another grey dot.', true); else { n.c = c; n.r = r; } pick = null; }
       else if (mode === 'props') pick = null;
-      else { const r = mgAddNode(m, tool.code, +t.dataset.c, +t.dataset.r); if (r.error) toast(r.error, true); else { if (tool.dir) mgSetDir(m, r.id, tool.dir); if (tool.label) r.label = tool.label; pick = { node: r.id }; from = null; } }
+      else { const r = mgAddNode(m, tool.code, +t.dataset.c, +t.dataset.r); if (r.error) toast(r.error, true); else { if (tool.dir) mgSetDir(m, r.id, tool.dir); if (tool.label) r.label = tool.label; pick = null; from = null; } }      // not picked, so the next dot puts one more
       draw();
     };
     // a Pipe or Hose drawn as on the Build Tab (OakBarn Brewery, 2026-12-14, 804 test: "the line drawing could be like drawing a Pipe or
@@ -9028,6 +9036,11 @@ function manifoldGridDialog({ build = true, importer = null, addVessel = null } 
     dlg.addEventListener('keydown', ev => {
       if ((ev.key === 'Delete' || ev.key === 'Backspace') && pick && !ev.target.closest('input,select,textarea')) { ev.preventDefault(); del.onclick(); }
       // Esc while a line is being drawn: the dialog's cancel stops the line (and keeps the grid open)
+      // H and V flip the valve picked Horizontal or Vertical (OakBarn Brewery, 2026-12-14, 804 test: "A method to quickly change the
+      // orientation from Horizontal to Vertical and back. Short Cut Keys?"): plain keys, as on the Build Tab, never in a box (Rule 2.73 is
+      // about Alt keys only)
+      if (!ev.altKey && !ev.ctrlKey && !ev.metaKey && (ev.code === 'KeyH' || ev.code === 'KeyV') && !ev.target.closest('input,select,textarea')) { const n = pickedValve();
+        if (n) { ev.preventDefault(); mgSetDir(m, n.id, ev.code === 'KeyH' ? 'H' : 'V'); draw(); } }
     });
     const fileIn = h('input', { type: 'file', accept: '.json,application/json,text/plain', hidden: true });
     fileIn.onchange = guard(async () => {

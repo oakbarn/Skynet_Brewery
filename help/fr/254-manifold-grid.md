@@ -45,16 +45,18 @@ une cuve côté chaud : ses pages s'ouvrent, puis la grille revient avec votre d
 que vous choisissiez autre chose, et la ligne jaune au-dessus de la grille dit quoi cliquer ensuite.
 
 1. Cliquez une image (ou choisissez dans une liste), puis un point gris de la grille pour l'y poser. Continuez à cliquer pour en poser
-   d'autres. Avec une image choisie, un clic sur un cercle ne fait que choisir ce cercle.
-2. Cliquez **▬ Pipe** (ou **〰 Hose**), puis **double-cliquez** où il commence et **double-cliquez** où il finit, comme sur le Build Tab :
+   d'autres.
+2. **Déplacer un cercle** : cliquez-le (il prend un anneau jaune), puis cliquez un autre point gris : il s'y déplace, avec ses lignes.
+   Cliquez-le de nouveau pour enlever l'anneau jaune. (Pas quand ▬ Pipe ou 〰 Hose est choisi : les clics servent alors aux lignes.)
+3. Cliquez **▬ Pipe** (ou **〰 Hose**), puis **double-cliquez** où il commence et **double-cliquez** où il finit, comme sur le Build Tab :
    chaque bout saute au cercle ou au point gris le plus proche (un point gris devient un Joint), et une ligne pointillée suit la souris. Avec une ligne choisie, Pipe ou
    Hose change aussi cette ligne. Une ligne Hose est verte et en pointillés, et elle est construite en tuyau souple. Une ligne entre deux cercles qui ne sont ni sur la même rangée ni
    sur la même colonne tourne une fois (un coude). Échap arrête une ligne.
-3. Cliquez un cercle ou une ligne pour le choisir, puis **🗑 Delete** (ou la touche Suppr). Les lignes d'un cercle partent avec lui.
-4. Une vanne (EV, MV, CV) choisie : **↔ Horizontal** ou **↕ Vertical** règle dans quel sens elle est posée (une flèche s'affiche près
+4. Cliquez un cercle ou une ligne pour le choisir, puis **🗑 Delete** (ou la touche Suppr). Les lignes d'un cercle partent avec lui.
+5. Une vanne (EV, MV, CV) choisie : **↔ Horizontal** ou **↕ Vertical** règle dans quel sens elle est posée (une flèche s'affiche près
    de son cercle). Ses lignes partent de ce côté : une ligne qui doit tourner tourne après la vanne. Appuyez encore pour laisser ses
-   lignes décider.
-5. Avec **⚙ Properties** choisi, **double-cliquez** un cercle pour voir et régler ses propriétés : son **libellé**, le sens d'une vanne,
+   lignes décider. Les touches **H** et **V** font de même.
+6. Avec **⚙ Properties** choisi, **double-cliquez** un cercle pour voir et régler ses propriétés : son **libellé**, le sens d'une vanne,
    et pour une vanne motorisée (EV) ou une pompe (P) son **Interface** et son **Port**. La
    liste des ports montre d'abord les ports du fichier de l'Importer pour cette interface (marqués imported), puis ses autres ports
    libres. **No Port** l'enlève.
@@ -84,8 +86,8 @@ Pas encore importé ? Sur la grille du Setup Interview, **📥 Importer's file�
 entrent dans l'Interview (l'étape Interface les trouve déjà là), puis les vannes et les pompes vont sur la grille.
 
 - Passez la souris sur un cercle (ou cliquez-le) pour voir son **libellé** (Label) et son **interface et port**.
-- Deux qui étaient au même endroit : la deuxième est placée sur le point libre le plus proche. Pour déplacer un cercle, supprimez-le
-  et placez-le de nouveau.
+- Deux qui étaient au même endroit : la deuxième est placée sur le point libre le plus proche. Pour déplacer un cercle, cliquez-le,
+  puis un autre point gris.
 - Après **🔨 Build**, la fenêtre 🔌 Ports commence chacune sur **sa propre interface et son propre port** (la ligne est ombrée :
   vérifiez-la). Une vanne à deux ports (Dual Throw) garde aussi son deuxième port. Un port qu'un autre appareil a déjà est laissé à
   votre choix.

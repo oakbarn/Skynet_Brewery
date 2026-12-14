@@ -1186,7 +1186,7 @@
  "Give each one the Port picked, and its Suggested Name. A row with no Port picked stays with none.": "Donne à chacun le port choisi et son nom suggéré. Une ligne sans port choisi reste sans port.",
  "Close: they stay with no Port; set it later in their Properties or the Wiring Table.": "Fermer : ils restent sans port ; réglez-le plus tard dans leurs propriétés ou dans le Wiring Table.",
  "Draw your Manifold on a grid: circles (EV, MV, P ...) joined by lines. Save and Build all builds it on the Build Tab.": "Dessinez votre collecteur sur une grille : des cercles (EV, MV, P ...) reliés par des lignes. Save and Build all le construit sur le Build Tab.",
- "Set the valve picked Horizontal (↔) or Vertical (↕): its lines leave it that way. Press it again to let its lines decide.": "Met la vanne choisie à l'horizontale (↔) ou à la verticale (↕) : ses lignes partent de ce côté. Appuyez encore pour laisser ses lignes décider.",
+ "Set the valve picked Horizontal (↔) or Vertical (↕): its lines leave it that way. Press it again to let its lines decide. The H and V keys do the same.": "Met la vanne choisie à l'horizontale (↔) ou à la verticale (↕) : ses lignes partent de ce côté. Appuyez encore pour laisser ses lignes décider. Les touches H et V font de même.",
  "Flow switch": "Flow switch",
  "Door / lid / safety interlock": "Door / lid / safety interlock",
  "Emergency stop": "Emergency stop",
