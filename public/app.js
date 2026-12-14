@@ -65,7 +65,7 @@ import { copyTabProfile } from './tabprofile.js';      // a Tab Profile is copie
 import { tabPieces, copyTab, nextFree, processesUsing, processCopyName } from './copytab.js';
 import { skyConfirm } from './skyconfirm.js';      // the one shared Skynet confirm box (Rule 2.64)
 import { ifaceUse, useNames, inUse, moveIface, pinsShown, removeTip, devicesOffBoard } from './ifaceremove.js';      // Removing an Interface safely (Panel Updates entry 29, Rule 2.63)      // Copy a whole Tab on New tab (Rule 4.8)
-import { portsFromFile, itemPortWords, itemFits, importPortsClean, putIfaces, typedIfaces, sharedPorts, hysName, VESSEL_ROLES, vesselPartItems, vesselPartOrder, vesselNames, rolePicks, matchChoices, namePicks, roleGuesses, vesselTickable, followLeaders, isContactor, repeatedUses, repeatedWords, ONOFF_KINDS, onOffItems, kindGuesses, startLabel, startVoice, voiceFromLabel, voiceProblems, clearVoiceClashes, importSuggested, tidyLabel as ivTidyLabel, pickedItem, startFromItem, importPortOptions, itemOfPort, vesselProposal, proposalAnswers, gridItems, gridModelFromImport } from './importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
+import { portsFromFile, itemPortWords, itemFits, importPortsClean, putIfaces, typedIfaces, sharedPorts, hysName, VESSEL_ROLES, vesselPartItems, vesselPartOrder, vesselNames, rolePicks, matchChoices, namePicks, roleGuesses, vesselTickable, followLeaders, isContactor, repeatedUses, repeatedWords, ONOFF_KINDS, onOffItems, kindGuesses, startLabel, startVoice, voiceFromLabel, voiceProblems, clearVoiceClashes, importSuggested, tidyLabel as ivTidyLabel, pickedItem, startFromItem, importPortOptions, itemOfPort, vesselProposal, proposalAnswers, gridItems, gridModelFromImport, keptItems } from './importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
 import { wiringRows, wiringKind, portChoices, portFree, owChoiceText, owChoiceOf, wiredAs, rowProblem, applyWiring, portLocked, saveAsStart, saveAsCheck } from './wiring.js';      // the Wiring Table (Rule 6.43, Save as a Schema Rule 6.45)
 import { roleMatch, brewJobDevice } from './rolematch.js';      // Brew Process jobs from what each vessel is (Rule 6.44)
 import { pipeCrossings, crossBox, CROSS_EDGE } from './pipecross.js';      // a pipe crossing with no joint never looks joined (Rule 5.44)
@@ -9499,10 +9499,12 @@ function ivVesselParts(ip, ifaces, a = null) {
     return rowEls[it.key] = h('tr', guess[it.key] ? { class: 'ivGuess', title: 'Skynet\'s guess from its name (a vessel word, or the Label of one of your vessels), or the heater it goes with: check it' } : {},
       h('td', {}, it.display && it.display !== it.name ? h('span', { title: `Display Name: ${it.display}` }, it.name) : it.name),
       h('td', hys ? { title: `Hysteresis: ${hys}` } : {}, typeOf(it)), h('td', { class: 'ivCenter' }, ivIfaceIdOf(it, ifaces)), h('td', { class: 'ivCenter' }, it.probeIndex ? itemPortWords(it).replace(/^1-Wire Index /, '') : String(it.port ?? '')), ...ticks, ...(cells[it.key] ? [cells[it.key]] : [])); };
-  return ivTablePop('🏷 Vessel parts', [h('p', {}, 'Tick the vessel each Port belongs to. Skynet then picks it for that vessel\'s Device on Match each Device to a Port. One Tick per row; None or Other: you pick it there yourself. Only Temperature Probes, heaters, gas valves and igniters are part of a vessel: the vessel ticks of every other row are greyed. An igniter follows its gas valve, and a contactor the heating element it powers.'), ...(Object.keys(guess).length ? [h('p', { class: 'ivGuessNote' }, `Skynet ticked ${Object.keys(guess).length} rows (shaded): each heater and probe from its name (a vessel word like HLT or Kettle, or the Label of one of your vessels), and the probe each heater runs on or is named like. Every other row starts on None. Heaters and probes are listed first, then gas and solenoid valves, then the rest, with items named alike together. Check each one.`)] : [])],
+  return ivTablePop('🏷 Vessel parts', [h('p', {}, 'Tick the vessel each Port belongs to. Skynet then picks it for that vessel\'s Device on Match each Device to a Port. One Tick per row; None or Other: you pick it there yourself. Only Temperature Probes, heaters, gas valves and igniters are part of a vessel: the vessel ticks of every other row are greyed. An igniter follows its gas valve, and a contactor the heating element it powers. Discard leaves a Port out of the rest of the import (an old or retired part you no longer use); an item named Old ... starts on Discard.'), ...(Object.keys(guess).length ? [h('p', { class: 'ivGuessNote' }, `Skynet ticked ${Object.keys(guess).length} rows (shaded): each heater and probe from its name (a vessel word like HLT or Kettle, or the Label of one of your vessels), and the probe each heater runs on or is named like. Every other row starts on None. Heaters and probes are listed first, then gas and solenoid valves, then the rest, with items named alike together. Check each one.`)] : [])],
     ['Element = Device', 'Type', 'Interface', 'Pin/Port', ...VESSEL_ROLES.map(([, w]) => w), ...(Object.keys(reps).length ? ['Which vessel'] : [])], vesselPartOrder(parts, roles).map(row),
-    () => { ip.vessels = Object.fromEntries(Object.entries(vessels).filter(([k]) => reps[roles[k]])); return roles; });
+    () => { ip.vessels = Object.fromEntries(Object.entries(vessels).filter(([k]) => reps[roles[k]])); ivDropDiscarded(ip, roles); return roles; });
 }
+// a Discarded item is not picked for any Device (its pick on Match each Device to a Port goes)
+function ivDropDiscarded(ip, marks) { for (const [id, k] of Object.entries(ip.picks || {})) if (marks[k] === 'discard') delete ip.picks[id]; }
 // What each On / Off Port runs (OakBarn Brewery, 2026-12-12: "the next dialog should be all the 'None' with Check Boxes for common things";
 // "Pumps, Valve, Light, Siren, Horn, Motor and so on"): every On / Off output left on None or Other on Vessel parts, one Tick per row.
 // Skynet's guesses are shaded. Resolves { item key: kind } or null (Close)
@@ -9517,15 +9519,16 @@ function ivOnOffKinds(ip, ifaces) {
     ...ONOFF_KINDS.map(([k, w]) => h('td', { class: 'ivRoleTick' }, h('input', { type: 'checkbox', class: 'tick', 'data-kind': k, title: w, ...(kinds[it.key] === k ? { checked: true } : {}),
       onchange: e => { for (const b of e.target.closest('tr').querySelectorAll('input[data-kind]')) if (b !== e.target) b.checked = false; if (e.target.checked) kinds[it.key] = k; else delete kinds[it.key]; } }))));
   const n = Object.keys(guess).length;
-  return ivTablePop('🔌 What each On / Off Port runs', [h('p', {}, 'An On / Off Port can run anything: a valve, a pump, a light, a siren ... Tick what each one is. It names the Device and puts it first on Match each Device to a Port.'), ...(n ? [h('p', { class: 'ivGuessNote' }, `Skynet ticked ${n} row${n === 1 ? '' : 's'} (shaded) from what the Importer found or the name. Check each one.`)] : [])],
-    ['Element = Device', 'Interface', 'Pin/Port', ...ONOFF_KINDS.map(([, w]) => w)], rows.map(row), () => kinds);
+  return ivTablePop('🔌 What each On / Off Port runs', [h('p', {}, 'An On / Off Port can run anything: a valve, a pump, a light, a siren ... Tick what each one is. It names the Device and puts it first on Match each Device to a Port. Discard leaves it out of the rest of the import; an item named Old ... starts on Discard.'), ...(n ? [h('p', { class: 'ivGuessNote' }, `Skynet ticked ${n} row${n === 1 ? '' : 's'} (shaded) from what the Importer found or the name. Check each one.`)] : [])],
+    ['Element = Device', 'Interface', 'Pin/Port', ...ONOFF_KINDS.map(([, w]) => w)], rows.map(row), () => { ivDropDiscarded(ip, kinds); return kinds; });
 }
 // Names (OakBarn Brewery, 2026-12-12: "a third Dialog with Label with the imported Name and Display name with explanation of Skynet Suggested
 // Names"; "the SkyNet Label with the import Display name if not blank"): each item's Skynet Label (starting on its Display Name) and the
 // Skynet Suggested Name it makes. Resolves { item key: Label } or null (Close)
 function ivImportNames(ip, ifaces) {
   const labels = {}, voices = {}, typed = new Set(), cells = {};
-  for (const it of ip.items) { labels[it.key] = startLabel(it, ip.labels || {}); voices[it.key] = startVoice(it, ip.labels || {}, ip.voices || {}); if (typeof (ip.voices || {})[it.key] === 'string' && ip.voices[it.key] !== voiceFromLabel(labels[it.key])) typed.add(it.key); }
+  const kept = keptItems(ip);      // a Discarded item has no Name (Vessel parts or On / Off Discard)
+  for (const it of kept) { labels[it.key] = startLabel(it, ip.labels || {}); voices[it.key] = startVoice(it, ip.labels || {}, ip.voices || {}); if (typeof (ip.voices || {})[it.key] === 'string' && ip.voices[it.key] !== voiceFromLabel(labels[it.key])) typed.add(it.key); }
   // a Voice Command problem shows on its row (no pop-up); Save waits until there is none
   const showProblems = () => { const bad = voiceProblems(voices); for (const [k, c] of Object.entries(cells)) { c.box.classList.toggle('ivBad', !!bad[k]); c.box.title = bad[k] || 'What you say to Alexa, Google Home or Siri for it. It starts from the Label, a °F or °C said as Temperature'; } return bad; };
   const row = it => { const id = ivIfaceIdOf(it, ifaces), sug = h('td', { class: 'ivSuggested' }, importSuggested(it, id, labels[it.key], (ip.kinds || {})[it.key]));
@@ -9541,11 +9544,11 @@ function ivImportNames(ip, ifaces) {
   const nameOf = k => ip.items.find(it => it.key === k)?.name || k;
   const clashPop = list => bluePopup('Voice Command cleared', [...list.map(c => typeof c.why === 'string' && !ip.items.some(it => it.key === c.why)
     ? `${nameOf(c.key)}: ${c.why.replace(/\.$/, '')}.` : `${nameOf(c.key)}: "${c.voice}" is already the Voice Command of ${nameOf(c.why)}.`), 'Each Voice Command must be Unique, so it was removed from its box. Type another one, or leave it blank for none.'], 'bad');
-  { const keys = ip.items.map(it => it.key), r = clearVoiceClashes(keys, voices);
+  { const keys = kept.map(it => it.key), r = clearVoiceClashes(keys, voices);
     if (r.cleared.length) { for (const c of r.cleared) { voices[c.key] = ''; typed.add(c.key); } queueMicrotask(() => clashPop(r.cleared)); } }
-  const checkOne = k => { const keys = [...ip.items.map(it => it.key).filter(x => x !== k), k], r = clearVoiceClashes(keys, voices), c = r.cleared.find(x => x.key === k);
+  const checkOne = k => { const keys = [...kept.map(it => it.key).filter(x => x !== k), k], r = clearVoiceClashes(keys, voices), c = r.cleared.find(x => x.key === k);
     if (!c) return; voices[k] = ''; typed.add(k); if (cells[k]) cells[k].box.value = ''; showProblems(); clashPop([c]); };
-  const rows = ip.items.map(row); queueMicrotask(showProblems);
+  const rows = kept.map(row); queueMicrotask(showProblems);
   return ivTablePop('🏷 Names', [h('p', {}, 'The Skynet Label is what shows on the Tab. It starts on the imported Display Name; change any of them. Skynet then gives each Device its Suggested Name: Interface ID _ Port _ Type _ Label _ Tab ID, for example BR_24_DO@Pump_Brew~Pump_BH. A space in the Label becomes ~, and the Tab ID is added when it is placed on a Tab. The name follows the Label, so you never type it. The imported Name only shows where it came from.'),
     h('p', {}, 'The Voice Command is what you say to Alexa, Google Home or Siri. It starts from the Label, with a °F or °C said as Temperature (Brew Kettle °F becomes Brew Kettle Temperature), so the Tab can show °F and you never type a °. Change any of them; leave one blank for no Voice Command. Each must be Unique.')],
     ['Imported Name', 'Display Name', 'Skynet Label', 'Voice Command', 'Skynet Suggested Name'], rows, () => {
@@ -9644,7 +9647,7 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
   // exception picked "One exception: imported rows")
   { const ip = importPortsClean(S.config.brewDefaults?.importPorts);
     if (ip?.items?.length) { const taken = new Map(Object.entries(ip.picks || {}).map(([id, k]) => [k, id])), here = new Set(ifaces.map(i => i.name));
-      const { best, free } = matchChoices({ ...x, owner: ownerLabel(a, x.t) || x.owner }, ip.items, taken, here, ip.kinds), opts = importPortOptions([...best, ...free]);
+      const { best, free } = matchChoices({ ...x, owner: ownerLabel(a, x.t) || x.owner }, keptItems(ip), taken, here, ip.kinds), opts = importPortOptions([...best, ...free]);
       const what = x.words.replace(/ \d+$/, ''), nb = best.length;      // headed as on the Match page: the ones that fit best first
       if (opts.length) e._ivPorts = { pick: itemOfPort(opts, e)?.key || '', opts: opts.map((o, i) => ({ ...o, group: i < nb ? `Available ${what}s` : 'Other free Ports that fit', text: ivItemWords(ip.items.find(it => it.key === o.key), ifaces) })) }; } }
   if (EXT_KINDS.includes(x.k)) e._extOk = x.k;
@@ -21074,7 +21077,7 @@ async function setupInterview({ first = false } = {}) {
             if (e) { v[x.id] = e; keepBd({ devicePorts: devPortsClean(v, a), ...Object.fromEntries(IFACE_NUMS.filter(i => a[`iface${i}`]).map(i => [`iface${i}`, ifaceClean(a[`iface${i}`])])) }, 'the Device');
               toast(`Saved: ${e.name}`);
               // its Existing Port follows the Port it was saved on: one of the file's (picked in ⚙ Set's Imported Port), else none
-              if (ip?.items?.length) { const o = itemOfPort(importPortOptions(ip.items), e), picks = { ...(ip.picks || {}) }, by = o && Object.entries(picks).find(([id, k]) => k === o.key && id !== x.id);
+              if (ip?.items?.length) { const o = itemOfPort(importPortOptions(keptItems(ip)), e), picks = { ...(ip.picks || {}) }, by = o && Object.entries(picks).find(([id, k]) => k === o.key && id !== x.id);
                 if (o && !by) picks[x.id] = o.key; else delete picks[x.id];
                 if (picks[x.id] !== ip.picks?.[x.id]) keepIp({ ...ip, picks }).catch(() => { }); } }
           };
@@ -21105,7 +21108,7 @@ async function setupInterview({ first = false } = {}) {
             // the free Ports that fit come first (the ones sharing a word with the vessel's name, then the same On / Off kind), then the taken
             // ones, then every other item; ➕ Add a new ... at the end opens ⚙ Set with no Existing Port (OakBarn Brewery, 2026-12-13: "Need to
             // be able to choose from available Probes, as these were on the previous page, and if not, add Probe option")
-            const { best, free, busy, rest } = matchChoices({ ...x, owner: ownerLabel(a, x.t) || x.owner }, ip.items, taken, here, ip.kinds), picked = ip.picks[x.id];
+            const { best, free, busy, rest } = matchChoices({ ...x, owner: ownerLabel(a, x.t) || x.owner }, keptItems(ip), taken, here, ip.kinds), picked = ip.picks[x.id];
             const what = x.words.replace(/ \d+$/, '');
             return h('select', { class: 'ivFromFile', 'data-help': 'The Interface Port this Device already has, from the Importer\'s file. Picking one opens ⚙ Set on it. Add a new one opens ⚙ Set with no Port picked.',
               onchange: guard(async ev => { const k = ev.target.value, picks = { ...ip.picks }, none = (ip.none || []).filter(id => id !== x.id);
