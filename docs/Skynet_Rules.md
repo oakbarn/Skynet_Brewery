@@ -2101,6 +2101,15 @@ answers and changes nothing until **✔ Finish**.
   the first free "#2", "#3" ... added when a Schema already has it (Rule 9.13). A blank name or one another Schema has is refused in red
   before anything is saved; Close and ✕ build nothing and the Interview stays open (`buildNameStart` / `buildNameCheck`,
   public/setupinterview.js; `ivSchemaName`, public/app.js). Help 248.
+- **CHANGED 2026-12-14, a Port problem never stops the build** (OakBarn Brewery, typos fixed: "Build and save asked me about a Pin PWM
+  being wrong but fix was not available right on the screen but it built nothing"; "the PWM Pin should be allowed to be fixed or
+  ignored"): before it builds, **🔨 Save and Build all** checks each Device's Port (`buildPortCheck`, the Wiring Table's `rowProblem`).
+  A Port with an error or a warning (a heater on a PWM pin it does not need, an SD or 3.3 V pin ...) gets ONE pop-up with the fix on
+  it, and the brewer picks (Rule 10.14): **Available Ports** (Rule 2.85) + **✔ Use this Port** (the Name follows when it was the
+  Suggested Name, and the Devices list keeps the new Port), **Use Port n anyway** (a warning only; Esc does the same), or **Build
+  without it** (Esc on an error). No browser confirm while it builds (`portQuiet`), so nothing is asked twice. Everything else is always
+  built. What could not be built is listed on a red pop-up that stays until it is closed; an error that stops the build is a red
+  pop-up too, never a toast. Help 248.
 - **CHANGED 2026-11-28, running it again after ✔ Finish** (OakBarn Brewery: "If I start the interview again after all answers are
   done, do not skip, but the Brewery and Interface fields do not enter, but on the first page allow to start a new Brewery Schema and
   start over in the Brewery and Interface section. Defaults and beyond always live"): ✔ Finish saves `brewDefaults.setupFinished`.
@@ -10025,3 +10034,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-13: Rule 6.37 changed: the 1-Wire Index box lists circuits, picking one gives its next free Index; ➕ New 1-Wire circuit… waits without the Review pop-up or a focus jump; past 10 the one warning suggests a separate circuit; the Instrument Tee Probe Type list starts on Choose Probe. Help 234.
 - 2026-12-13: Rule 2.84: a temperature probe's dialog like the RIMS tube's: Temperature Probe heading; Calibration Offset, Smoothing %, Setpoint on one line. Help 171.
 - 2026-12-13: Rule 2.85 one exception (picked by OakBarn Brewery): ⚙ Set on an imported row of Match each Device to a Port shows 2. Imported Port (the file's Ports that fit, and Select Port…) in the Interface's place; the row's Existing Port follows the Port saved. Rule 6.46 point 3 note. Help 248 (and French).
+- 2026-12-14: Rule 2.75 changed (OakBarn Brewery: "the PWM Pin should be allowed to be fixed or ignored"): 🔨 Save and Build all asks about a Port problem on one Skynet pop-up before it builds (pick another Port, use it anyway, or build without it), no browser confirm while it builds, and what was not built (or a stop) is a red pop-up that stays. Help 248 EN+FR. (thread "Fix Save and Build all building nothing")
