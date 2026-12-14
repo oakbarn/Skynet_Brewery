@@ -1041,6 +1041,31 @@ export const PLAN_KINDS = [['novice', 'I am a novice brewer and do not want or n
   ['grainwired', 'I am an All Grain Brewer and my Brewery is wired for IoT.']];
 // the Plan pot pages, right after Brewer Type, before the Brewery questions (OakBarn Brewery, 2026-12-08, his Plan picture: One Pot Brewer,
 // Two Pot Brewer, Three Pot Brewer, Multi Pot Brewer; "Need to add All in One"; "And BIAB"; picked "Move Plan before Brewery"). One Tick Box.
+// the Hot Side vessels the Importer's file found (its vessels list: fermentors and Retired ones left out), and his words on the Number of
+// Hot Side Vessels page when .brucfg Import was ticked (OakBarn Brewery, 2026-12-14, his 4.1 picture, spelling and grammar corrected:
+// "Get Vessels imports the data and gets it ready but first figures the number of vessels")
+export const importHotVessels = list => (Array.isArray(list) ? list : []).filter(v => v && typeof v === 'object' && v.role !== 'fv' && v.heat !== 'fermentor' && !v.retired && String(v.label ?? '').trim());
+const ROLE_SAY = { bk: 'Brew Kettle', hlt: 'HLT', mlt: 'Mash Tun', bkhlt: 'Brew Kettle and HLT' };
+const andList = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}`;
+export const importVesselWords = list => { const v = importHotVessels(list); if (!v.length) return '';
+  const names = v.map(x => { const l = String(x.label).trim(), r = ROLE_SAY[x.role]; return r && r.toLowerCase() !== l.toLowerCase() ? `${l} (${r})` : l; });
+  return `The .brucfg file found ${v.length} vessel${v.length === 1 ? '' : 's'}. It found ${andList(names)}. If you have more or fewer vessels, change the `
+    + 'number above. Skynet will build the vessels with your answers to as many questions as need to be answered. Click Next to build the vessels in Skynet.'; };
+// the Import Tick Box on the Plan page, shown only when the Import folder has an Importer's file (2026-12-14), and its words over it
+export const POT_IMPORT = ['import', '.brucfg Import'];
+// his words (OakBarn Brewery, 2026-12-14, his Brewer Type 3.2 picture, spelling and grammar corrected; "we can change to your brewing
+// program but leave the .brucfg"), shown only to a brewer who has an Importer's file (Rule 11.3, one exception he picked)
+export const IMPORT_PLAN_PARAS = [
+  'You have exported a file from your .brucfg file. This brings over your wiring map and the possibility to import your scripts as Processes in Skynet.',
+  'There are many new things in Skynet that were not available in your brewing program. Skynet has manual Widgets that are similar to your '
+    + 'brewing program\'s Elements, but are manually controlled, and the Processes give you the ability to confirm that they have been turned off or on.',
+  'In addition, things like a beer.xml recipe file (BeerSmith and others) can be imported without any coding on your part. Additionally, Hop '
+    + 'Pre-Warnings and Hop Drops are set up by the recipe. Every brew day begins with a recipe. This is all done in the back house, and you need '
+    + 'to do little other than supply the recipe.',
+  'Skynet will attempt to bring over the .brucfg file as best as possible, but because of the new items in Skynet, you will need to set those '
+    + 'things up, and because of the way things were done in your brewing program, the import will need your assistance to make sure it is YOUR '
+    + 'decision and not Skynet\'s. With Import ticked, just click Next to start the interview for an import. If you want to start from scratch, '
+    + 'as if you had never used your brewing program, just choose a different Tick Box.'];
 export const POT_KINDS = [['one', 'One Pot Brewer'], ['two', 'Two Pot Brewer'], ['three', 'Three Pot Brewer'], ['multi', 'Multi Pot Brewer'],
   ['aio', 'All in One Brewer'], ['biab', 'BIAB Brewer']];
 // his "Plan :One Pot Brewer" page (2026-12-08): one Tick Box on each row, the first one ticked to start; the Internal Heating Element row
@@ -1657,13 +1682,21 @@ export const SETUP_QUESTIONS = [
     start: ctx => { const t = ctx.defaults?.brewerType; return ctx.brewerTypes.some(([k]) => k === t) ? t : ctx.brewerTypeDefault; } },
   // the Plan, right after Brewer Type (OakBarn Brewery, 2026-12-08, his Plan picture and "Move Plan before Brewery"): what kind of pot brewer,
   // then a page for that kind; One Pot first (his "Plan :One Pot Brewer" picture), the others to come
-  { id: 'potKind', step: 'Brewer Type', plan: true, kind: 'pick', tick: true, tickCol: true, save: 'defaults', ifSet: true,
+  // tickNear: each Tick Box right beside its name (OakBarn Brewery, 2026-12-14: "much further to the left next to the labels")
+  { id: 'potKind', step: 'Brewer Type', plan: true, kind: 'pick', tick: true, tickCol: true, tickNear: true, startTicked: true, save: 'defaults', ifSet: true,
     // his words over the Tick Boxes (OakBarn Brewery, 2026-12-14, his 804 test "Brewer Type: 3.2" picture), in place of "Only Click One Box"
     head: 'Plan', ask: 'What is YOUR current setup?', noAsk: true, noWhy: true, why: '',
     paras: ['What is YOUR current setup? How do YOU brew? This helps guide the interview only and does not restrict any features in Skynet; '
       + 'it only sets up the Brewery to be the one you have now. Skynet can grow with you if you change, but to get brewing, choose YOUR '
       + 'mode now. If not sure, pick your best guess.'],
-    choices: POT_KINDS, start: ctx => POT_KINDS.some(([k]) => k === ctx.defaults?.potKind) ? ctx.defaults.potKind : '' },
+    // an Importer's file in the Import folder (C:\Brewing\Import): his import words under the Tick Boxes, then one more Tick Box, ticked to
+    // start; with it ticked Next starts the interview for an import, another Tick Box starts from scratch (OakBarn Brewery, 2026-12-14, his
+    // Brewer Type 3.2 picture: "This section Pops up if it discovers files in the c:\brewing\import sub folder")
+    tickTail: ctx => ctx?.importFound ? ['import'] : [], tailParas: ctx => ctx.importFound ? IMPORT_PLAN_PARAS : [],
+    // with no Importer's file yet, the Import Tick Box is one more in the list: ticked, it starts the Importer program and closes the
+    // interview (OakBarn Brewery, 2026-12-14, his second 3.2 picture: "If checked, launches the Importer program and close this one")
+    choices: [...POT_KINDS, POT_IMPORT],
+    start: ctx => ctx?.importFound && (!ctx.defaults?.potKind || ctx.defaults.potKind === 'import') ? 'import' : POT_KINDS.some(([k]) => k === ctx?.defaults?.potKind) ? ctx.defaults.potKind : '' },
   { id: 'onePot', step: 'Brewer Type', plan: true, kind: 'potplan', save: 'defaults', when: { potKind: 'one' }, rows: ONE_POT_ROWS,
     head: 'Plan: One Pot Brewer', ask: 'The one that fits you best. Your Plan is made from it.', noWhy: true,
     why: 'One Tick Box on each row. Without Skynet Control these answers fill in the Brewery questions.',
@@ -1685,6 +1718,8 @@ export const SETUP_QUESTIONS = [
     ask: 'How many Hot Side vessels do you have (or are you building)?',
     // beside the number box (his 4.1 picture)
     after: `From ${VESSELS_MIN} to ${VESSELS_MAX} maximum`, noWhy: true,
+    // his note beside it (OakBarn Brewery, 2026-12-14, his 4.1 picture, spelling corrected)
+    afterNote: `(${VESSELS_MAX} maximum on the Hot Side, because of the screen size limits of a single Tab. More vessels can be created on a separate Tab.)`,
     why: 'For every Brewer Type. Count the Kettles, Mash Tuns and Hot Liquor Tanks (HLT), not the fermentors. The next questions depend on the number.',
     start: ctx => String(vesselStart(ctx.defaults, 'vesselCount')) },
   // one vessel: how is it heated? (OakBarn Brewery, 2026-11-27, his "1 vessel" page: "If one Vessel. Next question: How is the vessel

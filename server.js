@@ -5,6 +5,7 @@ import { mediaDefaults, userFolderError, cleanFolder, DEFAULT_WORDS, AUDIO_FOLDE
 import http from 'node:http';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import { spawn } from 'node:child_process';
 import path from 'node:path';
 import os from 'node:os';
 // The Brain's own addresses on a home network (OakBarn Brewery, 2026-11-16: "it is possible for Skynet to suggest a Network address
@@ -1233,13 +1234,24 @@ async function route(req, res) {
     const folder = dir ? path.resolve(dir.trim()) : def;
     return ok(res, { ...listJsonFiles(folder), defaultFolder: def, latest: path.join(def, IMPORT_LATEST), sep: path.sep });
   }
+  // the Setup Interview's .brucfg Import Tick Box with no Importer's file yet starts the Importer program (importer.js, Rule 15.4) on this
+  // computer, the same way its shortcut does (OakBarn Brewery, 2026-12-14, his Brewer Type 3.2 picture: "If checked, launches the Importer
+  // program and close this one"; one exception to Rule 11.3). Admin only; never from the Importer's own Build page.
+  if (p === '/ui/importer/start' && m === 'POST') {
+    if (me.role !== 'admin') return fail(res, 403, 'Only an admin can do that');
+    if (IMPORT_BUILD || !fs.existsSync(path.join(ROOT, 'importer.js'))) return fail(res, 404, 'The Importer is not on this Brain computer');
+    try { const c = spawn(process.execPath, ['--no-warnings', path.join(ROOT, 'lib', 'startbrain.js'), ROOT, 'importer'], { cwd: ROOT, detached: true, stdio: 'ignore', windowsHide: true }); c.on('error', () => { }); c.unref(); }
+    catch (e) { return fail(res, 500, `The Importer did not start: ${e.message}`); }
+    return ok(res, { ok: true });
+  }
   if (p === '/ui/schemas/importports' && m === 'GET') {
     if (me.role !== 'admin') return fail(res, 403, 'Only an admin can do that');
     const want = (url.searchParams.get('path') || '').trim();
     if (!want || !/\.json$/i.test(want)) return fail(res, 400, 'Type the Path of a .json file (the Importer saves import.json in the Import folder)');
     const full = path.resolve(want);
     let raw; try { raw = fs.readFileSync(full, 'utf8'); } catch { return fail(res, 404, `There is no file at ${full}`); }
-    try { return ok(res, portsFromFile(JSON.parse(raw.replace(/^\uFEFF/, '')))); } catch (e) { return fail(res, 400, e instanceof SyntaxError ? 'That file is not a Skynet Schema file (it is not JSON).' : e.message); }
+    // its vessels list too (the Importer's count of the vessels it sees), for the Setup Interview's import
+    try { const obj = JSON.parse(raw.replace(/^\uFEFF/, '')); return ok(res, { ...portsFromFile(obj), vessels: Array.isArray(obj?.vessels) ? obj.vessels : [] }); } catch (e) { return fail(res, 400, e instanceof SyntaxError ? 'That file is not a Skynet Schema file (it is not JSON).' : e.message); }
   }
   // Share with other brewers (Rule 10.9): the loaded Schema's own pictures and sounds, to save and send with its file
   if (p === '/ui/schemas/sharemedia' && m === 'GET') return ok(res, { files: ownMedia(store.config, findMedia) });

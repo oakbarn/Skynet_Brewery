@@ -2050,6 +2050,9 @@ dialog.errLogDlg { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh
 .setupDlg .setupTicks:not(.setupTicksCol):has(> .setupTick:nth-child(7)) > .setupTick { flex: 1 1 0; }
 .setupDlg .setupTicksCol { flex-direction: column; align-items: stretch; gap: 10px; }
 .setupDlg .setupTicksCol .setupTick { flex-direction: row; justify-content: space-between; text-align: left; max-width: 40em; font-size: 1.05em; }
+/* each Tick Box right beside its name, the boxes lined up (the Plan page, 2026-12-14) */
+.setupDlg .setupTicksCol.setupTicksNear .setupTick { justify-content: flex-start; gap: 0; }
+.setupDlg .setupTicksCol.setupTicksNear .setupTick > span:first-child { flex: 0 0 9.5em; }
 .setupDlg .setupTick .setupTickTip { font-weight: 400; font-size: .85em; }
 :is(.setupDlg, .vesselLayoutTicks) .setupTick input { width: 1.6em; height: 1.6em; min-width: 0; accent-color: var(--ok); cursor: pointer; }
 /* a Plan pot page (2026-12-08, his "Plan :One Pot Brewer" picture): each row its words at the left, then its Tick Boxes; the Skynet picture in place of a word */
@@ -2529,3 +2532,5 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 .wsMenu { padding: 4px 10px; border: 1px solid #555; border-radius: 4px; color: #ccc; font-size: 13px; }
 .wsClick { display: flex; align-items: flex-start; gap: 4px; margin-left: 48px; }
 .wsClick b { background: #fafafa; color: #000; font: bold 20px Georgia, serif; padding: 2px 8px; margin-top: 14px; }
+/* the note beside the Number of Hot Side Vessels box (2026-12-14) */
+.setupDlg .setupNumRow .setupNumNote { font-weight: normal; margin-left: 1em; max-width: 34em; display: inline-block; vertical-align: middle; }
