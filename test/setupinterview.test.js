@@ -1876,3 +1876,13 @@ console.log('setup interview Other General Type tests passed');
   assert.match(app, /querySelectorAll\('\.setupSizeBox input:not\(\[readonly\]\)'\)/, 'Enter passes it by');
   assert.match(m.VESSEL_SIZE_TIPS.deadspace, /can not be typed here/);
   console.log('Dead Space volume read only ok'); }
+// the Process name designation pop-up on Used for (804 test 4.3, OakBarn Brewery picked "Blue Pop-up"; "Also comes up for HLTs and Mash Tuns")
+{ const { designationPops } = await import('../public/setupinterview.js');
+  const a = { v1Use: 'bk', v2Use: 'bkhlt', v3Use: 'mlt' };
+  assert.equal(designationPops(a, 'v1', 'bk')[0].title, 'Brew Kettle: skn_Boil_Temp_1');
+  assert.match(designationPops(a, 'v1', 'bk')[0].lines[0], /^Since this is the first Brew Kettle vessel you are creating, it is assumed that this is your primary Brew Kettle/);
+  assert.deepEqual(designationPops(a, 'v2', 'bkhlt').map(x => x.title), ['Brew Kettle 2: skn_Boil_Temp_2', 'Hot Liquor Tank: skn_HLT_Temp_1']);
+  assert.equal(designationPops(a, 'v4', 'mlt')[0].title, 'Mash Tun 2: skn_Mash_Temp_2');
+  assert.deepEqual(designationPops(a, 'v4', 'aio'), [], 'an All in One: its names on its box');
+  assert.equal(designationPops({ v1Use: 'bk', v2Use: 'bk', v3Use: 'bk', v4Use: 'bk' }, 'v5', 'bk')[0].title, 'Brew Kettle 5');
+  console.log('designation pop-up ok'); }

@@ -695,6 +695,10 @@ PR #15)
 
 2.9 **Double-click opens Properties** (hold a finger on phones). **The left mouse button drags; the right button never does.**
 (2026-10-21; changed 2026-11-24)
+*One exception, the Manifold Grid* (Rule 5.48; OakBarn Brewery, 2026-12-14, 804 test: "Add a selection for Properties at the top so
+when it is selected the properties come up with a double click"; "Otherwise a double click places like a single click and if needed
+exception to rule as creating the manifold is different"): on the grid a double-click opens a circle's Properties only while **⚙
+Properties** is picked; with a picture picked it places like a single click, and with ▬ Pipe or 〰 Hose it starts and ends a line.
 *Changed 2026-11-24* (OakBarn Brewery: "Can we make the drag and Hold (with the delay) universal"; "The right Drag and Hold can be
 deprecated as it too often brings up the help"): the right mouse button no longer drags anywhere, in Edit layout or out of it; it only
 opens Help (Rule 2.11). Outside Edit layout, what moves by hand (a Quick Disconnect hose end, Rule 5.40; an Immersion Chiller, Rule 5.42;
@@ -10126,6 +10130,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-14: (804 test, his Pump 1 of 6 picture: "Not set to default in the interview"): a new pump's Overlay, in the Setup Interview too, is Default settings > Pumps > Overlay (Lightning Bolt while never saved), no longer the Default Pump Profile's first; the pump box keeps an Overlay only when picked off that Default. Help 36, 58, 155.
 - 2026-12-14: Rule 5.48 amended (804 test, his Manifold Grid picture: "Make big so to use all the screen"): the Manifold Grid dialog fills the screen under the Panel's top bar; the grid grows to fit, keeping its shape. Help 254.
 - 2026-12-14: Rule 5.48 amended (804 test: "fermentor Placeholders ... their own manifold ... a Fermentor Bubble"; "a method to move the order of the place holder on the top"; "only one thing at a time"): ONE Fermentors circle at the far right of the top row; ◀ Move / Move ▶ swap a top-row vessel with the next; one tool picked at a time (a picture, Pipe or Hose) with a hint line. Help 254.
+- 2026-12-14: Rule 5.48 amended + Rule 2.9 one exception (804 test: "the line drawing could be like drawing a Pipe or hose (Double click to start and double click to end) on the Build tab ... jump to nearest Dot"; "Add a selection for Properties at the top"; "Otherwise a double click places like a single click ... exception to rule"): Pipe/Hose drawn with double-clicks snapping to the nearest dot or circle (a dot becomes a Joint); ⚙ Properties tool, double-click a circle for Label, valve direction, Interface and Port. Rule 2.75 (804 test 4.3, picked Blue Pop-up): Used for ticked shows the Process name designation on a blue pop-up. Help 248, 254.
 - 2026-12-14: Rule 2.75 changed (804 test, OakBarn Brewery: "4.6 and 4.7 should be one dialog. The text for the Hover Help should be on 4.7 and 4.6 deleted"): the Hover Help page before Vessel 1's Size page is gone; its red words are under Vessel 1's Size boxes. Every dialog with a size in inches shows the fractions of an inch table ("It should be every where there is a size measurement"). Help 248.
 - 2026-12-14: Rule 2.75 changed (804 test, his 4.3 picture): Used for is each vessel's first page, How is it heated second; All in One back on Used for, the two ticks go together. Help 248.
 - 2026-12-14: Rule 2.75 changed again (804 test, OakBarn Brewery picked "Start in order, change at end"): two or more vessels for a job start in order (_1, _2, ...), Brewing Processes changes the order; Choose only past the last name. Help 248.

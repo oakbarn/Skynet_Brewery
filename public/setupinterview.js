@@ -554,6 +554,25 @@ export const processNamesOf = (w, a, v) => processFieldsOf(w, a, v).map(([f]) =>
 // the Process boxes a vessel has, each with the General Type its names are for: an All in One Skynet runs has all three (4C. Boil, 4D. Mash,
 // 4E. HLT); any other vessel its 4C. Process when it has an Electronic probe and a Brew Kettle, Mash Tun or HLT General Type
 export const PROCESS_ROLES = [['process', 'Brew Kettle', 'Boil'], ['processMash', 'Mash Tun', 'Mash'], ['processHlt', 'HLT', 'HLT']];
+// the Process name a vessel is designated when its Used for is ticked, on a blue pop-up with ✔ Acknowledge, every time (OakBarn Brewery,
+// 2026-12-14, 804 test 4.3 picture, typos fixed: "Since this is the first Brew Kettle vessel you are creating, it is assumed that this is
+// your primary Brew Kettle and has been designated as such by default ..."; "Also comes up for HLTs and Mash Tuns"; "put in the correct
+// nomenclature"; picked "Blue Pop-up"): one pop-up per job (BK and HLT: two), numbered by the vessels before it with that job
+const DESIG_JOBS = { bk: [['Brew Kettle', 'Brew Kettles', 'Boil']], hlt: [['Hot Liquor Tank', 'Hot Liquor Tanks', 'HLT']], bkhlt: [['Brew Kettle', 'Brew Kettles', 'Boil'], ['Hot Liquor Tank', 'Hot Liquor Tanks', 'HLT']], mlt: [['Mash Tun', 'Mash Tuns', 'Mash']] };
+const ORDINALS = ['first', 'second', 'third', 'fourth'];
+export function designationPops(a, v, use) {
+  const n = +String(v).replace(/^v/, ''); if (!(n >= 1) || !DESIG_JOBS[use]) return [];
+  return DESIG_JOBS[use].map(([one, many, job]) => {
+    const i = 1 + Array.from({ length: n - 1 }, (_, k) => a?.[`v${k + 1}Use`]).filter(u => DESIG_JOBS[u]?.some(([o]) => o === one)).length;
+    const name = `skn_${job}_Temp_${i}`;
+    if (i > 4) return { title: `${one} ${i}`, lines: [`This is ${one} ${i}. There are 4 ${job} Process names, skn_${job}_Temp_1 to skn_${job}_Temp_4, and the vessels before it use them.`,
+      'Pick its Process name, or None, on Brewing Processes after the last vessel.'] };
+    if (i === 1) return { title: `${one}: ${name}`, lines: [`Since this is the first ${one} vessel you are creating, it is assumed that this is your primary ${one} and it has been designated as such by default. It is used in Brew Day Processes as the "${one}". If you add any more ${many}, they will be designated as ${one} 2 and so on. You will be given an opportunity to change the order later if you add more ${many}.`,
+      `The designation is ${name}. A second ${one} would be skn_${job}_Temp_2 ...`] };
+    return { title: `${one} ${i}: ${name}`, lines: [`Since this is the ${ORDINALS[i - 1]} ${one} vessel you are creating, it has been designated as ${one} ${i} by default. You will be given an opportunity to change the order on Brewing Processes after the last vessel.`,
+      `The designation is ${name}.`] };
+  });
+}
 // the jobs an All in One does: a DigiBoil heats water only, so only an HLT Process name (OakBarn Brewery, 2026-12-14, 804 test 4.41 picture:
 // "HLT Only"; the maker: "not designed for Brew In Bag or mashing directly in the unit")
 export const AIO_HLT_ONLY = ['digiboil'];

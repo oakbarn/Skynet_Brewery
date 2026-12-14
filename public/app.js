@@ -40,7 +40,7 @@ import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { SHIELDS, shieldFits, shieldSave, shieldWarning, RUN_AMPS_TIP } from './unishield.js';      // the BruControl MEGA UniShield (Rule 6.47)
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, startTabFor, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, cloneName, cloneNumber, widgetTypeId, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe } from './recipeinterview.js';
-import { useDefaultOf, vesselCountOf, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfFirst, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, buildNameStart, buildNameCheck, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, INCH_FRACTIONS, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, endWords, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, GAS_BURNER_PICS, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, nextExtraProbe, mfPlanOf, onePotFill, onePotStart, PLAN_FIXED, PLAN_FIXED_TIP, vesselBoxClean, processPickRows, processPickMissing, aioRolesOf, aioPumpOf, aioHasPump, AIO_PUMP_MODEL } from './setupinterview.js';
+import { useDefaultOf, vesselCountOf, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfFirst, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, buildNameStart, buildNameCheck, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, INCH_FRACTIONS, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, endWords, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, GAS_BURNER_PICS, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, nextExtraProbe, mfPlanOf, onePotFill, onePotStart, PLAN_FIXED, PLAN_FIXED_TIP, vesselBoxClean, processPickRows, processPickMissing, designationPops, aioRolesOf, aioPumpOf, aioHasPump, AIO_PUMP_MODEL } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -8834,6 +8834,7 @@ function premadeBuild(vessels, pumps, plan, ws) {
 // The same grid from the Setup Interview (Draw my Own) and the Build Tab's Add equipment ➕ list ("Both"). The last grid is kept on the
 // Brain (brewDefaults.mfGrid, the Manifold Grid file) so it opens again as it was left. Pure parts: public/manifoldgrid.js.
 const MG_TIPS = {
+  props: 'Pick Properties, then double-click a circle to see and set its properties: its Label, which way a valve sits, and a Motorized Valve or Pump its Interface and Port.',
   move: 'Move the vessel picked on the top row to the left or right: it swaps places with the next vessel.',
   tool: 'Pick a circle, then click a point of the grid to put it there. Click a circle, then another circle, to draw a line between them. Double-click a Motorized Valve or Pump to give it its Interface and Port.',
   del: 'Delete the circle or line picked (its lines go with a circle). The Delete key does the same.',
@@ -8841,7 +8842,7 @@ const MG_TIPS = {
   open: 'Open a Manifold Grid file (.json), for example one an outside AI wrote from a picture of your drawing.',
   save: 'Save the grid as a Manifold Grid file (.json).',
   clear: 'Take every circle and line off the grid.',
-  hose: 'Pick Pipe or Hose, then click a circle and a second circle to join them. It stays picked until you pick something else. With a line picked, it changes that line too. A Hose line is green and dashed.',
+  hose: 'Pick Pipe or Hose, then double-click where it starts and double-click where it ends (the nearest grey dot or circle). It stays picked until you pick something else. With a line picked, it changes that line too. A Hose line is green and dashed.',
   impFile: 'Open the file the Importer saved: its Interfaces come into the Setup Interview, and its motorized valves and pumps can go on the grid with their Ports.',
   dir: 'Set the valve picked Horizontal (↔) or Vertical (↕): its lines leave it that way. Press it again to let its lines decide.',
   imp: 'Put the motorized valves and pumps of the Importer\'s file on the grid, where they sat on their Tab, and each vessel over its Temperature Probe. Each one keeps its Label and starts on its own Interface and Port after 🔨 Build. Then draw the lines.',
@@ -8933,14 +8934,18 @@ function manifoldGridDialog({ build = true, importer = null, addVessel = null } 
     const ddlb = (title, list, more = null) => { const sel = h('select', { class: 'mgToolSel' + (mode === 'item' && list.includes(tool) ? ' on' : ''), 'aria-label': title, 'data-help': `${title}: pick one, then click a point of the grid to put it there.` },
         h('option', { value: '' }, title), ...list.map((t, i) => h('option', { value: String(i) }, t.word.replace(/ \(.*\)$/, ''))));
       if (more) sel.append(h('option', { value: 'more' }, more[0]));
-      sel.value = mode === 'item' && list.includes(tool) ? String(list.indexOf(tool)) : ''; sel.onchange = () => { if (sel.value === '') return; if (sel.value === 'more') return more[1](); tool = list[+sel.value]; mode = 'item'; from = null; drawTools(); draw(); };
+      sel.value = mode === 'item' && list.includes(tool) ? String(list.indexOf(tool)) : ''; sel.onchange = () => { if (sel.value === '') return; if (sel.value === 'more') return more[1](); tool = list[+sel.value]; mode = 'item'; stopLine(); drawTools(); draw(); };
       return h('label', { class: 'mgTool mgSelTool' }, h('span', {}, title), sel); };
     // the vessels are never built here (OakBarn Brewery, 2026-12-14: "I am not sure here is the place to build a vessel as we just did
     // that"): Select Widget lists the vessels already made, by their Label, as the ends the lines join to
     const devList = lettered.filter(t => ['CV', 'CH', 'J'].includes(t.code)), wgtList = mgVesselPicks();
-    const drawTools = () => tools.replaceChildren(...MG_PALETTE.map(t => { const pic = mgPicOf(t), k = mgKind(t.code);
+    // ⚙ Properties first (OakBarn Brewery, 2026-12-14, 804 test: "Add a selection for Properties at the top so when it is selected the
+    // properties come up with a double click"): one more tool, picked like the others
+    const propBtn = () => h('button', { type: 'button', class: 'mgTool mgPropTool' + (mode === 'props' ? ' on' : ''), 'data-help': MG_TIPS.props, onclick: () => { mode = 'props'; stopLine(); drawTools(); draw(); } },
+      h('span', { class: 'mgToolPic' }, h('b', {}, '⚙')), h('span', {}, 'Properties'));
+    const drawTools = () => tools.replaceChildren(propBtn(), ...MG_PALETTE.map(t => { const pic = mgPicOf(t), k = mgKind(t.code);
       return h('button', { type: 'button', class: `mgTool mg-${k}` + (pic && MG_PALETTE.includes(t) ? ' mgPicTool' : '') + (mode === 'item' && tool === t ? ' on' : ''), 'data-help': t.word,
-        onclick: () => { tool = t; mode = 'item'; from = null; drawTools(); draw(); } },
+        onclick: () => { tool = t; mode = 'item'; stopLine(); drawTools(); draw(); } },
         pic && MG_PALETTE.includes(t) ? h('span', { class: 'mgToolPic' }, h('img', { src: media(pic.src), alt: '', style: pic.rot ? `transform:rotate(${pic.rot}deg)` : '' })) : h('b', {}, t.code === 'J' ? '•' : t.code),
         h('span', {}, t.word.replace(/ \(.*\)$/, ''))); }), ddlb('Select Device', devList), ddlb('Select Widget', wgtList, addVessel ? ['➕ Build a vessel…', () => done('vessel')] : null));
     const del = h('button', { type: 'button', 'data-help': MG_TIPS.del }, '🗑 Delete');
@@ -8958,7 +8963,7 @@ function manifoldGridDialog({ build = true, importer = null, addVessel = null } 
     const leftBtn = h('button', { type: 'button', 'data-help': MG_TIPS.move, onclick: () => moveTop(-1) }, '◀ Move'), rightBtn = h('button', { type: 'button', 'data-help': MG_TIPS.move, onclick: () => moveTop(1) }, 'Move ▶');
     // Lines as Pipe or Hose (OakBarn Brewery, 2026-12-14: "Lines as Pipes or Hose. Toggle between them"): the next lines drawn, and the
     // line picked
-    const lineBtn = (hose, w) => h('button', { type: 'button', 'data-help': MG_TIPS.hose, onclick: () => { m.hoseNext = hose; mode = 'line'; from = null;
+    const lineBtn = (hose, w) => h('button', { type: 'button', 'data-help': MG_TIPS.hose, onclick: () => { m.hoseNext = hose; mode = 'line'; stopLine();
       const l = pick?.line && m.lines.find(x => x.id === pick.line); if (l) { if (hose) l.hose = true; else delete l.hose; } drawTools(); draw(); } }, w);
     const pipeBtn = lineBtn(false, '▬ Pipe'), hoseBtn = lineBtn(true, '〰 Hose');
     function draw() {
@@ -8971,32 +8976,58 @@ function manifoldGridDialog({ build = true, importer = null, addVessel = null } 
       const vv = pickedValve(); hBtn.disabled = vBtn.disabled = !vv;      // never shown as picked: the ↔ or ↕ on the circle says which way it is
       const pn = pick?.node && m.nodes.find(n => n.id === pick.node);
       const fn = from && m.nodes.find(n => n.id === from);
-      note.textContent = from ? `Now click a second circle to join ${mgLabel(m, fn) || 'the Joint'}${fn?.label ? ` (${fn.label})` : ''} to it with a ${hz ? 'Hose' : 'Pipe'} (Esc stops).` : pn && (pn.label || pn.port) ? `${mgLabel(m, pn)}: ${[pn.label, pn.port ? `${pn.port.iface} Port ${pn.port.port}${pn.port.close ? ` + ${pn.port.close}` : ''}` : ''].filter(Boolean).join(', ')}` : mode === 'line' ? `${hz ? 'Hose' : 'Pipe'} is picked: click a circle, then a second circle, to join them. To put a picture on the grid, click it above.`
+      note.textContent = from ? `Now double-click where the ${hz ? 'Hose' : 'Pipe'} from ${mgLabel(m, fn) || 'the Joint'}${fn?.label ? ` (${fn.label})` : ''} ends: a circle or a grey dot (Esc stops).` : pn && (pn.label || pn.port) ? `${mgLabel(m, pn)}: ${[pn.label, pn.port ? `${pn.port.iface} Port ${pn.port.port}${pn.port.close ? ` + ${pn.port.close}` : ''}` : ''].filter(Boolean).join(', ')}` : mode === 'props' ? 'Properties is picked: double-click a circle to see and set its properties (a Motorized Valve or Pump: its Interface and Port).'
+        : mode === 'line' ? `${hz ? 'Hose' : 'Pipe'} is picked: double-click where it starts (a circle or a grey dot), then double-click where it ends. To put a picture on the grid, click it above.`
         : `${tool.word.replace(/ \(.*\)$/, '')} is picked: click a grey dot to put one there. To join circles, click ▬ Pipe or 〰 Hose.`;
     }
     pic.onclick = ev => {
       const t = ev.target.closest('[data-node],[data-line],[data-c]'); if (!t) return;
       if (t.dataset.node) {
         const id = +t.dataset.node;
-        if (mode !== 'line') { pick = { node: id }; from = null; }      // a picture picked: a click on a circle only picks it (to Delete or Move)
-        else if (from && from !== id) { const r = mgAddLine(m, from, id); if (r.error) toast(r.error, true); from = null; pick = r.error ? { node: id } : { line: r.id }; }
-        else { from = from === id ? null : id; pick = { node: id }; }
-      } else if (t.dataset.line) { pick = { line: +t.dataset.line }; from = null; }
-      else if (mode === 'line') { from = null; pick = null; toast(`${m.hoseNext ? 'Hose' : 'Pipe'} is picked: click a circle, then a second circle. To put a picture on the grid, click it above first.`); }
+        if (from || pick?.node === id) return; pick = { node: id };      // a click on a circle only picks it (to Delete or Move); a line is drawn with double-clicks
+      } else if (t.dataset.line) { if (!from) pick = { line: +t.dataset.line }; }
+      else if (mode === 'line') return;      // no redraw under a double-click (it would lose it)
+      else if (mode === 'props') pick = null;
       else { const r = mgAddNode(m, tool.code, +t.dataset.c, +t.dataset.r); if (r.error) toast(r.error, true); else { if (tool.dir) mgSetDir(m, r.id, tool.dir); if (tool.label) r.label = tool.label; pick = { node: r.id }; from = null; } }
       draw();
     };
+    // a Pipe or Hose drawn as on the Build Tab (OakBarn Brewery, 2026-12-14, 804 test: "the line drawing could be like drawing a Pipe or
+    // hose (Double click to start and double click to end) on the Build tab ... and just jump to nearest Dot or Device or Widget"): with
+    // ▬ Pipe or 〰 Hose picked, a double-click anywhere starts it at the nearest grey dot or circle, a line follows the mouse, and a
+    // double-click ends it at the nearest one; a grey dot at either end becomes a Joint. Esc stops it.
+    const dotAt = ev => { const sv = pic.querySelector('svg'); if (!sv?.getScreenCTM()) return null; const pt = sv.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+      const q = pt.matrixTransform(sv.getScreenCTM().inverse()), cl = (v, n) => Math.max(0, Math.min(n - 1, Math.round(v)));
+      return { c: cl((q.x - MG.pad) / MG.cell, MG.cols), r: cl((q.y - MG.pad) / MG.cell, MG.rows) }; };
+    let fromMade = false;      // the start was a grey dot, made a Joint: taken off again when the line is stopped
+    const nodeAtDot = d => { const n = mgNodeAt(m, d.c, d.r); if (n) return { n }; const r = mgAddNode(m, 'J', d.c, d.r); return r.error ? { error: r.error } : { n: r, made: true }; };
+    const stopLine = () => { if (from && fromMade && !m.lines.some(l => l.a === from || l.b === from)) mgDelNode(m, from); from = null; fromMade = false; };
+    pic.onmousemove = ev => { const sv = pic.querySelector('svg'), fn = from && m.nodes.find(n => n.id === from); let ln = sv?.querySelector('.mgRubber');
+      if (!fn) { ln?.remove(); return; } const d = dotAt(ev); if (!d) return;
+      if (!ln) { ln = document.createElementNS('http://www.w3.org/2000/svg', 'line'); ln.setAttribute('class', 'mgRubber'); sv.append(ln); }
+      const X = c => MG.pad + c * MG.cell; ln.setAttribute('x1', X(fn.c)); ln.setAttribute('y1', X(fn.r)); ln.setAttribute('x2', X(d.c)); ln.setAttribute('y2', X(d.r)); };
     pic.ondblclick = guard(async ev => {
+      if (mode === 'line') { const d = dotAt(ev); if (!d) return;
+        const e = nodeAtDot(d); if (e.error) { toast(e.error, true); draw(); return; }
+        if (!from) { from = e.n.id; fromMade = !!e.made; pick = { node: from }; draw(); return; }
+        if (e.n.id === from) { draw(); return; }
+        const r = mgAddLine(m, from, e.n.id); if (r.error) { if (e.made) mgDelNode(m, e.n.id); toast(r.error, true); stopLine(); pick = null; } else { pick = { line: r.id }; from = null; fromMade = false; }
+        draw(); return; }
+      if (mode !== 'props') return;
       const t = ev.target.closest('[data-node]'); if (!t) return;
       const n = m.nodes.find(q => q.id === +t.dataset.node); if (!n) return;
       from = null; pick = { node: n.id };
-      if (!MG_PORT_CODES.includes(n.code)) { draw(); toast('Only a Motorized Valve (EV) or a Pump (P) takes an Interface and Port.'); return; }
+      // any other circle: its Label, and a valve which way it sits
+      if (!MG_PORT_CODES.includes(n.code)) { const o = { label: n.label || '', dir: n.dir || '' };
+        const f = [['label', 'Label', 'text', null, false, false, { tip: 'Its own Label, shown under its circle and on the Build Tab. Blank: its code.' }],
+          ...(MG_DIR_CODES.includes(n.code) ? [['dir', 'Which way it sits', 'sel', [['', 'As its lines decide'], ['H', '↔ Horizontal'], ['V', '↕ Vertical']], false, false, { tip: MG_TIPS.dir }]] : [])];
+        if (await miniDialog(`${mgWord(n.code).replace(/ \(.*\)$/, '')} Properties`, f, o)) { const l = String(o.label ?? '').trim(); if (l) n.label = l; else delete n.label; if (MG_DIR_CODES.includes(n.code)) mgSetDir(m, n.id, o.dir || ''); }
+        draw(); return; }
       if (await mgPortPop(m, n)) { draw(); try { await mgKeep(m); } catch { } } else draw();
     });
     del.onclick = () => { if (pick?.node) mgDelNode(m, pick.node); else if (pick?.line) mgDelLine(m, pick.line); pick = from = null; draw(); };
     dlg.addEventListener('keydown', ev => {
       if ((ev.key === 'Delete' || ev.key === 'Backspace') && pick && !ev.target.closest('input,select,textarea')) { ev.preventDefault(); del.onclick(); }
-      if (ev.key === 'Escape' && from) { ev.preventDefault(); ev.stopPropagation(); from = null; draw(); }
+      // Esc while a line is being drawn: the dialog's cancel stops the line (and keeps the grid open)
     });
     const fileIn = h('input', { type: 'file', accept: '.json,application/json,text/plain', hidden: true });
     fileIn.onchange = guard(async () => {
@@ -9029,7 +9060,7 @@ function manifoldGridDialog({ build = true, importer = null, addVessel = null } 
     const x = h('button', { type: 'button', class: 'boxX', title: 'Close. What is drawn is kept for next time.', 'aria-label': 'Close' }, '✕');
     const done = async v => { try { await mgKeep(m); } catch (e) { toast('The grid was not kept: ' + e.message, true); } dlg.close(); dlg.remove(); res(v); };
     close.onclick = x.onclick = () => done(null);
-    dlg.oncancel = ev => { ev.preventDefault(); if (from) { from = null; draw(); } else done(null); };
+    dlg.oncancel = ev => { ev.preventDefault(); if (from) { stopLine(); draw(); } else done(null); };
     bld.onclick = () => done(m);
     dlg.append(h('div', { class: 'bar dlgBar' }, h('h3', {}, '▦ Manifold Grid ', helpIcon(['manifold-grid'], () => done(null))), h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' }, bld, close, x)),
       tools, h('div', { class: 'bar' }, del, hBtn, vBtn, leftBtn, rightBtn, pipeBtn, hoseBtn, impF, fromImp, open, saveF, clear, fileIn), note, pic, probs);
@@ -20484,6 +20515,8 @@ async function setupInterview({ first = false } = {}) {
               if (e.target.checked && q.sky && String(a[q.id]) !== String(k)) delete a[q.sky.key];
               // All in One on a vessel's Used for and How is it heated go together (OakBarn Brewery, 2026-12-14, 804 test: Used for first,
               // "Add All in One to Used for"): ticked on one, ticked on the other; another tick on one takes it off the other
+              // its Process name designation, on a blue pop-up every time Used for is ticked (804 test 4.3, picked "Blue Pop-up")
+              if (e.target.checked && /^v\d+Use$/.test(q.id)) { const ps = designationPops(a, q.id.replace(/Use$/, ''), String(k)); if (ps.length) bluePopup(ps.map(x => x.title).join(' and '), ps.flatMap(x => x.lines)); }      // BK and HLT: one pop-up with both
               if (e.target.checked && q.aioPair) { const p = q.aioPair; if (String(k) === 'aio') { a[p] = 'aio'; ticked.set(p, 'aio'); skipped.delete(p); }
                 else if (a[p] === 'aio') { delete a[p]; ticked.delete(p); if (/Heat$/.test(p)) delete a[p.replace(/Heat$/, 'Skynet')]; } }
               if (e.target.checked) { a[q.id] = k; ticked.set(q.id, k); if (q.onPickPop?.[k]) bluePopup(q.onPickPop[k].title, q.onPickPop[k].lines); if (q.id === 'units') { for (const x of SETUP_QUESTIONS) if (x.byUnits) a[x.id] = x.start(ctx, a);

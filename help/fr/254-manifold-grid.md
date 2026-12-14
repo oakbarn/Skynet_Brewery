@@ -41,19 +41,21 @@ Une cuve de la rangée du haut choisie : **◀ Move** et **Move ▶** l'échange
 l'accompagnent. Sur la grille du Setup Interview, **Select Widget > ➕ Build a vessel…** ajoute
 une cuve côté chaud : ses pages s'ouvrent, puis la grille revient avec votre dessin gardé. La Manifold Grid utilise tout l'écran sous la barre du haut : la grille grandit pour le remplir, en gardant sa forme.
 
-**Une seule chose est choisie à la fois** : une image, **▬ Pipe** ou **〰 Hose**, entourée de jaune. Elle reste choisie jusqu'à ce
+**Une seule chose est choisie à la fois** : **⚙ Properties**, une image, **▬ Pipe** ou **〰 Hose**, entourée de jaune. Elle reste choisie jusqu'à ce
 que vous choisissiez autre chose, et la ligne jaune au-dessus de la grille dit quoi cliquer ensuite.
 
 1. Cliquez une image (ou choisissez dans une liste), puis un point gris de la grille pour l'y poser. Continuez à cliquer pour en poser
    d'autres. Avec une image choisie, un clic sur un cercle ne fait que choisir ce cercle.
-2. Cliquez **▬ Pipe** (ou **〰 Hose**), puis un cercle, puis un second cercle : une ligne les relie. Avec une ligne choisie, Pipe ou
+2. Cliquez **▬ Pipe** (ou **〰 Hose**), puis **double-cliquez** où il commence et **double-cliquez** où il finit, comme sur le Build Tab :
+   chaque bout saute au cercle ou au point gris le plus proche (un point gris devient un Joint), et une ligne pointillée suit la souris. Avec une ligne choisie, Pipe ou
    Hose change aussi cette ligne. Une ligne Hose est verte et en pointillés, et elle est construite en tuyau souple. Une ligne entre deux cercles qui ne sont ni sur la même rangée ni
    sur la même colonne tourne une fois (un coude). Échap arrête une ligne.
 3. Cliquez un cercle ou une ligne pour le choisir, puis **🗑 Delete** (ou la touche Suppr). Les lignes d'un cercle partent avec lui.
 4. Une vanne (EV, MV, CV) choisie : **↔ Horizontal** ou **↕ Vertical** règle dans quel sens elle est posée (une flèche s'affiche près
    de son cercle). Ses lignes partent de ce côté : une ligne qui doit tourner tourne après la vanne. Appuyez encore pour laisser ses
    lignes décider.
-5. **Double-cliquez** une vanne motorisée (EV) ou une pompe (P) pour lui donner tout de suite son **Interface** et son **Port**. La
+5. Avec **⚙ Properties** choisi, **double-cliquez** un cercle pour voir et régler ses propriétés : son **libellé**, le sens d'une vanne,
+   et pour une vanne motorisée (EV) ou une pompe (P) son **Interface** et son **Port**. La
    liste des ports montre d'abord les ports du fichier de l'Importer pour cette interface (marqués imported), puis ses autres ports
    libres. **No Port** l'enlève.
 

@@ -39,18 +39,20 @@ they are kept apart: a line to it ends open, ready to join that manifold). A ves
 swap it with the next vessel to the left or right, its lines going with it. On the Setup Interview's grid, **Select Widget > ➕ Build a vessel…** adds one more Hot Side vessel: its pages
 open, then the grid comes back with your drawing kept. The Manifold Grid uses the whole screen under the top bar: the grid grows to fill it, keeping its shape.
 
-**One thing is picked at a time**: a picture, **▬ Pipe** or **〰 Hose**, outlined in yellow. It stays picked until you pick
+**One thing is picked at a time**: **⚙ Properties**, a picture, **▬ Pipe** or **〰 Hose**, outlined in yellow. It stays picked until you pick
 something else, and the yellow line over the grid says what to click next.
 
 1. Click a picture (or pick from a list), then click a grey dot of the grid to put it there. Keep clicking to put more. With a picture
    picked, a click on a circle only picks that circle.
-2. Click **▬ Pipe** (or **〰 Hose**), then click a circle, then a second circle: a line joins them. With a line picked, Pipe or Hose
+2. Click **▬ Pipe** (or **〰 Hose**), then **double-click** where it starts and **double-click** where it ends, as on the Build Tab: each
+   end jumps to the nearest circle or grey dot (a grey dot becomes a Joint), and a dashed line follows the mouse in between. With a line picked, Pipe or Hose
    changes that line too. A Hose line is green and dashed, and is built as a hose. A line between two circles that are not on one row or column turns once
    (an Elbow). Esc stops a line.
 3. Click a circle or a line to pick it, then **🗑 Delete** (or the Delete key). A circle's lines go with it.
 4. A valve (EV, MV, CV) picked: **↔ Horizontal** or **↕ Vertical** sets which way it sits (an arrow shows by its circle). Its lines
    leave it that way: a line that has to turn turns after the valve. Press it again to let its lines decide.
-5. **Double-click** a Motorized Valve (EV) or a Pump (P) to give it its **Interface** and **Port** right then. The Port list shows the
+5. With **⚙ Properties** picked, **double-click** a circle to see and set its properties: its **Label**, which way a valve sits, and a
+   Motorized Valve (EV) or a Pump (P) its **Interface** and **Port**. The Port list shows the
    Ports from the Importer's file for that Interface first (marked imported), then its other free Ports. **No Port** takes it off.
 
 What is still wrong shows under the grid with a ⚠, and **🔨 Build** waits until it is fixed. A valve (EV, MV, CV) must sit on a
