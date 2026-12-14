@@ -5,7 +5,6 @@ import { mediaDefaults, userFolderError, cleanFolder, DEFAULT_WORDS, AUDIO_FOLDE
 import http from 'node:http';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
-import { spawn } from 'node:child_process';
 import path from 'node:path';
 import os from 'node:os';
 // The Brain's own addresses on a home network (OakBarn Brewery, 2026-11-16: "it is possible for Skynet to suggest a Network address
@@ -19,7 +18,9 @@ function brainIps() {
   } catch { return []; }
 }
 import { fileURLToPath } from 'node:url';
-import { readStandby, writeStandby, clearStandby, onBrainComputer, otherScreens, startAgain } from './lib/brainstate.js';
+import { readStandby, writeStandby, clearStandby, onBrainComputer, otherScreens, startAgain, spawnInBackground } from './lib/brainstate.js';
+import { brainJob } from './lib/startbrain.js';
+import net from 'node:net';
 import { writeStopKey, removeStopKey, stopAllowed } from './lib/stoppanel.js';
 import { openAppWindow, closeAppWindow, openInDefaultBrowser } from './lib/appwindow.js';
 import { DONATE_LINK } from './lib/donation.js';
@@ -127,6 +128,8 @@ const HELP = path.resolve(process.env.BREWPANEL_HELP ?? path.join(ROOT, 'help'))
 // Processes greyed out. Signing in: the Importer makes a random one-time key (SKYNET_IMPORT_KEY, at least 32 characters) and opens
 // the page with it once; the page then keeps it in its own cookie. Without that key nobody is signed in.
 const IMPORT_BUILD = process.env.SKYNET_IMPORT_BUILD === '1';
+// a program answering on this port of this computer (the Importer, for the Setup Interview's .brucfg Import)
+const portListening = port => new Promise(done => { const k = net.connect({ host: '127.0.0.1', port }); k.setTimeout(1000, () => { k.destroy(); done(false); }); k.once('connect', () => { k.destroy(); done(true); }); k.once('error', () => done(false)); });
 const IMPORT_KEY = IMPORT_BUILD && String(process.env.SKYNET_IMPORT_KEY ?? '').length >= 32 ? String(process.env.SKYNET_IMPORT_KEY) : '';
 const IMPORT_COOKIE = 'skynet_import_build';
 
@@ -1235,14 +1238,22 @@ async function route(req, res) {
     return ok(res, { ...listJsonFiles(folder), defaultFolder: def, latest: path.join(def, IMPORT_LATEST), sep: path.sep });
   }
   // the Setup Interview's .brucfg Import Tick Box with no Importer's file yet starts the Importer program (importer.js, Rule 15.4) on this
-  // computer, the same way its shortcut does (OakBarn Brewery, 2026-12-14, his Brewer Type 3.2 picture: "If checked, launches the Importer
-  // program and close this one"; one exception to Rule 11.3). Admin only; never from the Importer's own Build page.
+  // computer (OakBarn Brewery, 2026-12-14, his Brewer Type 3.2 picture: "If checked, launches the Importer program and close this one"; one
+  // exception to Rule 11.3). Admin only; never from the Importer's own Build page. It runs in the Background with no window of its own
+  // (this Brain has none either, so a window it opened never showed: "did not open another browser window"); the Panel's own browser
+  // opens it once it answers. Answers { port } when it is listening (it was already running, or it started within 30 s).
   if (p === '/ui/importer/start' && m === 'POST') {
     if (me.role !== 'admin') return fail(res, 403, 'Only an admin can do that');
     if (IMPORT_BUILD || !fs.existsSync(path.join(ROOT, 'importer.js'))) return fail(res, 404, 'The Importer is not on this Brain computer');
-    try { const c = spawn(process.execPath, ['--no-warnings', path.join(ROOT, 'lib', 'startbrain.js'), ROOT, 'importer'], { cwd: ROOT, detached: true, stdio: 'ignore', windowsHide: true }); c.on('error', () => { }); c.unref(); }
-    catch (e) { return fail(res, 500, `The Importer did not start: ${e.message}`); }
-    return ok(res, { ok: true });
+    const job = brainJob(ROOT, 'importer');
+    if (!await portListening(job.port)) {
+      try { fs.mkdirSync(path.dirname(job.log), { recursive: true }); const out = fs.openSync(job.log, 'a');
+        const c = spawnInBackground({ args: ['--no-warnings', 'importer.js'], cwd: ROOT, env: { ...process.env, SKYNET_WINDOW: 'none' }, out }); c.on?.('error', () => { }); c.unref?.(); fs.closeSync(out); }
+      catch (e) { return fail(res, 500, `The Importer did not start: ${e.message}`); }
+      const end = Date.now() + 30000; while (Date.now() < end && !await portListening(job.port)) await new Promise(r => setTimeout(r, 500));
+      if (!await portListening(job.port)) return fail(res, 500, `The Importer did not start. Its log: ${job.log}`);
+    }
+    return ok(res, { ok: true, port: job.port });
   }
   if (p === '/ui/schemas/importports' && m === 'GET') {
     if (me.role !== 'admin') return fail(res, 403, 'Only an admin can do that');

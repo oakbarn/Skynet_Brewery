@@ -6303,7 +6303,7 @@ Help").
     to your brewing program but leave the .brucfg"): (1) the Setup Interview's Plan page may show the **.brucfg Import** Tick Box and,
     only when the Import folder holds an Importer's file, his import words (they say ".brucfg" and "your brewing program", never the
     program's name); (2) that Tick Box, ticked with no Importer's file yet, **starts the Importer program** from the Panel and closes the
-    interview (POST /ui/importer/start, admin only, on the Brain computer). Nothing else in the Panel names the program or opens the Importer.
+    interview (POST /ui/importer/start, admin only: the Brain starts it in the Background and the Panel's own browser opens it in a new tab, on the Brain computer only, as it answers only there). Nothing else in the Panel names the program or opens the Importer.
   - **Skynet Panel Help and Hover Help say nothing about BruControl:** no comparisons ("like BruControl's ..."), no "From BruControl"
     sections, no BruControl words for things, no history of how BruControl did it.
   - **The Importer's own Help pages** (Help 143 and 165) stay in `help/` for the Importer but are **not listed or searched in the
@@ -10194,3 +10194,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-14: Rule 5.48 amended: Pipe/Hose lines, Tee and Elbow on the grid. Help 254 (and French).
 - 2026-12-14: Rule 11.3 two exceptions (his Brewer Type 3.2 pictures): the Plan page's .brucfg Import Tick Box (his import words above it, ticked to start, only when the Import folder has an Importer's file; "your brewing program" in place of the name), and the same Tick Box with no file yet starts the Importer program and closes the Setup Interview. Help 248 (and French).
 - 2026-12-14: Rule 2.75 (his 4.1 picture): beside the Number of Hot Side Vessels box, "(8 maximum on the Hot Side, because of the screen size limits of a single Tab. More vessels can be created on a separate Tab.)". With .brucfg Import ticked ("Get Vessels imports the data and gets it ready but first figures the number of vessels"), the number starts on the Hot Side vessels in the Importer's file's vessels list (fermentors and Retired left out) and his words name them (Rule 11.3 exception covers .brucfg). Help 248 (and French).
+- 2026-12-14: Rule 11.3 exception (2) fixed (OakBarn Brewery: "clicking the import .brucfg did not open another browser window with the imported program"): the Brain runs with no window (SKYNET_WINDOW=none), so the Importer it started never opened one. Now the Brain starts the Importer in the Background, waits until it answers, and the Panel opens it in a new tab of the same browser. Help 248 (and French).
