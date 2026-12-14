@@ -2252,7 +2252,7 @@
  "{0}⟪layout:⟫": "{0}⟪layout:⟫",
  "One more hole in the vessel, at a place no other part uses.": "Un trou de plus dans la cuve, à une place qu’aucune autre pièce n’utilise.",
  "The connector on it, with its size.": "Le raccord dessus, avec sa taille.",
- "Open: something joins it. Closed: an End Cap on it.": "Open : quelque chose s’y raccorde. Closed : un End Cap dessus.",
+ "What is on it: a valve, an End Cap (closed), or Open IP (nothing on it). A Motorized one is run by Skynet from a Port.": "Ce qu’il y a dessus : une vanne, un End Cap (closed), ou Open IP (rien dessus). Une vanne Motorized est commandée par Skynet depuis un Port.",
  "What the vessel is: HLT, Mash Tun, Boil Kettle ... It picks the Process names for its Temperature (4D).": "Ce qu’est la cuve : HLT, Mash Tun, Boil Kettle ... Il choisit les noms de Process pour sa Temperature (4D).",
  "The valve on the Outlet, or None. A Motorized one is run by Skynet from a Port.": "La vanne sur l’Outlet, ou None. Une vanne motorisée est commandée par Skynet depuis un Port.",
  "Electronic: a probe Skynet reads. Analog Gauge: a dial you read yourself. None: no temperature.": "Electronic : une sonde que Skynet lit. Analog Gauge : un cadran que vous lisez vous-même. None : pas de température.",

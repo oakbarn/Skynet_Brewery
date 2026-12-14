@@ -71,9 +71,10 @@ console.log('vesselpot ok');
 // 2026-11-28: an End Cap closes the Outlet or Tangential fitting, or an Additional IP
 { const m = await import('../public/vesselpot.js');
   assert.ok(m.POT_VALVES.some(([k, w]) => k === 'endcap' && w === 'End Cap (closed)'));
-  assert.deepEqual(m.POT_IP_END.map(([k]) => k), ['open', 'cap']);
+  assert.ok(!('POT_IP_END' in m), 'an Additional IP has a Fitting (the Drain Valve list), not Open or Closed (2026-12-13)');
+  assert.ok(m.potFitMotor('motorElbow') && m.potFitMotor('elbowMbfly') && !m.potFitMotor('mball') && !m.potFitMotor('endcap'));
   const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.match(src, /function potEndCap\(g, k\)/); assert.match(src, /w\[q\] === 'endcap'/); }
+  assert.match(src, /function potEndCap\(g, k\)/); assert.match(src, /fit === 'endcap'/); }
 console.log('vessel pot: End Cap ok');
 
 // 2026-11-28: the Level or Float switch and the Volume Sensor have their own Skynet pictures; a Sight Glass's IPs show joined

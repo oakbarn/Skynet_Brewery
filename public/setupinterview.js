@@ -514,7 +514,7 @@ export const vesselProcesses = vtype => VESSEL_PROCESS[vtype] ? [1, 2, 3, 4].map
 export const VESSEL_BOX_KEYS = ['aioModel', 'vtype', 'process', 'outlet', 'outletValve', 'falseBottom', 'tempKind', 'probeType', 'tempMount', 'probe', 'tangential', 'tangentialValve',
   'sight', 'volSensor', 'float1', 'float1Ht', 'float1Nc', 'float2', 'float2Ht', 'float2Nc', 'heat', 'heater', 'heaterHt', 'heaterMethod', 'heater2', 'heater2Ht', 'heater2Method', 'gas', 'igniter',
   'sparge', 'spargeShut', 'spargeTee', 'spargeProbeType', 'steam', 'steamIp', 'steamFit', 'steamReducer', 'herms', 'hermsMat', 'hermsIn', 'graphic', 'processMash', 'processHlt', 'aioVol'];
-const VESSEL_BOX_MAPS = ['extras', 'extraCaps', 'extraNames'];
+const VESSEL_BOX_MAPS = ['extras', 'extraFits', 'extraNames'];
 // a vessel's box as kept: only its known boxes, plain values (null: nothing changed)
 export function vesselBoxClean(v) {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
@@ -587,7 +587,7 @@ export function interviewPot(a, v, box = true, taken = null) {
   if (!simple) { w._noPart = {};
     for (const [k, f] of TICK_FIELDS) if (!p[k]) { w._noPart[f] = k; w[f] = 'none'; }
     if (!p.element2 && w._noPart._h2) w.heater2 = 'none';
-    if (!p.endcap && !p.openfit) { w._noPart.xp0 = 'endcap'; delete w.extras; delete w.extraCaps; delete w.extraNames; } }
+    if (!p.endcap && !p.openfit) { w._noPart.xp0 = 'endcap'; delete w.extras; delete w.extraFits; delete w.extraNames; } }
   // 11C. Sparge Probe: on the Default Probe Type, Vessel 1's, until picked (OakBarn Brewery, 2026-12-06: "Default this to the same default as
   // Vessel 1 Temperature Probe Default")
   if (!w.spargeProbeType && (a?.defProbeType || w.probeType)) w.spargeProbeType = a?.defProbeType || w.probeType;
@@ -611,9 +611,11 @@ export function interviewPot(a, v, box = true, taken = null) {
      w.steamReducer = w.steamFit[0] === 'r' ? 'reducer' : 'none'; }
   // the Additional Heating Element: Heater 2, on the other side from Heater 1
   if (p.element2 && electric) w.heater2 = w.heater === 'backLeft' ? 'backRight' : 'backLeft';
-  // an End Cap is an Additional IP closed with an End Cap; an Open Fitting (hole) is one left open
-  if (p.openfit) { w.extras = { ...(w.extras || {}), [p.openfit]: 'TC 1.5' }; }
-  if (p.endcap) { const k = p.endcap; w.extras = { ...(w.extras || {}), [k]: 'TC 1.5' }; w.extraCaps = { [k]: true }; }
+  // an End Cap is an Additional IP closed with an End Cap; an Open Fitting (hole) is one left open (Open IP). Its Fitting and IP Type
+  // changed on the vessel's box are kept (OakBarn Brewery, 2026-12-13: "replace with fitting")
+  for (const [k, f] of [[p.openfit, 'none'], [p.endcap, 'endcap']]) { if (!k) continue;
+    if (!w.extras?.[k]) w.extras = { ...(w.extras || {}), [k]: 'TC 1.5' };
+    if (w.extraFits?.[k] === undefined) w.extraFits = { ...(w.extraFits || {}), [k]: f }; }
   return w;
 }
 // ⧉ Copy: an exact copy of a vessel built before (how heated, used for, its parts, its size) into vessel `to`, then its questions start
@@ -1966,15 +1968,20 @@ export function answerWords(q, v, ctx, a) {
 // (his Vessel # 1 picture, 2026-12-07: "Change 4A to 4 and remove the 4. Temperature and DDLB"; "Focus Order 3A, 4, 5A, Next"): one 4. Probe
 // Type list (the probes, Analog Gauge, External Controlled) in place of 4. Temperature and 4A. Probe Type; Choose Probe is not a pick
 export const BOX_FOCUS = [['outletValve', '3A. Drain Valve', true], ['falseBottom', '3B. False Bottom'], ['_probe4', '4. Probe Type', true], ['tangentialValve', '5A. Tangential Valve', true],
-  ['gas', '10A. Gas'], ['spargeShut', '11A. Sparge Return'], ['spargeTee', '11B. Temperature Probe'], ['steamPick', '12A. Steam Slayer IP']];
+  ['gas', '10A. Gas'], ['spargeShut', '11A. Sparge Return'], ['spargeTee', '11B. Temperature Probe'], ['steamPick', '12A. Steam Slayer IP'],
+  // each Additional IP's Fitting must be picked off Choose, as the Drain Valve (OakBarn Brewery, 2026-12-13: "replace with fitting")
+  ['xc0', '14. Additional IP: Fitting', true], ['xc1', '14. Additional IP 2: Fitting', true], ['xc2', '14. Additional IP 3: Fitting', true], ['xc3', '14. Additional IP 4: Fitting', true]];
+// the place of Additional IP i: its row on the box, else the i-th of w.extras
+const extraAt = (w, i) => w['xp' + i] ?? Object.keys(w.extras || {})[i];
+const extraFitOf = (w, i) => w['xc' + i] ?? w.extraFits?.[extraAt(w, i)];
 // (his Vessel # 3 picture, 2026-12-07: "3A, 4, 5A, 12A. Steam Slayer IP, Next"): 12A follows where the vessel has a Steam Slayer
 // (his Vessel # 1 picture, 2026-12-12, typos fixed: "add 10A to the focus above the Steam Slayer in the initial focus chain"): 10A. Gas,
 // with a Gas Burner, after 5A
 export const boxShows = (w, k) => !w || w.aio || w.simplePot ? false : k === 'outletValve' ? !!w.outlet && w.outlet !== 'none' : k === 'tangentialValve' ? !!w.tangential && w.tangential !== 'none'
   : k === '_probe4' ? !!w.tempKind && w.tempKind !== 'none' : k === 'spargeShut' || k === 'spargeTee' ? !!w.sparge && w.sparge !== 'none'
-  : k === 'steamPick' ? !!w.steam && w.steam !== 'none' : k === 'gas' ? w.heat === 'gas'
+  : k === 'steamPick' ? !!w.steam && w.steam !== 'none' : k === 'gas' ? w.heat === 'gas' : /^xc\d$/.test(k) ? !w._noPart?.xp0 && !!extraAt(w, +k[2])
   : k === 'falseBottom';      // the False Bottom: on a Mash Tun's box only (the page knows)
-export const boxMustMissing = w => BOX_FOCUS.filter(([k, , must]) => must && boxShows(w, k) && (k === '_probe4' ? w.tempKind === 'electronic' && !w.probeType : !w[k]));      // 4: an Electronic probe needs its type
+export const boxMustMissing = w => BOX_FOCUS.filter(([k, , must]) => must && boxShows(w, k) && (k === '_probe4' ? w.tempKind === 'electronic' && !w.probeType : /^xc\d$/.test(k) ? !extraFitOf(w, +k[2]) : !w[k]));      // 4: an Electronic probe needs its type
 // a typed answer that is no good (null: fine)
 export function answerError(q, v, a) {
   // a vessel's Label is a must before Next ▶ (OakBarn Brewery, 2026-12-04: "On the vessel Build make the Label mandatory before Next"):
