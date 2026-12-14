@@ -75,7 +75,7 @@ import { GENERAL_TYPES, GENERAL_TEMPLATE, HEATS, RECIRCS, CHILLERS, VALVES, MANI
 import { APPLIANCES, isAppliance, setpointWords } from './appliance.js';
 import { HYDRO_MODELS, HYDRO_MODEL_KEYS, HYDRO_CONNECTIONS, TILT_COLOR_NAMES, GRAVITY_UNITS, GRAPH_GRAVITY, gravitySeries, hydroModel, hydroConnection, hydroGrey, hydroMissing, hydroClash, readSg } from './hydrometer.js';
 import { VB_FERM, vbFermWant } from './vesselbuilder.js';
-import { POT_TEMPLATE, POT_TEMP_PICK, PROBE4_MORE, HAND_TEMPS, probe4Read, TEMP_READ, TEMP_KIND_TIP, DEF_TEMP_TIP, EXTERNAL_ACK, tempKindOk, POT_VALVES, POT_IP_END, POT_OUTLET, POT_OUTLET_TIP, POT_PROBE, POT_PROBE_TIP, POT_TANGENTIAL, POT_TANGENTIAL_TIP, POT_SIGHT, POT_VOLSENSOR, POT_HEAT, POT_HEATER, POT_GAS, POT_IGNITER, POT_GAS_WARNING, POT_SPARGE, POT_SPARGE_SHUT, POT_HERMS, POT_HERMS_MAT, POT_HERMS_IN, potHermsKeys, POT_SPARGE_TEE, POT_STEAM, STEAM_PICKS, steamPickOf, steamPickRead, steamRd, POT_IP_TYPES, POT_TEMP, POT_TEMP_MOUNT, POT_FLOAT_LOC, POT_FLOAT_NC, potIsMash, potStart, potSpots, potFreePlaces, potProblems, potSvg, potAspect, potWalls } from './vesselpot.js';
+import { POT_TEMPLATE, POT_TEMP_PICK, PROBE4_MORE, HAND_TEMPS, probe4Read, TEMP_READ, TEMP_KIND_TIP, DEF_TEMP_TIP, EXTERNAL_ACK, tempKindOk, POT_VALVES, potFitMotor, POT_OUTLET, POT_OUTLET_TIP, POT_PROBE, POT_PROBE_TIP, POT_TANGENTIAL, POT_TANGENTIAL_TIP, POT_SIGHT, POT_VOLSENSOR, POT_HEAT, POT_HEATER, POT_GAS, POT_IGNITER, POT_GAS_WARNING, POT_SPARGE, POT_SPARGE_SHUT, POT_HERMS, POT_HERMS_MAT, POT_HERMS_IN, potHermsKeys, POT_SPARGE_TEE, POT_STEAM, STEAM_PICKS, steamPickOf, steamPickRead, steamRd, POT_IP_TYPES, POT_TEMP, POT_TEMP_MOUNT, POT_FLOAT_LOC, POT_FLOAT_NC, potIsMash, potStart, potSpots, potFreePlaces, potProblems, potSvg, potAspect, potWalls } from './vesselpot.js';
 import { MG, MG_CODES, mgNew, mgAddNode, mgAddLine, mgDelNode, mgDelLine, mgProblems, mgPlan, mgSvg, mgLabel, mgToFile, mgFromFile, mgSetDir, MG_DIR_CODES } from './manifoldgrid.js';      // the Manifold Grid (Rule 5.48)
 import { VB_GENERAL, vbUserType, vbRealGallons, VB_PIECE_TPL, VB_OPENING_WORD, vbPieceList, vbChainClean, vbChainProblems } from './vesselbuilder.js';
 import { forShow, toMetric } from './unitconvert.js';
@@ -10861,6 +10861,7 @@ async function vesselQuestions(g0) {
   const old = !g.pot?.answers, bd = S.config.brewDefaults || {};
   const w = potStart({ probeType: bd.defProbeType || '', ...(old ? potFromOld(g) : clone(g.pot.answers)), label: g.label || g.name, workspace: g.workspace });
   w._u = w.units; w.units = showUnits();      // in the Default settings Units: its lengths turn with it
+  potExtrasRows(w);      // its Additional IPs back in their rows, so 🔨 Rebuild keeps them
   const tabs = vbTabs(); if (!tabs.some(([n]) => n === w.workspace)) w.workspace = tabs[0]?.[0] || '';
   const oks = $$('#dlg button[value="ok"]'), tips = oks.map(b => b.title);
   try {
@@ -10982,7 +10983,7 @@ function potFields(w) {
   const u = w.units === 'Metric' ? 'cm' : 'inches', on = k => w[k] && w[k] !== 'none', free = potFreePlaces(w);
   const xs = []; for (let i = 0; i < POT_EXTRA_ROWS; i++) { if (i && !w['xp' + (i - 1)]) break;
     if (w['xp' + i] && !w['xt' + i]) w['xt' + i] = potIpTypeOf(S.config.brewDefaults?.defOpenIp ?? 'tc', S.config.brewDefaults?.defOpenSize ?? '1.5');      // the IP Openings default (2026-12-05)
-    xs.push(['xp' + i, `13${'abcd'[i]}. Additional IP ${i + 1}: where`, 'sel', [['', '(none)'], ...free], true], ...(w['xp' + i] ? [['xt' + i, `13${'abcd'[i]}. Additional IP ${i + 1}: its IP Type`, 'sel', POT_IP_TYPES.filter(([k]) => k)], ['xc' + i, `13${'abcd'[i]}. Additional IP ${i + 1}: open or closed`, 'sel', POT_IP_END]] : [])); }
+    xs.push(['xp' + i, `13${'abcd'[i]}. Additional IP ${i + 1}: where`, 'sel', [['', '(none)'], ...free], true], ...(w['xp' + i] ? [['xt' + i, `13${'abcd'[i]}. Additional IP ${i + 1}: its IP Type`, 'sel', POT_IP_TYPES.filter(([k]) => k)], ['xc' + i, `13${'abcd'[i]}. Additional IP ${i + 1}: Fitting`, 'sel', POT_VALVES_CHOOSE]] : [])); }
   return [['_pq', 'Every vessel starts as a plain stainless pot, drawn to its Height and Diameter. Each part goes at its usual height off the bottom (measured on real kettles, whatever their size). 🔨 Build puts it on the 🔨 Build Tab with every part on it.', 'note'],
     ['units', 'Units', 'sel', [['US', 'US (gallons, inches)'], ['Metric', 'Metric (liters, cm)']], true],
     ['vheight', `1. Height (${u}): inside, from the bottom to the top`, 'num'], ['diameter', `2. Diameter (${u}): inside`, 'num'],
@@ -11089,8 +11090,12 @@ function ivVesselFields(w) {
   const xs = []; if (w._noPart?.xp0) xs.push(tk(['xp0', '14. Additional IP', 'sel', []])); else for (let i = 0; i < POT_EXTRA_ROWS; i++) { if (i && !w['xp' + (i - 1)]) break;
     // 14a. IP Label: the Additional IP's own Label (OakBarn Brewery, 2026-11-30: "14a. was not a duplicate label but the label for any additional IP")
     // shown only when there is an Additional IP (OakBarn Brewery, 2026-11-30, his picture: "On display if there is an additional IP")
-    xs.push(['xp' + i, `14. Additional IP${i ? ` ${i + 1}` : ''}`, 'sel', [['', 'None'], ...free], true, false, { enterSkip: true, tip: LAYOUT_TIP('One more hole in the vessel, at a place no other part uses.') }],
-      ...(w['xp' + i] ? [['xl' + i, '14a. IP Label', 'text', null, false, false, { tip: 'Its own Label, shown on the Build Tab. Blank: where it is on the vessel.' }], ...two(['xt' + i, '14b. IP Type', 'sel', POT_IP_TYPES.filter(([k]) => k), false, false, { tip: 'The connector on it, with its size.' }], ['xc' + i, '14c. Open or Closed', 'sel', POT_IP_END, false, false, { tip: 'Open: something joins it. Closed: an End Cap on it.' }])] : [])); }
+    // 14. Additional IP, its IP Type and its Fitting on one line, then 14A. IP Label (OakBarn Brewery, 2026-12-13, his vessel box picture: "get
+    // rid of 14c and replace with fitting"): the Fitting is the Drain Valve's list, Open or Closed is in it (Open IP, End Cap (closed))
+    const ip = ['xp' + i, `14. Additional IP${i ? ` ${i + 1}` : ''}`, 'sel', [['', 'None'], ...free], true, false, { enterSkip: true, tip: LAYOUT_TIP('One more hole in the vessel, at a place no other part uses.'), ...(w['xp' + i] ? { pairCls: 'ivIpRow' } : {}) }];
+    xs.push(...(w['xp' + i] ? two(ip, ['xt' + i, 'IP Type', 'sel', POT_IP_TYPES.filter(([k]) => k), false, false, { tip: 'The connector on it, with its size.' }],
+      ['xc' + i, 'Fitting', 'sel', POT_VALVES_CHOOSE, false, false, { tip: 'What is on it: a valve, an End Cap (closed), or Open IP (nothing on it). A Motorized one is run by Skynet from a Port.' }]) : [ip]),
+      ...(w['xp' + i] ? [['xl' + i, '14A. IP Label', 'text', null, false, false, { tip: 'Its own Label, shown on the Build Tab. Blank: where it is on the vessel.' }]] : [])); }
   // the top row: Units, Stated Vol, 1. Height, 2. Diameter, Calc Vol (OakBarn Brewery, 2026-12-03, his 4.5 picture); an All in One has its
   // Volume drop down in place of Stated Vol
   const vu = w.units === 'Metric' ? 'L' : 'gal', calc = o => { const c = sizeVolume({ diameter: o.diameter, vheight: o.vheight }, o.units === 'Metric' ? 'Metric' : 'US'); return c ? `${c} ${vu}` : ''; };
@@ -11159,11 +11164,15 @@ function ivVesselFields(w) {
     ...(on('herms') ? two(['hermsMat', '13A. HERMS Coil: its metal', 'sel', POT_HERMS_MAT, false, false, { tip: 'What the coil is made of.' }], w.herms[0] === w.herms[1] ? ['hermsIn', '13B. HERMS Coil: the Inlet', 'sel', POT_HERMS_IN, false, false, { tip: 'Both ends on the same side: which one is the Inlet.' }] : null) : []),
     ...xs];
 }
-// the Additional IP rows into w.extras { place: IP Type }
+// the other way: w.extras, w.extraFits and w.extraNames into the Additional IP rows (the vessel box and the Build Tab's questions)
+function potExtrasRows(w) {
+  Object.entries(w.extras || {}).slice(0, POT_EXTRA_ROWS).forEach(([k, t], i) => Object.assign(w, { ['xp' + i]: k, ['xt' + i]: t, ['xc' + i]: w.extraFits?.[k] ?? '', ['xl' + i]: w.extraNames?.[k] || '' }));
+}
+// the Additional IP rows into w.extras { place: IP Type } and w.extraFits { place: its Fitting, a POT_VALVES key; '' is Choose }
 function potExtrasRead(w) {
-  const x = {}, c = {}, l = {}; for (let i = 0; i < POT_EXTRA_ROWS; i++) if (w['xp' + i]) { x[w['xp' + i]] = w['xt' + i] || 'TC 1.5'; if (w['xc' + i] === 'cap') c[w['xp' + i]] = true; const t = String(w['xl' + i] ?? '').trim(); if (t) l[w['xp' + i]] = t; }
+  const x = {}, c = {}, l = {}; for (let i = 0; i < POT_EXTRA_ROWS; i++) if (w['xp' + i]) { x[w['xp' + i]] = w['xt' + i] || 'TC 1.5'; c[w['xp' + i]] = w['xc' + i] || ''; const t = String(w['xl' + i] ?? '').trim(); if (t) l[w['xp' + i]] = t; }
   const free = new Set(potFreePlaces(w).map(([k]) => k)); w.extras = Object.fromEntries(Object.entries(x).filter(([k]) => free.has(k)));
-  w.extraCaps = Object.fromEntries(Object.entries(c).filter(([k]) => free.has(k)));      // closed with an End Cap
+  w.extraFits = Object.fromEntries(Object.entries(c).filter(([k]) => free.has(k)));      // its Fitting (End Cap (closed), Open IP or a valve)
   const ln = Object.fromEntries(Object.entries(l).filter(([k]) => free.has(k))); if (Object.keys(ln).length) w.extraNames = ln; else delete w.extraNames;      // its IP Label (the Setup Interview's vessel box)
 }
 // 🔨 Build the Stainless Pot: the vessel on the 🔨 Build Tab, an IP for each part at its height (User IPs, Rule 5.31), its Heaters and
@@ -11278,6 +11287,8 @@ function potBuild(t, w, quiet = false) {      // quiet: the Setup Interview's Bu
     for (const p of spots) if (p.part === 'float') kinds[p.key] = p.nc ? 'nc' : 'no';      // a Level or Float: Normally Closed or Open
     if (Object.keys(kinds).length) g.vbKinds = kinds; else delete g.vbKinds;
     const openings = {}; for (const p of spots) if (['outlet', 'tangential', 'sparge'].includes(p.part)) openings[p.key] = p.part === 'outlet' ? 'drain' : p.part;
+    // an Additional IP with a Motorized valve: the Vessel Builder asks for its valve, as on the Drain
+    for (const [k, f] of Object.entries(w.extraFits || {})) if (w.extras?.[k] && potFitMotor(f)) openings['x' + k] = 'extra';
     g.pot = { vheight: +w.vheight, diameter: +w.diameter, units: w.units, outlet: w.outlet, answers: potKeep(w) };
     Object.assign(g, { label: String(w.label).trim(), vtype: w.vtype, units: w.units, x: vesselAreaX(w.workspace, g), y: BUILD_AREAS.vessel.y + 40, vbOpen: true, vbBuilt: true, vbWant: want, vbOpenings: openings, probeStyle: 'front',
       sizeMethod: 'diameter', diameter: +w.diameter, vheight: +w.vheight });
@@ -11289,8 +11300,11 @@ function potBuild(t, w, quiet = false) {      // quiet: the Setup Interview's Bu
     if (w.heat === 'gas') g.vbGas = { gas: w.gas, igniter: w.igniter }; else delete g.vbGas;
     shiftVesselParts(g, g.x - old.x, g.y - old.y); syncVesselPorts(g, old);      // moved first: the new IPs are placed where the pot now is
     // the valves: a Manual one is made at once; a Motorized one is picked or added beside it (its Interface and Port)
-    for (const [k, q] of [['outlet', 'outletValve'], ['tangential', 'tangentialValve']]) {
-      if (openings[k] && w[q] === 'endcap') { potEndCap(g, k); (g.vbChains ||= {})[k] = []; continue; }      // a fitting, closed
+    // the Additional IPs too, each with its Fitting, the same way as the Drain (OakBarn Brewery, 2026-12-13: "replace with fitting")
+    const fits = [['outlet', w.outletValve, !!openings.outlet], ['tangential', w.tangentialValve, !!openings.tangential],
+      ...Object.keys(w.extras || {}).map(k => ['x' + k, w.extraFits?.[k] || '', !!vbIpOf(g, 'x' + k)])];
+    for (const [k, fit, has] of fits) {
+      if (has && fit === 'endcap') { potEndCap(g, k); (g.vbChains ||= {})[k] = []; continue; }      // a fitting, closed
       // a Quick Disconnect on the end (the Setup Interview's QD Check Box, OakBarn Brewery, 2026-11-29): on the valve's end, or on the
       // opening itself when it has no valve
       const qd = on => { if (!w[k + 'Qd'] || !on) return; const z = 40, d = { id: newId(), kind: 'ip', fitting: 'qd', workspace: g.workspace, x: 0, y: 0, w: z, h: z, qdOn: on };
@@ -11302,17 +11316,16 @@ function potBuild(t, w, quiet = false) {      // quiet: the Setup Interview's Bu
         const pts = down ? (hose ? [[cx, cy], [cx + out * 20, cy + 40], [cx + out * 20, cy + 90]] : [[cx, cy], [cx, cy + 70]]) : (hose ? [[cx, cy], [cx + out * 40, cy + 20], [cx + out * 60, cy + 70]] : [[cx, cy], [cx + out * 70, cy]]);
         const p = { id: newId(), kind: 'pipe', workspace: g.workspace, points: pts.map(pt => pt.map(Math.round)), color: hose ? '#c9ced3' : '#8a8f96', size: String(hose ? defHoseIn() : defPipeIn()), ...(hose ? { hose: true } : { straight: true }), from: ip.id, to: null, tplHose: g.id };
         stampIpType(p); giveName(p, draft.graphics); draft.graphics.push(p); };
-      if (openings[k] && POT_ELBOW_MV[w[q]]) { const end = potElbowValve(g, k, POT_ELBOW_MV[w[q]]); (g.vbChains ||= {})[k] = ['elbow', 'valve']; qd(end); conn(end, true); continue; }
-      if (!openings[k] || !POT_MV[w[q]]) { if (openings[k]) qd(vbIpOf(g, k)?.id); continue; }
-      const end = vbChainBuild(g, k, ['valve'], [{ mv: POT_MV[w[q]] }]);      // face on, right on its IP; an elbow faces down
-      (g.vbChains ||= {})[k] = ['valve']; qd(end); conn(end, /Elbow/.test(w[q]));
+      if (has && POT_ELBOW_MV[fit]) { const end = potElbowValve(g, k, POT_ELBOW_MV[fit]); (g.vbChains ||= {})[k] = ['elbow', 'valve']; qd(end); conn(end, true); continue; }
+      if (!has || !POT_MV[fit]) { if (has) qd(vbIpOf(g, k)?.id); continue; }
+      const end = vbChainBuild(g, k, ['valve'], [{ mv: POT_MV[fit] }]);      // face on, right on its IP; an elbow faces down
+      (g.vbChains ||= {})[k] = ['valve']; qd(end); conn(end, /Elbow/.test(fit));
     }
     // the Sparge Return and the Steam Slayer as the Setup Interview's Built picture shows them (OakBarn Brewery, 2026-12-06: "They should
     // be built on the Build Tab like the Built in the interview")
     if (openings.sparge) potSpargeBuild(g, w);
     if (w.steam && w.steam !== 'none') potSteamBuild(g, w);
     if (w.sight !== 'none') potSightGlass(g, w);
-    for (const k of Object.keys(w.extraCaps || {})) if (w.extras?.[k]) potEndCap(g, 'x' + k);      // an Additional IP closed with an End Cap
     sel = { kind: 'gfx', id: g.id };
     renderTabs(); renderWs();
     if (!quiet) toast(`${g.label} is on the 🔨 Build Tab. Finish it with the Vessel Builder beside it.`, false, 8000);
@@ -11645,7 +11658,10 @@ function potLook(w, mode, PW = 240) {
         end(xx, y, sv || teeSrc ? `${p.name}: open end` : p.name); box._spargeEnd = [xx, y, false];
       }
     }
-    else if (p.part === 'extra' && w.extraCaps?.[p.key.slice(1)]) box.append(h('div', { class: 'potLookCap', title: `${p.name}: End Cap`, style: `left:${x - 8}px;top:${y - 8}px` }));      // an IP closed with an End Cap
+    else if (p.part === 'extra' && w.extraFits?.[p.key.slice(1)] === 'endcap') box.append(h('div', { class: 'potLookCap', title: `${p.name}: End Cap`, style: `left:${x - 8}px;top:${y - 8}px` }));      // an IP closed with an End Cap
+    // an Additional IP with a valve: drawn as the Drain's (OakBarn Brewery, 2026-12-13: "replace with fitting")
+    else if (p.part === 'extra' && w.extraFits?.[p.key.slice(1)] && w.extraFits[p.key.slice(1)] !== 'none') { const v = w.extraFits[p.key.slice(1)];
+      pic(POT_MV[v] || VP_PICS.valveF, x, y, 30, 30, p.name); end(x, /Elbow|^elbow/.test(v) ? y + 15 : y, `${p.name}: valve end`); }
     // the Steam Slayer: its 2 in fitting on its IP, with a sample pipe out to the side (its own drawing comes later; OakBarn Brewery,
     // 2026-11-28: "Building a vessel steam slayer did not create IP": nothing was drawn there)
     else if (p.part === 'steamSlayer') { if (mode === 'pipes') bar(x, y, p.x < 0.5 ? 0 : PW + 2 * M, y);
@@ -20348,7 +20364,7 @@ async function setupInterview({ first = false } = {}) {
           const work = { ...w0, units: a.units === 'Metric' ? 'Metric' : 'US', vheight: sz.vheight ?? '', diameter: sz.diameter ?? '', statedVol: sz.volume ?? '', label: String(a[v + 'Label'] ?? '').trim() || w0.label,
             probeType: w0.probeType || S.config.brewDefaults?.defProbeType || '', _skyHeat: a[v + 'Heat'] in HEAT_SKY_START ? heatSkyOn(a, v, a[v + 'Heat']) : false, _ivTab: 'New Schema', _ivUnits: a.units === 'Metric' ? 'Metric (liters, cm)' : 'US (gallons, inches)' ,
             ...(w0.aio ? { skynet: a[v + 'Skynet'] !== false, _ivType: 'All in One', _ivOutlet: 'Center Low', _ivTemp: 'Electronic', _ivMount: 'Internal', _ivWhere: 'Internal', _ivHeat: 'Electric Heating Element(s)', _ivHeater: 'Internal' } : {}) };
-          Object.entries(w0.extras || {}).slice(0, POT_EXTRA_ROWS).forEach(([k, t], i) => Object.assign(work, { ['xp' + i]: k, ['xt' + i]: t, ['xc' + i]: w0.extraCaps?.[k] ? 'cap' : 'open', ['xl' + i]: w0.extraNames?.[k] || '' }));
+          potExtrasRows(work);
           // 4d. Process follows the General Type (its list redrawn when the General Type changes)
           const proc = () => { if (work.aio) return; const l = vesselProcesses(work.vtype); if (!l.includes(work.process) && (work.process || l.length)) { work.process = l[0] || ''; if (box.isConnected) { box._rebuild?.(); a[v + 'Box'] = vesselBoxDiff(work, base) || ''; } } };
           const box = h('div', { class: 'ivDevBody ivVesselBox', 'data-v': v }); let keep = () => {
@@ -20390,11 +20406,11 @@ async function setupInterview({ first = false } = {}) {
           // (his Vessel 2 picture: then 3B. False Bottom, and 11A and 11B with a Sparge Return); it opens on the first one still empty
           const fieldOf = k => { const n = box.querySelector(`[data-k="${k}"]`); return n && !n.disabled && n.offsetParent ? n : null; };
           const focusSel = k => { const n = fieldOf(k); if (n) { n.focus(); return true; } return false; };
-          const mustGlow = () => { const miss = new Set(boxMustMissing(work).map(([k]) => k)); box.querySelector('select[data-k="_probe4"]')?.classList.toggle('valveNoneSel', miss.has('_probe4')); };
+          const mustGlow = () => { const miss = new Set(boxMustMissing(work).map(([k]) => k)); for (const k of ['_probe4', 'xc0', 'xc1', 'xc2', 'xc3']) box.querySelector(`select[data-k="${k}"]`)?.classList.toggle('valveNoneSel', miss.has(k)); };      // a Fitting on Choose glows red too, as the Drain Valve
           // (his Sparge Return picture, same day: "3A. Drain Valve (mandatory not Choose) [only] if 3A is Choose, 3B. False Bottom, 4A. Probe
           // Type [only] if 4 is Electronic and 4A is Choose, if Sparge Return is Checked 11A, 11B"): a must already picked is passed by, and
           // 4. Temperature is in the order only on Vessel 1, where it sets the Default (Rule 2.81)
-          const inOrder = x => boxShows(work, x) && !!fieldOf(x) && (!BOX_FOCUS.find(([k]) => k === x)[2] || boxMustMissing(work).some(([k]) => k === x));
+          const inOrder = x => { const f = BOX_FOCUS.find(([k]) => k === x); return boxShows(work, x) && !!fieldOf(x) && (!f[2] || f[3] || boxMustMissing(work).some(([k]) => k === x)); };
           // the next one in the focus order after `k`, else Next ▶ (OakBarn Brewery, 2026-12-07, his Vessel # 2 picture: "Focus order when 1st
           // open" 3B. False Bottom, 11A. Sparge Return, 11B. Temperature Probe, then Click to proceed: Next): Enter in a typed one (3B) and a pick
           // in a drop down both go on in this order, not down the page; after the last one, Next ▶
@@ -20456,7 +20472,7 @@ async function setupInterview({ first = false } = {}) {
           // the vessel built from the answers, in place of picking a Template: one page with the IPs numbered (and their list) beside
           // Built (OakBarn Brewery, 2026-11-30: "revamp so only one dialog"), then the Build Tab page. ↺ Redo goes back to the parts,
           // ⟲ Start over to how it is heated ("in case a fitting or Device is missing")
-          const w = interviewPot(a, q.vessel), list = () => h('ol', { class: 'potLookList' }, ...potSpots(w).filter(p => !(w.simplePot && p.part === 'gauge')).map(p => h('li', {}, p.name + (p.back ? ' (Back)' : '') + (p.part === 'extra' && w.extraCaps?.[p.key.slice(1)] ? ': End Cap' : ''))));
+          const w = interviewPot(a, q.vessel), list = () => h('ol', { class: 'potLookList' }, ...potSpots(w).filter(p => !(w.simplePot && p.part === 'gauge')).map(p => h('li', {}, p.name + (p.back ? ' (Back)' : '') + (p.part === 'extra' && w.extraFits?.[p.key.slice(1)] ? `: ${POT_VALVES.find(([k]) => k === w.extraFits[p.key.slice(1)])?.[1] || ''}` : ''))));
           const fig = (pic, cap, ...more) => h('figure', {}, pic, h('figcaption', {}, cap), ...more);
           const pics = q.look === 'Built' ? h('div', { class: 'potLookRow' }, fig(potLook(w, 'build'), 'The IPs, numbered as in the list', list()), fig(potLook(w, 'built'), 'Built: as it looks on Brew Day'))
             : h('div', { class: 'potLookRow' }, fig(potLook(w, 'built'), 'As Built (no pipes)'), fig(potLook(w, 'buildtab'), 'On a Build Tab: a red dot where a hose, fitting or pipe joins'));

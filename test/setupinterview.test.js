@@ -182,11 +182,18 @@ assert.ok(answerError(SETUP_QUESTIONS.find(q => q.id === 'elevation'), 'high'));
     assert.equal(answerError(bq, '', { v1Label: 'B', v1Parts: p3, v1Box: { outletValve: 'none', tangentialValve: 'none', tempKind: 'external' } }), null, 'External Controlled: no Probe Type');
     assert.equal(answerError(bq, '', { v1Label: 'B', v1Parts: p3, v1Box: { outletValve: 'bflyElbow', tangentialValve: 'mballElbow', probeType: 'PT100' } }), null);
     assert.equal(answerError(bq, '', { v1Label: 'B', v1Parts: p3, v1Box: { outletValve: 'none', tangentialValve: 'none', tempKind: 'analog' } }), null, 'Analog: no Probe Type');
-    assert.deepEqual(BOX_FOCUS.map(([k]) => k), ['outletValve', 'falseBottom', '_probe4', 'tangentialValve', 'gas', 'spargeShut', 'spargeTee', 'steamPick']);
-    assert.deepEqual(BOX_FOCUS.filter(x => x[2]).map(([k]) => k), ['outletValve', '_probe4', 'tangentialValve']); }
+    assert.deepEqual(BOX_FOCUS.map(([k]) => k), ['outletValve', 'falseBottom', '_probe4', 'tangentialValve', 'heat', 'heaterMethod', 'gas', 'steamPick', 'spargeShut', 'spargeTee', 'xc0', 'xc1', 'xc2', 'xc3']);
+    assert.deepEqual(BOX_FOCUS.filter(x => x[2]).map(([k]) => k), ['outletValve', '_probe4', 'tangentialValve', 'xc0', 'xc1', 'xc2', 'xc3']);
+    // an Additional IP's Fitting (2026-12-13, his picture: "get rid of 14c and replace with fitting"): a must, as the Drain Valve; an End
+    // Cap or an Open Fitting ticked starts on End Cap (closed) or Open IP; one added on the box starts on Choose
+    const ok = { outletValve: 'bflyElbow', tangentialValve: 'mballElbow', probeType: 'PT100' };
+    assert.equal(answerError(bq, '', { v1Label: 'B', v1Parts: { ...p3, endcap: 'fhl' }, v1Box: ok }), null, 'End Cap ticked: End Cap (closed)');
+    assert.match(answerError(bq, '', { v1Label: 'B', v1Parts: { ...p3, endcap: 'fhl' }, v1Box: { ...ok, extras: { fhl: 'TC 1.5', bhl: 'TC 1.5' }, extraFits: { fhl: 'endcap', bhl: '' } } }), /^14\. Additional IP 2: Fitting is mandatory/);
+    assert.equal(answerError(bq, '', { v1Label: 'B', v1Parts: { ...p3, endcap: 'fhl' }, v1Box: { ...ok, extras: { fhl: 'TC 1.5', bhl: 'TC 1.5' }, extraFits: { fhl: 'mballElbow', bhl: 'none' } } }), null, 'a valve on the End Cap\'s IP is kept; Open IP is a pick');
+    assert.equal(ivPot({ v1Parts: { ...p3, endcap: 'fhl' }, v1Box: { extraFits: { fhl: 'elbowMball' } } }, 'v1').extraFits.fhl, 'elbowMball'); }
   // his Sparge Return picture (2026-12-06): a must already picked is passed by, 11A on one line
   { const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-    assert.match(app, /const inOrder = x => boxShows\(work, x\) && !!fieldOf\(x\) && \(!BOX_FOCUS\.find\(\(\[k\]\) => k === x\)\[2\] \|\| boxMustMissing\(work\)\.some\(\(\[k\]\) => k === x\)\);/);
+    assert.match(app, /const inOrder = x => \{ const f = BOX_FOCUS\.find\(\(\[k\]\) => k === x\); return boxShows\(work, x\) && !!fieldOf\(x\) && \(!f\[2\] \|\| f\[3\] \|\| boxMustMissing\(work\)\.some\(\(\[k\]\) => k === x\)\); \};/);
     assert.match(app, /for \(const \[x\] of BOX_FOCUS\.slice\(at \+ 1\)\) if \(inOrder\(x\) && focusSel\(x\)\) return;/);
     assert.match(app, /two\(\['spargeShut', '11A\. Sparge Return', 'sel'/); assert.match(app, /\['spargeShut', '9a\. Sparge Return', 'sel'/);
     assert.equal(BOX_FOCUS.find(([k]) => k === 'spargeShut')[1], '11A. Sparge Return'); }
@@ -490,7 +497,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   // built from the answers (2026-11-28: no Template): the parts in their places on the Stainless Pot
   { const w = m.interviewPot({ units: 'US', v1Use: 'mlt', v1Heat: 'element', v1Parts: { tangential: 'flr', sight: 'left', skirt: 'bottom', probe: 'bmlc', element: 'bmll', endcap: 'fhl' }, v1Size: { diameter: 20, vheight: 22 } }, 'v1');
     assert.deepEqual([w.vtype, w.label, w.diameter, w.vheight, w.tangential, w.sight, w.outlet, w.probe, w.heat, w.heater, w.sample], ['Mash Tun', 'MLT', 20, 22, 'right', 'left', 'bottom', 'backCenter', 'element', 'backLeft', false]);
-    assert.deepEqual([w.extras, w.extraCaps], [{ fhl: 'TC 1.5' }, { fhl: true }], 'an End Cap: an Additional IP, closed');
+    assert.deepEqual([w.extras, w.extraFits], [{ fhl: 'TC 1.5' }, { fhl: 'endcap' }], 'an End Cap: an Additional IP, its Fitting End Cap (closed)');
     const x = m.interviewPot({ units: 'Metric', v1Heat: 'gasburner', v1Parts: {} }, 'v1');
     assert.deepEqual([x.diameter, x.vheight, x.sample, x.heat, x.tempKind, x.tangential], [40, 45, true, 'gas', 'none', 'none'], 'no size typed: a sample size');
     assert.deepEqual(m.POT_LOOKS.map(([k]) => k), ['Built', 'BuildTab']);
@@ -763,7 +770,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.equal(PARTS_ASKED('gasburner')[0][1], 'Drain'); assert.equal(headOf(p1, {}), 'Vessel # 1'); assert.ok(p1.noWhy);
   assert.equal(PARTS_INTRO.paras.at(-1), 'Match your Physical Vessel:');
   const w = ivPot({ v1Heat: 'element', v1Parts: { element: 'bmlr', element2: 'bmll', openfit: 'fmll', endcap: 'bmlc' } }, 'v1');
-  assert.equal(w.heater, 'backRight'); assert.equal(w.heater2, 'backLeft'); assert.equal(w.extras.fmll, 'TC 1.5'); assert.ok(!w.extraCaps.fmll && w.extraCaps.bmlc); }
+  assert.equal(w.heater, 'backRight'); assert.equal(w.heater2, 'backLeft'); assert.equal(w.extras.fmll, 'TC 1.5'); assert.deepEqual(w.extraFits, { fmll: 'none', bmlc: 'endcap' }, 'Open Fitting: Open IP; End Cap: End Cap (closed)'); }
 
 // the Other Defaults page: the branch's words, the Airport, then the Elevation beside its box (his picture)
 { const m = await import('../public/setupinterview.js'), qs = shownQuestions(startAnswers(ctx()), ctx()), i = qs.findIndex(q => q.id === 'airport');
@@ -1134,8 +1141,11 @@ console.log('setup interview: size boxes and Click to proceed ok');
 // the vessel box: 5A. Tangential Valve; 14a. IP Label only once an Additional IP is picked (OakBarn Brewery, 2026-11-30, his picture)
 { const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(src, /\['tangentialValve', '5A\. Tangential Valve', 'sel', POT_VALVES_CHOOSE, false, false, \{ tip: '/);
-  assert.match(src, /\.\.\.\(w\['xp' \+ i\] \? \[\['xl' \+ i, '14a\. IP Label'/);
-  console.log('setup interview: 5A + 14a ok'); }
+  assert.match(src, /\.\.\.\(w\['xp' \+ i\] \? \[\['xl' \+ i, '14A\. IP Label'/);
+  // 14. Additional IP, IP Type and Fitting on one line, then 14A. IP Label (2026-12-13, his picture: "get rid of 14c and replace with fitting")
+  assert.match(src, /two\(ip, \['xt' \+ i, 'IP Type', 'sel'/); assert.match(src, /\['xc' \+ i, 'Fitting', 'sel', POT_VALVES_CHOOSE,/);
+  assert.ok(!/14c\. Open or Closed/.test(src));
+  console.log('setup interview: 5A + 14A ok'); }
 // 11A. Sparge Return Inlet Shutoff: Elbow choices; 11A and 11B drawn on the Built picture (OakBarn Brewery, 2026-11-30, his picture)
 { const vp = await import('../public/vesselpot.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.deepEqual(vp.POT_SPARGE_SHUT.map(([k]) => k), ['none', 'mball', 'motor', 'elbowMball', 'elbowMotor']);
@@ -1453,7 +1463,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
 { const m = await import('../public/setupinterview.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.equal(m.interviewPot({ automation: 'newiot', vesselCount: '1', vessel1Heat: 'gasburner', v1OutletValve: 'mball', v1OutletValveConn: 'pipe' }, 'v1').outletConn ?? 'pipe', 'pipe');
   assert.match(src, /from: ip\.id, to: null, tplHose: g\.id \};\n\s*stampIpType\(p\); giveName\(p, draft\.graphics\); draft\.graphics\.push\(p\); \};/, 'its far end open, moving with the vessel');
-  assert.match(src, /qd\(end\); conn\(end, true\); continue;/); assert.match(src, /qd\(end\); conn\(end, \/Elbow\/\.test\(w\[q\]\)\);/);
+  assert.match(src, /qd\(end\); conn\(end, true\); continue;/); assert.match(src, /qd\(end\); conn\(end, \/Elbow\/\.test\(fit\)\);/);
   console.log('setup interview: Hose or Pipe to connect to Manifold ok'); }
 // 2026-12-05: the sample Tick Box question has its own Hover Help, shown like any question's (point at it; a click keeps it)
 { const m = await import('../public/setupinterview.js'), app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
@@ -1622,11 +1632,14 @@ console.log('setup interview: size boxes and Click to proceed ok');
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(app, /else if \(tickedOf\(q\) != null\) \{ const go = \(\) => \{[^\n]*bluePopBox[^\n]*\n[^\n]*\.setupProceed button\.primary'\)\?\.focus\(\); \};\n\s*setTimeout\(go\);/, 'a tick focuses Next');
 }
-{ // 12A. Steam Slayer IP in the vessel box focus order, after 11B (2026-12-07, his Vessel # 3 picture)
+{ // 12A. Steam Slayer IP in the vessel box focus order (2026-12-07, his Vessel # 3 picture), before 11A and 11B (2026-12-13, his Vessel # 3 HLT picture)
   const { boxShows: boxShowsT } = await import('../public/setupinterview.js');
-  assert.deepEqual(BOX_FOCUS.map(([k]) => k), ['outletValve', 'falseBottom', '_probe4', 'tangentialValve', 'gas', 'spargeShut', 'spargeTee', 'steamPick']);
+  assert.deepEqual(BOX_FOCUS.map(([k]) => k), ['outletValve', 'falseBottom', '_probe4', 'tangentialValve', 'heat', 'heaterMethod', 'gas', 'steamPick', 'spargeShut', 'spargeTee', 'xc0', 'xc1', 'xc2', 'xc3']);
   assert.ok(boxShowsT({ steam: 'right' }, 'steamPick') && !boxShowsT({ steam: 'none' }, 'steamPick'), '12A only with a Steam Slayer');
   assert.ok(boxShowsT({ heat: 'gas' }, 'gas') && !boxShowsT({ heat: 'element' }, 'gas'), '10A only with a Gas Burner');
+  // his Vessel # 3 HLT picture (2026-12-13): 3A always, then 10. How Heated and its Method
+  assert.equal(BOX_FOCUS.find(([k]) => k === 'outletValve')[3], true, '3A in the order even when picked');
+  assert.ok(boxShowsT({ heat: 'none' }, 'heat') && boxShowsT({ heat: 'element' }, 'heaterMethod') && !boxShowsT({ heat: 'none' }, 'heaterMethod') && !boxShowsT({ heat: 'gas' }, 'heaterMethod'), '10 always, its Method with an element');
 }
 
 // the premade Brew Processes in the interview (OakBarn Brewery, 2026-12-08: "make the premade process part of the new build as an option prior
