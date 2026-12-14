@@ -2252,6 +2252,11 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   voice": its Igniter's .API was Off, so "Turn on Brew Kettle Burner" stopped at the Igniter): the Gas Valve at Read & Control is enough;
   a Gas Valve that is not turns nothing on. A **Stand Alone** Igniter keeps its own .API (Rule 6.14).
   Help 248.
+- **CHANGED 2026-12-14, Used for Other sets the General Type** (OakBarn Brewery, 2026-12-13, his 4.32 and 4.34 pictures: Other
+  ticked with HERMS Bath typed on What is Vessel 5 used for?, but the vessel box showed General Type Brew Kettle and 4C. Process
+  skn_Boil_Temp_1 with ⛔): a vessel used for **Other** starts with the words typed as its own General Type, **USER: HERMS Bath**
+  (Rule 19.5; nothing typed: USER: Other), never Brew Kettle. A USER General Type has no Boil, Mash or HLT Process name, so its
+  4C. Process is **None** and it takes no skn_Boil_Temp_n from another vessel. Both can still be changed on the vessel box. Help 248.
 
 2.76 **A dialog with a selection or menu at the top keeps its top frozen** (OakBarn Brewery, 2026-11-27, of the Setup Interview: "Also
 this is frozen"; "And that should be a rule on any dialogs that have a selection or menu on the top"). The buttons, the title and the
@@ -5162,9 +5167,16 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
    and then the Input for a Temp Probe for a Heater") except Skynet's guesses, shaded, with one line saying how many: only a **heater** is
    guessed, from a vessel word in its name or Display Name or in the name of the probe it runs on (HLT; Mash, MT, MLT, MTun, HERMS, RIMS;
    BK, Boil, Kettle), else a saved Target of 200 or more (BK; a weak clue); then its **Input probe** takes the same tick (OakBarn Brewery,
-   2026-12-12: no Scripts needed). **Rows in vessel order** ("Go by Order of BK if more than 1", "or Mash Tun or HLT order if more than
+   2026-12-12: no Scripts needed). **Names are hints** (OakBarn Brewery, 2026-12-13, his markup at MB_57_10kBigMac_B1: "not enough to
+   guess this is an HLT?"; "a name is a hint"; "take a guess if Skynet can"): a heater or probe whose name or Display Name has the
+   Label of one Interview vessel in it (squashed: BigMac = Big Mac) takes that vessel's use; a probe named like a heater with a tick (the
+   same name words once the part words, temp, 10k, burner, gas ... are dropped: Brew Kettle °F and BrewKettleBurner) takes the heater's,
+   when all such heaters are on one use (a heater from such a probe the same way). **Rows in vessel order** ("Go by Order of BK if more than 1", "or Mash Tun or HLT order if more than
    one"): the ticked rows in the column order (BK, HLT, BK&HLT, Mash Tun), each heater with its probe right under it, two heaters of one
-   vessel one after the other; then Other, then None. **Only Probes, heaters, gas valves and igniters** take a vessel tick (OakBarn Brewery,
+   vessel one after the other; then the rest (his markup: "List all the Heaters and temp probes at the top, then any solenoid valves or
+   valves that have gas"; "Try to list like named items together"): the heaters, each with its probe (its Input, else the probe named
+   like it) and its Igniter or Contactor, then the other probes, then gas and solenoid valves, then everything else, items named alike
+   next to each other in each. **Only Probes, heaters, gas valves and igniters** take a vessel tick (OakBarn Brewery,
    2026-12-12: "I think we need to limit what can be associated with a vessel", his pick; the 3 Vessel sample bundles only a vessel's probe
    and heater): every other row has its BK, HLT, BK&HLT and Mash Tun ticks greyed and goes to None, then What each On / Off Port runs; a
    vessel tick saved before on such a row becomes None. Guidance for the import only: the Build Tab still places any Device anywhere. An
@@ -5184,7 +5196,8 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
    On Off ... the next dialog should be all the 'None' with Check Boxes for common things"; "Pumps, Valve, Light, Siren, Horn, Motor and so
    on"): every On / Off output (Digital Out, PWM; not a heater) left on None or Other, and the pumps, one Tick per row: **Pump**, **Valve**,
    **Light**, **Siren**, **Horn**, **Motor**, **Fan**, **Solenoid**, **Other**. Shaded guesses: what the Importer found (pump, Open/Close
-   valve), else one word of the name. Kept as `importPorts.kinds`; the kind names the Device (DO@Pump ...) and puts the same kind first in
+   valve), else one word of the name. The rows with no tick come first (OakBarn Brewery, 2026-12-13, his markup: "If these were at the
+   top on the first screen they might have been set"), then the ticked ones, items named alike together (RedPumpValve by RedPump). Kept as `importPorts.kinds`; the kind names the Device (DO@Pump ...) and puts the same kind first in
    the Existing Port list. Then **🏷 Names** ("a third Dialog with Label with the imported Name and Display name with explanation of Skynet
    Suggested Names"; "the SkyNet Label with the import Display name if not blank"): Imported Name, Display Name, **Skynet Label** (starts
    on the Display Name when not blank, Label rules: @ ~ become spaces), **Skynet Suggested Name** (Rule 3.1, without the Tab ID until it
@@ -10044,6 +10057,8 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-13: Rule 6.37 changed: the 1-Wire Index box lists circuits, picking one gives its next free Index; ➕ New 1-Wire circuit… waits without the Review pop-up or a focus jump; past 10 the one warning suggests a separate circuit; the Instrument Tee Probe Type list starts on Choose Probe. Help 234.
 - 2026-12-13: Rule 2.84: a temperature probe's dialog like the RIMS tube's: Temperature Probe heading; Calibration Offset, Smoothing %, Setpoint on one line. Help 171.
 - 2026-12-13: Rule 2.85 one exception (picked by OakBarn Brewery): ⚙ Set on an imported row of Match each Device to a Port shows 2. Imported Port (the file's Ports that fit, and Select Port…) in the Interface's place; the row's Existing Port follows the Port saved. Rule 6.46 point 3 note. Help 248 (and French).
+- 2026-12-14: Rule 6.46 Vessel parts: names are hints (a heater or probe named after an Interview vessel's Label takes its use; a probe named like a heater takes the heater's); rows: ticked first, then heaters with their probes, other probes, gas and solenoid valves, the rest, alike names together. Help 248 (and French).
+- 2026-12-14: Rule 6.46 What each On / Off Port runs: rows with no tick first, then the ticked ones, alike names together. Help 248 (and French).
 - 2026-12-14: Rule 5.48 amended: double-click an EV or P circle on the Manifold Grid to give it its Interface and Port (imported Ports of that Interface first); the Ports pop-up after 🔨 Build starts on it. Help 254 (and French).
 - 2026-12-14: Rule 5.48 amended: Manifold Grid picture palette (his picture), FM Flow Meter, Select Device / Select Widget lists, CH = Counterflow Chiller, vessels picked by Label and never built on the grid. Help 254 (and French).
 - 2026-12-14: Rule 2.75 one exception (picked by OakBarn Brewery): pages the Importer's file filled in completely are passed going forward. Rule 5.48: vessel placeholders by Label, ➕ Build a vessel… on the Interview's grid. Help 248, 254 (and French).

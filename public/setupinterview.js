@@ -30,6 +30,7 @@
 // the Brewer Levels (Plans section 1): what you brew ON, from the simplest stove top to All Grain Plus. Each level has everything the
 // one below has, and a brewer may always pick a lower one (OakBarn Brewery, 2026-11-17)
 import { potStart, POT_TEMP_PICK, TEMP_READ } from './vesselpot.js';
+import { vbUserType } from './vesselbuilder.js';
 import { BOARDS, connChoices } from './links.js';
 import { shieldOf, shieldName, UNISHIELD } from './unishield.js';
 import { WATER_PICKS, waterPick } from './watertabs.js';
@@ -559,10 +560,15 @@ export function processTakenBy(a, v) {
 }
 // each Tick Box of the parts page and the box's drop down it opens (Rule 2.82); End Cap and Open Fitting open 14. Additional IP
 export const TICK_FIELDS = [['skirt', 'outlet'], ['tangential', 'tangential'], ['sight', 'sight'], ['sparge', 'sparge'], ['steamSlayer', 'steam'], ['element2', '_h2']];
+// General Type from What is Vessel n used for? (OakBarn Brewery, 2026-12-13, his 4.32 / 4.34 pictures: Other ticked and typed HERMS Bath,
+// the vessel box still showed Brew Kettle and handed it skn_Boil_Temp_1): Other is the user's own General Type, USER: HERMS Bath (Rule
+// 19.5), so it gets no Boil, Mash or HLT Process name (4C. Process None); Other with nothing typed is USER: Other
+export const vesselTypeOfUse = (a, v) => { const use = a?.[v + 'Use'];
+  return use === 'other' ? vbUserType(useWords(a, v) || 'Other') : { mlt: 'Mash Tun', hlt: 'HLT' }[use] || 'Brew Kettle'; };
 export function interviewPot(a, v, box = true, taken = null) {
   const units = a?.units === 'Metric' ? 'Metric' : 'US', size = a?.[v + 'Size'] || {}, p = { ...partsClean(a?.[v + 'Parts']) }, heat = a?.[v + 'Heat'], use = a?.[v + 'Use'];
   const typed = +size.diameter > 0 && +size.vheight > 0, sz = typed ? sizeIn(size, units) : POT_SAMPLE_SIZE[units];
-  const vtype = { mlt: 'Mash Tun', hlt: 'HLT' }[use] || 'Brew Kettle', label = String(a?.[v + 'Label'] ?? '').trim() || { mlt: 'MLT', hlt: 'HLT', bk: 'BK', bkhlt: 'BK' }[use] || 'Vessel';      // the Label typed on its first page (2026-11-30)
+  const vtype = vesselTypeOfUse(a, v), label = String(a?.[v + 'Label'] ?? '').trim() || { mlt: 'MLT', hlt: 'HLT', bk: 'BK', bkhlt: 'BK' }[use] || 'Vessel';      // the Label typed on its first page (2026-11-30)
   const simple = v === 'vessel' ? simplePot(a) : '', base = v === 'vessel' && SIMPLE_HEATS.includes(heat) && heat !== 'noheat' ? heat : '';
   if (simple) { for (const k of Object.keys(p)) delete p[k]; if (simple.startsWith('outletProbe')) p.probe = PART_SPOT.probe; }
   const probe = !p.probe ? 'none' : p.probe[0] === 'b' ? ({ 0: 'backLeft', 1: 'backRight' }[acrossOf(p.probe) < 0.4 ? 0 : acrossOf(p.probe) > 0.6 ? 1 : 2] || 'backCenter')

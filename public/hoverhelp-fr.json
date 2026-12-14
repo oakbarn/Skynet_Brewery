@@ -2344,7 +2344,7 @@
  "Where the file is on the Brain. The Importer saves import.json in the Import folder; type another Path, or a folder to list its files.": "Où se trouve le fichier sur le Brain. L’Importer enregistre import.json dans le dossier Import ; tapez un autre chemin, ou un dossier pour lister ses fichiers.",
  "The Importer saves its latest file as {0}. Type a folder to list its .json files.": "L’Importer enregistre son dernier fichier sous {0}. Tapez un dossier pour lister ses fichiers .json.",
  "Read the Interfaces and Ports from this file.": "Lire les Interfaces et les Ports de ce fichier.",
- "Skynet's guess from the heater's name, or the heater this probe is the Input of: check it": "Supposition de Skynet d’après le nom de la résistance, ou la résistance dont cette sonde est l’Input : vérifiez-la",
+ "Skynet's guess from its name (a vessel word, or the Label of one of your vessels), or the heater it goes with: check it": "Supposition de Skynet d’après son nom (un mot de cuve, ou le Label d’une de vos cuves), ou la résistance avec laquelle elle va : vérifiez-la",
  "Hysteresis: {0}": "Hysteresis : {0}",
  "Skynet's guess from what the Importer found or its name: check it": "Supposition de Skynet d’après ce que l’Importer a trouvé ou son nom : vérifiez-la",
  "The Label shown on the Tab, and the Label part of its Suggested Name": "Le Label affiché sur le Tab, et la partie Label de son Suggested Name",
