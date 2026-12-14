@@ -2152,6 +2152,8 @@ dialog.errLogDlg { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh
 .rqDlg .rqList input[type=number] { width: 6em; }
 .vesselPick .vesselCard .tplName { white-space: normal; overflow-wrap: anywhere; text-align: center; }
 .setupDlg .setupAdds { font-weight: 600; margin: 4px 0 10px 8px; }
+.setupDlg .inchFrac { width: auto; border: 1px solid var(--border, #888); border-collapse: collapse; margin: 6px auto 4px; font-size: 0.9em; }
+.setupDlg .inchFrac td { padding: 1px 7px; text-align: center; }
 .setupDlg .setupSize { display: grid; grid-template-columns: max-content max-content; gap: 8px 12px; align-items: center; margin: 8px 0 6px 8px; }
 .setupDlg .setupSizeRow { display: contents; }
 .setupDlg .setupCalc { font-weight: 600; margin: 6px 0 10px 8px; }
