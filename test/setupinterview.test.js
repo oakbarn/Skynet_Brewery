@@ -1763,3 +1763,15 @@ console.log('setup interview confirm from import tests passed');
   assert.match(app, /confirmed = importedKey = wireKey\(work\); \}/, 'a Port from the file needs no Review');
   assert.match(app, /if \(o && !by\) picks\[x\.id\] = o\.key; else delete picks\[x\.id\];/, 'the Existing Port follows the Port saved'); }
 console.log('setup interview imported port dropdown tests passed');
+// What is Vessel n used for? = Other (OakBarn Brewery, 2026-12-13, his 4.32 / 4.34 pictures: Other ticked, HERMS Bath typed, the box
+// showed Brew Kettle and skn_Boil_Temp_1 ⛔): General Type = USER: HERMS Bath (Rule 19.5), no Boil/Mash/HLT Process name
+{ const m = await import('../public/setupinterview.js');
+  const a = { vesselCount: '2', v1Heat: 'element', v1Use: 'bk', v1Parts: { probe: 'fmlc' }, v2Heat: 'element', v2Use: 'other', v2UseOther: 'HERMS Bath', v2Parts: { probe: 'fmlc' } };
+  const w1 = m.interviewPot(a, 'v1'), w2 = m.interviewPot(a, 'v2');
+  assert.equal(w1.vtype, 'Brew Kettle'); assert.equal(w1.process, 'skn_Boil_Temp_1');
+  assert.equal(w2.vtype, 'USER: HERMS Bath', 'Other: its own General Type'); assert.equal(w2.process, '', 'Other: no Process name');
+  assert.equal(m.processTakenBy(a, 'v2').size, 1, 'only Vessel 1 holds a name'); assert.deepEqual(m.processNamesOf(w2, a, 'v2'), []);
+  assert.equal(m.interviewPot({ ...a, v2UseOther: '' }, 'v2').vtype, 'USER: Other', 'Other with nothing typed');
+  assert.equal(m.interviewPot({ ...a, v2Use: 'bk' }, 'v2').process, 'skn_Boil_Temp_2', 'a second Boil Kettle still gets the next name');
+  assert.equal(m.interviewPot({ ...a, v2Use: 'hlt' }, 'v2').vtype, 'HLT'); }
+console.log('setup interview Other General Type tests passed');

@@ -2246,6 +2246,11 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   voice": its Igniter's .API was Off, so "Turn on Brew Kettle Burner" stopped at the Igniter): the Gas Valve at Read & Control is enough;
   a Gas Valve that is not turns nothing on. A **Stand Alone** Igniter keeps its own .API (Rule 6.14).
   Help 248.
+- **CHANGED 2026-12-14, Used for Other sets the General Type** (OakBarn Brewery, 2026-12-13, his 4.32 and 4.34 pictures: Other
+  ticked with HERMS Bath typed on What is Vessel 5 used for?, but the vessel box showed General Type Brew Kettle and 4C. Process
+  skn_Boil_Temp_1 with ⛔): a vessel used for **Other** starts with the words typed as its own General Type, **USER: HERMS Bath**
+  (Rule 19.5; nothing typed: USER: Other), never Brew Kettle. A USER General Type has no Boil, Mash or HLT Process name, so its
+  4C. Process is **None** and it takes no skn_Boil_Temp_n from another vessel. Both can still be changed on the vessel box. Help 248.
 
 2.76 **A dialog with a selection or menu at the top keeps its top frozen** (OakBarn Brewery, 2026-11-27, of the Setup Interview: "Also
 this is frozen"; "And that should be a rule on any dialogs that have a selection or menu on the top"). The buttons, the title and the
