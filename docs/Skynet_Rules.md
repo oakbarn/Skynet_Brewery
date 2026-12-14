@@ -8899,9 +8899,16 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    Suggested Name (Rule 3.1). Close leaves them for the panel. With no Interface yet it is not shown: the user adds most of the
    information and sets the Interface later.
 9. **End Cap** (OakBarn Brewery, 2026-11-28: "add endcap as a way of terminating an IP as an option because sometimes it is a vessel
-   fitting but closed"): the Outlet's and the Tangential Inlet's valve list ends with **End Cap (closed)**, and each Additional IP is
-   **Open** or closed with an **End Cap**. The End Cap is put on its IP at once (the fitting is there, closed); the Vessel Builder
-   panel says "closed with an End Cap".
+   fitting but closed"): the Outlet's and the Tangential Inlet's valve list ends with **End Cap (closed)**. The End Cap is put on its
+   IP at once (the fitting is there, closed); the Vessel Builder panel says "closed with an End Cap".
+   - **CHANGED 2026-12-13, Additional IP Fitting** (OakBarn Brewery, his vessel box picture: "get rid of 14c and replace with
+     fitting"): 14c. Open or Closed is gone. Each Additional IP has a **Fitting**, the same list as the Drain Valve (Manual or
+     Motorized Ball or Butterfly Valve, with an Elbow before or after it or none, End Cap (closed), Open IP), with Choose first. On
+     the Setup Interview's vessel box, 14. Additional IP, its IP Type and its Fitting share one line, then 14A. IP Label; the same for
+     14. Additional IP 2. The Fitting must be picked off Choose before Next ▶ (Open IP is a pick), as 3A. An End Cap (closed fitting)
+     ticked starts on End Cap (closed), an Open Fitting (hole) on Open IP. The Built picture and the Build Tab put the Fitting on that
+     IP as on the Drain; a Motorized one is picked or added in the Vessel Builder panel. The Build Tab's interview questions have the
+     same Fitting list (13a to 13d).
 10. **The first look** (OakBarn Brewery, 2026-11-28: "we would want to show this the first time in as Built rather than this as it is
    too busy as User's first intro. Need the Non Building first"; "and maybe even connect some pipes or hoses so they can envision the
    end product; on the next screen we could have the Build Picture and the Built Picture (no extra fantasy pipe) side by side"): the
@@ -8938,6 +8945,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-13: Added Rule 5.50 Chillers, filters, strainers and the Wort Grant by name (OakBarn Brewery: "No way to add a chiller on the build tab", "it does nothing"): picking a Type opens its Add list; Add equipment ➕ lists Counterflow, Plate, Immersion, Copper Coil, Trub filter, Hop Rocket, Y Strainer, Bazooka Screen, Water filter and Wort Grant by name first; new Wort Grant kind and Y Strainer / Bazooka Screen / Water filter Templates with their IPs (Skynet pictures 303-306).
 - 2026-12-13: Rule 16.17 added (OakBarn Brewery: named "back house" manifold daisy chains): Manifold Sets on Default settings, kept with the Schema; `set_manifold "Name"`; motorized valves by themselves, Manual ones Wait for Done or one blue list at the end with one Done; Skynet (canned) and User Sets; an empty Skynet Set = red pop-up then blue (one exception to Rule 16.5, his pick). Rule 16.15 amended: a Transfer Profile row may pick a Manifold Set (recommendation taken); the sample's seven rows do; a Schema saved before them gets its Sets once when it loads. Help 256, 250, 155 (and French). Checked against both programs: the BruControl Import has no Manifold Sets.
 - 2026-12-13: Rule 2.75 vessel box focus order changed (OakBarn Brewery, his Vessel # 3 HLT picture): 3A always, then 10. How Heated and its Method, then 12A. Steam Slayer IP before 11A and 11B; Enter and Tab alike. Checked against both programs: Panel only.
+- 2026-12-13: Rule 19.13 item 9 changed (OakBarn Brewery, his vessel box picture: "get rid of 14c and replace with fitting"): an Additional IP has a Fitting (the Drain Valve list) in place of 14c. Open or Closed; 14, IP Type and Fitting on one line, then 14A. IP Label; a must like 3A; built on its IP as the Drain. Help 248. Checked against both programs: Panel only.
 - 2026-12-13: Rule 2.75 vessel box focus (OakBarn Brewery, his Vessel # 2 picture: "if a vessel has a sparge Arm those fields should get focus before the next button"; "Both should work the same"): the Tab key follows the same focus order as Enter (3B, 11A, 11B ... Next ▶), Shift+Tab back, Tab on Next ▶ back to the first. Checked against both programs: Panel only.
 - 2026-12-12: Rules 2.79 and 2.81 (OakBarn Brewery, his Vessel # 1 picture, typos fixed: "add 10A to the focus above the Steam Slayer in the initial focus chain"): the vessel box focus order has 10A. Gas after 5A. Tangential Valve and before 11A, 11B and 12A. Steam Slayer IP, on a vessel heated by a Gas Burner. Checked against both programs: Panel only.
 - 2026-12-12: Rule 16.16 extended (OakBarn Brewery: the update did not show New Brew Day on the Three Vessel Brewery he had loaded): a Schema with a Start Brew Day button gets the New Brew Day button and BrewDay_New (from its own BrewDay_Stop) once, when the Brain starts or a Schema or sample loads. Help 100 (and French).
