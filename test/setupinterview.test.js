@@ -182,11 +182,11 @@ assert.ok(answerError(SETUP_QUESTIONS.find(q => q.id === 'elevation'), 'high'));
     assert.equal(answerError(bq, '', { v1Label: 'B', v1Parts: p3, v1Box: { outletValve: 'none', tangentialValve: 'none', tempKind: 'external' } }), null, 'External Controlled: no Probe Type');
     assert.equal(answerError(bq, '', { v1Label: 'B', v1Parts: p3, v1Box: { outletValve: 'bflyElbow', tangentialValve: 'mballElbow', probeType: 'PT100' } }), null);
     assert.equal(answerError(bq, '', { v1Label: 'B', v1Parts: p3, v1Box: { outletValve: 'none', tangentialValve: 'none', tempKind: 'analog' } }), null, 'Analog: no Probe Type');
-    assert.deepEqual(BOX_FOCUS.map(([k]) => k), ['outletValve', 'falseBottom', '_probe4', 'tangentialValve', 'gas', 'spargeShut', 'spargeTee', 'steamPick']);
+    assert.deepEqual(BOX_FOCUS.map(([k]) => k), ['outletValve', 'falseBottom', '_probe4', 'tangentialValve', 'heat', 'heaterMethod', 'gas', 'steamPick', 'spargeShut', 'spargeTee']);
     assert.deepEqual(BOX_FOCUS.filter(x => x[2]).map(([k]) => k), ['outletValve', '_probe4', 'tangentialValve']); }
   // his Sparge Return picture (2026-12-06): a must already picked is passed by, 11A on one line
   { const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-    assert.match(app, /const inOrder = x => boxShows\(work, x\) && !!fieldOf\(x\) && \(!BOX_FOCUS\.find\(\(\[k\]\) => k === x\)\[2\] \|\| boxMustMissing\(work\)\.some\(\(\[k\]\) => k === x\)\);/);
+    assert.match(app, /const inOrder = x => \{ const f = BOX_FOCUS\.find\(\(\[k\]\) => k === x\); return boxShows\(work, x\) && !!fieldOf\(x\) && \(!f\[2\] \|\| f\[3\] \|\| boxMustMissing\(work\)\.some\(\(\[k\]\) => k === x\)\); \};/);
     assert.match(app, /for \(const \[x\] of BOX_FOCUS\.slice\(at \+ 1\)\) if \(inOrder\(x\) && focusSel\(x\)\) return;/);
     assert.match(app, /two\(\['spargeShut', '11A\. Sparge Return', 'sel'/); assert.match(app, /\['spargeShut', '9a\. Sparge Return', 'sel'/);
     assert.equal(BOX_FOCUS.find(([k]) => k === 'spargeShut')[1], '11A. Sparge Return'); }
@@ -1621,11 +1621,14 @@ console.log('setup interview: size boxes and Click to proceed ok');
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(app, /else if \(tickedOf\(q\) != null\) \{ const go = \(\) => \{[^\n]*bluePopBox[^\n]*\n[^\n]*\.setupProceed button\.primary'\)\?\.focus\(\); \};\n\s*setTimeout\(go\);/, 'a tick focuses Next');
 }
-{ // 12A. Steam Slayer IP in the vessel box focus order, after 11B (2026-12-07, his Vessel # 3 picture)
+{ // 12A. Steam Slayer IP in the vessel box focus order (2026-12-07, his Vessel # 3 picture), before 11A and 11B (2026-12-13, his Vessel # 3 HLT picture)
   const { boxShows: boxShowsT } = await import('../public/setupinterview.js');
-  assert.deepEqual(BOX_FOCUS.map(([k]) => k), ['outletValve', 'falseBottom', '_probe4', 'tangentialValve', 'gas', 'spargeShut', 'spargeTee', 'steamPick']);
+  assert.deepEqual(BOX_FOCUS.map(([k]) => k), ['outletValve', 'falseBottom', '_probe4', 'tangentialValve', 'heat', 'heaterMethod', 'gas', 'steamPick', 'spargeShut', 'spargeTee']);
   assert.ok(boxShowsT({ steam: 'right' }, 'steamPick') && !boxShowsT({ steam: 'none' }, 'steamPick'), '12A only with a Steam Slayer');
   assert.ok(boxShowsT({ heat: 'gas' }, 'gas') && !boxShowsT({ heat: 'element' }, 'gas'), '10A only with a Gas Burner');
+  // his Vessel # 3 HLT picture (2026-12-13): 3A always, then 10. How Heated and its Method
+  assert.equal(BOX_FOCUS.find(([k]) => k === 'outletValve')[3], true, '3A in the order even when picked');
+  assert.ok(boxShowsT({ heat: 'none' }, 'heat') && boxShowsT({ heat: 'element' }, 'heaterMethod') && !boxShowsT({ heat: 'none' }, 'heaterMethod') && !boxShowsT({ heat: 'gas' }, 'heaterMethod'), '10 always, its Method with an element');
 }
 
 // the premade Brew Processes in the interview (OakBarn Brewery, 2026-12-08: "make the premade process part of the new build as an option prior
