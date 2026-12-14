@@ -1250,7 +1250,8 @@ async function route(req, res) {
     if (!want || !/\.json$/i.test(want)) return fail(res, 400, 'Type the Path of a .json file (the Importer saves import.json in the Import folder)');
     const full = path.resolve(want);
     let raw; try { raw = fs.readFileSync(full, 'utf8'); } catch { return fail(res, 404, `There is no file at ${full}`); }
-    try { return ok(res, portsFromFile(JSON.parse(raw.replace(/^\uFEFF/, '')))); } catch (e) { return fail(res, 400, e instanceof SyntaxError ? 'That file is not a Skynet Schema file (it is not JSON).' : e.message); }
+    // its vessels list too (the Importer's count of the vessels it sees), for the Setup Interview's import
+    try { const obj = JSON.parse(raw.replace(/^\uFEFF/, '')); return ok(res, { ...portsFromFile(obj), vessels: Array.isArray(obj?.vessels) ? obj.vessels : [] }); } catch (e) { return fail(res, 400, e instanceof SyntaxError ? 'That file is not a Skynet Schema file (it is not JSON).' : e.message); }
   }
   // Share with other brewers (Rule 10.9): the loaded Schema's own pictures and sounds, to save and send with its file
   if (p === '/ui/schemas/sharemedia' && m === 'GET') return ok(res, { files: ownMedia(store.config, findMedia) });
