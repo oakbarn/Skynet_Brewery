@@ -19,6 +19,7 @@ import { readVersion } from './lib/version.js';
 import { importBruControl } from './lib/bruimport.js';     // the NEW import function, built step by step (Fritz, 2026-11-06)
 import { isHeatElem, isCoolPump, HEAT_KEYS, PUMP_METHOD_KEYS } from './public/heatmethod.js';
 import { HYDRO_MODELS } from './public/hydrometer.js';
+import { buildMediaFile, mediaFileName } from './lib/importmedia.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(ROOT, 'public');
@@ -381,8 +382,16 @@ async function api(req, res, p, q) {
     const fname = importFileName(out.schema.name);
     fs.writeFileSync(path.join(IMPORT_DIR, fname), JSON.stringify(out, null, 2));
     fs.writeFileSync(path.join(IMPORT_DIR, IMPORT_LATEST), JSON.stringify(out, null, 2));      // the same file under the plain name the Panel looks for first
+    // the Media file (OakBarn Brewery, 2026-12-14): a copy of every picture and sound the Schema uses, read where BruControl keeps it
+    // (never moved), for the Panel to put in its media folder; beside both Schema files
+    const mf = buildMediaFile(converted.conv.mediaFiles, { source: path.basename(file), schemaFile: fname });
+    const mediaText = JSON.stringify(mf);
+    fs.writeFileSync(path.join(IMPORT_DIR, mediaFileName(fname)), mediaText);
+    fs.writeFileSync(path.join(IMPORT_DIR, mediaFileName(IMPORT_LATEST)), mediaText);
     return json(res, 200, { folder: IMPORT_DIR, file: fname, latest: IMPORT_LATEST, name: out.schema.name, tabs: out.schema.workspaces.length, items: out.schema.elements.length,
-      interfaces: out.schema.devices.length, placeholders: out.schema.graphics.length, warnings: out.warnings.length, links: out.connect.links.length, loose: out.connect.loose.length });
+      interfaces: out.schema.devices.length, placeholders: out.schema.graphics.length, warnings: out.warnings.length, links: out.connect.links.length, loose: out.connect.loose.length,
+      scripts: out.bru?.scripts.length ?? 0, bruElements: out.bru?.elements.length ?? 0,
+      mediaFile: mediaFileName(fname), mediaLatest: mediaFileName(IMPORT_LATEST), mediaFiles: mf.files.length, mediaMissing: mf.missing.length, mediaTooBig: mf.tooBig.length });
   }
   if (p === '/api/open-import' && m === 'POST') {
     if (!WIN) return json(res, 200, { ok: false });

@@ -302,6 +302,17 @@ l'Import).
 Le fichier contient le Schema (Interfaces, Tabs, les éléments sur un port de carte et les Placeholders) et le rapport d'import. Il est
 marqué comme **premier jet** : l'import est construit une étape à la fois, et les Processes n'y sont pas encore.
 
+**Vos Elements et Scripts viennent tels quels.** Le fichier contient aussi chaque Element BruControl (chacun avec le nom Skynet qu'il
+a maintenant, ou Placeholder, Global ou laissé de côté) et chaque Script BruControl, mot pour mot, avec son nom, Auto Start, User
+Control, le Process Widget qui le lance et les noms qu'il utilise. Ce ne sont **pas** encore des Processes Skynet : ouvrir le fichier
+n'en ajoute aucun comme Process ; les transformer en Processes est une étape à venir.
+
+**Vos images et sons viennent dans leur propre fichier.** À côté du fichier Schema, l'Importer enregistre `<Name>_YYYY-MM-DDTHHMMSS_media.json`
+(et `import_media.json`, toujours le plus récent). Il contient une copie de chaque image et son que vos Elements utilisent, lue là où BruControl
+les garde (les images de fond et les fichiers son ; vos fichiers ne sont jamais déplacés ni changés), chacun sous le nom que le Schema
+utilise (`Images\User\<name>`, `sounds\User\<name>`). Un fichier qui n'était pas sur l'ordinateur y est listé. Les images de base de
+BruControl (Valve, Pump, Fan ...) ne sont pas copiées : chacune montre son image de secours Skynet, et un Device ou Widget Skynet est le meilleur choix.
+
 Ensuite, dans le **Skynet Panel**, ouvrez **Schema.json** et cliquez sur **Open a Schema file** (aide 44).
 
 ## Installer l'Importer {#installing-the-importer}

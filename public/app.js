@@ -27456,7 +27456,7 @@ async function importSchemaFile() {
   const fields = [['pick', 'Schema file', 'sel', opts],
     ['_n', dir.exists ? `Files in the Import folder (${dir.folder}), newest first. The Importer saves its Schemas there.` : `The Import folder (${dir.folder}) is not there yet. The Importer makes it when it saves a Schema.`, 'note'],
     ['load', 'Load it now (the panel switches to it)', 'bool'],
-    ['_p', 'The file becomes a new Schema; no Schema here is changed. Its Processes are added (a Process with the same name that differs is backed up first).', 'note'],
+    ['_p', 'The file becomes a new Schema; no Schema here is changed. Its Processes are added (a Process with the same name that differs is backed up first). Its pictures and sounds file (name ending _media.json), when it is beside it, is added too; a picture or sound already there is never written over. A _media.json file can also be opened by itself.', 'note'],
     ['_c', SHARE_NOTICE, 'note']];
   if (await dialog('Open a Schema file', fields, w) !== 'ok') return;
   readFields(w);
@@ -27467,11 +27467,15 @@ async function importSchemaFile() {
     if (!f) return;
     body = await f.text();
   } else q += '&file=' + encodeURIComponent(w.pick);
-  if (w.load && !await okToSwitch(w.pick, 'Loading the Schema')) return;
+  if (w.load && !/_media\.json$/i.test(w.pick) && !await okToSwitch(w.pick, 'Loading the Schema')) return;
   const r = await api('POST', '/ui/schemas/import?' + q, body ?? '', true);
+  // a Media file from the Importer: only pictures and sounds, no Schema (lib/importmedia.js)
+  const mediaLine = m => `Pictures and sounds: ${m.added.length} added${m.same.length ? `, ${m.same.length} already there` : ''}${m.kept.length ? `, ${m.kept.length} not added because a different file with the same name is already there (yours is kept): ${m.kept.join(', ')}` : ''}${m.bad.length ? `, ${m.bad.length} could not be written` : ''}${m.missing ? `, ${m.missing} were not found when the file was made` : ''}${m.tooBig ? `, ${m.tooBig} were too big for the file` : ''}.`;
+  if (r.media && !r.made) { alert(mediaLine(r.media)); return; }
   const p = r.processes;
   const lines = [`Schema "${r.made.name}" added.`,
     `Processes: ${p.written.length} added${p.renamed?.length ? ` (you already had ${p.renamed.length} with the same name, so these came in under a new name: ${p.renamed.join(', ')})` : ''}${p.same.length ? `, ${p.same.length} already the same` : ''}${p.failed.length ? `, ${p.failed.length} could not be written` : ''}.`];
+  if (r.media) lines.push(mediaLine(r.media));
   if (r.draft) lines.push('This is a first draft from the Importer (made without its questions).');
   if (r.warningCount) lines.push(`${r.warningCount} notes from the import${r.warningCount > 30 ? ' (the first 30)' : ''}:`, ...r.warnings.slice(0, 30).map(x => '• ' + x));
   if (w.load) await afterSchemaSwitch(`Schema "${r.made.name}" opened and loaded`);

@@ -50,6 +50,7 @@ import { cleanTransfers, cleanFirst, cleanLowFactor, isTank } from './public/tra
 import { cleanSets, twiceNamed } from './public/manifoldsets.js';      // Manifold Sets (Rule 16.17)
 import { pushRateGlobals } from './lib/xferglobals.js';
 import { importFolder, listSchemaFiles, listJsonFiles, IMPORT_LATEST, readSchemaFile } from './lib/importer.js';
+import { isMediaFile, writeMediaFiles, mediaFileName } from './lib/importmedia.js';
 import { portsFromFile } from './public/importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
 import { THEME_KEYS, forceLookOnTabs, restoreTabs } from './public/themes.js';
 import { EquipmentProfiles, withVolumes, lockedMsg as lockedMsgFor } from './lib/equipment.js';
@@ -1248,9 +1249,17 @@ async function route(req, res) {
     if (pick) {
       if (!/^[^\\/:*?"<>|]+\.json$/i.test(pick)) return fail(res, 400, 'Pick a .json file from the Import folder');
       try { raw = fs.readFileSync(path.join(importFolder(ROOT), pick), 'utf8'); } catch { return fail(res, 404, 'That file is not in the Import folder any more'); }
-    } else raw = await readBody(req, 64 * 1024 * 1024);
+    } else raw = await readBody(req, 450 * 1024 * 1024);      // a Media file (pictures and sounds) can be big
+    let obj;
+    try { obj = JSON.parse(raw.replace(/^\uFEFF/, '')); } catch { return fail(res, 400, 'That file is not a Skynet Schema file (it is not JSON).'); }
+    raw = null;
+    // a Media file from the Importer (lib/importmedia.js): its pictures and sounds go in the media folder, never over a file that is there
+    const putMedia = m => { const r = writeMediaFiles(m, store.mediaRoots()[0]); for (const t of r.added) { const f = resolveMedia(t); if (f) pictures.add(f); } if (r.added.length) broadcast('media', {}); return { ...r, missing: (m.missing ?? []).length, tooBig: (m.tooBig ?? []).length }; };
+    if (isMediaFile(obj)) {
+      try { return ok(res, { media: putMedia(obj) }); } catch (e) { return fail(res, 400, e.message); }
+    }
     let got;
-    try { got = readSchemaFile(dropKeys(JSON.parse(raw))); } catch (e) { return fail(res, 400, e instanceof SyntaxError ? 'That file is not a Skynet Schema file (it is not JSON).' : e.message); }
+    try { got = readSchemaFile(dropKeys(obj)); } catch (e) { return fail(res, 400, e.message); }
     const procs = { written: [], renamed: [], same: [], failed: [] };
     const moved = new Map(), taken = new Set([...engine.names(), ...got.processes.map(x => x.name)].map(n => n.toLowerCase()));
     for (const { name, text } of got.processes) {
@@ -1269,8 +1278,11 @@ async function route(req, res) {
       } catch (e) { procs.failed.push(`${name} (${e.message})`); }
     }
     if (procs.written.length) engine.renumber();
+    // a Schema file picked from the Import folder brings its Media file (beside it, <name>_media.json) with it
+    let media = null;
+    if (pick) { try { const mf = JSON.parse(fs.readFileSync(path.join(importFolder(ROOT), mediaFileName(pick)), 'utf8')); if (isMediaFile(mf)) media = putMedia(mf); } catch { /* no Media file beside it */ } }
     if (url.searchParams.get('load') === '1') schemas.load(made.id);
-    return ok(res, { ...schemaView(), made, processes: procs, draft: got.draft, warnings: got.warnings.slice(0, 200), warningCount: got.warnings.length });
+    return ok(res, { ...schemaView(), made, processes: procs, media, draft: got.draft, warnings: got.warnings.slice(0, 200), warningCount: got.warnings.length });
   }
   let sc = /^\/ui\/schemas\/([a-z0-9-]+)(?:\/(load|backup|backups|restore|version|export|clone))?$/.exec(p);
   if (sc) {
