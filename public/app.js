@@ -11329,7 +11329,7 @@ function potBuild(t, w, quiet = false) {      // quiet: the Setup Interview's Bu
         stampIpType(p); giveName(p, draft.graphics); draft.graphics.push(p); };
       if (openings[k] && POT_ELBOW_MV[w[q]]) { const end = potElbowValve(g, k, POT_ELBOW_MV[w[q]]); (g.vbChains ||= {})[k] = ['elbow', 'valve']; qd(end); conn(end, true); continue; }
       if (!openings[k] || !POT_MV[w[q]]) { if (openings[k]) qd(vbIpOf(g, k)?.id); continue; }
-      const end = vbChainBuild(g, k, ['valve'], [{ mv: POT_MV[w[q]] }], null, false, defPipeIn());      // face on, right on its IP; an elbow faces down (a level one: as big as the Tangential Inlet's)
+      const end = vbChainBuild(g, k, ['valve'], [{ mv: POT_MV[w[q]] }]);      // face on, right on its IP; an elbow faces down
       (g.vbChains ||= {})[k] = ['valve']; qd(end); conn(end, /Elbow/.test(w[q]));
     }
     // the Sparge Return and the Steam Slayer as the Setup Interview's Built picture shows them (OakBarn Brewery, 2026-12-06: "They should
@@ -12041,7 +12041,9 @@ function vbChainBuild(g, k, pieces, valves, dir = null, tight = false, pipeIn = 
   const ws = g.workspace, ip = vbIpOf(g, k); if (!ip) throw new Error('Its IP is not on the vessel');
   const before = new Set(draft.graphics);
   let D = dir || vbDirOf(g, k), prevId = ip.id, prevC = ipCenter(ip), wallJoin = null;
-  const fx = (prevC[0] - g.x) / (g.w || 1), size = +pipeIn > 0 ? +pipeIn : g.std?.size || 1.5;       // its pipes are the size of the vessel's opening (the Setup Interview's: the Default pipe size)
+  // its pipes are the size of the vessel's opening; on a Setup Interview pot the Default pipe size, so its valves are the Tangential Inlet's
+  // size (OakBarn Brewery, 2026-12-13: "Elbows and Valves on vessel way too large"; "Tangential valves are correct")
+  const fx = (prevC[0] - g.x) / (g.w || 1), size = +pipeIn > 0 ? +pipeIn : g.pot ? defPipeIn() : g.std?.size || 1.5;
   pieces.forEach((p, i) => {
     const face = !i && p === 'valve' && /_Front(_Elbow)?_(Open|Closed)\.svg$/.test(valves[i]?.mv || '');      // a valve seen face on sits right on its IP
     let at = [prevC[0] + D[0] * VB_GAP, prevC[1] + D[1] * VB_GAP];

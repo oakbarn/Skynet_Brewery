@@ -52,7 +52,7 @@ await import('./freeips.test.js');      // a Pump with no pipes always has free 
   const fs = await import('node:fs'), app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   const rules = fs.readFileSync(new URL('../docs/Skynet_Rules.md', import.meta.url), 'utf8');
   assert.match(app, /function potElbowValve\(g, k, mv\) \{[\s\S]{0,700}const D = vbDirOf\(g, k\), size = defPipeIn\(\),/, 'an Outlet Elbow and its valve are built on Default size pipes (the Tangential valve size)');
-  assert.match(app, /vbChainBuild\(g, k, \['valve'\], \[\{ mv: POT_MV\[w\[q\]\] \}\], null, false, defPipeIn\(\)\)/, 'a plain Outlet valve too');
+  assert.match(app, /size = \+pipeIn > 0 \? \+pipeIn : g\.pot \? defPipeIn\(\) : g\.std\?\.size \|\| 1\.5;/, 'a plain Outlet valve too');
   assert.match(app, /if \(!x\.kind && x\.subtype === 'pump'\) continue;      \/\/ a pump keeps its size/, 'Move to Tab never makes a pump smaller');
   assert.match(app, /if \(list\.every\(\(e, i\) => !i \|\| e\.x >= list\[i - 1\]\.x \+ \+list\[i - 1\]\.w\)\) continue;/, 'a row of pumps that would overlap is spread out');
   assert.match(app, /reseatJoins\(items\);\n  for \(const p of items\.filter\(x => x\.kind === 'pipe'\)\) syncPipeEnds\(p\);/, 'a fitted Build keeps its joins IP to IP');
