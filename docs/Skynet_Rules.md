@@ -1849,7 +1849,9 @@ answers and changes nothing until **✔ Finish**.
   question is **green** once Next was pressed on it (Skip leaves it not green); a step of the strip is green when every question in
   it is. The green list is kept (brewDefaults.setupAnswered). The interview **opens on the first question that is not green**, and
   Next goes to the very next question, in numeric order, green or not (2026-11-27, typos fixed: "No skipping of any question in
-  the interview, answered or not. Skip only with the Next or Skip button. No auto skip"); a click on a step goes to it.
+  the interview, answered or not. Skip only with the Next or Skip button. No auto skip"); a click on a step goes to it. ONE EXCEPTION
+  (OakBarn Brewery, 2026-12-14, picked "One exception: imported pages"): the pages the Importer's file filled in completely (Number of
+  Interfaces and each Interface it put, brewDefaults.importFilled) are passed going forward; ◀ Back and the step strip still open them.
 - **Close · ✕** (OakBarn Brewery, 2026-11-26, typos fixed: "Close Button 1 - 3: Red Popup that 1 - 3 must be completed first. After
   that if all not green, Blue Pop up advising they do need completing and setting up Skynet depends on the answers to many of these
   questions to make it their own but it will work with just the first 3 questions"): while steps 1 to 3 are not all green, a **red
@@ -2105,6 +2107,33 @@ answers and changes nothing until **✔ Finish**.
   the first free "#2", "#3" ... added when a Schema already has it (Rule 9.13). A blank name or one another Schema has is refused in red
   before anything is saved; Close and ✕ build nothing and the Interview stays open (`buildNameStart` / `buildNameCheck`,
   public/setupinterview.js; `ivSchemaName`, public/app.js). Help 248.
+- **CHANGED 2026-12-14, a Port problem never stops the build** (OakBarn Brewery, typos fixed: "Build and save asked me about a Pin PWM
+  being wrong but fix was not available right on the screen but it built nothing"; "the PWM Pin should be allowed to be fixed or
+  ignored"): before it builds, **🔨 Save and Build all** checks each Device's Port (`buildPortCheck`, the Wiring Table's `rowProblem`).
+  A Port with an error or a warning (a heater on a PWM pin it does not need, an SD or 3.3 V pin ...) gets ONE pop-up with the fix on
+  it, and the brewer picks (Rule 10.14): **Available Ports** (Rule 2.85) + **✔ Use this Port** (the Name follows when it was the
+  Suggested Name, and the Devices list keeps the new Port), **Use Port n anyway** (a warning only; Esc does the same), or **Build
+  without it** (Esc on an error). No browser confirm while it builds (`portQuiet`), so nothing is asked twice. Everything else is always
+  built. What could not be built is listed on a red pop-up that stays until it is closed; an error that stops the build is a red
+  pop-up too, never a toast. Help 248.
+- **CHANGED 2026-12-14, Brewing Processes after the last vessel** (OakBarn Brewery, his 4.39 Vessel # 6 picture, a BrewZilla Gen 4 All in
+  One, typos fixed: "depending on a Brew Day this may be a second Batch, the only Batch if it is the only thing used, but in this case
+  either an extra HLT for my planned Brew Day today. Tomorrow that may change"; "If there is more than 1 possible BK then we need to be
+  able to set the Boil Process but it has to be at the end of the Vessel Build as there may only be one. So if more than one, all become
+  Choose. Also true for extra Mash Tun (or All In One) and HLTs. I actually use both my DigiBoil and Brewzilla for extra HLTs or I have
+  done a second Batch at the same time as the primary batch"). A job is a General Type with Process names: **Boil** (skn_Boil_Temp_n),
+  **Mash** (skn_Mash_Temp_n), **HLT** (skn_HLT_Temp_n). A vessel could do a job when its Process box is there: a Brew Kettle (also BK and
+  HLT), Mash Tun or HLT with an Electronic probe, and every All in One with Skynet Control? ticked (all three jobs). **Only one vessel
+  could do a job:** it keeps the first name free, as before. **Two or more:** every one of their Process boxes for that job (4C. Process,
+  or an All in One's 4C. Boil, 4D. Mash, 4E. HLT) starts on **Choose**, with **None** after the names (None: this vessel does not do
+  that job), and a new page after the last vessel, **Brewing Processes** ("More than one vessel can do these. Pick the Process name each
+  vessel uses:"), shows one row a vessel ("6. Brewzilla All in One") and one column a job, only the jobs two or more vessels could do. A
+  vessel that cannot do a job has nothing in its column. Choose is red until picked; **Next ▶** has the ⛔ and Skip is not offered while
+  one is on Choose (None is a pick), and ✔ Finish waits for it. One name, one vessel stays: a name another vessel of the job uses shows ⛔.
+  A pick there is the vessel box's too, and the box's is the page's, like a clone (kept on the vessel's box, `vNBox`). The page shows only
+  with two or more vessels and only when a job has two or more (`processSharedOf` / `processPickRows`, public/setupinterview.js). Not
+  built (offered as an option): picking which vessel does which job at Brew Day time, for a Brew Day that changes from the Interview's.
+  Help 248.
 - **CHANGED 2026-11-28, running it again after ✔ Finish** (OakBarn Brewery: "If I start the interview again after all answers are
   done, do not skip, but the Brewery and Interface fields do not enter, but on the first page allow to start a new Brewery Schema and
   start over in the Brewery and Interface section. Defaults and beyond always live"): ✔ Finish saves `brewDefaults.setupFinished`.
@@ -2250,7 +2279,21 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   voice": its Igniter's .API was Off, so "Turn on Brew Kettle Burner" stopped at the Igniter): the Gas Valve at Read & Control is enough;
   a Gas Valve that is not turns nothing on. A **Stand Alone** Igniter keeps its own .API (Rule 6.14).
   Help 248.
+- **CHANGED 2026-12-14, Used for Other sets the General Type** (OakBarn Brewery, 2026-12-13, his 4.32 and 4.34 pictures: Other
+  ticked with HERMS Bath typed on What is Vessel 5 used for?, but the vessel box showed General Type Brew Kettle and 4C. Process
+  skn_Boil_Temp_1 with ⛔): a vessel used for **Other** starts with the words typed as its own General Type, **USER: HERMS Bath**
+  (Rule 19.5; nothing typed: USER: Other), never Brew Kettle. A USER General Type has no Boil, Mash or HLT Process name, so its
+  4C. Process is **None** and it takes no skn_Boil_Temp_n from another vessel. Both can still be changed on the vessel box. Help 248.
 
+- **CHANGED 2026-12-14, What is Vessel n used for? is a must** (OakBarn Brewery, his 4.11 picture, typos fixed: "Which Vessel is
+  this? And why was a user able to go Next, as this should be mandatory, so the warning would never happen!"; "I thought I did set
+  them so lost somewhere"). This replaces the 2026-12-02 "Skip and Next go on, but the interview cannot be finished until each vessel
+  has one" and adds a third must to "Only steps 1 and 2 must be answered": on each vessel's **Used for** page, **Next ▶ and Skip show
+  ⛔ until one is ticked** (Other with its box filled in); once ticked, Skip keeps the tick and goes on, the same as Next ▶. The red
+  pop-up at ✔ Finish and 🔨 Save and Build all stays only for a page never opened (a step clicked in the strip), and names each vessel
+  by its **Label** too: "Vessel 2 of 6 (Brew Kettle): What is Vessel 2 used for?". **A saved Used for is never lost**: opening the
+  page starts on the use still needed (2026-12-10) **only when nothing is saved for it**; before, it replaced a saved answer, and from
+  Vessel 4 on (or after a Vessel 1 used for Other) it wiped it blank. Help 248. Checked against both programs: Panel only.
 2.76 **A dialog with a selection or menu at the top keeps its top frozen** (OakBarn Brewery, 2026-11-27, of the Setup Interview: "Also
 this is frozen"; "And that should be a rule on any dialogs that have a selection or menu on the top"). The buttons, the title and the
 menu (steps strip, tabs, a selection) stay in place at the top of the dialog; only what is under them scrolls. First built in the
@@ -3997,6 +4040,9 @@ create a manifold"; the cheaper route was picked, a grid in Skynet, no picture r
 - **Then the Ports** ("Once the manifold is built a new dialog with DDLB beside each thing needing a port"): one pop-up lists each new
   Motorized Valve and Pump with an Interface and a Port dropdown; Save gives each its Port and Suggested Name (Rule 3.1); Close leaves
   them with no Port.
+- **A Port by double-click** (OakBarn Brewery, 2026-12-14, typos fixed: "If I add a Device Type, I would like to be able to assign the Interface Port right then by double click. If I have imported it would have the DDLB for existing ports for the selected interface"): double-clicking an EV or P circle opens a small pop-up with an Interface dropdown (the Build Tab's, the Interview's and the Importer's file's Interfaces) and a Port dropdown (that Interface's imported Ports first, the ones that fit first, marked imported, then its free Ports; Ports other circles have are left out). Save keeps it on the circle ("port"); No Port takes it off. The 🔌 Ports pop-up after 🔨 Build starts each one on it. This changes "Then the Ports": the Port can be set on the grid first. On the Interview's grid, when nothing was imported yet, 📥 Importer's file… runs the Interface step's import there (Interfaces, Shared Ports, Vessel parts), then puts the valves and pumps on the grid (OakBarn Brewery, 2026-12-14: "I think A Import button on grid").
+- **The picture palette** (OakBarn Brewery, 2026-12-14, his picture: "Like this to place devices and widgets on the Manifold Build"; "And place the appropriate Picture on the Tab"; "I think in the DDLBs as they are less common, and be sure you have Counterflow Chiller as I use one on the Hot side to do a modified HERMS"; "I am not sure here is the place to build a vessel as we just did that"): the top row is Vertical/Horizontal Motorized Valve, Vertical/Horizontal Manual Valve, Manual Hose Bib, Brew Pump, RIMS Tube and Flow Meter (new code FM: the Flow_Meter TC fitting), each with its Skynet picture, the pick setting H or V; Select Device lists Check Valve, Counterflow Chiller (CH builds the Counterflow_Chiller Template) and Joint; Select Widget lists the vessels already made by their Label (Build Tab, then the Interview's), which the line joins; no vessel is built on the grid. Each circle shows its picture. The vessels already made sit on the top row as placeholders by their Label when the grid opens ("You could put Place holders on the Manifold Build with the Vessel Labels"); on the Interview's grid, Select Widget > ➕ Build a vessel… adds one Hot Side vessel (up to the Interview's most), runs its pages, then comes back to the grid with the drawing kept ("We could add Build a vessel which would return to the vessel build and add 1 to the number of vessels"; with one vessel, the Brewery step's number is changed instead).
+- **Pipe or Hose, Tee and Elbow** (OakBarn Brewery, 2026-12-14, typos fixed: "Lines as Pipes or Hose. Toggle between them. And add Tee and Elbows for placement still if a user makes a right angle join it becomes an elbow and a tee can be joined from the top or bottom and the graphic shifts"): ▬ Pipe / 〰 Hose sets the next lines (and the line picked); a Hose line is green and dashed on the grid, built as a hose, and kept in the file as a third word "hose". T (Tee, 3 lines) and E (Elbow, 2 lines at a turn) are placed by hand and built as a Joint is; their picture turns to their lines. A plain Joint still becomes an Elbow, Tee or Cross by itself. A vessel placeholder with no line is not a problem.
 - **From the import** (OakBarn Brewery, 2026-12-13, typos fixed: "Since a BruControl config has position of elements could the import
   put the elements on the manifold grid"; "Add to part of import"; "The ddlb could also be filled as it is known"): with the Importer's
   file opened (📥 on the Setup Interview's Interfaces page, Rule 6.46), the grid has **📥 From the import**. Each motorized valve and
@@ -5170,9 +5216,16 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
    and then the Input for a Temp Probe for a Heater") except Skynet's guesses, shaded, with one line saying how many: only a **heater** is
    guessed, from a vessel word in its name or Display Name or in the name of the probe it runs on (HLT; Mash, MT, MLT, MTun, HERMS, RIMS;
    BK, Boil, Kettle), else a saved Target of 200 or more (BK; a weak clue); then its **Input probe** takes the same tick (OakBarn Brewery,
-   2026-12-12: no Scripts needed). **Rows in vessel order** ("Go by Order of BK if more than 1", "or Mash Tun or HLT order if more than
+   2026-12-12: no Scripts needed). **Names are hints** (OakBarn Brewery, 2026-12-13, his markup at MB_57_10kBigMac_B1: "not enough to
+   guess this is an HLT?"; "a name is a hint"; "take a guess if Skynet can"): a heater or probe whose name or Display Name has the
+   Label of one Interview vessel in it (squashed: BigMac = Big Mac) takes that vessel's use; a probe named like a heater with a tick (the
+   same name words once the part words, temp, 10k, burner, gas ... are dropped: Brew Kettle °F and BrewKettleBurner) takes the heater's,
+   when all such heaters are on one use (a heater from such a probe the same way). **Rows in vessel order** ("Go by Order of BK if more than 1", "or Mash Tun or HLT order if more than
    one"): the ticked rows in the column order (BK, HLT, BK&HLT, Mash Tun), each heater with its probe right under it, two heaters of one
-   vessel one after the other; then Other, then None. **Only Probes, heaters, gas valves and igniters** take a vessel tick (OakBarn Brewery,
+   vessel one after the other; then the rest (his markup: "List all the Heaters and temp probes at the top, then any solenoid valves or
+   valves that have gas"; "Try to list like named items together"): the heaters, each with its probe (its Input, else the probe named
+   like it) and its Igniter or Contactor, then the other probes, then gas and solenoid valves, then everything else, items named alike
+   next to each other in each. **Only Probes, heaters, gas valves and igniters** take a vessel tick (OakBarn Brewery,
    2026-12-12: "I think we need to limit what can be associated with a vessel", his pick; the 3 Vessel sample bundles only a vessel's probe
    and heater): every other row has its BK, HLT, BK&HLT and Mash Tun ticks greyed and goes to None, then What each On / Off Port runs; a
    vessel tick saved before on such a row becomes None. Guidance for the import only: the Build Tab still places any Device anywhere. An
@@ -5192,7 +5245,8 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
    On Off ... the next dialog should be all the 'None' with Check Boxes for common things"; "Pumps, Valve, Light, Siren, Horn, Motor and so
    on"): every On / Off output (Digital Out, PWM; not a heater) left on None or Other, and the pumps, one Tick per row: **Pump**, **Valve**,
    **Light**, **Siren**, **Horn**, **Motor**, **Fan**, **Solenoid**, **Other**. Shaded guesses: what the Importer found (pump, Open/Close
-   valve), else one word of the name. Kept as `importPorts.kinds`; the kind names the Device (DO@Pump ...) and puts the same kind first in
+   valve), else one word of the name. The rows with no tick come first (OakBarn Brewery, 2026-12-13, his markup: "If these were at the
+   top on the first screen they might have been set"), then the ticked ones, items named alike together (RedPumpValve by RedPump). Kept as `importPorts.kinds`; the kind names the Device (DO@Pump ...) and puts the same kind first in
    the Existing Port list. Then **🏷 Names** ("a third Dialog with Label with the imported Name and Display name with explanation of Skynet
    Suggested Names"; "the SkyNet Label with the import Display name if not blank"): Imported Name, Display Name, **Skynet Label** (starts
    on the Display Name when not blank, Label rules: @ ~ become spaces), **Skynet Suggested Name** (Rule 3.1, without the Tab ID until it
@@ -8912,9 +8966,16 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    Suggested Name (Rule 3.1). Close leaves them for the panel. With no Interface yet it is not shown: the user adds most of the
    information and sets the Interface later.
 9. **End Cap** (OakBarn Brewery, 2026-11-28: "add endcap as a way of terminating an IP as an option because sometimes it is a vessel
-   fitting but closed"): the Outlet's and the Tangential Inlet's valve list ends with **End Cap (closed)**, and each Additional IP is
-   **Open** or closed with an **End Cap**. The End Cap is put on its IP at once (the fitting is there, closed); the Vessel Builder
-   panel says "closed with an End Cap".
+   fitting but closed"): the Outlet's and the Tangential Inlet's valve list ends with **End Cap (closed)**. The End Cap is put on its
+   IP at once (the fitting is there, closed); the Vessel Builder panel says "closed with an End Cap".
+   - **CHANGED 2026-12-13, Additional IP Fitting** (OakBarn Brewery, his vessel box picture: "get rid of 14c and replace with
+     fitting"): 14c. Open or Closed is gone. Each Additional IP has a **Fitting**, the same list as the Drain Valve (Manual or
+     Motorized Ball or Butterfly Valve, with an Elbow before or after it or none, End Cap (closed), Open IP), with Choose first. On
+     the Setup Interview's vessel box, 14. Additional IP, its IP Type and its Fitting share one line, then 14A. IP Label; the same for
+     14. Additional IP 2. The Fitting must be picked off Choose before Next ▶ (Open IP is a pick), as 3A. An End Cap (closed fitting)
+     ticked starts on End Cap (closed), an Open Fitting (hole) on Open IP. The Built picture and the Build Tab put the Fitting on that
+     IP as on the Drain; a Motorized one is picked or added in the Vessel Builder panel. The Build Tab's interview questions have the
+     same Fitting list (13a to 13d).
 10. **The first look** (OakBarn Brewery, 2026-11-28: "we would want to show this the first time in as Built rather than this as it is
    too busy as User's first intro. Need the Non Building first"; "and maybe even connect some pipes or hoses so they can envision the
    end product; on the next screen we could have the Build Picture and the Built Picture (no extra fantasy pipe) side by side"): the
@@ -8946,12 +9007,14 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-14: Rule 2.75 changed (OakBarn Brewery, his 4.11 picture: "why was a user able to go Next, as this should be mandatory"; "I thought I did set them so lost somewhere"): What is Vessel n used for? is a must, Next ▶ and Skip ⛔ until one is ticked; the red pop-up names each vessel by its Label; opening the page never replaces or wipes a saved Used for (the use still needed fills in only a blank one). Help 248 (and French). Checked against both programs: Panel only.
 - 2026-12-13: Rule 2.75 Size boxes to 3 decimals (OakBarn Brewery, his 4.7 picture: "fields go to precision 3 and put in the help about 1/8 to decimals"): 22.375 is kept; fractions of an inch table above the Size boxes (US Units) and in Help 248 (and French). Checked against both programs: the Importer's size boxes already take any decimals, unchanged.
 - 2026-12-13: Rule 16.17 changed (OakBarn Brewery: "always ask if the Manifold is set Correctly", "Before having a pump or tap water flow", "A One Pop Up"; the Isolation Valve tick; the flow time with an Isolation Valve or a hand valve, "for pump flows also"): the one blue check every time (Yes / No, No = set by hand + Confirm Manually set: Manifold Ready, or Fix the Set and run it again; replaces the "no blue pop-up when..." line), the Isolation Valve (one per Set, opens after the flow starts, closes first), Seconds to open a hand valve (20) on the Transfer Profile. Rule 16.15 note amended. Help 256, 250 (and French). Checked against both programs: the BruControl Import has no Manifold Sets.
 - 2026-12-13: Rules 4.1, 2.75 and 5.26 (OakBarn Brewery, his 5 vessel MyBig Brewery Save and Build all picture: "Elbows and Valves on vessel way too large and Pumps way to small"; "Tangential valves are correct"; "vessels should be higher to allow for manifold and to the Right"; "why are all the IPs on the vessel not connected?"): an Outlet's "Elbow with Manual Ball Valve" is built with Default size pipes (1/2"), so its Elbow and valve are the size of the Tangential Inlet's valve (50 x 50) and of the 3 Vessel sample's, not sized to the 1.5 TC opening (a 150 x 150 valve); Save and Build all makes the vessels smaller itself when they are wider than the Vessel Reservation Area (they stay at the top, right of the Widget area); Move to Tab never makes pumps smaller and puts every joined piece back on its IP; Save and Build all puts every valve, elbow, Steam Slayer and Sparge Return piece back on its vessel IP at the end (putting the vessel's Devices on moved the IPs a little and the joins were let go); a piece on the vessel's wall keeps how far its IP is from the vessel's on its join; a vessel IP with its Probe, Heating Element or Float built on it, or an End Cap, shows joined (not red).
 - 2026-12-13: Added Rule 5.50 Chillers, filters, strainers and the Wort Grant by name (OakBarn Brewery: "No way to add a chiller on the build tab", "it does nothing"): picking a Type opens its Add list; Add equipment ➕ lists Counterflow, Plate, Immersion, Copper Coil, Trub filter, Hop Rocket, Y Strainer, Bazooka Screen, Water filter and Wort Grant by name first; new Wort Grant kind and Y Strainer / Bazooka Screen / Water filter Templates with their IPs (Skynet pictures 303-306).
 - 2026-12-13: Rule 16.17 added (OakBarn Brewery: named "back house" manifold daisy chains): Manifold Sets on Default settings, kept with the Schema; `set_manifold "Name"`; motorized valves by themselves, Manual ones Wait for Done or one blue list at the end with one Done; Skynet (canned) and User Sets; an empty Skynet Set = red pop-up then blue (one exception to Rule 16.5, his pick). Rule 16.15 amended: a Transfer Profile row may pick a Manifold Set (recommendation taken); the sample's seven rows do; a Schema saved before them gets its Sets once when it loads. Help 256, 250, 155 (and French). Checked against both programs: the BruControl Import has no Manifold Sets.
 - 2026-12-13: Rule 2.75 vessel box focus order changed (OakBarn Brewery, his Vessel # 3 HLT picture): 3A always, then 10. How Heated and its Method, then 12A. Steam Slayer IP before 11A and 11B; Enter and Tab alike. Checked against both programs: Panel only.
+- 2026-12-13: Rule 19.13 item 9 changed (OakBarn Brewery, his vessel box picture: "get rid of 14c and replace with fitting"): an Additional IP has a Fitting (the Drain Valve list) in place of 14c. Open or Closed; 14, IP Type and Fitting on one line, then 14A. IP Label; a must like 3A; built on its IP as the Drain. Help 248. Checked against both programs: Panel only.
 - 2026-12-13: Rule 2.75 vessel box focus (OakBarn Brewery, his Vessel # 2 picture: "if a vessel has a sparge Arm those fields should get focus before the next button"; "Both should work the same"): the Tab key follows the same focus order as Enter (3B, 11A, 11B ... Next ▶), Shift+Tab back, Tab on Next ▶ back to the first. Checked against both programs: Panel only.
 - 2026-12-12: Rules 2.79 and 2.81 (OakBarn Brewery, his Vessel # 1 picture, typos fixed: "add 10A to the focus above the Steam Slayer in the initial focus chain"): the vessel box focus order has 10A. Gas after 5A. Tangential Valve and before 11A, 11B and 12A. Steam Slayer IP, on a vessel heated by a Gas Burner. Checked against both programs: Panel only.
 - 2026-12-12: Rule 16.16 extended (OakBarn Brewery: the update did not show New Brew Day on the Three Vessel Brewery he had loaded): a Schema with a Start Brew Day button gets the New Brew Day button and BrewDay_New (from its own BrewDay_Stop) once, when the Brain starts or a Schema or sample loads. Help 100 (and French).
@@ -10045,3 +10108,11 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-13: Rule 6.37 changed: the 1-Wire Index box lists circuits, picking one gives its next free Index; ➕ New 1-Wire circuit… waits without the Review pop-up or a focus jump; past 10 the one warning suggests a separate circuit; the Instrument Tee Probe Type list starts on Choose Probe. Help 234.
 - 2026-12-13: Rule 2.84: a temperature probe's dialog like the RIMS tube's: Temperature Probe heading; Calibration Offset, Smoothing %, Setpoint on one line. Help 171.
 - 2026-12-13: Rule 2.85 one exception (picked by OakBarn Brewery): ⚙ Set on an imported row of Match each Device to a Port shows 2. Imported Port (the file's Ports that fit, and Select Port…) in the Interface's place; the row's Existing Port follows the Port saved. Rule 6.46 point 3 note. Help 248 (and French).
+- 2026-12-14: Rule 2.75 changed (OakBarn Brewery: "the PWM Pin should be allowed to be fixed or ignored"): 🔨 Save and Build all asks about a Port problem on one Skynet pop-up before it builds (pick another Port, use it anyway, or build without it), no browser confirm while it builds, and what was not built (or a stop) is a red pop-up that stays. Help 248 EN+FR. (thread "Fix Save and Build all building nothing")
+- 2026-12-14: Rule 6.46 Vessel parts: names are hints (a heater or probe named after an Interview vessel's Label takes its use; a probe named like a heater takes the heater's); rows: ticked first, then heaters with their probes, other probes, gas and solenoid valves, the rest, alike names together. Help 248 (and French).
+- 2026-12-14: Rule 6.46 What each On / Off Port runs: rows with no tick first, then the ticked ones, alike names together. Help 248 (and French).
+- 2026-12-14: Rule 2.75 changed (OakBarn Brewery, his 4.39 Vessel # 6 picture: "So if more than one, all become Choose"): when two or more vessels could do a job (Boil, Mash, HLT), their Process boxes start on Choose (None is a pick) and a new page after the last vessel, Brewing Processes, picks each vessel's Process name; only one keeps the first name free. Help 248.
+- 2026-12-14: Rule 5.48 amended: double-click an EV or P circle on the Manifold Grid to give it its Interface and Port (imported Ports of that Interface first); the Ports pop-up after 🔨 Build starts on it. Help 254 (and French).
+- 2026-12-14: Rule 5.48 amended: Manifold Grid picture palette (his picture), FM Flow Meter, Select Device / Select Widget lists, CH = Counterflow Chiller, vessels picked by Label and never built on the grid. Help 254 (and French).
+- 2026-12-14: Rule 2.75 one exception (picked by OakBarn Brewery): pages the Importer's file filled in completely are passed going forward. Rule 5.48: vessel placeholders by Label, ➕ Build a vessel… on the Interview's grid. Help 248, 254 (and French).
+- 2026-12-14: Rule 5.48 amended: Pipe/Hose lines, Tee and Elbow on the grid. Help 254 (and French).

@@ -38,10 +38,11 @@ test('three lines on a Joint = a Tee, four = a Cross; a valve on a straight line
   assert.deepEqual(mgProblems(m), []);
 });
 test('a valve on a turn and a lonely circle are problems', () => {
-  const m = mgNew(); const a = mgAddNode(m, 'J', 0, 0), v = mgAddNode(m, 'MV', 3, 0), b = mgAddNode(m, 'J', 3, 3); mgAddNode(m, 'FV', 8, 8);
+  const m = mgNew(); const a = mgAddNode(m, 'J', 0, 0), v = mgAddNode(m, 'MV', 3, 0), b = mgAddNode(m, 'J', 3, 3); mgAddNode(m, 'FV', 8, 8); mgAddNode(m, 'P', 8, 5);
   mgAddLine(m, a.id, v.id); mgAddLine(m, v.id, b.id);
   const pr = mgProblems(m).join(' ');
-  assert.match(pr, /MV is on a turn/); assert.match(pr, /FV has no line/);
+  // a vessel placeholder with no line is fine (2026-12-14); any other lonely circle is a problem
+  assert.match(pr, /MV is on a turn/); assert.match(pr, /P has no line/); assert.doesNotMatch(pr, /FV has no line/);
 });
 test('the picture has every circle and line', () => {
   const m = mgNew(); const a = mgAddNode(m, 'EV', 0, 0), b = mgAddNode(m, 'MV', 2, 0); mgAddLine(m, a.id, b.id);
@@ -78,4 +79,20 @@ test('the import fills the grid and the Ports pop-up (Rule 5.48)', async () => {
   assert.match(app, /if \(n\.port\) out\.start\.set\(it\.name, n\.port\)/, 'a valve keeps its circle\'s Port');
   assert.match(app, /if \(n\.port\) out\.start\.set\(e\.name, n\.port\)/, 'a pump too');
   assert.match(app, /if \(p\.close\) e\.dualThrowChannel = p\.close/, 'a Dual Throw valve gets its second Port');
+});
+
+import { mgPicOf, MG_PALETTE } from '../public/manifoldgrid.js';
+test('his picture row, Tee and Elbow pictures turned to their lines, and Hose lines (2026-12-14)', () => {
+  assert.deepEqual(MG_PALETTE.map(t => t.code + (t.dir || '')), ['EVV', 'EVH', 'MVV', 'MVH', 'HB', 'P', 'RIMS', 'FM', 'T', 'E']);
+  const m = mgNew(); const l = mgAddNode(m, 'MV', 0, 2), t = mgAddNode(m, 'T', 3, 2), r = mgAddNode(m, 'MV', 6, 2), d = mgAddNode(m, 'E', 3, 5), e = mgAddNode(m, 'HB', 6, 5);
+  mgAddLine(m, l.id, t.id); mgAddLine(m, t.id, r.id);
+  assert.match(mgProblems(m).join(' '), /Tee has two lines/);
+  assert.equal(mgPicOf(t, m).rot, 0);                     // run left and right: branch up
+  mgAddLine(m, t.id, d.id); assert.equal(mgPicOf(t, m).rot, 180);      // a line from below: the branch turns down
+  m.hoseNext = true; const h = mgAddLine(m, d.id, e.id); assert.equal(h.hose, true);
+  assert.equal(mgPicOf(d, m).rot, 270);                   // the Elbow goes up and right
+  assert.deepEqual(mgProblems(m), []);
+  const back = mgFromFile(mgToFile(m)).m; assert.equal(back.lines.filter(x => x.hose).length, 1);
+  assert.ok(mgPlan(m).runs.some(x => x.hose));
+  assert.match(mgPicOf({ code: 'FM' }).src, /Fitting_Flow_Meter/);
 });

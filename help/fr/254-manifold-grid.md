@@ -20,21 +20,36 @@ La grille est gardée : elle se rouvre comme vous l'avez laissée, depuis l'un o
 | **MV** | Un Manual Valve Widget (pas de port : vous la tournez à la main). |
 | **CV** | Un clapet anti-retour (le liquide ne passe que dans un sens). Retournez-le si sa flèche pointe du mauvais côté. |
 | **P** | Une pompe, reliée par des tuyaux souples aux lignes de son cercle. Elle a besoin d'un port. |
-| **CH** | Un refroidisseur (Chiller), relié par des tuyaux souples. |
+| **FM** | Un débitmètre (Flow Meter, un raccord TC) sur la ligne. |
+| **CH** | Un refroidisseur à contre-courant (Counterflow Chiller), relié par des tuyaux souples (côté chaud, il peut faire un HERMS modifié). |
 | **RIMS** | Un tube RIMS, relié par des tuyaux souples. |
 | **HB** | Un robinet d'eau (Hose Bib, eau du réseau), une seule ligne. |
-| **HLT**, **MT**, **BK**, **FV** | Une cuve : Hot Liquor Tank, Mash Tun, Boil Kettle, fermenteur. La ligne est reliée à cette cuve. |
+| **HLT**, **MT**, **BK**, **FV** | Une extrémité de cuve : Hot Liquor Tank, Mash Tun, Boil Kettle, fermenteur. Aucune cuve n'est construite : la ligne est reliée à cette cuve. |
 | **•** Joint | Un simple point où des lignes se rejoignent : il devient un té, un coude ou une croix. |
+| **T** Tee, **E** Elbow | Placé à la main. Son image tourne selon ses lignes : la branche d'un té monte, ou descend quand sa troisième ligne vient d'en bas. Un Joint simple à angle droit devient toujours un coude de lui-même. |
 
 ## Dessiner {#drawing}
 
-1. Cliquez un bouton de cercle en haut, puis un point de la grille pour l'y poser. Continuez à cliquer pour en poser d'autres.
+La rangée du haut montre chaque pièce avec son image Skynet : **Vertical Motorized Valve**, **Horizontal Motorized Valve**, **Vertical
+Manual Valve**, **Horizontal Manual Valve**, **Manual Hose Bib**, **Brew Pump**, **RIMS Tube**, **Flow Meter**, **Tee** et **Elbow**. Les moins courantes
+sont dans deux listes après elles : **Select Device** (clapet anti-retour, Counterflow Chiller, Joint) et **Select Widget** (vos cuves,
+par leur libellé : celles du Build Tab et celles que le Setup Interview a faites ; une ligne rejoint cette cuve, aucune cuve n'est
+construite ici). Chaque cercle sur la grille montre la même image. À l'ouverture de la grille, chacune de ces cuves est déjà sur la
+rangée du haut, par son libellé, prête pour ses lignes. Sur la grille du Setup Interview, **Select Widget > ➕ Build a vessel…** ajoute
+une cuve côté chaud : ses pages s'ouvrent, puis la grille revient avec votre dessin gardé.
+
+1. Cliquez une image (ou choisissez dans une liste), puis un point de la grille pour l'y poser. Continuez à cliquer pour en poser d'autres.
+   **▬ Pipe** ou **〰 Hose** règle comment les lignes suivantes sont construites ; avec une ligne choisie, elle change aussi. Une ligne
+   Hose est verte et en pointillés, et elle est construite en tuyau souple.
 2. Cliquez un cercle, puis un autre cercle : une ligne les relie. Une ligne entre deux cercles qui ne sont ni sur la même rangée ni
    sur la même colonne tourne une fois (un coude). Échap arrête une ligne.
 3. Cliquez un cercle ou une ligne pour le choisir, puis **🗑 Delete** (ou la touche Suppr). Les lignes d'un cercle partent avec lui.
 4. Une vanne (EV, MV, CV) choisie : **↔ Horizontal** ou **↕ Vertical** règle dans quel sens elle est posée (une flèche s'affiche près
    de son cercle). Ses lignes partent de ce côté : une ligne qui doit tourner tourne après la vanne. Appuyez encore pour laisser ses
    lignes décider.
+5. **Double-cliquez** une vanne motorisée (EV) ou une pompe (P) pour lui donner tout de suite son **Interface** et son **Port**. La
+   liste des ports montre d'abord les ports du fichier de l'Importer pour cette interface (marqués imported), puis ses autres ports
+   libres. **No Port** l'enlève.
 
 Ce qui ne va pas encore s'affiche sous la grille avec un ⚠, et **🔨 Build** attend que ce soit corrigé. Une vanne (EV, MV, CV) doit
 être sur une ligne droite, pas dans un virage : mettez plutôt un Joint au virage.
@@ -46,7 +61,7 @@ Ce qui ne va pas encore s'affiche sous la grille avec un ⚠, et **🔨 Build** 
   d'en haut (ou que c'est sa deuxième ligne). Avec deux cuves du même genre, le premier cercle est la cuve de gauche. Une cuve qui
   n'est pas encore sur le Build Tab laisse la ligne ouverte (une extrémité rouge).
 - Puis une seule fenêtre, **🔌 Ports for the new Manifold**, liste chaque vanne motorisée et chaque pompe avec une liste
-  **Interface** et une liste **Port** à côté. 💾 Save donne à chacune son port et son nom suggéré. Close les laisse sans port :
+  **Interface** et une liste **Port** à côté. Chacune commence sur l'interface et le port donnés par un double-clic. 💾 Save donne à chacune son port et son nom suggéré. Close les laisse sans port :
   réglez-le plus tard dans ses propriétés ou dans le Wiring Table.
 - Save layout le garde, comme tout ce qui est sur le Build Tab.
 
@@ -56,6 +71,9 @@ Quand vous avez ouvert le fichier de l'Importer avec **📥** sur la page Interf
 **📥 From the import**. Il place chaque vanne motorisée et chaque pompe de ce fichier sur la grille **là où elle était sur son
 onglet**, et chaque cuve cochée sur Vessel parts sur la rangée du haut, au-dessus de sa sonde de température. Le fichier n'a pas de
 tuyaux, donc il n'y a pas de lignes : c'est vous qui les tracez.
+
+Pas encore importé ? Sur la grille du Setup Interview, **📥 Importer's file…** ouvre le fichier de l'Importer sur place : ses interfaces
+entrent dans l'Interview (l'étape Interface les trouve déjà là), puis les vannes et les pompes vont sur la grille.
 
 - Passez la souris sur un cercle (ou cliquez-le) pour voir son **libellé** (Label) et son **interface et port**.
 - Deux qui étaient au même endroit : la deuxième est placée sur le point libre le plus proche. Pour déplacer un cercle, supprimez-le
@@ -84,6 +102,7 @@ Vous pouvez l'écrire vous-même, ou le faire écrire par une IA extérieure à 
 - **col** va de 0 à 15, de gauche à droite ; **row** de 0 à 9, de haut en bas. Un seul cercle par point.
 - Chaque **name** n'est utilisé qu'une fois ; chaque ligne relie deux noms.
 - **dir** (une vanne seulement, et seulement si vous le voulez) : **H** pour horizontale, **V** pour verticale.
+- Une ligne avec un troisième mot **"hose"** est construite en tuyau souple : `["P1", "CH1", "hose"]`.
 
 ## Instructions pour une IA extérieure {#instructions-for-an-outside-ai}
 
@@ -95,9 +114,10 @@ fichier qui finit par .json et ouvrez-le avec **📂 Open file…**. Vérifiez l
 Turn the drawing in the picture into a Skynet Manifold Grid file. Answer with the JSON only, nothing else.
 
 The drawing has circles, each with a code written in it, joined by lines.
-Codes: EV = motorized valve, MV = manual valve, CV = check valve, P = pump, CH = chiller, RIMS = RIMS tube,
+Codes: EV = motorized valve, MV = manual valve, CV = check valve, FM = flow meter, P = pump, CH = chiller, RIMS = RIMS tube,
 HB = hose bib (tap water), HLT = hot liquor tank, MT = mash tun, BK = boil kettle, FV = fermentor,
 J = a joint (a dot or a place where lines meet or branch, with no code).
+T = a tee, E = an elbow (when the drawing names them).
 
 Rules:
 1. Put the circles on a grid of 16 columns (col 0 to 15, left to right) and 10 rows (row 0 to 9, top to bottom),
@@ -109,6 +129,7 @@ Rules:
    For a valve (EV, MV, CV) add "dir": "H" when it sits on a level line, "V" when on an up and down line.
 6. Each line joins two names. A line may bend once with no circle at the bend; where it bends more than once, add a J
    at each bend after the first. A line that ends on another line gets a J where they meet.
+   A line drawn as a hose (wavy, dashed or marked hose) is written with a third word: ["P1", "CH1", "hose"].
 
 The format:
 { "skynetManifoldGrid": 1,

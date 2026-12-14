@@ -2252,6 +2252,11 @@ dialog.setupSame > .setupBody > .setupProceed { margin-top: auto; }
 .setupDlg .ivVesselBox .fldPair.ivSizeRow > .roField { flex: none; width: 6em; }
 .setupDlg .ivVesselBox .fldPair.ivHeatRow > .pairLbl { width: auto; margin-left: .8em; }      /* 10. How Heated, Method, Where on one row (2026-12-06) */
 .setupDlg .ivVesselBox .fldPair.ivHeatRow > select { flex: 1 1 7em; min-width: 0; }
+/* 14. Additional IP, IP Type and Fitting on one row, the Fitting wide enough to read (OakBarn Brewery, 2026-12-13, his vessel box picture) */
+.setupDlg .ivVesselBox .fldPair.ivIpRow > .pairLbl { width: auto; margin-left: .8em; }
+.setupDlg .ivVesselBox .fldPair.ivIpRow > select[data-k^="xp"] { flex: 1 1 9em; min-width: 0; }
+.setupDlg .ivVesselBox .fldPair.ivIpRow > select[data-k^="xt"] { flex: none; width: 6.5em; }
+.setupDlg .ivVesselBox .fldPair.ivIpRow > select[data-k^="xc"] { flex: 0 1 19em; min-width: 0; }
 /* the three Process drop downs of an All in One: wide enough to read the name and see the ▼ (OakBarn Brewery, 2026-12-03, his 4.5 picture) */
 .setupDlg .ivVesselBox .fldPair.ivProcRow > .pairLbl { width: auto; margin-left: .7em; }
 .setupDlg .ivVesselBox .fldPair.ivProcRow > select { flex: 1 1 10.5em; min-width: 10.5em; font-size: 14px; padding: 6px 1.8em 6px 8px; }
@@ -2387,6 +2392,11 @@ input.tickBox { width: 20px; height: 20px; margin: 0 0 0 4px; vertical-align: mi
 .valveSel { min-width: 14em; }
 .valveNoneWarn { background: #d32f2f; color: #fafafa; font-weight: 600; border-radius: 22px; padding: 12px 18px; margin: 8px 0; max-width: 34em; }
 /* a valve drop down left on None glows red until it is set off None (OakBarn Brewery, 2026-12-04: "Highlight the DDLBs until set off None") */
+/* Brewing Processes (2026-12-14): one row a vessel, one column a job (Boil, Mash, HLT) */
+.procPick { border-collapse: separate; border-spacing: 10px 8px; margin: 6px 0 10px -10px; }
+.procPick th { text-align: left; font-weight: 600; }
+.procPick td:first-child { white-space: nowrap; padding-right: 8px; }
+.procPickSel { min-width: 11em; }
 select.valveNoneSel { border: 2px solid #d32f2f !important; background-color: rgba(211, 47, 47, .28) !important; box-shadow: 0 0 0 3px rgba(211, 47, 47, .45), 0 0 10px rgba(211, 47, 47, .7); animation: valveNoneGlow 1.6s ease-in-out infinite; }
 @keyframes valveNoneGlow { 50% { box-shadow: 0 0 0 3px rgba(211, 47, 47, .2), 0 0 4px rgba(211, 47, 47, .3); } }
 /* the Setup Interview's Heating Element: the red ⚙ beside its Temperature Probe opens the probe's own Set dialog (OakBarn Brewery, 2026-12-04) */
@@ -2479,6 +2489,12 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 .mgTool b { font-size: 15px; }
 .mgTool span { font-size: 11px; }
 .mgTool.on, .mgDlg .bar button.on { outline: 3px solid #f2c94c; }
+
+/* the picture row of the Manifold Grid (his picture): a white oval with the Skynet picture, red edge, its words over it */
+.mgTool.mgPicTool { flex-direction: column-reverse; min-width: 86px; }
+.mgToolPic { display: flex; align-items: center; justify-content: center; width: 74px; height: 44px; border-radius: 50%; background: #f4f4f4; border: 2px solid #e0392b; }
+.mgToolPic img { max-width: 52px; max-height: 34px; }
+.mgTool.mgSelTool { justify-content: flex-end; gap: 4px; min-width: 160px; } .mgToolSel { width: 150px; } .mgToolSel.on { outline: 3px solid #f2c94c; }
 .mgTool.mg-inline b { color: #2e9e5b; } .mgTool.mg-hosed b { color: #c0392b; } .mgTool.mg-end b { color: #3a7bd5; } .mgTool.mg-vessel b { color: #9aa3ab; }
 .mgPic svg { width: 100%; height: auto; display: block; cursor: crosshair; }
 .mgPic [data-node], .mgPic [data-line] { cursor: pointer; }

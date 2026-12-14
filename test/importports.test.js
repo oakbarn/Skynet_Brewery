@@ -327,3 +327,30 @@ console.log('importports manifold grid tests passed');
   assert.match(f, /setInterval\(\(\) => \{[^}]*relist\(true\)/, 'and every few seconds');
   assert.match(f, /shown\.finally\(\(\) => clearInterval\(tick\)\)/, 'stopped when the pop-up closes'); }
 console.log('importports file list refresh tests passed');
+
+// Vessel parts: names are hints (OakBarn Brewery, 2026-12-13 markup), heaters and probes listed first, alike names together
+{ const { roleGuesses, vesselNames, vesselPartOrder, vesselPartItems, nameStem } = await import('../public/importports.js');
+  const it = (key, name, type = 'digitalOut', x = {}) => ({ key, name, type, iface: 'B', port: key, ...x });
+  const items = [it('28', 'MB_28_do_ManualAlarm_B1'), it('61', 'MB_61_10kWortOut_B1', 'temperature'), it('34', 'VGC_34_do_BigMac_Isolation_On_B1', 'digitalOut', { subtype: 'valve' }),
+    it('57', 'MB_57_10kBigMac_B1', 'temperature', { display: 'Big Mac °F' }), it('3', 'VGC_3_do_RedPumpValve_On_B1', 'digitalOut', { subtype: 'valve' }), it('47', 'VGC_47_do_BigMacTangental_On_B1', 'digitalOut', { subtype: 'valve' }),
+    it('55', 'MB_55_10K_Brew_Kettle_B1', 'temperature', { display: 'Brew Kettle °F' }), it('24', 'MB_24_do_BrewKettleBurner_B1'), it('5', 'MB_05_Hys_BigMac_H', 'digitalOut', { subtype: 'element', method: 'hysteresis', probe: '57' }),
+    it('9', 'VGC_9_do_GasSolenoid_On_B1'), it('8', 'VGC_8_do_BluePumpValve_On_B1', 'digitalOut', { subtype: 'valve' })];
+  assert.deepEqual(nameStem(items[3]), ['big', 'mac'], 'the part words dropped');
+  const a = { vesselCount: '2', v1Label: 'Big Mac', v1Use: 'hlt', v2Label: 'Kettle', v2Use: 'bk' };
+  assert.deepEqual(vesselNames(a), [{ label: 'Big Mac', role: 'hlt' }, { label: 'Kettle', role: 'bk' }]);
+  const g = roleGuesses(items, {}, vesselNames(a));
+  assert.equal(g['5'], 'hlt', 'a heater named after a vessel (BigMac: Big Mac, the HLT)'); assert.equal(g['57'], 'hlt', 'and its probe');
+  assert.equal(g['24'], 'bk', 'a burner by its word'); assert.equal(g['55'], 'bk', 'a probe named like a heater (Brew Kettle °F, BrewKettleBurner)');
+  assert.equal(g['34'], undefined, 'a valve is never guessed'); assert.equal(g['61'], undefined, 'a probe named like nothing');
+  assert.equal(roleGuesses(items, {})['5'], undefined, 'no vessel named Big Mac: no guess from that name');
+  assert.equal(roleGuesses(items, {}, [{ label: 'Big Mac', role: 'hlt' }, { label: 'Mac', role: 'mlt' }])['5'], undefined, 'two vessels fit: no guess');
+  const order = vesselPartOrder(vesselPartItems(items), {}).map(x => x.key);
+  assert.deepEqual(order.slice(0, 4), ['24', '55', '5', '57'], 'heaters first, each with its probe (its Input, else the one named like it)');
+  assert.equal(order[4], '61', 'then the other probes'); assert.equal(order[5], '9', 'then the gas and solenoid valves');
+  const rest = order.slice(6); assert.equal(Math.abs(rest.indexOf('34') - rest.indexOf('47')), 1, 'BigMac Isolation and BigMac Tangental together');
+  assert.equal(Math.abs(rest.indexOf('3') - rest.indexOf('8')), 1, 'the Pump Valves together'); }
+console.log('importports vessel parts name hints tests passed');
+{ const fs = await import('node:fs'); const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /roleGuesses\(ip\.items, ip\.roles \|\| \{\}, vesselNames\(a\)\)/, 'Vessel parts guesses from the Interview vessels too');
+  assert.match(app, /const rows = \[\.\.\.vesselPartOrder\(all\.filter\(it => !kinds\[it\.key\]\), \{\}\), \.\.\.vesselPartOrder\(all\.filter\(it => kinds\[it\.key\]\), \{\}\)\];/, 'On / Off: the rows with no tick first'); }
+console.log('importports on/off order tests passed');
