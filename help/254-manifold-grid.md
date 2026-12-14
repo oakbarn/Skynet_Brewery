@@ -35,7 +35,7 @@ in two lists after them: **Select Device** (Check Valve, Counterflow Chiller, Jo
 Label: the ones on the Build Tab and the ones the Setup Interview made; a line joins that vessel, no vessel is built here). Each
 circle on the grid shows the same picture. When the grid opens, each of those vessels is already on the top row by its Label, ready
 for its lines. On the Setup Interview's grid, **Select Widget > ➕ Build a vessel…** adds one more Hot Side vessel: its pages
-open, then the grid comes back with your drawing kept.
+open, then the grid comes back with your drawing kept. The Manifold Grid uses the whole screen under the top bar: the grid grows to fill it, keeping its shape.
 
 1. Click a picture (or pick from a list), then click a point of the grid to put it there. Keep clicking to put more.
    **▬ Pipe** or **〰 Hose** sets how the next lines are built; with a line picked, it changes that line too. A Hose line is green

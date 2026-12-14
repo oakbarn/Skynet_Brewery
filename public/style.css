@@ -2484,7 +2484,13 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 .setupDevList { width: auto; align-self: flex-start; }      /* the columns close together, the ⚙ Set button right after its row */
 .setupDevList td:nth-child(4) { white-space: normal; min-width: 8em; max-width: 22em; }      /* ✔ SAVED: its long name may wrap, so the row fits */
 /* the Manifold Grid (Rule 5.48): code buttons over the grid, the grid as big as the pop-up allows */
-.mgDlg { width: min(1000px, calc(100vw - 16px)); max-height: calc(100vh - 32px); padding-top: 0; }
+.mgDlg { width: calc(100vw - 16px); max-width: none; max-height: none; padding-top: 0; box-sizing: border-box; }
+/* the whole screen (OakBarn Brewery, 2026-12-14, 804 test Manifold Grid picture: "Make big so to use all the screen"): the grid grows to
+   fill what is left under its tools, keeping its shape, so its points and circles are as big as the screen allows; it starts under the
+   Panel's top bar, so the bar's icons never sit over its buttons */
+.mgDlg[open] { height: calc(100vh - 60px); margin: 52px auto 8px; display: flex; flex-direction: column; overflow: hidden; }
+.mgDlg > :not(.mgPic) { flex: none; }
+.mgDlg > .mgPic { flex: 1 1 auto; min-height: 0; }
 .mgDlg .dlgBar { position: sticky; top: 0; background: var(--panel, inherit); z-index: 2; padding-top: 8px; }
 .mgDlg h3 { margin: 0; }
 .mgTools { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
@@ -2500,6 +2506,7 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 .mgTool.mgSelTool { justify-content: flex-end; gap: 4px; min-width: 160px; } .mgToolSel { width: 150px; } .mgToolSel.on { outline: 3px solid #f2c94c; }
 .mgTool.mg-inline b { color: #2e9e5b; } .mgTool.mg-hosed b { color: #c0392b; } .mgTool.mg-end b { color: #3a7bd5; } .mgTool.mg-vessel b { color: #9aa3ab; }
 .mgPic svg { width: 100%; height: auto; display: block; cursor: crosshair; }
+.mgDlg > .mgPic svg { height: 100%; }      /* fits its box, the grid's shape kept (preserveAspectRatio meet) */
 .mgPic [data-node], .mgPic [data-line] { cursor: pointer; }
 .mgNote { margin: 4px 0; }
 .mgProbs { margin: 4px 0; }

@@ -36,7 +36,7 @@ sont dans deux listes après elles : **Select Device** (clapet anti-retour, Coun
 par leur libellé : celles du Build Tab et celles que le Setup Interview a faites ; une ligne rejoint cette cuve, aucune cuve n'est
 construite ici). Chaque cercle sur la grille montre la même image. À l'ouverture de la grille, chacune de ces cuves est déjà sur la
 rangée du haut, par son libellé, prête pour ses lignes. Sur la grille du Setup Interview, **Select Widget > ➕ Build a vessel…** ajoute
-une cuve côté chaud : ses pages s'ouvrent, puis la grille revient avec votre dessin gardé.
+une cuve côté chaud : ses pages s'ouvrent, puis la grille revient avec votre dessin gardé. La Manifold Grid utilise tout l'écran sous la barre du haut : la grille grandit pour le remplir, en gardant sa forme.
 
 1. Cliquez une image (ou choisissez dans une liste), puis un point de la grille pour l'y poser. Continuez à cliquer pour en poser d'autres.
    **▬ Pipe** ou **〰 Hose** règle comment les lignes suivantes sont construites ; avec une ligne choisie, elle change aussi. Une ligne
