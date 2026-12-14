@@ -214,7 +214,7 @@ async function api(req, res, p, q) {
     const home = CANDIDATES[0] ?? '';
     return json(res, 200, { version: readVersion(ROOT).version || '', windows: WIN, importFolder: IMPORT_DIR, defaultFolder: home, folder: home, lastFolder: settings.folder ?? '', file: settings.file ?? '' });
   }
-  // an outside link (an AI site, a Help link) opens in the default browser, not in the Importer's own Edge window (public/extlinks.js);
+  // an outside link (an AI site, a Help link) opens in the default browser, not in the Importer's own clean window (public/extlinks.js);
   // the Importer only listens on this computer, so the page is always on it
   if (p === '/api/openlink' && m === 'POST') { let url = ''; try { url = String((await body(req))?.url ?? ''); } catch { /* nothing to open */ } return json(res, 200, { opened: openInDefaultBrowser(url) }); }
   if (p === '/api/configs' && m === 'GET') return json(res, 200, findConfigs(resolveFolder(q.get('folder') ?? '')));
@@ -453,7 +453,7 @@ server.listen(PORT, '127.0.0.1', () => {
   console.log(`Skynet BruControl Importer running:  ${url}`);
   const how = openAppWindow(url, { port: PORT, profile: importerProfileDir() });
   if (how === 'app') console.log('Opened the Importer in its own window.');
-  else if (how === 'browser') console.log('Opened the Importer in your browser (no Edge or Chrome found).');
+  else if (how === 'browser') console.log('Opened the Importer in your default browser.');
   else console.log(`Open ${url} in a browser.`);
 });
 server.on('error', e => {

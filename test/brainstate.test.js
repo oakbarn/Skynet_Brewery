@@ -104,7 +104,7 @@ assert.equal(code, 0); assert.match(said[0], /already running/); assert.equal(op
 opened.length = 0;
 await startBrain(root, { kind: 'importer', log: () => {}, open, isListening: async () => true });
 assert.equal(opened[0].url, `http://localhost:${IMPORTER_PORT}`); assert.match(String(opened[0].o.profile ?? ''), /ImporterWindow|^$/);
-// no Edge or Chrome and no browser (not Windows): the address to type is shown
+// no app window and no browser (not Windows): the address to type is shown
 said.length = 0;
 await startBrain(root, { log: t => said.push(t), open: () => 'none', isListening: async () => true });
 assert.ok(said.some(t => /Open http:\/\/localhost:8123 in a browser/.test(t)));

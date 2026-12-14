@@ -58,7 +58,7 @@ echo.
 
 :start
 :: 3. Starts the Brain in the Background, with no window (Rule 6.32, lib\startbrain.js). Once it is up it opens the panel in its own
-::    clean window (Edge or Chrome, no address bar or bookmarks; your normal browser is not changed, Rule 2.36), and this
+::    clean window (your default browser, no address bar or bookmarks; your normal browser is not changed, Rule 2.36), and this
 ::    window closes. Closing the panel window does not stop the Brain: brews and phones carry on. To stop it, use
 ::    Menu > Close Skynet Panel and the Brain on this computer, or Start menu > Skynet Brewer > Stop the Skynet Brain.
 echo  Starting the Skynet Brain in the Background...
