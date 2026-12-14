@@ -967,7 +967,7 @@ body.onWorkspace #top .menuCopy { display: none; }
 .xferWrap .xferRate input { width: 90px; }
 @media (max-width: 600px) { .xferWrap .xferGrid { grid-template-columns: 1fr; } .xferWrap .xferChip { white-space: normal; } }
 .xferWrap .maniSteps { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
-.xferWrap .maniStep { display: grid; grid-template-columns: 52px minmax(0, 1fr) max-content max-content max-content; gap: 8px; align-items: center; }
+.xferWrap .maniStep { display: grid; grid-template-columns: 52px minmax(0, 1fr) max-content max-content max-content max-content; gap: 8px; align-items: center; }
 .xferWrap .maniNum { width: 52px; }      /* Manifold Sets (Rule 16.17): the order number */
 @media (max-width: 600px) { .xferWrap .maniStep { grid-template-columns: 52px 1fr; } }
 .zoomPick { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 14px; }
@@ -2152,6 +2152,8 @@ dialog.errLogDlg { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh
 .rqDlg .rqList input[type=number] { width: 6em; }
 .vesselPick .vesselCard .tplName { white-space: normal; overflow-wrap: anywhere; text-align: center; }
 .setupDlg .setupAdds { font-weight: 600; margin: 4px 0 10px 8px; }
+.setupDlg .inchFrac { width: auto; border: 1px solid var(--border, #888); border-collapse: collapse; margin: 6px auto 4px; font-size: 0.9em; }
+.setupDlg .inchFrac td { padding: 1px 7px; text-align: center; }
 .setupDlg .setupSize { display: grid; grid-template-columns: max-content max-content; gap: 8px 12px; align-items: center; margin: 8px 0 6px 8px; }
 .setupDlg .setupSizeRow { display: contents; }
 .setupDlg .setupCalc { font-weight: 600; margin: 6px 0 10px 8px; }

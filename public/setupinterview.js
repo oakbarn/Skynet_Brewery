@@ -111,8 +111,12 @@ export const VESSEL_SIZE_TIPS = {
   deadspace: 'What stays in the vessel after it is drained or pumped out. Type it here, or as a measure from the top in the next box: change one and Skynet changes the other.⟪img:help_pictures/Measure_Dead_Space.svg⟫',
   deadDepth: 'Drain or pump the vessel out, then measure from the top edge down to what stays in it. Change this and Skynet changes the Dead Space volume, or the other way round.⟪img:help_pictures/Measure_Dead_Space.svg⟫',
   elementDepth: 'Measure from the top edge down to the top of the element. Skynet works out a Volume so that the element is covered (plus 1 in), but it is your responsibility to never Dry Fire an element: this is an aid, not a Safety.⟪img:help_pictures/Measure_Element_Depth.svg⟫' };
-// the numbers have 2 decimals at most (OakBarn Brewery, 2026-11-28: "2 decimals"); the drawing rounds them to 1 ("Round to 1 to Draw")
-export const SIZE_DECIMALS = 2;
+// the numbers have 3 decimals at most (OakBarn Brewery, 2026-11-28: "2 decimals"; 2026-12-13, his 4.7 picture: "fields go to precision 3",
+// so 22 3/8 in is 22.375); the drawing rounds them to 1 ("Round to 1 to Draw")
+export const SIZE_DECIMALS = 3;
+const SIZE_R = 10 ** SIZE_DECIMALS;
+// fractions of an inch as decimals, shown above the Size boxes in US Units and in Help 248 (OakBarn Brewery, 2026-12-13, his 4.7 picture)
+export const INCH_FRACTIONS = [['1/8', '.125'], ['1/4', '.25'], ['3/8', '.375'], ['1/2', '.5'], ['5/8', '.625'], ['3/4', '.75'], ['7/8', '.875']];
 export const sizeTyped = t => { const s = String(t ?? '').replace(',', '.').replace(/[^\d.]/g, ''), i = s.indexOf('.');
   return i < 0 ? s : s.slice(0, i + 1) + s.slice(i + 1).replace(/\./g, '').slice(0, SIZE_DECIMALS); };
 // the Dead Space two ways (OakBarn Brewery, 2026-11-28: "Dead Space Two entries (Gals) or (Inches from Top). Make them interact. Change
@@ -122,13 +126,13 @@ export function deadDepthOf(v, units) {
   const d = num(v?.diameter), hh = num(v?.vheight), ds = num(v?.deadspace); if (!(d > 0 && hh > 0) || ds === null) return '';
   const gal = units === 'Metric' ? ds / L_PER_GAL : ds, k = units === 'Metric' ? 2.54 : 1, dIn = d / k;
   const depth = hh - gal * 231 / (Math.PI / 4 * dIn * dIn) * k;
-  return Math.round(Math.min(hh, Math.max(0, depth)) * 100) / 100;
+  return Math.round(Math.min(hh, Math.max(0, depth)) * SIZE_R) / SIZE_R;
 }
 export function deadSpaceOf(v, units) {
   const d = num(v?.diameter), hh = num(v?.vheight), dd = num(v?.deadDepth); if (!(d > 0 && hh > 0) || dd === null) return '';
   const k = units === 'Metric' ? 2.54 : 1, dIn = d / k, liq = Math.max(0, (hh - Math.min(hh, dd)) / k);
   const gal = Math.PI / 4 * dIn * dIn * liq / 231;
-  return Math.round((units === 'Metric' ? gal * L_PER_GAL : gal) * 100) / 100;
+  return Math.round((units === 'Metric' ? gal * L_PER_GAL : gal) * SIZE_R) / SIZE_R;
 }
 // the element (OakBarn Brewery, 2026-11-27: "rather than Volume, Height from Top to Top of Element so we can calculate the safe volume";
 // "and add 1 in to give a buffer"): Skynet works out the Safe Element Volume (safeVolume, Rule 19.2) from the height of liquid that
@@ -156,7 +160,7 @@ export function sizeIn(v, units) {
   const out = { units };
   for (const [k, , kind] of VESSEL_SIZE_FIELDS) if (v[k] !== undefined && v[k] !== '' && v[k] !== null) {
     const f = kind === 'len' ? 2.54 : L_PER_GAL;
-    out[k] = Math.round((units === 'Metric' ? +v[k] * f : +v[k] / f) * 100) / 100;
+    out[k] = Math.round((units === 'Metric' ? +v[k] * f : +v[k] / f) * SIZE_R) / SIZE_R;
   }
   return out;
 }

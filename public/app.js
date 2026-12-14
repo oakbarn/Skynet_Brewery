@@ -11,7 +11,7 @@ import { elementTopic, graphicTopic, barTopic, menuTopic, viewTopic, TAB_SPOT, H
 import { attachAutofill } from './autofill.js';
 import { WATER_PICKS, waterPick, wantsWater, waterVessels, fillProcName, fillProcText, SPG_CAL, spgCalText, freeProcName, waterPlan } from './watertabs.js';      // the Water Tab and the SPG Tab (Rule 16.15)
 import { TAP as XFER_TAP, cleanTransfers, suggestRows as suggestTransfers, rateShown as xferRateShown, rateStored as xferRateStored, rateUnit as xferRateUnit, volShown as xferVolShown, volStored as xferVolStored, volUnit as xferVolUnit, isTank as isXferTank, cleanFirst as xferFirst, cleanLowFactor as xferLowF } from './transfers.js';      // the Transfer Profile (Rule 16.15)
-import { cleanSets as cleanManiSets, moveStep as moveManiStep, copySet as copyManiSet } from './manifoldsets.js';      // Manifold Sets (Rule 16.17)
+import { cleanSets as cleanManiSets, moveStep as moveManiStep, copySet as copyManiSet, pickIso as pickManiIso } from './manifoldsets.js';      // Manifold Sets (Rule 16.17)
 import { CATEGORY_LISTS, SKN_NAMES, commandText, commandNote, lineAfter, lineOf } from './procinsert.js';      // Insert Line After and the five command buttons (Panel Update 11)
 import { classify, toHtml, processXml, notepadPlusPlus, LEGEND } from './colorize.js';
 import { SKYNET_CONSTANT_GROUPS, SKYNET_CONSTANTS, SKYNET_FUNCTIONS, showConstant } from './skconst.js';
@@ -40,7 +40,7 @@ import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { SHIELDS, shieldFits, shieldSave, shieldWarning, RUN_AMPS_TIP } from './unishield.js';      // the BruControl MEGA UniShield (Rule 6.47)
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, startTabFor, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, cloneName, cloneNumber, widgetTypeId, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe } from './recipeinterview.js';
-import { useDefaultOf, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, buildNameStart, buildNameCheck, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, GAS_BURNER_PICS, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, nextExtraProbe, mfPlanOf, onePotFill, onePotStart, PLAN_FIXED, PLAN_FIXED_TIP, vesselBoxClean } from './setupinterview.js';
+import { useDefaultOf, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfHeat, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, buildNameStart, buildNameCheck, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, INCH_FRACTIONS, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, GAS_BURNER_PICS, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, nextExtraProbe, mfPlanOf, onePotFill, onePotStart, PLAN_FIXED, PLAN_FIXED_TIP, vesselBoxClean } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -445,9 +445,12 @@ function renderMvAsks(list) {
     if (a.free) {
       bar.append(h('div', { class: 'mvAskRow askTabRow' },
         (n => (setRich(n, a.label), n))(h('div', { class: 'valveDo', style: 'white-space: pre-line' })),
-        h('div', { class: 'bar' }, h('span', { class: 'muted' }, `The Process ${a.process} waits until you press Done. You can run the Tab; Edit layout waits.`), h('span', { class: 'spacer' }),
-          can('operator') ? h('button', { class: 'primary', onclick: guard(() => api('POST', '/ui/valve/confirm', { name: a.name })) }, '✔ Done')
-            : h('span', { class: 'muted' }, 'An operator or admin must press Done.'))));
+        h('div', { class: 'bar' }, h('span', { class: 'muted' }, `The Process ${a.process} waits until you ${a.choices ? 'pick one' : 'press Done'}. You can run the Tab; Edit layout waits.`), h('span', { class: 'spacer' }),
+          // Fix the Set (Rule 16.17): a button opens the Manifold Set on Default settings; its choices answer the Process
+          a.fixSet && can('admin') ? h('button', { title: 'Opens the Manifold Sets on Default settings. Fix the Set, press Save, then Run it again.', onclick: () => { openMenuTab('default'); setTimeout(() => { const el = $('#sec-manifoldsets'); if (el) showPart(el); }, 50); } }, '✎ Open the Manifold Set') : '',
+          !can('operator') ? h('span', { class: 'muted' }, `An operator or admin must ${a.choices ? 'pick one' : 'press Done'}.`)
+            : a.choices ? a.choices.map(([t, v], i) => h('button', { class: i ? '' : 'primary', onclick: guard(() => api('POST', '/ui/valve/confirm', { name: a.name, value: v })) }, t))
+            : h('button', { class: 'primary', onclick: guard(() => api('POST', '/ui/valve/confirm', { name: a.name })) }, '✔ Done'))));
       continue;
     }
     const g = S.config.graphics.find(x => isMv(x) && x.name === a.name), tab = g?.workspace;
@@ -10957,12 +10960,15 @@ const potIpTypeOf = (t, inch) => { const fr = { 0.5: '1/2', 0.75: '3/4', 1.5: '1
 // Units changed in the questions: every length answer turns with it (OakBarn Brewery, 2026-12-07: "It put the height and Diameter in CM
 // but I changed to US but did not resize the numbers to inches"); skn_const_Cm_p_In. The questions start in the Default settings Units
 // ("In a rebuild it should be in the default format (US or Metric) so user does not have to change units")
+// the fractions of an inch as decimals, above the Size boxes, in US Units only (OakBarn Brewery, 2026-12-13, his 4.7 picture)
+const inchFractions = units => units === 'Metric' ? [] : [h('table', { class: 'inchFrac', title: 'Fractions of an inch as decimals: type 22 3/8 in as 22.375.' },
+  h('tr', {}, ...INCH_FRACTIONS.map(([f]) => h('td', {}, f))), h('tr', {}, ...INCH_FRACTIONS.map(([, d]) => h('td', {}, d))))];
 const POT_LENGTHS = ['vheight', 'diameter', 'falseBottom', 'float1Ht', 'float2Ht', 'heaterHt', 'heater2Ht'];
 const CM_P_IN = SKYNET_CONSTANTS.find(c => c[0] === 'skn_const_Cm_p_In')[1];
 function potUnitsTurn(w) {
   if (w._u && w._u !== w.units) {
     const f = w.units === 'Metric' ? CM_P_IN : 1 / CM_P_IN;
-    const r = w.units === 'Metric' ? 10 : 100;      // cm to one decimal, inches to two (so turning back and forth keeps the number)
+    const r = 1000;      // 3 decimals, as the Size boxes (2026-12-13: "fields go to precision 3"), so turning back and forth keeps the number
     for (const k of POT_LENGTHS) if (w[k] !== '' && w[k] != null && isFinite(+w[k])) w[k] = Math.round(+w[k] * f * r) / r;
   }
   w._u = w.units;
@@ -20244,7 +20250,7 @@ async function setupInterview({ first = false } = {}) {
             const sel = h('select', { 'data-k': '_probe4', title: PROBE4_TIP, onchange: e => { const o = probe4Read({ tempKind: 'electronic', _probe4: e.target.value }); bx.tempKind = o.tempKind; if (o.tempKind === 'electronic') bx.probeType = o.probeType; else delete bx.probeType; a.vesselBox = vesselBoxClean(bx) || ''; persist(); } },
               ...[...probes, ...PROBE4_MORE, ...HAND_TEMPS].map(([k, w]) => h('option', { value: k }, w)));
             sel.value = cur; if (sel.value !== cur) sel.value = ''; return sel; };
-          body.append(h('div', { class: 'setupSize' }, box('volume', 'Stated Volume (what it is sold as)', 'vol'), box('vheight', 'Inside Height', 'len'), box('diameter', 'Inside Diameter', 'len')), calcP,
+          body.append(...inchFractions(units), h('div', { class: 'setupSize' }, box('volume', 'Stated Volume (what it is sold as)', 'vol'), box('vheight', 'Inside Height', 'len'), box('diameter', 'Inside Diameter', 'len')), calcP,
             h('p', { class: 'setupPlace' }, h('label', { title: 'Tick it when the pot has a Temperature Probe or a gauge. Unticked: no temperature.' }, h('b', {}, '4. Temperature Probe '),
               h('input', { type: 'checkbox', ...(hasT ? { checked: true } : {}), onchange: e => { if (e.target.checked) parts.probe = PART_SPOT.probe; else delete parts.probe; a.vesselParts = { ...parts }; persist(); draw(); } }))),
             hasT ? h('p', { class: 'setupPlace' }, h('label', { title: PROBE4_TIP }, h('b', {}, '4. Probe Type: '), tempSel())) : '');
@@ -20695,7 +20701,7 @@ async function setupInterview({ first = false } = {}) {
             const sf = sizeFieldsOf(a, q.heat).some(([k]) => k === 'elementDepth') && sizeSafe(v, units);
             calc.textContent = (c ? `Volume worked out from Diameter and Height: ≈ ${c} ${sizeUnit('vol', units)}` : 'Type the Inside Diameter and Inside Height: Skynet works out the Volume.')
               + (sf ? `. Safe Element Volume (covers the element, plus 1 in): ≈ ${sf} ${sizeUnit('vol', units)}` : ''); };
-          // small boxes with no up and down arrows, 2 decimals at most; each name's hover help shows how to measure it (OakBarn Brewery,
+          // small boxes with no up and down arrows, 3 decimals at most (2026-12-13); each name's hover help shows how to measure it (OakBarn Brewery,
           // 2026-11-28). The Dead Space two ways: change one and the other follows (from the one typed last when the size changes).
           // a Center Bottom Drain leaves nothing in the vessel: its Dead Space fills in as 0 (OakBarn Brewery, 2026-11-30: "Bottom drain the
           // dead space is zero and should fill in auto"); it can still be changed
@@ -20716,7 +20722,7 @@ async function setupInterview({ first = false } = {}) {
               onkeydown: enterOn, ...(i === 0 ? { 'data-first': '' } : {}) }),
             h('span', { class: 'muted' }, sizeUnit(kind, units)))));
           follow(); showCalc();
-          body.append(h('div', { class: 'setupSize' }, ...rows), calc);
+          body.append(...inchFractions(units), h('div', { class: 'setupSize' }, ...rows), calc);
           // the focus on the first empty box, so a size filled in before (the vessel box) is not typed over (OakBarn Brewery, 2026-11-30: "Focus Here")
           queueMicrotask(() => { const b = [...body.querySelectorAll('.setupSizeBox input')]; (b.find(x => !x.value.trim()) || b[0])?.focus(); });
         } else if (q.kind === 'iplayout') {
@@ -23546,6 +23552,7 @@ const XFER_TIPS = {
   regular: 'Seconds for each gallon (US) or liter (Metric) when 12 liters (about 3.2 gallons) or more is moved. Empty: the first fill is a timed test fill (First fill).',
   first: 'With no rate yet, the first fill runs this many seconds, then asks the Measured Volume and saves the rate.',
   firstSmall: 'The first fill into a vessel of 5 gallons (about 19 liters) or less, so a small vessel is not overfilled.',
+  handSec: 'A hand valve in the path and no Isolation Valve: the time to open it before the fill time starts (after the pump starts). 0 = no wait.',
   cur: 'What is in this Vessel now. Each fill\'s Measured Volume sets it; a Process reads it as Name.volume (in liters). It starts at 0.',
   set: 'A Manifold Set sets the valves (Manifold Sets, below). Then Turn on, in order runs: the pump last. Close first is not used. None: the row\'s own lists.',
   fill: 'Adds a row for Tap Water to each Vessel and for each Vessel to each other Vessel. Rows already there are kept. Then pick the valves and pumps of each one.',
@@ -23585,6 +23592,8 @@ function transferSection(admin) {
       h('div', { class: 'dlgBox' }, h('div', { class: 'dlgBoxTitle' }, 'First fill (no rate yet)'), h('div', { class: 'xferGrid' },
         ...[['sec', 'Seconds', XFER_TIPS.first], ['smallSec', 'Seconds, vessel of 5 gal or less', XFER_TIPS.firstSmall]].flatMap(([k, t, tip]) => [h('label', { title: tip }, t),
           h('input', { type: 'number', min: '1', step: '1', value: first[k], title: tip, ...(admin ? {} : { disabled: true }), onchange: e => { first[k] = Number(e.target.value); firstDirty = true; mark(); } })]),
+        // tap water by a Manual valve, no pump, no Isolation Valve: seconds to open it by hand before the time starts (Rule 16.17)
+        h('label', { title: XFER_TIPS.handSec }, 'Seconds to open a hand valve'), h('input', { type: 'number', min: '0', step: '1', value: first.handSec, title: XFER_TIPS.handSec, ...(admin ? {} : { disabled: true }), onchange: e => { first.handSec = Number(e.target.value); firstDirty = true; mark(); } }),
         // the Low factor (OakBarn Brewery, 2026-12-04: "Start with 1 per schema and set at .85")
         h('label', { title: XFER_TIPS.lowFactor }, 'Low factor'), h('input', { type: 'number', min: '0.1', max: '2', step: '0.01', value: lowF, title: XFER_TIPS.lowFactor, ...(admin ? {} : { disabled: true }), onchange: e => { lowF = Number(e.target.value); firstDirty = true; mark(); draw(); } }))),
       ...rows.map((r, i) => h('div', { class: 'dlgBox xferRow' }, h('div', { class: 'dlgBoxTitle' }, `${i + 1}. ${r.name}`),
@@ -23610,6 +23619,7 @@ function transferSection(admin) {
     const volumes = curDirty ? Object.fromEntries(Object.entries(cur).map(([n, x]) => [n, x === '' || x === null ? null : xferVolStored(x, units)])) : undefined;
     if (volumes && Object.values(volumes).some(x => x !== null && !(x >= 0))) throw new Error('Current Volume must be a number, 0 or more (or empty)');
     if (firstDirty && !(first.sec >= 1 && first.smallSec >= 1)) throw new Error('First fill: the seconds must be 1 or more');
+    if (firstDirty && !(first.handSec >= 0)) throw new Error('Seconds to open a hand valve: 0 or more');
     const r = await api('PUT', '/ui/transfers', { transfers: rows, ...(volumes ? { volumes } : {}), ...(firstDirty ? { first, lowFactor: lowF } : {}) }); curDirty = false; firstDirty = false; S.config.transferFirst = r.first; S.config.transferLowFactor = r.lowFactor; S.config.transfers = r.transfers; rows = cleanTransfers(clone(r.transfers)); dirty = false; };
   return { nodes: [h('h3', { id: 'sec-transfer', title: 'Kept with this Schema: each Schema has its own vessels, valves and pumps.' }, `Transfer Profile (this Schema: ${S.config.title || ''})`), wrap], save };
 }
@@ -23629,6 +23639,7 @@ const MANI_TIPS = {
   user: 'Your own Sets, for your own Processes.',
   skyName: 'A Skynet Process calls it by this name, so it can\'t be changed. Copy it to a User Set to make your own.',
   copy: 'Make a User Set with the same valves, to change and use in your own Processes.',
+  iso: 'Set last: after the check and after the flow starts (the pump on), so nothing flows back or drains. With tap water, opening it starts the flow. One per Set.',
   wait: 'Manual valves: on = the chain stops here until Done is pressed for this valve. Off = it is on the one list at the end, with one Done.',
 };
 function manifoldSetSection(admin) {
@@ -23650,6 +23661,8 @@ function manifoldSetSection(admin) {
     return h('div', { class: 'maniStep' }, num, pick,
       h('span', { class: 'stateBox' }, sw(s.open, MANI_TIPS.open, e => { s.open = e.target.checked; mark(); draw(); }), ` ${s.open ? 'Open' : 'Close'}`),
       isHand(s.valve) ? h('span', { class: 'stateBox' }, sw(s.wait, MANI_TIPS.wait, e => { s.wait = e.target.checked; mark(); }), ' Wait for Done') : h('span'),
+      // the Isolation Valve (OakBarn Brewery, 2026-12-13: "Check Box and only one allowed, last one checked is the isolation Valve")
+      h('label', { class: 'maniIso', title: MANI_TIPS.iso }, h('input', { type: 'checkbox', ...(s.iso ? { checked: true } : {}), ...(admin ? {} : { disabled: true }), onchange: () => { m.steps = pickManiIso(m.steps, i); mark(); draw(); } }), ' Isolation Valve'),
       admin ? h('button', { type: 'button', title: 'Take this valve out of the chain', onclick: () => { m.steps.splice(i, 1); mark(); draw(); } }, '✕') : '');
   };
   const setBox = (m, si) => h('div', { class: 'dlgBox xferRow' }, h('div', { class: 'dlgBoxTitle' }, m.name),

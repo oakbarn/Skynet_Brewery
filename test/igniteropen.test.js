@@ -49,7 +49,8 @@ test('a Process that lights a burner waits for its Burner Lit Alarm to be acknow
 test('the Interview Dead Space and Safe Element Volume go on the vessel it builds', async () => {
   const { interviewPot } = await import('../public/setupinterview.js');
   const w = interviewPot({ units: 'US', vesselCount: 1, v1Size: { units: 'US', diameter: 13.5, vheight: 16.5, deadDepth: 15, elementDepth: 12 }, v1Heat: 'element' }, 'v1');
-  assert.equal(w.deadspace, 0.93); assert.equal(w.safeVolume, 3.4);
+  assert.equal(w.deadspace, 0.929);      // 3 decimals (2026-12-13)
+  assert.equal(w.safeVolume, 3.4);
   assert.equal(interviewPot({ units: 'US', v1Size: { units: 'US', diameter: 13.5, vheight: 16.5, deadspace: 0.5 } }, 'v1').deadspace, 0.5);
   assert.match(app, /for \(const k of \['deadspace', 'safeVolume'\]\) if \(Number\.isFinite\(\+w\[k\]\)/);
 });

@@ -14,7 +14,7 @@
  "12-editing-help": "4a8d79f4d1567cee",
  "13-glossary": "b1af8d67b4d017a8",
  "14-equipment": "dd1e9cb3cdb53131",
- "15-mqtt-and-voice": "e886209af2d32f6a",
+ "15-mqtt-and-voice": "fb026833bbcf4414",
  "16-stepper-motors": "dcf1af1089add89e",
  "17-beer-money": "1fd8751af6bc8f2a",
  "18-updating": "e018f9ae831e0888",
@@ -241,13 +241,13 @@
  "245-value-widget-formats": "862fd1499939fe6f",
  "246-skynet-brew-timers": "e1a030f685c7d932",
  "247-fix-before-next-brew-day": "339ba9bebba8a2c8",
- "248-setup-interview": "b2267c207f31494c",
+ "248-setup-interview": "581bca158506a242",
  "249-recipe-interview": "a1587ebdcb315284",
- "250-transfer-profile": "9b41546760c13302",
+ "250-transfer-profile": "bda04efeaa201fac",
  "251-reserved-voice-commands": "6c865185ee1fdfb0",
  "252-home-assistant-pi-power-relay": "3e3be7b0158f40ee",
  "253-wiring-table": "acdea1b796229324",
  "254-manifold-grid": "61cf7e65ee397685",
  "255-mega-unishield": "b5cf3941853c1e82",
- "256-manifold-sets": "4b618f96d5a04174"
+ "256-manifold-sets": "54501af0d20e5efb"
 }
