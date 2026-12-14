@@ -1869,3 +1869,10 @@ console.log('setup interview Other General Type tests passed');
   assert.equal(m.interviewPot({ units: 'US', vesselCount: '2', v1Use: 'bk', v1Heat: 'element', v1Parts: { probe: 'fmlc' } }, 'v1').oneAll, undefined, 'two vessels: one job each');
   assert.match(app, /\.\.\.\(el && w\.oneAll \? two\(\['process', '4C\. Boil Process'/);
   console.log('One Pot: all three Process names ok'); }
+// the Dead Space volume is read only, worked out from the Dead Space measure (OakBarn Brewery, 2026-12-14, 804 test: "A safer option is to
+// make the gallons read only"; "he likely has no idea of the dead space in gallons")
+{ const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), m = await import('../public/setupinterview.js');
+  assert.match(app, /\.\.\.\(k === 'deadspace' \? \{ readonly: '', tabindex: '-1', class: 'setupWorkedOut' \} : \{\}\)/);
+  assert.match(app, /querySelectorAll\('\.setupSizeBox input:not\(\[readonly\]\)'\)/, 'Enter passes it by');
+  assert.match(m.VESSEL_SIZE_TIPS.deadspace, /can not be typed here/);
+  console.log('Dead Space volume read only ok'); }

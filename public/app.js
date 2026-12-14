@@ -21052,17 +21052,21 @@ async function setupInterview({ first = false } = {}) {
           if (blank(v.deadspace) && blank(v.deadDepth) && ['bottom', 'drain'].includes(interviewPot(a, q.id.replace(/Size$/, '')).outlet)) v.deadspace = '0';
           const boxes = {}; let deadLast = v.deadDepth !== undefined && v.deadDepth !== '' && (v.deadspace === undefined || v.deadspace === '') ? 'deadDepth' : 'deadspace';
           const follow = () => { const other = deadLast === 'deadspace' ? 'deadDepth' : 'deadspace';
-            if (!boxes[other] || v[deadLast] === undefined || String(v[deadLast]).trim() === '') return;
-            const x = deadLast === 'deadspace' ? deadDepthOf(v, units) : deadSpaceOf(v, units); if (x === '') return;
+            // the measure cleared: the worked out Dead Space volume clears with it (it can not be typed)
+            if (!boxes[other] || v[deadLast] === undefined || String(v[deadLast]).trim() === '') { if (deadLast === 'deadDepth' && boxes.deadspace) { v.deadspace = ''; boxes.deadspace.value = ''; } return; }
+            const x = deadLast === 'deadspace' ? deadDepthOf(v, units) : deadSpaceOf(v, units); if (x === '') { if (deadLast === 'deadDepth' && boxes.deadspace) { v.deadspace = ''; boxes.deadspace.value = ''; } return; }
             v[other] = String(x); boxes[other].value = String(x); };
           // Enter goes to the next box, and Next ▶ from the last one (OakBarn Brewery, 2026-11-28: "Enter key should set focus on next answer")
-          const enterOn = e => { if (e.key !== 'Enter') return; e.preventDefault(); const all = [...body.querySelectorAll('.setupSizeBox input')], j = all.indexOf(e.target);
+          const enterOn = e => { if (e.key !== 'Enter') return; e.preventDefault(); const all = [...body.querySelectorAll('.setupSizeBox input:not([readonly])')], j = all.indexOf(e.target);
             if (j >= 0 && j < all.length - 1) { all[j + 1].focus(); all[j + 1].select(); } else next(); };
           const rows = sizeFieldsOf(a, q.heat).map(([k, w, kind], i) => h('label', { class: 'setupSizeRow' }, h('span', { class: 'tipLbl', 'data-help': VESSEL_SIZE_TIPS[k] || '' }, w),
             h('span', { class: 'setupSizeBox' }, boxes[k] = h('input', { type: 'text', inputmode: 'decimal', value: v[k] ?? '', oninput: e => {
                 const t = sizeTyped(e.target.value); if (t !== e.target.value) e.target.value = t; v[k] = t;
                 if (k === 'deadspace' || k === 'deadDepth') deadLast = k; if (['deadspace', 'deadDepth', 'diameter', 'vheight'].includes(k)) follow(); showCalc(); },
-              onkeydown: enterOn, ...(i === 0 ? { 'data-first': '' } : {}) }),
+              onkeydown: enterOn, ...(i === 0 ? { 'data-first': '' } : {}),
+              // the Dead Space volume is read only, worked out from the Dead Space measure, so inches can't go in the gallons box (OakBarn
+              // Brewery, 2026-12-14, 804 test: "A safer option is to make the gallons read only")
+              ...(k === 'deadspace' ? { readonly: '', tabindex: '-1', class: 'setupWorkedOut' } : {}) }),
             h('span', { class: 'muted' }, sizeUnit(kind, units)))));
           follow(); showCalc();
           body.append(...inchFractions(units), h('div', { class: 'setupSize' }, ...rows), calc, ['vesselSize', 'v1Size'].includes(q.id) ? h('p', { class: 'hhDemoWords' }, HOVER_DEMO_WORDS) : '');

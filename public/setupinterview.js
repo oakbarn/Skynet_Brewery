@@ -100,7 +100,7 @@ export const ONE_VESSEL_HEATS = { noheat: { head: 'Single Vessel Brewer' }, elec
 export const VESSEL_SIZE_FIELDS = [['diameter', 'Inside Diameter', 'len'], ['vheight', 'Inside Height', 'len'],
   // the Dead Space from the top first, then in gallons or liters (OakBarn Brewery, 2026-11-30, his Size picture: "Order Change")
   ['volume', 'Purported Volume (what it is sold as)', 'vol'], ['deadDepth', 'Dead Space: top of the vessel down to what stays in it', 'len'],
-  ['deadspace', 'Dead Space (if known: what stays in it)', 'vol'],
+  ['deadspace', 'Dead Space: what stays in it (worked out)', 'vol'],
   ['elementDepth', 'Top of the vessel down to the top of the element', 'len', ['element']]];
 // each box's hover help, with a picture of how to measure it (OakBarn Brewery, 2026-11-28: "Hover Help show instructions with a Graphic
 // on how to measure"; the element's: "this calculates a Volume so that the Element is covered, but it is the User's responsibility to
@@ -109,8 +109,8 @@ export const VESSEL_SIZE_TIPS = {
   diameter: 'Measure straight across the inside of the vessel, from wall to wall, through the middle.⟪img:help_pictures/Measure_Inside_Diameter.svg⟫',
   vheight: 'Measure the inside, from the bottom up to the top edge.⟪img:help_pictures/Measure_Inside_Height.svg⟫',
   volume: 'The size the vessel is sold as, for example 10 gal. Skynet works out the real Volume from the Diameter and Height.',
-  deadspace: 'What stays in the vessel after it is drained or pumped out. Type it here, or as a measure from the top in the next box: change one and Skynet changes the other.⟪img:help_pictures/Measure_Dead_Space.svg⟫',
-  deadDepth: 'Drain or pump the vessel out, then measure from the top edge down to what stays in it. Change this and Skynet changes the Dead Space volume, or the other way round.⟪img:help_pictures/Measure_Dead_Space.svg⟫',
+  deadspace: 'What stays in the vessel after it is drained or pumped out. Skynet works it out from the Dead Space measure above, so it can not be typed here.⟪img:help_pictures/Measure_Dead_Space.svg⟫',
+  deadDepth: 'Drain or pump the vessel out, then measure from the top edge down to what stays in it. Skynet works out the Dead Space volume from it.⟪img:help_pictures/Measure_Dead_Space.svg⟫',
   elementDepth: 'Measure from the top edge down to the top of the element. Skynet works out a Volume so that the element is covered (plus 1 in), but it is your responsibility to never Dry Fire an element: this is an aid, not a Safety.⟪img:help_pictures/Measure_Element_Depth.svg⟫' };
 // the numbers have 3 decimals at most (OakBarn Brewery, 2026-11-28: "2 decimals"; 2026-12-13, his 4.7 picture: "fields go to precision 3",
 // so 22 3/8 in is 22.375); the drawing rounds them to 1 ("Round to 1 to Draw")
