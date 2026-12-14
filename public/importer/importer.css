@@ -161,3 +161,8 @@ main input.blankLabel, main input.blankField, main select.blankField { border: 2
 /* Clear Page and Restart Fresh, at the top of every page */
 .pageTools { display: flex; justify-content: flex-end; gap: 8px; padding: 6px 14px 0; }
 .pageTools button { font-size: 0.85rem; padding: 3px 10px; }
+/* Tabs step: the table with its note beside it (wraps under it on a narrow screen) */
+.tabRow { display: flex; gap: 32px; align-items: flex-start; flex-wrap: wrap; }
+.tabRow .tabTable { flex: 0 0 auto; }
+.tabNote { flex: 1 1 320px; max-width: 640px; font-weight: 600; line-height: 1.45; }
+.tabNote p { margin: 0 0 12px; }

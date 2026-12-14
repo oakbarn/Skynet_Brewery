@@ -292,6 +292,16 @@ setInterval(() => { if (state.page === 6) saveProgress(); }, 15000);      // Con
 const KIND_NAMES = { Timer: 'Timers', GlobalVariable: 'Globals', Alarm: 'Alarms', Label: 'Labels', Image: 'Pictures', Picture: 'Pictures', Chart: 'Graphs',
   Script: 'Scripts', Button: 'Buttons', Switch: 'Switches', Text: 'Text', Gauge: 'Gauges' };
 const kindName = k => KIND_NAMES[k] ?? (/^Device \((.+)\)$/.test(k) ? k.replace(/^Device \((.+)\)$/, (m, x) => x === 'CounterPort' ? 'Counter Devices' : x + ' Devices') : k);
+// The note beside the Tabs table (OakBarn Brewery markup, 2026-12-14), word for word with typos corrected.
+const TABS_NOTE = `<div class="tabNote">
+    <p>These will be brought over in the import file, but because Skynet has so many things that were not available in BruControl, the initial
+      setup in Skynet will create a Schema (Configuration) using the Elements, Interfaces and Ports, so the wiring map is the same for you to try
+      first. You can run Skynet in Simulator mode, which needs no wired Interfaces at all, and even if it is connected to your brewery, nothing is
+      actually turned on.</p>
+    <p>The initial Schema will use Skynet's own Processes (Scripts) because they mesh so well with what goes on behind the curtain.</p>
+    <p>Since the Processes are already written, there is almost no learning curve to get Skynet brewing in hours, not days or months. Skynet allows
+      you to edit any Process (Script), or write your own. If you elect later to import your BruControl Scripts into Skynet, the learning curve gets
+      a bit bigger. But go ahead and decide which Tabs (or all of them) to keep for later use if you go the Lone Ranger route.</p></div>`;
 function tabsHtml(r) {
   const kinds = Object.keys(r.byKind ?? {}).sort((a, b) => (r.byKind[b] - r.byKind[a]) || a.localeCompare(b));
   const keep = state.keepTabs ?? new Set(r.tabs.filter(t => t.always).map(t => t.name));      // Tabs with items start ticked, empty ones unticked
@@ -299,10 +309,10 @@ function tabsHtml(r) {
       that come in now; the other columns count the <b>Placeholders</b> of each kind (grey boxes that keep their place until a later step brings
       them in). Every Tab has an <b>Import Tab</b> box: a Tab with items starts <b>ticked</b>, an empty Tab starts <b>unticked</b>. You can tick or untick
       any of them; an unticked Tab is not imported, with everything on it. A Tab with nothing on it is a good one to leave out. Then <b>Accept</b>.</p>
-    <table class="tabTable"><tr><th>Tab</th><th>ID</th><th>Items</th>${kinds.map(k => `<th title="${esc(k)}">${esc(kindName(k))}</th>`).join('')}<th>Import Tab</th></tr>
+    <div class="tabRow"><table class="tabTable"><tr><th>Tab</th><th>ID</th><th>Items</th>${kinds.map(k => `<th title="${esc(k)}">${esc(kindName(k))}</th>`).join('')}<th>Import Tab</th></tr>
     ${r.tabs.map(t => row([esc(t.name), esc(t.id), t.items, ...kinds.map(k => t.kinds?.[k] ?? 0),
         `<input type="checkbox" class="keepTab" data-name="${esc(t.name)}"${keep.has(t.name) ? ' checked' : ''} title="${t.always ? 'Ticked: this Tab is imported with its items and Placeholders. Untick it to leave the whole Tab out.' : 'This Tab has no items. Tick it to import it with its Placeholders; unticked, it is not imported.'}" aria-label="Import the Tab ${esc(t.name)}">`],
-        ['', '', 'n', ...kinds.map(() => 'n'), 'c'])).join('')}</table>
+        ['', '', 'n', ...kinds.map(() => 'n'), 'c'])).join('')}</table>${TABS_NOTE}</div>
     ${r.globals?.length ? `<p class="small">Your <b>${r.globals.length}</b> BruControl Globals are not on this list: they are only listed (on the summary), and dealt with in a later step.</p>` : ''}</div>`;
 }
 // The Vessels step (OakBarn Brewery, 2026-11-08): each vessel found, with what the import could tell about it in columns, and a Manual
