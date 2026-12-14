@@ -9253,7 +9253,8 @@ function hoverDemo(a, next, id = 'vesselHoverDemo') {
     h('span', { class: 'setupSizeBox' }, h('input', { type: 'text', readonly: '', value: typed ? own[k] ?? '' : k === 'diameter' ? (units === 'Metric' ? '34' : '13.5') : '', onfocus: () => next() }),
       h('span', { class: 'muted' }, sizeUnit(kind, units)))));
   const balloon = h('div', { class: 'hoverHelp hhWide hhDemo' }, ...helpNodes(balloonText(VESSEL_SIZE_TIPS.diameter)));
-  return h('div', { class: 'hhDemoPage' }, h('div', { class: 'hhDemoTop' }, h('div', { class: 'setupSize' }, ...rows), balloon),
+  // the fractions of an inch over the boxes, as on the real Size page (OakBarn Brewery, 2026-12-14, 804 test 4.6 picture: "where are the 1/8 Hints???")
+  return h('div', { class: 'hhDemoPage' }, ...inchFractions(units), h('div', { class: 'hhDemoTop' }, h('div', { class: 'setupSize' }, ...rows), balloon),
     h('p', { class: 'hhDemoWords' }, HOVER_DEMO_WORDS));
 }
 // a gas burner's Burner Lit Alarm (Rule 2.75): a Basic Skynet Alarm, hidden until the Brain makes it active, its sound looping until it
