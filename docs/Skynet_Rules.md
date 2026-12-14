@@ -1495,7 +1495,7 @@ Testers are not programmers, so:
      **support@oakbarnbrewery.com** (as Rule 11.10's broken link). Nothing is sent until the tester presses Send.
   5. The Brain gives its version to a signed-in browser only (`/auth/status`). No person is named in the forms or Help
      (Rule 11.5); the forms are not announced to testers until OakBarn Brewery releases them.
-Help 205. **Both programs:** the BruControl Import uses the Panel's Help window (it will have its own Windows Setup, Rule 15.4), so 🐞 Report is on its
+Help 205. **Both programs:** the BruControl Import uses the Panel's Help window (it is a choice in the same Windows Setup, Rule 15.4), so 🐞 Report is on its
 Help pages too; its own screens have no ☰ Menu > About.
 
 2.62 **Templates and Equipment Profiles are only for placing on a Tab: a Tab keeps ZERO link to them** (OakBarn Brewery, 2026-11-19:
@@ -5811,7 +5811,7 @@ its Details filled in (company, description, a version number that goes up with 
 .bat start files never use PowerShell's `-ExecutionPolicy Bypass` (not needed for a one-line command) and download only
 into the user's own TEMP folder, never the shared Public folder. What Setup and the start files do for the brewer does not
 change. Signing (Rule 9.10) is the real cure; until it is on, a scanner may still guess wrong, and the file can be
-restored and reported to the scanner's maker as a false positive. Both programs (the Importer will have its own Windows Setup, Rule 15.4; it follows this too).
+restored and reported to the scanner's maker as a false positive. Both programs (the Importer is in the same Windows Setup, Rule 15.4; it follows this too).
 (thread "Stop antivirus flagging the Setup")
 Virus check (OakBarn Brewery, 2026-11-12: "Can a exe be sent to the virus check within github"): after every Release is
 made, a Windows computer at GitHub scans every .exe on it with Microsoft Defender (first proving the scanner works on the
@@ -5845,7 +5845,7 @@ License 2.0) stays, with its credit in the README's Media credits.
 Every picture or sound that is not Skynet's own has a row in
 [Media_Licenses.csv](Media_Licenses.csv) with its source, license and what the license asks for. A questionable file is replaced by one OakBarn Brewery makes, or by a free one OakBarn Brewery approves.
 *2026-11-17 (OakBarn Brewery: "Every thing with a possible copywrite violation needs to be listed and changed to a Non copywrite version"):* the pictures that might be copyrighted (the Riptide-style Pump_<color>_Rip pictures, BurnerFlame, the Burner No Flame and BigMacRElement PNGs, brewery_main.png, the Help 180 Bob screenshot and Musketeers clip art, and the valve photos in Delete/) were taken out of the public repo and replaced by Skynet drawings; the list is in docs/Image_Library.md, Removed for copyright. They are still in the Git history. Every picture Skynet ships has a row in docs/Image_Library.md. AlarmBitter stays (OakBarn Brewery's own).
-Both programs (the Importer will have its own Windows Setup, Rule 15.4; it already copies imported pictures and sounds into User folders).
+Both programs (the Importer is in the same Windows Setup, Rule 15.4; it already copies imported pictures and sounds into User folders).
 *2026-12-04 (OakBarn Brewery: "WE need to keep the exe small"; "Keep the pictures for now and 3 sounds is fine but strip everything
 else"; "just moving all the sounds not transferred to a sand box"):* `media/sounds` now holds only the three fallback sounds
 (alarm_beep.wav, Alarm_Sound_Missing.mp3, Find_The_File_Connecting.mp3), so the Full Setup, the Update Setup, the panel zip and the
@@ -5881,7 +5881,7 @@ already in `samples/configs` wins. **A Schema from another brewer** goes in the 
 (two-vessel-one-pump, brewzilla-brew-day, oakbarn-brucontrol) are **moved, never deleted**, to `backups/old_samples_<date>` on an
 update; nothing else is touched (a user's own Schemas are in `config/schemas`, never in `samples`). **Videos:** Help 83 links
 "How to use the 3 Vessel sample, step by step" and "How to add another Pump and edit the manifold in the 3 Vessel sample" (marked
-coming soon until the YouTube links exist); the ReadMe names them. Both programs: the BruControl Import (its own Windows Setup, Rule 15.4)
+coming soon until the YouTube links exist); the ReadMe names them. Both programs: the BruControl Import (a choice in the same Windows Setup, Rule 15.4)
 does not use Sample Schemas; nothing changes there. **The 3 Vessel sample always stays in the Skynet Panel** (OakBarn Brewery,
 2026-11-12: "3 Vessel Schema always stays with the Skynet Panel it is not moved to the sample Schema exe. That will be for
 additional samples. The 3 Vessel one will always be available in the Skynet Panel as a Sample"): it is never moved to the Sample
@@ -5945,7 +5945,7 @@ non official updates", "Explain the Offical Updates in the Help"). Skynet stays 
 `$`, `%` and quotes in the folder name never stop an install, an update or the panel. Every path is kept whole (in quotes), and
 each file the installer writes (the start file, the Skynet Brewer menu entry and Desktop icon, the start-by-itself service) gets the
 path in that file's own way of quoting. Applies to the Linux, Raspberry Pi and Mac installers and to the panel itself. Both
-programs: the BruControl Import is Windows only and will have its own Setup .exe (Rule 15.4); nothing changes there.
+programs: the BruControl Import is Windows only and is a choice in the same Setup .exe (Rule 15.4); nothing changes there.
 
 9.16 **Every pull request runs the Skynet tests** (OakBarn Brewery, 2026-11-13: "do that on 369"). GitHub runs the whole test suite
 (`npm test`) on every pull request to the default branch and after every merge (`.github/workflows/tests.yml`). It shows on the pull
@@ -5994,7 +5994,7 @@ works like Start Fresh (Rule 9.8), with nothing saved:
 5. **Helper programs are not removed** (OakBarn Brewery, 2026-11-14: "Add a Comment about not removing auxiliary programs like
    Tailscale if you installed them"): Node.js, Tailscale and any other program the user installed stay, because other programs
    may use them. The red warning, Help 19 and install/ReadMe.txt say so and point to Settings > Apps.
-Both programs (the Importer will have its own Windows Setup and Uninstall, Rule 15.4). The Mac and Linux / Pi installers have no uninstall.
+Both programs (the Importer is in the same Windows Setup, and the Skynet Uninstall removes it too, Rule 15.4). The Mac and Linux / Pi installers have no uninstall.
 
 9.20 **A Full Setup with the pictures and sounds inside** (OakBarn Brewery, 2026-11-14: "Set GitHub to have 2 different Skynet
 Panel Installs. The ones we have now but a new one that is a Full install that also has the media embedded so a new install does
@@ -6697,17 +6697,16 @@ the Panel. A Template or Rule is written for both the Panel and the Importer, an
 Rules must be written to both the Skynet Panel or the Import BruControl Program and vice versus"). It is a second shortcut,
 **Skynet BruControl Importer**, and opens in its own clean window (Rule 2.36) with no Brain,
 boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.7), as a file the Panel opens.
-- **Not in the Skynet Setup; its own Windows Setup .exe** (OakBarn Brewery, 2026-11-27: "Remove the option to install the
-  BruControl Importer which will become a standalone exe and only for Windows as it needs to be on the same machine as the
-  BruControl Program"). The Skynet Setup (Update and Full) asks **no** Importer question and puts in no Importer start file or
-  shortcuts; its last page has only **Start Skynet Brewer now**. An earlier Setup's Importer start file and shortcuts (Desktop,
-  Start menu, Import folder) are taken away quietly on the next update. The Mac and Linux / Pi installers never had it. The
-  Importer will be a **standalone Windows Setup .exe** of its own, installed on the BruControl computer; building it is on hold
-  with the rest of the Importer. Its code stays in this repo, made from the same code, Templates and Rules as above.
-  *Replaces (2026-11-27):* "It is a choice when installing": the Windows Setup asked "Will you import a BruControl configuration
-  on this computer?", Yes added the shortcuts, and the last page had Start Skynet Brewer now / Start the BruControl Importer now
-  (only one ticked). Setup still never clears the Importer's kept answers: that is done in the Importer itself, with **Clear
-  Page** and **Restart Fresh** (OakBarn Brewery, 2026-11-09).
+- **One Setup: the Importer is a choice in the Skynet Windows Setup** (OakBarn Brewery, 2026-12-14: "Keep it one exe", after the
+  sizes showed a standalone Importer Setup saves only about 0.26 MB of the 6.3 MB Update Setup and makes the total download bigger).
+  The Importer's program files are always in the Panel folder (they are the Panel's own). The Windows Setup (Update and Full) asks
+  "Will you import a BruControl configuration on this computer?" Yes adds the start file and the **Skynet BruControl Importer**
+  shortcuts (Desktop, Start menu, Import folder); No leaves them out and takes away an earlier Setup's. On an update the last answer
+  is the default. With Yes, the last page has **Start the Skynet Brain and open the Skynet Panel now** (ticked) and **Start the
+  BruControl Importer now**; only one can be ticked. The Mac and Linux / Pi installers never have it. Setup never clears the
+  Importer's kept answers: that is done in the Importer itself, with **Clear Page** and **Restart Fresh** (OakBarn Brewery, 2026-11-09).
+  *Replaces (2026-12-14):* "Not in the Skynet Setup; its own Windows Setup .exe" (2026-11-27): the Setup asked no Importer question,
+  took away old Importer shortcuts, and a standalone Importer Setup .exe was planned (never built).
 - **The Import folder is always made** (Fritz, 2026-11-06): the Brewing folder's **Import** subfolder (`C:\Brewing\Import` when
   the Panel is in `C:\Brewing\BrewPanel`), whether or not the Importer is added, because BeerSmith or other programs may save
   their files there too. An uninstall deletes it with everything in it, after its warning (Rule 9.19).
@@ -9041,6 +9040,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-14: Rule 15.4 changed (OakBarn Brewery: "Keep it one exe, that is not enough"): the Importer is back in the one Skynet Windows Setup as a choice ("Will you import a BruControl configuration on this computer?"; Yes adds its shortcuts, the last page can start it); no standalone Importer Setup .exe (it saved only about 0.26 MB and makes the total bigger). Rule 9 "Both programs" notes say so. Help 143 (and French). Checked against both programs: Setup only; no BruControl word on Panel screens. (thread "Make the Importer its own Setup exe")
 - 2026-12-14: Rule 2.69 changed (OakBarn Brewery: "Can we not make the default to be on and the option to turn it off if you want"): Turn Sound On when starting is On by default; sound plays after the first click or tap, still no pop-up. Setup Interview Welcome page shows the Sound icon off and on with Hover Help. Help 21, 33 (and French). Checked against both programs: Panel only.
 - 2026-12-14: Rule 2.75 changed (OakBarn Brewery, his 4.11 picture: "why was a user able to go Next, as this should be mandatory"; "I thought I did set them so lost somewhere"): What is Vessel n used for? is a must, Next ▶ and Skip ⛔ until one is ticked; the red pop-up names each vessel by its Label; opening the page never replaces or wipes a saved Used for (the use still needed fills in only a blank one). Help 248 (and French). Checked against both programs: Panel only.
 - 2026-12-14: Rule 15.4 grows (OakBarn Brewery: "bring over the Elements and the Scripts into a JSON file to import into Skynet"; "a file to import media files from BruControl as well"): the Importer's file carries every BruControl Element and Script untranslated under `bru` (never as Processes), and a `_media.json` Media file beside it carries a copy of every picture and sound (stock BruControl pictures swapped for their Skynet backups); the Panel's Open a Schema file puts them in media/Images/User and media/sounds/User, never over a file. Help 143, 44 (English and French). Checked against both programs: the Panel only adds the Media file step (no BruControl word on its screens). (thread "Export BruControl Elements and Scripts to JSON")
