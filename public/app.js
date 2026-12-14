@@ -75,7 +75,7 @@ import { GENERAL_TYPES, GENERAL_TEMPLATE, HEATS, RECIRCS, CHILLERS, VALVES, MANI
 import { APPLIANCES, isAppliance, setpointWords } from './appliance.js';
 import { HYDRO_MODELS, HYDRO_MODEL_KEYS, HYDRO_CONNECTIONS, TILT_COLOR_NAMES, GRAVITY_UNITS, GRAPH_GRAVITY, gravitySeries, hydroModel, hydroConnection, hydroGrey, hydroMissing, hydroClash, readSg } from './hydrometer.js';
 import { VB_FERM, vbFermWant } from './vesselbuilder.js';
-import { POT_TEMPLATE, POT_TEMP_PICK, PROBE4_MORE, HAND_TEMPS, probe4Read, TEMP_READ, TEMP_KIND_TIP, DEF_TEMP_TIP, EXTERNAL_ACK, tempKindOk, POT_VALVES, potFitMotor, POT_OUTLET, POT_OUTLET_TIP, POT_PROBE, POT_PROBE_TIP, POT_TANGENTIAL, POT_TANGENTIAL_TIP, POT_SIGHT, POT_VOLSENSOR, POT_HEAT, POT_HEATER, POT_GAS, POT_IGNITER, POT_GAS_WARNING, POT_SPARGE, POT_SPARGE_SHUT, POT_HERMS, POT_HERMS_MAT, POT_HERMS_IN, potHermsKeys, POT_SPARGE_TEE, POT_STEAM, STEAM_PICKS, steamPickOf, steamPickRead, steamRd, POT_IP_TYPES, POT_TEMP, POT_TEMP_MOUNT, POT_FLOAT_LOC, POT_FLOAT_NC, potIsMash, potStart, potSpots, potFreePlaces, potProblems, potSvg, potAspect, potWalls } from './vesselpot.js';
+import { heaterOther, POT_TEMPLATE, POT_TEMP_PICK, PROBE4_MORE, HAND_TEMPS, probe4Read, TEMP_READ, TEMP_KIND_TIP, DEF_TEMP_TIP, EXTERNAL_ACK, tempKindOk, POT_VALVES, potFitMotor, POT_OUTLET, POT_OUTLET_TIP, POT_PROBE, POT_PROBE_TIP, POT_TANGENTIAL, POT_TANGENTIAL_TIP, POT_SIGHT, POT_VOLSENSOR, POT_HEAT, POT_HEATER, POT_GAS, POT_IGNITER, POT_GAS_WARNING, POT_SPARGE, POT_SPARGE_SHUT, POT_HERMS, POT_HERMS_MAT, POT_HERMS_IN, potHermsKeys, POT_SPARGE_TEE, POT_STEAM, STEAM_PICKS, steamPickOf, steamPickRead, steamRd, POT_IP_TYPES, POT_TEMP, POT_TEMP_MOUNT, POT_FLOAT_LOC, POT_FLOAT_NC, potIsMash, potStart, potSpots, potFreePlaces, potProblems, potSvg, potAspect, potWalls } from './vesselpot.js';
 import { MG, MG_CODES, MG_PALETTE, mgPicOf, mgKind, mgNodeAt, mgCornerAt, mgNew, mgAddNode, mgAddLine, mgDelNode, mgDelLine, mgProblems, mgPlan, mgSvg, mgLabel, mgToFile, mgFromFile, mgSetDir, MG_DIR_CODES } from './manifoldgrid.js';      // the Manifold Grid (Rule 5.48)
 import { VB_GENERAL, vbUserType, vbRealGallons, VB_PIECE_TPL, VB_OPENING_WORD, vbPieceList, vbChainClean, vbChainProblems } from './vesselbuilder.js';
 import { forShow, toMetric } from './unitconvert.js';
@@ -11011,7 +11011,7 @@ async function vesselBuilder(pre = null) {
 const OLD_VW_SPOT = { cOutlet: ['outlet', 'midlow'], cBottomOutlet: ['outlet', 'low'], outlet: ['outlet', 'low'], lTangential: ['tangential', 'left'], rTangential: ['tangential', 'right'],
   tangential: ['tangential', 'left'], lSparge: ['sparge', 'left'], rSparge: ['sparge', 'right'], sparge: ['sparge', 'right'] };
 const OLD_VW_PROBE = { cProbe: 'centerOut', thermowell: 'centerOut', probe: 'centerOut', lElement: 'left', rElement: 'right', lBackElement: 'backLeft', rBackElement: 'backRight', cBackElement: 'backCenter' };
-const OLD_VW_HEATER = { rBackElement: 'backRight', lBackElement: 'backLeft', rElement: 'backRight', lElement: 'backLeft', element: 'backRight', cBackElement: 'backRight' };
+const OLD_VW_HEATER = { rBackElement: 'bmlr', lBackElement: 'bmll', rElement: 'fmlr', lElement: 'fmll', element: 'bmlr', cBackElement: 'bmlc' };
 // the answers of an older Vessel Widget: its Label, Type, Units and Tab; a Height the same as its Diameter for its volume; each placed
 // IP; its Temperature Probe or Thermowell (its Probe Type from the Device), its Heating Elements
 function potFromOld(g) {
@@ -11025,8 +11025,8 @@ function potFromOld(g) {
   if (pr) { const k = tempKinds().find(([x]) => x === tempKey(pr));
     Object.assign(w, { tempKind: 'electronic', tempMount: pr.vpKind === 'probe' ? 'direct' : 'thermowell', probe: OLD_VW_PROBE[spot(pr)] || 'centerOut', ...(k ? { probeType: k[1] } : {}) }); }
   const els = parts.filter(e => e.vpKind === 'element');
-  if (els.length) { w.heat = 'element'; w.heater = OLD_VW_HEATER[spot(els[0])] || 'backRight';
-    if (els[1]) w.heater2 = w.heater === 'backRight' ? 'backLeft' : 'backRight'; }
+  if (els.length) { w.heat = 'element'; w.heater = OLD_VW_HEATER[spot(els[0])] || 'bmlr';
+    if (els[1]) w.heater2 = OLD_VW_HEATER[spot(els[1])] && OLD_VW_HEATER[spot(els[1])] !== w.heater ? OLD_VW_HEATER[spot(els[1])] : heaterOther(w.heater); }
   return w;
 }
 // the pieces built on its openings (a valve, an elbow, a tee ... joined straight on each other: a combo), and its own short hoses
@@ -11254,7 +11254,7 @@ const vesselHeatMethodStart = () => { const d = heatMethodKey(S.config.brewDefau
 const HEATER2_PICK = [['none', 'None'], ['element', 'Heating Element']];
 // 10B. Heater 2 (None or Heating Element) into its place: a new one goes on the other side from Heater 1
 function heater2Read(w) {
-  if (w._h2 === 'element' && (!w.heater2 || w.heater2 === 'none')) { w.heater2 = w.heater === 'backLeft' ? 'backRight' : 'backLeft'; w.heater2Method ||= vesselHeatMethodStart(); }
+  if (w._h2 === 'element' && (!w.heater2 || w.heater2 === 'none')) { w.heater2 = heaterOther(w.heater); w.heater2Method ||= vesselHeatMethodStart(); }
   else if (w._h2 === 'none') w.heater2 = 'none';
   w._h2 = w.heater2 && w.heater2 !== 'none' ? 'element' : 'none'; return w;
 }

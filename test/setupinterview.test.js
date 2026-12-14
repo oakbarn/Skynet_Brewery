@@ -498,7 +498,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   assert.deepEqual(m.partsClean({ sparge: 'bmlc', probe: 'bmlc', bogus: 'x', sight: 'fhl', tangential: 'left' }), { probe: 'bmlc' }, 'a Sight Glass only Left or Right; a Sparge Arm High only; the rest only Front or Back places');
   // built from the answers (2026-11-28: no Template): the parts in their places on the Stainless Pot
   { const w = m.interviewPot({ units: 'US', v1Use: 'mlt', v1Heat: 'element', v1Parts: { tangential: 'flr', sight: 'left', skirt: 'bottom', probe: 'bmlc', element: 'bmll', endcap: 'fhl' }, v1Size: { diameter: 20, vheight: 22 } }, 'v1');
-    assert.deepEqual([w.vtype, w.label, w.diameter, w.vheight, w.tangential, w.sight, w.outlet, w.probe, w.heat, w.heater, w.sample], ['Mash Tun', 'MLT', 20, 22, 'right', 'left', 'bottom', 'backCenter', 'element', 'backLeft', false]);
+    assert.deepEqual([w.vtype, w.label, w.diameter, w.vheight, w.tangential, w.sight, w.outlet, w.probe, w.heat, w.heater, w.sample], ['Mash Tun', 'MLT', 20, 22, 'right', 'left', 'bottom', 'backCenter', 'element', 'bmll', false]);
     assert.deepEqual([w.extras, w.extraFits], [{ fhl: 'TC 1.5' }, { fhl: 'endcap' }], 'an End Cap: an Additional IP, its Fitting End Cap (closed)');
     const x = m.interviewPot({ units: 'Metric', v1Heat: 'gasburner', v1Parts: {} }, 'v1');
     assert.deepEqual([x.diameter, x.vheight, x.sample, x.heat, x.tempKind, x.tangential], [40, 45, true, 'gas', 'none', 'none'], 'no size typed: a sample size');
@@ -778,7 +778,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.equal(PARTS_ASKED('gasburner')[0][1], 'Drain'); assert.equal(headOf(p1, {}), 'Vessel # 1'); assert.ok(p1.noWhy);
   assert.equal(PARTS_INTRO.paras.at(-1), 'Match your Physical Vessel:');
   const w = ivPot({ v1Heat: 'element', v1Parts: { element: 'bmlr', element2: 'bmll', openfit: 'fmll', endcap: 'bmlc' } }, 'v1');
-  assert.equal(w.heater, 'backRight'); assert.equal(w.heater2, 'backLeft'); assert.equal(w.extras.fmll, 'TC 1.5'); assert.deepEqual(w.extraFits, { fmll: 'none', bmlc: 'endcap' }, 'Open Fitting: Open IP; End Cap: End Cap (closed)'); }
+  assert.equal(w.heater, 'bmlr'); assert.equal(w.heater2, 'bmll'); assert.equal(w.extras.fmll, 'TC 1.5'); assert.deepEqual(w.extraFits, { fmll: 'none', bmlc: 'endcap' }, 'Open Fitting: Open IP; End Cap: End Cap (closed)'); }
 
 // the Other Defaults page: the branch's words, the Airport, then the Elevation beside its box (his picture)
 { const m = await import('../public/setupinterview.js'), qs = shownQuestions(startAnswers(ctx()), ctx()), i = qs.findIndex(q => q.id === 'airport');
