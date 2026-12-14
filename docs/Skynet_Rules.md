@@ -2101,6 +2101,24 @@ answers and changes nothing until **✔ Finish**.
   the first free "#2", "#3" ... added when a Schema already has it (Rule 9.13). A blank name or one another Schema has is refused in red
   before anything is saved; Close and ✕ build nothing and the Interview stays open (`buildNameStart` / `buildNameCheck`,
   public/setupinterview.js; `ivSchemaName`, public/app.js). Help 248.
+- **CHANGED 2026-12-14, Brewing Processes after the last vessel** (OakBarn Brewery, his 4.39 Vessel # 6 picture, a BrewZilla Gen 4 All in
+  One, typos fixed: "depending on a Brew Day this may be a second Batch, the only Batch if it is the only thing used, but in this case
+  either an extra HLT for my planned Brew Day today. Tomorrow that may change"; "If there is more than 1 possible BK then we need to be
+  able to set the Boil Process but it has to be at the end of the Vessel Build as there may only be one. So if more than one, all become
+  Choose. Also true for extra Mash Tun (or All In One) and HLTs. I actually use both my DigiBoil and Brewzilla for extra HLTs or I have
+  done a second Batch at the same time as the primary batch"). A job is a General Type with Process names: **Boil** (skn_Boil_Temp_n),
+  **Mash** (skn_Mash_Temp_n), **HLT** (skn_HLT_Temp_n). A vessel could do a job when its Process box is there: a Brew Kettle (also BK and
+  HLT), Mash Tun or HLT with an Electronic probe, and every All in One with Skynet Control? ticked (all three jobs). **Only one vessel
+  could do a job:** it keeps the first name free, as before. **Two or more:** every one of their Process boxes for that job (4C. Process,
+  or an All in One's 4C. Boil, 4D. Mash, 4E. HLT) starts on **Choose**, with **None** after the names (None: this vessel does not do
+  that job), and a new page after the last vessel, **Brewing Processes** ("More than one vessel can do these. Pick the Process name each
+  vessel uses:"), shows one row a vessel ("6. Brewzilla All in One") and one column a job, only the jobs two or more vessels could do. A
+  vessel that cannot do a job has nothing in its column. Choose is red until picked; **Next ▶** has the ⛔ and Skip is not offered while
+  one is on Choose (None is a pick), and ✔ Finish waits for it. One name, one vessel stays: a name another vessel of the job uses shows ⛔.
+  A pick there is the vessel box's too, and the box's is the page's, like a clone (kept on the vessel's box, `vNBox`). The page shows only
+  with two or more vessels and only when a job has two or more (`processSharedOf` / `processPickRows`, public/setupinterview.js). Not
+  built (offered as an option): picking which vessel does which job at Brew Day time, for a Brew Day that changes from the Interview's.
+  Help 248.
 - **CHANGED 2026-11-28, running it again after ✔ Finish** (OakBarn Brewery: "If I start the interview again after all answers are
   done, do not skip, but the Brewery and Interface fields do not enter, but on the first page allow to start a new Brewery Schema and
   start over in the Brewery and Interface section. Defaults and beyond always live"): ✔ Finish saves `brewDefaults.setupFinished`.
@@ -10025,3 +10043,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-13: Rule 6.37 changed: the 1-Wire Index box lists circuits, picking one gives its next free Index; ➕ New 1-Wire circuit… waits without the Review pop-up or a focus jump; past 10 the one warning suggests a separate circuit; the Instrument Tee Probe Type list starts on Choose Probe. Help 234.
 - 2026-12-13: Rule 2.84: a temperature probe's dialog like the RIMS tube's: Temperature Probe heading; Calibration Offset, Smoothing %, Setpoint on one line. Help 171.
 - 2026-12-13: Rule 2.85 one exception (picked by OakBarn Brewery): ⚙ Set on an imported row of Match each Device to a Port shows 2. Imported Port (the file's Ports that fit, and Select Port…) in the Interface's place; the row's Existing Port follows the Port saved. Rule 6.46 point 3 note. Help 248 (and French).
+- 2026-12-14: Rule 2.75 changed (OakBarn Brewery, his 4.39 Vessel # 6 picture: "So if more than one, all become Choose"): when two or more vessels could do a job (Boil, Mash, HLT), their Process boxes start on Choose (None is a pick) and a new page after the last vessel, Brewing Processes, picks each vessel's Process name; only one keeps the first name free. Help 248.
