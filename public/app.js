@@ -20067,6 +20067,27 @@ function closeMenuMock() {
 }
 // words with one part that pops up the Menu picture while the mouse rests on it (or a tap, on a phone): how to open the Setup
 // Interview again (OakBarn Brewery, 2026-12-01, his 1.2 picture: "Hamburger Help Pop up for hover help")
+// The Sound icon on the Welcome page (OakBarn Brewery, 2026-12-14, his Welcome picture, and "A Hover Pop Up on the Icons In the Opening
+// dialog explaining that sound is Browser specific and on by default"): the Menu Bar's right end as it looks with sound off and with
+// sound on, a pointer and CLICK under each Sound icon, the line centered between them. Pictures only: the real icon is on the Menu Bar.
+const WELCOME_SOUND_TIP = 'Sound is on to start with. Your browser decides when sound may play: nothing plays until you click or tap the screen once, every time Skynet opens in a browser, and Skynet cannot get around that. One click on the Sound icon (upper right) turns sound off or back on in this browser. To have sound off when Skynet opens, turn off Turn Sound On when starting in ☰ Menu > Default settings.';
+function welcomeSound() {
+  const W = SETUP_WELCOME.sound;
+  const pointer = () => { const p = h('span', { class: 'wsPointer', 'aria-hidden': 'true' });
+    p.innerHTML = '<svg viewBox="0 0 16 22" width="18" height="25"><path d="M1 1 L1 17 L5 13 L8 20 L11 19 L8 12 L14 12 Z" fill="#fafafa" stroke="#000" stroke-width="1.3" stroke-linejoin="round"/></svg>';
+    return p; };
+  const bar = off => h('div', { class: 'wsFig' },
+    h('div', { class: 'wsBar', 'data-help': WELCOME_SOUND_TIP },
+      h('span', { class: 'wsIcon' }, h('img', { src: 'icons/Hammer_And_Wrench.png', alt: '' })),
+      h('span', { class: 'wsIcon wsSound' + (off ? ' off' : '') }, h('img', { src: 'icons/Sound_Toggle.png', alt: 'Sound' }), h('img', { class: 'dne', src: 'icons/Do_Not_Enter.png', alt: '' })),
+      h('span', { class: 'wsIcon' }, h('img', { src: 'icons/Emergency_Stop.png', alt: '' })),
+      h('span', { class: 'wsHelp' }, '?'), h('span', { class: 'wsMenu' }, '☰ Menu')),
+    h('div', { class: 'wsClick' }, pointer(), h('b', {}, W.click)));
+  return h('div', { class: 'wsRow' },
+    h('div', { class: 'wsSide' }, h('div', { class: 'wsWhere' }, W.where), bar(true)),
+    h('div', { class: 'wsLine' }, W.line),
+    h('div', { class: 'wsSide' }, h('div', { class: 'wsWhere' }, '\u00a0'), bar(false)));
+}
 function menuPicWords(words, part) {
   const at = words.indexOf(part);
   if (at < 0) return words;
@@ -21287,7 +21308,7 @@ async function setupInterview({ first = false } = {}) {
           h('span', { class: 'setupHintArrow' }, '⬅'), h('span', { class: 'setupTickHint' }, SETUP_TICK.hint)),
         ticks(-1, true), h('div', { class: 'setupClick' }), ticks(SETUP_TICK.ticked, false), proceed);
       // the Welcome page body in a bigger font, down to just above Click to proceed (OakBarn Brewery, 2026-12-01, his 1.1 picture)
-      else if (page === 'welcome') body.replaceChildren(h('div', { class: 'setupWelcomeNote' }, SETUP_WELCOME.note), ...SETUP_WELCOME.paras.map(t => h('p', { class: 'setupWelcomeText setupWelcomeBig' }, t)), proceed);
+      else if (page === 'welcome') body.replaceChildren(h('div', { class: 'setupWelcomeNote' }, SETUP_WELCOME.note), ...SETUP_WELCOME.paras.map(t => h('p', { class: 'setupWelcomeText setupWelcomeBig' }, t)), welcomeSound(), proceed);
       // 1.2, the button guide: bigger text, and a red arrow from its first line up to the buttons (OakBarn Brewery, 2026-12-01, his 1.2 picture)
       else { const intro = h('span', {}, SETUP_GUIDE.intro);
         body.replaceChildren(h('p', { class: 'setupGuideIntro' }, intro),

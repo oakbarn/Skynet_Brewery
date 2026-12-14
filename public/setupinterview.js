@@ -1500,6 +1500,9 @@ export const SETUP_WELCOME = {
     'Only the first two simple questions are mandatory. All other questions can be answered in any order. The longest (and most important) is your Brewery, where the physical brewery is duplicated on the Skynet screen as best it can. Skynet believes that a pump should look like a pump and not some odd icon. If your Brewery is simple, the questions are easy, but if you are an expert Brewer with a 3 Vessel piped Brewery, the questions take longer.',
   ],
   proceed: 'Click to proceed:',
+  // the Sound icon under the two paragraphs (OakBarn Brewery, 2026-12-14, his Welcome picture: "You control the sound on or off with this
+  // icon", centered between the Menu Bar with sound off and with sound on; sound is On to start with, Rule 2.69)
+  sound: { where: 'Upper Right', line: 'You control the sound on or off with this icon.', click: 'CLICK' },
 };
 
 // Screen 2, the button guide (OakBarn Brewery, 2026-11-27, "Screen Interview 2", his picture, spelling and grammar corrected): after the

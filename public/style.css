@@ -2503,3 +2503,17 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 /* the 1-Wire Index box fits its line (Rule 6.37): its circuit lines are short, the rest is in each line's title */
 .owPickBox { min-width: 0; max-width: 100%; }
 .owPickBox select.owPick { max-width: 100%; }
+/* the Sound icon on the Setup Interview Welcome page (2026-12-14): the Menu Bar's right end with sound off and on, CLICK under each */
+.wsRow { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 14px 0 6px; }
+.wsSide { flex: 0 0 auto; }
+.wsWhere { font-weight: bold; font-size: 13px; margin: 0 0 3px 40px; }
+.wsLine { flex: 1 1 auto; text-align: center; font-weight: bold; font-size: 15px; }
+.wsBar { display: inline-flex; align-items: center; gap: 8px; padding: 5px 8px; background: #111; border-radius: 3px; cursor: help; }
+.wsIcon { position: relative; display: inline-block; width: 30px; height: 30px; background: #fafafa; border-radius: 3px; line-height: 0; }
+.wsIcon img { width: 30px; height: 30px; display: block; }
+.wsSound img.dne { position: absolute; right: -3px; bottom: -3px; width: 18px; height: 18px; display: none; }
+.wsSound.off img.dne { display: block; }
+.wsHelp { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #8a7400; color: #111; font-weight: bold; }
+.wsMenu { padding: 4px 10px; border: 1px solid #555; border-radius: 4px; color: #ccc; font-size: 13px; }
+.wsClick { display: flex; align-items: flex-start; gap: 4px; margin-left: 48px; }
+.wsClick b { background: #fafafa; color: #000; font: bold 20px Georgia, serif; padding: 2px 8px; margin-top: 14px; }
