@@ -2107,6 +2107,15 @@ answers and changes nothing until **✔ Finish**.
   the first free "#2", "#3" ... added when a Schema already has it (Rule 9.13). A blank name or one another Schema has is refused in red
   before anything is saved; Close and ✕ build nothing and the Interview stays open (`buildNameStart` / `buildNameCheck`,
   public/setupinterview.js; `ivSchemaName`, public/app.js). Help 248.
+- **CHANGED 2026-12-14, a Port problem never stops the build** (OakBarn Brewery, typos fixed: "Build and save asked me about a Pin PWM
+  being wrong but fix was not available right on the screen but it built nothing"; "the PWM Pin should be allowed to be fixed or
+  ignored"): before it builds, **🔨 Save and Build all** checks each Device's Port (`buildPortCheck`, the Wiring Table's `rowProblem`).
+  A Port with an error or a warning (a heater on a PWM pin it does not need, an SD or 3.3 V pin ...) gets ONE pop-up with the fix on
+  it, and the brewer picks (Rule 10.14): **Available Ports** (Rule 2.85) + **✔ Use this Port** (the Name follows when it was the
+  Suggested Name, and the Devices list keeps the new Port), **Use Port n anyway** (a warning only; Esc does the same), or **Build
+  without it** (Esc on an error). No browser confirm while it builds (`portQuiet`), so nothing is asked twice. Everything else is always
+  built. What could not be built is listed on a red pop-up that stays until it is closed; an error that stops the build is a red
+  pop-up too, never a toast. Help 248.
 - **CHANGED 2026-12-14, Brewing Processes after the last vessel** (OakBarn Brewery, his 4.39 Vessel # 6 picture, a BrewZilla Gen 4 All in
   One, typos fixed: "depending on a Brew Day this may be a second Batch, the only Batch if it is the only thing used, but in this case
   either an extra HLT for my planned Brew Day today. Tomorrow that may change"; "If there is more than 1 possible BK then we need to be
@@ -2276,6 +2285,15 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   (Rule 19.5; nothing typed: USER: Other), never Brew Kettle. A USER General Type has no Boil, Mash or HLT Process name, so its
   4C. Process is **None** and it takes no skn_Boil_Temp_n from another vessel. Both can still be changed on the vessel box. Help 248.
 
+- **CHANGED 2026-12-14, What is Vessel n used for? is a must** (OakBarn Brewery, his 4.11 picture, typos fixed: "Which Vessel is
+  this? And why was a user able to go Next, as this should be mandatory, so the warning would never happen!"; "I thought I did set
+  them so lost somewhere"). This replaces the 2026-12-02 "Skip and Next go on, but the interview cannot be finished until each vessel
+  has one" and adds a third must to "Only steps 1 and 2 must be answered": on each vessel's **Used for** page, **Next ▶ and Skip show
+  ⛔ until one is ticked** (Other with its box filled in); once ticked, Skip keeps the tick and goes on, the same as Next ▶. The red
+  pop-up at ✔ Finish and 🔨 Save and Build all stays only for a page never opened (a step clicked in the strip), and names each vessel
+  by its **Label** too: "Vessel 2 of 6 (Brew Kettle): What is Vessel 2 used for?". **A saved Used for is never lost**: opening the
+  page starts on the use still needed (2026-12-10) **only when nothing is saved for it**; before, it replaced a saved answer, and from
+  Vessel 4 on (or after a Vessel 1 used for Other) it wiped it blank. Help 248. Checked against both programs: Panel only.
 2.76 **A dialog with a selection or menu at the top keeps its top frozen** (OakBarn Brewery, 2026-11-27, of the Setup Interview: "Also
 this is frozen"; "And that should be a rule on any dialogs that have a selection or menu on the top"). The buttons, the title and the
 menu (steps strip, tabs, a selection) stay in place at the top of the dialog; only what is under them scrolls. First built in the
@@ -8976,6 +8994,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-14: Rule 2.75 changed (OakBarn Brewery, his 4.11 picture: "why was a user able to go Next, as this should be mandatory"; "I thought I did set them so lost somewhere"): What is Vessel n used for? is a must, Next ▶ and Skip ⛔ until one is ticked; the red pop-up names each vessel by its Label; opening the page never replaces or wipes a saved Used for (the use still needed fills in only a blank one). Help 248 (and French). Checked against both programs: Panel only.
 - 2026-12-13: Rule 2.75 Size boxes to 3 decimals (OakBarn Brewery, his 4.7 picture: "fields go to precision 3 and put in the help about 1/8 to decimals"): 22.375 is kept; fractions of an inch table above the Size boxes (US Units) and in Help 248 (and French). Checked against both programs: the Importer's size boxes already take any decimals, unchanged.
 - 2026-12-13: Rule 16.17 changed (OakBarn Brewery: "always ask if the Manifold is set Correctly", "Before having a pump or tap water flow", "A One Pop Up"; the Isolation Valve tick; the flow time with an Isolation Valve or a hand valve, "for pump flows also"): the one blue check every time (Yes / No, No = set by hand + Confirm Manually set: Manifold Ready, or Fix the Set and run it again; replaces the "no blue pop-up when..." line), the Isolation Valve (one per Set, opens after the flow starts, closes first), Seconds to open a hand valve (20) on the Transfer Profile. Rule 16.15 note amended. Help 256, 250 (and French). Checked against both programs: the BruControl Import has no Manifold Sets.
 - 2026-12-13: Added Rule 5.50 Chillers, filters, strainers and the Wort Grant by name (OakBarn Brewery: "No way to add a chiller on the build tab", "it does nothing"): picking a Type opens its Add list; Add equipment ➕ lists Counterflow, Plate, Immersion, Copper Coil, Trub filter, Hop Rocket, Y Strainer, Bazooka Screen, Water filter and Wort Grant by name first; new Wort Grant kind and Y Strainer / Bazooka Screen / Water filter Templates with their IPs (Skynet pictures 303-306).
@@ -10075,6 +10094,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-13: Rule 6.37 changed: the 1-Wire Index box lists circuits, picking one gives its next free Index; ➕ New 1-Wire circuit… waits without the Review pop-up or a focus jump; past 10 the one warning suggests a separate circuit; the Instrument Tee Probe Type list starts on Choose Probe. Help 234.
 - 2026-12-13: Rule 2.84: a temperature probe's dialog like the RIMS tube's: Temperature Probe heading; Calibration Offset, Smoothing %, Setpoint on one line. Help 171.
 - 2026-12-13: Rule 2.85 one exception (picked by OakBarn Brewery): ⚙ Set on an imported row of Match each Device to a Port shows 2. Imported Port (the file's Ports that fit, and Select Port…) in the Interface's place; the row's Existing Port follows the Port saved. Rule 6.46 point 3 note. Help 248 (and French).
+- 2026-12-14: Rule 2.75 changed (OakBarn Brewery: "the PWM Pin should be allowed to be fixed or ignored"): 🔨 Save and Build all asks about a Port problem on one Skynet pop-up before it builds (pick another Port, use it anyway, or build without it), no browser confirm while it builds, and what was not built (or a stop) is a red pop-up that stays. Help 248 EN+FR. (thread "Fix Save and Build all building nothing")
 - 2026-12-14: Rule 6.46 Vessel parts: names are hints (a heater or probe named after an Interview vessel's Label takes its use; a probe named like a heater takes the heater's); rows: ticked first, then heaters with their probes, other probes, gas and solenoid valves, the rest, alike names together. Help 248 (and French).
 - 2026-12-14: Rule 6.46 What each On / Off Port runs: rows with no tick first, then the ticked ones, alike names together. Help 248 (and French).
 - 2026-12-14: Rule 2.75 changed (OakBarn Brewery, his 4.39 Vessel # 6 picture: "So if more than one, all become Choose"): when two or more vessels could do a job (Boil, Mash, HLT), their Process boxes start on Choose (None is a pick) and a new page after the last vessel, Brewing Processes, picks each vessel's Process name; only one keeps the first name free. Help 248.

@@ -92,7 +92,7 @@ assert.match(help, /### The Watermark/, 'Help 55 Watermark');
   assert.ok(!/\bip\.x\b/.test(body), 'potPortsMake has no stray ip.x line');
   const bb = src.slice(src.indexOf('async function buildBrewery('), src.indexOf('\n}\n', src.indexOf('async function buildBrewery(')));
   assert.match(bb, /try \{ potPortsMake\(g, o, want\); \} catch \(err\) \{ fails\.push/, 'one vessel\'s Devices failing never stops the others');
-  assert.match(bb, / Not built: \$\{fails\.join/, 'what was not built is listed at the end');
+  assert.match(bb, /if \(fails\.length\) bluePopup\('⚠ Built, but not all of it', \['Everything else is on the 🔨 Build Tab\. Not built:', \.\.\.fails\], 'bad'\);/, 'what was not built is listed at the end, on a red pop-up that stays (2026-12-14)');
 }
 { // Draw pipe / Draw hose stay on for the next one until something else is picked (2026-12-07: "Both Pipe and Hose need that")
   const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
