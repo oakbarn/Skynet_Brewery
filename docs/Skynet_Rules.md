@@ -2627,6 +2627,15 @@ Not finished Building. I want to add things to an existing Build and leave in Bu
   Tab, Save layout keeps it on that Tab. **Keep building** always goes back to building: a 👁 Preview left on is turned off, so
   things can be moved and changed again (2026-11-24, OakBarn Brewery: "Clicked Finish Build then Keep building as I wanted to change
   some stuff but still in non edit mode").
+- **A Build too big for its Tab** is made smaller at Move to Tab, all of it together, to fit the Tab less 30 px all round, and centered
+  (2026-12-07). *Changed (OakBarn Brewery, 2026-12-13, his 5 vessel Save and Build all picture: "Elbows and Valves on vessel way too
+  large and Pumps way to small"; "vessels should be higher to allow for manifold and to the Right"; "why are all the IPs on the vessel
+  not connected?"):* **pumps are never made smaller** (they keep 150 x 150, Rule 5.27, about their middle; a row that would overlap is
+  spread out again, 30 px apart); Manual Valves and pipe fittings take the size of their pipes again (Rule 5.36); and every valve, elbow,
+  Steam Slayer and Sparge Return piece joined IP to IP (Rule 5.26) is put back right on the IP it is joined to, so no join is let go.
+  🔨 Save and Build all (Rule 2.75) makes its vessels smaller itself when they are wider than the Vessel Reservation Area, about their top
+  left, so they stay at the top of the Tab, right of the Widget Reservation Area, with the manifold room under them; Move to Tab then has
+  nothing to make smaller and keeps every spot.
 The Tab picked in its Add box (Rule 4.2) is remembered: its Suggested Name already ends with that Tab's ID, and its Properties' **Tab**
 box shows that Tab (another Tab picked there changes the Tab offered first; it stays on the Build Tab).
 *Replaced (2026-11-16):* "The end of the Build chain is 💾 Save Build ... > Move to Tab (Save layout opens it too): the Tab picked for
@@ -3203,7 +3212,11 @@ straight Horizontal or Vertical pipe (or added right on one):
   are joined IP to IP by a pipe of no length (nothing is drawn; flow goes through it as through every join). Its other IPs that
   then sit on an open IP join too. It is then not put into a pipe it lies over. ↩ Put back (Ctrl+Z) undoes it. (Help 125)
   The join goes as soon as the two IPs are no longer on one spot (one is moved off, unlocked or deleted), so both are open (red) again
-  (2026-11-24, OakBarn Brewery: "Both should have been red"; "The Pump IPs").
+  (2026-11-24, OakBarn Brewery: "Both should have been red"; "The Pump IPs"). A piece built on a vessel's wall (a Steam Slayer: its
+  join is in its own picture, its IP on the wall, the vessel's IP inside) keeps how far apart the two IPs are on its join, so the join
+  stays while they are that far apart. A vessel IP with its Temperature Probe, Heating Element or Float built on it, or closed with an
+  End Cap, is not open either: it shows joined, as a Sight Glass's IPs do (OakBarn Brewery, 2026-12-13: "why are all the IPs on the
+  vessel not connected?").
 
 5.27 **The Pump Standard: every pump in the same 300 x 300 box, with its 8 IPs in the same spots** (Fritz, 2026-11-05: "They could
 comply with the rule if we drew everyone in the same Ratio Box. We could make it a 300 x 300 for all Pump Drawings and by default
@@ -8933,6 +8946,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-13: Rules 4.1, 2.75 and 5.26 (OakBarn Brewery, his 5 vessel MyBig Brewery Save and Build all picture: "Elbows and Valves on vessel way too large and Pumps way to small"; "Tangential valves are correct"; "vessels should be higher to allow for manifold and to the Right"; "why are all the IPs on the vessel not connected?"): an Outlet's "Elbow with Manual Ball Valve" is built with Default size pipes (1/2"), so its Elbow and valve are the size of the Tangential Inlet's valve (50 x 50) and of the 3 Vessel sample's, not sized to the 1.5 TC opening (a 150 x 150 valve); Save and Build all makes the vessels smaller itself when they are wider than the Vessel Reservation Area (they stay at the top, right of the Widget area); Move to Tab never makes pumps smaller and puts every joined piece back on its IP; Save and Build all puts every valve, elbow, Steam Slayer and Sparge Return piece back on its vessel IP at the end (putting the vessel's Devices on moved the IPs a little and the joins were let go); a piece on the vessel's wall keeps how far its IP is from the vessel's on its join; a vessel IP with its Probe, Heating Element or Float built on it, or an End Cap, shows joined (not red).
 - 2026-12-13: Rule 2.75 Size boxes to 3 decimals (OakBarn Brewery, his 4.7 picture: "fields go to precision 3 and put in the help about 1/8 to decimals"): 22.375 is kept; fractions of an inch table above the Size boxes (US Units) and in Help 248 (and French). Checked against both programs: the Importer's size boxes already take any decimals, unchanged.
 - 2026-12-13: Rule 16.17 changed (OakBarn Brewery: "always ask if the Manifold is set Correctly", "Before having a pump or tap water flow", "A One Pop Up"; the Isolation Valve tick; the flow time with an Isolation Valve or a hand valve, "for pump flows also"): the one blue check every time (Yes / No, No = set by hand + Confirm Manually set: Manifold Ready, or Fix the Set and run it again; replaces the "no blue pop-up when..." line), the Isolation Valve (one per Set, opens after the flow starts, closes first), Seconds to open a hand valve (20) on the Transfer Profile. Rule 16.15 note amended. Help 256, 250 (and French). Checked against both programs: the BruControl Import has no Manifold Sets.
 - 2026-12-13: Added Rule 5.50 Chillers, filters, strainers and the Wort Grant by name (OakBarn Brewery: "No way to add a chiller on the build tab", "it does nothing"): picking a Type opens its Add list; Add equipment ➕ lists Counterflow, Plate, Immersion, Copper Coil, Trub filter, Hop Rocket, Y Strainer, Bazooka Screen, Water filter and Wort Grant by name first; new Wort Grant kind and Y Strainer / Bazooka Screen / Water filter Templates with their IPs (Skynet pictures 303-306).
