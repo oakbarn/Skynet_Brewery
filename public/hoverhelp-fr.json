@@ -1,4 +1,5 @@
 {
+ "Sound is on to start with. Your browser decides when sound may play: nothing plays until you click or tap the screen once, every time Skynet opens in a browser, and Skynet cannot get around that. One click on the Sound icon (upper right) turns sound off or back on in this browser. To have sound off when Skynet opens, turn off Turn Sound On when starting in ☰ Menu > Default settings.": "Le son est actif au départ. Votre navigateur décide quand le son peut jouer : rien ne joue avant que vous cliquiez ou touchiez l'écran une fois, chaque fois que Skynet s'ouvre dans un navigateur, et Skynet ne peut pas passer outre. Un clic sur l'icône Sound (en haut à droite) coupe le son ou le remet dans ce navigateur. Pour que le son soit coupé à l'ouverture de Skynet, désactivez Turn Sound On when starting dans ☰ Menu > Default settings.",
  "Follows its Heating Element {0}": "Suit sa résistance {0}",
  "Follows its Gas Valve {0}": "Suit sa vanne de gaz {0}",
  "Only probes, heaters, gas valves and igniters are part of a vessel": "Seuls les sondes, résistances, vannes de gaz et allumeurs font partie d'une cuve",

@@ -1658,6 +1658,12 @@ blank space"):
   beep"), made by the browser (no sound file); turning it off is silent, and Turn Sound On when starting does not beep. It is the only sound switch: the "Turn sound on?" pop-up, the Enable sound button, the red "Sound is
   off" reminder and the copies in ☰ Menu and Default settings are gone (no nanny pop-ups). Browsers play nothing until the page is
   clicked once; with **Turn Sound On when starting** (☰ Menu > Default settings) on, sound is on and plays after that first click.
+  **Turn Sound On when starting is On by default** (OakBarn Brewery, 2026-12-14: "Can we not make the default to be on and the option to
+  turn it off if you want"): sound is on every time Skynet opens in a browser, with no pop-up; whoever does not want it turns the setting
+  Off. Signing in opens a new page, so the click on the sign-in screen does not count: the first click or tap after it does.
+  The Setup Interview's Welcome page shows the Menu Bar's right end with sound off and with sound on, CLICK under each Sound icon and
+  "You control the sound on or off with this icon." centered between them; their Hover Help says sound is on by default and the browser
+  decides when it may play (OakBarn Brewery, 2026-12-14, his Welcome picture).
 - **No copies:** the Emergency Off and Enable sound buttons that were on the Top Line are gone; each icon is only on the Menu Bar.
 - **The icons are OakBarn Brewery's own pictures** (made with Adobe Firefly, Rule 9.12), in `public/icons`, made small (96 px) for the
   Setup exe. They are not Image Library pictures and are not picked by a user.
@@ -9007,6 +9013,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-14: Rule 2.69 changed (OakBarn Brewery: "Can we not make the default to be on and the option to turn it off if you want"): Turn Sound On when starting is On by default; sound plays after the first click or tap, still no pop-up. Setup Interview Welcome page shows the Sound icon off and on with Hover Help. Help 21, 33 (and French). Checked against both programs: Panel only.
 - 2026-12-14: Rule 2.75 changed (OakBarn Brewery, his 4.11 picture: "why was a user able to go Next, as this should be mandatory"; "I thought I did set them so lost somewhere"): What is Vessel n used for? is a must, Next ▶ and Skip ⛔ until one is ticked; the red pop-up names each vessel by its Label; opening the page never replaces or wipes a saved Used for (the use still needed fills in only a blank one). Help 248 (and French). Checked against both programs: Panel only.
 - 2026-12-13: Rule 2.75 Size boxes to 3 decimals (OakBarn Brewery, his 4.7 picture: "fields go to precision 3 and put in the help about 1/8 to decimals"): 22.375 is kept; fractions of an inch table above the Size boxes (US Units) and in Help 248 (and French). Checked against both programs: the Importer's size boxes already take any decimals, unchanged.
 - 2026-12-13: Rule 16.17 changed (OakBarn Brewery: "always ask if the Manifold is set Correctly", "Before having a pump or tap water flow", "A One Pop Up"; the Isolation Valve tick; the flow time with an Isolation Valve or a hand valve, "for pump flows also"): the one blue check every time (Yes / No, No = set by hand + Confirm Manually set: Manifold Ready, or Fix the Set and run it again; replaces the "no blue pop-up when..." line), the Isolation Valve (one per Set, opens after the flow starts, closes first), Seconds to open a hand valve (20) on the Transfer Profile. Rule 16.15 note amended. Help 256, 250 (and French). Checked against both programs: the BruControl Import has no Manifold Sets.

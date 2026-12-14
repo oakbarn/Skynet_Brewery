@@ -45,7 +45,7 @@ Ce qui change les choses déjà faites, ou la façon dont tout le panel marche, 
 **Sound** (son ; dans ☰ Menu > Default settings) :
 
 - **Sound on** : la même chose que le bouton du son en haut de la page. Il active ou coupe le son sur cet écran tout de suite, et n'est pas enregistré.
-- **Turn Sound On when starting** : quand ceci est actif, le son s'active tout seul chaque fois que le panel s'ouvre et chaque fois qu'un Schema est chargé, donc vous n'avez pas à cliquer sur l'icône **Sound**. Appuyez sur **Save** pour le garder.
+- **Turn Sound On when starting** : actif au départ. Le son s'active tout seul chaque fois que le panel s'ouvre et chaque fois qu'un Schema est chargé, donc vous n'avez pas à cliquer sur l'icône **Sound** ; il joue après votre premier clic ou toucher sur l'écran. Désactivez-le si vous ne voulez pas de son à l'ouverture de Skynet. Appuyez sur **Save** pour le garder.
 
 Les navigateurs (Chrome, Edge, Safari, iPhone et Android) ne laissent une page jouer aucun son tant que vous ne l'avez pas touchée ou cliquée une fois. Donc quand le panel s'ouvre, le bouton du haut dit **Sound on (tap anywhere)** : touchez ou cliquez une fois n'importe où sur la page et le son joue à partir de là. Une alarme qui s'est déclenchée avant ce premier toucher commence dès que vous touchez.
 
