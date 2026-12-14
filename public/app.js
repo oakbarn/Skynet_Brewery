@@ -680,11 +680,14 @@ const Z = () => +$('#ws').dataset.z || 1;
 
 // Build Tab Preview (Fritz, 2026-10-23): the Build Tab drawn the way it looks on Brew Day (no grid, outlines or handles),
 // while it is still in Edit layout. It ends when you leave the Build Tab, press Back to building, or the build is sent away.
+// Save and Build all: while it builds, a join IP to IP is not let go when a vessel's IPs move under it (its Devices put on, the vessels
+// made smaller to fit); each piece is put back on its IP at the end (reseatJoins)
+let holdJoins = false;
 function renderWs() {
   if (previewing && !(editing && curWs()?.build)) { previewing = false; if (editing) $('#editHint').textContent = curWs()?.build ? BUILD_HINT : ''; }
   document.body.classList.toggle('previewing', previewing); $('#ws').classList.toggle('preview', previewing);
   $('#previewBuild').textContent = previewing ? '✏ Back to building' : '👁 Preview';
-  if (editing && draft && !drag) dropLooseDirect(draft);      // an IP to IP join whose IPs came apart goes (Rule 5.26)
+  if (editing && draft && !drag && !holdJoins) dropLooseDirect(draft);      // an IP to IP join whose IPs came apart goes (Rule 5.26)
   if (zoomBox && !zoomBox.down) setTimeout(() => zoomDraw(true), 0);      // the Zoom box shows the change at once (a turn, a flip, a join ...)
   if (!previewing) { drawWs(); return markJobPick(); }
   editing = false;
@@ -2481,7 +2484,10 @@ const newTabSize = (tp = S.config.brewDefaults?.tabProfile) => { const d = tabPr
 const ipJoined = id => L().graphics.some(p => p.kind === 'pipe' && (p.from === id || p.to === id));
 // a vessel IP with a Sight Glass standing on it (Rule 5.32) is joined too: its small circle shows it (OakBarn Brewery, 2026-11-28:
 // "Sight glass when installed should have IP like the Small Circles")
-const ipSight = g => g.kind === 'ip' && g.attachTo && /^sight(Top|Bottom)$/.test(g.port) && L().graphics.some(f => f.onVessel === g.attachTo && /^Sight_Glass/.test(f.template || ''));
+const ipSight = g => g.kind === 'ip' && g.attachTo && ((/^sight(Top|Bottom)$/.test(g.port) && L().graphics.some(f => f.onVessel === g.attachTo && /^Sight_Glass/.test(f.template || '')))
+  // and an opening with its Temperature Probe, Heating Element or Float built on it, or closed with an End Cap: nothing is open there either
+  // (OakBarn Brewery, 2026-12-13, his 5 vessel Save and Build all picture: "why are all the IPs on the vessel not connected?")
+  || (g.port && L().elements.some(e => e.integratedIn === g.attachTo && e.integratedAs === 'ip:' + g.port)) || L().graphics.some(f => f.capOn === g.id));
 const pipesOn = (ipId, ws) => L().graphics.filter(p => p.kind === 'pipe' && p.workspace === ws && (p.from === ipId || p.to === ipId));
 // The pipe thickness a fitting takes (Fritz, 2026-11-07: "should size to the majority of the pipes or hoses", Rule 5.36): the size
 // most of the pipes and hoses joined to it have. On a tie (one 1" and one 1/2", as on a Reducer) it takes the bigger. 0 = none joined.
@@ -5597,7 +5603,8 @@ function dropLooseDirect(d) {
   for (const p of d.graphics.filter(g => g.kind === 'pipe' && g.direct)) {
     const a = p.from && ipPoint(p.from, p.workspace), b = p.to && ipPoint(p.to, p.workspace);
     const cpl = id => { const g = d.graphics.find(x => x.id === id); return g?.kind === 'ip' && g.fitting === 'coupling' && !g.port ? g : null; };
-    if (a && b && Math.hypot(a[0] - b[0], a[1] - b[1]) <= 1.5 && !cpl(p.from) && !cpl(p.to)) continue;
+    const [gx, gy] = Array.isArray(p.gap) ? p.gap : [0, 0];      // a piece on its vessel's wall: its IP that far from the vessel's (vbChainBuild)
+    if (a && b && Math.hypot(a[0] + gx - b[0], a[1] + gy - b[1]) <= 1.5 && !cpl(p.from) && !cpl(p.to)) continue;
     const own = [cpl(p.from), cpl(p.to)].filter(g => g && d.graphics.filter(x => x.kind === 'pipe' && (x.from === g.id || x.to === g.id)).length === 1);
     d.graphics = d.graphics.filter(g => g !== p && !own.includes(g)); n++;
   }
@@ -8480,6 +8487,8 @@ async function buildPortCheck(a, devs, list) {
   return out;
 }
 async function buildBrewery(a, how) {
+  // its joins IP to IP are kept while it builds, then each piece is put back on its IP (reseatJoins); let go of the hold however it ends
+  if (!holdJoins) { holdJoins = true; try { return await buildBrewery(a, how); } finally { holdJoins = false; } }
   if (!TPL) await loadTemplates();
   const t = tplOf('vessel', POT_TEMPLATE); if (!t) throw new Error(`The Skynet Template ${POT_TEMPLATE} is missing`);
   const ifs = ifacesOf(a), list = deviceList(a), devs = elemProbesResolve(devPortsClean(a.devicePorts, a), list);      // each Element on its vessel's probe
@@ -8564,9 +8573,18 @@ async function buildBrewery(a, how) {
   // vessel horizontal in the Vessel area")
   { const vt = draft.graphics.find(x => !was0.has(x.id) && eqClass(x))?.workspace, ws = draft.workspaces.find(x => x.name === vt), W = +ws?.width || 1920,
       ng = draft.graphics.filter(x => !was0.has(x.id) && x.workspace === vt), ne = draft.elements.filter(e => !wasEl0.has(e) && e.workspace === vt), xs = [];
+    // wider than the Vessel Reservation Area: the vessels (with their chains and Devices) made smaller together here, about their top left,
+    // so they stay at the top of the Tab, right of the Widget Reservation Area, with room for the manifold under them (OakBarn Brewery,
+    // 2026-12-13, his 5 vessel Save and Build all picture: "vessels should be higher to allow for manifold and to the Right"). Finish Build
+    // then has nothing to make smaller, so the pumps keep their size and nothing is moved to the middle of the Tab.
+    // its right edge: where Finish Build's fit (FIT_MARGIN all round, the Widget Reservation Area at its left) would start making it smaller
+    const VR = W - FIT_MARGIN - Math.max(0, FIT_MARGIN - BUILD_AREAS.widget.x);
+    { const all = [...ng, ...ne], b0 = itemsBox(all), k0 = b0 ? Math.min(1, (VR - BUILD_AREAS.vessel.x) / Math.max(1, b0[2] - b0[0])) : 1;
+      if (k0 < 0.999 && fitInto(all, { width: VR - BUILD_AREAS.vessel.x + 2 * FIT_MARGIN, height: 1e6 }))
+        for (const u of Object.values(under)) { u.x = Math.round(b0[0] + (u.x - b0[0]) * k0); u.y = Math.round(b0[1] + (u.y - b0[1]) * k0); u.w = Math.round(u.w * k0); } }
     for (const x of ng) if (Array.isArray(x.points)) for (const [px] of x.points) xs.push(px, px); else xs.push(+x.x || 0, (+x.x || 0) + (+x.w || 0));
     for (const e of ne) xs.push(+e.x || 0, (+e.x || 0) + (+e.w || 0));
-    if (xs.length) { const lo = Math.min(...xs), hi = Math.max(...xs), A = BUILD_AREAS.vessel.x, R = W - 20, dx = Math.round(A + Math.max(0, (R - A - (hi - lo)) / 2) - lo);
+    if (xs.length) { const lo = Math.min(...xs), hi = Math.max(...xs), A = BUILD_AREAS.vessel.x, R = VR, dx = Math.round(A + Math.max(0, (R - A - (hi - lo)) / 2) - lo);
       if (dx) { for (const x of ng) { if (Array.isArray(x.points)) x.points = x.points.map(([px, py, ...r]) => [px + dx, py, ...r]); else x.x = (+x.x || 0) + dx; }
         for (const e of ne) e.x = (+e.x || 0) + dx;
         for (const u of Object.values(under)) u.x += dx; } } }
@@ -8680,6 +8698,10 @@ async function buildBrewery(a, how) {
     if (heat in HEAT_SKY_START && !heatSkyOn(a, tg, heat)) manualCtl(tg, (VESSEL_HEATS.find(([k]) => k === heat)?.[1] || 'Heat').replace(/\n/g, ' ')); }
   for (let n = 1; n <= (fermentorCountOf(a.fermentorCount) || 0); n++) { const c = a[`f${n}Cool`];
     if ((c in COOL_SKY_START || c === 'peltier') && !fermSkyOn(a, n)) manualCtl(`f${n}`, (FERMENTOR_COOLS.find(([k]) => k === c)?.[1] || 'Cooling'), MONITOR_NOTE); }
+  // every valve, elbow, Steam Slayer and Sparge Return piece back right on the vessel IP (or piece) it is joined to: putting a vessel's Devices
+  // on moves its IPs a little, and the joins were let go (OakBarn Brewery, 2026-12-13: "why are all the IPs on the vessel not connected?")
+  { const mine = [...draft.graphics.filter(x => !was0.has(x.id)), ...draft.elements.filter(e => !wasEl0.has(e))];
+    reseatJoins(mine); for (const p of mine) if (p.kind === 'pipe') syncPipeEnds(p); holdJoins = false; }
   labelFromName(draft);      // every built Widget's blank Label is its Name (Rule 18.15)
   apiStartNew(draft.elements.filter(e => !wasEl0.has(e)));      // each new one's .API as on the Build Tab (Rule 6.14)
   seatIgniters(draft);       // each Burner's Igniter on its jet (Rule 2.75)
@@ -11433,7 +11455,10 @@ const POT_MV_SIDE = 'Images/Skynet/Valves/Manual_Ball_Valve_Side_Closed.svg';
 const POT_ELBOW_MV = { elbowMball: POT_MV_SIDE, elbowBfly: 'Images/Skynet/Valves/Valve_Manual_Butterfly_ClosedV_R.svg' };      // the butterfly's own up and down picture
 function potElbowValve(g, k, mv) {
   const ws = g.workspace, ip = vbIpOf(g, k); if (!ip) throw new Error('Its IP is not on the vessel');
-  const D = vbDirOf(g, k), size = g.std?.size || 1.5, ipC = ipCenter(ip), down = [0, 1];
+  // its pipes are the Default pipe size, as the Tangential Inlet's valve (joined straight on, no pipe) and the 3 Vessel sample's: the Elbow
+  // and the valve then size to it (Rule 5.36), not to the vessel's 1.5 TC opening (OakBarn Brewery, 2026-12-13, his Save and Build all
+  // picture: "Elbows and Valves on vessel way too large"; "Tangential valves are correct")
+  const D = vbDirOf(g, k), size = defPipeIn(), ipC = ipCenter(ip), down = [0, 1];
   const valveUnder = (id, c) => vbPlaceValve({ mv, size, upright: /ClosedV_/.test(mv) }, ws, [c[0], c[1] + VB_GAP], down, (vid, vc) => vbPipe(ws, id, vid, c, vc, size)).outId;
   // a side IP (a Tangential Inlet): an Elbow out the side, turned down, the valve under it
   if (D[0]) { const r = vbPlaceFit('elbow', ws, vbClear(g, [ipC[0] + D[0] * VB_GAP, ipC[1]], D), D, down, (id, c) => vbPipe(ws, ip.id, id, ipC, c, size)); return valveUnder(r.outA.id, r.outA.c); }
@@ -12210,11 +12235,13 @@ function chainGroup(runs) {
   return { things: things.map(o => ({ o, x: o.x || 0, y: o.y || 0 })), pipes };
 }
 const chainsOn = v => Object.keys(v?.vbChains || {}).filter(k => chainJoined(v, k)).map(k => [v.id, k]);
-function vbChainBuild(g, k, pieces, valves, dir = null, tight = false) {      // dir: the way the run leaves the vessel, when not from where its IP is
+function vbChainBuild(g, k, pieces, valves, dir = null, tight = false, pipeIn = 0) {      // dir: the way the run leaves the vessel, when not from where its IP is; pipeIn: its pipes' size
   const ws = g.workspace, ip = vbIpOf(g, k); if (!ip) throw new Error('Its IP is not on the vessel');
   const before = new Set(draft.graphics);
-  let D = dir || vbDirOf(g, k), prevId = ip.id, prevC = ipCenter(ip);
-  const fx = (prevC[0] - g.x) / (g.w || 1), size = g.std?.size || 1.5;       // its pipes are the size of the vessel's opening
+  let D = dir || vbDirOf(g, k), prevId = ip.id, prevC = ipCenter(ip), wallJoin = null;
+  // its pipes are the size of the vessel's opening; on a Setup Interview pot the Default pipe size, so its valves are the Tangential Inlet's
+  // size (OakBarn Brewery, 2026-12-13: "Elbows and Valves on vessel way too large"; "Tangential valves are correct")
+  const fx = (prevC[0] - g.x) / (g.w || 1), size = +pipeIn > 0 ? +pipeIn : g.pot ? defPipeIn() : g.std?.size || 1.5;
   pieces.forEach((p, i) => {
     const face = !i && p === 'valve' && /_Front(_Elbow)?_(Open|Closed)\.svg$/.test(valves[i]?.mv || '');      // a valve seen face on sits right on its IP
     let at = [prevC[0] + D[0] * VB_GAP, prevC[1] + D[1] * VB_GAP];
@@ -12224,12 +12251,15 @@ function vbChainBuild(g, k, pieces, valves, dir = null, tight = false) {      //
     if (face) at = [...prevC]; else if (onWall) at = [g.pot ? g.x + g.w * potWalls(g.pot)[D[0] < 0 ? 0 : 1] : D[0] < 0 ? g.x : g.x + g.w, prevC[1]];      // its wall, not the end of its handle      // a Steam Slayer sits right on the vessel's wall (his picture)
     else if (!i) at = vbClear(g, at, D);      // the first piece sits outside the vessel (an IP on its face runs out past its wall or bottom)
     else if (tight) at = [...prevC];      // straight on the piece before
-    const from = prevId, fromC = prevC, join = face || onWall || (tight && i) ? id => directJoin(from, id, ws) : (id, c) => vbPipe(ws, from, id, fromC, c, size);
+    const from = prevId, fromC = prevC, join = face || onWall || (tight && i) ? id => { const jp = directJoin(from, id, ws); if (onWall && jp) wallJoin = jp; return jp; } : (id, c) => vbPipe(ws, from, id, fromC, c, size);
     if (p === 'valve') { const r = vbPlaceValve({ ...valves[i], size }, ws, at, D, join); prevId = r.outId; prevC = r.outC; return; }
     const turn = D[1] ? [fx < 0.45 ? -1 : 1, 0] : [0, 1];      // a level run turns down; a downward one turns away from the middle (from the middle: Right)
     const r = vbPlaceFit(p, ws, at, D, turn, join, valves[i] || {});
     prevId = r.outA.id; prevC = r.outA.c; D = r.outA.v.map(Math.round);
   });
+  // a piece on the vessel's wall is joined to the IP inside the vessel's picture (the join is in its own picture): how far apart they are is
+  // kept on the join, so it is not let go for being apart (OakBarn Brewery, 2026-12-13: the Steam Slayer's IP showed red)
+  if (wallJoin) { const a = ipPoint(wallJoin.from, ws), b = ipPoint(wallJoin.to, ws); if (a && b) wallJoin.gap = [+(b[0] - a[0]).toFixed(2), +(b[1] - a[1]).toFixed(2)]; }
   if (isChainRun(k, pieces)) chainTag(g, k, before, valves);
   return prevId;      // the IP at the end of the run
 }
@@ -12759,11 +12789,59 @@ function fitInto(items, to) {
     if (!x.kind && VB_LOOK[x.vpKind === 'element' ? 'element' : 'probe'] && x.integratedIn && (x.type === 'temperature' || x.vpKind === 'element')) {      // a vessel's Probe or Heater readout keeps
       const lk = VB_LOOK[x.vpKind === 'element' ? 'element' : 'probe']; x.w = lk.w; x.h = lk.h; continue;      // the 3 Vessel sample's size (OakBarn Brewery, 2026-12-07: "This style and size on any new Build. The one at the end of the setup interview were too small")
     }
+    if (!x.kind && x.subtype === 'pump') continue;      // a pump keeps its size, its middle where it now is (below)
     if (+x.w > 0) x.w = sz(+x.w); if (+x.h > 0) x.h = sz(+x.h);
   }
+  // Pumps are never made smaller (OakBarn Brewery, 2026-12-04: "Pumps do Not Get Resized"; 2026-12-13, his Save and Build all picture:
+  // "Pumps way to small"): each keeps its size (150 x 150, Rule 5.27) about its middle, and a row of pumps that would now overlap is
+  // spread out again, side by side 30 apart, about the row's middle (never off the Tab's left edge)
+  const pumps = items.filter(x => !x.kind && x.subtype === 'pump' && +x.w > 0 && +x.h > 0);
+  for (const e of pumps) { e.x = Math.round(+e.x + (+e.w) * (k - 1) / 2); e.y = Math.round(+e.y + (+e.h) * (k - 1) / 2); }
+  const rows = [];
+  for (const e of [...pumps].sort((a, b) => a.x - b.x)) { const cy = e.y + e.h / 2, r = rows.find(q => Math.abs(q.cy - cy) < 75); if (r) r.list.push(e); else rows.push({ cy, list: [e] }); }
+  for (const { list } of rows) {
+    if (list.every((e, i) => !i || e.x >= list[i - 1].x + +list[i - 1].w)) continue;      // no two overlap: left where they are
+    const mid = (list[0].x + list[list.length - 1].x + +list[list.length - 1].w) / 2, span = list.reduce((t, e) => t + +e.w, 0) + 30 * (list.length - 1);
+    let at = Math.max(FIT_MARGIN, Math.round(mid - span / 2));
+    for (const e of list) { e.x = at; at += +e.w + 30; }
+  }
   for (const g of items.filter(x => x.kind === 'vessel')) placeUnitParts(g);      // its IPs and fittings on it
+  for (const p of items) if (p.kind === 'pipe' && Array.isArray(p.gap)) p.gap = p.gap.map(v => +(v * k).toFixed(2));      // a wall join's distance
+  reseatJoins(items);
   for (const p of items.filter(x => x.kind === 'pipe')) syncPipeEnds(p);
   return true;
+}
+// After a Build is made smaller (fitInto), the joins IP to IP (pipes of no length: a valve, elbow, Steam Slayer or Sparge Return piece
+// right on its vessel's IP or on the piece before it) are kept (OakBarn Brewery, 2026-12-13, his 5 vessel Save and Build all picture:
+// "why are all the IPs on the vessel not connected?"). Manual Valves and pipe fittings first take their size again (they size to their
+// pipe, Rule 5.36, so they are never made smaller with the rest), then, out from each vessel, every piece goes back right on the IP it is
+// joined to. Without it they were a few pixels off their IPs and Save layout let go of the joins (an IP to IP join goes as soon as its two
+// IPs are not on one spot, Rule 5.26), so every vessel IP showed red.
+function reseatJoins(items) {
+  const set = new Set(items);
+  for (const x of items) { if (isMv(x) && !isTapMv(x)) sizeFitting(x); else if (isUnit(x) && autoSized(x)) autoSizeUnit(x); }
+  const owner = id => {
+    const m = String(id).match(/^(eq|dev):(.+):[^:]+$/);
+    if (m) return m[1] === 'eq' ? draft.graphics.find(x => x.id === m[2]) : draft.elements.find(e => e.name === m[2]);
+    const g = draft.graphics.find(x => x.id === id); if (!g) return null;
+    return g.kind === 'ip' && g.attachTo ? draft.graphics.find(x => x.id === g.attachTo) || g : g;
+  };
+  const host = o => o?.kind === 'vessel' && !isUnit(o) ? o : isBfit(o) && o.onVessel ? draft.graphics.find(x => x.id === o.onVessel) || o : o;      // a fitting bundled on a vessel goes with it
+  const joins = items.filter(x => x.kind === 'pipe' && x.direct && x.from && x.to);
+  const done = new Set(items.filter(x => x.kind === 'vessel' && !isUnit(x))), todo = [...done];
+  while (todo.length) {
+    const at = todo.shift();
+    for (const p of joins) for (const [k, o] of [['from', 'to'], ['to', 'from']]) {
+      const a = host(owner(p[k])), b = host(owner(p[o]));
+      if (a !== at || !b || done.has(b) || !set.has(b)) continue;
+      const ws = p.workspace, ca = ipPoint(p[k], ws), cb = ipPoint(p[o], ws); if (!ca || !cb) continue;
+      const sg = (Array.isArray(p.gap) ? p.gap : [0, 0]).map(v => k === 'from' ? v : -v), dx = ca[0] + sg[0] - cb[0], dy = ca[1] + sg[1] - cb[1];
+      if (dx || dy) { b.x = +((+b.x || 0) + dx).toFixed(2); b.y = +((+b.y || 0) + dy).toFixed(2); if (b.kind === 'vessel') placeUnitParts(b); }
+      done.add(b); todo.push(b);
+    }
+  }
+  for (const p of joins) { const c = ipPoint(p.to, p.workspace) || ipPoint(p.from, p.workspace); if (c) p.points = [[...c], [...c]]; }
+  return done.size;
 }
 // shift these items as one so the box around them sits in the middle of the Tab (never off its top or left edge)
 function centerOn(items, to) {

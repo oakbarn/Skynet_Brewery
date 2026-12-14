@@ -43,9 +43,9 @@ assert.ok(!/Steam Slayer \(its drawing comes next/.test(app), 'the Vessel Device
 // the Steam Slayer sits right on the vessel's wall, no pipe out past it (his picture)
 assert.match(app, /const onWall = !face && !i && \(tight \|\| \/\^r\?\[sS\]teamSlayer\$\/\.test\(p\)\) && !!D\[0\];/);
 assert.match(app, /else if \(onWall\) at = \[g\.pot \? g\.x \+ g\.w \* potWalls\(g\.pot\)\[D\[0\] < 0 \? 0 : 1\] : D\[0\] < 0 \? g\.x : g\.x \+ g\.w, prevC\[1\]\];/, 'on the wall, not the handle');
-assert.match(app, /join = face \|\| onWall \|\| \(tight && i\) \? id => directJoin\(from, id, ws\)/, 'no pipe out of the wall');
+assert.match(app, /join = face \|\| onWall \|\| \(tight && i\) \? id => \{ const jp = directJoin\(from, id, ws\);/, 'no pipe out of the wall');
 // the Sparge Return: one tight daisy chain on the vessel's wall, sized to the vessel like the interview's Built picture (Fritz, 2026-12-06)
-assert.match(app, /function vbChainBuild\(g, k, pieces, valves, dir = null, tight = false\)/);
+assert.match(app, /function vbChainBuild\(g, k, pieces, valves, dir = null, tight = false, pipeIn = 0\)/);
 assert.match(app, /else if \(tight\) at = \[\.\.\.prevC\];/, 'each piece straight on the one before');
 
 assert.match(app, /if \(pieces\.length\) vbChainBuild\(g, 'sparge', pieces, how, null, true\);/);
