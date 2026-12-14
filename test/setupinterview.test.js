@@ -1299,7 +1299,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   console.log('default settings: Probe Type ok'); }
 
 // an All in One's Volume fills in Height and Diameter, and one Process name, one vessel (OakBarn Brewery, 2026-12-03, his 4.5 picture)
-{ const { aioVolumes, aioSizeOf, interviewPot, processTakenBy, sizeVolume, AIO_MODELS, aioModelsOf, aioModelOf, aioModelClean, aioGraphicOf } = await import('../public/setupinterview.js');
+{ const { aioVolumes, aioSizeOf, interviewPot, processTakenBy, processPickMissing, sizeVolume, AIO_MODELS, aioModelsOf, aioModelOf, aioModelClean, aioGraphicOf } = await import('../public/setupinterview.js');
   // the All in Ones are Default settings' (OakBarn Brewery, 2026-12-03): Skynet's own list until it is saved there
   const M = aioModelsOf({}), of = id => aioModelOf(M, id);
   assert.deepEqual(M.map(m => m.name), ['BrewZilla Gen 4', 'BrewZilla Gen 3', 'DigiBoil', 'Robobrew', 'Anvil Foundry', 'Braumeister', 'Clawhammer BIAB', 'Ss Brewtech eBIAB', 'Grainfather']);
@@ -1319,20 +1319,21 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.equal(aioModelsOf({ aioModels: [] }), AIO_MODELS); assert.equal(aioModelClean({ id: 'x', name: '' }), null);
   assert.equal(aioGraphicOf({ v1Box: { graphic: 'pot' } }, 'v1'), 'pot');
   for (const m of AIO_MODELS) assert.ok(fs.existsSync(new URL('../media/' + m.pic, import.meta.url)), m.pic);
-  // two Brew Kettles with probes and an All in One: three vessels could Boil, so all three start on Choose (OakBarn Brewery, 2026-12-14:
-  // "So if more than one, all become Choose"); Mash and HLT only the All in One: it keeps the first name free
+  // two Brew Kettles with probes and an All in One: three vessels could Boil, so they start in order, _1, _2, _3, changed on Brewing
+  // Processes (OakBarn Brewery, 2026-12-14, picked "Start in order, change at end"; was all on Choose); Mash and HLT only the All in One
   const a = { units: 'US', vesselCount: '3', v1Use: 'bk', v1Parts: { probe: 'fmlc' }, v2Use: 'bk', v2Parts: { probe: 'fmlc' }, v3Heat: 'aio' };
-  assert.equal(interviewPot(a, 'v1').process, '');
-  assert.equal(interviewPot(a, 'v2').process, '');
-  const w3 = interviewPot(a, 'v3'); assert.deepEqual([w3.process, w3.processMash, w3.processHlt], ['', 'skn_Mash_Temp_1', 'skn_HLT_Temp_1']);
-  assert.deepEqual([...processTakenBy(a, 'v3')], [], 'nothing picked yet: no ⛔');
-  // picked by hand on a later vessel: ⛔ on the earlier one too; the earlier one not set by hand stays on Choose
+  assert.equal(interviewPot(a, 'v1').process, 'skn_Boil_Temp_1');
+  assert.equal(interviewPot(a, 'v2').process, 'skn_Boil_Temp_2');
+  const w3 = interviewPot(a, 'v3'); assert.deepEqual([w3.process, w3.processMash, w3.processHlt], ['skn_Boil_Temp_3', 'skn_Mash_Temp_1', 'skn_HLT_Temp_1']);
+  assert.deepEqual([...processTakenBy(a, 'v3')], [['skn_Boil_Temp_1', 1], ['skn_Boil_Temp_2', 2]], 'in order: the ones before it have ⛔');
+  assert.equal(processPickMissing(a).length, 0, 'none on Choose: Brewing Processes shows them set, Next ▶ goes on');
+  // picked by hand on a later vessel: ⛔ on the earlier one too; the earlier one not set by hand takes the next one free
   const b = { ...a, v3Box: { process: 'skn_Boil_Temp_1' } };
   assert.equal(processTakenBy(b, 'v1').get('skn_Boil_Temp_1'), 3);
-  assert.equal(interviewPot({ ...a, v2Box: { process: 'skn_Boil_Temp_1' } }, 'v1').process, '', 'v1 not set by hand stays on Choose');
-  assert.deepEqual([...processTakenBy({ ...a, v1Box: { process: 'skn_Boil_Temp_2' } }, 'v3')], [['skn_Boil_Temp_2', 1]]);
+  assert.equal(interviewPot({ ...a, v2Box: { process: 'skn_Boil_Temp_1' } }, 'v1').process, 'skn_Boil_Temp_2', 'v1 not set by hand: next one free');
+  assert.deepEqual([...processTakenBy({ ...a, v1Box: { process: 'skn_Boil_Temp_2' } }, 'v3')], [['skn_Boil_Temp_2', 1], ['skn_Boil_Temp_1', 2]]);
   // Skynet Control? unticked: an All in One uses no names (the two Brew Kettles still share Boil)
-  assert.deepEqual([...processTakenBy({ ...a, v3Skynet: false }, 'v3').keys()], []);
+  assert.deepEqual([...processTakenBy({ ...a, v3Skynet: false }, 'v3').keys()], ['skn_Boil_Temp_1', 'skn_Boil_Temp_2']);
   assert.deepEqual([...processTakenBy({ ...b, v3Skynet: false }, 'v1').keys()], []);
   console.log('all in one: Volume sizes and one Process name per vessel ok'); }
 // "Elbow with ..." valves and Motorized Butterfly (OakBarn Brewery, 2026-12-03, his valve drop down picture; "Yes add that")
@@ -1793,22 +1794,25 @@ console.log('setup interview confirm from import tests passed');
 console.log('setup interview imported port dropdown tests passed');
 
 // Brewing Processes (OakBarn Brewery, 2026-12-14, his 4.39 Vessel # 6 picture): two or more vessels that could do one job (Boil, Mash,
-// HLT) all start on Choose, and the names are picked on one page after the last vessel; only one keeps the first name free
+// HLT) start in order (2026-12-14 804 test pick: "Start in order, change at end"), changed on one page after the last vessel
 { const m = await import('../public/setupinterview.js'), app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   const a = { units: 'US', vesselCount: '6', v1Use: 'hlt', v2Use: 'mlt', v3Use: 'bk', v4Heat: 'aio', v5Heat: 'aio', v6Heat: 'aio',
     v1Label: 'HLT', v2Label: 'MLT', v3Label: 'BK', v4Label: 'DigiBoil', v5Label: 'Foundry', v6Label: 'Brewzilla',
     v1Heat: 'element', v2Heat: 'noheat', v3Heat: 'element', v1Parts: { probe: 'fmlc' }, v2Parts: { probe: 'fmlc' }, v3Parts: { probe: 'fmlc' } };
   assert.deepEqual(m.processSharedOf(a), ['Brew Kettle', 'Mash Tun', 'HLT'], 'three All in Ones: every job has more than one vessel');
-  assert.equal(m.interviewPot(a, 'v3').process, '', 'the BK starts on Choose');
-  assert.deepEqual(['process', 'processMash', 'processHlt'].map(f => m.interviewPot(a, 'v6')[f]), ['', '', ''], 'the All in One too');
+  assert.equal(m.interviewPot(a, 'v3').process, 'skn_Boil_Temp_1', 'the first BK starts on _1');
+  assert.deepEqual(['process', 'processMash', 'processHlt'].map(f => m.interviewPot(a, 'v6')[f]), ['skn_Boil_Temp_4', 'skn_Mash_Temp_4', 'skn_HLT_Temp_4'], 'the last All in One on the next ones free');
   const rows = m.processPickRows(a);
   assert.deepEqual(rows.map(r => [r.word, r.vessels.map(x => x.n)]), [['Boil', [3, 4, 5, 6]], ['Mash', [2, 4, 5, 6]], ['HLT', [1, 4, 5, 6]]]);
-  assert.equal(m.processPickMissing(a).length, 12);
+  assert.equal(m.processPickMissing(a).length, 0, 'none on Choose: Next ▶ goes on');
   const q = m.SETUP_QUESTIONS.find(x => x.id === 'vesselProcs');
   assert.equal(q.kind, 'procpick'); assert.equal(q.noSkip, true);
   assert.ok(m.shownQuestions(a, ctx()).some(x => x.id === 'vesselProcs'), 'shown with a shared job');
   const ids = m.SETUP_QUESTIONS.map(x => x.id); assert.equal(ids.indexOf('vesselProcs'), ids.indexOf('v8BuildTab') + 1, 'right after the last vessel');
-  assert.match(m.answerError(q, true, a), /^BK: its Boil Process is still on Choose/);
+  assert.equal(m.answerError(q, true, a), null);
+  // more vessels than names (6 can Boil, 4 names): the fifth and sixth are on Choose until picked
+  const e = { ...a, v1Use: 'bk', v2Use: 'bk', v2Heat: 'element' };
+  assert.equal(m.interviewPot(e, 'v5').process, ''); assert.match(m.answerError(q, true, e), /^Foundry: its Boil Process is still on Choose/);
   // his Brew Day: the BrewZilla only an extra HLT; picks are kept on the vessel's box (the same as the box, like a clone)
   const b = { ...a, v3Box: { process: 'skn_Boil_Temp_1' }, v2Box: { process: 'skn_Mash_Temp_1' }, v1Box: { process: 'skn_HLT_Temp_1' },
     v4Box: { process: 'none', processMash: 'none', processHlt: 'skn_HLT_Temp_3' }, v5Box: { process: 'skn_Boil_Temp_2', processMash: 'skn_Mash_Temp_2', processHlt: 'none' },
@@ -1824,10 +1828,10 @@ console.log('setup interview imported port dropdown tests passed');
   assert.deepEqual(m.processSharedOf(c), []);
   assert.equal(m.interviewPot(c, 'v1').process, 'skn_Boil_Temp_1'); assert.equal(m.interviewPot(c, 'v2').process, 'skn_Mash_Temp_1');
   assert.ok(!m.shownQuestions(c, ctx()).some(x => x.id === 'vesselProcs'));
-  // two Boil Kettles: both on Choose, Mash keeps its own
+  // two Boil Kettles: in order, Mash keeps its own
   const d = { ...c, vesselCount: '3', v3Use: 'bk', v3Heat: 'element', v3Parts: { probe: 'fmlc' } };
   assert.deepEqual(m.processSharedOf(d), ['Brew Kettle']);
-  assert.deepEqual([m.interviewPot(d, 'v1').process, m.interviewPot(d, 'v2').process, m.interviewPot(d, 'v3').process], ['', 'skn_Mash_Temp_1', '']);
+  assert.deepEqual([m.interviewPot(d, 'v1').process, m.interviewPot(d, 'v2').process, m.interviewPot(d, 'v3').process], ['skn_Boil_Temp_1', 'skn_Mash_Temp_1', 'skn_Boil_Temp_2']);
   // the vessel box: Choose and None in a shared job's drop down; Choose never turned into a name
   assert.match(app, /const procOpts = \(w, vt\) => \{ const l = vesselProcesses\(vt\)\.map\(x => \[x, x\]\); return \(w\._procShared \|\| \[\]\)\.includes\(vt\) \? \[\['', 'Choose'\], \.\.\.l, \['none', 'None'\]\] : l; \};/);
   assert.match(app, /if \(sh && \['', 'none'\]\.includes\(work\.process \?\? ''\)\) return;/);
@@ -1842,6 +1846,6 @@ console.log('setup interview Brewing Processes tests passed');
   assert.equal(w2.vtype, 'USER: HERMS Bath', 'Other: its own General Type'); assert.equal(w2.process, '', 'Other: no Process name');
   assert.equal(m.processTakenBy(a, 'v2').size, 1, 'only Vessel 1 holds a name'); assert.deepEqual(m.processNamesOf(w2, a, 'v2'), []);
   assert.equal(m.interviewPot({ ...a, v2UseOther: '' }, 'v2').vtype, 'USER: Other', 'Other with nothing typed');
-  assert.equal(m.interviewPot({ ...a, v2Use: 'bk' }, 'v2').process, '', 'a second Boil Kettle: both on Choose, picked on Brewing Processes (2026-12-14)');
+  assert.equal(m.interviewPot({ ...a, v2Use: 'bk' }, 'v2').process, 'skn_Boil_Temp_2', 'a second Boil Kettle: next in order, changed on Brewing Processes (2026-12-14)');
   assert.equal(m.interviewPot({ ...a, v2Use: 'hlt' }, 'v2').vtype, 'HLT'); }
 console.log('setup interview Other General Type tests passed');

@@ -2133,6 +2133,10 @@ answers and changes nothing until **✔ Finish**.
   A pick there is the vessel box's too, and the box's is the page's, like a clone (kept on the vessel's box, `vNBox`). The page shows only
   with two or more vessels and only when a job has two or more (`processSharedOf` / `processPickRows`, public/setupinterview.js). Not
   built (offered as an option): picking which vessel does which job at Brew Day time, for a Brew Day that changes from the Interview's.
+  **CHANGED 2026-12-14 (804 test, OakBarn Brewery picked "Start in order, change at end"; "Most of the time there will be only 1"):**
+  two or more vessels for a job no longer start on Choose: they start in order, the first one skn_Boil_Temp_1, the next skn_Boil_Temp_2,
+  and so on (Mash, HLT the same), and Brewing Processes shows them set, to change the order. Choose (red, Next ▶ ⛔) is left only for a
+  vessel past the last name (more than 4 for one job). A pick (None too) is kept.
   Help 248.
 - **CHANGED 2026-11-28, running it again after ✔ Finish** (OakBarn Brewery: "If I start the interview again after all answers are
   done, do not skip, but the Brewery and Interface fields do not enter, but on the first page allow to start a new Brewery Schema and
@@ -10111,6 +10115,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-14: Rule 2.75 changed (OakBarn Brewery: "the PWM Pin should be allowed to be fixed or ignored"): 🔨 Save and Build all asks about a Port problem on one Skynet pop-up before it builds (pick another Port, use it anyway, or build without it), no browser confirm while it builds, and what was not built (or a stop) is a red pop-up that stays. Help 248 EN+FR. (thread "Fix Save and Build all building nothing")
 - 2026-12-14: Rule 6.46 Vessel parts: names are hints (a heater or probe named after an Interview vessel's Label takes its use; a probe named like a heater takes the heater's); rows: ticked first, then heaters with their probes, other probes, gas and solenoid valves, the rest, alike names together. Help 248 (and French).
 - 2026-12-14: Rule 6.46 What each On / Off Port runs: rows with no tick first, then the ticked ones, alike names together. Help 248 (and French).
+- 2026-12-14: Rule 2.75 changed again (804 test, OakBarn Brewery picked "Start in order, change at end"): two or more vessels for a job start in order (_1, _2, ...), Brewing Processes changes the order; Choose only past the last name. Help 248.
 - 2026-12-14: Rule 2.75 changed (OakBarn Brewery, his 4.39 Vessel # 6 picture: "So if more than one, all become Choose"): when two or more vessels could do a job (Boil, Mash, HLT), their Process boxes start on Choose (None is a pick) and a new page after the last vessel, Brewing Processes, picks each vessel's Process name; only one keeps the first name free. Help 248.
 - 2026-12-14: Rule 5.48 amended: double-click an EV or P circle on the Manifold Grid to give it its Interface and Port (imported Ports of that Interface first); the Ports pop-up after 🔨 Build starts on it. Help 254 (and French).
 - 2026-12-14: Rule 5.48 amended: Manifold Grid picture palette (his picture), FM Flow Meter, Select Device / Select Widget lists, CH = Counterflow Chiller, vessels picked by Label and never built on the grid. Help 254 (and French).

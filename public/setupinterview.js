@@ -635,11 +635,13 @@ export function interviewPot(a, v, box = true, taken = null, share = true) {
   // Vessel 1 Temperature Probe Default")
   if (!w.spargeProbeType && (a?.defProbeType || w.probeType)) w.spargeProbeType = a?.defProbeType || w.probeType;
   // 4d. Process: one of its General Type's; not set by hand, the first one no vessel before it uses
-  // a job two or more vessels could do (Brewing Processes, 2026-12-14): Choose until picked here or on Brewing Processes; None is a pick
+  // a job two or more vessels could do (Brewing Processes, 2026-12-14): in order until picked here or on Brewing Processes; None is a pick
   const shared = share && /^v\d+$/.test(v) ? processSharedOf(a) : [];
   w._procShared = shared;
   const tk = /^v\d+$/.test(v) ? taken || processTakenBefore(a, v) : new Set(), free = (k, l, t) => {
-    if (shared.includes(t)) { const x = bx?.[k]; w[k] = x === 'none' || l.includes(x) ? x : ''; return; }
+    // in order until picked (OakBarn Brewery, 2026-12-14, picked "Start in order, change at end" on his 804 test 4.3 markup): the first one
+    // free, as with one vessel (more vessels than names: Choose); a pick here or on Brewing Processes (None too) is kept
+    if (shared.includes(t)) { const x = bx?.[k]; w[k] = x === 'none' || l.includes(x) ? x : l.find(y => !tk.has(y)) || ''; return; }
     if (!(l.includes(w[k]) && bx?.[k] !== undefined)) w[k] = l.find(x => !tk.has(x)) || l[0] || ''; };
   free('process', vesselProcesses(w.vtype), w.vtype);
   // an All in One among 2 or more vessels: its own box (OakBarn Brewery, 2026-12-02, his 4.5 picture): All in One, Center Low Outlet,
