@@ -13,12 +13,12 @@ export const MG_CODES = [
   ['EV', 'Motorized Valve', 'inline'], ['MV', 'Manual Valve', 'inline'], ['CV', 'Check Valve', 'inline'], ['FM', 'Flow Meter', 'inline'],
   ['P', 'Pump', 'hosed'], ['CH', 'Counterflow Chiller', 'hosed'], ['RIMS', 'RIMS tube', 'hosed'], ['HB', 'Hose Bib (tap water)', 'end'],
   ['HLT', 'Hot Liquor Tank', 'vessel'], ['MT', 'Mash Tun', 'vessel'], ['BK', 'Boil Kettle', 'vessel'], ['FV', 'Fermentor', 'vessel'],
-  ['J', 'Joint (a Tee, Elbow or Cross)', 'joint']];
+  ['J', 'Joint (a Tee, Elbow or Cross)', 'joint'], ['T', 'Tee', 'joint'], ['E', 'Elbow', 'joint']];
 export const mgKind = code => MG_CODES.find(([c]) => c === code)?.[2] || 'joint';
 export const mgWord = code => MG_CODES.find(([c]) => c === code)?.[1] || code;
 // the most lines a circle takes
 const MAX_LINES = { inline: 2, hosed: 2, end: 1, vessel: 2, joint: 4 };
-export const mgMaxLines = code => MAX_LINES[mgKind(code)];
+export const mgMaxLines = code => code === 'T' ? 3 : code === 'E' ? 2 : MAX_LINES[mgKind(code)];
 // the grid: its points, and the room between them on the page and on the Build Tab
 export const MG = { cols: 16, rows: 10, cell: 48, pad: 30, build: 150 };
 
@@ -27,12 +27,32 @@ export const MG = { cols: 16, rows: 10, cell: 48, pad: 30, build: 150 };
 export const MG_PALETTE = [
   { code: 'EV', dir: 'V', word: 'Vertical Motorized Valve' }, { code: 'EV', dir: 'H', word: 'Horizontal Motorized Valve' },
   { code: 'MV', dir: 'V', word: 'Vertical Manual Valve' }, { code: 'MV', dir: 'H', word: 'Horizontal Manual Valve' },
-  { code: 'HB', word: 'Manual Hose Bib' }, { code: 'P', word: 'Brew Pump' }, { code: 'RIMS', word: 'RIMS Tube' }, { code: 'FM', word: 'Flow Meter' }];
+  { code: 'HB', word: 'Manual Hose Bib' }, { code: 'P', word: 'Brew Pump' }, { code: 'RIMS', word: 'RIMS Tube' }, { code: 'FM', word: 'Flow Meter' },
+  // a Tee and an Elbow to place by hand (OakBarn Brewery, 2026-12-14: "add Tee and Elbows for placement still if a user makes a right
+  // angle join it becomes an elbow and a tee can be joined from the top or bottom and the graphic shifts"): built as a Joint is, the
+  // picture turned to its lines
+  { code: 'T', word: 'Tee' }, { code: 'E', word: 'Elbow' }];
+// the ways a circle's lines leave it: [dc, dr] each
+export function mgArmsAt(m, n) {
+  return mgLinesOf(m, n.id).map(l => { const p = mgRoute(m, l); if (p.length < 2) return null;
+    const [a, b] = p[0][0] === n.c && p[0][1] === n.r ? [p[0], p[1]] : [p[p.length - 1], p[p.length - 2]];
+    return [Math.sign(b[0] - a[0]), Math.sign(b[1] - a[1])]; }).filter(Boolean);
+}
+// how far a Tee or Elbow picture turns (clockwise) to meet its lines: the Elbow picture goes Right and Down, the Tee's Left, Right and Up
+const ROT = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+const turned = (d, r) => { let i = ROT.findIndex(x => x[0] === d[0] && x[1] === d[1]); return ROT[(i + r / 90) % 4]; };
+function fitRot(base, arms) {
+  for (const r of [0, 90, 180, 270]) { const got = base.map(d => turned(d, r)); if (arms.every(a => got.some(g => g[0] === a[0] && g[1] === a[1]))) return r; }
+  return 0;
+}
 // a circle's Skynet picture (the one 🔨 Build puts on the Tab): { src, rot } (rot 90: the level picture turned up and down), or null
 const PIC = 'Images/Skynet/';
-export function mgPicOf(n) {
-  const v = n?.dir === 'V';
+export function mgPicOf(n, m = null) {
+  const v = n?.dir === 'V', arms = m && n?.id != null ? mgArmsAt(m, n) : [];
   switch (n?.code) {
+    case 'E': return { src: PIC + 'Other_Equipment/Skynet_TC15_Elbow_90.svg', rot: fitRot([[1, 0], [0, 1]], arms) };
+    // a Tee with its run left and right: its branch goes up unless a line comes in from below
+    case 'T': return { src: PIC + 'Other_Equipment/Skynet_TC15_EqualTee.svg', rot: fitRot([[-1, 0], [1, 0], [0, -1]], arms) };
     case 'EV': return { src: PIC + (v ? 'Valves/Motorized_TC15_Ball_Valve_Vertical.svg' : 'Valves/Motorized_TC15_Ball_Valve_Horizontal.svg'), rot: 0 };
     case 'MV': return { src: PIC + 'Valves/Valve_Manual_ClosedH.svg', rot: v ? 90 : 0 };
     case 'CV': return { src: PIC + 'Valves/Valve_Check.svg', rot: v ? 90 : 0 };
@@ -106,7 +126,7 @@ export function mgAddLine(m, a, b, turn) {
   for (const n of [A, B]) if (mgLinesOf(m, n.id).length >= mgMaxLines(n.code)) return { error: `${mgLabel(m, n) || 'That Joint'} takes ${mgMaxLines(n.code) === 1 ? 'one line' : `${mgMaxLines(n.code)} lines`} at most.` };
   // a line that has to turn leaves a valve set Vertical up or down, and comes into one set Horizontal from the side
   if (!turn && A.c !== B.c && A.r !== B.r && (A.dir === 'V' || B.dir === 'H')) turn = 'col';
-  const l = { id: m.next++, a, b, ...(turn === 'col' ? { turn } : {}) };
+  const l = { id: m.next++, a, b, ...(turn === 'col' ? { turn } : {}), ...(m.hoseNext ? { hose: true } : {}) };
   // the line may not run over another circle, nor along another line
   const pts = stepsOf(mgRoute({ nodes: m.nodes }, l)), inner = pts.slice(1, -1);
   if (inner.some(([c, r]) => mgNodeAt(m, c, r))) { if (!turn) return mgAddLine(m, a, b, 'col'); return { error: 'The line would run over another circle. Put a Joint where it should meet it.' }; }
@@ -125,12 +145,15 @@ export function mgProblems(m) {
   const out = [];
   if (!m.nodes.length) out.push('Put some circles on the grid first.');
   for (const n of m.nodes) {
-    const ls = mgLinesOf(m, n.id), k = mgKind(n.code), name = mgLabel(m, n) || 'A Joint';
-    if (!ls.length) { out.push(`${name} has no line.`); continue; }
+    const ls = mgLinesOf(m, n.id), k = mgKind(n.code), name = mgLabel(m, n) || (n.code === 'T' ? 'A Tee' : n.code === 'E' ? 'An Elbow' : 'A Joint');
+    // a vessel placeholder with no line is fine: nothing is built for it
+    if (!ls.length) { if (k !== 'vessel') out.push(`${name} has no line.`); continue; }
     if (k === 'joint' && ls.length < 2) out.push(`${name} has one line only: a line can end on any circle, so it is not needed.`);
     if ((k === 'inline' || k === 'joint') && ls.length === 2) {
       const ds = ls.map(l => { const p = mgRoute(m, l), mine = p[0][0] === n.c && p[0][1] === n.r; return dirOf(mine ? p[0] : p[p.length - 1], mine ? p[1] : p[p.length - 2]); });
       if (k === 'inline' && !opposite(ds[0], ds[1])) out.push(`${name} is on a turn: a valve sits on a straight line. Move it, or put a Joint at the turn.`);
+      if (n.code === 'E' && opposite(ds[0], ds[1])) out.push(`${name} has its two lines straight through: an Elbow turns. Move a line, or use a Joint.`);
+      if (n.code === 'T') out.push(`${name} has two lines: a Tee takes a third one (from the top or the bottom).`);
     }
     if (n.dir && ls.length) {
       const d = (l => { const p = mgRoute(m, l), mine = p[0][0] === n.c && p[0][1] === n.r; return dirOf(mine ? p[0] : p[p.length - 1], mine ? p[1] : p[p.length - 2]); })(ls[0]);
@@ -152,7 +175,7 @@ export function mgPlan(m, { cell = MG.build, x0 = 0, y0 = 0 } = {}) {
     const route = mgRoute(m, l);
     for (let i = 1; i < route.length; i++) {
       const A = pt(...route[i - 1]), B = pt(...route[i]);
-      A.arms.push({ d: dirOf(route[i - 1], route[i]), to: B.key }); B.arms.push({ d: dirOf(route[i], route[i - 1]), to: A.key });
+      A.arms.push({ d: dirOf(route[i - 1], route[i]), to: B.key, hose: !!l.hose }); B.arms.push({ d: dirOf(route[i], route[i - 1]), to: A.key, hose: !!l.hose });
     }
   }
   for (const p of pts.values()) {
@@ -169,11 +192,11 @@ export function mgPlan(m, { cell = MG.build, x0 = 0, y0 = 0 } = {}) {
   for (const p of pts.values()) {
     if (!stop(p)) continue;
     for (const arm of p.arms) {
-      let prev = p, cur = pts.get(arm.to); const through = [];
-      while (!stop(cur)) { if (cur.what === 'item') through.push(cur.key); const nx = cur.arms.find(a => a.to !== prev.key); prev = cur; cur = pts.get(nx.to); }
+      let prev = p, cur = pts.get(arm.to), hose = !!arm.hose; const through = [];
+      while (!stop(cur)) { if (cur.what === 'item') through.push(cur.key); const nx = cur.arms.find(a => a.to !== prev.key); hose ||= !!nx.hose; prev = cur; cur = pts.get(nx.to); }
       const id = [p.key, arm.d.join(), cur.key].join('>'), back = [cur.key, cur.arms.find(a => a.to === prev.key).d.join(), p.key].join('>');
       if (seen.has(back)) continue; seen.add(id);
-      runs.push({ a: p.key, aDir: arm.d, b: cur.key, bDir: cur.arms.find(a => a.to === prev.key).d, through });
+      runs.push({ a: p.key, aDir: arm.d, b: cur.key, bDir: cur.arms.find(a => a.to === prev.key).d, through, ...(hose ? { hose: true } : {}) });
     }
   }
   return { points: [...pts.values()], runs, cell };
@@ -188,12 +211,13 @@ export function mgSvg(m, { sel = null, from = null, scale = 1, media = null } = 
   for (let c = 0; c < MG.cols; c++) for (let r = 0; r < MG.rows; r++) o.push(`<circle data-c="${c}" data-r="${r}" cx="${X(c)}" cy="${Y(r)}" r="3" fill="#6b7178"/>`);
   for (const l of m.lines) {
     const p = mgRoute(m, l).map(([c, r]) => `${X(c)},${Y(r)}`).join(' '), on = sel?.line === l.id;
-    o.push(`<polyline data-line="${l.id}" points="${p}" fill="none" stroke="${on ? '#f2c94c' : '#c9ced3'}" stroke-width="${on ? 9 : 7}" stroke-linejoin="round"/>`);
+    // a Hose line: green and dashed (Pipe or Hose, OakBarn Brewery, 2026-12-14: "Lines as Pipes or Hose. Toggle between them")
+    o.push(`<polyline data-line="${l.id}" points="${p}" fill="none" stroke="${on ? '#f2c94c' : l.hose ? '#4caf50' : '#c9ced3'}" stroke-width="${on ? 9 : 7}" stroke-linejoin="round"${l.hose ? ' stroke-dasharray="12 6"' : ''}/>`);
     o.push(`<polyline data-line="${l.id}" points="${p}" fill="none" stroke="transparent" stroke-width="18"/>`);      // easier to click
   }
   const fill = { inline: '#2e9e5b', hosed: '#c0392b', end: '#3a7bd5', vessel: '#9aa3ab', joint: '#7d8790' };
   for (const n of m.nodes) {
-    const k = mgKind(n.code), on = sel?.node === n.id || from === n.id, pic = media ? mgPicOf(n) : null, rr = k === 'joint' ? 8 : k === 'vessel' ? 21 : pic ? 21 : 18, t = mgLabel(m, n);
+    const k = mgKind(n.code), on = sel?.node === n.id || from === n.id, pic = media ? mgPicOf(n, m) : null, rr = k === 'joint' && !pic ? 8 : k === 'vessel' ? 21 : pic ? 21 : 18, t = mgLabel(m, n);
     o.push(`<g data-node="${n.id}">${n.label || n.port ? `<title>${esc([n.label, n.port ? `${n.port.iface} Port ${n.port.port}${n.port.close ? ` + ${n.port.close}` : ''}` : ''].filter(Boolean).join(': '))}</title>` : ''}<circle cx="${X(n.c)}" cy="${Y(n.r)}" r="${rr}" fill="${fill[k]}" stroke="${on ? '#f2c94c' : '#e7eaed'}" stroke-width="${on ? 4 : 2}"/>`);
     // with pictures (the dialog): the white circle with its picture in it, red edge, its code under it (his picture)
     // a vessel picked by its Label: the Label under it
@@ -225,7 +249,7 @@ export function mgToFile(m) {
   for (const n of m.nodes) { const b = n.code; used[b] = (used[b] || 0) + 1; names.set(n.id, `${b}${used[b]}`); }
   return { [MG_FILE_KEY]: 1, cols: MG.cols, rows: MG.rows,
     circles: m.nodes.map(n => ({ name: names.get(n.id), code: n.code, col: n.c, row: n.r, ...(n.dir ? { dir: n.dir } : {}), ...(n.label ? { label: n.label } : {}), ...(n.port ? { port: { ...n.port } } : {}) })),
-    lines: m.lines.map(l => [names.get(l.a), names.get(l.b)]) };
+    lines: m.lines.map(l => [names.get(l.a), names.get(l.b), ...(l.hose ? ['hose'] : [])]) };
 }
 // a circle's starting Interface and Port: { iface, port, close? } (close: a Dual Throw valve's second Port), or null
 export function mgPortOf(p) {
@@ -253,6 +277,7 @@ export function mgFromFile(text) {
     const [a, b] = Array.isArray(l) ? l : [l?.from, l?.to], A = byName.get(String(a ?? '').trim().toUpperCase()), B = byName.get(String(b ?? '').trim().toUpperCase());
     if (!A || !B) { problems.push(`The line ${a} to ${b} names a circle that is not there; it was left out.`); continue; }
     const r = mgAddLine(m, A, B); if (r.error) problems.push(`The line ${a} to ${b}: ${r.error}`);
+    else if ((Array.isArray(l) ? String(l[2] ?? '') : l?.hose === true ? 'hose' : '').toLowerCase() === 'hose') r.hose = true;      // a Hose line
   }
   return { m, problems };
 }

@@ -26,11 +26,12 @@ La grille est gardée : elle se rouvre comme vous l'avez laissée, depuis l'un o
 | **HB** | Un robinet d'eau (Hose Bib, eau du réseau), une seule ligne. |
 | **HLT**, **MT**, **BK**, **FV** | Une extrémité de cuve : Hot Liquor Tank, Mash Tun, Boil Kettle, fermenteur. Aucune cuve n'est construite : la ligne est reliée à cette cuve. |
 | **•** Joint | Un simple point où des lignes se rejoignent : il devient un té, un coude ou une croix. |
+| **T** Tee, **E** Elbow | Placé à la main. Son image tourne selon ses lignes : la branche d'un té monte, ou descend quand sa troisième ligne vient d'en bas. Un Joint simple à angle droit devient toujours un coude de lui-même. |
 
 ## Dessiner {#drawing}
 
 La rangée du haut montre chaque pièce avec son image Skynet : **Vertical Motorized Valve**, **Horizontal Motorized Valve**, **Vertical
-Manual Valve**, **Horizontal Manual Valve**, **Manual Hose Bib**, **Brew Pump**, **RIMS Tube** et **Flow Meter**. Les moins courantes
+Manual Valve**, **Horizontal Manual Valve**, **Manual Hose Bib**, **Brew Pump**, **RIMS Tube**, **Flow Meter**, **Tee** et **Elbow**. Les moins courantes
 sont dans deux listes après elles : **Select Device** (clapet anti-retour, Counterflow Chiller, Joint) et **Select Widget** (vos cuves,
 par leur libellé : celles du Build Tab et celles que le Setup Interview a faites ; une ligne rejoint cette cuve, aucune cuve n'est
 construite ici). Chaque cercle sur la grille montre la même image. À l'ouverture de la grille, chacune de ces cuves est déjà sur la
@@ -38,6 +39,8 @@ rangée du haut, par son libellé, prête pour ses lignes. Sur la grille du Setu
 une cuve côté chaud : ses pages s'ouvrent, puis la grille revient avec votre dessin gardé.
 
 1. Cliquez une image (ou choisissez dans une liste), puis un point de la grille pour l'y poser. Continuez à cliquer pour en poser d'autres.
+   **▬ Pipe** ou **〰 Hose** règle comment les lignes suivantes sont construites ; avec une ligne choisie, elle change aussi. Une ligne
+   Hose est verte et en pointillés, et elle est construite en tuyau souple.
 2. Cliquez un cercle, puis un autre cercle : une ligne les relie. Une ligne entre deux cercles qui ne sont ni sur la même rangée ni
    sur la même colonne tourne une fois (un coude). Échap arrête une ligne.
 3. Cliquez un cercle ou une ligne pour le choisir, puis **🗑 Delete** (ou la touche Suppr). Les lignes d'un cercle partent avec lui.
@@ -99,6 +102,7 @@ Vous pouvez l'écrire vous-même, ou le faire écrire par une IA extérieure à 
 - **col** va de 0 à 15, de gauche à droite ; **row** de 0 à 9, de haut en bas. Un seul cercle par point.
 - Chaque **name** n'est utilisé qu'une fois ; chaque ligne relie deux noms.
 - **dir** (une vanne seulement, et seulement si vous le voulez) : **H** pour horizontale, **V** pour verticale.
+- Une ligne avec un troisième mot **"hose"** est construite en tuyau souple : `["P1", "CH1", "hose"]`.
 
 ## Instructions pour une IA extérieure {#instructions-for-an-outside-ai}
 
@@ -113,6 +117,7 @@ The drawing has circles, each with a code written in it, joined by lines.
 Codes: EV = motorized valve, MV = manual valve, CV = check valve, FM = flow meter, P = pump, CH = chiller, RIMS = RIMS tube,
 HB = hose bib (tap water), HLT = hot liquor tank, MT = mash tun, BK = boil kettle, FV = fermentor,
 J = a joint (a dot or a place where lines meet or branch, with no code).
+T = a tee, E = an elbow (when the drawing names them).
 
 Rules:
 1. Put the circles on a grid of 16 columns (col 0 to 15, left to right) and 10 rows (row 0 to 9, top to bottom),
@@ -124,6 +129,7 @@ Rules:
    For a valve (EV, MV, CV) add "dir": "H" when it sits on a level line, "V" when on an up and down line.
 6. Each line joins two names. A line may bend once with no circle at the bend; where it bends more than once, add a J
    at each bend after the first. A line that ends on another line gets a J where they meet.
+   A line drawn as a hose (wavy, dashed or marked hose) is written with a third word: ["P1", "CH1", "hose"].
 
 The format:
 { "skynetManifoldGrid": 1,

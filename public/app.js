@@ -8752,6 +8752,7 @@ const MG_TIPS = {
   open: 'Open a Manifold Grid file (.json), for example one an outside AI wrote from a picture of your drawing.',
   save: 'Save the grid as a Manifold Grid file (.json).',
   clear: 'Take every circle and line off the grid.',
+  hose: 'Draw the lines as Pipe or as Hose. With a line picked, it changes that line too. A Hose line is green and dashed.',
   impFile: 'Open the file the Importer saved: its Interfaces come into the Setup Interview, and its motorized valves and pumps can go on the grid with their Ports.',
   dir: 'Set the valve picked Horizontal (↔) or Vertical (↕): its lines leave it that way. Press it again to let its lines decide.',
   imp: 'Put the motorized valves and pumps of the Importer\'s file on the grid, where they sat on their Tab, and each vessel over its Temperature Probe. Each one keeps its Label and starts on its own Interface and Port after 🔨 Build. Then draw the lines.',
@@ -8853,10 +8854,17 @@ function manifoldGridDialog({ build = true, importer = null, addVessel = null } 
     const pickedValve = () => pick?.node && m.nodes.find(n => n.id === pick.node && MG_DIR_CODES.includes(n.code));
     const dirBtn = (d, w) => h('button', { type: 'button', 'data-help': MG_TIPS.dir, onclick: () => { const n = pickedValve(); if (n) { mgSetDir(m, n.id, n.dir === d ? '' : d); draw(); } } }, w);
     const hBtn = dirBtn('H', '↔ Horizontal'), vBtn = dirBtn('V', '↕ Vertical');
+    // Lines as Pipe or Hose (OakBarn Brewery, 2026-12-14: "Lines as Pipes or Hose. Toggle between them"): the next lines drawn, and the
+    // line picked
+    const lineBtn = (hose, w) => h('button', { type: 'button', 'data-help': MG_TIPS.hose, onclick: () => { m.hoseNext = hose;
+      const l = pick?.line && m.lines.find(x => x.id === pick.line); if (l) { if (hose) l.hose = true; else delete l.hose; } draw(); } }, w);
+    const pipeBtn = lineBtn(false, '▬ Pipe'), hoseBtn = lineBtn(true, '〰 Hose');
     function draw() {
       pic.innerHTML = mgSvg(m, { sel: pick, from, media });
       const pr = mgProblems(m); probs.replaceChildren(...pr.map(t => h('div', { class: 'warnTxt' }, '⚠ ' + t)));
       del.disabled = !pick; bld.disabled = !!pr.length;
+      const pl = pick?.line && m.lines.find(x => x.id === pick.line), hz = pl ? !!pl.hose : !!m.hoseNext;
+      pipeBtn.classList.toggle('on', !hz); hoseBtn.classList.toggle('on', hz);
       const vv = pickedValve(); hBtn.disabled = vBtn.disabled = !vv; hBtn.classList.toggle('on', vv?.dir === 'H'); vBtn.classList.toggle('on', vv?.dir === 'V');
       const pn = pick?.node && m.nodes.find(n => n.id === pick.node);
       const fn = from && m.nodes.find(n => n.id === from);
@@ -8918,7 +8926,7 @@ function manifoldGridDialog({ build = true, importer = null, addVessel = null } 
     dlg.oncancel = ev => { ev.preventDefault(); if (from) { from = null; draw(); } else done(null); };
     bld.onclick = () => done(m);
     dlg.append(h('div', { class: 'bar dlgBar' }, h('h3', {}, '▦ Manifold Grid ', helpIcon(['manifold-grid'], () => done(null))), h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' }, bld, close, x)),
-      tools, h('div', { class: 'bar' }, del, hBtn, vBtn, impF, fromImp, open, saveF, clear, fileIn), note, pic, probs);
+      tools, h('div', { class: 'bar' }, del, hBtn, vBtn, pipeBtn, hoseBtn, impF, fromImp, open, saveF, clear, fileIn), note, pic, probs);
     drawTools(); draw(); dlg.showModal();
   });
 }
@@ -8963,7 +8971,8 @@ function gridBuild(m, ws) {
   const bt = draft.workspaces.find(w => w.name === ws); if (bt) { bt.width = Math.max(+bt.width || 1600, x0 + (MG.cols - 1) * MG.build + 300); bt.height = Math.max(+bt.height || 900, y0 + (MG.rows - 1) * MG.build + 300); }
   const size = defPipeIn(), out = { pipes: 0, fits: 0, items: 0, notes: [], ports: [], start: new Map() };      // start: the Interface and Port each starts on (an imported circle)
   const open = c => ({ id: null, c: c.map(Math.round) });
-  const run = (A, B) => { const p = vbPipe(ws, A.id, B.id, A.c, B.c, size); out.pipes++;
+  const run = (A, B, hose = false) => { const p = vbPipe(ws, A.id, B.id, A.c, B.c, size); out.pipes++;
+    if (hose) { p.hose = true; p.size = String(defHoseIn()); stampIpType(p); }      // a Hose line (OakBarn Brewery, 2026-12-14)
     if (!A.id) p.from = endCoupling(p.points, 0, 1, ws); if (!B.id) p.to = endCoupling(p.points, 1, 0, ws); return p; };
   // a TC fitting with its middle on `at`, its arms the ways given; returns its arms' ends in that order ({ id, c })
   const fit = (tpl, at, dirs) => {
@@ -9010,7 +9019,7 @@ function gridBuild(m, ws) {
     if (p.what === 'hosed') { for (const d of dirs) ends.set(endKey(p.key, d), open(add(p.at, d, 95))); later.push(p); continue; }
     if (p.what === 'vessel') { for (const d of dirs) ends.set(endKey(p.key, d), open(add(p.at, d, 40))); later.push(p); }
   }
-  for (const r of P.runs) run(ends.get(endKey(r.a, r.aDir)), ends.get(endKey(r.b, r.bDir)));
+  for (const r of P.runs) run(ends.get(endKey(r.a, r.aDir)), ends.get(endKey(r.b, r.bDir)), !!r.hose);
   // the valves on a straight line: cut into their pipe (Rule 5.26)
   for (const p of [...P.points.filter(q => q.what === 'item'), ...later.filter(q => q.what === 'itemEnd')]) {
     const n = p.node, level = p.arms[0].d[1] === 0;

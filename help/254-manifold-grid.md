@@ -25,11 +25,12 @@ The grid is kept: it opens again the way you left it, from either place.
 | **HB** | A Hose Bib (tap water), one line only. |
 | **HLT**, **MT**, **BK**, **FV** | A vessel end: Hot Liquor Tank, Mash Tun, Boil Kettle, Fermentor. No vessel is built: the line is joined to that vessel. |
 | **•** Joint | A plain point where lines meet: it becomes a Tee, an Elbow or a Cross. |
+| **T** Tee, **E** Elbow | Placed by hand. Its picture turns to its lines: a Tee's branch goes up, or down when its third line comes from below. A right angle join of a plain Joint still becomes an Elbow by itself. |
 
 ## Drawing
 
 The top row shows each piece with its Skynet picture: **Vertical Motorized Valve**, **Horizontal Motorized Valve**, **Vertical Manual
-Valve**, **Horizontal Manual Valve**, **Manual Hose Bib**, **Brew Pump**, **RIMS Tube** and **Flow Meter**. The less common ones are
+Valve**, **Horizontal Manual Valve**, **Manual Hose Bib**, **Brew Pump**, **RIMS Tube**, **Flow Meter**, **Tee** and **Elbow**. The less common ones are
 in two lists after them: **Select Device** (Check Valve, Counterflow Chiller, Joint) and **Select Widget** (your vessels, by their
 Label: the ones on the Build Tab and the ones the Setup Interview made; a line joins that vessel, no vessel is built here). Each
 circle on the grid shows the same picture. When the grid opens, each of those vessels is already on the top row by its Label, ready
@@ -37,6 +38,8 @@ for its lines. On the Setup Interview's grid, **Select Widget > ➕ Build a vess
 open, then the grid comes back with your drawing kept.
 
 1. Click a picture (or pick from a list), then click a point of the grid to put it there. Keep clicking to put more.
+   **▬ Pipe** or **〰 Hose** sets how the next lines are built; with a line picked, it changes that line too. A Hose line is green
+   and dashed, and is built as a hose.
 2. Click a circle, then another circle: a line joins them. A line between two circles that are not on one row or column turns once
    (an Elbow). Esc stops a line.
 3. Click a circle or a line to pick it, then **🗑 Delete** (or the Delete key). A circle's lines go with it.
@@ -93,6 +96,7 @@ one yourself, or have an outside AI write it from a picture of your drawing. It 
 - **col** is 0 to 15, left to right; **row** is 0 to 9, top to bottom. One circle on a point.
 - Each **name** is used once; each line joins two names.
 - **dir** (a valve only, and only when you want it): **H** for Horizontal, **V** for Vertical.
+- A line with a third word **"hose"** is built as a hose: `["P1", "CH1", "hose"]`.
 
 ## Instructions for an outside AI
 
@@ -107,6 +111,7 @@ The drawing has circles, each with a code written in it, joined by lines.
 Codes: EV = motorized valve, MV = manual valve, CV = check valve, FM = flow meter, P = pump, CH = chiller, RIMS = RIMS tube,
 HB = hose bib (tap water), HLT = hot liquor tank, MT = mash tun, BK = boil kettle, FV = fermentor,
 J = a joint (a dot or a place where lines meet or branch, with no code).
+T = a tee, E = an elbow (when the drawing names them).
 
 Rules:
 1. Put the circles on a grid of 16 columns (col 0 to 15, left to right) and 10 rows (row 0 to 9, top to bottom),
@@ -118,6 +123,7 @@ Rules:
    For a valve (EV, MV, CV) add "dir": "H" when it sits on a level line, "V" when on an up and down line.
 6. Each line joins two names. A line may bend once with no circle at the bend; where it bends more than once, add a J
    at each bend after the first. A line that ends on another line gets a J where they meet.
+   A line drawn as a hose (wavy, dashed or marked hose) is written with a third word: ["P1", "CH1", "hose"].
 
 The format:
 { "skynetManifoldGrid": 1,
