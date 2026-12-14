@@ -2509,6 +2509,7 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 .mgDlg > .mgPic svg { height: 100%; }      /* fits its box, the grid's shape kept (preserveAspectRatio meet) */
 .mgPic [data-node], .mgPic [data-line] { cursor: pointer; }
 .mgNote { margin: 4px 0; }
+.mgNote.mgStep { font-size: 1.1em; font-weight: 600; color: #f2c94c; }      /* what to click next, over the grid (804 test: "How do you add a Pipe") */
 .mgProbs { margin: 4px 0; }
 /* the 1-Wire Index box fits its line (Rule 6.37): its circuit lines are short, the rest is in each line's title */
 .owPickBox { min-width: 0; max-width: 100%; }

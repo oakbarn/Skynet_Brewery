@@ -76,7 +76,7 @@ import { APPLIANCES, isAppliance, setpointWords } from './appliance.js';
 import { HYDRO_MODELS, HYDRO_MODEL_KEYS, HYDRO_CONNECTIONS, TILT_COLOR_NAMES, GRAVITY_UNITS, GRAPH_GRAVITY, gravitySeries, hydroModel, hydroConnection, hydroGrey, hydroMissing, hydroClash, readSg } from './hydrometer.js';
 import { VB_FERM, vbFermWant } from './vesselbuilder.js';
 import { heaterOther, POT_TEMPLATE, POT_TEMP_PICK, PROBE4_MORE, HAND_TEMPS, probe4Read, TEMP_READ, TEMP_KIND_TIP, DEF_TEMP_TIP, EXTERNAL_ACK, tempKindOk, POT_VALVES, potFitMotor, POT_OUTLET, POT_OUTLET_TIP, POT_PROBE, POT_PROBE_TIP, POT_TANGENTIAL, POT_TANGENTIAL_TIP, POT_SIGHT, POT_VOLSENSOR, POT_HEAT, POT_HEATER, POT_GAS, POT_IGNITER, POT_GAS_WARNING, POT_SPARGE, POT_SPARGE_SHUT, POT_HERMS, POT_HERMS_MAT, POT_HERMS_IN, potHermsKeys, POT_SPARGE_TEE, POT_STEAM, STEAM_PICKS, steamPickOf, steamPickRead, steamRd, POT_IP_TYPES, POT_TEMP, POT_TEMP_MOUNT, POT_FLOAT_LOC, POT_FLOAT_NC, potIsMash, potStart, potSpots, potFreePlaces, potProblems, potSvg, potAspect, potWalls } from './vesselpot.js';
-import { MG, MG_CODES, MG_PALETTE, mgPicOf, mgKind, mgNodeAt, mgCornerAt, mgNew, mgAddNode, mgAddLine, mgDelNode, mgDelLine, mgProblems, mgPlan, mgSvg, mgLabel, mgToFile, mgFromFile, mgSetDir, MG_DIR_CODES } from './manifoldgrid.js';      // the Manifold Grid (Rule 5.48)
+import { MG, MG_CODES, MG_PALETTE, mgPicOf, mgKind, mgWord, mgNodeAt, mgCornerAt, mgNew, mgAddNode, mgAddLine, mgDelNode, mgDelLine, mgProblems, mgPlan, mgSvg, mgLabel, mgToFile, mgFromFile, mgSetDir, MG_DIR_CODES } from './manifoldgrid.js';      // the Manifold Grid (Rule 5.48)
 import { VB_GENERAL, vbUserType, vbRealGallons, VB_PIECE_TPL, VB_OPENING_WORD, vbPieceList, vbChainClean, vbChainProblems } from './vesselbuilder.js';
 import { forShow, toMetric } from './unitconvert.js';
 import { needsTurn, unitShown, showLetter, tShow, dShow, tBack, boxShow, boxBack } from './tempshow.js';
@@ -8834,13 +8834,14 @@ function premadeBuild(vessels, pumps, plan, ws) {
 // The same grid from the Setup Interview (Draw my Own) and the Build Tab's Add equipment ➕ list ("Both"). The last grid is kept on the
 // Brain (brewDefaults.mfGrid, the Manifold Grid file) so it opens again as it was left. Pure parts: public/manifoldgrid.js.
 const MG_TIPS = {
+  move: 'Move the vessel picked on the top row to the left or right: it swaps places with the next vessel.',
   tool: 'Pick a circle, then click a point of the grid to put it there. Click a circle, then another circle, to draw a line between them. Double-click a Motorized Valve or Pump to give it its Interface and Port.',
   del: 'Delete the circle or line picked (its lines go with a circle). The Delete key does the same.',
   build: 'Build it on the 🔨 Build Tab: the pipes, a Tee where three lines meet, an Elbow where a line turns, a Cross where four meet, and each valve, pump and piece of equipment. Then pick the Interface and Port of each piece that needs one.',
   open: 'Open a Manifold Grid file (.json), for example one an outside AI wrote from a picture of your drawing.',
   save: 'Save the grid as a Manifold Grid file (.json).',
   clear: 'Take every circle and line off the grid.',
-  hose: 'Draw the lines as Pipe or as Hose. With a line picked, it changes that line too. A Hose line is green and dashed.',
+  hose: 'Pick Pipe or Hose, then click a circle and a second circle to join them. It stays picked until you pick something else. With a line picked, it changes that line too. A Hose line is green and dashed.',
   impFile: 'Open the file the Importer saved: its Interfaces come into the Setup Interview, and its motorized valves and pumps can go on the grid with their Ports.',
   dir: 'Set the valve picked Horizontal (↔) or Vertical (↕): its lines leave it that way. Press it again to let its lines decide.',
   imp: 'Put the motorized valves and pumps of the Importer\'s file on the grid, where they sat on their Tab, and each vessel over its Temperature Probe. Each one keeps its Label and starts on its own Interface and Port after 🔨 Build. Then draw the lines.',
@@ -8909,14 +8910,19 @@ async function mgKeep(m) {
 // the grid pop-up; resolves with the grid on 🔨 Build, or null on Close (what was drawn is kept either way)
 function manifoldGridDialog({ build = true, importer = null, addVessel = null } = {}) {
   return new Promise(res => {
-    let m = mgKept(), tool = MG_PALETTE[0], pick = null, from = null;
+    // ONE thing picked at a time (OakBarn Brewery, 2026-12-14, 804 test: "Ok only one thing at a time. If you choose Vertical [Valve] and it
+    // is selected all others are not selected. Select Pipe and it becomes what is added until you change something"): mode 'item' puts the
+    // picture picked on a grey dot; mode 'line' (▬ Pipe or 〰 Hose) joins a circle to a second circle
+    let m = mgKept(), tool = MG_PALETTE[0], mode = 'item', pick = null, from = null;
     // a placeholder for each vessel already made, by its Label, on the top row (OakBarn Brewery, 2026-12-14: "You could put Place holders
     // on the Manifold Build with the Vessel Labels"): only the ones not on the grid yet, on the first free points
     { let c = 1; for (const v of mgVesselPicks().filter(v => v.label && !m.nodes.some(n => String(n.label || '').toLowerCase() === v.label.toLowerCase()))) {
-      while (c < MG.cols && (mgNodeAt(m, c, 0) || mgCornerAt(m, c, 0))) c++; if (c >= MG.cols) break;
+      // the Fermentors bubble at the far right of the top row (the first free point from the right)
+      if (v.label === MG_FERM_LABEL) { let f = MG.cols - 1; while (f > 0 && (mgNodeAt(m, f, 0) || mgCornerAt(m, f, 0))) f--; const r = f > 0 ? mgAddNode(m, 'FV', f, 0) : { error: 1 }; if (!r.error) r.label = v.label; continue; }
+      while (c < MG.cols - 1 && (mgNodeAt(m, c, 0) || mgCornerAt(m, c, 0))) c++; if (c >= MG.cols - 1) break;
       const r = mgAddNode(m, v.code, c, 0); if (!r.error) r.label = v.label; c += 3; } }
     const dlg = h('dialog', { class: 'mgDlg', 'data-nomenu': '' }); document.body.append(dlg);
-    const pic = h('div', { class: 'mgPic' }), probs = h('div', { class: 'mgProbs' }), note = h('div', { class: 'mgNote muted' });
+    const pic = h('div', { class: 'mgPic' }), probs = h('div', { class: 'mgProbs' }), note = h('div', { class: 'mgNote mgStep', role: 'status' });
     const tools = h('div', { class: 'mgTools' });
     // his picture row first (OakBarn Brewery, 2026-12-14: "Like this to place devices and widgets on the Manifold Build"): each with its
     // Skynet picture, Vertical or Horizontal set by the pick; then the circles that have no picture of their own (Check Valve, Chiller,
@@ -8924,17 +8930,17 @@ function manifoldGridDialog({ build = true, importer = null, addVessel = null } 
     // the less common ones in his two drop downs (OakBarn Brewery, 2026-12-14: "I think in the DDLBs as they are less common"): Select
     // Device = the Check Valve, the Counterflow Chiller and the Joint; Select Widget = the vessels
     const lettered = MG_CODES.filter(([c]) => !MG_PALETTE.some(t => t.code === c)).map(([code, word]) => ({ code, word }));
-    const ddlb = (title, list, more = null) => { const sel = h('select', { class: 'mgToolSel' + (list.includes(tool) ? ' on' : ''), 'aria-label': title, 'data-help': `${title}: pick one, then click a point of the grid to put it there.` },
+    const ddlb = (title, list, more = null) => { const sel = h('select', { class: 'mgToolSel' + (mode === 'item' && list.includes(tool) ? ' on' : ''), 'aria-label': title, 'data-help': `${title}: pick one, then click a point of the grid to put it there.` },
         h('option', { value: '' }, title), ...list.map((t, i) => h('option', { value: String(i) }, t.word.replace(/ \(.*\)$/, ''))));
       if (more) sel.append(h('option', { value: 'more' }, more[0]));
-      sel.value = list.includes(tool) ? String(list.indexOf(tool)) : ''; sel.onchange = () => { if (sel.value === '') return; if (sel.value === 'more') return more[1](); tool = list[+sel.value]; from = null; drawTools(); draw(); };
+      sel.value = mode === 'item' && list.includes(tool) ? String(list.indexOf(tool)) : ''; sel.onchange = () => { if (sel.value === '') return; if (sel.value === 'more') return more[1](); tool = list[+sel.value]; mode = 'item'; from = null; drawTools(); draw(); };
       return h('label', { class: 'mgTool mgSelTool' }, h('span', {}, title), sel); };
     // the vessels are never built here (OakBarn Brewery, 2026-12-14: "I am not sure here is the place to build a vessel as we just did
     // that"): Select Widget lists the vessels already made, by their Label, as the ends the lines join to
     const devList = lettered.filter(t => ['CV', 'CH', 'J'].includes(t.code)), wgtList = mgVesselPicks();
     const drawTools = () => tools.replaceChildren(...MG_PALETTE.map(t => { const pic = mgPicOf(t), k = mgKind(t.code);
-      return h('button', { type: 'button', class: `mgTool mg-${k}` + (pic && MG_PALETTE.includes(t) ? ' mgPicTool' : '') + (tool === t ? ' on' : ''), 'data-help': t.word,
-        onclick: () => { tool = t; from = null; drawTools(); draw(); } },
+      return h('button', { type: 'button', class: `mgTool mg-${k}` + (pic && MG_PALETTE.includes(t) ? ' mgPicTool' : '') + (mode === 'item' && tool === t ? ' on' : ''), 'data-help': t.word,
+        onclick: () => { tool = t; mode = 'item'; from = null; drawTools(); draw(); } },
         pic && MG_PALETTE.includes(t) ? h('span', { class: 'mgToolPic' }, h('img', { src: media(pic.src), alt: '', style: pic.rot ? `transform:rotate(${pic.rot}deg)` : '' })) : h('b', {}, t.code === 'J' ? '•' : t.code),
         h('span', {}, t.word.replace(/ \(.*\)$/, ''))); }), ddlb('Select Device', devList), ddlb('Select Widget', wgtList, addVessel ? ['➕ Build a vessel…', () => done('vessel')] : null));
     const del = h('button', { type: 'button', 'data-help': MG_TIPS.del }, '🗑 Delete');
@@ -8942,29 +8948,41 @@ function manifoldGridDialog({ build = true, importer = null, addVessel = null } 
     const pickedValve = () => pick?.node && m.nodes.find(n => n.id === pick.node && MG_DIR_CODES.includes(n.code));
     const dirBtn = (d, w) => h('button', { type: 'button', 'data-help': MG_TIPS.dir, onclick: () => { const n = pickedValve(); if (n) { mgSetDir(m, n.id, n.dir === d ? '' : d); draw(); } } }, w);
     const hBtn = dirBtn('H', '↔ Horizontal'), vBtn = dirBtn('V', '↕ Vertical');
+    // a vessel on the top row moved left or right, past the next vessel (OakBarn Brewery, 2026-12-14, 804 test: "You also need a method to
+    // move the order of the place holder on the top. And more simple"): it swaps places with that vessel, its lines go with it
+    const pickedTop = () => pick?.node && m.nodes.find(n => n.id === pick.node && n.r === 0 && mgKind(n.code) === 'vessel');
+    const moveTop = d => { const n = pickedTop(); if (!n) return;
+      const o = m.nodes.filter(q => q !== n && q.r === 0 && mgKind(q.code) === 'vessel' && (d < 0 ? q.c < n.c : q.c > n.c)).sort((a, b) => d * (a.c - b.c))[0];
+      if (o) [n.c, o.c] = [o.c, n.c]; else { const c = n.c + d; if (c < 0 || c >= MG.cols || mgNodeAt(m, c, 0) || mgCornerAt(m, c, 0)) return; n.c = c; }
+      draw(); };
+    const leftBtn = h('button', { type: 'button', 'data-help': MG_TIPS.move, onclick: () => moveTop(-1) }, '◀ Move'), rightBtn = h('button', { type: 'button', 'data-help': MG_TIPS.move, onclick: () => moveTop(1) }, 'Move ▶');
     // Lines as Pipe or Hose (OakBarn Brewery, 2026-12-14: "Lines as Pipes or Hose. Toggle between them"): the next lines drawn, and the
     // line picked
-    const lineBtn = (hose, w) => h('button', { type: 'button', 'data-help': MG_TIPS.hose, onclick: () => { m.hoseNext = hose;
-      const l = pick?.line && m.lines.find(x => x.id === pick.line); if (l) { if (hose) l.hose = true; else delete l.hose; } draw(); } }, w);
+    const lineBtn = (hose, w) => h('button', { type: 'button', 'data-help': MG_TIPS.hose, onclick: () => { m.hoseNext = hose; mode = 'line'; from = null;
+      const l = pick?.line && m.lines.find(x => x.id === pick.line); if (l) { if (hose) l.hose = true; else delete l.hose; } drawTools(); draw(); } }, w);
     const pipeBtn = lineBtn(false, '▬ Pipe'), hoseBtn = lineBtn(true, '〰 Hose');
     function draw() {
       pic.innerHTML = mgSvg(m, { sel: pick, from, media });
       const pr = mgProblems(m); probs.replaceChildren(...pr.map(t => h('div', { class: 'warnTxt' }, '⚠ ' + t)));
       del.disabled = !pick; bld.disabled = !!pr.length;
-      const pl = pick?.line && m.lines.find(x => x.id === pick.line), hz = pl ? !!pl.hose : !!m.hoseNext;
-      pipeBtn.classList.toggle('on', !hz); hoseBtn.classList.toggle('on', hz);
-      const vv = pickedValve(); hBtn.disabled = vBtn.disabled = !vv; hBtn.classList.toggle('on', vv?.dir === 'H'); vBtn.classList.toggle('on', vv?.dir === 'V');
+      const hz = !!m.hoseNext;
+      pipeBtn.classList.toggle('on', mode === 'line' && !hz); hoseBtn.classList.toggle('on', mode === 'line' && hz);
+      leftBtn.disabled = rightBtn.disabled = !pickedTop();
+      const vv = pickedValve(); hBtn.disabled = vBtn.disabled = !vv;      // never shown as picked: the ↔ or ↕ on the circle says which way it is
       const pn = pick?.node && m.nodes.find(n => n.id === pick.node);
       const fn = from && m.nodes.find(n => n.id === from);
-      note.textContent = from ? `Now click the circle to join ${mgLabel(m, fn) || 'the Joint'}${fn?.label ? ` (${fn.label})` : ''} to (Esc stops).` : pn && (pn.label || pn.port) ? `${mgLabel(m, pn)}: ${[pn.label, pn.port ? `${pn.port.iface} Port ${pn.port.port}${pn.port.close ? ` + ${pn.port.close}` : ''}` : ''].filter(Boolean).join(', ')}` : MG_TIPS.tool;
+      note.textContent = from ? `Now click a second circle to join ${mgLabel(m, fn) || 'the Joint'}${fn?.label ? ` (${fn.label})` : ''} to it with a ${hz ? 'Hose' : 'Pipe'} (Esc stops).` : pn && (pn.label || pn.port) ? `${mgLabel(m, pn)}: ${[pn.label, pn.port ? `${pn.port.iface} Port ${pn.port.port}${pn.port.close ? ` + ${pn.port.close}` : ''}` : ''].filter(Boolean).join(', ')}` : mode === 'line' ? `${hz ? 'Hose' : 'Pipe'} is picked: click a circle, then a second circle, to join them. To put a picture on the grid, click it above.`
+        : `${tool.word.replace(/ \(.*\)$/, '')} is picked: click a grey dot to put one there. To join circles, click ▬ Pipe or 〰 Hose.`;
     }
     pic.onclick = ev => {
       const t = ev.target.closest('[data-node],[data-line],[data-c]'); if (!t) return;
       if (t.dataset.node) {
         const id = +t.dataset.node;
-        if (from && from !== id) { const r = mgAddLine(m, from, id); if (r.error) toast(r.error, true); from = null; pick = r.error ? { node: id } : { line: r.id }; }
+        if (mode !== 'line') { pick = { node: id }; from = null; }      // a picture picked: a click on a circle only picks it (to Delete or Move)
+        else if (from && from !== id) { const r = mgAddLine(m, from, id); if (r.error) toast(r.error, true); from = null; pick = r.error ? { node: id } : { line: r.id }; }
         else { from = from === id ? null : id; pick = { node: id }; }
       } else if (t.dataset.line) { pick = { line: +t.dataset.line }; from = null; }
+      else if (mode === 'line') { from = null; pick = null; toast(`${m.hoseNext ? 'Hose' : 'Pipe'} is picked: click a circle, then a second circle. To put a picture on the grid, click it above first.`); }
       else { const r = mgAddNode(m, tool.code, +t.dataset.c, +t.dataset.r); if (r.error) toast(r.error, true); else { if (tool.dir) mgSetDir(m, r.id, tool.dir); if (tool.label) r.label = tool.label; pick = { node: r.id }; from = null; } }
       draw();
     };
@@ -9014,7 +9032,7 @@ function manifoldGridDialog({ build = true, importer = null, addVessel = null } 
     dlg.oncancel = ev => { ev.preventDefault(); if (from) { from = null; draw(); } else done(null); };
     bld.onclick = () => done(m);
     dlg.append(h('div', { class: 'bar dlgBar' }, h('h3', {}, '▦ Manifold Grid ', helpIcon(['manifold-grid'], () => done(null))), h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' }, bld, close, x)),
-      tools, h('div', { class: 'bar' }, del, hBtn, vBtn, pipeBtn, hoseBtn, impF, fromImp, open, saveF, clear, fileIn), note, pic, probs);
+      tools, h('div', { class: 'bar' }, del, hBtn, vBtn, leftBtn, rightBtn, pipeBtn, hoseBtn, impF, fromImp, open, saveF, clear, fileIn), note, pic, probs);
     drawTools(); draw(); dlg.showModal();
   });
 }
@@ -9038,14 +9056,17 @@ async function gridBuildAndPorts(m, ws) {
 // the vessel a vessel circle stands for: the Build Tab's vessels of that kind, left to right, the first circle the first vessel
 // the vessels a line can end at: the Build Tab's, then the Setup Interview's (by their Label), the Hot Side first, then the Fermentors;
 // with none yet, the four plain vessel ends
-const MG_USE_CODE = { bk: 'BK', hlt: 'HLT', bkhlt: 'BK', mlt: 'MT' };
+const MG_USE_CODE = { bk: 'BK', hlt: 'HLT', bkhlt: 'BK', mlt: 'MT' }, MG_FERM_LABEL = 'Fermentors';
 function mgVesselPicks() {
   const out = [], seen = new Set(), add = (code, label) => { const l = String(label || '').trim(); if (!l || seen.has(l.toLowerCase())) return; seen.add(l.toLowerCase()); out.push({ code, word: l, label: l }); };
   const tabs = (draft?.graphics || []).filter(g => g.kind === 'vessel' && !g.attachTo && (g.vesselType || 'vessel') === 'vessel');
-  for (const g of tabs) add(Object.keys(MG_ROLE).find(k => MG_ROLE[k].test(`${g.vtype || ''} ${g.label || ''}`)) || 'BK', g.label);
+  for (const g of tabs.filter(g => !/ferment/i.test(String(g.vtype || '')))) add(Object.keys(MG_ROLE).find(k => MG_ROLE[k].test(`${g.vtype || ''} ${g.label || ''}`)) || 'BK', g.label);
   const a = S.config.brewDefaults || {}, nv = vesselCountOf(a.vesselCount) ?? 0, nf = fermentorCountOf(a.fermentorCount) ?? 0;
   for (let i = 1; i <= nv; i++) { const t = nv === 1 ? 'vessel' : `v${i}`; add(MG_USE_CODE[a[`${t}Use`]] || 'BK', ownerLabel(a, t) || `Vessel ${i}`); }
-  for (let i = 1; i <= nf; i++) add('FV', a[`f${i}Label`] || `Fermentor ${i}`);
+  // the Fermentors: ONE bubble, kept apart at the far right, as they have their own manifold (OakBarn Brewery, 2026-12-14, 804 test:
+  // "fermentor Placeholders and they need their own manifold generally separate from the Hot side one. So if you have Fermentors do not put
+  // here but maybe to the far left or right a Fermentor Bubble")
+  if (nf > 0 || tabs.some(g => /ferment/i.test(String(g.vtype || '')))) add('FV', MG_FERM_LABEL);
   return out.length ? out : MG_CODES.filter(([, , k]) => k === 'vessel').map(([code, word]) => ({ code, word }));
 }
 const MG_ROLE = { HLT: /^HLT|Hot Liquor/i, MT: /^Mash|MLT|Mash Tun/i, BK: /Kettle|^BK|Boil/i, FV: /Ferment|^FV/i };
@@ -9171,7 +9192,7 @@ function gridBuild(m, ws) {
   for (const p of later.filter(q => q.what === 'vessel')) {
     const n = p.node, list = vessels.filter(g => MG_ROLE[n.code].test(String(g.vtype || '')) || MG_ROLE[n.code].test(String(g.label || ''))).sort((a, b) => (+a.x || 0) - (+b.x || 0));
     const g = (n.label && vessels.find(v => String(v.label || '').trim().toLowerCase() === n.label.trim().toLowerCase())) || list[byCode(n.code).indexOf(n)];
-    if (!g) { out.notes.push(`${mgLabel(m, n)}: no such vessel on the Tab yet, so its line ends open.`); continue; }
+    if (!g) { out.notes.push(n.label === MG_FERM_LABEL ? `${MG_FERM_LABEL}: the line ends open here, to join your Fermentors' own manifold.` : `${mgLabel(m, n)}: no such vessel on the Tab yet, so its line ends open.`); continue; }
     const arms = [...p.arms].sort((a, b) => b.d[1] - a.d[1]);      // the line going down first: the Outlet
     arms.forEach((a, i) => {
       const ret = a.d[1] < 0 || i > 0, t = target(g, ret ? /tangential|return|sparge/i : /outlet|drain/i);

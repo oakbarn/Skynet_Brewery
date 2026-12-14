@@ -35,13 +35,19 @@ Manual Valve**, **Horizontal Manual Valve**, **Manual Hose Bib**, **Brew Pump**,
 sont dans deux listes après elles : **Select Device** (clapet anti-retour, Counterflow Chiller, Joint) et **Select Widget** (vos cuves,
 par leur libellé : celles du Build Tab et celles que le Setup Interview a faites ; une ligne rejoint cette cuve, aucune cuve n'est
 construite ici). Chaque cercle sur la grille montre la même image. À l'ouverture de la grille, chacune de ces cuves est déjà sur la
-rangée du haut, par son libellé, prête pour ses lignes. Sur la grille du Setup Interview, **Select Widget > ➕ Build a vessel…** ajoute
+rangée du haut, par son libellé, prête pour ses lignes ; avec des fermenteurs, UN seul cercle **Fermentors** est à l'extrême droite de la
+rangée du haut (ils ont leur propre manifold, donc ils restent à part : une ligne vers lui finit ouverte, prête à rejoindre ce manifold).
+Une cuve de la rangée du haut choisie : **◀ Move** et **Move ▶** l'échangent avec la cuve suivante à gauche ou à droite, ses lignes
+l'accompagnent. Sur la grille du Setup Interview, **Select Widget > ➕ Build a vessel…** ajoute
 une cuve côté chaud : ses pages s'ouvrent, puis la grille revient avec votre dessin gardé. La Manifold Grid utilise tout l'écran sous la barre du haut : la grille grandit pour le remplir, en gardant sa forme.
 
-1. Cliquez une image (ou choisissez dans une liste), puis un point de la grille pour l'y poser. Continuez à cliquer pour en poser d'autres.
-   **▬ Pipe** ou **〰 Hose** règle comment les lignes suivantes sont construites ; avec une ligne choisie, elle change aussi. Une ligne
-   Hose est verte et en pointillés, et elle est construite en tuyau souple.
-2. Cliquez un cercle, puis un autre cercle : une ligne les relie. Une ligne entre deux cercles qui ne sont ni sur la même rangée ni
+**Une seule chose est choisie à la fois** : une image, **▬ Pipe** ou **〰 Hose**, entourée de jaune. Elle reste choisie jusqu'à ce
+que vous choisissiez autre chose, et la ligne jaune au-dessus de la grille dit quoi cliquer ensuite.
+
+1. Cliquez une image (ou choisissez dans une liste), puis un point gris de la grille pour l'y poser. Continuez à cliquer pour en poser
+   d'autres. Avec une image choisie, un clic sur un cercle ne fait que choisir ce cercle.
+2. Cliquez **▬ Pipe** (ou **〰 Hose**), puis un cercle, puis un second cercle : une ligne les relie. Avec une ligne choisie, Pipe ou
+   Hose change aussi cette ligne. Une ligne Hose est verte et en pointillés, et elle est construite en tuyau souple. Une ligne entre deux cercles qui ne sont ni sur la même rangée ni
    sur la même colonne tourne une fois (un coude). Échap arrête une ligne.
 3. Cliquez un cercle ou une ligne pour le choisir, puis **🗑 Delete** (ou la touche Suppr). Les lignes d'un cercle partent avec lui.
 4. Une vanne (EV, MV, CV) choisie : **↔ Horizontal** ou **↕ Vertical** règle dans quel sens elle est posée (une flèche s'affiche près

@@ -34,13 +34,18 @@ Valve**, **Horizontal Manual Valve**, **Manual Hose Bib**, **Brew Pump**, **RIMS
 in two lists after them: **Select Device** (Check Valve, Counterflow Chiller, Joint) and **Select Widget** (your vessels, by their
 Label: the ones on the Build Tab and the ones the Setup Interview made; a line joins that vessel, no vessel is built here). Each
 circle on the grid shows the same picture. When the grid opens, each of those vessels is already on the top row by its Label, ready
-for its lines. On the Setup Interview's grid, **Select Widget > ➕ Build a vessel…** adds one more Hot Side vessel: its pages
+for its lines; with Fermentors, ONE **Fermentors** circle sits at the far right of the top row (they have their own manifold, so
+they are kept apart: a line to it ends open, ready to join that manifold). A vessel on the top row picked: **◀ Move** and **Move ▶**
+swap it with the next vessel to the left or right, its lines going with it. On the Setup Interview's grid, **Select Widget > ➕ Build a vessel…** adds one more Hot Side vessel: its pages
 open, then the grid comes back with your drawing kept. The Manifold Grid uses the whole screen under the top bar: the grid grows to fill it, keeping its shape.
 
-1. Click a picture (or pick from a list), then click a point of the grid to put it there. Keep clicking to put more.
-   **▬ Pipe** or **〰 Hose** sets how the next lines are built; with a line picked, it changes that line too. A Hose line is green
-   and dashed, and is built as a hose.
-2. Click a circle, then another circle: a line joins them. A line between two circles that are not on one row or column turns once
+**One thing is picked at a time**: a picture, **▬ Pipe** or **〰 Hose**, outlined in yellow. It stays picked until you pick
+something else, and the yellow line over the grid says what to click next.
+
+1. Click a picture (or pick from a list), then click a grey dot of the grid to put it there. Keep clicking to put more. With a picture
+   picked, a click on a circle only picks that circle.
+2. Click **▬ Pipe** (or **〰 Hose**), then click a circle, then a second circle: a line joins them. With a line picked, Pipe or Hose
+   changes that line too. A Hose line is green and dashed, and is built as a hose. A line between two circles that are not on one row or column turns once
    (an Elbow). Esc stops a line.
 3. Click a circle or a line to pick it, then **🗑 Delete** (or the Delete key). A circle's lines go with it.
 4. A valve (EV, MV, CV) picked: **↔ Horizontal** or **↕ Vertical** sets which way it sits (an arrow shows by its circle). Its lines
