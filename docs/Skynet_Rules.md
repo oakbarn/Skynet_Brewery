@@ -1997,6 +1997,10 @@ answers and changes nothing until **✔ Finish**.
   or L) or from the top of the vessel down to it (`deadDepth`, in or cm): change one and the other is worked out from the Diameter
   and Height. The element's hover help adds: Skynet works out a Volume so the element is covered, but it is the user's responsibility
   to never Dry Fire an element; it is an aid, not a Safety.
+- **CHANGED 2026-12-13, Size boxes to 3 decimals** (OakBarn Brewery, his 4.7 "Size of Vessel 1" picture: "fields go to precision 3
+  and put in the help about 1/8 to decimals"): the Size boxes take and show up to **3 decimals** (22 3/8 in = 22.375), and the Dead
+  Space worked out from the other box and a size turned to other Units keep 3 decimals too. In US Units a small table of the
+  fractions of an inch as decimals (1/8 = .125 ... 7/8 = .875) sits above the boxes, and the same table is in Help 248.
 - **CHANGED 2026-11-29, The Brewery Construction Rap** (OakBarn Brewery: "add this song to play once when you start to build the first
   vessel in the setup interview"): OakBarn Brewery's own 20 s song (Treblo, `sounds/Skynet/Songs/Skynet_Brewery_Construction_Rap.mp3`,
   Rule 9.12: in the Media, not the main Setup) plays **once** per interview when the first vessel's first page shows (How is the
@@ -8905,6 +8909,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-13: Rule 2.75 Size boxes to 3 decimals (OakBarn Brewery, his 4.7 picture: "fields go to precision 3 and put in the help about 1/8 to decimals"): 22.375 is kept; fractions of an inch table above the Size boxes (US Units) and in Help 248 (and French). Checked against both programs: the Importer's size boxes already take any decimals, unchanged.
 - 2026-12-13: Added Rule 5.50 Chillers, filters, strainers and the Wort Grant by name (OakBarn Brewery: "No way to add a chiller on the build tab", "it does nothing"): picking a Type opens its Add list; Add equipment ➕ lists Counterflow, Plate, Immersion, Copper Coil, Trub filter, Hop Rocket, Y Strainer, Bazooka Screen, Water filter and Wort Grant by name first; new Wort Grant kind and Y Strainer / Bazooka Screen / Water filter Templates with their IPs (Skynet pictures 303-306).
 - 2026-12-13: Rule 16.17 added (OakBarn Brewery: named "back house" manifold daisy chains): Manifold Sets on Default settings, kept with the Schema; `set_manifold "Name"`; motorized valves by themselves, Manual ones Wait for Done or one blue list at the end with one Done; Skynet (canned) and User Sets; an empty Skynet Set = red pop-up then blue (one exception to Rule 16.5, his pick). Rule 16.15 amended: a Transfer Profile row may pick a Manifold Set (recommendation taken); the sample's seven rows do; a Schema saved before them gets its Sets once when it loads. Help 256, 250, 155 (and French). Checked against both programs: the BruControl Import has no Manifold Sets.
 - 2026-12-13: Rule 2.75 vessel box focus (OakBarn Brewery, his Vessel # 2 picture: "if a vessel has a sparge Arm those fields should get focus before the next button"; "Both should work the same"): the Tab key follows the same focus order as Enter (3B, 11A, 11B ... Next ▶), Shift+Tab back, Tab on Next ▶ back to the first. Checked against both programs: Panel only.
