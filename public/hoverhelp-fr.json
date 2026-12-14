@@ -2252,7 +2252,7 @@
  "{0}⟪layout:⟫": "{0}⟪layout:⟫",
  "One more hole in the vessel, at a place no other part uses.": "Un trou de plus dans la cuve, à une place qu’aucune autre pièce n’utilise.",
  "The connector on it, with its size.": "Le raccord dessus, avec sa taille.",
- "Open: something joins it. Closed: an End Cap on it.": "Open : quelque chose s’y raccorde. Closed : un End Cap dessus.",
+ "What is on it: a valve, an End Cap (closed), or Open IP (nothing on it). A Motorized one is run by Skynet from a Port.": "Ce qu’il y a dessus : une vanne, un End Cap (closed), ou Open IP (rien dessus). Une vanne Motorized est commandée par Skynet depuis un Port.",
  "What the vessel is: HLT, Mash Tun, Boil Kettle ... It picks the Process names for its Temperature (4D).": "Ce qu’est la cuve : HLT, Mash Tun, Boil Kettle ... Il choisit les noms de Process pour sa Temperature (4D).",
  "The valve on the Outlet, or None. A Motorized one is run by Skynet from a Port.": "La vanne sur l’Outlet, ou None. Une vanne motorisée est commandée par Skynet depuis un Port.",
  "Electronic: a probe Skynet reads. Analog Gauge: a dial you read yourself. None: no temperature.": "Electronic : une sonde que Skynet lit. Analog Gauge : un cadran que vous lisez vous-même. None : pas de température.",
@@ -2338,7 +2338,7 @@
  "Where the file is on the Brain. The Importer saves import.json in the Import folder; type another Path, or a folder to list its files.": "Où se trouve le fichier sur le Brain. L’Importer enregistre import.json dans le dossier Import ; tapez un autre chemin, ou un dossier pour lister ses fichiers.",
  "The Importer saves its latest file as {0}. Type a folder to list its .json files.": "L’Importer enregistre son dernier fichier sous {0}. Tapez un dossier pour lister ses fichiers .json.",
  "Read the Interfaces and Ports from this file.": "Lire les Interfaces et les Ports de ce fichier.",
- "Skynet's guess from the heater's name, or the heater this probe is the Input of: check it": "Supposition de Skynet d’après le nom de la résistance, ou la résistance dont cette sonde est l’Input : vérifiez-la",
+ "Skynet's guess from its name (a vessel word, or the Label of one of your vessels), or the heater it goes with: check it": "Supposition de Skynet d’après son nom (un mot de cuve, ou le Label d’une de vos cuves), ou la résistance avec laquelle elle va : vérifiez-la",
  "Hysteresis: {0}": "Hysteresis : {0}",
  "Skynet's guess from what the Importer found or its name: check it": "Supposition de Skynet d’après ce que l’Importer a trouvé ou son nom : vérifiez-la",
  "The Label shown on the Tab, and the Label part of its Suggested Name": "Le Label affiché sur le Tab, et la partie Label de son Suggested Name",
@@ -2380,5 +2380,8 @@
  "A hand valve in the path and no Isolation Valve: the time to open it before the fill time starts (after the pump starts). 0 = no wait.": "Une vanne manuelle sur le trajet et pas de vanne d'isolement : le temps pour l'ouvrir avant que le temps de remplissage commence (après le démarrage de la pompe). 0 = pas d'attente.",
  "Set last: after the check and after the flow starts (the pump on), so nothing flows back or drains. With tap water, opening it starts the flow. One per Set.": "Réglée en dernier : après la vérification et après le début du débit (la pompe en marche), pour que rien ne reflue ni ne se vide. Avec l'eau du robinet, son ouverture lance le débit. Une par ensemble.",
  "Opens the Manifold Sets on Default settings. Fix the Set, press Save, then Run it again.": "Ouvre les Manifold Sets dans Default settings. Corrigez le Set, appuyez sur Save, puis sur Run it again.",
-  "Fractions of an inch as decimals: type 22 3/8 in as 22.375.": "Fractions de pouce en décimales : tapez 22 3/8 po sous la forme 22.375."
+  "Fractions of an inch as decimals: type 22 3/8 in as 22.375.": "Fractions de pouce en décimales : tapez 22 3/8 po sous la forme 22.375.",
+ "More than one vessel can do this job: pick its name here, or on Brewing Processes after the last vessel. None: this vessel does not do it.": "Plus d'une cuve peut faire ce travail : choisissez son nom ici, ou sur Brewing Processes après la dernière cuve. None : cette cuve ne le fait pas.",
+ "The {0} Process name {1} uses. None: it does not do this job.": "Le nom de Process {0} qu'utilise {1}. None : elle ne fait pas ce travail.",
+ "Used by Vessel {0}: {1}": "Utilisé par la cuve {0} : {1}"
 }
