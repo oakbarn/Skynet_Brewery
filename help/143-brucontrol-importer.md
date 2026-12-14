@@ -10,8 +10,8 @@ makes is exactly what the Panel makes.
 
 ## Starting it
 
-Double-click **Skynet BruControl Importer** on the Desktop or in the Start menu. The Importer's own Setup .exe will put it
-there (see Installing the Importer). A black command window opens and stays open while you use the Importer; **✖ Close Importer** at the top right stops it.
+Double-click **Skynet BruControl Importer** on the Desktop or in the Start menu (Skynet Brewer folder). The Skynet Setup .exe puts it
+there when you answer Yes to its BruControl question (see Installing the Importer). A black command window opens and stays open while you use the Importer; **✖ Close Importer** at the top right stops it.
 
 ## Page 1: Welcome
 
@@ -307,6 +307,8 @@ now has, or Placeholder, Global or left out) and every BruControl Script, word f
 Control, the Process Widget that starts it and the names it uses. They are **not** Skynet Processes yet, so opening the file adds
 none of them as a Process; turning them into Processes is a later step.
 
+**Your vessels.** The file also lists the vessels it sees (`vessels`), for the Setup Interview: on the Ports, each heater (an element, a gas burner or a RIMS) with the heaters named like it or running on the same probe (Big Mac Hysteresis and Old Big Mac Duty Cycle are one vessel), its probes, its Igniter and its Contactor; and the vessels only your Scripts name in a numbered vessel menu ("1 = Radiator, 2 = Big Mac, 3 = Brewzilla ..."), which have nothing on a Port. An item named **Old ...** is marked **Retired**; a vessel is Retired only when all its heaters are. The Save page lists the vessels found.
+
 **Your pictures and sounds come in their own file.** Beside the Schema file the Importer saves `<Name>_YYYY-MM-DDTHHMMSS_media.json`
 (and `import_media.json`, always the latest). It holds a copy of every picture and sound your Elements use, read from where BruControl
 keeps them (the Background pictures and the Sound files; your files are never moved or changed), each under the name the Schema
@@ -317,9 +319,10 @@ Then, in the **Skynet Panel**, open **Schema.json** and click **Open a Schema fi
 
 ## Installing the Importer
 
-The Importer is **not** in the Skynet Setup. It will be its **own Windows Setup .exe**, which you run on the computer that has
-BruControl (it must be on the same computer as BruControl). That Setup is not ready yet. The Skynet Setup asks no Importer question,
-and an update takes away the Importer shortcuts an earlier Setup added. Setup never clears the Importer's answers: use **Restart Fresh**
+The Importer is part of the Skynet Windows Setup .exe (one Setup, not a second one). Run it on the computer that has BruControl:
+the Importer must be on the same computer as BruControl. The Setup asks **"Will you import a BruControl configuration on this computer?"** Under the question it says: "If you are a BruControl Brewer and want to import a BruControl .brucfg Configuration File, answer Yes. If you are not a BruControl Brewer, answer No." Yes adds the **Skynet BruControl
+Importer** shortcut to your Desktop, the Start menu and the Import folder (`C:\Brewing\Import`); No leaves it out, and you can run Setup again to add it later. On an update, the answer you gave last time is the default. If you answered Yes, the last Setup page has two tick boxes, **Start the Skynet Brain and open the Skynet Panel now** (ticked) and **Start the BruControl
+Importer now**: only one can be ticked, so only one program starts. Setup never clears the Importer's answers: use **Restart Fresh**
 in the Importer. The Skynet Setup
 always makes the Import folder, as BeerSmith or other programs may save their files there too.
 
