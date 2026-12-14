@@ -20138,6 +20138,9 @@ async function setupInterview({ first = false } = {}) {
               else if (q.noneTick) { if (String(k) === String(q.noneTick)) { e.target.checked = true; return; } a[q.id] = q.noneTick; ticked.set(q.id, q.noneTick); delete a[q.sky?.key]; }
               else ticked.set(q.id, null);
               draw();
+              // Draw my Own opens the Manifold Grid at once (OakBarn Brewery, 2026-12-14: "I never got to the build manifold grid"); its
+              // ▦ button opens it again
+              if (e.target.checked && q.id === 'mfPick' && k === 'own') queueMicrotask(guard(async () => { await manifoldGridDialog({ build: false }); ctx.defaults = S.config.brewDefaults; draw(); }));
               // a tick with the Label still blank: a quick red note; the Label keeps the focus (OakBarn Brewery, 2026-12-06: "we need a
               // quick Red Pop up the label is mandatory and must be filled in before Next will unlock")
               if (lblBlank(q)) toast(LABEL_NEEDED, true);
