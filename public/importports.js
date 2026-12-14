@@ -119,7 +119,23 @@ export const vesselPartItems = items => (items || []).filter(it => ['temperature
 // vessel word in its name or Display Name (HLT; Mash, MT, MLT, MTun, HERMS, RIMS; BK, Boil, Kettle), else a boil Target; then the probe
 // it runs on (its Input) takes the same tick. Every other row starts on None. Only rows with no tick yet; { item key: role }
 const ROLE_WORDS = [['hlt', /\b(hlt|hot\s*liquor)\b/i], ['mlt', /\b(mash|mt|mlt|mtun|herms|rims)\b/i], ['bk', /\b(bk|boil|kettle)\b/i]];
-export function roleGuesses(items, roles = {}) {
+// The vessels of the Interview by their Label and use ([{ label, role }]): an item named after one (BigMac: the vessel Big Mac) is part of
+// it (OakBarn Brewery, 2026-12-13, his markup at MB_57_10kBigMac_B1: "not enough to guess this is an HLT?")
+export function vesselNames(a) {
+  const n = Math.trunc(+a?.vesselCount) || 0, out = [];
+  for (let i = 1; i <= n; i++) { const role = a?.[`v${i}Use`], label = str(a?.[`v${i}Label`]); if (label && ['hlt', 'mlt', 'bk', 'bkhlt'].includes(role)) out.push({ label, role }); }
+  return out;
+}
+const squash = s => str(s).toLowerCase().replace(/[^a-z0-9]+/g, '');
+// the vessel an item is named after: the one vessel whose Label (squashed: Big Mac = bigmac) is in its name or Display Name; none or two: null
+const namedVessel = (it, vessels) => { const t = squash(it?.name) + ' ' + squash(it?.display);
+  const hit = [...new Set((vessels || []).filter(v => squash(v.label).length >= 3 && t.includes(squash(v.label))).map(v => v.role))]; return hit.length === 1 ? hit[0] : null; };
+// an item's own name words, the words that only say what kind of part it is dropped: BigMac for MB_57_10kBigMac_B1 and MB_05_Hys_BigMac_H
+const PART_WORDS = /^(k|ntc|temp|temperature|probe|sensor|f|c|°f|°c|°|burner|gas|cntl|control|controller|ign(i|e)t(o|e)r|spark|valve|solenoid|out|in)$/;
+export const nameStem = it => [...new Set(tokens(`${it?.name ?? ''} ${it?.display ?? ''}`.replace(/\d+/g, ' ')).filter(w => !PART_WORDS.test(w)))];      // Ferm2Cool: ferm cool
+// two items named alike (OakBarn Brewery, 2026-12-13: "a name is a hint"): every stem word of one is in the other's
+const alike = (p, q) => { const a = nameStem(p), b = new Set(nameStem(q)); return a.length > 0 && b.size > 0 && (a.every(w => b.has(w)) || [...b].every(w => a.includes(w))); };
+export function roleGuesses(items, roles = {}, vessels = []) {
   const out = {}, parts = vesselPartItems(items), has = k => roles[k] || out[k];
   const word = it => { const t = `${it?.name ?? ''} ${it?.display ?? ''}`.replace(/[_~.-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2');
     const hit = ROLE_WORDS.filter(([, re]) => re.test(t)); return hit.length === 1 ? hit[0][0] : null; };
@@ -127,30 +143,60 @@ export function roleGuesses(items, roles = {}) {
   for (const it of parts) { if (has(it.key) || !isHeater(it) || isContactor(it)) continue; const w = word(it) || (it.probe && roles[it.probe]) || word(parts.find(x => x.key === it.probe)); if (w && w !== 'none') out[it.key] = w; }
   // a heater's saved Target as a weak clue (OakBarn Brewery, 2026-12-12: "Maybe for heaters the target attribute"): only a boil Target (200
   // or more, °F) ticks BK, and only when its name gave nothing; a Target is often whatever the last brew left
+  // named after one of the Interview's vessels (BigMac: Big Mac, the HLT): a heater or a probe takes that vessel's use
+  for (const it of parts) { if (has(it.key) || isContactor(it) || isIgniter(it) || !(isHeater(it) || it.type === 'temperature')) continue; const r = namedVessel(it, vessels); if (r) out[it.key] = r; }
   for (const it of parts) if (!has(it.key) && isHeater(it) && !isContactor(it) && it.target >= 200) out[it.key] = 'bk';
   // the heater's Input probe follows the heater (a probe the brewer ticked: the heater follows it)
   for (const it of parts) { if (!it.probe) continue; const p = parts.find(x => x.key === it.probe); if (!p) continue;
     if (has(it.key) && !has(p.key)) out[p.key] = has(it.key); else if (has(p.key) && !has(it.key)) out[it.key] = has(p.key); }
+  // a probe named like a heater (MB_57_10kBigMac_B1 and MB_05_Hys_BigMac_H; Brew Kettle °F and BrewKettleBurner) goes with it, when the
+  // heaters it is named like are all on one vessel use (OakBarn Brewery, 2026-12-13: "a name is a hint"); a heater with no tick the same way
+  // from a probe
+  const heaters = parts.filter(it => isHeater(it) && !isContactor(it) && !isIgniter(it)), probes = parts.filter(it => it.type === 'temperature');
+  const byName = (it, others) => { const l = [...new Set(others.filter(o => has(o.key) && has(o.key) !== 'none' && alike(it, o)).map(o => has(o.key)))]; return l.length === 1 ? l[0] : null; };
+  for (const p of probes) if (!has(p.key)) { const r = byName(p, heaters); if (r) out[p.key] = r; }
+  for (const it of heaters) if (!has(it.key)) { const r = byName(it, probes); if (r) out[it.key] = r; }
   // the Igniter follows its Gas Valve
   for (const [ig, v] of Object.entries(followLeaders(items))) if (has(v) && !roles[ig]) out[ig] = has(v);
   return out;
 }
 // The rows in vessel order (OakBarn Brewery, 2026-12-12: "Go by Order of BK if more than 1", "or Mash Tun or HLT order if more than one"):
 // the ticked rows by the order of the columns (BK, HLT, BK&HLT, Mash Tun), each heater with the probe it runs on right under it, two
-// heaters of one vessel one after the other; then Other, then None, in the file's order
+// heaters of one vessel one after the other. Then the rest (OakBarn Brewery, 2026-12-13, his markup: "List all the Heaters and temp probes
+// at the top, then any solenoid valves or valves that have gas"; "Try to list like named items together, RedPump, a name is a hint"):
+// the heaters, each with its probe (its Input, else the probe named like it) and the Igniter or Contactor that follows it, then the other
+// probes, then the gas and solenoid valves, then everything else; in each, items named alike next to each other
+const isGasValve = it => /\b(gas|solenoid|propane|lp)\b/i.test(words(it));
 export function vesselPartOrder(parts, roles = {}) {
   const rank = it => { const i = VESSEL_ROLES.findIndex(([r]) => r === (roles[it.key] || 'none')); return i < 0 ? VESSEL_ROLES.length : i; };
   const byRank = [...parts].map((it, i) => ({ it, i })).sort((a, b) => rank(a.it) - rank(b.it) || a.i - b.i).map(x => x.it);
   const out = [], done = new Set(), igv = followLeaders(parts);
+  const put = it => { if (!it || done.has(it.key)) return; out.push(it); done.add(it.key); };
+  const followersOf = k => Object.keys(igv).filter(f => igv[f] === k).map(f => parts.find(x => x.key === f));
   for (const it of byRank) {
-    if (igv[it.key] && !done.has(igv[it.key]) && rank(it) < 4) continue;      // comes under its Gas Valve
+    if (rank(it) >= 4) break;
+    if (igv[it.key] && !done.has(igv[it.key]) && rank(parts.find(x => x.key === igv[it.key]) || it) < 4) continue;      // comes under its Gas Valve or heater
     if (done.has(it.key)) continue;
-    if (it.type === 'temperature' && rank(it) < 4 && byRank.some(h => h.probe === it.key && !done.has(h.key) && rank(h) === rank(it))) continue;      // comes under its heater
-    out.push(it); done.add(it.key);
-    if (it.probe && rank(it) < 4) { const p = byRank.find(x => x.key === it.probe && !done.has(x.key) && rank(x) === rank(it)); if (p) { out.push(p); done.add(p.key); } }
-    for (const [ig, v] of Object.entries(igv)) if (v === it.key && !done.has(ig) && rank(it) < 4) { const g = byRank.find(x => x.key === ig); if (g) { out.push(g); done.add(ig); } }
+    const mate = h => !done.has(h.key) && rank(h) === rank(it) && isHeater(h) && !isContactor(h) && !isIgniter(h);
+    if (it.type === 'temperature' && byRank.some(h => mate(h) && (h.probe === it.key || (!h.probe && alike(it, h))))) continue;      // comes under its heater
+    put(it);
+    put(byRank.find(x => x.key === it.probe && rank(x) === rank(it)));
+    for (const f of followersOf(it.key)) put(f);      // an Igniter right under its Gas Valve
+    if (!it.probe && isHeater(it)) put(byRank.find(x => x.type === 'temperature' && !done.has(x.key) && rank(x) === rank(it) && alike(x, it)));
   }
-  for (const it of byRank) if (!done.has(it.key)) { out.push(it); done.add(it.key); }
+  // the rest: one kind after another, items named alike together (each next item is the one named most like the last, else the first left)
+  const left = byRank.filter(it => !done.has(it.key)), shared = (p, q) => { const b = new Set(nameStem(q)); return nameStem(p).filter(w => b.has(w)).length; };
+  const chain = list => { const l = [...list], o = []; while (l.length) { const last = o[o.length - 1]; let k = 0, best = 0;
+    if (last) l.forEach((x, n) => { const s = shared(last, x); if (s > best) { best = s; k = n; } }); o.push(...l.splice(k, 1)); } return o; };
+  const heaters = left.filter(it => isHeater(it) && !isContactor(it) && !isIgniter(it)), probes = left.filter(it => it.type === 'temperature');
+  for (const it of chain(heaters)) { if (done.has(it.key)) continue;
+    // the heaters on one probe together (a fermentor's Heat and Cool), then that probe, then an Igniter or Contactor, else the probe named like it
+    const mine = it.probe ? heaters.filter(h => h.probe === it.probe && !done.has(h.key)) : [it];
+    for (const h of mine) { put(h); for (const f of followersOf(h.key)) put(f); }
+    put(left.find(x => x.key === it.probe) || probes.find(p => !done.has(p.key) && alike(p, it) && !left.some(h => h.probe === p.key))); }
+  for (const it of chain(probes.filter(p => !done.has(p.key)))) put(it);
+  for (const it of chain(left.filter(it => !done.has(it.key) && isGasValve(it)))) put(it);
+  for (const it of chain(left.filter(it => !done.has(it.key)))) put(it);
   return out;
 }
 // a heater: a heating control, or an output the Importer made a Heating Element (a heater's controls on one Port, Rule 6.19)
