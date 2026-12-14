@@ -8,13 +8,18 @@
 // no blue list when every Manual valve already had its own Done. Kept with the Schema (config.manifoldSets), in order: the row's number
 // is its place in the list.
 const text = v => String(v ?? '').trim();
-// a row as saved: valve, open (true = Open, false = Close), wait (Wait for Done; only used for a Manual valve)
-export const cleanStep = s => ({ ...(s && typeof s === 'object' ? s : {}), valve: text(s?.valve), open: s?.open !== false && s?.open !== 'close', wait: s?.wait === true });
+// a row as saved: valve, open (true = Open, false = Close), wait (Wait for Done; only used for a Manual valve), iso (the Isolation
+// Valve: set last, after the check and after the flow starts; OakBarn Brewery, 2026-12-13: "only one allowed, last one checked")
+export const cleanStep = s => ({ ...(s && typeof s === 'object' ? s : {}), valve: text(s?.valve), open: s?.open !== false && s?.open !== 'close', wait: s?.wait === true, iso: s?.iso === true });
+// one Isolation Valve per Set: the one at i (the box just ticked); the others are unticked
+export const pickIso = (steps, i) => steps.map((s, k) => ({ ...s, iso: k === i ? !s.iso : false }));
 // Two branches (OakBarn Brewery, 2026-12-13: "One Skynet for it canned processes and a User One where he could create his own and call it
 // from a User Process (or a modified canned one)"): skynet: true = a canned Set a Skynet Process calls by its name (its name is fixed,
 // the user fills in its valves, or not); the others are User Sets.
 export function cleanSet(m, i = 0) {
   const steps = (Array.isArray(m?.steps) ? m.steps : []).map(cleanStep);
+  const last = steps.map(s => s.iso).lastIndexOf(true);
+  steps.forEach((s, k) => { s.iso = k === last; });      // only one: a file with more keeps the last one
   return { ...m, id: text(m?.id) || `ms${i + 1}`, name: text(m?.name) || `Manifold Set ${i + 1}`, skynet: m?.skynet === true, steps };
 }
 // a User copy of a Set (a modified canned one): its own name, never skynet

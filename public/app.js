@@ -11,7 +11,7 @@ import { elementTopic, graphicTopic, barTopic, menuTopic, viewTopic, TAB_SPOT, H
 import { attachAutofill } from './autofill.js';
 import { WATER_PICKS, waterPick, wantsWater, waterVessels, fillProcName, fillProcText, SPG_CAL, spgCalText, freeProcName, waterPlan } from './watertabs.js';      // the Water Tab and the SPG Tab (Rule 16.15)
 import { TAP as XFER_TAP, cleanTransfers, suggestRows as suggestTransfers, rateShown as xferRateShown, rateStored as xferRateStored, rateUnit as xferRateUnit, volShown as xferVolShown, volStored as xferVolStored, volUnit as xferVolUnit, isTank as isXferTank, cleanFirst as xferFirst, cleanLowFactor as xferLowF } from './transfers.js';      // the Transfer Profile (Rule 16.15)
-import { cleanSets as cleanManiSets, moveStep as moveManiStep, copySet as copyManiSet } from './manifoldsets.js';      // Manifold Sets (Rule 16.17)
+import { cleanSets as cleanManiSets, moveStep as moveManiStep, copySet as copyManiSet, pickIso as pickManiIso } from './manifoldsets.js';      // Manifold Sets (Rule 16.17)
 import { CATEGORY_LISTS, SKN_NAMES, commandText, commandNote, lineAfter, lineOf } from './procinsert.js';      // Insert Line After and the five command buttons (Panel Update 11)
 import { classify, toHtml, processXml, notepadPlusPlus, LEGEND } from './colorize.js';
 import { SKYNET_CONSTANT_GROUPS, SKYNET_CONSTANTS, SKYNET_FUNCTIONS, showConstant } from './skconst.js';
@@ -445,9 +445,12 @@ function renderMvAsks(list) {
     if (a.free) {
       bar.append(h('div', { class: 'mvAskRow askTabRow' },
         (n => (setRich(n, a.label), n))(h('div', { class: 'valveDo', style: 'white-space: pre-line' })),
-        h('div', { class: 'bar' }, h('span', { class: 'muted' }, `The Process ${a.process} waits until you press Done. You can run the Tab; Edit layout waits.`), h('span', { class: 'spacer' }),
-          can('operator') ? h('button', { class: 'primary', onclick: guard(() => api('POST', '/ui/valve/confirm', { name: a.name })) }, '✔ Done')
-            : h('span', { class: 'muted' }, 'An operator or admin must press Done.'))));
+        h('div', { class: 'bar' }, h('span', { class: 'muted' }, `The Process ${a.process} waits until you ${a.choices ? 'pick one' : 'press Done'}. You can run the Tab; Edit layout waits.`), h('span', { class: 'spacer' }),
+          // Fix the Set (Rule 16.17): a button opens the Manifold Set on Default settings; its choices answer the Process
+          a.fixSet && can('admin') ? h('button', { title: 'Opens the Manifold Sets on Default settings. Fix the Set, press Save, then Run it again.', onclick: () => { openMenuTab('default'); setTimeout(() => { const el = $('#sec-manifoldsets'); if (el) showPart(el); }, 50); } }, '✎ Open the Manifold Set') : '',
+          !can('operator') ? h('span', { class: 'muted' }, `An operator or admin must ${a.choices ? 'pick one' : 'press Done'}.`)
+            : a.choices ? a.choices.map(([t, v], i) => h('button', { class: i ? '' : 'primary', onclick: guard(() => api('POST', '/ui/valve/confirm', { name: a.name, value: v })) }, t))
+            : h('button', { class: 'primary', onclick: guard(() => api('POST', '/ui/valve/confirm', { name: a.name })) }, '✔ Done'))));
       continue;
     }
     const g = S.config.graphics.find(x => isMv(x) && x.name === a.name), tab = g?.workspace;
@@ -23546,6 +23549,7 @@ const XFER_TIPS = {
   regular: 'Seconds for each gallon (US) or liter (Metric) when 12 liters (about 3.2 gallons) or more is moved. Empty: the first fill is a timed test fill (First fill).',
   first: 'With no rate yet, the first fill runs this many seconds, then asks the Measured Volume and saves the rate.',
   firstSmall: 'The first fill into a vessel of 5 gallons (about 19 liters) or less, so a small vessel is not overfilled.',
+  handSec: 'A hand valve in the path and no Isolation Valve: the time to open it before the fill time starts (after the pump starts). 0 = no wait.',
   cur: 'What is in this Vessel now. Each fill\'s Measured Volume sets it; a Process reads it as Name.volume (in liters). It starts at 0.',
   set: 'A Manifold Set sets the valves (Manifold Sets, below). Then Turn on, in order runs: the pump last. Close first is not used. None: the row\'s own lists.',
   fill: 'Adds a row for Tap Water to each Vessel and for each Vessel to each other Vessel. Rows already there are kept. Then pick the valves and pumps of each one.',
@@ -23585,6 +23589,8 @@ function transferSection(admin) {
       h('div', { class: 'dlgBox' }, h('div', { class: 'dlgBoxTitle' }, 'First fill (no rate yet)'), h('div', { class: 'xferGrid' },
         ...[['sec', 'Seconds', XFER_TIPS.first], ['smallSec', 'Seconds, vessel of 5 gal or less', XFER_TIPS.firstSmall]].flatMap(([k, t, tip]) => [h('label', { title: tip }, t),
           h('input', { type: 'number', min: '1', step: '1', value: first[k], title: tip, ...(admin ? {} : { disabled: true }), onchange: e => { first[k] = Number(e.target.value); firstDirty = true; mark(); } })]),
+        // tap water by a Manual valve, no pump, no Isolation Valve: seconds to open it by hand before the time starts (Rule 16.17)
+        h('label', { title: XFER_TIPS.handSec }, 'Seconds to open a hand valve'), h('input', { type: 'number', min: '0', step: '1', value: first.handSec, title: XFER_TIPS.handSec, ...(admin ? {} : { disabled: true }), onchange: e => { first.handSec = Number(e.target.value); firstDirty = true; mark(); } }),
         // the Low factor (OakBarn Brewery, 2026-12-04: "Start with 1 per schema and set at .85")
         h('label', { title: XFER_TIPS.lowFactor }, 'Low factor'), h('input', { type: 'number', min: '0.1', max: '2', step: '0.01', value: lowF, title: XFER_TIPS.lowFactor, ...(admin ? {} : { disabled: true }), onchange: e => { lowF = Number(e.target.value); firstDirty = true; mark(); draw(); } }))),
       ...rows.map((r, i) => h('div', { class: 'dlgBox xferRow' }, h('div', { class: 'dlgBoxTitle' }, `${i + 1}. ${r.name}`),
@@ -23610,6 +23616,7 @@ function transferSection(admin) {
     const volumes = curDirty ? Object.fromEntries(Object.entries(cur).map(([n, x]) => [n, x === '' || x === null ? null : xferVolStored(x, units)])) : undefined;
     if (volumes && Object.values(volumes).some(x => x !== null && !(x >= 0))) throw new Error('Current Volume must be a number, 0 or more (or empty)');
     if (firstDirty && !(first.sec >= 1 && first.smallSec >= 1)) throw new Error('First fill: the seconds must be 1 or more');
+    if (firstDirty && !(first.handSec >= 0)) throw new Error('Seconds to open a hand valve: 0 or more');
     const r = await api('PUT', '/ui/transfers', { transfers: rows, ...(volumes ? { volumes } : {}), ...(firstDirty ? { first, lowFactor: lowF } : {}) }); curDirty = false; firstDirty = false; S.config.transferFirst = r.first; S.config.transferLowFactor = r.lowFactor; S.config.transfers = r.transfers; rows = cleanTransfers(clone(r.transfers)); dirty = false; };
   return { nodes: [h('h3', { id: 'sec-transfer', title: 'Kept with this Schema: each Schema has its own vessels, valves and pumps.' }, `Transfer Profile (this Schema: ${S.config.title || ''})`), wrap], save };
 }
@@ -23629,6 +23636,7 @@ const MANI_TIPS = {
   user: 'Your own Sets, for your own Processes.',
   skyName: 'A Skynet Process calls it by this name, so it can\'t be changed. Copy it to a User Set to make your own.',
   copy: 'Make a User Set with the same valves, to change and use in your own Processes.',
+  iso: 'Set last: after the check and after the flow starts (the pump on), so nothing flows back or drains. With tap water, opening it starts the flow. One per Set.',
   wait: 'Manual valves: on = the chain stops here until Done is pressed for this valve. Off = it is on the one list at the end, with one Done.',
 };
 function manifoldSetSection(admin) {
@@ -23650,6 +23658,8 @@ function manifoldSetSection(admin) {
     return h('div', { class: 'maniStep' }, num, pick,
       h('span', { class: 'stateBox' }, sw(s.open, MANI_TIPS.open, e => { s.open = e.target.checked; mark(); draw(); }), ` ${s.open ? 'Open' : 'Close'}`),
       isHand(s.valve) ? h('span', { class: 'stateBox' }, sw(s.wait, MANI_TIPS.wait, e => { s.wait = e.target.checked; mark(); }), ' Wait for Done') : h('span'),
+      // the Isolation Valve (OakBarn Brewery, 2026-12-13: "Check Box and only one allowed, last one checked is the isolation Valve")
+      h('label', { class: 'maniIso', title: MANI_TIPS.iso }, h('input', { type: 'checkbox', ...(s.iso ? { checked: true } : {}), ...(admin ? {} : { disabled: true }), onchange: () => { m.steps = pickManiIso(m.steps, i); mark(); draw(); } }), ' Isolation Valve'),
       admin ? h('button', { type: 'button', title: 'Take this valve out of the chain', onclick: () => { m.steps.splice(i, 1); mark(); draw(); } }, '✕') : '');
   };
   const setBox = (m, si) => h('div', { class: 'dlgBox xferRow' }, h('div', { class: 'dlgBoxTitle' }, m.name),

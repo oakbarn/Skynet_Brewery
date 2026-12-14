@@ -4175,7 +4175,7 @@ with a value has a **Database and .API** box at the end of its Properties:
   (Fritz: "close the Oldest one first then prompt for the second again"), or the message names one (Name, Label or API_Name); it
   never turns a Manual valve any other way. **Done and Override by voice** (Fritz, 2026-12-02: "Any Button that requires a Press
   needs a Voice Command. But the same Command Could work for different Buttons"; "KISS"): `<topic>/cmd/done` presses Done the same
-  way on any Done pop-up (a Manual valve, a Confirmation, a QD hose, a plain `ask`, a hand-set ask), never one that needs typing or a
+  way on any Done pop-up (a Manual valve, a Confirmation, a QD hose, a plain `ask`, a hand-set ask; the manifold check of Rule 16.17, as its Yes), never one that needs typing or a
   choice (an `ask` with an answer box, take_reading, No Recipe Found, the Error pop-up); `<topic>/cmd/override` is the Override
   button (a Process named, or Any); `<topic>/cmd/acknowledge` (Fritz: "Acknowledge is 'Roger' or 'Tally Ho' or 'Fox One'. Done can
   also be 'Roger Wilco'") closes every ✔ Acknowledge pop-up (the blue ones on every screen, Flame Out, Brain notices). The spoken
@@ -6989,8 +6989,8 @@ with their SPG Rate (seconds per gallon)").
   water flows (Rule 16.11) also shows while a pump on its Tab is on; pressed when no Process is moving on, it turns off the pumps and
   closes the open Tap Water valves on its Tab.
 - **A row may pick a Manifold Set** (Rule 16.17, OakBarn Brewery, 2026-12-13; recommendation taken: one place for a path's valves): the
-  Set sets the valves (Manual ones on its one blue list), then the row's **Then turn on, in order** list (its pump) goes on and the
-  time starts; Close first is not used. At the end the pump goes off and the motorized valves the Set opened close, as before. The 3
+  Set sets the valves (Manual ones on its one blue list), asks its check, then the row's **Then turn on, in order** list (its pump) goes
+  on, then the Isolation Valve opens, and the time starts (Rule 16.17); Close first is not used. At the end the Isolation Valve closes first. At the end the pump goes off and the motorized valves the Set opened close, as before. The 3
   Vessel 1 Pump sample and the default Schema: each of the seven rows picks the Skynet Manifold Set of the same name.
 - **Each rate is also a gGlobal** (OakBarn Brewery, 2026-12-04, decision card "Also copy each rate to a gGlobal"; "the name will be
   unique but meaningful. gblV_SPG_FromVessel_to_ToVessel"; "gblV_Mash~Tun_to_Brew~Kettle"): the path's From and To labels, ~ for a
@@ -7055,9 +7055,33 @@ daisy chain with all Valves and Positions listed and a single done rather than f
   individual Acknowledgement before the rest of the daisy chain valves operate"); every other Manual valve goes on **one blue pop-up at
   the end** ("If there is no done Acknowledgement, it goes on the big Blue List at the end with the one acknowledgement"), which lists
   the Set's valves and positions in order, the Manual ones marked by hand, **every Manual valve included**, also those already Done
-  ("if there are 3 manual valves and two of them stop the process before proceeding, all three would show"), with **one Done**; Done
-  shows them set. **No blue pop-up** when every Manual valve already had its own Done ("if all manual valves are already acknowledged no
-  blue pop up at the end"), when the Set has only motorized valves, or when every listed Manual valve is already where the Set wants it.
+  ("if there are 3 manual valves and two of them stop the process before proceeding, all three would show"); answering it shows them set.
+- **Always the check** (OakBarn Brewery, 2026-12-13 evening, replaces the "no blue pop-up when..." line: "When setting a manifold in the
+  back process always ask if the Manifold is set Correctly"; "Before having a pump or tap water flow"; picked "A One Pop Up"): that one
+  blue pop-up comes **every time**, also when every Manual valve had its own Done or the Set is all motorized, after the valves are set
+  and **before a pump starts or tap water flows**. It asks **Is the manifold "Name" set correctly?** and lists every valve and position
+  in order (the Manual ones still to set marked by hand, the Isolation Valve marked), with **✔ Yes** and **✖ No**. Done by MQTT or
+  voice (Rule 6.14) = Yes. **No** (OakBarn Brewery, 2026-12-13: "It is just a confirmation that the valves are set. Answer no, the
+  Popup set the valves manually and note to correct the process or choices the Confirm Manually set and Manifold Ready"): a second
+  blue pop-up says to set the valves by hand as listed and to correct the Manifold Set or the Process later (the log notes it too); its
+  **✔ Confirm Manually set: Manifold Ready** lets the flow go on. Its other button, **✎ Fix the Set and run it again** (OakBarn
+  Brewery, 2026-12-13: "an option to pop up the choices again and re run the manifold as another option so the correction is made and
+  tested during the brew day that way it is fixed and no going to occur the next time"), puts a bar on top (the screen stays free) with
+  **✎ Open the Manifold Set** (Default settings, admin), **↻ Run it again** (the Set as just saved runs again, then the check again) and
+  **✔ Confirm Manually set: Manifold Ready**. Either way the flow goes on: never a loop or a third ask ("Do not prevent from going on
+  by user but after the second confirmation assume it is set correctly").
+- **Isolation Valve** (OakBarn Brewery, 2026-12-13: "the last valve is an isolation Valve (Check Box and only one allowed, last one
+  checked is the isolation Valve). That will Open after the flow is started so there is no backflow or drain"): a tick on a row, **one
+  per Set** (ticking another moves it). It is set **last, after the check and after the flow starts** (a transfer turns its pump on
+  first); at the end of a transfer it **closes first**, then the pump stops. In the 3 Vessel 1 Pump sample and the default Schema it is
+  the Manifold Valve for tap water and the To ... valve for a pump flow; a saved Schema gets the same once, on its Skynet Sets that a
+  Transfer Profile row picks, when the last Open valve is motorized (lib/manifoldcatchup.js; a User Set is never changed).
+- **When the flow time starts** (OakBarn Brewery, 2026-12-13: "Flow started (a fix amount of seconds for the user) unless there is a
+  isolation valve. Flow only starts after the isolation valve is started to open and shuts off when it starts to close"; "for pump flows
+  also"): with an Isolation Valve, the time runs from its open signal to its close signal. With **no Isolation Valve and a Manual valve
+  in the path**, tap water or a pump flow, the time starts a fixed number of seconds after the check (and after the pump starts), so the
+  user can open it by hand: **Seconds to open a hand valve** under First fill on the Transfer Profile, 20 like the Water delay (Rule
+  16.11), 0 = no wait. All motorized: when the last one is on, as before.
 - **Two branches** ("One Skynet for it canned processes and a User One where he could create his own and call it from a User Process
   (or a modified canned one)"): **Skynet Manifold Sets** are canned: a Skynet Process calls one by its name, so its name can't be
   changed and it has no Delete; the user fills in its valves, or not. **User Manifold Sets** are the user's own; **Copy to a User Set**
@@ -8905,6 +8929,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-13: Rule 16.17 changed (OakBarn Brewery: "always ask if the Manifold is set Correctly", "Before having a pump or tap water flow", "A One Pop Up"; the Isolation Valve tick; the flow time with an Isolation Valve or a hand valve, "for pump flows also"): the one blue check every time (Yes / No, No = set by hand + Confirm Manually set: Manifold Ready, or Fix the Set and run it again; replaces the "no blue pop-up when..." line), the Isolation Valve (one per Set, opens after the flow starts, closes first), Seconds to open a hand valve (20) on the Transfer Profile. Rule 16.15 note amended. Help 256, 250 (and French). Checked against both programs: the BruControl Import has no Manifold Sets.
 - 2026-12-13: Added Rule 5.50 Chillers, filters, strainers and the Wort Grant by name (OakBarn Brewery: "No way to add a chiller on the build tab", "it does nothing"): picking a Type opens its Add list; Add equipment ➕ lists Counterflow, Plate, Immersion, Copper Coil, Trub filter, Hop Rocket, Y Strainer, Bazooka Screen, Water filter and Wort Grant by name first; new Wort Grant kind and Y Strainer / Bazooka Screen / Water filter Templates with their IPs (Skynet pictures 303-306).
 - 2026-12-13: Rule 16.17 added (OakBarn Brewery: named "back house" manifold daisy chains): Manifold Sets on Default settings, kept with the Schema; `set_manifold "Name"`; motorized valves by themselves, Manual ones Wait for Done or one blue list at the end with one Done; Skynet (canned) and User Sets; an empty Skynet Set = red pop-up then blue (one exception to Rule 16.5, his pick). Rule 16.15 amended: a Transfer Profile row may pick a Manifold Set (recommendation taken); the sample's seven rows do; a Schema saved before them gets its Sets once when it loads. Help 256, 250, 155 (and French). Checked against both programs: the BruControl Import has no Manifold Sets.
 - 2026-12-13: Rule 2.75 vessel box focus (OakBarn Brewery, his Vessel # 2 picture: "if a vessel has a sparge Arm those fields should get focus before the next button"; "Both should work the same"): the Tab key follows the same focus order as Enter (3B, 11A, 11B ... Next ▶), Shift+Tab back, Tab on Next ▶ back to the first. Checked against both programs: Panel only.

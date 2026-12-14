@@ -43,7 +43,7 @@ import { parseWifiReport, hydroFor, decodeBle, hydroForBle } from './public/hydr
 import { importBeerXml } from './lib/beerxml.js';
 import { Control } from './lib/control.js';
 import { addNewBrewDay } from './lib/newbrewday.js';
-import { addManifoldSets } from './lib/manifoldcatchup.js';      // Manifold Sets for a Schema saved before them (Rule 16.17)
+import { addManifoldSets, addManifoldIso } from './lib/manifoldcatchup.js';      // Manifold Sets for a Schema saved before them (Rule 16.17)
 import { listSamples, loadSample } from './lib/samples.js';
 import { Schemas, tabLockedMsg } from './lib/schemas.js';
 import { cleanTransfers, cleanFirst, cleanLowFactor, isTank } from './public/transfers.js';
@@ -237,6 +237,8 @@ const catchUpNewBrewDay = () => {
   // Manifold Sets (Rule 16.17, lib/manifoldcatchup.js): the Transfer Profile rows of a Schema saved before them get their Skynet Sets, once
   try { const m = addManifoldSets(store); if (m.rows.length) { console.log(`Manifold Sets added: ${m.sets.join(', ') || 'none new'} (Transfer Profile rows: ${m.rows.length})`); try { broadcast('config', {}); } catch { } } }
   catch (e) { console.error(`Manifold Sets not added: ${e.message}`); }
+  // the Isolation Valve (Rule 16.17): the Skynet Sets the rows pick get their last motorized Open valve ticked, once
+  try { const iso = addManifoldIso(store); if (iso.length) { console.log(`Isolation Valves set: ${iso.join(', ')}`); try { broadcast('config', {}); } catch { } } } catch (e) { console.error(`Isolation Valves not set: ${e.message}`); }
 };
 schemas.onLoaded = catchUpNewBrewDay;
 // Mash and Boil Profiles (Menu > Mash Profile / Boil Profile), shared by every Schema
