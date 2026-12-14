@@ -6277,6 +6277,11 @@ Help").
     included. The software's name stays forbidden: no comparisons with the BruControl program.
     *This replaces the 2026-11-10 exception* that let a Panel page name the Import screen or "the BruControl Import program"
     (Help 1, 44 and 67): that exception is gone.
+    *Exceptions 2026-12-14* (OakBarn Brewery, his Brewer Type 3.2 pictures: "a this is an exception as well as this one"; "we can change
+    to your brewing program but leave the .brucfg"): (1) the Setup Interview's Plan page may show the **.brucfg Import** Tick Box and,
+    only when the Import folder holds an Importer's file, his import words (they say ".brucfg" and "your brewing program", never the
+    program's name); (2) that Tick Box, ticked with no Importer's file yet, **starts the Importer program** from the Panel and closes the
+    interview (POST /ui/importer/start, admin only, on the Brain computer). Nothing else in the Panel names the program or opens the Importer.
   - **Skynet Panel Help and Hover Help say nothing about BruControl:** no comparisons ("like BruControl's ..."), no "From BruControl"
     sections, no BruControl words for things, no history of how BruControl did it.
   - **The Importer's own Help pages** (Help 143 and 165) stay in `help/` for the Importer but are **not listed or searched in the
@@ -10163,3 +10168,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-14: Rule 5.48 amended: Manifold Grid picture palette (his picture), FM Flow Meter, Select Device / Select Widget lists, CH = Counterflow Chiller, vessels picked by Label and never built on the grid. Help 254 (and French).
 - 2026-12-14: Rule 2.75 one exception (picked by OakBarn Brewery): pages the Importer's file filled in completely are passed going forward. Rule 5.48: vessel placeholders by Label, ➕ Build a vessel… on the Interview's grid. Help 248, 254 (and French).
 - 2026-12-14: Rule 5.48 amended: Pipe/Hose lines, Tee and Elbow on the grid. Help 254 (and French).
+- 2026-12-14: Rule 11.3 two exceptions (his Brewer Type 3.2 pictures): the Plan page's .brucfg Import Tick Box (his import words above it, ticked to start, only when the Import folder has an Importer's file; "your brewing program" in place of the name), and the same Tick Box with no file yet starts the Importer program and closes the Setup Interview. Help 248 (and French).

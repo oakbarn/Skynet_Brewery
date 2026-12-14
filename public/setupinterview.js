@@ -1043,7 +1043,19 @@ export const PLAN_KINDS = [['novice', 'I am a novice brewer and do not want or n
 // Two Pot Brewer, Three Pot Brewer, Multi Pot Brewer; "Need to add All in One"; "And BIAB"; picked "Move Plan before Brewery"). One Tick Box.
 // the Import Tick Box on the Plan page, shown only when the Import folder has an Importer's file (2026-12-14), and its words over it
 export const POT_IMPORT = ['import', '.brucfg Import'];
-export const IMPORT_PLAN_PARAS = ['IMPORT WORDS PENDING'];
+// his words (OakBarn Brewery, 2026-12-14, his Brewer Type 3.2 picture, spelling and grammar corrected; "we can change to your brewing
+// program but leave the .brucfg"), shown only to a brewer who has an Importer's file (Rule 11.3, one exception he picked)
+export const IMPORT_PLAN_PARAS = [
+  'You have exported a file from your .brucfg file. This brings over your wiring map and the possibility to import your scripts as Processes in Skynet.',
+  'There are many new things in Skynet that were not available in your brewing program. Skynet has manual Widgets that are similar to your '
+    + 'brewing program\'s Elements, but are manually controlled, and the Processes give you the ability to confirm that they have been turned off or on.',
+  'In addition, things like a beer.xml recipe file (BeerSmith and others) can be imported without any coding on your part. Additionally, Hop '
+    + 'Pre-Warnings and Hop Drops are set up by the recipe. Every brew day begins with a recipe. This is all done in the back house, and you need '
+    + 'to do little other than supply the recipe.',
+  'Skynet will attempt to bring over the .brucfg file as best as possible, but because of the new items in Skynet, you will need to set those '
+    + 'things up, and because of the way things were done in your brewing program, the import will need your assistance to make sure it is YOUR '
+    + 'decision and not Skynet\'s. With Import ticked, just click Next to start the interview for an import. If you want to start from scratch, '
+    + 'as if you had never used your brewing program, just choose a different Tick Box.'];
 export const POT_KINDS = [['one', 'One Pot Brewer'], ['two', 'Two Pot Brewer'], ['three', 'Three Pot Brewer'], ['multi', 'Multi Pot Brewer'],
   ['aio', 'All in One Brewer'], ['biab', 'BIAB Brewer']];
 // his "Plan :One Pot Brewer" page (2026-12-08): one Tick Box on each row, the first one ticked to start; the Internal Heating Element row
@@ -1669,8 +1681,10 @@ export const SETUP_QUESTIONS = [
     // an Importer's file in the Import folder (C:\Brewing\Import): his import words under the Tick Boxes, then one more Tick Box, ticked to
     // start; with it ticked Next starts the interview for an import, another Tick Box starts from scratch (OakBarn Brewery, 2026-12-14, his
     // Brewer Type 3.2 picture: "This section Pops up if it discovers files in the c:\brewing\import sub folder")
-    tickTail: ['import'], tailParas: ctx => ctx.importFound ? IMPORT_PLAN_PARAS : [],
-    choices: ctx => [...POT_KINDS, ...(ctx?.importFound ? [POT_IMPORT] : [])],
+    tickTail: ctx => ctx?.importFound ? ['import'] : [], tailParas: ctx => ctx.importFound ? IMPORT_PLAN_PARAS : [],
+    // with no Importer's file yet, the Import Tick Box is one more in the list: ticked, it starts the Importer program and closes the
+    // interview (OakBarn Brewery, 2026-12-14, his second 3.2 picture: "If checked, launches the Importer program and close this one")
+    choices: [...POT_KINDS, POT_IMPORT],
     start: ctx => ctx?.importFound && (!ctx.defaults?.potKind || ctx.defaults.potKind === 'import') ? 'import' : POT_KINDS.some(([k]) => k === ctx?.defaults?.potKind) ? ctx.defaults.potKind : '' },
   { id: 'onePot', step: 'Brewer Type', plan: true, kind: 'potplan', save: 'defaults', when: { potKind: 'one' }, rows: ONE_POT_ROWS,
     head: 'Plan: One Pot Brewer', ask: 'The one that fits you best. Your Plan is made from it.', noWhy: true,

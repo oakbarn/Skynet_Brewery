@@ -20292,6 +20292,9 @@ async function setupInterview({ first = false } = {}) {
       await api('PUT', '/ui/settings', { brewDefaults: S.config.brewDefaults });
       if (out.helpLang && answered.has('helpLang')) { try { localStorage.setItem(LANG_KEY, out.helpLang); } catch { } refreshBalloonLang(); }
     }).catch(e => toast('Setup Interview: the answer was not saved: ' + e.message, true)); return saving; };
+    // the Importer program, from the Plan page's .brucfg Import Tick Box: the answers so far are saved, then the interview closes
+    const toImporter = guard(async () => { await api('POST', '/ui/importer/start');
+      await saving; await save(); toast('The Importer is starting in its own window. Your answers so far are saved.'); end('importer'); });
     const close = guard(async () => {
       const qs = shownQuestions(a, ctx);
       // Close always works ("they can go back and close at any time"): before steps 1 and 2 are answered, the red pop-up says they
@@ -20551,11 +20554,13 @@ async function setupInterview({ first = false } = {}) {
           // only on the Units page, the first question, to show how (OakBarn Brewery, 2026-12-01: "We are just doing this on the first Page to show them How")
           // the Tick Boxes keep their places (each one sixth of the width); Click One sits just past the last one, or under them when a row is full
           // tickTail: those Tick Boxes on a row of their own, under the tailParas words (the Plan page's Import, 2026-12-14)
-          const tail = q.tickTail ? ch.filter(([k]) => q.tickTail.includes(k)) : [], main = tail.length ? ch.filter(c => !tail.includes(c)) : ch;
+          const tailKeys = typeof q.tickTail === 'function' ? q.tickTail(ctx) : q.tickTail || [], tail = ch.filter(([k]) => tailKeys.includes(k)), main = tail.length ? ch.filter(c => !tail.includes(c)) : ch;
           const tickRows = slotRows || (tail.length ? [main, tail] : q.tickRow && ch.length > q.tickRow ? [ch.slice(0, q.tickRow), ch.slice(q.tickRow)] : [ch]), tickN = Math.max(...tickRows.map(r => r.length));
           body.append(h('div', { class: 'setupTickWrap' }, h('div', { class: 'setupTickRows' }, ...tickRows.flatMap(rowCh => [...(rowCh === tail && q.tailParas ? q.tailParas(ctx).map(t => h('p', { class: 'setupWelcomeText setupTailText' }, t)) : []), h('div', { class: 'setupTicks' + (q.tickCol ? ' setupTicksCol' : '') + (slotRows ? ' setupTicksSlots' : '') }, ...rowCh.map(c => c == null ? h('span', { class: 'setupTick setupTickGap', 'aria-hidden': 'true' }) : (([k, t, tip]) => h('label', { class: 'setupTick' }, q.pics?.[k] ? (() => { const pic = h('span', { class: 'setupTickPic' }); pic.innerHTML = q.pics[k]; return pic; })() : '', h('span', {}, t), tip ? h('span', { class: 'muted setupTickTip' }, tip) : '',
             h('input', { type: 'checkbox', ...(on != null && String(on) === String(k) ? { checked: true } : {}), onchange: e => {
               // another heat or cooling: its Skynet Control? starts as that one starts (2026-12-04)
+              // .brucfg Import with no Importer's file yet: the Importer program starts and the interview closes (one exception to Rule 11.3)
+              if (e.target.checked && q.id === 'potKind' && k === 'import' && !ctx.importFound) { e.target.checked = false; toImporter(); return; }
               if (e.target.checked && q.sky && String(a[q.id]) !== String(k)) delete a[q.sky.key];
               // All in One on a vessel's Used for and How is it heated go together (OakBarn Brewery, 2026-12-14, 804 test: Used for first,
               // "Add All in One to Used for"): ticked on one, ticked on the other; another tick on one takes it off the other
