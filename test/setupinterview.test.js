@@ -949,7 +949,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(app, /left = Math\.max\(ext\(\)\[1\], \(\+g\.x \|\| 0\) \+ \(\+g\.w \|\| 200\)\) \+ 60;/, 'the next vessel past its chains');
   assert.match(app, /function potBuild\(t, w, quiet = false\)/);
   assert.match(app, /if \(!ivDevice\) await api\('PUT', '\/ui\/layout', \{ devices: list \}\);/, 'a 1-Wire circuit made in the interview is not put in the Schema');
-  assert.match(app, /answered\.add\(q\.id\); finishing = true; await save\(\); end\('build'\);\s+try \{ await buildBrewery\(a, v\); \}/, 'by the button only');
+  assert.match(app, /answered\.add\(q\.id\); finishing = true; await save\(\); end\('build'\);\s+(\/\/[^\n]*\n\s+)?try \{ await buildBrewery\(a, v\); \}/, 'by the button only');
   console.log('setup interview: Save and Build all ok'); }
 
 // 2026-11-29: every page numbered by its step (1.1, 2.1, 3.1, 3.2 ...); a joined branch or a paired row is on another page

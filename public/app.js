@@ -8298,6 +8298,9 @@ const PIN_LIST = { pwmOut: 'pwm', analogOut: 'pwm', analogIn: 'analog', flowMete
 // a name used by another Device or Widget (any capitals)
 const nameTaken = (n, self) => (draft || S.config).elements.some(x => x !== self && x.name.toLowerCase() === n.toLowerCase());
 const pinsOf = e => portKeys(e).map(k => k.split('|')[1]);
+// Save and Build all asks about each Port first, on its own pop-up (buildPortCheck): while it builds, portError gives no confirm of its own
+let portQuiet = false;
+const portOk = msg => portQuiet || confirm(msg);
 function portError(e, self, wired = false) {      // wired: the Port the Importer's file had for it, already wired
   if (hasDualThrow(e) && samePin(e.channel, e.dualThrowChannel)) return `The Dual Throw second Port can't be the Device's own Port ${e.channel}. Pick another Port, or None (Rule 6.22).`;
   const els = (draft || S.config).elements.filter(x => x !== self), c = portClash(e, els);
@@ -8314,13 +8317,13 @@ function portError(e, self, wired = false) {      // wired: the Port the Importe
   const pin = pinsOf(e).find(Boolean);
   // a Port from the Importer's file is already wired: no "a better pin is free" advice for it (b.pin), only a real warning (OakBarn
   // Brewery, 2026-12-13: "Maybe just a quick confirm")
-  if (b?.warn && !(wired && b.pin) && !confirm(b.warn + `\n\nOK = use pin ${pin} anyway.  Cancel = go back and pick another pin.`)) return b.pin ? `Pick another pin, for example pin ${b.pin}.` : 'Pick another pin.';
+  if (b?.warn && !(wired && b.pin) && !portOk(b.warn + `\n\nOK = use pin ${pin} anyway.  Cancel = go back and pick another pin.`)) return b.pin ? `Pick another pin, for example pin ${b.pin}.` : 'Pick another pin.';
   // the 3.3 V warnings (Rule 6.35): once, when the Device is put on a Port of a 3.3 V board (not again for a Device already saved there)
   const lv = lowVoltWarning(e, S.config.devices), saved = S.config.elements.some(x => x.name === e.name && x.device === e.device && samePin(x.channel, e.channel));
-  if (lv && !saved && !confirm(lv + '\n\nOK = go on.  Cancel = go back.')) return 'Pick another Port or Interface, or change the wiring first.';
+  if (lv && !saved && !portOk(lv + '\n\nOK = go on.  Cancel = go back.')) return 'Pick another Port or Interface, or change the wiring first.';
   // a BruControl MEGA UniShield driver output (Rule 6.47): once, when the Device is put there or its Invert or Running amps change
   const sw = shieldWarning(e, S.config.devices), was2 = S.config.elements.find(x => x.name === e.name);
-  if (sw && !(saved && was2 && shieldWarning(was2, S.config.devices) === sw) && !confirm(sw + '\n\nOK = go on.  Cancel = go back.')) return 'Untick Invert, or put it on a relay, first.';
+  if (sw && !(saved && was2 && shieldWarning(was2, S.config.devices) === sw) && !portOk(sw + '\n\nOK = go on.  Cancel = go back.')) return 'Untick Invert, or put it on a relay, first.';
   return null;
 }
 // Fritz, 2026-10-27: a name typed instead of the Suggested Name gets this warning first
@@ -8428,6 +8431,54 @@ const BUILD_AREAS = { widget: { x: 20, w: 400 }, vessel: { x: 440, y: 20 }, mani
 // vessels already there
 const vesselAreaX = (tab, me = null) => Math.max(BUILD_AREAS.vessel.x, ...draft.graphics.filter(x => x !== me && x.workspace === tab && eqClass(x) && (+x.x || 0) >= BUILD_AREAS.vessel.x && (+x.y || 0) < BUILD_AREAS.manifold.y).map(x => (+x.x || 0) + (+x.w || 200) + 120));
 const widgetAreaY = (els, tab) => Math.max(20, ...els.filter(e => e.workspace === tab && (+e.x || 0) < BUILD_AREAS.widget.x + BUILD_AREAS.widget.w).map(e => (+e.y || 0) + (+e.h || 60) + 20));
+// Save and Build all checks each Device's Port before it builds (OakBarn Brewery, 2026-12-14: "Build and save asked me about a Pin PWM
+// being wrong but fix was not available right on the screen but it built nothing"; "the PWM Pin should be allowed to be fixed or
+// ignored"): a Port with a problem gets ONE pop-up, with the fix right on it, and the brewer picks (Rule 10.14): pick another Port from
+// Available Ports (Rule 2.85), use this Port anyway (a warning only), or build the rest without this Device. Nothing stops the others.
+// Returns the Devices left out.
+function buildPortPop(dv, problem, ports, board) {
+  return new Promise(res => {
+    const d = h('dialog', { class: 'pumpPick buildPortPop', 'data-nomenu': '' }), close = v => { d.close(); d.remove(); res(v); };
+    const port = String(dv.channel ?? ''), sel = h('select', { class: 'pinSel', 'aria-label': 'Available Ports' }, h('option', { value: '' }, ports.length ? 'Choose Port' : '(no free Port)'),
+      ...ports.map(x => h('option', { value: x }, isOneWire(dv) ? owChoiceText(x, ifaceIdOf(dv.device)) : pinLabel(x, board, dv))));
+    const use = h('button', { type: 'button', class: 'primary', disabled: true, onclick: () => close({ act: 'port', port: sel.value }) }, '✔ Use this Port');
+    sel.onchange = () => { use.disabled = !sel.value; };
+    const anyway = problem.warn ? h('button', { type: 'button', onclick: () => close({ act: 'use' }) }, `Use Port ${port} anyway`) : null;
+    const skip = h('button', { type: 'button', onclick: () => close({ act: 'skip' }) }, 'Build without it');
+    d.append(h('h3', {}, `${problem.error ? '⛔' : '⚠'} ${dv.label || dv.name}: Port ${port} on ${dv.device}`),
+      h('p', { class: 'buildPortSay' }, problem.error || problem.warn),
+      h('label', { class: 'reviewRow' }, h('span', {}, 'Available Ports'), sel, use),
+      h('p', { class: 'muted' }, problem.error ? 'Pick another Port, or build the rest without it and add it later.' : 'Pick another Port, or keep this one: it works as it is.'),
+      h('div', { class: 'bar' }, h('span', { class: 'spacer' }), ...(anyway ? [anyway] : []), skip));
+    d.oncancel = ev => { ev.preventDefault(); close(problem.warn ? { act: 'use' } : { act: 'skip' }); };      // Esc leaves it as it is
+    document.body.append(d); d.showModal(); (anyway || sel).focus();
+  });
+}
+async function buildPortCheck(a, devs, list) {
+  const ifs = S.config.devices || [], out = [], keep = {};
+  for (const x of list) {
+    const dv = devs[x.id]; if (!dv?.device || dv.external || !ifs.some(d => d.name === dv.device)) continue;
+    const others = () => Object.values(devs).filter(o => o !== dv && o.device);
+    let pr = rowProblem(dv, others(), ifs);
+    while (pr && (pr.error || pr.warn) && !/^Pick its/.test(pr.error || '')) {
+      const ch = await buildPortPop(dv, pr, portChoices(dv, dv.device, others(), ifs), boardOfDevice(dv, ifs));
+      if (ch.act === 'use') break;
+      if (ch.act === 'skip') { delete devs[x.id]; out.push(dv.label || dv.name); break; }
+      // the Port picked: its Name follows when it was the Suggested Name, and whatever names it (a heater's probe) follows too
+      const old = dv.name, sug = deviceSuggestion(dv, dv), w = wiredAs(dv, dv.device, ch.port);
+      for (const k of ['channel', 'probeIndex', 'owCircuit']) if (w[k] === undefined) delete dv[k]; else dv[k] = /^\d+$/.test(String(w[k])) ? +w[k] : w[k];
+      if (old === sug) { dv.name = deviceSuggestion(dv, dv); for (const o of Object.values(devs)) if (o.input === old) o.input = dv.name; }
+      keep[x.id] = dv;
+      pr = rowProblem(dv, others(), ifs);
+    }
+  }
+  // the new Port kept on the Devices list too, so the Setup Interview shows it
+  if (Object.keys(keep).length) { const dp = { ...(S.config.brewDefaults?.devicePorts || a.devicePorts || {}) };
+    for (const [id, dv] of Object.entries(keep)) if (dp[id]) dp[id] = { ...dp[id], name: dv.name, channel: dv.channel, probeIndex: dv.probeIndex, owCircuit: dv.owCircuit };
+    a.devicePorts = dp; S.config.brewDefaults = { ...(S.config.brewDefaults || {}), devicePorts: dp };
+    await api('PUT', '/ui/settings', { brewDefaults: S.config.brewDefaults }).catch(err => toast(`The new Ports were not kept on the Devices list: ${err.message}`, true)); }
+  return out;
+}
 async function buildBrewery(a, how) {
   if (!TPL) await loadTemplates();
   const t = tplOf('vessel', POT_TEMPLATE); if (!t) throw new Error(`The Skynet Template ${POT_TEMPLATE} is missing`);
@@ -8456,7 +8507,9 @@ async function buildBrewery(a, how) {
   const tabOf = (dv, t) => draft.workspaces.some(x => x.name === dv?.workspace) ? dv.workspace : interviewTabOf(a, t);
   // what could not be built, each with why: listed at the end, so one vessel's problem never stops the others or is hidden (OakBarn
   // Brewery, 2026-12-07: "only got a Brew Kettle, no other vessels valves or pump")
-  const placed = new Set(), made = [], under = {}, fails = [], vMade = [], pMade = [];
+  // each Port with a problem asked first, the fix on its own pop-up; then the build goes on without asking again (one warning only)
+  const leftOut = await buildPortCheck(a, devs, list); portQuiet = true;
+  const placed = new Set(), made = [], under = {}, fails = [...leftOut.map(n => `${n}: left out on its Port pop-up; add it on the Build Tab.`)], vMade = [], pMade = [];
   let gridAfter = null;      // the Manifold Grid's valves and pumps that need a Port (Rule 5.48)
   const was0 = new Set(draft.graphics.map(x => x.id)), wasEl0 = new Set(draft.elements);      // what was there before the vessels (to center them after)
   let left = BUILD_AREAS.vessel.x;      // each vessel to the right of the one before, in the order picked (left to right), in the Vessel Reservation Area
@@ -8640,7 +8693,10 @@ async function buildBrewery(a, how) {
     await keepBrewPending(steps.length ? { steps, jobs: Object.fromEntries(Object.entries(jobs).map(([j, id]) => [j, jobOf(id)]).filter(([, x]) => x)), vesselCount: a.vesselCount } : null); }
   await keepBuildNow();
   waterAfterSave = wantsWater(a.waterTabs) ? waterPick(a.waterTabs) : null;      // the Water Tab (and SPG Tab) once this build is saved (Rule 16.15)
-  toast(`Built on the 🔨 Build Tab: ${made.join(', ') || 'no vessels'}${placed.size ? ` and ${placed.size} Devices` : ''}${mp ? ` and ${mp} Manual Pumps` : ''}. Pipe them, then Save (or ✅ Finish Build ...).${waterAfterSave ? ` The Water Tab${waterAfterSave === 'spg' ? ' and SPG Tab are' : ' is'} made when it is saved.` : ''}${fails.length ? ` Not built: ${fails.join(' ')}` : ''}`, fails.length > 0, fails.length ? 20000 : 12000);
+  toast(`Built on the 🔨 Build Tab: ${made.join(', ') || 'no vessels'}${placed.size ? ` and ${placed.size} Devices` : ''}${mp ? ` and ${mp} Manual Pumps` : ''}. Pipe them, then Save (or ✅ Finish Build ...).${waterAfterSave ? ` The Water Tab${waterAfterSave === 'spg' ? ' and SPG Tab are' : ' is'} made when it is saved.` : ''}`, false, 12000);
+  // what could not be built: one red pop-up that stays until it is read (not a toast that goes away), each with why
+  if (fails.length) bluePopup('⚠ Built, but not all of it', ['Everything else is on the 🔨 Build Tab. Not built:', ...fails], 'bad');
+  portQuiet = false;      // Ports asked again as usual from here on
   if (gridAfter) await gridPortsDlg(gridAfter.ports, gridAfter.start);      // then each one's Interface and Port (OakBarn Brewery, 2026-12-13)
 }
 // Skynet's Pre-Made Manifold on the Build Tab (Rule 2.75, OakBarn Brewery, 2026-12-08, his "3 vessel 1 Pump with optional Fermenter
@@ -20602,7 +20658,8 @@ async function setupInterview({ first = false } = {}) {
             // the new Schema's name, asked in one pop-up at the end (OakBarn Brewery, 2026-12-12): Close or ✕ builds nothing
             const nm = await ivSchemaName(v.name); if (!nm) return; v.name = nm;
             answered.add(q.id); finishing = true; await save(); end('build');
-            try { await buildBrewery(a, v); } catch (err) { toast(err.message, true, 9000); }
+            // a problem that stops the build is never a quiet toast: a red pop-up says what it is, and stays until it is read
+            try { await buildBrewery(a, v); } catch (err) { bluePopup('⛔ Nothing more was built', [err.message, 'Fix it, then run 🔨 Save and Build all again.'], 'bad'); } finally { portQuiet = false; }
           });
           body.append(
             // the Top Vessel Section and the Manifold Section (OakBarn Brewery, 2026-11-30, his picture), each left to right as it goes on
