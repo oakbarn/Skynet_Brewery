@@ -80,7 +80,7 @@ export const GROW_TICK_MAX = 8;
 // vessel in the setup interview"): it plays once, when the first vessel's first page shows (How is the vessel heated? for one vessel, How
 // is Vessel 1 heated? for more), only while the Sound icon is on (Rule 2.69)
 export const BUILD_SONG = 'sounds/Skynet/Songs/Skynet_Brewery_Construction_Rap.mp3';
-export const BUILD_SONG_AT = ['vesselHeat', 'v1Heat'];
+export const BUILD_SONG_AT = ['vesselHeat', 'v1Use'];
 // the heading and what the build adds, by how the one vessel is heated (every VESSEL_HEATS answer has its own branch). No Vessel Templates:
 // the vessel is built from the answers (OakBarn Brewery, 2026-11-28: "Remove any connection to a Vessel Template as we are building our own")
 export const ONE_VESSEL_HEATS = { noheat: { head: 'Single Vessel Brewer' }, electricstove: { head: 'Electric Stove Top Brewer' },
@@ -182,8 +182,10 @@ export const MULTI_HEATS = [...VESSEL_HEATS.filter(([k]) => !AIO_HEATS.includes(
 export const isAioVessel = (a, v) => a?.[v + 'Heat'] === 'aio';
 // All in One and Other (OakBarn Brewery, 2026-12-02, his 4.3 picture): Other has its own words (v<n>UseOther), never blank
 export const VESSEL_USES = [['bk', 'Boil Kettle (BK)'], ['hlt', 'Hot Liquor Tank (HLT)'], ['bkhlt', 'BK and HLT'], ['mlt', 'Mash Tun (MLT)'], ['aio', 'All in One'], ['other', 'Other']];
-// the interview's Used for: All in One is ticked on How is it heated instead (2026-12-02)
-export const IV_USES = VESSEL_USES.filter(([k]) => k !== 'aio');
+// the interview's Used for: All in One is back on it, as Used for is now each vessel's first page (OakBarn Brewery, 2026-12-14, 804 test
+// 4.3 picture: "change order this becomes 4.2 and 4.2 becomes 4.3"; picked "Add All in One to Used for"); ticking it ticks All in One on
+// How is it heated too, and the other way round (was 2026-12-02: All in One only on How is it heated)
+export const IV_USES = VESSEL_USES;
 // What is Vessel n used for? starts on the use the other vessels still need (OakBarn Brewery, 2026-12-10, his 4.17 picture):
 // 2 vessels: Vessel 1 BK, HLT or BK and HLT -> Vessel 2 Mash Tun; Vessel 1 Mash Tun -> BK and HLT.
 // 3 vessels: Vessel 3 = the one of HLT, Mash Tun, BK that Vessels 1 and 2 left (HLT + BK -> Mash Tun, Mash Tun + BK -> HLT,
@@ -352,25 +354,27 @@ export function ipLayoutSvg(parts = {}) {
   out.push(`<text x="${x0 + W + 50}" y="${y0 + Hh}" font-size="12" fill="currentColor" fill-opacity="0.75">Solid: on the Front. Dashed: on the Back.</text>`);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${x0 + W + 420} ${y0 + Hh + 40}" width="100%" style="max-width:760px" role="img" aria-label="The IPs of your vessel">${out.join('')}</svg>`;
 }
-// the rows of vessel n: How heated, Used for, Parts, its size, the pictures. Asked when there are n or more vessels (2 to 6), each in the
+// the rows of vessel n: Used for, How heated (2026-12-14 swap), Parts, its size, the pictures. Asked when there are n or more vessels (2 to 6), each in the
 // Vessel 1 format (OakBarn Brewery, 2026-11-28: "Vessel 2 follows vessel 1 format"; "Build the Interview for all vessels")
 export function vesselRows(n) {
   const v = `v${n}`, when = { vesselCount: Array.from({ length: VESSELS_MAX - Math.max(2, n) + 1 }, (_, i) => String(Math.max(2, n) + i)) };
   const of = a => `Vessel ${n} of ${vesselCountOf(a?.vesselCount) ?? n}`, D = (ctx, k) => ctx.defaults?.[v + k];
   const ok = (list, x) => list.some(([k]) => k === x) ? x : '';
   return [
-    { id: v + 'Heat', lbl: v + 'Label', noneTick: 'noheat', noSkipLine: true, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head: of,
-      ask: `How is Vessel ${n} heated?`, why: 'Tick the one that heats this vessel.', choices: MULTI_HEATS, place: { tick: 'element', parts: v + 'Parts', part: 'element' }, start: ctx => ok(MULTI_HEATS, D(ctx, 'Heat')),
-      sky: { ticks: [...MULTI_HEATS.map(([k]) => k).filter(k => k !== 'noheat')], key: v + 'Skynet', use: v + 'Use', start: k => k === 'aio' ? true : skyDefaultOf(k, HEAT_SKY_START[k]),
-        tip: k => k === 'aio' ? 'Ticked: Skynet runs its heater and reads its probe from Ports on your Interface. Unticked: you run it by hand.' : HEAT_SKY_TIP } },
     // a must: Next ▶ and Skip are ⛔ until one is ticked (OakBarn Brewery, 2026-12-14, his 4.11 picture: "why was a user able to go next as
     // this should be mandatory, so the warning would never happen!"; was 2026-12-02: Skip and Next went on, Finish waited); the end check
     // stays for a page never opened (a step clicked in the strip); no Skip line; Other shows its box under it, never blank
-    { id: v + 'Use', step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head: of, mustEnd: true, noSkipLine: true, endLbl: v + 'Label',
+    { id: v + 'Use', lbl: v + 'Label', aioPair: v + 'Heat', step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head: of, mustEnd: true, noSkipLine: true, endLbl: v + 'Label',
       other: { tick: 'other', key: v + 'UseOther' },
-      // no All in One here: it is ticked on How is it heated (OakBarn Brewery, 2026-12-02, his 4.3 picture: "all in one gone")
-      ask: `What is Vessel ${n} used for?`, why: 'Tick what this vessel does on Brew Day.', choices: IV_USES, start: ctx => ok(IV_USES, D(ctx, 'Use')) },
-    ...buildRows(v, `Vessel ${n}`, of, when, ctx => partsClean(D(ctx, 'Parts')), ctx => D(ctx, 'Size'))].map((q, i) => i && q.id !== v + 'Box' ? { ...q, aioOf: v } : q);
+      // the vessel's first page, with its Label (OakBarn Brewery, 2026-12-14, 804 test 4.3 picture: "this becomes 4.2"); All in One is
+      // back here (his pick "Add All in One to Used for"; it was "all in one gone" 2026-12-02, when How is it heated came first)
+      ask: `What is Vessel ${n} used for?`, why: 'Tick what this vessel does on Brew Day.', choices: IV_USES, start: ctx => ok(IV_USES, D(ctx, 'Heat') === 'aio' ? 'aio' : D(ctx, 'Use')) },
+    // How is Vessel n heated?, the second page (2026-12-14: was the first); All in One ticked here ticks it on Used for too
+    { id: v + 'Heat', aioPair: v + 'Use', noneTick: 'noheat', noSkipLine: true, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head: of,
+      ask: `How is Vessel ${n} heated?`, why: 'Tick the one that heats this vessel.', choices: MULTI_HEATS, place: { tick: 'element', parts: v + 'Parts', part: 'element' }, start: ctx => ok(MULTI_HEATS, D(ctx, 'Heat')),
+      sky: { ticks: [...MULTI_HEATS.map(([k]) => k).filter(k => k !== 'noheat')], key: v + 'Skynet', use: v + 'Use', start: k => k === 'aio' ? true : skyDefaultOf(k, HEAT_SKY_START[k]),
+        tip: k => k === 'aio' ? 'Ticked: Skynet runs its heater and reads its probe from Ports on your Interface. Unticked: you run it by hand.' : HEAT_SKY_TIP } },
+    ...buildRows(v, `Vessel ${n}`, of, when, ctx => partsClean(D(ctx, 'Parts')), ctx => D(ctx, 'Size'))].map(q => ![v + 'Use', v + 'Heat', v + 'Box'].includes(q.id) ? { ...q, aioOf: v } : q);
 }
 // the rows that build one vessel from the answers, after how it is heated (and what it is used for): IP Placements, its parts, The IPs
 // drawn, its size, then the three pictures. v: the answers' prefix ('v1', or 'vessel' for one vessel); who: its name in the questions
@@ -688,8 +692,8 @@ export function copyPump(a, from, to) {
 }
 // the pump number of a pump's first question (p3Type: 3), or 0
 export const pumpOfType = id => { const m = /^p(\d)Type$/.exec(id || ''); return m ? +m[1] : 0; };
-// the vessel number of a vessel's first question (v3Heat: 3), or 0
-export const vesselOfHeat = id => { const m = /^v(\d)Heat$/.exec(id || ''); return m ? +m[1] : 0; };
+// the vessel number of a vessel's first question (v3Use: 3, What is Vessel 3 used for?, since 2026-12-14), or 0
+export const vesselOfFirst = id => { const m = /^v(\d)Use$/.exec(id || ''); return m ? +m[1] : 0; };
 // every vessel of 2 to 6, Vessel 1 first
 export const VESSEL_NUMS = Array.from({ length: VESSELS_MAX }, (_, i) => i + 1);
 export const ALL_VESSEL_ROWS = VESSEL_NUMS.flatMap(n => vesselRows(n));

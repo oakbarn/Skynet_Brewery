@@ -2137,6 +2137,11 @@ answers and changes nothing until **✔ Finish**.
   two or more vessels for a job no longer start on Choose: they start in order, the first one skn_Boil_Temp_1, the next skn_Boil_Temp_2,
   and so on (Mash, HLT the same), and Brewing Processes shows them set, to change the order. Choose (red, Next ▶ ⛔) is left only for a
   vessel past the last name (more than 4 for one job). A pick (None too) is kept.
+- **CHANGED 2026-12-14, Used for first** (804 test, OakBarn Brewery, his Setup Interview Brewery 4.3 picture: "change order this becomes
+  4.2 and 4.2 becomes 4.3"; picked "Add All in One to Used for"): with 2 or more vessels, each vessel's first page is **What is Vessel n
+  used for?** (with the vessel's Label box, the ⧉ Copy buttons and, on Vessel 1, the Brewery Construction Rap), then **How is Vessel n
+  heated?**. All in One is a Tick Box on Used for again (replaces 2026-12-02 "all in one gone"): ticked there it is ticked on How is it
+  heated too (its Skynet Control? is there), and the other way round; another tick on one takes All in One off the other.
   Help 248.
 - **CHANGED 2026-11-28, running it again after ✔ Finish** (OakBarn Brewery: "If I start the interview again after all answers are
   done, do not skip, but the Brewery and Interface fields do not enter, but on the first page allow to start a new Brewery Schema and
@@ -10115,6 +10120,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-14: Rule 2.75 changed (OakBarn Brewery: "the PWM Pin should be allowed to be fixed or ignored"): 🔨 Save and Build all asks about a Port problem on one Skynet pop-up before it builds (pick another Port, use it anyway, or build without it), no browser confirm while it builds, and what was not built (or a stop) is a red pop-up that stays. Help 248 EN+FR. (thread "Fix Save and Build all building nothing")
 - 2026-12-14: Rule 6.46 Vessel parts: names are hints (a heater or probe named after an Interview vessel's Label takes its use; a probe named like a heater takes the heater's); rows: ticked first, then heaters with their probes, other probes, gas and solenoid valves, the rest, alike names together. Help 248 (and French).
 - 2026-12-14: Rule 6.46 What each On / Off Port runs: rows with no tick first, then the ticked ones, alike names together. Help 248 (and French).
+- 2026-12-14: Rule 2.75 changed (804 test, his 4.3 picture): Used for is each vessel's first page, How is it heated second; All in One back on Used for, the two ticks go together. Help 248.
 - 2026-12-14: Rule 2.75 changed again (804 test, OakBarn Brewery picked "Start in order, change at end"): two or more vessels for a job start in order (_1, _2, ...), Brewing Processes changes the order; Choose only past the last name. Help 248.
 - 2026-12-14: Rule 2.75 changed (OakBarn Brewery, his 4.39 Vessel # 6 picture: "So if more than one, all become Choose"): when two or more vessels could do a job (Boil, Mash, HLT), their Process boxes start on Choose (None is a pick) and a new page after the last vessel, Brewing Processes, picks each vessel's Process name; only one keeps the first name free. Help 248.
 - 2026-12-14: Rule 5.48 amended: double-click an EV or P circle on the Manifold Grid to give it its Interface and Port (imported Ports of that Interface first); the Ports pop-up after 🔨 Build starts on it. Help 254 (and French).

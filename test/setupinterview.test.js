@@ -169,9 +169,9 @@ assert.match(SETUP_OPEN_MSG, /work with just the first 2 questions/);
 // bad typing
 assert.ok(answerError(SETUP_QUESTIONS.find(q => q.id === 'elevation'), 'high'));
 // a vessel's Label is a must before Next (OakBarn Brewery, 2026-12-04)
-{ const hq = SETUP_QUESTIONS.find(q => q.id === 'v1Heat'), bq = SETUP_QUESTIONS.find(q => q.kind === 'vesselbox' && q.vessel === 'v1');
-  assert.match(answerError(hq, 'element', { v1Label: '  ' }), /Type a Label for this vessel first/);
-  assert.equal(answerError(hq, 'element', { v1Label: 'Big Mac' }), null);
+{ const hq = SETUP_QUESTIONS.find(q => q.id === 'v1Use'), bq = SETUP_QUESTIONS.find(q => q.kind === 'vesselbox' && q.vessel === 'v1');      // the Label is on Used for, the first page (2026-12-14)
+  assert.match(answerError(hq, 'bk', { v1Label: '  ' }), /Type a Label for this vessel first/);
+  assert.equal(answerError(hq, 'bk', { v1Label: 'Big Mac' }), null);
   if (bq) { assert.match(answerError(bq, '', { v1Label: '' }), /Type a Label/); assert.match(answerError(bq, '', { v1Label: 'Big Mac', v1Parts: { skirt: 'flc' } }), /^3A\. Drain Valve is mandatory/);
     assert.equal(answerError(bq, '', { v1Label: 'Big Mac', v1Parts: {} }), null);      // no Drain ticked: no Outlet, no Drain Valve (Rule 2.82)
     // the box's musts in focus order (OakBarn Brewery, 2026-12-07, his Vessel # 1 picture: "Focus Order 3A, 4, 5A, Next"); Open IP is a pick
@@ -354,7 +354,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   assert.ok(vh && vh.tick && !vh.held && vh.step === 'Brewery' && asTicks(vh, ctx()));
   assert.deepEqual(choicesOf(vh, ctx()).map(c => c[1]), ['None', 'Electric Stove Top', 'Gas Stove Top', 'Hot Plate', 'Turkey Fryer', 'Brewery Gas Burner', 'Internal Electric Element', 'Bottom Heater', 'All in One (Manual)', 'All in One (Controllable)']);
   const brew = v => shownQuestions({ ...startAnswers(ctx()), vesselCount: v }, ctx()).filter(q => q.step === 'Brewery').map(q => q.id);
-  assert.deepEqual(brew('1'), ['_brewery', 'vesselCount', 'vesselHeat', 'fermentorCount']); assert.deepEqual(brew('2').slice(0, 3), ['_brewery', 'vesselCount', 'v1Heat']); assert.ok(!brew('2').includes('vesselHeat')); assert.deepEqual(brew(1), ['_brewery', 'vesselCount', 'vesselHeat', 'fermentorCount']);
+  assert.deepEqual(brew('1'), ['_brewery', 'vesselCount', 'vesselHeat', 'fermentorCount']); assert.deepEqual(brew('2').slice(0, 3), ['_brewery', 'vesselCount', 'v1Use']); assert.ok(!brew('2').includes('vesselHeat')); assert.deepEqual(brew(1), ['_brewery', 'vesselCount', 'vesselHeat', 'fermentorCount']);
   assert.equal(setupSave({ ...startAnswers(ctx()), vesselCount: '1', vesselHeat: 'turkeyfryer' }, ctx(), undefined, new Set(['vesselCount', 'vesselHeat'])).brewDefaults.vesselHeat, 'turkeyfryer');
  }
 // one vessel (2026-11-28: "Remove any connection to a Vessel Template as we are building our own"): built from its parts, no Template
@@ -444,12 +444,12 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   const m = await import('../public/setupinterview.js');
   const a0 = { ...startAnswers(ctx()), vesselCount: '2' };
   const ids = shownQuestions(a0, ctx()).filter(q => q.step === 'Brewery').map(q => q.id);
-  assert.deepEqual(ids, ['_brewery', 'vesselCount', 'v1Heat', 'v1Use', 'v1Parts', 'v1Box', 'v1HoverDemo', 'v1Size', 'v1Built', 'v1BuildTab', 'v2Heat', 'v2Use', 'v2Parts', 'v2Box', 'v2Size', 'v2Built', 'v2BuildTab', 'fermentorCount']);
+  assert.deepEqual(ids, ['_brewery', 'vesselCount', 'v1Use', 'v1Heat', 'v1Parts', 'v1Box', 'v1HoverDemo', 'v1Size', 'v1Built', 'v1BuildTab', 'v2Use', 'v2Heat', 'v2Parts', 'v2Box', 'v2Size', 'v2Built', 'v2BuildTab', 'fermentorCount']);
   assert.ok(!shownQuestions({ ...a0, vesselCount: '1' }, ctx()).some(q => q.id.startsWith('v1')), '1 vessel: not the vessel rows');
   // every vessel in the Vessel 1 format (2026-11-28: "Build the Interview for all vessels"): 3 to 6 vessels, each with its heading
   for (const c of [3, 4, 5, 6]) {
     const a3 = { ...a0, vesselCount: String(c) }, got = shownQuestions(a3, ctx()).filter(q => q.step === 'Brewery').map(q => q.id);
-    assert.deepEqual(got.filter(x => /^v\d/.test(x)), Array.from({ length: c }, (_, i) => (i ? ['Heat', 'Use', 'Parts', 'Box', 'Size', 'Built', 'BuildTab'] : ['Heat', 'Use', 'Parts', 'Box', 'HoverDemo', 'Size', 'Built', 'BuildTab']).map(k => `v${i + 1}${k}`)).flat(), `${c} vessels`);
+    assert.deepEqual(got.filter(x => /^v\d/.test(x)), Array.from({ length: c }, (_, i) => (i ? ['Use', 'Heat', 'Parts', 'Box', 'Size', 'Built', 'BuildTab'] : ['Use', 'Heat', 'Parts', 'Box', 'HoverDemo', 'Size', 'Built', 'BuildTab']).map(k => `v${i + 1}${k}`)).flat(), `${c} vessels`);
     assert.equal(headOf(SETUP_QUESTIONS.find(q => q.id === `v${c}Heat`), a3), `Vessel ${c} of ${c}`);
     assert.equal(headOf(SETUP_QUESTIONS.find(q => q.id === 'v1Heat'), a3), `Vessel 1 of ${c}`);
   }
@@ -651,7 +651,7 @@ console.log('setup interview: Interface step ok');
   // its other pages are not asked, Used for is All in One, and it needs no Port
   assert.deepEqual(m.MULTI_HEATS.at(-1), ['aio', 'All in One']); assert.ok(!m.MULTI_HEATS.some(([k]) => k === 'bottom'));
   { const c = ctx(), a = { ...startAnswers(c), vesselCount: '2', v1Heat: 'aio', v2Heat: 'element' }, ids = shownQuestions(a, c).map(q => q.id);
-    assert.deepEqual(ids.filter(i => /^v1/.test(i)), ['v1Heat', 'v1Box'], 'an All in One: How is it heated, then its vessel box (his 4.5 picture)');
+    assert.deepEqual(ids.filter(i => /^v1/.test(i)), ['v1Use', 'v1Heat', 'v1Box'], 'an All in One: Used for, How is it heated, then its vessel box (2026-12-14 swap)');
     { const w = m.interviewPot(a, 'v1'); assert.equal(w.aio, true); assert.equal(w.vtype, 'All in One'); assert.equal(w.outlet, 'low');
       assert.deepEqual([w.process, w.processMash, w.processHlt], ['skn_Boil_Temp_1', 'skn_Mash_Temp_1', 'skn_HLT_Temp_1']); assert.equal(w.graphic, 'brewzilla'); }
     assert.equal(m.aioTemplateOf(a, 'v1'), 'Kettle_Brewzilla_Electric', 'Skynet Control?: the electric Template');
@@ -795,7 +795,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.deepEqual(c, { v3Heat: 'element', v3Use: 'mlt', v3Parts: { sparge: 'fhl', element: 'bmlr' }, v3Size: { diameter: '23.75', vheight: '26.5' } });
   c.v3Parts.sparge = 'fhr'; assert.equal(a.v1Parts.sparge, 'fhl', 'a copy: changing it leaves Vessel 1 as it was');
   assert.deepEqual(m.copyVessel(a, 2, 3), { v3Heat: 'gasburner' });
-  assert.deepEqual([m.vesselOfHeat('v3Heat'), m.vesselOfHeat('v3Use'), m.vesselOfHeat('vesselHeat')], [3, 0, 0]);
+  assert.deepEqual([m.vesselOfFirst('v3Use'), m.vesselOfFirst('v3Heat'), m.vesselOfFirst('vesselHeat')], [3, 0, 0]);
   const app = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(app, /if \(vn >= 2\) body\.append\(h\('p', \{ class: 'setupCopy' \}/);
   console.log('setup interview: Copy a vessel ok'); }
@@ -1056,13 +1056,13 @@ console.log('setup interview: size boxes and Click to proceed ok');
   console.log('setup interview: Pump Type ok'); }
 // Save and Build (2026-11-30, his picture): a Label for each vessel on its first page; the Top Vessel Section and the Manifold Section by Label
 { const m = await import('../public/setupinterview.js'), c = ctx();
-  assert.equal(m.SETUP_QUESTIONS.find(q => q.id === 'v2Heat').lbl, 'v2Label'); assert.equal(m.SETUP_QUESTIONS.find(q => q.id === 'vesselHeat').lbl, 'vesselLabel');
+  assert.equal(m.SETUP_QUESTIONS.find(q => q.id === 'v2Use').lbl, 'v2Label'); assert.equal(m.SETUP_QUESTIONS.find(q => q.id === 'vesselHeat').lbl, 'vesselLabel');
   const a = { ...m.startAnswers(c), vesselCount: '2', v1Label: ' HLT 15 ', pumpTotal: '2', p1Type: 'sump', p2Box: { label: 'Wort' } };
   assert.equal(m.targetLabel(a, 'v1'), 'HLT 15'); assert.equal(m.targetLabel(a, 'v2'), 'Vessel 2', 'no Label: as before');
   assert.equal(m.interviewPot(a, 'v1').label, 'HLT 15', 'its name on the Build Tab');
   assert.deepEqual([m.manifoldLabel(a, 'p1'), m.manifoldLabel(a, 'p2')], ['Sump 1', 'Wort']);
   assert.deepEqual(m.buildAllClean({ mOrder: ['p2', 'p9'] }, c, a).mOrder, ['p2', 'p1'], 'the order kept, gone items dropped, new ones on the right');
-  assert.equal(m.setupSave(a, c, undefined, new Set(['v1Heat']), true).brewDefaults.v1Label, 'HLT 15');
+  assert.equal(m.setupSave(a, c, undefined, new Set(['v1Use']), true).brewDefaults.v1Label, 'HLT 15');
   assert.deepEqual(m.copyVessel({ v1Label: 'HLT', v1Use: 'hlt' }, 1, 2), { v2Use: 'hlt' }, 'a copy keeps its own Label');
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(app, /buildOrder\('Top Vessel Section'/); assert.match(app, /buildOrder\('Manifold Section'/);
@@ -1254,11 +1254,14 @@ console.log('setup interview: size boxes and Click to proceed ok');
 // Skip and Next go on, but Finish waits for it
 { const { VESSEL_USES, endMissing, answerError, useWords } = await import('../public/setupinterview.js');
   assert.deepEqual(VESSEL_USES.slice(-2).map(([k]) => k), ['aio', 'other'], 'All in One and Other');
-  assert.ok(!(await import('../public/setupinterview.js')).IV_USES.some(([k]) => k === 'aio'), 'the interview Used for: no All in One (2026-12-02, his 4.3 picture)');
+  assert.ok((await import('../public/setupinterview.js')).IV_USES.some(([k]) => k === 'aio'), 'the interview Used for: All in One back, as it is the first page (2026-12-14, 804 test)');
+  { const ap = SETUP_QUESTIONS.find(x => x.id === 'v1Use'), hp = SETUP_QUESTIONS.find(x => x.id === 'v1Heat');
+    assert.deepEqual([ap.aioPair, hp.aioPair, ap.lbl, hp.lbl], ['v1Heat', 'v1Use', 'v1Label', undefined], 'All in One ticks go together; the Label on Used for');
+    assert.match(fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), /if \(e\.target\.checked && q\.aioPair\) \{ const p = q\.aioPair; if \(String\(k\) === 'aio'\) \{ a\[p\] = 'aio';/); }
   const q = SETUP_QUESTIONS.find(x => x.id === 'v1Use');
   assert.ok(q.mustEnd && q.noSkipLine && !q.nextBlank && q.endLbl === 'v1Label' && q.other.key === 'v1UseOther', 'the Used for page');
   // 2026-12-14 (his 4.11 picture): a must, so Next ▶ and Skip are ⛔ until ticked; the red pop-up names the vessel by its Label
-  assert.match(answerError(q, '', {}), /must be answered/, 'nothing ticked: Next stops');
+  assert.match(answerError(q, '', { v1Label: 'BK' }), /must be answered/, 'nothing ticked: Next stops');
   const { endWords } = await import('../public/setupinterview.js'), q2 = SETUP_QUESTIONS.find(x => x.id === 'v2Use');
   assert.equal(endWords(q2, { vesselCount: '6', v2Label: ' Brew Kettle ' }), 'Vessel 2 of 6 (Brew Kettle): What is Vessel 2 used for?');
   assert.equal(endWords(q2, { vesselCount: '6' }), 'Vessel 2 of 6: What is Vessel 2 used for?', 'no Label: no brackets');
@@ -1269,12 +1272,12 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(src, /m\.map\(x => endWords\(x, a\)\)/, 'the pop-up names the Label');
   // 2026-12-14 ("I thought I did set them so lost somewhere"): opening a Used for page never replaces or wipes a saved answer
   assert.match(src, /!useSeeded\.has\(q\.id\) && \(a\[q\.id\] == null \|\| a\[q\.id\] === ''\)\) \{ useSeeded\.add/, 'the guess only on a blank Used for');
-  assert.match(answerError(q, 'other', { v1Use: 'other', v1UseOther: ' ' }), /may not be blank/, 'Other blank');
-  assert.equal(answerError(q, 'other', { v1Use: 'other', v1UseOther: 'Hop Back' }), null);
+  assert.match(answerError(q, 'other', { v1Label: 'BK', v1Use: 'other', v1UseOther: ' ' }), /may not be blank/, 'Other blank');
+  assert.equal(answerError(q, 'other', { v1Label: 'BK', v1Use: 'other', v1UseOther: 'Hop Back' }), null);
   assert.equal(useWords({ v1Use: 'other', v1UseOther: 'Hop Back' }, 'v1'), 'Hop Back');
   assert.deepEqual(endMissing([q], { v1Use: '' }).map(x => x.id), ['v1Use'], 'not ticked: Finish waits');
   assert.deepEqual(endMissing([q], { v1Use: 'other', v1UseOther: '' }).map(x => x.id), ['v1Use'], 'Other blank: Finish waits');
-  assert.deepEqual(endMissing([q], { v1Use: 'hlt' }), [], 'ticked');
+  assert.deepEqual(endMissing([q], { v1Label: 'BK', v1Use: 'hlt' }), [], 'ticked');
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(app, /if \(endPop\(qs\)\) return;/, 'Finish and Build all wait for it');
   console.log('setup interview: Used for page ok'); }
