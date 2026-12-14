@@ -182,7 +182,7 @@ assert.ok(answerError(SETUP_QUESTIONS.find(q => q.id === 'elevation'), 'high'));
     assert.equal(answerError(bq, '', { v1Label: 'B', v1Parts: p3, v1Box: { outletValve: 'none', tangentialValve: 'none', tempKind: 'external' } }), null, 'External Controlled: no Probe Type');
     assert.equal(answerError(bq, '', { v1Label: 'B', v1Parts: p3, v1Box: { outletValve: 'bflyElbow', tangentialValve: 'mballElbow', probeType: 'PT100' } }), null);
     assert.equal(answerError(bq, '', { v1Label: 'B', v1Parts: p3, v1Box: { outletValve: 'none', tangentialValve: 'none', tempKind: 'analog' } }), null, 'Analog: no Probe Type');
-    assert.deepEqual(BOX_FOCUS.map(([k]) => k), ['outletValve', 'falseBottom', '_probe4', 'tangentialValve', 'gas', 'spargeShut', 'spargeTee', 'steamPick', 'xc0', 'xc1', 'xc2', 'xc3']);
+    assert.deepEqual(BOX_FOCUS.map(([k]) => k), ['outletValve', 'falseBottom', '_probe4', 'tangentialValve', 'heat', 'heaterMethod', 'gas', 'steamPick', 'spargeShut', 'spargeTee', 'xc0', 'xc1', 'xc2', 'xc3']);
     assert.deepEqual(BOX_FOCUS.filter(x => x[2]).map(([k]) => k), ['outletValve', '_probe4', 'tangentialValve', 'xc0', 'xc1', 'xc2', 'xc3']);
     // an Additional IP's Fitting (2026-12-13, his picture: "get rid of 14c and replace with fitting"): a must, as the Drain Valve; an End
     // Cap or an Open Fitting ticked starts on End Cap (closed) or Open IP; one added on the box starts on Choose
@@ -193,7 +193,7 @@ assert.ok(answerError(SETUP_QUESTIONS.find(q => q.id === 'elevation'), 'high'));
     assert.equal(ivPot({ v1Parts: { ...p3, endcap: 'fhl' }, v1Box: { extraFits: { fhl: 'elbowMball' } } }, 'v1').extraFits.fhl, 'elbowMball'); }
   // his Sparge Return picture (2026-12-06): a must already picked is passed by, 11A on one line
   { const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-    assert.match(app, /const inOrder = x => boxShows\(work, x\) && !!fieldOf\(x\) && \(!BOX_FOCUS\.find\(\(\[k\]\) => k === x\)\[2\] \|\| boxMustMissing\(work\)\.some\(\(\[k\]\) => k === x\)\);/);
+    assert.match(app, /const inOrder = x => \{ const f = BOX_FOCUS\.find\(\(\[k\]\) => k === x\); return boxShows\(work, x\) && !!fieldOf\(x\) && \(!f\[2\] \|\| f\[3\] \|\| boxMustMissing\(work\)\.some\(\(\[k\]\) => k === x\)\); \};/);
     assert.match(app, /for \(const \[x\] of BOX_FOCUS\.slice\(at \+ 1\)\) if \(inOrder\(x\) && focusSel\(x\)\) return;/);
     assert.match(app, /two\(\['spargeShut', '11A\. Sparge Return', 'sel'/); assert.match(app, /\['spargeShut', '9a\. Sparge Return', 'sel'/);
     assert.equal(BOX_FOCUS.find(([k]) => k === 'spargeShut')[1], '11A. Sparge Return'); }
@@ -426,7 +426,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   assert.match(answerError(sz, { diameter: 12, vheight: 12, elementDepth: 12 }), /lower than the Inside Height/);
   assert.equal(sizeVolume({ diameter: 12, vheight: 12 }, 'US'), 5.9);      // 12 x 12 in: 5.9 gal
   assert.equal(sizeVolume({ diameter: 30, vheight: 30 }, 'Metric'), 21.2);  // 30 x 30 cm: 21.2 L
-  assert.deepEqual(sizeIn({ units: 'US', diameter: 10, volume: 5 }, 'Metric'), { units: 'Metric', diameter: 25.4, volume: 18.93 });
+  assert.deepEqual(sizeIn({ units: 'US', diameter: 10, volume: 5 }, 'Metric'), { units: 'Metric', diameter: 25.4, volume: 18.927 });
   assert.equal(answerError(sz, { diameter: 12 }), 'Type both the Inside Diameter and the Inside Height, or leave both empty.');
   assert.match(answerError(sz, { diameter: -1, vheight: 2 }), /Inside Diameter/);
   assert.equal(answerError(sz, { diameter: 12, vheight: 12, deadspace: 0 }), null);
@@ -735,13 +735,14 @@ console.log('setup interview: IP Placements ok');
     assert.ok(Object.values(m.VESSEL_SIZE_TIPS).some(t => t.includes(`⟪img:help_pictures/${p}.svg⟫`)), p);
     assert.ok(!/#fff\b|#ffffff/i.test(fs.readFileSync(`media/help_pictures/${p}.svg`, 'utf8')), p + ': no pure white'); }
   assert.match(m.VESSEL_SIZE_TIPS.elementDepth, /an aid, not a Safety/);
-  assert.equal(m.sizeTyped('12.3456'), '12.34'); assert.equal(m.sizeTyped('1a2,5'), '12.5'); assert.equal(m.sizeTyped('1.2.3'), '1.23');
+  assert.equal(m.sizeTyped('12.3456'), '12.345'); assert.equal(m.sizeTyped('22.375'), '22.375'); assert.equal(m.sizeTyped('1a2,5'), '12.5'); assert.equal(m.sizeTyped('1.2.3'), '1.23');
+  assert.equal(m.INCH_FRACTIONS.length, 7); assert.deepEqual(m.INCH_FRACTIONS[2], ['3/8', '.375']);      // 2026-12-13: 3 decimals, the fractions table
   const v = { diameter: 10, vheight: 20, deadspace: 1 };
   const dd = m.deadDepthOf(v, 'US'); assert.ok(dd > 17 && dd < 17.1, 'about 2.94 in of liquid in a 10 in pot');
   assert.ok(Math.abs(m.deadSpaceOf({ ...v, deadspace: '', deadDepth: dd }, 'US') - 1) < 0.01, 'and back');
   assert.equal(m.deadDepthOf({ deadspace: 1 }, 'US'), '', 'needs the Diameter and Height');
   const q = { kind: 'size' };
-  assert.match(m.answerError(q, { diameter: '10.123', vheight: 20 }), /2 decimals/);
+  assert.equal(m.answerError(q, { diameter: '22.375', vheight: 20 }), null); assert.match(m.answerError(q, { diameter: '10.1234', vheight: 20 }), /3 decimals/);
   assert.match(m.answerError(q, { diameter: 10, vheight: 20, deadDepth: 25 }), /not be more than the Inside Height/);
   const pot = await import('../public/vesselpot.js'); assert.equal(pot.potBox({ vheight: 27.26, diameter: 22.04 }).H, 27.3, 'drawn to 1 decimal');
   const app = fs.readFileSync('public/app.js', 'utf8');
@@ -1631,11 +1632,14 @@ console.log('setup interview: size boxes and Click to proceed ok');
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(app, /else if \(tickedOf\(q\) != null\) \{ const go = \(\) => \{[^\n]*bluePopBox[^\n]*\n[^\n]*\.setupProceed button\.primary'\)\?\.focus\(\); \};\n\s*setTimeout\(go\);/, 'a tick focuses Next');
 }
-{ // 12A. Steam Slayer IP in the vessel box focus order, after 11B (2026-12-07, his Vessel # 3 picture)
+{ // 12A. Steam Slayer IP in the vessel box focus order (2026-12-07, his Vessel # 3 picture), before 11A and 11B (2026-12-13, his Vessel # 3 HLT picture)
   const { boxShows: boxShowsT } = await import('../public/setupinterview.js');
-  assert.deepEqual(BOX_FOCUS.map(([k]) => k), ['outletValve', 'falseBottom', '_probe4', 'tangentialValve', 'gas', 'spargeShut', 'spargeTee', 'steamPick', 'xc0', 'xc1', 'xc2', 'xc3']);
+  assert.deepEqual(BOX_FOCUS.map(([k]) => k), ['outletValve', 'falseBottom', '_probe4', 'tangentialValve', 'heat', 'heaterMethod', 'gas', 'steamPick', 'spargeShut', 'spargeTee', 'xc0', 'xc1', 'xc2', 'xc3']);
   assert.ok(boxShowsT({ steam: 'right' }, 'steamPick') && !boxShowsT({ steam: 'none' }, 'steamPick'), '12A only with a Steam Slayer');
   assert.ok(boxShowsT({ heat: 'gas' }, 'gas') && !boxShowsT({ heat: 'element' }, 'gas'), '10A only with a Gas Burner');
+  // his Vessel # 3 HLT picture (2026-12-13): 3A always, then 10. How Heated and its Method
+  assert.equal(BOX_FOCUS.find(([k]) => k === 'outletValve')[3], true, '3A in the order even when picked');
+  assert.ok(boxShowsT({ heat: 'none' }, 'heat') && boxShowsT({ heat: 'element' }, 'heaterMethod') && !boxShowsT({ heat: 'none' }, 'heaterMethod') && !boxShowsT({ heat: 'gas' }, 'heaterMethod'), '10 always, its Method with an element');
 }
 
 // the premade Brew Processes in the interview (OakBarn Brewery, 2026-12-08: "make the premade process part of the new build as an option prior

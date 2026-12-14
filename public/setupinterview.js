@@ -111,8 +111,12 @@ export const VESSEL_SIZE_TIPS = {
   deadspace: 'What stays in the vessel after it is drained or pumped out. Type it here, or as a measure from the top in the next box: change one and Skynet changes the other.⟪img:help_pictures/Measure_Dead_Space.svg⟫',
   deadDepth: 'Drain or pump the vessel out, then measure from the top edge down to what stays in it. Change this and Skynet changes the Dead Space volume, or the other way round.⟪img:help_pictures/Measure_Dead_Space.svg⟫',
   elementDepth: 'Measure from the top edge down to the top of the element. Skynet works out a Volume so that the element is covered (plus 1 in), but it is your responsibility to never Dry Fire an element: this is an aid, not a Safety.⟪img:help_pictures/Measure_Element_Depth.svg⟫' };
-// the numbers have 2 decimals at most (OakBarn Brewery, 2026-11-28: "2 decimals"); the drawing rounds them to 1 ("Round to 1 to Draw")
-export const SIZE_DECIMALS = 2;
+// the numbers have 3 decimals at most (OakBarn Brewery, 2026-11-28: "2 decimals"; 2026-12-13, his 4.7 picture: "fields go to precision 3",
+// so 22 3/8 in is 22.375); the drawing rounds them to 1 ("Round to 1 to Draw")
+export const SIZE_DECIMALS = 3;
+const SIZE_R = 10 ** SIZE_DECIMALS;
+// fractions of an inch as decimals, shown above the Size boxes in US Units and in Help 248 (OakBarn Brewery, 2026-12-13, his 4.7 picture)
+export const INCH_FRACTIONS = [['1/8', '.125'], ['1/4', '.25'], ['3/8', '.375'], ['1/2', '.5'], ['5/8', '.625'], ['3/4', '.75'], ['7/8', '.875']];
 export const sizeTyped = t => { const s = String(t ?? '').replace(',', '.').replace(/[^\d.]/g, ''), i = s.indexOf('.');
   return i < 0 ? s : s.slice(0, i + 1) + s.slice(i + 1).replace(/\./g, '').slice(0, SIZE_DECIMALS); };
 // the Dead Space two ways (OakBarn Brewery, 2026-11-28: "Dead Space Two entries (Gals) or (Inches from Top). Make them interact. Change
@@ -122,13 +126,13 @@ export function deadDepthOf(v, units) {
   const d = num(v?.diameter), hh = num(v?.vheight), ds = num(v?.deadspace); if (!(d > 0 && hh > 0) || ds === null) return '';
   const gal = units === 'Metric' ? ds / L_PER_GAL : ds, k = units === 'Metric' ? 2.54 : 1, dIn = d / k;
   const depth = hh - gal * 231 / (Math.PI / 4 * dIn * dIn) * k;
-  return Math.round(Math.min(hh, Math.max(0, depth)) * 100) / 100;
+  return Math.round(Math.min(hh, Math.max(0, depth)) * SIZE_R) / SIZE_R;
 }
 export function deadSpaceOf(v, units) {
   const d = num(v?.diameter), hh = num(v?.vheight), dd = num(v?.deadDepth); if (!(d > 0 && hh > 0) || dd === null) return '';
   const k = units === 'Metric' ? 2.54 : 1, dIn = d / k, liq = Math.max(0, (hh - Math.min(hh, dd)) / k);
   const gal = Math.PI / 4 * dIn * dIn * liq / 231;
-  return Math.round((units === 'Metric' ? gal * L_PER_GAL : gal) * 100) / 100;
+  return Math.round((units === 'Metric' ? gal * L_PER_GAL : gal) * SIZE_R) / SIZE_R;
 }
 // the element (OakBarn Brewery, 2026-11-27: "rather than Volume, Height from Top to Top of Element so we can calculate the safe volume";
 // "and add 1 in to give a buffer"): Skynet works out the Safe Element Volume (safeVolume, Rule 19.2) from the height of liquid that
@@ -156,7 +160,7 @@ export function sizeIn(v, units) {
   const out = { units };
   for (const [k, , kind] of VESSEL_SIZE_FIELDS) if (v[k] !== undefined && v[k] !== '' && v[k] !== null) {
     const f = kind === 'len' ? 2.54 : L_PER_GAL;
-    out[k] = Math.round((units === 'Metric' ? +v[k] * f : +v[k] / f) * 100) / 100;
+    out[k] = Math.round((units === 'Metric' ? +v[k] * f : +v[k] / f) * SIZE_R) / SIZE_R;
   }
   return out;
 }
@@ -1967,9 +1971,12 @@ export function answerWords(q, v, ctx, a) {
 // [key, label, must]; the False Bottom and the Sparge Return's two follow where the vessel has them
 // (his Vessel # 1 picture, 2026-12-07: "Change 4A to 4 and remove the 4. Temperature and DDLB"; "Focus Order 3A, 4, 5A, Next"): one 4. Probe
 // Type list (the probes, Analog Gauge, External Controlled) in place of 4. Temperature and 4A. Probe Type; Choose Probe is not a pick
-export const BOX_FOCUS = [['outletValve', '3A. Drain Valve', true], ['falseBottom', '3B. False Bottom'], ['_probe4', '4. Probe Type', true], ['tangentialValve', '5A. Tangential Valve', true],
-  ['gas', '10A. Gas'], ['spargeShut', '11A. Sparge Return'], ['spargeTee', '11B. Temperature Probe'], ['steamPick', '12A. Steam Slayer IP'],
-  // each Additional IP's Fitting must be picked off Choose, as the Drain Valve (OakBarn Brewery, 2026-12-13: "replace with fitting")
+// (his Vessel # 3 HLT picture, 2026-12-13, typos fixed: "focus goes 3A, then through 10. How Heated and Method, then Steam Slayer if
+// installed, then Sparge Arm if installed, then Next"; Enter and the Tab key alike): 3A. Drain Valve always (the 4th item: in the order
+// even when picked), then 10. How Heated and its Method, then 12A. Steam Slayer IP before 11A and 11B
+export const BOX_FOCUS = [['outletValve', '3A. Drain Valve', true, true], ['falseBottom', '3B. False Bottom'], ['_probe4', '4. Probe Type', true], ['tangentialValve', '5A. Tangential Valve', true],
+  ['heat', '10. How Heated'], ['heaterMethod', 'Method'], ['gas', '10A. Gas'], ['steamPick', '12A. Steam Slayer IP'], ['spargeShut', '11A. Sparge Return'], ['spargeTee', '11B. Temperature Probe'],
+  // each Additional IP's Fitting must be picked off Choose, as the Drain Valve, after the rest (OakBarn Brewery, 2026-12-13: "replace with fitting")
   ['xc0', '14. Additional IP: Fitting', true], ['xc1', '14. Additional IP 2: Fitting', true], ['xc2', '14. Additional IP 3: Fitting', true], ['xc3', '14. Additional IP 4: Fitting', true]];
 // the place of Additional IP i: its row on the box, else the i-th of w.extras
 const extraAt = (w, i) => w['xp' + i] ?? Object.keys(w.extras || {})[i];
@@ -1979,7 +1986,7 @@ const extraFitOf = (w, i) => w['xc' + i] ?? w.extraFits?.[extraAt(w, i)];
 // with a Gas Burner, after 5A
 export const boxShows = (w, k) => !w || w.aio || w.simplePot ? false : k === 'outletValve' ? !!w.outlet && w.outlet !== 'none' : k === 'tangentialValve' ? !!w.tangential && w.tangential !== 'none'
   : k === '_probe4' ? !!w.tempKind && w.tempKind !== 'none' : k === 'spargeShut' || k === 'spargeTee' ? !!w.sparge && w.sparge !== 'none'
-  : k === 'steamPick' ? !!w.steam && w.steam !== 'none' : k === 'gas' ? w.heat === 'gas' : /^xc\d$/.test(k) ? !w._noPart?.xp0 && !!extraAt(w, +k[2])
+  : k === 'steamPick' ? !!w.steam && w.steam !== 'none' : k === 'gas' ? w.heat === 'gas' : k === 'heat' ? true : k === 'heaterMethod' ? !!w.heat && w.heat !== 'none' && w.heat !== 'gas' : /^xc\d$/.test(k) ? !w._noPart?.xp0 && !!extraAt(w, +k[2])
   : k === 'falseBottom';      // the False Bottom: on a Mash Tun's box only (the page knows)
 export const boxMustMissing = w => BOX_FOCUS.filter(([k, , must]) => must && boxShows(w, k) && (k === '_probe4' ? w.tempKind === 'electronic' && !w.probeType : /^xc\d$/.test(k) ? !extraFitOf(w, +k[2]) : !w[k]));      // 4: an Electronic probe needs its type
 // a typed answer that is no good (null: fine)
