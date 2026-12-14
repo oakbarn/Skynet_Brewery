@@ -307,6 +307,8 @@ a maintenant, ou Placeholder, Global ou laissé de côté) et chaque Script BruC
 Control, le Process Widget qui le lance et les noms qu'il utilise. Ce ne sont **pas** encore des Processes Skynet : ouvrir le fichier
 n'en ajoute aucun comme Process ; les transformer en Processes est une étape à venir.
 
+**Vos cuves.** Le fichier liste aussi les cuves qu'il voit (`vessels`), pour le Setup Interview : sur les Ports, chaque chauffe (une résistance, un brûleur à gaz ou un RIMS) avec les chauffes nommées pareil ou sur la même sonde (Big Mac Hysteresis et Old Big Mac Duty Cycle sont une seule cuve), ses sondes, son Igniter et son Contactor ; et les cuves que seuls vos Scripts nomment dans un menu de cuves numéroté ("1 = Radiator, 2 = Big Mac, 3 = Brewzilla ..."), qui n'ont rien sur un Port. Un élément nommé **Old ...** est marqué **Retired** (retiré) ; une cuve n'est retirée que si toutes ses chauffes le sont. La page Save liste les cuves trouvées.
+
 **Vos images et sons viennent dans leur propre fichier.** À côté du fichier Schema, l'Importer enregistre `<Name>_YYYY-MM-DDTHHMMSS_media.json`
 (et `import_media.json`, toujours le plus récent). Il contient une copie de chaque image et son que vos Elements utilisent, lue là où BruControl
 les garde (les images de fond et les fichiers son ; vos fichiers ne sont jamais déplacés ni changés), chacun sous le nom que le Schema

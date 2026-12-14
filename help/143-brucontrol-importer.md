@@ -307,6 +307,8 @@ now has, or Placeholder, Global or left out) and every BruControl Script, word f
 Control, the Process Widget that starts it and the names it uses. They are **not** Skynet Processes yet, so opening the file adds
 none of them as a Process; turning them into Processes is a later step.
 
+**Your vessels.** The file also lists the vessels it sees (`vessels`), for the Setup Interview: on the Ports, each heater (an element, a gas burner or a RIMS) with the heaters named like it or running on the same probe (Big Mac Hysteresis and Old Big Mac Duty Cycle are one vessel), its probes, its Igniter and its Contactor; and the vessels only your Scripts name in a numbered vessel menu ("1 = Radiator, 2 = Big Mac, 3 = Brewzilla ..."), which have nothing on a Port. An item named **Old ...** is marked **Retired**; a vessel is Retired only when all its heaters are. The Save page lists the vessels found.
+
 **Your pictures and sounds come in their own file.** Beside the Schema file the Importer saves `<Name>_YYYY-MM-DDTHHMMSS_media.json`
 (and `import_media.json`, always the latest). It holds a copy of every picture and sound your Elements use, read from where BruControl
 keeps them (the Background pictures and the Sound files; your files are never moved or changed), each under the name the Schema
