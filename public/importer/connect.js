@@ -211,7 +211,9 @@ export function guessPartDetails(e, kind) {
   }
   if (kind === 'heater') {
     const w = /(\d{3,5}) ?w\b/i.exec(t), start = e.heatMethod || 'onoff';
-    const ms = ['onoff', ...METHOD_COLS.map(([k]) => k).filter(k => k === start || e['methodSpot_' + k])];
+    // the method it starts with is the one that counts (OakBarn Brewery, 2026-12-15: "Heating element method choice should be the
+    // primary source as the others can be accessed anytime in Skynet. And a DDLB")
+    const ms = ['onoff', start];
     return { watts: w ? Number(w[1]) : '', volts: /240/.test(t) ? 'ac240' : /120/.test(t) ? 'ac120' : '', methods: [...new Set(ms)], primary: start };
   }
   if (kind === 'probe') return { probe: e.type === 'temperature' ? '1W' : /pt ?100|rtd/i.test(t) ? 'RTD' : /ntc|thermistor/i.test(t) ? '10KNTC' : '' };

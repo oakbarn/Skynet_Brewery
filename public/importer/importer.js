@@ -175,8 +175,38 @@ async function init() {
     setHoverDelay(state.panel.hoverDelay);      // the same Hover Delay as the Panel (Rule 2.38)
     if (!state.start.windows) $('#pickBtn').title = 'Change folder works on Windows. Type the folder in the box instead.';
   } catch (e) { toast(e.message); }
+  // where you left off (OakBarn Brewery, 2026-12-15: "And in the beginning you could go to where you left off or start over (which would
+  // delete the answers?)"): the newest answers kept, on the Welcome page
+  try {
+    const lo = await api('GET', '/api/progress?latest=1');
+    if (lo?.file && lo.data) {
+      state.leftOff = lo;
+      $('#leftOffFile').textContent = lo.file.split(/[\\/]/).pop();
+      $('#leftOffWhen').textContent = lo.saved ? `(last saved ${new Date(lo.saved).toLocaleString()})` : '';
+      $('#leftOff').classList.remove('hidden');
+    }
+  } catch { /* nothing kept */ }
   show(1);
 }
+$('#leftOffYes').onclick = async () => {
+  const lo = state.leftOff; if (!lo) return;
+  state.sel = lo.file;
+  await next();
+  if (state.resume) convert({ restore: state.resume });
+};
+// Next: the same answers, from the first page, to review them (OakBarn Brewery, 2026-12-15: "we need a Next as well to just review the answers")
+$('#leftOffReview').onclick = async () => {
+  const lo = state.leftOff; if (!lo) return;
+  state.sel = lo.file;
+  await next();
+  if (state.resume) convert({ restore: { ...state.resume, sub5: 'if', partPage: 0, wPage: 0 } });
+};
+$('#leftOffNo').onclick = async () => {
+  const lo = state.leftOff; if (!lo) return;
+  if (!await ask('Start over?', `<p>The answers kept for <b>${esc(lo.file.split(/[\\/]/).pop())}</b> are deleted, and the Import starts again from its first guesses.</p>`, 'Yes, start over', 'No, keep them')) return;
+  await api('POST', '/api/progress', { file: lo.file, clear: true }).catch(e => toast(e.message));
+  state.leftOff = null; $('#leftOff').classList.add('hidden');
+};
 
 $('#next1').onclick = () => show(2);
 for (const id of ['#back2', '#back2a']) $(id).onclick = () => show(1);
@@ -659,23 +689,13 @@ function fieldHtml(f, v, attrs, d = {}) {
   return `<select class="pf" ${attrs} data-f="${f.k}"${f.optional ? ' data-optional="1"' : ''} aria-label="${esc(f.name)}"${help}>${f.list.map(([k, n]) => `<option value="${esc(k)}"${(v ?? '') === k ? ' selected' : ''}>${esc(!k && f.optional ? 'Pick one… (optional)' : n)}</option>`).join('')}</select>` +
     (v === 'user' ? ` <input type="text" class="pfUser" ${attrs} data-f="${f.k}User" maxlength="60" value="${esc(d[f.k + 'User'] ?? '')}" placeholder="Your words" aria-label="${esc(f.name)}: your own words">` : '');
 }
-// the Control Type columns (OakBarn Brewery, 2026-11-08: "Speed becomes Control Type"): a tick box per method, then the Primary by number
-// A Heating Element's first column is Direct Only (OakBarn Brewery, 2026-11-08; Direct was On/Off until 2026-11-09): ticked, it is run by a click on it and nothing else,
-// so the other methods on its line are greyed; untick it to pick them. A pump's On/Off is always ticked and greyed.
-const onoffOnly = (d, kind) => kind === 'heater' && (d.onoffOnly ?? (d.methods ?? ['onoff']).length === 1);
-function methodCells(d, attrs, kind) {
-  const ms = d.methods ?? ['onoff'], only = onoffOnly(d, kind);
-  const box = (k, n) => {
-    const w = methodName(kind, k);
-    if (k === 'onoff') return kind === 'heater'
-      ? `<input type="checkbox" class="pm" ${attrs} data-m="onoff"${only ? ' checked' : ''} title="1. Direct Only: it is turned on and off by a click on it (or a Process) and nothing else. Untick it to pick another method" aria-label="${esc(w)}">`
-      : `<input type="checkbox" class="pm" ${attrs} data-m="onoff" checked disabled title="On/Off is always allowed (Rule 6.19)" aria-label="${esc(w)}">`;
-    return `<input type="checkbox" class="pm" ${attrs} data-m="${k}"${ms.includes(k) && !only ? ' checked' : ''}${only ? ' disabled' : ''} title="${n + 1}. ${esc(w)}: ${only ? 'untick Direct Only first' : 'tick it to allow this method'}" aria-label="${esc(w)}">`;
-  };
-  return [...METHOD_COLS.map(([k], n) => box(k, n)),
-    `<select class="pmPrimary" ${attrs} title="The method it starts with: pick its column number" aria-label="Primary method"${only ? ' disabled' : ''}>${METHOD_COLS.map(([k], n) => ms.includes(k) && (!only || k === 'onoff') ? `<option value="${k}"${d.primary === k ? ' selected' : ''}>${n + 1}. ${esc(methodName(kind, k))}</option>` : '').join('')}</select>`];
-}
-const methodHeads = kind => METHOD_COLS.map(([k], n) => `<th class="mCol">${n + 1}<br>${esc(methodName(kind, k))}</th>`).join('') + '<th>Primary (column #)</th>';
+// The Control column (OakBarn Brewery markup, 2026-12-15, Pumps page: one Control dropdown per line, like the Skynet Panel; it was 7
+// numbered tick columns and a Primary): the method the item is run by. On/Off is always there besides it (Rule 6.19); a Heating
+// Element's On/Off is Direct Only (run by a click on it and nothing else). A method that is not recommended asks first and says why.
+const controlList = () => METHOD_COLS;
+const controlOf = d => d?.primary ?? 'onoff';
+const controlCell = (d, attrs, kind) => `<select class="pmControl" ${attrs} title="How it is controlled (On/Off is always allowed as well)" aria-label="Control">${controlList(kind).map(([k]) => `<option value="${k}"${controlOf(d) === k ? ' selected' : ''}>${esc(methodName(kind, k))}${NOT_RECOMMENDED[kind]?.[k] ? ' (not recommended)' : ''}</option>`).join('')}</select>`;
+const controlHead = '<th title="How it is controlled, as in the Skynet Panel">Control</th>';
 // The note on the Pumps page (OakBarn Brewery markup, 2026-12-15), word for word with typos corrected, with the ✔ column shown beside it
 const PUMPS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
     <p>Pumps are easily imported into Skynet. The Display Name may be transferred to the Label with the check box.</p>
@@ -696,6 +716,10 @@ const HEATERS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
     <p>Heating Elements are easily imported into Skynet. The Display Name may be transferred to the Label with the check box.</p>
     <p>When BruControl had more than one Element on the same Port (for example a Hysteresis and a PWM), they are combined into one
       Heating Element, shown as <b>HE</b>, with a Label such as Big Mac Heating Element.</p>
+    <p>How Skynet treats a Heating Element: one heating element on one Port is <b>one</b> Heating Element Device. How it heats is its
+      <b>method</b>: Direct (full on or off), PWM, Duty Cycle, Hysteresis, PID, Deadband or Precise. Pick the one it starts with in the
+      <b>Control</b> column. That is all the Importer needs: every other method can be picked at any time in Skynet, on the Heating Element
+      when it is clicked, or by a Process. A Heating Element can always be turned on and off with a click as well.</p>
     <p>The Label is usually the Voice Command as well (it can be different).</p>
     <p>The Label is important in Skynet, so it cannot be left blank. Use plain language and something that tells you about it in a year.
       Do not worry about the suggested Skynet Name.</p></div>
@@ -709,16 +733,15 @@ function partsPage(box) {
     const free = pageItems('other').filter(e => page.kind !== 'other');
     const fill = i => free.length ? `<select class="pFill" data-x="${i}" title="Fill this line with an item no page has taken yet (from Other items)" aria-label="Fill with an item"><option value="">Fill with an item…</option>${free.map(e => `<option value="${esc(itemKey(e))}">${esc(e.bru)}</option>`).join('')}</select>` : '<span class="small muted">no free items</span>';
     const extraRows = p.extras.map((x, i) => row([`${found.length + i + 1}`,
-      `<input class="pf pName" data-x="${i}" data-f="name" maxlength="40" value="${esc(x.name)}" aria-label="Name">`, '<span class="small muted">new, not wired yet</span>', '', '', '', fill(i), '',
-      ...page.fields.map(f => fieldHtml(f, x[f.k], `data-x="${i}"`, x)), ...(page.methods ? methodCells(x, `data-x="${i}"`, page.kind) : [])], ['n']));
+      `<input class="pf pName" data-x="${i}" data-f="name" maxlength="40" value="${esc(x.name)}" aria-label="Name">`, '<span class="small muted">new, not wired yet</span>', '', '', '', fill(i), '', '',
+      ...page.fields.map(f => fieldHtml(f, x[f.k], `data-x="${i}"`, x)), ...(page.methods ? [controlCell(x, `data-x="${i}"`, page.kind)] : [])], ['n']));
     box.innerHTML = `<div class="card">${page.kind === 'pump' ? PUMPS_NOTE : page.kind === 'heater' ? HEATERS_NOTE : page.kind === 'valve' ? VALVES_NOTE : `<p>Every <b>${esc(page.one)}</b> found on the ports of your Interfaces (boards), on the Tabs you are importing.
         Check each line: give it a <b>Label</b> (or tick to copy its Display Name; untick <b>Import</b> to leave it out), and pick every detail. The ones filled in are guesses from
         the names, so change any that are wrong. Only a box marked <i>(optional)</i> may stay at <b>Pick one…</b>: for the others, if no choice fits, pick <b>User defined</b> and type
         your own words. An item on the wrong page can be moved with <b>Belongs on</b>. Then <b>Accept</b>.</p>`}
-      ${page.methods ? `<p><b>Control Type:</b> each numbered column is a way to control it; tick every one it may use${page.kind === 'heater'
-        ? ' (every Heating Element is turned on and off by a click on it; tick <b>Direct Only</b> when nothing else controls it, and the other columns are greyed)'
-        : ' (On/Off is always allowed)'}, then pick the <b>Primary</b> one, the method it starts with, by its column number. A method that is not recommended for
-        a ${esc(page.one)} unticks itself and says why.</p>` : ''}
+      ${page.methods ? `<p><b>Control:</b> how each ${esc(page.one)} is run, as in the Skynet Panel${page.kind === 'heater'
+        ? ': the method it starts with, the only one the Importer needs (the others can be picked at any time in Skynet; <b>Direct Only</b> is full on or off)'
+        : ' (On/Off is always allowed as well)'}. A method that is not recommended for a ${esc(page.one)} says why first.</p>` : ''}
       ${page.kind === 'valve' ? `<p>Only <b>Connection Type</b> and <b>Size</b> must be filled in: they change how the valve is drawn. Use
         <b>Set every Valve</b> to give every line the same Connection Type, Size and Voltage at once, then change any line that differs.</p>
         <p><b>Connection Type</b> is how the valve is built into your manifold, not the thread on the valve itself. For
@@ -729,10 +752,10 @@ function partsPage(box) {
         <span class="small muted">Every line follows a change here; any line can then be set differently.</span></p>` : ''}
       <p class="howMany"><label><b>How many ${esc(page.title)} do you have?</b> <input type="number" id="howMany" min="${found.length}" max="${found.length + 100}" step="1" value="${found.length + p.extras.length}"></label>
         <span class="small muted">We found ${found.length}. If you have more, type how many: an empty line is added for each one${found.length ? ', named ' + esc(page.one) + ' ' + (found.length + 1) + ' and so on' : ''}. An empty line can be filled with an item from Other items.</span></p></div>
-      <div class="card">${found.length || p.extras.length ? `<div class="vesWrap"><table class="itemTable partTable"><tr><th>#</th><th>BruControl name</th>${pickHeads}<th>Belongs on</th><th>Interface and Port</th>${page.fields.map(f => `<th${f.help ? ` title="${esc(f.help)}"` : ''}>${esc(f.name)}</th>`).join('')}${page.methods ? methodHeads(page.kind) : ''}${nameHeads}</tr>
+      <div class="card">${found.length || p.extras.length ? `<div class="vesWrap"><table class="itemTable partTable"><tr><th>#</th><th>BruControl name</th>${pickHeads}<th>Belongs on</th><th>Interface</th><th>Port</th>${page.fields.map(f => `<th${f.help ? ` title="${esc(f.help)}"` : ''}>${esc(f.name)}</th>`).join('')}${page.methods ? controlHead : ''}${nameHeads}</tr>
         ${found.map((e, i) => { const d = p.items[itemKey(e)], a = `data-i="${esc(itemKey(e))}"`;
-          return row([`${i + 1}`, e.generic ? `<b title="One Heating Element made of these BruControl Elements on one Port">HE</b><div class="small muted">${e.merged.map(esc).join('<br>')}</div>` : esc(e.bru), ...pickCells(e), belongs(e), `${esc(ifName(e.device)?.id ?? e.device)} port ${esc(e.port)}`,
-            ...page.fields.map(f => fieldHtml(f, d?.[f.k], a, d)), ...(page.methods ? methodCells(d, a, page.kind) : []), nameCell(e), importCell(e)], ['n']); }).join('')}
+          return row([`${i + 1}`, e.generic ? `<b title="One Heating Element made of these BruControl Elements on one Port">HE</b><div class="small muted">${e.merged.map(esc).join('<br>')}</div>` : esc(e.bru), ...pickCells(e), belongs(e), esc(ifName(e.device)?.id ?? e.device), esc(e.port),
+            ...page.fields.map(f => fieldHtml(f, d?.[f.k], a, d)), ...(page.methods ? [controlCell(d, a, page.kind)] : []), nameCell(e), importCell(e)], ['n', '', '', '', '', '', '', 'c', 'c']); }).join('')}
         ${extraRows.join('')}</table></div>` : `<p class="small muted">No ${esc(page.title)} found. If you have some, type how many above.</p>`}</div>`;
     return p;
   };
@@ -759,28 +782,18 @@ function partsPage(box) {
     if (t.classList.contains('pBelongs')) { (state.kindOf ??= {})[t.dataset.i] = t.value; p = draw(); saveProgress(); return; }
     if (t.classList.contains('pFill')) { if (!t.value) return; (state.kindOf ??= {})[t.value] = page.kind; p.extras.splice(Number(t.dataset.x), 1); p = draw(); saveProgress(); return; }
     const d = target(t); if (!d) return;
-    if (t.classList.contains('pm') && t.dataset.m === 'onoff' && page.kind === 'heater') {
-      // Direct Only: ticked, the other methods go; unticked, they can be picked
-      d.onoffOnly = t.checked;
-      if (t.checked) { d.methods = ['onoff']; d.primary = 'onoff'; d.override = []; }
-      p = draw(); saveProgress(); return;
+    if (t.classList.contains('pmControl')) {
+      if (ev.type !== 'change') return;
+      const k = t.value, why = NOT_RECOMMENDED[page.kind]?.[k];
+      // a method not recommended says why first, with a button to use it anyway (OakBarn Brewery, 2026-11-08)
+      if (why && !(d.override ?? []).includes(k)) {
+        if (!await ask(`${methodName(page.kind, k)} is not recommended for a ${page.one}`, `<p>${esc(why)}</p><p>You can still use it if you know your ${esc(page.one)} needs it.</p>`, 'Use it anyway', 'OK, leave it')) { t.value = controlOf(d); return; }
+        (d.override ??= []).push(k);
+      }
+      d.primary = k; d.methods = k === 'onoff' ? ['onoff'] : ['onoff', k];
+      if (page.kind === 'heater') d.onoffOnly = k === 'onoff';
+      saveProgress(); return;
     }
-    if (t.classList.contains('pm')) {
-      const k = t.dataset.m, why = NOT_RECOMMENDED[page.kind]?.[k], ms = new Set(d.methods ?? ['onoff']);
-      if (t.checked) {
-        if (why && !(d.override ?? []).includes(k)) {
-          t.checked = false;      // a method not recommended unticks itself and says why, with a button to use it anyway (OakBarn Brewery, 2026-11-08)
-          if (!await ask(`${METHOD_COLS.find(m => m[0] === k)[1]} is not recommended for a ${page.one}`, `<p>${esc(why)}</p><p>You can still use it if you know your ${esc(page.one)} needs it.</p>`, 'Use it anyway', 'OK, leave it off')) return;
-          (d.override ??= []).push(k);
-        }
-        ms.add(k);
-      } else { ms.delete(k); if (d.override) d.override = d.override.filter(x => x !== k); }
-      ms.add('onoff');
-      d.methods = METHOD_COLS.map(m => m[0]).filter(x => ms.has(x));
-      if (!d.methods.includes(d.primary)) d.primary = 'onoff';
-      p = draw(); saveProgress(); return;
-    }
-    if (t.classList.contains('pmPrimary')) { d.primary = t.value; saveProgress(); return; }
     const f = t.dataset?.f; if (!f) return;
     d[f] = t.value;
     // a pump model made for one voltage fills in its Power

@@ -322,6 +322,12 @@ async function api(req, res, p, q) {
   }
   if (p === '/api/progress' && m === 'GET') {
     const all = readProgress(), f = q.get('file') ?? '';
+    // the newest one, offered on the Welcome page (OakBarn Brewery, 2026-12-15: "in the beginning you could go to where you left off or
+    // start over"); only a config file that is still there
+    if (q.get('latest')) {
+      const [key, v] = Object.entries(all).sort((a, b) => String(b[1].saved).localeCompare(String(a[1].saved))).find(([k, x]) => x?.data && fs.existsSync(typeof x.file === 'string' ? x.file : k)) ?? [];      // kept before 2026-12-15: by its key (Windows names ignore case)
+      return json(res, 200, key ? { file: typeof v.file === 'string' ? v.file : key, saved: v.saved, data: v.data } : {});
+    }
     return json(res, 200, all[f.toLowerCase()] ?? {});
   }
   if (p === '/api/progress' && m === 'POST') {
@@ -329,7 +335,7 @@ async function api(req, res, p, q) {
     if (typeof file !== 'string' || !isConfig(file)) return json(res, 400, { error: 'No config file given.' });
     const all = readProgress(), key = file.toLowerCase();
     if (clear) delete all[key];
-    else if (data && typeof data === 'object') all[key] = { saved: new Date().toISOString(), data };
+    else if (data && typeof data === 'object') all[key] = { saved: new Date().toISOString(), file, data };
     // only the 20 newest are kept
     const keep = Object.entries(all).sort((a, b) => String(b[1].saved).localeCompare(String(a[1].saved))).slice(0, 20);
     const text = JSON.stringify(Object.fromEntries(keep));

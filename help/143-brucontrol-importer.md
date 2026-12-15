@@ -85,7 +85,10 @@ size and volume in the next steps uses them. When your BruControl probes show wh
 for you and the question asks you to confirm it. When BruControl does not say, the Units of the Skynet Panel on this computer are
 picked, so you do not type them twice.
 
-**Coming back later.** Every answer you give is kept a moment after you give it. If you close the Importer and come back, pick
+**Coming back later.** Every answer you give is kept a moment after you give it. When you open the Importer again, the
+**Welcome** page shows the file you were part way through, with three buttons: **▶ Go to where I left off** (all your answers, on
+the page you were on), **Next ▶ (review my answers)** (all your answers, from the first page, to check them) and **Start over**
+(it asks first, then deletes the answers kept for that file). You can also pick
 the same config file: the Names page then offers **▶ Carry on where I left off**, or **Start again** (it asks first). Clicking
 **Next ▶** instead never wipes your answers out: it asks whether to carry on, and asks again before starting over.
 
@@ -172,9 +175,8 @@ Then you confirm what comes in, in small steps:
    ... do you have?**; if you have more than were found, an empty line is added for each one (for example *Pump 7*), and an empty line
    can be filled with an item no page has taken yet. Each line has the Display Name, tick, Label and Show columns, a **Belongs on**
    dropdown that moves it to its right page, and its details. Nothing can stay at **Pick one…**: if no choice fits, pick **User
-   defined** and type your own words. Pumps and Heating Elements have the **Control Type** columns: tick each way it may be controlled
-   and pick the **Primary** one by its column number. A method that is not recommended unticks itself and says why, with **Use it
-   anyway**. Valves ask their type, **Connection** (TC, NPT or BSP: how the valve is built into your manifold), **Size** and
+   defined** and type your own words. Pumps and Heating Elements have a **Control** dropdown, as in the Skynet Panel: pick how it is run.
+   A method that is not recommended says why first, with **Use it anyway**. Valves ask their type, **Connection** (TC, NPT or BSP: how the valve is built into your manifold), **Size** and
    **Voltage**. Everything is in [Help 165](165-importer-item-and-widget-pages). An extra one you add has no Interface Port, so it will
    become a **Confirmation Widget** (Rule 1.28): Skynet asks you to do it by hand and confirm it is done.
 6. **Your vessels.** It starts with the vessels found, where you rename one, set its **Side**, remove one (✖) or **➕ Add a

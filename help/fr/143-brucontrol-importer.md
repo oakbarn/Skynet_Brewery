@@ -85,7 +85,10 @@ taille et volume des étapes suivantes les utilise. Quand vos sondes BruControl 
 pour vous et la question vous demande de la confirmer. Quand BruControl ne le dit pas, les Units du Skynet Panel de cet ordinateur sont
 choisies, pour que vous ne les tapiez pas deux fois.
 
-**Revenir plus tard.** Chaque réponse que vous donnez est gardée un instant après. Si vous fermez l'Importer et revenez, choisissez
+**Revenir plus tard.** Chaque réponse que vous donnez est gardée un instant après. Quand vous rouvrez l'Importer, la page
+**Welcome** montre le fichier que vous étiez en train d'importer, avec trois boutons : **▶ Go to where I left off** (toutes vos réponses, sur
+la page où vous étiez), **Next ▶ (review my answers)** (toutes vos réponses, depuis la première page, pour les vérifier) et **Start over**
+(il demande d'abord, puis efface les réponses gardées pour ce fichier). Vous pouvez aussi choisir
 le même fichier de configuration : la page Names propose alors **▶ Carry on where I left off** (reprendre où j'en étais), ou **Start again** (elle demande d'abord). Cliquer sur
 **Next ▶** à la place n'efface jamais vos réponses : il demande s'il faut continuer, et redemande avant de tout recommencer.
 
@@ -172,9 +175,8 @@ Ensuite vous confirmez ce qui arrive, en petites étapes :
    ... do you have?** ; si vous en avez plus que trouvés, une ligne vide est ajoutée pour chacun (par exemple *Pump 7*), et une ligne vide
    peut être remplie avec un élément qu'aucune page n'a encore pris. Chaque ligne a les colonnes Display Name, coche, Label et Show, une liste
    **Belongs on** qui la déplace vers sa bonne page, et ses détails. Rien ne peut rester à **Pick one…** : si aucun choix ne convient, choisissez **User
-   defined** et tapez vos propres mots. Les pompes et les résistances ont les colonnes **Control Type** : cochez chaque façon de les commander
-   et choisissez la **Primary** par son numéro de colonne. Une méthode qui n'est pas recommandée se décoche d'elle-même et dit pourquoi, avec **Use it
-   anyway**. Les vannes demandent leur type, la **Connection** (TC, NPT ou BSP : comment la vanne est montée dans votre collecteur), la **Size** et le
+   defined** et tapez vos propres mots. Les pompes et les résistances ont une liste déroulante **Control**, comme dans le Skynet Panel : choisissez comment elles sont commandées.
+   Une méthode qui n'est pas recommandée dit d'abord pourquoi, avec **Use it anyway**. Les vannes demandent leur type, la **Connection** (TC, NPT ou BSP : comment la vanne est montée dans votre collecteur), la **Size** et le
    **Voltage**. Tout est dans l'[aide 165](165-importer-item-and-widget-pages). Un élément en plus que vous ajoutez n'a pas de Port d'Interface, donc il
    deviendra un **Confirmation Widget** (Règle 1.28) : Skynet vous demande de le faire à la main et de confirmer que c'est fait.
 6. **Vos cuves.** Cela commence par les cuves trouvées, où vous en renommez une, réglez son **Side**, en enlevez une (✖) ou **➕ Add a
