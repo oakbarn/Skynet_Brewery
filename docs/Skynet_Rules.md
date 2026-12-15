@@ -324,6 +324,15 @@ the Widget drill-down look (Rule 18.30). A Device or Widget drawn must be sent t
 says so). The **BruControl Import** turns each BruControl Chart into a Graph Widget with the same settings, names each Channel's
 item by its Skynet name, and sets each item drawn that has no Database setting to send its reading every Refresh interval
 (Rule 15.4). Skynet draws its own lines (SVG); nothing is copied from BruControl's DevExpress charts. Help 159.
+- **Temperatures (OakBarn Brewery, 2026-12-15: "start with the Degree F fix"):** a Channel that draws a temperature (a probe, or a
+  hydrometer's temperature) shows its line and its axis in the Units (Rule 2.59). Its readings stay in the probe's own units (its
+  Kept in box); its **Axis lowest** and **highest** are kept in **°C**, typed and shown in the Units. The Import turns BruControl's
+  axis numbers from the probe's units into °C (70 to 170 °F is 21.1111 to 76.6667 °C), and a probe with no Suffix gets its units
+  from its last °C / °F calibration (Celsius to Fahrenheit = °F).
+- **What a Channel draws (OakBarn Brewery, 2026-12-15: "So get it and the chart fixes ready"):** **Draws** (`.chNvalue`): its
+  reading (a hydrometer's gravity), or **A hydrometer's temperature** (`temperature`). While a Graph draws a hydrometer's
+  temperature, the database sends it beside the gravity at the same times (kept as attribute temperature; a CSV file lists it as
+  Name.temperature). The Import sets it from BruControl's Channel Index on a Tilt: 0 = temperature, 1 = gravity.
 
 1.28 **Confirmation Widgets** (OakBarn Brewery, 2026-11-08: "The Special Widgets Just ask for a Confirmation that the Widget was
 turned On. These are a special Class of Widget and do not really turn anything on, just a confirmation that the User did so
@@ -10200,3 +10209,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-14: Rule 11.3 two exceptions (his Brewer Type 3.2 pictures): the Plan page's .brucfg Import Tick Box (his import words above it, ticked to start, only when the Import folder has an Importer's file; "your brewing program" in place of the name), and the same Tick Box with no file yet starts the Importer program and closes the Setup Interview. Help 248 (and French).
 - 2026-12-14: Rule 2.75 (his 4.1 picture): beside the Number of Hot Side Vessels box, "(8 maximum on the Hot Side, because of the screen size limits of a single Tab. More vessels can be created on a separate Tab.)". With .brucfg Import ticked ("Get Vessels imports the data and gets it ready but first figures the number of vessels"), the number starts on the Hot Side vessels in the Importer's file's vessels list (fermentors and Retired left out) and his words name them (Rule 11.3 exception covers .brucfg). Help 248 (and French).
 - 2026-12-14: Rule 11.3 exception (2) fixed (OakBarn Brewery: "clicking the import .brucfg did not open another browser window with the imported program"): the Brain runs with no window (SKYNET_WINDOW=none), so the Importer it started never opened one. Now the Brain starts the Importer in the Background, waits until it answers, and the Panel opens it in a new tab of the same browser. Help 248 (and French).
+- 2026-12-15: Rule 1.26 two bullets (OakBarn Brewery: "start with the Degree F fix"; "So get it and the chart fixes ready and merge them"): a Graph's temperature line and axis show in the Units, the axis kept in °C; the BruControl Import turns °F axis numbers into °C and gives a probe with no Suffix its units from its calibrations; a Channel's Draws (.chNvalue) picks a hydrometer's gravity or temperature, the temperature sent to the database beside the gravity while a Graph draws it; the Import maps a Tilt Channel's Index (0 temperature, 1 gravity). Help 159 EN/FR. Checked against both programs: the Panel draws and edits it, the Importer makes it. (thread "Plan importing BruControl Charts")

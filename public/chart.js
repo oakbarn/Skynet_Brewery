@@ -13,9 +13,19 @@
 //                        AxisYMin/Max  ch1YMin, ch1YMax   .ch1ymin .ch1ymax the axis when Auto scale is off
 //                        LineColor     ch1LineColor       .ch1linecolor
 //                        AxisColor     ch1AxisColor       .ch1axiscolor
-// No imports, so node can load it too (test/chart.test.js). The picture is made of lines (SVG); nothing is copied from BruControl.
+//                        Index         ch1Value           .ch1value         which reading: '' its own (a hydrometer's gravity) or
+//                                                                             'temperature' (a hydrometer's temperature)
+// Temperatures (Rule 2.59, OakBarn Brewery, 2026-12-15: "start with the Degree F fix"): a temperature Channel's Axis lowest and highest
+// are kept in °C, like every Skynet number; its readings are kept in its probe's own units. Both are drawn in ☰ Menu > Settings > Units.
+// Only tempshow.js is imported (it has no imports), so node can load it too (test/chart.test.js). The picture is made of lines (SVG);
+// nothing is copied from BruControl.
+import { tShow } from './tempshow.js';
 
 export const CHART_CHANNELS = [1, 2];
+// which reading a Channel draws: '' the item's own (a hydrometer's gravity), or a hydrometer's temperature (BruControl's Index 0 on a Tilt)
+export const CHART_VALUES = ['', 'temperature'];
+// the name a Channel's readings are asked for and kept under: "Name" or "Name|temperature" (lib/logger.js chartSeries)
+export const chKey = c => c.value ? `${c.element}|${c.value}` : c.element;
 export const CHART_DEFAULTS = { spanSeconds: 3600, refreshInterval: 60, hGridLines: 4, vGridLines: 0, xAxisColor: '#8a8a8a',
   lineColors: ['#00B050', '#E8A317'], axisColor: '#8a8a8a' };
 export const CHART_MIN_REFRESH = 1;            // seconds
@@ -42,6 +52,7 @@ export function chartSettings(e = {}, v = {}) {
     yMin: num(pick(`ch${i}ymin`, `ch${i}YMin`)), yMax: num(pick(`ch${i}ymax`, `ch${i}YMax`)),
     lineColor: pick(`ch${i}linecolor`, `ch${i}LineColor`) || CHART_DEFAULTS.lineColors[k],
     axisColor: pick(`ch${i}axiscolor`, `ch${i}AxisColor`) || CHART_DEFAULTS.axisColor,
+    value: CHART_VALUES.includes(String(pick(`ch${i}value`, `ch${i}Value`) ?? '')) ? String(pick(`ch${i}value`, `ch${i}Value`) ?? '') : '',
   }));
   return {
     spanSeconds: pos(pick('spanseconds', 'spanSeconds'), CHART_DEFAULTS.spanSeconds, 1),
@@ -87,8 +98,17 @@ function timeText(ms, span) {
 
 // The picture: series = { [element name]: [[ms, value], ...] } oldest first. now = the right edge (ms).
 // Each channel with an element draws its line against its own axis: Channel 1 on the left, Channel 2 on the right.
-export function chartSvg(e = {}, v = {}, series = {}, { now = Date.now(), w = 400, h = 200, note = '' } = {}) {
+// temp = { [channel n]: { own, to } } for a temperature Channel: its readings are kept in "own" (the probe's units), its axis numbers
+// in °C, and both are drawn in "to" (the Units, US or Metric).
+export function chartSvg(e = {}, v = {}, series = {}, { now = Date.now(), w = 400, h = 200, note = '', temp = {} } = {}) {
   const s = chartSettings(e, v), from = now - s.spanSeconds * 1000;
+  const raw = series;
+  for (const c of s.channels) {
+    const t = temp[c.n]; if (!t) continue;
+    if (c.yMin !== null) c.yMin = tShow(c.yMin, '°C', t.to);
+    if (c.yMax !== null) c.yMax = tShow(c.yMax, '°C', t.to);
+    if (raw[chKey(c)]) series = { ...series, [chKey(c)]: raw[chKey(c)].map(p => [p[0], Number.isFinite(p[1]) ? tShow(p[1], t.own, t.to) : p[1]]) };
+  }
   const used = s.channels.filter(c => c.element);
   const L = 42, R = used.some(c => c.n === 2) ? 42 : 10, T = 8, B = 22;
   const pw = Math.max(10, w - L - R), ph = Math.max(10, h - T - B);
@@ -103,7 +123,7 @@ export function chartSvg(e = {}, v = {}, series = {}, { now = Date.now(), w = 40
   ticks(from, now, nx).forEach((ms, i) => out.push(`<text x="${X(ms).toFixed(1)}" y="${h - 6}" fill="${esc(s.xAxisColor)}" text-anchor="${i === 0 ? 'start' : i === nx ? 'end' : 'middle'}">${esc(timeText(ms, s.spanSeconds))}</text>`));
   // each channel: its axis, then its line
   for (const c of used) {
-    const pts = (series[c.element] ?? []).filter(p => p[0] >= from && p[0] <= now && Number.isFinite(p[1]));
+    const pts = (series[chKey(c)] ?? []).filter(p => p[0] >= from && p[0] <= now && Number.isFinite(p[1]));
     const [lo, hi] = axisRange(c, pts), Y = val => T + ph - (val - lo) / (hi - lo) * ph;
     const ax = c.n === 1 ? L : L + pw, anchor = c.n === 1 ? 'end' : 'start', dx = c.n === 1 ? -4 : 4;
     out.push(`<line x1="${ax}" x2="${ax}" y1="${T}" y2="${T + ph}" stroke="${esc(c.axisColor)}"/>`);
