@@ -42,7 +42,13 @@ assert.deepEqual(c.elements.filter(e => e.device).map(e => e.bru.name), ['Lamp R
   assert.deepEqual(r.report.appItems.map(x => [x.page, x.widget]), [['Timers', 'Timer Widget'], ['Alarms', 'Alarm Widget']]);
   const q = importBruControl(xml, { labels: { e4: 'Mash Timer' }, shows: { e4: true } });
   const t2 = q.conv.elements.find(e => e.bru.name === 'tm_Mash');
-  assert.equal(t2.name, 'wgt_TMR_Mash~Timer_BH', 'the Label from the Widget page'); assert.equal(t2.hideName, undefined, 'Show ticked'); }
+  assert.equal(t2.name, 'wgt_TMR_Mash~Timer_BH', 'the Label from the Widget page'); assert.equal(t2.hideName, undefined, 'Show ticked');
+  // the Import tick (2026-12-15): an unticked item is left out of the Schema, but still listed on its page
+  const s = importBruControl(xml, { skips: ['e4'] });
+  assert.ok(!s.conv.elements.some(e => e.bru?.id === 'e4'), 'left out of the Schema');
+  assert.ok(s.report.appItems.some(x => x.bruId === 'e4'), 'still on its page, to tick again');
+  assert.ok(s.leftOut.some(e => e.bru?.id === 'e4') && s.conv.warnings.some(w => /left out \(Import unticked\)/.test(w)), 'listed as left out');
+  assert.ok(!s.conv.bru.elements.some(x => x.id === 'e4'), 'totally left out of the file (bru too)'); }
 const [pump, wort] = c.elements.filter(e => e.device);
 assert.equal(pump.type, 'digitalOut'); assert.equal(pump.device, 'Main Brewery'); assert.equal(pump.channel, 28);
 assert.equal(pump.label, 'Red Lamp'); assert.equal(pump.hideName, undefined);

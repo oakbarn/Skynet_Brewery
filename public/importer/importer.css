@@ -161,3 +161,19 @@ main input.blankLabel, main input.blankField, main select.blankField { border: 2
 /* Clear Page and Restart Fresh, at the top of every page */
 .pageTools { display: flex; justify-content: flex-end; gap: 8px; padding: 6px 14px 0; }
 .pageTools button { font-size: 0.85rem; padding: 3px 10px; }
+/* Tabs step: the table with its note beside it (wraps under it on a narrow screen) */
+.tabRow { display: flex; gap: 32px; align-items: flex-start; flex-wrap: wrap; }
+.tabRow > table { flex: 0 0 auto; }
+.tabNote { flex: 1 1 320px; max-width: 640px; font-weight: 600; line-height: 1.45; }
+.tabNote p { margin: 0 0 12px; }
+.tabNote ol { margin: 0 0 12px; padding-left: 24px; }
+.tabNote li { margin: 2px 0; }
+.colNote { font-weight: normal; font-size: 0.8em; line-height: 1.2; min-width: 7em; max-width: 12em; color: var(--muted, #aaa); }
+.wideNote { max-width: none; }
+/* the Import tick: an unticked item is left out, so its row is dimmed (the tick itself stays bright) */
+.itemTable tr:has(.itemImport:not(:checked)) td { opacity: 0.5; }
+.itemTable tr:has(.itemImport:not(:checked)) td:has(.itemImport) { opacity: 1; }
+.colArrow { display: block; color: #e0403a; font-size: 1.4em; line-height: 1; margin-top: 2px; }
+.noteRow { display: flex; gap: 16px; align-items: flex-start; }
+.noteRow .tabNote { flex: 1 1 auto; }
+.tickSample { flex: 0 0 auto; }

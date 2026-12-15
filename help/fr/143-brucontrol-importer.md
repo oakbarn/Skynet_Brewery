@@ -97,7 +97,7 @@ le même fichier de configuration : la page Names propose alors **▶ Carry on w
 
 Chacun demande d'abord ; **No** ne change rien. Votre fichier de configuration BruControl et les Schemas que vous avez enregistrés ne sont jamais touchés.
 
-**Aller à un sujet.** Les sujets en haut (Welcome, BruControl and Skynet ... Save the Schema) peuvent être cliqués pour revenir à
+**Aller à un sujet.** Les sujets en haut (Welcome, BruControl and Skynet ... Export the file) peuvent être cliqués pour revenir à
 n'importe lequel déjà atteint. Sous **Boards and Tabs**, une seconde ligne liste ses petites étapes (Interfaces, IDs, Tabs, les pages Widget, Items,
 chaque page d'éléments, Vessels, Summary) : cliquez sur n'importe laquelle déjà atteinte pour y aller.
 
@@ -139,12 +139,16 @@ Ensuite vous confirmez ce qui arrive, en petites étapes :
    **2 de préférence**, chacun différent). Seules les Interfaces que vous importez sont listées. **Accept ▶** les utilise dans chaque nom et continue.
 3. **Vos Tabs (workspaces).** Une ligne par Tab : son ID, ses **Items** et une colonne pour chaque sorte de **Placeholder** trouvée
    (Timers, Counter Devices ...) et une case **Import Tab**. Un Tab avec des éléments commence coché, un Tab vide commence décoché ; vous pouvez cocher
-   ou décocher n'importe lequel, et un Tab décoché n'est pas importé, avec tout ce qu'il contient. **Accept ▶** continue.
+   ou décocher n'importe lequel, et un Tab décoché n'est pas importé, avec tout ce qu'il contient. Une note à côté du tableau explique que le premier Schema
+   est fait de vos Elements, Interfaces et Ports avec les propres Processes de Skynet, que vous pouvez essayer en Simulator mode. **Accept ▶** continue.
 3a. **Vos Widgets.** Les Application Elements de BruControl (ce qui n'est pas câblé à une carte) deviennent des Widgets Skynet : un Timer un
    **Timer Widget**, une Alarm un **Alarm Widget**, un Toggle Switch un **Switch Widget**, un élément Script un **Process Widget** ([aide 173](173-process-widget)), un Chart
    un **Graph Widget**. La première page liste chaque sorte de Widget Skynet et combien des vôtres en deviennent un ; puis il y a une page pour
    chaque sorte trouvée, avec les mêmes colonnes Display Name, coche, Label et Show que les éléments plus bas. Un Inspector BruControl n'a pas de Widget
-   Skynet et reste un Placeholder. Voir [aide 165](165-importer-item-and-widget-pages).
+   Skynet et reste un Placeholder. La première page ne fait qu'informer (une note à côté du tableau liste les Widgets que BruControl n'avait pas),
+   donc son bouton est **Next ▶**. Les éléments Script de BruControl sont sur la page **Inspectors** : deux notes expliquent qu'un clone Skynet
+   fait le même travail en mieux, donc **Skip ▶** les laisse tous de côté, et leurs Labels peuvent rester vides. Sur chaque page, la case **Import** (à droite du
+   Skynet Name) laisse un élément complètement de côté quand elle est décochée. Voir [aide 165](165-importer-item-and-widget-pages).
 4. **Les éléments de chaque Interface.** Un tableau par Interface (carte) : chaque élément câblé à un de ses ports, par port, avec son
    nom BruControl, son **Display Name** (sans Display Name, le nom BruControl est affiché grisé), une **case à cocher** et une case **Label**,
    une case **Show** (cochée quand BruControl affichait le nom), ce qu'il devient dans Skynet (Pump, Cool / Warm Pump, Heating Element, Analog
@@ -221,6 +225,10 @@ La liste des nouveaux noms et les notes pour le rapport sont en bas.
 
 ## Relier votre brasserie {#connect-your-brewery}
 
+**Pas demandé pour l'instant.** Après le **Summary**, **Export ▶** va tout droit à **Export the Schema file** : le fichier est exporté
+juste après le Summary. Les premières suppositions de ce qui est relié à quoi restent dans le fichier telles quelles. La page ci-dessous
+revient dans une étape plus tard.
+
 ### Les pages Build Tab {#the-build-tab-pages}
 
 Chaque Tab que vous importez reçoit sa propre **page Build Tab**, une à la fois, dans l'ordre des Tabs dans BruControl (par exemple
@@ -292,11 +300,11 @@ chanson de Skynet, *Skynet - Outlet to Valve*, faite par OakBarn Brewery ; elle 
 Les réponses sont enregistrées dans le fichier du Schema. Les tuyaux et flexibles eux-mêmes sont dessinés quand les cuves sont construites (une étape future de
 l'Import).
 
-## Enregistrer le Schema {#save-the-schema}
+## Exporter le fichier Schema {#export-the-schema-file}
 
-**Save the Schema** enregistre ce que l'Importer a créé comme un seul fichier Schema Skynet (`.json`) dans le **dossier Import** :
+Après le **Summary**, **Export ▶** ouvre cette page. **Export the Schema file** enregistre ce que l'Importer a créé comme un seul fichier Schema Skynet (`.json`) dans le **dossier Import** :
 `C:\Brewing\Import` quand le panneau est dans `C:\Brewing\BrewPanel`. Tapez le nom du Schema (les espaces deviennent `_`) et cliquez sur
-**💾 Save the Schema**. Le fichier est nommé `<Name>_YYYY-MM-DDTHHMMSS.json`, donc un plus ancien n'est jamais écrasé. Le même fichier est aussi enregistré sous `import.json`, toujours le plus récent : 📥 Interfaces from the Importer's file du Setup Interview l'ouvre tout seul.
+**💾 Export the file**. Le fichier est nommé `<Name>_YYYY-MM-DDTHHMMSS.json`, donc un plus ancien n'est jamais écrasé. Le même fichier est aussi enregistré sous `import.json`, toujours le plus récent : 📥 Interfaces from the Importer's file du Setup Interview l'ouvre tout seul.
 **📂 Open the Import folder** le montre dans l'Explorateur de fichiers.
 
 Le fichier contient le Schema (Interfaces, Tabs, les éléments sur un port de carte et les Placeholders) et le rapport d'import. Il est

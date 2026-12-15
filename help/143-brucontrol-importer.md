@@ -97,7 +97,7 @@ the same config file: the Names page then offers **▶ Carry on where I left off
 
 Each one asks first; **No** changes nothing. Your BruControl config file and the Schemas you saved are never touched.
 
-**Jump to a topic.** The topics along the top (Welcome, BruControl and Skynet ... Save the Schema) can be clicked to go back to
+**Jump to a topic.** The topics along the top (Welcome, BruControl and Skynet ... Export the file) can be clicked to go back to
 any you have reached. Under **Boards and Tabs** a second row lists its small steps (Interfaces, IDs, Tabs, the Widget pages, Items,
 each item page, Vessels, Summary): click any one you have reached to jump there.
 
@@ -139,12 +139,16 @@ Then you confirm what comes in, in small steps:
    **2 are preferred**, each one different). Only the Interfaces you are importing are listed. **Accept ▶** uses them in every name and goes on.
 3. **Your Tabs (workspaces).** One row per Tab: its ID, its **Items** and a column for each kind of **Placeholder** found
    (Timers, Counter Devices ...) and an **Import Tab** box. A Tab with items starts ticked, an empty Tab starts unticked; you can tick
-   or untick any of them, and an unticked Tab is not imported, with everything on it. **Accept ▶** goes on.
+   or untick any of them, and an unticked Tab is not imported, with everything on it. A note beside the table explains that the first Schema
+   is made from your Elements, Interfaces and Ports with Skynet's own Processes, which you can try in Simulator mode. **Accept ▶** goes on.
 3a. **Your Widgets.** BruControl's Application Elements (the things not wired to a board) become Skynet Widgets: a Timer a
    **Timer Widget**, an Alarm an **Alarm Widget**, a Toggle Switch a **Switch Widget**, a Script element a **Process Widget** ([Help 173](173-process-widget)), a Chart
    a **Graph Widget**. The first page lists every kind of Skynet Widget and how many of yours become one; then there is a page for
    each kind found, with the same Display Name, tick, Label and Show columns as the items below. A BruControl Inspector has no Skynet
-   Widget and stays a Placeholder. See [Help 165](165-importer-item-and-widget-pages).
+   Widget and stays a Placeholder. The first page only informs (a note beside the table lists the Widgets BruControl did not have),
+   so its button is **Next ▶**. BruControl's Script elements are on the **Inspectors** page: two notes explain that a Skynet clone
+   does the same job better, so **Skip ▶** leaves them all out, and their Labels may stay blank. On every page, the **Import** tick (right of the
+   Skynet Name) leaves an item totally out when unticked. See [Help 165](165-importer-item-and-widget-pages).
 4. **The items on each Interface.** One table per Interface (board): every item wired to one of its ports, by port, with its
    BruControl name, its **Display Name** (with no Display Name, the BruControl name is shown greyed), a **tick box** and a **Label** box,
    a **Show** box (ticked when BruControl showed the name), what it becomes in Skynet (Pump, Cool / Warm Pump, Heating Element, Analog
@@ -221,6 +225,10 @@ The list of new names and the notes for the report are at the bottom.
 
 ## Connect your brewery
 
+**Not asked for now.** After the **Summary**, **Export ▶** goes straight to **Export the Schema file**: the file is exported right
+after the Summary. The first guesses of what is connected to what still ride in the file as they are. The page below comes back in a
+later step.
+
 ### The Build Tab pages
 
 Each Tab you are importing gets its own **Build Tab page**, one at a time, in the order the Tabs were in BruControl (for example
@@ -292,11 +300,11 @@ song, *Skynet - Outlet to Valve*, made by OakBarn Brewery; it never plays by its
 The answers are saved in the Schema file. The pipes and hoses themselves are drawn when the Vessels are built (a later Import
 step).
 
-## Save the Schema
+## Export the Schema file
 
-**Save the Schema** saves what the Importer made as one Skynet Schema file (`.json`) in the **Import folder**:
+After the **Summary**, **Export ▶** opens this page. **Export the Schema file** saves what the Importer made as one Skynet Schema file (`.json`) in the **Import folder**:
 `C:\Brewing\Import` when the panel is in `C:\Brewing\BrewPanel`. Type the Schema's name (spaces become `_`) and click
-**💾 Save the Schema**. The file is named `<Name>_YYYY-MM-DDTHHMMSS.json`, so an older one is never written over. The same file is also saved as `import.json`, always the latest one: the Setup Interview's 📥 Interfaces from the Importer's file opens it by itself.
+**💾 Export the file**. The file is named `<Name>_YYYY-MM-DDTHHMMSS.json`, so an older one is never written over. The same file is also saved as `import.json`, always the latest one: the Setup Interview's 📥 Interfaces from the Importer's file opens it by itself.
 **📂 Open the Import folder** shows it in File Explorer.
 
 The file holds the Schema (Interfaces, Tabs, the items on a board port and the Placeholders) and the import report. It is
