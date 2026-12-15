@@ -14,6 +14,11 @@ table.words th, table.words td { border: 1px solid var(--line); padding: 3px 8px
 table.words th { background: var(--panel2); }
 .buttons { display: flex; gap: 8px; align-items: center; margin: 14px 0; }
 .buttons.top { margin: 10px 0 0; }
+/* the body grows with the page, so the window's own top bar (sticky) stays at the top too; the Panel's body is one screen high */
+body { height: auto; min-height: 100%; }
+/* every page's top bar is frozen under the window's own top bar while the page scrolls (OakBarn Brewery, 2026-12-15) */
+.step > .buttons.top { position: sticky; top: var(--headH, 46px); z-index: 15; margin: 0 0 10px; padding: 8px 0; background: var(--bg); border-bottom: 1px solid var(--line); }
+.step > .buttons.top .pageTools { padding: 0; }
 
 #steps { display: flex; flex-wrap: wrap; gap: 4px; list-style: none; margin: 0; padding: 8px 14px; background: var(--panel2); border-bottom: 1px solid var(--line); counter-reset: s; }
 #steps li { counter-increment: s; padding: 3px 10px; border-radius: 14px; color: var(--muted); }
@@ -27,7 +32,7 @@ table.words th { background: var(--panel2); }
 .jump5 { flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; margin: 0; font-size: 0.85rem; }
 .jump5 .jumpRow { display: flex; flex-wrap: wrap; gap: 2px 4px; }
 /* the bar frozen at the top of Boards and Tabs (OakBarn Brewery markup, 2026-12-15) */
-.stickyTop { position: sticky; top: 0; z-index: 50; display: flex; align-items: flex-start; gap: 12px; padding: 8px 0; background: var(--bg); border-bottom: 1px solid var(--line); }
+.stickyTop { position: sticky; top: var(--headH, 46px); z-index: 15; display: flex; align-items: flex-start; gap: 12px; padding: 8px 0; background: var(--bg); border-bottom: 1px solid var(--line); }
 .stickyTop .topRight { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 .stickyTop .topBtns { display: flex; gap: 8px; align-items: center; }
 .stickyTop button { white-space: nowrap; }
@@ -184,3 +189,6 @@ main input.blankLabel, main input.blankField, main select.blankField { border: 2
 .noteRow { display: flex; gap: 16px; align-items: flex-start; }
 .noteRow .tabNote { flex: 1 1 auto; }
 .tickSample { flex: 0 0 auto; }
+
+/* a box this type does not use (Rule 18.33): greyed */
+.partTable .pf:disabled { opacity: 0.35; }

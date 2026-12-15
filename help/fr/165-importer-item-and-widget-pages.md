@@ -48,7 +48,7 @@ Le Suggested Name d'un Widget est `wgt_`, sa sorte, le Label et l'ID du Tab, par
 
 ## Les pages des éléments {#the-item-pages}
 
-Une page chacune, dans cet ordre : **Pumps, Heating Elements, Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors
+Une page chacune, dans cet ordre : **Pumps, Heating Elements, Gas Burners, Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors
 (PSI), Hydrometers, Volume Meters, Floats, Digital Inputs, Other items.**
 
 - **How many ... do you have?** (combien en avez-vous ?) Si vous en avez plus que trouvés, une ligne vide est ajoutée pour chacun. Une ligne vide a une
@@ -58,7 +58,8 @@ Une page chacune, dans cet ordre : **Pumps, Heating Elements, Temperature Probes
 | Page | Elle demande |
 |---|---|
 | Pumps | Pump model et Power, tous deux facultatifs (Power est rempli pour vous quand le modèle est fait pour une seule tension, comme *Topsflo TD5 (24 V DC)*), Control |
-| Heating Elements | Watts et Volts (tous deux facultatifs), Control |
+| Heating Elements | Heat Source (résistance électrique ou refroidissement, deviné d'après le nom), Watts et Volts (tous deux facultatifs, pour une résistance électrique seulement ; grisés pour le refroidissement), Control (elle démarre sur la méthode avec laquelle BruControl la commandait) |
+| Gas Burners | Comme dans le Skynet Panel, la Gas Valve est le brûleur, avec son allumeur intégré : Gas Type, How it is lit (veilleuse allumée à la main ou allumeur à étincelle), Igniter (l'élément sur un Port qui l'allume, deviné d'après son nom ; grisé pour une veilleuse allumée à la main), Flame Out safety (tous facultatifs), Control (la méthode avec laquelle il démarre). Pas de Watts ni de Volts. Chaque élément nommé pour le gaz, un brûleur ou le propane vient ici |
 | Temperature Probes | **Probe type** (nécessaire) : les types de sondes Skynet (OneWire, RTD, Thermocouple, les thermistances NTC, LM35, TMP36) |
 | Valves | **Connection Type** et **Size** (tous deux nécessaires), Valve type et Voltage (facultatifs) |
 | Flow Meters | Meter type (effet Hall, turbine, engrenages ovales, magnétique, ultrasons, massique thermique, vortex) (nécessaire), **Pulses per Gallon or Liter** (nécessaire pour un débitmètre à effet Hall, à turbine ou à engrenages ovales, grisé pour les autres) |
@@ -77,7 +78,7 @@ Quand le Skynet Panel de cet ordinateur a un **Default pipe size** réglé, une 
 NPT et un TC femelle à chaque bout est une vanne **TC**, car elle se joint au collecteur avec des Tri-Clamps. **Size** va jusqu'à
 4 pouces, en pouces avec les millimètres, et les tailles métriques, quelles que soient les unités choisies.
 
-## Control (pompes et résistances) {#control-pumps-and-heating-elements}
+## Control (pompes et résistances) {#control-pumps-heating-elements-and-gas-burners}
 
 Chaque ligne a une liste déroulante **Control**, comme dans le Skynet Panel : **On/Off, Speed (PWM), Duty Cycle, Hysteresis, PID, Deadband ou
 Precise**. C'est la façon dont l'élément est commandé. Le On/Off d'une pompe est toujours permis aussi. Pour une résistance, c'est la méthode

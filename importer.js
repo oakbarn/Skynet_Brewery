@@ -191,7 +191,7 @@ function partsAnswers(parts, conv) {
 // its Primary method, and every other method ticked gets its one-click spot; the rest are kept in itemDetails for the record
 function applyMethods(elements, details) {
   const by = new Map((elements ?? []).map(e => [e.name, e]));
-  for (const kind of ['heater', 'pump']) for (const it of details?.[kind]?.items ?? []) {
+  for (const kind of ['heater', 'burner', 'pump']) for (const it of details?.[kind]?.items ?? []) {
     const el = by.get(it.name); if (!el || !Array.isArray(it.methods)) continue;
     const keys = isHeatElem(el) ? HEAT_KEYS : isCoolPump(el) ? PUMP_METHOD_KEYS : null; if (!keys) continue;
     if (keys.includes(it.primary)) el.heatMethod = it.primary;
@@ -207,6 +207,21 @@ function applyHydros(elements, details) {
     if (HYDRO_MODELS[it.hydro]) { el.model = it.hydro; el.connection = HYDRO_MODELS[it.hydro].conns[0]; el.precision = HYDRO_MODELS[it.hydro].decimals; }
     if (it.color) el.color = it.color;
     if (it.hwId) el.hwId = it.hwId;
+  }
+}
+// the Gas Burners page (OakBarn Brewery, 2026-12-15): as in the Panel the Gas Valve IS the Burner (Rule 2.75); its Gas Type, Flame Out
+// and Igniter (found by its BruControl name) go onto it
+function applyBurners(elements, details) {
+  const by = new Map((elements ?? []).map(e => [e.name, e]));
+  const byBru = new Map((elements ?? []).filter(e => e.bru?.name).map(e => [e.bru.name, e]));
+  for (const it of details?.burner?.items ?? []) {
+    const el = by.get(it.name); if (!el) continue;
+    el.gasBurner = true;
+    if (el.type === 'digitalOut' && !el.gasValve) el.gasValve = it.lit === 'hand' ? 'standingPilot' : 'solenoid';
+    if (it.gas) el.gasType = it.gas;
+    if (it.flameOut) el.flameOut = it.flameOut;
+    const ig = it.lit !== 'hand' && it.igniter ? byBru.get(it.igniter) : null;
+    if (ig && ig.name !== el.name) el.flameIgniter = ig.name;
   }
 }
 async function api(req, res, p, q) {
@@ -386,6 +401,7 @@ async function api(req, res, p, q) {
     out.itemDetails = partsAnswers(parts, conv);      // US or Metric, asked at the start: the vessels' sizes use it
     applyMethods(out.schema.elements, out.itemDetails);
     applyHydros(out.schema.elements, out.itemDetails);
+    applyBurners(out.schema.elements, out.itemDetails);
     const nLinks = out.connect.links.length, nLoose = out.connect.loose.length;
     if (tabsOut.length) out.warnings = [...out.warnings, `${tabsOut.length} Tab(s) were left unticked and not imported${itemsDropped ? `, with their ${itemsDropped} item(s)` : ''}${holdersDropped ? `${itemsDropped ? ' and' : ', with their'} ${holdersDropped} Placeholder(s)` : ''}: ${tabsOut.join(', ')}.`];
     if (dropped.length) out.warnings = [...out.warnings, `${dropped.length} Interface(s) (board(s)) with no items were not imported: ${dropped.join(', ')}.`];
