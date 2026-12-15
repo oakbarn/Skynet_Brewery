@@ -51,8 +51,8 @@ Le Suggested Name d'un Widget est `wgt_`, sa sorte, le Label et l'ID du Tab, par
 Une page chacune, dans cet ordre : **Pumps, Heating Elements, Gas Burners, Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors
 (PSI), Hydrometers, Volume Meters, Floats, Digital Inputs, Other items.**
 
-- **How many ... do you have?** (combien en avez-vous ?) Si vous en avez plus que trouvés, une ligne vide est ajoutée pour chacun. Une ligne vide a une
-  liste **Fill with an item…** des éléments qu'aucune page n'a encore pris (depuis Other items).
+- Une page liste seulement les éléments trouvés dans votre fichier de configuration : aucune ligne en plus n'est ajoutée ici. Quand aucun n'est trouvé,
+  la page le dit : si vous en avez, ils sont faciles à ajouter dans Skynet. Seule la page **Vessels** peut ajouter une cuve que l'Importer a manquée.
 - **Belongs on** déplace une ligne vers la page où elle va, par exemple un débitmètre arrivé dans Other items.
 
 | Page | Elle demande |

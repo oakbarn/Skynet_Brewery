@@ -766,11 +766,9 @@ function partsPage(box) {
   const belongs = e => `<select class="pBelongs" data-i="${esc(itemKey(e))}" title="The page this item belongs on: pick another to move it there" aria-label="Belongs on">${PART_PAGES.map(pg => `<option value="${pg.kind}"${pg.kind === page.kind ? ' selected' : ''}>${esc(pg.title)}</option>`).join('')}</select>`;
   const draw = () => {
     const { p, found } = partState(page);
-    const free = pageItems('other').filter(e => page.kind !== 'other');
-    const fill = i => free.length ? `<select class="pFill" data-x="${i}" title="Fill this line with an item no page has taken yet (from Other items)" aria-label="Fill with an item"><option value="">Fill with an item…</option>${free.map(e => `<option value="${esc(itemKey(e))}">${esc(e.bru)}</option>`).join('')}</select>` : '<span class="small muted">no free items</span>';
-    const extraRows = p.extras.map((x, i) => row([`${found.length + i + 1}`,
-      `<input class="pf pName" data-x="${i}" data-f="name" maxlength="40" value="${esc(x.name)}" aria-label="Name">`, '<span class="small muted">new, not wired yet</span>', '', '', '', fill(i), '', '',
-      ...page.fields.map(f => fieldHtml(f, x[f.k], `data-x="${i}"`, x)), ...(page.methods ? [controlCell(x, `data-x="${i}"`, page.kind)] : [])], ['n']));
+    // no extra lines (OakBarn Brewery, 2026-12-15: "when none found, easy to add in Skynet. Take out the ability to add any extra
+    // devices or widgets here except vessels"): a page lists only what was found; none found = one plain line
+    if (!found.length) { box.innerHTML = `<div class="card"><p>No ${esc(page.title)} found. If you have any, they are easy to add in Skynet.</p></div>`; return p; }
     box.innerHTML = `<div class="card">${page.kind === 'pump' ? PUMPS_NOTE : page.kind === 'heater' ? HEATERS_NOTE : page.kind === 'burner' ? BURNERS_NOTE : page.kind === 'valve' ? VALVES_NOTE : `<p>Every <b>${esc(page.one)}</b> found on the ports of your Interfaces (boards), on the Tabs you are importing.
         Check each line: give it a <b>Label</b> (or tick to copy its Display Name; untick <b>Import</b> to leave it out), and pick every detail. The ones filled in are guesses from
         the names, so change any that are wrong. Only a box marked <i>(optional)</i> may stay at <b>Pick one…</b>: for the others, if no choice fits, pick <b>User defined</b> and type
@@ -778,45 +776,36 @@ function partsPage(box) {
       ${page.methods ? `<p><b>Control:</b> how each ${esc(page.one)} is run, as in the Skynet Panel${page.kind === 'heater' || page.kind === 'burner'
         ? ': the method it starts with, the only one the Importer needs (the others can be picked at any time in Skynet; <b>Direct Only</b> is full on or off)'
         : ' (On/Off is always allowed as well)'}. A method that is not recommended for a ${esc(page.one)} says why first.</p>` : ''}
-      ${page.kind === 'valve' ? `<p>Only <b>Connection Type</b> and <b>Size</b> must be filled in: they change how the valve is drawn. Use
+      ${page.kind === 'valve' ? `<p>Use
         <b>Set every Valve</b> to give every line the same Connection Type, Size and Voltage at once, then change any line that differs.</p>
         <p><b>Connection Type</b> is how the valve is built into your manifold, not the thread on the valve itself. For
         example, a BSP valve with a BSP to NPT adapter and a female TC on each end is a <b>TC</b> valve, because it joins the manifold with
         Tri-Clamps. <b>Size</b> is the pipe size it joins (any size up to 4 inch, in inches or millimeters, whatever units you picked).</p>` : ''}
       ${page.setAll ? `<p class="setAll"><b>Set every ${esc(page.one)}:</b> ${page.setAll.map(k => { const f = page.fields.find(x => x.k === k);
         return `<label>${esc(f.name)} <select class="setAllPick" data-f="${k}" aria-label="${esc(f.name)} for every ${esc(page.one)}">${f.list.filter(([v]) => v !== 'user').map(([v, n]) => `<option value="${esc(v)}"${(p.setAll?.[k] ?? '') === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`; }).join(' ')}
-        <span class="small muted">Every line follows a change here; any line can then be set differently.</span></p>` : ''}
-      <p class="howMany"><label><b>How many ${esc(page.title)} do you have?</b> <input type="number" id="howMany" min="${found.length}" max="${found.length + 100}" step="1" value="${found.length + p.extras.length}"></label>
-        <span class="small muted">We found ${found.length}. If you have more, type how many: an empty line is added for each one${found.length ? ', named ' + esc(page.one) + ' ' + (found.length + 1) + ' and so on' : ''}. An empty line can be filled with an item from Other items.</span></p></div>
-      <div class="card">${found.length || p.extras.length ? `<div class="vesWrap"><table class="itemTable partTable"><tr><th>#</th><th>BruControl name</th>${pickHeads}<th>Belongs on</th><th>Interface</th><th>Port</th>${page.fields.map(f => `<th${f.help ? ` title="${esc(f.help)}"` : ''}>${esc(f.name)}</th>`).join('')}${page.methods ? controlHead : ''}${nameHeads}</tr>
+        <span class="small muted">Every line follows a change here; any line can then be set differently.</span></p>` : ''}</div>
+      <div class="card">${found.length ? `<div class="vesWrap"><table class="itemTable partTable"><tr><th>#</th><th>BruControl name</th>${pickHeads}<th>Belongs on</th><th>Interface</th><th>Port</th>${page.fields.map(f => `<th${f.help ? ` title="${esc(f.help)}"` : ''}>${esc(f.name)}</th>`).join('')}${page.methods ? controlHead : ''}${nameHeads}</tr>
         ${found.map((e, i) => { const d = p.items[itemKey(e)], a = `data-i="${esc(itemKey(e))}"`;
           return row([`${i + 1}`, e.generic ? `<b title="One Heating Element made of these BruControl Elements on one Port">HE</b><div class="small muted">${e.merged.map(esc).join('<br>')}</div>` : esc(e.bru), ...pickCells(e), belongs(e), esc(ifName(e.device)?.id ?? e.device), esc(e.port),
             ...page.fields.map(f => fieldHtml(f, d?.[f.k], a, d)), ...(page.methods ? [controlCell(d, a, page.kind)] : []), nameCell(e), importCell(e)], ['n', '', '', '', '', '', '', 'c', 'c']); }).join('')}
-        ${extraRows.join('')}</table></div>` : `<p class="small muted">No ${esc(page.title)} found. If you have some, type how many above.</p>`}</div>`;
+        </table></div>` : ''}</div>`;
     return p;
   };
   let p = draw();
-  const target = t => t.dataset.x != null ? p.extras[Number(t.dataset.x)] : p.items[t.dataset.i];
+  const target = t => p.items[t.dataset.i];
   box.oninput = box.onchange = async ev => {
     if (pickInput(ev)) return;
     const t = ev.target;
-    if (t.id === 'howMany') {
-      if (ev.type !== 'change') return;
-      const found = pageItems(page.kind).length, n = Math.max(found, Math.min(found + 100, Math.floor(Number(t.value) || 0)));
-      while (found + p.extras.length < n) p.extras.push({ name: `${page.one} ${found + p.extras.length + 1}` });
-      p.extras.length = n - found; p = draw(); saveProgress(); return;
-    }
     if (ev.type !== 'change' && !t.matches('input[type=text], input[type=number]')) return;
     // move an item to the page it belongs on, or fill an empty line with a free item
     // Set every valve (OakBarn Brewery, 2026-11-09: "Anytime the top is changed, all the entries follow, but then can individually be different")
     if (t.classList.contains('setAllPick')) {
       if (ev.type !== 'change') return;
       (p.setAll ??= {})[t.dataset.f] = t.value;
-      for (const d of [...Object.values(p.items), ...p.extras]) { d[t.dataset.f] = t.value; delete d[t.dataset.f + 'User']; }
+      for (const d of Object.values(p.items)) { d[t.dataset.f] = t.value; delete d[t.dataset.f + 'User']; }
       p = draw(); saveProgress(); return;
     }
     if (t.classList.contains('pBelongs')) { (state.kindOf ??= {})[t.dataset.i] = t.value; p = draw(); saveProgress(); return; }
-    if (t.classList.contains('pFill')) { if (!t.value) return; (state.kindOf ??= {})[t.value] = page.kind; p.extras.splice(Number(t.dataset.x), 1); p = draw(); saveProgress(); return; }
     const d = target(t); if (!d) return;
     if (t.classList.contains('pmControl')) {
       if (ev.type !== 'change') return;
@@ -863,7 +852,7 @@ function partsToSave() {
   for (const page of PART_PAGES) {
     const p = state.parts[page.kind]; if (!p) continue;
     const items = pageItems(page.kind).map(e => ({ name: e.name, ...p.items[itemKey(e)] }));
-    out[page.kind] = { count: items.length + p.extras.length, items, extras: p.extras };
+    out[page.kind] = { count: items.length, items, extras: [] };      // no extra lines any more (2026-12-15)
   }
   return out;
 }

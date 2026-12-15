@@ -51,8 +51,8 @@ A Widget's suggested name is `wgt_`, its kind, the Label and the Tab ID, for exa
 One page each, in this order: **Pumps, Heating Elements, Gas Burners, Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors
 (PSI), Hydrometers, Volume Meters, Floats, Digital Inputs, Other items.**
 
-- **How many ... do you have?** If you have more than were found, an empty line is added for each one. An empty line has a
-  **Fill with an item…** list of the items no page has taken yet (from Other items).
+- A page lists only the items found in your config file: no extra lines are added here. When none are found, the page says so:
+  if you have any, they are easy to add in Skynet. Only the **Vessels** page can add one the Importer missed.
 - **Belongs on** moves a line to the page it belongs on, for example a flow meter that landed in Other items.
 
 | Page | It asks |
