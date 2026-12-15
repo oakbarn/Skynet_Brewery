@@ -1,10 +1,29 @@
 //Skynet_Strike_1_Vessel
 // Use at YOUR own Risk! Follow Your Own Safety Guidelines. You are Responsible.
-//About: 1 Vessel: the grain into the basket a little at a time (dough in), then the recirculation on if there is a pump.
+//About: 1 Vessel: the grain into the basket a little at a time (dough in), then the recirculation on if there is a pump. No Boil: add the kit; Can Kit and Extract: add the extract; Partial Grain: the grain in to steep.
 //MIT License Granted for all Scripts and Configurations
 //Copyright © OakBarn Brewery 2026
 // the Recipe's own extra steps for this step, if it has any (Rule 17.24)
 recipe_steps "Strike", "start"
+// the Recipe Level picks the way (OakBarn Brewery, 2026-12-08: "We write the Process so they Branch depending on recipe level")
+if skn_rcp_No_Boil == true
+  step "Add the kit"
+  ask "Sanitize the can opener and spoon, then stir the kit into the cooled water until it is all dissolved. Press Done when it is all in."
+  print "Kit in: on to the fermenter"
+elseif skn_rcp_Level <= 2
+  step "Heat off"
+@if Boil_Heater
+  {{Boil_Heater}} = off
+@else
+  ask "Turn the kettle heat off, so the extract does not scorch. Press Done when it is off."
+@end
+  step "Add the extract"
+  ask "Stir in the extract slowly until it is all dissolved, with nothing stuck on the bottom. Press Done when it is all in."
+  print "Extract in: on to the boil"
+elseif skn_rcp_Level == 3
+  step "Grain in to steep"
+  ask "Put the crushed grain (" + skn_rcp_Total_Grain_Weight + " " + skn_rcp_Weight_Units + ") in its bag into the hot water. Press Done when it is in."
+else
 step "Dough in"
 ask "Add the grain (" + skn_rcp_Total_Grain_Weight + " " + skn_rcp_Weight_Units + ") to the basket slowly: add, stir, add, stir, and stir out every dough ball. Press Done when it is all in."
 @if Mash_Pump
@@ -15,4 +34,5 @@ ask "Put the recirculation arm (or top screen) in place. Press Done when it is o
 @if Mash_Probe
 print "Mash temperature after dough in: " + {{Mash_Probe}} + skn_rcp_Temp_Units
 @end
+endif
 recipe_steps "Strike", "end"

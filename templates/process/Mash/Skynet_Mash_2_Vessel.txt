@@ -1,10 +1,36 @@
 //Skynet_Mash_2_Vessel
 // Use at YOUR own Risk! Follow Your Own Safety Guidelines. You are Responsible.
-//About: 2 Vessel: every mash step of the Recipe, the sparge water heated in the kettle during the mash, the mash out, and the sparge.
+//About: 2 Vessel: every mash step of the Recipe, the sparge water heated in the kettle during the mash, the mash out, and the sparge. Partial Grain: steep the grain, then add the extract; no mash below Partial Grain.
 //MIT License Granted for all Scripts and Configurations
 //Copyright © OakBarn Brewery 2026
 // the Recipe's own extra steps for this step, if it has any (Rule 17.24)
 recipe_steps "Mash", "start"
+// the Recipe Level picks the way (OakBarn Brewery, 2026-12-08: "We write the Process so they Branch depending on recipe level")
+if skn_rcp_Level <= 2
+  print "No mash for this Recipe Level"
+elseif skn_rcp_Level == 3
+  step "Steep the grain"
+@if Mash_Timer
+  {{Mash_Timer}}.countdown = true
+  {{Mash_Timer}} = skn_rcp_Mash_Step_1_Time
+  start {{Mash_Timer}}
+  wait {{Mash_Timer}} <= 00:00:00
+  stop {{Mash_Timer}}
+@else
+  sleep skn_rcp_Mash_Step_1_Time * 1000
+@end
+  step "Grain out"
+  ask "Lift the grain bag out and let it drain (do not squeeze it). Press Done when it is out."
+  step "Heat off"
+@if Boil_Heater
+  {{Boil_Heater}} = off
+@else
+  ask "Turn the kettle heat off, so the extract does not scorch. Press Done when it is off."
+@end
+  step "Add the extract"
+  ask "Stir in the extract slowly until it is all dissolved, with nothing stuck on the bottom. Press Done when it is all in."
+  print "Extract in: on to the boil"
+else
 @if Mash_Pump
 {{Mash_Pump}} = true
 @end
@@ -61,4 +87,5 @@ endif
 step "Sparge"
 hop_alert "1st Wort"
 ask "Move the hot sparge water out of the kettle (into a cooler or bucket, or pump it over the grain as you go), then run the wort into the kettle and sparge with it. Collect " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + ". Press Done when the kettle has it all."
+endif
 recipe_steps "Mash", "end"

@@ -17,6 +17,17 @@ Une journée de brassage est une liste de **grandes étapes** toutes faites, fai
 | 9 | **Ferment** | Ensemencer la levure et tenir la température de fermentation. |
 | 10 | **Clean** | Rincer, nettoyer et rincer la brasserie, puis ouvrir les vannes et les vidanges pour sécher. Toujours la dernière étape. |
 
+**Chaque Recipe Level, un seul Process :** Heat Strike, Strike, Mash, Boil et les étapes de refroidissement lisent la recette et prennent le chemin qui lui va, donc un brasseur peut passer d'un kit au All Grain avec le même Brew Process :
+
+| Recette | Heat Strike | Strike | Mash | Boil et refroidissement |
+|---|---|---|---|---|
+| **No Boil** coché sur la recette (un kit No Boil, un hydromel, une Ginger Beer, une Root Beer, n'importe quelle recette) | Stériliser l'eau (10 minutes à ébullition), puis la refroidir à la température de fermentation | Incorporer le kit (ou le miel) en remuant | Passée | Passées |
+| **1 Can Kit** et **2 Extract** | Préchauffer l'eau dans la bouilloire (environ 70 °C / 158 °F) | Chauffe coupée, incorporer l'extrait en remuant | Passée | Comme d'habitude |
+| **3 Partial Grain** | Chauffer l'eau d'infusion à la température du premier palier | Le sac de grain dans l'eau pour infuser | Infuser pendant la durée du premier palier, sortir le grain, puis incorporer l'extrait | Comme d'habitude |
+| **4 All Grain** | Comme d'habitude | Comme d'habitude | Comme d'habitude | Comme d'habitude |
+
+PreBrew, Transfer to Fermentor, Ferment et Clean sont les mêmes pour chaque niveau.
+
 **Whirlpool and Chill** et **Chill** font le même travail, donc une journée de brassage utilise l'une des deux. Pour faire un whirlpool, choisissez **Skynet_Whirlpool_and_Chill** pour Whirlpool and Chill et **(skip this step)** pour Chill.
 
 **Les Hop Stands (les deux étapes de refroidissement) :** quand la recette a des houblons Whirlpool (d'arôme), le refroidissement s'arrête à chacun des trois **Hop Stands** qui a des houblons, du plus haut au plus bas : **High**, **Middle** et **Low**. À chacun il coupe l'eau de refroidissement, vous fait ajouter les houblons de ce stand et tient pendant sa durée, puis rouvre l'eau de refroidissement. Ensuite il refroidit jusqu'à la température d'ensemencement. Chaque houblon Whirlpool choisit son stand sur l'onglet Hops de la recette, avec la température et la durée du stand (pas de valeurs par défaut : la recette, ou son Boil Profile). Un stand sans température ou sans durée n'est pas un arrêt. Voir [Les trois Hop Stands](35-mash-and-boil-profiles#the-three-hop-stands).
