@@ -184,6 +184,32 @@ for (const id of ['#back3', '#back3a']) $(id).onclick = () => show(2);
 for (const id of ['#next3', '#next3a']) $(id).onclick = next;
 $('#lookBtn').onclick = () => look($('#folder').value);
 $('#folder').onkeydown = e => { if (e.key === 'Enter') look($('#folder').value); };
+// Enter = Tab (Skynet Rule, OakBarn Brewery 2026-12-13, Importer markup 2026-12-15: "same, go to next Field unless they end on a Button.
+// Tab continues to next focus or start Focus again while Enter does the action associated with the button"). On the page shown:
+// Enter in a box, tick or list goes to the next field, and from the last field to the page's Next / Accept button; Tab goes the same
+// way, and from the last place on the page starts again at the first field. On a button Enter presses it and Tab only moves on.
+const FIELD = 'input:not([type=hidden]):not([type=radio]), select, textarea';
+const visible = el => !el.disabled && el.offsetParent !== null && !el.closest('.hidden');
+function stepFields(sec) { return [...sec.querySelectorAll(FIELD)].filter(visible); }
+function stepPlaces(sec) { return [...sec.querySelectorAll(`${FIELD}, button, a[href], [tabindex]:not([tabindex="-1"])`)].filter(visible); }
+function nextButtonOf(sec) { return [...sec.querySelectorAll('.buttons:not(.top) button.primary')].find(visible) ?? [...sec.querySelectorAll('.buttons button.primary')].filter(visible).pop(); }      // the bottom Next / Accept, else the top one (never Skip)
+document.addEventListener('keydown', ev => {
+  if ((ev.key !== 'Enter' && ev.key !== 'Tab') || ev.altKey || ev.ctrlKey || ev.metaKey || ev.defaultPrevented) return;
+  const t = ev.target, sec = t.closest?.('.step');
+  if (!sec || t.closest('dialog') || t.id === 'folder' || t.closest('#cnStage, #cnLines, #cnListCard')) return;
+  if (ev.key === 'Enter') {
+    if (!t.matches(FIELD) || t.matches('textarea')) return;      // on a button or link Enter does its own action
+    const f = stepFields(sec), i = f.indexOf(t);
+    ev.preventDefault();
+    (f[i + 1] ?? nextButtonOf(sec))?.focus();
+    return;
+  }
+  // Tab: the page's own order, starting again at the first field after the last place (Shift+Tab: back, around to the last)
+  const all = stepPlaces(sec), i = all.indexOf(t);
+  if (i < 0) return;
+  if (!ev.shiftKey && i === all.length - 1) { ev.preventDefault(); (stepFields(sec)[0] ?? all[0]).focus(); }
+  else if (ev.shiftKey && i === 0) { ev.preventDefault(); all[all.length - 1].focus(); }
+});
 $('#homeBtn').onclick = () => look(state.start?.defaultFolder ?? '');
 $('#pickBtn').onclick = async () => {
   try {
