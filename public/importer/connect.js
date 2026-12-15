@@ -77,6 +77,10 @@ const VALVES = [PICK, ['mbv', 'Skynet Motorized Ball Valve'], ['mbfv', 'Skynet M
   ['hot', 'High Temperature Electric Valve'], ['kld20t', 'Skynet KLD20T Proportional Valve (0-100 %)'], ['propUser', 'User Defined Proportional Valve (0-100 %)'],
   ['solenoid', 'Solenoid Valve (liquid)'], ['gas', 'Solenoid Gas Valve'], USER];
 // how the valve is built into the manifold: its connection to the pipes, not the thread on the valve itself
+// the Skynet Panel's kinds for an item no other page takes (OakBarn Brewery, 2026-12-15)
+const OTHER_TYPES = [PICK, ['igniter', 'Igniter (Gas Burner)'], ['contactor', 'Contactor (Heating Element power)'], ['rimsControl', 'RIMS Control (Heating Element)'],
+  ['fan', 'Fan'], ['alarm', 'Alarm Light / Buzzer'], ['light', 'Light / Lamp'], ['digitalOut', 'Digital Output (On / Off)'], ['pwmOut', 'PWM Output'],
+  ['analogIn', 'Analog Input'], USER];
 const CONNECTIONS = [PICK, ['tc', 'TC (Tri-Clamp)'], ['npt', 'NPT (US tapered thread)'], ['bsp', 'BSP (British thread)'], USER];
 // sizes up to 4 inch, in inches with millimeters, and the metric (DN) sizes, whatever units were picked (OakBarn Brewery, 2026-11-08)
 const SIZES = [PICK, ...[['1/8', 0.125], ['1/4', 0.25], ['3/8', 0.375], ['1/2', 0.5], ['3/4', 0.75], ['1', 1], ['1 1/4', 1.25], ['1 1/2', 1.5], ['2', 2], ['2 1/2', 2.5], ['3', 3], ['4', 4]]
@@ -165,7 +169,9 @@ export const PART_PAGES = [
     { k: 'contact', name: 'Contact', list: CONTACT }] },
   { kind: 'din', title: 'Digital Inputs (DIN)', one: 'Digital Input', fields: [
     { k: 'input', name: 'Input type', list: DIN_TYPES }] },
-  { kind: 'other', title: 'Other items', one: 'Item', fields: [] }];
+  // what each item left is in the Skynet Panel (OakBarn Brewery, 2026-12-15: "And ones left more like the Skynet panel"), a guess from its name
+  { kind: 'other', title: 'Other items', one: 'Item', fields: [
+    { k: 'what', name: 'Skynet type', list: OTHER_TYPES, optional: true, help: 'What this item is in Skynet: the Panel Device it becomes. A guess from its name; change it if it is wrong.' }] }];
 // the kind of an item on a board port, for the item pages
 const PH = /(^|[^a-z])ph([^a-z]|$)/i, PRESS = /psi|pressure|press(^|[^a-z])|spund|\bbar\b/i, FLOWW = /flow|(^|[^a-z])fm ?\d/i, HYDRO = /tilt|hydrometer|ispindel|rapt|plaato|gravity/i;
 const VOLW = /volume|level|(^|[^a-z])vol([^a-z]|$)|scale|load ?cell/i, FLOATW = /float/i;
@@ -175,7 +181,15 @@ export function itemKind(e) {
   if (e.subtype === 'pump' || (e.subtype !== 'element' && PUMP.test(t) && PUMP_TYPES.has(e.type))) return 'pump';
   if (e.subtype === 'element' || HEAT_TYPES.has(e.type)) return 'heater';
   if (e.type === 'flowMeter' || (FLOWW.test(t) && /analogIn|digitalIn/.test(e.type) && !/temp/i.test(t))) return 'flow';
+  // an ifm SM flow meter (sm6004 ... Meter) read on an analog pin, not its temperature output (2026-12-15)
+  if (e.type === 'analogIn' && /(^|[^a-z])sm\d{4}/i.test(t) && /meter|flow/i.test(t) && !/temp/i.test(t)) return 'flow';
   if (isProbe(e)) return 'probe';
+  // the Import already made it a Valve (its Skynet name has Valve_E): the Valves page (OakBarn Brewery, 2026-12-15, his Other items picture)
+  if (e.subtype === 'valve' && VALVE_TYPES.has(e.type)) return 'valve';
+  // a gas burner's on / off is its Solenoid Gas Valve (the Panel's Gas Valve, burner/Valve_Sgas)
+  if (e.type === 'digitalOut' && /burner/i.test(t) && !/ignit/i.test(t)) return 'valve';
+  // a PWM output named for heat (RIMs PWM, ..._Heat): a Heating Element
+  if (e.type === 'pwmOut' && /heat|rims|element/i.test(t) && !PUMP.test(t)) return 'heater';
   if (VALVE.test(t) && !NOT_VALVE.test(t) && VALVE_TYPES.has(e.type)) return 'valve';
   if (e.type === 'analogIn' && PH.test(t)) return 'ph';
   if (e.type === 'analogIn' && PRESS.test(t)) return 'pressure';
@@ -201,8 +215,11 @@ export function guessPartDetails(e, kind) {
     return { watts: w ? Number(w[1]) : '', volts: /240/.test(t) ? 'ac240' : /120/.test(t) ? 'ac120' : '', methods: [...new Set(ms)], primary: start };
   }
   if (kind === 'probe') return { probe: e.type === 'temperature' ? '1W' : /pt ?100|rtd/i.test(t) ? 'RTD' : /ntc|thermistor/i.test(t) ? '10KNTC' : '' };
-  if (kind === 'valve') return { valve: /solenoid/i.test(t) ? 'solenoid' : /butterfly/i.test(t) ? 'mbfv' : e.type === 'pwmOut' || /(^|[^a-z])pv ?\d/i.test(t) ? 'propUser' : /mbv|motor|ball|(^|[^a-z])v\d/i.test(t) ? 'mbv' : '',
+  if (kind === 'valve') return { valve: /burner|(^|[^a-z])gas([^a-z]|$)/i.test(t) ? 'gas' : /solenoid/i.test(t) ? 'solenoid' : /butterfly/i.test(t) ? 'mbfv' : e.type === 'pwmOut' || /(^|[^a-z])pv ?\d/i.test(t) ? 'propUser' : /mbv|motor|ball|(^|[^a-z])v\d/i.test(t) ? 'mbv' : '',
     connection: /npt/i.test(t) ? 'npt' : /bsp/i.test(t) ? 'bsp' : /(^|[^a-z])tc([^a-z]|$)|tri ?clamp/i.test(t) ? 'tc' : '', size: '', volts: /24 ?v/i.test(t) ? 'dc24' : /12 ?v/i.test(t) ? 'dc12' : '' };
+  if (kind === 'other') return { what: /ignit/i.test(t) ? 'igniter' : /contactor/i.test(t) ? 'contactor' : /rims/i.test(t) && /control/i.test(t) ? 'rimsControl'
+    : /fan/i.test(t) ? 'fan' : /alarm|buzz|siren|beep/i.test(t) ? 'alarm' : /lamp|light|led/i.test(t) ? 'light'
+    : e.type === 'digitalOut' ? 'digitalOut' : e.type === 'pwmOut' ? 'pwmOut' : e.type === 'analogIn' ? 'analogIn' : '' };
   if (kind === 'flow') return { meter: /hall|yf-?s/i.test(t) ? 'hall' : '', pulses: '' };
   if (kind === 'ph') return { meter: /atlas|ezo/i.test(t) ? 'atlas' : '', signal: e.type === 'analogIn' ? 'v5' : '' };
   if (kind === 'pressure') return { sensor: e.type === 'analogIn' ? 'transducer' : e.type === 'digitalIn' ? 'switch' : '', range: '' };
