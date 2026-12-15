@@ -163,8 +163,8 @@ await import('./chart.test.js');
 // the item pages (OakBarn Brewery, 2026-11-08): each item on a port has one kind, with first guesses; only known answers are saved
 {
   const { itemKind, guessPartDetails, cleanPartDetails, PART_PAGES } = await import('../public/importer/connect.js');
-  // the new pages (OakBarn Brewery, 2026-11-08): pH, Pressure, Hydrometers, Volume, Floats and Digital Inputs
-  assert.deepEqual(PART_PAGES.map(p => p.kind), ['pump', 'heater', 'probe', 'valve', 'flow', 'ph', 'pressure', 'hydro', 'volume', 'float', 'din', 'other']);
+  // the new pages (OakBarn Brewery, 2026-11-08): pH, Pressure, Hydrometers, Volume, Floats and Digital Inputs; their order follows the 2026-12-15 markup
+  assert.deepEqual(PART_PAGES.map(p => p.kind), ['pump', 'heater', 'probe', 'valve', 'flow', 'pressure', 'hydro', 'volume', 'float', 'ph', 'din', 'other']);
   // no list may stay "Not sure": every list starts at Pick one… (blank, so it must be picked) and every type list has User defined
   for (const p of PART_PAGES) for (const f of p.fields) if (f.list) { assert.equal(f.list[0][0], '', `${p.kind} ${f.k} starts at Pick one`); assert.ok(!f.list.some(([, n]) => /not sure/i.test(n)), `${p.kind} ${f.k} has no Not sure`); }
   assert.ok(PART_PAGES.find(p => p.kind === 'valve').fields.some(f => f.k === 'connection'), 'valves ask the connection (TC, NPT, BSP)');

@@ -172,6 +172,9 @@ export const PART_PAGES = [
   // what each item left is in the Skynet Panel (OakBarn Brewery, 2026-12-15: "And ones left more like the Skynet panel"), a guess from its name
   { kind: 'other', title: 'Other items', one: 'Item', fields: [
     { k: 'what', name: 'Skynet type', list: OTHER_TYPES, optional: true, help: 'What this item is in Skynet: the Panel Device it becomes. A guess from its name; change it if it is wrong.' }] }];
+// the order of the pages (OakBarn Brewery markup, 2026-12-15: "Note the order of the dialogs"); the Vessels page comes after Floats
+const PAGE_ORDER = ['pump', 'heater', 'probe', 'valve', 'flow', 'pressure', 'hydro', 'volume', 'float', 'ph', 'din', 'other'];
+PART_PAGES.sort((a, b) => PAGE_ORDER.indexOf(a.kind) - PAGE_ORDER.indexOf(b.kind));
 // the kind of an item on a board port, for the item pages
 const PH = /(^|[^a-z])ph([^a-z]|$)/i, PRESS = /psi|pressure|press(^|[^a-z])|spund|\bbar\b/i, FLOWW = /flow|(^|[^a-z])fm ?\d/i, HYDRO = /tilt|hydrometer|ispindel|rapt|plaato|gravity/i;
 const VOLW = /volume|level|(^|[^a-z])vol([^a-z]|$)|scale|load ?cell/i, FLOATW = /float/i;
@@ -211,7 +214,9 @@ export function guessPartDetails(e, kind) {
   }
   if (kind === 'heater') {
     const w = /(\d{3,5}) ?w\b/i.exec(t), start = e.heatMethod || 'onoff';
-    const ms = ['onoff', ...METHOD_COLS.map(([k]) => k).filter(k => k === start || e['methodSpot_' + k])];
+    // the method it starts with is the one that counts (OakBarn Brewery, 2026-12-15: "Heating element method choice should be the
+    // primary source as the others can be accessed anytime in Skynet. And a DDLB")
+    const ms = ['onoff', start];
     return { watts: w ? Number(w[1]) : '', volts: /240/.test(t) ? 'ac240' : /120/.test(t) ? 'ac120' : '', methods: [...new Set(ms)], primary: start };
   }
   if (kind === 'probe') return { probe: e.type === 'temperature' ? '1W' : /pt ?100|rtd/i.test(t) ? 'RTD' : /ntc|thermistor/i.test(t) ? '10KNTC' : '' };

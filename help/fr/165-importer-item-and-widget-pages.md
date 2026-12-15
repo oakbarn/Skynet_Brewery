@@ -57,8 +57,8 @@ Une page chacune, dans cet ordre : **Pumps, Heating Elements, Temperature Probes
 
 | Page | Elle demande |
 |---|---|
-| Pumps | Pump model et Power, tous deux facultatifs (Power est rempli pour vous quand le modèle est fait pour une seule tension, comme *Topsflo TD5 (24 V DC)*), Control Type |
-| Heating Elements | Watts et Volts (tous deux facultatifs), Control Type |
+| Pumps | Pump model et Power, tous deux facultatifs (Power est rempli pour vous quand le modèle est fait pour une seule tension, comme *Topsflo TD5 (24 V DC)*), Control |
+| Heating Elements | Watts et Volts (tous deux facultatifs), Control |
 | Temperature Probes | **Probe type** (nécessaire) : les types de sondes Skynet (OneWire, RTD, Thermocouple, les thermistances NTC, LM35, TMP36) |
 | Valves | **Connection Type** et **Size** (tous deux nécessaires), Valve type et Voltage (facultatifs) |
 | Flow Meters | Meter type (effet Hall, turbine, engrenages ovales, magnétique, ultrasons, massique thermique, vortex) (nécessaire), **Pulses per Gallon or Liter** (nécessaire pour un débitmètre à effet Hall, à turbine ou à engrenages ovales, grisé pour les autres) |
@@ -77,20 +77,19 @@ Quand le Skynet Panel de cet ordinateur a un **Default pipe size** réglé, une 
 NPT et un TC femelle à chaque bout est une vanne **TC**, car elle se joint au collecteur avec des Tri-Clamps. **Size** va jusqu'à
 4 pouces, en pouces avec les millimètres, et les tailles métriques, quelles que soient les unités choisies.
 
-## Control Type (pompes et résistances) {#control-type-pumps-and-heating-elements}
+## Control (pompes et résistances) {#control-pumps-and-heating-elements}
 
-Chaque colonne numérotée est une façon de le commander : **1 On/Off, 2 Speed (PWM), 3 Duty Cycle, 4 Hysteresis, 5 PID, 6 Deadband,
-7 Precise.** Cochez chacune qu'il peut utiliser. Le On/Off d'une pompe est toujours coché. Une résistance a toujours son bouton On/Off pour la mettre
-en marche, donc sa première colonne est **On/Off Only** : cochez-la quand rien d'autre ne la commande, et les autres colonnes sont grisées ; décochez-la
-pour les choisir. Choisissez ensuite la **Primary**, la méthode avec laquelle elle démarre, par son
-numéro de colonne.
+Chaque ligne a une liste déroulante **Control**, comme dans le Skynet Panel : **On/Off, Speed (PWM), Duty Cycle, Hysteresis, PID, Deadband ou
+Precise**. C'est la façon dont l'élément est commandé. Le On/Off d'une pompe est toujours permis aussi. Pour une résistance, c'est la méthode
+avec laquelle elle démarre, la seule dont l'Importer a besoin : toute autre méthode peut être choisie à tout moment dans Skynet, sur la résistance
+quand on clique dessus, ou par un Process. Son premier choix est **Direct Only**, tout ou rien.
 
-Une méthode qui n'est pas recommandée se décoche d'elle-même et dit pourquoi, avec un bouton **Use it anyway** (l'utiliser quand même) :
+Une méthode qui n'est pas recommandée dit d'abord pourquoi, avec un bouton **Use it anyway** (l'utiliser quand même) :
 
 - **Une pompe :** Duty Cycle, PID, Deadband et Precise mettent le moteur en marche et à l'arrêt de nombreuses fois par minute. Utilisez On/Off, Speed (PWM) ou
   Hysteresis (une Cool / Warm Pump, [aide 164](164-cool-warm-pump)).
 - **Une résistance :** Speed (PWM) est pour une pompe, un ventilateur ou un moteur ; une résistance sur une broche PWM est commandée par Duty Cycle, PID, Deadband ou Precise.
 
-Une résistance et une Cool / Warm Pump démarrent dans leur méthode Primary, avec un bouton en un clic sur le Tab pour chaque autre méthode cochée.
+Une résistance et une Cool / Warm Pump démarrent dans la méthode choisie sous Control.
 
 ⚠ L'électricité peut tuer. OakBarn Brewery et Skynet ne sont pas électriciens et ne peuvent donner aucun conseil en électricité. Consultez un électricien qualifié.
