@@ -18,6 +18,15 @@ A new or imported Recipe starts on the smallest Tab whose **Maximum Brew Length*
 
 A new or imported Recipe starts on the Tab whose equipment has a Mash Tun or an All In One, or else the first Tab with Equipment numbers. A Tab that is renamed stays picked.
 
+## Resize the Recipe up or down
+
+The **Resize** tick in the **Brew Length** box resizes the whole Recipe to the equipment on this Schema. Tick it, then:
+
+- **Type the Brew Length of the new Recipe** (gallons or liters): every amount goes up or down with it. Grains and other fermentables, hops (the boil hops and the dry hops), Adjuncts, water, yeast and its starter. Yeast in Packs rounds up to whole packs (never below 1); Adjuncts counted in tablets, packs or items go to the nearest half.
+- **Pick another Brew on Tab**: the grains and adjuncts change for that Tab's Brewhouse Efficiency (a Tab with a higher Efficiency needs less grain). Extracts and sugars do not change, because they give all their sugar.
+
+The Expected Gravity and the IBU stay the same. The PreBoil Volume keeps the same amount over the Brew Length, because the boil off and losses do not grow with the batch. The Strike and Sparge numbers are worked out again. Check the PreBoil Volume for the new equipment, then press **Save**. **Undo** puts the Recipe back as it was saved. Untick **Resize** to change the Brew Length as a plain number.
+
 The **Expected Gravity** and the gravity points use the **Brewhouse Efficiency of that Tab**. It is the only Efficiency in Skynet: there is no overall default, and a Recipe never keeps one of its own. A new Equipment Profile starts at 72 %, it is copied onto a Tab with the profile, and you change it on the Tab: **⚙ Numbers** on ☰ Menu > Equipment Profile, or Tab Settings ([Equipment Profiles](28-schemas-and-equipment-profiles)). With no Tab picked, grains and adjuncts have no gravity points, and the Expected Gravity stays empty.
 
 ## The Level

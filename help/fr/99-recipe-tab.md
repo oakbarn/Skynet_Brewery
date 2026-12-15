@@ -18,6 +18,15 @@ Une recette nouvelle ou importée commence sur le plus petit Tab dont le **Maxim
 
 Une recette nouvelle ou importée commence sur le Tab dont l'équipement a une cuve d'empâtage (Mash Tun) ou un All In One, sinon sur le premier Tab qui a des Equipment numbers. Un Tab renommé reste choisi.
 
+## Redimensionner la recette vers le haut ou vers le bas {#resize-the-recipe-up-or-down}
+
+La case à cocher **Resize** dans la case **Brew Length** redimensionne toute la recette pour l'équipement de ce Schema. Cochez-la, puis :
+
+- **Tapez la Brew Length de la nouvelle recette** (gallons ou litres) : chaque quantité monte ou descend avec elle. Grains et autres fermentescibles, houblons (ceux de l'ébullition et ceux du dry hop), adjuvants, eau, levure et son levain. La levure en Packs est arrondie au sachet entier supérieur (jamais moins de 1) ; les adjuvants comptés en tablettes, sachets ou unités vont à la demie la plus proche.
+- **Choisissez un autre Tab Brew on** : les grains et les adjuvants changent pour le rendement de brasserie (Brewhouse Efficiency) de ce Tab (un Tab avec un meilleur rendement demande moins de grain). Les extraits et les sucres ne changent pas, car ils donnent tout leur sucre.
+
+L'Expected Gravity et les IBU restent les mêmes. Le PreBoil Volume garde le même écart au-dessus de la Brew Length, car l'évaporation et les pertes ne grandissent pas avec le brassin. Les nombres d'empâtage et de rinçage sont recalculés. Vérifiez le PreBoil Volume pour le nouvel équipement, puis appuyez sur **Save**. **Undo** remet la recette comme elle a été enregistrée. Décochez **Resize** pour changer la Brew Length comme un simple nombre.
+
 L'**Expected Gravity** et les points de densité utilisent le **rendement de brasserie de ce Tab**. C'est le seul rendement de Skynet : il n'y a pas de valeur par défaut générale, et une recette n'en garde jamais un à elle. Un nouvel Equipment Profile commence à 72 %, il est copié sur un Tab avec le profil, et vous le changez sur le Tab : **⚙ Numbers** sur ☰ Menu > Equipment Profile, ou Tab Settings ([Equipment Profiles](28-schemas-and-equipment-profiles)). Sans Tab choisi, les grains et les adjuvants n'ont pas de points de densité, et l'Expected Gravity reste vide.
 
 ## Le niveau {#the-level}
