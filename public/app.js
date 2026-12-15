@@ -11321,7 +11321,7 @@ const probeShortKey = x => x.sensor === 'thermocouple' ? (x.tcType === 'K' ? 'tc
 const probeShort = (l, x) => PROBE_SHORT[probeShortKey(x)] || shortWords(l);
 // External Control (a Peltier or Fermentation Chamber of the Setup Interview): its own controller does the work, set by hand like a Manual control
 const EXT_KINDS = ['peltier', 'chamber'];
-const CHAMBER_METHOD_TIP = 'Hysteresis: Skynet turns the cooling on and off from the Temperature, one Port. Dead Band (2 Ports): Skynet cools and heats from the same Temperature, a Port for each, never both on.';
+const CHAMBER_METHOD_TIP = 'Hysteresis (cool only, 1 Port): Skynet turns the cooling on and off from the Temperature. Dead Band (heat and cool, 2 Ports): Skynet cools and heats from the same Temperature, a Port for each, never both on.';
 const CHAMBER_TEMP_TIP = 'A probe type: the chamber\'s own probe, and Skynet runs the chamber on it. None, Analog Gauge or External Controlled: no Port, and Skynet runs the chamber on the fermentor\'s Temperature.';
 const EXT_CTL_TIP = 'Ticked: it has its own controller and is set by hand. It leaves this list and is built as a Manual control Widget, not a Device. Not ticked: Skynet runs it from a Port (a Peltier from two: Peltier Cool and Peltier Heat).';
 // its Name with no Interface or Port: Ext_Label_TabID, unique
@@ -20557,7 +20557,7 @@ async function setupInterview({ first = false } = {}) {
         // changed (OakBarn Brewery, 2026-11-28: "My MLT and two brew kettles are exact same size but a little different")
         { const vn = vesselOfFirst(q.id);
           if (vn >= 2) body.append(h('p', { class: 'setupCopy' }, h('span', { class: 'muted' }, 'Same as one before? Copy it, then change what differs: '),
-            ...Array.from({ length: vn - 1 }, (_, i) => i + 1).map(f => h('button', { type: 'button', title: `Make Vessel ${vn} an exact copy of Vessel ${f} (how heated, used for, its parts and its size). Then change anything that differs.`,
+            ...Array.from({ length: vn - 1 }, (_, i) => i + 1).map(f => h('button', { type: 'button', title: `Make Vessel ${vn} an exact copy of Vessel ${f} (how heated, its parts and its size; what it is used for stays as it is). Then change anything that differs.`,
               onclick: () => { const c = copyVessel(a, f, vn); if (!Object.keys(c).length) return toast(`Vessel ${f} has no answers to copy yet`, true);
                 Object.assign(a, c); for (const id of Object.keys(c)) { skipped.delete(id); if (/(Heat|Use)$/.test(id)) ticked.set(id, c[id]); }
                 persist(); const dlg = document.activeElement?.closest?.('dialog');
