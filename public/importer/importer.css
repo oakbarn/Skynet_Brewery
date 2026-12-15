@@ -170,7 +170,7 @@ main input.blankLabel, main input.blankField, main select.blankField { border: 2
 .tabNote li { margin: 2px 0; }
 .colNote { font-weight: normal; font-size: 0.8em; line-height: 1.2; min-width: 7em; max-width: 12em; color: var(--muted, #aaa); }
 .wideNote { max-width: none; }
-/* the Import tick (✔): an unticked item is left out, so its row is dimmed; a Display Name is clicked to copy it into the Label */
-.itemTable tr:has(.itemTick:not(:checked)) td { opacity: 0.5; }
-.itemTable tr:has(.itemTick:not(:checked)) td:has(.itemTick) { opacity: 1; }
-.copyName { cursor: pointer; text-decoration: underline dotted; }
+/* the Import tick: an unticked item is left out, so its row is dimmed (the tick itself stays bright) */
+.itemTable tr:has(.itemImport:not(:checked)) td { opacity: 0.5; }
+.itemTable tr:has(.itemImport:not(:checked)) td:has(.itemImport) { opacity: 1; }
+.colArrow { display: block; color: #e0403a; font-size: 1.4em; line-height: 1; margin-top: 2px; }

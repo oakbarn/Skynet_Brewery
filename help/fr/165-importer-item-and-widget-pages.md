@@ -8,15 +8,17 @@ Chaque page marche de la même façon, et chaque réponse est gardée un instant
 | Colonne | Ce que c'est |
 |---|---|
 | Display Name | les mots que BruControl montrait avec l'élément ; grisé quand il n'y en avait pas (alors son nom BruControl est montré) |
-| ✔ | Click to Import : coché au départ ; décochez-le pour laisser l'élément hors du Schema (sa ligne est grisée, et son Label peut rester vide). Un clic sur le Display Name le copie dans la case Label |
+| ✔ | cochez-le pour copier le Display Name dans la case Label |
 | Label | vos propres mots pour lui (HLT, Mash Tun ...). C'est le Label dans Skynet et une partie de son Suggested Name. Jamais vide |
 | Show | coché : le Label est affiché avec lui sur le Tab. Il commence comme BruControl affichait le nom |
 | Skynet Name | le nom Skynet proposé fait avec votre Label ; il change pendant que vous tapez. Tant que vous n'avez pas tapé de Label, il est fait avec le Display Name, grisé |
+| Import | coché au départ : l'élément est importé. Décochez-le pour laisser l'élément complètement de côté, hors du Schema et du fichier d'import (sa ligne est grisée, et son Label peut rester vide) |
 
 Il n'y a pas de case « tout cocher », exprès. Chaque élément doit être regardé : un nom BruControl est souvent un code que seul son constructeur
 connaît, comme `M_6_B_1`, alors que son Label devrait dire ce qu'il est dans votre brasserie, comme *HLT*.
 
-Une case marquée **(optional)** peut rester vide ; toutes les autres cases doivent être remplies (Règle 18.33). Une case n'est nécessaire que quand le
+Quand seuls des Labels sont vides, la fenêtre **Some boxes are blank** a aussi **Skip ▶** : elle continue, et le Display Name sert pour chaque
+Label vide. Une case marquée **(optional)** peut rester vide ; toutes les autres cases doivent être remplies (Règle 18.33). Une case n'est nécessaire que quand le
 programme ou la carte en a besoin pour marcher, comme les Pulses d'un débitmètre à effet Hall. Une information pratique, comme les volts, les ampères ou les watts,
 est facultative. Une case nécessaire seulement pour certains types est grisée pour les autres ; pour un type qui en a besoin, la laisser vide fait apparaître une
 fenêtre, donc vous la remplissez ou vous quittez la page avec **◀ Back**. Chaque liste commence à **Pick one…** ; quand aucun choix ne convient, choisissez **User defined** et tapez vos propres mots.

@@ -7,16 +7,18 @@ Every page works the same way, and every answer is kept a moment after you give 
 
 | Column | What it is |
 |---|---|
-| Display Name | the words BruControl showed with the item; greyed when there was none (then its BruControl name is shown). Click it to copy it into the Label box |
-| ✔ | Click to Import: ticked to start; untick it to leave the item out of the Schema (its line is dimmed, and its Label may stay blank) |
+| Display Name | the words BruControl showed with the item; greyed when there was none (then its BruControl name is shown) |
+| ✔ | tick it to copy the Display Name into the Label box |
 | Label | your own words for it (HLT, Mash Tun ...). It is the Label in Skynet and part of its suggested name. Never blank |
 | Show | ticked: the Label is shown with it on the Tab. It starts as BruControl showed the name |
 | Skynet Name | the suggested Skynet name made with your Label; it changes as you type. Until you type a Label it is made with the Display Name, greyed |
+| Import | ticked to start: the item is imported. Untick it to leave the item totally out, of the Schema and of the import file (its line is dimmed, and its Label may stay blank) |
 
 There is no "tick them all" box, on purpose. Each item must be looked at: a BruControl name is often a code only its builder
 knows, like `M_6_B_1`, while its Label should say what it is in your brewery, like *HLT*.
 
-A box marked **(optional)** may stay blank; every other box must be filled in (Rule 18.33). A box is needed only when the
+When only Labels are blank, the **Some boxes are blank** pop-up also has **Skip ▶**: it goes on, and the Display Name is used for each
+blank Label. A box marked **(optional)** may stay blank; every other box must be filled in (Rule 18.33). A box is needed only when the
 program or the board needs it to work, like the Pulses of a Hall effect flow meter. Handy information, like Volts, Amps or Watts,
 is optional. A box needed by some types only is greyed out for the others; for a type that needs it, leaving it blank brings up a
 pop-up, so you fill it in or leave the page with **◀ Back**. Every list starts at **Pick one…**; when no choice fits, pick **User defined** and type your own words.
