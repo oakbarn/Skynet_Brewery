@@ -172,6 +172,9 @@ export const PART_PAGES = [
   // what each item left is in the Skynet Panel (OakBarn Brewery, 2026-12-15: "And ones left more like the Skynet panel"), a guess from its name
   { kind: 'other', title: 'Other items', one: 'Item', fields: [
     { k: 'what', name: 'Skynet type', list: OTHER_TYPES, optional: true, help: 'What this item is in Skynet: the Panel Device it becomes. A guess from its name; change it if it is wrong.' }] }];
+// the order of the pages (OakBarn Brewery markup, 2026-12-15: "Note the order of the dialogs"); the Vessels page comes after Floats
+const PAGE_ORDER = ['pump', 'heater', 'probe', 'valve', 'flow', 'pressure', 'hydro', 'volume', 'float', 'ph', 'din', 'other'];
+PART_PAGES.sort((a, b) => PAGE_ORDER.indexOf(a.kind) - PAGE_ORDER.indexOf(b.kind));
 // the kind of an item on a board port, for the item pages
 const PH = /(^|[^a-z])ph([^a-z]|$)/i, PRESS = /psi|pressure|press(^|[^a-z])|spund|\bbar\b/i, FLOWW = /flow|(^|[^a-z])fm ?\d/i, HYDRO = /tilt|hydrometer|ispindel|rapt|plaato|gravity/i;
 const VOLW = /volume|level|(^|[^a-z])vol([^a-z]|$)|scale|load ?cell/i, FLOATW = /float/i;

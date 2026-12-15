@@ -51,6 +51,8 @@ function show(n) {
     li.classList.toggle('jump', k !== n && canJump(k));
     li.title = k !== n && canJump(k) ? `Go to ${li.textContent}` : '';
   }
+  // Clear Page and Restart Fresh sit in the frozen bar on Boards and Tabs, else under the page list
+  const tools = $('#pageTools'); if (tools) { if (n === 5) $('#toolsSlot').append(tools); else $('#steps').after(tools); }
   pageTools();
   window.scrollTo(0, 0);
 }
@@ -498,7 +500,7 @@ function boolCells(e) {
     `<select class="itemLink" data-item="${k}" aria-label="Linked Device of ${esc(e.bru)}"><option value="">None</option>${devs.map(([key, word]) => `<option value="${esc(key)}"${key === ln ? ' selected' : ''}>${esc(word)}</option>`).join('')}</select>`];
 }
 // No box may be blank (OakBarn Brewery, 2026-11-08: "Fields cannot be blank"): the blank ones are marked red and named in a message
-async function noBlanks(box, { labelsOptional = false } = {}) {
+async function noBlanks(box, { labelsOptional = false, mandatory = false } = {}) {
   // an item left out (Import unticked) needs no Label; on the Inspectors page a blank Label is allowed (the Display Name is used)
   const labels = labelsOptional ? [] : [...box.querySelectorAll('.itemLabel:not([data-out])')].filter(b => !b.value.trim() && !b.closest('tr')?.querySelector('.itemImport:not(:checked)'));
   const fields = [...box.querySelectorAll('.pf:not(.pName):not([data-optional]), .pfUser, .pName')].filter(b => !b.disabled && !String(b.value).trim());
@@ -509,7 +511,7 @@ async function noBlanks(box, { labelsOptional = false } = {}) {
   // to the .json regardless"); a blank detail box must still be filled in (Rule 18.33)
   const skipped = await tell('Some boxes are blank', `<p>${labels.length ? `${labels.length} Label${labels.length === 1 ? ' is' : 's are'} blank. Every item needs a Label, because it is part of its suggested Skynet name: type one, tick the box to copy the Display Name, or untick Import to leave it out.` : ''}
     ${fields.length ? `${fields.length} other box${fields.length === 1 ? ' is' : 'es are'} blank or still say <b>Pick one…</b>. These answers must be filled in: if none fits, pick <b>User defined</b> and type your own words. A box marked <i>(optional)</i> may stay blank.` : ''}</p>
-    <p>The blank boxes are marked in red.${fields.length ? '' : ' Or <b>Skip</b>: the Display Name is used for each blank Label.'}</p>`, { skip: !fields.length });
+    <p>The blank boxes are marked in red.${fields.length || mandatory ? '' : ' Or <b>Skip</b>: the Display Name is used for each blank Label.'}</p>`, { skip: !fields.length && !mandatory });
   if (skipped) { labels.forEach(b => b.classList.remove('blankLabel')); return true; }
   (labels[0] ?? fields[0]).focus();
   return false;
@@ -574,7 +576,10 @@ const SKYNET_WIDGETS = [['Timer Widget', 'Timer'], ['Alarm Widget', 'Alarm'], ['
 const widgetKeep = e => (state.keepTabs ?? new Set(state.r.tabs.map(t => t.name))).has(e.tab);
 // only the kinds with a Widget on a Tab being imported get a page, so "(1 of 1)" when there is only one kind (OakBarn Brewery, 2026-11-08:
 // "Your Widget Timers (1of 2) should be Your Widget Timers (1of 1) as there is only 1")
-const widgetPages = () => [...new Set((state.r?.appItems ?? []).filter(widgetKeep).map(e => e.page))];
+// in the markup's order (OakBarn Brewery, 2026-12-15): Charts on the first row, the others on the second
+const WIDGET_ORDER = ['Charts', 'Inspectors', 'Switches', 'Timers', 'Alarms'];
+const widgetPages = () => [...new Set((state.r?.appItems ?? []).filter(widgetKeep).map(e => e.page))]
+  .sort((a, b) => (WIDGET_ORDER.indexOf(a) + 1 || 99) - (WIDGET_ORDER.indexOf(b) + 1 || 99));
 // The note beside the Widgets table (OakBarn Brewery markup, 2026-12-14), word for word with typos corrected. This first Widgets page
 // only informs, so its button is Next, not Accept.
 const WIDGETS_NOTE = `<div class="tabNote">
@@ -643,14 +648,14 @@ function widgetsPage(box) {
     <div class="card"><div class="vesWrap"><table class="itemTable"><tr><th>#</th><th>BruControl name</th>${pickHeadsOf('Widget ')}<th>Skynet Widget</th>${bool ? BOOL_HEADS : ''}${nameHeads}<th>Tab</th></tr>
     ${list.map((e, n) => row([`${n + 1}`, esc(e.bru), ...pickCells(e), esc(e.widget), ...(bool ? boolCells(e) : []), nameCell(e), importCell(e), esc(e.tab)], ['n'])).join('')}</table></div></div>`;
   box.oninput = box.onchange = pickInput;
-  state.accept = async () => { if (await noBlanks(box, { labelsOptional: page === 'Inspectors' })) forward(); };
-  // Skip ▶ on the Inspectors page (OakBarn Brewery markup, 2026-12-15: "You can totally skip Inspectors"): every Inspector is left out
-  const skip = $('#skip5a');
-  skip.classList.toggle('hidden', page !== 'Inspectors');
-  skip.onclick = () => {
+  // the first row's Labels must be filled in (Charts); on the second row they may stay blank (the Display Name is used)
+  state.accept = async () => { if (await noBlanks(box, page === 'Charts' ? { mandatory: true } : { labelsOptional: true })) forward(); };
+  // Skip ▶ on the Inspectors page (OakBarn Brewery markup, 2026-12-15: "You can totally skip Inspectors"): every Inspector is left out,
+  // then on to the Summary like every Skip
+  if (page === 'Inspectors') $('#skip5a').onclick = () => {
     state.itemPicks ??= {};
     for (const e of list) (state.itemPicks[itemKey(e)] ??= { label: '' }).skip = true;
-    saveProgress(); forward();
+    saveProgress(); goStep(steps().findIndex(([x]) => x === 'sum'));
   };
 }
 // ---- The item pages (OakBarn Brewery, 2026-11-08: "before the Vessels getting the Details of all The Elements that are an Interface
@@ -818,7 +823,7 @@ function partsPage(box) {
     await ask(t.dataset.f === 'color' ? 'Pick a Color' : 'This box is needed', `<p>${esc(t.dataset.blank)}</p><p>Fill it in, or leave the page with Back.</p>`, 'OK', null);
     if (t.isConnected) t.focus();
   };
-  state.accept = async () => { if (await noBlanks(box)) forward(); };
+  state.accept = async () => { if (await noBlanks(box, { mandatory: true })) forward(); };      // first row: every Label filled in
 }
 // what the item pages send to the Schema: per kind, each found item by its Skynet name with its details, and the empty slots
 function partsToSave() {
@@ -833,10 +838,19 @@ function partsToSave() {
 }
 // ---- The order of the small steps on page 5 (OakBarn Brewery, 2026-11-08): the Interfaces, the IDs, the Tabs, the Widget pages,
 // the items on each Interface, the item pages, the Vessels and the summary. Back and Next (Accept) walk them.
+// Two rows (OakBarn Brewery markup, 2026-12-15): the first row is what the simple import into Skynet needs, so its Labels must be
+// filled in; the second row starts with the Skip page, and each of its pages can be skipped to the Summary. "Note the order of the
+// dialogs": Interfaces, IDs, Widgets, Assign, the item pages (Vessels after Floats), Charts, Other items, Interface/Ports; then Skip,
+// Tabs, Inspectors, Switches, Timers, Alarms, Summary.
 function steps() {
-  const w = state.r ? widgetPages().length + 1 : 1;
-  return [['if'], ['id'], ['tabs'], ...Array.from({ length: w }, (_, i) => ['widgets', i]), ['items'], ...PART_PAGES.map((_, i) => ['parts', i]), ['vessels'], ['sum']];
+  const wp = state.r ? widgetPages() : [], pg = k => ['parts', PART_PAGES.findIndex(p => p.kind === k)];
+  const kinds = PART_PAGES.map(p => p.kind).filter(k => k !== 'other');
+  const parts = kinds.flatMap(k => (k === 'ph' ? [['vessels'], pg(k)] : [pg(k)]));
+  return [['if'], ['id'], ['widgets', 0], ['assign'], ...parts, wp.includes('Charts') ? ['widgets', wp.indexOf('Charts') + 1] : ['charts'], pg('other'), ['items'],
+    ['skip'], ['tabs'], ...wp.filter(x => x !== 'Charts').map(x => ['widgets', wp.indexOf(x) + 1]), ['sum']];
 }
+const onSecondRow = () => { const at = stepAt(); return at >= steps().findIndex(([x]) => x === 'skip'); };
+const skippable = () => onSecondRow() && state.sub5 !== 'sum';
 const stepAt = () => steps().findIndex(([s, i]) => s === state.sub5 && (i == null || i === (s === 'parts' ? state.partPage ?? 0 : state.wPage ?? 0)));
 // go to a step; when a Label or a Show box changed since the last convert, the names are made again first
 function goStep(n) {
@@ -851,26 +865,34 @@ function goStep(n) {
 const forward = () => goStep(stepAt() + 1);
 // The small steps of Boards and Tabs, at the top of the page, to jump to (OakBarn Brewery, 2026-11-08): any step already reached
 const stepName = ([s, i]) => s === 'if' ? 'Interfaces' : s === 'id' ? 'IDs' : s === 'tabs' ? 'Tabs' : s === 'widgets' ? (i ? widgetPages()[i - 1] : 'Widgets')
-  : s === 'items' ? 'Items' : s === 'parts' ? PART_PAGES[i].title : s === 'vessels' ? 'Vessels' : 'Summary';
+  : s === 'items' ? 'Interface/Ports' : s === 'parts' ? PART_PAGES[i].title : s === 'vessels' ? 'Vessels' : s === 'assign' ? 'Assign' : s === 'skip' ? 'Skip'
+  : s === 'charts' ? 'Charts' : 'Summary';
 function drawJump5() {
   const nav = $('#jump5'); if (!nav) return;
   if (state.sub5 === 'busy' || !state.r) { nav.innerHTML = ''; return; }
   const at = stepAt(); state.max5 = Math.max(state.max5 ?? 0, at);
-  nav.innerHTML = steps().map((st, n) => n === at ? `<b class="now">${esc(stepName(st))}</b>`
-    : n <= state.max5 ? `<a href="#" data-n="${n}">${esc(stepName(st))}</a>` : `<span class="muted">${esc(stepName(st))}</span>`).join('');
+  const l = steps(), k = l.findIndex(([x]) => x === 'skip');
+  const link = (st, n) => n === at ? `<b class="now">${esc(stepName(st))}</b>`
+    : n <= state.max5 ? `<a href="#" data-n="${n}">${esc(stepName(st))}</a>` : `<span class="muted">${esc(stepName(st))}</span>`;
+  nav.innerHTML = `<div class="jumpRow">${l.slice(0, k).map((st, n) => link(st, n)).join('')}</div><div class="jumpRow">${l.slice(k).map((st, n) => link(st, n + k)).join('')}</div>`;
 }
 $('#jump5').onclick = e => { const a = e.target.closest('a[data-n]'); if (!a) return; e.preventDefault(); goStep(Number(a.dataset.n)); };
 const stepTitle = which => which === 'if' ? 'The Interfaces (boards) we found' : which === 'id' ? 'The ID column: new in Skynet' : which === 'tabs' ? 'Your Tabs (workspaces)'
-  : which === 'widgets' ? ((state.wPage ?? 0) ? `${widgetPages()[state.wPage - 1] === 'Inspectors' ? 'BruControl Inspectors' : `Your Widgets: ${widgetPages()[state.wPage - 1]}`} (${state.wPage} of ${widgetPages().length})` : 'Your Widgets (BruControl Application Elements)')
-  : which === 'vessels' ? 'Your vessels' : which === 'items' ? 'The items on each Interface'
+  : which === 'widgets' ? ((state.wPage ?? 0) ? `${widgetPages()[state.wPage - 1] === 'Inspectors' ? 'BruControl Inspectors' : widgetPages()[state.wPage - 1] === 'Charts' ? 'Your Charts' : `Your Widgets: ${widgetPages()[state.wPage - 1]}`} (${state.wPage} of ${widgetPages().length})` : 'Your Widgets (BruControl Application Elements)')
+  : which === 'vessels' ? 'Your vessels' : which === 'items' ? 'Interface/Ports: the items on each Interface' : which === 'assign' ? 'Assign: the items Skynet did not know'
+  : which === 'skip' ? 'Skip' : which === 'charts' ? 'Your Charts' : which === 'sum' ? 'Summary'
   : which === 'parts' ? `Your ${PART_PAGES[state.partPage ?? 0].title} (${(state.partPage ?? 0) + 1} of ${PART_PAGES.length})` : 'Boards and Tabs';
 function sub5(which) {
   $('#convBody').oninput = null; $('#convBody').onchange = null;
   state.sub5 = which;
   document.body.classList.toggle('wideStep', ['vessels', 'parts', 'items', 'widgets'].includes(which));      // the wide tables get the whole window
   // the page's own Back and Next walk the small steps; on the ID step Next is Accept
-  for (const id of ['#next5', '#next5a']) { $(id).classList.toggle('hidden', which === 'busy'); $(id).textContent = which === 'sum' ? 'Export ▶' : ACCEPTS.includes(which) && !(which === 'widgets' && (!(state.wPage ?? 0) || widgetPages()[state.wPage - 1] === 'Inspectors')) ? 'Accept ▶' : 'Next ▶'; }      // the first Widgets page only informs, and the Inspectors page may be skipped: Next
-  $('#skip5a').classList.add('hidden');      // Skip ▶ shows on the Inspectors page only (widgetsPage)
+  for (const id of ['#next5', '#next5a']) { $(id).classList.toggle('hidden', which === 'busy'); $(id).textContent = which === 'sum' ? 'Export ▶' : ACCEPTS.includes(which) && !NEXT_ONLY.includes(which) && !(which === 'widgets' && (!(state.wPage ?? 0) || widgetPages()[state.wPage - 1] === 'Inspectors')) ? 'Accept ▶' : 'Next ▶'; }      // the first Widgets page only informs, and the Inspectors page may be skipped: Next
+  // Skip ▶ (OakBarn Brewery markup, 2026-12-15: "All the Dialogs on the second line get a Skip button except Summary where the skip
+  // ends at"): goes straight to the Summary; the answers given so far are kept, and the pages skipped keep their first guesses
+  const sk = $('#skip5a'); sk.classList.toggle('hidden', which === 'busy' || !skippable());
+  sk.title = 'Skip the rest of these pages and go to the Summary';
+  sk.onclick = () => goStep(steps().findIndex(([x]) => x === 'sum'));
   $('#next5a').classList.toggle('hidden', which === 'busy' || which === 'items');      // the items page: Accept at the bottom, after the Labels
   $('#step5 h1').textContent = stepTitle(which);
   drawJump5(); pageTools();
@@ -921,7 +943,8 @@ function sub5(which) {
     state.accept = () => {
       const ids = {}; let changed = false;
       for (const i of box.querySelectorAll('.ifId')) { const v = i.value.trim().toUpperCase(); ids[i.dataset.name] = v; if (v !== r.interfaces.find(d => d.name === i.dataset.name)?.id) changed = true; }
-      if (changed) { state.ids = ids; convert({ to: 'tabs' }); } else sub5('tabs');
+      state.wPage = 0;      // the next page is Widgets (the page order of 2026-12-15)
+      if (changed) { state.ids = ids; convert({ to: 'widgets' }); } else sub5('widgets');
     };
     return;
   }
@@ -936,10 +959,36 @@ function sub5(which) {
     state.itemPicks ??= {};
     box.oninput = box.onchange = pickInput;
     // Accept: no Label may be blank (on the Tabs being imported); then the names are made again with the Labels
-    state.accept = async () => { if (await noBlanks(box)) forward(); };
+    state.accept = async () => { if (await noBlanks(box, { mandatory: true })) forward(); };
     return;
   }
   if (which === 'widgets') { widgetsPage(box); return; }
+  // Assign (OakBarn Brewery markup, 2026-12-15: "The assign are the other items but I only want # BruControl name, Display Name and
+  // Belongs on, on the assign dialog so that the categories are set by the user for ones it did not know")
+  if (which === 'assign') {
+    const list = pageItems('other');
+    box.innerHTML = `<div class="card"><p>These items are on your Interface Ports, but Skynet could not tell from their names what they are. Pick the
+        page each one <b>Belongs on</b>, and it is asked about there. Leave one on <b>Other items</b> when none fits.</p>
+      ${list.length ? `<div class="vesWrap"><table class="itemTable"><tr><th>#</th><th>BruControl name</th><th>Display Name</th><th>Belongs on</th></tr>
+      ${list.map((e, n) => row([`${n + 1}`, esc(e.bru), e.noDisplay ? `<span class="noDisplay">${esc(e.bru)}</span>` : esc(shownName(e)),
+        `<select class="pBelongs" data-i="${esc(itemKey(e))}" title="The page this item belongs on" aria-label="Belongs on">${PART_PAGES.map(pg => `<option value="${pg.kind}"${pg.kind === 'other' ? ' selected' : ''}>${esc(pg.title)}</option>`).join('')}</select>`], ['n'])).join('')}</table></div>`
+        : '<p>Skynet knew every item. Press <b>Next</b>.</p>'}</div>`;
+    box.onchange = e => { const t = e.target; if (!t.classList.contains('pBelongs')) return; (state.kindOf ??= {})[t.dataset.i] = t.value; saveProgress(); sub5('assign'); };
+    state.accept = forward;
+    return;
+  }
+  // the Skip page (OakBarn Brewery markup, 2026-12-15: "Create a SKIP Dialog ... it basically explains that all the next dialogs can be
+  // skipped"); its words are to come
+  if (which === 'skip') {
+    box.innerHTML = `<div class="card skipText">${SKIP_TEXT}</div>`;
+    state.accept = forward;
+    return;
+  }
+  if (which === 'charts') {
+    box.innerHTML = '<div class="card"><p>No BruControl Charts were found on the Tabs you are importing. Press <b>Next</b>.</p></div>';
+    state.accept = forward;
+    return;
+  }
   if (which === 'parts') { partsPage(box); return; }
   if (which === 'vessels') {
     box.innerHTML = vesselsHtml();
@@ -1008,7 +1057,13 @@ for (const id of ['#next4', '#next4a']) $(id).onclick = async () => {
   }
   convert();
 };
-const ACCEPTS = ['id', 'tabs', 'widgets', 'items', 'parts', 'vessels'];
+const ACCEPTS = ['id', 'tabs', 'widgets', 'items', 'parts', 'vessels', 'assign', 'skip', 'charts'];
+const NEXT_ONLY = ['assign', 'skip', 'charts'];
+// the Skip page's words: the slot for OakBarn Brewery's text (2026-12-15: "I will provide the text for the skip dialog later after it is
+// built so just add a slot for the text"); until then a short stand-in
+const SKIP_TEXT = `<p>Everything the simple import into Skynet needs is done. The pages after this one (Tabs, Inspectors, Switches, Timers
+  and Alarms) can all be skipped: press <b>Skip ▶</b> to go straight to the Summary, or <b>Next ▶</b> to go through them. Anything skipped
+  keeps the Importer's first guesses, and each item's Display Name is used for its Label.</p>`;      // they only inform or move items: Next, not Accept
 for (const id of ['#back5', '#back5a']) $(id).onclick = () => state.sub5 === 'if' || state.sub5 === 'busy' ? show(4) : goStep(stepAt() - 1);
 for (const id of ['#next5', '#next5a']) $(id).onclick = () => {
   if (state.sub5 === 'if') return forward();

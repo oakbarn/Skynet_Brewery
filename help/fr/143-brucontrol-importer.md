@@ -129,7 +129,19 @@ et il n'est pas affiché sur le Tab.
 
 **Next ▶** fait l'**Import Copy** : votre fichier de configuration est copié dans `C:\Brewing\Import\BruControl` (nommé
 *nom*_*date*T*heure*.brucfg, aussi quand vous avez choisi une sauvegarde `.bak`) et seule la copie est convertie, donc le propre fichier de BruControl n'est jamais changé.
-Ensuite vous confirmez ce qui arrive, en petites étapes :
+Ensuite vous confirmez ce qui arrive, en petites étapes. Une barre **figée en haut** de la page (elle y reste quand vous faites défiler) a
+**◀ Back**, chaque étape sur deux lignes à cliquer, **Next ▶** (ou **Accept ▶**), **Clear Page** et **Restart Fresh**.
+
+- **La première ligne** est ce dont l'import simple dans Skynet a besoin, dans cet ordre : Interfaces, IDs, Widgets, **Assign** (les éléments
+  que Skynet n'a pas reconnus par leur nom : choisissez la page à laquelle chacun appartient, **Belongs on**), Pumps, Heating Elements, Temperature Probes, Valves,
+  Flow Meters, Pressure Sensors (PSI), Hydrometers, Volume Meters, Floats, Vessels, pH Meters, Digital Inputs (DIN), Charts, Other
+  items et **Interface/Ports** (chaque élément par son Interface et son Port). Sur ces pages chaque **Label** doit être rempli : **Accept**
+  ne continue pas tant qu'il ne l'est pas, et ceux qui sont vides sont marqués en rouge.
+- **La deuxième ligne** peut être sautée : **Skip** (une page qui le dit), Tabs, Inspectors, Switches, Timers, Alarms et le **Summary**.
+  Chacune de ses pages a un bouton **Skip ▶** qui va tout droit au Summary ; ce que vous sautez garde les premières suppositions, et le Display
+  Name sert de Label quand il est vide. **Skip ▶** sur la page Inspectors laisse aussi tous les Inspectors de côté.
+
+Les étapes sont expliquées une par une ci-dessous :
 
 1. **Les Interfaces (cartes) trouvées.** Chaque Interface avec son **ID** (grisé, il est expliqué ensuite), combien d'éléments,
    son **Interface Type** (Arduino MEGA, ESP32 ...), sa **Connection** (adresse TCP et Port, ou le port série COM), si elle est

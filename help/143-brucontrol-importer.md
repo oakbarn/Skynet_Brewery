@@ -129,7 +129,19 @@ and it is not shown on the Tab.
 
 **Next ▶** makes the **Import Copy**: your config file is copied into `C:\Brewing\Import\BruControl` (named
 *name*_*date*T*time*.brucfg, also when you picked a `.bak` backup) and only the copy is converted, so BruControl's own file is never changed.
-Then you confirm what comes in, in small steps:
+Then you confirm what comes in, in small steps. A bar **frozen at the top** of the page (it stays there when you scroll) has
+**◀ Back**, every step in two rows to click on, **Next ▶** (or **Accept ▶**), **Clear Page** and **Restart Fresh**.
+
+- **The first row** is what the simple import into Skynet needs, in this order: Interfaces, IDs, Widgets, **Assign** (the items
+  Skynet could not tell from their names: pick the page each one **Belongs on**), Pumps, Heating Elements, Temperature Probes, Valves,
+  Flow Meters, Pressure Sensors (PSI), Hydrometers, Volume Meters, Floats, Vessels, pH Meters, Digital Inputs (DIN), Charts, Other
+  items and **Interface/Ports** (every item by its Interface and Port). On these pages every **Label** must be filled in: **Accept**
+  does not go on until it is, and the blank ones are marked in red.
+- **The second row** can be skipped: **Skip** (a page that says so), Tabs, Inspectors, Switches, Timers, Alarms and the **Summary**.
+  Each of its pages has a **Skip ▶** button that goes straight to the Summary; what you skip keeps the first guesses, and the Display
+  Name is used for a blank Label. **Skip ▶** on the Inspectors page also leaves every Inspector out.
+
+The steps are explained one by one below:
 
 1. **The Interfaces (boards) we found.** Each Interface with its **ID** (greyed, it is explained next), how many items,
    its **Interface Type** (Arduino MEGA, ESP32 ...), its **Connection** (TCP address and Port, or the serial COM port), whether it is

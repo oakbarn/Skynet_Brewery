@@ -24,7 +24,14 @@ table.words th { background: var(--panel2); }
 #steps li.jump { cursor: pointer; text-decoration: underline dotted; }
 #steps li.jump:hover { background: var(--panel); }
 /* the small steps of Boards and Tabs, to jump to */
-.jump5 { display: flex; flex-wrap: wrap; gap: 2px 4px; margin: 0 0 8px; font-size: 0.85rem; }
+.jump5 { flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; margin: 0; font-size: 0.85rem; }
+.jump5 .jumpRow { display: flex; flex-wrap: wrap; gap: 2px 4px; }
+/* the bar frozen at the top of Boards and Tabs (OakBarn Brewery markup, 2026-12-15) */
+.stickyTop { position: sticky; top: 0; z-index: 50; display: flex; align-items: flex-start; gap: 12px; padding: 8px 0; background: var(--bg); border-bottom: 1px solid var(--line); }
+.stickyTop .topRight { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.stickyTop .topBtns { display: flex; gap: 8px; align-items: center; }
+.stickyTop button { white-space: nowrap; }
+.stickyTop #toolsSlot .pageTools { padding: 0; }
 .jump5 > * { padding: 2px 8px; border-radius: 12px; }
 .jump5 a { color: var(--accent); }
 .jump5 .now { background: var(--accent); color: var(--on-accent); }
