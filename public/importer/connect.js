@@ -326,6 +326,8 @@ export function findVesselDetails(conv, scripts = [], vessels = []) {
     d.tangentialValve = has.tangential ? 'mballElbow' : '';
     // How Heated: a heating element found, or a gas burner by name
     d.heat = heaters.some(h => !GAS.test(h.label)) ? 'element' : mine.some(e => GAS.test(textOf(e)) && !/ignit/i.test(textOf(e))) ? 'gas' : 'none';
+    // Used for (OakBarn Brewery markup, 2026-12-15: "We need the Use (BK, HLT, BK & HLT...)"): the Setup Interview's own list, a guess
+    d.use = v.side === 'cold' ? '' : { HLT: 'hlt', MLT: 'mlt', BK: 'bk' }[v.key] ?? '';
     // Sparge Return and Steam Slayer are two answers, as in the Interview; a found one starts at Front High Right
     d.sparge = has.spargeArm ? 'right' : 'none';
     d.steam = has.steamSlayer ? 'right' : 'none';

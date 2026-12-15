@@ -194,18 +194,12 @@ The steps are explained one by one below:
    A method that is not recommended says why first, with **Use it anyway**. Valves ask their type, **Connection** (TC, NPT or BSP: how the valve is built into your manifold), **Size** and
    **Voltage**. Everything is in [Help 165](165-importer-item-and-widget-pages). An extra one you add has no Interface Port, so it will
    become a **Confirmation Widget** (Rule 1.28): Skynet asks you to do it by hand and confirm it is done.
-6. **Your vessels.** It starts with the vessels found, where you rename one, set its **Side**, remove one (✖) or **➕ Add a
-   vessel**. For each one, type its **Volume** and measure its **Height** and **Diameter** (Gallons and inches, or
-   Liters and centimeters, from the Units question). Then what the import could tell about it from your names and Scripts: its **Heater Element** (a list of every BruControl heating element found; the guess is the one named for the vessel),
-   its **Thermowell with Probe** (a list of every BruControl probe found; the guess is the one named for the vessel), its **Outlet** (None, Center Low or Bottom Drain; Bottom Drain to start), a **Tangential Inlet** tick box (a whirlpool pump means one on the Boil Kettle), **Sparge Arm / Steam
-   Slayer** (one answer: None, Upper Left or Upper Right) and a **HERMS Coil** (the Panel's choices: None, Left, Right, Outlet Left & Inlet Right, Outlet Right & Inlet Left; None to start). What was found in your names or Scripts is
-   marked *found*; it is a guess, change it if it is wrong; its **Motorized Ball Valve**
-   (a list of every motorized valve found; the guess is the one named for the vessel). Everything is shown by its **BruControl name**
-   during these steps, so you know each one; the Skynet names are still what is saved (Rule 15.1). **Manual Valves** are not in
-   BruControl, so pick None, Manual Ball Valve or Manual Butterfly Valve (None to start). **Accept ▶** goes on; the answers are saved
-   with each vessel, and the next page uses them to build each vessel into a Vessel Device.
-   **🔨 Build** on a vessel opens the Skynet Panel's own **Vessel Device Builder** on the Build page, starting from that row's
-   answers; its Heating Element and Probe pickers list the ones imported from your file (Help: Vessel Device Builder).
+6. **Your vessels.** The vessels found in your BruControl names and Scripts, one row each: rename one, set its **Side**, **Delete**
+   one (✖) or **➕ Add a vessel**. Tick what each one is **Used for** (BK, HLT, BK and HLT, MLT, All in One or Other: the Setup
+   Interview's own list) and how it is **Heated** (Not Heated, Gas or Electric), one tick each; the ticks already set are guesses from
+   your names. A Fermenter (Cold Side) has its own questions later. Its **Volume** is optional. There is no Height or Diameter here:
+   Skynet asks for the size, outlets, valves and fittings when it builds each vessel in the Setup Interview, and the guesses the
+   Importer made about them still go in the file. **Accept ▶** goes on.
 7. **Boards and Tabs:** everything else that comes in:
 
 - your **Interfaces** (BruControl boards), each with its Interface ID and how many items it has. An Interface with **no

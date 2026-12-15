@@ -29,7 +29,7 @@
 
 // the Brewer Levels (Plans section 1): what you brew ON, from the simplest stove top to All Grain Plus. Each level has everything the
 // one below has, and a brewer may always pick a lower one (OakBarn Brewery, 2026-11-17)
-import { potStart, POT_TEMP_PICK, TEMP_READ, isHeaterPlace, heaterOther } from './vesselpot.js';
+import { potStart, POT_TEMP_PICK, TEMP_READ, isHeaterPlace, heaterOther, VESSEL_USES } from './vesselpot.js';
 import { vbUserType } from './vesselbuilder.js';
 import { BOARDS, connChoices } from './links.js';
 import { shieldOf, shieldName, UNISHIELD } from './unishield.js';
@@ -181,7 +181,7 @@ export const MULTI_HEATS = [...VESSEL_HEATS.filter(([k]) => !AIO_HEATS.includes(
 // are asked: Next ▶ goes on to the next vessel ("Goes to Next Vessel")
 export const isAioVessel = (a, v) => a?.[v + 'Heat'] === 'aio';
 // All in One and Other (OakBarn Brewery, 2026-12-02, his 4.3 picture): Other has its own words (v<n>UseOther), never blank
-export const VESSEL_USES = [['bk', 'Boil Kettle (BK)'], ['hlt', 'Hot Liquor Tank (HLT)'], ['bkhlt', 'BK and HLT'], ['mlt', 'Mash Tun (MLT)'], ['aio', 'All in One'], ['other', 'Other']];
+export { VESSEL_USES };      // the list lives in public/vesselpot.js, shared with the BruControl Importer (Rule 15.4)
 // the interview's Used for: All in One is back on it, as Used for is now each vessel's first page (OakBarn Brewery, 2026-12-14, 804 test
 // 4.3 picture: "change order this becomes 4.2 and 4.2 becomes 4.3"; picked "Add All in One to Used for"); ticking it ticks All in One on
 // How is it heated too, and the other way round (was 2026-12-02: All in One only on How is it heated)

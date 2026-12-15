@@ -194,18 +194,13 @@ Les étapes sont expliquées une par une ci-dessous :
    Une méthode qui n'est pas recommandée dit d'abord pourquoi, avec **Use it anyway**. Les vannes demandent leur type, la **Connection** (TC, NPT ou BSP : comment la vanne est montée dans votre collecteur), la **Size** et le
    **Voltage**. Tout est dans l'[aide 165](165-importer-item-and-widget-pages). Un élément en plus que vous ajoutez n'a pas de Port d'Interface, donc il
    deviendra un **Confirmation Widget** (Règle 1.28) : Skynet vous demande de le faire à la main et de confirmer que c'est fait.
-6. **Vos cuves.** Cela commence par les cuves trouvées, où vous en renommez une, réglez son **Side**, en enlevez une (✖) ou **➕ Add a
-   vessel**. Pour chacune, tapez son **Volume** et mesurez sa **Height** et son **Diameter** (gallons et pouces, ou
-   litres et centimètres, selon la question Units). Puis ce que l'import a pu en dire d'après vos noms et Scripts : sa **Heater Element** (une liste de chaque résistance BruControl trouvée ; la supposition est celle nommée d'après la cuve),
-   son **Thermowell with Probe** (une liste de chaque sonde BruControl trouvée ; la supposition est celle nommée d'après la cuve), son **Outlet** (None, Center Low ou Bottom Drain ; Bottom Drain au départ), une case à cocher **Tangential Inlet** (une pompe de whirlpool veut dire qu'il y en a une sur la cuve d'ébullition), **Sparge Arm / Steam
-   Slayer** (une réponse : None, Upper Left ou Upper Right) et un **HERMS Coil** (les choix du panneau : None, Left, Right, Outlet Left & Inlet Right, Outlet Right & Inlet Left ; None au départ). Ce qui a été trouvé dans vos noms ou Scripts est
-   marqué *found* ; c'est une supposition, changez-la si elle est fausse ; sa **Motorized Ball Valve**
-   (une liste de chaque vanne motorisée trouvée ; la supposition est celle nommée d'après la cuve). Tout est affiché par son **nom BruControl**
-   pendant ces étapes, pour que vous reconnaissiez chacun ; ce sont quand même les noms Skynet qui sont enregistrés (Règle 15.1). Les **Manual Valves** ne sont pas dans
-   BruControl, donc choisissez None, Manual Ball Valve ou Manual Butterfly Valve (None au départ). **Accept ▶** continue ; les réponses sont enregistrées
-   avec chaque cuve, et la page suivante les utilise pour faire de chaque cuve un Vessel Device.
-   **🔨 Build** sur une cuve ouvre le propre **Vessel Device Builder** du Skynet Panel sur la page Build, à partir des réponses de cette ligne ;
-   ses choix de résistance et de sonde listent celles importées de votre fichier (aide : Vessel Device Builder).
+6. **Vos cuves.** Les cuves trouvées dans vos noms et Scripts BruControl, une ligne chacune : renommez-en une, réglez son **Side**,
+   supprimez-en une (✖, **Delete**) ou **➕ Add a vessel**. Cochez à quoi chacune sert, **Used for** (BK, HLT, BK and HLT, MLT, All in One
+   ou Other : la liste de l'Interview de configuration) et comment elle est chauffée, **Heated** (Not Heated, Gas ou Electric), une
+   coche chacun ; les coches déjà mises sont des suppositions d'après vos noms. Un fermenteur (Cold Side) a ses propres questions plus
+   tard. Son **Volume** est facultatif. Il n'y a pas de hauteur ni de diamètre ici : Skynet demande la taille, les sorties, les vannes et
+   les raccords quand il construit chaque cuve dans l'Interview de configuration, et les suppositions de l'Importer à leur sujet vont
+   quand même dans le fichier. **Accept ▶** continue.
 7. **Boards and Tabs :** tout le reste qui arrive :
 
 - vos **Interfaces** (cartes BruControl), chacune avec son ID d'Interface et combien d'éléments elle a. Une Interface **sans
