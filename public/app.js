@@ -21,7 +21,7 @@ import { SKYNET_STYLES, KIND_KEYS, styleOf, isSkynetStyle, tabStyleOf, TIMER_FRA
 import { NUM_FORMATS, NUM_FORMAT_DEFAULT, FIXED_PLACES_DEFAULT, CURRENCY_SIGN_DEFAULT, formatNumber } from './numformat.js';
 import { dialSvg, DIAL_DEFAULTS } from './dial.js';
 import { gaugeStyle, DIAL_SHAPES, GAUGE_STYLES, BAR_ORIENTS } from './dial.js';
-import { chartSvg, chartSettings, spanText, CHART_DEFAULTS, CHART_POINTS } from './chart.js';
+import { chartSvg, chartSettings, spanText, CHART_DEFAULTS, CHART_POINTS, CHART_CHANNELS, chKey } from './chart.js';
 import { THEMES, themeOf, applyTheme, rememberTheme, newTabLook } from './themes.js';
 import { FONTS, TB_ALIGNS, textDefaults, FRESH_LABEL, FRESH_TEXT, firstSet, placeWith, tbFontCss, lookSnap } from './textbox.js';
 import { loadSnippet, helpNodes, setHelpLinks, linkify, balloonText, setHoverDelay, HOVER_DELAY_MS, HOVER_DELAY_MAX, greyedName, LANG_KEY, refreshBalloonLang, setLayoutPic } from './hoverhelp.js';
@@ -4006,16 +4006,28 @@ const chartData = new Map();      // name -> { at, key, series, busy }
 const GRAV_KEY = 'skynet.graphGravity';
 let gravPick = {}; try { gravPick = JSON.parse(localStorage.getItem(GRAV_KEY) || '{}') || {}; } catch { gravPick = {}; }
 const gravShown = (chart, ch, hy) => GRAVITY_UNITS[gravPick[`${chart}|${ch}`]] ? gravPick[`${chart}|${ch}`] : hy.gravityUnits || 'SG';
+// a Graph's temperature Channels (Rule 2.59): a probe (or a hydrometer's temperature) keeps its readings in its own units, the axis
+// numbers are kept in °C; both are drawn in the Units. { [channel n]: { own, to } }
+function chartTemps(e) {
+  const out = {}, to = showUnits(), els = ((draft || S.config).elements || []);
+  for (const n of CHART_CHANNELS) {
+    const it = els.find(x => x.name === e[`ch${n}Element`]);
+    if (it?.type === 'temperature') out[n] = { own: it.units || '°F', to };
+    else if (it?.type === 'hydrometer' && e[`ch${n}Value`] === 'temperature') out[n] = { own: it.tempUnits || '°F', to };
+  }
+  return out;
+}
 function fillChart(n, e, v) {
   const vl = n.querySelector('.vl'); n.classList.add('chartW');
-  const s = chartSettings(e, v), names = s.channels.map(c => c.element).filter(Boolean);
+  const s = chartSettings(e, v), items = s.channels.map(c => c.element).filter(Boolean);
+  const names = s.channels.filter(c => c.element).map(chKey);      // "Name" or "Name|temperature" (a hydrometer's temperature)
   const key = names.join(',') + '|' + s.spanSeconds, now = Date.now(), d = chartData.get(e.name) || {};
   const draw = () => {
     const gm = elGeom(e), w = Math.max(80, (gm.w || 400)), hh = Math.max(60, (gm.h || 200) - (n.querySelector('.nm')?.offsetHeight || 0));
-    const missing = names.filter(x => !L().elements.some(el => el.name === x));
+    const missing = items.filter(x => !L().elements.some(el => el.name === x));
     const empty = d.series && names.length && names.every(x => !(d.series[x] ?? []).length);
     // a Hydrometer's line in the units picked on the Graph, and the SG / °P / °Bx switch for it
-    const hyd = s.channels.map(c => [c, L().elements.find(x => x.name === c.element && x.type === 'hydrometer')]).filter(([, x]) => x);
+    const hyd = s.channels.filter(c => !c.value).map(c => [c, L().elements.find(x => x.name === c.element && x.type === 'hydrometer')]).filter(([, x]) => x);
     const series = { ...(d.series || {}) };
     for (const [c, x] of hyd) if (series[c.element]) series[c.element] = gravitySeries(series[c.element], x.gravityUnits || 'SG', gravShown(e.name, c.n, x));
     n.querySelector('.gravSw')?.remove();
@@ -4023,7 +4035,7 @@ function fillChart(n, e, v) {
       h('button', { type: 'button', class: gravShown(e.name, c.n, x) === u ? 'on' : '', style: hyd.length > 1 ? `border-color:${c.lineColor}` : '', onclick: ev => {
         ev.stopPropagation(); gravPick[`${e.name}|${c.n}`] = u; try { localStorage.setItem(GRAV_KEY, JSON.stringify(gravPick)); } catch { } draw();
       } }, w)))));
-    vl.innerHTML = chartSvg(e, v, series, { now: d.at || now, w, h: hh,
+    vl.innerHTML = chartSvg(e, v, series, { now: d.at || now, w, h: hh, temp: chartTemps(e),
       note: missing.length ? `Not in this Schema: ${missing.join(', ')}` : empty ? `No readings in the last ${spanText(s.spanSeconds)}: send it to the database (its Database box)` : '' });
   };
   if (!d.busy && names.length && (d.key !== key || !d.at || now - d.at >= s.refreshInterval * 1000)) {
@@ -14502,11 +14514,12 @@ function textWidgetFields() {
 const CHART_TIPS = {
   label: 'The title over the graph, for example Conical 5 Day. The ⬢ beside it sets its font, size and colors.',
   name: 'Made from the Label and the Tab: wgt_GPH_ + the Label + the Tab ID. A Process uses it, for example wgt_GPH_Conical_CT.spanseconds = 86400. It must be unique.',
-  ch: n => `The Device or Widget whose readings Channel ${n} draws (Channel 1 on the left axis, Channel 2 on the right axis). It must be sent to the database (its Database box), or its line stays empty. The ⬢ beside it sets Auto scale, the axis lowest and highest, the Line color and the Axis color.`,
+  ch: n => `The Device or Widget whose readings Channel ${n} draws (Channel 1 on the left axis, Channel 2 on the right axis). It must be sent to the database (its Database box), or its line stays empty. The ⬢ beside it sets what it draws (a hydrometer: its gravity or its temperature), Auto scale, the axis lowest and highest, the Line color and the Axis color.`,
   span: 'How far back the graph goes, in seconds: 3600 = 1 hour, 86400 = 1 day, 432000 = 5 days. The ⬢ beside it sets the grid lines and the time axis color.',
   refresh: 'How often the graph is drawn again with the newest readings, in seconds.',
+  value: 'What this line draws: the reading the item shows, or for a hydrometer its temperature. A hydrometer\'s temperature is sent to the database beside its gravity while a Graph draws it.',
 };
-const CHART_CH_POP = n => ({ title: `Channel ${n}`, fields: [[`ch${n}AutoScale`, 'Auto scale (the axis fits the readings)', 'bool', true], [`ch${n}YMin`, 'Axis lowest (Auto scale off)', 'num'], [`ch${n}YMax`, 'Axis highest (Auto scale off)', 'num'],
+const CHART_CH_POP = n => ({ title: `Channel ${n}`, fields: [[`ch${n}Value`, 'Draws', 'sel', [['', 'Its reading (a hydrometer: its gravity)'], ['temperature', 'A hydrometer\'s temperature']], false, false, { tip: CHART_TIPS.value }], [`ch${n}AutoScale`, 'Auto scale (the axis fits the readings)', 'bool', true], [`ch${n}YMin`, 'Axis lowest (Auto scale off)', 'num'], [`ch${n}YMax`, 'Axis highest (Auto scale off)', 'num'],
   [`ch${n}LineColor`, 'Line color', 'color'], [`ch${n}AxisColor`, 'Axis color', 'color']] });
 const CHART_GRID_POP = { title: 'Grid and time axis', fields: [['hGridLines', 'Grid lines across (0 = none)', 'num'], ['vGridLines', 'Grid lines up and down (0 = none)', 'num'], ['xAxisColor', 'Time axis color', 'color']] };
 function chartWidgetFields() {
@@ -15901,6 +15914,7 @@ function fieldOne([key, label, kind, opts, rerender], obj) {
   if (tb && input) {
     Object.assign(input.dataset, { tk: tb.kind, own: tb.own, shown: v ?? '', kept: obj[key] ?? '', ...(tb.as ? { as: tb.as } : {}) });
     input.title = tb.kind === 'q' ? `In ${qUnitShown(tb.own, showUnits(), tb.as)} (☰ Menu > Settings > Units). Saved in ${tb.own}, the units its sensor keeps.`
+      : obj.type === 'chart' ? `In ${showLetter(showUnits())} (☰ Menu > Settings > Units). Saved in °C.`
       : `In ${showLetter(showUnits())} (☰ Menu > Settings > Units). Saved in ${tb.own}, the units its probe keeps.`;
   }
   const full = kind === 'multi' || kind === 'area' || kind === 'ticks' || kind === 'aiomodels';
@@ -15917,6 +15931,7 @@ function tempBox(key, obj) {
   if (!obj || typeof obj !== 'object') return null;
   let kind, own;
   if (obj.type === 'temperature') { kind = TEMP_PROBE_KEYS[key]; own = obj.units || '°F'; }
+  else if (obj.type === 'chart' && /^ch\dY(Min|Max)$/.test(key)) { if (chartTemps(obj)[key[2]]) { kind = 'abs'; own = '°C'; } }      // a Graph's temperature axis, kept in °C
   else if (QTY_DIAL_KEYS.includes(key) && obj.type === 'analogIn') return qNeedsTurn(obj.units, showUnits(), obj.metricPressure) ? { kind: 'q', own: obj.units, as: obj.metricPressure ?? '' } : null;      // a pressure or Level Dial (Rule 2.59 live side)
   else if (TEMP_HOLD_KEYS[key] && (isHeatElem(obj) || SP_OLD.includes(obj.type) || isFermentor(obj) || isCoolPump(obj) || isGasBurner(obj))) { kind = TEMP_HOLD_KEYS[key]; own = probeOf(obj)?.units; }
   return kind && needsTurn(own, showUnits()) ? { kind, own } : null;
