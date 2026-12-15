@@ -34,6 +34,7 @@
   <p id="stopped" class="note hidden" role="alert"></p>
   <!-- Step 1: Welcome -->
   <section class="step" id="step1">
+    <div class="buttons top"><span class="spacer"></span><button class="primary" id="next1a">Next ▶</button></div>
     <h1>Welcome, BruControl brewer</h1>
     <p class="lead">This Importer turns your BruControl setup into a <b>Skynet Schema</b>, so your brewery comes up in Skynet with your
     boards, your Devices, your screens and your scripts. It only <b>reads</b> your BruControl files. BruControl and its files are
@@ -371,7 +372,7 @@ new value gV_GobblyGook            (a name starting gV_ makes it a gGlobal)</pre
     <p class="lead">You picked <b id="chosen"></b>. First your units, then how your items should be named in Skynet.</p>
     <div class="card resume hidden" id="resume"><p><b>You were part way through importing this file</b> <span id="resumeWhen" class="small muted"></span>.
       Your answers were kept, so you can carry on where you left off.</p>
-      <div class="buttons"><button class="primary" id="resumeYes">▶ Carry on where I left off</button><span class="spacer"></span><button id="resumeNo">Start again</button></div></div>
+      <div class="buttons"><button class="primary" id="resumeYes">▶ Carry on where I left off</button><button id="resumeReview" title="Your answers are kept: go through every page from the first one to check them">Next ▶ (review my answers)</button><span class="spacer"></span><button id="resumeNo">Start again</button></div></div>
     <h2>Units</h2>
     <div class="card" id="unitsCard">
       <p>Which units does your brewery use? Every temperature, size and volume in the next steps uses them.</p>
@@ -521,7 +522,7 @@ new value gV_GobblyGook            (a name starting gV_ makes it a gGlobal)</pre
 </main>
 
 <dialog id="ask"><h2 id="askTitle"></h2><div id="askText"></div>
-  <div class="buttons"><button id="askYes"></button><span class="spacer"></span><button class="primary" id="askNo" autofocus></button></div></dialog>
+  <div class="buttons"><button id="askYes"></button><button id="askMid" class="hidden"></button><span class="spacer"></span><button class="primary" id="askNo" autofocus></button></div></dialog>
 <div id="toast" class="hidden"></div>
 <script type="module" src="/hoverhelp.js"></script>
 <script type="module" src="/extlinks.js"></script>

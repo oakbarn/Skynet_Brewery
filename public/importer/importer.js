@@ -52,7 +52,10 @@ function show(n) {
     li.title = k !== n && canJump(k) ? `Go to ${li.textContent}` : '';
   }
   // Clear Page and Restart Fresh sit in the frozen bar on Boards and Tabs, else under the page list
-  const tools = $('#pageTools'); if (tools) { if (n === 5) $('#toolsSlot').append(tools); else $('#steps').after(tools); }
+  // and on every other page in its own frozen bar, beside Back and Next (OakBarn Brewery, 2026-12-15: "these in the importer also need the header treatment")
+  const tools = $('#pageTools'), bar = $(`#step${n} > .buttons.top`);
+  if (tools) { if (n === 5) $('#toolsSlot').append(tools); else if (bar) bar.append(tools); else $('#steps').after(tools); }
+  document.documentElement.style.setProperty('--headH', `${$('#top')?.offsetHeight ?? 46}px`);      // the frozen bar sits under the window's own top bar
   pageTools();
   window.scrollTo(0, 0);
 }
@@ -162,6 +165,9 @@ async function next() {
   } catch (e) { toast(e.message); }
 }
 $('#resumeYes').onclick = () => { const d = state.resume; if (d) convert({ restore: d }); };
+// Next: the same answers, from the first page, to review them (OakBarn Brewery, 2026-12-15: "No next here either")
+const REVIEW = d => ({ ...d, sub5: 'if', partPage: 0, wPage: 0 });
+$('#resumeReview').onclick = () => { const d = state.resume; if (d) convert({ restore: REVIEW(d) }); };
 $('#resumeNo').onclick = async () => {
   if (!await ask('Start again?', '<p>Your answers kept for this file are cleared, and the Import starts again from its first guesses.</p>', 'Yes, start again', 'No, keep them')) return;
   state.resume = null; $('#resume').classList.add('hidden');
@@ -201,7 +207,7 @@ $('#leftOffReview').onclick = async () => {
   const lo = state.leftOff; if (!lo) return;
   state.sel = lo.file;
   await next();
-  if (state.resume) convert({ restore: { ...state.resume, sub5: 'if', partPage: 0, wPage: 0 } });
+  if (state.resume) convert({ restore: REVIEW(state.resume) });
 };
 $('#leftOffNo').onclick = async () => {
   const lo = state.leftOff; if (!lo) return;
@@ -210,7 +216,7 @@ $('#leftOffNo').onclick = async () => {
   state.leftOff = null; $('#leftOff').classList.add('hidden');
 };
 
-$('#next1').onclick = () => show(2);
+$('#next1').onclick = $('#next1a').onclick = () => show(2);
 for (const id of ['#back2', '#back2a']) $(id).onclick = () => show(1);
 $('#startBtn').onclick = $('#startBtnTop').onclick = async () => { show(3); await look(state.start?.folder ?? '', false); if (state.sel) { const i = state.files.findIndex(f => f.path === state.sel); if (i >= 0) select(i); } };
 for (const id of ['#back3', '#back3a']) $(id).onclick = () => show(2);
@@ -279,9 +285,21 @@ function ask(title, html, yes, no) {
     const d = $('#ask'); $('#askTitle').textContent = title; $('#askText').innerHTML = html;
     $('#askYes').textContent = yes; $('#askNo').textContent = no ?? '';
     $('#askNo').classList.toggle('hidden', no == null);      // no No: a pop-up that only tells (OK)
+    $('#askMid').classList.add('hidden');
     $('#askYes').onclick = () => d.close('yes'); $('#askNo').onclick = () => d.close('no');
     d.onclose = () => ok(d.returnValue === 'yes');
     d.returnValue = ''; d.showModal(); (no == null ? $('#askYes') : $('#askNo')).focus();
+  });
+}
+// a pop-up with three buttons: resolves to 'yes', 'mid' or 'no' ('' when closed with Esc)
+function ask3(title, html, yes, mid, no) {
+  return new Promise(ok => {
+    const d = $('#ask'); $('#askTitle').textContent = title; $('#askText').innerHTML = html;
+    $('#askYes').textContent = yes; $('#askMid').textContent = mid; $('#askNo').textContent = no;
+    $('#askMid').classList.remove('hidden'); $('#askNo').classList.remove('hidden');
+    $('#askYes').onclick = () => d.close('yes'); $('#askMid').onclick = () => d.close('mid'); $('#askNo').onclick = () => d.close('no');
+    d.onclose = () => { $('#askMid').classList.add('hidden'); ok(d.returnValue); };
+    d.returnValue = ''; d.showModal(); $('#askYes').focus();
   });
 }
 // Rule 15.1: keeping the BruControl names takes two warnings; No (use the Skynet names) is the default both times
@@ -678,6 +696,14 @@ function partState(page) {
     p.setAll ??= { size: state.panel.pipeSize };
     for (const e of found) { const d = p.items[itemKey(e)]; if (!d.size) d.size = state.panel.pipeSize; }
   }
+  // a Gas Burner's first guess for its Igniter: the igniter named for the same vessel (BrewKettleBurner -> BrewKettleIgnitor), once
+  if (page.kind === 'burner') for (const e of found) {
+    const d = p.items[itemKey(e)]; if (d.igGuessed) continue;
+    d.igGuessed = true;
+    const stem = (e.bru ?? '').replace(/^.*?_(do|pwm|hys|duty|pid)_/i, '').replace(/_[^_]*$/, '').replace(/burner|gas|valve/ig, '').replace(/[^a-z0-9]/ig, '').toLowerCase();
+    const ig = stem && (state.r.portItems ?? []).find(x => /ignit/i.test(x.bru ?? '') && (x.bru ?? '').replace(/[^a-z0-9]/ig, '').toLowerCase().includes(stem));
+    if (ig && !d.igniter) { d.igniter = ig.bru; if (!d.lit) d.lit = 'spark'; }
+  }
   return { p, found };
 }
 function fieldHtml(f, v, attrs, d = {}) {
@@ -688,7 +714,14 @@ function fieldHtml(f, v, attrs, d = {}) {
   if (need === false) attrs += ` disabled title="${esc(f.notUsed ?? 'Not used by this type')}"`;
   if (f.blank && need === true) attrs += ` data-blank="${esc(f.blank)}"`;
   const help = f.help && need !== false ? ` title="${esc(f.help)}"` : '';
-  if (f.number) return `<input type="number" class="pf num" min="0" step="any" ${attrs} data-f="${f.k}"${f.optional ? ' data-optional="1" placeholder="(optional)"' : ''} value="${esc(v ?? '')}" aria-label="${esc(f.name)}"${help}>`;
+  if (f.number) return `<input type="number" class="pf num" min="0" step="any" ${attrs} data-f="${f.k}"${need === false ? ' placeholder="not used"' : f.optional ? ' data-optional="1" placeholder="(optional)"' : ''} value="${need === false ? '' : esc(v ?? '')}" aria-label="${esc(f.name)}"${help}>`;
+  // a Gas Burner's Igniter: picked from your own items on Ports, the ones named for an igniter first (OakBarn Brewery, 2026-12-15)
+  if (f.portPick) {
+    const all = (state.r?.portItems ?? []).map(e => e.bru).filter(Boolean), ig = x => /ignit|spark/i.test(x);
+    const names = [...new Set([...all.filter(ig), ...all.filter(x => !ig(x)).sort()])];
+    if (v && !names.includes(v)) names.unshift(v);
+    f = { ...f, list: [['', ''], ...names.map(n => [n, n])] };
+  }
   if (f.text) return `<input type="text" class="pf" maxlength="60" ${attrs} data-f="${f.k}"${f.optional ? ' data-optional="1" placeholder="(optional)"' : ''} value="${esc(v ?? '')}" aria-label="${esc(f.name)}"${help}>`;      // a Hydrometer's Hardware ID (Rule 6.25)
   // a box OakBarn Brewery has not made mandatory may stay at Pick one… (Rule 18.33)
   return `<select class="pf" ${attrs} data-f="${f.k}"${f.optional ? ' data-optional="1"' : ''} aria-label="${esc(f.name)}"${help}>${f.list.map(([k, n]) => `<option value="${esc(k)}"${(v ?? '') === k ? ' selected' : ''}>${esc(!k && f.optional ? 'Pick one… (optional)' : n)}</option>`).join('')}</select>` +
@@ -725,7 +758,19 @@ const HEATERS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
       <b>method</b>: Direct (full on or off), PWM, Duty Cycle, Hysteresis, PID, Deadband or Precise. Pick the one it starts with in the
       <b>Control</b> column. That is all the Importer needs: every other method can be picked at any time in Skynet, on the Heating Element
       when it is clicked, or by a Process. A Heating Element can always be turned on and off with a click as well.</p>
+    <p><b>Heat Source</b>: an Electric Heating Element or a Cooling output (a freezer, glycol valve or chiller, run by Hysteresis to cool).
+      <b>Watts</b> and <b>Volts</b> are only for an electric element. A gas burner has its own page next: <b>Gas Burners</b>.</p>
     <p>The Label is usually the Voice Command as well (it can be different).</p>
+    <p>The Label is important in Skynet, so it cannot be left blank. Use plain language and something that tells you about it in a year.
+      Do not worry about the suggested Skynet Name.</p></div>
+    <table class="itemTable tickSample" aria-hidden="true"><tr><th>✔</th></tr><tr><td class="c"><input type="checkbox" checked disabled tabindex="-1"></td></tr></table></div>`;
+// and on the Gas Burners page (OakBarn Brewery, 2026-12-15: gas gets its own page, like the Skynet Panel)
+const BURNERS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
+    <p>How Skynet treats a Gas Burner: as in the Skynet Panel, the <b>Gas Valve is the Burner</b>, with its Igniter built in. It is
+      run like a Heating Element: pick the method it starts with in the <b>Control</b> column (Direct, Duty Cycle, Hysteresis, PID or
+      Deadband); every other method can be picked at any time in Skynet. A gas burner has no Watts or Volts.</p>
+    <p><b>Gas Type</b>, <b>How it is lit</b> (a pilot lit by hand, or a Spark Igniter), its <b>Igniter</b> (the item on a Port that
+      sparks it) and <b>Flame Out safety</b> are good to know and may be left at Pick one.</p>
     <p>The Label is important in Skynet, so it cannot be left blank. Use plain language and something that tells you about it in a year.
       Do not worry about the suggested Skynet Name.</p></div>
     <table class="itemTable tickSample" aria-hidden="true"><tr><th>✔</th></tr><tr><td class="c"><input type="checkbox" checked disabled tabindex="-1"></td></tr></table></div>`;
@@ -740,11 +785,11 @@ function partsPage(box) {
     const extraRows = p.extras.map((x, i) => row([`${found.length + i + 1}`,
       `<input class="pf pName" data-x="${i}" data-f="name" maxlength="40" value="${esc(x.name)}" aria-label="Name">`, '<span class="small muted">new, not wired yet</span>', '', '', '', fill(i), '', '',
       ...page.fields.map(f => fieldHtml(f, x[f.k], `data-x="${i}"`, x)), ...(page.methods ? [controlCell(x, `data-x="${i}"`, page.kind)] : [])], ['n']));
-    box.innerHTML = `<div class="card">${page.kind === 'pump' ? PUMPS_NOTE : page.kind === 'heater' ? HEATERS_NOTE : page.kind === 'valve' ? VALVES_NOTE : `<p>Every <b>${esc(page.one)}</b> found on the ports of your Interfaces (boards), on the Tabs you are importing.
+    box.innerHTML = `<div class="card">${page.kind === 'pump' ? PUMPS_NOTE : page.kind === 'heater' ? HEATERS_NOTE : page.kind === 'burner' ? BURNERS_NOTE : page.kind === 'valve' ? VALVES_NOTE : `<p>Every <b>${esc(page.one)}</b> found on the ports of your Interfaces (boards), on the Tabs you are importing.
         Check each line: give it a <b>Label</b> (or tick to copy its Display Name; untick <b>Import</b> to leave it out), and pick every detail. The ones filled in are guesses from
         the names, so change any that are wrong. Only a box marked <i>(optional)</i> may stay at <b>Pick one…</b>: for the others, if no choice fits, pick <b>User defined</b> and type
         your own words. An item on the wrong page can be moved with <b>Belongs on</b>. Then <b>Accept</b>.</p>`}
-      ${page.methods ? `<p><b>Control:</b> how each ${esc(page.one)} is run, as in the Skynet Panel${page.kind === 'heater'
+      ${page.methods ? `<p><b>Control:</b> how each ${esc(page.one)} is run, as in the Skynet Panel${page.kind === 'heater' || page.kind === 'burner'
         ? ': the method it starts with, the only one the Importer needs (the others can be picked at any time in Skynet; <b>Direct Only</b> is full on or off)'
         : ' (On/Off is always allowed as well)'}. A method that is not recommended for a ${esc(page.one)} says why first.</p>` : ''}
       ${page.kind === 'valve' ? `<p>Only <b>Connection Type</b> and <b>Size</b> must be filled in: they change how the valve is drawn. Use
@@ -796,7 +841,7 @@ function partsPage(box) {
         (d.override ??= []).push(k);
       }
       d.primary = k; d.methods = k === 'onoff' ? ['onoff'] : ['onoff', k];
-      if (page.kind === 'heater') d.onoffOnly = k === 'onoff';
+      if (page.kind === 'heater' || page.kind === 'burner') d.onoffOnly = k === 'onoff';
       saveProgress(); return;
     }
     const f = t.dataset?.f; if (!f) return;
@@ -872,8 +917,10 @@ function drawJump5() {
   if (state.sub5 === 'busy' || !state.r) { nav.innerHTML = ''; return; }
   const at = stepAt(); state.max5 = Math.max(state.max5 ?? 0, at);
   const l = steps(), k = l.findIndex(([x]) => x === 'skip');
-  const link = (st, n) => n === at ? `<b class="now">${esc(stepName(st))}</b>`
-    : n <= state.max5 ? `<a href="#" data-n="${n}">${esc(stepName(st))}</a>` : `<span class="muted">${esc(stepName(st))}</span>`;
+  // blue = a page you have already reached (click to go back to it), plain = not reached yet (OakBarn Brewery, 2026-12-15)
+  const link = (st, n) => n === at ? `<b class="now" title="The page you are on">${esc(stepName(st))}</b>`
+    : n <= state.max5 ? `<a href="#" data-n="${n}" title="Already reached: click to go to this page">${esc(stepName(st))}</a>` : `<span class="muted" title="Not reached yet: use Next to get here">${esc(stepName(st))}</span>`;
+  nav.title = 'Blue pages are ones you have already reached: click one to go back to it. Plain pages are not reached yet.';
   nav.innerHTML = `<div class="jumpRow">${l.slice(0, k).map((st, n) => link(st, n)).join('')}</div><div class="jumpRow">${l.slice(k).map((st, n) => link(st, n + k)).join('')}</div>`;
 }
 $('#jump5').onclick = e => { const a = e.target.closest('a[data-n]'); if (!a) return; e.preventDefault(); goStep(Number(a.dataset.n)); };
@@ -1065,7 +1112,11 @@ function sub5(which) {
 // wipe out the ... saved data"): it asks whether to carry on, and starting again asks once more before the kept answers are cleared
 for (const id of ['#next4', '#next4a']) $(id).onclick = async () => {
   if (state.resume) {
-    if (await ask('Carry on where you left off?', '<p>Your answers for this file were kept from last time. Carry on with them, or start again from the first guesses?</p>', '▶ Carry on', 'Start again')) return convert({ restore: state.resume });
+    // the same three choices as on the Welcome page (OakBarn Brewery, 2026-12-15: "No next here either")
+    const a = await ask3('Carry on where you left off?', '<p>Your answers for this file were kept from last time. Carry on where you left off, <b>Next</b> to review your answers from the first page, or start again from the first guesses?</p>', '▶ Go to where I left off', 'Next ▶ (review my answers)', 'Start again');
+    if (a === 'yes') return convert({ restore: state.resume });
+    if (a === 'mid') return convert({ restore: REVIEW(state.resume) });
+    if (a !== 'no') return;
     if (!await ask('Start again?', '<p>Your answers kept for this file are cleared, and the Import starts again from its first guesses.</p>', 'Yes, start again', 'No, keep them')) return;
     state.resume = null; $('#resume').classList.add('hidden');
     await api('POST', '/api/progress', { file: state.sel, clear: true }).catch(e => toast(e.message));

@@ -89,8 +89,11 @@ choisies, pour que vous ne les tapiez pas deux fois.
 **Welcome** montre le fichier que vous étiez en train d'importer, avec trois boutons : **▶ Go to where I left off** (toutes vos réponses, sur
 la page où vous étiez), **Next ▶ (review my answers)** (toutes vos réponses, depuis la première page, pour les vérifier) et **Start over**
 (il demande d'abord, puis efface les réponses gardées pour ce fichier). Vous pouvez aussi choisir
-le même fichier de configuration : la page Names propose alors **▶ Carry on where I left off** (reprendre où j'en étais), ou **Start again** (elle demande d'abord). Cliquer sur
-**Next ▶** à la place n'efface jamais vos réponses : il demande s'il faut continuer, et redemande avant de tout recommencer.
+le même fichier de configuration : la page Names propose alors les trois mêmes choix : **▶ Carry on where I left off** (reprendre où j'en étais), **Next ▶ (review my
+answers)** ou **Start again** (elle demande d'abord). Cliquer sur **Next ▶** à la place n'efface jamais vos réponses : il propose les trois mêmes
+choix, et redemande avant de tout recommencer.
+
+Sur chaque page, **◀ Back**, **Next ▶**, **Clear Page** et **Restart Fresh** sont dans une barre figée en haut : elle y reste quand vous faites défiler.
 
 **Clear Page et Restart Fresh.** Deux boutons sont en haut de chaque page :
 - **🧹 Clear Page** remet chaque réponse de cette page comme au départ (sur Boards and Tabs : la petite étape où vous êtes). Les autres
@@ -131,9 +134,10 @@ et il n'est pas affiché sur le Tab.
 *nom*_*date*T*heure*.brucfg, aussi quand vous avez choisi une sauvegarde `.bak`) et seule la copie est convertie, donc le propre fichier de BruControl n'est jamais changé.
 Ensuite vous confirmez ce qui arrive, en petites étapes. Une barre **figée en haut** de la page (elle y reste quand vous faites défiler) a
 **◀ Back**, chaque étape sur deux lignes à cliquer, **Next ▶** (ou **Accept ▶**), **Clear Page** et **Restart Fresh**.
+Une étape en **bleu** (soulignée) est une étape déjà atteinte : cliquez dessus pour y revenir. Une étape **simple** n'est pas encore atteinte ; **Next ▶** vous y mène.
 
 - **La première ligne** est ce dont l'import simple dans Skynet a besoin, dans cet ordre : Interfaces, IDs, Widgets, **Assign** (les éléments
-  que Skynet n'a pas reconnus par leur nom : choisissez la page à laquelle chacun appartient, **Belongs on**, et il y va aussitôt, ou cochez **Do Not Import** pour le laisser de côté), Pumps, Heating Elements, Temperature Probes, Valves,
+  que Skynet n'a pas reconnus par leur nom : choisissez la page à laquelle chacun appartient, **Belongs on**, et il y va aussitôt, ou cochez **Do Not Import** pour le laisser de côté), Pumps, Heating Elements, Gas Burners, Temperature Probes, Valves,
   Flow Meters, Pressure Sensors (PSI), Hydrometers, Volume Meters, Floats, Vessels, pH Meters, Digital Inputs (DIN), Charts, Other
   items et **Interface/Ports** (chaque élément par son Interface et son Port). Sur ces pages chaque **Label** doit être rempli : **Accept**
   ne continue pas tant qu'il ne l'est pas, et ceux qui sont vides sont marqués en rouge.
@@ -182,7 +186,7 @@ Les étapes sont expliquées une par une ci-dessous :
    - Les noms Skynet sont la façon préférée de nommer les choses dans Skynet.
    - **Accept ▶** est en bas de la page. Aucun Label ne peut être vide : un message dit combien le sont, et les marque en rouge. Quand ils
      sont tous remplis, les Suggested Names Skynet sont refaits avec vos Labels, et chaque Label est le Label de l'élément dans le nouveau Schema.
-5. **Les pages des éléments :** Pumps, Heating Elements, Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors (PSI),
+5. **Les pages des éléments :** Pumps, Heating Elements, Gas Burners, Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors (PSI),
    Hydrometers, Volume Meters, Floats, Digital Inputs et Other items, une page chacune, dans cet ordre. Chaque page commence par **How many
    ... do you have?** ; si vous en avez plus que trouvés, une ligne vide est ajoutée pour chacun (par exemple *Pump 7*), et une ligne vide
    peut être remplie avec un élément qu'aucune page n'a encore pris. Chaque ligne a les colonnes Display Name, coche, Label et Show, une liste

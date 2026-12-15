@@ -89,8 +89,11 @@ picked, so you do not type them twice.
 **Welcome** page shows the file you were part way through, with three buttons: **▶ Go to where I left off** (all your answers, on
 the page you were on), **Next ▶ (review my answers)** (all your answers, from the first page, to check them) and **Start over**
 (it asks first, then deletes the answers kept for that file). You can also pick
-the same config file: the Names page then offers **▶ Carry on where I left off**, or **Start again** (it asks first). Clicking
-**Next ▶** instead never wipes your answers out: it asks whether to carry on, and asks again before starting over.
+the same config file: the Names page then offers the same three choices: **▶ Carry on where I left off**, **Next ▶ (review my
+answers)** or **Start again** (it asks first). Clicking **Next ▶** instead never wipes your answers out: it asks with the same three
+choices, and asks again before starting over.
+
+On every page, **◀ Back**, **Next ▶**, **Clear Page** and **Restart Fresh** sit in a bar frozen at the top: it stays there when you scroll.
 
 **Clear Page and Restart Fresh.** Two buttons sit at the top of every page:
 - **🧹 Clear Page** puts every answer on this page back to how it started (on Boards and Tabs: the small step you are on). The other
@@ -131,9 +134,10 @@ and it is not shown on the Tab.
 *name*_*date*T*time*.brucfg, also when you picked a `.bak` backup) and only the copy is converted, so BruControl's own file is never changed.
 Then you confirm what comes in, in small steps. A bar **frozen at the top** of the page (it stays there when you scroll) has
 **◀ Back**, every step in two rows to click on, **Next ▶** (or **Accept ▶**), **Clear Page** and **Restart Fresh**.
+A step in **blue** (underlined) is one you have already reached: click it to go back to it. A **plain** step is not reached yet; **Next ▶** gets you there.
 
 - **The first row** is what the simple import into Skynet needs, in this order: Interfaces, IDs, Widgets, **Assign** (the items
-  Skynet could not tell from their names: pick the page each one **Belongs on** and it moves there at once, or tick **Do Not Import** to leave it out), Pumps, Heating Elements, Temperature Probes, Valves,
+  Skynet could not tell from their names: pick the page each one **Belongs on** and it moves there at once, or tick **Do Not Import** to leave it out), Pumps, Heating Elements, Gas Burners, Temperature Probes, Valves,
   Flow Meters, Pressure Sensors (PSI), Hydrometers, Volume Meters, Floats, Vessels, pH Meters, Digital Inputs (DIN), Charts, Other
   items and **Interface/Ports** (every item by its Interface and Port). On these pages every **Label** must be filled in: **Accept**
   does not go on until it is, and the blank ones are marked in red.
@@ -182,7 +186,7 @@ The steps are explained one by one below:
    - Skynet names are the preferred way to name things in Skynet.
    - **Accept ▶** is at the bottom of the page. No Label may be blank: a message says how many are, and marks them in red. When they
      are all filled in, the suggested Skynet names are made again with your Labels, and each Label is the item's Label in the new Schema.
-5. **The item pages:** Pumps, Heating Elements, Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors (PSI),
+5. **The item pages:** Pumps, Heating Elements, Gas Burners, Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors (PSI),
    Hydrometers, Volume Meters, Floats, Digital Inputs and Other items, one page each, in that order. Each page starts with **How many
    ... do you have?**; if you have more than were found, an empty line is added for each one (for example *Pump 7*), and an empty line
    can be filled with an item no page has taken yet. Each line has the Display Name, tick, Label and Show columns, a **Belongs on**

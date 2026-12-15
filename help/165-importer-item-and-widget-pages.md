@@ -48,7 +48,7 @@ A Widget's suggested name is `wgt_`, its kind, the Label and the Tab ID, for exa
 
 ## The item pages
 
-One page each, in this order: **Pumps, Heating Elements, Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors
+One page each, in this order: **Pumps, Heating Elements, Gas Burners, Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors
 (PSI), Hydrometers, Volume Meters, Floats, Digital Inputs, Other items.**
 
 - **How many ... do you have?** If you have more than were found, an empty line is added for each one. An empty line has a
@@ -58,7 +58,8 @@ One page each, in this order: **Pumps, Heating Elements, Temperature Probes, Val
 | Page | It asks |
 |---|---|
 | Pumps | Pump model and Power, both optional (Power is filled in for you when the model is made for one voltage, like *Topsflo TD5 (24 V DC)*), Control |
-| Heating Elements | Watts and Volts (both optional), Control |
+| Heating Elements | Heat Source (Electric Heating Element or Cooling, guessed from the name), Watts and Volts (both optional, for an electric element only; greyed for cooling), Control (it starts on the method BruControl ran it by) |
+| Gas Burners | As in the Skynet Panel, the Gas Valve is the Burner, with its Igniter built in: Gas Type, How it is lit (Pilot lit by hand or Spark Igniter), Igniter (the item on a Port that sparks it, guessed from its name; greyed for a pilot lit by hand), Flame Out safety (all optional), Control (the method it starts with). No Watts or Volts. Every item named for gas, a burner or propane comes here |
 | Temperature Probes | **Probe type** (needed): the Skynet probe types (OneWire, RTD, Thermocouple, the NTC thermistors, LM35, TMP36) |
 | Valves | **Connection Type** and **Size** (both needed), Valve type and Voltage (optional) |
 | Flow Meters | Meter type (Hall effect, turbine, oval gear, magnetic, ultrasonic, thermal mass, vortex) (needed), **Pulses per Gallon or Liter** (needed for a Hall effect, turbine or oval gear meter, greyed for the others) |
@@ -77,7 +78,7 @@ When the Skynet Panel on this computer has a **Default pipe size** set, a valve 
 NPT adapter and a female TC on each end is a **TC** valve, because it joins the manifold with Tri-Clamps. **Size** goes up to
 4 inch, in inches with millimeters, and the metric sizes, whatever units you picked.
 
-## Control (Pumps and Heating Elements)
+## Control (Pumps, Heating Elements and Gas Burners)
 
 Each line has one **Control** dropdown, as in the Skynet Panel: **On/Off, Speed (PWM), Duty Cycle, Hysteresis, PID, Deadband or
 Precise**. It is how the item is run. A pump's On/Off is always allowed as well. For a Heating Element it is the method it
