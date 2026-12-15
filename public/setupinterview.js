@@ -1053,6 +1053,17 @@ export const importVesselWords = list => { const v = importHotVessels(list); if 
   // but this needs to be the total number of Hot Side Vessels to be put on the TAB")
   return `Your .brucfg import found ${v.length} vessel${v.length === 1 ? '' : 's'}: ${andList(names)}. You can also create more vessels. The number above `
     + 'is the total number of Hot Side vessels to put on the Tab, the imported ones included.'; };
+// Which imported vessel is Vessel n (OakBarn Brewery, 2026-12-15, his 4.2 picture, spelling corrected: "if a vessel is in the import file a
+// DDLB pops up on which one to choose for vessel 1 and so on until all are chosen"): the Hot Side vessels not yet picked for another vessel
+// (by Label), and the answers a pick fills in: its Label, Used for and how it is heated
+export const importLeft = (a, list, n) => { const low = x => String(x ?? '').trim().toLowerCase(), c = vesselCountOf(a?.vesselCount) ?? 0;
+  const taken = new Set(Array.from({ length: c }, (_, i) => i + 1).filter(i => i !== n).map(i => low(a?.[`v${i}Label`])).filter(Boolean));
+  return importHotVessels(list).filter(v => !taken.has(low(v.label))); };
+const IMPORT_HEAT = { gasburner: 'gasburner', element: 'element', none: 'noheat' };
+export const importPickAnswers = (v, n) => { const p = `v${n}`, o = { [p + 'Label']: String(v?.label ?? '').trim().slice(0, 40) };
+  if (VESSEL_USES.some(([k]) => k === v?.role)) o[p + 'Use'] = v.role;
+  if (IMPORT_HEAT[v?.heat]) o[p + 'Heat'] = IMPORT_HEAT[v.heat];
+  return o; };
 // the Import Tick Box on the Plan page, shown only when the Import folder has an Importer's file (2026-12-14), and its words over it
 export const POT_IMPORT = ['import', '.brucfg Import'];
 // his words (OakBarn Brewery, 2026-12-14, his Brewer Type 3.2 picture, spelling and grammar corrected; "we can change to your brewing
