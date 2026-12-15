@@ -79,6 +79,7 @@ Every box on the Recipe tab and its Daughter Tabs is a **Skynet_Field**: it has 
 | Sparge Temperature | `skn_rcp_Sparge_Temp` |
 | PreBoil Volume | `skn_rcp_Boil_Volume` |
 | Boil Minutes | `skn_rcp_Boil_Minutes` |
+| No Boil (a Tick Box) | `skn_rcp_No_Boil` |
 | Whirlpool Minutes | `skn_rcp_Whirlpool_Minutes` |
 | Pitch At | `skn_rcp_Pitch_Temp` |
 | Grain Ratio | `skn_rcp_Grain_Ratio` |
