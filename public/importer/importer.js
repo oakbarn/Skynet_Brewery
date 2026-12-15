@@ -51,6 +51,8 @@ function show(n) {
     li.classList.toggle('jump', k !== n && canJump(k));
     li.title = k !== n && canJump(k) ? `Go to ${li.textContent}` : '';
   }
+  // Clear Page and Restart Fresh sit in the frozen bar on Boards and Tabs, else under the page list
+  const tools = $('#pageTools'); if (tools) { if (n === 5) $('#toolsSlot').append(tools); else $('#steps').after(tools); }
   pageTools();
   window.scrollTo(0, 0);
 }
@@ -175,8 +177,38 @@ async function init() {
     setHoverDelay(state.panel.hoverDelay);      // the same Hover Delay as the Panel (Rule 2.38)
     if (!state.start.windows) $('#pickBtn').title = 'Change folder works on Windows. Type the folder in the box instead.';
   } catch (e) { toast(e.message); }
+  // where you left off (OakBarn Brewery, 2026-12-15: "And in the beginning you could go to where you left off or start over (which would
+  // delete the answers?)"): the newest answers kept, on the Welcome page
+  try {
+    const lo = await api('GET', '/api/progress?latest=1');
+    if (lo?.file && lo.data) {
+      state.leftOff = lo;
+      $('#leftOffFile').textContent = lo.file.split(/[\\/]/).pop();
+      $('#leftOffWhen').textContent = lo.saved ? `(last saved ${new Date(lo.saved).toLocaleString()})` : '';
+      $('#leftOff').classList.remove('hidden');
+    }
+  } catch { /* nothing kept */ }
   show(1);
 }
+$('#leftOffYes').onclick = async () => {
+  const lo = state.leftOff; if (!lo) return;
+  state.sel = lo.file;
+  await next();
+  if (state.resume) convert({ restore: state.resume });
+};
+// Next: the same answers, from the first page, to review them (OakBarn Brewery, 2026-12-15: "we need a Next as well to just review the answers")
+$('#leftOffReview').onclick = async () => {
+  const lo = state.leftOff; if (!lo) return;
+  state.sel = lo.file;
+  await next();
+  if (state.resume) convert({ restore: { ...state.resume, sub5: 'if', partPage: 0, wPage: 0 } });
+};
+$('#leftOffNo').onclick = async () => {
+  const lo = state.leftOff; if (!lo) return;
+  if (!await ask('Start over?', `<p>The answers kept for <b>${esc(lo.file.split(/[\\/]/).pop())}</b> are deleted, and the Import starts again from its first guesses.</p>`, 'Yes, start over', 'No, keep them')) return;
+  await api('POST', '/api/progress', { file: lo.file, clear: true }).catch(e => toast(e.message));
+  state.leftOff = null; $('#leftOff').classList.add('hidden');
+};
 
 $('#next1').onclick = () => show(2);
 for (const id of ['#back2', '#back2a']) $(id).onclick = () => show(1);
@@ -468,7 +500,7 @@ function boolCells(e) {
     `<select class="itemLink" data-item="${k}" aria-label="Linked Device of ${esc(e.bru)}"><option value="">None</option>${devs.map(([key, word]) => `<option value="${esc(key)}"${key === ln ? ' selected' : ''}>${esc(word)}</option>`).join('')}</select>`];
 }
 // No box may be blank (OakBarn Brewery, 2026-11-08: "Fields cannot be blank"): the blank ones are marked red and named in a message
-async function noBlanks(box, { labelsOptional = false } = {}) {
+async function noBlanks(box, { labelsOptional = false, mandatory = false } = {}) {
   // an item left out (Import unticked) needs no Label; on the Inspectors page a blank Label is allowed (the Display Name is used)
   const labels = labelsOptional ? [] : [...box.querySelectorAll('.itemLabel:not([data-out])')].filter(b => !b.value.trim() && !b.closest('tr')?.querySelector('.itemImport:not(:checked)'));
   const fields = [...box.querySelectorAll('.pf:not(.pName):not([data-optional]), .pfUser, .pName')].filter(b => !b.disabled && !String(b.value).trim());
@@ -479,7 +511,7 @@ async function noBlanks(box, { labelsOptional = false } = {}) {
   // to the .json regardless"); a blank detail box must still be filled in (Rule 18.33)
   const skipped = await tell('Some boxes are blank', `<p>${labels.length ? `${labels.length} Label${labels.length === 1 ? ' is' : 's are'} blank. Every item needs a Label, because it is part of its suggested Skynet name: type one, tick the box to copy the Display Name, or untick Import to leave it out.` : ''}
     ${fields.length ? `${fields.length} other box${fields.length === 1 ? ' is' : 'es are'} blank or still say <b>Pick one…</b>. These answers must be filled in: if none fits, pick <b>User defined</b> and type your own words. A box marked <i>(optional)</i> may stay blank.` : ''}</p>
-    <p>The blank boxes are marked in red.${fields.length ? '' : ' Or <b>Skip</b>: the Display Name is used for each blank Label.'}</p>`, { skip: !fields.length });
+    <p>The blank boxes are marked in red.${fields.length || mandatory ? '' : ' Or <b>Skip</b>: the Display Name is used for each blank Label.'}</p>`, { skip: !fields.length && !mandatory });
   if (skipped) { labels.forEach(b => b.classList.remove('blankLabel')); return true; }
   (labels[0] ?? fields[0]).focus();
   return false;
@@ -544,7 +576,10 @@ const SKYNET_WIDGETS = [['Timer Widget', 'Timer'], ['Alarm Widget', 'Alarm'], ['
 const widgetKeep = e => (state.keepTabs ?? new Set(state.r.tabs.map(t => t.name))).has(e.tab);
 // only the kinds with a Widget on a Tab being imported get a page, so "(1 of 1)" when there is only one kind (OakBarn Brewery, 2026-11-08:
 // "Your Widget Timers (1of 2) should be Your Widget Timers (1of 1) as there is only 1")
-const widgetPages = () => [...new Set((state.r?.appItems ?? []).filter(widgetKeep).map(e => e.page))];
+// in the markup's order (OakBarn Brewery, 2026-12-15): Charts on the first row, the others on the second
+const WIDGET_ORDER = ['Charts', 'Inspectors', 'Switches', 'Timers', 'Alarms'];
+const widgetPages = () => [...new Set((state.r?.appItems ?? []).filter(widgetKeep).map(e => e.page))]
+  .sort((a, b) => (WIDGET_ORDER.indexOf(a) + 1 || 99) - (WIDGET_ORDER.indexOf(b) + 1 || 99));
 // The note beside the Widgets table (OakBarn Brewery markup, 2026-12-14), word for word with typos corrected. This first Widgets page
 // only informs, so its button is Next, not Accept.
 const WIDGETS_NOTE = `<div class="tabNote">
@@ -613,14 +648,14 @@ function widgetsPage(box) {
     <div class="card"><div class="vesWrap"><table class="itemTable"><tr><th>#</th><th>BruControl name</th>${pickHeadsOf('Widget ')}<th>Skynet Widget</th>${bool ? BOOL_HEADS : ''}${nameHeads}<th>Tab</th></tr>
     ${list.map((e, n) => row([`${n + 1}`, esc(e.bru), ...pickCells(e), esc(e.widget), ...(bool ? boolCells(e) : []), nameCell(e), importCell(e), esc(e.tab)], ['n'])).join('')}</table></div></div>`;
   box.oninput = box.onchange = pickInput;
-  state.accept = async () => { if (await noBlanks(box, { labelsOptional: page === 'Inspectors' })) forward(); };
-  // Skip ▶ on the Inspectors page (OakBarn Brewery markup, 2026-12-15: "You can totally skip Inspectors"): every Inspector is left out
-  const skip = $('#skip5a');
-  skip.classList.toggle('hidden', page !== 'Inspectors');
-  skip.onclick = () => {
+  // the first row's Labels must be filled in (Charts); on the second row they may stay blank (the Display Name is used)
+  state.accept = async () => { if (await noBlanks(box, page === 'Charts' ? { mandatory: true } : { labelsOptional: true })) forward(); };
+  // Skip ▶ on the Inspectors page (OakBarn Brewery markup, 2026-12-15: "You can totally skip Inspectors"): every Inspector is left out,
+  // then on to the Summary like every Skip
+  if (page === 'Inspectors') $('#skip5a').onclick = () => {
     state.itemPicks ??= {};
     for (const e of list) (state.itemPicks[itemKey(e)] ??= { label: '' }).skip = true;
-    saveProgress(); forward();
+    saveProgress(); goStep(steps().findIndex(([x]) => x === 'sum'));
   };
 }
 // ---- The item pages (OakBarn Brewery, 2026-11-08: "before the Vessels getting the Details of all The Elements that are an Interface
@@ -659,23 +694,13 @@ function fieldHtml(f, v, attrs, d = {}) {
   return `<select class="pf" ${attrs} data-f="${f.k}"${f.optional ? ' data-optional="1"' : ''} aria-label="${esc(f.name)}"${help}>${f.list.map(([k, n]) => `<option value="${esc(k)}"${(v ?? '') === k ? ' selected' : ''}>${esc(!k && f.optional ? 'Pick one… (optional)' : n)}</option>`).join('')}</select>` +
     (v === 'user' ? ` <input type="text" class="pfUser" ${attrs} data-f="${f.k}User" maxlength="60" value="${esc(d[f.k + 'User'] ?? '')}" placeholder="Your words" aria-label="${esc(f.name)}: your own words">` : '');
 }
-// the Control Type columns (OakBarn Brewery, 2026-11-08: "Speed becomes Control Type"): a tick box per method, then the Primary by number
-// A Heating Element's first column is Direct Only (OakBarn Brewery, 2026-11-08; Direct was On/Off until 2026-11-09): ticked, it is run by a click on it and nothing else,
-// so the other methods on its line are greyed; untick it to pick them. A pump's On/Off is always ticked and greyed.
-const onoffOnly = (d, kind) => kind === 'heater' && (d.onoffOnly ?? (d.methods ?? ['onoff']).length === 1);
-function methodCells(d, attrs, kind) {
-  const ms = d.methods ?? ['onoff'], only = onoffOnly(d, kind);
-  const box = (k, n) => {
-    const w = methodName(kind, k);
-    if (k === 'onoff') return kind === 'heater'
-      ? `<input type="checkbox" class="pm" ${attrs} data-m="onoff"${only ? ' checked' : ''} title="1. Direct Only: it is turned on and off by a click on it (or a Process) and nothing else. Untick it to pick another method" aria-label="${esc(w)}">`
-      : `<input type="checkbox" class="pm" ${attrs} data-m="onoff" checked disabled title="On/Off is always allowed (Rule 6.19)" aria-label="${esc(w)}">`;
-    return `<input type="checkbox" class="pm" ${attrs} data-m="${k}"${ms.includes(k) && !only ? ' checked' : ''}${only ? ' disabled' : ''} title="${n + 1}. ${esc(w)}: ${only ? 'untick Direct Only first' : 'tick it to allow this method'}" aria-label="${esc(w)}">`;
-  };
-  return [...METHOD_COLS.map(([k], n) => box(k, n)),
-    `<select class="pmPrimary" ${attrs} title="The method it starts with: pick its column number" aria-label="Primary method"${only ? ' disabled' : ''}>${METHOD_COLS.map(([k], n) => ms.includes(k) && (!only || k === 'onoff') ? `<option value="${k}"${d.primary === k ? ' selected' : ''}>${n + 1}. ${esc(methodName(kind, k))}</option>` : '').join('')}</select>`];
-}
-const methodHeads = kind => METHOD_COLS.map(([k], n) => `<th class="mCol">${n + 1}<br>${esc(methodName(kind, k))}</th>`).join('') + '<th>Primary (column #)</th>';
+// The Control column (OakBarn Brewery markup, 2026-12-15, Pumps page: one Control dropdown per line, like the Skynet Panel; it was 7
+// numbered tick columns and a Primary): the method the item is run by. On/Off is always there besides it (Rule 6.19); a Heating
+// Element's On/Off is Direct Only (run by a click on it and nothing else). A method that is not recommended asks first and says why.
+const controlList = () => METHOD_COLS;
+const controlOf = d => d?.primary ?? 'onoff';
+const controlCell = (d, attrs, kind) => `<select class="pmControl" ${attrs} title="How it is controlled (On/Off is always allowed as well)" aria-label="Control">${controlList(kind).map(([k]) => `<option value="${k}"${controlOf(d) === k ? ' selected' : ''}>${esc(methodName(kind, k))}${NOT_RECOMMENDED[kind]?.[k] ? ' (not recommended)' : ''}</option>`).join('')}</select>`;
+const controlHead = '<th title="How it is controlled, as in the Skynet Panel">Control</th>';
 // The note on the Pumps page (OakBarn Brewery markup, 2026-12-15), word for word with typos corrected, with the ✔ column shown beside it
 const PUMPS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
     <p>Pumps are easily imported into Skynet. The Display Name may be transferred to the Label with the check box.</p>
@@ -696,6 +721,10 @@ const HEATERS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
     <p>Heating Elements are easily imported into Skynet. The Display Name may be transferred to the Label with the check box.</p>
     <p>When BruControl had more than one Element on the same Port (for example a Hysteresis and a PWM), they are combined into one
       Heating Element, shown as <b>HE</b>, with a Label such as Big Mac Heating Element.</p>
+    <p>How Skynet treats a Heating Element: one heating element on one Port is <b>one</b> Heating Element Device. How it heats is its
+      <b>method</b>: Direct (full on or off), PWM, Duty Cycle, Hysteresis, PID, Deadband or Precise. Pick the one it starts with in the
+      <b>Control</b> column. That is all the Importer needs: every other method can be picked at any time in Skynet, on the Heating Element
+      when it is clicked, or by a Process. A Heating Element can always be turned on and off with a click as well.</p>
     <p>The Label is usually the Voice Command as well (it can be different).</p>
     <p>The Label is important in Skynet, so it cannot be left blank. Use plain language and something that tells you about it in a year.
       Do not worry about the suggested Skynet Name.</p></div>
@@ -709,16 +738,15 @@ function partsPage(box) {
     const free = pageItems('other').filter(e => page.kind !== 'other');
     const fill = i => free.length ? `<select class="pFill" data-x="${i}" title="Fill this line with an item no page has taken yet (from Other items)" aria-label="Fill with an item"><option value="">Fill with an item…</option>${free.map(e => `<option value="${esc(itemKey(e))}">${esc(e.bru)}</option>`).join('')}</select>` : '<span class="small muted">no free items</span>';
     const extraRows = p.extras.map((x, i) => row([`${found.length + i + 1}`,
-      `<input class="pf pName" data-x="${i}" data-f="name" maxlength="40" value="${esc(x.name)}" aria-label="Name">`, '<span class="small muted">new, not wired yet</span>', '', '', '', fill(i), '',
-      ...page.fields.map(f => fieldHtml(f, x[f.k], `data-x="${i}"`, x)), ...(page.methods ? methodCells(x, `data-x="${i}"`, page.kind) : [])], ['n']));
+      `<input class="pf pName" data-x="${i}" data-f="name" maxlength="40" value="${esc(x.name)}" aria-label="Name">`, '<span class="small muted">new, not wired yet</span>', '', '', '', fill(i), '', '',
+      ...page.fields.map(f => fieldHtml(f, x[f.k], `data-x="${i}"`, x)), ...(page.methods ? [controlCell(x, `data-x="${i}"`, page.kind)] : [])], ['n']));
     box.innerHTML = `<div class="card">${page.kind === 'pump' ? PUMPS_NOTE : page.kind === 'heater' ? HEATERS_NOTE : page.kind === 'valve' ? VALVES_NOTE : `<p>Every <b>${esc(page.one)}</b> found on the ports of your Interfaces (boards), on the Tabs you are importing.
         Check each line: give it a <b>Label</b> (or tick to copy its Display Name; untick <b>Import</b> to leave it out), and pick every detail. The ones filled in are guesses from
         the names, so change any that are wrong. Only a box marked <i>(optional)</i> may stay at <b>Pick one…</b>: for the others, if no choice fits, pick <b>User defined</b> and type
         your own words. An item on the wrong page can be moved with <b>Belongs on</b>. Then <b>Accept</b>.</p>`}
-      ${page.methods ? `<p><b>Control Type:</b> each numbered column is a way to control it; tick every one it may use${page.kind === 'heater'
-        ? ' (every Heating Element is turned on and off by a click on it; tick <b>Direct Only</b> when nothing else controls it, and the other columns are greyed)'
-        : ' (On/Off is always allowed)'}, then pick the <b>Primary</b> one, the method it starts with, by its column number. A method that is not recommended for
-        a ${esc(page.one)} unticks itself and says why.</p>` : ''}
+      ${page.methods ? `<p><b>Control:</b> how each ${esc(page.one)} is run, as in the Skynet Panel${page.kind === 'heater'
+        ? ': the method it starts with, the only one the Importer needs (the others can be picked at any time in Skynet; <b>Direct Only</b> is full on or off)'
+        : ' (On/Off is always allowed as well)'}. A method that is not recommended for a ${esc(page.one)} says why first.</p>` : ''}
       ${page.kind === 'valve' ? `<p>Only <b>Connection Type</b> and <b>Size</b> must be filled in: they change how the valve is drawn. Use
         <b>Set every Valve</b> to give every line the same Connection Type, Size and Voltage at once, then change any line that differs.</p>
         <p><b>Connection Type</b> is how the valve is built into your manifold, not the thread on the valve itself. For
@@ -729,10 +757,10 @@ function partsPage(box) {
         <span class="small muted">Every line follows a change here; any line can then be set differently.</span></p>` : ''}
       <p class="howMany"><label><b>How many ${esc(page.title)} do you have?</b> <input type="number" id="howMany" min="${found.length}" max="${found.length + 100}" step="1" value="${found.length + p.extras.length}"></label>
         <span class="small muted">We found ${found.length}. If you have more, type how many: an empty line is added for each one${found.length ? ', named ' + esc(page.one) + ' ' + (found.length + 1) + ' and so on' : ''}. An empty line can be filled with an item from Other items.</span></p></div>
-      <div class="card">${found.length || p.extras.length ? `<div class="vesWrap"><table class="itemTable partTable"><tr><th>#</th><th>BruControl name</th>${pickHeads}<th>Belongs on</th><th>Interface and Port</th>${page.fields.map(f => `<th${f.help ? ` title="${esc(f.help)}"` : ''}>${esc(f.name)}</th>`).join('')}${page.methods ? methodHeads(page.kind) : ''}${nameHeads}</tr>
+      <div class="card">${found.length || p.extras.length ? `<div class="vesWrap"><table class="itemTable partTable"><tr><th>#</th><th>BruControl name</th>${pickHeads}<th>Belongs on</th><th>Interface</th><th>Port</th>${page.fields.map(f => `<th${f.help ? ` title="${esc(f.help)}"` : ''}>${esc(f.name)}</th>`).join('')}${page.methods ? controlHead : ''}${nameHeads}</tr>
         ${found.map((e, i) => { const d = p.items[itemKey(e)], a = `data-i="${esc(itemKey(e))}"`;
-          return row([`${i + 1}`, e.generic ? `<b title="One Heating Element made of these BruControl Elements on one Port">HE</b><div class="small muted">${e.merged.map(esc).join('<br>')}</div>` : esc(e.bru), ...pickCells(e), belongs(e), `${esc(ifName(e.device)?.id ?? e.device)} port ${esc(e.port)}`,
-            ...page.fields.map(f => fieldHtml(f, d?.[f.k], a, d)), ...(page.methods ? methodCells(d, a, page.kind) : []), nameCell(e), importCell(e)], ['n']); }).join('')}
+          return row([`${i + 1}`, e.generic ? `<b title="One Heating Element made of these BruControl Elements on one Port">HE</b><div class="small muted">${e.merged.map(esc).join('<br>')}</div>` : esc(e.bru), ...pickCells(e), belongs(e), esc(ifName(e.device)?.id ?? e.device), esc(e.port),
+            ...page.fields.map(f => fieldHtml(f, d?.[f.k], a, d)), ...(page.methods ? [controlCell(d, a, page.kind)] : []), nameCell(e), importCell(e)], ['n', '', '', '', '', '', '', 'c', 'c']); }).join('')}
         ${extraRows.join('')}</table></div>` : `<p class="small muted">No ${esc(page.title)} found. If you have some, type how many above.</p>`}</div>`;
     return p;
   };
@@ -759,28 +787,18 @@ function partsPage(box) {
     if (t.classList.contains('pBelongs')) { (state.kindOf ??= {})[t.dataset.i] = t.value; p = draw(); saveProgress(); return; }
     if (t.classList.contains('pFill')) { if (!t.value) return; (state.kindOf ??= {})[t.value] = page.kind; p.extras.splice(Number(t.dataset.x), 1); p = draw(); saveProgress(); return; }
     const d = target(t); if (!d) return;
-    if (t.classList.contains('pm') && t.dataset.m === 'onoff' && page.kind === 'heater') {
-      // Direct Only: ticked, the other methods go; unticked, they can be picked
-      d.onoffOnly = t.checked;
-      if (t.checked) { d.methods = ['onoff']; d.primary = 'onoff'; d.override = []; }
-      p = draw(); saveProgress(); return;
+    if (t.classList.contains('pmControl')) {
+      if (ev.type !== 'change') return;
+      const k = t.value, why = NOT_RECOMMENDED[page.kind]?.[k];
+      // a method not recommended says why first, with a button to use it anyway (OakBarn Brewery, 2026-11-08)
+      if (why && !(d.override ?? []).includes(k)) {
+        if (!await ask(`${methodName(page.kind, k)} is not recommended for a ${page.one}`, `<p>${esc(why)}</p><p>You can still use it if you know your ${esc(page.one)} needs it.</p>`, 'Use it anyway', 'OK, leave it')) { t.value = controlOf(d); return; }
+        (d.override ??= []).push(k);
+      }
+      d.primary = k; d.methods = k === 'onoff' ? ['onoff'] : ['onoff', k];
+      if (page.kind === 'heater') d.onoffOnly = k === 'onoff';
+      saveProgress(); return;
     }
-    if (t.classList.contains('pm')) {
-      const k = t.dataset.m, why = NOT_RECOMMENDED[page.kind]?.[k], ms = new Set(d.methods ?? ['onoff']);
-      if (t.checked) {
-        if (why && !(d.override ?? []).includes(k)) {
-          t.checked = false;      // a method not recommended unticks itself and says why, with a button to use it anyway (OakBarn Brewery, 2026-11-08)
-          if (!await ask(`${METHOD_COLS.find(m => m[0] === k)[1]} is not recommended for a ${page.one}`, `<p>${esc(why)}</p><p>You can still use it if you know your ${esc(page.one)} needs it.</p>`, 'Use it anyway', 'OK, leave it off')) return;
-          (d.override ??= []).push(k);
-        }
-        ms.add(k);
-      } else { ms.delete(k); if (d.override) d.override = d.override.filter(x => x !== k); }
-      ms.add('onoff');
-      d.methods = METHOD_COLS.map(m => m[0]).filter(x => ms.has(x));
-      if (!d.methods.includes(d.primary)) d.primary = 'onoff';
-      p = draw(); saveProgress(); return;
-    }
-    if (t.classList.contains('pmPrimary')) { d.primary = t.value; saveProgress(); return; }
     const f = t.dataset?.f; if (!f) return;
     d[f] = t.value;
     // a pump model made for one voltage fills in its Power
@@ -805,7 +823,7 @@ function partsPage(box) {
     await ask(t.dataset.f === 'color' ? 'Pick a Color' : 'This box is needed', `<p>${esc(t.dataset.blank)}</p><p>Fill it in, or leave the page with Back.</p>`, 'OK', null);
     if (t.isConnected) t.focus();
   };
-  state.accept = async () => { if (await noBlanks(box)) forward(); };
+  state.accept = async () => { if (await noBlanks(box, { mandatory: true })) forward(); };      // first row: every Label filled in
 }
 // what the item pages send to the Schema: per kind, each found item by its Skynet name with its details, and the empty slots
 function partsToSave() {
@@ -820,10 +838,19 @@ function partsToSave() {
 }
 // ---- The order of the small steps on page 5 (OakBarn Brewery, 2026-11-08): the Interfaces, the IDs, the Tabs, the Widget pages,
 // the items on each Interface, the item pages, the Vessels and the summary. Back and Next (Accept) walk them.
+// Two rows (OakBarn Brewery markup, 2026-12-15): the first row is what the simple import into Skynet needs, so its Labels must be
+// filled in; the second row starts with the Skip page, and each of its pages can be skipped to the Summary. "Note the order of the
+// dialogs": Interfaces, IDs, Widgets, Assign, the item pages (Vessels after Floats), Charts, Other items, Interface/Ports; then Skip,
+// Tabs, Inspectors, Switches, Timers, Alarms, Summary.
 function steps() {
-  const w = state.r ? widgetPages().length + 1 : 1;
-  return [['if'], ['id'], ['tabs'], ...Array.from({ length: w }, (_, i) => ['widgets', i]), ['items'], ...PART_PAGES.map((_, i) => ['parts', i]), ['vessels'], ['sum']];
+  const wp = state.r ? widgetPages() : [], pg = k => ['parts', PART_PAGES.findIndex(p => p.kind === k)];
+  const kinds = PART_PAGES.map(p => p.kind).filter(k => k !== 'other');
+  const parts = kinds.flatMap(k => (k === 'ph' ? [['vessels'], pg(k)] : [pg(k)]));
+  return [['if'], ['id'], ['widgets', 0], ['assign'], ...parts, wp.includes('Charts') ? ['widgets', wp.indexOf('Charts') + 1] : ['charts'], pg('other'), ['items'],
+    ['skip'], ['tabs'], ...wp.filter(x => x !== 'Charts').map(x => ['widgets', wp.indexOf(x) + 1]), ['sum']];
 }
+const onSecondRow = () => { const at = stepAt(); return at >= steps().findIndex(([x]) => x === 'skip'); };
+const skippable = () => onSecondRow() && state.sub5 !== 'sum';
 const stepAt = () => steps().findIndex(([s, i]) => s === state.sub5 && (i == null || i === (s === 'parts' ? state.partPage ?? 0 : state.wPage ?? 0)));
 // go to a step; when a Label or a Show box changed since the last convert, the names are made again first
 function goStep(n) {
@@ -838,26 +865,34 @@ function goStep(n) {
 const forward = () => goStep(stepAt() + 1);
 // The small steps of Boards and Tabs, at the top of the page, to jump to (OakBarn Brewery, 2026-11-08): any step already reached
 const stepName = ([s, i]) => s === 'if' ? 'Interfaces' : s === 'id' ? 'IDs' : s === 'tabs' ? 'Tabs' : s === 'widgets' ? (i ? widgetPages()[i - 1] : 'Widgets')
-  : s === 'items' ? 'Items' : s === 'parts' ? PART_PAGES[i].title : s === 'vessels' ? 'Vessels' : 'Summary';
+  : s === 'items' ? 'Interface/Ports' : s === 'parts' ? PART_PAGES[i].title : s === 'vessels' ? 'Vessels' : s === 'assign' ? 'Assign' : s === 'skip' ? 'Skip'
+  : s === 'charts' ? 'Charts' : 'Summary';
 function drawJump5() {
   const nav = $('#jump5'); if (!nav) return;
   if (state.sub5 === 'busy' || !state.r) { nav.innerHTML = ''; return; }
   const at = stepAt(); state.max5 = Math.max(state.max5 ?? 0, at);
-  nav.innerHTML = steps().map((st, n) => n === at ? `<b class="now">${esc(stepName(st))}</b>`
-    : n <= state.max5 ? `<a href="#" data-n="${n}">${esc(stepName(st))}</a>` : `<span class="muted">${esc(stepName(st))}</span>`).join('');
+  const l = steps(), k = l.findIndex(([x]) => x === 'skip');
+  const link = (st, n) => n === at ? `<b class="now">${esc(stepName(st))}</b>`
+    : n <= state.max5 ? `<a href="#" data-n="${n}">${esc(stepName(st))}</a>` : `<span class="muted">${esc(stepName(st))}</span>`;
+  nav.innerHTML = `<div class="jumpRow">${l.slice(0, k).map((st, n) => link(st, n)).join('')}</div><div class="jumpRow">${l.slice(k).map((st, n) => link(st, n + k)).join('')}</div>`;
 }
 $('#jump5').onclick = e => { const a = e.target.closest('a[data-n]'); if (!a) return; e.preventDefault(); goStep(Number(a.dataset.n)); };
 const stepTitle = which => which === 'if' ? 'The Interfaces (boards) we found' : which === 'id' ? 'The ID column: new in Skynet' : which === 'tabs' ? 'Your Tabs (workspaces)'
-  : which === 'widgets' ? ((state.wPage ?? 0) ? `${widgetPages()[state.wPage - 1] === 'Inspectors' ? 'BruControl Inspectors' : `Your Widgets: ${widgetPages()[state.wPage - 1]}`} (${state.wPage} of ${widgetPages().length})` : 'Your Widgets (BruControl Application Elements)')
-  : which === 'vessels' ? 'Your vessels' : which === 'items' ? 'The items on each Interface'
+  : which === 'widgets' ? ((state.wPage ?? 0) ? `${widgetPages()[state.wPage - 1] === 'Inspectors' ? 'BruControl Inspectors' : widgetPages()[state.wPage - 1] === 'Charts' ? 'Your Charts' : `Your Widgets: ${widgetPages()[state.wPage - 1]}`} (${state.wPage} of ${widgetPages().length})` : 'Your Widgets (BruControl Application Elements)')
+  : which === 'vessels' ? 'Your vessels' : which === 'items' ? 'Interface/Ports: the items on each Interface' : which === 'assign' ? 'Assign: the items Skynet did not know'
+  : which === 'skip' ? 'Skip' : which === 'charts' ? 'Your Charts' : which === 'sum' ? 'Summary'
   : which === 'parts' ? `Your ${PART_PAGES[state.partPage ?? 0].title} (${(state.partPage ?? 0) + 1} of ${PART_PAGES.length})` : 'Boards and Tabs';
 function sub5(which) {
   $('#convBody').oninput = null; $('#convBody').onchange = null;
   state.sub5 = which;
   document.body.classList.toggle('wideStep', ['vessels', 'parts', 'items', 'widgets'].includes(which));      // the wide tables get the whole window
   // the page's own Back and Next walk the small steps; on the ID step Next is Accept
-  for (const id of ['#next5', '#next5a']) { $(id).classList.toggle('hidden', which === 'busy'); $(id).textContent = which === 'sum' ? 'Export ▶' : ACCEPTS.includes(which) && !(which === 'widgets' && (!(state.wPage ?? 0) || widgetPages()[state.wPage - 1] === 'Inspectors')) ? 'Accept ▶' : 'Next ▶'; }      // the first Widgets page only informs, and the Inspectors page may be skipped: Next
-  $('#skip5a').classList.add('hidden');      // Skip ▶ shows on the Inspectors page only (widgetsPage)
+  for (const id of ['#next5', '#next5a']) { $(id).classList.toggle('hidden', which === 'busy'); $(id).textContent = which === 'sum' ? 'Export ▶' : ACCEPTS.includes(which) && !NEXT_ONLY.includes(which) && !(which === 'widgets' && (!(state.wPage ?? 0) || widgetPages()[state.wPage - 1] === 'Inspectors')) ? 'Accept ▶' : 'Next ▶'; }      // the first Widgets page only informs, and the Inspectors page may be skipped: Next
+  // Skip ▶ (OakBarn Brewery markup, 2026-12-15: "All the Dialogs on the second line get a Skip button except Summary where the skip
+  // ends at"): goes straight to the Summary; the answers given so far are kept, and the pages skipped keep their first guesses
+  const sk = $('#skip5a'); sk.classList.toggle('hidden', which === 'busy' || !skippable());
+  sk.title = 'Skip the rest of these pages and go to the Summary';
+  sk.onclick = () => goStep(steps().findIndex(([x]) => x === 'sum'));
   $('#next5a').classList.toggle('hidden', which === 'busy' || which === 'items');      // the items page: Accept at the bottom, after the Labels
   $('#step5 h1').textContent = stepTitle(which);
   drawJump5(); pageTools();
@@ -908,7 +943,8 @@ function sub5(which) {
     state.accept = () => {
       const ids = {}; let changed = false;
       for (const i of box.querySelectorAll('.ifId')) { const v = i.value.trim().toUpperCase(); ids[i.dataset.name] = v; if (v !== r.interfaces.find(d => d.name === i.dataset.name)?.id) changed = true; }
-      if (changed) { state.ids = ids; convert({ to: 'tabs' }); } else sub5('tabs');
+      state.wPage = 0;      // the next page is Widgets (the page order of 2026-12-15)
+      if (changed) { state.ids = ids; convert({ to: 'widgets' }); } else sub5('widgets');
     };
     return;
   }
@@ -923,10 +959,36 @@ function sub5(which) {
     state.itemPicks ??= {};
     box.oninput = box.onchange = pickInput;
     // Accept: no Label may be blank (on the Tabs being imported); then the names are made again with the Labels
-    state.accept = async () => { if (await noBlanks(box)) forward(); };
+    state.accept = async () => { if (await noBlanks(box, { mandatory: true })) forward(); };
     return;
   }
   if (which === 'widgets') { widgetsPage(box); return; }
+  // Assign (OakBarn Brewery markup, 2026-12-15: "The assign are the other items but I only want # BruControl name, Display Name and
+  // Belongs on, on the assign dialog so that the categories are set by the user for ones it did not know")
+  if (which === 'assign') {
+    const list = pageItems('other');
+    box.innerHTML = `<div class="card"><p>These items are on your Interface Ports, but Skynet could not tell from their names what they are. Pick the
+        page each one <b>Belongs on</b>, and it is asked about there. Leave one on <b>Other items</b> when none fits.</p>
+      ${list.length ? `<div class="vesWrap"><table class="itemTable"><tr><th>#</th><th>BruControl name</th><th>Display Name</th><th>Belongs on</th></tr>
+      ${list.map((e, n) => row([`${n + 1}`, esc(e.bru), e.noDisplay ? `<span class="noDisplay">${esc(e.bru)}</span>` : esc(shownName(e)),
+        `<select class="pBelongs" data-i="${esc(itemKey(e))}" title="The page this item belongs on" aria-label="Belongs on">${PART_PAGES.map(pg => `<option value="${pg.kind}"${pg.kind === 'other' ? ' selected' : ''}>${esc(pg.title)}</option>`).join('')}</select>`], ['n'])).join('')}</table></div>`
+        : '<p>Skynet knew every item. Press <b>Next</b>.</p>'}</div>`;
+    box.onchange = e => { const t = e.target; if (!t.classList.contains('pBelongs')) return; (state.kindOf ??= {})[t.dataset.i] = t.value; saveProgress(); sub5('assign'); };
+    state.accept = forward;
+    return;
+  }
+  // the Skip page (OakBarn Brewery markup, 2026-12-15: "Create a SKIP Dialog ... it basically explains that all the next dialogs can be
+  // skipped"); its words are to come
+  if (which === 'skip') {
+    box.innerHTML = `<div class="card skipText">${SKIP_TEXT}</div>`;
+    state.accept = forward;
+    return;
+  }
+  if (which === 'charts') {
+    box.innerHTML = '<div class="card"><p>No BruControl Charts were found on the Tabs you are importing. Press <b>Next</b>.</p></div>';
+    state.accept = forward;
+    return;
+  }
   if (which === 'parts') { partsPage(box); return; }
   if (which === 'vessels') {
     box.innerHTML = vesselsHtml();
@@ -995,7 +1057,13 @@ for (const id of ['#next4', '#next4a']) $(id).onclick = async () => {
   }
   convert();
 };
-const ACCEPTS = ['id', 'tabs', 'widgets', 'items', 'parts', 'vessels'];
+const ACCEPTS = ['id', 'tabs', 'widgets', 'items', 'parts', 'vessels', 'assign', 'skip', 'charts'];
+const NEXT_ONLY = ['assign', 'skip', 'charts'];
+// the Skip page's words: the slot for OakBarn Brewery's text (2026-12-15: "I will provide the text for the skip dialog later after it is
+// built so just add a slot for the text"); until then a short stand-in
+const SKIP_TEXT = `<p>Everything the simple import into Skynet needs is done. The pages after this one (Tabs, Inspectors, Switches, Timers
+  and Alarms) can all be skipped: press <b>Skip ▶</b> to go straight to the Summary, or <b>Next ▶</b> to go through them. Anything skipped
+  keeps the Importer's first guesses, and each item's Display Name is used for its Label.</p>`;      // they only inform or move items: Next, not Accept
 for (const id of ['#back5', '#back5a']) $(id).onclick = () => state.sub5 === 'if' || state.sub5 === 'busy' ? show(4) : goStep(stepAt() - 1);
 for (const id of ['#next5', '#next5a']) $(id).onclick = () => {
   if (state.sub5 === 'if') return forward();

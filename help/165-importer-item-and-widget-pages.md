@@ -57,8 +57,8 @@ One page each, in this order: **Pumps, Heating Elements, Temperature Probes, Val
 
 | Page | It asks |
 |---|---|
-| Pumps | Pump model and Power, both optional (Power is filled in for you when the model is made for one voltage, like *Topsflo TD5 (24 V DC)*), Control Type |
-| Heating Elements | Watts and Volts (both optional), Control Type |
+| Pumps | Pump model and Power, both optional (Power is filled in for you when the model is made for one voltage, like *Topsflo TD5 (24 V DC)*), Control |
+| Heating Elements | Watts and Volts (both optional), Control |
 | Temperature Probes | **Probe type** (needed): the Skynet probe types (OneWire, RTD, Thermocouple, the NTC thermistors, LM35, TMP36) |
 | Valves | **Connection Type** and **Size** (both needed), Valve type and Voltage (optional) |
 | Flow Meters | Meter type (Hall effect, turbine, oval gear, magnetic, ultrasonic, thermal mass, vortex) (needed), **Pulses per Gallon or Liter** (needed for a Hall effect, turbine or oval gear meter, greyed for the others) |
@@ -77,20 +77,19 @@ When the Skynet Panel on this computer has a **Default pipe size** set, a valve 
 NPT adapter and a female TC on each end is a **TC** valve, because it joins the manifold with Tri-Clamps. **Size** goes up to
 4 inch, in inches with millimeters, and the metric sizes, whatever units you picked.
 
-## Control Type (Pumps and Heating Elements)
+## Control (Pumps and Heating Elements)
 
-Each numbered column is one way to control it: **1 On/Off, 2 Speed (PWM), 3 Duty Cycle, 4 Hysteresis, 5 PID, 6 Deadband,
-7 Precise.** Tick every one it may use. A pump's On/Off is always ticked. A Heating Element always has its On/Off button to turn
-it on, so its first column is **On/Off Only**: tick it when nothing else controls it, and the other columns are greyed; untick it
-to pick them. Then pick the **Primary** one, the method it starts with, by its
-column number.
+Each line has one **Control** dropdown, as in the Skynet Panel: **On/Off, Speed (PWM), Duty Cycle, Hysteresis, PID, Deadband or
+Precise**. It is how the item is run. A pump's On/Off is always allowed as well. For a Heating Element it is the method it
+starts with, the only one the Importer needs: every other method can be picked at any time in Skynet, on the Heating Element when it
+is clicked, or by a Process. Its first choice is **Direct Only**, full on or off.
 
-A method that is not recommended unticks itself and says why, with a **Use it anyway** button:
+A method that is not recommended says why first, with a **Use it anyway** button:
 
 - **A pump:** Duty Cycle, PID, Deadband and Precise switch the motor on and off many times a minute. Use On/Off, Speed (PWM) or
   Hysteresis (a Cool / Warm Pump, [Help 164](164-cool-warm-pump)).
 - **A Heating Element:** Speed (PWM) is for a pump, a fan or a motor; a heater on a PWM pin is run by Duty Cycle, PID, Deadband or Precise.
 
-A Heating Element and a Cool / Warm Pump start in their Primary method, with a one-click spot on the Tab for each other one ticked.
+A Heating Element and a Cool / Warm Pump start in the method picked under Control.
 
 ⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.
