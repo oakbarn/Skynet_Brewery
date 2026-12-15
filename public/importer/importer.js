@@ -688,7 +688,7 @@ function partState(page) {
     d.igGuessed = true;
     const stem = (e.bru ?? '').replace(/^.*?_(do|pwm|hys|duty|pid)_/i, '').replace(/_[^_]*$/, '').replace(/burner|gas|valve/ig, '').replace(/[^a-z0-9]/ig, '').toLowerCase();
     const ig = stem && (state.r.portItems ?? []).find(x => /ignit/i.test(x.bru ?? '') && (x.bru ?? '').replace(/[^a-z0-9]/ig, '').toLowerCase().includes(stem));
-    if (ig && !d.igniter) { d.igniter = ig.bru; if (!d.lit) d.lit = 'spark'; }
+    if (ig && !d.igniter) d.igniter = ig.bru;
   }
   return { p, found };
 }
@@ -755,7 +755,7 @@ const BURNERS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
     <p>How Skynet treats a Gas Burner: as in the Skynet Panel, the <b>Gas Valve is the Burner</b>, with its Igniter built in. It is
       run like a Heating Element: pick the method it starts with in the <b>Control</b> column (Direct, Duty Cycle, Hysteresis, PID or
       Deadband); every other method can be picked at any time in Skynet. A gas burner has no Watts or Volts.</p>
-    <p><b>Gas Type</b>, <b>How it is lit</b> (a pilot lit by hand, or a Spark Igniter), its <b>Igniter</b> (the item on a Port that
+    <p><b>Gas Type</b>, its <b>Igniter</b> (the item on a Port that
       sparks it) and <b>Flame Out safety</b> are good to know and may be left at Pick one.</p>
     <p>The Label is important in Skynet, so it cannot be left blank. Use plain language and something that tells you about it in a year.
       Do not worry about the suggested Skynet Name.</p></div>
@@ -862,11 +862,18 @@ function partsToSave() {
 // filled in; the second row starts with the Skip page, and each of its pages can be skipped to the Summary. "Note the order of the
 // dialogs": Interfaces, IDs, Widgets, Assign, the item pages (Vessels after Floats), Charts, Other items, Interface/Ports; then Skip,
 // Tabs, Inspectors, Switches, Timers, Alarms, Summary.
+// A category with nothing found is skipped, Next goes straight past it with nothing asked (OakBarn Brewery, 2026-12-15: "In the importer,
+// if none are found in a category skip and go to next dialog without asking"); the Summary lists them. The page you are on stays, even
+// when Belongs on just moved its last item away. Vessels stays (➕ Add a vessel).
+const emptyKinds = () => (state.r ? PART_PAGES.map(p => p.kind).filter(k => !pageItems(k).length) : []);
 function steps() {
   const wp = state.r ? widgetPages() : [], pg = k => ['parts', PART_PAGES.findIndex(p => p.kind === k)];
+  const empty = new Set(emptyKinds()), here = k => state.sub5 === 'parts' && PART_PAGES[state.partPage ?? 0]?.kind === k;
   const kinds = PART_PAGES.map(p => p.kind).filter(k => k !== 'other');
-  const parts = kinds.flatMap(k => (k === 'ph' ? [['vessels'], pg(k)] : [pg(k)]));
-  return [['if'], ['id'], ['widgets', 0], ['assign'], ...parts, wp.includes('Charts') ? ['widgets', wp.indexOf('Charts') + 1] : ['charts'], pg('other'), ['items'],
+  const parts = kinds.flatMap(k => [...(k === 'ph' ? [['vessels']] : []), ...(empty.has(k) && !here(k) ? [] : [pg(k)])]);
+  const assign = !empty.has('other') || state.sub5 === 'assign' ? [['assign']] : [];
+  const charts = wp.includes('Charts') ? [['widgets', wp.indexOf('Charts') + 1]] : state.sub5 === 'charts' ? [['charts']] : [];
+  return [['if'], ['id'], ['widgets', 0], ...assign, ...parts, ...charts, ...(empty.has('other') && !here('other') ? [] : [pg('other')]), ['items'],
     ['skip'], ['tabs'], ...wp.filter(x => x !== 'Charts').map(x => ['widgets', wp.indexOf(x) + 1]), ['sum']];
 }
 const onSecondRow = () => { const at = stepAt(); return at >= steps().findIndex(([x]) => x === 'skip'); };
@@ -903,7 +910,7 @@ const stepTitle = which => which === 'if' ? 'The Interfaces (boards) we found' :
   : which === 'widgets' ? ((state.wPage ?? 0) ? `${widgetPages()[state.wPage - 1] === 'Inspectors' ? 'BruControl Inspectors' : widgetPages()[state.wPage - 1] === 'Charts' ? 'Your Charts' : `Your Widgets: ${widgetPages()[state.wPage - 1]}`} (${state.wPage} of ${widgetPages().length})` : 'Your Widgets (BruControl Application Elements)')
   : which === 'vessels' ? 'Your vessels' : which === 'items' ? 'Interface/Ports: the items on each Interface' : which === 'assign' ? 'Assign: the items Skynet did not know'
   : which === 'skip' ? 'Skip' : which === 'charts' ? 'Your Charts' : which === 'sum' ? 'Summary'
-  : which === 'parts' ? `Your ${PART_PAGES[state.partPage ?? 0].title} (${(state.partPage ?? 0) + 1} of ${PART_PAGES.length})` : 'Boards and Tabs';
+  : which === 'parts' ? (() => { const l = steps().filter(([x]) => x === 'parts'), n = l.findIndex(([, i]) => i === (state.partPage ?? 0)); return `Your ${PART_PAGES[state.partPage ?? 0].title} (${n + 1} of ${l.length})`; })() : 'Boards and Tabs';
 function sub5(which) {
   $('#convBody').oninput = null; $('#convBody').onchange = null;
   state.sub5 = which;
@@ -1065,6 +1072,8 @@ function sub5(which) {
         <p>Names: <b>${r.names === 'bru' ? 'your BruControl names (kept after two warnings)' : 'Skynet names'}</b>.
         <b>${r.items}</b> items on a board port come in. <b>${r.placeholders}</b> other items are a <b>Placeholder</b> on their Tab, where
         BruControl had them, until the next steps bring them in. Tab backgrounds are left out for now.</p>
+        ${(() => { const l = [...emptyKinds().filter(k => k !== 'other').map(k => PART_PAGES.find(p => p.kind === k).title), ...(widgetPages().includes('Charts') ? [] : ['Charts'])];
+          return l.length ? `<p>None found, so these pages were skipped: <b>${l.map(esc).join(', ')}</b>. If you have any, they are easy to add in Skynet.</p>` : ''; })()}
         ${r.charts ? `<p><b>${r.charts}</b> BruControl Chart(s) are now Skynet <b>Graph Widgets</b>, with the same span, refresh, grid lines, colors and channels.</p>` : ''}</div>
       <div class="cards two"><div><h3>Interfaces (boards)</h3><table><tr><th>Interface</th><th>ID</th><th>Items</th><th>Import</th></tr>
         ${r.interfaces.map(d => row([esc(d.name), esc(d.id), d.items, state.keepIfs?.has(d.name) ? '✓' : '✗'], ['', '', 'n', 'c'])).join('')}</table>

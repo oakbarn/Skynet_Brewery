@@ -51,15 +51,15 @@ A Widget's suggested name is `wgt_`, its kind, the Label and the Tab ID, for exa
 One page each, in this order: **Pumps, Heating Elements, Gas Burners, Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors
 (PSI), Hydrometers, Volume Meters, Floats, Digital Inputs, Other items.**
 
-- A page lists only the items found in your config file: no extra lines are added here. When none are found, the page says so:
-  if you have any, they are easy to add in Skynet. Only the **Vessels** page can add one the Importer missed.
+- A page lists only the items found in your config file: no extra lines are added here. A page with none found is skipped: Next goes
+  straight past it, and the Summary lists the pages skipped (if you have any, they are easy to add in Skynet). Only the **Vessels** page can add one the Importer missed.
 - **Belongs on** moves a line to the page it belongs on, for example a flow meter that landed in Other items.
 
 | Page | It asks |
 |---|---|
 | Pumps | Pump model and Power, both optional (Power is filled in for you when the model is made for one voltage, like *Topsflo TD5 (24 V DC)*), Control |
 | Heating Elements | Heat Source (Electric Heating Element or Cooling, guessed from the name), Watts and Volts (both optional, for an electric element only; greyed for cooling), Control (it starts on the method BruControl ran it by) |
-| Gas Burners | As in the Skynet Panel, the Gas Valve is the Burner, with its Igniter built in: Gas Type, How it is lit (Pilot lit by hand or Spark Igniter), Igniter (the item on a Port that sparks it, guessed from its name; greyed for a pilot lit by hand), Flame Out safety (all optional), Control (the method it starts with). No Watts or Volts. Every item named for gas, a burner or propane comes here |
+| Gas Burners | As in the Skynet Panel, the Gas Valve is the Burner, with its Igniter built in: Gas Type, Igniter (the item on a Port that sparks it, guessed from its name), Flame Out safety (all optional), Control (the method it starts with). No Watts or Volts. Every item named for gas, a burner or propane comes here |
 | Temperature Probes | **Probe type** (needed): the Skynet probe types (OneWire, RTD, Thermocouple, the NTC thermistors, LM35, TMP36) |
 | Valves | **Connection Type** and **Size** (both needed), Valve type and Voltage (optional) |
 | Flow Meters | Meter type (Hall effect, turbine, oval gear, magnetic, ultrasonic, thermal mass, vortex) (needed), **Pulses per Gallon or Liter** (needed for a Hall effect, turbine or oval gear meter, greyed for the others) |

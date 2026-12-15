@@ -51,15 +51,15 @@ Le Suggested Name d'un Widget est `wgt_`, sa sorte, le Label et l'ID du Tab, par
 Une page chacune, dans cet ordre : **Pumps, Heating Elements, Gas Burners, Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors
 (PSI), Hydrometers, Volume Meters, Floats, Digital Inputs, Other items.**
 
-- Une page liste seulement les éléments trouvés dans votre fichier de configuration : aucune ligne en plus n'est ajoutée ici. Quand aucun n'est trouvé,
-  la page le dit : si vous en avez, ils sont faciles à ajouter dans Skynet. Seule la page **Vessels** peut ajouter une cuve que l'Importer a manquée.
+- Une page liste seulement les éléments trouvés dans votre fichier de configuration : aucune ligne en plus n'est ajoutée ici. Une page où aucun n'est trouvé
+  est sautée : Next passe directement à la suivante, et le résumé (Summary) liste les pages sautées (si vous en avez, ils sont faciles à ajouter dans Skynet). Seule la page **Vessels** peut ajouter une cuve que l'Importer a manquée.
 - **Belongs on** déplace une ligne vers la page où elle va, par exemple un débitmètre arrivé dans Other items.
 
 | Page | Elle demande |
 |---|---|
 | Pumps | Pump model et Power, tous deux facultatifs (Power est rempli pour vous quand le modèle est fait pour une seule tension, comme *Topsflo TD5 (24 V DC)*), Control |
 | Heating Elements | Heat Source (résistance électrique ou refroidissement, deviné d'après le nom), Watts et Volts (tous deux facultatifs, pour une résistance électrique seulement ; grisés pour le refroidissement), Control (elle démarre sur la méthode avec laquelle BruControl la commandait) |
-| Gas Burners | Comme dans le Skynet Panel, la Gas Valve est le brûleur, avec son allumeur intégré : Gas Type, How it is lit (veilleuse allumée à la main ou allumeur à étincelle), Igniter (l'élément sur un Port qui l'allume, deviné d'après son nom ; grisé pour une veilleuse allumée à la main), Flame Out safety (tous facultatifs), Control (la méthode avec laquelle il démarre). Pas de Watts ni de Volts. Chaque élément nommé pour le gaz, un brûleur ou le propane vient ici |
+| Gas Burners | Comme dans le Skynet Panel, la Gas Valve est le brûleur, avec son allumeur intégré : Gas Type, Igniter (l'élément sur un Port qui l'allume, deviné d'après son nom), Flame Out safety (tous facultatifs), Control (la méthode avec laquelle il démarre). Pas de Watts ni de Volts. Chaque élément nommé pour le gaz, un brûleur ou le propane vient ici |
 | Temperature Probes | **Probe type** (nécessaire) : les types de sondes Skynet (OneWire, RTD, Thermocouple, les thermistances NTC, LM35, TMP36) |
 | Valves | **Connection Type** et **Size** (tous deux nécessaires), Valve type et Voltage (facultatifs) |
 | Flow Meters | Meter type (effet Hall, turbine, engrenages ovales, magnétique, ultrasons, massique thermique, vortex) (nécessaire), **Pulses per Gallon or Liter** (nécessaire pour un débitmètre à effet Hall, à turbine ou à engrenages ovales, grisé pour les autres) |
