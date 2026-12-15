@@ -320,6 +320,38 @@ export function recipeTotals(r, d = {}, mp = null, strikeOffC = 0) {
     hops: (r?.ingredients?.hops || []).length, yeasts: (r?.ingredients?.yeasts || []).length, miscs: (r?.ingredients?.miscs || []).length };
 }
 
+// ---- Resize a Recipe to the equipment on the Schema (Rule 17.26; OakBarn Brewery, 2026-12-15: "Resize to equipment on Schema so that
+// the recipe can be resized up or down"; "So if ticked, it would need the gallons (or litres) of the new recipe"). With Resize ticked on
+// the Recipe tab, a new Brew Length (the gallons or liters of the new recipe) or a new Brew on Tab resizes the whole Recipe:
+// - every amount goes up or down with the Brew Length (factor = new / old): fermentables, hops, Adjuncts (Misc), water, starter,
+//   yeast (Packs round up to whole packs, never below 1); Adjuncts counted in tablets, packs or items go to the nearest half, never below one half;
+// - grains and adjuncts (the mashed ones) also follow the Brewhouse Efficiency of the old and new Brew on Tab, so the Expected Gravity
+//   stays the same on the new equipment (a 72 % Tab to an 80 % Tab needs less grain); extracts and sugars do not (they give all their sugar);
+// - the hops scale with the volume, so the IBU stays the same (Tinseth: same gravity, same mg per liter);
+// - the PreBoil Volume keeps its difference to the Brew Length (boil off and losses do not grow with the batch).
+// r: the Recipe (changed in place). toL: the new Brew Length in liters. fromEff/toEff: the old and new Brew on Tab's Efficiency (%).
+// Returns { factor, grainFactor } or null when nothing can be resized (no Brew Length).
+const COUNT_UNITS = ['items', 'tablet', 'pack'];
+export function resizeRecipe(r, toL, fromEff = null, toEff = null) {
+  const old = n(r?.volumes?.batchLiters), nw = n(toL);
+  if (!(old > 0) || !(nw > 0)) return null;
+  const f = nw / old, effF = n(fromEff) > 0 && n(toEff) > 0 ? n(fromEff) / n(toEff) : 1, gf = f * effF;
+  const sc = (v, k, d = 4) => v === null || v === undefined || v === '' || !Number.isFinite(+v) ? v : round(+v * k, d);
+  const i = r.ingredients || {};
+  for (const x of i.fermentables || []) x.kg = sc(x.kg, mashedFerm(x) ? gf : f);
+  for (const x of i.hops || []) x.kg = sc(x.kg, f, 5);
+  for (const x of i.miscs || []) x.amount = COUNT_UNITS.includes(x.unit) ? (n(x.amount) > 0 ? Math.max(0.5, Math.round(n(x.amount) * f * 2) / 2) : x.amount) : sc(x.amount, f, 3);
+  for (const x of i.yeasts || []) {
+    x.amount = (x.unit || 'Packs') === 'Packs' ? (n(x.amount) > 0 ? Math.max(1, Math.ceil(n(x.amount) * f - 0.05)) : x.amount) : sc(x.amount, f, 2);
+    x.starterL = sc(x.starterL, f, 2);
+  }
+  for (const x of i.waters || []) x.liters = sc(x.liters, f, 2);
+  const boil = r.volumes.boilLiters;
+  if (boil !== null && boil !== undefined && boil !== '' && Number.isFinite(+boil)) r.volumes.boilLiters = round(Math.max(+boil + nw - old, nw), 3);
+  r.volumes.batchLiters = round(nw, 3);
+  return { factor: round(f, 4), grainFactor: round(gf, 4) };
+}
+
 // The hop amount to use when the hops on hand have a different alpha acid than the recipe (Fritz's Batch Tab "Hop OZ" from
 // "AAU (Recipe)" and "AAU (Actual)"): the same alpha acid units, so kg x recipe alpha / actual alpha.
 export const hopKgToUse = h => n(h.alphaActual) > 0 && n(h.alpha) > 0 ? n(h.kg) * n(h.alpha) / n(h.alphaActual) : n(h.kg);

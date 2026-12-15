@@ -7638,6 +7638,20 @@ the warnings based on that"). Every Equipment Profile, and every Tab's own Equip
 Help 99 and 28. **Both programs:** the BruControl Import makes no Equipment Profiles; nothing changes there.
 **Both programs:** the BruControl Import has no Recipe Steps; a Brew Day built from the Brew Process gets them from the Skynet templates.
 
+17.26 **Resize a Recipe to the equipment on the Schema** (OakBarn Brewery, 2026-12-15: "Resize to equipment on Schema so that the recipe
+can be resized up or down"; "So if ticked, it would need the gallons (or litres) of the new recipe"). The **Resize** tick sits in the
+Recipe tab's **Brew Length** box (not saved; Undo puts the Recipe back as saved). Ticked:
+1. **A new Brew Length** (the gallons or liters of the new Recipe) resizes every amount by new / old: fermentables, hops (dry hops too),
+   Adjuncts, water, yeast and starter. Yeast in Packs rounds up to whole packs, never below 1; Adjuncts in tablets, packs or items go to
+   the nearest half, never below one half.
+2. **A new Brew on Tab** resizes the grains and adjuncts (the mashed ones) by old Efficiency / new Efficiency (Rule 17.13, each Tab's own),
+   so the Expected Gravity stays the same on the new equipment; extracts and sugars give all their sugar and do not change. A Tab with no
+   Efficiency leaves them as they are.
+3. The Expected Gravity and IBU stay the same (same gravity, same hop mg per liter). The PreBoil Volume keeps its difference to the Brew
+   Length (boil off and losses do not grow with the batch); the Strike and Sparge numbers are worked out again (as Calculate, with no save).
+Not ticked, the Brew Length is a plain number, as before. Help 99. **Both programs:** the BruControl Import has no Recipes; nothing
+changes there.
+
 ## 18. General Dialog Rules
 
 Fritz's **New General Dialog Rules** (2026-11-02, thread "Add the New General Dialog Rules"). His drawing of the layout is
