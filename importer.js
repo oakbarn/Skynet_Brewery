@@ -252,7 +252,7 @@ async function api(req, res, p, q) {
   // Make the Import Copy of the config file and convert the copy (Fritz, 2026-11-06). The first pass brings in the items on a
   // board port and the Tabs; everything else is a Placeholder on its Tab. names: 'skynet' (default) or 'bru' (Rule 15.1).
   if (p === '/api/convert' && m === 'POST') {
-    const { file, names, copyMedia, ids, units, labels, shows, styles, links } = await body(req);
+    const { file, names, copyMedia, ids, units, labels, shows, styles, links, skips } = await body(req);
     if (!isConfig(file) || !fs.existsSync(file)) return json(res, 400, { error: 'Pick a BruControl config file (.brucfg) or backup (.bak) first.' });
     if (fs.statSync(file).size > MAX_CONFIG) return json(res, 400, { error: 'That file is too big to be a BruControl config file.' });
     // any .bak can be picked, so check it really is a BruControl config file inside before the Import Copy is made
@@ -279,14 +279,16 @@ async function api(req, res, p, q) {
       shows: shows && typeof shows === 'object' ? Object.fromEntries(Object.entries(shows).filter(([k, v]) => /^[\w-]{1,64}$/.test(k) && typeof v === 'boolean').slice(0, 2000)) : {},
       // a Boolean Widget's Style and Linked Device from the Switches page (Rule 1.20), by BruControl element ID
       styles: styles && typeof styles === 'object' ? Object.fromEntries(Object.entries(styles).filter(([k, v]) => /^[\w-]{1,64}$/.test(k) && typeof v === 'string' && /^\w{1,20}$/.test(v)).slice(0, 2000)) : {},
-      links: links && typeof links === 'object' ? Object.fromEntries(Object.entries(links).filter(([k, v]) => /^[\w-]{1,64}$/.test(k) && typeof v === 'string' && /^[\w-]{1,64}$/.test(v)).slice(0, 2000)) : {} });
+      links: links && typeof links === 'object' ? Object.fromEntries(Object.entries(links).filter(([k, v]) => /^[\w-]{1,64}$/.test(k) && typeof v === 'string' && /^[\w-]{1,64}$/.test(v)).slice(0, 2000)) : {},
+      // the items left out on the Importer pages (Import tick unticked, 2026-12-15), by BruControl element ID
+      skips: Array.isArray(skips) ? skips.filter(k => typeof k === 'string' && /^[\w-]{1,64}$/.test(k)).slice(0, 5000) : [] });
     // the Look (Rule 2.39): the Skynet Look closest to the BruControl theme, Office Black when it is not found
     const bt = findBruControlTheme([...CANDIDATES, path.dirname(file)]);
     const look = themeOf(bruThemeToLook(bt?.theme));
     r.conv.theme = look.key;
     for (const w of r.conv.workspaces ?? []) if (!w.color && !w.style) Object.assign(w, newTabLook(look.key));     // each Tab is new: the Look's Tab colors
     // the item pages (Pumps, Heaters, Probes, Valves, Flow Meters, Other): each item's kind and first guesses (OakBarn Brewery, 2026-11-08)
-    { const byName = new Map((r.conv.elements ?? []).map(e => [e.name, e]));
+    { const byName = new Map([...(r.conv.elements ?? []), ...(r.leftOut ?? [])].map(e => [e.name, e]));      // a left-out item keeps its page
       for (const it of r.report.portItems ?? []) { const el = byName.get(it.name); it.kind = itemKind(el); it.guess = guessPartDetails(el ?? {}, it.kind); } }
     r.conv.units = units === 'Metric' ? 'Metric' : 'US';      // asked at the start (OakBarn Brewery, 2026-11-08)
     r.report.units = r.conv.units;

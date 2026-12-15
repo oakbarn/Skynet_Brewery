@@ -8,7 +8,7 @@ Chaque page marche de la même façon, et chaque réponse est gardée un instant
 | Colonne | Ce que c'est |
 |---|---|
 | Display Name | les mots que BruControl montrait avec l'élément ; grisé quand il n'y en avait pas (alors son nom BruControl est montré) |
-| ✔ | cochez-le pour copier le Display Name dans la case Label |
+| ✔ | Click to Import : coché au départ ; décochez-le pour laisser l'élément hors du Schema (sa ligne est grisée, et son Label peut rester vide). Un clic sur le Display Name le copie dans la case Label |
 | Label | vos propres mots pour lui (HLT, Mash Tun ...). C'est le Label dans Skynet et une partie de son Suggested Name. Jamais vide |
 | Show | coché : le Label est affiché avec lui sur le Tab. Il commence comme BruControl affichait le nom |
 | Skynet Name | le nom Skynet proposé fait avec votre Label ; il change pendant que vous tapez. Tant que vous n'avez pas tapé de Label, il est fait avec le Display Name, grisé |

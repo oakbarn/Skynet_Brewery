@@ -374,17 +374,20 @@ const showOf = e => pickOf(e)?.show ?? e.show !== false;
 // Label changes; until then it is made with the Display Name, greyed
 const nmLabel = (e, label) => label?.trim() ? esc(nameWith(e, label)) : `<span class="muted" title="Made with the Display Name until you type a Label">${esc(nameWith(e, shownName(e)))}</span>`;
 // The cells every item line has (OakBarn Brewery, 2026-11-08: "Pumps (and all items) get the Display Name / tick / Label (and Show)
-// treatment"): Display Name, the tick box that copies it, the Label box (blank to start), and Show (ticked as it was in BruControl)
+// treatment"): Display Name (a click copies it into the Label box), the Import tick (OakBarn Brewery markup, 2026-12-15: "Click to Import";
+// ticked to start, unticked = the item is left out of the Schema), the Label box (blank to start), and Show (ticked as it was in BruControl)
+const skipOf = e => pickOf(e)?.skip === true;
 function pickCells(e, out = false) {
-  const k = esc(itemKey(e)), pick = pickOf(e);
-  return [e.noDisplay ? `<span class="noDisplay" title="No Display Name in BruControl: the BruControl name is shown greyed instead">${esc(e.bru)}</span>` : esc(shownName(e)),
-    `<input type="checkbox" class="itemTick" data-item="${k}" data-copy="${esc(shownName(e))}"${pick?.tick ? ' checked' : ''} title="Copy the Display Name into the Label box" aria-label="Copy the Display Name of ${esc(e.bru)}">`,
+  const k = esc(itemKey(e)), shown = esc(shownName(e)), pick = pickOf(e);
+  const copy = inner => `<span class="copyName" data-item="${k}" data-copy="${shown}" role="button" tabindex="0" title="Click to copy the Display Name into the Label box">${inner}</span>`;
+  return [copy(e.noDisplay ? `<span class="noDisplay" title="No Display Name in BruControl: the BruControl name is shown greyed instead">${esc(e.bru)}</span>` : shown),
+    `<input type="checkbox" class="itemTick" data-item="${k}"${skipOf(e) ? '' : ' checked'}${out ? ' disabled' : ''} title="Ticked: this item is imported. Untick it to leave it out." aria-label="Import ${esc(e.bru)}">`,
     `<input type="text" class="itemLabel" data-item="${k}"${out ? ' data-out="1"' : ''} maxlength="40" value="${esc(pick?.label ?? '')}" title="${out ? 'This item is on a Tab you left out, so it is not imported' : 'Your Label for this item: the words you use for it'}" aria-label="Label of ${esc(e.bru)}">`,
     `<input type="checkbox" class="itemShow" data-item="${k}"${showOf(e) ? ' checked' : ''} title="Ticked: the Label is shown with it on the Tab (it starts as BruControl showed the name)" aria-label="Show the Label of ${esc(e.bru)}">`];
 }
 // the words under the Label, Show and Skynet Name column names (OakBarn Brewery markup, 2026-12-15), the same on every page
 const colNote = t => `<div class="colNote">${t}</div>`;
-const pickHeadsOf = (what = '') => `<th>Display Name</th><th title="Tick to copy the Display Name into the Label box">✔</th><th>Label${colNote('In plain terms you will understand a year from now')}</th><th title="Ticked: the Label is shown on the Tab, as BruControl showed the name">Show${colNote(`Display the ${what}Label on the Tab (screen)`)}</th>`;
+const pickHeadsOf = (what = '') => `<th title="Click a Display Name to copy it into the Label box">Display Name${colNote('Click one to copy it into the Label')}</th><th title="Ticked: the item is imported. Unticked: it is left out.">✔${colNote('Click to Import')}</th><th>Label${colNote('In plain terms you will understand a year from now')}</th><th title="Ticked: the Label is shown on the Tab, as BruControl showed the name">Show${colNote(`Display the ${what}Label on the Tab (screen)`)}</th>`;
 const pickHeads = pickHeadsOf();
 const nameCell = e => `<code class="nmLabel" data-item="${esc(itemKey(e))}">${nmLabel(e, pickOf(e)?.label)}</code>`;
 const nameHeads = `<th title="The suggested Skynet name, made with your Label (it changes as you type). Until a Label is typed it is made with the Display Name, greyed.">Skynet Name${colNote('Skynet suggested name (read only now)')}</th>`;
@@ -396,11 +399,11 @@ function pickInput(ev) {
   if (!k || !t.matches?.('.itemTick, .itemLabel, .itemShow, .itemStyle, .itemLink')) return false;
   state.itemPicks ??= {};
   const e = allItems().find(x => itemKey(x) === k);
-  const p = state.itemPicks[k] ??= { tick: false, label: '' };
-  if (t.classList.contains('itemTick')) {
-    p.tick = t.checked;
-    // ticking copies the Display Name into the Label box (OakBarn Brewery, 2026-11-08)
-    if (t.checked) { const l = t.closest('tr').querySelector('.itemLabel'); l.value = p.label = t.dataset.copy; l.classList.remove('blankLabel'); }
+  const p = state.itemPicks[k] ??= { label: '' };
+  if (t.classList.contains('itemTick')) {      // the Import tick: unticked, the item is left out (2026-12-15)
+    p.skip = !t.checked;
+    t.closest('tr')?.classList.toggle('skipped', p.skip);
+    if (p.skip) t.closest('tr')?.querySelector('.itemLabel')?.classList.remove('blankLabel');
   }
   if (t.classList.contains('itemLabel')) { p.label = t.value; if (t.value.trim()) t.classList.remove('blankLabel'); }
   if (t.classList.contains('itemShow')) p.show = t.checked;
@@ -410,14 +413,22 @@ function pickInput(ev) {
   saveProgress();
   return true;
 }
-// the Labels and Show boxes as the convert gets them (by BruControl element ID)
+// a click on a Display Name copies it into the Label box (the ✔ tick did this before 2026-12-15)
+document.addEventListener('click', ev => copyName(ev.target.closest?.('.copyName')));
+document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.matches?.('.copyName')) copyName(ev.target); });
+function copyName(c) {
+  const l = c?.closest('tr')?.querySelector('.itemLabel'); if (!l || l.disabled) return;
+  l.value = c.dataset.copy; l.classList.remove('blankLabel');
+  l.dispatchEvent(new Event('input', { bubbles: true }));
+}
+// the Labels and Show boxes as the convert gets them (by BruControl element ID), and the items left out (Import unticked)
 const picksSent = () => {
-  const labels = {}, shows = {}, styles = {}, links = {};
+  const labels = {}, shows = {}, styles = {}, links = {}, skips = [];
   for (const [k, p] of Object.entries(state.itemPicks ?? {})) {
     if (p.label?.trim()) labels[k] = p.label.trim(); if (typeof p.show === 'boolean') shows[k] = p.show;
-    if (p.style) styles[k] = p.style; if (p.link) links[k] = p.link;
+    if (p.style) styles[k] = p.style; if (p.link) links[k] = p.link; if (p.skip === true) skips.push(k);
   }
-  return { labels, shows, styles, links };
+  return { labels, shows, styles, links, skips };
 };
 // A Boolean Widget's Style and Linked Device (Rule 1.20, OakBarn Brewery 2026-11-09: "Think of it like a clone in the action but a
 // Switch, slider or Led in appearance"): the same choices as its Properties in the Panel (public/semi.js)
@@ -429,13 +440,14 @@ function boolCells(e) {
     `<select class="itemLink" data-item="${k}" aria-label="Linked Device of ${esc(e.bru)}"><option value="">None</option>${devs.map(([key, word]) => `<option value="${esc(key)}"${key === ln ? ' selected' : ''}>${esc(word)}</option>`).join('')}</select>`];
 }
 // No box may be blank (OakBarn Brewery, 2026-11-08: "Fields cannot be blank"): the blank ones are marked red and named in a message
-async function noBlanks(box) {
-  const labels = [...box.querySelectorAll('.itemLabel:not([data-out])')].filter(b => !b.value.trim());
+async function noBlanks(box, { labelsOptional = false } = {}) {
+  // an item left out (Import unticked) needs no Label; on the Inspectors page a blank Label is allowed (the Display Name is used)
+  const labels = labelsOptional ? [] : [...box.querySelectorAll('.itemLabel:not([data-out])')].filter(b => !b.value.trim() && !b.closest('tr')?.querySelector('.itemTick:not(:checked)'));
   const fields = [...box.querySelectorAll('.pf:not(.pName):not([data-optional]), .pfUser, .pName')].filter(b => !b.disabled && !String(b.value).trim());
   for (const b of box.querySelectorAll('.itemLabel, .pf, .pfUser')) b.classList.remove('blankLabel', 'blankField');
   labels.forEach(b => b.classList.add('blankLabel')); fields.forEach(b => b.classList.add('blankField'));
   if (!labels.length && !fields.length) return true;
-  await tell('Some boxes are blank', `<p>${labels.length ? `${labels.length} Label${labels.length === 1 ? ' is' : 's are'} blank. Every item needs a Label, because it is part of its suggested Skynet name: type one, or tick the box to copy the Display Name.` : ''}
+  await tell('Some boxes are blank', `<p>${labels.length ? `${labels.length} Label${labels.length === 1 ? ' is' : 's are'} blank. Every item needs a Label, because it is part of its suggested Skynet name: type one, click its Display Name to copy it, or untick it to leave it out.` : ''}
     ${fields.length ? `${fields.length} other box${fields.length === 1 ? ' is' : 'es are'} blank or still say <b>Pick one…</b>. These answers must be filled in: if none fits, pick <b>User defined</b> and type your own words. A box marked <i>(optional)</i> may stay blank.` : ''}</p>
     <p>The blank boxes are marked in red.</p>`);
   (labels[0] ?? fields[0]).focus();
@@ -454,7 +466,7 @@ function itemsHtml(r) {
       settings and puts them in the item's <b>Label</b> in Skynet. The Label can be shown on the Tab just like the Display Name was in BruControl
       (the <b>Show</b> box, ticked as BruControl showed it), and it is also the <b>Label part of the suggested Skynet name</b>.</p>
       <p>Give every item a Label using <b>the words you use when you describe your brewery</b> to someone, like HLT, Mash Tun or Boil Kettle.
-      Tick an item's box to copy its Display Name into its Label box, then change it if you like. The <b>Skynet Name</b> column
+      Click an item's Display Name to copy it into its Label box, then change it if you like. Untick <b>✔</b> to leave an item out. The <b>Skynet Name</b> column
       is made with your Label and changes as you type.</p>
       <p><b>Why there is no "tick them all" box:</b> each item must be looked at on its own. A BruControl name is often a code only its
       builder knows, like <code>M_6_B_1</code>, while the Label should say what it is in your brewery, like <i>HLT</i> or <i>HLT Drain Valve</i>.
@@ -557,7 +569,7 @@ function widgetsPage(box) {
     <div class="card"><div class="vesWrap"><table class="itemTable"><tr><th>#</th><th>BruControl name</th>${pickHeadsOf('Widget ')}<th>Skynet Widget</th>${nameHeads}<th>Tab</th></tr>
     ${list.map((e, n) => row([`${n + 1}`, esc(e.bru), ...pickCells(e), esc(e.widget), nameCell(e), esc(e.tab)], ['n'])).join('')}</table></div></div>`
     : `<div class="card"><p>Your BruControl <b>${esc(page)}</b>, each now a Skynet <b>${esc(list[0]?.widget ?? 'Widget')}</b>. Give each one a
-      <b>Label</b> (tick the box to copy its Display Name), and keep <b>Show</b> ticked to show the Label on the Tab. A Widget's suggested
+      <b>Label</b> (click its Display Name to copy it; untick <b>✔</b> to leave one out), and keep <b>Show</b> ticked to show the Label on the Tab. A Widget's suggested
       Skynet name is <code>wgt_</code>, its kind, the Label and the Tab ID (Rule 3.14). No Label may be blank. Then <b>Accept</b>.</p>
       ${bool ? `<p>Each one becomes a Skynet <b>Boolean Widget</b> (Rule 1.20). Pick <b>Becomes</b>: which Boolean Widget it is (Switch, Slider, Checkbox,
       Lighted Button, Push Button, Pulse Button or LED). Each is its own Widget, so once imported a Slider stays a Slider. Pick a <b>Linked
@@ -566,7 +578,15 @@ function widgetsPage(box) {
     <div class="card"><div class="vesWrap"><table class="itemTable"><tr><th>#</th><th>BruControl name</th>${pickHeadsOf('Widget ')}<th>Skynet Widget</th>${bool ? BOOL_HEADS : ''}${nameHeads}<th>Tab</th></tr>
     ${list.map((e, n) => row([`${n + 1}`, esc(e.bru), ...pickCells(e), esc(e.widget), ...(bool ? boolCells(e) : []), nameCell(e), esc(e.tab)], ['n'])).join('')}</table></div></div>`;
   box.oninput = box.onchange = pickInput;
-  state.accept = async () => { if (await noBlanks(box)) forward(); };
+  state.accept = async () => { if (await noBlanks(box, { labelsOptional: page === 'Inspectors' })) forward(); };
+  // Skip ▶ on the Inspectors page (OakBarn Brewery markup, 2026-12-15: "You can totally skip Inspectors"): every Inspector is left out
+  const skip = $('#skip5a');
+  skip.classList.toggle('hidden', page !== 'Inspectors');
+  skip.onclick = () => {
+    state.itemPicks ??= {};
+    for (const e of list) (state.itemPicks[itemKey(e)] ??= { label: '' }).skip = true;
+    saveProgress(); forward();
+  };
 }
 // ---- The item pages (OakBarn Brewery, 2026-11-08: "before the Vessels getting the Details of all The Elements that are an Interface
 // Element and divide them in to pages: Pumps, Heaters, Probes, Valves, Flow ... Always begin with How Many and if you found 3, and the
@@ -633,7 +653,7 @@ function partsPage(box) {
       `<input class="pf pName" data-x="${i}" data-f="name" maxlength="40" value="${esc(x.name)}" aria-label="Name">`, '<span class="small muted">new, not wired yet</span>', '', '', '', fill(i), '',
       ...page.fields.map(f => fieldHtml(f, x[f.k], `data-x="${i}"`, x)), ...(page.methods ? methodCells(x, `data-x="${i}"`, page.kind) : [])], ['n']));
     box.innerHTML = `<div class="card"><p>Every <b>${esc(page.one)}</b> found on the ports of your Interfaces (boards), on the Tabs you are importing.
-        Check each line: give it a <b>Label</b> (or tick to copy its Display Name), and pick every detail. The ones filled in are guesses from
+        Check each line: give it a <b>Label</b> (or click its Display Name to copy it; untick <b>✔</b> to leave it out), and pick every detail. The ones filled in are guesses from
         the names, so change any that are wrong. Only a box marked <i>(optional)</i> may stay at <b>Pick one…</b>: for the others, if no choice fits, pick <b>User defined</b> and type
         your own words. An item on the wrong page can be moved with <b>Belongs on</b>. Then <b>Accept</b>.</p>
       ${page.methods ? `<p><b>Control Type:</b> each numbered column is a way to control it; tick every one it may use${page.kind === 'heater'
@@ -777,7 +797,8 @@ function sub5(which) {
   state.sub5 = which;
   document.body.classList.toggle('wideStep', ['vessels', 'parts', 'items', 'widgets'].includes(which));      // the wide tables get the whole window
   // the page's own Back and Next walk the small steps; on the ID step Next is Accept
-  for (const id of ['#next5', '#next5a']) { $(id).classList.toggle('hidden', which === 'busy'); $(id).textContent = ACCEPTS.includes(which) && !(which === 'widgets' && !(state.wPage ?? 0)) ? 'Accept ▶' : 'Next ▶'; }      // the first Widgets page only informs: Next
+  for (const id of ['#next5', '#next5a']) { $(id).classList.toggle('hidden', which === 'busy'); $(id).textContent = ACCEPTS.includes(which) && !(which === 'widgets' && (!(state.wPage ?? 0) || widgetPages()[state.wPage - 1] === 'Inspectors')) ? 'Accept ▶' : 'Next ▶'; }      // the first Widgets page only informs, and the Inspectors page may be skipped: Next
+  $('#skip5a').classList.add('hidden');      // Skip ▶ shows on the Inspectors page only (widgetsPage)
   $('#next5a').classList.toggle('hidden', which === 'busy' || which === 'items');      // the items page: Accept at the bottom, after the Labels
   $('#step5 h1').textContent = stepTitle(which);
   drawJump5(); pageTools();

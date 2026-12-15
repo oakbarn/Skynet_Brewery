@@ -147,7 +147,8 @@ Then you confirm what comes in, in small steps:
    each kind found, with the same Display Name, tick, Label and Show columns as the items below. A BruControl Inspector has no Skynet
    Widget and stays a Placeholder. The first page only informs (a note beside the table lists the Widgets BruControl did not have),
    so its button is **Next ▶**. BruControl's Script elements are on the **Inspectors** page: two notes explain that a Skynet clone
-   does the same job better, so you can skip them. See [Help 165](165-importer-item-and-widget-pages).
+   does the same job better, so **Skip ▶** leaves them all out, and their Labels may stay blank. On every page, **✔** is the Import tick:
+   untick it to leave an item out. See [Help 165](165-importer-item-and-widget-pages).
 4. **The items on each Interface.** One table per Interface (board): every item wired to one of its ports, by port, with its
    BruControl name, its **Display Name** (with no Display Name, the BruControl name is shown greyed), a **tick box** and a **Label** box,
    a **Show** box (ticked when BruControl showed the name), what it becomes in Skynet (Pump, Cool / Warm Pump, Heating Element, Analog
