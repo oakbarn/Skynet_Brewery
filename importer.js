@@ -20,7 +20,7 @@ import { importBruControl } from './lib/bruimport.js';     // the NEW import fun
 import { isHeatElem, isCoolPump, HEAT_KEYS, PUMP_METHOD_KEYS } from './public/heatmethod.js';
 import { HYDRO_MODELS } from './public/hydrometer.js';
 import { buildMediaFile, mediaFileName } from './lib/importmedia.js';
-import { vesselsFromFile } from './public/importports.js';
+import { vesselsFromFile, pageVessels } from './public/importports.js';
 import { POT_VALVES, POT_OUTLET, POT_TANGENTIAL, POT_HEAT, POT_SPARGE, POT_STEAM, POT_HERMS, VESSEL_USES } from './public/vesselpot.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -408,6 +408,10 @@ async function api(req, res, p, q) {
     out.warnings = [...out.warnings, `Connect your brewery: ${nLinks} connection(s) between ${cn.parts.vessels.length} vessel(s), pumps and valves are kept in this file${nLoose ? `; ${nLoose} pump(s) or valve(s) are not joined yet` : ''}. The pipes and hoses are drawn when the Vessels are built (a later Import step).`];
     // the vessels the file shows (OakBarn Brewery, 2026-12-14: "In the json, figure out how many vessels it sees"), for the Setup Interview
     try { out.vessels = vesselsFromFile(out); } catch { out.vessels = []; }
+    // the brewer's own Vessels page wins (OakBarn Brewery, 2026-12-15: "Importer was 3, Skynet is 2"): the guess above finds a vessel only by
+    // a heater or probe on a Port, so a Not Heated Boil Kettle was left out. Every row of the Vessels page, with its name, Side, Used for and
+    // Heated, the heaters and probes the guess found for a vessel of the same name kept
+    if (cn.parts.vessels.length) out.vessels = pageVessels(cn.parts.vessels, out.vessels);
     if (out.vessels.length) out.warnings = [...out.warnings, `${out.vessels.length} vessel(s) found: ${out.vessels.map(v => `${v.label}${v.source === 'scripts' ? ' (only named in the Scripts, nothing on a Port)' : ''}${v.retired ? ' (Retired)' : ''}`).join(', ')}.`];
     fs.mkdirSync(IMPORT_DIR, { recursive: true });
     const fname = importFileName(out.schema.name);

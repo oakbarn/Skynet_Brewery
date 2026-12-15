@@ -1048,9 +1048,11 @@ export const importHotVessels = list => (Array.isArray(list) ? list : []).filter
 const ROLE_SAY = { bk: 'Brew Kettle', hlt: 'HLT', mlt: 'Mash Tun', bkhlt: 'Brew Kettle and HLT' };
 const andList = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}`;
 export const importVesselWords = list => { const v = importHotVessels(list); if (!v.length) return '';
-  const names = v.map(x => { const l = String(x.label).trim(), r = ROLE_SAY[x.role]; return r && r.toLowerCase() !== l.toLowerCase() ? `${l} (${r})` : l; });
-  return `The .brucfg file found ${v.length} vessel${v.length === 1 ? '' : 's'}. It found ${andList(names)}. If you have more or fewer vessels, change the `
-    + 'number above. Skynet will build the vessels with your answers to as many questions as need to be answered. Click Next to build the vessels in Skynet.'; };
+  const names = v.map(x => { const l = String(x.label).trim(), r = ROLE_SAY[x.role]; return r && !l.toLowerCase().includes(r.split(' ').pop().toLowerCase()) ? `${l} (${r})` : l; });      // Boil Kettle is a Brew Kettle: no (Brew Kettle) after it (2026-12-15)
+  // (OakBarn Brewery, 2026-12-15, spelling corrected: "explain vessel can be created so the number of vessels includes the ones from an import,
+  // but this needs to be the total number of Hot Side Vessels to be put on the TAB")
+  return `Your .brucfg import found ${v.length} vessel${v.length === 1 ? '' : 's'}: ${andList(names)}. You can also create more vessels. The number above `
+    + 'is the total number of Hot Side vessels to put on the Tab, the imported ones included.'; };
 // the Import Tick Box on the Plan page, shown only when the Import folder has an Importer's file (2026-12-14), and its words over it
 export const POT_IMPORT = ['import', '.brucfg Import'];
 // his words (OakBarn Brewery, 2026-12-14, his Brewer Type 3.2 picture, spelling and grammar corrected; "we can change to your brewing

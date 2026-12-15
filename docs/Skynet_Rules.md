@@ -5310,7 +5310,10 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
      **Pump Valve** is a valve, not a pump.
    - **A PWM output on a heater's Port:** a PWM output on a Port that has a Hysteresis, PID, Duty Cycle or Deadband joins that one Heating
      Element as its **PWM** method (Rule 6.19). A PWM output alone, or a pump's PWM speed, stays as it is.
-9. **Model vessels from the Importer's file** (OakBarn Brewery, 2026-12-12: "Can we build a model vessels off what we have"; "Do that as
+9. **REMOVED 2026-12-15** (OakBarn Brewery: "the import was done earlier so no need for a button here"): the 🛢 button is gone from Number
+   of Hot Side Vessels, and nothing is filled in on Next ▶; the words under the box name the vessels the import found and say more vessels
+   can be created, the number being the **total** of Hot Side vessels for the Tab, the imported ones included. Was:
+   **Model vessels from the Importer's file** (OakBarn Brewery, 2026-12-12: "Can we build a model vessels off what we have"; "Do that as
    soon as finished with 766 and get it ready to test"): **🛢 Model vessels from the Importer's file…** on Number of Hot Side Vessels.
    It brings in the file's Interfaces first when none were (point 2), then Shared Ports and Vessel parts (points 5, 6), then proposes one
    vessel for each use ticked on Vessel parts, in brewing order HLT, Mash Tun, BK, BK&HLT: **heated by** a Brewery Gas Burner when its
@@ -5328,7 +5331,10 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
    one its heater runs on, those named like it; a RIMS: the mash probes), and the ONE vessel each Igniter and Contactor is named for. In the
    Scripts: a numbered menu ("1 = Radiator\n2 = Big Mac\n3 = Brewzilla") with two or more entries that are Port vessels is a vessel menu,
    and its other entries (not words like Not, None, Choice) are vessels with nothing on a Port. [{ n, label, role, source: ports|scripts,
-   heat, retired, heaters, probes, igniters, contactors }] (vesselsFromFile in public/importports.js). Read only, for the import branch of
+   heat, retired, heaters, probes, igniters, contactors }] (vesselsFromFile in public/importports.js). **CHANGED 2026-12-15** (OakBarn Brewery: "Importer was 3, Skynet
+   is 2"): when the brewer's Vessels page has rows, the file's `vessels` are those rows (pageVessels): each name, Side (Cold Side = a
+   fermentor), Used for and Heated (Gas, Electric, Not Heated), with the heaters and probes found for a vessel of the same name; a Not Heated
+   Boil Kettle is counted. Read only, for the import branch of
    the Interview (not built yet: OakBarn Brewery will say when).
 11. **Retired and Discard** (OakBarn Brewery, 2026-12-14: "the retired is a good way to put it. Also a choice to discard in the selection of
    things"): an item whose name starts Old / Retired / Unused (old_MB_02 ..., oldMB_15 ..., Display Name Old Big Mac ...) is **Retired**.
@@ -10214,4 +10220,5 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-14: Rule 11.3 two exceptions (his Brewer Type 3.2 pictures): the Plan page's .brucfg Import Tick Box (his import words above it, ticked to start, only when the Import folder has an Importer's file; "your brewing program" in place of the name), and the same Tick Box with no file yet starts the Importer program and closes the Setup Interview. Help 248 (and French).
 - 2026-12-14: Rule 2.75 (his 4.1 picture): beside the Number of Hot Side Vessels box, "(8 maximum on the Hot Side, because of the screen size limits of a single Tab. More vessels can be created on a separate Tab.)". With .brucfg Import ticked ("Get Vessels imports the data and gets it ready but first figures the number of vessels"), the number starts on the Hot Side vessels in the Importer's file's vessels list (fermentors and Retired left out) and his words name them (Rule 11.3 exception covers .brucfg). Help 248 (and French).
 - 2026-12-14: Rule 11.3 exception (2) fixed (OakBarn Brewery: "clicking the import .brucfg did not open another browser window with the imported program"): the Brain runs with no window (SKYNET_WINDOW=none), so the Importer it started never opened one. Now the Brain starts the Importer in the Background, waits until it answers, and the Panel opens it in a new tab of the same browser. Help 248 (and French).
+- 2026-12-15: Rule 6.46 points 9 and 10 (OakBarn Brewery: "Make this wide enough so there is no vertical scrolling"; "Importer was 3, Skynet is 2"; "the import was done earlier so no need for a button here"): the Importer's file lists the brewer's Vessels page rows (a Not Heated Boil Kettle was left out); 🛢 Model vessels removed; Number of Hot Side Vessels words name the vessels found and say the number is the total for the Tab. Brewer Type (Plan) and 4.1 / 5.1 pages use the full dialog width so they do not scroll. Help 248 (and French).
 - 2026-12-15: Rule 1.26 two bullets (OakBarn Brewery: "start with the Degree F fix"; "So get it and the chart fixes ready and merge them"): a Graph's temperature line and axis show in the Units, the axis kept in °C; the BruControl Import turns °F axis numbers into °C and gives a probe with no Suffix its units from its calibrations; a Channel's Draws (.chNvalue) picks a hydrometer's gravity or temperature, the temperature sent to the database beside the gravity while a Graph draws it; the Import maps a Tilt Channel's Index (0 temperature, 1 gravity). Help 159 EN/FR. Checked against both programs: the Panel draws and edits it, the Importer makes it. (thread "Plan importing BruControl Charts")

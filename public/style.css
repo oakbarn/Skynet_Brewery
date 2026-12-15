@@ -2052,6 +2052,10 @@ dialog.errLogDlg { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh
 .setupDlg .setupTicksCol .setupTick { flex-direction: row; justify-content: space-between; text-align: left; max-width: 40em; font-size: 1.05em; }
 /* each Tick Box right beside its name, the boxes lined up (the Plan page, 2026-12-14) */
 .setupDlg .setupTicksCol.setupTicksNear .setupTick { justify-content: flex-start; gap: 0; }
+/* the Plan page's rows a little closer, so its import words fit with no scrolling (2026-12-15) */
+.setupDlg .setupTicksCol.setupTicksNear { gap: 4px; margin-top: 6px; }
+.setupDlg .setupTailText { margin: 8px 0; }
+.setupDlg .setupBody:has(.setupTicksNear) .setupWelcomeText { max-width: none; }      /* the Plan page's words the whole width too */
 .setupDlg .setupTicksCol.setupTicksNear .setupTick > span:first-child { flex: 0 0 9.5em; }
 .setupDlg .setupTick .setupTickTip { font-weight: 400; font-size: .85em; }
 :is(.setupDlg, .vesselLayoutTicks) .setupTick input { width: 1.6em; height: 1.6em; min-width: 0; accent-color: var(--ok); cursor: pointer; }
@@ -2106,6 +2110,9 @@ dialog.errLogDlg { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh
 /* the Setup Interview's Welcome page (OakBarn Brewery, 2026-11-27): the blue phone and small screen note, then the text */
 .setupDlg .setupWelcomeNote { background: #0b8fd8; color: #fafafa; font-size: 1.35em; font-weight: 700; line-height: 1.3; border: 3px solid #fafafa; border-radius: 16px; padding: 10px 14px; margin: 6px 0 12px; }
 .setupDlg .setupWelcomeText { max-width: 46em; line-height: 1.4; }
+/* the import words on Brewer Type and Number of Hot Side Vessels use the whole width, so the page does not scroll (OakBarn Brewery, 2026-12-15:
+   "Make this wide enough so there is no vertical scrolling") */
+.setupDlg .setupTailText, .setupDlg .setupImportFound { max-width: none; }
 /* the New to IoT Read Me pages (his Introduction to Arduino): tight so each page fits the screen */
 .setupDlg .setupReadMe p, .setupDlg .setupReadMe ul { margin: .35em 0; }
 .setupDlg .setupReadMe ul { padding-left: 1.4em; }
@@ -2301,6 +2308,11 @@ input.tickBox { width: 20px; height: 20px; margin: 0 0 0 4px; vertical-align: mi
 .setupDlg .setupLeadBig ~ .setupHead2 { font-size: clamp(1.25em, 2.4vh, 1.75em); margin-top: 1.1em; }
 /* 4.1: what the Brewery asks, grouped by vessel; the number box with its words beside it */
 .setupDlg .setupBranchIf { font-weight: 800; font-size: 1.1em; margin: 6px 0 2px 20px; }
+/* 4.1 and 5.1: Vessel 1, If more than 1, If more than 2 side by side (2026-12-15: no vertical scrolling) */
+.setupDlg .setupAskCols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 12px; align-items: start; }
+.setupDlg .setupAskCols .setupBranchIf { margin-left: 0; }
+.setupDlg .setupAskCols .setupBranchIfGap { visibility: hidden; }
+.setupDlg .setupAskCols .setupBranch { margin-top: 2px; padding-left: 1.1em; }
 .setupDlg .setupNumRow { display: flex; align-items: center; gap: 18px; font-size: 1.15em; margin: 8px 0 0 16px; }
 .setupDlg select.setupDrop:not(.setupDropPicked) { max-width: 20em; }
 /* the Close pop-up and its how-to-come-back pop-up, side by side; any button closes both */
