@@ -1225,6 +1225,8 @@ dialog.imgOpenDlg h3 { margin: 0; }
 .rc-c .rcBoxVal input { color: #888; font-family: Georgia, serif; }
 .rc-c { background: #c8c8c8; }
 .rcUnit { color: #666; font-size: .85em; flex: none; }
+.rcResizeTick { display: flex; align-items: center; gap: 3px; flex: none; font-size: .8em; color: #333; cursor: pointer; white-space: nowrap; }
+.rcResizeTick input { width: auto; flex: none; font-size: 1em; }
 .rcCalcBtn { background: #ff7a1a; color: #fafafa; border: 3px solid #e8141c; border-radius: 10px; font-weight: 800; font-size: 1.2em; padding: 8px 26px; align-self: center; margin-left: auto; }
 .rcCalcMini { font-size: .7em; padding: 2px 8px; margin: 0; flex: none; }
 .rcNote { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 10px 0 14px; font-size: 1.05em; }

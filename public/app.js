@@ -59,7 +59,7 @@ import { PROCESS_WIDGET_TYPE, PROCESS_WIDGET_WORD, PROCESS_WIDGET_SIZE, PROCESS_
 import { ON_PRESS, ON_PRESS_TIPS, pressProcessOf, pressNeedsProcess } from './onpress.js';      // a DIN button's On Press (Rule 6.38)
 import { BOARDS, connChoices, wifiBoard, connOf, LINK_NAMES, boardOf, linkOf, isHeating, rating, heatingLinkWarning, LOST_LINK, lostLinkSec } from './links.js';
 import { CONNECTION_STANDARDS, textSize, stdShort, FITTING_KINDS, FITTING_SLOTS, THERMOWELL_POS, FITTING_PORTS, TEMPLATE_KINDS, VESSEL_KINDS, nameProblem, copyName, bundleName, fittingEnds, fittingPortStd, isCapOnly, isVesselWidget, isIntegratedVessel, vesselBase, isUserBundledVessel, keepDeviceFixed, DEVICE_FIXED } from './templates.js';
-import { DISPLAY_UNITS, MISC_LINE_UNITS, RECIPE_DEFAULTS, displayUnits, kgTo, lTo, toL, cTo, toC, ratioTo, toRatio, HOP_USES, FERMENTABLE_TYPES, MISC_USES, hopKgToUse, hopSchedule, calculateRecipe, WATER_IONS, blendWater, recipeField, hopFieldName, toKg, sortHops, hopActualProblems, hopGroupOf, HOP_GROUPS, minutesHms, pullDate, hopIbu, isGrain, NEW_RECIPE, AFTER_BOIL_TYPES, FERM_MEASURES, HOP_MEASURES, hopUnitOf, YEAST_UNITS, yeastUnitOf, YEAST_FORMS, YEAST_TYPES, YEAST_FLOCS, MISC_TYPES, MISC_TIME_UNITS, gravityPoints, expectedGravity, mashedFerm, recipeTotals, COMMON_ADJUNCTS, OTHER_ADJUNCT, averageEfficiency, EFF_AVERAGE_OF, WATER_FIELDS, fToC, RECIPE_LEVELS, BREWER_TYPES, BREWER_TYPE_DEFAULT, brewerTypeOf, recipeLevel, levelOf, levelShowsTab, levelShowsBox, levelFermTypes, RECIPE_STEP_MAJORS, RECIPE_STEP_WHEN, hiddenGrains, LATE_TYPES } from './recipecalc.js';
+import { DISPLAY_UNITS, MISC_LINE_UNITS, RECIPE_DEFAULTS, displayUnits, kgTo, lTo, toL, cTo, toC, ratioTo, toRatio, HOP_USES, FERMENTABLE_TYPES, MISC_USES, hopKgToUse, hopSchedule, calculateRecipe, WATER_IONS, blendWater, recipeField, hopFieldName, toKg, sortHops, hopActualProblems, hopGroupOf, HOP_GROUPS, minutesHms, pullDate, hopIbu, isGrain, NEW_RECIPE, AFTER_BOIL_TYPES, FERM_MEASURES, HOP_MEASURES, hopUnitOf, YEAST_UNITS, yeastUnitOf, YEAST_FORMS, YEAST_TYPES, YEAST_FLOCS, MISC_TYPES, MISC_TIME_UNITS, gravityPoints, expectedGravity, mashedFerm, recipeTotals, COMMON_ADJUNCTS, OTHER_ADJUNCT, averageEfficiency, EFF_AVERAGE_OF, WATER_FIELDS, fToC, RECIPE_LEVELS, BREWER_TYPES, BREWER_TYPE_DEFAULT, brewerTypeOf, recipeLevel, levelOf, levelShowsTab, levelShowsBox, levelFermTypes, RECIPE_STEP_MAJORS, RECIPE_STEP_WHEN, hiddenGrains, LATE_TYPES, resizeRecipe } from './recipecalc.js';
 import { FLOW_COLORS, flowKey, flowHex, pipeFlowColor } from './flowcolor.js';
 import { copyTabProfile } from './tabprofile.js';      // a Tab Profile is copied onto a Tab, never linked (Rule 2.62 #9)
 import { tabPieces, copyTab, nextFree, processesUsing, processCopyName } from './copytab.js';
@@ -26930,8 +26930,48 @@ function rcBrewOnPick(rc, changed) {
   if (!tabs.length) return h('span', { class: 'muted' }, 'No Tab has Equipment numbers yet');
   const sel = h('select', { title: BREW_ON_TIP }, ...(rcBrewTab(rc) ? [] : [h('option', { value: '' }, '')]), ...tabs.map(w =>
     h('option', { value: w._ref, selected: w._ref === rc.brewOnRef }, `${tabTitle(w)} (${w.equip.brewhouseEfficiency ?? '?'} %)`)));
-  sel.onchange = () => { rc.brewOnRef = sel.value; rc.expectedSG = expectedGravity(rc, rcEff(rc)); changed(); renderMenuPane(); };
+  sel.onchange = () => {
+    const fromEff = rcEff(rc), fromTab = rcBrewTab(rc);
+    rc.brewOnRef = sel.value; rc.expectedSG = expectedGravity(rc, rcEff(rc));
+    // Resize ticked (Rule 17.26): the Recipe moves to the new equipment, its grains follow the two Tabs' Efficiency
+    if (rcResize && fromTab && +rc.volumes?.batchLiters > 0) rcResizeTo(rc, +rc.volumes.batchLiters, fromEff, rcEff(rc), changed);
+    else changed();
+    renderMenuPane();
+  };
   return sel;
+}
+// ---- Resize to equipment on the Schema (Rule 17.26; OakBarn Brewery, 2026-12-15: "Resize to equipment on Schema so that the recipe can
+// be resized up or down"; "So if ticked, it would need the gallons (or litres) of the new recipe"). The Resize tick sits in the Brew
+// Length box. Ticked, a new Brew Length (the gallons or liters of the new recipe) resizes every amount, and a new Brew on Tab resizes the
+// grains for its Efficiency (public/recipecalc.js resizeRecipe). Not ticked, the Brew Length is only a number, as before. Not saved:
+// Undo puts the Recipe back as it was saved.
+let rcResize = false;
+const RESIZE_TIP = 'Tick to resize the whole Recipe up or down. Then type the Brew Length of the new Recipe, or pick another Brew on Tab: every amount follows, and the Expected Gravity and IBU stay the same. Undo puts it back.';
+function rcResizeTo(rc, toLiters, fromEff, toEff, changed) {
+  const got = resizeRecipe(rc, toLiters, fromEff, toEff);
+  if (!got) { toast('Type a Brew Length first: Resize works from it', true); return false; }
+  Object.assign(rc, calculateRecipe(rc, S.config.brewDefaults || {}, rcMashProfile(rc), undefined, rcEff(rc), rcStrikeOff(rc)));
+  changed();
+  const pct = f => `${f >= 1 ? '+' : ''}${Math.round((f - 1) * 100)} %`;
+  toast(got.factor === 1 && got.grainFactor === 1 ? 'Nothing to resize'
+    : `Resized: ${[got.factor !== 1 ? `amounts ${pct(got.factor)}` : '', got.grainFactor !== got.factor ? `grains ${pct(got.grainFactor)} for the Brew on Tab's Efficiency` : ''].filter(Boolean).join(', ')}. Save keeps it, Undo puts it back.`);
+  return true;
+}
+function rcBrewLengthBox(rc, u, vol, V, changed) {
+  const inp = rcInput(rc.volumes, 'batchLiters', vol);
+  if (rcResize) inp.onchange = () => {
+    const nl = inp.value === '' ? null : toL(+inp.value, u.volumeUnit);
+    if (nl > 0 && +rc.volumes.batchLiters > 0) rcResizeTo(rc, nl, null, null, changed);
+    else { rc.volumes.batchLiters = nl; changed(); }
+    renderMenuPane();
+  };
+  const box = rcBox('k', 'Brew Length', inp, { ...V, tip: 'The batch size, into the fermenter', field: 'skn_rcp_Batch_Volume' });
+  if (can('operator')) {
+    const tick = h('input', { type: 'checkbox', ...(rcResize ? { checked: true } : {}) });
+    tick.onchange = () => { rcResize = tick.checked; renderMenuPane(); };
+    box.querySelector('.rcBoxVal').append(h('label', { class: 'rcResizeTick', title: RESIZE_TIP }, tick, 'Resize'));
+  }
+  return box;
 }
 function rcBoilPick(rc, changed) {
   const was = rc.boilProfile ?? '';
@@ -26982,7 +27022,7 @@ function rcMain(pane, rc, u, changed) {
     h('div', { class: 'rcRow' },
       rcBox('k', 'Beer Name', rcInput(rc, 'name', { kind: 'text', ...c }), { wide: true, field: 'skn_rcp_Name' }),
       rcBox('k', 'Style', style, { wide: true, field: 'skn_rcp_Style' }),
-      rcBox('k', 'Brew Length', rcInput(rc.volumes, 'batchLiters', vol), { ...V, tip: 'The batch size, into the fermenter', field: 'skn_rcp_Batch_Volume' }),
+      rcBrewLengthBox(rc, u, vol, V, changed),
       rcBox('k', 'Brew on', rcBrewOnPick(rc, changed), { wide: true, tip: BREW_ON_TIP }),
       calcBox('Grain Wt.', 'grainKg', v => rcRound(kgTo(v, u.grainUnit), 2), u.grainUnit, 'The weight of all the grains (Grain tab). Calculate works it out', 'skn_rcp_Total_Grain_Weight'),
       calcBox('1st Mash', 'firstMashC', v => rcRound(cTo(v, u.tempUnit), 1), TU(u.tempUnit), 'The first mash step (MASH tab). Calculate works it out', 'skn_rcp_First_Mash_Temp'),
