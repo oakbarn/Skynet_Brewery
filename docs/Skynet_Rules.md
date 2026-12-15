@@ -9067,6 +9067,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    Steam Slayer) are built again from the answers; its Temperature Probe, Heating Elements and Level or Float switches, and its
    Sparge Return probe and Motorized valves, go back with their own Name, Label, Interface, Port and settings. Port and Interface
    are never asked. A Device with no place in the new answers is named in the toast; ↩ Put back (Ctrl+Z) undoes it all. ✅ Finish
+- 2026-12-15: Importer Assign page (OakBarn Brewery markup): his note beside the table (Belongs on moves the item at once, the list of pages, no Vessels, else Other items) and a **Do Not Import** tick (ticked = left out, the same as unticking Import). Help 143 (and French). (thread "Add your note to the Importer Tabs page")
    Build ... > Move to Tab puts it back on its Tab. **☰ Menu > 🔨 Add Vessel** opens the same questions for a new vessel (🔨 Build a
    Vessel).
    The questions start in the **Default settings Units** (OakBarn Brewery, 2026-12-07: "In a rebuild it should be in the default format

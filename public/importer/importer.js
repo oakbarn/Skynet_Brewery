@@ -885,7 +885,7 @@ const stepTitle = which => which === 'if' ? 'The Interfaces (boards) we found' :
 function sub5(which) {
   $('#convBody').oninput = null; $('#convBody').onchange = null;
   state.sub5 = which;
-  document.body.classList.toggle('wideStep', ['vessels', 'parts', 'items', 'widgets'].includes(which));      // the wide tables get the whole window
+  document.body.classList.toggle('wideStep', ['vessels', 'parts', 'items', 'widgets', 'assign'].includes(which));      // the wide tables get the whole window
   // the page's own Back and Next walk the small steps; on the ID step Next is Accept
   for (const id of ['#next5', '#next5a']) { $(id).classList.toggle('hidden', which === 'busy'); $(id).textContent = which === 'sum' ? 'Export ▶' : ACCEPTS.includes(which) && !NEXT_ONLY.includes(which) && !(which === 'widgets' && (!(state.wPage ?? 0) || widgetPages()[state.wPage - 1] === 'Inspectors')) ? 'Accept ▶' : 'Next ▶'; }      // the first Widgets page only informs, and the Inspectors page may be skipped: Next
   // Skip ▶ (OakBarn Brewery markup, 2026-12-15: "All the Dialogs on the second line get a Skip button except Summary where the skip
@@ -967,13 +967,28 @@ function sub5(which) {
   // Belongs on, on the assign dialog so that the categories are set by the user for ones it did not know")
   if (which === 'assign') {
     const list = pageItems('other');
+    // the note beside the table (OakBarn Brewery markup, 2026-12-15), typos corrected; the list is the pages an item can belong on
+    const pages = PART_PAGES.filter(pg => pg.kind !== 'other');
+    const note = `<div class="tabNote"><p>When you change <b>Belongs on</b> to a different category, the item leaves here and jumps to that list
+        immediately. Sometimes something like a valve or a pump is listed here when it should be on a different list:</p>
+      <ol>${pages.map(pg => `<li>${esc(pg.title)}</li>`).join('')}</ol>
+      <p>Notice that Vessels are not on the list. BruControl had nothing that could match that.</p>
+      <p>If an item does not match one of the categories above, leave it as Other items.</p></div>`;
     box.innerHTML = `<div class="card"><p>These items are on your Interface Ports, but Skynet could not tell from their names what they are. Pick the
-        page each one <b>Belongs on</b>, and it is asked about there. Leave one on <b>Other items</b> when none fits.</p>
-      ${list.length ? `<div class="vesWrap"><table class="itemTable"><tr><th>#</th><th>BruControl name</th><th>Display Name</th><th>Belongs on</th></tr>
+        page each one <b>Belongs on</b>, and it is asked about there. Leave one on <b>Other items</b> when none fits. Tick <b>Do Not Import</b>
+        to leave an item out of the import altogether.</p>
+      <div class="tabRow">${list.length ? `<table class="itemTable"><tr><th>#</th><th>BruControl name</th><th>Display Name</th><th>Belongs on</th><th title="Ticked: this item is left out of the import altogether">Do Not Import</th></tr>
       ${list.map((e, n) => row([`${n + 1}`, esc(e.bru), e.noDisplay ? `<span class="noDisplay">${esc(e.bru)}</span>` : esc(shownName(e)),
-        `<select class="pBelongs" data-i="${esc(itemKey(e))}" title="The page this item belongs on" aria-label="Belongs on">${PART_PAGES.map(pg => `<option value="${pg.kind}"${pg.kind === 'other' ? ' selected' : ''}>${esc(pg.title)}</option>`).join('')}</select>`], ['n'])).join('')}</table></div>`
-        : '<p>Skynet knew every item. Press <b>Next</b>.</p>'}</div>`;
-    box.onchange = e => { const t = e.target; if (!t.classList.contains('pBelongs')) return; (state.kindOf ??= {})[t.dataset.i] = t.value; saveProgress(); sub5('assign'); };
+        `<select class="pBelongs" data-i="${esc(itemKey(e))}" title="The page this item belongs on: it moves there as soon as you pick it" aria-label="Belongs on">${PART_PAGES.map(pg => `<option value="${pg.kind}"${pg.kind === 'other' ? ' selected' : ''}>${esc(pg.title)}</option>`).join('')}</select>`,
+        `<input type="checkbox" class="noImport" data-item="${esc(itemKey(e))}"${skipOf(e) ? ' checked' : ''} title="Ticked: this item is not imported" aria-label="Do not import ${esc(e.bru)}">`], ['n', '', '', '', 'c'])).join('')}</table>`
+        : '<p>Skynet knew every item. Press <b>Next</b>.</p>'}${note}</div></div>`;
+    box.onchange = e => {
+      const t = e.target;
+      // Do Not Import (OakBarn Brewery markup, 2026-12-15): the same as unticking Import on the item's page
+      if (t.classList.contains('noImport')) { state.itemPicks ??= {}; (state.itemPicks[t.dataset.item] ??= { label: '' }).skip = t.checked; saveProgress(); return; }
+      if (!t.classList.contains('pBelongs')) return;
+      (state.kindOf ??= {})[t.dataset.i] = t.value; saveProgress(); sub5('assign');      // it leaves this list at once
+    };
     state.accept = forward;
     return;
   }

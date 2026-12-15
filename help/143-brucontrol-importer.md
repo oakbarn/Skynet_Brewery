@@ -133,7 +133,7 @@ Then you confirm what comes in, in small steps. A bar **frozen at the top** of t
 **◀ Back**, every step in two rows to click on, **Next ▶** (or **Accept ▶**), **Clear Page** and **Restart Fresh**.
 
 - **The first row** is what the simple import into Skynet needs, in this order: Interfaces, IDs, Widgets, **Assign** (the items
-  Skynet could not tell from their names: pick the page each one **Belongs on**), Pumps, Heating Elements, Temperature Probes, Valves,
+  Skynet could not tell from their names: pick the page each one **Belongs on** and it moves there at once, or tick **Do Not Import** to leave it out), Pumps, Heating Elements, Temperature Probes, Valves,
   Flow Meters, Pressure Sensors (PSI), Hydrometers, Volume Meters, Floats, Vessels, pH Meters, Digital Inputs (DIN), Charts, Other
   items and **Interface/Ports** (every item by its Interface and Port). On these pages every **Label** must be filled in: **Accept**
   does not go on until it is, and the blank ones are marked in red.
