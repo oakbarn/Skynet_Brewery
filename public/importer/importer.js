@@ -678,6 +678,14 @@ const PUMPS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
     <p>The Label is important in Skynet, so it cannot be left blank. Use plain language and something that tells you about it in a year.
       Do not worry about the suggested Skynet Name.</p></div>
     <table class="itemTable tickSample" aria-hidden="true"><tr><th>✔</th></tr><tr><td class="c"><input type="checkbox" checked disabled tabindex="-1"></td></tr></table></div>`;
+// and on the Valves page (OakBarn Brewery, 2026-12-15: "and Valves")
+const VALVES_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
+    <p>Valves are easily imported into Skynet. The Display Name may be transferred to the Label with the check box.</p>
+    <p>The Connection Type and Size are information only: they may be left at Pick one.</p>
+    <p>The Label is usually the Voice Command as well (it can be different).</p>
+    <p>The Label is important in Skynet, so it cannot be left blank. Use plain language and something that tells you about it in a year.
+      Do not worry about the suggested Skynet Name.</p></div>
+    <table class="itemTable tickSample" aria-hidden="true"><tr><th>✔</th></tr><tr><td class="c"><input type="checkbox" checked disabled tabindex="-1"></td></tr></table></div>`;
 // the same note on the Heating Elements page (OakBarn Brewery, 2026-12-15: "do the same for heater elements and follow this pattern")
 const HEATERS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
     <p>Heating Elements are easily imported into Skynet. The Display Name may be transferred to the Label with the check box.</p>
@@ -698,7 +706,7 @@ function partsPage(box) {
     const extraRows = p.extras.map((x, i) => row([`${found.length + i + 1}`,
       `<input class="pf pName" data-x="${i}" data-f="name" maxlength="40" value="${esc(x.name)}" aria-label="Name">`, '<span class="small muted">new, not wired yet</span>', '', '', '', fill(i), '',
       ...page.fields.map(f => fieldHtml(f, x[f.k], `data-x="${i}"`, x)), ...(page.methods ? methodCells(x, `data-x="${i}"`, page.kind) : [])], ['n']));
-    box.innerHTML = `<div class="card">${page.kind === 'pump' ? PUMPS_NOTE : page.kind === 'heater' ? HEATERS_NOTE : `<p>Every <b>${esc(page.one)}</b> found on the ports of your Interfaces (boards), on the Tabs you are importing.
+    box.innerHTML = `<div class="card">${page.kind === 'pump' ? PUMPS_NOTE : page.kind === 'heater' ? HEATERS_NOTE : page.kind === 'valve' ? VALVES_NOTE : `<p>Every <b>${esc(page.one)}</b> found on the ports of your Interfaces (boards), on the Tabs you are importing.
         Check each line: give it a <b>Label</b> (or tick to copy its Display Name; untick <b>Import</b> to leave it out), and pick every detail. The ones filled in are guesses from
         the names, so change any that are wrong. Only a box marked <i>(optional)</i> may stay at <b>Pick one…</b>: for the others, if no choice fits, pick <b>User defined</b> and type
         your own words. An item on the wrong page can be moved with <b>Belongs on</b>. Then <b>Accept</b>.</p>`}

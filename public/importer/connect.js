@@ -134,8 +134,8 @@ export const PART_PAGES = [
   // line at once (setAll).
   { kind: 'valve', title: 'Valves', one: 'Valve', setAll: ['connection', 'size', 'volts'], fields: [
     { k: 'valve', name: 'Valve type', list: VALVES, optional: true },
-    { k: 'connection', name: 'Connection Type', list: CONNECTIONS, help: 'How the valve is built into your manifold: the connection it has to the pipes, not the thread on the valve itself. A BSP valve with a BSP to NPT adapter and a female TC on each end is a TC valve, because it joins the manifold with Tri-Clamps.' },
-    { k: 'size', name: 'Size', list: SIZES },
+    { k: 'connection', name: 'Connection Type', list: CONNECTIONS, optional: true, help: 'How the valve is built into your manifold: the connection it has to the pipes, not the thread on the valve itself. A BSP valve with a BSP to NPT adapter and a female TC on each end is a TC valve, because it joins the manifold with Tri-Clamps.' },
+    { k: 'size', name: 'Size', list: SIZES, optional: true },      // Connection Type and Size are information only, not required (OakBarn Brewery, 2026-12-15)
     { k: 'volts', name: 'Voltage', list: VOLTS, optional: true }] },
   { kind: 'flow', title: 'Flow Meters', one: 'Flow Meter', fields: [
     { k: 'meter', name: 'Meter type', list: FLOW_METERS },
