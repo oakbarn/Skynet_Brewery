@@ -188,7 +188,7 @@ Les étapes sont expliquées une par une ci-dessous :
      sont tous remplis, les Suggested Names Skynet sont refaits avec vos Labels, et chaque Label est le Label de l'élément dans le nouveau Schema.
 5. **Les pages des éléments :** Pumps, Heating Elements, Gas Burners, Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors (PSI),
    Hydrometers, Volume Meters, Floats, Digital Inputs et Other items, une page chacune, dans cet ordre. Chaque page liste seulement les éléments trouvés
-   (aucune ligne en plus n'est ajoutée ici ; quand aucun n'est trouvé, la page le dit : si vous en avez, ils sont faciles à ajouter dans Skynet). Chaque ligne a les colonnes Display Name, coche, Label et Show, une liste
+   (aucune ligne en plus n'est ajoutée ici ; une page où aucun n'est trouvé est sautée, et le résumé la liste : si vous en avez, ils sont faciles à ajouter dans Skynet). Chaque ligne a les colonnes Display Name, coche, Label et Show, une liste
    **Belongs on** qui la déplace vers sa bonne page, et ses détails. Rien ne peut rester à **Pick one…** : si aucun choix ne convient, choisissez **User
    defined** et tapez vos propres mots. Les pompes et les résistances ont une liste déroulante **Control**, comme dans le Skynet Panel : choisissez comment elles sont commandées.
    Une méthode qui n'est pas recommandée dit d'abord pourquoi, avec **Use it anyway**. Les vannes demandent leur type, la **Connection** (TC, NPT ou BSP : comment la vanne est montée dans votre collecteur), la **Size** et le

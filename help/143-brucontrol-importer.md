@@ -188,7 +188,7 @@ The steps are explained one by one below:
      are all filled in, the suggested Skynet names are made again with your Labels, and each Label is the item's Label in the new Schema.
 5. **The item pages:** Pumps, Heating Elements, Gas Burners, Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors (PSI),
    Hydrometers, Volume Meters, Floats, Digital Inputs and Other items, one page each, in that order. Each page lists only the items found
-   (no extra lines are added here; when none are found, the page says so: if you have any, they are easy to add in Skynet). Each line has the Display Name, tick, Label and Show columns, a **Belongs on**
+   (no extra lines are added here; a page with none found is skipped, and the Summary lists it: if you have any, they are easy to add in Skynet). Each line has the Display Name, tick, Label and Show columns, a **Belongs on**
    dropdown that moves it to its right page, and its details. Nothing can stay at **Pick one…**: if no choice fits, pick **User
    defined** and type your own words. Pumps and Heating Elements have a **Control** dropdown, as in the Skynet Panel: pick how it is run.
    A method that is not recommended says why first, with **Use it anyway**. Valves ask their type, **Connection** (TC, NPT or BSP: how the valve is built into your manifold), **Size** and

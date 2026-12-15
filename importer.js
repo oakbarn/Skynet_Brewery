@@ -217,10 +217,10 @@ function applyBurners(elements, details) {
   for (const it of details?.burner?.items ?? []) {
     const el = by.get(it.name); if (!el) continue;
     el.gasBurner = true;
-    if (el.type === 'digitalOut' && !el.gasValve) el.gasValve = it.lit === 'hand' ? 'standingPilot' : 'solenoid';
+    if (el.type === 'digitalOut' && !el.gasValve) el.gasValve = 'solenoid';
     if (it.gas) el.gasType = it.gas;
     if (it.flameOut) el.flameOut = it.flameOut;
-    const ig = it.lit !== 'hand' && it.igniter ? byBru.get(it.igniter) : null;
+    const ig = it.igniter ? byBru.get(it.igniter) : null;
     if (ig && ig.name !== el.name) el.flameIgniter = ig.name;
   }
 }

@@ -139,9 +139,9 @@ export const PART_PAGES = [
   // like the Panel, the Gas Valve IS the Burner, with its Igniter built in. No Watts or Volts.
   { kind: 'burner', title: 'Gas Burners', one: 'Gas Burner', methods: true, fields: [
     { k: 'gas', name: 'Gas Type', list: [PICK, ['ng', 'Natural Gas'], ['hplp', 'High Pressure Propane'], ['lplp', 'Low Pressure Propane']], optional: true },
-    { k: 'lit', name: 'How it is lit', list: [PICK, ['hand', 'Pilot lit by hand'], ['spark', 'Spark Igniter']], optional: true },
+    // How it is lit is not on this page (OakBarn Brewery, 2026-12-15: "Importer did not bring over how lit so just get rid of it in the importer")
     // the item on a Port that sparks it; picked from your own items (the Importer adds them to this list)
-    { k: 'igniter', name: 'Igniter', list: [PICK], portPick: true, optional: true, need: d => (d.lit === 'hand' ? false : undefined), notUsed: 'A pilot lit by hand has no Igniter',
+    { k: 'igniter', name: 'Igniter', list: [PICK], portPick: true, optional: true,
       help: 'The item on a Port that sparks this burner (its Igniter). It becomes part of the Gas Burner, as in the Skynet Panel.' },
     { k: 'flameOut', name: 'Flame Out safety', list: [PICK, ['on', 'On'], ['off', 'Off']], optional: true,
       help: 'On: the gas is shut off when the flame goes out (a flame sensor or a safety pilot).' }] },
@@ -239,7 +239,7 @@ export function guessPartDetails(e, kind) {
   if (kind === 'burner') {
     const start = e.heatMethod || (HEAT_TYPES.has(e.type) ? e.type : 'onoff');
     return { gas: /natural|(^|[^a-z])ng([^a-z]|$)/i.test(t) ? 'ng' : /low ?pressure|lp ?reg/i.test(t) ? 'lplp' : /propane|high ?pressure/i.test(t) ? 'hplp' : '',
-      lit: /pilot/i.test(t) ? 'hand' : '', igniter: '', flameOut: '', methods: [...new Set(['onoff', start])], primary: start };
+      igniter: '', flameOut: '', methods: [...new Set(['onoff', start])], primary: start };
   }
   if (kind === 'probe') return { probe: e.type === 'temperature' ? '1W' : /pt ?100|rtd/i.test(t) ? 'RTD' : /ntc|thermistor/i.test(t) ? '10KNTC' : '' };
   if (kind === 'valve') return { valve: /burner|(^|[^a-z])gas([^a-z]|$)/i.test(t) ? 'gas' : /solenoid/i.test(t) ? 'solenoid' : /butterfly/i.test(t) ? 'mbfv' : e.type === 'pwmOut' || /(^|[^a-z])pv ?\d/i.test(t) ? 'propUser' : /mbv|motor|ball|(^|[^a-z])v\d/i.test(t) ? 'mbv' : '',
