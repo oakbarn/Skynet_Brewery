@@ -14,6 +14,10 @@ Every page works the same way, and every answer is kept a moment after you give 
 | Skynet Name | the suggested Skynet name made with your Label; it changes as you type. Until you type a Label it is made with the Display Name, greyed |
 | Import | ticked to start: the item is imported. Untick it to leave the item totally out, of the Schema and of the import file (its line is dimmed, and its Label may stay blank) |
 
+The **Pumps** and **Heating Elements** pages start with a note on the Label (it is usually the Voice Command as well). Several BruControl
+Elements on one Port (for example a Hysteresis and a PWM) are one Heating Element, shown as **HE** with their BruControl names under it;
+its Display Name is the vessel words + Heating Element (Big Mac Heating Element).
+
 There is no "tick them all" box, on purpose. Each item must be looked at: a BruControl name is often a code only its builder
 knows, like `M_6_B_1`, while its Label should say what it is in your brewery, like *HLT*.
 

@@ -671,6 +671,22 @@ function methodCells(d, attrs, kind) {
     `<select class="pmPrimary" ${attrs} title="The method it starts with: pick its column number" aria-label="Primary method"${only ? ' disabled' : ''}>${METHOD_COLS.map(([k], n) => ms.includes(k) && (!only || k === 'onoff') ? `<option value="${k}"${d.primary === k ? ' selected' : ''}>${n + 1}. ${esc(methodName(kind, k))}</option>` : '').join('')}</select>`];
 }
 const methodHeads = kind => METHOD_COLS.map(([k], n) => `<th class="mCol">${n + 1}<br>${esc(methodName(kind, k))}</th>`).join('') + '<th>Primary (column #)</th>';
+// The note on the Pumps page (OakBarn Brewery markup, 2026-12-15), word for word with typos corrected, with the ✔ column shown beside it
+const PUMPS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
+    <p>Pumps are easily imported into Skynet. The Display Name may be transferred to the Label with the check box.</p>
+    <p>The Label is usually the Voice Command as well (it can be different).</p>
+    <p>The Label is important in Skynet, so it cannot be left blank. Use plain language and something that tells you about it in a year.
+      Do not worry about the suggested Skynet Name.</p></div>
+    <table class="itemTable tickSample" aria-hidden="true"><tr><th>✔</th></tr><tr><td class="c"><input type="checkbox" checked disabled tabindex="-1"></td></tr></table></div>`;
+// the same note on the Heating Elements page (OakBarn Brewery, 2026-12-15: "do the same for heater elements and follow this pattern")
+const HEATERS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
+    <p>Heating Elements are easily imported into Skynet. The Display Name may be transferred to the Label with the check box.</p>
+    <p>When BruControl had more than one Element on the same Port (for example a Hysteresis and a PWM), they are combined into one
+      Heating Element, shown as <b>HE</b>, with a Label such as Big Mac Heating Element.</p>
+    <p>The Label is usually the Voice Command as well (it can be different).</p>
+    <p>The Label is important in Skynet, so it cannot be left blank. Use plain language and something that tells you about it in a year.
+      Do not worry about the suggested Skynet Name.</p></div>
+    <table class="itemTable tickSample" aria-hidden="true"><tr><th>✔</th></tr><tr><td class="c"><input type="checkbox" checked disabled tabindex="-1"></td></tr></table></div>`;
 function partsPage(box) {
   const page = PART_PAGES[state.partPage ?? 0];
   const ifName = n => state.r.interfaces.find(d => d.name === n);
@@ -682,10 +698,10 @@ function partsPage(box) {
     const extraRows = p.extras.map((x, i) => row([`${found.length + i + 1}`,
       `<input class="pf pName" data-x="${i}" data-f="name" maxlength="40" value="${esc(x.name)}" aria-label="Name">`, '<span class="small muted">new, not wired yet</span>', '', '', '', fill(i), '',
       ...page.fields.map(f => fieldHtml(f, x[f.k], `data-x="${i}"`, x)), ...(page.methods ? methodCells(x, `data-x="${i}"`, page.kind) : [])], ['n']));
-    box.innerHTML = `<div class="card"><p>Every <b>${esc(page.one)}</b> found on the ports of your Interfaces (boards), on the Tabs you are importing.
+    box.innerHTML = `<div class="card">${page.kind === 'pump' ? PUMPS_NOTE : page.kind === 'heater' ? HEATERS_NOTE : `<p>Every <b>${esc(page.one)}</b> found on the ports of your Interfaces (boards), on the Tabs you are importing.
         Check each line: give it a <b>Label</b> (or tick to copy its Display Name; untick <b>Import</b> to leave it out), and pick every detail. The ones filled in are guesses from
         the names, so change any that are wrong. Only a box marked <i>(optional)</i> may stay at <b>Pick one…</b>: for the others, if no choice fits, pick <b>User defined</b> and type
-        your own words. An item on the wrong page can be moved with <b>Belongs on</b>. Then <b>Accept</b>.</p>
+        your own words. An item on the wrong page can be moved with <b>Belongs on</b>. Then <b>Accept</b>.</p>`}
       ${page.methods ? `<p><b>Control Type:</b> each numbered column is a way to control it; tick every one it may use${page.kind === 'heater'
         ? ' (every Heating Element is turned on and off by a click on it; tick <b>Direct Only</b> when nothing else controls it, and the other columns are greyed)'
         : ' (On/Off is always allowed)'}, then pick the <b>Primary</b> one, the method it starts with, by its column number. A method that is not recommended for
@@ -702,7 +718,7 @@ function partsPage(box) {
         <span class="small muted">We found ${found.length}. If you have more, type how many: an empty line is added for each one${found.length ? ', named ' + esc(page.one) + ' ' + (found.length + 1) + ' and so on' : ''}. An empty line can be filled with an item from Other items.</span></p></div>
       <div class="card">${found.length || p.extras.length ? `<div class="vesWrap"><table class="itemTable partTable"><tr><th>#</th><th>BruControl name</th>${pickHeads}<th>Belongs on</th><th>Interface and Port</th>${page.fields.map(f => `<th${f.help ? ` title="${esc(f.help)}"` : ''}>${esc(f.name)}</th>`).join('')}${page.methods ? methodHeads(page.kind) : ''}${nameHeads}</tr>
         ${found.map((e, i) => { const d = p.items[itemKey(e)], a = `data-i="${esc(itemKey(e))}"`;
-          return row([`${i + 1}`, esc(e.bru), ...pickCells(e), belongs(e), `${esc(ifName(e.device)?.id ?? e.device)} port ${esc(e.port)}`,
+          return row([`${i + 1}`, e.generic ? `<b title="One Heating Element made of these BruControl Elements on one Port">HE</b><div class="small muted">${e.merged.map(esc).join('<br>')}</div>` : esc(e.bru), ...pickCells(e), belongs(e), `${esc(ifName(e.device)?.id ?? e.device)} port ${esc(e.port)}`,
             ...page.fields.map(f => fieldHtml(f, d?.[f.k], a, d)), ...(page.methods ? methodCells(d, a, page.kind) : []), nameCell(e), importCell(e)], ['n']); }).join('')}
         ${extraRows.join('')}</table></div>` : `<p class="small muted">No ${esc(page.title)} found. If you have some, type how many above.</p>`}</div>`;
     return p;

@@ -14,6 +14,10 @@ Chaque page marche de la même façon, et chaque réponse est gardée un instant
 | Skynet Name | le nom Skynet proposé fait avec votre Label ; il change pendant que vous tapez. Tant que vous n'avez pas tapé de Label, il est fait avec le Display Name, grisé |
 | Import | coché au départ : l'élément est importé. Décochez-le pour laisser l'élément complètement de côté, hors du Schema et du fichier d'import (sa ligne est grisée, et son Label peut rester vide) |
 
+Les pages **Pumps** et **Heating Elements** commencent par une note sur le Label (c'est en général aussi la Voice Command). Plusieurs Elements
+BruControl sur un même Port (par exemple un Hysteresis et un PWM) font un seul Heating Element, montré comme **HE** avec leurs noms BruControl dessous ;
+son Display Name est les mots du vessel + Heating Element (Big Mac Heating Element).
+
 Il n'y a pas de case « tout cocher », exprès. Chaque élément doit être regardé : un nom BruControl est souvent un code que seul son constructeur
 connaît, comme `M_6_B_1`, alors que son Label devrait dire ce qu'il est dans votre brasserie, comme *HLT*.
 

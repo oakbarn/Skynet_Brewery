@@ -174,3 +174,6 @@ main input.blankLabel, main input.blankField, main select.blankField { border: 2
 .itemTable tr:has(.itemImport:not(:checked)) td { opacity: 0.5; }
 .itemTable tr:has(.itemImport:not(:checked)) td:has(.itemImport) { opacity: 1; }
 .colArrow { display: block; color: #e0403a; font-size: 1.4em; line-height: 1; margin-top: 2px; }
+.noteRow { display: flex; gap: 16px; align-items: flex-start; }
+.noteRow .tabNote { flex: 1 1 auto; }
+.tickSample { flex: 0 0 auto; }
