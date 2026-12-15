@@ -1,10 +1,71 @@
 //Skynet_Heat_Strike_2_Vessel
 // Use at YOUR own Risk! Follow Your Own Safety Guidelines. You are Responsible.
-//About: 2 Vessel: fill the boil kettle and heat the strike water in it (there is no Hot Liquor Tank).
+//About: 2 Vessel: fill the boil kettle and heat the strike water in it (there is no Hot Liquor Tank). No Boil: sterilize and cool the water; Can Kit and Extract: pre heat the water; Partial Grain: heat the steep water.
 //MIT License Granted for all Scripts and Configurations
 //Copyright © OakBarn Brewery 2026
 // the Recipe's own extra steps for this step, if it has any (Rule 17.24)
 recipe_steps "Heat Strike", "start"
+// the Recipe Level picks the way (OakBarn Brewery, 2026-12-08: "We write the Process so they Branch depending on recipe level")
+if skn_rcp_No_Boil == true
+  step "Fill the kettle"
+  ask "Fill the kettle with " + skn_rcp_Batch_Volume + " " + skn_rcp_Volume_Units + " of water. Press Done when it is full."
+  step "Sterilize the water"
+@if Boil_Heater
+  {{Boil_Heater}}.setpoint = skn_rcp_Boil_Start_Temp + 5
+  {{Boil_Heater}} = on
+@else
+  ask "Turn the kettle heat on full. Press Done when it is on."
+@end
+@if Boil_Probe
+  wait {{Boil_Probe}} >= skn_rcp_Boil_Start_Temp
+@end
+  ask "Let the water boil for 10 minutes to sterilize it. Press Done when it has boiled 10 minutes."
+@if Boil_Heater
+  {{Boil_Heater}} = off
+@else
+  ask "Turn the kettle heat off. Press Done when it is off."
+@end
+  step "Cool the water"
+@if Wort_Probe
+  ask "Cool the water (a chiller, or the kettle in an ice bath), keeping it covered. Press Done when the cooling has started."
+  wait {{Wort_Probe}} <= skn_rcp_Ferment_Temp
+@else
+  ask "Cool the water to " + skn_rcp_Ferment_Temp + skn_rcp_Temp_Units + " (a chiller, or the kettle in an ice bath), keeping it covered. Press Done when it is cool."
+@end
+  print "Water sterilized and cooled"
+elseif skn_rcp_Level <= 2
+  step "Fill the kettle"
+  ask "Fill the kettle with " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + " of water. Press Done when it is full."
+  step "Heat the water"
+@if Boil_Heater
+  {{Boil_Heater}}.setpoint = 70
+  {{Boil_Heater}} = on
+@else
+  ask "Turn the kettle heat on. Press Done when it is on."
+@end
+@if Boil_Probe
+  wait {{Boil_Probe}} >= 70
+@else
+  ask "Press Done when the water is steaming hot, about 70 °C (158 °F)."
+@end
+  print "Water hot for the extract"
+elseif skn_rcp_Level == 3
+  step "Fill the kettle"
+  ask "Fill the kettle with " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + " of water. Press Done when it is full."
+  step "Heat the steep water"
+@if Boil_Heater
+  {{Boil_Heater}}.setpoint = skn_rcp_Mash_Step_1_Temp
+  {{Boil_Heater}} = on
+@else
+  ask "Turn the kettle heat on and set it to " + skn_rcp_Mash_Step_1_Temp + skn_rcp_Temp_Units + ". Press Done when it is on."
+@end
+@if Boil_Probe
+  wait {{Boil_Probe}} >= skn_rcp_Mash_Step_1_Temp
+@else
+  ask "Press Done when the water reaches " + skn_rcp_Mash_Step_1_Temp + skn_rcp_Temp_Units + "."
+@end
+  print "Steep water at " + skn_rcp_Mash_Step_1_Temp + skn_rcp_Temp_Units
+else
 step "Fill the kettle"
 ask "Fill the boil kettle with " + skn_rcp_Strike_Volume + " " + skn_rcp_Volume_Units + " of strike water. Press Done when it is in."
 step "Heat the strike water"
@@ -24,4 +85,5 @@ ask "Press Done when the strike water reaches " + skn_rcp_Strike_Temp + skn_rcp_
 @end
 hop_alert "Pre Boil"
 print "Strike water at " + skn_rcp_Strike_Temp + skn_rcp_Temp_Units
+endif
 recipe_steps "Heat Strike", "end"
