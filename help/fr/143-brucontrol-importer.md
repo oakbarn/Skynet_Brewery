@@ -97,7 +97,7 @@ le même fichier de configuration : la page Names propose alors **▶ Carry on w
 
 Chacun demande d'abord ; **No** ne change rien. Votre fichier de configuration BruControl et les Schemas que vous avez enregistrés ne sont jamais touchés.
 
-**Aller à un sujet.** Les sujets en haut (Welcome, BruControl and Skynet ... Save the Schema) peuvent être cliqués pour revenir à
+**Aller à un sujet.** Les sujets en haut (Welcome, BruControl and Skynet ... Export the file) peuvent être cliqués pour revenir à
 n'importe lequel déjà atteint. Sous **Boards and Tabs**, une seconde ligne liste ses petites étapes (Interfaces, IDs, Tabs, les pages Widget, Items,
 chaque page d'éléments, Vessels, Summary) : cliquez sur n'importe laquelle déjà atteinte pour y aller.
 
@@ -225,6 +225,10 @@ La liste des nouveaux noms et les notes pour le rapport sont en bas.
 
 ## Relier votre brasserie {#connect-your-brewery}
 
+**Pas demandé pour l'instant.** Après le **Summary**, **Export ▶** va tout droit à **Export the Schema file** : le fichier est exporté
+juste après le Summary. Les premières suppositions de ce qui est relié à quoi restent dans le fichier telles quelles. La page ci-dessous
+revient dans une étape plus tard.
+
 ### Les pages Build Tab {#the-build-tab-pages}
 
 Chaque Tab que vous importez reçoit sa propre **page Build Tab**, une à la fois, dans l'ordre des Tabs dans BruControl (par exemple
@@ -296,11 +300,11 @@ chanson de Skynet, *Skynet - Outlet to Valve*, faite par OakBarn Brewery ; elle 
 Les réponses sont enregistrées dans le fichier du Schema. Les tuyaux et flexibles eux-mêmes sont dessinés quand les cuves sont construites (une étape future de
 l'Import).
 
-## Enregistrer le Schema {#save-the-schema}
+## Exporter le fichier Schema {#export-the-schema-file}
 
-**Save the Schema** enregistre ce que l'Importer a créé comme un seul fichier Schema Skynet (`.json`) dans le **dossier Import** :
+Après le **Summary**, **Export ▶** ouvre cette page. **Export the Schema file** enregistre ce que l'Importer a créé comme un seul fichier Schema Skynet (`.json`) dans le **dossier Import** :
 `C:\Brewing\Import` quand le panneau est dans `C:\Brewing\BrewPanel`. Tapez le nom du Schema (les espaces deviennent `_`) et cliquez sur
-**💾 Save the Schema**. Le fichier est nommé `<Name>_YYYY-MM-DDTHHMMSS.json`, donc un plus ancien n'est jamais écrasé. Le même fichier est aussi enregistré sous `import.json`, toujours le plus récent : 📥 Interfaces from the Importer's file du Setup Interview l'ouvre tout seul.
+**💾 Export the file**. Le fichier est nommé `<Name>_YYYY-MM-DDTHHMMSS.json`, donc un plus ancien n'est jamais écrasé. Le même fichier est aussi enregistré sous `import.json`, toujours le plus récent : 📥 Interfaces from the Importer's file du Setup Interview l'ouvre tout seul.
 **📂 Open the Import folder** le montre dans l'Explorateur de fichiers.
 
 Le fichier contient le Schema (Interfaces, Tabs, les éléments sur un port de carte et les Placeholders) et le rapport d'import. Il est

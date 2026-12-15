@@ -281,23 +281,29 @@ export function findVesselDetails(conv, scripts = [], vessels = []) {
     const probe = mine.find(e => e.type === 'temperature') ?? mine.find(isProbe);
     // Motorized Ball Valve (OakBarn Brewery, 2026-11-08): picked from every motorized valve found; the guess is the vessel's own valve
     const valve = mine.find(e => VALVE.test(textOf(e)) && !NOT_VALVE.test(textOf(e)) && VALVE_TYPES.has(e.type) && !e.integratedIn);
-    const d = { heaters, probe: probe ? { id: probe.name, label: lab(probe) } : null, manualValve: 'none', motorValve: valve?.name ?? '',
+    const d = { heaters, probe: probe ? { id: probe.name, label: lab(probe) } : null, motorValve: valve?.name ?? '',
       heater: heaters[0] ?? null,
       found: { ...(valve ? { motorValve: true } : {}), ...(probe ? { probe: true } : {}), ...(heaters.length ? { heater: true } : {}) } };
-    for (const [k, , rx] of VESSEL_PARTS) { d[k] = rx.test(lines) ? 'yes' : 'no'; if (d[k] === 'yes') d.found[k] = true; }
-    // Sparge Arm and Steam Slayer are one answer, where it sits (OakBarn Brewery, 2026-11-08): None, Upper Left or Upper Right; a found one
-    // starts at Upper Right (change it when it is on the left)
-    d.sparge = d.spargeArm === 'yes' || d.steamSlayer === 'yes' ? 'right' : 'none';
-    if (d.sparge !== 'none') d.found.sparge = true;
-    delete d.spargeArm; delete d.steamSlayer; delete d.found.spargeArm; delete d.found.steamSlayer;
-    // HERMS Coil is a tick box that starts unticked (OakBarn Brewery, 2026-11-08); a Script that mentions one only says so
-    if (d.herms === 'yes') d.found.herms = true;
-    d.herms = 'none';
-    // Outlet (OakBarn Brewery, 2026-11-08): None, Center Low or Bottom Drain; a Hot Side vessel starts at Bottom Drain, the opening the
-    // first guesses on Connect your brewery leave from
-    d.outlet = v.side === 'cold' ? 'none' : 'bottom';
+    const has = {};
+    for (const [k, , rx] of VESSEL_PARTS) has[k] = rx.test(lines);
+    // the fields and choices of the Skynet Panel's Setup Interview (OakBarn Brewery, 2026-12-15: "Set the field data and choices like the
+    // interview in the skynet panel"; public/vesselpot.js lists). Each answer is a guess from the names and Scripts; the brewer changes it.
+    // Outlet: a Hot Side vessel starts where the Interview starts (Front Low Center), a Fermenter at None
+    d.outlet = v.side === 'cold' ? 'none' : 'low';
+    // Drain Valve: the vessel's motorized valve when one is found, else the Interview's first choice
+    d.outletValve = d.outlet === 'none' ? '' : valve ? 'motor' : 'mballElbow';
     // a whirlpool pump puts its wort back into the Boil Kettle through a tangential inlet
-    if (v.key === 'BK' && d.tangential === 'no' && els.some(e => /whirl ?pool/i.test(textOf(e)))) { d.tangential = 'yes'; d.found.tangential = true; }
+    if (v.key === 'BK' && !has.tangential && els.some(e => /whirl ?pool/i.test(textOf(e)))) has.tangential = true;
+    d.tangential = has.tangential ? 'left' : 'none';
+    d.tangentialValve = has.tangential ? 'mballElbow' : '';
+    // How Heated: a heating element found, or a gas burner by name
+    d.heat = heaters.length ? 'element' : mine.some(e => /burner|\bgas\b/i.test(textOf(e))) ? 'gas' : 'none';
+    // Sparge Return and Steam Slayer are two answers, as in the Interview; a found one starts at Front High Right
+    d.sparge = has.spargeArm ? 'right' : 'none';
+    d.steam = has.steamSlayer ? 'right' : 'none';
+    // HERMS Coil starts at None; a Script that mentions one only says so
+    d.herms = 'none';
+    for (const [k, on] of [['tangential', has.tangential], ['sparge', has.spargeArm], ['steam', has.steamSlayer], ['herms', has.herms], ['heat', d.heat === 'gas']]) if (on) d.found[k] = true;
     out[v.key] = d;
   }
   return out;

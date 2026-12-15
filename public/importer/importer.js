@@ -1,7 +1,7 @@
 // MIT License Granted
 // Copyright (c) OakBarn Brewery 2026
 // Skynet BruControl Importer, in the window (Rule 15.4): 1 Welcome, 2 BruControl and Skynet, 3 pick the config file, 4 Names,
-// 5 Boards and Tabs (the Import Copy is converted), 6 Connect your brewery (public/importer/connectpage.js), 8 Save the Schema.
+// 5 Boards and Tabs (the Import Copy is converted), 6 Connect your brewery (public/importer/connectpage.js; not asked for now), 8 Export the file.
 import { startConnect, connectState, resetConnect } from './connectpage.js';
 import { PART_PAGES, METHOD_COLS, NOT_RECOMMENDED, onePower, methodName } from './connect.js';
 import { parseLabel, widgetTypeId, ID_RE, ID_RULE } from '../naming.js';
@@ -9,6 +9,7 @@ import { BOOL_STYLES } from '../semi.js';
 import { PROCESS_WIDGET_WORD } from '../processwidget.js';
 import { glossBold, GLOSSARY } from './glossary.js';
 import { setHoverDelay } from '../hoverhelp.js';
+import { POT_VALVES, POT_OUTLET, POT_OUTLET_TIP, POT_TANGENTIAL, POT_TANGENTIAL_TIP, POT_HEAT, POT_SPARGE, POT_STEAM, POT_HERMS } from '../vesselpot.js';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -343,20 +344,22 @@ function tabsHtml(r) {
 }
 // The Vessels step (OakBarn Brewery, 2026-11-08): each vessel found, with what the import could tell about it in columns, and a Manual
 // Valves column the import cannot know (None to start). The answers go with the vessel into the Schema file.
-const SPARGE = [['none', 'None'], ['left', 'Upper Left'], ['right', 'Upper Right']];
-const OUTLET = [['none', 'None'], ['low', 'Center Low'], ['bottom', 'Bottom Drain']];
-const MANUAL = [['none', 'None'], ['ball', 'Manual Ball Valve'], ['butterfly', 'Manual Butterfly Valve']];
-const HERMS = [['none', 'None'], ['left', 'Left'], ['right', 'Right'], ['outLeftInRight', 'Outlet Left & Inlet Right'], ['outRightInLeft', 'Outlet Right & Inlet Left']];
-const hermsOf = v => HERMS.some(([k]) => k === v.details?.herms) ? v.details.herms : 'none';      // an old yes / no is None
+// The choices are the Skynet Panel's Setup Interview's own (OakBarn Brewery, 2026-12-15: "Set the field data and choices like the interview
+// in the skynet panel"), from public/vesselpot.js; the valve lists start on Choose, as there
+const VALVES_CHOOSE = [['', 'Choose'], ...POT_VALVES];
+const pick1 = (list, v) => (list.some(([k]) => k === v) ? v : list.find(([k]) => k === 'none')?.[0] ?? list[0][0]);
+// one dropdown of the Vessels page; a guess from the names or Scripts says (found)
+const sel = (v, k, list, tip) => { const at = pick1(list, v.details?.[k] ?? ''); return `<select class="vd" data-v="${esc(v.key)}" data-k="${k}" title="${esc(tip)}${v.details?.found?.[k] ? ' (a guess from your names or Scripts)' : ''}" aria-label="${esc(v.name)} ${esc(k)}">${list.map(([x, n]) => `<option value="${x}"${x === at ? ' selected' : ''}>${esc(n)}${x === at && v.details?.found?.[k] ? ' (found)' : ''}</option>`).join('')}</select>`; };
 function vesselsHtml() {
   const vs = state.connect?.parts?.vessels ?? [];
   const add = '<div class="buttons"><button type="button" id="vAdd" title="Add a vessel the Importer missed">➕ Add a vessel</button></div>';
   if (!vs.length) return `<div class="card"><p>No vessels were found in your names or Scripts. Add each one of yours.</p>${add}</div>`;
   return `<div class="card"><p>These are the vessels the Importer found in your BruControl names and Scripts, with what it could tell about each one.
       Type each vessel's <b>Volume</b>, and measure its <b>Height</b> and <b>Diameter</b> (in ${state.units === 'Metric' ? 'Liters and centimeters' : 'Gallons and inches'}).
-      Everything is shown by its <b>BruControl name</b> for now. <b>(found)</b> means a name or a Script points to it; it is a guess, so change anything that is wrong. <b>Manual valves</b> are not in
-      BruControl at all (nothing controls them), so pick the kind on each vessel, or leave it at None.</p>
-    <div class="vesWrap"><table class="vesTable"><tr><th>Vessel</th><th>Side</th><th></th><th>Volume (${state.units === 'Metric' ? 'L' : 'gal'})</th><th>Height (${state.units === 'Metric' ? 'cm' : 'in'})</th><th>Diameter (${state.units === 'Metric' ? 'cm' : 'in'})</th><th>Heater Element</th><th>Thermowell with Probe</th><th>Outlet</th><th>Tangential Inlet</th><th>Sparge Arm / Steam Slayer</th><th>HERMS Coil</th><th>Motorized Ball Valve</th><th>Manual Valves</th></tr>
+      Everything is shown by its <b>BruControl name</b> for now. <b>(found)</b> means a name or a Script points to it; it is a guess, so change anything that is wrong. The fields and choices are the same as in the
+      Skynet Panel's Setup Interview. <b>Manual valves</b> are not in BruControl at all (nothing controls them), so pick the <b>Drain Valve</b> and
+      <b>Tangential Valve</b> kind on each vessel (Open IP when there is none).</p>
+    <div class="vesWrap"><table class="vesTable"><tr><th>Vessel</th><th>Side</th><th></th><th>Volume (${state.units === 'Metric' ? 'L' : 'gal'})</th><th>Height (${state.units === 'Metric' ? 'cm' : 'in'})</th><th>Diameter (${state.units === 'Metric' ? 'cm' : 'in'})</th><th>How Heated</th><th>Heater Element</th><th>Thermowell with Probe</th><th>Outlet</th><th>Drain Valve</th><th>Tangential Inlet</th><th>Tangential Valve</th><th>Sparge Return</th><th>Steam Slayer</th><th>HERMS Coil (Immersion)</th><th>Motorized Ball Valve</th></tr>
     ${vs.map(v => row([
       // the start of this page is the old Your vessels table (OakBarn Brewery, 2026-11-08): rename, Side, remove, Add a vessel
       `<input class="vd vName" data-v="${esc(v.key)}" data-k="name" value="${esc(v.name)}" maxlength="40" title="The vessel's name" aria-label="Vessel name">`,
@@ -365,18 +368,20 @@ function vesselsHtml() {
       // the vessel's size (OakBarn Brewery, 2026-11-08): its Volume, and its Height and Diameter measured, in the units picked at the start
       ...[['volume', 'How much it holds'], ['vheight', 'Its height, measured'], ['diameter', 'Its diameter (across), measured']].map(([k, tip]) =>
         `<input type="number" class="vd num" data-v="${esc(v.key)}" data-k="${k}" min="0" step="any" value="${esc(v.details?.[k] ?? '')}" title="${tip}, in ${k === 'volume' ? (state.units === 'Metric' ? 'Liters' : 'Gallons') : (state.units === 'Metric' ? 'centimeters' : 'inches')}" aria-label="${esc(v.name)} ${k === 'vheight' ? 'height' : k}">`),
+      sel(v, 'heat', POT_HEAT, 'What heats this vessel.'),
       // Heater: a dropdown of every BruControl heating element found (OakBarn Brewery, 2026-11-08)
       `<select class="vd" data-v="${esc(v.key)}" data-k="heater" title="The BruControl heating element in this vessel${v.details?.found?.heater ? ' (the guess is the one named for this vessel)' : ''}"><option value="">None</option>${(state.connect?.heaters ?? []).map(x => `<option value="${esc(x.id)}"${v.details?.heater?.id === x.id ? ' selected' : ''}>${esc(x.label)}${v.details?.heater?.id === x.id && v.details?.found?.heater ? ' (found)' : ''}</option>`).join('')}</select>`,
       // Thermowell: a dropdown of every BruControl probe found (OakBarn Brewery, 2026-11-08)
       `<select class="vd" data-v="${esc(v.key)}" data-k="probe" title="The BruControl probe in this vessel's thermowell${v.details?.found?.probe ? ' (the guess is the one named for this vessel)' : ''}"><option value="">None</option>${(state.connect?.probes ?? []).map(x => `<option value="${esc(x.id)}"${v.details?.probe?.id === x.id ? ' selected' : ''}>${esc(x.label)}${v.details?.probe?.id === x.id && v.details?.found?.probe ? ' (found)' : ''}</option>`).join('')}</select>`,
-      `<select class="vd" data-v="${esc(v.key)}" data-k="outlet" title="Where the vessel's outlet is: Center Low (above the bottom) or a Bottom Drain">${OUTLET.map(([k, n]) => `<option value="${k}"${(v.details?.outlet || 'none') === k ? ' selected' : ''}>${n}</option>`).join('')}</select>`,
-      // Tangential: a tick box; Sparge Arm or Steam Slayer: one answer, where it sits (OakBarn Brewery, 2026-11-08)
-      `<input type="checkbox" class="vd" data-v="${esc(v.key)}" data-k="tangential"${v.details?.tangential === 'yes' ? ' checked' : ''} title="${v.details?.found?.tangential ? 'Found in your names or Scripts (a guess): untick it if it is wrong' : 'Tick it if this vessel has a tangential inlet'}" aria-label="${esc(v.name)} has a tangential inlet">${v.details?.found?.tangential ? ' <span class="small muted">found</span>' : ''}`,
-      `<select class="vd" data-v="${esc(v.key)}" data-k="sparge" title="A Sparge Arm or a Steam Slayer, and where it sits">${SPARGE.map(([k, n]) => `<option value="${k}"${(v.details?.sparge || 'none') === k ? ' selected' : ''}>${n}${(v.details?.sparge || 'none') === k && v.details?.found?.sparge ? ' (found)' : ''}</option>`).join('')}</select>`,
-      // HERMS Coil: the Panel's own choices, None to start (OakBarn Brewery, 2026-11-08)
-      `<select class="vd" data-v="${esc(v.key)}" data-k="herms" title="Where this vessel's HERMS coil joins it, as in the Panel${v.details?.found?.herms ? ' (a Script mentions HERMS)' : ''}" aria-label="${esc(v.name)} HERMS coil">${HERMS.map(([k, n]) => `<option value="${k}"${hermsOf(v) === k ? ' selected' : ''}>${n}</option>`).join('')}</select>${v.details?.found?.herms ? ' <span class="small muted">in a Script</span>' : ''}`,
-      `<select class="vd" data-v="${esc(v.key)}" data-k="motorValve" title="The motorized ball valve on this vessel, from every motorized valve found${v.details?.found?.motorValve ? ' (the guess is the one named for this vessel)' : ''}"><option value="">None</option>${(state.connect?.parts?.valves ?? []).map(x => `<option value="${esc(x.id)}"${v.details?.motorValve === x.id ? ' selected' : ''}>${esc(x.label)}${v.details?.motorValve === x.id && v.details?.found?.motorValve ? ' (found)' : ''}</option>`).join('')}</select>`,
-      `<select class="vd" data-v="${esc(v.key)}" data-k="manualValve" title="Manual valves are not in BruControl: pick the kind this vessel has">${MANUAL.map(([k, n]) => `<option value="${k}"${(v.details?.manualValve || 'none') === k ? ' selected' : ''}>${n}</option>`).join('')}</select>`])).join('')}</table></div>${add}</div>`;
+      sel(v, 'outlet', POT_OUTLET, POT_OUTLET_TIP),
+      sel(v, 'outletValve', VALVES_CHOOSE, 'The valve on the Drain, or Open IP. A Motorized one is run by Skynet from a Port.'),
+      sel(v, 'tangential', POT_TANGENTIAL, POT_TANGENTIAL_TIP),
+      sel(v, 'tangentialValve', VALVES_CHOOSE, 'The valve on the Tangential Inlet, or Open IP. A Motorized one is run by Skynet from a Port.'),
+      sel(v, 'sparge', POT_SPARGE, 'The inlet near the top where wort or water comes back in.'),
+      sel(v, 'steam', POT_STEAM, 'A Steam Slayer takes the steam out of the boil with a cold water spray.'),
+      sel(v, 'herms', POT_HERMS, `A coil in this vessel that heats the wort pumped through it, and where its two ends come out.${v.details?.found?.herms ? ' A Script mentions HERMS.' : ''}`) + (v.details?.found?.herms ? ' <span class="small muted">in a Script</span>' : ''),
+      `<select class="vd" data-v="${esc(v.key)}" data-k="motorValve" title="The motorized ball valve on this vessel, from every motorized valve found${v.details?.found?.motorValve ? ' (the guess is the one named for this vessel)' : ''}"><option value="">None</option>${(state.connect?.parts?.valves ?? []).map(x => `<option value="${esc(x.id)}"${v.details?.motorValve === x.id ? ' selected' : ''}>${esc(x.label)}${v.details?.motorValve === x.id && v.details?.found?.motorValve ? ' (found)' : ''}</option>`).join('')}</select>`
+    ])).join('')}</table></div>${add}</div>`;
 }
 // The items on each Interface (OakBarn Brewery, 2026-11-08: "Insert a New Page after the Tab Page for the Elements associated with an
 // Interface are all Listed"): one table per Interface (board), each item by its port, with its BruControl name, what it becomes in
@@ -851,7 +856,7 @@ function sub5(which) {
   state.sub5 = which;
   document.body.classList.toggle('wideStep', ['vessels', 'parts', 'items', 'widgets'].includes(which));      // the wide tables get the whole window
   // the page's own Back and Next walk the small steps; on the ID step Next is Accept
-  for (const id of ['#next5', '#next5a']) { $(id).classList.toggle('hidden', which === 'busy'); $(id).textContent = ACCEPTS.includes(which) && !(which === 'widgets' && (!(state.wPage ?? 0) || widgetPages()[state.wPage - 1] === 'Inspectors')) ? 'Accept ▶' : 'Next ▶'; }      // the first Widgets page only informs, and the Inspectors page may be skipped: Next
+  for (const id of ['#next5', '#next5a']) { $(id).classList.toggle('hidden', which === 'busy'); $(id).textContent = which === 'sum' ? 'Export ▶' : ACCEPTS.includes(which) && !(which === 'widgets' && (!(state.wPage ?? 0) || widgetPages()[state.wPage - 1] === 'Inspectors')) ? 'Accept ▶' : 'Next ▶'; }      // the first Widgets page only informs, and the Inspectors page may be skipped: Next
   $('#skip5a').classList.add('hidden');      // Skip ▶ shows on the Inspectors page only (widgetsPage)
   $('#next5a').classList.toggle('hidden', which === 'busy' || which === 'items');      // the items page: Accept at the bottom, after the Labels
   $('#step5 h1').textContent = stepTitle(which);
@@ -939,7 +944,7 @@ function sub5(which) {
       const vs = state.connect.parts.vessels;
       if (e.target.closest('#vAdd')) {
         let n = vs.length + 1; while (vs.some(v => v.key === 'V' + n)) n++;
-        vs.push({ key: 'V' + n, name: 'Vessel ' + n, side: 'hot', details: { outlet: 'bottom', sparge: 'none', tangential: 'no', herms: 'none', manualValve: 'none', motorValve: '', heater: null, probe: null, found: {} } });
+        vs.push({ key: 'V' + n, name: 'Vessel ' + n, side: 'hot', details: { outlet: 'low', outletValve: 'mballElbow', tangential: 'none', tangentialValve: '', heat: 'none', sparge: 'none', steam: 'none', herms: 'none', motorValve: '', heater: null, probe: null, found: {} } });
       } else if (e.target.closest('.vDel')) {
         const i = vs.findIndex(v => v.key === e.target.closest('.vDel').dataset.v); if (i >= 0) vs.splice(i, 1);
       } else return;
@@ -996,18 +1001,21 @@ for (const id of ['#next5', '#next5a']) $(id).onclick = () => {
   if (state.sub5 === 'if') return forward();
   if (ACCEPTS.includes(state.sub5)) return state.accept();
   if (!state.converted) return toast('The config file is not converted yet. Go back to Names and click Next.');
-  startConnect(state.connect, { toast, saved: state.savedConnect }); state.buildPage = state.savedConnect ? state.buildPage ?? 0 : 0; state.savedConnect = null; drawBuildPages();
-  show(6);
+  // after the Summary, the file is exported (OakBarn Brewery, 2026-12-15: "after the summary export the file"): Export goes straight to
+  // the Export page; Connect your brewery (the pipes) is not asked now, its first guesses ride in the file as they are
+  toExport(5);
 };
-for (const id of ['#back6', '#back6a']) $(id).onclick = () => show(5);
-for (const id of ['#next6', '#next6a']) $(id).onclick = () => {
+function toExport(from) {
   const f = state.files.find(x => x.path === state.sel);
   $('#schemaName').value = (f?.base || f?.name || 'Imported_Schema').replace(/\.(brucfg|config)$/i, '').replace(/\s+/g, '_');
   $('#importDir').textContent = state.start?.importFolder ?? '';
   $('#saveResult').classList.add('hidden');
+  state.exportFrom = from;
   show(8);
-};
-for (const id of ['#back8', '#back8a']) $(id).onclick = () => show(6);
+}
+for (const id of ['#back6', '#back6a']) $(id).onclick = () => show(5);
+for (const id of ['#next6', '#next6a']) $(id).onclick = () => toExport(6);
+for (const id of ['#back8', '#back8a']) $(id).onclick = () => show(state.exportFrom === 6 ? 6 : 5);
 // the Vessels step answers ride with each vessel (by its key) into the Schema file
 function withDetails(c) {
   if (!c) return c;
@@ -1015,13 +1023,13 @@ function withDetails(c) {
   return { ...c, vessels: c.vessels.map(v => (d.get(v.key) ? { ...v, details: d.get(v.key) } : v)) };
 }
 $('#saveBtn').onclick = async () => {
-  const b = $('#saveBtn'); b.disabled = true; b.textContent = 'Saving…';
+  const b = $('#saveBtn'); b.disabled = true; b.textContent = 'Exporting…';
   try {
-    const r = await api('POST', '/api/save', { file: state.sel, name: $('#schemaName').value, connect: withDetails(connectState()),
+    const r = await api('POST', '/api/save', { file: state.sel, name: $('#schemaName').value, connect: withDetails(connectState() ?? { vessels: state.connect?.parts?.vessels ?? [], chains: state.connect?.chains ?? [], fermenters: state.connect?.fermenters ?? [], places: {} }),
       keepIfs: [...(state.keepIfs ?? new Set(state.r.interfaces.filter(d => d.items).map(d => d.name)))],
       keepTabs: [...(state.keepTabs ?? [])], tabsPicked: !!state.keepTabs, parts: partsToSave() });
     const box = $('#saveResult');
-    box.innerHTML = `<p>✅ Saved <b>${esc(r.file)}</b> in <code>${esc(r.folder)}</code>, and the same file as <b>${esc(r.latest)}</b> (the Setup Interview opens ${esc(r.latest)} by itself).</p>
+    box.innerHTML = `<p>✅ Exported <b>${esc(r.file)}</b> in <code>${esc(r.folder)}</code>, and the same file as <b>${esc(r.latest)}</b> (the Setup Interview opens ${esc(r.latest)} by itself).</p>
       <p>${r.interfaces} Interfaces, ${r.tabs} Tabs, ${r.items} items on a board port, ${r.placeholders} Placeholders${r.warnings ? `, ${r.warnings} notes for the report` : ''}.</p>
       <p>Connect your brewery: ${r.links} connection(s) kept${r.loose ? `, ${r.loose} pump(s) or valve(s) not joined yet` : ''}. The pipes and hoses are drawn when the Vessels are built (a later Import step).</p>
       ${r.scripts || r.bruElements ? `<p>${r.scripts} BruControl Script(s) and ${r.bruElements} Element(s) are carried in the file as they were, ready to be turned into Processes in a later step.</p>` : ''}
@@ -1032,7 +1040,7 @@ $('#saveBtn').onclick = async () => {
     box.classList.remove('hidden');
     const o = $('#openDir'); if (o) o.onclick = () => api('POST', '/api/open-import').catch(e => toast(e.message));
   } catch (e) { toast(e.message); }
-  finally { b.disabled = false; b.textContent = '💾 Save the Schema'; }
+  finally { b.disabled = false; b.textContent = '💾 Export the file'; }
 };
 $('#closeBtn').onclick = async () => {
   if (!confirm('Close the Importer? Nothing has been changed.')) return;

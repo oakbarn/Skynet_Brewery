@@ -97,7 +97,7 @@ the same config file: the Names page then offers **▶ Carry on where I left off
 
 Each one asks first; **No** changes nothing. Your BruControl config file and the Schemas you saved are never touched.
 
-**Jump to a topic.** The topics along the top (Welcome, BruControl and Skynet ... Save the Schema) can be clicked to go back to
+**Jump to a topic.** The topics along the top (Welcome, BruControl and Skynet ... Export the file) can be clicked to go back to
 any you have reached. Under **Boards and Tabs** a second row lists its small steps (Interfaces, IDs, Tabs, the Widget pages, Items,
 each item page, Vessels, Summary): click any one you have reached to jump there.
 
@@ -225,6 +225,10 @@ The list of new names and the notes for the report are at the bottom.
 
 ## Connect your brewery
 
+**Not asked for now.** After the **Summary**, **Export ▶** goes straight to **Export the Schema file**: the file is exported right
+after the Summary. The first guesses of what is connected to what still ride in the file as they are. The page below comes back in a
+later step.
+
 ### The Build Tab pages
 
 Each Tab you are importing gets its own **Build Tab page**, one at a time, in the order the Tabs were in BruControl (for example
@@ -296,11 +300,11 @@ song, *Skynet - Outlet to Valve*, made by OakBarn Brewery; it never plays by its
 The answers are saved in the Schema file. The pipes and hoses themselves are drawn when the Vessels are built (a later Import
 step).
 
-## Save the Schema
+## Export the Schema file
 
-**Save the Schema** saves what the Importer made as one Skynet Schema file (`.json`) in the **Import folder**:
+After the **Summary**, **Export ▶** opens this page. **Export the Schema file** saves what the Importer made as one Skynet Schema file (`.json`) in the **Import folder**:
 `C:\Brewing\Import` when the panel is in `C:\Brewing\BrewPanel`. Type the Schema's name (spaces become `_`) and click
-**💾 Save the Schema**. The file is named `<Name>_YYYY-MM-DDTHHMMSS.json`, so an older one is never written over. The same file is also saved as `import.json`, always the latest one: the Setup Interview's 📥 Interfaces from the Importer's file opens it by itself.
+**💾 Export the file**. The file is named `<Name>_YYYY-MM-DDTHHMMSS.json`, so an older one is never written over. The same file is also saved as `import.json`, always the latest one: the Setup Interview's 📥 Interfaces from the Importer's file opens it by itself.
 **📂 Open the Import folder** shows it in File Explorer.
 
 The file holds the Schema (Interfaces, Tabs, the items on a board port and the Placeholders) and the import report. It is

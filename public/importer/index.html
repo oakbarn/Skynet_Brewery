@@ -23,9 +23,9 @@
   <li data-step="3">Your BruControl config</li>
   <li data-step="4">Names</li>
   <li data-step="5">Boards and Tabs</li>
-  <li data-step="6">Connect your brewery</li>
+  <li data-step="6" class="later">Connect your brewery</li>
   <li data-step="7" class="later">Processes</li>
-  <li data-step="8">Save the Schema</li>
+  <li data-step="8">Export the file</li>
 </ol>
 <!-- on every page (OakBarn Brewery, 2026-11-09): each asks first -->
 <div id="pageTools" class="pageTools"><button id="clearPage" type="button">🧹 Clear Page</button><button id="restartFresh" type="button" title="Clears every answer in the Importer and goes back to the first page">↺ Restart Fresh</button></div>
@@ -311,7 +311,7 @@ new value gV_GobblyGook            (a name starting gV_ makes it a gGlobal)</pre
         <li><b>Tabs and items, one question at a time.</b> Each workspace becomes a Tab. For each BruControl item we ask you a few
           plain questions (is this a pump, a valve, a vessel? what kind?) so it becomes the right Skynet Device, Widget or Template.</li>
         <li><b>Processes.</b> Your scripts are changed to Skynet Processes, and any line that needs a look is shown.</li>
-        <li><b>Save the Schema</b> and send it to your Skynet Brain, with a report of everything that changed.</li>
+        <li><b>Export the file</b> (the Schema) and send it to your Skynet Brain, with a report of everything that changed.</li>
       </ol>
       <p class="muted">Nothing is saved or changed until the last step, and you can go Back at any time.</p>
       <p class="muted">Your <code>.bak</code> or <code>.brucfg</code> file is only read. Nothing is done to it, so it is unchanged after you import it.</p>
@@ -499,15 +499,15 @@ new value gV_GobblyGook            (a name starting gV_ makes it a gGlobal)</pre
   <!-- Step 8: save the Schema into Brewing\Import for the Panel -->
   <section class="step hidden" id="step8">
     <div class="buttons top"><button id="back8a">◀ Back</button></div>
-    <h1>Save the Schema</h1>
-    <p class="lead">One config file makes one Schema. It is saved as one file in the <b>Import</b> folder of your Brewing folder, where
+    <h1>Export the Schema file</h1>
+    <p class="lead">One config file makes one Schema. It is exported as one file (.json) in the <b>Import</b> folder of your Brewing folder, where
       the Skynet Panel can open it (Schema.json &gt; <b>Open a Schema file</b>).</p>
     <div class="card">
       <div class="folderRow"><label for="schemaName">Schema name</label><input id="schemaName" spellcheck="false" maxlength="80"></div>
       <p class="muted small">Saved in <code id="importDir"></code> as <i>name</i>_<i>date</i>T<i>time</i>.json. BruControl's own files are not changed.</p>
       <p class="note" id="draftNote">This is the <b>first pass</b>: your Interfaces, your Tabs, and the items on a board port. Everything else is
         a Placeholder on its Tab, where BruControl had it, until the next steps bring it in. Processes are not in it yet.</p>
-      <div class="buttons"><span class="spacer"></span><button class="primary" id="saveBtn">💾 Save the Schema</button></div>
+      <div class="buttons"><span class="spacer"></span><button class="primary" id="saveBtn">💾 Export the file</button></div>
       <div id="saveResult" class="hidden"></div>
     </div>
     <div class="buttons"><button id="back8">◀ Back</button></div>
