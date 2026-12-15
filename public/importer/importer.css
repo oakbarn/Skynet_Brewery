@@ -168,3 +168,5 @@ main input.blankLabel, main input.blankField, main select.blankField { border: 2
 .tabNote p { margin: 0 0 12px; }
 .tabNote ol { margin: 0 0 12px; padding-left: 24px; }
 .tabNote li { margin: 2px 0; }
+.colNote { font-weight: normal; font-size: 0.8em; line-height: 1.2; max-width: 12em; color: var(--muted, #aaa); }
+.wideNote { max-width: none; }

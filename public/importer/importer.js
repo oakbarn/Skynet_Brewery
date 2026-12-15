@@ -382,9 +382,12 @@ function pickCells(e, out = false) {
     `<input type="text" class="itemLabel" data-item="${k}"${out ? ' data-out="1"' : ''} maxlength="40" value="${esc(pick?.label ?? '')}" title="${out ? 'This item is on a Tab you left out, so it is not imported' : 'Your Label for this item: the words you use for it'}" aria-label="Label of ${esc(e.bru)}">`,
     `<input type="checkbox" class="itemShow" data-item="${k}"${showOf(e) ? ' checked' : ''} title="Ticked: the Label is shown with it on the Tab (it starts as BruControl showed the name)" aria-label="Show the Label of ${esc(e.bru)}">`];
 }
-const pickHeads = '<th>Display Name</th><th title="Tick to copy the Display Name into the Label box">✔</th><th>Label</th><th title="Ticked: the Label is shown on the Tab, as BruControl showed the name">Show</th>';
+// the words under the Label, Show and Skynet Name column names (OakBarn Brewery markup, 2026-12-15), the same on every page
+const colNote = t => `<div class="colNote">${t}</div>`;
+const pickHeadsOf = (what = '') => `<th>Display Name</th><th title="Tick to copy the Display Name into the Label box">✔</th><th>Label${colNote('In plain terms you will understand a year from now')}</th><th title="Ticked: the Label is shown on the Tab, as BruControl showed the name">Show${colNote(`Display the ${what}Label on the Tab (screen)`)}</th>`;
+const pickHeads = pickHeadsOf();
 const nameCell = e => `<code class="nmLabel" data-item="${esc(itemKey(e))}">${nmLabel(e, pickOf(e)?.label)}</code>`;
-const nameHeads = '<th title="The suggested Skynet name, made with your Label (it changes as you type). Until a Label is typed it is made with the Display Name, greyed.">Skynet Name</th>';
+const nameHeads = `<th title="The suggested Skynet name, made with your Label (it changes as you type). Until a Label is typed it is made with the Display Name, greyed.">Skynet Name${colNote('Skynet suggested name (read only now)')}</th>`;
 // every item and Widget by its key, for the live name column
 const allItems = () => [...(state.r?.portItems ?? []), ...(state.r?.appItems ?? [])];
 // the tick box, the Label box and the Show box, the same on every page
@@ -508,13 +511,28 @@ const WIDGETS_NOTE = `<div class="tabNote">
       <li>Text Boxes (Messages on the Tab (Workspace))</li>
       <li>Picture Boxes (Display a Graphic on the Tab (Workspace))</li>
       <li>Sound Boxes (Play a Tune or Text to Speech)</li>
-      <li>Code Box (Run a Process (start a Script))</li>
+      <li>Process Widget (Run a Process (start a Script))</li>
       <li>Value Box (Put a Value to be used in the Process (Script) or on a Device (Element SetPoint on a Heating Element))</li>
       <li>Vessels (A combination Widget and Device)</li>
       <li>Manifolds (Pipes, Hoses, Elbows, Tees ...)</li>
       <li>And even more.</li>
     </ol>
     <p>This is just an informational page and only gives you the number found in BruControl.</p></div>`;
+// The Inspectors page (OakBarn Brewery markup, 2026-12-15: the Scripts page renamed Inspectors, with two notes), word for word with
+// typos corrected. BruControl's Script elements on a Workspace were used as Inspectors.
+const INSPECTORS_NOTE = `<div class="card tabNote wideNote"><p>BruControl Inspectors do not have a directly matching Widget in Skynet, but there are
+      Widgets that do what they were used for in BruControl. Generally, they were used to display a copy of something (a variable) on the
+      Workspace. If you wanted to display a Temperature on a different Workspace, you could have created a Script to read the value of a
+      Temperature Gauge and put it in a variable. An Inspector could then display that temperature on a different Workspace. Rather a
+      cumbersome way to do it, and the Script had to be running for the Inspector to show the value. In Skynet, you can simply add a “clone”
+      to a different Tab (Workspace) and it requires nothing else. And that clone can act just as the real gauge: whatever you do to the
+      clone also happens to the Parent Gauge and vice versa. So Inspectors are of little use in Skynet, as there are much better ways to do
+      it. You can totally skip Inspectors and they will not be missed.</p></div>
+    <div class="card tabNote wideNote"><p>If you decide to go ahead with importing the Inspectors to try to make them useful in Skynet (doubtful),
+      you need to update the Label. Depending on the name you used in BruControl, a Label is similar to the Display Name attribute in
+      BruControl, but should be what you would call it when talking to a fellow Brewer. If you are not sure, take a guess, as it can be
+      changed later regardless. So do your best to put in a plain, understandable Label and not anything cryptic.<br>
+      (And Don't Worry, Be Happy: they will be available to import even if you skipped setting the Labels.)</p></div>`;
 function widgetsPage(box) {
   const pages = widgetPages(), all = state.r.appItems ?? [];
   if ((state.wPage ?? 0) > pages.length) state.wPage = 0;      // a Tab was left out since: that kind has no page now
@@ -535,14 +553,17 @@ function widgetsPage(box) {
     return;
   }
   const page = pages[i - 1], list = all.filter(e => e.page === page && widgetKeep(e)), bool = list.some(e => 'style' in e);
-  box.innerHTML = `<div class="card"><p>Your BruControl <b>${esc(page)}</b>, each now a Skynet <b>${esc(list[0]?.widget ?? 'Widget')}</b>. Give each one a
+  box.innerHTML = page === 'Inspectors' ? `${INSPECTORS_NOTE}
+    <div class="card"><div class="vesWrap"><table class="itemTable"><tr><th>#</th><th>BruControl name</th>${pickHeadsOf('Widget ')}<th>Skynet Widget</th>${nameHeads}<th>Tab</th></tr>
+    ${list.map((e, n) => row([`${n + 1}`, esc(e.bru), ...pickCells(e), esc(e.widget), nameCell(e), esc(e.tab)], ['n'])).join('')}</table></div></div>`
+    : `<div class="card"><p>Your BruControl <b>${esc(page)}</b>, each now a Skynet <b>${esc(list[0]?.widget ?? 'Widget')}</b>. Give each one a
       <b>Label</b> (tick the box to copy its Display Name), and keep <b>Show</b> ticked to show the Label on the Tab. A Widget's suggested
       Skynet name is <code>wgt_</code>, its kind, the Label and the Tab ID (Rule 3.14). No Label may be blank. Then <b>Accept</b>.</p>
       ${bool ? `<p>Each one becomes a Skynet <b>Boolean Widget</b> (Rule 1.20). Pick <b>Becomes</b>: which Boolean Widget it is (Switch, Slider, Checkbox,
       Lighted Button, Push Button, Pulse Button or LED). Each is its own Widget, so once imported a Slider stays a Slider. Pick a <b>Linked
       Device</b> to make it act like a Clone of that Device: turn one ON and the other turns ON too, on any Tab, with no Process. Only your
       imported Devices with an ON / OFF state are listed. The Linked Device can be changed later in its Properties.</p>` : ''}</div>
-    <div class="card"><div class="vesWrap"><table class="itemTable"><tr><th>#</th><th>BruControl name</th>${pickHeads}<th>Skynet Widget</th>${bool ? BOOL_HEADS : ''}${nameHeads}<th>Tab</th></tr>
+    <div class="card"><div class="vesWrap"><table class="itemTable"><tr><th>#</th><th>BruControl name</th>${pickHeadsOf('Widget ')}<th>Skynet Widget</th>${bool ? BOOL_HEADS : ''}${nameHeads}<th>Tab</th></tr>
     ${list.map((e, n) => row([`${n + 1}`, esc(e.bru), ...pickCells(e), esc(e.widget), ...(bool ? boolCells(e) : []), nameCell(e), esc(e.tab)], ['n'])).join('')}</table></div></div>`;
   box.oninput = box.onchange = pickInput;
   state.accept = async () => { if (await noBlanks(box)) forward(); };
@@ -748,7 +769,7 @@ function drawJump5() {
 }
 $('#jump5').onclick = e => { const a = e.target.closest('a[data-n]'); if (!a) return; e.preventDefault(); goStep(Number(a.dataset.n)); };
 const stepTitle = which => which === 'if' ? 'The Interfaces (boards) we found' : which === 'id' ? 'The ID column: new in Skynet' : which === 'tabs' ? 'Your Tabs (workspaces)'
-  : which === 'widgets' ? ((state.wPage ?? 0) ? `Your Widgets: ${widgetPages()[state.wPage - 1]} (${state.wPage} of ${widgetPages().length})` : 'Your Widgets (BruControl Application Elements)')
+  : which === 'widgets' ? ((state.wPage ?? 0) ? `${widgetPages()[state.wPage - 1] === 'Inspectors' ? 'BruControl Inspectors' : `Your Widgets: ${widgetPages()[state.wPage - 1]}`} (${state.wPage} of ${widgetPages().length})` : 'Your Widgets (BruControl Application Elements)')
   : which === 'vessels' ? 'Your vessels' : which === 'items' ? 'The items on each Interface'
   : which === 'parts' ? `Your ${PART_PAGES[state.partPage ?? 0].title} (${(state.partPage ?? 0) + 1} of ${PART_PAGES.length})` : 'Boards and Tabs';
 function sub5(which) {
