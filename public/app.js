@@ -20499,8 +20499,12 @@ async function setupInterview({ first = false } = {}) {
         // though out all the dialogs")
         const groupAsks = (step, countId, p, word) => { const s = { ...a, [countId]: '3' }, list = shownQuestions(s, ctx).filter(x => x.step === step && x.kind !== 'branch' && x.id !== countId);
           const of = n => list.filter(x => x.id.startsWith(`${p}${n}`) && !list.some(y => y.pair === x.id)).map(x => { const t = askOf(x, s).replace(/:$/, ''); return h('li', {}, new RegExp(`\\b${n}\\b`).test(t) ? t : `${word[0].toUpperCase() + word.slice(1)} ${n}: ${t}`); });
-          return [h('ul', { class: 'setupBranch' }, ...of(1)), h('p', { class: 'setupBranchIf' }, `If more than 1 ${word} was entered`), h('ul', { class: 'setupBranch' }, ...of(2)),
-            h('p', { class: 'setupBranchIf' }, `If more than 2 ${word}s were entered`), h('ul', { class: 'setupBranch' }, ...of(3).slice(0, 2), h('li', {}, '… and so on.'))]; };
+          // the three lists side by side, so the page does not scroll (OakBarn Brewery, 2026-12-15: "Make this wide enough so there is no vertical
+          // scrolling"); the first one's empty line keeps the lists lined up
+          return [h('div', { class: 'setupAskCols' },
+            h('div', {}, h('p', { class: 'setupBranchIf setupBranchIfGap', 'aria-hidden': 'true' }, ' '), h('ul', { class: 'setupBranch' }, ...of(1))),
+            h('div', {}, h('p', { class: 'setupBranchIf' }, `If more than 1 ${word} was entered`), h('ul', { class: 'setupBranch' }, ...of(2))),
+            h('div', {}, h('p', { class: 'setupBranchIf' }, `If more than 2 ${word}s were entered`), h('ul', { class: 'setupBranch' }, ...of(3).slice(0, 2), h('li', {}, '… and so on.'))))]; };
         const breweryAsks = () => groupAsks('Brewery', 'vesselCount', 'v', 'vessel');
         if (joined) body.append(h('p', { class: 'setupAsk' }, askOf(joined, a)), h('p', { class: 'muted' }, joined.why),
           ...(its.every(x => x === q || x === pq) ? [] : [h('p', {}, 'It asks:'), ...(joined.id === '_brewery' ? breweryAsks() : joined.id === '_manifold' ? groupAsks('Manifold', 'pumpTotal', 'p', 'pump') : [h('ul', { class: 'setupBranch' }, ...its.filter(x => !its.some(y => y.pair === x.id)).map(x => h('li', {}, askOf(x, a))))])]));
@@ -21266,34 +21270,10 @@ async function setupInterview({ first = false } = {}) {
                 res.textContent = btLine(S.boil); }) }, 'Test') : ''),
               pq.why ? h('p', { class: 'muted' }, pq.why) : '', res);
           }
+          // (no Model vessels button here: the import was done earlier, OakBarn Brewery, 2026-12-15: "the import was done earlier so no need
+          // for a button here"; only the words under the box name the vessels it found)
           // the Interface step (Rule 6.46; OakBarn Brewery, 2026-12-12: "at the interface dialog is where the choice to import so they are
           // imported and no user interface is created there"): the Interfaces from the Importer's file instead of typing them
-          // Model vessels from the Importer's file (OakBarn Brewery, 2026-12-12: "Can we build a model vessels off what we have"): the file's
-          // Interfaces (when none were brought in yet), its Shared Ports and Vessel parts, then one vessel for each use ticked there. A
-          // proposal: Use these fills in the number and each vessel's pages, and the brewer still sees and can change every one (Rule 10.14)
-          if (q.id === 'vesselCount') body.append(h('p', {}, h('button', { type: 'button', class: 'ivModelVessels', title: 'Skynet proposes your vessels from the file the Importer saved: how many, what each is used for and how it is heated. You still see and can change every page.',
-            onclick: guard(async () => {
-              let keep = importPortsClean(S.config.brewDefaults?.importPorts);
-              const keepIt = async () => { const bd = { ...(S.config.brewDefaults || {}), importPorts: keep }; S.config.brewDefaults = bd; ctx.defaults = bd; await persist(); };
-              if (!keep) {
-                const r = await ivImportIfaces(a); if (!r) return;
-                const put = putIfaces(a, r.ifaces, r.how, INTERFACES_MAX); markImport(put); for (const n of IFACE_NUMS) answered.add(`iface${n}`); answered.add('interfaceCount');
-                if (put.full.length) toast(`No room for ${put.full.join(', ')}: the Setup Interview takes up to ${INTERFACES_MAX} Interfaces.`, true, 8000);
-                keep = r.keep; if (!await ivSharedPorts(keep, ifacesOf(a))) { await keepIt(); return draw(); }
-              }
-              const roles = await ivVesselParts(keep, ifacesOf(a), a); if (!roles) { await keepIt(); return draw(); }
-              keep = { ...keep, roles }; await ivImportMore(keep, ifacesOf(a)); await keepIt();
-              const list = vesselProposal(keep.items, roles);
-              if (!list.length) { toast('No Port is ticked HLT, Mash Tun, BK or BK&HLT on Vessel parts, so there is no vessel to propose.', true, 6000); return draw(); }
-              const word = k => (VESSEL_HEATS.find(([x]) => x === k)?.[1]) || 'Not known: you pick it', item = key => { const it = keep.items.find(x => x.key === key); return it ? ivItemWords(it, ifacesOf(a)) : '' };
-              const ok = await ivTablePop('🛢 Model vessels', [h('p', {}, `From ${keep.file}, Skynet proposes ${list.length} Hot Side vessel${list.length === 1 ? '' : 's'}, one for each use ticked on Vessel parts. Use these fills in the number of vessels and each vessel's first pages. You still see every page, and you can change any answer.`)],
-                ['Vessel', 'Used for', 'Label', 'Heated by', 'Skynet Control', 'Its heater', 'Its probe'],
-                list.map((v, i) => h('tr', {}, h('td', {}, `Vessel ${i + 1}`), h('td', {}, IV_USES.find(([k]) => k === v.use)?.[1] || v.use), h('td', {}, v.label), h('td', {}, word(v.heat)),
-                  h('td', {}, v.sky ? 'Yes' : 'No'), h('td', {}, v.heater ? item(v.heater) + (v.heaters > 1 ? ` (and ${v.heaters - 1} more)` : '') : 'None ticked'), h('td', {}, v.probe ? item(v.probe) : 'None ticked'))), () => true, 'Use these');
-              if (!ok) return draw();
-              const c = proposalAnswers(list); Object.assign(a, c);
-              for (const id of Object.keys(c)) { skipped.delete(id); if (/(Heat|Use)$/.test(id)) ticked.set(id, c[id]); if (/^v\d+Use$/.test(id)) useSeeded.add(id); }
-              await persist(); toast(`${list.length} vessel${list.length === 1 ? '' : 's'} proposed. Check each page, then Next ▶.`); draw(); }) }, '🛢 Model vessels from the Importer\'s file…')));
           // the button sits at the top, between the heading and the question (OakBarn Brewery, 2026-12-12, his markup of this page)
           if (q.id === 'interfaceCount') (p => askP ? askP.before(p) : body.append(p))(h('p', {}, h('button', { type: 'button', class: 'ivImportIfaces', title: 'Use the Interfaces in the file the Importer saved, so none are typed in here',
             onclick: guard(async () => {
