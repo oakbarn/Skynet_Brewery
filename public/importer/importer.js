@@ -495,6 +495,26 @@ const widgetKeep = e => (state.keepTabs ?? new Set(state.r.tabs.map(t => t.name)
 // only the kinds with a Widget on a Tab being imported get a page, so "(1 of 1)" when there is only one kind (OakBarn Brewery, 2026-11-08:
 // "Your Widget Timers (1of 2) should be Your Widget Timers (1of 1) as there is only 1")
 const widgetPages = () => [...new Set((state.r?.appItems ?? []).filter(widgetKeep).map(e => e.page))];
+// The note beside the Widgets table (OakBarn Brewery markup, 2026-12-14), word for word with typos corrected. This first Widgets page
+// only informs, so its button is Next, not Accept.
+const WIDGETS_NOTE = `<div class="tabNote">
+    <p>Skynet Widgets are what are called Application Elements in BruControl. They were the Timers, Alarms, Inspectors, Switches and Buttons.
+      In Skynet these are called Widgets, and there are additional ones that were not available in BruControl. One that was needed was a Manual
+      Valve. Skynet has that. And these manual valves are in some ways treated like a Device (a regular Element like a Motorized Valve in
+      BruControl), in that in a Process (Script) they can be turned “On”. Skynet cannot magically turn them “On”, but it can ask if you did.
+      In addition to the Manual Valve and the ones from BruControl, there are:</p>
+    <ol>
+      <li>Manual Pumps</li>
+      <li>Text Boxes (Messages on the Tab (Workspace))</li>
+      <li>Picture Boxes (Display a Graphic on the Tab (Workspace))</li>
+      <li>Sound Boxes (Play a Tune or Text to Speech)</li>
+      <li>Code Box (Run a Process (start a Script))</li>
+      <li>Value Box (Put a Value to be used in the Process (Script) or on a Device (Element SetPoint on a Heating Element))</li>
+      <li>Vessels (A combination Widget and Device)</li>
+      <li>Manifolds (Pipes, Hoses, Elbows, Tees ...)</li>
+      <li>And even more.</li>
+    </ol>
+    <p>This is just an informational page and only gives you the number found in BruControl.</p></div>`;
 function widgetsPage(box) {
   const pages = widgetPages(), all = state.r.appItems ?? [];
   if ((state.wPage ?? 0) > pages.length) state.wPage = 0;      // a Tab was left out since: that kind has no page now
@@ -505,12 +525,12 @@ function widgetsPage(box) {
         Interface (board): Timers, Alarms, Toggle Switches, Scripts, Charts and so on. Each one comes into Skynet as the Skynet <b>Widget</b>
         that does the same job. This list has every kind of Skynet Widget, and how many of yours become one. The next
         page${pages.length === 1 ? '' : 's'} give${pages.length === 1 ? 's' : ''} each kind found its Labels, the same way as the items on your boards.</p>
-      <table class="itemTable"><tr><th>Skynet Widget</th><th>BruControl Element it comes from</th><th>How many of yours</th></tr>
-      ${SKYNET_WIDGETS.map(([w, b]) => row([`<b>${esc(w)}</b>`, b ? esc(b) : '<span class="muted">none in BruControl</span>', count(w) || '<span class="muted">0</span>'], ['', '', 'n'])).join('')}</table>
+      <div class="tabRow"><table class="itemTable"><tr><th>Skynet Widget</th><th>BruControl Element it comes from</th><th>How many of yours</th></tr>
+      ${SKYNET_WIDGETS.map(([w, b]) => row([`<b>${esc(w)}</b>`, b ? esc(b) : '<span class="muted">none in BruControl</span>', count(w) || '<span class="muted">0</span>'], ['', '', 'n'])).join('')}</table>${WIDGETS_NOTE}</div>
       ${(state.r.appHolders ?? []).length ? `<p class="small">These have <b>no Skynet Widget</b> (for example a BruControl <b>Inspector</b>), so they stay a grey <b>Placeholder</b> on their Tab:
         ${state.r.appHolders.map(h => `${esc(h.bru)} <span class="muted">(${esc(h.kind)}, ${esc(h.tab)})</span>`).join(', ')}.</p>` : ''}
       ${state.r.globals?.length ? `<p class="small">Your ${state.r.globals.length} BruControl <b>Globals</b> are only listed (on the summary) and dealt with later.</p>` : ''}
-      ${pages.length ? '' : '<p>No Application Elements were found on the Tabs you are importing, so there are no Widget pages. Press <b>Accept</b>.</p>'}</div>`;
+      ${pages.length ? '' : '<p>No Application Elements were found on the Tabs you are importing, so there are no Widget pages. Press <b>Next</b>.</p>'}</div>`;
     state.accept = forward;
     return;
   }
@@ -736,7 +756,7 @@ function sub5(which) {
   state.sub5 = which;
   document.body.classList.toggle('wideStep', ['vessels', 'parts', 'items', 'widgets'].includes(which));      // the wide tables get the whole window
   // the page's own Back and Next walk the small steps; on the ID step Next is Accept
-  for (const id of ['#next5', '#next5a']) { $(id).classList.toggle('hidden', which === 'busy'); $(id).textContent = ACCEPTS.includes(which) ? 'Accept ▶' : 'Next ▶'; }
+  for (const id of ['#next5', '#next5a']) { $(id).classList.toggle('hidden', which === 'busy'); $(id).textContent = ACCEPTS.includes(which) && !(which === 'widgets' && !(state.wPage ?? 0)) ? 'Accept ▶' : 'Next ▶'; }      // the first Widgets page only informs: Next
   $('#next5a').classList.toggle('hidden', which === 'busy' || which === 'items');      // the items page: Accept at the bottom, after the Labels
   $('#step5 h1').textContent = stepTitle(which);
   drawJump5(); pageTools();
