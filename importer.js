@@ -137,7 +137,7 @@ function vesselDetails(d) {
   const yn = x => (x === 'yes' ? 'yes' : 'no'), id = x => (x && typeof x.id === 'string' ? { id: x.id.slice(0, 120), label: String(x.label ?? x.id).slice(0, 80) } : null);
   const size = x => { const n = Number(x); return Number.isFinite(n) && n > 0 && n < 100000 ? Math.round(n * 1000) / 1000 : undefined; };
   const of = (list, x, none = 'none') => (list.some(([k]) => k === x) ? x : none);
-  return { volume: size(d.volume), use: of(VESSEL_USES, d.use, ''), outlet: of(POT_OUTLET, d.outlet), outletValve: of(POT_VALVES, d.outletValve, ''),
+  return { volume: size(d.volume), use: of(VESSEL_USES, d.use, ''), ...(typeof d.heatScript === 'string' ? { heatScript: d.heatScript.slice(0, 160) } : {}), ...(d.handLit === true ? { handLit: true } : {}), outlet: of(POT_OUTLET, d.outlet), outletValve: of(POT_VALVES, d.outletValve, ''),
     tangential: of(POT_TANGENTIAL, d.tangential), tangentialValve: of(POT_VALVES, d.tangentialValve, ''), heat: of(POT_HEAT, d.heat),
     sparge: of(POT_SPARGE, d.sparge), steam: of(POT_STEAM, d.steam), herms: of(POT_HERMS, d.herms),
     motorValve: typeof d.motorValve === 'string' ? d.motorValve.slice(0, 120) : '',
