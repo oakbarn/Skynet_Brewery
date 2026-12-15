@@ -9,7 +9,7 @@ import { BOOL_STYLES } from '../semi.js';
 import { PROCESS_WIDGET_WORD } from '../processwidget.js';
 import { glossBold, GLOSSARY } from './glossary.js';
 import { setHoverDelay } from '../hoverhelp.js';
-import { POT_VALVES, POT_OUTLET, POT_OUTLET_TIP, POT_TANGENTIAL, POT_TANGENTIAL_TIP, POT_HEAT, POT_SPARGE, POT_STEAM, POT_HERMS } from '../vesselpot.js';
+import { VESSEL_USES } from '../vesselpot.js';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -396,42 +396,28 @@ function tabsHtml(r) {
 // Valves column the import cannot know (None to start). The answers go with the vessel into the Schema file.
 // The choices are the Skynet Panel's Setup Interview's own (OakBarn Brewery, 2026-12-15: "Set the field data and choices like the interview
 // in the skynet panel"), from public/vesselpot.js; the valve lists start on Choose, as there
-const VALVES_CHOOSE = [['', 'Choose'], ...POT_VALVES];
-const pick1 = (list, v) => (list.some(([k]) => k === v) ? v : list.find(([k]) => k === 'none')?.[0] ?? list[0][0]);
-// one dropdown of the Vessels page; a guess from the names or Scripts says (found)
-const sel = (v, k, list, tip) => { const at = pick1(list, v.details?.[k] ?? ''); return `<select class="vd" data-v="${esc(v.key)}" data-k="${k}" title="${esc(tip)}${v.details?.found?.[k] ? ' (a guess from your names or Scripts)' : ''}" aria-label="${esc(v.name)} ${esc(k)}">${list.map(([x, n]) => `<option value="${x}"${x === at ? ' selected' : ''}>${esc(n)}${x === at && v.details?.found?.[k] ? ' (found)' : ''}</option>`).join('')}</select>`; };
 function vesselsHtml() {
   const vs = state.connect?.parts?.vessels ?? [];
   const add = '<div class="buttons"><button type="button" id="vAdd" title="Add a vessel the Importer missed">➕ Add a vessel</button></div>';
   if (!vs.length) return `<div class="card"><p>No vessels were found in your names or Scripts. Add each one of yours.</p>${add}</div>`;
-  return `<div class="card"><p>These are the vessels the Importer found in your BruControl names and Scripts, with what it could tell about each one.
-      Type each vessel's <b>Volume</b>, and measure its <b>Height</b> and <b>Diameter</b> (in ${state.units === 'Metric' ? 'Liters and centimeters' : 'Gallons and inches'}).
-      Everything is shown by its <b>BruControl name</b> for now. <b>(found)</b> means a name or a Script points to it; it is a guess, so change anything that is wrong. The fields and choices are the same as in the
-      Skynet Panel's Setup Interview. <b>Manual valves</b> are not in BruControl at all (nothing controls them), so pick the <b>Drain Valve</b> and
-      <b>Tangential Valve</b> kind on each vessel (Open IP when there is none).</p>
-    <div class="vesWrap"><table class="vesTable"><tr><th>Vessel</th><th>Side</th><th></th><th>Volume (${state.units === 'Metric' ? 'L' : 'gal'})</th><th>Height (${state.units === 'Metric' ? 'cm' : 'in'})</th><th>Diameter (${state.units === 'Metric' ? 'cm' : 'in'})</th><th>How Heated</th><th>Heater Element</th><th>Thermowell with Probe</th><th>Outlet</th><th>Drain Valve</th><th>Tangential Inlet</th><th>Tangential Valve</th><th>Sparge Return</th><th>Steam Slayer</th><th>HERMS Coil (Immersion)</th><th>Motorized Ball Valve</th></tr>
-    ${vs.map(v => row([
-      // the start of this page is the old Your vessels table (OakBarn Brewery, 2026-11-08): rename, Side, remove, Add a vessel
+  // only what the Setup Interview cannot guess better (OakBarn Brewery markup, 2026-12-15: "We need the Use (BK, HLT, BK & HLT...) and
+  // leave the height and diameter off here. The Purported Volume is fine, but the Skynet does a better job than here"): the vessel's
+  // name, Side, Volume, what it is used for and how it is heated, one tick each; the other guesses still go in the file for the Interview
+  const tick = (v, k, val, label) => `<td class="c"><input type="checkbox" class="vd vTick" data-v="${esc(v.key)}" data-k="${k}" data-val="${val}"${(v.details?.[k] ?? '') === val ? ' checked' : ''} title="${esc(label)}" aria-label="${esc(v.name)}: ${esc(label)}"></td>`;
+  const heats = [['none', 'Not Heated'], ['gas', 'Gas'], ['element', 'Electric']];
+  return `<div class="card"><p>These are the vessels the Importer found in your BruControl names and Scripts. Check each one: its name, its
+      <b>Side</b>, what it is <b>Used for</b> and how it is <b>Heated</b> (one tick each), and its <b>Volume</b> if you know it. The ticks
+      already set are guesses from your names, so change any that are wrong. Delete a vessel that is not yours, or add one the Importer
+      missed. Skynet asks for the rest of each vessel (its size, outlets, valves and fittings) when it builds it in the Setup Interview.</p>
+    <div class="vesWrap"><table class="vesTable"><tr><th rowspan="2">Vessel</th><th rowspan="2">Side</th><th rowspan="2">Delete</th><th rowspan="2">Volume (${state.units === 'Metric' ? 'L' : 'gal'})<div class="colNote">optional</div></th><th colspan="${VESSEL_USES.length}">Used for</th><th colspan="3">Heated</th></tr>
+    <tr>${VESSEL_USES.map(([k, n]) => `<th class="c small">${esc(k === 'bkhlt' ? 'BK and HLT' : k === 'aio' ? 'All in One' : k === 'other' ? 'Other' : k.toUpperCase())}</th>`).join('')}${heats.map(([, n]) => `<th class="c small">${n}</th>`).join('')}</tr>
+    ${vs.map(v => `<tr>${[
       `<input class="vd vName" data-v="${esc(v.key)}" data-k="name" value="${esc(v.name)}" maxlength="40" title="The vessel's name" aria-label="Vessel name">`,
-      `<select class="vd" data-v="${esc(v.key)}" data-k="side" title="Hot Side vessels are joined on Connect your brewery; a Fermenter (Cold Side) has its own questions"><option value="hot"${v.side !== 'cold' ? ' selected' : ''}>Hot Side</option><option value="cold"${v.side === 'cold' ? ' selected' : ''}>Cold Side (Fermenter)</option></select>`,
-      `<button type="button" class="vDel" data-v="${esc(v.key)}" title="Remove this vessel (the guess was wrong)" aria-label="Remove ${esc(v.name)}">✖</button>`,
-      // the vessel's size (OakBarn Brewery, 2026-11-08): its Volume, and its Height and Diameter measured, in the units picked at the start
-      ...[['volume', 'How much it holds'], ['vheight', 'Its height, measured'], ['diameter', 'Its diameter (across), measured']].map(([k, tip]) =>
-        `<input type="number" class="vd num" data-v="${esc(v.key)}" data-k="${k}" min="0" step="any" value="${esc(v.details?.[k] ?? '')}" title="${tip}, in ${k === 'volume' ? (state.units === 'Metric' ? 'Liters' : 'Gallons') : (state.units === 'Metric' ? 'centimeters' : 'inches')}" aria-label="${esc(v.name)} ${k === 'vheight' ? 'height' : k}">`),
-      sel(v, 'heat', POT_HEAT, 'What heats this vessel.'),
-      // Heater: a dropdown of every BruControl heating element found (OakBarn Brewery, 2026-11-08)
-      `<select class="vd" data-v="${esc(v.key)}" data-k="heater" title="The BruControl heating element in this vessel${v.details?.found?.heater ? ' (the guess is the one named for this vessel)' : ''}"><option value="">None</option>${(state.connect?.heaters ?? []).map(x => `<option value="${esc(x.id)}"${v.details?.heater?.id === x.id ? ' selected' : ''}>${esc(x.label)}${v.details?.heater?.id === x.id && v.details?.found?.heater ? ' (found)' : ''}</option>`).join('')}</select>`,
-      // Thermowell: a dropdown of every BruControl probe found (OakBarn Brewery, 2026-11-08)
-      `<select class="vd" data-v="${esc(v.key)}" data-k="probe" title="The BruControl probe in this vessel's thermowell${v.details?.found?.probe ? ' (the guess is the one named for this vessel)' : ''}"><option value="">None</option>${(state.connect?.probes ?? []).map(x => `<option value="${esc(x.id)}"${v.details?.probe?.id === x.id ? ' selected' : ''}>${esc(x.label)}${v.details?.probe?.id === x.id && v.details?.found?.probe ? ' (found)' : ''}</option>`).join('')}</select>`,
-      sel(v, 'outlet', POT_OUTLET, POT_OUTLET_TIP),
-      sel(v, 'outletValve', VALVES_CHOOSE, 'The valve on the Drain, or Open IP. A Motorized one is run by Skynet from a Port.'),
-      sel(v, 'tangential', POT_TANGENTIAL, POT_TANGENTIAL_TIP),
-      sel(v, 'tangentialValve', VALVES_CHOOSE, 'The valve on the Tangential Inlet, or Open IP. A Motorized one is run by Skynet from a Port.'),
-      sel(v, 'sparge', POT_SPARGE, 'The inlet near the top where wort or water comes back in.'),
-      sel(v, 'steam', POT_STEAM, 'A Steam Slayer takes the steam out of the boil with a cold water spray.'),
-      sel(v, 'herms', POT_HERMS, `A coil in this vessel that heats the wort pumped through it, and where its two ends come out.${v.details?.found?.herms ? ' A Script mentions HERMS.' : ''}`) + (v.details?.found?.herms ? ' <span class="small muted">in a Script</span>' : ''),
-      `<select class="vd" data-v="${esc(v.key)}" data-k="motorValve" title="The motorized ball valve on this vessel, from every motorized valve found${v.details?.found?.motorValve ? ' (the guess is the one named for this vessel)' : ''}"><option value="">None</option>${(state.connect?.parts?.valves ?? []).map(x => `<option value="${esc(x.id)}"${v.details?.motorValve === x.id ? ' selected' : ''}>${esc(x.label)}${v.details?.motorValve === x.id && v.details?.found?.motorValve ? ' (found)' : ''}</option>`).join('')}</select>`
-    ])).join('')}</table></div>${add}</div>`;
+      `<select class="vd" data-v="${esc(v.key)}" data-k="side" title="Hot Side: brewing vessels. Cold Side: a Fermenter, which has its own questions"><option value="hot"${v.side !== 'cold' ? ' selected' : ''}>Hot Side</option><option value="cold"${v.side === 'cold' ? ' selected' : ''}>Cold Side (Fermenter)</option></select>`,
+      `<button type="button" class="vDel" data-v="${esc(v.key)}" title="Delete this vessel (the guess was wrong)" aria-label="Delete ${esc(v.name)}">✖</button>`,
+      `<input type="number" class="vd num" data-v="${esc(v.key)}" data-k="volume" min="0" step="any" value="${esc(v.details?.volume ?? '')}" title="How much it holds, in ${state.units === 'Metric' ? 'Liters' : 'Gallons'}. Skynet works out the exact size in the Setup Interview" aria-label="${esc(v.name)} volume">`].map(c => `<td>${c}</td>`).join('')}
+      ${v.side === 'cold' ? `<td colspan="${VESSEL_USES.length + 3}" class="small muted">A Fermenter: its own questions come in the Setup Interview</td>`
+        : VESSEL_USES.map(([k, n]) => tick(v, 'use', k, n)).join('') + heats.map(([k, n]) => tick(v, 'heat', k, n)).join('')}</tr>`).join('')}</table></div>${add}</div>`;
 }
 // The items on each Interface (OakBarn Brewery, 2026-11-08: "Insert a New Page after the Tab Page for the Elements associated with an
 // Interface are all Listed"): one table per Interface (board), each item by its port, with its BruControl name, what it becomes in
@@ -1059,7 +1045,13 @@ function sub5(which) {
       const v = state.connect.parts.vessels.find(x => x.key === t.dataset.v); if (!v) return;
       state.connect.vv = (state.connect.vv ?? 0) + 1;          // the Connect page picks up the change
       if (t.dataset.k === 'name') { v.name = t.value.trim() || v.name; return; }
-      if (t.dataset.k === 'side') { v.side = t.value === 'cold' ? 'cold' : 'hot'; return; }
+      if (t.dataset.k === 'side') { v.side = t.value === 'cold' ? 'cold' : 'hot'; box.innerHTML = vesselsHtml(); return; }
+      // one tick per group: ticking one unticks the others in its row; unticking leaves it blank
+      if (t.classList.contains('vTick')) {
+        for (const o of box.querySelectorAll(`.vTick[data-v="${CSS.escape(t.dataset.v)}"][data-k="${t.dataset.k}"]`)) if (o !== t) o.checked = false;
+        v.details = { ...(v.details ?? {}), [t.dataset.k]: t.checked ? t.dataset.val : (t.dataset.k === 'heat' ? 'none' : '') };
+        return;
+      }
       const val = t.type === 'checkbox' ? (t.checked ? 'yes' : 'no') : t.dataset.k === 'probe' ? (state.connect.probes ?? []).find(x => x.id === t.value) ?? null
         : t.dataset.k === 'heater' ? (state.connect.heaters ?? []).find(x => x.id === t.value) ?? null : t.value;
       v.details = { ...(v.details ?? {}), [t.dataset.k]: val };
@@ -1068,7 +1060,7 @@ function sub5(which) {
       const vs = state.connect.parts.vessels;
       if (e.target.closest('#vAdd')) {
         let n = vs.length + 1; while (vs.some(v => v.key === 'V' + n)) n++;
-        vs.push({ key: 'V' + n, name: 'Vessel ' + n, side: 'hot', details: { outlet: 'low', outletValve: 'mballElbow', tangential: 'none', tangentialValve: '', heat: 'none', sparge: 'none', steam: 'none', herms: 'none', motorValve: '', heater: null, probe: null, found: {} } });
+        vs.push({ key: 'V' + n, name: 'Vessel ' + n, side: 'hot', details: { use: '', outlet: 'low', outletValve: 'mballElbow', tangential: 'none', tangentialValve: '', heat: 'none', sparge: 'none', steam: 'none', herms: 'none', motorValve: '', heater: null, probe: null, found: {} } });
       } else if (e.target.closest('.vDel')) {
         const i = vs.findIndex(v => v.key === e.target.closest('.vDel').dataset.v); if (i >= 0) vs.splice(i, 1);
       } else return;
