@@ -31,7 +31,7 @@ const WROVER = 'GPIO16 and GPIO17 are not free on an ESP32 board with a WROVER m
 const OPTA_RELAYS = ['R1', 'R2', 'R3', 'R4'], OPTA_INPUTS = ['I1', 'I2', 'I3', 'I4', 'I5', 'I6', 'I7', 'I8'];
 export const BOARD_INFO = {
   mega: { name: 'Arduino Mega 2560', volts: 5, family: 'arduino', shield: true, pins: range(2, 53), pwm: [...range(2, 13), '44', '45', '46'],
-    counter: ['2', '3', '18', '19', '20', '21'], spi: ['50', '51', '52'], onewire: '40', i2c: [], analog: 16, a0: 54, usb: ['0', '1'], label: D },
+    counter: ['2', '3', '18', '19', '20', '21'], spi: ['50', '51', '52'], onewire: '40', onewire2: '41', i2c: [], analog: 16, a0: 54, usb: ['0', '1'], label: D },
   uno: { name: 'Arduino Uno R3', volts: 5, family: 'arduino', shield: true, ...UNO_SHAPE, analog: 6, a0: 14 },
   unoR4: { name: 'Arduino Uno R4 (Minima or WiFi)', volts: 5, family: 'arduino', shield: true, wifi: 'WiFi (Uno R4 WiFi only)', ...UNO_SHAPE, pins: range(0, 13), counter: ['0', '1', '2', '3', '8'], usb: [], analog: 6, a0: 14 },      // Arduino's Uno R4 Minima and WiFi pinouts: D0-D3, D8 are interrupts on both, each its own
   nano: { name: 'Arduino Nano', volts: 5, family: 'arduino', shield: true, eth: 'Ethernet (W5500 module, CS on D10)', ...UNO_SHAPE, analog: 8, a0: 14 },
@@ -45,7 +45,9 @@ export const BOARD_INFO = {
   nanoEsp32: { name: 'Arduino Nano ESP32', volts: 3.3, family: 'wifi', noEthernet: true, weakOut: ['1'], wifiAdc2: ['A4', 'A5', 'A6', 'A7'], pins: range(0, 13), pwm: range(0, 13), counter: range(0, 13), spi: ['11', '12', '13'], onewire: '8', i2c: [], analog: 8, usb: [], label: D },
   grandCentral: { name: 'Adafruit Grand Central M4', volts: 3.3, family: 'arduino', shield: true, pins: range(0, 53),
     pwm: [...range(2, 9), '11', ...range(13, 45), '48', ...range(50, 53)],
-    counter: ['0', '1', '2', '3', '6', '7', '14', '15', '16', '17', '18', '19', '23', '28', '32', '33'],      // one per interrupt (INT 0-15), so every flow meter has its own spi: ['50', '51', '52'], onewire: '40', i2c: ['20', '21'],
+    // counter: one per interrupt (INT 0-15), so every flow meter has its own. (The spi, onewire and i2c lists were cut off by this
+    // comment before 2026-12-13, so any Port pick on a Grand Central failed: "Cannot read properties of undefined")
+    counter: ['0', '1', '2', '3', '6', '7', '14', '15', '16', '17', '18', '19', '23', '28', '32', '33'], spi: ['50', '51', '52'], onewire: '40', i2c: ['20', '21'],
     analog: 16, a0n: i => (i < 8 ? 67 + i : 46 + i), usb: [], label: D },      // BruControl's numbers: A0-A7 = 67-74, A8-A15 = 54-61
   featherM0: { name: 'Adafruit Feather M0 (WiFi)', volts: 3.3, family: 'wifi', pins: ['0', '1', '5', '6', '9', '10', '11', '12', '13'], pwm: ['5', '6', '9', '10', '11', '12', '13'],
     counter: ['0', '1', '5', '6', '9', '10', '11', '12', '13'], spi: [], onewire: '12', i2c: [], analog: 6, usb: [], label: D, wifi: 'WiFi (Feather M0 WiFi only)', noEthernet: true },

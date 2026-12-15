@@ -149,21 +149,22 @@ await import('./chart.test.js');
   assert.equal(guessVesselTemplate({ key: 'X', name: 'Big pot' }, t), 'Generic_Brew_Vessel_Widget');
 }
 
-// the Vessels page: what the import can tell about each vessel; manual valves start at None (OakBarn Brewery, 2026-11-08)
+// the Vessels page: what the import can tell about each vessel, in the Setup Interview's fields and choices (OakBarn Brewery, 2026-12-15)
 {
   const { findVesselDetails } = await import('../public/importer/connect.js');
   const conv = { elements: [{ name: 'a', label: 'M_HLT Heat', type: 'pid' }, { name: 'b', label: 'M_HLT Temp', type: 'analogIn' }, { name: 'c', label: 'M_Whirlpool', type: 'digitalOut' },
     { name: 'MP_9_PWM_M~HLT~PV2_MD', label: 'M HLT PV2', type: 'pwmOut', bru: { name: 'M_HLT PV2' } }] };
   const d = findVesselDetails(conv, [{ name: 's', text: 'if HLT herms then' }], [{ key: 'HLT', name: 'HLT' }, { key: 'BK', name: 'Boil Kettle' }]);
   assert.deepEqual(d.HLT.heaters.map(h => h.label), ['M_HLT Heat']); assert.equal(d.HLT.probe.label, 'M_HLT Temp');
-  assert.equal(d.HLT.herms, 'none', 'HERMS starts at None'); assert.ok(d.HLT.found.herms, 'a Script mentions it'); assert.equal(d.HLT.outlet, 'bottom'); assert.equal(d.HLT.motorValve, 'MP_9_PWM_M~HLT~PV2_MD', 'its own motorized valve'); assert.equal(d.HLT.manualValve, 'none');
-  assert.equal(d.BK.tangential, 'yes', 'a whirlpool pump means a tangential inlet on the Boil Kettle'); assert.equal(d.BK.sparge, 'none');
+  assert.equal(d.HLT.herms, 'none', 'HERMS starts at None'); assert.ok(d.HLT.found.herms, 'a Script mentions it'); assert.equal(d.HLT.outlet, 'low'); assert.equal(d.HLT.motorValve, 'MP_9_PWM_M~HLT~PV2_MD', 'its own motorized valve'); assert.equal(d.HLT.outletValve, 'motor', 'its Drain Valve is the motorized one');
+  assert.equal(d.HLT.heat, 'element'); assert.equal(d.BK.heat, 'none'); assert.equal(d.BK.outletValve, 'mballElbow'); assert.equal(d.BK.steam, 'none');
+  assert.equal(d.BK.tangential, 'left', 'a whirlpool pump means a tangential inlet on the Boil Kettle'); assert.equal(d.BK.sparge, 'none'); assert.equal(d.BK.tangentialValve, 'mballElbow');
 }
 // the item pages (OakBarn Brewery, 2026-11-08): each item on a port has one kind, with first guesses; only known answers are saved
 {
   const { itemKind, guessPartDetails, cleanPartDetails, PART_PAGES } = await import('../public/importer/connect.js');
-  // the new pages (OakBarn Brewery, 2026-11-08): pH, Pressure, Hydrometers, Volume, Floats and Digital Inputs
-  assert.deepEqual(PART_PAGES.map(p => p.kind), ['pump', 'heater', 'probe', 'valve', 'flow', 'ph', 'pressure', 'hydro', 'volume', 'float', 'din', 'other']);
+  // the new pages (OakBarn Brewery, 2026-11-08): pH, Pressure, Hydrometers, Volume, Floats and Digital Inputs; their order follows the 2026-12-15 markup
+  assert.deepEqual(PART_PAGES.map(p => p.kind), ['pump', 'heater', 'burner', 'probe', 'valve', 'flow', 'pressure', 'hydro', 'volume', 'float', 'ph', 'din', 'other']);
   // no list may stay "Not sure": every list starts at Pick one… (blank, so it must be picked) and every type list has User defined
   for (const p of PART_PAGES) for (const f of p.fields) if (f.list) { assert.equal(f.list[0][0], '', `${p.kind} ${f.k} starts at Pick one`); assert.ok(!f.list.some(([, n]) => /not sure/i.test(n)), `${p.kind} ${f.k} has no Not sure`); }
   assert.ok(PART_PAGES.find(p => p.kind === 'valve').fields.some(f => f.k === 'connection'), 'valves ask the connection (TC, NPT, BSP)');
@@ -202,11 +203,11 @@ await import('./chart.test.js');
   assert.equal(PART_PAGES.find(p => p.kind === 'heater').fields.find(f => f.k === 'watts').optional, true);
 }
 
-// 2026-11-09 (Rule 18.33): on Valves only Connection Type and Size are mandatory; the top of the page sets all three on every line
+// 2026-12-15 (OakBarn Brewery: "the Connection Type and size are just information and not required"): no Valve box is mandatory; the top of the page still sets all three on every line
 {
   const { PART_PAGES } = await import('../public/importer/connect.js');
   const v = PART_PAGES.find(p => p.kind === 'valve');
-  assert.deepEqual(v.fields.filter(f => !f.optional).map(f => f.k), ['connection', 'size']);
+  assert.deepEqual(v.fields.filter(f => !f.optional).map(f => f.k), []);
   assert.equal(v.fields.find(f => f.k === 'connection').name, 'Connection Type');
   assert.deepEqual(v.setAll, ['connection', 'size', 'volts']);
 }

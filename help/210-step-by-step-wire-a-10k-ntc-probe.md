@@ -40,6 +40,8 @@ Add a probe (Select Device Type: **Probe (temperature)**): pick **NTC thermistor
 
 Hold the probe in ice water: it should read about 32 °F (0 °C). Then in boiling water: about 212 °F (100 °C) at sea level. If it is a little off, set its Calibration in Properties. If it reads very wrong, check the Beta value and the resistor's size.
 
+If your probe came with **Steinhart-Hart** numbers (A, B and C), type them in its Properties under **Steinhart-Hart A**, **B** and **C**. Skynet then uses them in place of the Beta value. Leave A blank to use the Beta value.
+
 ## Other boards
 
 - **A 3.3 V board:** wire the resistor to **3.3V**, never 5V (Rule 6.35).

@@ -1,7 +1,7 @@
 // MIT License Granted
 // Copyright (c) OakBarn Brewery 2026
 // Skynet BruControl Importer, in the window (Rule 15.4): 1 Welcome, 2 BruControl and Skynet, 3 pick the config file, 4 Names,
-// 5 Boards and Tabs (the Import Copy is converted), 6 Connect your brewery (public/importer/connectpage.js), 8 Save the Schema.
+// 5 Boards and Tabs (the Import Copy is converted), 6 Connect your brewery (public/importer/connectpage.js; not asked for now), 8 Export the file.
 import { startConnect, connectState, resetConnect } from './connectpage.js';
 import { PART_PAGES, METHOD_COLS, NOT_RECOMMENDED, onePower, methodName } from './connect.js';
 import { parseLabel, widgetTypeId, ID_RE, ID_RULE } from '../naming.js';
@@ -9,6 +9,7 @@ import { BOOL_STYLES } from '../semi.js';
 import { PROCESS_WIDGET_WORD } from '../processwidget.js';
 import { glossBold, GLOSSARY } from './glossary.js';
 import { setHoverDelay } from '../hoverhelp.js';
+import { VESSEL_USES } from '../vesselpot.js';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -50,6 +51,11 @@ function show(n) {
     li.classList.toggle('jump', k !== n && canJump(k));
     li.title = k !== n && canJump(k) ? `Go to ${li.textContent}` : '';
   }
+  // Clear Page and Restart Fresh sit in the frozen bar on Boards and Tabs, else under the page list
+  // and on every other page in its own frozen bar, beside Back and Next (OakBarn Brewery, 2026-12-15: "these in the importer also need the header treatment")
+  const tools = $('#pageTools'), bar = $(`#step${n} > .buttons.top`);
+  if (tools) { if (n === 5) $('#toolsSlot').append(tools); else if (bar) bar.append(tools); else $('#steps').after(tools); }
+  document.documentElement.style.setProperty('--headH', `${$('#top')?.offsetHeight ?? 46}px`);      // the frozen bar sits under the window's own top bar
   pageTools();
   window.scrollTo(0, 0);
 }
@@ -159,6 +165,9 @@ async function next() {
   } catch (e) { toast(e.message); }
 }
 $('#resumeYes').onclick = () => { const d = state.resume; if (d) convert({ restore: d }); };
+// Next: the same answers, from the first page, to review them (OakBarn Brewery, 2026-12-15: "No next here either")
+const REVIEW = d => ({ ...d, sub5: 'if', partPage: 0, wPage: 0 });
+$('#resumeReview').onclick = () => { const d = state.resume; if (d) convert({ restore: REVIEW(d) }); };
 $('#resumeNo').onclick = async () => {
   if (!await ask('Start again?', '<p>Your answers kept for this file are cleared, and the Import starts again from its first guesses.</p>', 'Yes, start again', 'No, keep them')) return;
   state.resume = null; $('#resume').classList.add('hidden');
@@ -174,16 +183,72 @@ async function init() {
     setHoverDelay(state.panel.hoverDelay);      // the same Hover Delay as the Panel (Rule 2.38)
     if (!state.start.windows) $('#pickBtn').title = 'Change folder works on Windows. Type the folder in the box instead.';
   } catch (e) { toast(e.message); }
+  // where you left off (OakBarn Brewery, 2026-12-15: "And in the beginning you could go to where you left off or start over (which would
+  // delete the answers?)"): the newest answers kept, on the Welcome page
+  try {
+    const lo = await api('GET', '/api/progress?latest=1');
+    if (lo?.file && lo.data) {
+      state.leftOff = lo;
+      $('#leftOffFile').textContent = lo.file.split(/[\\/]/).pop();
+      $('#leftOffWhen').textContent = lo.saved ? `(last saved ${new Date(lo.saved).toLocaleString()})` : '';
+      $('#leftOff').classList.remove('hidden');
+    }
+  } catch { /* nothing kept */ }
   show(1);
 }
+$('#leftOffYes').onclick = async () => {
+  const lo = state.leftOff; if (!lo) return;
+  state.sel = lo.file;
+  await next();
+  if (state.resume) convert({ restore: state.resume });
+};
+// Next: the same answers, from the first page, to review them (OakBarn Brewery, 2026-12-15: "we need a Next as well to just review the answers")
+$('#leftOffReview').onclick = async () => {
+  const lo = state.leftOff; if (!lo) return;
+  state.sel = lo.file;
+  await next();
+  if (state.resume) convert({ restore: REVIEW(state.resume) });
+};
+$('#leftOffNo').onclick = async () => {
+  const lo = state.leftOff; if (!lo) return;
+  if (!await ask('Start over?', `<p>The answers kept for <b>${esc(lo.file.split(/[\\/]/).pop())}</b> are deleted, and the Import starts again from its first guesses.</p>`, 'Yes, start over', 'No, keep them')) return;
+  await api('POST', '/api/progress', { file: lo.file, clear: true }).catch(e => toast(e.message));
+  state.leftOff = null; $('#leftOff').classList.add('hidden');
+};
 
-$('#next1').onclick = () => show(2);
+$('#next1').onclick = $('#next1a').onclick = () => show(2);
 for (const id of ['#back2', '#back2a']) $(id).onclick = () => show(1);
 $('#startBtn').onclick = $('#startBtnTop').onclick = async () => { show(3); await look(state.start?.folder ?? '', false); if (state.sel) { const i = state.files.findIndex(f => f.path === state.sel); if (i >= 0) select(i); } };
 for (const id of ['#back3', '#back3a']) $(id).onclick = () => show(2);
 for (const id of ['#next3', '#next3a']) $(id).onclick = next;
 $('#lookBtn').onclick = () => look($('#folder').value);
 $('#folder').onkeydown = e => { if (e.key === 'Enter') look($('#folder').value); };
+// Enter = Tab (Skynet Rule, OakBarn Brewery 2026-12-13, Importer markup 2026-12-15: "same, go to next Field unless they end on a Button.
+// Tab continues to next focus or start Focus again while Enter does the action associated with the button"). On the page shown:
+// Enter in a box, tick or list goes to the next field, and from the last field to the page's Next / Accept button; Tab goes the same
+// way, and from the last place on the page starts again at the first field. On a button Enter presses it and Tab only moves on.
+const FIELD = 'input:not([type=hidden]):not([type=radio]), select, textarea';
+const visible = el => !el.disabled && el.offsetParent !== null && !el.closest('.hidden');
+function stepFields(sec) { return [...sec.querySelectorAll(FIELD)].filter(visible); }
+function stepPlaces(sec) { return [...sec.querySelectorAll(`${FIELD}, button, a[href], [tabindex]:not([tabindex="-1"])`)].filter(visible); }
+function nextButtonOf(sec) { return [...sec.querySelectorAll('.buttons:not(.top) button.primary')].find(visible) ?? [...sec.querySelectorAll('.buttons button.primary')].filter(visible).pop(); }      // the bottom Next / Accept, else the top one (never Skip)
+document.addEventListener('keydown', ev => {
+  if ((ev.key !== 'Enter' && ev.key !== 'Tab') || ev.altKey || ev.ctrlKey || ev.metaKey || ev.defaultPrevented) return;
+  const t = ev.target, sec = t.closest?.('.step');
+  if (!sec || t.closest('dialog') || t.id === 'folder' || t.closest('#cnStage, #cnLines, #cnListCard')) return;
+  if (ev.key === 'Enter') {
+    if (!t.matches(FIELD) || t.matches('textarea')) return;      // on a button or link Enter does its own action
+    const f = stepFields(sec), i = f.indexOf(t);
+    ev.preventDefault();
+    (f[i + 1] ?? nextButtonOf(sec))?.focus();
+    return;
+  }
+  // Tab: the page's own order, starting again at the first field after the last place (Shift+Tab: back, around to the last)
+  const all = stepPlaces(sec), i = all.indexOf(t);
+  if (i < 0) return;
+  if (!ev.shiftKey && i === all.length - 1) { ev.preventDefault(); (stepFields(sec)[0] ?? all[0]).focus(); }
+  else if (ev.shiftKey && i === 0) { ev.preventDefault(); all[all.length - 1].focus(); }
+});
 $('#homeBtn').onclick = () => look(state.start?.defaultFolder ?? '');
 $('#pickBtn').onclick = async () => {
   try {
@@ -220,9 +285,21 @@ function ask(title, html, yes, no) {
     const d = $('#ask'); $('#askTitle').textContent = title; $('#askText').innerHTML = html;
     $('#askYes').textContent = yes; $('#askNo').textContent = no ?? '';
     $('#askNo').classList.toggle('hidden', no == null);      // no No: a pop-up that only tells (OK)
+    $('#askMid').classList.add('hidden');
     $('#askYes').onclick = () => d.close('yes'); $('#askNo').onclick = () => d.close('no');
     d.onclose = () => ok(d.returnValue === 'yes');
     d.returnValue = ''; d.showModal(); (no == null ? $('#askYes') : $('#askNo')).focus();
+  });
+}
+// a pop-up with three buttons: resolves to 'yes', 'mid' or 'no' ('' when closed with Esc)
+function ask3(title, html, yes, mid, no) {
+  return new Promise(ok => {
+    const d = $('#ask'); $('#askTitle').textContent = title; $('#askText').innerHTML = html;
+    $('#askYes').textContent = yes; $('#askMid').textContent = mid; $('#askNo').textContent = no;
+    $('#askMid').classList.remove('hidden'); $('#askNo').classList.remove('hidden');
+    $('#askYes').onclick = () => d.close('yes'); $('#askMid').onclick = () => d.close('mid'); $('#askNo').onclick = () => d.close('no');
+    d.onclose = () => { $('#askMid').classList.add('hidden'); ok(d.returnValue); };
+    d.returnValue = ''; d.showModal(); $('#askYes').focus();
   });
 }
 // Rule 15.1: keeping the BruControl names takes two warnings; No (use the Skynet names) is the default both times
@@ -292,6 +369,16 @@ setInterval(() => { if (state.page === 6) saveProgress(); }, 15000);      // Con
 const KIND_NAMES = { Timer: 'Timers', GlobalVariable: 'Globals', Alarm: 'Alarms', Label: 'Labels', Image: 'Pictures', Picture: 'Pictures', Chart: 'Graphs',
   Script: 'Scripts', Button: 'Buttons', Switch: 'Switches', Text: 'Text', Gauge: 'Gauges' };
 const kindName = k => KIND_NAMES[k] ?? (/^Device \((.+)\)$/.test(k) ? k.replace(/^Device \((.+)\)$/, (m, x) => x === 'CounterPort' ? 'Counter Devices' : x + ' Devices') : k);
+// The note beside the Tabs table (OakBarn Brewery markup, 2026-12-14), word for word with typos corrected.
+const TABS_NOTE = `<div class="tabNote">
+    <p>These will be brought over in the import file, but because Skynet has so many things that were not available in BruControl, the initial
+      setup in Skynet will create a Schema (Configuration) using the Elements, Interfaces and Ports, so the wiring map is the same for you to try
+      first. You can run Skynet in Simulator mode, which needs no wired Interfaces at all, and even if it is connected to your brewery, nothing is
+      actually turned on.</p>
+    <p>The initial Schema will use Skynet's own Processes (Scripts) because they mesh so well with what goes on behind the curtain.</p>
+    <p>Since the Processes are already written, there is almost no learning curve to get Skynet brewing in hours, not days or months. Skynet allows
+      you to edit any Process (Script), or write your own. If you elect later to import your BruControl Scripts into Skynet, the learning curve gets
+      a bit bigger. But go ahead and decide which Tabs (or all of them) to keep for later use if you go the Lone Ranger route.</p></div>`;
 function tabsHtml(r) {
   const kinds = Object.keys(r.byKind ?? {}).sort((a, b) => (r.byKind[b] - r.byKind[a]) || a.localeCompare(b));
   const keep = state.keepTabs ?? new Set(r.tabs.filter(t => t.always).map(t => t.name));      // Tabs with items start ticked, empty ones unticked
@@ -299,48 +386,38 @@ function tabsHtml(r) {
       that come in now; the other columns count the <b>Placeholders</b> of each kind (grey boxes that keep their place until a later step brings
       them in). Every Tab has an <b>Import Tab</b> box: a Tab with items starts <b>ticked</b>, an empty Tab starts <b>unticked</b>. You can tick or untick
       any of them; an unticked Tab is not imported, with everything on it. A Tab with nothing on it is a good one to leave out. Then <b>Accept</b>.</p>
-    <table class="tabTable"><tr><th>Tab</th><th>ID</th><th>Items</th>${kinds.map(k => `<th title="${esc(k)}">${esc(kindName(k))}</th>`).join('')}<th>Import Tab</th></tr>
+    <div class="tabRow"><table class="tabTable"><tr><th>Tab</th><th>ID</th><th>Items</th>${kinds.map(k => `<th title="${esc(k)}">${esc(kindName(k))}</th>`).join('')}<th>Import Tab</th></tr>
     ${r.tabs.map(t => row([esc(t.name), esc(t.id), t.items, ...kinds.map(k => t.kinds?.[k] ?? 0),
         `<input type="checkbox" class="keepTab" data-name="${esc(t.name)}"${keep.has(t.name) ? ' checked' : ''} title="${t.always ? 'Ticked: this Tab is imported with its items and Placeholders. Untick it to leave the whole Tab out.' : 'This Tab has no items. Tick it to import it with its Placeholders; unticked, it is not imported.'}" aria-label="Import the Tab ${esc(t.name)}">`],
-        ['', '', 'n', ...kinds.map(() => 'n'), 'c'])).join('')}</table>
+        ['', '', 'n', ...kinds.map(() => 'n'), 'c'])).join('')}</table>${TABS_NOTE}</div>
     ${r.globals?.length ? `<p class="small">Your <b>${r.globals.length}</b> BruControl Globals are not on this list: they are only listed (on the summary), and dealt with in a later step.</p>` : ''}</div>`;
 }
 // The Vessels step (OakBarn Brewery, 2026-11-08): each vessel found, with what the import could tell about it in columns, and a Manual
 // Valves column the import cannot know (None to start). The answers go with the vessel into the Schema file.
-const SPARGE = [['none', 'None'], ['left', 'Upper Left'], ['right', 'Upper Right']];
-const OUTLET = [['none', 'None'], ['low', 'Center Low'], ['bottom', 'Bottom Drain']];
-const MANUAL = [['none', 'None'], ['ball', 'Manual Ball Valve'], ['butterfly', 'Manual Butterfly Valve']];
-const HERMS = [['none', 'None'], ['left', 'Left'], ['right', 'Right'], ['outLeftInRight', 'Outlet Left & Inlet Right'], ['outRightInLeft', 'Outlet Right & Inlet Left']];
-const hermsOf = v => HERMS.some(([k]) => k === v.details?.herms) ? v.details.herms : 'none';      // an old yes / no is None
+// The choices are the Skynet Panel's Setup Interview's own (OakBarn Brewery, 2026-12-15: "Set the field data and choices like the interview
+// in the skynet panel"), from public/vesselpot.js; the valve lists start on Choose, as there
 function vesselsHtml() {
   const vs = state.connect?.parts?.vessels ?? [];
   const add = '<div class="buttons"><button type="button" id="vAdd" title="Add a vessel the Importer missed">➕ Add a vessel</button></div>';
   if (!vs.length) return `<div class="card"><p>No vessels were found in your names or Scripts. Add each one of yours.</p>${add}</div>`;
-  return `<div class="card"><p>These are the vessels the Importer found in your BruControl names and Scripts, with what it could tell about each one.
-      Type each vessel's <b>Volume</b>, and measure its <b>Height</b> and <b>Diameter</b> (in ${state.units === 'Metric' ? 'Liters and centimeters' : 'Gallons and inches'}).
-      Everything is shown by its <b>BruControl name</b> for now. <b>(found)</b> means a name or a Script points to it; it is a guess, so change anything that is wrong. <b>Manual valves</b> are not in
-      BruControl at all (nothing controls them), so pick the kind on each vessel, or leave it at None.</p>
-    <div class="vesWrap"><table class="vesTable"><tr><th>Vessel</th><th>Side</th><th></th><th>Volume (${state.units === 'Metric' ? 'L' : 'gal'})</th><th>Height (${state.units === 'Metric' ? 'cm' : 'in'})</th><th>Diameter (${state.units === 'Metric' ? 'cm' : 'in'})</th><th>Heater Element</th><th>Thermowell with Probe</th><th>Outlet</th><th>Tangential Inlet</th><th>Sparge Arm / Steam Slayer</th><th>HERMS Coil</th><th>Motorized Ball Valve</th><th>Manual Valves</th></tr>
-    ${vs.map(v => row([
-      // the start of this page is the old Your vessels table (OakBarn Brewery, 2026-11-08): rename, Side, remove, Add a vessel
+  // only what the Setup Interview cannot guess better (OakBarn Brewery markup, 2026-12-15: "We need the Use (BK, HLT, BK & HLT...) and
+  // leave the height and diameter off here. The Purported Volume is fine, but the Skynet does a better job than here"): the vessel's
+  // name, Side, Volume, what it is used for and how it is heated, one tick each; the other guesses still go in the file for the Interview
+  const tick = (v, k, val, label) => `<td class="c"><input type="checkbox" class="vd vTick" data-v="${esc(v.key)}" data-k="${k}" data-val="${val}"${(v.details?.[k] ?? '') === val ? ' checked' : ''} title="${esc(label)}" aria-label="${esc(v.name)}: ${esc(label)}"></td>`;
+  const heats = [['none', 'Not Heated'], ['gas', 'Gas'], ['element', 'Electric']];
+  return `<div class="card"><p>These are the vessels the Importer found in your BruControl names and Scripts. Check each one: its name, its
+      <b>Side</b>, what it is <b>Used for</b> and how it is <b>Heated</b> (one tick each), and its <b>Volume</b> if you know it. The ticks
+      already set are guesses from your names, so change any that are wrong. Delete a vessel that is not yours, or add one the Importer
+      missed. Skynet asks for the rest of each vessel (its size, outlets, valves and fittings) when it builds it in the Setup Interview.</p>
+    <div class="vesWrap"><table class="vesTable"><tr><th rowspan="2">Vessel</th><th rowspan="2">Side</th><th rowspan="2">Delete</th><th rowspan="2">Volume (${state.units === 'Metric' ? 'L' : 'gal'})<div class="colNote">optional</div></th><th colspan="${VESSEL_USES.length}">Used for</th><th colspan="3">Heated</th></tr>
+    <tr>${VESSEL_USES.map(([k, n]) => `<th class="c small">${esc(k === 'bkhlt' ? 'BK and HLT' : k === 'aio' ? 'All in One' : k === 'other' ? 'Other' : k.toUpperCase())}</th>`).join('')}${heats.map(([, n]) => `<th class="c small">${n}</th>`).join('')}</tr>
+    ${vs.map(v => `<tr>${[
       `<input class="vd vName" data-v="${esc(v.key)}" data-k="name" value="${esc(v.name)}" maxlength="40" title="The vessel's name" aria-label="Vessel name">`,
-      `<select class="vd" data-v="${esc(v.key)}" data-k="side" title="Hot Side vessels are joined on Connect your brewery; a Fermenter (Cold Side) has its own questions"><option value="hot"${v.side !== 'cold' ? ' selected' : ''}>Hot Side</option><option value="cold"${v.side === 'cold' ? ' selected' : ''}>Cold Side (Fermenter)</option></select>`,
-      `<button type="button" class="vDel" data-v="${esc(v.key)}" title="Remove this vessel (the guess was wrong)" aria-label="Remove ${esc(v.name)}">✖</button>`,
-      // the vessel's size (OakBarn Brewery, 2026-11-08): its Volume, and its Height and Diameter measured, in the units picked at the start
-      ...[['volume', 'How much it holds'], ['vheight', 'Its height, measured'], ['diameter', 'Its diameter (across), measured']].map(([k, tip]) =>
-        `<input type="number" class="vd num" data-v="${esc(v.key)}" data-k="${k}" min="0" step="any" value="${esc(v.details?.[k] ?? '')}" title="${tip}, in ${k === 'volume' ? (state.units === 'Metric' ? 'Liters' : 'Gallons') : (state.units === 'Metric' ? 'centimeters' : 'inches')}" aria-label="${esc(v.name)} ${k === 'vheight' ? 'height' : k}">`),
-      // Heater: a dropdown of every BruControl heating element found (OakBarn Brewery, 2026-11-08)
-      `<select class="vd" data-v="${esc(v.key)}" data-k="heater" title="The BruControl heating element in this vessel${v.details?.found?.heater ? ' (the guess is the one named for this vessel)' : ''}"><option value="">None</option>${(state.connect?.heaters ?? []).map(x => `<option value="${esc(x.id)}"${v.details?.heater?.id === x.id ? ' selected' : ''}>${esc(x.label)}${v.details?.heater?.id === x.id && v.details?.found?.heater ? ' (found)' : ''}</option>`).join('')}</select>`,
-      // Thermowell: a dropdown of every BruControl probe found (OakBarn Brewery, 2026-11-08)
-      `<select class="vd" data-v="${esc(v.key)}" data-k="probe" title="The BruControl probe in this vessel's thermowell${v.details?.found?.probe ? ' (the guess is the one named for this vessel)' : ''}"><option value="">None</option>${(state.connect?.probes ?? []).map(x => `<option value="${esc(x.id)}"${v.details?.probe?.id === x.id ? ' selected' : ''}>${esc(x.label)}${v.details?.probe?.id === x.id && v.details?.found?.probe ? ' (found)' : ''}</option>`).join('')}</select>`,
-      `<select class="vd" data-v="${esc(v.key)}" data-k="outlet" title="Where the vessel's outlet is: Center Low (above the bottom) or a Bottom Drain">${OUTLET.map(([k, n]) => `<option value="${k}"${(v.details?.outlet || 'none') === k ? ' selected' : ''}>${n}</option>`).join('')}</select>`,
-      // Tangential: a tick box; Sparge Arm or Steam Slayer: one answer, where it sits (OakBarn Brewery, 2026-11-08)
-      `<input type="checkbox" class="vd" data-v="${esc(v.key)}" data-k="tangential"${v.details?.tangential === 'yes' ? ' checked' : ''} title="${v.details?.found?.tangential ? 'Found in your names or Scripts (a guess): untick it if it is wrong' : 'Tick it if this vessel has a tangential inlet'}" aria-label="${esc(v.name)} has a tangential inlet">${v.details?.found?.tangential ? ' <span class="small muted">found</span>' : ''}`,
-      `<select class="vd" data-v="${esc(v.key)}" data-k="sparge" title="A Sparge Arm or a Steam Slayer, and where it sits">${SPARGE.map(([k, n]) => `<option value="${k}"${(v.details?.sparge || 'none') === k ? ' selected' : ''}>${n}${(v.details?.sparge || 'none') === k && v.details?.found?.sparge ? ' (found)' : ''}</option>`).join('')}</select>`,
-      // HERMS Coil: the Panel's own choices, None to start (OakBarn Brewery, 2026-11-08)
-      `<select class="vd" data-v="${esc(v.key)}" data-k="herms" title="Where this vessel's HERMS coil joins it, as in the Panel${v.details?.found?.herms ? ' (a Script mentions HERMS)' : ''}" aria-label="${esc(v.name)} HERMS coil">${HERMS.map(([k, n]) => `<option value="${k}"${hermsOf(v) === k ? ' selected' : ''}>${n}</option>`).join('')}</select>${v.details?.found?.herms ? ' <span class="small muted">in a Script</span>' : ''}`,
-      `<select class="vd" data-v="${esc(v.key)}" data-k="motorValve" title="The motorized ball valve on this vessel, from every motorized valve found${v.details?.found?.motorValve ? ' (the guess is the one named for this vessel)' : ''}"><option value="">None</option>${(state.connect?.parts?.valves ?? []).map(x => `<option value="${esc(x.id)}"${v.details?.motorValve === x.id ? ' selected' : ''}>${esc(x.label)}${v.details?.motorValve === x.id && v.details?.found?.motorValve ? ' (found)' : ''}</option>`).join('')}</select>`,
-      `<select class="vd" data-v="${esc(v.key)}" data-k="manualValve" title="Manual valves are not in BruControl: pick the kind this vessel has">${MANUAL.map(([k, n]) => `<option value="${k}"${(v.details?.manualValve || 'none') === k ? ' selected' : ''}>${n}</option>`).join('')}</select>`])).join('')}</table></div>${add}</div>`;
+      `<select class="vd" data-v="${esc(v.key)}" data-k="side" title="Hot Side: brewing vessels. Cold Side: a Fermenter, which has its own questions"><option value="hot"${v.side !== 'cold' ? ' selected' : ''}>Hot Side</option><option value="cold"${v.side === 'cold' ? ' selected' : ''}>Cold Side (Fermenter)</option></select>`,
+      `<button type="button" class="vDel" data-v="${esc(v.key)}" title="Delete this vessel (the guess was wrong)" aria-label="Delete ${esc(v.name)}">✖</button>`,
+      `<input type="number" class="vd num" data-v="${esc(v.key)}" data-k="volume" min="0" step="any" value="${esc(v.details?.volume ?? '')}" title="How much it holds, in ${state.units === 'Metric' ? 'Liters' : 'Gallons'}. Skynet works out the exact size in the Setup Interview" aria-label="${esc(v.name)} volume">`].map(c => `<td>${c}</td>`).join('')}
+      ${v.side === 'cold' ? `<td colspan="${VESSEL_USES.length + 3}" class="small muted">A Fermenter: its own questions come in the Setup Interview</td>`
+        : VESSEL_USES.map(([k, n]) => tick(v, 'use', k, n)).join('') + heats.map(([k, n]) => tick(v, 'heat', k, n)).join('')}</tr>`).join('')}</table></div>${add}</div>`;
 }
 // The items on each Interface (OakBarn Brewery, 2026-11-08: "Insert a New Page after the Tab Page for the Elements associated with an
 // Interface are all Listed"): one table per Interface (board), each item by its port, with its BruControl name, what it becomes in
@@ -364,7 +441,9 @@ const showOf = e => pickOf(e)?.show ?? e.show !== false;
 // Label changes; until then it is made with the Display Name, greyed
 const nmLabel = (e, label) => label?.trim() ? esc(nameWith(e, label)) : `<span class="muted" title="Made with the Display Name until you type a Label">${esc(nameWith(e, shownName(e)))}</span>`;
 // The cells every item line has (OakBarn Brewery, 2026-11-08: "Pumps (and all items) get the Display Name / tick / Label (and Show)
-// treatment"): Display Name, the tick box that copies it, the Label box (blank to start), and Show (ticked as it was in BruControl)
+// treatment"): Display Name, the tick box that copies it, the Label box (blank to start), and Show (ticked as it was in BruControl).
+// The Import tick is its own column, right of the Skynet Name (importCell; OakBarn Brewery, 2026-12-15).
+const skipOf = e => pickOf(e)?.skip === true;
 function pickCells(e, out = false) {
   const k = esc(itemKey(e)), pick = pickOf(e);
   return [e.noDisplay ? `<span class="noDisplay" title="No Display Name in BruControl: the BruControl name is shown greyed instead">${esc(e.bru)}</span>` : esc(shownName(e)),
@@ -372,15 +451,20 @@ function pickCells(e, out = false) {
     `<input type="text" class="itemLabel" data-item="${k}"${out ? ' data-out="1"' : ''} maxlength="40" value="${esc(pick?.label ?? '')}" title="${out ? 'This item is on a Tab you left out, so it is not imported' : 'Your Label for this item: the words you use for it'}" aria-label="Label of ${esc(e.bru)}">`,
     `<input type="checkbox" class="itemShow" data-item="${k}"${showOf(e) ? ' checked' : ''} title="Ticked: the Label is shown with it on the Tab (it starts as BruControl showed the name)" aria-label="Show the Label of ${esc(e.bru)}">`];
 }
-const pickHeads = '<th>Display Name</th><th title="Tick to copy the Display Name into the Label box">✔</th><th>Label</th><th title="Ticked: the Label is shown on the Tab, as BruControl showed the name">Show</th>';
+// the words under the Label, Show and Skynet Name column names (OakBarn Brewery markup, 2026-12-15), the same on every page
+const colNote = (t, arrow = false) => `<div class="colNote">${t}${arrow ? '<span class="colArrow" aria-hidden="true">⬇</span>' : ''}</div>`;
+const pickHeadsOf = (what = '') => `<th>Display Name</th><th title="Tick to copy the Display Name into the Label box">✔${colNote('Copy the Display Name to the Label', true)}</th><th>Label${colNote('In plain terms you will understand a year from now')}</th><th title="Ticked: the Label is shown on the Tab, as BruControl showed the name">Show${colNote(`Display the ${what}Label on the Tab (screen)`)}</th>`;
+const pickHeads = pickHeadsOf();
 const nameCell = e => `<code class="nmLabel" data-item="${esc(itemKey(e))}">${nmLabel(e, pickOf(e)?.label)}</code>`;
-const nameHeads = '<th title="The suggested Skynet name, made with your Label (it changes as you type). Until a Label is typed it is made with the Display Name, greyed.">Skynet Name</th>';
+const nameHeads = `<th title="The suggested Skynet name, made with your Label (it changes as you type). Until a Label is typed it is made with the Display Name, greyed.">Skynet Name${colNote('Skynet suggested name (read only now)')}</th><th title="Ticked: this item is imported. Unticked: it is totally left out, also of the file.">Import${colNote('Click to Import', true)}</th>`;
+// the Import tick (OakBarn Brewery, 2026-12-15: "If it is unticked on the Import, then it is totally left out of the .json"), ticked to start
+const importCell = (e, out = false) => `<input type="checkbox" class="itemImport" data-item="${esc(itemKey(e))}"${skipOf(e) || out ? '' : ' checked'}${out ? ' disabled' : ''} title="Ticked: this item is imported. Untick it to leave it out." aria-label="Import ${esc(e.bru)}">`;
 // every item and Widget by its key, for the live name column
 const allItems = () => [...(state.r?.portItems ?? []), ...(state.r?.appItems ?? [])];
 // the tick box, the Label box and the Show box, the same on every page
 function pickInput(ev) {
   const t = ev.target, k = t.dataset?.item;
-  if (!k || !t.matches?.('.itemTick, .itemLabel, .itemShow, .itemStyle, .itemLink')) return false;
+  if (!k || !t.matches?.('.itemTick, .itemImport, .itemLabel, .itemShow, .itemStyle, .itemLink')) return false;
   state.itemPicks ??= {};
   const e = allItems().find(x => itemKey(x) === k);
   const p = state.itemPicks[k] ??= { tick: false, label: '' };
@@ -388,6 +472,10 @@ function pickInput(ev) {
     p.tick = t.checked;
     // ticking copies the Display Name into the Label box (OakBarn Brewery, 2026-11-08)
     if (t.checked) { const l = t.closest('tr').querySelector('.itemLabel'); l.value = p.label = t.dataset.copy; l.classList.remove('blankLabel'); }
+  }
+  if (t.classList.contains('itemImport')) {      // the Import tick: unticked, the item is left out (2026-12-15)
+    p.skip = !t.checked;
+    if (p.skip) t.closest('tr')?.querySelector('.itemLabel')?.classList.remove('blankLabel');
   }
   if (t.classList.contains('itemLabel')) { p.label = t.value; if (t.value.trim()) t.classList.remove('blankLabel'); }
   if (t.classList.contains('itemShow')) p.show = t.checked;
@@ -397,14 +485,14 @@ function pickInput(ev) {
   saveProgress();
   return true;
 }
-// the Labels and Show boxes as the convert gets them (by BruControl element ID)
+// the Labels and Show boxes as the convert gets them (by BruControl element ID), and the items left out (Import unticked)
 const picksSent = () => {
-  const labels = {}, shows = {}, styles = {}, links = {};
+  const labels = {}, shows = {}, styles = {}, links = {}, skips = [];
   for (const [k, p] of Object.entries(state.itemPicks ?? {})) {
     if (p.label?.trim()) labels[k] = p.label.trim(); if (typeof p.show === 'boolean') shows[k] = p.show;
-    if (p.style) styles[k] = p.style; if (p.link) links[k] = p.link;
+    if (p.style) styles[k] = p.style; if (p.link) links[k] = p.link; if (p.skip === true) skips.push(k);
   }
-  return { labels, shows, styles, links };
+  return { labels, shows, styles, links, skips };
 };
 // A Boolean Widget's Style and Linked Device (Rule 1.20, OakBarn Brewery 2026-11-09: "Think of it like a clone in the action but a
 // Switch, slider or Led in appearance"): the same choices as its Properties in the Panel (public/semi.js)
@@ -416,15 +504,19 @@ function boolCells(e) {
     `<select class="itemLink" data-item="${k}" aria-label="Linked Device of ${esc(e.bru)}"><option value="">None</option>${devs.map(([key, word]) => `<option value="${esc(key)}"${key === ln ? ' selected' : ''}>${esc(word)}</option>`).join('')}</select>`];
 }
 // No box may be blank (OakBarn Brewery, 2026-11-08: "Fields cannot be blank"): the blank ones are marked red and named in a message
-async function noBlanks(box) {
-  const labels = [...box.querySelectorAll('.itemLabel:not([data-out])')].filter(b => !b.value.trim());
+async function noBlanks(box, { labelsOptional = false, mandatory = false } = {}) {
+  // an item left out (Import unticked) needs no Label; on the Inspectors page a blank Label is allowed (the Display Name is used)
+  const labels = labelsOptional ? [] : [...box.querySelectorAll('.itemLabel:not([data-out])')].filter(b => !b.value.trim() && !b.closest('tr')?.querySelector('.itemImport:not(:checked)'));
   const fields = [...box.querySelectorAll('.pf:not(.pName):not([data-optional]), .pfUser, .pName')].filter(b => !b.disabled && !String(b.value).trim());
   for (const b of box.querySelectorAll('.itemLabel, .pf, .pfUser')) b.classList.remove('blankLabel', 'blankField');
   labels.forEach(b => b.classList.add('blankLabel')); fields.forEach(b => b.classList.add('blankField'));
   if (!labels.length && !fields.length) return true;
-  await tell('Some boxes are blank', `<p>${labels.length ? `${labels.length} Label${labels.length === 1 ? ' is' : 's are'} blank. Every item needs a Label, because it is part of its suggested Skynet name: type one, or tick the box to copy the Display Name.` : ''}
+  // only Labels blank: Skip ▶ goes on with them blank (the Display Name is used; OakBarn Brewery, 2026-12-15: "all ticked are transferred
+  // to the .json regardless"); a blank detail box must still be filled in (Rule 18.33)
+  const skipped = await tell('Some boxes are blank', `<p>${labels.length ? `${labels.length} Label${labels.length === 1 ? ' is' : 's are'} blank. Every item needs a Label, because it is part of its suggested Skynet name: type one, tick the box to copy the Display Name, or untick Import to leave it out.` : ''}
     ${fields.length ? `${fields.length} other box${fields.length === 1 ? ' is' : 'es are'} blank or still say <b>Pick one…</b>. These answers must be filled in: if none fits, pick <b>User defined</b> and type your own words. A box marked <i>(optional)</i> may stay blank.` : ''}</p>
-    <p>The blank boxes are marked in red.</p>`);
+    <p>The blank boxes are marked in red.${fields.length || mandatory ? '' : ' Or <b>Skip</b>: the Display Name is used for each blank Label.'}</p>`, { skip: !fields.length && !mandatory });
+  if (skipped) { labels.forEach(b => b.classList.remove('blankLabel')); return true; }
   (labels[0] ?? fields[0]).focus();
   return false;
 }
@@ -441,7 +533,7 @@ function itemsHtml(r) {
       settings and puts them in the item's <b>Label</b> in Skynet. The Label can be shown on the Tab just like the Display Name was in BruControl
       (the <b>Show</b> box, ticked as BruControl showed it), and it is also the <b>Label part of the suggested Skynet name</b>.</p>
       <p>Give every item a Label using <b>the words you use when you describe your brewery</b> to someone, like HLT, Mash Tun or Boil Kettle.
-      Tick an item's box to copy its Display Name into its Label box, then change it if you like. The <b>Skynet Name</b> column
+      Tick an item's box to copy its Display Name into its Label box, then change it if you like. Untick <b>Import</b> to leave an item out. The <b>Skynet Name</b> column
       is made with your Label and changes as you type.</p>
       <p><b>Why there is no "tick them all" box:</b> each item must be looked at on its own. A BruControl name is often a code only its
       builder knows, like <code>M_6_B_1</code>, while the Label should say what it is in your brewery, like <i>HLT</i> or <i>HLT Drain Valve</i>.
@@ -461,16 +553,20 @@ function itemsHtml(r) {
       return `<div class="card"><h3>${esc(d.name)} <span class="muted small">(ID ${esc(d.id)}, ${list.length} item${list.length === 1 ? '' : 's'})</span></h3>
         ${list.length ? `<div class="vesWrap"><table class="itemTable"><tr><th>Port</th><th>BruControl name</th>${pickHeads}<th>Skynet type</th>${nameHeads}<th>Tab</th></tr>
         ${list.map(e => { const out = !keep.has(e.tab);
-          return row([esc(e.port), esc(e.bru), ...pickCells(e, out), esc(typeText(e)), nameCell(e), out ? `${esc(e.tab)} <span class="note small">left out</span>` : esc(e.tab)], ['n']); }).join('')}</table></div>`
+          return row([esc(e.port), esc(e.bru), ...pickCells(e, out), esc(typeText(e)), nameCell(e), importCell(e, out), out ? `${esc(e.tab)} <span class="note small">left out</span>` : esc(e.tab)], ['n']); }).join('')}</table></div>`
           : '<p class="small muted">No items on this Interface.</p>'}</div>`;
     }).join('')}`;
 }
 // a message box with one OK button (an error the user must fix first)
-function tell(title, html) {
+// skip: also a Skip ▶ button on the left (OakBarn Brewery markup, 2026-12-15, the blank Labels pop-up); answers true when it is pressed
+function tell(title, html, { skip = false } = {}) {
   return new Promise(ok => {
     const d = $('#ask'); $('#askTitle').textContent = title; $('#askText').innerHTML = html;
-    $('#askYes').classList.add('hidden'); $('#askNo').textContent = 'OK'; $('#askNo').onclick = () => d.close('ok');
-    d.onclose = () => { $('#askYes').classList.remove('hidden'); ok(); };
+    const yes = $('#askYes'), yesWas = yes.textContent;
+    if (skip) { yes.textContent = 'Skip ▶'; yes.title = 'Go on with these Labels blank: the Display Name is used'; yes.classList.add('primary'); yes.onclick = () => d.close('skip'); }
+    else yes.classList.add('hidden');
+    $('#askNo').textContent = 'OK'; $('#askNo').onclick = () => d.close('ok');
+    d.onclose = () => { yes.classList.remove('hidden', 'primary'); yes.textContent = yesWas; yes.title = ''; ok(d.returnValue === 'skip'); };
     d.returnValue = ''; d.showModal(); $('#askNo').focus();
   });
 }
@@ -484,7 +580,45 @@ const SKYNET_WIDGETS = [['Timer Widget', 'Timer'], ['Alarm Widget', 'Alarm'], ['
 const widgetKeep = e => (state.keepTabs ?? new Set(state.r.tabs.map(t => t.name))).has(e.tab);
 // only the kinds with a Widget on a Tab being imported get a page, so "(1 of 1)" when there is only one kind (OakBarn Brewery, 2026-11-08:
 // "Your Widget Timers (1of 2) should be Your Widget Timers (1of 1) as there is only 1")
-const widgetPages = () => [...new Set((state.r?.appItems ?? []).filter(widgetKeep).map(e => e.page))];
+// in the markup's order (OakBarn Brewery, 2026-12-15): Charts on the first row, the others on the second
+const WIDGET_ORDER = ['Charts', 'Inspectors', 'Switches', 'Timers', 'Alarms'];
+const widgetPages = () => [...new Set((state.r?.appItems ?? []).filter(widgetKeep).map(e => e.page))]
+  .sort((a, b) => (WIDGET_ORDER.indexOf(a) + 1 || 99) - (WIDGET_ORDER.indexOf(b) + 1 || 99));
+// The note beside the Widgets table (OakBarn Brewery markup, 2026-12-14), word for word with typos corrected. This first Widgets page
+// only informs, so its button is Next, not Accept.
+const WIDGETS_NOTE = `<div class="tabNote">
+    <p>Skynet Widgets are what are called Application Elements in BruControl. They were the Timers, Alarms, Inspectors, Switches and Buttons.
+      In Skynet these are called Widgets, and there are additional ones that were not available in BruControl. One that was needed was a Manual
+      Valve. Skynet has that. And these manual valves are in some ways treated like a Device (a regular Element like a Motorized Valve in
+      BruControl), in that in a Process (Script) they can be turned “On”. Skynet cannot magically turn them “On”, but it can ask if you did.
+      In addition to the Manual Valve and the ones from BruControl, there are:</p>
+    <ol>
+      <li>Manual Pumps</li>
+      <li>Text Boxes (Messages on the Tab (Workspace))</li>
+      <li>Picture Boxes (Display a Graphic on the Tab (Workspace))</li>
+      <li>Sound Boxes (Play a Tune or Text to Speech)</li>
+      <li>Process Widget (Run a Process (start a Script))</li>
+      <li>Value Box (Put a Value to be used in the Process (Script) or on a Device (Element SetPoint on a Heating Element))</li>
+      <li>Vessels (A combination Widget and Device)</li>
+      <li>Manifolds (Pipes, Hoses, Elbows, Tees ...)</li>
+      <li>And even more.</li>
+    </ol>
+    <p>This is just an informational page and only gives you the number found in BruControl.</p></div>`;
+// The Inspectors page (OakBarn Brewery markup, 2026-12-15: the Scripts page renamed Inspectors, with two notes), word for word with
+// typos corrected. BruControl's Script elements on a Workspace were used as Inspectors.
+const INSPECTORS_NOTE = `<div class="card tabNote wideNote"><p>BruControl Inspectors do not have a directly matching Widget in Skynet, but there are
+      Widgets that do what they were used for in BruControl. Generally, they were used to display a copy of something (a variable) on the
+      Workspace. If you wanted to display a Temperature on a different Workspace, you could have created a Script to read the value of a
+      Temperature Gauge and put it in a variable. An Inspector could then display that temperature on a different Workspace. Rather a
+      cumbersome way to do it, and the Script had to be running for the Inspector to show the value. In Skynet, you can simply add a “clone”
+      to a different Tab (Workspace) and it requires nothing else. And that clone can act just as the real gauge: whatever you do to the
+      clone also happens to the Parent Gauge and vice versa. So Inspectors are of little use in Skynet, as there are much better ways to do
+      it. You can totally skip Inspectors and they will not be missed.</p></div>
+    <div class="card tabNote wideNote"><p>If you decide to go ahead with importing the Inspectors to try to make them useful in Skynet (doubtful),
+      you need to update the Label. Depending on the name you used in BruControl, a Label is similar to the Display Name attribute in
+      BruControl, but should be what you would call it when talking to a fellow Brewer. If you are not sure, take a guess, as it can be
+      changed later regardless. So do your best to put in a plain, understandable Label and not anything cryptic.<br>
+      (And Don't Worry, Be Happy: they will be available to import even if you skipped setting the Labels.)</p></div>`;
 function widgetsPage(box) {
   const pages = widgetPages(), all = state.r.appItems ?? [];
   if ((state.wPage ?? 0) > pages.length) state.wPage = 0;      // a Tab was left out since: that kind has no page now
@@ -495,27 +629,38 @@ function widgetsPage(box) {
         Interface (board): Timers, Alarms, Toggle Switches, Scripts, Charts and so on. Each one comes into Skynet as the Skynet <b>Widget</b>
         that does the same job. This list has every kind of Skynet Widget, and how many of yours become one. The next
         page${pages.length === 1 ? '' : 's'} give${pages.length === 1 ? 's' : ''} each kind found its Labels, the same way as the items on your boards.</p>
-      <table class="itemTable"><tr><th>Skynet Widget</th><th>BruControl Element it comes from</th><th>How many of yours</th></tr>
-      ${SKYNET_WIDGETS.map(([w, b]) => row([`<b>${esc(w)}</b>`, b ? esc(b) : '<span class="muted">none in BruControl</span>', count(w) || '<span class="muted">0</span>'], ['', '', 'n'])).join('')}</table>
+      <div class="tabRow"><table class="itemTable"><tr><th>Skynet Widget</th><th>BruControl Element it comes from</th><th>How many of yours</th></tr>
+      ${SKYNET_WIDGETS.map(([w, b]) => row([`<b>${esc(w)}</b>`, b ? esc(b) : '<span class="muted">none in BruControl</span>', count(w) || '<span class="muted">0</span>'], ['', '', 'n'])).join('')}</table>${WIDGETS_NOTE}</div>
       ${(state.r.appHolders ?? []).length ? `<p class="small">These have <b>no Skynet Widget</b> (for example a BruControl <b>Inspector</b>), so they stay a grey <b>Placeholder</b> on their Tab:
         ${state.r.appHolders.map(h => `${esc(h.bru)} <span class="muted">(${esc(h.kind)}, ${esc(h.tab)})</span>`).join(', ')}.</p>` : ''}
       ${state.r.globals?.length ? `<p class="small">Your ${state.r.globals.length} BruControl <b>Globals</b> are only listed (on the summary) and dealt with later.</p>` : ''}
-      ${pages.length ? '' : '<p>No Application Elements were found on the Tabs you are importing, so there are no Widget pages. Press <b>Accept</b>.</p>'}</div>`;
+      ${pages.length ? '' : '<p>No Application Elements were found on the Tabs you are importing, so there are no Widget pages. Press <b>Next</b>.</p>'}</div>`;
     state.accept = forward;
     return;
   }
   const page = pages[i - 1], list = all.filter(e => e.page === page && widgetKeep(e)), bool = list.some(e => 'style' in e);
-  box.innerHTML = `<div class="card"><p>Your BruControl <b>${esc(page)}</b>, each now a Skynet <b>${esc(list[0]?.widget ?? 'Widget')}</b>. Give each one a
-      <b>Label</b> (tick the box to copy its Display Name), and keep <b>Show</b> ticked to show the Label on the Tab. A Widget's suggested
-      Skynet name is <code>wgt_</code>, its kind, the Label and the Tab ID (Rule 3.14). No Label may be blank. Then <b>Accept</b>.</p>
+  box.innerHTML = page === 'Inspectors' ? `${INSPECTORS_NOTE}
+    <div class="card"><div class="vesWrap"><table class="itemTable"><tr><th>#</th><th>BruControl name</th>${pickHeadsOf('Widget ')}<th>Skynet Widget</th>${nameHeads}<th>Tab</th></tr>
+    ${list.map((e, n) => row([`${n + 1}`, esc(e.bru), ...pickCells(e), esc(e.widget), nameCell(e), importCell(e), esc(e.tab)], ['n'])).join('')}</table></div></div>`
+    : `<div class="card"><p>Your BruControl <b>${esc(page)}</b>, each now a Skynet <b>${esc(list[0]?.widget ?? 'Widget')}</b>. Give each one a
+      <b>Label</b> (tick the box to copy its Display Name; untick <b>Import</b> to leave one out), and keep <b>Show</b> ticked to show the Label on the Tab. A Widget's suggested
+      Skynet name is <code>wgt_</code>, its kind, the Label and the Tab ID (Rule 3.14). Fill in every Label (or press <b>Skip</b> on the pop-up to use the Display Name). Then <b>Accept</b>.</p>
       ${bool ? `<p>Each one becomes a Skynet <b>Boolean Widget</b> (Rule 1.20). Pick <b>Becomes</b>: which Boolean Widget it is (Switch, Slider, Checkbox,
       Lighted Button, Push Button, Pulse Button or LED). Each is its own Widget, so once imported a Slider stays a Slider. Pick a <b>Linked
       Device</b> to make it act like a Clone of that Device: turn one ON and the other turns ON too, on any Tab, with no Process. Only your
       imported Devices with an ON / OFF state are listed. The Linked Device can be changed later in its Properties.</p>` : ''}</div>
-    <div class="card"><div class="vesWrap"><table class="itemTable"><tr><th>#</th><th>BruControl name</th>${pickHeads}<th>Skynet Widget</th>${bool ? BOOL_HEADS : ''}${nameHeads}<th>Tab</th></tr>
-    ${list.map((e, n) => row([`${n + 1}`, esc(e.bru), ...pickCells(e), esc(e.widget), ...(bool ? boolCells(e) : []), nameCell(e), esc(e.tab)], ['n'])).join('')}</table></div></div>`;
+    <div class="card"><div class="vesWrap"><table class="itemTable"><tr><th>#</th><th>BruControl name</th>${pickHeadsOf('Widget ')}<th>Skynet Widget</th>${bool ? BOOL_HEADS : ''}${nameHeads}<th>Tab</th></tr>
+    ${list.map((e, n) => row([`${n + 1}`, esc(e.bru), ...pickCells(e), esc(e.widget), ...(bool ? boolCells(e) : []), nameCell(e), importCell(e), esc(e.tab)], ['n'])).join('')}</table></div></div>`;
   box.oninput = box.onchange = pickInput;
-  state.accept = async () => { if (await noBlanks(box)) forward(); };
+  // the first row's Labels must be filled in (Charts); on the second row they may stay blank (the Display Name is used)
+  state.accept = async () => { if (await noBlanks(box, page === 'Charts' ? { mandatory: true } : { labelsOptional: true })) forward(); };
+  // Skip ▶ on the Inspectors page (OakBarn Brewery markup, 2026-12-15: "You can totally skip Inspectors"): every Inspector is left out,
+  // then on to the Summary like every Skip
+  if (page === 'Inspectors') $('#skip5a').onclick = () => {
+    state.itemPicks ??= {};
+    for (const e of list) (state.itemPicks[itemKey(e)] ??= { label: '' }).skip = true;
+    saveProgress(); goStep(steps().findIndex(([x]) => x === 'sum'));
+  };
 }
 // ---- The item pages (OakBarn Brewery, 2026-11-08: "before the Vessels getting the Details of all The Elements that are an Interface
 // Element and divide them in to pages: Pumps, Heaters, Probes, Valves, Flow ... Always begin with How Many and if you found 3, and the
@@ -537,6 +682,14 @@ function partState(page) {
     p.setAll ??= { size: state.panel.pipeSize };
     for (const e of found) { const d = p.items[itemKey(e)]; if (!d.size) d.size = state.panel.pipeSize; }
   }
+  // a Gas Burner's first guess for its Igniter: the igniter named for the same vessel (BrewKettleBurner -> BrewKettleIgnitor), once
+  if (page.kind === 'burner') for (const e of found) {
+    const d = p.items[itemKey(e)]; if (d.igGuessed) continue;
+    d.igGuessed = true;
+    const stem = (e.bru ?? '').replace(/^.*?_(do|pwm|hys|duty|pid)_/i, '').replace(/_[^_]*$/, '').replace(/burner|gas|valve/ig, '').replace(/[^a-z0-9]/ig, '').toLowerCase();
+    const ig = stem && (state.r.portItems ?? []).find(x => /ignit/i.test(x.bru ?? '') && (x.bru ?? '').replace(/[^a-z0-9]/ig, '').toLowerCase().includes(stem));
+    if (ig && !d.igniter) { d.igniter = ig.bru; if (!d.lit) d.lit = 'spark'; }
+  }
   return { p, found };
 }
 function fieldHtml(f, v, attrs, d = {}) {
@@ -547,110 +700,125 @@ function fieldHtml(f, v, attrs, d = {}) {
   if (need === false) attrs += ` disabled title="${esc(f.notUsed ?? 'Not used by this type')}"`;
   if (f.blank && need === true) attrs += ` data-blank="${esc(f.blank)}"`;
   const help = f.help && need !== false ? ` title="${esc(f.help)}"` : '';
-  if (f.number) return `<input type="number" class="pf num" min="0" step="any" ${attrs} data-f="${f.k}"${f.optional ? ' data-optional="1" placeholder="(optional)"' : ''} value="${esc(v ?? '')}" aria-label="${esc(f.name)}"${help}>`;
+  if (f.number) return `<input type="number" class="pf num" min="0" step="any" ${attrs} data-f="${f.k}"${need === false ? ' placeholder="not used"' : f.optional ? ' data-optional="1" placeholder="(optional)"' : ''} value="${need === false ? '' : esc(v ?? '')}" aria-label="${esc(f.name)}"${help}>`;
+  // a Gas Burner's Igniter: picked from your own items on Ports, the ones named for an igniter first (OakBarn Brewery, 2026-12-15)
+  if (f.portPick) {
+    const all = (state.r?.portItems ?? []).map(e => e.bru).filter(Boolean), ig = x => /ignit|spark/i.test(x);
+    const names = [...new Set([...all.filter(ig), ...all.filter(x => !ig(x)).sort()])];
+    if (v && !names.includes(v)) names.unshift(v);
+    f = { ...f, list: [['', ''], ...names.map(n => [n, n])] };
+  }
   if (f.text) return `<input type="text" class="pf" maxlength="60" ${attrs} data-f="${f.k}"${f.optional ? ' data-optional="1" placeholder="(optional)"' : ''} value="${esc(v ?? '')}" aria-label="${esc(f.name)}"${help}>`;      // a Hydrometer's Hardware ID (Rule 6.25)
   // a box OakBarn Brewery has not made mandatory may stay at Pick one… (Rule 18.33)
   return `<select class="pf" ${attrs} data-f="${f.k}"${f.optional ? ' data-optional="1"' : ''} aria-label="${esc(f.name)}"${help}>${f.list.map(([k, n]) => `<option value="${esc(k)}"${(v ?? '') === k ? ' selected' : ''}>${esc(!k && f.optional ? 'Pick one… (optional)' : n)}</option>`).join('')}</select>` +
     (v === 'user' ? ` <input type="text" class="pfUser" ${attrs} data-f="${f.k}User" maxlength="60" value="${esc(d[f.k + 'User'] ?? '')}" placeholder="Your words" aria-label="${esc(f.name)}: your own words">` : '');
 }
-// the Control Type columns (OakBarn Brewery, 2026-11-08: "Speed becomes Control Type"): a tick box per method, then the Primary by number
-// A Heating Element's first column is Direct Only (OakBarn Brewery, 2026-11-08; Direct was On/Off until 2026-11-09): ticked, it is run by a click on it and nothing else,
-// so the other methods on its line are greyed; untick it to pick them. A pump's On/Off is always ticked and greyed.
-const onoffOnly = (d, kind) => kind === 'heater' && (d.onoffOnly ?? (d.methods ?? ['onoff']).length === 1);
-function methodCells(d, attrs, kind) {
-  const ms = d.methods ?? ['onoff'], only = onoffOnly(d, kind);
-  const box = (k, n) => {
-    const w = methodName(kind, k);
-    if (k === 'onoff') return kind === 'heater'
-      ? `<input type="checkbox" class="pm" ${attrs} data-m="onoff"${only ? ' checked' : ''} title="1. Direct Only: it is turned on and off by a click on it (or a Process) and nothing else. Untick it to pick another method" aria-label="${esc(w)}">`
-      : `<input type="checkbox" class="pm" ${attrs} data-m="onoff" checked disabled title="On/Off is always allowed (Rule 6.19)" aria-label="${esc(w)}">`;
-    return `<input type="checkbox" class="pm" ${attrs} data-m="${k}"${ms.includes(k) && !only ? ' checked' : ''}${only ? ' disabled' : ''} title="${n + 1}. ${esc(w)}: ${only ? 'untick Direct Only first' : 'tick it to allow this method'}" aria-label="${esc(w)}">`;
-  };
-  return [...METHOD_COLS.map(([k], n) => box(k, n)),
-    `<select class="pmPrimary" ${attrs} title="The method it starts with: pick its column number" aria-label="Primary method"${only ? ' disabled' : ''}>${METHOD_COLS.map(([k], n) => ms.includes(k) && (!only || k === 'onoff') ? `<option value="${k}"${d.primary === k ? ' selected' : ''}>${n + 1}. ${esc(methodName(kind, k))}</option>` : '').join('')}</select>`];
-}
-const methodHeads = kind => METHOD_COLS.map(([k], n) => `<th class="mCol">${n + 1}<br>${esc(methodName(kind, k))}</th>`).join('') + '<th>Primary (column #)</th>';
+// The Control column (OakBarn Brewery markup, 2026-12-15, Pumps page: one Control dropdown per line, like the Skynet Panel; it was 7
+// numbered tick columns and a Primary): the method the item is run by. On/Off is always there besides it (Rule 6.19); a Heating
+// Element's On/Off is Direct Only (run by a click on it and nothing else). A method that is not recommended asks first and says why.
+const controlList = () => METHOD_COLS;
+const controlOf = d => d?.primary ?? 'onoff';
+const controlCell = (d, attrs, kind) => `<select class="pmControl" ${attrs} title="How it is controlled (On/Off is always allowed as well)" aria-label="Control">${controlList(kind).map(([k]) => `<option value="${k}"${controlOf(d) === k ? ' selected' : ''}>${esc(methodName(kind, k))}${NOT_RECOMMENDED[kind]?.[k] ? ' (not recommended)' : ''}</option>`).join('')}</select>`;
+const controlHead = '<th title="How it is controlled, as in the Skynet Panel">Control</th>';
+// The note on the Pumps page (OakBarn Brewery markup, 2026-12-15), word for word with typos corrected, with the ✔ column shown beside it
+const PUMPS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
+    <p>Pumps are easily imported into Skynet. The Display Name may be transferred to the Label with the check box.</p>
+    <p>The Label is usually the Voice Command as well (it can be different).</p>
+    <p>The Label is important in Skynet, so it cannot be left blank. Use plain language and something that tells you about it in a year.
+      Do not worry about the suggested Skynet Name.</p></div>
+    <table class="itemTable tickSample" aria-hidden="true"><tr><th>✔</th></tr><tr><td class="c"><input type="checkbox" checked disabled tabindex="-1"></td></tr></table></div>`;
+// and on the Valves page (OakBarn Brewery, 2026-12-15: "and Valves")
+const VALVES_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
+    <p>Valves are easily imported into Skynet. The Display Name may be transferred to the Label with the check box.</p>
+    <p>The Connection Type and Size are information only: they may be left at Pick one.</p>
+    <p>The Label is usually the Voice Command as well (it can be different).</p>
+    <p>The Label is important in Skynet, so it cannot be left blank. Use plain language and something that tells you about it in a year.
+      Do not worry about the suggested Skynet Name.</p></div>
+    <table class="itemTable tickSample" aria-hidden="true"><tr><th>✔</th></tr><tr><td class="c"><input type="checkbox" checked disabled tabindex="-1"></td></tr></table></div>`;
+// the same note on the Heating Elements page (OakBarn Brewery, 2026-12-15: "do the same for heater elements and follow this pattern")
+const HEATERS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
+    <p>Heating Elements are easily imported into Skynet. The Display Name may be transferred to the Label with the check box.</p>
+    <p>When BruControl had more than one Element on the same Port (for example a Hysteresis and a PWM), they are combined into one
+      Heating Element, shown as <b>HE</b>, with a Label such as Big Mac Heating Element.</p>
+    <p>How Skynet treats a Heating Element: one heating element on one Port is <b>one</b> Heating Element Device. How it heats is its
+      <b>method</b>: Direct (full on or off), PWM, Duty Cycle, Hysteresis, PID, Deadband or Precise. Pick the one it starts with in the
+      <b>Control</b> column. That is all the Importer needs: every other method can be picked at any time in Skynet, on the Heating Element
+      when it is clicked, or by a Process. A Heating Element can always be turned on and off with a click as well.</p>
+    <p><b>Heat Source</b>: an Electric Heating Element or a Cooling output (a freezer, glycol valve or chiller, run by Hysteresis to cool).
+      <b>Watts</b> and <b>Volts</b> are only for an electric element. A gas burner has its own page next: <b>Gas Burners</b>.</p>
+    <p>The Label is usually the Voice Command as well (it can be different).</p>
+    <p>The Label is important in Skynet, so it cannot be left blank. Use plain language and something that tells you about it in a year.
+      Do not worry about the suggested Skynet Name.</p></div>
+    <table class="itemTable tickSample" aria-hidden="true"><tr><th>✔</th></tr><tr><td class="c"><input type="checkbox" checked disabled tabindex="-1"></td></tr></table></div>`;
+// and on the Gas Burners page (OakBarn Brewery, 2026-12-15: gas gets its own page, like the Skynet Panel)
+const BURNERS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
+    <p>How Skynet treats a Gas Burner: as in the Skynet Panel, the <b>Gas Valve is the Burner</b>, with its Igniter built in. It is
+      run like a Heating Element: pick the method it starts with in the <b>Control</b> column (Direct, Duty Cycle, Hysteresis, PID or
+      Deadband); every other method can be picked at any time in Skynet. A gas burner has no Watts or Volts.</p>
+    <p><b>Gas Type</b>, <b>How it is lit</b> (a pilot lit by hand, or a Spark Igniter), its <b>Igniter</b> (the item on a Port that
+      sparks it) and <b>Flame Out safety</b> are good to know and may be left at Pick one.</p>
+    <p>The Label is important in Skynet, so it cannot be left blank. Use plain language and something that tells you about it in a year.
+      Do not worry about the suggested Skynet Name.</p></div>
+    <table class="itemTable tickSample" aria-hidden="true"><tr><th>✔</th></tr><tr><td class="c"><input type="checkbox" checked disabled tabindex="-1"></td></tr></table></div>`;
 function partsPage(box) {
   const page = PART_PAGES[state.partPage ?? 0];
   const ifName = n => state.r.interfaces.find(d => d.name === n);
   const belongs = e => `<select class="pBelongs" data-i="${esc(itemKey(e))}" title="The page this item belongs on: pick another to move it there" aria-label="Belongs on">${PART_PAGES.map(pg => `<option value="${pg.kind}"${pg.kind === page.kind ? ' selected' : ''}>${esc(pg.title)}</option>`).join('')}</select>`;
   const draw = () => {
     const { p, found } = partState(page);
-    const free = pageItems('other').filter(e => page.kind !== 'other');
-    const fill = i => free.length ? `<select class="pFill" data-x="${i}" title="Fill this line with an item no page has taken yet (from Other items)" aria-label="Fill with an item"><option value="">Fill with an item…</option>${free.map(e => `<option value="${esc(itemKey(e))}">${esc(e.bru)}</option>`).join('')}</select>` : '<span class="small muted">no free items</span>';
-    const extraRows = p.extras.map((x, i) => row([`${found.length + i + 1}`,
-      `<input class="pf pName" data-x="${i}" data-f="name" maxlength="40" value="${esc(x.name)}" aria-label="Name">`, '<span class="small muted">new, not wired yet</span>', '', '', '', fill(i), '',
-      ...page.fields.map(f => fieldHtml(f, x[f.k], `data-x="${i}"`, x)), ...(page.methods ? methodCells(x, `data-x="${i}"`, page.kind) : [])], ['n']));
-    box.innerHTML = `<div class="card"><p>Every <b>${esc(page.one)}</b> found on the ports of your Interfaces (boards), on the Tabs you are importing.
-        Check each line: give it a <b>Label</b> (or tick to copy its Display Name), and pick every detail. The ones filled in are guesses from
+    // no extra lines (OakBarn Brewery, 2026-12-15: "when none found, easy to add in Skynet. Take out the ability to add any extra
+    // devices or widgets here except vessels"): a page lists only what was found; none found = one plain line
+    if (!found.length) { box.innerHTML = `<div class="card"><p>No ${esc(page.title)} found. If you have any, they are easy to add in Skynet.</p></div>`; return p; }
+    box.innerHTML = `<div class="card">${page.kind === 'pump' ? PUMPS_NOTE : page.kind === 'heater' ? HEATERS_NOTE : page.kind === 'burner' ? BURNERS_NOTE : page.kind === 'valve' ? VALVES_NOTE : `<p>Every <b>${esc(page.one)}</b> found on the ports of your Interfaces (boards), on the Tabs you are importing.
+        Check each line: give it a <b>Label</b> (or tick to copy its Display Name; untick <b>Import</b> to leave it out), and pick every detail. The ones filled in are guesses from
         the names, so change any that are wrong. Only a box marked <i>(optional)</i> may stay at <b>Pick one…</b>: for the others, if no choice fits, pick <b>User defined</b> and type
-        your own words. An item on the wrong page can be moved with <b>Belongs on</b>. Then <b>Accept</b>.</p>
-      ${page.methods ? `<p><b>Control Type:</b> each numbered column is a way to control it; tick every one it may use${page.kind === 'heater'
-        ? ' (every Heating Element is turned on and off by a click on it; tick <b>Direct Only</b> when nothing else controls it, and the other columns are greyed)'
-        : ' (On/Off is always allowed)'}, then pick the <b>Primary</b> one, the method it starts with, by its column number. A method that is not recommended for
-        a ${esc(page.one)} unticks itself and says why.</p>` : ''}
-      ${page.kind === 'valve' ? `<p>Only <b>Connection Type</b> and <b>Size</b> must be filled in: they change how the valve is drawn. Use
+        your own words. An item on the wrong page can be moved with <b>Belongs on</b>. Then <b>Accept</b>.</p>`}
+      ${page.methods ? `<p><b>Control:</b> how each ${esc(page.one)} is run, as in the Skynet Panel${page.kind === 'heater' || page.kind === 'burner'
+        ? ': the method it starts with, the only one the Importer needs (the others can be picked at any time in Skynet; <b>Direct Only</b> is full on or off)'
+        : ' (On/Off is always allowed as well)'}. A method that is not recommended for a ${esc(page.one)} says why first.</p>` : ''}
+      ${page.kind === 'valve' ? `<p>Use
         <b>Set every Valve</b> to give every line the same Connection Type, Size and Voltage at once, then change any line that differs.</p>
         <p><b>Connection Type</b> is how the valve is built into your manifold, not the thread on the valve itself. For
         example, a BSP valve with a BSP to NPT adapter and a female TC on each end is a <b>TC</b> valve, because it joins the manifold with
         Tri-Clamps. <b>Size</b> is the pipe size it joins (any size up to 4 inch, in inches or millimeters, whatever units you picked).</p>` : ''}
       ${page.setAll ? `<p class="setAll"><b>Set every ${esc(page.one)}:</b> ${page.setAll.map(k => { const f = page.fields.find(x => x.k === k);
         return `<label>${esc(f.name)} <select class="setAllPick" data-f="${k}" aria-label="${esc(f.name)} for every ${esc(page.one)}">${f.list.filter(([v]) => v !== 'user').map(([v, n]) => `<option value="${esc(v)}"${(p.setAll?.[k] ?? '') === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`; }).join(' ')}
-        <span class="small muted">Every line follows a change here; any line can then be set differently.</span></p>` : ''}
-      <p class="howMany"><label><b>How many ${esc(page.title)} do you have?</b> <input type="number" id="howMany" min="${found.length}" max="${found.length + 100}" step="1" value="${found.length + p.extras.length}"></label>
-        <span class="small muted">We found ${found.length}. If you have more, type how many: an empty line is added for each one${found.length ? ', named ' + esc(page.one) + ' ' + (found.length + 1) + ' and so on' : ''}. An empty line can be filled with an item from Other items.</span></p></div>
-      <div class="card">${found.length || p.extras.length ? `<div class="vesWrap"><table class="itemTable partTable"><tr><th>#</th><th>BruControl name</th>${pickHeads}<th>Belongs on</th><th>Interface and Port</th>${page.fields.map(f => `<th${f.help ? ` title="${esc(f.help)}"` : ''}>${esc(f.name)}</th>`).join('')}${page.methods ? methodHeads(page.kind) : ''}${nameHeads}</tr>
+        <span class="small muted">Every line follows a change here; any line can then be set differently.</span></p>` : ''}</div>
+      <div class="card">${found.length ? `<div class="vesWrap"><table class="itemTable partTable"><tr><th>#</th><th>BruControl name</th>${pickHeads}<th>Belongs on</th><th>Interface</th><th>Port</th>${page.fields.map(f => `<th${f.help ? ` title="${esc(f.help)}"` : ''}>${esc(f.name)}</th>`).join('')}${page.methods ? controlHead : ''}${nameHeads}</tr>
         ${found.map((e, i) => { const d = p.items[itemKey(e)], a = `data-i="${esc(itemKey(e))}"`;
-          return row([`${i + 1}`, esc(e.bru), ...pickCells(e), belongs(e), `${esc(ifName(e.device)?.id ?? e.device)} port ${esc(e.port)}`,
-            ...page.fields.map(f => fieldHtml(f, d?.[f.k], a, d)), ...(page.methods ? methodCells(d, a, page.kind) : []), nameCell(e)], ['n']); }).join('')}
-        ${extraRows.join('')}</table></div>` : `<p class="small muted">No ${esc(page.title)} found. If you have some, type how many above.</p>`}</div>`;
+          return row([`${i + 1}`, e.generic ? `<b title="One Heating Element made of these BruControl Elements on one Port">HE</b><div class="small muted">${e.merged.map(esc).join('<br>')}</div>` : esc(e.bru), ...pickCells(e), belongs(e), esc(ifName(e.device)?.id ?? e.device), esc(e.port),
+            ...page.fields.map(f => fieldHtml(f, d?.[f.k], a, d)), ...(page.methods ? [controlCell(d, a, page.kind)] : []), nameCell(e), importCell(e)], ['n', '', '', '', '', '', '', 'c', 'c']); }).join('')}
+        </table></div>` : ''}</div>`;
     return p;
   };
   let p = draw();
-  const target = t => t.dataset.x != null ? p.extras[Number(t.dataset.x)] : p.items[t.dataset.i];
+  const target = t => p.items[t.dataset.i];
   box.oninput = box.onchange = async ev => {
     if (pickInput(ev)) return;
     const t = ev.target;
-    if (t.id === 'howMany') {
-      if (ev.type !== 'change') return;
-      const found = pageItems(page.kind).length, n = Math.max(found, Math.min(found + 100, Math.floor(Number(t.value) || 0)));
-      while (found + p.extras.length < n) p.extras.push({ name: `${page.one} ${found + p.extras.length + 1}` });
-      p.extras.length = n - found; p = draw(); saveProgress(); return;
-    }
     if (ev.type !== 'change' && !t.matches('input[type=text], input[type=number]')) return;
     // move an item to the page it belongs on, or fill an empty line with a free item
     // Set every valve (OakBarn Brewery, 2026-11-09: "Anytime the top is changed, all the entries follow, but then can individually be different")
     if (t.classList.contains('setAllPick')) {
       if (ev.type !== 'change') return;
       (p.setAll ??= {})[t.dataset.f] = t.value;
-      for (const d of [...Object.values(p.items), ...p.extras]) { d[t.dataset.f] = t.value; delete d[t.dataset.f + 'User']; }
+      for (const d of Object.values(p.items)) { d[t.dataset.f] = t.value; delete d[t.dataset.f + 'User']; }
       p = draw(); saveProgress(); return;
     }
     if (t.classList.contains('pBelongs')) { (state.kindOf ??= {})[t.dataset.i] = t.value; p = draw(); saveProgress(); return; }
-    if (t.classList.contains('pFill')) { if (!t.value) return; (state.kindOf ??= {})[t.value] = page.kind; p.extras.splice(Number(t.dataset.x), 1); p = draw(); saveProgress(); return; }
     const d = target(t); if (!d) return;
-    if (t.classList.contains('pm') && t.dataset.m === 'onoff' && page.kind === 'heater') {
-      // Direct Only: ticked, the other methods go; unticked, they can be picked
-      d.onoffOnly = t.checked;
-      if (t.checked) { d.methods = ['onoff']; d.primary = 'onoff'; d.override = []; }
-      p = draw(); saveProgress(); return;
+    if (t.classList.contains('pmControl')) {
+      if (ev.type !== 'change') return;
+      const k = t.value, why = NOT_RECOMMENDED[page.kind]?.[k];
+      // a method not recommended says why first, with a button to use it anyway (OakBarn Brewery, 2026-11-08)
+      if (why && !(d.override ?? []).includes(k)) {
+        if (!await ask(`${methodName(page.kind, k)} is not recommended for a ${page.one}`, `<p>${esc(why)}</p><p>You can still use it if you know your ${esc(page.one)} needs it.</p>`, 'Use it anyway', 'OK, leave it')) { t.value = controlOf(d); return; }
+        (d.override ??= []).push(k);
+      }
+      d.primary = k; d.methods = k === 'onoff' ? ['onoff'] : ['onoff', k];
+      if (page.kind === 'heater' || page.kind === 'burner') d.onoffOnly = k === 'onoff';
+      saveProgress(); return;
     }
-    if (t.classList.contains('pm')) {
-      const k = t.dataset.m, why = NOT_RECOMMENDED[page.kind]?.[k], ms = new Set(d.methods ?? ['onoff']);
-      if (t.checked) {
-        if (why && !(d.override ?? []).includes(k)) {
-          t.checked = false;      // a method not recommended unticks itself and says why, with a button to use it anyway (OakBarn Brewery, 2026-11-08)
-          if (!await ask(`${METHOD_COLS.find(m => m[0] === k)[1]} is not recommended for a ${page.one}`, `<p>${esc(why)}</p><p>You can still use it if you know your ${esc(page.one)} needs it.</p>`, 'Use it anyway', 'OK, leave it off')) return;
-          (d.override ??= []).push(k);
-        }
-        ms.add(k);
-      } else { ms.delete(k); if (d.override) d.override = d.override.filter(x => x !== k); }
-      ms.add('onoff');
-      d.methods = METHOD_COLS.map(m => m[0]).filter(x => ms.has(x));
-      if (!d.methods.includes(d.primary)) d.primary = 'onoff';
-      p = draw(); saveProgress(); return;
-    }
-    if (t.classList.contains('pmPrimary')) { d.primary = t.value; saveProgress(); return; }
     const f = t.dataset?.f; if (!f) return;
     d[f] = t.value;
     // a pump model made for one voltage fills in its Power
@@ -675,7 +843,7 @@ function partsPage(box) {
     await ask(t.dataset.f === 'color' ? 'Pick a Color' : 'This box is needed', `<p>${esc(t.dataset.blank)}</p><p>Fill it in, or leave the page with Back.</p>`, 'OK', null);
     if (t.isConnected) t.focus();
   };
-  state.accept = async () => { if (await noBlanks(box)) forward(); };
+  state.accept = async () => { if (await noBlanks(box, { mandatory: true })) forward(); };      // first row: every Label filled in
 }
 // what the item pages send to the Schema: per kind, each found item by its Skynet name with its details, and the empty slots
 function partsToSave() {
@@ -684,16 +852,25 @@ function partsToSave() {
   for (const page of PART_PAGES) {
     const p = state.parts[page.kind]; if (!p) continue;
     const items = pageItems(page.kind).map(e => ({ name: e.name, ...p.items[itemKey(e)] }));
-    out[page.kind] = { count: items.length + p.extras.length, items, extras: p.extras };
+    out[page.kind] = { count: items.length, items, extras: [] };      // no extra lines any more (2026-12-15)
   }
   return out;
 }
 // ---- The order of the small steps on page 5 (OakBarn Brewery, 2026-11-08): the Interfaces, the IDs, the Tabs, the Widget pages,
 // the items on each Interface, the item pages, the Vessels and the summary. Back and Next (Accept) walk them.
+// Two rows (OakBarn Brewery markup, 2026-12-15): the first row is what the simple import into Skynet needs, so its Labels must be
+// filled in; the second row starts with the Skip page, and each of its pages can be skipped to the Summary. "Note the order of the
+// dialogs": Interfaces, IDs, Widgets, Assign, the item pages (Vessels after Floats), Charts, Other items, Interface/Ports; then Skip,
+// Tabs, Inspectors, Switches, Timers, Alarms, Summary.
 function steps() {
-  const w = state.r ? widgetPages().length + 1 : 1;
-  return [['if'], ['id'], ['tabs'], ...Array.from({ length: w }, (_, i) => ['widgets', i]), ['items'], ...PART_PAGES.map((_, i) => ['parts', i]), ['vessels'], ['sum']];
+  const wp = state.r ? widgetPages() : [], pg = k => ['parts', PART_PAGES.findIndex(p => p.kind === k)];
+  const kinds = PART_PAGES.map(p => p.kind).filter(k => k !== 'other');
+  const parts = kinds.flatMap(k => (k === 'ph' ? [['vessels'], pg(k)] : [pg(k)]));
+  return [['if'], ['id'], ['widgets', 0], ['assign'], ...parts, wp.includes('Charts') ? ['widgets', wp.indexOf('Charts') + 1] : ['charts'], pg('other'), ['items'],
+    ['skip'], ['tabs'], ...wp.filter(x => x !== 'Charts').map(x => ['widgets', wp.indexOf(x) + 1]), ['sum']];
 }
+const onSecondRow = () => { const at = stepAt(); return at >= steps().findIndex(([x]) => x === 'skip'); };
+const skippable = () => onSecondRow() && state.sub5 !== 'sum';
 const stepAt = () => steps().findIndex(([s, i]) => s === state.sub5 && (i == null || i === (s === 'parts' ? state.partPage ?? 0 : state.wPage ?? 0)));
 // go to a step; when a Label or a Show box changed since the last convert, the names are made again first
 function goStep(n) {
@@ -708,25 +885,36 @@ function goStep(n) {
 const forward = () => goStep(stepAt() + 1);
 // The small steps of Boards and Tabs, at the top of the page, to jump to (OakBarn Brewery, 2026-11-08): any step already reached
 const stepName = ([s, i]) => s === 'if' ? 'Interfaces' : s === 'id' ? 'IDs' : s === 'tabs' ? 'Tabs' : s === 'widgets' ? (i ? widgetPages()[i - 1] : 'Widgets')
-  : s === 'items' ? 'Items' : s === 'parts' ? PART_PAGES[i].title : s === 'vessels' ? 'Vessels' : 'Summary';
+  : s === 'items' ? 'Interface/Ports' : s === 'parts' ? PART_PAGES[i].title : s === 'vessels' ? 'Vessels' : s === 'assign' ? 'Assign' : s === 'skip' ? 'Skip'
+  : s === 'charts' ? 'Charts' : 'Summary';
 function drawJump5() {
   const nav = $('#jump5'); if (!nav) return;
   if (state.sub5 === 'busy' || !state.r) { nav.innerHTML = ''; return; }
   const at = stepAt(); state.max5 = Math.max(state.max5 ?? 0, at);
-  nav.innerHTML = steps().map((st, n) => n === at ? `<b class="now">${esc(stepName(st))}</b>`
-    : n <= state.max5 ? `<a href="#" data-n="${n}">${esc(stepName(st))}</a>` : `<span class="muted">${esc(stepName(st))}</span>`).join('');
+  const l = steps(), k = l.findIndex(([x]) => x === 'skip');
+  // blue = a page you have already reached (click to go back to it), plain = not reached yet (OakBarn Brewery, 2026-12-15)
+  const link = (st, n) => n === at ? `<b class="now" title="The page you are on">${esc(stepName(st))}</b>`
+    : n <= state.max5 ? `<a href="#" data-n="${n}" title="Already reached: click to go to this page">${esc(stepName(st))}</a>` : `<span class="muted" title="Not reached yet: use Next to get here">${esc(stepName(st))}</span>`;
+  nav.title = 'Blue pages are ones you have already reached: click one to go back to it. Plain pages are not reached yet.';
+  nav.innerHTML = `<div class="jumpRow">${l.slice(0, k).map((st, n) => link(st, n)).join('')}</div><div class="jumpRow">${l.slice(k).map((st, n) => link(st, n + k)).join('')}</div>`;
 }
 $('#jump5').onclick = e => { const a = e.target.closest('a[data-n]'); if (!a) return; e.preventDefault(); goStep(Number(a.dataset.n)); };
 const stepTitle = which => which === 'if' ? 'The Interfaces (boards) we found' : which === 'id' ? 'The ID column: new in Skynet' : which === 'tabs' ? 'Your Tabs (workspaces)'
-  : which === 'widgets' ? ((state.wPage ?? 0) ? `Your Widgets: ${widgetPages()[state.wPage - 1]} (${state.wPage} of ${widgetPages().length})` : 'Your Widgets (BruControl Application Elements)')
-  : which === 'vessels' ? 'Your vessels' : which === 'items' ? 'The items on each Interface'
+  : which === 'widgets' ? ((state.wPage ?? 0) ? `${widgetPages()[state.wPage - 1] === 'Inspectors' ? 'BruControl Inspectors' : widgetPages()[state.wPage - 1] === 'Charts' ? 'Your Charts' : `Your Widgets: ${widgetPages()[state.wPage - 1]}`} (${state.wPage} of ${widgetPages().length})` : 'Your Widgets (BruControl Application Elements)')
+  : which === 'vessels' ? 'Your vessels' : which === 'items' ? 'Interface/Ports: the items on each Interface' : which === 'assign' ? 'Assign: the items Skynet did not know'
+  : which === 'skip' ? 'Skip' : which === 'charts' ? 'Your Charts' : which === 'sum' ? 'Summary'
   : which === 'parts' ? `Your ${PART_PAGES[state.partPage ?? 0].title} (${(state.partPage ?? 0) + 1} of ${PART_PAGES.length})` : 'Boards and Tabs';
 function sub5(which) {
   $('#convBody').oninput = null; $('#convBody').onchange = null;
   state.sub5 = which;
-  document.body.classList.toggle('wideStep', ['vessels', 'parts', 'items', 'widgets'].includes(which));      // the wide tables get the whole window
+  document.body.classList.toggle('wideStep', ['vessels', 'parts', 'items', 'widgets', 'assign'].includes(which));      // the wide tables get the whole window
   // the page's own Back and Next walk the small steps; on the ID step Next is Accept
-  for (const id of ['#next5', '#next5a']) { $(id).classList.toggle('hidden', which === 'busy'); $(id).textContent = ACCEPTS.includes(which) ? 'Accept ▶' : 'Next ▶'; }
+  for (const id of ['#next5', '#next5a']) { $(id).classList.toggle('hidden', which === 'busy'); $(id).textContent = which === 'sum' ? 'Export ▶' : ACCEPTS.includes(which) && !NEXT_ONLY.includes(which) && !(which === 'widgets' && (!(state.wPage ?? 0) || widgetPages()[state.wPage - 1] === 'Inspectors')) ? 'Accept ▶' : 'Next ▶'; }      // the first Widgets page only informs, and the Inspectors page may be skipped: Next
+  // Skip ▶ (OakBarn Brewery markup, 2026-12-15: "All the Dialogs on the second line get a Skip button except Summary where the skip
+  // ends at"): goes straight to the Summary; the answers given so far are kept, and the pages skipped keep their first guesses
+  const sk = $('#skip5a'); sk.classList.toggle('hidden', which === 'busy' || !skippable());
+  sk.title = 'Skip the rest of these pages and go to the Summary';
+  sk.onclick = () => goStep(steps().findIndex(([x]) => x === 'sum'));
   $('#next5a').classList.toggle('hidden', which === 'busy' || which === 'items');      // the items page: Accept at the bottom, after the Labels
   $('#step5 h1').textContent = stepTitle(which);
   drawJump5(); pageTools();
@@ -777,7 +965,8 @@ function sub5(which) {
     state.accept = () => {
       const ids = {}; let changed = false;
       for (const i of box.querySelectorAll('.ifId')) { const v = i.value.trim().toUpperCase(); ids[i.dataset.name] = v; if (v !== r.interfaces.find(d => d.name === i.dataset.name)?.id) changed = true; }
-      if (changed) { state.ids = ids; convert({ to: 'tabs' }); } else sub5('tabs');
+      state.wPage = 0;      // the next page is Widgets (the page order of 2026-12-15)
+      if (changed) { state.ids = ids; convert({ to: 'widgets' }); } else sub5('widgets');
     };
     return;
   }
@@ -792,10 +981,51 @@ function sub5(which) {
     state.itemPicks ??= {};
     box.oninput = box.onchange = pickInput;
     // Accept: no Label may be blank (on the Tabs being imported); then the names are made again with the Labels
-    state.accept = async () => { if (await noBlanks(box)) forward(); };
+    state.accept = async () => { if (await noBlanks(box, { mandatory: true })) forward(); };
     return;
   }
   if (which === 'widgets') { widgetsPage(box); return; }
+  // Assign (OakBarn Brewery markup, 2026-12-15: "The assign are the other items but I only want # BruControl name, Display Name and
+  // Belongs on, on the assign dialog so that the categories are set by the user for ones it did not know")
+  if (which === 'assign') {
+    const list = pageItems('other');
+    // the note beside the table (OakBarn Brewery markup, 2026-12-15), typos corrected; the list is the pages an item can belong on
+    const pages = PART_PAGES.filter(pg => pg.kind !== 'other');
+    const note = `<div class="tabNote"><p>When you change <b>Belongs on</b> to a different category, the item leaves here and jumps to that list
+        immediately. Sometimes something like a valve or a pump is listed here when it should be on a different list:</p>
+      <ol>${pages.map(pg => `<li>${esc(pg.title)}</li>`).join('')}</ol>
+      <p>Notice that Vessels are not on the list. BruControl had nothing that could match that.</p>
+      <p>If an item does not match one of the categories above, leave it as Other items.</p></div>`;
+    box.innerHTML = `<div class="card"><p>These items are on your Interface Ports, but Skynet could not tell from their names what they are. Pick the
+        page each one <b>Belongs on</b>, and it is asked about there. Leave one on <b>Other items</b> when none fits. Tick <b>Do Not Import</b>
+        to leave an item out of the import altogether.</p>
+      <div class="tabRow">${list.length ? `<table class="itemTable"><tr><th>#</th><th>BruControl name</th><th>Display Name</th><th>Belongs on</th><th title="Ticked: this item is left out of the import altogether">Do Not Import</th></tr>
+      ${list.map((e, n) => row([`${n + 1}`, esc(e.bru), e.noDisplay ? `<span class="noDisplay">${esc(e.bru)}</span>` : esc(shownName(e)),
+        `<select class="pBelongs" data-i="${esc(itemKey(e))}" title="The page this item belongs on: it moves there as soon as you pick it" aria-label="Belongs on">${PART_PAGES.map(pg => `<option value="${pg.kind}"${pg.kind === 'other' ? ' selected' : ''}>${esc(pg.title)}</option>`).join('')}</select>`,
+        `<input type="checkbox" class="noImport" data-item="${esc(itemKey(e))}"${skipOf(e) ? ' checked' : ''} title="Ticked: this item is not imported" aria-label="Do not import ${esc(e.bru)}">`], ['n', '', '', '', 'c'])).join('')}</table>`
+        : '<p>Skynet knew every item. Press <b>Next</b>.</p>'}${note}</div></div>`;
+    box.onchange = e => {
+      const t = e.target;
+      // Do Not Import (OakBarn Brewery markup, 2026-12-15): the same as unticking Import on the item's page
+      if (t.classList.contains('noImport')) { state.itemPicks ??= {}; (state.itemPicks[t.dataset.item] ??= { label: '' }).skip = t.checked; saveProgress(); return; }
+      if (!t.classList.contains('pBelongs')) return;
+      (state.kindOf ??= {})[t.dataset.i] = t.value; saveProgress(); sub5('assign');      // it leaves this list at once
+    };
+    state.accept = forward;
+    return;
+  }
+  // the Skip page (OakBarn Brewery markup, 2026-12-15: "Create a SKIP Dialog ... it basically explains that all the next dialogs can be
+  // skipped"); its words are to come
+  if (which === 'skip') {
+    box.innerHTML = `<div class="card skipText">${SKIP_TEXT}</div>`;
+    state.accept = forward;
+    return;
+  }
+  if (which === 'charts') {
+    box.innerHTML = '<div class="card"><p>No BruControl Charts were found on the Tabs you are importing. Press <b>Next</b>.</p></div>';
+    state.accept = forward;
+    return;
+  }
   if (which === 'parts') { partsPage(box); return; }
   if (which === 'vessels') {
     box.innerHTML = vesselsHtml();
@@ -804,7 +1034,13 @@ function sub5(which) {
       const v = state.connect.parts.vessels.find(x => x.key === t.dataset.v); if (!v) return;
       state.connect.vv = (state.connect.vv ?? 0) + 1;          // the Connect page picks up the change
       if (t.dataset.k === 'name') { v.name = t.value.trim() || v.name; return; }
-      if (t.dataset.k === 'side') { v.side = t.value === 'cold' ? 'cold' : 'hot'; return; }
+      if (t.dataset.k === 'side') { v.side = t.value === 'cold' ? 'cold' : 'hot'; box.innerHTML = vesselsHtml(); return; }
+      // one tick per group: ticking one unticks the others in its row; unticking leaves it blank
+      if (t.classList.contains('vTick')) {
+        for (const o of box.querySelectorAll(`.vTick[data-v="${CSS.escape(t.dataset.v)}"][data-k="${t.dataset.k}"]`)) if (o !== t) o.checked = false;
+        v.details = { ...(v.details ?? {}), [t.dataset.k]: t.checked ? t.dataset.val : (t.dataset.k === 'heat' ? 'none' : '') };
+        return;
+      }
       const val = t.type === 'checkbox' ? (t.checked ? 'yes' : 'no') : t.dataset.k === 'probe' ? (state.connect.probes ?? []).find(x => x.id === t.value) ?? null
         : t.dataset.k === 'heater' ? (state.connect.heaters ?? []).find(x => x.id === t.value) ?? null : t.value;
       v.details = { ...(v.details ?? {}), [t.dataset.k]: val };
@@ -813,7 +1049,7 @@ function sub5(which) {
       const vs = state.connect.parts.vessels;
       if (e.target.closest('#vAdd')) {
         let n = vs.length + 1; while (vs.some(v => v.key === 'V' + n)) n++;
-        vs.push({ key: 'V' + n, name: 'Vessel ' + n, side: 'hot', details: { outlet: 'bottom', sparge: 'none', tangential: 'no', herms: 'none', manualValve: 'none', motorValve: '', heater: null, probe: null, found: {} } });
+        vs.push({ key: 'V' + n, name: 'Vessel ' + n, side: 'hot', details: { use: '', outlet: 'low', outletValve: 'mballElbow', tangential: 'none', tangentialValve: '', heat: 'none', sparge: 'none', steam: 'none', herms: 'none', motorValve: '', heater: null, probe: null, found: {} } });
       } else if (e.target.closest('.vDel')) {
         const i = vs.findIndex(v => v.key === e.target.closest('.vDel').dataset.v); if (i >= 0) vs.splice(i, 1);
       } else return;
@@ -857,31 +1093,44 @@ function sub5(which) {
 // wipe out the ... saved data"): it asks whether to carry on, and starting again asks once more before the kept answers are cleared
 for (const id of ['#next4', '#next4a']) $(id).onclick = async () => {
   if (state.resume) {
-    if (await ask('Carry on where you left off?', '<p>Your answers for this file were kept from last time. Carry on with them, or start again from the first guesses?</p>', '▶ Carry on', 'Start again')) return convert({ restore: state.resume });
+    // the same three choices as on the Welcome page (OakBarn Brewery, 2026-12-15: "No next here either")
+    const a = await ask3('Carry on where you left off?', '<p>Your answers for this file were kept from last time. Carry on where you left off, <b>Next</b> to review your answers from the first page, or start again from the first guesses?</p>', '▶ Go to where I left off', 'Next ▶ (review my answers)', 'Start again');
+    if (a === 'yes') return convert({ restore: state.resume });
+    if (a === 'mid') return convert({ restore: REVIEW(state.resume) });
+    if (a !== 'no') return;
     if (!await ask('Start again?', '<p>Your answers kept for this file are cleared, and the Import starts again from its first guesses.</p>', 'Yes, start again', 'No, keep them')) return;
     state.resume = null; $('#resume').classList.add('hidden');
     await api('POST', '/api/progress', { file: state.sel, clear: true }).catch(e => toast(e.message));
   }
   convert();
 };
-const ACCEPTS = ['id', 'tabs', 'widgets', 'items', 'parts', 'vessels'];
+const ACCEPTS = ['id', 'tabs', 'widgets', 'items', 'parts', 'vessels', 'assign', 'skip', 'charts'];
+const NEXT_ONLY = ['assign', 'skip', 'charts'];
+// the Skip page's words: the slot for OakBarn Brewery's text (2026-12-15: "I will provide the text for the skip dialog later after it is
+// built so just add a slot for the text"); until then a short stand-in
+const SKIP_TEXT = `<p>Everything the simple import into Skynet needs is done. The pages after this one (Tabs, Inspectors, Switches, Timers
+  and Alarms) can all be skipped: press <b>Skip ▶</b> to go straight to the Summary, or <b>Next ▶</b> to go through them. Anything skipped
+  keeps the Importer's first guesses, and each item's Display Name is used for its Label.</p>`;      // they only inform or move items: Next, not Accept
 for (const id of ['#back5', '#back5a']) $(id).onclick = () => state.sub5 === 'if' || state.sub5 === 'busy' ? show(4) : goStep(stepAt() - 1);
 for (const id of ['#next5', '#next5a']) $(id).onclick = () => {
   if (state.sub5 === 'if') return forward();
   if (ACCEPTS.includes(state.sub5)) return state.accept();
   if (!state.converted) return toast('The config file is not converted yet. Go back to Names and click Next.');
-  startConnect(state.connect, { toast, saved: state.savedConnect }); state.buildPage = state.savedConnect ? state.buildPage ?? 0 : 0; state.savedConnect = null; drawBuildPages();
-  show(6);
+  // after the Summary, the file is exported (OakBarn Brewery, 2026-12-15: "after the summary export the file"): Export goes straight to
+  // the Export page; Connect your brewery (the pipes) is not asked now, its first guesses ride in the file as they are
+  toExport(5);
 };
-for (const id of ['#back6', '#back6a']) $(id).onclick = () => show(5);
-for (const id of ['#next6', '#next6a']) $(id).onclick = () => {
+function toExport(from) {
   const f = state.files.find(x => x.path === state.sel);
   $('#schemaName').value = (f?.base || f?.name || 'Imported_Schema').replace(/\.(brucfg|config)$/i, '').replace(/\s+/g, '_');
   $('#importDir').textContent = state.start?.importFolder ?? '';
   $('#saveResult').classList.add('hidden');
+  state.exportFrom = from;
   show(8);
-};
-for (const id of ['#back8', '#back8a']) $(id).onclick = () => show(6);
+}
+for (const id of ['#back6', '#back6a']) $(id).onclick = () => show(5);
+for (const id of ['#next6', '#next6a']) $(id).onclick = () => toExport(6);
+for (const id of ['#back8', '#back8a']) $(id).onclick = () => show(state.exportFrom === 6 ? 6 : 5);
 // the Vessels step answers ride with each vessel (by its key) into the Schema file
 function withDetails(c) {
   if (!c) return c;
@@ -889,21 +1138,24 @@ function withDetails(c) {
   return { ...c, vessels: c.vessels.map(v => (d.get(v.key) ? { ...v, details: d.get(v.key) } : v)) };
 }
 $('#saveBtn').onclick = async () => {
-  const b = $('#saveBtn'); b.disabled = true; b.textContent = 'Saving…';
+  const b = $('#saveBtn'); b.disabled = true; b.textContent = 'Exporting…';
   try {
-    const r = await api('POST', '/api/save', { file: state.sel, name: $('#schemaName').value, connect: withDetails(connectState()),
+    const r = await api('POST', '/api/save', { file: state.sel, name: $('#schemaName').value, connect: withDetails(connectState() ?? { vessels: state.connect?.parts?.vessels ?? [], chains: state.connect?.chains ?? [], fermenters: state.connect?.fermenters ?? [], places: {} }),
       keepIfs: [...(state.keepIfs ?? new Set(state.r.interfaces.filter(d => d.items).map(d => d.name)))],
       keepTabs: [...(state.keepTabs ?? [])], tabsPicked: !!state.keepTabs, parts: partsToSave() });
     const box = $('#saveResult');
-    box.innerHTML = `<p>✅ Saved <b>${esc(r.file)}</b> in <code>${esc(r.folder)}</code>.</p>
+    box.innerHTML = `<p>✅ Exported <b>${esc(r.file)}</b> in <code>${esc(r.folder)}</code>, and the same file as <b>${esc(r.latest)}</b> (the Setup Interview opens ${esc(r.latest)} by itself).</p>
       <p>${r.interfaces} Interfaces, ${r.tabs} Tabs, ${r.items} items on a board port, ${r.placeholders} Placeholders${r.warnings ? `, ${r.warnings} notes for the report` : ''}.</p>
       <p>Connect your brewery: ${r.links} connection(s) kept${r.loose ? `, ${r.loose} pump(s) or valve(s) not joined yet` : ''}. The pipes and hoses are drawn when the Vessels are built (a later Import step).</p>
+      ${r.scripts || r.bruElements ? `<p>${r.scripts} BruControl Script(s) and ${r.bruElements} Element(s) are carried in the file as they were, ready to be turned into Processes in a later step.</p>` : ''}
+      ${r.vessels?.length ? `<p>Vessels found: ${r.vessels.length} (${r.vessels.map(esc).join(', ')}). The Setup Interview can start from them.</p>` : ''}
+      <p>Pictures and sounds: ${r.mediaFiles} copied into <b>${esc(r.mediaFile)}</b> (and <b>${esc(r.mediaLatest)}</b>)${r.mediaMissing ? `, ${r.mediaMissing} not found on this computer` : ''}${r.mediaTooBig ? `, ${r.mediaTooBig} left out (too big for one file)` : ''}. Open it the same way in the Skynet Panel to put them in its pictures and sounds folders.</p>
       <p>Next: in the Skynet Panel, open <b>Schema.json</b> and click <b>Open a Schema file</b>.</p>
       ${state.start?.windows ? '<button id="openDir">📂 Open the Import folder</button>' : ''}`;
     box.classList.remove('hidden');
     const o = $('#openDir'); if (o) o.onclick = () => api('POST', '/api/open-import').catch(e => toast(e.message));
   } catch (e) { toast(e.message); }
-  finally { b.disabled = false; b.textContent = '💾 Save the Schema'; }
+  finally { b.disabled = false; b.textContent = '💾 Export the file'; }
 };
 $('#closeBtn').onclick = async () => {
   if (!confirm('Close the Importer? Nothing has been changed.')) return;

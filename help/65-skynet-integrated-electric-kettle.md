@@ -15,9 +15,9 @@ The probe and the element are two Devices of their own, each with its own Port. 
 It is made like any other Device. In **Edit layout**, pick **Devices: Skynet > Electric kettle, basic** in the Add list and press Add. The **New Device: electric kettle** box asks, in the same order as every Device (the Blichmann Model, Skynet Rule 18.47):
 
 1. **Label** (it starts as Kettle), with **Label Visible** under it.
-2. **Interface**: the board the kettle is wired to.
-3. **Device Type**: electric kettle. Pick how the heating element is controlled: **PID**, **Hysteresis**, **Duty Cycle** or **PWM**, and the type of **Temperature probe** in its thermowell.
-4. **Available Ports / Pins**: one for the heating element and one for the temperature probe (a DS18B20 probe takes its 1-Wire Index instead). The lists show the free pins on that Interface, best first.
+2. **Interface**: the board the kettle is wired to, with the heating element's **Available Ports** beside it.
+3. Under **Heating Element**: its **Control** (**PID**, **Hysteresis**, **Duty Cycle** or **PWM**), then the **Temperature Probe** in its thermowell (it starts on Choose Probe) with its **Available Ports** beside it. A 1-Wire probe (DS18B20) has its **1-Wire Index** there instead. Each Available Ports list shows the free Ports on that Interface, best first.
+4. The settings of the Control picked, short boxes on one line, and **More Settings ⬢** for Active Low, Enabled at Start and Reversed (cooling).
 
 Then press **➕ Add Device**. The kettle goes on the 🔨 Build Tab with its two Devices beside it, and its Properties open. The Devices get suggested names, for example `MB_9_PID_Kettle_Heat` and `MB1w1_1_Kettle_Temp`.
 

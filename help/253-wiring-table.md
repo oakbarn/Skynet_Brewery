@@ -1,0 +1,94 @@
+# Wiring Table
+
+The **Wiring Table** sets the Interface and Port of every Device in one place, so a Schema matches the way your brewery is really
+wired. Start from a sample (the 3 Vessel 1 Pump sample, for example), open the Wiring Table, and give each Device the board and pin
+it is wired to.
+
+## Opening it
+
+- **☰ Menu > Devices > ↳ Wiring Table**
+- **Devices page > 🔌 Interfaces > 🧵 Wiring Table…**
+
+Only an Admin can open it, and not while you are building (Edit layout).
+
+## The table
+
+Each row is one Device that is wired to a board. Rest the mouse on a column name for its Hover Help.
+
+| Column | What it shows |
+|---|---|
+| **Tab** | The Tab the Device is on. |
+| **Label** | The Label shown on the Tab. |
+| **Device Type** | The Device Type, for example DO@Pump. |
+| **Interface** | The board this Device is wired to. **➕ Add new Interface…** (the first choice) adds a board. |
+| **Port** | The pin on the board it is wired to, from the free ones. A DS18B20 probe has its 1-Wire Index (BM1w1_4) instead. |
+| **Name** | The Device name, and its new Name when it changes. |
+
+**Only sample Ports change here.** A sample Schema's board is a pretend one (a Sample Interface, in Simulator): its Ports are only
+there to be moved to your real wiring. A Device already on a Port of a **real** board shows its Interface and Port greyed with ⛔: a
+real Port is locked once it is saved.
+
+A scale, a stepper motor, an ADS1115 channel and a Heating Element built into a vessel from another one show their Interface and Port
+greyed with ⛔: they are set in their own Properties.
+
+## Changing a Port
+
+1. Pick the **Interface**. Moved to another board, the Device keeps its Port when it is free there, or else takes the first free one.
+2. Pick the **Port**. The list has only the free Ports that fit the Device, the same as Available Ports in its Properties, so two
+   Devices never share a Port.
+3. The row is shaded until you **💾 Save**.
+
+Need another board? Press **➕ Add Interface…** above the table, or pick **➕ Add new Interface…** in a row. The same Add Interface
+pop-up as everywhere else opens (see [Interfaces](76-interfaces)); the new board is then in every Interface list.
+
+A DS18B20 probe picks its **1-Wire Index** instead of a pin. Which real probe is which is set on **Devices > 🌡 OneWire Probes**.
+
+## The Name follows the Port
+
+The Port is part of a Device name (BM_22_DO@Pump_Pump_BH is on pin 22 of BM). When the Port changes, a Device that has its Suggested
+Name shows its new Name in green under the old one, with the **New Name** Tick Box ticked. Untick it to keep the old Name. A Device
+with a Name of its own keeps it unless you tick the box.
+
+Nothing is renamed until you Save. Then every Process, picture, pipe, Clone and Transfer Profile that used the old Name follows the new
+one by itself.
+
+## Problems
+
+A problem shows in red under its row, with ⛔, and Save waits until it is fixed: no Interface or Port picked, or a pin the board keeps
+for something else. A warning (a pin that is better kept for PWM, a 3.3 V board) is said once under a row you changed; it does not
+stop Save.
+
+## The buttons
+
+At the top right, always in the same order: **💾 Save** saves and stays open, **Undo** goes back to the last Save, **Close** and
+**✕** close it (they ask first when something is not saved).
+
+## Save asks for the Schema's name
+
+When you press **💾 Save**, one pop-up asks for the **Name of the Schema** the wiring is saved in. It starts on **💾 Save**, so Enter
+saves.
+
+- **A Schema that came from a sample** (the 3 Vessel 1 Pump sample, for example) is never saved over. The name starts as the next free
+  one, for example "3 Vessel 1 Pump #2"; type the name of your brewery. A new Schema with your wiring is made and loaded, and the
+  sample's Schema stays just as it was. The new one is your own Schema from then on.
+- **Your own Schema** starts on its own name: Save writes the wiring into it. Type another name to make a new Schema with this wiring
+  instead; the one you had stays just as it is.
+- A name another Schema already has can't be used. A new Schema is loaded at once, so every output is switched off first.
+- **Close** or **✕** saves nothing: your changes stay in the table.
+
+A sample itself is never changed: loading a sample always makes a Schema of its own (see [Sample Schemas](83-sample-schemas)).
+
+## Brew Process jobs from your vessels
+
+Each vessel knows what it is: an HLT, a Mash Tun or a Brew Kettle. Once your Devices are wired, press **🍺 Brew Process jobs from
+vessels…** above the table. The heater and probe jobs of the Brew Process (☰ Menu > Brew Process) are filled with the Devices built
+into the vessel that does each job: the HLT's heater and probe, the Mash Tun's probe, the Brew Kettle's heater and probe.
+
+- When two vessels can do the same job (two HLTs, for example), you are asked once for that job which one the Brew Process uses.
+- Before anything changes, a box lists the jobs that change; **Save** sets them.
+- When your Brew Day Processes are already built, they are built again with the new Devices. If not, build them on
+  **☰ Menu > Brew Process**.
+- Save your wiring first: the jobs use the saved Device names.
+- A renamed Device: its Brew Process jobs follow the new name, as its Processes do.
+
+The Setup Interview does the same on its Port page: a job two vessels can do starts unpicked, in red, until you pick which one.

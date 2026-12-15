@@ -33,6 +33,12 @@ this in the Background and needs no user input. A short report shows what was ad
 import notes. A file marked **first draft** came from the Importer before its question steps were built: check it before you
 brew with it.
 
+**Pictures and sounds from the Importer.** The Importer saves its pictures and sounds in a second file beside the Schema file, with
+the same name ending in `_media.json` (`import_media.json` beside `import.json`). When you pick a Schema file from the Import folder,
+its `_media.json` file comes in with it. You can also pick a `_media.json` file by itself (for example on a Brain that is another
+computer). Each picture goes in `media\Images\User` and each sound in `media\sounds\User`. A file already there is never written
+over: the report lists any with the same name that is different, and yours is kept.
+
 ## Sharing a Schema with another brewer
 
 The Schema list has the same two things, so you don't need the Schema.json page to share:

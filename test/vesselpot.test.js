@@ -2,7 +2,7 @@
 // pot drawn to its Height and Diameter; each part's IP is at its measured height off the bottom; Left and Right as you face it.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { POT_TEMPLATE, POT_IN, POT_PROBE, POT_TANGENTIAL, POT_GAS_WARNING, POT_TEMP, POT_FLOAT_LOC, POT_FLOAT_NC, potStart, potBox, potSpots, potProblems,
+import { POT_HEATER, POT_TEMPLATE, POT_IN, POT_PROBE, POT_TANGENTIAL, POT_GAS_WARNING, POT_TEMP, POT_FLOAT_LOC, POT_FLOAT_NC, potStart, potBox, potSpots, potProblems,
   potSvg, potFreePlaces, potHermsKeys, potHasTemp, potFalseBottom } from '../public/vesselpot.js';
 
 assert.ok(fs.existsSync(`templates/vessel/${POT_TEMPLATE}.json`), 'its Template is there');
@@ -27,12 +27,14 @@ const bd = { ...w, outlet: 'bottom' }; assert.equal(potBox(bd).skirt, 6); { cons
 const sg = { ...w, sight: 'left' }; assert.equal(spot(sg, 'sightBottom').x, spot(sg, 'sightTop').x); assert.equal(spot(sg, 'sightTop').y, yAt(26));
 // Metric: the same heights in cm
 const m = potStart({ label: 'M', vheight: 60, diameter: 50, units: 'Metric' }); assert.equal(spot(m, 'outlet').y, +((2.54 + 60 - 5.08) / (2.54 + 60)).toFixed(4));
-// Heaters: Back, 2 in TC, at their typed height; both on one side is wrong
-const el = { ...w, heat: 'element', heater: 'backRight', heaterHt: 6, heater2: 'backLeft', heater2Ht: 6 };
+// Heaters: Back, 2 in TC, at their typed height; both in one place is wrong; any Vessel Layout place, Front or Back (2026-12-14)
+const el = { ...w, heat: 'element', heater: 'bmlr', heaterHt: 6, heater2: 'bmll', heater2Ht: 6 };
 assert.equal(spot(el, 'element1').std, 'TC 2'); assert.ok(spot(el, 'element1').back); assert.ok(spot(el, 'element1').x > spot(el, 'element2').x);
-assert.ok(potProblems({ ...el, heater2: 'backRight' }).length);
+assert.ok(potProblems({ ...el, heater2: 'bmlr' }).length);
+{ const c = { ...el, heater: 'bmlc', heater2: 'fll' }; assert.equal(spot(c, 'element1').x, spot({ ...w, probe: 'backCenter' }, 'probe').x, 'Back Mid Low Center (his 4.27 picture)'); assert.ok(!spot(c, 'element2').back, 'a Front place'); }
+assert.equal(POT_HEATER.length, 21, 'every Vessel Layout place and None'); assert.deepEqual(POT_HEATER.slice(0, 3).map(([k]) => k), ['bmlr', 'bmll', 'bmlc']);
 // Temperature: Analog Gauge or Electronic, Thermowell or Direct
-assert.deepEqual(POT_TEMP.map(([k]) => k), ['electronic', 'analog', 'external', 'none'], 'External: on its own controller, no Device (2026-12-06)');
+assert.deepEqual(POT_TEMP.map(([k]) => k), ['electronic', 'analog', 'external', 'floating', 'instant', 'none'], 'External: on its own controller, no Device (2026-12-06); Floating and Instant Read Thermometers (2026-12-08)');
 assert.equal(spot({ ...w, tempKind: 'analog' }, 'probe').part, 'gauge'); assert.equal(spot({ ...w, tempMount: 'direct' }, 'probe').mount, 'direct');
 assert.ok(!potHasTemp({ ...w, tempKind: 'none' })); assert.equal(spot({ ...w, tempKind: 'none' }, 'probe'), undefined);
 assert.ok(potProblems({ ...w, tempKind: 'analog', fctl: 'heatcool' }).length, 'a Fermentor Control needs an Electronic probe');
@@ -71,9 +73,10 @@ console.log('vesselpot ok');
 // 2026-11-28: an End Cap closes the Outlet or Tangential fitting, or an Additional IP
 { const m = await import('../public/vesselpot.js');
   assert.ok(m.POT_VALVES.some(([k, w]) => k === 'endcap' && w === 'End Cap (closed)'));
-  assert.deepEqual(m.POT_IP_END.map(([k]) => k), ['open', 'cap']);
+  assert.ok(!('POT_IP_END' in m), 'an Additional IP has a Fitting (the Drain Valve list), not Open or Closed (2026-12-13)');
+  assert.ok(m.potFitMotor('motorElbow') && m.potFitMotor('elbowMbfly') && !m.potFitMotor('mball') && !m.potFitMotor('endcap'));
   const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.match(src, /function potEndCap\(g, k\)/); assert.match(src, /w\[q\] === 'endcap'/); }
+  assert.match(src, /function potEndCap\(g, k\)/); assert.match(src, /fit === 'endcap'/); }
 console.log('vessel pot: End Cap ok');
 
 // 2026-11-28: the Level or Float switch and the Volume Sensor have their own Skynet pictures; a Sight Glass's IPs show joined

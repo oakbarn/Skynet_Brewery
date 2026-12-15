@@ -21,6 +21,10 @@ the second Port: ON opens the valve, OFF closes it.
 2. Pick its **Interface** and **Port**, then click the **⬢** beside the Interface to open **Pin attributes**.
 3. Pick the **Dual Throw: second Port**. Only free Ports on the same Interface are listed. **None** means no second Port.
 4. Type the **Dual Throw delay** in milliseconds (1000 = 1 second). Empty means 0, both switch at once, the one going off first.
+5. For a valve with no limit switches, type its **Run time (seconds)**: time your valve opening and add a second or two (a valve that
+   takes about 6 seconds: 8). That long after each move, **both Ports turn off**; the valve stays where it went and still shows Open or
+   Closed. Empty uses **Valve Run time** on ☰ Menu > Default settings > Motorized Valves (empty there = the power stays on); **0** keeps
+   the power on for this one (a valve with limit switches stops itself).
 
 The second Port now belongs to this Device: no other Device can use it (One Interface Port, one Device, Rule 6.1).
 **Invert** (it swaps On and Off at the Port) inverts both Ports.
@@ -30,3 +34,7 @@ The second Port now belongs to this Device: no other Device can use it (One Inte
 - **OFF drives the second Port on.** When everything is switched off (another Schema is loaded), a Dual Throw valve goes OFF, so its
   Close wire is powered and the valve closes. Only a lost link between the Brain and the board turns both Ports off.
 - A **Heating Element** and a **Manual valve** have no Dual Throw.
+- **Flow Time Factor (seconds)**, beside Run time: how many seconds of full flow a motorized valve's travel equals (3 to start;
+  **Valve Flow Time Factor** on Default settings). Timed fills and transfers count it (see [Transfer Profile](250-transfer-profile)).
+- **Run time is only for two Ports.** A one-Port valve (a relay with NC and NO contacts, or spring return) moves back when its Port
+  turns off, so it has no Run time.

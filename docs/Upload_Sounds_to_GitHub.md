@@ -91,8 +91,9 @@ these changes:
 
 - **Tag:** `Skynet-OakBarn-Songs-1` (type it exactly, then **+ Create new tag: Skynet-OakBarn-Songs-1 on publish**).
 - **Release title:** `OakBarn Brewery Songs 1`.
-- **Files:** the 12 MP3s from the `OakBarn_Songs_1` folder Claude gives you (in the project files, `music-pack/OakBarn_Songs_1`).
-  Their names are already right, so do not rename them.
+- **Files:** the 13 MP3s from the `OakBarn_Songs_1` folder Claude gives you (in the project files, `music-pack/OakBarn_Songs_1`).
+  Their names are already right, so do not rename them. If the Release is already made, open it, press **Edit**, drag in only
+  the new MP3s (for example `Dont_Cry_Over_Spilled_Malt.mp3`) and press **Update release**.
 - **Untick "Set as the latest release"** before **Publish release**.
 
 A brewer picks **OakBarn Brewery Songs 1** in the **Pack** drop down of Get Music Pack. Its songs land in

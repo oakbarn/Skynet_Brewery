@@ -25,7 +25,7 @@ test('the Gas Burner Valve asks its type first, then shows the warning, On / Off
 
 test('a SAVED Device opens whole with Change: no shortened box, no new As its picture is drawn', () => {
   assert.match(app, /let e = was \? \{ \.\.\.clone\(was\), _ivSaved: true \} : null;/);
-  assert.match(app, /if \(ivSaved\) confirmed = wireKey\(work\);/);
+  assert.match(app, /if \(ivSaved \|\| ivImported\) confirmed = wireKey\(work\);/);      // an Importer's Port is already wired: no Review (Rule 18.35)
   assert.doesNotMatch(app, /'As its picture is drawn'/);
 });
 
@@ -39,12 +39,12 @@ test('interview Devices: Voice Command on every one, a SAVED one keeps its Label
 });
 
 test('the Probe and Gas Valve type buttons: short, one line, the same width, the rest in Hover Help', () => {
-  assert.match(app, /function choose\(title, buttons, current, same = false\)/);
+  assert.match(app, /function choose\(title, buttons, current, same = false(, first = 'Choose')?\)/);
   assert.match(app, /PROBE_SHORT = \{ ds18b20: 'One Wire Probe'/);
   // the Probe Types in the Build Tab's own words (OakBarn Brewery, 2026-12-05: "just copy what you would select on the Normal Build Tab")
   assert.match(app, /choose\(`Type of Temperature Probe: \$\{title\}`, tempKinds\(\)\.map\(\(\[k, l, x\]\) => \[l, k, PROBE_SHORT_TIPS\[probeShortKey\(x\)\]\]\), undefined, true\)/);
   assert.match(app, /const probeChoices = \(\) => \[\['', CHOOSE_PROBE\], \.\.\.tempKinds\(\)\.map\(\(\[, l\]\) => \[l, l\]\)\];/, 'Choose Probe first, then the Build Tab words');
-  assert.ok((app.match(/'sel', probeChoices\(\)/g) || []).length >= 1 && (app.match(/'sel', probe4Choices\(\)/g) || []).length === 3, 'every Probe Type drop down: the Sparge Probe; Default settings, the vessel box and Build a Vessel with Analog Gauge and External Controlled (2026-12-07)');
+  assert.ok((app.match(/'sel', probeChoices\(\)/g) || []).length >= 1 && (app.match(/'sel', probe4Choices\(w\)/g) || []).length === 2 && app.includes("'sel', [...probeChoices(), ...PROBE4_MORE]"), 'every Probe Type drop down: the Sparge Probe; Default settings, the vessel box and Build a Vessel with Analog Gauge and External Controlled (2026-12-07); the vessel lists follow its heat (2026-12-08)');
   assert.match(app, /async function askDefaultProbe\(label, box\)[\s\S]{0,500}box\?\.closest\?\.\('\.ivVesselBox'\) \|\| set \|\| defProbeAsked\.has\(box\)\) return;/, 'outside the interview: only while the Default is Choose Probe, once each');
   assert.match(app, /select\[data-k="probeType"\]/);
   const css0 = fs.readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');
@@ -99,7 +99,7 @@ test('interview probe: no type pop-up when the vessel box picked it; Device Type
 });
 
 test('interview pump: the Label set in its Manifold box carries into its Set box', () => {
-  assert.match(app, /if \(ivDevice && !e\._ivSaved && String\(e\._ivBox\?\.label \?\? ''\)\.trim\(\)\) work\.label = e\._ivBox\.label;/);
+  assert.match(app, /if \(\(ivDevice \|\| e\._labelStart\) && !e\._ivSaved && String\(e\._ivBox\?\.label \?\? ''\)\.trim\(\)\) work\.label = e\._ivBox\.label;/);
 });
 
 test('the Welcome sample picker opens only from the Menu', () => {

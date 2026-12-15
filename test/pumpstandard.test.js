@@ -46,3 +46,23 @@ console.log('pump standard ok');
   console.log('three vessel sample pump pipes ok');
 }
 await import('./freeips.test.js');      // a Pump with no pipes always has free IPs (Rule 5.37)
+// Save and Build all sizes (OakBarn Brewery, 2026-12-13, his 5 vessel picture: "Elbows and Valves on vessel way too large and Pumps way to
+// small"; "Tangential valves are correct"; "vessels should be higher ... and to the Right"; "why are all the IPs on the vessel not connected?")
+{
+  const fs = await import('node:fs'), app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  const rules = fs.readFileSync(new URL('../docs/Skynet_Rules.md', import.meta.url), 'utf8');
+  assert.match(app, /function potElbowValve\(g, k, mv\) \{[\s\S]{0,700}const D = vbDirOf\(g, k\), size = defPipeIn\(\),/, 'an Outlet Elbow and its valve are built on Default size pipes (the Tangential valve size)');
+  assert.match(app, /size = \+pipeIn > 0 \? \+pipeIn : g\.pot \? defPipeIn\(\) : g\.std\?\.size \|\| 1\.5;/, 'a plain Outlet valve too');
+  assert.match(app, /if \(!x\.kind && x\.subtype === 'pump'\) continue;      \/\/ a pump keeps its size/, 'Move to Tab never makes a pump smaller');
+  assert.match(app, /if \(list\.every\(\(e, i\) => !i \|\| e\.x >= list\[i - 1\]\.x \+ \+list\[i - 1\]\.w\)\) continue;/, 'a row of pumps that would overlap is spread out');
+  assert.match(app, /reseatJoins\(items\);\n  for \(const p of items\.filter\(x => x\.kind === 'pipe'\)\) syncPipeEnds\(p\);/, 'a fitted Build keeps its joins IP to IP');
+  assert.match(app, /if \(k0 < 0\.999 && fitInto\(all, \{ width: VR - BUILD_AREAS\.vessel\.x \+ 2 \* FIT_MARGIN, height: 1e6 \}\)\)/, 'Save and Build all fits its vessels in the Vessel Reservation Area itself');
+  assert.match(app, /if \(!holdJoins\) \{ holdJoins = true; try \{ return await buildBrewery\(a, how\); \} finally \{ holdJoins = false; \} \}/, 'no join is let go while it builds');
+  assert.match(app, /reseatJoins\(mine\); for \(const p of mine\) if \(p\.kind === 'pipe'\) syncPipeEnds\(p\); holdJoins = false;/, 'every piece back on its IP at the end');
+  assert.match(app, /if \(editing && draft && !drag && !holdJoins\) dropLooseDirect\(draft\);/);
+  assert.match(app, /if \(a && b && Math\.hypot\(a\[0\] \+ gx - b\[0\], a\[1\] \+ gy - b\[1\]\) <= 1\.5/, 'a wall join keeps its distance');
+  assert.match(app, /wallJoin\.gap = \[/, 'the Steam Slayer on the wall');
+  assert.match(app, /e\.integratedIn === g\.attachTo && e\.integratedAs === 'ip:' \+ g\.port\)\) \|\| L\(\)\.graphics\.some\(f => f\.capOn === g\.id\)\);/, 'an IP with its probe, heater or End Cap shows joined');
+  assert.match(rules, /\*\*pumps are never made smaller\*\* \(they keep 150 x 150, Rule 5\.27/);
+  console.log('save and build all sizes ok');
+}

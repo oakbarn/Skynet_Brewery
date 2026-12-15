@@ -1,0 +1,30 @@
+{
+  "std": {
+    "type": "TC",
+    "size": 1.5
+  },
+  "fittings": [
+    {
+      "kind": "spargeArm"
+    },
+    {
+      "kind": "none"
+    },
+    {
+      "kind": "none"
+    },
+    {
+      "kind": "none"
+    }
+  ],
+  "image": "Images/Skynet/Other_Equipment/Skynet_TC15_Sparge_Arm.svg",
+  "size": [
+    160,
+    40
+  ],
+  "body": 0.056,
+  "ipPos": {
+    "start": "0,0.25"
+  },
+  "notes": "A Sparge Arm (OakBarn Brewery, 2026-12-12: \"In equipment add sparge arm\"): it goes inside the vessel, its 1.5 TC end (the IP, at the left) on the vessel's Sparge IP; the pipe runs across the vessel, its end turned down, with spray holes along it. Its far end is closed: the water comes out of the holes. Flip Horizontal for a Sparge IP on the right."
+}

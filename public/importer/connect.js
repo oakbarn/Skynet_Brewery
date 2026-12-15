@@ -77,6 +77,10 @@ const VALVES = [PICK, ['mbv', 'Skynet Motorized Ball Valve'], ['mbfv', 'Skynet M
   ['hot', 'High Temperature Electric Valve'], ['kld20t', 'Skynet KLD20T Proportional Valve (0-100 %)'], ['propUser', 'User Defined Proportional Valve (0-100 %)'],
   ['solenoid', 'Solenoid Valve (liquid)'], ['gas', 'Solenoid Gas Valve'], USER];
 // how the valve is built into the manifold: its connection to the pipes, not the thread on the valve itself
+// the Skynet Panel's kinds for an item no other page takes (OakBarn Brewery, 2026-12-15)
+const OTHER_TYPES = [PICK, ['igniter', 'Igniter (Gas Burner)'], ['contactor', 'Contactor (Heating Element power)'], ['rimsControl', 'RIMS Control (Heating Element)'],
+  ['fan', 'Fan'], ['alarm', 'Alarm Light / Buzzer'], ['light', 'Light / Lamp'], ['digitalOut', 'Digital Output (On / Off)'], ['pwmOut', 'PWM Output'],
+  ['analogIn', 'Analog Input'], USER];
 const CONNECTIONS = [PICK, ['tc', 'TC (Tri-Clamp)'], ['npt', 'NPT (US tapered thread)'], ['bsp', 'BSP (British thread)'], USER];
 // sizes up to 4 inch, in inches with millimeters, and the metric (DN) sizes, whatever units were picked (OakBarn Brewery, 2026-11-08)
 const SIZES = [PICK, ...[['1/8', 0.125], ['1/4', 0.25], ['3/8', 0.375], ['1/2', 0.5], ['3/4', 0.75], ['1', 1], ['1 1/4', 1.25], ['1 1/2', 1.5], ['2', 2], ['2 1/2', 2.5], ['3', 3], ['4', 4]]
@@ -111,9 +115,10 @@ const PUMP_WHY = 'A pump is not run this way. This method switches the pump on a
 // controlled by nothing else (OakBarn Brewery, 2026-11-08: "On/Off column should be On/Off Only ... Every heater has on off as the means
 // to turn it on")
 // a Heating Element's full on / off is Direct (OakBarn Brewery, 2026-11-09: "On/Off Change to Direct", Rule 6.19); a pump's stays On/Off
-export const methodName = (kind, k) => kind === 'heater' && k === 'onoff' ? 'Direct Only' : METHOD_COLS.find(m => m[0] === k)?.[1] ?? k;
+export const methodName = (kind, k) => (kind === 'heater' || kind === 'burner') && k === 'onoff' ? 'Direct Only' : METHOD_COLS.find(m => m[0] === k)?.[1] ?? k;
 export const NOT_RECOMMENDED = {
   pump: { dutyCycle: PUMP_WHY, pid: PUMP_WHY, deadband: PUMP_WHY, precise: PUMP_WHY },
+  burner: { pwm: 'A gas valve has no speed: it is open or shut. A burner is run by On/Off, Duty Cycle, Hysteresis, PID or Deadband.', precise: 'A gas valve is open or shut: Precise sets a % of power, which a gas valve cannot do.' },
   heater: { pwm: 'A heating element has no speed. Speed (PWM) is for a pump, a fan or a motor. A heater on a PWM pin is run by Duty Cycle, PID, Deadband or Precise, which work out its % for you.' },
 };
 // Which boxes are mandatory (Rule 18.33, OakBarn Brewery 2026-11-09: "If something is needed for something to work, like a Hall Effect
@@ -125,8 +130,21 @@ export const PART_PAGES = [
     { k: 'model', name: 'Pump model', list: PUMP_MODELS, optional: true },
     { k: 'power', name: 'Power', list: [PICK, ['ac120', '120 V AC'], ['ac240', '240 V AC'], ['dc12', '12 V DC'], ['dc24', '24 V DC'], USER], optional: true }] },
   { kind: 'heater', title: 'Heating Elements', one: 'Heating Element', methods: true, fields: [
-    { k: 'watts', name: 'Watts', number: true, optional: true },      // may be left blank (OakBarn Brewery, 2026-11-08: "Wattage Optional No Red Boxes")
-    { k: 'volts', name: 'Volts', list: [PICK, ['ac120', '120 V AC'], ['ac240', '240 V AC'], USER], optional: true }] },
+    // what makes the heat (OakBarn Brewery, 2026-12-15, the Abenaki file: "Watts for Gas?"): Watts and Volts are for an electric element
+    // only, greyed for a Cooling output (a Hysteresis that cools, Rule 6.19); a Gas Burner has its own page
+    { k: 'source', name: 'Heat Source', list: [PICK, ['electric', 'Electric Heating Element'], ['cool', 'Cooling (freezer, glycol, chiller)']] },
+    { k: 'watts', name: 'Watts', number: true, optional: true, need: d => (d.source && d.source !== 'electric' ? false : undefined), notUsed: 'Only an electric Heating Element has Watts' },      // may be left blank (OakBarn Brewery, 2026-11-08: "Wattage Optional No Red Boxes")
+    { k: 'volts', name: 'Volts', list: [PICK, ['ac120', '120 V AC'], ['ac240', '240 V AC'], USER], optional: true, need: d => (d.source && d.source !== 'electric' ? false : undefined), notUsed: 'Only an electric Heating Element has Volts' }] },
+  // Gas Burners (OakBarn Brewery, 2026-12-15: "and Gas belong in heating elements or do we need a different sub category" ... "Yes"):
+  // like the Panel, the Gas Valve IS the Burner, with its Igniter built in. No Watts or Volts.
+  { kind: 'burner', title: 'Gas Burners', one: 'Gas Burner', methods: true, fields: [
+    { k: 'gas', name: 'Gas Type', list: [PICK, ['ng', 'Natural Gas'], ['hplp', 'High Pressure Propane'], ['lplp', 'Low Pressure Propane']], optional: true },
+    { k: 'lit', name: 'How it is lit', list: [PICK, ['hand', 'Pilot lit by hand'], ['spark', 'Spark Igniter']], optional: true },
+    // the item on a Port that sparks it; picked from your own items (the Importer adds them to this list)
+    { k: 'igniter', name: 'Igniter', list: [PICK], portPick: true, optional: true, need: d => (d.lit === 'hand' ? false : undefined), notUsed: 'A pilot lit by hand has no Igniter',
+      help: 'The item on a Port that sparks this burner (its Igniter). It becomes part of the Gas Burner, as in the Skynet Panel.' },
+    { k: 'flameOut', name: 'Flame Out safety', list: [PICK, ['on', 'On'], ['off', 'Off']], optional: true,
+      help: 'On: the gas is shut off when the flame goes out (a flame sensor or a safety pilot).' }] },
   { kind: 'probe', title: 'Temperature Probes', one: 'Probe', fields: [
     { k: 'probe', name: 'Probe type', list: PROBES }] },
   // Only Connection Type and Size must be filled in on a valve: they change how it is drawn; Valve type and Voltage are good to know
@@ -134,8 +152,8 @@ export const PART_PAGES = [
   // line at once (setAll).
   { kind: 'valve', title: 'Valves', one: 'Valve', setAll: ['connection', 'size', 'volts'], fields: [
     { k: 'valve', name: 'Valve type', list: VALVES, optional: true },
-    { k: 'connection', name: 'Connection Type', list: CONNECTIONS, help: 'How the valve is built into your manifold: the connection it has to the pipes, not the thread on the valve itself. A BSP valve with a BSP to NPT adapter and a female TC on each end is a TC valve, because it joins the manifold with Tri-Clamps.' },
-    { k: 'size', name: 'Size', list: SIZES },
+    { k: 'connection', name: 'Connection Type', list: CONNECTIONS, optional: true, help: 'How the valve is built into your manifold: the connection it has to the pipes, not the thread on the valve itself. A BSP valve with a BSP to NPT adapter and a female TC on each end is a TC valve, because it joins the manifold with Tri-Clamps.' },
+    { k: 'size', name: 'Size', list: SIZES, optional: true },      // Connection Type and Size are information only, not required (OakBarn Brewery, 2026-12-15)
     { k: 'volts', name: 'Voltage', list: VOLTS, optional: true }] },
   { kind: 'flow', title: 'Flow Meters', one: 'Flow Meter', fields: [
     { k: 'meter', name: 'Meter type', list: FLOW_METERS },
@@ -165,17 +183,31 @@ export const PART_PAGES = [
     { k: 'contact', name: 'Contact', list: CONTACT }] },
   { kind: 'din', title: 'Digital Inputs (DIN)', one: 'Digital Input', fields: [
     { k: 'input', name: 'Input type', list: DIN_TYPES }] },
-  { kind: 'other', title: 'Other items', one: 'Item', fields: [] }];
+  // what each item left is in the Skynet Panel (OakBarn Brewery, 2026-12-15: "And ones left more like the Skynet panel"), a guess from its name
+  { kind: 'other', title: 'Other items', one: 'Item', fields: [
+    { k: 'what', name: 'Skynet type', list: OTHER_TYPES, optional: true, help: 'What this item is in Skynet: the Panel Device it becomes. A guess from its name; change it if it is wrong.' }] }];
+// the order of the pages (OakBarn Brewery markup, 2026-12-15: "Note the order of the dialogs"); the Vessels page comes after Floats
+const PAGE_ORDER = ['pump', 'heater', 'burner', 'probe', 'valve', 'flow', 'pressure', 'hydro', 'volume', 'float', 'ph', 'din', 'other'];
+PART_PAGES.sort((a, b) => PAGE_ORDER.indexOf(a.kind) - PAGE_ORDER.indexOf(b.kind));
 // the kind of an item on a board port, for the item pages
 const PH = /(^|[^a-z])ph([^a-z]|$)/i, PRESS = /psi|pressure|press(^|[^a-z])|spund|\bbar\b/i, FLOWW = /flow|(^|[^a-z])fm ?\d/i, HYDRO = /tilt|hydrometer|ispindel|rapt|plaato|gravity/i;
+const GAS = /burner|(^|[^a-z])gas([^a-z]|$)|propane|natural ?gas/i;
 const VOLW = /volume|level|(^|[^a-z])vol([^a-z]|$)|scale|load ?cell/i, FLOATW = /float/i;
 export function itemKind(e) {
   if (!e) return 'other';
   const t = textOf(e);
   if (e.subtype === 'pump' || (e.subtype !== 'element' && PUMP.test(t) && PUMP_TYPES.has(e.type))) return 'pump';
+  // a gas burner (its gas valve, run like a Heating Element or switched on / off): the Gas Burners page
+  if ((e.subtype === 'element' || HEAT_TYPES.has(e.type) || e.type === 'digitalOut' || e.type === 'pwmOut') && GAS.test(t) && !/ignit/i.test(t)) return 'burner';
   if (e.subtype === 'element' || HEAT_TYPES.has(e.type)) return 'heater';
   if (e.type === 'flowMeter' || (FLOWW.test(t) && /analogIn|digitalIn/.test(e.type) && !/temp/i.test(t))) return 'flow';
+  // an ifm SM flow meter (sm6004 ... Meter) read on an analog pin, not its temperature output (2026-12-15)
+  if (e.type === 'analogIn' && /(^|[^a-z])sm\d{4}/i.test(t) && /meter|flow/i.test(t) && !/temp/i.test(t)) return 'flow';
   if (isProbe(e)) return 'probe';
+  // the Import already made it a Valve (its Skynet name has Valve_E): the Valves page (OakBarn Brewery, 2026-12-15, his Other items picture)
+  if (e.subtype === 'valve' && VALVE_TYPES.has(e.type)) return 'valve';
+  // a PWM output named for heat (RIMs PWM, ..._Heat): a Heating Element
+  if (e.type === 'pwmOut' && /heat|rims|element/i.test(t) && !PUMP.test(t)) return 'heater';
   if (VALVE.test(t) && !NOT_VALVE.test(t) && VALVE_TYPES.has(e.type)) return 'valve';
   if (e.type === 'analogIn' && PH.test(t)) return 'ph';
   if (e.type === 'analogIn' && PRESS.test(t)) return 'pressure';
@@ -196,13 +228,25 @@ export function guessPartDetails(e, kind) {
       methods: [...new Set(['onoff', m])], primary: m };
   }
   if (kind === 'heater') {
-    const w = /(\d{3,5}) ?w\b/i.exec(t), start = e.heatMethod || 'onoff';
-    const ms = ['onoff', ...METHOD_COLS.map(([k]) => k).filter(k => k === start || e['methodSpot_' + k])];
-    return { watts: w ? Number(w[1]) : '', volts: /240/.test(t) ? 'ac240' : /120/.test(t) ? 'ac120' : '', methods: [...new Set(ms)], primary: start };
+    // it starts with the method BruControl ran it by (a Hysteresis Element starts on Hysteresis), else Direct
+    const w = /(\d{3,5}) ?w\b/i.exec(t), start = e.heatMethod || (HEAT_TYPES.has(e.type) ? e.type : 'onoff');
+    // the method it starts with is the one that counts (OakBarn Brewery, 2026-12-15: "Heating element method choice should be the
+    // primary source as the others can be accessed anytime in Skynet. And a DDLB")
+    const ms = ['onoff', start];
+    const source = /cool|chill|glycol|freez/i.test(t) ? 'cool' : 'electric';
+    return { source, watts: w && source === 'electric' ? Number(w[1]) : '', volts: source !== 'electric' ? '' : /240/.test(t) ? 'ac240' : /120/.test(t) ? 'ac120' : '', methods: [...new Set(ms)], primary: start };
+  }
+  if (kind === 'burner') {
+    const start = e.heatMethod || (HEAT_TYPES.has(e.type) ? e.type : 'onoff');
+    return { gas: /natural|(^|[^a-z])ng([^a-z]|$)/i.test(t) ? 'ng' : /low ?pressure|lp ?reg/i.test(t) ? 'lplp' : /propane|high ?pressure/i.test(t) ? 'hplp' : '',
+      lit: /pilot/i.test(t) ? 'hand' : '', igniter: '', flameOut: '', methods: [...new Set(['onoff', start])], primary: start };
   }
   if (kind === 'probe') return { probe: e.type === 'temperature' ? '1W' : /pt ?100|rtd/i.test(t) ? 'RTD' : /ntc|thermistor/i.test(t) ? '10KNTC' : '' };
-  if (kind === 'valve') return { valve: /solenoid/i.test(t) ? 'solenoid' : /butterfly/i.test(t) ? 'mbfv' : e.type === 'pwmOut' || /(^|[^a-z])pv ?\d/i.test(t) ? 'propUser' : /mbv|motor|ball|(^|[^a-z])v\d/i.test(t) ? 'mbv' : '',
+  if (kind === 'valve') return { valve: /burner|(^|[^a-z])gas([^a-z]|$)/i.test(t) ? 'gas' : /solenoid/i.test(t) ? 'solenoid' : /butterfly/i.test(t) ? 'mbfv' : e.type === 'pwmOut' || /(^|[^a-z])pv ?\d/i.test(t) ? 'propUser' : /mbv|motor|ball|(^|[^a-z])v\d/i.test(t) ? 'mbv' : '',
     connection: /npt/i.test(t) ? 'npt' : /bsp/i.test(t) ? 'bsp' : /(^|[^a-z])tc([^a-z]|$)|tri ?clamp/i.test(t) ? 'tc' : '', size: '', volts: /24 ?v/i.test(t) ? 'dc24' : /12 ?v/i.test(t) ? 'dc12' : '' };
+  if (kind === 'other') return { what: /ignit/i.test(t) ? 'igniter' : /contactor/i.test(t) ? 'contactor' : /rims/i.test(t) && /control/i.test(t) ? 'rimsControl'
+    : /fan/i.test(t) ? 'fan' : /alarm|buzz|siren|beep/i.test(t) ? 'alarm' : /lamp|light|led/i.test(t) ? 'light'
+    : e.type === 'digitalOut' ? 'digitalOut' : e.type === 'pwmOut' ? 'pwmOut' : e.type === 'analogIn' ? 'analogIn' : '' };
   if (kind === 'flow') return { meter: /hall|yf-?s/i.test(t) ? 'hall' : '', pulses: '' };
   if (kind === 'ph') return { meter: /atlas|ezo/i.test(t) ? 'atlas' : '', signal: e.type === 'analogIn' ? 'v5' : '' };
   if (kind === 'pressure') return { sensor: e.type === 'analogIn' ? 'transducer' : e.type === 'digitalIn' ? 'switch' : '', range: '' };
@@ -221,6 +265,7 @@ export function cleanPartDetails(kind, d) {
     const v = d?.[f.k];
     if (f.number) { const n = Number(v); if (v !== '' && v != null && Number.isFinite(n) && n >= 0 && n < 1e6) out[f.k] = n; }
     else if (f.text) { const w = String(v ?? '').trim().slice(0, 60); if (w) out[f.k] = w; }
+    else if (f.portPick) { const w = String(v ?? '').trim().slice(0, 80); if (w) out[f.k] = w; }
     else if (v && f.list.some(([k]) => k === v)) {
       out[f.k] = v;
       if (v === 'user') { const w = String(d?.[f.k + 'User'] ?? '').trim().slice(0, 60); if (w) out[f.k + 'User'] = w; }
@@ -264,23 +309,31 @@ export function findVesselDetails(conv, scripts = [], vessels = []) {
     const probe = mine.find(e => e.type === 'temperature') ?? mine.find(isProbe);
     // Motorized Ball Valve (OakBarn Brewery, 2026-11-08): picked from every motorized valve found; the guess is the vessel's own valve
     const valve = mine.find(e => VALVE.test(textOf(e)) && !NOT_VALVE.test(textOf(e)) && VALVE_TYPES.has(e.type) && !e.integratedIn);
-    const d = { heaters, probe: probe ? { id: probe.name, label: lab(probe) } : null, manualValve: 'none', motorValve: valve?.name ?? '',
+    const d = { heaters, probe: probe ? { id: probe.name, label: lab(probe) } : null, motorValve: valve?.name ?? '',
       heater: heaters[0] ?? null,
       found: { ...(valve ? { motorValve: true } : {}), ...(probe ? { probe: true } : {}), ...(heaters.length ? { heater: true } : {}) } };
-    for (const [k, , rx] of VESSEL_PARTS) { d[k] = rx.test(lines) ? 'yes' : 'no'; if (d[k] === 'yes') d.found[k] = true; }
-    // Sparge Arm and Steam Slayer are one answer, where it sits (OakBarn Brewery, 2026-11-08): None, Upper Left or Upper Right; a found one
-    // starts at Upper Right (change it when it is on the left)
-    d.sparge = d.spargeArm === 'yes' || d.steamSlayer === 'yes' ? 'right' : 'none';
-    if (d.sparge !== 'none') d.found.sparge = true;
-    delete d.spargeArm; delete d.steamSlayer; delete d.found.spargeArm; delete d.found.steamSlayer;
-    // HERMS Coil is a tick box that starts unticked (OakBarn Brewery, 2026-11-08); a Script that mentions one only says so
-    if (d.herms === 'yes') d.found.herms = true;
-    d.herms = 'none';
-    // Outlet (OakBarn Brewery, 2026-11-08): None, Center Low or Bottom Drain; a Hot Side vessel starts at Bottom Drain, the opening the
-    // first guesses on Connect your brewery leave from
-    d.outlet = v.side === 'cold' ? 'none' : 'bottom';
+    const has = {};
+    for (const [k, , rx] of VESSEL_PARTS) has[k] = rx.test(lines);
+    // the fields and choices of the Skynet Panel's Setup Interview (OakBarn Brewery, 2026-12-15: "Set the field data and choices like the
+    // interview in the skynet panel"; public/vesselpot.js lists). Each answer is a guess from the names and Scripts; the brewer changes it.
+    // Outlet: a Hot Side vessel starts where the Interview starts (Front Low Center), a Fermenter at None
+    d.outlet = v.side === 'cold' ? 'none' : 'low';
+    // Drain Valve: the vessel's motorized valve when one is found, else the Interview's first choice
+    d.outletValve = d.outlet === 'none' ? '' : valve ? 'motor' : 'mballElbow';
     // a whirlpool pump puts its wort back into the Boil Kettle through a tangential inlet
-    if (v.key === 'BK' && d.tangential === 'no' && els.some(e => /whirl ?pool/i.test(textOf(e)))) { d.tangential = 'yes'; d.found.tangential = true; }
+    if (v.key === 'BK' && !has.tangential && els.some(e => /whirl ?pool/i.test(textOf(e)))) has.tangential = true;
+    d.tangential = has.tangential ? 'left' : 'none';
+    d.tangentialValve = has.tangential ? 'mballElbow' : '';
+    // How Heated: a heating element found, or a gas burner by name
+    d.heat = heaters.some(h => !GAS.test(h.label)) ? 'element' : mine.some(e => GAS.test(textOf(e)) && !/ignit/i.test(textOf(e))) ? 'gas' : 'none';
+    // Used for (OakBarn Brewery markup, 2026-12-15: "We need the Use (BK, HLT, BK & HLT...)"): the Setup Interview's own list, a guess
+    d.use = v.side === 'cold' ? '' : { HLT: 'hlt', MLT: 'mlt', BK: 'bk' }[v.key] ?? '';
+    // Sparge Return and Steam Slayer are two answers, as in the Interview; a found one starts at Front High Right
+    d.sparge = has.spargeArm ? 'right' : 'none';
+    d.steam = has.steamSlayer ? 'right' : 'none';
+    // HERMS Coil starts at None; a Script that mentions one only says so
+    d.herms = 'none';
+    for (const [k, on] of [['tangential', has.tangential], ['sparge', has.spargeArm], ['steam', has.steamSlayer], ['herms', has.herms], ['heat', d.heat === 'gas']]) if (on) d.found[k] = true;
     out[v.key] = d;
   }
   return out;

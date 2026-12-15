@@ -1,0 +1,561 @@
+//BrewDay_Flow
+// Use at YOUR own Risk! Follow Your Own Safety Guidelines. You are Responsible.
+//MIT License Granted for all Scripts and Configurations
+//Copyright © OakBarn Brewery 2026
+//Brew day, step by step: the message box says what to do, the red label is the question,
+//click the green switch to advance (gblV_Brew_Status + 1). Blue = the panel is working, it moves on by itself.
+//Testing switch on: every minute runs as one second.
+step 1.00000 "Start"
+new string vSMsg
+new string vSHops
+new value vVScale
+new value vVLeft
+new time vT_Step
+new value vVStep
+vVScale = 60
+if wgt_SW_Testing_BH == true
+	vVScale = 1
+endif
+stop "BrewDay_Stop"
+start "looper_Advance_Switch"
+wgt_TMR_Brew~day_BH = 00:00:00
+start "wgt_TMR_Brew~day_BH"
+stop_hop_alerts
+BM_22_DO@Pump_Pump_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = false
+BM_25_DO@Valve_E_Mash~tun~out_BH = false
+BM_26_DO@Valve_E_Kettle~out_BH = false
+BM_27_DO@Valve_E_To~mash~tun_BH = false
+BM_28_DO@Valve_E_To~kettle_BH = false
+BM_29_DO@Valve_E_To~fermenter_BH = false
+HLT_Vessel.BM_8_DO@H_Element_HLT~element_BH = off
+BK_Vessel.BM_9_DO@H_Element_Kettle~element_BH = off
+BM_30_DO@Chill_Chiller~water_BH = false
+[SectionBrew100]
+step 1.00001 "SectionBrew100"
+gblV_Brew_Status = 100
+// A Brew Day always has a Recipe (Rule 16.14): with none loaded, the No Recipe Found pop-up leads the way to one
+ask_recipe
+vSMsg = "Brewing " + skn_rcp_Name + ". Check the Recipe on ☰ Menu > Recipe (Import a BeerSmith .bsmx or BeerXML file there). Strike " + skn_rcp_Strike_Temp + " " + skn_rcp_Temp_Units + ", mash " + skn_rcp_Mash_Step_1_Temp + " " + skn_rcp_Temp_Units + "."
+if skn_rcp_Loaded == false
+	vSMsg = "No Recipe is loaded: import one on ☰ Menu > Recipe, or the Default tab's values are used and there are no hop alerts. Strike " + skn_rcp_Strike_Temp + " " + skn_rcp_Temp_Units + ", mash " + skn_rcp_Mash_Step_1_Temp + " " + skn_rcp_Temp_Units + "."
+endif
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "Recipe Ready?"
+wgt_SW_Advance_BH.visible = true
+wait gblV_Brew_Status == 101
+wgt_SW_Advance_BH.visible = false
+[SectionBrew102]
+step 1.00002 "SectionBrew102"
+gblV_Brew_Status = 102
+vSMsg = "Fill the HLT with the strike and sparge water. Enter the strike volume on the Reporting Tab."
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "HLT Filled?"
+wgt_SW_Advance_BH.visible = true
+wait gblV_Brew_Status == 103
+wgt_SW_Advance_BH.visible = false
+send_db "wgt_VAL_Strike~volume_RP"
+HLT_Vessel.BM_8_DO@H_Element_HLT~element_BH.setpoint = skn_rcp_Strike_Temp
+HLT_Vessel.BM_8_DO@H_Element_HLT~element_BH = on
+vSMsg = "Heating the HLT to the strike temperature, " + skn_rcp_Strike_Temp + " " + skn_rcp_Temp_Units + "."
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "Wait.  Will Auto Advance"
+wgt_SW_Advance_BH.visible = false
+wait HLT_Vessel.BM1w1_1_HLT_BH >= skn_rcp_Strike_Temp
+//Rule 17.20: the Pre Boil hops (All Grain): get them ready
+hop_alert "Pre Boil"
+start "wgt_ALM_Step~alarm_BH"
+[SectionBrew104]
+step 1.00003 "SectionBrew104"
+gblV_Brew_Status = 104
+vSMsg = "HLT at " + HLT_Vessel.BM1w1_1_HLT_BH + " " + skn_rcp_Temp_Units + ". The pump moves the strike water to the mash tun."
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "Start Transfer?"
+wgt_SW_Advance_BH.visible = true
+wait gblV_Brew_Status == 105
+wgt_SW_Advance_BH.visible = false
+wgt_ALM_Step~alarm_BH = false
+BM_22_DO@Pump_Pump_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = false
+BM_25_DO@Valve_E_Mash~tun~out_BH = false
+BM_26_DO@Valve_E_Kettle~out_BH = false
+BM_27_DO@Valve_E_To~mash~tun_BH = false
+BM_28_DO@Valve_E_To~kettle_BH = false
+BM_29_DO@Valve_E_To~fermenter_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = true
+BM_27_DO@Valve_E_To~mash~tun_BH = true
+sleep 1000
+BM_22_DO@Pump_Pump_BH = true
+[SectionBrew106]
+step 1.00004 "SectionBrew106"
+gblV_Brew_Status = 106
+vSMsg = "Moving strike water. Click when the strike volume is in the mash tun."
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "Strike Moved?"
+wgt_SW_Advance_BH.visible = true
+wait gblV_Brew_Status == 107
+wgt_SW_Advance_BH.visible = false
+BM_22_DO@Pump_Pump_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = false
+BM_25_DO@Valve_E_Mash~tun~out_BH = false
+BM_26_DO@Valve_E_Kettle~out_BH = false
+BM_27_DO@Valve_E_To~mash~tun_BH = false
+BM_28_DO@Valve_E_To~kettle_BH = false
+BM_29_DO@Valve_E_To~fermenter_BH = false
+sleep 1000
+HLT_Vessel.BM_8_DO@H_Element_HLT~element_BH.setpoint = skn_rcp_Sparge_Temp
+vSHops = skn_rcp_Mash_Hops
+[SectionBrew150]
+step 1.00005 "SectionBrew150"
+gblV_Brew_Status = 150
+vSMsg = "Add the grain and stir out the dough balls."
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "Grain Added?"
+wgt_SW_Advance_BH.visible = true
+wait gblV_Brew_Status == 151
+wgt_SW_Advance_BH.visible = false
+BM_22_DO@Pump_Pump_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = false
+BM_25_DO@Valve_E_Mash~tun~out_BH = false
+BM_26_DO@Valve_E_Kettle~out_BH = false
+BM_27_DO@Valve_E_To~mash~tun_BH = false
+BM_28_DO@Valve_E_To~kettle_BH = false
+BM_29_DO@Valve_E_To~fermenter_BH = false
+BM_25_DO@Valve_E_Mash~tun~out_BH = true
+BM_27_DO@Valve_E_To~mash~tun_BH = true
+sleep 1000
+BM_22_DO@Pump_Pump_BH = true
+[SectionBrew152]
+step 1.00006 "SectionBrew152"
+gblV_Brew_Status = 152
+vSMsg = "Recirculating the mash (vorlauf). The HLT heats the sparge water. Click when the wort runs clear."
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "Vorlauf Set?"
+wgt_SW_Advance_BH.visible = true
+wait gblV_Brew_Status == 153
+wgt_SW_Advance_BH.visible = false
+[Mash_Step_1]
+step 1.00007 "Mash Step 1"
+if skn_rcp_Mash_Step_1_Time == 00:00:00
+	goto "Mash_Steps_Done"
+endif
+vVStep = skn_rcp_Mash_Step_1_Time
+vVStep = vVStep / 60 * vVScale
+vT_Step = vVStep
+wgt_TMR_Step~timer_BH.countdown = true
+wgt_TMR_Step~timer_BH = vT_Step
+start "wgt_TMR_Step~timer_BH"
+hop_alert "Mash"
+vSMsg = "Mash step 1: holding " + skn_rcp_Mash_Step_1_Temp + " " + skn_rcp_Temp_Units + ". Recirculating."
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "Mashing: step 1"
+wgt_SW_Advance_BH.visible = false
+wait wgt_TMR_Step~timer_BH <= 00:00:00
+stop "wgt_TMR_Step~timer_BH"
+[Mash_Step_2]
+step 1.00008 "Mash Step 2"
+if skn_rcp_Mash_Step_2_Time == 00:00:00
+	goto "Mash_Steps_Done"
+endif
+BM_22_DO@Pump_Pump_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = false
+BM_25_DO@Valve_E_Mash~tun~out_BH = false
+BM_26_DO@Valve_E_Kettle~out_BH = false
+BM_27_DO@Valve_E_To~mash~tun_BH = false
+BM_28_DO@Valve_E_To~kettle_BH = false
+BM_29_DO@Valve_E_To~fermenter_BH = false
+sleep 1000
+[SectionBrew220]
+step 1.00009 "SectionBrew220"
+gblV_Brew_Status = 220
+vSMsg = "Mash step 2: raise the mash to " + skn_rcp_Mash_Step_2_Temp + " " + skn_rcp_Temp_Units + ", then click."
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "Step 2 Set?"
+wgt_SW_Advance_BH.visible = true
+wait gblV_Brew_Status == 221
+wgt_SW_Advance_BH.visible = false
+BM_22_DO@Pump_Pump_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = false
+BM_25_DO@Valve_E_Mash~tun~out_BH = false
+BM_26_DO@Valve_E_Kettle~out_BH = false
+BM_27_DO@Valve_E_To~mash~tun_BH = false
+BM_28_DO@Valve_E_To~kettle_BH = false
+BM_29_DO@Valve_E_To~fermenter_BH = false
+BM_25_DO@Valve_E_Mash~tun~out_BH = true
+BM_27_DO@Valve_E_To~mash~tun_BH = true
+sleep 1000
+BM_22_DO@Pump_Pump_BH = true
+vVStep = skn_rcp_Mash_Step_2_Time
+vVStep = vVStep / 60 * vVScale
+vT_Step = vVStep
+wgt_TMR_Step~timer_BH.countdown = true
+wgt_TMR_Step~timer_BH = vT_Step
+start "wgt_TMR_Step~timer_BH"
+vSMsg = "Mash step 2: holding " + skn_rcp_Mash_Step_2_Temp + " " + skn_rcp_Temp_Units + ". Recirculating."
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "Mashing: step 2"
+wgt_SW_Advance_BH.visible = false
+wait wgt_TMR_Step~timer_BH <= 00:00:00
+stop "wgt_TMR_Step~timer_BH"
+[Mash_Step_3]
+step 1.00010 "Mash Step 3"
+if skn_rcp_Mash_Step_3_Time == 00:00:00
+	goto "Mash_Steps_Done"
+endif
+BM_22_DO@Pump_Pump_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = false
+BM_25_DO@Valve_E_Mash~tun~out_BH = false
+BM_26_DO@Valve_E_Kettle~out_BH = false
+BM_27_DO@Valve_E_To~mash~tun_BH = false
+BM_28_DO@Valve_E_To~kettle_BH = false
+BM_29_DO@Valve_E_To~fermenter_BH = false
+sleep 1000
+[SectionBrew230]
+step 1.00011 "SectionBrew230"
+gblV_Brew_Status = 230
+vSMsg = "Mash step 3: raise the mash to " + skn_rcp_Mash_Step_3_Temp + " " + skn_rcp_Temp_Units + ", then click."
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "Step 3 Set?"
+wgt_SW_Advance_BH.visible = true
+wait gblV_Brew_Status == 231
+wgt_SW_Advance_BH.visible = false
+BM_22_DO@Pump_Pump_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = false
+BM_25_DO@Valve_E_Mash~tun~out_BH = false
+BM_26_DO@Valve_E_Kettle~out_BH = false
+BM_27_DO@Valve_E_To~mash~tun_BH = false
+BM_28_DO@Valve_E_To~kettle_BH = false
+BM_29_DO@Valve_E_To~fermenter_BH = false
+BM_25_DO@Valve_E_Mash~tun~out_BH = true
+BM_27_DO@Valve_E_To~mash~tun_BH = true
+sleep 1000
+BM_22_DO@Pump_Pump_BH = true
+vVStep = skn_rcp_Mash_Step_3_Time
+vVStep = vVStep / 60 * vVScale
+vT_Step = vVStep
+wgt_TMR_Step~timer_BH.countdown = true
+wgt_TMR_Step~timer_BH = vT_Step
+start "wgt_TMR_Step~timer_BH"
+vSMsg = "Mash step 3: holding " + skn_rcp_Mash_Step_3_Temp + " " + skn_rcp_Temp_Units + ". Recirculating."
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "Mashing: step 3"
+wgt_SW_Advance_BH.visible = false
+wait wgt_TMR_Step~timer_BH <= 00:00:00
+stop "wgt_TMR_Step~timer_BH"
+[Mash_Steps_Done]
+step 1.00012 "Mash Steps Done"
+BM_22_DO@Pump_Pump_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = false
+BM_25_DO@Valve_E_Mash~tun~out_BH = false
+BM_26_DO@Valve_E_Kettle~out_BH = false
+BM_27_DO@Valve_E_To~mash~tun_BH = false
+BM_28_DO@Valve_E_To~kettle_BH = false
+BM_29_DO@Valve_E_To~fermenter_BH = false
+sleep 1000
+start "wgt_ALM_Step~alarm_BH"
+vSHops = skn_rcp_First_Wort_Hops
+hop_alert "1st Wort"
+[SectionBrew300]
+step 1.00013 "SectionBrew300"
+gblV_Brew_Status = 300
+vSMsg = "Mash done. First wort hops into the kettle: " + vSHops + " Then the pump runs the first runnings to the kettle."
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "Lauter Now?"
+wgt_SW_Advance_BH.visible = true
+wait gblV_Brew_Status == 301
+wgt_SW_Advance_BH.visible = false
+wgt_ALM_Step~alarm_BH = false
+BM_22_DO@Pump_Pump_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = false
+BM_25_DO@Valve_E_Mash~tun~out_BH = false
+BM_26_DO@Valve_E_Kettle~out_BH = false
+BM_27_DO@Valve_E_To~mash~tun_BH = false
+BM_28_DO@Valve_E_To~kettle_BH = false
+BM_29_DO@Valve_E_To~fermenter_BH = false
+BM_25_DO@Valve_E_Mash~tun~out_BH = true
+BM_28_DO@Valve_E_To~kettle_BH = true
+sleep 1000
+BM_22_DO@Pump_Pump_BH = true
+[SectionBrew302]
+step 1.00014 "SectionBrew302"
+gblV_Brew_Status = 302
+vSMsg = "First runnings to the kettle. Click when the mash tun is drained."
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "First Run Done?"
+wgt_SW_Advance_BH.visible = true
+wait gblV_Brew_Status == 303
+wgt_SW_Advance_BH.visible = false
+BM_22_DO@Pump_Pump_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = false
+BM_25_DO@Valve_E_Mash~tun~out_BH = false
+BM_26_DO@Valve_E_Kettle~out_BH = false
+BM_27_DO@Valve_E_To~mash~tun_BH = false
+BM_28_DO@Valve_E_To~kettle_BH = false
+BM_29_DO@Valve_E_To~fermenter_BH = false
+sleep 1000
+BM_22_DO@Pump_Pump_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = false
+BM_25_DO@Valve_E_Mash~tun~out_BH = false
+BM_26_DO@Valve_E_Kettle~out_BH = false
+BM_27_DO@Valve_E_To~mash~tun_BH = false
+BM_28_DO@Valve_E_To~kettle_BH = false
+BM_29_DO@Valve_E_To~fermenter_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = true
+BM_27_DO@Valve_E_To~mash~tun_BH = true
+sleep 1000
+BM_22_DO@Pump_Pump_BH = true
+[SectionBrew304]
+step 1.00015 "SectionBrew304"
+gblV_Brew_Status = 304
+vSMsg = "Sparge water (" + HLT_Vessel.BM1w1_1_HLT_BH + " " + skn_rcp_Temp_Units + ") into the mash tun. Click when the sparge volume is in, then stir."
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "Sparge Water In?"
+wgt_SW_Advance_BH.visible = true
+wait gblV_Brew_Status == 305
+wgt_SW_Advance_BH.visible = false
+BM_22_DO@Pump_Pump_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = false
+BM_25_DO@Valve_E_Mash~tun~out_BH = false
+BM_26_DO@Valve_E_Kettle~out_BH = false
+BM_27_DO@Valve_E_To~mash~tun_BH = false
+BM_28_DO@Valve_E_To~kettle_BH = false
+BM_29_DO@Valve_E_To~fermenter_BH = false
+sleep 1000
+HLT_Vessel.BM_8_DO@H_Element_HLT~element_BH = off
+[SectionBrew306]
+step 1.00016 "SectionBrew306"
+gblV_Brew_Status = 306
+vSMsg = "Let the mash settle and vorlauf by hand if needed. Ready for the second runnings?"
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "Second Run?"
+wgt_SW_Advance_BH.visible = true
+wait gblV_Brew_Status == 307
+wgt_SW_Advance_BH.visible = false
+BM_22_DO@Pump_Pump_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = false
+BM_25_DO@Valve_E_Mash~tun~out_BH = false
+BM_26_DO@Valve_E_Kettle~out_BH = false
+BM_27_DO@Valve_E_To~mash~tun_BH = false
+BM_28_DO@Valve_E_To~kettle_BH = false
+BM_29_DO@Valve_E_To~fermenter_BH = false
+BM_25_DO@Valve_E_Mash~tun~out_BH = true
+BM_28_DO@Valve_E_To~kettle_BH = true
+sleep 1000
+BM_22_DO@Pump_Pump_BH = true
+[SectionBrew308]
+step 1.00017 "SectionBrew308"
+gblV_Brew_Status = 308
+vSMsg = "Second runnings to the kettle. Click when the mash tun is drained."
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "Mash Tun Drained?"
+wgt_SW_Advance_BH.visible = true
+wait gblV_Brew_Status == 309
+wgt_SW_Advance_BH.visible = false
+BM_22_DO@Pump_Pump_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = false
+BM_25_DO@Valve_E_Mash~tun~out_BH = false
+BM_26_DO@Valve_E_Kettle~out_BH = false
+BM_27_DO@Valve_E_To~mash~tun_BH = false
+BM_28_DO@Valve_E_To~kettle_BH = false
+BM_29_DO@Valve_E_To~fermenter_BH = false
+sleep 1000
+[SectionBrew310]
+step 1.00018 "SectionBrew310"
+gblV_Brew_Status = 310
+vSMsg = "Enter the pre-boil volume and gravity on the Reporting Tab."
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "Pre Boil Volume Good?"
+wgt_SW_Advance_BH.visible = true
+wait gblV_Brew_Status == 311
+wgt_SW_Advance_BH.visible = false
+send_db "wgt_VAL_Pre~boil~volume_RP"
+send_db "wgt_VAL_Pre~boil~gravity_RP"
+BK_Vessel.BM_9_DO@H_Element_Kettle~element_BH.setpoint = 101.7
+BK_Vessel.BM_9_DO@H_Element_Kettle~element_BH = on
+vSMsg = "Heating the kettle to a boil."
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "Wait.  Will Auto Advance"
+wgt_SW_Advance_BH.visible = false
+wait BK_Vessel.BM1w1_3_Kettle_BH >= 99.4
+start "wgt_ALM_Step~alarm_BH"
+[SectionBrew400]
+step 1.00019 "SectionBrew400"
+gblV_Brew_Status = 400
+vSMsg = "The kettle is boiling. Watch for the hot break and skim. Click when the hot break is over: the boil timer starts."
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "Hot Break?"
+wgt_SW_Advance_BH.visible = true
+wait gblV_Brew_Status == 401
+wgt_SW_Advance_BH.visible = false
+wgt_ALM_Step~alarm_BH = false
+vVStep = skn_rcp_Boil_Time
+vVStep = vVStep / 60 * vVScale
+wgt_TMR_Step~timer_BH.countdown = true
+wgt_TMR_Step~timer_BH = vVStep
+start "wgt_TMR_Step~timer_BH"
+//Skynet's hop alerts (Rule 17.4) follow the boil timer: every hop and boil adjunct of the Recipe, no limit
+if skn_rcp_Loaded == true
+	start_hop_alerts "wgt_TMR_Step~timer_BH", vVScale
+endif
+vSMsg = "Boiling for " + skn_rcp_Boil_Time + ". Skynet's hop alerts show each warning and each drop on every screen."
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "Boiling"
+wgt_SW_Advance_BH.visible = false
+[Boil_Loop]
+step 1.00020 "Boil Loop"
+vVLeft = wgt_TMR_Step~timer_BH
+if vVLeft <= 15 * vVScale
+	if vVStep != -1
+		vSMsg = "Boiling. Put the chiller in to sanitize it."
+		wgt_TXT_Step~text_BH = vSMsg
+		start "wgt_ALM_Warning_BH"
+		vVStep = -1
+	endif
+endif
+if vVLeft <= 0
+	goto "Boil_Done"
+endif
+sleep 500
+goto "Boil_Loop"
+[Boil_Done]
+step 1.00021 "Boil Done"
+sleep 1500
+stop_hop_alerts
+stop "wgt_TMR_Step~timer_BH"
+BK_Vessel.BM_9_DO@H_Element_Kettle~element_BH = off
+start "wgt_ALM_Step~alarm_BH"
+[SectionBrew480]
+step 1.00022 "SectionBrew480"
+gblV_Brew_Status = 480
+vSMsg = "Boil is Done! Element off."
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "Heat Off?"
+wgt_SW_Advance_BH.visible = true
+wait gblV_Brew_Status == 481
+wgt_SW_Advance_BH.visible = false
+wgt_ALM_Step~alarm_BH = false
+vSHops = skn_rcp_Whirlpool_Hops
+[SectionBrew500]
+step 1.00023 "SectionBrew500"
+gblV_Brew_Status = 500
+vSMsg = "Whirlpool hops: " + vSHops + " Add them, then the pump whirlpools the kettle."
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "Whirlpool Hops Added?"
+wgt_SW_Advance_BH.visible = true
+wait gblV_Brew_Status == 501
+wgt_SW_Advance_BH.visible = false
+BM_22_DO@Pump_Pump_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = false
+BM_25_DO@Valve_E_Mash~tun~out_BH = false
+BM_26_DO@Valve_E_Kettle~out_BH = false
+BM_27_DO@Valve_E_To~mash~tun_BH = false
+BM_28_DO@Valve_E_To~kettle_BH = false
+BM_29_DO@Valve_E_To~fermenter_BH = false
+BM_26_DO@Valve_E_Kettle~out_BH = true
+BM_28_DO@Valve_E_To~kettle_BH = true
+sleep 1000
+BM_22_DO@Pump_Pump_BH = true
+vVStep = skn_rcp_Whirlpool_Minutes * vVScale
+vT_Step = vVStep
+wgt_TMR_Step~timer_BH.countdown = true
+wgt_TMR_Step~timer_BH = vT_Step
+start "wgt_TMR_Step~timer_BH"
+vSMsg = "Whirlpool, " + skn_rcp_Whirlpool_Minutes + " minutes."
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "Whirlpooling"
+wgt_SW_Advance_BH.visible = false
+wait wgt_TMR_Step~timer_BH <= 00:00:00
+stop "wgt_TMR_Step~timer_BH"
+BM_30_DO@Chill_Chiller~water_BH = true
+vSMsg = "Chilling to " + skn_rcp_Ferment_Temp + " " + skn_rcp_Temp_Units + ", still whirlpooling."
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "Wait.  Will Auto Advance"
+wgt_SW_Advance_BH.visible = false
+wait BK_Vessel.BM1w1_3_Kettle_BH <= skn_rcp_Ferment_Temp
+BM_22_DO@Pump_Pump_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = false
+BM_25_DO@Valve_E_Mash~tun~out_BH = false
+BM_26_DO@Valve_E_Kettle~out_BH = false
+BM_27_DO@Valve_E_To~mash~tun_BH = false
+BM_28_DO@Valve_E_To~kettle_BH = false
+BM_29_DO@Valve_E_To~fermenter_BH = false
+sleep 1000
+start "wgt_ALM_Step~alarm_BH"
+[SectionBrew600]
+step 1.00024 "SectionBrew600"
+gblV_Brew_Status = 600
+vSMsg = "Chilled to " + BK_Vessel.BM1w1_3_Kettle_BH + " " + skn_rcp_Temp_Units + ". Enter the post-boil volume. Hoses and fermenter ready?"
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "Transfer WORT?"
+wgt_SW_Advance_BH.visible = true
+wait gblV_Brew_Status == 601
+wgt_SW_Advance_BH.visible = false
+wgt_ALM_Step~alarm_BH = false
+send_db "wgt_VAL_Post~boil~volume_RP"
+BM_22_DO@Pump_Pump_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = false
+BM_25_DO@Valve_E_Mash~tun~out_BH = false
+BM_26_DO@Valve_E_Kettle~out_BH = false
+BM_27_DO@Valve_E_To~mash~tun_BH = false
+BM_28_DO@Valve_E_To~kettle_BH = false
+BM_29_DO@Valve_E_To~fermenter_BH = false
+BM_26_DO@Valve_E_Kettle~out_BH = true
+BM_29_DO@Valve_E_To~fermenter_BH = true
+sleep 1000
+BM_22_DO@Pump_Pump_BH = true
+[SectionBrew602]
+step 1.00025 "SectionBrew602"
+gblV_Brew_Status = 602
+vSMsg = "Filling the fermenter. Click when the kettle is empty."
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "Fermenter Full?"
+wgt_SW_Advance_BH.visible = true
+wait gblV_Brew_Status == 603
+hop_alert "Fermenter"
+wgt_SW_Advance_BH.visible = false
+BM_22_DO@Pump_Pump_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = false
+BM_25_DO@Valve_E_Mash~tun~out_BH = false
+BM_26_DO@Valve_E_Kettle~out_BH = false
+BM_27_DO@Valve_E_To~mash~tun_BH = false
+BM_28_DO@Valve_E_To~kettle_BH = false
+BM_29_DO@Valve_E_To~fermenter_BH = false
+sleep 1000
+BM_30_DO@Chill_Chiller~water_BH = false
+[SectionBrew604]
+step 1.00026 "SectionBrew604"
+gblV_Brew_Status = 604
+vSMsg = "Enter the Original Gravity and the volume in the fermenter on the Reporting Tab."
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "OG Entered?"
+wgt_SW_Advance_BH.visible = true
+wait gblV_Brew_Status == 605
+wgt_SW_Advance_BH.visible = false
+send_db "wgt_VAL_Original~gravity_RP"
+send_db "wgt_VAL_Into~fermenter_RP"
+[SectionBrew700]
+step 1.00027 "SectionBrew700"
+gblV_Brew_Status = 700
+vSMsg = "Clean up: add PBW to the kettle and recirculate it through the pump, valves and mash tun."
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "PBW Added?"
+wgt_SW_Advance_BH.visible = true
+wait gblV_Brew_Status == 701
+wgt_SW_Advance_BH.visible = false
+[SectionBrew702]
+step 1.00028 "SectionBrew702"
+gblV_Brew_Status = 702
+vSMsg = "Drain and rinse with clean water."
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "Rinse Drained?"
+wgt_SW_Advance_BH.visible = true
+wait gblV_Brew_Status == 703
+wgt_SW_Advance_BH.visible = false
+vSHops = skn_rcp_Dry_Hops
+vSMsg = "Brew day finished. Dry hops: " + vSHops + " Total time " + wgt_TMR_Brew~day_BH
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "Done!"
+wgt_SW_Advance_BH.visible = false
+stop "wgt_TMR_Brew~day_BH"
+gblV_Brew_Status = 999
+stop "looper_Advance_Switch"

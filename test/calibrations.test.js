@@ -65,8 +65,9 @@ const xml = `<?xml version="1.0"?><Configuration xmlns:i="http://www.w3.org/2001
  <Element i:type="DeviceElement"><ID>e3</ID><Name>Fan PWM</Name><PortID>p3</PortID><X>200</X><Y>0</Y><Width>50</Width><Height>50</Height></Element>
 </Elements></Workspace></Workspaces><Processes/></Configuration>`;
 const r = importBruControl(xml), els = r.conv.elements, by = n => els.find(e => e.bru?.name === n);
-assert.deepEqual(by('HLT Temp').calibrations.map(c => c.type), ['steinhartHart', 'kelvinToFahrenheit']);
-assert.equal(by('HLT Temp').calibrations[0].resistor, 9960);
+// a 10K thermistor (Steinhart-Hart, then Kelvin to °F) is an NTC Temperature Probe with its own numbers (Rule 6.46 point 8)
+assert.deepEqual([by('HLT Temp').type, by('HLT Temp').sensor, by('HLT Temp').calibrations], ['temperature', 'ntc', undefined]);
+assert.deepEqual([by('HLT Temp').series, by('HLT Temp').shA, by('HLT Temp').shC], [9960, 0.001137155, 0.0000000954]);
 assert.deepEqual([by('HLT Temp').precision, by('HLT Temp').units], [1, '°F']);
 assert.deepEqual(by('Level').calibrations[0].rows, [[8.9, 29], [200, 175]]);
 assert.equal(by('Fan PWM').calibrations, undefined, 'a PWM output (0-255) is not copied');

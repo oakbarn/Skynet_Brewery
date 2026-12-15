@@ -51,7 +51,7 @@ await new Promise(r => setTimeout(r, 300));
 assert.equal(stateOf().word, 'Stopped');
 
 // the new BruControl Import: a Script element is a Process Widget that shows its Script (a Process of the same name later)
-assert.deepEqual(APP_WIDGETS.ScriptElement, [PROCESS_WIDGET_TYPE, 'Scripts', PROCESS_WIDGET_WORD]);
+assert.deepEqual(APP_WIDGETS.ScriptElement, [PROCESS_WIDGET_TYPE, 'Inspectors', PROCESS_WIDGET_WORD]);
 const xml = `<?xml version="1.0"?><Configuration xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
 <Devices/><Workspaces><Workspace><Name>Brew House</Name><Elements>
  <Element i:type="ScriptElement"><ID>s1</ID><Name>insp_Mash</Name><DisplayName>Mash Steps</DisplayName><UserControl>true</UserControl><ProcessID>proc-1</ProcessID><VariableName>vV</VariableName><X>10</X><Y>20</Y><Width>120</Width><Height>60</Height></Element>

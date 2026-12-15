@@ -38,7 +38,7 @@ Toute étape peut être réglée sur **(skip this step)** (sauter cette étape) 
 
 Chaque grande étape a ses propres **petites étapes** (les lignes `step "..."` que vous voyez sur l'écran Processes pendant qu'elle tourne, comme **House cleaning: pumps off, valves closed**).
 
-**Recipe Steps :** une recette peut ajouter ses propres étapes en plus à n'importe quelle grande étape, à son début ou à sa fin, ou avec des minutes qui restent dans l'ébullition (☰ Menu > Recipe > Recipe Steps, ou la dernière page de la Recipe Interview ; règle Skynet 17.24). Chaque Skynet Process Template a une ligne `recipe_steps` à son début et à sa fin qui les montre, une fenêtre avec Done chacune. S'il n'y en a pas, rien ne se montre. Les étapes standard ne changent jamais.
+**Recipe Steps :** une recette peut ajouter ses propres étapes en plus à n'importe quelle grande étape, à son début ou à sa fin, ou avec des minutes qui restent dans l'ébullition (☰ Menu > Recipe > Recipe Steps, ou la dernière page de la Recipe Interview ; règle Skynet 17.24). Chaque Skynet Process Template a une ligne `recipe_steps` à son début et à sa fin qui les montre, une à la fois, dans l'Alarm **Brew Day** (toute Alarm avec **Shows the Process alarms** sur On) ; touchez-la pour l'éteindre quand chacune est faite. S'il n'y en a pas, rien ne se montre. Les étapes standard ne changent jamais.
 
 ## Process Templates
 
@@ -62,7 +62,7 @@ Laissez un travail sur **(none: Skynet asks you to do it by hand)** (aucun : Sky
 ## Construire et démarrer {#build-and-start}
 
 1. Choisissez les Templates et les Devices, puis appuyez sur **💾 Save**.
-2. Appuyez sur **🔨 Build the Brew Day** (Admins). Il fait un Flow Process pour chaque étape utilisée, numéroté dans l'ordre de ces étapes : **Brew_1_PreBrew**, **Brew_2_Heat_Strike** ... **Brew_9_Clean**. Chacun démarre le suivant quand il se termine. Construire à nouveau les remplace, et les anciens sont gardés en `.bak`. Un Process Brew_ que la nouvelle liste n'a plus (une étape que vous avez sautée, ou une dont le numéro a bougé) va à la corbeille. Reconstruisez après avoir changé un choix ou un Template. Quand le Schema n'en a pas encore, il met aussi une Alarm **Hop Alerts** (les alertes houblon s'y affichent) et un bouton **Override** qui ne s'affiche que pendant qu'un Process attend, sur le Tab du Brew Day, pour que rien le jour du brassage n'ait besoin d'une fenêtre. Voir [Bouton Override](96-override-button) et [Onglet Recipe](99-recipe-tab).
+2. Appuyez sur **🔨 Build the Brew Day** (Admins). Il fait un Flow Process pour chaque étape utilisée, numéroté dans l'ordre de ces étapes : **Brew_1_PreBrew**, **Brew_2_Heat_Strike** ... **Brew_9_Clean**. Chacun démarre le suivant quand il se termine. Construire à nouveau les remplace, et les anciens sont gardés en `.bak`. Un Process Brew_ que la nouvelle liste n'a plus (une étape que vous avez sautée, ou une dont le numéro a bougé) va à la corbeille. Reconstruisez après avoir changé un choix ou un Template. Quand le Schema n'en a pas encore, il met aussi une Alarm **Hop Alerts** (les alertes houblon s'y affichent), une Alarm **Brew Day** (les lignes `ask` et les Recipe Steps s'y affichent) et un bouton **Override** qui ne s'affiche que pendant qu'un Process attend, sur le Tab du Brew Day, pour que rien le jour du brassage n'ait besoin d'une fenêtre. Voir [Bouton Override](96-override-button) et [Onglet Recipe](99-recipe-tab).
 3. Appuyez sur **▶ Start Brew Day** (operators et Admins), ou démarrez **Brew_1_PreBrew** sur l'écran Processes.
 
 Une nouvelle recette n'a pas besoin d'une nouvelle construction : les Processes lisent la recette quand ils tournent.
@@ -103,20 +103,35 @@ PreBrew commence donc par `ask_recipe`. Avec une recette chargée, il continue t
 
 La liste commence sur votre **Brewer Type** (☰ Menu > Default settings). Vous pouvez préparer la recette bien avant le jour de brassage dans ☰ Menu > Recipe, et l'enregistrer dans la bibliothèque de recettes pour la réutiliser.
 
+## Nouvelle journée de brassage {#new-brew-day}
+
+Pour brasser à nouveau depuis le début, appuyez sur **New Brew Day** sur le Tab Brew House (à côté de **Start Brew Day** et **Stop (all off)**). Cela marche à tout moment, même au milieu d'une journée de brassage. (Skynet Rule 16.16)
+
+La fenêtre **New Brew Day** commence sur **Keep:** et le nom de la recette ouverte. Choisissez-la pour brasser à nouveau cette recette, ou choisissez **Saved Recipe** ou une NOUVELLE recette, les mêmes choix que No Recipe Found. Puis **Open ▶**.
+
+Ensuite la journée de brassage en cours s'arrête, tout s'éteint (pompes, vannes, chauffes), les minuteries, les alarmes et les alertes houblon sont effacées, ainsi que les nombres du Tab Reporting (ils sont allés à la base de données à leur étape). La journée de brassage recommence à l'étape 1 avec cette recette.
+
+**✕** (ou un clic de plus sur **New Brew Day**) la ferme : pas de nouvelle journée de brassage, rien ne change, la journée de brassage continue.
+
+Elle ne change jamais la recette, le Schema ni vos réglages. C'est le Process d'exemple **BrewDay_New**, vous pouvez donc le modifier.
+
+Un Schema que vous avez déjà, avec un bouton **Start Brew Day**, reçoit **New Brew Day** tout seul, une fois, quand Skynet démarre ou quand le Schema est chargé : le bouton se place à côté de **Stop (all off)** (déplacez-le sur le Build Tab si vous voulez), et **BrewDay_New** est fait à partir de votre propre **BrewDay_Stop**. Si vous supprimez le bouton, il n'est pas remis.
+
 L'écran Brew Process montre chaque valeur telle qu'elle est maintenant.
 
 ## Nouvelles commandes de Process {#new-process-commands}
 
 | Commande | Ce qu'elle fait |
 |---|---|
-| `ask "Add the grain, then press Done"` | une fenêtre sur chaque écran avec **✔ Done** ; le Process attend qu'un operator ou un Admin appuie dessus. Les codes de texte marchent (`\b`, `\n` ...). |
-| `ask "Set the Run Time (hh:mm:ss)" wgt_TM_Set~Timer_BH` | la même fenêtre avec une **case pour la réponse**, remplie avec ce que le gGlobal, le Value Widget, le Time Widget ou le DateTime Widget contient maintenant ; **✔ Done** y met la réponse (un temps en hh:mm:ss, un nombre ou des mots), puis le Process continue. Règle Skynet 16.5. |
+| `ask "Add the grain, then press Done"` | une **alarme de Process** : elle allume chaque Alarm avec **Shows the Process alarms** sur On (l'Alarm **Brew Day**), ses mots comme Text de l'Alarm, avec l'aspect, les images et le son de cette Alarm. Le Process attend qu'on touche l'Alarm pour l'éteindre (ou qu'on dise Done ou Alarm Off). Sans une telle Alarm sur un Tab, pour l'instant elle est sautée : pas de fenêtre, pas d'attente, et la console du Process garde ses mots. Les codes de texte marchent (`\b`, `\n` ...). |
+| `ask "Set the Run Time (hh:mm:ss)" wgt_TM_Set~Timer_BH` | la même fenêtre avec une **case pour la réponse**, remplie avec ce que le gGlobal, le Value Widget, le Time Widget ou le DateTime Widget contient maintenant ; **✔ Done** y met la réponse (un temps en hh:mm:ss, un nombre ou des mots), puis le Process continue. Il a **les deux** : l'Alarm **Brew Day** s'allume aussi (« Answer it in the pop-up. »), et répondre l'éteint. Règle Skynet 16.5. |
 | `ask_Tab "Set the manifold, then click Done when ready"` | la même demande avec **✔ Done**, en barre en haut au lieu d'une fenêtre, pour que l'onglet marche toujours pendant ce temps (vannes, pompes, Override ...). Edit layout attend le Done. Mettez `show "Brew House"` avant pour amener chaque écran sur l'onglet concerné. Règle Skynet 16.5. |
 | `newSec vV_Seconds = wgt_TMR_Boil_BH` | crée la variable de Process **vV_Seconds** et y met les **secondes** d'un Timer, d'un Time Widget ou d'un temps écrit de n'importe quelle façon (`01:02:03`, `02:03` est mm:ss, `1h 30m`, `90 s`, `7:30 PM` ...). Pour la garder dans un gGlobal qui existe déjà : `gblV_Seconds = vV_Seconds`. Pour l'afficher : `wgt_TM_Elapsed_BH = vV_Seconds` (un Time Widget montre 90 comme 00:01:30). Règle Skynet 1.34. |
 | `close_all_valves` | ferme chaque vanne de la liste **Close all valves** (toujours les vannes d'eau du robinet), puis demande **Have you closed all Manual Valves?** et attend **✔ Done** |
 | `open_all_valves` | ouvre chaque vanne de la liste **Open all valves** (jamais une vanne d'eau du robinet ; l'état dans lequel on laisse tout après le nettoyage), puis demande **Have you opened all Manual Valves?** et attend **✔ Done** |
 | `all_pumps_off` | arrête chaque pompe |
 | `ask_recipe` | sans recette chargée, la fenêtre **No Recipe Found** (ci-dessus) ; le Process attend qu'une recette soit ouverte, importée ou enregistrée. Avec une recette chargée, il continue tout de suite. Skynet Rule 16.14. |
+| `pick_recipe` | la fenêtre **New Brew Day** (ci-dessus), même avec une recette chargée : **Keep** continue tout de suite ; une autre recette continue dès qu'elle est ouverte, importée ou enregistrée. Sans recette chargée, c'est **No Recipe Found**. Skynet Rule 16.16. |
 | `wait_boil -1` | attend que la Boil Probe soit 1 degré (dans vos Units) sous la température d'ébullition du jour. Voir [Température d'ébullition](238-boil-temperature). Règle Skynet 1.18. |
 | `start skn_Boil_Timer` | démarre le Skynet Boil Timer avec le temps d'ébullition de la Recipe ; les alertes houblon le suivent. Voir [Les Skynet Brew Timers](246-skynet-brew-timers). Règle Skynet 2.68. |
 | `all_heaters_off` | arrête chaque chauffage : chaque Heating Element (quelle que soit sa méthode, pour que son PID ou son Hysteresis ne le rallume pas), tout ancien contrôle PID, Hysteresis, Duty Cycle ou Deadband, et chaque brûleur à gaz (sa Solenoid Gas Valve fermée, son allumeur arrêté). Les mêmes chauffages que l'Emergency Off. Règle Skynet 6.15. |

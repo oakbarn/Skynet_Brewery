@@ -257,8 +257,10 @@ STEP 7. RUN THE FIRST TIME INSTALL FILE
   [ ] Windows Security may ask "Allow Node.js JavaScript Runtime on your networks?"
       Tick "Private networks" ONLY, then click "Allow". This lets your phone and
       other PCs at home reach the panel.
-  [ ] After a few seconds the panel opens in its own clean window (Edge or Chrome,
-      no address bar or bookmarks). Your normal browser is not changed.
+  [ ] After a few seconds the panel opens in your default browser: in its own
+      clean window (no address bar or bookmarks) with Chrome, Edge, Brave or
+      Vivaldi, or in a normal tab with DuckDuckGo, Firefox and others.
+      Your normal browser is not changed.
 
   The black window closes by itself once the Brain is running in the Background.
   Closing the panel window does NOT stop the Brain: brews and phones carry on.

@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { defaultFolders, findConfigs, summarize, settingsFile, loadSettings, saveSettings, pickFolderScript, pickFileScript, isConfigName, isBackupName, resolveFolder, importFolder, importFileName, buildSchemaFile, makeImportCopy, findBruControlTheme, readClues, dropEmptyInterfaces, dropEmptyTabs } from './lib/importer.js';
+import { defaultFolders, findConfigs, summarize, settingsFile, loadSettings, saveSettings, pickFolderScript, pickFileScript, isConfigName, isBackupName, resolveFolder, importFolder, importFileName, IMPORT_LATEST, buildSchemaFile, makeImportCopy, findBruControlTheme, readClues, dropEmptyInterfaces, dropEmptyTabs } from './lib/importer.js';
 import { findParts, itemKind, guessPartDetails, cleanPartDetails, PART_PAGES, findVesselDetails, findProbes, findHeaters, guessFermenters, guessChains, connectReport, OPENINGS, COOLING, HEATING, AI_SITES } from './public/importer/connect.js';
 import { bruThemeToLook, themeOf, newTabLook } from './public/themes.js';
 import { openAppWindow, closeAppWindow, importerProfileDir, openInDefaultBrowser } from './lib/appwindow.js';
@@ -19,6 +19,9 @@ import { readVersion } from './lib/version.js';
 import { importBruControl } from './lib/bruimport.js';     // the NEW import function, built step by step (Fritz, 2026-11-06)
 import { isHeatElem, isCoolPump, HEAT_KEYS, PUMP_METHOD_KEYS } from './public/heatmethod.js';
 import { HYDRO_MODELS } from './public/hydrometer.js';
+import { buildMediaFile, mediaFileName } from './lib/importmedia.js';
+import { vesselsFromFile, pageVessels } from './public/importports.js';
+import { POT_VALVES, POT_OUTLET, POT_TANGENTIAL, POT_HEAT, POT_SPARGE, POT_STEAM, POT_HERMS, VESSEL_USES } from './public/vesselpot.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(ROOT, 'public');
@@ -133,8 +136,10 @@ function pickFolder(start) {
 function vesselDetails(d) {
   const yn = x => (x === 'yes' ? 'yes' : 'no'), id = x => (x && typeof x.id === 'string' ? { id: x.id.slice(0, 120), label: String(x.label ?? x.id).slice(0, 80) } : null);
   const size = x => { const n = Number(x); return Number.isFinite(n) && n > 0 && n < 100000 ? Math.round(n * 1000) / 1000 : undefined; };
-  return { volume: size(d.volume), vheight: size(d.vheight), diameter: size(d.diameter), tangential: yn(d.tangential), outlet: ['low', 'bottom'].includes(d.outlet) ? d.outlet : 'none', sparge: ['left', 'right'].includes(d.sparge) ? d.sparge : 'none', herms: ['left', 'right', 'outLeftInRight', 'outRightInLeft'].includes(d.herms) ? d.herms : 'none',
-    manualValve: ['ball', 'butterfly'].includes(d.manualValve) ? d.manualValve : 'none',
+  const of = (list, x, none = 'none') => (list.some(([k]) => k === x) ? x : none);
+  return { volume: size(d.volume), use: of(VESSEL_USES, d.use, ''), outlet: of(POT_OUTLET, d.outlet), outletValve: of(POT_VALVES, d.outletValve, ''),
+    tangential: of(POT_TANGENTIAL, d.tangential), tangentialValve: of(POT_VALVES, d.tangentialValve, ''), heat: of(POT_HEAT, d.heat),
+    sparge: of(POT_SPARGE, d.sparge), steam: of(POT_STEAM, d.steam), herms: of(POT_HERMS, d.herms),
     motorValve: typeof d.motorValve === 'string' ? d.motorValve.slice(0, 120) : '',
     heaters: (Array.isArray(d.heaters) ? d.heaters : []).map(id).filter(Boolean).slice(0, 8), heater: id(d.heater), probe: id(d.probe) };
 }
@@ -186,7 +191,7 @@ function partsAnswers(parts, conv) {
 // its Primary method, and every other method ticked gets its one-click spot; the rest are kept in itemDetails for the record
 function applyMethods(elements, details) {
   const by = new Map((elements ?? []).map(e => [e.name, e]));
-  for (const kind of ['heater', 'pump']) for (const it of details?.[kind]?.items ?? []) {
+  for (const kind of ['heater', 'burner', 'pump']) for (const it of details?.[kind]?.items ?? []) {
     const el = by.get(it.name); if (!el || !Array.isArray(it.methods)) continue;
     const keys = isHeatElem(el) ? HEAT_KEYS : isCoolPump(el) ? PUMP_METHOD_KEYS : null; if (!keys) continue;
     if (keys.includes(it.primary)) el.heatMethod = it.primary;
@@ -204,6 +209,21 @@ function applyHydros(elements, details) {
     if (it.hwId) el.hwId = it.hwId;
   }
 }
+// the Gas Burners page (OakBarn Brewery, 2026-12-15): as in the Panel the Gas Valve IS the Burner (Rule 2.75); its Gas Type, Flame Out
+// and Igniter (found by its BruControl name) go onto it
+function applyBurners(elements, details) {
+  const by = new Map((elements ?? []).map(e => [e.name, e]));
+  const byBru = new Map((elements ?? []).filter(e => e.bru?.name).map(e => [e.bru.name, e]));
+  for (const it of details?.burner?.items ?? []) {
+    const el = by.get(it.name); if (!el) continue;
+    el.gasBurner = true;
+    if (el.type === 'digitalOut' && !el.gasValve) el.gasValve = it.lit === 'hand' ? 'standingPilot' : 'solenoid';
+    if (it.gas) el.gasType = it.gas;
+    if (it.flameOut) el.flameOut = it.flameOut;
+    const ig = it.lit !== 'hand' && it.igniter ? byBru.get(it.igniter) : null;
+    if (ig && ig.name !== el.name) el.flameIgniter = ig.name;
+  }
+}
 async function api(req, res, p, q) {
   const m = req.method;
   if (p === '/api/ping' && m === 'GET') return json(res, 200, { ok: true });     // the window checks the Importer is still running
@@ -212,7 +232,7 @@ async function api(req, res, p, q) {
     const home = CANDIDATES[0] ?? '';
     return json(res, 200, { version: readVersion(ROOT).version || '', windows: WIN, importFolder: IMPORT_DIR, defaultFolder: home, folder: home, lastFolder: settings.folder ?? '', file: settings.file ?? '' });
   }
-  // an outside link (an AI site, a Help link) opens in the default browser, not in the Importer's own Edge window (public/extlinks.js);
+  // an outside link (an AI site, a Help link) opens in the default browser, not in the Importer's own clean window (public/extlinks.js);
   // the Importer only listens on this computer, so the page is always on it
   if (p === '/api/openlink' && m === 'POST') { let url = ''; try { url = String((await body(req))?.url ?? ''); } catch { /* nothing to open */ } return json(res, 200, { opened: openInDefaultBrowser(url) }); }
   if (p === '/api/configs' && m === 'GET') return json(res, 200, findConfigs(resolveFolder(q.get('folder') ?? '')));
@@ -250,7 +270,7 @@ async function api(req, res, p, q) {
   // Make the Import Copy of the config file and convert the copy (Fritz, 2026-11-06). The first pass brings in the items on a
   // board port and the Tabs; everything else is a Placeholder on its Tab. names: 'skynet' (default) or 'bru' (Rule 15.1).
   if (p === '/api/convert' && m === 'POST') {
-    const { file, names, copyMedia, ids, units, labels, shows, styles, links } = await body(req);
+    const { file, names, copyMedia, ids, units, labels, shows, styles, links, skips } = await body(req);
     if (!isConfig(file) || !fs.existsSync(file)) return json(res, 400, { error: 'Pick a BruControl config file (.brucfg) or backup (.bak) first.' });
     if (fs.statSync(file).size > MAX_CONFIG) return json(res, 400, { error: 'That file is too big to be a BruControl config file.' });
     // any .bak can be picked, so check it really is a BruControl config file inside before the Import Copy is made
@@ -277,14 +297,16 @@ async function api(req, res, p, q) {
       shows: shows && typeof shows === 'object' ? Object.fromEntries(Object.entries(shows).filter(([k, v]) => /^[\w-]{1,64}$/.test(k) && typeof v === 'boolean').slice(0, 2000)) : {},
       // a Boolean Widget's Style and Linked Device from the Switches page (Rule 1.20), by BruControl element ID
       styles: styles && typeof styles === 'object' ? Object.fromEntries(Object.entries(styles).filter(([k, v]) => /^[\w-]{1,64}$/.test(k) && typeof v === 'string' && /^\w{1,20}$/.test(v)).slice(0, 2000)) : {},
-      links: links && typeof links === 'object' ? Object.fromEntries(Object.entries(links).filter(([k, v]) => /^[\w-]{1,64}$/.test(k) && typeof v === 'string' && /^[\w-]{1,64}$/.test(v)).slice(0, 2000)) : {} });
+      links: links && typeof links === 'object' ? Object.fromEntries(Object.entries(links).filter(([k, v]) => /^[\w-]{1,64}$/.test(k) && typeof v === 'string' && /^[\w-]{1,64}$/.test(v)).slice(0, 2000)) : {},
+      // the items left out on the Importer pages (Import tick unticked, 2026-12-15), by BruControl element ID
+      skips: Array.isArray(skips) ? skips.filter(k => typeof k === 'string' && /^[\w-]{1,64}$/.test(k)).slice(0, 5000) : [] });
     // the Look (Rule 2.39): the Skynet Look closest to the BruControl theme, Office Black when it is not found
     const bt = findBruControlTheme([...CANDIDATES, path.dirname(file)]);
     const look = themeOf(bruThemeToLook(bt?.theme));
     r.conv.theme = look.key;
     for (const w of r.conv.workspaces ?? []) if (!w.color && !w.style) Object.assign(w, newTabLook(look.key));     // each Tab is new: the Look's Tab colors
     // the item pages (Pumps, Heaters, Probes, Valves, Flow Meters, Other): each item's kind and first guesses (OakBarn Brewery, 2026-11-08)
-    { const byName = new Map((r.conv.elements ?? []).map(e => [e.name, e]));
+    { const byName = new Map([...(r.conv.elements ?? []), ...(r.leftOut ?? [])].map(e => [e.name, e]));      // a left-out item keeps its page
       for (const it of r.report.portItems ?? []) { const el = byName.get(it.name); it.kind = itemKind(el); it.guess = guessPartDetails(el ?? {}, it.kind); } }
     r.conv.units = units === 'Metric' ? 'Metric' : 'US';      // asked at the start (OakBarn Brewery, 2026-11-08)
     r.report.units = r.conv.units;
@@ -315,6 +337,12 @@ async function api(req, res, p, q) {
   }
   if (p === '/api/progress' && m === 'GET') {
     const all = readProgress(), f = q.get('file') ?? '';
+    // the newest one, offered on the Welcome page (OakBarn Brewery, 2026-12-15: "in the beginning you could go to where you left off or
+    // start over"); only a config file that is still there
+    if (q.get('latest')) {
+      const [key, v] = Object.entries(all).sort((a, b) => String(b[1].saved).localeCompare(String(a[1].saved))).find(([k, x]) => x?.data && fs.existsSync(typeof x.file === 'string' ? x.file : k)) ?? [];      // kept before 2026-12-15: by its key (Windows names ignore case)
+      return json(res, 200, key ? { file: typeof v.file === 'string' ? v.file : key, saved: v.saved, data: v.data } : {});
+    }
     return json(res, 200, all[f.toLowerCase()] ?? {});
   }
   if (p === '/api/progress' && m === 'POST') {
@@ -322,7 +350,7 @@ async function api(req, res, p, q) {
     if (typeof file !== 'string' || !isConfig(file)) return json(res, 400, { error: 'No config file given.' });
     const all = readProgress(), key = file.toLowerCase();
     if (clear) delete all[key];
-    else if (data && typeof data === 'object') all[key] = { saved: new Date().toISOString(), data };
+    else if (data && typeof data === 'object') all[key] = { saved: new Date().toISOString(), file, data };
     // only the 20 newest are kept
     const keep = Object.entries(all).sort((a, b) => String(b[1].saved).localeCompare(String(a[1].saved))).slice(0, 20);
     const text = JSON.stringify(Object.fromEntries(keep));
@@ -373,15 +401,33 @@ async function api(req, res, p, q) {
     out.itemDetails = partsAnswers(parts, conv);      // US or Metric, asked at the start: the vessels' sizes use it
     applyMethods(out.schema.elements, out.itemDetails);
     applyHydros(out.schema.elements, out.itemDetails);
+    applyBurners(out.schema.elements, out.itemDetails);
     const nLinks = out.connect.links.length, nLoose = out.connect.loose.length;
     if (tabsOut.length) out.warnings = [...out.warnings, `${tabsOut.length} Tab(s) were left unticked and not imported${itemsDropped ? `, with their ${itemsDropped} item(s)` : ''}${holdersDropped ? `${itemsDropped ? ' and' : ', with their'} ${holdersDropped} Placeholder(s)` : ''}: ${tabsOut.join(', ')}.`];
     if (dropped.length) out.warnings = [...out.warnings, `${dropped.length} Interface(s) (board(s)) with no items were not imported: ${dropped.join(', ')}.`];
     out.warnings = [...out.warnings, `Connect your brewery: ${nLinks} connection(s) between ${cn.parts.vessels.length} vessel(s), pumps and valves are kept in this file${nLoose ? `; ${nLoose} pump(s) or valve(s) are not joined yet` : ''}. The pipes and hoses are drawn when the Vessels are built (a later Import step).`];
+    // the vessels the file shows (OakBarn Brewery, 2026-12-14: "In the json, figure out how many vessels it sees"), for the Setup Interview
+    try { out.vessels = vesselsFromFile(out); } catch { out.vessels = []; }
+    // the brewer's own Vessels page wins (OakBarn Brewery, 2026-12-15: "Importer was 3, Skynet is 2"): the guess above finds a vessel only by
+    // a heater or probe on a Port, so a Not Heated Boil Kettle was left out. Every row of the Vessels page, with its name, Side, Used for and
+    // Heated, the heaters and probes the guess found for a vessel of the same name kept
+    if (cn.parts.vessels.length) out.vessels = pageVessels(cn.parts.vessels, out.vessels);
+    if (out.vessels.length) out.warnings = [...out.warnings, `${out.vessels.length} vessel(s) found: ${out.vessels.map(v => `${v.label}${v.source === 'scripts' ? ' (only named in the Scripts, nothing on a Port)' : ''}${v.retired ? ' (Retired)' : ''}`).join(', ')}.`];
     fs.mkdirSync(IMPORT_DIR, { recursive: true });
     const fname = importFileName(out.schema.name);
     fs.writeFileSync(path.join(IMPORT_DIR, fname), JSON.stringify(out, null, 2));
-    return json(res, 200, { folder: IMPORT_DIR, file: fname, name: out.schema.name, tabs: out.schema.workspaces.length, items: out.schema.elements.length,
-      interfaces: out.schema.devices.length, placeholders: out.schema.graphics.length, warnings: out.warnings.length, links: out.connect.links.length, loose: out.connect.loose.length });
+    fs.writeFileSync(path.join(IMPORT_DIR, IMPORT_LATEST), JSON.stringify(out, null, 2));      // the same file under the plain name the Panel looks for first
+    // the Media file (OakBarn Brewery, 2026-12-14): a copy of every picture and sound the Schema uses, read where BruControl keeps it
+    // (never moved), for the Panel to put in its media folder; beside both Schema files
+    const mf = buildMediaFile(converted.conv.mediaFiles, { source: path.basename(file), schemaFile: fname });
+    const mediaText = JSON.stringify(mf);
+    fs.writeFileSync(path.join(IMPORT_DIR, mediaFileName(fname)), mediaText);
+    fs.writeFileSync(path.join(IMPORT_DIR, mediaFileName(IMPORT_LATEST)), mediaText);
+    return json(res, 200, { folder: IMPORT_DIR, file: fname, latest: IMPORT_LATEST, name: out.schema.name, tabs: out.schema.workspaces.length, items: out.schema.elements.length,
+      interfaces: out.schema.devices.length, placeholders: out.schema.graphics.length, warnings: out.warnings.length, links: out.connect.links.length, loose: out.connect.loose.length,
+      scripts: out.bru?.scripts.length ?? 0, bruElements: out.bru?.elements.length ?? 0,
+      mediaFile: mediaFileName(fname), mediaLatest: mediaFileName(IMPORT_LATEST), mediaFiles: mf.files.length, mediaMissing: mf.missing.length, mediaTooBig: mf.tooBig.length,
+      vessels: out.vessels.map(v => v.label) });
   }
   if (p === '/api/open-import' && m === 'POST') {
     if (!WIN) return json(res, 200, { ok: false });
@@ -423,12 +469,13 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === '/' || p === '/index.html') return sendFile(res, path.join(PUBLIC, 'importer', 'index.html'));
     if (p.startsWith('/importer/') && /^[\w./-]+$/.test(p) && !p.includes('..')) return sendFile(res, path.join(PUBLIC, p));
-    // the Panel's own look, icon and hover help (one source, Rules 15.4 and 2.38)
+    // the Panel's own look, icon and hover help (one source, Rules 15.4 and 2.38), and every Panel file its page imports (a missing one
+    // stops the whole page: Next did nothing, OakBarn Brewery 2026-12-14; test/importerfiles.test.js checks the list)
     // the Connect your brewery song and rhyme (Fritz's own files, free to use) from the Panel's media\sounds\Skynet
     // the Skynet drawings of a vessel, a pump and a valve for the picture screen (read only, Skynet's own pictures)
     if (/^\/media\/Images\/Skynet\/[\w-]+\/[\w.-]+\.(svg|png)$/.test(p)) return sendFile(res, path.join(ROOT, ...p.slice(1).split('/')));
     if (/^\/sounds\/Skynet\/[\w.-]+\.mp3$/.test(p)) return sendFile(res, path.join(ROOT, 'media', ...p.slice(1).split('/')));
-    if (['/style.css', '/favicon.svg', '/favicon.ico', '/hoverhelp.js', '/naming.js', '/semi.js', '/links.js', '/heatmethod.js', '/hydrometer.js', '/themes.js', '/themeboot.js', '/extlinks.js'].includes(p)) return sendFile(res, path.join(PUBLIC, p.slice(1)));
+    if (['/style.css', '/favicon.svg', '/favicon.ico', '/hoverhelp.js', '/naming.js', '/semi.js', '/links.js', '/heatmethod.js', '/hydrometer.js', '/themes.js', '/themeboot.js', '/extlinks.js', '/processwidget.js', '/letters.js', '/boards.js', '/vesselpot.js'].includes(p)) return sendFile(res, path.join(PUBLIC, p.slice(1)));
     res.writeHead(404, { 'Content-Type': 'text/plain' }); res.end('Not found');
   } catch (e) { json(res, 500, { error: e.message }); }
 });
@@ -438,7 +485,7 @@ server.listen(PORT, '127.0.0.1', () => {
   console.log(`Skynet BruControl Importer running:  ${url}`);
   const how = openAppWindow(url, { port: PORT, profile: importerProfileDir() });
   if (how === 'app') console.log('Opened the Importer in its own window.');
-  else if (how === 'browser') console.log('Opened the Importer in your browser (no Edge or Chrome found).');
+  else if (how === 'browser') console.log('Opened the Importer in your default browser.');
   else console.log(`Open ${url} in a browser.`);
 });
 server.on('error', e => {

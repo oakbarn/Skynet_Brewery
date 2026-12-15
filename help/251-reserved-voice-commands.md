@@ -32,7 +32,7 @@ These are built from a word and the name of one of your items:
 | **Silence** *Alarm* | Silences that alarm | The alarm's .API is on |
 | **Start**, **Stop**, **Reset** *Timer* | Starts, stops or resets that timer | The timer's .API is Read & Control |
 | **Turn on**, **Turn off** *API_Name* | Switches that Device or Widget | Its .API is Read & Control |
-| **Turn on**, **Turn off** *Burner Voice Command* (a Gas Valve's, such as Brew Kettle Burner) | On: its Igniter on, then the gas open. Off: both off | The gas valve and its Igniter are Read & Control |
+| **Turn on**, **Turn off** *Burner Voice Command* (a Gas Valve's, such as Brew Kettle Burner) | On: its Igniter on, then the gas open. Off: both off | The gas valve is Read & Control (an Igniter built into the Burner goes with it; a Stand Alone Igniter must be Read & Control too) |
 | **Set** *API_Name* **to** *value* | Sets its value, for example "set OG to 52" keeps 1.052 | Its .API is Read & Control |
 | **What is** *API_Name* | Reads its value | Its .API is Read Only or Read & Control |
 

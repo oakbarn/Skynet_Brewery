@@ -32,6 +32,20 @@ assert.match(svg, /<polyline [^>]*stroke="#00B050"/);
 assert.match(svg, /^<svg class="chartSvg"/);
 assert.match(chartSvg({}, {}, {}, { now }), /No Device or Widget picked/);
 assert.ok(!/<polyline/.test(chartSvg(e, {}, {}, { now })), 'no readings: no line');
+// a temperature Channel (Rule 2.59): the axis is kept in °C, the readings in the probe's own units, both drawn in the Units
+{
+  const t = { spanSeconds: 3600, ch1Element: 'MT', ch1AutoScale: false, ch1YMin: 21.1111, ch1YMax: 76.6667 };
+  const pts = { MT: [[now - 60_000, 150], [now, 152]] };
+  const us = chartSvg(t, {}, pts, { now, w: 600, h: 180, temp: { 1: { own: '°F', to: 'US' } } });
+  assert.match(us, />70</, 'US: the axis starts at 70 °F'); assert.match(us, />170</, 'US: the axis ends at 170 °F');
+  const met = chartSvg(t, {}, pts, { now, w: 600, h: 180, temp: { 1: { own: '°F', to: 'Metric' } } });
+  assert.match(met, />21</, 'Metric: the axis starts at 21 °C'); assert.match(met, />77</);
+  const y = svg => +svg.match(/<polyline [^>]*points="[^"]* [\d.]+,([\d.]+)"/)[1];
+  assert.ok(Math.abs(y(us) - y(met)) < 0.01, 'the line sits at the same height in both Units');
+  assert.deepEqual(pts.MT, [[now - 60_000, 150], [now, 152]], 'the readings given are never changed');
+  const same = chartSvg({ ...t, ch2Element: 'MT' }, {}, pts, { now, w: 600, h: 180, temp: { 1: { own: '°F', to: 'Metric' }, 2: { own: '°F', to: 'Metric' } } });
+  assert.ok(Math.abs(y(same) - y(met)) < 0.01, 'one probe on both Channels is turned once');
+}
 console.log('chart tests passed');
 
 // a BruControl Chart imports as a Chart Widget (lib/bruimport.js), its item drawn is sent to the database
@@ -57,5 +71,24 @@ console.log('chart tests passed');
   assert.equal(ch.ch2Element, undefined); assert.equal(ch.ch2AutoScale, true);
   assert.deepEqual(probe.database, { frequency: 'seconds', every: 30 }, 'its item is sent to the database every Refresh interval');
   assert.equal(r.report.charts, 1); assert.ok(!r.report.byKind.Chart);
+}
+// a BruControl temperature axis (°F) comes over in °C; a probe with a Celsius to Fahrenheit calibration and no Suffix is kept in °F
+{
+  const { importBruControl } = await import('../lib/bruimport.js');
+  const xml = `<?xml version="1.0"?><Configuration xmlns:i="http://www.w3.org/2001/XMLSchema-instance"><Devices><Device><Name>Main</Name><Interface>Serial</Interface><Ports>
+<DevicePort i:type="SPISensorPort"><ID>p1</ID><Number>2</Number><CalValue><Calibrations><Calibration i:type="RTDCalibration"><Enabled>true</Enabled><Ref>430</Ref></Calibration>
+<Calibration i:type="CelsiusToFahrenheitCalibration"><Enabled>true</Enabled></Calibration></Calibrations><Precision>1</Precision><Prefix></Prefix><Suffix></Suffix></CalValue></DevicePort></Ports></Device></Devices>
+<Workspaces><Workspace><Name>Brew Day</Name><Elements>
+<Element i:type="DeviceElement"><DisplayName>Mash Tun Temp</DisplayName><ID>e1</ID><Name>Mash Tun Temp</Name><Width>100</Width><Height>60</Height><X>0</X><Y>0</Y><PortID>p1</PortID></Element>
+<Element i:type="ChartElement"><DisplayName></DisplayName><Height>190</Height><ID>c1</ID><Name>Mash</Name><Width>610</Width><X>10</X><Y>80</Y>
+<Channels><ChartChannelOptions><Appearance><AxisColor i:nil="true"/><LineColor i:nil="true"/></Appearance><AutoScale>false</AutoScale><AxisYMax>170</AxisYMax><AxisYMin>70</AxisYMin>
+<ChannelID><ElementID>p1</ElementID><Index>0</Index></ChannelID></ChartChannelOptions></Channels>
+<ChartAppearance><HGridLines>1</HGridLines><VGridLines>0</VGridLines></ChartAppearance><RefreshInterval>10</RefreshInterval><SpanSeconds>300</SpanSeconds></Element>
+</Elements></Workspace></Workspaces></Configuration>`;
+  const r = importBruControl(xml, { names: 'skynet' });
+  const ch = r.conv.elements.find(e => e.type === 'chart'), probe = r.conv.elements.find(e => e.type === 'temperature');
+  assert.ok(probe, 'the RTD is a Temperature Probe'); assert.equal(probe.units, '°F', 'its last calibration ends in °F');
+  assert.equal(ch.ch1Element, probe.name);
+  assert.equal(ch.ch1YMin, 21.1111); assert.equal(ch.ch1YMax, 76.6667, '70 to 170 °F is kept as °C');
 }
 console.log('chart import tests passed');

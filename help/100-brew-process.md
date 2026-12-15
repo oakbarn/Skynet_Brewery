@@ -38,7 +38,7 @@ Any step can be set to **(skip this step)** in its dropdown. A skipped step is g
 
 Each major step has its own **minor steps** (the `step "..."` lines you see on the Processes screen while it runs, like **House cleaning: pumps off, valves closed**).
 
-**Recipe Steps:** a Recipe can add its own extra steps to any major step, at its start or its end, or with minutes left in the boil (☰ Menu > Recipe > Recipe Steps, or the Recipe Interview's last page; Skynet Rule 17.24). Each Skynet Process Template has a `recipe_steps` line at its start and its end that shows them, one pop-up with Done each. With none, nothing shows. The standard steps never change.
+**Recipe Steps:** a Recipe can add its own extra steps to any major step, at its start or its end, or with minutes left in the boil (☰ Menu > Recipe > Recipe Steps, or the Recipe Interview's last page; Skynet Rule 17.24). Each Skynet Process Template has a `recipe_steps` line at its start and its end that shows them, one at a time, on the **Brew Day** Alarm (any Alarm with **Shows the Process alarms** on); tap it Off when each is done. With none, nothing shows. The standard steps never change.
 
 ## Process Templates
 
@@ -62,7 +62,7 @@ Leave a job on **(none: Skynet asks you to do it by hand)** and the Brew Day sho
 ## Build and start
 
 1. Pick the Templates and the Devices, then press **💾 Save**.
-2. Press **🔨 Build the Brew Day** (Admins). It makes one Flow Process for each step used, numbered in order over those steps: **Brew_1_PreBrew**, **Brew_2_Heat_Strike** ... **Brew_9_Clean**. Each one starts the next when it ends. Building again replaces them, and the old ones are kept as `.bak`. A Brew_ Process the new list no longer has (a step you skipped, or one whose number moved) goes to the bin. Build again after you change a pick or a Template. When the Schema has none yet, it also puts a **Hop Alerts** Alarm (the hop alerts show in it) and an **Override** button that shows only while a Process waits on the Brew Day's Tab, so nothing on Brew Day needs a pop-up. See [Override button](96-override-button) and [Recipe tab](99-recipe-tab).
+2. Press **🔨 Build the Brew Day** (Admins). It makes one Flow Process for each step used, numbered in order over those steps: **Brew_1_PreBrew**, **Brew_2_Heat_Strike** ... **Brew_9_Clean**. Each one starts the next when it ends. Building again replaces them, and the old ones are kept as `.bak`. A Brew_ Process the new list no longer has (a step you skipped, or one whose number moved) goes to the bin. Build again after you change a pick or a Template. When the Schema has none yet, it also puts a **Hop Alerts** Alarm (the hop alerts show in it), a **Brew Day** Alarm (the `ask` lines and Recipe Steps show in it) and an **Override** button that shows only while a Process waits on the Brew Day's Tab, so nothing on Brew Day needs a pop-up. See [Override button](96-override-button) and [Recipe tab](99-recipe-tab).
 3. Press **▶ Start Brew Day** (operators and Admins), or start **Brew_1_PreBrew** on the Processes screen.
 
 A new Recipe needs no new build: the Processes read the Recipe when they run.
@@ -103,20 +103,35 @@ So PreBrew starts with `ask_recipe`. With a Recipe loaded it goes straight on. W
 
 The dropdown starts on your **Brewer Type** (☰ Menu > Default settings). You can make the Recipe well before Brew Day on ☰ Menu > Recipe, and save it to the Recipe library to use again.
 
+## New Brew Day
+
+To brew again from the start, press **New Brew Day** on the Brew House Tab (beside **Start Brew Day** and **Stop (all off)**). It works any time, even in the middle of a brew day. (Skynet Rule 16.16)
+
+The **New Brew Day** pop-up starts on **Keep:** and the name of the Recipe now open. Pick it to brew that Recipe again, or pick **Saved Recipe** or a NEW Recipe, the same choices as No Recipe Found. Then **Open ▶**.
+
+Then the brew day running now stops, everything goes off (pumps, valves, heaters), the timers, alarms and hop alerts are cleared, and so are the numbers on the Reporting Tab (they went to the database at their step). The Brew Day starts again at step 1 with that Recipe.
+
+**✕** (or a click on **New Brew Day** again) closes it: no new Brew Day, nothing changes, the brew day goes on.
+
+The Recipe, the Schema and your settings are never changed by it. It is the sample Process **BrewDay_New**, so you can change it.
+
+A Schema you already have with a **Start Brew Day** button gets **New Brew Day** by itself, once, when Skynet starts or the Schema is loaded: the button goes beside **Stop (all off)** (move it on the Build Tab if you like), and **BrewDay_New** is made from your own **BrewDay_Stop**. If you delete the button, it is not put back.
+
 The Brew Process screen shows every value as it is now.
 
 ## New Process commands
 
 | Command | What it does |
 |---|---|
-| `ask "Add the grain, then press Done"` | a pop-up on every screen with **✔ Done**; the Process waits until an operator or Admin presses it. Text codes work (`\b`, `\n` ...). |
-| `ask "Set the Run Time (hh:mm:ss)" wgt_TM_Set~Timer_BH` | the same pop-up with a **box for the answer**, filled with what the gGlobal, Value Widget, Time Widget or DateTime Widget holds now; **✔ Done** puts the answer in it (a time as hh:mm:ss, a number, or words), then the Process goes on. Skynet Rule 16.5. |
+| `ask "Add the grain, then press Done"` | a **Process alarm**: it turns On every Alarm with **Shows the Process alarms** on (the **Brew Day** Alarm), its words as the Alarm's Text, in that Alarm's own look, pictures and sound. The Process waits until the Alarm is tapped Off (or Done or Alarm Off is said). With no such Alarm on a Tab, for now it is skipped: no pop-up, no wait, and the Process console keeps its words. Text codes work (`\b`, `\n` ...). |
+| `ask "Set the Run Time (hh:mm:ss)" wgt_TM_Set~Timer_BH` | the same pop-up with a **box for the answer**, filled with what the gGlobal, Value Widget, Time Widget or DateTime Widget holds now; **✔ Done** puts the answer in it (a time as hh:mm:ss, a number, or words), then the Process goes on. It has **both**: the **Brew Day** Alarm comes On too ("Answer it in the pop-up."), and answering turns it Off. Skynet Rule 16.5. |
 | `ask_Tab "Set the manifold, then click Done when ready"` | the same ask with **✔ Done**, as a bar on top instead of a pop-up, so the Tab can still be run while it is up (valves, pumps, Override ...). Edit layout waits until Done. Put `show "Brew House"` before it to take every screen to the Tab it is about. Skynet Rule 16.5. |
 | `newSec vV_Seconds = wgt_TMR_Boil_BH` | makes the Process variable **vV_Seconds** and puts in it the **seconds** of a Timer, a Time Widget or a time in any format (`01:02:03`, `02:03` is mm:ss, `1h 30m`, `90 s`, `7:30 PM` ...). To keep it in a gGlobal that already exists: `gblV_Seconds = vV_Seconds`. To show it: `wgt_TM_Elapsed_BH = vV_Seconds` (a Time Widget shows 90 as 00:01:30). Skynet Rule 1.34. |
 | `close_all_valves` | closes every valve on the **Close all valves** list (tap water valves always), then asks **Have you closed all Manual Valves?** and waits for **✔ Done** |
 | `open_all_valves` | opens every valve on the **Open all valves** list (never a tap water valve; how things are left after cleaning), then asks **Have you opened all Manual Valves?** and waits for **✔ Done** |
 | `all_pumps_off` | turns every pump off |
 | `ask_recipe` | with no Recipe loaded, the **No Recipe Found** pop-up (above); the Process waits until a Recipe is opened, IMPORTed or saved. With one loaded, it goes straight on. Skynet Rule 16.14. |
+| `pick_recipe` | the **New Brew Day** pop-up (above), even with a Recipe loaded: **Keep** goes on at once; another Recipe goes on once it is opened, IMPORTed or saved. With no Recipe loaded it is **No Recipe Found**. Skynet Rule 16.16. |
 | `wait_boil -1` | waits until the Boil Probe is 1 degree (in your Units) under today's boil temperature. See [Boil temperature](238-boil-temperature). Skynet Rule 1.18. |
 | `start skn_Boil_Timer` | starts the Skynet Boil Timer from the Recipe's boil time; the hop alerts follow it. See [The Skynet Brew Timers](246-skynet-brew-timers). Skynet Rule 2.68. |
 | `all_heaters_off` | turns every heater off: each Heating Element (on any method, so its PID or Hysteresis can't turn it back on), any older PID, Hysteresis, Duty Cycle or Deadband control, and each gas burner (its Solenoid Gas Valve closed, its igniter off). The same heaters as Emergency Off. Skynet Rule 6.15. |

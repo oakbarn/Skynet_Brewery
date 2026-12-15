@@ -63,7 +63,7 @@ export function allowedWhileBlank(t, field) {
   return false;
 }
 
-const whatOf = f => f.dataset?.guard || 'Label';
+const whatOf = f => f.dataset?.guard || f.dataset?.must || (f.dataset?.k === 'label' || f.classList?.contains('setupLabelIn') ? 'Label' : 'field');
 function showWarn(field, msg) {
   const d = field.closest('dialog');
   let w = d.querySelector(':scope > .labelWarn');
@@ -83,8 +83,17 @@ function showWarn(field, msg) {
   field.focus();
 }
 
+// Save, Next ▶ or Skip never leave a dialog while a mandatory field is blank: only Close (and ✕) do (OakBarn Brewery, 2026-12-09: "should
+// never get off a screen with save or next if a field is mandatory. Only close"; Rule 18.28). Back is not leaving: it stays allowed
+export const isLeaveButton = b => !!b && (isSaveButton(b) || /^[^\p{L}\p{N}]*(next|skip)\b/iu.test(String(b.textContent ?? '').trim()));
+export function blankMust(t) {
+  const d = t?.closest?.('dialog[open]'); if (!d) return null;
+  return [...d.querySelectorAll('input[data-k="label"], textarea[data-k="label"], [data-guard], [data-must], input.setupLabelIn')].find(f => showing(f) && isBlank(f.value)) || null;
+}
 export function installLabelGuard(doc = document) {
   const stop = ev => {
+    const b = ev.target?.closest?.('button');
+    if (isLeaveButton(b) && !b.disabled && b.getAttribute('aria-disabled') !== 'true') { const m = blankMust(b); if (m) { ev.preventDefault(); ev.stopImmediatePropagation(); if (ev.type === 'click') showWarn(m); return; } }
     const f = guardingField(ev.target);
     if (!f || allowedWhileBlank(ev.target, f)) return;
     ev.preventDefault(); ev.stopImmediatePropagation();

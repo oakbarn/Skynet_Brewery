@@ -1,0 +1,601 @@
+// MIT License Granted
+// Copyright (c) OakBarn Brewery 2026
+// Interfaces and Ports from the Importer's file (OakBarn Brewery, 2026-12-12: "I want to be able to access those interfaces and ports at
+// the end of the interview where a user assigned the interfaces and ports. So a dialog to import interfaces and ports from that .json
+// schema"; "Bring the name and the display name if any. Just that. The interfaces, the elements and their names and Display name and
+// type"). The Importer saves a Skynet Schema file in the Brewing folder's Import subfolder (lib/importer.js). This reads only its
+// Interfaces and the items on their Ports: each item's name, its Display Name (if it has one), its type, its Interface and its Port.
+// Nothing else of the file is used. The Setup Interview's Match each Device to a Port page uses it (public/app.js, ivImportPorts).
+// Pure functions: used by public/app.js, server.js and test/importports.test.js.
+import { BOARDS, connChoices } from './links.js';
+import { wiringKind } from './wiring.js';
+import { oneWirePort, owCircuitOf, suggestName, tidyLabel as tidy0 } from './naming.js';
+import { MG, MG_FILE_KEY, mgFromFile } from './manifoldgrid.js';
+import { apiFromLabel, cleanApiName, apiNameKey, apiNameProblem, API_NAME_MAX } from './apiname.js';
+export const tidyLabel = s => tidy0(s).replace(/\s+/g, ' ');      // a Label: @ ~ become spaces, one space between words
+
+const HEAT_TYPES = ['hysteresis', 'pid', 'dutyCycle', 'deadband'];
+// the Importer's own file kind (lib/importer.js SCHEMA_FILE_KIND), or a plain Skynet Schema
+const schemaOf = obj => obj && typeof obj === 'object' ? (Array.isArray(obj.schema?.elements) ? obj.schema : obj) : null;
+const str = v => String(v ?? '').trim();
+// Discard (OakBarn Brewery, 2026-12-14: "a choice to discard in the selection of things"): a Vessel parts Tick that leaves the item out of
+// everything after it (On / Off, Names, Match each Device to a Port, the Manifold Grid). The file keeps it, so un-ticking brings it back.
+export const DISCARD = 'discard';
+export const keptItems = ip => (ip?.items || []).filter(it => ip?.roles?.[it.key] !== DISCARD && ip?.kinds?.[it.key] !== DISCARD);
+// a Retired item: one the brewer no longer uses, named Old ... (old_MB_02_Duty80_BigMacElement2_Wo1, "Old Big Mac Duty Cyle", oldMB_15_...)
+export const isRetired = it => /^(?:[Oo]ld|OLD|[Rr]etired|[Uu]nused)(?=[_\s~.-]|[A-Z]|\d|$)/.test(str(it?.name)) || /^(old|retired|unused)\b/i.test(str(it?.display));
+
+// An Interface of the file as the Setup Interview keeps one (setupinterview.js ifaceClean): Name, Interface ID, Board, Connection, and its
+// USB Port (only for USB) or Network address. A board the Panel does not list starts on Mega, as Add Interface does.
+export function ifaceFromFile(d) {
+  const board = BOARDS.some(([b]) => b === d?.board) ? d.board : 'mega';
+  const conn = connChoices(board).some(([c]) => c === d?.connection) ? d.connection : connChoices(board)[0][0];
+  const usb = conn === 'serial' && /^(COM\d+|\/dev\/\S+)$/i.test(str(d?.port)) ? str(d.port) : '';
+  return { name: str(d?.name), id: str(d?.id).toUpperCase(), board, connection: conn, port: usb, host: conn === 'serial' ? '' : str(d?.host) };
+}
+
+// What the file holds: { ifaces: [Interface], items: [{ key, name, display, type, iface, port, probeIndex, owCircuit, also }] }, one item per
+// Interface Port (also: the other items BruControl had on that Port, now part of it).
+// An item is a Device on a Port or a 1-Wire Index of one of the file's Interfaces. Its name and Display Name are the ones the Importer
+// read (kept in .bru), else its Skynet Name and Label. A file that is not a Schema throws a plain message.
+export function portsFromFile(obj) {
+  const s = schemaOf(obj);
+  if (!s || !Array.isArray(s.elements)) throw new Error('That is not a Skynet Schema file (it has no Devices).');
+  const devs = (Array.isArray(s.devices) ? s.devices : []).filter(d => str(d?.name));
+  const ifaces = devs.map(ifaceFromFile), names = new Set(ifaces.map(d => d.name)), items = [], keys = new Set();
+  for (const e of s.elements) {
+    const k = wiringKind(e); if (!k || k === 'fixed' || !names.has(e.device)) continue;
+    const one = k === 'onewire';
+    if (one ? !(+e.probeIndex >= 1) : str(e.channel) === '') continue;
+    const name = str(e.bru?.name) || str(e.name), d0 = e.bru ? str(e.bru.display) : str(e.label), display = d0 !== name ? d0 : '';      // a Display Name the same as the name: none
+    // a 1-Wire probe is never shared (OakBarn Brewery, 2026-12-12: "the one wire are different virtual Ports and not the same"): a file
+    // that gave two probes the same Index (an older Importer did) gets the next free probe number on that circuit (Rule 6.37)
+    let pi = +e.probeIndex;
+    if (one) while (items.some(it => it.key === `${e.device}|1w${owCircuitOf(e)}_${pi}`)) pi++;
+    const key = `${e.device}|${one ? `1w${owCircuitOf(e)}_${pi}` : str(e.channel)}`;
+    // One Port, One Device (Rule 6.1; OakBarn Brewery, 2026-12-12: "we have the one interface one port rule so those shared ports from
+    // Brucontrol become one"): the Importer already makes a heater's controls on one Port ONE Heating Element (.heatControls, Rule 6.19);
+    // any other item on a Port already taken joins that one as well. .also lists the other items, with their type or heating method.
+    const controls = Array.isArray(e.heatControls) ? e.heatControls.filter(c => str(c?.bruName || c?.name) && str(c.bruName || c.name) !== name).map(c => ({ name: str(c.bruName || c.name), method: str(c.method) })) : [];
+    const had = items.find(it => it.key === key);
+    if (had) { had.also.push({ name, type: e.type, ...(display ? { display } : {}) }, ...controls); continue; }
+    items.push({ key, name, display, type: e.type, ...(e.sensor ? { sensor: e.sensor } : {}), ...(e.subtype ? { subtype: e.subtype } : {}), ...(e.gasBurner ? { gas: true } : {}), ...(e.input ? { input: e.input } : {}), ...(Number.isFinite(+e.target) && +e.target > 0 && HEAT_TYPES.includes(e.type) ? { target: +e.target } : {}), el: e.name, ...(e.heatMethod ? { method: str(e.heatMethod) } : {}), iface: e.device,
+      ...(one ? { probeIndex: pi, owCircuit: owCircuitOf(e) } : { port: str(e.channel) }), ...(str(e.dualThrowChannel) !== '' && !one ? { close: str(e.dualThrowChannel) } : {}),
+      ...placeOf(e), also: controls });
+  }
+  // a heater's probe (its .input, the Skynet Name of the probe it runs on): the key of that probe's item
+  const byEl = new Map(items.map(it => [it.el, it.key]));
+  for (const it of items) { const k = it.input && byEl.get(it.input); delete it.input; delete it.el; if (k) it.probe = k; }
+  return { ifaces, items };
+}
+// where the item sat in the old program: its Tab and its box there ({ at: { ws, x, y, w, h } }), and the Label the Importer gave it (lbl);
+// the Manifold Grid puts the valves and pumps where they were (gridFromImport)
+function placeOf(e) {
+  const n = k => Number.isFinite(+e[k]) ? Math.round(+e[k]) : null, x = n('x'), y = n('y');
+  return { ...(x !== null && y !== null ? { at: { ws: str(e.workspace), x, y, w: Math.max(1, n('w') ?? 50), h: Math.max(1, n('h') ?? 50) } } : {}), ...(str(e.label) ? { lbl: tidyLabel(e.label).slice(0, 40) } : {}) };
+}
+// an item's Port as words: Port 25, 1-Wire Index 1w1_2
+export const itemPortWords = it => it?.probeIndex ? `1-Wire Index ${oneWirePort(it.probeIndex, it.owCircuit || 1)}` : `Port ${it?.port ?? '?'}`;
+
+// The file's types that fit each kind of Device on the Interview's list (setupinterview.js PORT_DEVS). Every item can still be picked
+// (Don't restrict users): the ones that fit come first, the rest after them.
+export const FITS = {
+  probe: ['temperature'],
+  element: ['digitalOut', 'pwmOut', 'dutyCycle', 'hysteresis', 'pid', 'deadband'],
+  pump: ['digitalOut', 'pwmOut'],
+  valve: ['digitalOut'],
+  relay: ['digitalOut', 'pwmOut', 'hysteresis', 'deadband'],
+};
+export const itemFits = (kind, it) => (FITS[kind] || ['digitalOut']).includes(it?.type);
+
+
+// The Interfaces of the file on the Interview (OakBarn Brewery, 2026-12-12: "User Choice"): Replace (the ticked ones are the Interview's
+// Interfaces; none typed by hand stay) or Keep mine and add these (one with the same Interface ID, else the same Name, as an Interview
+// Interface updates it; any other goes in the next empty slot, up to max). a: the answers (iface1 ... and interfaceCount), changed in
+// place. Returns { added, updated, full, slots: the slot numbers set }.
+export function putIfaces(a, picked, how = 'replace', max = 9) {
+  const out = { added: [], updated: [], full: [], slots: [] }, slots = Array.from({ length: max }, (_, i) => i + 1);
+  if (how === 'replace') { for (const n of slots) delete a[`iface${n}`]; a.interfaceCount = '0'; }
+  const count = () => Math.max(0, Math.trunc(+a.interfaceCount) || 0), used = n => n <= count() && !!str(a[`iface${n}`]?.name);
+  for (const d of picked) {
+    const same = slots.find(n => used(n) && ((d.id && str(a[`iface${n}`].id).toUpperCase() === d.id) || str(a[`iface${n}`].name).toLowerCase() === d.name.toLowerCase()));
+    if (same) { a[`iface${same}`] = { ...a[`iface${same}`], ...d }; out.updated.push(d.name); out.slots.push(same); continue; }
+    const free = slots.find(n => !used(n));
+    if (!free) { out.full.push(d.name); continue; }
+    a[`iface${free}`] = { ...d }; if (free > count()) a.interfaceCount = String(free); out.added.push(d.name); out.slots.push(free);
+  }
+  return out;
+}
+// the Interfaces typed in the Interview so far (named, within How many Interfaces)
+export const typedIfaces = (a, max = 9) => Array.from({ length: Math.min(max, Math.max(0, Math.trunc(+a?.interfaceCount) || 0)) }, (_, i) => a?.[`iface${i + 1}`]).filter(d => str(d?.name));
+
+// The Ports that had more than one item (Rule 6.1): [{ item, names: every name on it }]
+export const sharedPorts = items => (items || []).filter(it => it.also?.length).map(it => ({ item: it, names: [it.name, ...it.also.map(x => x.name)] }));
+// its Hysteresis: the item itself when it is one, else the Hysteresis control that joined it (the Hys column of Vessel parts)
+export const hysName = it => it?.type === 'hysteresis' ? '✔' : it?.also?.find(x => x.type === 'hysteresis' || /hysteresis/i.test(x.method || ''))?.name || '';
+
+// ---- Vessel parts (OakBarn Brewery, 2026-12-12, his markup: "Only Certain Types would be parts of vessels. Temperature, Heaters, some
+// valves, so a list of all Ports (by Imported Name) and maybe tickbox for Each Category including none"; "Yes HLT"): one Tick per Port
+export const VESSEL_ROLES = [['bk', 'BK'], ['hlt', 'HLT'], ['bkhlt', 'BK&HLT'], ['mlt', 'Mash Tun'], ['other', 'Other'], ['none', 'None'], ['discard', 'Discard']];
+const HEAT_LOOPS = ['hysteresis', 'pid', 'dutyCycle', 'deadband'];
+// the items that can be part of a vessel: a probe, a heater (a heating control), an output (a valve or a plain heater)
+export const vesselPartItems = items => (items || []).filter(it => ['temperature', 'digitalOut', 'pwmOut', ...HEAT_LOOPS].includes(it.type) && it.subtype !== 'pump');
+// Skynet's guesses for the Vessel parts ticks (OakBarn Brewery, 2026-12-12: no Scripts needed; later the same day, his markup: "Default
+// almost all to none. Look at Heaters for a Vessel and then the Input for a Temp Probe for a Heater"): only a HEATER is guessed, from a
+// vessel word in its name or Display Name (HLT; Mash, MT, MLT, MTun, HERMS, RIMS; BK, Boil, Kettle), else a boil Target; then the probe
+// it runs on (its Input) takes the same tick. Every other row starts on None. Only rows with no tick yet; { item key: role }
+const ROLE_WORDS = [['hlt', /\b(hlt|hot\s*liquor)\b/i], ['mlt', /\b(mash|mt|mlt|mtun|herms|rims)\b/i], ['bk', /\b(bk|boil|kettle)\b/i]];
+// The vessels of the Interview by their Label and use ([{ label, role }]): an item named after one (BigMac: the vessel Big Mac) is part of
+// it (OakBarn Brewery, 2026-12-13, his markup at MB_57_10kBigMac_B1: "not enough to guess this is an HLT?")
+export function vesselNames(a) {
+  const n = Math.trunc(+a?.vesselCount) || 0, out = [];
+  for (let i = 1; i <= n; i++) { const role = a?.[`v${i}Use`], label = str(a?.[`v${i}Label`]); if (label && ['hlt', 'mlt', 'bk', 'bkhlt'].includes(role)) out.push({ label, role }); }
+  return out;
+}
+const squash = s => str(s).toLowerCase().replace(/[^a-z0-9]+/g, '');
+// the vessel an item is named after: the one vessel whose Label (squashed: Big Mac = bigmac) is in its name or Display Name; none or two: null
+const namedVessel = (it, vessels) => { const t = squash(it?.name) + ' ' + squash(it?.display);
+  const hit = [...new Set((vessels || []).filter(v => squash(v.label).length >= 3 && t.includes(squash(v.label))).map(v => v.role))]; return hit.length === 1 ? hit[0] : null; };
+// an item's own name words, the words that only say what kind of part it is dropped: BigMac for MB_57_10kBigMac_B1 and MB_05_Hys_BigMac_H
+const PART_WORDS = /^(k|ntc|temp|temperature|probe|sensor|f|c|°f|°c|°|burner|gas|cntl|control|controller|ign(i|e)t(o|e)r|spark|valve|solenoid|out|in)$/;
+export const nameStem = it => [...new Set(tokens(`${it?.name ?? ''} ${it?.display ?? ''}`.replace(/\d+/g, ' ')).filter(w => !PART_WORDS.test(w)))];      // Ferm2Cool: ferm cool
+// two items named alike (OakBarn Brewery, 2026-12-13: "a name is a hint"): every stem word of one is in the other's
+const alike = (p, q) => { const a = nameStem(p), b = new Set(nameStem(q)); return a.length > 0 && b.size > 0 && (a.every(w => b.has(w)) || [...b].every(w => a.includes(w))); };
+export function roleGuesses(items, roles = {}, vessels = []) {
+  const out = {}, parts = vesselPartItems(items), has = k => roles[k] || out[k];
+  // a Retired item (OakBarn Brewery, 2026-12-14: "the retired is a good way to put it. Also a choice to discard"): it starts on Discard
+  for (const it of parts) if (!has(it.key) && isRetired(it)) out[it.key] = DISCARD;
+  const word = it => { const t = `${it?.name ?? ''} ${it?.display ?? ''}`.replace(/[_~.-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2');
+    const hit = ROLE_WORDS.filter(([, re]) => re.test(t)); return hit.length === 1 ? hit[0][0] : null; };
+  // the heater's own name, else the name of the probe it runs on
+  for (const it of parts) { if (has(it.key) || !isHeater(it) || isContactor(it)) continue; const w = word(it) || (it.probe && roles[it.probe]) || word(parts.find(x => x.key === it.probe)); if (w && w !== 'none') out[it.key] = w; }
+  // a heater's saved Target as a weak clue (OakBarn Brewery, 2026-12-12: "Maybe for heaters the target attribute"): only a boil Target (200
+  // or more, °F) ticks BK, and only when its name gave nothing; a Target is often whatever the last brew left
+  // named after one of the Interview's vessels (BigMac: Big Mac, the HLT): a heater or a probe takes that vessel's use
+  for (const it of parts) { if (has(it.key) || isContactor(it) || isIgniter(it) || !(isHeater(it) || it.type === 'temperature')) continue; const r = namedVessel(it, vessels); if (r) out[it.key] = r; }
+  for (const it of parts) if (!has(it.key) && isHeater(it) && !isContactor(it) && it.target >= 200) out[it.key] = 'bk';
+  // the heater's Input probe follows the heater (a probe the brewer ticked: the heater follows it)
+  for (const it of parts) { if (!it.probe) continue; const p = parts.find(x => x.key === it.probe); if (!p) continue;
+    const live = k => has(k) && has(k) !== DISCARD;      // a Discarded heater does not take its probe with it (Old Big Mac Duty Cycle and Big Mac °F)
+    if (live(it.key) && !has(p.key)) out[p.key] = has(it.key); else if (live(p.key) && !has(it.key)) out[it.key] = has(p.key); }
+  // a probe named like a heater (MB_57_10kBigMac_B1 and MB_05_Hys_BigMac_H; Brew Kettle °F and BrewKettleBurner) goes with it, when the
+  // heaters it is named like are all on one vessel use (OakBarn Brewery, 2026-12-13: "a name is a hint"); a heater with no tick the same way
+  // from a probe
+  const heaters = parts.filter(it => isHeater(it) && !isContactor(it) && !isIgniter(it)), probes = parts.filter(it => it.type === 'temperature');
+  const byName = (it, others) => { const l = [...new Set(others.filter(o => has(o.key) && has(o.key) !== 'none' && has(o.key) !== DISCARD && alike(it, o)).map(o => has(o.key)))]; return l.length === 1 ? l[0] : null; };
+  for (const p of probes) if (!has(p.key)) { const r = byName(p, heaters); if (r) out[p.key] = r; }
+  for (const it of heaters) if (!has(it.key)) { const r = byName(it, probes); if (r) out[it.key] = r; }
+  // the Igniter follows its Gas Valve
+  for (const [ig, v] of Object.entries(followLeaders(items))) if (has(v) && !roles[ig]) out[ig] = has(v);
+  return out;
+}
+// The rows in vessel order (OakBarn Brewery, 2026-12-12: "Go by Order of BK if more than 1", "or Mash Tun or HLT order if more than one"):
+// the ticked rows by the order of the columns (BK, HLT, BK&HLT, Mash Tun), each heater with the probe it runs on right under it, two
+// heaters of one vessel one after the other. Then the rest (OakBarn Brewery, 2026-12-13, his markup: "List all the Heaters and temp probes
+// at the top, then any solenoid valves or valves that have gas"; "Try to list like named items together, RedPump, a name is a hint"):
+// the heaters, each with its probe (its Input, else the probe named like it) and the Igniter or Contactor that follows it, then the other
+// probes, then the gas and solenoid valves, then everything else; in each, items named alike next to each other
+const isGasValve = it => /\b(gas|solenoid|propane|lp)\b/i.test(words(it));
+export function vesselPartOrder(parts, roles = {}) {
+  const rank = it => { const i = VESSEL_ROLES.findIndex(([r]) => r === (roles[it.key] || 'none')); return i < 0 ? VESSEL_ROLES.length : i; };
+  const byRank = [...parts].map((it, i) => ({ it, i })).sort((a, b) => rank(a.it) - rank(b.it) || a.i - b.i).map(x => x.it);
+  const out = [], done = new Set(), igv = followLeaders(parts);
+  const put = it => { if (!it || done.has(it.key)) return; out.push(it); done.add(it.key); };
+  const followersOf = k => Object.keys(igv).filter(f => igv[f] === k).map(f => parts.find(x => x.key === f));
+  for (const it of byRank) {
+    if (rank(it) >= 4) break;
+    if (igv[it.key] && !done.has(igv[it.key]) && rank(parts.find(x => x.key === igv[it.key]) || it) < 4) continue;      // comes under its Gas Valve or heater
+    if (done.has(it.key)) continue;
+    const mate = h => !done.has(h.key) && rank(h) === rank(it) && isHeater(h) && !isContactor(h) && !isIgniter(h);
+    if (it.type === 'temperature' && byRank.some(h => mate(h) && (h.probe === it.key || (!h.probe && alike(it, h))))) continue;      // comes under its heater
+    put(it);
+    put(byRank.find(x => x.key === it.probe && rank(x) === rank(it)));
+    for (const f of followersOf(it.key)) put(f);      // an Igniter right under its Gas Valve
+    if (!it.probe && isHeater(it)) put(byRank.find(x => x.type === 'temperature' && !done.has(x.key) && rank(x) === rank(it) && alike(x, it)));
+  }
+  // the rest: one kind after another, items named alike together (each next item is the one named most like the last, else the first left)
+  const left = byRank.filter(it => !done.has(it.key)), shared = (p, q) => { const b = new Set(nameStem(q)); return nameStem(p).filter(w => b.has(w)).length; };
+  const chain = list => { const l = [...list], o = []; while (l.length) { const last = o[o.length - 1]; let k = 0, best = 0;
+    if (last) l.forEach((x, n) => { const s = shared(last, x); if (s > best) { best = s; k = n; } }); o.push(...l.splice(k, 1)); } return o; };
+  const heaters = left.filter(it => isHeater(it) && !isContactor(it) && !isIgniter(it)), probes = left.filter(it => it.type === 'temperature');
+  for (const it of chain(heaters)) { if (done.has(it.key)) continue;
+    // the heaters on one probe together (a fermentor's Heat and Cool), then that probe, then an Igniter or Contactor, else the probe named like it
+    const mine = it.probe ? heaters.filter(h => h.probe === it.probe && !done.has(h.key)) : [it];
+    for (const h of mine) { put(h); for (const f of followersOf(h.key)) put(f); }
+    put(left.find(x => x.key === it.probe) || probes.find(p => !done.has(p.key) && alike(p, it) && !left.some(h => h.probe === p.key))); }
+  for (const it of chain(probes.filter(p => !done.has(p.key)))) put(it);
+  for (const it of chain(left.filter(it => !done.has(it.key) && isGasValve(it)))) put(it);
+  for (const it of chain(left.filter(it => !done.has(it.key)))) put(it);
+  return out;
+}
+// a heater: a heating control, or an output the Importer made a Heating Element (a heater's controls on one Port, Rule 6.19)
+export const isHeater = it => HEAT_LOOPS.includes(it?.type) || it?.subtype === 'element' || !!it?.method
+  || (['digitalOut', 'pwmOut'].includes(it?.type) && !/ign(i|e)t(o|e)r/i.test(`${it?.name} ${it?.display}`) && !['valve', 'pump'].includes(it?.subtype) && /burner|element|heater|\bheat\b|\bhtr\b/i.test(`${it?.name} ${it?.display}`.replace(/[_~.-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2')));
+// Only these can be part of a vessel on Vessel parts (OakBarn Brewery, 2026-12-12: "I think we need to limit what can be associated with a
+// vessel"; his pick: Probes, heaters, gas valve, igniter, as the 3 Vessel sample bundles a vessel's probe and heater): every other row (a valve,
+// pump, light, float ...) has its vessel ticks greyed and goes to None, then What each On / Off Port runs
+const words = it => `${it?.name ?? ''} ${it?.display ?? ''}`.replace(/[_~.-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2');
+export const isIgniter = it => ['digitalOut', 'pwmOut'].includes(it?.type) && /ign(i|e)t(o|e)r|\bspark\b/i.test(words(it));
+export const vesselTickable = it => it?.type === 'temperature' || isIgniter(it) || isHeater(it) || isContactor(it);
+// each Igniter and the Gas Valve (burner) it lights, by the words left in their names once burner, igniter and the like are dropped
+// (BrewKettleIgnitor and BrewKettleBurner); an Igniter "just follows the valve" (OakBarn Brewery, 2026-12-12). { igniter key: valve key }
+export function igniterValves(items) {
+  const core = it => words(it).toLowerCase().replace(/\b(ign(i|e)t(o|e)r\w*|spark|burner|gas|valve|do|di|b\d|wo\d|on|mb|vgc|\d+)\b/g, ' ').split(/\s+/).filter(Boolean).filter((w, i, l) => l.indexOf(w) === i).sort().join(' ');
+  const valves = (items || []).filter(it => !isIgniter(it) && isHeater(it) && isGas(it)), out = {};
+  for (const ig of (items || []).filter(isIgniter)) { const c = core(ig); if (!c) continue; const hit = valves.filter(v => core(v) === c); if (hit.length === 1) out[ig.key] = hit[0].key; }
+  return out;
+}
+// Each Contactor and the Heating Element it powers (OakBarn Brewery, 2026-12-12: "What about contactors associated with a Heating Element?";
+// "Yes" to following the element as an Igniter follows its Gas Valve): its name words (else its Display Name's), with contactor, heat, do, the
+// board and number parts dropped, all found in one heater's; two heaters fit: the one with the fewest other words; still a tie: none.
+// { contactor key: heater key }
+const NOISE = /^(contactor|contactors|heat|heater|heating|element|elements|do|di|ai|mb|vgc|old|hys|hysteresis|hystersis|duty|dutycycle|cycle|pid|pwm|h|on|b|wo|the)$/;
+const tokens = s => s.replace(/[_~.-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().split(/\s+/).map(w => w.replace(/\d+/g, '')).filter(w => w && !NOISE.test(w));
+export const isContactor = it => ['digitalOut', 'pwmOut'].includes(it?.type) && /contactor/i.test(`${it?.name ?? ''} ${it?.display ?? ''}`);
+export function heaterContactors(items) {
+  const heaters = (items || []).filter(it => isHeater(it) && !isContactor(it) && !isIgniter(it)), out = {};
+  for (const c of (items || []).filter(isContactor)) {
+    let best = null, tie = false, extra = Infinity;
+    for (const src of [c.name, c.display]) {
+      const need = [...new Set(tokens(src || ''))]; if (!need.length) continue;
+      for (const h of heaters) { const have = new Set([...tokens(h.name || ''), ...tokens(h.display || '')]); if (!need.every(w => have.has(w))) continue;
+        const x = have.size - need.length; if (x < extra) { best = h.key; extra = x; tie = false; } else if (x === extra && best !== h.key) tie = true; }
+      if (best) break;
+    }
+    if (best && !tie) out[c.key] = best;
+  }
+  return out;
+}
+// the rows whose ticks follow another row: an Igniter its Gas Valve, a Contactor its Heating Element. { key: leader key }
+export const followLeaders = items => ({ ...heaterContactors(items), ...igniterValves(items) });
+// a gas burner by what the Importer says, else by its name
+const isGas = it => !!it?.gas || /\b(gas|burner|propane|lp)\b/i.test(`${it?.name} ${it?.display}`.replace(/[_~.-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2'));
+// Model vessels from the import (OakBarn Brewery, 2026-12-12: "Can we build a model vessels off what we have"; earlier "have Skynet set the
+// number of vessels and Build them as a proposal in the beginning of the interview"): one vessel for each use ticked on Vessel parts (HLT,
+// Mash Tun, BK, BK and HLT, in brewing order), heated the way its heater says (a gas burner, else an Internal Electric Element; no heater:
+// left for the brewer), Skynet Control when it has a heater, and a Label from its probe's Display Name (HLT °F -> HLT) else the use. A
+// proposal only: the brewer sees each page and changes any of it (Rule 10.14). [{ use, heat, sky, label, heater, probe }]
+export const PROPOSAL_ORDER = ['hlt', 'mlt', 'bk', 'bkhlt'];
+const USE_WORDS = { hlt: 'HLT', mlt: 'Mash Tun', bk: 'Boil Kettle', bkhlt: 'BK and HLT' };
+export function vesselProposal(items, roles = {}) {
+  const parts = vesselPartItems(items), out = [];
+  for (const use of PROPOSAL_ORDER) {
+    const mine = parts.filter(it => roles[it.key] === use); if (!mine.length) continue;
+    const heaters = mine.filter(isHeater), heater = heaters[0] ?? null;
+    const probe = (heater?.probe && mine.find(it => it.key === heater.probe)) || mine.find(it => it.type === 'temperature') || null;
+    const words = str(probe?.display || '').replace(/°\s*[FC]\b/gi, '').replace(/\b(temp(erature)?|probe)\b/gi, '').replace(/\s+/g, ' ').trim();
+    out.push({ use, heat: heater ? (isGas(heater) ? 'gasburner' : 'element') : '', sky: !!heater, label: (words || USE_WORDS[use]).slice(0, 40),
+      heater: heater?.key ?? null, probe: probe?.key ?? null, heaters: heaters.length });
+  }
+  return out;
+}
+// The proposal as Setup Interview answers: { vesselCount, then per vessel its Heat, Skynet, Use and Label } (one vessel: vesselHeat ...; it
+// has no Use question)
+export function proposalAnswers(list) {
+  const n = list.length; if (!n) return {};
+  if (n === 1) { const v = list[0]; return { vesselCount: '1', ...(v.heat ? { vesselHeat: v.heat, vesselSkynet: v.sky } : {}), vesselLabel: v.label }; }
+  const o = { vesselCount: String(n) };
+  list.forEach((v, i) => { const p = `v${i + 1}`; Object.assign(o, { [p + 'Use']: v.use, [p + 'Label']: v.label }, v.heat ? { [p + 'Heat']: v.heat, [p + 'Skynet']: v.sky } : {}); });
+  return o;
+}
+// a vessel's use on the Interview (vesselUse, v1Use ...); the one vessel matches any role
+const useOf = (a, t) => t === 'vessel' ? 'one' : a?.[`${t}Use`];
+// The picks Skynet makes from the Vessel parts ticks: a Device of a vessel (not a pump or fermentor) with no pick yet takes the one item
+// ticked for its vessel's use that fits it and is not taken; two or more that fit: no pick (the brewer picks). Returns new picks.
+export function rolePicks(a, list, ip, used = null) {
+  const picks = { ...(ip?.picks || {}) }, roles = ip?.roles || {}, taken = new Set(Object.values(picks));
+  // a use two vessels share: only the rows picked for that vessel (no vessel picked: the brewer picks it on the Match page)
+  const reps = repeatedUses(a), mineOf = (it, t) => !reps[roles[it.key]] || ip?.vessels?.[it.key] === t;
+  for (const x of list || []) {
+    if (picks[x.id] || (ip?.none || []).includes(x.id) || !/^(vessel|v\d+)$/.test(x.t)) continue;
+    const u = useOf(a, x.t);
+    const fit = (ip?.items || []).filter(it => !taken.has(it.key) && (!used || used.has(it.iface)) && roles[it.key] && !['none', 'other'].includes(roles[it.key])
+      && (u === 'one' || roles[it.key] === u) && (u === 'one' || mineOf(it, x.t)) && itemFits(x.kind, it));
+    // a Gas Burner Valve takes the gas heater, an Igniter the igniter, a Heating Element a heater (never the igniter)
+    const best = x.k === 'igniter' ? fit.filter(isIgniter) : x.k === 'burner' ? fit.filter(it => isHeater(it) && !isIgniter(it))
+      : x.kind === 'element' ? ((h => h.length ? h : fit.filter(it => it.subtype !== 'valve' && !isIgniter(it) && !isContactor(it)))(fit.filter(it => isHeater(it) && !isContactor(it)))) : fit;
+    if (best.length === 1) { picks[x.id] = best[0].key; taken.add(best[0].key); }
+  }
+  return picks;
+}
+
+// The Interview's vessels of each use, only for a use two or more vessels share (OakBarn Brewery, 2026-12-12: "Maybe if More than one
+// BK, Pop up BK1 (with Vessel Name) and BK2 (with Vessel Name)"): { bk: [{ t: 'v1', n: 1, label: 'Kettle' }, { t: 'v3', n: 2, ... }] }
+export function repeatedUses(a) {
+  const count = Math.trunc(+a?.vesselCount) || 0, by = {}; if (count < 2) return {};
+  for (let i = 1; i <= count; i++) { const u = a?.[`v${i}Use`]; if (!PROPOSAL_ORDER.includes(u)) continue;
+    (by[u] ||= []).push({ t: `v${i}`, n: by[u].length + 1, label: str(a?.[`v${i}Label`]).trim() || `Vessel ${i}` }); }
+  return Object.fromEntries(Object.entries(by).filter(([, l]) => l.length > 1));
+}
+// a vessel of a repeated use in words: BK 2 (Kettle)
+export const repeatedWords = (role, v) => `${VESSEL_ROLES.find(([r]) => r === role)?.[1] || role} ${v.n} (${v.label})`;
+// The picks kept on the answers (brewDefaults.importPorts): { file, items, picks: { id on the Device list: item key }, roles: { item key:
+// Vessel parts tick } }; a pick of an
+// item no longer in the file goes, and two Devices never keep one item (the first one keeps it)
+export function importPortsClean(v) {
+  if (!v || typeof v !== 'object' || !Array.isArray(v.items)) return null;
+  const items = v.items.filter(it => it && typeof it.key === 'string' && str(it.iface)), keys = new Set(items.map(it => it.key)), seen = new Set(), picks = {};
+  for (const [id, k] of Object.entries(v.picks && typeof v.picks === 'object' ? v.picks : {})) if (keys.has(k) && !seen.has(k)) { picks[id] = k; seen.add(k); }
+  const roles = {}; for (const [k, r] of Object.entries(v.roles && typeof v.roles === 'object' ? v.roles : {})) if (keys.has(k) && VESSEL_ROLES.some(([x]) => x === r)) roles[k] = r;
+  // only a probe, heater, gas valve or igniter keeps a vessel tick (OakBarn Brewery, 2026-12-12)
+  for (const it of items) if (PROPOSAL_ORDER.includes(roles[it.key]) && !vesselTickable(it)) roles[it.key] = 'none';
+  const kinds = {}; for (const [k, r] of Object.entries(v.kinds && typeof v.kinds === 'object' ? v.kinds : {})) if (keys.has(k) && ONOFF_KINDS.some(([x]) => x === r)) kinds[k] = r;
+  const labels = {}; for (const [k, l] of Object.entries(v.labels && typeof v.labels === 'object' ? v.labels : {})) if (keys.has(k) && typeof l === 'string') labels[k] = tidyLabel(l).slice(0, 40);
+  // which vessel of a repeated use a row was picked for: { item key: 'v2' }, only with a vessel tick
+  const vessels = {}; for (const [k, t] of Object.entries(v.vessels && typeof v.vessels === 'object' ? v.vessels : {})) if (keys.has(k) && PROPOSAL_ORDER.includes(roles[k]) && /^v\d+$/.test(t)) vessels[k] = t;
+  const voices = {}; for (const [k, t] of Object.entries(v.voices && typeof v.voices === 'object' ? v.voices : {})) if (keys.has(k) && typeof t === 'string') voices[k] = cleanApiName(t).slice(0, API_NAME_MAX);
+  // the rows the brewer set to no Existing Port (none, or ➕ Add a new ...): never filled again by Skynet
+  const none = [...new Set((Array.isArray(v.none) ? v.none : []).filter(id => typeof id === 'string' && id && !picks[id]))];
+  return { file: str(v.file), items, picks, roles, kinds, labels, vessels, voices, none };
+}
+// the item picked for a Device of the list, or null
+// The Imported Port drop down of ⚙ Set (Rule 2.85 exception): each item as the Interface and Port it sets (a 1-Wire probe: its Index and
+// circuit), and the one a Device is on now
+export const importPortOptions = items => (items || []).filter(it => it?.key && it.iface).map(it => ({ key: it.key, device: it.iface,
+  ...(it.probeIndex ? { probeIndex: it.probeIndex, owCircuit: it.owCircuit || 1 } : { channel: it.port }) }));
+export const itemOfPort = (opts, e) => !e?.device ? null : (opts || []).find(o => o.device === e.device
+  && (o.probeIndex ? String(o.probeIndex) === String(e.probeIndex ?? '') && (+o.owCircuit || 1) === (+e.owCircuit || 1) : o.channel !== undefined && String(o.channel) === String(e.channel ?? ''))) ?? null;
+export const pickedItem = (ip, id) => { const k = ip?.picks?.[id]; return k ? ip.items.find(it => it.key === k) ?? null : null; };
+// The Device a ⚙ Set opens with when an item was picked for it: on its Interface and Port (or 1-Wire Index), and its Label from the item's
+// Display Name, else its name. e: the Device as the Add Device dialog starts it, changed in place.
+// The Voice Command (API_Name, Rule 6.18) on the Names pop-up (OakBarn Brewery, 2026-12-12: "I want the Degrees F to be displayed on the
+// screen but the Voice command to be Temperature ... and degrees symbol is hard to type"): it starts from the Label, a °F or °C (or a ° alone)
+// said as Temperature when it ends the Label, any other ° dropped; characters an API_Name can't have become spaces
+export function voiceFromLabel(label) {
+  let t = String(label ?? '').replace(/\s*°\s*[FC]?\s*$/i, ' Temperature').replace(/°\s*[FC]\b/gi, ' ').replace(/°/g, ' ');
+  return apiFromLabel(t).slice(0, API_NAME_MAX).trim();
+}
+export const startVoice = (it, labels = {}, voices = {}) => typeof voices[it.key] === 'string' ? voices[it.key] : voiceFromLabel(startLabel(it, labels));
+// What is wrong with the Voice Commands of the Names pop-up: { item key: message } (blank is fine; a reserved word, a bad character or two
+// rows with the same one are not)
+export function voiceProblems(voices) {
+  const out = {}, seen = new Map();
+  for (const [k, v] of Object.entries(voices || {})) {
+    const bad = apiNameProblem(v); if (bad) { out[k] = bad.replace(/^API_Name/, 'Voice Command'); continue; }
+    const key = apiNameKey(v); if (!key) continue;
+    if (seen.has(key)) { out[k] = out[seen.get(key)] = `Voice Command "${cleanApiName(v)}" is on two rows: each must be Unique`; } else seen.set(key, k);
+  }
+  return out;
+}
+// Duplicates cleared (OakBarn Brewery, 2026-12-12: "We need to protect a user when that happens with a Red Pop Up and remove the offending
+// data in the field"): in the order of keys, the first keeps its Voice Command; a later one the same, a reserved one or a bad one is made
+// blank. Returns { voices, cleared: [{ key, voice, why }] }
+export function clearVoiceClashes(keys, voices) {
+  const out = { ...(voices || {}) }, seen = new Map(), cleared = [];
+  for (const k of keys || []) {
+    const v = cleanApiName(out[k]); if (!v) continue;
+    const bad = apiNameProblem(v), key = apiNameKey(v);
+    if (bad || seen.has(key)) { cleared.push({ key: k, voice: v, why: bad ? bad.replace(/^API_Name: /, '') : seen.get(key) }); out[k] = ''; continue; }
+    seen.set(key, k);
+  }
+  return { voices: out, cleared };
+}
+export function startFromItem(e, it, own, voice) {      // own: the Skynet Label typed on the Names pop-up; voice: its Voice Command
+  if (!e || !it) return e;
+  e.device = it.iface;
+  if (it.probeIndex) { e.probeIndex = it.probeIndex; e.owCircuit = it.owCircuit || 1; delete e.channel; }
+  else { e.channel = it.port; delete e.probeIndex; }
+  const label = (typeof own === 'string' ? own : (it.display || it.name)).slice(0, 40);
+  if (label) e._ivBox = { ...(e._ivBox || {}), label };
+  if (typeof voice === 'string' && !apiNameProblem(voice)) e.apiName = cleanApiName(voice);
+  return e;
+}
+
+// ---- What each On / Off Port runs (OakBarn Brewery, 2026-12-12: "All The DO types could be valves, lights, Pumps are any thing On Off.
+// Sometime the name might give a hint but the next dialog should be all the 'None' with Check Boxes for common things"; "Pumps, Valve,
+// Light, Siren, Horn, Motor and so on"): after Vessel parts, every On / Off output left on None (or Other), with one Tick per row
+export const ONOFF_KINDS = [['pump', 'Pump'], ['valve', 'Valve'], ['light', 'Light'], ['siren', 'Siren'], ['horn', 'Horn'], ['motor', 'Motor'], ['fan', 'Fan'], ['solenoid', 'Solenoid'], ['other', 'Other'], ['discard', 'Discard']];
+// the Device Type ID each one gets in its Skynet Suggested Name (DO@Pump ...)
+export const KIND_CODES = { pump: 'Pump', valve: 'Valve_E', light: 'Light', siren: 'Siren', horn: 'Horn', motor: 'Motor', fan: 'Fan', solenoid: 'Solenoid' };
+const KIND_WORDS = [['pump', /\bpump\b(?!\s*valve)/i], ['valve', /\b(valve|mbv|isolation|drain|fill|supply|manifold)\b/i], ['light', /\b(light|lamp|led|lite)\b/i], ['siren', /\bsiren\b/i],
+  ['horn', /\b(horn|buzzer|beeper)\b/i], ['motor', /\b(motor|mill|stir|stirrer|auger)\b/i], ['fan', /\b(fan|vent|exhaust)\b/i], ['solenoid', /\bsolenoid\b/i]];
+export const onOffItems = (items, roles = {}) => (items || []).filter(it => roles[it.key] !== DISCARD && ['digitalOut', 'pwmOut'].includes(it.type) && !it.method && it.subtype !== 'element' && (['none', 'other', undefined].includes(roles[it.key]) || isContactor(it)));      // a Contactor that follows its heater too: it is its own Device
+// Skynet's guesses (shaded): what the Importer already knows (a pump, a valve made from an Open and Close pair), else one word in its name
+export function kindGuesses(items, roles = {}, kinds = {}) {
+  const out = {};
+  for (const it of onOffItems(items, roles)) {
+    if (kinds[it.key]) continue;
+    if (isRetired(it)) { out[it.key] = DISCARD; continue; }      // a Retired item starts on Discard
+    if (it.subtype === 'pump' || it.subtype === 'valve') { out[it.key] = it.subtype; continue; }
+    const t = `${it.name} ${it.display}`.replace(/[_~.-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2');
+    const hit = KIND_WORDS.filter(([, re]) => re.test(t)); if (hit.length === 1) out[it.key] = hit[0][0];
+  }
+  return out;
+}
+// ---- Names (OakBarn Brewery, 2026-12-12: "a third Dialog with Label with the imported Name and Display name with explanation of Skynet
+// Suggested Names"; "the SkyNet Label with the import Display name if not blank"): each item's Skynet Label starts on its Display Name
+export const startLabel = (it, labels = {}) => typeof labels[it.key] === 'string' ? labels[it.key] : tidyLabel(it.display || '').slice(0, 40);
+// its Skynet Suggested Name (Rule 3.1), without the Tab ID (added when it is placed on a Tab): Interface ID_Port_Type_Label
+export function importSuggested(it, ifaceId, label, kind) {
+  const port = it.probeIndex ? oneWirePort(it.probeIndex, it.owCircuit || 1) : str(it.port);
+  const code = it.type === 'temperature' ? (it.sensor === 'ntc' ? '10KNTC' : it.sensor === 'pt1000' ? 'PT1000' : it.sensor === 'pt100' ? 'RTD' : '') : KIND_CODES[kind] || (it.subtype === 'valve' ? 'Valve_E' : it.subtype === 'pump' ? 'Pump' : '');
+  return suggestName({ iface: ifaceId, port, code, type: it.type, label: str(label), tab: '' });
+}
+
+// The Existing Port choices of one Device row on Match each Device to a Port (OakBarn Brewery, 2026-12-13: "Need to be able to choose
+// from available Probes, as these were on the previous page, and if not, add Probe option"). x: the row ({ id, k, kind, owner: the
+// vessel's name }); taken: a Map item key -> row id that picked it; here: the Interview's Interface names; kinds: the On / Off tick of each
+// item. Free = fits, not taken by another row, on an Interface in use. Returns { best: the free ones of the row's own sort (every probe for
+// a probe; a heater for a Heating Element; a gas valve, igniter, pump or valve for those), the ones sharing a word with the vessel's name
+// first; free: the other free ones that fit; busy: the taken ones that fit; rest: the items that do not fit }.
+export function matchChoices(x, items, taken = new Map(), here = new Set(), kinds = {}) {
+  // a Temperature Probe only ever reads a temperature item (a probe on an On / Off output can't read anything): no Other items for it
+  const all = items || [], fit = all.filter(it => itemFits(x?.kind, it)), rest = x?.kind === 'probe' ? [] : all.filter(it => !itemFits(x?.kind, it));
+  const isFree = it => here.has(it.iface) && (!taken.has(it.key) || taken.get(it.key) === x?.id);
+  // its On / Off tick, else what the Importer found, else one word of its name (Red Pump; never a Pump Valve)
+  const kd = it => (kinds || {})[it.key] || it.subtype || kindGuesses([it])[it.key];
+  const sort = x?.k === 'igniter' ? isIgniter : x?.k === 'burner' ? (it => isGas(it) && !isIgniter(it))
+    : x?.kind === 'element' ? (it => isHeater(it) && !isContactor(it) && !isIgniter(it) && (!isGas(it) || !!it.method)) : x?.kind === 'pump' ? (it => kd(it) === 'pump')
+    : x?.kind === 'valve' ? (it => kd(it) === 'valve' || it.subtype === 'valve') : () => true;
+  const sc = matchScore(x), ranked = fit.filter(isFree).map((it, i) => ({ it, i, s: sc(it) })).sort((p, q) => q.s[0] - p.s[0] || q.s[1] - p.s[1] || p.i - q.i).map(o => o.it);
+  return { best: ranked.filter(sort), free: ranked.filter(it => !sort(it)), busy: fit.filter(it => !isFree(it)), rest, score: sc };
+}
+// how well an item's words fit a row: [the vessel's (or pump's) Label words and the row's own words (Sparge Return ...) it has, minus the
+// words of its Display Name (else its name) that are in neither]. Brew Kettle °F fits Brew Kettle's probe better than Brew Kettle Out °F
+const MATCH_PLAIN = new Set(['temperature', 'temp', 'probe', 'sensor', '°f', '°c', 'f', 'c', 'k', 'gas', 'burner', 'valve', 'igniter', 'ignitor', 'pump', 'motorized', 'ball', 'additional', 'fermentation', 'chamber', 'cooling']);
+const matchScore = x => { const want = new Set([...tokens(str(x?.owner)), ...tokens(str(x?.words)).filter(w => !MATCH_PLAIN.has(w))]);
+  return it => { const all = new Set([...tokens(str(it.name)), ...tokens(str(it.display))]), shown = tokens(str(it.display) || str(it.name)).filter(w => !MATCH_PLAIN.has(w));
+    return [[...want].filter(w => all.has(w)).length, -shown.filter(w => !want.has(w)).length]; }; };
+// Fill each row still empty from the names (OakBarn Brewery, 2026-12-13: "Fill all as I can't go forward with these things missing"): the
+// free item of the row's own sort whose words fit it best (Mash Tun's probe: Mash Tun Out °F; White Pump: White Pump), only when one fits
+// better than every other; the brewer checks each with ⚙ Set. labelOf(t): the vessel's or pump's Label. Returns the picks with the new ones.
+export function namePicks(list, ip, here, labelOf = () => '') {
+  const picks = { ...(ip?.picks || {}) };
+  for (const x of list || []) {
+    if (picks[x.id] || (ip?.none || []).includes(x.id)) continue;
+    const taken = new Map(Object.entries(picks).map(([id, k]) => [k, id]));
+    const { best, score } = matchChoices({ ...x, owner: labelOf(x.t) || '' }, keptItems(ip), taken, here, ip?.kinds);
+    if (!best.length) continue;
+    const [p, q] = best.map(score);
+    if (p[0] > 0 && (!q || p[0] > q[0] || (p[0] === q[0] && p[1] > q[1]))) picks[x.id] = best[0].key;
+  }
+  return picks;
+}
+
+// ---- The Manifold Grid from the import (Rule 5.48; OakBarn Brewery, 2026-12-13: "Since a BruControl config has position of elements could
+// the import put the elements on the manifold grid"; "Add to part of import"; "The ddlb could also be filled as it is known"). Each
+// motorized valve and pump of the file (BruControl had no pipes, so no lines) becomes an EV or P circle where it sat on its Tab: the Tab
+// with the most of them, spread over the whole grid width, and its rows (centres within 20 px) spread evenly over rows 2 to 9 (rows 0
+// and 1 stay free for the vessel circles); two that land
+// on one point: the second takes the nearest free point. Those on another Tab, or with no place, go on the free points of the bottom rows.
+// The vessels go on row 0 over the probe ticked for each on Vessel parts (no tick: no vessel circle; the brewer puts it).
+// Each circle keeps its Label and starts on its Interface and Port (and a Dual Throw valve's second Port) in the Ports pop-up after 🔨 Build.
+// Returns { file (a Manifold Grid file), placed, left (the Labels with no free point) }.
+export const gridKindOf = (it, kinds = {}) => {
+  const k = kinds[it?.key] || (it?.subtype === 'valve' ? 'valve' : it?.subtype === 'pump' ? 'pump' : '');
+  return ['digitalOut', 'pwmOut'].includes(it?.type) && (k === 'valve' || k === 'pump') ? k : '';
+};
+export const gridItems = ip => keptItems(ip).filter(it => gridKindOf(it, ip?.kinds || {}));
+export function gridFromImport(ip, { top = 2 } = {}) {
+  const list = gridItems(ip), labels = ip?.labels || {}, kinds = ip?.kinds || {};
+  const count = {}; for (const it of list) if (it.at) count[it.at.ws] = (count[it.at.ws] || 0) + 1;
+  const ws = Object.keys(count).sort((a, b) => count[b] - count[a])[0];
+  const mid = it => [it.at.x + it.at.w / 2, it.at.y + it.at.h / 2];
+  const on = list.filter(it => it.at && it.at.ws === ws), rest = list.filter(it => !on.includes(it));
+  const xs = on.map(it => mid(it)[0]), ys = on.map(it => mid(it)[1]);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const cols = MG.cols - 1, rows = MG.rows - 1 - top;
+  // the rows go by the old picture's rows, not its height: centres within 20 px are one row, and the rows are spread evenly, so a
+  // valve far above the others does not squeeze all the rest onto two grid rows
+  const ladder = [...new Set(ys)].sort((a, b) => a - b), starts = ladder.filter((y, i) => !i || y - ladder[i - 1] > 20), bands = starts.length;
+  const bandOf = y => starts.filter(s => s <= y).length - 1;
+  const taken = new Set(), key = (c, r) => `${c},${r}`;
+  const nearest = (c, r) => {
+    let best = null;
+    for (let cc = 0; cc < MG.cols; cc++) for (let rr = top; rr < MG.rows; rr++) {
+      if (taken.has(key(cc, rr))) continue;
+      const d = Math.hypot(cc - c, (rr - r) * 1.01) + cc * 1e-6;      // the same distance: the one on the same row, then the one to the left
+      if (!best || d < best.d) best = { c: cc, r: rr, d };
+    }
+    return best;
+  };
+  const circles = [], left = [], used = {};
+  const add = (it, c, r) => {
+    const code = gridKindOf(it, kinds) === 'pump' ? 'P' : 'EV';
+    used[code] = (used[code] || 0) + 1;
+    const label = (typeof labels[it.key] === 'string' && labels[it.key]) || it.lbl || tidyLabel(it.display || '') || tidyLabel(it.name);
+    circles.push({ name: `${code}${used[code]}`, code, col: c, row: r, ...(label ? { label: label.slice(0, 40) } : {}),
+      ...(it.port ? { port: { iface: it.iface, port: it.port, ...(it.close ? { close: it.close } : {}) } } : {}) });
+    taken.add(key(c, r));
+  };
+  // top to bottom, left to right, so the ones in the old picture's rows keep their order
+  for (const it of [...on].sort((a, b) => mid(a)[1] - mid(b)[1] || mid(a)[0] - mid(b)[0])) {
+    const [x, y] = mid(it), c = x1 > x0 ? Math.round((x - x0) / (x1 - x0) * cols) : Math.round(cols / 2), k = bandOf(y), r = top + (bands > 1 ? Math.round(k / (bands - 1) * rows) : Math.round(rows / 2));
+    const p = nearest(c, r); if (p) add(it, p.c, p.r); else left.push(it);
+  }
+  for (const it of rest) { const p = nearest(0, MG.rows - 1); if (p) add(it, p.c, p.r); else left.push(it); }
+  // the vessels on row 0, each over where its Temperature Probe sat (the probes ticked on Vessel parts): HLT, MT or BK, one per vessel
+  const roles = ip?.roles || {}, seen = new Set(), vc = { hlt: 'HLT', mlt: 'MT', bk: 'BK', bkhlt: 'BK' };
+  const probes = (ip?.items || []).filter(it => it.type === 'temperature' && vc[roles[it.key]] && it.at && it.at.ws === ws).sort((a, b) => mid(a)[0] - mid(b)[0]);
+  for (const it of probes) {
+    const one = `${roles[it.key]}|${ip?.vessels?.[it.key] || ''}`; if (seen.has(one)) continue; seen.add(one);
+    const code = vc[roles[it.key]], x = mid(it)[0], c0 = x1 > x0 ? Math.max(0, Math.min(cols, Math.round((x - x0) / (x1 - x0) * cols))) : 0;
+    let c = c0; for (let d = 0; d < MG.cols && taken.has(key(c, 0)); d++) c = [c0 + d, c0 - d].find(q => q >= 0 && q < MG.cols && !taken.has(key(q, 0))) ?? c;
+    if (taken.has(key(c, 0))) continue;
+    used[code] = (used[code] || 0) + 1; taken.add(key(c, 0));
+    const label = (typeof labels[it.key] === 'string' && labels[it.key]) || it.lbl || '';
+    circles.push({ name: `${code}${used[code]}`, code, col: c, row: 0, ...(label ? { label: label.replace(/\s*°[FC]\s*$/i, '').slice(0, 40) } : {}) });
+  }
+  const file = { [MG_FILE_KEY]: 1, cols: MG.cols, rows: MG.rows, circles, lines: [] };
+  return { file, placed: circles.length, left: left.map(it => it.lbl || it.name), tab: ws || '' };
+}
+// the grid read from it, checked by the grid's own rules (mgFromFile)
+export const gridModelFromImport = ip => { const g = gridFromImport(ip); return { ...g, ...mgFromFile(g.file) }; };
+
+// ---- The vessels the Importer's file shows (OakBarn Brewery, 2026-12-14: "In the json, figure out how many vessels it sees"; he
+// confirmed the 7 it found in his file, "and the retired is a good way to put it"). Read only, for the import branch of the Setup
+// Interview. On the Ports: each heater (an element, a gas burner, a RIMS) is one vessel, joined with the other heaters named like it
+// (Big Mac Hysteresis and Old Big Mac Duty Cycle) or running on the same probe (Radiator Duty Cycle and Quadzilla PID), with the probes it
+// runs on or is named like, and its Igniter and Contactor. In the Scripts: a numbered vessel menu ("1 = Radiator\n2 = Big Mac\n3 =
+// Brewzilla ...") whose other entries name vessels with nothing on a Port (run by hand). A vessel whose heaters are all Retired is Retired.
+// [{ n, label, role, source: 'ports' | 'scripts', heat, retired, heaters, probes, igniters, contactors }]
+const RIMS = /\b(rims|herms)\b/i;
+const MENU_NOT = /\b(not|none|choice|choose|cancel|exit|quit|skip|other|all|both|back|yes|no)\b/i;
+const VESSEL_LABEL_DROP = /°\s*[FC]\b|\b(temp(erature)?|probe|out|return|body)\b/gi;
+const titled = l => l.map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
+export function vesselsFromFile(obj) {
+  const { items } = portsFromFile(obj);
+  const probes = items.filter(it => it.type === 'temperature');
+  // a RIMS (or HERMS) heater by its name: its PWM, control or heat output (not a valve named after it, HermsWort_On)
+  const isRims = it => RIMS.test(words(it)) && (it.type === 'pwmOut' || isHeater(it) || /\b(control|cntl|pwm|heat)\b/i.test(words(it))) && !['valve', 'pump'].includes(it.subtype);
+  const heaters = items.filter(it => (isHeater(it) || isRims(it)) && it.type !== 'temperature' && !isContactor(it) && !isIgniter(it) && it.subtype !== 'pump');
+  // join heaters: named alike, or the same probe
+  const group = new Map(heaters.map(h => [h.key, h.key]));
+  const top = k => { while (group.get(k) !== k) k = group.get(k); return k; };
+  const join = (a, b) => { const x = top(a), y = top(b); if (x !== y) group.set(y, x); };
+  // a RIMS joins only the other RIMS parts (RIMS_Radiator_Control is the RIMS, not the Radiator)
+  // the same word with two different numbers is two vessels (Ferm1Heat and Ferm2Cool)
+  const nums = it => { const m = new Map(); for (const [, w, d] of words(it).matchAll(/([A-Za-z]{2,})(\d+)/g)) if (!/^(wo|b|h|v|mb|vgc|duty|k)$/i.test(w)) m.set(w.toLowerCase(), d); return m; };
+  const numsClash = (a, b) => { const x = nums(a), y = nums(b); return [...x].some(([w, d]) => y.has(w) && y.get(w) !== d); };
+  const near = (a, b) => alike(a, b) && !numsClash(a, b);
+  const like = (a, b) => isRims(a) || isRims(b) ? isRims(a) && isRims(b) : near(a, b);
+  for (const a of heaters) for (const b of heaters) if (a.key < b.key && ((a.probe && a.probe === b.probe) || like(a, b))) join(a.key, b.key);
+  const sets = new Map(); for (const h of heaters) { const t = top(h.key); sets.set(t, [...(sets.get(t) ?? []), h]); }
+  const roleOf = list => { if (list.some(isRims)) return 'mlt'; const t = list.map(words).join(' '); if (/\b(ferm\w*|fv|conical|unitank)\b/i.test(t.replace(/(\D)(\d)/g, '$1 $2'))) return 'fv';
+    const hit = ROLE_WORDS.filter(([, re]) => re.test(t)); return hit.length === 1 ? hit[0][0] : ''; };
+  // each Igniter and Contactor goes with ONE vessel: the one whose heater it is named like, else the RIMS it is named for
+  const lists = [...sets.values()], ownerOf = new Map();
+  for (const it of items.filter(x => isContactor(x) || isIgniter(x))) {
+    const byName = lists.filter(l => l.some(h => !isRims(h) && near(it, h))), byRims = lists.filter(l => l.some(isRims) && RIMS.test(words(it)));
+    const pick = byName.length === 1 ? byName[0] : byName.length ? null : byRims.length === 1 ? byRims[0] : null;
+    if (pick) ownerOf.set(it.key, pick);
+  }
+  const usedProbes = new Set(), out = [];
+  for (const list of lists) {
+    const role = roleOf(list);
+    const rims = list.some(isRims);
+    const mine = probes.filter(p => !usedProbes.has(p.key) && (list.some(h => h.probe === p.key) || (!rims && list.some(h => near(p, h))) || (role === 'mlt' && /\b(mash|mlt|mt)\b/i.test(words(p)))));
+    for (const p of mine) usedProbes.add(p.key);
+    const others = items.filter(it => ownerOf.get(it.key) === list);
+    const own = mine.find(p => list.some(h => h.probe === p.key || near(p, h))) || mine[0];
+    const fromProbe = str(own?.display || (/[_]/.test(str(own?.name)) ? '' : str(own?.name).replace(/([a-z0-9])([A-Z])/g, '$1 $2')) || '').replace(VESSEL_LABEL_DROP, '').replace(/\s+/g, ' ').trim();
+    const label = (rims ? 'Mash Tun' : fromProbe || titled(nameStem(list.find(h => !isRetired(h)) || list[0]))).slice(0, 40);
+    const brief = it => ({ key: it.key, name: it.name, ...(it.display ? { display: it.display } : {}), ...(isRetired(it) ? { retired: true } : {}) });
+    out.push({ label, role, source: 'ports', heat: rims ? 'rims' : role === 'fv' ? 'fermentor' : list.some(isGas) ? 'gasburner' : 'element', retired: list.every(isRetired),
+      heaters: list.map(h => ({ ...brief(h), ...(h.method ? { method: h.method } : {}) })), probes: mine.map(brief),
+      igniters: others.filter(isIgniter).map(brief), contactors: others.filter(isContactor).map(brief) });
+  }
+  // the Scripts' numbered vessel menus: a menu is a vessel menu when two or more of its entries are vessels found on the Ports
+  const known = new Set(out.flatMap(v => [squash(v.label), ...v.heaters.map(h => squash(nameStem(h).join('')))]).filter(Boolean));
+  const extra = new Map();
+  for (const sc of obj?.bru?.scripts ?? []) {
+    for (const line of String(sc?.text ?? '').split('\n')) {
+      const entries = [...line.matchAll(/(?:^|\\n|")\s*\d{1,2}\s*=\s*([A-Za-z][A-Za-z0-9 ]{1,24}?)\.?\s*(?=\\n|"|$)/g)].map(m => m[1].trim());
+      if (entries.length < 3 || entries.filter(e => known.has(squash(e))).length < 2) continue;
+      for (const e of entries) if (!MENU_NOT.test(e) && e.split(/\s+/).length <= 3 && !known.has(squash(e)) && !extra.has(squash(e))) extra.set(squash(e), { label: e.slice(0, 40), script: sc.name });
+    }
+  }
+  for (const v of extra.values()) out.push({ label: v.label, role: '', source: 'scripts', script: v.script, heat: '', retired: false, heaters: [], probes: [], igniters: [], contactors: [] });
+  return out.map((v, i) => ({ n: i + 1, ...v }));
+}
+// the Vessels page rows as the file's vessels list (the Setup Interview counts and names them): a Cold Side row is a fermentor; Used for
+// and Heated as ticked (Gas -> gasburner, Electric -> element, Not Heated -> none); the guessed vessel of the same name gives its heaters and probes
+export function pageVessels(rows, guessed = []) {
+  const low = x => String(x ?? '').trim().toLowerCase();
+  return (rows || []).filter(v => v && String(v.name ?? '').trim()).map(v => {
+    const d = v.details || {}, cold = v.side === 'cold', g = (guessed || []).find(x => low(x?.label) === low(v.name));
+    const heat = cold ? 'fermentor' : d.heat === 'gas' ? 'gasburner' : d.heat === 'element' ? 'element' : 'none';
+    return { label: String(v.name).trim(), role: cold ? 'fv' : d.use || g?.role || '', source: 'you', heat,
+      ...(Number.isFinite(d.volume) ? { volume: d.volume } : {}), heaters: g?.heaters ?? [], probes: g?.probes ?? [] };
+  });
+}

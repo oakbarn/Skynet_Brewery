@@ -33,8 +33,9 @@ export const POT_VALVES = [['mballElbow', 'Manual Ball Valve with Elbow'], ['mot
   // no valve, the opening left open (OakBarn Brewery, 2026-11-29, the Setup Interview's Manual Valves: "Also add None")
   // None is Open IP (OakBarn Brewery, 2026-12-05, his Tangential Valve picture: "None becomes Open IP")
   ['none', 'Open IP']];      // KISS (OakBarn Brewery, 2026-11-30): no words in ( ) on a dropdown; they are in the hover help
-// an Additional IP: open, or closed with an End Cap
-export const POT_IP_END = [['open', 'Open'], ['cap', 'End Cap (closed)']];
+// an Additional IP's Fitting: the same list as the Drain Valve (OakBarn Brewery, 2026-12-13, his vessel box picture: "get rid of 14c and
+// replace with fitting"); End Cap (closed) closes it, Open IP leaves it open
+export const potFitMotor = f => /motor|mbfly/i.test(String(f || ''));      // a Motorized valve: its Device is picked or added on the Build Tab
 // a Mash Tun's False Bottom (2026-11-27 8:32 PM): its Height above the Bottom. The Outlet is below it, so the Outlet keeps its usual height
 // ("the Outlet is below the false bottom so the standard height is probably correct"); blank = none
 export const potIsMash = w => /mash/i.test(String(w.vtype || ''));
@@ -54,26 +55,30 @@ export const POT_PROBE = [['centerOut', 'Front Mid Low Center'], ['left', 'Front
 export const POT_PROBE_TIP = 'Where the probe is. Front Mid Low Center: above the Drain, about 5.5 in off the bottom.';
 // External (OakBarn Brewery, 2026-12-06: "For Temperatures need to add External Temperature and treat like a Dial Gauge"): read on its own
 // controller (a Peltier's, an All in One's), never by Skynet: no Device, no Interface, like an Analog Gauge
-export const POT_TEMP = [['electronic', 'Electronic'], ['analog', 'Analog Gauge'], ['external', 'External'], ['none', 'None']];
+// "Electronic should be Skynet Controlled Electronic" (OakBarn Brewery, 2026-12-08)
+export const POT_TEMP = [['electronic', 'Skynet Controlled Electronic'], ['analog', 'Analog Gauge'], ['external', 'External'], ['floating', 'Floating Thermometer'], ['instant', 'Instant Read Thermometer'], ['none', 'None']];
+// thermometers read by hand that are not on the vessel (OakBarn Brewery, 2026-12-08: "Add Floating to the One Pot Choice and Instant Read"):
+// no IP, no Device, no Port; on every vessel's 4. Probe Type list after Analog Gauge and External Controlled
+export const HAND_TEMPS = [['floating', 'Floating Thermometer'], ['instant', 'Instant Read Thermometer']];
 // the 4. Probe Type list (OakBarn Brewery, 2026-12-07, his Vessel # 1 picture: "Add Analog Gauge, External Controlled"): after the probes
 export const PROBE4_MORE = [['analog', 'Analog Gauge'], ['external', 'External Controlled']];
 // its pick back into the vessel's answers: Analog Gauge or External Controlled is the Temperature; a probe is Electronic with that Probe Type
 export function probe4Read(w) {
   if (w._probe4 !== undefined && w.tempKind && w.tempKind !== 'none') {
-    if (PROBE4_MORE.some(([k]) => k === w._probe4)) w.tempKind = w._probe4; else { w.tempKind = 'electronic'; w.probeType = w._probe4; }
+    if ([...PROBE4_MORE, ...HAND_TEMPS].some(([k]) => k === w._probe4)) w.tempKind = w._probe4; else { w.tempKind = 'electronic'; w.probeType = w._probe4; }
   }
   w._probe4 = w.tempKind === 'electronic' ? w.probeType || '' : w.tempKind; return w;
 }
 export const TEMP_READ = k => k === 'electronic';      // only an Electronic probe is read by Skynet (has a Device and a Port)
-export const TEMP_KIND_TIP = 'Electronic: a probe Skynet reads. Analog Gauge: a dial you read yourself. External: shown on its own controller; Skynet cannot read it.';
-export const DEF_TEMP_TIP = 'What a new vessel\'s Temperature starts as. Electronic: a probe Skynet reads. Analog Gauge: a dial you read yourself. External: shown on its own controller; Skynet cannot read it.';
+export const TEMP_KIND_TIP = 'Skynet Controlled Electronic: a probe Skynet reads. Analog Gauge: a dial you read yourself. External: shown on its own controller; Skynet cannot read it.';
+export const DEF_TEMP_TIP = 'What a new vessel\'s Temperature starts as. Skynet Controlled Electronic: a probe Skynet reads. Analog Gauge: a dial you read yourself. External: shown on its own controller; Skynet cannot read it.';
 export const EXTERNAL_ACK = ['External Temperature', ['Skynet cannot read an External Temperature: it is shown on its own controller.', 'You watch it and control the heat or cooling by hand.']];
-export const tempKindOk = k => POT_TEMP.some(([x]) => x === k) && k !== 'none';
+export const tempKindOk = k => POT_TEMP_PICK.some(([x]) => x === k);      // a Temperature a new vessel can start on (never None or a hand thermometer)
 // the 4. Temperature drop down: only Electronic and Analog Gauge (OakBarn Brewery, 2026-12-05, his Temperature Defaults picture: None
 // crossed out); no temperature is the vessel's Temperature Tick Box left unticked
-export const POT_TEMP_PICK = POT_TEMP.filter(([k]) => k !== 'none');
+export const POT_TEMP_PICK = POT_TEMP.filter(([k]) => k !== 'none' && !HAND_TEMPS.some(([x]) => x === k));
 export const POT_TEMP_MOUNT = [['thermowell', 'Thermowell'], ['direct', 'Direct']];
-export const potHasTemp = w => w.tempKind !== 'none' && w.probe !== 'none';
+export const potHasTemp = w => w.tempKind !== 'none' && w.probe !== 'none' && !HAND_TEMPS.some(([k]) => k === w.tempKind);      // a hand thermometer is not on the vessel
 // Level or Float 1 and 2 (2026-11-27 8:29 PM): its Location, its Height from the Bottom, Normally Closed or Normally Open
 export const POT_FLOAT_LOC = [['none', 'None'], ['left', 'Left'], ['right', 'Right'], ['front', 'Front'], ['back', 'Back']];
 export const POT_FLOAT_NC = [['nc', 'Normally Closed'], ['no', 'Normally Open']];
@@ -82,8 +87,19 @@ export const POT_TANGENTIAL = [['left', 'Front Low Left'], ['right', 'Front Low 
 export const POT_TANGENTIAL_TIP = 'Front Low Left and Front Low Right: about 1.5 in off the bottom.';
 export const POT_SIGHT = [['left', 'Left'], ['right', 'Right'], ['none', 'None']];
 export const POT_VOLSENSOR = [['right', 'Back Low Right'], ['left', 'Back Low Left'], ['back', 'Back Low Center'], ['none', 'None']];
+// what a vessel is Used for: the Setup Interview's list (Rule 2.75), also the Importer's Vessels page ticks (Rule 15.4)
+export const VESSEL_USES = [['bk', 'Boil Kettle (BK)'], ['hlt', 'Hot Liquor Tank (HLT)'], ['bkhlt', 'BK and HLT'], ['mlt', 'Mash Tun (MLT)'], ['aio', 'All in One'], ['other', 'Other']];
 export const POT_HEAT = [['element', 'Electric Heating Element(s)'], ['gas', 'Gas Burner'], ['none', 'Not heated']];
-export const POT_HEATER = [['backRight', 'Back Mid Low Right, 2 in TC'], ['backLeft', 'Back Mid Low Left, 2 in TC'], ['none', 'None']];
+// where a Heating Element goes in: any place of the Vessel Layout, Front or Back, the usual ones first (OakBarn Brewery, 2026-12-14, 804 test
+// 4.27 picture: "DDLB choices too limited. This one is Back Center Mid Low, so do not restrict so much, it could be almost anywhere"; it
+// was Back Mid Low Right or Left only). The key is the Vessel Layout place (bmlr: Back Mid Low Right); its height is 10C. Heater Height
+const PLACE_X = { hl: 0.06, hr: 0.94, ml: 0.06, mr: 0.94, mll: 0.22, mlc: 0.5, mlr: 0.8, ll: 0.06, lc: 0.5, lr: 0.94 };
+const PLACE_WORDS = { hl: 'High Left', hr: 'High Right', ml: 'Middle Left', mr: 'Middle Right', mll: 'Mid Low Left', mlc: 'Mid Low Center', mlr: 'Mid Low Right', ll: 'Low Left', lc: 'Low Center', lr: 'Low Right' };
+const HEATER_ORDER = ['bmlr', 'bmll', 'bmlc', 'blc', 'blr', 'bll', 'bmr', 'bml', 'bhr', 'bhl', 'fmlc', 'fmlr', 'fmll', 'flc', 'flr', 'fll', 'fmr', 'fml', 'fhr', 'fhl'];
+export const POT_HEATER = [...HEATER_ORDER.map(k => [k, `${k[0] === 'b' ? 'Back' : 'Front'} ${PLACE_WORDS[k.slice(1)]}, 2 in TC`]), ['none', 'None']];
+export const isHeaterPlace = k => HEATER_ORDER.includes(k);
+// a second Heating Element starts at the same height on the other side
+export const heaterOther = k => { const m = /^([bf])(.*?)([lrc])$/.exec(k || ''); if (!m) return 'bmll'; const o = `${m[1]}${m[2]}${m[3] === 'l' ? 'r' : 'l'}`; return isHeaterPlace(o) ? o : 'bmll'; };
 export const POT_GAS = [['ng', 'Natural Gas'], ['hplp', 'High Pressure Propane'], ['lplp', 'Low Pressure Propane']];
 export const POT_IGNITER = [['none', '(none)'], ['flat', 'Flat Plate (no Safety)'], ['pilotValve', 'Pilot with Valve Control'], ['pilot', 'Pilot (no Safety)']];
 // "Big Warning on Gas to follow all safety precautions. And they are responsible for all Safety when using Gas. It can Kill or cause a
@@ -131,7 +147,7 @@ export const POT_SIDES = [['f', 'Front'], ['b', 'Back']];
 // a new builder's answers: the first choice of each ("make that first choice")
 export function potStart(over = {}) {
   return { label: '', vtype: 'Brew Kettle', units: 'US', vheight: '', diameter: '', outlet: 'low', outletValve: 'mballElbow', tempKind: 'electronic', probeType: '', tempMount: 'thermowell', probe: 'centerOut',
-    tangential: 'left', tangentialValve: 'mballElbow', sight: 'none', volSensor: 'none', heat: 'none', heater: 'backRight', heaterHt: POT_IN.heater,
+    tangential: 'left', tangentialValve: 'mballElbow', sight: 'none', volSensor: 'none', heat: 'none', heater: 'bmlr', heaterHt: POT_IN.heater,
     heater2: 'none', heater2Ht: POT_IN.heater, gas: 'ng', igniter: 'none', sparge: 'none', spargeShut: 'none', spargeTee: 'none', steam: 'none',
     steamReducer: 'none', steamIp: '1.5', falseBottom: '', float1: 'none', float1Ht: '', float1Nc: 'nc', float2: 'none', float2Ht: '', float2Nc: 'nc', herms: 'none', hermsMat: 'copper', hermsIn: 'high', fctl: 'none', extras: {}, ...over };
 }
@@ -189,7 +205,8 @@ export function potSpots(w) {
   }
   if (w.heat === 'element') for (const [k, ht, n] of [['heater', 'heaterHt', 1], ['heater2', 'heater2Ht', 2]]) {
     if (w[k] === 'none' || !w[k]) continue;
-    add('element' + n, `Heater ${n}`, 'element', at(w, backAcross(w[k]), +w[ht] > 0 ? +w[ht] : len(w, POT_IN.heater)), { back: true, std: 'TC 2' });
+    if (!isHeaterPlace(w[k])) continue;
+    add('element' + n, `Heater ${n}`, 'element', at(w, PLACE_X[w[k].slice(1)], +w[ht] > 0 ? +w[ht] : len(w, POT_IN.heater)), { back: w[k][0] === 'b', std: 'TC 2' });
   }
   if (w.herms === 'dropin') {      // Drop In: both ends over the rim, the Inlet on the left, the Outlet on the right
     const [ki, ko] = potHermsKeys(w.herms), up = b.H + b.rim * 0.6;
@@ -219,7 +236,7 @@ export function potTaken(w) {
   else if (w.probe === 'backLeft') t.add('bmll'); else if (w.probe === 'backCenter') t.add('bmlc'); else if (w.probe === 'backRight') t.add('bmlr');
   if (w.tangential === 'left') t.add('fll'); if (w.tangential === 'right') t.add('flr');
   if (w.volSensor === 'back') t.add('blc'); else if (w.volSensor === 'left') t.add('bll'); else if (w.volSensor === 'right') t.add('blr');
-  if (w.heat === 'element') for (const k of [w.heater, w.heater2]) { if (k === 'backLeft') t.add('bmll'); if (k === 'backRight') t.add('bmlr'); }
+  if (w.heat === 'element') for (const k of [w.heater, w.heater2]) if (isHeaterPlace(k)) t.add(k);
   if (w.sparge === 'left') t.add('fhl'); if (w.sparge === 'right') t.add('fhr');
   if (w.herms && w.herms !== 'none' && w.herms !== 'dropin') for (const c of w.herms.slice(0, 2)) t.add(c === 'l' ? 'fml' : 'fmr');      // a Drop In uses no place on the wall
   if (w.steam === 'left') t.add('fhl'); if (w.steam === 'right') t.add('fhr');
@@ -234,10 +251,10 @@ export function potProblems(w) {
   if (w.sparge !== 'none' && w.sparge === w.steam) out.push('The Sparge Return and the Steam Slayer are both High on the same side. Put one on the other side.');
   if (w.heat === 'element') {
     if (w.heater === 'none' && w.heater2 !== 'none') out.push('Pick Heater 1 before Heater 2.');
-    if (w.heater !== 'none' && w.heater === w.heater2) out.push('Heater 1 and Heater 2 are on the same side. Put Heater 2 on the other side.');
+    if (w.heater !== 'none' && w.heater === w.heater2) out.push('Heater 1 and Heater 2 are in the same place. Put Heater 2 in another place.');
     for (const [k, ht, n] of [['heater', 'heaterHt', 1], ['heater2', 'heater2Ht', 2]]) if (w[k] !== 'none' && !(+w[ht] > 0 && +w[ht] < +w.vheight)) out.push(`Type Heater ${n}'s Height above the Bottom (${u}, more than 0 and below the Height).`);
   }
-  if (w.fctl && w.fctl !== 'none' && (!potHasTemp(w) || !TEMP_READ(w.tempKind))) out.push('A Fermentor Control needs an Electronic Temperature probe: pick it and where it is.');
+  if (w.fctl && w.fctl !== 'none' && (!potHasTemp(w) || !TEMP_READ(w.tempKind))) out.push('A Fermentor Control needs a Skynet Controlled Electronic Temperature probe: pick it and where it is.');
   if (potIsMash(w) && String(w.falseBottom ?? '').trim() !== '' && !(+w.falseBottom >= 0 && +w.falseBottom < +w.vheight)) out.push(`The False Bottom's Height above the Bottom is ${u}, 0 or more and below the Height (blank: none).`);
   for (const n of [1, 2]) if (w['float' + n] && w['float' + n] !== 'none' && !(+w[`float${n}Ht`] > 0 && +w[`float${n}Ht`] < +w.vheight)) out.push(`Type Level or Float ${n}'s Height from the Bottom (${u}, more than 0 and below the Height).`);
   return out;

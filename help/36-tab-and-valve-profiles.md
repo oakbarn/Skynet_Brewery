@@ -64,4 +64,4 @@ You pick the Valve Profile **only when you make a new valve**: in Edit layout, *
 
 ## Pump Profile
 
-A new pump always starts on the **Default Pump Profile**: Right, no Cover, Hose, and the Green Glow Ring Overlay. There is no Pump Profile pick in the Pump Add box or the Setup Interview, and no Pump Profile tab on the ☰ Menu (OakBarn Brewery, 2026-11-30: hardly anyone makes their own). Change any box of the new pump in its Add box or its Properties.
+A new pump always starts on the **Default Pump Profile**: Right, no Cover and Hose, with the **Overlay** set in ☰ Menu > Default settings > Pumps > **Overlay** (the Lightning Bolt to start). There is no Pump Profile pick in the Pump Add box or the Setup Interview, and no Pump Profile tab on the ☰ Menu (OakBarn Brewery, 2026-11-30: hardly anyone makes their own). Change any box of the new pump in its Add box or its Properties.

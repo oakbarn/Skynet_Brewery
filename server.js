@@ -18,7 +18,9 @@ function brainIps() {
   } catch { return []; }
 }
 import { fileURLToPath } from 'node:url';
-import { readStandby, writeStandby, clearStandby, onBrainComputer, otherScreens, startAgain } from './lib/brainstate.js';
+import { readStandby, writeStandby, clearStandby, onBrainComputer, otherScreens, startAgain, spawnInBackground } from './lib/brainstate.js';
+import { brainJob } from './lib/startbrain.js';
+import net from 'node:net';
 import { writeStopKey, removeStopKey, stopAllowed } from './lib/stoppanel.js';
 import { openAppWindow, closeAppWindow, openInDefaultBrowser } from './lib/appwindow.js';
 import { DONATE_LINK } from './lib/donation.js';
@@ -42,11 +44,16 @@ import { Hardware } from './lib/hardware.js';
 import { parseWifiReport, hydroFor, decodeBle, hydroForBle } from './public/hydrometer.js';
 import { importBeerXml } from './lib/beerxml.js';
 import { Control } from './lib/control.js';
+import { addNewBrewDay } from './lib/newbrewday.js';
+import { addManifoldSets, addManifoldIso } from './lib/manifoldcatchup.js';      // Manifold Sets for a Schema saved before them (Rule 16.17)
 import { listSamples, loadSample } from './lib/samples.js';
 import { Schemas, tabLockedMsg } from './lib/schemas.js';
 import { cleanTransfers, cleanFirst, cleanLowFactor, isTank } from './public/transfers.js';
+import { cleanSets, twiceNamed } from './public/manifoldsets.js';      // Manifold Sets (Rule 16.17)
 import { pushRateGlobals } from './lib/xferglobals.js';
-import { importFolder, listSchemaFiles, readSchemaFile } from './lib/importer.js';
+import { importFolder, listSchemaFiles, listJsonFiles, IMPORT_LATEST, readSchemaFile } from './lib/importer.js';
+import { isMediaFile, writeMediaFiles, mediaFileName } from './lib/importmedia.js';
+import { portsFromFile } from './public/importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
 import { THEME_KEYS, forceLookOnTabs, restoreTabs } from './public/themes.js';
 import { EquipmentProfiles, withVolumes, lockedMsg as lockedMsgFor } from './lib/equipment.js';
 import { ProfileStore, PROFILE_KINDS, DEFAULT_PUMP_OVERLAY, DEFAULT_VALVE_OVERLAY, NEW_TAB_KEYS } from './lib/profiles.js';
@@ -64,6 +71,7 @@ import { helpPictureSvg } from './lib/helppictext.js';
 import { MediaFiles } from './lib/mediafiles.js';
 import { FileMove, missingMedia, ownMedia } from './lib/filemove.js';
 import { MqttBridge, isShared, itemRule, cleanItems } from './lib/mqtt.js';
+import { seal } from './lib/seal.js';
 import { plain } from './lib/values.js';
 import { Help, IMPORTER_HELP } from './lib/help.js';
 import { englishPieces, exportParts, importParts, keepEnglish, ownKeep, saveOwnKeep, userLanguage, userBalloons, userStatus, userFonts, addUserFont, removeUserFont, packageFonts, fontsCss, fontFileName, FONT_TYPES, PART_KB } from './lib/helplang.js';
@@ -120,6 +128,8 @@ const HELP = path.resolve(process.env.BREWPANEL_HELP ?? path.join(ROOT, 'help'))
 // Processes greyed out. Signing in: the Importer makes a random one-time key (SKYNET_IMPORT_KEY, at least 32 characters) and opens
 // the page with it once; the page then keeps it in its own cookie. Without that key nobody is signed in.
 const IMPORT_BUILD = process.env.SKYNET_IMPORT_BUILD === '1';
+// a program answering on this port of this computer (the Importer, for the Setup Interview's .brucfg Import)
+const portListening = port => new Promise(done => { const k = net.connect({ host: '127.0.0.1', port }); k.setTimeout(1000, () => { k.destroy(); done(false); }); k.once('connect', () => { k.destroy(); done(true); }); k.once('error', () => done(false)); });
 const IMPORT_KEY = IMPORT_BUILD && String(process.env.SKYNET_IMPORT_KEY ?? '').length >= 32 ? String(process.env.SKYNET_IMPORT_KEY) : '';
 const IMPORT_COOKIE = 'skynet_import_build';
 
@@ -211,11 +221,31 @@ const help = new Help(HELP, null, 'en', HELP_USER);                 // Help tab:
 engine.on('started', n => logger.scriptStarted(n));
 engine.on('started', n => broadcast('started', { script: n }));      // Panel Update 13 item 4: the Output's Reset every Start
 if (moved) for (const l of moved.lines) engine.print('system', l);
-const mqtt = new MqttBridge(store, engine);
+// The MQTT broker password is locked like the email app password (Rule 8.5, lib/seal.js): a plain one is locked when the Brain
+// starts and after a Config Editor save; lib/mqtt.js unlocks it only to connect. It never goes to a browser.
+function lockMqttPassword() {
+  const c = store.config.mqtt;
+  if (c?.password && seal(DATA, c.password) !== c.password) { c.password = seal(DATA, c.password); store.writeConfig(); }
+}
+lockMqttPassword();
+const mqtt = new MqttBridge(store, engine, { dataDir: DATA });
 if (!STANDBY) mqtt.start();
 // Schemas (the Schema dropdown at the top) and Equipment Profiles (☰ Menu > Equipment Profile)
 const profiles = new EquipmentProfiles(path.join(path.dirname(CONFIG), 'equipment'));
 const schemas = new Schemas(store, { engine, hw, profiles });
+// New Brew Day (Rule 16.16, lib/newbrewday.js): a Schema with a Start Brew Day button gets its New Brew Day button and Process once,
+// when the Brain starts and when a Schema or a sample is loaded, so an update brings it without loading the sample again
+const catchUpNewBrewDay = () => {
+  if (IMPORT_BUILD) return;
+  try { const r = addNewBrewDay(store, engine); if (r.widgets.length || r.process) console.log(`New Brew Day added: ${[...r.widgets, ...(r.process ? ['Process BrewDay_New'] : [])].join(', ')}`); }
+  catch (e) { console.error(`New Brew Day not added: ${e.message}`); }
+  // Manifold Sets (Rule 16.17, lib/manifoldcatchup.js): the Transfer Profile rows of a Schema saved before them get their Skynet Sets, once
+  try { const m = addManifoldSets(store); if (m.rows.length) { console.log(`Manifold Sets added: ${m.sets.join(', ') || 'none new'} (Transfer Profile rows: ${m.rows.length})`); try { broadcast('config', {}); } catch { } } }
+  catch (e) { console.error(`Manifold Sets not added: ${e.message}`); }
+  // the Isolation Valve (Rule 16.17): the Skynet Sets the rows pick get their last motorized Open valve ticked, once
+  try { const iso = addManifoldIso(store); if (iso.length) { console.log(`Isolation Valves set: ${iso.join(', ')}`); try { broadcast('config', {}); } catch { } } } catch (e) { console.error(`Isolation Valves not set: ${e.message}`); }
+};
+schemas.onLoaded = catchUpNewBrewDay;
 // Mash and Boil Profiles (Menu > Mash Profile / Boil Profile), shared by every Schema
 const brewProfiles = Object.fromEntries(Object.keys(PROFILE_KINDS).map(k => [k, new ProfileStore(path.join(path.dirname(CONFIG), 'profiles', k), k)]));
 schemas.tabLooks = brewProfiles.tab;      // a Tab Profile is only copied onto a Tab, never linked (Rule 2.62 #9)
@@ -256,6 +286,7 @@ try {
   const n = Object.values(brewProfiles).reduce((a, ps) => a + ps.keepMetric(), 0) + profiles.keepMetric() + templates.keepMetric();
   if (n) console.log(`Kept in metric (Rule 2.59): ${n} saved profile${n > 1 ? 's' : ''} and template${n > 1 ? 's' : ''} turned from US units`);
 } catch (e) { console.log('Metric numbers: ' + e.message); }
+engine.mqtt = mqtt;      // ha_power_on, wait_ha, shutdown_ha: Home Assistant powered by a relay only on brew days (Rule 6.42)
 engine.templates = templates;      // place_Chiller = Immersion_Chiller, BK_Vessel picks a Chiller Template (Rule 5.42)
 // The Standard Skynet Brew Process (☰ Menu > Brew Process): Skynet Process Templates ship in templates/process, User ones live
 // in config/process_templates. skn_rcp_ Recipe values use the Default tab's Mash and Boil Profiles while no Recipe is loaded.
@@ -270,8 +301,11 @@ const boilProfileOf = rc => brewProfiles.boil.list().find(x => x.id === (rc?.boi
 // A hop alert turns On the Alarm Widgets that show the hop alerts (OakBarn Brewery, 2026-12-05, Rules 17.4, 17.20): no bar on top. With none
 // on a Tab, the Process log says so with the alert's words. Every screen still gets it for the voice.
 const sendHopAlert = a => {
-  const alarms = hopAlertToAlarms(store, a);
+  const alarms = hopAlertToAlarms(store, a, store.config.brewDefaults ?? {});
   if (!alarms.length) engine.print('system', `Hop alert: ${a.text} (no Alarm on a Tab shows the hop alerts: switch on Shows the hop alerts on a Pre-Hop or User Alarm)`);
+  // "Add the Hops would be an Alarm that needs to pause to be clicked before proceeding. The Pre Hop alarm does not need to be clicked to
+  // proceed" (OakBarn Brewery, 2026-12-11): a drop holds the Process that runs the hop alerts until it is clicked; a warning never does
+  if (a.kind === 'drop' && /^Process /.test(a.by ?? '')) engine.hopHold(a.by.slice(8), a, alarms);
   broadcast('hopAlert', { ...a, alarms });
 };
 const hopAlerts = new HopAlerts({ store, timers: engine.brewTimers, clock: () => clock.now(), send: sendHopAlert, defaults: () => store.config.brewDefaults ?? {}, recipe: currentRecipe, boilProfile: boilProfileOf });
@@ -305,9 +339,19 @@ engine.onRecipe = (cmd, args, by) => {
   }
   if (cmd === 'start') return hopAlerts.start(args[0], `Process ${by}`, args[1]);
   if (cmd === 'stop') return hopAlerts.stop() ? 'Hop alerts stopped' : 'Hop alerts were not running';
-  if (cmd === 'alert') return hopAlerts.sendAlert(args[0]);      // hop_alert "Mash" (Rule 17.20)
+  if (cmd === 'alert') return hopAlerts.sendAlert(args[0], `Process ${by}`);      // hop_alert "Mash" (Rule 17.20)
 };
+// Hop alerts are Skynet back house (OakBarn Brewery, 2026-12-11: "And the prehop warning is skynet back house"; "All Hop warning should
+// work in manual mode"): the Brain runs them by itself. When a Process starts the boil timer (skn_Boil_Timer, or the Brew Process's
+// Boil timer pick) and none are running, the Brain starts them on that timer; its drops hold that Process. They never act on a Device.
+engine.on('timerStart', ({ name, process }) => {
+  const boil = brewSetup(store.config).fields?.Boil_Timer;
+  if (name !== 'skn_Boil_Timer' && name !== boil) return;
+  if (hopAlerts.run || !currentRecipe()) return;
+  try { engine.print(process, `Skynet: ${hopAlerts.start(name, `Process ${process}`)}`); } catch (x) { engine.print(process, `Skynet: no hop alerts (${x.message})`); }
+});
 if (schemas.ensure()) console.log(`Your setup is now the Schema "${store.config.schema.name}" (config/schemas)`);
+catchUpNewBrewDay();      // New Brew Day for the Schema loaded now (Rule 16.16)
 // no daily backup: a Schema is backed up every time a change is saved (OakBarn Brewery, 2026-11-13, Rule 9.17)
 
 // ---------------- live updates to browsers (Server-Sent Events) ----------------
@@ -328,7 +372,7 @@ function broadcast(type, data) {
 }
 function flush() { if (Object.keys(pending).length) { broadcast('values', pending); pending = Object.create(null); } }
 store.on('change', (name, prop, v) => {
-  if (prop === 'active' && v === false) hopAlarmOff(store, name);      // the next hop alert starts a new text
+  if (prop === 'active' && v === false) { hopAlarmOff(store, name); engine.hopSweep(); }      // the next hop alert starts a new text; a hop drop clicked Off lets its Process go on
   // a Momentary button's short "true" is sent at once so every screen sees the flash
   if (v === false && pending[name]?.[prop] === true) flush();
   (pending[name] ??= {})[prop] = plain(v);
@@ -399,7 +443,7 @@ const power = IMPORT_BUILD || STANDBY ? null : new BrainPower({ store, engine, h
 const flame = IMPORT_BUILD ? null : new FlameWatch({ store, notify: list => broadcast('flameOut', list), log: text => { console.log(text); engine.print('system', text); } });
 flame?.start(() => clock.now());      // the simulator's clock, so a faster simulation counts the minutes faster too
 // each time a gas burner turns on: its Igniter for 10 s, then its Burner Lit Alarm until acknowledged (OakBarn Brewery, 2026-12-07, Rule 2.75)
-const burnerLight = IMPORT_BUILD ? null : new BurnerLight({ store, log: text => { console.log(text); engine.print('system', text); } });
+const burnerLight = IMPORT_BUILD ? null : new BurnerLight({ store, defaults: () => store.config.brewDefaults ?? {}, log: text => { console.log(text); engine.print('system', text); } });
 pictures.on('changed', () => broadcast('config', {}));
 mqtt.on('status', () => broadcast('mqtt', mqtt.status()));
 // Acknowledge from MQTT or voice (Rule 6.14): Flame Out and the Brain notices close here, the blue pop-ups on every screen
@@ -792,7 +836,7 @@ async function route(req, res) {
   }
   if (p === '/ui/state' && m === 'GET') {
     const config = me.role === 'admin' ? browserConfig() : { ...browserConfig(), apiKey: undefined };
-    return ok(res, { me, importBuild: IMPORT_BUILD, roles: ROLES, config, mqtt: mqttView(), donateLink: DONATE_LINK, panelVersion: PANEL_VERSION, official, passwordRules: passwordRulesView(), values: store.snapshot(), scripts: engine.list(), devices: hw.list(), types: ELEMENT_TYPES, gKinds: G_KINDS, apiModes: API_MODES, processClasses: CLASSES, patron: { brewery: patron.has('breweryname'), name: patron.status().name || '', active: !!patron.status().active }, words: processWords(), valves: engine.valveList(), overrides: engine.overrideList(), errorStops: engine.errorStopList(), flow: engine.flowView(), brewTimers: engine.brewTimers.view(), logModes: LOG_MODES, sim: sim.status(), closable: CLOSABLE, onBrain: onBrainComputer(clientIp(req), req.headers), brainIps: brainIps(), standby: STANDBY, brainNotices: power?.notices ?? [], flameOut: flame?.list() ?? [], simSpeeds: SPEEDS, jumpWhen: JUMP_WHEN, console: engine.console.slice(-300) });
+    return ok(res, { me, importBuild: IMPORT_BUILD, roles: ROLES, config, mqtt: mqttView(), brainOs: process.platform, donateLink: DONATE_LINK, panelVersion: PANEL_VERSION, official, passwordRules: passwordRulesView(), values: store.snapshot(), scripts: engine.list(), devices: hw.list(), types: ELEMENT_TYPES, gKinds: G_KINDS, apiModes: API_MODES, processClasses: CLASSES, patron: { brewery: patron.has('breweryname'), name: patron.status().name || '', active: !!patron.status().active }, words: processWords(), valves: engine.valveList(), overrides: engine.overrideList(), errorStops: engine.errorStopList(), flow: engine.flowView(), brewTimers: engine.brewTimers.view(), logModes: LOG_MODES, sim: sim.status(), closable: CLOSABLE, onBrain: onBrainComputer(clientIp(req), req.headers), brainIps: brainIps(), standby: STANDBY, brainNotices: power?.notices ?? [], flameOut: flame?.list() ?? [], simSpeeds: SPEEDS, jumpWhen: JUMP_WHEN, console: engine.console.slice(-300) });
   }
   // a brewer closed a Brain notice (Rule 6.31): it goes away on every screen
   // PID Auto-tune (Rule 6.39, Help 237): admins start or stop it on a Heating Element; it runs on the Brain (lib/control.js)
@@ -964,6 +1008,13 @@ async function route(req, res) {
       out.renamed = [...renames].map(([from, to]) => ({ from, to, clone: clones.has(from) }));
       out.processes = renameInProcesses(engine, renames);              // the processes/ folder: shared by every Schema
       if (store.config.logSets) { store.config.logSets = store.config.logSets.map(s => renameElementRefs(s, renames)); store.writeConfig(); }
+      // the Transfer Profile rows name their valves and pumps (open / close lists): they follow a rename too (Wiring Table, Rule 6.43)
+      if (Array.isArray(store.config.transfers)) { store.config.transfers = store.config.transfers.map(t => renameElementRefs(t, renames)); store.writeConfig(); }
+      // the Brew Process jobs (☰ Menu > Brew Process) name their Devices: they follow a rename too, so the Brew_ Processes built again use
+      // the new name (Rule 6.44); the Setup Interview's jobs still to build follow it as well
+      if (store.config.brewProcess?.fields) { renameElementRefs(store.config.brewProcess.fields, renames, false); store.writeConfig(); }
+      const pend = store.config.brewDefaults?.brewPending?.jobs;
+      if (pend) { for (const x of Object.values(pend)) if (x && renames.has(x.name)) x.name = renames.get(x.name); store.writeConfig(); }
       out.otherSchemas = schemas.usingNames([...renames.keys()]);   // other Schemas that still have a Device or Widget by the old name
     }
     if (body.updateVersion) Object.assign(out, schemas.newVersion());   // the "Update Version" switch next to Save
@@ -973,6 +1024,13 @@ async function route(req, res) {
     const body = await jsonBody(req);
     const tl = body.brewDefaults?.textLarge;         // \L large text in strings: bigger than normal text (18 px)
     if (tl !== undefined && tl !== null && !(+tl > 18 && +tl <= 200)) return fail(res, 400, 'Large text size must be more than 18 (normal text) and at most 200');
+    // the Setup Interview's Brew Processes still to build (brewPending, public/app.js brewAfterBuild) stay until they are built: a save of the
+    // Default settings that does not name them keeps them; null clears them
+    if (body.brewDefaults && typeof body.brewDefaults === 'object') {
+      const bd = body.brewDefaults;
+      if (!('brewPending' in bd) && store.config.brewDefaults?.brewPending) bd.brewPending = store.config.brewDefaults.brewPending;
+      if (bd.brewPending === null) delete bd.brewPending;
+    }
     for (const k of ['mediaRoots', 'apiKey', 'autostart', 'beerxml', 'title', 'chooseSample', 'vesselLists', 'warnOffBrainPaths', 'restartLimit', 'restartAlarm', 'brewDefaults', 'menuOrder']) if (k in body) store.config[k] = body[k];
     if ('mediaDefaults' in body) {       // the User Graphic and User Audio folders (Rule 7.23); the Skynet ones can never be changed
       const md = body.mediaDefaults ?? {}, out = {};
@@ -1004,6 +1062,15 @@ async function route(req, res) {
     if (b.lowFactor !== undefined) store.config.transferLowFactor = cleanLowFactor(b.lowFactor);      // Low = Regular / this (OakBarn Brewery, 2026-12-04)      // the First fill seconds (OakBarn Brewery, 2026-12-04)
     store.config.transfers = rows; store.writeConfig(); pushRateGlobals(store); broadcast('config', {});
     return ok(res, { transfers: rows, first: cleanFirst(store.config.transferFirst), lowFactor: cleanLowFactor(store.config.transferLowFactor) });
+  }
+  // the Manifold Sets (Rule 16.17), kept with the open Schema: Name + valves in order, each Open or Close
+  if (p === '/ui/manifoldsets' && m === 'PUT') {
+    const b = await jsonBody(req);
+    if (!Array.isArray(b.sets)) return fail(res, 400, 'sets must be a list of Manifold Sets');
+    const sets = cleanSets(b.sets), two = twiceNamed(sets);
+    if (two) return fail(res, 400, `Two Manifold Sets are named "${two}": each name must be different`);
+    store.config.manifoldSets = sets; store.writeConfig(); broadcast('config', {});
+    return ok(res, { sets });
   }
   // the Look on every Tab (Rule 2.39): apply keeps the Tabs' colors first (lookUndo), restore puts them back
   if (p === '/ui/look/tabs' && m === 'POST') {
@@ -1077,11 +1144,15 @@ async function route(req, res) {
     const body = await jsonBody(req), old = store.config.mqtt ?? {};
     const c = {
       enabled: !!body.enabled, host: String(body.host ?? '').trim(), port: Number(body.port) || (body.tls ? 8883 : 1883), tls: !!body.tls,
-      username: String(body.username ?? '').trim(), password: body.password === undefined ? (old.password ?? '') : String(body.password),
+      // How is the MQTT Broker connected (Rule 6.14): Home network = plain, Cloud = always TLS
+      ...(body.where === 'home' || body.where === 'cloud' ? { where: body.where, ...(body.where === 'home' && ['brain', 'ha', 'other'].includes(body.homeAt) ? { homeAt: body.homeAt, ...(body.homeAt === 'brain' ? { host: 'localhost' } : {}) } : {}), tls: body.where === 'cloud', port: Number(body.port) || (body.where === 'cloud' ? 8883 : 1883) } : {}),
+      username: String(body.username ?? '').trim(), password: body.password === undefined ? (old.password ?? '') : seal(DATA, String(body.password)),
       baseTopic: String(body.baseTopic ?? 'brewpanel').trim() || 'brewpanel',
       homeAssistant: { enabled: body.homeAssistant?.enabled !== false, prefix: String(body.homeAssistant?.prefix ?? 'homeassistant').trim() || 'homeassistant' },
       scripts: Array.isArray(body.scripts) ? body.scripts.map(String) : (old.scripts ?? []),
       items: cleanItems(store, body.items && typeof body.items === 'object' ? body.items : (old.items ?? {})),
+      // Home Assistant on a Pi, Pi Auto Shutdown and its power relay (Rule 6.42): only on brew days, switched by the Brew Day
+      ...(body.haPi ? { haPi: true, ...(body.haAutoShutdown ? { haAutoShutdown: true } : {}), ...(body.haRelay ? { haRelay: String(body.haRelay) } : {}) } : {}),
     };
     store.config.mqtt = c; store.writeConfig(); mqtt.restart(); broadcast('config', {});
     return ok(res, mqttView());
@@ -1096,14 +1167,14 @@ async function route(req, res) {
     let text = await readBody(req, 16 * 1024 * 1024);
     try { const problem = checkConfigText(text, DATA); if (problem) return ok(res, { ok: false, problem }); } catch { /* applyConfigText says what is wrong */ }
     try { text = JSON.stringify(keepKeysByName(dropKeys(JSON.parse(text)), store.config), null, 2); } catch { /* not JSON: applyConfigText says so */ }
-    try { return ok(res, { ok: true, ...applyConfigText(text, { store, engine, hw, pictures, dataDir: DATA }) }); }
+    try { const r = applyConfigText(text, { store, engine, hw, pictures, dataDir: DATA }); lockMqttPassword(); return ok(res, { ok: true, ...r }); }
     catch (e) { if (e.problem) return ok(res, { ok: false, problem: e.problem }); throw e; }
   }
   if (p === '/ui/config/backups' && m === 'GET') return ok(res, listBackups(store));
   const cb = /^\/ui\/config\/backups\/([^/]+?)(\/restore)?$/.exec(p);
   if (cb && m === 'GET' && !cb[2]) return ok(res, stripKeysText(readBackup(store, cb[1])));
   if (cb && m === 'POST' && cb[2]) {
-    const r = applyConfigText(readBackup(store, cb[1]), { store, engine, hw, pictures, dataDir: DATA });
+    const r = applyConfigText(readBackup(store, cb[1]), { store, engine, hw, pictures, dataDir: DATA }); lockMqttPassword();
     return ok(res, { ok: true, ...r, text: stripKeysText(fs.readFileSync(CONFIG, 'utf8')) });
   }
   if (p === '/ui/samples' && m === 'GET') return ok(res, listSamples(SAMPLES));
@@ -1119,7 +1190,8 @@ async function route(req, res) {
     // its Interfaces are all simulated, and the whole panel goes to Simulator mode too, as for a new empty Schema (Rule 10.5)
     const wasSim = sim.cfg.on;
     if (!wasSim) sim.save({ on: true });
-    return ok(res, { ...loadSample(SAMPLES, smp[1], { store, engine, hw }), schema: store.config.schema, wasSim });
+    const loaded = loadSample(SAMPLES, smp[1], { store, engine, hw }); catchUpNewBrewDay();
+    return ok(res, { ...loaded, schema: store.config.schema, wasSim });
   }
 
   // Schemas: everyone sees the list, admins load, add, rename and delete
@@ -1138,6 +1210,8 @@ async function route(req, res) {
     if (b.fromProfile) { schemas.fromProfile(b.name, String(b.fromProfile)); return ok(res, { ...schemaView(), fromProfile: true }); }   // Rule 19.6 #2
     schemas.create(b.name, { empty: !!b.empty });
     if (real) schemas.useInterface(real);
+    // Wiring Table Save as a new Schema (Rule 6.45): the copy is your own Schema, no longer the sample's (Rule 10.6), so it can be saved over
+    if (b.own && store.config.sample) { delete store.config.sample; store.writeConfig(); }
     // a new empty Schema has no Interface (OakBarn Brewery, 2026-11-14). A Skynet Schema Template with no real Interface to use
     // brings its own pretend Mega (b.pretend, public/schemabuild.js): then the whole panel goes to Simulator mode (Fritz, 2026-10-27)
     const wasSim = sim.cfg.on, pretend = !real && b.pretend && typeof b.pretend === 'object' ? { name: String(b.pretend.name || 'New_Mega_2560_1'), id: String(b.pretend.id || 'NM'), connection: 'simulator', board: 'mega' } : null;
@@ -1154,6 +1228,42 @@ async function route(req, res) {
   // written over (OakBarn Brewery, 2026-11-13, Rule 9.17): one with the same name but other text comes in as Name_1 (_2 ...), and the
   // imported Schema's Process lines and Process Widgets point to it.
   if (p === '/ui/schemas/importfolder' && m === 'GET') return ok(res, listSchemaFiles(importFolder(ROOT)));
+  // Interfaces and Ports from the Importer's file (Rule 6.46): only its Interfaces and the items on their Ports (name, Display Name, type).
+  // The file is a Path on the Brain (OakBarn Brewery, 2026-12-12: "The Importer's file should be a Path and C:\Brewing\Import the default
+  // directory"): it starts at Import\import.json; the .json files of a typed folder (and its subfolders) are listed to pick from. Admin only.
+  if (p === '/ui/schemas/importpath' && m === 'GET') {
+    if (me.role !== 'admin') return fail(res, 403, 'Only an admin can do that');
+    const def = importFolder(ROOT), dir = url.searchParams.get('dir');
+    const folder = dir ? path.resolve(dir.trim()) : def;
+    return ok(res, { ...listJsonFiles(folder), defaultFolder: def, latest: path.join(def, IMPORT_LATEST), sep: path.sep });
+  }
+  // the Setup Interview's .brucfg Import Tick Box with no Importer's file yet starts the Importer program (importer.js, Rule 15.4) on this
+  // computer (OakBarn Brewery, 2026-12-14, his Brewer Type 3.2 picture: "If checked, launches the Importer program and close this one"; one
+  // exception to Rule 11.3). Admin only; never from the Importer's own Build page. It runs in the Background with no window of its own
+  // (this Brain has none either, so a window it opened never showed: "did not open another browser window"); the Panel's own browser
+  // opens it once it answers. Answers { port } when it is listening (it was already running, or it started within 30 s).
+  if (p === '/ui/importer/start' && m === 'POST') {
+    if (me.role !== 'admin') return fail(res, 403, 'Only an admin can do that');
+    if (IMPORT_BUILD || !fs.existsSync(path.join(ROOT, 'importer.js'))) return fail(res, 404, 'The Importer is not on this Brain computer');
+    const job = brainJob(ROOT, 'importer');
+    if (!await portListening(job.port)) {
+      try { fs.mkdirSync(path.dirname(job.log), { recursive: true }); const out = fs.openSync(job.log, 'a');
+        const c = spawnInBackground({ args: ['--no-warnings', 'importer.js'], cwd: ROOT, env: { ...process.env, SKYNET_WINDOW: 'none' }, out }); c.on?.('error', () => { }); c.unref?.(); fs.closeSync(out); }
+      catch (e) { return fail(res, 500, `The Importer did not start: ${e.message}`); }
+      const end = Date.now() + 30000; while (Date.now() < end && !await portListening(job.port)) await new Promise(r => setTimeout(r, 500));
+      if (!await portListening(job.port)) return fail(res, 500, `The Importer did not start. Its log: ${job.log}`);
+    }
+    return ok(res, { ok: true, port: job.port });
+  }
+  if (p === '/ui/schemas/importports' && m === 'GET') {
+    if (me.role !== 'admin') return fail(res, 403, 'Only an admin can do that');
+    const want = (url.searchParams.get('path') || '').trim();
+    if (!want || !/\.json$/i.test(want)) return fail(res, 400, 'Type the Path of a .json file (the Importer saves import.json in the Import folder)');
+    const full = path.resolve(want);
+    let raw; try { raw = fs.readFileSync(full, 'utf8'); } catch { return fail(res, 404, `There is no file at ${full}`); }
+    // its vessels list too (the Importer's count of the vessels it sees), for the Setup Interview's import
+    try { const obj = JSON.parse(raw.replace(/^\uFEFF/, '')); return ok(res, { ...portsFromFile(obj), vessels: Array.isArray(obj?.vessels) ? obj.vessels : [] }); } catch (e) { return fail(res, 400, e instanceof SyntaxError ? 'That file is not a Skynet Schema file (it is not JSON).' : e.message); }
+  }
   // Share with other brewers (Rule 10.9): the loaded Schema's own pictures and sounds, to save and send with its file
   if (p === '/ui/schemas/sharemedia' && m === 'GET') return ok(res, { files: ownMedia(store.config, findMedia) });
   if (p === '/ui/schemas/import' && m === 'POST') {
@@ -1162,9 +1272,17 @@ async function route(req, res) {
     if (pick) {
       if (!/^[^\\/:*?"<>|]+\.json$/i.test(pick)) return fail(res, 400, 'Pick a .json file from the Import folder');
       try { raw = fs.readFileSync(path.join(importFolder(ROOT), pick), 'utf8'); } catch { return fail(res, 404, 'That file is not in the Import folder any more'); }
-    } else raw = await readBody(req, 64 * 1024 * 1024);
+    } else raw = await readBody(req, 450 * 1024 * 1024);      // a Media file (pictures and sounds) can be big
+    let obj;
+    try { obj = JSON.parse(raw.replace(/^\uFEFF/, '')); } catch { return fail(res, 400, 'That file is not a Skynet Schema file (it is not JSON).'); }
+    raw = null;
+    // a Media file from the Importer (lib/importmedia.js): its pictures and sounds go in the media folder, never over a file that is there
+    const putMedia = m => { const r = writeMediaFiles(m, store.mediaRoots()[0]); for (const t of r.added) { const f = resolveMedia(t); if (f) pictures.add(f); } if (r.added.length) broadcast('media', {}); return { ...r, missing: (m.missing ?? []).length, tooBig: (m.tooBig ?? []).length }; };
+    if (isMediaFile(obj)) {
+      try { return ok(res, { media: putMedia(obj) }); } catch (e) { return fail(res, 400, e.message); }
+    }
     let got;
-    try { got = readSchemaFile(dropKeys(JSON.parse(raw))); } catch (e) { return fail(res, 400, e instanceof SyntaxError ? 'That file is not a Skynet Schema file (it is not JSON).' : e.message); }
+    try { got = readSchemaFile(dropKeys(obj)); } catch (e) { return fail(res, 400, e.message); }
     const procs = { written: [], renamed: [], same: [], failed: [] };
     const moved = new Map(), taken = new Set([...engine.names(), ...got.processes.map(x => x.name)].map(n => n.toLowerCase()));
     for (const { name, text } of got.processes) {
@@ -1183,8 +1301,11 @@ async function route(req, res) {
       } catch (e) { procs.failed.push(`${name} (${e.message})`); }
     }
     if (procs.written.length) engine.renumber();
+    // a Schema file picked from the Import folder brings its Media file (beside it, <name>_media.json) with it
+    let media = null;
+    if (pick) { try { const mf = JSON.parse(fs.readFileSync(path.join(importFolder(ROOT), mediaFileName(pick)), 'utf8')); if (isMediaFile(mf)) media = putMedia(mf); } catch { /* no Media file beside it */ } }
     if (url.searchParams.get('load') === '1') schemas.load(made.id);
-    return ok(res, { ...schemaView(), made, processes: procs, draft: got.draft, warnings: got.warnings.slice(0, 200), warningCount: got.warnings.length });
+    return ok(res, { ...schemaView(), made, processes: procs, media, draft: got.draft, warnings: got.warnings.slice(0, 200), warningCount: got.warnings.length });
   }
   let sc = /^\/ui\/schemas\/([a-z0-9-]+)(?:\/(load|backup|backups|restore|version|export|clone))?$/.exec(p);
   if (sc) {
@@ -1502,7 +1623,7 @@ async function route(req, res) {
     try { await messaging.sendEmail('support@oakbarnbrewery.com', 'Skynet: a broken Help link', `${details}\nUser: ${me?.name ?? ''}`); return ok(res, { sent: true }); }
     catch { return ok(res, { sent: false }); }
   }
-  // An outside link from the panel on this computer opens in the default browser, not in Skynet's clean Edge window (lib/appwindow.js).
+  // An outside link from the panel on this computer opens in the default browser, not in Skynet's clean window (lib/appwindow.js).
   // Only for a page on this same computer: a phone or another PC opens its links itself.
   if (p === '/ui/openlink' && m === 'POST') {
     const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(clientIp(req)) && !req.headers['x-forwarded-for'];
@@ -1786,7 +1907,7 @@ server.listen(PORT, () => {
   if (!STANDBY) for (const n of store.config.autostart ?? []) { try { engine.start(n, 'autostart'); } catch (e) { console.error(e.message); } }
   // Windows: the panel opens in its own clean window, whatever .bat started it (Rule 2.36, lib/appwindow.js)
   // started again by Standby or Start (SKYNET_RESTARTED): the window is already open, and its page reconnects by itself
-  if (CLOSABLE && !IMPORT_BUILD && !RESTARTED) { const how = openAppWindow(`http://localhost:${PORT}`, { port: PORT }); if (how !== 'none') console.log(how === 'app' ? 'Opened the panel in its own window.' : 'Opened the panel in your browser (no Edge or Chrome found).'); }
+  if (CLOSABLE && !IMPORT_BUILD && !RESTARTED) { const how = openAppWindow(`http://localhost:${PORT}`, { port: PORT }); if (how !== 'none') console.log(how === 'app' ? 'Opened the panel in its own window.' : 'Opened the panel in your default browser.'); }
 });
 // Skynet Brewer double-clicked while the panel is already running (its window was closed with its X): open the window again
 let portTries = 0;

@@ -40,10 +40,17 @@ export const COMMANDS = [
   ['import_recipe', 'a .bsmx or .xml file'], ['start_hop_alerts', 'hop alerts for the boil'], ['stop_hop_alerts', 'stop the hop alerts'], ['hop_alert', 'one hop alert: "Pre Boil", "Mash", "1st Wort", "Hop Stand High", "Fermenter" ...'],
   ['take_reading', 'a gravity read by hand (Refractometer or Glass), waits for it'],
   ['ask_recipe', 'no Recipe loaded: the No Recipe Found pop-up, waits for one'],
+  ['pick_recipe', 'the New Brew Day pop-up: keep this Recipe or pick another, then goes on'],
+  ['set_manifold', 'a Manifold Set: set_manifold "HLT to Mash tun" (its valves in order; Manual ones by hand)'],
   ['recipe_steps', 'the Recipe\'s own extra steps: recipe_steps "Boil", "start" (or "end")'],
   // the Transfer Profile (Rule 16.15): a row and the litres
   ['transfer', 'fill or move a volume: transfer "Tap Water to HLT", liters (a Transfer Profile row)'],
   ['wait_boil', 'until the Boil Probe reaches skn_Boil_Temp (wait_boil -1: 1 degree under)'],
+  // Home Assistant on its own Pi, powered by a relay only on brew days (Rule 6.42, Help 252)
+  ['ha_power_on', 'turns the Home Assistant Pi power relay On (Settings > MQTT and voice, Pi Auto Shutdown)'],
+  ['wait_ha', 'waits until Home Assistant has started (wait_ha 5: up to 5 minutes)'],
+  ['shutdown_ha', 'asks Home Assistant to shut down and waits until it is off'],
+  ['ha_power_off', 'turns the Home Assistant Pi power relay Off (after shutdown_ha)'],
   // newSec (OakBarn Brewery, 2026-11-26, Rule 1.34): a Process variable with the seconds of a Timer, Time Widget or any time
   ['newSec', 'newSec vV_Seconds = a Timer, Time Widget or time: makes vV_Seconds the seconds'],
   // the Chiller Overlay (OakBarn Brewery, 2026-11-15, Rule 5.42): picking one opens the list of Chiller Templates, then of Vessels

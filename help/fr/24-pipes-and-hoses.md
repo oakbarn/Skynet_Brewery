@@ -18,6 +18,10 @@ Les **IP** (les points de raccordement ronds sur les pompes, les vannes, les cuv
 
 **La zone de jonction.** Pendant que vous dessinez un tuyau ou un flexible, le cercle sous le pointeur est la **zone de jonction** : il est vert quand un IP est dedans, et le tuyau ou le flexible se joint à cet IP. Quand plus d'un IP est dedans, une fenêtre montre la zone agrandie avec un numéro sur chaque IP : cliquez le numéro (ou son bouton) de celui à joindre. Close ne choisit rien, vous pouvez choisir à nouveau.
 
+Un bout de tuyau rouge (ce à quoi il était joint n'existe plus) est aussi dans la zone de jonction, comme « The open end of » ce tuyau : choisissez-le et le nouveau tuyau s'y joint. Les numéros vont de l'IP le plus proche au plus éloigné. Le coude d'un raccord n'est proposé que si aucun IP n'est dans la zone de jonction.
+
+**🔗 Rejoin ends.** Des tuyaux séparés par accident se rejoignent d'un clic : chaque bout de tuyau ou de flexible libre à 25 px ou moins d'un IP se joint à cet IP, et deux bouts libres à 25 px ou moins l'un de l'autre se joignent entre eux. Quand l'IP est un peu à côté de la ligne du tuyau et que l'autre bout du tuyau est libre, tout le tuyau se déplace jusqu'à lui. **↩ Put back** l'annule. Faire glisser un bout libre sur un IP le joint de la même façon.
+
 ## Tuyaux souples (Hoses) {#hoses}
 
 Un tuyau souple est un tuyau flexible : il se courbe en arcs doux.

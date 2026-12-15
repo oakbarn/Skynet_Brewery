@@ -17,6 +17,10 @@ In Skynet Brewery you can easily add interactive **Pipes**, **Hoses**, **Pumps**
 
 **The join area.** While you draw a pipe or hose, the circle under the pointer is the **join area**: it is green when an IP is inside it, and the pipe or hose joins that IP. When more than one IP is inside it, a pop-up shows the join area enlarged with a number on each IP: click the number (or its button) of the one to join. Close picks nothing, so you can pick again.
 
+A red pipe end (what it was joined to is gone) is in the join area too, as "The open end of" that pipe: pick it and the new pipe joins it. The numbers go from the closest IP to the farthest. The bend of a fitting is offered only when no IP is in the join area.
+
+**🔗 Rejoin ends.** Pipes that came apart by accident join again with one click: every let-go pipe or hose end within 25 px of an IP joins that IP, and two let-go ends within 25 px of each other join each other. When the IP is a little off the pipe's line and the pipe's other end is free, the whole pipe moves over to it. **↩ Put back** undoes it. Dragging a let-go end onto an IP joins it the same way.
+
 ## Hoses
 
 A hose is a flexible pipe: it bends in smooth curves.

@@ -35,3 +35,20 @@ assert.ok(r.conv.warnings.some(n => /Fermentor Control \(Rule 6\.30\)/.test(n)),
 const one = importBruControl(xml.replace(/<DevicePort i:type="HysteresisPort"><ID>c1<\/ID>.*?<\/DevicePort>/s, '').replace(/<Element i:type="DeviceElement"><ID>e3<\/ID>.*?<\/Element>/s, ''));
 assert.equal(one.conv.elements.filter(e => e.type === FERM_TYPE).length, 0, 'a heater alone is not a fermentor');
 console.log('fermimport tests passed');
+
+// 1-Wire probes are never shared (OakBarn Brewery, 2026-12-12: "the one wire are different virtual Ports and not the same"): two BruControl
+// 1-Wire Ports with the same SensorIndex get their own probe numbers (Rule 6.37), and the Interview keeps them as two items
+{
+  const two = xml.replace('<DevicePort i:type="HysteresisPort"><ID>h1</ID>', '<DevicePort i:type="OWTempPort"><ID>t2</ID><Number>201</Number><SensorIndex>0</SensorIndex></DevicePort><DevicePort i:type="HysteresisPort"><ID>h1</ID>')
+    .replace('<Element i:type="DeviceElement"><ID>e2</ID>', '<Element i:type="DeviceElement"><ID>e9</ID><Name>Radiator Temp</Name><PortID>t2</PortID><X>300</X><Y>10</Y><Width>100</Width><Height>60</Height></Element><Element i:type="DeviceElement"><ID>e2</ID>');
+  const els2 = importBruControl(two).conv.elements;
+  const a = els2.find(e => e.bru?.name === 'FV1 Temp'), b = els2.find(e => e.bru?.name === 'Radiator Temp');
+  assert.deepEqual([a.probeIndex, b.probeIndex], [1, 2], 'the second probe with SensorIndex 0 gets the next free probe number');
+  assert.notEqual(a.name, b.name);
+  const { portsFromFile } = await import('../public/importports.js');
+  // a file from the older Importer: both on 1w1_1
+  const old = { schema: { devices: [{ name: 'Cellar', id: 'CE', board: 'mega' }], elements: [{ ...a, probeIndex: 1 }, { ...b, probeIndex: 1 }] } };
+  const its = portsFromFile(old).items.filter(i => i.probeIndex);
+  assert.deepEqual(its.map(i => [i.probeIndex, i.also.length]), [[1, 0], [2, 0]], 'never merged: the second gets 1w1_2');
+}
+console.log('1-Wire probes never shared tests passed');

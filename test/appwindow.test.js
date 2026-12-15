@@ -1,14 +1,34 @@
 // Skynet opens in its own clean window on Windows; the normal browser is never changed (Rule 2.36, lib/appwindow.js)
 import assert from 'node:assert/strict';
-import { browserPaths, findBrowser, profileDir, appArgs, waitingOpeners, openAppWindow, closeScript, closeAppWindow, openInDefaultBrowser, isWebLink } from '../lib/appwindow.js';
+import { defaultBrowser, regValue, commandExe, canAppWindow, findBrowser, profileDir, appArgs, waitingOpeners, openAppWindow, closeScript, closeAppWindow, openInDefaultBrowser, isWebLink } from '../lib/appwindow.js';
 
 const env = { 'ProgramFiles(x86)': 'C:\\Program Files (x86)', ProgramFiles: 'C:\\Program Files', LOCALAPPDATA: 'C:\\Users\\Fritz\\AppData\\Local' };
 const edge = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe', chrome = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
-// Edge first, then Chrome
-assert.equal(browserPaths(env)[0], edge);
-assert.equal(findBrowser({ env, exists: p => p === edge || p === chrome }), edge);
-assert.equal(findBrowser({ env, exists: p => p === chrome }), chrome);
-assert.equal(findBrowser({ env, exists: () => false }), null);
+// The DEFAULT browser opens Skynet; Edge only when it is the default (OakBarn Brewery, 2026-12-14)
+const ddg = 'C:\\Program Files\\WindowsApps\\DuckDuckGo\\DuckDuckGo.exe', firefox = 'C:\\Program Files\\Mozilla Firefox\\firefox.exe';
+const reg = (prog, cmd, latest = false) => args => {
+  const k = args[0];
+  if (/UserChoice(Latest)?$/.test(k)) return (/Latest$/.test(k) === latest) && prog ? `\r\n${k}\r\n    ProgId    REG_SZ    ${prog}\r\n` : null;
+  if (k.endsWith(`${prog}\\shell\\open\\command`) && k.startsWith('HKCR')) return `\r\n${k}\r\n    (Default)    REG_SZ    ${cmd}\r\n`;
+  return null;
+};
+assert.equal(defaultBrowser({ query: reg('ChromeHTML', `"${chrome}" --single-argument %1`) }), chrome);
+assert.equal(defaultBrowser({ query: reg('ChromeHTML', `"${chrome}" --single-argument %1`, true) }), chrome, 'newer Windows 11 key');
+assert.equal(defaultBrowser({ query: reg('FirefoxURL-308046B0AF4A39CB', `"${firefox}" -osint -url "%1"`) }), firefox);
+assert.equal(defaultBrowser({ query: () => null }), null);
+assert.equal(defaultBrowser({ query: () => { throw new Error('no reg'); } }), null);
+assert.equal(regValue('    (Standard)    REG_SZ    "C:\\x\\brave.exe" %1', null), '"C:\\x\\brave.exe" %1', 'any Windows language');
+assert.equal(commandExe('C:\\x\\vivaldi.exe --single-argument %1'), 'C:\\x\\vivaldi.exe');
+assert.equal(commandExe('rundll32 url.dll'), null);
+// only browsers that can make a clean app window get one; DuckDuckGo and Firefox open a normal tab
+for (const b of [chrome, edge, 'C:\\B\\brave.exe', 'C:\\V\\vivaldi.exe']) assert.ok(canAppWindow(b), b);
+for (const b of [ddg, firefox, 'C:\\O\\opera.exe', null, '']) assert.ok(!canAppWindow(b), String(b));
+assert.equal(findBrowser({ find: () => chrome }), chrome);
+assert.equal(findBrowser({ find: () => edge }), edge, 'Edge only when it is the default');
+assert.equal(findBrowser({ find: () => ddg }), null);
+assert.equal(findBrowser({ find: () => null }), null);
+// Skynet never looks for Edge by itself any more
+assert.doesNotMatch(defaultBrowser.toString() + findBrowser.toString(), /Microsoft.*Edge.*Application/);
 // Skynet's own profile, never the person's normal one
 assert.equal(profileDir(env), 'C:\\Users\\Fritz\\AppData\\Local\\SkynetBrewer\\AppWindow');
 assert.equal(profileDir({ USERPROFILE: 'C:\\Users\\Fritz' }), 'C:\\Users\\Fritz\\AppData\\Local\\SkynetBrewer\\AppWindow');
@@ -25,14 +45,14 @@ const procs = [
 ];
 assert.deepEqual(waitingOpeners(procs, 8080), [30]);
 
-// opening: Edge app window; the waiting old opener is ended first
+// opening: the default browser's app window (Chrome here); the waiting old opener is ended first
 {
   const ran = [], killed = [];
-  assert.equal(openAppWindow('http://localhost:8080', { platform: 'win32', env, find: () => edge, run: (e, a) => ran.push([e, a]), list: () => procs, kill: p => killed.push(p) }), 'app');
+  assert.equal(openAppWindow('http://localhost:8080', { platform: 'win32', env, find: () => chrome, run: (e, a) => ran.push([e, a]), list: () => procs, kill: p => killed.push(p) }), 'app');
   assert.deepEqual(killed, [30]);
-  assert.equal(ran[0][0], edge); assert.ok(ran[0][1][0] === '--app=http://localhost:8080');
+  assert.equal(ran[0][0], chrome); assert.ok(ran[0][1][0] === '--app=http://localhost:8080');
 }
-// no Edge or Chrome: the normal browser
+// a default browser with no app window (DuckDuckGo, Firefox): a normal tab, Explorer hands it over
 {
   const ran = [];
   assert.equal(openAppWindow('http://localhost:8080', { platform: 'win32', env, find: () => null, run: (e, a) => ran.push([e, a]), list: () => [] }), 'browser');
@@ -76,7 +96,7 @@ console.log('appwindow tests passed');
   console.log('importer icon tests passed');
 }
 
-// Outside links open in the default browser, not in Skynet's clean Edge window (OakBarn Brewery, 2026-11-12)
+// Outside links open in the default browser, not in Skynet's clean window (OakBarn Brewery, 2026-11-12)
 {
   const fs = await import('node:fs');
   const ran = [], run = (exe, args) => ran.push([exe, ...args]);

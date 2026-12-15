@@ -12,11 +12,17 @@ Every page works the same way, and every answer is kept a moment after you give 
 | Label | your own words for it (HLT, Mash Tun ...). It is the Label in Skynet and part of its suggested name. Never blank |
 | Show | ticked: the Label is shown with it on the Tab. It starts as BruControl showed the name |
 | Skynet Name | the suggested Skynet name made with your Label; it changes as you type. Until you type a Label it is made with the Display Name, greyed |
+| Import | ticked to start: the item is imported. Untick it to leave the item totally out, of the Schema and of the import file (its line is dimmed, and its Label may stay blank) |
+
+The **Pumps** and **Heating Elements** pages start with a note on the Label (it is usually the Voice Command as well). Several BruControl
+Elements on one Port (for example a Hysteresis and a PWM) are one Heating Element, shown as **HE** with their BruControl names under it;
+its Display Name is the vessel words + Heating Element (Big Mac Heating Element).
 
 There is no "tick them all" box, on purpose. Each item must be looked at: a BruControl name is often a code only its builder
 knows, like `M_6_B_1`, while its Label should say what it is in your brewery, like *HLT*.
 
-A box marked **(optional)** may stay blank; every other box must be filled in (Rule 18.33). A box is needed only when the
+When only Labels are blank, the **Some boxes are blank** pop-up also has **Skip ▶**: it goes on, and the Display Name is used for each
+blank Label. A box marked **(optional)** may stay blank; every other box must be filled in (Rule 18.33). A box is needed only when the
 program or the board needs it to work, like the Pulses of a Hall effect flow meter. Handy information, like Volts, Amps or Watts,
 is optional. A box needed by some types only is greyed out for the others; for a type that needs it, leaving it blank brings up a
 pop-up, so you fill it in or leave the page with **◀ Back**. Every list starts at **Pick one…**; when no choice fits, pick **User defined** and type your own words.
@@ -42,17 +48,18 @@ A Widget's suggested name is `wgt_`, its kind, the Label and the Tab ID, for exa
 
 ## The item pages
 
-One page each, in this order: **Pumps, Heating Elements, Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors
+One page each, in this order: **Pumps, Heating Elements, Gas Burners, Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors
 (PSI), Hydrometers, Volume Meters, Floats, Digital Inputs, Other items.**
 
-- **How many ... do you have?** If you have more than were found, an empty line is added for each one. An empty line has a
-  **Fill with an item…** list of the items no page has taken yet (from Other items).
+- A page lists only the items found in your config file: no extra lines are added here. When none are found, the page says so:
+  if you have any, they are easy to add in Skynet. Only the **Vessels** page can add one the Importer missed.
 - **Belongs on** moves a line to the page it belongs on, for example a flow meter that landed in Other items.
 
 | Page | It asks |
 |---|---|
-| Pumps | Pump model and Power, both optional (Power is filled in for you when the model is made for one voltage, like *Topsflo TD5 (24 V DC)*), Control Type |
-| Heating Elements | Watts and Volts (both optional), Control Type |
+| Pumps | Pump model and Power, both optional (Power is filled in for you when the model is made for one voltage, like *Topsflo TD5 (24 V DC)*), Control |
+| Heating Elements | Heat Source (Electric Heating Element or Cooling, guessed from the name), Watts and Volts (both optional, for an electric element only; greyed for cooling), Control (it starts on the method BruControl ran it by) |
+| Gas Burners | As in the Skynet Panel, the Gas Valve is the Burner, with its Igniter built in: Gas Type, How it is lit (Pilot lit by hand or Spark Igniter), Igniter (the item on a Port that sparks it, guessed from its name; greyed for a pilot lit by hand), Flame Out safety (all optional), Control (the method it starts with). No Watts or Volts. Every item named for gas, a burner or propane comes here |
 | Temperature Probes | **Probe type** (needed): the Skynet probe types (OneWire, RTD, Thermocouple, the NTC thermistors, LM35, TMP36) |
 | Valves | **Connection Type** and **Size** (both needed), Valve type and Voltage (optional) |
 | Flow Meters | Meter type (Hall effect, turbine, oval gear, magnetic, ultrasonic, thermal mass, vortex) (needed), **Pulses per Gallon or Liter** (needed for a Hall effect, turbine or oval gear meter, greyed for the others) |
@@ -71,20 +78,19 @@ When the Skynet Panel on this computer has a **Default pipe size** set, a valve 
 NPT adapter and a female TC on each end is a **TC** valve, because it joins the manifold with Tri-Clamps. **Size** goes up to
 4 inch, in inches with millimeters, and the metric sizes, whatever units you picked.
 
-## Control Type (Pumps and Heating Elements)
+## Control (Pumps, Heating Elements and Gas Burners)
 
-Each numbered column is one way to control it: **1 On/Off, 2 Speed (PWM), 3 Duty Cycle, 4 Hysteresis, 5 PID, 6 Deadband,
-7 Precise.** Tick every one it may use. A pump's On/Off is always ticked. A Heating Element always has its On/Off button to turn
-it on, so its first column is **On/Off Only**: tick it when nothing else controls it, and the other columns are greyed; untick it
-to pick them. Then pick the **Primary** one, the method it starts with, by its
-column number.
+Each line has one **Control** dropdown, as in the Skynet Panel: **On/Off, Speed (PWM), Duty Cycle, Hysteresis, PID, Deadband or
+Precise**. It is how the item is run. A pump's On/Off is always allowed as well. For a Heating Element it is the method it
+starts with, the only one the Importer needs: every other method can be picked at any time in Skynet, on the Heating Element when it
+is clicked, or by a Process. Its first choice is **Direct Only**, full on or off.
 
-A method that is not recommended unticks itself and says why, with a **Use it anyway** button:
+A method that is not recommended says why first, with a **Use it anyway** button:
 
 - **A pump:** Duty Cycle, PID, Deadband and Precise switch the motor on and off many times a minute. Use On/Off, Speed (PWM) or
   Hysteresis (a Cool / Warm Pump, [Help 164](164-cool-warm-pump)).
 - **A Heating Element:** Speed (PWM) is for a pump, a fan or a motor; a heater on a PWM pin is run by Duty Cycle, PID, Deadband or Precise.
 
-A Heating Element and a Cool / Warm Pump start in their Primary method, with a one-click spot on the Tab for each other one ticked.
+A Heating Element and a Cool / Warm Pump start in the method picked under Control.
 
 ⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.

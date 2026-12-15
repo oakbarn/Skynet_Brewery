@@ -10,7 +10,11 @@ fs.writeFileSync(path.join(d, 'c.json'), JSON.stringify({ elements: [
   { name: 'IG', type: 'digitalOut', device: 'SIM', api: 'getput', label: 'Brew Kettle Igniter' },
   { name: 'GV3', type: 'digitalOut', device: 'SIM', api: 'getput', gasValve: 'solenoid', burnerVoice: 'Fryer Burner', flameIgniter: 'IG3' },
   { name: 'IG3', type: 'digitalOut', device: 'SIM' },
-  { name: 'GV2', type: 'digitalOut', device: 'SIM', api: 'getput', gasValve: 'standingPilot', burnerVoice: 'HLT Burner' }] }));
+  { name: 'GV2', type: 'digitalOut', device: 'SIM', api: 'getput', gasValve: 'standingPilot', burnerVoice: 'HLT Burner' },
+  { name: 'GV4', type: 'digitalOut', device: 'SIM', api: 'getput', gasValve: 'solenoid', burnerVoice: 'Mash Burner', flameIgniter: 'IG4' },
+  { name: 'IG4', type: 'digitalOut', device: 'SIM', igniter: 'flat', igniterLook: 'integrated', burnerOf: 'GV4' },
+  { name: 'GV5', type: 'digitalOut', device: 'SIM', api: 'get', gasValve: 'solenoid', burnerVoice: 'Wok Burner', flameIgniter: 'IG5' },
+  { name: 'IG5', type: 'digitalOut', device: 'SIM', igniter: 'flat', igniterLook: 'integrated', burnerOf: 'GV5' }] }));
 const store = new Store(path.join(d, 'c.json'), path.join(d, 'data')); store.load();
 const engine = Object.assign(new EventEmitter(), { running: new Map(), print() { }, exists: () => true, stopAll() { }, start() { } });
 const b = new MqttBridge(store, engine); const said = []; b._say = m => said.push(m);
@@ -25,6 +29,14 @@ assert.equal(store.getProp('GV2', 'state'), true, 'no Igniter: the gas valve alo
 // an Igniter outside programs may not change (its .API): nothing is turned on, the gas stays closed (Rule 6.14)
 await b._message('brewpanel/cmd/burner/GV3', 'ON');
 assert.equal(store.getProp('GV3', 'state'), false); assert.match(said.at(-1), /Fryer Burner: Igniter/);
+// a built-in Igniter (on its Burner, Rule 2.75) follows its Gas Valve's .API (OakBarn Brewery, 2026-12-12: "Brew Kettle burner does not work on voice")
+await b._message('brewpanel/cmd/burner/GV4', 'ON');
+assert.equal(store.getProp('IG4', 'state'), true, 'the built-in Igniter on'); assert.equal(store.getProp('GV4', 'state'), true, 'the gas open');
+await b._message('brewpanel/cmd/burner/GV4', 'OFF');
+assert.equal(store.getProp('GV4', 'state'), false); assert.equal(store.getProp('IG4', 'state'), false, 'both off');
+// a Gas Valve that is Read only: nothing is turned on, not even its built-in Igniter
+await b._message('brewpanel/cmd/burner/GV5', 'ON');
+assert.equal(store.getProp('GV5', 'state'), false); assert.equal(store.getProp('IG5', 'state'), false); assert.match(said.at(-1), /GV5/);
 // the interview: a Gas Burner Valve goes with its vessel's Igniter
 const list = [{ id: 'v3_burner', t: 'v3', k: 'burner', kind: 'valve' }, { id: 'v3_igniter', t: 'v3', k: 'igniter', kind: 'out' }];
 const devs = elemProbesResolve({ v3_burner: { name: 'GV' }, v3_igniter: { name: 'IG' } }, list);

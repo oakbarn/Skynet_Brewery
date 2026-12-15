@@ -41,9 +41,62 @@ Ajoutez-le comme dans [Pas à pas : ajouter un Device](207-step-by-step-add-a-de
 
 Mettez le Device On : après quelques secondes la vanne tourne pour s'ouvrir. Off : elle tourne pour se fermer. Si elle fait l'inverse, votre vanne est du type « courant pour fermer » : passez sur son autre fil comme le montre son étiquette.
 
+## Autres sortes de vannes motorisées {#other-kinds-of-motorized-valves}
+
+Deux fils seuls ne disent pas comment une vanne fonctionne. Avant de la câbler, lisez son étiquette ou son schéma pour ses **volts**, **AC ou DC**, et si elle est **normalement ouverte** ou **normalement fermée**. Coupez le courant avant de toucher au câblage.
+
+| Votre vanne | Comment elle fonctionne | Ports dans Skynet |
+|---|---|---|
+| **3 fils : alimentation +, un fil de commande, GND** (ce guide) | Le courant sur le fil de commande l'ouvre | Un |
+| **3 fils : un fil commun, un fil Open et un fil Close** | Le courant entre le commun et le fil Open l'ouvre ; entre le commun et le fil Close la ferme. La polarité n'est jamais inversée | Deux (**Dual Throw**) |
+| **2 fils, retour par ressort** | Le courant la fait bouger ; un ressort la ramène quand le courant est coupé | Un |
+| **2 fils, inversion de polarité (DC)** | Inverser + et - l'ouvre ou la ferme ; elle reste en place sans courant | Un, par un relais avec contacts NC et NO, ou deux avec un pont en H |
+| **5 fils** | Deux fils moteur la font marcher comme une vanne à inversion de polarité ; les autres fils disent seulement ouverte ou fermée (ils allument un voyant). Skynet ne les utilise pas | Comme l'inversion de polarité |
+
+### Un fil commun, un fil Open et un fil Close {#a-common-wire-an-open-wire-and-a-close-wire}
+
+Câblez le fil commun au **-V** de l'alimentation. Câblez le fil **Open** par un relais (son **NO**, avec **COM** sur **+V**) sur le Port **D24**, et le fil **Close** par un second relais sur le Port **D25**. Dans les Properties du Device, ⬢ Pin attributes, réglez **Dual Throw: second Port** sur **D25** : Skynet allume alors D24 pour ouvrir et D25 pour fermer, jamais les deux ensemble (voir [Dual throw](167-dual-throw)).
+
+### 2 fils, retour par ressort {#2-wires-spring-return}
+
+Câblez-la comme aux étapes 1 à 4, avec ses deux fils à la place des fils d'alimentation et de commande. Si son étiquette dit **normalement ouverte** (le courant la ferme), activez **Invert / active low** dans ses ⬢ Pin attributes, pour que On reste ouvert.
+
+### 2 fils, inversion de polarité : un relais avec contacts NC et NO {#2-wires-reverse-polarity-a-relay-with-nc-and-no-contacts}
+
+La plupart des brasseurs utilisent un relais avec **contacts NC et NO sur deux pôles** (un relais DPDT) pour inverser les deux fils. Un Port le commande. Relais au repos : la vanne reçoit - sur le fil A et + sur le fil B, et se ferme. Relais activé : + sur le fil A et - sur le fil B, et elle s'ouvre. Si elle fait l'inverse, échangez le fil A et le fil B.
+
+![Câblage : vanne à 2 fils, inversion de polarité par un relais](help_pictures/Step_Wire_MBV_02_Reverse_Relay.svg)
+
+### 2 fils, inversion de polarité : un pont en H {#2-wires-reverse-polarity-an-h-bridge}
+
+Une **carte pont en H** (un canal moteur, comme un L298N ou un DRV8871) inverse aussi les fils. Elle prend deux Ports : **IN1** sur **D24** et **IN2** sur **D25**. Réglez **Dual Throw: second Port** sur **D25**, pour que D25 soit toujours l'inverse de D24 : D24 allumé l'ouvre, D25 allumé la ferme. Reliez le GND de la carte, le GND du pont en H et le -V de l'alimentation.
+
+![Câblage : vanne à 2 fils, inversion de polarité par un pont en H](help_pictures/Step_Wire_MBV_03_HBridge.svg)
+
+- **Pas encore testé sur du vrai matériel :** cette méthode suit les fiches techniques des cartes ; Skynet n'a pas encore commandé une vanne avec.
+- **Choisissez une carte pour la tension de votre vanne.** Pour une vanne 12 V ou 24 V : une carte **L298N** (jusqu'à environ 35 V, 2 A) ou une carte **DRV8871** (jusqu'à 45 V, 3,6 A). Une carte **DRV8833** ne va que jusqu'à environ 10 V : pas pour une vanne 12 V ou 24 V.
+- **Un pont en H s'allume avec HIGH** (la plupart des cartes relais s'allument avec LOW) : activez **Invert / active low** dans ses ⬢ Pin attributes, pour que D24 allumé mette le + sur OUT1.
+- **L298N :** laissez son cavalier **ENA** en place (il allume le canal). Elle perd environ 2 V, donc une vanne 12 V reçoit environ 10 V ; la plupart des vannes 9-24 V s'en accommodent. En 24 V, retirez son cavalier **5V** et alimentez sa broche **+5V** par le 5 V de la Mega.
+- **Votre vanne n'a pas de fins de course ?** Réglez son **Run time** (voir [Dual throw](167-dual-throw)), pour que les deux Ports s'éteignent après chaque mouvement.
+
+### Pont en H fait maison ou tout fait ? {#homemade-or-ready-made-h-bridge}
+
+**Achetez une carte pont en H toute faite.** Un pont en H, ce sont quatre interrupteurs autour du moteur : deux côté + et deux côté -. Un interrupteur + et l'interrupteur - en face font tourner la vanne dans un sens ; l'autre paire la fait tourner dans l'autre sens.
+
+- **Court-circuit (shoot-through) :** si l'interrupteur + et l'interrupteur - du **même côté** sont allumés ensemble, même un instant, ils court-circuitent l'alimentation directement au GND : un transistor grille, un fusible saute ou un fil chauffe. La puce d'une carte toute faite ne peut pas le faire, quoi que reçoivent ses broches IN. Une carte faite maison a besoin de son propre **temps mort** (une courte pause après l'extinction d'un interrupteur avant que l'autre s'allume) et d'un **verrouillage**, pour qu'une mauvaise broche, un redémarrage de la carte ou un fil desserré ne puisse jamais allumer les deux.
+- **Retour de tension :** le moteur renvoie une pointe de tension chaque fois qu'il s'arrête. Les cartes toutes faites ont les diodes intégrées ; une carte faite maison en demande quatre.
+- **Chaleur :** les cartes toutes faites ont un dissipateur, ou une puce qui se coupe seule quand elle chauffe trop ou tire trop de courant.
+- **Coût :** une carte toute faite coûte environ 3 à 10 $, à peu près le prix des pièces pour en faire une.
+
+Le Dual Throw de Skynet éteint un Port avant d'allumer l'autre (le **Dual Throw delay** ajoute une pause), mais cela ne sert à rien quand la carte redémarre ou qu'un fil se desserre : la protection doit être dans le matériel. Si vous voulez construire le vôtre, construisez le **relais avec contacts NC et NO** ci-dessus : un seul relais déplace les deux pôles ensemble, donc, câblé comme son dessin le montre, il ne peut pas court-circuiter l'alimentation.
+
+### 5 fils {#5-wires}
+
+Câblez ses **deux fils moteur** comme une vanne à inversion de polarité (un relais avec contacts NC et NO, ou un pont en H). Ses fils ouverte et fermée servent seulement à un voyant hors de Skynet : laissez-les hors de la carte, ou câblez-les à votre voyant comme son schéma l'indique.
+
 ## Autres cartes {#other-boards}
 
-- **Une vanne avec un fil Ouvrir et un fil Fermer** (2 fils de commande) demande deux relais et deux Ports : activez **Dual Throw** dans ses Properties, pour que les deux ne soient jamais On ensemble (voir [Dual throw](167-dual-throw)).
+- **Une vanne avec un fil commun, un fil Open et un fil Close, ou une vanne à 2 ou 5 fils :** voir [Autres sortes de vannes motorisées](#other-kinds-of-motorized-valves) plus haut.
 - **Un actionneur AC** (120 V) : câblez-le comme une pompe sur un SSR ou un relais, par un électricien qualifié.
 - **Arduino Opta :** utilisez un de ses relais à la place de la carte relais.
 
@@ -51,3 +104,4 @@ Mettez le Device On : après quelques secondes la vanne tourne pour s'ouvrir. Of
 
 - Une vanne consomme le plus pendant qu'elle bouge : dimensionnez l'alimentation pour toutes les vannes qui peuvent bouger en même temps.
 - Dans le programme du Mega (`Mega_BrewPanel.ino`), le Port doit être dans `OUTPUT_PINS`.
+- Une vanne sur pont en H prend ses deux Ports dans `OUTPUT_PINS` (ici D24 et D25).

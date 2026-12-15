@@ -3,7 +3,7 @@
 # Skynet's own work with no recording in them (MIT License, Copyright (c) OakBarn Brewery 2026). Each one replaces a
 # copyrighted or unknown-source sound from the OakBarn BruControl media (docs/Media_Licenses.csv, Rule 9.12).
 # Media is add-only (Rule 9.12): never re-make a file that has shipped; a changed sound gets a new name.
-# Usage: python3 tools/make-skynet-sounds.py [out_folder]   (needs numpy and ffmpeg; writes 44.1 kHz mono MP3, 128 kbit/s)
+# Usage: python3 tools/make-skynet-sounds.py [out_folder [Name ...]]   (needs numpy and ffmpeg; writes 44.1 kHz mono MP3, 128 kbit/s)
 import os, subprocess, sys, wave
 import numpy as np
 
@@ -90,6 +90,50 @@ def tower_chime():  # the Westminster Quarters tune (1793, public domain), on sy
     return buf
 
 
+# The Westminster Quarters (1793, public domain): five "changes" of four notes on four bells (G#, F#, E, B).
+# A quarter past plays change 1; half past 2-3; a quarter to 4-5-1; the hour 2-3-4-5, then the deep hour bell.
+WESTMINSTER = [['G#4', 'F#4', 'E4', 'B3'], ['E4', 'G#4', 'F#4', 'B3'], ['E4', 'F#4', 'G#4', 'E4'],
+               ['G#4', 'E4', 'F#4', 'B3'], ['B3', 'F#4', 'G#4', 'E4']]
+
+
+def tower_bell(f, sec=5.0, amp=0.5):  # heavier church-tower bell: hum, prime, minor tierce, quint, nominal and upper partials,
+    x = t(sec); s = np.zeros_like(x)  # each a hair off its twin so it beats slowly, plus a short metal clang at the strike
+    for ratio, a, d in [(0.25, 0.55, 0.35), (0.5, 0.6, 0.6), (0.6, 0.45, 0.9), (0.75, 0.2, 1.3), (1, 1, 1.0), (1.25, 0.18, 2.0),
+                        (1.5, 0.3, 2.4), (2, 0.22, 3.2), (2.52, 0.12, 4.5), (3.0, 0.08, 6)]:
+        s += a * (np.sin(2 * np.pi * f * ratio * x) + 0.35 * np.sin(2 * np.pi * (f * ratio + 0.7) * x)) * np.exp(-d * x)
+    clang = noise(sec)[:int(0.08 * SR)]; clang = (clang - lowpass(clang, 1500)) * np.exp(-60 * t(0.08))
+    s[:len(clang)] += 0.6 * clang
+    return amp * s * env(len(x), 0.001, 0.3) / 3
+
+
+def tower_echo(x):  # a little stone-tower ring: a few soft repeats, darker each time
+    out = np.concatenate([x, np.zeros(int(1.2 * SR))])
+    for ms, g in [(87, 0.22), (131, 0.17), (197, 0.12), (283, 0.08)]:
+        d = int(ms / 1000 * SR); out[d:] += g * lowpass(out[:-d].copy(), 3000)
+    return out
+
+
+def westminster(changes, strikes):
+    buf = np.zeros(1); at = 0.2
+    for c in changes:
+        for i, n in enumerate(WESTMINSTER[c - 1]):
+            buf = put(buf, tower_bell(hz(n), 4.5, 0.42), at)
+            at += 1.55 if i == 3 else 0.72
+        at += 0.6
+    at += 1.0
+    for _ in range(strikes):  # the hour bell: E, two octaves under the quarter bells' E
+        buf = put(buf, tower_bell(hz('E3'), 7.0, 0.9), at); at += 4.2
+    return tower_echo(buf)
+
+
+def westminster_hour():  # the full hour: changes 2, 3, 4 and 5, then four strikes of the hour bell
+    return westminster([2, 3, 4, 5], 4)
+
+
+def westminster_short():  # one change, then one strike of the hour bell (for Alarms)
+    return westminster([1], 1)
+
+
 def drum_roll_rimshot():  # snare roll that grows louder, then two toms and a cymbal
     buf = np.zeros(1); at = 0.05; n = 70
     for i in range(n):
@@ -165,6 +209,8 @@ SOUNDS = {
     'Skynet_Siren': siren,
     'Skynet_Alien_Warning': alien_warning,
     'Skynet_News_Bulletin': news_bulletin,
+    'Skynet_Westminster_Chime_Hour': westminster_hour,
+    'Skynet_Westminster_Chime_Short': westminster_short,
 }
 
 
@@ -184,5 +230,7 @@ def write_mp3(name, sig, out):
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '..', 'media', 'sounds', 'Skynet', 'Songs')
     os.makedirs(out, exist_ok=True)
+    only = sys.argv[2:]  # optional: make only these names, e.g. Skynet_Westminster_Chime_Hour (shipped files stay as they are)
     for name, fn in SOUNDS.items():
+        if only and name not in only: continue
         write_mp3(name, fn(), out); print(name + '.mp3')

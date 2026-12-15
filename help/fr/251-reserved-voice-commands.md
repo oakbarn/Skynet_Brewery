@@ -32,7 +32,7 @@ Celles-ci sont faites d'un mot et du nom d'un de vos éléments :
 | **Silence** *Alarme* | Fait taire cette alarme | Le .API de l'alarme est activé |
 | **Start**, **Stop**, **Reset** *Minuterie* | Démarre, arrête ou remet à zéro cette minuterie | Le .API de la minuterie est Read & Control |
 | **Turn on**, **Turn off** *API_Name* | Allume ou éteint ce Device ou Widget | Son .API est Read & Control |
-| **Turn on**, **Turn off** *Burner Voice Command* (celle d’une Gas Valve, comme Brew Kettle Burner) | On : son Igniter allumé, puis le gaz ouvert. Off : les deux éteints | La vanne de gaz et son Igniter sont Read & Control |
+| **Turn on**, **Turn off** *Burner Voice Command* (celle d’une Gas Valve, comme Brew Kettle Burner) | On : son Igniter allumé, puis le gaz ouvert. Off : les deux éteints | La vanne de gaz est Read & Control (un Igniter intégré au brûleur la suit ; un Igniter Stand Alone doit aussi être Read & Control) |
 | **Set** *API_Name* **to** *valeur* | Règle sa valeur, par exemple « set OG to 52 » garde 1.052 | Son .API est Read & Control |
 | **What is** *API_Name* | Lit sa valeur | Son .API est Read Only ou Read & Control |
 

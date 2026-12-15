@@ -1,0 +1,43 @@
+//BrewDay_New
+// Use at YOUR own Risk! Follow Your Own Safety Guidelines. You are Responsible.
+//MIT License Granted for all Scripts and Configurations
+//Copyright © OakBarn Brewery 2026
+//A fresh Brew Day (Rule 16.16): the New Brew Day pop-up keeps this Recipe or picks another (✕ or a click on the button again stops it, nothing changes).
+//Then the brew day running now stops, everything goes off, the timers, alarms and Reporting values are cleared,
+//and the Brew Day starts again at step 1. The Recipe, the Schema and the settings are not touched.
+pick_recipe
+stop "BrewDay_Flow"
+stop "BrewDay_Stop"
+stop "looper_Advance_Switch"
+stop "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH = 00:00:00
+wgt_TMR_Step~timer_BH.label = ""
+stop "wgt_TMR_Brew~day_BH"
+wgt_TMR_Brew~day_BH = 00:00:00
+stop_hop_alerts
+wgt_ALM_Step~alarm_BH = false
+wgt_ALM_Warning_BH = false
+wgt_ALM_Hop~Alerts_BH = false
+wgt_SW_Advance_BH.visible = false
+BM_22_DO@Pump_Pump_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = false
+BM_25_DO@Valve_E_Mash~tun~out_BH = false
+BM_26_DO@Valve_E_Kettle~out_BH = false
+BM_27_DO@Valve_E_To~mash~tun_BH = false
+BM_28_DO@Valve_E_To~kettle_BH = false
+BM_34_DO@Valve_E_To~HLT_BH = false
+BM_29_DO@Valve_E_To~fermenter_BH = false
+BM_33_DO@Valve_E_Manifold~Valve_WA = false
+remove_Chiller
+HLT_Vessel.BM_8_DO@H_Element_HLT~element_BH = off
+BK_Vessel.BM_9_DO@H_Element_Kettle~element_BH = off
+//the last brew day's numbers on the Reporting Tab (they went to the database at their step)
+wgt_VAL_Strike~volume_RE = null
+wgt_VAL_Mash~pH_RE = null
+wgt_VAL_Pre~boil~volume_RE = null
+wgt_VAL_Pre~boil~gravity_RE = null
+wgt_VAL_Post~boil~volume_RE = null
+wgt_VAL_Original~gravity_RE = null
+wgt_VAL_Into~fermenter_RE = null
+gblV_Brew_Status = 0
+restart "BrewDay_Flow"

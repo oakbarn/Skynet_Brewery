@@ -16,6 +16,9 @@ Une ligne pour chaque chemin :
 - **To** : la cuve où il va.
 - **Turn on, in order** : les vannes, puis la pompe en dernier. **➕ Add…** en ajoute une, ✕ en retire une.
 - **Close first** : les vannes qui doivent être fermées pour que le liquide n'aille que là où il doit aller.
+- **Manifold Set** : choisissez-en un et le Set règle les vannes et demande si le collecteur est bien réglé (voir
+  [Manifold Sets](256-manifold-sets)) ; ensuite **Then turn on, in order** démarre la pompe, puis l'**Isolation Valve** (vanne
+  d'isolement) du Set s'ouvre. Close first n'est alors pas utilisé. **None** : les listes propres à la ligne.
 - **Low** : quand moins de 12 litres (environ 3,2 gallons) sont déplacés, le débit Regular fois le **Low factor** (0,85 pour
   commencer, un pour le Schema, réglé avec First fill). Il est affiché, pas tapé. Chaque remplissage Low mesuré est compté, pour tester
   le facteur.
@@ -38,9 +41,17 @@ Le volume est en **litres** dans un Process (une valeur de Recette l'est déjà)
 2. Ferme les vannes de **Close first**.
 3. Allume la liste **Turn on** dans l'ordre. Une vanne manuelle ouvre une fenêtre et attend Done.
 4. **Démarre le temps** quand la dernière est allumée : une vanne motorisée s'ouvre ou la pompe démarre. Avec une vanne manuelle en
-   dernier, le temps démarre quand vous appuyez sur son Done.
-5. Fait couler pendant débit x volume. Un **Override** l'arrête plus tôt.
-6. Coupe tout : la pompe d'abord, puis les vannes.
+   dernier, le temps démarre quand vous appuyez sur son Done. Avec un Manifold Set : le temps démarre quand son **Isolation Valve**
+   reçoit son signal d'ouverture, et s'arrête quand elle reçoit son signal de fermeture. Un Set **sans Isolation Valve** mais avec une
+   **vanne manuelle** sur le trajet attend les **Seconds to open a hand valve** (20 au départ, sous First fill ; 0 = pas d'attente)
+   après la vérification et la pompe, puis le temps démarre.
+5. Fait couler pendant débit x volume. Un **Override** l'arrête plus tôt. **Les vannes motorisées mettent du temps à bouger :** en
+   s'ouvrant, une vanne ne laisse passer qu'une partie du débit, et après son signal de fermeture elle en laisse encore passer jusqu'à
+   être tout à fait fermée. Son **Flow Time Factor** est le nombre de secondes de plein débit que représente cette course (3 au départ ;
+   une vanne de 6 secondes laisse passer environ la moitié). Sans pompe (Tap Water), le débit perdu à l'ouverture et le débit gagné à
+   la fermeture s'équilibrent. Quand une pompe est dans la liste, la pompe arrête le débit d'abord, donc le remplissage dure le Flow
+   Time Factor de la vanne la plus lente en plus, et le débit est appris sur le temps à plein débit.
+6. Coupe tout : l'Isolation Valve d'abord, puis la pompe, puis les vannes.
 7. Demande le **Measured Volume** (volume mesuré). Mesurez ce qu'il y a dans la cuve et tapez-le. Il devient le **Current Volume**
    de la cuve. Une cuve d'où le liquide vient perd la même quantité.
 
@@ -55,6 +66,10 @@ chaque colonne.
 - Écart de plus de 0,049 : il demande **Save the new rate?** (garder le nouveau débit ?). C'est vous qui décidez. Choisissez
   **Keep the saved rate** (garder le débit enregistré) si le remplissage s'est mal passé (un tuyau a glissé, le robinet était à moitié
   ouvert).
+
+Chacune de ces demandes (les volumes, le débit) allume aussi l'Alarm **Brew Day**, avec vos images et votre son : une Alarm avec
+**Shows the Process alarms** sur On. Répondez dans la fenêtre ; cela éteint l'Alarm. Pour la fenêtre bleue SPG est bon, toucher
+l'Alarm pour l'éteindre vaut aussi Done. Voir [Alarm Widget](107-alarm-widget).
 
 **Pas encore de débit ?** Le premier remplissage est un **étalonnage de 1 minute** (30 secondes dans une cuve de 5 gallons ou moins,
 pour ne pas la faire déborder). Changez ces deux durées dans **First fill** du Profil de transfert. Skynet le fait couler, demande le

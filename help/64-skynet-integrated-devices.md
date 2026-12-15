@@ -13,9 +13,10 @@ The RIMS tube has one picture (no choice): TC openings at the top left (wort in)
 It is made like any other Device. In **Edit layout**, pick **Devices: Skynet > RIMS tube** in the Add list and press Add. The **New Device: RIMS tube** box asks, in the same order as every Device (the Blichmann Model, Skynet Rule 18.47):
 
 1. **Label**, with **Label Visible** under it.
-2. **Interface**: the board the RIMS tube is wired to.
-3. **Device Type**: RIMS tube. Pick how the heating element is controlled: **PID**, **Hysteresis**, **Duty Cycle** or **PWM**, and the type of **Temperature probe** in its thermowell.
-4. **Available Ports / Pins**: one for the heating element and one for the temperature probe (a DS18B20 probe takes its 1-Wire Index instead). The lists show the free pins on that Interface, best first.
+2. **Interface**: the board the RIMS tube is wired to, with the heating element's **Available Ports** beside it: the same Choose Port dropdown as every Device, showing the free Ports on that Interface, best first.
+3. Under **Heating Element**: its **Control** (**PID**, **Hysteresis**, **Duty Cycle** or **PWM**), then the **Temperature Probe** in its thermowell (it starts on Choose Probe) with its **Available Ports** beside it. A 1-Wire probe (DS18B20) has no Port: its **1-Wire Index** takes that place.
+4. The settings of the Control picked, and only those. Short boxes share a line: **Kp, Ki, Kd** on one line, **Max Output % and Max Integral %** on the next, **Calc Time and Output Window** on the next.
+5. **More Settings ⬢**: Active Low, Enabled at Start and Reversed (cooling). A RIMS tube rarely needs them, so they wait behind the ⬢.
 
 Then press **➕ Add Device**. The RIMS tube goes on the 🔨 Build Tab with its two Devices beside it, and its Properties open. The Devices get suggested names as usual, for example `MB_9_PID_RIMS_Heat` and `MB1w1_1_RIMS_Temp`.
 
@@ -25,9 +26,9 @@ A **PID** or **Hysteresis** heating element holds the temperature that its own p
 
 Double-click the RIMS tube in Edit layout. Its Properties follow the Model: the lock and Visible on the title line, 1. Label, Label Visible, 2. Tab, Layer Order, 3. Name, then the Type, its own settings below, Flip and Rotate, X Y Width Height on one line and the **Device Type** last. Its own settings are:
 
-- **Interface**: the board it is wired to.
-- **Heating element**: its **Control** (PID, Hysteresis, Duty Cycle or PWM), its Port, and all of that control's own settings (for a PID: Setpoint, Kp, Ki, Kd, Max output and so on). Change the Control and the settings below it change to match.
-- **Heating element: its thermowell**: the thermowell is part of the heating element. Pick the type of temperature probe in it and its Port. A PID or Hysteresis element holds the temperature this probe reads.
+- **Interface**: the board it is wired to, with the heating element's **Available Ports** beside it.
+- **Heating Element**: its **Control** (PID, Hysteresis, Duty Cycle or PWM), the **Temperature Probe** in its thermowell with its Port (or its 1-Wire Index), and the settings of that Control (for a PID: Setpoint, Kp, Ki, Kd, Max Output and so on). Change the Control and the settings below it change to match. A PID or Hysteresis element holds the temperature its own probe reads.
+- **More Settings ⬢**: Active Low, Enabled at Start and Reversed (cooling).
 
 Save, and the heating element and its probe follow. One whose name is still the suggested one gets the new suggested name.
 

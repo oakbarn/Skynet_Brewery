@@ -62,7 +62,7 @@ Every picture list in a Properties dialog (Picture when on / off, Graphic, Backg
 - **Skynet pictures**, **My pictures** or **Both**. It starts at Skynet pictures, since most brewers only use those.
 - A **group**: **All groups**, or one group.
 
-Both are remembered on that computer or phone. The picture already picked is always in the list. Press the **🖼** button beside the list to pick from **icons**, like the Large icons view in Windows Explorer: click a picture and press **Use this one**, or double-click it. Sound lists have the group list only (the folders in `media/sounds`). **Add new ...** still takes any path, for example `Valves/MyValve_On.png`.
+The group list also has **Burners**: not a folder, but every picture of a burner, a flame or an igniter, wherever it is kept. A Gas Valve's picture lists start on Burners. Both are remembered on that computer or phone. The picture already picked is always in the list. Press the **🖼** button beside the list to pick from **icons**, like the Large icons view in Windows Explorer: click a picture and press **Use this one**, or double-click it. Sound lists have the group list only (the folders in `media/sounds`). **Add new ...** still takes any path, for example `Valves/MyValve_On.png`.
 
 ## In the Process editor: Alt+P
 

@@ -14,6 +14,11 @@ table.words th, table.words td { border: 1px solid var(--line); padding: 3px 8px
 table.words th { background: var(--panel2); }
 .buttons { display: flex; gap: 8px; align-items: center; margin: 14px 0; }
 .buttons.top { margin: 10px 0 0; }
+/* the body grows with the page, so the window's own top bar (sticky) stays at the top too; the Panel's body is one screen high */
+body { height: auto; min-height: 100%; }
+/* every page's top bar is frozen under the window's own top bar while the page scrolls (OakBarn Brewery, 2026-12-15) */
+.step > .buttons.top { position: sticky; top: var(--headH, 46px); z-index: 15; margin: 0 0 10px; padding: 8px 0; background: var(--bg); border-bottom: 1px solid var(--line); }
+.step > .buttons.top .pageTools { padding: 0; }
 
 #steps { display: flex; flex-wrap: wrap; gap: 4px; list-style: none; margin: 0; padding: 8px 14px; background: var(--panel2); border-bottom: 1px solid var(--line); counter-reset: s; }
 #steps li { counter-increment: s; padding: 3px 10px; border-radius: 14px; color: var(--muted); }
@@ -24,7 +29,14 @@ table.words th { background: var(--panel2); }
 #steps li.jump { cursor: pointer; text-decoration: underline dotted; }
 #steps li.jump:hover { background: var(--panel); }
 /* the small steps of Boards and Tabs, to jump to */
-.jump5 { display: flex; flex-wrap: wrap; gap: 2px 4px; margin: 0 0 8px; font-size: 0.85rem; }
+.jump5 { flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; margin: 0; font-size: 0.85rem; }
+.jump5 .jumpRow { display: flex; flex-wrap: wrap; gap: 2px 4px; }
+/* the bar frozen at the top of Boards and Tabs (OakBarn Brewery markup, 2026-12-15) */
+.stickyTop { position: sticky; top: var(--headH, 46px); z-index: 15; display: flex; align-items: flex-start; gap: 12px; padding: 8px 0; background: var(--bg); border-bottom: 1px solid var(--line); }
+.stickyTop .topRight { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.stickyTop .topBtns { display: flex; gap: 8px; align-items: center; }
+.stickyTop button { white-space: nowrap; }
+.stickyTop #toolsSlot .pageTools { padding: 0; }
 .jump5 > * { padding: 2px 8px; border-radius: 12px; }
 .jump5 a { color: var(--accent); }
 .jump5 .now { background: var(--accent); color: var(--on-accent); }
@@ -161,3 +173,22 @@ main input.blankLabel, main input.blankField, main select.blankField { border: 2
 /* Clear Page and Restart Fresh, at the top of every page */
 .pageTools { display: flex; justify-content: flex-end; gap: 8px; padding: 6px 14px 0; }
 .pageTools button { font-size: 0.85rem; padding: 3px 10px; }
+/* Tabs step: the table with its note beside it (wraps under it on a narrow screen) */
+.tabRow { display: flex; gap: 32px; align-items: flex-start; flex-wrap: wrap; }
+.tabRow > table { flex: 0 0 auto; }
+.tabNote { flex: 1 1 320px; max-width: 640px; font-weight: 600; line-height: 1.45; }
+.tabNote p { margin: 0 0 12px; }
+.tabNote ol { margin: 0 0 12px; padding-left: 24px; }
+.tabNote li { margin: 2px 0; }
+.colNote { font-weight: normal; font-size: 0.8em; line-height: 1.2; min-width: 7em; max-width: 12em; color: var(--muted, #aaa); }
+.wideNote { max-width: none; }
+/* the Import tick: an unticked item is left out, so its row is dimmed (the tick itself stays bright) */
+.itemTable tr:has(.itemImport:not(:checked)) td { opacity: 0.5; }
+.itemTable tr:has(.itemImport:not(:checked)) td:has(.itemImport) { opacity: 1; }
+.colArrow { display: block; color: #e0403a; font-size: 1.4em; line-height: 1; margin-top: 2px; }
+.noteRow { display: flex; gap: 16px; align-items: flex-start; }
+.noteRow .tabNote { flex: 1 1 auto; }
+.tickSample { flex: 0 0 auto; }
+
+/* a box this type does not use (Rule 18.33): greyed */
+.partTable .pf:disabled { opacity: 0.35; }

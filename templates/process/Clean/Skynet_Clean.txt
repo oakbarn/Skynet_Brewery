@@ -23,6 +23,10 @@ ask "Drain the cleaner and rinse everything with clean water. Press Done when it
 step "Leave it to dry"
 all_pumps_off
 ask "Open the drains and turn off any tap water. Press Done when you are done."
+// Home Assistant asked to shut down; its power goes Off only once it is off (Rule 6.42). No answer: the brewer decides (Rule 10.14).
+// Nothing happens unless Pi Auto Shutdown is ticked in Settings > MQTT and voice
+shutdown_ha 60
+ha_power_off
 // before the valves open to dry, the last thing of the Brew Day
 recipe_steps "Clean", "end"
 step "Open all valves"

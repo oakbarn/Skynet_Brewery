@@ -12,6 +12,7 @@ Every step, with pictures: [Step by Step: Add a Device](207-step-by-step-add-a-d
 2. Do one of these:
    - Pick a Device in **Add Device** (or a shortcut: **Pumps**, **Valves**, **Probe**, **Heating Element**, **PWM**), a Widget in **Add Widget**, or press **Picture ➕**, **Text ➕**, **Vessel**, **Manual Valve ➕**, **Add equipment ➕** or **Elbows, Tees …** (see [Edit layout bar](82-edit-layout-bar)). The Build Tab opens by itself and the new item is made there, **never on a regular Tab**. The Tab you pick in its Add box is remembered: that is where it goes at the end (see **Where it goes** below).
    - Press **🔨 Build Tab** on the Edit layout bar to open it empty.
+   - A gas burner: pick **Valves/Equipment > Gas Valve (makes the Burner and its Igniter)**. Pick the Type of Gas Valve, fill in its Add box, then its Igniter's Add box (not for a valve with its own pilot): the Gas Valve is the Burner, and its Igniter is built in on the burner's front jet, as in the Setup Interview.
    - In **☰ Menu > Vessel Templates**, **Equipment Templates** or **Fitting Templates**, open a Template (a Skynet Template or a User Bundled Template) and press **Add to Tab** or **Clone**. The copy is made on the Build Tab (see **Copies of Templates** below).
 3. Build it on the Build Tab: set its properties, add its IPs, draw its pipes. Everything on the Edit layout bar works there.
 

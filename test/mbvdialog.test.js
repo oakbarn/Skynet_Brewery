@@ -11,9 +11,10 @@ assert.match(app, /\['onoff', 'On\/Off', \[[^\]]*MBV, \.\.\.SKY_DEV_ROWS\('digit
 assert.match(app, /\['valves', 'Valves', \[MBV, \.\.\.SKY_DEV_ROWS\(\)/, 'Valves starts with the Motorized Ball Valve row');
 assert.match(app, /\.filter\(t => !isMbvTpl\(t\.name\)\)/, 'the Skynet Motorized Ball Valve is not a row of its own any more');
 assert.ok(!/const VALVE = \[/.test(app), 'the User Defined row is in the picker now');
-assert.match(app, /const MBV_MODELS = \[\['Skynet Motorized Ball Valve', 'sky'.*\n(?:\s*\/\/.*\n)*\s*\['➕ New User Defined Motorized Ball Valve/, 'the picker has both valves; the User Defined row says ➕ New (it makes one, OakBarn Brewery 2026-11-18)');
+{ const i = app.indexOf("const MBV_MODELS = [['Skynet Motorized Ball Valve', 'sky'"); const j = app.indexOf("['➕ New User Defined Motorized Ball Valve", i); const k = app.indexOf("['Skynet Motorized 3-Way L-Port Ball Valve", i);
+  assert.ok(i >= 0 && j > i && k > i && k < j && app.slice(k, j).includes("'sky3'"), 'the picker has both valves (and the 3-Way L-Port, Rule 5.49); the User Defined row says ➕ New (it makes one, OakBarn Brewery 2026-11-18)'); }
 assert.match(app, /function pickValve\(\) \{ return pickModel\('2\. Pick the valve', MBV_MODELS\); \}/);
-assert.match(app, /if \(pick === 'mbv'\) \{[\s\S]{0,400}pickValve\(\)[\s\S]{0,300}extra = \{ template: MBV_TPL \}/, 'the Skynet pick makes a User version of its Template');
+assert.match(app, /if \(pick === 'mbv'\) \{[\s\S]{0,400}pickValve\(\)[\s\S]{0,300}extra = \{ template: (?:k === 'sky3' \? MBV3_TPL : )?MBV_TPL \}/, 'the Skynet pick makes a User version of its Template');
 // the Pump's drill-down, no Cover
 const add = app.slice(app.indexOf('async function newDeviceDialog('), app.indexOf('// ---- Thermowell'));
 assert.match(add, /const dd = isDrillDev\(e\), mbv = isMbvDev\(e\)/);
@@ -60,7 +61,7 @@ console.log('mbvdialog tests passed');
 }
 // Fritz, 2026-11-05: in Edit layout a saved Orientation turns the picture on the Tab at once (not after Save layout)
 {
-  assert.match(app, /const v = editing \? \{ \.\.\.v0, image: e0\.backpath \?\? '', imageon: e0\.imageOn \?\? '', imageoff: e0\.imageOff \?\? '', imageoverlay: e0\.imageOverlay \?\? '', setgraphic: '' \} : v0/);
+  assert.match(app, /const v = editing \? \{ \.\.\.v0, image: e0\.backpath \?\? '', imageon: e0\.imageOn \?\? '', imageoff: e0\.imageOff \?\? '', imageoverlay: e0\.imageOverlay \?\? '', setgraphic: '', cover: e0\.cover \?\? '', covercolor: e0\.coverColor \?\? '' \} : v0/);
   console.log('edit layout picture tests passed');
 }
 // Fritz, 2026-11-05 (Rule 18.15 changed): a new valve's Label starts as mBV_n; Pumps don't auto fill

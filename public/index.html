@@ -119,8 +119,9 @@
       <button id="drawHose" title="A hose bends: click points for it to curve through. Double-click or Enter to finish, Esc to cancel. Loose ends get a coupling (an IP).">Draw hose</button>
       <button id="drawQdHose" title="A Quick Disconnect hose: it hangs from a pump IP and its other end can be moved at any time, even outside Edit layout (hold the left mouse button a moment, then drag, or a finger), onto an IP, a Quick Disconnect or the top third of a vessel.">Draw QD hose</button>
       <select id="addIpType" class="typePick" title="Fittings and IPs: an IP point, a tee, elbows, a cross, a coupling or a cap. Pick one and it is made on the 🔨 Build Tab"></select>
-      <select id="addVesselType" class="typePick" title="Equipment Widgets: chillers, coils, trub filter, RIMS tube, pipe fittings"></select>
+      <select id="addVesselType" class="typePick" title="Equipment Widgets: chillers, coils, filters, strainers, Wort Grant, RIMS tube, Sparge Arm, Steam Slayer, Open IP"></select>
       <button id="finishPipe" class="primary hidden">Finish pipe</button>
+      <button id="rejoinEnds" title="Rejoin ends: every let-go pipe or hose end within 25 px of an IP, or of another let-go end, is joined to it. ↩ Put back undoes it.">🔗 Rejoin ends</button>
       <button id="undoMove" disabled title="↩ Put back: undoes the last move, unlock or swap (Ctrl+Z). Up to 30 steps.">↩ Put back</button>
       <span id="turnBar" class="turnBar hidden" title="Turn or flip the picked fitting or vessel. Its IPs and what is joined to it follow.">
         <button id="turnFlipH" class="flip" title="Flip Horizontal (mirror left and right)">⇆ Flip H</button>
@@ -386,6 +387,7 @@
     <table class="grid" data-hover-titles><thead><tr><th data-help="The Interface ID: it starts the suggested name of every Device on this Interface (MB_25_DO@Pump_Wort_BH). Once saved, it never changes.">ID</th><th data-help="The Interface's Name, the one you gave it when you added it: Hot Side, Fermentation, your brewery name.">Name</th><th data-help="The kind of board: Arduino Mega, ESP32 or Raspberry Pi. Skynet has a program for each.">Board</th><th data-help="Simulator: the panel pretends to be this board, and nothing goes to a real board. Real: the panel talks to the real board. The panel is switched between them on the Simulator bar.">Mode</th><th data-help="How the board is connected to the Brain: USB, Ethernet or WiFi. Rest the mouse on it to see its USB Port or Network address.">Connection</th><th data-help="How safe the Connection is for this board: Best, Good, OK or Poor. USB is the safest; Ethernet and WiFi depend on your network.">Rating</th><th data-help="Lost Comm: if the board hears nothing from the Brain this long, it turns all outputs OFF">Lost Comm</th><th data-help="Is the board talking to the Brain: connected, connecting, no answer or disabled. Rest the mouse on it for more (the board's program and version, or what went wrong).">Status</th><th></th></tr></thead><tbody id="devBody"></tbody></table>
     <h3 id="sec-addInterface" class="admin-only">Add Interface</h3>
     <div class="bar admin-only"><button id="addIfaceBtn" class="primary">➕ Add Interface…</button><span class="muted">opens the Add Interface pop-up (the same one as "➕ Add new Interface…" in the New Device box).</span></div>
+    <div class="bar admin-only"><button id="wiringBtn" title="Every Device on a board in one table: set its Interface and Port to match your wiring.">🧵 Wiring Table…</button><span class="muted">sets the Interface and Port of every Device in one table, to match your wiring.</span></div>
     </div>
     <div id="paneOneWire" class="pagePane hidden">
     <h3 id="sec-owCircuits">1-Wire circuits</h3>
@@ -632,15 +634,40 @@
     <div class="form admin-only">
       <p class="muted">Shares every Device and Widget whose .API is on with an MQTT broker (for example Mosquitto on the Raspberry Pi), so ESP32 boards, Node-RED or Home Assistant can read and change them. Through Home Assistant you can also ask Alexa, Google Home or Siri. Setup steps: <code>docs/MQTT_AND_VOICE.md</code>.</p>
       <div id="mqttStatus" class="mqtt-status"></div>
-      <div class="checks"><label><input type="checkbox" class="swc" id="mqEnabled"> Turn on MQTT</label><label><input type="checkbox" class="swc" id="mqTls"> Encrypted (TLS)</label></div>
-      <div class="form row">
-        <label>Broker address<input id="mqHost" placeholder="localhost"></label>
+      <div class="checks"><label><input type="checkbox" class="swc" id="mqEnabled"> Turn on MQTT</label></div>
+      <div class="mqWhereRow"><b>How is the MQTT Broker connected</b>
+        <div class="checks" id="mqWhere">
+          <label title="The broker is on your own network: usually Mosquitto in Home Assistant. Plain connection, port 1883."><input type="checkbox" value="home"> Home network</label>
+          <label title="The broker is a cloud MQTT service on the internet. Always encrypted (TLS), port 8883."><input type="checkbox" value="cloud"> Cloud (over the internet)</label>
+        </div>
+      </div>
+      <div class="mqWhereRow hidden" id="mqHomeRow"><b>Where is the broker on your Home network</b>
+        <div class="checks" id="mqHomeAt">
+          <label title="Mosquitto runs on this computer, the Brain. The Broker address is localhost."><input type="checkbox" value="brain"> On this computer (the Brain)</label>
+          <label title="Mosquitto runs as the Mosquitto broker app (add-on) in Home Assistant. Type the Home Assistant address."><input type="checkbox" value="ha"> On Home Assistant</label>
+          <label title="Mosquitto runs on another Raspberry Pi or computer on your network. Type its address."><input type="checkbox" value="other"> On another Pi or computer</label>
+        </div>
+      </div>
+      <p class="muted" id="mqWhereNote"></p>
+      <div id="mqStepsBox" class="hidden"><b id="mqStepsHead">What to do</b><ol id="mqSteps"></ol></div>
+      <div class="form row" id="mqFields">
+        <label>Broker address<input id="mqHost" placeholder="your Home Assistant address, such as 192.168.1.x"></label>
         <label>Port<input id="mqPort" type="number" placeholder="1883" style="width:7em"></label>
         <label>User name<input id="mqUser" autocomplete="off"></label>
         <label>Password<input id="mqPass" type="password" autocomplete="new-password"></label>
         <label>Topic name<input id="mqBase" placeholder="brewpanel"></label>
       </div>
       <div class="checks"><label><input type="checkbox" class="swc" id="mqHa"> Announce to Home Assistant (needed for Alexa, Google Home and Siri)</label></div>
+      <div class="checks"><label title="Ticked: new Devices and Widgets start with Voice Command same as Label ticked and .API at Read &amp; Control. Not ticked: unticked and Off, and you can still change them."><input type="checkbox" id="mqVoice"> Voice Commands</label></div>
+      <div class="checks"><label title="Home Assistant runs on its own Raspberry Pi."><input type="checkbox" id="mqHaPi"> Home Assistant on a Pi</label></div>
+      <div id="mqHaPiBox" class="hidden" style="margin-left:1.6em">
+        <div class="checks"><label title="A relay powers the Home Assistant Pi only on brew days. The Brew Day turns it on at PreBrew and asks Home Assistant to shut down at the end of Clean, then turns it off. Not ticked: turn it on and off by hand."><input type="checkbox" id="mqHaAuto"> Pi Auto Shutdown</label></div>
+        <div id="mqHaAutoBox" class="hidden">
+          <div style="display:flex;align-items:center;gap:.5em"><label for="mqHaRelay">Power relay</label><select id="mqHaRelay" style="width:auto;min-width:16em" title="The relay that switches the Home Assistant Pi's power: a Digital Out on its Interface and Port. Add it on the Build Tab first."></select></div>
+          <p class="bad"><b>⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.</b></p>
+          <p class="muted">Home Assistant needs a small automation that answers Skynet before it shuts down. <a href="#" id="mqHaHelp">How it works, the wiring and the automation (Help)</a></p>
+        </div>
+      </div>
       <p class="muted"><b>.API is the one switch</b> for the web API, MQTT and voice, in each Device's or Widget's Properties: <b>Off</b> = not shared, <b>Read Only</b> = they can read it, <b>Read &amp; Control</b> = they can also change it. Inputs from hardware are always read only. A shared alarm can always be silenced, and every process can be stopped. They can only start the processes you tick below.</p>
       <table class="grid"><thead><tr><th>Device or Widget</th><th>Type</th><th>.API</th></tr></thead><tbody id="mqItems"></tbody></table>
       <div>Voice and MQTT may <b>start</b> these processes:</div>

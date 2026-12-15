@@ -278,14 +278,22 @@ STEP 8. RUN THE FIRST TIME INSTALL FILE
 ---------------------------------------
   [ ] In the terminal type exactly this and press Enter (no sudo in front):
           bash ~/Brewing/skynet-first-install-pi.sh
-  [ ] It works through 6 steps and asks for your password once or twice:
-        [1/6] finds the panel
-        [2/6] checks Node.js
-        [3/6] gets the USB board support from the internet (a few minutes)
-        [4/6] lets the panel use USB boards
-        [5/6] sets the panel to START BY ITSELF every time the Pi starts
+  [ ] It works through 7 steps and asks for your password once or twice:
+        [1/7] finds the panel
+        [2/7] checks Node.js
+        [3/7] gets the USB board support from the internet (a few minutes)
+        [4/7] lets the panel use USB boards
+        [5/7] sets the panel to START BY ITSELF every time the Pi starts
               (a service called skynet-brewer, which also restarts it if it stops)
-        [6/6] checks it is running and shows the addresses to use
+        [6/7] asks: Install the MQTT broker (Mosquitto) on THIS Pi? [y/N]
+              Type y only if the broker for Home Assistant, voice or ESP32 boards
+              is to run on this Pi. Then it asks a user name (Enter = brewer) and
+              the password twice, and sets Mosquitto to start by itself.
+              Type n (or just Enter) if you have no MQTT, or the broker is on Home
+              Assistant (its Mosquitto broker add-on), another computer or a cloud
+              service.
+        [7/7] checks it is running and shows the addresses to use, and with MQTT
+              what to type in Settings > MQTT and voice
   [ ] When it says "Done. The panel is RUNNING", restart the Pi once:
           sudo reboot
       After the restart the panel starts by itself. You do not have to start it, and

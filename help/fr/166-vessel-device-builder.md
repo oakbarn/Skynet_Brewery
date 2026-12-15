@@ -68,7 +68,7 @@ tard, une fois l'Interface configurée.
 La cuve est à gauche du **🔨 Build Tab**, avec sa résistance, son Thermowell et son serpentin HERMS, et les ouvertures de sa
 vidange, de son Tangential Inlet, de son Sparge Arm ou Steam Slayer et de son serpentin HERMS. Chaque ouverture non choisie est cachée.
 
-Le panneau **Vessel Builder** est à droite. Il a une ligne pour chaque chose qu'il vous reste à choisir :
+Le panneau **Vessel Builder** est à droite. Il a une ligne pour chaque chose qu'il vous reste à choisir, sous la barre Edit layout. Une pièce déjà choisie n'a pas de ligne, et quand il ne reste rien à choisir il n'y a pas de panneau :
 
 - **Heating Element** ou **Thermowell / Probe** : cliquez sur la ligne (ou sur le petit point actif de son image pâle) et choisissez-en
   un existant dans la liste, ou **➕ Add new …**, qui ouvre la case d'ajout habituelle. Celui que vous choisissez est intégré à la cuve

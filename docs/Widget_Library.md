@@ -481,7 +481,11 @@ All TC 1.5 unless noted; 217 x 235 except Big Mac.
 | Immersion_Chiller | Chilling coil, 2 ports, MPT 1/2 | In, Out |
 | HERMS_Coil | HERMS coil, Stainless 50 ft | Wort In, Wort Out |
 | Trub_Filter | Trub filter, Inline filter | Inlet, Outlet |
-| Hop_Filter_Inline | Trub filter, Hop rocket, MPT 1/2 | Inlet Top, Outlet Bottom Right |
+| Hop_Filter_Inline | Trub filter, Hop rocket, MPT 1/2 (Add equipment ➕ > Hop Rocket) | Inlet Top, Outlet Bottom Right |
+| Y_Strainer | Trub filter, Y strainer, TC 1.5 (Rule 5.50, Skynet picture 304) | Inlet Left, Outlet Right |
+| Bazooka_Screen | Trub filter, Bazooka screen, TC 1.5: inside the vessel, its IP on the vessel's outlet IP (Rule 5.50, picture 305) | Outlet (left) only |
+| Water_Filter | Trub filter, Water filter, MPT 3/4 (Rule 5.50, picture 306) | Inlet Top Left, Outlet Top Right |
+| Wort_Grant | Wort Grant (own kind): the mash tun drains into it, the pump draws from it; flow passes like a pipe (Rule 5.50, picture 303) | Wort In Top Left, Wort Out Right Low |
 
 "_Electric" versions: pick the Heating Element Device and Temperature Probe on the Tab.
 
@@ -510,6 +514,7 @@ Every IP is the center of a ferrule's outer face, or the center of the opening o
 | Sight_Glass | Sight glass, plain glass; **Length** (inches, 2 to 48, 6 when placed) stretches only the glass (Rule 5.32, Help 139) | Left, Right |
 | Sight_Glass_Caged | Sight glass with a stainless cage round the glass; **Length** as above | Left, Right |
 | Steam_Slayer | Steam Slayer: its stub on a vessel's Steam Slayer IP, its drain down; flipped on a vessel's left side. Built by 🔨 Build a Vessel and the Setup Interview (Rule 19.13), or the Vessel Device Builder's Steam Slayer choice | Stub (left), Drain (bottom) |
+| Sparge_Arm | Sparge Arm: goes inside a vessel, its 1.5 TC end on the vessel's Sparge IP, a pipe across the vessel, its end turned down, spray holes along it; far end closed. Add equipment ➕ > Sparge Arm (Rule 5.47, Skynet picture 302) | Start (left) only |
 | Butterfly_Valve_1in | Reducer, 1 in valve, Reducer | Left, Right |
 | CIP_Ball_Valve | CIP spray ball with valve | |
 | Flow_Meter | Flow meter (either way) | Left, Right; pick Flow meter Device |
@@ -610,3 +615,4 @@ gKonstant and gAPI became one class, gGlobal, on 2026-10-30 (Skynet Rule 1.16, H
 - 2026-11-15: Sump Pump by hand row (a Manual Pump with the Sump pump picture, Label Sump 1) and the new Ice Water Can (Rule 19.8, Help 201). (thread "Add a manual Sump Pump widget")
 - 2026-11-18: Process Widget name is now `wgt_PSW_Label_TabID` (type letters PSW, a Switch Widget that is a Process subclass, Rule 3.14 and 1.31); PRC is gone.
 - 2026-12-06: Steam_Slayer TC Pipe Fittings Widget (Rule 19.13, Skynet picture 292): the Setup Interview's Steam Slayer drawing, built on the Build Tab on the vessel's Steam Slayer IP (OakBarn Brewery: "They should be built on the Build Tab like the Built in the interview").
+- 2026-12-12: Sparge_Arm TC Pipe Fittings Widget (Rule 5.47, Skynet picture 302), and Add equipment ➕ now lists Sparge Arm, Steam Slayer, Steam Slayer with Reducer (2.0 TC) and Open IP (OakBarn Brewery: "In equipment add sparge arm and steam slayer and open IP").

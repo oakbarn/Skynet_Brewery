@@ -23,9 +23,9 @@
   <li data-step="3">Your BruControl config</li>
   <li data-step="4">Names</li>
   <li data-step="5">Boards and Tabs</li>
-  <li data-step="6">Connect your brewery</li>
+  <li data-step="6" class="later">Connect your brewery</li>
   <li data-step="7" class="later">Processes</li>
-  <li data-step="8">Save the Schema</li>
+  <li data-step="8">Export the file</li>
 </ol>
 <!-- on every page (OakBarn Brewery, 2026-11-09): each asks first -->
 <div id="pageTools" class="pageTools"><button id="clearPage" type="button">🧹 Clear Page</button><button id="restartFresh" type="button" title="Clears every answer in the Importer and goes back to the first page">↺ Restart Fresh</button></div>
@@ -34,10 +34,14 @@
   <p id="stopped" class="note hidden" role="alert"></p>
   <!-- Step 1: Welcome -->
   <section class="step" id="step1">
+    <div class="buttons top"><span class="spacer"></span><button class="primary" id="next1a">Next ▶</button></div>
     <h1>Welcome, BruControl brewer</h1>
     <p class="lead">This Importer turns your BruControl setup into a <b>Skynet Schema</b>, so your brewery comes up in Skynet with your
     boards, your Devices, your screens and your scripts. It only <b>reads</b> your BruControl files. BruControl and its files are
     never changed, so you can keep brewing with BruControl until you are ready.</p>
+    <div class="card resume hidden" id="leftOff"><p><b>You were part way through importing <span id="leftOffFile"></span></b> <span id="leftOffWhen" class="small muted"></span>.</p>
+      <p>Go to where you left off with all your answers, <b>Next</b> to review your answers from the first page, or start over: starting over deletes the answers kept for that file.</p>
+      <div class="buttons"><button class="primary" id="leftOffYes">▶ Go to where I left off</button><button id="leftOffReview" title="Your answers are kept: go through every page from the first one to check them">Next ▶ (review my answers)</button><span class="spacer"></span><button id="leftOffNo">Start over</button></div></div>
     <div class="card welcome">
       <p>In Skynet, everything you see and touch (the user interface) is in a <b>browser</b>: Microsoft Edge, Chrome, Firefox,
         DuckDuckGo, Safari and others.</p>
@@ -311,7 +315,7 @@ new value gV_GobblyGook            (a name starting gV_ makes it a gGlobal)</pre
         <li><b>Tabs and items, one question at a time.</b> Each workspace becomes a Tab. For each BruControl item we ask you a few
           plain questions (is this a pump, a valve, a vessel? what kind?) so it becomes the right Skynet Device, Widget or Template.</li>
         <li><b>Processes.</b> Your scripts are changed to Skynet Processes, and any line that needs a look is shown.</li>
-        <li><b>Save the Schema</b> and send it to your Skynet Brain, with a report of everything that changed.</li>
+        <li><b>Export the file</b> (the Schema) and send it to your Skynet Brain, with a report of everything that changed.</li>
       </ol>
       <p class="muted">Nothing is saved or changed until the last step, and you can go Back at any time.</p>
       <p class="muted">Your <code>.bak</code> or <code>.brucfg</code> file is only read. Nothing is done to it, so it is unchanged after you import it.</p>
@@ -368,7 +372,7 @@ new value gV_GobblyGook            (a name starting gV_ makes it a gGlobal)</pre
     <p class="lead">You picked <b id="chosen"></b>. First your units, then how your items should be named in Skynet.</p>
     <div class="card resume hidden" id="resume"><p><b>You were part way through importing this file</b> <span id="resumeWhen" class="small muted"></span>.
       Your answers were kept, so you can carry on where you left off.</p>
-      <div class="buttons"><button class="primary" id="resumeYes">▶ Carry on where I left off</button><span class="spacer"></span><button id="resumeNo">Start again</button></div></div>
+      <div class="buttons"><button class="primary" id="resumeYes">▶ Carry on where I left off</button><button id="resumeReview" title="Your answers are kept: go through every page from the first one to check them">Next ▶ (review my answers)</button><span class="spacer"></span><button id="resumeNo">Start again</button></div></div>
     <h2>Units</h2>
     <div class="card" id="unitsCard">
       <p>Which units does your brewery use? Every temperature, size and volume in the next steps uses them.</p>
@@ -400,9 +404,12 @@ new value gV_GobblyGook            (a name starting gV_ makes it a gGlobal)</pre
 
   <!-- Step 5: the Import Copy is made and converted; what comes in -->
   <section class="step hidden" id="step5">
-    <div class="buttons top"><button id="back5a">◀ Back</button><span class="spacer"></span><button class="primary" id="next5a">Next ▶</button></div>
+    <!-- frozen at the top, like a column heading (OakBarn Brewery markup, 2026-12-15): Back, the pages in two rows, Next and Skip, Clear Page and Restart Fresh -->
+    <div class="stickyTop" id="top5"><button id="back5a">◀ Back</button>
+      <nav id="jump5" class="jump5" aria-label="The steps of Boards and Tabs"></nav>
+      <div class="topRight"><div class="topBtns"><button class="primary" id="next5a">Next ▶</button><span id="toolsSlot"></span></div>
+        <button class="primary hidden" id="skip5a">Skip ▶</button></div></div>
     <h1>Boards and Tabs</h1>
-    <nav id="jump5" class="jump5" aria-label="The steps of Boards and Tabs"></nav>
     <p class="lead">A copy of your config file was made (the <b>Import Copy</b>) and only the copy is converted. BruControl's own file is not changed.</p>
     <div id="convBody"><p class="muted">Converting…</p></div>
     <div class="buttons"><button id="back5">◀ Back</button><span class="spacer"></span><button class="primary" id="next5">Next ▶</button></div>
@@ -499,15 +506,15 @@ new value gV_GobblyGook            (a name starting gV_ makes it a gGlobal)</pre
   <!-- Step 8: save the Schema into Brewing\Import for the Panel -->
   <section class="step hidden" id="step8">
     <div class="buttons top"><button id="back8a">◀ Back</button></div>
-    <h1>Save the Schema</h1>
-    <p class="lead">One config file makes one Schema. It is saved as one file in the <b>Import</b> folder of your Brewing folder, where
+    <h1>Export the Schema file</h1>
+    <p class="lead">One config file makes one Schema. It is exported as one file (.json) in the <b>Import</b> folder of your Brewing folder, where
       the Skynet Panel can open it (Schema.json &gt; <b>Open a Schema file</b>).</p>
     <div class="card">
       <div class="folderRow"><label for="schemaName">Schema name</label><input id="schemaName" spellcheck="false" maxlength="80"></div>
       <p class="muted small">Saved in <code id="importDir"></code> as <i>name</i>_<i>date</i>T<i>time</i>.json. BruControl's own files are not changed.</p>
       <p class="note" id="draftNote">This is the <b>first pass</b>: your Interfaces, your Tabs, and the items on a board port. Everything else is
         a Placeholder on its Tab, where BruControl had it, until the next steps bring it in. Processes are not in it yet.</p>
-      <div class="buttons"><span class="spacer"></span><button class="primary" id="saveBtn">💾 Save the Schema</button></div>
+      <div class="buttons"><span class="spacer"></span><button class="primary" id="saveBtn">💾 Export the file</button></div>
       <div id="saveResult" class="hidden"></div>
     </div>
     <div class="buttons"><button id="back8">◀ Back</button></div>
@@ -515,7 +522,7 @@ new value gV_GobblyGook            (a name starting gV_ makes it a gGlobal)</pre
 </main>
 
 <dialog id="ask"><h2 id="askTitle"></h2><div id="askText"></div>
-  <div class="buttons"><button id="askYes"></button><span class="spacer"></span><button class="primary" id="askNo" autofocus></button></div></dialog>
+  <div class="buttons"><button id="askYes"></button><button id="askMid" class="hidden"></button><span class="spacer"></span><button class="primary" id="askNo" autofocus></button></div></dialog>
 <div id="toast" class="hidden"></div>
 <script type="module" src="/hoverhelp.js"></script>
 <script type="module" src="/extlinks.js"></script>

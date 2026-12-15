@@ -37,12 +37,15 @@ These GitHub copies are the main copies (Rule 13.7). This repo is public: privat
 | [Signing the Setup .exe](Code_Signing_Setup.md) | Step-by-step: set up Microsoft Artifact Signing (Azure) so Windows Smart App Control lets the Setup .exe run. |
 | [Remote access](REMOTE_ACCESS.md) | Reaching the panel from outside the house. |
 | [MQTT and voice](MQTT_AND_VOICE.md) | MQTT and voice assistant hookups. |
+| [Voice control with Home Assistant](Voice_Assistant_Setup.md) | Step by step: Skynet to Home Assistant over MQTT, then Alexa and Google Home (Home Assistant Link) and Siri (HomeKit Bridge), with "Alexa, turn on Brew Pump" as the example (2026-12-10). |
 | [Device protocol](DEVICE_PROTOCOL.md) | The message language between the Brain and the boards. |
 | [Moving from BruControl: board connections](BruControl_Connections.md) | How BruControl connects to its boards on Windows, what Skynet does today, and the gaps to close (Rule 6.16). |
 | [Hysteresis code review](Hysteresis_Code_Review.md) | Every place in the code that deals with Hysteresis and its Offset, with plain notes, for review (2026-11-10). |
 | [High-pressure gas burner build](High_Pressure_Gas_Build.md) | **For Information Only.** A parts list and step-by-step build for flame safety on a high-pressure propane burner: the UL / CSA listed way (recommended) and a daisy chain some home brewers build, with leak and first-light tests (2026-11-14). |
 | [LED Test Board: parts list](LED_Test_Board_Parts.md) | Parts, wiring and pins for a plug-in Mega test board with LEDs (220 ohm) standing in for Pumps, Valves and other Devices (2026-11-12). |
 | [Set up a Raspberry Pi 4 as the Brain](Pi_Brain_Setup_Guide.md) | Step by step: card, Pi OS, Skynet install, Windows and iPhone access, Skynet firmware on a Mega on the Pi's USB, and an LED test set on the Mega's own pin lists (2026-11-19). |
+| [Shutting off the power to a Pi with Home Assistant](Pi_Home_Assistant_Shutdown.md) | OakBarn Brewery's picture guide: the 7 clicks in Home Assistant to shut down the Pi, and wait 1 minute before removing the power (2026-12-10). |
+| [Home Assistant Automatic Backup](Home_Assistant_Backup.md) | OakBarn Brewery's picture guide: set up Home Assistant's automatic, encrypted backups (kept on the Pi and on the cloud), and keep the Encryption Key safe (2026-12-11). |
 | [Daisy Chained Hardware for every Device](Device_Wiring_Hardware.md) | The parts each Device needs, from the board's pin out to the real pump, heater, valve, chiller, vessel part or probe, with a chain drawing for each, after OakBarn Brewery's Pump (On/Off) sheet (2026-11-17). |
 | [Summary 1](https://github.com/oakbarn/Skynet_Private/blob/main/Summaries/Summary_1.md) | History record of the project chat up to 2026-10-27. For what is true now, use the Skynet Rules. |
 | [Summary 2](https://github.com/oakbarn/Skynet_Private/blob/main/Summaries/Summary_2.md) | History record of the project chat from 2026-10-27 to 2026-11-02. For what is true now, use the Skynet Rules. |

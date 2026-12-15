@@ -33,6 +33,12 @@ fait en coulisse et n'a besoin d'aucune action de votre part. Un court rapport m
 les notes d'importation. Un fichier marqué **first draft** (premier brouillon) vient de l'Importer d'avant que ses étapes de questions soient faites : vérifiez-le avant
 de brasser avec.
 
+**Images et sons de l'Importer.** L'Importer enregistre ses images et sons dans un second fichier à côté du fichier Schema, avec
+le même nom finissant par `_media.json` (`import_media.json` à côté de `import.json`). Quand vous choisissez un fichier Schema dans le Import folder,
+son fichier `_media.json` vient avec. Vous pouvez aussi choisir un fichier `_media.json` seul (par exemple sur un Brain qui est un autre
+ordinateur). Chaque image va dans `media\Images\User` et chaque son dans `media\sounds\User`. Un fichier déjà là n'est jamais
+écrasé : le rapport liste ceux de même nom qui sont différents, et le vôtre est gardé.
+
 ## Partager un Schema avec un autre brasseur {#sharing-a-schema-with-another-brewer}
 
 La liste Schema a les deux mêmes choses, donc vous n'avez pas besoin de la page Schema.json pour partager :

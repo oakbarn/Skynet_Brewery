@@ -10,8 +10,8 @@ crée est exactement ce que crée le panneau.
 
 ## Le démarrer {#starting-it}
 
-Double-cliquez sur **Skynet BruControl Importer** sur le Bureau ou dans le menu Démarrer. Le propre Setup .exe de l'Importer
-l'y mettra (voir Installer l'Importer). Une fenêtre de commande noire s'ouvre et reste ouverte pendant que vous utilisez l'Importer ; **✖ Close Importer** en haut à droite l'arrête.
+Double-cliquez sur **Skynet BruControl Importer** sur le Bureau ou dans le menu Démarrer (dossier Skynet Brewer). Le Setup .exe Skynet
+l'y met quand vous répondez Oui à sa question BruControl (voir Installer l'Importer). Une fenêtre de commande noire s'ouvre et reste ouverte pendant que vous utilisez l'Importer ; **✖ Close Importer** en haut à droite l'arrête.
 
 ## Page 1 : Bienvenue {#page-1-welcome}
 
@@ -85,9 +85,15 @@ taille et volume des étapes suivantes les utilise. Quand vos sondes BruControl 
 pour vous et la question vous demande de la confirmer. Quand BruControl ne le dit pas, les Units du Skynet Panel de cet ordinateur sont
 choisies, pour que vous ne les tapiez pas deux fois.
 
-**Revenir plus tard.** Chaque réponse que vous donnez est gardée un instant après. Si vous fermez l'Importer et revenez, choisissez
-le même fichier de configuration : la page Names propose alors **▶ Carry on where I left off** (reprendre où j'en étais), ou **Start again** (elle demande d'abord). Cliquer sur
-**Next ▶** à la place n'efface jamais vos réponses : il demande s'il faut continuer, et redemande avant de tout recommencer.
+**Revenir plus tard.** Chaque réponse que vous donnez est gardée un instant après. Quand vous rouvrez l'Importer, la page
+**Welcome** montre le fichier que vous étiez en train d'importer, avec trois boutons : **▶ Go to where I left off** (toutes vos réponses, sur
+la page où vous étiez), **Next ▶ (review my answers)** (toutes vos réponses, depuis la première page, pour les vérifier) et **Start over**
+(il demande d'abord, puis efface les réponses gardées pour ce fichier). Vous pouvez aussi choisir
+le même fichier de configuration : la page Names propose alors les trois mêmes choix : **▶ Carry on where I left off** (reprendre où j'en étais), **Next ▶ (review my
+answers)** ou **Start again** (elle demande d'abord). Cliquer sur **Next ▶** à la place n'efface jamais vos réponses : il propose les trois mêmes
+choix, et redemande avant de tout recommencer.
+
+Sur chaque page, **◀ Back**, **Next ▶**, **Clear Page** et **Restart Fresh** sont dans une barre figée en haut : elle y reste quand vous faites défiler.
 
 **Clear Page et Restart Fresh.** Deux boutons sont en haut de chaque page :
 - **🧹 Clear Page** remet chaque réponse de cette page comme au départ (sur Boards and Tabs : la petite étape où vous êtes). Les autres
@@ -97,7 +103,7 @@ le même fichier de configuration : la page Names propose alors **▶ Carry on w
 
 Chacun demande d'abord ; **No** ne change rien. Votre fichier de configuration BruControl et les Schemas que vous avez enregistrés ne sont jamais touchés.
 
-**Aller à un sujet.** Les sujets en haut (Welcome, BruControl and Skynet ... Save the Schema) peuvent être cliqués pour revenir à
+**Aller à un sujet.** Les sujets en haut (Welcome, BruControl and Skynet ... Export the file) peuvent être cliqués pour revenir à
 n'importe lequel déjà atteint. Sous **Boards and Tabs**, une seconde ligne liste ses petites étapes (Interfaces, IDs, Tabs, les pages Widget, Items,
 chaque page d'éléments, Vessels, Summary) : cliquez sur n'importe laquelle déjà atteinte pour y aller.
 
@@ -126,7 +132,20 @@ et il n'est pas affiché sur le Tab.
 
 **Next ▶** fait l'**Import Copy** : votre fichier de configuration est copié dans `C:\Brewing\Import\BruControl` (nommé
 *nom*_*date*T*heure*.brucfg, aussi quand vous avez choisi une sauvegarde `.bak`) et seule la copie est convertie, donc le propre fichier de BruControl n'est jamais changé.
-Ensuite vous confirmez ce qui arrive, en petites étapes :
+Ensuite vous confirmez ce qui arrive, en petites étapes. Une barre **figée en haut** de la page (elle y reste quand vous faites défiler) a
+**◀ Back**, chaque étape sur deux lignes à cliquer, **Next ▶** (ou **Accept ▶**), **Clear Page** et **Restart Fresh**.
+Une étape en **bleu** (soulignée) est une étape déjà atteinte : cliquez dessus pour y revenir. Une étape **simple** n'est pas encore atteinte ; **Next ▶** vous y mène.
+
+- **La première ligne** est ce dont l'import simple dans Skynet a besoin, dans cet ordre : Interfaces, IDs, Widgets, **Assign** (les éléments
+  que Skynet n'a pas reconnus par leur nom : choisissez la page à laquelle chacun appartient, **Belongs on**, et il y va aussitôt, ou cochez **Do Not Import** pour le laisser de côté), Pumps, Heating Elements, Gas Burners, Temperature Probes, Valves,
+  Flow Meters, Pressure Sensors (PSI), Hydrometers, Volume Meters, Floats, Vessels, pH Meters, Digital Inputs (DIN), Charts, Other
+  items et **Interface/Ports** (chaque élément par son Interface et son Port). Sur ces pages chaque **Label** doit être rempli : **Accept**
+  ne continue pas tant qu'il ne l'est pas, et ceux qui sont vides sont marqués en rouge.
+- **La deuxième ligne** peut être sautée : **Skip** (une page qui le dit), Tabs, Inspectors, Switches, Timers, Alarms et le **Summary**.
+  Chacune de ses pages a un bouton **Skip ▶** qui va tout droit au Summary ; ce que vous sautez garde les premières suppositions, et le Display
+  Name sert de Label quand il est vide. **Skip ▶** sur la page Inspectors laisse aussi tous les Inspectors de côté.
+
+Les étapes sont expliquées une par une ci-dessous :
 
 1. **Les Interfaces (cartes) trouvées.** Chaque Interface avec son **ID** (grisé, il est expliqué ensuite), combien d'éléments,
    son **Interface Type** (Arduino MEGA, ESP32 ...), sa **Connection** (adresse TCP et Port, ou le port série COM), si elle est
@@ -139,12 +158,16 @@ Ensuite vous confirmez ce qui arrive, en petites étapes :
    **2 de préférence**, chacun différent). Seules les Interfaces que vous importez sont listées. **Accept ▶** les utilise dans chaque nom et continue.
 3. **Vos Tabs (workspaces).** Une ligne par Tab : son ID, ses **Items** et une colonne pour chaque sorte de **Placeholder** trouvée
    (Timers, Counter Devices ...) et une case **Import Tab**. Un Tab avec des éléments commence coché, un Tab vide commence décoché ; vous pouvez cocher
-   ou décocher n'importe lequel, et un Tab décoché n'est pas importé, avec tout ce qu'il contient. **Accept ▶** continue.
+   ou décocher n'importe lequel, et un Tab décoché n'est pas importé, avec tout ce qu'il contient. Une note à côté du tableau explique que le premier Schema
+   est fait de vos Elements, Interfaces et Ports avec les propres Processes de Skynet, que vous pouvez essayer en Simulator mode. **Accept ▶** continue.
 3a. **Vos Widgets.** Les Application Elements de BruControl (ce qui n'est pas câblé à une carte) deviennent des Widgets Skynet : un Timer un
    **Timer Widget**, une Alarm un **Alarm Widget**, un Toggle Switch un **Switch Widget**, un élément Script un **Process Widget** ([aide 173](173-process-widget)), un Chart
    un **Graph Widget**. La première page liste chaque sorte de Widget Skynet et combien des vôtres en deviennent un ; puis il y a une page pour
    chaque sorte trouvée, avec les mêmes colonnes Display Name, coche, Label et Show que les éléments plus bas. Un Inspector BruControl n'a pas de Widget
-   Skynet et reste un Placeholder. Voir [aide 165](165-importer-item-and-widget-pages).
+   Skynet et reste un Placeholder. La première page ne fait qu'informer (une note à côté du tableau liste les Widgets que BruControl n'avait pas),
+   donc son bouton est **Next ▶**. Les éléments Script de BruControl sont sur la page **Inspectors** : deux notes expliquent qu'un clone Skynet
+   fait le même travail en mieux, donc **Skip ▶** les laisse tous de côté, et leurs Labels peuvent rester vides. Sur chaque page, la case **Import** (à droite du
+   Skynet Name) laisse un élément complètement de côté quand elle est décochée. Voir [aide 165](165-importer-item-and-widget-pages).
 4. **Les éléments de chaque Interface.** Un tableau par Interface (carte) : chaque élément câblé à un de ses ports, par port, avec son
    nom BruControl, son **Display Name** (sans Display Name, le nom BruControl est affiché grisé), une **case à cocher** et une case **Label**,
    une case **Show** (cochée quand BruControl affichait le nom), ce qu'il devient dans Skynet (Pump, Cool / Warm Pump, Heating Element, Analog
@@ -163,28 +186,21 @@ Ensuite vous confirmez ce qui arrive, en petites étapes :
    - Les noms Skynet sont la façon préférée de nommer les choses dans Skynet.
    - **Accept ▶** est en bas de la page. Aucun Label ne peut être vide : un message dit combien le sont, et les marque en rouge. Quand ils
      sont tous remplis, les Suggested Names Skynet sont refaits avec vos Labels, et chaque Label est le Label de l'élément dans le nouveau Schema.
-5. **Les pages des éléments :** Pumps, Heating Elements, Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors (PSI),
-   Hydrometers, Volume Meters, Floats, Digital Inputs et Other items, une page chacune, dans cet ordre. Chaque page commence par **How many
-   ... do you have?** ; si vous en avez plus que trouvés, une ligne vide est ajoutée pour chacun (par exemple *Pump 7*), et une ligne vide
-   peut être remplie avec un élément qu'aucune page n'a encore pris. Chaque ligne a les colonnes Display Name, coche, Label et Show, une liste
+5. **Les pages des éléments :** Pumps, Heating Elements, Gas Burners, Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors (PSI),
+   Hydrometers, Volume Meters, Floats, Digital Inputs et Other items, une page chacune, dans cet ordre. Chaque page liste seulement les éléments trouvés
+   (aucune ligne en plus n'est ajoutée ici ; quand aucun n'est trouvé, la page le dit : si vous en avez, ils sont faciles à ajouter dans Skynet). Chaque ligne a les colonnes Display Name, coche, Label et Show, une liste
    **Belongs on** qui la déplace vers sa bonne page, et ses détails. Rien ne peut rester à **Pick one…** : si aucun choix ne convient, choisissez **User
-   defined** et tapez vos propres mots. Les pompes et les résistances ont les colonnes **Control Type** : cochez chaque façon de les commander
-   et choisissez la **Primary** par son numéro de colonne. Une méthode qui n'est pas recommandée se décoche d'elle-même et dit pourquoi, avec **Use it
-   anyway**. Les vannes demandent leur type, la **Connection** (TC, NPT ou BSP : comment la vanne est montée dans votre collecteur), la **Size** et le
+   defined** et tapez vos propres mots. Les pompes et les résistances ont une liste déroulante **Control**, comme dans le Skynet Panel : choisissez comment elles sont commandées.
+   Une méthode qui n'est pas recommandée dit d'abord pourquoi, avec **Use it anyway**. Les vannes demandent leur type, la **Connection** (TC, NPT ou BSP : comment la vanne est montée dans votre collecteur), la **Size** et le
    **Voltage**. Tout est dans l'[aide 165](165-importer-item-and-widget-pages). Un élément en plus que vous ajoutez n'a pas de Port d'Interface, donc il
    deviendra un **Confirmation Widget** (Règle 1.28) : Skynet vous demande de le faire à la main et de confirmer que c'est fait.
-6. **Vos cuves.** Cela commence par les cuves trouvées, où vous en renommez une, réglez son **Side**, en enlevez une (✖) ou **➕ Add a
-   vessel**. Pour chacune, tapez son **Volume** et mesurez sa **Height** et son **Diameter** (gallons et pouces, ou
-   litres et centimètres, selon la question Units). Puis ce que l'import a pu en dire d'après vos noms et Scripts : sa **Heater Element** (une liste de chaque résistance BruControl trouvée ; la supposition est celle nommée d'après la cuve),
-   son **Thermowell with Probe** (une liste de chaque sonde BruControl trouvée ; la supposition est celle nommée d'après la cuve), son **Outlet** (None, Center Low ou Bottom Drain ; Bottom Drain au départ), une case à cocher **Tangential Inlet** (une pompe de whirlpool veut dire qu'il y en a une sur la cuve d'ébullition), **Sparge Arm / Steam
-   Slayer** (une réponse : None, Upper Left ou Upper Right) et un **HERMS Coil** (les choix du panneau : None, Left, Right, Outlet Left & Inlet Right, Outlet Right & Inlet Left ; None au départ). Ce qui a été trouvé dans vos noms ou Scripts est
-   marqué *found* ; c'est une supposition, changez-la si elle est fausse ; sa **Motorized Ball Valve**
-   (une liste de chaque vanne motorisée trouvée ; la supposition est celle nommée d'après la cuve). Tout est affiché par son **nom BruControl**
-   pendant ces étapes, pour que vous reconnaissiez chacun ; ce sont quand même les noms Skynet qui sont enregistrés (Règle 15.1). Les **Manual Valves** ne sont pas dans
-   BruControl, donc choisissez None, Manual Ball Valve ou Manual Butterfly Valve (None au départ). **Accept ▶** continue ; les réponses sont enregistrées
-   avec chaque cuve, et la page suivante les utilise pour faire de chaque cuve un Vessel Device.
-   **🔨 Build** sur une cuve ouvre le propre **Vessel Device Builder** du Skynet Panel sur la page Build, à partir des réponses de cette ligne ;
-   ses choix de résistance et de sonde listent celles importées de votre fichier (aide : Vessel Device Builder).
+6. **Vos cuves.** Les cuves trouvées dans vos noms et Scripts BruControl, une ligne chacune : renommez-en une, réglez son **Side**,
+   supprimez-en une (✖, **Delete**) ou **➕ Add a vessel**. Cochez à quoi chacune sert, **Used for** (BK, HLT, BK and HLT, MLT, All in One
+   ou Other : la liste de l'Interview de configuration) et comment elle est chauffée, **Heated** (Not Heated, Gas ou Electric), une
+   coche chacun ; les coches déjà mises sont des suppositions d'après vos noms. Un fermenteur (Cold Side) a ses propres questions plus
+   tard. Son **Volume** est facultatif. Il n'y a pas de hauteur ni de diamètre ici : Skynet demande la taille, les sorties, les vannes et
+   les raccords quand il construit chaque cuve dans l'Interview de configuration, et les suppositions de l'Importer à leur sujet vont
+   quand même dans le fichier. **Accept ▶** continue.
 7. **Boards and Tabs :** tout le reste qui arrive :
 
 - vos **Interfaces** (cartes BruControl), chacune avec son ID d'Interface et combien d'éléments elle a. Une Interface **sans
@@ -220,6 +236,10 @@ Ensuite vous confirmez ce qui arrive, en petites étapes :
 La liste des nouveaux noms et les notes pour le rapport sont en bas.
 
 ## Relier votre brasserie {#connect-your-brewery}
+
+**Pas demandé pour l'instant.** Après le **Summary**, **Export ▶** va tout droit à **Export the Schema file** : le fichier est exporté
+juste après le Summary. Les premières suppositions de ce qui est relié à quoi restent dans le fichier telles quelles. La page ci-dessous
+revient dans une étape plus tard.
 
 ### Les pages Build Tab {#the-build-tab-pages}
 
@@ -292,24 +312,38 @@ chanson de Skynet, *Skynet - Outlet to Valve*, faite par OakBarn Brewery ; elle 
 Les réponses sont enregistrées dans le fichier du Schema. Les tuyaux et flexibles eux-mêmes sont dessinés quand les cuves sont construites (une étape future de
 l'Import).
 
-## Enregistrer le Schema {#save-the-schema}
+## Exporter le fichier Schema {#export-the-schema-file}
 
-**Save the Schema** enregistre ce que l'Importer a créé comme un seul fichier Schema Skynet (`.json`) dans le **dossier Import** :
+Après le **Summary**, **Export ▶** ouvre cette page. **Export the Schema file** enregistre ce que l'Importer a créé comme un seul fichier Schema Skynet (`.json`) dans le **dossier Import** :
 `C:\Brewing\Import` quand le panneau est dans `C:\Brewing\BrewPanel`. Tapez le nom du Schema (les espaces deviennent `_`) et cliquez sur
-**💾 Save the Schema**. Le fichier est nommé `<Name>_YYYY-MM-DDTHHMMSS.json`, donc un plus ancien n'est jamais écrasé.
+**💾 Export the file**. Le fichier est nommé `<Name>_YYYY-MM-DDTHHMMSS.json`, donc un plus ancien n'est jamais écrasé. Le même fichier est aussi enregistré sous `import.json`, toujours le plus récent : 📥 Interfaces from the Importer's file du Setup Interview l'ouvre tout seul.
 **📂 Open the Import folder** le montre dans l'Explorateur de fichiers.
 
 Le fichier contient le Schema (Interfaces, Tabs, les éléments sur un port de carte et les Placeholders) et le rapport d'import. Il est
 marqué comme **premier jet** : l'import est construit une étape à la fois, et les Processes n'y sont pas encore.
 
+**Vos Elements et Scripts viennent tels quels.** Le fichier contient aussi chaque Element BruControl (chacun avec le nom Skynet qu'il
+a maintenant, ou Placeholder, Global ou laissé de côté) et chaque Script BruControl, mot pour mot, avec son nom, Auto Start, User
+Control, le Process Widget qui le lance et les noms qu'il utilise. Ce ne sont **pas** encore des Processes Skynet : ouvrir le fichier
+n'en ajoute aucun comme Process ; les transformer en Processes est une étape à venir.
+
+**Vos cuves.** Le fichier liste aussi les cuves qu'il voit (`vessels`), pour le Setup Interview : sur les Ports, chaque chauffe (une résistance, un brûleur à gaz ou un RIMS) avec les chauffes nommées pareil ou sur la même sonde (Big Mac Hysteresis et Old Big Mac Duty Cycle sont une seule cuve), ses sondes, son Igniter et son Contactor ; et les cuves que seuls vos Scripts nomment dans un menu de cuves numéroté ("1 = Radiator, 2 = Big Mac, 3 = Brewzilla ..."), qui n'ont rien sur un Port. Un élément nommé **Old ...** est marqué **Retired** (retiré) ; une cuve n'est retirée que si toutes ses chauffes le sont. La page Save liste les cuves trouvées.
+
+**Vos images et sons viennent dans leur propre fichier.** À côté du fichier Schema, l'Importer enregistre `<Name>_YYYY-MM-DDTHHMMSS_media.json`
+(et `import_media.json`, toujours le plus récent). Il contient une copie de chaque image et son que vos Elements utilisent, lue là où BruControl
+les garde (les images de fond et les fichiers son ; vos fichiers ne sont jamais déplacés ni changés), chacun sous le nom que le Schema
+utilise (`Images\User\<name>`, `sounds\User\<name>`). Un fichier qui n'était pas sur l'ordinateur y est listé. Les images de base de
+BruControl (Valve, Pump, Fan ...) ne sont pas copiées : chacune montre son image de secours Skynet, et un Device ou Widget Skynet est le meilleur choix.
+
 Ensuite, dans le **Skynet Panel**, ouvrez **Schema.json** et cliquez sur **Open a Schema file** (aide 44).
 
 ## Installer l'Importer {#installing-the-importer}
 
-L'Importer n'est **pas** dans le Setup Skynet. Il aura son **propre Setup .exe Windows**, à lancer sur l'ordinateur qui a
-BruControl (il doit être sur le même ordinateur que BruControl). Ce Setup n'est pas encore prêt. Le Setup Skynet ne pose aucune question
-sur l'Importer, et une mise à jour enlève les raccourcis de l'Importer qu'un Setup plus ancien avait ajoutés. Le Setup n'efface jamais les
-réponses de l'Importer : utilisez **Restart Fresh** dans l'Importer. Le Setup Skynet
+L'Importer fait partie du Setup .exe Windows de Skynet (un seul Setup, pas un deuxième). Lancez-le sur l'ordinateur qui a BruControl :
+l'Importer doit être sur le même ordinateur que BruControl. Le Setup demande **"Will you import a BruControl configuration on this computer?"** (allez-vous importer une configuration BruControl sur cet ordinateur ?) Sous la question, il dit : « If you are a BruControl Brewer and want to import a BruControl .brucfg Configuration File, answer Yes. If you are not a BruControl Brewer, answer No. » (si vous êtes un brasseur BruControl et voulez importer un fichier de configuration .brucfg, répondez Oui ; sinon, répondez Non). Oui ajoute le raccourci **Skynet BruControl
+Importer** sur votre Bureau, dans le menu Démarrer et dans le dossier Import (`C:\Brewing\Import`) ; Non le laisse de côté, et vous pouvez relancer le Setup pour l'ajouter plus tard. Lors d'une mise à jour, la réponse donnée la dernière fois est proposée par défaut. Si vous avez répondu Oui, la dernière page du Setup a deux cases à cocher, **Start the Skynet Brain and open the Skynet Panel now** (cochée) et **Start the BruControl
+Importer now** : une seule peut être cochée, donc un seul programme démarre. Le Setup n'efface jamais les réponses de l'Importer : utilisez **Restart Fresh**
+dans l'Importer. Le Setup Skynet
 crée toujours le dossier Import, car BeerSmith ou d'autres programmes peuvent aussi y enregistrer leurs fichiers.
 
 ## Prochaines étapes (en construction) {#next-steps-being-built}

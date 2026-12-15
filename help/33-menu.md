@@ -45,7 +45,7 @@ What changes things already made, or how the whole panel works, is in **☰ Menu
 **Sound** (in ☰ Menu > Default settings):
 
 - **Sound on**: the same as the sound button at the top of the page. It turns sound on or off on this screen right away, and is not saved.
-- **Turn Sound On when starting**: when this is on, sound is on by itself every time the panel opens and every time a Schema is loaded, so you do not have to click the **Sound** icon. Press **Save** to keep it.
+- **Turn Sound On when starting**: On to start with. Sound is on by itself every time the panel opens and every time a Schema is loaded, so you do not have to click the **Sound** icon; it plays after your first click or tap on the screen. Turn it Off if you do not want sound when Skynet opens. Press **Save** to keep it.
 
 Browsers (Chrome, Edge, Safari, iPhone and Android) do not let a page play any sound until you tap or click it once. So when the panel opens, the button at the top says **Sound on (tap anywhere)**: tap or click anywhere on the page once and the sound plays from then on. An alarm that went off before that first tap starts as soon as you tap.
 
