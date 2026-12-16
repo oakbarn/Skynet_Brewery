@@ -197,7 +197,9 @@ The steps are explained one by one below:
 6. **Your vessels.** The vessels found in your BruControl names and Scripts, one row each: rename one, set its **Side**, **Delete**
    one (✖) or **➕ Add a vessel**. Tick what each one is **Used for** (BK, HLT, BK and HLT, MLT, All in One or Other: the Setup
    Interview's own list) and how it is **Heated** (Not Heated, Gas or Electric), one tick each; the ticks already set are guesses from
-   your names. A Fermenter (Cold Side) has its own questions later. Its **Volume** is optional. There is no Height or Diameter here:
+   your names and Scripts. A Heated tick read from a Script (a heater the Script runs, or a message such as "Light Boil Kettle Now")
+   says **(from Script)**, and hovering shows the Script line; a vessel the Script tells you to light, with nothing on a Port to heat
+   it, says **lit by hand**. A Fermenter (Cold Side) has its own questions later. Its **Volume** is optional. There is no Height or Diameter here:
    Skynet asks for the size, outlets, valves and fittings when it builds each vessel in the Setup Interview, and the guesses the
    Importer made about them still go in the file. **Accept ▶** goes on.
 7. **Boards and Tabs:** everything else that comes in:

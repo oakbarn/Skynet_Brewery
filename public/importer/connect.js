@@ -22,7 +22,7 @@ const word = w => new RegExp(`(?<![a-z0-9])(?:${w})(?![a-z0-9])`, 'i');
 // The vessel kinds, Hot Side first. A Fermenter is on the Cold Side: it is asked, not pictured (Fritz, 2026-11-07).
 export const VESSEL_KINDS = [
   { key: 'HLT', name: 'HLT', re: word('hlt|hot ?liquor(?: tank)?'), side: 'hot' },
-  { key: 'MLT', name: 'Mash Tun', re: word('mlt|mash(?: ?tun)?'), side: 'hot' },
+  { key: 'MLT', name: 'Mash Tun', re: word('mlt|m ?tun|mash(?: ?tun)?'), side: 'hot' },
   { key: 'BK', name: 'Boil Kettle', re: word('bk|boil(?: ?kettle)?|kettle'), side: 'hot' },
   { key: 'FV', name: 'Fermenter', re: word('ferm\\w*|conical|unitank'), side: 'cold' },
 ];
@@ -326,6 +326,12 @@ export function findVesselDetails(conv, scripts = [], vessels = []) {
     d.tangentialValve = has.tangential ? 'mballElbow' : '';
     // How Heated: a heating element found, or a gas burner by name
     d.heat = heaters.some(h => !GAS.test(h.label)) ? 'element' : mine.some(e => GAS.test(textOf(e)) && !/ignit/i.test(textOf(e))) ? 'gas' : 'none';
+    // and from the Scripts (OakBarn Brewery, 2026-12-15: "Is there a way for the importer to read the scripts to find this" ... "Yes"):
+    // a heater the Scripts run, or a message telling the brewer to light this vessel (a burner lit by hand). Marked (from Script) with
+    // its line; the brewer confirms it, Skynet never decides
+    if (v.side !== 'cold') { const sh = heatFromScripts(re, els, scripts); if (sh && (d.heat === 'none' || sh.heat === d.heat)) {
+      // lit by hand only when nothing on a Port heats it (a burner with its own gas valve is lit by Skynet)
+      const was = d.heat; d.heat = sh.heat; d.heatScript = sh.line; if (sh.handLit && was === 'none') d.handLit = true; if (was === 'none') d.found.heatScript = true; } }
     // Used for (OakBarn Brewery markup, 2026-12-15: "We need the Use (BK, HLT, BK & HLT...)"): the Setup Interview's own list, a guess
     d.use = v.side === 'cold' ? '' : { HLT: 'hlt', MLT: 'mlt', BK: 'bk' }[v.key] ?? '';
     // Sparge Return and Steam Slayer are two answers, as in the Interview; a found one starts at Front High Right
@@ -337,6 +343,25 @@ export function findVesselDetails(conv, scripts = [], vessels = []) {
     out[v.key] = d;
   }
   return out;
+}
+// How a vessel is heated, read from the Scripts (2026-12-15): first a heater Element (named in quotes) that a Script switches or gives a
+// Target, named for this vessel; else a message that tells the brewer to light it ("Light Boil Kettle Now": a gas burner lit by hand)
+// or to turn on its element. Returns { heat, line, handLit } or null.
+export function heatFromScripts(re, els = [], scripts = []) {
+  const heaters = new Map(els.filter(e => (e.subtype === 'element' || HEAT_TYPES.has(e.type)) && e.bru?.name).map(e => [e.bru.name.toLowerCase(), e]));
+  const lines = scripts.flatMap(s => String(s.text ?? '').split(/\r?\n/)).map(l => l.replace(/\/\/.*$/, '').trim()).filter(Boolean);
+  for (const l of lines) for (const [, n] of l.matchAll(/"([^"]+)"\s+(?:Target|Enabled|State|Output)\b/gi)) {
+    const e = heaters.get(n.toLowerCase());
+    if (e && re.test(n)) return { heat: GAS.test(n) ? 'gas' : 'element', line: l.slice(0, 160) };
+  }
+  for (const l of lines) {
+    if (!re.test(l) || /backlight|lamp|\bled\b/i.test(l)) continue;
+    // the vessel's name right after the word (Light Boil Kettle Now, Light the HLT), so a long text that only has both words is not taken
+    const after = rx => [...l.matchAll(rx)].some(m => re.test(l.slice(m.index + m[0].length, m.index + m[0].length + 24).replace(/^\s*(the|your)\s+/i, ' ')));
+    if (after(/\b(light|ignite|fire up)\b/gi) && !/\belement\b/i.test(l)) return { heat: 'gas', line: l.slice(0, 160), handLit: true };
+    if (after(/\b(turn on|switch on)( the)? element( in| on)?\b/gi)) return { heat: 'element', line: l.slice(0, 160) };
+  }
+  return null;
 }
 // which vessel an item belongs to, by its name (M_HLT Pump -> HLT), or ''
 export function vesselOf(item, vessels) {
