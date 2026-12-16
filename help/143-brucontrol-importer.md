@@ -342,7 +342,8 @@ keeps them (the Background pictures and the Sound files; your files are never mo
 uses (`Images\User\<name>`, `sounds\User\<name>`). A file that was not on the computer is listed in it. BruControl's own stock
 pictures (Valve, Pump, Fan ...) are not copied: each shows its Skynet backup picture, and a Skynet Device or Widget is the better pick.
 
-Then, in the **Skynet Panel**, open **Schema.json** and click **Open a Schema file** (Help 44).
+Then, in the **Skynet Panel**, open **Schema.json** and click **Open a Schema file** (Help 44). A pop-up asks whether to import
+the pictures and sounds that came with it (they are copied; yours stay where they are).
 
 ## Installing the Importer
 

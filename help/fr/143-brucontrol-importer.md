@@ -342,7 +342,8 @@ les garde (les images de fond et les fichiers son ; vos fichiers ne sont jamais 
 utilise (`Images\User\<name>`, `sounds\User\<name>`). Un fichier qui n'était pas sur l'ordinateur y est listé. Les images de base de
 BruControl (Valve, Pump, Fan ...) ne sont pas copiées : chacune montre son image de secours Skynet, et un Device ou Widget Skynet est le meilleur choix.
 
-Ensuite, dans le **Skynet Panel**, ouvrez **Schema.json** et cliquez sur **Open a Schema file** (aide 44).
+Ensuite, dans le **Skynet Panel**, ouvrez **Schema.json** et cliquez sur **Open a Schema file** (aide 44). Une fenêtre demande s'il faut importer
+les images et les sons venus avec (ils sont copiés ; les vôtres restent où ils sont).
 
 ## Installer l'Importer {#installing-the-importer}
 

@@ -35,7 +35,9 @@ brew with it.
 
 **Pictures and sounds from the Importer.** The Importer saves its pictures and sounds in a second file beside the Schema file, with
 the same name ending in `_media.json` (`import_media.json` beside `import.json`). When you pick a Schema file from the Import folder,
-its `_media.json` file comes in with it. You can also pick a `_media.json` file by itself (for example on a Brain that is another
+a pop-up first says how many pictures and sounds came with it and asks **Import them into Skynet?**: **Yes** brings its
+`_media.json` file in with it, **No** leaves them out. The Setup Interview asks the same once when it opens the Importer's file
+(📥 Interfaces from the Importer's file). You can also pick a `_media.json` file by itself (for example on a Brain that is another
 computer). Each picture goes in `media\Images\User` and each sound in `media\sounds\User`. A file already there is never written
 over: the report lists any with the same name that is different, and yours is kept.
 

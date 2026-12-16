@@ -505,6 +505,8 @@ function sendFile(req, res, file) {
 
 // Images, sounds and text files are given by PATH. Only files inside the folders listed in config "mediaRoots" are served.
 const resolveMedia = p => store.resolveMedia(p);
+// a Media file from the Importer (lib/importmedia.js): its pictures and sounds go in the media folder, never over a file that is there
+function putMediaFile(m) { const r = writeMediaFiles(m, store.mediaRoots()[0]); for (const t of r.added) { const f = resolveMedia(t); if (f) pictures.add(f); } if (r.added.length) broadcast('media', {}); return { ...r, missing: (m.missing ?? []).length, tooBig: (m.tooBig ?? []).length }; }
 
 // BruControl ran on Windows, where file names ignore upper/lower case. Find "Wave/X.WAV" as "wave/x.wav" too
 // (and the old picture folder name oakbarn/ as Images/), see Store.findMedia
@@ -575,7 +577,7 @@ function needRole(p, m) {
   if (p === '/ui/mqtt') return m === 'GET' ? 'viewer' : 'admin';     // MQTT and voice settings: everyone sees the list, admins change it
   if (p.startsWith('/ui/config')) return 'admin';      // Config Editor: the whole config, API key included
   if (/^\/ui\/schemas\/[a-z0-9-]+\/export$/.test(p)) return 'admin';   // Schema.json: Save as .json file
-  if (p.startsWith('/ui/schemas/import')) return 'admin';   // Schema.json: Open a Schema file (Brewing\\Import)
+  if (p.startsWith('/ui/schemas/import') || p === '/ui/schemas/mediabeside' || p === '/ui/schemas/putmedia') return 'admin';   // Schema.json: Open a Schema file (Brewing\\Import), and its pictures and sounds
   if (p.startsWith('/ui/filemove/')) return 'admin';   // File Move: copies files onto the Brain
   if (p.startsWith('/ui/skynetpics/')) return 'admin';
   if (p.startsWith('/ui/musicpack/')) return 'admin';   // Get Music Pack: copies the pack's sounds from GitHub onto the Brain
@@ -1264,6 +1266,20 @@ async function route(req, res) {
     // its vessels list too (the Importer's count of the vessels it sees), for the Setup Interview's import
     try { const obj = JSON.parse(raw.replace(/^\uFEFF/, '')); return ok(res, { ...portsFromFile(obj), vessels: Array.isArray(obj?.vessels) ? obj.vessels : [] }); } catch (e) { return fail(res, 400, e instanceof SyntaxError ? 'That file is not a Skynet Schema file (it is not JSON).' : e.message); }
   }
+  // the pictures and sounds file beside an Importer's file (<name>_media.json), by its name in the Import folder (file=) or its Path
+  // (path=): how many it holds, so the Panel asks once before it puts them in (OakBarn Brewery, 2026-12-16: "a Popup that says media
+  // files found, import them for Skynet? ... OK copy them"); POST puts them in the media folder, never over a file that is there
+  if ((p === '/ui/schemas/mediabeside' && m === 'GET') || (p === '/ui/schemas/putmedia' && m === 'POST')) {
+    if (me.role !== 'admin') return fail(res, 403, 'Only an admin can do that');
+    const fileQ = url.searchParams.get('file'), pathQ = (url.searchParams.get('path') || '').trim();
+    if (fileQ && !/^[^\\/:*?"<>|]+\.json$/i.test(fileQ)) return fail(res, 400, 'Pick a .json file from the Import folder');
+    if (!fileQ && !/\.json$/i.test(pathQ)) return fail(res, 400, 'Give the Path of a .json file');
+    const at = mediaFileName(fileQ ? path.join(importFolder(ROOT), fileQ) : path.resolve(pathQ));
+    let mf = null; try { mf = JSON.parse(fs.readFileSync(at, 'utf8').replace(/^\uFEFF/, '')); } catch { /* no Media file beside it */ }
+    if (!isMediaFile(mf)) return ok(res, { found: false, pictures: 0, sounds: 0 });
+    if (m === 'GET') return ok(res, { found: mf.files.length > 0, pictures: mf.files.filter(f => f.kind === 'picture').length, sounds: mf.files.filter(f => f.kind !== 'picture').length });
+    try { return ok(res, { media: putMediaFile(mf) }); } catch (e) { return fail(res, 400, e.message); }
+  }
   // Share with other brewers (Rule 10.9): the loaded Schema's own pictures and sounds, to save and send with its file
   if (p === '/ui/schemas/sharemedia' && m === 'GET') return ok(res, { files: ownMedia(store.config, findMedia) });
   if (p === '/ui/schemas/import' && m === 'POST') {
@@ -1277,7 +1293,7 @@ async function route(req, res) {
     try { obj = JSON.parse(raw.replace(/^\uFEFF/, '')); } catch { return fail(res, 400, 'That file is not a Skynet Schema file (it is not JSON).'); }
     raw = null;
     // a Media file from the Importer (lib/importmedia.js): its pictures and sounds go in the media folder, never over a file that is there
-    const putMedia = m => { const r = writeMediaFiles(m, store.mediaRoots()[0]); for (const t of r.added) { const f = resolveMedia(t); if (f) pictures.add(f); } if (r.added.length) broadcast('media', {}); return { ...r, missing: (m.missing ?? []).length, tooBig: (m.tooBig ?? []).length }; };
+    const putMedia = putMediaFile;
     if (isMediaFile(obj)) {
       try { return ok(res, { media: putMedia(obj) }); } catch (e) { return fail(res, 400, e.message); }
     }
@@ -1303,7 +1319,8 @@ async function route(req, res) {
     if (procs.written.length) engine.renumber();
     // a Schema file picked from the Import folder brings its Media file (beside it, <name>_media.json) with it
     let media = null;
-    if (pick) { try { const mf = JSON.parse(fs.readFileSync(path.join(importFolder(ROOT), mediaFileName(pick)), 'utf8')); if (isMediaFile(mf)) media = putMedia(mf); } catch { /* no Media file beside it */ } }
+    // media=0: the brewer said No on the "Pictures and sounds found" pop-up
+    if (pick && url.searchParams.get('media') !== '0') { try { const mf = JSON.parse(fs.readFileSync(path.join(importFolder(ROOT), mediaFileName(pick)), 'utf8')); if (isMediaFile(mf)) media = putMedia(mf); } catch { /* no Media file beside it */ } }
     if (url.searchParams.get('load') === '1') schemas.load(made.id);
     return ok(res, { ...schemaView(), made, processes: procs, media, draft: got.draft, warnings: got.warnings.slice(0, 200), warningCount: got.warnings.length });
   }

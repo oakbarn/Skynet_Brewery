@@ -35,7 +35,9 @@ de brasser avec.
 
 **Images et sons de l'Importer.** L'Importer enregistre ses images et sons dans un second fichier à côté du fichier Schema, avec
 le même nom finissant par `_media.json` (`import_media.json` à côté de `import.json`). Quand vous choisissez un fichier Schema dans le Import folder,
-son fichier `_media.json` vient avec. Vous pouvez aussi choisir un fichier `_media.json` seul (par exemple sur un Brain qui est un autre
+une fenêtre dit d'abord combien d'images et de sons viennent avec et demande **Import them into Skynet?** : **Yes** fait venir
+son fichier `_media.json` avec, **No** les laisse de côté. Le Setup Interview demande la même chose une fois quand il ouvre le fichier de l'Importer
+(📥 Interfaces from the Importer's file). Vous pouvez aussi choisir un fichier `_media.json` seul (par exemple sur un Brain qui est un autre
 ordinateur). Chaque image va dans `media\Images\User` et chaque son dans `media\sounds\User`. Un fichier déjà là n'est jamais
 écrasé : le rapport liste ceux de même nom qui sont différents, et le vôtre est gardé.
 
