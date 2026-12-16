@@ -304,6 +304,22 @@ function ask3(title, html, yes, mid, no) {
     d.returnValue = ''; d.showModal(); $('#askYes').focus();
   });
 }
+// a blue pop-up that only tells, with ✔ Acknowledge (the Skynet Panel's blue note look)
+function bluePop(title, html) {
+  return new Promise(ok => {
+    const d = $('#ask'); $('#askTitle').textContent = title; $('#askText').innerHTML = html;
+    $('#askYes').textContent = '✔ Acknowledge'; $('#askMid').classList.add('hidden'); $('#askNo').classList.add('hidden');
+    $('#askYes').onclick = () => d.close('yes');
+    d.classList.add('askBlue');
+    d.onclose = () => { d.classList.remove('askBlue'); ok(); };
+    d.returnValue = ''; d.showModal(); $('#askYes').focus();
+  });
+}
+// The Interface/Ports page's blue pop-up (OakBarn Brewery markup, 2026-12-16: "You missed the hint about needing to review and go to the
+// bottom to accept so a blue Popup when you enter this dialog"), his words with the spelling fixed
+const ITEMS_POP = ['A Final Review of all your entries.', 'You may change the Label here. Any specific items set will require you to fix those on the Dialog where it was set. You can use the blue Hot Spots at the top to jump to that screen.',
+  'The <b>Accept</b> is at the bottom of the screen.', 'And you can change things in Skynet very easily if you need a change, as some of the attributes will be set in Skynet after the file is imported.',
+  'Don\'t Worry, Be Happy!'];
 // Rule 15.1: keeping the BruControl names takes two warnings; No (use the Skynet names) is the default both times
 async function namesChoice() {
   const pick = document.querySelector('input[name=names]:checked')?.value ?? 'skynet';
@@ -1012,6 +1028,7 @@ function sub5(which) {
   }
   if (which === 'items') {
     box.innerHTML = itemsHtml(r);
+    bluePop('Interface/Ports: a Final Review', ITEMS_POP.map(t => `<p>${t}</p>`).join(''));      // each time the page is entered
     state.itemPicks ??= {};
     box.oninput = box.onchange = pickInput;
     // Accept: no Label may be blank (on the Tabs being imported); then the names are made again with the Labels
@@ -1212,9 +1229,10 @@ $('#saveBtn').onclick = async () => {
       ${r.vessels?.length ? `<p>Vessels found: ${r.vessels.length} (${r.vessels.map(esc).join(', ')}). The Setup Interview can start from them.</p>` : ''}
       <p>Pictures and sounds: ${r.mediaFiles} copied into <b>${esc(r.mediaFile)}</b> (and <b>${esc(r.mediaLatest)}</b>)${r.mediaMissing ? `, ${r.mediaMissing} not found on this computer` : ''}${r.mediaTooBig ? `, ${r.mediaTooBig} left out (too big for one file)` : ''}. Open it the same way in the Skynet Panel to put them in its pictures and sounds folders.</p>
       <p>Next: in the Skynet Panel, open <b>Schema.json</b> and click <b>Open a Schema file</b>.</p>
-      ${state.start?.windows ? '<button id="openDir">📂 Open the Import folder</button>' : ''}`;
+      <button id="launchSkynet" class="primary launchBtn" title="Start the Skynet Panel in your default browser, the same as its shortcut (the Brain starts first when it is not running)"><img src="/favicon.svg" alt=""> Launch Skynet</button>`;
     box.classList.remove('hidden');
-    const o = $('#openDir'); if (o) o.onclick = () => api('POST', '/api/open-import').catch(e => toast(e.message));
+    // an icon that launches Skynet, not the folder (OakBarn Brewery, 2026-12-16: "rather than open the Folder, an Icon to launch Skynet")
+    $('#launchSkynet').onclick = async () => { try { await api('POST', '/api/launch-skynet'); toast('Skynet is starting: its window opens in a moment'); } catch (e) { toast(e.message); } };
   } catch (e) { toast(e.message); }
   finally { b.disabled = false; b.textContent = '💾 Export the file'; }
 };

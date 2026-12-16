@@ -144,7 +144,8 @@ Une étape en **bleu** (soulignée) est une étape déjà atteinte : cliquez des
   Flow Meters, Pressure Sensors (PSI), Hydrometers, Volume Meters, Floats, Vessels, pH Meters, Digital Inputs (DIN), Charts, Other
   items et **Interface/Ports** (chaque élément par son Interface et son Port). Sur ces pages chaque **Label** doit être rempli : **Accept**
   ne continue pas tant qu'il ne l'est pas, et ceux qui sont vides sont marqués en rouge. Sur **Interface/Ports**, vérifiez-les tous, chaque Interface
-  jusqu'à la dernière ligne : son **Accept ▶** est en bas de l'écran, sous le dernier tableau.
+  jusqu'à la dernière ligne : son **Accept ▶** est en bas de l'écran, sous le dernier tableau. Une fenêtre bleue le rappelle chaque fois que vous
+  arrivez sur cette page (une dernière revue : changez un Label ici, corrigez un détail sur sa propre page avec les noms de page bleus en haut), avec **✔ Acknowledge**.
 - **Skynet**, la dernière page : pourquoi essayer d'abord la façon Skynet, comment Skynet et BruControl peuvent vivre côte à côte (un seul à la fois),
   et que toutes vos autres données BruControl (Workspaces, Scripts) sont gardées dans le fichier d'import, pour les amener plus tard. **Next ▶** exporte le fichier.
   Les pages Tabs, Inspectors, Switches, Timers et Alarms et le Summary ne sont pas demandés pour l'instant : ces éléments gardent les premières
@@ -321,10 +322,12 @@ l'Import).
 Après la page **Skynet**, **Next ▶** ouvre cette page. **Export the Schema file** enregistre ce que l'Importer a créé comme un seul fichier Schema Skynet (`.json`) dans le **dossier Import** :
 `C:\Brewing\Import` quand le panneau est dans `C:\Brewing\BrewPanel`. Tapez le nom du Schema (les espaces deviennent `_`) et cliquez sur
 **💾 Export the file**. Le fichier est nommé `<Name>_YYYY-MM-DDTHHMMSS.json`, donc un plus ancien n'est jamais écrasé. Le même fichier est aussi enregistré sous `import.json`, toujours le plus récent : 📥 Interfaces from the Importer's file du Setup Interview l'ouvre tout seul.
-**📂 Open the Import folder** le montre dans l'Explorateur de fichiers.
+**Launch Skynet** (l'icône Skynet) lance le Skynet Panel dans votre navigateur par défaut, comme son raccourci, pour y ouvrir le fichier.
 
 Le fichier contient le Schema (Interfaces, Tabs, les éléments sur un port de carte et les Placeholders) et le rapport d'import. Il est
-marqué comme **premier jet** : l'import est construit une étape à la fois, et les Processes n'y sont pas encore.
+marqué comme **premier jet** : l'import est construit une étape à la fois, et les Processes n'y sont pas encore. La page dit ce
+qui suit : vos Interfaces et Elements servent à monter une Brewery avec les Processes Skynet d'un Brew Day standard ; vos propres
+Workspaces et Scripts sont gardés tels quels dans le fichier, et iront plus tard dans leur propre Schema bac à sable ; les Charts arrivent comme Graph Widgets sur leur Tab.
 
 **Vos Elements et Scripts viennent tels quels.** Le fichier contient aussi chaque Element BruControl (chacun avec le nom Skynet qu'il
 a maintenant, ou Placeholder, Global ou laissé de côté) et chaque Script BruControl, mot pour mot, avec son nom, Auto Start, User
@@ -339,7 +342,8 @@ les garde (les images de fond et les fichiers son ; vos fichiers ne sont jamais 
 utilise (`Images\User\<name>`, `sounds\User\<name>`). Un fichier qui n'était pas sur l'ordinateur y est listé. Les images de base de
 BruControl (Valve, Pump, Fan ...) ne sont pas copiées : chacune montre son image de secours Skynet, et un Device ou Widget Skynet est le meilleur choix.
 
-Ensuite, dans le **Skynet Panel**, ouvrez **Schema.json** et cliquez sur **Open a Schema file** (aide 44).
+Ensuite, dans le **Skynet Panel**, ouvrez **Schema.json** et cliquez sur **Open a Schema file** (aide 44). Une fenêtre demande s'il faut importer
+les images et les sons venus avec (ils sont copiés ; les vôtres restent où ils sont).
 
 ## Installer l'Importer {#installing-the-importer}
 

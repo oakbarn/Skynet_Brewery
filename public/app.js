@@ -9430,7 +9430,11 @@ async function ivPortsFile() {
   if (fromPc) return fromPc;
   const want = pb.value.trim();
   if (!/\.json$/i.test(want)) throw new Error(`Type the Path of a .json file, or pick one from the list (the folder ${want || first.defaultFolder} has ${sb.options.length - 1} file(s)).`);
-  return { file: want.split(/[\\/]/).pop(), ...await api('GET', '/ui/schemas/importports?path=' + encodeURIComponent(want)) };
+  const got = { file: want.split(/[\\/]/).pop(), ...await api('GET', '/ui/schemas/importports?path=' + encodeURIComponent(want)) };
+  // its pictures and sounds (the _media.json beside it): asked once for each file, Yes puts them in
+  if (!mediaAsked.has(want.toLowerCase())) { mediaAsked.add(want.toLowerCase());
+    if (await askImportMedia('path=' + encodeURIComponent(want))) { const r = await api('POST', '/ui/schemas/putmedia?path=' + encodeURIComponent(want)); toast(`Pictures and sounds: ${r.media.added.length} added${r.media.same.length ? `, ${r.media.same.length} already there` : ''}${r.media.kept.length ? `, ${r.media.kept.length} kept as they were (a different file with the same name is there)` : ''}`); } }
+  return got;
 }
 const ivBoardWords = d => `${BOARDS.find(([b]) => b === d.board)?.[1] || d.board}, ${connChoices(d.board).find(([c]) => c === d.connection)?.[1] || d.connection}${d.port ? `, USB Port ${d.port}` : d.host ? `, ${d.host}` : ''}`;
 // The Interface step (How many Interfaces): the file's Interfaces, each with a Use Tick Box (ticked to start). Save makes the ticked ones the
@@ -27776,6 +27780,16 @@ async function exportSchemaFile() {
 // subfolder (C:\Brewing\Import); a file saved with "Save as .json file" works too. It becomes a new Schema (Rule 15.4).
 // A Schema file from another brewer goes in the same Import folder; the Schema list's "Import a brewer's Schema ..." opens this too (Rule 10.9).
 $('#cfgImport').onclick = guard(importSchemaFile);
+// Pictures and sounds that came with an import file (its _media.json beside it): one Yes / No pop-up before they are put in (OakBarn
+// Brewery, 2026-12-16: "a Popup that says media files found, import them for Skynet? ... OK copy them"). q: file=<name in the Import
+// folder> or path=<its Path>. Returns true (Yes), false (No) or null (none found).
+async function askImportMedia(q) {
+  let n; try { n = await api('GET', '/ui/schemas/mediabeside?' + q); } catch { return null; }
+  if (!n?.found) return null;
+  const what = [n.pictures ? `${n.pictures} picture${n.pictures === 1 ? '' : 's'}` : '', n.sounds ? `${n.sounds} sound${n.sounds === 1 ? '' : 's'}` : ''].filter(Boolean).join(' and ');
+  return await choose(`Pictures and sounds found: ${what} came with this file. Import them into Skynet? They are copied into your own pictures and sounds folders; a file already there is never written over.`, [['Yes', true], ['No', false]]) === true;
+}
+const mediaAsked = new Set();      // the Setup Interview asks once for each file
 async function importSchemaFile() {
   const dir = await api('GET', '/ui/schemas/importfolder');
   const PC = '__pc';
@@ -27784,7 +27798,7 @@ async function importSchemaFile() {
   const fields = [['pick', 'Schema file', 'sel', opts],
     ['_n', dir.exists ? `Files in the Import folder (${dir.folder}), newest first. The Importer saves its Schemas there.` : `The Import folder (${dir.folder}) is not there yet. The Importer makes it when it saves a Schema.`, 'note'],
     ['load', 'Load it now (the panel switches to it)', 'bool'],
-    ['_p', 'The file becomes a new Schema; no Schema here is changed. Its Processes are added (a Process with the same name that differs is backed up first). Its pictures and sounds file (name ending _media.json), when it is beside it, is added too; a picture or sound already there is never written over. A _media.json file can also be opened by itself.', 'note'],
+    ['_p', 'The file becomes a new Schema; no Schema here is changed. Its Processes are added (a Process with the same name that differs is backed up first). Its pictures and sounds file (name ending _media.json), when it is beside it, is added too when you say Yes on the pop-up; a picture or sound already there is never written over. A _media.json file can also be opened by itself.', 'note'],
     ['_c', SHARE_NOTICE, 'note']];
   if (await dialog('Open a Schema file', fields, w) !== 'ok') return;
   readFields(w);
@@ -27794,7 +27808,10 @@ async function importSchemaFile() {
     const f = await new Promise(res => { inp.onchange = () => res(inp.files[0]); inp.click(); });
     if (!f) return;
     body = await f.text();
-  } else q += '&file=' + encodeURIComponent(w.pick);
+  } else {
+    q += '&file=' + encodeURIComponent(w.pick);
+    if (!/_media\.json$/i.test(w.pick) && await askImportMedia('file=' + encodeURIComponent(w.pick)) === false) q += '&media=0';
+  }
   if (w.load && !/_media\.json$/i.test(w.pick) && !await okToSwitch(w.pick, 'Loading the Schema')) return;
   const r = await api('POST', '/ui/schemas/import?' + q, body ?? '', true);
   // a Media file from the Importer: only pictures and sounds, no Schema (lib/importmedia.js)

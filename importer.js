@@ -15,6 +15,7 @@ import { defaultFolders, findConfigs, summarize, settingsFile, loadSettings, sav
 import { panelKind, findParts, itemKind, guessPartDetails, cleanPartDetails, PART_PAGES, findVesselDetails, findProbes, findHeaters, guessFermenters, guessChains, connectReport, OPENINGS, COOLING, HEATING, AI_SITES } from './public/importer/connect.js';
 import { bruThemeToLook, themeOf, newTabLook } from './public/themes.js';
 import { openAppWindow, closeAppWindow, importerProfileDir, openInDefaultBrowser } from './lib/appwindow.js';
+import { startBrain } from './lib/startbrain.js';
 import { readVersion } from './lib/version.js';
 import { importBruControl } from './lib/bruimport.js';     // the NEW import function, built step by step (Fritz, 2026-11-06)
 import { isHeatElem, isCoolPump, HEAT_KEYS, PUMP_METHOD_KEYS } from './public/heatmethod.js';
@@ -472,10 +473,10 @@ async function api(req, res, p, q) {
       mediaFile: mediaFileName(fname), mediaLatest: mediaFileName(IMPORT_LATEST), mediaFiles: mf.files.length, mediaMissing: mf.missing.length, mediaTooBig: mf.tooBig.length,
       vessels: out.vessels.map(v => v.label) });
   }
-  if (p === '/api/open-import' && m === 'POST') {
-    if (!WIN) return json(res, 200, { ok: false });
-    fs.mkdirSync(IMPORT_DIR, { recursive: true });
-    spawn('explorer.exe', [IMPORT_DIR], { detached: true, stdio: 'ignore' }).on('error', () => {}).unref();
+  // launch the Skynet Panel (OakBarn Brewery, 2026-12-16: "rather than open the Folder, an Icon to launch Skynet"): the same as the Skynet
+  // Panel shortcut (lib/startbrain.js): the Brain starts in the Background when it is not running, then its window opens in the default browser
+  if (p === '/api/launch-skynet' && m === 'POST') {
+    startBrain(ROOT, { log: () => {} }).catch(() => {});
     return json(res, 200, { ok: true });
   }
   // open the Build page: the imported Tabs, Devices and Widgets in the Skynet Panel's own Build page (kept while the same file is imported)
