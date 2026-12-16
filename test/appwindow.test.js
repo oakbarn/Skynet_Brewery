@@ -113,3 +113,18 @@ console.log('appwindow tests passed');
     assert.match(fs.readFileSync(new URL(page, import.meta.url), 'utf8'), /src="\/?extlinks\.js"/, `${page} loads extlinks.js`);
   console.log('default browser link tests passed');
 }
+
+// Launch Skynet from the Importer (OakBarn Brewery, 2026-12-16: "skynet never loaded from the importer"): the Importer runs with
+// SKYNET_WINDOW=none, so the Panel's window must open without it
+{
+  const { windowEnv: we, openAppWindow: oaw } = await import('../lib/appwindow.js');
+  const env = we({ SKYNET_WINDOW: 'none', PATH: 'x' });
+  assert.equal(env.SKYNET_WINDOW, undefined); assert.equal(env.PATH, 'x');
+  assert.equal(we({ SKYNET_WINDOW: 'browser' }).SKYNET_WINDOW, 'browser', 'a person\'s own choice is kept');
+  const ran = [];
+  assert.equal(oaw('http://localhost:8080', { platform: 'win32', env: we({ SKYNET_WINDOW: 'none' }), find: () => null, run: (e, a) => ran.push([e, a]), list: () => [] }), 'browser');
+  assert.deepEqual(ran, [['explorer.exe', ['http://localhost:8080']]]);
+  const imp = (await import('node:fs')).readFileSync(new URL('../importer.js', import.meta.url), 'utf8');
+  assert.match(imp, /startBrain\(ROOT, \{ log: \(\) => \{\}, open: \(u, o\) => openAppWindow\(u, \{ \.\.\.o, env: windowEnv\(\) \}\) \}\)/);
+  console.log('Launch Skynet window tests passed');
+}
