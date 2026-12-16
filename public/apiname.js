@@ -69,3 +69,39 @@ export function apiNameListError(list) {
   }
   return '';
 }
+
+// ---- Tab Voice Command (OakBarn Brewery, 2026-12-16: "Each Tab gets a Voice Command. It Defaults to "Tab Name" + "Tab" and Open
+// "Tab Name" + "Tab" opens the tab. The User can change it."; Rule 6.18) ----
+// A Tab keeps .voice only when the user typed one different from the default; with no .voice it follows the Tab's Name. A typed
+// blank ('') = no Voice Command. The 🔨 Build Tab and the Templates Tab have none; a Hidden_ Tab starts with none (it is hidden).
+export const TAB_VOICE_WORD = 'Open';
+const HIDDEN_PREFIX = 'Hidden_';
+export const tabHasVoice = w => !!w && !w.build && !w.template;
+// "Brew House" -> "Brew House Tab"; a Name that already ends with Tab is not doubled ("Vessel Tab" stays "Vessel Tab")
+export function tabVoiceDefault(w) {
+  if (!tabHasVoice(w) || String(w.name ?? '').startsWith(HIDDEN_PREFIX)) return '';
+  const n = apiFromLabel(String(w.name ?? '').replace(/_/g, ' '));
+  if (!n) return '';
+  return /(^| )tab$/i.test(n) ? n : `${n} Tab`;
+}
+export const tabVoiceOf = w => !tabHasVoice(w) ? '' : typeof w.voice === 'string' ? cleanApiName(w.voice) : tabVoiceDefault(w);
+// What is wrong with a Tab's Voice Command, or '' (blank is fine). others: the other Tabs; items: every Device and Widget
+export function tabVoiceProblem(v, others, items) {
+  const n = cleanApiName(v); if (!n) return '';
+  const bad = apiNameProblem(n); if (bad) return bad.replace(/^API_Name/, 'Voice Command');
+  const k = apiNameKey(n), tab = (others ?? []).find(o => apiNameKey(tabVoiceOf(o)) === k);
+  if (tab) return `Voice Command "${n}" is already the Voice Command of the ${tab.name} Tab`;
+  const it = (items ?? []).find(x => apiNameKey(x?.apiName) === k);
+  if (it) return `Voice Command "${n}" is already the Voice Command of ${it.label || it.name}`;
+  return '';
+}
+// The Tabs a voice assistant can open: [{ w, voice }], each Voice Command once (a second Tab with the same one is left out)
+export function tabVoices(workspaces) {
+  const seen = new Set(), out = [];
+  for (const w of workspaces ?? []) {
+    const voice = tabVoiceOf(w), k = apiNameKey(voice);
+    if (!k || seen.has(k) || apiNameProblem(voice)) continue;
+    seen.add(k); out.push({ w, voice });
+  }
+  return out;
+}

@@ -2,6 +2,8 @@
 
 A **Tab** is one screen of your brewery: a background picture with pumps, valves, temperatures, timers and pipes placed on it. The tab buttons sit at the top of the **Tabs** screen. On this screen the Menu Bar is hidden; pick **☰ Menu > Show Menu Bar** to bring it back (see [The Menu Bar](40-menu-bar)). Processes can switch every screen to a tab with `show tab "Brew Day"`.
 
+Each Tab also has a **Voice Command** (in **Tab Settings**, under the Tab ID). It starts as the Tab's Name and the word **Tab**, such as **Brew House Tab**, and follows the Name until you type your own. Saying **Open Brew House Tab** to Alexa, Google Home or Siri (through Home Assistant) sends every screen showing the Tabs to that Tab. Each Voice Command must be Unique; leave it blank for none. See [Reserved Voice Commands](251-reserved-voice-commands).
+
 **Zoom** and **Full screen** are in the **☰ Menu > Zoom** Menu tab. See [Zoom and Full screen](41-zoom-and-full-screen).
 
 ## Using a tab on brew day
