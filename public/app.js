@@ -395,9 +395,10 @@ function renderRecipeAsks(list) {
       h('button', { title: a.oversize ? 'Show the Brew Day choices again' : 'Show the No Recipe Found choices again', onclick: () => { recipeAsked.delete(a.name); renderRecipeAsks(list); } }, 'Choices'))));
   }
   if (!pop.length) { if (d?.open) d.close(); return; }
-  if (d?.open && d.dataset.key === pop.map(a => a.name).join('|')) return;      // already showing: a choice being made stays as it is
+  const askKey = pop.map(a => a.name + (a.oversize ? ':oversize' : '')).join('|');      // the too-big pop-up has the same name as No Recipe Found
+  if (d?.open && d.dataset.key === askKey) return;      // already showing: a choice being made stays as it is
   if (!d) { d = h('dialog', { id: 'recipeAskDlg', class: 'valveDlg', 'data-nomenu': true }); d.addEventListener('cancel', e => e.preventDefault()); document.body.append(d); }
-  d.dataset.key = pop.map(a => a.name).join('|');
+  d.dataset.key = askKey;
   const a = pop[0], who = can('operator'), def = brewerTypeOf(S.config.brewDefaults);
   if (a.oversize) return recipeOversizeAsk(d, a, list, who);
   // New Brew Day (pick_recipe, Rule 16.16; OakBarn Brewery, 2026-12-12: "Need a method to restart a fresh brew day", "also change recipe"):

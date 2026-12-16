@@ -47,6 +47,7 @@ const oversize = () => [...engine.valveAsks.values()].filter(v => v.oversize);
 let asks = oversize();
 assert.equal(asks.length, 1); assert.match(asks[0].oversize, /bigger than the Maximum Brew Length/); assert.ok(asks[0].recipe, 'a Recipe pop-up (Import New, Resize)');
 assert.ok(Math.abs(asks[0].maxL - 37.854) < 0.01 && asks[0].tab === 'Brew House', 'the Resize bar gets the Tab and its maximum');
+{ const sent = engine.valveList().find(v => v.oversize); assert.ok(sent && sent.recipe && sent.tab === 'Brew House' && sent.maxL > 37, 'the screens get the too-big words, the Tab and its maximum'); }
 // no brew anyway (2026-12-16, "It has to be B"): Done does not let it go on
 asks[0].done = true; await new Promise(r => setTimeout(r, 400));
 assert.equal(engine.list().find(x => x.name === 'T').state, 'running');
