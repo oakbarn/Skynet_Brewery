@@ -426,6 +426,7 @@ watchAlarmOutputs(store, { log: text => { console.log(text); broadcast('print', 
 // On Press (OakBarn Brewery, 2026-11-19, Rule 6.38): a DIN push button runs a Process, Advances (Override) or cancels all alarms
 watchDinPresses(store, engine, { log: text => { console.log(text); broadcast('print', { script: 'DIN button', text, ts: Date.now() }); } });
 engine.on('show', ws => broadcast('show', ws));
+mqtt.on('showTab', ws => broadcast('show', ws));      // Open <Tab> Tab from voice (Rule 6.18): the same as a Process's show
 engine.on('alert', a => broadcast('alert', a));
 engine.on('flow', f => broadcast('flow', f));
 engine.on('brewTimers', v => broadcast('brewTimers', v));      // the Skynet Brew Timers on every screen (Rule 2.68)           // flow colors a Process set (Rule 5.21)

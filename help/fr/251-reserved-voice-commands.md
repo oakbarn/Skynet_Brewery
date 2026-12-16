@@ -35,6 +35,7 @@ Celles-ci sont faites d'un mot et du nom d'un de vos éléments :
 | **Turn on**, **Turn off** *Burner Voice Command* (celle d’une Gas Valve, comme Brew Kettle Burner) | On : son Igniter allumé, puis le gaz ouvert. Off : les deux éteints | La vanne de gaz est Read & Control (un Igniter intégré au brûleur la suit ; un Igniter Stand Alone doit aussi être Read & Control) |
 | **Set** *API_Name* **to** *valeur* | Règle sa valeur, par exemple « set OG to 52 » garde 1.052 | Son .API est Read & Control |
 | **What is** *API_Name* | Lit sa valeur | Son .API est Read Only ou Read & Control |
+| **Open** *Voice Command du Tab* (elle commence par le nom du Tab suivi du mot Tab, comme **Open Brew House Tab**) | Tous les écrans qui montrent les Tabs passent sur ce Tab | Le Tab a une Voice Command (Tab Settings ; vide = aucune) |
 
 Seuls les noms exacts ci-dessus sont refusés. Un API_Name qui commence par l'un de ces mots est permis, mais peut être confondu. Par exemple, un Widget dont l'API_Name est **Start Mash**
 sonne comme **Start** pour un Process nommé **Mash**.

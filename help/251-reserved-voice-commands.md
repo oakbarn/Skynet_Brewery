@@ -35,6 +35,7 @@ These are built from a word and the name of one of your items:
 | **Turn on**, **Turn off** *Burner Voice Command* (a Gas Valve's, such as Brew Kettle Burner) | On: its Igniter on, then the gas open. Off: both off | The gas valve is Read & Control (an Igniter built into the Burner goes with it; a Stand Alone Igniter must be Read & Control too) |
 | **Set** *API_Name* **to** *value* | Sets its value, for example "set OG to 52" keeps 1.052 | Its .API is Read & Control |
 | **What is** *API_Name* | Reads its value | Its .API is Read Only or Read & Control |
+| **Open** *Tab Voice Command* (it starts as the Tab's Name and the word Tab, such as **Open Brew House Tab**) | Every screen showing the Tabs goes to that Tab | The Tab has a Voice Command (Tab Settings; blank = none) |
 
 Only the exact names above are refused. An API_Name that starts with one of these words is allowed, but could be mixed up. For example, a Widget with the API_Name **Start Mash**
 sounds the same as **Start** for a Process named **Mash**.

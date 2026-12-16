@@ -49,7 +49,7 @@ import { PASTE_WHAT, pastePieces, pastePlan, applyRenames, numberChanges } from 
 import { fileOf, folderOf, joinPath, pickLabel, isSkynetMedia, mediaDefaults, isLink as isWebLink, DEFAULT_WORDS, userFolderError, audioPicFor } from './mediapaths.js';
 import { VAR_KINDS, isVarKind, samplesToAdd } from './gkinds.js';
 import { TIME_FORMATS, DATETIME_FORMATS, formatChoices, formatTime, formatDateTime } from './timeformat.js';
-import { cleanApiName, apiNameProblem, apiNameOwner, apiNameItems, apiFromLabel } from './apiname.js';
+import { cleanApiName, apiNameProblem, apiNameOwner, apiNameItems, apiFromLabel, tabHasVoice, tabVoiceDefault, tabVoiceOf, tabVoiceProblem } from './apiname.js';
 import { SEMI_KINDS, SEMI_CLASS, controllableNames, BOOL_CLASS, boolStyleOf, boolStyleName, boolStyleTip, SWITCH_LOOKS } from './semi.js';
 import { STOVE_GALLONS, stoveAspect, stovePic } from './stovetop.js';      // the Stove Top Vessel (Rule 19.7)
 import { ICECAN_SIZE, ICECAN_FLOW, iceCanPic } from './icecan.js';      // the Ice Water Can (Rule 19.8)
@@ -17449,6 +17449,7 @@ function checkWidgetCode(it) {
 const TAB_TIPS = {
   name: 'The name of this Tab, shown on its button at the top of the panel, for example Brew House. Each Tab needs a name of its own, and it cannot be blank. A Hidden Tab\'s name always starts with Hidden_.\n\nRenaming a Tab is safe: everything on it goes with it, and the Suggested Names of its Devices use the Tab ID, not the name.',
   id: 'A short code for this Tab, for example BH for Brew House. It comes first in every list of Tabs (BH: Brew House) and last in the Suggested Name of every Device on this Tab (..._BH). Skynet suggests a unique one, and it follows the Name until you type your own. Check it before you Save.',
+  voice: 'What a voice assistant (Alexa, Google Home or Siri, through Home Assistant) calls this Tab. Say "Open" and it, for example "Open Brew House Tab", and every screen showing the Tabs goes to this Tab. It starts as the Name and the word Tab, and follows the Name until you type your own. Each Voice Command must be Unique. Blank = no Voice Command for this Tab.',
   idSaved: 'A short code for this Tab, for example BH for Brew House. It comes first in every list of Tabs (BH: Brew House) and last in the Suggested Name of every Device on this Tab (..._BH). It is saved, so it is greyed out.',
   tabProfile: 'Pick a Tab Profile to copy onto this Tab when you Save: its background color goes into Color, and its look (colors and value style) becomes the look a new Device or Widget on this Tab starts with. None = copy nothing. Profiles are made on ☰ Menu > Tab Profile.\n\nIt is a copy, not a link: changing or deleting the Profile later never changes this Tab.',
   color: 'The color behind everything on this Tab. It shows wherever the Picture does not cover. Default = the panel\'s normal color. None = no color. Custom opens the Color Picker for a color of your own. A Tab Profile picked above copies its color in here when you Save.',
@@ -17483,11 +17484,15 @@ async function editWorkspace() {
   const others = () => draft.workspaces.filter(x => x !== w), otherIds = () => others().map(x => x.id);
   await loadMediaPictures();
   const T = TAB_TIPS, tip = (k, more) => ({ tip: T[k], ...more });
+  // the Tab's Voice Command (OakBarn Brewery, 2026-12-16, Rule 6.18): "<Tab Name> Tab" to start, "Open <Tab Name> Tab" opens it
+  const hasVoice = tabHasVoice(w);
+  if (hasVoice) work.voice = tabVoiceOf(w);
   // the Tab's own Equipment numbers (Rule 2.62, OakBarn Brewery 2026-11-19: they act as defaults and can be changed anytime here)
   const eqUnits = w.equip?.units || S.config.brewDefaults?.units || 'US', eqRows = w.build || w.template ? [] : [['_eqHead', 'Equipment numbers', 'head'],
     ...EQUIP_FIELDS.map(f => { work['eq_' + f[0]] = w.equip?.[f[0]] ?? ''; return ['eq_' + f[0], `${f[1]} (${unitOf(f, eqUnits)})`, 'num', null, false, false, eqTip(f, TAB_EQ_TIP)]; })];
   const shown = dialog('Tab Settings', [['name', 'Name', 'text', null, false, false, tip('name')],
     idLocked ? ['id', 'Tab ID', 'ro', null, false, false, tip('idSaved')] : ['id', 'Tab ID', 'text', null, false, false, tip('id')],
+    ...(hasVoice ? [['voice', 'Voice Command', 'text', null, false, false, tip('voice')]] : []),
     ['_bgHead', 'Background', 'head'],
     ['tabProfile', 'Copy Profile', 'sel', [['', 'None'], ...(S.tabProfiles || []).map(p => [p.id, p.name])], false, false, tip('tabProfile')],
     ['color', 'Color', 'color', null, false, false, tip('color')],
@@ -17505,6 +17510,8 @@ async function editWorkspace() {
     ['flowColor', 'Flow Color', 'flowc', 'tab', false, false, tip('flowColor')], ...eqRows], work, draft.workspaces.length > 1, TAB_SPOT);
   // the boxes, as the dialog shows them now
   const dlgEl = $('#dlg'), body = $('#dlgBody'), nameBox = body.querySelector('[data-k="name"]'), idBox = idLocked ? null : body.querySelector('[data-k="id"]');
+  const voiceBox = hasVoice ? body.querySelector('[data-k="voice"]') : null;
+  const voiceDef = () => tabVoiceDefault({ ...w, name: String(nameBox?.value ?? '').trim() || w.name });
   // 🖥 Fit Screen (OakBarn Brewery, 2026-11-16): one click fills Width and Height with this screen's usable size; Save keeps it, Cancel does not
   { const wB = body.querySelector('[data-k="width"]'), hB = body.querySelector('[data-k="height"]');
     if (wB && hB) { const sc = screenTab(); hB.after(h('label', { title: T.fitScreen }, 'Screen size'), h('button', { type: 'button', class: 'fitScreenBtn', title: T.fitScreen, onclick: () => { const n = screenTab(); wB.value = n.w; hB.value = n.h; wB.dispatchEvent(new Event('input', { bubbles: true })); hB.dispatchEvent(new Event('input', { bubbles: true })); } }, `🖥 Fit Screen (${sc.w} x ${sc.h})`)); } }
@@ -17524,6 +17531,7 @@ async function editWorkspace() {
       const o = others().find(x => String(x.id).toUpperCase() === id);
       if (o) return [idBox, `Tab ID ${id} is used by the ${o.name} Tab.`, 'Change the Tab ID, or press Cancel.'];
     }
+    if (voiceBox) { const bad = tabVoiceProblem(voiceBox.value, others(), apiNameItems(draft)); if (bad) return [voiceBox, bad + '.', 'Change the Voice Command, or press Cancel.']; }
     return null;
   };
   // Save waits for a good Name and Tab ID (Rule 18.28): the small ⚠ box says why and the box gets the focus; nothing else is stopped
@@ -17549,6 +17557,10 @@ async function editWorkspace() {
   const followName = () => { if (idBox && !idOwn) idBox.value = defaultTabId(String(nameBox.value ?? '').trim() || 'Tab', otherIds()); };
   const ownId = () => { idOwn = !!String(idBox.value ?? '').trim(); if (!idOwn) followName(); };
   const upId = () => { const v = String(idBox.value ?? '').toUpperCase(); if (v !== idBox.value) idBox.value = v; };
+  // the Voice Command follows the Name until one of your own is typed (a blank typed = none)
+  let voiceOwn = !!voiceBox && typeof w.voice === 'string';
+  const voiceFollow = () => { if (voiceBox && !voiceOwn) voiceBox.value = voiceDef(); };
+  const voiceTyped = () => { voiceOwn = true; };
   dlgEnterSeq = t => {
     if (!body.contains(t)) return false;
     const nameOk = !!String(nameBox?.value ?? '').trim();
@@ -17558,6 +17570,7 @@ async function editWorkspace() {
   dlgEl.addEventListener('click', saveGuard, true);
   dlgEl.addEventListener('keydown', tabKey, true);
   if (idBox) { nameBox?.addEventListener('input', followName); idBox.addEventListener('input', ownId); idBox.addEventListener('change', upId); }
+  if (voiceBox) { nameBox?.addEventListener('input', voiceFollow); voiceBox.addEventListener('input', voiceTyped); }
   // the first box that can be changed has the focus when the box opens: the Name of a new Tab, the Color of a saved one, whose Name is
   // locked (OakBarn Brewery, 2026-11-24: "Color should be the first focus")
   setTimeout(() => (nameBox?.readOnly ? body.querySelector('input[data-k="color"]')?.parentElement?.querySelector('select') || nameBox : nameBox)?.focus(), 0);
@@ -17567,6 +17580,7 @@ async function editWorkspace() {
     dlgEnterSeq = null;
     dlgEl.removeEventListener('click', saveGuard, true); dlgEl.removeEventListener('keydown', tabKey, true);
     if (idBox) { nameBox?.removeEventListener('input', followName); idBox.removeEventListener('input', ownId); idBox.removeEventListener('change', upId); }
+    if (voiceBox) { nameBox?.removeEventListener('input', voiceFollow); voiceBox.removeEventListener('input', voiceTyped); }
   }
   if (r === 'delete') {
     if (!await skyConfirm(`Delete tab "${w.name}" and everything on it?`, { ok: '🗑 Delete' })) return;
@@ -17594,11 +17608,19 @@ async function editWorkspace() {
       if (w.equip || EQUIP_FIELDS.some(f => eq[f[0]] !== undefined)) work.equip = eq;
     }
     for (const f of EQUIP_FIELDS) delete work['eq_' + f[0]];
+    // the Voice Command: kept only when it is not the default, so a renamed Tab's default follows its new Name; blank = none
+    let voiceGone = false;
+    if (hasVoice) {
+      const v = cleanApiName(work.voice);
+      if (v === tabVoiceDefault(work)) delete work.voice; else work.voice = v;
+      voiceGone = !v && tabVoiceOf(w) !== '';
+    } else delete work.voice;
     if (work.name !== w.name) { for (const x of [...draft.elements, ...draft.graphics]) if (x.workspace === w.name) x.workspace = work.name; wsName = work.name; }
     Object.keys(w).forEach(k => delete w[k]); Object.assign(w, work);
     if (!w.vSizer) { delete w.vSizer; delete w.vScale; }
     else if (w.vSizer !== before.vSizer) { const off = offEnds(); vSizeTab(w, true); renderWs(); letGoBentEnds(off); }     // a new Master: every Vessel on the Tab takes its scale (Vessel Rules)     // a cleared box (picture "(none)", color Default) must remove the old value
     renderTabs(); renderWs();
+    if (voiceGone) toast(`${w.name} has no Voice Command now, so a voice assistant can't open it.`, true);      // the one warning (Rule 6.18)
     return w.name;           // saved: its name (➕ Add new Tab… in the Add Device box uses it)
   }
   renderTabs(); renderWs();

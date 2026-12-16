@@ -4386,6 +4386,14 @@ Widget with a value has an **API_Name** String, called **Voice Command**, on the
   Name (the same as a Label two items share). A new built-in Voice Command is added to that list and to Help 251 in the same PR
   (test/reservedvoice.test.js checks the Home Assistant buttons). Help 251 lists them, with the commands made from a name (Start,
   Silence, Stop, Reset, Turn on/off, Set). Both programs: the BruControl Import has no MQTT or voice; nothing changes there.
+- **Every Tab has a Voice Command** (OakBarn Brewery, 2026-12-16: "Each Tab gets a Voice Command. It Defaults to "Tab Name" +
+  "Tab" and Open "Tab Name" + "Tab" opens the tab. The User can change it."): **Tab Settings** has a **Voice Command** box under the
+  Tab ID. It starts as the Tab's Name and the word Tab (**Brew House** -> **Brew House Tab**; an `_` is said as a space; a Name that
+  already ends with Tab is not doubled) and follows the Name until the user types one (kept as the Tab's `voice`). Home Assistant gets
+  a button **Open** + it (**Open Brew House Tab**, topic `<base>/cmd/tab/<Tab ID>`); pressing it sends every screen showing the
+  Tabs to that Tab, the same as a Process's `show`. It must be Unique like any Voice Command (other Tabs, every API_Name, the
+  reserved ones). Blank = none, with one warning. The 🔨 Build Tab and the Templates Tab have none; a Hidden_ Tab starts with none
+  (it can be given one). Help 02, 251. Both programs: the BruControl Import has no MQTT or voice; nothing changes there.
 
 6.19 **One Heating Element, the heating method picked** (Fritz, 2026-11-07: "The way I want to handle this is ONE device, but a to
 select the heating method via process or on the Device when clicked"). One physical heating element is **one Device**: a Heating
@@ -9110,6 +9118,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-16: Rule 6.18 (OakBarn Brewery: "Each Tab gets a Voice Command. It Defaults to "Tab Name" + "Tab" and Open "Tab Name" + "Tab" opens the tab. The User can change it."): Tab Settings has a Voice Command box (starts "<Tab Name> Tab", follows the Name until typed, Unique, blank = none); Home Assistant gets an "Open <Voice Command>" button that sends every screen showing the Tabs to that Tab. Help 02, 251 (and French). Checked against both programs: Panel only. (thread "Add a voice command to open each Tab")
 - 2026-12-15: Importer (no Rule changed): Boards and Tabs has a bar frozen at the top (Back, the steps in two rows, Next, Skip, Clear Page, Restart Fresh) and a new page order (OakBarn Brewery markup: "Note the order of the dialogs"): row 1 = what the simple import needs (Interfaces, IDs, Widgets, new **Assign** page, the item pages with Vessels after Floats, Charts, Other items, Interface/Ports = the old Items page), every Label mandatory; row 2 = Skip page (text to come), Tabs, Inspectors, Switches, Timers, Alarms, Summary, each with **Skip ▶** to the Summary. Help 143 (and French). (thread "Add your note to the Importer Tabs page")
 - 2026-12-15: Importer (no Rule changed): Pumps and Heating Elements have one **Control** dropdown per line, as in the Skynet Panel (OakBarn Brewery: "The control for this should be a DDLB"), in place of 7 numbered tick columns and a Primary; Interface and Port are two columns. A Heating Element's Control is only the method it starts with (OakBarn Brewery: "the others can be accessed anytime in Skynet"); its page note explains how Skynet treats a Heating Element (Rule 6.19). The Welcome page offers **▶ Go to where I left off**, **Next ▶ (review my answers)** and **Start over** (one "Start over?" question, then the kept answers are deleted). Help 143, 165 (and French). (thread "Add your note to the Importer Tabs page")
 - 2026-12-15: Importer (no Rule changed; Rule 15.4 one source both ways): the Vessels page uses the Setup Interview's own fields and choices (public/vesselpot.js: Outlet, Drain Valve, Tangential Inlet and Valve, How Heated, Sparge Return, Steam Slayer, HERMS Coil); after the Summary, **Export ▶** goes straight to **Export the Schema file** (OakBarn Brewery: "after the summary export the file"), Connect your brewery is not asked for now (its first guesses ride in the file). Other items get a Skynet type and better page guesses. Help 143 (and French). (thread "Add your note to the Importer Tabs page")
