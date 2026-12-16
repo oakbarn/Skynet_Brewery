@@ -325,7 +325,9 @@ After the **Skynet** page, **Next ▶** opens this page. **Export the Schema fil
 **📂 Open the Import folder** shows it in File Explorer.
 
 The file holds the Schema (Interfaces, Tabs, the items on a board port and the Placeholders) and the import report. It is
-marked a **first draft**: the import is being built one step at a time, and Processes are not in it yet.
+marked a **first draft**: the import is being built one step at a time, and Processes are not in it yet. The page says what
+happens next: your Interfaces and Elements are used to set up a Brewery with the Skynet Processes for a Standard Brew Day; your own
+Workspaces and Scripts are saved in the file, untouched, and later go into their own sandbox Schema; Charts come in as Graph Widgets on their Tab.
 
 **Your Elements and Scripts come along as they were.** The file also holds every BruControl Element (each with the Skynet name it
 now has, or Placeholder, Global or left out) and every BruControl Script, word for word, with its name, Auto Start, User

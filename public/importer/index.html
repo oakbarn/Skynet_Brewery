@@ -520,8 +520,11 @@ new value gV_GobblyGook            (a name starting gV_ makes it a gGlobal)</pre
     <div class="card">
       <div class="folderRow"><label for="schemaName">Schema name</label><input id="schemaName" spellcheck="false" maxlength="80"></div>
       <p class="muted small">Saved in <code id="importDir"></code> as <i>name</i>_<i>date</i>T<i>time</i>.json. BruControl's own files are not changed.</p>
-      <p class="note" id="draftNote">This is the <b>first pass</b>: your Interfaces, your Tabs, and the items on a board port. Everything else is
-        a Placeholder on its Tab, where BruControl had it, until the next steps bring it in. Processes are not in it yet.</p>
+      <!-- OakBarn Brewery markup, 2026-12-16 (his words, spelling fixed; the parts not built yet say "later") -->
+      <div class="note" id="draftNote"><p>Your Interfaces and Elements will be used to create a Skynet Schema that sets up a Brewery using the Skynet Processes (Scripts) for a Standard Brew Day.</p>
+        <p>Your own Workspaces and Scripts are saved in this file, untouched. Later they will go into their own new sandbox Schema that will need a lot of user input and corrections, as it is impossible to clearly get all of the scripts translated properly without some human assistance.</p>
+        <p>Any Charts are imported as Graph Widgets on their Tab. Skynet can export the values a Graph shows to a .csv file from the Log.</p>
+        <p>Click <b>Export the file</b> when ready.</p></div>
       <div class="buttons"><span class="spacer"></span><button class="primary" id="saveBtn">💾 Export the file</button></div>
       <div id="saveResult" class="hidden"></div>
     </div>

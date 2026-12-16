@@ -325,7 +325,9 @@ Après la page **Skynet**, **Next ▶** ouvre cette page. **Export the Schema fi
 **📂 Open the Import folder** le montre dans l'Explorateur de fichiers.
 
 Le fichier contient le Schema (Interfaces, Tabs, les éléments sur un port de carte et les Placeholders) et le rapport d'import. Il est
-marqué comme **premier jet** : l'import est construit une étape à la fois, et les Processes n'y sont pas encore.
+marqué comme **premier jet** : l'import est construit une étape à la fois, et les Processes n'y sont pas encore. La page dit ce
+qui suit : vos Interfaces et Elements servent à monter une Brewery avec les Processes Skynet d'un Brew Day standard ; vos propres
+Workspaces et Scripts sont gardés tels quels dans le fichier, et iront plus tard dans leur propre Schema bac à sable ; les Charts arrivent comme Graph Widgets sur leur Tab.
 
 **Vos Elements et Scripts viennent tels quels.** Le fichier contient aussi chaque Element BruControl (chacun avec le nom Skynet qu'il
 a maintenant, ou Placeholder, Global ou laissé de côté) et chaque Script BruControl, mot pour mot, avec son nom, Auto Start, User
