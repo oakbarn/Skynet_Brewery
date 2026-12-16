@@ -22,7 +22,7 @@ assert.equal(importVesselWords(v), 'Your .brucfg import found 3 vessels: HLT, Ma
 assert.match(importVesselWords([{ label: 'Big Mac', role: 'hlt', heat: 'element' }]), /found 1 vessel: Big Mac \(HLT\)\./);
 // the Importer writes the page rows; the button is gone and Next adds nothing
 const imp = fs.readFileSync(new URL('../importer.js', import.meta.url), 'utf8');
-assert.match(imp, /out\.vessels = pageVessels\(cn\.parts\.vessels, out\.vessels\)/);
+assert.match(imp, /out\.vessels = pageVessels\(cn\.parts\.vessels, out\.vessels, converted\.conv\.units\)/);
 const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
 assert.ok(!app.includes('ivModelVessels') && !app.includes('modelImport'));
 // the pages use the width: the import words and the Plan page words full width, 4.1/5.1 lists side by side

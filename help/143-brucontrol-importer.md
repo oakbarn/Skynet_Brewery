@@ -80,10 +80,8 @@ file…**; **⌂ Documents\BruControl** goes back to BruControl's own folder.
 
 ## Names
 
-**Units** come first: **US** (Gallons, °F, inches, pounds) or **Metric** (Liters, °C, centimeters, kilograms). Every temperature,
-size and volume in the next steps uses them. When your BruControl probes show which one BruControl used (°F or °C), it is picked
-for you and the question asks you to confirm it. When BruControl does not say, the Units of the Skynet Panel on this computer are
-picked, so you do not type them twice.
+**Units** are not asked here: the Skynet Setup Interview asks them first. For this import, the Importer uses what your BruControl
+probes show (°F is US, °C is Metric), or else the Units of the Skynet Panel on this computer.
 
 **Coming back later.** Every answer you give is kept a moment after you give it. When you open the Importer again, the
 **Welcome** page shows the file you were part way through, with three buttons: **▶ Go to where I left off** (all your answers, on
@@ -119,7 +117,11 @@ gets its Skynet name):
   BruControl names?"** and then **"Last chance"**. **No** (use the Skynet names) is the default both times. Spaces and
   characters a name may not have still change.
 
-**Pictures and Sounds:** the picture paths and sounds are imported, and the files stay where they were, so BruControl
+**BruControl and Skynet:** Skynet changes nothing in BruControl. It only reads the `.brucfg` or `.bak` file that you point to, so
+BruControl continues to work as it did before, even after you install and use the Skynet Panel, as no wiring was changed. As long as
+the connection method to the Interfaces is the same, Skynet and BruControl can live side by side, **but only use one at a time!**
+
+**Pictures and sounds:** the picture paths and sounds are imported, and the files stay where they were, so BruControl
 continues to work normally. A copy of each one is always made too (it is not a question): every picture is copied into `media\Images\User` and every sound
 into `media\sounds\User` of the Skynet Panel, so they are all together if you move to a Pi or another computer, and the items
 use the copies. They are never deleted in their original spot, just copies made, and a copy already there is never written over.
@@ -137,7 +139,7 @@ Then you confirm what comes in, in small steps. A bar **frozen at the top** of t
 A step in **blue** (underlined) is one you have already reached: click it to go back to it. A **plain** step is not reached yet; **Next ▶** gets you there.
 
 - **The first row** is what the simple import into Skynet needs, in this order: Interfaces, IDs, Widgets, **Assign** (the items
-  Skynet could not tell from their names: pick the page each one **Belongs on** and it moves there at once, or tick **Do Not Import** to leave it out), Pumps, Heating Elements, Gas Burners, Temperature Probes, Valves,
+  Skynet could not tell from their names: pick the page each one **Belongs on** and it moves there at once, or tick **Do Not Import** to leave it out), Pumps, Electric Temperature Control, Gas Burners, Temperature Probes, Valves,
   Flow Meters, Pressure Sensors (PSI), Hydrometers, Volume Meters, Floats, Vessels, pH Meters, Digital Inputs (DIN), Charts, Other
   items and **Interface/Ports** (every item by its Interface and Port). On these pages every **Label** must be filled in: **Accept**
   does not go on until it is, and the blank ones are marked in red.
@@ -186,11 +188,11 @@ The steps are explained one by one below:
    - Skynet names are the preferred way to name things in Skynet.
    - **Accept ▶** is at the bottom of the page. No Label may be blank: a message says how many are, and marks them in red. When they
      are all filled in, the suggested Skynet names are made again with your Labels, and each Label is the item's Label in the new Schema.
-5. **The item pages:** Pumps, Heating Elements, Gas Burners, Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors (PSI),
+5. **The item pages:** Pumps, Electric Temperature Control, Gas Burners, Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors (PSI),
    Hydrometers, Volume Meters, Floats, Digital Inputs and Other items, one page each, in that order. Each page lists only the items found
    (no extra lines are added here; a page with none found is skipped, and the Summary lists it: if you have any, they are easy to add in Skynet). Each line has the Display Name, tick, Label and Show columns, a **Belongs on**
    dropdown that moves it to its right page, and its details. Nothing can stay at **Pick one…**: if no choice fits, pick **User
-   defined** and type your own words. Pumps and Heating Elements have a **Control** dropdown, as in the Skynet Panel: pick how it is run.
+   defined** and type your own words. The Electric Temperature Control page has a **Control** dropdown, as in the Skynet Panel: pick how it is run.
    A method that is not recommended says why first, with **Use it anyway**. Valves ask their type, **Connection** (TC, NPT or BSP: how the valve is built into your manifold), **Size** and
    **Voltage**. Everything is in [Help 165](165-importer-item-and-widget-pages). An extra one you add has no Interface Port, so it will
    become a **Confirmation Widget** (Rule 1.28): Skynet asks you to do it by hand and confirm it is done.
@@ -199,7 +201,7 @@ The steps are explained one by one below:
    Interview's own list) and how it is **Heated** (Not Heated, Gas or Electric), one tick each; the ticks already set are guesses from
    your names and Scripts. A Heated tick read from a Script (a heater the Script runs, or a message such as "Light Boil Kettle Now")
    says **(from Script)**, and hovering shows the Script line; a vessel the Script tells you to light, with nothing on a Port to heat
-   it, says **lit by hand**. A Fermenter (Cold Side) has its own questions later. Its **Volume** is optional. There is no Height or Diameter here:
+   it, says **lit by hand**. A Fermenter (Cold Side) has its own questions later; each numbered one (Ferm1, Ferm2 ...) has its own row, and the Setup Interview's Number of Fermentors starts on them. Its **Volume** is optional; when typed, it is the vessel's **Purported Volume** in the Setup Interview (a fermentor's Size). There is no Height or Diameter here:
    Skynet asks for the size, outlets, valves and fittings when it builds each vessel in the Setup Interview, and the guesses the
    Importer made about them still go in the file. **Accept ▶** goes on.
 7. **Boards and Tabs:** everything else that comes in:

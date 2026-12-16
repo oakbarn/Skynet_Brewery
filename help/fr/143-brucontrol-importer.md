@@ -80,10 +80,8 @@ file…** ; **⌂ Documents\BruControl** revient au propre dossier de BruControl
 
 ## Noms {#names}
 
-Les **Units** viennent d'abord : **US** (gallons, °F, pouces, livres) ou **Metric** (litres, °C, centimètres, kilogrammes). Chaque température,
-taille et volume des étapes suivantes les utilise. Quand vos sondes BruControl montrent laquelle BruControl utilisait (°F ou °C), elle est choisie
-pour vous et la question vous demande de la confirmer. Quand BruControl ne le dit pas, les Units du Skynet Panel de cet ordinateur sont
-choisies, pour que vous ne les tapiez pas deux fois.
+Les **Units** ne sont pas demandées ici : l'Interview de configuration de Skynet les demande en premier. Pour cet import, l'Importer
+utilise ce que montrent vos sondes BruControl (°F donne US, °C donne Metric), ou sinon les Units du Skynet Panel de cet ordinateur.
 
 **Revenir plus tard.** Chaque réponse que vous donnez est gardée un instant après. Quand vous rouvrez l'Importer, la page
 **Welcome** montre le fichier que vous étiez en train d'importer, avec trois boutons : **▶ Go to where I left off** (toutes vos réponses, sur
@@ -119,6 +117,11 @@ reçoit son nom Skynet) :
   BruControl names?"** (voulez-vous vraiment garder vos noms BruControl ?) puis **"Last chance"** (dernière chance). **No** (utiliser les noms Skynet) est le choix par défaut les deux fois. Les espaces et les
   caractères qu'un nom ne peut pas avoir changent quand même.
 
+**BruControl and Skynet :** Skynet ne change rien dans BruControl. Il lit seulement le fichier `.brucfg` ou `.bak` que vous lui
+indiquez, donc BruControl continue de fonctionner comme avant, même après l'installation et l'utilisation du Skynet Panel, car aucun
+câblage n'a été changé. Tant que la méthode de connexion aux Interfaces est la même, Skynet et BruControl peuvent vivre côte à côte,
+**mais n'en utilisez qu'un à la fois !**
+
 **Images et sons :** les chemins des images et les sons sont importés, et les fichiers restent où ils étaient, donc BruControl
 continue de marcher normalement. Une copie de chacun est aussi toujours faite (ce n'est pas une question) : chaque image est copiée dans `media\Images\User` et chaque son
 dans `media\sounds\User` du Skynet Panel, pour qu'ils soient tous ensemble si vous passez à un Pi ou à un autre ordinateur, et les éléments
@@ -137,7 +140,7 @@ Ensuite vous confirmez ce qui arrive, en petites étapes. Une barre **figée en 
 Une étape en **bleu** (soulignée) est une étape déjà atteinte : cliquez dessus pour y revenir. Une étape **simple** n'est pas encore atteinte ; **Next ▶** vous y mène.
 
 - **La première ligne** est ce dont l'import simple dans Skynet a besoin, dans cet ordre : Interfaces, IDs, Widgets, **Assign** (les éléments
-  que Skynet n'a pas reconnus par leur nom : choisissez la page à laquelle chacun appartient, **Belongs on**, et il y va aussitôt, ou cochez **Do Not Import** pour le laisser de côté), Pumps, Heating Elements, Gas Burners, Temperature Probes, Valves,
+  que Skynet n'a pas reconnus par leur nom : choisissez la page à laquelle chacun appartient, **Belongs on**, et il y va aussitôt, ou cochez **Do Not Import** pour le laisser de côté), Pumps, Electric Temperature Control, Gas Burners, Temperature Probes, Valves,
   Flow Meters, Pressure Sensors (PSI), Hydrometers, Volume Meters, Floats, Vessels, pH Meters, Digital Inputs (DIN), Charts, Other
   items et **Interface/Ports** (chaque élément par son Interface et son Port). Sur ces pages chaque **Label** doit être rempli : **Accept**
   ne continue pas tant qu'il ne l'est pas, et ceux qui sont vides sont marqués en rouge.
@@ -186,11 +189,11 @@ Les étapes sont expliquées une par une ci-dessous :
    - Les noms Skynet sont la façon préférée de nommer les choses dans Skynet.
    - **Accept ▶** est en bas de la page. Aucun Label ne peut être vide : un message dit combien le sont, et les marque en rouge. Quand ils
      sont tous remplis, les Suggested Names Skynet sont refaits avec vos Labels, et chaque Label est le Label de l'élément dans le nouveau Schema.
-5. **Les pages des éléments :** Pumps, Heating Elements, Gas Burners, Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors (PSI),
+5. **Les pages des éléments :** Pumps, Electric Temperature Control, Gas Burners, Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors (PSI),
    Hydrometers, Volume Meters, Floats, Digital Inputs et Other items, une page chacune, dans cet ordre. Chaque page liste seulement les éléments trouvés
    (aucune ligne en plus n'est ajoutée ici ; une page où aucun n'est trouvé est sautée, et le résumé la liste : si vous en avez, ils sont faciles à ajouter dans Skynet). Chaque ligne a les colonnes Display Name, coche, Label et Show, une liste
    **Belongs on** qui la déplace vers sa bonne page, et ses détails. Rien ne peut rester à **Pick one…** : si aucun choix ne convient, choisissez **User
-   defined** et tapez vos propres mots. Les pompes et les résistances ont une liste déroulante **Control**, comme dans le Skynet Panel : choisissez comment elles sont commandées.
+   defined** et tapez vos propres mots. La page Electric Temperature Control a une liste déroulante **Control**, comme dans le Skynet Panel : choisissez comment chaque élément est commandé.
    Une méthode qui n'est pas recommandée dit d'abord pourquoi, avec **Use it anyway**. Les vannes demandent leur type, la **Connection** (TC, NPT ou BSP : comment la vanne est montée dans votre collecteur), la **Size** et le
    **Voltage**. Tout est dans l'[aide 165](165-importer-item-and-widget-pages). Un élément en plus que vous ajoutez n'a pas de Port d'Interface, donc il
    deviendra un **Confirmation Widget** (Règle 1.28) : Skynet vous demande de le faire à la main et de confirmer que c'est fait.
@@ -198,7 +201,7 @@ Les étapes sont expliquées une par une ci-dessous :
    supprimez-en une (✖, **Delete**) ou **➕ Add a vessel**. Cochez à quoi chacune sert, **Used for** (BK, HLT, BK and HLT, MLT, All in One
    ou Other : la liste de l'Interview de configuration) et comment elle est chauffée, **Heated** (Not Heated, Gas ou Electric), une
    coche chacun ; les coches déjà mises sont des suppositions d'après vos noms et vos Scripts. Une coche Heated lue dans un Script (une résistance ou un brûleur que le Script commande, ou un message comme « Light Boil Kettle Now ») indique **(from Script)**, et le survol montre la ligne du Script ; une cuve que le Script vous dit d'allumer, sans rien sur un Port pour la chauffer, indique **lit by hand** (allumée à la main). Un fermenteur (Cold Side) a ses propres questions plus
-   tard. Son **Volume** est facultatif. Il n'y a pas de hauteur ni de diamètre ici : Skynet demande la taille, les sorties, les vannes et
+   tard ; chaque fermenteur numéroté (Ferm1, Ferm2 ...) a sa propre ligne, et le nombre de fermenteurs (Number of Fermentors) de l'Interview de configuration part de ceux-ci. Son **Volume** est facultatif ; s'il est tapé, c'est le **Purported Volume** (volume annoncé) de la cuve dans l'Interview de configuration (la taille, Size, d'un fermenteur). Il n'y a pas de hauteur ni de diamètre ici : Skynet demande la taille, les sorties, les vannes et
    les raccords quand il construit chaque cuve dans l'Interview de configuration, et les suppositions de l'Importer à leur sujet vont
    quand même dans le fichier. **Accept ▶** continue.
 7. **Boards and Tabs :** tout le reste qui arrive :
