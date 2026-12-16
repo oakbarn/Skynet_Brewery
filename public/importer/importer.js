@@ -403,11 +403,15 @@ function vesselsHtml() {
   // only what the Setup Interview cannot guess better (OakBarn Brewery markup, 2026-12-15: "We need the Use (BK, HLT, BK & HLT...) and
   // leave the height and diameter off here. The Purported Volume is fine, but the Skynet does a better job than here"): the vessel's
   // name, Side, Volume, what it is used for and how it is heated, one tick each; the other guesses still go in the file for the Interview
-  const tick = (v, k, val, label) => `<td class="c"><input type="checkbox" class="vd vTick" data-v="${esc(v.key)}" data-k="${k}" data-val="${val}"${(v.details?.[k] ?? '') === val ? ' checked' : ''} title="${esc(label)}" aria-label="${esc(v.name)}: ${esc(label)}"></td>`;
+  // a Heated tick read from a Script says so, with the Script line on hover (OakBarn Brewery, 2026-12-15: "Is there a way for the
+  // importer to read the scripts to find this")
+  const fromScript = (v, k, val) => k === 'heat' && v.details?.heatScript && v.details?.found?.heatScript && v.details.heat === val;
+  const tick = (v, k, val, label) => `<td class="c"><input type="checkbox" class="vd vTick" data-v="${esc(v.key)}" data-k="${k}" data-val="${val}"${(v.details?.[k] ?? '') === val ? ' checked' : ''} title="${esc(label)}" aria-label="${esc(v.name)}: ${esc(label)}">${fromScript(v, k, val)
+    ? `<div class="small muted fromScript" title="${esc(`Read from your Script: ${v.details.heatScript}${v.details.handLit ? ' (lit by hand: Skynet asks about it in the Setup Interview)' : ''}`)}">(from Script${v.details.handLit ? ', lit by hand' : ''})</div>` : ''}</td>`;
   const heats = [['none', 'Not Heated'], ['gas', 'Gas'], ['element', 'Electric']];
   return `<div class="card"><p>These are the vessels the Importer found in your BruControl names and Scripts. Check each one: its name, its
       <b>Side</b>, what it is <b>Used for</b> and how it is <b>Heated</b> (one tick each), and its <b>Volume</b> if you know it. The ticks
-      already set are guesses from your names, so change any that are wrong. Delete a vessel that is not yours, or add one the Importer
+      already set are guesses from your names and Scripts (a tick read from a Script says so; hover to see its line), so change any that are wrong. Delete a vessel that is not yours, or add one the Importer
       missed. Skynet asks for the rest of each vessel (its size, outlets, valves and fittings) when it builds it in the Setup Interview.</p>
     <div class="vesWrap"><table class="vesTable"><tr><th rowspan="2">Vessel</th><th rowspan="2">Side</th><th rowspan="2">Delete</th><th rowspan="2">Volume (${state.units === 'Metric' ? 'L' : 'gal'})<div class="colNote">optional</div></th><th colspan="${VESSEL_USES.length}">Used for</th><th colspan="3">Heated</th></tr>
     <tr>${VESSEL_USES.map(([k, n]) => `<th class="c small">${esc(k === 'bkhlt' ? 'BK and HLT' : k === 'aio' ? 'All in One' : k === 'other' ? 'Other' : k.toUpperCase())}</th>`).join('')}${heats.map(([, n]) => `<th class="c small">${n}</th>`).join('')}</tr>
@@ -1046,6 +1050,7 @@ function sub5(which) {
       if (t.classList.contains('vTick')) {
         for (const o of box.querySelectorAll(`.vTick[data-v="${CSS.escape(t.dataset.v)}"][data-k="${t.dataset.k}"]`)) if (o !== t) o.checked = false;
         v.details = { ...(v.details ?? {}), [t.dataset.k]: t.checked ? t.dataset.val : (t.dataset.k === 'heat' ? 'none' : '') };
+        if (t.dataset.k === 'heat' && v.details.found?.heatScript) { v.details.found = { ...v.details.found, heatScript: false }; box.innerHTML = vesselsHtml(); }
         return;
       }
       const val = t.type === 'checkbox' ? (t.checked ? 'yes' : 'no') : t.dataset.k === 'probe' ? (state.connect.probes ?? []).find(x => x.id === t.value) ?? null

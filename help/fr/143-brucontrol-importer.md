@@ -197,7 +197,7 @@ Les étapes sont expliquées une par une ci-dessous :
 6. **Vos cuves.** Les cuves trouvées dans vos noms et Scripts BruControl, une ligne chacune : renommez-en une, réglez son **Side**,
    supprimez-en une (✖, **Delete**) ou **➕ Add a vessel**. Cochez à quoi chacune sert, **Used for** (BK, HLT, BK and HLT, MLT, All in One
    ou Other : la liste de l'Interview de configuration) et comment elle est chauffée, **Heated** (Not Heated, Gas ou Electric), une
-   coche chacun ; les coches déjà mises sont des suppositions d'après vos noms. Un fermenteur (Cold Side) a ses propres questions plus
+   coche chacun ; les coches déjà mises sont des suppositions d'après vos noms et vos Scripts. Une coche Heated lue dans un Script (une résistance ou un brûleur que le Script commande, ou un message comme « Light Boil Kettle Now ») indique **(from Script)**, et le survol montre la ligne du Script ; une cuve que le Script vous dit d'allumer, sans rien sur un Port pour la chauffer, indique **lit by hand** (allumée à la main). Un fermenteur (Cold Side) a ses propres questions plus
    tard. Son **Volume** est facultatif. Il n'y a pas de hauteur ni de diamètre ici : Skynet demande la taille, les sorties, les vannes et
    les raccords quand il construit chaque cuve dans l'Interview de configuration, et les suppositions de l'Importer à leur sujet vont
    quand même dans le fichier. **Accept ▶** continue.

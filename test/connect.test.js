@@ -160,6 +160,18 @@ await import('./chart.test.js');
   assert.equal(d.HLT.heat, 'element'); assert.equal(d.BK.heat, 'none'); assert.equal(d.BK.outletValve, 'mballElbow'); assert.equal(d.BK.steam, 'none');
   assert.equal(d.BK.tangential, 'left', 'a whirlpool pump means a tangential inlet on the Boil Kettle'); assert.equal(d.BK.sparge, 'none'); assert.equal(d.BK.tangentialValve, 'mballElbow');
 }
+// Heated read from the Scripts (OakBarn Brewery, 2026-12-15): a heater the Script runs, or "Light <vessel>" = gas lit by hand
+{
+  const { findVesselDetails } = await import('../public/importer/connect.js');
+  const conv = { elements: [{ name: 'g', type: 'hysteresis', bru: { name: 'MTun GAS Cntl' } }, { name: 'h', type: 'hysteresis', bru: { name: 'HLT Heat' } }] };
+  const d = findVesselDetails(conv, [{ name: 's', text: '"MTun GAS Cntl" Enabled = False\n"Info" value = "Light Boil Kettle Now"\n"Hop Text" value = "Boil the hops, then the light goes off"' }],
+    [{ key: 'HLT', name: 'HLT' }, { key: 'MLT', name: 'Mash Tun' }, { key: 'BK', name: 'Boil Kettle' }]);
+  assert.equal(d.MLT.heat, 'gas', 'MTun found, its gas valve run by the Script');
+  assert.equal(d.BK.heat, 'gas'); assert.ok(d.BK.handLit, 'lit by hand: nothing on a Port heats it'); assert.ok(d.BK.found.heatScript); assert.match(d.BK.heatScript, /Light Boil Kettle Now/);
+  assert.equal(d.HLT.heat, 'element'); assert.ok(!d.HLT.found.heatScript, 'a name guess is not marked from Script');
+  const e = findVesselDetails({ elements: [] }, [{ name: 's', text: '"Hop Text" value = "Boil the hops, then the light goes off"' }], [{ key: 'BK', name: 'Boil Kettle' }]);
+  assert.equal(e.BK.heat, 'none', 'light and boil far apart in a long text: not taken');
+}
 // the item pages (OakBarn Brewery, 2026-11-08): each item on a port has one kind, with first guesses; only known answers are saved
 {
   const { itemKind, guessPartDetails, cleanPartDetails, PART_PAGES } = await import('../public/importer/connect.js');
