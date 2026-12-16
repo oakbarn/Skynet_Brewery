@@ -191,8 +191,10 @@ function partsAnswers(parts, conv) {
 // its Primary method, and every other method ticked gets its one-click spot; the rest are kept in itemDetails for the record
 function applyMethods(elements, details) {
   const by = new Map((elements ?? []).map(e => [e.name, e]));
+  // a heater or cooler a Fermentor Control runs (heats and cools on one probe) stays as the Fermentor needs it: the Dead Band is its control
+  const inFerm = new Set((elements ?? []).filter(e => e.type === 'fermentor').flatMap(e => [e.heat, e.cool]));
   for (const kind of ['heater', 'burner', 'pump']) for (const it of details?.[kind]?.items ?? []) {
-    const el = by.get(it.name); if (!el || !Array.isArray(it.methods)) continue;
+    const el = by.get(it.name); if (!el || !Array.isArray(it.methods) || inFerm.has(el.name)) continue;
     const keys = isHeatElem(el) ? HEAT_KEYS : isCoolPump(el) ? PUMP_METHOD_KEYS : null; if (!keys) continue;
     if (keys.includes(it.primary)) el.heatMethod = it.primary;
     // Heats or Cools reaches Skynet as the Hysteresis Offset's sign (Rule 6.19, Direction: minus heats, plus cools)

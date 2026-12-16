@@ -162,6 +162,14 @@ Quand vous la construisez (et plus tard dans ses Properties), la partie **Heatin
   bulles que sous la résistance sur son Tab, et elles marchent ensemble : **cliquez sur Duty Cycle ici ou sur le Tab** et Duty Cycle devient la
   Current Method aux deux endroits, en rouge, et la précédente passe en jaune.
 
+**Recommandée ou non, quand elle refroidit.** Une sortie importée d'un autre programme pour refroidir (congélateur, réfrigérateur ou refroidisseur
+à glycol) affiche **Direction : Cooling**, avec un Offset positif. Sa liste Current Method marque alors **Hysteresis (Recommended)** et PWM, Duty Cycle, PID,
+Deadband et Precise **(not recommended)** : ils commutent la sortie par un % en courtes fenêtres, donc ils font faire des **cycles courts** à un compresseur
+(le remettre en marche et l'arrêter à nouveau en quelques minutes), ce qui l'use. En choisir un affiche une **mise en garde rouge** une fois, avec
+**Use it anyway** ou **Go back**. Une résistance de chauffe n'a pas de marque : toutes les méthodes conviennent pour chauffer. Chauffer et refroidir sur la
+même sonde, c'est un **Fermentor Control** (une seule consigne, Heat en dessous, Cooling au-dessus, jamais les deux en marche) : la bande entre ses Offsets
+Heat et Cool est sa Dead Band. L'Importer marque les mêmes méthodes de la même façon.
+
 Une résistance **intégrée à un Vessel Device ou à un RIMS tube** marche de même : ouvrez ses Properties (double-cliquez dessus, ou sur son point actif outils) pour
 sa Heating method et les autres méthodes permises. Les anciens Schemas dont la résistance intégrée était un Device Hysteresis ou PID séparé
 sont changés en Heating Element au chargement, en gardant son nom et ses réglages.

@@ -39,8 +39,8 @@ assert.match(css, /dialog#dlg:has\(#dlgBody \.mSet\) \.dlgBottomBar \{ display: 
   const hm = await import('../public/heatmethod.js');
   const src = fields.replace(/^function methodSetFields/, 'return function methodSetFields');
   const T = { useMethod: 'u', eHeatProbe: 'p', eDirection: 'd' };
-  const make = new Function('DEVICE_TIPS', 'startMethod', 'NEEDS_PROBE', 'HEAT_SETTINGS', 'PERCENT_METHODS', 'AUTO_PERCENT_METHODS', 'portNote', 'draft', 'S', 'elemTip', 'offsetChoices', 'PREDICTIVE_FIELD', 'probeStep', 'ELEM_PREDICTIVE_TIP', 'heatDefault', src);
-  const f = make(T, hm.startMethod, hm.NEEDS_PROBE, hm.HEAT_SETTINGS, hm.PERCENT_METHODS, hm.AUTO_PERCENT_METHODS, () => ['_portNote', 'n', 'note'], null, { config: { elements: [{ name: 'Temp', type: 'temperature' }] } }, () => null, () => [], x => ['predictive', 'Predictive', 'bool', true, false, false, x], () => null, 'tip', hm.heatDefault);
+  const make = new Function('DEVICE_TIPS', 'startMethod', 'NEEDS_PROBE', 'HEAT_SETTINGS', 'PERCENT_METHODS', 'AUTO_PERCENT_METHODS', 'portNote', 'draft', 'S', 'elemTip', 'offsetChoices', 'PREDICTIVE_FIELD', 'probeStep', 'ELEM_PREDICTIVE_TIP', 'heatDefault', 'coolsBy', src);
+  const f = make(T, hm.startMethod, hm.NEEDS_PROBE, hm.HEAT_SETTINGS, hm.PERCENT_METHODS, hm.AUTO_PERCENT_METHODS, () => ['_portNote', 'n', 'note'], null, { config: { elements: [{ name: 'Temp', type: 'temperature' }] } }, () => null, () => [], x => ['predictive', 'Predictive', 'bool', true, false, false, x], () => null, 'tip', hm.heatDefault, hm.coolsBy);
   const withs = w => !w ? [] : Array.isArray(w[0]) ? w : [w];
   const keys = (k, it) => f(k, it).flatMap(x => [x[0], ...withs(x[6]?.with).map(y => y[0])]);
   const el = { type: 'digitalOut', subtype: 'element', heatMethod: 'hysteresis', methodSpot_dutyCycle: true, input: 'Temp' };

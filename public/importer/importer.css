@@ -204,3 +204,7 @@ main input.blankLabel, main input.blankField, main select.blankField { border: 2
 /* the Interface/Ports page (OakBarn Brewery, 2026-12-16: "Explain that the user needs to review them all and that the Accept button is at the bottom of the screen") */
 .reviewAll { border-left: 4px solid var(--warn); padding-left: 10px; }
 .skynetText p { font-size: 16px; line-height: 1.5; max-width: 1100px; }
+/* a warning pop-up (a cooling system's short cycling, 2026-12-16): red border and title */
+#ask.askRed { border: 2px solid var(--bad, #c62828); }
+#ask.askRed h2 { color: var(--bad, #c62828); }
+.fermCtl { display: inline-block; max-width: 17em; }

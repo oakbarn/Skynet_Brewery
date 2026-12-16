@@ -34,7 +34,7 @@ import { PUMP_FACTS, PUMP_POWERS, PUMP_SPEEDS, PUMP_PORTS, isTcPort, pumpFacts, 
 import { FERM_TYPE, FERM_MODES, FERM_SETTINGS, isFermentor, fermProblems, fermHeatFits, fermCoolFits } from './fermentor.js';
 import { tuneHighestDefault } from './autotune.js';
 import { GAS_WARNING, NOT_UL, HELPER_NOTE, BACKUP_NOTE, CUTOFF_NOTE, FLAME_SAFETY, FLAME_DEFAULTS_F, FLAME_DEFAULTS_C, isGasBurner, flameSettings } from './flameout.js';
-import { HEAT_METHODS, heatSendsPwm, switchedBy, HEAT_SETTINGS, HEAT_MAIN, NEEDS_PROBE, PERCENT_METHODS, AUTO_PERCENT_METHODS, probeStep, isHeatElem, noNoneTap, methodButtonWord, isCoolPump, PUMP_METHOD_KEYS, heatMethodKey, heatMethodWord, heatMethodCode, startMethod, methodChoices, controlMethods, allowedMethods, TYPE_METHOD, switchedByChoices, heatHysRange, heatHysProblem, heatDefault } from './heatmethod.js';
+import { HEAT_METHODS, heatSendsPwm, switchedBy, HEAT_SETTINGS, HEAT_MAIN, NEEDS_PROBE, PERCENT_METHODS, AUTO_PERCENT_METHODS, probeStep, isHeatElem, noNoneTap, methodButtonWord, isCoolPump, PUMP_METHOD_KEYS, heatMethodKey, heatMethodWord, heatMethodCode, startMethod, methodChoices, controlMethods, allowedMethods, TYPE_METHOD, switchedByChoices, heatHysRange, heatHysProblem, heatDefault, methodLabel, methodWhy, coolsBy, isMethodDevice } from './heatmethod.js';
 import { CAL_KINDS, CAL_TYPES, calSummary, pairsFrom, pairsText, pwmVolts } from './calibrations.js';
 import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { SHIELDS, shieldFits, shieldSave, shieldWarning, RUN_AMPS_TIP } from './unishield.js';      // the BruControl MEGA UniShield (Rule 6.47)
@@ -4478,6 +4478,22 @@ function noticeDialog(title, text, button = 'Acknowledge') {
 // same: the buttons the same width, one line each, what each one is in its Hover Help (OakBarn Brewery, 2026-11-30: "KISS")
 // over six choices: a drop down and OK, never a long column of buttons (Rule 2.6: "Over 6 must be DDLB"; OakBarn Brewery, 2026-12-06, his
 // Type of Temperature Probe picture: "Change to a DDLB"); it starts on Choose, OK waits for a pick
+// The red short-cycling pop-up (OakBarn Brewery, 2026-12-16: "For cooling PID and Precise should be not recommended and come with a red
+// Pop Up about short cycling"): the same words as the Importer (public/heatmethod.js methodWhy). Asked once for each Device and method.
+const coolWarned = new WeakMap();
+const coolWarnNeeded = (el, m) => { const k = heatMethodKey(m); return !!k && !!methodWhy(k, coolsBy(el)) && !coolWarned.get(el)?.has(k); };
+function coolWarnAsk(el, k) {
+  (coolWarned.get(el) ?? coolWarned.set(el, new Set()).get(el)).add(k);
+  return new Promise(res => {
+    const d = $('#valDlg'); d.innerHTML = '';
+    const close = v => { d.close(); d.classList.remove('vdRed'); res(v); };
+    const back = h('button', { type: 'button', class: 'big', onclick: () => close(false) }, 'Go back');
+    d.append(h('div', { class: 'vdTitle' }, `⚠ ${heatMethodWord(k)} is not recommended for cooling`), h('div', { class: 'vdText', style: 'white-space:pre-line;max-width:440px;margin:8px 0 12px' }, `${methodWhy(k, 'cool')}\nYou can still use it if you know your cooling system needs it.`),
+      h('div', { class: 'vdBtns' }, h('button', { type: 'button', class: 'big', onclick: () => close(true) }, 'Use it anyway'), back));
+    d.classList.add('vdRed'); d.oncancel = () => { d.classList.remove('vdRed'); res(false); };
+    d.showModal(); back.focus();
+  });
+}
 function choose(title, buttons, current, same = false, first = 'Choose') {
   if (buttons.length > 6) return chooseDrop(title, buttons, current, first);
   return new Promise(res => {
@@ -13919,7 +13935,7 @@ function offsetChoices(it) {
   const pr = (draft || S.config).elements.find(e => e.name === it.input), to = showUnits(), turn = needsTurn(pr?.units, to);
   const r = heatHysRange(it, turn ? { ...pr, units: showLetter(to) } : pr), l = [];
   for (let v = r.min; v <= r.max + 1e-9; v = Math.round((v + 0.5) * 10) / 10) l.push(v);
-  for (let i = 0; i < l.length; i++) l[i] = -l[i];
+  if (coolsBy(it) !== 'cool') for (let i = 0; i < l.length; i++) l[i] = -l[i];      // a cooler's Offset is plus (Rule 6.19)
   const cur = turn ? boxShow('diff', it.onOffset, pr.units, to) : it.onOffset;
   if (cur !== undefined && cur !== '' && !l.includes(+cur)) l.push(+cur);
   return l.sort((a, b) => b - a).map(v => [String(v), String(v)]);
@@ -13937,7 +13953,8 @@ function heatFields(it, x = {}) {
   // (methodEntry), with its Use Method switch (saved as methodSpot_<key>, the old Enabled). The Current Method list offers only the methods in use.
   const on = HEAT_METHODS.filter(([k]) => allowedMethods(it).includes(k));
   return [['_heatHead', 'Heating method', 'head', null, false, false, x],
-    ['heatMethod', 'Current Method', 'sel', on.map(([k, w]) => [k, w]), true, 'b', { tip: m === 'hysteresis' ? HYS_HOVER_TIP : T.heatMethod, methodPop: true, with: [['methodShort', 'Short Label', 'bool', null, true, false, { tip: T.eMethodShort }], ['_onTog', 'On / Off', 'elemtog', null, false, false, { tip: T.elemTog }]], ...x }],
+    // the marks follow what it does, the same list as the Importer (OakBarn Brewery, 2026-12-16): cooling = Hysteresis (Recommended)
+    ['heatMethod', 'Current Method', 'sel', on.map(([k, w]) => [k, methodLabel(w, k, coolsBy(it))]), true, 'b', { tip: m === 'hysteresis' ? HYS_HOVER_TIP : T.heatMethod, methodPop: true, with: [['methodShort', 'Short Label', 'bool', null, true, false, { tip: T.eMethodShort }], ['_onTog', 'On / Off', 'elemtog', null, false, false, { tip: T.elemTog }]], ...x }],
     // what switches it sets its Hysteresis range (OakBarn Brewery, 2026-11-10, Rule 6.29)
     ['switchedBy', 'Hardware Controller', 'sel', switchedByChoices(), true, false, { tip: T.switchedBy, ...x }],
     ['_msHead', 'Method Settings', 'head', null, false, false, { tip: T.eMethodSet, ...x }],
@@ -14000,8 +14017,9 @@ function methodSetFields(k, it) {
   if (!use) return [head];
   if (k === 'onoff') return [head, ['_doNote', 'Direct has nothing to set: it is simply full On or Off.', 'note']];
   const probe = NEEDS_PROBE.includes(k) ? [['input', 'Temperature Probe', 'sel', temps, false, false, { tip: T.eHeatProbe, with: ['target', 'Setpoint', 'num', null, false, false, { tip: elemTip('target') }] }]] : [];
+  // an imported cooler (the Importer's Direction Cooling: a plus Offset, Rule 6.19) shows Cooling, with its Offset (+)
   const rest = k === 'hysteresis' ? [
-    ['_dir', 'Direction', 'ro', 'Heating', false, false, { tip: T.eDirection, with: [['onOffset', 'Offset (-)', 'numsel', offsetChoices(it), false, false, { tip: elemTip('onOffset') }], ['_waveO', '', 'wave', 'offset']] }],
+    ['_dir', 'Direction', 'ro', coolsBy(it) === 'cool' ? 'Cooling' : 'Heating', false, false, { tip: T.eDirection, with: [['onOffset', coolsBy(it) === 'cool' ? 'Offset (+)' : 'Offset (-)', 'numsel', offsetChoices(it), false, false, { tip: elemTip('onOffset') }], ['_waveO', '', 'wave', 'offset']] }],
     PREDICTIVE_FIELD({ tip: ELEM_PREDICTIVE_TIP, with: [['onDelay', 'Delay', 'num', null, false, false, { tip: elemTip('onDelay'), def: heatDefault(k, 'ondelay') }], ['_waveD', '', 'wave', 'delay']] })]
     : HEAT_SETTINGS[k].filter(([, key]) => !(key === 'target' && probe.length)).map(([p, key, label]) => [key, label, 'num', null, false, false, { ...(elemTip(key) ? { tip: elemTip(key) } : {}), def: heatDefault(k, p) }]);      // each box shows its Skynet start (Rule 18.36)
   return [head, ...probe, ...rest,
@@ -14124,7 +14142,7 @@ function pumpMethodFields(it, x = {}) {
   const temps = [['', '(none)'], ...(draft || S.config).elements.filter(e => e.type === 'temperature').map(e => [e.name, e.name]).sort((a, b) => a[0].localeCompare(b[0]))];
   if (it.input && !temps.some(t => t[0] === it.input)) temps.push([it.input, it.input]);
   return [['_pumpHead', 'Cool / Warm Pump: its Method (Rule 6.21)', 'head', null, false, false, x],
-    ['heatMethod', 'Method (it starts with)', 'sel', HEAT_METHODS.filter(([k]) => PUMP_METHOD_KEYS.includes(k)).map(([k, w, , d]) => [k, `${w} (${d})`]), true, false,
+    ['heatMethod', 'Method (it starts with)', 'sel', HEAT_METHODS.filter(([k]) => PUMP_METHOD_KEYS.includes(k)).map(([k, w, , d]) => [k, methodLabel(`${w} (${d})`, k, coolsBy(it))]), true, false,
       { tip: 'One pump, one Device: Direct runs it by a click or a Process; Hysteresis runs it by its Probe, to cool (a plus Offset, a glycol pump: On above the Setpoint) or to warm (a minus Offset: On below it). A Process changes it with.method.', ...x }],
     ...(m === 'hysteresis' ? [['input', 'Temperature Probe', 'sel', temps, false, false, { tip: T.heatProbe, ...x }],
       ...HEAT_SETTINGS.hysteresis.map(([, key, label]) => [key, key === 'onOffset' ? 'Offset (+ cools, - warms)' : label, 'num', null, false, false, HEAT_TIPS[key] ? { tip: HEAT_TIPS[key], ...x } : x]), PREDICTIVE_FIELD(x)] : []),
@@ -15289,7 +15307,7 @@ const DEVICE_TIPS = {
   ePort: 'Available Ports: only the free pins on this board that fit a Heating Element. The HLT element is on Port 8, the second part of BM_8_DO@H_Element_HLT~element_BH.',
   eTab: 'The Tab this Heating Element goes on, for example Brew House. Its Tab ID, BH, ends the Suggested Name: BM_8_DO@H_Element_HLT~element_BH. ➕ Add new Tab… makes a new Tab and comes back here.',
   eName: 'Made from the Interface ID, Port, Device Type, Label and Tab ID: BM_8_DO@H_Element_HLT~element_BH is BM (Brewery Mega), Port 8, DO@H_Element (a Heating Element on an On/Off port), HLT~element (its Label) and BH (the Brew House Tab). You may type your own; it must be unique. Built into a Vessel Device, a Process calls it by the vessel\'s name and its own: HLT_Vessel.BM_8_DO@H_Element_HLT~element_BH = on.',
-  eDirection: 'Direction: a Heating Element heats, so it is always Heating (a cooler is set up in a Fermentor Control). The Offset (-) beside it says where it turns on: Setpoint + Offset, so -1 turns on 1 degree under the Setpoint; the drawing shows the temperature (red) going between the Setpoint (blue) and the Offset (yellow).',
+  eDirection: 'Direction: a Heating Element heats, so it is Heating (heat and cool together are set up in a Fermentor Control). An output brought in to cool (a freezer, fridge or glycol chiller) shows Cooling, with a plus Offset, and its methods say which one is Recommended: a compressor must not short cycle. The Offset beside it says where it turns on: Setpoint + Offset, so -1 turns on 1 degree under the Setpoint; the drawing shows the temperature (red) going between the Setpoint (blue) and the Offset (yellow).',
   eType: 'Its Device Type: DO@H_Element, a Heating Element (H_Element) on a Digital Out (DO). The same DO@H_Element is the third part of the Suggested Name: BM_8_DO@H_Element_HLT~element_BH.',
   eVisible: 'Visible: on = it shows on its Tab; off = it is hidden there. A Process can show or hide it: HLT_Vessel.BM_8_DO@H_Element_HLT~element_BH.visible = false.',
   eHidden: 'Hidden Locked: on = it stays hidden even when Visible is on. A Process: HLT_Vessel.BM_8_DO@H_Element_HLT~element_BH.hidden = true. An Integrated Item has none.',
@@ -16234,11 +16252,17 @@ function bindForm(body, fields, obj, onChange) {
     } else if (t.dataset?.rerender) {
       const was = obj.heatMethod;
       try { readFields(obj, body); } catch { }
+      // a method not recommended for cooling (OakBarn Brewery, 2026-12-16): the red short-cycling pop-up, once for each Device and method
+      // (one warning only); "Go back" puts the method before back
+      if (t.dataset.k === 'heatMethod' && isMethodDevice(obj) && was !== obj.heatMethod && coolWarnNeeded(obj, obj.heatMethod)) {
+        const k = heatMethodKey(obj.heatMethod);
+        coolWarnAsk(obj, k).then(keep => { if (!keep) { obj.heatMethod = was; build(); } });
+      }
       // a new Current Method keeps the one before in use (its Use Method On, Rule 6.19), so it stays in the list and its balloon stays
       if (t.dataset.k === 'heatMethod' && isHeatElem(obj) && was && was !== obj.heatMethod && heatMethodKey(was) !== 'onoff') obj['methodSpot_' + heatMethodKey(was)] = true;
       // picking a Hardware Controller sets the Offset and the On delay to its values (OakBarn Brewery, 2026-11-10, Rule 6.29: Optical SSR
       // -0.5 and 0 s, Contactor or Mechanical relay -1 and 10 s); nothing else about them changes
-      if (t.dataset.k === 'switchedBy' && isHeatElem(obj)) { const r = heatHysRange(obj, (draft || S.config).elements.find(e => e.name === obj.input)); obj.onOffset = -r.start; obj.onDelay = r.startDelay; }
+      if (t.dataset.k === 'switchedBy' && isHeatElem(obj)) { const r = heatHysRange(obj, (draft || S.config).elements.find(e => e.name === obj.input)); obj.onOffset = (coolsBy(obj) === 'cool' ? 1 : -1) * r.start; obj.onDelay = r.startDelay; }      // a cooler keeps its plus
       build();
     }
     else if (t.dataset?.kind === 'gpick' && PIC_PAIR[t.dataset.k] && t.value) fillPicPair(body, t);

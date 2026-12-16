@@ -159,6 +159,14 @@ When you build it (and later in its Properties), the **Heating method** part has
   balloons as under the Element on its Tab, and they work together: **click Duty Cycle here or on the Tab** and Duty Cycle becomes the
   Current Method in both places, red, and the one before turns yellow.
 
+**Recommended or not, when it cools.** An output brought in from another program to cool (a freezer, fridge or glycol chiller) shows
+**Direction: Cooling**, with a plus Offset. Its Current Method list then marks **Hysteresis (Recommended)** and PWM, Duty Cycle, PID,
+Deadband and Precise **(not recommended)**: they switch the output by a % in short windows, so they **short cycle** a compressor (turn it
+On and Off again within a few minutes), which wears it out. Picking one of them shows a **red warning** once, with **Use it anyway** or
+**Go back**. A heater has no marks: every method is fine for heating. Heating and cooling on the same probe is a **Fermentor Control**
+(one Setpoint, Heat below it, Cooling above it, never both On): the band between its Heat and Cool Offsets is its Dead Band. The
+Importer marks the same methods the same way.
+
 An Element **built into a Vessel Device or RIMS tube** works the same way: open its Properties (double-click it, or click its tools hotspot) for
 its Heating method and the other methods allowed. Older Schemas whose built in Element was a separate Hysteresis or PID Device
 are changed to a Heating Element when they load, keeping its name and settings.
