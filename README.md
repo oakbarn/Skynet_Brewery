@@ -339,6 +339,9 @@ credit here (Rule 9.12). The full list with sources is [docs/Media_Licenses.csv]
 
 - **Import program icon** (clinking beer mugs, `public/importer/importer-icon.svg`, `install/windows/importer.ico`): from
   Google Noto Emoji, Apache License 2.0, https://github.com/googlefonts/noto-emoji.
+- **Gristmark icon** (`public/icons/Gristmark_Icon.png`, the Recipe tab's link to Gristmark): the Gristmark logo, © Gristmark,
+  used with Gristmark's written permission (2026-12-16) only as a link to gristmark.com. It is not under the Skynet MIT License;
+  any other use needs Gristmark's own permission.
 - *Since 2026-12-04 the voice lines below are parked outside the Setups (Rule 9.12); the credits stay for when they come back.*
 - **Skynet voice lines** (`media/sounds/Skynet/Songs/Skynet_Voice_*.mp3`): Skynet's own words, spoken by the Kokoro text to speech
   model (Apache License 2.0, https://huggingface.co/hexgrad/Kokoro-82M), voice bm_george.

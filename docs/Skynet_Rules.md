@@ -5903,6 +5903,10 @@ Skynet ships only these pictures and sounds:
 Nothing under a non-commercial (NC) or no-changes (ND) Creative Commons license, and nothing under any other license.
 **Exception** (OakBarn Brewery, 2026-11-18, "Yes"): the BruControl Import's clinking beer mugs icon (Google Noto Emoji, Apache
 License 2.0) stays, with its credit in the README's Media credits.
+**Exception** (OakBarn Brewery, 2026-12-16, "If they have an Icon we can use it"; Gristmark's written permission of 2026-12-16 is
+kept by OakBarn Brewery): the **Gristmark icon** (`public/icons/Gristmark_Icon.png`) is Gristmark's, not MIT, and is used only as the
+Recipe tab's link to Gristmark (Rule 17.27). Its credit is in the README's Media credits and Media_Licenses.csv. Any other use needs
+Gristmark's own permission.
 Every picture or sound that is not Skynet's own has a row in
 [Media_Licenses.csv](Media_Licenses.csv) with its source, license and what the license asks for. A questionable file is replaced by one OakBarn Brewery makes, or by a free one OakBarn Brewery approves.
 *2026-11-17 (OakBarn Brewery: "Every thing with a possible copywrite violation needs to be listed and changed to a Non copywrite version"):* the pictures that might be copyrighted (the Riptide-style Pump_<color>_Rip pictures, BurnerFlame, the Burner No Flame and BigMacRElement PNGs, brewery_main.png, the Help 180 Bob screenshot and Musketeers clip art, and the valve photos in Delete/) were taken out of the public repo and replaced by Skynet drawings; the list is in docs/Image_Library.md, Removed for copyright. They are still in the Git history. Every picture Skynet ships has a row in docs/Image_Library.md. AlarmBitter stays (OakBarn Brewery's own).
@@ -7696,9 +7700,10 @@ Top. Gristmark is a recipe program. If installed locally, a Link to it"; "If the
    out and saves the whole Recipe as before, then goes to the next tab; a hop with no Actual AAU stays on its page with its warning).
    On Recipe Steps, the last, it is **✔ Done** (or Calculate) and goes back to the Recipe tab.
 3. **Drops** is read only: **◀ Back** returns to the Hops tab, Next ▶ goes on.
-4. **Gristmark ↗** at the top of the Recipe tab opens https://app.gristmark.com/ (a free recipe program in the browser; installed from
-   the browser as an app, the same link opens it) in a new browser tab. A plain text link: its logo is Gristmark's, used only with their
-   written OK (Rule 9.12). Its recipes come in through IMPORT as BeerXML.
+4. **The Gristmark icon** at the top of the Recipe tab opens https://app.gristmark.com/ (a free recipe program in the browser; installed
+   from the browser as an app, the same link opens it) in a new browser tab. *2026-12-16:* the plain "Gristmark ↗" text link became
+   Gristmark's own icon (28 px), used with Gristmark's written permission only as this link (Rule 9.12 exception). Its Hover Help
+   says what it does. Its recipes come in through IMPORT as BeerXML.
 Help 99. **Both programs:** the BruControl Import has no Recipes; nothing changes there.
 
 ## 18. General Dialog Rules
@@ -10311,4 +10316,6 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-15: Rule 6.46 points 9 and 10 (OakBarn Brewery: "Make this wide enough so there is no vertical scrolling"; "Importer was 3, Skynet is 2"; "the import was done earlier so no need for a button here"): the Importer's file lists the brewer's Vessels page rows (a Not Heated Boil Kettle was left out); 🛢 Model vessels removed; Number of Hot Side Vessels words name the vessels found and say the number is the total for the Tab. Brewer Type (Plan) and 4.1 / 5.1 pages use the full dialog width so they do not scroll. Help 248 (and French).
 - 2026-12-15: Rule 1.26 two bullets (OakBarn Brewery: "start with the Degree F fix"; "So get it and the chart fixes ready and merge them"): a Graph's temperature line and axis show in the Units, the axis kept in °C; the BruControl Import turns °F axis numbers into °C and gives a probe with no Suffix its units from its calibrations; a Channel's Draws (.chNvalue) picks a hydrometer's gravity or temperature, the temperature sent to the database beside the gravity while a Graph draws it; the Import maps a Tilt Channel's Index (0 temperature, 1 gravity). Help 159 EN/FR. Checked against both programs: the Panel draws and edits it, the Importer makes it. (thread "Plan importing BruControl Charts")
 - 2026-12-16: Rule 17.25 point 1 (OakBarn Brewery: "change this Popup to say either Import a different Recipe or Resize this one on the next screen with 2 buttons: Import New or Resize"): (changed; "It has to be B because all calculations are based on both the brewery size and the recipe"): the Maximum Brew Length pop-up has only Import New (Recipe tab IMPORT) and Resize (blue Resize Recipe pop-up: ↔ Resize sets the Brew Length to 0, a new one asks "Resize to n gallons (liters)?", Yes resizes, No back to 0; 📥 Re Import); Rule 17.26: the tick stays as the manual way, the Daughter Tab buttons look like buttons; no brew anyway; the Recipe is checked again when it comes in and the Brew Day goes on only once it fits. Help 99 and 28 (and French). **Both programs:** the BruControl Import has no Recipes; nothing changes there.
+- 2026-12-16: Rule 17.27 point 4 and Rule 9.12: the Recipe tab's Gristmark link is now Gristmark's icon, used with Gristmark's written
+  permission only as that link (an exception to Rule 9.12, credit in the README). Help 99 (and French).
 - 2026-12-16: Added Rule 17.27 Next and Calculate through the Recipe tabs, Drops Back to Hops, and the Gristmark link at the top of the Recipe tab (OakBarn Brewery). Help 99 (and French).

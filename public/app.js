@@ -27011,8 +27011,10 @@ function renderRecipeTab(box) {
       h('button', { class: 'rcYellow', onclick: guard(() => recipeInterview()), title: 'Make the Recipe by answering questions, one page at a time: every amount, time and temperature' }, '🧭 INTERVIEW'), levelBox, h('b', {}, 'Fields can be edited.')] : !sub ? levelBox : '',
     // Gristmark (OakBarn Brewery, 2026-12-16: "Integrate a link to a website called Gristmark on the Page somewhere at the Top. Gristmark is
     // a recipe program. If installed locally, a Link to it"): a free recipe program in the browser; installed from the browser as an app,
-    // the same link opens it. A plain text link (its logo is not ours). Its recipes export as BeerXML for IMPORT here.
-    h('a', { class: 'rcGristmark', href: GRISTMARK_URL, target: '_blank', rel: 'noopener noreferrer', title: GRISTMARK_TIP }, 'Gristmark ↗'),
+    // the same link opens it. Its recipes export as BeerXML for IMPORT here. The link is Gristmark's own icon (2026-12-16: Gristmark gave
+    // written permission to use it in Skynet only as a link to gristmark.com; credit in README Media credits + Media_Licenses.csv, Rule 9.12).
+    h('a', { class: 'rcGristmark', href: GRISTMARK_URL, target: '_blank', rel: 'noopener noreferrer', title: GRISTMARK_TIP },
+      h('img', { src: 'icons/Gristmark_Icon.png', alt: 'Gristmark', width: 28, height: 28 })),
     h('span', { class: 'spacer' }), right));
   const pane = h('fieldset', { class: 'menuSet rcPane', ...(op ? {} : { disabled: true }) });
   box.append(pane);
