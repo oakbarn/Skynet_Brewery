@@ -193,7 +193,7 @@ Les étapes sont expliquées une par une ci-dessous :
    Hydrometers, Volume Meters, Floats, Digital Inputs et Other items, une page chacune, dans cet ordre. Chaque page liste seulement les éléments trouvés
    (aucune ligne en plus n'est ajoutée ici ; une page où aucun n'est trouvé est sautée, et le résumé la liste : si vous en avez, ils sont faciles à ajouter dans Skynet). Chaque ligne a les colonnes Display Name, coche, Label et Show, une liste
    **Belongs on** qui la déplace vers sa bonne page, et ses détails. Rien ne peut rester à **Pick one…** : si aucun choix ne convient, choisissez **User
-   defined** et tapez vos propres mots. La page Electric Temperature Control a une liste déroulante **Control**, comme dans le Skynet Panel : choisissez comment chaque élément est commandé.
+   defined** et tapez vos propres mots. La page Electric Temperature Control a une liste déroulante **Primary Control**, comme dans le Skynet Panel : choisissez la méthode avec laquelle chaque élément démarre ; les autres sont là pendant le fonctionnement, d'un clic.
    Une méthode qui n'est pas recommandée dit d'abord pourquoi, avec **Use it anyway**. Les vannes demandent leur type, la **Connection** (TC, NPT ou BSP : comment la vanne est montée dans votre collecteur), la **Size** et le
    **Voltage**. Tout est dans l'[aide 165](165-importer-item-and-widget-pages). Un élément en plus que vous ajoutez n'a pas de Port d'Interface, donc il
    deviendra un **Confirmation Widget** (Règle 1.28) : Skynet vous demande de le faire à la main et de confirmer que c'est fait.

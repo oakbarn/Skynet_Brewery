@@ -192,7 +192,7 @@ The steps are explained one by one below:
    Hydrometers, Volume Meters, Floats, Digital Inputs and Other items, one page each, in that order. Each page lists only the items found
    (no extra lines are added here; a page with none found is skipped, and the Summary lists it: if you have any, they are easy to add in Skynet). Each line has the Display Name, tick, Label and Show columns, a **Belongs on**
    dropdown that moves it to its right page, and its details. Nothing can stay at **Pick one…**: if no choice fits, pick **User
-   defined** and type your own words. The Electric Temperature Control page has a **Control** dropdown, as in the Skynet Panel: pick how it is run.
+   defined** and type your own words. The Electric Temperature Control page has a **Primary Control** dropdown, as in the Skynet Panel: pick the method it starts with; the others are there at run time with one click.
    A method that is not recommended says why first, with **Use it anyway**. Valves ask their type, **Connection** (TC, NPT or BSP: how the valve is built into your manifold), **Size** and
    **Voltage**. Everything is in [Help 165](165-importer-item-and-widget-pages). An extra one you add has no Interface Port, so it will
    become a **Confirmation Widget** (Rule 1.28): Skynet asks you to do it by hand and confirm it is done.

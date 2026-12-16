@@ -722,8 +722,13 @@ function fieldHtml(f, v, attrs, d = {}) {
 // Element's On/Off is Direct Only (run by a click on it and nothing else). A method that is not recommended asks first and says why.
 const controlList = () => METHOD_COLS;
 const controlOf = d => d?.primary ?? 'onoff';
-const controlCell = (d, attrs, kind) => `<select class="pmControl" ${attrs} title="How it is controlled (On/Off is always allowed as well)" aria-label="Control">${controlList(kind).map(([k]) => `<option value="${k}"${controlOf(d) === k ? ' selected' : ''}>${esc(methodName(kind, k))}${NOT_RECOMMENDED[kind]?.[k] ? ' (not recommended)' : ''}</option>`).join('')}</select>`;
-const controlHead = '<th title="How it is controlled, as in the Skynet Panel">Control</th>';
+const controlCell = (d, attrs, kind) => `<select class="pmControl" ${attrs} title="${PRIMARY_TIP}" aria-label="Primary Control">${controlList(kind).map(([k]) => `<option value="${k}"${controlOf(d) === k ? ' selected' : ''}>${esc(methodName(kind, k))}${NOT_RECOMMENDED[kind]?.[k] ? ' (not recommended)' : ''}</option>`).join('')}</select>`;
+// Primary Control and its Hover Help (OakBarn Brewery, 2026-12-16, his Electric Temperature Control markup: "Add Primary. Update Hover Help to
+// explain about different Methods are available at Run Time with the click of a button and a caveat about short cycling a cooling system")
+export const PRIMARY_TIP = 'The method it starts with in Skynet. The other methods are there at run time too: click it in Skynet and pick another with one button.\n'
+  + 'Caution for a cooling system (a freezer, fridge or glycol chiller): its compressor must not short cycle, turning On and Off again within a few minutes. '
+  + 'Run it by Hysteresis with a wide enough Offset and an On delay, never by PWM or a fast Duty Cycle.';
+const controlHead = `<th title="${PRIMARY_TIP}">Primary Control</th>`;
 // The note on the Pumps page (OakBarn Brewery markup, 2026-12-15), word for word with typos corrected, with the ✔ column shown beside it
 const PUMPS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
     <p>Pumps are easily imported into Skynet. The Display Name may be transferred to the Label with the check box.</p>
@@ -746,7 +751,7 @@ const HEATERS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
       Heating Element, shown as <b>HE</b>, with a Label such as Big Mac Heating Element.</p>
     <p>How Skynet treats a Heating Element: one heating element on one Port is <b>one</b> Heating Element Device. How it heats is its
       <b>method</b>: Direct (full on or off), PWM, Duty Cycle, Hysteresis, PID, Deadband or Precise. Pick the one it starts with in the
-      <b>Control</b> column. That is all the Importer needs: every other method can be picked at any time in Skynet, on the Heating Element
+      <b>Primary Control</b> column. That is all the Importer needs: every other method can be picked at any time in Skynet, on the Heating Element
       when it is clicked, or by a Process. A Heating Element can always be turned on and off with a click as well.</p>
     <p><b>Heats or Cools</b>: an electric Heating Element, or a Cooling output (a freezer, glycol valve or chiller, run by Hysteresis to
       cool). A gas burner has its own page next: <b>Gas Burners</b>.</p>
@@ -774,9 +779,9 @@ function partsPage(box) {
         Check each line: give it a <b>Label</b> (or tick to copy its Display Name; untick <b>Import</b> to leave it out), and pick every detail. The ones filled in are guesses from
         the names, so change any that are wrong. Only a box marked <i>(optional)</i> may stay at <b>Pick one…</b>: for the others, if no choice fits, pick <b>User defined</b> and type
         your own words. An item on the wrong page can be moved with <b>Belongs on</b>. Then <b>Accept</b>.</p>`}
-      ${page.methods ? `<p><b>Control:</b> how each ${esc(page.one)} is run, as in the Skynet Panel${page.kind === 'heater' || page.kind === 'burner'
+      ${page.methods ? `<p><b>Primary Control:</b> how each ${esc(page.one)} is run, as in the Skynet Panel${page.kind === 'heater' || page.kind === 'burner'
         ? ': the method it starts with, the only one the Importer needs (the others can be picked at any time in Skynet; <b>Direct Only</b> is full on or off)'
-        : ' (On/Off is always allowed as well)'}. A method that is not recommended for a ${esc(page.one)} says why first.</p>` : ''}
+        : ' (On/Off is always allowed as well)'}. A method that is not recommended for ${/^[aeiou]/i.test(page.one) ? 'an' : 'a'} ${esc(page.one)} says why first. Every other method is there at run time, with one click in Skynet. A cooling system (freezer, fridge or glycol chiller) must not short cycle: run it by Hysteresis with a wide enough Offset and an On delay.</p>` : ''}
       ${page.kind === 'valve' ? `<p>Use
         <b>Set every Valve</b> to give every line the same Connection Type, Size and Voltage at once, then change any line that differs.</p>
         <p><b>Connection Type</b> is how the valve is built into your manifold, not the thread on the valve itself. For

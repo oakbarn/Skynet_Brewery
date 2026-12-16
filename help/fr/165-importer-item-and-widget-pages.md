@@ -58,7 +58,7 @@ Une page chacune, dans cet ordre : **Pumps, Electric Temperature Control, Gas Bu
 | Page | Elle demande |
 |---|---|
 | Pumps | Rien de plus : seul ce qui arrive dans Skynet est demandé. Le modèle, la puissance et le Control d'une pompe se règlent dans Skynet, sur la pompe quand on clique dessus |
-| Electric Temperature Control | Les résistances et refroidisseurs électriques. **Heats or Cools** (chauffe ou refroidit, deviné d'après le nom ; dans Skynet il règle le signe de l'Offset d'Hysteresis, moins chauffe, plus refroidit), Control (elle démarre sur la méthode avec laquelle BruControl la commandait). Pas de Watts ni de Volts |
+| Electric Temperature Control | Les résistances et refroidisseurs électriques. **Heats or Cools** (chauffe ou refroidit, deviné d'après le nom ; dans Skynet il règle le signe de l'Offset d'Hysteresis, moins chauffe, plus refroidit), Primary Control (elle démarre sur la méthode avec laquelle BruControl la commandait). Pas de Watts ni de Volts |
 | Gas Burners | Rien à droite du Port. Comme dans le Skynet Panel, la Gas Valve est le brûleur ; son Gas Type, son Igniter et sa Flame Out safety se règlent dans Skynet, sur le Gas Burner quand on clique dessus. Chaque élément nommé pour le gaz, un brûleur ou le propane vient ici |
 | Temperature Probes | **Probe type** (nécessaire) : les types de sondes Skynet (OneWire, RTD, Thermocouple, les thermistances NTC, LM35, TMP36) |
 | Valves | **Connection Type** et **Size** (tous deux nécessaires), Valve type et Voltage (facultatifs) |
@@ -78,9 +78,9 @@ Quand le Skynet Panel de cet ordinateur a un **Default pipe size** réglé, une 
 NPT et un TC femelle à chaque bout est une vanne **TC**, car elle se joint au collecteur avec des Tri-Clamps. **Size** va jusqu'à
 4 pouces, en pouces avec les millimètres, et les tailles métriques, quelles que soient les unités choisies.
 
-## Control (Electric Temperature Control) {#control-electric-temperature-control}
+## Primary Control (Electric Temperature Control) {#primary-control-electric-temperature-control}
 
-Chaque ligne a une liste déroulante **Control**, comme dans le Skynet Panel : **On/Off, Speed (PWM), Duty Cycle, Hysteresis, PID, Deadband ou
+Chaque ligne a une liste déroulante **Primary Control** (commande principale), comme dans le Skynet Panel : **On/Off, Speed (PWM), Duty Cycle, Hysteresis, PID, Deadband ou
 Precise**. C'est la façon dont l'élément est commandé. Pour une résistance, c'est la méthode
 avec laquelle elle démarre, la seule dont l'Importer a besoin : toute autre méthode peut être choisie à tout moment dans Skynet, sur la résistance
 quand on clique dessus, ou par un Process. Son premier choix est **Direct Only**, tout ou rien.
@@ -89,6 +89,8 @@ Une méthode qui n'est pas recommandée dit d'abord pourquoi, avec un bouton **U
 
 - **Une résistance :** Speed (PWM) est pour une pompe, un ventilateur ou un moteur ; une résistance sur une broche PWM est commandée par Duty Cycle, PID, Deadband ou Precise.
 
-Une résistance démarre dans la méthode choisie sous Control.
+Une résistance démarre dans la méthode choisie sous Primary Control. Toute autre méthode est là pendant le fonctionnement : cliquez dessus dans Skynet et choisissez-en une autre d'un seul bouton.
+
+**Un système de refroidissement** (congélateur, réfrigérateur ou refroidisseur à glycol) ne doit pas faire de **cycles courts**, c'est-à-dire remettre son compresseur en marche et l'arrêter à nouveau en quelques minutes. Commandez-le par Hysteresis avec un Offset assez large et un délai d'enclenchement (On delay), jamais par PWM ni par un Duty Cycle rapide.
 
 ⚠ L'électricité peut tuer. OakBarn Brewery et Skynet ne sont pas électriciens et ne peuvent donner aucun conseil en électricité. Consultez un électricien qualifié.

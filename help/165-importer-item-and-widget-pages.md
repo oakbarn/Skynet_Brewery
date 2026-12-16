@@ -58,7 +58,7 @@ One page each, in this order: **Pumps, Electric Temperature Control, Gas Burners
 | Page | It asks |
 |---|---|
 | Pumps | Nothing more: only what reaches Skynet is asked. A pump's model, power and Control are set in Skynet, on the pump when it is clicked |
-| Electric Temperature Control | Electric heaters and coolers. **Heats or Cools** (guessed from the name; in Skynet it sets the Hysteresis Offset's sign, minus heats, plus cools), Control (it starts on the method BruControl ran it by). No Watts or Volts |
+| Electric Temperature Control | Electric heaters and coolers. **Heats or Cools** (guessed from the name; in Skynet it sets the Hysteresis Offset's sign, minus heats, plus cools), Primary Control (it starts on the method BruControl ran it by). No Watts or Volts |
 | Gas Burners | Nothing right of the Port. As in the Skynet Panel, the Gas Valve is the Burner; its Gas Type, Igniter and Flame Out safety are set in Skynet, on the Gas Burner when it is clicked. Every item named for gas, a burner or propane comes here |
 | Temperature Probes | **Probe type** (needed): the Skynet probe types (OneWire, RTD, Thermocouple, the NTC thermistors, LM35, TMP36) |
 | Valves | **Connection Type** and **Size** (both needed), Valve type and Voltage (optional) |
@@ -78,9 +78,9 @@ When the Skynet Panel on this computer has a **Default pipe size** set, a valve 
 NPT adapter and a female TC on each end is a **TC** valve, because it joins the manifold with Tri-Clamps. **Size** goes up to
 4 inch, in inches with millimeters, and the metric sizes, whatever units you picked.
 
-## Control (Electric Temperature Control)
+## Primary Control (Electric Temperature Control)
 
-Each line has one **Control** dropdown, as in the Skynet Panel: **On/Off, Speed (PWM), Duty Cycle, Hysteresis, PID, Deadband or
+Each line has one **Primary Control** dropdown, as in the Skynet Panel: **On/Off, Speed (PWM), Duty Cycle, Hysteresis, PID, Deadband or
 Precise**. It is how the item is run. For a Heating Element it is the method it
 starts with, the only one the Importer needs: every other method can be picked at any time in Skynet, on the Heating Element when it
 is clicked, or by a Process. Its first choice is **Direct Only**, full on or off.
@@ -89,6 +89,8 @@ A method that is not recommended says why first, with a **Use it anyway** button
 
 - **A Heating Element:** Speed (PWM) is for a pump, a fan or a motor; a heater on a PWM pin is run by Duty Cycle, PID, Deadband or Precise.
 
-A Heating Element starts in the method picked under Control.
+A Heating Element starts in the method picked under Primary Control. Every other method is there at run time: click it in Skynet and pick another with one button.
+
+**A cooling system** (a freezer, fridge or glycol chiller) must not **short cycle**, turning its compressor On and Off again within a few minutes. Run it by Hysteresis with a wide enough Offset and an On delay, never by PWM or a fast Duty Cycle.
 
 ⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.
