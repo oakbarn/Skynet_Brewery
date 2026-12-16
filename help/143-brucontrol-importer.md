@@ -102,8 +102,8 @@ On every page, **◀ Back**, **Next ▶**, **Clear Page** and **Restart Fresh** 
 Each one asks first; **No** changes nothing. Your BruControl config file and the Schemas you saved are never touched.
 
 **Jump to a topic.** The topics along the top (Welcome, BruControl and Skynet ... Export the file) can be clicked to go back to
-any you have reached. Under **Boards and Tabs** a second row lists its small steps (Interfaces, IDs, Tabs, the Widget pages, Items,
-each item page, Vessels, Summary): click any one you have reached to jump there.
+any you have reached. Under **Boards and Tabs** a second row lists its small steps (Interfaces, IDs, Widgets, each item page, Vessels, Charts,
+Interface/Ports, Skynet): click any one you have reached to jump there.
 
 Every box you fill in is **grey with black text**, and **no box may be left blank**: a blank one is marked red when you press
 **Accept ▶**, and a message says how many there are.
@@ -135,7 +135,7 @@ and it is not shown on the Tab.
 **Next ▶** makes the **Import Copy**: your config file is copied into `C:\Brewing\Import\BruControl` (named
 *name*_*date*T*time*.brucfg, also when you picked a `.bak` backup) and only the copy is converted, so BruControl's own file is never changed.
 Then you confirm what comes in, in small steps. A bar **frozen at the top** of the page (it stays there when you scroll) has
-**◀ Back**, every step in two rows to click on, **Next ▶** (or **Accept ▶**), **Clear Page** and **Restart Fresh**.
+**◀ Back**, every step to click on, **Next ▶** (or **Accept ▶**), **Clear Page** and **Restart Fresh**.
 A step in **blue** (underlined) is one you have already reached: click it to go back to it. A **plain** step is not reached yet; **Next ▶** gets you there.
 
 - **The first row** is what the simple import into Skynet needs, in this order: Interfaces, IDs, Widgets, **Assign** (the items
@@ -144,9 +144,10 @@ A step in **blue** (underlined) is one you have already reached: click it to go 
   items and **Interface/Ports** (every item by its Interface and Port). On these pages every **Label** must be filled in: **Accept**
   does not go on until it is, and the blank ones are marked in red. On **Interface/Ports**, review them all, every Interface down to
   the last line: its **Accept ▶** is at the bottom of the screen, under the last table.
-- **The second row** can be skipped: **Skip** (a page that says so), Tabs, Inspectors, Switches, Timers, Alarms and the **Summary**.
-  Each of its pages has a **Skip ▶** button that goes straight to the Summary; what you skip keeps the first guesses, and the Display
-  Name is used for a blank Label. **Skip ▶** on the Inspectors page also leaves every Inspector out.
+- **Skynet**, the last page: why to try the Skynet Way first, how Skynet and BruControl can live side by side (one at a time), and that
+  all your other BruControl data (Workspaces, Scripts) is saved in the import file, to bring over later. **Next ▶** exports the file.
+  The Tabs, Inspectors, Switches, Timers and Alarms pages and the Summary are not asked now: those items keep the Importer's first
+  guesses, and the Display Name is used for their Label.
 
 The steps are explained one by one below:
 
@@ -168,8 +169,7 @@ The steps are explained one by one below:
    a **Graph Widget**. The first page lists every kind of Skynet Widget and how many of yours become one; then there is a page for
    each kind found, with the same Display Name, tick, Label and Show columns as the items below. A BruControl Inspector has no Skynet
    Widget and stays a Placeholder. The first page only informs (a note beside the table lists the Widgets BruControl did not have),
-   so its button is **Next ▶**. BruControl's Script elements are on the **Inspectors** page: two notes explain that a Skynet clone
-   does the same job better, so **Skip ▶** leaves them all out, and their Labels may stay blank. On every page, the **Import** tick (right of the
+   so its button is **Next ▶**. On every page, the **Import** tick (right of the
    Skynet Name) leaves an item totally out when unticked. See [Help 165](165-importer-item-and-widget-pages).
 4. **The items on each Interface.** One table per Interface (board): every item wired to one of its ports, by port, with its
    BruControl name, its **Display Name** (with no Display Name, the BruControl name is shown greyed), a **tick box** and a **Label** box,
@@ -191,7 +191,7 @@ The steps are explained one by one below:
      are all filled in, the suggested Skynet names are made again with your Labels, and each Label is the item's Label in the new Schema.
 5. **The item pages:** Pumps, Electric Temperature Control, Gas Burners, Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors (PSI),
    Hydrometers, Volume Meters, Floats, Digital Inputs and Other items, one page each, in that order. Each page lists only the items found
-   (no extra lines are added here; a page with none found is skipped, and the Summary lists it: if you have any, they are easy to add in Skynet). Each line has the Display Name, tick, Label and Show columns, a **Belongs on**
+   (no extra lines are added here; a page with none found is skipped: if you have any, they are easy to add in Skynet). Each line has the Display Name, tick, Label and Show columns, a **Belongs on**
    dropdown that moves it to its right page, and its details. Nothing can stay at **Pick one…**: if no choice fits, pick **User
    defined** and type your own words. The Electric Temperature Control page has a **Primary Control** dropdown, as in the Skynet Panel: pick the method it starts with; the others are there at run time with one click.
    A method that is not recommended says why first, with **Use it anyway**. Valves ask their type, **Connection** (TC, NPT or BSP: how the valve is built into your manifold), **Size** and
@@ -241,8 +241,8 @@ The list of new names and the notes for the report are at the bottom.
 
 ## Connect your brewery
 
-**Not asked for now.** After the **Summary**, **Export ▶** goes straight to **Export the Schema file**: the file is exported right
-after the Summary. The first guesses of what is connected to what still ride in the file as they are. The page below comes back in a
+**Not asked for now.** After the **Skynet** page, **Next ▶** goes straight to **Export the Schema file**: the file is exported right
+after it. The first guesses of what is connected to what still ride in the file as they are. The page below comes back in a
 later step.
 
 ### The Build Tab pages
@@ -318,7 +318,7 @@ step).
 
 ## Export the Schema file
 
-After the **Summary**, **Export ▶** opens this page. **Export the Schema file** saves what the Importer made as one Skynet Schema file (`.json`) in the **Import folder**:
+After the **Skynet** page, **Next ▶** opens this page. **Export the Schema file** saves what the Importer made as one Skynet Schema file (`.json`) in the **Import folder**:
 `C:\Brewing\Import` when the panel is in `C:\Brewing\BrewPanel`. Type the Schema's name (spaces become `_`) and click
 **💾 Export the file**. The file is named `<Name>_YYYY-MM-DDTHHMMSS.json`, so an older one is never written over. The same file is also saved as `import.json`, always the latest one: the Setup Interview's 📥 Interfaces from the Importer's file opens it by itself.
 **📂 Open the Import folder** shows it in File Explorer.

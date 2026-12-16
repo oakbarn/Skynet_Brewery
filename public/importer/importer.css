@@ -203,3 +203,4 @@ main input.blankLabel, main input.blankField, main select.blankField { border: 2
 .itemTable code.nmLabel { word-break: break-all; }
 /* the Interface/Ports page (OakBarn Brewery, 2026-12-16: "Explain that the user needs to review them all and that the Accept button is at the bottom of the screen") */
 .reviewAll { border-left: 4px solid var(--warn); padding-left: 10px; }
+.skynetText p { font-size: 16px; line-height: 1.5; max-width: 1100px; }

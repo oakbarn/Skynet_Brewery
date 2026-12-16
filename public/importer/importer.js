@@ -345,7 +345,7 @@ async function convert(again = null) {
     if (Array.isArray(oldVessels) && r.connect?.parts) r.connect.parts.vessels = oldVessels;
     state.connect = r.connect;
     state.r = r; exampleName();
-    const to = d ? (steps().some(([x]) => x === d.sub5) ? d.sub5 : 'if') : again?.to ?? 'if';
+    const to = d ? (steps().some(([x]) => x === d.sub5) ? d.sub5 : ['skip', 'tabs', 'sum'].includes(d.sub5) ? 'skynet' : 'if') : again?.to ?? 'if';      // a page no longer walked: the last page
     sub5(to);
   } catch (e) { state.converted = false; box.innerHTML = `<p class="note">${esc(e.message)}</p>`; }
 }
@@ -518,7 +518,7 @@ async function noBlanks(box, { labelsOptional = false, mandatory = false } = {})
   // only Labels blank: Skip ▶ goes on with them blank (the Display Name is used; OakBarn Brewery, 2026-12-15: "all ticked are transferred
   // to the .json regardless"); a blank detail box must still be filled in (Rule 18.33)
   const skipped = await tell('Some boxes are blank', `<p>${labels.length ? `${labels.length} Label${labels.length === 1 ? ' is' : 's are'} blank. Every item needs a Label, because it is part of its suggested Skynet name: type one, tick the box to copy the Display Name, or untick Import to leave it out.` : ''}
-    ${fields.length ? `${fields.length} other box${fields.length === 1 ? ' is' : 'es are'} blank or still say <b>Pick one…</b>. These answers must be filled in: if none fits, pick <b>User defined</b> and type your own words. A box marked <i>(optional)</i> may stay blank.` : ''}</p>
+    ${fields.length ? `${fields.length} other box${fields.length === 1 ? ' is' : 'es are'} blank or still say <b>Pick one…</b>. These answers must be filled in. A box marked <i>(optional)</i> may stay blank.` : ''}</p>
     <p>The blank boxes are marked in red.${fields.length || mandatory ? '' : ' Or <b>Skip</b>: the Display Name is used for each blank Label.'}</p>`, { skip: !fields.length && !mandatory });
   if (skipped) { labels.forEach(b => b.classList.remove('blankLabel')); return true; }
   (labels[0] ?? fields[0]).focus();
@@ -684,7 +684,7 @@ function partState(page) {
   for (const e of found) p.items[itemKey(e)] ??= structuredClone(e.kind === page.kind ? e.guess ?? {} : {});
   if (page.methods) for (const e of found) { const d = p.items[itemKey(e)]; d.methods ??= ['onoff']; d.primary ??= 'onoff'; }
   // a valve with no Size starts at the Panel's Default pipe size, when one is set on this computer (Rule 2.42: not typed twice)
-  if (page.kind === 'valve' && state.panel?.pipeSize && page.fields.find(f => f.k === 'size').list.some(([k]) => k === state.panel.pipeSize)) {
+  if (page.kind === 'valve' && state.panel?.pipeSize && page.fields.find(f => f.k === 'size')?.list.some(([k]) => k === state.panel.pipeSize)) {
     p.setAll ??= { size: state.panel.pipeSize };
     for (const e of found) { const d = p.items[itemKey(e)]; if (!d.size) d.size = state.panel.pipeSize; }
   }
@@ -741,7 +741,7 @@ const PUMPS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
 // and on the Valves page (OakBarn Brewery, 2026-12-15: "and Valves")
 const VALVES_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
     <p>Valves are easily imported into Skynet. The Display Name may be transferred to the Label with the check box.</p>
-    <p>The Connection Type and Size are information only: they may be left at Pick one.</p>
+    <p>Valve type: as in the Skynet Panel, Electro_Mechanical (switched by its pin) or Manual (turned by hand). Its other settings are set in Skynet, on the Valve when it is clicked.</p>
     <p>The Label is usually the Voice Command as well (it can be different).</p>
     <p>The Label is important in Skynet, so it cannot be left blank. Use plain language and something that tells you about it in a year.
       Do not worry about the suggested Skynet Name.</p></div>
@@ -755,7 +755,7 @@ const HEATERS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
       <b>method</b>: Direct (full on or off), PWM, Duty Cycle, Hysteresis, PID, Deadband or Precise. Pick the one it starts with in the
       <b>Primary Control</b> column. That is all the Importer needs: every other method can be picked at any time in Skynet, on the Heating Element
       when it is clicked, or by a Process. A Heating Element can always be turned on and off with a click as well.</p>
-    <p><b>Heats or Cools</b>: an electric Heating Element, or a Cooling output (a freezer, glycol valve or chiller, run by Hysteresis to
+    <p><b>Direction</b>, as in the Skynet Panel: <b>Heating</b> (an electric Heating Element) or <b>Cooling</b> (a freezer, glycol valve or chiller, run by Hysteresis to
       cool). A gas burner has its own page next: <b>Gas Burners</b>.</p>
     <p>The Label is usually the Voice Command as well (it can be different).</p>
     <p>The Label is important in Skynet, so it cannot be left blank. Use plain language and something that tells you about it in a year.
@@ -779,16 +779,10 @@ function partsPage(box) {
     if (!found.length) { box.innerHTML = `<div class="card"><p>No ${esc(page.title)} found. If you have any, they are easy to add in Skynet.</p></div>`; return p; }
     box.innerHTML = `<div class="card">${page.kind === 'pump' ? PUMPS_NOTE : page.kind === 'heater' ? HEATERS_NOTE : page.kind === 'burner' ? BURNERS_NOTE : page.kind === 'valve' ? VALVES_NOTE : `<p>Every <b>${esc(page.one)}</b> found on the ports of your Interfaces (boards), on the Tabs you are importing.
         Check each line: give it a <b>Label</b> (or tick to copy its Display Name; untick <b>Import</b> to leave it out), and pick every detail. The ones filled in are guesses from
-        the names, so change any that are wrong. Only a box marked <i>(optional)</i> may stay at <b>Pick one…</b>: for the others, if no choice fits, pick <b>User defined</b> and type
-        your own words. An item on the wrong page can be moved with <b>Belongs on</b>. Then <b>Accept</b>.</p>`}
+        the names, so change any that are wrong. Every list is the Skynet Panel's own list, with the same words. Only a box marked <i>(optional)</i> may stay at <b>Pick one…</b>. An item on the wrong page can be moved with <b>Belongs on</b>. Then <b>Accept</b>.</p>`}
       ${page.methods ? `<p><b>Primary Control:</b> how each ${esc(page.one)} is run, as in the Skynet Panel${page.kind === 'heater' || page.kind === 'burner'
-        ? ': the method it starts with, the only one the Importer needs (the others can be picked at any time in Skynet; <b>Direct Only</b> is full on or off)'
+        ? ': the method it starts with, the only one the Importer needs (the others can be picked at any time in Skynet; <b>Direct</b> is full on or off)'
         : ' (On/Off is always allowed as well)'}. A method that is not recommended for ${/^[aeiou]/i.test(page.one) ? 'an' : 'a'} ${esc(page.one)} says why first. Every other method is there at run time, with one click in Skynet. A cooling system (freezer, fridge or glycol chiller) must not short cycle: run it by Hysteresis with a wide enough Offset and an On delay.</p>` : ''}
-      ${page.kind === 'valve' ? `<p>Use
-        <b>Set every Valve</b> to give every line the same Connection Type, Size and Voltage at once, then change any line that differs.</p>
-        <p><b>Connection Type</b> is how the valve is built into your manifold, not the thread on the valve itself. For
-        example, a BSP valve with a BSP to NPT adapter and a female TC on each end is a <b>TC</b> valve, because it joins the manifold with
-        Tri-Clamps. <b>Size</b> is the pipe size it joins (any size up to 4 inch, in inches or millimeters, whatever units you picked).</p>` : ''}
       ${page.setAll ? `<p class="setAll"><b>Set every ${esc(page.one)}:</b> ${page.setAll.map(k => { const f = page.fields.find(x => x.k === k);
         return `<label>${esc(f.name)} <select class="setAllPick" data-f="${k}" aria-label="${esc(f.name)} for every ${esc(page.one)}">${f.list.filter(([v]) => v !== 'user').map(([v, n]) => `<option value="${esc(v)}"${(p.setAll?.[k] ?? '') === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`; }).join(' ')}
         <span class="small muted">Every line follows a change here; any line can then be set differently.</span></p>` : ''}</div>
@@ -881,11 +875,13 @@ function steps() {
   const parts = kinds.flatMap(k => [...(k === 'ph' ? [['vessels']] : []), ...(empty.has(k) && !here(k) ? [] : [pg(k)])]);
   const assign = !empty.has('other') || state.sub5 === 'assign' ? [['assign']] : [];
   const charts = wp.includes('Charts') ? [['widgets', wp.indexOf('Charts') + 1]] : state.sub5 === 'charts' ? [['charts']] : [];
-  return [['if'], ['id'], ['widgets', 0], ...assign, ...parts, ...charts, ...(empty.has('other') && !here('other') ? [] : [pg('other')]), ['items'],
-    ['skip'], ['tabs'], ...wp.filter(x => x !== 'Charts').map(x => ['widgets', wp.indexOf(x) + 1]), ['sum']];
+  // the Skynet page ends the Importer (OakBarn Brewery markup, 2026-12-16: "Skynet" after Interface/Ports; "all of the skipped Dialogs
+  // need to go into a sandbox as we will use them later in Skynet or a separate program to transfer the BruControl Workspaces and Scripts
+  // to Skynet"): the second row (Skip, Tabs, Inspectors, Switches, Timers, Alarms, Summary) is no longer walked. Their code stays for that
+  // later use (Skynet_Private Sandbox/Importer/Later_Pages.md); what they would have set keeps the Importer's first guesses
+  return [['if'], ['id'], ['widgets', 0], ...assign, ...parts, ...charts, ...(empty.has('other') && !here('other') ? [] : [pg('other')]), ['items'], ['skynet']];
 }
-const onSecondRow = () => { const at = stepAt(); return at >= steps().findIndex(([x]) => x === 'skip'); };
-const skippable = () => onSecondRow() && state.sub5 !== 'sum';
+const skippable = () => false;
 const stepAt = () => steps().findIndex(([s, i]) => s === state.sub5 && (i == null || i === (s === 'parts' ? state.partPage ?? 0 : state.wPage ?? 0)));
 // go to a step; when a Label or a Show box changed since the last convert, the names are made again first
 function goStep(n) {
@@ -894,30 +890,30 @@ function goStep(n) {
   if (s === 'parts') state.partPage = i;
   if (s === 'widgets') state.wPage = i;
   const sig = JSON.stringify(picksSent());
-  if (sig !== state.sentSig && ['items', 'parts', 'vessels', 'sum'].includes(s)) return convert({ to: s });
+  if (sig !== state.sentSig && ['items', 'parts', 'vessels', 'sum', 'skynet'].includes(s)) return convert({ to: s });
   sub5(s);
 }
 const forward = () => goStep(stepAt() + 1);
 // The small steps of Boards and Tabs, at the top of the page, to jump to (OakBarn Brewery, 2026-11-08): any step already reached
 const stepName = ([s, i]) => s === 'if' ? 'Interfaces' : s === 'id' ? 'IDs' : s === 'tabs' ? 'Tabs' : s === 'widgets' ? (i ? widgetPages()[i - 1] : 'Widgets')
   : s === 'items' ? 'Interface/Ports' : s === 'parts' ? PART_PAGES[i].title : s === 'vessels' ? 'Vessels' : s === 'assign' ? 'Assign' : s === 'skip' ? 'Skip'
-  : s === 'charts' ? 'Charts' : 'Summary';
+  : s === 'charts' ? 'Charts' : s === 'skynet' ? 'Skynet' : 'Summary';
 function drawJump5() {
   const nav = $('#jump5'); if (!nav) return;
   if (state.sub5 === 'busy' || !state.r) { nav.innerHTML = ''; return; }
   const at = stepAt(); state.max5 = Math.max(state.max5 ?? 0, at);
-  const l = steps(), k = l.findIndex(([x]) => x === 'skip');
+  const l = steps();
   // blue = a page you have already reached (click to go back to it), plain = not reached yet (OakBarn Brewery, 2026-12-15)
   const link = (st, n) => n === at ? `<b class="now" title="The page you are on">${esc(stepName(st))}</b>`
     : n <= state.max5 ? `<a href="#" data-n="${n}" title="Already reached: click to go to this page">${esc(stepName(st))}</a>` : `<span class="muted" title="Not reached yet: use Next to get here">${esc(stepName(st))}</span>`;
   nav.title = 'Blue pages are ones you have already reached: click one to go back to it. Plain pages are not reached yet.';
-  nav.innerHTML = `<div class="jumpRow">${l.slice(0, k).map((st, n) => link(st, n)).join('')}</div><div class="jumpRow">${l.slice(k).map((st, n) => link(st, n + k)).join('')}</div>`;
+  nav.innerHTML = `<div class="jumpRow">${l.map((st, n) => link(st, n)).join('')}</div>`;
 }
 $('#jump5').onclick = e => { const a = e.target.closest('a[data-n]'); if (!a) return; e.preventDefault(); goStep(Number(a.dataset.n)); };
 const stepTitle = which => which === 'if' ? 'The Interfaces (boards) we found' : which === 'id' ? 'The ID column: new in Skynet' : which === 'tabs' ? 'Your Tabs (workspaces)'
   : which === 'widgets' ? ((state.wPage ?? 0) ? `${widgetPages()[state.wPage - 1] === 'Inspectors' ? 'BruControl Inspectors' : widgetPages()[state.wPage - 1] === 'Charts' ? 'Your Charts' : `Your Widgets: ${widgetPages()[state.wPage - 1]}`} (${state.wPage} of ${widgetPages().length})` : 'Your Widgets (BruControl Application Elements)')
   : which === 'vessels' ? 'Your vessels' : which === 'items' ? 'Interface/Ports: the items on each Interface' : which === 'assign' ? 'Assign: the items Skynet did not know'
-  : which === 'skip' ? 'Skip' : which === 'charts' ? 'Your Charts' : which === 'sum' ? 'Summary'
+  : which === 'skip' ? 'Skip' : which === 'skynet' ? 'Skynet' : which === 'charts' ? 'Your Charts' : which === 'sum' ? 'Summary'
   : which === 'parts' ? (() => { const l = steps().filter(([x]) => x === 'parts'), n = l.findIndex(([, i]) => i === (state.partPage ?? 0)); return `Your ${PART_PAGES[state.partPage ?? 0].title} (${n + 1} of ${l.length})`; })() : 'Boards and Tabs';
 function sub5(which) {
   $('#convBody').oninput = null; $('#convBody').onchange = null;
@@ -1031,6 +1027,12 @@ function sub5(which) {
   }
   // the Skip page (OakBarn Brewery markup, 2026-12-15: "Create a SKIP Dialog ... it basically explains that all the next dialogs can be
   // skipped"); its words are to come
+  // the Skynet page (OakBarn Brewery markup, 2026-12-16), the last page: his words; Next exports the file
+  if (which === 'skynet') {
+    box.innerHTML = `<div class="card skipText skynetText">${SKYNET_TEXT}</div>`;
+    state.accept = () => toExport(5);
+    return;
+  }
   if (which === 'skip') {
     box.innerHTML = `<div class="card skipText">${SKIP_TEXT}</div>`;
     state.accept = forward;
@@ -1122,10 +1124,28 @@ for (const id of ['#next4', '#next4a']) $(id).onclick = async () => {
   }
   convert();
 };
-const ACCEPTS = ['id', 'tabs', 'widgets', 'items', 'parts', 'vessels', 'assign', 'skip', 'charts'];
-const NEXT_ONLY = ['assign', 'skip', 'charts'];
+const ACCEPTS = ['id', 'tabs', 'widgets', 'items', 'parts', 'vessels', 'assign', 'skip', 'charts', 'skynet'];
+const NEXT_ONLY = ['assign', 'skip', 'charts', 'skynet'];
 // the Skip page's words: the slot for OakBarn Brewery's text (2026-12-15: "I will provide the text for the skip dialog later after it is
 // built so just add a slot for the text"); until then a short stand-in
+// his words, word for word, spelling corrected (OakBarn Brewery, 2026-12-16)
+const SKYNET_TEXT = `<p>Since Skynet has pre-built Processes (BruControl Scripts) that can do things BruControl did not do or were difficult to do,
+  you need to try the Skynet Way first. You can run both Skynet and BruControl on the same computer, but do not do it at the same time. As long
+  as the Interfaces are connected in the same method in both Skynet and BruControl, choosing which program to use on a Brew Day is up to you.
+  Hopefully, with all the improvements in Skynet, it will become your preferred one. The hardware that you can purchase from BruControl will
+  continue to work and generally any additional equipment hardware from BruControl would work as well. Skynet does treat electric heating
+  elements somewhat differently in that there is a single Port instance in Skynet where you could have several in BruControl. You have the same
+  control in Skynet, just a different way of accessing the method (Hysteresis, Duty Cycle, PID...). If after trying the Skynet way, you can bring
+  over your brewery almost the same as it was in BruControl, but that is done in the Skynet Panel and not here. All your other BruControl Data
+  (Workspaces, Scripts) are saved in the import file and there is a method to bring those over later and re-create the limited BruControl look
+  and feel, but you will lose many of the improved features of Skynet. In addition, it will require you to edit the Processes to ensure that
+  your scripts work in Skynet. Those improvements can be added by editing your own Processes (old BruControl Scripts), but we all know what a
+  chore that is. That being said, Skynet's coding is much easier and you can also modify the Standard Processes of Skynet yourself as well.</p>
+  <p>The idea is to get you Brewing with Skynet as soon as possible. In all the years OakBarn Brewery used BruControl, we never ever got it quite
+  finished. My Scripts were too many because I wanted it to really be a total Brew Day. I wanted Voice Control. I wanted to import a BeerSmith
+  Recipe. Some I was able to do, but since a brew day between your Brewery and mine are not that different, I wanted to get anyone using Skynet
+  to start Brewing and not coding!</p>
+  <p><b>Don't Worry, Be Happy!</b></p>`;
 const SKIP_TEXT = `<p>Everything the simple import into Skynet needs is done. The pages after this one (Tabs, Inspectors, Switches, Timers
   and Alarms) can all be skipped: press <b>Skip ▶</b> to go straight to the Summary, or <b>Next ▶</b> to go through them. Anything skipped
   keeps the Importer's first guesses, and each item's Display Name is used for its Label.</p>`;      // they only inform or move items: Next, not Accept

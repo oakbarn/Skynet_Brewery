@@ -102,8 +102,8 @@ Sur chaque page, **◀ Back**, **Next ▶**, **Clear Page** et **Restart Fresh**
 Chacun demande d'abord ; **No** ne change rien. Votre fichier de configuration BruControl et les Schemas que vous avez enregistrés ne sont jamais touchés.
 
 **Aller à un sujet.** Les sujets en haut (Welcome, BruControl and Skynet ... Export the file) peuvent être cliqués pour revenir à
-n'importe lequel déjà atteint. Sous **Boards and Tabs**, une seconde ligne liste ses petites étapes (Interfaces, IDs, Tabs, les pages Widget, Items,
-chaque page d'éléments, Vessels, Summary) : cliquez sur n'importe laquelle déjà atteinte pour y aller.
+n'importe lequel déjà atteint. Sous **Boards and Tabs**, une seconde ligne liste ses petites étapes (Interfaces, IDs, Widgets, chaque page d'éléments, Vessels, Charts,
+Interface/Ports, Skynet) : cliquez sur n'importe laquelle déjà atteinte pour y aller.
 
 Chaque case que vous remplissez est **grise avec du texte noir**, et **aucune case ne peut rester vide** : une case vide est marquée en rouge quand vous appuyez sur
 **Accept ▶**, et un message dit combien il y en a.
@@ -136,7 +136,7 @@ et il n'est pas affiché sur le Tab.
 **Next ▶** fait l'**Import Copy** : votre fichier de configuration est copié dans `C:\Brewing\Import\BruControl` (nommé
 *nom*_*date*T*heure*.brucfg, aussi quand vous avez choisi une sauvegarde `.bak`) et seule la copie est convertie, donc le propre fichier de BruControl n'est jamais changé.
 Ensuite vous confirmez ce qui arrive, en petites étapes. Une barre **figée en haut** de la page (elle y reste quand vous faites défiler) a
-**◀ Back**, chaque étape sur deux lignes à cliquer, **Next ▶** (ou **Accept ▶**), **Clear Page** et **Restart Fresh**.
+**◀ Back**, chaque étape à cliquer, **Next ▶** (ou **Accept ▶**), **Clear Page** et **Restart Fresh**.
 Une étape en **bleu** (soulignée) est une étape déjà atteinte : cliquez dessus pour y revenir. Une étape **simple** n'est pas encore atteinte ; **Next ▶** vous y mène.
 
 - **La première ligne** est ce dont l'import simple dans Skynet a besoin, dans cet ordre : Interfaces, IDs, Widgets, **Assign** (les éléments
@@ -145,9 +145,10 @@ Une étape en **bleu** (soulignée) est une étape déjà atteinte : cliquez des
   items et **Interface/Ports** (chaque élément par son Interface et son Port). Sur ces pages chaque **Label** doit être rempli : **Accept**
   ne continue pas tant qu'il ne l'est pas, et ceux qui sont vides sont marqués en rouge. Sur **Interface/Ports**, vérifiez-les tous, chaque Interface
   jusqu'à la dernière ligne : son **Accept ▶** est en bas de l'écran, sous le dernier tableau.
-- **La deuxième ligne** peut être sautée : **Skip** (une page qui le dit), Tabs, Inspectors, Switches, Timers, Alarms et le **Summary**.
-  Chacune de ses pages a un bouton **Skip ▶** qui va tout droit au Summary ; ce que vous sautez garde les premières suppositions, et le Display
-  Name sert de Label quand il est vide. **Skip ▶** sur la page Inspectors laisse aussi tous les Inspectors de côté.
+- **Skynet**, la dernière page : pourquoi essayer d'abord la façon Skynet, comment Skynet et BruControl peuvent vivre côte à côte (un seul à la fois),
+  et que toutes vos autres données BruControl (Workspaces, Scripts) sont gardées dans le fichier d'import, pour les amener plus tard. **Next ▶** exporte le fichier.
+  Les pages Tabs, Inspectors, Switches, Timers et Alarms et le Summary ne sont pas demandés pour l'instant : ces éléments gardent les premières
+  suppositions de l'Importer, et le Display Name sert de Label.
 
 Les étapes sont expliquées une par une ci-dessous :
 
@@ -169,8 +170,7 @@ Les étapes sont expliquées une par une ci-dessous :
    un **Graph Widget**. La première page liste chaque sorte de Widget Skynet et combien des vôtres en deviennent un ; puis il y a une page pour
    chaque sorte trouvée, avec les mêmes colonnes Display Name, coche, Label et Show que les éléments plus bas. Un Inspector BruControl n'a pas de Widget
    Skynet et reste un Placeholder. La première page ne fait qu'informer (une note à côté du tableau liste les Widgets que BruControl n'avait pas),
-   donc son bouton est **Next ▶**. Les éléments Script de BruControl sont sur la page **Inspectors** : deux notes expliquent qu'un clone Skynet
-   fait le même travail en mieux, donc **Skip ▶** les laisse tous de côté, et leurs Labels peuvent rester vides. Sur chaque page, la case **Import** (à droite du
+   donc son bouton est **Next ▶**. Sur chaque page, la case **Import** (à droite du
    Skynet Name) laisse un élément complètement de côté quand elle est décochée. Voir [aide 165](165-importer-item-and-widget-pages).
 4. **Les éléments de chaque Interface.** Un tableau par Interface (carte) : chaque élément câblé à un de ses ports, par port, avec son
    nom BruControl, son **Display Name** (sans Display Name, le nom BruControl est affiché grisé), une **case à cocher** et une case **Label**,
@@ -192,7 +192,7 @@ Les étapes sont expliquées une par une ci-dessous :
      sont tous remplis, les Suggested Names Skynet sont refaits avec vos Labels, et chaque Label est le Label de l'élément dans le nouveau Schema.
 5. **Les pages des éléments :** Pumps, Electric Temperature Control, Gas Burners, Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors (PSI),
    Hydrometers, Volume Meters, Floats, Digital Inputs et Other items, une page chacune, dans cet ordre. Chaque page liste seulement les éléments trouvés
-   (aucune ligne en plus n'est ajoutée ici ; une page où aucun n'est trouvé est sautée, et le résumé la liste : si vous en avez, ils sont faciles à ajouter dans Skynet). Chaque ligne a les colonnes Display Name, coche, Label et Show, une liste
+   (aucune ligne en plus n'est ajoutée ici ; une page où aucun n'est trouvé est sautée : si vous en avez, ils sont faciles à ajouter dans Skynet). Chaque ligne a les colonnes Display Name, coche, Label et Show, une liste
    **Belongs on** qui la déplace vers sa bonne page, et ses détails. Rien ne peut rester à **Pick one…** : si aucun choix ne convient, choisissez **User
    defined** et tapez vos propres mots. La page Electric Temperature Control a une liste déroulante **Primary Control**, comme dans le Skynet Panel : choisissez la méthode avec laquelle chaque élément démarre ; les autres sont là pendant le fonctionnement, d'un clic.
    Une méthode qui n'est pas recommandée dit d'abord pourquoi, avec **Use it anyway**. Les vannes demandent leur type, la **Connection** (TC, NPT ou BSP : comment la vanne est montée dans votre collecteur), la **Size** et le
@@ -241,8 +241,8 @@ La liste des nouveaux noms et les notes pour le rapport sont en bas.
 
 ## Relier votre brasserie {#connect-your-brewery}
 
-**Pas demandé pour l'instant.** Après le **Summary**, **Export ▶** va tout droit à **Export the Schema file** : le fichier est exporté
-juste après le Summary. Les premières suppositions de ce qui est relié à quoi restent dans le fichier telles quelles. La page ci-dessous
+**Pas demandé pour l'instant.** Après la page **Skynet**, **Next ▶** va tout droit à **Export the Schema file** : le fichier est exporté
+juste après elle. Les premières suppositions de ce qui est relié à quoi restent dans le fichier telles quelles. La page ci-dessous
 revient dans une étape plus tard.
 
 ### Les pages Build Tab {#the-build-tab-pages}
@@ -318,7 +318,7 @@ l'Import).
 
 ## Exporter le fichier Schema {#export-the-schema-file}
 
-Après le **Summary**, **Export ▶** ouvre cette page. **Export the Schema file** enregistre ce que l'Importer a créé comme un seul fichier Schema Skynet (`.json`) dans le **dossier Import** :
+Après la page **Skynet**, **Next ▶** ouvre cette page. **Export the Schema file** enregistre ce que l'Importer a créé comme un seul fichier Schema Skynet (`.json`) dans le **dossier Import** :
 `C:\Brewing\Import` quand le panneau est dans `C:\Brewing\BrewPanel`. Tapez le nom du Schema (les espaces deviennent `_`) et cliquez sur
 **💾 Export the file**. Le fichier est nommé `<Name>_YYYY-MM-DDTHHMMSS.json`, donc un plus ancien n'est jamais écrasé. Le même fichier est aussi enregistré sous `import.json`, toujours le plus récent : 📥 Interfaces from the Importer's file du Setup Interview l'ouvre tout seul.
 **📂 Open the Import folder** le montre dans l'Explorateur de fichiers.

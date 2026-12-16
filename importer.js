@@ -12,7 +12,7 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { defaultFolders, findConfigs, summarize, settingsFile, loadSettings, saveSettings, pickFolderScript, pickFileScript, isConfigName, isBackupName, resolveFolder, importFolder, importFileName, IMPORT_LATEST, buildSchemaFile, makeImportCopy, findBruControlTheme, readClues, dropEmptyInterfaces, dropEmptyTabs } from './lib/importer.js';
-import { findParts, itemKind, guessPartDetails, cleanPartDetails, PART_PAGES, findVesselDetails, findProbes, findHeaters, guessFermenters, guessChains, connectReport, OPENINGS, COOLING, HEATING, AI_SITES } from './public/importer/connect.js';
+import { panelKind, findParts, itemKind, guessPartDetails, cleanPartDetails, PART_PAGES, findVesselDetails, findProbes, findHeaters, guessFermenters, guessChains, connectReport, OPENINGS, COOLING, HEATING, AI_SITES } from './public/importer/connect.js';
 import { bruThemeToLook, themeOf, newTabLook } from './public/themes.js';
 import { openAppWindow, closeAppWindow, importerProfileDir, openInDefaultBrowser } from './lib/appwindow.js';
 import { readVersion } from './lib/version.js';
@@ -220,6 +220,26 @@ function applyHydros(elements, details) {
 // the Floats page (OakBarn Brewery, 2026-12-16: "Make sure that the Float Type and Contact are updated in Skynet Panel"): a Float is the
 // Panel's Float / level switch (a Digital In shown as a switch, FULL / LOW), and its Contact is its Active Low: Normally Closed = Active Low
 const FLOAT_LOOK = { mode: 'switch', onText: 'FULL', offText: 'LOW', onDelay: 2, offDelay: 2 };
+// the other item pages (OakBarn Brewery, 2026-12-16: "Make sure that all answers in the import interview are transferred to Skynet"): a
+// Panel kind picked (Probe Type, Device type) sets what the Panel's Add menu sets for it, on an item of that kind of Device
+function applyPanelKinds(elements, details) {
+  const by = new Map((elements ?? []).map(e => [e.name, e]));
+  const kindOn = (el, words) => { const k = panelKind(words); if (!k || k[1] !== el.type) return false;
+    // a probe kept the same kind keeps BruControl's own calibration (an NTC's Steinhart-Hart numbers); another kind starts on the Panel's settings
+    if (el.type === 'temperature') { if (k[3]?.sensor === el.sensor && (el.sensor !== 'ntc' || !el.beta || el.beta === k[3].beta)) return true;
+      for (const x of ['sensor', 'tcType', 'r0', 'beta', 'series', 'wires', 'shA', 'shB', 'shC']) delete el[x]; }
+    Object.assign(el, structuredClone(k[3] ?? {})); return true; };
+  for (const it of details?.probe?.items ?? []) { const el = by.get(it.name); if (el && it.probe) kindOn(el, it.probe); }
+  for (const it of details?.din?.items ?? []) { const el = by.get(it.name); if (el && it.input) kindOn(el, it.input); }
+  for (const it of details?.ph?.items ?? []) { const el = by.get(it.name); if (el && it.signal) kindOn(el, it.signal); }
+  for (const [page, key, most] of [['pressure', 'sensor', 'range'], ['volume', 'meter', 'most']]) for (const it of details?.[page]?.items ?? []) {
+    const el = by.get(it.name); if (!el) continue;
+    if (it[key]) kindOn(el, it[key]);
+    if (el.type === 'analogIn' && Number.isFinite(it[most]) && it[most] > 0) el.rangeHigh = it[most];
+  }
+  for (const it of details?.valve?.items ?? []) { const el = by.get(it.name); if (el?.subtype === 'valve' && ['electric', 'manual'].includes(it.valve)) el.valveType = it.valve; }
+  for (const it of details?.flow?.items ?? []) { const el = by.get(it.name); if (el?.type === 'flowMeter' && Number.isFinite(it.pulses) && it.pulses > 0) el.pulsesPerUnit = it.pulses; }
+}
 function applyFloats(elements, details) {
   const by = new Map((elements ?? []).map(e => [e.name, e]));
   for (const it of details?.float?.items ?? []) {
@@ -422,6 +442,7 @@ async function api(req, res, p, q) {
     applyHydros(out.schema.elements, out.itemDetails);
     applyBurners(out.schema.elements, out.itemDetails);
     applyFloats(out.schema.elements, out.itemDetails);
+    applyPanelKinds(out.schema.elements, out.itemDetails);
     const nLinks = out.connect.links.length, nLoose = out.connect.loose.length;
     if (tabsOut.length) out.warnings = [...out.warnings, `${tabsOut.length} Tab(s) were left unticked and not imported${itemsDropped ? `, with their ${itemsDropped} item(s)` : ''}${holdersDropped ? `${itemsDropped ? ' and' : ', with their'} ${holdersDropped} Placeholder(s)` : ''}: ${tabsOut.join(', ')}.`];
     if (dropped.length) out.warnings = [...out.warnings, `${dropped.length} Interface(s) (board(s)) with no items were not imported: ${dropped.join(', ')}.`];
@@ -495,7 +516,7 @@ const server = http.createServer(async (req, res) => {
     // the Skynet drawings of a vessel, a pump and a valve for the picture screen (read only, Skynet's own pictures)
     if (/^\/media\/Images\/Skynet\/[\w-]+\/[\w.-]+\.(svg|png)$/.test(p)) return sendFile(res, path.join(ROOT, ...p.slice(1).split('/')));
     if (/^\/sounds\/Skynet\/[\w.-]+\.mp3$/.test(p)) return sendFile(res, path.join(ROOT, 'media', ...p.slice(1).split('/')));
-    if (['/style.css', '/favicon.svg', '/favicon.ico', '/hoverhelp.js', '/naming.js', '/semi.js', '/links.js', '/heatmethod.js', '/hydrometer.js', '/themes.js', '/themeboot.js', '/extlinks.js', '/processwidget.js', '/letters.js', '/boards.js', '/vesselpot.js'].includes(p)) return sendFile(res, path.join(PUBLIC, p.slice(1)));
+    if (['/style.css', '/favicon.svg', '/favicon.ico', '/hoverhelp.js', '/naming.js', '/semi.js', '/links.js', '/heatmethod.js', '/devicekinds.js', '/hydrometer.js', '/themes.js', '/themeboot.js', '/extlinks.js', '/processwidget.js', '/letters.js', '/boards.js', '/vesselpot.js'].includes(p)) return sendFile(res, path.join(PUBLIC, p.slice(1)));
     res.writeHead(404, { 'Content-Type': 'text/plain' }); res.end('Not found');
   } catch (e) { json(res, 500, { error: e.message }); }
 });
