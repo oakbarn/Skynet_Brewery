@@ -1051,6 +1051,19 @@ export const PLAN_KINDS = [['novice', 'I am a novice brewer and do not want or n
 // the fermentors an import found (OakBarn Brewery, 2026-12-16: "why only 1 fermentor, there is Ferm 1 and Ferm 2"): the Number of Fermentors starts on them
 export const importFermVessels = list => (Array.isArray(list) ? list : []).filter(v => v && typeof v === 'object' && (v.role === 'fv' || v.heat === 'fermentor') && !v.retired && String(v.label ?? '').trim());
 export const importHotVessels = list => (Array.isArray(list) ? list : []).filter(v => v && typeof v === 'object' && v.role !== 'fv' && v.heat !== 'fermentor' && !v.retired && String(v.label ?? '').trim());
+// the pumps an import found (OakBarn Brewery, 2026-12-16: "Pumps did not import"): the Importer's items on an On / Off or PWM Port that
+// it knows are pumps (Red Pump, PUMP 1; never a Pump Valve), in the file's order. The Number of Pumps starts on them, and each pump's Label
+// (and its Cover, when its name has a Cover color) on the imported one of the same number, while blank; Match each Device to a Port then
+// fills its Port from that Label
+export const importPumpItems = items => (Array.isArray(items) ? items : []).filter(it => it && it.subtype === 'pump' && ['digitalOut', 'pwmOut'].includes(it.type));
+export const importPumpLabel = it => String(it?.display || it?.name || '').trim().slice(0, 40);
+export const importPumpWords = items => { const p = importPumpItems(items); if (!p.length) return '';
+  return `Your .brucfg import found ${p.length} pump${p.length === 1 ? '' : 's'}: ${andList(p.map(importPumpLabel))}. You can also add more pumps. The number above `
+    + 'is the total number of pumps, the imported ones included.'; };
+// pump n's Label and Cover from the imported pump of the same number, or null (no imported pump n)
+export const importPumpOf = (items, n) => { const it = importPumpItems(items)[n - 1]; if (!it) return null;
+  const words = `${it.display || ''} ${String(it.name || '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_~.-]+/g, ' ')}`;
+  return { item: it, label: importPumpLabel(it), cover: Object.keys(PUMP_COVER_COLORS).find(x => new RegExp(`\\b${x}\\b`, 'i').test(words)) || '' }; };
 const ROLE_SAY = { bk: 'Brew Kettle', hlt: 'HLT', mlt: 'Mash Tun', bkhlt: 'Brew Kettle and HLT' };
 const andList = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}`;
 export const importVesselWords = list => { const v = importHotVessels(list); if (!v.length) return '';
