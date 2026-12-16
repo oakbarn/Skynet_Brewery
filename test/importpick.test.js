@@ -19,3 +19,14 @@ assert.match(app, /h\('option', \{ value: '' \}, 'Choose'\)/);
 assert.match(app, /'None'/);
 assert.match(app, /a\.potKind === 'import' && !impAsked\.has\(q\.id\)/);
 console.log('importpick ok');
+
+// its probe's Probe Type from the import (OakBarn Brewery, 2026-12-16: "It was Choose, I picked the One wire which is wrong")
+{
+  const hlt = { label: 'HLT', role: 'hlt', heat: 'gasburner', probes: [{ key: 'BR|27', name: 'HLT Temp', probeType: 'PT100 RTD (MAX31865 board)', heaterProbe: true }] };
+  const c = importPickAnswers(hlt, 1, { v1Box: { outlet: 'low' } });
+  assert.deepEqual(c.v1Box, { outlet: 'low', tempKind: 'electronic', probeType: 'PT100 RTD (MAX31865 board)' }, 'the vessel box starts on the imported Probe Type');
+  assert.equal(importPickAnswers({ ...hlt, probes: [{ name: 'X', probeType: 'Not a kind' }] }, 1).v1Box, undefined, 'only a Panel Probe Type');
+  const imp = (await import('node:fs')).readFileSync(new URL('../importer.js', import.meta.url), 'utf8');
+  assert.match(imp, /vesselProbeTypes\(out\.vessels, out\.schema\.elements, out\.itemDetails\);/, 'the Importer puts each vessel probe\'s Probe Type in the file');
+  console.log('import vessel Probe Type tests passed');
+}
