@@ -7,6 +7,7 @@ En haut :
 - **IMPORT** fait venir un fichier de recette (plus bas).
 - **NEW** vide la recette et en commence une à partir des valeurs par défaut (☰ Menu > Default).
 - **🧭 INTERVIEW** crée la recette en vous posant des questions, une page à la fois : chaque quantité, durée et température. Voir [Recipe Interview](249-recipe-interview).
+- **Gristmark ↗** ouvre [Gristmark](https://gristmark.com/), un programme de recettes gratuit qui fonctionne dans le navigateur. Si vous l'avez installé depuis le navigateur comme une application, le lien l'ouvre là. Exportez une recette de Gristmark en BeerXML, puis faites **IMPORT** ici.
 - **Library ...** ouvre une recette enregistrée, enregistre celle-ci (💾 **Save this Recipe to the library**), ou supprime une recette enregistrée (🗑). Les recettes enregistrées sont sur le Brain dans `config/recipes`. **Save this Recipe** l'enregistre telle qu'elle a été corrigée, avec la date à la fin de son nom (`Pale Ale 2026:11:25` ; enregistrée de nouveau à la même date : `Pale Ale 2026:11:25 (2)`). L'Actual AAU de chaque houblon est enregistré à 0, car il doit être à zéro si la recette sert de nouveau. La recette ouverte garde son nom et ses Actual AAU. Après un **IMPORT**, Skynet demande **Save this Recipe?** : Yes l'enregistre de la même façon, datée.
 - **Cancel** et **Save**.
 
@@ -63,9 +64,20 @@ Chaque case a un haut coloré qui dit de quelle sorte elle est :
 
 La plupart des cases peuvent être changées. **Style** est une liste ; **Add new ...** y ajoute un style.
 
-Appuyez sur **Calculate** pour calculer le poids total de grain, les ajouts de houblon, les avertissements et messages, la température du premier palier, les IBU (à partir de l'AAU réelle de chaque houblon), et le volume et la température d'empâtage ainsi que le volume et la température de rinçage, à partir de la température du grain et du rapport eau/grain. La température d'empâtage ajoute le **Strike offset** du Tab **Brew on** ([Profils d'équipement](28-schemas-and-equipment-profiles)). Appuyez ensuite sur **Save**. Une recette importée arrive déjà calculée.
+Dès qu'une case change, **Next ▶** devient **Calculate** (voir plus bas). Calculate calcule le poids total de grain, les ajouts de houblon, les avertissements et messages, la température du premier palier, les IBU (à partir de l'AAU réelle de chaque houblon), et le volume et la température d'empâtage ainsi que le volume et la température de rinçage, à partir de la température du grain et du rapport eau/grain. La température d'empâtage ajoute le **Strike offset** du Tab **Brew on** ([Profils d'équipement](28-schemas-and-equipment-profiles)). Il enregistre la recette et passe à l'onglet HOPs. Une recette importée arrive déjà calculée.
 
 La recette est gardée en kilogrammes, litres et °C. Elle s'affiche dans les unités que vous choisissez sur le Tab Default (voir **Valeurs par défaut de la recette** plus bas).
+
+## Next et Calculate : un onglet après l'autre {#next-and-calculate-one-tab-after-another}
+
+L'onglet Recette et chacun de ses onglets (HOPs, Pre and Post Boil Hops, Drops, Grain, Fermentable, Yeast, Adjuncts, Waters, MASH, Recipe Steps) ont un bouton pour continuer, à la place de Calculate :
+
+- **Next ▶** quand rien n'a changé sur la page : il va à l'onglet suivant dans cet ordre. Les onglets que le niveau de votre recette n'utilise pas sont sautés.
+- **Calculate** dès que quelque chose change sur la page : il calcule toute la recette, l'enregistre, puis va à l'onglet suivant. Un houblon sans Actual AAU vous garde sur la page, et l'avertissement dit lequel.
+- **Drops** est en lecture seule : **◀ Back** revient à l'onglet Hops, **Next ▶** continue.
+- Sur **Recipe Steps**, le dernier onglet, le bouton dit **✔ Done** (ou **Calculate**) et revient à l'onglet Recette.
+
+Vous pouvez toujours ouvrir n'importe quel onglet avec son bouton sur l'onglet Recette.
 
 ## Skynet_Fields
 
@@ -145,7 +157,7 @@ Les onglets Hops, Pre and Post Boil Hops, Grain, Fermentable, Yeast, Adjuncts, M
 
 ## L'onglet Hops {#the-hops-tab}
 
-Une ligne pour chaque houblon d'ébullition, sans limite. **Add Hop +** met une nouvelle ligne en bas ; **Delete** sur une ligne la retire. **Calculate** est aussi en haut à droite des onglets Hops et Pre and Post Boil Hops.
+Une ligne pour chaque houblon d'ébullition, sans limite. **Add Hop +** met une nouvelle ligne en bas ; **Delete** sur une ligne la retire. **Next ▶** (ou **Calculate**, dès que quelque chose change) est en haut à droite des onglets Hops et Pre and Post Boil Hops.
 
 - **Le titre de la ligne** est son groupe de houblon, en couleur : **Bitter Hops** (orange, amertume) au-dessus de 20 minutes, **Flavor Hops** (jaune, saveur) au-dessus de 5 jusqu'à 20, **Aroma Hops** (vert, arôme) 5 minutes ou moins. Il commence par le numéro du Hop Group, comme **Group 2 · Flavor Hops**, le même numéro que l'onglet Drops et les alertes de houblon. Les houblons ajoutés au même moment forment un seul Hop Group : ils ont le même numéro et leurs lignes sont ensemble dans un seul cadre. Il change dès que Min change.
 

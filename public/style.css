@@ -1237,6 +1237,8 @@ dialog.imgOpenDlg h3 { margin: 0; }
 .rcDRow { display: flex; align-items: center; gap: 22px; font-family: Georgia, serif; font-weight: 600; }
 .rcTabBtn { flex: none; min-width: 6.5em; background: linear-gradient(#ffffff, #d9d9d9); color: #000; font-family: system-ui, sans-serif; font-weight: 800; border: 2px solid #111;
   border-radius: 8px; padding: 6px 14px; box-shadow: 0 3px 0 #555, 0 4px 6px rgba(0,0,0,.45); cursor: pointer; }      /* they look like buttons (2026-12-16: "All of the recipe tabs to buttons") */
+.rcGristmark { color: #8cc4ff; font-weight: 700; text-decoration: underline; margin-left: 6px; white-space: nowrap; }
+.rcFlowTop { margin: 0 0 8px; }
 .rcTabBtn:hover { background: linear-gradient(#ffffff, #ececec); }
 .rcTabBtn:active { transform: translateY(2px); box-shadow: 0 1px 0 #555; }
 .rcTabDemo { cursor: default; font-family: Georgia, serif; }

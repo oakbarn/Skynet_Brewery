@@ -2406,5 +2406,8 @@
  "Tick to resize the whole Recipe up or down. Then type the Brew Length of the new Recipe, or pick another Brew on Tab: every amount follows, and the Expected Gravity and IBU stay the same. Undo puts it back.": "Cochez pour redimensionner toute la recette vers le haut ou vers le bas. Tapez ensuite la Brew Length de la nouvelle recette, ou choisissez un autre Tab Brew on : chaque quantité suit, et l'Expected Gravity et les IBU restent les mêmes. Undo la remet comme avant.",
  "Show the Brew Day choices again": "Montre de nouveau les choix du Brew Day",
  "Opens the Recipe tab and its IMPORT: pick a different Recipe file": "Ouvre l'onglet Recette et son IMPORT : choisissez un autre fichier de recette",
- "Opens the Recipe tab to resize this Recipe to a new Brew Length": "Ouvre l'onglet Recette pour redimensionner cette recette à une nouvelle Brew Length"
+ "Opens the Recipe tab to resize this Recipe to a new Brew Length": "Ouvre l'onglet Recette pour redimensionner cette recette à une nouvelle Brew Length",
+ "Opens Gristmark, a free recipe program in the browser (installed as an app, it opens there). Export a recipe from it as BeerXML, then IMPORT it here": "Ouvre Gristmark, un programme de recettes gratuit dans le navigateur (installé comme application, il s'ouvre là). Exportez une recette en BeerXML, puis faites IMPORT ici",
+ "Next goes to the next tab. Once something on this page is changed, Calculate works out the whole Recipe, saves it and goes to the next tab": "Next va à l'onglet suivant. Dès que quelque chose change sur cette page, Calculate calcule toute la recette, l'enregistre et va à l'onglet suivant",
+ "Back to the Hops tab": "Retour à l'onglet Hops"
 }
