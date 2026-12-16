@@ -1201,6 +1201,7 @@
  "Pump speed": "Pump speed",
  "Fan speed": "Fan speed",
  "Motor speed": "Motor speed",
+ "What a voice assistant (Alexa, Google Home or Siri, through Home Assistant) calls this Tab. Say \"Open\" and it, for example \"Open Brew House Tab\", and every screen showing the Tabs goes to this Tab. It starts as the Name and the word Tab, and follows the Name until you type your own. Each Voice Command must be Unique. Blank = no Voice Command for this Tab.": "Ce qu’un assistant vocal (Alexa, Google Home ou Siri, par Home Assistant) appelle ce Tab. Dites « Open » suivi de ce nom, par exemple « Open Brew House Tab », et tous les écrans qui montrent les Tabs passent sur ce Tab. Elle commence par le nom du Tab suivi du mot Tab, et suit le nom tant que vous n’en tapez pas une à vous. Chaque Voice Command doit être unique. Vide = aucune Voice Command pour ce Tab.",
  "LED / light dimmer": "LED / light dimmer",
  "Analog output 0-10 V / 4-20 mA (plain)": "Analog output 0-10 V / 4-20 mA (simple)",
  "Analog input (plain)": "Analog input (simple)",
