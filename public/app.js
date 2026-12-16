@@ -40,7 +40,7 @@ import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { SHIELDS, shieldFits, shieldSave, shieldWarning, RUN_AMPS_TIP } from './unishield.js';      // the BruControl MEGA UniShield (Rule 6.47)
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, startTabFor, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, cloneName, cloneNumber, widgetTypeId, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe } from './recipeinterview.js';
-import { useDefaultOf, vesselCountOf, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfFirst, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, buildNameStart, buildNameCheck, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, INCH_FRACTIONS, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, endWords, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, GAS_BURNER_PICS, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, nextExtraProbe, mfPlanOf, onePotFill, onePotStart, PLAN_FIXED, PLAN_FIXED_TIP, vesselBoxClean, processPickRows, processPickMissing, designationPops, importHotVessels, importFermVessels, importVesselWords, importLeft, importPickAnswers, aioRolesOf, aioPumpOf, aioHasPump, AIO_PUMP_MODEL } from './setupinterview.js';
+import { useDefaultOf, vesselCountOf, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfFirst, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, buildNameStart, buildNameCheck, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, INCH_FRACTIONS, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, endWords, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, GAS_BURNER_PICS, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, nextExtraProbe, mfPlanOf, onePotFill, onePotStart, PLAN_FIXED, PLAN_FIXED_TIP, vesselBoxClean, processPickRows, processPickMissing, designationPops, importHotVessels, importFermVessels, importVesselWords, importPumpItems, importPumpWords, importPumpOf, importLeft, importPickAnswers, aioRolesOf, aioPumpOf, aioHasPump, AIO_PUMP_MODEL } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -9384,7 +9384,9 @@ let ivProbeLink = null;
 // the file: a Path on the Brain (OakBarn Brewery, 2026-12-12: "The Importer's file should be a Path and C:\Brewing\Import the default
 // directory"). It starts at Import\import.json (the Importer's latest file, always saved under that name). Typing a folder lists its .json
 // files (and its subfolders') to pick from; a .json file on this computer still works. Resolves { file, ifaces, items } or null (closed)
-async function ivPortsFile() {
+async function ivPortsFile(direct = '') {
+  // the Importer's file already known (an import, .brucfg Import ticked on the Plan page: OakBarn Brewery, 2026-12-16, "No import"): read at once, no Path pop-up
+  if (direct) return ivReadPortsFile(direct);
   const first = await api('GET', '/ui/schemas/importpath'), PC = '__pc';
   const w = { path: first.latest, pick: '' };
   const listOpts = l => [['', l.files.length ? `Choose a file (${l.files.length}), newest first` : 'No .json files in this folder'], ...l.files.map(f => [f.path, `${f.name}   (${f.modified})`])];
@@ -9430,6 +9432,9 @@ async function ivPortsFile() {
   if (fromPc) return fromPc;
   const want = pb.value.trim();
   if (!/\.json$/i.test(want)) throw new Error(`Type the Path of a .json file, or pick one from the list (the folder ${want || first.defaultFolder} has ${sb.options.length - 1} file(s)).`);
+  return ivReadPortsFile(want);
+}
+async function ivReadPortsFile(want) {
   const got = { file: want.split(/[\\/]/).pop(), ...await api('GET', '/ui/schemas/importports?path=' + encodeURIComponent(want)) };
   // its pictures and sounds (the _media.json beside it): asked once for each file, Yes puts them in
   if (!mediaAsked.has(want.toLowerCase())) { mediaAsked.add(want.toLowerCase());
@@ -9440,8 +9445,8 @@ const ivBoardWords = d => `${BOARDS.find(([b]) => b === d.board)?.[1] || d.board
 // The Interface step (How many Interfaces): the file's Interfaces, each with a Use Tick Box (ticked to start). Save makes the ticked ones the
 // Interview's Interfaces (none are typed in by hand: they replace any there) and keeps the file's items for the Ports page.
 // Resolves { ifaces, keep } or null (closed)
-async function ivImportIfaces(a) {
-  const got = await ivPortsFile(); if (!got) return null;
+async function ivImportIfaces(a, direct = '') {
+  const got = await ivPortsFile(direct); if (!got) return null;
   const mine = typedIfaces(a); let how = mine.length ? 'keep' : 'replace';
   if (!got.ifaces.length) throw new Error(`${got.file} has no Interfaces.`);
   const use = new Map(got.ifaces.map(d => [d.name, true]));
@@ -20315,11 +20320,12 @@ async function setupInterview({ first = false } = {}) {
   if (!S.boil) try { S.boil = await api('GET', '/ui/boiltemp'); } catch { }
   // an Importer's file in the Import folder (C:\Brewing\Import) shows the import words and Tick Box on the Plan page (2026-12-14)
   // and the vessels it found (its vessels list), for the Number of Hot Side Vessels page of an import
-  const ctx = setupCtx(); ctx.importVessels = [];
-  try { const f = await api('GET', '/ui/schemas/importpath'); ctx.importFound = !!f.files?.length;
-    if (ctx.importFound) try { ctx.importVessels = (await api('GET', `/ui/schemas/importports?path=${encodeURIComponent(f.latest)}`)).vessels || []; } catch { }
+  // and its pumps (OakBarn Brewery, 2026-12-16: "Pumps did not import"), for the Number of Pumps page and each pump's box
+  const ctx = setupCtx(); ctx.importVessels = []; ctx.importPumps = [];
+  try { const f = await api('GET', '/ui/schemas/importpath'); ctx.importFound = !!f.files?.length; ctx.importPath = f.latest || '';
+    if (ctx.importFound) try { const r = await api('GET', `/ui/schemas/importports?path=${encodeURIComponent(f.latest)}`); ctx.importVessels = r.vessels || []; ctx.importPumps = importPumpItems(r.items); } catch { }
   } catch { ctx.importFound = false; }
-  let impCounted = false, impFermCounted = false;      // the import's vessel and fermentor counts put in once
+  let impCounted = false, impFermCounted = false, impPumpCounted = false, impIfaceAsked = false;      // the import's vessel and fermentor counts put in once
   const impAsked = new Set();      // the Used for pages that asked which imported vessel they are (once each interview)
   const a = setupStart(ctx), answered = answeredAtStart(ctx); defAsked.clear(); useSeeded.clear();      // each Setup Interview asks each default once
   // a must question (1. Units, 2. Brewer Type) whose answer is saved counts as answered, even when the list of answered questions was not
@@ -20810,6 +20816,12 @@ async function setupInterview({ first = false } = {}) {
           // the pump's box, laid out as Add Pump on the Build Tab (OakBarn Brewery, 2026-11-30, his picture): the same fields; the Interface,
           // Port, Tab, Name, X, Y, Width and Height show ⛔ (set on the Interface step's ⚙ Set, once the Interface is set up)
           const n = q.pump, e = ivPumpStart(a, n), work = { ...e, hideName: e.hideName ?? true }, x = {};
+          // an import (OakBarn Brewery, 2026-12-16, his 5.3 picture: "Nor here"): a blank Label starts on the imported pump of the same number
+          // (Red Pump), its Cover on the color in its name when its drawing has one; its Interface and Port show in the ⛔ boxes (shaded), and
+          // Match each Device to a Port picks that Port from the Label
+          const imp = a.potKind === 'import' ? importPumpOf(ctx.importPumps, n) : null;
+          if (imp && !String(work.label ?? '').trim()) { work.label = imp.label; if (imp.cover && e._ivCover !== undefined && (!work.cover || work.cover === 'None')) work.cover = imp.cover; }
+          const impAt = imp ? { _ivDev: imp.item.iface, _ivPort: imp.item.port != null ? `Port ${imp.item.port}` : '' } : {};
           // each ⛔ box's name has its own Hover Help, then where it is set (OakBarn Brewery, 2026-12-02, his 5.3 picture: "Hover Help Missing
           // on many field labels")
           const later = ' Set on the Interface step, once your Interface is set up.', ofE = { ...e, type: 'pump' };
@@ -20829,6 +20841,7 @@ async function setupInterview({ first = false } = {}) {
           Object.defineProperty(work, '_afterAttr', { value: keep, enumerable: false });      // its ⬢ pop-up saved: kept in the box at once
           body.append(box);
           bindForm(box, fields, work); apiSameSync(box);
+          for (const [k, t] of Object.entries(impAt)) { const i = t && box.querySelector(`[data-k="${k}"]`); if (i) { i.placeholder = t; i.title = `From the import: ${t}`; } }      // the imported Interface and Port, shaded
           for (const l of box.querySelectorAll('label, .tipLbl, .pairLbl')) l.classList.add('tipAlways');      // a ⛔ box's name shows its help too
           box.addEventListener('input', keep); box.addEventListener('change', keep);
           keep();
@@ -21321,6 +21334,9 @@ async function setupInterview({ first = false } = {}) {
             // each one's Volume from the Importer's Vessels page, in the Interview's Units, where its size is not answered yet
             importFermVessels(ctx.importVessels).slice(0, FERMENTORS_MAX).forEach((v, i) => { const k = `f${i + 1}Size`, l = volLiters(v.volume, v.volumeUnits);
               if (l && (a[k] === undefined || a[k] === '')) a[k] = String(volShown(l, a.units)); }); }
+          // and the Number of Pumps on the pumps it found (OakBarn Brewery, 2026-12-16: "Pumps did not import"), while it is blank or not answered
+          const impP = q.id === 'pumpTotal' && a.potKind === 'import' ? Math.min(ctx.importPumps.length, PUMPS_MAX) : 0;
+          if (impP && !impPumpCounted && (!answered.has(q.id) || a[q.id] === undefined || a[q.id] === '')) { a[q.id] = String(impP); impPumpCounted = true; }
           const inp = h('input', { type: 'text', ...(q.box === 'code' ? { class: 'setupCodeBox', maxlength: 4, autocapitalize: 'characters' } : {}), ...(num ? { inputmode: 'numeric', class: 'setupNumBox', title: q.min != null ? `A whole number from ${q.min} to ${q.max}` : '' } : {}), value: a[q.id] ?? '',
             oninput: e => { if (num) { const t = numTyped(e.target.value); if (t !== e.target.value) e.target.value = t; } a[q.id] = e.target.value; },
             // Enter goes to the pair's box when there is one (the next answer), else Next ▶
@@ -21329,7 +21345,8 @@ async function setupInterview({ first = false } = {}) {
           // the box on its own line under the question, with its words beside it (his 4.1 picture: "From 1 to 8 maximum")
           if (q.after) body.append(h('p', { class: 'setupNumRow' }, inp, h('b', {}, q.after), q.afterNote ? h('span', { class: 'setupNumNote' }, q.afterNote) : ''));
           if (impN) body.append(h('p', { class: 'setupWelcomeText setupImportFound' }, importVesselWords(ctx.importVessels)));
-          else if (askP) askP.append(' ', inp); else body.append(inp);
+          if (impP) body.append(h('p', { class: 'setupWelcomeText setupImportFound' }, importPumpWords(ctx.importPumps)));
+          if (impN || impP) { /* the words are under the box */ } else if (askP) askP.append(' ', inp); else body.append(inp);
           // its pair on the same page: the question with its small box beside it, Test beside that (his picture: Airport, then Elevation and Test)
           if (pq) {
             const pin = h('input', { type: 'text', inputmode: 'numeric', class: 'setupNumBox', value: a[pq.id] ?? '', title: 'A whole number',
@@ -21349,9 +21366,8 @@ async function setupInterview({ first = false } = {}) {
           // the Interface step (Rule 6.46; OakBarn Brewery, 2026-12-12: "at the interface dialog is where the choice to import so they are
           // imported and no user interface is created there"): the Interfaces from the Importer's file instead of typing them
           // the button sits at the top, between the heading and the question (OakBarn Brewery, 2026-12-12, his markup of this page)
-          if (q.id === 'interfaceCount') (p => askP ? askP.before(p) : body.append(p))(h('p', {}, h('button', { type: 'button', class: 'ivImportIfaces', title: 'Use the Interfaces in the file the Importer saved, so none are typed in here',
-            onclick: guard(async () => {
-              const r = await ivImportIfaces(a); if (!r) return;
+          const ifaceImport = guard(async (direct = '') => {
+              const r = await ivImportIfaces(a, direct); if (!r) return;
               const put = putIfaces(a, r.ifaces, r.how, INTERFACES_MAX); markImport(put);
               for (const n of IFACE_NUMS) answered.add(`iface${n}`); answered.add('interfaceCount');
               if (put.full.length) toast(`No room for ${put.full.join(', ')}: the Setup Interview takes up to ${INTERFACES_MAX} Interfaces.`, true, 8000);
@@ -21359,7 +21375,14 @@ async function setupInterview({ first = false } = {}) {
               const ifs = ifacesOf(a), keep = r.keep;
               if (await ivSharedPorts(keep, ifs)) { const roles = await ivVesselParts(keep, ifs, a); if (roles) { keep.roles = roles; keep.picks = rolePicks(a, devicesLeft(a), keep, new Set(ifs.map(i => i.name))); await ivImportMore(keep, ifs); } }
               const bd = { ...(S.config.brewDefaults || {}), importPorts: keep }; S.config.brewDefaults = bd; ctx.defaults = bd;
-              await persist(); toast(`From ${r.keep.file}: ${put.added.length} added${put.updated.length ? `, ${put.updated.length} updated` : ''}`); draw(); }) }, '📥 Interfaces from the Importer\'s file…')));
+              await persist(); toast(`From ${r.keep.file}: ${put.added.length} added${put.updated.length ? `, ${put.updated.length} updated` : ''}`); draw(); });
+          if (q.id === 'interfaceCount') (p => askP ? askP.before(p) : body.append(p))(h('p', {}, h('button', { type: 'button', class: 'ivImportIfaces', title: 'Use the Interfaces in the file the Importer saved, so none are typed in here',
+            onclick: () => ifaceImport() }, '📥 Interfaces from the Importer\'s file…')));
+          // an import (.brucfg Import ticked on the Plan page; OakBarn Brewery, 2026-12-16, his 6.3 picture: "No import"): the first time this
+          // page shows with nothing imported yet, the file's Interfaces pop up at once (the Importer's latest file,
+          // import.json), so they and their Ports come in without the 📥 button; Close on it leaves the page as it was
+          if (q.id === 'interfaceCount' && a.potKind === 'import' && ctx.importFound && ctx.importPath && !impIfaceAsked && !ctx.defaults?.importPorts?.items?.length) {
+            impIfaceAsked = true; setTimeout(() => { if (d.open && shownQuestions(a, ctx)[at]?.id === 'interfaceCount') ifaceImport(ctx.importPath); }, 150); }
           queueMicrotask(() => inp.focus());
         }
       }

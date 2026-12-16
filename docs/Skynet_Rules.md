@@ -5365,6 +5365,17 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
    Vessel parts and What each On / Off Port runs each have a last Tick, **Discard**; a Retired item starts on it (a guess, shaded). A
    Discarded item is left out of everything after it (On / Off, Names, Match each Device to a Port and ⚙ Set's Imported Port list, the
    Manifold Grid) and loses any pick; the file keeps it and unticking brings it back. A Discarded heater never takes its probe with it.
+12. **The pumps the Importer's file shows** (OakBarn Brewery, 2026-12-16: "Pumps did not import", his 5.1 and 5.3 pictures: "Nor here"): with
+   .brucfg Import ticked, the Manifold step's **Number of Pumps** starts (while not set) on the file's pumps: its On / Off or PWM items the
+   Importer marked as a pump (Red Pump, PUMP 1; never a Pump Valve), in the file's order, named under the box ("the total number of pumps,
+   the imported ones included"). Pump n's box starts its blank Label on the n-th imported pump (Display Name, else its name) and its Cover
+   on a Cover color in its name (Red Pump: Red cover) when its picture has a Cover; its ⛔ Interface and Available Ports show the imported
+   ones, shaded. Match each Device to a Port then picks that Port from the Label (namePicks). Anything typed or picked is never changed.
+   (importPumpItems / importPumpOf in public/setupinterview.js)
+   The same day (his 6.3 and 6.4 pictures: "No import"; "fix the issues with no imports. I assume that no ports were imported either"): with
+   .brucfg Import ticked and nothing imported yet, How many Interfaces opens the 📥 Interfaces from the Importer's file pop-up by itself, once
+   per interview, on the Importer's latest file (no Path pop-up); Save brings the Interfaces and their Port items (then Shared Ports, Vessel
+   parts, On / Off, Names as before), so How many Interfaces, each Interface page and Match each Device to a Port are filled. Close leaves it.
 
 6.47 **BruControl MEGA UniShield** (OakBarn Brewery, 2026-12-13: "Brucontrol sold some integrated Interface with Relay boards that had
 some limitations on output from the board to a port"; "People could buy a Unishield and it will work fine with skynet"; he picked "Warn
