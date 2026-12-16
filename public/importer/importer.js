@@ -741,26 +741,23 @@ const VALVES_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
     <table class="itemTable tickSample" aria-hidden="true"><tr><th>✔</th></tr><tr><td class="c"><input type="checkbox" checked disabled tabindex="-1"></td></tr></table></div>`;
 // the same note on the Heating Elements page (OakBarn Brewery, 2026-12-15: "do the same for heater elements and follow this pattern")
 const HEATERS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
-    <p>Heating Elements are easily imported into Skynet. The Display Name may be transferred to the Label with the check box.</p>
+    <p>Electric heaters and coolers are easily imported into Skynet. The Display Name may be transferred to the Label with the check box.</p>
     <p>When BruControl had more than one Element on the same Port (for example a Hysteresis and a PWM), they are combined into one
       Heating Element, shown as <b>HE</b>, with a Label such as Big Mac Heating Element.</p>
     <p>How Skynet treats a Heating Element: one heating element on one Port is <b>one</b> Heating Element Device. How it heats is its
       <b>method</b>: Direct (full on or off), PWM, Duty Cycle, Hysteresis, PID, Deadband or Precise. Pick the one it starts with in the
       <b>Control</b> column. That is all the Importer needs: every other method can be picked at any time in Skynet, on the Heating Element
       when it is clicked, or by a Process. A Heating Element can always be turned on and off with a click as well.</p>
-    <p><b>Heat Source</b>: an Electric Heating Element or a Cooling output (a freezer, glycol valve or chiller, run by Hysteresis to cool).
-      <b>Watts</b> and <b>Volts</b> are only for an electric element. A gas burner has its own page next: <b>Gas Burners</b>.</p>
+    <p><b>Heats or Cools</b>: an electric Heating Element, or a Cooling output (a freezer, glycol valve or chiller, run by Hysteresis to
+      cool). A gas burner has its own page next: <b>Gas Burners</b>.</p>
     <p>The Label is usually the Voice Command as well (it can be different).</p>
     <p>The Label is important in Skynet, so it cannot be left blank. Use plain language and something that tells you about it in a year.
       Do not worry about the suggested Skynet Name.</p></div>
     <table class="itemTable tickSample" aria-hidden="true"><tr><th>✔</th></tr><tr><td class="c"><input type="checkbox" checked disabled tabindex="-1"></td></tr></table></div>`;
 // and on the Gas Burners page (OakBarn Brewery, 2026-12-15: gas gets its own page, like the Skynet Panel)
 const BURNERS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
-    <p>How Skynet treats a Gas Burner: as in the Skynet Panel, the <b>Gas Valve is the Burner</b>, with its Igniter built in. It is
-      run like a Heating Element: pick the method it starts with in the <b>Control</b> column (Direct, Duty Cycle, Hysteresis, PID or
-      Deadband); every other method can be picked at any time in Skynet. A gas burner has no Watts or Volts.</p>
-    <p><b>Gas Type</b>, its <b>Igniter</b> (the item on a Port that
-      sparks it) and <b>Flame Out safety</b> are good to know and may be left at Pick one.</p>
+    <p>How Skynet treats a Gas Burner: as in the Skynet Panel, the <b>Gas Valve is the Burner</b>, with its Igniter built in. Its Gas
+      Type, Igniter and Flame Out safety are set in Skynet, on the Gas Burner when it is clicked.</p>
     <p>The Label is important in Skynet, so it cannot be left blank. Use plain language and something that tells you about it in a year.
       Do not worry about the suggested Skynet Name.</p></div>
     <table class="itemTable tickSample" aria-hidden="true"><tr><th>✔</th></tr><tr><td class="c"><input type="checkbox" checked disabled tabindex="-1"></td></tr></table></div>`;

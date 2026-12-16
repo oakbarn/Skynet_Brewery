@@ -590,12 +590,12 @@ export function vesselsFromFile(obj) {
 }
 // the Vessels page rows as the file's vessels list (the Setup Interview counts and names them): a Cold Side row is a fermentor; Used for
 // and Heated as ticked (Gas -> gasburner, Electric -> element, Not Heated -> none); the guessed vessel of the same name gives its heaters and probes
-export function pageVessels(rows, guessed = []) {
+export function pageVessels(rows, guessed = [], units = 'US') {
   const low = x => String(x ?? '').trim().toLowerCase();
   return (rows || []).filter(v => v && String(v.name ?? '').trim()).map(v => {
     const d = v.details || {}, cold = v.side === 'cold', g = (guessed || []).find(x => low(x?.label) === low(v.name));
     const heat = cold ? 'fermentor' : d.heat === 'gas' ? 'gasburner' : d.heat === 'element' ? 'element' : 'none';
     return { label: String(v.name).trim(), role: cold ? 'fv' : d.use || g?.role || '', source: 'you', heat,
-      ...(Number.isFinite(d.volume) ? { volume: d.volume } : {}), heaters: g?.heaters ?? [], probes: g?.probes ?? [] };
+      ...(Number.isFinite(d.volume) && d.volume > 0 ? { volume: d.volume, volumeUnits: units === 'Metric' ? 'Metric' : 'US' } : {}), heaters: g?.heaters ?? [], probes: g?.probes ?? [] };
   });
 }

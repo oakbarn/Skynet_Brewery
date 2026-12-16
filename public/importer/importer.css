@@ -192,3 +192,6 @@ main input.blankLabel, main input.blankField, main select.blankField { border: 2
 
 /* a box this type does not use (Rule 18.33): greyed */
 .partTable .pf:disabled { opacity: 0.35; }
+
+/* the one-program-at-a-time caveat on the Names page (OakBarn Brewery, 2026-12-15: "Big Red Caveat") */
+.bigCaveat { color: var(--bad); font-weight: 700; font-size: 1.15rem; margin-top: 0; }

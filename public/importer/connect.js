@@ -38,6 +38,11 @@ const textOf = e => `${e.bru?.name ?? ''} ${e.label ?? ''}`;
 // get further in the interview"), so the brewer knows each one; the Skynet name is still its name in the Schema (Rule 15.1)
 const itemOf = (e, kind) => ({ id: e.name, kind, label: e.bru?.name || e.label || e.name, bru: e.bru?.name || e.name, tab: e.workspace, x: e.x, y: e.y, w: e.w, h: e.h });
 
+// each numbered fermentor its own row (OakBarn Brewery, 2026-12-16: "why only 1 fermentor, there is Ferm 1 and Ferm 2"): the numbers after
+// Ferm, Fermenter, FV, Conical or Unitank in the names of the items on a Port (Ferm1Heat, Ferm2TempProbe, FV2), 1 to 9; none numbered = one
+// Fermenter. Only items on a Port: a Script's report slots (OakBarn's "Fermentor 1" to "Fermentor 6") are not fermentors with hardware
+export const fermentorNumbers = text => { const ns = [...String(text ?? '').matchAll(/(?<![a-z0-9])(?:ferm(?:ent(?:er|or))?|fv|conical|unitank)[ _-]?([1-9])(?![0-9])/gi)].map(m => +m[1]);
+  return ns.length ? [...new Set(ns)].sort((x, y) => x - y) : [0]; };
 // The parts of the brewery this page joins: the vessels (guessed from the names and Scripts), the pumps and the valves.
 // conv = the converted config (lib/bruimport.js); scripts = [{ name, text }] (read only as clues, Fritz 2026-11-06)
 export function findParts(conv, scripts = []) {
@@ -50,7 +55,8 @@ export function findParts(conv, scripts = []) {
     else if (VALVE.test(t) && !NOT_VALVE.test(t) && VALVE_TYPES.has(e.type)) valves.push(itemOf(e, 'valve'));
   }
   const all = [...els.map(textOf), ...scripts.map(s => `${s.name} ${s.text}`)].join('\n');
-  const vessels = VESSEL_KINDS.filter(k => k.re.test(all)).map(k => ({ key: k.key, name: k.name, side: k.side }));
+  const vessels = VESSEL_KINDS.filter(k => k.re.test(all)).flatMap(k => k.key !== 'FV' ? [{ key: k.key, name: k.name, side: k.side }]
+    : fermentorNumbers(els.filter(e => e.device).map(textOf).join('\n')).map((n, i) => ({ key: i ? `FV${n}` : 'FV', name: n ? `${k.name} ${n}` : k.name, side: k.side })));
   return { vessels, pumps, valves };
 }
 // ---- The item pages (OakBarn Brewery, 2026-11-08: "before the Vessels getting the Details of all The Elements that are an Interface
@@ -98,7 +104,6 @@ export const isTiltKind = k => HYDRO_MODELS[k]?.idBy === 'color';
 const HYDROS = [PICK, ...HYDRO_MODEL_KEYS.map(k => [k, HYDRO_MODELS[k].label]), USER];
 const TILT_COLORS = [PICK, ...TILT_COLOR_NAMES.map(c => [c, c])];
 const VOLUMES = [PICK, ['scale', 'Load cells (a scale)'], ['ultrasonic', 'Ultrasonic level sensor'], ['pressureLevel', 'Pressure (liquid height) sensor'], ['float', 'Float level sensor (many steps)'], ['flowTotal', 'Flow meter total'], ['sight', 'Sight glass (read by hand)'], USER];
-const FLOATS = [PICK, ['floatTop', 'Float switch, high level'], ['floatLow', 'Float switch, low level'], ['capacitive', 'Capacitive level switch'], ['optical', 'Optical level switch'], USER];
 // the boxes a type needs, or not (Rule 18.33): a meter that counts pulses needs its Pulses; a level sensor that sends a signal needs
 // the Most it reads to scale it
 const PULSE_METERS = new Set(['hall', 'turbine', 'ovalGear']);
@@ -126,25 +131,16 @@ export const NOT_RECOMMENDED = {
 // Program or an Arduino"): a box the program or the board needs is mandatory; handy information is optional. A box needed by some types
 // only has need(row): true = mandatory (blank = a pop-up, fill it or leave the page), false = greyed (notUsed says why), undefined = no type yet.
 export const PART_PAGES = [
-  { kind: 'pump', title: 'Pumps', one: 'Pump', methods: true, fields: [
-    { k: 'model', name: 'Pump model', list: PUMP_MODELS, optional: true },
-    { k: 'power', name: 'Power', list: [PICK, ['ac120', '120 V AC'], ['ac240', '240 V AC'], ['dc12', '12 V DC'], ['dc24', '24 V DC'], USER], optional: true }] },
-  { kind: 'heater', title: 'Heating Elements', one: 'Heating Element', methods: true, fields: [
-    // what makes the heat (OakBarn Brewery, 2026-12-15, the Abenaki file: "Watts for Gas?"): Watts and Volts are for an electric element
-    // only, greyed for a Cooling output (a Hysteresis that cools, Rule 6.19); a Gas Burner has its own page
-    { k: 'source', name: 'Heat Source', list: [PICK, ['electric', 'Electric Heating Element'], ['cool', 'Cooling (freezer, glycol, chiller)']] },
-    { k: 'watts', name: 'Watts', number: true, optional: true, need: d => (d.source && d.source !== 'electric' ? false : undefined), notUsed: 'Only an electric Heating Element has Watts' },      // may be left blank (OakBarn Brewery, 2026-11-08: "Wattage Optional No Red Boxes")
-    { k: 'volts', name: 'Volts', list: [PICK, ['ac120', '120 V AC'], ['ac240', '240 V AC'], USER], optional: true, need: d => (d.source && d.source !== 'electric' ? false : undefined), notUsed: 'Only an electric Heating Element has Volts' }] },
-  // Gas Burners (OakBarn Brewery, 2026-12-15: "and Gas belong in heating elements or do we need a different sub category" ... "Yes"):
-  // like the Panel, the Gas Valve IS the Burner, with its Igniter built in. No Watts or Volts.
-  { kind: 'burner', title: 'Gas Burners', one: 'Gas Burner', methods: true, fields: [
-    { k: 'gas', name: 'Gas Type', list: [PICK, ['ng', 'Natural Gas'], ['hplp', 'High Pressure Propane'], ['lplp', 'Low Pressure Propane']], optional: true },
-    // How it is lit is not on this page (OakBarn Brewery, 2026-12-15: "Importer did not bring over how lit so just get rid of it in the importer")
-    // the item on a Port that sparks it; picked from your own items (the Importer adds them to this list)
-    { k: 'igniter', name: 'Igniter', list: [PICK], portPick: true, optional: true,
-      help: 'The item on a Port that sparks this burner (its Igniter). It becomes part of the Gas Burner, as in the Skynet Panel.' },
-    { k: 'flameOut', name: 'Flame Out safety', list: [PICK, ['on', 'On'], ['off', 'Off']], optional: true,
-      help: 'On: the gas is shut off when the flame goes out (a flame sensor or a safety pilot).' }] },
+  // Only what reaches Skynet is asked (OakBarn Brewery, 2026-12-16: "If the Pump Type, Pump Power, and Pump Control do not come over to
+  // Skynet, remove them"; heaters: "Get rid of Watts and Volts"; Gas Burners: "Get rid of everything to the right of Port"): those pages
+  // keep the Label, Show, Belongs on and Import columns; the Panel's Properties and the Setup Interview ask the rest
+  { kind: 'pump', title: 'Pumps', one: 'Pump', fields: [] },
+  // "Heating Elements is not a good name for both Heating and Cooling, maybe Electric Temperature Control" (OakBarn Brewery, 2026-12-16):
+  // the Importer page only; the Panel's Heating Element Device keeps its name
+  { kind: 'heater', title: 'Electric Temperature Control', one: 'Electric heater or cooler', methods: true, fields: [
+    { k: 'source', name: 'Heats or Cools', list: [PICK, ['electric', 'Heats (electric Heating Element)'], ['cool', 'Cools (freezer, glycol, chiller)']] }] },
+  // Gas Burners (OakBarn Brewery, 2026-12-15): like the Panel, the Gas Valve IS the Burner, with its Igniter built in
+  { kind: 'burner', title: 'Gas Burners', one: 'Gas Burner', fields: [] },
   { kind: 'probe', title: 'Temperature Probes', one: 'Probe', fields: [
     { k: 'probe', name: 'Probe type', list: PROBES }] },
   // Only Connection Type and Size must be filled in on a valve: they change how it is drawn; Valve type and Voltage are good to know
@@ -178,8 +174,9 @@ export const PART_PAGES = [
     { k: 'meter', name: 'How it measures', list: VOLUMES },
     { k: 'most', name: 'Most it reads (Gallons or Liters)', number: true, optional: true, need: d => d.meter ? SCALED_LEVELS.has(d.meter) : undefined,
       notUsed: 'Not used by this way of measuring: only an Ultrasonic, Pressure or Float level sensor needs it', blank: 'The Most it reads cannot be left blank: the program needs it to turn the signal into Gallons or Liters.' }] },
+  // only the Contact reaches Skynet (OakBarn Brewery, 2026-12-16: "Make sure that the Float Type and Contact are updated in Skynet Panel"):
+  // it is the Float's Active Low (Normally Closed = Active Low); the Panel's Float / level switch has no Float type, so it is not asked
   { kind: 'float', title: 'Floats', one: 'Float', fields: [
-    { k: 'float', name: 'Float type', list: FLOATS, optional: true },
     { k: 'contact', name: 'Contact', list: CONTACT }] },
   { kind: 'din', title: 'Digital Inputs (DIN)', one: 'Digital Input', fields: [
     { k: 'input', name: 'Input type', list: DIN_TYPES }] },
@@ -220,13 +217,7 @@ export function itemKind(e) {
 // the first guesses for an item's details (each one can be changed)
 export function guessPartDetails(e, kind) {
   const t = textOf(e);
-  if (kind === 'pump') {
-    const m = e.heatMethod === 'hysteresis' ? 'hysteresis' : e.type === 'pwmOut' ? 'pwm' : 'onoff';
-    const model = /chu+g+er/i.test(t) ? 'chugger' : /riptide/i.test(t) ? 'riptide' : /march ?815/i.test(t) ? 'march815' : /march/i.test(t) ? 'march809' : /mkii|mk ?2/i.test(t) ? 'mkii' : /td5|topsflo/i.test(t) ? 'td5' : '';
-    return { model,
-      power: /240 ?v?ac/i.test(t) ? 'ac240' : /120 ?v?ac/i.test(t) ? 'ac120' : /24 ?v?dc/i.test(t) ? 'dc24' : /12 ?v?dc/i.test(t) ? 'dc12' : onePower(model),
-      methods: [...new Set(['onoff', m])], primary: m };
-  }
+  if (kind === 'pump') return {};      // nothing on the Pumps page reaches Skynet, so nothing is asked (OakBarn Brewery, 2026-12-16)
   if (kind === 'heater') {
     // it starts with the method BruControl ran it by (a Hysteresis Element starts on Hysteresis), else Direct
     const w = /(\d{3,5}) ?w\b/i.exec(t), start = e.heatMethod || (HEAT_TYPES.has(e.type) ? e.type : 'onoff');
@@ -253,7 +244,7 @@ export function guessPartDetails(e, kind) {
   if (kind === 'hydro') return { hydro: e.model || (/tilt ?pro/i.test(t) ? 'tiltPro' : /tilt/i.test(t) ? 'tilt' : /ispindel/i.test(t) ? 'ispindel' : /gravitymon/i.test(t) ? 'gravitymon' : /rapt/i.test(t) ? 'raptPill' : /plaato/i.test(t) ? 'plaato' : ''),
     color: e.color || TILT_COLOR_NAMES.find(c => new RegExp(`\\b${c}\\b`, 'i').test(t)) || '', hwId: e.hwId || '' };
   if (kind === 'volume') return { meter: e.type === 'scale' || /scale|load/i.test(t) ? 'scale' : '', most: '' };
-  if (kind === 'float') return { float: /low|bottom/i.test(t) ? 'floatLow' : /high|top/i.test(t) ? 'floatTop' : '', contact: '' };
+  if (kind === 'float') return { contact: e.activeLow === true ? 'nc' : e.activeLow === false ? 'no' : '' };
   if (kind === 'din') return { input: { momentary: 'DIN', latch: 'Latch', toggle: 'Toggle', counter: 'Count' }[e.mode] ?? (FLOATW.test(t) ? '' : '') };
   return {};
 }
@@ -443,8 +434,10 @@ export function guessFermenters(parts, conv, scripts = []) {
     const valves = parts.valves, pumps = parts.pumps;
     const feed = valves.find(i => said(i, /feed|supply/i)), ret = valves.find(i => i !== feed && said(i, /return/i));
     const coolPump = pumps.find(i => COOL.test(i.bru)), warmPump = pumps.find(i => WARM.test(i.bru) && !COOL.test(i.bru));
-    const probe = els.find(e => ['temperature', 'analogIn'].includes(e.type) && ferm.test(textOf(e)) && /temp/i.test(textOf(e)));
-    const pressure = els.find(e => e.type === 'analogIn' && ferm.test(textOf(e)) && /psi|pressure/i.test(textOf(e)));
+    // a numbered fermentor (Fermenter 2) takes the items with its own number (Ferm2TempProbe)
+    const num = +(/ (\d)$/.exec(v.name)?.[1] ?? 0), mine = e => !num || fermentorNumbers(textOf(e)).includes(num);
+    const probe = els.find(e => ['temperature', 'analogIn'].includes(e.type) && ferm.test(textOf(e)) && /temp/i.test(textOf(e)) && mine(e));
+    const pressure = els.find(e => e.type === 'analogIn' && ferm.test(textOf(e)) && /psi|pressure/i.test(textOf(e)) && mine(e));
     const glycol = /glycol/i.test(text) || els.some(e => /glycol/i.test(textOf(e)));
     return { vessel: v.key, cooling: glycol ? 'coil' : coolPump ? 'jacket' : 'none', heating: warmPump ? 'pump' : 'none',
       feed: feed?.id ?? '', ret: ret?.id ?? '', coolPump: coolPump?.id ?? '', warmPump: warmPump?.id ?? '', probe: probe?.name ?? '', pressure: pressure?.name ?? '', source: 'guess' };

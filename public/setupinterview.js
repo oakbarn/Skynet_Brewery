@@ -1044,6 +1044,8 @@ export const PLAN_KINDS = [['novice', 'I am a novice brewer and do not want or n
 // the Hot Side vessels the Importer's file found (its vessels list: fermentors and Retired ones left out), and his words on the Number of
 // Hot Side Vessels page when .brucfg Import was ticked (OakBarn Brewery, 2026-12-14, his 4.1 picture, spelling and grammar corrected:
 // "Get Vessels imports the data and gets it ready but first figures the number of vessels")
+// the fermentors an import found (OakBarn Brewery, 2026-12-16: "why only 1 fermentor, there is Ferm 1 and Ferm 2"): the Number of Fermentors starts on them
+export const importFermVessels = list => (Array.isArray(list) ? list : []).filter(v => v && typeof v === 'object' && (v.role === 'fv' || v.heat === 'fermentor') && !v.retired && String(v.label ?? '').trim());
 export const importHotVessels = list => (Array.isArray(list) ? list : []).filter(v => v && typeof v === 'object' && v.role !== 'fv' && v.heat !== 'fermentor' && !v.retired && String(v.label ?? '').trim());
 const ROLE_SAY = { bk: 'Brew Kettle', hlt: 'HLT', mlt: 'Mash Tun', bkhlt: 'Brew Kettle and HLT' };
 const andList = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}`;
@@ -1060,9 +1062,13 @@ export const importLeft = (a, list, n) => { const low = x => String(x ?? '').tri
   const taken = new Set(Array.from({ length: c }, (_, i) => i + 1).filter(i => i !== n).map(i => low(a?.[`v${i}Label`])).filter(Boolean));
   return importHotVessels(list).filter(v => !taken.has(low(v.label))); };
 const IMPORT_HEAT = { gasburner: 'gasburner', element: 'element', none: 'noheat' };
-export const importPickAnswers = (v, n) => { const p = `v${n}`, o = { [p + 'Label']: String(v?.label ?? '').trim().slice(0, 40) };
+export const importPickAnswers = (v, n, a) => { const p = `v${n}`, o = { [p + 'Label']: String(v?.label ?? '').trim().slice(0, 40) };
   if (VESSEL_USES.some(([k]) => k === v?.role)) o[p + 'Use'] = v.role;
   if (IMPORT_HEAT[v?.heat]) o[p + 'Heat'] = IMPORT_HEAT[v.heat];
+  // its Volume from the Importer's Vessels page is the Purported Volume (OakBarn Brewery, 2026-12-16: "Make sure the purported gallons are
+  // updated in Skynet"), in the units it was typed in (the size page turns it into the Interview's Units); the other size boxes are kept
+  if (+v?.volume > 0) o[p + 'Size'] = { ...(a?.[p + 'Size'] || {}), ...(a?.[p + 'Size']?.units && a[p + 'Size'].units !== (v.volumeUnits === 'Metric' ? 'Metric' : 'US') ? sizeIn(a[p + 'Size'], v.volumeUnits === 'Metric' ? 'Metric' : 'US') : {}),
+    units: v.volumeUnits === 'Metric' ? 'Metric' : 'US', volume: String(v.volume) };
   return o; };
 // the Import Tick Box on the Plan page, shown only when the Import folder has an Importer's file (2026-12-14), and its words over it
 export const POT_IMPORT = ['import', '.brucfg Import'];

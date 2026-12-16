@@ -195,6 +195,8 @@ function applyMethods(elements, details) {
     const el = by.get(it.name); if (!el || !Array.isArray(it.methods)) continue;
     const keys = isHeatElem(el) ? HEAT_KEYS : isCoolPump(el) ? PUMP_METHOD_KEYS : null; if (!keys) continue;
     if (keys.includes(it.primary)) el.heatMethod = it.primary;
+    // Heats or Cools reaches Skynet as the Hysteresis Offset's sign (Rule 6.19, Direction: minus heats, plus cools)
+    if (typeof el.onOffset === 'number' && el.onOffset !== 0 && (it.source === 'cool' || it.source === 'electric')) el.onOffset = (it.source === 'cool' ? 1 : -1) * Math.abs(el.onOffset);
     for (const k of keys) if (k !== 'onoff') { if (it.methods.includes(k)) el['methodSpot_' + k] = true; else delete el['methodSpot_' + k]; }
   }
 }
@@ -204,9 +206,26 @@ function applyHydros(elements, details) {
   const by = new Map((elements ?? []).map(e => [e.name, e]));
   for (const it of details?.hydro?.items ?? []) {
     const el = by.get(it.name); if (el?.type !== 'hydrometer') continue;
-    if (HYDRO_MODELS[it.hydro]) { el.model = it.hydro; el.connection = HYDRO_MODELS[it.hydro].conns[0]; el.precision = HYDRO_MODELS[it.hydro].decimals; }
-    if (it.color) el.color = it.color;
-    if (it.hwId) el.hwId = it.hwId;
+    // the Hydrometer type and Tilt Color reach the Panel's hydrometer Device (OakBarn Brewery, 2026-12-16: "Make sure Type and Color are
+    // updated in the Skynet Panel"): a typed User defined kind is the Panel's Other hydrometer; a Color only on a Tilt, a Hardware ID only on the others
+    const model = HYDRO_MODELS[it.hydro] ? it.hydro : it.hydro ? 'other' : '';
+    if (model) { el.model = model; el.connection = HYDRO_MODELS[model].conns[0]; el.precision = HYDRO_MODELS[model].decimals; el.avgWeight = HYDRO_MODELS[model].smooth; }
+    const tilt = HYDRO_MODELS[el.model]?.idBy === 'color';
+    if (tilt && it.color) el.color = it.color;
+    if (!tilt) delete el.color;
+    if (!tilt && it.hwId) el.hwId = it.hwId;
+    if (tilt) delete el.hwId;
+  }
+}
+// the Floats page (OakBarn Brewery, 2026-12-16: "Make sure that the Float Type and Contact are updated in Skynet Panel"): a Float is the
+// Panel's Float / level switch (a Digital In shown as a switch, FULL / LOW), and its Contact is its Active Low: Normally Closed = Active Low
+const FLOAT_LOOK = { mode: 'switch', onText: 'FULL', offText: 'LOW', onDelay: 2, offDelay: 2 };
+function applyFloats(elements, details) {
+  const by = new Map((elements ?? []).map(e => [e.name, e]));
+  for (const it of details?.float?.items ?? []) {
+    const el = by.get(it.name); if (el?.type !== 'digitalIn') continue;
+    for (const [k, v] of Object.entries(FLOAT_LOOK)) if (el[k] === undefined) el[k] = v;
+    if (it.contact === 'nc') el.activeLow = true; else if (it.contact === 'no') el.activeLow = false;
   }
 }
 // the Gas Burners page (OakBarn Brewery, 2026-12-15): as in the Panel the Gas Valve IS the Burner (Rule 2.75); its Gas Type, Flame Out
@@ -402,6 +421,7 @@ async function api(req, res, p, q) {
     applyMethods(out.schema.elements, out.itemDetails);
     applyHydros(out.schema.elements, out.itemDetails);
     applyBurners(out.schema.elements, out.itemDetails);
+    applyFloats(out.schema.elements, out.itemDetails);
     const nLinks = out.connect.links.length, nLoose = out.connect.loose.length;
     if (tabsOut.length) out.warnings = [...out.warnings, `${tabsOut.length} Tab(s) were left unticked and not imported${itemsDropped ? `, with their ${itemsDropped} item(s)` : ''}${holdersDropped ? `${itemsDropped ? ' and' : ', with their'} ${holdersDropped} Placeholder(s)` : ''}: ${tabsOut.join(', ')}.`];
     if (dropped.length) out.warnings = [...out.warnings, `${dropped.length} Interface(s) (board(s)) with no items were not imported: ${dropped.join(', ')}.`];
@@ -411,7 +431,7 @@ async function api(req, res, p, q) {
     // the brewer's own Vessels page wins (OakBarn Brewery, 2026-12-15: "Importer was 3, Skynet is 2"): the guess above finds a vessel only by
     // a heater or probe on a Port, so a Not Heated Boil Kettle was left out. Every row of the Vessels page, with its name, Side, Used for and
     // Heated, the heaters and probes the guess found for a vessel of the same name kept
-    if (cn.parts.vessels.length) out.vessels = pageVessels(cn.parts.vessels, out.vessels);
+    if (cn.parts.vessels.length) out.vessels = pageVessels(cn.parts.vessels, out.vessels, converted.conv.units);
     if (out.vessels.length) out.warnings = [...out.warnings, `${out.vessels.length} vessel(s) found: ${out.vessels.map(v => `${v.label}${v.source === 'scripts' ? ' (only named in the Scripts, nothing on a Port)' : ''}${v.retired ? ' (Retired)' : ''}`).join(', ')}.`];
     fs.mkdirSync(IMPORT_DIR, { recursive: true });
     const fname = importFileName(out.schema.name);
