@@ -203,6 +203,21 @@ function applyMethods(elements, details) {
     for (const k of keys) if (k !== 'onoff') { if (it.methods.includes(k)) el['methodSpot_' + k] = true; else delete el['methodSpot_' + k]; }
   }
 }
+// each vessel's probes with their Probe Type (the Probe page's answer, in the Panel's words), the probe its heater runs on first, so the
+// Setup Interview's vessel starts on it (OakBarn Brewery, 2026-12-16: "Not enough info with the scripts to tie these to the HLT vessel?"
+// ... "It was Choose, I picked the One wire which is wrong"): a vessel's probe is found by its Interface and Port
+function vesselProbeTypes(vessels, elements, details) {
+  const byKey = new Map((elements ?? []).filter(e => e.device != null && e.channel != null).map(e => [`${e.device}|${e.channel}`, e]));
+  const answer = new Map((details?.probe?.items ?? []).map(it => [it.name, it.probe]));
+  for (const v of vessels ?? []) {
+    if (!Array.isArray(v.probes) || !v.probes.length) continue;
+    const inputs = new Set((v.heaters ?? []).map(h => byKey.get(h.key)?.input).filter(Boolean));
+    for (const p of v.probes) { const el = byKey.get(p.key); if (!el || el.type !== 'temperature') continue;
+      const words = answer.get(el.name) || guessPartDetails(el, 'probe').probe; if (words) p.probeType = words;
+      if (inputs.has(el.name)) p.heaterProbe = true; }
+    v.probes.sort((a, b) => (b.heaterProbe ? 1 : 0) - (a.heaterProbe ? 1 : 0));
+  }
+}
 // the Hydrometers page (Rule 6.25): a BruControl Hydrometer Input is a Skynet Hydrometer Device; the Template, Tilt Color and Hardware
 // ID picked on the page go onto it (the Panel's Properties show the same three)
 function applyHydros(elements, details) {
@@ -456,6 +471,7 @@ async function api(req, res, p, q) {
     // a heater or probe on a Port, so a Not Heated Boil Kettle was left out. Every row of the Vessels page, with its name, Side, Used for and
     // Heated, the heaters and probes the guess found for a vessel of the same name kept
     if (cn.parts.vessels.length) out.vessels = pageVessels(cn.parts.vessels, out.vessels, converted.conv.units);
+    vesselProbeTypes(out.vessels, out.schema.elements, out.itemDetails);
     if (out.vessels.length) out.warnings = [...out.warnings, `${out.vessels.length} vessel(s) found: ${out.vessels.map(v => `${v.label}${v.source === 'scripts' ? ' (only named in the Scripts, nothing on a Port)' : ''}${v.retired ? ' (Retired)' : ''}`).join(', ')}.`];
     fs.mkdirSync(IMPORT_DIR, { recursive: true });
     const fname = importFileName(out.schema.name);
