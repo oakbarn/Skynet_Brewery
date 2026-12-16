@@ -2403,5 +2403,8 @@
  "The vessel from your .brucfg import that is this vessel": "La cuve de votre import .brucfg qui est cette cuve",
  "Fill in this vessel from the one picked. None: this vessel is not from the import": "Remplit cette cuve d'après celle choisie. None : cette cuve ne vient pas de l'import",
  "Close: nothing is filled in": "Fermer : rien n'est rempli",
- "Tick to resize the whole Recipe up or down. Then type the Brew Length of the new Recipe, or pick another Brew on Tab: every amount follows, and the Expected Gravity and IBU stay the same. Undo puts it back.": "Cochez pour redimensionner toute la recette vers le haut ou vers le bas. Tapez ensuite la Brew Length de la nouvelle recette, ou choisissez un autre Tab Brew on : chaque quantité suit, et l'Expected Gravity et les IBU restent les mêmes. Undo la remet comme avant."
+ "Tick to resize the whole Recipe up or down. Then type the Brew Length of the new Recipe, or pick another Brew on Tab: every amount follows, and the Expected Gravity and IBU stay the same. Undo puts it back.": "Cochez pour redimensionner toute la recette vers le haut ou vers le bas. Tapez ensuite la Brew Length de la nouvelle recette, ou choisissez un autre Tab Brew on : chaque quantité suit, et l'Expected Gravity et les IBU restent les mêmes. Undo la remet comme avant.",
+ "Show the Brew Day choices again": "Montre de nouveau les choix du Brew Day",
+ "Opens the Recipe tab and its IMPORT: pick a different Recipe file": "Ouvre l'onglet Recette et son IMPORT : choisissez un autre fichier de recette",
+ "Opens the Recipe tab to resize this Recipe to a new Brew Length": "Ouvre l'onglet Recette pour redimensionner cette recette à une nouvelle Brew Length"
 }

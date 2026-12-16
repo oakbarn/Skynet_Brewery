@@ -14,13 +14,15 @@ Along the top:
 
 **Brew on** (beside Brew Length) picks the Tab this Recipe is brewed on. It lists the Tabs that have Equipment numbers, with each Tab's Brewhouse Efficiency. The Tab you pick becomes the Tab for the Brew.
 
-A new or imported Recipe starts on the smallest Tab whose **Maximum Brew Length** holds its Brew Length (for example, a 22 gal Recipe goes to the Tab of the big brewery, a 5 gal one to the Brewzilla's Tab). If no Tab has a Maximum Brew Length, or none is big enough, it starts on the Tab with a Mash Tun or an All In One. You can always pick another. When the Brew Day starts, a Recipe bigger than its Brew on Tab's Maximum Brew Length gets one warning; press **Done** to brew anyway.
+A new or imported Recipe starts on the smallest Tab whose **Maximum Brew Length** holds its Brew Length (for example, a 22 gal Recipe goes to the Tab of the big brewery, a 5 gal one to the Brewzilla's Tab). If no Tab has a Maximum Brew Length, or none is big enough, it starts on the Tab with a Mash Tun or an All In One. You can always pick another. When the Brew Day starts, a Recipe bigger than its Brew on Tab's Maximum Brew Length gets one pop-up with two buttons, because every calculation uses both the brewery size and the Recipe: **Import New** opens this Recipe tab and its IMPORT, to pick a different Recipe; **Resize** opens this Recipe tab with a blue **Resize Recipe** pop-up (see below). The Brew Day goes on only once the Recipe fits; if it is still too big, the pop-up comes back.
 
 A new or imported Recipe starts on the Tab whose equipment has a Mash Tun or an All In One, or else the first Tab with Equipment numbers. A Tab that is renamed stays picked.
 
 ## Resize the Recipe up or down
 
-The **Resize** tick in the **Brew Length** box resizes the whole Recipe to the equipment on this Schema. Tick it, then:
+**From the Brew Day pop-up:** **Resize** opens a blue **Resize Recipe** pop-up with two buttons. **↔ Resize** sets the Brew Length box to 0: type the new Brew Length. A second blue pop-up asks **Resize to n gallons (or liters)?**, where n is the new Brew Length. **Yes** resizes the whole Recipe, as below; **No** puts the Brew Length back to 0 to type again. **📥 Re Import** opens IMPORT to pick a different Recipe file. Then press **Save**: the Brew Day goes on once the Recipe fits.
+
+**By hand:** the small **Resize** tick in the **Brew Length** box resizes the whole Recipe to the equipment on this Schema. Tick it, then:
 
 - **Type the Brew Length of the new Recipe** (gallons or liters): every amount goes up or down with it. Grains and other fermentables, hops (the boil hops and the dry hops), Adjuncts, water, yeast and its starter. Yeast in Packs rounds up to whole packs (never below 1); Adjuncts counted in tablets, packs or items go to the nearest half.
 - **Pick another Brew on Tab**: the grains and adjuncts change for that Tab's Brewhouse Efficiency (a Tab with a higher Efficiency needs less grain). Extracts and sugars do not change, because they give all their sugar.

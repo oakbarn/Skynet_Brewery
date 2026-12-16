@@ -7633,8 +7633,17 @@ the warnings based on that"). Every Equipment Profile, and every Tab's own Equip
 (named like the Recipe's Brew Length box): the biggest batch into the fermenter that equipment brews, kept in liters, shown in the Units.
 **Empty = no limit**, no warning (a new profile starts empty).
 1. **The one warning:** when the Brew Day starts (`ask_recipe`, Rule 16.14), a Recipe whose Brew Length is over its **Brew on** Tab's
-   Maximum Brew Length gets **one** pop-up (Rule 16.5) saying the batch, the Tab and its maximum, with **Done** to brew anyway (brewers
-   know their equipment; nothing is blocked, Design: one warning only).
+   Maximum Brew Length gets **one** pop-up saying the batch, the Tab and its maximum: "Import a different Recipe, or Resize this one on
+   the next screen" (OakBarn Brewery, 2026-12-16: "change this Popup to say either Import a different Recipe or Resize this one on the
+   next screen with 2 buttons: Import New or Resize"; **CHANGED 2026-12-16**, no brew anyway: "It has to be B because all calculations
+   are based on both the brewery size and the recipe"; "the resize should be here and prevalent and cannot proceed [until] resized").
+   **Import New** opens the Recipe tab and its IMPORT; **Resize** opens the Recipe tab with a blue **Resize Recipe** pop-up ("When
+   Resize have a Blue Pop Up with Resize Recipe with both the Resize and Re Import again. Click Resize and the Brew Length Changed to
+   Zero. Once changed to > 0, another Blue Popup to say Resize to n gallons (litres)? If yes, then Resize"; "If No, Brew Length Zero
+   again"; "where n is the new brew length"): ↔ Resize shows the Brew Length as 0 (the Recipe is not changed yet); a new Brew Length
+   over 0 asks "Resize to n gallons (liters)?"; Yes resizes (Rule 17.26), No shows 0 again; 📥 Re Import opens IMPORT. Then Save. The Process waits until a Recipe comes in
+   (IMPORTed, opened or saved) and checks it again: it fits, the Brew Day goes on; still too big, the same pop-up. There is no brew
+   anyway: a Recipe over its Brew on Tab's Maximum Brew Length never brews (picking a bigger Brew on Tab also fits it).
 2. **Brew on set by the size (the autoset):** a Recipe that comes in with no Brew on Tab of this Schema (IMPORT, API import, NEW) is
    brewed on the Tab with the **smallest Maximum Brew Length that holds its Brew Length**. No Tab fits, or no Tab has one: Brew on starts
    as Rule 17.13 says. A Recipe that already has its Brew on Tab keeps it, and the brewer can always pick another.
@@ -7652,7 +7661,9 @@ Recipe tab's **Brew Length** box (not saved; Undo puts the Recipe back as saved)
    Efficiency leaves them as they are.
 3. The Expected Gravity and IBU stay the same (same gravity, same hop mg per liter). The PreBoil Volume keeps its difference to the Brew
    Length (boil off and losses do not grow with the batch); the Strike and Sparge numbers are worked out again (as Calculate, with no save).
-Not ticked, the Brew Length is a plain number, as before. Help 99. **Both programs:** the BruControl Import has no Recipes; nothing
+Not ticked, the Brew Length is a plain number, as before. The tick stays as the manual way ("The little box can stay as a manual
+thing to resize and explain that in Help", 2026-12-16); the Brew Day's Resize (Rule 17.25) uses the blue Resize Recipe pop-ups. The
+Recipe tab's Daughter Tab buttons (HOPs, Grain, Yeast ...) look like buttons ("All of the recipe tabs to buttons"). Help 99. **Both programs:** the BruControl Import has no Recipes; nothing
 changes there.
 
 ## 18. General Dialog Rules
@@ -10261,3 +10272,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-15: Rule 6.46 point 10 (OakBarn Brewery, his 4.2 picture): Which imported vessel is Vessel n, a drop down pop-up on each Used for page of an import that fills Label, Used for and Heated. Help 248 (and French).
 - 2026-12-15: Rule 6.46 points 9 and 10 (OakBarn Brewery: "Make this wide enough so there is no vertical scrolling"; "Importer was 3, Skynet is 2"; "the import was done earlier so no need for a button here"): the Importer's file lists the brewer's Vessels page rows (a Not Heated Boil Kettle was left out); 🛢 Model vessels removed; Number of Hot Side Vessels words name the vessels found and say the number is the total for the Tab. Brewer Type (Plan) and 4.1 / 5.1 pages use the full dialog width so they do not scroll. Help 248 (and French).
 - 2026-12-15: Rule 1.26 two bullets (OakBarn Brewery: "start with the Degree F fix"; "So get it and the chart fixes ready and merge them"): a Graph's temperature line and axis show in the Units, the axis kept in °C; the BruControl Import turns °F axis numbers into °C and gives a probe with no Suffix its units from its calibrations; a Channel's Draws (.chNvalue) picks a hydrometer's gravity or temperature, the temperature sent to the database beside the gravity while a Graph draws it; the Import maps a Tilt Channel's Index (0 temperature, 1 gravity). Help 159 EN/FR. Checked against both programs: the Panel draws and edits it, the Importer makes it. (thread "Plan importing BruControl Charts")
+- 2026-12-16: Rule 17.25 point 1 (OakBarn Brewery: "change this Popup to say either Import a different Recipe or Resize this one on the next screen with 2 buttons: Import New or Resize"): (changed; "It has to be B because all calculations are based on both the brewery size and the recipe"): the Maximum Brew Length pop-up has only Import New (Recipe tab IMPORT) and Resize (blue Resize Recipe pop-up: ↔ Resize sets the Brew Length to 0, a new one asks "Resize to n gallons (liters)?", Yes resizes, No back to 0; 📥 Re Import); Rule 17.26: the tick stays as the manual way, the Daughter Tab buttons look like buttons; no brew anyway; the Recipe is checked again when it comes in and the Brew Day goes on only once it fits. Help 99 and 28 (and French). **Both programs:** the BruControl Import has no Recipes; nothing changes there.

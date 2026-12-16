@@ -35,7 +35,7 @@ assert.equal(tabOf(fitBrewOn(c, rc(22))), 'Big Vessel');
 assert.equal(fitBrewOn(c, rc(30)), null, 'none fits: Brew on starts as Rule 17.13 says');
 // the one warning, in the Units
 c.recipe = rc(22, { [KEY]: bh[KEY] });
-assert.match(maxBatchWarning(c), /Beer 22 is a 22 gal batch, bigger than the Maximum Brew Length of Brew House, 10 gal\. Press Done to brew anyway/);
+assert.match(maxBatchWarning(c), /Beer 22 is a 22 gal batch, bigger than the Maximum Brew Length of Brew House, 10 gal\. Import a different Recipe, or Resize this one on the next screen\./);
 c.recipe = rc(22, { [KEY]: 'kbigvessel1' }); assert.equal(maxBatchWarning(c), null);
 c.recipe = rc(40, { [KEY]: 'knolimit1' }); assert.equal(maxBatchWarning(c), null, 'no Maximum Brew Length, no warning');
 c.brewDefaults = { ...(c.brewDefaults || {}), units: 'Metric' }; c.recipe = rc(22, { [KEY]: bh[KEY] });
@@ -43,11 +43,23 @@ assert.match(maxBatchWarning(c), /83\.3 L batch, .* Brew House, 37\.9 L\./);
 // on Brew Day: ask_recipe shows it once, with Done, then goes on
 fs.writeFileSync(path.join(d, 'scripts', 'T.txt'), '//T\nask_recipe\nprint "after"\n');
 engine.start('T', 'user'); await new Promise(r => setTimeout(r, 500));
-const asks = [...engine.valveAsks.values()].filter(v => v.ask);
-assert.equal(asks.length, 1); assert.match(asks[0].label, /bigger than the Maximum Brew Length/);
+const oversize = () => [...engine.valveAsks.values()].filter(v => v.oversize);
+let asks = oversize();
+assert.equal(asks.length, 1); assert.match(asks[0].oversize, /bigger than the Maximum Brew Length/); assert.ok(asks[0].recipe, 'a Recipe pop-up (Import New, Resize)');
+assert.ok(Math.abs(asks[0].maxL - 37.854) < 0.01 && asks[0].tab === 'Brew House', 'the Resize bar gets the Tab and its maximum');
+// no brew anyway (2026-12-16, "It has to be B"): Done does not let it go on
 asks[0].done = true; await new Promise(r => setTimeout(r, 400));
+assert.equal(engine.list().find(x => x.name === 'T').state, 'running');
+assert.ok(!engine.console.some(x => x.text === 'after'), 'no brew anyway');
+// Resize: a Recipe that comes in still too big gets the pop-up again; one that fits lets the Brew Day go on
+c.recipe = rc(15, { [KEY]: bh[KEY] }); engine.recipeIn(); await new Promise(r => setTimeout(r, 400));
+asks = oversize(); assert.equal(asks.length, 1, 'still too big: the pop-up again');
+assert.ok(!engine.console.some(x => x.text === 'after'));
+c.recipe = rc(5, { [KEY]: bh[KEY] }); engine.recipeIn(); await new Promise(r => setTimeout(r, 400));
+assert.equal(oversize().length, 0);
+assert.ok(engine.console.some(x => x.text === 'after'), 'it fits: the Brew Day goes on');
 assert.equal(engine.list().find(x => x.name === 'T').state, 'stopped');
-assert.ok(engine.console.some(x => x.text === 'after'), 'the Process went on after Done');
+c.recipe = rc(22, { [KEY]: bh[KEY] });
 // fits: no pop-up
 c.recipe = rc(5, { [KEY]: bh[KEY] });
 engine.start('T', 'user'); await new Promise(r => setTimeout(r, 400));
