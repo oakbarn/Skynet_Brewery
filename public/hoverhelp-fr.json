@@ -1201,6 +1201,7 @@
  "Pump speed": "Pump speed",
  "Fan speed": "Fan speed",
  "Motor speed": "Motor speed",
+ "What a voice assistant (Alexa, Google Home or Siri, through Home Assistant) calls this Tab. Say \"Open\" and it, for example \"Open Brew House Tab\", and every screen showing the Tabs goes to this Tab. It starts as the Name and the word Tab, and follows the Name until you type your own. Each Voice Command must be Unique. Blank = no Voice Command for this Tab.": "Ce qu’un assistant vocal (Alexa, Google Home ou Siri, par Home Assistant) appelle ce Tab. Dites « Open » suivi de ce nom, par exemple « Open Brew House Tab », et tous les écrans qui montrent les Tabs passent sur ce Tab. Elle commence par le nom du Tab suivi du mot Tab, et suit le nom tant que vous n’en tapez pas une à vous. Chaque Voice Command doit être unique. Vide = aucune Voice Command pour ce Tab.",
  "LED / light dimmer": "LED / light dimmer",
  "Analog output 0-10 V / 4-20 mA (plain)": "Analog output 0-10 V / 4-20 mA (simple)",
  "Analog input (plain)": "Analog input (simple)",
@@ -2403,6 +2404,5 @@
  "The vessel from your .brucfg import that is this vessel": "La cuve de votre import .brucfg qui est cette cuve",
  "Fill in this vessel from the one picked. None: this vessel is not from the import": "Remplit cette cuve d'après celle choisie. None : cette cuve ne vient pas de l'import",
  "Close: nothing is filled in": "Fermer : rien n'est rempli",
- "Tick to resize the whole Recipe up or down. Then type the Brew Length of the new Recipe, or pick another Brew on Tab: every amount follows, and the Expected Gravity and IBU stay the same. Undo puts it back.": "Cochez pour redimensionner toute la recette vers le haut ou vers le bas. Tapez ensuite la Brew Length de la nouvelle recette, ou choisissez un autre Tab Brew on : chaque quantité suit, et l'Expected Gravity et les IBU restent les mêmes. Undo la remet comme avant.",
- "What a voice assistant (Alexa, Google Home or Siri, through Home Assistant) calls this Tab. Say \"Open\" and it, for example \"Open Brew House Tab\", and every screen showing the Tabs goes to this Tab. It starts as the Name and the word Tab, and follows the Name until you type your own. Each Voice Command must be Unique. Blank = no Voice Command for this Tab.": "Ce qu’un assistant vocal (Alexa, Google Home ou Siri, par Home Assistant) appelle ce Tab. Dites « Open » suivi de ce nom, par exemple « Open Brew House Tab », et tous les écrans qui montrent les Tabs passent sur ce Tab. Elle commence par le nom du Tab suivi du mot Tab, et suit le nom tant que vous n’en tapez pas une à vous. Chaque Voice Command doit être unique. Vide = aucune Voice Command pour ce Tab."
+ "Tick to resize the whole Recipe up or down. Then type the Brew Length of the new Recipe, or pick another Brew on Tab: every amount follows, and the Expected Gravity and IBU stay the same. Undo puts it back.": "Cochez pour redimensionner toute la recette vers le haut ou vers le bas. Tapez ensuite la Brew Length de la nouvelle recette, ou choisissez un autre Tab Brew on : chaque quantité suit, et l'Expected Gravity et les IBU restent les mêmes. Undo la remet comme avant."
 }
