@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { defaultFolders, findConfigs, summarize, settingsFile, loadSettings, saveSettings, pickFolderScript, pickFileScript, isConfigName, isBackupName, resolveFolder, importFolder, importFileName, IMPORT_LATEST, buildSchemaFile, makeImportCopy, findBruControlTheme, readClues, dropEmptyInterfaces, dropEmptyTabs } from './lib/importer.js';
 import { panelKind, findParts, itemKind, guessPartDetails, cleanPartDetails, PART_PAGES, findVesselDetails, findProbes, findHeaters, guessFermenters, guessChains, connectReport, OPENINGS, COOLING, HEATING, AI_SITES } from './public/importer/connect.js';
 import { bruThemeToLook, themeOf, newTabLook } from './public/themes.js';
-import { openAppWindow, closeAppWindow, importerProfileDir, openInDefaultBrowser } from './lib/appwindow.js';
+import { openAppWindow, closeAppWindow, importerProfileDir, openInDefaultBrowser, windowEnv } from './lib/appwindow.js';
 import { startBrain } from './lib/startbrain.js';
 import { readVersion } from './lib/version.js';
 import { importBruControl } from './lib/bruimport.js';     // the NEW import function, built step by step (Fritz, 2026-11-06)
@@ -475,8 +475,10 @@ async function api(req, res, p, q) {
   }
   // launch the Skynet Panel (OakBarn Brewery, 2026-12-16: "rather than open the Folder, an Icon to launch Skynet"): the same as the Skynet
   // Panel shortcut (lib/startbrain.js): the Brain starts in the Background when it is not running, then its window opens in the default browser
+  // The Importer itself runs with SKYNET_WINDOW=none (its starter opens its window), so the Panel's window is opened with that taken
+  // off (OakBarn Brewery, 2026-12-16: "Skynet Command Prompt started to load but skynet never loaded from the importer")
   if (p === '/api/launch-skynet' && m === 'POST') {
-    startBrain(ROOT, { log: () => {} }).catch(() => {});
+    startBrain(ROOT, { log: () => {}, open: (u, o) => openAppWindow(u, { ...o, env: windowEnv() }) }).catch(() => {});
     return json(res, 200, { ok: true });
   }
   // open the Build page: the imported Tabs, Devices and Widgets in the Skynet Panel's own Build page (kept while the same file is imported)
