@@ -302,6 +302,22 @@ function ask3(title, html, yes, mid, no) {
     d.returnValue = ''; d.showModal(); $('#askYes').focus();
   });
 }
+// a blue pop-up that only tells, with ✔ Acknowledge (the Skynet Panel's blue note look)
+function bluePop(title, html) {
+  return new Promise(ok => {
+    const d = $('#ask'); $('#askTitle').textContent = title; $('#askText').innerHTML = html;
+    $('#askYes').textContent = '✔ Acknowledge'; $('#askMid').classList.add('hidden'); $('#askNo').classList.add('hidden');
+    $('#askYes').onclick = () => d.close('yes');
+    d.classList.add('askBlue');
+    d.onclose = () => { d.classList.remove('askBlue'); ok(); };
+    d.returnValue = ''; d.showModal(); $('#askYes').focus();
+  });
+}
+// The Interface/Ports page's blue pop-up (OakBarn Brewery markup, 2026-12-16: "You missed the hint about needing to review and go to the
+// bottom to accept so a blue Popup when you enter this dialog"), his words with the spelling fixed
+const ITEMS_POP = ['A Final Review of all your entries.', 'You may change the Label here. Any specific items set will require you to fix those on the Dialog where it was set. You can use the blue Hot Spots at the top to jump to that screen.',
+  'The <b>Accept</b> is at the bottom of the screen.', 'And you can change things in Skynet very easily if you need a change, as some of the attributes will be set in Skynet after the file is imported.',
+  'Don\'t Worry, Be Happy!'];
 // Rule 15.1: keeping the BruControl names takes two warnings; No (use the Skynet names) is the default both times
 async function namesChoice() {
   const pick = document.querySelector('input[name=names]:checked')?.value ?? 'skynet';
@@ -989,6 +1005,7 @@ function sub5(which) {
   }
   if (which === 'items') {
     box.innerHTML = itemsHtml(r);
+    bluePop('Interface/Ports: a Final Review', ITEMS_POP.map(t => `<p>${t}</p>`).join(''));      // each time the page is entered
     state.itemPicks ??= {};
     box.oninput = box.onchange = pickInput;
     // Accept: no Label may be blank (on the Tabs being imported); then the names are made again with the Labels

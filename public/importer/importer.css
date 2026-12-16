@@ -77,6 +77,9 @@ body { height: auto; min-height: 100%; }
 #ask { background: var(--panel); color: inherit; border: 1px solid var(--warn); border-radius: 10px; max-width: 620px; }
 #ask::backdrop { background: rgba(0, 0, 0, 0.5); }
 #ask h2 { margin-top: 0; }
+#ask.askBlue { background: #1f4e9c; color: #fafafa; border: 2px solid #fafafa; }      /* the blue pop-up that only tells (the Interface/Ports page, 2026-12-16) */
+#ask.askBlue button { font-weight: 700; }
+#ask.askBlue h2, #ask.askBlue a, #ask.askBlue b, #ask.askBlue [data-g] { color: #fafafa; }
 /* page 6, Connect your brewery */
 .rhyme .verse { margin: 4px 0 8px; line-height: 1.5; }
 .cnCols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }

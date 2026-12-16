@@ -144,7 +144,8 @@ Une étape en **bleu** (soulignée) est une étape déjà atteinte : cliquez des
   Flow Meters, Pressure Sensors (PSI), Hydrometers, Volume Meters, Floats, Vessels, pH Meters, Digital Inputs (DIN), Charts, Other
   items et **Interface/Ports** (chaque élément par son Interface et son Port). Sur ces pages chaque **Label** doit être rempli : **Accept**
   ne continue pas tant qu'il ne l'est pas, et ceux qui sont vides sont marqués en rouge. Sur **Interface/Ports**, vérifiez-les tous, chaque Interface
-  jusqu'à la dernière ligne : son **Accept ▶** est en bas de l'écran, sous le dernier tableau.
+  jusqu'à la dernière ligne : son **Accept ▶** est en bas de l'écran, sous le dernier tableau. Une fenêtre bleue le rappelle chaque fois que vous
+  arrivez sur cette page (une dernière revue : changez un Label ici, corrigez un détail sur sa propre page avec les noms de page bleus en haut), avec **✔ Acknowledge**.
 - **Skynet**, la dernière page : pourquoi essayer d'abord la façon Skynet, comment Skynet et BruControl peuvent vivre côte à côte (un seul à la fois),
   et que toutes vos autres données BruControl (Workspaces, Scripts) sont gardées dans le fichier d'import, pour les amener plus tard. **Next ▶** exporte le fichier.
   Les pages Tabs, Inspectors, Switches, Timers et Alarms et le Summary ne sont pas demandés pour l'instant : ces éléments gardent les premières

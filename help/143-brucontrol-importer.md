@@ -143,7 +143,8 @@ A step in **blue** (underlined) is one you have already reached: click it to go 
   Flow Meters, Pressure Sensors (PSI), Hydrometers, Volume Meters, Floats, Vessels, pH Meters, Digital Inputs (DIN), Charts, Other
   items and **Interface/Ports** (every item by its Interface and Port). On these pages every **Label** must be filled in: **Accept**
   does not go on until it is, and the blank ones are marked in red. On **Interface/Ports**, review them all, every Interface down to
-  the last line: its **Accept ▶** is at the bottom of the screen, under the last table.
+  the last line: its **Accept ▶** is at the bottom of the screen, under the last table. A blue pop-up says so each time you come to
+  this page (a final review: change a Label here, fix a detail on its own page with the blue page names at the top), with **✔ Acknowledge**.
 - **Skynet**, the last page: why to try the Skynet Way first, how Skynet and BruControl can live side by side (one at a time), and that
   all your other BruControl data (Workspaces, Scripts) is saved in the import file, to bring over later. **Next ▶** exports the file.
   The Tabs, Inspectors, Switches, Timers and Alarms pages and the Summary are not asked now: those items keep the Importer's first
