@@ -1,6 +1,9 @@
 // MIT License Granted
 // Copyright (c) OakBarn Brewery 2026
 import { HYDRO_MODELS, HYDRO_MODEL_KEYS, TILT_COLOR_NAMES } from '../hydrometer.js';
+import { DIGITAL_INPUT_KINDS, TEMP_PROBE_KINDS, ANALOG_SENSOR_KINDS } from '../devicekinds.js';
+import { HEAT_METHODS } from '../heatmethod.js';
+import { POT_FLOAT_NC } from '../vesselpot.js';
 // Connect your brewery (Rule 15.4, Fritz 2026-11-07): how the valves and pumps join the vessels. Used by the Importer's page
 // (public/importer/importer.js) and its server (importer.js), so both work the same way (one source). No AI is used here: the
 // guesses come from the item names, the BruControl Scripts and where BruControl had each item; the brewer checks every one.
@@ -74,43 +77,12 @@ export const PUMP_MODELS = [PICK, ['march809', 'March 809 (AC)'], ['march815', '
 // a pump model made for one voltage only fills in its Power by itself (OakBarn Brewery, 2026-11-08: "If a Pump only has one voltage
 // option, fill in the voltage automatically"); "12 or 24 V DC" and "(AC)" (120 or 240 V) are left for the brewer to pick
 export const onePower = model => { const m = /\((12|24) V DC\)$/.exec(PUMP_MODELS.find(([k]) => k === model)?.[1] ?? ''); return m ? 'dc' + m[1] : ''; };
-const VOLTS = [PICK, ['dc5', '5 V DC'], ['dc12', '12 V DC'], ['dc24', '24 V DC'], ['ac120', '120 V AC'], ['ac240', '240 V AC'], USER];
-// the Skynet probe types (public/naming.js, Device Type IDs for a temperature probe)
-const PROBES = [PICK, ['1W', 'OneWire (DS18B20)'], ['RTD', 'RTD (PT100 or PT1000)'], ['TC', 'Thermocouple (MAX31855 / MAX31856 board)'], ['10KNTC', '10K NTC thermistor (BCS-462 / BruControl type)'],
-  ['5KNTC', '5K NTC thermistor'], ['50KNTC', '50K NTC thermistor'], ['100KNT', '100K NTC thermistor (3D printer type)'], ['NTC', 'Other NTC thermistor'], ['LM35', 'LM35 (analog)'], ['TMP36', 'TMP36 (analog)'], USER];
-// the Skynet valves (docs/Device_Library.md 4.3 to 4.6a)
-const VALVES = [PICK, ['mbv', 'Skynet Motorized Ball Valve'], ['mbfv', 'Skynet Motorized Butterfly Valve'], ['mbvUser', 'User Defined Motorized Ball Valve'],
-  ['hot', 'High Temperature Electric Valve'], ['kld20t', 'Skynet KLD20T Proportional Valve (0-100 %)'], ['propUser', 'User Defined Proportional Valve (0-100 %)'],
-  ['solenoid', 'Solenoid Valve (liquid)'], ['gas', 'Solenoid Gas Valve'], USER];
-// how the valve is built into the manifold: its connection to the pipes, not the thread on the valve itself
-// the Skynet Panel's kinds for an item no other page takes (OakBarn Brewery, 2026-12-15)
-const OTHER_TYPES = [PICK, ['igniter', 'Igniter (Gas Burner)'], ['contactor', 'Contactor (Heating Element power)'], ['rimsControl', 'RIMS Control (Heating Element)'],
-  ['fan', 'Fan'], ['alarm', 'Alarm Light / Buzzer'], ['light', 'Light / Lamp'], ['digitalOut', 'Digital Output (On / Off)'], ['pwmOut', 'PWM Output'],
-  ['analogIn', 'Analog Input'], USER];
-const CONNECTIONS = [PICK, ['tc', 'TC (Tri-Clamp)'], ['npt', 'NPT (US tapered thread)'], ['bsp', 'BSP (British thread)'], USER];
-// sizes up to 4 inch, in inches with millimeters, and the metric (DN) sizes, whatever units were picked (OakBarn Brewery, 2026-11-08)
-const SIZES = [PICK, ...[['1/8', 0.125], ['1/4', 0.25], ['3/8', 0.375], ['1/2', 0.5], ['3/4', 0.75], ['1', 1], ['1 1/4', 1.25], ['1 1/2', 1.5], ['2', 2], ['2 1/2', 2.5], ['3', 3], ['4', 4]]
-  .map(([t, n]) => [String(n), `${t} inch (${Math.round(n * 25.4 * 10) / 10} mm)`]),
-  ...[6, 8, 10, 15, 20, 25, 32, 40, 50, 65, 80, 100].map(n => ['mm' + n, `${n} mm (DN${n})`]), USER];
-const FLOW_METERS = [PICK, ['hall', 'Hall effect (paddle wheel, like the YF-S201)'], ['turbine', 'Turbine'], ['ovalGear', 'Oval gear (positive displacement)'],
-  ['magnetic', 'Magnetic (mag meter)'], ['ultrasonic', 'Ultrasonic'], ['thermal', 'Thermal mass'], ['vortex', 'Vortex'], USER];
-const PH_METERS = [PICK, ['ph4502', 'Analog pH board (PH-4502C or similar)'], ['gravity', 'DFRobot Gravity pH'], ['atlas', 'Atlas Scientific EZO pH (I2C or serial)'], ['handheld', 'Hand-held pH meter (read by hand)'], USER];
-const SIGNALS = [PICK, ['v5', 'Analog 0-5 V'], ['v33', 'Analog 0-3.3 V'], ['v10', 'Analog 0-10 V'], ['ma', '4-20 mA'], ['i2c', 'I2C'], ['serial', 'Serial (UART)'], ['none', 'None (read by hand)'], USER];
-const PRESSURE = [PICK, ['transducer', 'Pressure transducer (0.5-4.5 V)'], ['transmitter', 'Pressure transmitter (4-20 mA)'], ['i2c', 'I2C pressure sensor'], ['switch', 'Pressure switch (on / off)'], ['spunding', 'Spunding valve with a sensor'], USER];
 // the Panel's Hydrometer Templates (Rule 6.25, public/hydrometer.js). A Glass hydrometer or a Refractometer is read by hand: in Skynet that
 // is the Process command take_reading, not a Device (OakBarn Brewery, 2026-11-09: "Glass and Refractometer Readings are external")
 // a Tilt, Tilt Pro or Tilt Pro Mini: told apart by its Color (Rule 6.25)
 export const isTiltKind = k => HYDRO_MODELS[k]?.idBy === 'color';
-const HYDROS = [PICK, ...HYDRO_MODEL_KEYS.map(k => [k, HYDRO_MODELS[k].label]), USER];
+const HYDROS = [PICK, ...HYDRO_MODEL_KEYS.map(k => [k, HYDRO_MODELS[k].label])];      // the Panel's Templates, no other choice
 const TILT_COLORS = [PICK, ...TILT_COLOR_NAMES.map(c => [c, c])];
-const VOLUMES = [PICK, ['scale', 'Load cells (a scale)'], ['ultrasonic', 'Ultrasonic level sensor'], ['pressureLevel', 'Pressure (liquid height) sensor'], ['float', 'Float level sensor (many steps)'], ['flowTotal', 'Flow meter total'], ['sight', 'Sight glass (read by hand)'], USER];
-// the boxes a type needs, or not (Rule 18.33): a meter that counts pulses needs its Pulses; a level sensor that sends a signal needs
-// the Most it reads to scale it
-const PULSE_METERS = new Set(['hall', 'turbine', 'ovalGear']);
-const SCALED_LEVELS = new Set(['ultrasonic', 'pressureLevel', 'float']);
-const CONTACT = [PICK, ['no', 'Normally Open (closes when it is made)'], ['nc', 'Normally Closed (opens when it is made)']];
-const DIN_TYPES = [PICK, ['DI', 'Direct Input (plain)'], ['DIN', 'DIN momentary push button (one trigger per press)'], ['PB', 'Push button (ON only while held)'], ['Toggle', 'Toggle button (press ON, press again OFF)'],
-  ['Latch', 'Latching input (ON until reset)'], ['FlowSw', 'Flow switch'], ['Intlk', 'Door / lid / safety interlock'], ['EStop', 'Emergency stop'], ['Leak', 'Leak sensor'], ['Count', 'Pulse counter'], USER];
 // The Control Type columns (OakBarn Brewery, 2026-11-08: "Speed becomes Control Type"): one numbered column per control method,
 // each with a tick box, and a last column that picks the Primary method by its number. A method that is not recommended for the
 // kind of item unticks itself and says why, with a button to use it anyway. On/Off is always allowed (Rule 6.19).
@@ -120,12 +92,26 @@ const PUMP_WHY = 'A pump is not run this way. This method switches the pump on a
 // controlled by nothing else (OakBarn Brewery, 2026-11-08: "On/Off column should be On/Off Only ... Every heater has on off as the means
 // to turn it on")
 // a Heating Element's full on / off is Direct (OakBarn Brewery, 2026-11-09: "On/Off Change to Direct", Rule 6.19); a pump's stays On/Off
-export const methodName = (kind, k) => (kind === 'heater' || kind === 'burner') && k === 'onoff' ? 'Direct Only' : METHOD_COLS.find(m => m[0] === k)?.[1] ?? k;
+// a heater's methods in the Panel's own words (public/heatmethod.js: Direct, PWM, Duty Cycle ...), as its Primary Heating Method list shows them
+export const methodName = (kind, k) => (kind === 'heater' || kind === 'burner') ? HEAT_METHODS.find(m => m[0] === k)?.[1] ?? k : METHOD_COLS.find(m => m[0] === k)?.[1] ?? k;
 export const NOT_RECOMMENDED = {
   pump: { dutyCycle: PUMP_WHY, pid: PUMP_WHY, deadband: PUMP_WHY, precise: PUMP_WHY },
   burner: { pwm: 'A gas valve has no speed: it is open or shut. A burner is run by On/Off, Duty Cycle, Hysteresis, PID or Deadband.', precise: 'A gas valve is open or shut: Precise sets a % of power, which a gas valve cannot do.' },
   heater: { pwm: 'A heating element has no speed. Speed (PWM) is for a pump, a fan or a motor. A heater on a PWM pin is run by Duty Cycle, PID, Deadband or Precise, which work out its % for you.' },
 };
+// The Skynet Panel's own lists (OakBarn Brewery, 2026-12-16: "Ensure that any method of choosing something uses the same nomenclature as
+// Skynet Panel ... Any DDLB in the Importer should match the one in Skynet and not offer different choices"): each choice is the Panel's
+// own words (public/devicekinds.js, the Add menu), and the answer sets the same settings the Panel's Add menu does (importer.js)
+const kindList = kinds => kinds.map(([l]) => [l, l]);
+export const PANEL_PROBES = [['', 'Choose Probe'], ...kindList(TEMP_PROBE_KINDS)];      // the Probe Type standard: Choose Probe first
+export const PANEL_INPUTS = [PICK, ...kindList(DIGITAL_INPUT_KINDS)];
+export const PANEL_ANALOG = [PICK, ...kindList(ANALOG_SENSOR_KINDS.filter(k => k[1] === 'analogIn'))];
+export const PANEL_VALVE_TYPES = [PICK, ['electric', 'Electro_Mechanical (switched by its pin)'], ['manual', 'Manual (turned by hand: a Process shows a pop-up and waits for Done)']];
+export const PANEL_DIRECTIONS = [PICK, ['electric', 'Heating'], ['cool', 'Cooling']];
+export const PANEL_CONTACTS = [PICK, ...POT_FLOAT_NC];
+// the Panel's kind of Device for a choice above: [words, type, Type ID, settings]
+export const panelKind = words => [...DIGITAL_INPUT_KINDS, ...TEMP_PROBE_KINDS, ...ANALOG_SENSOR_KINDS].find(([l]) => l === words) ?? null;
+const findKind = (kinds, test) => kinds.find(k => test(k[3] ?? {}, k[0]))?.[0] ?? '';
 // Which boxes are mandatory (Rule 18.33, OakBarn Brewery 2026-11-09: "If something is needed for something to work, like a Hall Effect
 // Flow Meter, that field cannot become blank ... Volts, Amps, Watts might be good info for a User to look at, but they do not affect the
 // Program or an Arduino"): a box the program or the board needs is mandatory; handy information is optional. A box needed by some types
@@ -138,30 +124,22 @@ export const PART_PAGES = [
   // "Heating Elements is not a good name for both Heating and Cooling, maybe Electric Temperature Control" (OakBarn Brewery, 2026-12-16):
   // the Importer page only; the Panel's Heating Element Device keeps its name
   { kind: 'heater', title: 'Electric Temperature Control', one: 'Electric heater or cooler', methods: true, fields: [
-    { k: 'source', name: 'Heats or Cools', list: [PICK, ['electric', 'Heats (electric Heating Element)'], ['cool', 'Cools (freezer, glycol, chiller)']] }] },
+    { k: 'source', name: 'Direction', list: PANEL_DIRECTIONS }] },
   // Gas Burners (OakBarn Brewery, 2026-12-15): like the Panel, the Gas Valve IS the Burner, with its Igniter built in
   { kind: 'burner', title: 'Gas Burners', one: 'Gas Burner', fields: [] },
+  // every answer below reaches Skynet (OakBarn Brewery, 2026-12-16: "Make sure that all answers in the import interview are transferred to
+  // Skynet"); a box with no place in the Panel is not asked
   { kind: 'probe', title: 'Temperature Probes', one: 'Probe', fields: [
-    { k: 'probe', name: 'Probe type', list: PROBES }] },
-  // Only Connection Type and Size must be filled in on a valve: they change how it is drawn; Valve type and Voltage are good to know
-  // (OakBarn Brewery, 2026-11-09: "Connection Type and size mandatory Other Fields not"). The top of the page sets all three on every
-  // line at once (setAll).
-  { kind: 'valve', title: 'Valves', one: 'Valve', setAll: ['connection', 'size', 'volts'], fields: [
-    { k: 'valve', name: 'Valve type', list: VALVES, optional: true },
-    { k: 'connection', name: 'Connection Type', list: CONNECTIONS, optional: true, help: 'How the valve is built into your manifold: the connection it has to the pipes, not the thread on the valve itself. A BSP valve with a BSP to NPT adapter and a female TC on each end is a TC valve, because it joins the manifold with Tri-Clamps.' },
-    { k: 'size', name: 'Size', list: SIZES, optional: true },      // Connection Type and Size are information only, not required (OakBarn Brewery, 2026-12-15)
-    { k: 'volts', name: 'Voltage', list: VOLTS, optional: true }] },
+    { k: 'probe', name: 'Probe Type', list: PANEL_PROBES }] },
+  { kind: 'valve', title: 'Valves', one: 'Valve', fields: [
+    { k: 'valve', name: 'Valve type', list: PANEL_VALVE_TYPES, optional: true }] },
   { kind: 'flow', title: 'Flow Meters', one: 'Flow Meter', fields: [
-    { k: 'meter', name: 'Meter type', list: FLOW_METERS },
-    { k: 'pulses', name: 'Pulses per Gallon or Liter', number: true, optional: true, need: d => d.meter ? PULSE_METERS.has(d.meter) : undefined,
-      notUsed: 'Not used by this kind of meter: only a meter that counts pulses has it', blank: 'The Pulses per Gallon or Liter cannot be left blank: the program needs it to count the flow.' }] },
+    { k: 'pulses', name: 'Pulses per unit (from the meter\'s data sheet)', number: true, optional: true }] },
   { kind: 'ph', title: 'pH Meters', one: 'pH Meter', fields: [
-    { k: 'meter', name: 'pH meter type', list: PH_METERS, optional: true },
-    { k: 'signal', name: 'Signal to the board', list: SIGNALS }] },
+    { k: 'signal', name: 'Device type', list: PANEL_ANALOG, optional: true }] },
   { kind: 'pressure', title: 'Pressure Sensors (PSI)', one: 'Pressure Sensor', fields: [
-    { k: 'sensor', name: 'Sensor type', list: PRESSURE },
-    { k: 'range', name: 'Highest pressure it reads (psi or bar)', number: true, optional: true, need: d => d.sensor ? d.sensor !== 'switch' : undefined,
-      notUsed: 'Not used by a Pressure switch: it is only on or off', blank: 'The Highest pressure it reads cannot be left blank: the program needs it to turn the signal into psi or bar.' }] },
+    { k: 'sensor', name: 'Device type', list: [...PANEL_ANALOG, ...kindList(DIGITAL_INPUT_KINDS)], optional: true },
+    { k: 'range', name: 'Value at highest signal', number: true, optional: true }] },
   { kind: 'hydro', title: 'Hydrometers', one: 'Hydrometer', fields: [
     { k: 'hydro', name: 'Hydrometer type', list: HYDROS },
     // Tilt Color and Hardware ID are mandatory (OakBarn Brewery, 2026-11-09): a Tilt must have its Color, every other kind its
@@ -171,18 +149,16 @@ export const PART_PAGES = [
     { k: 'hwId', name: 'Hardware ID (not a Tilt: its Name or ID)', text: true, optional: true, need: d => d.hydro ? !isTiltKind(d.hydro) : undefined,
       notUsed: 'Not used by this kind of hydrometer: a Tilt is told apart by its Color' }] },
   { kind: 'volume', title: 'Volume Meters', one: 'Volume Meter', fields: [
-    { k: 'meter', name: 'How it measures', list: VOLUMES },
-    { k: 'most', name: 'Most it reads (Gallons or Liters)', number: true, optional: true, need: d => d.meter ? SCALED_LEVELS.has(d.meter) : undefined,
-      notUsed: 'Not used by this way of measuring: only an Ultrasonic, Pressure or Float level sensor needs it', blank: 'The Most it reads cannot be left blank: the program needs it to turn the signal into Gallons or Liters.' }] },
+    { k: 'meter', name: 'Device type', list: PANEL_ANALOG, optional: true },
+    { k: 'most', name: 'Value at highest signal', number: true, optional: true }] },
   // only the Contact reaches Skynet (OakBarn Brewery, 2026-12-16: "Make sure that the Float Type and Contact are updated in Skynet Panel"):
   // it is the Float's Active Low (Normally Closed = Active Low); the Panel's Float / level switch has no Float type, so it is not asked
   { kind: 'float', title: 'Floats', one: 'Float', fields: [
-    { k: 'contact', name: 'Contact', list: CONTACT }] },
+    { k: 'contact', name: 'Contact', list: PANEL_CONTACTS }] },
   { kind: 'din', title: 'Digital Inputs (DIN)', one: 'Digital Input', fields: [
-    { k: 'input', name: 'Input type', list: DIN_TYPES }] },
-  // what each item left is in the Skynet Panel (OakBarn Brewery, 2026-12-15: "And ones left more like the Skynet panel"), a guess from its name
-  { kind: 'other', title: 'Other items', one: 'Item', fields: [
-    { k: 'what', name: 'Skynet type', list: OTHER_TYPES, optional: true, help: 'What this item is in Skynet: the Panel Device it becomes. A guess from its name; change it if it is wrong.' }] }];
+    { k: 'input', name: 'Device type', list: PANEL_INPUTS }] },
+  // Other items: Label, Show, Belongs on and Import only; the old Skynet type box did not reach Skynet (OakBarn Brewery, 2026-12-16)
+  { kind: 'other', title: 'Other items', one: 'Item', fields: [] }];
 // the order of the pages (OakBarn Brewery markup, 2026-12-15: "Note the order of the dialogs"); the Vessels page comes after Floats
 const PAGE_ORDER = ['pump', 'heater', 'burner', 'probe', 'valve', 'flow', 'pressure', 'hydro', 'volume', 'float', 'ph', 'din', 'other'];
 PART_PAGES.sort((a, b) => PAGE_ORDER.indexOf(a.kind) - PAGE_ORDER.indexOf(b.kind));
@@ -232,20 +208,23 @@ export function guessPartDetails(e, kind) {
     return { gas: /natural|(^|[^a-z])ng([^a-z]|$)/i.test(t) ? 'ng' : /low ?pressure|lp ?reg/i.test(t) ? 'lplp' : /propane|high ?pressure/i.test(t) ? 'hplp' : '',
       igniter: '', flameOut: '', methods: [...new Set(['onoff', start])], primary: start };
   }
-  if (kind === 'probe') return { probe: e.type === 'temperature' ? '1W' : /pt ?100|rtd/i.test(t) ? 'RTD' : /ntc|thermistor/i.test(t) ? '10KNTC' : '' };
-  if (kind === 'valve') return { valve: /burner|(^|[^a-z])gas([^a-z]|$)/i.test(t) ? 'gas' : /solenoid/i.test(t) ? 'solenoid' : /butterfly/i.test(t) ? 'mbfv' : e.type === 'pwmOut' || /(^|[^a-z])pv ?\d/i.test(t) ? 'propUser' : /mbv|motor|ball|(^|[^a-z])v\d/i.test(t) ? 'mbv' : '',
-    connection: /npt/i.test(t) ? 'npt' : /bsp/i.test(t) ? 'bsp' : /(^|[^a-z])tc([^a-z]|$)|tri ?clamp/i.test(t) ? 'tc' : '', size: '', volts: /24 ?v/i.test(t) ? 'dc24' : /12 ?v/i.test(t) ? 'dc12' : '' };
-  if (kind === 'other') return { what: /ignit/i.test(t) ? 'igniter' : /contactor/i.test(t) ? 'contactor' : /rims/i.test(t) && /control/i.test(t) ? 'rimsControl'
-    : /fan/i.test(t) ? 'fan' : /alarm|buzz|siren|beep/i.test(t) ? 'alarm' : /lamp|light|led/i.test(t) ? 'light'
-    : e.type === 'digitalOut' ? 'digitalOut' : e.type === 'pwmOut' ? 'pwmOut' : e.type === 'analogIn' ? 'analogIn' : '' };
-  if (kind === 'flow') return { meter: /hall|yf-?s/i.test(t) ? 'hall' : '', pulses: '' };
-  if (kind === 'ph') return { meter: /atlas|ezo/i.test(t) ? 'atlas' : '', signal: e.type === 'analogIn' ? 'v5' : '' };
-  if (kind === 'pressure') return { sensor: e.type === 'analogIn' ? 'transducer' : e.type === 'digitalIn' ? 'switch' : '', range: '' };
+  if (kind === 'probe') {      // the Panel's Probe Type this item already has (BruControl's probe kind), else by its name
+    // BruControl's NTC probes carry their own Steinhart-Hart numbers and no Beta: the Panel's BCS-462 type (BruControl's kind of probe)
+    const has = e.type === 'temperature' && e.sensor ? (e.sensor === 'ntc' && !e.beta ? findKind(TEMP_PROBE_KINDS, x => x.beta === 3977)
+      : findKind(TEMP_PROBE_KINDS, x => x.sensor === e.sensor && (!x.r0 || x.r0 === e.r0) && (!x.beta || x.beta === e.beta))) : '';
+    return { probe: has || (/pt ?1000/i.test(t) ? findKind(TEMP_PROBE_KINDS, x => x.sensor === 'pt1000') : /pt ?100|rtd/i.test(t) ? findKind(TEMP_PROBE_KINDS, x => x.sensor === 'pt100')
+      : /ntc|thermistor|10k/i.test(t) ? findKind(TEMP_PROBE_KINDS, x => x.sensor === 'ntc') : e.type === 'temperature' ? findKind(TEMP_PROBE_KINDS, x => x.sensor === 'ds18b20') : '') };
+  }
+  if (kind === 'valve') return { valve: e.valveType === 'manual' || /manual|hand/i.test(t) ? 'manual' : 'electric' };
+  if (kind === 'other') return {};
+  if (kind === 'flow') return { pulses: Number.isFinite(e.pulsesPerUnit) ? e.pulsesPerUnit : '' };
+  if (kind === 'ph') return { signal: e.type === 'analogIn' ? findKind(ANALOG_SENSOR_KINDS, x => x.units === 'pH') : '' };
+  if (kind === 'pressure') return { sensor: e.type === 'analogIn' ? findKind(ANALOG_SENSOR_KINDS, x => x.units === 'psi') : e.type === 'digitalIn' ? findKind(DIGITAL_INPUT_KINDS, x => x.mode === 'switch') : '', range: Number.isFinite(e.rangeHigh) ? e.rangeHigh : '' };
   if (kind === 'hydro') return { hydro: e.model || (/tilt ?pro/i.test(t) ? 'tiltPro' : /tilt/i.test(t) ? 'tilt' : /ispindel/i.test(t) ? 'ispindel' : /gravitymon/i.test(t) ? 'gravitymon' : /rapt/i.test(t) ? 'raptPill' : /plaato/i.test(t) ? 'plaato' : ''),
     color: e.color || TILT_COLOR_NAMES.find(c => new RegExp(`\\b${c}\\b`, 'i').test(t)) || '', hwId: e.hwId || '' };
-  if (kind === 'volume') return { meter: e.type === 'scale' || /scale|load/i.test(t) ? 'scale' : '', most: '' };
+  if (kind === 'volume') return { meter: e.type === 'analogIn' ? findKind(ANALOG_SENSOR_KINDS, x => x.units === 'L') : '', most: Number.isFinite(e.rangeHigh) ? e.rangeHigh : '' };
   if (kind === 'float') return { contact: e.activeLow === true ? 'nc' : e.activeLow === false ? 'no' : '' };
-  if (kind === 'din') return { input: { momentary: 'DIN', latch: 'Latch', toggle: 'Toggle', counter: 'Count' }[e.mode] ?? (FLOATW.test(t) ? '' : '') };
+  if (kind === 'din') return { input: findKind(DIGITAL_INPUT_KINDS, x => x.mode === (e.mode || 'switch')) };
   return {};
 }
 // keep only known answers (for the saved Schema); a User defined answer keeps its words (<key>User)

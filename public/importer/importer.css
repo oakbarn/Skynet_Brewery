@@ -146,7 +146,8 @@ body.cnFullOpen { overflow: hidden; }
 .vesTable input.num { width: 4.5em; }
 .vesTable td, .vesTable th { padding: 4px 6px; }
 .vesTable select { max-width: 11em; }
-body.wideStep main { max-width: 1500px; }
+/* the wide tables get the whole window, so no sideways scroll bar (Rule 2.84; OakBarn Brewery, 2026-12-16: "Make Dialog wider so no horizontal scrolling") */
+body.wideStep main { max-width: none; padding-left: 16px; padding-right: 16px; }
 .vesTable input.vName { width: 9em; }
 /* the vessels are named, sided, added and removed on the Vessels step now (OakBarn Brewery, 2026-11-08); here only their template */
 #cnVessels .cnTable, #cnAddVessel { display: none; }
@@ -195,3 +196,11 @@ main input.blankLabel, main input.blankField, main select.blankField { border: 2
 
 /* the one-program-at-a-time caveat on the Names page (OakBarn Brewery, 2026-12-15: "Big Red Caveat") */
 .bigCaveat { color: var(--bad); font-weight: 700; font-size: 1.15rem; margin-top: 0; }
+/* no sideways scroll bar on the Importer tables (Rule 2.84; OakBarn Brewery, 2026-12-16): long BruControl names, Display Names and
+   Skynet Names wrap inside their column, and a list is never wider than its column */
+.itemTable td { max-width: 17em; overflow-wrap: anywhere; }
+.itemTable td select { max-width: 100%; }
+.itemTable code.nmLabel { word-break: break-all; }
+/* the Interface/Ports page (OakBarn Brewery, 2026-12-16: "Explain that the user needs to review them all and that the Accept button is at the bottom of the screen") */
+.reviewAll { border-left: 4px solid var(--warn); padding-left: 10px; }
+.skynetText p { font-size: 16px; line-height: 1.5; max-width: 1100px; }
