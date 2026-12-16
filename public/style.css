@@ -235,6 +235,8 @@ button.big { min-height: 54px; min-width: 110px; font-size: 20px; font-weight: 6
 button.big.onb { color: var(--ok); } button.big.offb { color: var(--bad); }
 button.big.cur { outline: 3px solid var(--accent); }
 #valDlg { width: min(460px, 94vw); padding: 18px; }
+#valDlg.vdRed { border: 3px solid var(--bad); }      /* the red short-cycling pop-up (a cooling method not recommended, 2026-12-16) */
+#valDlg.vdRed .vdTitle { color: var(--bad); }
 .vdTitle { font-size: 20px; font-weight: 700; margin-bottom: 14px; }
 .vdBtns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
 .vdRow { display: flex; gap: 10px; align-items: center; }
@@ -1235,8 +1237,12 @@ dialog.imgOpenDlg h3 { margin: 0; }
 .rcDaughters { flex: 3 1 520px; display: flex; flex-direction: column; gap: 12px; }
 .rcLegend { flex: 1 1 300px; display: flex; flex-direction: column; gap: 20px; justify-content: flex-end; }
 .rcDRow { display: flex; align-items: center; gap: 22px; font-family: Georgia, serif; font-weight: 600; }
-.rcTabBtn { flex: none; min-width: 6.5em; background: #fafafa; color: #000; font-family: system-ui, sans-serif; font-weight: 800; border: 3px solid #111; border-bottom: none;
-  border-radius: 12px 12px 0 0; padding: 6px 14px; box-shadow: 18px 3px 0 -15px #111; cursor: pointer; }
+.rcTabBtn { flex: none; min-width: 6.5em; background: linear-gradient(#ffffff, #d9d9d9); color: #000; font-family: system-ui, sans-serif; font-weight: 800; border: 2px solid #111;
+  border-radius: 8px; padding: 6px 14px; box-shadow: 0 3px 0 #555, 0 4px 6px rgba(0,0,0,.45); cursor: pointer; }      /* they look like buttons (2026-12-16: "All of the recipe tabs to buttons") */
+.rcGristmark { color: #8cc4ff; font-weight: 700; text-decoration: underline; margin-left: 6px; white-space: nowrap; }
+.rcFlowTop { margin: 0 0 8px; }
+.rcTabBtn:hover { background: linear-gradient(#ffffff, #ececec); }
+.rcTabBtn:active { transform: translateY(2px); box-shadow: 0 1px 0 #555; }
 .rcTabDemo { cursor: default; font-family: Georgia, serif; }
 /* every Daughter Tab button the same size as the widest (Panel Update 9, item 33a) */
 .rcDaughters .rcTabBtn { width: 13em; text-align: center; }

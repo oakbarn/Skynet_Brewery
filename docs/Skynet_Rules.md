@@ -4596,6 +4596,15 @@ off (OakBarn Brewery, 2026-11-09: "On/Off Change to Direct").
 - **PID % is always two digits** ("have the % as 2 digits always unless 100%"): 00 % to 99 %, then 100 %.
 - **Hysteresis idle, Heat and Cool are the same width** ("have idle, Heat and Cool all the same size so it does not jump"): what an
   Element is doing sits in a box as wide as the longest word it can show, with even-width digits, so its SV box never moves.
+- **Recommended or not, by what it does** (OakBarn Brewery, 2026-12-16: "For cooling PID and Precise should be not recommended and come
+  with a red Pop Up about short cycling. The Hysteresis should get Recommended beside it for cooling. Different for Heating. And see that
+  is the same in the Skynet Panel"): ONE list (public/heatmethod.js methodAdvice) for the Panel and the Importer. Cooling (a plus Offset;
+  the Importer's Direction Cooling): **Hysteresis (Recommended)**; PWM, Duty Cycle, PID, Deadband, Precise **(not recommended)**, as they
+  switch by a % in short windows and short cycle a compressor; Direct no mark. Picking one shows ONE red pop-up (once per Device and
+  method: Use it anyway / Go back). Heating: no marks (PWM is a heater method too). Heats AND cools on one probe ("when Both Heating and
+  Cooling in Fermentation, Deadband Recommended") = the Fermentor Control (Rule 6.30), shown in the Importer as **Dead Band (heat and
+  cool, 2 Ports) (Recommended)**, the Setup Interview's words; the single-output Deadband method is not it. An imported cooler shows
+  Direction Cooling and Offset (+) in the Panel, and a Process may keep its plus Offset.
 Help 150.
 
 6.20 **Electrical warning** (Fritz, 2026-11-08: "WE wi;; give a General warning about electricty and that we are not
@@ -7633,8 +7642,17 @@ the warnings based on that"). Every Equipment Profile, and every Tab's own Equip
 (named like the Recipe's Brew Length box): the biggest batch into the fermenter that equipment brews, kept in liters, shown in the Units.
 **Empty = no limit**, no warning (a new profile starts empty).
 1. **The one warning:** when the Brew Day starts (`ask_recipe`, Rule 16.14), a Recipe whose Brew Length is over its **Brew on** Tab's
-   Maximum Brew Length gets **one** pop-up (Rule 16.5) saying the batch, the Tab and its maximum, with **Done** to brew anyway (brewers
-   know their equipment; nothing is blocked, Design: one warning only).
+   Maximum Brew Length gets **one** pop-up saying the batch, the Tab and its maximum: "Import a different Recipe, or Resize this one on
+   the next screen" (OakBarn Brewery, 2026-12-16: "change this Popup to say either Import a different Recipe or Resize this one on the
+   next screen with 2 buttons: Import New or Resize"; **CHANGED 2026-12-16**, no brew anyway: "It has to be B because all calculations
+   are based on both the brewery size and the recipe"; "the resize should be here and prevalent and cannot proceed [until] resized").
+   **Import New** opens the Recipe tab and its IMPORT; **Resize** opens the Recipe tab with a blue **Resize Recipe** pop-up ("When
+   Resize have a Blue Pop Up with Resize Recipe with both the Resize and Re Import again. Click Resize and the Brew Length Changed to
+   Zero. Once changed to > 0, another Blue Popup to say Resize to n gallons (litres)? If yes, then Resize"; "If No, Brew Length Zero
+   again"; "where n is the new brew length"): ↔ Resize shows the Brew Length as 0 (the Recipe is not changed yet); a new Brew Length
+   over 0 asks "Resize to n gallons (liters)?"; Yes resizes (Rule 17.26), No shows 0 again; 📥 Re Import opens IMPORT. Then Save. The Process waits until a Recipe comes in
+   (IMPORTed, opened or saved) and checks it again: it fits, the Brew Day goes on; still too big, the same pop-up. There is no brew
+   anyway: a Recipe over its Brew on Tab's Maximum Brew Length never brews (picking a bigger Brew on Tab also fits it).
 2. **Brew on set by the size (the autoset):** a Recipe that comes in with no Brew on Tab of this Schema (IMPORT, API import, NEW) is
    brewed on the Tab with the **smallest Maximum Brew Length that holds its Brew Length**. No Tab fits, or no Tab has one: Brew on starts
    as Rule 17.13 says. A Recipe that already has its Brew on Tab keeps it, and the brewer can always pick another.
@@ -7652,8 +7670,28 @@ Recipe tab's **Brew Length** box (not saved; Undo puts the Recipe back as saved)
    Efficiency leaves them as they are.
 3. The Expected Gravity and IBU stay the same (same gravity, same hop mg per liter). The PreBoil Volume keeps its difference to the Brew
    Length (boil off and losses do not grow with the batch); the Strike and Sparge numbers are worked out again (as Calculate, with no save).
-Not ticked, the Brew Length is a plain number, as before. Help 99. **Both programs:** the BruControl Import has no Recipes; nothing
+Not ticked, the Brew Length is a plain number, as before. The tick stays as the manual way ("The little box can stay as a manual
+thing to resize and explain that in Help", 2026-12-16); the Brew Day's Resize (Rule 17.25) uses the blue Resize Recipe pop-ups. The
+Recipe tab's Daughter Tab buttons (HOPs, Grain, Yeast ...) look like buttons ("All of the recipe tabs to buttons"). Help 99. **Both programs:** the BruControl Import has no Recipes; nothing
 changes there.
+
+17.27 **Next and Calculate, one Recipe tab after another** (OakBarn Brewery, 2026-12-16, typos fixed: "a Next Button rather than
+Calculate at first. The Next goes to Hops and when Calculate is done on the Hops Page, goes to next in order. If there are no Pre or
+Post Boil Hops, Next Button. If some (or some added manually), Calculate, then on to next tab. Drops is read only and needs a Back that
+returns to the Hop Page. If no changes, there is a NEXT Button. If a Change is Made, a Calculate Button replaces the Next. And follow
+this format and sequence all the way to Recipe Steps"; "Integrate a link to a website called Gristmark on the Page somewhere at the
+Top. Gristmark is a recipe program. If installed locally, a Link to it"; "If they have an Icon we can use it").
+1. **The order:** the Recipe tab, HOPs, Pre and Post Boil Hops, Drops, Grain, Fermentable, Yeast, Adjuncts, Waters, MASH, Recipe Steps;
+   the tabs the Recipe Level does not show (Rule 17.11) are passed over.
+2. **One button in the place of Calculate** (the Recipe tab's Calculate place, the hop tabs' top right, the top right and bottom of the
+   other tabs): **Next ▶** while nothing on the page has changed (it goes to the next tab); **Calculate** once anything changes (it works
+   out and saves the whole Recipe as before, then goes to the next tab; a hop with no Actual AAU stays on its page with its warning).
+   On Recipe Steps, the last, it is **✔ Done** (or Calculate) and goes back to the Recipe tab.
+3. **Drops** is read only: **◀ Back** returns to the Hops tab, Next ▶ goes on.
+4. **Gristmark ↗** at the top of the Recipe tab opens https://app.gristmark.com/ (a free recipe program in the browser; installed from
+   the browser as an app, the same link opens it) in a new browser tab. A plain text link: its logo is Gristmark's, used only with their
+   written OK (Rule 9.12). Its recipes come in through IMPORT as BeerXML.
+Help 99. **Both programs:** the BruControl Import has no Recipes; nothing changes there.
 
 ## 18. General Dialog Rules
 
@@ -9128,6 +9166,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-16: Importer Interface/Ports page: a blue pop-up each time the page is entered (OakBarn Brewery markup: "You missed the hint about needing to review and go to the bottom to accept so a blue Popup when you enter this dialog"), his words with spelling fixed (final review, change a Label here, fix set items on their own page via the blue Hot Spots at the top, Accept at the bottom, more can be set in Skynet after import, "Don't Worry, Be Happy!"), ✔ Acknowledge. Help 143 (and French). Checked against both programs: Importer only. (thread "Add your note to the Importer Tabs page") Export the file page: the yellow "first pass" note replaced by OakBarn Brewery's text (Interfaces and Elements set up a Brewery with the Skynet Processes for a Standard Brew Day; own Workspaces and Scripts saved untouched, later their own sandbox Schema; Charts as Graph Widgets; .csv from the Log), worded for what is built today. Export result: **Launch Skynet** (Skynet icon) starts the Skynet Panel like its shortcut, in place of Open the Import folder ("rather than open the Folder, an Icon to launch Skynet"). Panel: an import file with pictures and sounds beside it (_media.json) asks ONE Yes / No pop-up "Pictures and sounds found ... Import them into Skynet?" on Open a Schema file and in the Setup Interview's 📥 Importer's file (once per file); Yes copies them as before, No leaves them out ("a Popup that says media files found, import them for Skynet? ... OK copy them"). Help 44, 143 (and French).
 - 2026-12-16: Rule 2.84 bullet added (no sideways scroll bar on any dialog or Importer page; no up-and-down one when it can be avoided). Importer Electric Temperature Control: the Control column is now **Primary Control**, its Hover Help says every other method is there at run time with one click, and warns not to short cycle a cooling system. Importer tables take the whole window; long names wrap. Interface/Ports page says to review them all and that Accept ▶ is at the bottom of the screen. Help 143 and 165 (and French). Checked against both programs: Importer only. (thread "Add your note to the Importer Tabs page")
 - 2026-12-16: Importer ends with a new **Skynet** page after Interface/Ports (OakBarn Brewery's own words, spelling fixed: try the Skynet Way first, side by side one at a time, other BruControl data saved in the import file); Next ▶ exports. The second row (Skip, Tabs, Inspectors, Switches, Timers, Alarms, Summary) is no longer walked ("all of the skipped Dialogs need to go into a sandbox": Skynet_Private Sandbox/Importer/Later_Pages.md; code kept); those items keep the first guesses. Every Importer list is now the Skynet Panel's own list with the same words ("Any DDLB in the Importer should match the one in Skynet and not offer different choices"; public/devicekinds.js shared with the Panel's Add menu: Probe Type, Digital input and analog sensor Device types; Valve type Electro_Mechanical/Manual; heater Direction Heating/Cooling; Primary Control in the Panel's method words, Direct ...), and every answer is set on the Device ("Make sure that all answers in the import interview are transferred to Skynet"); boxes with no Panel place removed (Valve Connection Type, Size, Voltage; Flow Meter type; pH meter type; Other items' Skynet type). Help 143 and 165 (and French). Checked against both programs: Importer, and the Panel's Add menu lists moved to public/devicekinds.js unchanged. (thread "Add your note to the Importer Tabs page")
+- 2026-12-16: Rule 6.19 bullet added (Recommended or not, by what it does): cooling marks Hysteresis (Recommended) and PWM, Duty Cycle, PID, Deadband, Precise (not recommended) with one red short-cycling pop-up, in the Importer's Primary Control and the Panel's Current Method / Cool-Warm Pump Method lists, from one list; heating no marks (the Importer's old "PWM not recommended for a heater" mark removed: PWM is a heater method, 2026-11-16); a heater and cooler on one probe (a Fermentor Control) show Dead Band (heat and cool, 2 Ports) (Recommended) in the Importer. Panel shows an imported cooler's Direction Cooling and Offset (+). Help 150 and 165 (and French). Checked against both programs: Importer and Panel. (thread "Add your note to the Importer Tabs page")
 - 2026-12-14: Rule 2.36 changed (OakBarn Brewery: "I personally never want edge to open and I like Duck Duck Go or Chrome as a second, so let's try the default browser"): on Windows the panel and the BruControl Importer open in the person's default browser, never Edge or Chrome by Skynet's own pick; Chrome, Edge, Brave or Vivaldi as default still get the clean app window with Skynet's own profile, any other default (DuckDuckGo, Firefox) opens a normal tab that Close Skynet Panel and the Brain leaves open. Outside links line updated. Help 122, 95 (and French). Checked against both programs: Panel and Importer (lib/appwindow.js). (thread "Open Skynet in the default browser")
 - 2026-12-14: Rule 15.4 changed (OakBarn Brewery: "Keep it one exe, that is not enough"): the Importer is back in the one Skynet Windows Setup as a choice ("Will you import a BruControl configuration on this computer?"; Yes adds its shortcuts, the last page can start it); no standalone Importer Setup .exe (it saved only about 0.26 MB and makes the total bigger). Rule 9 "Both programs" notes say so. Help 143 (and French). Checked against both programs: Setup only; no BruControl word on Panel screens. (thread "Make the Importer its own Setup exe")
 - 2026-12-14: Rule 2.69 changed (OakBarn Brewery: "Can we not make the default to be on and the option to turn it off if you want"): Turn Sound On when starting is On by default; sound plays after the first click or tap, still no pop-up. Setup Interview Welcome page shows the Sound icon off and on with Hover Help. Help 21, 33 (and French). Checked against both programs: Panel only.
@@ -10262,3 +10301,5 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-15: Rule 6.46 point 10 (OakBarn Brewery, his 4.2 picture): Which imported vessel is Vessel n, a drop down pop-up on each Used for page of an import that fills Label, Used for and Heated. Help 248 (and French).
 - 2026-12-15: Rule 6.46 points 9 and 10 (OakBarn Brewery: "Make this wide enough so there is no vertical scrolling"; "Importer was 3, Skynet is 2"; "the import was done earlier so no need for a button here"): the Importer's file lists the brewer's Vessels page rows (a Not Heated Boil Kettle was left out); 🛢 Model vessels removed; Number of Hot Side Vessels words name the vessels found and say the number is the total for the Tab. Brewer Type (Plan) and 4.1 / 5.1 pages use the full dialog width so they do not scroll. Help 248 (and French).
 - 2026-12-15: Rule 1.26 two bullets (OakBarn Brewery: "start with the Degree F fix"; "So get it and the chart fixes ready and merge them"): a Graph's temperature line and axis show in the Units, the axis kept in °C; the BruControl Import turns °F axis numbers into °C and gives a probe with no Suffix its units from its calibrations; a Channel's Draws (.chNvalue) picks a hydrometer's gravity or temperature, the temperature sent to the database beside the gravity while a Graph draws it; the Import maps a Tilt Channel's Index (0 temperature, 1 gravity). Help 159 EN/FR. Checked against both programs: the Panel draws and edits it, the Importer makes it. (thread "Plan importing BruControl Charts")
+- 2026-12-16: Rule 17.25 point 1 (OakBarn Brewery: "change this Popup to say either Import a different Recipe or Resize this one on the next screen with 2 buttons: Import New or Resize"): (changed; "It has to be B because all calculations are based on both the brewery size and the recipe"): the Maximum Brew Length pop-up has only Import New (Recipe tab IMPORT) and Resize (blue Resize Recipe pop-up: ↔ Resize sets the Brew Length to 0, a new one asks "Resize to n gallons (liters)?", Yes resizes, No back to 0; 📥 Re Import); Rule 17.26: the tick stays as the manual way, the Daughter Tab buttons look like buttons; no brew anyway; the Recipe is checked again when it comes in and the Brew Day goes on only once it fits. Help 99 and 28 (and French). **Both programs:** the BruControl Import has no Recipes; nothing changes there.
+- 2026-12-16: Added Rule 17.27 Next and Calculate through the Recipe tabs, Drops Back to Hops, and the Gristmark link at the top of the Recipe tab (OakBarn Brewery). Help 99 (and French).

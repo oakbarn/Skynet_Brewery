@@ -7,6 +7,7 @@ En haut :
 - **IMPORT** fait venir un fichier de recette (plus bas).
 - **NEW** vide la recette et en commence une à partir des valeurs par défaut (☰ Menu > Default).
 - **🧭 INTERVIEW** crée la recette en vous posant des questions, une page à la fois : chaque quantité, durée et température. Voir [Recipe Interview](249-recipe-interview).
+- **Gristmark ↗** ouvre [Gristmark](https://gristmark.com/), un programme de recettes gratuit qui fonctionne dans le navigateur. Si vous l'avez installé depuis le navigateur comme une application, le lien l'ouvre là. Exportez une recette de Gristmark en BeerXML, puis faites **IMPORT** ici.
 - **Library ...** ouvre une recette enregistrée, enregistre celle-ci (💾 **Save this Recipe to the library**), ou supprime une recette enregistrée (🗑). Les recettes enregistrées sont sur le Brain dans `config/recipes`. **Save this Recipe** l'enregistre telle qu'elle a été corrigée, avec la date à la fin de son nom (`Pale Ale 2026:11:25` ; enregistrée de nouveau à la même date : `Pale Ale 2026:11:25 (2)`). L'Actual AAU de chaque houblon est enregistré à 0, car il doit être à zéro si la recette sert de nouveau. La recette ouverte garde son nom et ses Actual AAU. Après un **IMPORT**, Skynet demande **Save this Recipe?** : Yes l'enregistre de la même façon, datée.
 - **Cancel** et **Save**.
 
@@ -14,13 +15,15 @@ En haut :
 
 **Brew on** (à côté de Brew Length) choisit le Tab sur lequel cette recette est brassée. Il liste les Tabs qui ont des Equipment numbers, avec le rendement de brasserie (Brewhouse Efficiency) de chaque Tab. Le Tab choisi devient le Tab du brassin.
 
-Une recette nouvelle ou importée commence sur le plus petit Tab dont le **Maximum Brew Length** (volume de brassin maximum) contient sa Brew Length (par exemple, une recette de 22 gal va sur le Tab de la grande brasserie, une de 5 gal sur le Tab du Brewzilla). Si aucun Tab n'a de Maximum Brew Length, ou si aucun n'est assez grand, elle commence sur le Tab avec une Mash Tun ou un All In One. Vous pouvez toujours en choisir un autre. Au début du Brew Day, une recette plus grande que le Maximum Brew Length de son Tab Brew on reçoit un seul avertissement ; appuyez sur **Done** pour brasser quand même.
+Une recette nouvelle ou importée commence sur le plus petit Tab dont le **Maximum Brew Length** (volume de brassin maximum) contient sa Brew Length (par exemple, une recette de 22 gal va sur le Tab de la grande brasserie, une de 5 gal sur le Tab du Brewzilla). Si aucun Tab n'a de Maximum Brew Length, ou si aucun n'est assez grand, elle commence sur le Tab avec une Mash Tun ou un All In One. Vous pouvez toujours en choisir un autre. Au début du Brew Day, une recette plus grande que le Maximum Brew Length de son Tab Brew on reçoit une seule fenêtre avec deux boutons, car chaque calcul utilise à la fois la taille de la brasserie et la recette : **Import New** ouvre cet onglet Recette et son IMPORT, pour choisir une autre recette ; **Resize** ouvre cet onglet Recette avec une fenêtre bleue **Resize Recipe** (voir plus bas). Le Brew Day ne continue que lorsque la recette tient ; si elle est encore trop grande, la fenêtre revient.
 
 Une recette nouvelle ou importée commence sur le Tab dont l'équipement a une cuve d'empâtage (Mash Tun) ou un All In One, sinon sur le premier Tab qui a des Equipment numbers. Un Tab renommé reste choisi.
 
 ## Redimensionner la recette vers le haut ou vers le bas {#resize-the-recipe-up-or-down}
 
-La case à cocher **Resize** dans la case **Brew Length** redimensionne toute la recette pour l'équipement de ce Schema. Cochez-la, puis :
+**Depuis la fenêtre du Brew Day :** **Resize** ouvre une fenêtre bleue **Resize Recipe** avec deux boutons. **↔ Resize** met la case Brew Length à 0 : tapez la nouvelle Brew Length. Une deuxième fenêtre bleue demande **Resize to n gallons (ou liters)?** (redimensionner à n gallons ou litres ?), où n est la nouvelle Brew Length. **Yes** redimensionne toute la recette, comme ci-dessous ; **No** remet la Brew Length à 0 pour la retaper. **📥 Re Import** ouvre IMPORT pour choisir un autre fichier de recette. Puis appuyez sur **Save** : le Brew Day continue dès que la recette tient.
+
+**À la main :** la petite case à cocher **Resize** dans la case **Brew Length** redimensionne toute la recette pour l'équipement de ce Schema. Cochez-la, puis :
 
 - **Tapez la Brew Length de la nouvelle recette** (gallons ou litres) : chaque quantité monte ou descend avec elle. Grains et autres fermentescibles, houblons (ceux de l'ébullition et ceux du dry hop), adjuvants, eau, levure et son levain. La levure en Packs est arrondie au sachet entier supérieur (jamais moins de 1) ; les adjuvants comptés en tablettes, sachets ou unités vont à la demie la plus proche.
 - **Choisissez un autre Tab Brew on** : les grains et les adjuvants changent pour le rendement de brasserie (Brewhouse Efficiency) de ce Tab (un Tab avec un meilleur rendement demande moins de grain). Les extraits et les sucres ne changent pas, car ils donnent tout leur sucre.
@@ -61,9 +64,20 @@ Chaque case a un haut coloré qui dit de quelle sorte elle est :
 
 La plupart des cases peuvent être changées. **Style** est une liste ; **Add new ...** y ajoute un style.
 
-Appuyez sur **Calculate** pour calculer le poids total de grain, les ajouts de houblon, les avertissements et messages, la température du premier palier, les IBU (à partir de l'AAU réelle de chaque houblon), et le volume et la température d'empâtage ainsi que le volume et la température de rinçage, à partir de la température du grain et du rapport eau/grain. La température d'empâtage ajoute le **Strike offset** du Tab **Brew on** ([Profils d'équipement](28-schemas-and-equipment-profiles)). Appuyez ensuite sur **Save**. Une recette importée arrive déjà calculée.
+Dès qu'une case change, **Next ▶** devient **Calculate** (voir plus bas). Calculate calcule le poids total de grain, les ajouts de houblon, les avertissements et messages, la température du premier palier, les IBU (à partir de l'AAU réelle de chaque houblon), et le volume et la température d'empâtage ainsi que le volume et la température de rinçage, à partir de la température du grain et du rapport eau/grain. La température d'empâtage ajoute le **Strike offset** du Tab **Brew on** ([Profils d'équipement](28-schemas-and-equipment-profiles)). Il enregistre la recette et passe à l'onglet HOPs. Une recette importée arrive déjà calculée.
 
 La recette est gardée en kilogrammes, litres et °C. Elle s'affiche dans les unités que vous choisissez sur le Tab Default (voir **Valeurs par défaut de la recette** plus bas).
+
+## Next et Calculate : un onglet après l'autre {#next-and-calculate-one-tab-after-another}
+
+L'onglet Recette et chacun de ses onglets (HOPs, Pre and Post Boil Hops, Drops, Grain, Fermentable, Yeast, Adjuncts, Waters, MASH, Recipe Steps) ont un bouton pour continuer, à la place de Calculate :
+
+- **Next ▶** quand rien n'a changé sur la page : il va à l'onglet suivant dans cet ordre. Les onglets que le niveau de votre recette n'utilise pas sont sautés.
+- **Calculate** dès que quelque chose change sur la page : il calcule toute la recette, l'enregistre, puis va à l'onglet suivant. Un houblon sans Actual AAU vous garde sur la page, et l'avertissement dit lequel.
+- **Drops** est en lecture seule : **◀ Back** revient à l'onglet Hops, **Next ▶** continue.
+- Sur **Recipe Steps**, le dernier onglet, le bouton dit **✔ Done** (ou **Calculate**) et revient à l'onglet Recette.
+
+Vous pouvez toujours ouvrir n'importe quel onglet avec son bouton sur l'onglet Recette.
 
 ## Skynet_Fields
 
@@ -143,7 +157,7 @@ Les onglets Hops, Pre and Post Boil Hops, Grain, Fermentable, Yeast, Adjuncts, M
 
 ## L'onglet Hops {#the-hops-tab}
 
-Une ligne pour chaque houblon d'ébullition, sans limite. **Add Hop +** met une nouvelle ligne en bas ; **Delete** sur une ligne la retire. **Calculate** est aussi en haut à droite des onglets Hops et Pre and Post Boil Hops.
+Une ligne pour chaque houblon d'ébullition, sans limite. **Add Hop +** met une nouvelle ligne en bas ; **Delete** sur une ligne la retire. **Next ▶** (ou **Calculate**, dès que quelque chose change) est en haut à droite des onglets Hops et Pre and Post Boil Hops.
 
 - **Le titre de la ligne** est son groupe de houblon, en couleur : **Bitter Hops** (orange, amertume) au-dessus de 20 minutes, **Flavor Hops** (jaune, saveur) au-dessus de 5 jusqu'à 20, **Aroma Hops** (vert, arôme) 5 minutes ou moins. Il commence par le numéro du Hop Group, comme **Group 2 · Flavor Hops**, le même numéro que l'onglet Drops et les alertes de houblon. Les houblons ajoutés au même moment forment un seul Hop Group : ils ont le même numéro et leurs lignes sont ensemble dans un seul cadre. Il change dès que Min change.
 

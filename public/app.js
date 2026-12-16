@@ -34,7 +34,7 @@ import { PUMP_FACTS, PUMP_POWERS, PUMP_SPEEDS, PUMP_PORTS, isTcPort, pumpFacts, 
 import { FERM_TYPE, FERM_MODES, FERM_SETTINGS, isFermentor, fermProblems, fermHeatFits, fermCoolFits } from './fermentor.js';
 import { tuneHighestDefault } from './autotune.js';
 import { GAS_WARNING, NOT_UL, HELPER_NOTE, BACKUP_NOTE, CUTOFF_NOTE, FLAME_SAFETY, FLAME_DEFAULTS_F, FLAME_DEFAULTS_C, isGasBurner, flameSettings } from './flameout.js';
-import { HEAT_METHODS, heatSendsPwm, switchedBy, HEAT_SETTINGS, HEAT_MAIN, NEEDS_PROBE, PERCENT_METHODS, AUTO_PERCENT_METHODS, probeStep, isHeatElem, noNoneTap, methodButtonWord, isCoolPump, PUMP_METHOD_KEYS, heatMethodKey, heatMethodWord, heatMethodCode, startMethod, methodChoices, controlMethods, allowedMethods, TYPE_METHOD, switchedByChoices, heatHysRange, heatHysProblem, heatDefault } from './heatmethod.js';
+import { HEAT_METHODS, heatSendsPwm, switchedBy, HEAT_SETTINGS, HEAT_MAIN, NEEDS_PROBE, PERCENT_METHODS, AUTO_PERCENT_METHODS, probeStep, isHeatElem, noNoneTap, methodButtonWord, isCoolPump, PUMP_METHOD_KEYS, heatMethodKey, heatMethodWord, heatMethodCode, startMethod, methodChoices, controlMethods, allowedMethods, TYPE_METHOD, switchedByChoices, heatHysRange, heatHysProblem, heatDefault, methodLabel, methodWhy, coolsBy, isMethodDevice } from './heatmethod.js';
 import { CAL_KINDS, CAL_TYPES, calSummary, pairsFrom, pairsText, pwmVolts } from './calibrations.js';
 import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { SHIELDS, shieldFits, shieldSave, shieldWarning, RUN_AMPS_TIP } from './unishield.js';      // the BruControl MEGA UniShield (Rule 6.47)
@@ -389,15 +389,18 @@ function renderRecipeAsks(list) {
   else {
     if (!bar) { bar = h('div', { id: 'recipeAskBar', class: 'mvAskBar', role: 'status' }); document.body.append(bar); }
     bar.replaceChildren(...wait.map(a => h('div', { class: 'mvAskRow' },
-      h('span', { class: 'valveDo' }, '📋 Recipe: '), h('span', {}, `fill it in and press Save on ☰ Menu > Recipe (or IMPORT one there). The Process ${a.process} goes on once it is saved.`),
+      h('span', { class: 'valveDo' }, '📋 Recipe: '), h('span', {}, a.oversize ? `Resize it (type the new Brew Length) and press Save on ☰ Menu > Recipe, or IMPORT a new one there. The Process ${a.process} goes on once it fits; still too big, the pop-up comes back.`
+        : `fill it in and press Save on ☰ Menu > Recipe (or IMPORT one there). The Process ${a.process} goes on once it is saved.`),
       h('button', { onclick: () => openMenuTab('recipe') }, 'Recipe tab'),
-      h('button', { title: 'Show the No Recipe Found choices again', onclick: () => { recipeAsked.delete(a.name); renderRecipeAsks(list); } }, 'Choices'))));
+      h('button', { title: a.oversize ? 'Show the Brew Day choices again' : 'Show the No Recipe Found choices again', onclick: () => { recipeAsked.delete(a.name); renderRecipeAsks(list); } }, 'Choices'))));
   }
   if (!pop.length) { if (d?.open) d.close(); return; }
-  if (d?.open && d.dataset.key === pop.map(a => a.name).join('|')) return;      // already showing: a choice being made stays as it is
+  const askKey = pop.map(a => a.name + (a.oversize ? ':oversize' : '')).join('|');      // the too-big pop-up has the same name as No Recipe Found
+  if (d?.open && d.dataset.key === askKey) return;      // already showing: a choice being made stays as it is
   if (!d) { d = h('dialog', { id: 'recipeAskDlg', class: 'valveDlg', 'data-nomenu': true }); d.addEventListener('cancel', e => e.preventDefault()); document.body.append(d); }
-  d.dataset.key = pop.map(a => a.name).join('|');
+  d.dataset.key = askKey;
   const a = pop[0], who = can('operator'), def = brewerTypeOf(S.config.brewDefaults);
+  if (a.oversize) return recipeOversizeAsk(d, a, list, who);
   // New Brew Day (pick_recipe, Rule 16.16; OakBarn Brewery, 2026-12-12: "Need a method to restart a fresh brew day", "also change recipe"):
   // the same pop-up with the Recipe now open first, picked. Keep goes on at once; ✕ stops the Process that asked, nothing changed.
   const pick = h('select', { class: 'askInput', title: a.pick ? 'Keep: brew the Recipe now open again. Saved Recipe: one from the Recipe library. The others start a NEW Recipe at their Level.' : 'Saved Recipe: one from the Recipe library. The others start a NEW Recipe at their Level.' },
@@ -433,6 +436,30 @@ function renderRecipeAsks(list) {
         who ? h('button', { class: 'primary', onclick: open }, 'Open ▶') : h('span', { class: 'muted' }, 'An operator or admin must pick one.'))));
   if (!d.open) d.showModal();
   if (a.pick) d.querySelector('button.primary')?.focus();      // it starts on Open ▶, not the ✕ (Rule 2.83)
+}
+// The Recipe is bigger than its Brew on Tab's Maximum Brew Length (Rule 17.25; OakBarn Brewery, 2026-12-16: "change this Popup to say
+// either Import a different Recipe or Resize this one on the next screen with 2 buttons: Import New or Resize"). Import New opens the
+// Recipe tab and its IMPORT file pick; Resize opens the Recipe tab with the Resize tick (Rule 17.26) ticked and the Brew Length box ready
+// for the new size. Either way the bar at the top waits, and the Brain checks the Recipe again once it comes in (saved or IMPORTed).
+// No brew anyway ("It has to be B because all calculations are based on both the brewery size and the recipe"): the Brew Day goes on
+// only once the Recipe fits.
+function recipeOversizeAsk(d, a, list, who) {
+  const away = () => { recipeAsked.add(a.name); d.close(); rcView = null; rcSub = 'recipe'; };
+  const importNew = () => { away(); rcImportNext = true; openMenuTab('recipe'); renderRecipeAsks(list); };
+  const resize = () => {
+    away(); openMenuTab('recipe'); renderRecipeAsks(list);
+    // the blue Resize Recipe pop-up, once the Recipe tab is up (2026-12-16: "When Resize have a Blue Pop Up with Resize Recipe with both
+    // the Resize and Re Import again")
+    let n = 0; const t = setInterval(() => { const el = rcBrewLengthInput(); if (el || ++n > 60) { clearInterval(t); if (el) rcResizePop(a); } }, 50);
+  };
+  d.replaceChildren(h('h3', {}, '📋 Brew Day'),
+    h('div', { class: 'valveAsk' }, h('div', { class: 'valveDo' }, a.oversize),
+      h('div', { class: 'muted' }, `The Process ${a.process} waits until the Recipe fits.`),
+      h('div', { class: 'bar' }, h('span', { class: 'spacer' }), !who ? h('span', { class: 'muted' }, 'An operator or admin must pick one.') : [
+        h('button', { title: 'Opens the Recipe tab and its IMPORT: pick a different Recipe file', onclick: importNew }, '📥 Import New'),
+        h('button', { class: 'primary', title: 'Opens the Recipe tab to resize this Recipe to a new Brew Length', onclick: resize }, '↔ Resize')])));
+  if (!d.open) d.showModal();
+  d.querySelector('button.primary')?.focus();
 }
 function renderMvAsks(list) {
   let bar = $('#mvAskBar');
@@ -4478,6 +4505,22 @@ function noticeDialog(title, text, button = 'Acknowledge') {
 // same: the buttons the same width, one line each, what each one is in its Hover Help (OakBarn Brewery, 2026-11-30: "KISS")
 // over six choices: a drop down and OK, never a long column of buttons (Rule 2.6: "Over 6 must be DDLB"; OakBarn Brewery, 2026-12-06, his
 // Type of Temperature Probe picture: "Change to a DDLB"); it starts on Choose, OK waits for a pick
+// The red short-cycling pop-up (OakBarn Brewery, 2026-12-16: "For cooling PID and Precise should be not recommended and come with a red
+// Pop Up about short cycling"): the same words as the Importer (public/heatmethod.js methodWhy). Asked once for each Device and method.
+const coolWarned = new WeakMap();
+const coolWarnNeeded = (el, m) => { const k = heatMethodKey(m); return !!k && !!methodWhy(k, coolsBy(el)) && !coolWarned.get(el)?.has(k); };
+function coolWarnAsk(el, k) {
+  (coolWarned.get(el) ?? coolWarned.set(el, new Set()).get(el)).add(k);
+  return new Promise(res => {
+    const d = $('#valDlg'); d.innerHTML = '';
+    const close = v => { d.close(); d.classList.remove('vdRed'); res(v); };
+    const back = h('button', { type: 'button', class: 'big', onclick: () => close(false) }, 'Go back');
+    d.append(h('div', { class: 'vdTitle' }, `⚠ ${heatMethodWord(k)} is not recommended for cooling`), h('div', { class: 'vdText', style: 'white-space:pre-line;max-width:440px;margin:8px 0 12px' }, `${methodWhy(k, 'cool')}\nYou can still use it if you know your cooling system needs it.`),
+      h('div', { class: 'vdBtns' }, h('button', { type: 'button', class: 'big', onclick: () => close(true) }, 'Use it anyway'), back));
+    d.classList.add('vdRed'); d.oncancel = () => { d.classList.remove('vdRed'); res(false); };
+    d.showModal(); back.focus();
+  });
+}
 function choose(title, buttons, current, same = false, first = 'Choose') {
   if (buttons.length > 6) return chooseDrop(title, buttons, current, first);
   return new Promise(res => {
@@ -13923,7 +13966,7 @@ function offsetChoices(it) {
   const pr = (draft || S.config).elements.find(e => e.name === it.input), to = showUnits(), turn = needsTurn(pr?.units, to);
   const r = heatHysRange(it, turn ? { ...pr, units: showLetter(to) } : pr), l = [];
   for (let v = r.min; v <= r.max + 1e-9; v = Math.round((v + 0.5) * 10) / 10) l.push(v);
-  for (let i = 0; i < l.length; i++) l[i] = -l[i];
+  if (coolsBy(it) !== 'cool') for (let i = 0; i < l.length; i++) l[i] = -l[i];      // a cooler's Offset is plus (Rule 6.19)
   const cur = turn ? boxShow('diff', it.onOffset, pr.units, to) : it.onOffset;
   if (cur !== undefined && cur !== '' && !l.includes(+cur)) l.push(+cur);
   return l.sort((a, b) => b - a).map(v => [String(v), String(v)]);
@@ -13941,7 +13984,8 @@ function heatFields(it, x = {}) {
   // (methodEntry), with its Use Method switch (saved as methodSpot_<key>, the old Enabled). The Current Method list offers only the methods in use.
   const on = HEAT_METHODS.filter(([k]) => allowedMethods(it).includes(k));
   return [['_heatHead', 'Heating method', 'head', null, false, false, x],
-    ['heatMethod', 'Current Method', 'sel', on.map(([k, w]) => [k, w]), true, 'b', { tip: m === 'hysteresis' ? HYS_HOVER_TIP : T.heatMethod, methodPop: true, with: [['methodShort', 'Short Label', 'bool', null, true, false, { tip: T.eMethodShort }], ['_onTog', 'On / Off', 'elemtog', null, false, false, { tip: T.elemTog }]], ...x }],
+    // the marks follow what it does, the same list as the Importer (OakBarn Brewery, 2026-12-16): cooling = Hysteresis (Recommended)
+    ['heatMethod', 'Current Method', 'sel', on.map(([k, w]) => [k, methodLabel(w, k, coolsBy(it))]), true, 'b', { tip: m === 'hysteresis' ? HYS_HOVER_TIP : T.heatMethod, methodPop: true, with: [['methodShort', 'Short Label', 'bool', null, true, false, { tip: T.eMethodShort }], ['_onTog', 'On / Off', 'elemtog', null, false, false, { tip: T.elemTog }]], ...x }],
     // what switches it sets its Hysteresis range (OakBarn Brewery, 2026-11-10, Rule 6.29)
     ['switchedBy', 'Hardware Controller', 'sel', switchedByChoices(), true, false, { tip: T.switchedBy, ...x }],
     ['_msHead', 'Method Settings', 'head', null, false, false, { tip: T.eMethodSet, ...x }],
@@ -14004,8 +14048,9 @@ function methodSetFields(k, it) {
   if (!use) return [head];
   if (k === 'onoff') return [head, ['_doNote', 'Direct has nothing to set: it is simply full On or Off.', 'note']];
   const probe = NEEDS_PROBE.includes(k) ? [['input', 'Temperature Probe', 'sel', temps, false, false, { tip: T.eHeatProbe, with: ['target', 'Setpoint', 'num', null, false, false, { tip: elemTip('target') }] }]] : [];
+  // an imported cooler (the Importer's Direction Cooling: a plus Offset, Rule 6.19) shows Cooling, with its Offset (+)
   const rest = k === 'hysteresis' ? [
-    ['_dir', 'Direction', 'ro', 'Heating', false, false, { tip: T.eDirection, with: [['onOffset', 'Offset (-)', 'numsel', offsetChoices(it), false, false, { tip: elemTip('onOffset') }], ['_waveO', '', 'wave', 'offset']] }],
+    ['_dir', 'Direction', 'ro', coolsBy(it) === 'cool' ? 'Cooling' : 'Heating', false, false, { tip: T.eDirection, with: [['onOffset', coolsBy(it) === 'cool' ? 'Offset (+)' : 'Offset (-)', 'numsel', offsetChoices(it), false, false, { tip: elemTip('onOffset') }], ['_waveO', '', 'wave', 'offset']] }],
     PREDICTIVE_FIELD({ tip: ELEM_PREDICTIVE_TIP, with: [['onDelay', 'Delay', 'num', null, false, false, { tip: elemTip('onDelay'), def: heatDefault(k, 'ondelay') }], ['_waveD', '', 'wave', 'delay']] })]
     : HEAT_SETTINGS[k].filter(([, key]) => !(key === 'target' && probe.length)).map(([p, key, label]) => [key, label, 'num', null, false, false, { ...(elemTip(key) ? { tip: elemTip(key) } : {}), def: heatDefault(k, p) }]);      // each box shows its Skynet start (Rule 18.36)
   return [head, ...probe, ...rest,
@@ -14128,7 +14173,7 @@ function pumpMethodFields(it, x = {}) {
   const temps = [['', '(none)'], ...(draft || S.config).elements.filter(e => e.type === 'temperature').map(e => [e.name, e.name]).sort((a, b) => a[0].localeCompare(b[0]))];
   if (it.input && !temps.some(t => t[0] === it.input)) temps.push([it.input, it.input]);
   return [['_pumpHead', 'Cool / Warm Pump: its Method (Rule 6.21)', 'head', null, false, false, x],
-    ['heatMethod', 'Method (it starts with)', 'sel', HEAT_METHODS.filter(([k]) => PUMP_METHOD_KEYS.includes(k)).map(([k, w, , d]) => [k, `${w} (${d})`]), true, false,
+    ['heatMethod', 'Method (it starts with)', 'sel', HEAT_METHODS.filter(([k]) => PUMP_METHOD_KEYS.includes(k)).map(([k, w, , d]) => [k, methodLabel(`${w} (${d})`, k, coolsBy(it))]), true, false,
       { tip: 'One pump, one Device: Direct runs it by a click or a Process; Hysteresis runs it by its Probe, to cool (a plus Offset, a glycol pump: On above the Setpoint) or to warm (a minus Offset: On below it). A Process changes it with.method.', ...x }],
     ...(m === 'hysteresis' ? [['input', 'Temperature Probe', 'sel', temps, false, false, { tip: T.heatProbe, ...x }],
       ...HEAT_SETTINGS.hysteresis.map(([, key, label]) => [key, key === 'onOffset' ? 'Offset (+ cools, - warms)' : label, 'num', null, false, false, HEAT_TIPS[key] ? { tip: HEAT_TIPS[key], ...x } : x]), PREDICTIVE_FIELD(x)] : []),
@@ -15293,7 +15338,7 @@ const DEVICE_TIPS = {
   ePort: 'Available Ports: only the free pins on this board that fit a Heating Element. The HLT element is on Port 8, the second part of BM_8_DO@H_Element_HLT~element_BH.',
   eTab: 'The Tab this Heating Element goes on, for example Brew House. Its Tab ID, BH, ends the Suggested Name: BM_8_DO@H_Element_HLT~element_BH. ➕ Add new Tab… makes a new Tab and comes back here.',
   eName: 'Made from the Interface ID, Port, Device Type, Label and Tab ID: BM_8_DO@H_Element_HLT~element_BH is BM (Brewery Mega), Port 8, DO@H_Element (a Heating Element on an On/Off port), HLT~element (its Label) and BH (the Brew House Tab). You may type your own; it must be unique. Built into a Vessel Device, a Process calls it by the vessel\'s name and its own: HLT_Vessel.BM_8_DO@H_Element_HLT~element_BH = on.',
-  eDirection: 'Direction: a Heating Element heats, so it is always Heating (a cooler is set up in a Fermentor Control). The Offset (-) beside it says where it turns on: Setpoint + Offset, so -1 turns on 1 degree under the Setpoint; the drawing shows the temperature (red) going between the Setpoint (blue) and the Offset (yellow).',
+  eDirection: 'Direction: a Heating Element heats, so it is Heating (heat and cool together are set up in a Fermentor Control). An output brought in to cool (a freezer, fridge or glycol chiller) shows Cooling, with a plus Offset, and its methods say which one is Recommended: a compressor must not short cycle. The Offset beside it says where it turns on: Setpoint + Offset, so -1 turns on 1 degree under the Setpoint; the drawing shows the temperature (red) going between the Setpoint (blue) and the Offset (yellow).',
   eType: 'Its Device Type: DO@H_Element, a Heating Element (H_Element) on a Digital Out (DO). The same DO@H_Element is the third part of the Suggested Name: BM_8_DO@H_Element_HLT~element_BH.',
   eVisible: 'Visible: on = it shows on its Tab; off = it is hidden there. A Process can show or hide it: HLT_Vessel.BM_8_DO@H_Element_HLT~element_BH.visible = false.',
   eHidden: 'Hidden Locked: on = it stays hidden even when Visible is on. A Process: HLT_Vessel.BM_8_DO@H_Element_HLT~element_BH.hidden = true. An Integrated Item has none.',
@@ -16238,11 +16283,17 @@ function bindForm(body, fields, obj, onChange) {
     } else if (t.dataset?.rerender) {
       const was = obj.heatMethod;
       try { readFields(obj, body); } catch { }
+      // a method not recommended for cooling (OakBarn Brewery, 2026-12-16): the red short-cycling pop-up, once for each Device and method
+      // (one warning only); "Go back" puts the method before back
+      if (t.dataset.k === 'heatMethod' && isMethodDevice(obj) && was !== obj.heatMethod && coolWarnNeeded(obj, obj.heatMethod)) {
+        const k = heatMethodKey(obj.heatMethod);
+        coolWarnAsk(obj, k).then(keep => { if (!keep) { obj.heatMethod = was; build(); } });
+      }
       // a new Current Method keeps the one before in use (its Use Method On, Rule 6.19), so it stays in the list and its balloon stays
       if (t.dataset.k === 'heatMethod' && isHeatElem(obj) && was && was !== obj.heatMethod && heatMethodKey(was) !== 'onoff') obj['methodSpot_' + heatMethodKey(was)] = true;
       // picking a Hardware Controller sets the Offset and the On delay to its values (OakBarn Brewery, 2026-11-10, Rule 6.29: Optical SSR
       // -0.5 and 0 s, Contactor or Mechanical relay -1 and 10 s); nothing else about them changes
-      if (t.dataset.k === 'switchedBy' && isHeatElem(obj)) { const r = heatHysRange(obj, (draft || S.config).elements.find(e => e.name === obj.input)); obj.onOffset = -r.start; obj.onDelay = r.startDelay; }
+      if (t.dataset.k === 'switchedBy' && isHeatElem(obj)) { const r = heatHysRange(obj, (draft || S.config).elements.find(e => e.name === obj.input)); obj.onOffset = (coolsBy(obj) === 'cool' ? 1 : -1) * r.start; obj.onDelay = r.startDelay; }      // a cooler keeps its plus
       build();
     }
     else if (t.dataset?.kind === 'gpick' && PIC_PAIR[t.dataset.k] && t.value) fillPicPair(body, t);
@@ -26841,12 +26892,39 @@ async function rcExtractNote() {
   await noticeDialog('Fermentables added in the boil', EXTRACT_NOTE, 'Open the Fermentable tab');
   rcSub = 'fermentables'; renderMenuPane();
 }
-async function rcLoad() { rcView = await api('GET', '/ui/recipe'); rcWork = clone(rcView.recipe); profDirty.recipe = false; }
+async function rcLoad() { rcView = await api('GET', '/ui/recipe'); rcWork = clone(rcView.recipe); profDirty.recipe = false; rcResizeZero = false; rcPageChanged = false; }
+// ---- Next and Calculate through the Recipe tabs (OakBarn Brewery, 2026-12-16, typos fixed: "a Next Button rather than Calculate at first.
+// The Next goes to Hops and when Calculate is done on the Hops Page, goes to next in order. If there are no Pre or Post Boil Hops, Next
+// Button. If some (or some added manually), Calculate, then on to next tab. Drops is read only and needs a Back that returns to the Hop
+// Page. If no changes, there is a NEXT Button. If a Change is Made, a Calculate Button replaces the Next. And follow this format and
+// sequence all the way to Recipe Steps"). The order: the Recipe tab, then its Daughter Tabs this Level shows (Rule 17.11). Calculate
+// works out and saves the whole Recipe (as before), then goes on. On Recipe Steps, the last, they go back to the Recipe tab.
+let rcPageChanged = false, rcFlowAt = null;
+const GRISTMARK_URL = 'https://app.gristmark.com/';
+const GRISTMARK_TIP = 'Opens Gristmark, a free recipe program in the browser (installed as an app, it opens there). Export a recipe from it as BeerXML, then IMPORT it here';
+const rcFlowOrder = rc => ['recipe', ...RC_DAUGHTERS.filter(([k]) => levelShowsTab(rc, k)).map(([k]) => k)];
+const rcFlowNext = rc => { const o = rcFlowOrder(rc), i = o.indexOf(rcSub); return i >= 0 && i < o.length - 1 ? o[i + 1] : null; };
+const rcFlowWords = rc => rcPageChanged ? 'Calculate' : rcFlowNext(rc) ? 'Next ▶' : '✔ Done';
+const RC_FLOW_TIP = 'Next goes to the next tab. Once something on this page is changed, Calculate works out the whole Recipe, saves it and goes to the next tab';
+function rcFlowBtn(rc, changed) {
+  if (!can('operator')) return '';
+  return h('button', { class: 'rcCalcBtn rcFlowBtn', title: RC_FLOW_TIP, onclick: guard(async () => {
+    if (rcPageChanged && !(await rcCalculate(rc, changed))) return;      // a hop with no Actual AAU: it stays (its warning says why)
+    rcSub = rcFlowNext(rc) || 'recipe'; rcPageChanged = false; renderMenuPane();
+  }) }, rcFlowWords(rc));
+}
+// a change on the page: its Next becomes Calculate
+function rcFlowChanged() {
+  if (rcPageChanged) return;
+  rcPageChanged = true;
+  for (const b of $$('#menuPane .rcFlowBtn')) b.textContent = 'Calculate';
+}
 function renderRecipeTab(box) {
   if (!rcView) { box.append(h('h3', {}, 'Recipe'), h('p', { class: 'muted' }, 'Loading ...')); rcLoad().then(renderMenuPane).catch(e => toast(e.message, true)); return; }
   const op = can('operator'), rc = rcWork, u = rcUnits();
   const state = h('span', { class: 'muted rcState' }, profDirty.recipe ? 'Not saved yet' : rcView.has ? '' : 'No Recipe yet: IMPORT one or press NEW');
-  const changed = () => { profDirty.recipe = true; state.textContent = 'Not saved yet'; };
+  const changed = () => { profDirty.recipe = true; state.textContent = 'Not saved yet'; rcFlowChanged(); };
+  if (rcFlowAt !== rcSub) { rcFlowAt = rcSub; rcPageChanged = false; }      // a new page starts on Next
   const save = guard(async () => { await api('PUT', '/ui/recipe', rcWork); await rcLoad(); renderMenuPane(); savedPop('Recipe saved'); });
   const undo = guard(async () => { await rcLoad(); renderMenuPane(); });
   // NEW asks which Recipe Level (1 Can Kit, 2 Extract, 3 Partial Grain, 4 All Grain): the user picks it (Rule 17.11)
@@ -26909,6 +26987,10 @@ function renderRecipeTab(box) {
     op && !sub ? [h('button', { class: 'rcYellow', onclick: () => file.click(), title: 'A BeerSmith .bsmx file (BeerSmith 3 or 4) or a BeerXML .xml file' }, 'IMPORT'),
       h('button', { class: 'rcYellow', onclick: fresh, title: 'Clear the Recipe and start a new one from the Defaults' }, 'NEW'),
       h('button', { class: 'rcYellow', onclick: guard(() => recipeInterview()), title: 'Make the Recipe by answering questions, one page at a time: every amount, time and temperature' }, '🧭 INTERVIEW'), levelBox, h('b', {}, 'Fields can be edited.')] : !sub ? levelBox : '',
+    // Gristmark (OakBarn Brewery, 2026-12-16: "Integrate a link to a website called Gristmark on the Page somewhere at the Top. Gristmark is
+    // a recipe program. If installed locally, a Link to it"): a free recipe program in the browser; installed from the browser as an app,
+    // the same link opens it. A plain text link (its logo is not ours). Its recipes export as BeerXML for IMPORT here.
+    h('a', { class: 'rcGristmark', href: GRISTMARK_URL, target: '_blank', rel: 'noopener noreferrer', title: GRISTMARK_TIP }, 'Gristmark ↗'),
     h('span', { class: 'spacer' }), right));
   const pane = h('fieldset', { class: 'menuSet rcPane', ...(op ? {} : { disabled: true }) });
   box.append(pane);
@@ -26967,9 +27049,39 @@ function rcResizeTo(rc, toLiters, fromEff, toEff, changed) {
     : `Resized: ${[got.factor !== 1 ? `amounts ${pct(got.factor)}` : '', got.grainFactor !== got.factor ? `grains ${pct(got.grainFactor)} for the Brew on Tab's Efficiency` : ''].filter(Boolean).join(', ')}. Save keeps it, Undo puts it back.`);
   return true;
 }
+// The Resize Recipe steps (OakBarn Brewery, 2026-12-16, his markup word for word, typos fixed: "When Resize have a Blue Pop Up with
+// Resize Recipe with both the Resize and Re Import again. Click Resize and the Brew Length Changed to Zero. Once changed to > 0, another
+// Blue Popup to say Resize to n gallons (litres)? If yes, then Resize. The little box can stay as a manual thing to resize"; "If No,
+// Brew Length Zero again"; "where n is the new brew length"). The Brew Length shows 0 until Yes; the Recipe itself is not changed before.
+let rcResizeZero = false;
+const rcBrewLengthInput = () => $('#menuPane .rcBox[data-field="skn_rcp_Batch_Volume"] input[type="number"]');
+function blueChoice(title, lines, buttons) {
+  const box = h('div', { class: 'bluePopBox center' }), shut = () => box.remove();
+  box.append(h('div', { class: 'boilAskNotice blue', role: 'alertdialog' }, h('button', { type: 'button', class: 'boilAskClose', title: 'Close', onclick: shut }, '✕'),
+    h('div', { class: 'boilAskText' }, h('b', {}, title), ...lines.map(l => h('div', {}, l)),
+      h('div', { class: 'boilAskAck' }, ...buttons.map(([t, fn, tip]) => h('button', { type: 'button', title: tip || '', onclick: () => { shut(); fn(); } }, t))))));
+  document.body.append(box); raiseOnTop(box);
+  box.querySelector('.boilAskAck button')?.focus();      // it starts on the first button (Rule 2.83)
+  return box;
+}
+function rcResizePop(a) {
+  const u = displayUnits(S.config.brewDefaults || {}), max = a?.maxL ? ` ${a.tab} holds up to ${rcRound(lTo(a.maxL, u.volumeUnit), 2)} ${u.volumeUnit}.` : '';
+  blueChoice('↔ Resize Recipe', [`Resize this Recipe to a new Brew Length, or Re Import a different one.${max}`], [
+    ['↔ Resize', () => { rcResizeZero = true; renderMenuPane(); setTimeout(() => { const el = rcBrewLengthInput(); if (el) { el.focus(); el.select(); } }, 0); }, 'The Brew Length goes to 0: type the new Brew Length'],
+    ['📥 Re Import', () => { rcImportNext = true; rcView = null; rcSub = 'recipe'; renderMenuPane(); }, 'Opens IMPORT: pick a different Recipe file']]);
+}
 function rcBrewLengthBox(rc, u, vol, V, changed) {
   const inp = rcInput(rc.volumes, 'batchLiters', vol);
-  if (rcResize) inp.onchange = () => {
+  if (rcResizeZero) {
+    inp.value = '0';
+    inp.onchange = () => {
+      const nl = inp.value === '' ? 0 : toL(+inp.value, u.volumeUnit);
+      if (!(nl > 0)) { inp.value = '0'; return; }
+      blueChoice('↔ Resize Recipe', [`Resize to ${rcRound(+inp.value, 2)} ${({ gal: 'gallons', L: 'liters', qt: 'quarts' })[u.volumeUnit] || u.volumeUnit}?`], [
+        ['Yes', () => { rcResizeZero = false; if (+rc.volumes.batchLiters > 0) rcResizeTo(rc, nl, null, null, changed); else { rc.volumes.batchLiters = nl; changed(); } renderMenuPane(); }],
+        ['No', () => { inp.value = '0'; inp.focus(); inp.select(); }]]);
+    };
+  } else if (rcResize) inp.onchange = () => {
     const nl = inp.value === '' ? null : toL(+inp.value, u.volumeUnit);
     if (nl > 0 && +rc.volumes.batchLiters > 0) rcResizeTo(rc, nl, null, null, changed);
     else { rc.volumes.batchLiters = nl; changed(); }
@@ -27027,7 +27139,6 @@ function rcMain(pane, rc, u, changed) {
     renderMenuPane();
   }));
   const calcBox = (title, key, show, unit, tip, field) => rcBox('c', title, h('input', { type: 'text', value: show(rc[key]), disabled: true, tabIndex: -1 }), { unit, tip, field });
-  const calc = guard(() => rcCalculate(rc, changed));
   pane.append(
     h('div', { class: 'rcRow' },
       rcBox('k', 'Beer Name', rcInput(rc, 'name', { kind: 'text', ...c }), { wide: true, field: 'skn_rcp_Name' }),
@@ -27056,7 +27167,7 @@ function rcMain(pane, rc, u, changed) {
       rcBox('g', 'Whirlpool Minutes', rcInput(rc, 'whirlpoolMinutes', { d: 0, ...c }), { unit: 'min', field: 'skn_rcp_Whirlpool_Minutes' }),
       rcBox('r', 'Pitch At', rcInput(rc, 'pitchTempC', { ...tmp, d: 0 }), { ...T, field: 'skn_rcp_Pitch_Temp' }),
       rcBox('g', `Grain Ratio/${u.ratioUnit === 'qt/lb' ? 'Qt' : 'L'}`, rcInput(rc, 'waterToGrain', { to: v => ratioTo(v, u.ratioUnit), from: v => toRatio(v, u.ratioUnit), ...c }), { unit: u.ratioUnit, field: 'skn_rcp_Grain_Ratio' }),
-      can('operator') ? h('button', { class: 'rcCalcBtn', onclick: calc, title: 'Works out the Total Grain Weight, Hop Drops, Warnings and Messages, 1st Mash Temperature, IBU, and the Strike and Sparge Volume and Temperature' }, 'Calculate') : ''),
+      rcFlowBtn(rc, changed)),
     rcHopStandsRow(rc, u, changed),
     h('div', { class: 'rcNote' }, h('b', {}, 'Most Fields can be edited.'),
       ...[['Grain Wt.', 'skn_rcp_Total_Grain_Weight'], ['1st Mash', 'skn_rcp_First_Mash_Temp'], ['IBU', 'skn_rcp_IBU'], ['Expected Gravity', 'skn_rcp_Expected_Gravity']].filter(([, f]) => levelShowsBox(rc, f)).map(([t]) => h('span', { class: 'rcMini' }, t)),
@@ -27080,7 +27191,7 @@ async function rcCalculate(rc, changed) {
     // the hops to fix are named (Panel Update 9, item 26); the tab goes to the first one (Boil Hops or Pre and Post Boil Hops)
     rcAAWarn = true; const first = rc.ingredients.hops[bad[0].line - 1]; rcSub = first && !isBoilHop(first) ? 'posthops' : 'hops'; renderMenuPane();
     return readWarning('Actual AAU', ['Any Hop MUST have its Actual AAU set to the AAU on the Hop Package. The Recipe is based on a Recipe AAU, but the real IBUs of a Brew is calculated using the Actual AAU.',
-      `Update the Actual AAU of: ${bad.map(x => `Hop ${x.line} (${x.name})`).join(', ')}. Then try Calculate again.`, 'Click the Read Button to exit this dialog.']);
+      `Update the Actual AAU of: ${bad.map(x => `Hop ${x.line} (${x.name})`).join(', ')}. Then try Calculate again.`, 'Click the Read Button to exit this dialog.']), false;
   }
   rcAAWarn = false;
   sortHops(rc);
@@ -27089,6 +27200,7 @@ async function rcCalculate(rc, changed) {
   if (can('operator')) { await api('PUT', '/ui/recipe', rcWork); await rcLoad(); }
   renderMenuPane();
   toast('Calculated and saved');
+  return true;
 }
 // a warning that has one button, READ, to close it
 function readWarning(title, lines) {
@@ -27140,7 +27252,7 @@ function rcHopHead(pane, rc, u, changed, title, add) {
   pane.append(h('div', { class: 'hopHead' }, h('h2', {}, title), op && add ? h('button', { class: 'hopAdd', onclick: add, title: 'Add a hop line at the bottom' }, 'Add Hop ', h('b', {}, '+')) : '',
     op && ozLines.length ? h('button', { onclick: toGrams, title: 'Turns every hop line in ounces into grams. Grams are more accurate, and some scales start in grams' }, 'oz → g') : '',
     h('span', { class: 'hopAAU' }, 'AAU %'), h('span', { class: 'spacer' }),
-    op ? h('button', { class: 'rcCalcBtn', onclick: guard(() => rcCalculate(rc, changed)), title: 'Checks the Actual AAU of every hop (Boil, Pre and Post Boil), puts the hop lines in order, works out the Calc amounts and the whole Recipe, and saves it' }, 'Calculate') : ''));
+    rcFlowBtn(rc, changed)));
 }
 const rcHopDelBtn = (rc, i, changed) => h('button', { class: 'hopDel', onclick: guard(() => { const hops = rc.ingredients.hops; if (!confirm(`Delete Hop ${i + 1}${hops[i].name ? ` (${hops[i].name})` : ''}?`)) return; hops.splice(i, 1); changed(); renderMenuPane(); }), title: `Delete Hop ${i + 1}` }, '🗑 Delete');
 function rcHops(pane, rc, u, changed) {
@@ -27425,17 +27537,22 @@ function rcSteps(pane, rc, changed) {
 // a Daughter Tab. Fritz sends the fields and layout of each later; until then each shows what the Recipe holds for it
 function rcDaughter(pane, rc, u, changed, [k, t, about]) {
   const back = h('button', { onclick: () => { rcSub = 'recipe'; renderMenuPane(); } }, '◀ Back to the Recipe tab');
-  if (k === 'hops') { rcHops(pane, rc, u, changed); pane.append(h('div', { class: 'bar' }, back)); return; }
-  if (k === 'posthops') { rcPostHops(pane, rc, u, changed); pane.append(h('div', { class: 'bar' }, back)); return; }
-  if (k === 'adjuncts') { rcAdjuncts(pane, rc, changed); pane.append(h('div', { class: 'bar' }, back)); return; }
-  if (k === 'mash') { rcMash(pane, rc, u, changed); pane.append(h('div', { class: 'bar' }, back)); return; }
-  if (k === 'yeast') { rcYeast(pane, rc, u, changed); pane.append(h('div', { class: 'bar' }, back)); return; }
-  if (k === 'waters') { rcWaters(pane, rc, u, changed); pane.append(h('div', { class: 'bar' }, back)); return; }
-  if (k === 'steps') { rcSteps(pane, rc, changed); pane.append(h('div', { class: 'bar' }, back)); return; }
-  if (k === 'grain' || k === 'fermentables') { rcFerms(pane, rc, u, changed, k === 'grain'); pane.append(h('div', { class: 'bar' }, back)); return; }
+  // Next / Calculate (2026-12-16): on the right of the top line (the hop tabs have it in their head) and beside Back at the bottom
+  const top = () => pane.append(h('div', { class: 'bar rcFlowTop' }, h('span', { class: 'spacer' }), rcFlowBtn(rc, changed)));
+  const bottom = (b = back) => pane.append(h('div', { class: 'bar' }, b, h('span', { class: 'spacer' }), rcFlowBtn(rc, changed)));
+  if (k === 'hops') { rcHops(pane, rc, u, changed); bottom(); return; }
+  if (k === 'posthops') { rcPostHops(pane, rc, u, changed); bottom(); return; }
+  if (k === 'adjuncts') { top(); rcAdjuncts(pane, rc, changed); bottom(); return; }
+  if (k === 'mash') { top(); rcMash(pane, rc, u, changed); bottom(); return; }
+  if (k === 'yeast') { top(); rcYeast(pane, rc, u, changed); bottom(); return; }
+  if (k === 'waters') { top(); rcWaters(pane, rc, u, changed); bottom(); return; }
+  if (k === 'steps') { top(); rcSteps(pane, rc, changed); bottom(); return; }
+  if (k === 'grain' || k === 'fermentables') { top(); rcFerms(pane, rc, u, changed, k === 'grain'); bottom(); return; }
+  // Drops is read only: Back goes to the Hops page ("Drops is read only and needs a Back that returns to the Hop Page"), Next goes on
+  const toHops = () => levelShowsTab(rc, 'hops') ? h('button', { title: 'Back to the Hops tab', onclick: () => { rcSub = 'hops'; renderMenuPane(); } }, '◀ Back') : back;
+  if (k === 'drops') { pane.append(h('div', { class: 'bar rcFlowTop' }, toHops(), h('span', { class: 'spacer' }), rcFlowBtn(rc, changed)), h('p', {}, h('b', {}, about))); rcDrops(pane, rc); bottom(toHops()); return; }
   pane.append(h('p', {}, h('b', {}, about)), h('p', { class: 'muted rcSoon' }, `The fields and layout of the ${t} tab come next. Until then, here is what the Recipe holds for it.`));
-  if (k === 'drops') rcDrops(pane, rc);
-  pane.append(h('div', { class: 'bar' }, back));
+  bottom();
 }
 // ---- The Yeast tab (OakBarn Brewery's Yeast layout, 2026-11-19: "Use it"). One line for each yeast, no limit: Name, Form, Amount, its own
 // Unit (Packs, g, oz or ml, Rule 17.18), Attenuation % and the temperature range. ▸ More opens the rest under the line: Lab,

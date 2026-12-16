@@ -48,7 +48,8 @@ export const offsetSigns = el => el?.type === 'fermentor' ? { heatoffset: ['-'],
 export function offsetSignProblem(el, prop, v) {
   const p = String(prop).toLowerCase(), n = Number(v);
   if (!el || !Number.isFinite(n) || n === 0) return null;
-  const heatOnly = (p === 'heatoffset' && el.type === 'fermentor') || (p === 'onoffset' && el.type === 'digitalOut' && el.subtype === 'element');
+  // an output brought in to cool (its Offset already plus, the Importer's Direction Cooling, 2026-12-16) keeps cooling
+  const heatOnly = (p === 'heatoffset' && el.type === 'fermentor') || (p === 'onoffset' && el.type === 'digitalOut' && el.subtype === 'element' && !(Number(el.onOffset) > 0));
   if (heatOnly && n > 0) return `${el.name} heats, so its .${p} has a minus: -${n} turns it On ${n} degrees below the Setpoint (Rule 6.19).`;
   if (p === 'cooloffset' && el.type === 'fermentor' && n < 0) return `${el.name}'s Cooling cools, so its .cooloffset has a plus: ${-n} turns it On ${-n} degrees above the Setpoint (Rule 6.19).`;
   return null;
@@ -79,6 +80,28 @@ export const heatMethodCode = k => HEAT_METHODS.find(m => m[0] === k)?.[2] ?? 'D
 // the method a Heating Element starts with (its Properties); Direct when none is set
 export const startMethod = el => heatMethodKey(el?.heatMethod) ?? 'onoff';
 export const methodChoices = () => HEAT_METHODS.map(m => [m[0], `${m[1]} (${m[3]})`]);
+// Recommended or not, by what it does (OakBarn Brewery, 2026-12-16: "For cooling PID and Precise should be not recommended and come with a
+// red Pop Up about short cycling. The Hysteresis should get Recommended beside it for cooling. Different for Heating. And see that is the
+// same in the Skynet Panel"): one list for the Panel and the Importer. use = 'heat' or 'cool'.
+// Cooling: a compressor (freezer, fridge, glycol chiller) must not short cycle, so only Hysteresis (with a wide Offset and an On delay) is
+// Recommended; every method that switches by a % in short windows (PWM, Duty Cycle, PID, Deadband, Precise) is not. Direct has no mark.
+// Heating: no marks, every method is fine for a heater (PWM too: OakBarn Brewery, 2026-11-16). Heats AND cools on one probe is not one of
+// these methods: it is the Fermentor Control (Rule 6.30), whose band between Heat On and Cool On is the Dead Band (OakBarn Brewery,
+// 2026-12-16: "when Both Heating and Cooling in Fermentation, Deadband Recommended"; the Setup Interview's "Dead Band (heat and cool, 2
+// Ports)"). The Deadband method here works ONE output by a %, so for cooling it short cycles like PID.
+export const BOTH_WORDS = 'Dead Band (heat and cool, 2 Ports) (Recommended)';
+export const COOL_SHORT_CYCLE = 'A cooling system (a freezer, fridge or glycol chiller) must not short cycle: its compressor must not turn On and Off again within a few minutes, '
+  + 'or it wears out and can fail. This method switches the output by a % in short windows, so it short cycles a compressor. Use Hysteresis with a wide enough Offset and an On delay.';
+export function methodAdvice(k, use = 'heat') {
+  if (use === 'cool') return k === 'hysteresis' ? 'rec' : ['pwm', 'dutyCycle', 'pid', 'deadband', 'precise'].includes(k) ? 'not' : '';
+  return '';
+}
+export const adviceWords = { rec: ' (Recommended)', not: ' (not recommended)', '': '' };
+export const methodLabel = (word, k, use) => word + adviceWords[methodAdvice(k, use)];
+// why a method is not recommended (the red pop-up), or ''
+export const methodWhy = (k, use) => methodAdvice(k, use) === 'not' ? COOL_SHORT_CYCLE : '';
+// a Heating Element or Cool / Warm Pump set up to cool: its Offset is plus (Rule 6.19: Setpoint + Offset, minus heats, plus cools)
+export const coolsBy = el => Number(el?.onOffset) > 0 ? 'cool' : 'heat';
 export const methodWords = () => HEAT_METHODS.map(m => m[1]).join(', ');
 // Every Device with more than one method of control (Fritz, 2026-11-07: "for things that have more than on method of control
 // to choose the one you want to use"): a Process picks one with .method. Today that is the Heating Element; a new kind of Device
