@@ -143,7 +143,8 @@ Une étape en **bleu** (soulignée) est une étape déjà atteinte : cliquez des
   que Skynet n'a pas reconnus par leur nom : choisissez la page à laquelle chacun appartient, **Belongs on**, et il y va aussitôt, ou cochez **Do Not Import** pour le laisser de côté), Pumps, Electric Temperature Control, Gas Burners, Temperature Probes, Valves,
   Flow Meters, Pressure Sensors (PSI), Hydrometers, Volume Meters, Floats, Vessels, pH Meters, Digital Inputs (DIN), Charts, Other
   items et **Interface/Ports** (chaque élément par son Interface et son Port). Sur ces pages chaque **Label** doit être rempli : **Accept**
-  ne continue pas tant qu'il ne l'est pas, et ceux qui sont vides sont marqués en rouge.
+  ne continue pas tant qu'il ne l'est pas, et ceux qui sont vides sont marqués en rouge. Sur **Interface/Ports**, vérifiez-les tous, chaque Interface
+  jusqu'à la dernière ligne : son **Accept ▶** est en bas de l'écran, sous le dernier tableau.
 - **La deuxième ligne** peut être sautée : **Skip** (une page qui le dit), Tabs, Inspectors, Switches, Timers, Alarms et le **Summary**.
   Chacune de ses pages a un bouton **Skip ▶** qui va tout droit au Summary ; ce que vous sautez garde les premières suppositions, et le Display
   Name sert de Label quand il est vide. **Skip ▶** sur la page Inspectors laisse aussi tous les Inspectors de côté.

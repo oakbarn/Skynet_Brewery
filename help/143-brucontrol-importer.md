@@ -142,7 +142,8 @@ A step in **blue** (underlined) is one you have already reached: click it to go 
   Skynet could not tell from their names: pick the page each one **Belongs on** and it moves there at once, or tick **Do Not Import** to leave it out), Pumps, Electric Temperature Control, Gas Burners, Temperature Probes, Valves,
   Flow Meters, Pressure Sensors (PSI), Hydrometers, Volume Meters, Floats, Vessels, pH Meters, Digital Inputs (DIN), Charts, Other
   items and **Interface/Ports** (every item by its Interface and Port). On these pages every **Label** must be filled in: **Accept**
-  does not go on until it is, and the blank ones are marked in red.
+  does not go on until it is, and the blank ones are marked in red. On **Interface/Ports**, review them all, every Interface down to
+  the last line: its **Accept ▶** is at the bottom of the screen, under the last table.
 - **The second row** can be skipped: **Skip** (a page that says so), Tabs, Inspectors, Switches, Timers, Alarms and the **Summary**.
   Each of its pages has a **Skip ▶** button that goes straight to the Summary; what you skip keeps the first guesses, and the Display
   Name is used for a blank Label. **Skip ▶** on the Inspectors page also leaves every Inspector out.

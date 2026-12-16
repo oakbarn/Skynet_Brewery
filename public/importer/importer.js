@@ -532,6 +532,8 @@ function itemsHtml(r) {
   return `<div class="card"><p>Every item wired to a port of an Interface (board), listed by Interface and port, with its <b>BruControl name</b>,
       its <b>Display Name</b> (a greyed one means there was no Display Name, so the BruControl name is shown), the <b>Skynet type</b>, the
       suggested <b>Skynet name</b> made with your Label (greyed and made with the Display Name until you type one), and its <b>Tab</b>. An item on a Tab you left out on the Tabs step is not imported.</p>
+      <p class="reviewAll"><b>Review them all</b>, every Interface, down to the last line: this is your last look at each item before it goes into Skynet.
+        The <b>Accept ▶</b> button is at the <b>bottom of the screen</b>, under the last table.</p>
       <h3>Labels</h3>
       <p>In BruControl each item had a <b>Display Name</b>, the words shown with it on the screen. The Importer brings over the Display Name
       settings and puts them in the item's <b>Label</b> in Skynet. The Label can be shown on the Tab just like the Display Name was in BruControl
