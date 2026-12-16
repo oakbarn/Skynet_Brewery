@@ -235,6 +235,8 @@ button.big { min-height: 54px; min-width: 110px; font-size: 20px; font-weight: 6
 button.big.onb { color: var(--ok); } button.big.offb { color: var(--bad); }
 button.big.cur { outline: 3px solid var(--accent); }
 #valDlg { width: min(460px, 94vw); padding: 18px; }
+#valDlg.vdRed { border: 3px solid var(--bad); }      /* the red short-cycling pop-up (a cooling method not recommended, 2026-12-16) */
+#valDlg.vdRed .vdTitle { color: var(--bad); }
 .vdTitle { font-size: 20px; font-weight: 700; margin-bottom: 14px; }
 .vdBtns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
 .vdRow { display: flex; gap: 10px; align-items: center; }

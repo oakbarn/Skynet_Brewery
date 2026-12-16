@@ -88,4 +88,9 @@ Une résistance démarre dans la méthode choisie sous Primary Control. Toute au
 
 **Un système de refroidissement** (congélateur, réfrigérateur ou refroidisseur à glycol) ne doit pas faire de **cycles courts**, c'est-à-dire remettre son compresseur en marche et l'arrêter à nouveau en quelques minutes. Commandez-le par Hysteresis avec un Offset assez large et un délai d'enclenchement (On delay), jamais par PWM ni par un Duty Cycle rapide.
 
+Avec **Direction** Cooling, la liste Primary Control marque **Hysteresis (Recommended)** et PWM, Duty Cycle, PID, Deadband et Precise
+**(not recommended)**, comme dans le Skynet Panel. En choisir un, ou passer une ligne à Cooling quand l'un d'eux est choisi, affiche une **mise en garde rouge**
+sur les cycles courts une fois, avec un bouton pour le garder quand même. Une résistance (Direction Heating) n'a pas de marque. Une résistance et un
+refroidisseur sur la même sonde sont commandés ensemble par un seul **Fermentor Control** : leur Primary Control affiche **Dead Band (heat and cool, 2 Ports) (Recommended)**.
+
 ⚠ L'électricité peut tuer. OakBarn Brewery et Skynet ne sont pas électriciens et ne peuvent donner aucun conseil en électricité. Consultez un électricien qualifié.

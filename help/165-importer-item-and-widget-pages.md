@@ -88,4 +88,9 @@ A Heating Element starts in the method picked under Primary Control. Every other
 
 **A cooling system** (a freezer, fridge or glycol chiller) must not **short cycle**, turning its compressor On and Off again within a few minutes. Run it by Hysteresis with a wide enough Offset and an On delay, never by PWM or a fast Duty Cycle.
 
+With **Direction** Cooling, the Primary Control list marks **Hysteresis (Recommended)** and PWM, Duty Cycle, PID, Deadband and Precise
+**(not recommended)**, the same as the Skynet Panel. Picking one, or changing a line to Cooling while one is picked, shows a **red warning**
+about short cycling once, with a button to keep it anyway. A heater (Direction Heating) has no marks. A heater and a cooler on the same probe
+are run together as one **Fermentor Control**: their Primary Control shows **Dead Band (heat and cool, 2 Ports) (Recommended)**.
+
 ⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.

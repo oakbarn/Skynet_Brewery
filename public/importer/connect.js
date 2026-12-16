@@ -2,7 +2,7 @@
 // Copyright (c) OakBarn Brewery 2026
 import { HYDRO_MODELS, HYDRO_MODEL_KEYS, TILT_COLOR_NAMES } from '../hydrometer.js';
 import { DIGITAL_INPUT_KINDS, TEMP_PROBE_KINDS, ANALOG_SENSOR_KINDS } from '../devicekinds.js';
-import { HEAT_METHODS } from '../heatmethod.js';
+import { HEAT_METHODS, methodAdvice } from '../heatmethod.js';
 import { POT_FLOAT_NC } from '../vesselpot.js';
 // Connect your brewery (Rule 15.4, Fritz 2026-11-07): how the valves and pumps join the vessels. Used by the Importer's page
 // (public/importer/importer.js) and its server (importer.js), so both work the same way (one source). No AI is used here: the
@@ -97,7 +97,8 @@ export const methodName = (kind, k) => (kind === 'heater' || kind === 'burner') 
 export const NOT_RECOMMENDED = {
   pump: { dutyCycle: PUMP_WHY, pid: PUMP_WHY, deadband: PUMP_WHY, precise: PUMP_WHY },
   burner: { pwm: 'A gas valve has no speed: it is open or shut. A burner is run by On/Off, Duty Cycle, Hysteresis, PID or Deadband.', precise: 'A gas valve is open or shut: Precise sets a % of power, which a gas valve cannot do.' },
-  heater: { pwm: 'A heating element has no speed. Speed (PWM) is for a pump, a fan or a motor. A heater on a PWM pin is run by Duty Cycle, PID, Deadband or Precise, which work out its % for you.' },
+  // a heater's marks follow its Direction, the same as the Skynet Panel (public/heatmethod.js methodAdvice, 2026-12-16): no marks for
+  // heating (PWM is a heater method too, 2026-11-16), Cooling marks Hysteresis (Recommended) and the % methods (not recommended)
 };
 // The Skynet Panel's own lists (OakBarn Brewery, 2026-12-16: "Ensure that any method of choosing something uses the same nomenclature as
 // Skynet Panel ... Any DDLB in the Importer should match the one in Skynet and not offer different choices"): each choice is the Panel's
@@ -246,7 +247,7 @@ export function cleanPartDetails(kind, d) {
     const ms = [...new Set(['onoff', ...(Array.isArray(d?.methods) ? d.methods : []).filter(k => keys.includes(k))])];
     out.methods = keys.filter(k => ms.includes(k));
     out.primary = ms.includes(d?.primary) ? d.primary : 'onoff';
-    const ov = (Array.isArray(d?.override) ? d.override : []).filter(k => ms.includes(k) && NOT_RECOMMENDED[kind]?.[k]);
+    const ov = (Array.isArray(d?.override) ? d.override : []).filter(k => ms.includes(k) && (NOT_RECOMMENDED[kind]?.[k] || (kind === 'heater' && methodAdvice(k, 'cool') === 'not')));
     if (ov.length) out.override = ov;
   }
   return out;
