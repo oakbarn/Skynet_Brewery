@@ -1206,9 +1206,10 @@ $('#saveBtn').onclick = async () => {
       ${r.vessels?.length ? `<p>Vessels found: ${r.vessels.length} (${r.vessels.map(esc).join(', ')}). The Setup Interview can start from them.</p>` : ''}
       <p>Pictures and sounds: ${r.mediaFiles} copied into <b>${esc(r.mediaFile)}</b> (and <b>${esc(r.mediaLatest)}</b>)${r.mediaMissing ? `, ${r.mediaMissing} not found on this computer` : ''}${r.mediaTooBig ? `, ${r.mediaTooBig} left out (too big for one file)` : ''}. Open it the same way in the Skynet Panel to put them in its pictures and sounds folders.</p>
       <p>Next: in the Skynet Panel, open <b>Schema.json</b> and click <b>Open a Schema file</b>.</p>
-      ${state.start?.windows ? '<button id="openDir">📂 Open the Import folder</button>' : ''}`;
+      <button id="launchSkynet" class="primary launchBtn" title="Start the Skynet Panel in your default browser, the same as its shortcut (the Brain starts first when it is not running)"><img src="/favicon.svg" alt=""> Launch Skynet</button>`;
     box.classList.remove('hidden');
-    const o = $('#openDir'); if (o) o.onclick = () => api('POST', '/api/open-import').catch(e => toast(e.message));
+    // an icon that launches Skynet, not the folder (OakBarn Brewery, 2026-12-16: "rather than open the Folder, an Icon to launch Skynet")
+    $('#launchSkynet').onclick = async () => { try { await api('POST', '/api/launch-skynet'); toast('Skynet is starting: its window opens in a moment'); } catch (e) { toast(e.message); } };
   } catch (e) { toast(e.message); }
   finally { b.disabled = false; b.textContent = '💾 Export the file'; }
 };
