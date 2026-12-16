@@ -713,7 +713,9 @@ export function interviewPot(a, v, box = true, taken = null, share = true) {
 // ⧉ Copy: an exact copy of a vessel built before (how heated, used for, its parts, its size) into vessel `to`, then its questions start
 // at the first one so anything can be changed (OakBarn Brewery, 2026-11-28: "a Copy Button to make an exact copy of a previous build but
 // start at the first question of a vessel build so things can be changed"). Returns the answers copied.
-export const VESSEL_COPY_KEYS = ['Heat', 'Use', 'Parts', 'Box', 'Size'];
+// not what it is used for (OakBarn Brewery, 2026-12-15: "in copying a Vessel from another, the type does not need to be copied"; "It might
+// have been filled in from the import so just leave it alone"): the vessel's own Used for stays as it is
+export const VESSEL_COPY_KEYS = ['Heat', 'Parts', 'Box', 'Size'];
 export function copyVessel(a, from, to) {
   const out = {};
   for (const k of VESSEL_COPY_KEYS) { const x = a?.[`v${from}${k}`]; if (x === undefined || x === null || x === '') continue; out[`v${to}${k}`] = typeof x === 'object' ? JSON.parse(JSON.stringify(x)) : x; }
@@ -793,7 +795,8 @@ export const fermTempOf = (a, n) => { if (fermTempLocked(a, n)) return 'electron
 // Temperature Gauge with Option to use one in a fermentor or a separate gauge. The list would be populated with all fermentors that are
 // Fermentation Chamber"). Under Skynet Control its Fermentor Control runs on that probe: Hysteresis cools only (one Port), Dead Band
 // heats and cools (two Ports, never both on)
-export const CHAMBER_METHODS = [['hysteresis', 'Hysteresis'], ['deadband', 'Dead Band (2 Ports)']];
+// the words say what each does (OakBarn Brewery, 2026-12-15: "Hysteresis (cool only, 1 Port)" and "Dead Band (heat and cool, 2 Ports)" Yes)
+export const CHAMBER_METHODS = [['hysteresis', 'Hysteresis (cool only, 1 Port)'], ['deadband', 'Dead Band (heat and cool, 2 Ports)']];
 // every way of cooling under Skynet Control has a Method of Control, above its Temperature (OakBarn Brewery, 2026-12-07, his "For Fermentor
 // Temp Control" picture): Hysteresis cools only (one Port); Dead Band (2 Ports) cools and heats, never both on, on the same one probe
 // (2026-12-07: "so just adjust for the single probe"). A Peltier starts on Dead Band (it heats and cools, 2026-11-30), the others on Hysteresis
