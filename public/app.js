@@ -26888,12 +26888,39 @@ async function rcExtractNote() {
   await noticeDialog('Fermentables added in the boil', EXTRACT_NOTE, 'Open the Fermentable tab');
   rcSub = 'fermentables'; renderMenuPane();
 }
-async function rcLoad() { rcView = await api('GET', '/ui/recipe'); rcWork = clone(rcView.recipe); profDirty.recipe = false; rcResizeZero = false; }
+async function rcLoad() { rcView = await api('GET', '/ui/recipe'); rcWork = clone(rcView.recipe); profDirty.recipe = false; rcResizeZero = false; rcPageChanged = false; }
+// ---- Next and Calculate through the Recipe tabs (OakBarn Brewery, 2026-12-16, typos fixed: "a Next Button rather than Calculate at first.
+// The Next goes to Hops and when Calculate is done on the Hops Page, goes to next in order. If there are no Pre or Post Boil Hops, Next
+// Button. If some (or some added manually), Calculate, then on to next tab. Drops is read only and needs a Back that returns to the Hop
+// Page. If no changes, there is a NEXT Button. If a Change is Made, a Calculate Button replaces the Next. And follow this format and
+// sequence all the way to Recipe Steps"). The order: the Recipe tab, then its Daughter Tabs this Level shows (Rule 17.11). Calculate
+// works out and saves the whole Recipe (as before), then goes on. On Recipe Steps, the last, they go back to the Recipe tab.
+let rcPageChanged = false, rcFlowAt = null;
+const GRISTMARK_URL = 'https://app.gristmark.com/';
+const GRISTMARK_TIP = 'Opens Gristmark, a free recipe program in the browser (installed as an app, it opens there). Export a recipe from it as BeerXML, then IMPORT it here';
+const rcFlowOrder = rc => ['recipe', ...RC_DAUGHTERS.filter(([k]) => levelShowsTab(rc, k)).map(([k]) => k)];
+const rcFlowNext = rc => { const o = rcFlowOrder(rc), i = o.indexOf(rcSub); return i >= 0 && i < o.length - 1 ? o[i + 1] : null; };
+const rcFlowWords = rc => rcPageChanged ? 'Calculate' : rcFlowNext(rc) ? 'Next ▶' : '✔ Done';
+const RC_FLOW_TIP = 'Next goes to the next tab. Once something on this page is changed, Calculate works out the whole Recipe, saves it and goes to the next tab';
+function rcFlowBtn(rc, changed) {
+  if (!can('operator')) return '';
+  return h('button', { class: 'rcCalcBtn rcFlowBtn', title: RC_FLOW_TIP, onclick: guard(async () => {
+    if (rcPageChanged && !(await rcCalculate(rc, changed))) return;      // a hop with no Actual AAU: it stays (its warning says why)
+    rcSub = rcFlowNext(rc) || 'recipe'; rcPageChanged = false; renderMenuPane();
+  }) }, rcFlowWords(rc));
+}
+// a change on the page: its Next becomes Calculate
+function rcFlowChanged() {
+  if (rcPageChanged) return;
+  rcPageChanged = true;
+  for (const b of $$('#menuPane .rcFlowBtn')) b.textContent = 'Calculate';
+}
 function renderRecipeTab(box) {
   if (!rcView) { box.append(h('h3', {}, 'Recipe'), h('p', { class: 'muted' }, 'Loading ...')); rcLoad().then(renderMenuPane).catch(e => toast(e.message, true)); return; }
   const op = can('operator'), rc = rcWork, u = rcUnits();
   const state = h('span', { class: 'muted rcState' }, profDirty.recipe ? 'Not saved yet' : rcView.has ? '' : 'No Recipe yet: IMPORT one or press NEW');
-  const changed = () => { profDirty.recipe = true; state.textContent = 'Not saved yet'; };
+  const changed = () => { profDirty.recipe = true; state.textContent = 'Not saved yet'; rcFlowChanged(); };
+  if (rcFlowAt !== rcSub) { rcFlowAt = rcSub; rcPageChanged = false; }      // a new page starts on Next
   const save = guard(async () => { await api('PUT', '/ui/recipe', rcWork); await rcLoad(); renderMenuPane(); savedPop('Recipe saved'); });
   const undo = guard(async () => { await rcLoad(); renderMenuPane(); });
   // NEW asks which Recipe Level (1 Can Kit, 2 Extract, 3 Partial Grain, 4 All Grain): the user picks it (Rule 17.11)
@@ -26956,6 +26983,10 @@ function renderRecipeTab(box) {
     op && !sub ? [h('button', { class: 'rcYellow', onclick: () => file.click(), title: 'A BeerSmith .bsmx file (BeerSmith 3 or 4) or a BeerXML .xml file' }, 'IMPORT'),
       h('button', { class: 'rcYellow', onclick: fresh, title: 'Clear the Recipe and start a new one from the Defaults' }, 'NEW'),
       h('button', { class: 'rcYellow', onclick: guard(() => recipeInterview()), title: 'Make the Recipe by answering questions, one page at a time: every amount, time and temperature' }, '🧭 INTERVIEW'), levelBox, h('b', {}, 'Fields can be edited.')] : !sub ? levelBox : '',
+    // Gristmark (OakBarn Brewery, 2026-12-16: "Integrate a link to a website called Gristmark on the Page somewhere at the Top. Gristmark is
+    // a recipe program. If installed locally, a Link to it"): a free recipe program in the browser; installed from the browser as an app,
+    // the same link opens it. A plain text link (its logo is not ours). Its recipes export as BeerXML for IMPORT here.
+    h('a', { class: 'rcGristmark', href: GRISTMARK_URL, target: '_blank', rel: 'noopener noreferrer', title: GRISTMARK_TIP }, 'Gristmark ↗'),
     h('span', { class: 'spacer' }), right));
   const pane = h('fieldset', { class: 'menuSet rcPane', ...(op ? {} : { disabled: true }) });
   box.append(pane);
@@ -27104,7 +27135,6 @@ function rcMain(pane, rc, u, changed) {
     renderMenuPane();
   }));
   const calcBox = (title, key, show, unit, tip, field) => rcBox('c', title, h('input', { type: 'text', value: show(rc[key]), disabled: true, tabIndex: -1 }), { unit, tip, field });
-  const calc = guard(() => rcCalculate(rc, changed));
   pane.append(
     h('div', { class: 'rcRow' },
       rcBox('k', 'Beer Name', rcInput(rc, 'name', { kind: 'text', ...c }), { wide: true, field: 'skn_rcp_Name' }),
@@ -27133,7 +27163,7 @@ function rcMain(pane, rc, u, changed) {
       rcBox('g', 'Whirlpool Minutes', rcInput(rc, 'whirlpoolMinutes', { d: 0, ...c }), { unit: 'min', field: 'skn_rcp_Whirlpool_Minutes' }),
       rcBox('r', 'Pitch At', rcInput(rc, 'pitchTempC', { ...tmp, d: 0 }), { ...T, field: 'skn_rcp_Pitch_Temp' }),
       rcBox('g', `Grain Ratio/${u.ratioUnit === 'qt/lb' ? 'Qt' : 'L'}`, rcInput(rc, 'waterToGrain', { to: v => ratioTo(v, u.ratioUnit), from: v => toRatio(v, u.ratioUnit), ...c }), { unit: u.ratioUnit, field: 'skn_rcp_Grain_Ratio' }),
-      can('operator') ? h('button', { class: 'rcCalcBtn', onclick: calc, title: 'Works out the Total Grain Weight, Hop Drops, Warnings and Messages, 1st Mash Temperature, IBU, and the Strike and Sparge Volume and Temperature' }, 'Calculate') : ''),
+      rcFlowBtn(rc, changed)),
     rcHopStandsRow(rc, u, changed),
     h('div', { class: 'rcNote' }, h('b', {}, 'Most Fields can be edited.'),
       ...[['Grain Wt.', 'skn_rcp_Total_Grain_Weight'], ['1st Mash', 'skn_rcp_First_Mash_Temp'], ['IBU', 'skn_rcp_IBU'], ['Expected Gravity', 'skn_rcp_Expected_Gravity']].filter(([, f]) => levelShowsBox(rc, f)).map(([t]) => h('span', { class: 'rcMini' }, t)),
@@ -27157,7 +27187,7 @@ async function rcCalculate(rc, changed) {
     // the hops to fix are named (Panel Update 9, item 26); the tab goes to the first one (Boil Hops or Pre and Post Boil Hops)
     rcAAWarn = true; const first = rc.ingredients.hops[bad[0].line - 1]; rcSub = first && !isBoilHop(first) ? 'posthops' : 'hops'; renderMenuPane();
     return readWarning('Actual AAU', ['Any Hop MUST have its Actual AAU set to the AAU on the Hop Package. The Recipe is based on a Recipe AAU, but the real IBUs of a Brew is calculated using the Actual AAU.',
-      `Update the Actual AAU of: ${bad.map(x => `Hop ${x.line} (${x.name})`).join(', ')}. Then try Calculate again.`, 'Click the Read Button to exit this dialog.']);
+      `Update the Actual AAU of: ${bad.map(x => `Hop ${x.line} (${x.name})`).join(', ')}. Then try Calculate again.`, 'Click the Read Button to exit this dialog.']), false;
   }
   rcAAWarn = false;
   sortHops(rc);
@@ -27166,6 +27196,7 @@ async function rcCalculate(rc, changed) {
   if (can('operator')) { await api('PUT', '/ui/recipe', rcWork); await rcLoad(); }
   renderMenuPane();
   toast('Calculated and saved');
+  return true;
 }
 // a warning that has one button, READ, to close it
 function readWarning(title, lines) {
@@ -27217,7 +27248,7 @@ function rcHopHead(pane, rc, u, changed, title, add) {
   pane.append(h('div', { class: 'hopHead' }, h('h2', {}, title), op && add ? h('button', { class: 'hopAdd', onclick: add, title: 'Add a hop line at the bottom' }, 'Add Hop ', h('b', {}, '+')) : '',
     op && ozLines.length ? h('button', { onclick: toGrams, title: 'Turns every hop line in ounces into grams. Grams are more accurate, and some scales start in grams' }, 'oz → g') : '',
     h('span', { class: 'hopAAU' }, 'AAU %'), h('span', { class: 'spacer' }),
-    op ? h('button', { class: 'rcCalcBtn', onclick: guard(() => rcCalculate(rc, changed)), title: 'Checks the Actual AAU of every hop (Boil, Pre and Post Boil), puts the hop lines in order, works out the Calc amounts and the whole Recipe, and saves it' }, 'Calculate') : ''));
+    rcFlowBtn(rc, changed)));
 }
 const rcHopDelBtn = (rc, i, changed) => h('button', { class: 'hopDel', onclick: guard(() => { const hops = rc.ingredients.hops; if (!confirm(`Delete Hop ${i + 1}${hops[i].name ? ` (${hops[i].name})` : ''}?`)) return; hops.splice(i, 1); changed(); renderMenuPane(); }), title: `Delete Hop ${i + 1}` }, '🗑 Delete');
 function rcHops(pane, rc, u, changed) {
@@ -27502,17 +27533,22 @@ function rcSteps(pane, rc, changed) {
 // a Daughter Tab. Fritz sends the fields and layout of each later; until then each shows what the Recipe holds for it
 function rcDaughter(pane, rc, u, changed, [k, t, about]) {
   const back = h('button', { onclick: () => { rcSub = 'recipe'; renderMenuPane(); } }, '◀ Back to the Recipe tab');
-  if (k === 'hops') { rcHops(pane, rc, u, changed); pane.append(h('div', { class: 'bar' }, back)); return; }
-  if (k === 'posthops') { rcPostHops(pane, rc, u, changed); pane.append(h('div', { class: 'bar' }, back)); return; }
-  if (k === 'adjuncts') { rcAdjuncts(pane, rc, changed); pane.append(h('div', { class: 'bar' }, back)); return; }
-  if (k === 'mash') { rcMash(pane, rc, u, changed); pane.append(h('div', { class: 'bar' }, back)); return; }
-  if (k === 'yeast') { rcYeast(pane, rc, u, changed); pane.append(h('div', { class: 'bar' }, back)); return; }
-  if (k === 'waters') { rcWaters(pane, rc, u, changed); pane.append(h('div', { class: 'bar' }, back)); return; }
-  if (k === 'steps') { rcSteps(pane, rc, changed); pane.append(h('div', { class: 'bar' }, back)); return; }
-  if (k === 'grain' || k === 'fermentables') { rcFerms(pane, rc, u, changed, k === 'grain'); pane.append(h('div', { class: 'bar' }, back)); return; }
+  // Next / Calculate (2026-12-16): on the right of the top line (the hop tabs have it in their head) and beside Back at the bottom
+  const top = () => pane.append(h('div', { class: 'bar rcFlowTop' }, h('span', { class: 'spacer' }), rcFlowBtn(rc, changed)));
+  const bottom = (b = back) => pane.append(h('div', { class: 'bar' }, b, h('span', { class: 'spacer' }), rcFlowBtn(rc, changed)));
+  if (k === 'hops') { rcHops(pane, rc, u, changed); bottom(); return; }
+  if (k === 'posthops') { rcPostHops(pane, rc, u, changed); bottom(); return; }
+  if (k === 'adjuncts') { top(); rcAdjuncts(pane, rc, changed); bottom(); return; }
+  if (k === 'mash') { top(); rcMash(pane, rc, u, changed); bottom(); return; }
+  if (k === 'yeast') { top(); rcYeast(pane, rc, u, changed); bottom(); return; }
+  if (k === 'waters') { top(); rcWaters(pane, rc, u, changed); bottom(); return; }
+  if (k === 'steps') { top(); rcSteps(pane, rc, changed); bottom(); return; }
+  if (k === 'grain' || k === 'fermentables') { top(); rcFerms(pane, rc, u, changed, k === 'grain'); bottom(); return; }
+  // Drops is read only: Back goes to the Hops page ("Drops is read only and needs a Back that returns to the Hop Page"), Next goes on
+  const toHops = () => levelShowsTab(rc, 'hops') ? h('button', { title: 'Back to the Hops tab', onclick: () => { rcSub = 'hops'; renderMenuPane(); } }, '◀ Back') : back;
+  if (k === 'drops') { pane.append(h('div', { class: 'bar rcFlowTop' }, toHops(), h('span', { class: 'spacer' }), rcFlowBtn(rc, changed)), h('p', {}, h('b', {}, about))); rcDrops(pane, rc); bottom(toHops()); return; }
   pane.append(h('p', {}, h('b', {}, about)), h('p', { class: 'muted rcSoon' }, `The fields and layout of the ${t} tab come next. Until then, here is what the Recipe holds for it.`));
-  if (k === 'drops') rcDrops(pane, rc);
-  pane.append(h('div', { class: 'bar' }, back));
+  bottom();
 }
 // ---- The Yeast tab (OakBarn Brewery's Yeast layout, 2026-11-19: "Use it"). One line for each yeast, no limit: Name, Form, Amount, its own
 // Unit (Packs, g, oz or ml, Rule 17.18), Attenuation % and the temperature range. ▸ More opens the rest under the line: Lab,
