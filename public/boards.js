@@ -46,8 +46,7 @@ export const ESP32_MODULES = [['', 'Not sure'], [ESP32_WROOM, 'WROOM'], [ESP32_W
 export const moduleOf = d => wroomOf(d) || wroverOf(d) ? d.module : '';
 // kept on the Interface only on an ESP32 with WROOM or WROVER picked
 export function moduleSave(d, w) { const m = moduleOf({ board: d.board, module: w?.module }); if (m) d.module = m; else delete d.module; }
-export const MODULE_TIP = 'The module on the ESP32 board: read the name printed on its metal cover. WROOM: GPIO16 and GPIO17 are normal Ports. '
-  + 'WROVER: GPIO16 and GPIO17 run the module\'s extra memory, so they are not offered. Not sure: they are offered last, with one warning.';
+export const MODULE_TIP = "The module on the ESP32 board: read the name printed on its metal cover. WROOM: GPIO16 and GPIO17 are normal Ports. WROVER: they run the module's extra memory, so they are not offered. Not sure: they are offered last, with one warning.";
 export const WROVER_REFUSED = p => `GPIO${p} runs the extra memory (PSRAM) of this board's WROVER module, so it can't be used. Pick another Port. (Wrong module? Change it on the Interface.)`;
 const OPTA_RELAYS = ['R1', 'R2', 'R3', 'R4'], OPTA_INPUTS = ['I1', 'I2', 'I3', 'I4', 'I5', 'I6', 'I7', 'I8'];
 export const BOARD_INFO = {

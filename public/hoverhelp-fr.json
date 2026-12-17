@@ -2418,5 +2418,6 @@
  "Skynet does not run this heat: it becomes a Manual control on the Tab, with no Port.": "Skynet ne gère pas ce chauffage : il devient une commande Manual sur le Tab, sans Port.",
  "Skynet does not run this burner: it becomes a Manual control on the Tab, with no Ports.": "Skynet ne gère pas ce brûleur : il devient une commande Manual sur le Tab, sans Ports.",
  "The burner is lit by hand (Pilot, no Safety): no Igniter and no Port.": "Le brûleur s'allume à la main (Pilot, no Safety) : pas d'Igniter et pas de Port.",
- "This vessel has no Temperature Probe: no Port.": "Cette cuve n'a pas de Temperature Probe : pas de Port."
+ "This vessel has no Temperature Probe: no Port.": "Cette cuve n'a pas de Temperature Probe : pas de Port.",
+ "The module on the ESP32 board: read the name printed on its metal cover. WROOM: GPIO16 and GPIO17 are normal Ports. WROVER: they run the module's extra memory, so they are not offered. Not sure: they are offered last, with one warning.": "Le module sur la carte ESP32 : lisez le nom imprimé sur son capot métallique. WROOM : GPIO16 et GPIO17 sont des Ports normaux. WROVER : ils servent à la mémoire supplémentaire du module, donc ils ne sont pas proposés. Not sure : ils sont proposés en dernier, avec un avertissement."
 }
