@@ -5792,7 +5792,7 @@ can make a video widget and maybe have the Sound Icon turn on both Sound and Vid
 - **A new Skynet Widget** (Rule 7.26: one path, one attribute), type letters **VID** (Rule 3.14), added from **Add Widget >
   On-screen controls**. Starts 320 x 180, its name hidden, Visible like any Widget (it is not hidden like the Audio Widget).
 - **Its one video** is **`.path_video`** (`.path` / `.file` work too, Rule 7.23): a file in **media/videos** (the **User Video**
-  folder, made on start when missing; Skynet has no videos of its own) or a web link to a video file. Video types: **.mp4, .m4v,
+  folder, made on start when missing; Skynet's own videos are in media/videos/Skynet, Rule 9.12) or a web link to a video file. Video types: **.mp4, .m4v,
   .webm, .ogv**, which every common browser plays, phones too. A file name alone in a Process is looked for in media/videos.
 - **Repeat video** (`.loop`) and **Play when Skynet starts** (Off to start). **`.play = true`** plays it, **`.play = false`** stops
   it and goes back to the start; `start` / `stop` in a Process do the same; one click on it plays or stops it. Played to its end
@@ -6002,6 +6002,13 @@ Brewery Construction Rap and the BruControl Import page's songs are simply silen
 Pre-Hop warning (Rule 17.4) has its sound. It is in the Media Setup and zip like the rest, not in defaults/media.
 The same day (OakBarn Brewery: "go ahead and add") `Skynet_Westminster_Chime_Hour.mp3` (the full hour, 39 s) ships beside it
 for the Sounds list, the same way.
+*2026-12-17 (OakBarn Brewery: "both a gif and mp4"; ship it shrunk, on the short list; George dropped for a German voice, then his own
+Treblo song "Feet Don't Touch the Ground - Ein, Zwei, G'suffa", which starts with the chant):* `media/sounds/Skynet/Songs/Skynet_Ein_Zwei_Gsuffa_Short.mp3`
+(the song's first 15 s), the video `media/videos/Skynet/Skynet_Ein_Zwei_Gsuffa.mp4` (two beer mugs clinking, made by OakBarn Brewery
+with Adobe Firefly, with that start of the song as its sound, the 5 s clip played three times; for full screen) and the moving picture
+`media/Images/Skynet/Alarms/Alarm_Clinking_Mugs.gif` (128 px, for icon size; a GIF has no sound) ship the same way. The full song
+belongs in the OakBarn Songs Music Pack (Rule 9.25), not the Setup. `media/videos/Skynet` is the first Skynet video folder (Skynet's own
+videos, beside the User Video folder of Rule 7.28; it shows in the Video Widget's list like any video in media/videos).
 **Exception** (OakBarn Brewery, 2026-11-10, "Keep the Beep", "Song and clip also with the brain"): the three fallback sounds,
 sounds/alarm_beep.wav, sounds/Skynet/Alarm_Sound_Missing.mp3 and sounds/Skynet/Find_The_File_Connecting.mp3, also stay in the
 panel zip and the Skynet Panel Setup (in defaults/media, copied in only when missing), so an Alarm or Sound Player can always
@@ -9258,6 +9265,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-17: Rule 9.12 note (OakBarn Brewery: "both a gif and mp4"; ship it shrunk; George dropped for his own Treblo song "Feet Don't Touch the Ground - Ein, Zwei, G'suffa", made from a German Thorsten voice take, CC0): its first 15 s as Skynet_Ein_Zwei_Gsuffa_Short.mp3, a 15 s mugs-clinking video with it as the sound (made by OakBarn Brewery with Adobe Firefly) in the new Skynet video folder media/videos/Skynet, and a 128 px Alarm_Clinking_Mugs.gif (Skynet picture 308) ship on the short list; the full song goes in the Music Pack. Media_Licenses.csv rows. Checked against both programs: media only (the Importer has no songs or videos to swap). (thread "Make a German Oans, zwoa, g'suffa voice")
 - 2026-12-17: Rules 6.35 (ESP32 bullet) and 6.46 point 13 (OakBarn Brewery: "a warning about ports 16 and 17 and WROOM?"; "if they already are using Ports 16 and 17 in BruControl can it not be assumed they are WROOM boards"; his markup of the Importer's ID page): the GPIO16 / GPIO17 warning says plainly what WROOM and WROVER mean and to read the module's metal cover; an ESP32 that already ran a Device on GPIO16 or GPIO17 in BruControl is marked a WROOM and gets no warning; the Importer's Interfaces page and ID page explain WROOM and WROVER when there is an ESP32; the ID page has a Skynet Interface Name column (BruControl becomes ID + _Skynet, Rule 11.3). Then ("Yes do that and for WROVER Board Ports 16 & 17 not even shown"): an ESP32 Module pick (Not sure / WROOM / WROVER) on the Interface; WROVER hides GPIO16 and GPIO17. Help 206, 143 (and French). Checked against both programs: the Importer marks the board and names it, the Setup Interview and the Panel keep the mark. (thread "Explain the ESP32 Ports 16 and 17 warning")
 - 2026-12-17: Rule 7.6 changed and Rule 7.28 added (OakBarn Brewery: "we could allow those files (.aac and .flac) as well if a user wanted them. Is there a reason we cannot play a .mp4"; "OK we can make a video widget and maybe have the Sound Icon turn on both Sound and Video"): .aac and .flac are sound files everywhere a sound is taken; the Video Widget (VID, Rule 3.14) plays one video (.path_video, .mp4 .m4v .webm .ogv) from media/videos or a web link, Repeat video, Play when Skynet starts, .play true / false, its sound follows the Sound icon and waits for Alarms. Help 257 (new), Help 7, 21, 32. Checked against both programs: BruControl had no video; the Importer copies .aac and .flac sounds. (thread "Add a Video Widget and more sound types")
 - 2026-12-17: Rule 16.17 (OakBarn Brewery, his Brew Day picture of the "Tap Water to HLT" check over the valves: "Cannot see the manifold"; "Can we grab the Popup and drag it with the mouse?"): the manifold check (and its No pop-up) opens at the side of the screen away from the Set's valves, and every Brew Day pop-up can be dragged by its title line with the mouse or a finger; still on top (Rule 18.53). Help 256 (and French). Checked against both programs: Panel only (the Importer runs no Processes). (thread "Keep Brew Day pop-ups off the manifold")

@@ -11,7 +11,7 @@
 // and can be changed in Settings > Media folders (config.mediaDefaults).
 export const MEDIA_DEFAULTS = Object.freeze({ skynetGraphic: 'Images/Skynet', skynetAudio: 'sounds/Skynet', userGraphic: 'Images', userAudio: 'sounds' });
 export const DEFAULT_WORDS = { skynetGraphic: 'Skynet Graphic', skynetAudio: 'Skynet Audio', userGraphic: 'User Graphic', userAudio: 'User Audio', userVideo: 'User Video' };
-// The User Video folder (the Video Widget, Rule 7.28): media/videos. Skynet has no videos of its own, so there is no Skynet Video folder.
+// The User Video folder (the Video Widget, Rule 7.28): media/videos. Skynet's own videos sit in media/videos/Skynet (Rule 9.12) and show in the same list.
 export const USER_VIDEO = 'videos';
 export const PICTURE_FILE = /\.(png|jpe?g|gif|svg|webp|bmp|ico)$/i;
 export const SOUND_FILE = /\.(wav|mp3|ogg|m4a|aac|flac)$/i;
