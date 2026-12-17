@@ -1807,7 +1807,9 @@ the Panel ("… deleted. ↩ Put back (Ctrl+Z) brings it back.", "Moved to …",
 BruControl Import program, stays **2 seconds**, then goes by itself, however long its words are. A new note never asks for another
 time. The same for the small red **⚠** box in a dialog (Rule 18.28, was 5 seconds) and the **Hold the left button a moment, then
 drag** hint on a Quick Disconnect hose end (was 3) (OakBarn Brewery, 2026-11-25: "Blue and Red notes need to be 2 seconds. Even 3
-is too long"). A note with a button on it (**↩ Undo**) keeps its own time, so there is time to press it. *Was (2026-11-24):* blue
+is too long"). A note with a button on it (**↩ Undo**) keeps its own time, so there is time to press it. **CHANGED 2026-12-16** (OakBarn Brewery: "that red pop up was way too fast I could not read it. This type of warning needs an
+acknowledgement to close"): a **Save that is refused** in a Device or Widget box (a bad Name, a box still to fill ...) is not a 2 second
+note: its reason shows on the red pop-up with **✔ Acknowledge** (and ✕), and stays until it is closed. *Was (2026-11-24):* blue
 notes 3 seconds, red notes 5.
 
 2.75 **The Setup Interview** (OakBarn Brewery, 2026-11-26, typos fixed: "Build what we have so far. I will add to it as we go. Start
@@ -5379,6 +5381,9 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
    .brucfg Import ticked and nothing imported yet, How many Interfaces opens the 📥 Interfaces from the Importer's file pop-up by itself, once
    per interview, on the Importer's latest file (no Path pop-up); Save brings the Interfaces and their Port items (then Shared Ports, Vessel
    parts, On / Off, Names as before), so How many Interfaces, each Interface page and Match each Device to a Port are filled. Close leaves it.
+   2026-12-16 evening (Abenaki test): a number on its own in a Label counts when matching (Pump 1 picks PUMP 1, not PUMP 2); an imported
+   probe's own type (a 1-Wire, a PT100, a 10K NTC) wins over the vessel's or fermentor's Probe Type, and picking an imported probe of
+   another type in ⚙ Set's Imported Port opens the box again as that type on that Port (so its Suggested Name is right: LR1w1_3_...).
 
 6.47 **BruControl MEGA UniShield** (OakBarn Brewery, 2026-12-13: "Brucontrol sold some integrated Interface with Relay boards that had
 some limitations on output from the board to a port"; "People could buy a Unishield and it will work fine with skynet"; he picked "Warn

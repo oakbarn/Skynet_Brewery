@@ -248,6 +248,9 @@ function bluePopup(title, lines, cls = 'blue') {      // cls 'bad': the red one 
     h('div', { class: 'boilAskText' }, h('b', {}, title), ...lines.map(l => h('div', {}, l)), h('div', { class: 'boilAskAck' }, h('button', { type: 'button', onclick: shut }, '✔ Acknowledge')))));
   document.body.append(box); raiseOnTop(box);
 }
+// a Save refused (a Device or Widget box): the reason on the red pop-up, there until ✔ Acknowledge or ✕ (OakBarn Brewery, 2026-12-16:
+// "that red pop up was way too fast I could not read it. This type of warning needs an acknowledgement to close"; Rule 2.74)
+const saveRefused = msg => bluePopup('Not saved', [msg], 'bad');
 function boilAskOnStart(name) {
   if (!isBoilProc(name) || !can('operator')) return;
   let box = document.getElementById('boilAskBox');
@@ -9375,6 +9378,8 @@ let ivDevice = false, ivIfacesAfter = null;
 function ivTabList(a) { const out = []; for (const name of interviewTabs(a)) out.push({ name, id: defaultTabId(name, out.map(w => w.id)) }); return out; }
 // a probe's Device Type changed in the box: the box opens again as that type, keeping what was typed (OakBarn Brewery, 2026-11-30: "Make DDLB")
 let ivProbeSwap = null, ivProbeNext = null;
+// the Type of Temperature Probe key of an imported temperature item (its sensor; a 1-Wire Index is a DS18B20), or ''
+const ivItemProbeKey = it => { if (it?.type !== 'temperature') return ''; const sn = it.sensor || (it.probeIndex ? 'ds18b20' : ''); return sn ? tempKinds().find(([, , y]) => y?.sensor === sn)?.[0] || '' : ''; };
 // the Heating Element's Temperature Probe in the Setup Interview (OakBarn Brewery, 2026-12-04, his pictures): { words, saved(), open(value) }.
 // A double-click on the box, or its red ⚙ button, opens the probe's own Set dialog, the same as ⚙ Set on the Devices list
 let ivProbeLink = null;
@@ -9628,17 +9633,18 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
       // Click Rule!"); its Device Type drop down changes it
       // a Sparge Return probe or a fermentor's probe with none picked starts on the Default Probe Type, Vessel 1's (OakBarn Brewery, 2026-12-06,
       // his Interface picture: "Default this to the same default as Vessel 1 Temperature Probe Default")
-      let key = ivProbeSwap?.key; if (!key) { let pt = ''; try { pt = x.t[0] === 'f' ? a?.[`${x.t}${x.k === 'chamberProbe' ? 'ChProbeType' : 'ProbeType'}`] || '' : interviewPot(a, x.t)[x.k === 'spargeProbe' ? 'spargeProbeType' : 'probeType']; } catch { }
+      // a probe from the Importer's file already says what it is (a 10K NTC, a PT100, a 1-Wire ...): that wins over the vessel's or
+      // fermentor's Probe Type (OakBarn Brewery, 2026-12-16, his Fermentor 1 picture: a 1-Wire Ferm2TempProbe opened as a PT100 RTD)
+      let key = ivProbeSwap?.key || ivItemProbeKey(pickedItem(importPortsClean(S.config.brewDefaults?.importPorts), x.id)); if (!key) { let pt = ''; try { pt = x.t[0] === 'f' ? a?.[`${x.t}${x.k === 'chamberProbe' ? 'ChProbeType' : 'ProbeType'}`] || '' : interviewPot(a, x.t)[x.k === 'spargeProbe' ? 'spargeProbeType' : 'probeType']; } catch { }
         key = tempKinds().find(([, l]) => l === (pt || S.config.brewDefaults?.defProbeType || a?.defProbeType))?.[0]; }
       // a probe from the Importer's file already says what it is (a 10K NTC, a PT100, a 1-Wire ...): no Type of Temperature Probe pop-up
       // (Recommendation taken, 2026-12-12, PR 774); its Device Type drop down still changes it
-      if (!key) { const it = pickedItem(importPortsClean(S.config.brewDefaults?.importPorts), x.id);
-        if (it?.type === 'temperature') { const sn = it.sensor || (it.probeIndex ? 'ds18b20' : ''); if (sn) key = tempKinds().find(([, , y]) => y?.sensor === sn)?.[0]; } }
       // nothing picked before: the short Type of Temperature Probe pop-up (OakBarn Brewery, 2026-11-30: "now without all the clutter it is OK")
       if (!key) { key = await choose(`Type of Temperature Probe: ${title}`, tempKinds().map(([k, l, x]) => [l, k, PROBE_SHORT_TIPS[probeShortKey(x)]]), undefined, true); if (key === undefined) return null; }
       const [img, w] = THERMOWELLS.Short;
       e = { name: 'Temp_New', type: 'temperature', subtype: 'thermowell', thermowell: 'Short', w, h: 60, units: '°F', precision: 1, ...clone(tempKindOf(key)), backpath: img, background: 1 };
-      if (ivProbeSwap) e._ivKeep = ivProbeSwap.keep;
+      if (ivProbeSwap) { e._ivKeep = ivProbeSwap.keep; const at = ivProbeSwap.at;      // an Imported Port picked: the new type opens on it
+        if (at) { e.device = at.device; if (at.probeIndex) { e.probeIndex = at.probeIndex; e.owCircuit = at.owCircuit || 1; } else e.channel = at.channel; } }
     } else if (x.kind === 'pump') {
       // a pump of the Manifold Interview: Add Pump as on the Build Tab, with what was set in its box on the Manifold step
       e = ivPumpStart(a, x.t.slice(1)); e._title = `${title}: ${e._title}`;
@@ -9671,7 +9677,7 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
   }
   // an item picked for it from the Importer's file (Rule 6.46): it opens on that item's Interface and Port; a new one's Label starts on the
   // item's Display Name (else its name), a SAVED one keeps its Label
-  { const it = pickedItem(importPortsClean(S.config.brewDefaults?.importPorts), x.id);
+  { const it = ivProbeSwap?.at ? null : pickedItem(importPortsClean(S.config.brewDefaults?.importPorts), x.id);      // an Imported Port just picked in the box wins
     if (it && ifaces.some(i => i.name === it.iface)) { if (!was) { const ipc = importPortsClean(S.config.brewDefaults?.importPorts); startFromItem(e, it, ipc?.labels?.[it.key], startVoice(it, ipc?.labels || {}, ipc?.voices || {})); e._ivImported = true;
       // a heater: the heating method the old program ran it with (Hysteresis, PID ...) when Skynet has it
       if (x.kind === 'element' && it.method && methodChoices().some(([k]) => k === it.method)) e.heatMethod = it.method; } else { const lb = e._ivBox; startFromItem(e, it); if (lb) e._ivBox = lb; else delete e._ivBox; } } }      // SAVED: only its Interface and Port
@@ -9997,6 +10003,12 @@ async function newDeviceDialog(e, hint, what) {
       const ivPortSync = first => { const s = body.querySelector('select[data-k="_ivPort"]'); if (!s) return;
         const o = ivPorts.opts.find(p => p.key === s.value), dv = body.querySelector('[data-k="device"]'), ps = body.querySelector(`[data-k="${port[0]}"]`), pair = dv?.closest('.fldPair');
         for (const r of [pair, pair?.previousElementSibling]) if (r) r.style.display = o ? 'none' : '';
+        // an imported probe of another type than the box (a 1-Wire picked in a PT100 box): the box opens again as that type, on that Port,
+        // keeping what was typed, as the Device Type drop down does (OakBarn Brewery, 2026-12-16: "The name was created by Skynet, Why is it not allowed")
+        const nk = o && !first && work.type === 'temperature' ? ivItemProbeKey(importPortsClean(S.config.brewDefaults?.importPorts)?.items?.find(it => it.key === o.key)) : '';
+        if (nk && nk !== tempKey(e)) { const w = {}; try { readFields(w, body); } catch { }
+          ivProbeNext = { key: nk, at: o, keep: Object.fromEntries(['label', 'hideName', 'apiName', 'workspace'].filter(k => w[k] !== undefined).map(k => [k, w[k]])) };
+          $('#dlg').close('ivKind'); return; }
         if (o) { const pv = String(o[port[0]] ?? o.channel ?? o.probeIndex ?? ''); work.device = o.device; work[port[0]] = pv; if (o.owCircuit) work.owCircuit = o.owCircuit;
           if (dv) { if (![...(dv.options || [])].some(x => x.value === o.device)) dv.append(h('option', { value: o.device }, o.device)); dv.value = o.device; }
           fillFree({ ...work }); if (ps) { if (ps.tagName === 'SELECT' && ![...ps.options].some(x => x.value === pv)) ps.append(h('option', { value: pv }, pv)); ps.value = pv; }
@@ -10241,7 +10253,7 @@ async function newDeviceDialog(e, hint, what) {
         if (e.type === 'digitalIn' && work.typeCode === 'Float') e.mode = 'switch';       // true while the float is made, false when not
         const warn = heatingLinkWarning(e, S.config.devices); if (warn) toast(warn, true);   // heating on a network board: allowed, with a warning
         return true;
-      } catch (err) { toast(err.message, true); work.name = noSpaces(work.name || ''); }
+      } catch (err) { saveRefused(err.message); work.name = noSpaces(work.name || ''); }
     }
   } finally { dlgEnterSeq = null; body.oninput = body.onchange = null; dlgEl.removeEventListener('keydown', pumpTabKey, true); dlgEl.removeEventListener('change', extChange, true); dlgEl.removeEventListener('input', apiSame, true); dlgEl.removeEventListener('change', apiSame, true); dlgEl.removeEventListener('change', probeKind, true); dlgEl.removeEventListener('change', igBox, true); dlgEl.removeEventListener('keydown', ivOrderKey, true); dlgEl.removeEventListener('change', ivOrderKey, true); for (const b of oks) { b.textContent = was[0]; b.disabled = false; b.title = ''; delete b.dataset.help; b.classList.remove('waitStep'); } for (const b of cancels) b.textContent = was[1]; }
 }
@@ -10308,7 +10320,7 @@ async function newPictureDialog(e) {
         if ((+work.x !== e.x || +work.y !== e.y) && Number.isFinite(+work.x) && Number.isFinite(+work.y)) { e.x = +work.x; e.y = +work.y; e._keepXY = true; }
         e.name = name;
         return true;
-      } catch (err) { toast(err.message, true); work.name = noSpaces(work.name || ''); }
+      } catch (err) { saveRefused(err.message); work.name = noSpaces(work.name || ''); }
     }
   } finally { dlgEnterSeq = null; body.oninput = body.onchange = null; for (const b of oks) { b.textContent = was[0]; b.disabled = false; b.title = ''; b.classList.remove('waitStep'); } for (const b of cancels) b.textContent = was[1]; }
 }

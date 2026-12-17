@@ -26,3 +26,12 @@ console.log('importpumps ok');
 assert.match(app, /async function ivPortsFile\(direct = ''\)/);
 assert.match(app, /q\.id === 'interfaceCount' && a\.potKind === 'import' && ctx\.importFound && ctx\.importPath && !impIfaceAsked/);
 console.log('import interfaces ok');
+// Match each Device to a Port: Pump 1 (Label PUMP 1) picks PUMP 1, Pump 2 picks PUMP 2 (2026-12-16: "Pump 1 = ? How about Pump 1!")
+{ const { namePicks } = await import('../public/importports.js');
+  const ip = { items: [{ key: 'BR|25', name: 'PUMP 1', display: '', type: 'digitalOut', subtype: 'pump', iface: 'BruControl', port: '25' },
+    { key: 'BR|26', name: 'PUMP 2', display: '', type: 'digitalOut', subtype: 'pump', iface: 'BruControl', port: '26' },
+    { key: 'BR|27', name: 'MB_36_do_RedPump_B1', display: 'Red Pump', type: 'digitalOut', subtype: 'pump', iface: 'BruControl', port: '27' }], picks: {} };
+  const list = [{ id: 'p1:pump', t: 'p1', k: 'pump', kind: 'pump' }, { id: 'p2:pump', t: 'p2', k: 'pump', kind: 'pump' }, { id: 'p3:pump', t: 'p3', k: 'pump', kind: 'pump' }];
+  const labels = { p1: 'PUMP 1', p2: 'Pump 2', p3: 'Red Pump' };
+  assert.deepEqual(namePicks(list, ip, new Set(['BruControl']), t => labels[t]), { 'p1:pump': 'BR|25', 'p2:pump': 'BR|26', 'p3:pump': 'BR|27' });
+  console.log('pump numbers matched ok'); }

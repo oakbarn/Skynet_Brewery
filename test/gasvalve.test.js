@@ -91,7 +91,7 @@ test('a Peltier run by Skynet is built with its Fermentor Control: Peltier Cool 
 });
 
 test('interview probe: no type pop-up when the vessel box picked it; Device Type is a drop down that opens the box again as that type', () => {
-  assert.match(app, /let key = ivProbeSwap\?\.key; if \(!key\) \{ let pt = ''; try \{ pt = x\.t\[0\] === 'f' \? a\?\.\[`\$\{x\.t\}\$\{x\.k === 'chamberProbe' \? 'ChProbeType' : 'ProbeType'\}`\] \|\| '' : interviewPot\(a, x\.t\)\[x\.k === 'spargeProbe' \? 'spargeProbeType' : 'probeType'\]; \} catch \{ \}/);
+  assert.match(app, /let key = ivProbeSwap\?\.key \|\| ivItemProbeKey\(pickedItem\(importPortsClean\(S\.config\.brewDefaults\?\.importPorts\), x\.id\)\); if \(!key\) \{ let pt = ''; try \{ pt = x\.t\[0\] === 'f' \? a\?\.\[`\$\{x\.t\}\$\{x\.k === 'chamberProbe' \? 'ChProbeType' : 'ProbeType'\}`\] \|\| '' : interviewPot\(a, x\.t\)\[x\.k === 'spargeProbe' \? 'spargeProbeType' : 'probeType'\]; \} catch \{ \}/);
   assert.match(app, /l === \(pt \|\| S\.config\.brewDefaults\?\.defProbeType \|\| a\?\.defProbeType\)/, 'none picked: the Default Probe Type, no pop-up');
   assert.match(app, /if \(!key\) \{ key = await choose\(`Type of Temperature Probe: \$\{title\}`/);
   assert.match(app, /\['_probeKind', 'Device Type', 'sel', tempKinds\(\)\.map/);
