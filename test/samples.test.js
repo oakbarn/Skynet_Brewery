@@ -89,11 +89,11 @@ for (const sm of list) {
     const dev = ['temperature', 'digitalOut', 'digitalIn'].includes(e.type);      // the Water Tab (WA): Process Sample 1, 2026-11-20
     assert.match(e.name, dev ? /^(BM1w1_\d+|BM_\d+_(DO@H_Element|DO@Pump|DO@Chill|DO@Valve_E|DI@Float))_[A-Za-z0-9~]+_(BH|WA)$/ : /^wgt_[A-Z]+_[A-Za-z0-9~]+_(BH|RE|RP|WA)$/, `three-vessel-one-pump: ${e.name} has a Skynet name`);
   }
-  assert.ok(!c3.elements.some(e => /^gbl[A-Z]?_?(Hop|TimeHop|BeerName|Style|OG|FG|IBU|BatchSize|BoilSize|Desired|Sparge|Pitch|Whirlpool|Mash|MashOut)|^gblVBoilTime|^gblT_\d_Mash/.test(e.name)), 'no Recipe gGlobals in the sample');
+  assert.ok(!c3.elements.some(e => /^(gbl[A-Z]?_?|g[SVTDB]_)(Hop|TimeHop|BeerName|Style|OG|FG|IBU|BatchSize|BoilSize|Desired|Sparge|Pitch|Whirlpool|Mash|MashOut)|^gblVBoilTime|^gV_BoilTime|^gT_\d_Mash/.test(e.name)), 'no Recipe gGlobals in the sample');
   assert.ok(!c3.beerxml && !c3.elements.some(e => e.workspace === 'Recipe'), 'no BeerXML mapping and nothing on the Recipe Tab: the Recipe is on ☰ Menu > Recipe');
   const flow = fs.readFileSync(path.join(SAMPLES, 'three-vessel-one-pump', 'processes', 'BrewDay_Flow.txt'), 'utf8');
   assert.match(flow, /start_hop_alerts "wgt_TMR_Step~timer_BH", vVScale/);
-  assert.doesNotMatch(flow, /gbl[SVBT]_?(Hop|TimeHop|BeerName|Desired|Sparge|Pitch|Whirlpool|Mash_\d)|gblVBoilTime|gblT_\d_Mash/);
+  assert.doesNotMatch(flow, /(gbl[SVBT]_?|g[SVTDB]_)(Hop|TimeHop|BeerName|Desired|Sparge|Pitch|Whirlpool|Mash_\d)|gblVBoilTime|gV_BoilTime|gT_\d_Mash/);
   for (const g of c3.graphics.filter(g => g.kind === 'text')) assert.match(g.name ?? '', /^wgt_TXT_[A-Za-z0-9~]+_(BH|RE|RP|WA)$/, `three-vessel-one-pump: Text ${g.id} has a Skynet name`);
 }
 
@@ -115,7 +115,7 @@ async function brewDay(id, tweak) {
   store.setProp(n.testing, 'state', true);
   const seen = [], labels = [], asked = [];
   const brewer = setInterval(() => {                       // clicks whatever the panel asks for
-    const st = store.getProp('gblV_Brew_Status', 'value');
+    const st = store.getProp('gV_Brew_Status', 'value');
     if (!seen.includes(st)) seen.push(st);
     const lb = store.getProp('wgt_TMR_Step~timer_BH', 'label'); if (!labels.includes(lb)) labels.push(lb);
     if (store.getProp(n.advance, 'visibility') === 'visible' && !store.getProp(n.advance, 'state')) store.setProp(n.advance, 'state', true, 'ui');
@@ -128,10 +128,10 @@ async function brewDay(id, tweak) {
   }, 120);
   engine.start('BrewDay_Flow', 'user');
   const t0 = Date.now();
-  while (store.getProp('gblV_Brew_Status', 'value') !== 999) {
+  while (store.getProp('gV_Brew_Status', 'value') !== 999) {
     const s = engine.list().find(x => x.name === 'BrewDay_Flow');
     if (s.state === 'error') throw new Error(`${id}: ${s.error}`);
-    if (Date.now() - t0 > 120000) throw new Error(`${id}: stuck at status ${store.getProp('gblV_Brew_Status', 'value')}`);
+    if (Date.now() - t0 > 120000) throw new Error(`${id}: stuck at status ${store.getProp('gV_Brew_Status', 'value')}`);
     await new Promise(r => setTimeout(r, 100));
   }
   for (const t of [brewer, tick, sim]) clearInterval(t);

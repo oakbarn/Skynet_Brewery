@@ -59,6 +59,11 @@ Quand un Process s'arrête sur une erreur pendant un brassage (Règle Skynet 10.
 rouge s'affiche sur tous les écrans avec le Process, la ligne, la ligne elle-même, l'erreur et pourquoi elle a échoué. La première fois qu'une erreur arrive,
 Skynet vous attend toujours pour choisir :
 
+- **Réparer la ligne dans la fenêtre même** (Admins) : la ligne est dans une case sous l'erreur. Changez-la là et appuyez sur
+  **✔ Save and run from line N** (ou Entrée). Skynet vérifie tout le Process avec votre correction. Si la correction a encore une
+  erreur, rien n'est enregistré et la nouvelle erreur s'affiche. Si elle passe, la ligne corrigée est enregistrée à la place de la
+  ligne N (l'ancien Process est gardé dans un fichier .bak) et le Process tourne de nouveau **à partir de cette ligne, avec votre
+  correction**, avec les valeurs qu'il avait.
 - **🔧 Fixed hardware: try line N again** : vous avez réparé ou remplacé ce qui a lâché (une pompe, une vanne, une résistance). Cette
   même ligne tourne de nouveau et le Process continue à partir de là, avec les valeurs qu'il avait. Si elle échoue encore, réparez
   encore et réessayez.
@@ -75,6 +80,13 @@ Skynet vous attend toujours pour choisir :
   donc avec le brassage et surveillez-le. Appuyez sur **✔ I take responsibility** (je prends la responsabilité) pour l'ignorer, ou
   sur **Cancel** (annuler) pour le laisser arrêté avec de nouveau les choix.
 - **✕** laisse le Process arrêté et ferme la fenêtre sur tous les écrans.
+
+**Un Process qui n'a pas démarré.** Quand le 🧪 Check trouve une erreur avant qu'un Process démarre (par exemple
+`gV_Strike = "xyz"` : un gGlobal Value ne prend qu'un nombre), la même fenêtre rouge s'affiche et dit qu'il **n'a pas démarré**. Rien
+n'a tourné. Vous pouvez réparer la ligne dans la case et appuyer sur **✔ Save and start**, appuyer sur **✎ Fix Process code**,
+appuyer sur **🔧 Try again** (après une correction faite ailleurs), appuyer sur **▶ Start without line N** (le Process démarre sans
+cette ligne), ou sur **⏭ Ignore this error in any Process** (cette erreur n'empêche plus aucun Process de démarrer jusqu'au
+redémarrage du Brain, la ligne est sautée).
 
 La fenêtre reste jusqu'à ce que quelqu'un choisisse. Redémarrer le Process depuis le début l'abandonne. L'erreur est quand même
 notée dans cette liste, pour que vous puissiez réparer le Process avant le prochain brassage.

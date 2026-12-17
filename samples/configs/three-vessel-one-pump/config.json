@@ -69,7 +69,7 @@
    "layer": 89
   },
   {
-   "name": "gblV_Brew_Status",
+   "name": "gV_Brew_Status",
    "type": "gGlobal",
    "initial": 0,
    "kind": "value",
@@ -1071,7 +1071,7 @@
    "layer": 9
   },
   {
-   "name": "gblV_Fill_Volume",
+   "name": "gV_Fill_Volume",
    "type": "gGlobal",
    "initial": 0,
    "kind": "value",

@@ -88,7 +88,7 @@ Les mots d'un Process sont colorés selon ce qu'ils font :
 | Bleu | Les commandes et leurs mots | `if`, `wait`, `start`, `new value`, `true`, `now` |
 | Magenta | Les Devices (sur un port d'un PLC) | `Pump_Red`, `HLT_Temp` |
 | Bleu-vert | Les Widgets (seulement dans l'application) | `tm_Mash`, `alm_Hops` |
-| Violet | Les gGlobals | `gGV_Strike_Target` |
+| Violet | Les gGlobals | `gV_Strike_Target` |
 | Noir sur blanc | Les variables créées dans ce Process | `new value count`, puis `count` |
 | Olive | Les noms de Processes | `start sub_Fill` |
 | Orange | Les opérateurs | `=  +  -  *  /  <  >  ==  and  or  not` |

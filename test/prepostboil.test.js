@@ -87,7 +87,7 @@ assert.match(flow, /wait HLT_Vessel\.BM1w1_1_HLT_BH >= skn_rcp_Strike_Temp\n[^\n
 assert.match(flow, /start "wgt_TMR_Step~timer_BH"\nhop_alert "Mash"\nvSMsg = "Mash step 1/);
 assert.match(flow, /vSHops = skn_rcp_First_Wort_Hops\nhop_alert "1st Wort"\n\[SectionBrew300\]/);
 assert.match(T('templates/process/Mash/Skynet_Mash.txt'), /hop_alert "1st Wort"\nask "Put any first wort hops in the boil kettle now/, 'before the First Run');
-assert.match(flow, /wait gblV_Brew_Status == 603\nhop_alert "Fermenter"/);
+assert.match(flow, /wait gV_Brew_Status == 603\nhop_alert "Fermenter"/);
 assert.deepEqual(compile(flow).errors, [], 'the 3 Vessel sample still compiles');
 // the Hop Stand interview after an import (Rule 17.14, 2026-11-23): after the Efficiency question, before Save to the library
 const app = T('public/app.js');

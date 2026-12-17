@@ -22,12 +22,12 @@ L'ancienne classe **Global** est retirée. Quand un Schema plus ancien est charg
 
 | Type | Préfixe | Remarques |
 |---|---|---|
-| gS_Global_String | `gGS_` | Du texte. [Sortes de gGlobal](108-gglobal-kinds) |
+| gS_Global_String | `gS_` | Du texte. [Sortes de gGlobal](108-gglobal-kinds) |
 | Long String | `gGL_` | Relié à un fichier texte dans un dossier media. Modifiez le fichier et le panel suit en moins d'une seconde. |
-| gV_Global_Value | `gGV_` | Un nombre. |
-| gT_Global_Time | `gGT_` | `00:00:00` |
-| gD_Global_DateTime | `gGDT_` | |
-| gB_Global_Boolean | `gGB_` | Vrai ou faux. |
+| gV_Global_Value | `gV_` | Un nombre. |
+| gT_Global_Time | `gT_` | `00:00:00` |
+| gD_Global_DateTime | `gD_` | |
+| gB_Global_Boolean | `gB_` | Vrai ou faux. |
 | Switch | `gGSW_` | Un curseur. C'est une bascule : touchez-le sur ON et il reste ON, touchez-le de nouveau et il reste OFF. |
 | Push Button | `gGPB_` | ON seulement tant qu'on le tient, OFF dès qu'on le lâche. Se relâche tout seul si l'écran perd le WiFi. |
 | Pulse Button | `gGMB_` | Un appui le rend vrai pendant un dixième de seconde, quelle que soit la durée de l'appui. |

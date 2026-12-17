@@ -41,7 +41,7 @@ La case **At clock time** ne s'affiche que quand **At clock time** est choisi. *
 
 ```
 send_db HLT_Temp
-send_db "gGV_Mash_pH"
+send_db "gV_Mash_pH"
 ```
 
 `send_db Name` écrit la mesure tout de suite, quelle que soit sa fréquence, même quand elle est **Off**. C'était `log Name` ; les anciens Processes sont changés en `send_db` quand le Brain démarre (Règle Skynet 15.2).
@@ -110,7 +110,7 @@ Les choix s'appelaient Get only et Get and Put jusqu'au 2026-11-06. Skynet utili
 
 ## gGlobal (une seule classe de variables) {#gglobal-one-variable-class}
 
-gKonstant et gAPI sont maintenant une seule classe, **gGlobal**, avec les préfixes de noms `gG_`, `gGS_`, `gGV_`, `gGT_`, `gGDT_`, `gGB_`, `gGSW_`, `gGPB_`, `gGMB_`, `gGList_`, `gGStep_` (indications seulement). Voir [Variables](04-variables).
+gKonstant et gAPI sont maintenant une seule classe, **gGlobal**, avec les préfixes de noms `gG_`, `gS_`, `gV_`, `gT_`, `gD_`, `gB_`, `gGSW_`, `gGPB_`, `gGMB_`, `gGList_`, `gGStep_` (indications seulement). Voir [Variables](04-variables).
 
 La première fois que le Brain démarre après cette mise à jour (Règle Skynet 15.2, rien d'ancien n'est gardé) :
 

@@ -20,10 +20,10 @@ In the Process editor, **📐 Constants** shows every Skynet Constant with its L
 Use a Skynet Constant anywhere a number can go. Multiply the amount by the constant:
 
 ```
-gGV_Batch_L = gGV_Batch_Gal * skn_const_L_p_Gal     // 5 gal -> 18.93 L
-gGV_Grain_Lb = gGV_Grain_Kg * skn_const_Lb_p_Kg     // 5 kg -> 11.02 lb
-gGV_Hops_G = gGV_Hops_Oz * skn_const_g_p_Oz
-gGV_Salt_Ppm = gGV_Salt_G_per_Gal * skn_const_Ppm_p_GGal
+gV_Batch_L = gV_Batch_Gal * skn_const_L_p_Gal     // 5 gal -> 18.93 L
+gV_Grain_Lb = gV_Grain_Kg * skn_const_Lb_p_Kg     // 5 kg -> 11.02 lb
+gV_Hops_G = gV_Hops_Oz * skn_const_g_p_Oz
+gV_Salt_Ppm = gV_Salt_G_per_Gal * skn_const_Ppm_p_GGal
 if Kettle_Pressure * skn_const_kPa_p_PSI > 70
 sleep 5 * skn_const_Ms_p_Min                        // sleep counts in milliseconds
 ```
@@ -35,12 +35,12 @@ Skynet keeps its data in metric (Rule 2.59), so a Process seldom needs a constan
 A temperature needs more than a multiply, because 0 °C is not 0 °F. Use **`toF( )`** and **`toC( )`**:
 
 ```
-gGV_Temp_F = toF(gGV_Temp_C)                   // °C to °F: x × 1.8 + 32
-gGV_Temp_C = toC(gGV_Temp_F)                   // °F to °C: (x − 32) ÷ 1.8
-vSMsg = "Strike " + toF(gGV_Strike_C) + " °F"
+gV_Temp_F = toF(gV_Temp_C)                   // °C to °F: x × 1.8 + 32
+gV_Temp_C = toC(gV_Temp_F)                   // °F to °C: (x − 32) ÷ 1.8
+vSMsg = "Strike " + toF(gV_Strike_C) + " °F"
 ```
 
-A temperature **change** (a 2 degree rise, a 10 degree drop) only needs the multiply: `gGV_Rise_F = gGV_Rise_C * skn_const_F_p_C`.
+A temperature **change** (a 2 degree rise, a 10 degree drop) only needs the multiply: `gV_Rise_F = gV_Rise_C * skn_const_F_p_C`.
 
 `toF` and `toC` work only with ( ) after them, so an item that happens to be called `toF` is still read by its name.
 

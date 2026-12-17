@@ -282,9 +282,15 @@
         declaration:</p>
       <pre>new gGlobalValue gV_GobblyGook = 10
 new gV gV_GobblyGook = 10          (the short form)
-new value gV_GobblyGook            (a name starting gV_ makes it a gGlobal)</pre>
+new value gV_GobblyGook = 10       (a name starting gV_ makes it a gGlobal)</pre>
       <p>All three make the same gGlobal. When you type <code>gGlobalValue</code>, the <code>gV_</code> is filled in for you; you
         type the rest of the name and, if you want, <code>= 10</code> to set its first value.</p>
+      <p><b>Capital letters matter.</b> The start is written exactly as shown, at the very start of the name, with the rest of the
+        name straight after the <code>_</code>: <code>gV_GobblyGook</code> is a gGlobal, but <code>gv_GobblyGook</code> is not.</p>
+      <p>A gGlobal can be assigned a <b>new value</b> by any Process, on a line of its own, the same way as any variable:</p>
+      <pre>gV_GobblyGook = 12</pre>
+      <p>The <code>= 10</code> on the <code>new</code> line is only its <b>first</b> value: once the gGlobal is made, running that
+        line again does nothing and the gGlobal keeps the value it has. To set a value every time, use its own line, as above.</p>
       <table class="words">
         <tr><th>Declare</th><th>Short version</th><th>Name starts with</th></tr>
         <tr><td><code>new gGlobalValue</code></td><td><code>new gV</code></td><td><code>gV_</code></td></tr>
@@ -293,8 +299,12 @@ new value gV_GobblyGook            (a name starting gV_ makes it a gGlobal)</pre
         <tr><td><code>new gGlobalDateTime</code></td><td><code>new gD</code></td><td><code>gD_</code></td></tr>
         <tr><td><code>new gGlobalBoolean</code></td><td><code>new gB</code></td><td><code>gB_</code></td></tr>
       </table>
-      <p><b>Error:</b> <code>new value gS_GobblyGook</code> stops with an error, because <code>gS_</code> is for a String, not a
-        Value.</p>
+      <p><b>Error:</b> <code>new value gS_GobblyGook</code> stops with an error. The word <code>value</code> makes a Value (a
+        number), but a name starting <code>gS_</code> is a String (text). Use <code>new gS gS_GobblyGook</code> or
+        <code>new string gS_GobblyGook</code> instead.</p>
+      <p>When your BruControl Globals come over, each one gets the start of its Kind from its type in BruControl, whatever you called
+        it: a Value Global named <code>Set_Temp</code> is suggested as <code>gV_Set_Temp</code>, and <code>gblV_Mash</code> as
+        <code>gV_Mash</code>. The rest of the name is only a suggestion you can change; the start stays.</p>
       <p>So there is a lot to digest in how Globals go from BruControl to Skynet, but we do them <b>one by one</b>, and you decide how
         each is handled in Skynet. After a few questions, the Importer tells you what it thinks you should do, and you can accept it or
         choose a different option.</p>
@@ -314,10 +324,25 @@ new value gV_GobblyGook            (a name starting gV_ makes it a gGlobal)</pre
           its backup files (<code>.bak</code>). Below them we list the config files (<code>.brucfg</code>) in <code>Documents\BruControl</code>.
           You can also pick another folder that has a BruControl <code>.bak</code> or <code>.brucfg</code> file.</li>
         <li><b>Boards.</b> We show each BruControl board and its COM port or address, so you can check them.</li>
-        <li><b>Tabs and items, one question at a time.</b> Each workspace becomes a Tab. For each BruControl item we ask you a few
+        <li><b>Items, one question at a time.</b> For each BruControl item we ask you a few
           plain questions (is this a pump, a valve, a vessel? what kind?) so it becomes the right Skynet Device, Widget or Template.</li>
-        <li><b>Processes.</b> Your scripts are changed to Skynet Processes, and any line that needs a look is shown.</li>
         <li><b>Export the file</b> (the Schema) and send it to your Skynet Brain, with a report of everything that changed.</li>
+      </ol>
+      <p>Then build your first Schema the Skynet way, with Skynet's Setup Interview. When and if you want the rest of your BruControl
+        setup too, the Skynet Panel has an option for it (offered only when you have imported a BruControl file). It uses the same
+        import file and brings the rest in, one step at a time, in this order:</p>
+      <ol class="guide">
+        <li><b>Globals.</b> First each Global is sorted: a <b>gGlobal</b> (a variable every Process can use), a <b>Widget</b> on its Tab
+          (to show it, or to type into it), <b>Both</b>, or <b>Leave out</b>. We suggest one from how you used it (Hidden and used by
+          Scripts: gGlobal; Shown and used by Scripts: Both; Shown only: Widget; Hidden and never used: Leave out), and you can change
+          it, for example to keep one you made for later. Then each gGlobal gets its name: the start of its Kind (<code>gV_</code>,
+          <code>gS_</code> ...) and a suggested name after it (<code>gblV_HLT_Temp</code> becomes <code>gV_HLT_Temp</code>) that you
+          can change.</li>
+        <li><b>Tabs.</b> Your workspaces and what is on them.</li>
+        <li><b>Switches, Timers and Alarms.</b> Each becomes the Skynet Widget that does the same job.</li>
+        <li><b>Inspectors.</b> Usually not needed in Skynet: a clone of the item does the job.</li>
+        <li><b>Processes.</b> Your scripts are changed to Skynet Processes, using the new names, and any line that needs a look is
+          shown.</li>
       </ol>
       <p class="muted">Nothing is saved or changed until the last step, and you can go Back at any time.</p>
       <p class="muted">Your <code>.bak</code> or <code>.brucfg</code> file is only read. Nothing is done to it, so it is unchanged after you import it.</p>
@@ -408,6 +433,14 @@ new value gV_GobblyGook            (a name starting gV_ makes it a gGlobal)</pre
         Skynet Panel, so they are all together if you move to a Pi or another computer. They are never deleted in their original
         spot, just copies made.</p>
       <p class="small">New pictures and sounds you add in Skynet are always put in these media folders too.</p>
+      <p class="small"><b>Sharp at any size.</b> Inside Skynet, a <code>.png</code> or <code>.jpg</code> drawing also gets an
+        <code>.svg</code> copy, so it stays sharp when you make it bigger or smaller on a Tab. The picture it was made from is never
+        changed. Photos and very large pictures are shown as they are.</p>
+      <p class="small"><b>Skynet never touches your BruControl files.</b> It only reads them and makes copies; the copies are the ones
+        Skynet uses.</p>
+      <p class="small"><b>Pictures</b> can be <code>.png</code>, <code>.jpg</code>, <code>.gif</code>, <code>.svg</code>,
+        <code>.webp</code>, <code>.bmp</code> or <code>.ico</code>. An animated <code>.gif</code> moves on the Tab. <b>Sounds</b> can be
+        <code>.wav</code>, <code>.mp3</code>, <code>.ogg</code> or <code>.m4a</code>. Skynet does not play videos.</p>
     </div>
     <div class="buttons"><button id="back4">◀ Back</button><span class="spacer"></span><button class="primary" id="next4">Next ▶</button></div>
   </section>

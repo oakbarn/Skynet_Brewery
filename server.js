@@ -865,6 +865,12 @@ async function route(req, res) {
       const b = await jsonBody(req);
       try { const r = engine.resumeAfterError(decodeURIComponent(mm[1]), { skip: b.skip === true, auto: b.auto === 'quiet' ? 'quiet' : b.auto === true || b.auto === 'popup', ignore: b.ignore === true, by: me?.name || 'user' }); return r.ok ? ok(res, r) : fail(res, 400, r.msg || 'Not resumed'); } catch (e) { return fail(res, 400, e.message); }
     } }
+  // ✔ Save and run from line N (Rule 10.14): the fixed line from the red pop-up is saved and the Process runs from it (admins change code)
+  { const mm = p.match(/^\/ui\/scripts\/([^/]+)\/fixline$/);
+    if (mm && m === 'POST') {
+      const b = await jsonBody(req);
+      try { const r = engine.fixErrorLine(decodeURIComponent(mm[1]), String(b.text ?? ''), me?.name || 'user'); return r.ok ? ok(res, r) : fail(res, 400, r.msg ? `Saved, but it did not start: line ${r.line}: ${r.msg}` : 'Saved, but it did not start'); } catch (e) { return fail(res, 400, e.message); }
+    } }
   if (p === '/ui/errorstop/close' && m === 'POST') { engine.closeErrorStop(String((await jsonBody(req)).process ?? '')); return ok(res); }
   if (p === '/ui/errorstop/hold' && m === 'POST') { engine.holdErrorStop(String((await jsonBody(req)).process ?? '')); return ok(res); }
   if (p === '/ui/brain/notice' && m === 'POST') { power?.dismiss(String((await jsonBody(req)).id ?? '')); return ok(res); }

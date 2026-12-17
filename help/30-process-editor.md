@@ -88,7 +88,7 @@ The words of a Process are colored by what they do:
 | Blue | Commands and their words | `if`, `wait`, `start`, `new value`, `true`, `now` |
 | Magenta | Devices (on a port of a PLC) | `Pump_Red`, `HLT_Temp` |
 | Teal | Widgets (only in the app) | `tm_Mash`, `alm_Hops` |
-| Purple | gGlobals | `gGV_Strike_Target` |
+| Purple | gGlobals | `gV_Strike_Target` |
 | Black on white | Variables made in this Process | `new value count`, then `count` |
 | Olive | Names of Processes | `start sub_Fill` |
 | Orange | Operators | `=  +  -  *  /  <  >  ==  and  or  not` |
