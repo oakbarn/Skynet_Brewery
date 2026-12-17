@@ -2264,6 +2264,13 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   Peltier builds swap its polarity with two relays): a Peltier saved with External Control not ticked becomes **Peltier Cool** and
   **Peltier Heat** on the list, each on its own Port; the two relays swap the Peltier's + and -. Save and Build adds a **Fermentor
   Control** (Rule 6.30) on the fermentor's probe with those two as its Cool and Heat: never both on, Changeover wait between them.
+- **CHANGED 2026-12-17, ✋ on Match each Device to a Port** (OakBarn Brewery: "What about a manual no safety pilot"; "Boil kettle is
+  totally manual and has no temp probe so manual needs to be a choice. I likely did not untick Skynet Control which was easy so we need
+  to be able to correct here"; the three ✋ choices: "yes that seems KISS"): a vessel row not saved yet has a ✋ beside ⚙ Set. Heating
+  Element or Gas Burner Valve: **✋ Manual** = that vessel's Skynet Control? unticked (heat rows leave). Igniter: **✋ Lit by Hand** = 10B.
+  Igniter Pilot (no Safety), no Igniter Device or Port; the Burner Lit? Alarm asks the brewer to light it. Temperature Probe: **✋ No
+  Probe** = its Temperature unticked (no probe, no Port). One Yes / No each; written to the vessel's own answers, so Back shows the same.
+  10B. Igniter Pilot (no Safety) picked in the vessel box also drops the Igniter row.
 - **CHANGED 2026-11-30, no Skip on Match each Device to a Port** (OakBarn Brewery: "No Skipping allowed. Must All be Set before you leave.
   Close but when it comes back and interview is not done go to first unanswered question or action"): every Device is SAVED before Next;
   ✕ Close still works, and an interview started but not finished opens again on its first question not answered (not the Welcome).

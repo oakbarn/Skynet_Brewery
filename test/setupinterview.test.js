@@ -848,6 +848,14 @@ console.log('setup interview: size boxes and Click to proceed ok');
     fermentorCount: '2', f1Type: 'conical', f1Cool: 'glycolcoil', f2Type: 'conical', f2Cool: 'none', automation: 'wired', interfaceCount: '1', iface1: { name: 'Brew Mega', id: 'BM', board: 'mega', connection: 'serial', port: 'COM3' } };
   assert.deepEqual(S.deviceList(a).map(x => x.id), ['v1_probe', 'v1_element', 'v1_element2', 'v2_burner', 'v2_igniter', 'f1_probe', 'f1_glycol'], 'Temperature first on each (2026-12-06)');
   assert.equal(S.deviceList(a)[3].owner, 'Vessel 2');
+  // ✋ on Match each Device to a Port (2026-12-17): Lit by Hand drops only the Igniter, No Probe the probe, Manual the whole burner
+  assert.deepEqual(S.deviceList({ ...a, v2Box: { igniter: S.HAND_LIT } }).filter(x => x.t === 'v2').map(x => x.k), ['burner'], 'Pilot (no Safety): no Igniter row');
+  assert.deepEqual(S.deviceList({ ...a, v2Box: { igniter: 'flat' } }).filter(x => x.t === 'v2').map(x => x.k), ['burner', 'igniter'], 'Flat Plate keeps its Igniter');
+  assert.deepEqual(S.deviceList({ ...a, v2Skynet: false }).filter(x => x.t === 'v2').map(x => x.k), [], 'Manual: no burner rows');
+  assert.deepEqual(S.deviceList({ ...a, v2Parts: { probe: 'fmlc' } }).filter(x => x.t === 'v2').map(x => x.k), ['probe', 'burner', 'igniter']);
+  assert.deepEqual(S.deviceList({ ...a, v2Parts: {}, v2Box: { tempKind: 'none' } }).filter(x => x.t === 'v2').map(x => x.k), ['burner', 'igniter'], 'No Probe on a gas vessel');
+  assert.deepEqual(S.deviceList({ ...a, v1Parts: { element: 'bmlr' }, v1Box: { tempKind: 'none' } }).filter(x => x.t === 'v1').map(x => x.k), ['element'], 'No Probe on an element vessel too');
+  assert.deepEqual(S.deviceList({ ...a, v1Parts: { element: 'bmlr' } }).filter(x => x.t === 'v1').map(x => x.k), ['probe', 'element'], 'an element vessel still gets its probe unless No Probe');
   assert.deepEqual(S.portNeeds({ ...a, vesselCount: '1', vesselHeat: 'bottom', vesselParts: {} }, 'vessel').map(([k]) => k), ['probe', 'element']);
   assert.deepEqual(S.portNeeds({ ...a, f1Cool: 'peltier' }, 'f1').map(([k]) => k), [], 'on its own controller: a Manual control Widget, not on the Interface list (2026-12-06)');
   assert.deepEqual(S.portNeeds({ ...a, f1Cool: 'peltier', f1Skynet: true }, 'f1').map(([k]) => k), ['probe', 'peltier', 'peltierHeat'], 'under Skynet Control: on the list, Dead Band (2026-12-07)');

@@ -2411,5 +2411,9 @@
  "Opens Gristmark, a free recipe program in the browser (installed as an app, it opens there). Export a recipe from it as BeerXML, then IMPORT it here": "Ouvre Gristmark, un programme de recettes gratuit dans le navigateur (installé comme application, il s'ouvre là). Exportez une recette en BeerXML, puis faites IMPORT ici",
  "Next goes to the next tab. Once something on this page is changed, Calculate works out the whole Recipe, saves it and goes to the next tab": "Next va à l'onglet suivant. Dès que quelque chose change sur cette page, Calculate calcule toute la recette, l'enregistre et va à l'onglet suivant",
  "Back to the Hops tab": "Retour à l'onglet Hops",
- "From the import: {0}": "Depuis l’import : {0}"
+ "From the import: {0}": "Depuis l’import : {0}",
+ "Skynet does not run this heat: it becomes a Manual control on the Tab, with no Port.": "Skynet ne gère pas ce chauffage : il devient une commande Manual sur le Tab, sans Port.",
+ "Skynet does not run this burner: it becomes a Manual control on the Tab, with no Ports.": "Skynet ne gère pas ce brûleur : il devient une commande Manual sur le Tab, sans Ports.",
+ "The burner is lit by hand (Pilot, no Safety): no Igniter and no Port.": "Le brûleur s'allume à la main (Pilot, no Safety) : pas d'Igniter et pas de Port.",
+ "This vessel has no Temperature Probe: no Port.": "Cette cuve n'a pas de Temperature Probe : pas de Port."
 }
