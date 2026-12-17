@@ -1403,6 +1403,12 @@ label.tipLbl, .tipLbl, [data-help] { cursor: help; text-decoration: underline do
 .hoverHelp.hhWide { max-width: min(560px, calc(100vw - 16px)); font-size: 12.5px; }
 .hhPic.hhPicWide { max-width: 100%; }      /* ⟪imgw:⟫ a whole-screen picture, as wide as the balloon (Panel Updates entry 15) */
 .hhHead { display: block; font-size: 1.05em; }
+/* a Where on the vessel? name (OakBarn Brewery, 2026-12-17, his Vessel Layout picture): the Vessel Layout as wide as it is in its pop-up, so
+   its places can be read; placed beside the drop down, never over it (public/hoverhelp.js) */
+.hoverHelp.hhLayoutBig { width: min(1150px, calc(100vw - 16px)); max-width: min(1150px, calc(100vw - 16px)); font-size: 13px; }
+.hoverHelp.hhLayoutBig .hhHead { margin-bottom: 4px; }
+/* ⟪btn:words⟫ a button's name, drawn as the button looks */
+.hhBtn { display: inline-block; padding: 0 8px; margin: 0 2px; border: 1px solid #8a7a3a; border-radius: 4px; background: rgba(0,0,0,.07); font-weight: 600; line-height: 1.5; }
 /* a large warning balloon (Panel Updates entry 29, OakBarn Brewery: "When you Hover the Remove Button Large Warning Pop Up") */
 .hoverHelp.hhBig { max-width: min(480px, calc(100vw - 16px)); font-size: 15px; padding: 10px 14px; border: 3px solid #d01818; }
 .hoverHelp.hhBig .hhWarn { font-size: 1.15em; }

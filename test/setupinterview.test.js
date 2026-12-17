@@ -1305,7 +1305,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   const bare = [...seg.matchAll(/\['(\w+)', `?[^'`]+[`']`, '(?:sel|num|vlist|text)'[^\]]*\]/g)].map(m => m[0]).filter(f => !/tip:|_iv/.test(f) && !/^\['(probe|tangential|sight|volSensor)'/.test(f));
   assert.deepEqual(bare, [], 'every box has Hover Help');
   assert.ok((seg.match(/LAYOUT_TIP\(/g) || []).length >= 10, 'the places show the Vessel Layout');
-  assert.match(hh, /⟪\(imgw\|img\|b\|layout\):/, 'the balloon draws ⟪layout:⟫'); assert.match(app, /setLayoutPic\(\(\) => vesselLayoutSvg\(\{\}\)\)/);
+  assert.match(hh, /⟪\(imgw\|img\|btn\|b\|layout\):/, 'the balloon draws ⟪layout:⟫'); assert.match(app, /setLayoutPic\(\(\) => vesselLayoutSvg\(\{\}\)\)/);
   assert.match(seg, /wait skn_HLT_Temp_1 >= 168/, '4D explained');
   console.log('setup interview: vessel box hover help ok'); }
 
