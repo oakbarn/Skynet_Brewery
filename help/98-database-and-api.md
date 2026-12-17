@@ -41,7 +41,7 @@ The **At clock time** box shows only when **At clock time** is picked. **At cloc
 
 ```
 send_db HLT_Temp
-send_db "gGV_Mash_pH"
+send_db "gV_Mash_pH"
 ```
 
 `send_db Name` writes the reading at once, whatever its frequency, even when it is **Off**.
@@ -110,7 +110,7 @@ The choices were called Get only and Get and Put until 2026-11-06. Skynet uses p
 
 ## gGlobal (one variable class)
 
-gKonstant and gAPI are now one class, **gGlobal**, with name prefixes `gG_`, `gGS_`, `gGV_`, `gGT_`, `gGDT_`, `gGB_`, `gGSW_`, `gGPB_`, `gGMB_`, `gGList_`, `gGStep_` (hints only). See [Variables](04-variables).
+gKonstant and gAPI are now one class, **gGlobal**, with name prefixes `gG_`, `gS_`, `gV_`, `gT_`, `gD_`, `gB_`, `gGSW_`, `gGPB_`, `gGMB_`, `gGList_`, `gGStep_` (hints only). See [Variables](04-variables).
 
 The first time the Brain starts after this update (Skynet Rule 15.2, nothing old is kept):
 

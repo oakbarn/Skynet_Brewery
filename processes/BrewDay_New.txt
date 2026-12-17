@@ -39,5 +39,5 @@ wgt_VAL_Pre~boil~gravity_RE = null
 wgt_VAL_Post~boil~volume_RE = null
 wgt_VAL_Original~gravity_RE = null
 wgt_VAL_Into~fermenter_RE = null
-gblV_Brew_Status = 0
+gV_Brew_Status = 0
 restart "BrewDay_Flow"

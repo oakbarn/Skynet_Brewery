@@ -21,9 +21,9 @@ The saved file is read every time a process starts, so it never runs an old copy
 new value vVCount              make a number variable
 vVCount = 3                    set it
 new value vVHops = 10          make one and set it on one line
-new gblV gblV_Strike = 163         make a gGlobal (every Process can use it, Help 145)
+new gV gV_Strike = 163         make a gGlobal (every Process can use it, Help 145)
 V_BK_In = true                 open a valve (turn an output on)
-gblS_Msg = "Mash in"           set a variable
+gS_Msg = "Mash in"           set a variable
 tm_Whirlpool = 00:20:00        set a timer
 start "tm_Whirlpool"           start a timer
 alm_Hops = true                sound an alarm
@@ -44,7 +44,7 @@ restart Other_Process          stop it, clear its memory, start it again
 restart                        start this process over from the top
 print "text"                   write to Output
 show tab "Brewery"             switch every screen to a tab
-send_db "gGV_Kettle_Temp"      send a reading to the database now
+send_db "gV_Kettle_Temp"      send a reading to the database now
 send_db_group Readings        send every item of the Group Readings to the database now, once
 start_db_group Mash           the items in the Group Mash are sent by their own setting from now on
 stop_db_group Mash            ... until this line (see Database and .API)
@@ -59,7 +59,7 @@ Every Device and Widget has a **label**: the name shown on the tab (empty = its 
 
 ```
 tm_Delay_W1.label = "1 Minute Delay"
-gGS_Brewery_Top.label = "Mash"
+gS_Brewery_Top.label = "Mash"
 ```
 
 ## Temperatures in a Process

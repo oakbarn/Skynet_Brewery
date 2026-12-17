@@ -168,21 +168,22 @@ The steps are explained one by one below:
 3a. **Your Widgets.** BruControl's Application Elements (the things not wired to a board) become Skynet Widgets: a Timer a
    **Timer Widget**, an Alarm an **Alarm Widget**, a Toggle Switch a **Switch Widget**, a Script element a **Process Widget** ([Help 173](173-process-widget)), a Chart
    a **Graph Widget**. The first page lists every kind of Skynet Widget and how many of yours become one; then there is a page for
-   each kind found, with the same Display Name, tick, Label and Show columns as the items below. A BruControl Inspector has no Skynet
+   each kind found, with the same Display Name, Label and Show columns as the items below. A BruControl Inspector has no Skynet
    Widget and stays a Placeholder. The first page only informs (a note beside the table lists the Widgets BruControl did not have),
    so its button is **Next ▶**. On every page, the **Import** tick (right of the
    Skynet Name) leaves an item totally out when unticked. See [Help 165](165-importer-item-and-widget-pages).
 4. **The items on each Interface.** One table per Interface (board): every item wired to one of its ports, by port, with its
-   BruControl name, its **Display Name** (with no Display Name, the BruControl name is shown greyed), a **tick box** and a **Label** box,
+   BruControl name, its **Display Name** (with no Display Name, the BruControl name is shown greyed), a **Label** box,
    a **Show** box (ticked when BruControl showed the name), what it becomes in Skynet (Pump, Cool / Warm Pump, Heating Element, Analog
    Input ...), its **Skynet Name** (made with your Label, and it changes as you type; until you type a Label it is made with the
    Display Name and greyed) and its Tab.
-   There is no "tick them all" box, on purpose: look at each item, because a BruControl name like `M_6_B_1` should become words like HLT. An item on a Tab you
+   Look at each Label, because a BruControl name like `M_6_B_1` should become words like HLT. An item on a Tab you
    left out is marked *left out*.
    - **Labels.** BruControl's Display Name settings come over as the item's **Label** in Skynet. The Label can be shown on the Tab just
      like the Display Name was in BruControl, and it is the Label part of the suggested Skynet name. Use the words you use when you
      describe your brewery (HLT, Mash Tun, Boil Kettle).
-   - Every tick box and Label box starts blank. **Tick** a box to copy that item's Display Name into its Label box, then change it if you like.
+   - Every Label box starts as the item's Display Name (the BruControl name when there is none). Change it there if you like: the Voice
+     Command is made from it, and the Skynet Name changes with it. Words you can't change are grey.
    - A Label can have spaces; in the suggested Skynet name a space becomes `~` (*Mash Tun* is `Mash~Tun`).
    - A Label does not have to be different from the others: a Heater, a Temperature Probe and a Valve can all be **HLT**, and their
      suggested names are still all different (for example `MB_25_DO@H_Element_HLT_BH`, `MB_A0_TEMP@10KNTC_HLT_BH`, `MB_30_MBV_HLT_BH`). The page shows
@@ -192,7 +193,7 @@ The steps are explained one by one below:
      are all filled in, the suggested Skynet names are made again with your Labels, and each Label is the item's Label in the new Schema.
 5. **The item pages:** Pumps, Electric Temperature Control, Gas Burners, Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors (PSI),
    Hydrometers, Volume Meters, Floats, Digital Inputs and Other items, one page each, in that order. Each page lists only the items found
-   (no extra lines are added here; a page with none found is skipped: if you have any, they are easy to add in Skynet). Each line has the Display Name, tick, Label and Show columns, a **Belongs on**
+   (no extra lines are added here; a page with none found is skipped: if you have any, they are easy to add in Skynet). Each line has the Display Name, Label and Show columns, a **Belongs on**
    dropdown that moves it to its right page, and its details. Nothing can stay at **Pick one…**: if no choice fits, pick **User
    defined** and type your own words. The Electric Temperature Control page has a **Primary Control** dropdown, as in the Skynet Panel: pick the method it starts with; the others are there at run time with one click.
    A method that is not recommended says why first, with **Use it anyway**. Valves ask their type, **Connection** (TC, NPT or BSP: how the valve is built into your manifold), **Size** and
@@ -217,7 +218,9 @@ The steps are explained one by one below:
   be imported. A Tab with no items has a box: it **must** be ticked to be imported; left unticked, it is **not** imported, and
   neither are its Placeholders. A Tab with no items and no Placeholders is a good one to leave out;
 - your **Globals** are **only listed** for now, on the summary (each Global with its Tab). They are not imported, they get no
-  Placeholder, and nothing is asked about them: Globals will be dealt with in a later step;
+  Placeholder, and nothing is asked about them: Globals will be dealt with in a later step. The file keeps, for each Global, whether it
+  was Shown or Hidden, whether you could type into it, how many Scripts use it, and a suggested Skynet name (`gblV_HLT_Temp` becomes
+  `gV_HLT_Temp`), ready for that step;
 - your **pumps** become Skynet **Pump Devices** with the Skynet pump drawing (the Pump Standard, with the same 8 IPs as every pump:
   Inlet on the Right Middle and Outlet on the Top Right to start), so any pump can be swapped in later; your **heating controls** keep their settings (BruControl's Target becomes the Setpoint, Kp, Ki, Kd ...; a script's `target` is written `.setpoint`, and an old
   `.target` line still works) and their temperature probe, so a

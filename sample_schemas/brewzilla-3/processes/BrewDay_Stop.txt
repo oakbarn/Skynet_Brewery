@@ -13,7 +13,7 @@ wgt_ALM_Step~alarm_BH = false
 wgt_SW_Advance_BH.visible = false
 BM_33_DO@Valve_E_Manifold~Valve_WA = false
 remove_Chiller
-gblV_Brew_Status = 0
+gV_Brew_Status = 0
 wgt_TXT_Advance~label_BH = "Stopped"
 wgt_TXT_Step~text_BH = "Stopped. Turn the Brewzilla heaters and pump off, and its screen off."
 Brewzilla_Controls.power = off

@@ -8,8 +8,8 @@ assert.ok(isSknGlobal('skn_Started_By'), 'a Skynet value');
 const ROOT = path.join(path.dirname(new URL(import.meta.url).pathname), '..');
 for (const cfg of ['config/brewery.json', 'samples/configs/three-vessel-one-pump/config.json']) {
   const c = JSON.parse(fs.readFileSync(path.join(ROOT, cfg), 'utf8'));
-  for (const n of ['gblV_Water_Switch_Status_Water', 'gblV_Valve_Status']) assert.ok(!c.elements.some(e => e.name === n), `${cfg}: ${n} is gone`);
-  const bs = c.elements.find(e => e.name === 'gblV_Brew_Status');
+  for (const n of ['gV_Water_Switch_Status_Water', 'gV_Valve_Status']) assert.ok(!c.elements.some(e => e.name === n), `${cfg}: ${n} is gone`);
+  const bs = c.elements.find(e => e.name === 'gV_Brew_Status');
   assert.ok(bs && bs.type === 'gGlobal' && bs.kind === 'value' && !bs.workspace && bs.x === undefined, `${cfg}: Brew Status is a Value gGlobal, off the Tab`);
 }
 const d = fs.mkdtempSync(path.join(os.tmpdir(), 'skb-'));
