@@ -1,4 +1,4 @@
-# Makes the 6 Skynet voice lines with Kokoro (Apache 2.0) or Piper, both run offline with no account.
+# Makes the Skynet voice lines with Kokoro (Apache 2.0) or Piper, both run offline with no account.
 # Skynet ships two sets (OakBarn Brewery, 2026-11-18): Kokoro bm_george (Skynet_Voice_<Line>.mp3) and Piper Alba, a Scottish
 # woman (Skynet_Voice_<Line>_Alba.mp3; voice trained on the Alba speech corpus, University of Edinburgh, CC BY 4.0: credit in README).
 # Media is add-only (Rule 9.12): a remade line gets a new name.
@@ -17,14 +17,28 @@ LINES = {  # words from docs/Sound_Copyright_Check.md
     'Skynet_Voice_Brew_Day_Done': 'And that is the end of brew day. Cheers!',
     'Skynet_Voice_Interrupt': 'We interrupt this brew day for an important message from your brewery.',
 }
+# Lines in another language, given as sounds (IPA), Kokoro only: each word is said on its own with 0.3 s between them.
+# Typed as plain words, an English voice says "g'suffa" as "jee-suffa".
+CHANTS = {  # the old Bavarian toast after "Ein Prosit" (traditional words, free to use), OakBarn Brewery 2026-12-17
+    'Skynet_Voice_Oans_Zwoa_Gsuffa': ['ˈɔɐns!', 'ʦvˈɔɐ!', 'ksˈʊfɐ!'],
+}
 
 model_dir, out_root, voices = sys.argv[1], sys.argv[2], sys.argv[3:]
 k = None
 for v in voices:
     piper = v.startswith('piper:')
     out = os.path.join(out_root, v.replace(':', '_')); os.makedirs(out, exist_ok=True)
-    for base, text in LINES.items():
-        if piper:
+    for base, text in {**LINES, **({} if piper else CHANTS)}.items():
+        if isinstance(text, list):
+            import numpy as np, soundfile as sf
+            from kokoro_onnx import Kokoro
+            k = k or Kokoro(os.path.join(model_dir, 'kokoro-v1.0.onnx'), os.path.join(model_dir, 'voices-v1.0.bin'))
+            parts = []
+            for word in text:
+                a, sr = k.create(word, voice=v, speed=1.05, lang='en-gb' if v.startswith('b') else 'en-us', is_phonemes=True)
+                parts += [a, np.zeros(int(sr * 0.3), dtype=a.dtype)]
+            name = base; wav = os.path.join(out, name + '.wav'); sf.write(wav, np.concatenate(parts[:-1]), sr)
+        elif piper:
             model = v[len('piper:'):]
             name = base + '_' + model.split('-')[1].capitalize()
             wav = os.path.join(out, name + '.wav')
