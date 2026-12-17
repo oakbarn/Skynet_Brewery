@@ -17812,6 +17812,12 @@ function syncVideoSound() {
   for (const vd of document.querySelectorAll('#ws video.vidPlayer')) if (vd.muted !== mute) vd.muted = mute;
 }
 // draws (or brings up to date) a Video Widget's video; returns the words it shows (only when it has no video, or it can't be found)
+// where the video comes from: a file in the media folders (always through the Brain's /media), or only an http(s) web link
+function videoUrl(src) {
+  if (!src) return '';
+  if (!isLink(src)) return media(src);
+  try { const u = new URL(String(src).trim()); return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : ''; } catch { return ''; }
+}
 function fillVideo(n, e, v) {
   const src = String(v.path ?? e.path ?? '').trim();
   let vd = n.querySelector(':scope > video.vidPlayer');
@@ -17825,7 +17831,8 @@ function fillVideo(n, e, v) {
   }
   if (vd._src !== src) {
     vd._src = src; vd._bad = false; n.removeAttribute('title'); videoAt.delete(e.name);
-    if (src) vd.src = soundUrl(src); else vd.removeAttribute('src');
+    const url = videoUrl(src);
+    if (url) vd.src = url; else { vd.removeAttribute('src'); if (src) vd._bad = true; }      // a link that is not http(s) is never played
     vd.load();
   }
   vd.loop = !!v.loop;
