@@ -23,6 +23,6 @@ BM_33_DO@Valve_E_Manifold~Valve_WA = false
 remove_Chiller
 HLT_Vessel.BM_8_DO@H_Element_HLT~element_BH = off
 BK_Vessel.BM_9_DO@H_Element_Kettle~element_BH = off
-gblV_Brew_Status = 0
+gV_Brew_Status = 0
 wgt_TXT_Advance~label_BH = "Stopped"
 wgt_TXT_Step~text_BH = "Stopped. Everything is off."

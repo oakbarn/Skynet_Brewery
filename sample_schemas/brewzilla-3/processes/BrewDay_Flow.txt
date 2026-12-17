@@ -5,7 +5,7 @@
 //Brew day on a 65 L Brewzilla, step by step, with no automation: Skynet cannot switch the Brewzilla (Rule 5.39), so every
 //Brewzilla_Controls line (set point, heaters, pump, screen, Run) and every open_valve / close_valve of its Spigot and Pump out valve
 //is a pop-up that tells you what to set by hand, and the Brew Day waits for your Done. Already set that way: no pop-up.
-//The message box says what to do, the red label is the question, click the green switch to advance (gblV_Brew_Status + 1).
+//The message box says what to do, the red label is the question, click the green switch to advance (gV_Brew_Status + 1).
 //There is no temperature probe: you read the Brewzilla screen and click when it is there.
 //Water: fill the Brewzilla from the Water Tab (Fire Hose or Manifold Supply buttons, automated valves) or by hand.
 //All Grain (Recipe Level 4): mash in the grain basket, lift it and sparge. Can Kit, Extract and Partial Grain (Levels 1 to 3): heat
@@ -31,7 +31,7 @@ stop_hop_alerts
 BM_33_DO@Valve_E_Manifold~Valve_WA = false
 [SectionBrew100]
 step 1.00001 "SectionBrew100"
-gblV_Brew_Status = 100
+gV_Brew_Status = 100
 // A Brew Day always has a Recipe (Rule 16.14): with none loaded, the No Recipe Found pop-up leads the way to one
 ask_recipe
 recipe_steps "PreBrew", "start"
@@ -47,7 +47,7 @@ wgt_TMR_Step~timer_BH.label = "Checking the Recipe"
 wgt_TXT_Step~text_BH = vSMsg
 wgt_TXT_Advance~label_BH = "Recipe Ready?"
 wgt_SW_Advance_BH.visible = true
-wait gblV_Brew_Status == 101
+wait gV_Brew_Status == 101
 wgt_SW_Advance_BH.visible = false
 recipe_steps "PreBrew", "end"
 //the Spigot and the Pump out valve start closed, so the water stays in
@@ -61,7 +61,7 @@ else
 endif
 [SectionBrew102]
 step 1.00002 "SectionBrew102"
-gblV_Brew_Status = 102
+gV_Brew_Status = 102
 vSMsg = vSMsg
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
@@ -71,7 +71,7 @@ wgt_TMR_Step~timer_BH.label = "Filling the Brewzilla"
 wgt_TXT_Step~text_BH = vSMsg
 wgt_TXT_Advance~label_BH = "Brewzilla Filled?"
 wgt_SW_Advance_BH.visible = true
-wait gblV_Brew_Status == 103
+wait gV_Brew_Status == 103
 wgt_SW_Advance_BH.visible = false
 send_db "wgt_VAL_Strike~volume_RE"
 if skn_rcp_Level < 4
@@ -89,7 +89,7 @@ Brewzilla_Controls.pump = on
 hop_alert "Pre Boil"
 [SectionBrew104]
 step 1.00003 "SectionBrew104"
-gblV_Brew_Status = 104
+gV_Brew_Status = 104
 vSMsg = "Heating the strike water to " + skn_rcp_Strike_Temp + " " + skn_rcp_Temp_Units + ". Click when the Brewzilla screen shows it."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
@@ -99,7 +99,7 @@ wgt_TMR_Step~timer_BH.label = "Heating Strike Water"
 wgt_TXT_Step~text_BH = vSMsg
 wgt_TXT_Advance~label_BH = "Strike Temp Reached?"
 wgt_SW_Advance_BH.visible = true
-wait gblV_Brew_Status == 105
+wait gV_Brew_Status == 105
 wgt_SW_Advance_BH.visible = false
 recipe_steps "Heat Strike", "end"
 recipe_steps "Strike", "start"
@@ -107,7 +107,7 @@ Brewzilla_Controls.pump = off
 Brewzilla_Controls.setpoint = skn_rcp_Mash_Step_1_Temp
 [SectionBrew150]
 step 1.00004 "SectionBrew150"
-gblV_Brew_Status = 150
+gV_Brew_Status = 150
 vSMsg = "Dough in: stir the grain into the basket a little at a time, no dry clumps. Then put the top screen on. Mash at " + skn_rcp_Mash_Step_1_Temp + " " + skn_rcp_Temp_Units + "."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
@@ -117,7 +117,7 @@ wgt_TMR_Step~timer_BH.label = "Doughing In"
 wgt_TXT_Step~text_BH = vSMsg
 wgt_TXT_Advance~label_BH = "Grain In?"
 wgt_SW_Advance_BH.visible = true
-wait gblV_Brew_Status == 151
+wait gV_Brew_Status == 151
 wgt_SW_Advance_BH.visible = false
 recipe_steps "Strike", "end"
 recipe_steps "Mash", "start"
@@ -149,7 +149,7 @@ endif
 Brewzilla_Controls.setpoint = skn_rcp_Mash_Step_2_Temp
 [SectionBrew170]
 step 1.00007 "SectionBrew170"
-gblV_Brew_Status = 170
+gV_Brew_Status = 170
 vSMsg = "Mash step 2: heating to " + skn_rcp_Mash_Step_2_Temp + " " + skn_rcp_Temp_Units + ". Click when the Brewzilla screen shows it."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
@@ -159,7 +159,7 @@ wgt_TMR_Step~timer_BH.label = "Heating to Mash Step 2"
 wgt_TXT_Step~text_BH = vSMsg
 wgt_TXT_Advance~label_BH = "Step 2 Temp Reached?"
 wgt_SW_Advance_BH.visible = true
-wait gblV_Brew_Status == 171
+wait gV_Brew_Status == 171
 wgt_SW_Advance_BH.visible = false
 vVStep = skn_rcp_Mash_Step_2_Time
 vVStep = vVStep / 60 * vVScale
@@ -182,7 +182,7 @@ endif
 Brewzilla_Controls.setpoint = skn_rcp_Mash_Step_3_Temp
 [SectionBrew180]
 step 1.00009 "SectionBrew180"
-gblV_Brew_Status = 180
+gV_Brew_Status = 180
 vSMsg = "Mash step 3: heating to " + skn_rcp_Mash_Step_3_Temp + " " + skn_rcp_Temp_Units + ". Click when the Brewzilla screen shows it."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
@@ -192,7 +192,7 @@ wgt_TMR_Step~timer_BH.label = "Heating to Mash Step 3"
 wgt_TXT_Step~text_BH = vSMsg
 wgt_TXT_Advance~label_BH = "Step 3 Temp Reached?"
 wgt_SW_Advance_BH.visible = true
-wait gblV_Brew_Status == 181
+wait gV_Brew_Status == 181
 wgt_SW_Advance_BH.visible = false
 vVStep = skn_rcp_Mash_Step_3_Time
 vVStep = vVStep / 60 * vVScale
@@ -214,7 +214,7 @@ if skn_rcp_Mash_Out_Temp > 0
 endif
 [SectionBrew230]
 step 1.00011 "SectionBrew230"
-gblV_Brew_Status = 230
+gV_Brew_Status = 230
 vSMsg = "Mash out (if the Recipe has one: " + skn_rcp_Mash_Out_Temp + " " + skn_rcp_Temp_Units + "). Click when it is there, or now if there is none."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
@@ -224,7 +224,7 @@ wgt_TMR_Step~timer_BH.label = "Mash Out"
 wgt_TXT_Step~text_BH = vSMsg
 wgt_TXT_Advance~label_BH = "Mash Out Done?"
 wgt_SW_Advance_BH.visible = true
-wait gblV_Brew_Status == 231
+wait gV_Brew_Status == 231
 wgt_SW_Advance_BH.visible = false
 Brewzilla_Controls.pump = off
 close_valve Brewzilla_Pump_Out
@@ -232,7 +232,7 @@ Brewzilla_Controls.heat2 = off
 hop_alert "1st Wort"
 [SectionBrew300]
 step 1.00012 "SectionBrew300"
-gblV_Brew_Status = 300
+gV_Brew_Status = 300
 vSMsg = "Lift the grain basket and rest it on top to drain. Sparge (rinse) the grain with water at " + skn_rcp_Sparge_Temp + " " + skn_rcp_Temp_Units + " until the Brewzilla has " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + ". Put any first wort hops in."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
@@ -242,7 +242,7 @@ wgt_TMR_Step~timer_BH.label = "Lifting and Sparging"
 wgt_TXT_Step~text_BH = vSMsg
 wgt_TXT_Advance~label_BH = "Basket Out?"
 wgt_SW_Advance_BH.visible = true
-wait gblV_Brew_Status == 301
+wait gV_Brew_Status == 301
 wgt_SW_Advance_BH.visible = false
 recipe_steps "Mash", "end"
 send_db "wgt_VAL_Pre~boil~volume_RE"
@@ -259,7 +259,7 @@ Brewzilla_Controls.heat3 = on
 Brewzilla_Controls.run = on
 [SectionBrew320]
 step 1.00014 "SectionBrew320"
-gblV_Brew_Status = 320
+gV_Brew_Status = 320
 vSMsg = "Extract brew: heating the water. Steep any steeping grains in a bag first, as the Recipe says, then take them out. Click when the water is near a boil."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
@@ -269,7 +269,7 @@ wgt_TMR_Step~timer_BH.label = "Heating for the Extract"
 wgt_TXT_Step~text_BH = vSMsg
 wgt_TXT_Advance~label_BH = "Near a Boil?"
 wgt_SW_Advance_BH.visible = true
-wait gblV_Brew_Status == 321
+wait gV_Brew_Status == 321
 wgt_SW_Advance_BH.visible = false
 //off the heat, so the extract does not scorch on the bottom
 Brewzilla_Controls.heat = off
@@ -277,7 +277,7 @@ Brewzilla_Controls.heat2 = off
 Brewzilla_Controls.heat3 = off
 [SectionBrew322]
 step 1.00015 "SectionBrew322"
-gblV_Brew_Status = 322
+gV_Brew_Status = 322
 vSMsg = "Stir the extract in, no clumps. Only the extract the Recipe adds now: a late addition gets its own alert in the boil. Click when it is in."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
@@ -287,7 +287,7 @@ wgt_TMR_Step~timer_BH.label = "Adding the Extract"
 wgt_TXT_Step~text_BH = vSMsg
 wgt_TXT_Advance~label_BH = "Extract In?"
 wgt_SW_Advance_BH.visible = true
-wait gblV_Brew_Status == 323
+wait gV_Brew_Status == 323
 wgt_SW_Advance_BH.visible = false
 send_db "wgt_VAL_Pre~boil~volume_RE"
 [Boil]
@@ -300,7 +300,7 @@ Brewzilla_Controls.heat3 = on
 Brewzilla_Controls.run = on
 [SectionBrew400]
 step 1.00017 "SectionBrew400"
-gblV_Brew_Status = 400
+gV_Brew_Status = 400
 vSMsg = "Bringing it to a boil. Watch for the hot break and skim, and keep the lid off. Click when the hot break is over: the boil timer starts."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
@@ -310,7 +310,7 @@ wgt_TMR_Step~timer_BH.label = "Heating to a Boil"
 wgt_TXT_Step~text_BH = vSMsg
 wgt_TXT_Advance~label_BH = "Hot Break?"
 wgt_SW_Advance_BH.visible = true
-wait gblV_Brew_Status == 401
+wait gV_Brew_Status == 401
 wgt_SW_Advance_BH.visible = false
 Brewzilla_Controls.heat3 = off
 vVStep = skn_rcp_Boil_Time
@@ -360,7 +360,7 @@ if vSHops == ""
 endif
 [SectionBrew480]
 step 1.00020 "SectionBrew480"
-gblV_Brew_Status = 480
+gV_Brew_Status = 480
 vSMsg = "Boil is done, heaters off. Whirlpool hops: " + vSHops
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
@@ -370,7 +370,7 @@ wgt_TMR_Step~timer_BH.label = "Boil Done"
 wgt_TXT_Step~text_BH = vSMsg
 wgt_TXT_Advance~label_BH = "Hops In?"
 wgt_SW_Advance_BH.visible = true
-wait gblV_Brew_Status == 481
+wait gV_Brew_Status == 481
 wgt_SW_Advance_BH.visible = false
 wgt_ALM_Step~alarm_BH = false
 recipe_steps "Chill", "start"
@@ -379,7 +379,7 @@ open_valve Brewzilla_Pump_Out
 Brewzilla_Controls.pump = on
 [SectionBrew500]
 step 1.00021 "SectionBrew500"
-gblV_Brew_Status = 500
+gV_Brew_Status = 500
 vSMsg = "Turn on the Chiller water. Chilling to " + skn_rcp_Ferment_Temp + " " + skn_rcp_Temp_Units + ", the pump stirring. Click when the Brewzilla screen shows it."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
@@ -389,7 +389,7 @@ wgt_TMR_Step~timer_BH.label = "Chilling"
 wgt_TXT_Step~text_BH = vSMsg
 wgt_TXT_Advance~label_BH = "Chilled?"
 wgt_SW_Advance_BH.visible = true
-wait gblV_Brew_Status == 501
+wait gV_Brew_Status == 501
 wgt_SW_Advance_BH.visible = false
 Brewzilla_Controls.pump = off
 close_valve Brewzilla_Pump_Out
@@ -398,7 +398,7 @@ send_db "wgt_VAL_Post~boil~volume_RE"
 recipe_steps "Transfer to Fermentor", "start"
 [SectionBrew600]
 step 1.00022 "SectionBrew600"
-gblV_Brew_Status = 600
+gV_Brew_Status = 600
 vSMsg = "Turn the Chiller water off and take the chiller out. Enter the post-boil volume. Fermenter sanitized and ready?"
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
@@ -408,13 +408,13 @@ wgt_TMR_Step~timer_BH.label = "Ready to Transfer"
 wgt_TXT_Step~text_BH = vSMsg
 wgt_TXT_Advance~label_BH = "Transfer Wort?"
 wgt_SW_Advance_BH.visible = true
-wait gblV_Brew_Status == 601
+wait gV_Brew_Status == 601
 wgt_SW_Advance_BH.visible = false
 remove_Chiller = Brewzilla
 open_valve Brewzilla_Spigot
 [SectionBrew602]
 step 1.00023 "SectionBrew602"
-gblV_Brew_Status = 602
+gV_Brew_Status = 602
 vSMsg = "Filling the fermenter from the Spigot. Click when it is full."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
@@ -424,14 +424,14 @@ wgt_TMR_Step~timer_BH.label = "Transferring to the Fermenter"
 wgt_TXT_Step~text_BH = vSMsg
 wgt_TXT_Advance~label_BH = "Fermenter Full?"
 wgt_SW_Advance_BH.visible = true
-wait gblV_Brew_Status == 603
+wait gV_Brew_Status == 603
 wgt_SW_Advance_BH.visible = false
 close_valve Brewzilla_Spigot
 hop_alert "Fermenter"
 recipe_steps "Transfer to Fermentor", "end"
 [SectionBrew604]
 step 1.00024 "SectionBrew604"
-gblV_Brew_Status = 604
+gV_Brew_Status = 604
 vSMsg = "Pitch the yeast: " + skn_rcp_Yeast_Name + ". Enter the Original Gravity and the volume in the fermenter on the Reporting Tab."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
@@ -441,14 +441,14 @@ wgt_TMR_Step~timer_BH.label = "OG Readings"
 wgt_TXT_Step~text_BH = vSMsg
 wgt_TXT_Advance~label_BH = "OG Entered?"
 wgt_SW_Advance_BH.visible = true
-wait gblV_Brew_Status == 605
+wait gV_Brew_Status == 605
 wgt_SW_Advance_BH.visible = false
 send_db "wgt_VAL_Original~gravity_RE"
 send_db "wgt_VAL_Into~fermenter_RE"
 recipe_steps "Clean", "start"
 [SectionBrew700]
 step 1.00025 "SectionBrew700"
-gblV_Brew_Status = 700
+gV_Brew_Status = 700
 vSMsg = "Clean up: fill with warm water and PBW, run the pump for 15 minutes with the Pump out valve open, then drain it through the Spigot."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
@@ -458,13 +458,13 @@ wgt_TMR_Step~timer_BH.label = "Cleaning (PBW)"
 wgt_TXT_Step~text_BH = vSMsg
 wgt_TXT_Advance~label_BH = "Cleaned?"
 wgt_SW_Advance_BH.visible = true
-wait gblV_Brew_Status == 701
+wait gV_Brew_Status == 701
 wgt_SW_Advance_BH.visible = false
 Brewzilla_Controls.pump = off
 Brewzilla_Controls.power = off
 [SectionBrew702]
 step 1.00026 "SectionBrew702"
-gblV_Brew_Status = 702
+gV_Brew_Status = 702
 vSMsg = "Rinse with clean water and drain. Leave the Spigot and the Pump out valve open to dry."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
@@ -474,7 +474,7 @@ wgt_TMR_Step~timer_BH.label = "Rinsing"
 wgt_TXT_Step~text_BH = vSMsg
 wgt_TXT_Advance~label_BH = "Rinsed?"
 wgt_SW_Advance_BH.visible = true
-wait gblV_Brew_Status == 703
+wait gV_Brew_Status == 703
 wgt_SW_Advance_BH.visible = false
 recipe_steps "Clean", "end"
 vSHops = skn_rcp_Dry_Hops
@@ -488,5 +488,5 @@ wgt_TXT_Step~text_BH = vSMsg
 wgt_TXT_Advance~label_BH = "Done!"
 wgt_SW_Advance_BH.visible = false
 stop "wgt_TMR_Brew~day_BH"
-gblV_Brew_Status = 999
+gV_Brew_Status = 999
 stop "looper_Advance_Switch"

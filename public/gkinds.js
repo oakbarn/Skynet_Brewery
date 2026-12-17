@@ -39,11 +39,11 @@ export function kindChangeError(current, incoming, keyOf = el => el?._key) {
 
 // The sample: one gGlobal of each Kind, none of them on a Tab.
 export const SAMPLE_GLOBALS = [
-  { name: 'gblS_Brewer_Note', type: 'gGlobal', kind: 'string', initial: 'Add the yeast nutrient at 10 minutes' },
-  { name: 'gblV_Strike_Temp', type: 'gGlobal', kind: 'value', initial: '163', precision: 1, units: '°F', min: 32, max: 212 },
-  { name: 'gblB_Grain_Added', type: 'gGlobal', kind: 'bool', initial: 'false' },
-  { name: 'gblT_Mash_Rest', type: 'gGlobal', kind: 'time', initial: '01:00:00' },
-  { name: 'gblDT_Brew_Day_Start', type: 'gGlobal', kind: 'datetime', initial: '2026-11-07T07:00:00' },
+  { name: 'gS_Brewer_Note', type: 'gGlobal', kind: 'string', initial: 'Add the yeast nutrient at 10 minutes' },
+  { name: 'gV_Strike_Temp', type: 'gGlobal', kind: 'value', initial: '163', precision: 1, units: '°F', min: 32, max: 212 },
+  { name: 'gB_Grain_Added', type: 'gGlobal', kind: 'bool', initial: 'false' },
+  { name: 'gT_Mash_Rest', type: 'gGlobal', kind: 'time', initial: '01:00:00' },
+  { name: 'gD_Brew_Day_Start', type: 'gGlobal', kind: 'datetime', initial: '2026-11-07T07:00:00' },
 ];
 // the samples whose names are not used yet, so adding them twice does nothing
 export function samplesToAdd(elements, graphics = []) {
@@ -52,37 +52,39 @@ export function samplesToAdd(elements, graphics = []) {
 }
 
 // Making a gGlobal in a Process (Fritz, 2026-11-06, Rule 1.24). Every one of these makes the same gGlobal:
-//   new gGlobalValue gblV_Mash_Temp = 152     the long word (typing it fills in gblV_)
-//   new gblV gblV_Mash_Temp = 152               the short word
-//   new value gblV_Mash_Temp = 152            a normal variable word, but the name starts gblV_, so it is a gGlobal
-// "declare" works the same as "new". A name whose start does not fit its word is an error (new value gblS_Note).
+//   new gGlobalValue gV_Mash_Temp = 152     the long word (typing it fills in gV_)
+//   new gV gV_Mash_Temp = 152               the short word
+//   new value gV_Mash_Temp = 152            a normal variable word, but the name starts gV_, so it is a gGlobal
+// "declare" works the same as "new". A name whose start does not fit its word is an error (new value gS_Note).
 // There is no Graphic gGlobal (Panel Update 8): a gG_ name is an error; a picture is a Graphic (Picture) Widget.
 // The = 152 is the first value, used only when the gGlobal is made: a gGlobal keeps its value (Rule 1.22).
 export const G_DECLARE = {
-  // the prefixes (OakBarn Brewery, 2026-11-26, gGlobal rules: Text gblS_ "as a string", Value gblV_, Time gblT_, DateTime gblDT_,
-  // Boolean gblB_); the short word is the prefix without its _
-  value: { long: 'gGlobalValue', short: 'gblV', prefix: 'gblV_', what: 'a Value (a number)', local: 'value' },
-  string: { long: 'gGlobalString', short: 'gblS', prefix: 'gblS_', what: 'a String (text)', local: 'string' },
-  time: { long: 'gGlobalTime', short: 'gblT', prefix: 'gblT_', what: 'a Time', local: 'time' },
-  datetime: { long: 'gGlobalDateTime', short: 'gblDT', prefix: 'gblDT_', what: 'a Date Time', local: 'datetime' },
-  bool: { long: 'gGlobalBoolean', short: 'gblB', prefix: 'gblB_', what: 'a Boolean (true or false)', local: 'bool' },
+  // the starts (Fritz, 2026-12-17, short form again: gS_ Text "as a string", gV_ Value, gT_ Time, gD_ Date Time, gB_ Boolean;
+  // they were gblS_ gblV_ gblT_ gblDT_ gblB_ from 2026-11-26); the short word is the start without its _
+  value: { long: 'gGlobalValue', short: 'gV', prefix: 'gV_', what: 'a Value (a number)', local: 'value' },
+  string: { long: 'gGlobalString', short: 'gS', prefix: 'gS_', what: 'a String (text)', local: 'string' },
+  time: { long: 'gGlobalTime', short: 'gT', prefix: 'gT_', what: 'a Time', local: 'time' },
+  datetime: { long: 'gGlobalDateTime', short: 'gD', prefix: 'gD_', what: 'a Date Time', local: 'datetime' },
+  bool: { long: 'gGlobalBoolean', short: 'gB', prefix: 'gB_', what: 'a Boolean (true or false)', local: 'bool' },
 };
 const LOCAL_WORDS = ['value', 'string', 'bool', 'time', 'datetime'];
 // the word after new: { kind, global } or null when it is not a variable word
 export function declareWord(word) {
   const w = String(word ?? '').toLowerCase();
   if (LOCAL_WORDS.includes(w)) return { kind: w, global: false };
-  for (const [kind, d] of Object.entries(G_DECLARE)) if (w === d.long.toLowerCase() || w === d.short.toLowerCase()) return { kind, global: true };
+  for (const [kind, d] of Object.entries(G_DECLARE)) if (w === d.long.toLowerCase() || String(word) === d.short) return { kind, global: true };
   return null;
 }
-// the Kind a name's start says (gblV_ -> value, gblDT_ -> datetime, gG_ -> graphic), or null for a name with no gGlobal start
+// the Kind a name's start says (gV_ -> value, gD_ -> datetime, gG_ -> graphic), or null for a name with no gGlobal start
+// Capital letters matter (Fritz, 2026-12-17: "it must be Space gV_nospace format to be a protected code and capitalization does
+// matter"): gV_Strike is a gGlobal, gv_Strike and GV_Strike are not. The start is the whole name's start, the name goes on with no
+// space after the _ (a name never holds a space), so my_gV_X is not a gGlobal either.
 export function prefixKind(name) {
   const n = String(name ?? '');
-  if (/^gG_/i.test(n)) return 'graphic';
-  const m = /^gbl(DT|S|V|T|B)_/i.exec(n);
+  if (/^gG_/.test(n)) return 'graphic';
+  const m = /^g([SVTDB])_/.exec(n);
   if (!m) return null;
-  const c = m[1].toUpperCase();
-  return Object.keys(G_DECLARE).find(k => G_DECLARE[k].prefix.slice(3, -1).toUpperCase() === c) ?? null;
+  return Object.keys(G_DECLARE).find(k => G_DECLARE[k].short === 'g' + m[1]) ?? null;
 }
 // new <word> <name>: { kind, global } when it is fine, or { error } in plain words
 export function declareCheck(word, name) {

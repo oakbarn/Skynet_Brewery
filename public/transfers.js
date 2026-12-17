@@ -98,12 +98,12 @@ export function suggestRows(vessels, have = []) {
   for (const a of vs) for (const b of vs) if (a !== b) add(a.name, b.name, a.label || a.name, b.label || b.name);
   return out;
 }
-// the gGlobals that hold a row's rates (lib/xferglobals.js; OakBarn Brewery, 2026-12-04: "gblV_SPG_FromVessel_to_ToVessel", "example
-// gblV_Mash~Tun_to_Brew~Kettle"; then his list: "gblv_SPG_Tap_Vessel~1", "gblv_SPG_Vessel~1_Vessel~2"): gblV_SPG_<From>_<To>,
+// the gGlobals that hold a row's rates (lib/xferglobals.js; OakBarn Brewery, 2026-12-04: "gV_SPG_FromVessel_to_ToVessel", "example
+// gV_Mash~Tun_to_Brew~Kettle"; then his list: "gblv_SPG_Tap_Vessel~1", "gblv_SPG_Vessel~1_Vessel~2"): gV_SPG_<From>_<To>,
 // the labels with ~ for a space, Tap for Tap Water, seconds per gallon, 5 decimals.
 const word = t => String(t ?? '').trim().replace(/\s+/g, '~').replace(/[^A-Za-z0-9~]/g, '');
 // one per path (OakBarn Brewery, 2026-12-04: Low = Regular / the Low factor), so no _Low / _Regular
-export const rateGlobalName = (fromLabel, toLabel, nth = 1) => { const f = fromLabel === TAP ? 'Tap' : word(fromLabel), t = word(toLabel); return f && t ? `gblV_SPG_${f}_${t}${nth > 1 ? '_' + nth : ''}` : ''; };
+export const rateGlobalName = (fromLabel, toLabel, nth = 1) => { const f = fromLabel === TAP ? 'Tap' : word(fromLabel), t = word(toLabel); return f && t ? `gV_SPG_${f}_${t}${nth > 1 ? '_' + nth : ''}` : ''; };
 // each row's name; two rows with the same From and To get _2, _3 ...
 export function rateGlobalNames(rows, labelOf) {
   const seen = new Map(), out = new Map();

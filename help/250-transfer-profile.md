@@ -68,11 +68,11 @@ Done too. See [Alarm Widget](107-alarm-widget).
 Change both times in **First fill** on the Transfer Profile. Skynet runs it, asks the Measured Volume, saves the rate,
 then fills the rest at that rate.
 
-**Each rate is also a gGlobal**, named from its From and To, with ~ for a space and Tap for Tap Water (`gblV_SPG_Tap_HLT`). The path from the Mash tun to the Boil kettle has
-`gblV_SPG_Mash~tun_Boil~kettle`, its Regular rate. It holds **seconds per gallon**, with 5
+**Each rate is also a gGlobal**, named from its From and To, with ~ for a space and Tap for Tap Water (`gV_SPG_Tap_HLT`). The path from the Mash tun to the Boil kettle has
+`gV_SPG_Mash~tun_Boil~kettle`, its Regular rate. It holds **seconds per gallon**, with 5
 decimals, and 0 means no rate yet. A Process can read it, or set it, and the next transfer uses the new rate:
 
-    gblV_SPG_Mash~tun_Boil~kettle = 9.84
+    gV_SPG_Mash~tun_Boil~kettle = 9.84
 
 **Flow turned on by hand?** The Override button set to show while water flows also shows while a pump on its Tab is on. With no
 Process timing a flow, pressing it turns off the pumps and closes the open Tap Water valves on that Tab.
@@ -97,7 +97,7 @@ a vessel holds to the next one. Each path with no rate yet starts with the First
 
 The **Water Tab** has a **Fill** button for each vessel (**Fill Hot liquor tank**, **Fill Mash tun**, **Fill Boil kettle**). It asks
 how much water, in your Units, then runs the same transfer from Tap Water: the volumes are confirmed, the flow is timed by its rate,
-and the Measured Volume is asked after. The amount you type is kept in `gblV_Fill_Volume`.
+and the Measured Volume is asked after. The amount you type is kept in `gV_Fill_Volume`.
 
 ## Water Tab and SPG Tab {#water-and-spg-tabs}
 
@@ -108,7 +108,7 @@ Schema this:
 - adds the Transfer Profile rows that are missing: Tap Water to each vessel, and each vessel to each other one. Pick each row's
   valves and pumps after, on Default settings > Transfer Profile;
 - puts on the **Water Tab** a **Fill** button for each vessel, with its **Override** beside it (it shows only while the water flows);
-- with SPG, puts on the **SPG Tab** each path's rate, `gblV_SPG_Tap_HLT`, `gblV_SPG_HLT_Mash~tun` ..., in seconds per gallon (0 = no
+- with SPG, puts on the **SPG Tab** each path's rate, `gV_SPG_Tap_HLT`, `gV_SPG_HLT_Mash~tun` ..., in seconds per gallon (0 = no
   rate yet). A click on one sets it by hand; the next transfer of that path uses it. The **SPG Calibrate** button runs the calibration
   above for your own vessels.
 

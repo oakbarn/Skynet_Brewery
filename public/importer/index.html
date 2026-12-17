@@ -271,7 +271,7 @@
 
       <h3>4. Global variable</h3>
       <p>In Skynet it is simply a variable with global scope, called a <b>gGlobal</b>. Its Kind shows in the start of its name
-        (<code>gblS_</code> for a String, <code>gblV_</code> for a Value and others). Don't get bogged down with this; it will become
+        (<code>gS_</code> for a String, <code>gV_</code> for a Value and others). Don't get bogged down with this; it will become
         clear later.</p>
       <p>A gGlobal behaves just like a variable, with the same attributes, but with two very distinct differences:</p>
       <ol><li>It can be used in <b>any Process</b> (Script). This is called global scope.</li>
@@ -280,26 +280,31 @@
         can also set it on the same line: <code>new value GobblyGook = 10</code>. In BruControl you needed a Global Element to have a
         global variable; in Skynet a gGlobal is a variable with global scope, and you declare it in a Process with a different
         declaration:</p>
-      <pre>new gGlobalValue gblV_GobblyGook = 10
-new gblV gblV_GobblyGook = 10        (the short form)
-new value gblV_GobblyGook = 10       (a name starting gblV_ makes it a gGlobal)</pre>
-      <p>All three make the same gGlobal. When you type <code>gGlobalValue</code>, the <code>gblV_</code> is filled in for you; you
+      <pre>new gGlobalValue gV_GobblyGook = 10
+new gV gV_GobblyGook = 10          (the short form)
+new value gV_GobblyGook = 10       (a name starting gV_ makes it a gGlobal)</pre>
+      <p>All three make the same gGlobal. When you type <code>gGlobalValue</code>, the <code>gV_</code> is filled in for you; you
         type the rest of the name and, if you want, <code>= 10</code> to set its first value.</p>
+      <p><b>Capital letters matter.</b> The start is written exactly as shown, at the very start of the name, with the rest of the
+        name straight after the <code>_</code>: <code>gV_GobblyGook</code> is a gGlobal, but <code>gv_GobblyGook</code> is not.</p>
       <p>A gGlobal can be assigned a <b>new value</b> by any Process, on a line of its own, the same way as any variable:</p>
-      <pre>gblV_GobblyGook = 12</pre>
+      <pre>gV_GobblyGook = 12</pre>
       <p>The <code>= 10</code> on the <code>new</code> line is only its <b>first</b> value: once the gGlobal is made, running that
         line again does nothing and the gGlobal keeps the value it has. To set a value every time, use its own line, as above.</p>
       <table class="words">
         <tr><th>Declare</th><th>Short version</th><th>Name starts with</th></tr>
-        <tr><td><code>new gGlobalValue</code></td><td><code>new gblV</code></td><td><code>gblV_</code></td></tr>
-        <tr><td><code>new gGlobalString</code></td><td><code>new gblS</code></td><td><code>gblS_</code></td></tr>
-        <tr><td><code>new gGlobalTime</code></td><td><code>new gblT</code></td><td><code>gblT_</code></td></tr>
-        <tr><td><code>new gGlobalDateTime</code></td><td><code>new gblDT</code></td><td><code>gblDT_</code></td></tr>
-        <tr><td><code>new gGlobalBoolean</code></td><td><code>new gblB</code></td><td><code>gblB_</code></td></tr>
+        <tr><td><code>new gGlobalValue</code></td><td><code>new gV</code></td><td><code>gV_</code></td></tr>
+        <tr><td><code>new gGlobalString</code></td><td><code>new gS</code></td><td><code>gS_</code></td></tr>
+        <tr><td><code>new gGlobalTime</code></td><td><code>new gT</code></td><td><code>gT_</code></td></tr>
+        <tr><td><code>new gGlobalDateTime</code></td><td><code>new gD</code></td><td><code>gD_</code></td></tr>
+        <tr><td><code>new gGlobalBoolean</code></td><td><code>new gB</code></td><td><code>gB_</code></td></tr>
       </table>
-      <p><b>Error:</b> <code>new value gblS_GobblyGook</code> stops with an error. The word <code>value</code> makes a Value (a
-        number), but a name starting <code>gblS_</code> is a String (text). Use <code>new gblS gblS_GobblyGook</code> or
-        <code>new string gblS_GobblyGook</code> instead.</p>
+      <p><b>Error:</b> <code>new value gS_GobblyGook</code> stops with an error. The word <code>value</code> makes a Value (a
+        number), but a name starting <code>gS_</code> is a String (text). Use <code>new gS gS_GobblyGook</code> or
+        <code>new string gS_GobblyGook</code> instead.</p>
+      <p>When your BruControl Globals come over, each one gets the start of its Kind from its type in BruControl, whatever you called
+        it: a Value Global named <code>Set_Temp</code> is suggested as <code>gV_Set_Temp</code>, and <code>gblV_Mash</code> as
+        <code>gV_Mash</code>. The rest of the name is only a suggestion you can change; the start stays.</p>
       <p>So there is a lot to digest in how Globals go from BruControl to Skynet, but we do them <b>one by one</b>, and you decide how
         each is handled in Skynet. After a few questions, the Importer tells you what it thinks you should do, and you can accept it or
         choose a different option.</p>

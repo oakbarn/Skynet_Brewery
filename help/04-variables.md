@@ -22,12 +22,12 @@ The old **Global** class is retired. When an older Schema is loaded, each Global
 
 | Kind | Prefix | Notes |
 |---|---|---|
-| gS_Global_String | `gGS_` | Text. [gGlobal Kinds](108-gglobal-kinds) |
+| gS_Global_String | `gS_` | Text. [gGlobal Kinds](108-gglobal-kinds) |
 | Long String | `gGL_` | Linked to a text file in a media folder. Edit the file and the panel follows within a second. |
-| gV_Global_Value | `gGV_` | A number. |
-| gT_Global_Time | `gGT_` | `00:00:00` |
-| gD_Global_DateTime | `gGDT_` | |
-| gB_Global_Boolean | `gGB_` | True or false. |
+| gV_Global_Value | `gV_` | A number. |
+| gT_Global_Time | `gT_` | `00:00:00` |
+| gD_Global_DateTime | `gD_` | |
+| gB_Global_Boolean | `gB_` | True or false. |
 | Switch | `gGSW_` | A slider. It is a toggle: tap it ON and it stays ON, tap it again and it stays OFF. |
 | Push Button | `gGPB_` | ON only while held, OFF as soon as you let go. Lets go by itself if the screen loses WiFi. |
 | Pulse Button | `gGMB_` | A tap makes it true for a tenth of a second, however long you hold it. |

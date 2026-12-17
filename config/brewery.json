@@ -88,7 +88,7 @@
       "_key": "kf0ef2efe8e7e4880"
     },
     {
-      "name": "gblV_Brew_Status",
+      "name": "gV_Brew_Status",
       "type": "gGlobal",
       "initial": 0,
       "kind": "value",
@@ -1139,7 +1139,7 @@
       "_key": "kf13aa8cbc57e785a"
     },
     {
-      "name": "gblV_Fill_Volume",
+      "name": "gV_Fill_Volume",
       "type": "gGlobal",
       "initial": 0,
       "kind": "value",
