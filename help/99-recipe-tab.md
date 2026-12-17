@@ -21,7 +21,7 @@ A new or imported Recipe starts on the Tab whose equipment has a Mash Tun or an 
 
 ## Resize the Recipe up or down
 
-**From the Brew Day pop-up:** **Resize** opens a blue **Resize Recipe** pop-up with two buttons. **↔ Resize** sets the Brew Length box to 0: type the new Brew Length. A second blue pop-up asks **Resize to n gallons (or liters)?**, where n is the new Brew Length. **Yes** resizes the whole Recipe, as below; **No** puts the Brew Length back to 0 to type again. **📥 Re Import** opens IMPORT to pick a different Recipe file. Then press **Save**: the Brew Day goes on once the Recipe fits.
+**From the Brew Day pop-up:** **Resize** opens one blue **Resize Recipe** pop-up with a **New Brew Length** box (it starts on the Tab's Maximum Brew Length). Type the new Brew Length and press **↔ Resize** (or Enter): the whole Recipe is resized, as below, and saved, and the Brew Day goes on. A number that is too big is said in the same pop-up. **📥 Re Import** opens IMPORT to pick a different Recipe file.
 
 **By hand:** the small **Resize** tick in the **Brew Length** box resizes the whole Recipe to the equipment on this Schema. Tick it, then:
 

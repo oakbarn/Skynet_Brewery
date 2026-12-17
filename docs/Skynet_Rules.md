@@ -7677,11 +7677,11 @@ the warnings based on that"). Every Equipment Profile, and every Tab's own Equip
    the next screen" (OakBarn Brewery, 2026-12-16: "change this Popup to say either Import a different Recipe or Resize this one on the
    next screen with 2 buttons: Import New or Resize"; **CHANGED 2026-12-16**, no brew anyway: "It has to be B because all calculations
    are based on both the brewery size and the recipe"; "the resize should be here and prevalent and cannot proceed [until] resized").
-   **Import New** opens the Recipe tab and its IMPORT; **Resize** opens the Recipe tab with a blue **Resize Recipe** pop-up ("When
-   Resize have a Blue Pop Up with Resize Recipe with both the Resize and Re Import again. Click Resize and the Brew Length Changed to
-   Zero. Once changed to > 0, another Blue Popup to say Resize to n gallons (litres)? If yes, then Resize"; "If No, Brew Length Zero
-   again"; "where n is the new brew length"): ↔ Resize shows the Brew Length as 0 (the Recipe is not changed yet); a new Brew Length
-   over 0 asks "Resize to n gallons (liters)?"; Yes resizes (Rule 17.26), No shows 0 again; 📥 Re Import opens IMPORT. Then Save. The Process waits until a Recipe comes in
+   **Import New** opens the Recipe tab and its IMPORT; **Resize** opens the Recipe tab with ONE blue **Resize Recipe** pop-up
+   (2026-12-17, after his test: "It pop up to many things on top of one another. Put the resize Brew Length in the Blue Pop Up and
+   either resize or re import"; this replaces the 2026-12-16 Brew Length 0 and "Resize to n gallons?" steps): a New Brew Length box
+   (starting on the Tab's maximum), ↔ Resize (resizes, Rule 17.26, and saves, so the Brew Day checks it again) and 📥 Re Import
+   (opens IMPORT). A number over the maximum, or none, is said in the same pop-up. The Process waits until a Recipe comes in
    (IMPORTed, opened or saved) and checks it again: it fits, the Brew Day goes on; still too big, the same pop-up. There is no brew
    anyway: a Recipe over its Brew on Tab's Maximum Brew Length never brews (picking a bigger Brew on Tab also fits it).
 2. **Brew on set by the size (the autoset):** a Recipe that comes in with no Brew on Tab of this Schema (IMPORT, API import, NEW) is
@@ -7695,14 +7695,15 @@ can be resized up or down"; "So if ticked, it would need the gallons (or litres)
 Recipe tab's **Brew Length** box (not saved; Undo puts the Recipe back as saved). Ticked:
 1. **A new Brew Length** (the gallons or liters of the new Recipe) resizes every amount by new / old: fermentables, hops (dry hops too),
    Adjuncts, water, yeast and starter. Yeast in Packs rounds up to whole packs, never below 1; Adjuncts in tablets, packs or items go to
-   the nearest half, never below one half.
+   the nearest half, never below one half. They also show that way everywhere (the Drops tab and the hop alerts: "1.364 Items Whirlfloc Tablet", 2026-12-17), whatever the
+   letter case of the unit.
 2. **A new Brew on Tab** resizes the grains and adjuncts (the mashed ones) by old Efficiency / new Efficiency (Rule 17.13, each Tab's own),
    so the Expected Gravity stays the same on the new equipment; extracts and sugars give all their sugar and do not change. A Tab with no
    Efficiency leaves them as they are.
 3. The Expected Gravity and IBU stay the same (same gravity, same hop mg per liter). The PreBoil Volume keeps its difference to the Brew
    Length (boil off and losses do not grow with the batch); the Strike and Sparge numbers are worked out again (as Calculate, with no save).
 Not ticked, the Brew Length is a plain number, as before. The tick stays as the manual way ("The little box can stay as a manual
-thing to resize and explain that in Help", 2026-12-16); the Brew Day's Resize (Rule 17.25) uses the blue Resize Recipe pop-ups. The
+thing to resize and explain that in Help", 2026-12-16); the Brew Day's Resize (Rule 17.25) uses the one blue Resize Recipe pop-up. The
 Recipe tab's Daughter Tab buttons (HOPs, Grain, Yeast ...) look like buttons ("All of the recipe tabs to buttons"). Help 99. **Both programs:** the BruControl Import has no Recipes; nothing
 changes there.
 
@@ -10348,3 +10349,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
   install-skynet-panel.sh). The Start menu shortcut that opens only the window is **Open Skynet Panel**. Internal names stay (Rule
   #2: Skynet_Brewer.bat, Skynet_Panel.bat, the SkynetBrewer Uninstall key, the Pi/Linux service skynet-brewer, Help page 95's file).
   The Setup takes away the Skynet Brewer icons, Start menu folder and Uninstall an earlier Setup made.
+- 2026-12-17: Rule 17.25 point 1 changed (OakBarn Brewery: "Put the resize Brew Length in the Blue Pop Up and either resize or re import"): one blue Resize Recipe pop-up with the New Brew Length box, ↔ Resize (resizes and saves) and 📥 Re Import; no Brew Length 0 and no second pop-up. Help 99 (and French).

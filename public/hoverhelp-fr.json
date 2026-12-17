@@ -2411,5 +2411,8 @@
  "Opens Gristmark, a free recipe program in the browser (installed as an app, it opens there). Export a recipe from it as BeerXML, then IMPORT it here": "Ouvre Gristmark, un programme de recettes gratuit dans le navigateur (installé comme application, il s'ouvre là). Exportez une recette en BeerXML, puis faites IMPORT ici",
  "Next goes to the next tab. Once something on this page is changed, Calculate works out the whole Recipe, saves it and goes to the next tab": "Next va à l'onglet suivant. Dès que quelque chose change sur cette page, Calculate calcule toute la recette, l'enregistre et va à l'onglet suivant",
  "Back to the Hops tab": "Retour à l'onglet Hops",
- "From the import: {0}": "Depuis l’import : {0}"
+ "From the import: {0}": "Depuis l’import : {0}",
+ "The Brew Length of the resized Recipe": "La Brew Length de la recette redimensionnée",
+ "Resizes every amount to the new Brew Length and saves the Recipe": "Redimensionne chaque quantité à la nouvelle Brew Length et enregistre la recette",
+ "Opens IMPORT: pick a different Recipe file": "Ouvre IMPORT : choisissez un autre fichier de recette"
 }

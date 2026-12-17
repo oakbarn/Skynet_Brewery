@@ -1243,6 +1243,9 @@ dialog.imgOpenDlg h3 { margin: 0; }
 .rcGristmark img { width: 28px; height: 28px; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,.5); }
 .rcGristmark:hover img { outline: 2px solid #8cc4ff; outline-offset: 1px; }
 .rcFlowTop { margin: 0 0 8px; }
+.rcResizeRow { display: flex; align-items: center; gap: 6px; margin: 10px 0 4px; }
+.rcResizeRow input { width: 7em; font-size: 1.1em; color: #111; background: #fafafa; border: 2px solid #fafafa; border-radius: 6px; padding: 3px 6px; }
+.rcResizeSay { min-height: 1.2em; color: #ffd400; font-weight: 700; }
 .rcTabBtn:hover { background: linear-gradient(#ffffff, #ececec); }
 .rcTabBtn:active { transform: translateY(2px); box-shadow: 0 1px 0 #555; }
 .rcTabDemo { cursor: default; font-family: Georgia, serif; }
