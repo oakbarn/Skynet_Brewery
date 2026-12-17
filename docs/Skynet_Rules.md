@@ -5949,12 +5949,13 @@ Brewery Construction Rap and the BruControl Import page's songs are simply silen
 Pre-Hop warning (Rule 17.4) has its sound. It is in the Media Setup and zip like the rest, not in defaults/media.
 The same day (OakBarn Brewery: "go ahead and add") `Skynet_Westminster_Chime_Hour.mp3` (the full hour, 39 s) ships beside it
 for the Sounds list, the same way.
-*2026-12-17 (OakBarn Brewery: "Make a new copyright version with George"; "both a gif and mp4"; ship it shrunk, on the short list):*
-the George voice line `media/sounds/Skynet/Songs/Skynet_Voice_Oans_Zwoa_Gsuffa.mp3` (the old Bavarian toast after "Ein Prosit",
-whose words are free; every recording of it is someone's, so Skynet made its own), the video `media/videos/Skynet/Skynet_Oans_Zwoa_Gsuffa.mp4`
-(two beer mugs clinking, made by OakBarn Brewery with Adobe Firefly, with the George chant as its sound; 0.5 MB, for full screen) and
-the moving picture `media/Images/Skynet/Alarms/Alarm_Clinking_Mugs.gif` (128 px, for icon size; a GIF has no sound) ship the same way.
-`media/videos/Skynet` is the first Skynet video folder (Skynet's own videos, read only, beside the User Video folder of Rule 7.28).
+*2026-12-17 (OakBarn Brewery: "both a gif and mp4"; ship it shrunk, on the short list; George dropped for a German voice, then his own
+Treblo song "Feet Don't Touch the Ground - Ein, Zwei, G'suffa", which starts with the chant):* `media/sounds/Skynet/Songs/Skynet_Ein_Zwei_Gsuffa_Short.mp3`
+(the song's first 5 s), the video `media/videos/Skynet/Skynet_Ein_Zwei_Gsuffa.mp4` (two beer mugs clinking, made by OakBarn Brewery
+with Adobe Firefly, with that start of the song as its sound; 0.5 MB, for full screen) and the moving picture
+`media/Images/Skynet/Alarms/Alarm_Clinking_Mugs.gif` (128 px, for icon size; a GIF has no sound) ship the same way. The full song
+belongs in the OakBarn Songs Music Pack (Rule 9.25), not the Setup. `media/videos/Skynet` is the first Skynet video folder (Skynet's own
+videos, read only, beside the User Video folder of Rule 7.28).
 **Exception** (OakBarn Brewery, 2026-11-10, "Keep the Beep", "Song and clip also with the brain"): the three fallback sounds,
 sounds/alarm_beep.wav, sounds/Skynet/Alarm_Sound_Missing.mp3 and sounds/Skynet/Find_The_File_Connecting.mp3, also stay in the
 panel zip and the Skynet Panel Setup (in defaults/media, copied in only when missing), so an Alarm or Sound Player can always
@@ -9198,7 +9199,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
-- 2026-12-17: Rule 9.12 note (OakBarn Brewery: "Make a new copyright version with George"; "both a gif and mp4"; ship it shrunk): Skynet's own "Oans, zwoa, g'suffa!" George voice line, a 0.5 MB mugs-clinking video with it as the sound (made by OakBarn Brewery with Adobe Firefly) in the new Skynet video folder media/videos/Skynet, and a 128 px Alarm_Clinking_Mugs.gif (Skynet picture 308) ship on the short list. Media_Licenses.csv rows; tools/make-voice-lines.py makes the line. Checked against both programs: media only (the Importer has no voice lines or videos). (thread "Make a George voice Oans, zwoa, g'suffa")
+- 2026-12-17: Rule 9.12 note (OakBarn Brewery: "both a gif and mp4"; ship it shrunk; George dropped for his own Treblo song "Feet Don't Touch the Ground - Ein, Zwei, G'suffa", made from a German Thorsten voice take, CC0): its first 5 s as Skynet_Ein_Zwei_Gsuffa_Short.mp3, a 0.5 MB mugs-clinking video with it as the sound (made by OakBarn Brewery with Adobe Firefly) in the new Skynet video folder media/videos/Skynet, and a 128 px Alarm_Clinking_Mugs.gif (Skynet picture 308) ship on the short list; the full song goes in the Music Pack. Media_Licenses.csv rows. Checked against both programs: media only (the Importer has no songs or videos to swap). (thread "Make a German Oans, zwoa, g'suffa voice")
 - 2026-12-17: Rule 16.17 (OakBarn Brewery, his Brew Day picture of the "Tap Water to HLT" check over the valves: "Cannot see the manifold"; "Can we grab the Popup and drag it with the mouse?"): the manifold check (and its No pop-up) opens at the side of the screen away from the Set's valves, and every Brew Day pop-up can be dragged by its title line with the mouse or a finger; still on top (Rule 18.53). Help 256 (and French). Checked against both programs: Panel only (the Importer runs no Processes). (thread "Keep Brew Day pop-ups off the manifold")
 - 2026-12-16: Rule 6.18 (OakBarn Brewery: "Each Tab gets a Voice Command. It Defaults to "Tab Name" + "Tab" and Open "Tab Name" + "Tab" opens the tab. The User can change it."): Tab Settings has a Voice Command box (starts "<Tab Name> Tab", follows the Name until typed, Unique, blank = none); Home Assistant gets an "Open <Voice Command>" button that sends every screen showing the Tabs to that Tab. Help 02, 251 (and French). Checked against both programs: Panel only. (thread "Add a voice command to open each Tab")
 - 2026-12-15: Importer (no Rule changed): Boards and Tabs has a bar frozen at the top (Back, the steps in two rows, Next, Skip, Clear Page, Restart Fresh) and a new page order (OakBarn Brewery markup: "Note the order of the dialogs"): row 1 = what the simple import needs (Interfaces, IDs, Widgets, new **Assign** page, the item pages with Vessels after Floats, Charts, Other items, Interface/Ports = the old Items page), every Label mandatory; row 2 = Skip page (text to come), Tabs, Inspectors, Switches, Timers, Alarms, Summary, each with **Skip ▶** to the Summary. Help 143 (and French). (thread "Add your note to the Importer Tabs page")
