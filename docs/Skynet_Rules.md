@@ -6833,7 +6833,7 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
     OakBarn Brewery 2026-11-08: "Layout the Tab ... different Place Holder type, a Check box and accept Button"; "The Empty Tabs Unchecked";
     "allow user to check Uncheck": a Tab with items starts ticked, an empty one unticked, and any box can be ticked or unticked; an unticked
     Tab stays out with everything on it), then **the items on each Interface** (read only: one table per board, every item by its
-    port with its BruControl name, Display Name (none: the Name, greyed), a tick box (unticked; ticking copies the Display Name into the Label) and a Label box (blank to start; it is the Label in the new Schema and the Label part of the suggested name, spaces become ~, need not be different; no Label may be blank at Accept, which is at the bottom), Skynet type, Skynet name and Tab; OakBarn Brewery 2026-11-08), then **the vessels** (it starts with
+    port with its BruControl name, Display Name (none: the Name, greyed), a Label box (*changed 2026-12-17*, OakBarn Brewery: "Get rid of the Copy the Display Name to Label and just copy them, and if no Display Name the Name": it starts as the Display Name, or the Name; no tick box; it is the Label in the new Schema and the Label part of the suggested name, spaces become ~, need not be different; no Label may be blank at Accept, which is at the bottom), Skynet type, Skynet name and Tab; OakBarn Brewery 2026-11-08), then **the vessels** (it starts with
     the old Your vessels table: rename, Side, ✖, Add a vessel; moved here from Connect your brewery) (each one found, with its **Volume**, **Height** and **Diameter** typed in the units picked, and columns for its Heater (a dropdown of every BruControl heating element found), Thermowell with Probe (a dropdown of every
     BruControl probe found),
     an Outlet dropdown (None, Center Low, Bottom Drain), a Tangential Inlet tick box, Sparge Arm / Steam Slayer (one dropdown: None,
@@ -6897,7 +6897,7 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
   - **Names:** Skynet names are picked and the choice is greyed out: it is made much later in the Import.
   - **The Interfaces found** each have an **Import** box (the ones with items ticked); the old Interface question on the summary is gone.
   - **Every box the brewer fills in** is grey with black text, and **no box may be left blank**: a blank one is marked red and named in a message.
-  - **The items on each Interface** have Display Name, a tick box (copies it to the Label), Label, **Show** (ticked as BruControl showed
+  - **The items on each Interface** have Display Name, Label (starts as the Display Name, 2026-12-17), **Show** (ticked as BruControl showed
     the name) and **Skynet Name** (made with the Label as it is typed; see the minor fixes below). There is no
     "tick them all" box, on purpose: each item must be looked at (a code like `M_6_B_1` should become words like HLT).
   - **The Widget pages** come after the Tabs: every Skynet Widget type with how many of the brewer's BruControl Application Elements

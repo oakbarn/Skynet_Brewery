@@ -457,27 +457,29 @@ const shownName = e => e.noDisplay ? e.bru : (e.display || e.bru);      // what 
 const preOf = e => { const st = 'style' in e && pickOf(e)?.style, s = st && BOOL_STYLES.find(x => x[0] === st); return s ? 'wgt_' + widgetTypeId({ type: s[2], boolStyle: st }) : e.pre; };
 const nameWith = (e, label) => e.pre && e.tabId && state.names !== 'bru' ? `${preOf(e)}_${parseLabel(label) || '…'}_${e.tabId}` : e.name;
 const pickOf = e => state.itemPicks?.[itemKey(e)];
+// The Label starts as the Display Name, or the BruControl name when there is none (OakBarn Brewery markup, 2026-12-17: "Get rid of the
+// Copy the Display Name to Label and just copy them, and if no Display Name the Name"); a Label the brewer typed or cleared wins
+const labelOf = e => pickOf(e)?.label ?? shownName(e);
 const showOf = e => pickOf(e)?.show ?? e.show !== false;
 // One Skynet Name column (OakBarn Brewery, 2026-11-08: "Update the SkyNet Name After the label is filled so always use just the label
 // name. Update the skynet name if the label is updated"): once a Label is typed the name is made with the Label only, and changes as the
 // Label changes; until then it is made with the Display Name, greyed
 const nmLabel = (e, label) => label?.trim() ? esc(nameWith(e, label)) : `<span class="muted" title="Made with the Display Name until you type a Label">${esc(nameWith(e, shownName(e)))}</span>`;
 // The cells every item line has (OakBarn Brewery, 2026-11-08: "Pumps (and all items) get the Display Name / tick / Label (and Show)
-// treatment"): Display Name, the tick box that copies it, the Label box (blank to start), and Show (ticked as it was in BruControl).
+// treatment"): Display Name, the Label box (starts as the Display Name, 2026-12-17; the tick box that copied it is gone), and Show.
 // The Import tick is its own column, right of the Skynet Name (importCell; OakBarn Brewery, 2026-12-15).
 const skipOf = e => pickOf(e)?.skip === true;
 function pickCells(e, out = false) {
   const k = esc(itemKey(e)), pick = pickOf(e);
   return [e.noDisplay ? `<span class="noDisplay" title="No Display Name in BruControl: the BruControl name is shown greyed instead">${esc(e.bru)}</span>` : esc(shownName(e)),
-    `<input type="checkbox" class="itemTick" data-item="${k}" data-copy="${esc(shownName(e))}"${pick?.tick ? ' checked' : ''} title="Copy the Display Name into the Label box" aria-label="Copy the Display Name of ${esc(e.bru)}">`,
-    `<input type="text" class="itemLabel" data-item="${k}"${out ? ' data-out="1"' : ''} maxlength="40" value="${esc(pick?.label ?? '')}" title="${out ? 'This item is on a Tab you left out, so it is not imported' : 'Your Label for this item: the words you use for it'}" aria-label="Label of ${esc(e.bru)}">`,
+    `<input type="text" class="itemLabel" data-item="${k}"${out ? ' data-out="1"' : ''} maxlength="40" value="${esc(labelOf(e))}" title="${out ? 'This item is on a Tab you left out, so it is not imported' : 'Your Label for this item: the words you use for it. It starts as the Display Name; change it here. The Voice Command is made from it, and the Skynet Name follows it'}" aria-label="Label of ${esc(e.bru)}">`,
     `<input type="checkbox" class="itemShow" data-item="${k}"${showOf(e) ? ' checked' : ''} title="Ticked: the Label is shown with it on the Tab (it starts as BruControl showed the name)" aria-label="Show the Label of ${esc(e.bru)}">`];
 }
 // the words under the Label, Show and Skynet Name column names (OakBarn Brewery markup, 2026-12-15), the same on every page
 const colNote = (t, arrow = false) => `<div class="colNote">${t}${arrow ? '<span class="colArrow" aria-hidden="true">⬇</span>' : ''}</div>`;
-const pickHeadsOf = (what = '') => `<th>Display Name</th><th title="Tick to copy the Display Name into the Label box">✔${colNote('Copy the Display Name to the Label', true)}</th><th>Label${colNote('In plain terms you will understand a year from now')}</th><th title="Ticked: the Label is shown on the Tab, as BruControl showed the name">Show${colNote(`Display the ${what}Label on the Tab (screen)`)}</th>`;
+const pickHeadsOf = (what = '') => `<th>Display Name</th><th class="labelHead">Label${colNote('In plain terms you will understand a year from now. It can be changed here, and it is used to build the Voice Command. The Skynet Name follows it.')}</th><th title="Ticked: the Label is shown on the Tab, as BruControl showed the name">Show${colNote(`Display the ${what}Label on the Tab (screen)`)}</th>`;
 const pickHeads = pickHeadsOf();
-const nameCell = e => `<code class="nmLabel" data-item="${esc(itemKey(e))}">${nmLabel(e, pickOf(e)?.label)}</code>`;
+const nameCell = e => `<code class="nmLabel" data-item="${esc(itemKey(e))}">${nmLabel(e, labelOf(e))}</code>`;
 const nameHeads = `<th title="The suggested Skynet name, made with your Label (it changes as you type). Until a Label is typed it is made with the Display Name, greyed.">Skynet Name${colNote('Skynet suggested name (read only now)')}</th><th title="Ticked: this item is imported. Unticked: it is totally left out, also of the file.">Import${colNote('Click to Import', true)}</th>`;
 // the Import tick (OakBarn Brewery, 2026-12-15: "If it is unticked on the Import, then it is totally left out of the .json"), ticked to start
 const importCell = (e, out = false) => `<input type="checkbox" class="itemImport" data-item="${esc(itemKey(e))}"${skipOf(e) || out ? '' : ' checked'}${out ? ' disabled' : ''} title="Ticked: this item is imported. Untick it to leave it out." aria-label="Import ${esc(e.bru)}">`;
@@ -486,15 +488,10 @@ const allItems = () => [...(state.r?.portItems ?? []), ...(state.r?.appItems ?? 
 // the tick box, the Label box and the Show box, the same on every page
 function pickInput(ev) {
   const t = ev.target, k = t.dataset?.item;
-  if (!k || !t.matches?.('.itemTick, .itemImport, .itemLabel, .itemShow, .itemStyle, .itemLink')) return false;
+  if (!k || !t.matches?.('.itemImport, .itemLabel, .itemShow, .itemStyle, .itemLink')) return false;
   state.itemPicks ??= {};
   const e = allItems().find(x => itemKey(x) === k);
-  const p = state.itemPicks[k] ??= { tick: false, label: '' };
-  if (t.classList.contains('itemTick')) {
-    p.tick = t.checked;
-    // ticking copies the Display Name into the Label box (OakBarn Brewery, 2026-11-08)
-    if (t.checked) { const l = t.closest('tr').querySelector('.itemLabel'); l.value = p.label = t.dataset.copy; l.classList.remove('blankLabel'); }
-  }
+  const p = state.itemPicks[k] ??= { label: e ? shownName(e) : '' };
   if (t.classList.contains('itemImport')) {      // the Import tick: unticked, the item is left out (2026-12-15)
     p.skip = !t.checked;
     if (p.skip) t.closest('tr')?.querySelector('.itemLabel')?.classList.remove('blankLabel');
@@ -510,8 +507,9 @@ function pickInput(ev) {
 // the Labels and Show boxes as the convert gets them (by BruControl element ID), and the items left out (Import unticked)
 const picksSent = () => {
   const labels = {}, shows = {}, styles = {}, links = {}, skips = [];
+  for (const e of allItems()) { const l = String(labelOf(e) ?? '').trim(); if (l) labels[itemKey(e)] = l; }      // the Display Name when untouched
   for (const [k, p] of Object.entries(state.itemPicks ?? {})) {
-    if (p.label?.trim()) labels[k] = p.label.trim(); if (typeof p.show === 'boolean') shows[k] = p.show;
+    if (typeof p.label === 'string') { if (p.label.trim()) labels[k] = p.label.trim(); else delete labels[k]; } if (typeof p.show === 'boolean') shows[k] = p.show;
     if (p.style) styles[k] = p.style; if (p.link) links[k] = p.link; if (p.skip === true) skips.push(k);
   }
   return { labels, shows, styles, links, skips };
@@ -757,24 +755,22 @@ export const PRIMARY_TIP = 'The method it starts with in Skynet. The other metho
   + 'Caution for a cooling system (a freezer, fridge or glycol chiller): its compressor must not short cycle, turning On and Off again within a few minutes. '
   + 'Run it by Hysteresis with a wide enough Offset and an On delay, never by PWM or a fast Duty Cycle.';
 const controlHead = `<th title="${PRIMARY_TIP}">Primary Control</th>`;
-// The note on the Pumps page (OakBarn Brewery markup, 2026-12-15), word for word with typos corrected, with the ✔ column shown beside it
+// The note on the Pumps page (OakBarn Brewery markup, 2026-12-15), word for word with typos corrected (the ✔ column it showed is gone, 2026-12-17)
 const PUMPS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
-    <p>Pumps are easily imported into Skynet. The Display Name may be transferred to the Label with the check box.</p>
+    <p>Pumps are easily imported into Skynet. The Display Name (or the BruControl name when there is none) is copied into the Label, where you can change it.</p>
     <p>The Label is usually the Voice Command as well (it can be different).</p>
     <p>The Label is important in Skynet, so it cannot be left blank. Use plain language and something that tells you about it in a year.
-      Do not worry about the suggested Skynet Name.</p></div>
-    <table class="itemTable tickSample" aria-hidden="true"><tr><th>✔</th></tr><tr><td class="c"><input type="checkbox" checked disabled tabindex="-1"></td></tr></table></div>`;
+      Do not worry about the suggested Skynet Name.</p></div></div>`;
 // and on the Valves page (OakBarn Brewery, 2026-12-15: "and Valves")
 const VALVES_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
-    <p>Valves are easily imported into Skynet. The Display Name may be transferred to the Label with the check box.</p>
+    <p>Valves are easily imported into Skynet. The Display Name (or the BruControl name when there is none) is copied into the Label, where you can change it.</p>
     <p>Valve type: as in the Skynet Panel, Electro_Mechanical (switched by its pin) or Manual (turned by hand). Its other settings are set in Skynet, on the Valve when it is clicked.</p>
     <p>The Label is usually the Voice Command as well (it can be different).</p>
     <p>The Label is important in Skynet, so it cannot be left blank. Use plain language and something that tells you about it in a year.
-      Do not worry about the suggested Skynet Name.</p></div>
-    <table class="itemTable tickSample" aria-hidden="true"><tr><th>✔</th></tr><tr><td class="c"><input type="checkbox" checked disabled tabindex="-1"></td></tr></table></div>`;
+      Do not worry about the suggested Skynet Name.</p></div></div>`;
 // the same note on the Heating Elements page (OakBarn Brewery, 2026-12-15: "do the same for heater elements and follow this pattern")
 const HEATERS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
-    <p>Electric heaters and coolers are easily imported into Skynet. The Display Name may be transferred to the Label with the check box.</p>
+    <p>Electric heaters and coolers are easily imported into Skynet. The Display Name (or the BruControl name when there is none) is copied into the Label, where you can change it.</p>
     <p>When BruControl had more than one Element on the same Port (for example a Hysteresis and a PWM), they are combined into one
       Heating Element, shown as <b>HE</b>, with a Label such as Big Mac Heating Element.</p>
     <p>How Skynet treats a Heating Element: one heating element on one Port is <b>one</b> Heating Element Device. How it heats is its
@@ -785,15 +781,13 @@ const HEATERS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
       cool). A gas burner has its own page next: <b>Gas Burners</b>.</p>
     <p>The Label is usually the Voice Command as well (it can be different).</p>
     <p>The Label is important in Skynet, so it cannot be left blank. Use plain language and something that tells you about it in a year.
-      Do not worry about the suggested Skynet Name.</p></div>
-    <table class="itemTable tickSample" aria-hidden="true"><tr><th>✔</th></tr><tr><td class="c"><input type="checkbox" checked disabled tabindex="-1"></td></tr></table></div>`;
+      Do not worry about the suggested Skynet Name.</p></div></div>`;
 // and on the Gas Burners page (OakBarn Brewery, 2026-12-15: gas gets its own page, like the Skynet Panel)
 const BURNERS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
     <p>How Skynet treats a Gas Burner: as in the Skynet Panel, the <b>Gas Valve is the Burner</b>, with its Igniter built in. Its Gas
       Type, Igniter and Flame Out safety are set in Skynet, on the Gas Burner when it is clicked.</p>
     <p>The Label is important in Skynet, so it cannot be left blank. Use plain language and something that tells you about it in a year.
-      Do not worry about the suggested Skynet Name.</p></div>
-    <table class="itemTable tickSample" aria-hidden="true"><tr><th>✔</th></tr><tr><td class="c"><input type="checkbox" checked disabled tabindex="-1"></td></tr></table></div>`;
+      Do not worry about the suggested Skynet Name.</p></div></div>`;
 function partsPage(box) {
   const page = PART_PAGES[state.partPage ?? 0];
   const ifName = n => state.r.interfaces.find(d => d.name === n);

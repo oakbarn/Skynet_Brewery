@@ -169,21 +169,22 @@ Les étapes sont expliquées une par une ci-dessous :
 3a. **Vos Widgets.** Les Application Elements de BruControl (ce qui n'est pas câblé à une carte) deviennent des Widgets Skynet : un Timer un
    **Timer Widget**, une Alarm un **Alarm Widget**, un Toggle Switch un **Switch Widget**, un élément Script un **Process Widget** ([aide 173](173-process-widget)), un Chart
    un **Graph Widget**. La première page liste chaque sorte de Widget Skynet et combien des vôtres en deviennent un ; puis il y a une page pour
-   chaque sorte trouvée, avec les mêmes colonnes Display Name, coche, Label et Show que les éléments plus bas. Un Inspector BruControl n'a pas de Widget
+   chaque sorte trouvée, avec les mêmes colonnes Display Name, Label et Show que les éléments plus bas. Un Inspector BruControl n'a pas de Widget
    Skynet et reste un Placeholder. La première page ne fait qu'informer (une note à côté du tableau liste les Widgets que BruControl n'avait pas),
    donc son bouton est **Next ▶**. Sur chaque page, la case **Import** (à droite du
    Skynet Name) laisse un élément complètement de côté quand elle est décochée. Voir [aide 165](165-importer-item-and-widget-pages).
 4. **Les éléments de chaque Interface.** Un tableau par Interface (carte) : chaque élément câblé à un de ses ports, par port, avec son
-   nom BruControl, son **Display Name** (sans Display Name, le nom BruControl est affiché grisé), une **case à cocher** et une case **Label**,
+   nom BruControl, son **Display Name** (sans Display Name, le nom BruControl est affiché grisé), une case **Label**,
    une case **Show** (cochée quand BruControl affichait le nom), ce qu'il devient dans Skynet (Pump, Cool / Warm Pump, Heating Element, Analog
    Input ...), son **Skynet Name** (fait avec votre Label, et il change pendant que vous tapez ; tant que vous n'avez pas tapé de Label il est fait avec le
    Display Name et grisé) et son Tab.
-   Il n'y a pas de case « tout cocher », exprès : regardez chaque élément, car un nom BruControl comme `M_6_B_1` devrait devenir des mots comme HLT. Un élément sur un Tab que vous
+   Regardez chaque Label, car un nom BruControl comme `M_6_B_1` devrait devenir des mots comme HLT. Un élément sur un Tab que vous
    avez laissé de côté est marqué *left out*.
    - **Labels.** Les réglages Display Name de BruControl arrivent comme **Label** de l'élément dans Skynet. Le Label peut être affiché sur le Tab exactement
      comme l'était le Display Name dans BruControl, et c'est la partie Label du Suggested Name Skynet. Utilisez les mots que vous employez pour
      décrire votre brasserie (HLT, Mash Tun, Boil Kettle).
-   - Chaque case à cocher et chaque case Label commence vide. **Cochez** une case pour copier le Display Name de cet élément dans sa case Label, puis changez-le si vous voulez.
+   - Chaque case Label commence avec le Display Name de l'élément (le nom BruControl s'il n'y en a pas). Changez-le là si vous voulez : la Voice
+     Command est faite avec lui, et le Skynet Name change avec lui. Ce que vous ne pouvez pas changer est en gris.
    - Un Label peut avoir des espaces ; dans le Suggested Name Skynet, une espace devient `~` (*Mash Tun* est `Mash~Tun`).
    - Un Label n'a pas besoin d'être différent des autres : une résistance, une sonde de température et une vanne peuvent toutes être **HLT**, et leurs
      Suggested Names sont quand même tous différents (par exemple `MB_25_DO@H_Element_HLT_BH`, `MB_A0_TEMP@10KNTC_HLT_BH`, `MB_30_MBV_HLT_BH`). La page montre
@@ -193,7 +194,7 @@ Les étapes sont expliquées une par une ci-dessous :
      sont tous remplis, les Suggested Names Skynet sont refaits avec vos Labels, et chaque Label est le Label de l'élément dans le nouveau Schema.
 5. **Les pages des éléments :** Pumps, Electric Temperature Control, Gas Burners, Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors (PSI),
    Hydrometers, Volume Meters, Floats, Digital Inputs et Other items, une page chacune, dans cet ordre. Chaque page liste seulement les éléments trouvés
-   (aucune ligne en plus n'est ajoutée ici ; une page où aucun n'est trouvé est sautée : si vous en avez, ils sont faciles à ajouter dans Skynet). Chaque ligne a les colonnes Display Name, coche, Label et Show, une liste
+   (aucune ligne en plus n'est ajoutée ici ; une page où aucun n'est trouvé est sautée : si vous en avez, ils sont faciles à ajouter dans Skynet). Chaque ligne a les colonnes Display Name, Label et Show, une liste
    **Belongs on** qui la déplace vers sa bonne page, et ses détails. Rien ne peut rester à **Pick one…** : si aucun choix ne convient, choisissez **User
    defined** et tapez vos propres mots. La page Electric Temperature Control a une liste déroulante **Primary Control**, comme dans le Skynet Panel : choisissez la méthode avec laquelle chaque élément démarre ; les autres sont là pendant le fonctionnement, d'un clic.
    Une méthode qui n'est pas recommandée dit d'abord pourquoi, avec **Use it anyway**. Les vannes demandent leur type, la **Connection** (TC, NPT ou BSP : comment la vanne est montée dans votre collecteur), la **Size** et le
