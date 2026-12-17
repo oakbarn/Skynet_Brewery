@@ -345,7 +345,8 @@ export function voiceFromLabel(label) {
   let t = String(label ?? '').replace(/\s*°\s*[FC]?\s*$/i, ' Temperature').replace(/°\s*[FC]\b/gi, ' ').replace(/°/g, ' ');
   return apiFromLabel(t).slice(0, API_NAME_MAX).trim();
 }
-export const startVoice = (it, labels = {}, voices = {}) => typeof voices[it.key] === 'string' ? voices[it.key] : voiceFromLabel(startLabel(it, labels));
+// a blank Voice Command kept beside a blank Label (saved before the Label was filled) follows the Label again
+export const startVoice = (it, labels = {}, voices = {}) => typeof voices[it.key] === 'string' && (voices[it.key].trim() || ownLabel(it, labels)) ? voices[it.key] : voiceFromLabel(startLabel(it, labels));
 // What is wrong with the Voice Commands of the Names pop-up: { item key: message } (blank is fine; a reserved word, a bad character or two
 // rows with the same one are not)
 export function voiceProblems(voices) {
@@ -375,7 +376,7 @@ export function startFromItem(e, it, own, voice) {      // own: the Skynet Label
   e.device = it.iface;
   if (it.probeIndex) { e.probeIndex = it.probeIndex; e.owCircuit = it.owCircuit || 1; delete e.channel; }
   else { e.channel = it.port; delete e.probeIndex; }
-  const label = (typeof own === 'string' ? own : (it.display || it.name)).slice(0, 40);
+  const label = (typeof own === 'string' && own.trim() ? own : (it.display || it.name || '')).slice(0, 40);
   if (label) e._ivBox = { ...(e._ivBox || {}), label };
   if (typeof voice === 'string' && !apiNameProblem(voice)) e.apiName = cleanApiName(voice);
   return e;
@@ -404,7 +405,10 @@ export function kindGuesses(items, roles = {}, kinds = {}) {
 }
 // ---- Names (OakBarn Brewery, 2026-12-12: "a third Dialog with Label with the imported Name and Display name with explanation of Skynet
 // Suggested Names"; "the SkyNet Label with the import Display name if not blank"): each item's Skynet Label starts on its Display Name
-export const startLabel = (it, labels = {}) => typeof labels[it.key] === 'string' ? labels[it.key] : tidyLabel(it.display || '').slice(0, 40);
+// A Label is never blank (Rule 18.15; OakBarn Brewery, 2026-12-17: "many of the labels did not import"): no Display Name (or one the same as
+// the name), or a blank Label kept from an earlier Save, starts on the imported Name
+const ownLabel = (it, labels) => typeof labels?.[it.key] === 'string' && tidyLabel(labels[it.key]) ? labels[it.key] : null;
+export const startLabel = (it, labels = {}) => ownLabel(it, labels) ?? tidyLabel(it.display || it.name || '').slice(0, 40);
 // its Skynet Suggested Name (Rule 3.1), without the Tab ID (added when it is placed on a Tab): Interface ID_Port_Type_Label
 export function importSuggested(it, ifaceId, label, kind) {
   const port = it.probeIndex ? oneWirePort(it.probeIndex, it.owCircuit || 1) : str(it.port);

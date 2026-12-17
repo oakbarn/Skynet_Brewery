@@ -159,7 +159,7 @@ console.log('importports shared Ports and Vessel parts tests passed');
   assert.deepEqual(proposalAnswers([]), {}, 'nothing ticked: nothing proposed'); }
 console.log('importports guesses and SPI RTD tests passed');
 // What each On / Off Port runs and Names (OakBarn Brewery, 2026-12-12): the None rows get a kind; the Label starts on the Display Name
-{ const { onOffItems, kindGuesses, startLabel, importSuggested, importPortsClean } = await import('../public/importports.js');
+{ const { onOffItems, kindGuesses, startLabel, startVoice, importSuggested, importPortsClean } = await import('../public/importports.js');
   const items = [{ key: 'B|24', name: 'MB_24_do_RedPump_B1', display: 'Red Pump', type: 'digitalOut', subtype: 'pump', port: '24', iface: 'B', also: [] },
     { key: 'B|39', name: 'VGC_39_Back_Drain_On_B1', display: '', type: 'digitalOut', subtype: 'valve', port: '39', iface: 'B', also: [] },
     { key: 'B|28', name: 'MB_28_do_ManualAlarm_Light', display: 'Alarm @ Light', type: 'digitalOut', port: '28', iface: 'B', also: [] },
@@ -169,7 +169,10 @@ console.log('importports guesses and SPI RTD tests passed');
   assert.deepEqual(rows.map(i => i.key), ['B|24', 'B|39', 'B|28'], 'On / Off outputs on None (or not on Vessel parts); not a heater, not one ticked to a vessel');
   assert.deepEqual(kindGuesses(items, { 'B|39': 'none' }), { 'B|24': 'pump', 'B|39': 'valve', 'B|28': 'light' }, 'a pump or valve the Importer found, else one word of its name; no word: no guess');
   assert.equal(startLabel(items[2]), 'Alarm Light', 'the Label starts on the Display Name (@ becomes a space)');
-  assert.equal(startLabel(items[1]), '', 'a blank Display Name: an empty Label');
+  assert.equal(startLabel(items[1]), 'VGC_39_Back_Drain_On_B1', 'a blank Display Name: the Label starts on the imported Name (never blank)');
+  assert.equal(startLabel(items[1], { 'B|39': '' }), 'VGC_39_Back_Drain_On_B1', 'a blank Label kept from an earlier Save starts on the imported Name');
+  assert.equal(startVoice(items[1], { 'B|39': '' }, { 'B|39': '' }), 'VGC_39_Back_Drain_On_B1', 'its blank Voice Command follows the Label again');
+  assert.equal(startVoice(items[2], { 'B|28': 'Mine' }, { 'B|28': '' }), '', 'a Voice Command left blank on purpose stays blank');
   assert.equal(startLabel(items[2], { 'B|28': 'Mine' }), 'Mine');
   assert.equal(importSuggested(items[0], 'BR', 'Red Pump', 'pump'), 'BR_24_DO@Pump_Red~Pump');
   assert.equal(importSuggested(items[2], 'BR', 'Alarm Light', 'light'), 'BR_28_DO@Light_Alarm~Light');
