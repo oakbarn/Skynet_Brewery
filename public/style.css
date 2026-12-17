@@ -793,6 +793,9 @@ body.simOn.simBarHidden .menuBtn::after { content: '🧪'; font-size: .85em; mar
 .brainNotice.errorStop.mini { align-items: center; padding: 6px 10px; }
 .brainNotice .errBtnRow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .brainNotice .errAutoWarn { margin-top: 6px; padding: 6px 8px; background: #fff3cd; color: #1a1a1a; border-radius: 6px; }
+.brainNotice .errFixRow { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.brainNotice .errFixRow label { font-weight: bold; white-space: nowrap; }
+.brainNotice .errFixRow .errFixLine { flex: 1; min-width: 220px; font-family: Consolas, "Courier New", monospace; padding: 4px 6px; background: #fafafa; color: #1a1a1a; border: 1px solid #888; border-radius: 4px; }
 .dlgHead { font-weight: 600; margin-top: .6em; padding-bottom: .15em; border-bottom: 1px solid rgba(128,128,128,.35); }
 :is(#dlgBody, .ivDevBody) label.greyed, :is(#dlgBody, .ivDevBody) label.greyed + * { opacity: 0.45; }
 :is(#dlgBody, .ivDevBody) label.greyed + .fldIcons { opacity: 1; } :is(#dlgBody, .ivDevBody) label.greyed + .fldIcons > :first-child { opacity: 0.45; }      /* a greyed out field whose ⬢ still opens (the Probe type, Rule 18.26) */

@@ -6339,6 +6339,15 @@ error later"; "I might even be able to swap a Heater!"; "I could just re route t
      **one warning** shows when it is pressed: you are responsible, stay with the brew and watch it. It takes effect only after
      **✔ I take responsibility** is clicked (OakBarn Brewery, 2026-11-26: "Maybe Have to Click a Key that they take Resposibility");
      **Cancel** leaves it stopped with the choices again.
+  5. **Fix the line in the pop-up** (OakBarn Brewery, 2026-12-17: "The error message in a code should allow for the user to provide
+     an immediate fix or ignore"; "And the fix should re run the code from the fix point including the fix"): an Admin's pop-up has
+     the line in a box; **✔ Save and run from line N** checks the whole Process with the fix, saves it in place of line N (indent
+     kept, the old file kept as .bak) only when it passes, and runs the Process from line N with the fix and its variables. A fix
+     that fails the Check is not saved and its error shows. A line changed in the editor since the stop is not overwritten.
+  **A Process that did not start** (the Check found an error before it ran, such as `gV_Strike = "xyz"`) gets the same pop-up
+  (2026-12-17; before, it was only on the Error Log), saying it did not start: ✔ Save and start, ✎ Fix Process code, 🔧 Try again
+  (Check again), ▶ Start without line N (that line left out), ⏭ Ignore this error in any Process (the same words no longer stop any
+  Process from starting until the Brain restarts; the line is left out).
   The pop-up and the Error Log show a plain **Why:** line under the error when Skynet can tell why it failed (OakBarn Brewery,
   2026-11-26: "if you can add plain text to the error and why it failed, do so"; public/errorfix.js).
   **✕** leaves it stopped. Operators and Admins pick; view-only accounts see it. Starting the Process over lets the pop-up go. The
@@ -10365,3 +10374,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
   The Setup takes away the Skynet Brewer icons, Start menu folder and Uninstall an earlier Setup made.
 - 2026-12-17: Rule 17.25 point 1 changed (OakBarn Brewery: "Put the resize Brew Length in the Blue Pop Up and either resize or re import"): one blue Resize Recipe pop-up with the New Brew Length box, ↔ Resize (resizes and saves) and 📥 Re Import; no Brew Length 0 and no second pop-up. Help 99 (and French).
 - 2026-12-17: Rule 1.30 changed (OakBarn Brewery: "gS_Gobbly_Gook = 3 This should not throw and error and be equivalent to gS_Gobbly_Gook = "3""): a number put into a String gGlobal becomes its text (`gblS_GobblyGook = 3` is `gblS_GobblyGook = "3"`), at Check and at run time; no more `"" +` tip. Help 145 and French. (thread "Offer Fix or Ignore on Process errors")
+- 2026-12-17: Rule 10.14 changed (OakBarn Brewery: "The error message in a code should allow for the user to provide an immediate fix or ignore"; "And the fix should re run the code from the fix point including the fix"): the red error pop-up has a box with the line for an Admin; ✔ Save and run from line N saves the fixed line only when the whole Process passes the Check and runs it from that line with the fix. A Process that did not start (Check error) now gets the same pop-up with Fix, Try again, Start without line N and Ignore. Help 247 and French. (thread "Offer Fix or Ignore on Process errors")

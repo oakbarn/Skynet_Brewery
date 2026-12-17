@@ -162,7 +162,7 @@ function renderBrainNotices(list = brainList) {
 // A Process that stopped on an error (Rule 10.14; OakBarn Brewery, 2026-11-25: "leave up to the User to Resume"; "I could just re route
 // through the RIMS"). Everything stays as it is. On every screen until a brewer picks: ▶ Resume runs the line again (a pump, valve or heater
 // fixed or swapped), ⏭ Skip goes on at the next line (worked around it), ✕ leaves it stopped. It may stop on the same line again: Resume again.
-let errorAutoTick = null, errorStopMini = {}, errorIgnoreAsk = {};      // errorStopMini: pop-ups made small on this screen while the Process Editor is used
+let errorAutoTick = null, errorStopMini = {}, errorIgnoreAsk = {}, errorFixText = {};      // errorFixText: what is typed in a pop-up's fix box      // errorStopMini: pop-ups made small on this screen while the Process Editor is used
 // the pop-up's choices (OakBarn Brewery, 2026-11-26: "1: Fix hardware 2: Fix Process code 3. Ignore same Error in any Process, Skip this
 // Line and Proceed"; "Resume ... needs to start one line past 77 (line 78)"). The first time an error happens Skynet always waits.
 function errorStopNotices() {
@@ -183,10 +183,22 @@ function errorStopNotices() {
       op ? h('button', { class: 'resumeBtn', title: `Run line ${n.line} of the saved Process again and go on from there`, onclick: go(n, { skip: false }) }, `🔧 Try line ${n.line} again`) : null,
       h('button', { title: 'Show all the choices again', onclick: () => { delete errorStopMini[n.process]; renderBrainNotices(); } }, '▾ More'));
     const secs = n.auto ? Math.max(0, Math.ceil((n.auto.at - Date.now()) / 1000)) : 0;
+    // the fix box (OakBarn Brewery, 2026-12-17: "The error message in a code should allow for the user to provide an immediate fix or
+    // ignore"; "the fix should re run the code from the fix point including the fix"): an Admin types the fixed line here, and
+    // ✔ Save and run from line N saves it (only when it passes the Check) and runs the Process from that line with the fix
+    const key = `${n.process}|${n.line}|${n.since}`;
+    const fixBox = can('admin') && !n.auto && !errorIgnoreAsk[n.process] ? h('span', { class: 'errFixRow' },
+      h('label', {}, `Line ${n.line}:`),
+      h('input', { type: 'text', class: 'errFixLine', spellcheck: 'false', value: errorFixText[key] ?? n.lineText, title: `Type the fixed line ${n.line} here`,
+        oninput: e => { errorFixText[key] = e.target.value; }, onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); e.target.nextSibling?.click(); } } }),
+      h('button', { class: 'resumeBtn', title: n.notStarted ? `Save this line in place of line ${n.line}, then start the Process` : `Save this line in place of line ${n.line}, then run the Process from line ${n.line} with the fix`,
+        onclick: e => { const b = e.target, t = b.previousSibling.value; b.disabled = true; api('POST', `/ui/scripts/${encodeURIComponent(n.process)}/fixline`, { text: t }).then(() => { delete errorFixText[key]; }).catch(err => { b.disabled = false; alertBar(err.message); }); } },
+        n.notStarted ? '✔ Save and start' : `✔ Save and run from line ${n.line}`)) : null;
     return h('div', { class: 'brainNotice errorStop', role: 'alert' },
-      h('span', { style: 'white-space:pre-line' }, `⚠ ${n.process} stopped on an error, line ${n.line}: ${n.msg}\n${whyOf(n.msg) ? 'Why: ' + whyOf(n.msg) + '\n' : ''}${n.lineText}\n`,
+      h('span', { style: 'white-space:pre-line' }, `⚠ ${n.process} ${n.notStarted ? 'did not start' : 'stopped'} on an error, line ${n.line}: ${n.msg}\n${whyOf(n.msg) ? 'Why: ' + whyOf(n.msg) + '\n' : ''}${n.lineText}\n`,
         n.auto ? h('b', {}, `Auto ${n.auto.skip ? 'Resume at the next line' : 'Try again'} in ${secs} s (picked for this error the first time). Hold to stop it.`)
-          : 'Everything is left as it is. It is also on ☰ Menu > 🔧 Fix before next Brew Day.',
+          : n.notStarted ? 'Nothing was run. It is also on ☰ Menu > 🔧 Fix before next Brew Day.' : 'Everything is left as it is. It is also on ☰ Menu > 🔧 Fix before next Brew Day.',
+        fixBox,
         // ⏭ Ignore asks once: the brewer clicks that they take responsibility (OakBarn Brewery, 2026-11-26: "Maybe Have to Click a Key
         // that they take Resposibility"); Cancel leaves it stopped, with the choices again
         op && !n.auto && errorIgnoreAsk[n.process] ? h('div', { class: 'errAutoWarn' },
@@ -195,9 +207,10 @@ function errorStopNotices() {
             h('button', { class: 'resumeBtn', title: 'Ignore this error and go on at the next line', onclick: e => { delete errorIgnoreAsk[n.process]; go(n, { skip: true, ignore: true })(e); } }, '✔ I take responsibility'),
             h('button', { title: 'Do not ignore it: it stays stopped, and the choices show again', onclick: () => { delete errorIgnoreAsk[n.process]; renderBrainNotices(); } }, 'Cancel'))) :
         op && !n.auto ? h('span', { class: 'errBtnRow' },
-          h('button', { class: 'resumeBtn', title: `You fixed or swapped what failed (a pump, valve or heater): run line ${n.line} again and go on from there`, onclick: go(n, { skip: false }) }, `🔧 Fixed hardware: try line ${n.line} again`),
+          n.notStarted ? h('button', { class: 'resumeBtn', title: 'Check the Process again and start it (after a fix somewhere else)', onclick: go(n, { skip: false }) }, '🔧 Try again')
+            : h('button', { class: 'resumeBtn', title: `You fixed or swapped what failed (a pump, valve or heater): run line ${n.line} again and go on from there`, onclick: go(n, { skip: false }) }, `🔧 Fixed hardware: try line ${n.line} again`),
           h('button', { class: 'resumeBtn', title: `Open this Process in the Process Editor at line ${n.line}. Fix it and Save, then press Try again here`, onclick: guard(fixCode(n)) }, '✎ Fix Process code'),
-          h('button', { class: 'resumeBtn', title: `Go on at the line after line ${n.line} (line ${n.line} is left out)`, onclick: go(n, { skip: true }) }, '▶ Resume at the next line'),
+          h('button', { class: 'resumeBtn', title: n.notStarted ? `Start the Process with line ${n.line} left out` : `Go on at the line after line ${n.line} (line ${n.line} is left out)`, onclick: go(n, { skip: true }) }, n.notStarted ? `▶ Start without line ${n.line}` : '▶ Resume at the next line'),
           h('button', { class: 'resumeBtn', title: 'Leave this line out and go on. From now on this same error, in any Process, is left out with no pop-up (still on the Error Log) until the Brain restarts', onclick: () => { errorIgnoreAsk[n.process] = true; renderBrainNotices(); } }, '⏭ Ignore this error in any Process and go on')) : null),
       op && n.auto ? h('button', { class: 'resumeBtn', title: 'Stop the countdown: it waits for you, like the first time', onclick: () => api('POST', '/ui/errorstop/hold', { process: n.process }).catch(e => alertBar(e.message)) }, '⏸ Hold') : null,
       h('button', { title: 'Leave it stopped and close this on every screen', onclick: () => api('POST', '/ui/errorstop/close', { process: n.process }).catch(e => alertBar(e.message)) }, '✕'));
