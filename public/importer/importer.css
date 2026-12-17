@@ -212,3 +212,4 @@ main input.blankLabel, main input.blankField, main select.blankField { border: 2
 #ask.askRed { border: 2px solid var(--bad, #c62828); }
 #ask.askRed h2 { color: var(--bad, #c62828); }
 .fermCtl { display: inline-block; max-width: 17em; }
+.nowrap { white-space: nowrap; }      /* "New in Skynet - none from BruControl" stays on one line; its column widens to fit */
