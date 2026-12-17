@@ -11,6 +11,7 @@ import { PROCESS_WIDGET_WORD } from '../processwidget.js';
 import { glossBold, GLOSSARY } from './glossary.js';
 import { setHoverDelay } from '../hoverhelp.js';
 import { VESSEL_USES } from '../vesselpot.js';
+import { skynetIfaceName } from './ifacename.js';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -344,9 +345,9 @@ async function convert(again = null) {
   const names = d ? (d.names === 'bru' ? 'bru' : 'skynet') : again ? state.names : await namesChoice();
   state.names = names;
   if (!again || d) {
-    Object.assign(state, { keepIfs: null, keepTabs: null, ids: null, itemPicks: null, parts: null, kindOf: null, partPage: 0, wPage: 0, max5: 0, savedConnect: null });
+    Object.assign(state, { keepIfs: null, keepTabs: null, ids: null, ifNames: null, itemPicks: null, parts: null, kindOf: null, partPage: 0, wPage: 0, max5: 0, savedConnect: null });
     if (d) Object.assign(state, { keepIfs: Array.isArray(d.keepIfs) ? new Set(d.keepIfs) : null, keepTabs: Array.isArray(d.keepTabs) ? new Set(d.keepTabs) : null,
-      ids: d.ids ?? null, itemPicks: d.itemPicks ?? null, parts: d.parts ?? null, kindOf: d.kindOf ?? null, partPage: d.partPage ?? 0, wPage: d.wPage ?? 0, max5: Number(d.max5) || 0, savedConnect: d.connect ?? null });
+      ids: d.ids ?? null, ifNames: d.ifNames && typeof d.ifNames === 'object' ? d.ifNames : null, itemPicks: d.itemPicks ?? null, parts: d.parts ?? null, kindOf: d.kindOf ?? null, partPage: d.partPage ?? 0, wPage: d.wPage ?? 0, max5: Number(d.max5) || 0, savedConnect: d.connect ?? null });
   }
   show(5);
   const box = $('#convBody'); box.innerHTML = '<p class="muted">Making the Import Copy and converting it…</p>';
@@ -374,7 +375,7 @@ function saveProgress() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     if (!state.sel || !state.r || state.sub5 === 'busy') return;
-    const data = { names: state.names, units: state.units, ids: state.ids, keepIfs: state.keepIfs ? [...state.keepIfs] : null, keepTabs: state.keepTabs ? [...state.keepTabs] : null,
+    const data = { names: state.names, units: state.units, ids: state.ids, ifNames: state.ifNames ?? null, keepIfs: state.keepIfs ? [...state.keepIfs] : null, keepTabs: state.keepTabs ? [...state.keepTabs] : null,
       itemPicks: state.itemPicks, parts: state.parts, kindOf: state.kindOf, sub5: state.sub5, partPage: state.partPage, wPage: state.wPage, max5: state.max5,
       vessels: state.connect?.parts?.vessels ?? null, connect: connectState() ?? state.savedConnect ?? null, page: state.page, buildPage: state.buildPage };
     api('POST', '/api/progress', { file: state.sel, data }).catch(() => { /* kept next time */ });
@@ -943,6 +944,19 @@ function drawJump5() {
   nav.innerHTML = `<div class="jumpRow">${l.map((st, n) => link(st, n)).join('')}</div>`;
 }
 $('#jump5').onclick = e => { const a = e.target.closest('a[data-n]'); if (!a) return; e.preventDefault(); goStep(Number(a.dataset.n)); };
+// ESP32 boards: WROOM or WROVER (OakBarn Brewery, 2026-12-17: "a warning about ports 16 and 17 and WROOM?", and his markup of the ID page:
+// "the WROOM and WROVER in the LEFT Explanations if ESP_32 Are the type of any of the BruControl Interfaces"). Shown on the Interfaces page
+// and in the left box of the ID page. A board that already ran a Device on GPIO16 or GPIO17 in BruControl is a WROOM (module WROOM).
+function esp32Note(list) {
+  const esp = list.filter(d => d.board === 'esp32'); if (!esp.length) return '';
+  const known = esp.filter(d => d.module === 'WROOM'), rest = esp.filter(d => d.module !== 'WROOM');
+  const names = l => l.map(d => `<b>${esc(d.name)}</b>`).join(', ');
+  return `<div class="tabNote esp32Note"><p><b>ESP32 boards: WROOM or WROVER?</b> Look at the name printed on the metal cover of each ESP32 module.</p>
+    <ul><li><b>WROOM</b>: GPIO16 and GPIO17 are normal Ports, safe to use.</li>
+      <li><b>WROVER</b>: inside the module, GPIO16 and GPIO17 run its extra memory (PSRAM). A Device on them will not work, and may make the board crash or act oddly.</li></ul>
+    ${known.length ? `<p>${names(known)} already ran a Device on GPIO16 or GPIO17 in BruControl, so ${known.length === 1 ? 'it is a WROOM' : 'they are WROOMs'}: Skynet gives no warning for those two Ports on ${known.length === 1 ? 'it' : 'them'}.</p>` : ''}
+    ${rest.length ? `<p>${names(rest)}: when you put a Device on GPIO16 or GPIO17 in Skynet, you get one warning to check the module first.</p>` : ''}</div>`;
+}
 const stepTitle = which => which === 'if' ? 'The Interfaces (boards) we found' : which === 'id' ? 'The ID column: new in Skynet' : which === 'tabs' ? 'Your Tabs (workspaces)'
   : which === 'widgets' ? ((state.wPage ?? 0) ? `${widgetPages()[state.wPage - 1] === 'Inspectors' ? 'BruControl Inspectors' : widgetPages()[state.wPage - 1] === 'Charts' ? 'Your Charts' : `Your Widgets: ${widgetPages()[state.wPage - 1]}`} (${state.wPage} of ${widgetPages().length})` : 'Your Widgets (BruControl Application Elements)')
   : which === 'vessels' ? 'Your vessels' : which === 'items' ? 'Interface/Ports: the items on each Interface' : which === 'assign' ? 'Assign: the items Skynet did not know'
@@ -974,15 +988,21 @@ function sub5(which) {
       with its items. The <b>ID</b> column is new in Skynet and is explained on the next page.</p>
       <table class="ifTable"><tr><th>Interface</th><th>ID</th><th>Items</th><th>Interface Type</th><th>Interface Connection</th><th>Enabled</th><th>Import</th></tr>
       ${r.interfaces.map(d => row([esc(d.name), `<span class="greyId">${esc(d.id)}</span>`, d.items, esc(d.typeName || ''), esc(d.connection || ''), d.enabled ? '✓' : '✗',
-        `<input type="checkbox" class="keepIf" data-name="${esc(d.name)}"${state.keepIfs.has(d.name) ? ' checked' : ''} title="Ticked: this Interface (board) is imported with its items. Unticked: it is left out." aria-label="Import ${esc(d.name)}">`], ['', '', 'n', '', '', 'c', 'c'])).join('')}</table></div>`;
+        `<input type="checkbox" class="keepIf" data-name="${esc(d.name)}"${state.keepIfs.has(d.name) ? ' checked' : ''} title="Ticked: this Interface (board) is imported with its items. Unticked: it is left out." aria-label="Import ${esc(d.name)}">`], ['', '', 'n', '', '', 'c', 'c'])).join('')}</table>
+      ${esp32Note(r.interfaces)}</div>`;
     box.onchange = e => { if (e.target.classList.contains('keepIf')) { if (e.target.checked) state.keepIfs.add(e.target.dataset.name); else state.keepIfs.delete(e.target.dataset.name); saveProgress(); } };
     return;
   }
   if (which === 'id') {
     const ex = r.renames.find(x => /_\d+_/.test(x.to))?.to || 'MP_45_DO_M~HLT~Pump_MD';
-    box.innerHTML = `<div class="cards two"><div class="card"><table class="ifTable"><tr><th>Interface</th><th>ID</th></tr>
-      ${r.interfaces.filter(d => ifOn(d.name)).map(d => row([esc(d.name), `<input class="ifId" data-name="${esc(d.name)}" value="${esc(d.id)}" maxlength="4" size="5" spellcheck="false" title="Rule 3.2: up to 4 letters or numbers, starting with a letter; 2 is best. Once the Schema is saved it never changes." aria-label="ID for ${esc(d.name)}">`])).join('')}</table>
-      <p class="small" id="idNote"></p></div>
+    // the Skynet Interface Name column (OakBarn Brewery markup, 2026-12-17): the name the Interface has in the Skynet Panel; one called
+    // BruControl starts as its ID + _Skynet ("BruControl if found changed to the ID + _Skynet"), as the Panel never shows that word (Rule 11.3)
+    state.ifNames ??= {};
+    const on = r.interfaces.filter(d => ifOn(d.name)), nameOf = d => state.ifNames[d.name] ?? skynetIfaceName(d.name, (state.ids ?? {})[d.name] || d.id);
+    box.innerHTML = `<div class="cards two"><div class="card"><table class="ifTable"><tr><th>Interface</th><th>ID</th><th>Skynet Interface Name</th></tr>
+      ${on.map(d => row([esc(d.name), `<input class="ifId" data-name="${esc(d.name)}" value="${esc(d.id)}" maxlength="4" size="5" spellcheck="false" title="Rule 3.2: up to 4 letters or numbers, starting with a letter; 2 is best. Once the Schema is saved it never changes." aria-label="ID for ${esc(d.name)}">`,
+        `<input class="ifName" data-name="${esc(d.name)}" value="${esc(nameOf(d))}" maxlength="40" size="22" spellcheck="false" title="The name this Interface (board) has in the Skynet Panel. You may change it." aria-label="Skynet Interface Name for ${esc(d.name)}">`])).join('')}</table>
+      <p class="small" id="idNote"></p>${esp32Note(on)}</div>
       <div class="card idHelp"><p><b>The ID column is something new in Skynet.</b> Skynet gives every Interface (board) a short <b>ID</b> of up to
         four letters or numbers (Rule 3.2). The ID becomes the first part of the <b>suggested Skynet name</b> of every Device on that board, so you can tell at a
         glance which board a Device is wired to.</p>
@@ -1000,15 +1020,28 @@ function sub5(which) {
     const check = () => {
       const vals = [...box.querySelectorAll('.ifId')].map(i => i.value.trim().toUpperCase());
       const bad = vals.some(v => !ID_RE.test(v)), dup = new Set(vals).size !== vals.length, long = vals.some(v => v.length > 2);
+      const nms = [...box.querySelectorAll('.ifName')].map(i => i.value.trim());
+      const nameBad = nms.map((n, k) => !n ? 'Give every Interface a Skynet Interface Name.' : /[<>:"/\\|?*]/.test(n) ? `The Skynet Interface Name "${esc(n)}" can't have < > : " / \\ | ? or * in it.`
+        : nms.some((o, j) => j !== k && o.toLowerCase() === n.toLowerCase()) ? `Two Interfaces can't both be called ${esc(n)}.` : '').find(Boolean);
       $('#idNote').innerHTML = bad ? `<span class="note">Use ${ID_RULE} (Rule 3.2), no spaces.</span>` : dup ? '<span class="note">Each ID must be different.</span>'
-        : long ? 'An ID longer than 2 characters is allowed; 2 keep the names shorter.' : '';
-      for (const id of ['#next5', '#next5a']) $(id).disabled = bad || dup;
+        : nameBad ? `<span class="note">${nameBad}</span>` : long ? 'An ID longer than 2 characters is allowed; 2 keep the names shorter.' : '';
+      for (const id of ['#next5', '#next5a']) $(id).disabled = bad || dup || !!nameBad;
     };
-    box.oninput = e => { if (e.target.classList.contains('ifId')) { e.target.value = e.target.value.toUpperCase(); check(); } };
+    box.oninput = e => {
+      if (e.target.classList.contains('ifId')) {
+        e.target.value = e.target.value.toUpperCase();
+        // a name still on its first guess follows a new ID (BR_Skynet becomes MB_Skynet)
+        const nm = box.querySelector(`.ifName[data-name="${CSS.escape(e.target.dataset.name)}"]`);
+        if (nm && !(e.target.dataset.name in state.ifNames)) nm.value = skynetIfaceName(e.target.dataset.name, e.target.value);
+      }
+      if (e.target.classList.contains('ifName')) { state.ifNames[e.target.dataset.name] = e.target.value; saveProgress(); }
+      check();
+    };
     check();
     state.accept = () => {
       const ids = {}; let changed = false;
       for (const i of box.querySelectorAll('.ifId')) { const v = i.value.trim().toUpperCase(); ids[i.dataset.name] = v; if (v !== r.interfaces.find(d => d.name === i.dataset.name)?.id) changed = true; }
+      for (const i of box.querySelectorAll('.ifName')) state.ifNames[i.dataset.name] = i.value.trim();
       state.wPage = 0;      // the next page is Widgets (the page order of 2026-12-15)
       if (changed) { state.ids = ids; convert({ to: 'widgets' }); } else sub5('widgets');
     };
@@ -1214,6 +1247,7 @@ $('#saveBtn').onclick = async () => {
   try {
     const r = await api('POST', '/api/save', { file: state.sel, name: $('#schemaName').value, connect: withDetails(connectState() ?? { vessels: state.connect?.parts?.vessels ?? [], chains: state.connect?.chains ?? [], fermenters: state.connect?.fermenters ?? [], places: {} }),
       keepIfs: [...(state.keepIfs ?? new Set(state.r.interfaces.filter(d => d.items).map(d => d.name)))],
+      ifNames: Object.fromEntries(state.r.interfaces.map(d => [d.name, state.ifNames?.[d.name] ?? skynetIfaceName(d.name, (state.ids ?? {})[d.name] || d.id)])),
       keepTabs: [...(state.keepTabs ?? [])], tabsPicked: !!state.keepTabs, parts: partsToSave() });
     const box = $('#saveResult');
     box.innerHTML = `<p>✅ Exported <b>${esc(r.file)}</b> in <code>${esc(r.folder)}</code>, and the same file as <b>${esc(r.latest)}</b> (the Setup Interview opens ${esc(r.latest)} by itself).</p>
@@ -1291,7 +1325,7 @@ async function restartFresh() {
   clearTimeout(saveTimer);
   // only the config file being worked on (OakBarn Brewery, 2026-11-09: "Clear and Start Fresh, Only on the one you are working On")
   if (state.sel) await api('POST', '/api/progress', { file: state.sel, clear: true }).catch(e => toast(e.message));
-  Object.assign(state, { sel: '', resume: null, r: null, connect: null, converted: false, keepIfs: null, keepTabs: null, ids: null, itemPicks: null, parts: null, kindOf: null,
+  Object.assign(state, { sel: '', resume: null, r: null, connect: null, converted: false, keepIfs: null, keepTabs: null, ids: null, ifNames: null, itemPicks: null, parts: null, kindOf: null,
     partPage: 0, wPage: 0, max5: 0, sub5: null, savedConnect: null, sentSig: null, buildPage: 0, reached: 1, firstVessels: null });
   resetConnect(null);
   $('#resume').classList.add('hidden'); $('#peek').classList.add('hidden'); $('#saveResult').classList.add('hidden');
