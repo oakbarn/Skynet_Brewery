@@ -297,8 +297,9 @@ new value gblV_GobblyGook = 10       (a name starting gblV_ makes it a gGlobal)<
         <tr><td><code>new gGlobalDateTime</code></td><td><code>new gblDT</code></td><td><code>gblDT_</code></td></tr>
         <tr><td><code>new gGlobalBoolean</code></td><td><code>new gblB</code></td><td><code>gblB_</code></td></tr>
       </table>
-      <p><b>Error:</b> <code>new value gblS_GobblyGook</code> stops with an error, because <code>gblS_</code> is for a String, not a
-        Value.</p>
+      <p><b>Error:</b> <code>new value gblS_GobblyGook</code> stops with an error. The word <code>value</code> makes a Value (a
+        number), but a name starting <code>gblS_</code> is a String (text). Use <code>new gblS gblS_GobblyGook</code> or
+        <code>new string gblS_GobblyGook</code> instead.</p>
       <p>So there is a lot to digest in how Globals go from BruControl to Skynet, but we do them <b>one by one</b>, and you decide how
         each is handled in Skynet. After a few questions, the Importer tells you what it thinks you should do, and you can accept it or
         choose a different option.</p>
