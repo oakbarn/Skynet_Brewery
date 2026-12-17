@@ -52,10 +52,10 @@ export function samplesToAdd(elements, graphics = []) {
 }
 
 // Making a gGlobal in a Process (Fritz, 2026-11-06, Rule 1.24). Every one of these makes the same gGlobal:
-//   new gGlobalValue gV_Mash_Temp = 152     the long word (typing it fills in gV_)
-//   new gV gV_Mash_Temp = 152               the short word
-//   new value gV_Mash_Temp = 152            a normal variable word, but the name starts gV_, so it is a gGlobal
-// "declare" works the same as "new". A name whose start does not fit its word is an error (new value gS_Note).
+//   new gGlobalValue gblV_Mash_Temp = 152     the long word (typing it fills in gblV_)
+//   new gblV gblV_Mash_Temp = 152               the short word
+//   new value gblV_Mash_Temp = 152            a normal variable word, but the name starts gblV_, so it is a gGlobal
+// "declare" works the same as "new". A name whose start does not fit its word is an error (new value gblS_Note).
 // There is no Graphic gGlobal (Panel Update 8): a gG_ name is an error; a picture is a Graphic (Picture) Widget.
 // The = 152 is the first value, used only when the gGlobal is made: a gGlobal keeps its value (Rule 1.22).
 export const G_DECLARE = {
