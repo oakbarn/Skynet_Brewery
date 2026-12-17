@@ -1,7 +1,7 @@
 // Skynet Panel - server
 // Run:  node --no-warnings server.js   then open http://<this computer>:8080 in any browser
 import { skynetPicId, skynetPicRows, SKYNET_IMAGES } from './lib/skynetpicids.js';
-import { mediaDefaults, userFolderError, cleanFolder, DEFAULT_WORDS, AUDIO_FOLDERS } from './public/mediapaths.js';
+import { mediaDefaults, userFolderError, cleanFolder, DEFAULT_WORDS, AUDIO_FOLDERS, USER_VIDEO } from './public/mediapaths.js';
 import http from 'node:http';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -63,6 +63,7 @@ import { Templates } from './lib/templates.js';
 import { seedDefaults, renameOldProcessesFolder } from './lib/seed.js';
 import { applyKeptSettings } from './lib/freshstart.js';
 import { setupPictureGroups, listGroups, setupAudioFolders } from './lib/picgroups.js';
+import { VIDEO_MIME } from './public/videowidget.js';
 import { SkynetPictures } from './lib/skynetpics.js';
 import { MusicPack } from './lib/musicpack.js';
 import { listBackups, readBackup, checkConfigText, applyConfigText } from './lib/configfile.js';
@@ -157,6 +158,8 @@ if (!IMPORT_BUILD && applyKeptSettings(store)) console.log('Modified Fresh Start
 setupPictureGroups(store._findMedia('Images'));
 // The Skynet Audio folders (Panel Update 9, Rule 7.27): Songs, Text_to_voice, Fanfare, Beep, Nature, Go_to_work, and under Patron
 if (!IMPORT_BUILD) setupAudioFolders(store._findMedia('sounds'), AUDIO_FOLDERS);
+// The User Video folder (the Video Widget, Rule 7.28): media/videos is made when it is missing
+if (!IMPORT_BUILD) { const vd = store._findMedia(USER_VIDEO); if (vd) try { fs.mkdirSync(vd, { recursive: true }); } catch { /* a read only media folder: the panel still runs */ } }
 const logger = new Logger(store, path.join(DATA, 'brewlog.db'));
 const engine = new Engine(store, PROCESSES, logger);
 // Processes: a temperature is typed and shown in Settings > Units and kept in °C (Rule 2.59, lib/proctemp.js)
@@ -467,7 +470,8 @@ const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif',
   '.svg': 'image/svg+xml', '.webp': 'image/webp', '.bmp': 'image/bmp', '.ico': 'image/x-icon',
-  '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.m4a': 'audio/mp4',
+  '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.m4a': 'audio/mp4', '.aac': 'audio/aac', '.flac': 'audio/flac',
+  ...VIDEO_MIME,      // the Video Widget's videos (Rule 7.28)
   ...FONT_TYPES,
 };
 function send(res, code, body, type = 'application/json') {
@@ -492,9 +496,11 @@ function sendFile(req, res, file) {
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) return fail(res, 404, 'File not found: ' + file);
     const type = MIME[path.extname(file).toLowerCase()] ?? 'application/octet-stream';
-    const range = /bytes=(\d*)-(\d*)/.exec(req.headers.range ?? '');      // Safari needs ranges for audio
-    if (range) {
-      const start = range[1] ? +range[1] : 0, end = range[2] ? Math.min(+range[2], st.size - 1) : st.size - 1;
+    const range = /bytes=(\d*)-(\d*)/.exec(req.headers.range ?? '');      // Safari needs ranges for audio and video
+    if (range && (range[1] || range[2])) {
+      // "bytes=-500" is the last 500 bytes (a browser asks for the end of a video to find its length)
+      const start = range[1] ? +range[1] : Math.max(0, st.size - +range[2]), end = range[1] && range[2] ? Math.min(+range[2], st.size - 1) : st.size - 1;
+      if (start >= st.size || start > end) { res.writeHead(416, { 'Content-Range': `bytes */${st.size}` }); return res.end(); }
       res.writeHead(206, { 'Content-Type': type, 'Content-Range': `bytes ${start}-${end}/${st.size}`, 'Accept-Ranges': 'bytes', 'Content-Length': end - start + 1 });
       fs.createReadStream(file, { start, end }).pipe(res);
     } else {
@@ -1354,7 +1360,7 @@ async function route(req, res) {
   // a voice file for one hop alert, made on a text to voice web site and put here: media/Audio/Hops/<name>
   if (p === '/ui/recipe/audio' && m === 'PUT') {
     const name = url.searchParams.get('name') ?? '';
-    if (!/^[\w.-]+\.(mp3|wav|ogg|m4a)$/i.test(name)) return fail(res, 400, 'A voice file must be .mp3, .wav, .ogg or .m4a');
+    if (!/^[\w.-]+\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(name)) return fail(res, 400, 'A voice file must be .mp3, .wav, .ogg, .m4a, .aac or .flac');
     try { const r = await mediaFiles.upload(req, 0, 'Audio/Hops', name, true); return ok(res, { ok: true, ...r }); } catch (e) { return fail(res, 400, e.message); }
   }
   if (p === '/ui/recipe' && m === 'PUT') {

@@ -13,7 +13,7 @@ async function call(method, url, body) {
   const d = await r.json(); if (!r.ok || d.ok === false) throw new Error(d.error || r.statusText); return d;
 }
 const size = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
-const PICTURE = /\.(png|jpe?g|gif|svg|webp|bmp|ico)$/i, SOUND = /\.(wav|mp3|ogg|m4a)$/i;
+const PICTURE = /\.(png|jpe?g|gif|svg|webp|bmp|ico)$/i, SOUND = /\.(wav|mp3|ogg|m4a|aac|flac)$/i;
 const TEST = { pictures: PICTURE, sounds: SOUND, processes: /\.txt$/i, help: /\.md$/i };
 const kindOf = name => PICTURE.test(name) ? 'pictures' : SOUND.test(name) ? 'sounds' : null;
 

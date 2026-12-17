@@ -6,7 +6,7 @@
  "04-variables": "7490ca85607afe2d",
  "05-scripts": "42a64f9f72718045",
  "06-log": "5906688b79c6c7d5",
- "07-media": "433ed4f66cbf2df3",
+ "07-media": "6e0d879d6cf3d41e",
  "08-import": "7f8b7a2e8a9c8614",
  "09-settings": "da7193ea1ef258d8",
  "10-login": "5f5849c14182591b",
@@ -20,7 +20,7 @@
  "18-updating": "9f02543da667e38a",
  "19-installing": "881b9d03bf20250c",
  "20-simulation": "618cdb666e4438e0",
- "21-alarms-and-sound": "1969406afd76bc0b",
+ "21-alarms-and-sound": "7a645d20a02be8d6",
  "22-process-language": "3ed3a3d0a12c7e5a",
  "23-restarting-processes": "e262ca9d0c4edc3e",
  "24-pipes-and-hoses": "4290acf5e1ac3cd1",
@@ -31,7 +31,7 @@
  "29-manual-valves": "a15b5699a9c4bdcc",
  "30-process-editor": "8ba4e01a9aae41ad",
  "31-tap-water-valves": "dfb456cd302430bd",
- "32-file-move": "8b3baa577e9a7d38",
+ "32-file-move": "c4668e4357f5a0ac",
  "33-menu": "384a1aac29459b5d",
  "34-vessel-tab": "2002cefdad750513",
  "35-mash-and-boil-profiles": "8cc7b98b28305a8d",
@@ -249,5 +249,6 @@
  "253-wiring-table": "acdea1b796229324",
  "254-manifold-grid": "347adceb9be641d1",
  "255-mega-unishield": "b5cf3941853c1e82",
- "256-manifold-sets": "7f08e6fa19fc20b1"
+ "256-manifold-sets": "7f08e6fa19fc20b1",
+ "257-video-widget": "2eda945a5eab0056"
 }
