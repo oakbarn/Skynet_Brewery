@@ -53,7 +53,7 @@ new gblT gblT_HopDrop_1 = "My Hop Drop"   // the same error when it is made
 | Kind | It takes | For example |
 |---|---|---|
 | Value (`gblV_`) | a number | `gblV_Mash_Temp = 152.5` |
-| String (`gblS_`) | text in quotes | `gblS_Note = "Add the hops"` |
+| String (`gblS_`) | text in quotes, or a number (it becomes its text) | `gblS_Note = "Add the hops"`, `gblS_Note = 3` |
 | Boolean (`gblB_`) | true or false (on or off) | `gblB_Grain_Added = true` |
 | Time (`gblT_`) | a time | `gblT_HopDrop_1 = 00:15:00` |
 | Date Time (`gblDT_`) | a date and time | `gblDT_Start = now` or `gblDT_Start = "11/09/2026 07:00:00"` |
@@ -66,7 +66,7 @@ window says what went wrong, for example:
 When the wrong value is typed right on the line, the **Check** finds it before the Process runs. When it comes from somewhere
 else (a variable, a Device or a sum), it is found when the line runs.
 
-To put a number into a String, put it after `"" +`: `gblS_Note = "" + 152` gives the text "152".
+A number put into a String becomes its text: `gblS_Note = 3` is the same as `gblS_Note = "3"`, and is not an error.
 
 ## .minute and .seconds on a Time gGlobal
 

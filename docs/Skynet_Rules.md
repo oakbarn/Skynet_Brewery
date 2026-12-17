@@ -458,11 +458,13 @@ the order of each Workspace's Elements list, the first one on top (Layer Order 1
 1.30 **A gGlobal takes only its own Kind of value** (OakBarn Brewery, 2026-11-09: "A gGlobal accepts a value that is only its
 type. An error is thrown if you try to put the wrong type of data"). `gT_HopDrop_1 = 00:15:00` works; `gT_HopDrop_1 = "My Hop
 Drop"` is an **error**, and so is `new gT gT_HopDrop_1 = "My Hop Drop"` (making it with a value works the same way, Rule 1.24).
-A **Value** (gV_) takes a number, a **String** (gS_) text in quotes, a **Boolean** (gB_) true or false (on or off), a **Time** (gT_)
+A **Value** (gV_) takes a number, a **String** (gS_) text in quotes (or a number, which becomes its text), a **Boolean** (gB_) true or false (on or off), a **Time** (gT_)
 a time such as 00:15:00, and a **Date Time** (gD_) a date and time (`now`, `now + 01:00:00`, or text that reads as a date and time,
 such as "11/09/2026 07:00:00", because a date can't be typed any other way). Nothing is turned into another Kind on the quiet: the
-gGlobal **keeps its old value**, the Process stops, and the error says in plain words what the gGlobal takes and what it was given
-(a number into a String: put it after `"" +`, such as `"" + 152`). A value typed right on the line is found by the **Check**, before
+gGlobal **keeps its old value**, the Process stops, and the error says in plain words what the gGlobal takes and what it was given.
+**CHANGED 2026-12-17** (OakBarn Brewery: "gS_Gobbly_Gook = 3 This should not throw and error and be equivalent to
+gS_Gobbly_Gook = "3""): a **number into a String** is not an error: it becomes its text, so `gblS_GobblyGook = 3` is the same as
+`gblS_GobblyGook = "3"` (and `new gblS gblS_X = 3` too). A value typed right on the line is found by the **Check**, before
 the Process runs; one that comes from somewhere else (a variable, a Device, a sum) is found when the line runs. The Kind is the one
 the gGlobal was made with (Rule 1.19), whatever its name starts with. A Time gGlobal also has **`.minute`** and **`.seconds`**
 (OakBarn Brewery, 2026-11-09: "where an Integer is the value", "gT_HopDrop_1.seconds = 126 would translate as 00:02:06", "or
@@ -10362,3 +10364,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
   #2: Skynet_Brewer.bat, Skynet_Panel.bat, the SkynetBrewer Uninstall key, the Pi/Linux service skynet-brewer, Help page 95's file).
   The Setup takes away the Skynet Brewer icons, Start menu folder and Uninstall an earlier Setup made.
 - 2026-12-17: Rule 17.25 point 1 changed (OakBarn Brewery: "Put the resize Brew Length in the Blue Pop Up and either resize or re import"): one blue Resize Recipe pop-up with the New Brew Length box, ↔ Resize (resizes and saves) and 📥 Re Import; no Brew Length 0 and no second pop-up. Help 99 (and French).
+- 2026-12-17: Rule 1.30 changed (OakBarn Brewery: "gS_Gobbly_Gook = 3 This should not throw and error and be equivalent to gS_Gobbly_Gook = "3""): a number put into a String gGlobal becomes its text (`gblS_GobblyGook = 3` is `gblS_GobblyGook = "3"`), at Check and at run time; no more `"" +` tip. Help 145 and French. (thread "Offer Fix or Ignore on Process errors")

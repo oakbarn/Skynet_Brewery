@@ -115,7 +115,9 @@ export function valueWhat(v) {
 }
 const KIND_TAKES = {
   value: { ok: v => typeof v === 'number' && Number.isFinite(v), word: 'Value', takes: 'a number, such as 152.5' },
-  string: { ok: v => typeof v === 'string', word: 'String', takes: 'text in quotes, such as "Add the hops"' },
+  // a number into a String becomes its text (OakBarn Brewery, 2026-12-17: "gS_Gobbly_Gook = 3 This should not throw and error and be
+  // equivalent to gS_Gobbly_Gook = "3""); toText() makes the text
+  string: { ok: v => typeof v === 'string' || (typeof v === 'number' && Number.isFinite(v)), word: 'String', takes: 'text in quotes, such as "Add the hops", or a number (3 becomes "3")' },
   bool: { ok: v => typeof v === 'boolean', word: 'Boolean', takes: 'true or false (on or off)' },
   time: { ok: isTimeV, word: 'Time', takes: 'a time, such as 00:15:00' },
   // there is no way to type a date in a Process, so a Date Time also takes text that reads as a date and time
@@ -127,9 +129,12 @@ export function kindValueError(name, kind, v) {
   const k = KIND_TAKES[kind ?? 'value'];
   if (!k || v === null || k.ok(v)) return '';          // NULL empties every Kind (Rule 1.32)
   const tip = kind === 'time' && typeof v === 'number' ? ' (a number of minutes times 00:01:00 makes a time)'
-    : kind === 'string' && v !== undefined ? ' (to make text from it, put it after "" +, such as "" + 152)' : '';
+    : '';
   return `${name} is a ${k.word} gGlobal: it only takes ${k.takes}. It was not changed, because ${valueWhat(v)}${tip}.`;
 }
+
+// the value a gGlobal of this Kind keeps: a number into a String is its text (3 -> "3", Rule 1.30); everything else as it is
+export function kindValue(kind, v) { return kind === 'string' && typeof v === 'number' && Number.isFinite(v) ? String(v) : v; }
 
 // A Time gGlobal's .minute and .seconds (OakBarn Brewery, 2026-11-09, Rule 1.30). They take a whole number, which is turned
 // into a time and becomes the whole value: gT_HopDrop_1.minute = 5 is 00:05:00, gT_HopDrop_1.seconds = 126 is 00:02:06 and

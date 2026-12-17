@@ -85,7 +85,8 @@ assert.equal(kindValueError('gblT_HopDrop_1', 'time', new TimeVal(900)), '');
 assert.match(kindValueError('gblT_HopDrop_1', 'time', 'My Hop Drop'), /gblT_HopDrop_1 is a Time gGlobal: it only takes a time, such as 00:15:00. It was not changed, because "My Hop Drop" is text/);
 assert.match(kindValueError('gblT_HopDrop_1', 'time', 15), /15 is a number.*times 00:01:00/);
 assert.match(kindValueError('gblV_X', 'value', 'abc'), /Value gGlobal/); assert.match(kindValueError('gblV_X', 'value', true), /true is a true or false/);
-assert.match(kindValueError('gblB_X', 'bool', 1), /Boolean gGlobal/); assert.match(kindValueError('gblS_X', 'string', 5), /String gGlobal.*"" \+/);
+assert.match(kindValueError('gblB_X', 'bool', 1), /Boolean gGlobal/); assert.equal(kindValueError('gblS_X', 'string', 5), '', 'a number into a String is its text (2026-12-17)');
+assert.match(kindValueError('gblS_X', 'string', true), /String gGlobal/);
 assert.equal(kindValueError('gblDT_X', 'datetime', '11/09/2026 07:00:00'), ''); assert.match(kindValueError('gblDT_X', 'datetime', 'soon'), /Date Time gGlobal/);
 assert.equal(kindValueError('gblV_X', 'value', -3), ''); assert.equal(kindValueError('gblS_X', 'string', ''), ''); assert.equal(kindValueError('gblB_X', 'bool', false), '');
 // the Check finds a value typed on the line, before the Process runs
@@ -95,7 +96,7 @@ clearTimeout(s._persistTimer); s = new Store(cfg, path.join(d, 'data6')); s.load
 const e6 = new Engine(s, path.join(d, 'scripts6'), { logNow() {} });
 c = compile('new gblT gblT_HopDrop_1 = 00:15:00\ngblT_HopDrop_1 = 00:20:00\ngblT_HopDrop_1 = "My Hop Drop"\nnew gblT gblT_HopDrop_2 = "My Hop Drop"\n');
 assert.deepEqual(c.errors.map(e => e.line), [3, 4]); assert.match(c.errors[0].msg, /Time gGlobal/);
-assert.deepEqual(e6.check('gblS_Note = "Mashing"\ngblS_Note = 5\ngblT_Rest = -5\ngblB_Added = true\ngblB_Added = "yes"\ngblV_Strike = 150\n').errors.map(e => e.line), [2, 3, 5]);
+assert.deepEqual(e6.check('gblS_Note = "Mashing"\ngblS_Note = 5\ngblT_Rest = -5\ngblB_Added = true\ngblB_Added = "yes"\ngblV_Strike = 150\n').errors.map(e => e.line), [3, 5]);
 // and the Process stops with the error when it runs (the value comes from somewhere else)
 e6.write('Wrong', 'new value vText = "My Hop Drop"\ngblT_Rest = 00:15:00\ngblT_Rest = vText\nprint "not here"\n');
 assert.deepEqual(e6.check(e6.read('Wrong')).errors, []);
@@ -104,8 +105,14 @@ assert.equal(s.getProp('gblT_Rest', 'value').toString(), '00:15:00', 'the wrong 
 assert.match(e6.status.get('Wrong').error ?? '', /gblT_Rest is a Time gGlobal/);
 e6.write('Wrong2', 'new value vNum = 7\nnew gblS gblS_Fresh = vNum\n');
 e6.start('Wrong2'); await wait(300);
-assert.equal(s.has('gblS_Fresh'), false, 'a gGlobal is not made with the wrong first value');
-assert.match(e6.status.get('Wrong2').error ?? '', /gblS_Fresh is a String gGlobal/);
+assert.equal(s.getProp('gblS_Fresh', 'value'), '7', 'a number into a String is its text: new gblS gblS_Fresh = 7 is the same as = "7"');
+e6.write('Wrong3', 'gblS_Note = 3\ngblS_Note = gblS_Note + 1\n');
+e6.start('Wrong3'); await wait(300);
+assert.equal(s.getProp('gblS_Note', 'value'), '31', 'gblS_Note = 3 is gblS_Note = "3"; + 1 then adds text');
+e6.write('Wrong2b', 'new value vNum = 7\nnew gblB gblB_Fresh = vNum\n');
+e6.start('Wrong2b'); await wait(300);
+assert.equal(s.has('gblB_Fresh'), false, 'a gGlobal is not made with the wrong first value');
+assert.match(e6.status.get('Wrong2b').error ?? '', /gblB_Fresh is a Boolean gGlobal/);
 
 // a Time gGlobal's .minute and .seconds: a whole number becomes the whole time, rolling over into minutes and hours
 e6.write('Parts', 'gblT_Rest.minute = 5\nprint gblT_Rest\n');
