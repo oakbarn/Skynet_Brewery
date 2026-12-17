@@ -468,11 +468,13 @@ the order of each Workspace's Elements list, the first one on top (Layer Order 1
 1.30 **A gGlobal takes only its own Kind of value** (OakBarn Brewery, 2026-11-09: "A gGlobal accepts a value that is only its
 type. An error is thrown if you try to put the wrong type of data"). `gT_HopDrop_1 = 00:15:00` works; `gT_HopDrop_1 = "My Hop
 Drop"` is an **error**, and so is `new gT gT_HopDrop_1 = "My Hop Drop"` (making it with a value works the same way, Rule 1.24).
-A **Value** (gV_) takes a number, a **String** (gS_) text in quotes, a **Boolean** (gB_) true or false (on or off), a **Time** (gT_)
+A **Value** (gV_) takes a number, a **String** (gS_) text in quotes (or a number, which becomes its text), a **Boolean** (gB_) true or false (on or off), a **Time** (gT_)
 a time such as 00:15:00, and a **Date Time** (gD_) a date and time (`now`, `now + 01:00:00`, or text that reads as a date and time,
 such as "11/09/2026 07:00:00", because a date can't be typed any other way). Nothing is turned into another Kind on the quiet: the
-gGlobal **keeps its old value**, the Process stops, and the error says in plain words what the gGlobal takes and what it was given
-(a number into a String: put it after `"" +`, such as `"" + 152`). A value typed right on the line is found by the **Check**, before
+gGlobal **keeps its old value**, the Process stops, and the error says in plain words what the gGlobal takes and what it was given.
+**CHANGED 2026-12-17** (OakBarn Brewery: "gS_Gobbly_Gook = 3 This should not throw and error and be equivalent to
+gS_Gobbly_Gook = "3""): a **number into a String** is not an error: it becomes its text, so `gS_GobblyGook = 3` is the same as
+`gS_GobblyGook = "3"` (and `new gS gS_X = 3` too). A value typed right on the line is found by the **Check**, before
 the Process runs; one that comes from somewhere else (a variable, a Device, a sum) is found when the line runs. The Kind is the one
 the gGlobal was made with (Rule 1.19), whatever its name starts with. A Time gGlobal also has **`.minute`** and **`.seconds`**
 (OakBarn Brewery, 2026-11-09: "where an Integer is the value", "gT_HopDrop_1.seconds = 126 would translate as 00:02:06", "or
@@ -6347,6 +6349,15 @@ error later"; "I might even be able to swap a Heater!"; "I could just re route t
      **one warning** shows when it is pressed: you are responsible, stay with the brew and watch it. It takes effect only after
      **✔ I take responsibility** is clicked (OakBarn Brewery, 2026-11-26: "Maybe Have to Click a Key that they take Resposibility");
      **Cancel** leaves it stopped with the choices again.
+  5. **Fix the line in the pop-up** (OakBarn Brewery, 2026-12-17: "The error message in a code should allow for the user to provide
+     an immediate fix or ignore"; "And the fix should re run the code from the fix point including the fix"): an Admin's pop-up has
+     the line in a box; **✔ Save and run from line N** checks the whole Process with the fix, saves it in place of line N (indent
+     kept, the old file kept as .bak) only when it passes, and runs the Process from line N with the fix and its variables. A fix
+     that fails the Check is not saved and its error shows. A line changed in the editor since the stop is not overwritten.
+  **A Process that did not start** (the Check found an error before it ran, such as `gV_Strike = "xyz"`) gets the same pop-up
+  (2026-12-17; before, it was only on the Error Log), saying it did not start: ✔ Save and start, ✎ Fix Process code, 🔧 Try again
+  (Check again), ▶ Start without line N (that line left out), ⏭ Ignore this error in any Process (the same words no longer stop any
+  Process from starting until the Brain restarts; the line is left out).
   The pop-up and the Error Log show a plain **Why:** line under the error when Skynet can tell why it failed (OakBarn Brewery,
   2026-11-26: "if you can add plain text to the error and why it failed, do so"; public/errorfix.js).
   **✕** leaves it stopped. Operators and Admins pick; view-only accounts see it. Starting the Process over lets the pop-up go. The
@@ -10378,3 +10389,5 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-17: Rule 17.25 point 1 changed (OakBarn Brewery: "Put the resize Brew Length in the Blue Pop Up and either resize or re import"): one blue Resize Recipe pop-up with the New Brew Length box, ↔ Resize (resizes and saves) and 📥 Re Import; no Brew Length 0 and no second pop-up. Help 99 (and French).
 
 - 2026-12-17: Rule 1.24 changed (Fritz: "I think the new short form is better but it must be Space gV_nospace format to be a protected code and capitalization does matter"; "the name can be a suggested name of the global with the Skynet gV_ as the pre code"): the gGlobal starts and short words are gS_ / gS, gV_ / gV, gT_ / gT, gD_ / gD and gB_ / gB again (were gblS_ gblV_ gblT_ gblDT_ gblB_ from 2026-11-26), capitals matter, nothing joined in front. The Importer gives each BruControl Global its Kind's start by data type, as a suggested name. Every sample, Process, Help page (English and French) and the Importer page follow. Help 145.- 2026-12-17: Rule 15.4 (Importer) Globals bullet extended (OakBarn Brewery: "the changes to the importer get built now"): the import file's `bru` part (version 2) carries each Global's Shown/Hidden, typable, Script uses, suggested sort and suggested gGlobal name for the later Globals step (Skynet Panel option, Importer sandbox). Help 143.
+- 2026-12-17: Rule 1.30 changed (OakBarn Brewery: "gS_Gobbly_Gook = 3 This should not throw and error and be equivalent to gS_Gobbly_Gook = "3""): a number put into a String gGlobal becomes its text (`gS_GobblyGook = 3` is `gS_GobblyGook = "3"`), at Check and at run time; no more `"" +` tip. Help 145 and French. (thread "Offer Fix or Ignore on Process errors")
+- 2026-12-17: Rule 10.14 changed (OakBarn Brewery: "The error message in a code should allow for the user to provide an immediate fix or ignore"; "And the fix should re run the code from the fix point including the fix"): the red error pop-up has a box with the line for an Admin; ✔ Save and run from line N saves the fixed line only when the whole Process passes the Check and runs it from that line with the fix. A Process that did not start (Check error) now gets the same pop-up with Fix, Try again, Start without line N and Ignore. Help 247 and French. (thread "Offer Fix or Ignore on Process errors")

@@ -57,7 +57,7 @@ new gT gT_HopDrop_1 = "My Hop Drop"   // the same error when it is made
 | Sorte | Elle prend | Par exemple |
 |---|---|---|
 | Value (`gV_`) | un nombre | `gV_Mash_Temp = 152.5` |
-| String (`gS_`) | du texte entre guillemets | `gS_Note = "Add the hops"` |
+| String (`gS_`) | du texte entre guillemets, ou un nombre (il devient son texte) | `gS_Note = "Add the hops"`, `gS_Note = 3` |
 | Boolean (`gB_`) | vrai ou faux (on ou off) | `gB_Grain_Added = true` |
 | Time (`gT_`) | une heure | `gT_HopDrop_1 = 00:15:00` |
 | Date Time (`gD_`) | une date et une heure | `gD_Start = now` ou `gD_Start = "11/09/2026 07:00:00"` |
@@ -72,7 +72,7 @@ dit ce qui n'a pas marché, par exemple :
 Quand la mauvaise valeur est tapée directement sur la ligne, le **Check** la trouve avant que le Process s'exécute. Quand elle vient d'
 ailleurs (une variable, un Device ou un calcul), elle est trouvée quand la ligne s'exécute.
 
-Pour mettre un nombre dans une String, mettez-le après `"" +` : `gS_Note = "" + 152` donne le texte "152".
+Un nombre mis dans une String devient son texte : `gS_Note = 3` est la même chose que `gS_Note = "3"`, et ce n'est pas une erreur.
 
 ## .minute et .seconds sur un gGlobal Time {#minute-and-seconds-on-a-time-gglobal}
 
