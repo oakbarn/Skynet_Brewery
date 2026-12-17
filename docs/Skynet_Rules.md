@@ -5305,7 +5305,9 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
    top on the first screen they might have been set"), then the ticked ones, items named alike together (RedPumpValve by RedPump). Kept as `importPorts.kinds`; the kind names the Device (DO@Pump ...) and puts the same kind first in
    the Existing Port list. Then **🏷 Names** ("a third Dialog with Label with the imported Name and Display name with explanation of Skynet
    Suggested Names"; "the SkyNet Label with the import Display name if not blank"): Imported Name, Display Name, **Skynet Label** (starts
-   on the Display Name when not blank, Label rules: @ ~ become spaces), **Skynet Suggested Name** (Rule 3.1, without the Tab ID until it
+   on the Display Name when not blank, else on the Imported Name, never blank (OakBarn Brewery, 2026-12-17: "many of the labels did
+   not import"); a blank Label kept from an earlier Save starts on the Imported Name again, and its blank Voice Command follows the
+   Label; Label rules: @ ~ become spaces), **Skynet Suggested Name** (Rule 3.1, without the Tab ID until it
    is placed), with a plain explanation, and a **Voice Command** column (OakBarn Brewery, 2026-12-12: "I want the Degrees F to be displayed
    on the screen but the Voice command to be Temperature ... and degrees symbol is hard to type"; "add it"): the API_Name (Rule 6.18),
    starting from the Label with a trailing °F / °C (or °) said as Temperature, any other ° dropped; follows the Label until typed in;
@@ -10332,3 +10334,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-16: Rule 17.27 point 4 and Rule 9.12: the Recipe tab's Gristmark link is now Gristmark's icon, used with Gristmark's written
   permission only as that link (an exception to Rule 9.12, credit in the README). Help 99 (and French).
 - 2026-12-16: Added Rule 17.27 Next and Calculate through the Recipe tabs, Drops Back to Hops, and the Gristmark link at the top of the Recipe tab (OakBarn Brewery). Help 99 (and French).
+- 2026-12-17: Rule 6.46 point 6: the Names pop-up Skynet Label is never blank (OakBarn Brewery: "many of the labels did not import"): with no Display Name, or one the same as the name (the file keeps none then), it starts on the Imported Name; a blank Label kept from an earlier Save starts on the Imported Name again and its blank Voice Command follows the Label; ⚙ Set on that Port does the same. Help 248 (and French). Checked against both programs: Panel only (the Importer already keeps every Label). (thread "Fill blank Labels on the Names pop-up")
