@@ -676,6 +676,8 @@ export const WIDGET_TYPE_IDS = {
   soundPlayer: 'AUD', switch: 'SW', pushButton: 'PB', pulseButton: 'PL', led: 'LED', manualValve: 'MV', tapValve: 'TWV',
   alarm: 'ALM', override: 'OVR', chart: 'GPH',      // the Graph Widget (was Chart, CHT; Rule 1.26)
 };
+// the Video Widget (OakBarn Brewery, 2026-12-17, Rule 7.28): wgt_VID_Intro_BH. Added on its own line, like the Manual Pump Widget below.
+Object.defineProperty(WIDGET_TYPE_IDS, 'videoWidget', { value: 'VID', enumerable: false });
 // the Type of a Widget: by its type (an element) or its kind (a Text, an Override); a Manual Valve is an IP fitting (tap: a Tap
 // Water Valve, TWV)
 export function widgetTypeId(e, tap = false) {

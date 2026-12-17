@@ -7,7 +7,7 @@ Each kind of file has one home on the Brain, so nothing lands in the wrong place
 | Kind | Goes to on the Brain | Notes |
 |---|---|---|
 | Pictures (png, jpg, gif, svg, webp, bmp) | `media/Images` | Folders inside the one you pick are kept, so `Media\Pumps\a.png` becomes `Images/Pumps/a.png`. |
-| Sounds (wav, mp3, ogg, m4a) | `media/sounds` | Always straight into `sounds`, so a separate `wave` folder is not needed. |
+| Sounds (wav, mp3, ogg, m4a, aac, flac) | `media/sounds` | Always straight into `sounds`, so a separate `wave` folder is not needed. |
 | Processes (.txt) | `processes` | Pick **Processes** in *Put them in* first. |
 | Help pages (.md) | `help` | Pick **Help pages** in *Put them in* first. |
 

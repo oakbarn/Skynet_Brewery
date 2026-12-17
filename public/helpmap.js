@@ -36,6 +36,7 @@ export function elementTopic(e) {
     case 'stepper': return ['stepper-motors'];
     case 'alarm': return e.alarmClass ? ['alarm-widget'] : ['alarms-and-sound'];      // the Alarm Widget subclasses (Fritz, 2026-11-02)
     case 'soundPlayer': return ['alarms-and-sound', 'audio-widget'];
+    case 'videoWidget': return ['video-widget'];      // the Video Widget (Rule 7.28, Help 257)
     case 'timer': return ['timer-widget'];
     case 'chart': return ['graph-widget'];      // the Graph Widget (was Chart), Rule 1.26
     case 'valueWidget': case 'timeWidget': case 'dateTimeWidget': return ['value-time-and-datetime-widgets'];     // Rule 1.23 (Fritz, 2026-11-05)      // Timer Widget Properties (Fritz, 2026-10-29)
@@ -145,7 +146,7 @@ export const HOT_SPOTS = [
 ];
 
 export const ALL_TOPICS = () => [...HOT_SPOTS.map(x => x[1]), ...MENU_ALL(), ...Object.values(VIEWS), DEVICE, TAB_SPOT, DB_TRIGGER, RIGHT_CLICK_PAGE,
-  ...['digitalOut', 'stepper', 'alarm', 'soundPlayer', 'timer', 'gGlobal', 'picture', 'label', 'temperature'].map(type => elementTopic({ type, sensor: 'ds18b20' })),
+  ...['digitalOut', 'stepper', 'alarm', 'soundPlayer', 'videoWidget', 'timer', 'gGlobal', 'picture', 'label', 'temperature'].map(type => elementTopic({ type, sensor: 'ds18b20' })),
   elementTopic({ type: 'alarm', alarmClass: 'basic' }), elementTopic({ type: 'fermentor' }),
   elementTopic({ type: 'digitalOut', subtype: 'valve', valveType: 'manual' }), elementTopic({ type: 'digitalOut', subtype: 'valve', tapwater: true }),
   elementTopic({ type: 'gGlobal', kind: 'list' }), elementTopic({ type: 'analogOut', subtype: 'propValve' }),

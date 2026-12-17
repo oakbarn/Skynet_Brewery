@@ -79,9 +79,9 @@ console.log('unitconvert tests passed');
   const map = { units: 'Metric' };      // a Settings > BeerXML mapping (the samples have none: the Recipe is the skn_rcp_ values)
   const met = fake(), us = fake();
   importBeerXml(xml, met, map); importBeerXml(xml, us, { ...map, units: undefined });
-  const b = met.vals.get('gblV_BatchSize_Gal'), bu = us.vals.get('gblV_BatchSize_Gal');
+  const b = met.vals.get('gV_BatchSize_Gal'), bu = us.vals.get('gV_BatchSize_Gal');
   assert.ok(Math.abs(b / bu - 3.785) < 0.01, `batch in liters (${b} L, ${bu} gal)`);
-  const h = met.vals.get('gblV_Hop1_Oz_R1'), hu = us.vals.get('gblV_Hop1_Oz_R1');
+  const h = met.vals.get('gV_Hop1_Oz_R1'), hu = us.vals.get('gV_Hop1_Oz_R1');
   assert.ok(Math.abs(h / hu - 28.35) < 0.5, `hops in grams (${h} g, ${hu} oz)`);
   console.log('BeerXML metric ok');
 }

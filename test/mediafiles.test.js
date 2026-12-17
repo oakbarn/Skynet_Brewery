@@ -31,7 +31,7 @@ const z = zip([['Pics/Pump.png', png, true], ['beep.wav', Buffer.from('RIFF'), f
 assert.deepEqual(readZip(z).map(e => e.name), ['Pics/Pump.png', 'beep.wav', 'notes.txt', '../escape.png']);
 const r = mf.unzip(z, 0, 'bru', false);
 assert.deepEqual(r.saved, ['bru/Pics/Pump.png', 'bru/beep.wav']);
-assert.deepEqual(r.skipped, ['notes.txt (not a picture or sound)']);   // ../escape.png is ignored
+assert.deepEqual(r.skipped, ['notes.txt (not a picture, sound or video)']);   // ../escape.png is ignored
 assert.deepEqual(fs.readFileSync(path.join(d, 'bru/Pics/Pump.png')), png);
 assert.ok(!fs.existsSync(path.join(d, 'escape.png')));
 assert.equal(mf.unzip(z, 0, 'bru', false).saved.length, 0, 'existing files are kept unless replace is ticked');

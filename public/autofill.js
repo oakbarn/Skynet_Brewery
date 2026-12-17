@@ -69,7 +69,7 @@ const IS_IDENT = /^[A-Za-z_][A-Za-z0-9_~@°]*$/;
 // my_Process_Mash.running: true while it runs (read only)
 const PROCESS_ATTRS = ['running'];
 // which kinds of item each command works on (lib/engine.js)
-const TARGETS = { start: ['timer', 'alarm', 'soundPlayer'], stop: ['timer', 'alarm', 'soundPlayer', 'stepper'], reset: ['timer', 'stepper'], restart: [] };
+const TARGETS = { start: ['timer', 'alarm', 'soundPlayer', 'videoWidget'], stop: ['timer', 'alarm', 'soundPlayer', 'videoWidget', 'stepper'], reset: ['timer', 'stepper'], restart: [] };
 
 // the kind of each item, in the order a value list shows them
 const GROUP = e => e.type === 'timer' ? [1, 'Timer'] : e.type === 'gGlobal' ? [2, 'gGlobal'] : DEVICE_TYPES.includes(e.type) ? [4, 'Device'] : [5, 'Widget'];
