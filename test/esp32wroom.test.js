@@ -52,3 +52,20 @@ assert.equal(out.vessels[0].heaters[0].key, 'BR_Skynet|16'); assert.equal(out.ve
 const o2 = { schema: { devices: [{ name: 'A' }, { name: 'B' }], elements: [] } };
 renameInterfaces(o2, { A: 'B' }); assert.deepEqual(o2.schema.devices.map(d => d.name), ['A', 'B']);
 console.log('esp32wroom tests passed');
+
+// the ESP32 Module pick on the Interface (OakBarn Brewery, 2026-12-17: "for WROVER Board Ports 16 & 17 not even shown")
+{
+  const { freePins } = await import('../public/naming.js');
+  const { moduleSave, ESP32_MODULES } = await import('../public/boards.js');
+  assert.deepEqual(ESP32_MODULES.map(([k]) => k), ['', 'WROOM', 'WROVER']);
+  const V = [{ name: 'V', board: 'esp32', connection: 'esp32', module: 'WROVER' }, { name: 'E', board: 'esp32', connection: 'esp32' }];
+  const fv = freePins({ type: 'digitalOut', device: 'V', name: '\0n' }, [], V), fe = freePins({ type: 'digitalOut', device: 'E', name: '\0n' }, [], V);
+  assert.ok(!fv.includes('16') && !fv.includes('17'), 'WROVER: GPIO16 and GPIO17 not offered');
+  assert.ok(fe.includes('16') && fe.includes('17'), 'Not sure: still offered (last)');
+  assert.match(busCheck({ type: 'digitalOut', device: 'V', channel: '17', name: 'a' }, [], V)?.error ?? '', /WROVER module/);
+  const d = { board: 'esp32' }; moduleSave(d, { module: 'WROVER' }); assert.equal(d.module, 'WROVER');
+  moduleSave(d, { module: '' }); assert.equal(d.module, undefined);
+  const m = { board: 'mega' }; moduleSave(m, { module: 'WROOM' }); assert.equal(m.module, undefined, 'only on an ESP32');
+  assert.equal(ifaceClean({ name: 'X', board: 'esp32', connection: 'esp32', module: 'WROVER' }).module, 'WROVER');
+}
+console.log('esp32 module tests passed');

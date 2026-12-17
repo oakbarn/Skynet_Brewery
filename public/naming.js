@@ -6,7 +6,7 @@
 // Device name (Fritz, 2026-10-23; single _ 2026-11-05; General Type@ 2026-11-11): InterfaceID_Port_GeneralType@TypeID_ParsedLabel_TabID,
 //   e.g. MB_25_DO@Valve_E_Fly~Sparge~In_SP from the Label "Fly/Sparge In". The Label itself is left as typed; only the name uses the parsed Label.
 import { boardOf, linkOf } from './links.js';
-import { BOARD_INFO, analogPins, analogLabel, wroomOf } from './boards.js';
+import { BOARD_INFO, analogPins, analogLabel, wroomOf, wroverOf, WROVER_PINS, WROVER_REFUSED } from './boards.js';
 import { TYPE_METHOD } from './heatmethod.js';
 import { plainLetters } from './letters.js';
 
@@ -516,7 +516,9 @@ const keepsFew = (P, list) => !(P.pwmAll && list === P.pwm) && !P.pins.filter(p 
 // A Pi makes PWM on every pin, but GPIO 12, 13, 18 and 19 have the hardware PWM (OakBarn Brewery, 2026-11-19: mark them too).
 export const isPwmPin = (p, board) => { const P = pinProfile(board); return (keepsFew(P, P.pwm) && P.pwm.includes(String(p))) || !!P.truePwm?.includes(String(p)); };
 export const pinProfile = board => PROFILES[board] || PROFILES.mega;
-const profileOf = (el, devices) => pinProfile(boardOf((devices ?? []).find(d => d.name === el.device)));
+// a WROVER ESP32 (its Interface's ESP32 Module, OakBarn Brewery 2026-12-17): GPIO16 and GPIO17 are not its Ports at all, so never offered
+const profileOf = (el, devices) => { const d = (devices ?? []).find(x => x.name === el.device), P = pinProfile(boardOf(d));
+  return wroverOf(d) ? { ...P, wrover: true, pins: P.pins.filter(p => !WROVER_PINS.includes(p)), avoid: P.avoid.filter(p => !WROVER_PINS.includes(p)) } : P; };
 // can this Device's Port make true PWM? (a Mega: D2-D13, D44-D46; a Pi: every pin). A PWM Pump on another pin runs On/Off only.
 export const canTruePwm = (el, devices) => profileOf(el, devices).pwm.includes(String(el?.channel ?? ''));
 // How a pin is shown in the pin picker: D5 (PWM) on a Mega, GPIO17 on a Pi, A3 = pin 57 (BruControl) for Mega analog pins.
@@ -543,6 +545,7 @@ export const OUTPUT_TYPES = ['digitalOut', 'pwmOut', 'analogOut', 'dutyCycle', '
 function boardDeviceError(el, mine, P) {
   const name = BOARD_INFO[P.board]?.name || P.board, an = analogPins(P);
   const off = mine.find(p => !/^ADS\d$/.test(p) && !P.pins.includes(p) && !an.some(a => a === p || String(54 + +a.slice(1)) === p));
+  if (off !== undefined && P.wrover && WROVER_PINS.includes(off)) return WROVER_REFUSED(off);
   if (off !== undefined) return `${/^\d+$/.test(off) ? P.label(off).replace(/ \(.*$/, '') : off} is not a Port you can use on an ${name}. Pick one from the Port list.`;
   const ro = OUTPUT_TYPES.includes(el.type) && mine.find(p => P.inputOnly.includes(p));
   if (ro) return `${P.label(ro)} on an ${name} can only read (an input). Put this output on another Port.`;

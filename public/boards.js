@@ -31,13 +31,24 @@ const UNO_SHAPE = { pins: range(2, 13), pwm: ['3', '5', '6', '9', '10', '11'], c
 // A WROVER module has extra memory (PSRAM) wired inside it to GPIO16 and GPIO17, and does not bring them out to its pins; a WROOM has none.
 export const WROVER = 'GPIO16 and GPIO17: check the name printed on the metal cover of the ESP32 module.\n\n'
   + 'WROOM: these two Ports are normal Ports and safe to use.\n\n'
-  + 'WROVER: inside the module these two Ports run its extra memory (PSRAM). A Device on them will not work, and may make the board crash or act oddly. Pick another Port.';
+  + 'WROVER: inside the module these two Ports run its extra memory (PSRAM). A Device on them will not work, and may make the board crash or act oddly. Pick another Port.\n\n'
+  + 'Once you know, set ESP32 Module on the Interface: WROOM stops this warning, WROVER hides these two Ports.';
 // An ESP32 Interface known to have a WROOM module: module 'WROOM' (set by the Importer when the board already ran a Device on GPIO16 or
 // GPIO17 in BruControl, OakBarn Brewery 2026-12-17: "if they already are using Ports 16 and 17 in BruControl can it not be assumed they are
 // WROOM boards"). Such an Interface gets no GPIO16 / GPIO17 warning.
-export const ESP32_WROOM = 'WROOM';
+export const ESP32_WROOM = 'WROOM', ESP32_WROVER = 'WROVER';
 export const WROVER_PINS = ['16', '17'];
 export const wroomOf = d => d?.board === 'esp32' && d?.module === ESP32_WROOM;
+// The ESP32 Module pick on the Interface dialog (OakBarn Brewery, 2026-12-17: "Yes do that and for WROVER Board Ports 16 & 17 not even
+// shown"): Not sure (one warning on GPIO16 / GPIO17, as before), WROOM (no warning), WROVER (GPIO16 and GPIO17 are not offered, and refused)
+export const wroverOf = d => d?.board === 'esp32' && d?.module === ESP32_WROVER;
+export const ESP32_MODULES = [['', 'Not sure'], [ESP32_WROOM, 'WROOM'], [ESP32_WROVER, 'WROVER']];
+export const moduleOf = d => wroomOf(d) || wroverOf(d) ? d.module : '';
+// kept on the Interface only on an ESP32 with WROOM or WROVER picked
+export function moduleSave(d, w) { const m = moduleOf({ board: d.board, module: w?.module }); if (m) d.module = m; else delete d.module; }
+export const MODULE_TIP = 'The module on the ESP32 board: read the name printed on its metal cover. WROOM: GPIO16 and GPIO17 are normal Ports. '
+  + 'WROVER: GPIO16 and GPIO17 run the module\'s extra memory, so they are not offered. Not sure: they are offered last, with one warning.';
+export const WROVER_REFUSED = p => `GPIO${p} runs the extra memory (PSRAM) of this board's WROVER module, so it can't be used. Pick another Port. (Wrong module? Change it on the Interface.)`;
 const OPTA_RELAYS = ['R1', 'R2', 'R3', 'R4'], OPTA_INPUTS = ['I1', 'I2', 'I3', 'I4', 'I5', 'I6', 'I7', 'I8'];
 export const BOARD_INFO = {
   mega: { name: 'Arduino Mega 2560', volts: 5, family: 'arduino', shield: true, pins: range(2, 53), pwm: [...range(2, 13), '44', '45', '46'],

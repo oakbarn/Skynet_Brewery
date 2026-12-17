@@ -1,5 +1,5 @@
 import { addEyes } from './eye.js';
-import { BOARD_INFO } from './boards.js';
+import { BOARD_INFO, ESP32_MODULES, MODULE_TIP, moduleSave, WROVER_PINS, wroverOf } from './boards.js';
 import { helpLinkOk, preloadHelpIndex } from './brokenlink.js';
 import { addKey } from './genpw.js';
 import { DIRS, ARMS, dirOf, onAngle, angledEnd, alongLine, inLine, fitFor, splitAt, fitOnPipe, cutPieces, takeNeighbour, pipeLine, sameSize, boxPoint, cutHose, sightGlassSvg, sgRatio, sgLength, SG_BODY, SG_INCH, SG_H, SG_DEFAULT, SG_MIN, SG_MAX } from './pipefit.js';
@@ -19752,6 +19752,8 @@ async function addInterfaceDialog(start = {}, { title, edit = false, keep = fals
       ['board', 'Board', 'sel', [...(o.board ? [] : [['', '(pick the board)']]), ...BOARDS], true, false, { tip: IFACE_TIP.board }],
       // a Mega format board may sit on a BruControl MEGA UniShield (Rule 6.47)
       ...(shieldFits(o.board) ? [['shield', 'Shield', 'sel', SHIELDS, true, false, { tip: SHIELD_TIP }]] : []),
+      // an ESP32's module (OakBarn Brewery, 2026-12-17): WROOM, WROVER (GPIO16 and GPIO17 not offered) or Not sure (one warning)
+      ...(o.board === 'esp32' ? [['module', 'ESP32 Module', 'sel', ESP32_MODULES, true, false, { tip: MODULE_TIP }]] : []),
       ['connection', 'Connection', 'sel', conns, true, false, { tip: IFACE_TIP.connection + (rt.text ? '\nThis connection: ' + rt.text : '') }],
       // while the Simulator runs nothing goes to the board: the real USB Port (or address) is kept for Real boards and may be changed (entry 29 Part 2)
       ...(S.sim?.on && (o.connection === 'serial' ? o.port : o.host) ? [['_simPort', `🧪 Simulator: nothing goes to this board now. Real ${o.connection === 'serial' ? 'USB Port' : 'Network address'}: ${o.connection === 'serial' ? comPath(o.port, win) : o.host}, used when you switch back to Real boards.`, 'note']] : []),
@@ -19832,7 +19834,12 @@ async function addInterfaceDialog(start = {}, { title, edit = false, keep = fals
         // no USB Port (or Network address) yet is fine: the board is added and shows as not connected until it is filled in
         // (OakBarn Brewery, 2026-11-24: "be able to skip the USB Port and allow the Build to continue and add the Board"); one warning
         const later = d.connection !== 'simulator' && (w.connection === 'serial' ? !d.port : !d.host);
-        boardSave(d, w); shieldSave(d, w);
+        boardSave(d, w); shieldSave(d, w); moduleSave(d, w);
+        // WROVER picked with Devices already on GPIO16 or GPIO17: one warning naming them (they keep their Ports until moved)
+        if (old && wroverOf(d) && !wroverOf(old)) {
+          const on = (draft || S.config).elements.filter(e => e.device === old.name && [e.channel, e.dualThrowChannel].some(c => c != null && WROVER_PINS.includes(String(c))));
+          if (on.length) toast(`WROVER: GPIO16 and GPIO17 can't be used on this board. Give ${on.map(e => e.name).join(', ')} a new Port in ${on.length === 1 ? 'its' : 'their'} Properties.`, true);
+        }
         if (d.connection === 'simulator') delete d.port;
         if (keep) return d;      // the Setup Interview keeps it (made when the brewery is built)
         const devices = old ? S.config.devices.map(x => x === old ? d : x) : [...S.config.devices, d];
