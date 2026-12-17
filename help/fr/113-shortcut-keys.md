@@ -1,6 +1,6 @@
 # Raccourcis clavier {#shortcut-keys}
 
-Ces touches marchent dans **chaque case de texte** de Skynet Brewer : fenêtres Properties, Labels, Texts, Names, les fenêtres
+Ces touches marchent dans **chaque case de texte** de Skynet Panel : fenêtres Properties, Labels, Texts, Names, les fenêtres
 String Entry (la flèche rouge ⬆, Règle 18.1), l'éditeur de Process et Schema.json. (Règle 2.32)
 
 ## Touches Skynet {#skynet-keys}

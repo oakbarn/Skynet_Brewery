@@ -10,7 +10,7 @@ makes is exactly what the Panel makes.
 
 ## Starting it
 
-Double-click **Skynet BruControl Importer** on the Desktop or in the Start menu (Skynet Brewer folder). The Skynet Setup .exe puts it
+Double-click **Skynet BruControl Importer** on the Desktop or in the Start menu (Skynet Panel folder). The Skynet Setup .exe puts it
 there when you answer Yes to its BruControl question (see Installing the Importer). A black command window opens and stays open while you use the Importer; **✖ Close Importer** at the top right stops it.
 
 ## Page 1: Welcome

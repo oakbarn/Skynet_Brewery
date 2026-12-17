@@ -21,7 +21,7 @@ Le lien **Versions on GitHub** ouvre la liste de toutes les versions (GitHub Rel
 
 `PR<number>_Skynet-v.yyyymmdd_hh_mm`. Pour l'instant, le nom commence par le numéro de la plus haute pull request fusionnée, pour que vous voyiez d'un coup d'œil quelles pull requests sont dans votre copie. Viennent ensuite l'année, le mois, le jour, l'heure et la minute de la fusion : par exemple `PR85_Skynet-v.20261022_18_05` contient toutes les pull requests jusqu'à la #85 et a été fusionnée le 22 octobre 2026 à 18:05. Les versions faites avant le 22 octobre 2026 n'ont pas de `PR<number>_` devant, par exemple `Skynet-v.20261021_16_30`. L'heure est en **UTC** (GMT), la même partout dans le monde. Si deux fusions arrivent dans la même minute, la seconde finit par `_2`.
 
-Le premier mot dit à qui est cette copie du code. Le code original de Skynet Brewery (utilisateur GitHub **oakbarn**) dit **Skynet**. Quand quelqu'un fait sa propre copie sur GitHub (un fork) et y fusionne des changements, ses versions commencent plutôt par son nom d'utilisateur GitHub, par exemple `PR3_brewer42-v.20261105_19_02`. Vous pouvez donc toujours savoir de qui est la version que vous faites tourner.
+Le premier mot dit à qui est cette copie du code. Le code original de Skynet Panel (utilisateur GitHub **oakbarn**) dit **Skynet**. Quand quelqu'un fait sa propre copie sur GitHub (un fork) et y fusionne des changements, ses versions commencent plutôt par son nom d'utilisateur GitHub, par exemple `PR3_brewer42-v.20261105_19_02`. Vous pouvez donc toujours savoir de qui est la version que vous faites tourner.
 
 ## Comment ça marche {#how-it-works}
 

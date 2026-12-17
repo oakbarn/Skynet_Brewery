@@ -1,6 +1,6 @@
 // node --no-warnings test/mediapaths.test.js
 // Skynet Picture ID numbers (Rule 7.22) and two-part paths, .path and .file (Rule 7.23), OakBarn Brewery 2026-11-13,
-// ReadMe markup "Skynet Brew Panel 1 a" pages 16-17.
+// ReadMe markup "Skynet Panel 1 a" pages 16-17.
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { Store, attrsOf } from '../lib/store.js'; import { Engine } from '../lib/engine.js';

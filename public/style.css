@@ -1187,7 +1187,7 @@ dialog.imgOpenDlg h3 { margin: 0; }
 .styleBody { display: grid; grid-template-columns: 11em minmax(0, 1fr); gap: 6px 10px; align-items: center; margin: 10px 0; }
 .styleBody .full { grid-column: 1 / -1; }
 .styleBody label.strong { font-weight: 700; }
-/* ☰ Menu > Close Skynet Brewer: what every open page shows once the panel is closed */
+/* ☰ Menu > Close Skynet Panel: what every open page shows once the panel is closed */
 .closedPage { position: fixed; inset: 0; z-index: 10000; background: var(--bg); color: var(--text); padding: 15vh 16px 0; text-align: center; overflow: auto; }
 
 /* the Override button (Fritz, 2026-10-30): one press and running Processes move on */

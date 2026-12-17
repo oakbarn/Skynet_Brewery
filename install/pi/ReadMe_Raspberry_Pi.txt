@@ -3,11 +3,11 @@ SKYNET BREWERY - FIRST TIME INSTALL ON A RASPBERRY PI (THE BRAIN)
 MIT License Granted. Copyright (c) OakBarn Brewery 2026
 
 This ReadMe walks you through a brand-new Raspberry Pi, from an empty memory card to
-a running Skynet Brew Panel that starts by itself every time the Pi is switched on.
+a running Skynet Panel that starts by itself every time the Pi is switched on.
 You do not need to know anything about programming or Linux. Do the steps in order
 and tick each box as you go. It takes about 45 minutes, most of it waiting.
 
-(There is also an automatic installer, install-skynet-brewer.sh, that does steps 6
+(There is also an automatic installer, install-skynet-panel.sh, that does steps 6
 to 8 for you. This ReadMe is the step-by-step way, so you know exactly what is on
 your Pi. Use one or the other, not both.)
 
@@ -327,7 +327,7 @@ pipes, settings, Processes, pictures, sounds, brew log, users and passwords.
 
 STEP 9. CREATE THE ADMIN ACCOUNT (FIRST TIME ONLY)
 --------------------------------------------------
-  [ ] On the Pi, double-click "Skynet Brewer" on the desktop (or open the browser and
+  [ ] On the Pi, double-click "Skynet Panel" on the desktop (or open the browser and
       go to http://localhost:8080). Or use your phone at home: http://skynet.local:8080
   [ ] The panel asks you to create the admin account. Pick a name and a password you
       will remember.

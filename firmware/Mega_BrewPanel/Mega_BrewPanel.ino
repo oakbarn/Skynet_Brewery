@@ -1,4 +1,4 @@
-// Mega_BrewPanel - Arduino Mega 2560 firmware for Brew Panel (docs/DEVICE_PROTOCOL.md)
+// Mega_BrewPanel - Arduino Mega 2560 firmware for Skynet Panel (docs/DEVICE_PROTOCOL.md)
 // MIT License Granted - Copyright (c) OakBarn Brewery 2026
 // Libraries (Arduino Library Manager): OneWire, DallasTemperature
 //   + Adafruit MAX31865 when USE_RTD is 1, Adafruit MAX31856 when USE_TC is 1, Adafruit MAX31855 when USE_TC is 2,

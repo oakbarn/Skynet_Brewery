@@ -126,7 +126,7 @@ export async function languagesDialog() {
         const t = r.taken;
         const lines = [h('p', {}, h('b', {}, `✔ ${r.name}: `), t ? `${t.pages} pages, ${t.balloons} balloons, ${t.pictures} picture words, ${t.words} buttons and ${t.notes} notes taken.` : 'nothing taken.')];
         if (r.backup) lines.push(h('p', { class: 'muted' }, `The language that was here before is kept in data/help_user_backups/${r.backup}.`));
-        if (r.fontsMissing?.length) lines.push(h('p', {}, `This language uses ${r.fontsMissing.join(', ')} letters. Phones and PCs show them; a screen plugged into the Brain may need the Skynet Language Fonts Setup (Releases page, next to Skynet Brewer Setup).`));
+        if (r.fontsMissing?.length) lines.push(h('p', {}, `This language uses ${r.fontsMissing.join(', ')} letters. Phones and PCs show them; a screen plugged into the Brain may need the Skynet Language Fonts Setup (Releases page, next to Skynet Panel Setup).`));
         // ONE warning with every problem (the good pieces were kept)
         if (r.problems?.length) lines.push(h('div', { class: 'helpWarn' }, h('span', { class: 'hhTri' }),
           h('div', {}, `${r.problems.length} piece${r.problems.length === 1 ? '' : 's'} stayed English:`, h('ul', { class: 'langProblems' }, ...r.problems.map(p => h('li', {}, p))))));

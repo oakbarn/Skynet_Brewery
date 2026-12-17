@@ -1,6 +1,6 @@
-# Skynet Brewery: Widget Library
+# Skynet Panel: Widget Library
 
-A reference list of every Widget in the Skynet Brew Panel and all its settings (attributes). Paste the part you need into any chat about this project.
+A reference list of every Widget in the Skynet Panel and all its settings (attributes). Paste the part you need into any chat about this project.
 
 - Read from the code on the default branch, Panel version PR107_Skynet-v.20261026_23_23 (2026-10-27).
 - **Widget** = app-only. It is never tied to a port on a PLC. (A **Device** is tied to a PLC port; see the Device Library.)

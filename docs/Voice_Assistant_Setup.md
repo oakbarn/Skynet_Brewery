@@ -36,7 +36,7 @@ Home Assistant Pi's address. Use your own Device names and address.
 ## 3. Add Skynet in Home Assistant
 
 1. **Settings > Devices & services**. MQTT usually shows as **Discovered**: click **Add**. If not: **Add integration > MQTT** and pick the **Mosquitto broker** app.
-2. Open **MQTT > Devices**. Skynet shows as one device, named after your panel title (**Skynet Brew Panel** unless you changed it), made by **OakBarn**.
+2. Open **MQTT > Devices**. Skynet shows as one device, named after your panel title (**Skynet Panel** unless you changed it), made by **OakBarn**.
 3. Click it. You can rename it (for example to your brewery's name) and give it an **Area**, such as **Brewery**.
 4. It shows your Devices (for example the **Brew Pump** switch), the buttons **Acknowledge**, **Alarm Off**, **Done**, **Manual Valve Set**, **Override** and **Stop all processes**, and the **Running processes** sensor.
 

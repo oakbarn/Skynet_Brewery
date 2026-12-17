@@ -4,7 +4,7 @@ About once a month, each phone or computer shows a small pop-up asking for a few
 
 The buttons:
 
-- The **beer** button opens PayPal and the pop-up stays away for 180 days. Donations go to the Skynet Brewery PayPal account; this is built in and cannot be changed.
+- The **beer** button opens PayPal and the pop-up stays away for 180 days. Donations go to the Skynet Panel PayPal account; this is built in and cannot be changed.
 - **Maybe later** asks again after the usual wait.
 - **Become a Patron** opens the Patron page on oakbarnbrewery.com and waits longer before asking again.
 

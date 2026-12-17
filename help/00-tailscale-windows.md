@@ -1,6 +1,6 @@
 # Installing Tailscale on Windows
 
-**Tailscale** lets your Windows computer reach the Brew Panel from anywhere: a friend's house, work, a hotel. It is a free private network between *your own* devices. The computer talks to the Raspberry Pi through an encrypted tunnel, and **your router is never opened to the internet**.
+**Tailscale** lets your Windows computer reach the Skynet Panel from anywhere: a friend's house, work, a hotel. It is a free private network between *your own* devices. The computer talks to the Raspberry Pi through an encrypted tunnel, and **your router is never opened to the internet**.
 
 > **Never** add a port forward for the panel on your router. The panel switches heaters, burners and pumps. Tailscale gives you remote access without that risk.
 
@@ -35,7 +35,7 @@ Click the Tailscale icon again: it should say **Connected**, and the Pi (`brewpi
 
 > **Tip:** drag the Tailscale icon out of the **^** area onto the taskbar, so you can always see at a glance whether it is connected.
 
-## Step 4: Open the Brew Panel
+## Step 4: Open the Skynet Panel
 
 1. Open any browser (Edge, Chrome, Firefox).
 2. Type `http://brewpi:8080` in the address bar and press Enter.

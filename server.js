@@ -1,4 +1,4 @@
-// Skynet Brew Panel - server
+// Skynet Panel - server
 // Run:  node --no-warnings server.js   then open http://<this computer>:8080 in any browser
 import { skynetPicId, skynetPicRows, SKYNET_IMAGES } from './lib/skynetpicids.js';
 import { mediaDefaults, userFolderError, cleanFolder, DEFAULT_WORDS, AUDIO_FOLDERS } from './public/mediapaths.js';
@@ -659,7 +659,7 @@ async function route(req, res) {
       const d = devices.ask(dev.token, who?.name ?? '', req.headers['user-agent'], ip);
       return send(res, 403, { ok: false, waiting: true, device: d.name, error: `This ${d.name} is waiting for an Admin to approve it. Ask your Admin to open Settings > Approved Devices, then sign in again.` });
     };
-    if (p === '/auth/status' && m === 'GET') return ok(res, { ok: true, user: me, deviceWaiting: !!(dev && devices.on && !devices.allowed(req, dev.token) && devices.find(dev.token)?.state === 'waiting'), setup: auth.needsSetup(), setupAllowed: isPrivateAddress(ip), roles: ROLE_INFO, title: store.config.title || 'Skynet Brew Panel', codeSignIn: messaging.emailReady() || messaging.twilioReady(), passwordRules: passwordRulesView(), version: me ? PANEL_VERSION?.version ?? '' : undefined });      // version: for 🐞 Report a problem (Rule 2.61), signed in only
+    if (p === '/auth/status' && m === 'GET') return ok(res, { ok: true, user: me, deviceWaiting: !!(dev && devices.on && !devices.allowed(req, dev.token) && devices.find(dev.token)?.state === 'waiting'), setup: auth.needsSetup(), setupAllowed: isPrivateAddress(ip), roles: ROLE_INFO, title: store.config.title || 'Skynet Panel', codeSignIn: messaging.emailReady() || messaging.twilioReady(), passwordRules: passwordRulesView(), version: me ? PANEL_VERSION?.version ?? '' : undefined });      // version: for 🐞 Report a problem (Rule 2.61), signed in only
     if (p === '/auth/setup' && m === 'POST') {
       if (!auth.needsSetup()) return fail(res, 400, 'Setup is already done. Sign in instead.');
       if (!isPrivateAddress(ip)) return fail(res, 403, 'First-time setup only works from your own network');
@@ -685,7 +685,7 @@ async function route(req, res) {
       if (made) {
         const contact = auth.getContact(made.name);
         if (messaging.targets(contact).length) {
-          const title = store.config.title || 'Skynet Brew Panel';
+          const title = store.config.title || 'Skynet Panel';
           messaging.deliver(contact, `${title} sign-in code`, `${made.code} is your ${title} sign-in code. It works once, for 10 minutes. If you did not ask for it, change your password.`)
             .catch(e => console.error(`Sign-in code for ${made.name} not sent: ${e.message}`));
         }
@@ -713,7 +713,7 @@ async function route(req, res) {
     if (p === '/auth/messaging' && m === 'GET') return ok(res, messaging.publicSettings());
     if (p === '/auth/messaging' && m === 'PUT') { messaging.save(await jsonBody(req)); return ok(res); }
     if (p === '/auth/messaging/test' && m === 'POST') {
-      const sent = await messaging.deliver(auth.getContact(me.name), 'Brew Panel test message', 'This is a test from your Brew Panel. Sign-in codes will arrive like this.');
+      const sent = await messaging.deliver(auth.getContact(me.name), 'Skynet Panel test message', 'This is a test from your Skynet Panel. Sign-in codes will arrive like this.');
       return ok(res, { ok: true, sent: sent.map(t => `${t.kind} to ${t.to}`) });
     }
     if (p === '/auth/users' && m === 'GET') return ok(res, auth.listUsers());
@@ -1916,7 +1916,7 @@ const PORT = Number(process.env.PORT ?? store.config.port ?? 8080);
 const RESTARTED = process.env.SKYNET_RESTARTED === '1';
 server.listen(PORT, () => {
   console.log(`Panel version: ${PANEL_VERSION.version || 'not stamped (not from a GitHub merge)'}`);
-  console.log(`Skynet Brew Panel running:  http://localhost:${PORT}`);
+  console.log(`Skynet Panel running:  http://localhost:${PORT}`);
   console.log(`Config:  ${CONFIG}\nProcesses: ${PROCESSES}\nData:    ${DATA}`);
   pictures.start();
   power?.start();
@@ -1927,7 +1927,7 @@ server.listen(PORT, () => {
   // started again by Standby or Start (SKYNET_RESTARTED): the window is already open, and its page reconnects by itself
   if (CLOSABLE && !IMPORT_BUILD && !RESTARTED) { const how = openAppWindow(`http://localhost:${PORT}`, { port: PORT }); if (how !== 'none') console.log(how === 'app' ? 'Opened the panel in its own window.' : 'Opened the panel in your default browser.'); }
 });
-// Skynet Brewer double-clicked while the panel is already running (its window was closed with its X): open the window again
+// Skynet Panel double-clicked while the panel is already running (its window was closed with its X): open the window again
 let portTries = 0;
 server.on('error', e => {
   // started again by Standby or Start: the Brain before it may still hold the port for a moment
