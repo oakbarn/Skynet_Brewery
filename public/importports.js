@@ -437,8 +437,11 @@ export function matchChoices(x, items, taken = new Map(), here = new Set(), kind
 // how well an item's words fit a row: [the vessel's (or pump's) Label words and the row's own words (Sparge Return ...) it has, minus the
 // words of its Display Name (else its name) that are in neither]. Brew Kettle °F fits Brew Kettle's probe better than Brew Kettle Out °F
 const MATCH_PLAIN = new Set(['temperature', 'temp', 'probe', 'sensor', '°f', '°c', 'f', 'c', 'k', 'gas', 'burner', 'valve', 'igniter', 'ignitor', 'pump', 'motorized', 'ball', 'additional', 'fermentation', 'chamber', 'cooling']);
-const matchScore = x => { const want = new Set([...tokens(str(x?.owner)), ...tokens(str(x?.words)).filter(w => !MATCH_PLAIN.has(w))]);
-  return it => { const all = new Set([...tokens(str(it.name)), ...tokens(str(it.display))]), shown = tokens(str(it.display) || str(it.name)).filter(w => !MATCH_PLAIN.has(w));
+// A number standing on its own in the Label counts as a word too (OakBarn Brewery, 2026-12-16: "Pump 1 = ? How about Pump 1! How was that
+// not matched"): Pump 1 fits PUMP 1 better than PUMP 2 (a number inside a name, B1 or the Port in MB_36_..., is not one)
+const numWords = s => (s.replace(/[_~.-]+/g, ' ').match(/(?<![\w])\d+(?![\w])/g) || []).map(n => `#${+n}`);
+const matchScore = x => { const want = new Set([...tokens(str(x?.owner)), ...numWords(str(x?.owner)), ...tokens(str(x?.words)).filter(w => !MATCH_PLAIN.has(w))]);
+  return it => { const all = new Set([...tokens(str(it.name)), ...tokens(str(it.display)), ...numWords(str(it.name)), ...numWords(str(it.display))]), shown = tokens(str(it.display) || str(it.name)).filter(w => !MATCH_PLAIN.has(w));
     return [[...want].filter(w => all.has(w)).length, -shown.filter(w => !want.has(w)).length]; }; };
 // Fill each row still empty from the names (OakBarn Brewery, 2026-12-13: "Fill all as I can't go forward with these things missing"): the
 // free item of the row's own sort whose words fit it best (Mash Tun's probe: Mash Tun Out °F; White Pump: White Pump), only when one fits
