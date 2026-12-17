@@ -2593,3 +2593,5 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 .wsClick b { background: #fafafa; color: #000; font: bold 20px Georgia, serif; padding: 2px 8px; margin-top: 14px; }
 /* the note beside the Number of Hot Side Vessels box (2026-12-14) */
 .setupDlg .setupNumRow .setupNumNote { font-weight: normal; margin-left: 1em; max-width: 34em; display: inline-block; vertical-align: middle; }
+.setupPop .setupImpRow { display: flex; align-items: center; gap: 14px; margin: 14px 4px 4px; }
+.setupPop .setupImpRow button:disabled { opacity: .6; cursor: not-allowed; }
