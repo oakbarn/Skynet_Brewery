@@ -281,7 +281,7 @@ function renderValves(all = []) {
   for (const n of $$('#ws .gfx.ip[data-fit="manualValve"]')) { const g = L().graphics.find(x => x.id === n.dataset.gid); n.classList.toggle('mvAsk', !!g && mvAsked(g)); }
   let d = $('#valveDlg');
   if (!list.length) { if (d?.open) d.close(); return; }
-  if (!d) { d = h('dialog', { id: 'valveDlg', class: 'valveDlg', 'data-nomenu': true }); d.addEventListener('cancel', e => e.preventDefault()); document.body.append(d); }
+  if (!d) { d = h('dialog', { id: 'valveDlg', class: 'valveDlg', 'data-nomenu': true }); d.addEventListener('cancel', e => e.preventDefault()); document.body.append(d); dlgMovable(d); }
   d.innerHTML = '';
   d.append(h('h3', {}, list.every(a => a.ask) ? '📋 Brew Day' : list.every(a => a.hose) ? '🔗 Quick Disconnect hose' : list.every(a => !a.say || ['OPEN', 'CLOSE'].includes(a.say)) ? '✋ Manual valve' : '✋ By hand'), ...list.map(a => a.hose ? h('div', { class: 'valveAsk' },
     // Hose_1.connect = QD_1 in a Process (Rule 5.34): the hose is already drawn there; a person moves the real one and presses Done
@@ -311,6 +311,64 @@ function renderValves(all = []) {
       ? h('button', { class: 'primary', onclick: guard(() => api('POST', '/ui/valve/confirm', { name: a.name })) }, `Done: it is ${a.is || (a.open ? 'open' : 'closed')}`)
       : h('span', { class: 'muted' }, 'An operator or admin must press Done.')))));
   if (!d.open) d.showModal();
+  // a manifold check (Rule 16.17) opens away from its Set's valves, unless it was already dragged somewhere
+  const mani = list.find(a => a.mani)?.mani, key = mani?.join('|') ?? '';
+  if (!d._moved && key !== d._placedFor) { dlgPlace(d); d._placedFor = key; if (mani) placeAwaySoon(d, mani, key); }
+}
+// the Tab may not be drawn yet (the screen just opened): try again for a few seconds, unless the pop-up was moved or changed by then
+function placeAwaySoon(d, mani, key, n = 0) {
+  if (!d.open || d._moved || d._placedFor !== key) return;
+  if (!placeAway(d, mani) && n < 20) setTimeout(() => placeAwaySoon(d, mani, key, n + 1), 250);
+}
+// Brew Day pop-ups keep the Tab in sight (OakBarn Brewery, 2026-12-17, the "Tap Water to HLT" check over the valves: "Cannot see the
+// manifold"): a manifold check opens on the side of the screen away from its Set's valves, and every one of these pop-ups can be dragged
+// by its title line to anywhere on the screen. It is still on top (Rule 18.53); the next pop-up opens in its own place again.
+function dlgMovable(d) {
+  d.addEventListener('close', () => { d._moved = false; d._placedFor = undefined; dlgPlace(d); });
+  d.addEventListener('pointerdown', ev => {
+    const t = ev.target.closest('h3');
+    if (!t || ev.button || ev.target.closest('button')) return;
+    ev.preventDefault();
+    const b = d.getBoundingClientRect(), dx = ev.clientX - b.left, dy = ev.clientY - b.top;
+    t.setPointerCapture(ev.pointerId);
+    const move = e => { d._moved = true; dlgPlace(d, e.clientX - dx, e.clientY - dy); };
+    const up = () => { t.removeEventListener('pointermove', move); t.removeEventListener('pointerup', up); t.removeEventListener('pointercancel', up); };
+    t.addEventListener('pointermove', move); t.addEventListener('pointerup', up); t.addEventListener('pointercancel', up);
+  });
+}
+// put a pop-up at x, y (kept on the screen); no x: back to the middle
+function dlgPlace(d, x, y) {
+  if (x == null) { for (const k of ['margin', 'inset', 'left', 'top']) d.style.removeProperty(k); return; }
+  const pad = 8, w = d.offsetWidth, ht = d.offsetHeight;
+  x = Math.max(pad, Math.min(x, innerWidth - w - pad)); y = Math.max(pad, Math.min(y, innerHeight - ht - pad));
+  Object.assign(d.style, { margin: '0', inset: 'auto', left: Math.round(x) + 'px', top: Math.round(y) + 'px' });
+}
+// where the valves named are on the screen now (Devices, their Clones, Manual Valve Widgets): one box round them all, or null
+function maniRect(names) {
+  const want = new Set(names), gids = new Set((L().graphics || []).filter(g => want.has(g.name)).map(g => g.id));
+  let r = null;
+  for (const n of $$('#ws .el[data-name], #ws .gfx[data-gid]')) {
+    if (!(want.has(n.dataset.name) || want.has(n.dataset.clone) || gids.has(n.dataset.gid))) continue;
+    const b = n.getBoundingClientRect();
+    if (!b.width || !b.height || b.right < 0 || b.bottom < 0 || b.left > innerWidth || b.top > innerHeight) continue;
+    r = r ? { l: Math.min(r.l, b.left), t: Math.min(r.t, b.top), r: Math.max(r.r, b.right), b: Math.max(r.b, b.bottom) } : { l: b.left, t: b.top, r: b.right, b: b.bottom };
+  }
+  return r;
+}
+// the corner or edge of the screen where the pop-up covers the least of those valves (then the one farthest from them)
+function placeAway(d, names) {
+  const r = maniRect(names);
+  if (!r) return false;      // not on this Tab: it stays in the middle
+  const pad = 12, m = 24, w = d.offsetWidth, ht = d.offsetHeight, W = innerWidth, H = innerHeight;
+  const cx = (r.l + r.r) / 2, cy = (r.t + r.b) / 2;
+  let best = null;
+  for (const x of [pad, (W - w) / 2, W - w - pad]) for (const y of [pad, (H - ht) / 2, H - ht - pad]) {
+    const ov = Math.max(0, Math.min(x + w, r.r + m) - Math.max(x, r.l - m)) * Math.max(0, Math.min(y + ht, r.b + m) - Math.max(y, r.t - m));
+    const far = Math.hypot(x + w / 2 - cx, y + ht / 2 - cy);
+    if (!best || ov < best.ov - 1 || (Math.abs(ov - best.ov) <= 1 && far > best.far)) best = { x, y, ov, far };
+  }
+  dlgPlace(d, best.x, best.y);
+  return true;
 }
 // take_reading Name in a Process (OakBarn Brewery, 2026-11-09, Rule 6.25): a gravity read by hand. 1 Refractometer or Glass (a tick box
 // each); a Glass has a wait in minutes for the sample to cool, counted down by the Brain (a bar at the top shows it), then the SG box
@@ -347,7 +405,7 @@ function drawReadings() {
   readKey = key;
   let d = $('#readDlg');
   if (!show.length) { if (d?.open) d.close(); return; }
-  if (!d) { d = h('dialog', { id: 'readDlg', class: 'valveDlg', 'data-nomenu': true }); d.addEventListener('cancel', e => e.preventDefault()); document.body.append(d); }
+  if (!d) { d = h('dialog', { id: 'readDlg', class: 'valveDlg', 'data-nomenu': true }); d.addEventListener('cancel', e => e.preventDefault()); document.body.append(d); dlgMovable(d); }
   d.innerHTML = '';
   const who = can('operator'), noOne = h('span', { class: 'muted' }, 'An operator or admin must answer it.');
   d.append(h('h3', {}, '🧪 Take a Reading'), ...show.map(a => {
@@ -400,7 +458,7 @@ function renderRecipeAsks(list) {
   if (!pop.length) { if (d?.open) d.close(); return; }
   const askKey = pop.map(a => a.name + (a.oversize ? ':oversize' : '')).join('|');      // the too-big pop-up has the same name as No Recipe Found
   if (d?.open && d.dataset.key === askKey) return;      // already showing: a choice being made stays as it is
-  if (!d) { d = h('dialog', { id: 'recipeAskDlg', class: 'valveDlg', 'data-nomenu': true }); d.addEventListener('cancel', e => e.preventDefault()); document.body.append(d); }
+  if (!d) { d = h('dialog', { id: 'recipeAskDlg', class: 'valveDlg', 'data-nomenu': true }); d.addEventListener('cancel', e => e.preventDefault()); document.body.append(d); dlgMovable(d); }
   d.dataset.key = askKey;
   const a = pop[0], who = can('operator'), def = brewerTypeOf(S.config.brewDefaults);
   if (a.oversize) return recipeOversizeAsk(d, a, list, who);
