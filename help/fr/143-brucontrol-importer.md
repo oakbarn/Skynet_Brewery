@@ -175,8 +175,9 @@ Les étapes sont expliquées une par une ci-dessous :
 3a. **Vos Widgets.** Les Application Elements de BruControl (ce qui n'est pas câblé à une carte) deviennent des Widgets Skynet : un Timer un
    **Timer Widget**, une Alarm un **Alarm Widget**, un Toggle Switch un **Switch Widget**, un élément Script un **Process Widget** ([aide 173](173-process-widget)), un Chart
    un **Graph Widget**. La première page liste chaque sorte de Widget Skynet et combien des vôtres en deviennent un ; puis il y a une page pour
-   chaque sorte trouvée, avec les mêmes colonnes Display Name, Label et Show que les éléments plus bas. Un Inspector BruControl n'a pas de Widget
-   Skynet et reste un Placeholder. La première page ne fait qu'informer (une note à côté du tableau liste les Widgets que BruControl n'avait pas),
+   chaque sorte trouvée, avec les mêmes colonnes Display Name, Label et Show que les éléments plus bas. La première page liste aussi vos
+   Inspectors BruControl (nom, Display Name, Tab) : ils y sont seulement listés, et chacun est traité un par un plus tard, quand vous
+   importez le reste de votre Schema BruControl dans le Skynet Panel. La première page ne fait qu'informer (une note à côté du tableau liste les Widgets que BruControl n'avait pas),
    donc son bouton est **Next ▶**. Sur chaque page, la case **Import** (à droite du
    Skynet Name) laisse un élément complètement de côté quand elle est décochée. Voir [aide 165](165-importer-item-and-widget-pages).
 4. **Les éléments de chaque Interface.** Un tableau par Interface (carte) : chaque élément câblé à un de ses ports, par port, avec son

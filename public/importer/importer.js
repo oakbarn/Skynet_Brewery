@@ -642,6 +642,14 @@ const INSPECTORS_NOTE = `<div class="card tabNote wideNote"><p>BruControl Inspec
       BruControl, but should be what you would call it when talking to a fellow Brewer. If you are not sure, take a guess, as it can be
       changed later regardless. So do your best to put in a plain, understandable Label and not anything cryptic.<br>
       (And Don't Worry, Be Happy: they will be available to import even if you skipped setting the Labels.)</p></div>`;
+// The Inspectors are listed on the first Widgets page (OakBarn Brewery, 2026-12-17: "This page needs to list the Inspectors and they need
+// to be dealt with on a One to one basis, so List them here, but the one by one will be in the import BruControl schema in the Skynet
+// Panel"): a list only; each one is dealt with later, in the Skynet Panel
+const inspectorList = list => !list.length ? '' : `<div class="card"><h3>Your BruControl Inspectors (${list.length})</h3>
+    <p>These are listed here only. Each one is dealt with one at a time later, when you import the rest of your BruControl Schema in the
+      Skynet Panel. Most are not needed in Skynet: a clone of the item does the job.</p>
+    <div class="tabRow"><table class="itemTable"><tr><th>#</th><th>BruControl name</th><th>Display Name</th><th>Tab</th></tr>
+    ${list.map((e, n) => row([`${n + 1}`, esc(e.bru), e.display ? esc(e.display) : '', esc(e.tab)], ['n'])).join('')}</table></div></div>`;
 function widgetsPage(box) {
   const pages = widgetPages(), all = state.r.appItems ?? [];
   if ((state.wPage ?? 0) > pages.length) state.wPage = 0;      // a Tab was left out since: that kind has no page now
@@ -654,7 +662,8 @@ function widgetsPage(box) {
         page${pages.length === 1 ? '' : 's'} give${pages.length === 1 ? 's' : ''} each kind found its Labels, the same way as the items on your boards.</p>
       <div class="tabRow"><table class="itemTable"><tr><th>Skynet Widget</th><th>BruControl Element it comes from</th><th>How many of yours</th></tr>
       ${SKYNET_WIDGETS.map(([w, b]) => row([`<b>${esc(w)}</b>`, b ? esc(b) : '<span class="muted nowrap">New in Skynet - none from BruControl</span>', count(w) || '<span class="muted">0</span>'], ['', '', 'n'])).join('')}</table>${WIDGETS_NOTE}</div>
-      ${(state.r.appHolders ?? []).length ? `<p class="small">These have <b>no Skynet Widget</b> (for example a BruControl <b>Inspector</b>), so they stay a grey <b>Placeholder</b> on their Tab:
+      ${inspectorList(all.filter(e => e.page === 'Inspectors' && widgetKeep(e)))}
+      ${(state.r.appHolders ?? []).length ? `<p class="small">These have <b>no Skynet Widget</b> (for example a BruControl <b>Button</b>), so they stay a grey <b>Placeholder</b> on their Tab:
         ${state.r.appHolders.map(h => `${esc(h.bru)} <span class="muted">(${esc(h.kind)}, ${esc(h.tab)})</span>`).join(', ')}.</p>` : ''}
       ${state.r.globals?.length ? `<p class="small">Your ${state.r.globals.length} BruControl <b>Globals</b> are only listed (on the summary) and dealt with later.</p>` : ''}
       ${pages.length ? '' : '<p>No Application Elements were found on the Tabs you are importing, so there are no Widget pages. Press <b>Next</b>.</p>'}</div>`;
