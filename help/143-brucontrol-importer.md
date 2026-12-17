@@ -155,12 +155,18 @@ The steps are explained one by one below:
 1. **The Interfaces (boards) we found.** Each Interface with its **ID** (greyed, it is explained next), how many items,
    its **Interface Type** (Arduino MEGA, ESP32 ...), its **Connection** (TCP address and Port, or the serial COM port), whether it is
    **Enabled**, and an **Import** box: an Interface with items starts ticked, an empty one unticked. Untick one to leave it out, with
-   its items. **Next ▶**.
+   its items. When any Interface is an **ESP32**, a note explains **WROOM or WROVER**: read the name on the metal cover of the ESP32
+   module. On a WROOM, GPIO16 and GPIO17 are normal Ports; on a WROVER they run the module's extra memory (PSRAM) and can't be used. An
+   ESP32 that already ran a Device on GPIO16 or GPIO17 in BruControl is a WROOM: the note names it, and Skynet gives no warning for those
+   two Ports on it. **Next ▶**.
 2. **The ID column: new in Skynet.** Skynet gives every Interface an **ID** of up to four letters. It is the first part of the
    **suggested Skynet name** of every Device on that board: *Interface ID*_*Port*_*Type ID*_*Label*_*Tab ID*, one `_` between the
    parts, a space in the Label becomes `~` (Rule 3.1), for example `MP_45_DO_M~HLT~Pump_MD`; a name that would be the same as another
    gets `_2` before its Tab ID, so every name is unique. The Importer chose the IDs for you; you may change them (up to 4 letters,
-   **2 are preferred**, each one different). Only the Interfaces you are importing are listed. **Accept ▶** uses them in every name and goes on.
+   **2 are preferred**, each one different). Only the Interfaces you are importing are listed. The **Skynet Interface Name** column is
+   the name each Interface gets in the Skynet Panel; you may change it. It starts as the BruControl name, but one with the word
+   BruControl in it starts as its ID + `_Skynet` (`BR_Skynet`), since the Skynet Panel does not use that word. The WROOM or WROVER note
+   is in the left box too. **Accept ▶** uses them in every name and goes on.
 3. **Your Tabs (workspaces).** One row per Tab: its ID, its **Items** and a column for each kind of **Placeholder** found
    (Timers, Counter Devices ...) and an **Import Tab** box. A Tab with items starts ticked, an empty Tab starts unticked; you can tick
    or untick any of them, and an unticked Tab is not imported, with everything on it. A note beside the table explains that the first Schema

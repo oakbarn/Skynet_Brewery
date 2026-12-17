@@ -156,12 +156,18 @@ Les étapes sont expliquées une par une ci-dessous :
 1. **Les Interfaces (cartes) trouvées.** Chaque Interface avec son **ID** (grisé, il est expliqué ensuite), combien d'éléments,
    son **Interface Type** (Arduino MEGA, ESP32 ...), sa **Connection** (adresse TCP et Port, ou le port série COM), si elle est
    **Enabled**, et une case **Import** : une Interface avec des éléments commence cochée, une vide décochée. Décochez-en une pour la laisser de côté, avec
-   ses éléments. **Next ▶**.
+   ses éléments. Quand une Interface est un **ESP32**, une note explique **WROOM ou WROVER** : lisez le nom sur le capot métallique du module
+   ESP32. Sur un WROOM, GPIO16 et GPIO17 sont des Ports normaux ; sur un WROVER ils servent à la mémoire supplémentaire du module (PSRAM) et ne
+   peuvent pas servir. Un ESP32 qui avait déjà un Device sur GPIO16 ou GPIO17 dans BruControl est un WROOM : la note le nomme, et Skynet ne donne
+   pas d'avertissement pour ces deux Ports sur lui. **Next ▶**.
 2. **La colonne ID : nouvelle dans Skynet.** Skynet donne à chaque Interface un **ID** de quatre lettres au plus. C'est la première partie du
    **Suggested Name Skynet** de chaque Device de cette carte : *ID d'Interface*_*Port*_*ID de Type*_*Label*_*ID de Tab*, un `_` entre les
    parties, une espace dans le Label devient `~` (Règle 3.1), par exemple `MP_45_DO_M~HLT~Pump_MD` ; un nom qui serait identique à un autre
    reçoit `_2` avant son ID de Tab, donc chaque nom est unique. L'Importer a choisi les IDs pour vous ; vous pouvez les changer (4 lettres au plus,
-   **2 de préférence**, chacun différent). Seules les Interfaces que vous importez sont listées. **Accept ▶** les utilise dans chaque nom et continue.
+   **2 de préférence**, chacun différent). Seules les Interfaces que vous importez sont listées. La colonne **Skynet Interface Name** est
+   le nom que chaque Interface reçoit dans le Skynet Panel ; vous pouvez le changer. Il commence comme le nom BruControl, mais un nom avec le mot
+   BruControl commence comme son ID + `_Skynet` (`BR_Skynet`), car le Skynet Panel n'utilise pas ce mot. La note WROOM ou WROVER est aussi dans la
+   case de gauche. **Accept ▶** les utilise dans chaque nom et continue.
 3. **Vos Tabs (workspaces).** Une ligne par Tab : son ID, ses **Items** et une colonne pour chaque sorte de **Placeholder** trouvée
    (Timers, Counter Devices ...) et une case **Import Tab**. Un Tab avec des éléments commence coché, un Tab vide commence décoché ; vous pouvez cocher
    ou décocher n'importe lequel, et un Tab décoché n'est pas importé, avec tout ce qu'il contient. Une note à côté du tableau explique que le premier Schema

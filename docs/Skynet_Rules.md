@@ -4998,7 +4998,10 @@ and 5v I do").
   (no warning pop-up). From the makers' pinouts (OakBarn Brewery, 2026-11-19, answers 1-9: yes): Leonardo and Micro A6-A11 (= D4, D6,
   D8, D9, D10, D12; one pin, two names, so one Device); Grand Central counter Ports D0-D3, D6, D7, D14-D19, D23, D28, D32, D33 (one per
   interrupt) and PWM on D20, D21 too; Nano ESP32 D1 offered last for outputs (a 499 ohm resistor in its line) and one warning for A4-A7
-  on WiFi (the second ADC can't read while WiFi is on); ESP32 GPIO16, GPIO17 offered last with one warning (not free on WROVER boards);
+  on WiFi (the second ADC can't read while WiFi is on); ESP32 GPIO16, GPIO17 offered last with one warning (not free on WROVER boards;
+  reworded 2026-12-17, OakBarn Brewery: "a warning about ports 16 and 17 and WROOM?": the warning says to read the name on the module's
+  metal cover: WROOM = normal Ports, safe; WROVER = they run the module's extra memory (PSRAM), a Device there won't work and may make the
+  board crash or act oddly, pick another Port. An ESP32 Interface known to be a WROOM, module WROOM, gets no such warning: see Rule 6.46 point 13);
   Raspberry Pi GPIO 12, 13, 18, 19 (hardware PWM) read "Best for True PWM: see Help" in blue. ESP32: GPIO 6-11 never offered, GPIO 34-39 inputs only; ESP32 and ESP8266 start-up pins offered last.
 - **Rule 6.10 on every Ethernet shield or module**: D10 is not offered on any board connected by an Ethernet shield or module, not only
   the Mega (an ESP32 with its own jack has no shield). Rule 6.9 (RTD CS pins) and 6.11 (SD card pin) stay Mega only.
@@ -5391,6 +5394,19 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
    2026-12-16 evening (Abenaki test): a number on its own in a Label counts when matching (Pump 1 picks PUMP 1, not PUMP 2); an imported
    probe's own type (a 1-Wire, a PT100, a 10K NTC) wins over the vessel's or fermentor's Probe Type, and picking an imported probe of
    another type in ⚙ Set's Imported Port opens the box again as that type on that Port (so its Suggested Name is right: LR1w1_3_...).
+13. **ESP32 WROOM or WROVER, and the Skynet Interface Name** (OakBarn Brewery, 2026-12-17: "if they already are using Ports 16 and 17
+   in BruControl can it not be assumed they are WROOM boards"; his markup of the Importer's ID page: "the WROOM and WROVER in the LEFT
+   Explanations if ESP_32 Are the type of any of the BruControl Interfaces"; "BruControl if found changed to the ID + _Skynet"):
+   - An ESP32 Interface that ran a Device on GPIO16 or GPIO17 in BruControl is a WROOM: a WROVER module keeps those two for its extra
+     memory (PSRAM) and does not bring them out to its pins, so a Device there could not have worked. The Importer marks it **module WROOM**;
+     the Setup Interview and the Panel keep it on the Interface, and putting a Device on its GPIO16 or GPIO17 gives no warning (Rule 6.35's
+     ESP32 bullet). Every other ESP32 keeps the one warning.
+   - The Importer's Interfaces page and the left box of its ID page explain WROOM and WROVER when any Interface is an ESP32, naming the
+     ones already known to be WROOM.
+   - The ID page has a **Skynet Interface Name** column: the name the Interface gets in the Skynet Panel, changeable. It starts as the
+     BruControl name, but a name with the word BruControl in it starts as its ID + _Skynet (BR_Skynet), and follows the ID until it is
+     typed in, since the Panel never shows that word (Rule 11.3). It follows the Panel's rule for an Interface name, and two Interfaces can't
+     share one; Export says why when one is not right. Its Devices and the vessels' Ports follow the new name.
 
 6.47 **BruControl MEGA UniShield** (OakBarn Brewery, 2026-12-13: "Brucontrol sold some integrated Interface with Relay boards that had
 some limitations on output from the board to a port"; "People could buy a Unishield and it will work fine with skynet"; he picked "Warn
@@ -9192,6 +9208,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-17: Rules 6.35 (ESP32 bullet) and 6.46 point 13 (OakBarn Brewery: "a warning about ports 16 and 17 and WROOM?"; "if they already are using Ports 16 and 17 in BruControl can it not be assumed they are WROOM boards"; his markup of the Importer's ID page): the GPIO16 / GPIO17 warning says plainly what WROOM and WROVER mean and to read the module's metal cover; an ESP32 that already ran a Device on GPIO16 or GPIO17 in BruControl is marked a WROOM and gets no warning; the Importer's Interfaces page and ID page explain WROOM and WROVER when there is an ESP32; the ID page has a Skynet Interface Name column (BruControl becomes ID + _Skynet, Rule 11.3). Help 206, 143 (and French). Checked against both programs: the Importer marks the board and names it, the Setup Interview and the Panel keep the mark. (thread "Explain the ESP32 Ports 16 and 17 warning")
 - 2026-12-17: Rule 16.17 (OakBarn Brewery, his Brew Day picture of the "Tap Water to HLT" check over the valves: "Cannot see the manifold"; "Can we grab the Popup and drag it with the mouse?"): the manifold check (and its No pop-up) opens at the side of the screen away from the Set's valves, and every Brew Day pop-up can be dragged by its title line with the mouse or a finger; still on top (Rule 18.53). Help 256 (and French). Checked against both programs: Panel only (the Importer runs no Processes). (thread "Keep Brew Day pop-ups off the manifold")
 - 2026-12-16: Rule 6.18 (OakBarn Brewery: "Each Tab gets a Voice Command. It Defaults to "Tab Name" + "Tab" and Open "Tab Name" + "Tab" opens the tab. The User can change it."): Tab Settings has a Voice Command box (starts "<Tab Name> Tab", follows the Name until typed, Unique, blank = none); Home Assistant gets an "Open <Voice Command>" button that sends every screen showing the Tabs to that Tab. Help 02, 251 (and French). Checked against both programs: Panel only. (thread "Add a voice command to open each Tab")
 - 2026-12-15: Importer (no Rule changed): Boards and Tabs has a bar frozen at the top (Back, the steps in two rows, Next, Skip, Clear Page, Restart Fresh) and a new page order (OakBarn Brewery markup: "Note the order of the dialogs"): row 1 = what the simple import needs (Interfaces, IDs, Widgets, new **Assign** page, the item pages with Vessels after Floats, Charts, Other items, Interface/Ports = the old Items page), every Label mandatory; row 2 = Skip page (text to come), Tabs, Inspectors, Switches, Timers, Alarms, Summary, each with **Skip ▶** to the Summary. Help 143 (and French). (thread "Add your note to the Importer Tabs page")

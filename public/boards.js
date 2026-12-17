@@ -27,7 +27,17 @@ const LEO_A = { A6: '4', A7: '6', A8: '8', A9: '9', A10: '10', A11: '12' };
 const UNO_SHAPE = { pins: range(2, 13), pwm: ['3', '5', '6', '9', '10', '11'], counter: ['2', '3'], spi: ['11', '12', '13'], onewire: '8', i2c: [], usb: ['0', '1'], label: D };
 
 // ESP32 GPIO16 and GPIO17 (Espressif's DevKitC page: "may be unavailable on WROVER-module variants"; OakBarn Brewery, 2026-11-19: "give warning")
-const WROVER = 'GPIO16 and GPIO17 are not free on an ESP32 board with a WROVER module (its extra memory uses them). Use them only on a WROOM board.';
+// Reworded 2026-12-17 (OakBarn Brewery: "a warning about ports 16 and 17 and WROOM?"): what the two module kinds mean and how to tell them apart.
+// A WROVER module has extra memory (PSRAM) wired inside it to GPIO16 and GPIO17, and does not bring them out to its pins; a WROOM has none.
+export const WROVER = 'GPIO16 and GPIO17: check the name printed on the metal cover of the ESP32 module.\n\n'
+  + 'WROOM: these two Ports are normal Ports and safe to use.\n\n'
+  + 'WROVER: inside the module these two Ports run its extra memory (PSRAM). A Device on them will not work, and may make the board crash or act oddly. Pick another Port.';
+// An ESP32 Interface known to have a WROOM module: module 'WROOM' (set by the Importer when the board already ran a Device on GPIO16 or
+// GPIO17 in BruControl, OakBarn Brewery 2026-12-17: "if they already are using Ports 16 and 17 in BruControl can it not be assumed they are
+// WROOM boards"). Such an Interface gets no GPIO16 / GPIO17 warning.
+export const ESP32_WROOM = 'WROOM';
+export const WROVER_PINS = ['16', '17'];
+export const wroomOf = d => d?.board === 'esp32' && d?.module === ESP32_WROOM;
 const OPTA_RELAYS = ['R1', 'R2', 'R3', 'R4'], OPTA_INPUTS = ['I1', 'I2', 'I3', 'I4', 'I5', 'I6', 'I7', 'I8'];
 export const BOARD_INFO = {
   mega: { name: 'Arduino Mega 2560', volts: 5, family: 'arduino', shield: true, pins: range(2, 53), pwm: [...range(2, 13), '44', '45', '46'],

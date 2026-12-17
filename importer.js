@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { defaultFolders, findConfigs, summarize, settingsFile, loadSettings, saveSettings, pickFolderScript, pickFileScript, isConfigName, isBackupName, resolveFolder, importFolder, importFileName, IMPORT_LATEST, buildSchemaFile, makeImportCopy, findBruControlTheme, readClues, dropEmptyInterfaces, dropEmptyTabs } from './lib/importer.js';
+import { defaultFolders, findConfigs, summarize, settingsFile, loadSettings, saveSettings, pickFolderScript, pickFileScript, isConfigName, isBackupName, resolveFolder, importFolder, importFileName, IMPORT_LATEST, buildSchemaFile, makeImportCopy, findBruControlTheme, readClues, dropEmptyInterfaces, dropEmptyTabs, renameInterfaces, ifaceNameProblem } from './lib/importer.js';
 import { panelKind, findParts, itemKind, guessPartDetails, cleanPartDetails, PART_PAGES, findVesselDetails, findProbes, findHeaters, guessFermenters, guessChains, connectReport, OPENINGS, COOLING, HEATING, AI_SITES } from './public/importer/connect.js';
 import { bruThemeToLook, themeOf, newTabLook } from './public/themes.js';
 import { openAppWindow, closeAppWindow, importerProfileDir, openInDefaultBrowser, windowEnv } from './lib/appwindow.js';
@@ -437,7 +437,7 @@ async function api(req, res, p, q) {
   }
   // Save the Schema into Brewing\Import, for the Panel to open (Schema.json > Open a Schema file)
   if (p === '/api/save' && m === 'POST') {
-    const { file, name, connect, keepEmpty, keepTabs, tabsPicked, parts, keepIfs } = await body(req);
+    const { file, name, connect, keepEmpty, keepTabs, tabsPicked, parts, keepIfs, ifNames } = await body(req);
     if (!converted || converted.file !== file) return json(res, 400, { error: 'Go back to Names and click Next first, so the config file is converted.' });
     // an Interface (board) with no items comes in only when its tick box was ticked (Fritz, 2026-11-08)
     // what was built on the Build page comes back in (its Tabs, Devices and Widgets), when it was made from this same Import Copy
@@ -473,6 +473,13 @@ async function api(req, res, p, q) {
     if (cn.parts.vessels.length) out.vessels = pageVessels(cn.parts.vessels, out.vessels, converted.conv.units);
     vesselProbeTypes(out.vessels, out.schema.elements, out.itemDetails);
     if (out.vessels.length) out.warnings = [...out.warnings, `${out.vessels.length} vessel(s) found: ${out.vessels.map(v => `${v.label}${v.source === 'scripts' ? ' (only named in the Scripts, nothing on a Port)' : ''}${v.retired ? ' (Retired)' : ''}`).join(', ')}.`];
+    // the Skynet Interface Names from the ID page (OakBarn Brewery markup, 2026-12-17); a name the Panel would refuse stops the Export with why
+    if (ifNames && typeof ifNames === 'object') {
+      const names = out.schema.devices.map(d => String(ifNames[d.name] ?? d.name).trim());
+      const bad = names.map((n, k) => ifaceNameProblem(n, names.filter((_, j) => j !== k))).find(Boolean);
+      if (bad) return json(res, 400, { error: `${bad}${/[.!?]$/.test(bad) ? '' : '.'} Go back to the ID page (Boards and Tabs) and change it.` });
+      renameInterfaces(out, ifNames);
+    }
     fs.mkdirSync(IMPORT_DIR, { recursive: true });
     const fname = importFileName(out.schema.name);
     fs.writeFileSync(path.join(IMPORT_DIR, fname), JSON.stringify(out, null, 2));

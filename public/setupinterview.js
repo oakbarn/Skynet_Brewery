@@ -33,6 +33,7 @@ import { potStart, POT_TEMP_PICK, TEMP_READ, isHeaterPlace, heaterOther, VESSEL_
 import { TEMP_PROBE_KINDS } from './devicekinds.js';
 import { vbUserType } from './vesselbuilder.js';
 import { BOARDS, connChoices } from './links.js';
+import { wroomOf } from './boards.js';
 import { shieldOf, shieldName, UNISHIELD } from './unishield.js';
 import { WATER_PICKS, waterPick } from './watertabs.js';
 import { premadeSvg } from './premanifold.js';
@@ -1341,6 +1342,7 @@ export function ifaceClean(v) {
   if (o.connection === 'serial') o.host = ''; else o.port = '';
   o.id = o.id.toUpperCase();
   if (shieldOf(o) === UNISHIELD) o.shield = UNISHIELD; else delete o.shield;      // a BruControl MEGA UniShield (Rule 6.47)
+  if (!wroomOf(o)) delete o.module;      // an ESP32 known to be a WROOM (from the Importer's file): no GPIO16 / GPIO17 warning
   return o;
 }
 export const ifaceWords = v => { const o = ifaceClean(v); if (!o.name) return '(not set up)';

@@ -6,7 +6,7 @@
 // Device name (Fritz, 2026-10-23; single _ 2026-11-05; General Type@ 2026-11-11): InterfaceID_Port_GeneralType@TypeID_ParsedLabel_TabID,
 //   e.g. MB_25_DO@Valve_E_Fly~Sparge~In_SP from the Label "Fly/Sparge In". The Label itself is left as typed; only the name uses the parsed Label.
 import { boardOf, linkOf } from './links.js';
-import { BOARD_INFO, analogPins, analogLabel } from './boards.js';
+import { BOARD_INFO, analogPins, analogLabel, wroomOf } from './boards.js';
 import { TYPE_METHOD } from './heatmethod.js';
 import { plainLetters } from './letters.js';
 
@@ -467,7 +467,7 @@ export function busCheck(el, elements, devices) {
   // takes an Ethernet shield, not only the Mega (OakBarn Brewery, 2026-11-19: yes)
   const dev = (devices ?? []).find(d => d.name === iface);
   if (mine.includes(SD_PIN) && iface && sdBoard(P)) return { warn: SD_WARNING + (adv ? '\n\n' + adv.warn : ''), pin: adv?.pin };
-  const pw = P.pinWarn && mine.map(p => P.pinWarn[p]).find(Boolean);      // ESP32 GPIO16 and GPIO17 (WROVER boards)
+  const pw = P.pinWarn && !wroomOf(dev) && mine.map(p => P.pinWarn[p]).find(Boolean);      // ESP32 GPIO16 and GPIO17 (WROVER boards); none on a known WROOM board
   if (pw) return { warn: pw + (adv ? '\n\n' + adv.warn : ''), pin: adv?.pin };
   if (P.opta && iface) {      // Rule 6.36: one warning when a Device is put on an Opta (what has to be added, see Help 206)
     const r = mine.find(p => !P.inputOnly.includes(p)), a = el.type === 'analogIn' && mine.find(p => P.inputOnly.includes(p)), at = P.label(mine[0] ?? 'I1');
