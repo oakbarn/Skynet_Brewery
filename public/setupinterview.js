@@ -1369,6 +1369,8 @@ export const GAS_VALVE_TYPES = [['solenoid', 'Gas Solenoid Valve (Normally Close
 // a Gas Solenoid or Motorized Gas Ball Valve: the valve AND the burner picture (a Clone that follows it), the Igniter a Device of its own;
 // a Standing Pilot (both kinds): the burner picture is the valve, with its pilot light; Electronic Ignition: the burner with its ignition built in
 export const GAS_SELF_LIT = ['standingPilot', 'millivolt', 'ignition'];
+// the 10B. Igniter a brewer lights by hand: a Pilot with no Safety (✋ Lit by Hand on Match each Device to a Port)
+export const HAND_LIT = 'pilot';
 export const GAS_BURNER_PICS = { standingPilot: ['Images/Skynet/Other_Equipment/Burner_Pilot_Off.svg', 'Images/Skynet/Other_Equipment/Burner_Pilot_On.svg'],
   millivolt: ['Images/Skynet/Other_Equipment/Burner_Pilot_Off.svg', 'Images/Skynet/Other_Equipment/Burner_Pilot_On.svg'],
   ignition: ['Images/Skynet/Other_Equipment/Burner_Ignition_Off.svg', 'Images/Skynet/Other_Equipment/Burner_Ignition_On.svg'] };
@@ -1417,10 +1419,13 @@ function portNeedsAny(a, t) {
   if (sky && (adds.includes('element') || PLUG_HEATS.includes(heat))) put('element');
   // the Igniter is its own Device only with a Gas Solenoid or Motorized Gas Ball Valve; a Standing Pilot or Electronic Ignition valve lights
   // itself (OakBarn Brewery, 2026-12-04, his Type of Gas Valve picture: "Ignition is separate device" for those two only)
-  if (sky && (adds.includes('burner') || GAS_HEATS.includes(heat))) { put('burner'); if (!GAS_SELF_LIT.includes(a?.devicePorts?.[`${t}_burner`]?.gasValve)) put('igniter'); }
+  // 10B. Igniter Pilot (no Safety) is lit by hand (✋ Lit by Hand, OakBarn Brewery, 2026-12-17: "What about a manual no safety pilot"): no Igniter
+  // Device, no Port; the Burner Lit? Alarm asks the brewer to light it
+  const box = a?.[t + 'Box'] || {};
+  if (sky && (adds.includes('burner') || GAS_HEATS.includes(heat))) { put('burner'); if (!GAS_SELF_LIT.includes(a?.devicePorts?.[`${t}_burner`]?.gasValve) && box.igniter !== HAND_LIT) put('igniter'); }
   if (sky && parts.element2) put('element2');
   // only an Electronic probe is read by Skynet: an Analog Gauge or an External Temperature has no Device and no Port (2026-12-06)
-  if (adds.includes('probe') || parts.probe) { let tk = 'electronic'; try { tk = interviewPot(a, t).tempKind; } catch { } if (TEMP_READ(tk) || (adds.includes('probe') && !['analog', 'external'].includes(tk))) put('probe'); }
+  if (adds.includes('probe') || parts.probe) { let tk = 'electronic'; try { tk = interviewPot(a, t).tempKind; } catch { } if (TEMP_READ(tk) || (adds.includes('probe') && !['analog', 'external'].includes(tk) && box.tempKind !== 'none')) put('probe'); }      // ✋ No Probe: Temperature None (2026-12-17)
   // the Temperature Probe in the Sparge Return's Tee (OakBarn Brewery, 2026-12-06, his 4.12 picture: "Needed to be added to the Interface
   // portion to set port")
   try { const w = interviewPot(a, t); if (w.sparge && w.sparge !== 'none' && w.spargeTee && w.spargeTee !== 'none') put('spargeProbe');
