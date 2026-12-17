@@ -1,16 +1,16 @@
 :: MIT License Granted
 :: Copyright (c) OakBarn Brewery 2026
 ::
-:: Skynet Brewery - FIRST TIME INSTALL for Windows.
+:: Skynet Panel - FIRST TIME INSTALL for Windows.
 :: Run it once, after you have unzipped the panel into C:\Brewing\BrewPanel.
-:: It installs Node.js if it is missing or too old, gets the USB board support, puts "Skynet Brewer" on your Desktop and starts the panel.
-:: After this, start the panel every day with "Skynet Brewer" on the Desktop.
+:: It installs Node.js if it is missing or too old, gets the USB board support, puts "Skynet Panel" on your Desktop and starts the panel.
+:: After this, start the panel every day with "Skynet Panel" on the Desktop.
 @echo off
-title Skynet Brewery - First Time Install
+title Skynet Panel - First Time Install
 set "PANEL=C:\Brewing\BrewPanel"
 echo.
 echo  ==========================================
-echo   Skynet Brewery - first time install
+echo   Skynet Panel - first time install
 echo  ==========================================
 echo.
 
@@ -104,11 +104,11 @@ if errorlevel 1 (
 
 :: 4. The everyday start file and the Desktop shortcut
 copy /y "%PANEL%\install\windows\Skynet_Brewer.bat" "C:\Brewing\Skynet_Brewer.bat" >nul
-powershell -NoProfile -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Desktop')+'\Skynet Brewer.lnk'); $s.TargetPath='C:\Brewing\Skynet_Brewer.bat'; $s.WorkingDirectory='C:\Brewing\BrewPanel'; $s.IconLocation='C:\Brewing\BrewPanel\install\windows\skynet.ico'; $s.Save()"
+powershell -NoProfile -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Desktop')+'\Skynet Panel.lnk'); $s.TargetPath='C:\Brewing\Skynet_Brewer.bat'; $s.WorkingDirectory='C:\Brewing\BrewPanel'; $s.IconLocation='C:\Brewing\BrewPanel\install\windows\skynet.ico'; $s.Save()"
 if errorlevel 1 (
   echo [4/5] Could not make the Desktop shortcut. Make it by hand: see step 9 of ReadMe_Windows.txt
 ) else (
-  echo [4/5] Put "Skynet Brewer" on your Desktop.
+  echo [4/5] Put "Skynet Panel" on your Desktop.
 )
 
 :: 5. Start the panel. It opens itself in its own clean window (Rule 2.36)

@@ -2,7 +2,7 @@ SKYNET BREWER - HOW TO INSTALL
 ==============================
 MIT License Granted. Copyright (c) OakBarn Brewery 2026
 
-The Skynet Brew Panel runs on Windows, Mac, Linux or a Raspberry Pi.
+The Skynet Panel runs on Windows, Mac, Linux or a Raspberry Pi.
 You then use it from any browser: PC, Mac, tablet, Android phone or iPhone.
 
 Every way below needs Node.js (free, from https://nodejs.org). On Windows the
@@ -11,8 +11,8 @@ The installers get it for you, or tell you how.
 
 The files in this release:
 
-  Skynet_Brewer_Update_<date>.exe    Windows installer (has the whole panel inside)
-  Skynet_Brewer_Full_Setup_<date>.exe  The same Windows installer WITH every Skynet picture, sound and
+  Skynet_Panel_Update_<date>.exe    Windows installer (has the whole panel inside)
+  Skynet_Panel_Full_Setup_<date>.exe  The same Windows installer WITH every Skynet picture, sound and
                                     Sample Schema inside: the way on a new computer.
                                     It always OVERWRITES everything. On an old install it asks: install
                                     with no backup (already picked) or back up the old folders to
@@ -22,8 +22,8 @@ The files in this release:
   Skynet_Media_<date>.zip           The Skynet pictures and sounds, for Mac/Linux/Pi or by hand
   Skynet_Sample_Schemas_Setup_<date>.exe  More Sample Schemas, for Windows (none in it yet)
   Skynet_Sample_Schemas_<date>.zip  More Sample Schemas, for Mac/Linux/Pi or by hand
-  Install Skynet Brewer.command     Mac installer
-  install-skynet-brewer.sh          Linux and Raspberry Pi installer
+  Install Skynet Panel.command     Mac installer
+  install-skynet-panel.sh          Linux and Raspberry Pi installer
   Skynet_Brewer.bat                 Sample Windows start file (for a manual install)
   ReadMe.txt                        This file
 
@@ -76,7 +76,7 @@ the details.
 THE SKYNET PICTURES AND SOUNDS
 --------------------------------------------------
 Windows: nothing extra to run (Rule 9.22). The Full Setup has every Skynet picture and
-  sound; each Update Setup (Skynet_Brewer_Update_<date>.exe) brings the ones added since
+  sound; each Update Setup (Skynet_Panel_Update_<date>.exe) brings the ones added since
   the last one, and the panel copies in only the ones you do not have yet.
   Mac/Linux/Pi: put Skynet_Media_<date>.zip next to the installer before you run it,
              or unzip it into the folder that holds BrewPanel (it adds BrewPanel\defaults\media)
@@ -107,17 +107,17 @@ VIDEOS (COMING SOON)
 WINDOWS, THE EASY WAY (INSTALLER)
 ---------------------------------
 1. Close the panel if it is running (Menu > Close Skynet Panel and the Brain).
-2. Double-click Skynet_Brewer_Update_<date>.exe.
+2. Double-click Skynet_Panel_Update_<date>.exe.
    Windows may say "Windows protected your PC". Click "More info", then "Run anyway".
    (A brand-new or unsigned installer does this for a while, that is all.)
 3. Keep the folder C:\Brewing\BrewPanel and click Install.
    If Node.js is missing it offers to install it (Windows asks for permission).
    If you had the panel straight in C:\Brewing before, it offers to copy your data across.
-4. Start it with "Skynet Brewer" on the Desktop. Your browser opens the panel.
+4. Start it with "Skynet Panel" on the Desktop. Your browser opens the panel.
 5. Then run Skynet_Media_Setup_<date>.exe for the Skynet pictures and sounds.
-   (Used Skynet_Brewer_Full_Setup_<date>.exe in step 2? Then you already have them: skip this.)
+   (Used Skynet_Panel_Full_Setup_<date>.exe in step 2? Then you already have them: skip this.)
 
-To remove it: Settings > Apps > Skynet Brewer > Uninstall. After one red warning it
+To remove it: Settings > Apps > Skynet Panel > Uninstall. After one red warning it
 deletes EVERYTHING in C:\Brewing, the Import folder too. Copy anything you want to keep first.
 NOT removed: helper programs you installed, like Node.js or Tailscale. Other programs may
 use them too. If you no longer want one, remove it yourself in Settings > Apps.
@@ -132,7 +132,7 @@ WINDOWS, BY HAND
 3. Copy Skynet_Brewer.bat (it comes with this ReadMe, and is also in
    C:\Brewing\BrewPanel\install\windows) into C:\Brewing.
 4. Put it on the Desktop: right-click the .bat, "Show more options", "Send to",
-   "Desktop (create shortcut)". Rename the shortcut to "Skynet Brewer".
+   "Desktop (create shortcut)". Rename the shortcut to "Skynet Panel".
 5. Double-click it. A black window starts the Brain in the Background and closes by itself.
    The panel opens after a few seconds. Closing the panel window does not stop the Brain.
 
@@ -147,39 +147,39 @@ MAC
 ---
 1. Double-click Skynet_BrewPanel_<date>.zip (Safari may already have unzipped it into
    a BrewPanel folder; that is fine).
-2. Put "Install Skynet Brewer.command" in the same folder as the zip (or the BrewPanel
+2. Put "Install Skynet Panel.command" in the same folder as the zip (or the BrewPanel
    folder), or open the one inside BrewPanel/install/mac.
-3. Double-click "Install Skynet Brewer.command".
+3. Double-click "Install Skynet Panel.command".
    If macOS says it cannot be opened, right-click it, choose Open, then Open again.
    If Node.js is missing, the Node.js page opens: install the "macOS Installer (.pkg)"
    for the LTS version, then run the installer again.
-4. Start it with "Skynet Brewer" on the Desktop. A Terminal window is the panel
+4. Start it with "Skynet Panel" on the Desktop. A Terminal window is the panel
    running; your browser opens the panel.
 
 
 LINUX
 -----
-1. Put install-skynet-brewer.sh and Skynet_BrewPanel_<date>.zip in the same folder.
+1. Put install-skynet-panel.sh and Skynet_BrewPanel_<date>.zip in the same folder.
 2. Open a terminal in that folder and run:
-       bash install-skynet-brewer.sh
+       bash install-skynet-panel.sh
    Do not put sudo in front; it asks for your password when it needs it.
    On Debian, Ubuntu, Mint and similar it installs Node.js for you if needed.
-3. Start it with "Skynet Brewer" on the Desktop or in the applications menu.
+3. Start it with "Skynet Panel" on the Desktop or in the applications menu.
    On a Raspberry Pi it asks whether the panel should start by itself when the Pi starts.
 
 
 RASPBERRY PI (THE BRAIN)
 ------------------------
 Raspberry Pi OS (64-bit recommended), Pi 4 or newer.
-1. Copy install-skynet-brewer.sh and Skynet_BrewPanel_<date>.zip to the Pi
+1. Copy install-skynet-panel.sh and Skynet_BrewPanel_<date>.zip to the Pi
    (a USB stick, or download them on the Pi).
 2. Open a terminal in that folder and run:
-       bash install-skynet-brewer.sh
+       bash install-skynet-panel.sh
    It installs Node.js, lets the panel use USB boards, and sets the panel to start by
    itself every time the Pi starts. Say Yes when it asks.
 3. It prints the Pi's address, for example http://192.168.1.50:8080
    Open that on any phone or computer at home.
-   "Skynet Brewer" on the Pi's desktop just opens the panel in the Pi's browser.
+   "Skynet Panel" on the Pi's desktop just opens the panel in the Pi's browser.
 
    Stop the panel:     sudo systemctl stop skynet-brewer
    Start it again:     sudo systemctl start skynet-brewer

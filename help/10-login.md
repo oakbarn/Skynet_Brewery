@@ -56,7 +56,7 @@ An Admin can turn **Approved Devices** Off; then a right password alone signs in
 
 **OakBarn Brewery never emails you about your password.** OakBarn Brewery does not have it: your users and passwords stay on your own Brain. An email that says it is from OakBarn Brewery and asks you to reset your password, sign in or send a code is a scam (phishing). Do not click its links; delete it.
 
-Your own panel can email you, but only what you turned on in its Settings: **sign-in codes** (above) and alarms. Those come from your own email account, named **Brew Panel**, never from OakBarn Brewery.
+Your own panel can email you, but only what you turned on in its Settings: **sign-in codes** (above) and alarms. Those come from your own email account, named **Skynet Panel**, never from OakBarn Brewery.
 
 ## Updates keep your logins
 
@@ -82,7 +82,7 @@ node tools\reset-password.js            (lists the users)
 node tools\reset-password.js Brewer      (asks for a new password for the user Brewer)
 ```
 
-Then **Start menu > Skynet Brewer > Stop the Skynet Brain** and start **Skynet Brewer** again.
+Then **Start menu > Skynet Panel > Stop the Skynet Brain** and start **Skynet Panel** again.
 
 ## Using the panel away from home
 

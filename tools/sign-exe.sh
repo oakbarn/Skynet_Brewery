@@ -22,7 +22,7 @@ if java -jar "$SKYNET_SIGN_JAR" \
      --storepass "$SKYNET_SIGN_TOKEN" \
      --alias "$SKYNET_SIGN_ACCOUNT/$SKYNET_SIGN_PROFILE" \
      --tsaurl http://timestamp.acs.microsoft.com --tsmode RFC3161 \
-     --name "Skynet Brewer" --url "https://github.com/oakbarn/Skynet_Brewery" \
+     --name "Skynet Panel" --url "https://github.com/oakbarn/Skynet_Brewery" \
      "$FILE" >&2; then
   echo "signed $NAME" >> "$LOG"
   echo "Signed $NAME" >&2

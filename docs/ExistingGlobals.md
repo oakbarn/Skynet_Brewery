@@ -7,34 +7,34 @@ Made on 2026-11-02 for Fritz to sort out: the ones that are true variables with 
 
 | Schema | gGlobals | On a Tab |
 | --- | --- | --- |
-| Skynet Brew Panel (the default Schema) | 69 | 61 |
+| Skynet Panel (the default Schema) | 69 | 61 |
 | Two Vessel Brewery (sample) | 83 | 83 |
 | Three Vessel Brewery (sample) | 83 | 83 |
 | BrewZilla Brew Day (sample) | 83 | 83 |
 
 | Name | Schema | Tab |
 | --- | --- | --- |
-| gblS_Inter_Script | Skynet Brew Panel (the default Schema) | Brewery |
-| gblS_Top_Text | Skynet Brew Panel (the default Schema) | Brewery |
-| gblV_Delay_Seconds | Skynet Brew Panel (the default Schema) | Brewery |
-| MLT_Out_Temp | Skynet Brew Panel (the default Schema) | Brewery |
-| gG_Burner_Pic | Skynet Brew Panel (the default Schema) | Variables Demo |
-| gGB_Pump_Lock | Skynet Brew Panel (the default Schema) | Variables Demo |
-| gGB_Ready | Skynet Brew Panel (the default Schema) | Variables Demo |
-| gGDT_Brew_Day | Skynet Brew Panel (the default Schema) | Variables Demo |
-| gGDT_Last_Brew | Skynet Brew Panel (the default Schema) | Variables Demo |
-| gGL_Brew_Notes | Skynet Brew Panel (the default Schema) | Variables Demo |
-| gGMB_Ping | Skynet Brew Panel (the default Schema) | Variables Demo |
-| gGPB_Jog_Pump | Skynet Brew Panel (the default Schema) | Variables Demo |
-| gGS_Batch_Status | Skynet Brew Panel (the default Schema) | Variables Demo |
-| gGS_Brewer | Skynet Brew Panel (the default Schema) | Variables Demo |
-| gGSW_Testing | Skynet Brew Panel (the default Schema) | Variables Demo |
-| gGT_Boil_Left | Skynet Brew Panel (the default Schema) | Variables Demo |
-| gGT_Mash_Rest | Skynet Brew Panel (the default Schema) | Variables Demo |
-| gGV_HLT_Target | Skynet Brew Panel (the default Schema) | Variables Demo |
-| gGV_Strike_Target | Skynet Brew Panel (the default Schema) | Variables Demo |
-| gblVHop_Max | Skynet Brew Panel (the default Schema) | (no Tab) |
-| gGV_Kettle_Temp | Skynet Brew Panel (the default Schema) | (no Tab) |
+| gblS_Inter_Script | Skynet Panel (the default Schema) | Brewery |
+| gblS_Top_Text | Skynet Panel (the default Schema) | Brewery |
+| gblV_Delay_Seconds | Skynet Panel (the default Schema) | Brewery |
+| MLT_Out_Temp | Skynet Panel (the default Schema) | Brewery |
+| gG_Burner_Pic | Skynet Panel (the default Schema) | Variables Demo |
+| gGB_Pump_Lock | Skynet Panel (the default Schema) | Variables Demo |
+| gGB_Ready | Skynet Panel (the default Schema) | Variables Demo |
+| gGDT_Brew_Day | Skynet Panel (the default Schema) | Variables Demo |
+| gGDT_Last_Brew | Skynet Panel (the default Schema) | Variables Demo |
+| gGL_Brew_Notes | Skynet Panel (the default Schema) | Variables Demo |
+| gGMB_Ping | Skynet Panel (the default Schema) | Variables Demo |
+| gGPB_Jog_Pump | Skynet Panel (the default Schema) | Variables Demo |
+| gGS_Batch_Status | Skynet Panel (the default Schema) | Variables Demo |
+| gGS_Brewer | Skynet Panel (the default Schema) | Variables Demo |
+| gGSW_Testing | Skynet Panel (the default Schema) | Variables Demo |
+| gGT_Boil_Left | Skynet Panel (the default Schema) | Variables Demo |
+| gGT_Mash_Rest | Skynet Panel (the default Schema) | Variables Demo |
+| gGV_HLT_Target | Skynet Panel (the default Schema) | Variables Demo |
+| gGV_Strike_Target | Skynet Panel (the default Schema) | Variables Demo |
+| gblVHop_Max | Skynet Panel (the default Schema) | (no Tab) |
+| gGV_Kettle_Temp | Skynet Panel (the default Schema) | (no Tab) |
 | gblS_Advance_Label | Two Vessel Brewery (sample) | Brewhouse |
 | gblS_Hop_Warning | Two Vessel Brewery (sample) | Brewhouse |
 | gblS_Step_Text | Two Vessel Brewery (sample) | Brewhouse |

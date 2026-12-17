@@ -1,6 +1,6 @@
 # Pipes, hoses and reducers
 
-In Skynet Brewery you can easily add interactive **Pipes**, **Hoses**, **Pumps** and **Valves**. If they are electro-mechanical (a pump or a powered valve), turning them on makes flow run from a source, through the inlet side of a pump, and out into the Pipe or Hose on its outlet side. The moving flow shows on the screen while it really runs.
+In Skynet Panel you can easily add interactive **Pipes**, **Hoses**, **Pumps** and **Valves**. If they are electro-mechanical (a pump or a powered valve), turning them on makes flow run from a source, through the inlet side of a pump, and out into the Pipe or Hose on its outlet side. The moving flow shows on the screen while it really runs.
 
 ## IPs only show in Edit layout
 

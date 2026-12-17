@@ -9,7 +9,7 @@ Do the steps in order and tick each box as you go. It takes about 20 minutes.
 
 For a Raspberry Pi, use ReadMe_Raspberry_Pi.txt instead.
 
-(There is also an automatic installer, install-skynet-brewer.sh, that does most of
+(There is also an automatic installer, install-skynet-panel.sh, that does most of
 these steps for you. This ReadMe is the step-by-step way, so you know exactly what
 is on your computer. Use one or the other, not both.)
 
@@ -234,7 +234,7 @@ STEP 6. RUN THE FIRST TIME INSTALL FILE
         [2/6] checks Node.js
         [3/6] gets the USB board support from the internet (about a minute)
         [4/6] lets you use USB boards (asks for your password)
-        [5/6] puts "Skynet Brewer" on your Desktop and in the applications menu
+        [5/6] puts "Skynet Panel" on your Desktop and in the applications menu
         [6/6] starts the panel and shows its address for your phone
   [ ] After a few seconds your browser opens  http://localhost:8080  with the panel.
 
@@ -283,7 +283,7 @@ STEP 7. CREATE THE ADMIN ACCOUNT (FIRST TIME ONLY)
 
 STEP 8. STARTING THE PANEL EVERY DAY
 ------------------------------------
-  [ ] Double-click "Skynet Brewer" on the Desktop, or pick it from the applications
+  [ ] Double-click "Skynet Panel" on the Desktop, or pick it from the applications
       menu. A terminal window opens and the browser shows the panel.
       On Ubuntu, the first time: right-click the Desktop icon and choose
       "Allow Launching".
@@ -291,7 +291,7 @@ STEP 8. STARTING THE PANEL EVERY DAY
   [ ] To stop the panel: press Ctrl + C in its window, or close the window.
 
   Want it to start by itself whenever the computer starts? Run the automatic
-  installer as  bash install-skynet-brewer.sh --service  or follow step 8 of
+  installer as  bash install-skynet-panel.sh --service  or follow step 8 of
   ReadMe_Raspberry_Pi.txt, which works the same on any Linux PC.
 
 

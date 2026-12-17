@@ -1,6 +1,6 @@
 # Getting started
 
-Welcome to the **Brew Panel**, the brewery control program for the Skynet Brewery. It runs on the Raspberry Pi (the "brain") and you use it from any browser: a PC, Mac, tablet, Android phone or iPhone, in Chrome, Edge, Safari, Firefox or DuckDuckGo.
+Welcome to the **Skynet Panel**, the brewery control program. It runs on the Raspberry Pi (the "brain") and you use it from any browser: a PC, Mac, tablet, Android phone or iPhone, in Chrome, Edge, Safari, Firefox or DuckDuckGo.
 
 The Pi keeps everything: the layout of your screens, your processes, pictures, sounds, the brew log and this manual. Every screen you open shows the same live brewery, and processes keep running when every browser is closed.
 

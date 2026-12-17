@@ -1,4 +1,4 @@
-// ESP32_Bridge - WiFi or Ethernet bridge between Brew Panel and an Arduino Mega (docs/DEVICE_PROTOCOL.md)
+// ESP32_Bridge - WiFi or Ethernet bridge between Skynet Panel and an Arduino Mega (docs/DEVICE_PROTOCOL.md)
 // MIT License Granted - Copyright (c) OakBarn Brewery 2026
 // The server connects to this ESP32 on TCP port 4100. Every line is passed to the Mega on Serial2
 // and every line from the Mega is passed back, so the Mega runs the same Mega_BrewPanel sketch.

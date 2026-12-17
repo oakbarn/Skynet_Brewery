@@ -1,7 +1,7 @@
 :: MIT License Granted
 :: Copyright (c) OakBarn Brewery 2026
 :: Starts the Skynet BruControl Importer in its own clean window (Rule 15.4), running in the Background (Rule 6.32). It reads your BruControl config file and
-:: never changes BruControl or its files. Put on the same computer as BruControl. Needs Node.js (Skynet Brewer installs it).
+:: never changes BruControl or its files. Put on the same computer as BruControl. Needs Node.js (Skynet Panel installs it).
 @echo off
 title Skynet BruControl Importer
 set "PANEL=C:\Brewing\BrewPanel"
@@ -24,7 +24,7 @@ exit /b 1
 
 :nonode
 echo.
-echo  The Importer needs Node.js. Double-click  Skynet Brewer  once (it installs Node.js), then try again.
+echo  The Importer needs Node.js. Double-click  Skynet Panel  once (it installs Node.js), then try again.
 echo.
 pause
 exit /b 1

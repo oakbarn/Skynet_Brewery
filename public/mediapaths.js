@@ -1,4 +1,4 @@
-// Two-part paths (OakBarn Brewery, 2026-11-13, ReadMe markup "Skynet Brew Panel 1 a" page 17, Rule 7.23):
+// Two-part paths (OakBarn Brewery, 2026-11-13, ReadMe markup "Skynet Panel 1 a" page 17, Rule 7.23):
 // "All Paths will have two fields .path and .file. The path has two defaults (SkyNet and User). Skynet cannot be changed and is where
 // Skynet Pictures reside, User is where the User puts his. There needs be audio and graphics separation as well so 2 Skynet default
 // (1 Audio, 1 Graphic and same for User). When selecting a file the Path and file are combined so Generally the DDLBs will only contain

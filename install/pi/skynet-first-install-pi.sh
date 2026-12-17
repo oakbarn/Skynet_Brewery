@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # MIT License Granted. Copyright (c) OakBarn Brewery 2026
 #
-# Skynet Brewery - FIRST TIME INSTALL for a Raspberry Pi (the Brain).
+# Skynet Panel - FIRST TIME INSTALL for a Raspberry Pi (the Brain).
 # Run it once, after you have installed Node.js and unzipped the panel into ~/Brewing/BrewPanel:
 #     bash ~/Brewing/skynet-first-install-pi.sh
 # Do not put sudo in front; it asks for your password when it needs it.
@@ -26,7 +26,7 @@ stop() { printf '\n\033[31m%s\033[0m\n\n' "$*"; read -r -p "Press Enter to close
 [ "$(id -u)" = 0 ] && stop "Do not run this with sudo. Run it as yourself:  bash ~/Brewing/skynet-first-install-pi.sh"
 
 bold "==================================================="
-bold " Skynet Brewery - first time install (Raspberry Pi)"
+bold " Skynet Panel - first time install (Raspberry Pi)"
 bold "==================================================="
 
 # 1. Is the panel where it should be?
@@ -106,9 +106,9 @@ fi
 # 5. Start by itself at every boot (a systemd service)
 echo "[5/7] Setting the panel to start by itself whenever the Pi starts. Type your password if asked."
 sudo tee "/etc/systemd/system/$SERVICE.service" >/dev/null <<EOF
-# Skynet Brew Panel. Made by skynet-first-install-pi.sh
+# Skynet Panel. Made by skynet-first-install-pi.sh
 [Unit]
-Description=Skynet Brew Panel
+Description=Skynet Panel
 After=network-online.target
 Wants=network-online.target
 
@@ -139,8 +139,8 @@ if [ -d "$DESKTOP_DIR" ]; then
   cat > "$DESKTOP_DIR/skynet-brewer.desktop" <<EOF
 [Desktop Entry]
 Type=Application
-Name=Skynet Brewer
-Comment=Open the Skynet Brew Panel
+Name=Skynet Panel
+Comment=Open the Skynet Panel
 Exec=xdg-open http://localhost:$PORT
 Icon=$(desktop_s "$PANEL/install/icon.png")
 Terminal=false

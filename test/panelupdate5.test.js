@@ -32,7 +32,7 @@ for (const k of ['Brewing (Brew House)', 'Fermentation', 'Cleaning', 'Other (you
 assert.match(app, /\['stove', 'Stove Top \(Extract\)'\][^\n]*\['mashtun', 'All Grain with Mash Tun \(3 Vessels\)'\]/, 'Level from Stove Top to All Grain with Mash Tun');
 assert.ok(app.includes('➕ Add New Tab'), 'Add New Tab');
 assert.ok(app.includes('newBoard:'), 'a way to add a New board');
-assert.match(app, /brewDefaults/, 'the Skynet Brewer Level is kept');
+assert.match(app, /brewDefaults/, 'the Skynet Panel Level is kept');
 
 // ---- Close on pages, Add Interface lands on Interfaces, Menu tabs close back (Rule 2.60)
 assert.match(app, /const menuBack = \{\}/, 'a Menu tab remembers where it was opened from');

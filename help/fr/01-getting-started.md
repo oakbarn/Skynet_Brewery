@@ -1,6 +1,6 @@
 # Pour commencer {#getting-started}
 
-Bienvenue dans le **Brew Panel**, le programme de commande de brasserie de Skynet Brewery. Il tourne sur le Raspberry Pi (le « cerveau », le Brain) et vous l'utilisez depuis n'importe quel navigateur : un PC, un Mac, une tablette, un téléphone Android ou un iPhone, dans Chrome, Edge, Safari, Firefox ou DuckDuckGo.
+Bienvenue dans le **Skynet Panel**, le programme de commande de brasserie. Il tourne sur le Raspberry Pi (le « cerveau », le Brain) et vous l'utilisez depuis n'importe quel navigateur : un PC, un Mac, une tablette, un téléphone Android ou un iPhone, dans Chrome, Edge, Safari, Firefox ou DuckDuckGo.
 
 Le Pi garde tout : la disposition de vos écrans, vos Processes, vos images, vos sons, le journal de brassage et ce manuel. Chaque écran que vous ouvrez montre la même brasserie en direct, et les Processes continuent de tourner quand tous les navigateurs sont fermés.
 

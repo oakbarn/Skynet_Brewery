@@ -1,7 +1,7 @@
-; Skynet Brewer installer for Windows (MIT License, Copyright (c) OakBarn Brewery 2026)
+; Skynet Panel installer for Windows (MIT License, Copyright (c) OakBarn Brewery 2026)
 ;
-; Puts the Skynet Brew Panel in C:\Brewing\BrewPanel (changeable), writes Skynet_Brewer.bat there,
-; and adds a "Skynet Brewer" shortcut to the Desktop and the Start menu.
+; Puts the Skynet Panel in C:\Brewing\BrewPanel (changeable), writes Skynet_Brewer.bat there,
+; and adds a "Skynet Panel" shortcut to the Desktop and the Start menu.
 ; On an update a page asks what to do (Rule 9.8): 1 Start Fresh (a real fresh start: nothing of yours is kept, the Import
 ; folder is emptied too), 2 Modified Fresh Start (Schemas, Processes, users and brew log deleted; Default settings, own
 ; Profiles, Equipment Profiles, Recipes, own pictures and sounds, backups and Import kept), 3 update and reset all users, or
@@ -34,10 +34,10 @@ Unicode true
   !define VERSION "dev"
 !endif
 !ifndef OUTFILE
-  !define OUTFILE "Skynet_Brewer_Update.exe"
+  !define OUTFILE "Skynet_Panel_Update.exe"
 !endif
 !ifdef SIGN_SCRIPT
-  !uninstfinalize 'bash "${SIGN_SCRIPT}" "%1" "Uninstall Skynet Brewer.exe"'
+  !uninstfinalize 'bash "${SIGN_SCRIPT}" "%1" "Uninstall Skynet Panel.exe"'
   !ifdef MEDIA_SRC
     !finalize 'bash "${SIGN_SCRIPT}" "%1" "Full Setup .exe"'
   !else
@@ -51,20 +51,20 @@ Unicode true
 !define IMPORTER_BUILD_PORT "8096"
 !define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\SkynetBrewer"
 
-Name "Skynet Brewer"
+Name "Skynet Panel"
 OutFile "${OUTFILE}"
 ; The Full Setup (Rule 9.20) is this same Setup with the Skynet pictures and sounds inside. Only its names and texts differ here.
 !ifdef MEDIA_SRC
   !define SETUP_KIND "Full Setup"
-  !define SETUP_FILE "Skynet_Brewer_Full_Setup_${VERSION}.exe"
+  !define SETUP_FILE "Skynet_Panel_Full_Setup_${VERSION}.exe"
 !else
   !define SETUP_KIND "Update"
-  !define SETUP_FILE "Skynet_Brewer_Update_${VERSION}.exe"
+  !define SETUP_FILE "Skynet_Panel_Update_${VERSION}.exe"
 !endif
 InstallDir "C:\Brewing\BrewPanel"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
-BrandingText "Skynet Brewer ${SETUP_KIND} ${VERSION}"
+BrandingText "Skynet Panel ${SETUP_KIND} ${VERSION}"
 
 ; The file's Details (right-click > Properties > Details). Virus scanners trust a Setup more when these are filled in and
 ; the version is a real number that goes up with each build, so it is the build date and time: 2026.11.9.324 is
@@ -80,33 +80,33 @@ BrandingText "Skynet Brewer ${SETUP_KIND} ${VERSION}"
 !define VI_NUM "${VI_Y}.${VI_M}.${VI_D}.${VI_HM}"
 VIProductVersion "${VI_NUM}"
 VIFileVersion "${VI_NUM}"
-VIAddVersionKey "ProductName" "Skynet Brewer"
+VIAddVersionKey "ProductName" "Skynet Panel"
 VIAddVersionKey "CompanyName" "OakBarn Brewery"
 VIAddVersionKey "LegalCopyright" "Copyright (c) OakBarn Brewery 2026, MIT License"
 !ifdef MEDIA_SRC
-  VIAddVersionKey "FileDescription" "Skynet Brewer Full Setup (with pictures and sounds)"
+  VIAddVersionKey "FileDescription" "Skynet Panel Full Setup (with pictures and sounds)"
   VIAddVersionKey "InternalName" "SkynetBrewerFullSetup"
 !else
-  VIAddVersionKey "FileDescription" "Skynet Brewer Setup"
+  VIAddVersionKey "FileDescription" "Skynet Panel Setup"
   VIAddVersionKey "InternalName" "SkynetBrewerSetup"
 !endif
 VIAddVersionKey "FileVersion" "${VI_NUM}"
 VIAddVersionKey "ProductVersion" "${VERSION}"
 VIAddVersionKey "OriginalFilename" "${SETUP_FILE}"
-VIAddVersionKey "Comments" "Installs the Skynet Brew Panel (open source, https://github.com/oakbarn/Skynet_Brewery)"
+VIAddVersionKey "Comments" "Installs the Skynet Panel (open source, https://github.com/oakbarn/Skynet_Brewery)"
 
 !define MUI_ICON "skynet.ico"
 !define MUI_UNICON "skynet.ico"
 ; The opening screen shows the version, so the brewer can see which one this Setup installs (OakBarn Brewery, 2026-11-07)
 !ifdef MEDIA_SRC
-  !define MUI_WELCOMEPAGE_TITLE "Install Skynet Brewer (Full)"
-  !define WELCOME_WHAT "This puts the Skynet Brew Panel on this computer, with every Skynet picture, sound and Sample Schema, and adds a Skynet Brewer shortcut to your Desktop."
+  !define MUI_WELCOMEPAGE_TITLE "Install Skynet Panel (Full)"
+  !define WELCOME_WHAT "This puts the Skynet Panel on this computer, with every Skynet picture, sound and Sample Schema, and adds a Skynet Panel shortcut to your Desktop."
 !else
-  !define MUI_WELCOMEPAGE_TITLE "Skynet Brewer Update"
-  !define WELCOME_WHAT "This puts the Skynet Brew Panel on this computer and adds a Skynet Brewer shortcut to your Desktop."
+  !define MUI_WELCOMEPAGE_TITLE "Skynet Panel Update"
+  !define WELCOME_WHAT "This puts the Skynet Panel on this computer and adds a Skynet Panel shortcut to your Desktop."
 !endif
 !ifdef MEDIA_SRC
-  !define WELCOME_UPDATE "This is a Full install: it overwrites everything. To update a Skynet that is already installed, use the Update Setup (Skynet_Brewer_Update) instead."
+  !define WELCOME_UPDATE "This is a Full install: it overwrites everything. To update a Skynet that is already installed, use the Update Setup (Skynet_Panel_Update) instead."
 !else
   !define WELCOME_UPDATE "Updating? The next page lets you pick: keep everything, reset all users, or Start Fresh."
 !endif
@@ -139,8 +139,8 @@ VIAddVersionKey "Comments" "Installs the Skynet Brew Panel (open source, https:/
   Page custom UpdateChoicePage UpdateChoiceLeave
 !endif
 !insertmacro MUI_PAGE_INSTFILES
-; Finish page: "Start the BruControl Importer now" beside "Start Skynet Brewer now", only when the Importer was added.
-; Only one of the two can be ticked; Start Skynet Brewer is ticked to begin with (OakBarn Brewery, 2026-11-08).
+; Finish page: "Start the BruControl Importer now" beside "Start Skynet Panel now", only when the Importer was added.
+; Only one of the two can be ticked; Start Skynet Panel is ticked to begin with (OakBarn Brewery, 2026-11-08).
 ; The Importer is back in this one Setup (OakBarn Brewery, 2026-12-14: "Keep it one exe", Rule 15.4).
 !define MUI_PAGE_CUSTOMFUNCTION_SHOW FinishShow
 !define MUI_PAGE_CUSTOMFUNCTION_LEAVE FinishLeave
@@ -200,7 +200,7 @@ Function NeedNode
   ${If} $R9 == 1
     Return
   ${EndIf}
-  MessageBox MB_YESNOCANCEL|MB_ICONQUESTION "Skynet Brewer runs on Node.js (free), and this computer does not have it, or has an old one.$\r$\n$\r$\nYes: install Node.js now. Windows may ask for permission.$\r$\nNo: open the Node.js download page instead, and carry on.$\r$\nCancel: stop." /SD IDNO IDYES install IDNO page
+  MessageBox MB_YESNOCANCEL|MB_ICONQUESTION "Skynet Panel runs on Node.js (free), and this computer does not have it, or has an old one.$\r$\n$\r$\nYes: install Node.js now. Windows may ask for permission.$\r$\nNo: open the Node.js download page instead, and carry on.$\r$\nCancel: stop." /SD IDNO IDYES install IDNO page
     Abort "Stopped. Nothing was changed."
   install:
     DetailPrint "Installing Node.js with winget (this can take a few minutes)..."
@@ -210,7 +210,7 @@ Function NeedNode
     ${If} $R9 == 1
       Return
     ${EndIf}
-    MessageBox MB_OK|MB_ICONEXCLAMATION "Node.js could not be installed automatically. The download page opens next: install the LTS version, then start Skynet Brewer from the Desktop." /SD IDOK
+    MessageBox MB_OK|MB_ICONEXCLAMATION "Node.js could not be installed automatically. The download page opens next: install the LTS version, then start Skynet Panel from the Desktop." /SD IDOK
   page:
     ExecShell "open" "https://nodejs.org/en/download"
 FunctionEnd
@@ -232,7 +232,7 @@ Function ${UN}WaitForPanelStopped
   !endif
   ${If} ${FileExists} "$StopScript"
   ${AndIf} ${FileExists} "$INSTDIR\server.js"
-    DetailPrint "Stopping Skynet Brewer if it is running..."
+    DetailPrint "Stopping Skynet Panel if it is running..."
     nsExec::ExecToLog '"$SYSDIR\cmd.exe" /c "set "PATH=$PROGRAMFILES64\nodejs;%PATH%" & node "$StopScript" "$INSTDIR""'
     Pop $0
   ${EndIf}
@@ -302,7 +302,7 @@ Function UpdateChoicePage
     Abort   ; a new install: nothing to choose
   ${EndIf}
   Call FindBrewDir
-  !insertmacro MUI_HEADER_TEXT "Skynet Brewer is already installed" "Pick what this update does. Your choice is used only after you click Install."
+  !insertmacro MUI_HEADER_TEXT "Skynet Panel is already installed" "Pick what this update does. Your choice is used only after you click Install."
   nsDialogs::Create 1018
   Pop $0
   ${If} $0 == error
@@ -350,7 +350,7 @@ Function FullFoundPage
     Abort   ; a new install: no warning
   ${EndIf}
   Call FindBrewDir
-  !insertmacro MUI_HEADER_TEXT "Skynet Brewer is already installed" "This is the Full install. It will OVERWRITE everything."
+  !insertmacro MUI_HEADER_TEXT "Skynet Panel is already installed" "This is the Full install. It will OVERWRITE everything."
   nsDialogs::Create 1018
   Pop $0
   ${If} $0 == error
@@ -508,7 +508,7 @@ Function StartFresh
 FunctionEnd
 
 ; ---------------------------------------------------------------- Install
-Section "Skynet Brew Panel" SecMain
+Section "Skynet Panel" SecMain
   SectionIn RO
   ${GetTime} "" "L" $0 $1 $2 $3 $4 $5 $6
   StrCpy $Stamp "$2$1$0T$4$5$6"   ; ISO 8601, for example 20261023T113005
@@ -636,16 +636,16 @@ Section "Skynet Brew Panel" SecMain
 !else
   ; A panel with no Skynet pictures yet (a new computer that used this Update Setup): the Full Setup has them all (Rule 9.22)
   ${IfNot} ${FileExists} "$INSTDIR\media\Images\Skynet\*.*"
-    DetailPrint "No Skynet pictures and sounds yet. On a new computer use the Skynet Brewer Full Setup: it has every picture, sound and"
+    DetailPrint "No Skynet pictures and sounds yet. On a new computer use the Skynet Panel Full Setup: it has every picture, sound and"
     DetailPrint "Sample Schema (https://github.com/oakbarn/Skynet_Brewery/releases/latest). Each Update Setup then brings what is new."
   ${EndIf}
 !endif
 
   ; The start file. It finds this folder by itself, and installs Node.js if it is ever missing.
   CopyFiles /SILENT "$INSTDIR\install\windows\Skynet_Brewer.bat" "$INSTDIR\Skynet_Brewer.bat"
-  ; Stops the Brain running in the Background (Rule 6.32): Start menu > Skynet Brewer > Stop the Skynet Brain
+  ; Stops the Brain running in the Background (Rule 6.32): Start menu > Skynet Panel > Stop the Skynet Brain
   CopyFiles /SILENT "$INSTDIR\install\windows\Skynet_Stop_Brain.bat" "$INSTDIR\Skynet_Stop_Brain.bat"
-  ; Opens the panel window (Rule 6.32): Start menu > Skynet Brewer > Skynet Panel. Starts the Brain first if it is not running.
+  ; Opens the panel window (Rule 6.32): Start menu > Skynet Panel > Open Skynet Panel. Starts the Brain first if it is not running.
   CopyFiles /SILENT "$INSTDIR\install\windows\Skynet_Panel.bat" "$INSTDIR\Skynet_Panel.bat"
   ; The Import folder, always made (Fritz, 2026-11-06): the Brewing folder's Import subfolder (C:\Brewing\Import when the
   ; panel is in C:\Brewing\BrewPanel). The BruControl Importer (Rule 15.4) saves its Schema files there, and BeerSmith or other
@@ -656,17 +656,19 @@ Section "Skynet Brew Panel" SecMain
 
   ; Shortcuts. "Start in" is the panel folder.
   SetOutPath "$INSTDIR"
-  CreateShortCut "$DESKTOP\Skynet Brewer.lnk" "$INSTDIR\Skynet_Brewer.bat" "" "$INSTDIR\install\windows\skynet.ico" 0
-  ; One icon on the Desktop (OakBarn Brewery, 2026-12-02: "exe putting 2 desktop icons on the desktop"; picked Skynet Brewer only,
-  ; Rule 6.32). Skynet Panel stays in the Start menu; the Desktop one an earlier Setup made is taken away.
-  Delete "$DESKTOP\Skynet Panel.lnk"
-  CreateDirectory "$SMPROGRAMS\Skynet Brewer"
-  CreateShortCut "$SMPROGRAMS\Skynet Brewer\Skynet Brewer.lnk" "$INSTDIR\Skynet_Brewer.bat" "" "$INSTDIR\install\windows\skynet.ico" 0
-  CreateShortCut "$SMPROGRAMS\Skynet Brewer\Skynet Panel.lnk" "$INSTDIR\Skynet_Panel.bat" "" "$INSTDIR\install\windows\skynet.ico" 0 SW_SHOWMINIMIZED
-  CreateShortCut "$SMPROGRAMS\Skynet Brewer\Stop the Skynet Brain.lnk" "$INSTDIR\Skynet_Stop_Brain.bat" "" "$INSTDIR\install\windows\skynet.ico" 0
+  CreateShortCut "$DESKTOP\Skynet Panel.lnk" "$INSTDIR\Skynet_Brewer.bat" "" "$INSTDIR\install\windows\skynet.ico" 0
+  ; One icon on the Desktop (OakBarn Brewery, 2026-12-02: "exe putting 2 desktop icons on the desktop"; one icon only,
+  ; Rule 6.32). Open Skynet Panel stays in the Start menu. The product is called Skynet Panel (OakBarn Brewery, 2026-12-17: "We
+  ; should call it Skynet Panel"): the Skynet Brewer icon, Start menu folder and Uninstall an earlier Setup made are taken away.
+  Delete "$DESKTOP\Skynet Brewer.lnk"
+  RMDir /r "$SMPROGRAMS\Skynet Brewer"
+  CreateDirectory "$SMPROGRAMS\Skynet Panel"
+  CreateShortCut "$SMPROGRAMS\Skynet Panel\Skynet Panel.lnk" "$INSTDIR\Skynet_Brewer.bat" "" "$INSTDIR\install\windows\skynet.ico" 0
+  CreateShortCut "$SMPROGRAMS\Skynet Panel\Open Skynet Panel.lnk" "$INSTDIR\Skynet_Panel.bat" "" "$INSTDIR\install\windows\skynet.ico" 0 SW_SHOWMINIMIZED
+  CreateShortCut "$SMPROGRAMS\Skynet Panel\Stop the Skynet Brain.lnk" "$INSTDIR\Skynet_Stop_Brain.bat" "" "$INSTDIR\install\windows\skynet.ico" 0
   Call AskImporter
-  CreateShortCut "$SMPROGRAMS\Skynet Brewer\Panel folder.lnk" "$INSTDIR"
-  CreateShortCut "$SMPROGRAMS\Skynet Brewer\Uninstall Skynet Brewer.lnk" "$INSTDIR\Uninstall Skynet Brewer.exe"
+  CreateShortCut "$SMPROGRAMS\Skynet Panel\Panel folder.lnk" "$INSTDIR"
+  CreateShortCut "$SMPROGRAMS\Skynet Panel\Uninstall Skynet Panel.lnk" "$INSTDIR\Uninstall Skynet Panel.exe"
 
   ; USB boards (Arduino Mega and friends) need the serialport package. Not fatal if there is no internet.
   Call FindNode
@@ -679,13 +681,14 @@ Section "Skynet Brew Panel" SecMain
     ${EndIf}
   ${EndIf}
 
-  WriteUninstaller "$INSTDIR\Uninstall Skynet Brewer.exe"
-  WriteRegStr HKCU "${UNINST_KEY}" "DisplayName" "Skynet Brewer"
+  WriteUninstaller "$INSTDIR\Uninstall Skynet Panel.exe"
+  Delete "$INSTDIR\Uninstall Skynet Brewer.exe"
+  WriteRegStr HKCU "${UNINST_KEY}" "DisplayName" "Skynet Panel"
   WriteRegStr HKCU "${UNINST_KEY}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKCU "${UNINST_KEY}" "Publisher" "OakBarn Brewery"
   WriteRegStr HKCU "${UNINST_KEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${UNINST_KEY}" "DisplayIcon" "$INSTDIR\install\windows\skynet.ico"
-  WriteRegStr HKCU "${UNINST_KEY}" "UninstallString" '"$INSTDIR\Uninstall Skynet Brewer.exe"'
+  WriteRegStr HKCU "${UNINST_KEY}" "UninstallString" '"$INSTDIR\Uninstall Skynet Panel.exe"'
   WriteRegDWORD HKCU "${UNINST_KEY}" "NoModify" 1
   WriteRegDWORD HKCU "${UNINST_KEY}" "NoRepair" 1
 SectionEnd
@@ -701,7 +704,7 @@ Function AskImporter
   ${EndIf}
   add:
     CopyFiles /SILENT "$INSTDIR\install\windows\Skynet_Importer.bat" "$INSTDIR\Skynet_Importer.bat"
-    CreateShortCut "$SMPROGRAMS\Skynet Brewer\Skynet BruControl Importer.lnk" "$INSTDIR\Skynet_Importer.bat" "" "$INSTDIR\install\windows\importer.ico" 0
+    CreateShortCut "$SMPROGRAMS\Skynet Panel\Skynet BruControl Importer.lnk" "$INSTDIR\Skynet_Importer.bat" "" "$INSTDIR\install\windows\importer.ico" 0
     CreateShortCut "$DESKTOP\Skynet BruControl Importer.lnk" "$INSTDIR\Skynet_Importer.bat" "" "$INSTDIR\install\windows\importer.ico" 0
     ; and one in the Import folder, where its Schema files go (Fritz, 2026-11-06)
     CreateShortCut "$BrewDir\Import\Skynet BruControl Importer.lnk" "$INSTDIR\Skynet_Importer.bat" "" "$INSTDIR\install\windows\importer.ico" 0
@@ -710,7 +713,7 @@ Function AskImporter
     Return
   leave:
     Delete "$INSTDIR\Skynet_Importer.bat"
-    Delete "$SMPROGRAMS\Skynet Brewer\Skynet BruControl Importer.lnk"
+    Delete "$SMPROGRAMS\Skynet Panel\Skynet BruControl Importer.lnk"
     Delete "$DESKTOP\Skynet BruControl Importer.lnk"
     Delete "$BrewDir\Import\Skynet BruControl Importer.lnk"
 FunctionEnd
@@ -743,7 +746,7 @@ FunctionEnd
 !insertmacro CoreWritable "un."
 
 ; No Start with Windows question (OakBarn Brewery, 2026-11-30: "remove that option on any exe"): a user can put a shortcut in their own
-; Startup folder (Help 190 says how). The Setup never adds or removes one; Uninstall still removes the Skynet Brewer one, as it deletes
+; Startup folder (Help 190 says how). The Setup never adds or removes one; Uninstall still removes the Skynet Panel one, as it deletes
 ; everything
 Function StartPanel
   ExecShell "open" "$INSTDIR\Skynet_Brewer.bat"
@@ -751,7 +754,7 @@ FunctionEnd
 
 ; The Finish page's "Start the BruControl Importer now" tick box. It sits under "Show the install notes" (130u = the
 ; Modern UI's 110u for that box + 20u) and is only there when you answered Yes to the BruControl question.
-; It and "Start Skynet Brewer now" are one or the other: ticking one unticks the other, so only one program starts.
+; It and "Start Skynet Panel now" are one or the other: ticking one unticks the other, so only one program starts.
 Function FinishShow
   StrCpy $OpenImporter ""
   ${If} $ImporterAdded == 1
@@ -784,7 +787,7 @@ Function FinishLeave
   ${If} $OpenImporter != ""
     ${NSD_GetState} $OpenImporter $0
     ${If} $0 == ${BST_CHECKED}
-      ; the Importer only: make sure Skynet Brewer does not start too
+      ; the Importer only: make sure Skynet Panel does not start too
       ${NSD_Uncheck} $mui.FinishPage.Run
       ExecShell "open" "$INSTDIR\Skynet_Importer.bat"
     ${EndIf}
@@ -797,7 +800,7 @@ FunctionEnd
 ; and the BruControl Importer must be stopped first, or Windows can't delete the files they have open (the brew log).
 Section "Uninstall"
   Call un.FindBrewDir
-  MessageBox MB_YESNO|MB_ICONSTOP|MB_DEFBUTTON2 "WARNING: UNINSTALL DELETES EVERYTHING.$\r$\n$\r$\nThese are deleted for good, with no backup:$\r$\n   - Skynet Brewer and the BruControl Importer ($INSTDIR)$\r$\n   - every Schema, Tab, Device, Widget and setting, Profile and Recipe$\r$\n   - every user, password and sign-in, the brew log and saved values$\r$\n   - every Process and the backups folders$\r$\n   - every picture and sound, your own and the Skynet ones$\r$\n   - everything in the Import folder ($BrewDir\Import), your BruControl files too$\r$\n$\r$\nNot removed: helper programs you installed, like Node.js or Tailscale. Remove them in Settings > Apps if you no longer want them.$\r$\n$\r$\nTo keep something, click No, copy it somewhere else, then uninstall again.$\r$\n$\r$\nYes: delete it all.$\r$\nNo: stop. Nothing is deleted." /SD IDYES IDYES go
+  MessageBox MB_YESNO|MB_ICONSTOP|MB_DEFBUTTON2 "WARNING: UNINSTALL DELETES EVERYTHING.$\r$\n$\r$\nThese are deleted for good, with no backup:$\r$\n   - Skynet Panel and the BruControl Importer ($INSTDIR)$\r$\n   - every Schema, Tab, Device, Widget and setting, Profile and Recipe$\r$\n   - every user, password and sign-in, the brew log and saved values$\r$\n   - every Process and the backups folders$\r$\n   - every picture and sound, your own and the Skynet ones$\r$\n   - everything in the Import folder ($BrewDir\Import), your BruControl files too$\r$\n$\r$\nNot removed: helper programs you installed, like Node.js or Tailscale. Remove them in Settings > Apps if you no longer want them.$\r$\n$\r$\nTo keep something, click No, copy it somewhere else, then uninstall again.$\r$\n$\r$\nYes: delete it all.$\r$\nNo: stop. Nothing is deleted." /SD IDYES IDYES go
     Abort "Stopped. Nothing was deleted."
   go:
   Call un.WaitForPanelStopped
@@ -806,6 +809,8 @@ Section "Uninstall"
   Delete "$DESKTOP\Skynet Brewer.lnk"
   Delete "$DESKTOP\Skynet Panel.lnk"
   Delete "$DESKTOP\Skynet BruControl Importer.lnk"
+  Delete "$SMSTARTUP\Skynet Panel.lnk"
+  RMDir /r "$SMPROGRAMS\Skynet Panel"
   Delete "$SMSTARTUP\Skynet Brewer.lnk"
   RMDir /r "$SMPROGRAMS\Skynet Brewer"
   DeleteRegKey HKCU "${UNINST_KEY}"

@@ -38,7 +38,7 @@ Any language can be imported. Languages read right to left (Arabic, Hebrew, Pers
 
 ## Fonts
 
-The Help is drawn by the browser on your phone or PC, and phones, PCs and Macs have the letters of most languages. A screen plugged into the Raspberry Pi Brain may show empty boxes for Chinese, Japanese, Korean, Thai or Hindi. For those, the **Skynet Language Fonts Setup** (Windows) or **Skynet Language Fonts zip** on the Releases page, next to Skynet Brewer Setup, adds Google Noto fonts to the Brain. It only adds, and the main Setup stays small. The Brain then gives these fonts to every screen reading the Help.
+The Help is drawn by the browser on your phone or PC, and phones, PCs and Macs have the letters of most languages. A screen plugged into the Raspberry Pi Brain may show empty boxes for Chinese, Japanese, Korean, Thai or Hindi. For those, the **Skynet Language Fonts Setup** (Windows) or **Skynet Language Fonts zip** on the Releases page, next to Skynet Panel Setup, adds Google Noto fonts to the Brain. It only adds, and the main Setup stays small. The Brain then gives these fonts to every screen reading the Help.
 
 **🔤 Add Font to Brain** adds a font file of your own (.woff2, .woff, .ttf or .otf). Its first screen is a warning, with **▶ Next** to go on and **Abandon** to stop: fonts added this way are not tested and may not work, and right-to-left languages will not work. **Delete** takes a font off the Brain again (it is moved to `data/help_user_backups/fonts`).
 

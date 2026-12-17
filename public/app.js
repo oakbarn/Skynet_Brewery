@@ -85,7 +85,7 @@ import { qNeedsTurn, qShow, qUnitShown, qBoxShow, qBoxBack, qtyFamily, METRIC_PR
 import { EQUIP_FIELDS, deltaC, UNIT_SYSTEMS, VESSEL_TYPES, HEAT_KINDS, heatKindsFor, VALVE_SERVICE, SPARGE, MASH_STEPS, brewVolumes, volUnit, tempUnit, firstOfType, HOP_STANDS, hopStands, standOf, standReady } from './brewcalc.js';
 import { openLink } from './extlinks.js';
 import { errSplit, whyOf } from './errorfix.js';      // the Error Log entry's words in two (Error Text PDF, 2026-11-25)
-// Brew Panel browser app (plain JavaScript, works in Chrome, Edge, Safari, Firefox, DuckDuckGo)
+// Skynet Panel browser app (plain JavaScript, works in Chrome, Edge, Safari, Firefox, DuckDuckGo)
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const h = (tag, attrs = {}, ...kids) => {
@@ -543,7 +543,7 @@ async function load() {
   if (S.me.role === 'admin' && !touchRun()) load.told = false;
   $('#code').readOnly = !can('admin');
   rememberTheme(applyTheme(document, S.config.theme).key);     // the Look of this Schema (Rule 2.39)
-  $('#title').textContent = S.config.title || 'Skynet Brew Panel';
+  $('#title').textContent = S.config.title || 'Skynet Panel';
   showBreweryName();
   windowTitle();      // the window's title line: the Schema, then Official, the version, the time now and Update available (Panel Update 12)
   showPanelVer();
@@ -13417,7 +13417,7 @@ const F = {
   ipPoint: [['fitting', 'Type', 'fit'], ['rotate', 'Turn (degrees)', 'sel', ['0', '45', '90', '135', '180', '225', '270', '315']], ['attachTo', 'On vessel (moves with it; set by dropping the IP on a vessel)', 'vessel'], ['label', 'Name / label (e.g. Red pump out, MLT in, Drain)', 'text'],
     ['flowColor', 'Flow Color (flow that begins at this IP takes it, first of all)', 'flowc', 'ip'], ['labelVisible', 'Show label on screen', 'yn'], ['labelAlign', 'Label position', 'sel', ['below', 'above', 'top', 'center', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right']], ['labelColor', 'Label color', 'color'], ['labelBg', 'Label back color', 'color'], ['labelSize', 'Label size', 'num'],
     ['image', 'Background picture path', 'path', null, false, false, { tip: 'Empty: drawn shape.' }], ['text', 'Text on marker', 'text'], ['color', 'Color', 'color'], ['hideRun', 'Hide its label and picture too when not editing (the IP marker itself only shows in Edit layout)', 'yn'], ['workspace', 'Tab', 'ws'], ['x', 'X', 'num'], ['y', 'Y', 'num'], ['w', 'Width', 'num'], ['h', 'Height', 'num'], ['locked', 'Lock position (no drag or resize)', 'lock'], ['noUnlock', 'No Unlock (🔓 Unlock All passes it by; only its own 🔓 Unlock unlocks it)', 'bool']],
-  pipe: it => [['_about', 'In Skynet Brewery you can easily add interactive Pipes, Hoses, Pumps and Valves. If they are electro-mechanical (a pump or a powered valve), turning them on makes flow run from a source, through the inlet side of a pump, and out into the Pipe or Hose on its outlet side.', 'note'],
+  pipe: it => [['_about', 'In Skynet Panel you can easily add interactive Pipes, Hoses, Pumps and Valves. If they are electro-mechanical (a pump or a powered valve), turning them on makes flow run from a source, through the inlet side of a pump, and out into the Pipe or Hose on its outlet side.', 'note'],
     ['label', 'Label (never blank: it starts as its Name in small letters, pipe_1)', 'text'], ['labelVisible', 'Show label (in the middle of the pipe)', 'yn'],
     ['flowColor', 'Flow Color', 'flowc', 'pipe', false, 'b'],
     ['_flN', 'None = it follows the Tab Flow Color. Flow from a Tap Water Valve is always Blue, and flow that began at a Vessel with an Out flow color takes that color.', 'note'],
@@ -21884,7 +21884,7 @@ $('#saveSettings').onclick = guard(async () => { await savePanelForm(); await lo
 // Each browser remembers when to ask next (localStorage). A first visit waits one full interval,
 // so new users are not asked straight away.
 const DONATE_KEY = 'brewpanel.donateNext', DAY = 86400000;
-const DONATE_MSG = 'Enjoying the Brew Panel? It is free and built in spare time between brew days. If it has made brewing a bit easier for you, a few dollars of beer money for Fritz is always appreciated. Cheers!';
+const DONATE_MSG = 'Enjoying the Skynet Panel? It is free and built in spare time between brew days. If it has made brewing a bit easier for you, a few dollars of beer money for Fritz is always appreciated. Cheers!';
 const donation = () => ({ enabled: true, message: '', button: '', everyDays: 30, donatedDays: 180, ...(S.config.donation || {}), link: S.donateLink });   // the link is fixed on the server (lib/donation.js)
 const donateGet = () => { try { return Number(localStorage.getItem(DONATE_KEY)) || 0; } catch { return -1; } };
 const donateSnooze = days => { try { localStorage.setItem(DONATE_KEY, String(Date.now() + days * DAY)); } catch { } };
@@ -22486,7 +22486,7 @@ const NSI_TIP = {
   about: 'One line on what this Schema is for, for example "Keg Cleaning" or "Hot Side, 10 gallon". It shows in the Schema list. You may leave it blank.',
   newBoard: 'On: after ✔ Finish the Add Interface pop-up opens, so you can add a board (a Mega, an ESP32 ...) that no other Schema has. Then the Interfaces page shows it.',
   kind: 'What this Tab is for. Brewing (Brew House), Fermentation and Cleaning each offer their own Equipment Profiles and Processes. Other: any Tab of your own; its name is the Tab name above.',
-  level: 'How you brew on this Tab, from a Stove Top to All Grain with a Mash Tun. It picks the Processes offered below (a Stove Top has no mash). It starts on your Skynet Brewer Level, the one you picked last time.',
+  level: 'How you brew on this Tab, from a Stove Top to All Grain with a Mash Tun. It picks the Processes offered below (a Stove Top has no mash). It starts on your Skynet Panel Level, the one you picked last time.',
   profile: 'The Equipment Profile copied onto this Tab to start its build: its vessels, pumps, valves, pipes and numbers. After that the Tab keeps no link to it. None: none for now (☰ Menu > Equipment Profile later). ➕ Create New: the Equipment Profile Interview opens after ✔ Finish.',
   import: 'What is copied onto the Tab from the Equipment Profile. Import All: the whole Default Layout. Import Vessels: only its vessels and equipment, with their fittings. Import Manifold: only the valves, fittings and pipes between them. The Tab keeps no link to the profile: a change on either one never changes the other.',
   procs: 'Tick the Skynet Processes this Tab brews with. They are set in ☰ Menu > Brew Process, which writes them for your Devices. Untick one to leave it out.',
@@ -22534,7 +22534,7 @@ async function schemaInterview({ short = false } = {}) {
   const idUsed = d => d.id && have.some(x => String(x.id || '').toUpperCase() === String(d.id).toUpperCase());
   const boards = found.filter(d => !have.some(x => x.name.toLowerCase() === d.name.toLowerCase()) && !idUsed(d));
   const tabs = S.config.workspaces.filter(w => !w.build && !isHiddenTab(w));
-  // the Skynet Brewer Level: the Tab Level picked last time, else worked out from the Brewer Level of the Setup Interview (Rule 2.75)
+  // the Skynet Panel Level: the Tab Level picked last time, else worked out from the Brewer Level of the Setup Interview (Rule 2.75)
   const bdl = S.config.brewDefaults || {}, level0 = NSI_LEVELS.some(([k]) => k === bdl.brewLevel) ? bdl.brewLevel : nsiLevelOf(bdl.brewerLevel, bdl.brewerType) || 'mashtun';
   const a = { name: act.name, about: act.about || '', newBoard: false, more: 0 };
   boards.forEach((d, i) => { a['b' + i] = false; });
@@ -23035,7 +23035,7 @@ async function brainStopDialog(kind) {
   warn.push(off
     ? 'Nothing can start it again from a screen: someone has to turn the computer on by hand (a Raspberry Pi: unplug and plug in its power).'
     : close
-    ? 'To start it again, double-click Skynet Brewer on this computer.'
+    ? 'To start it again, double-click Skynet Panel on this computer.'
     : 'Only an Admin can start the Brain again: sign in on any screen, then click Start on the Standby page.');
   const title = off ? '⏼ Shut down the Brain\'s computer?' : close ? '⏻ Close Skynet Panel and the Brain?' : '💤 Put the Brain in Standby?';
   return new Promise(done => {
@@ -23098,9 +23098,9 @@ function showClosed(by, poweroff = false) {
     h('p', {}, by ? by + ' shut down the Brain\'s computer. Everything is Off.' : 'The Brain\'s computer was shut down. Everything is Off.'),
     h('p', { class: 'muted' }, 'You can close this browser tab. To start again, turn the Brain\'s computer on (a Raspberry Pi: unplug and plug in its power), then reload this page.')));
   document.body.append(h('div', { class: 'closedPage' },
-    h('h2', {}, 'Skynet Brewer is closed'),
+    h('h2', {}, 'Skynet Panel is closed'),
     h('p', {}, by ? `${by} closed the panel.` : 'The panel was closed.'),
-    h('p', { class: 'muted' }, 'You can close this browser tab. To start again, double-click Skynet Brewer on the Brain\'s computer, then reload this page.')));
+    h('p', { class: 'muted' }, 'You can close this browser tab. To start again, double-click Skynet Panel on the Brain\'s computer, then reload this page.')));
   window.close();      // works only when the panel opened this tab itself; otherwise the page above stays
 }
 // ---- Move Brain (Fritz, 2026-11-03, Rule 9.9, lib/brainmove.js): from a Windows, Linux or Mac computer Brain to a Raspberry Pi
@@ -23188,7 +23188,7 @@ function renderBrainMoveTab(box) {
     });
     portsBox.append(
       h('table', { class: 'grid' }, h('thead', {}, h('tr', {}, h('th', {}, 'USB port now'), h('th', {}, 'Interfaces (Schema)'), h('th', {}, 'Change to'))), tb),
-      !BM.ports.installed ? h('p', { class: 'bad' }, 'USB board support is not installed on this Brain yet, so it can\'t list its ports. Start Skynet Brewer once with the internet on.')
+      !BM.ports.installed ? h('p', { class: 'bad' }, 'USB board support is not installed on this Brain yet, so it can\'t list its ports. Start Skynet Panel once with the internet on.')
         : !now.length ? h('p', { class: 'muted' }, 'No USB boards are plugged into this Brain right now. Plug them in, then click Look again.') : '',
       saveBar(h('button', { onclick: lookAgain }, '🔄 Look again'), save));
   }
@@ -23228,7 +23228,7 @@ function showMoving(service) {
     h('h2', {}, '🚚 Moving in the old Brain'),
     h('p', {}, 'The panel stopped to put the old Brain\'s files in place.'),
     h('p', { class: 'muted' }, service ? 'It starts again by itself in a few seconds. Reload this page in about 15 seconds, sign in with the OLD Brain\'s user name and password, then open ☰ Menu > Move Brain > USB ports.'
-      : 'Start Skynet Brewer again on this Brain (double-click it), then reload this page, sign in with the OLD Brain\'s user name and password, and open ☰ Menu > Move Brain > USB ports.')));
+      : 'Start Skynet Panel again on this Brain (double-click it), then reload this page, sign in with the OLD Brain\'s user name and password, and open ☰ Menu > Move Brain > USB ports.')));
 }
 // Fritz, 2026-10-26: "the ☰ Menu should fill out with any tab or sub tab you can navigate to" (he could not find the
 // Interfaces). Under each page the ☰ lists its parts: the screen Tabs, each part of a long page (it scrolls there and
@@ -24668,7 +24668,7 @@ function renderAboutTab(box) {
   const item = (k, v) => [h('dt', {}, k), h('dd', {}, v)];
   box.append(h('h3', {}, 'About'), h('div', { class: 'menuNarrow' },
     h('dl', { class: 'aboutGrid' },
-      ...item('Panel', S.config.title || 'Skynet Brew Panel'),
+      ...item('Panel', S.config.title || 'Skynet Panel'),
       ...item('Panel version', panelVersionBox()),
       ...item('Report', h('button', { title: 'Report a bug, or a better French wording for a Help page, on GitHub or by email. Your Skynet version and browser are filled in.', onclick: () => reportDialog({}) }, '🐞 Report a problem')),      // Rule 2.61
       ...(S.importBuild ? [] : item('Official Skynet', officialBox())),
@@ -24686,7 +24686,7 @@ let verSmall = false; try { verSmall = localStorage.getItem('bp.verSmall') === '
 function showPanelVer() {
   const n = $('#panelVer'); n.classList.toggle('small', verSmall);
   n.textContent = verSmall ? '🏷' : panelVersionName();
-  n.title = verSmall ? `Skynet Brewer version ${panelVersionName()}. Click to show it.` : 'Skynet Brewer version. Click to make it a small icon. ☰ Menu > About says if it is the latest.';
+  n.title = verSmall ? `Skynet Panel version ${panelVersionName()}. Click to show it.` : 'Skynet Panel version. Click to make it a small icon. ☰ Menu > About says if it is the latest.';
   windowTitle();      // the title line's ✅ / ❌ follows the Official Skynet check
 }
 $('#panelVer').onclick = () => { verSmall = !verSmall; try { localStorage.setItem('bp.verSmall', verSmall ? '1' : '0'); } catch { } showPanelVer(); };
@@ -24747,7 +24747,7 @@ function officialBox() {
 let updateState = '';
 function windowTitle() {
   if (!S?.config) return;
-  const parts = [S.config.title || 'Skynet Brew Panel'];
+  const parts = [S.config.title || 'Skynet Panel'];
   if (!S.importBuild) {
     const st = S.official?.state, mark = st === 'official' ? '✅ ' : officialBad() ? '❌ ' : '';
     parts.push(mark + (S.panelVersion?.version || 'Not stamped'), createdStamp());
