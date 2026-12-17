@@ -20956,6 +20956,12 @@ async function setupInterview({ first = false } = {}) {
           const sizeFill = () => { if (!work.aio || (work.aioVol || '') === lastVol) return; lastVol = work.aioVol || ''; const sz2 = aioSizeOf(aioModelOf(aioModelsOf(S.config.brewDefaults), work.aioModel, work.graphic), work.aioVol, work.units); if (!sz2) return;
             Object.assign(work, sz2); for (const k of ['vheight', 'diameter']) { const i = box.querySelector(`[data-k="${k}"]`); if (i) i.value = sz2[k]; } };
           { const k0 = keep; keep = () => { try { readFields(work, box); } catch { } sizeFill(); k0(); lock(); }; }
+          // a compact top, so the whole box fits with no scroll bar (OakBarn Brewery, 2026-12-16, his Vessel # 2 picture: "compact the top
+          // and try to get rid of vertical scroll"): one heading line, Vessel # n, as Skynet will build it, with the inch fractions beside it
+          { const hs = body.querySelectorAll(':scope > .setupHead2');
+            if (hs.length >= 2) { hs[0].textContent = `${hs[0].textContent}, as Skynet will build it:`; hs[1].remove(); }
+            const top = h('div', { class: 'ivBoxTop' }); hs[0]?.before(top); if (hs[0]) top.append(hs[0]);
+            top.append(...inchFractions(a.units === 'Metric' ? 'Metric' : 'US')); }
           proc(); body.append(box);
           bindForm(box, ivVesselFields, work); lock(); placeLock(box);
           box.addEventListener('input', keep); box.addEventListener('change', keep);
