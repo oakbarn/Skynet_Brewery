@@ -18367,10 +18367,10 @@ try { $('#colorsOn').checked = localStorage.getItem(COLORS_KEY) !== 'off'; } cat
 function applyColors() { $('#code').closest('.codeWrap').classList.toggle('colored', colorsOn()); paintFind(); }
 $('#colorsOn').onchange = () => { try { localStorage.setItem(COLORS_KEY, colorsOn() ? 'on' : 'off'); } catch { } applyColors(); };
 applyColors();
-const KEY_SAMPLES = { cmd: 'if  wait  start  true', dev: 'Pump_Red  HLT_Temp', wid: 'tm_Mash  alm_Hops', vk: 'gGV_Strike  gGS_Note', var: 'new value x', proc: 'start sub_Fill',
+const KEY_SAMPLES = { cmd: 'if  wait  start  true', dev: 'Pump_Red  HLT_Temp', wid: 'tm_Mash  alm_Hops', vk: 'gV_Strike  gS_Note', var: 'new value x', proc: 'start sub_Fill',
   op: '=  +  -  <  and', str: '"Mash in"', num: '185.5  00:10:00', com: '// note  # note  /* note */', lab: '[Mash]  goto Mash', attr: 'tm_Mash.visible' };
 const KEY_WORDS = { elements: [{ name: 'Pump_Red', type: 'digitalOut' }, { name: 'HLT_Temp', type: 'temperature' }, { name: 'tm_Mash', type: 'timer' }, { name: 'alm_Hops', type: 'alarm' },
-  { name: 'gGV_Strike', type: 'gGlobal' }, { name: 'gGS_Note', type: 'gGlobal' }], processes: ['sub_Fill'] };
+  { name: 'gV_Strike', type: 'gGlobal' }, { name: 'gS_Note', type: 'gGlobal' }], processes: ['sub_Fill'] };
 $('#colorKey').onclick = () => {
   const box = $('#keyList'); box.innerHTML = '';
   for (const [c, label] of LEGEND) {
@@ -19105,8 +19105,8 @@ async function globalDialog(work, orig) {
     title.replaceChildren(work.kind ? `${VAR_KINDS[work.kind]} Properties` : 'New gGlobal', ' ', helpIcon(G_HELP, () => { if (snap() !== snap0 && !confirm('Leave without saving your changes, and open Help?')) return false; close(); }));
     body.replaceChildren();
     // Step 2: the Name (no ⬆ and no ⬢, never blank, unique: Rule 18.4)
-    body.append(row('Name', box('name', { placeholder: 'e.g. gblV_Strike_Temp' }, x => x)),
-      note(`Can't be blank, no spaces, unique. A Process uses it by this Name: ${work.name || 'gblV_Strike_Temp'}.value`));
+    body.append(row('Name', box('name', { placeholder: 'e.g. gV_Strike_Temp' }, x => x)),
+      note(`Can't be blank, no spaces, unique. A Process uses it by this Name: ${work.name || 'gV_Strike_Temp'}.value`));
     // Step 3: the Kind. Once picked it is fixed.
     if (!work.kind) {
       const s = h('select', {}, h('option', { value: '' }, '(pick a Kind)'), ...Object.entries(VAR_KINDS).map(([k, n]) => h('option', { value: k }, n)));
@@ -24121,7 +24121,7 @@ function tapWaterSection(admin) {
 // or buttons for testing and setting up"; Rule 16.15; public/watertabs.js) ----
 // One way, used by the Setup Interview (once its build is saved) and by ☰ Menu > Water and SPG Tabs: the Transfer Profile rows (Tap
 // Water to each vessel, each vessel to the others; rows already there are kept), a Fill Process and button for each vessel with its
-// Override (Rule 16.11), and with SPG the SPG Tab: each path's gblV_SPG_ gGlobal (Rule 1.19: only to view it or set it by hand) and
+// Override (Rule 16.11), and with SPG the SPG Tab: each path's gV_SPG_ gGlobal (Rule 1.19: only to view it or set it by hand) and
 // the SPG Calibrate button. Nothing already there is added again, and no Process is ever written over (they are shared by every Schema).
 let ivBrewProcess = null;      // ☰ Menu > Brew Process's steps, jobs and Templates, read once for the Setup Interview
 let waterAfterSave = null;      // the Setup Interview's pick, made once its build is saved
@@ -24131,7 +24131,7 @@ async function makeWaterTabs(pick) {
   if (editing) throw new Error('Save or Exit Edit layout first, then make the Water Tab');
   const vessels = waterVessels(S.config.graphics);
   if (!vessels.length) throw new Error('This Schema has no vessels on a Tab yet: build and save them first');
-  // 1. the Transfer Profile rows; their gblV_SPG_ gGlobals are made with them (lib/xferglobals.js)
+  // 1. the Transfer Profile rows; their gV_SPG_ gGlobals are made with them (lib/xferglobals.js)
   const r = await api('PUT', '/ui/transfers', { transfers: suggestTransfers(vessels, S.config.transfers ?? []) });
   await load();
   const rows = r.transfers;

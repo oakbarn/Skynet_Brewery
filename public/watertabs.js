@@ -31,9 +31,9 @@ export function fillProcText(v, rows) {
     `//The "Fill ${l}" button on the Water Tab (Rule 16.15): it asks how much, in your Units, then fills the ${l} by time with the`,
     `//Transfer Profile row "${r.name}": the volumes are confirmed, the manifold is set, the flow is timed by its SPG, and the Measured Volume is asked after.`,
     'new value vVFill = 0',
-    `ask "How much water into the ${l}? Type it in " + skn_rcp_Volume_Units + ", then press Done." gblV_Fill_Volume`,
-    'vVFill = gblV_Fill_Volume',
-    'if skn_rcp_Volume_Units == "gal"', '\tvVFill = gblV_Fill_Volume * skn_const_L_p_Gal', 'endif',
+    `ask "How much water into the ${l}? Type it in " + skn_rcp_Volume_Units + ", then press Done." gV_Fill_Volume`,
+    'vVFill = gV_Fill_Volume',
+    'if skn_rcp_Volume_Units == "gal"', '\tvVFill = gV_Fill_Volume * skn_const_L_p_Gal', 'endif',
     `transfer "${say(r.name)}", vVFill`, ''].join('\n');
 }
 
@@ -94,7 +94,7 @@ export function waterPlan({ vessels, rows, pick, have = {}, procName = (n => n) 
       fontSize: 20, bold: true, color: '#ffffff', backColor: '#c0392b', align: 'Center', process: p, showWhen: 'water' });
     y += 100;
   }
-  if (!els.some(e => e.name === 'gblV_Fill_Volume')) add.elements.push({ name: 'gblV_Fill_Volume', type: 'gGlobal', kind: 'value', initial: 0 });
+  if (!els.some(e => e.name === 'gV_Fill_Volume')) add.elements.push({ name: 'gV_Fill_Volume', type: 'gGlobal', kind: 'value', initial: 0 });
   if (!wantsSpg(pick)) return add;
   // the SPG Tab: each path's gGlobal (Rule 1.19: only to view it or set it by hand), Tap Water first, then each vessel's transfers
   add.tabs.push(SPG_TAB);

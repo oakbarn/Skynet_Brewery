@@ -5,13 +5,14 @@ Every page works the same way, and every answer is kept a moment after you give 
 
 ## The columns on every line
 
+Words you can't change (BruControl name, Display Name, Interface, Port, Skynet Name ...) are grey; the boxes you can change are not.
+
 | Column | What it is |
 |---|---|
 | Display Name | the words BruControl showed with the item; greyed when there was none (then its BruControl name is shown) |
-| ✔ | tick it to copy the Display Name into the Label box |
-| Label | your own words for it (HLT, Mash Tun ...). It is the Label in Skynet and part of its suggested name. Never blank |
+| Label | your own words for it (HLT, Mash Tun ...). It starts as the Display Name (or the BruControl name when there is none); change it here. It is the Label in Skynet, the Voice Command is made from it, and it is part of the suggested name. Never blank |
 | Show | ticked: the Label is shown with it on the Tab. It starts as BruControl showed the name |
-| Skynet Name | the suggested Skynet name made with your Label; it changes as you type. Until you type a Label it is made with the Display Name, greyed |
+| Skynet Name | the suggested Skynet name made with your Label; it changes as you type |
 | Import | ticked to start: the item is imported. Untick it to leave the item totally out, of the Schema and of the import file (its line is dimmed, and its Label may stay blank) |
 
 The **Pumps** and **Electric Temperature Control** pages start with a note on the Label (it is usually the Voice Command as well). Several BruControl

@@ -156,7 +156,7 @@ body.wideStep main { max-width: none; padding-left: 16px; padding-right: 16px; }
 /* the vessels are named, sided, added and removed on the Vessels step now (OakBarn Brewery, 2026-11-08); here only their template */
 #cnVessels .cnTable, #cnAddVessel { display: none; }
 .noDisplay { color: #8a8a8a; font-style: italic; }
-.itemTable .itemLabel { width: 12em; }
+.itemTable .itemLabel { width: 18em; }      /* wider (OakBarn Brewery markup, 2026-12-17: "because there is room expand the label and the Skynet name areas") */
 .itemTable .itemLabel.blankLabel { border: 2px solid #d9534f; }
 .partTable select.pf { min-width: 9em; } .partTable .pName { width: 12em; } .howMany input { width: 5em; }
 .hoverList th { text-align: left; white-space: nowrap; padding-right: 1em; vertical-align: top; }
@@ -212,3 +212,10 @@ main input.blankLabel, main input.blankField, main select.blankField { border: 2
 #ask.askRed { border: 2px solid var(--bad, #c62828); }
 #ask.askRed h2 { color: var(--bad, #c62828); }
 .fermCtl { display: inline-block; max-width: 17em; }
+.nowrap { white-space: nowrap; }      /* "New in Skynet - none from BruControl" stays on one line; its column widens to fit */
+.itemTable td:has(.nmLabel) { max-width: 28em; }
+/* Read-only words are grey on every Importer table (OakBarn Brewery markup, 2026-12-17: "Make the TEXT Grey for anything that is Read
+   Only. Do this in all the Dialogs"): a cell with nothing to change in it (no box, list, tick or button) */
+.itemTable td:not(:has(input, select, textarea, button)), .ifTable td:not(:has(input, select, textarea, button)),
+.vesTable td:not(:has(input, select, textarea, button)), .tabTable td:not(:has(input, select, textarea, button)) { color: var(--muted, #9a9a9a); }
+.labelHead .colNote { max-width: 22em; }      /* the longer Label help sits on two or three lines */

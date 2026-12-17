@@ -125,7 +125,7 @@ The Skynet samples:
 | **Three vessel, one pump** (in the panel) | HLT, mash tun and boil kettle, one pump, six valves, pipes, three probes and two heaters. |
 | *(more)* | None yet. Each sample is added one at a time, once it is brought up to the current Skynet Rules. |
 
-Every sample reads the Recipe on **☰ Menu > Recipe** (a BeerSmith .bsmx or BeerXML import) as `skn_rcp_` values, and has a **Brew Day** panel: `gblV_Brew_Status` holds the step, the red/blue advance switch moves to the next step, timers count down, and Skynet's hop alerts (`start_hop_alerts`) show each warning and drop, with no limit on the hops. Readings such as pH, gravity and volumes are gGlobals with Database and .API set, so they are logged and sent through the API. Run `BrewDay_Flow` to start; tick **Testing** to run it fast.
+Every sample reads the Recipe on **☰ Menu > Recipe** (a BeerSmith .bsmx or BeerXML import) as `skn_rcp_` values, and has a **Brew Day** panel: `gV_Brew_Status` holds the step, the red/blue advance switch moves to the next step, timers count down, and Skynet's hop alerts (`start_hop_alerts`) show each warning and drop, with no limit on the hops. Readings such as pH, gravity and volumes are gGlobals with Database and .API set, so they are logged and sent through the API. Run `BrewDay_Flow` to start; tick **Testing** to run it fast.
 
 **Manual vessel widget.** For kettles with no connection (BrewZilla, DigiBoil and similar), add **Widgets > Manual vessel**. A process sets what it shows (`setpoint`, `heat`, `pump`, `timer`, `message`) and sets `waiting` to make it blink. The brewer taps it to press **Done**, or to type a reading or a volume; the process waits on `confirmed`.
 
@@ -225,7 +225,7 @@ The attribute `.visible` must be used to set the `.visible` attribute.
 ```
 new value vVCount          new string vSMsg     new bool vB_Testing     new time vT     new datetime vDT
 vVCount = 3                vVCount += 1         vSMsg = "Temp " + BK_Temp
-V_BK_In = true             gblS_Msg = vSMsg     tm_Whirlpool = 00:20:00     alm_Hops = true
+V_BK_In = true             gS_Msg = vSMsg     tm_Whirlpool = 00:20:00     alm_Hops = true
 my_Widget.visible = false  tm_Mash.countdown = true     tm_Mash.label = "Mash"
 if vVCount > 2 && Pump_Red == true
 elseif ...

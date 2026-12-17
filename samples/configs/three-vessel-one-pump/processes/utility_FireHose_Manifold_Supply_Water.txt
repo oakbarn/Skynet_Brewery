@@ -10,7 +10,7 @@
 //   - Set Time is a pop-up that asks for the time into wgt_TM_Set~Timer_BH (was a Set Timer slot on his Water workspace);
 //   - the run is one wait; the Water Override button (Rule 16.11) shuts the water off early;
 //   - a hidden count-up timer, wgt_TMR_Water~elapsed_BH, keeps the true run time; newSec turns it into seconds, vV_Elapsed_Seconds (for seconds per gallon, Rule 1.34);
-//   - his screen boxes (gblS_Brewery_Top_2 / _3, Bottom_1 / _3 / _4, the insp_ pictures) are one message box, wgt_TXT_Water~message_BH;
+//   - his screen boxes (gS_Brewery_Top_2 / _3, Bottom_1 / _3 / _4, the insp_ pictures) are one message box, wgt_TXT_Water~message_BH;
 //   - the Water Tab is for picking only (OakBarn Brewery, 2026-11-25): a button goes to the Brew House, the Tab with the manifold,
 //     where the message, both timers, the warnings, the Water Override and the Float are. "Manifold Set?" is an ask_Tab there: a bar
 //     on top, so the valves and the rest of the Tab still work while it is up (but not Edit layout). Done starts the 20 second delay,
@@ -30,7 +30,7 @@ new string vSVesselFrom
 new string vS_Label
 new time vT_Set
 vSButton = skn_Started_By
-vV_GBrew_Status = gblV_Brew_Status
+vV_GBrew_Status = gV_Brew_Status
 print "@16 Water button = " + vSButton
 vSVesselFrom = ""
 if vSButton == "FireHose_1_Minute" or vSButton == "FireHose_2_Minutes" or vSButton == "FireHose_20_Seconds" or vSButton == "FireHose_Set_Time" or vSButton == "FireHose_Float"
@@ -300,7 +300,7 @@ wgt_ALM_Manifold~warning_BH = false
 wgt_TMR_Water~delay_BH.visible = false
 BM_32_DI@Float_Force~floats_BH.visible = false
 wgt_TXT_Water~message_BH = "Wait.  Will Auto Advance"
-gblV_Brew_Status = vV_GBrew_Status
+gV_Brew_Status = vV_GBrew_Status
 BM_33_DO@Valve_E_Manifold~Valve_WA = false
 BM_31_DO@Valve_E_Firehose~Valve_WA = false
 wgt_TXT_Water~message_BH = "Ready. Pick a Fire Hose or Manifold button."

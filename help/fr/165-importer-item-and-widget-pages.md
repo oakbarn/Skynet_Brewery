@@ -5,13 +5,14 @@ Chaque page marche de la même façon, et chaque réponse est gardée un instant
 
 ## Les colonnes de chaque ligne {#the-columns-on-every-line}
 
+Ce que vous ne pouvez pas changer (nom BruControl, Display Name, Interface, Port, Skynet Name ...) est en gris ; les cases que vous pouvez changer ne le sont pas.
+
 | Colonne | Ce que c'est |
 |---|---|
 | Display Name | les mots que BruControl montrait avec l'élément ; grisé quand il n'y en avait pas (alors son nom BruControl est montré) |
-| ✔ | cochez-le pour copier le Display Name dans la case Label |
-| Label | vos propres mots pour lui (HLT, Mash Tun ...). C'est le Label dans Skynet et une partie de son Suggested Name. Jamais vide |
+| Label | vos propres mots pour lui (HLT, Mash Tun ...). Il commence avec le Display Name (ou le nom BruControl s'il n'y en a pas) ; changez-le ici. C'est le Label dans Skynet, la Voice Command est faite avec lui, et c'est une partie de son Suggested Name. Jamais vide |
 | Show | coché : le Label est affiché avec lui sur le Tab. Il commence comme BruControl affichait le nom |
-| Skynet Name | le nom Skynet proposé fait avec votre Label ; il change pendant que vous tapez. Tant que vous n'avez pas tapé de Label, il est fait avec le Display Name, grisé |
+| Skynet Name | le nom Skynet proposé fait avec votre Label ; il change pendant que vous tapez |
 | Import | coché au départ : l'élément est importé. Décochez-le pour laisser l'élément complètement de côté, hors du Schema et du fichier d'import (sa ligne est grisée, et son Label peut rester vide) |
 
 Les pages **Pumps** et **Electric Temperature Control** commencent par une note sur le Label (c'est en général aussi la Voice Command). Plusieurs Elements

@@ -1,11 +1,11 @@
 // gGlobals on a Tab become normal Widgets (Fritz, 2026-11-26: "There is no such thing as a gGlobal Widget";
-// "All gblS and the gGS get changed to a Text Widget"; "gblT_SetTimer_Water to a Time Widget"). Rule 16.5.
+// "All gS and the gGS get changed to a Text Widget"; "gT_SetTimer_Water to a Time Widget"). Rule 16.5.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = path.join(path.dirname(new URL(import.meta.url).pathname), '..');
-const OLD = ['gblS_Step_Text', 'gblS_Advance_Label', 'gblS_Water_Text_1_Water', 'gGS_Brew_Notes', 'gblT_SetTimer_Water'];
+const OLD = ['gS_Step_Text', 'gS_Advance_Label', 'gS_Water_Text_1_Water', 'gGS_Brew_Notes', 'gT_SetTimer_Water'];
 const TEXTS = { 'wgt_TXT_Step~text_BH': 'Brew House', 'wgt_TXT_Advance~label_BH': 'Brew House', 'wgt_TXT_Water~message_BH': 'Brew House', 'wgt_TXT_Notes_RE': 'Reporting' };
 for (const [cfg, procs] of [['config/brewery.json', 'processes'], ['samples/configs/three-vessel-one-pump/config.json', 'samples/configs/three-vessel-one-pump/processes']]) {
   const c = JSON.parse(fs.readFileSync(path.join(ROOT, cfg), 'utf8'));

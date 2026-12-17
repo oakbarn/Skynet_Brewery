@@ -101,7 +101,7 @@ Example from any computer with `mosquitto-clients`:
 
 ```
 mosquitto_sub -h 192.168.1.50 -u brewer -P YOURPASSWORD -t 'brewpanel/#' -v
-mosquitto_pub -h 192.168.1.50 -u brewer -P YOURPASSWORD -t brewpanel/set/gblVBoilTime_Minutes -m 75
+mosquitto_pub -h 192.168.1.50 -u brewer -P YOURPASSWORD -t brewpanel/set/gV_BoilTime_Minutes -m 75
 ```
 
 ## 4. Safety: what MQTT and voice may change
