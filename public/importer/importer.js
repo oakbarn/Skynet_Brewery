@@ -478,7 +478,16 @@ function pickCells(e, out = false) {
 }
 // the words under the Label, Show and Skynet Name column names (OakBarn Brewery markup, 2026-12-15), the same on every page
 const colNote = (t, arrow = false) => `<div class="colNote">${t}${arrow ? '<span class="colArrow" aria-hidden="true">⬇</span>' : ''}</div>`;
-const pickHeadsOf = (what = '') => `<th>Display Name</th><th class="labelHead">Label${colNote('In plain terms you will understand a year from now. It can be changed here, and it is used to build the Voice Command. The Skynet Name follows it.')}</th><th title="Ticked: the Label is shown on the Tab, as BruControl showed the name">Show${colNote(`Display the ${what}Label on the Tab (screen)`)}</th>`;
+// What a Label is, on every Importer page with Labels (OakBarn Brewery markup, 2026-12-17: "Put this in all Label slots in the Importer
+// dialog"), word for word with typos corrected; under the Label column name too, its box made bigger to
+// fit (2026-12-17: "No, increase the box size")
+const LABELS_TEXT = `Skynet Labels are mandatory and become part of the suggested Skynet name. They are also used as
+      the default for creating a Voice Command, so they should be meaningful and what you would call this. For example, an HLT gas valve
+      could be called HLT Burner, to light a gas burner (a Skynet gas valve can start a Process to light a burner). An HLT Heating Element
+      could be named HLT Element, and that could be used to turn on the heating element. The Label is up to you, but should be plain and
+      what YOU call it.`;
+const LABELS_NOTE = `<p class="labelsNote"><b>Labels:</b> ${LABELS_TEXT}</p>`;
+const pickHeadsOf = (what = '') => `<th>Display Name</th><th class="labelHead">Label${colNote(LABELS_TEXT)}</th><th title="Ticked: the Label is shown on the Tab, as BruControl showed the name">Show${colNote(`Display the ${what}Label on the Tab (screen)`)}</th>`;
 const pickHeads = pickHeadsOf();
 const nameCell = e => `<code class="nmLabel" data-item="${esc(itemKey(e))}">${nmLabel(e, labelOf(e))}</code>`;
 const nameHeads = `<th title="The suggested Skynet name, made with your Label (it changes as you type). Until a Label is typed it is made with the Display Name, greyed.">Skynet Name${colNote('Skynet suggested name (read only now)')}</th><th title="Ticked: this item is imported. Unticked: it is totally left out, also of the file.">Import${colNote('Click to Import', true)}</th>`;
@@ -767,13 +776,6 @@ export const PRIMARY_TIP = 'The method it starts with in Skynet. The other metho
   + 'Caution for a cooling system (a freezer, fridge or glycol chiller): its compressor must not short cycle, turning On and Off again within a few minutes. '
   + 'Run it by Hysteresis with a wide enough Offset and an On delay, never by PWM or a fast Duty Cycle.';
 const controlHead = `<th title="${PRIMARY_TIP}">Primary Control</th>`;
-// What a Label is, on every Importer page with Labels (OakBarn Brewery markup, 2026-12-17: "Put this in all Label slots in the Importer
-// dialog"), word for word with typos corrected
-const LABELS_NOTE = `<p class="labelsNote"><b>Labels:</b> Skynet Labels are mandatory and become part of the suggested Skynet name. They are also used as
-      the default for creating a Voice Command, so they should be meaningful and what you would call this. For example, an HLT gas valve
-      could be called HLT Burner, to light a gas burner (a Skynet gas valve can start a Process to light a burner). An HLT Heating Element
-      could be named HLT Element, and that could be used to turn on the heating element. The Label is up to you, but should be plain and
-      what YOU call it.</p>`;
 // The note on the Pumps page (OakBarn Brewery markup, 2026-12-15), word for word with typos corrected (the ✔ column it showed is gone, 2026-12-17)
 const PUMPS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
     <p>Pumps are easily imported into Skynet. The Display Name (or the BruControl name when there is none) is copied into the Label, where you can change it.</p>

@@ -221,4 +221,5 @@ main input.blankLabel, main input.blankField, main select.blankField { border: 2
    Only. Do this in all the Dialogs"): a cell with nothing to change in it (no box, list, tick or button) */
 .itemTable td:not(:has(input, select, textarea, button)), .ifTable td:not(:has(input, select, textarea, button)),
 .vesTable td:not(:has(input, select, textarea, button)), .tabTable td:not(:has(input, select, textarea, button)) { color: var(--muted, #9a9a9a); }
-.labelHead .colNote { max-width: 22em; }      /* the longer Label help sits on two or three lines */
+.labelHead .colNote { max-width: 30em; }      /* the full Labels text (2026-12-17: "No, increase the box size"): a wider box, fewer lines */
+.itemTable th.labelHead { min-width: 26em; }
