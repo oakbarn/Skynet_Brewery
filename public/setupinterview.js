@@ -1092,6 +1092,8 @@ const IMPORT_HEAT = { gasburner: 'gasburner', element: 'element', none: 'noheat'
 export const importPickAnswers = (v, n, a) => { const p = `v${n}`, o = { [p + 'Label']: String(v?.label ?? '').trim().slice(0, 40) };
   if (VESSEL_USES.some(([k]) => k === v?.role)) o[p + 'Use'] = v.role;
   if (IMPORT_HEAT[v?.heat]) o[p + 'Heat'] = IMPORT_HEAT[v.heat];
+  // Skynet Control? from the import (2026-12-17): ticked only when its heater is on a Port
+  if (typeof v?.skynet === 'boolean' && (v.heat === 'gasburner' || v.heat === 'element')) o[p + 'Skynet'] = v.skynet;
   // its probe's Probe Type from the import (the probe its heater runs on first; OakBarn Brewery, 2026-12-16: "It was Choose, I picked the
   // One wire which is wrong"): the vessel box starts on it, an electronic probe
   const pt = (Array.isArray(v?.probes) ? v.probes : []).map(x => x?.probeType).find(x => TEMP_PROBE_KINDS.some(([l]) => l === x));

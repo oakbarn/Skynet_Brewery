@@ -604,7 +604,11 @@ export function pageVessels(rows, guessed = [], units = 'US') {
   return (rows || []).filter(v => v && String(v.name ?? '').trim()).map(v => {
     const d = v.details || {}, cold = v.side === 'cold', g = (guessed || []).find(x => low(x?.label) === low(v.name));
     const heat = cold ? 'fermentor' : d.heat === 'gas' ? 'gasburner' : d.heat === 'element' ? 'element' : 'none';
+    // under Skynet Control only when a heater (a gas valve, an element) or an Igniter of it is on a Port (OakBarn Brewery, 2026-12-17, his
+    // 4.17 picture: "This should have been known that it is NOT skynet control from the importer"): nothing on a Port = run by hand
+    const onPorts = !!((Array.isArray(d.heaters) && d.heaters.length) || d.heater || g?.heaters?.length || g?.igniters?.length);
     return { label: String(v.name).trim(), role: cold ? 'fv' : d.use || g?.role || '', source: 'you', heat,
+      ...(heat === 'gasburner' || heat === 'element' ? { skynet: onPorts } : {}),
       ...(Number.isFinite(d.volume) && d.volume > 0 ? { volume: d.volume, volumeUnits: units === 'Metric' ? 'Metric' : 'US' } : {}), heaters: g?.heaters ?? [], probes: g?.probes ?? [] };
   });
 }

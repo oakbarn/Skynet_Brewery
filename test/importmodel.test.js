@@ -31,3 +31,20 @@ assert.match(css, /\.setupDlg \.setupTailText, \.setupDlg \.setupImportFound \{ 
 assert.match(css, /\.setupDlg \.setupAskCols \{ display: grid; grid-template-columns: repeat\(3/);
 assert.match(app, /h\('div', \{ class: 'setupAskCols' \}/);
 console.log('importmodel ok');
+// Skynet Control? from the import (OakBarn Brewery, 2026-12-17, his 4.17 picture: "This should have been known that it is NOT skynet
+// control from the importer"): ticked only when the vessel's heater (or Igniter) is on a Port
+{
+  const { importPickAnswers } = await import('../public/setupinterview.js');
+  assert.equal(v[0].skynet, true, 'HLT burner on a Port: Skynet Control');
+  assert.equal(v[1].skynet, false, 'Mash Tun gas burner with nothing on a Port: run by hand');
+  assert.equal(v[2].skynet, undefined, 'Not Heated: no Skynet Control question');
+  assert.equal(v[3].skynet, undefined, 'a fermentor keeps its own');
+  assert.equal(importPickAnswers(v[1], 3).v3Skynet, false);
+  assert.equal(importPickAnswers(v[0], 1).v1Skynet, true);
+  assert.equal(importPickAnswers(v[2], 2).v2Skynet, undefined);
+  const page = pageVessels([{ name: 'Kettle', side: 'hot', details: { heat: 'element', heaters: [{ id: 'k1', label: 'Kettle Element' }] } }], []);
+  assert.equal(page[0].skynet, true, 'a heater picked on the Vessels page counts');
+  const lit = pageVessels([{ name: 'BK', side: 'hot', details: { heat: 'gas' } }], [{ label: 'BK', heaters: [], igniters: [{ key: 'i1', name: 'BK Igniter' }] }]);
+  assert.equal(lit[0].skynet, true, 'an Igniter on a Port counts');
+  console.log('import Skynet Control tests passed');
+}
