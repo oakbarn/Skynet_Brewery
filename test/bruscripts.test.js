@@ -17,6 +17,8 @@ const xml = `\uFEFF<?xml version="1.0" encoding="utf-8"?>
     <Element i:type="DeviceElement"><ID>e1</ID><Name>HLT Light</Name><DisplayName>HLT Light</DisplayName><PortID>p1</PortID>
       <Appearance><BackgroundImages><string>C:\\BruControl\\Media\\Pump.png</string><string>C:\\Pics\\mine.png</string></BackgroundImages></Appearance></Element>
     <Element i:type="GlobalVariableElement"><ID>g1</ID><Name>gblTimerOn</Name><VariableType>Boolean</VariableType><Value>true</Value></Element>
+    <Element i:type="GlobalVariableElement"><ID>g2</ID><Name>Set Temp</Name><VariableType>Value</VariableType><UserControl>true</UserControl></Element>
+    <Element i:type="GlobalVariableElement"><ID>g3</ID><Name>gblS_Note</Name><VariableType>String</VariableType><Appearance><Visibility>Hidden</Visibility></Appearance></Element>
     <Element i:type="ScriptElement"><ID>s1</ID><Name>Start Button</Name><ProcessID>pr1</ProcessID></Element>
     <Element i:type="AlarmElement"><ID>a1</ID><Name>Ding</Name><SoundFile>C:\\Sounds\\ding.wav</SoundFile></Element>
   </Elements></Workspace></Workspaces>
@@ -45,7 +47,11 @@ assert.deepEqual(brew.uses.map(u => [u.name, u.as, u.skynet]), [['HLT Light', 'd
 const widget = r.conv.elements.find(e => e.bru?.script === 'pr1');
 assert.deepEqual(brew.startedBy, [widget.name], 'the Process Widget that starts it');
 assert.equal(bru.scripts[1].text, ''); assert.equal(bru.scripts[1].lines, 0);
-assert.deepEqual(bru.elements.map(e => [e.name, e.as]), [['HLT Light', 'device'], ['gblTimerOn', 'global'], ['Start Button', 'widget'], ['Ding', 'widget']]);
+assert.deepEqual(bru.elements.map(e => [e.name, e.as]), [['HLT Light', 'device'], ['gblTimerOn', 'global'], ['Set Temp', 'global'], ['gblS_Note', 'global'], ['Start Button', 'widget'], ['Ding', 'widget']]);
+// the Globals sort and names, suggestions for the later Globals step (OakBarn Brewery, 2026-12-17)
+assert.equal(bru.version, 2);
+assert.deepEqual(bru.elements.filter(e => e.as === 'global').map(e => [e.name, e.shown, e.typable, e.scriptUses, e.suggest, e.suggestName]), [
+  ['gblTimerOn', true, false, 1, 'both', 'gB_TimerOn'], ['Set Temp', true, true, 0, 'widget', 'gV_Set~Temp'], ['gblS_Note', false, false, 0, 'leave out', 'gS_Note']]);
 assert.equal(bru.elements[1].value, 'true');
 assert.deepEqual(quotedNames('a "x" b "y"\n// "z"\n"x"'), ['x', 'y']);
 

@@ -1,5 +1,5 @@
 // Skynet Constants (Fritz, 2026-10-30; named again 2026-11-19, Panel Updates Sandbox entry 28): fixed numbers for common conversions,
-// built into Skynet. A Process uses one like a number:  gGV_Batch_L = gGV_Batch_Gal * skn_const_L_p_Gal
+// built into Skynet. A Process uses one like a number:  gV_Batch_L = gV_Batch_Gal * skn_const_L_p_Gal
 // Names (OakBarn Brewery, 2026-11-19: "SK_CONST_L_p_G with a label Liters per Gallon"; "KISS make them the same"; "so skn_ as well"):
 // skn_const_ (a Skynet name, like skn_Boil_Temp) and a short code read as "this many A in one B" (_p_ = per), with a plain Label.
 // Gallon is Gal, not G: capitals mean nothing ("If If IF iF"), so G and g (gram) would be one letter. Imperial units have Im

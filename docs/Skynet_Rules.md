@@ -287,17 +287,27 @@ Properties in the Pump's drill-down look (Rule 18.30), with Format after 3 Name 
 element). (thread "Build a Code Value Widget", Help 161)
 
 1.24 **Making a gGlobal in a Process** (Fritz, 2026-11-06). Besides the gGlobal screen (Rule 1.19), a Process line makes a
-gGlobal. These three lines make the **same** gGlobal: `new gGlobalValue gblV_X = 10` (the long word), `new gblV gblV_X = 10` (the
-short word) and `new value gblV_X = 10` (a normal variable word with a name that starts gblV_). The words are **gGlobalValue / gblV**
-(gblV_), **gGlobalString / gblS** (gblS_, Text "as a string"), **gGlobalTime / gblT** (gblT_), **gGlobalDateTime / gblDT** (gblDT_) and
-**gGlobalBoolean / gblB** (gblB_). *Changed 2026-11-26* (OakBarn Brewery's gGlobal rules: "Text gblS_ as a string", Value gblV_, Time
-gblT_, DateTime gblDT_, Boolean gblB_; they were gV_ gS_ gT_ gD_ gB_, which no longer make a gGlobal). **`declare` is the same word as `new`.** Picking or typing the long word in the Process editor
+gGlobal. These three lines make the **same** gGlobal: `new gGlobalValue gV_X = 10` (the long word), `new gV gV_X = 10` (the
+short word) and `new value gV_X = 10` (a normal variable word with a name that starts gV_). The words are **gGlobalValue / gV**
+(gV_), **gGlobalString / gS** (gS_, Text "as a string"), **gGlobalTime / gT** (gT_), **gGlobalDateTime / gD** (gD_) and
+**gGlobalBoolean / gB** (gB_). **The start is a protected code, and capitals matter** (Fritz, 2026-12-17: "it must be Space
+gV_nospace format to be a protected code and capitalization does matter"): a gGlobal's name is the start followed straight on by
+the rest of the name (no space after the `_`), with nothing joined in front of it, so `gV_Strike` is a gGlobal but `gv_Strike`,
+`GV_Strike` and `my_gV_Strike` are not; the short words are written the same way (`new gV`, not `new gv`). *Changed 2026-12-17*
+(Fritz: "I think the new short form is better"; from 2026-11-26 to 2026-12-17 the starts were gblS_ gblV_ gblT_ gblDT_ gblB_,
+which no longer make a gGlobal). **`declare` is the same word as `new`.** Picking or typing the long word in the Process editor
 fills in the start of the name (gV_ ...). **A start that does not fit the word is an error** (`new value gS_X`: gS_ is for a
-String), and so is a long or short word with a name that does not start with its letters. A Graphic gGlobal (gG_) is made only
-on the gGlobal screen. The gGlobal is made **the first time the line runs**, saved in the Schema like one made on the gGlobal
+String), and so is a long or short word with a name that does not start with its letters. There is no Graphic gGlobal: a gG_
+name is an error. The gGlobal is made **the first time the line runs**, saved in the Schema like one made on the gGlobal
 screen, never on a Tab; the `= 10` is its **first value** only, and afterwards the line does nothing, because a gGlobal keeps
-its value (Rule 1.22). A name already used by a Device or Widget, or by a gGlobal of another Kind, is an error. Any other name
-after `new value` is still a Process variable. (thread "Declare gGlobals inside a Process", Help 145)
+its value (Rule 1.22). A gGlobal gets a **new value** on a line of its own (`gV_X = 12`), from any Process. A name already used
+by a Device or Widget, or by a gGlobal of another Kind, is an error. Any other name after `new value` is still a Process
+variable. **Importer:** a BruControl Global becomes a gGlobal by its **data type**, whatever it is called (Fritz, 2026-12-17: gbl
+was only his own way of naming): its name gets the start of its Kind, any old start (gbl, glb, RP_, DX_gblV_) taken off
+(`gblV_Mash` -> `gV_Mash`, `Set_Temp` -> `gV_Set_Temp`), and every Script line that uses it follows. That name is only a
+**suggestion** ("the name can be a suggested name of the global with the Skynet gV_ as the pre code"): when the Importer's
+Globals step is built, the brewer can change the rest of the name, never the start. (thread "Declare gGlobals inside a
+Process", Help 145)
 
 1.25 **Shared Variables are gGlobals** (Fritz, 2026-11-07: "a shared variable is a gGlobal Variable. we need to get rid of that
 class and turn them into gGlobal of the correct type"). There is **no Shared Variable class** any more, in the Panel or the
@@ -425,7 +435,7 @@ Panel Update 9, item 12):
   when it starts.
 - **A click forces it ON for (seconds), then OFF** (a Digital Input's Properties, empty to start): a click on a forced float makes it
   ON and it goes OFF by itself after that many seconds. The sample's float is labeled **Force floats**, 2 seconds.
-- The sample's two status gGlobals (`gblV_Water_Switch_Status_Water`, `gblV_Valve_Status`) are gone (OakBarn Brewery, 2026-11-26): the Fire Hose and Manifold Process knows its button by `skn_Started_By` (Rule 1.35).
+- The sample's two status gGlobals (`gV_Water_Switch_Status_Water`, `gV_Valve_Status`) are gone (OakBarn Brewery, 2026-11-26): the Fire Hose and Manifold Process knows its button by `skn_Started_By` (Rule 1.35).
 **Both programs:** the BruControl Import is not changed (BruControl had neither). Help 92, 173.
 
 1.29 **Layer Order** (OakBarn Brewery, 2026-11-09: "also missing is a new Univeral .attribute .layer"; ".layer is layer Order";
@@ -479,20 +489,20 @@ sort of a special declare: newSec vT_Seconds = tm_Elapsed_Time", "tm_Elapsed_Tim
 a Date Time (its time of day), a number (already seconds) or a time typed any way: `01:02:03`, `1:02:03`, `-00:00:10`, `00:01:30.5`,
 `02:03` (two parts are mm:ss, as everywhere in Skynet), `1d 02:03:04`, `1h 30m 15s`, `90 s`, `2 min`, `1.5 hours`, `7:30 PM` (seconds
 after midnight). The Process line **`newSec Name = Time`** is a special declare: it makes the Process variable **Name** (a Value,
-free text) and puts the seconds in it, each time the line runs. Name can't be a gGlobal (gV_, gbl ..., skn_): to keep it in one, the
-gGlobal has to exist and a line copies it (`gblV_Seconds = vV_Seconds`). To show it, set a Time Widget to it (`wgt_TM_Elapsed_BH =
+free text) and puts the seconds in it, each time the line runs. Name can't be a gGlobal (gS_, gV_, gT_, gD_, gB_, gG_ or skn_): to keep it in one, the
+gGlobal has to exist and a line copies it (`gV_Seconds = vV_Seconds`). To show it, set a Time Widget to it (`wgt_TM_Elapsed_BH =
 vV_Seconds` shows 00:01:30 for 90). A value that can't be read as a time stops the Process with a plain error. In the 3 Vessel sample
-it takes the place of the gGlobal gblT_Elapsed_Water: `newSec vV_Elapsed_Seconds = wgt_TMR_Water~elapsed_BH`. A Time gGlobal's
+it takes the place of the gGlobal gT_Elapsed_Water: `newSec vV_Elapsed_Seconds = wgt_TMR_Water~elapsed_BH`. A Time gGlobal's
 `.seconds` (Rule 1.30) still works. Both programs: the BruControl Import has no such command. Help 100, 239.
 
 1.35 **skn_Started_By, and Brew Status off the Tab** (OakBarn Brewery, 2026-11-26, typing fixed: "the Water switch code could be
 deleted as it was a way for me to keep track of what code to use. The process could be rewritten so it was not needed", "the
-gblV_Valve_Status was used by me as a visual aide ... not needed", "lets keep the brew status as a global ... as a gGlobal Value Type").
+gV_Valve_Status was used by me as a visual aide ... not needed", "lets keep the brew status as a global ... as a gGlobal Value Type").
 **`skn_Started_By`** is a read only Skynet value: the name of the Process that started this one with `start`, or blank when a person,
 a Process Widget's own press, autostart, a restart or the Brain started it. A Process that several buttons share reads it instead of a
 code put in a gGlobal: the 3 Vessel sample's utility_FireHose_Manifold_Supply_Water checks `skn_Started_By == "FireHose_1_Minute"` ...,
-and its ten button Processes only `start` it. `gblV_Water_Switch_Status_Water` and `gblV_Valve_Status` are deleted.
-**gblV_Brew_Status** stays a gGlobal of the Value Kind (Rule 1.19) and is no longer on the Brew House Tab (no place, size, colors or
+and its ten button Processes only `start` it. `gV_Water_Switch_Status_Water` and `gV_Valve_Status` are deleted.
+**gV_Brew_Status** stays a gGlobal of the Value Kind (Rule 1.19) and is no longer on the Brew House Tab (no place, size, colors or
 Label). Both programs: the BruControl Import has no skn_Started_By. Help 239, docs/Process_Skynet_Commands.md.
 
 1.36 **Text Widget: Tap to type** (OakBarn Brewery, 2026-11-26: "tap to type", for Brew Notes). A Text Widget has a **Tap to type**
@@ -6823,7 +6833,7 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
     OakBarn Brewery 2026-11-08: "Layout the Tab ... different Place Holder type, a Check box and accept Button"; "The Empty Tabs Unchecked";
     "allow user to check Uncheck": a Tab with items starts ticked, an empty one unticked, and any box can be ticked or unticked; an unticked
     Tab stays out with everything on it), then **the items on each Interface** (read only: one table per board, every item by its
-    port with its BruControl name, Display Name (none: the Name, greyed), a tick box (unticked; ticking copies the Display Name into the Label) and a Label box (blank to start; it is the Label in the new Schema and the Label part of the suggested name, spaces become ~, need not be different; no Label may be blank at Accept, which is at the bottom), Skynet type, Skynet name and Tab; OakBarn Brewery 2026-11-08), then **the vessels** (it starts with
+    port with its BruControl name, Display Name (none: the Name, greyed), a Label box (*changed 2026-12-17*, OakBarn Brewery: "Get rid of the Copy the Display Name to Label and just copy them, and if no Display Name the Name": it starts as the Display Name, or the Name; no tick box; it is the Label in the new Schema and the Label part of the suggested name, spaces become ~, need not be different; no Label may be blank at Accept, which is at the bottom), Skynet type, Skynet name and Tab; OakBarn Brewery 2026-11-08), then **the vessels** (it starts with
     the old Your vessels table: rename, Side, ✖, Add a vessel; moved here from Connect your brewery) (each one found, with its **Volume**, **Height** and **Diameter** typed in the units picked, and columns for its Heater (a dropdown of every BruControl heating element found), Thermowell with Probe (a dropdown of every
     BruControl probe found),
     an Outlet dropdown (None, Center Low, Bottom Drain), a Tangential Inlet tick box, Sparge Arm / Steam Slayer (one dropdown: None,
@@ -6834,7 +6844,11 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
     (Fritz, 2026-11-08); the ones left out are named in the report.
     A **Tab with no items** is **not** imported, with its Placeholders, unless its box is ticked (Fritz, 2026-11-08); a Tab with
     items starts ticked and comes in unless the brewer unticks it (then it stays out with its items). BruControl **Globals are only listed** for now (OakBarn Brewery, 2026-11-08: "Globals will be dealt with later. For now, only
-    list them"): each with its Tab, on the summary and in the import report; no Placeholder, no import and no question.
+    list them"): each with its Tab, on the summary and in the import report; no Placeholder, no import and no question. The import
+    file's `bru` part carries, for each Global, what the later Globals step needs (OakBarn Brewery, 2026-12-17, "the changes to the
+    importer get built now"): Shown or Hidden, typable (UserControl), how many Scripts use it, the suggested sort (Hidden and used by
+    Scripts = gGlobal, Shown and used = Both, Shown only = Widget, Hidden and unused = Leave out) and the suggested gGlobal name (Rule
+    1.24: its Kind's start, the old start dropped). The Globals step itself is a later Skynet Panel option (Importer sandbox).
     Each BruControl **Chart** becomes a Graph Widget (Rule 1.26). An imported Schema follows the newest standard (Fritz,
     2026-11-08): a pump is a Skynet Pump Device (Rule 5.27); a control keeps its settings and its probe (.input, Rules 6.19, 2.43);
     an item BruControl marked not user controlled gets When tapped: none (Rule 2.44), except a probe.
@@ -6883,7 +6897,7 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
   - **Names:** Skynet names are picked and the choice is greyed out: it is made much later in the Import.
   - **The Interfaces found** each have an **Import** box (the ones with items ticked); the old Interface question on the summary is gone.
   - **Every box the brewer fills in** is grey with black text, and **no box may be left blank**: a blank one is marked red and named in a message.
-  - **The items on each Interface** have Display Name, a tick box (copies it to the Label), Label, **Show** (ticked as BruControl showed
+  - **The items on each Interface** have Display Name, Label (starts as the Display Name, 2026-12-17), **Show** (ticked as BruControl showed
     the name) and **Skynet Name** (made with the Label as it is typed; see the minor fixes below). There is no
     "tick them all" box, on purpose: each item must be looked at (a code like `M_6_B_1` should become words like HLT).
   - **The Widget pages** come after the Tabs: every Skynet Widget type with how many of the brewer's BruControl Application Elements
@@ -7199,8 +7213,8 @@ with their SPG Rate (seconds per gallon)").
   on, then the Isolation Valve opens, and the time starts (Rule 16.17); Close first is not used. At the end the Isolation Valve closes first. At the end the pump goes off and the motorized valves the Set opened close, as before. The 3
   Vessel 1 Pump sample and the default Schema: each of the seven rows picks the Skynet Manifold Set of the same name.
 - **Each rate is also a gGlobal** (OakBarn Brewery, 2026-12-04, decision card "Also copy each rate to a gGlobal"; "the name will be
-  unique but meaningful. gblV_SPG_FromVessel_to_ToVessel"; "gblV_Mash~Tun_to_Brew~Kettle"): the path's From and To labels, ~ for a
-  space, Tap for Tap Water ("gblv_SPG_Tap_Vessel~1", "gblv_SPG_Vessel~1_Vessel~2"), one per path, holding its Regular rate: `gblV_SPG_Mash~tun_Boil~kettle` (a second row with the same From and To adds _2). Value
+  unique but meaningful. gV_SPG_FromVessel_to_ToVessel"; "gV_Mash~Tun_to_Brew~Kettle"): the path's From and To labels, ~ for a
+  space, Tap for Tap Water ("gblv_SPG_Tap_Vessel~1", "gblv_SPG_Vessel~1_Vessel~2"), one per path, holding its Regular rate: `gV_SPG_Mash~tun_Boil~kettle` (a second row with the same From and To adds _2). Value
   gGlobals in **seconds per gallon**, 5 decimals, 0 = no rate yet (an exception to Rule 2.59, decision card 2026-12-04). Made when the
   Transfer Profile is saved or a fill learns a rate, and set to the row's rate each time. A Process may set one; the next transfer of
   that row takes it as the saved rate. The history and valves stay only in the Transfer Profile.
@@ -7210,18 +7224,18 @@ with their SPG Rate (seconds per gallon)").
   `HLT_Vessel.volume` what is in it now (read and set; typed on the Transfer Profile as Current Volume, set by each Measured Volume),
   `HLT_Vessel.capacity` its Stated Vol (read only), `HLT_Vessel.calcMax` its Calc Vol from Diameter (or Width) and Height (read only).
   `.currentVolume` (2026-11-20) is now `.volume`.
-- **Setting up the rates in order** (OakBarn Brewery, 2026-12-04, "SPG Steps in Order": "1. gblV for each vessel fill with Tap Water,
-  2. gblV for each vessel (From) to all other vessels"): the sample Process **SPG_Calibrate** fills each vessel from Tap Water to half
+- **Setting up the rates in order** (OakBarn Brewery, 2026-12-04, "SPG Steps in Order": "1. gV for each vessel fill with Tap Water,
+  2. gV for each vessel (From) to all other vessels"): the sample Process **SPG_Calibrate** fills each vessel from Tap Water to half
   its Stated Vol, then moves a vessel's water to each other vessel, emptying the To vessel first so it never overfills.
 - **Fill from the Water Tab** (OakBarn Brewery, 2026-12-04: "This same Transfer Process became part of the Water Tab"): a **Fill**
-  Process Widget per vessel asks how much (in the Units, kept in `gblV_Fill_Volume`), then runs the same `transfer` from Tap Water.
+  Process Widget per vessel asks how much (in the Units, kept in `gV_Fill_Volume`), then runs the same `transfer` from Tap Water.
 - **Water Tab and SPG Tab are optional** (OakBarn Brewery, 2026-12-04: "the whole water thing needs to be optional and if water chosen
   a second option for SPG"; "Water is Option in setup interview then on Hamburger Menu"; "If you create a water Tab then the Option
   SPG, create a new tab just for SPG that will house all the g Globals and maybe some of the switches or buttons for testing and setting
   up"): the Setup Interview's **Water** page (Manifold step, Tick Boxes: No Water Tab, Water Tab, Water Tab and SPG Tab; SPG only with
   Water) and **☰ Menu > Water and SPG Tabs** do the same thing in the open Schema: the Transfer Profile rows (Tap Water to each vessel,
   each vessel to the others; rows already there kept), the **Water Tab** with a Fill button for each vessel and its Override (Rule
-  16.11), and with SPG the **SPG Tab** holding each path's `gblV_SPG_` gGlobal (Rule 1.19: only to view it or set it by hand) and an
+  16.11), and with SPG the **SPG Tab** holding each path's `gV_SPG_` gGlobal (Rule 1.19: only to view it or set it by hand) and an
   **SPG Calibrate** button. The interview makes them once its build is saved. Only what is not there yet is added; a Process of the
   same name with other words is never written over (Processes are shared by every Schema): the new one gets _2. A sample's own
   SPG_Calibrate that fills each vessel from the tap is used as it is.
@@ -7331,7 +7345,7 @@ makes the Skynet Recipe, read in a Process only as `skn_rcp_` values (Rule 17.2)
 are filled too only when Settings > BeerXML mapping names them (the older way, kept for a Schema whose Processes still read
 gGlobals); the default Schema and the samples have no mapping and no Recipe or hop gGlobals. The text of the hops outside the boil is
 `skn_rcp_Mash_Hops`, `skn_rcp_First_Wort_Hops`, `skn_rcp_Whirlpool_Hops`, `skn_rcp_Dry_Hops`. The BruControl Importer maps the OakBarn
-names (`gblS_Hop1_R1` ...) to the Recipe (Importer sandbox). (Help 8, 99, 100)
+names (`gS_Hop1_R1` ...) to the Recipe (Importer sandbox). (Help 8, 99, 100)
 
 17.4 **Skynet orders the hops and makes the hop alerts** (the OakBarn Hop Warnings): Top of Mash, 1st Wort, Start of Boil,
 Bitter, Flavor, Aroma, Whirlpool, Dry Hop; hops at the same time are one Hop Group; each gets a warning (10 minutes, Default
@@ -10362,3 +10376,5 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
   #2: Skynet_Brewer.bat, Skynet_Panel.bat, the SkynetBrewer Uninstall key, the Pi/Linux service skynet-brewer, Help page 95's file).
   The Setup takes away the Skynet Brewer icons, Start menu folder and Uninstall an earlier Setup made.
 - 2026-12-17: Rule 17.25 point 1 changed (OakBarn Brewery: "Put the resize Brew Length in the Blue Pop Up and either resize or re import"): one blue Resize Recipe pop-up with the New Brew Length box, ↔ Resize (resizes and saves) and 📥 Re Import; no Brew Length 0 and no second pop-up. Help 99 (and French).
+
+- 2026-12-17: Rule 1.24 changed (Fritz: "I think the new short form is better but it must be Space gV_nospace format to be a protected code and capitalization does matter"; "the name can be a suggested name of the global with the Skynet gV_ as the pre code"): the gGlobal starts and short words are gS_ / gS, gV_ / gV, gT_ / gT, gD_ / gD and gB_ / gB again (were gblS_ gblV_ gblT_ gblDT_ gblB_ from 2026-11-26), capitals matter, nothing joined in front. The Importer gives each BruControl Global its Kind's start by data type, as a suggested name. Every sample, Process, Help page (English and French) and the Importer page follow. Help 145.- 2026-12-17: Rule 15.4 (Importer) Globals bullet extended (OakBarn Brewery: "the changes to the importer get built now"): the import file's `bru` part (version 2) carries each Global's Shown/Hidden, typable, Script uses, suggested sort and suggested gGlobal name for the later Globals step (Skynet Panel option, Importer sandbox). Help 143.

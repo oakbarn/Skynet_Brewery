@@ -1,6 +1,6 @@
 // Alarms and sound: node test/alarms.test.js
 // alm_Name = true, play / stop SoundPlayer, one sound at a time by priority, Hop and Pre-Hop alarms on a timer,
-// and the importer folding stacked look-alikes (gblS_Brewery_Top_1/2/3) into one.
+// and the importer folding stacked look-alikes (gS_Brewery_Top_1/2/3) into one.
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import assert from 'node:assert/strict';
 import { Store, SOUND_PLAYER } from '../lib/store.js'; import { Engine, compile } from '../lib/engine.js';
@@ -138,46 +138,46 @@ assert.equal(rewriteAlarmLines('"alm_A" active = true\nwait   "alm_A"  active ==
 
 // ---- importer: stacked look-alikes fold into one item with all their pictures
 const els = [
-  { name: 'gblS_Top_1', type: 'gGlobal', kind: 'string', workspace: 'B1', x: 0, y: 30, w: 520, h: 470, images: ['a1', 'a2', 'a3'], background: 2, visibility: 'hidden' },
-  { name: 'gblS_Top_2', type: 'gGlobal', kind: 'string', workspace: 'B1', x: 0, y: 0, w: 520, h: 460, images: ['b1', 'b2', 'b3'], background: 1, visibility: 'visible', initial: 'Hello' },
-  { name: 'gblS_Top_3', type: 'gGlobal', kind: 'string', workspace: 'B1', x: 0, y: 0, w: 520, h: 470, images: ['c1', 'c2', 'c3'], background: 1, visibility: 'hidden' },
+  { name: 'gS_Top_1', type: 'gGlobal', kind: 'string', workspace: 'B1', x: 0, y: 30, w: 520, h: 470, images: ['a1', 'a2', 'a3'], background: 2, visibility: 'hidden' },
+  { name: 'gS_Top_2', type: 'gGlobal', kind: 'string', workspace: 'B1', x: 0, y: 0, w: 520, h: 460, images: ['b1', 'b2', 'b3'], background: 1, visibility: 'visible', initial: 'Hello' },
+  { name: 'gS_Top_3', type: 'gGlobal', kind: 'string', workspace: 'B1', x: 0, y: 0, w: 520, h: 470, images: ['c1', 'c2', 'c3'], background: 1, visibility: 'hidden' },
   { name: 'tm_Mash_1', type: 'timer', workspace: 'B1', x: 900, y: 0, w: 100, h: 60 },
   { name: 'tm_Mash_2', type: 'timer', workspace: 'B1', x: 900, y: 0, w: 100, h: 60 },
-  { name: 'gblV_Hop1', type: 'gGlobal', kind: 'value', workspace: 'B1', x: 0, y: 600, w: 100, h: 60 },
-  { name: 'gblV_Hop2', type: 'gGlobal', kind: 'value', workspace: 'B1', x: 300, y: 600, w: 100, h: 60 },
-  { name: 'pic', type: 'picture', workspace: 'B1', x: 0, y: 0, w: 10, h: 10, follow: 'gblS_Top_3' },
+  { name: 'gV_Hop1', type: 'gGlobal', kind: 'value', workspace: 'B1', x: 0, y: 600, w: 100, h: 60 },
+  { name: 'gV_Hop2', type: 'gGlobal', kind: 'value', workspace: 'B1', x: 300, y: 600, w: 100, h: 60 },
+  { name: 'pic', type: 'picture', workspace: 'B1', x: 0, y: 0, w: 10, h: 10, follow: 'gS_Top_3' },
 ];
 const script = [
-  '"gblS_Top_1" visibility = hidden',
-  '"gblS_Top_2" visibility = hidden',
-  '"gblS_Top_3" value = "Mash in"',
-  '"gblS_Top_3" background = 2',
-  '"gblS_Top_3" visibility = visible',
+  '"gS_Top_1" visibility = hidden',
+  '"gS_Top_2" visibility = hidden',
+  '"gS_Top_3" value = "Mash in"',
+  '"gS_Top_3" background = 2',
+  '"gS_Top_3" visibility = visible',
   'wait "sw_Go" state == true',
-  '"gblS_Top_3" visibility = hidden',
-  '"gblS_Top_1" background = vNum',
+  '"gS_Top_3" visibility = hidden',
+  '"gS_Top_1" background = vNum',
   'new value vNum',
 ].join('\n');
 const f = foldStacked({ elements: els, graphics: [] }, [{ name: 's', text: script }]);
-const top = f.cfg.elements.find(e => e.name === 'gblS_Top');
-assert.ok(top, 'folded into gblS_Top');
+const top = f.cfg.elements.find(e => e.name === 'gS_Top');
+assert.ok(top, 'folded into gS_Top');
 assert.deepEqual(top.images, ['a1', 'a2', 'a3', 'b1', 'b2', 'b3', 'c1', 'c2', 'c3']);
 assert.equal(top.background, 4, 'shows what the visible copy (Top_2, picture 1) showed');
 assert.equal(top.initial, 'Hello'); assert.equal(top.visibility, 'visible');
 assert.deepEqual([top.x, top.y, top.w, top.h], [0, 0, 520, 500]);
-assert.deepEqual(top.bru.foldedFrom.map(x => x.name), ['gblS_Top_1', 'gblS_Top_2', 'gblS_Top_3']);
+assert.deepEqual(top.bru.foldedFrom.map(x => x.name), ['gS_Top_1', 'gS_Top_2', 'gS_Top_3']);
 assert.ok(f.cfg.elements.some(e => e.name === 'tm_Mash_1') && f.cfg.elements.some(e => e.name === 'tm_Mash_2'), 'timers never fold');
-assert.ok(f.cfg.elements.some(e => e.name === 'gblV_Hop1') && f.cfg.elements.some(e => e.name === 'gblV_Hop2'), 'different spots never fold');
-assert.equal(f.cfg.elements.find(e => e.name === 'pic').follow, 'gblS_Top', 'settings pointing at a copy follow the fold');
+assert.ok(f.cfg.elements.some(e => e.name === 'gV_Hop1') && f.cfg.elements.some(e => e.name === 'gV_Hop2'), 'different spots never fold');
+assert.equal(f.cfg.elements.find(e => e.name === 'pic').follow, 'gS_Top', 'settings pointing at a copy follow the fold');
 assert.equal(f.scripts[0].text, [
-  '// folded into "gblS_Top": "gblS_Top_1" visibility = hidden',
-  '// folded into "gblS_Top": "gblS_Top_2" visibility = hidden',
-  '"gblS_Top" value = "Mash in"',
-  '"gblS_Top" background = 8',
-  '"gblS_Top" visibility = visible',
+  '// folded into "gS_Top": "gS_Top_1" visibility = hidden',
+  '// folded into "gS_Top": "gS_Top_2" visibility = hidden',
+  '"gS_Top" value = "Mash in"',
+  '"gS_Top" background = 8',
+  '"gS_Top" visibility = visible',
   'wait "sw_Go" state == true',
-  '"gblS_Top" visibility = hidden',
-  '"gblS_Top" background = vNum',
+  '"gS_Top" visibility = hidden',
+  '"gS_Top" background = vNum',
   'new value vNum',
 ].join('\n'));
 assert.equal(f.report[0].hidesDropped, 2);
