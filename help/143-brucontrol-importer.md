@@ -332,7 +332,7 @@ step).
 After the **Skynet** page, **Next ▶** opens this page. **Export the Schema file** saves what the Importer made as one Skynet Schema file (`.json`) in the **Import folder**:
 `C:\Brewing\Import` when the panel is in `C:\Brewing\BrewPanel`. Type the Schema's name (spaces become `_`) and click
 **💾 Export the file**. The file is named `<Name>_YYYY-MM-DDTHHMMSS.json`, so an older one is never written over. The same file is also saved as `import.json`, always the latest one: the Setup Interview's 📥 Interfaces from the Importer's file opens it by itself.
-**Launch Skynet** (the Skynet icon, in the top bar on every page, so no export is needed just to look) starts the Skynet Panel in your default browser, the same as its shortcut, so you can open the file there.
+**Launch Skynet** (the Skynet icon, in the top bar on every page, so no export is needed just to look) starts the Skynet Panel in your default browser, the same as its shortcut, so you can open the file there. The Export page has a second **Launch Skynet** button beside **Next**. Either one also closes the Importer; your answers are kept for next time.
 
 The file holds the Schema (Interfaces, Tabs, the items on a board port and the Placeholders) and the import report. It is
 marked a **first draft**: the import is being built one step at a time, and Processes are not in it yet. The page says what

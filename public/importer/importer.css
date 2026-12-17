@@ -223,3 +223,4 @@ main input.blankLabel, main input.blankField, main select.blankField { border: 2
 .vesTable td:not(:has(input, select, textarea, button)), .tabTable td:not(:has(input, select, textarea, button)) { color: var(--muted, #9a9a9a); }
 .labelHead .colNote { max-width: 30em; }      /* the full Labels text (2026-12-17: "No, increase the box size"): a wider box, fewer lines */
 .itemTable th.labelHead { min-width: 26em; }
+.launchRow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }      /* Next: Launch Skynet, with its button on the same line (2026-12-17) */

@@ -1276,7 +1276,8 @@ $('#saveBtn').onclick = async () => {
       ${r.scripts || r.bruElements ? `<p>${r.scripts} BruControl Script(s) and ${r.bruElements} Element(s) are carried in the file as they were, ready to be turned into Processes in a later step.</p>` : ''}
       ${r.vessels?.length ? `<p>Vessels found: ${r.vessels.length} (${r.vessels.map(esc).join(', ')}). The Setup Interview can start from them.</p>` : ''}
       <p>Pictures and sounds: ${r.mediaFiles} copied into <b>${esc(r.mediaFile)}</b> (and <b>${esc(r.mediaLatest)}</b>)${r.mediaMissing ? `, ${r.mediaMissing} not found on this computer` : ''}${r.mediaTooBig ? `, ${r.mediaTooBig} left out (too big for one file)` : ''}. Open it the same way in the Skynet Panel to put them in its pictures and sounds folders.</p>
-      <p>Next: <b>Launch Skynet</b> (at the top), then in the Skynet Panel open <b>Schema.json</b> and click <b>Open a Schema file</b>.</p>`;
+      <p class="launchRow"><span>Next: <b>Launch Skynet</b> to open the Skynet Panel (the Importer closes).</span> <button type="button" class="launchBtn" id="launchSkynet2"><img src="/favicon.svg" alt=""> Launch Skynet</button></p>`;
+    $('#launchSkynet2').onclick = launchSkynet;
     box.classList.remove('hidden');
   } catch (e) { toast(e.message); }
   finally { b.disabled = false; b.textContent = '💾 Export the file'; }
@@ -1450,4 +1451,10 @@ function headHelp(root) {
 new MutationObserver(() => headHelp($('#convBody'))).observe($('#convBody'), { childList: true, subtree: true });
 // Launch Skynet, in the top bar on every page (OakBarn Brewery, 2026-12-16: "rather than open the Folder, an Icon to launch Skynet" ...
 // "move that icon to the menu bar at the top and not after the export")
-$('#launchSkynet').onclick = async () => { try { await api('POST', '/api/launch-skynet'); toast('Skynet is starting: its window opens in a moment'); } catch (e) { toast(e.message); } };
+// Launch Skynet (at the top, and beside Next on the Export page) also closes the Importer (OakBarn Brewery, 2026-12-17: "Launching
+// Skynet Panel should close the Importer as well")
+async function launchSkynet() {
+  try { await api('POST', '/api/launch-skynet'); } catch (e) { return toast(e.message); }
+  document.body.innerHTML = '<main><h1>Skynet is starting.</h1><p>Its window opens in a moment, and the Importer is closed. Your answers are kept.</p></main>';
+}
+$('#launchSkynet').onclick = launchSkynet;
