@@ -4,8 +4,8 @@ The panel comes with the **3 Vessel 1 Pump** brewery (HLT, mash tun, boil kettle
 
 Every **other** Sample Schema (a ready-made brewery) is added **one at a time**, and comes with the Skynet Setups. **There is nothing extra to download or run** (OakBarn Brewery: "No extra steps for a User"):
 
-- **New on this Windows computer:** the **Full Setup** (`Skynet_Brewer_Full_Setup_<date>.exe`) has every Sample Schema.
-- **Each update:** the **Update Setup** (`Skynet_Brewer_Update_<date>.exe`) brings the Sample Schemas added or changed since the last Update Setup.
+- **New on this Windows computer:** the **Full Setup** (`Skynet_Panel_Full_Setup_<date>.exe`) has every Sample Schema.
+- **Each update:** the **Update Setup** (`Skynet_Panel_Update_<date>.exe`) brings the Sample Schemas added or changed since the last Update Setup.
 - **Mac, Linux, Raspberry Pi or by hand:** unzip `Skynet_Sample_Schemas_<date>.zip` into the folder that holds `BrewPanel` (use `unzip -n`, which never replaces a file), or put it next to the installer before you run it. It adds `BrewPanel/sample_schemas`.
 
 > **There is one so far: Brewzilla 3** (a 65 L Brewzilla set by hand, with the Water Tab of the 3 Vessel sample). The other older sample (Two vessels, one pump) is set aside until it is brought up to the current Skynet Rules. The separate **Skynet Sample Schemas Setup** .exe is gone: the Update and Full Setups do its job.

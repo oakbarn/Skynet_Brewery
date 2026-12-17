@@ -1,6 +1,6 @@
 # Help in its own window
 
-Help opens in a **window of its own**, so you can read the steps in one window and do them on the Brew Panel in the other, without jumping back and forth.
+Help opens in a **window of its own**, so you can read the steps in one window and do them on the Skynet Panel in the other, without jumping back and forth.
 
 ## Opening Help
 

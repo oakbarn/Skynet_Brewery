@@ -1,4 +1,4 @@
-# Skynet Brewery: the Rules
+# Skynet Panel: the Rules
 
 Started 2026-10-27 from everything Fritz has said since 2026-10-03. Each Rule has a number, plain
 wording, the date Fritz gave it, and where it came from (PR number or thread) when known.
@@ -104,7 +104,7 @@ Off, ? and ☰ Menu** (Rule 2.69). It is on every Tab and in the Process Editor,
 Panel Update 10, item 3: "Menu Bar Always here and in the exact same Place and Order"). The line above it on the other pages (panel
 name, Schema dropdown, Tabs, Processes, Variables, Log ...) is the **Top Line**: hidden on the Tabs to start (☰ Menu > Show Top Line),
 and off in the Process Editor ("Clutter do not need", item 1a). Help 40.
-*Replaced:* "Menu Bar = the top line of the page (panel name "Skynet Brewery Panel", Schema dropdown, Tabs, Processes and so on)."
+*Replaced:* "Menu Bar = the top line of the page (panel name "Skynet Panel", Schema dropdown, Tabs, Processes and so on)."
 (2026-10-21)
 
 1.9 **Buttons:** a **Push button** is ON only while held, OFF on release. A **Toggle** stays ON or
@@ -355,7 +355,7 @@ anything On"** (Rule 2.44, Rule 2.33): those Rules are about things Skynet reall
 so its pop-up is the confirmation, not a question before switching. Help 162. The **BruControl Import** makes one for each extra item the
 person adds on its item pages (e.g. Pump 7 when 6 were found), because those have no Interface Port (Rule 15.4).
 
-1.33 **A gGlobal has no Database and no .API** (OakBarn Brewery, 2026-11-13, README markup "Skynet Brew Panel 2a": "gGlobals or
+1.33 **A gGlobal has no Database and no .API** (OakBarn Brewery, 2026-11-13, README markup "Skynet Panel 2a": "gGlobals or
 Variables sent to database with Process Command Only. No Need for API"; "In BruControl you could only use Globals for API. Since we
 can read a Device or Widget Attributes, there is no need for a Bridge to API like BruControl. The only real use for a gGlobal is as a
 variable with Global Scope."):
@@ -825,7 +825,7 @@ Brain on same computer"). Before it stops anything, a box lists what happens, ea
 every Process stops; when brewing, what is On and which Processes run; when other screens have the panel open, who they are ("Give
 a Warning if others are connected prior to shut down"). The button works only once every box is ticked; **Back** changes nothing
 ("The Back out ... would allow an Admin user to not shut down the Brain"). Then every output is turned Off, the Brain stops and its
-clean window (Rule 2.36) closes; every other page shows "Skynet Brewer is closed". Any other screen (a phone, another computer) and a
+clean window (Rule 2.36) closes; every other page shows "Skynet Panel is closed". Any other screen (a phone, another computer) and a
 Brain run as a service (Pi) get **Put the Brain in Standby** instead (Rule 6.32). Closing a browser tab or the panel window never
 stops the Brain. (2026-10-30, thread "Close the command window on exit"; 2026-11-14, thread "Run the Brain in the Background on a PC")
 
@@ -946,7 +946,7 @@ changed**: its bookmarks bar, settings, tabs and sign-ins look exactly as before
 opens the window itself once it is up, **whatever .bat started it** (an older .bat that opens the browser has that browser tab
 stopped, so only the clean window opens). The window closes
 when the Brain stops (☰ Menu > Close Skynet Panel and the Brain, Rule 2.25); closing the clean window with its X never stops the
-Brain (Rule 6.32: it runs in the Background), and double-clicking **Skynet Brewer** again opens it again. The first time, sign in once in the
+Brain (Rule 6.32: it runs in the Background), and double-clicking **Skynet Panel** again opens it again. The first time, sign in once in the
 clean window (it keeps its own sign-in). Phones, tablets and other computers open the panel in their browser as before.
 (thread "Open Skynet in its own clean window", Help 122)
 **The default browser, never Edge by itself** (OakBarn Brewery, 2026-12-14: "I personally never want edge to open and I like Duck
@@ -955,10 +955,10 @@ Edge or Chrome on its own (a fresh Edge profile also set off an antivirus warnin
 Chromium browsers can make the clean window (Chrome, Edge, Brave, Vivaldi); with one of them as the default it opens as above. Any
 other default browser (DuckDuckGo, Firefox, Opera) opens the panel in **a normal tab** of that browser: it has the address bar
 and tabs, keeps the sign-in and any saved password like any site, and ☰ Menu > Close Skynet Panel and the Brain leaves that tab
-open showing "Skynet Brewer is closed" (the person's own browser is never closed). Edge opens Skynet only when Edge is the default
+open showing "Skynet Panel is closed" (the person's own browser is never closed). Edge opens Skynet only when Edge is the default
 browser. To change it, change the default browser in Windows. Both programs (Panel and BruControl Importer). (thread "Open Skynet
 in the default browser", Help 122)
-The clean window shows **the Skynet Brewer beer mug** (the same mug as the Desktop shortcut) on the taskbar, also when it is minimized, and in its title bar; the panel's Help window and the Sign in page show it too, and so do browser tabs. (Fritz, 2026-11-05, thread "Show a beer mug icon when minimized")
+The clean window shows **the Skynet Panel beer mug** (the same mug as the Desktop shortcut) on the taskbar, also when it is minimized, and in its title bar; the panel's Help window and the Sign in page show it too, and so do browser tabs. (Fritz, 2026-11-05, thread "Show a beer mug icon when minimized")
 
 2.37 **Correct spelling and plain English at all times** (Fritz, 2026-11-06: "correct spelling at all times", "Plain
 English. Get and Put are computer terms that only geeks understand", "Get and put follow in the ( )"). Every word a user sees
@@ -1389,7 +1389,7 @@ loaded the new Schema, a short interview opens: its steps across the top like th
 3. **Tabs**: a box for each Tab, and **➕ Add New Tab** for more. Each Tab has:
    - its **Name** and **What is it for?**: **Brewing (Brew House)**, **Fermentation**, **Cleaning** or **Other** (the user names it).
    - for Brewing, a **Level** dropdown from **Stove Top (Extract)** to **All Grain with Mash Tun (3 Vessels)**. It starts on the
-     **Skynet Brewer Level**: the Level picked last time (kept in the brewing defaults; All Grain with Mash Tun the first time).
+     **Skynet Panel Level**: the Level picked last time (kept in the brewing defaults; All Grain with Mash Tun the first time).
    - an **Equipment Profile** dropdown: None, **➕ Create New** (the Equipment Profile Interview opens after Finish) or a profile
      the user has, filtered by what the Tab is for (a Fermentation Tab shows the fermenter profiles). Any number of Tabs may start
      from the same profile (changed 2026-11-19, Rule 2.62; was "One profile is on one Tab only").
@@ -4891,7 +4891,7 @@ exothermic "Only in the beginning"). A Fermentor Control holds the beer at **one
 
 6.31 **Sleep, Windows Update and restarts** (OakBarn Brewery, 2026-11-12: "With a New Build, most people will likely start right on a
 PC Computer and not the Pi as the "Brain", so we need to fix the Sleep Issue and What Happens during an Update and Restart, or even a
-User Introduced Restart"). The Processes and controls run in Skynet Brewer on the Brain, never in the browser, so closing a browser
+User Introduced Restart"). The Processes and controls run in Skynet Panel on the Brain, never in the browser, so closing a browser
 never stops a brew. On every Brain (Windows, Mac, Linux, Pi):
 1. **Kept awake while brewing:** while any Process runs or anything is On, Skynet asks the computer not to sleep (the screen may go
    dark). Nothing is asked when nothing is brewing.
@@ -4908,7 +4908,7 @@ never stops a brew. On every Brain (Windows, Mac, Linux, Pi):
    step and line; when Windows has an update waiting to restart, a yellow notice says to restart before brewing. ✕ closes it on
    every screen (Operator or Admin).
 5. **Setup:** no Setup .exe asks to start Skynet with Windows (OakBarn Brewery, 2026-11-30: "remove that option on any exe", "Except
-   the PI": the Pi still starts Skynet on boot as a service); a user can put a Skynet Brewer shortcut in their own Startup folder
+   the PI": the Pi still starts Skynet on boot as a service); a user can put a Skynet Panel shortcut in their own Startup folder
    (Help 190 says how). Skynet never changes Windows settings itself; Help 190 says how to set Active hours, sign-in after an update,
    the laptop lid and power return.
 6. **Both programs:** the Panel does all of this; the BruControl Import controls nothing, so it needs none of it (its Build page
@@ -4919,20 +4919,20 @@ is closed"; "Maybe Change that the Brain is in the Back ground and somewhat sepa
 remote Browser Connection at all times"; "If Pi is Powered, Admin Only can restart"; "Only Admin User can put Brain in standby or
 remove that status"). The Brain is the program that runs the boards, Processes and controls; every panel window, phone and computer
 is only a browser showing it.
-1. **Windows: no window stays open.** Skynet Brewer (Skynet_Brewer.bat) shows its black window only for the first-time steps
+1. **Windows: no window stays open.** Skynet Panel (Skynet_Brewer.bat) shows its black window only for the first-time steps
    (Node.js, USB board support), then starts the Brain in the Background with no window (lib/startbrain.js) and closes. The Brain
    still gets Windows' shut down, restart and sign out message, so everything goes Off first (Rule 6.31). What it writes goes to
    data\brain.log (a new one each start, the last one kept as .old). It did not start: the black window stays open with the last lines.
    The Brain must keep running after the program that started it ends (OakBarn Brewery, 2026-11-14: the panel window opened, then
-   "Failed to fetch": Windows had ended the Brain together with Skynet Brewer). On Windows it is started through cmd's `start /b`
+   "Failed to fetch": Windows had ended the Brain together with Skynet Panel). On Windows it is started through cmd's `start /b`
    (lib/brainstate.js spawnInBackground), so it runs on by itself and keeps its hidden window; the same when the Brain starts itself
    again (Standby, Start).
    The panel window is opened by the program that was double-clicked, never by the Brain in the Background (OakBarn Brewery,
-   2026-11-14: "Full installer only starts the Brain": a program with no window can't bring a window to the front). **Skynet Panel**
-   (Start menu > Skynet Brewer) opens the panel window; the Brain is started first if it is not running. The Setup's last page starts the
-   Brain and opens the panel. Double-clicked again while it runs: only the panel window opens. Start menu > Skynet Brewer > **Stop the Skynet Brain** stops it
-   the normal way (lib/stoppanel.js). **Only one icon on the Desktop: Skynet Brewer** (OakBarn Brewery, 2026-12-02: "exe putting 2
-   desktop icons on the desktop"; picked Skynet Brewer only). The Setup takes away a Desktop Skynet Panel icon an earlier Setup made. Skynet never changes Windows settings: no service, no admin rights.
+   2026-11-14: "Full installer only starts the Brain": a program with no window can't bring a window to the front). **Open Skynet Panel**
+   (Start menu > Skynet Panel) opens the panel window; the Brain is started first if it is not running. The Setup's last page starts the
+   Brain and opens the panel. Double-clicked again while it runs: only the panel window opens. Start menu > Skynet Panel > **Stop the Skynet Brain** stops it
+   the normal way (lib/stoppanel.js). **Only one icon on the Desktop: Skynet Panel** (OakBarn Brewery, 2026-12-02: "exe putting 2
+   desktop icons on the desktop"; picked Skynet Panel only). The program is called **Skynet Panel** everywhere (OakBarn Brewery, 2026-12-17: "We should call it Skynet Panel"), so the Desktop icon is **Skynet Panel** and the Start menu one that opens only the window is **Open Skynet Panel**. The Setup takes away the Skynet Brewer icons and Start menu folder an earlier Setup made. Skynet never changes Windows settings: no service, no admin rights.
 2. **Close** is only on the Brain's own computer (Rule 2.25).
 3. **Put the Brain in Standby** (☰ Menu, **Admins only**, on any other screen and on a Pi): the same tick box warnings and Back as
    Rule 2.25. Every output Off, every Process stopped (a brew is written down, Rule 6.31), and the Brain starts again in Standby: **no
@@ -5593,7 +5593,7 @@ Brew Flow Alarms. **The free home for MP3s** is a GitHub Release (tag `Skynet-So
 release, so Releases > Latest stays the Setup); only files with the right to share go there (Rule 9.12). Both programs: the BruControl
 Import keeps a sound that is already a link as it is and never copies it. Help 186.
 
-7.21 **The Alarm attributes** (OakBarn Brewery, 2026-11-13, README markup "Skynet Brew Panel 1 a", pages 15 to 19: "Common
+7.21 **The Alarm attributes** (OakBarn Brewery, 2026-11-13, README markup "Skynet Panel 1 a", pages 15 to 19: "Common
 Attributes to All (SkyNet and User Alarms. Alarms can have additional attributes only applicable to them"; "Your Alarm spec is not
 built yet go wit your recomendtions"). What a Process can use on an Alarm Widget (a Basic Skynet Alarm, a User Alarm or a Pre-Hop
 Alarm), in OakBarn Brewery's words. **Common to all:**
@@ -5630,7 +5630,7 @@ Alarm), in OakBarn Brewery's words. **Common to all:**
 Both programs: the BruControl Import's Build page is the Panel's, so it has the same attributes; imported BruControl Alarms have no
 Alarm Widget kind yet (Rule 7.14) and keep their own `.visible`. Help 195.
 
-7.22 **Skynet Picture numbers** (OakBarn Brewery, 2026-11-13, ReadMe markup "Skynet Brew Panel 1 a" page 16: "for all skynet Pictures,
+7.22 **Skynet Picture numbers** (OakBarn Brewery, 2026-11-13, ReadMe markup "Skynet Panel 1 a" page 16: "for all skynet Pictures,
 a Leading ID Number will be created and remains Unique and not changeable ever. That Number besides the Name will be in all DDLBs for
 these types of Graphics. A Printable list will also be available"). Every picture in media/Images/Skynet has a fixed **number**
 (lib/skynetpicids.json, a Meaningless Key, Design Rule #2): it never changes and is never given to another picture, even when the
@@ -5641,7 +5641,7 @@ Every picture list shows a Skynet picture as **number · file name** (24 · Over
 give a Skynet picture by its number wherever a picture goes: `alm_Brew.setgraphic = 24`. Both programs: the BruControl Import's Build
 page uses the same lists. Help 193.
 
-7.23 **Two-part paths: .path and .file** (OakBarn Brewery, 2026-11-13, ReadMe markup "Skynet Brew Panel 1 a" page 17: "All Paths will
+7.23 **Two-part paths: .path and .file** (OakBarn Brewery, 2026-11-13, ReadMe markup "Skynet Panel 1 a" page 17: "All Paths will
 have two fields .path and .file ... When selecting a file the Path and file are combined so Generally the DDLBs will only contain the
 File Name. The path on a property dialog can be edited on a User Audio or Graphic but normally the default would be used.
 UserAlarmBackground = "File Name.svg" would construct the real path using the Default path. UserAlarmBackground.path = "Full Path"
@@ -5786,7 +5786,7 @@ Settings > Users > Add user) has Skynet's own **key** button that makes a strong
   each time it is used), an Admin in Settings > Users, or the reset-password tool at the Brain itself.
 - **OakBarn Brewery never emails anyone about a password.** An email that says it is from OakBarn Brewery and asks to reset a password,
   sign in or send a code is a scam (phishing). This warning is on the sign-in page, the recovery code screen and its saved file, Help 10
-  and oakbarnbrewery.com. A Skynet panel's own emails (sign-in codes, alarms) come from the user's own email account as "Brew Panel".
+  and oakbarnbrewery.com. A Skynet panel's own emails (sign-in codes, alarms) come from the user's own email account as "Skynet Panel".
 Both programs (the Importer signs in the same way). (thread "Let users build their own Pump Templates", Help 10)
 
 8.6 **Approved Devices** (OakBarn Brewery, 2026-11-14: "Is there a Key that we can add so only an Official skynet Panel can access the
@@ -5911,7 +5911,7 @@ if any flag a file) and never hides the Release. Skipped until the key is saved.
 
 9.12 **The Skynet pictures and sounds are their own add-only Setup** (OakBarn Brewery, 2026-11-10: "remove all the graphics and
 have separate exe loader for them ... we might only want to add more graphics (Never Change or Delete!)", "All Media Files"):
-everything in media/ (pictures and sounds) is left out of the panel zip and the Skynet Brewer Setup, and ships as
+everything in media/ (pictures and sounds) is left out of the panel zip and the Skynet Panel Setup, and ships as
 **Skynet_Media_Setup_<date>.exe** (Windows) and **Skynet_Media_<date>.zip** (Mac, Linux, Pi, by hand), on the same GitHub
 Releases page. They only ADD: a file already there by that name is never changed, nothing is deleted (Rule #1), and the user's own
 pictures and sounds are never touched. **Get Skynet pictures** (Help 59) is add-only too. A redone drawing is a new file with a new
@@ -5951,7 +5951,7 @@ The same day (OakBarn Brewery: "go ahead and add") `Skynet_Westminster_Chime_Hou
 for the Sounds list, the same way.
 **Exception** (OakBarn Brewery, 2026-11-10, "Keep the Beep", "Song and clip also with the brain"): the three fallback sounds,
 sounds/alarm_beep.wav, sounds/Skynet/Alarm_Sound_Missing.mp3 and sounds/Skynet/Find_The_File_Connecting.mp3, also stay in the
-panel zip and the Skynet Brewer Setup (in defaults/media, copied in only when missing), so an Alarm or Sound Player can always
+panel zip and the Skynet Panel Setup (in defaults/media, copied in only when missing), so an Alarm or Sound Player can always
 sound. Every other sound and picture is only in the Media Setup.
 (thread "Shrink the Setup .exe and remove dead code", Help 183)
 *2026-11-17 (Rule 9.22):* the Skynet Media Setup .exe is retired: the Update Setup brings the pictures and sounds added since the last
@@ -5960,7 +5960,7 @@ one, the Full Setup has them all. The Media zip stays (Mac, Linux, Pi, by hand).
 9.13 **The extra Sample Schemas are their own add-only Setup** (OakBarn Brewery, 2026-11-10: "separate the Sample Schemas in a
 separate exe and only leave the 3 vessel as the only Sample Schema as Skynet Panel ships"; "leave the new exe empty of schema
 because we may fix those before adding and I would do That one at a Time. That would also be the basis for someone imported a
-Schema from another Brewer"): the panel zip and the Skynet Brewer Setup ship **only the 3 Vessel 1 Pump sample**
+Schema from another Brewer"): the panel zip and the Skynet Panel Setup ship **only the 3 Vessel 1 Pump sample**
 (`samples/configs`). Every other Sample Schema ships as **Skynet_Sample_Schemas_Setup_<date>.exe** (Windows) and
 **Skynet_Sample_Schemas_<date>.zip** (Mac, Linux, Pi, by hand), on the same GitHub Releases page, into the panel's
 **`sample_schemas`** folder (repo `sample_schemas/`). **For now it holds no Schemas**, only its ReadMe: the set-aside samples stay
@@ -5976,7 +5976,7 @@ coming soon until the YouTube links exist); the ReadMe names them. Both programs
 does not use Sample Schemas; nothing changes there. **The 3 Vessel sample always stays in the Skynet Panel** (OakBarn Brewery,
 2026-11-12: "3 Vessel Schema always stays with the Skynet Panel it is not moved to the sample Schema exe. That will be for
 additional samples. The 3 Vessel one will always be available in the Skynet Panel as a Sample"): it is never moved to the Sample
-Schemas Setup, which is only for additional samples. **Tick boxes, no All, never delete** (OakBarn Brewery, 2026-11-12, README markup "Skynet Brew Panel 1 a": "In that
+Schemas Setup, which is only for additional samples. **Tick boxes, no All, never delete** (OakBarn Brewery, 2026-11-12, README markup "Skynet Panel 1 a": "In that
 sample Schema exe Have tick boxes for which samples will be imported. No All Tickbox. Rule Never Delete a Sample Available if a
 change is need add a new Sample with the same Name but at #2"): the Sample Schemas Setup shows **one tick box per sample** so the
 brewer picks which samples are imported, and has **no All tick box**. A sample that is available is **never deleted**: when a change
@@ -6032,9 +6032,9 @@ non official updates", "Explain the Offical Updates in the Help"). Skynet stays 
    Added. Skynet does this in the Background and needs no user input.
 
 9.15 **The installers work from and into a folder with any name** (OakBarn Brewery, 2026-11-12, after a brewer on Ubuntu
-24.04 ran the Linux installer from `Brassage bière/.../Skynet Brew Panel`): spaces, accented letters (é, è, ü), apostrophes,
+24.04 ran the Linux installer from `Brassage bière/.../Skynet Panel`): spaces, accented letters (é, è, ü), apostrophes,
 `$`, `%` and quotes in the folder name never stop an install, an update or the panel. Every path is kept whole (in quotes), and
-each file the installer writes (the start file, the Skynet Brewer menu entry and Desktop icon, the start-by-itself service) gets the
+each file the installer writes (the start file, the Skynet Panel menu entry and Desktop icon, the start-by-itself service) gets the
 path in that file's own way of quoting. Applies to the Linux, Raspberry Pi and Mac installers and to the panel itself. Both
 programs: the BruControl Import is Windows only and is a choice in the same Setup .exe (Rule 15.4); nothing changes there.
 
@@ -6045,7 +6045,7 @@ it required before a merge, so the name **Skynet tests** never changes. It chang
 BruControl Import's tests are in the same suite.
 
 9.17 **A Schema backup every time a change is saved; nothing is ever written over** (OakBarn Brewery, 2026-11-13, README markup
-"Skynet Brew Panel 2a": "Only make a Backup after Build Mode and Changes saved"; "the Schema name and Name_yyyymmddThhmm.BacUp"; "If we
+"Skynet Panel 2a": "Only make a Backup after Build Mode and Changes saved"; "the Schema name and Name_yyyymmddThhmm.BacUp"; "If we
 save a Back up every time a change is made and saved, the daily backup is not needed. That was a feature I wanted in BruControl";
 on a Schema import with a name already taken: "Use the Rule, just cannot overwrite a file"):
 - **Every saved change** (Edit layout > Save Changes and every other layout save, a restore) first keeps the Schema as it was, with its
@@ -6060,7 +6060,7 @@ on a Schema import with a name already taken: "Use the Rule, just cannot overwri
   Widgets point to it. `_1` stands in for Windows' `(1)` because a name can't have ( ) (Rule 3.1, docs/Special_Characters.md).
 - **Both programs:** the Panel's Schemas; the BruControl Import saves its Schema files to the Import folder and never writes over one.
 
-9.18 **The Processes folder is `processes`** (OakBarn Brewery, 2026-11-13, README markup "Skynet Brew Panel 2a": "Rename to Skynet
+9.18 **The Processes folder is `processes`** (OakBarn Brewery, 2026-11-13, README markup "Skynet Panel 2a": "Rename to Skynet
 Terms. That is part of the No Bructrol Rule"). It was called `scripts`, BruControl's word. Everywhere: the panel's folder, the
 release's `defaults/processes`, each sample's `processes/` (Sample Schemas and a Schema from another brewer, Rule 9.13), Brain Move
 files (Rule 9.9), File Move, the installers, and the MQTT topic `<base>/processes/running`. A panel from an earlier trial version
@@ -6089,11 +6089,11 @@ Both programs (the Importer is in the same Windows Setup, and the Skynet Uninsta
 
 9.20 **A Full Setup with the pictures and sounds inside** (OakBarn Brewery, 2026-11-14: "Set GitHub to have 2 different Skynet
 Panel Installs. The ones we have now but a new one that is a Full install that also has the media embedded so a new install does
-not need the media exe separate"). Every Release also carries **Skynet_Brewer_Full_Setup_<date>.exe**: the same Skynet Brewer
+not need the media exe separate"). Every Release also carries **Skynet_Panel_Full_Setup_<date>.exe**: the same Skynet Panel
 Setup (same pages, choices, Uninstall and Rules) with every Skynet picture and sound of the Media Setup inside it. It adds them the
 Media Setup's way (Rule 9.12): a file already there by that name is never changed and nothing is deleted. It adds them after a
 Start Fresh, so a Fresh Start gets them back with no second Setup. Its welcome page says it is the Full one, and its file Details
-say "Full Setup". The plain Skynet Brewer Setup, the Media Setup and the Media zip stay on every Release as they are (Rule #1,
+say "Full Setup". The plain Skynet Panel Setup, the Media Setup and the Media zip stay on every Release as they are (Rule #1,
 Never Take Away; the Media Setup and zip are made new only when media changed, Rule 9.21): the plain Setup is the small one for updates. Built by tools/build-release.sh from the same SkynetBrewer.nsi
 (`-DMEDIA_SRC`); signed the same way when signing is set up (Rule 9.10); scanned by Microsoft Defender and VirusTotal like every
 .exe on the Release (Rule 9.11). Size: about 12 MB (the plain Setup about 5 MB); GitHub allows up to 2 GB per Release file, and
@@ -6111,7 +6111,7 @@ Update Setup** (opens the download page and closes the Full Setup), a **Close an
 changed) and **Install**. Install runs the same Start Fresh as Rule 9.8 choice 1 (`lib/freshstart.js fresh`), then adds the Skynet
 pictures and sounds. Before that, the old `config`, `data`, `processes`, `media`, `backups` and Import folders are **moved, never
 deleted**, to `<Brewing folder>\Skynet_Backups\Before_Full_Setup_<date>` (outside the panel folder, so the overwrite cannot reach
-them). The plain Setup (the Update Setup) keeps its four choices. *Replaced:* "the same Skynet Brewer Setup (same pages, choices,
+them). The plain Setup (the Update Setup) keeps its four choices. *Replaced:* "the same Skynet Panel Setup (same pages, choices,
 Uninstall and Rules)": the Full Setup now has the warning page instead of the choices page.
 **Backup or no backup** (OakBarn Brewery, 2026-11-18: "On a Full Install, add question about Back up if previous installtion
 installed and ask Abort and get Just Update or Install with Backup Yes or Install No Backup"): the warning page now has one choice,
@@ -6130,7 +6130,7 @@ looks at the last Media Setup on a published Release. If nothing in `media/` (an
 unchanged, with their own older date in the name**, and its notes say so. If a picture or sound was added (or anything in `media/`
 changed), both are made new with the new date. Media stays add-only (Rule 9.12): a changed drawing is a new file with a new name, so
 any change means new media. The Media Setup and zip are still on every Release, so the Latest Release always has them (Rule #1,
-Never Take Away). The plain Skynet Brewer Setup and the Full Setup are made on every merge as before, and the Full Setup always
+Never Take Away). The plain Skynet Panel Setup and the Full Setup are made on every merge as before, and the Full Setup always
 carries every picture and sound (Rule 9.20). OakBarn Brewery can force a new Media Setup with **Actions > Panel version > Run
 workflow > rebuild media** (for example once signing is set up, Rule 9.10, so the Media Setup gets signed). If the last one cannot be
 found or downloaded, it is made new, so a Release is never missing it. Both programs (the Importer is not in this Setup, Rule 15.4; nothing
@@ -6140,7 +6140,7 @@ changes there). (thread "Rebuild Media Setup only when media changes", Help 183)
 9.22 **The Update Setup brings the new Skynet pictures, sounds and Sample Schemas; no separate Media or Sample Schemas Setup**
 (OakBarn Brewery, 2026-11-17: "If there are new skynet Media files since the last Update exe, can they be included in the update and
 added to the media on the brain"; "Add New Skynet Schema same as media. WE could get rid of both the Schema Uodate and the Media
-updates"; **why:** "THat is the correct way to handle it.. No extra steps for a User."). The plain Skynet Brewer Setup (the Update
+updates"; **why:** "THat is the correct way to handle it.. No extra steps for a User."). The plain Skynet Panel Setup (the Update
 Setup) and the panel zip carry, besides the three fallback sounds of Rule 9.12, every file **added** to `media/`, and every
 file **added or changed** in `sample_schemas/`, since the last published Release that has an Update Setup. Pictures and sounds go in `defaults/media`, and the
 panel copies in only the ones the Brain does not have yet on its next start (lib/seed.js). Sample Schemas go in `sample_schemas/`,
@@ -6193,7 +6193,7 @@ More song packs later (split by style or about 10 songs a pack) are each one mor
 a row in Media_Licenses.csv.
 
 9.26 **The everyday Windows installer says Update** (OakBarn Brewery, 2026-11-22, Panel Update 9, item 4): the Setup that every release
-makes is **Skynet_Brewer_Update_<version>.exe**, and its first screen says Skynet Brewer Update. It is the same program as before
+makes is **Skynet_Panel_Update_<version>.exe**, and its first screen says Skynet Panel Update. It is the same program as before
 (it installs a new panel or updates one, Rule 9.22). The **Full Setup** keeps its name. The release check finds the newest release by
 either name, so an older Setup still updates. Help 18, 19, 183, 184, 191.
 
@@ -7058,7 +7058,7 @@ the backup. Help 100 and 157.
   Template or in the test bed becomes **one Heating Element on one Port** (Rule 6.19), turned On or Off (`= on` / `= off`), never
   Enabled. A gas burner and a fermentor's glycol valve are Heating Elements too (a plus Offset cools, Rule 6.19).
 - **The Sandbox:** for now, every other Schema Skynet had (the Two vessels, one pump and BrewZilla brew day samples and the old
-  default Schema "Skynet Brew Panel" with its Processes) waits in the repo's **`Sandbox/`** folder, untouched and not brought up
+  default Schema "Skynet Panel" with its Processes) waits in the repo's **`Sandbox/`** folder, untouched and not brought up
   to new Rules, to be put back later (most likely rebuilt as Schema Templates, or added one at a time to the Sample Schemas Setup
   once brought up to the current Rules, Rule 9.13). `Sandbox/README.md` lists what came from where.
   The panel does not use `Sandbox/`, and it is left out of the release zip and the installer (so is `Delete/`, Rule 15.3).
@@ -10349,3 +10349,9 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
   permission only as that link (an exception to Rule 9.12, credit in the README). Help 99 (and French).
 - 2026-12-16: Added Rule 17.27 Next and Calculate through the Recipe tabs, Drops Back to Hops, and the Gristmark link at the top of the Recipe tab (OakBarn Brewery). Help 99 (and French).
 - 2026-12-17: Rule 6.46 point 6: the Names pop-up Skynet Label is never blank (OakBarn Brewery: "many of the labels did not import"): with no Display Name, or one the same as the name (the file keeps none then), it starts on the Imported Name; a blank Label kept from an earlier Save starts on the Imported Name again and its blank Voice Command follows the Label; ⚙ Set on that Port does the same. Help 248 (and French). Checked against both programs: Panel only (the Importer already keeps every Label). (thread "Fill blank Labels on the Names pop-up")
+- 2026-12-17: Rule 6.32 item 1 (OakBarn Brewery: "We should call it Skynet Panel", so the signed Setup and oakbarnbrewery.com show one
+  name): the program is **Skynet Panel** everywhere (Setup product name, Desktop and Start menu shortcuts, Uninstall, Windows Apps
+  list, window titles, Help, Release file names Skynet_Panel_Update_/Skynet_Panel_Full_Setup_, Install Skynet Panel.command,
+  install-skynet-panel.sh). The Start menu shortcut that opens only the window is **Open Skynet Panel**. Internal names stay (Rule
+  #2: Skynet_Brewer.bat, Skynet_Panel.bat, the SkynetBrewer Uninstall key, the Pi/Linux service skynet-brewer, Help page 95's file).
+  The Setup takes away the Skynet Brewer icons, Start menu folder and Uninstall an earlier Setup made.

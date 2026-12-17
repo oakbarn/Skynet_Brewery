@@ -24,7 +24,7 @@ const big = [
   [app, 'Delete the Schema "${name}"?'], [app, 'Move in now?'], [app, 'Delete the Template ${t.name}?'], [app, 'Delete the User Process Template'],
   [app, 'Delete the Equipment Profile'], [app, 'Tab items made from it stay on their Tabs'], [app, 'Delete the ${K.title}'],
   [app, 'Save the config file?'], [app, 'Put back the config from'],
-  [media, 'items from the Brew Panel computer?'], [media, 'Delete ${name} from the Brew Panel computer?'], [help, 'Delete the page'],
+  [media, 'items from the Skynet Panel computer?'], [media, 'Delete ${name} from the Skynet Panel computer?'], [help, 'Delete the page'],
 ];
 for (const [src, words] of big) {
   const at = src.indexOf(words);

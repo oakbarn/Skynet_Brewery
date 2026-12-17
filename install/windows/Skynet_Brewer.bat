@@ -5,7 +5,7 @@
 :: If the USB board support is missing, it gets it (needs the internet once).
 :: Change the PANEL line if your panel is not in C:\Brewing\BrewPanel.
 @echo off
-title Skynet Brewery Panel
+title Skynet Panel
 set "PANEL=C:\Brewing\BrewPanel"
 
 :: Started from inside the panel folder (the installer puts this file there)? Then use that folder.
@@ -19,7 +19,7 @@ call :checknode
 if defined NODEOK goto haveusb
 echo.
 echo  ==========================================================
-echo   Skynet Brewery needs Node.js (free). %NODEWHY%
+echo   Skynet Panel needs Node.js (free). %NODEWHY%
 echo   Installing it now. This needs the internet and can take
 echo   a few minutes. If Windows asks "Do you want to allow this
 echo   app to make changes to your device?", click  Yes.
@@ -60,7 +60,7 @@ echo.
 :: 3. Starts the Brain in the Background, with no window (Rule 6.32, lib\startbrain.js). Once it is up it opens the panel in its own
 ::    clean window (your default browser, no address bar or bookmarks; your normal browser is not changed, Rule 2.36), and this
 ::    window closes. Closing the panel window does not stop the Brain: brews and phones carry on. To stop it, use
-::    Menu > Close Skynet Panel and the Brain on this computer, or Start menu > Skynet Brewer > Stop the Skynet Brain.
+::    Menu > Close Skynet Panel and the Brain on this computer, or Start menu > Skynet Panel > Stop the Skynet Brain.
 echo  Starting the Skynet Brain in the Background...
 node --no-warnings lib\startbrain.js "%PANEL%"
 if not errorlevel 1 exit 0
@@ -85,7 +85,7 @@ exit /b 0
 echo.
 echo  Node.js could not be installed by itself. The Node.js download page is
 echo  opening now: download the LTS version for Windows, install it, then
-echo  double-click Skynet Brewer again.
+echo  double-click Skynet Panel again.
 start "" https://nodejs.org/en/download
 echo.
 pause

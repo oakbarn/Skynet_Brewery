@@ -38,7 +38,7 @@ Toute langue peut être importée. Les langues qui se lisent de droite à gauche
 
 ## Polices {#fonts}
 
-L'aide est dessinée par le navigateur de votre téléphone ou PC, et les téléphones, PC et Mac ont les lettres de la plupart des langues. Un écran branché sur le Brain Raspberry Pi peut montrer des cases vides pour le chinois, le japonais, le coréen, le thaï ou l'hindi. Pour ceux-là, le **Skynet Language Fonts Setup** (Windows) ou le **Skynet Language Fonts zip** de la page Releases, à côté de Skynet Brewer Setup, ajoute au Brain les polices Google Noto. Il ne fait qu'ajouter, et le Setup principal reste petit. Le Brain donne ensuite ces polices à chaque écran qui lit l'aide.
+L'aide est dessinée par le navigateur de votre téléphone ou PC, et les téléphones, PC et Mac ont les lettres de la plupart des langues. Un écran branché sur le Brain Raspberry Pi peut montrer des cases vides pour le chinois, le japonais, le coréen, le thaï ou l'hindi. Pour ceux-là, le **Skynet Language Fonts Setup** (Windows) ou le **Skynet Language Fonts zip** de la page Releases, à côté de Skynet Panel Setup, ajoute au Brain les polices Google Noto. Il ne fait qu'ajouter, et le Setup principal reste petit. Le Brain donne ensuite ces polices à chaque écran qui lit l'aide.
 
 **🔤 Add Font to Brain** ajoute un fichier de police à vous (.woff2, .woff, .ttf ou .otf). Son premier écran est un avertissement, avec **▶ Next** pour continuer et **Abandon** pour arrêter : les polices ajoutées ainsi ne sont pas testées et peuvent ne pas marcher, et les langues de droite à gauche ne marcheront pas. **Delete** retire de nouveau une police du Brain (elle est déplacée dans `data/help_user_backups/fonts`).
 

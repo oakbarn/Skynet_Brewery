@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Skynet Brewer installer for Linux and the Raspberry Pi
+# Skynet Panel installer for Linux and the Raspberry Pi
 # MIT License Granted. Copyright (c) OakBarn Brewery 2026
 #
 # Run it from a terminal (do NOT put sudo in front; it asks for your password when it needs it):
-#   bash install-skynet-brewer.sh
+#   bash install-skynet-panel.sh
 #
 # It looks for the panel in this order: the BrewPanel folder this script sits in (BrewPanel/install/linux),
 # a Skynet*.zip next to this script, or a BrewPanel folder next to this script.
 # The extra Sample Schemas: a Skynet_Sample_Schemas*.zip next to this file (Rule 9.13).
 # The Skynet pictures and sounds: a Skynet_Media*.zip next to this script (Rule 9.12).
-# It installs to ~/Brewing/BrewPanel, gets Node.js if needed, and adds a "Skynet Brewer" launcher.
+# It installs to ~/Brewing/BrewPanel, gets Node.js if needed, and adds a "Skynet Panel" launcher.
 # On a Raspberry Pi it also makes the panel start by itself when the Pi starts (a systemd service).
 #
 # Options:  --dir <folder>   install somewhere else
@@ -64,7 +64,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-say "Skynet Brewer installer$([ "$IS_PI" = yes ] && echo " (Raspberry Pi)")"
+say "Skynet Panel installer$([ "$IS_PI" = yes ] && echo " (Raspberry Pi)")"
 
 # ---------------------------------------------------------------- Where is the panel?
 unzip_to() {   # unzip_to file.zip folder
@@ -138,7 +138,7 @@ if [ "$SRC" != "$DEST" ]; then
     # file every installer runs.
     FRESH=no
     echo ""
-    echo "Skynet Brewer is already installed here. The program files are always updated. Pick what this update does:"
+    echo "Skynet Panel is already installed here. The program files are always updated. Pick what this update does:"
     echo "  1. Start Fresh: delete everything, nothing saved"
     echo "     Like a new install. Every Schema, setting, user, Process, the brew log, the backups, every picture"
     echo "     and sound, and the Import folder are deleted for good. A warning comes next."
@@ -286,9 +286,9 @@ if [ "$SERVICE" = yes ]; then
   [ "$HAS_SYSTEMD" = yes ] || fail "This computer has no systemd, so the panel cannot start by itself. Run again with --no-service."
   echo "Setting up the $SERVICE_NAME service"
   sudo tee "/etc/systemd/system/$SERVICE_NAME.service" >/dev/null <<EOF
-# Skynet Brew Panel. Made by install-skynet-brewer.sh
+# Skynet Panel. Made by install-skynet-panel.sh
 [Unit]
-Description=Skynet Brew Panel
+Description=Skynet Panel
 After=network-online.target
 Wants=network-online.target
 
@@ -319,14 +319,14 @@ fi
 # ---------------------------------------------------------------- Launcher
 cat > "$DEST/start-skynet-brewer.sh" <<EOF
 #!/usr/bin/env bash
-# Starts the Skynet Brew Panel and opens it in your browser. Made by install-skynet-brewer.sh
+# Starts the Skynet Panel and opens it in your browser. Made by install-skynet-panel.sh
 cd $(sh_q "$DEST") || exit 1
 if systemctl is-active --quiet $SERVICE_NAME 2>/dev/null; then
   xdg-open http://localhost:$PORT >/dev/null 2>&1 &
   exit 0
 fi
 ( sleep 4; xdg-open http://localhost:$PORT >/dev/null 2>&1 ) &
-# closed from the panel (Menu > Close Skynet Brewer): this window closes too; stopped by an error: it stays open
+# closed from the panel (Menu > Close Skynet Panel): this window closes too; stopped by an error: it stays open
 npm start || read -r -p "The panel stopped because of an error (see above). Press Enter to close this window. "
 EOF
 chmod +x "$DEST/start-skynet-brewer.sh"
@@ -335,8 +335,8 @@ TERMINAL=true
 [ "$SERVICE" = yes ] && TERMINAL=false
 DESKTOP_FILE="[Desktop Entry]
 Type=Application
-Name=Skynet Brewer
-Comment=Skynet Brew Panel
+Name=Skynet Panel
+Comment=Skynet Panel
 Exec=$(desktop_q "$DEST/start-skynet-brewer.sh")
 Icon=$(desktop_s "$DEST/install/icon.png")
 Terminal=$TERMINAL
@@ -349,20 +349,20 @@ if [ -d "$DESKTOP_DIR" ]; then
   printf '%s' "$DESKTOP_FILE" > "$DESKTOP_DIR/skynet-brewer.desktop"
   chmod +x "$DESKTOP_DIR/skynet-brewer.desktop"
   command -v gio >/dev/null && gio set "$DESKTOP_DIR/skynet-brewer.desktop" metadata::trusted true 2>/dev/null || true
-  echo "Added Skynet Brewer to the Desktop and the applications menu."
+  echo "Added Skynet Panel to the Desktop and the applications menu."
 else
-  echo "Added Skynet Brewer to the applications menu (no Desktop folder found)."
+  echo "Added Skynet Panel to the applications menu (no Desktop folder found)."
 fi
 
 # ---------------------------------------------------------------- Done
 IP="$(hostname -I 2>/dev/null | awk '{print $1}')"
-say "Skynet Brewer is installed in $DEST"
+say "Skynet Panel is installed in $DEST"
 if [ "$SERVICE" = yes ]; then
   echo "The panel is running now and starts by itself at every boot."
   echo "  Stop it:   sudo systemctl stop $SERVICE_NAME      Start it: sudo systemctl start $SERVICE_NAME"
   echo "  Messages:  journalctl -u $SERVICE_NAME -f"
 else
-  echo "Start it with Skynet Brewer on the Desktop (or run $DEST/start-skynet-brewer.sh)."
+  echo "Start it with Skynet Panel on the Desktop (or run $DEST/start-skynet-brewer.sh)."
 fi
 echo "Open it on this computer at http://localhost:$PORT"
 [ -n "$IP" ] && echo "From a phone or PC at home:      http://$IP:$PORT"

@@ -10,7 +10,7 @@ crée est exactement ce que crée le panneau.
 
 ## Le démarrer {#starting-it}
 
-Double-cliquez sur **Skynet BruControl Importer** sur le Bureau ou dans le menu Démarrer (dossier Skynet Brewer). Le Setup .exe Skynet
+Double-cliquez sur **Skynet BruControl Importer** sur le Bureau ou dans le menu Démarrer (dossier Skynet Panel). Le Setup .exe Skynet
 l'y met quand vous répondez Oui à sa question BruControl (voir Installer l'Importer). Une fenêtre de commande noire s'ouvre et reste ouverte pendant que vous utilisez l'Importer ; **✖ Close Importer** en haut à droite l'arrête.
 
 ## Page 1 : Bienvenue {#page-1-welcome}

@@ -1,7 +1,7 @@
 :: MIT License Granted
 :: Copyright (c) OakBarn Brewery 2026
 :: Stops the Skynet Brain running in the Background on this computer (Rule 6.32), the normal way: every output Off first (Rule 6.31).
-:: The BruControl Importer is closed too if it is open. Start menu > Skynet Brewer > Stop the Skynet Brain.
+:: The BruControl Importer is closed too if it is open. Start menu > Skynet Panel > Stop the Skynet Brain.
 @echo off
 title Stop the Skynet Brain
 set "PANEL=C:\Brewing\BrewPanel"

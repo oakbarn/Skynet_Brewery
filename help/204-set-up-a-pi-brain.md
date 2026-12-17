@@ -34,11 +34,11 @@ nothing while you type; that is normal.
 
 ## Step 4. Install Skynet
 
-1. On the Pi's browser, open the Skynet download page (see [Installing the panel](19-installing)) and save these three in **Downloads**: `Skynet_BrewPanel_<date>.zip`, `install-skynet-brewer.sh` and `Skynet_Media_<date>.zip`.
+1. On the Pi's browser, open the Skynet download page (see [Installing the panel](19-installing)) and save these three in **Downloads**: `Skynet_BrewPanel_<date>.zip`, `install-skynet-panel.sh` and `Skynet_Media_<date>.zip`.
 2. In the terminal:
    ```
    cd ~/Downloads
-   bash install-skynet-brewer.sh
+   bash install-skynet-panel.sh
    ```
    No `sudo` in front: it asks for the Pi's password when it needs it.
 3. **Install Node.js (LTS) now?** **Yes.** **Start by itself at boot:** **Yes.**
@@ -46,7 +46,7 @@ nothing while you type; that is normal.
 
 ## Step 5. First time in the panel
 
-1. Open `http://skynet.local:8080` (on the Pi: **Skynet Brewer** on its desktop).
+1. Open `http://skynet.local:8080` (on the Pi: **Skynet Panel** on its desktop).
 2. Make the **admin account** and write down the **recovery code**. See [Login, users and passwords](10-login).
 3. Pick a sample Schema to start from.
 

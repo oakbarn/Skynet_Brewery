@@ -43,9 +43,9 @@ Still locked? Restart the computer, and don't start the panel until the update i
 
 Run the same installer you used the first time, from the new release. It sees the panel is already there and **updates** it:
 
-- **Windows:** `Skynet_Brewer_Update_<date>.exe`. Keep the same folder (`C:\Brewing\BrewPanel`).
-- **Mac:** `Install Skynet Brewer.command` next to the new zip.
-- **Linux / Pi:** `bash install-skynet-brewer.sh` next to the new zip.
+- **Windows:** `Skynet_Panel_Update_<date>.exe`. Keep the same folder (`C:\Brewing\BrewPanel`).
+- **Mac:** `Install Skynet Panel.command` next to the new zip.
+- **Linux / Pi:** `bash install-skynet-panel.sh` next to the new zip.
 
 It first asks what this update does (see [The four update choices](#the-four-update-choices) below; the fourth one, already picked, keeps everything). Then it asks **Keep all of them as they are?** about your config, data, media and processes folders. **Yes** (the normal answer) keeps them all. It also puts a copy of your layout in `config/backups/brewery_before_update_<date>.json`, just in case. Dates in file and folder names are ISO 8601, for example `20261023T113005` (year, month, day, T, hour, minute, second).
 
@@ -81,7 +81,7 @@ When the installer finds the panel already there, it asks what this update does.
    Your Schemas and settings (`config`), brew log and saved values (`data`), Processes (`processes`), pictures and sounds (`media`) are **kept**. The panel opens at admin setup: make the admin account again and write down the new **recovery code**.
 4. **Update the program and keep everything** (recommended, and already picked for you). Your Schemas, settings, users and passwords, brew log, Processes, pictures and sounds stay as they are.
 
-The Windows installer (`Skynet_Brewer_Update_<date>.exe`), the Mac installer and the Linux / Pi installer all ask it. If Windows can't delete a file because a program still has it open, the installer says so: restart the computer and run it again.
+The Windows installer (`Skynet_Panel_Update_<date>.exe`), the Mac installer and the Linux / Pi installer all ask it. If Windows can't delete a file because a program still has it open, the installer says so: restart the computer and run it again.
 
 > Only want one folder back to the samples? Pick **4** (or **3**), then answer **No** to "Keep all of them as they are?" (above). That moves a folder to `backups` instead of deleting it.
 
@@ -93,7 +93,7 @@ The Windows installer (`Skynet_Brewer_Update_<date>.exe`), the Mac installer and
 4. When Windows asks about files with the same name, choose **Replace the files in the destination**. That only replaces program files, help pages and the samples in `defaults`. Your `config`, `data`, `media` and `processes` aren't in the zip.
    The program files are **Read-only** (see [Official Skynet updates](191-official-skynet-updates)). If Windows asks about a
    Read-only file, choose **Yes**. If it still can't replace one, use the Setup instead: it takes Read-only off by itself.
-5. Start the panel again with **Skynet Brewer** on the Desktop.
+5. Start the panel again with **Skynet Panel** on the Desktop.
 
 > **Zips from before October 5, 2026** still had `config`, `media` and `processes` in them. If you unzip one of those over your panel, choose **Skip these files** (or rename your folders first), or it replaces yours.
 

@@ -56,7 +56,7 @@ Un Admin peut mettre **Approved Devices** sur Off ; alors un bon mot de passe su
 
 **OakBarn Brewery ne vous envoie jamais d'e-mail au sujet de votre mot de passe.** OakBarn Brewery ne l'a pas : vos utilisateurs et vos mots de passe restent sur votre propre Brain. Un e-mail qui dit venir d'OakBarn Brewery et vous demande de changer votre mot de passe, de vous connecter ou d'envoyer un code est une arnaque (phishing, hameçonnage). Ne cliquez pas sur ses liens ; supprimez-le.
 
-Votre propre panel peut vous envoyer des e-mails, mais seulement ce que vous avez activé dans ses Settings : les **codes de connexion** (plus haut) et les alarmes. Ils viennent de votre propre compte e-mail, au nom de **Brew Panel**, jamais d'OakBarn Brewery.
+Votre propre panel peut vous envoyer des e-mails, mais seulement ce que vous avez activé dans ses Settings : les **codes de connexion** (plus haut) et les alarmes. Ils viennent de votre propre compte e-mail, au nom de **Skynet Panel**, jamais d'OakBarn Brewery.
 
 ## Les mises à jour gardent vos connexions {#updates-keep-your-logins}
 
@@ -84,7 +84,7 @@ node tools\reset-password.js            (lists the users)
 node tools\reset-password.js Brewer      (asks for a new password for the user Brewer)
 ```
 
-Puis **Start menu > Skynet Brewer > Stop the Skynet Brain** et redémarrez **Skynet Brewer**.
+Puis **Start menu > Skynet Panel > Stop the Skynet Brain** et redémarrez **Skynet Panel**.
 
 ## Utiliser le panel hors de chez vous {#using-the-panel-away-from-home}
 

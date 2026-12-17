@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Skynet Brew Panel</title>
+<title>Skynet Panel</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64 256x256">
 <link rel="stylesheet" href="vendor/pickr/classic.min.css">
@@ -14,7 +14,7 @@
 </head>
 <body class="onWorkspace">
 <header id="top">
-  <div class="brand"><span id="conn" class="dot" title="Connection"></span><span id="title">Skynet Brew Panel</span><span id="panelVer" class="panelVer" title="Panel version: made by GitHub when code is merged. ☰ Menu > About says if it is the latest."></span>
+  <div class="brand"><span id="conn" class="dot" title="Connection"></span><span id="title">Skynet Panel</span><span id="panelVer" class="panelVer" title="Panel version: made by GitHub when code is merged. ☰ Menu > About says if it is the latest."></span>
     <label class="schemaPick" title="The Schema is your whole brewery setup: Tabs, Devices, Widgets, pipes and the Equipment Profile of each Tab. Pick one to load it.">Schema <select id="schemaPick" class="schemaSel"></select></label></div>
   <nav id="views">
     <button data-view="workspace" class="active">Tabs</button>
@@ -468,7 +468,7 @@
     <p id="fmMore" class="muted"></p>
   </section>
 
-  <!-- ===== Help: the manual, read from the help/ folder on the Brew Panel computer ===== -->
+  <!-- ===== Help: the manual, read from the help/ folder on the Skynet Panel computer ===== -->
   <section id="view-help" class="view">
     <div class="hpLayout">
       <aside class="hpSide" id="hpSide">
@@ -735,7 +735,7 @@
   <div class="bar"><span class="spacer"></span><button value="cancel">Close</button></div>
 </form></dialog>
 <dialog id="valDlg"></dialog>
-<dialog id="sampleDlg" data-nomenu><h3>Welcome to the Skynet Brew Panel</h3><p>Pick a ready-made brewery Schema to start from. You can change anything afterwards, and load another one any time under <em>Settings &gt; Start from a sample Schema</em>.</p><div id="sampleDlgList" class="samples"></div><div class="bar"><span class="spacer"></span><button id="sampleKeep">Keep what I have</button></div></dialog>
+<dialog id="sampleDlg" data-nomenu><h3>Welcome to the Skynet Panel</h3><p>Pick a ready-made brewery Schema to start from. You can change anything afterwards, and load another one any time under <em>Settings &gt; Start from a sample Schema</em>.</p><div id="sampleDlgList" class="samples"></div><div class="bar"><span class="spacer"></span><button id="sampleKeep">Keep what I have</button></div></dialog>
 <dialog id="donateDlg" data-nomenu><h3>🍺 Beer money</h3><p id="donateText"></p>
   <div class="bar"><button id="donateDone">Become a Patron</button><span class="spacer"></span><button id="donateLater">Maybe later</button><button id="donateGo" class="primary"></button></div></dialog>
 <div id="toast" role="status" aria-live="polite"></div>

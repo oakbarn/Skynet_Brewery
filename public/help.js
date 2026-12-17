@@ -1,4 +1,4 @@
-// Help tab: the manual. Pages are Markdown files in the help/ folder on the Brew Panel computer (see lib/help.js).
+// Help tab: the manual. Pages are Markdown files in the help/ folder on the Skynet Panel computer (see lib/help.js).
 // Everyone can read them; admins can edit, add and delete pages here. Help shows the page for the screen you came from
 // (helpmap.js says which); it runs in the Help window (help.html) and, when a browser blocks that window, on the panel's Help page.
 import { watchButtons } from './buttons.js';
@@ -229,7 +229,7 @@ function langNotes(box, p) {
 async function load(want, section) {
   pages = await call('GET', '/ui/help' + lq());
   if (!pages.length) {
-    $('#hpPage').innerHTML = '<p class="muted">The manual is empty. Its pages are the <code>.md</code> files in the <code>help</code> folder of the Brew Panel.</p>';
+    $('#hpPage').innerHTML = '<p class="muted">The manual is empty. Its pages are the <code>.md</code> files in the <code>help</code> folder of the Skynet Panel.</p>';
     renderList(); return;
   }
   // a link to a page that is not there: the broken link pop-up (Rule 11.10), and the page you were on (or the first) stays
@@ -293,7 +293,7 @@ $('#hpSave').onclick = async () => {
   catch (e) { say(e.message, true); }
 };
 $('#hpDelete').onclick = async () => {
-  if (!await skyConfirm(`Delete the page "${find(cur)?.title}"? A copy is kept in help/backups on the Brew Panel computer.`, { ok: '🗑 Delete' })) return;
+  if (!await skyConfirm(`Delete the page "${find(cur)?.title}"? A copy is kept in help/backups on the Skynet Panel computer.`, { ok: '🗑 Delete' })) return;
   try { await call('DELETE', '/ui/help/' + encodeURIComponent(cur) + lq()); trail = trail.filter(n => n !== cur); cur = null; say('Page deleted'); await load(); }
   catch (e) { say(e.message, true); }
 };
@@ -322,7 +322,7 @@ if (ALONE) {
   fetch('/auth/status').then(r => r.json()).then(st => {
     if (!st.user) return location.replace('/login.html');
     document.body.classList.add('role-' + st.user.role);
-    document.title = (st.title || 'Skynet Brew Panel') + ' Help';
+    document.title = (st.title || 'Skynet Panel') + ' Help';
   }).catch(() => { });
   $('#hpClose').onclick = () => window.close();
   load(q.get('page'), q.get('section')).catch(e => say(e.message, true));

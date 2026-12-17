@@ -6,7 +6,7 @@ This ReadMe walks you through a brand-new install on a Mac, one step at a time.
 You do not need to know anything about programming. Do the steps in order and tick
 each box as you go. It takes about 20 minutes.
 
-(There is also an automatic installer, "Install Skynet Brewer.command", that does
+(There is also an automatic installer, "Install Skynet Panel.command", that does
 most of these steps for you. This ReadMe is the step-by-step way, so you know
 exactly what is on your Mac. Use one or the other, not both.)
 
@@ -231,7 +231,7 @@ STEP 6. RUN THE FIRST TIME INSTALL FILE
         [1/5] finds the panel
         [2/5] checks Node.js
         [3/5] gets the USB board support from the internet (about a minute)
-        [4/5] puts "Skynet Brewer" on your Desktop
+        [4/5] puts "Skynet Panel" on your Desktop
         [5/5] starts the panel
   [ ] If the Mac asks: "Do you want the application node to accept incoming network
       connections?", click Allow. This lets your phone reach the panel.
@@ -286,13 +286,13 @@ STEP 7. CREATE THE ADMIN ACCOUNT (FIRST TIME ONLY)
 
 STEP 8. STARTING THE PANEL EVERY DAY
 ------------------------------------
-  [ ] Double-click "Skynet Brewer" on the Desktop. A Terminal window opens and the
+  [ ] Double-click "Skynet Panel" on the Desktop. A Terminal window opens and the
       browser shows the panel after a few seconds.
       The first time, the Mac may ask again: right-click > Open, as in step 6.
   [ ] To stop the panel: click in the Terminal window and press Control + C, or
       close the window.
 
-  "Skynet Brewer" keeps the Mac from going to sleep while the panel runs.
+  "Skynet Panel" keeps the Mac from going to sleep while the panel runs.
   If you have a MacBook, keep it plugged in while you brew.
 
   If you ever need to make the everyday start file yourself: run "Skynet First

@@ -12,7 +12,7 @@ assert.match(app, /parts\.push\(mark \+ \(S\.panelVersion\?\.version \|\| 'Not s
 assert.match(app, /if \(updateState === 'old'\) parts\.push\('⬆ Update available'\);/);
 assert.match(app, /setInterval\(windowTitle, 15 \* 1000\);/, 'kept up to the minute');
 assert.match(app, /setInterval\(checkUpdate, 10 \* 60 \* 1000\);/);
-assert.doesNotMatch(app, /document\.title = S\.config\.title \|\| 'Skynet Brew Panel';/, 'load() uses windowTitle()');
+assert.doesNotMatch(app, /document\.title = S\.config\.title \|\| 'Skynet Panel';/, 'load() uses windowTitle()');
 
 // 1b: 2 seconds on Emergency Off pops up a 400 px one that does the same, on top (Rule 18.53)
 assert.match(app, /const EOFF_WAIT = 2000, EOFF_BIG = 400;/);

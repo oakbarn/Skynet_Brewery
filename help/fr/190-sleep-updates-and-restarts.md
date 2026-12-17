@@ -8,7 +8,7 @@ Après tout arrêt, vérifiez vos cuves avant de remettre une résistance en mar
 
 ## Ce que Skynet fait pour vous {#what-skynet-does-for-you}
 
-- **Fermer le navigateur n'arrête pas un brassage.** Les Processes, l'Hysteresis, le PID et le reste tournent dans Skynet Brewer sur le Brain, pas dans le navigateur.
+- **Fermer le navigateur n'arrête pas un brassage.** Les Processes, l'Hysteresis, le PID et le reste tournent dans Skynet Panel sur le Brain, pas dans le navigateur.
 - **Le PC reste éveillé pendant que vous brassez.** Tant qu'un Process tourne ou que quelque chose est en marche (une pompe, une résistance, une vanne, une régulation), Skynet demande à Windows de ne pas se mettre en veille. L'écran peut quand même s'éteindre ; ce n'est pas grave. Quand rien ne tourne, le PC peut de nouveau se mettre en veille comme d'habitude.
 - **Tout s'arrête quand Skynet s'arrête.** Quand Windows s'éteint ou redémarre, ou depuis ☰ Menu > Close Skynet Panel and the Brain ou Put the Brain in Standby, Skynet arrête toutes les sorties avant de s'arrêter. Si Skynet ne le peut pas (une coupure de courant, un plantage), chaque carte arrête ses propres sorties d'elle-même après son délai **Lost link** (10 secondes au départ, réglé sur la page Devices).
 - **Après un redémarrage, tout démarre arrêté.** Rien ne se remet en marche tout seul, et aucun Process ne reprend où il en était avant que vous appuyiez sur **Resume** (plus bas). Un Process que vous avez réglé pour démarrer avec le panneau démarre quand même, depuis son début.
@@ -21,7 +21,7 @@ Après tout arrêt, vérifiez vos cuves avant de remettre une résistance en mar
 
 Ce sont des réglages Windows. Skynet ne les change pas pour vous.
 
-1. **Démarrer Skynet à l'ouverture de session.** Vous pouvez le faire vous-même : appuyez sur **touche Windows + R**, tapez `shell:startup` et appuyez sur Entrée. Votre dossier Démarrage s'ouvre. Faites un clic droit sur le raccourci **Skynet Brewer** de votre Bureau, choisissez **Copier**, puis faites un clic droit dans le dossier Démarrage et choisissez **Coller le raccourci**. Skynet démarre maintenant à chaque ouverture de session Windows. Pour l'arrêter, supprimez ce raccourci (ou désactivez-le dans **Paramètres > Applications > Démarrage**).
+1. **Démarrer Skynet à l'ouverture de session.** Vous pouvez le faire vous-même : appuyez sur **touche Windows + R**, tapez `shell:startup` et appuyez sur Entrée. Votre dossier Démarrage s'ouvre. Faites un clic droit sur le raccourci **Skynet Panel** de votre Bureau, choisissez **Copier**, puis faites un clic droit dans le dossier Démarrage et choisissez **Coller le raccourci**. Skynet démarre maintenant à chaque ouverture de session Windows. Pour l'arrêter, supprimez ce raccourci (ou désactivez-le dans **Paramètres > Applications > Démarrage**).
 2. **Revenir après un redémarrage de mise à jour.** Windows 11 et 10 : **Paramètres > Comptes > Options de connexion**, activez **Utiliser mes informations de connexion pour terminer automatiquement la configuration après une mise à jour**. Alors, après un redémarrage de mise à jour, Windows vous connecte et Skynet redémarre tout seul. (Tous les PC n'ont pas ce réglage.)
 3. **Garder les mises à jour hors de vos heures de brassage.** **Paramètres > Windows Update > Options avancées > Heures d'activité** : choisissez **Manuellement** et réglez les heures où vous brassez (jusqu'à 18 heures, par exemple de 6 h à minuit). Windows ne redémarre pas pour les mises à jour pendant les heures d'activité. Vous pouvez aussi **suspendre les mises à jour** pendant une semaine avant un grand jour de brassage.
 4. **Couvercle du portable.** **Panneau de configuration > Options d'alimentation > Choisir l'action qui suit la fermeture du capot** : réglez **Lorsque je ferme le capot** sur **Ne rien faire** (sur secteur). Skynet ne peut pas empêcher un couvercle de mettre un portable en veille.
@@ -34,4 +34,4 @@ Ce sont des réglages Windows. Skynet ne les change pas pour vous.
 - Ce qui était en marche et où en était chaque Process est écrit dans `data/brewing_now.json` toutes les quelques secondes pendant le brassage (écrit de façon sûre, donc une coupure de courant laisse la dernière bonne copie). Le démarrage suivant le lit pour l'avis et le bouton Resume. Un moteur pas à pas ne se remet jamais à bouger tout seul.
 - La veille est remarquée quand l'horloge de Skynet saute de plus que le plus court délai Lost link de vos cartes (au moins 3 secondes).
 - « Mise à jour en attente » est lu dans le registre Windows toutes les 30 minutes (pas besoin de droits d'admin).
-- Voir aussi : [Fermer Skynet Brewer et la mise en veille](95-closing-skynet-brewer).
+- Voir aussi : [Fermer Skynet Panel et la mise en veille](95-closing-skynet-brewer).
