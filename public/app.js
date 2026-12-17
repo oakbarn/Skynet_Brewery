@@ -392,7 +392,7 @@ function renderRecipeAsks(list) {
   else {
     if (!bar) { bar = h('div', { id: 'recipeAskBar', class: 'mvAskBar', role: 'status' }); document.body.append(bar); }
     bar.replaceChildren(...wait.map(a => h('div', { class: 'mvAskRow' },
-      h('span', { class: 'valveDo' }, '📋 Recipe: '), h('span', {}, a.oversize ? `Resize it (type the new Brew Length) and press Save on ☰ Menu > Recipe, or IMPORT a new one there. The Process ${a.process} goes on once it fits; still too big, the pop-up comes back.`
+      h('span', { class: 'valveDo' }, '📋 Recipe: '), h('span', {}, a.oversize ? `Resize it or IMPORT a new one on ☰ Menu > Recipe. The Process ${a.process} goes on once the saved Recipe fits.`
         : `fill it in and press Save on ☰ Menu > Recipe (or IMPORT one there). The Process ${a.process} goes on once it is saved.`),
       h('button', { onclick: () => openMenuTab('recipe') }, 'Recipe tab'),
       h('button', { title: a.oversize ? 'Show the Brew Day choices again' : 'Show the No Recipe Found choices again', onclick: () => { recipeAsked.delete(a.name); renderRecipeAsks(list); } }, 'Choices'))));
@@ -26971,7 +26971,7 @@ async function rcExtractNote() {
   await noticeDialog('Fermentables added in the boil', EXTRACT_NOTE, 'Open the Fermentable tab');
   rcSub = 'fermentables'; renderMenuPane();
 }
-async function rcLoad() { rcView = await api('GET', '/ui/recipe'); rcWork = clone(rcView.recipe); profDirty.recipe = false; rcResizeZero = false; rcPageChanged = false; }
+async function rcLoad() { rcView = await api('GET', '/ui/recipe'); rcWork = clone(rcView.recipe); profDirty.recipe = false; rcPageChanged = false; }
 // ---- Next and Calculate through the Recipe tabs (OakBarn Brewery, 2026-12-16, typos fixed: "a Next Button rather than Calculate at first.
 // The Next goes to Hops and when Calculate is done on the Hops Page, goes to next in order. If there are no Pre or Post Boil Hops, Next
 // Button. If some (or some added manually), Calculate, then on to next tab. Drops is read only and needs a Back that returns to the Hop
@@ -27120,49 +27120,53 @@ function rcBrewOnPick(rc, changed) {
 // Undo puts the Recipe back as it was saved.
 let rcResize = false;
 const RESIZE_TIP = 'Tick to resize the whole Recipe up or down. Then type the Brew Length of the new Recipe, or pick another Brew on Tab: every amount follows, and the Expected Gravity and IBU stay the same. Undo puts it back.';
-function rcResizeTo(rc, toLiters, fromEff, toEff, changed) {
+function rcResizeTo(rc, toLiters, fromEff, toEff, changed, quiet = false) {
   const got = resizeRecipe(rc, toLiters, fromEff, toEff);
   if (!got) { toast('Type a Brew Length first: Resize works from it', true); return false; }
   Object.assign(rc, calculateRecipe(rc, S.config.brewDefaults || {}, rcMashProfile(rc), undefined, rcEff(rc), rcStrikeOff(rc)));
   changed();
   const pct = f => `${f >= 1 ? '+' : ''}${Math.round((f - 1) * 100)} %`;
-  toast(got.factor === 1 && got.grainFactor === 1 ? 'Nothing to resize'
+  if (!quiet) toast(got.factor === 1 && got.grainFactor === 1 ? 'Nothing to resize'
     : `Resized: ${[got.factor !== 1 ? `amounts ${pct(got.factor)}` : '', got.grainFactor !== got.factor ? `grains ${pct(got.grainFactor)} for the Brew on Tab's Efficiency` : ''].filter(Boolean).join(', ')}. Save keeps it, Undo puts it back.`);
   return true;
 }
-// The Resize Recipe steps (OakBarn Brewery, 2026-12-16, his markup word for word, typos fixed: "When Resize have a Blue Pop Up with
-// Resize Recipe with both the Resize and Re Import again. Click Resize and the Brew Length Changed to Zero. Once changed to > 0, another
-// Blue Popup to say Resize to n gallons (litres)? If yes, then Resize. The little box can stay as a manual thing to resize"; "If No,
-// Brew Length Zero again"; "where n is the new brew length"). The Brew Length shows 0 until Yes; the Recipe itself is not changed before.
-let rcResizeZero = false;
+// The Resize Recipe pop-up (OakBarn Brewery, 2026-12-16: "When Resize have a Blue Pop Up with Resize Recipe with both the Resize and Re
+// Import again"; 2026-12-17, his test: "It pop up to many things on top of one another. Put the resize Brew Length in the Blue Pop Up and
+// either resize or re import"): ONE blue pop-up with the new Brew Length box (it starts on the Tab's Maximum Brew Length), ↔ Resize and
+// 📥 Re Import. Resize resizes the whole Recipe (Rule 17.26) and saves it, so the Brew Day waiting on it checks it again and goes on.
+// A wrong number is said in the pop-up itself, never in another one.
 const rcBrewLengthInput = () => $('#menuPane .rcBox[data-field="skn_rcp_Batch_Volume"] input[type="number"]');
-function blueChoice(title, lines, buttons) {
-  const box = h('div', { class: 'bluePopBox center' }), shut = () => box.remove();
-  box.append(h('div', { class: 'boilAskNotice blue', role: 'alertdialog' }, h('button', { type: 'button', class: 'boilAskClose', title: 'Close', onclick: shut }, '✕'),
-    h('div', { class: 'boilAskText' }, h('b', {}, title), ...lines.map(l => h('div', {}, l)),
-      h('div', { class: 'boilAskAck' }, ...buttons.map(([t, fn, tip]) => h('button', { type: 'button', title: tip || '', onclick: () => { shut(); fn(); } }, t))))));
-  document.body.append(box); raiseOnTop(box);
-  box.querySelector('.boilAskAck button')?.focus();      // it starts on the first button (Rule 2.83)
-  return box;
-}
+const VOL_WORDS = { gal: 'gallons', L: 'liters', qt: 'quarts' };
 function rcResizePop(a) {
-  const u = displayUnits(S.config.brewDefaults || {}), max = a?.maxL ? ` ${a.tab} holds up to ${rcRound(lTo(a.maxL, u.volumeUnit), 2)} ${u.volumeUnit}.` : '';
-  blueChoice('↔ Resize Recipe', [`Resize this Recipe to a new Brew Length, or Re Import a different one.${max}`], [
-    ['↔ Resize', () => { rcResizeZero = true; renderMenuPane(); setTimeout(() => { const el = rcBrewLengthInput(); if (el) { el.focus(); el.select(); } }, 0); }, 'The Brew Length goes to 0: type the new Brew Length'],
-    ['📥 Re Import', () => { rcImportNext = true; rcView = null; rcSub = 'recipe'; renderMenuPane(); }, 'Opens IMPORT: pick a different Recipe file']]);
+  $('#rcResizePop')?.remove();
+  const u = displayUnits(S.config.brewDefaults || {}), shown = l => rcRound(lTo(l, u.volumeUnit), 2);
+  const box = h('div', { id: 'rcResizePop', class: 'bluePopBox center' }), shut = () => box.remove();
+  const inp = h('input', { type: 'number', step: 'any', min: 0, class: 'rcResizeIn', value: a?.maxL ? shown(a.maxL) : '', title: 'The Brew Length of the resized Recipe' });
+  const say = h('div', { class: 'rcResizeSay' });
+  const resize = guard(async () => {
+    const nl = inp.value === '' ? 0 : toL(+inp.value, u.volumeUnit), rc = rcWork;
+    if (!(nl > 0)) { say.textContent = 'Type the new Brew Length first.'; inp.focus(); return; }
+    if (a?.maxL && nl > a.maxL + 0.05) { say.textContent = `${a.tab} holds up to ${shown(a.maxL)} ${u.volumeUnit}. Type that or less.`; inp.focus(); inp.select(); return; }
+    if (!(+rc?.volumes?.batchLiters > 0)) { rc.volumes = { ...(rc.volumes || {}), batchLiters: nl }; }
+    else if (!rcResizeTo(rc, nl, null, null, () => { profDirty.recipe = true; }, true)) return;
+    shut();
+    await api('PUT', '/ui/recipe', rcWork); await rcLoad(); rcSub = 'recipe'; renderMenuPane();
+    toast(`Resized to ${rcRound(+inp.value, 2)} ${VOL_WORDS[u.volumeUnit] || u.volumeUnit} and saved`);
+  });
+  inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); resize(); } };
+  box.append(h('div', { class: 'boilAskNotice blue', role: 'alertdialog' }, h('button', { type: 'button', class: 'boilAskClose', title: 'Close', onclick: shut }, '✕'),
+    h('div', { class: 'boilAskText' }, h('b', {}, '↔ Resize Recipe'),
+      h('div', {}, a?.maxL ? `${a.tab} holds up to ${shown(a.maxL)} ${u.volumeUnit}. Type the new Brew Length and press Resize, or Re Import a different Recipe.` : 'Type the new Brew Length and press Resize, or Re Import a different Recipe.'),
+      h('div', { class: 'rcResizeRow' }, h('span', {}, 'New Brew Length '), inp, h('span', {}, ` ${u.volumeUnit}`)), say,
+      h('div', { class: 'boilAskAck' },
+        h('button', { type: 'button', title: 'Resizes every amount to the new Brew Length and saves the Recipe', onclick: resize }, '↔ Resize'),
+        h('button', { type: 'button', title: 'Opens IMPORT: pick a different Recipe file', onclick: () => { shut(); rcImportNext = true; rcView = null; rcSub = 'recipe'; renderMenuPane(); } }, '📥 Re Import')))));
+  document.body.append(box); raiseOnTop(box);
+  inp.focus(); inp.select();
 }
 function rcBrewLengthBox(rc, u, vol, V, changed) {
   const inp = rcInput(rc.volumes, 'batchLiters', vol);
-  if (rcResizeZero) {
-    inp.value = '0';
-    inp.onchange = () => {
-      const nl = inp.value === '' ? 0 : toL(+inp.value, u.volumeUnit);
-      if (!(nl > 0)) { inp.value = '0'; return; }
-      blueChoice('↔ Resize Recipe', [`Resize to ${rcRound(+inp.value, 2)} ${({ gal: 'gallons', L: 'liters', qt: 'quarts' })[u.volumeUnit] || u.volumeUnit}?`], [
-        ['Yes', () => { rcResizeZero = false; if (+rc.volumes.batchLiters > 0) rcResizeTo(rc, nl, null, null, changed); else { rc.volumes.batchLiters = nl; changed(); } renderMenuPane(); }],
-        ['No', () => { inp.value = '0'; inp.focus(); inp.select(); }]]);
-    };
-  } else if (rcResize) inp.onchange = () => {
+  if (rcResize) inp.onchange = () => {
     const nl = inp.value === '' ? null : toL(+inp.value, u.volumeUnit);
     if (nl > 0 && +rc.volumes.batchLiters > 0) rcResizeTo(rc, nl, null, null, changed);
     else { rc.volumes.batchLiters = nl; changed(); }

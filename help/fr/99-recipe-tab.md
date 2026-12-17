@@ -21,7 +21,7 @@ Une recette nouvelle ou importée commence sur le Tab dont l'équipement a une c
 
 ## Redimensionner la recette vers le haut ou vers le bas {#resize-the-recipe-up-or-down}
 
-**Depuis la fenêtre du Brew Day :** **Resize** ouvre une fenêtre bleue **Resize Recipe** avec deux boutons. **↔ Resize** met la case Brew Length à 0 : tapez la nouvelle Brew Length. Une deuxième fenêtre bleue demande **Resize to n gallons (ou liters)?** (redimensionner à n gallons ou litres ?), où n est la nouvelle Brew Length. **Yes** redimensionne toute la recette, comme ci-dessous ; **No** remet la Brew Length à 0 pour la retaper. **📥 Re Import** ouvre IMPORT pour choisir un autre fichier de recette. Puis appuyez sur **Save** : le Brew Day continue dès que la recette tient.
+**Depuis la fenêtre du Brew Day :** **Resize** ouvre une seule fenêtre bleue **Resize Recipe** avec une case **New Brew Length** (elle commence au Maximum Brew Length du Tab). Tapez la nouvelle Brew Length et appuyez sur **↔ Resize** (ou Entrée) : toute la recette est redimensionnée, comme ci-dessous, et enregistrée, et le Brew Day continue. Un nombre trop grand est signalé dans la même fenêtre. **📥 Re Import** ouvre IMPORT pour choisir un autre fichier de recette.
 
 **À la main :** la petite case à cocher **Resize** dans la case **Brew Length** redimensionne toute la recette pour l'équipement de ce Schema. Cochez-la, puis :
 
