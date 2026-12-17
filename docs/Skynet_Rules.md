@@ -2618,7 +2618,7 @@ name is better. OK keeps it, Cancel goes back. (2026-10-27, Help 76)
 3.14 **Widget names** follow `wgt_Type_Label_TabID`, **one underscore between the parts** (Fritz, 2026-11-06: "Suggested names for
 widgets wgt_Label_Tabid", "Widgets like gGlobals have types", "Your suggest name is good. wgt_DT_DateTime_1_BR"). Example
 `wgt_DT_DateTime_1_BR`. The **Type** is a few letters for the kind of Widget, as gGlobals have gV_, gS_ ... (Rule 1.19):
-**PIX** Picture, **TXT** Text, **LBL** Label, **VAL** Value, **CV** Code Value (Rule 1.27), **TM** Time, **DT** DateTime, **TMR** Timer, **AUD** Audio Widget (was SND Sound Player, Rule 7.26), **SW** Switch, **PSW** Process Switch (the Process Widget, a Switch Widget that is a Process subclass, Rule 1.31),
+**PIX** Picture, **TXT** Text, **LBL** Label, **VAL** Value, **CV** Code Value (Rule 1.27), **TM** Time, **DT** DateTime, **TMR** Timer, **AUD** Audio Widget (was SND Sound Player, Rule 7.26), **VID** Video Widget (Rule 7.28), **SW** Switch, **PSW** Process Switch (the Process Widget, a Switch Widget that is a Process subclass, Rule 1.31),
 **PB** Push Button, **PL** Pulse Button, **LED** LED, **MV** Manual Valve, **TWV** Tap Water Valve, **ALM** Alarm (Basic and User),
 **OVR** Override, **GPH** Graph (was CHT Chart, Rule 1.26), **SLD** Slider, **CHK** Checkbox, **LTB** Lighted Button (Rule 1.20) (Fritz picked PIX for Picture; the rest as suggested). Spaces in the Label become `~`, as in Rule 3.1 (`wgt_PIX_Kettle~Element`); a taken name
 gets _2, _3 ... before the Tab ID. A new Widget is made on the 🔨 Build Tab (Rule 4.1), so its name has no Tab ID until Finish Build ...
@@ -5426,7 +5426,9 @@ now exist. Ask before deleting any On picture files. (2026-10-22, PR #81)
 *2026-11-05 (Fritz):* every Skynet **Open valve picture** is retired to Delete/ (Rule 15.3); the two-picture code stays for a
 user's own pictures. Pump On pictures stay in Skynet, but nothing that ships uses them (Rule 7.8). Help 129.
 
-7.6 **Sounds** go in media/sounds; pictures in media/Images. (2026-10-20, PR #48)
+7.6 **Sounds** go in media/sounds; pictures in media/Images. (2026-10-20, PR #48) **Videos** go in media/videos (Rule 7.28,
+2026-12-17). **Sound files** are .wav, .mp3, .ogg, .m4a, **.aac and .flac** (OakBarn Brewery, 2026-12-17: "we could allow those
+files (.aac and .flac) as well if a user wanted them"): every sound list, the Media page, File Move and the Importer take them.
 
 7.7 **The Image Library is never added to automatically.** A new picture goes into
 docs/Image_Library.md (and the Image_Library folder) only when Fritz says to commit it.
@@ -5751,6 +5753,24 @@ Panel Update 9, items 1 and 2):
   Audio Widget has **no `.visible`, `.hidden` or Hidden Locked** for a user or a Process. A Process line that sets one is an error that
   says to use `.play`.
 **Both programs:** the BruControl Import's sound swaps (Sandbox/Importer/Sound_Swaps.md) point at `sounds/Skynet/Songs`. Help 21, 186.
+
+7.28 **The Video Widget plays one video on a Tab** (OakBarn Brewery, 2026-12-17: "Is there a reason we cannot play a .mp4"; "OK we
+can make a video widget and maybe have the Sound Icon turn on both Sound and Video"):
+- **A new Skynet Widget** (Rule 7.26: one path, one attribute), type letters **VID** (Rule 3.14), added from **Add Widget >
+  On-screen controls**. Starts 320 x 180, its name hidden, Visible like any Widget (it is not hidden like the Audio Widget).
+- **Its one video** is **`.path_video`** (`.path` / `.file` work too, Rule 7.23): a file in **media/videos** (the **User Video**
+  folder, made on start when missing; Skynet has no videos of its own) or a web link to a video file. Video types: **.mp4, .m4v,
+  .webm, .ogv**, which every common browser plays, phones too. A file name alone in a Process is looked for in media/videos.
+- **Repeat video** (`.loop`) and **Play when Skynet starts** (Off to start). **`.play = true`** plays it, **`.play = false`** stops
+  it and goes back to the start; `start` / `stop` in a Process do the same; one click on it plays or stops it. Played to its end
+  without Repeat, it stops by itself. Stop (all off) and loading another Schema stop it.
+- **Its sound follows the Sound icon** (Rule 2.69): with sound Off the video still plays, silent; with sound On it plays with its
+  sound after the first click or tap (browsers allow only a silent video until then). **One sound at a time** (Rule 7.18): while an
+  Alarm or Audio Widget sounds, the video plays on without its sound. *How Off should work is asked (decision card 2026-12-17); built
+  as the recommended choice until answered.*
+- Every screen plays its own copy (as with sounds), so screens can be a second or two apart. The Brain sends videos in parts (HTTP
+  ranges), which Safari and iPhones need.
+**Both programs:** BruControl had no video, so the Importer has nothing to convert. Help 257.
 
 ## 8. Sign-in and roles
 
@@ -9192,6 +9212,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-17: Rule 7.6 changed and Rule 7.28 added (OakBarn Brewery: "we could allow those files (.aac and .flac) as well if a user wanted them. Is there a reason we cannot play a .mp4"; "OK we can make a video widget and maybe have the Sound Icon turn on both Sound and Video"): .aac and .flac are sound files everywhere a sound is taken; the Video Widget (VID, Rule 3.14) plays one video (.path_video, .mp4 .m4v .webm .ogv) from media/videos or a web link, Repeat video, Play when Skynet starts, .play true / false, its sound follows the Sound icon and waits for Alarms. Help 257 (new), Help 7, 21, 32. Checked against both programs: BruControl had no video; the Importer copies .aac and .flac sounds. (thread "Add a Video Widget and more sound types")
 - 2026-12-17: Rule 16.17 (OakBarn Brewery, his Brew Day picture of the "Tap Water to HLT" check over the valves: "Cannot see the manifold"; "Can we grab the Popup and drag it with the mouse?"): the manifold check (and its No pop-up) opens at the side of the screen away from the Set's valves, and every Brew Day pop-up can be dragged by its title line with the mouse or a finger; still on top (Rule 18.53). Help 256 (and French). Checked against both programs: Panel only (the Importer runs no Processes). (thread "Keep Brew Day pop-ups off the manifold")
 - 2026-12-16: Rule 6.18 (OakBarn Brewery: "Each Tab gets a Voice Command. It Defaults to "Tab Name" + "Tab" and Open "Tab Name" + "Tab" opens the tab. The User can change it."): Tab Settings has a Voice Command box (starts "<Tab Name> Tab", follows the Name until typed, Unique, blank = none); Home Assistant gets an "Open <Voice Command>" button that sends every screen showing the Tabs to that Tab. Help 02, 251 (and French). Checked against both programs: Panel only. (thread "Add a voice command to open each Tab")
 - 2026-12-15: Importer (no Rule changed): Boards and Tabs has a bar frozen at the top (Back, the steps in two rows, Next, Skip, Clear Page, Restart Fresh) and a new page order (OakBarn Brewery markup: "Note the order of the dialogs"): row 1 = what the simple import needs (Interfaces, IDs, Widgets, new **Assign** page, the item pages with Vessels after Floats, Charts, Other items, Interface/Ports = the old Items page), every Label mandatory; row 2 = Skip page (text to come), Tabs, Inspectors, Switches, Timers, Alarms, Summary, each with **Skip ▶** to the Summary. Help 143 (and French). (thread "Add your note to the Importer Tabs page")

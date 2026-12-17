@@ -77,6 +77,8 @@ It has no `.visible`: a Process line that sets it is an error, since `.play` sho
 own, it shows the picture of the Skynet Audio folder its sound is in: **Songs**, **Text_to_voice**, **Fanfare**, **Beep**, **Nature** or
 **Go_to_work** (in `media/sounds/Skynet`, each with the same six folders under **Patron**).
 
+To show a video on a Tab, use the [Video Widget](257-video-widget); its sound follows the same Sound icon.
+
 It is not an Alarm. There is no pause command: it pauses by itself while an alarm sounds and goes on afterwards. To put a Audio Widget on a tab (tap it to play or stop), use **Add Widget > On-screen controls > Audio Widget**.
 
 Sound is turned on and off with the **Sound** icon on the Menu Bar (the ear with music notes, next to Emergency Off): one click turns it on, with a quick beep so you know it works, and one more turns it off (no beep). While sound is off, a red **Do Not Enter** sign sits on its corner. Nothing pops up to ask. It is once per browser, not per Tab. Sound is on every time the panel opens, because **Turn Sound On when starting** on **☰ Menu > Default settings** is On to start with (turn it Off there if you do not want that; see [The Menu](33-menu)). You still tap or click the page once before the first sound, because browsers insist on that and Skynet cannot get around it. Signing in opens a new page, so the click on the sign-in screen does not count. See [The Menu Bar](40-menu-bar).

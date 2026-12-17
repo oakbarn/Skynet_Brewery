@@ -46,7 +46,7 @@ import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';    
 import { elementNameError, fileNameError, typedNameError } from './names.js';
 import { isImmersion, takesChiller, spotIn, unbundle } from './chillmove.js';      // move an Immersion Chiller by hand (Rule 5.42)
 import { PASTE_WHAT, pastePieces, pastePlan, applyRenames, numberChanges } from './eqpaste.js';      // Paste a profile onto a Tab (Rule 19.6 #2)
-import { fileOf, folderOf, joinPath, pickLabel, isSkynetMedia, mediaDefaults, isLink as isWebLink, DEFAULT_WORDS, userFolderError, audioPicFor } from './mediapaths.js';
+import { fileOf, folderOf, joinPath, pickLabel, isSkynetMedia, mediaDefaults, isLink as isWebLink, DEFAULT_WORDS, userFolderError, audioPicFor, USER_VIDEO } from './mediapaths.js';
 import { VAR_KINDS, isVarKind, samplesToAdd } from './gkinds.js';
 import { TIME_FORMATS, DATETIME_FORMATS, formatChoices, formatTime, formatDateTime } from './timeformat.js';
 import { cleanApiName, apiNameProblem, apiNameOwner, apiNameItems, apiFromLabel, tabHasVoice, tabVoiceDefault, tabVoiceOf, tabVoiceProblem } from './apiname.js';
@@ -56,6 +56,7 @@ import { ICECAN_SIZE, ICECAN_FLOW, iceCanPic } from './icecan.js';      // the I
 import { reportDialog } from './report.js';      // 🐞 Report a problem (Rule 2.61)
 import { MANUAL_PUMP_TYPE, isManualPump, isConfirmation, byHandWords, CONFIRM_TIP, MONITOR_NOTE } from './confirm.js';
 import { PROCESS_WIDGET_TYPE, PROCESS_WIDGET_WORD, PROCESS_WIDGET_SIZE, PROCESS_TIPS, isProcessWidget, processState, processButton, processPicture } from './processwidget.js';
+import { VIDEO_TYPE, VIDEO_WORD, VIDEO_FILE, VIDEO_TYPES_TEXT, isVideo, videoMuted } from './videowidget.js';      // the Video Widget (Rule 7.28)
 import { ON_PRESS, ON_PRESS_TIPS, pressProcessOf, pressNeedsProcess } from './onpress.js';      // a DIN button's On Press (Rule 6.38)
 import { BOARDS, connChoices, wifiBoard, connOf, LINK_NAMES, boardOf, linkOf, isHeating, rating, heatingLinkWarning, LOST_LINK, lostLinkSec } from './links.js';
 import { CONNECTION_STANDARDS, textSize, stdShort, FITTING_KINDS, FITTING_SLOTS, THERMOWELL_POS, FITTING_PORTS, TEMPLATE_KINDS, VESSEL_KINDS, nameProblem, copyName, bundleName, fittingEnds, fittingPortStd, isCapOnly, isVesselWidget, isIntegratedVessel, vesselBase, isUserBundledVessel, keepDeviceFixed, DEVICE_FIXED } from './templates.js';
@@ -857,6 +858,7 @@ function drawWs() {
   const w = curWs(); const ws = $('#ws');
   if (!w) return;
   if (editing && draft) fitValveBoxes(draft);      // a Skynet side-view valve's box is as long as the valve (Rule 5.29)
+  ws.querySelectorAll('video.vidPlayer').forEach(freeVideo);      // a Video Widget's video stops and lets go of its file before it is redrawn (Rule 7.28)
   ws.querySelectorAll('.el,.gfx,.flowHot,svg.pipeL').forEach(n => { if (!n.closest('.buildMark')) n.remove(); });      // the Watermark keeps its copy (Rule 4.1)
   ws.style.width = (w.width || 1600) + 'px'; ws.style.height = (w.height || 900) + 'px';
   ws.style.backgroundColor = w.color || '';      // its own color: a Tab Profile's is copied into it when picked (Rule 2.62 #9)
@@ -1811,11 +1813,11 @@ const QTY_UNITS_TIP = 'Kept in: the units this sensor is calibrated in (its rang
 const METRIC_PRESSURE_TIP = 'What this pressure shows in when ☰ Menu > Settings > Units is Metric: bar (the start, as a CO2 or keg gauge reads) or kPa. US Standard always shows psi. Only what you see changes: a Process still works in bar (type 50kPa to give kPa).';
 const MANUAL_UNITS_TIP = 'Temperature units: the units its own screen shows, so the pop-up asks for the set point the way you read it. It starts as ☰ Menu > Settings > Units (°F in US Standard). A DigiBoil or Brewzilla screen comes back in °C after every power cycle: switch it back to °F on the vessel, or pick °C here. When this is °F, the pop-up gives the set point in °C as well. Unlike every other temperature, this one does not follow Units.';
 const UNITS = ['°F', '°C', '%', 'psi', 'bar', 'kPa', 'gal', 'L', 'qt', 'oz', 'lb', 'kg', 'g', 'SG', '°P', 'pH', 'gal/min', 'L/min', 'V', 'mA', 's', 'min'];
-const IMG_RE = /\.(png|jpe?g|gif|svg|webp|bmp)$/i, SND_RE = /\.(wav|mp3|ogg|m4a)$/i;
+const IMG_RE = /\.(png|jpe?g|gif|svg|webp|bmp)$/i, SND_RE = /\.(wav|mp3|ogg|m4a|aac|flac)$/i;
 // pictures and sounds already used anywhere in the layout
 function usedPaths(re) {
   const c = draft || S.config;
-  return [...new Set([...c.elements, ...c.graphics, ...c.workspaces].flatMap(o => [o.imageOn, o.imageOff, o.imageOverlay, o.image, o.background, o.sound, ...slotsOf(o).map(n => o[slotKey(n)]), ...(o.sounds || [])])
+  return [...new Set([...c.elements, ...c.graphics, ...c.workspaces].flatMap(o => [o.imageOn, o.imageOff, o.imageOverlay, o.image, o.background, o.sound, ...slotsOf(o).map(n => o[slotKey(n)]), ...(o.sounds || []), ...(isVideo(o) ? [o.path] : [])])
     .filter(p => typeof p === 'string' && (re.test(p) || (re === SND_RE && isLink(p)))))].sort();
 }
 const HEAT_SOURCES = ['None', 'Electric element', 'Gas burner', 'Induction', 'Steam jacket', 'HERMS coil'];
@@ -1837,21 +1839,22 @@ function vList(key) {
   const [c, p] = key.split('.');
   const base = key === 'standard' ? EQ_STANDARDS : key === 'onoff' ? ONOFF_GRAPHICS.map(g => g[1]) : key === 'overlays' ? [...OVERLAY_GRAPHICS.map(g => g[1]), ...mediaPics.filter(onOffPic).sort(), ...inImages(mediaPics).filter(p => !onOffPic(p)).sort()] : key === 'units' ? UNITS : key === 'colors' ? [] :
     key === 'pictures' ? inImages([...ONOFF_GRAPHICS.map(g => g[1]), ...Object.values(EQ).map(c => c.image), ...usedPaths(IMG_RE), ...mediaPics]) :
-    key === 'backgrounds' ? inImages([...mediaPics, ...(draft || S.config).workspaces.map(w => w.background).filter(Boolean)]).sort() : key === 'sounds' ? [...new Set([...mediaSounds, ...usedPaths(SND_RE)])].sort() : key === 'heat' ? HEAT_SOURCES : key === 'vbTypes' ? VB_GENERAL : p === 'types' ? EQ[c]?.types : EQ[c]?.ports[p]?.pos.map(q => q[0]);
+    key === 'backgrounds' ? inImages([...mediaPics, ...(draft || S.config).workspaces.map(w => w.background).filter(Boolean)]).sort() : key === 'sounds' ? [...new Set([...mediaSounds, ...usedPaths(SND_RE)])].sort() : key === 'videos' ? [...new Set([...mediaVideos, ...usedPaths(VIDEO_FILE)])].sort() : key === 'heat' ? HEAT_SOURCES : key === 'vbTypes' ? VB_GENERAL : p === 'types' ? EQ[c]?.types : EQ[c]?.ports[p]?.pos.map(q => q[0]);
   return [...new Set([...(base || []), ...(S.config.vesselLists?.[key] || [])])];
 }
 // Picture lists only offer pictures in media/Images (and its folders); sound lists add what is in media/sounds.
 // Fetched when a dialog needs them.
-let mediaPics = [], mediaSounds = [], picGroups = [], picIds = {};      // picIds: { "Images/Skynet/...": its Skynet Picture number } (Rule 7.22)
+let mediaPics = [], mediaSounds = [], mediaVideos = [], picGroups = [], picIds = {};      // picIds: { "Images/Skynet/...": its Skynet Picture number } (Rule 7.22)
 // a picture typed by hand always lands in media/Images: "pump.png", "/images/pump.png" and "media\Images\pump.png" -> "Images/pump.png"
 const imagesPath = p => 'Images/' + p.replace(/\\/g, '/').replace(/^\/+/, '').replace(/^media\//i, '').replace(/^images\//i, '');
 const inImages = list => [...new Set(list)].filter(p => /^Images\//i.test(p));
 async function loadMediaPictures() {
-  const [pics, snds, grp] = await Promise.all([...['Images', 'sounds'].map(dir => api('GET', `/ui/media/all?root=0&dir=${dir}`).catch(() => null)), api('GET', '/ui/media/groups').catch(() => null)]);
+  const [pics, snds, grp, vids] = await Promise.all([...['Images', 'sounds'].map(dir => api('GET', `/ui/media/all?root=0&dir=${dir}`).catch(() => null)), api('GET', '/ui/media/groups').catch(() => null), api('GET', `/ui/media/all?root=0&dir=${USER_VIDEO}`).catch(() => null)]);
   picGroups = grp?.groups || picGroups;
   mediaPics = (pics?.files || []).filter(f => f.kind === 'picture').map(f => f.use);
   picIds = Object.fromEntries((pics?.files || []).filter(f => f.id).map(f => [f.use, f.id]));
   mediaSounds = (snds?.files || []).filter(f => f.kind === 'sound').map(f => f.use);
+  mediaVideos = (vids?.files || []).filter(f => f.kind === 'video').map(f => f.use);      // the Video Widget's list (Rule 7.28)
 }
 // What a picture or sound list shows for a path (Rule 7.22, 7.23): only the file name, a Skynet picture's number in front
 // ("24 · Overlay_Bolt.svg"), and the folder only when another file in the list has the same name; a web link shows 🌐 and its file
@@ -3905,6 +3908,7 @@ function fillEl(n, e0) {
       almLayers(n, e, v); break;
     case 'soundPlayer': on = !!v.active; text = `${v.playing ? 'Playing' : v.active ? 'Paused for an alarm' : 'Stopped'}: ${String(v.path || '(no sound file)').split('/').pop()}`;
       img = v.path_image || e.pathImage || audioPicFor(v.path || e.path); break;      // its one picture (Audio Widget, Panel Update 8); none: its Skynet Audio folder's drawing (Panel Update 9)
+    case VIDEO_TYPE: on = !!v.active; text = fillVideo(n, e, v); break;      // the Video Widget (Rule 7.28): its video, not a picture
     case 'label': text = e.hideName ? '' : shownName(e0, v); nm.classList.add('hidden'); break;     // a Label widget's text is its Label: Show label off hides it
     case 'chart': fillChart(n, e0, editing ? {} : v); break;          // the Chart Widget (Rule 1.26): its line graph, not a text
     case 'manual': fillManual(n, e, v); on = !!v.heat || !!v.pump; text = v.message || ''; break;
@@ -4363,6 +4367,7 @@ function tapAction(e) {
     case 'analogIn': return simDev(e.device) && !e.sim ? 'dialog' : 'none';
     case 'alarm': return 'acknowledge';
     case 'soundPlayer': return 'toggle';
+    case VIDEO_TYPE: return 'toggle';          // one click plays or stops the video (Rule 7.28)
     case 'fermentor': return 'toggle';         // one click turns the Fermentor Control On or Off (Rules 2.44, 6.30)
     case 'valueWidget': case 'codeValueWidget': case 'timeWidget': case 'dateTimeWidget': return e.readOnly ? 'none' : 'dialog';
     case 'gGlobal':
@@ -4377,8 +4382,8 @@ function tapAction(e) {
 }
 // a tap on a clone is a tap on its parent
 const elByName = n => S.config.elements.find(x => x.name === n) ?? S.config.elements.find(x => x.name === S.config.graphics.find(g => isClone(g) && g.name === n)?.of);
-const boolProp = t => t.type === 'alarm' || t.type === 'soundPlayer' ? 'active' : t.type === 'digitalIn' ? 'raw' : isVarEl(t) ? 'value' : 'state';
-const isBoolEl = t => ['digitalOut', 'switch', 'pushButton', 'pulseButton', 'led', 'digitalIn', 'alarm', 'soundPlayer', 'fermentor', MANUAL_PUMP_TYPE].includes(t.type) || (isVarEl(t) && t.dataType === 'bool');
+const boolProp = t => t.type === 'alarm' || t.type === 'soundPlayer' || t.type === VIDEO_TYPE ? 'active' : t.type === 'digitalIn' ? 'raw' : isVarEl(t) ? 'value' : 'state';
+const isBoolEl = t => ['digitalOut', 'switch', 'pushButton', 'pulseButton', 'led', 'digitalIn', 'alarm', 'soundPlayer', VIDEO_TYPE, 'fermentor', MANUAL_PUMP_TYPE].includes(t.type) || (isVarEl(t) && t.dataType === 'bool');
 
 // One click on a Method Clone (Rule 4.4) acts as one on its parent, all in unison (Fritz, 2026-11-08: "Clones act just as if it was
 // the Parent That all act in Unison. Click One on, ALL on, cLICK ONE OFF , aLL oFF"), no pop-up: shown ON (the parent ON in its
@@ -7628,6 +7633,7 @@ const ADD_MENU = [
     ['Graph (a line graph of recorded readings)', 'chart', 'Graph'],
     ['Manual vessel (BrewZilla, DigiBoil: you set it by hand, the panel tells you what)', 'manual', 'Manual', { w: 230, h: 190, units: '°F', volumeUnits: 'gal' }],
     [`${PROCESS_WIDGET_WORD} (shows a Process; one click starts or stops it)`, PROCESS_WIDGET_TYPE, 'Script'],      // Rule 1.31
+    [`${VIDEO_WORD} (plays one video file; one click plays or stops it)`, VIDEO_TYPE, 'Video', { w: 320, h: 180, hideName: true }],      // Rule 7.28
   ]],
 ];
 // make one new Device or Widget of a type list on the Edit layout bar on the Build Tab and open its Properties
@@ -13407,6 +13413,7 @@ const F = {
     ['samplingPeriod', 'Counter: Sampling Period for its Rate (1 to 10 seconds)', 'num', null, false, false, { def: 1, tip: 'A Counter\'s Rate (.rate) is the counts per second over this many seconds, then smoothed. The Count itself is never smoothed.' }], SMOOTH_FIELD,
     ['imageOn', 'Picture when on', 'path'], ['imageOff', 'Picture when off', 'path'], ['onText', 'Text when on', 'text'], ['offText', 'Text when off', 'text']],
   timer: [['timerType', 'Type', 'sel', ['countup', 'countdown']], ['resetValue', 'Reset value (hh:mm:ss)', 'text'], ['initial', 'Start value (hh:mm:ss)', 'text'], ['initRunning', 'Running when the server starts', 'bool']],
+  [VIDEO_TYPE]: [['path', 'Video (.path_video)', 'gpick', 'videos'], ['loop', 'Repeat video', 'bool'], ['autoPlay', 'Play when Skynet starts', 'bool']],
   soundPlayer: [['path', 'Sound file (a Process can change it: SoundPlayer path = "...")', 'gpick', 'sounds'], ['loop', 'Repeat sound', 'bool'],
     ['_snote', 'Only one sound plays at a time. An Audio Widget has the lowest priority (5): it pauses while any alarm sounds and goes on by itself after. In a Process: play SoundPlayer, stop SoundPlayer.', 'note']],
   alarm: [['sound', 'Sound file path (.wav / .mp3)', 'path'], ['sounds', 'Sound files 1-3 (JSON list; "fileindex" picks one)', 'json'], ['fileIndex', 'Sound file number', 'num'], ['loop', 'Repeat sound', 'bool'], ['activeText', 'Text when sounding', 'text'], ['imageOn', 'Picture when sounding', 'path'], ['imageOff', 'Picture when quiet', 'path']],
@@ -14671,6 +14678,21 @@ const soundPlayerFields = () => [...wgtHead(SND_TIPS),
   ['pathImage', 'Picture (.path_image)', 'path', null, false, false, { tip: SND_TIPS.image }],
   ...NOGFX_LOOK(),
   ...wgtPlace(), wgtType(AUDIO_WORD)];
+// The Video Widget (OakBarn Brewery, 2026-12-17: "OK we can make a video widget and maybe have the Sound Icon turn on both Sound and
+// Video", Rule 7.28): the Audio Widget's dialog (Rule 18.30) with one video (.path_video) in place of the sound, and no picture: the
+// video itself is what shows. It is a new Skynet Widget, so one path (Rule 7.26).
+const VID_TIPS = {
+  name: 'How a Process uses it: wgt_VID_Intro_BH.play = true plays it, wgt_VID_Intro_BH.play = false stops it (back to the start), wgt_VID_Intro_BH.path_video = "..." changes the video. It must be unique.',
+  path: `Its one video (.path_video): a file in the videos folder of the media folder (${VIDEO_TYPES_TEXT}; add them on the Media page), or a web link to a video file (https://...), which needs the internet. Most .mp4 files play in every browser; a few (H.265 / HEVC) do not play in some browsers. A big video loads slowly over Wi-Fi.`,
+  loop: 'On: the video plays over and over until it is stopped. Off: it stops at its end and goes back to the start.',
+  autoPlay: 'On: it plays when Skynet starts. Off (the usual): it waits for a click on it or for a Process (.play = true).',
+  // its sound: on the Widget Type line's balloon (a note line would not show in this dialog)
+  sound: 'Its sound plays only while the Sound icon on the Menu Bar is On, after the first click or tap on the screen (browsers ask for that click), and never while an Alarm or an Audio Widget sounds (only one sound at a time). With no sound the video still plays, without its sound.',
+};
+const videoWidgetFields = () => [...wgtHead(VID_TIPS),
+  ['path', 'Video (.path_video)', 'gpick', 'videos', false, false, { tip: VID_TIPS.path }],
+  ['loop', 'Repeat video', 'bool', null, false, false, { tip: VID_TIPS.loop }], ['autoPlay', 'Play when Skynet starts', 'bool', null, false, false, { tip: VID_TIPS.autoPlay }],
+  ...wgtPlace(), wgtType(VIDEO_WORD, VID_TIPS.sound)];
 // Process Widget (OakBarn Brewery, 2026-11-09, Rule 1.31): the Pump's drill-down look (Rule 18.30), its Process picked from the list
 const processWidgetFields = it => {
   const names = (S.scripts || []).map(x => x.name), cur = String(it.process ?? '').trim();
@@ -15740,12 +15762,13 @@ function fieldOne([key, label, kind, opts, rerender], obj) {
     const pv = h('img', { class: 'gprev' + (real && pic && !isTint(v) ? '' : ' hidden'), ...(real && pic && !isTint(v) ? { src: media(v) } : {}), alt: '' });
     const s = h('select', { 'data-k': key, 'data-kind': kind, 'data-list': list, ...(rerender === true ? { 'data-rerender': '1' } : {}) });
     // the Group list beside it shows one picture group or All (it has no data-k, so it is never saved)
-    const gk = list === 'sounds' ? 'sounds' : 'pictures', groups = groupChoices(gk === 'sounds', os).filter(([n]) => list !== 'backgrounds' || os.some(p => inGroup(p, n)));
+    const vid = list === 'videos';      // the Video Widget's video (Rule 7.28): no groups and no Skynet videos, so no Group or Skynet / yours lists
+    const gk = list === 'sounds' ? 'sounds' : 'pictures', groups = vid ? [] : groupChoices(gk === 'sounds', os).filter(([n]) => list !== 'backgrounds' || os.some(p => inGroup(p, n)));
     const ign = gk === 'pictures' && !!obj?.igniter && list === 'onoff';      // an Igniter: the Igniter group first, picked to start
     if (ign) groups.unshift([IGNITER_GROUP, 'Igniter']);
     const brn = gk === 'pictures' && !!obj?.gasValve && !obj.burnerOf;      // a Gas Valve (the Burner): the Burners group picked to start
     let g = ign ? IGNITER_GROUP : brn && groups.some(([n]) => n === BURNER_GROUP) ? BURNER_GROUP : lastGroup[gk] || ''; if (!groups.some(([n]) => n === g)) g = '';
-    let src = gk === 'sounds' ? 'both' : srcPick();
+    let src = gk === 'sounds' || vid ? 'both' : srcPick();
     if (list === 'backgrounds' && src === 'skynet' && !os.some(isSkynetPic)) src = 'both';      // no Skynet Tab backgrounds yet: show yours
     const fill = () => {
       const cur = s.value || v || '';
@@ -15757,21 +15780,21 @@ function fieldOne([key, label, kind, opts, rerender], obj) {
     // Two-part paths (Rule 7.23, OakBarn Brewery 2026-11-13): the list shows only the file name (a Skynet picture with its number in
     // front, Rule 7.22) and the Folder box under it shows where it is. A Skynet picture or sound's folder can't be changed; your own
     // can be typed (normally the folder it is in, or the User Graphic / User Audio folder, is used).
-    const isPath = pic || list === 'sounds', fileVal = p => !!p && p !== CHAIN_KEEP && p !== '__add__' && !isTint(p) && !isWebLink(p) && /\.[a-z0-9]{2,5}$/i.test(p);
+    const isPath = pic || list === 'sounds' || vid, fileVal = p => !!p && p !== CHAIN_KEEP && p !== '__add__' && !isTint(p) && !isWebLink(p) && /\.[a-z0-9]{2,5}$/i.test(p);
     const fb = isPath ? h('input', { type: 'text', class: 'gpickFolderBox', spellcheck: 'false', 'aria-label': 'Folder' }) : null;
     const fl = isPath ? h('div', { class: 'gpickFolder' }, h('span', { class: 'muted' }, 'Folder'), fb) : null;
     function showFolder() {
       if (!fb) return;
-      const p = s.value, ok = fileVal(p), sky = ok && isSkynetMedia(p), dft = mediaDefaults(S.config)[list === 'sounds' ? 'userAudio' : 'userGraphic'];
+      const p = s.value, ok = fileVal(p), sky = ok && isSkynetMedia(p), dft = vid ? USER_VIDEO : mediaDefaults(S.config)[list === 'sounds' ? 'userAudio' : 'userGraphic'];
       fl.classList.toggle('hidden', !ok);
       fb.value = ok ? folderOf(p) : ''; fb.disabled = sky; fb.placeholder = dft;
       fb.title = sky ? `${DEFAULT_WORDS[list === 'sounds' ? 'skynetAudio' : 'skynetGraphic']} folder: Skynet ${list === 'sounds' ? 'sounds' : 'pictures'} live here, so it can't be changed`
-        : `Where the file is. Normally the folder it is in is used (the ${DEFAULT_WORDS[list === 'sounds' ? 'userAudio' : 'userGraphic']} folder is ${dft}); type another folder in your media folders to use the same file name from there`;
+        : `Where the file is. Normally the folder it is in is used (the ${DEFAULT_WORDS[vid ? 'userVideo' : list === 'sounds' ? 'userAudio' : 'userGraphic']} folder is ${dft}); type another folder in your media folders to use the same file name from there`;
     }
     if (fb) fb.addEventListener('change', ev => {
       ev.stopPropagation();
       const p = s.value; if (!fileVal(p) || isSkynetMedia(p)) return showFolder();
-      const f = fb.value.trim().replace(/\\/g, '/').replace(/\/+$/, '') || mediaDefaults(S.config)[list === 'sounds' ? 'userAudio' : 'userGraphic'];
+      const f = fb.value.trim().replace(/\\/g, '/').replace(/\/+$/, '') || (vid ? USER_VIDEO : mediaDefaults(S.config)[list === 'sounds' ? 'userAudio' : 'userGraphic']);
       const bad = userFolderError(f); if (bad) { toast(bad, true); return showFolder(); }
       const np = joinPath(f, fileOf(p));
       if (![...s.options].some(o => o.value === np)) s.insertBefore(h('option', { value: np, title: np }, pathText(np, [...os, np])), s.querySelector('option[value="__add__"]'));
@@ -15785,7 +15808,7 @@ function fieldOne([key, label, kind, opts, rerender], obj) {
       g = gs.value; if (!ign && !brn) keepGroup(gk, g); fill(); } },
       h('option', { value: '' }, 'All groups'), ...groups.map(([n, l]) => h('option', { value: n, ...(n === g ? { selected: true } : {}) }, l))) : null;
     s.addEventListener('change', () => { const sv = s.value === CHAIN_KEEP ? '' : s.value; if (pic && sv !== '__add__') { pv.classList.toggle('hidden', !sv || isTint(sv)); if (sv && !isTint(sv)) pv.src = media(sv); } showFolder(); });
-    const ss = gk === 'sounds' ? null : h('select', { class: 'gpickGroup', title: 'Show the Skynet pictures, your own, or both', onchange: ev => { ev.stopPropagation(); src = ss.value; keepGroup('src', src); fill(); } },
+    const ss = gk === 'sounds' || vid ? null : h('select', { class: 'gpickGroup', title: 'Show the Skynet pictures, your own, or both', onchange: ev => { ev.stopPropagation(); src = ss.value; keepGroup('src', src); fill(); } },
       ...SOURCES.map(([k, l]) => h('option', { value: k, ...(k === src ? { selected: true } : {}) }, l)));
     const ib = list === 'onoff' || pic || list === 'sounds' ? h('button', { type: 'button', class: 'gpickIcons', title: 'Pick from icons, like in Explorer', onclick: ev => { ev.preventDefault(); pickForSelect(s); } }, '🖼') : null;
     input = h('div', { class: 'gpick' }, ss, gs, s, ib, pv, fl);
@@ -16343,7 +16366,7 @@ function bindForm(body, fields, obj, onChange) {
     const t = ev.target;
     if ((t.dataset?.kind === 'vlist' || t.dataset?.kind === 'gpick') && t.value === '__add__') {
       const k = t.dataset.k, prev = obj[k];
-      let text = (prompt({ vbTypes: 'Type its General Type (for example Hop Pot Strainer). It is kept in the list as USER: Hop Pot Strainer.', units: 'New unit (for example psi)', sounds: 'Sound file in your media folders (for example sounds/bell.wav), or a web link to an MP3 (for example https://.../song.mp3)' }[t.dataset.list] || (t.dataset.kind === 'gpick' ? 'Picture in media/Images (for example MyValve_On.png or Valves/MyValve_On.png)' : 'Add to this list')) || '').trim();
+      let text = (prompt({ vbTypes: 'Type its General Type (for example Hop Pot Strainer). It is kept in the list as USER: Hop Pot Strainer.', units: 'New unit (for example psi)', sounds: 'Sound file in your media folders (for example sounds/bell.wav), or a web link to an MP3 (for example https://.../song.mp3)', videos: `Video file in your media folders (for example ${USER_VIDEO}/Brew_Day.mp4), or a web link to a video file (for example https://.../brew.mp4)` }[t.dataset.list] || (t.dataset.kind === 'gpick' ? 'Picture in media/Images (for example MyValve_On.png or Valves/MyValve_On.png)' : 'Add to this list')) || '').trim();
       if (text && ['onoff', 'pictures', 'backgrounds'].includes(t.dataset.list)) text = imagesPath(text);
       if (t.dataset.list === 'vbTypes') text = vbUserType(text);       // a General Type the user names: USER: Hop Pot Strainer (Rule 19.5)
       try { readFields(obj, body); } catch { }
@@ -17161,7 +17184,7 @@ function openTabProps(name) {
   sel = null; renderTabs(); renderWs(); return editWorkspace();
 }
 // The Properties title of a Device or Widget (Fritz, 2026-10-27): a Widget is a Widget, never an "element", e.g. Picture Widget, Digital Out Device
-const TYPE_TITLE = { hydrometer: 'Hydrometer', valueWidget: 'Value', codeValueWidget: 'Code Value', timeWidget: 'Time', dateTimeWidget: 'DateTime', gGlobal: 'gGlobal', pwmOut: 'PWM Output', analogIn: 'Analog Input', analogOut: 'Analog Output', digitalIn: 'Digital Input', digitalOut: 'Digital Output', pid: 'PID', deadband: 'Deadband', soundPlayer: 'Sound Player', flowMeter: 'Flow Meter', dutyCycle: 'Duty Cycle' };
+const TYPE_TITLE = { hydrometer: 'Hydrometer', valueWidget: 'Value', codeValueWidget: 'Code Value', timeWidget: 'Time', dateTimeWidget: 'DateTime', gGlobal: 'gGlobal', pwmOut: 'PWM Output', analogIn: 'Analog Input', analogOut: 'Analog Output', digitalIn: 'Digital Input', digitalOut: 'Digital Output', pid: 'PID', deadband: 'Deadband', soundPlayer: 'Sound Player', [VIDEO_TYPE]: 'Video', flowMeter: 'Flow Meter', dutyCycle: 'Duty Cycle' };
 const elTitle = e => `${TYPE_TITLE[e.type] || e.type[0].toUpperCase() + e.type.slice(1).replace(/([a-z])([A-Z])/g, '$1 $2')} ${isDevice(e) ? 'Device' : 'Widget'}`;
 TYPE_TITLE[PROCESS_WIDGET_TYPE] = PROCESS_WIDGET_WORD.replace(/ Widget$/, '');      // "Process Widget Properties" (Rule 1.31)
 // 🗑 Delete an item (Properties Delete, and the Delete key in Edit layout): no "Delete this item?" box, ↩ Put back (Ctrl+Z) brings it back
@@ -17243,6 +17266,7 @@ async function editItem(kind, id) {
     if (isPicW(it)) return pictureWidgetFields(it, item);
     if (isProcessWidget(it)) return processWidgetFields(it);      // the Process Widget (Rule 1.31)
     if (it.type === 'soundPlayer') return soundPlayerFields();      // the other Widgets: the Pump's drill-down look (Rule 18.30)
+    if (isVideo(it)) return videoWidgetFields();      // the Video Widget (Rule 7.28)
     if (SEMI_KINDS[it.type] && !it.cloneId) return semiWidgetFields(it.type, it);
     if (isManualPump(it)) return manualPumpFields(it);       // the Manual Pump Widget (Rule 1.28)
     if (it.type === 'label') return labelWidgetFields();         // Picture Widget: the Pump's drill-down for a Widget (Rule 18.27)
@@ -17777,6 +17801,41 @@ function setSound(on) {
   if (soundOn && tappedYet()) for (const e of S.config.elements.filter(isSoundEl)) { const a = getAudio(e); if (a) { a.muted = true; a.play().then(() => { a.pause(); a.muted = false; }).catch(() => { a.muted = false; }); } }
   updateAlarms();
 }
+// ---- the Video Widget (OakBarn Brewery, 2026-12-17, Rule 7.28) ----
+// Each screen plays its own copy of the video, as it does a sound. Its sound follows the Sound icon: muted while sound is Off, before the
+// first click or tap (browsers allow only a silent video until then) and while an Alarm or Audio Widget sounds (one sound at a time).
+const videoAt = new Map();      // where each video was, so a Tab drawn again goes on from there
+function freeVideo(vd) { try { if (vd._name && !vd.paused) videoAt.set(vd._name, vd.currentTime); vd.pause(); vd.removeAttribute('src'); vd.load(); } catch { } }
+function syncVideoSound() {
+  const other = (S?.config?.elements || []).some(x => isSoundEl(x) && S.values?.[x.name]?.playing);
+  const mute = videoMuted({ soundOn, tapped: tappedYet(), otherSound: other });
+  for (const vd of document.querySelectorAll('#ws video.vidPlayer')) if (vd.muted !== mute) vd.muted = mute;
+}
+// draws (or brings up to date) a Video Widget's video; returns the words it shows (only when it has no video, or it can't be found)
+function fillVideo(n, e, v) {
+  const src = String(v.path ?? e.path ?? '').trim();
+  let vd = n.querySelector(':scope > video.vidPlayer');
+  if (!vd) {
+    vd = h('video', { class: 'vidPlayer', preload: 'metadata', playsinline: '', 'aria-label': e.label || e.name });
+    vd.muted = true; vd.playsInline = true; vd._name = e.name; n.prepend(vd);
+    // played to its end without Repeat: it stops and goes back to the start (the same on every screen)
+    vd.addEventListener('ended', () => { if (!vd.loop && S.values[e.name]?.active && !editing) setProp(e.name, 'active', false); });
+    vd.addEventListener('error', () => { if (!vd._src) return; vd._bad = true; n.title = `File Not Found: ${vd._src}`; updateEl(e.name); });
+    vd.addEventListener('loadedmetadata', () => { const at = videoAt.get(e.name); if (at && S.values[e.name]?.active) vd.currentTime = at; });
+  }
+  if (vd._src !== src) {
+    vd._src = src; vd._bad = false; n.removeAttribute('title'); videoAt.delete(e.name);
+    if (src) vd.src = soundUrl(src); else vd.removeAttribute('src');
+    vd.load();
+  }
+  vd.loop = !!v.loop;
+  const play = !editing && !!v.active && !!src && !vd._bad;
+  if (play) { if (vd.paused) vd.play().catch(() => { }); }
+  else { if (!vd.paused) vd.pause(); if (!v.active) { videoAt.delete(e.name); if (vd.currentTime) try { vd.currentTime = 0; } catch { } } }      // stopped: back to the start
+  syncVideoSound();
+  n.classList.toggle('vidNone', !src || !!vd._bad);
+  return !src ? '🎬 No video picked' : vd._bad ? `🎬 File Not Found: ${fileOf(src)}` : '';
+}
 // a quick beep when the Sound icon turns sound on (OakBarn Brewery, 2026-11-24: "when you turn the sound on a quick beep"), made by the
 // browser itself (no sound file, so nothing to copyright, Rule 9.12). Only on a click that turns it on: never when turning it off, and
 // never when Turn Sound On when starting turns it on by itself. The click is the tap browsers ask for, so the beep can always play.
@@ -17855,6 +17914,7 @@ function updateAlarms() {
       a._playing = false; if (!a.paused) a.pause();
     }
   }
+  syncVideoSound();      // a Video Widget is silent while an Alarm or Audio Widget sounds (Rule 7.28)
 }
 
 // ---------------------------------------------------------------- scripts
@@ -21989,7 +22049,7 @@ setTimeout(() => { if (S) { maybeDonate(); setInterval(maybeDonate, 5 * 60000); 
 // The Beer money settings are not on Settings (OakBarn Brewery, 2026-12-07: "All of this should not be visible to a user"); defaults above.
 
 // ---------------------------------------------------------------- MQTT and voice
-const TYPE_WORD = { gGlobal: 'gGlobal', global: 'Global', digitalOut: 'Output', switch: 'Switch', digitalIn: 'Input', temperature: 'Temperature', analogIn: 'Analog input', timer: 'Timer', alarm: 'Alarm', soundPlayer: 'Audio Widget' };
+const TYPE_WORD = { gGlobal: 'gGlobal', global: 'Global', digitalOut: 'Output', switch: 'Switch', digitalIn: 'Input', temperature: 'Temperature', analogIn: 'Analog input', timer: 'Timer', alarm: 'Alarm', soundPlayer: 'Audio Widget', [VIDEO_TYPE]: VIDEO_WORD };
 function renderMqttStatus() {
   const st = S.mqtt?.status ?? { state: 'off', text: 'MQTT is off' };
   const box = $('#mqttStatus'); box.className = 'mqtt-status ' + st.state; box.textContent = st.text;
@@ -27772,7 +27832,7 @@ const HOP_ALERT_WHEN = { 'Pre Boil': 'The Strike Water reaches Strike', Mash: 'J
 function voiceCell(a) {
   const name = a.audio.split('/').pop();
   if (a.audioFound) return h('span', {}, '✔ ' + name);
-  const up = h('input', { type: 'file', accept: '.mp3,.wav,.ogg,.m4a,audio/*', hidden: true });
+  const up = h('input', { type: 'file', accept: '.mp3,.wav,.ogg,.m4a,.aac,.flac,audio/*', hidden: true });
   up.onchange = guard(async () => {
     const f = up.files[0]; up.value = ''; if (!f) return;
     await api('PUT', `/ui/recipe/audio?name=${encodeURIComponent(name)}`, f, true); await rcLoad(); renderMenuPane(); toast(`Voice file saved as media/Audio/Hops/${name}`);
