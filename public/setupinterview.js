@@ -1079,6 +1079,15 @@ export const importVesselWords = list => { const v = importHotVessels(list); if 
 export const importLeft = (a, list, n) => { const low = x => String(x ?? '').trim().toLowerCase(), c = vesselCountOf(a?.vesselCount) ?? 0;
   const taken = new Set(Array.from({ length: c }, (_, i) => i + 1).filter(i => i !== n).map(i => low(a?.[`v${i}Label`])).filter(Boolean));
   return importHotVessels(list).filter(v => !taken.has(low(v.label))); };
+// which imported vessel to ask about on a page of Vessel n (OakBarn Brewery, 2026-12-17: "if a user goes back and not all three have been
+// chosen (or how many there are), the Blue Pop Up comes up on any vessel dialog until all are chosen"): the imported vessels not picked
+// yet, on any page of a Hot Side vessel whose Label is not one of them; [] once every imported vessel is picked or Vessel n is one
+export const importAskFor = (a, list, id) => { const m = /^v(\d+)[A-Z]/.exec(String(id ?? '')); if (!m) return null;
+  const n = +m[1]; if (n > (vesselCountOf(a?.vesselCount) ?? 0)) return null;
+  const low = x => String(x ?? '').trim().toLowerCase(), mine = low(a?.[`v${n}Label`]);
+  if (mine && importHotVessels(list).some(v => low(v.label) === mine)) return null;
+  const left = importLeft(a, list, n).filter(v => low(v.label) !== mine);
+  return left.length ? { n, left } : null; };
 const IMPORT_HEAT = { gasburner: 'gasburner', element: 'element', none: 'noheat' };
 export const importPickAnswers = (v, n, a) => { const p = `v${n}`, o = { [p + 'Label']: String(v?.label ?? '').trim().slice(0, 40) };
   if (VESSEL_USES.some(([k]) => k === v?.role)) o[p + 'Use'] = v.role;
