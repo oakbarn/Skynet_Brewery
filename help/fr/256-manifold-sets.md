@@ -41,6 +41,9 @@ Les vannes sont réglées dans leur ordre :
    note). Appuyez sur **✔ Confirm Manually set: Manifold Ready** et le débit continue. Ou appuyez sur **✎ Fix the Set and run it
    again** : une barre en haut a **✎ Open the Manifold Set**. Corrigez le Set, appuyez sur **Save**, puis sur **↻ Run it again** : le
    Set corrigé est relancé et redemande, donc la correction est testée le jour du brassage. Confirm Manually set est toujours là.
+   **Le collecteur reste visible :** cette fenêtre s'ouvre sur le côté de l'écran loin des vannes du Set, pour que vous les voyiez
+   pendant la vérification. Pour la mettre ailleurs, saisissez sa ligne de titre (📋 Brew Day) avec la souris, ou un doigt, et
+   faites-la glisser. Toutes les fenêtres du jour de brassage se déplacent de la même façon ; la suivante s'ouvre de nouveau à sa place.
 5. L'**Isolation Valve** est réglée en dernier, après la vérification (dans un transfert, après le démarrage de la pompe).
 
 ## Sets Skynet et Sets de l'utilisateur {#skynet-sets-and-user-sets}
