@@ -230,6 +230,11 @@ body.fullscreen main { padding-top: 6px; }
 .el { -webkit-user-select: none; -webkit-touch-callout: none; }
 .el.clickable:active { transform: scale(0.96); filter: brightness(1.15); }
 .el.picture { border-color: transparent; background-color: transparent; }
+/* the Video Widget (Rule 7.28): its video fills its box; a click goes to the Widget (plays or stops it), never to the video itself */
+.el.videoWidget { background-color: #000; border-color: transparent; overflow: hidden; }
+.el.videoWidget > video.vidPlayer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; pointer-events: none; }
+.el.videoWidget .vl { position: relative; z-index: 1; color: #fafafa; font-size: 13px; font-weight: 400; text-align: center; }
+.el.videoWidget:not(.vidNone) .vl { display: none; }
 #ws.editing .el.picture:not(.has-img) { background-color: rgba(128,128,128,.25); }
 button.big { min-height: 54px; min-width: 110px; font-size: 20px; font-weight: 600; border-radius: 10px; }
 button.big.onb { color: var(--ok); } button.big.offb { color: var(--bad); }
@@ -454,6 +459,7 @@ div.zoomBox { pointer-events: auto; }
 .mdThumb { width: 100%; height: 96px; object-fit: contain; background: repeating-conic-gradient(#8883 0 25%, transparent 0 50%) 0 0 / 14px 14px; border-radius: 4px; }
 .mdIcon { height: 96px; display: flex; align-items: center; justify-content: center; font-size: 56px; }
 .mdItem audio { width: 100%; height: 34px; }
+.mdItem video.mdVideo { width: 100%; max-height: 120px; background: #000; }
 .mdName { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
 .mdMeta { font-size: 11px; text-align: center; }
 .mdBtns { display: none; gap: 4px; flex-wrap: wrap; justify-content: center; }
@@ -793,6 +799,9 @@ body.simOn.simBarHidden .menuBtn::after { content: '🧪'; font-size: .85em; mar
 .brainNotice.errorStop.mini { align-items: center; padding: 6px 10px; }
 .brainNotice .errBtnRow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .brainNotice .errAutoWarn { margin-top: 6px; padding: 6px 8px; background: #fff3cd; color: #1a1a1a; border-radius: 6px; }
+.brainNotice .errFixRow { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.brainNotice .errFixRow label { font-weight: bold; white-space: nowrap; }
+.brainNotice .errFixRow .errFixLine { flex: 1; min-width: 220px; font-family: Consolas, "Courier New", monospace; padding: 4px 6px; background: #fafafa; color: #1a1a1a; border: 1px solid #888; border-radius: 4px; }
 .dlgHead { font-weight: 600; margin-top: .6em; padding-bottom: .15em; border-bottom: 1px solid rgba(128,128,128,.35); }
 :is(#dlgBody, .ivDevBody) label.greyed, :is(#dlgBody, .ivDevBody) label.greyed + * { opacity: 0.45; }
 :is(#dlgBody, .ivDevBody) label.greyed + .fldIcons { opacity: 1; } :is(#dlgBody, .ivDevBody) label.greyed + .fldIcons > :first-child { opacity: 0.45; }      /* a greyed out field whose ⬢ still opens (the Probe type, Rule 18.26) */

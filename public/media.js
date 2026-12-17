@@ -65,10 +65,11 @@ async function render(withTree = true) {
     }),
     ...files.map(f => {
       const item = el('div', { class: 'mdItem' + (selected.has(f.path) ? ' sel' : ''), 'data-p': f.path, draggable: st.readOnly ? false : 'true', title: f.name, onclick: e => select(e, f.path) },
-        f.kind === 'sound' ? el('div', { class: 'mdIcon' }, '🔊') : el('img', { class: 'mdThumb', loading: 'lazy', alt: '', src: `/media?path=${encodeURIComponent(f.use)}&as=original&t=${f.modified}` }),
+        f.kind === 'sound' ? el('div', { class: 'mdIcon' }, '🔊') : f.kind === 'video' ? el('div', { class: 'mdIcon' }, '🎬') : el('img', { class: 'mdThumb', loading: 'lazy', alt: '', src: `/media?path=${encodeURIComponent(f.use)}&as=original&t=${f.modified}` }),
         el('div', { class: 'mdName' }, f.id ? `${f.id} · ${f.name}` : f.name),      // a Skynet picture shows its number (Rule 7.22)
         el('div', { class: 'muted mdMeta' }, `${size(f.size)} · ${when(f.modified)}`),
-        f.kind === 'sound' ? el('audio', { controls: true, preload: 'none', src: `/media?path=${encodeURIComponent(f.use)}`, onclick: e => e.stopPropagation() }) : null,
+        f.kind === 'sound' ? el('audio', { controls: true, preload: 'none', src: `/media?path=${encodeURIComponent(f.use)}`, onclick: e => e.stopPropagation() })
+          : f.kind === 'video' ? el('video', { class: 'mdVideo', controls: true, preload: 'none', src: `/media?path=${encodeURIComponent(f.use)}`, onclick: e => e.stopPropagation() }) : null,      // the Video Widget's videos (Rule 7.28)
         el('div', { class: 'mdUse muted' }, 'Path to use: ', el('code', {}, f.use)),
         el('div', { class: 'mdBtns' }, el('button', { class: 'small', onclick: e => { e.stopPropagation(); copy(f.use); } }, 'Copy path'), ...(st.readOnly ? [] : actions(f.path, f.name))));
       if (!st.readOnly) dragSource(item, f.path); return item;

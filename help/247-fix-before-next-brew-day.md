@@ -51,6 +51,10 @@ When a Process stops on an error during a brew (Skynet Rule 10.14), **everything
 screen with the Process, the line, the line itself, the error and why it failed. The first time an error happens, Skynet always waits for you to
 pick:
 
+- **Fix the line right in the pop-up** (Admins): the line is in a box under the error. Change it there and press
+  **✔ Save and run from line N** (or Enter). Skynet checks the whole Process with your fix. If the fix still has an error, nothing is
+  saved and the new error shows. If it passes, the fixed line is saved in place of line N (the old Process is kept as a .bak file) and
+  the Process runs again **from that line, with your fix**, with the values it had.
 - **🔧 Fixed hardware: try line N again**: you fixed or swapped what failed (a pump, a valve, a heater). That same line runs again
   and the Process goes on from there, with the values it had. If it fails again, fix more and try again.
 - **✎ Fix Process code** opens the Process in the Process Editor at that line. The line shows with a **red background and bold
@@ -63,6 +67,12 @@ pick:
   and on this list. You get one warning first: you are responsible, so stay with the brew and watch it. Press **✔ I take
   responsibility** to ignore it, or **Cancel** to leave it stopped with the choices again.
 - **✕** leaves the Process stopped and closes the pop-up on every screen.
+
+**A Process that did not start.** When the 🧪 Check finds an error before a Process starts (for example `gV_Strike = "xyz"`: a Value
+gGlobal only takes a number), the same red pop-up shows, saying it **did not start**. Nothing was run. You can fix the line in the box
+and press **✔ Save and start**, press **✎ Fix Process code**, press **🔧 Try again** (after a fix somewhere else), press
+**▶ Start without line N** (the Process starts with that line left out), or **⏭ Ignore this error in any Process** (that error no
+longer stops any Process from starting until the Brain restarts, the line is left out).
 
 The pop-up stays until someone picks. Starting the Process over lets it go. The error is still written on this list, so you can fix
 the Process before the next Brew Day.

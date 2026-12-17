@@ -79,6 +79,8 @@ Il n'a pas de `.visible` : une ligne de Process qui le règle est une erreur, pu
 image à lui, il montre l'image du dossier Audio Skynet où se trouve son son : **Songs**, **Text_to_voice**, **Fanfare**, **Beep**,
 **Nature** ou **Go_to_work** (dans `media/sounds/Skynet`, chacun avec les six mêmes dossiers sous **Patron**).
 
+Pour montrer une vidéo sur un Tab, utilisez le [Video Widget](257-video-widget) ; son son suit la même icône Sound.
+
 Ce n'est pas une Alarme. Il n'y a pas de commande de pause : il se met en pause tout seul pendant qu'une alarme sonne et reprend ensuite. Pour mettre un Audio Widget sur un Tab (touchez-le pour jouer ou arrêter), utilisez **Add Widget > On-screen controls > Audio Widget**.
 
 Le son s'active et se coupe avec l'icône **Sound** de la Menu Bar (l'oreille avec des notes de musique, à côté de Emergency Off) : un clic l'active, avec un bip court pour montrer qu'il marche, et un autre le coupe (sans bip). Tant que le son est coupé, un panneau rouge **Sens interdit** est sur son coin. Rien ne s'ouvre pour demander. C'est une fois par navigateur, pas par Tab. Le son est actif à chaque ouverture du panel, parce que **Turn Sound On when starting** sur **☰ Menu > Default settings** est actif au départ (désactivez-le là si vous n'en voulez pas ; voir [Le ☰ Menu](33-menu)). Il faut quand même toucher ou cliquer une fois la page avant le premier son, parce que les navigateurs l'exigent et Skynet ne peut pas passer outre. La connexion ouvre une nouvelle page, donc le clic sur l'écran de connexion ne compte pas. Voir [La Menu Bar](40-menu-bar).
