@@ -1,7 +1,7 @@
 // Retiring the Global class: node test/globals.test.js
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import assert from 'node:assert/strict';
-import { retireGlobals, reportLines } from '../lib/globals.js';
+import { retireGlobals, reportLines, kindName } from '../lib/globals.js';
 import { Store } from '../lib/store.js';
 
 const cfg = {
@@ -59,6 +59,7 @@ assert.ok(reportLines(r.report)[0].startsWith('Globals retired: 7 → gGlobal (7
 const t = retireGlobals({ elements: [{ name: 'gblV_Note', type: 'global', dataType: 'string' }, { name: 'gblv_SPG_Tap', type: 'global', dataType: 'value' },
   { name: 'gbl_HLT_ID', type: 'global', dataType: 'value' }, { name: 'gV_Kept', type: 'global', dataType: 'value' }, { name: 'gblDT_Start', type: 'global', dataType: 'datetime' }] });
 assert.deepEqual(t.cfg.elements.map(e => e.name), ['gS_Note', 'gV_SPG_Tap', 'gV_HLT_ID', 'gV_Kept', 'gD_Start']);
+assert.equal(kindName('gblTimerOn', 'bool'), 'gB_TimerOn', 'the T is part of the word'); assert.equal(kindName('gblVCalGrain', 'value'), 'gV_VCalGrain');
 // a name that already exists is not overwritten
 const clash = retireGlobals({ elements: [{ name: 'RP_a', type: 'global' }, { name: 'gV_a', type: 'gGlobal' }] });
 assert.deepEqual(clash.report.notRenamed, [{ name: 'RP_a', to: 'gV_a' }]); assert.equal(clash.cfg.elements[0].type, 'gGlobal');

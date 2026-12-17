@@ -217,7 +217,9 @@ The steps are explained one by one below:
   be imported. A Tab with no items has a box: it **must** be ticked to be imported; left unticked, it is **not** imported, and
   neither are its Placeholders. A Tab with no items and no Placeholders is a good one to leave out;
 - your **Globals** are **only listed** for now, on the summary (each Global with its Tab). They are not imported, they get no
-  Placeholder, and nothing is asked about them: Globals will be dealt with in a later step;
+  Placeholder, and nothing is asked about them: Globals will be dealt with in a later step. The file keeps, for each Global, whether it
+  was Shown or Hidden, whether you could type into it, how many Scripts use it, and a suggested Skynet name (`gblV_HLT_Temp` becomes
+  `gV_HLT_Temp`), ready for that step;
 - your **pumps** become Skynet **Pump Devices** with the Skynet pump drawing (the Pump Standard, with the same 8 IPs as every pump:
   Inlet on the Right Middle and Outlet on the Top Right to start), so any pump can be swapped in later; your **heating controls** keep their settings (BruControl's Target becomes the Setpoint, Kp, Ki, Kd ...; a script's `target` is written `.setpoint`, and an old
   `.target` line still works) and their temperature probe, so a
