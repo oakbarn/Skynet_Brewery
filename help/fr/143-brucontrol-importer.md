@@ -175,8 +175,9 @@ Les étapes sont expliquées une par une ci-dessous :
 3a. **Vos Widgets.** Les Application Elements de BruControl (ce qui n'est pas câblé à une carte) deviennent des Widgets Skynet : un Timer un
    **Timer Widget**, une Alarm un **Alarm Widget**, un Toggle Switch un **Switch Widget**, un élément Script un **Process Widget** ([aide 173](173-process-widget)), un Chart
    un **Graph Widget**. La première page liste chaque sorte de Widget Skynet et combien des vôtres en deviennent un ; puis il y a une page pour
-   chaque sorte trouvée, avec les mêmes colonnes Display Name, Label et Show que les éléments plus bas. Un Inspector BruControl n'a pas de Widget
-   Skynet et reste un Placeholder. La première page ne fait qu'informer (une note à côté du tableau liste les Widgets que BruControl n'avait pas),
+   chaque sorte trouvée, avec les mêmes colonnes Display Name, Label et Show que les éléments plus bas. La première page liste aussi vos
+   Inspectors BruControl (nom, Display Name, Tab) : ils y sont seulement listés, et chacun est traité un par un plus tard, quand vous
+   importez le reste de votre Schema BruControl dans le Skynet Panel. La première page ne fait qu'informer (une note à côté du tableau liste les Widgets que BruControl n'avait pas),
    donc son bouton est **Next ▶**. Sur chaque page, la case **Import** (à droite du
    Skynet Name) laisse un élément complètement de côté quand elle est décochée. Voir [aide 165](165-importer-item-and-widget-pages).
 4. **Les éléments de chaque Interface.** Un tableau par Interface (carte) : chaque élément câblé à un de ses ports, par port, avec son
@@ -331,7 +332,7 @@ l'Import).
 Après la page **Skynet**, **Next ▶** ouvre cette page. **Export the Schema file** enregistre ce que l'Importer a créé comme un seul fichier Schema Skynet (`.json`) dans le **dossier Import** :
 `C:\Brewing\Import` quand le panneau est dans `C:\Brewing\BrewPanel`. Tapez le nom du Schema (les espaces deviennent `_`) et cliquez sur
 **💾 Export the file**. Le fichier est nommé `<Name>_YYYY-MM-DDTHHMMSS.json`, donc un plus ancien n'est jamais écrasé. Le même fichier est aussi enregistré sous `import.json`, toujours le plus récent : 📥 Interfaces from the Importer's file du Setup Interview l'ouvre tout seul.
-**Launch Skynet** (l'icône Skynet, dans la barre du haut sur chaque page, donc pas besoin d'exporter pour juste regarder) lance le Skynet Panel dans votre navigateur par défaut, comme son raccourci, pour y ouvrir le fichier.
+**Launch Skynet** (l'icône Skynet, dans la barre du haut sur chaque page, donc pas besoin d'exporter pour juste regarder) lance le Skynet Panel dans votre navigateur par défaut, comme son raccourci, pour y ouvrir le fichier. La page Export a un second bouton **Launch Skynet** à côté de **Next**. L'un ou l'autre ferme aussi l'Importer ; vos réponses sont gardées pour la prochaine fois.
 
 Le fichier contient le Schema (Interfaces, Tabs, les éléments sur un port de carte et les Placeholders) et le rapport d'import. Il est
 marqué comme **premier jet** : l'import est construit une étape à la fois, et les Processes n'y sont pas encore. La page dit ce
