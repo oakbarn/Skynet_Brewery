@@ -13,3 +13,7 @@
     root.style.colorScheme = v.light ? 'light' : 'dark';
   } catch (e) { }
 })();
+// Opened by the BruControl Importer's Launch Skynet (OakBarn Brewery, 2026-12-17: "Launched from Skynet Importer"): remembered for this
+// window, through the sign-in page, so the Panel says so once when it opens (public/app.js)
+try { if (/[?&]from=importer\b/.test(location.search)) sessionStorage.setItem('skynet.fromImporter', '1'); } catch (e) { }
+

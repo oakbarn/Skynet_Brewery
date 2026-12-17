@@ -504,7 +504,7 @@ async function api(req, res, p, q) {
   // running) and its window is opened, the Importer stops the same way as Close Importer. Its answers are already kept.
   if (p === '/api/launch-skynet' && m === 'POST') {
     json(res, 200, { ok: true });
-    startBrain(ROOT, { log: () => {}, open: (u, o) => openAppWindow(u, { ...o, env: windowEnv() }) }).catch(() => {})
+    startBrain(ROOT, { log: () => {}, open: (u, o) => openAppWindow(`${u}/?from=importer`, { ...o, env: windowEnv() }) }).catch(() => {})
       .finally(() => setTimeout(() => { stopBuild(); closeAppWindow({ profile: importerProfileDir() }); process.exit(0); }, 1500));
     return;
   }
