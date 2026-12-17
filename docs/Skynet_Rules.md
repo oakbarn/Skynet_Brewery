@@ -5766,8 +5766,8 @@ can make a video widget and maybe have the Sound Icon turn on both Sound and Vid
   without Repeat, it stops by itself. Stop (all off) and loading another Schema stop it.
 - **Its sound follows the Sound icon** (Rule 2.69): with sound Off the video still plays, silent; with sound On it plays with its
   sound after the first click or tap (browsers allow only a silent video until then). **One sound at a time** (Rule 7.18): while an
-  Alarm or Audio Widget sounds, the video plays on without its sound. *How Off should work is asked (decision card 2026-12-17); built
-  as the recommended choice until answered.*
+  Alarm or Audio Widget sounds, the video plays on without its sound. Fritz was away and asked for the PRs to be merged, so the recommended choice
+  was kept (2026-12-17): Off = silent videos, not stopped.
 - Every screen plays its own copy (as with sounds), so screens can be a second or two apart. The Brain sends videos in parts (HTTP
   ranges), which Safari and iPhones need.
 **Both programs:** BruControl had no video, so the Importer has nothing to convert. Help 257.
