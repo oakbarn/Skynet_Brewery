@@ -56,6 +56,9 @@ console.log('importmodel ok');
   assert.equal(s1.text, 'Vessel 1 (HLT): tick Skynet Control? if the Interface will control it. Leave it unticked for Manual Control.');
   assert.match(s1.paras[0], /heater on a Port, so Skynet Control\? starts ticked/);
   assert.match(importSkyAsk(a, v, 'v2Heat').paras[0], /starts unticked \(Manual Control\)/);
+  assert.deepEqual(importSkyAsk(a, v, 'v2Heat').paras.slice(1), ['The Brewery Gas Burner is a Manual control on the Tab. You turn it on and off by hand.',
+    'When a Process needs it, a pop-up asks you to set it, and waits for your Done. Skynet can not watch it for you.'], 'Manual explained as the unticked pop-up does');
+  assert.equal(s1.paras.length, 1, 'ticked: no Manual words');
   assert.equal(importSkyAsk(a, v, 'v3Heat'), null, 'Not Heated: no Skynet Control question');
   assert.equal(importSkyAsk(a, v, 'v1Use'), null, 'only on How is Vessel n heated?');
   assert.equal(importSkyAsk({ ...a, v1Label: 'My pot' }, v, 'v1Heat'), null, 'a vessel not from the import');
