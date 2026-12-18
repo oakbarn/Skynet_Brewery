@@ -1088,6 +1088,17 @@ export const importAskFor = (a, list, id) => { const m = /^v(\d+)[A-Z]/.exec(Str
   if (mine && importHotVessels(list).some(v => low(v.label) === mine)) return null;
   const left = importLeft(a, list, n).filter(v => low(v.label) !== mine);
   return left.length ? { n, left } : null; };
+// How is Vessel n heated? for a vessel from the import that a gas burner or an element heats (OakBarn Brewery, 2026-12-18: "a Blue Popup
+// here telling the user to select Skynet Control if the interface will control it or unclicked if Manual Control. Have that with
+// acknowledgement for each vessel added from the import"): the blue pop-up's words, or null
+export const importSkyAsk = (a, list, id) => { const m = /^v(\d+)Heat$/.exec(String(id ?? '')); if (!m) return null;
+  const n = +m[1]; if (n > (vesselCountOf(a?.vesselCount) ?? 0)) return null;
+  const low = x => String(x ?? '').trim().toLowerCase(), mine = low(a?.[`v${n}Label`]);
+  const v = mine ? importHotVessels(list).find(x => low(x.label) === mine) : null;
+  if (!v || !['gasburner', 'element'].includes(v.heat)) return null;
+  const found = v.skynet === true ? `The import found ${v.label}'s heater on a Port, so Skynet Control? starts ticked.`
+    : v.skynet === false ? `The import found nothing of ${v.label}'s heater on a Port, so Skynet Control? starts unticked (Manual Control).` : '';
+  return { n, text: `Vessel ${n} (${v.label}): tick Skynet Control? if the Interface will control it. Leave it unticked for Manual Control.`, paras: found ? [found] : [] }; };
 const IMPORT_HEAT = { gasburner: 'gasburner', element: 'element', none: 'noheat' };
 export const importPickAnswers = (v, n, a) => { const p = `v${n}`, o = { [p + 'Label']: String(v?.label ?? '').trim().slice(0, 40) };
   if (VESSEL_USES.some(([k]) => k === v?.role)) o[p + 'Use'] = v.role;

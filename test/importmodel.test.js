@@ -48,3 +48,18 @@ console.log('importmodel ok');
   assert.equal(lit[0].skynet, true, 'an Igniter on a Port counts');
   console.log('import Skynet Control tests passed');
 }
+// How is Vessel n heated? for a vessel from the import: a blue pop-up with ✔ Acknowledge on Skynet Control (OakBarn Brewery, 2026-12-18)
+{
+  const { importSkyAsk } = await import('../public/setupinterview.js');
+  const a = { vesselCount: '3', v1Label: 'HLT', v2Label: 'Mash Tun', v3Label: 'Boil Kettle' };
+  const s1 = importSkyAsk(a, v, 'v1Heat');
+  assert.equal(s1.text, 'Vessel 1 (HLT): tick Skynet Control? if the Interface will control it. Leave it unticked for Manual Control.');
+  assert.match(s1.paras[0], /heater on a Port, so Skynet Control\? starts ticked/);
+  assert.match(importSkyAsk(a, v, 'v2Heat').paras[0], /starts unticked \(Manual Control\)/);
+  assert.equal(importSkyAsk(a, v, 'v3Heat'), null, 'Not Heated: no Skynet Control question');
+  assert.equal(importSkyAsk(a, v, 'v1Use'), null, 'only on How is Vessel n heated?');
+  assert.equal(importSkyAsk({ ...a, v1Label: 'My pot' }, v, 'v1Heat'), null, 'a vessel not from the import');
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /setupPop\('blue', sky\.text, \[\['✔ Acknowledge', true, 'primary'\]\], \{ paras: sky\.paras \}\)/);
+  console.log('import Skynet Control pop-up tests passed');
+}
