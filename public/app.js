@@ -9767,8 +9767,10 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
   // exception picked "One exception: imported rows")
   { const ip = importPortsClean(S.config.brewDefaults?.importPorts);
     if (ip?.items?.length) { const taken = new Map(Object.entries(ip.picks || {}).map(([id, k]) => [k, id])), here = new Set(ifaces.map(i => i.name));
-      const { best, free } = matchChoices({ ...x, owner: ownerLabel(a, x.t) || x.owner }, keptItems(ip), taken, here, ip.kinds), opts = importPortOptions([...best, ...free]);
-      const what = x.words.replace(/ \d+$/, ''), nb = best.length;      // headed as on the Match page: the ones that fit best first
+      const { best, free } = matchChoices({ ...x, owner: ownerLabel(a, x.t) || x.owner }, keptItems(ip), taken, here, ip.kinds), opts = importPortOptions(best.length ? best : free);
+      // as on the Match page: only the ones that can do this job (2026-12-18: "DDLB choices should only include possible choices"); the
+      // other free Ports that fit only when none of its own sort is left
+      const what = x.words.replace(/ \d+$/, ''), nb = best.length ? opts.length : 0;
       if (opts.length) e._ivPorts = { pick: itemOfPort(opts, e)?.key || '', opts: opts.map((o, i) => ({ ...o, group: i < nb ? `Available ${what}s` : 'Other free Ports that fit', text: ivItemWords(ip.items.find(it => it.key === o.key), ifaces) })) }; } }
   if (EXT_KINDS.includes(x.k)) e._extOk = x.k;
   // a probe: the Vessel Type of the vessel it is on, from the interview (a probe in a Brew Kettle is the Boil Probe)
@@ -21412,21 +21414,23 @@ async function setupInterview({ first = false } = {}) {
             const opt = it => { const by = taken.get(it.key), other = by && by !== x.id ? list.find(y => y.id === by) : null;
               const off = !here.has(it.iface) ? ' (its Interface is not used)' : other ? ` (taken: ${other.owner} ${other.words})` : '';
               return h('option', { value: it.key, ...(off ? { disabled: true } : {}), ...(ip.picks[x.id] === it.key ? { selected: true } : {}) }, ivItemWords(it, ifacesOf(a)) + off); };
-            // the free Ports that fit come first (the ones sharing a word with the vessel's name, then the same On / Off kind), then the taken
-            // ones, then every other item; ➕ Add a new ... at the end opens ⚙ Set with no Existing Port (OakBarn Brewery, 2026-12-13: "Need to
-            // be able to choose from available Probes, as these were on the previous page, and if not, add Probe option")
-            const { best, free, busy, rest } = matchChoices({ ...x, owner: ownerLabel(a, x.t) || x.owner }, keptItems(ip), taken, here, ip.kinds), picked = ip.picks[x.id];
-            const what = x.words.replace(/ \d+$/, '');
+            // only the items that can do this job, each once (OakBarn Brewery, 2026-12-18, his markup on a Gas Burner Valve row: "DDLB choices
+            // should only include possible choices, not all of them, and when a selection is used, not greyed out, do not show"; Rule 2.85):
+            // the free items of the row's own sort (the ones sharing a word with the vessel's name first); only when none is left, the other
+            // free Ports that fit. An item taken by another row, or on an Interface not used, is not listed; nor is one that does not fit.
+            // The row's own pick always stays. ➕ Add a new ... at the end opens ⚙ Set with no Existing Port (OakBarn Brewery, 2026-12-13:
+            // "Need to be able to choose from available Probes, as these were on the previous page, and if not, add Probe option")
+            const { best, free } = matchChoices({ ...x, owner: ownerLabel(a, x.t) || x.owner }, keptItems(ip), taken, here, ip.kinds), picked = ip.picks[x.id];
+            const what = x.words.replace(/ \d+$/, ''), shown = best.length ? best : free;
+            const mine = picked && !shown.some(it => it.key === picked) ? keptItems(ip).filter(it => it.key === picked) : [];
             return h('select', { class: 'ivFromFile', 'data-help': 'The Interface Port this Device already has, from the Importer\'s file. Picking one opens ⚙ Set on it. Add a new one opens ⚙ Set with no Port picked.',
               onchange: guard(async ev => { const k = ev.target.value, picks = { ...ip.picks }, none = (ip.none || []).filter(id => id !== x.id);
                 // none or ➕ Add a new ...: the brewer's own choice, so Skynet never fills this row again
                 if (k && k !== IV_ADD_NEW) picks[x.id] = k; else { delete picks[x.id]; none.push(x.id); }
                 await keepIp({ ...ip, picks, none }); if (k) await set(x); else draw(); }) },
-              h('option', { value: '' }, picked ? '(Existing Port: none)' : best.length ? `Choose from ${best.length} available ${what}${best.length === 1 ? '' : 's'}…` : `(No ${what} available: pick another item or add a new one)`),
-              ...(best.length ? [h('optgroup', { label: `Available ${what}s` }, ...best.map(opt))] : []),
-              ...(free.length ? [h('optgroup', { label: 'Other free Ports that fit' }, ...free.map(opt))] : []),
-              ...(busy.length ? [h('optgroup', { label: 'Taken or Interface not used' }, ...busy.map(opt))] : []),
-              ...(rest.length ? [h('optgroup', { label: 'Other items' }, ...rest.map(opt))] : []),
+              h('option', { value: '' }, picked ? '(Existing Port: none)' : shown.length ? `Choose from ${shown.length} available ${what}${shown.length === 1 ? '' : 's'}…` : `(No ${what} available: add a new one)`),
+              ...mine.map(opt),
+              ...(shown.length ? [h('optgroup', { label: best.length ? `Available ${what}s` : 'Other free Ports that fit' }, ...shown.map(opt))] : []),
               h('option', { value: IV_ADD_NEW }, `➕ Add a new ${what}…`)); };
           const partsBtn = !ip ? '' : h('button', { type: 'button', class: 'ivVesselParts', title: 'Tick the vessel each Port of the file belongs to: Skynet then picks it for that vessel\'s Device',
             onclick: guard(async () => { const roles = await ivVesselParts(ip, ifacesOf(a), a); if (!roles) return; const o = { ...ip, roles }; o.picks = rolePicks(a, list.filter(x => !v[x.id]), o, here); await ivImportMore(o, ifacesOf(a)); await keepIp(o); draw(); }) }, '🏷 Vessel parts…');
