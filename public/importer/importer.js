@@ -622,23 +622,26 @@ function boolCells(e) {
   return [`<select class="itemStyle" data-item="${k}" aria-label="What ${esc(e.bru)} becomes">${BOOL_STYLES.map(([key, word, , tip]) => `<option value="${esc(key)}" title="${esc(tip)}"${key === st ? ' selected' : ''}>${esc(word)}</option>`).join('')}</select>`,
     `<select class="itemLink" data-item="${k}" aria-label="Linked Device of ${esc(e.bru)}"><option value="">None</option>${devs.map(([key, word]) => `<option value="${esc(key)}"${key === ln ? ' selected' : ''}>${esc(word)}</option>`).join('')}</select>`];
 }
-// No box may be blank (OakBarn Brewery, 2026-11-08: "Fields cannot be blank"): the blank ones are marked red and named in a message
-async function noBlanks(box, { labelsOptional = false, mandatory = false } = {}) {
-  // an item left out (Import unticked) needs no Label; on the Inspectors page a blank Label is allowed (the Display Name is used)
+// No box may be blank (OakBarn Brewery, 2026-11-08: "Fields cannot be blank"), and no last-minute warning (2026-12-18: "Names Must be
+// unique and Voice Commands must be unique. We need no last minute warnings"; the "Some boxes are blank" pop-up at Accept is gone): the
+// blank boxes are marked red as the page opens and as you type, Accept stays greyed while any is blank, and a red line says how many
+function markBlanks(box, { labelsOptional = false } = {}) {
+  // an item left out (Import unticked) needs no Label; on the second-row Widget pages a blank Label is allowed (the Display Name is used)
   const labels = labelsOptional ? [] : [...box.querySelectorAll('.itemLabel:not([data-out])')].filter(b => !b.value.trim() && !b.closest('tr')?.querySelector('.itemImport:not(:checked)'));
   const fields = [...box.querySelectorAll('.pf:not(.pName):not([data-optional]), .pfUser, .pName')].filter(b => !b.disabled && !String(b.value).trim());
   for (const b of box.querySelectorAll('.itemLabel, .pf, .pfUser')) b.classList.remove('blankLabel', 'blankField');
   labels.forEach(b => b.classList.add('blankLabel')); fields.forEach(b => b.classList.add('blankField'));
-  if (!labels.length && !fields.length) return true;
-  // only Labels blank: Skip ▶ goes on with them blank (the Display Name is used; OakBarn Brewery, 2026-12-15: "all ticked are transferred
-  // to the .json regardless"); a blank detail box must still be filled in (Rule 18.33)
-  const skipped = await tell('Some boxes are blank', `<p>${labels.length ? `${labels.length} Label${labels.length === 1 ? ' is' : 's are'} blank. Every item needs a Label, because it is part of its suggested Skynet name: type one, or untick Import to leave it out.` : ''}
-    ${fields.length ? `${fields.length} other box${fields.length === 1 ? ' is' : 'es are'} blank or still say <b>Pick one…</b>. These answers must be filled in. A box marked <i>(optional)</i> may stay blank.` : ''}</p>
-    <p>The blank boxes are marked in red.${fields.length || mandatory ? '' : ' Or <b>Skip</b>: the Display Name is used for each blank Label.'}</p>`, { skip: !fields.length && !mandatory });
-  if (skipped) { labels.forEach(b => b.classList.remove('blankLabel')); return true; }
-  (labels[0] ?? fields[0]).focus();
-  return false;
+  const bad = [...labels, ...fields];
+  for (const id of ['#next5', '#next5a']) { $(id).disabled = bad.length > 0; $(id).title = bad.length ? 'Fill in the boxes marked in red first' : ''; }
+  let line = box.querySelector('.blankLeft');
+  if (!line && bad.length) { line = document.createElement('p'); line.className = 'blankLeft voiceRedWord'; box.append(line); }
+  if (line) line.textContent = bad.length ? `${bad.length} box${bad.length === 1 ? ' is' : 'es are'} blank or still say${bad.length === 1 ? 's' : ''} Pick one… (marked in red)${labels.length ? '. Every item needs a Label: type one, or untick Import to leave it out' : ''}. Accept goes on when all are filled in. A box marked (optional) may stay blank.` : '';
+  return bad;
 }
+// the page's check, run as it opens and after every change on it
+function watchBlanks(box, opts) { state.blankCheck = () => markBlanks(box, opts); state.blankCheck(); }
+for (const ev of ['input', 'change']) $('#convBody').addEventListener(ev, () => setTimeout(() => state.blankCheck?.()));      // after the page's own handler (it may draw the page again)
+function noBlanks(box, opts) { const bad = markBlanks(box, opts); if (bad.length) { bad[0].focus(); return false; } return true; }
 function itemsHtml(r) {
   const keep = state.keepTabs ?? new Set(r.tabs.map(t => t.name));
   const all = r.portItems ?? [];
@@ -786,7 +789,9 @@ function widgetsPage(box) {
     ${list.map((e, n) => row([`${n + 1}`, esc(e.bru), ...pickCells(e), esc(e.widget), ...(bool ? boolCells(e) : []), nameCell(e), importCell(e), esc(e.tab)], ['n'])).join('')}</table></div></div>`;
   box.oninput = box.onchange = pickInput;
   // the first row's Labels must be filled in (Charts); on the second row they may stay blank (the Display Name is used)
-  state.accept = async () => { if (await noBlanks(box, page === 'Charts' ? { mandatory: true } : { labelsOptional: true })) forward(); };
+  const blankOpts = page === 'Charts' ? {} : { labelsOptional: true };
+  watchBlanks(box, blankOpts);
+  state.accept = () => { if (noBlanks(box, blankOpts)) forward(); };
   // Skip ▶ on the Inspectors page (OakBarn Brewery markup, 2026-12-15: "You can totally skip Inspectors"): every Inspector is left out,
   // then on to the Summary like every Skip
   if (page === 'Inspectors') $('#skip5a').onclick = () => {
@@ -1009,7 +1014,8 @@ function partsPage(box) {
     await ask(t.dataset.f === 'color' ? 'Pick a Color' : 'This box is needed', `<p>${esc(t.dataset.blank)}</p><p>Fill it in, or leave the page with Back.</p>`, 'OK', null);
     if (t.isConnected) t.focus();
   };
-  state.accept = async () => { if (await noBlanks(box, { mandatory: true })) forward(); };      // first row: every Label filled in
+  watchBlanks(box, {});
+  state.accept = () => { if (noBlanks(box, {})) forward(); };      // first row: every Label filled in
 }
 // what the item pages send to the Schema: per kind, each found item by its Skynet name with its details, and the empty slots
 function partsToSave() {
@@ -1051,6 +1057,7 @@ const stepAt = () => steps().findIndex(([s, i]) => s === state.sub5 && (i == nul
 function goStep(n) {
   const l = steps(); if (n < 0) return show(4);
   if (state.sub5 === 'voices' && state.voicesBad && n > stepAt()) return;      // no way past the Voice Commands page while a row is red
+  if (n > stepAt() && state.blankCheck?.().length) return;      // nor past a page with a box still blank
   const [s, i] = l[Math.min(l.length - 1, n)];
   if (s === 'parts') state.partPage = i;
   if (s === 'widgets') state.wPage = i;
@@ -1095,7 +1102,7 @@ const stepTitle = which => which === 'if' ? 'The Interfaces (boards) we found' :
   : which === 'parts' ? (() => { const l = steps().filter(([x]) => x === 'parts'), n = l.findIndex(([, i]) => i === (state.partPage ?? 0)); return `Your ${PART_PAGES[state.partPage ?? 0].title} (${n + 1} of ${l.length})`; })() : 'Boards and Tabs';
 function sub5(which) {
   $('#convBody').oninput = null; $('#convBody').onchange = null;
-  state.sub5 = which; state.voicesBad = false;
+  state.sub5 = which; state.voicesBad = false; state.blankCheck = null;
   for (const id of ['#next5', '#next5a']) $(id).disabled = false;
   document.body.classList.toggle('wideStep', ['vessels', 'parts', 'items', 'widgets', 'assign', 'voices'].includes(which));      // the wide tables get the whole window
   // the page's own Back and Next walk the small steps; on the ID step Next is Accept
@@ -1191,7 +1198,8 @@ function sub5(which) {
     state.itemPicks ??= {};
     box.oninput = box.onchange = pickInput;
     // Accept: no Label may be blank (on the Tabs being imported); then the names are made again with the Labels
-    state.accept = async () => { if (await noBlanks(box, { mandatory: true })) forward(); };
+    watchBlanks(box, {});
+    state.accept = () => { if (noBlanks(box, {})) forward(); };
     return;
   }
   if (which === 'widgets') { widgetsPage(box); return; }

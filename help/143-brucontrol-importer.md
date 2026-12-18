@@ -126,8 +126,9 @@ Each one asks first; **No** changes nothing. Your BruControl config file and the
 any you have reached. Under **Boards and Tabs** a second row lists its small steps (Interfaces, IDs, Widgets, each item page, Vessels, Charts,
 Interface/Ports, Skynet): click any one you have reached to jump there.
 
-Every box you fill in is **grey with black text**, and **no box may be left blank**: a blank one is marked red when you press
-**Accept ▶**, and a message says how many there are.
+Every box you fill in is **grey with black text**, and **no box may be left blank**: a blank one is marked red as soon as the page
+opens, **Accept ▶** stays greyed until every one is filled in, and a red line under the page says how many are left. No pop-up comes
+when you press Accept.
 
 How your items are named in Skynet (this choice is greyed out for now: **it is made much later in the Import**, and every item
 gets its Skynet name):
@@ -217,7 +218,8 @@ The steps are explained one by one below:
      suggested names are still all different (for example `MB_25_DO@H_Element_HLT_BH`, `MB_A0_TEMP@10KNTC_HLT_BH`, `MB_30_MBV_HLT_BH`). The page shows
      three examples made from your own items when it can find them, or made-up samples.
    - Skynet names are the preferred way to name things in Skynet.
-   - **Accept ▶** is at the bottom of the page. No Label may be blank: a message says how many are, and marks them in red. When they
+   - **Accept ▶** is at the bottom of the page. No Label may be blank: the blank ones are marked in red, Accept stays greyed, and a red
+     line says how many are left. When they
      are all filled in, the suggested Skynet names are made again with your Labels, and each Label is the item's Label in the new Schema.
 5. **The item pages:** Pumps, Electric Temperature Control, Gas Burners, Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors (PSI),
    Hydrometers, Volume Meters, Floats, Digital Inputs and Other items, one page each, in that order. Each page lists only the items found
