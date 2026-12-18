@@ -38,9 +38,9 @@ return</Script><UserControl>false</UserControl></Process>
   </Processes>
 </Configuration>`;
 
-const file = buildSchemaFile(importBruControl(xml, { copy: false }).conv, { name: 'Tartan', source: 'Tartan.brucfg' });
-assert.equal(defaultSchemaName(file), 'Tartan', 'the .brucfg file name is the starting name');
-assert.equal(defaultSchemaName({ source: 'C:\\x\\abenaki_2026-12-14T175841.brucfg' }), 'abenaki');
+const file = buildSchemaFile(importBruControl(xml, { copy: false }).conv, { name: 'MyBrewery', source: 'MyBrewery.brucfg' });
+assert.equal(defaultSchemaName(file), 'MyBrewery', 'the .brucfg file name is the starting name');
+assert.equal(defaultSchemaName({ source: 'C:\\x\\mybrewery_2026-12-14T175841.brucfg' }), 'mybrewery');
 const sum = ownImportSummary(file);
 assert.equal(sum.tabs.length, 1); assert.equal(sum.scripts.length, 2);
 assert.deepEqual(sum.globals.map(g => [g.name, g.suggest]), [['Strike Temp', 'both'], ['Spare', 'leave out']]);
@@ -53,7 +53,7 @@ const iface = imp.devices[0];
 const base = { devices: [{ ...iface }], workspaces: [{ name: 'Brew Day', id: imp.workspaces[0].id }], graphics: [], autostart: [],
   elements: [{ name: `${iface.id}_22_DO@Pump_Brew~Pump_HS`, type: pump.type, device: iface.name, channel: pump.channel, workspace: 'Brew Day' }] };
 const before = JSON.stringify(base);
-const r = mergeOwnImport(base, file, { takenProcesses: ['Other_Script'], source: 'Tartan.brucfg', date: '2026-12-18' });
+const r = mergeOwnImport(base, file, { takenProcesses: ['Other_Script'], source: 'MyBrewery.brucfg', date: '2026-12-18' });
 assert.equal(JSON.stringify(base), before, 'the base Schema is never changed');
 const s = r.schema;
 assert.equal(s.workspaces.length, 2);
@@ -77,7 +77,7 @@ assert.equal(s.elements.filter(e => e.type === 'gGlobal').length, 1);
 assert.deepEqual(r.processes.map(p => p.name), ['Main_Brew', 'Other_Script_1']);
 const main = r.processes[0].text;
 assert.deepEqual(compile(main).errors, [], main);
-assert.match(main, /^\/\/Main_Brew\n\/\/ Made from the Script "Main Brew" in Tartan\.brucfg on 2026-12-18/);
+assert.match(main, /^\/\/Main_Brew\n\/\/ Made from the Script "Main Brew" in MyBrewery\.brucfg on 2026-12-18/);
 assert.match(main, new RegExp(`${base.elements[0].name} = (true|on)`), 'a shared Device is the base Schema\'s');
 assert.match(main, /vBack_sub = 1\ngoto sub\n\[back_sub_1\]/, 'call keeps where it came from');
 assert.match(main, /if vBack_sub == 1\ngoto back_sub_1\nendif/, 'return goes back');

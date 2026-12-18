@@ -8,7 +8,7 @@ Open it from **☰ Menu > 📥 Import my Tabs and Processes** (Admins). It shows
 
 ## Page 1: the name
 
-- **New Schema name** starts as your .brucfg file's name (abenaki.brucfg gives abenaki). Change it to what you like.
+- **New Schema name** starts as your .brucfg file's name (mybrewery.brucfg gives mybrewery). Change it to what you like.
 - **Start from** is the Schema the new one is a copy of: its vessels, Interfaces, manifolds, pipes and Processes. It starts on the one
   loaded now, the one the Setup Interview built.
 

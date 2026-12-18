@@ -7086,7 +7086,7 @@ Sandbox_Schema_Plan.md), in the Skynet Panel:
   1. **Where:** ☰ Menu > **📥 Import my Tabs and Processes**, Admins only, shown only once an Importer's file has been opened (the Setup
      Interview's .brucfg import; OakBarn Brewery, 2026-12-17: "only if the user has imported a BruControl file"). It reads that file's
      `bru` part (Rule 15.4).
-  2. **Page 1, the name:** the new Schema's name starts as the .brucfg file's own name (abenaki.brucfg -> abenaki) and can be changed;
+  2. **Page 1, the name:** the new Schema's name starts as the .brucfg file's own name (mybrewery.brucfg -> mybrewery) and can be changed;
      **Start from** picks the Schema it is a copy of (the loaded one to start: the one the Setup Interview built from the import, with its
      vessels, Interfaces, manifolds, pipes and Processes). Nothing is made until ✔ Make the Schema.
   3. **Page 2:** a tick for each Workspace (Tab) and each Script (all ticked to start).

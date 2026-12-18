@@ -8,7 +8,7 @@ Ouvrez-le par **☰ Menu > 📥 Import my Tabs and Processes** (Administrateurs)
 
 ## Page 1 : le nom {#page-1-the-name}
 
-- **New Schema name** commence avec le nom de votre fichier .brucfg (abenaki.brucfg donne abenaki). Changez-le comme vous voulez.
+- **New Schema name** commence avec le nom de votre fichier .brucfg (mybrewery.brucfg donne mybrewery). Changez-le comme vous voulez.
 - **Start from** est le Schéma dont le nouveau est une copie : ses cuves, Interfaces, collecteurs, tuyaux et Processus. Il commence sur
   celui chargé maintenant, celui que le Setup Interview a construit.
 
