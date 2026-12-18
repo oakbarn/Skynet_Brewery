@@ -142,24 +142,31 @@ const dirOf = (from, to) => [Math.sign(to[0] - from[0]), Math.sign(to[1] - from[
 const opposite = (p, q) => p[0] === -q[0] && p[1] === -q[1];
 
 // what is still wrong with the drawing (empty: it can be built)
-export function mgProblems(m) {
-  const out = [];
+// bad: an optional Set that gets the id of each circle with a problem (the dialog rings them red)
+export function mgProblems(m, bad = null) {
+  const out = [], b0 = () => out.length;
   if (!m.nodes.length) out.push('Put some circles on the grid first.');
   for (const n of m.nodes) {
+    const was = b0();
     const ls = mgLinesOf(m, n.id), k = mgKind(n.code), name = mgLabel(m, n) || (n.code === 'T' ? 'A Tee' : n.code === 'E' ? 'An Elbow' : 'A Joint');
     // a vessel placeholder with no line is fine: nothing is built for it
-    if (!ls.length) { if (k !== 'vessel') out.push(`${name} has no line.`); continue; }
+    if (!ls.length) { if (k !== 'vessel') { out.push(`${name} has no line.`); bad?.add(n.id); } continue; }
     if (k === 'joint' && ls.length < 2) out.push(`${name} has one line only: a line can end on any circle, so it is not needed.`);
     if ((k === 'inline' || k === 'joint') && ls.length === 2) {
       const ds = ls.map(l => { const p = mgRoute(m, l), mine = p[0][0] === n.c && p[0][1] === n.r; return dirOf(mine ? p[0] : p[p.length - 1], mine ? p[1] : p[p.length - 2]); });
-      if (k === 'inline' && !opposite(ds[0], ds[1])) out.push(`${name} is on a turn: a valve sits on a straight line. Move it, or put a Joint at the turn.`);
+      // a Hose bends, so a valve between two Hoses may sit on a turn; on a Pipe it sits on a straight run (OakBarn Brewery, 2026-12-18: "If it
+      // was a Pipe then straight, but for a hose?")
+      if (k === 'inline' && !opposite(ds[0], ds[1]) && !ls.every(l => l.hose)) out.push(`${name} sits where its Pipe turns a corner. A valve needs the Pipe to run straight through it. Move ${name} to a dot where the Pipe is straight, put a Joint (Select Device) at the corner, or make its lines Hoses.`);
       if (n.code === 'E' && opposite(ds[0], ds[1])) out.push(`${name} has its two lines straight through: an Elbow turns. Move a line, or use a Joint.`);
       if (n.code === 'T') out.push(`${name} has two lines: a Tee takes a third one (from the top or the bottom).`);
     }
-    if (n.dir && ls.length) {
-      const d = (l => { const p = mgRoute(m, l), mine = p[0][0] === n.c && p[0][1] === n.r; return dirOf(mine ? p[0] : p[p.length - 1], mine ? p[1] : p[p.length - 2]); })(ls[0]);
-      if ((n.dir === 'H') !== (d[1] === 0)) out.push(`${name} is set ${n.dir === 'H' ? 'Horizontal' : 'Vertical'} but its line runs ${d[1] === 0 ? 'level' : 'up and down'}. Set it the other way, or draw its line again.`);
+    // checked against its Pipe only: a Hose may leave it any way
+    const pl = ls.find(l => !l.hose);
+    if (n.dir && pl) {
+      const d = (l => { const p = mgRoute(m, l), mine = p[0][0] === n.c && p[0][1] === n.r; return dirOf(mine ? p[0] : p[p.length - 1], mine ? p[1] : p[p.length - 2]); })(pl);
+      if ((n.dir === 'H') !== (d[1] === 0)) out.push(`${name} is set ${n.dir === 'H' ? 'Horizontal' : 'Vertical'} but its Pipe runs ${d[1] === 0 ? 'level' : 'up and down'}. Set it the other way, or draw its line again.`);
     }
+    if (bad && b0() > was) bad.add(n.id);
   }
   return out;
 }
@@ -204,7 +211,7 @@ export function mgPlan(m, { cell = MG.build, x0 = 0, y0 = 0 } = {}) {
 }
 
 // the grid as a picture (the dialog draws it, and the Setup Interview shows it under its ticks)
-export function mgSvg(m, { sel = null, from = null, scale = 1, media = null } = {}) {
+export function mgSvg(m, { sel = null, from = null, scale = 1, media = null, bad = null } = {}) {
   const C = MG.cell, P = MG.pad, W = P * 2 + (MG.cols - 1) * C, H = P * 2 + (MG.rows - 1) * C, X = c => P + c * C, Y = r => P + r * C;
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const o = [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${Math.round(W * scale)}" height="${Math.round(H * scale)}" font-family="Segoe UI, Arial, sans-serif">`,
@@ -228,6 +235,7 @@ export function mgSvg(m, { sel = null, from = null, scale = 1, media = null } = 
       o.push(`<image href="${esc(media(pic.src))}" x="${x0}" y="${y0}" width="${z}" height="${z}" preserveAspectRatio="xMidYMid meet"${pic.rot ? ` transform="rotate(${pic.rot} ${X(n.c)} ${Y(n.r)})"` : ''} pointer-events="none"/>`);
       if (t) o.push(`<text x="${X(n.c)}" y="${Y(n.r) + rr + 11}" text-anchor="middle" font-size="10" font-weight="700" fill="#e7eaed" pointer-events="none">${esc(t)}</text>`); }
     else if (t) o.push(`<text x="${X(n.c)}" y="${Y(n.r) + 4}" text-anchor="middle" font-size="${t.length > 4 ? 9 : 11}" font-weight="700" fill="#111">${esc(t)}</text>`);
+    if (bad?.has(n.id)) o.push(`<circle class="mgBad" cx="${X(n.c)}" cy="${Y(n.r)}" r="${rr + 7}" fill="none" stroke="#ff3b30" stroke-width="4" pointer-events="none"/>`);      // a problem here
     if (n.dir) o.push(`<text x="${X(n.c) + rr - 2}" y="${Y(n.r) - rr + 4}" font-size="13" font-weight="700" fill="#f2c94c">${n.dir === 'H' ? '↔' : '↕'}</text>`);
     o.push('</g>');
   }

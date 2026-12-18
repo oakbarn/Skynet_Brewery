@@ -8989,6 +8989,7 @@ const MG_TIPS = {
   move: 'Move the vessel picked on the top row to the left or right: it swaps places with the next vessel.',
   tool: 'Pick a circle, then click a point of the grid to put it there. Click a circle, then another circle, to draw a line between them. Double-click a Motorized Valve or Pump to give it its Interface and Port.',
   del: 'Delete the circle or line picked (its lines go with a circle). The Delete key does the same.',
+  undo: 'Undo the last change on the grid: a Delete, a move, a line, a Clear. Press it again to go back one more step. Ctrl+Z does the same.',
   build: 'Build it on the 🔨 Build Tab: the pipes, a Tee where three lines meet, an Elbow where a line turns, a Cross where four meet, and each valve, pump and piece of equipment. Then pick the Interface and Port of each piece that needs one.',
   open: 'Open a Manifold Grid file (.json), for example one an outside AI wrote from a picture of your drawing.',
   save: 'Save the grid as a Manifold Grid file (.json).',
@@ -9085,21 +9086,29 @@ function manifoldGridDialog({ build = true, importer = null, addVessel = null } 
     const ddlb = (title, list, more = null) => { const sel = h('select', { class: 'mgToolSel' + (mode === 'item' && list.includes(tool) ? ' on' : ''), 'aria-label': title, 'data-help': `${title}: pick one, then click a point of the grid to put it there.` },
         h('option', { value: '' }, title), ...list.map((t, i) => h('option', { value: String(i) }, t.word.replace(/ \(.*\)$/, ''))));
       if (more) sel.append(h('option', { value: 'more' }, more[0]));
-      sel.value = mode === 'item' && list.includes(tool) ? String(list.indexOf(tool)) : ''; sel.onchange = () => { if (sel.value === '') return; if (sel.value === 'more') return more[1](); tool = list[+sel.value]; mode = 'item'; stopLine(); drawTools(); draw(); };
+      sel.value = mode === 'item' && list.includes(tool) ? String(list.indexOf(tool)) : ''; sel.onchange = () => { if (sel.value === '') return; if (sel.value === 'more') return more[1](); tool = list[+sel.value]; mode = 'item'; stopLine(); pick = null; drawTools(); draw(); };
       return h('label', { class: 'mgTool mgSelTool' }, h('span', {}, title), sel); };
     // the vessels are never built here (OakBarn Brewery, 2026-12-14: "I am not sure here is the place to build a vessel as we just did
     // that"): Select Widget lists the vessels already made, by their Label, as the ends the lines join to
     const devList = lettered.filter(t => ['CV', 'CH', 'J'].includes(t.code)), wgtList = mgVesselPicks();
     // ⚙ Properties first (OakBarn Brewery, 2026-12-14, 804 test: "Add a selection for Properties at the top so when it is selected the
     // properties come up with a double click"): one more tool, picked like the others
-    const propBtn = () => h('button', { type: 'button', class: 'mgTool mgPropTool' + (mode === 'props' ? ' on' : ''), 'data-help': MG_TIPS.props, onclick: () => { mode = 'props'; stopLine(); drawTools(); draw(); } },
+    const propBtn = () => h('button', { type: 'button', class: 'mgTool mgPropTool' + (mode === 'props' ? ' on' : ''), 'data-help': MG_TIPS.props, onclick: () => { mode = 'props'; stopLine(); pick = null; drawTools(); draw(); } },
       h('span', { class: 'mgToolPic' }, h('b', {}, '⚙')), h('span', {}, 'Properties'));
     const drawTools = () => tools.replaceChildren(propBtn(), ...MG_PALETTE.map(t => { const pic = mgPicOf(t), k = mgKind(t.code);
       return h('button', { type: 'button', class: `mgTool mg-${k}` + (pic && MG_PALETTE.includes(t) ? ' mgPicTool' : '') + (mode === 'item' && tool === t ? ' on' : ''), 'data-help': t.word,
-        onclick: () => { tool = t; mode = 'item'; stopLine(); drawTools(); draw(); } },
+        // picking a picture lets go of the circle picked, so the next click puts the picture and never moves that circle (OakBarn Brewery,
+        // 2026-12-18: "Two Yellows Why. I click the Pump But MLT did not release"; "I wanted to place the valve here, instead it moved the MLT")
+        onclick: () => { tool = t; mode = 'item'; stopLine(); pick = null; drawTools(); draw(); } },
         pic && MG_PALETTE.includes(t) ? h('span', { class: 'mgToolPic' }, h('img', { src: media(pic.src), alt: '', style: pic.rot ? `transform:rotate(${pic.rot}deg)` : '' })) : h('b', {}, t.code === 'J' ? '•' : t.code),
         h('span', {}, t.word.replace(/ \(.*\)$/, ''))); }), ddlb('Select Device', devList), ddlb('Select Widget', wgtList, addVessel ? ['➕ Build a vessel…', () => done('vessel')] : null));
     const del = h('button', { type: 'button', 'data-help': MG_TIPS.del }, '🗑 Delete');
+    // ↶ Undo and Ctrl+Z (⌘+Z) put back the last change on the grid, step by step (OakBarn Brewery, 2026-12-18: "I deleted the MLT and no
+    // way to get Back CTRL Z did not"): every change is kept as it is drawn (a line being drawn counts once it ends), the last 50 while
+    // the grid is open; a Delete, a move, a Clear, an Open file or a line all go back the same way
+    let showBad = false;      // after ✔ Use this / 🔨 Build found a problem: the circles with one get a blinking red ring
+    const snap = () => JSON.stringify({ ...m, hoseNext: undefined }), hist = []; let last = snap();
+    const undoBtn = h('button', { type: 'button', 'data-help': MG_TIPS.undo, disabled: true }, '↶ Undo');
     // a valve set Horizontal or Vertical (OakBarn Brewery, 2026-12-13: "And a method to set valves H or V on the grid")
     const pickedValve = () => pick?.node && m.nodes.find(n => n.id === pick.node && MG_DIR_CODES.includes(n.code));
     const dirBtn = (d, w) => h('button', { type: 'button', 'data-help': MG_TIPS.dir, onclick: () => { const n = pickedValve(); if (n) { mgSetDir(m, n.id, n.dir === d ? '' : d); draw(); } } }, w);
@@ -9114,12 +9123,14 @@ function manifoldGridDialog({ build = true, importer = null, addVessel = null } 
     const leftBtn = h('button', { type: 'button', 'data-help': MG_TIPS.move, onclick: () => moveTop(-1) }, '◀ Move'), rightBtn = h('button', { type: 'button', 'data-help': MG_TIPS.move, onclick: () => moveTop(1) }, 'Move ▶');
     // Lines as Pipe or Hose (OakBarn Brewery, 2026-12-14: "Lines as Pipes or Hose. Toggle between them"): the next lines drawn, and the
     // line picked
-    const lineBtn = (hose, w) => h('button', { type: 'button', 'data-help': MG_TIPS.hose, onclick: () => { m.hoseNext = hose; mode = 'line'; stopLine();
+    const lineBtn = (hose, w) => h('button', { type: 'button', 'data-help': MG_TIPS.hose, onclick: () => { m.hoseNext = hose; mode = 'line'; stopLine(); if (pick?.node) pick = null;
       const l = pick?.line && m.lines.find(x => x.id === pick.line); if (l) { if (hose) l.hose = true; else delete l.hose; } drawTools(); draw(); } }, w);
     const pipeBtn = lineBtn(false, '▬ Pipe'), hoseBtn = lineBtn(true, '〰 Hose');
     function draw() {
-      pic.innerHTML = mgSvg(m, { sel: pick, from, media });
-      const pr = mgProblems(m); probs.replaceChildren(...pr.map(t => h('div', { class: 'warnTxt' }, '⚠ ' + t)));
+      if (!from) { const now = snap(); if (now !== last) { hist.push(last); if (hist.length > 50) hist.shift(); last = now; } }
+      undoBtn.disabled = !hist.length;
+      const bad = new Set(), pr = mgProblems(m, bad);
+      pic.innerHTML = mgSvg(m, { sel: pick, from, media, bad: showBad ? bad : null }); probs.replaceChildren(...pr.map(t => h('div', { class: 'warnTxt' }, '⚠ ' + t)));
       del.disabled = !pick;
       const hz = !!m.hoseNext;
       pipeBtn.classList.toggle('on', mode === 'line' && !hz); hoseBtn.classList.toggle('on', mode === 'line' && hz);
@@ -9184,6 +9195,8 @@ function manifoldGridDialog({ build = true, importer = null, addVessel = null } 
       if (await mgPortPop(m, n)) { draw(); try { await mgKeep(m); } catch { } } else draw();
     });
     del.onclick = () => { if (pick?.node) mgDelNode(m, pick.node); else if (pick?.line) mgDelLine(m, pick.line); pick = from = null; draw(); };
+    undoBtn.onclick = () => { if (from) { stopLine(); draw(); return; } if (!hist.length) { toast('Nothing to undo on the grid.', false, 2000); return; }
+      const hz = m.hoseNext; m = JSON.parse(hist.pop()); if (hz) m.hoseNext = hz; last = snap(); pick = null; draw(); };
     dlg.addEventListener('keydown', ev => {
       if ((ev.key === 'Delete' || ev.key === 'Backspace') && pick && !ev.target.closest('input,select,textarea')) { ev.preventDefault(); del.onclick(); }
       // Esc while a line is being drawn: the dialog's cancel stops the line (and keeps the grid open)
@@ -9222,17 +9235,26 @@ function manifoldGridDialog({ build = true, importer = null, addVessel = null } 
     const bld = h('button', { type: 'button', class: 'primary', 'data-help': MG_TIPS.build }, build ? '🔨 Build' : '✔ Use this');
     const close = h('button', { type: 'button', title: 'Close. What is drawn is kept for next time.' }, 'Close');
     const x = h('button', { type: 'button', class: 'boxX', title: 'Close. What is drawn is kept for next time.', 'aria-label': 'Close' }, '✕');
-    const done = async v => { try { await mgKeep(m); } catch (e) { toast('The grid was not kept: ' + e.message, true); } dlg.close(); dlg.remove(); res(v); };
+    // Ctrl+Z on the whole page while the grid is open: after 🗑 Delete the focus is no longer in the dialog (the button greys), so a key
+    // listener on the dialog alone never heard it; never while another pop-up (Properties, a Port) is over the grid
+    const undoKey = ev => { if (!dlg.open || !(ev.ctrlKey || ev.metaKey) || ev.shiftKey || ev.altKey || ev.code !== 'KeyZ') return;
+      if (ev.target.closest?.('input,select,textarea,[contenteditable="true"]') || [...document.querySelectorAll('dialog[open]')].pop() !== dlg) return;
+      ev.preventDefault(); undoBtn.onclick(); };
+    document.addEventListener('keydown', undoKey);
+    const done = async v => { document.removeEventListener('keydown', undoKey); try { await mgKeep(m); } catch (e) { toast('The grid was not kept: ' + e.message, true); } dlg.close(); dlg.remove(); res(v); };
     close.onclick = x.onclick = () => done(null);
     dlg.oncancel = ev => { ev.preventDefault(); if (from) { stopLine(); draw(); } else done(null); };
     // ✔ Use this / 🔨 Build is never greyed: with a problem left, a click says what it is (OakBarn Brewery, 2026-12-18: "I could not get
     // the use button to do anything")
+    // the problems on a red pop-up that stays until ✔ Acknowledge, in plain words, and each circle with one ringed red on the grid
+    // (OakBarn Brewery, 2026-12-18: "The Red Pop up was too quick and cryptic. I have no idea what the issue is")
     bld.onclick = () => { const pr = mgProblems(m); if (!pr.length) return done(m);
-      toast(`${build ? 'Not built' : 'Not used'} yet: ${pr[0]}${pr.length > 1 ? ` (${pr.length} problems, listed under the grid)` : ''}`, true);
+      showBad = true; draw();
+      bluePopup(`${build ? 'Not built' : 'Not used'} yet: ${pr.length === 1 ? 'one thing to fix' : `${pr.length} things to fix`}`, [...pr.map(t => '⚠ ' + t), 'Each circle with a problem has a blinking red ring on the grid. The same list is under the grid.'], 'bad');
       probs.scrollIntoView({ block: 'nearest' }); probs.classList.remove('mgFlash'); void probs.offsetWidth; probs.classList.add('mgFlash'); };
     const btns = h('span', { class: 'dlgBtnGroup' }, bld, close, x);
     dlg.append(h('div', { class: 'bar dlgBar' }, h('h3', {}, '▦ Manifold Grid ', helpIcon(['manifold-grid'], () => done(null))), h('span', { class: 'spacer' }), btns),
-      tools, h('div', { class: 'bar' }, del, hBtn, vBtn, leftBtn, rightBtn, pipeBtn, hoseBtn, impF, fromImp, open, saveF, clear, fileIn), note, pic, probs);
+      tools, h('div', { class: 'bar' }, del, undoBtn, hBtn, vBtn, leftBtn, rightBtn, pipeBtn, hoseBtn, impF, fromImp, open, saveF, clear, fileIn), note, pic, probs);
     drawTools(); draw(); dlg.showModal();
     // ✔ Use this, Close and ✕ under the Sound and Emergency Off buttons that stay on top of every dialog (OakBarn Brewery, 2026-12-17,
     // Manifold Grid picture: "Sound Icon and Emergency Off cover Use button. Move the Use and Close Button lower")
@@ -9336,7 +9358,7 @@ function gridBuild(m, ws) {
   for (const r of P.runs) run(ends.get(endKey(r.a, r.aDir)), ends.get(endKey(r.b, r.bDir)), !!r.hose);
   // the valves on a straight line: cut into their pipe (Rule 5.26)
   for (const p of [...P.points.filter(q => q.what === 'item'), ...later.filter(q => q.what === 'itemEnd')]) {
-    const n = p.node, level = p.arms[0].d[1] === 0;
+    const n = p.node, level = n.dir ? n.dir === 'H' : p.arms[0].d[1] === 0;      // set H or V on the grid wins (a valve on a Hose turn)
     let it;
     if (n.code === 'MV') {
       const w = Math.round(5 * pipeSize(ws) * 1.5 / 0.5);
