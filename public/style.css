@@ -2595,3 +2595,16 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 .setupDlg .setupNumRow .setupNumNote { font-weight: normal; margin-left: 1em; max-width: 34em; display: inline-block; vertical-align: middle; }
 .setupPop .setupImpRow { display: flex; align-items: center; gap: 14px; margin: 14px 4px 4px; }
 .setupPop .setupImpRow button:disabled { opacity: .6; cursor: not-allowed; }
+/* Vessel parts: wide enough for 4 drop downs (BK, HLT, Mash Tun and Fermentors each with 2 or more; OakBarn Brewery, 2026-12-18), the
+   columns close together ("tighten the space between columns quite a bit"): the pop-up as wide as its table needs, up to the screen */
+.wiringDlg.ivPartsDlg { width: min-content; min-width: min(900px, calc(100vw - 16px)); max-width: calc(100vw - 16px); }
+.ivPartsDlg .wiringTable { width: auto; }
+.ivPartsDlg .wiringTable th, .ivPartsDlg .wiringTable td { padding-left: 5px; padding-right: 5px; }
+.ivPartsDlg .wiringTable th { text-align: center; }
+.ivPartsDlg .wiringTable th:first-child { text-align: left; }
+/* the Element = Device names keep their room ("The device name need to be as large as it is now") */
+.ivPartsDlg .wiringTable td:first-child, .ivPartsDlg .wiringTable th:first-child { min-width: 15em; }
+.ivImportDlg select.ivWhich { width: 15em; }
+.ivImportDlg select.ivWhich.must { border-color: #c0392b; }
+/* Vessel parts' Save at the bottom, laid out as the Interview's Click to proceed line */
+.ivPartsDlg .ivBottomSave { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 14px 0 4px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 1.15em; }

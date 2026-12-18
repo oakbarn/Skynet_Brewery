@@ -66,7 +66,7 @@ import { copyTabProfile } from './tabprofile.js';      // a Tab Profile is copie
 import { tabPieces, copyTab, nextFree, processesUsing, processCopyName } from './copytab.js';
 import { skyConfirm } from './skyconfirm.js';      // the one shared Skynet confirm box (Rule 2.64)
 import { ifaceUse, useNames, inUse, moveIface, pinsShown, removeTip, devicesOffBoard } from './ifaceremove.js';      // Removing an Interface safely (Panel Updates entry 29, Rule 2.63)      // Copy a whole Tab on New tab (Rule 4.8)
-import { portsFromFile, itemPortWords, itemFits, importPortsClean, putIfaces, typedIfaces, sharedPorts, hysName, VESSEL_ROLES, vesselPartItems, vesselPartOrder, vesselNames, rolePicks, matchChoices, namePicks, roleGuesses, vesselTickable, followLeaders, isContactor, repeatedUses, repeatedWords, ONOFF_KINDS, onOffItems, kindGuesses, startLabel, startVoice, voiceFromLabel, voiceProblems, clearVoiceClashes, importSuggested, tidyLabel as ivTidyLabel, pickedItem, startFromItem, importPortOptions, itemOfPort, vesselProposal, proposalAnswers, gridItems, gridModelFromImport, keptItems } from './importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
+import { portsFromFile, itemPortWords, itemFits, importPortsClean, putIfaces, typedIfaces, sharedPorts, hysName, VESSEL_ROLES, vesselPartItems, vesselPartOrder, vesselNames, rolePicks, matchChoices, namePicks, roleGuesses, vesselTickable, followLeaders, isContactor, repeatedUses, pickLists, fermentorsOf, fermGuesses, PART_ROLES, repeatedWords, ONOFF_KINDS, onOffItems, kindGuesses, startLabel, startVoice, voiceFromLabel, voiceProblems, clearVoiceClashes, importSuggested, tidyLabel as ivTidyLabel, pickedItem, startFromItem, importPortOptions, itemOfPort, vesselProposal, proposalAnswers, gridItems, gridModelFromImport, keptItems } from './importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
 import { wiringRows, wiringKind, portChoices, portFree, owChoiceText, owChoiceOf, wiredAs, rowProblem, applyWiring, portLocked, saveAsStart, saveAsCheck } from './wiring.js';      // the Wiring Table (Rule 6.43, Save as a Schema Rule 6.45)
 import { roleMatch, brewJobDevice } from './rolematch.js';      // Brew Process jobs from what each vessel is (Rule 6.44)
 import { pipeCrossings, crossBox, CROSS_EDGE } from './pipecross.js';      // a pipe crossing with no joint never looks joined (Rule 5.44)
@@ -9556,14 +9556,17 @@ async function ivImportIfaces(a, direct = '') {
   });
 }
 // a pop-up with a table and its buttons (the same look as the Wiring Table): resolves what save() gives, or null (Close, ✕)
-function ivTablePop(title, intro, head, rows, save, saveWord = '💾 Save') {
+function ivTablePop(title, intro, head, rows, save, saveWord = '💾 Save', cls = '') {
   return new Promise(resolve => {
-    const dlg = h('dialog', { class: 'wiringDlg ivImportDlg', 'data-nomenu': '' }); document.body.append(dlg);
+    const dlg = h('dialog', { class: 'wiringDlg ivImportDlg' + (cls ? ' ' + cls : ''), 'data-nomenu': '' }); document.body.append(dlg);
     let out = null; dlg.addEventListener('close', () => { dlg.remove(); resolve(out); });
     const ok = h('button', { type: 'button', class: 'primary' }, saveWord), close = h('button', { type: 'button' }, 'Close'), x = h('button', { type: 'button', class: 'boxX', 'aria-label': 'Close' }, '✕');
     close.onclick = x.onclick = () => dlg.close(); ok.onclick = () => { const r = save(); if (r === undefined) return; out = r; dlg.close(); };      // undefined: a problem shown on the pop-up, it stays open
     dlg.append(h('div', { class: 'bar dlgBar' }, h('h3', {}, title), h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' }, ok, close, x)), ...intro,
       h('table', { class: 'grid wiringTable' }, h('thead', {}, h('tr', {}, ...head.map(t => h('th', {}, t)))), h('tbody', {}, ...rows)));
+    // Vessel parts: a Save at the bottom too, where the Interview's Next would be (OakBarn Brewery, 2026-12-18: "The bottom next button
+    // needs to be a save button")
+    if (cls === 'ivPartsDlg') dlg.append(h('div', { class: 'ivBottomSave' }, h('b', {}, 'Click to save:'), h('button', { type: 'button', class: 'primary', onclick: () => ok.click() }, saveWord)));
     dlg.showModal(); requestAnimationFrame(() => ok.focus());
   });
 }
@@ -9583,40 +9586,41 @@ function ivSharedPorts(ip, ifaces) {
 function ivVesselParts(ip, ifaces, a = null) {
   // every row with no tick starts on None (OakBarn Brewery, 2026-12-12, his markup: "Default almost all to none"); the rows in vessel order
   const guess = roleGuesses(ip.items, ip.roles || {}, vesselNames(a)), roles = { ...(ip.roles || {}), ...guess }, parts = vesselPartItems(ip.items);
+  // each numbered fermentor's parts by fixed rules (Ferm1Heat, Ferm1Cool, Ferm1TempProbe: Fermentor 1; OakBarn Brewery, 2026-12-18)
+  const fg = fermGuesses(ip.items, roles, a); Object.assign(roles, fg.roles); Object.assign(guess, fg.roles);
   // only probes, heaters, gas valves and igniters take a vessel tick (OakBarn Brewery, 2026-12-12, his pick); an Igniter follows its Gas
   // Valve ("have the associated ignitor just follow the valve"): its ticks are greyed and copy the valve's
-  const VROLES = ['bk', 'hlt', 'bkhlt', 'mlt'], igv = followLeaders(ip.items), followers = k => Object.keys(igv).filter(ig => igv[ig] === k);
-  for (const it of parts) { if (!roles[it.key] || (!vesselTickable(it) && VROLES.includes(roles[it.key]))) roles[it.key] = 'none'; if (igv[it.key]) roles[it.key] = roles[igv[it.key]] || 'none'; }
+  const igv = followLeaders(ip.items), followers = k => Object.keys(igv).filter(ig => igv[ig] === k);
+  // the Fermentors column only when the Interview has fermentors (OakBarn Brewery, 2026-12-18, his 6.3 picture)
+  const ferms = fermentorsOf(a), cols = VESSEL_ROLES.filter(([r]) => r !== 'fv' || ferms.length);
+  for (const it of parts) { if (!roles[it.key] || (!vesselTickable(it) && PART_ROLES.includes(roles[it.key])) || (roles[it.key] === 'fv' && !ferms.length)) roles[it.key] = 'none'; if (igv[it.key]) roles[it.key] = roles[igv[it.key]] || 'none'; }
   const typeOf = it => shownType({ type: it.type, ...(it.sensor ? { sensor: it.sensor } : {}), ...(it.subtype ? { subtype: it.subtype } : {}), ...(it.method ? { heatMethod: it.method } : {}), ...(it.gas ? { gasBurner: true } : {}) });
-  // two or more vessels of one use on the Interview (OakBarn Brewery, 2026-12-12: "Maybe if More than one BK, Pop up BK1 (with Vessel Name)
-  // and BK2 (with Vessel Name)"): a Tick on that use asks which one, and the row shows it in a Which vessel column
-  const reps = repeatedUses(a), vessels = { ...(ip.vessels || {}) }, cells = {};
-  const repsOf = it => reps[roles[it.key]] || null;
-  const showVessel = it => { const td = cells[it.key]; if (!td) return; td.innerHTML = ''; const l = repsOf(it); if (!l) return;
-    const v = l.find(x => x.t === vessels[it.key]);
-    td.append(h('button', { type: 'button', class: 'ivWhich' + (v ? '' : ' must'), title: 'Which of your vessels this Port belongs to', onclick: () => askVessel(it) }, v ? repeatedWords(roles[it.key], v) : `Which ${VESSEL_ROLES.find(([r]) => r === roles[it.key])?.[1] || ''}? ▾`)); };
-  const askVessel = async it => { const l = repsOf(it); if (!l) return; const role = roles[it.key], w = VESSEL_ROLES.find(([r]) => r === role)?.[1] || role;
-    const t = await choose(`Which ${w} is ${it.name} part of?`, l.map(v => [repeatedWords(role, v), v.t]), vessels[it.key], true); if (t === undefined) return;
-    vessels[it.key] = t; showVessel(it); for (const ig of followers(it.key)) { vessels[ig] = t; showVessel(ig); }
-    // the heater's Input probe goes with it (and a probe's heater), when it has the same Tick and no vessel yet
-    const parts2 = vesselPartItems(ip.items);
-    for (const o of parts2) if (o.key !== it.key && roles[o.key] === role && !vessels[o.key] && (o.key === it.probe || o.probe === it.key)) { vessels[o.key] = t; showVessel(o); } };
-  const rowEls = {};
-  const follow = k => { for (const ig of followers(k)) { roles[ig] = roles[k] || 'none'; vessels[ig] = vessels[k]; if (!vessels[ig]) delete vessels[ig];
-    for (const b of rowEls[ig]?.querySelectorAll('input[data-role]') || []) b.checked = b.dataset.role === roles[ig]; showVessel(ig); } };
+  // two or more vessels of one use (OakBarn Brewery, 2026-12-18: "IF BK, HLT or MLT is more than One a DDLB to select which one"; "make it
+  // wide enough so if all 4 had more than one 4 DDLBs"): that column is a drop down of those vessels instead of a Tick; one: a Tick
+  const reps = pickLists(a), vessels = { ...(ip.vessels || {}), ...fg.vessels }, rowEls = {};
+  const show = k => { const tr = rowEls[k]; if (!tr) return;
+    for (const b of tr.querySelectorAll('input[data-role]')) b.checked = b.dataset.role === roles[k];
+    for (const sl of tr.querySelectorAll('select[data-role]')) { const mine = sl.dataset.role === roles[k]; sl.value = mine ? vessels[k] || '' : ''; sl.classList.toggle('must', mine && !vessels[k]); } };
+  // a row set: its followers (Igniter, Contactor) the same; a heater's Input probe (and a probe's heater) with the same use and no vessel yet goes with it
+  const setRow = (k, role, t) => { if (role) roles[k] = role; else delete roles[k]; if (t) vessels[k] = t; else delete vessels[k]; show(k);
+    for (const ig of followers(k)) { roles[ig] = roles[k] || 'none'; if (vessels[k]) vessels[ig] = vessels[k]; else delete vessels[ig]; show(ig); }
+    const it = parts.find(x => x.key === k);
+    if (t && it) for (const o of parts) if (o.key !== k && roles[o.key] === role && !vessels[o.key] && (o.key === it.probe || o.probe === k)) { vessels[o.key] = t; show(o.key); } };
   const row = it => { const vt = vesselTickable(it), led = igv[it.key];
-    const ticks = VESSEL_ROLES.map(([r, w]) => { const off = !!led || (!vt && VROLES.includes(r));
-      return h('td', { class: 'ivRoleTick' }, h('input', { type: 'checkbox', class: 'tick', 'data-role': r, ...(off ? { disabled: true, title: led ? (isContactor(it) ? `Follows its Heating Element ${ip.items.find(x => x.key === led)?.name || ''}` : `Follows its Gas Valve ${ip.items.find(x => x.key === led)?.name || ''}`) : 'Only probes, heaters, gas valves and igniters are part of a vessel' } : { title: w }), ...(roles[it.key] === r ? { checked: true } : {}),
-      onchange: e => { const tr = e.target.closest('tr'); for (const b of tr.querySelectorAll('input[data-role]')) if (b !== e.target) b.checked = false; if (e.target.checked) roles[it.key] = r; else delete roles[it.key];
-        delete vessels[it.key]; showVessel(it); follow(it.key); if (e.target.checked && reps[r]) askVessel(it); } })); });      // one Tick per row
+    const cells = cols.map(([r, w]) => { const off = !!led || (!vt && PART_ROLES.includes(r));
+      const why = led ? (isContactor(it) ? `Follows its Heating Element ${ip.items.find(x => x.key === led)?.name || ''}` : `Follows its Gas Valve ${ip.items.find(x => x.key === led)?.name || ''}`) : 'Only probes, heaters, gas valves and igniters are part of a vessel';
+      if (reps[r]) return h('td', { class: 'ivRoleTick' }, h('select', { class: 'ivWhich', 'data-role': r, ...(off ? { disabled: true, title: why } : { title: 'Which of your vessels this Port belongs to' }),
+        onchange: e => setRow(it.key, e.target.value ? r : 'none', e.target.value) }, h('option', { value: '' }, ''), ...reps[r].map(v => h('option', { value: v.t }, repeatedWords(r, v)))));
+      return h('td', { class: 'ivRoleTick' }, h('input', { type: 'checkbox', class: 'tick', 'data-role': r, ...(off ? { disabled: true, title: why } : { title: w }),
+        onchange: e => setRow(it.key, e.target.checked ? r : null, e.target.checked && r === 'fv' && ferms.length === 1 ? 'f1' : null) })); });      // one Tick per row
     const hys = hysName(it);
-    if (Object.keys(reps).length) { cells[it.key] = h('td', { class: 'ivCenter ivWhichCell' }); queueMicrotask(() => showVessel(it)); }
-    return rowEls[it.key] = h('tr', guess[it.key] ? { class: 'ivGuess', title: 'Skynet\'s guess from its name (a vessel word, or the Label of one of your vessels), or the heater it goes with: check it' } : {},
+    rowEls[it.key] = h('tr', guess[it.key] ? { class: 'ivGuess', title: 'Skynet\'s guess from its name (a vessel word, a fermentor number, or the Label of one of your vessels), or the heater it goes with: check it' } : {},
       h('td', {}, it.display && it.display !== it.name ? h('span', { title: `Display Name: ${it.display}` }, it.name) : it.name),
-      h('td', hys ? { title: `Hysteresis: ${hys}` } : {}, typeOf(it)), h('td', { class: 'ivCenter' }, ivIfaceIdOf(it, ifaces)), h('td', { class: 'ivCenter' }, it.probeIndex ? itemPortWords(it).replace(/^1-Wire Index /, '') : String(it.port ?? '')), ...ticks, ...(cells[it.key] ? [cells[it.key]] : [])); };
-  return ivTablePop('🏷 Vessel parts', [h('p', {}, 'Tick the vessel each Port belongs to. Skynet then picks it for that vessel\'s Device on Match each Device to a Port. One Tick per row; None or Other: you pick it there yourself. Only Temperature Probes, heaters, gas valves and igniters are part of a vessel: the vessel ticks of every other row are greyed. An igniter follows its gas valve, and a contactor the heating element it powers. Discard leaves a Port out of the rest of the import (an old or retired part you no longer use); an item named Old ... starts on Discard.'), ...(Object.keys(guess).length ? [h('p', { class: 'ivGuessNote' }, `Skynet ticked ${Object.keys(guess).length} rows (shaded): each heater and probe from its name (a vessel word like HLT or Kettle, or the Label of one of your vessels), and the probe each heater runs on or is named like. Every other row starts on None. Heaters and probes are listed first, then gas and solenoid valves, then the rest, with items named alike together. Check each one.`)] : [])],
-    ['Element = Device', 'Type', 'Interface', 'Pin/Port', ...VESSEL_ROLES.map(([, w]) => w), ...(Object.keys(reps).length ? ['Which vessel'] : [])], vesselPartOrder(parts, roles).map(row),
-    () => { ip.vessels = Object.fromEntries(Object.entries(vessels).filter(([k]) => reps[roles[k]])); ivDropDiscarded(ip, roles); return roles; });
+      h('td', hys ? { title: `Hysteresis: ${hys}` } : {}, typeOf(it)), h('td', { class: 'ivCenter' }, ivIfaceIdOf(it, ifaces)), h('td', { class: 'ivCenter' }, it.probeIndex ? itemPortWords(it).replace(/^1-Wire Index /, '') : String(it.port ?? '')), ...cells);
+    queueMicrotask(() => show(it.key)); return rowEls[it.key]; };
+  return ivTablePop('🏷 Vessel parts', [h('p', {}, 'Tick the vessel each Port belongs to. Skynet then picks it for that vessel\'s Device on Match each Device to a Port. One Tick per row; None or Other: you pick it there yourself. When you have two or more of one kind of vessel (two BKs, two Fermentors), its column is a drop down: pick which one. Only Temperature Probes, heaters, gas valves and igniters are part of a vessel: the vessel ticks of every other row are greyed. An igniter follows its gas valve, and a contactor the heating element it powers. Discard leaves a Port out of the rest of the import (an old or retired part you no longer use); an item named Old ... starts on Discard.'), ...(Object.keys(guess).length ? [h('p', { class: 'ivGuessNote' }, `Skynet ticked ${Object.keys(guess).length} rows (shaded): each heater and probe from its name (a vessel word like HLT or Kettle, a fermentor number like Ferm1, or the Label of one of your vessels), and the probe each heater runs on or is named like. Every other row starts on None. Heaters and probes are listed first, then gas and solenoid valves, then the rest, with items named alike together. Check each one.`)] : [])],
+    ['Element = Device', 'Type', 'Interface', 'Port', ...cols.map(([, w]) => w)], vesselPartOrder(parts, roles).map(row),
+    () => { ip.vessels = Object.fromEntries(Object.entries(vessels).filter(([k]) => reps[roles[k]] || (roles[k] === 'fv' && ferms.length === 1))); ivDropDiscarded(ip, roles); return roles; }, '💾 Save', 'ivPartsDlg');
 }
 // a Discarded item is not picked for any Device (its pick on Match each Device to a Port goes)
 function ivDropDiscarded(ip, marks) { for (const [id, k] of Object.entries(ip.picks || {})) if (marks[k] === 'discard') delete ip.picks[id]; }

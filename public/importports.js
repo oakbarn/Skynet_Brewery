@@ -118,7 +118,10 @@ export const hysName = it => it?.type === 'hysteresis' ? '✔' : it?.also?.find(
 
 // ---- Vessel parts (OakBarn Brewery, 2026-12-12, his markup: "Only Certain Types would be parts of vessels. Temperature, Heaters, some
 // valves, so a list of all Ports (by Imported Name) and maybe tickbox for Each Category including none"; "Yes HLT"): one Tick per Port
-export const VESSEL_ROLES = [['bk', 'BK'], ['hlt', 'HLT'], ['bkhlt', 'BK&HLT'], ['mlt', 'Mash Tun'], ['other', 'Other'], ['none', 'None'], ['discard', 'Discard']];
+// Fermentors (OakBarn Brewery, 2026-12-18, his 6.3 picture: "add Fermentors with a DDLB of which One to select. And if only one a Tick Box")
+export const VESSEL_ROLES = [['bk', 'BK'], ['hlt', 'HLT'], ['bkhlt', 'BK&HLT'], ['mlt', 'Mash Tun'], ['fv', 'Fermentors'], ['other', 'Other'], ['none', 'None'], ['discard', 'Discard']];
+// the vessel columns (a vessel tick), in order; the rows ticked on one of them come first
+export const PART_ROLES = ['bk', 'hlt', 'bkhlt', 'mlt', 'fv'];
 const HEAT_LOOPS = ['hysteresis', 'pid', 'dutyCycle', 'deadband'];
 // the items that can be part of a vessel: a probe, a heater (a heating control), an output (a valve or a plain heater)
 export const vesselPartItems = items => (items || []).filter(it => ['temperature', 'digitalOut', 'pwmOut', ...HEAT_LOOPS].includes(it.type) && it.subtype !== 'pump');
@@ -185,8 +188,8 @@ export function vesselPartOrder(parts, roles = {}) {
   const put = it => { if (!it || done.has(it.key)) return; out.push(it); done.add(it.key); };
   const followersOf = k => Object.keys(igv).filter(f => igv[f] === k).map(f => parts.find(x => x.key === f));
   for (const it of byRank) {
-    if (rank(it) >= 4) break;
-    if (igv[it.key] && !done.has(igv[it.key]) && rank(parts.find(x => x.key === igv[it.key]) || it) < 4) continue;      // comes under its Gas Valve or heater
+    if (rank(it) >= PART_ROLES.length) break;
+    if (igv[it.key] && !done.has(igv[it.key]) && rank(parts.find(x => x.key === igv[it.key]) || it) < PART_ROLES.length) continue;      // comes under its Gas Valve or heater
     if (done.has(it.key)) continue;
     const mate = h => !done.has(h.key) && rank(h) === rank(it) && isHeater(h) && !isContactor(h) && !isIgniter(h);
     if (it.type === 'temperature' && byRank.some(h => mate(h) && (h.probe === it.key || (!h.probe && alike(it, h))))) continue;      // comes under its heater
@@ -287,9 +290,18 @@ const useOf = (a, t) => t === 'vessel' ? 'one' : a?.[`${t}Use`];
 export function rolePicks(a, list, ip, used = null) {
   const picks = { ...(ip?.picks || {}) }, roles = ip?.roles || {}, taken = new Set(Object.values(picks));
   // a use two vessels share: only the rows picked for that vessel (no vessel picked: the brewer picks it on the Match page)
-  const reps = repeatedUses(a), mineOf = (it, t) => !reps[roles[it.key]] || ip?.vessels?.[it.key] === t;
+  const reps = pickLists(a), mineOf = (it, t) => !reps[roles[it.key]] || ip?.vessels?.[it.key] === t;
   for (const x of list || []) {
-    if (picks[x.id] || (ip?.none || []).includes(x.id) || !/^(vessel|v\d+)$/.test(x.t)) continue;
+    if (picks[x.id] || (ip?.none || []).includes(x.id)) continue;
+    // a fermentor's Device (2026-12-18): the rows ticked Fermentors for it; a heat Port takes the Heat, a cooling Port the Cool
+    if (/^f\d+$/.test(x.t)) {
+      const fit = (ip?.items || []).filter(it => !taken.has(it.key) && (!used || used.has(it.iface)) && roles[it.key] === 'fv' && mineOf(it, x.t) && itemFits(x.kind === 'probe' ? 'probe' : 'relay', it));      // a glycol valve takes a Cool output or its Hysteresis
+      const best = FERM_HEAT_KS.includes(x.k) ? fit.filter(it => it.type !== 'temperature' && isHeatWord(it) && !isCoolWord(it))
+        : FERM_COOL_KS.includes(x.k) ? fit.filter(it => it.type !== 'temperature' && isCoolWord(it) && !isHeatWord(it)) : fit.filter(it => it.type === 'temperature');
+      if (best.length === 1) { picks[x.id] = best[0].key; taken.add(best[0].key); }
+      continue;
+    }
+    if (!/^(vessel|v\d+)$/.test(x.t)) continue;
     const u = useOf(a, x.t);
     const fit = (ip?.items || []).filter(it => !taken.has(it.key) && (!used || used.has(it.iface)) && roles[it.key] && !['none', 'other'].includes(roles[it.key])
       && (u === 'one' || roles[it.key] === u) && (u === 'one' || mineOf(it, x.t)) && itemFits(x.kind, it));
@@ -309,8 +321,30 @@ export function repeatedUses(a) {
     (by[u] ||= []).push({ t: `v${i}`, n: by[u].length + 1, label: str(a?.[`v${i}Label`]).trim() || `Vessel ${i}` }); }
   return Object.fromEntries(Object.entries(by).filter(([, l]) => l.length > 1));
 }
-// a vessel of a repeated use in words: BK 2 (Kettle)
-export const repeatedWords = (role, v) => `${VESSEL_ROLES.find(([r]) => r === role)?.[1] || role} ${v.n} (${v.label})`;
+// a vessel of a repeated use in words: BK 2 (Kettle); a fermentor: Fermentor 2 (Conical)
+export const repeatedWords = (role, v) => `${role === 'fv' ? 'Fermentor' : VESSEL_ROLES.find(([r]) => r === role)?.[1] || role} ${v.n} (${v.label})`;
+// The Interview's fermentors: [{ t: 'f1', n: 1, label }] (Number of Fermentors, each one's Label, else Fermentor n)
+export function fermentorsOf(a) { const c = Math.trunc(+a?.fermentorCount) || 0;
+  return Array.from({ length: Math.max(0, Math.min(c, 9)) }, (_, i) => ({ t: `f${i + 1}`, n: i + 1, label: str(a?.[`f${i + 1}Label`]).trim() || `Fermentor ${i + 1}` })); }
+// The columns of Vessel parts that pick which one (OakBarn Brewery, 2026-12-18: "IF BK, HLT or MLT is more than One a DDLB to select which
+// one"; Fermentors with 2 or more): { use: [its vessels] }, only for a use with 2 or more
+export function pickLists(a) { const f = fermentorsOf(a); return { ...repeatedUses(a), ...(f.length > 1 ? { fv: f } : {}) }; }
+// Each numbered fermentor's parts by fixed rules, no AI (OakBarn Brewery, 2026-12-18: "It all needs to be independent of AI"): a probe or
+// heater (a Heat or a Cool) whose name has Ferm, Fermenter, Fermentor, FV, Conical or Unitank and a number (Ferm1Heat, Ferm1Cool,
+// Ferm1TempProbe, FV 2) is part of that fermentor, when the Interview has it. Only rows on None or with no tick yet. { roles, vessels }
+const FERM_NUM = /(?<![a-z0-9])(?:ferm(?:ent(?:er|or))?|fv|conical|unitank)[ _-]?([1-9])(?![0-9])/gi;
+export function fermGuesses(items, roles = {}, a = null) {
+  const fs = fermentorsOf(a), out = { roles: {}, vessels: {} }; if (!fs.length) return out;
+  for (const it of vesselPartItems(items)) { if (!vesselTickable(it) || (roles[it.key] && roles[it.key] !== 'none')) continue;
+    const ns = [...new Set([...`${it.name ?? ''} ${it.display ?? ''}`.matchAll(FERM_NUM)].map(m => +m[1]))];
+    if (ns.length !== 1 || ns[0] > fs.length) continue;
+    out.roles[it.key] = 'fv'; if (fs.length > 1) out.vessels[it.key] = `f${ns[0]}`; }
+  return out;
+}
+// a fermentor Device's kind by its key: a heat Port, a cooling Port, or a probe
+const FERM_HEAT_KS = ['fermHeat', 'chamberHeat', 'peltierHeat'], FERM_COOL_KS = ['glycol', 'chamber', 'peltier'];
+const fwords = it => words(it).replace(/(\d)([A-Za-z])/g, '$1 $2');      // Ferm1Cool: Ferm1 Cool
+const isCoolWord = it => /\b(cool\w*|chill\w*|glycol|freez\w*|fridge|cold)\b/i.test(fwords(it)), isHeatWord = it => /\b(heat\w*|warm\w*|lamp|belt|wrap|pad)\b/i.test(fwords(it));
 // The picks kept on the answers (brewDefaults.importPorts): { file, items, picks: { id on the Device list: item key }, roles: { item key:
 // Vessel parts tick } }; a pick of an
 // item no longer in the file goes, and two Devices never keep one item (the first one keeps it)
@@ -320,11 +354,11 @@ export function importPortsClean(v) {
   for (const [id, k] of Object.entries(v.picks && typeof v.picks === 'object' ? v.picks : {})) if (keys.has(k) && !seen.has(k)) { picks[id] = k; seen.add(k); }
   const roles = {}; for (const [k, r] of Object.entries(v.roles && typeof v.roles === 'object' ? v.roles : {})) if (keys.has(k) && VESSEL_ROLES.some(([x]) => x === r)) roles[k] = r;
   // only a probe, heater, gas valve or igniter keeps a vessel tick (OakBarn Brewery, 2026-12-12)
-  for (const it of items) if (PROPOSAL_ORDER.includes(roles[it.key]) && !vesselTickable(it)) roles[it.key] = 'none';
+  for (const it of items) if (PART_ROLES.includes(roles[it.key]) && !vesselTickable(it)) roles[it.key] = 'none';
   const kinds = {}; for (const [k, r] of Object.entries(v.kinds && typeof v.kinds === 'object' ? v.kinds : {})) if (keys.has(k) && ONOFF_KINDS.some(([x]) => x === r)) kinds[k] = r;
   const labels = {}; for (const [k, l] of Object.entries(v.labels && typeof v.labels === 'object' ? v.labels : {})) if (keys.has(k) && typeof l === 'string') labels[k] = tidyLabel(l).slice(0, 40);
   // which vessel of a repeated use a row was picked for: { item key: 'v2' }, only with a vessel tick
-  const vessels = {}; for (const [k, t] of Object.entries(v.vessels && typeof v.vessels === 'object' ? v.vessels : {})) if (keys.has(k) && PROPOSAL_ORDER.includes(roles[k]) && /^v\d+$/.test(t)) vessels[k] = t;
+  const vessels = {}; for (const [k, t] of Object.entries(v.vessels && typeof v.vessels === 'object' ? v.vessels : {})) if (keys.has(k) && ((PROPOSAL_ORDER.includes(roles[k]) && /^v\d+$/.test(t)) || (roles[k] === 'fv' && /^f\d+$/.test(t)))) vessels[k] = t;
   const voices = {}; for (const [k, t] of Object.entries(v.voices && typeof v.voices === 'object' ? v.voices : {})) if (keys.has(k) && typeof t === 'string') voices[k] = cleanApiName(t).slice(0, API_NAME_MAX);
   // the rows the brewer set to no Existing Port (none, or ➕ Add a new ...): never filled again by Skynet
   const none = [...new Set((Array.isArray(v.none) ? v.none : []).filter(id => typeof id === 'string' && id && !picks[id]))];
