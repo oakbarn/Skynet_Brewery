@@ -1088,14 +1088,46 @@ export const importAskFor = (a, list, id) => { const m = /^v(\d+)[A-Z]/.exec(Str
   if (mine && importHotVessels(list).some(v => low(v.label) === mine)) return null;
   const left = importLeft(a, list, n).filter(v => low(v.label) !== mine);
   return left.length ? { n, left } : null; };
+// How is Vessel n heated? for a vessel from the import that a gas burner or an element heats (OakBarn Brewery, 2026-12-18: "a Blue Popup
+// here telling the user to select Skynet Control if the interface will control it or unclicked if Manual Control. Have that with
+// acknowledgement for each vessel added from the import"): the blue pop-up's words, or null
+export const importSkyAsk = (a, list, id) => { const m = /^v(\d+)Heat$/.exec(String(id ?? '')); if (!m) return null;
+  const n = +m[1]; if (n > (vesselCountOf(a?.vesselCount) ?? 0)) return null;
+  const low = x => String(x ?? '').trim().toLowerCase(), mine = low(a?.[`v${n}Label`]);
+  const v = mine ? importHotVessels(list).find(x => low(x.label) === mine) : null;
+  if (!v || !['gasburner', 'element'].includes(v.heat)) return null;
+  const found = v.skynet === true ? `The import found ${v.label}'s heater on a Port, so Skynet Control? starts ticked.`
+    : v.skynet === false ? `The import found nothing of ${v.label}'s heater on a Port, so Skynet Control? starts unticked (Manual Control).` : '';
+  // unticked: what Manual means, in the words of the pop-up when Skynet Control? is unticked (OakBarn Brewery, 2026-12-18: "explain if
+  // manual selected like the Normal Pop Up when Skynet Control is unclicked")
+  const what = MULTI_HEATS.find(([k]) => k === v.heat)?.[1]?.replace(/\n/g, ' ') || 'It';
+  const manual = v.skynet === false ? skyPop(what, false).lines : [];
+  return { n, text: `Vessel ${n} (${v.label}): tick Skynet Control? if the Interface will control it. Leave it unticked for Manual Control.`, paras: [...(found ? [found] : []), ...manual] }; };
+// How is Fermentor n cooled? for a fermentor from the import (OakBarn Brewery, 2026-12-18, his 4.25 picture: "Blue Pop Up Here as well about
+// Skynet Control or manual and explanation of Dead Band Control in Skynet (2 Ports)"): the n-th imported fermentor; its answers from the
+// import (Skynet Control? and Dead Band, only what the import found) and the blue pop-up's words. Fixed rules only, no AI.
+export const DEAD_BAND_WORDS = 'Dead Band Control in Skynet (2 Ports): one Port cools and another Port heats, both run from the fermentor\'s one Temperature Probe. Skynet cools when it is above the Setpoint and heats when it is below; in between (the Dead Band) both stay off, and Skynet never turns both on together.';
+export const importFermAsk = (a, list, id) => { const m = /^f(\d+)Cool$/.exec(String(id ?? '')); if (!m) return null;
+  const n = +m[1]; if (n > (fermentorCountOf(a?.fermentorCount) ?? 0)) return null;
+  const v = importFermVessels(list)[n - 1]; if (!v) return null;
+  const fill = { ...(typeof v.skynet === 'boolean' ? { [`f${n}Skynet`]: v.skynet } : {}), ...(v.deadband ? { [`f${n}ChMethod`]: 'deadband' } : {}) };
+  const cool = FERMENTOR_COOLS.find(([k]) => k === a?.[`f${n}Cool`])?.[1];
+  const found = [...(v.skynet === true ? [`The import found ${v.label}'s cooling on a Port, so Skynet Control? starts ticked.`] : v.skynet === false ? [`The import found nothing of ${v.label}'s cooling on a Port, so Skynet Control? starts unticked (Manual Control).`] : []),
+    ...(v.deadband ? [`The import found a Heat and a Cool on the same probe, so Method of Control starts on Dead Band (heat and cool, 2 Ports).`] : [])];
+  const manual = v.skynet === false ? skyPop(cool || 'cooling', false).lines : [];
+  return { n, fill, text: `Fermentor ${n} (${v.label}): tick Skynet Control? if the Interface will control it. Leave it unticked for Manual Control.`, paras: [...found, ...manual, DEAD_BAND_WORDS] }; };
 const IMPORT_HEAT = { gasburner: 'gasburner', element: 'element', none: 'noheat' };
 export const importPickAnswers = (v, n, a) => { const p = `v${n}`, o = { [p + 'Label']: String(v?.label ?? '').trim().slice(0, 40) };
   if (VESSEL_USES.some(([k]) => k === v?.role)) o[p + 'Use'] = v.role;
   if (IMPORT_HEAT[v?.heat]) o[p + 'Heat'] = IMPORT_HEAT[v.heat];
+  // Skynet Control? from the import (2026-12-17): ticked only when its heater is on a Port
+  if (typeof v?.skynet === 'boolean' && (v.heat === 'gasburner' || v.heat === 'element')) o[p + 'Skynet'] = v.skynet;
   // its probe's Probe Type from the import (the probe its heater runs on first; OakBarn Brewery, 2026-12-16: "It was Choose, I picked the
   // One wire which is wrong"): the vessel box starts on it, an electronic probe
   const pt = (Array.isArray(v?.probes) ? v.probes : []).map(x => x?.probeType).find(x => TEMP_PROBE_KINDS.some(([l]) => l === x));
   if (pt) o[p + 'Box'] = { ...(vesselBoxClean(a?.[p + 'Box']) || {}), tempKind: 'electronic', probeType: pt };
+  // a burner the Scripts say is lit by hand: 10B. Igniter starts on Hand Lit (No Safety) (2026-12-18)
+  if (v?.handLit === true && v.heat === 'gasburner') o[p + 'Box'] = { ...(o[p + 'Box'] || vesselBoxClean(a?.[p + 'Box']) || {}), igniter: HAND_LIT };
   // its Volume from the Importer's Vessels page is the Purported Volume (OakBarn Brewery, 2026-12-16: "Make sure the purported gallons are
   // updated in Skynet"), in the units it was typed in (the size page turns it into the Interview's Units); the other size boxes are kept
   if (+v?.volume > 0) o[p + 'Size'] = { ...(a?.[p + 'Size'] || {}), ...(a?.[p + 'Size']?.units && a[p + 'Size'].units !== (v.volumeUnits === 'Metric' ? 'Metric' : 'US') ? sizeIn(a[p + 'Size'], v.volumeUnits === 'Metric' ? 'Metric' : 'US') : {}),
@@ -1381,7 +1413,10 @@ export const GAS_VALVE_TYPES = [['solenoid', 'Gas Solenoid Valve (Normally Close
 // a Standing Pilot (both kinds): the burner picture is the valve, with its pilot light; Electronic Ignition: the burner with its ignition built in
 export const GAS_SELF_LIT = ['standingPilot', 'millivolt', 'ignition'];
 // the 10B. Igniter a brewer lights by hand: a Pilot with no Safety (✋ Lit by Hand on Match each Device to a Port)
-export const HAND_LIT = 'pilot';
+export const HAND_LIT = 'hand';
+// lit by hand, no Igniter on a Port: Hand Lit (No Safety) (OakBarn Brewery, 2026-12-18: "add a choice in the DDLB for Igniter: Hand Lit
+// (No Safety)") and Pilot Light (No Safety)
+export const HAND_LITS = [HAND_LIT, 'pilot'];
 export const GAS_BURNER_PICS = { standingPilot: ['Images/Skynet/Other_Equipment/Burner_Pilot_Off.svg', 'Images/Skynet/Other_Equipment/Burner_Pilot_On.svg'],
   millivolt: ['Images/Skynet/Other_Equipment/Burner_Pilot_Off.svg', 'Images/Skynet/Other_Equipment/Burner_Pilot_On.svg'],
   ignition: ['Images/Skynet/Other_Equipment/Burner_Ignition_Off.svg', 'Images/Skynet/Other_Equipment/Burner_Ignition_On.svg'] };
@@ -1430,10 +1465,10 @@ function portNeedsAny(a, t) {
   if (sky && (adds.includes('element') || PLUG_HEATS.includes(heat))) put('element');
   // the Igniter is its own Device only with a Gas Solenoid or Motorized Gas Ball Valve; a Standing Pilot or Electronic Ignition valve lights
   // itself (OakBarn Brewery, 2026-12-04, his Type of Gas Valve picture: "Ignition is separate device" for those two only)
-  // 10B. Igniter Pilot (no Safety) is lit by hand (✋ Lit by Hand, OakBarn Brewery, 2026-12-17: "What about a manual no safety pilot"): no Igniter
+  // 10B. Igniter Pilot Light (No Safety) is lit by hand (✋ Lit by Hand, OakBarn Brewery, 2026-12-17: "What about a manual no safety pilot"): no Igniter
   // Device, no Port; the Burner Lit? Alarm asks the brewer to light it
   const box = a?.[t + 'Box'] || {};
-  if (sky && (adds.includes('burner') || GAS_HEATS.includes(heat))) { put('burner'); if (!GAS_SELF_LIT.includes(a?.devicePorts?.[`${t}_burner`]?.gasValve) && box.igniter !== HAND_LIT) put('igniter'); }
+  if (sky && (adds.includes('burner') || GAS_HEATS.includes(heat))) { put('burner'); if (!GAS_SELF_LIT.includes(a?.devicePorts?.[`${t}_burner`]?.gasValve) && !HAND_LITS.includes(box.igniter)) put('igniter'); }
   if (sky && parts.element2) put('element2');
   // only an Electronic probe is read by Skynet: an Analog Gauge or an External Temperature has no Device and no Port (2026-12-06)
   if (adds.includes('probe') || parts.probe) { let tk = 'electronic'; try { tk = interviewPot(a, t).tempKind; } catch { } if (TEMP_READ(tk) || (adds.includes('probe') && !['analog', 'external'].includes(tk) && box.tempKind !== 'none')) put('probe'); }      // ✋ No Probe: Temperature None (2026-12-17)

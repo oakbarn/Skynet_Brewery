@@ -849,7 +849,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.deepEqual(S.deviceList(a).map(x => x.id), ['v1_probe', 'v1_element', 'v1_element2', 'v2_burner', 'v2_igniter', 'f1_probe', 'f1_glycol'], 'Temperature first on each (2026-12-06)');
   assert.equal(S.deviceList(a)[3].owner, 'Vessel 2');
   // ✋ on Match each Device to a Port (2026-12-17): Lit by Hand drops only the Igniter, No Probe the probe, Manual the whole burner
-  assert.deepEqual(S.deviceList({ ...a, v2Box: { igniter: S.HAND_LIT } }).filter(x => x.t === 'v2').map(x => x.k), ['burner'], 'Pilot (no Safety): no Igniter row');
+  assert.deepEqual(S.deviceList({ ...a, v2Box: { igniter: S.HAND_LIT } }).filter(x => x.t === 'v2').map(x => x.k), ['burner'], 'Pilot Light (No Safety): no Igniter row');
   assert.deepEqual(S.deviceList({ ...a, v2Box: { igniter: 'flat' } }).filter(x => x.t === 'v2').map(x => x.k), ['burner', 'igniter'], 'Flat Plate keeps its Igniter');
   assert.deepEqual(S.deviceList({ ...a, v2Skynet: false }).filter(x => x.t === 'v2').map(x => x.k), [], 'Manual: no burner rows');
   assert.deepEqual(S.deviceList({ ...a, v2Parts: { probe: 'fmlc' } }).filter(x => x.t === 'v2').map(x => x.k), ['probe', 'burner', 'igniter']);

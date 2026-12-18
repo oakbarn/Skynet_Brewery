@@ -604,7 +604,30 @@ export function pageVessels(rows, guessed = [], units = 'US') {
   return (rows || []).filter(v => v && String(v.name ?? '').trim()).map(v => {
     const d = v.details || {}, cold = v.side === 'cold', g = (guessed || []).find(x => low(x?.label) === low(v.name));
     const heat = cold ? 'fermentor' : d.heat === 'gas' ? 'gasburner' : d.heat === 'element' ? 'element' : 'none';
+    // under Skynet Control only when a heater (a gas valve, an element) or an Igniter of it is on a Port (OakBarn Brewery, 2026-12-17, his
+    // 4.17 picture: "This should have been known that it is NOT skynet control from the importer"): nothing on a Port = run by hand
+    const onPorts = !!((Array.isArray(d.heaters) && d.heaters.length) || d.heater || g?.heaters?.length || g?.igniters?.length);
     return { label: String(v.name).trim(), role: cold ? 'fv' : d.use || g?.role || '', source: 'you', heat,
+      ...(heat === 'gasburner' || heat === 'element' ? { skynet: onPorts } : {}), ...(heat === 'gasburner' && d.handLit === true ? { handLit: true } : {}),
       ...(Number.isFinite(d.volume) && d.volume > 0 ? { volume: d.volume, volumeUnits: units === 'Metric' ? 'Metric' : 'US' } : {}), heaters: g?.heaters ?? [], probes: g?.probes ?? [] };
   });
+}
+
+// Each imported fermentor's control, by fixed rules only (no AI; OakBarn Brewery, 2026-12-18: "is there are a Heat and Cool like Abenaki,
+// pre select Dead Band for the user", "It all needs to be independent of AI"): a Fermentor Control the import made (a heating and a cooling
+// Hysteresis on the same probe, Rule 6.30) is that fermentor's Dead Band, under Skynet Control. Matched by the fermentor's number in the
+// names (Ferm1, FV 2), else in order. Marks the fermentor rows { deadband: true, skynet: true }; returns them.
+export function fermControls(vessels, elements, numbersOf) {
+  const els = Array.isArray(elements) ? elements : [], by = new Map(els.map(e => [e?.name, e]));
+  const ctrls = els.filter(e => e && e.type === 'fermentor' && e.heat && e.cool && by.has(e.heat) && by.has(e.cool));
+  const cold = (Array.isArray(vessels) ? vessels : []).filter(v => v && (v.role === 'fv' || v.heat === 'fermentor'));
+  if (!ctrls.length || !cold.length) return cold;
+  const words = e => [e, by.get(e.input), by.get(e.heat), by.get(e.cool)].filter(Boolean).map(x => `${x.name ?? ''} ${x.label ?? ''} ${x.bru?.name ?? ''} ${x.bru?.display ?? ''}`).join(' ');
+  const nums = t => numbersOf(t).filter(Boolean);      // fermentorNumbers says [0] for none
+  const left = [...ctrls], mark = v => { v.deadband = true; v.skynet = true; };
+  for (const v of cold) { const n = nums(v.label)[0]; if (!n) continue;
+    const i = left.findIndex(c => nums(words(c)).includes(n)); if (i >= 0) { mark(v); left.splice(i, 1); } }
+  const open = cold.filter(v => !v.deadband);
+  if (left.length && left.length <= open.length && left.every(c => !nums(words(c)).length || open.length === 1)) left.forEach((_, i) => mark(open[i]));
+  return cold;
 }
