@@ -20,7 +20,8 @@ export const mgWord = code => MG_CODES.find(([c]) => c === code)?.[1] || code;
 const MAX_LINES = { inline: 2, hosed: 2, end: 1, vessel: 2, joint: 4 };
 export const mgMaxLines = code => code === 'T' ? 3 : code === 'E' ? 2 : MAX_LINES[mgKind(code)];
 // the grid: its points, and the room between them on the page and on the Build Tab
-export const MG = { cols: 16, rows: 10, cell: 48, pad: 30, build: 150 };
+// wider, with more dots (OakBarn Brewery, 2026-12-17: "make the Grid wider and add more dots"): 32 x 12 fills a 1920 wide screen
+export const MG = { cols: 32, rows: 12, cell: 48, pad: 30, build: 150 };
 
 // The picture palette (OakBarn Brewery, 2026-12-14, his picture: "Like this to place devices and widgets on the Manifold Build ... And place
 // the appropriate Picture on the Tab"): each pick is a circle code, Vertical or Horizontal set by the pick, with its Skynet picture
