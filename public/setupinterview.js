@@ -1933,6 +1933,8 @@ export const SETUP_QUESTIONS = [
   { id: 'mfValves', step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when: { haveManifold: 'yes' },
     head: 'Your Manifold', ask: 'Does it have valves in the Manifold?',
     why: 'Manual valves you turn by hand, or Motorized valves Skynet turns.',
+    // his words under the hint (OakBarn Brewery, 2026-12-17, his 5.10 picture)
+    under: ['These are other valves and do not include any added to a Vessel earlier.'],
     choices: YES_NO_TICKS, start: ctx => ctx.defaults?.mfValves || '' },
   { id: 'mfManual', step: 'Manifold', kind: 'num', save: 'defaults', ifSet: true, min: MF_VALVES_MIN, max: MF_VALVES_MAX, when: { haveManifold: 'yes', mfValves: 'yes' },
     head: 'Your Manifold', ask: 'How many Manual Valves?', after: `From ${MF_VALVES_MIN} to ${MF_VALVES_MAX} maximum`,
