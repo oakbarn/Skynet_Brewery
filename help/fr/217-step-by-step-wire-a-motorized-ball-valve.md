@@ -79,6 +79,10 @@ Une **carte pont en H** (un canal moteur, comme un L298N ou un DRV8871) inverse 
 - **L298N :** laissez son cavalier **ENA** en place (il allume le canal). Elle perd environ 2 V, donc une vanne 12 V reçoit environ 10 V ; la plupart des vannes 9-24 V s'en accommodent. En 24 V, retirez son cavalier **5V** et alimentez sa broche **+5V** par le 5 V de la Mega.
 - **Votre vanne n'a pas de fins de course ?** Réglez son **Run time** (voir [Dual throw](167-dual-throw)), pour que les deux Ports s'éteignent après chaque mouvement.
 
+**En option : un relais d'activation.** Pour plus de sécurité, une carte relais sur un troisième Port (ici **D22**) peut alimenter l'**ENABLE** du pont en H : le **COM** du relais au 5V de la Mega et son **NO** à ENABLE. Retirez le cavalier **ENA** de la carte et ajoutez une résistance de **rappel à la masse de 10k ohm** entre ENABLE et GND, pour que la vanne ne puisse pas bouger tant que ce relais est sur Off. Ajoutez ce Port comme Device **On/Off** ([Pas à pas : câbler une carte relais](215-step-by-step-wire-a-relay-board)).
+
+![Câblage : pont en H avec un relais d'activation](help_pictures/Step_Wire_MBV_04_HBridge_Enable.svg)
+
 ### Pont en H fait maison ou tout fait ? {#homemade-or-ready-made-h-bridge}
 
 **Achetez une carte pont en H toute faite.** Un pont en H, ce sont quatre interrupteurs autour du moteur : deux côté + et deux côté -. Un interrupteur + et l'interrupteur - en face font tourner la vanne dans un sens ; l'autre paire la fait tourner dans l'autre sens.
