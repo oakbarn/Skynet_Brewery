@@ -559,14 +559,14 @@ function sameNames(force = false) {
       can't tell them apart. In Skynet every name must be different,
       so <b>only one of each can be imported</b>. Tick <b>Import</b> on the one you want; ticking one unticks the other.</p>
       <p>When they sit on top of each other on the Tab, the <b>top one</b> is ticked for you. You can swap them.</p>
-      ${groups.map((g, n) => `<p class="sameName"><b>${esc(g.name)}</b>${g.stacked ? ' (on top of each other)' : ' (not on top of each other: tick one)'}</p>
-      <table class="itemTable"><tr class="sameGroupHead"><th colspan="7" class="sameBru">BruControl (Read Only)</th><th colspan="3" class="sameSky">Skynet Conversion</th></tr>
-      <tr><th>BruControl name</th><th>Workspace</th><th>Element Type</th><th title="${esc(IFACE_PORT_TIP)}">Interface and Port</th><th>Spot on the Tab</th><th>Layer</th><th title="Hidden: BruControl did not show it on the Workspace (a Script may show it)">Visibility</th>
+      ${groups.map((g, n) => { const snd = g.items.some(i => i.fileIndex); return `<p class="sameName"><b>${esc(g.name)}</b>${g.stacked ? ' (on top of each other)' : ' (not on top of each other: tick one)'}</p>
+      <table class="itemTable"><tr class="sameGroupHead"><th colspan="${snd ? 8 : 7}" class="sameBru">BruControl (Read Only)</th><th colspan="3" class="sameSky">Skynet Conversion</th></tr>
+      <tr><th>BruControl name</th><th>Workspace</th><th>Element Type</th><th title="${esc(IFACE_PORT_TIP)}">Interface and Port</th><th>Spot on the Tab</th><th>Layer</th><th title="Hidden: BruControl did not show it on the Workspace (a Script may show it)">Visibility</th>${snd ? '<th title="The sound file its File Index picks">Sound (File Index)</th>' : ''}
         <th class="sameSky">Import</th><th class="sameSky">Label</th><th class="sameSky" title="What it becomes in Skynet, and its Skynet name (it follows the Label)">Becomes</th></tr>
-      ${g.items.map((i, j) => `<tr><td>${esc(i.bruName || g.name)}</td><td>${esc(i.tab)}</td><td>${esc(bruTypeWords(i))}</td><td class="nowrap">${kind(i)}</td><td class="nowrap">X ${i.x}, Y ${i.y}</td><td class="c">${j === 0 && g.stacked ? 'Top' : i.layer}</td><td>${i.hidden ? 'Hidden' : 'Shown'}</td>
+      ${g.items.map((i, j) => `<tr><td>${esc(i.bruName || g.name)}</td><td>${esc(i.tab)}</td><td>${esc(bruTypeWords(i))}</td><td class="nowrap">${kind(i)}</td><td class="nowrap">X ${i.x}, Y ${i.y}</td><td class="c">${j === 0 && g.stacked ? 'Top' : i.layer}</td><td>${i.hidden ? 'Hidden' : 'Shown'}</td>${snd ? `<td>${i.fileIndex ? `${esc(i.soundFile || 'No file')} (${i.fileIndex})` : ''}</td>` : ''}
         <td class="c sameSky"><input type="checkbox" class="sameTick" data-g="${n}" value="${esc(i.bruId)}"${pick[g.name] === i.bruId ? ' checked' : ''} aria-label="Import this ${esc(g.name)}" title="Ticked: this one is imported. Ticking it unticks the other."></td>
         <td class="sameSky"><input type="text" class="sameLabel" data-item="${esc(i.bruId)}" maxlength="40" value="${esc(sameLabelOf(i))}" aria-label="Skynet Label of this ${esc(g.name)}" title="Its Skynet Label. The Skynet name follows it."></td>
-        <td class="sameSky">${skynetConv(i)}</td></tr>`).join('')}</table>`).join('')}
+        <td class="sameSky">${skynetConv(i)}</td></tr>`).join('')}</table>`; }).join('')}
       <p class="sameLeft small" id="sameLeft"></p>`;
     const check = () => {
       const left = groups.filter(g => !g.items.some(i => i.bruId === pick[g.name])).length;

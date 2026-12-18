@@ -7142,7 +7142,8 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
   the same name twice" lists each name (any case, spaces at the ends ignored, as a Script finds it) with every item that has it:
   two sides (OakBarn Brewery, 2026-12-18: "Show the BruControl name and Workspace Name and Element Type as well and then the Skynet
   Conversion"; "BruControl Read Only"): **BruControl (Read Only)**: BruControl name, Workspace, Element Type, Interface and Port, Spot
-  on the Tab, Layer, Visibility; then **Skynet Conversion**: Import tick, Label (a box; the Skynet name follows it) and what it Becomes
+  on the Tab, Layer, Visibility, and for an Alarm its Sound (the file its File Index picks; OakBarn Brewery: "The fileindex1 is
+  different"); then **Skynet Conversion**: Import tick, Label (a box; the Skynet name follows it) and what it Becomes
   (Skynet kind and Skynet name). Ticking one unticks the others. On top of each other (one Tab,
   overlapping the top one; Layer Order = Z Order, the first in the file is on top, Rule 1.29) = the top one starts ticked; apart = none
   ticked. Esc does nothing and OK stays greyed until every name has one ticked. The others are left out: Import tick off and locked on
