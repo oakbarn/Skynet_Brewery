@@ -44,6 +44,9 @@ const subj = subjectRect(nm2, fld);
 assert.deepEqual([subj.left, subj.right, subj.top, subj.bottom], [300, 900, 300, 330], 'the name and its field');
 assert.equal(subjectRect(nm2, { ...fld, top: 340, bottom: 370 }), nm2, 'the box on the next line is not its field');
 assert.equal(subjectRect(nm2, undefined), nm2);
+// a drop down right under its name (Where on the vessel?, OakBarn Brewery, 2026-12-17: "Place where it does not block the choice"): one subject
+{ const st = subjectRect(nm2, { ...fld, top: 340, bottom: 370 }, true);
+  assert.ok(st.top <= nm2.top && st.bottom >= 370, 'a box stacked under its name is part of the subject'); }
 assert.deepEqual(sideOf(subj, box, wide), { left: 900 + GAP, top: 300, beside: true }, 'right of the field');
 assert.deepEqual(sideOf({ ...subj, left: 500, right: 1400 }, box, wide), { left: 500 - GAP - 300, top: 300, beside: true }, 'left of the name');
 assert.equal(sideOf({ ...subj, left: 100, right: 1400 }, box, wide), null, 'no room: under or over them (placeBubble)');
