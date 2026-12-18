@@ -382,6 +382,8 @@ async function convert(again = null) {
     if (Array.isArray(oldVessels) && r.connect?.parts) r.connect.parts.vessels = oldVessels;
     state.connect = r.connect;
     state.r = r; exampleName();
+    // an item with the same BruControl name as one before it: left out to start (its Import tick off), unless you already ticked it
+    for (const e of allItems()) if (e.dupOf) { const p = (state.itemPicks ??= {})[itemKey(e)] ??= { label: shownName(e) }; if (typeof p.skip !== 'boolean') p.skip = true; }
     const to = d ? (steps().some(([x]) => x === d.sub5) ? d.sub5 : ['skip', 'tabs', 'sum'].includes(d.sub5) ? 'skynet' : 'if') : again?.to ?? 'if';      // a page no longer walked: the last page
     sub5(to);
   } catch (e) { state.converted = false; box.innerHTML = `<p class="note">${esc(e.message)}</p>`; }
@@ -506,7 +508,7 @@ const skipOf = e => pickOf(e)?.skip === true;
 function pickCells(e, out = false) {
   const k = esc(itemKey(e)), pick = pickOf(e);
   return [e.noDisplay ? `<span class="noDisplay" title="No Display Name in BruControl: the BruControl name is shown greyed instead">${esc(e.bru)}</span>` : esc(shownName(e)),
-    `<input type="text" class="itemLabel" data-item="${k}"${out ? ' data-out="1"' : ''} maxlength="40" value="${esc(labelOf(e))}" title="${out ? 'This item is on a Tab you left out, so it is not imported' : 'Your Label for this item: the words you use for it. It starts as the Display Name; change it here. The Voice Command is made from it, and the Skynet Name follows it'}" aria-label="Label of ${esc(e.bru)}">`,
+    `<input type="text" class="itemLabel" data-item="${k}"${out ? ' data-out="1"' : ''} maxlength="40" value="${esc(labelOf(e))}" title="${out ? 'This item is on a Tab you left out, so it is not imported' : 'Your Label for this item: the words you use for it. It starts as the Display Name; change it here. The Voice Command is made from it, and the Skynet Name follows it'}" aria-label="Label of ${esc(e.bru)}">${e.dupOf ? `<div class="dupNote" title="A BruControl Script names an item only by its name, so Skynet's Processes use the first one with that name">Same BruControl name as ${esc(e.dupOf)}: Skynet's Processes use the first one, so this one is left out to start. Tick Import to bring it in.</div>` : ''}`,
     `<input type="checkbox" class="itemShow" data-item="${k}"${showOf(e) ? ' checked' : ''} title="Ticked: the Label is shown with it on the Tab (it starts as BruControl showed the name)" aria-label="Show the Label of ${esc(e.bru)}">`];
 }
 // the words under the Label, Show and Skynet Name column names (OakBarn Brewery markup, 2026-12-15), the same on every page
@@ -1272,12 +1274,11 @@ function voiceMarks(box) {
   const rows = [...box.querySelectorAll('tr[data-item]')], count = new Map(), bad = [];
   const val = r => r.querySelector('.itemVoice').value, on = r => r.querySelector('.itemVoiceOn').checked;
   for (const r of rows) { const k = apiNameKey(val(r)); if (k) count.set(k, (count.get(k) ?? 0) + 1); }
-  const onCount = new Map(); for (const r of rows) { const k = apiNameKey(val(r)); if (k && on(r)) onCount.set(k, (onCount.get(k) ?? 0) + 1); }
   for (const r of rows) {
     const k = apiNameKey(val(r)), prob = val(r).trim() ? apiNameProblem(val(r)) : null, dup = k && count.get(k) > 1;
     r.classList.toggle('voiceDup', !!(dup || prob));
-    r.querySelector('.voiceWhy').textContent = prob ? prob.replace(/^API_Name:?\s*/, '') : dup ? (on(r) ? 'Also on another row' : 'Same as another row: off') : '';
-    if (on(r) && (prob || (k && onCount.get(k) > 1) || !k)) bad.push(r);
+    r.querySelector('.voiceWhy').textContent = prob ? prob.replace(/^API_Name:?\s*/, '') : dup ? 'Same as another row: change one' : on(r) && !k ? 'Blank: type one or untick Voice' : '';
+    if (prob || dup || (on(r) && !k)) bad.push(r);      // every red row, and a ticked blank one (OakBarn Brewery, 2026-12-18: "You should not get off the left dialog until all fixed")
   }
   return bad;
 }
@@ -1295,10 +1296,11 @@ function voicesPage(box) {
   const all = voiceItems(); voiceStart(all); saveProgress();
   const { rows: list, groups, first, restTop } = voiceOrder(all);
   const where = e => e.device ? `${esc(e.device)} ${esc(String(e.port ?? ''))}` : 'Widget';
+  const twins = allItems().filter(e => e.dupOf);
   box.innerHTML = `<div class="card"><p>Each item and Widget you are importing, with its <b>Voice Command</b>: the words you say to Alexa, Google Home
       or Siri, as in "Turn on Red Pump". It starts as the item's Label. Change it here if you like, or untick <b>Voice</b> so the item has none.</p>
-    <p>Each Voice Command must be <b>Unique</b>. One that is on two rows is shown in <span class="voiceRedWord">red</span>; the first row keeps it
-      and the others start unticked. Give one of them different words and tick it again, or leave it unticked. You can change them all later in Skynet.</p>
+    <p>Each Voice Command must be <b>Unique</b>. One that is on two rows is shown in <span class="voiceRedWord">red</span>, on both rows. Give one of
+      them its own words (the row is ticked for you). <b>Accept</b> goes on only when no row is red. You can change them all later in Skynet.</p>
     ${groups ? `<p class="voiceGroupNote"><b>${groups} Voice Command${groups === 1 ? ' is' : 's are'} on more than one row.</b> Those rows are together at the top of the table, side by side, so you can decide.</p>` : ''}
     <table class="itemTable voiceTable"><tr><th>#</th><th>Label</th><th>Interface and Port</th><th>Skynet Name</th>
       <th title="The words you say to Alexa, Google Home or Siri for this item">Voice Command${colNote('Starts as the Label; change it if you like')}</th>
@@ -1306,11 +1308,19 @@ function voicesPage(box) {
     ${list.map((e, n) => { const k = esc(itemKey(e)); return `<tr data-item="${k}"${first.has(e) && n ? ' class="voiceGroupTop"' : e === restTop ? ' class="voiceRestTop"' : ''}><td class="n">${n + 1}</td><td>${esc(labelOf(e))}</td><td class="nowrap">${where(e)}</td><td>${nameCell(e)}</td>
       <td><input type="text" class="itemVoice" data-item="${k}" maxlength="${API_NAME_MAX}" value="${esc(voiceOf(e))}" aria-label="Voice Command of ${esc(labelOf(e))}" title="The words you say for this item. Letters, numbers and spaces."></td>
       <td class="c"><input type="checkbox" class="itemVoiceOn" data-item="${k}"${pickOf(e)?.voiceOn ? ' checked' : ''} aria-label="${esc(labelOf(e))} has a Voice Command" title="Ticked: it has this Voice Command. Unticked: it has none."></td>
-      <td class="voiceWhy small"></td></tr>`; }).join('')}</table></div>`;
+      <td class="voiceWhy small"></td></tr>`; }).join('')}</table>
+    ${twins.length ? `<p class="voiceTwinNote"><b>Same BruControl name as another item.</b> A BruControl Script names an item only by its name, so
+      Skynet's Processes use the first one with that name. ${twins.length === 1 ? 'This one is' : 'These are'} left out to start. Tick <b>Import</b> to bring one in anyway.</p>
+    <table class="itemTable voiceTwins"><tr><th>Label</th><th>BruControl name</th><th>First one's Label</th><th>Interface and Port</th><th>Tab</th><th>Import${colNote('Ticked: it is brought into Skynet')}</th></tr>
+    ${twins.map(e => `<tr><td>${esc(labelOf(e))}</td><td>${esc(e.bru)}</td><td>${esc(e.dupOf)}</td><td class="nowrap">${where(e)}</td><td>${esc(e.tab ?? '')}</td>
+      <td class="c"><input type="checkbox" class="twinImport" data-twin="${esc(itemKey(e))}"${skipOf(e) ? '' : ' checked'} aria-label="Import ${esc(labelOf(e))}" title="Ticked: it is brought into Skynet. Unticked: it is left out."></td></tr>`).join('')}</table>` : ''}</div>`;
   voiceMarks(box);
   box.oninput = box.onchange = ev => {
+    if (ev.type === 'change' && ev.target.classList?.contains('twinImport')) {      // a same-name item brought in (or left out again): the rows follow
+      const q = (state.itemPicks ??= {})[ev.target.dataset.twin] ??= {}; q.skip = !ev.target.checked; saveProgress(); return voicesPage(box);
+    }
     const t = ev.target, p = t.dataset?.item && state.itemPicks?.[t.dataset.item]; if (!p) return;
-    if (t.classList.contains('itemVoice')) p.voice = t.value;
+    if (t.classList.contains('itemVoice')) { p.voice = t.value; const c = t.closest('tr')?.querySelector('.itemVoiceOn'); if (c && t.value.trim() && !c.checked) { c.checked = true; p.voiceOn = true; } }      // new words: it gets them (ticked)
     if (t.classList.contains('itemVoiceOn')) p.voiceOn = t.checked;
     voiceMarks(box); saveProgress();
   };
@@ -1318,7 +1328,7 @@ function voicesPage(box) {
   state.accept = async () => {
     const bad = voiceMarks(box);
     if (!bad.length) return forward();
-    await ask('Voice Commands to fix', `<p>${bad.length} ticked row(s) have a Voice Command that is blank, on another ticked row, or one Skynet can't use. They are in red.</p><p>Change the words, or untick <b>Voice</b> on that row.</p>`, '✔ Acknowledge', null, true);
+    await ask('Voice Commands to fix', `<p>${bad.length} row(s) still need you: the same Voice Command as another row, one Skynet can't use, or ticked and blank. They are in red.</p><p>Give each one its own words. A row with new words is ticked for you; untick <b>Voice</b> only if it should have no Voice Command at all.</p>`, '✔ Acknowledge', null, true);
     bad[0].querySelector('.itemVoice').focus();
   };
 }
@@ -1399,10 +1409,8 @@ $('#saveBtn').onclick = async () => {
     $('#launchSkynet2').onclick = launchSkynet;
     box.classList.remove('hidden');
     exportShown(false);
-    // a Voice Command used twice: the second one was made blank (OakBarn Brewery, 2026-12-18: "will make one of a duplicate blank"), told on one red pop-up
-    if (r.voicesBlank?.length) await ask('Voice Commands made blank', `<p>Each Voice Command must be unique. These items had the same Voice Command as another item, so theirs was made blank:</p>
-      <ul>${r.voicesBlank.map(c => `<li><b>${esc(c.label)}</b> ("${esc(c.voice)}", kept by ${esc(c.keptBy)})</li>`).join('')}</ul>
-      <p>Give each one its own Voice Command in Skynet, in its Properties.</p>`, 'OK', null, true);
+    // no pop-up about Voice Commands here (OakBarn Brewery, 2026-12-18: "The red pop up should never happen"): the Voice Commands page
+    // lets you leave only when every one is fixed, and the Export uses it as it is
   } catch (e) { toast(e.message); }
   finally { b.disabled = false; b.textContent = '💾 Export the file'; }
 };

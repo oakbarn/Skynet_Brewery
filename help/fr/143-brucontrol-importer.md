@@ -83,16 +83,21 @@ file…** ; **⌂ Documents\BruControl** revient au propre dossier de BruControl
 **Vos Labels peuvent être vos Voice Commands.** La première fois que la page Noms s'ouvre, une fenêtre bleue l'explique : chaque élément
 reçoit un Label et, sauf si vous le changez, le Label est aussi sa Voice Command (le nom qu'utilisent Alexa, Google Home ou Siri, comme
 dans « Turn on Red Pump »), avec la case **Voice Command same as Label** cochée. Écrivez donc chaque Label comme vous le direz. Chaque
-Voice Command doit être unique : à l'export, chaque élément reçoit sa Voice Command depuis son Label (un °F à la fin se dit Temperature), et
-quand deux éléments auraient la même, celle du second est vidée et une fenêtre rouge la liste, pour que vous lui donniez sa propre
-Voice Command dans Skynet. La voix ne marche que si Voice Commands est activé dans Skynet (☰ Menu > Settings > MQTT and voice) et que le
+Voice Command doit être unique : à l'export, chaque élément reçoit la Voice Command que vous lui avez donnée sur la page Voice Commands
+(elle commence depuis son Label ; un °F à la fin se dit Temperature). La voix ne marche que si Voice Commands est activé dans Skynet (☰ Menu > Settings > MQTT and voice) et que le
 .API de l'élément est Read & Control.
 
 **La page Voice Commands** vient après Interface/Ports. Elle liste chaque élément et chaque Widget que vous importez, avec sa **Voice
 Command** dans une case (elle commence comme le Label) et une case à cocher **Voice**. Changez les mots si vous voulez, ou décochez **Voice**
-pour que l'élément n'en ait pas. Une Voice Command qui est sur deux lignes est en rouge, et ces lignes sont ensemble en haut du tableau, côte à côte : la première ligne la garde et les autres commencent
-décochées. Donnez à l'une d'elles d'autres mots et cochez-la de nouveau, ou laissez-la décochée. **Accept** reste sur la page tant qu'une
-ligne cochée est vide ou a la même Voice Command qu'une autre ligne cochée.
+pour que l'élément n'en ait pas. Une Voice Command qui est sur deux lignes est en rouge, et ces lignes sont ensemble en haut du tableau,
+côte à côte : la première ligne garde sa coche et les autres commencent décochées. Donnez à l'une d'elles d'autres mots (la ligne est
+cochée pour vous), ou décochez **Voice** si elle ne doit pas en avoir. **Accept** reste sur la page tant qu'une ligne est rouge ou qu'une
+ligne cochée est vide. Ce que vous voyez sur cette page est ce que Skynet reçoit : rien n'est changé après.
+
+**Le même nom BruControl deux fois.** BruControl permet à deux éléments d'avoir exactement le même nom. Un Script BruControl nomme un
+élément seulement par son nom, donc les Processes de Skynet utilisent le premier qui porte ce nom. Chaque suivant est laissé de côté au
+départ : sa page montre une note rouge sous son Label, et la page Voice Commands le liste sous le tableau avec une case **Import**. Cochez
+**Import** pour l'importer quand même ; il reçoit _2 dans son Skynet Name.
 
 Les **Units** ne sont pas demandées ici : l'Interview de configuration de Skynet les demande en premier. Pour cet import, l'Importer
 utilise ce que montrent vos sondes BruControl (°F donne US, °C donne Metric), ou sinon les Units du Skynet Panel de cet ordinateur.

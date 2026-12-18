@@ -239,3 +239,6 @@ main input.blankLabel, main input.blankField, main select.blankField { border: 2
 /* a group of rows with the same Voice Command starts with a line (2026-12-18: "see them side by side") */
 .voiceTable tr.voiceGroupTop td { border-top: 3px solid #d9534f; }
 .voiceTable tr.voiceRestTop td { border-top: 3px solid #888; }
+.dupNote { color: #ff8a80; font-size: 12px; max-width: 26em; white-space: normal; margin-top: 2px; }
+.voiceTwinNote { margin-top: 14px; }
+.voiceTwins { margin-top: 4px; }

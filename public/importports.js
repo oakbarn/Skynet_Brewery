@@ -413,21 +413,24 @@ export function applyVoices(elements) {
   for (const e of els) { if (v[e.name]) e.apiName = v[e.name]; else delete e.apiName; }
   return cleared.map(c => ({ label: byName.get(c.key)?.label || c.key, voice: c.voice, keptBy: byName.get(c.why)?.label || c.why }));
 }
-// The Importer's Voice Commands page (OakBarn Brewery, 2026-12-18): what the brewer set there wins, by the item's BruControl ID (voices:
-// { id: words, '' = none }). An item not on the page (a Placeholder ...) that has the same one as a page row is made blank. Run after
-// applyVoices. Returns the ones made blank: [{ label, voice }]
+// The Importer's Voice Commands page (OakBarn Brewery, 2026-12-18): what the brewer set there is used as it is, by the item's BruControl
+// ID (voices: { id: words, '' = none }); the page lets him leave only when no two are the same. An item not on the page (a Placeholder ...)
+// gets one from its Label only when it is free; else it has none, quietly ("The red pop up should never happen"). Use it in place of
+// applyVoices when the page was answered.
 export function applyPageVoices(elements, voices) {
-  if (!voices || typeof voices !== 'object') return [];
-  const els = (elements ?? []).filter(e => e?.name), onPage = new Set();
+  if (!voices || typeof voices !== 'object') return;
+  const els = (elements ?? []).filter(e => e?.name), onPage = new Set(), taken = new Set();
   for (const e of els) {
     const id = e.bru?.id; if (!id || !Object.hasOwn(voices, id)) continue;
     onPage.add(e);
-    const v = cleanApiName(voices[id]);
-    if (v && !apiNameProblem(v)) e.apiName = v; else delete e.apiName;
+    const v = cleanApiName(voices[id]), k = apiNameKey(v);
+    if (v && !apiNameProblem(v) && !taken.has(k)) { e.apiName = v; taken.add(k); } else delete e.apiName;
   }
-  const taken = new Set([...onPage].map(e => apiNameKey(e.apiName)).filter(Boolean)), out = [];
-  for (const e of els) if (!onPage.has(e) && e.apiName && taken.has(apiNameKey(e.apiName))) { out.push({ label: e.label || e.name, voice: e.apiName }); delete e.apiName; }
-  return out;
+  for (const e of els) {
+    if (onPage.has(e)) continue;
+    const v = cleanApiName(e.apiName || voiceFromLabel(e.label || '')), k = apiNameKey(v);
+    if (v && !apiNameProblem(v) && !taken.has(k)) { e.apiName = v; taken.add(k); } else delete e.apiName;
+  }
 }
 export function startFromItem(e, it, own, voice) {      // own: the Skynet Label typed on the Names pop-up; voice: its Voice Command
   if (!e || !it) return e;

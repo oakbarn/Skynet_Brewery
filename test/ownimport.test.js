@@ -126,14 +126,13 @@ assert.equal(analogHint({ units: 'GPM' }), 'FlowA'); assert.equal(analogHint({ u
 assert.equal(analogHint({ units: 'gal' }), 'Volume'); assert.equal(analogHint({}, 'HLT Volume'), 'Volume'); assert.equal(analogHint({ units: '°F' }, 'Probe'), undefined);
 console.log('ownimport ok');
 
-// the Importer's Voice Commands page wins on export (2026-12-18); an item not on the page with the same one is made blank
+// the Importer's Voice Commands page is used as it is on export (2026-12-18): nothing is made blank after it,
+// an item not on the page only gets a Voice Command from its Label when that one is free
 {
-  const { applyVoices, applyPageVoices } = await import('../public/importports.js');
-  const els = [{ name: 'a', label: 'Heat', bru: { id: '1' } }, { name: 'b', label: 'Heat', bru: { id: '2' } }, { name: 'c', label: 'FV2 Heat' }];
-  applyVoices(els);
-  assert.equal(els[1].apiName, undefined, 'a duplicate is blank before the page');
-  const gone = applyPageVoices(els, { 1: '', 2: 'FV2 Heat' });
-  assert.equal(els[0].apiName, undefined, 'unticked: no Voice Command'); assert.equal(els[1].apiName, 'FV2 Heat');
-  assert.equal(els[2].apiName, undefined); assert.deepEqual(gone, [{ label: 'FV2 Heat', voice: 'FV2 Heat' }]);
+  const { applyPageVoices } = await import('../public/importports.js');
+  const els = [{ name: 'a', label: 'Heat', bru: { id: '1' } }, { name: 'b', label: 'Heat', bru: { id: '2' } }, { name: 'c', label: 'FV2 Heat' }, { name: 'd', label: 'Pump' }];
+  assert.equal(applyPageVoices(els, { 1: '', 2: 'FV2 Heat' }), undefined, 'no list of blanked items: no pop-up');
+  assert.equal(els[0].apiName, undefined, 'unticked: no Voice Command'); assert.equal(els[1].apiName, 'FV2 Heat', 'the page words are kept');
+  assert.equal(els[2].apiName, undefined, 'not on the page and taken by the page: none'); assert.equal(els[3].apiName, 'Pump', 'not on the page and free: from its Label');
   console.log('page voices ok');
 }
