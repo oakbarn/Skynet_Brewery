@@ -8140,7 +8140,9 @@ function addNewFirst(sel) {
 // an Interface with no ID yet (Fritz, 2026-11-05: a Suggested Name came out as 22_E_L_Vlv_MBV1__BR) uses the ID the Brain gives it on
 // the next save (Rule 3.2: the first letters of its Name), so the name still starts with it (Rule 3.1)
 const ifaceIdOf = dev => { const ds = S.config.devices || [], d = ds.find(x => x.name === dev); return !d ? '' : d.id || defaultInterfaceId(d.name, ds.filter(x => x !== d).map(x => x.id)); };
-const tabIdOf = tab => L().workspaces.find(w => w.name === tab)?.id || '';
+// the Setup Interview's ⚙ Set: its own Tabs (Brew House, Fermentor), not the loaded Schema's, so a Fermentor Device's name ends _FE
+// (OakBarn Brewery, 2026-12-18, his Fermentor 1 probe: the Suggested Name had no Interface ID and no Tab ID)
+const tabIdOf = tab => (((ivDevice && draft?.workspaces) || L().workspaces || []).find(w => w.name === tab)?.id || '');
 const ANALOG_TEMP = ['ntc', 'lm35', 'tmp36'];      // temperature sensors on an analog pin
 const isOneWire = e => e.type === 'temperature' && (!e.sensor || e.sensor === 'ds18b20');
 // ---- 1-Wire circuits (OakBarn Brewery, 2026-11-19, Rule 6.37): a circuit is one pin on one Interface, and one Interface can have
@@ -9773,8 +9775,10 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
   // exception picked "One exception: imported rows")
   { const ip = importPortsClean(S.config.brewDefaults?.importPorts);
     if (ip?.items?.length) { const taken = new Map(Object.entries(ip.picks || {}).map(([id, k]) => [k, id])), here = new Set(ifaces.map(i => i.name));
-      const { best, free } = matchChoices({ ...x, owner: ownerLabel(a, x.t) || x.owner }, keptItems(ip), taken, here, ip.kinds), opts = importPortOptions([...best, ...free]);
-      const what = x.words.replace(/ \d+$/, ''), nb = best.length;      // headed as on the Match page: the ones that fit best first
+      const { best, free } = matchChoices({ ...x, owner: ownerLabel(a, x.t) || x.owner }, keptItems(ip), taken, here, ip.kinds), opts = importPortOptions(best.length ? best : free);
+      // as on the Match page: only the ones that can do this job (2026-12-18: "DDLB choices should only include possible choices"); the
+      // other free Ports that fit only when none of its own sort is left
+      const what = x.words.replace(/ \d+$/, ''), nb = best.length ? opts.length : 0;
       if (opts.length) e._ivPorts = { pick: itemOfPort(opts, e)?.key || '', opts: opts.map((o, i) => ({ ...o, group: i < nb ? `Available ${what}s` : 'Other free Ports that fit', text: ivItemWords(ip.items.find(it => it.key === o.key), ifaces) })) }; } }
   if (EXT_KINDS.includes(x.k)) e._extOk = x.k;
   // a probe: the Vessel Type of the vessel it is on, from the interview (a probe in a Brew Kettle is the Boil Probe)
@@ -10297,9 +10301,18 @@ async function newDeviceDialog(e, hint, what) {
         }
         if (missing) throw new Error(missing);
         // a name Skynet filled in earlier (before the Interface and Port were Confirmed, say) is not the user's own: it takes the Suggested Name now
+        // an Imported Port picked: its Interface and Port, even when the hidden Interface line lost them (2026-12-18: a 1-Wire probe's
+        // name came out with no Interface ID)
+        { const s = body.querySelector('select[data-k="_ivPort"]'), o = ivPorts && s?.value && ivPorts.opts.find(p => p.key === s.value);
+          if (o && !work.device) { work.device = o.device; if (o.probeIndex) { work.probeIndex = o.probeIndex; work.owCircuit = o.owCircuit || 1; } else if (o.channel !== undefined) work[port[0]] = String(o.channel); } }
         const sug = devSug(work), name = noSpaces(ivSaved && work.name ? work.name : !work.name || autoNames.has(work.name) ? sug : work.name);
         if (!name) throw new Error('Type a Label (or a Name)');
-        const bad = typedNameError(name, { suggestion: sug, was: e.name, what: 'Device' }); if (bad) throw new Error(bad);     // @ ~ only in the Suggested Name
+        // a refused name: its Name box shows, so it can be changed there (OakBarn Brewery, 2026-12-18: "Name is not even there for me to change")
+        const bad = typedNameError(name, { suggestion: sug, was: e.name, what: 'Device' });
+        if (bad) { const nb = body.querySelector('[data-k="name"]'), cell = nb?.closest('#dlgBody > *');
+          for (const y of [cell, cell?.previousElementSibling, nb]) y?.classList?.remove('hidden');
+          if (nb && !nb.value) nb.value = name;
+          throw new Error(bad); }     // @ ~ only in the Suggested Name
         if (nameTaken(name, e)) throw new Error(`The name ${name} is already used. Device names must be unique.`);
         const err = xt ? null : portError({ ...e, ...work, name }, e, ivImported && !!wireKey(work) && wireKey(work) === importedKey); if (err) throw new Error(err);
         if (name !== sug && !ivSaved && !confirm(OWN_NAME_WARNING(name, sug))) { work.name = name; continue; }      // a SAVED one: ✏ Change Name checked it
@@ -21429,21 +21442,23 @@ async function setupInterview({ first = false } = {}) {
             const opt = it => { const by = taken.get(it.key), other = by && by !== x.id ? list.find(y => y.id === by) : null;
               const off = !here.has(it.iface) ? ' (its Interface is not used)' : other ? ` (taken: ${other.owner} ${other.words})` : '';
               return h('option', { value: it.key, ...(off ? { disabled: true } : {}), ...(ip.picks[x.id] === it.key ? { selected: true } : {}) }, ivItemWords(it, ifacesOf(a)) + off); };
-            // the free Ports that fit come first (the ones sharing a word with the vessel's name, then the same On / Off kind), then the taken
-            // ones, then every other item; ➕ Add a new ... at the end opens ⚙ Set with no Existing Port (OakBarn Brewery, 2026-12-13: "Need to
-            // be able to choose from available Probes, as these were on the previous page, and if not, add Probe option")
-            const { best, free, busy, rest } = matchChoices({ ...x, owner: ownerLabel(a, x.t) || x.owner }, keptItems(ip), taken, here, ip.kinds), picked = ip.picks[x.id];
-            const what = x.words.replace(/ \d+$/, '');
+            // only the items that can do this job, each once (OakBarn Brewery, 2026-12-18, his markup on a Gas Burner Valve row: "DDLB choices
+            // should only include possible choices, not all of them, and when a selection is used, not greyed out, do not show"; Rule 2.85):
+            // the free items of the row's own sort (the ones sharing a word with the vessel's name first); only when none is left, the other
+            // free Ports that fit. An item taken by another row, or on an Interface not used, is not listed; nor is one that does not fit.
+            // The row's own pick always stays. ➕ Add a new ... at the end opens ⚙ Set with no Existing Port (OakBarn Brewery, 2026-12-13:
+            // "Need to be able to choose from available Probes, as these were on the previous page, and if not, add Probe option")
+            const { best, free } = matchChoices({ ...x, owner: ownerLabel(a, x.t) || x.owner }, keptItems(ip), taken, here, ip.kinds), picked = ip.picks[x.id];
+            const what = x.words.replace(/ \d+$/, ''), shown = best.length ? best : free;
+            const mine = picked && !shown.some(it => it.key === picked) ? keptItems(ip).filter(it => it.key === picked) : [];
             return h('select', { class: 'ivFromFile', 'data-help': 'The Interface Port this Device already has, from the Importer\'s file. Picking one opens ⚙ Set on it. Add a new one opens ⚙ Set with no Port picked.',
               onchange: guard(async ev => { const k = ev.target.value, picks = { ...ip.picks }, none = (ip.none || []).filter(id => id !== x.id);
                 // none or ➕ Add a new ...: the brewer's own choice, so Skynet never fills this row again
                 if (k && k !== IV_ADD_NEW) picks[x.id] = k; else { delete picks[x.id]; none.push(x.id); }
                 await keepIp({ ...ip, picks, none }); if (k) await set(x); else draw(); }) },
-              h('option', { value: '' }, picked ? '(Existing Port: none)' : best.length ? `Choose from ${best.length} available ${what}${best.length === 1 ? '' : 's'}…` : `(No ${what} available: pick another item or add a new one)`),
-              ...(best.length ? [h('optgroup', { label: `Available ${what}s` }, ...best.map(opt))] : []),
-              ...(free.length ? [h('optgroup', { label: 'Other free Ports that fit' }, ...free.map(opt))] : []),
-              ...(busy.length ? [h('optgroup', { label: 'Taken or Interface not used' }, ...busy.map(opt))] : []),
-              ...(rest.length ? [h('optgroup', { label: 'Other items' }, ...rest.map(opt))] : []),
+              h('option', { value: '' }, picked ? '(Existing Port: none)' : shown.length ? `Choose from ${shown.length} available ${what}${shown.length === 1 ? '' : 's'}…` : `(No ${what} available: add a new one)`),
+              ...mine.map(opt),
+              ...(shown.length ? [h('optgroup', { label: best.length ? `Available ${what}s` : 'Other free Ports that fit' }, ...shown.map(opt))] : []),
               h('option', { value: IV_ADD_NEW }, `➕ Add a new ${what}…`)); };
           const partsBtn = !ip ? '' : h('button', { type: 'button', class: 'ivVesselParts', title: 'Tick the vessel each Port of the file belongs to: Skynet then picks it for that vessel\'s Device',
             onclick: guard(async () => { const roles = await ivVesselParts(ip, ifacesOf(a), a); if (!roles) return; const o = { ...ip, roles }; o.picks = rolePicks(a, list.filter(x => !v[x.id]), o, here); await ivImportMore(o, ifacesOf(a)); await keepIp(o); draw(); }) }, '🏷 Vessel parts…');
