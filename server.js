@@ -363,6 +363,7 @@ engine.onRecipe = (cmd, args, by) => {
 // so every screen shows it at once; a line in the Process's Output says so.
 const boilVideo = new BoilVideo({ store, timers: engine.brewTimers, clock: () => clock.now(), play: (names, when, by) => {
   for (const n of names) { try { store.setProp(n, 'active', true, 'script'); } catch { } }
+  store.holdSounds(names);      // the song first: Alarm sounds wait until it ends (OakBarn Brewery picked it, 2026-12-18)
   if (names.length && by) try { engine.print(by, `Skynet: the ${when === 'start' ? 'start' : 'end'} of the boil plays ${names.join(', ')}`); } catch { }
   return names;
 } });

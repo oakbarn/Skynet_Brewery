@@ -28,6 +28,9 @@ Every Tab with a **Start Brew Day** button has Skynet's **Ein, zwei, g'suffa** v
 of the boil, on Big screen. To use your own video, open its Properties and pick another **Video**. To have no boil video, turn both
 boil switches Off, or delete the Widget (Skynet does not put it back).
 
+The song plays first. Hops that go in at the start of the boil (or at flame out) still turn their Alarm On at once, but the Alarm's
+sound and the hop voice wait until the video ends or you click it away (60 seconds at the most).
+
 ## Where videos live
 
 Put your videos in the **videos** folder of the media folder (`media/videos`) with the Media page: **⬆ Add pictures / sounds /

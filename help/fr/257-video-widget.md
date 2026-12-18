@@ -31,6 +31,9 @@ fin de l'ébullition, en Big screen. Pour utiliser votre propre vidéo, ouvrez s
 n'avoir aucune vidéo d'ébullition, mettez les deux interrupteurs d'ébullition sur inactif, ou supprimez le Widget (Skynet ne le remet
 pas).
 
+La chanson passe d'abord. Les houblons à ajouter au début de l'ébullition (ou à l'arrêt du feu) allument quand même leur Alarm tout de
+suite, mais le son de l'Alarm et la voix du houblon attendent la fin de la vidéo ou votre clic pour la fermer (60 secondes au plus).
+
 ## Où sont les vidéos {#where-videos-live}
 
 Mettez vos vidéos dans le dossier **videos** du dossier media (`media/videos`) avec la page Media : **⬆ Add pictures / sounds /

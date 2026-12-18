@@ -17901,10 +17901,21 @@ function syncVideoSound() {
 // Big screen (OakBarn Brewery, 2026-12-18: "play at the start of boil taking most of the screen", Rule 7.28): a Video Widget with Big
 // screen On plays over every Tab, in most of the screen, while it plays. It closes when the video ends (not Repeat) or with one click,
 // and the Widget stops on every screen. Drawn from the values, so it shows whatever Tab or page is open.
+// what waits for the Big screen video to close (the hop alert voices: the song plays first, Rule 7.28); 60 seconds at the most
+let bigVideoWaits = [], bigVideoCap = null;
+function afterBigVideo(fn) {
+  bigVideoWaits.push(fn);
+  if (!bigVideoCap) bigVideoCap = setTimeout(flushBigVideoWaits, 60000);
+}
+function flushBigVideoWaits() {
+  clearTimeout(bigVideoCap); bigVideoCap = null;
+  const w = bigVideoWaits; bigVideoWaits = [];
+  for (const fn of w) { try { fn(); } catch { } }
+}
 function updateBigVideo() {
   const e = editing ? null : (S?.config?.elements || []).find(x => isVideo(x) && x.bigScreen && S.values?.[x.name]?.active && String(S.values[x.name].path ?? x.path ?? '').trim());
   let box = document.getElementById('vidBig');
-  if (!e) { if (box) { freeVideo(box.querySelector('video')); box.remove(); } return; }
+  if (!e) { if (box) { freeVideo(box.querySelector('video')); box.remove(); } if (bigVideoWaits.length) flushBigVideoWaits(); return; }
   const v = S.values[e.name], url = videoUrl(String(v.path ?? e.path ?? '').trim());
   if (!url) return;
   if (box && box.dataset.name !== e.name) { freeVideo(box.querySelector('video')); box.remove(); box = null; }
@@ -28105,9 +28116,10 @@ async function addAudioFile(a) {
 // a hop alert on brew day (OakBarn Brewery, 2026-12-05, Rules 17.4, 17.20): the Brain turns On the Alarm Widgets that show the hop
 // alerts (no bar on top: red pop-ups are "not for something a User could add in a Process himself"); every screen says it with its voice
 // file or the browser's voice, after that Alarm's sound has played (with no such Alarm, after the alert sound, Default tab)
-function hopAlert(a) {
+function hopAlert(a, waited = false) {
   const d = S.config.brewDefaults || {};
   if (!soundOn) return;
+  if (!waited && document.getElementById('vidBig')) { afterBigVideo(() => hopAlert(a, true)); return; }      // the boil video's song first (Rule 7.28)
   // Rule 17.5: its Audio File when ticked (no file yet: the browser's voice says it instead), then the Browser Voice when ticked
   const voice = () => {
     if (d.speakAlerts === false || !window.speechSynthesis) return;

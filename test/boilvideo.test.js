@@ -13,13 +13,13 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 assert.ok(fs.existsSync(path.join(ROOT, 'media', SKYNET_BOIL_VIDEO)), 'Skynet\'s boil video ships');
 
 // ---- when it plays: the boil timer starts, and the boil timer runs out ----
-let now = 0, timerVal = 0, countdown = true;
+let now = 0, timerVal = 0, countdown = true, running = true;
 const store = { config: { elements: [
   { name: 'wgt_VID_Start_BH', type: 'videoWidget', boilStart: true },
   { name: 'wgt_VID_End_BH', type: 'videoWidget', boilEnd: true },
   { name: 'wgt_VID_Both_BH', type: 'videoWidget', boilStart: true, boilEnd: true },
   { name: 'wgt_VID_Never_BH', type: 'videoWidget' }] },
-  has: n => n === 'wgt_TMR_Step_BH', getProp: (n, p) => p === 'countdown' ? countdown : timerVal };
+  has: n => n === 'wgt_TMR_Step_BH', getProp: (n, p) => p === 'countdown' ? countdown : p === 'running' ? running : timerVal };
 const played = [];
 const bv = new BoilVideo({ store, clock: () => now, play: (names, when) => { played.push([when, names]); return names; } });
 assert.deepEqual(boilVideosOf(store.config, 'start').map(e => e.name), ['wgt_VID_Start_BH', 'wgt_VID_Both_BH']);
@@ -45,6 +45,12 @@ assert.equal(played.length, 3, 'stopped with time left: no end video');
 assert.equal(bv.run, null);
 timerVal = 3600; bv.start({ timer: 'wgt_TMR_Step_BH' }); assert.equal(played.length, 4, 'the next Brew Day plays it again');
 bv.check(); timerVal = 0; bv.stopped(); assert.equal(played.at(-1)[0], 'end', 'the Boil Done step (stop_hop_alerts at 0) plays the end');
+
+// a Brew Day stopped in the boil without stop_hop_alerts: the next boil is a new one and plays again
+timerVal = 3600; bv.start({ timer: 'wgt_TMR_Step_BH' }); bv.check(); const n0 = played.length;
+running = false; now += 10 * 60000; timerVal = 2000; bv.start({ timer: 'wgt_TMR_Step_BH' });
+assert.equal(played.length, n0 + 1, 'a new boil after a stopped one plays the start again');
+bv.cancel(); running = true; now = 0;
 
 // a timer that counts up ends at the boil time; Skynet's own clock (no timer) ends after the boil minutes
 countdown = false; timerVal = 0; bv.start({ timer: 'wgt_TMR_Step_BH', perMinute: 1, boilTime: 60 }); bv.check();
@@ -78,6 +84,24 @@ assert.equal(st.getProp(NAME, 'active'), false, 'it waits for the boil');
 // deleted by the brewer: not put back
 st.saveLayout({ workspaces: st.config.workspaces, elements: st.config.elements.filter(e => e.name !== NAME) });
 assert.deepEqual(addBoilVideo(st), [], 'a boil video the brewer deleted is not put back');
+
+// the song first (OakBarn Brewery picked "Song first, hop sound waits"): while the boil video plays, the hop Alarm is On but silent
+st.saveLayout({ workspaces: st.config.workspaces, elements: [...st.config.elements, { workspace: 'Brew House', name: NAME, type: 'videoWidget', x: 0, y: 0, w: 142, h: 80, path: SKYNET_BOIL_VIDEO, boilStart: true, boilEnd: true, bigScreen: true }] });
+const ALM = 'wgt_ALM_Hop~Alerts_BH';
+assert.ok(st.get(ALM), 'the sample shows the hop alerts on an Alarm');
+st.setProp(NAME, 'active', true, 'script'); st.holdSounds([NAME]);
+st.setProp(ALM, 'active', true, 'script');
+assert.equal(st.getProp(ALM, 'active'), true, 'the hop Alarm is On');
+assert.equal(!!st.getProp(ALM, 'playing'), false, 'its sound waits for the song');
+st.setProp(NAME, 'active', false, 'ui');      // the video ended (or a click)
+assert.equal(st.getProp(ALM, 'playing'), true, 'then the hop Alarm sounds');
+st.setProp(ALM, 'active', false, 'ui');
+// held 60 seconds at the most (no screen open to end the video)
+st.setProp(NAME, 'active', true, 'script'); st.holdSounds([NAME], 0.05); st.setProp(ALM, 'active', true, 'script');
+assert.equal(!!st.getProp(ALM, 'playing'), false);
+await new Promise(r => setTimeout(r, 150));
+assert.equal(st.getProp(ALM, 'playing'), true, 'the hold runs out by itself');
+st.setProp(ALM, 'active', false, 'ui'); st.setProp(NAME, 'active', false, 'ui');
 
 console.log('boil video tests passed');
 process.exit(0);
