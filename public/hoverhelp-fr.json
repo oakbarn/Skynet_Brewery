@@ -658,7 +658,6 @@
  "Above 2: crisp and hoppy. Below 1: round and malty": "Au-dessus de 2 : sec et houblonné. Sous 1 : rond et malté",
  "Show and say the first alert now, to check the sound": "Montrer et dire la première alerte maintenant, pour vérifier le son",
  "Copy the words to paste into the voice web site": "Copier les mots à coller dans le site web de voix",
- "A free text to voice web site: paste the words, pick a voice, press Download MP3": "Un site web gratuit de synthèse vocale : collez les mots, choisissez une voix, appuyez sur Download MP3",
  "Pick the MP3 you downloaded. It is saved as {0} in media/Audio/Hops": "Choisissez le MP3 téléchargé. Il est enregistré sous {0} dans media/Audio/Hops",
  "Show this backup in the editor; nothing changes until you press Save": "Montrer cette sauvegarde dans l'éditeur ; rien ne change avant d'appuyer sur Save",
  "switch it to {0} (the same as .method = \"{1}\")": "le passer en {0} (comme .method = \"{1}\")",
@@ -2431,5 +2430,14 @@
  "Save this line in place of line {0}, then run the Process from line {1} with the fix": "Enregistrer cette ligne à la place de la ligne {0}, puis faire tourner le Process à partir de la ligne {1} avec la correction",
  "Check the Process again and start it (after a fix somewhere else)": "Vérifier de nouveau le Process et le démarrer (après une correction faite ailleurs)",
  "Start the Process with line {0} left out": "Démarrer le Process sans la ligne {0}",
- "The burner is lit by hand: Hand Lit (No Safety) with a match or lighter, or Pilot Light (No Safety). No Igniter and no Port.": "Le brûleur est allumé à la main : Allumé à la main (sans sécurité) avec une allumette ou un briquet, ou Veilleuse (sans sécurité). Pas d’allumeur et pas de Port."
+ "The burner is lit by hand: Hand Lit (No Safety) with a match or lighter, or Pilot Light (No Safety). No Igniter and no Port.": "Le brûleur est allumé à la main : Allumé à la main (sans sécurité) avec une allumette ou un briquet, ou Veilleuse (sans sécurité). Pas d’allumeur et pas de Port.",
+ "Ticked: the browser's own voice says the alert": "Cochée : la voix du navigateur dit l'alerte",
+ "Ticked: the alert's own voice file plays (the last column)": "Cochée : le fichier de voix de l'alerte est joué (la dernière colonne)",
+ "Ticked: the browser's own voice says this alert": "Cochée : la voix du navigateur dit cette alerte",
+ "Ticked: this alert's own voice file plays. With no file yet, the browser's voice says it": "Cochée : le fichier de voix de cette alerte est joué. Sans fichier pour l'instant, la voix du navigateur la dit",
+ "Copy the words to the clipboard, to paste into the voice web site": "Copier les mots dans le presse-papiers, pour les coller dans le site web de voix",
+ "A free text to voice web site: paste the words, pick a voice, press Download as MP3": "Un site web gratuit de synthèse vocale : collez les mots, choisissez une voix, appuyez sur Download as MP3",
+ "The name the file gets in media/Audio/Hops. Letters, numbers, _ - and . only": "Le nom que le fichier prend dans media/Audio/Hops. Lettres, chiffres, _ - et . seulement",
+ "Copy this file to the Brain with the name in Save as, and pick it": "Copier ce fichier sur le Brain avec le nom de Save as, et le choisir",
+ "Hear it": "L'écouter"
 }

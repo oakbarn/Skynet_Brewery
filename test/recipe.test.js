@@ -148,6 +148,12 @@ assert.ok(s.alerts.some(a => /Whirlfloc/.test(a.text)), 'a Boil Misc item gets i
 assert.ok(at(50).parts.length >= 2, 'the 10 min drop and the 9.5 min hop land within a minute of each other');
 assert.ok(s.conflicts.length >= 3);
 assert.ok(s.alerts.every(a => /^Audio\/Hops\/Hop_Alert_\d{3}min_\w+\.mp3$/.test(a.audio)), 'each alert has an audio path');
+// Rule 17.5: Browser Voice ticked and Audio File not, unless the Recipe's alertSounds says otherwise; kept by cleanRecipe
+assert.ok([...s.alerts, ...s.processAlerts].every(a => a.voice === true && a.file === false), 'Browser Voice is the default');
+{ const k = s.alerts[0].audio.split('/').pop(), cr = cleanRecipe({ ...r, alertSounds: { [k]: { voice: false, file: true }, 'bad/../x.mp3': { file: true } } });
+  assert.deepEqual(Object.keys(cr.alertSounds), [k], 'only voice file names are kept');
+  const s2 = hopSchedule({ ...r, alertSounds: cr.alertSounds }, { units: 'US' });
+  assert.ok(s2.alerts[0].voice === false && s2.alerts[0].file === true && s2.alerts[1].voice === true, 'one alert changed, the rest keep the default'); }
 const noWarn = hopSchedule(r, { hopWarnMinutes: 0 });
 assert.ok(noWarn.alerts.every(a => a.kind === 'drop'), 'warning 0 = no warnings');
 
