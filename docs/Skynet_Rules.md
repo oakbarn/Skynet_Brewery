@@ -6886,8 +6886,9 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
   The Importer's program files are always in the Panel folder (they are the Panel's own). The Windows Setup (Update and Full) asks
   "Will you import a BruControl configuration on this computer?" Yes adds the start file and the **Skynet BruControl Importer**
   shortcuts (Desktop, Start menu, Import folder); No leaves them out and takes away an earlier Setup's. On an update the last answer
-  is the default. With Yes, the last page has **Start the Skynet Brain and open the Skynet Panel now** (ticked) and **Start the
-  BruControl Importer now**; only one can be ticked. The Mac and Linux / Pi installers never have it. Setup never clears the
+  is the default. With Yes, the last page has **Start the Skynet Brain and open the Skynet Panel now** and **Start the
+  BruControl Importer now** (ticked to begin with, OakBarn Brewery 2026-12-18); only one can be ticked. With No, only the Panel
+  box is there, ticked. The Mac and Linux / Pi installers never have it. Setup never clears the
   Importer's kept answers: that is done in the Importer itself, with **Clear Page** and **Restart Fresh** (OakBarn Brewery, 2026-11-09).
   *Replaces (2026-12-14):* "Not in the Skynet Setup; its own Windows Setup .exe" (2026-11-27): the Setup asked no Importer question,
   took away old Importer shortcuts, and a standalone Importer Setup .exe was planned (never built).
@@ -10498,3 +10499,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-18: Rule 17.27 point 2 extended (OakBarn Brewery: "Done needs to go back to the pre brew process"): ✔ Done on Recipe Steps saves the Recipe and goes back to the Process (PreBrew) whose Recipe ask opened the Recipe tab, while it runs; opened by hand it still goes to the Recipe tab. The Process waits for that Done ("The Process needs to pause until that Done is clicked in the recipe"): a Calculate on the way no longer lets it go on. Help 99 (and French).
 - 2026-12-18: Rule 2.26 changed (OakBarn Brewery: "Maybe this over ride should only be for Time waits"; "a different override button maybe Advance without waiting"): the Override button shows by itself only on time waits; a wait on a temperature or reading shows Advance without waiting; a wait for a person shows neither. Help 96 (and French).
 - 2026-12-18: Added Rule 16.18 Testing: Restart Step and Restart Process (OakBarn Brewery). Rule 17.27 and 2.26 changed the same day. The Brew Day's Mash Step 1 now says its words, then asks for the Mash hops, then starts its timer (BrewDay_Flow and the Mash Templates; a BrewDay_Flow already on the Brain is fixed once, lib/flowcatchup.js). Help 100 (and French).
+- 2026-12-18: Rule 15.4 changed (OakBarn Brewery: "If BruControl was a Yes, then the default to open after the finish of the install should be defaulted to the BruControl Importer"): when the Importer question is answered Yes, the Setup Finish page starts with **Start the BruControl Importer now** ticked and the Panel box unticked; with No the Panel box is ticked as before. Full and Update Setup (one script). Help 143 and French. (thread "Open the Importer after Setup when chosen")
