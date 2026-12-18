@@ -91,13 +91,15 @@ is turned on in Skynet (☰ Menu > Settings > MQTT and voice) and the item's .AP
 box (it starts as the Label) and a **Voice** tick. Change the words if you like, or untick **Voice** so the item has none. A Voice Command
 that is on two rows is shown in red, and those rows sit together at the top of the table, so you can see them side by side: the first row
 keeps its tick and the others start unticked. Give one of them different words (the row is ticked for you), or untick **Voice** if it
-should have none. **Accept** stays on the page until no row is red, and no ticked row is blank. What you see on this page is what Skynet
-gets: nothing is changed after it.
+should have none. **Accept** stays greyed until no row is red and no ticked row is blank; a red line says how many rows are left. What you see on this
+page is what Skynet gets: nothing is changed after it, and no pop-up comes at the end.
 
-**Same BruControl name twice.** BruControl lets two items have exactly the same name. A BruControl Script names an item only by its name,
-so Skynet's Processes use the first one with that name. Each later one is left out to start: its page shows a red note under its Label,
-and the Voice Commands page lists it under the table with an **Import** tick. Tick **Import** to bring it in anyway; it gets _2 on its
-Skynet Name.
+**A BruControl glitch: the same name twice.** BruControl let some items have exactly the same name. Skynet has no idea how it happened
+in BruControl, but it did. A Script names an item only by its name, so it can't tell them apart, and in Skynet every name must be
+different, so only one of each can be imported. Right after your file is read, before any page, a red dialog lists each name with every
+item that has it, each with an **Import** tick: ticking one unticks the other, so you can swap them. When they sit on top of each other
+on the Tab, the top one is ticked for you. **OK** goes on when each name has one ticked. The one left out shows a red note under its
+Label on its page, with **Change** to open the dialog again.
 
 **Units** are not asked here: the Skynet Setup Interview asks them first. For this import, the Importer uses what your BruControl
 probes show (°F is US, °C is Metric), or else the Units of the Skynet Panel on this computer.

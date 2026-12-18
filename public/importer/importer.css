@@ -240,5 +240,13 @@ main input.blankLabel, main input.blankField, main select.blankField { border: 2
 .voiceTable tr.voiceGroupTop td { border-top: 3px solid #d9534f; }
 .voiceTable tr.voiceRestTop td { border-top: 3px solid #888; }
 .dupNote { color: #ff8a80; font-size: 12px; max-width: 26em; white-space: normal; margin-top: 2px; }
-.voiceTwinNote { margin-top: 14px; }
-.voiceTwins { margin-top: 4px; }
+#sameDlg { background: var(--panel); color: inherit; border: 2px solid var(--bad, #c62828); border-radius: 10px; max-width: 900px; }
+#sameDlg::backdrop { background: rgba(0, 0, 0, 0.5); }
+#sameDlg h2 { margin-top: 0; color: var(--bad, #c62828); }
+#sameDlg table { margin: 4px 0 12px; width: 100%; border-collapse: collapse; table-layout: fixed; }
+#sameDlg th, #sameDlg td { border: 1px solid #555; padding: 4px 8px; text-align: left; }
+#sameDlg th:first-child, #sameDlg td:first-child { width: 4.5em; text-align: center; }
+#sameDlg .sameName { margin: 10px 0 2px; }
+#sameDlg .sameLeft { color: #ff8a80; }
+#sameDlg button:disabled { opacity: 0.4; filter: grayscale(1); cursor: not-allowed; }
+.sameAgain { background: none; border: none; color: #8ab4f8; text-decoration: underline; cursor: pointer; padding: 0; font: inherit; }

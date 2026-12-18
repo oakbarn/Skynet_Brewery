@@ -91,13 +91,16 @@ Voice Command doit être unique : à l'export, chaque élément reçoit la Voice
 Command** dans une case (elle commence comme le Label) et une case à cocher **Voice**. Changez les mots si vous voulez, ou décochez **Voice**
 pour que l'élément n'en ait pas. Une Voice Command qui est sur deux lignes est en rouge, et ces lignes sont ensemble en haut du tableau,
 côte à côte : la première ligne garde sa coche et les autres commencent décochées. Donnez à l'une d'elles d'autres mots (la ligne est
-cochée pour vous), ou décochez **Voice** si elle ne doit pas en avoir. **Accept** reste sur la page tant qu'une ligne est rouge ou qu'une
-ligne cochée est vide. Ce que vous voyez sur cette page est ce que Skynet reçoit : rien n'est changé après.
+cochée pour vous), ou décochez **Voice** si elle ne doit pas en avoir. **Accept** reste grisé tant qu'une ligne est rouge ou qu'une ligne cochée est vide ; une ligne rouge dit combien il en reste. Ce que
+vous voyez sur cette page est ce que Skynet reçoit : rien n'est changé après, et aucune fenêtre n'apparaît à la fin.
 
-**Le même nom BruControl deux fois.** BruControl permet à deux éléments d'avoir exactement le même nom. Un Script BruControl nomme un
-élément seulement par son nom, donc les Processes de Skynet utilisent le premier qui porte ce nom. Chaque suivant est laissé de côté au
-départ : sa page montre une note rouge sous son Label, et la page Voice Commands le liste sous le tableau avec une case **Import**. Cochez
-**Import** pour l'importer quand même ; il reçoit _2 dans son Skynet Name.
+**Un défaut de BruControl : le même nom deux fois.** BruControl a laissé certains éléments avoir exactement le même nom. Skynet ne sait
+pas comment c'est arrivé dans BruControl, mais c'est arrivé. Un Script nomme un élément seulement par son nom, il ne peut donc pas les
+distinguer, et dans Skynet chaque nom doit être différent : un seul de chaque peut être importé. Juste après la lecture de votre
+fichier, avant toute page, une fenêtre rouge liste chaque nom avec tous les éléments qui le portent, chacun avec une case **Import** :
+cocher l'un décoche l'autre, pour que vous puissiez les échanger. Quand ils sont l'un sur l'autre sur le Tab, celui du dessus est coché
+pour vous. **OK** s'active quand chaque nom a un élément coché. Celui laissé de côté montre une note rouge sous son Label sur sa page,
+avec **Change** pour rouvrir la fenêtre.
 
 Les **Units** ne sont pas demandées ici : l'Interview de configuration de Skynet les demande en premier. Pour cet import, l'Importer
 utilise ce que montrent vos sondes BruControl (°F donne US, °C donne Metric), ou sinon les Units du Skynet Panel de cet ordinateur.

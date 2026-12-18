@@ -136,3 +136,18 @@ console.log('ownimport ok');
   assert.equal(els[2].apiName, undefined, 'not on the page and taken by the page: none'); assert.equal(els[3].apiName, 'Pump', 'not on the page and free: from its Label');
   console.log('page voices ok');
 }
+
+// two items with the same BruControl name (a BruControl glitch, 2026-12-18): grouped top one first; stacked ones keep the top one
+{
+  const { sameNameGroups } = await import('../lib/bruimport.js');
+  const g = sameNameGroups([
+    { bru: { id: 'b', name: 'Boil Timer' }, workspace: 'BD', x: 210, y: 10, w: 190, h: 70, layer: 28 },
+    { bru: { id: 'a', name: 'Boil Timer' }, workspace: 'BD', x: 210, y: 10, w: 190, h: 70, layer: 5 },
+    { bru: { id: 'c', name: 'Sparge' }, workspace: 'BD', x: 0, y: 0, w: 50, h: 50, layer: 1 },
+    { bru: { id: 'd', name: 'sparge ' }, workspace: 'BD', x: 500, y: 500, w: 50, h: 50, layer: 2 },
+    { bru: { id: 'e', name: 'Pump' }, workspace: 'BD', x: 0, y: 0, w: 50, h: 50, layer: 3 }]);
+  assert.equal(g.length, 2);
+  assert.deepEqual([g[0].stacked, g[0].keep, g[0].items.map(i => i.bruId)], [true, 'a', ['a', 'b']], 'on top of each other: the top one is kept to start');
+  assert.deepEqual([g[1].stacked, g[1].keep], [false, ''], 'apart: none is picked, the brewer ticks one');
+  console.log('same names ok');
+}
