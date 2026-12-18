@@ -142,24 +142,32 @@ const dirOf = (from, to) => [Math.sign(to[0] - from[0]), Math.sign(to[1] - from[
 const opposite = (p, q) => p[0] === -q[0] && p[1] === -q[1];
 
 // what is still wrong with the drawing (empty: it can be built)
-export function mgProblems(m) {
-  const out = [];
+// bad: an optional Set that gets the id of each circle with a problem (the dialog rings them red)
+export function mgProblems(m, bad = null) {
+  const out = [], b0 = () => out.length;
   if (!m.nodes.length) out.push('Put some circles on the grid first.');
   for (const n of m.nodes) {
+    const was = b0();
     const ls = mgLinesOf(m, n.id), k = mgKind(n.code), name = mgLabel(m, n) || (n.code === 'T' ? 'A Tee' : n.code === 'E' ? 'An Elbow' : 'A Joint');
     // a vessel placeholder with no line is fine: nothing is built for it
-    if (!ls.length) { if (k !== 'vessel') out.push(`${name} has no line.`); continue; }
+    if (!ls.length) { if (k !== 'vessel') { out.push(`${name} has no line.`); bad?.add(n.id); } continue; }
     if (k === 'joint' && ls.length < 2) out.push(`${name} has one line only: a line can end on any circle, so it is not needed.`);
     if ((k === 'inline' || k === 'joint') && ls.length === 2) {
       const ds = ls.map(l => { const p = mgRoute(m, l), mine = p[0][0] === n.c && p[0][1] === n.r; return dirOf(mine ? p[0] : p[p.length - 1], mine ? p[1] : p[p.length - 2]); });
-      if (k === 'inline' && !opposite(ds[0], ds[1])) out.push(`${name} is on a turn: a valve sits on a straight line. Move it, or put a Joint at the turn.`);
+      // a Hose bends, so a valve between two Hoses may sit on a turn; on a Pipe it sits on a straight run (OakBarn Brewery, 2026-12-18: "If it
+      // was a Pipe then straight, but for a hose?")
+      // a motorized or manual valve there gets an Elbow by itself (see mgPlan); a Check Valve or Flow Meter (a TC fitting) does not
+      if (k === 'inline' && !opposite(ds[0], ds[1]) && !ls.every(l => l.hose) && !['EV', 'MV'].includes(n.code)) out.push(`${name} sits where its Pipe turns a corner. A ${n.code === 'FM' ? 'Flow Meter' : 'Check Valve'} needs the Pipe to run straight through it. Move ${name} to a dot where the Pipe is straight, put a Joint (Select Device) at the corner, or make its lines Hoses.`);
       if (n.code === 'E' && opposite(ds[0], ds[1])) out.push(`${name} has its two lines straight through: an Elbow turns. Move a line, or use a Joint.`);
       if (n.code === 'T') out.push(`${name} has two lines: a Tee takes a third one (from the top or the bottom).`);
     }
-    if (n.dir && ls.length) {
-      const d = (l => { const p = mgRoute(m, l), mine = p[0][0] === n.c && p[0][1] === n.r; return dirOf(mine ? p[0] : p[p.length - 1], mine ? p[1] : p[p.length - 2]); })(ls[0]);
-      if ((n.dir === 'H') !== (d[1] === 0)) out.push(`${name} is set ${n.dir === 'H' ? 'Horizontal' : 'Vertical'} but its line runs ${d[1] === 0 ? 'level' : 'up and down'}. Set it the other way, or draw its line again.`);
+    // checked against its Pipes only (a Hose may leave it any way); on a turn, one of its two Pipes runs its way (it goes on that one)
+    const pd = ls.filter(l => !l.hose).map(l => { const p = mgRoute(m, l), mine = p[0][0] === n.c && p[0][1] === n.r; return dirOf(mine ? p[0] : p[p.length - 1], mine ? p[1] : p[p.length - 2]); });
+    if (n.dir && pd.length) {
+      const d = pd[0];
+      if (!pd.some(q => (n.dir === 'H') === (q[1] === 0))) out.push(`${name} is set ${n.dir === 'H' ? 'Horizontal' : 'Vertical'} but its Pipe runs ${d[1] === 0 ? 'level' : 'up and down'}. Set it the other way, or draw its line again.`);
     }
+    if (bad && b0() > was) bad.add(n.id);
   }
   return out;
 }
@@ -183,7 +191,10 @@ export function mgPlan(m, { cell = MG.build, x0 = 0, y0 = 0 } = {}) {
     const k = p.node ? mgKind(p.node.code) : 'joint', n = p.arms.length;
     if (k === 'vessel') p.what = 'vessel';
     else if (k === 'hosed' || k === 'end') p.what = 'hosed';
-    else if (k === 'inline') p.what = n === 2 && opposite(p.arms[0].d, p.arms[1].d) ? 'item' : 'itemEnd';
+    // a motorized or manual valve where a Pipe turns: an Elbow at the turn and the valve on the straight Pipe beside it, as on the Build Tab
+    // (OakBarn Brewery, 2026-12-18: "if a Pipe and not straight, put in an elbow or tee as appropriate. Have the pipes act like the build
+    // tab"); between two Hoses it stays on its point (a Hose bends)
+    else if (k === 'inline') p.what = n === 2 && opposite(p.arms[0].d, p.arms[1].d) ? 'item' : n === 2 && ['EV', 'MV'].includes(p.node.code) && p.arms.some(a => !a.hose) ? 'elbowItem' : 'itemEnd';
     else p.what = n === 1 ? 'end' : n === 2 ? (opposite(p.arms[0].d, p.arms[1].d) ? 'none' : 'elbow') : n === 3 ? 'tee' : 'cross';
     // a Check Valve is a fitting with two ends in a line: it is placed like an Elbow is (Check_Valve Template), not cut into the pipe
     if (['CV', 'FM'].includes(p.node?.code) && p.what === 'item') p.what = 'check';      // a Check Valve or Flow Meter: a TC fitting
@@ -200,11 +211,21 @@ export function mgPlan(m, { cell = MG.build, x0 = 0, y0 = 0 } = {}) {
       runs.push({ a: p.key, aDir: arm.d, b: cur.key, bDir: cur.arms.find(a => a.to === prev.key).d, through, ...(hose ? { hose: true } : {}) });
     }
   }
+  // the valve beside its Elbow: on the Pipe its H or V says, else the longest straight Pipe out of the turn, half way along it
+  for (const p of pts.values()) if (p.what === 'elbowItem') {
+    const len = r => Math.hypot(pts.get(r.a).c - pts.get(r.b).c, pts.get(r.a).r - pts.get(r.b).r);
+    const opts = p.arms.filter(a => !a.hose).map(a => ({ a, r: runs.find(r => (r.a === p.key && r.aDir === a.d) || (r.b === p.key && r.bDir === a.d)) })).filter(o => o.r);
+    const want = p.node.dir ? opts.filter(o => (o.a.d[1] === 0) === (p.node.dir === 'H')) : [];
+    const o = (want.length ? want : opts).sort((x, y) => len(y.r) - len(x.r))[0];
+    if (!o) { p.what = 'itemEnd'; continue; }
+    const k = o.r.through.length ? 0.5 : len(o.r) / 2;
+    p.vAt = [p.at[0] + o.a.d[0] * k * cell, p.at[1] + o.a.d[1] * k * cell]; p.vLevel = o.a.d[1] === 0;
+  }
   return { points: [...pts.values()], runs, cell };
 }
 
 // the grid as a picture (the dialog draws it, and the Setup Interview shows it under its ticks)
-export function mgSvg(m, { sel = null, from = null, scale = 1, media = null } = {}) {
+export function mgSvg(m, { sel = null, from = null, scale = 1, media = null, bad = null } = {}) {
   const C = MG.cell, P = MG.pad, W = P * 2 + (MG.cols - 1) * C, H = P * 2 + (MG.rows - 1) * C, X = c => P + c * C, Y = r => P + r * C;
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const o = [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${Math.round(W * scale)}" height="${Math.round(H * scale)}" font-family="Segoe UI, Arial, sans-serif">`,
@@ -228,6 +249,7 @@ export function mgSvg(m, { sel = null, from = null, scale = 1, media = null } = 
       o.push(`<image href="${esc(media(pic.src))}" x="${x0}" y="${y0}" width="${z}" height="${z}" preserveAspectRatio="xMidYMid meet"${pic.rot ? ` transform="rotate(${pic.rot} ${X(n.c)} ${Y(n.r)})"` : ''} pointer-events="none"/>`);
       if (t) o.push(`<text x="${X(n.c)}" y="${Y(n.r) + rr + 11}" text-anchor="middle" font-size="10" font-weight="700" fill="#e7eaed" pointer-events="none">${esc(t)}</text>`); }
     else if (t) o.push(`<text x="${X(n.c)}" y="${Y(n.r) + 4}" text-anchor="middle" font-size="${t.length > 4 ? 9 : 11}" font-weight="700" fill="#111">${esc(t)}</text>`);
+    if (bad?.has(n.id)) o.push(`<circle class="mgBad" cx="${X(n.c)}" cy="${Y(n.r)}" r="${rr + 7}" fill="none" stroke="#ff3b30" stroke-width="4" pointer-events="none"/>`);      // a problem here
     if (n.dir) o.push(`<text x="${X(n.c) + rr - 2}" y="${Y(n.r) - rr + 4}" font-size="13" font-weight="700" fill="#f2c94c">${n.dir === 'H' ? '↔' : '↕'}</text>`);
     o.push('</g>');
   }

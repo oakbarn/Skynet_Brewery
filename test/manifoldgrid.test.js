@@ -37,12 +37,27 @@ test('three lines on a Joint = a Tee, four = a Cross; a valve on a straight line
   P = mgPlan(m); assert.equal(P.points.find(q => q.key === '5,5').what, 'cross');
   assert.deepEqual(mgProblems(m), []);
 });
-test('a valve on a turn and a lonely circle are problems', () => {
-  const m = mgNew(); const a = mgAddNode(m, 'J', 0, 0), v = mgAddNode(m, 'MV', 3, 0), b = mgAddNode(m, 'J', 3, 3); mgAddNode(m, 'FV', 8, 8); mgAddNode(m, 'P', 8, 5);
+test('a Check Valve on a Pipe turn and a lonely circle are problems', () => {
+  const m = mgNew(); const a = mgAddNode(m, 'J', 0, 0), v = mgAddNode(m, 'CV', 3, 0), b = mgAddNode(m, 'J', 3, 3); mgAddNode(m, 'FV', 8, 8); mgAddNode(m, 'P', 8, 5);
   mgAddLine(m, a.id, v.id); mgAddLine(m, v.id, b.id);
   const pr = mgProblems(m).join(' ');
   // a vessel placeholder with no line is fine (2026-12-14); any other lonely circle is a problem
-  assert.match(pr, /MV is on a turn/); assert.match(pr, /P has no line/); assert.doesNotMatch(pr, /FV has no line/);
+  assert.match(pr, /CV sits where its Pipe turns a corner/); assert.match(pr, /P has no line/); assert.doesNotMatch(pr, /FV has no line/);
+});
+test('a valve on a Hose turn is fine; the circles with a problem are named and ringed red (2026-12-18)', () => {
+  const m = mgNew(); const a = mgAddNode(m, 'J', 0, 0), v = mgAddNode(m, 'EV', 3, 0), b = mgAddNode(m, 'J', 3, 3); mgAddNode(m, 'P', 8, 5);
+  m.hoseNext = true; mgAddLine(m, a.id, v.id); mgAddLine(m, v.id, b.id);
+  const bad = new Set(), pr = mgProblems(m, bad).join(' ');
+  assert.doesNotMatch(pr, /turns a corner/); assert.ok(!bad.has(v.id)); assert.ok(bad.has(m.nodes.find(n => n.code === 'P').id));
+  assert.equal(mgPlan(m).points.find(q => q.key === '3,0').what, 'itemEnd');      // between two Hoses: on its point
+  // a Pipe turn: an Elbow at the turn, the valve half way along the longest straight Pipe (2026-12-18: "put in an elbow ... like the build tab")
+  m.lines[0].hose = false; m.lines[1].hose = false; assert.doesNotMatch(mgProblems(m).join(' '), /turns a corner/);
+  const q = mgPlan(m, { cell: 150 }).points.find(q => q.key === '3,0'); assert.equal(q.what, 'elbowItem');
+  assert.deepEqual(q.vAt, [450 - 1.5 * 150, 0]); assert.equal(q.vLevel, true);      // both runs 3 long: the first one (level)
+  mgSetDir(m, v.id, 'V'); const q2 = mgPlan(m, { cell: 150 }).points.find(q => q.key === '3,0'); assert.deepEqual(q2.vAt, [450, 225]); assert.equal(q2.vLevel, false);
+  assert.doesNotMatch(mgProblems(m).join(' '), /is set Vertical/);
+  const bad2 = new Set(); mgProblems(m, bad2); assert.ok(!bad2.has(v.id));
+  assert.match(mgSvg(m, { bad: bad2 }), /class="mgBad"/); assert.doesNotMatch(mgSvg(m), /class="mgBad"/);
 });
 test('the picture has every circle and line', () => {
   const m = mgNew(); const a = mgAddNode(m, 'EV', 0, 0), b = mgAddNode(m, 'MV', 2, 0); mgAddLine(m, a.id, b.id);
@@ -65,7 +80,7 @@ test('a valve set H or V: its turning line leaves it that way, a line the other 
   mgSetDir(m, v.id, 'V'); const l = mgAddLine(m, v.id, j.id);
   assert.deepEqual(mgRoute(m, l), [[2, 2], [2, 6], [6, 6]], 'down from the valve first');
   assert.deepEqual(mgProblems(m).filter(t => /set/.test(t)), []);
-  mgSetDir(m, v.id, 'H'); assert.match(mgProblems(m).join(' '), /EV is set Horizontal but its line runs up and down/);
+  mgSetDir(m, v.id, 'H'); assert.match(mgProblems(m).join(' '), /EV is set Horizontal but its Pipe runs up and down/);
   const f = mgToFile(m); assert.equal(f.circles[0].dir, 'H'); assert.equal(mgFromFile(f).m.nodes[0].dir, 'H');
   mgSetDir(m, j.id, 'H'); assert.equal(m.nodes[1].dir, undefined, 'only a valve takes H or V');
 });
@@ -100,7 +115,8 @@ test('Use this is never greyed and the grid is part of the Interview page chain 
   const fs = await import('node:fs');
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.doesNotMatch(app, /bld\.disabled = !!pr\.length/);            // greyed Use this did nothing when clicked
-  assert.match(app, /Not used'\} yet: \$\{pr\[0\]\}/);                   // a click with a problem left says what it is
+  assert.match(app, /bluePopup\(`\$\{build \? 'Not built' : 'Not used'\} yet: /);      // a click with a problem left says what it is, until ✔ Acknowledge (2026-12-18)
+  assert.match(app, /showBad = true; draw\(\);/);                       // and rings the circles red
   assert.match(app, /const toGrid = n !== at && qs\[n\]\?\.id === 'mfPick' && a\.mfPick === 'own'/);      // Next or Back onto it opens the grid
   assert.match(app, /if \(r && r !== 'vessel'\) \{ const j = shownQuestions\(a, ctx\)\.findIndex\(x => x\.id === 'mfPick'\)/);      // Use this goes on
 });
