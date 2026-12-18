@@ -250,3 +250,4 @@ main input.blankLabel, main input.blankField, main select.blankField { border: 2
 #sameDlg .sameLeft { color: #ff8a80; }
 #sameDlg button:disabled { opacity: 0.4; filter: grayscale(1); cursor: not-allowed; }
 .sameAgain { background: none; border: none; color: #8ab4f8; text-decoration: underline; cursor: pointer; padding: 0; font: inherit; }
+#next5:disabled, #next5a:disabled { opacity: 0.4; filter: grayscale(1); cursor: not-allowed; }      /* Accept greyed while a box is blank or a row is red (2026-12-18: no last-minute warnings) */
