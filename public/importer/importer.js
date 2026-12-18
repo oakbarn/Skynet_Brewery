@@ -58,6 +58,7 @@ function show(n) {
   const tools = $('#pageTools'), bar = $(`#step${n} > .buttons.top`);
   if (tools) { if (n === 5) $('#toolsSlot').append(tools); else if (bar) bar.append(tools); else $('#steps').after(tools); }
   document.documentElement.style.setProperty('--headH', `${$('#top')?.offsetHeight ?? 46}px`);      // the frozen bar sits under the window's own top bar
+  document.documentElement.style.setProperty('--stepsH', `${$('#steps')?.offsetHeight ?? 0}px`);      // and under the step strip
   pageTools();
   window.scrollTo(0, 0);
 }
@@ -1249,7 +1250,7 @@ function toExport(from) {
   const f = state.files.find(x => x.path === state.sel);
   $('#schemaName').value = (f?.base || f?.name || 'Imported_Schema').replace(/\.(brucfg|config)$/i, '').replace(/\s+/g, '_');
   $('#importDir').textContent = state.start?.importFolder ?? '';
-  $('#saveResult').classList.add('hidden');
+  $('#saveResult').classList.add('hidden'); exportShown(true);
   state.exportFrom = from;
   show(8);
 }
@@ -1262,6 +1263,12 @@ function withDetails(c) {
   const d = new Map((state.connect?.parts?.vessels ?? []).map(v => [v.key, v.details]));
   return { ...c, vessels: c.vessels.map(v => (d.get(v.key) ? { ...v, details: d.get(v.key) } : v)) };
 }
+// Once the file is exported, Export the file goes away (OakBarn Brewery, 2026-12-18: "file was exported but the export file button still
+// there"); it comes back when the Schema name is changed or the page is opened again, to export another copy
+// the frozen bars follow the window's width (the top bar and the step strip wrap onto more lines when it is narrow)
+window.addEventListener('resize', () => { for (const [v, id] of [['--headH', '#top'], ['--stepsH', '#steps']]) document.documentElement.style.setProperty(v, `${$(id)?.offsetHeight ?? 0}px`); });
+const exportShown = on => { $('#saveBtn').closest('.buttons').classList.toggle('hidden', !on); };
+$('#schemaName').addEventListener('input', () => exportShown(true));
 $('#saveBtn').onclick = async () => {
   const b = $('#saveBtn'); b.disabled = true; b.textContent = 'Exporting…';
   try {
@@ -1279,6 +1286,7 @@ $('#saveBtn').onclick = async () => {
       <p class="launchRow"><span>Next: <b>Launch Skynet</b> to open the Skynet Panel (the Importer closes).</span> <button type="button" class="launchBtn" id="launchSkynet2"><img src="/favicon.svg" alt=""> Launch Skynet</button></p>`;
     $('#launchSkynet2').onclick = launchSkynet;
     box.classList.remove('hidden');
+    exportShown(false);
   } catch (e) { toast(e.message); }
   finally { b.disabled = false; b.textContent = '💾 Export the file'; }
 };
