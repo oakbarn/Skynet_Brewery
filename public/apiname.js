@@ -105,3 +105,11 @@ export function tabVoices(workspaces) {
   }
   return out;
 }
+
+// The Voice Command (API_Name, Rule 6.18) on the Names pop-up (OakBarn Brewery, 2026-12-12: "I want the Degrees F to be displayed on the
+// screen but the Voice command to be Temperature ... and degrees symbol is hard to type"): it starts from the Label, a °F or °C (or a ° alone)
+// said as Temperature when it ends the Label, any other ° dropped; characters an API_Name can't have become spaces
+export function voiceFromLabel(label) {
+  let t = String(label ?? '').replace(/\s*°\s*[FC]?\s*$/i, ' Temperature').replace(/°\s*[FC]\b/gi, ' ').replace(/°/g, ' ');
+  return apiFromLabel(t).slice(0, API_NAME_MAX).trim();
+}

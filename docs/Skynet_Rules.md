@@ -7087,6 +7087,14 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
   first time the Names page opens, a blue pop-up (his words, with the ticked and unticked "Voice Command same as Label" Tick Box) explains it.
   On export every Device and Widget gets its Voice Command (API_Name, Rule 6.18) from its Label, as the Setup Interview's Names pop-up does;
   a second item with the same one is made blank and listed on one red pop-up and in the report.
+- **The Voice Commands page** (OakBarn Brewery, 2026-12-18 markup of Interface/Ports: "Check for Duplicate Labels and allow right here a
+  different Voice Command or a different Dialog that follows with Voice Command with the Tick Boxes and for any Duplicates Highlight in Red
+  with Tick Box Off"; he picked its own dialog, not a pop-up): the page after Interface/Ports, before Skynet. Every item and Widget being
+  imported, one row each: #, Label, Interface and Port (or Widget), Skynet Name, its **Voice Command** in a box (starts from the Label,
+  voiceFromLabel) and a **Voice** tick. A Voice Command on two rows is red on both rows; the first keeps its tick, the later ones start
+  unticked (one Skynet can't use starts unticked too). Unticked = the item has no Voice Command. **Accept** is refused, with one red
+  pop-up, while a ticked row is blank, shares its Voice Command with another ticked row, or has one Skynet can't use. On export the page
+  wins (by BruControl ID); an item not on the page with the same Voice Command is made blank.
 (thread "Plan the BruControl config importer", Help 143; plan: docs/BruControl_Importer_Plan.md)
 ---
 
@@ -9385,6 +9393,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-18: Rule 15.4 bullet added (OakBarn Brewery: duplicate Voice Commands "Highlight in Red with Tick Box Off", as its own dialog): the Importer's Voice Commands page after Interface/Ports; the page's Voice Commands win on export. Help 143 (and French).
 - 2026-12-18: Rule 15.4 and 15.5 changed, Device Library 4.13 (OakBarn Brewery: "Yes to flow meters and Buttons", "There are more than Hall Effect flow meters", his SM6004 wiring, Volume Sensor and Button manual pages): the Importer brings a pulse flow meter (Counter Port) as a Flow meter (pulses per unit = Rate Divider x 60, Units from its Suffix), a Button as a one-way Lighted Button (When tapped: ON only; a Process turns it OFF), and an Analog In that reads a rate as an Analog flow meter (FlowA) or a volume as a Volume sensor (Vol), with its calibrations. Import my Tabs and Processes turns flow meter lines into Skynet ones. New Add menu entries: Volume sensor, Flow meter 4-20 mA. Help 143, 258.
 - 2026-12-18: Rule 15.5 added (OakBarn Brewery: "convert [the] Workspaces to Tabs and his Scripts to Processes ... use the name of the .brucfg as the default, but allow the user to change it before merging"): ☰ Menu > 📥 Import my Tabs and Processes makes a new Schema from the one the Setup Interview built, with the Importer's Workspaces as Tabs (a Device on the same Port shown as a Clone), each Global as picked, and the Scripts as Processes by fixed rules (⚠ on each line still to fix). Rule 15.4: the import file's Globals carry where they stood. Help 258.
 - 2026-12-18: Rule 17.5 changed (OakBarn Brewery, his Drops tab markup with Browser Voice and Audio File ticks on each alert; "Browser voice will be the default"): each boil alert and each alert a Process sends has a Browser Voice tick (ticked to start) and an Audio File tick; ticking Audio File opens the blue Add Audio File pop-up ("Click add audio": the alert's row, the usual sound list, 1 Copy words / 2 Open voice site / 3 Put the file here); both = file then voice; Audio File with no file = the browser's voice. Kept with the Recipe. Fixed with it: 1 Copy words now puts the words on the clipboard on the Brain's plain http address too (it did nothing there); on brew day the Brain now tells every screen whether the alert's voice file is there (it never did, so a voice file never played on brew day). Help 99 (and French). Checked against both programs: the BruControl Import has no hop alerts.

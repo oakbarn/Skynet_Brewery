@@ -12,7 +12,7 @@ import { wroomOf, ESP32_WROOM } from './boards.js';
 import { wiringKind } from './wiring.js';
 import { oneWirePort, owCircuitOf, suggestName, tidyLabel as tidy0 } from './naming.js';
 import { MG, MG_FILE_KEY, mgFromFile } from './manifoldgrid.js';
-import { apiFromLabel, cleanApiName, apiNameKey, apiNameProblem, API_NAME_MAX } from './apiname.js';
+import { cleanApiName, apiNameKey, apiNameProblem, API_NAME_MAX, voiceFromLabel } from './apiname.js';
 export const tidyLabel = s => tidy0(s).replace(/\s+/g, ' ');      // a Label: @ ~ become spaces, one space between words
 
 const HEAT_TYPES = ['hysteresis', 'pid', 'dutyCycle', 'deadband'];
@@ -374,13 +374,8 @@ export const itemOfPort = (opts, e) => !e?.device ? null : (opts || []).find(o =
 export const pickedItem = (ip, id) => { const k = ip?.picks?.[id]; return k ? ip.items.find(it => it.key === k) ?? null : null; };
 // The Device a ⚙ Set opens with when an item was picked for it: on its Interface and Port (or 1-Wire Index), and its Label from the item's
 // Display Name, else its name. e: the Device as the Add Device dialog starts it, changed in place.
-// The Voice Command (API_Name, Rule 6.18) on the Names pop-up (OakBarn Brewery, 2026-12-12: "I want the Degrees F to be displayed on the
-// screen but the Voice command to be Temperature ... and degrees symbol is hard to type"): it starts from the Label, a °F or °C (or a ° alone)
-// said as Temperature when it ends the Label, any other ° dropped; characters an API_Name can't have become spaces
-export function voiceFromLabel(label) {
-  let t = String(label ?? '').replace(/\s*°\s*[FC]?\s*$/i, ' Temperature').replace(/°\s*[FC]\b/gi, ' ').replace(/°/g, ' ');
-  return apiFromLabel(t).slice(0, API_NAME_MAX).trim();
-}
+// voiceFromLabel lives in public/apiname.js (the Importer page uses it too, and loads only that file)
+export { voiceFromLabel };
 // a blank Voice Command kept beside a blank Label (saved before the Label was filled) follows the Label again
 export const startVoice = (it, labels = {}, voices = {}) => typeof voices[it.key] === 'string' && (voices[it.key].trim() || ownLabel(it, labels)) ? voices[it.key] : voiceFromLabel(startLabel(it, labels));
 // What is wrong with the Voice Commands of the Names pop-up: { item key: message } (blank is fine; a reserved word, a bad character or two
@@ -417,6 +412,22 @@ export function applyVoices(elements) {
   const { voices: v, cleared } = clearVoiceClashes(els.map(e => e.name), voices);
   for (const e of els) { if (v[e.name]) e.apiName = v[e.name]; else delete e.apiName; }
   return cleared.map(c => ({ label: byName.get(c.key)?.label || c.key, voice: c.voice, keptBy: byName.get(c.why)?.label || c.why }));
+}
+// The Importer's Voice Commands page (OakBarn Brewery, 2026-12-18): what the brewer set there wins, by the item's BruControl ID (voices:
+// { id: words, '' = none }). An item not on the page (a Placeholder ...) that has the same one as a page row is made blank. Run after
+// applyVoices. Returns the ones made blank: [{ label, voice }]
+export function applyPageVoices(elements, voices) {
+  if (!voices || typeof voices !== 'object') return [];
+  const els = (elements ?? []).filter(e => e?.name), onPage = new Set();
+  for (const e of els) {
+    const id = e.bru?.id; if (!id || !Object.hasOwn(voices, id)) continue;
+    onPage.add(e);
+    const v = cleanApiName(voices[id]);
+    if (v && !apiNameProblem(v)) e.apiName = v; else delete e.apiName;
+  }
+  const taken = new Set([...onPage].map(e => apiNameKey(e.apiName)).filter(Boolean)), out = [];
+  for (const e of els) if (!onPage.has(e) && e.apiName && taken.has(apiNameKey(e.apiName))) { out.push({ label: e.label || e.name, voice: e.apiName }); delete e.apiName; }
+  return out;
 }
 export function startFromItem(e, it, own, voice) {      // own: the Skynet Label typed on the Names pop-up; voice: its Voice Command
   if (!e || !it) return e;

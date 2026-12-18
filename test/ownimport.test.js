@@ -125,3 +125,15 @@ assert.match(t.text, new RegExp(`// ${MARK} return: no call comes`)); assert.equ
 assert.equal(analogHint({ units: 'GPM' }), 'FlowA'); assert.equal(analogHint({ units: 'L/min' }), 'FlowA'); assert.equal(analogHint({}, 'Mag Flow'), 'FlowA');
 assert.equal(analogHint({ units: 'gal' }), 'Volume'); assert.equal(analogHint({}, 'HLT Volume'), 'Volume'); assert.equal(analogHint({ units: '°F' }, 'Probe'), undefined);
 console.log('ownimport ok');
+
+// the Importer's Voice Commands page wins on export (2026-12-18); an item not on the page with the same one is made blank
+{
+  const { applyVoices, applyPageVoices } = await import('../public/importports.js');
+  const els = [{ name: 'a', label: 'Heat', bru: { id: '1' } }, { name: 'b', label: 'Heat', bru: { id: '2' } }, { name: 'c', label: 'FV2 Heat' }];
+  applyVoices(els);
+  assert.equal(els[1].apiName, undefined, 'a duplicate is blank before the page');
+  const gone = applyPageVoices(els, { 1: '', 2: 'FV2 Heat' });
+  assert.equal(els[0].apiName, undefined, 'unticked: no Voice Command'); assert.equal(els[1].apiName, 'FV2 Heat');
+  assert.equal(els[2].apiName, undefined); assert.deepEqual(gone, [{ label: 'FV2 Heat', voice: 'FV2 Heat' }]);
+  console.log('page voices ok');
+}

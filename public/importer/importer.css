@@ -230,3 +230,9 @@ main input.blankLabel, main input.blankField, main select.blankField { border: 2
 .labelHead .colNote { max-width: 30em; }      /* the full Labels text (2026-12-17: "No, increase the box size"): a wider box, fewer lines */
 .itemTable th.labelHead { min-width: 26em; }
 .launchRow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }      /* Next: Launch Skynet, with its button on the same line (2026-12-17) */
+/* the Voice Commands page (2026-12-18): a Voice Command on two rows, or one Skynet can't use, is red */
+.voiceTable .itemVoice { width: 16em; }
+.voiceTable tr.voiceDup td { background: rgba(217, 83, 79, .18); }
+.voiceTable tr.voiceDup .itemVoice { border: 2px solid #d9534f; }
+.voiceTable .voiceWhy { color: #ff8a80; min-width: 12em; }
+.voiceRedWord { color: #ff8a80; font-weight: bold; }
