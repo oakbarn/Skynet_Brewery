@@ -1103,6 +1103,19 @@ export const importSkyAsk = (a, list, id) => { const m = /^v(\d+)Heat$/.exec(Str
   const what = MULTI_HEATS.find(([k]) => k === v.heat)?.[1]?.replace(/\n/g, ' ') || 'It';
   const manual = v.skynet === false ? skyPop(what, false).lines : [];
   return { n, text: `Vessel ${n} (${v.label}): tick Skynet Control? if the Interface will control it. Leave it unticked for Manual Control.`, paras: [...(found ? [found] : []), ...manual] }; };
+// How is Fermentor n cooled? for a fermentor from the import (OakBarn Brewery, 2026-12-18, his 4.25 picture: "Blue Pop Up Here as well about
+// Skynet Control or manual and explanation of Dead Band Control in Skynet (2 Ports)"): the n-th imported fermentor; its answers from the
+// import (Skynet Control? and Dead Band, only what the import found) and the blue pop-up's words. Fixed rules only, no AI.
+export const DEAD_BAND_WORDS = 'Dead Band Control in Skynet (2 Ports): one Port cools and another Port heats, both run from the fermentor\'s one Temperature Probe. Skynet cools when it is above the Setpoint and heats when it is below; in between (the Dead Band) both stay off, and Skynet never turns both on together.';
+export const importFermAsk = (a, list, id) => { const m = /^f(\d+)Cool$/.exec(String(id ?? '')); if (!m) return null;
+  const n = +m[1]; if (n > (fermentorCountOf(a?.fermentorCount) ?? 0)) return null;
+  const v = importFermVessels(list)[n - 1]; if (!v) return null;
+  const fill = { ...(typeof v.skynet === 'boolean' ? { [`f${n}Skynet`]: v.skynet } : {}), ...(v.deadband ? { [`f${n}ChMethod`]: 'deadband' } : {}) };
+  const cool = FERMENTOR_COOLS.find(([k]) => k === a?.[`f${n}Cool`])?.[1];
+  const found = [...(v.skynet === true ? [`The import found ${v.label}'s cooling on a Port, so Skynet Control? starts ticked.`] : v.skynet === false ? [`The import found nothing of ${v.label}'s cooling on a Port, so Skynet Control? starts unticked (Manual Control).`] : []),
+    ...(v.deadband ? [`The import found a Heat and a Cool on the same probe, so Method of Control starts on Dead Band (heat and cool, 2 Ports).`] : [])];
+  const manual = v.skynet === false ? skyPop(cool || 'cooling', false).lines : [];
+  return { n, fill, text: `Fermentor ${n} (${v.label}): tick Skynet Control? if the Interface will control it. Leave it unticked for Manual Control.`, paras: [...found, ...manual, DEAD_BAND_WORDS] }; };
 const IMPORT_HEAT = { gasburner: 'gasburner', element: 'element', none: 'noheat' };
 export const importPickAnswers = (v, n, a) => { const p = `v${n}`, o = { [p + 'Label']: String(v?.label ?? '').trim().slice(0, 40) };
   if (VESSEL_USES.some(([k]) => k === v?.role)) o[p + 'Use'] = v.role;

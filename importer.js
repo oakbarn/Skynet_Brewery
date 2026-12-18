@@ -12,7 +12,7 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { defaultFolders, findConfigs, summarize, settingsFile, loadSettings, saveSettings, pickFolderScript, pickFileScript, isConfigName, isBackupName, resolveFolder, importFolder, importFileName, IMPORT_LATEST, buildSchemaFile, makeImportCopy, findBruControlTheme, readClues, dropEmptyInterfaces, dropEmptyTabs, renameInterfaces, ifaceNameProblem } from './lib/importer.js';
-import { panelKind, findParts, itemKind, guessPartDetails, cleanPartDetails, PART_PAGES, findVesselDetails, findProbes, findHeaters, guessFermenters, guessChains, connectReport, OPENINGS, COOLING, HEATING, AI_SITES } from './public/importer/connect.js';
+import { panelKind, findParts, itemKind, guessPartDetails, cleanPartDetails, PART_PAGES, findVesselDetails, findProbes, findHeaters, guessFermenters, guessChains, connectReport, fermentorNumbers, OPENINGS, COOLING, HEATING, AI_SITES } from './public/importer/connect.js';
 import { bruThemeToLook, themeOf, newTabLook } from './public/themes.js';
 import { openAppWindow, closeAppWindow, importerProfileDir, openInDefaultBrowser, windowEnv } from './lib/appwindow.js';
 import { startBrain } from './lib/startbrain.js';
@@ -21,7 +21,7 @@ import { importBruControl } from './lib/bruimport.js';     // the NEW import fun
 import { isHeatElem, isCoolPump, HEAT_KEYS, PUMP_METHOD_KEYS } from './public/heatmethod.js';
 import { HYDRO_MODELS } from './public/hydrometer.js';
 import { buildMediaFile, mediaFileName } from './lib/importmedia.js';
-import { vesselsFromFile, pageVessels } from './public/importports.js';
+import { vesselsFromFile, pageVessels, fermControls } from './public/importports.js';
 import { POT_VALVES, POT_OUTLET, POT_TANGENTIAL, POT_HEAT, POT_SPARGE, POT_STEAM, POT_HERMS, VESSEL_USES } from './public/vesselpot.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -472,6 +472,7 @@ async function api(req, res, p, q) {
     // Heated, the heaters and probes the guess found for a vessel of the same name kept
     if (cn.parts.vessels.length) out.vessels = pageVessels(cn.parts.vessels, out.vessels, converted.conv.units);
     vesselProbeTypes(out.vessels, out.schema.elements, out.itemDetails);
+    fermControls(out.vessels, out.schema.elements, fermentorNumbers);      // a Heat and a Cool on one probe: Dead Band (2026-12-18)
     if (out.vessels.length) out.warnings = [...out.warnings, `${out.vessels.length} vessel(s) found: ${out.vessels.map(v => `${v.label}${v.source === 'scripts' ? ' (only named in the Scripts, nothing on a Port)' : ''}${v.retired ? ' (Retired)' : ''}`).join(', ')}.`];
     // the Skynet Interface Names from the ID page (OakBarn Brewery markup, 2026-12-17); a name the Panel would refuse stops the Export with why
     if (ifNames && typeof ifNames === 'object') {

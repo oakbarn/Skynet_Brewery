@@ -83,3 +83,31 @@ console.log('importmodel ok');
   assert.match(app, /POT_IGNITER\.filter\(\(\[k\]\) => k !== 'none' && k !== 'hand'\)/, 'no Igniter Device of that Type');
   console.log('Hand Lit tests passed');
 }
+// How is Fermentor n cooled? for an imported fermentor (OakBarn Brewery, 2026-12-18, his 4.25 picture): a Heat and a Cool on one probe
+// (a Fermentor Control of the import) = Dead Band under Skynet Control, by fixed rules (no AI); a blue pop-up with ✔ Acknowledge
+{
+  const { fermControls } = await import('../public/importports.js');
+  const { fermentorNumbers } = await import('../public/importer/connect.js');
+  const S = await import('../public/setupinterview.js');
+  const els = [{ name: 'p1', type: 'temperature', bru: { name: 'Ferm1TempProbe' } }, { name: 'h1', type: 'digitalOut', bru: { name: 'Ferm1Heat' } }, { name: 'c1', type: 'digitalOut', bru: { name: 'Ferm1Cool' } },
+    { name: 'F1', type: 'fermentor', input: 'p1', heat: 'h1', cool: 'c1' }];
+  const rows = pageVessels([{ name: 'Fermenter 1', side: 'cold', details: {} }, { name: 'Fermenter 2', side: 'cold', details: {} }], []);
+  fermControls(rows, els, fermentorNumbers);
+  assert.deepEqual([rows[0].deadband, rows[0].skynet, rows[1].deadband, rows[1].skynet], [true, true, undefined, undefined], 'Ferm1 Heat + Cool on one probe: Fermenter 1 is Dead Band');
+  const one = pageVessels([{ name: 'Fermenter', side: 'cold', details: {} }], []); fermControls(one, els, fermentorNumbers);
+  assert.equal(one[0].deadband, true, 'one fermentor: its control');
+  const a = { fermentorCount: '2', f1Cool: 'glycoljacket' };
+  const f1 = S.importFermAsk(a, rows, 'f1Cool');
+  assert.deepEqual(f1.fill, { f1Skynet: true, f1ChMethod: 'deadband' });
+  assert.equal(f1.text, 'Fermentor 1 (Fermenter 1): tick Skynet Control? if the Interface will control it. Leave it unticked for Manual Control.');
+  assert.ok(f1.paras.some(p => /Method of Control starts on Dead Band/.test(p)));
+  assert.equal(f1.paras.at(-1), S.DEAD_BAND_WORDS, 'Dead Band explained');
+  assert.deepEqual(S.importFermAsk(a, rows, 'f2Cool').fill, {}, 'nothing found: nothing set');
+  assert.equal(S.importFermAsk(a, rows, 'f3Cool'), null);
+  assert.equal(S.importFermAsk(a, rows, 'f1Type'), null);
+  const man = S.importFermAsk(a, [{ label: 'FV', role: 'fv', heat: 'fermentor', skynet: false }], 'f1Cool');
+  assert.ok(man.paras.some(p => /Glycol Jacket is a Manual control/.test(p)), 'Manual explained');
+  const imp = fs.readFileSync(new URL('../importer.js', import.meta.url), 'utf8');
+  assert.match(imp, /fermControls\(out\.vessels, out\.schema\.elements, fermentorNumbers\)/);
+  console.log('import fermentor Dead Band tests passed');
+}
