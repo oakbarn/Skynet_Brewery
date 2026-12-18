@@ -45,5 +45,6 @@ assert.ok(order.indexOf('p1') < order.indexOf('amb') && order.indexOf('c2') < or
 const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), css = fs.readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');
 assert.match(app, /if \(reps\[r\]\) return h\('td', \{ class: 'ivRoleTick' \}, h\('select', \{ class: 'ivWhich'/);
 assert.ok(!app.includes("'Which vessel'"));
-assert.match(css, /\.wiringDlg\.ivPartsDlg \{ width: min\(1640px, calc\(100vw - 16px\)\); \}/);
+assert.match(css, /\.ivPartsDlg \.wiringTable \{ width: auto; \}/, 'columns close together');
+assert.match(app, /\['Element = Device', 'Type', 'Interface', 'Port', \.\.\.cols/, 'Port, not Pin\/Port');
 console.log('Vessel parts Fermentors tests passed');
