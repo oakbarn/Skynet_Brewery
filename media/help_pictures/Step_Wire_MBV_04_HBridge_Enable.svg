@@ -177,7 +177,7 @@
 <circle cx="940.0" cy="440" r="13" fill="#d9d9d9" stroke="#555" stroke-width="2"/><line x1="931.94" y1="448.06" x2="948.06" y2="431.94" stroke="#555" stroke-width="3" stroke-linecap="round"/>
 <circle cx="940.0" cy="500" r="13" fill="#d9d9d9" stroke="#555" stroke-width="2"/><line x1="931.94" y1="508.06" x2="948.06" y2="491.94" stroke="#555" stroke-width="3" stroke-linecap="round"/>
 <text x="670" y="386" font-size="16" text-anchor="start" fill="#fafafa" font-weight="bold">VCC</text>
-<text x="670" y="446" font-size="16" text-anchor="start" fill="#fafafa" font-weight="bold">IN</text>
+<text x="670" y="446" font-size="16" text-anchor="start" fill="#fafafa" font-weight="bold">IN1</text>
 <text x="670" y="506" font-size="16" text-anchor="start" fill="#fafafa" font-weight="bold">GND</text>
 <text x="910" y="386" font-size="16" text-anchor="end" fill="#fafafa" font-weight="bold">COM</text>
 <text x="910" y="446" font-size="16" text-anchor="end" fill="#fafafa" font-weight="bold">NO</text>

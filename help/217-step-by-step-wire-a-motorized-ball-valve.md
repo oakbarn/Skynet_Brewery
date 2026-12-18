@@ -79,6 +79,10 @@ An **H-bridge board** (one motor channel, such as an L298N or DRV8871) swaps the
 - **L298N:** leave its **ENA** jumper on (it turns the channel on). It loses about 2 V, so a 12 V valve gets about 10 V; most 9-24 V valves are fine with that. On 24 V, take off its **5V** jumper and feed its **+5V** pin from the Mega's 5 V.
 - **No limit switches in your valve?** Set its **Run time** (see [Dual throw](167-dual-throw)), so both Ports go off after each move.
 
+**Optional: an Enable relay.** For extra safety, a relay board on a third Port (here **D22**) can feed the H-bridge's **ENABLE**: the relay's **COM** to the Mega's 5V and its **NO** to ENABLE. Take off the board's **ENA** jumper, and add a **10k ohm pull-down** resistor from ENABLE to GND, so the valve can't move while that relay is Off. Add that Port as an **On/Off** Device ([Step by Step: Wire a Relay Board](215-step-by-step-wire-a-relay-board)).
+
+![Wiring: H-Bridge with an Enable Relay](help_pictures/Step_Wire_MBV_04_HBridge_Enable.svg)
+
 ### Homemade or ready-made H-bridge?
 
 **Buy a ready-made H-bridge board.** An H-bridge is four switches around the motor: two on the + side and two on the - side. One + switch and the - switch across from it turn the valve one way; the other pair turns it the other way.
