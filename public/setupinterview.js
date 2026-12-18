@@ -1113,6 +1113,8 @@ export const importPickAnswers = (v, n, a) => { const p = `v${n}`, o = { [p + 'L
   // One wire which is wrong"): the vessel box starts on it, an electronic probe
   const pt = (Array.isArray(v?.probes) ? v.probes : []).map(x => x?.probeType).find(x => TEMP_PROBE_KINDS.some(([l]) => l === x));
   if (pt) o[p + 'Box'] = { ...(vesselBoxClean(a?.[p + 'Box']) || {}), tempKind: 'electronic', probeType: pt };
+  // a burner the Scripts say is lit by hand: 10B. Igniter starts on Hand Lit (No Safety) (2026-12-18)
+  if (v?.handLit === true && v.heat === 'gasburner') o[p + 'Box'] = { ...(o[p + 'Box'] || vesselBoxClean(a?.[p + 'Box']) || {}), igniter: HAND_LIT };
   // its Volume from the Importer's Vessels page is the Purported Volume (OakBarn Brewery, 2026-12-16: "Make sure the purported gallons are
   // updated in Skynet"), in the units it was typed in (the size page turns it into the Interview's Units); the other size boxes are kept
   if (+v?.volume > 0) o[p + 'Size'] = { ...(a?.[p + 'Size'] || {}), ...(a?.[p + 'Size']?.units && a[p + 'Size'].units !== (v.volumeUnits === 'Metric' ? 'Metric' : 'US') ? sizeIn(a[p + 'Size'], v.volumeUnits === 'Metric' ? 'Metric' : 'US') : {}),
@@ -1398,7 +1400,10 @@ export const GAS_VALVE_TYPES = [['solenoid', 'Gas Solenoid Valve (Normally Close
 // a Standing Pilot (both kinds): the burner picture is the valve, with its pilot light; Electronic Ignition: the burner with its ignition built in
 export const GAS_SELF_LIT = ['standingPilot', 'millivolt', 'ignition'];
 // the 10B. Igniter a brewer lights by hand: a Pilot with no Safety (✋ Lit by Hand on Match each Device to a Port)
-export const HAND_LIT = 'pilot';
+export const HAND_LIT = 'hand';
+// lit by hand, no Igniter on a Port: Hand Lit (No Safety) (OakBarn Brewery, 2026-12-18: "add a choice in the DDLB for Igniter: Hand Lit
+// (No Safety)") and Pilot (no Safety)
+export const HAND_LITS = [HAND_LIT, 'pilot'];
 export const GAS_BURNER_PICS = { standingPilot: ['Images/Skynet/Other_Equipment/Burner_Pilot_Off.svg', 'Images/Skynet/Other_Equipment/Burner_Pilot_On.svg'],
   millivolt: ['Images/Skynet/Other_Equipment/Burner_Pilot_Off.svg', 'Images/Skynet/Other_Equipment/Burner_Pilot_On.svg'],
   ignition: ['Images/Skynet/Other_Equipment/Burner_Ignition_Off.svg', 'Images/Skynet/Other_Equipment/Burner_Ignition_On.svg'] };
@@ -1450,7 +1455,7 @@ function portNeedsAny(a, t) {
   // 10B. Igniter Pilot (no Safety) is lit by hand (✋ Lit by Hand, OakBarn Brewery, 2026-12-17: "What about a manual no safety pilot"): no Igniter
   // Device, no Port; the Burner Lit? Alarm asks the brewer to light it
   const box = a?.[t + 'Box'] || {};
-  if (sky && (adds.includes('burner') || GAS_HEATS.includes(heat))) { put('burner'); if (!GAS_SELF_LIT.includes(a?.devicePorts?.[`${t}_burner`]?.gasValve) && box.igniter !== HAND_LIT) put('igniter'); }
+  if (sky && (adds.includes('burner') || GAS_HEATS.includes(heat))) { put('burner'); if (!GAS_SELF_LIT.includes(a?.devicePorts?.[`${t}_burner`]?.gasValve) && !HAND_LITS.includes(box.igniter)) put('igniter'); }
   if (sky && parts.element2) put('element2');
   // only an Electronic probe is read by Skynet: an Analog Gauge or an External Temperature has no Device and no Port (2026-12-06)
   if (adds.includes('probe') || parts.probe) { let tk = 'electronic'; try { tk = interviewPot(a, t).tempKind; } catch { } if (TEMP_READ(tk) || (adds.includes('probe') && !['analog', 'external'].includes(tk) && box.tempKind !== 'none')) put('probe'); }      // ✋ No Probe: Temperature None (2026-12-17)

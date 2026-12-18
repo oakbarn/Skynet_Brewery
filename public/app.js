@@ -1959,7 +1959,7 @@ function seatIgniterNode(b) {
   seatIgniter(ig, b); const n = $(`#ws .el[data-name="${CSS.escape(ig.name)}"]`); if (n) place(n, elGeom(ig));
 }
 // the kinds of Igniter, the same words as the vessel's 10B. Igniter (no "(none)": a Device that is an Igniter is one)
-const IGNITER_TYPES = POT_IGNITER.filter(([k]) => k !== 'none');
+const IGNITER_TYPES = POT_IGNITER.filter(([k]) => k !== 'none' && k !== 'hand');      // Hand Lit (No Safety) has no Igniter Device
 const BURNER_PART_TIP = 'The Igniter is built into its Burner: it sits on the burner and moves, sizes and deletes with it. It keeps its own Port. Press ✏ Open, or double-click it on the burner, for its own settings.';
 const BURNER_OF_TIP = 'The Igniter is built into this Burner: it sits on the burner and moves, sizes and deletes with it. It keeps its own Port. Press ✏ Open for the Burner\'s settings.';
 const igniterOpen = ig => ({ go: () => editItem('el', ig.name), what: `the Properties of ${ig.label || ig.name}`, tip: 'Opens the Igniter\'s own settings. When you close them, the Gas Valve comes back.' });
@@ -21360,14 +21360,14 @@ async function setupInterview({ first = false } = {}) {
           // ✋ a vessel row Skynet does not run (OakBarn Brewery, 2026-12-17: "Boil kettle is totally manual and has no temp probe so manual needs to
           // be a choice. I likely did not untick Skynet Control which was easy so we need to be able to correct here"; "What about a manual no
           // safety pilot"): the same answer as the vessel's own box, so Back shows it too. Heater or Gas Burner Valve: ✋ Manual = Skynet Control?
-          // unticked; Igniter: ✋ Lit by Hand = 10B. Igniter Pilot (no Safety); Temperature Probe: ✋ No Probe = 4. Temperature unticked
+          // unticked; Igniter: ✋ Lit by Hand = 10B. Igniter Hand Lit (No Safety); Temperature Probe: ✋ No Probe = 4. Temperature unticked
           const HAND_TIPS = { element: 'Skynet does not run this heat: it becomes a Manual control on the Tab, with no Port.', burner: 'Skynet does not run this burner: it becomes a Manual control on the Tab, with no Ports.',
             igniter: 'The burner is lit by hand (Pilot, no Safety): no Igniter and no Port.', probe: 'This vessel has no Temperature Probe: no Port.' };
           const handBtn = x => { if (v[x.id] || !/^(vessel|v\d+)$/.test(x.t)) return [];
             const lbl = ownerLabel(a, x.t) || x.owner, box = () => ({ ...(vesselBoxClean(a[x.t + 'Box']) || {}) });
             const hand = { element: ['✋ Manual', `Make the ${lbl} heat Manual? Skynet Control? is unticked for ${lbl}: its heat becomes a Manual control on the Tab, and its heat rows leave this list.`, () => { a[x.t + 'Skynet'] = false; }],
               burner: ['✋ Manual', `Make the ${lbl} burner Manual? Skynet Control? is unticked for ${lbl}: the burner becomes a Manual control on the Tab, and its Gas Burner Valve and Igniter leave this list.`, () => { a[x.t + 'Skynet'] = false; }],
-              igniter: ['✋ Lit by Hand', `Is the ${lbl} burner lit by hand? Its 10B. Igniter becomes Pilot (no Safety): the Igniter leaves this list, and Burner Lit? asks you to light it.`, () => { a[x.t + 'Box'] = { ...box(), igniter: HAND_LIT }; }],
+              igniter: ['✋ Lit by Hand', `Is the ${lbl} burner lit by hand? Its 10B. Igniter becomes Hand Lit (No Safety): the Igniter leaves this list, and Burner Lit? asks you to light it.`, () => { a[x.t + 'Box'] = { ...box(), igniter: HAND_LIT }; }],
               probe: ['✋ No Probe', `No Temperature Probe on ${lbl}? Its Temperature is unticked: no probe and no Port.`, () => { const pt = { ...partsClean(a[x.t + 'Parts']) }; delete pt.probe; a[x.t + 'Parts'] = pt; a[x.t + 'Box'] = { ...box(), tempKind: 'none' }; }] }[x.k];
             if (!hand) return [];
             return [h('button', { type: 'button', class: 'ivHand', title: HAND_TIPS[x.k],

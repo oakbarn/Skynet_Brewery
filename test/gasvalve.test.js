@@ -114,7 +114,7 @@ test('the Igniter: its type, its picture group and pictures; the Gas Burner unde
     assert.equal(SKYNET_PICTURES.get(n.toLowerCase()), 'Other_Equipment', n + ' is a Skynet picture');
     assert.ok(fs.existsSync(new URL('../media/Images/Skynet/Other_Equipment/' + n, import.meta.url)), n + ' is there');
   }
-  assert.ok(app.includes("const IGNITER_TYPES = POT_IGNITER.filter(([k]) => k !== 'none');"), 'the vessel\'s 10B. Igniter words');
+  assert.ok(app.includes("const IGNITER_TYPES = POT_IGNITER.filter(([k]) => k !== 'none' && k !== 'hand');"), 'the vessel\'s 10B. Igniter words');
   assert.ok(app.includes("[e.imageOff, e.imageOn] = GAS_BURNER_PICS[a?.devicePorts?.[`${x.t}_burner`]?.gasValve] ? IGNITER_PIC[e.igniter] : IGNITER_BURNER[e.igniter].pics; }"), 'an Igniter of the interview gets its type and the drawing of that type; on the Gas Burner picture its Pilot Light (2026-12-06)');
   assert.ok(app.includes("else if (x.k === 'igniter' && u.burner && !GAS_BURNER_PICS[u.burner.gasValve] && !igniterAlone(e)) { e.burnerOf = u.burner.name; u.burner.flameIgniter = e.name; seatIgniter(e, u.burner); }"), 'the Igniter is built into its Burner, on its jet (2026-12-07)');
   assert.ok(app.includes("digitalOut: it => [...(it.igniter ? [['igniter', 'Igniter Type', 'sel', IGNITER_TYPES,"), 'Igniter Type on its Properties');

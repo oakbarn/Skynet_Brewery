@@ -2280,9 +2280,11 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   totally manual and has no temp probe so manual needs to be a choice. I likely did not untick Skynet Control which was easy so we need
   to be able to correct here"; the three ✋ choices: "yes that seems KISS"): a vessel row not saved yet has a ✋ beside ⚙ Set. Heating
   Element or Gas Burner Valve: **✋ Manual** = that vessel's Skynet Control? unticked (heat rows leave). Igniter: **✋ Lit by Hand** = 10B.
-  Igniter Pilot (no Safety), no Igniter Device or Port; the Burner Lit? Alarm asks the brewer to light it. Temperature Probe: **✋ No
+  Igniter Hand Lit (No Safety) (CHANGED 2026-12-18, was Pilot (no Safety)), no Igniter Device or Port; the Burner Lit? Alarm asks the brewer to light it. Temperature Probe: **✋ No
   Probe** = its Temperature unticked (no probe, no Port). One Yes / No each; written to the vessel's own answers, so Back shows the same.
-  10B. Igniter Pilot (no Safety) picked in the vessel box also drops the Igniter row.
+  10B. Igniter Pilot (no Safety) or Hand Lit (No Safety) (ADDED 2026-12-18, OakBarn Brewery: "add a choice in the DDLB for Igniter: Hand
+  Lit (No Safety)"; lit by hand with a match or lighter; a burner the import's Scripts say is lit by hand starts on it) picked in the
+  vessel box also drops the Igniter row.
 - **CHANGED 2026-11-30, no Skip on Match each Device to a Port** (OakBarn Brewery: "No Skipping allowed. Must All be Set before you leave.
   Close but when it comes back and interview is not done go to first unanswered question or action"): every Device is SAVED before Next;
   ✕ Close still works, and an interview started but not finished opens again on its first question not answered (not the Welcome).
@@ -9200,7 +9202,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 5. A **Mash Tun** asks its **False Bottom** height (blank: none), drawn as a dashed line. The Outlet stays below it at its usual height
    ("the Outlet is below the false bottom so the standard height is probably correct").
 6. **Gas Burner** (Natural Gas, High Pressure Propane, Low Pressure Propane) with its **Igniter** ((none), Flat Plate (no Safety), Pilot
-   with Valve Control, Pilot (no Safety)) shows one big warning as soon as it is picked: "⚠ Gas can kill or cause a fire. Follow every gas
+   with Valve Control, Pilot (no Safety), Hand Lit (No Safety)) shows one big warning as soon as it is picked: "⚠ Gas can kill or cause a fire. Follow every gas
    safety precaution. You are responsible for all safety when using gas. OakBarn Brewery and Skynet are not Electricians, Plumbers or HVAC
    experts. Consult a Licensed Electrician, Plumber or HVAC professional."
 7. **Bundled at once:** a Manual Valve on the Outlet and the Tangential Inlet (Ball or Butterfly, with an Elbow or not), a Manual Ball
@@ -9269,6 +9271,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-18: Rule 2.75 note (OakBarn Brewery: "and add a choice in the DDLB for Igniter: Hand Lit (No Safety)", his "Ignitor" read as Igniter): the vessel box 10B. Igniter (and the Vessel Builder's 8b) gets **Hand Lit (No Safety)**, lit by hand with a match or lighter: like Pilot (no Safety) no Igniter row on Match each Device to a Port, no Igniter Device of that Type, Burner Lit? asks to light it; ✋ Lit by Hand now sets Hand Lit (No Safety) (was Pilot (no Safety)); a burner the import's Scripts say is lit by hand starts on it. Help 248, 166 (and French). Checked against both programs: the Importer already marks a Script's lit-by-hand burner, the Setup Interview now uses it. (thread "Add guidance to the import vessel pop-up")
 - 2026-12-17: Rule 6.46 point 10 changed (OakBarn Brewery, his 4.17 picture of How is Vessel 3 heated? with Brewery Gas Burner and Skynet Control? ticked: "This should have been known that it is NOT skynet control from the importer"): the Importer's vessels carry Skynet Control (a heated vessel is under Skynet Control only when a heater, gas valve or element, or its Igniter is on a Port; nothing on a Port = run by hand), and picking the imported vessel fills Skynet Control? on How is Vessel n heated?; that page shows a blue pop-up with ✔ Acknowledge for each such imported vessel (2026-12-18). Help 248 (and French). Checked against both programs: the Importer writes it in its file's vessels, the Setup Interview reads it. (thread "Add guidance to the import vessel pop-up")
 - 2026-12-17: Rule 6.46 point 10 changed (OakBarn Brewery, his 4.2 picture of the Which vessel from your .brucfg import is Vessel n? pop-up, and: "if a user goes back and not all three have been chosen (or how many there are), the Blue Pop Up comes up on any vessel dialog until all are chosen"): his line under the question ("ansers" read as "answers"), OK beside the drop down (⛔ OK until a pick, then ✔ OK); the pop-up comes on every page of a Hot Side vessel not yet matched to an imported vessel, each time the page opens, until every imported vessel is picked. Help 248 (and French). Checked against both programs: Setup Interview only; the Importer's file is unchanged. (thread "Add guidance to the import vessel pop-up")
 - 2026-12-17: Rule 9.12 note (OakBarn Brewery: "both a gif and mp4"; ship it shrunk; George dropped for his own Treblo song "Feet Don't Touch the Ground - Ein, Zwei, G'suffa", made from a German Thorsten voice take, CC0): its first 15 s as Skynet_Ein_Zwei_Gsuffa_Short.mp3, a 15 s mugs-clinking video with it as the sound (made by OakBarn Brewery with Adobe Firefly) in the new Skynet video folder media/videos/Skynet, and a 128 px Alarm_Clinking_Mugs.gif (Skynet picture 308) ship on the short list; the full song goes in the Music Pack. Media_Licenses.csv rows. Checked against both programs: media only (the Importer has no songs or videos to swap). (thread "Make a German Oans, zwoa, g'suffa voice")

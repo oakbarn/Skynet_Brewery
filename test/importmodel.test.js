@@ -66,3 +66,20 @@ console.log('importmodel ok');
   assert.match(app, /setupPop\('blue', sky\.text, \[\['✔ Acknowledge', true, 'primary'\]\], \{ paras: sky\.paras \}\)/);
   console.log('import Skynet Control pop-up tests passed');
 }
+// 10B. Igniter Hand Lit (No Safety) (OakBarn Brewery, 2026-12-18): a choice of its own, no Igniter row; a burner the Scripts say is lit by
+// hand starts on it
+{
+  const S = await import('../public/setupinterview.js');
+  const { POT_IGNITER } = await import('../public/vesselpot.js');
+  assert.deepEqual(POT_IGNITER.at(-1), ['hand', 'Hand Lit (No Safety)']);
+  const a = { vesselCount: '1', v1Label: 'BK', v1Use: 'bk', v1Heat: 'gasburner', v1Skynet: true };
+  for (const ig of ['hand', 'pilot']) assert.ok(!S.deviceList({ ...a, v1Box: { igniter: ig } }).some(x => x.t === 'v1' && x.k === 'igniter'), ig + ': no Igniter row');
+  const hl = pageVessels([{ name: 'BK', side: 'hot', details: { heat: 'gas', handLit: true } }], []);
+  assert.equal(hl[0].handLit, true);
+  const c = S.importPickAnswers(hl[0], 2, { v2Box: { outlet: 'low' } });
+  assert.equal(c.v2Box.igniter, 'hand'); assert.equal(c.v2Box.outlet, 'low');
+  assert.equal(S.vesselBoxClean({ igniter: 'hand' })?.igniter ?? 'hand', 'hand');
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /POT_IGNITER\.filter\(\(\[k\]\) => k !== 'none' && k !== 'hand'\)/, 'no Igniter Device of that Type');
+  console.log('Hand Lit tests passed');
+}

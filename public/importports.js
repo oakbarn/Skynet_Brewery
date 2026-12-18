@@ -608,7 +608,7 @@ export function pageVessels(rows, guessed = [], units = 'US') {
     // 4.17 picture: "This should have been known that it is NOT skynet control from the importer"): nothing on a Port = run by hand
     const onPorts = !!((Array.isArray(d.heaters) && d.heaters.length) || d.heater || g?.heaters?.length || g?.igniters?.length);
     return { label: String(v.name).trim(), role: cold ? 'fv' : d.use || g?.role || '', source: 'you', heat,
-      ...(heat === 'gasburner' || heat === 'element' ? { skynet: onPorts } : {}),
+      ...(heat === 'gasburner' || heat === 'element' ? { skynet: onPorts } : {}), ...(heat === 'gasburner' && d.handLit === true ? { handLit: true } : {}),
       ...(Number.isFinite(d.volume) && d.volume > 0 ? { volume: d.volume, volumeUnits: units === 'Metric' ? 'Metric' : 'US' } : {}), heaters: g?.heaters ?? [], probes: g?.probes ?? [] };
   });
 }
