@@ -9500,6 +9500,7 @@ async function gridPortsDlg(list, start = new Map()) {
 }
 // his Hover Help words in red on white under Vessel 1's Size boxes (Rule 2.75, OakBarn Brewery, 2026-12-09, his 4.6 markup; on the Size page
 // itself since 2026-12-14, 804 test: "4.6 and 4.7 should be one dialog. The text for the Hover Help should be on 4.7 and 4.6 deleted")
+// on EVERY vessel's Size page and the One Pot's size page since 2026-12-18 (his 4.6 + 4.13 pictures: "Hover Help Banner on all Vessel Size dialogs")
 const HOVER_DEMO_WORDS = 'Hover with the mouse over the label and Hover Help may pop up.';
 // a gas burner's Burner Lit Alarm (Rule 2.75): a Basic Skynet Alarm, hidden until the Brain makes it active, its sound looping until it
 // is acknowledged; returns it
@@ -21116,7 +21117,7 @@ async function setupInterview({ first = false, fresh = false } = {}) {
             const sel = h('select', { 'data-k': '_probe4', title: PROBE4_TIP, onchange: e => { const o = probe4Read({ tempKind: 'electronic', _probe4: e.target.value }); bx.tempKind = o.tempKind; if (o.tempKind === 'electronic') bx.probeType = o.probeType; else delete bx.probeType; a.vesselBox = vesselBoxClean(bx) || ''; persist(); } },
               ...[...probes, ...PROBE4_MORE, ...HAND_TEMPS].map(([k, w]) => h('option', { value: k }, w)));
             sel.value = cur; if (sel.value !== cur) sel.value = ''; return sel; };
-          body.append(...inchFractions(units), h('div', { class: 'setupSize' }, box('volume', 'Stated Volume (what it is sold as)', 'vol'), box('vheight', 'Inside Height', 'len'), box('diameter', 'Inside Diameter', 'len')), calcP,
+          body.append(...inchFractions(units), h('div', { class: 'setupSize' }, box('volume', 'Stated Volume (what it is sold as)', 'vol'), box('vheight', 'Inside Height', 'len'), box('diameter', 'Inside Diameter', 'len')), calcP, h('p', { class: 'hhDemoWords' }, HOVER_DEMO_WORDS),
             h('p', { class: 'setupPlace' }, h('label', { title: 'Tick it when the pot has a Temperature Probe or a gauge. Unticked: no temperature.' }, h('b', {}, '4. Temperature Probe '),
               h('input', { type: 'checkbox', ...(hasT ? { checked: true } : {}), onchange: e => { if (e.target.checked) parts.probe = PART_SPOT.probe; else delete parts.probe; a.vesselParts = { ...parts }; persist(); draw(); } }))),
             hasT ? h('p', { class: 'setupPlace' }, h('label', { title: PROBE4_TIP }, h('b', {}, '4. Probe Type: '), tempSel())) : '');
@@ -21657,7 +21658,7 @@ async function setupInterview({ first = false, fresh = false } = {}) {
               ...(k === 'deadspace' ? { readonly: '', tabindex: '-1', class: 'setupWorkedOut' } : {}) }),
             h('span', { class: 'muted' }, sizeUnit(kind, units)))));
           follow(); showCalc();
-          body.append(...inchFractions(units), h('div', { class: 'setupSize' }, ...rows), calc, ['vesselSize', 'v1Size'].includes(q.id) ? h('p', { class: 'hhDemoWords' }, HOVER_DEMO_WORDS) : '');
+          body.append(...inchFractions(units), h('div', { class: 'setupSize' }, ...rows), calc, h('p', { class: 'hhDemoWords' }, HOVER_DEMO_WORDS));
           // the focus on the first empty box, so a size filled in before (the vessel box) is not typed over (OakBarn Brewery, 2026-11-30: "Focus Here")
           queueMicrotask(() => { const b = [...body.querySelectorAll('.setupSizeBox input')]; (b.find(x => !x.value.trim()) || b[0])?.focus(); });
         } else if (q.kind === 'iplayout') {

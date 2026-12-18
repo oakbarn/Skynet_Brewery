@@ -739,7 +739,10 @@ console.log('setup interview: IP Placements ok');
   assert.match(m.VESSEL_SIZE_TIPS.elementDepth, /an aid, not a Safety/);
   assert.equal(m.sizeTyped('12.3456'), '12.345'); assert.equal(m.sizeTyped('22.375'), '22.375'); assert.equal(m.sizeTyped('1a2,5'), '12.5'); assert.equal(m.sizeTyped('1.2.3'), '1.23');
   assert.equal(m.INCH_FRACTIONS.length, 7); assert.deepEqual(m.INCH_FRACTIONS[2], ['3/8', '.375']);      // 2026-12-13: 3 decimals, the fractions table
-  assert.match(fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), /\['vesselSize', 'v1Size'\]\.includes\(q\.id\) \? h\('p', \{ class: 'hhDemoWords' \}, HOVER_DEMO_WORDS\)/, 'the Hover Help words on Vessel 1\'s Size page, no page before it (2026-12-14, his 4.6 + 4.7 markup)');
+  { const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');      // the Hover Help words on every vessel's Size page (2026-12-18, his 4.6 + 4.13 pictures)
+    assert.ok(!/\['vesselSize', 'v1Size'\]\.includes\(q\.id\)/.test(app), 'not Vessel 1 only');
+    assert.match(app, /calc, h\('p', \{ class: 'hhDemoWords' \}, HOVER_DEMO_WORDS\)\);/, 'every Size page');
+    assert.match(app, /calcP, h\('p', \{ class: 'hhDemoWords' \}, HOVER_DEMO_WORDS\),/, 'the One Pot size page'); }
   { const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');      // and every dialog with a size in inches (2026-12-14)
     assert.match(app, /if \(inchBoxesIn\(raw, obj\)\) body\.append\(h\('div', \{ class: 'full inchFracRow' \}, \.\.\.inchFractions\('US'\)\)\);/);
     assert.match(app, /box\.replaceChildren\(\.\.\.inchFractions\(metric \? 'Metric' : 'US'\)/, 'the All in Ones sizes on Default settings');
