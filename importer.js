@@ -463,7 +463,8 @@ async function api(req, res, p, q) {
     applyBurners(out.schema.elements, out.itemDetails);
     applyFloats(out.schema.elements, out.itemDetails);
     applyPanelKinds(out.schema.elements, out.itemDetails);
-    const voicesBlank = [...applyVoices(out.schema.elements), ...applyPageVoices(out.schema.elements, voices)];      // the Voice Commands page wins (2026-12-18)
+    // the Voice Commands page, as it is (2026-12-18); an older page set without it: each from its Label, a duplicate made blank
+    const voicesBlank = voices && typeof voices === 'object' ? (applyPageVoices(out.schema.elements, voices), []) : applyVoices(out.schema.elements);
     if (voicesBlank.length) out.warnings = [...out.warnings, `${voicesBlank.length} Voice Command(s) made blank, because another item has the same one: ${voicesBlank.map(c => `${c.label} (${c.voice})`).join(', ')}.`];
     const nLinks = out.connect.links.length, nLoose = out.connect.loose.length;
     if (tabsOut.length) out.warnings = [...out.warnings, `${tabsOut.length} Tab(s) were left unticked and not imported${itemsDropped ? `, with their ${itemsDropped} item(s)` : ''}${holdersDropped ? `${itemsDropped ? ' and' : ', with their'} ${holdersDropped} Placeholder(s)` : ''}: ${tabsOut.join(', ')}.`];
