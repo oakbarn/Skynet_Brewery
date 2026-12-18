@@ -478,7 +478,15 @@ function pickCells(e, out = false) {
 }
 // the words under the Label, Show and Skynet Name column names (OakBarn Brewery markup, 2026-12-15), the same on every page
 const colNote = (t, arrow = false) => `<div class="colNote">${t}${arrow ? '<span class="colArrow" aria-hidden="true">⬇</span>' : ''}</div>`;
-const pickHeadsOf = (what = '') => `<th>Display Name</th><th class="labelHead">Label${colNote('In plain terms you will understand a year from now. It can be changed here, and it is used to build the Voice Command. The Skynet Name follows it.')}</th><th title="Ticked: the Label is shown on the Tab, as BruControl showed the name">Show${colNote(`Display the ${what}Label on the Tab (screen)`)}</th>`;
+// What a Label is, on every Importer page with Labels (OakBarn Brewery markup, 2026-12-17: "Put this in all Label slots in the Importer
+// dialog"), word for word with typos corrected: under the Label column name, its box made bigger to fit (2026-12-17: "No, increase the
+// box size"). The page notes say it in one sentence in their first paragraph (2026-12-17: "gives more vertical space")
+const LABELS_TEXT = `Skynet Labels are mandatory and become part of the suggested Skynet name. They are also used as
+      the default for creating a Voice Command, so they should be meaningful and what you would call this. For example, an HLT gas valve
+      could be called HLT Burner, to light a gas burner (a Skynet gas valve can start a Process to light a burner). An HLT Heating Element
+      could be named HLT Element, and that could be used to turn on the heating element. The Label is up to you, but should be plain and
+      what YOU call it.`;
+const pickHeadsOf = (what = '') => `<th>Display Name</th><th class="labelHead">Label${colNote(LABELS_TEXT)}</th><th title="Ticked: the Label is shown on the Tab, as BruControl showed the name">Show${colNote(`Display the ${what}Label on the Tab (screen)`)}</th>`;
 const pickHeads = pickHeadsOf();
 const nameCell = e => `<code class="nmLabel" data-item="${esc(itemKey(e))}">${nmLabel(e, labelOf(e))}</code>`;
 const nameHeads = `<th title="The suggested Skynet name, made with your Label (it changes as you type). Until a Label is typed it is made with the Display Name, greyed.">Skynet Name${colNote('Skynet suggested name (read only now)')}</th><th title="Ticked: this item is imported. Unticked: it is totally left out, also of the file.">Import${colNote('Click to Import', true)}</th>`;
@@ -534,7 +542,7 @@ async function noBlanks(box, { labelsOptional = false, mandatory = false } = {})
   if (!labels.length && !fields.length) return true;
   // only Labels blank: Skip ▶ goes on with them blank (the Display Name is used; OakBarn Brewery, 2026-12-15: "all ticked are transferred
   // to the .json regardless"); a blank detail box must still be filled in (Rule 18.33)
-  const skipped = await tell('Some boxes are blank', `<p>${labels.length ? `${labels.length} Label${labels.length === 1 ? ' is' : 's are'} blank. Every item needs a Label, because it is part of its suggested Skynet name: type one, tick the box to copy the Display Name, or untick Import to leave it out.` : ''}
+  const skipped = await tell('Some boxes are blank', `<p>${labels.length ? `${labels.length} Label${labels.length === 1 ? ' is' : 's are'} blank. Every item needs a Label, because it is part of its suggested Skynet name: type one, or untick Import to leave it out.` : ''}
     ${fields.length ? `${fields.length} other box${fields.length === 1 ? ' is' : 'es are'} blank or still say <b>Pick one…</b>. These answers must be filled in. A box marked <i>(optional)</i> may stay blank.` : ''}</p>
     <p>The blank boxes are marked in red.${fields.length || mandatory ? '' : ' Or <b>Skip</b>: the Display Name is used for each blank Label.'}</p>`, { skip: !fields.length && !mandatory });
   if (skipped) { labels.forEach(b => b.classList.remove('blankLabel')); return true; }
@@ -556,11 +564,12 @@ function itemsHtml(r) {
       settings and puts them in the item's <b>Label</b> in Skynet. The Label can be shown on the Tab just like the Display Name was in BruControl
       (the <b>Show</b> box, ticked as BruControl showed it), and it is also the <b>Label part of the suggested Skynet name</b>.</p>
       <p>Give every item a Label using <b>the words you use when you describe your brewery</b> to someone, like HLT, Mash Tun or Boil Kettle.
-      Tick an item's box to copy its Display Name into its Label box, then change it if you like. Untick <b>Import</b> to leave an item out. The <b>Skynet Name</b> column
+      Each Label starts as its Display Name (or the BruControl name when there is none); change it if you like. Untick <b>Import</b> to leave an item out. The <b>Skynet Name</b> column
       is made with your Label and changes as you type.</p>
       <p><b>Why there is no "tick them all" box:</b> each item must be looked at on its own. A BruControl name is often a code only its
       builder knows, like <code>M_6_B_1</code>, while the Label should say what it is in your brewery, like <i>HLT</i> or <i>HLT Drain Valve</i>.
       Copying every Display Name at once would carry those codes into every Skynet name.</p>
+      
       <ul>
         <li>A Label can have <b>spaces</b>. In the suggested Skynet name a space becomes <code>~</code>, so <i>Mash Tun</i> is <code>Mash~Tun</code>.</li>
         <li>A Label <b>does not have to be different</b> from the others. A Heater, a Temperature Probe and a Valve can all have the Label
@@ -642,6 +651,14 @@ const INSPECTORS_NOTE = `<div class="card tabNote wideNote"><p>BruControl Inspec
       BruControl, but should be what you would call it when talking to a fellow Brewer. If you are not sure, take a guess, as it can be
       changed later regardless. So do your best to put in a plain, understandable Label and not anything cryptic.<br>
       (And Don't Worry, Be Happy: they will be available to import even if you skipped setting the Labels.)</p></div>`;
+// The Inspectors are listed on the first Widgets page (OakBarn Brewery, 2026-12-17: "This page needs to list the Inspectors and they need
+// to be dealt with on a One to one basis, so List them here, but the one by one will be in the import BruControl schema in the Skynet
+// Panel"): a list only; each one is dealt with later, in the Skynet Panel
+const inspectorList = list => !list.length ? '' : `<div class="card"><h3>Your BruControl Inspectors (${list.length})</h3>
+    <p>These are listed here only. Each one is dealt with one at a time later, when you import the rest of your BruControl Schema in the
+      Skynet Panel. Most are not needed in Skynet: a clone of the item does the job.</p>
+    <div class="tabRow"><table class="itemTable"><tr><th>#</th><th>BruControl name</th><th>Display Name</th><th>Tab</th></tr>
+    ${list.map((e, n) => row([`${n + 1}`, esc(e.bru), e.display ? esc(e.display) : '', esc(e.tab)], ['n'])).join('')}</table></div></div>`;
 function widgetsPage(box) {
   const pages = widgetPages(), all = state.r.appItems ?? [];
   if ((state.wPage ?? 0) > pages.length) state.wPage = 0;      // a Tab was left out since: that kind has no page now
@@ -654,7 +671,8 @@ function widgetsPage(box) {
         page${pages.length === 1 ? '' : 's'} give${pages.length === 1 ? 's' : ''} each kind found its Labels, the same way as the items on your boards.</p>
       <div class="tabRow"><table class="itemTable"><tr><th>Skynet Widget</th><th>BruControl Element it comes from</th><th>How many of yours</th></tr>
       ${SKYNET_WIDGETS.map(([w, b]) => row([`<b>${esc(w)}</b>`, b ? esc(b) : '<span class="muted nowrap">New in Skynet - none from BruControl</span>', count(w) || '<span class="muted">0</span>'], ['', '', 'n'])).join('')}</table>${WIDGETS_NOTE}</div>
-      ${(state.r.appHolders ?? []).length ? `<p class="small">These have <b>no Skynet Widget</b> (for example a BruControl <b>Inspector</b>), so they stay a grey <b>Placeholder</b> on their Tab:
+      ${inspectorList(all.filter(e => e.page === 'Inspectors' && widgetKeep(e)))}
+      ${(state.r.appHolders ?? []).length ? `<p class="small">These have <b>no Skynet Widget</b> (for example a BruControl <b>Button</b>), so they stay a grey <b>Placeholder</b> on their Tab:
         ${state.r.appHolders.map(h => `${esc(h.bru)} <span class="muted">(${esc(h.kind)}, ${esc(h.tab)})</span>`).join(', ')}.</p>` : ''}
       ${state.r.globals?.length ? `<p class="small">Your ${state.r.globals.length} BruControl <b>Globals</b> are only listed (on the summary) and dealt with later.</p>` : ''}
       ${pages.length ? '' : '<p>No Application Elements were found on the Tabs you are importing, so there are no Widget pages. Press <b>Next</b>.</p>'}</div>`;
@@ -666,8 +684,9 @@ function widgetsPage(box) {
     <div class="card"><div class="vesWrap"><table class="itemTable"><tr><th>#</th><th>BruControl name</th>${pickHeadsOf('Widget ')}<th>Skynet Widget</th>${nameHeads}<th>Tab</th></tr>
     ${list.map((e, n) => row([`${n + 1}`, esc(e.bru), ...pickCells(e), esc(e.widget), nameCell(e), importCell(e), esc(e.tab)], ['n'])).join('')}</table></div></div>`
     : `<div class="card"><p>Your BruControl <b>${esc(page)}</b>, each now a Skynet <b>${esc(list[0]?.widget ?? 'Widget')}</b>. Give each one a
-      <b>Label</b> (tick the box to copy its Display Name; untick <b>Import</b> to leave one out), and keep <b>Show</b> ticked to show the Label on the Tab. A Widget's suggested
+      <b>Label</b> (it starts as the Display Name; untick <b>Import</b> to leave one out), and keep <b>Show</b> ticked to show the Label on the Tab. A Widget's suggested
       Skynet name is <code>wgt_</code>, its kind, the Label and the Tab ID (Rule 3.14). Fill in every Label (or press <b>Skip</b> on the pop-up to use the Display Name). Then <b>Accept</b>.</p>
+      
       ${bool ? `<p>Each one becomes a Skynet <b>Boolean Widget</b> (Rule 1.20). Pick <b>Becomes</b>: which Boolean Widget it is (Switch, Slider, Checkbox,
       Lighted Button, Push Button, Pulse Button or LED). Each is its own Widget, so once imported a Slider stays a Slider. Pick a <b>Linked
       Device</b> to make it act like a Clone of that Device: turn one ON and the other turns ON too, on any Tab, with no Process. Only your
@@ -758,20 +777,22 @@ export const PRIMARY_TIP = 'The method it starts with in Skynet. The other metho
 const controlHead = `<th title="${PRIMARY_TIP}">Primary Control</th>`;
 // The note on the Pumps page (OakBarn Brewery markup, 2026-12-15), word for word with typos corrected (the ✔ column it showed is gone, 2026-12-17)
 const PUMPS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
-    <p>Pumps are easily imported into Skynet. The Display Name (or the BruControl name when there is none) is copied into the Label, where you can change it.</p>
-    <p>The Label is usually the Voice Command as well (it can be different).</p>
-    <p>The Label is important in Skynet, so it cannot be left blank. Use plain language and something that tells you about it in a year.
-      Do not worry about the suggested Skynet Name.</p></div></div>`;
+    <p>Pumps are easily imported into Skynet. The Display Name (or the BruControl name when there is none) is copied into the Label, where you can change it.
+      The Label is important in Skynet, so it cannot be left blank, as it becomes part of the suggested Skynet Name. Use plain language and something
+      that tells you about it in a year. The Label is usually the Voice Command as well (it can be different). Do not worry about the suggested Skynet Name.</p>
+    </div></div>`;
 // and on the Valves page (OakBarn Brewery, 2026-12-15: "and Valves")
 const VALVES_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
-    <p>Valves are easily imported into Skynet. The Display Name (or the BruControl name when there is none) is copied into the Label, where you can change it.</p>
+    <p>Valves are easily imported into Skynet. The Display Name (or the BruControl name when there is none) is copied into the Label, where you can change it.
+      The Label is important in Skynet, so it cannot be left blank, as it becomes part of the suggested Skynet Name. Use plain language and something
+      that tells you about it in a year. The Label is usually the Voice Command as well (it can be different). Do not worry about the suggested Skynet Name.</p>
     <p>Valve type: as in the Skynet Panel, Electro_Mechanical (switched by its pin) or Manual (turned by hand). Its other settings are set in Skynet, on the Valve when it is clicked.</p>
-    <p>The Label is usually the Voice Command as well (it can be different).</p>
-    <p>The Label is important in Skynet, so it cannot be left blank. Use plain language and something that tells you about it in a year.
-      Do not worry about the suggested Skynet Name.</p></div></div>`;
+    </div></div>`;
 // the same note on the Heating Elements page (OakBarn Brewery, 2026-12-15: "do the same for heater elements and follow this pattern")
 const HEATERS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
-    <p>Electric heaters and coolers are easily imported into Skynet. The Display Name (or the BruControl name when there is none) is copied into the Label, where you can change it.</p>
+    <p>Electric heaters and coolers are easily imported into Skynet. The Display Name (or the BruControl name when there is none) is copied into the Label, where you can change it.
+      The Label is important in Skynet, so it cannot be left blank, as it becomes part of the suggested Skynet Name. Use plain language and something
+      that tells you about it in a year. The Label is usually the Voice Command as well (it can be different). Do not worry about the suggested Skynet Name.</p>
     <p>When BruControl had more than one Element on the same Port (for example a Hysteresis and a PWM), they are combined into one
       Heating Element, shown as <b>HE</b>, with a Label such as Big Mac Heating Element.</p>
     <p>How Skynet treats a Heating Element: one heating element on one Port is <b>one</b> Heating Element Device. How it heats is its
@@ -780,15 +801,14 @@ const HEATERS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
       when it is clicked, or by a Process. A Heating Element can always be turned on and off with a click as well.</p>
     <p><b>Direction</b>, as in the Skynet Panel: <b>Heating</b> (an electric Heating Element) or <b>Cooling</b> (a freezer, glycol valve or chiller, run by Hysteresis to
       cool). A gas burner has its own page next: <b>Gas Burners</b>.</p>
-    <p>The Label is usually the Voice Command as well (it can be different).</p>
-    <p>The Label is important in Skynet, so it cannot be left blank. Use plain language and something that tells you about it in a year.
-      Do not worry about the suggested Skynet Name.</p></div></div>`;
+    </div></div>`;
 // and on the Gas Burners page (OakBarn Brewery, 2026-12-15: gas gets its own page, like the Skynet Panel)
 const BURNERS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
     <p>How Skynet treats a Gas Burner: as in the Skynet Panel, the <b>Gas Valve is the Burner</b>, with its Igniter built in. Its Gas
-      Type, Igniter and Flame Out safety are set in Skynet, on the Gas Burner when it is clicked.</p>
-    <p>The Label is important in Skynet, so it cannot be left blank. Use plain language and something that tells you about it in a year.
-      Do not worry about the suggested Skynet Name.</p></div></div>`;
+      Type, Igniter and Flame Out safety are set in Skynet, on the Gas Burner when it is clicked.
+      The Label is important in Skynet, so it cannot be left blank, as it becomes part of the suggested Skynet Name. Use plain language and something
+      that tells you about it in a year. The Label is usually the Voice Command as well (it can be different). Do not worry about the suggested Skynet Name.</p>
+    </div></div>`;
 function partsPage(box) {
   const page = PART_PAGES[state.partPage ?? 0];
   const ifName = n => state.r.interfaces.find(d => d.name === n);
@@ -799,7 +819,7 @@ function partsPage(box) {
     // devices or widgets here except vessels"): a page lists only what was found; none found = one plain line
     if (!found.length) { box.innerHTML = `<div class="card"><p>No ${esc(page.title)} found. If you have any, they are easy to add in Skynet.</p></div>`; return p; }
     box.innerHTML = `<div class="card">${page.kind === 'pump' ? PUMPS_NOTE : page.kind === 'heater' ? HEATERS_NOTE : page.kind === 'burner' ? BURNERS_NOTE : page.kind === 'valve' ? VALVES_NOTE : `<p>Every <b>${esc(page.one)}</b> found on the ports of your Interfaces (boards), on the Tabs you are importing.
-        Check each line: give it a <b>Label</b> (or tick to copy its Display Name; untick <b>Import</b> to leave it out), and pick every detail. The ones filled in are guesses from
+        Check each line: check its <b>Label</b> (it starts as the Display Name; untick <b>Import</b> to leave it out), and pick every detail. The ones filled in are guesses from
         the names, so change any that are wrong. Every list is the Skynet Panel's own list, with the same words. Only a box marked <i>(optional)</i> may stay at <b>Pick one…</b>. An item on the wrong page can be moved with <b>Belongs on</b>. Then <b>Accept</b>.</p>`}
       ${page.methods ? `<p><b>Primary Control:</b> how each ${esc(page.one)} is run, as in the Skynet Panel${page.kind === 'heater' || page.kind === 'burner'
         ? ': the method it starts with, the only one the Importer needs (the others can be picked at any time in Skynet; <b>Direct</b> is full on or off)'
@@ -1256,7 +1276,8 @@ $('#saveBtn').onclick = async () => {
       ${r.scripts || r.bruElements ? `<p>${r.scripts} BruControl Script(s) and ${r.bruElements} Element(s) are carried in the file as they were, ready to be turned into Processes in a later step.</p>` : ''}
       ${r.vessels?.length ? `<p>Vessels found: ${r.vessels.length} (${r.vessels.map(esc).join(', ')}). The Setup Interview can start from them.</p>` : ''}
       <p>Pictures and sounds: ${r.mediaFiles} copied into <b>${esc(r.mediaFile)}</b> (and <b>${esc(r.mediaLatest)}</b>)${r.mediaMissing ? `, ${r.mediaMissing} not found on this computer` : ''}${r.mediaTooBig ? `, ${r.mediaTooBig} left out (too big for one file)` : ''}. Open it the same way in the Skynet Panel to put them in its pictures and sounds folders.</p>
-      <p>Next: <b>Launch Skynet</b> (at the top), then in the Skynet Panel open <b>Schema.json</b> and click <b>Open a Schema file</b>.</p>`;
+      <p class="launchRow"><span>Next: <b>Launch Skynet</b> to open the Skynet Panel (the Importer closes).</span> <button type="button" class="launchBtn" id="launchSkynet2"><img src="/favicon.svg" alt=""> Launch Skynet</button></p>`;
+    $('#launchSkynet2').onclick = launchSkynet;
     box.classList.remove('hidden');
   } catch (e) { toast(e.message); }
   finally { b.disabled = false; b.textContent = '💾 Export the file'; }
@@ -1430,4 +1451,10 @@ function headHelp(root) {
 new MutationObserver(() => headHelp($('#convBody'))).observe($('#convBody'), { childList: true, subtree: true });
 // Launch Skynet, in the top bar on every page (OakBarn Brewery, 2026-12-16: "rather than open the Folder, an Icon to launch Skynet" ...
 // "move that icon to the menu bar at the top and not after the export")
-$('#launchSkynet').onclick = async () => { try { await api('POST', '/api/launch-skynet'); toast('Skynet is starting: its window opens in a moment'); } catch (e) { toast(e.message); } };
+// Launch Skynet (at the top, and beside Next on the Export page) also closes the Importer (OakBarn Brewery, 2026-12-17: "Launching
+// Skynet Panel should close the Importer as well")
+async function launchSkynet() {
+  try { await api('POST', '/api/launch-skynet'); } catch (e) { return toast(e.message); }
+  document.body.innerHTML = '<main><h1>Skynet is starting.</h1><p>Its window opens in a moment, and the Importer is closed. Your answers are kept.</p></main>';
+}
+$('#launchSkynet').onclick = launchSkynet;
