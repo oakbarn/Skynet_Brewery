@@ -359,8 +359,8 @@ the pictures and sounds that came with it (they are copied; yours stay where the
 
 The Importer is part of the Skynet Windows Setup .exe (one Setup, not a second one). Run it on the computer that has BruControl:
 the Importer must be on the same computer as BruControl. The Setup asks **"Will you import a BruControl configuration on this computer?"** Under the question it says: "If you are a BruControl Brewer and want to import a BruControl .brucfg Configuration File, answer Yes. If you are not a BruControl Brewer, answer No." Yes adds the **Skynet BruControl
-Importer** shortcut to your Desktop, the Start menu and the Import folder (`C:\Brewing\Import`); No leaves it out, and you can run Setup again to add it later. On an update, the answer you gave last time is the default. If you answered Yes, the last Setup page has two tick boxes, **Start the Skynet Brain and open the Skynet Panel now** (ticked) and **Start the BruControl
-Importer now**: only one can be ticked, so only one program starts. Setup never clears the Importer's answers: use **Restart Fresh**
+Importer** shortcut to your Desktop, the Start menu and the Import folder (`C:\Brewing\Import`); No leaves it out, and you can run Setup again to add it later. On an update, the answer you gave last time is the default. If you answered Yes, the last Setup page has two tick boxes, **Start the Skynet Brain and open the Skynet Panel now** and **Start the BruControl
+Importer now** (ticked, so the Importer opens when you click Finish): only one can be ticked, so only one program starts. Setup never clears the Importer's answers: use **Restart Fresh**
 in the Importer. The Skynet Setup
 always makes the Import folder, as BeerSmith or other programs may save their files there too.
 
