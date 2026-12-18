@@ -9119,7 +9119,7 @@ function manifoldGridDialog({ build = true, importer = null, addVessel = null } 
     function draw() {
       pic.innerHTML = mgSvg(m, { sel: pick, from, media });
       const pr = mgProblems(m); probs.replaceChildren(...pr.map(t => h('div', { class: 'warnTxt' }, '⚠ ' + t)));
-      del.disabled = !pick; bld.disabled = !!pr.length;
+      del.disabled = !pick;
       const hz = !!m.hoseNext;
       pipeBtn.classList.toggle('on', mode === 'line' && !hz); hoseBtn.classList.toggle('on', mode === 'line' && hz);
       leftBtn.disabled = rightBtn.disabled = !pickedTop();
@@ -9224,7 +9224,11 @@ function manifoldGridDialog({ build = true, importer = null, addVessel = null } 
     const done = async v => { try { await mgKeep(m); } catch (e) { toast('The grid was not kept: ' + e.message, true); } dlg.close(); dlg.remove(); res(v); };
     close.onclick = x.onclick = () => done(null);
     dlg.oncancel = ev => { ev.preventDefault(); if (from) { stopLine(); draw(); } else done(null); };
-    bld.onclick = () => done(m);
+    // ✔ Use this / 🔨 Build is never greyed: with a problem left, a click says what it is (OakBarn Brewery, 2026-12-18: "I could not get
+    // the use button to do anything")
+    bld.onclick = () => { const pr = mgProblems(m); if (!pr.length) return done(m);
+      toast(`${build ? 'Not built' : 'Not used'} yet: ${pr[0]}${pr.length > 1 ? ` (${pr.length} problems, listed under the grid)` : ''}`, true);
+      probs.scrollIntoView({ block: 'nearest' }); probs.classList.remove('mgFlash'); void probs.offsetWidth; probs.classList.add('mgFlash'); };
     const btns = h('span', { class: 'dlgBtnGroup' }, bld, close, x);
     dlg.append(h('div', { class: 'bar dlgBar' }, h('h3', {}, '▦ Manifold Grid ', helpIcon(['manifold-grid'], () => done(null))), h('span', { class: 'spacer' }), btns),
       tools, h('div', { class: 'bar' }, del, hBtn, vBtn, leftBtn, rightBtn, pipeBtn, hoseBtn, impF, fromImp, open, saveF, clear, fileIn), note, pic, probs);
@@ -20704,7 +20708,10 @@ async function setupInterview({ first = false } = {}) {
         // the vessel ➕ Build a vessel added is done: back to the Manifold page and its grid
         if (n > at) while (qs[n] && importFilled.has(qs[n].id) && answered.has(qs[n].id)) n++;      // the imported pages (one exception to No Auto Skip)
         if (gridBack && qs[at]?.id.startsWith(gridBack) && !qs[n]?.id.startsWith(gridBack)) { gridBack = null; const j = qs.findIndex(x => x.id === 'mfPick'); if (j >= 0) { at = j; draw(); queueMicrotask(guard(openGrid)); return; } }
-        at = n; draw(); };      // ◀ Back from a joined page goes past its branch
+        // the Manifold Grid is part of the page chain (OakBarn Brewery, 2026-12-18: "back went here not the previous screen ... So one was
+        // missing"): Next ▶ or ◀ Back onto Pick a Pre-Made Manifold, or Draw my Own with Draw my Own ticked opens the grid on it again
+        const toGrid = n !== at && qs[n]?.id === 'mfPick' && a.mfPick === 'own';
+        at = n; draw(); if (toGrid) queueMicrotask(guard(openGrid)); };      // ◀ Back from a joined page goes past its branch
       // a step is green when every question in it is answered; a click goes to its first open question
       const firstOf = (s, open) => { const i = qs.findIndex(x => x.step === s && (!open || !isGreen(x, qs, answered))); return i < 0 ? (open ? firstOf(s, false) : qs.length) : i; };
       const strip = h('ol', { class: 'nsiSteps' }, ...steps.map((s, i) => stepShut(s, qs) ? h('li', { class: (i === now ? 'now ' : '') + 'setupNoSkip setupNoStep', title: shutTip(s) }, s)
@@ -20727,6 +20734,9 @@ async function setupInterview({ first = false } = {}) {
       // vessel build and add 1 to the number of vessels"): one more Hot Side vessel, its pages, then back to the grid (what is drawn is kept)
       const openGrid = async () => {
         const r = await manifoldGridDialog({ build: false, importer: gridImport, addVessel: true }); ctx.defaults = S.config.brewDefaults;
+        // ✔ Use this keeps the grid and goes on to the next page; Close and ✕ stay on this page
+        if (r && r !== 'vessel') { const j = shownQuestions(a, ctx).findIndex(x => x.id === 'mfPick');
+          if (j >= 0) { a.mfPick = 'own'; ticked.set('mfPick', 'own'); skipped.delete('mfPick'); answered.add('mfPick'); persist(); at = j + 1; } return draw(); }
         if (r !== 'vessel') return draw();
         const n = vesselCountOf(a.vesselCount) ?? 0;
         if (n < 2) { toast('With one vessel, change How many Hot Side vessels on the Brewery step instead.', true, 6000); return draw(); }

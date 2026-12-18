@@ -96,3 +96,11 @@ test('his picture row, Tee and Elbow pictures turned to their lines, and Hose li
   assert.ok(mgPlan(m).runs.some(x => x.hose));
   assert.match(mgPicOf({ code: 'FM' }).src, /Fitting_Flow_Meter/);
 });
+test('Use this is never greyed and the grid is part of the Interview page chain (2026-12-18)', async () => {
+  const fs = await import('node:fs');
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(app, /bld\.disabled = !!pr\.length/);            // greyed Use this did nothing when clicked
+  assert.match(app, /Not used'\} yet: \$\{pr\[0\]\}/);                   // a click with a problem left says what it is
+  assert.match(app, /const toGrid = n !== at && qs\[n\]\?\.id === 'mfPick' && a\.mfPick === 'own'/);      // Next or Back onto it opens the grid
+  assert.match(app, /if \(r && r !== 'vessel'\) \{ const j = shownQuestions\(a, ctx\)\.findIndex\(x => x\.id === 'mfPick'\)/);      // Use this goes on
+});

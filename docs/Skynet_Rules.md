@@ -4132,6 +4132,10 @@ would sit over them (2026-12-17: "Sound Icon and Emergency Off cover Use button.
   circles that could be imported"): 💾 Save file / 📂 Open file… as plain JSON (skynetManifoldGrid, circles with name, code, col, row,
   lines as pairs of names, dir H or V on a valve); Help 254 has the words to give an outside AI with a picture of a drawing. What can not be put on the grid
   is listed; the rest is kept.
+- **In the Interview's page chain** (OakBarn Brewery, 2026-12-18, typos fixed: "I could not get the use button to do anything ... back went
+  here not the previous screen ... So one was missing"): with Draw my Own ticked, Next ▶ or ◀ Back onto Pick a Pre-Made Manifold, or Draw
+  my Own opens the grid on it again; ✔ Use this keeps it and goes on to the next page; Close and ✕ keep it and stay on that page.
+  ✔ Use this and 🔨 Build are never greyed: with a problem left, a click says the first one in red and the list under the grid blinks.
 Help 254 (and French). Checked against both programs: the BruControl Import makes no Manifold Grid; nothing changes there.
 
 5.49 **The Skynet Motorized 3-Way L-Port Ball Valve** (OakBarn Brewery, 2026-12-13: "we have to have the different Port outlays for 2
@@ -10501,3 +10505,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-18: Rule 2.26 changed (OakBarn Brewery: "Maybe this over ride should only be for Time waits"; "a different override button maybe Advance without waiting"): the Override button shows by itself only on time waits; a wait on a temperature or reading shows Advance without waiting; a wait for a person shows neither. Help 96 (and French).
 - 2026-12-18: Added Rule 16.18 Testing: Restart Step and Restart Process (OakBarn Brewery). Rule 17.27 and 2.26 changed the same day. The Brew Day's Mash Step 1 now says its words, then asks for the Mash hops, then starts its timer (BrewDay_Flow and the Mash Templates; a BrewDay_Flow already on the Brain is fixed once, lib/flowcatchup.js). Help 100 (and French).
 - 2026-12-18: Rule 15.4 changed (OakBarn Brewery: "If BruControl was a Yes, then the default to open after the finish of the install should be defaulted to the BruControl Importer"): when the Importer question is answered Yes, the Setup Finish page starts with **Start the BruControl Importer now** ticked and the Panel box unticked; with No the Panel box is ticked as before. Full and Update Setup (one script). Help 143 and French. (thread "Open the Importer after Setup when chosen")
+- 2026-12-18: Rule 5.48 amended (OakBarn Brewery: "I could not get the use button to do anything"; "back went here not the previous screen"): the Interview's Manifold Grid is part of the page chain (Next ▶ / ◀ Back onto Draw my Own opens it, ✔ Use this goes on to the next page), and ✔ Use this / 🔨 Build is never greyed: with a problem left it says what it is. Help 248 (and French).
