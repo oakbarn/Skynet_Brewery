@@ -48,11 +48,14 @@ que vous choisissiez autre chose, et la ligne jaune au-dessus de la grille dit q
    d'autres.
 2. **Déplacer un cercle** : cliquez-le (il prend un anneau jaune), puis cliquez un autre point gris : il s'y déplace, avec ses lignes.
    Cliquez-le de nouveau pour enlever l'anneau jaune. (Pas quand ▬ Pipe ou 〰 Hose est choisi : les clics servent alors aux lignes.)
+   Choisir une image ou un outil en haut enlève aussi l'anneau jaune : le clic suivant pose l'image et ne déplace jamais le cercle.
 3. Cliquez **▬ Pipe** (ou **〰 Hose**), puis **double-cliquez** où il commence et **double-cliquez** où il finit, comme sur le Build Tab :
    chaque bout saute au cercle ou au point gris le plus proche (un point gris devient un Joint), et une ligne pointillée suit la souris. Avec une ligne choisie, Pipe ou
    Hose change aussi cette ligne. Une ligne Hose est verte et en pointillés, et elle est construite en tuyau souple. Une ligne entre deux cercles qui ne sont ni sur la même rangée ni
    sur la même colonne tourne une fois (un coude). Échap arrête une ligne.
 4. Cliquez un cercle ou une ligne pour le choisir, puis **🗑 Delete** (ou la touche Suppr). Les lignes d'un cercle partent avec lui.
+   **↶ Undo** (ou **Ctrl+Z**, **⌘+Z** sur un Mac) remet le dernier changement : un Delete, un déplacement, une ligne, un Clear ou un
+   fichier ouvert. Appuyez encore pour revenir d'un pas de plus (jusqu'à 50, tant que la grille est ouverte). Une cuve effacée par erreur revient avec ses lignes.
 5. Une vanne (EV, MV, CV) choisie : **↔ Horizontal** ou **↕ Vertical** règle dans quel sens elle est posée (une flèche s'affiche près
    de son cercle). Ses lignes partent de ce côté : une ligne qui doit tourner tourne après la vanne. Appuyez encore pour laisser ses
    lignes décider. Les touches **H** et **V** font de même.
@@ -61,8 +64,12 @@ que vous choisissiez autre chose, et la ligne jaune au-dessus de la grille dit q
    liste des ports montre d'abord les ports du fichier de l'Importer pour cette interface (marqués imported), puis ses autres ports
    libres. **No Port** l'enlève.
 
-Ce qui ne va pas encore s'affiche sous la grille avec un ⚠, et **🔨 Build** attend que ce soit corrigé. Une vanne (EV, MV, CV) doit
-être sur une ligne droite, pas dans un virage : mettez plutôt un Joint au virage.
+Ce qui ne va pas encore s'affiche sous la grille avec un ⚠, et **🔨 Build** attend que ce soit corrigé : un clic montre alors chaque
+problème sur une fenêtre rouge qui reste jusqu'à **✔ Acknowledge**, et chaque cercle qui a un problème reçoit un anneau rouge qui
+clignote. Une vanne motorisée ou manuelle (EV, MV) peut être là où un Pipe tourne : 🔨 Build met un coude au virage et la vanne sur le
+Pipe droit à côté (dans le sens de son ↔ ou ↕, sinon le Pipe le plus long), comme sur le Build Tab. Entre deux Hoses, la vanne reste sur
+son point, car un tuyau souple se plie. Un clapet ou un débitmètre (CV, FM) doit être là où le Pipe est droit : déplacez-le, ou mettez un
+Joint au coin.
 
 ## Ce que fait Build {#what-build-does}
 

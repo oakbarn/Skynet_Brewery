@@ -44,20 +44,26 @@ something else, and the yellow line over the grid says what to click next.
 
 1. Click a picture (or pick from a list), then click a grey dot of the grid to put it there. Keep clicking to put more.
 2. **Move a circle**: click it (it gets a yellow ring), then click another grey dot: it moves there, its lines with it. Click it
-   again to take the yellow ring off. (Not while ▬ Pipe or 〰 Hose is picked: then clicks are for lines.)
+   again to take the yellow ring off. (Not while ▬ Pipe or 〰 Hose is picked: then clicks are for lines.) Picking a picture or a tool above
+   also takes the yellow ring off, so the next click puts the picture and never moves the circle.
 3. Click **▬ Pipe** (or **〰 Hose**), then **double-click** where it starts and **double-click** where it ends, as on the Build Tab: each
    end jumps to the nearest circle or grey dot (a grey dot becomes a Joint), and a dashed line follows the mouse in between. With a line picked, Pipe or Hose
    changes that line too. A Hose line is green and dashed, and is built as a hose. A line between two circles that are not on one row or column turns once
    (an Elbow). Esc stops a line.
 4. Click a circle or a line to pick it, then **🗑 Delete** (or the Delete key). A circle's lines go with it.
+   **↶ Undo** (or **Ctrl+Z**, **⌘+Z** on a Mac) puts back the last change: a Delete, a move, a line, a Clear or a file opened. Press it
+   again to go back one more step (up to 50, while the grid is open). A vessel deleted by mistake comes back with its lines.
 5. A valve (EV, MV, CV) picked: **↔ Horizontal** or **↕ Vertical** sets which way it sits (an arrow shows by its circle). Its lines
    leave it that way: a line that has to turn turns after the valve. Press it again to let its lines decide. The **H** and **V** keys do the same.
 6. With **⚙ Properties** picked, **double-click** a circle to see and set its properties: its **Label**, which way a valve sits, and a
    Motorized Valve (EV) or a Pump (P) its **Interface** and **Port**. The Port list shows the
    Ports from the Importer's file for that Interface first (marked imported), then its other free Ports. **No Port** takes it off.
 
-What is still wrong shows under the grid with a ⚠, and **🔨 Build** waits until it is fixed. A valve (EV, MV, CV) must sit on a
-straight line, not on a turn: put a Joint at the turn instead.
+What is still wrong shows under the grid with a ⚠, and **🔨 Build** waits until it is fixed: pressing it then shows every problem on a
+red pop-up that stays until **✔ Acknowledge**, and each circle with a problem gets a blinking red ring. A Motorized or Manual Valve
+(EV, MV) may sit where a Pipe turns: 🔨 Build puts an Elbow at the turn and the valve on the straight Pipe beside it (the way its ↔ or ↕
+says, else the longer Pipe), as on the Build Tab. Between two Hoses a valve stays on its point, because a Hose bends. A Check Valve or
+Flow Meter (CV, FM) must sit where the Pipe runs straight: move it, or put a Joint at the corner.
 
 ## What Build does
 
