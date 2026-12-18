@@ -7069,6 +7069,39 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
 (thread "Plan the BruControl config importer", Help 143; plan: docs/BruControl_Importer_Plan.md)
 ---
 
+15.5 **Import my Tabs and Processes** (OakBarn Brewery, 2026-12-18, spelling fixed: "start on the sandbox import things ... convert
+[the] Workspaces to Tabs and his Scripts to Processes. The vessels and all that were in the original import and Schema will be the basis
+for his Skynet .brucfg Schema, and use the name of the .brucfg as the default, but allow the user to change it before merging the vessels,
+Interfaces, manifolds with the other import items"). The later part of the import (Importer sandbox, Later_Pages.md and
+Sandbox_Schema_Plan.md), in the Skynet Panel:
+  1. **Where:** ☰ Menu > **📥 Import my Tabs and Processes**, Admins only, shown only once an Importer's file has been opened (the Setup
+     Interview's .brucfg import; OakBarn Brewery, 2026-12-17: "only if the user has imported a BruControl file"). It reads that file's
+     `bru` part (Rule 15.4).
+  2. **Page 1, the name:** the new Schema's name starts as the .brucfg file's own name (abenaki.brucfg -> abenaki) and can be changed;
+     **Start from** picks the Schema it is a copy of (the loaded one to start: the one the Setup Interview built from the import, with its
+     vessels, Interfaces, manifolds, pipes and Processes). Nothing is made until ✔ Make the Schema.
+  3. **Page 2:** a tick for each Workspace (Tab) and each Script (all ticked to start).
+  4. **Page 3, the Globals:** each BruControl Global with its Display Name, Tab, how many Scripts use it, **Becomes** (gGlobal, Both, Widget,
+     Leave out; the suggestion of Rule 15.4 to start) and its gGlobal name (the Kind's start, Rule 1.24). Both and Widget put the gGlobal on
+     its Tab where BruControl had it (Rule 1.19: a gGlobal may sit on a Tab to view or set by hand).
+  5. **✔ Make the Schema** makes a **new** Schema (Rule 9.17: the one it starts from is never changed; a name already used gets #2):
+     - each Workspace becomes a new Tab; a Tab name already used gets the next number (Brew Day 2) and a Tab ID already used a free one
+       (Rule 3.2), and every imported name ending in the old Tab ID follows it.
+     - an imported Device on the **same Interface and Port** (and 1-Wire Index) as one in the Schema it starts from **is** that Device
+       (Rule 6.1, one Port one Device; the Setup Interview's answers are newer): a **Clone** of it stands where BruControl had it. The
+       Interface is the same when its name is the same, else its Interface ID, else its network address. Any other item comes in as the
+       Importer made it; an Interface only the imported items use is added.
+     - each ticked Script becomes a **Process** (its name with _ for spaces; a name already used gets _1, Rule 9.17). Fixed rules only, no
+       AI (OakBarn Brewery, 2026-12-17: "It all needs to be independent of AI"): names by BruControl ID, the Skynet style (Rule 15.1), Offset
+       signs (Rule 6.19), degree signs on °F probes (Rule 2.59), `call` / `return` as goto with a back variable, `wait <test> <ms>` as a
+       loop that waits until it is true or the time is up, `start` / `stop` of a Script named without quotes. A line that still can't be
+       read, or names something the new Schema does not have, is kept as a comment marked **⚠** with the reason; an `if` keeps its place as
+       `if false`, so what it guarded never runs. The Process's first lines say where it came from and how many lines are marked.
+     - **Auto Start is never turned on**: the Scripts that had it are listed, to add once checked.
+  6. **Page 4** lists what was made and each Process's ⚠ count, with **Load it now**. Every Process is to be checked, then tested with
+     Testing on, before a real brew.
+  (thread "Convert Abenaki Workspaces and Scripts on import", Help 258)
+
 ## 16. The Brew Process
 
 16.1 **The Standard Skynet Brew Process** (Fritz, 2026-10-30; changed 2026-11-07): a brew day is a **list of premade major
@@ -9324,6 +9357,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-18: Rule 15.5 added (OakBarn Brewery: "convert [the] Workspaces to Tabs and his Scripts to Processes ... use the name of the .brucfg as the default, but allow the user to change it before merging"): ☰ Menu > 📥 Import my Tabs and Processes makes a new Schema from the one the Setup Interview built, with the Importer's Workspaces as Tabs (a Device on the same Port shown as a Clone), each Global as picked, and the Scripts as Processes by fixed rules (⚠ on each line still to fix). Rule 15.4: the import file's Globals carry where they stood. Help 258.
 - 2026-12-18: Rule 17.5 changed (OakBarn Brewery, his Drops tab markup with Browser Voice and Audio File ticks on each alert; "Browser voice will be the default"): each boil alert and each alert a Process sends has a Browser Voice tick (ticked to start) and an Audio File tick; ticking Audio File opens the blue Add Audio File pop-up ("Click add audio": the alert's row, the usual sound list, 1 Copy words / 2 Open voice site / 3 Put the file here); both = file then voice; Audio File with no file = the browser's voice. Kept with the Recipe. Fixed with it: 1 Copy words now puts the words on the clipboard on the Brain's plain http address too (it did nothing there); on brew day the Brain now tells every screen whether the alert's voice file is there (it never did, so a voice file never played on brew day). Help 99 (and French). Checked against both programs: the BruControl Import has no hop alerts.
 - 2026-12-18: Rule 6.46 point 6 changed (OakBarn Brewery, his 6.3 Vessel parts picture: "Make wider and add Fermentors with a DDLB of which One to select. And if only one a Tick Box. IF BK, HLT or MLT is more than One a DDLB to select which one"; "So make it wide enough so if all 4 had more than one 4 DDLBs"; "It all needs to be independent of AI"): Fermentors column; drop down of which vessel where a kind has 2 or more, else a Tick; wider pop-up; Ferm<n> rows to Fermentor n by fixed rules; fermentor Devices picked from them. Help 248 (and French). Checked against both programs: Setup Interview only; the Importer's file is unchanged. (thread "Add guidance to the import vessel pop-up")
 - 2026-12-18: Rule 6.46 point 10 changed (OakBarn Brewery, his 4.25 picture of How is Fermentor 1 cooled?: "Blue Pop Up Here as well about Skynet Control or manual and explanation of Dead Band Control in Skynet (2 Ports), and is there are a Heat and Cool like Abenaki, pre select Dead Band for the user"; "It all needs to be independent of AI"): the Importer marks a fermentor whose Heat and Cool share one probe (its Fermentor Control, Rule 6.30) Dead Band and Skynet Control, by fixed rules (fermentor number in the names, else order); the Interview sets that fermentor's Skynet Control? and Method of Control from it once each interview and shows a blue pop-up with ✔ Acknowledge explaining Skynet Control, Manual Control and Dead Band Control. Help 248 (and French). Checked against both programs: the Importer writes the mark in its file's vessels, the Setup Interview reads it. (thread "Add guidance to the import vessel pop-up")

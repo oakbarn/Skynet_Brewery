@@ -1,0 +1,42 @@
+# Import my Tabs and Processes
+
+After the Setup Interview has built your brewery from your **.brucfg import** (your vessels, Interfaces and manifolds), this brings in the
+rest of your old setup: your own Tabs and your Scripts, turned into Skynet Processes. It makes a **new** Schema. The Schema you have is not
+changed.
+
+Open it from **☰ Menu > 📥 Import my Tabs and Processes** (Admins). It shows once an Importer's file has been opened.
+
+## Page 1: the name
+
+- **New Schema name** starts as your .brucfg file's name (abenaki.brucfg gives abenaki). Change it to what you like.
+- **Start from** is the Schema the new one is a copy of: its vessels, Interfaces, manifolds, pipes and Processes. It starts on the one
+  loaded now, the one the Setup Interview built.
+
+## Page 2: Tabs and Scripts
+
+A tick for each of your Tabs and each Script. Untick one to leave it out.
+
+## Page 3: Globals
+
+Each Global starts on what its use suggests. Pick what it **Becomes**:
+
+- **gGlobal**: a value only Processes use.
+- **Both**: a gGlobal shown on its Tab, where it was.
+- **Widget**: shown on its Tab, where it was, for you to see or type.
+- **Leave out**: not brought in.
+
+The **gGlobal name** starts with its Kind (gV_ gS_ gT_ gD_ gB_); change the rest if you like.
+
+Click **✔ Make the Schema**.
+
+## What you get
+
+- Each of your Tabs is a new Tab. A name already used gets a number (Brew Day 2).
+- A Device on the same Interface and Port as one in the Schema you started from **is** that Device: a Clone of it stands where yours
+  was. Everything else comes in as the Importer made it.
+- Each Script is a **Process**, made by fixed rules. A line Skynet can't read yet, or one that names an item the new Schema does not have,
+  is kept as a comment marked **⚠** with the reason. An **if** on such a line becomes **if false**, so what it guarded does not run. Open
+  the Process and search for ⚠ to fix them.
+- **Auto Start is never turned on.** The Scripts that had it are listed: add them to Auto Start once they are checked.
+
+Page 4 lists it all, with **Load it now**. Check each Process, then test it with **Testing** on before a real brew.
