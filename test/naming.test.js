@@ -348,3 +348,9 @@ console.log('naming tests passed');
   assert.match(n.pinLabel('R2', 'opta'), /Relay 2 +\(relay\)/);
   console.log('Arduino Opta tests passed');
 }
+
+// a Suggested Name never starts with a number (OakBarn Brewery, 2026-12-18: "OK how about One-Wire")
+{ assert.equal(suggestName({ iface: 'LR', port: '1w1_4', label: 'Ferm1 Temp', tab: 'FE' }), 'LR1w1_4_Ferm1~Temp_FE');
+  assert.equal(suggestName({ iface: '', port: '1w1_4', label: 'Ferm1 Temp', tab: '' }), 'OneWire1_4_Ferm1~Temp');
+  assert.equal(suggestName({ iface: '', port: '17', type: 'digitalOut', code: 'Pump', label: 'X' }), 'P17_DO@Pump_X');
+  console.log('no leading number tests passed'); }

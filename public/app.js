@@ -8140,7 +8140,9 @@ function addNewFirst(sel) {
 // an Interface with no ID yet (Fritz, 2026-11-05: a Suggested Name came out as 22_E_L_Vlv_MBV1__BR) uses the ID the Brain gives it on
 // the next save (Rule 3.2: the first letters of its Name), so the name still starts with it (Rule 3.1)
 const ifaceIdOf = dev => { const ds = S.config.devices || [], d = ds.find(x => x.name === dev); return !d ? '' : d.id || defaultInterfaceId(d.name, ds.filter(x => x !== d).map(x => x.id)); };
-const tabIdOf = tab => L().workspaces.find(w => w.name === tab)?.id || '';
+// the Setup Interview's ⚙ Set: its own Tabs (Brew House, Fermentor), not the loaded Schema's, so a Fermentor Device's name ends _FE
+// (OakBarn Brewery, 2026-12-18, his Fermentor 1 probe: the Suggested Name had no Interface ID and no Tab ID)
+const tabIdOf = tab => (((ivDevice && draft?.workspaces) || L().workspaces || []).find(w => w.name === tab)?.id || '');
 const ANALOG_TEMP = ['ntc', 'lm35', 'tmp36'];      // temperature sensors on an analog pin
 const isOneWire = e => e.type === 'temperature' && (!e.sensor || e.sensor === 'ds18b20');
 // ---- 1-Wire circuits (OakBarn Brewery, 2026-11-19, Rule 6.37): a circuit is one pin on one Interface, and one Interface can have
@@ -10293,9 +10295,18 @@ async function newDeviceDialog(e, hint, what) {
         }
         if (missing) throw new Error(missing);
         // a name Skynet filled in earlier (before the Interface and Port were Confirmed, say) is not the user's own: it takes the Suggested Name now
+        // an Imported Port picked: its Interface and Port, even when the hidden Interface line lost them (2026-12-18: a 1-Wire probe's
+        // name came out with no Interface ID)
+        { const s = body.querySelector('select[data-k="_ivPort"]'), o = ivPorts && s?.value && ivPorts.opts.find(p => p.key === s.value);
+          if (o && !work.device) { work.device = o.device; if (o.probeIndex) { work.probeIndex = o.probeIndex; work.owCircuit = o.owCircuit || 1; } else if (o.channel !== undefined) work[port[0]] = String(o.channel); } }
         const sug = devSug(work), name = noSpaces(ivSaved && work.name ? work.name : !work.name || autoNames.has(work.name) ? sug : work.name);
         if (!name) throw new Error('Type a Label (or a Name)');
-        const bad = typedNameError(name, { suggestion: sug, was: e.name, what: 'Device' }); if (bad) throw new Error(bad);     // @ ~ only in the Suggested Name
+        // a refused name: its Name box shows, so it can be changed there (OakBarn Brewery, 2026-12-18: "Name is not even there for me to change")
+        const bad = typedNameError(name, { suggestion: sug, was: e.name, what: 'Device' });
+        if (bad) { const nb = body.querySelector('[data-k="name"]'), cell = nb?.closest('#dlgBody > *');
+          for (const y of [cell, cell?.previousElementSibling, nb]) y?.classList?.remove('hidden');
+          if (nb && !nb.value) nb.value = name;
+          throw new Error(bad); }     // @ ~ only in the Suggested Name
         if (nameTaken(name, e)) throw new Error(`The name ${name} is already used. Device names must be unique.`);
         const err = xt ? null : portError({ ...e, ...work, name }, e, ivImported && !!wireKey(work) && wireKey(work) === importedKey); if (err) throw new Error(err);
         if (name !== sug && !ivSaved && !confirm(OWN_NAME_WARNING(name, sug))) { work.name = name; continue; }      // a SAVED one: ✏ Change Name checked it
