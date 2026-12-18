@@ -66,8 +66,10 @@ que vous choisissiez autre chose, et la ligne jaune au-dessus de la grille dit q
 
 Ce qui ne va pas encore s'affiche sous la grille avec un ⚠, et **🔨 Build** attend que ce soit corrigé : un clic montre alors chaque
 problème sur une fenêtre rouge qui reste jusqu'à **✔ Acknowledge**, et chaque cercle qui a un problème reçoit un anneau rouge qui
-clignote. Une vanne (EV, MV, CV) sur un Pipe doit être là où le Pipe est droit, pas dans un coin : déplacez-la, ou mettez un Joint au
-coin. Entre deux Hoses, une vanne peut être dans un virage, car un tuyau souple se plie.
+clignote. Une vanne motorisée ou manuelle (EV, MV) peut être là où un Pipe tourne : 🔨 Build met un coude au virage et la vanne sur le
+Pipe droit à côté (dans le sens de son ↔ ou ↕, sinon le Pipe le plus long), comme sur le Build Tab. Entre deux Hoses, la vanne reste sur
+son point, car un tuyau souple se plie. Un clapet ou un débitmètre (CV, FM) doit être là où le Pipe est droit : déplacez-le, ou mettez un
+Joint au coin.
 
 ## Ce que fait Build {#what-build-does}
 

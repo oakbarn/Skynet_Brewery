@@ -9349,7 +9349,7 @@ function gridBuild(m, ws) {
   for (const p of P.points) {
     const dirs = p.arms.map(a => a.d);
     if (p.what === 'check') { checkOn(p, dirs); out.items++; continue; }
-    const fitTpl = { elbow: 'Elbow_90', tee: 'Tee', cross: 'Cross' }[p.what];
+    const fitTpl = { elbow: 'Elbow_90', elbowItem: 'Elbow_90', tee: 'Tee', cross: 'Cross' }[p.what];
     if (fitTpl) { fit(fitTpl, p.at, dirs).forEach((e, i) => ends.set(endKey(p.key, dirs[i]), e)); continue; }
     if (p.what === 'end' || p.what === 'itemEnd') { for (const d of dirs) ends.set(endKey(p.key, d), open(p.at)); if (p.what === 'itemEnd') later.push(p); continue; }
     if (p.what === 'hosed') { for (const d of dirs) ends.set(endKey(p.key, d), open(add(p.at, d, 95))); later.push(p); continue; }
@@ -9357,18 +9357,19 @@ function gridBuild(m, ws) {
   }
   for (const r of P.runs) run(ends.get(endKey(r.a, r.aDir)), ends.get(endKey(r.b, r.bDir)), !!r.hose);
   // the valves on a straight line: cut into their pipe (Rule 5.26)
-  for (const p of [...P.points.filter(q => q.what === 'item'), ...later.filter(q => q.what === 'itemEnd')]) {
-    const n = p.node, level = n.dir ? n.dir === 'H' : p.arms[0].d[1] === 0;      // set H or V on the grid wins (a valve on a Hose turn)
+  // a valve where a Pipe turns: beside its Elbow, on the straight Pipe mgPlan picked (vAt)
+  for (const p of [...P.points.filter(q => q.what === 'item' || q.what === 'elbowItem'), ...later.filter(q => q.what === 'itemEnd')]) {
+    const n = p.node, at = p.vAt || p.at, level = p.vAt ? p.vLevel : n.dir ? n.dir === 'H' : p.arms[0].d[1] === 0;      // set H or V on the grid wins (a valve on a Hose turn)
     let it;
     if (n.code === 'MV') {
       const w = Math.round(5 * pipeSize(ws) * 1.5 / 0.5);
       it = { id: newId(), kind: 'ip', fitting: 'manualValve', workspace: ws, w, h: w, color: '#8a8f96', confirmation: true, label: label(n), ...(level ? {} : { rotate: 90 }) };
-      centerOn(it, p.at); draft.graphics.push(it); giveName(it, draft.graphics);
+      centerOn(it, at); draft.graphics.push(it); giveName(it, draft.graphics);
     } else if (n.code === 'EV') {
       const pre = skyDevPreset(MBV_TPL) || clone(PRESETS.valve);
       it = { ...pre, name: devName('ValveNew'), workspace: ws, label: label(n), orientation: level ? 'h' : 'v', imageOverlay: newOverlay('valve') };
       if (!it.w) it.w = it.h = 150;
-      centerOn(it, p.at); draft.elements.push(it); out.ports.push(it); if (n.port) out.start.set(it.name, n.port);
+      centerOn(it, at); draft.elements.push(it); out.ports.push(it); if (n.port) out.start.set(it.name, n.port);
     } else continue;
     out.items++;
     const cut = splitPipeFor(it); if (cut && !cut.ok) out.notes.push(cut.text);

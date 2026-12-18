@@ -60,9 +60,10 @@ something else, and the yellow line over the grid says what to click next.
    Ports from the Importer's file for that Interface first (marked imported), then its other free Ports. **No Port** takes it off.
 
 What is still wrong shows under the grid with a ⚠, and **🔨 Build** waits until it is fixed: pressing it then shows every problem on a
-red pop-up that stays until **✔ Acknowledge**, and each circle with a problem gets a blinking red ring. A valve (EV, MV, CV) on a Pipe
-must sit where the Pipe runs straight, not on a corner: move it, or put a Joint at the corner. Between two Hoses a valve may sit on a
-turn, because a Hose bends.
+red pop-up that stays until **✔ Acknowledge**, and each circle with a problem gets a blinking red ring. A Motorized or Manual Valve
+(EV, MV) may sit where a Pipe turns: 🔨 Build puts an Elbow at the turn and the valve on the straight Pipe beside it (the way its ↔ or ↕
+says, else the longer Pipe), as on the Build Tab. Between two Hoses a valve stays on its point, because a Hose bends. A Check Valve or
+Flow Meter (CV, FM) must sit where the Pipe runs straight: move it, or put a Joint at the corner.
 
 ## What Build does
 

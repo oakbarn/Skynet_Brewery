@@ -37,19 +37,26 @@ test('three lines on a Joint = a Tee, four = a Cross; a valve on a straight line
   P = mgPlan(m); assert.equal(P.points.find(q => q.key === '5,5').what, 'cross');
   assert.deepEqual(mgProblems(m), []);
 });
-test('a valve on a turn and a lonely circle are problems', () => {
-  const m = mgNew(); const a = mgAddNode(m, 'J', 0, 0), v = mgAddNode(m, 'MV', 3, 0), b = mgAddNode(m, 'J', 3, 3); mgAddNode(m, 'FV', 8, 8); mgAddNode(m, 'P', 8, 5);
+test('a Check Valve on a Pipe turn and a lonely circle are problems', () => {
+  const m = mgNew(); const a = mgAddNode(m, 'J', 0, 0), v = mgAddNode(m, 'CV', 3, 0), b = mgAddNode(m, 'J', 3, 3); mgAddNode(m, 'FV', 8, 8); mgAddNode(m, 'P', 8, 5);
   mgAddLine(m, a.id, v.id); mgAddLine(m, v.id, b.id);
   const pr = mgProblems(m).join(' ');
   // a vessel placeholder with no line is fine (2026-12-14); any other lonely circle is a problem
-  assert.match(pr, /MV sits where its Pipe turns a corner/); assert.match(pr, /P has no line/); assert.doesNotMatch(pr, /FV has no line/);
+  assert.match(pr, /CV sits where its Pipe turns a corner/); assert.match(pr, /P has no line/); assert.doesNotMatch(pr, /FV has no line/);
 });
 test('a valve on a Hose turn is fine; the circles with a problem are named and ringed red (2026-12-18)', () => {
   const m = mgNew(); const a = mgAddNode(m, 'J', 0, 0), v = mgAddNode(m, 'EV', 3, 0), b = mgAddNode(m, 'J', 3, 3); mgAddNode(m, 'P', 8, 5);
   m.hoseNext = true; mgAddLine(m, a.id, v.id); mgAddLine(m, v.id, b.id);
   const bad = new Set(), pr = mgProblems(m, bad).join(' ');
   assert.doesNotMatch(pr, /turns a corner/); assert.ok(!bad.has(v.id)); assert.ok(bad.has(m.nodes.find(n => n.code === 'P').id));
-  m.lines[0].hose = false; const bad2 = new Set(); assert.match(mgProblems(m, bad2).join(' '), /EV sits where its Pipe turns a corner/); assert.ok(bad2.has(v.id));
+  assert.equal(mgPlan(m).points.find(q => q.key === '3,0').what, 'itemEnd');      // between two Hoses: on its point
+  // a Pipe turn: an Elbow at the turn, the valve half way along the longest straight Pipe (2026-12-18: "put in an elbow ... like the build tab")
+  m.lines[0].hose = false; m.lines[1].hose = false; assert.doesNotMatch(mgProblems(m).join(' '), /turns a corner/);
+  const q = mgPlan(m, { cell: 150 }).points.find(q => q.key === '3,0'); assert.equal(q.what, 'elbowItem');
+  assert.deepEqual(q.vAt, [450 - 1.5 * 150, 0]); assert.equal(q.vLevel, true);      // both runs 3 long: the first one (level)
+  mgSetDir(m, v.id, 'V'); const q2 = mgPlan(m, { cell: 150 }).points.find(q => q.key === '3,0'); assert.deepEqual(q2.vAt, [450, 225]); assert.equal(q2.vLevel, false);
+  assert.doesNotMatch(mgProblems(m).join(' '), /is set Vertical/);
+  const bad2 = new Set(); mgProblems(m, bad2); assert.ok(!bad2.has(v.id));
   assert.match(mgSvg(m, { bad: bad2 }), /class="mgBad"/); assert.doesNotMatch(mgSvg(m), /class="mgBad"/);
 });
 test('the picture has every circle and line', () => {
