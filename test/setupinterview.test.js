@@ -1895,3 +1895,20 @@ console.log('setup interview Other General Type tests passed');
   assert.deepEqual(designationPops(a, 'v4', 'aio'), [], 'an All in One: its names on its box');
   assert.equal(designationPops({ v1Use: 'bk', v2Use: 'bk', v3Use: 'bk', v4Use: 'bk' }, 'v5', 'bk')[0].title, 'Brew Kettle 5');
   console.log('designation pop-up ok'); }
+
+// 🔄 Start Over and Import File (OakBarn Brewery, 2026-12-18: "I want to start clean"): every Setup Interview answer is taken off the
+// Default settings, the other Default settings stay; one red warning, then the interview opens fresh on 1. Units
+{ const { startOverDefaults, setupAnswerKeys, START_OVER_WARN } = await import('../public/setupinterview.js');
+  const bd = { units: 'US', brewerType: 'allgrain', potKind: 'import', vesselCount: '3', v1Heat: 'element', v1Label: 'HLT', v1Skynet: false, v2UseOther: 'Grant',
+    v3OutletValve: 'mbv', v3OutletValveConn: 'hose', f1ChMethod: 'deadband', f1ChProbeType: 'ds18b20', f1SizeL: 20, iface1: { id: 'BR' }, devicePorts: {}, pumpModel: 'x',
+    importPorts: { items: [1] }, importFilled: ['interfaceCount'], setupAnswered: ['units'], setupDone: true, setupFinished: true, breweryBuild: {}, brewerLevel: 3, batchL: 20,
+    hoverDelay: 600, textLarge: 18, touchMove: true, hsvOutletValve: 'manual', newPumpOverlay: 'x.svg', shutDownBrain: true };
+  assert.deepEqual(startOverDefaults(bd), { hoverDelay: 600, textLarge: 18, touchMove: true, hsvOutletValve: 'manual', newPumpOverlay: 'x.svg', shutDownBrain: true });
+  for (const k of ['airport', 'elevation', 'helpLang']) assert.ok(setupAnswerKeys().has(k), k);      // never in brewDefaults: the Boil Temperature and this browser keep them
+  assert.equal(START_OVER_WARN, 'Start Over and Import File? You will lose all your answers.');
+  const appSrc2 = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(appSrc2, /'🔄 Start Over and Import File'/);
+  assert.match(appSrc2, /setupPop\('red', START_OVER_WARN, \[\['◀ Keep my answers', false\], \['🔄 Start Over', true, 'primary'\]\]/);
+  assert.match(appSrc2, /brewPending: null/);
+  assert.match(appSrc2, /if \(fresh\) at = 0;/);
+  console.log('start over and import ok'); }
