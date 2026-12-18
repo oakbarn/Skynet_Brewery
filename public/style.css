@@ -1403,6 +1403,12 @@ label.tipLbl, .tipLbl, [data-help] { cursor: help; text-decoration: underline do
 .hoverHelp.hhWide { max-width: min(560px, calc(100vw - 16px)); font-size: 12.5px; }
 .hhPic.hhPicWide { max-width: 100%; }      /* ⟪imgw:⟫ a whole-screen picture, as wide as the balloon (Panel Updates entry 15) */
 .hhHead { display: block; font-size: 1.05em; }
+/* a Where on the vessel? name (OakBarn Brewery, 2026-12-17, his Vessel Layout picture): the Vessel Layout as wide as it is in its pop-up, so
+   its places can be read; placed beside the drop down, never over it (public/hoverhelp.js) */
+.hoverHelp.hhLayoutBig { width: min(1150px, calc(100vw - 16px)); max-width: min(1150px, calc(100vw - 16px)); font-size: 13px; }
+.hoverHelp.hhLayoutBig .hhHead { margin-bottom: 4px; }
+/* ⟪btn:words⟫ a button's name, drawn as the button looks */
+.hhBtn { display: inline-block; padding: 0 8px; margin: 0 2px; border: 1px solid #8a7a3a; border-radius: 4px; background: rgba(0,0,0,.07); font-weight: 600; line-height: 1.5; }
 /* a large warning balloon (Panel Updates entry 29, OakBarn Brewery: "When you Hover the Remove Button Large Warning Pop Up") */
 .hoverHelp.hhBig { max-width: min(480px, calc(100vw - 16px)); font-size: 15px; padding: 10px 14px; border: 3px solid #d01818; }
 .hoverHelp.hhBig .hhWarn { font-size: 1.15em; }
@@ -2549,6 +2555,7 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 .mgDlg > .mgPic { flex: 1 1 auto; min-height: 0; }
 .mgDlg .dlgBar { position: sticky; top: 0; background: var(--panel, inherit); z-index: 2; padding-top: 8px; }
 .mgDlg h3 { margin: 0; }
+.mgDlg > .dlgBar { align-items: flex-start; }      /* the title stays up when its buttons drop under the Sound and Emergency Off buttons */
 .mgTools { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
 .mgTool { display: flex; flex-direction: column; align-items: center; min-width: 64px; padding: 3px 6px; line-height: 1.15; }
 .mgTool b { font-size: 15px; }
@@ -2587,3 +2594,18 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 .wsClick b { background: #fafafa; color: #000; font: bold 20px Georgia, serif; padding: 2px 8px; margin-top: 14px; }
 /* the note beside the Number of Hot Side Vessels box (2026-12-14) */
 .setupDlg .setupNumRow .setupNumNote { font-weight: normal; margin-left: 1em; max-width: 34em; display: inline-block; vertical-align: middle; }
+.setupPop .setupImpRow { display: flex; align-items: center; gap: 14px; margin: 14px 4px 4px; }
+.setupPop .setupImpRow button:disabled { opacity: .6; cursor: not-allowed; }
+/* Vessel parts: wide enough for 4 drop downs (BK, HLT, Mash Tun and Fermentors each with 2 or more; OakBarn Brewery, 2026-12-18), the
+   columns close together ("tighten the space between columns quite a bit"): the pop-up as wide as its table needs, up to the screen */
+.wiringDlg.ivPartsDlg { width: min-content; min-width: min(900px, calc(100vw - 16px)); max-width: calc(100vw - 16px); }
+.ivPartsDlg .wiringTable { width: auto; }
+.ivPartsDlg .wiringTable th, .ivPartsDlg .wiringTable td { padding-left: 5px; padding-right: 5px; }
+.ivPartsDlg .wiringTable th { text-align: center; }
+.ivPartsDlg .wiringTable th:first-child { text-align: left; }
+/* the Element = Device names keep their room ("The device name need to be as large as it is now") */
+.ivPartsDlg .wiringTable td:first-child, .ivPartsDlg .wiringTable th:first-child { min-width: 15em; }
+.ivImportDlg select.ivWhich { width: 15em; }
+.ivImportDlg select.ivWhich.must { border-color: #c0392b; }
+/* Vessel parts' Save at the bottom, laid out as the Interview's Click to proceed line */
+.ivPartsDlg .ivBottomSave { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 14px 0 4px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 1.15em; }

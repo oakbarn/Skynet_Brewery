@@ -101,7 +101,7 @@ one yourself, or have an outside AI write it from a picture of your drawing. It 
   "lines": [ ["HLT1", "EV1"], ["EV1", "J1"], ["J1", "P1"] ] }
 ```
 
-- **col** is 0 to 15, left to right; **row** is 0 to 9, top to bottom. One circle on a point.
+- **col** is 0 to 31, left to right; **row** is 0 to 11, top to bottom. One circle on a point.
 - Each **name** is used once; each line joins two names.
 - **dir** (a valve only, and only when you want it): **H** for Horizontal, **V** for Vertical.
 - A line with a third word **"hose"** is built as a hose: `["P1", "CH1", "hose"]`.
@@ -122,7 +122,7 @@ J = a joint (a dot or a place where lines meet or branch, with no code).
 T = a tee, E = an elbow (when the drawing names them).
 
 Rules:
-1. Put the circles on a grid of 16 columns (col 0 to 15, left to right) and 10 rows (row 0 to 9, top to bottom),
+1. Put the circles on a grid of 32 columns (col 0 to 31, left to right) and 12 rows (row 0 to 11, top to bottom),
    keeping their places in the drawing: circles that line up in the drawing share a row or a column.
 2. Only one circle on a grid point.
 3. Where three or four lines meet and there is no circle, add a J circle there.

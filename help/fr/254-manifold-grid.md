@@ -109,7 +109,7 @@ Vous pouvez l'écrire vous-même, ou le faire écrire par une IA extérieure à 
   "lines": [ ["HLT1", "EV1"], ["EV1", "J1"], ["J1", "P1"] ] }
 ```
 
-- **col** va de 0 à 15, de gauche à droite ; **row** de 0 à 9, de haut en bas. Un seul cercle par point.
+- **col** va de 0 à 31, de gauche à droite ; **row** de 0 à 11, de haut en bas. Un seul cercle par point.
 - Chaque **name** n'est utilisé qu'une fois ; chaque ligne relie deux noms.
 - **dir** (une vanne seulement, et seulement si vous le voulez) : **H** pour horizontale, **V** pour verticale.
 - Une ligne avec un troisième mot **"hose"** est construite en tuyau souple : `["P1", "CH1", "hose"]`.
@@ -130,7 +130,7 @@ J = a joint (a dot or a place where lines meet or branch, with no code).
 T = a tee, E = an elbow (when the drawing names them).
 
 Rules:
-1. Put the circles on a grid of 16 columns (col 0 to 15, left to right) and 10 rows (row 0 to 9, top to bottom),
+1. Put the circles on a grid of 32 columns (col 0 to 31, left to right) and 12 rows (row 0 to 11, top to bottom),
    keeping their places in the drawing: circles that line up in the drawing share a row or a column.
 2. Only one circle on a grid point.
 3. Where three or four lines meet and there is no circle, add a J circle there.

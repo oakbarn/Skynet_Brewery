@@ -158,8 +158,12 @@ export const nextOneWireCircuit = d => Math.max(0, +d?.oneWireLast || 0, ...(Arr
 // type: the Device's type (digitalOut ...). With no type the Type part is the Device Type ID alone.
 export function suggestName({ iface, port, code, type, label, tab } = {}) {
   // a 1-Wire probe (Rule 6.37): its Index ID, the Label and the Tab: BM1w1_1_HLT_BH (no Port or Type part: the 1w says what it is)
-  if (isOneWirePort(port)) return [`${String(iface ?? '').trim()}${port}`, parseLabel(label), tab].map(x => String(x ?? '').trim()).filter(Boolean).join('_');
-  return [iface, port, nameType(type, code), parseLabel(label), tab].map(x => String(x ?? '').trim()).filter(Boolean).join('_');
+  // A name never starts with a number (OakBarn Brewery, 2026-12-18: "OK how about One-Wire"): with no Interface ID the 1-Wire Index is
+  // written OneWire1_4, a Port P17 (normally the Interface ID comes first: LR1w1_4_Ferm1~Temp_FE)
+  const id = String(iface ?? '').trim();
+  if (isOneWirePort(port)) return [id ? `${id}${port}` : String(port).replace(/^1w/, 'OneWire'), parseLabel(label), tab].map(x => String(x ?? '').trim()).filter(Boolean).join('_');
+  const p = String(port ?? '').trim();
+  return [id, !id && /^\d/.test(p) ? `P${p}` : p, nameType(type, code), parseLabel(label), tab].map(x => String(x ?? '').trim()).filter(Boolean).join('_');
 }
 // Device General Type (Fritz, 2026-11-04, Rule 18.18): shown at the start of a Device Type, e.g. DO@Pump. The Device keeps its type
 // (digitalOut ...) and Device Type ID (Pump) as they are saved.
