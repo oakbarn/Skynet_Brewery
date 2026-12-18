@@ -191,18 +191,21 @@ step 1.00007 "Mash Step 1"
 if skn_rcp_Mash_Step_1_Time == 00:00:00
 	goto "Mash_Steps_Done"
 endif
+// the screen says Mash step 1 first, then the Mash hops are asked for (their Alarm holds the Process until clicked), and only then
+// the mash timer starts, so it never runs out under the old Vorlauf words while the hops wait (2026-12-18)
+stop "wgt_TMR_Step~timer_BH"
+vSMsg = "Mash step 1: holding " + skn_rcp_Mash_Step_1_Temp + " " + skn_rcp_Temp_Units + ". Recirculating."
+wgt_TMR_Step~timer_BH.label = "Mashing Step 1"
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "Mashing: step 1"
+wgt_SW_Advance_BH.visible = false
+hop_alert "Mash"
 vVStep = skn_rcp_Mash_Step_1_Time
 vVStep = vVStep / 60 * vVScale
 vT_Step = vVStep
 wgt_TMR_Step~timer_BH.countdown = true
 wgt_TMR_Step~timer_BH = vT_Step
 start "wgt_TMR_Step~timer_BH"
-hop_alert "Mash"
-vSMsg = "Mash step 1: holding " + skn_rcp_Mash_Step_1_Temp + " " + skn_rcp_Temp_Units + ". Recirculating."
-wgt_TMR_Step~timer_BH.label = "Mashing Step 1"
-wgt_TXT_Step~text_BH = vSMsg
-wgt_TXT_Advance~label_BH = "Mashing: step 1"
-wgt_SW_Advance_BH.visible = false
 wait wgt_TMR_Step~timer_BH <= 00:00:00
 stop "wgt_TMR_Step~timer_BH"
 [Mash_Step_2]

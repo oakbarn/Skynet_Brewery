@@ -119,6 +119,15 @@ Un Schema que vous avez déjà, avec un bouton **Start Brew Day**, reçoit **New
 
 L'écran Brew Process montre chaque valeur telle qu'elle est maintenant.
 
+## Testing : Restart Step et Restart Process {#testing-restart-step-and-restart-process}
+
+Quand l'interrupteur **Testing** du Tab est sur On et qu'un Process tourne, une barre en bas de l'écran a deux boutons (Skynet Rule 16.18) :
+
+- **↻ Restart Step** : le Process en cours repart au début de l'étape où il est (par exemple Mash Step 1), avec les valeurs qu'il a maintenant.
+- **↻ Restart Process** : le Process en cours s'arrête et repart de sa première ligne.
+
+La barre nomme le Process et son étape. Elle part quand l'interrupteur Testing est sur Off.
+
 ## Nouvelles commandes de Process {#new-process-commands}
 
 | Commande | Ce qu'elle fait |
