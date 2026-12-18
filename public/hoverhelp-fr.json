@@ -2417,7 +2417,6 @@
  "Opens IMPORT: pick a different Recipe file": "Ouvre IMPORT : choisissez un autre fichier de recette",
  "Skynet does not run this heat: it becomes a Manual control on the Tab, with no Port.": "Skynet ne gère pas ce chauffage : il devient une commande Manual sur le Tab, sans Port.",
  "Skynet does not run this burner: it becomes a Manual control on the Tab, with no Ports.": "Skynet ne gère pas ce brûleur : il devient une commande Manual sur le Tab, sans Ports.",
- "The burner is lit by hand (Pilot, no Safety): no Igniter and no Port.": "Le brûleur s'allume à la main (Pilot, no Safety) : pas d'Igniter et pas de Port.",
  "This vessel has no Temperature Probe: no Port.": "Cette cuve n'a pas de Temperature Probe : pas de Port.",
  "The module on the ESP32 board: read the name printed on its metal cover. WROOM: GPIO16 and GPIO17 are normal Ports. WROVER: they run the module's extra memory, so they are not offered. Not sure: they are offered last, with one warning.": "Le module sur la carte ESP32 : lisez le nom imprimé sur son capot métallique. WROOM : GPIO16 et GPIO17 sont des Ports normaux. WROVER : ils servent à la mémoire supplémentaire du module, donc ils ne sont pas proposés. Not sure : ils sont proposés en dernier, avec un avertissement.",
  "How a Process uses it: wgt_VID_Intro_BH.play = true plays it, wgt_VID_Intro_BH.play = false stops it (back to the start), wgt_VID_Intro_BH.path_video = \"...\" changes the video. It must be unique.": "Comment un Process l'utilise : wgt_VID_Intro_BH.play = true la lit, wgt_VID_Intro_BH.play = false l'arrête (retour au début), wgt_VID_Intro_BH.path_video = \"...\" change la vidéo. Le nom doit être unique.",
@@ -2432,5 +2431,6 @@
  "Save this line in place of line {0}, then run the Process from line {1} with the fix": "Enregistrer cette ligne à la place de la ligne {0}, puis faire tourner le Process à partir de la ligne {1} avec la correction",
  "Check the Process again and start it (after a fix somewhere else)": "Vérifier de nouveau le Process et le démarrer (après une correction faite ailleurs)",
  "Start the Process with line {0} left out": "Démarrer le Process sans la ligne {0}",
- "Skynet's guess from its name (a vessel word, a fermentor number, or the Label of one of your vessels), or the heater it goes with: check it": "Supposition de Skynet d’après son nom (un mot de cuve, un numéro de fermenteur, ou le Label d’une de vos cuves), ou la résistance avec laquelle elle va : vérifiez-la"
+ "Skynet's guess from its name (a vessel word, a fermentor number, or the Label of one of your vessels), or the heater it goes with: check it": "Supposition de Skynet d’après son nom (un mot de cuve, un numéro de fermenteur, ou le Label d’une de vos cuves), ou la résistance avec laquelle elle va : vérifiez-la",
+ "The burner is lit by hand: Hand Lit (No Safety) with a match or lighter, or Pilot Light (No Safety). No Igniter and no Port.": "Le brûleur est allumé à la main : Allumé à la main (sans sécurité) avec une allumette ou un briquet, ou Veilleuse (sans sécurité). Pas d’allumeur et pas de Port."
 }
