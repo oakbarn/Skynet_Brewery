@@ -90,7 +90,7 @@ Voice Command dans Skynet. La voix ne marche que si Voice Commands est activé d
 
 **La page Voice Commands** vient après Interface/Ports. Elle liste chaque élément et chaque Widget que vous importez, avec sa **Voice
 Command** dans une case (elle commence comme le Label) et une case à cocher **Voice**. Changez les mots si vous voulez, ou décochez **Voice**
-pour que l'élément n'en ait pas. Une Voice Command qui est sur deux lignes est en rouge : la première ligne la garde et les autres commencent
+pour que l'élément n'en ait pas. Une Voice Command qui est sur deux lignes est en rouge, et ces lignes sont ensemble en haut du tableau, côte à côte : la première ligne la garde et les autres commencent
 décochées. Donnez à l'une d'elles d'autres mots et cochez-la de nouveau, ou laissez-la décochée. **Accept** reste sur la page tant qu'une
 ligne cochée est vide ou a la même Voice Command qu'une autre ligne cochée.
 

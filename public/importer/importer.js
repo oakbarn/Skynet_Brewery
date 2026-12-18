@@ -5,7 +5,7 @@
 import { startConnect, connectState, resetConnect } from './connectpage.js';
 import { PART_PAGES, METHOD_COLS, NOT_RECOMMENDED, onePower, methodName } from './connect.js';
 import { methodAdvice, methodWhy, adviceWords, BOTH_WORDS } from '../heatmethod.js';
-import { parseLabel, widgetTypeId, ID_RE, ID_RULE } from '../naming.js';
+import { parseLabel, widgetTypeId, ID_RE, ID_RULE, uniqueName } from '../naming.js';
 import { BOOL_STYLES } from '../semi.js';
 import { PROCESS_WIDGET_WORD } from '../processwidget.js';
 import { glossBold, GLOSSARY } from './glossary.js';
@@ -474,7 +474,22 @@ const shownName = e => e.noDisplay ? e.bru : (e.display || e.bru);      // what 
 // from the Display Name, and with the Label typed (a space becomes ~, public/naming.js parseLabel, the Panel's own rule)
 // a Boolean Widget's kind letters follow the Style picked on its page (SW, PB, PL, LED, Rule 3.14)
 const preOf = e => { const st = 'style' in e && pickOf(e)?.style, s = st && BOOL_STYLES.find(x => x[0] === st); return s ? 'wgt_' + widgetTypeId({ type: s[2], boolStyle: st }) : e.pre; };
-const nameWith = (e, label) => e.pre && e.tabId && state.names !== 'bru' ? `${preOf(e)}_${parseLabel(label) || '…'}_${e.tabId}` : e.name;
+const nameBase = (e, label) => e.pre && e.tabId && state.names !== 'bru' ? `${preOf(e)}_${parseLabel(label) || '…'}_${e.tabId}` : e.name;
+// Two items whose suggested names come out the same (OakBarn Brewery, 2026-12-18: "and row 27 and 38 are the same widget?", Abenaki's two
+// Boil Timers): the later one gets _2 (then _3 ...) before its Tab ID, the same way the import names it (uniqueName), so the column shows
+// the name each one really gets. Every imported item, in the import's order (port items, then Widgets)
+function nameWith(e, label) {
+  const base = nameBase(e, label); if (!(e.pre && e.tabId && state.names !== 'bru')) return base;
+  const taken = new Set(), key = itemKey(e);
+  for (const x of allItems()) {
+    if (skipOf(x) && itemKey(x) !== key) continue;
+    const xl = itemKey(x) === key ? label : (labelOf(x)?.trim() ? labelOf(x) : shownName(x));
+    const n = uniqueName(nameBase(x, xl), k => taken.has(k.toLowerCase()), x.tabId);
+    if (itemKey(x) === key) return n;
+    taken.add(n.toLowerCase());
+  }
+  return base;
+}
 const pickOf = e => state.itemPicks?.[itemKey(e)];
 // The Label starts as the Display Name, or the BruControl name when there is none (OakBarn Brewery markup, 2026-12-17: "Get rid of the
 // Copy the Display Name to Label and just copy them, and if no Display Name the Name"); a Label the brewer typed or cleared wins
@@ -527,7 +542,8 @@ function pickInput(ev) {
   if (t.classList.contains('itemShow')) p.show = t.checked;
   if (t.classList.contains('itemStyle')) p.style = t.value;      // the name column follows its kind letters
   if (t.classList.contains('itemLink')) p.link = t.value;
-  if (e) for (const n of document.querySelectorAll(`.nmLabel[data-item="${CSS.escape(k)}"]`)) n.innerHTML = nmLabel(e, p.label);
+  // every name column again: a Label typed here can change another item's _2 (two items with the same suggested name)
+  if (e) for (const n of document.querySelectorAll('.nmLabel[data-item]')) { const x = allItems().find(y => itemKey(y) === n.dataset.item); if (x) n.innerHTML = nmLabel(x, labelOf(x)); }
   saveProgress();
   return true;
 }
@@ -1265,17 +1281,29 @@ function voiceMarks(box) {
   }
   return bad;
 }
+// The rows that share a Voice Command side by side (OakBarn Brewery markup, 2026-12-18: "Put Offending Rows together so I can see them
+// side by side to decide"): each group of duplicates at the top of the table, one group after the other, the other rows after them in
+// their own order. Sorted when the page opens; rows don't jump while you type
+function voiceOrder(list) {
+  const byKey = new Map();
+  for (const e of list) { const k = apiNameKey(voiceOf(e)); if (k) byKey.set(k, [...(byKey.get(k) ?? []), e]); }
+  const groups = [...byKey.values()].filter(g => g.length > 1), inGroup = new Set(groups.flat());
+  const rest = list.filter(e => !inGroup.has(e));
+  return { rows: [...groups.flat(), ...rest], groups: groups.length, first: new Set(groups.map(g => g[0])), restTop: groups.length ? rest[0] : null };
+}
 function voicesPage(box) {
-  const list = voiceItems(); voiceStart(list); saveProgress();
+  const all = voiceItems(); voiceStart(all); saveProgress();
+  const { rows: list, groups, first, restTop } = voiceOrder(all);
   const where = e => e.device ? `${esc(e.device)} ${esc(String(e.port ?? ''))}` : 'Widget';
   box.innerHTML = `<div class="card"><p>Each item and Widget you are importing, with its <b>Voice Command</b>: the words you say to Alexa, Google Home
       or Siri, as in "Turn on Red Pump". It starts as the item's Label. Change it here if you like, or untick <b>Voice</b> so the item has none.</p>
     <p>Each Voice Command must be <b>Unique</b>. One that is on two rows is shown in <span class="voiceRedWord">red</span>; the first row keeps it
       and the others start unticked. Give one of them different words and tick it again, or leave it unticked. You can change them all later in Skynet.</p>
+    ${groups ? `<p class="voiceGroupNote"><b>${groups} Voice Command${groups === 1 ? ' is' : 's are'} on more than one row.</b> Those rows are together at the top of the table, side by side, so you can decide.</p>` : ''}
     <table class="itemTable voiceTable"><tr><th>#</th><th>Label</th><th>Interface and Port</th><th>Skynet Name</th>
       <th title="The words you say to Alexa, Google Home or Siri for this item">Voice Command${colNote('Starts as the Label; change it if you like')}</th>
       <th title="Ticked: the item gets this Voice Command. Unticked: it has none">Voice${colNote('Ticked: it has a Voice Command')}</th><th></th></tr>
-    ${list.map((e, n) => { const k = esc(itemKey(e)); return `<tr data-item="${k}"><td class="n">${n + 1}</td><td>${esc(labelOf(e))}</td><td class="nowrap">${where(e)}</td><td>${nameCell(e)}</td>
+    ${list.map((e, n) => { const k = esc(itemKey(e)); return `<tr data-item="${k}"${first.has(e) && n ? ' class="voiceGroupTop"' : e === restTop ? ' class="voiceRestTop"' : ''}><td class="n">${n + 1}</td><td>${esc(labelOf(e))}</td><td class="nowrap">${where(e)}</td><td>${nameCell(e)}</td>
       <td><input type="text" class="itemVoice" data-item="${k}" maxlength="${API_NAME_MAX}" value="${esc(voiceOf(e))}" aria-label="Voice Command of ${esc(labelOf(e))}" title="The words you say for this item. Letters, numbers and spaces."></td>
       <td class="c"><input type="checkbox" class="itemVoiceOn" data-item="${k}"${pickOf(e)?.voiceOn ? ' checked' : ''} aria-label="${esc(labelOf(e))} has a Voice Command" title="Ticked: it has this Voice Command. Unticked: it has none."></td>
       <td class="voiceWhy small"></td></tr>`; }).join('')}</table></div>`;

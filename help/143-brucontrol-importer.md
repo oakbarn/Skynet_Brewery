@@ -89,7 +89,7 @@ is turned on in Skynet (☰ Menu > Settings > MQTT and voice) and the item's .AP
 
 **The Voice Commands page** comes after Interface/Ports. It lists every item and Widget you are importing, with its **Voice Command** in a
 box (it starts as the Label) and a **Voice** tick. Change the words if you like, or untick **Voice** so the item has none. A Voice Command
-that is on two rows is shown in red: the first row keeps it and the others start unticked. Give one of them different words and tick it
+that is on two rows is shown in red, and those rows sit together at the top of the table, so you can see them side by side: the first row keeps it and the others start unticked. Give one of them different words and tick it
 again, or leave it unticked. **Accept** stays on the page while a ticked row is blank or has the same Voice Command as another ticked row.
 
 **Units** are not asked here: the Skynet Setup Interview asks them first. For this import, the Importer uses what your BruControl

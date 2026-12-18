@@ -7106,7 +7106,11 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
   with Tick Box Off"; he picked its own dialog, not a pop-up): the page after Interface/Ports, before Skynet. Every item and Widget being
   imported, one row each: #, Label, Interface and Port (or Widget), Skynet Name, its **Voice Command** in a box (starts from the Label,
   voiceFromLabel) and a **Voice** tick. A Voice Command on two rows is red on both rows; the first keeps its tick, the later ones start
-  unticked (one Skynet can't use starts unticked too). Unticked = the item has no Voice Command. **Accept** is refused, with one red
+  unticked (one Skynet can't use starts unticked too). The rows that share one sit together at the top of the table, group by group, the
+  other rows after them (OakBarn Brewery, 2026-12-18: "Put Offending Rows together so I can see them side by side to decide"); sorted
+  when the page opens, so rows don't jump while you type. The Skynet Name column on every Importer page shows the name each item really
+  gets: two items whose suggested names come out the same get _2 (then _3 ...) on the later one, as the import names them (Abenaki's
+  two Boil Timers, 2026-12-18: "are the same widget?"). Unticked = the item has no Voice Command. **Accept** is refused, with one red
   pop-up, while a ticked row is blank, shares its Voice Command with another ticked row, or has one Skynet can't use. On export the page
   wins (by BruControl ID); an item not on the page with the same Voice Command is made blank.
 (thread "Plan the BruControl config importer", Help 143; plan: docs/BruControl_Importer_Plan.md)
@@ -9407,6 +9411,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-18: Rule 15.4 Voice Commands page: rows that share a Voice Command sit together at the top (OakBarn Brewery: "Put Offending Rows together so I can see them side by side to decide"). Help 143 (and French).
 - 2026-12-18: Rule 15.4 bullet added (OakBarn Brewery: duplicate Voice Commands "Highlight in Red with Tick Box Off", as its own dialog): the Importer's Voice Commands page after Interface/Ports; the page's Voice Commands win on export. Help 143 (and French).
 - 2026-12-18: Rule 15.4 and 15.5 changed, Device Library 4.13 (OakBarn Brewery: "Yes to flow meters and Buttons", "There are more than Hall Effect flow meters", his SM6004 wiring, Volume Sensor and Button manual pages): the Importer brings a pulse flow meter (Counter Port) as a Flow meter (pulses per unit = Rate Divider x 60, Units from its Suffix), a Button as a one-way Lighted Button (When tapped: ON only; a Process turns it OFF), and an Analog In that reads a rate as an Analog flow meter (FlowA) or a volume as a Volume sensor (Vol), with its calibrations. Import my Tabs and Processes turns flow meter lines into Skynet ones. New Add menu entries: Volume sensor, Flow meter 4-20 mA. Help 143, 258.
 - 2026-12-18: Rule 15.5 added (OakBarn Brewery: "convert [the] Workspaces to Tabs and his Scripts to Processes ... use the name of the .brucfg as the default, but allow the user to change it before merging"): ☰ Menu > 📥 Import my Tabs and Processes makes a new Schema from the one the Setup Interview built, with the Importer's Workspaces as Tabs (a Device on the same Port shown as a Clone), each Global as picked, and the Scripts as Processes by fixed rules (⚠ on each line still to fix). Rule 15.4: the import file's Globals carry where they stood. Help 258.
