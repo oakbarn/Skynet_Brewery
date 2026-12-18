@@ -126,9 +126,13 @@ console.log('appwindow tests passed');
   assert.equal(oaw('http://localhost:8080', { platform: 'win32', env: we({ SKYNET_WINDOW: 'none' }), find: () => null, run: (e, a) => ran.push([e, a]), list: () => [] }), 'browser');
   assert.deepEqual(ran, [['explorer.exe', ['http://localhost:8080']]]);
   const imp = (await import('node:fs')).readFileSync(new URL('../importer.js', import.meta.url), 'utf8');
-  assert.match(imp, /startBrain\(ROOT, \{ log: \(\) => \{\}, open: \(u, o\) => openAppWindow\(`\$\{u\}\/\?from=importer`, \{ \.\.\.o, env: windowEnv\(\) \}\) \}\)/);
+  // 2026-12-18: the Importer's own page moves on to the Panel once it answers, so no second window is opened
+  assert.match(imp, /startBrain\(ROOT, \{ log: t => lines\.push\(t\), open: \(\) => 'page' \}\)/);
+  assert.match(imp, /launch = \{ state: 'failed', text: lines\.join/);      // a Brain that does not start: the page says why
+  const page = fs.readFileSync(new URL('../public/importer/importer.js', import.meta.url), 'utf8');
+  assert.match(page, /Still starting… \$\{s\} s/); assert.match(page, /s >= 30/); assert.match(page, /location\.href = `\$\{url\}\/\?from=importer`/);
   // 2026-12-17: Launch Skynet closes the Importer once the Panel is started, and the Panel says "Launched from Skynet Importer"
-  assert.match(imp, /\/api\/launch-skynet[\s\S]{0,600}\.finally\([\s\S]{0,200}process\.exit\(0\)/);
+  assert.match(imp, /\/api\/launch-skynet[\s\S]{0,1200}code === 0[\s\S]{0,200}process\.exit\(0\)/);
   assert.match(fs.readFileSync(new URL('../public/themeboot.js', import.meta.url), 'utf8'), /from=importer[\s\S]*skynet\.fromImporter/);
   assert.match(fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), /toast\('Launched from Skynet Importer'\)/);
   console.log('Launch Skynet window tests passed');

@@ -17,9 +17,12 @@ table.words th { background: var(--panel2); }
 /* the body grows with the page, so the window's own top bar (sticky) stays at the top too; the Panel's body is one screen high */
 body { height: auto; min-height: 100%; }
 /* every page's top bar is frozen under the window's own top bar while the page scrolls (OakBarn Brewery, 2026-12-15) */
-.step > .buttons.top { position: sticky; top: var(--headH, 46px); z-index: 15; margin: 0 0 10px; padding: 8px 0; background: var(--bg); border-bottom: 1px solid var(--line); }
+.step > .buttons.top { position: sticky; top: calc(var(--headH, 46px) + var(--stepsH, 0px)); z-index: 15; margin: 0 0 10px; padding: 8px 0; background: var(--bg); border-bottom: 1px solid var(--line); }
 .step > .buttons.top .pageTools { padding: 0; }
 
+/* the step strip is frozen under the window's top bar as well (OakBarn Brewery, 2026-12-18: it slid half under it when the page scrolled);
+   each page's own top bar then sits under the strip */
+#steps { position: sticky; top: var(--headH, 46px); z-index: 16; }
 #steps { display: flex; flex-wrap: wrap; gap: 4px; list-style: none; margin: 0; padding: 8px 14px; background: var(--panel2); border-bottom: 1px solid var(--line); counter-reset: s; }
 #steps li { counter-increment: s; padding: 3px 10px; border-radius: 14px; color: var(--muted); }
 #steps li::before { content: counter(s) ". "; }
@@ -32,7 +35,7 @@ body { height: auto; min-height: 100%; }
 .jump5 { flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; margin: 0; font-size: 0.85rem; }
 .jump5 .jumpRow { display: flex; flex-wrap: wrap; gap: 2px 4px; }
 /* the bar frozen at the top of Boards and Tabs (OakBarn Brewery markup, 2026-12-15) */
-.stickyTop { position: sticky; top: var(--headH, 46px); z-index: 15; display: flex; align-items: flex-start; gap: 12px; padding: 8px 0; background: var(--bg); border-bottom: 1px solid var(--line); }
+.stickyTop { position: sticky; top: calc(var(--headH, 46px) + var(--stepsH, 0px)); z-index: 15; display: flex; align-items: flex-start; gap: 12px; padding: 8px 0; background: var(--bg); border-bottom: 1px solid var(--line); }
 .stickyTop .topRight { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 .stickyTop .topBtns { display: flex; gap: 8px; align-items: center; }
 .stickyTop button { white-space: nowrap; }

@@ -43,6 +43,9 @@ function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.re
 const state = { start: null, folder: '', files: [], sel: '' };
 
 function show(n) {
+  // leaving the Export page (Back, or a page before it to change an answer) resets it: Export the file shows again and the result, with
+  // its Launch Skynet, is hidden until the file is exported again (OakBarn Brewery, 2026-12-18)
+  if (n !== 8 && state.page === 8) { $('#saveResult').classList.add('hidden'); exportShown(true); }
   state.page = n;
   state.reached = Math.max(state.reached ?? 1, n);
   document.body.classList.remove('wideStep');
@@ -58,6 +61,7 @@ function show(n) {
   const tools = $('#pageTools'), bar = $(`#step${n} > .buttons.top`);
   if (tools) { if (n === 5) $('#toolsSlot').append(tools); else if (bar) bar.append(tools); else $('#steps').after(tools); }
   document.documentElement.style.setProperty('--headH', `${$('#top')?.offsetHeight ?? 46}px`);      // the frozen bar sits under the window's own top bar
+  document.documentElement.style.setProperty('--stepsH', `${$('#steps')?.offsetHeight ?? 0}px`);      // and under the step strip
   pageTools();
   window.scrollTo(0, 0);
 }
@@ -1249,7 +1253,7 @@ function toExport(from) {
   const f = state.files.find(x => x.path === state.sel);
   $('#schemaName').value = (f?.base || f?.name || 'Imported_Schema').replace(/\.(brucfg|config)$/i, '').replace(/\s+/g, '_');
   $('#importDir').textContent = state.start?.importFolder ?? '';
-  $('#saveResult').classList.add('hidden');
+  $('#saveResult').classList.add('hidden'); exportShown(true);
   state.exportFrom = from;
   show(8);
 }
@@ -1262,6 +1266,12 @@ function withDetails(c) {
   const d = new Map((state.connect?.parts?.vessels ?? []).map(v => [v.key, v.details]));
   return { ...c, vessels: c.vessels.map(v => (d.get(v.key) ? { ...v, details: d.get(v.key) } : v)) };
 }
+// Once the file is exported, Export the file goes away (OakBarn Brewery, 2026-12-18: "file was exported but the export file button still
+// there"); it comes back when the Schema name is changed or the page is opened again, to export another copy
+// the frozen bars follow the window's width (the top bar and the step strip wrap onto more lines when it is narrow)
+window.addEventListener('resize', () => { for (const [v, id] of [['--headH', '#top'], ['--stepsH', '#steps']]) document.documentElement.style.setProperty(v, `${$(id)?.offsetHeight ?? 0}px`); });
+function exportShown(on) { $('#saveBtn').closest('.buttons').classList.toggle('hidden', !on); }
+$('#schemaName').addEventListener('input', () => exportShown(true));
 $('#saveBtn').onclick = async () => {
   const b = $('#saveBtn'); b.disabled = true; b.textContent = 'Exporting…';
   try {
@@ -1279,6 +1289,7 @@ $('#saveBtn').onclick = async () => {
       <p class="launchRow"><span>Next: <b>Launch Skynet</b> to open the Skynet Panel (the Importer closes).</span> <button type="button" class="launchBtn" id="launchSkynet2"><img src="/favicon.svg" alt=""> Launch Skynet</button></p>`;
     $('#launchSkynet2').onclick = launchSkynet;
     box.classList.remove('hidden');
+    exportShown(false);
   } catch (e) { toast(e.message); }
   finally { b.disabled = false; b.textContent = '💾 Export the file'; }
 };
@@ -1454,7 +1465,28 @@ new MutationObserver(() => headHelp($('#convBody'))).observe($('#convBody'), { c
 // Launch Skynet (at the top, and beside Next on the Export page) also closes the Importer (OakBarn Brewery, 2026-12-17: "Launching
 // Skynet Panel should close the Importer as well")
 async function launchSkynet() {
-  try { await api('POST', '/api/launch-skynet'); } catch (e) { return toast(e.message); }
-  document.body.innerHTML = '<main><h1>Skynet is starting.</h1><p>Its window opens in a moment, and the Importer is closed. Your answers are kept.</p></main>';
+  let r; try { r = await api('POST', '/api/launch-skynet'); } catch (e) { return toast(e.message); }
+  const url = `${location.protocol}//${location.hostname}:${r.port}`, t0 = Date.now();
+  document.body.innerHTML = `<main><h1>Skynet is starting.</h1><p>This page opens the Skynet Panel as soon as it answers, and the Importer
+    is closed. Your answers are kept.</p><p id="waitSec" class="muted">Still starting… 0 s</p><p id="openLink" class="hidden">It is taking
+    longer than usual: <a href="${url}/?from=importer">Open the Skynet Panel</a></p></main>`;
+  const tick = async () => {
+    const s = Math.round((Date.now() - t0) / 1000);
+    $('#waitSec').textContent = `Still starting… ${s} s`;
+    if (s >= 30) $('#openLink').classList.remove('hidden');
+    // the Panel is another port, so the answer can't be read: that it answers at all is enough
+    try { await fetch(`${url}/favicon.svg`, { mode: 'no-cors', cache: 'no-store' }); location.href = `${url}/?from=importer`; return; } catch { /* not yet */ }
+    // the Importer says when the Panel did not start, and why
+    try {
+      const st = await api('GET', '/api/launch-skynet');
+      if (st.state === 'failed') {
+        document.querySelector('main').innerHTML = `<h1>Skynet did not start.</h1><p>The Importer is still running, and your answers are kept.
+          Double-click the <b>Skynet Panel</b> shortcut to try it that way. What the Brain wrote last:</p><pre class="card">${esc(st.text || '(nothing was written)')}</pre>`;
+        return;
+      }
+    } catch { /* the Importer has stopped: the Panel started */ }
+    setTimeout(tick, 1000);
+  };
+  tick();
 }
 $('#launchSkynet').onclick = launchSkynet;
