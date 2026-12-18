@@ -2450,6 +2450,7 @@
  "The name the file gets in media/Audio/Hops. Letters, numbers, _ - and . only": "Le nom que le fichier prend dans media/Audio/Hops. Lettres, chiffres, _ - et . seulement",
  "Copy this file to the Brain with the name in Save as, and pick it": "Copier ce fichier sur le Brain avec le nom de Save as, et le choisir",
  "Hear it": "L'écouter",
+ "Empty all your answers and start the Setup Interview fresh with the newest file from the Importer.": "Vider toutes vos réponses et recommencer le Setup Interview à neuf avec le fichier le plus récent de l'Importer.",
  "Make a new Schema from the one you have, with your own Tabs and your Scripts as Processes from your .brucfg import. The Schema you have is not changed.": "Crée un nouveau Schéma à partir de celui que vous avez, avec vos propres Onglets et vos Scripts en Processus depuis votre import .brucfg. Le Schéma que vous avez n'est pas modifié.",
  "The new Schema's name. It starts as your .brucfg file's name; change it to what you like.": "Le nom du nouveau Schéma. Il commence avec le nom de votre fichier .brucfg ; changez-le comme vous voulez.",
  "Your new Schema starts as a copy of this one: its vessels, Interfaces, manifolds, pipes and Processes. This Schema itself is not changed.": "Votre nouveau Schéma commence comme une copie de celui-ci : ses cuves, Interfaces, collecteurs, tuyaux et Processus. Ce Schéma lui-même n'est pas modifié.",

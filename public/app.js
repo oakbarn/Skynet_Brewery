@@ -40,7 +40,7 @@ import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { SHIELDS, shieldFits, shieldSave, shieldWarning, RUN_AMPS_TIP } from './unishield.js';      // the BruControl MEGA UniShield (Rule 6.47)
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, startTabFor, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, cloneName, cloneNumber, widgetTypeId, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe } from './recipeinterview.js';
-import { useDefaultOf, vesselCountOf, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfFirst, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, buildNameStart, buildNameCheck, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, INCH_FRACTIONS, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, endWords, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, GAS_BURNER_PICS, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, HAND_LIT, HAND_LITS, nextExtraProbe, mfPlanOf, onePotFill, onePotStart, PLAN_FIXED, PLAN_FIXED_TIP, vesselBoxClean, processPickRows, processPickMissing, designationPops, importHotVessels, importFermVessels, importVesselWords, importPumpItems, importPumpWords, importPumpOf, importLeft, importAskFor, importSkyAsk, importFermAsk, importPickAnswers, aioRolesOf, aioPumpOf, aioHasPump, AIO_PUMP_MODEL } from './setupinterview.js';
+import { useDefaultOf, vesselCountOf, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfFirst, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, buildNameStart, buildNameCheck, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, INCH_FRACTIONS, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, endWords, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, GAS_BURNER_PICS, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, HAND_LIT, HAND_LITS, nextExtraProbe, mfPlanOf, onePotFill, onePotStart, PLAN_FIXED, PLAN_FIXED_TIP, vesselBoxClean, processPickRows, processPickMissing, designationPops, importHotVessels, importFermVessels, importVesselWords, importPumpItems, importPumpWords, importPumpOf, importLeft, importAskFor, importSkyAsk, importFermAsk, importPickAnswers, aioRolesOf, aioPumpOf, aioHasPump, AIO_PUMP_MODEL, startOverDefaults, START_OVER_WARN, START_OVER_PARAS, START_OVER_TIP } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -9120,7 +9120,7 @@ function manifoldGridDialog({ build = true, importer = null, addVessel = null } 
     function draw() {
       pic.innerHTML = mgSvg(m, { sel: pick, from, media });
       const pr = mgProblems(m); probs.replaceChildren(...pr.map(t => h('div', { class: 'warnTxt' }, '⚠ ' + t)));
-      del.disabled = !pick; bld.disabled = !!pr.length;
+      del.disabled = !pick;
       const hz = !!m.hoseNext;
       pipeBtn.classList.toggle('on', mode === 'line' && !hz); hoseBtn.classList.toggle('on', mode === 'line' && hz);
       leftBtn.disabled = rightBtn.disabled = !pickedTop();
@@ -9225,7 +9225,11 @@ function manifoldGridDialog({ build = true, importer = null, addVessel = null } 
     const done = async v => { try { await mgKeep(m); } catch (e) { toast('The grid was not kept: ' + e.message, true); } dlg.close(); dlg.remove(); res(v); };
     close.onclick = x.onclick = () => done(null);
     dlg.oncancel = ev => { ev.preventDefault(); if (from) { stopLine(); draw(); } else done(null); };
-    bld.onclick = () => done(m);
+    // ✔ Use this / 🔨 Build is never greyed: with a problem left, a click says what it is (OakBarn Brewery, 2026-12-18: "I could not get
+    // the use button to do anything")
+    bld.onclick = () => { const pr = mgProblems(m); if (!pr.length) return done(m);
+      toast(`${build ? 'Not built' : 'Not used'} yet: ${pr[0]}${pr.length > 1 ? ` (${pr.length} problems, listed under the grid)` : ''}`, true);
+      probs.scrollIntoView({ block: 'nearest' }); probs.classList.remove('mgFlash'); void probs.offsetWidth; probs.classList.add('mgFlash'); };
     const btns = h('span', { class: 'dlgBtnGroup' }, bld, close, x);
     dlg.append(h('div', { class: 'bar dlgBar' }, h('h3', {}, '▦ Manifold Grid ', helpIcon(['manifold-grid'], () => done(null))), h('span', { class: 'spacer' }), btns),
       tools, h('div', { class: 'bar' }, del, hBtn, vBtn, leftBtn, rightBtn, pipeBtn, hoseBtn, impF, fromImp, open, saveF, clear, fileIn), note, pic, probs);
@@ -20593,7 +20597,7 @@ function iotReadMe(after) {
 }
 // the fields of a page someone could fill in: shown, not greyed out (the Next ▶ and other buttons are not fields)
 const fillableIn = box => [...box.querySelectorAll('input, select, textarea')].filter(x => !x.disabled && x.type !== 'hidden' && !x.readOnly && x.offsetParent !== null);
-async function setupInterview({ first = false } = {}) {
+async function setupInterview({ first = false, fresh = false } = {}) {
   if (!can('admin')) return;
   // never two at once (OakBarn Brewery, 2026-12-04, his 6.5 picture: two Setup Interview headers stacked): one already open stays the one
   if (document.querySelector('dialog.setupDlg[open]')) return;
@@ -20622,6 +20626,7 @@ async function setupInterview({ first = false } = {}) {
   // started before and not finished: it opens on the first question not answered yet, not the Welcome (OakBarn Brewery, 2026-11-30: "Close but
   // when it comes back and interview is not done go to first unanswered question or action")
   let at = answered.size && !ctx.defaults?.setupFinished ? nextOpen(shownQuestions(a, ctx), answered) : -SETUP_INTRO.length, skipped = new Set();
+  if (fresh) at = 0;      // just started over (🔄 Start Over and Import File): it opens on 1. Units, not the Welcome pages again
   // finished before, with its Brewery answered: Brewery and Interface are locked until 🆕 Start a new Brewery Schema
   // (only once ✔ Finish was pressed: Close part way keeps them open)
   let builtLock = !!ctx.defaults?.setupFinished && answered.has('vesselCount'), finishing = false, gridBack = null;      // gridBack: the vessel ➕ Build a vessel is on
@@ -20751,7 +20756,10 @@ async function setupInterview({ first = false } = {}) {
         // the vessel ➕ Build a vessel added is done: back to the Manifold page and its grid
         if (n > at) while (qs[n] && importFilled.has(qs[n].id) && answered.has(qs[n].id)) n++;      // the imported pages (one exception to No Auto Skip)
         if (gridBack && qs[at]?.id.startsWith(gridBack) && !qs[n]?.id.startsWith(gridBack)) { gridBack = null; const j = qs.findIndex(x => x.id === 'mfPick'); if (j >= 0) { at = j; draw(); queueMicrotask(guard(openGrid)); return; } }
-        at = n; draw(); };      // ◀ Back from a joined page goes past its branch
+        // the Manifold Grid is part of the page chain (OakBarn Brewery, 2026-12-18: "back went here not the previous screen ... So one was
+        // missing"): Next ▶ or ◀ Back onto Pick a Pre-Made Manifold, or Draw my Own with Draw my Own ticked opens the grid on it again
+        const toGrid = n !== at && qs[n]?.id === 'mfPick' && a.mfPick === 'own';
+        at = n; draw(); if (toGrid) queueMicrotask(guard(openGrid)); };      // ◀ Back from a joined page goes past its branch
       // a step is green when every question in it is answered; a click goes to its first open question
       const firstOf = (s, open) => { const i = qs.findIndex(x => x.step === s && (!open || !isGreen(x, qs, answered))); return i < 0 ? (open ? firstOf(s, false) : qs.length) : i; };
       const strip = h('ol', { class: 'nsiSteps' }, ...steps.map((s, i) => stepShut(s, qs) ? h('li', { class: (i === now ? 'now ' : '') + 'setupNoSkip setupNoStep', title: shutTip(s) }, s)
@@ -20774,6 +20782,9 @@ async function setupInterview({ first = false } = {}) {
       // vessel build and add 1 to the number of vessels"): one more Hot Side vessel, its pages, then back to the grid (what is drawn is kept)
       const openGrid = async () => {
         const r = await manifoldGridDialog({ build: false, importer: gridImport, addVessel: true }); ctx.defaults = S.config.brewDefaults;
+        // ✔ Use this keeps the grid and goes on to the next page; Close and ✕ stay on this page
+        if (r && r !== 'vessel') { const j = shownQuestions(a, ctx).findIndex(x => x.id === 'mfPick');
+          if (j >= 0) { a.mfPick = 'own'; ticked.set('mfPick', 'own'); skipped.delete('mfPick'); answered.add('mfPick'); persist(); at = j + 1; } return draw(); }
         if (r !== 'vessel') return draw();
         const n = vesselCountOf(a.vesselCount) ?? 0;
         if (n < 2) { toast('With one vessel, change How many Hot Side vessels on the Brewery step instead.', true, 6000); return draw(); }
@@ -21704,6 +21715,11 @@ async function setupInterview({ first = false } = {}) {
         }
       }
       if (!done && q.more) { const m = q.more(ctx); if (m) body.append(h('p', { class: 'muted' }, m)); }
+      // 🔄 Start Over and Import File: on the Plan page with Import ticked and on the Interfaces page, when the Import folder has an
+      // Importer's file (OakBarn Brewery, 2026-12-18: "Kiss Start Over and Import File the a warning you will lose all your answers then
+      // if ok start fresh")
+      if (!done && ctx.importFound && ((q.id === 'potKind' && a.potKind === 'import') || q.id === 'interfaceCount')) body.append(h('p', {}, h('button', { type: 'button', class: 'setupStartOver',
+        'data-help': START_OVER_TIP, onclick: () => startOver() }, '🔄 Start Over and Import File')));
       // a picture made from the answers (Skynet's Pre-Made Manifold, Rule 2.75): under the Tick Boxes, the width of the page
       if (!done && q.svg) { const sv = q.svg(a, ctx); if (sv) { const pic = h('div', { class: 'setupSvgPic' }); pic.innerHTML = sv; body.append(pic); } }
       // Draw my Own: ▦ the Manifold Grid (OakBarn Brewery, 2026-12-13, Rule 5.48); 🔨 Save and Build all builds what is drawn on it
@@ -21723,7 +21739,7 @@ async function setupInterview({ first = false } = {}) {
         body.querySelector('.setupHead2, .setupAsk')?.before(h('p', { class: 'setupBuiltNote' }, '⛔ ' + PLAN_FIXED_TIP));
       }
       if (!done && builtLock && BUILT_STEPS.includes(q.step)) {
-        for (const x of body.querySelectorAll('input, select, textarea, button')) if (!x.closest('.setupProceed') || !x.classList.contains('primary')) { x.disabled = true; x.classList.add('setupNoSkip'); x.title = BUILT_LOCK_TIP; }
+        for (const x of body.querySelectorAll('input, select, textarea, button')) if ((!x.closest('.setupProceed') || !x.classList.contains('primary')) && !x.classList.contains('setupStartOver')) { x.disabled = true; x.classList.add('setupNoSkip'); x.title = BUILT_LOCK_TIP; }
         body.querySelector('.setupHead2, .setupAsk')?.before(h('p', { class: 'setupBuiltNote' }, '⛔ ' + BUILT_LOCK_TIP));
         if (q.id === qs.find(x => x.step === 'Brewery' && x.kind !== 'branch')?.id) body.querySelector('.setupBuiltNote').after(h('p', {}, h('button', { type: 'button', class: 'primary setupNewBrewery',
           title: 'Start over in the Brewery, Manifold and Interface steps for a new Brewery Schema. Your Schemas stay as they are; the other steps keep their answers.', onclick: () => newBrewery().catch(e => toast(e.message, true)) }, '🆕 Start a new Brewery Schema')));
@@ -21761,6 +21777,19 @@ async function setupInterview({ first = false } = {}) {
       if (fsky && !fermFilled.has(fsky.n) && Object.keys(fsky.fill).length) { fermFilled.add(fsky.n); Object.assign(a, fsky.fill); persist(); setTimeout(draw, 0); }
       else if (fsky && !skyPage) { skyPage = q.id; setTimeout(() => { if (d.open) setupPop('blue', fsky.text, [['✔ Acknowledge', true, 'primary']], { paras: fsky.paras }); }, 120); }
       return r; };
+    // 🔄 Start Over and Import File: one warning, then every answer is emptied (saved on the Brain at once) and the interview opens again,
+    // fresh, on the Importer's newest file; ◀ Keep my answers (or ✕) changes nothing
+    const startOver = guard(async () => {
+      if (!await setupPop('red', START_OVER_WARN, [['◀ Keep my answers', false], ['🔄 Start Over', true, 'primary']], { paras: START_OVER_PARAS })) return;
+      await saving.catch(() => { });
+      const fresh = { ...startOverDefaults(S.config.brewDefaults || ctx.defaults), brewPending: null };      // null: the Brain lets go of the Brew Processes waiting to be built
+      await api('PUT', '/ui/settings', { brewDefaults: fresh }); delete fresh.brewPending; S.config.brewDefaults = fresh;
+      showBreweryName(); renderWs();
+      if (song) freeAudio(song); d.close(); d.remove();
+      res(setupInterview({ fresh: true }));
+      // the note once the page has its message box back (it was on this dialog, which is gone)
+      setTimeout(() => toast('All your answers are emptied: the Setup Interview starts fresh with the newest file from the Importer.'), 300);
+    });
     // 🆕 Start a new Brewery Schema: the Brewery, Manifold and Interface answers start over (blank), saved at once; the rest stay
     const newBrewery = async () => {
       if (!await skyConfirm('Start a new Brewery Schema?\n\nThe Brewery, Manifold and Interface answers start over. Your Schemas stay as they are, and the other steps keep their answers.', { ok: '🆕 Start over', danger: false })) return;

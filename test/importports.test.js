@@ -357,3 +357,15 @@ console.log('importports vessel parts name hints tests passed');
   assert.match(app, /roleGuesses\(ip\.items, ip\.roles \|\| \{\}, vesselNames\(a\)\)/, 'Vessel parts guesses from the Interview vessels too');
   assert.match(app, /const rows = \[\.\.\.vesselPartOrder\(all\.filter\(it => !kinds\[it\.key\]\), \{\}\), \.\.\.vesselPartOrder\(all\.filter\(it => kinds\[it\.key\]\), \{\}\)\];/, 'On / Off: the rows with no tick first'); }
 console.log('importports on/off order tests passed');
+
+// Importer export: every Device and Widget gets its Voice Command from its Label; a duplicate is made blank (2026-12-18, Rule 15.4)
+{ const { applyVoices } = await import('../public/importports.js');
+  const els = [{ name: 'a', label: 'Red Pump' }, { name: 'b', label: 'red  pump' }, { name: 'c', label: 'Big Mac °F' }, { name: 'd', label: 'Brew Pump', apiName: 'Pump Two' }];
+  const blank = applyVoices(els);
+  assert.equal(els[0].apiName, 'Red Pump');
+  assert.equal(els[1].apiName, undefined);
+  assert.equal(els[2].apiName, 'Big Mac Temperature');
+  assert.equal(els[3].apiName, 'Pump Two');
+  assert.deepEqual(blank, [{ label: 'red  pump', voice: 'red pump', keptBy: 'Red Pump' }]);
+  console.log('importer Voice Commands ok');
+}

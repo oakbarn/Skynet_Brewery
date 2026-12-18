@@ -83,6 +83,9 @@ body { height: auto; min-height: 100%; }
 .launchBtn img { width: 20px; height: 20px; vertical-align: -4px; margin-right: 4px; }      /* the Skynet icon on Launch Skynet (2026-12-16) */
 #ask.askBlue { background: #1f4e9c; color: #fafafa; border: 2px solid #fafafa; }      /* the blue pop-up that only tells (the Interface/Ports page, 2026-12-16) */
 #ask.askBlue button { font-weight: 700; }
+.voiceTick { display: inline-flex; align-items: center; gap: 10px; background: #222; color: #e8e8e8; padding: 6px 10px; margin: 2px 0 8px; font-size: .95em; }      /* the Voice Command same as Label Tick Box, as on the Panel's Properties */
+.vtBox { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 3px; background: #f3e6b4; color: #fafafa; font-weight: 700; }
+.vtBox.on { background: #2e9e4f; }
 #ask.askBlue h2, #ask.askBlue a, #ask.askBlue b, #ask.askBlue [data-g] { color: #fafafa; }
 /* page 6, Connect your brewery */
 .rhyme .verse { margin: 4px 0 8px; line-height: 1.5; }
