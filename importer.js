@@ -501,9 +501,13 @@ async function api(req, res, p, q) {
   // Panel shortcut (lib/startbrain.js): the Brain starts in the Background when it is not running, then its window opens in the default browser
   // The Importer itself runs with SKYNET_WINDOW=none (its starter opens its window), so the Panel's window is opened with that taken
   // off (OakBarn Brewery, 2026-12-16: "Skynet Command Prompt started to load but skynet never loaded from the importer")
+  // Launching the Skynet Panel closes the Importer as well (OakBarn Brewery, 2026-12-17): once the Panel has started (or was already
+  // running) and its window is opened, the Importer stops the same way as Close Importer. Its answers are already kept.
   if (p === '/api/launch-skynet' && m === 'POST') {
-    startBrain(ROOT, { log: () => {}, open: (u, o) => openAppWindow(u, { ...o, env: windowEnv() }) }).catch(() => {});
-    return json(res, 200, { ok: true });
+    json(res, 200, { ok: true });
+    startBrain(ROOT, { log: () => {}, open: (u, o) => openAppWindow(`${u}/?from=importer`, { ...o, env: windowEnv() }) }).catch(() => {})
+      .finally(() => setTimeout(() => { stopBuild(); closeAppWindow({ profile: importerProfileDir() }); process.exit(0); }, 1500));
+    return;
   }
   // open the Build page: the imported Tabs, Devices and Widgets in the Skynet Panel's own Build page (kept while the same file is imported)
   if (p === '/api/build/open' && m === 'POST') {

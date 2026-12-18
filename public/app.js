@@ -28080,8 +28080,15 @@ async function importSchemaFile() {
 }
 window.addEventListener('beforeunload', ev => { if (cfgDirty || dirty) { ev.preventDefault(); ev.returnValue = ''; } });
 
+// Started by the BruControl Importer's Launch Skynet (OakBarn Brewery, 2026-12-17: "Launched from Skynet Importer", a toast when it opens):
+// public/themeboot.js remembered it for this window, through the sign-in page; said once, then the address is tidied
+function fromImporterNote() {
+  try { if (sessionStorage.getItem('skynet.fromImporter') !== '1') return; sessionStorage.removeItem('skynet.fromImporter'); } catch { return; }
+  if (/[?&]from=importer\b/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
+  toast('Launched from Skynet Importer');
+}
 watchButtons();      // every dialog's Cancel, Save, Close, Delete and OK get their icon (public/buttons.js)
-load().then(() => { soundOnStart(); connect(); setView('workspace'); firstRunSamples(); checkUpdate(); }).catch(e => toast('Cannot reach the server: ' + e.message, true));
+load().then(() => { soundOnStart(); connect(); setView('workspace'); firstRunSamples(); checkUpdate(); fromImporterNote(); }).catch(e => toast('Cannot reach the server: ' + e.message, true));
 
 
 

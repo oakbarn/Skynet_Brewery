@@ -214,8 +214,13 @@ main input.blankLabel, main input.blankField, main select.blankField { border: 2
 .fermCtl { display: inline-block; max-width: 17em; }
 .nowrap { white-space: nowrap; }      /* "New in Skynet - none from BruControl" stays on one line; its column widens to fit */
 .itemTable td:has(.nmLabel) { max-width: 28em; }
+/* the grey "New in Skynet - none from BruControl" box sizes to its words (OakBarn Brewery, 2026-12-17: "I specifically told you to redraw
+   the grey box. It is too small"): its cell is not held to the 17em above, so the words never run past it */
+.itemTable td:has(.nowrap) { max-width: none; overflow-wrap: normal; }
 /* Read-only words are grey on every Importer table (OakBarn Brewery markup, 2026-12-17: "Make the TEXT Grey for anything that is Read
    Only. Do this in all the Dialogs"): a cell with nothing to change in it (no box, list, tick or button) */
 .itemTable td:not(:has(input, select, textarea, button)), .ifTable td:not(:has(input, select, textarea, button)),
 .vesTable td:not(:has(input, select, textarea, button)), .tabTable td:not(:has(input, select, textarea, button)) { color: var(--muted, #9a9a9a); }
-.labelHead .colNote { max-width: 22em; }      /* the longer Label help sits on two or three lines */
+.labelHead .colNote { max-width: 30em; }      /* the full Labels text (2026-12-17: "No, increase the box size"): a wider box, fewer lines */
+.itemTable th.labelHead { min-width: 26em; }
+.launchRow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }      /* Next: Launch Skynet, with its button on the same line (2026-12-17) */
