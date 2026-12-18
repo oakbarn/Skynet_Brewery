@@ -9609,7 +9609,7 @@ function ivVesselParts(ip, ifaces, a = null) {
   const row = it => { const vt = vesselTickable(it), led = igv[it.key];
     const cells = cols.map(([r, w]) => { const off = !!led || (!vt && PART_ROLES.includes(r));
       const why = led ? (isContactor(it) ? `Follows its Heating Element ${ip.items.find(x => x.key === led)?.name || ''}` : `Follows its Gas Valve ${ip.items.find(x => x.key === led)?.name || ''}`) : 'Only probes, heaters, gas valves and igniters are part of a vessel';
-      if (reps[r]) return h('td', { class: 'ivRoleTick' }, h('select', { class: 'ivWhich', 'data-role': r, ...(off ? { disabled: true, title: why } : { title: `Which ${r === 'fv' ? 'Fermentor' : w} this Port belongs to` }),
+      if (reps[r]) return h('td', { class: 'ivRoleTick' }, h('select', { class: 'ivWhich', 'data-role': r, ...(off ? { disabled: true, title: why } : { title: 'Which of your vessels this Port belongs to' }),
         onchange: e => setRow(it.key, e.target.value ? r : 'none', e.target.value) }, h('option', { value: '' }, ''), ...reps[r].map(v => h('option', { value: v.t }, repeatedWords(r, v)))));
       return h('td', { class: 'ivRoleTick' }, h('input', { type: 'checkbox', class: 'tick', 'data-role': r, ...(off ? { disabled: true, title: why } : { title: w }),
         onchange: e => setRow(it.key, e.target.checked ? r : null, e.target.checked && r === 'fv' && ferms.length === 1 ? 'f1' : null) })); });      // one Tick per row
