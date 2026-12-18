@@ -467,6 +467,8 @@ export function hopSchedule(r, d = {}, bp = null) {
       `Hop Stand ${g.standLabel}: the wort is at ${standTemp({ tempC: g.tempC })}. Add the Hop Stand ${g.standLabel} hops now: ${g.what}. Cooling water off for ${g.standMin} minutes.`, { stand: g.stand, group: g.group })),
     ...(of('secondary', 'dry hop').length ? [sent('Fermenter', 'drop', `The Fermenters are filled. Set a reminder on your phone for the Fermenter hops: ${of('secondary', 'dry hop').map(g => `${g.label}: ${g.what}`).join('; ')}.`)] : []),
   ];
+  // how each alert sounds (Rule 17.5): Browser Voice ticked unless the Recipe says not, Audio File (its own voice file) only when ticked
+  for (const a of [...alerts, ...processAlerts]) { const k = r.alertSounds?.[a.audio.split('/').pop()]; a.voice = k?.voice !== false; a.file = k?.file === true; a.sound = k?.sound || ''; }
   return { boilTime: boil, warnMinutes: warn, groups: list, alerts, conflicts, hopGroups, processAlerts };
 }
 // the voice file name of an alert: its minute and a short code of its words, so a changed alert needs a new file
