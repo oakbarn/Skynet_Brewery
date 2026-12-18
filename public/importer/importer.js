@@ -1465,7 +1465,28 @@ new MutationObserver(() => headHelp($('#convBody'))).observe($('#convBody'), { c
 // Launch Skynet (at the top, and beside Next on the Export page) also closes the Importer (OakBarn Brewery, 2026-12-17: "Launching
 // Skynet Panel should close the Importer as well")
 async function launchSkynet() {
-  try { await api('POST', '/api/launch-skynet'); } catch (e) { return toast(e.message); }
-  document.body.innerHTML = '<main><h1>Skynet is starting.</h1><p>Its window opens in a moment, and the Importer is closed. Your answers are kept.</p></main>';
+  let r; try { r = await api('POST', '/api/launch-skynet'); } catch (e) { return toast(e.message); }
+  const url = `${location.protocol}//${location.hostname}:${r.port}`, t0 = Date.now();
+  document.body.innerHTML = `<main><h1>Skynet is starting.</h1><p>This page opens the Skynet Panel as soon as it answers, and the Importer
+    is closed. Your answers are kept.</p><p id="waitSec" class="muted">Still starting… 0 s</p><p id="openLink" class="hidden">It is taking
+    longer than usual: <a href="${url}/?from=importer">Open the Skynet Panel</a></p></main>`;
+  const tick = async () => {
+    const s = Math.round((Date.now() - t0) / 1000);
+    $('#waitSec').textContent = `Still starting… ${s} s`;
+    if (s >= 30) $('#openLink').classList.remove('hidden');
+    // the Panel is another port, so the answer can't be read: that it answers at all is enough
+    try { await fetch(`${url}/favicon.svg`, { mode: 'no-cors', cache: 'no-store' }); location.href = `${url}/?from=importer`; return; } catch { /* not yet */ }
+    // the Importer says when the Panel did not start, and why
+    try {
+      const st = await api('GET', '/api/launch-skynet');
+      if (st.state === 'failed') {
+        document.querySelector('main').innerHTML = `<h1>Skynet did not start.</h1><p>The Importer is still running, and your answers are kept.
+          Double-click the <b>Skynet Panel</b> shortcut to try it that way. What the Brain wrote last:</p><pre class="card">${esc(st.text || '(nothing was written)')}</pre>`;
+        return;
+      }
+    } catch { /* the Importer has stopped: the Panel started */ }
+    setTimeout(tick, 1000);
+  };
+  tick();
 }
 $('#launchSkynet').onclick = launchSkynet;
