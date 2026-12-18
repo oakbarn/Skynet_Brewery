@@ -2634,3 +2634,8 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
   padding: 6px 10px; border-radius: 8px; background: #2b2b2b; border: 2px solid #f39c12; color: #fafafa; box-shadow: 0 4px 14px rgba(0,0,0,.5); }
 .testingBar .testingWord { font-weight: 700; margin-right: 4px; }
 .testingBar button { font-weight: 700; }
+/* Big screen Video Widget (Rule 7.28): plays over every Tab in most of the screen; one click or its end closes it. Pop-ups stay above it. */
+#vidBig { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .78); cursor: pointer; }
+#vidBig video { width: 90vw; height: 90vh; object-fit: contain; background: #000; border-radius: 6px; box-shadow: 0 0 24px rgba(0, 0, 0, .6); pointer-events: none; }
+#vidBig .vidBigNote { position: absolute; color: #fafafa; font-size: 20px; }
+#vidBig .vidBigNote:empty { display: none; }

@@ -611,7 +611,7 @@ function tell(title, html, { skip = false } = {}) {
 // as one, then a page for each kind found, with the same Display Name, tick, Label and Show columns as the items.
 const SKYNET_WIDGETS = [['Timer Widget', 'Timer'], ['Alarm Widget', 'Alarm'], ['Boolean Widget', 'Toggle Switch'], [PROCESS_WIDGET_WORD, 'Script'], ['Value Widget', ''],
   ['Graph Widget', 'Chart'], ['Time Widget', ''], ['DateTime Widget', ''],
-  ['Code Value Widget', ''], ['Text Widget', ''], ['Label Widget', ''], ['Picture Widget', ''], ['Sound Player Widget', ''], ['Manual Valve Widget', ''],
+  ['Code Value Widget', ''], ['Text Widget', ''], ['Label Widget', ''], ['Picture Widget', ''], ['Sound Player Widget', ''], ['Video Widget', ''], ['Manual Valve Widget', ''],
   ['Manual Pump Widget', ''], ['Override button Widget', '']];
 const widgetKeep = e => (state.keepTabs ?? new Set(state.r.tabs.map(t => t.name))).has(e.tab);
 // only the kinds with a Widget on a Tab being imported get a page, so "(1 of 1)" when there is only one kind (OakBarn Brewery, 2026-11-08:
@@ -633,6 +633,7 @@ const WIDGETS_NOTE = `<div class="tabNote">
       <li>Text Boxes (Messages on the Tab (Workspace))</li>
       <li>Picture Boxes (Display a Graphic on the Tab (Workspace))</li>
       <li>Sound Boxes (Play a Tune or Text to Speech)</li>
+      <li>Video Boxes (Play a video on the Tab (Workspace))</li>
       <li>Process Widget (Run a Process (start a Script))</li>
       <li>Value Box (Put a Value to be used in the Process (Script) or on a Device (Element SetPoint on a Heating Element))</li>
       <li>Vessels (A combination Widget and Device)</li>

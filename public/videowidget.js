@@ -17,3 +17,12 @@ export const isVideo = el => el?.type === VIDEO_TYPE;
 // icon is Off, and never while an Alarm or an Audio Widget sounds (only one sound at a time, Rule 7.18: a video's sound waits the same
 // way an Audio Widget does).
 export const videoMuted = ({ soundOn, tapped, otherSound }) => !soundOn || !tapped || !!otherSound;
+
+// At the boil (OakBarn Brewery, 2026-12-18: "I want the ein zwei g'suffa mp4 to play at the start of boil taking most of the screen";
+// "And again at the end of the Boil"; Rule 7.28): a Video Widget can play by itself when the boil starts (the Process starts the boil
+// timer) and when the boil ends (that timer runs out). Big screen: while it plays it fills most of the screen, over every Tab; it
+// closes when the video ends or with one click on it. The Brain plays it (lib/boilvideo.js), so every screen shows it at once.
+export const BOIL_VIDEO_FIELDS = ['boilStart', 'boilEnd', 'bigScreen'];
+export const playsAtBoil = (el, when) => isVideo(el) && (when === 'start' ? el.boilStart === true : when === 'end' ? el.boilEnd === true : el.boilStart === true || el.boilEnd === true);
+// Skynet's own boil video: "Ein, zwei, g'suffa" (OakBarn Brewery's mugs video with his Treblo song, PR 849)
+export const SKYNET_BOIL_VIDEO = 'videos/Skynet/Skynet_Ein_Zwei_Gsuffa.mp4';
