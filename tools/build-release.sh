@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Builds a Skynet Brewer release in release/ (MIT License, Copyright (c) OakBarn Brewery 2026):
+# Builds a Skynet Panel release in release/ (MIT License, Copyright (c) OakBarn Brewery 2026):
 #   Skynet_BrewPanel_<version>.zip         the panel in a BrewPanel folder, for a first install AND for updates: it has no
 #                                          data/, config/, media/ or processes/ (their samples are in defaults/), so it never replaces yours
-#   Skynet_Brewer_Update_<version>.exe     Windows installer (needs NSIS: sudo apt install nsis)
-#   Skynet_Brewer_Full_Setup_<version>.exe   the same Windows installer with every Skynet picture and sound inside (Rule 9.20),
+#   Skynet_Panel_Update_<version>.exe     Windows installer (needs NSIS: sudo apt install nsis)
+#   Skynet_Panel_Full_Setup_<version>.exe   the same Windows installer with every Skynet picture and sound inside (Rule 9.20),
 #                                          added the Media Setup's add-only way, so a new install needs no separate Media Setup
 #   Skynet_Media_<version>.zip / Skynet_Media_Setup_<version>.exe   (only when SKYNET_MEDIA_BUILD is not "no", Rule 9.21)
 #                                          every Skynet picture and sound, kept out of the panel zip and
@@ -13,7 +13,7 @@
 #   Skynet_Sample_Schemas_<version>.zip / Skynet_Sample_Schemas_Setup_<version>.exe   the extra Sample Schemas (sample_schemas/),
 #                                          kept out of the panel zip and Setup (OakBarn Brewery, 2026-11-10, Rule 9.13): the panel ships
 #                                          only the 3 Vessel sample. Add-only, like the Media Setup. No Schemas in it yet, only its ReadMe.
-#   Install Skynet Brewer.command, install-skynet-brewer.sh, Skynet_Brewer.bat, ReadMe.txt
+#   Install Skynet Panel.command, install-skynet-panel.sh, Skynet_Brewer.bat, ReadMe.txt
 #   First_Install_<platform>/              step-by-step first-install ReadMe + first-install file for Windows, Mac, Linux, Pi
 # Usage: bash tools/build-release.sh [version]     (version defaults to today's date, e.g. 2026-10-05)
 set -euo pipefail
@@ -133,7 +133,7 @@ if [ "${SKYNET_FONTS_BUILD:-yes}" != no ] && command -v npm >/dev/null; then
   fi
 fi
 
-cp -p install/ReadMe.txt install/windows/Skynet_Brewer.bat install/linux/install-skynet-brewer.sh "install/mac/Install Skynet Brewer.command" "$OUT/"
+cp -p install/ReadMe.txt install/windows/Skynet_Brewer.bat install/linux/install-skynet-panel.sh "install/mac/Install Skynet Panel.command" "$OUT/"
 # First-time install by hand: one ReadMe and one first-install file per platform
 for d in windows mac linux pi; do mkdir -p "$OUT/First_Install_$d"; done
 cp -p install/windows/ReadMe_Windows.txt install/windows/Skynet_First_Install.bat install/windows/Skynet_Brewer.bat "$OUT/First_Install_windows/"
@@ -143,7 +143,7 @@ cp -p install/pi/ReadMe_Raspberry_Pi.txt install/pi/skynet-first-install-pi.sh "
 cp -p help/27-minimum-equipment.md "$OUT/Minimum_Equipment_and_Limitations.txt"
 
 if command -v makensis >/dev/null; then
-  EXE="Skynet_Brewer_Update_$VERSION.exe"
+  EXE="Skynet_Panel_Update_$VERSION.exe"
   # Signing (docs/Code_Signing_Setup.md): only when the release workflow has set everything tools/sign-exe.sh needs.
   # Otherwise the Setup .exe is built unsigned, as before.
   SIGN=()
@@ -161,7 +161,7 @@ if command -v makensis >/dev/null; then
   echo "Built $OUT/$EXE"
   # The Full Setup (OakBarn Brewery, 2026-11-14, Rule 9.20): the same Setup with every Skynet picture and sound inside, so a new
   # install needs no separate Media Setup. The plain Setup and the Media Setup stay as they are (Rule #1, Never Take Away).
-  FEXE="Skynet_Brewer_Full_Setup_$VERSION.exe"
+  FEXE="Skynet_Panel_Full_Setup_$VERSION.exe"
   makensis -V2 -DSRC="$(pwd)/$STAGE" -DMEDIA_SRC="$(pwd)/$MSTAGE/media" -DSAMPLES_SRC="$(pwd)/$SSTAGE/sample_schemas" -DVERSION="$VERSION" -DOUTFILE="$(pwd)/$OUT/$FEXE" "${SIGN[@]}" install/windows/SkynetBrewer.nsi
   echo "Built $OUT/$FEXE"
   # The Skynet Language Fonts Setup (Rule 9.24): add-only, into the fonts folder of the panel. The main Setup is not changed.

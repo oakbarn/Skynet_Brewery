@@ -96,7 +96,7 @@ assert.equal(spawned.o.windowsHide, true);
 assert.equal(spawned.o.env.SKYNET_WINDOW, 'none');
 assert.deepEqual(opened.map(x => x.url), ['http://localhost:8123']);
 assert.match(said.at(-1), /running in the Background/);
-// already running (Skynet Panel, or Skynet Brewer double-clicked again): no second Brain, only its window opens
+// already running (Skynet Panel, or Skynet Panel double-clicked again): no second Brain, only its window opens
 said.length = 0; opened.length = 0;
 code = await startBrain(root, { log: t => said.push(t), open, isListening: async () => true, spawnFn: () => assert.fail('no second Brain') });
 assert.equal(code, 0); assert.match(said[0], /already running/); assert.equal(opened.length, 1);

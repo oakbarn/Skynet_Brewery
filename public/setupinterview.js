@@ -29,9 +29,11 @@
 
 // the Brewer Levels (Plans section 1): what you brew ON, from the simplest stove top to All Grain Plus. Each level has everything the
 // one below has, and a brewer may always pick a lower one (OakBarn Brewery, 2026-11-17)
-import { potStart, POT_TEMP_PICK, TEMP_READ, isHeaterPlace, heaterOther } from './vesselpot.js';
+import { potStart, POT_TEMP_PICK, TEMP_READ, isHeaterPlace, heaterOther, VESSEL_USES } from './vesselpot.js';
+import { TEMP_PROBE_KINDS } from './devicekinds.js';
 import { vbUserType } from './vesselbuilder.js';
 import { BOARDS, connChoices } from './links.js';
+import { moduleOf } from './boards.js';
 import { shieldOf, shieldName, UNISHIELD } from './unishield.js';
 import { WATER_PICKS, waterPick } from './watertabs.js';
 import { premadeSvg } from './premanifold.js';
@@ -181,7 +183,7 @@ export const MULTI_HEATS = [...VESSEL_HEATS.filter(([k]) => !AIO_HEATS.includes(
 // are asked: Next ▶ goes on to the next vessel ("Goes to Next Vessel")
 export const isAioVessel = (a, v) => a?.[v + 'Heat'] === 'aio';
 // All in One and Other (OakBarn Brewery, 2026-12-02, his 4.3 picture): Other has its own words (v<n>UseOther), never blank
-export const VESSEL_USES = [['bk', 'Boil Kettle (BK)'], ['hlt', 'Hot Liquor Tank (HLT)'], ['bkhlt', 'BK and HLT'], ['mlt', 'Mash Tun (MLT)'], ['aio', 'All in One'], ['other', 'Other']];
+export { VESSEL_USES };      // the list lives in public/vesselpot.js, shared with the BruControl Importer (Rule 15.4)
 // the interview's Used for: All in One is back on it, as Used for is now each vessel's first page (OakBarn Brewery, 2026-12-14, 804 test
 // 4.3 picture: "change order this becomes 4.2 and 4.2 becomes 4.3"; picked "Add All in One to Used for"); ticking it ticks All in One on
 // How is it heated too, and the other way round (was 2026-12-02: All in One only on How is it heated)
@@ -713,7 +715,9 @@ export function interviewPot(a, v, box = true, taken = null, share = true) {
 // ⧉ Copy: an exact copy of a vessel built before (how heated, used for, its parts, its size) into vessel `to`, then its questions start
 // at the first one so anything can be changed (OakBarn Brewery, 2026-11-28: "a Copy Button to make an exact copy of a previous build but
 // start at the first question of a vessel build so things can be changed"). Returns the answers copied.
-export const VESSEL_COPY_KEYS = ['Heat', 'Use', 'Parts', 'Box', 'Size'];
+// not what it is used for (OakBarn Brewery, 2026-12-15: "in copying a Vessel from another, the type does not need to be copied"; "It might
+// have been filled in from the import so just leave it alone"): the vessel's own Used for stays as it is
+export const VESSEL_COPY_KEYS = ['Heat', 'Parts', 'Box', 'Size'];
 export function copyVessel(a, from, to) {
   const out = {};
   for (const k of VESSEL_COPY_KEYS) { const x = a?.[`v${from}${k}`]; if (x === undefined || x === null || x === '') continue; out[`v${to}${k}`] = typeof x === 'object' ? JSON.parse(JSON.stringify(x)) : x; }
@@ -793,7 +797,8 @@ export const fermTempOf = (a, n) => { if (fermTempLocked(a, n)) return 'electron
 // Temperature Gauge with Option to use one in a fermentor or a separate gauge. The list would be populated with all fermentors that are
 // Fermentation Chamber"). Under Skynet Control its Fermentor Control runs on that probe: Hysteresis cools only (one Port), Dead Band
 // heats and cools (two Ports, never both on)
-export const CHAMBER_METHODS = [['hysteresis', 'Hysteresis'], ['deadband', 'Dead Band (2 Ports)']];
+// the words say what each does (OakBarn Brewery, 2026-12-15: "Hysteresis (cool only, 1 Port)" and "Dead Band (heat and cool, 2 Ports)" Yes)
+export const CHAMBER_METHODS = [['hysteresis', 'Hysteresis (cool only, 1 Port)'], ['deadband', 'Dead Band (heat and cool, 2 Ports)']];
 // every way of cooling under Skynet Control has a Method of Control, above its Temperature (OakBarn Brewery, 2026-12-07, his "For Fermentor
 // Temp Control" picture): Hysteresis cools only (one Port); Dead Band (2 Ports) cools and heats, never both on, on the same one probe
 // (2026-12-07: "so just adjust for the single probe"). A Peltier starts on Dead Band (it heats and cools, 2026-11-30), the others on Hysteresis
@@ -1044,13 +1049,90 @@ export const PLAN_KINDS = [['novice', 'I am a novice brewer and do not want or n
 // the Hot Side vessels the Importer's file found (its vessels list: fermentors and Retired ones left out), and his words on the Number of
 // Hot Side Vessels page when .brucfg Import was ticked (OakBarn Brewery, 2026-12-14, his 4.1 picture, spelling and grammar corrected:
 // "Get Vessels imports the data and gets it ready but first figures the number of vessels")
+// the fermentors an import found (OakBarn Brewery, 2026-12-16: "why only 1 fermentor, there is Ferm 1 and Ferm 2"): the Number of Fermentors starts on them
+export const importFermVessels = list => (Array.isArray(list) ? list : []).filter(v => v && typeof v === 'object' && (v.role === 'fv' || v.heat === 'fermentor') && !v.retired && String(v.label ?? '').trim());
 export const importHotVessels = list => (Array.isArray(list) ? list : []).filter(v => v && typeof v === 'object' && v.role !== 'fv' && v.heat !== 'fermentor' && !v.retired && String(v.label ?? '').trim());
+// the pumps an import found (OakBarn Brewery, 2026-12-16: "Pumps did not import"): the Importer's items on an On / Off or PWM Port that
+// it knows are pumps (Red Pump, PUMP 1; never a Pump Valve), in the file's order. The Number of Pumps starts on them, and each pump's Label
+// (and its Cover, when its name has a Cover color) on the imported one of the same number, while blank; Match each Device to a Port then
+// fills its Port from that Label
+export const importPumpItems = items => (Array.isArray(items) ? items : []).filter(it => it && it.subtype === 'pump' && ['digitalOut', 'pwmOut'].includes(it.type));
+export const importPumpLabel = it => String(it?.display || it?.name || '').trim().slice(0, 40);
+export const importPumpWords = items => { const p = importPumpItems(items); if (!p.length) return '';
+  return `Your .brucfg import found ${p.length} pump${p.length === 1 ? '' : 's'}: ${andList(p.map(importPumpLabel))}. You can also add more pumps. The number above `
+    + 'is the total number of pumps, the imported ones included.'; };
+// pump n's Label and Cover from the imported pump of the same number, or null (no imported pump n)
+export const importPumpOf = (items, n) => { const it = importPumpItems(items)[n - 1]; if (!it) return null;
+  const words = `${it.display || ''} ${String(it.name || '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_~.-]+/g, ' ')}`;
+  return { item: it, label: importPumpLabel(it), cover: Object.keys(PUMP_COVER_COLORS).find(x => new RegExp(`\\b${x}\\b`, 'i').test(words)) || '' }; };
 const ROLE_SAY = { bk: 'Brew Kettle', hlt: 'HLT', mlt: 'Mash Tun', bkhlt: 'Brew Kettle and HLT' };
 const andList = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}`;
 export const importVesselWords = list => { const v = importHotVessels(list); if (!v.length) return '';
-  const names = v.map(x => { const l = String(x.label).trim(), r = ROLE_SAY[x.role]; return r && r.toLowerCase() !== l.toLowerCase() ? `${l} (${r})` : l; });
-  return `The .brucfg file found ${v.length} vessel${v.length === 1 ? '' : 's'}. It found ${andList(names)}. If you have more or fewer vessels, change the `
-    + 'number above. Skynet will build the vessels with your answers to as many questions as need to be answered. Click Next to build the vessels in Skynet.'; };
+  const names = v.map(x => { const l = String(x.label).trim(), r = ROLE_SAY[x.role]; return r && !l.toLowerCase().includes(r.split(' ').pop().toLowerCase()) ? `${l} (${r})` : l; });      // Boil Kettle is a Brew Kettle: no (Brew Kettle) after it (2026-12-15)
+  // (OakBarn Brewery, 2026-12-15, spelling corrected: "explain vessel can be created so the number of vessels includes the ones from an import,
+  // but this needs to be the total number of Hot Side Vessels to be put on the TAB")
+  return `Your .brucfg import found ${v.length} vessel${v.length === 1 ? '' : 's'}: ${andList(names)}. You can also create more vessels. The number above `
+    + 'is the total number of Hot Side vessels to put on the Tab, the imported ones included.'; };
+// Which imported vessel is Vessel n (OakBarn Brewery, 2026-12-15, his 4.2 picture, spelling corrected: "if a vessel is in the import file a
+// DDLB pops up on which one to choose for vessel 1 and so on until all are chosen"): the Hot Side vessels not yet picked for another vessel
+// (by Label), and the answers a pick fills in: its Label, Used for and how it is heated
+export const importLeft = (a, list, n) => { const low = x => String(x ?? '').trim().toLowerCase(), c = vesselCountOf(a?.vesselCount) ?? 0;
+  const taken = new Set(Array.from({ length: c }, (_, i) => i + 1).filter(i => i !== n).map(i => low(a?.[`v${i}Label`])).filter(Boolean));
+  return importHotVessels(list).filter(v => !taken.has(low(v.label))); };
+// which imported vessel to ask about on a page of Vessel n (OakBarn Brewery, 2026-12-17: "if a user goes back and not all three have been
+// chosen (or how many there are), the Blue Pop Up comes up on any vessel dialog until all are chosen"): the imported vessels not picked
+// yet, on any page of a Hot Side vessel whose Label is not one of them; [] once every imported vessel is picked or Vessel n is one
+export const importAskFor = (a, list, id) => { const m = /^v(\d+)[A-Z]/.exec(String(id ?? '')); if (!m) return null;
+  const n = +m[1]; if (n > (vesselCountOf(a?.vesselCount) ?? 0)) return null;
+  const low = x => String(x ?? '').trim().toLowerCase(), mine = low(a?.[`v${n}Label`]);
+  if (mine && importHotVessels(list).some(v => low(v.label) === mine)) return null;
+  const left = importLeft(a, list, n).filter(v => low(v.label) !== mine);
+  return left.length ? { n, left } : null; };
+// How is Vessel n heated? for a vessel from the import that a gas burner or an element heats (OakBarn Brewery, 2026-12-18: "a Blue Popup
+// here telling the user to select Skynet Control if the interface will control it or unclicked if Manual Control. Have that with
+// acknowledgement for each vessel added from the import"): the blue pop-up's words, or null
+export const importSkyAsk = (a, list, id) => { const m = /^v(\d+)Heat$/.exec(String(id ?? '')); if (!m) return null;
+  const n = +m[1]; if (n > (vesselCountOf(a?.vesselCount) ?? 0)) return null;
+  const low = x => String(x ?? '').trim().toLowerCase(), mine = low(a?.[`v${n}Label`]);
+  const v = mine ? importHotVessels(list).find(x => low(x.label) === mine) : null;
+  if (!v || !['gasburner', 'element'].includes(v.heat)) return null;
+  const found = v.skynet === true ? `The import found ${v.label}'s heater on a Port, so Skynet Control? starts ticked.`
+    : v.skynet === false ? `The import found nothing of ${v.label}'s heater on a Port, so Skynet Control? starts unticked (Manual Control).` : '';
+  // unticked: what Manual means, in the words of the pop-up when Skynet Control? is unticked (OakBarn Brewery, 2026-12-18: "explain if
+  // manual selected like the Normal Pop Up when Skynet Control is unclicked")
+  const what = MULTI_HEATS.find(([k]) => k === v.heat)?.[1]?.replace(/\n/g, ' ') || 'It';
+  const manual = v.skynet === false ? skyPop(what, false).lines : [];
+  return { n, text: `Vessel ${n} (${v.label}): tick Skynet Control? if the Interface will control it. Leave it unticked for Manual Control.`, paras: [...(found ? [found] : []), ...manual] }; };
+// How is Fermentor n cooled? for a fermentor from the import (OakBarn Brewery, 2026-12-18, his 4.25 picture: "Blue Pop Up Here as well about
+// Skynet Control or manual and explanation of Dead Band Control in Skynet (2 Ports)"): the n-th imported fermentor; its answers from the
+// import (Skynet Control? and Dead Band, only what the import found) and the blue pop-up's words. Fixed rules only, no AI.
+export const DEAD_BAND_WORDS = 'Dead Band Control in Skynet (2 Ports): one Port cools and another Port heats, both run from the fermentor\'s one Temperature Probe. Skynet cools when it is above the Setpoint and heats when it is below; in between (the Dead Band) both stay off, and Skynet never turns both on together.';
+export const importFermAsk = (a, list, id) => { const m = /^f(\d+)Cool$/.exec(String(id ?? '')); if (!m) return null;
+  const n = +m[1]; if (n > (fermentorCountOf(a?.fermentorCount) ?? 0)) return null;
+  const v = importFermVessels(list)[n - 1]; if (!v) return null;
+  const fill = { ...(typeof v.skynet === 'boolean' ? { [`f${n}Skynet`]: v.skynet } : {}), ...(v.deadband ? { [`f${n}ChMethod`]: 'deadband' } : {}) };
+  const cool = FERMENTOR_COOLS.find(([k]) => k === a?.[`f${n}Cool`])?.[1];
+  const found = [...(v.skynet === true ? [`The import found ${v.label}'s cooling on a Port, so Skynet Control? starts ticked.`] : v.skynet === false ? [`The import found nothing of ${v.label}'s cooling on a Port, so Skynet Control? starts unticked (Manual Control).`] : []),
+    ...(v.deadband ? [`The import found a Heat and a Cool on the same probe, so Method of Control starts on Dead Band (heat and cool, 2 Ports).`] : [])];
+  const manual = v.skynet === false ? skyPop(cool || 'cooling', false).lines : [];
+  return { n, fill, text: `Fermentor ${n} (${v.label}): tick Skynet Control? if the Interface will control it. Leave it unticked for Manual Control.`, paras: [...found, ...manual, DEAD_BAND_WORDS] }; };
+const IMPORT_HEAT = { gasburner: 'gasburner', element: 'element', none: 'noheat' };
+export const importPickAnswers = (v, n, a) => { const p = `v${n}`, o = { [p + 'Label']: String(v?.label ?? '').trim().slice(0, 40) };
+  if (VESSEL_USES.some(([k]) => k === v?.role)) o[p + 'Use'] = v.role;
+  if (IMPORT_HEAT[v?.heat]) o[p + 'Heat'] = IMPORT_HEAT[v.heat];
+  // Skynet Control? from the import (2026-12-17): ticked only when its heater is on a Port
+  if (typeof v?.skynet === 'boolean' && (v.heat === 'gasburner' || v.heat === 'element')) o[p + 'Skynet'] = v.skynet;
+  // its probe's Probe Type from the import (the probe its heater runs on first; OakBarn Brewery, 2026-12-16: "It was Choose, I picked the
+  // One wire which is wrong"): the vessel box starts on it, an electronic probe
+  const pt = (Array.isArray(v?.probes) ? v.probes : []).map(x => x?.probeType).find(x => TEMP_PROBE_KINDS.some(([l]) => l === x));
+  if (pt) o[p + 'Box'] = { ...(vesselBoxClean(a?.[p + 'Box']) || {}), tempKind: 'electronic', probeType: pt };
+  // a burner the Scripts say is lit by hand: 10B. Igniter starts on Hand Lit (No Safety) (2026-12-18)
+  if (v?.handLit === true && v.heat === 'gasburner') o[p + 'Box'] = { ...(o[p + 'Box'] || vesselBoxClean(a?.[p + 'Box']) || {}), igniter: HAND_LIT };
+  // its Volume from the Importer's Vessels page is the Purported Volume (OakBarn Brewery, 2026-12-16: "Make sure the purported gallons are
+  // updated in Skynet"), in the units it was typed in (the size page turns it into the Interview's Units); the other size boxes are kept
+  if (+v?.volume > 0) o[p + 'Size'] = { ...(a?.[p + 'Size'] || {}), ...(a?.[p + 'Size']?.units && a[p + 'Size'].units !== (v.volumeUnits === 'Metric' ? 'Metric' : 'US') ? sizeIn(a[p + 'Size'], v.volumeUnits === 'Metric' ? 'Metric' : 'US') : {}),
+    units: v.volumeUnits === 'Metric' ? 'Metric' : 'US', volume: String(v.volume) };
+  return o; };
 // the Import Tick Box on the Plan page, shown only when the Import folder has an Importer's file (2026-12-14), and its words over it
 export const POT_IMPORT = ['import', '.brucfg Import'];
 // his words (OakBarn Brewery, 2026-12-14, his Brewer Type 3.2 picture, spelling and grammar corrected; "we can change to your brewing
@@ -1301,6 +1383,7 @@ export function ifaceClean(v) {
   if (o.connection === 'serial') o.host = ''; else o.port = '';
   o.id = o.id.toUpperCase();
   if (shieldOf(o) === UNISHIELD) o.shield = UNISHIELD; else delete o.shield;      // a BruControl MEGA UniShield (Rule 6.47)
+  if (!moduleOf(o)) delete o.module;      // an ESP32's module, WROOM or WROVER (the Importer's file or the Interface dialog)
   return o;
 }
 export const ifaceWords = v => { const o = ifaceClean(v); if (!o.name) return '(not set up)';
@@ -1329,6 +1412,11 @@ export const GAS_VALVE_TYPES = [['solenoid', 'Gas Solenoid Valve (Normally Close
 // a Gas Solenoid or Motorized Gas Ball Valve: the valve AND the burner picture (a Clone that follows it), the Igniter a Device of its own;
 // a Standing Pilot (both kinds): the burner picture is the valve, with its pilot light; Electronic Ignition: the burner with its ignition built in
 export const GAS_SELF_LIT = ['standingPilot', 'millivolt', 'ignition'];
+// the 10B. Igniter a brewer lights by hand: a Pilot with no Safety (✋ Lit by Hand on Match each Device to a Port)
+export const HAND_LIT = 'hand';
+// lit by hand, no Igniter on a Port: Hand Lit (No Safety) (OakBarn Brewery, 2026-12-18: "add a choice in the DDLB for Igniter: Hand Lit
+// (No Safety)") and Pilot Light (No Safety)
+export const HAND_LITS = [HAND_LIT, 'pilot'];
 export const GAS_BURNER_PICS = { standingPilot: ['Images/Skynet/Other_Equipment/Burner_Pilot_Off.svg', 'Images/Skynet/Other_Equipment/Burner_Pilot_On.svg'],
   millivolt: ['Images/Skynet/Other_Equipment/Burner_Pilot_Off.svg', 'Images/Skynet/Other_Equipment/Burner_Pilot_On.svg'],
   ignition: ['Images/Skynet/Other_Equipment/Burner_Ignition_Off.svg', 'Images/Skynet/Other_Equipment/Burner_Ignition_On.svg'] };
@@ -1377,10 +1465,13 @@ function portNeedsAny(a, t) {
   if (sky && (adds.includes('element') || PLUG_HEATS.includes(heat))) put('element');
   // the Igniter is its own Device only with a Gas Solenoid or Motorized Gas Ball Valve; a Standing Pilot or Electronic Ignition valve lights
   // itself (OakBarn Brewery, 2026-12-04, his Type of Gas Valve picture: "Ignition is separate device" for those two only)
-  if (sky && (adds.includes('burner') || GAS_HEATS.includes(heat))) { put('burner'); if (!GAS_SELF_LIT.includes(a?.devicePorts?.[`${t}_burner`]?.gasValve)) put('igniter'); }
+  // 10B. Igniter Pilot Light (No Safety) is lit by hand (✋ Lit by Hand, OakBarn Brewery, 2026-12-17: "What about a manual no safety pilot"): no Igniter
+  // Device, no Port; the Burner Lit? Alarm asks the brewer to light it
+  const box = a?.[t + 'Box'] || {};
+  if (sky && (adds.includes('burner') || GAS_HEATS.includes(heat))) { put('burner'); if (!GAS_SELF_LIT.includes(a?.devicePorts?.[`${t}_burner`]?.gasValve) && !HAND_LITS.includes(box.igniter)) put('igniter'); }
   if (sky && parts.element2) put('element2');
   // only an Electronic probe is read by Skynet: an Analog Gauge or an External Temperature has no Device and no Port (2026-12-06)
-  if (adds.includes('probe') || parts.probe) { let tk = 'electronic'; try { tk = interviewPot(a, t).tempKind; } catch { } if (TEMP_READ(tk) || (adds.includes('probe') && !['analog', 'external'].includes(tk))) put('probe'); }
+  if (adds.includes('probe') || parts.probe) { let tk = 'electronic'; try { tk = interviewPot(a, t).tempKind; } catch { } if (TEMP_READ(tk) || (adds.includes('probe') && !['analog', 'external'].includes(tk) && box.tempKind !== 'none')) put('probe'); }      // ✋ No Probe: Temperature None (2026-12-17)
   // the Temperature Probe in the Sparge Return's Tee (OakBarn Brewery, 2026-12-06, his 4.12 picture: "Needed to be added to the Interface
   // portion to set port")
   try { const w = interviewPot(a, t); if (w.sparge && w.sparge !== 'none' && w.spargeTee && w.spargeTee !== 'none') put('spargeProbe');
@@ -1842,6 +1933,8 @@ export const SETUP_QUESTIONS = [
   { id: 'mfValves', step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when: { haveManifold: 'yes' },
     head: 'Your Manifold', ask: 'Does it have valves in the Manifold?',
     why: 'Manual valves you turn by hand, or Motorized valves Skynet turns.',
+    // his words under the hint (OakBarn Brewery, 2026-12-17, his 5.10 picture)
+    under: ['These are other valves and do not include any added to a Vessel earlier.'],
     choices: YES_NO_TICKS, start: ctx => ctx.defaults?.mfValves || '' },
   { id: 'mfManual', step: 'Manifold', kind: 'num', save: 'defaults', ifSet: true, min: MF_VALVES_MIN, max: MF_VALVES_MAX, when: { haveManifold: 'yes', mfValves: 'yes' },
     head: 'Your Manifold', ask: 'How many Manual Valves?', after: `From ${MF_VALVES_MIN} to ${MF_VALVES_MAX} maximum`,
@@ -2033,7 +2126,12 @@ export const asTicks = (q, ctx, a) => !!q.tick && (q.tickMax == null || tickChoi
 // question not answered yet
 export const setupNeeded = config => !config?.brewDefaults?.setupFinished;
 export const choicesOf = (q, ctx, a) => typeof q.choices === 'function' ? q.choices(ctx, a) : (q.choices || []);
-export const headOf = (q, a) => typeof q.head === 'function' ? q.head(a) : q.head;
+// a vessel's or fermentor's page shows the Label the brewer typed for it (OakBarn Brewery, 2026-12-18, his 4.13 picture: "On these vessels add
+// the label that was inputed by the user so they know which vessel they are working on"): Size of Vessel 2 (Mash Tun)
+const HEAD_OWNER = /^(v\d+|f\d+)(?=[A-Z])/;
+const headOwner = q => HEAD_OWNER.exec(q?.id || '')?.[1] || (/^vessel(Heat|Parts|Box|Size|Built|BuildTab)$/.test(q?.id || '') ? 'vessel' : '');
+export const headOf = (q, a) => { const head = typeof q.head === 'function' ? q.head(a) : q.head, t = headOwner(q);
+  const lbl = t && head ? ownerLabel(a, t) : ''; return lbl && !String(head).includes(lbl) ? `${head} (${lbl})` : head; };
 export const askOf = (q, a) => typeof q.ask === 'function' ? q.ask(a) : q.ask;
 // the questions shown, in order, for the answers so far
 // (a number answer, such as Number of Hot Side Vessels, matches its words: 3 is '3')

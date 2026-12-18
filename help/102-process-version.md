@@ -8,4 +8,4 @@ Every Process can have a **Version**, so you can tell which copy of it you are r
 - The Version is kept in the Schema with the Process. Renaming a Process keeps its Version.
 - Update Version does not save the Process text: press **Save** for that. If there are unsaved changes you are asked first.
 
-It is the same format as the Skynet Brewer version (see [Panel version](47-panel-version)).
+It is the same format as the Skynet Panel version (see [Panel version](47-panel-version)).

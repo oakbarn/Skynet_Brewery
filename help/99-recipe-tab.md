@@ -7,6 +7,7 @@ Along the top:
 - **IMPORT** brings in a recipe file (below).
 - **NEW** clears the Recipe and starts one from the Defaults (☰ Menu > Default).
 - **🧭 INTERVIEW** makes the Recipe by asking you about it, one page at a time: every amount, time and temperature. See [Recipe Interview](249-recipe-interview).
+- The **Gristmark icon** (a cream G on green, at the top) opens [Gristmark](https://gristmark.com/), a free recipe program that runs in the browser. If you installed it from the browser as an app, the link opens it there. Export a recipe from Gristmark as BeerXML, then **IMPORT** it here.
 - **Library ...** opens a saved Recipe, saves this one (💾 **Save this Recipe to the library**), or deletes a saved one (🗑). Saved Recipes are on the Brain in `config/recipes`. **Save this Recipe** saves it as it has been fixed, with the date at the end of its name (`Pale Ale 2026:11:25`; saved again on the same date: `Pale Ale 2026:11:25 (2)`). The Actual AAU of every hop is saved as 0, because it needs to be zero if used again. The Recipe you have open keeps its name and its Actual AAUs. After an **IMPORT**, Skynet asks **Save this Recipe?**: Yes saves it the same dated way.
 - **Cancel** and **Save**.
 
@@ -14,9 +15,20 @@ Along the top:
 
 **Brew on** (beside Brew Length) picks the Tab this Recipe is brewed on. It lists the Tabs that have Equipment numbers, with each Tab's Brewhouse Efficiency. The Tab you pick becomes the Tab for the Brew.
 
-A new or imported Recipe starts on the smallest Tab whose **Maximum Brew Length** holds its Brew Length (for example, a 22 gal Recipe goes to the Tab of the big brewery, a 5 gal one to the Brewzilla's Tab). If no Tab has a Maximum Brew Length, or none is big enough, it starts on the Tab with a Mash Tun or an All In One. You can always pick another. When the Brew Day starts, a Recipe bigger than its Brew on Tab's Maximum Brew Length gets one warning; press **Done** to brew anyway.
+A new or imported Recipe starts on the smallest Tab whose **Maximum Brew Length** holds its Brew Length (for example, a 22 gal Recipe goes to the Tab of the big brewery, a 5 gal one to the Brewzilla's Tab). If no Tab has a Maximum Brew Length, or none is big enough, it starts on the Tab with a Mash Tun or an All In One. You can always pick another. When the Brew Day starts, a Recipe bigger than its Brew on Tab's Maximum Brew Length gets one pop-up with two buttons, because every calculation uses both the brewery size and the Recipe: **Import New** opens this Recipe tab and its IMPORT, to pick a different Recipe; **Resize** opens this Recipe tab with a blue **Resize Recipe** pop-up (see below). The Brew Day goes on only once the Recipe fits; if it is still too big, the pop-up comes back.
 
 A new or imported Recipe starts on the Tab whose equipment has a Mash Tun or an All In One, or else the first Tab with Equipment numbers. A Tab that is renamed stays picked.
+
+## Resize the Recipe up or down
+
+**From the Brew Day pop-up:** **Resize** opens one blue **Resize Recipe** pop-up with a **New Brew Length** box (it starts on the Tab's Maximum Brew Length). Type the new Brew Length and press **↔ Resize** (or Enter): the whole Recipe is resized, as below, and saved, and the Brew Day goes on. A number that is too big is said in the same pop-up. **📥 Re Import** opens IMPORT to pick a different Recipe file.
+
+**By hand:** the small **Resize** tick in the **Brew Length** box resizes the whole Recipe to the equipment on this Schema. Tick it, then:
+
+- **Type the Brew Length of the new Recipe** (gallons or liters): every amount goes up or down with it. Grains and other fermentables, hops (the boil hops and the dry hops), Adjuncts, water, yeast and its starter. Yeast in Packs rounds up to whole packs (never below 1); Adjuncts counted in tablets, packs or items go to the nearest half.
+- **Pick another Brew on Tab**: the grains and adjuncts change for that Tab's Brewhouse Efficiency (a Tab with a higher Efficiency needs less grain). Extracts and sugars do not change, because they give all their sugar.
+
+The Expected Gravity and the IBU stay the same. The PreBoil Volume keeps the same amount over the Brew Length, because the boil off and losses do not grow with the batch. The Strike and Sparge numbers are worked out again. Check the PreBoil Volume for the new equipment, then press **Save**. **Undo** puts the Recipe back as it was saved. Untick **Resize** to change the Brew Length as a plain number.
 
 The **Expected Gravity** and the gravity points use the **Brewhouse Efficiency of that Tab**. It is the only Efficiency in Skynet: there is no overall default, and a Recipe never keeps one of its own. A new Equipment Profile starts at 72 %, it is copied onto a Tab with the profile, and you change it on the Tab: **⚙ Numbers** on ☰ Menu > Equipment Profile, or Tab Settings ([Equipment Profiles](28-schemas-and-equipment-profiles)). With no Tab picked, grains and adjuncts have no gravity points, and the Expected Gravity stays empty.
 
@@ -52,9 +64,21 @@ Each box has a colored top that says what kind it is:
 
 Most boxes can be changed. **Style** is a dropdown; **Add new ...** adds a style to it.
 
-Press **Calculate** to work out the Total Grain Weight, the Hop Drops, Warnings and Messages, the 1st Mash temperature, the IBU (from each hop's Actual AAU), and the Strike Volume and Temperature and the Sparge Volume and Temperature, from the Grain Temperature and Grain Ratio. The Strike Temperature adds the **Brew on** Tab's **Strike offset** ([Equipment Profiles](28-schemas-and-equipment-profiles)). Then press **Save**. An imported recipe comes in already worked out.
+Once a box changes, **Next ▶** becomes **Calculate** (see below). Calculate works out the Total Grain Weight, the Hop Drops, Warnings and Messages, the 1st Mash temperature, the IBU (from each hop's Actual AAU), and the Strike Volume and Temperature and the Sparge Volume and Temperature, from the Grain Temperature and Grain Ratio. The Strike Temperature adds the **Brew on** Tab's **Strike offset** ([Equipment Profiles](28-schemas-and-equipment-profiles)). It saves the Recipe and goes on to the HOPs tab. An imported recipe comes in already worked out.
 
 The Recipe is kept in kilograms, liters and °C. It shows in the units you pick on the Default tab (see **Recipe defaults** below).
+
+## Next and Calculate: one tab after another
+
+The Recipe tab and each of its tabs (HOPs, Pre and Post Boil Hops, Drops, Grain, Fermentable, Yeast, Adjuncts, Waters, MASH, Recipe Steps) have one button for going on, in the place of Calculate:
+
+- **Next ▶** when nothing on the page has changed: it goes to the next tab in that order. The tabs your Recipe Level does not use are passed over.
+- **Calculate** as soon as something on the page changes: it works out the whole Recipe, saves it, then goes to the next tab. A hop with no Actual AAU keeps you on the page, and the warning says which one.
+- **Drops** is read only, except each alert's **Browser Voice** and **Audio File** ticks: **◀ Back** returns to the Hops tab, **Next ▶** goes on.
+- On **Recipe Steps**, the last tab, the button says **✔ Done** (or **Calculate**) and goes back to the Recipe tab.
+- When the Brew Day (PreBrew) opened the Recipe tab to ask for a Recipe, **✔ Done** saves the Recipe and goes back to the Tab you came from, and the Brew Day goes on with its next step. The Brew Day waits for that **✔ Done**: a **Calculate** on the way saves the Recipe but does not start the next step.
+
+You can still open any tab with its button on the Recipe tab.
 
 ## Skynet_Fields
 
@@ -79,6 +103,7 @@ Every box on the Recipe tab and its Daughter Tabs is a **Skynet_Field**: it has 
 | Sparge Temperature | `skn_rcp_Sparge_Temp` |
 | PreBoil Volume | `skn_rcp_Boil_Volume` |
 | Boil Minutes | `skn_rcp_Boil_Minutes` |
+| No Boil (a Tick Box) | `skn_rcp_No_Boil` |
 | Whirlpool Minutes | `skn_rcp_Whirlpool_Minutes` |
 | Pitch At | `skn_rcp_Pitch_Temp` |
 | Grain Ratio | `skn_rcp_Grain_Ratio` |
@@ -133,7 +158,7 @@ The Hops, Pre and Post Boil Hops, Grain, Fermentable, Yeast, Adjuncts, MASH and 
 
 ## The Hops tab
 
-One line for each Boil Hop, with no limit. **Add Hop +** puts a new line at the bottom; **Delete** on a line takes it away. **Calculate** is at the top right of the Hops and Pre and Post Boil Hops tabs too.
+One line for each Boil Hop, with no limit. **Add Hop +** puts a new line at the bottom; **Delete** on a line takes it away. **Next ▶** (or **Calculate**, once something changes) is at the top right of the Hops and Pre and Post Boil Hops tabs.
 
 - **The line's title** is its Hop Group, in color: **Bitter Hops** (orange) above 20 minutes, **Flavor Hops** (yellow) above 5 up to 20, **Aroma Hops** (green) 5 minutes or less. It starts with the Hop Group number, like **Group 2 · Flavor Hops**, the same number as the Drops tab and the hop alerts. Hops that drop at the same time are one Hop Group: they have the same number and their lines sit together in one box. It changes as soon as Min changes.
 
@@ -298,15 +323,20 @@ The Pre Boil, Mash and 1st Wort alerts are for **All Grain** recipes only. A Whi
 
 ## Voice and audio files
 
-Each alert can have its own voice file in `media/Audio/Hops`. The Drops tab shows its name. When the file is there, it plays; when not, the browser's own voice reads the alert (every common browser has one, on computers and phones, with no web site needed).
+Each alert on the Drops tab has two ticks, for how it sounds on brew day. You can tick one, both or none:
 
-To make a voice file:
+- **Browser Voice** (ticked to start): the browser's own voice reads the alert (every common browser has one, on computers and phones, with no web site needed).
+- **Audio File**: an audio file plays. Ticking it opens the blue **Add Audio File** pop-up: the alert's row, an **Audio File** list of the sounds in your media folders (**Add new ...** takes any media path or a web link to an MP3), and the three steps to make the alert's own voice file. **Save** ticks Audio File; **Close** leaves it unticked. The last column shows the file's name. With both ticked, the file plays first, then the browser's voice. With Audio File ticked and the file not there, the browser's voice says it instead.
 
-1. Press **1 Copy words**.
-2. Press **2 Open voice site** (a free text to voice web site opens), paste the words, pick a voice and download the MP3.
-3. Press **3 Put the file here** and pick the MP3. Skynet saves it under the right name.
+The ticks are kept with the Recipe: save it after changing them. The alert's own Alarm sound (Default settings) still plays before it.
 
-Skynet does not fetch the voice from the web site by itself: free voice sites do not let programs in, so this is done by hand.
+To make a voice file (on the Drops tab or in Add Audio File):
+
+1. Press **1 Copy words**. The words go on the clipboard, so you can paste them again when you try another voice.
+2. Press **2 Open voice site**. A free text to voice web site opens. Click in its big text box and paste (Ctrl+V, or ⌘+V on a Mac). Pick a voice from its list (like US English / Joanna), press **Read** to hear it, then press **Download as MP3**. Not the voice you want? Pick another and paste again.
+3. Press **3 Put the file here**. Your files open, most often at Downloads: pick the MP3 you just downloaded. In Add Audio File you can pick several at once (hold Ctrl, or ⌘ on a Mac) when you tried several voices: each gets **▶** to hear it, and **Use this one** copies only that one. Skynet copies it into `media/Audio/Hops`. On the Drops tab it gets the alert's own name; in Add Audio File it gets the name in **Save as** (change it if you like) and is picked in Audio File.
+
+A browser can't open your Downloads folder or move a file there by itself, so you pick the file, and Skynet copies it. The one in Downloads stays there: delete it if you like. Skynet does not fetch the voice from the web site by itself either: free voice sites do not let programs in, so this is done by hand.
 
 ## Recipe defaults
 

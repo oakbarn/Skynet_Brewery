@@ -1,12 +1,12 @@
 # MQTT and voice control
 
-The Brew Panel can share its Devices, and the gGlobals whose **.API** is on, over **MQTT**. MQTT is a small "message board" program (a *broker*) that many brewing and home gadgets understand: ESP32 boards, Tasmota smart plugs, Node-RED and Home Assistant.
+The Skynet Panel can share its Devices, and the gGlobals whose **.API** is on, over **MQTT**. MQTT is a small "message board" program (a *broker*) that many brewing and home gadgets understand: ESP32 boards, Tasmota smart plugs, Node-RED and Home Assistant.
 
 Through **Home Assistant** you can then use your voice with **Alexa, Google Home and Siri** (Apple Home).
 
 ```
  ESP32 / Tasmota / Node-RED ─┐
-                             ├──>  Mosquitto (broker, on the Pi)  <──>  Brew Panel
+                             ├──>  Mosquitto (broker, on the Pi)  <──>  Skynet Panel
  Home Assistant ─────────────┘
        │
        ├── Alexa        ("Alexa, what is the HLT temperature?")
@@ -60,7 +60,7 @@ The first one shows `hello`.
 
 > Do not open port 1883 on your internet router. For access away from home, use Tailscale like the panel itself.
 
-## 2. Turn on MQTT in the Brew Panel
+## 2. Turn on MQTT in the Skynet Panel
 
 1. Go to **Settings**, scroll to **MQTT and voice**.
 2. Tick **Turn on MQTT**.
@@ -101,7 +101,7 @@ Example from any computer with `mosquitto-clients`:
 
 ```
 mosquitto_sub -h 192.168.1.50 -u brewer -P YOURPASSWORD -t 'brewpanel/#' -v
-mosquitto_pub -h 192.168.1.50 -u brewer -P YOURPASSWORD -t brewpanel/set/gblVBoilTime_Minutes -m 75
+mosquitto_pub -h 192.168.1.50 -u brewer -P YOURPASSWORD -t brewpanel/set/gV_BoilTime_Minutes -m 75
 ```
 
 ## 4. Safety: what MQTT and voice may change
@@ -125,8 +125,8 @@ Think twice before giving a heater or burner Read & Control: a voice assistant c
 Alexa, Google Home and Siri do not talk MQTT themselves. **Home Assistant** sits in the middle and links to all three. It is free and runs on its own Raspberry Pi, a spare PC, or a small box like the Home Assistant Green. (It can run on the same Pi 4 as the panel with Docker, but a separate one is simpler.)
 
 1. Install Home Assistant: <https://www.home-assistant.io/installation/>.
-2. In Home Assistant: **Settings > Devices & services > Add integration > MQTT**. Enter the Brew Panel Pi's address, port 1883, and the broker user name and password.
-3. In the Brew Panel, keep **Announce to Home Assistant** ticked and save. A device named after your panel title (for example *Skynet Brew Panel*) appears in Home Assistant by itself, with:
+2. In Home Assistant: **Settings > Devices & services > Add integration > MQTT**. Enter the Skynet Panel Pi's address, port 1883, and the broker user name and password.
+3. In the Skynet Panel, keep **Announce to Home Assistant** ticked and save. A device named after your panel title (for example *Skynet Panel*) appears in Home Assistant by itself, with:
    * temperatures as sensors,
    * outputs as on/off status, or as switches when their .API is Read & Control,
    * timers as sensors (plus Start / Stop / Reset buttons if allowed),
@@ -141,16 +141,16 @@ Name things the way you will say them: each item's **API_Name** (its Database an
 **Easy way: Home Assistant Cloud.** This is a paid subscription from Nabu Casa, about $65 a year, and it also pays for Home Assistant's development.
 
 1. In Home Assistant: **Settings > Home Assistant Cloud**, make an account and sign in.
-2. On the same page turn on **Alexa**. Open **Manage entities** (or **Settings > Voice assistants > Expose**) and tick the Brew Panel items you want Alexa to know. Untick the rest, so Alexa's device list stays short.
+2. On the same page turn on **Alexa**. Open **Manage entities** (or **Settings > Voice assistants > Expose**) and tick the Skynet Panel items you want Alexa to know. Untick the rest, so Alexa's device list stays short.
 3. In the **Alexa app** on your phone: **More > Skills & Games**, search **Home Assistant**, tap **Enable to use**, and sign in with the same Home Assistant Cloud account.
 4. Say **"Alexa, discover devices"**, or in the Alexa app use **Devices > + > Add Device > Other > Discover**.
-5. The Brew Panel items appear in the Alexa app under **Devices**. Rename any there if Alexa mishears a name.
+5. The Skynet Panel items appear in the Alexa app under **Devices**. Rename any there if Alexa mishears a name.
 
 **Free way:** Home Assistant's guide *Amazon Alexa Smart Home Skill* (home-assistant.io/integrations/alexa.smart_home). You make your own Alexa skill in a free Amazon developer account and an AWS Lambda function. Your Home Assistant also needs a web address Amazon can reach. Plan an evening for it.
 
-**What Alexa can do with the Brew Panel**
+**What Alexa can do with the Skynet Panel**
 
-| Brew Panel item | In Alexa | Say |
+| Skynet Panel item | In Alexa | Say |
 |---|---|---|
 | Temperature | Temperature sensor | "Alexa, what is the **HLT Temp** temperature?" |
 | Output or switch with .API Read & Control | Switch | "Alexa, turn on **Red Pump**" / "turn off ..." |
@@ -166,7 +166,7 @@ The same as Alexa: in **Home Assistant Cloud** turn on **Google Assistant**, the
 
 ### Siri (Apple Home)
 
-In Home Assistant add the **HomeKit Bridge** integration, choose the Brew Panel items, and scan the code it shows with the Home app on your iPhone. Then "Hey Siri, what is the HLT temperature?" works, on the iPhone, iPad, Apple Watch and HomePod.
+In Home Assistant add the **HomeKit Bridge** integration, choose the Skynet Panel items, and scan the code it shows with the Home app on your iPhone. Then "Hey Siri, what is the HLT temperature?" works, on the iPhone, iPad, Apple Watch and HomePod.
 
 Siri Shortcuts can also call the panel's web API directly without Home Assistant: a Shortcut with **Get Contents of URL** `http://<pi address>:8080/api/items/<name>` reads any Device or Widget whose .API is on, and **Speak Text** reads it out.
 

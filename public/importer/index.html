@@ -14,7 +14,9 @@
 <header id="top">
   <div class="brand"><span class="dot on"></span> Skynet BruControl Importer</div>
   <span class="muted" id="ver"></span>
-  <button class="right" id="closeBtn" title="Stop the Importer and close this window">✖ Close Importer</button>
+  <!-- Launch Skynet on every page (OakBarn Brewery, 2026-12-16: "move that icon to the menu bar at the top ... so if a review was just looking, do not have to export") -->
+  <button class="right launchBtn" id="launchSkynet" title="Start the Skynet Panel in your default browser, the same as its shortcut (the Brain starts first when it is not running), and close the Importer. Your answers are kept. No export needed."><img src="/favicon.svg" alt=""> Launch Skynet</button>
+  <button id="closeBtn" title="Stop the Importer and close this window">✖ Close Importer</button>
 </header>
 
 <ol id="steps">
@@ -34,6 +36,7 @@
   <p id="stopped" class="note hidden" role="alert"></p>
   <!-- Step 1: Welcome -->
   <section class="step" id="step1">
+    <div class="buttons top"><span class="spacer"></span><button class="primary" id="next1a">Next ▶</button></div>
     <h1>Welcome, BruControl brewer</h1>
     <p class="lead">This Importer turns your BruControl setup into a <b>Skynet Schema</b>, so your brewery comes up in Skynet with your
     boards, your Devices, your screens and your scripts. It only <b>reads</b> your BruControl files. BruControl and its files are
@@ -279,9 +282,15 @@
         declaration:</p>
       <pre>new gGlobalValue gV_GobblyGook = 10
 new gV gV_GobblyGook = 10          (the short form)
-new value gV_GobblyGook            (a name starting gV_ makes it a gGlobal)</pre>
+new value gV_GobblyGook = 10       (a name starting gV_ makes it a gGlobal)</pre>
       <p>All three make the same gGlobal. When you type <code>gGlobalValue</code>, the <code>gV_</code> is filled in for you; you
         type the rest of the name and, if you want, <code>= 10</code> to set its first value.</p>
+      <p><b>Capital letters matter.</b> The start is written exactly as shown, at the very start of the name, with the rest of the
+        name straight after the <code>_</code>: <code>gV_GobblyGook</code> is a gGlobal, but <code>gv_GobblyGook</code> is not.</p>
+      <p>A gGlobal can be assigned a <b>new value</b> by any Process, on a line of its own, the same way as any variable:</p>
+      <pre>gV_GobblyGook = 12</pre>
+      <p>The <code>= 10</code> on the <code>new</code> line is only its <b>first</b> value: once the gGlobal is made, running that
+        line again does nothing and the gGlobal keeps the value it has. To set a value every time, use its own line, as above.</p>
       <table class="words">
         <tr><th>Declare</th><th>Short version</th><th>Name starts with</th></tr>
         <tr><td><code>new gGlobalValue</code></td><td><code>new gV</code></td><td><code>gV_</code></td></tr>
@@ -290,8 +299,12 @@ new value gV_GobblyGook            (a name starting gV_ makes it a gGlobal)</pre
         <tr><td><code>new gGlobalDateTime</code></td><td><code>new gD</code></td><td><code>gD_</code></td></tr>
         <tr><td><code>new gGlobalBoolean</code></td><td><code>new gB</code></td><td><code>gB_</code></td></tr>
       </table>
-      <p><b>Error:</b> <code>new value gS_GobblyGook</code> stops with an error, because <code>gS_</code> is for a String, not a
-        Value.</p>
+      <p><b>Error:</b> <code>new value gS_GobblyGook</code> stops with an error. The word <code>value</code> makes a Value (a
+        number), but a name starting <code>gS_</code> is a String (text). Use <code>new gS gS_GobblyGook</code> or
+        <code>new string gS_GobblyGook</code> instead.</p>
+      <p>When your BruControl Globals come over, each one gets the start of its Kind from its type in BruControl, whatever you called
+        it: a Value Global named <code>Set_Temp</code> is suggested as <code>gV_Set_Temp</code>, and <code>gblV_Mash</code> as
+        <code>gV_Mash</code>. The rest of the name is only a suggestion you can change; the start stays.</p>
       <p>So there is a lot to digest in how Globals go from BruControl to Skynet, but we do them <b>one by one</b>, and you decide how
         each is handled in Skynet. After a few questions, the Importer tells you what it thinks you should do, and you can accept it or
         choose a different option.</p>
@@ -311,10 +324,25 @@ new value gV_GobblyGook            (a name starting gV_ makes it a gGlobal)</pre
           its backup files (<code>.bak</code>). Below them we list the config files (<code>.brucfg</code>) in <code>Documents\BruControl</code>.
           You can also pick another folder that has a BruControl <code>.bak</code> or <code>.brucfg</code> file.</li>
         <li><b>Boards.</b> We show each BruControl board and its COM port or address, so you can check them.</li>
-        <li><b>Tabs and items, one question at a time.</b> Each workspace becomes a Tab. For each BruControl item we ask you a few
+        <li><b>Items, one question at a time.</b> For each BruControl item we ask you a few
           plain questions (is this a pump, a valve, a vessel? what kind?) so it becomes the right Skynet Device, Widget or Template.</li>
-        <li><b>Processes.</b> Your scripts are changed to Skynet Processes, and any line that needs a look is shown.</li>
         <li><b>Export the file</b> (the Schema) and send it to your Skynet Brain, with a report of everything that changed.</li>
+      </ol>
+      <p>Then build your first Schema the Skynet way, with Skynet's Setup Interview. When and if you want the rest of your BruControl
+        setup too, the Skynet Panel has an option for it (offered only when you have imported a BruControl file). It uses the same
+        import file and brings the rest in, one step at a time, in this order:</p>
+      <ol class="guide">
+        <li><b>Globals.</b> First each Global is sorted: a <b>gGlobal</b> (a variable every Process can use), a <b>Widget</b> on its Tab
+          (to show it, or to type into it), <b>Both</b>, or <b>Leave out</b>. We suggest one from how you used it (Hidden and used by
+          Scripts: gGlobal; Shown and used by Scripts: Both; Shown only: Widget; Hidden and never used: Leave out), and you can change
+          it, for example to keep one you made for later. Then each gGlobal gets its name: the start of its Kind (<code>gV_</code>,
+          <code>gS_</code> ...) and a suggested name after it (<code>gblV_HLT_Temp</code> becomes <code>gV_HLT_Temp</code>) that you
+          can change.</li>
+        <li><b>Tabs.</b> Your workspaces and what is on them.</li>
+        <li><b>Switches, Timers and Alarms.</b> Each becomes the Skynet Widget that does the same job.</li>
+        <li><b>Inspectors.</b> Usually not needed in Skynet: a clone of the item does the job.</li>
+        <li><b>Processes.</b> Your scripts are changed to Skynet Processes, using the new names, and any line that needs a look is
+          shown.</li>
       </ol>
       <p class="muted">Nothing is saved or changed until the last step, and you can go Back at any time.</p>
       <p class="muted">Your <code>.bak</code> or <code>.brucfg</code> file is only read. Nothing is done to it, so it is unchanged after you import it.</p>
@@ -368,12 +396,14 @@ new value gV_GobblyGook            (a name starting gV_ makes it a gGlobal)</pre
   <section class="step hidden" id="step4">
     <div class="buttons top"><button id="back4a">◀ Back</button><span class="spacer"></span><button class="primary" id="next4a">Next ▶</button></div>
     <h1>Names</h1>
-    <p class="lead">You picked <b id="chosen"></b>. First your units, then how your items should be named in Skynet.</p>
+    <p class="lead">You picked <b id="chosen"></b>. How your items should be named in Skynet, and how BruControl and Skynet live side by side.</p>
     <div class="card resume hidden" id="resume"><p><b>You were part way through importing this file</b> <span id="resumeWhen" class="small muted"></span>.
       Your answers were kept, so you can carry on where you left off.</p>
-      <div class="buttons"><button class="primary" id="resumeYes">▶ Carry on where I left off</button><span class="spacer"></span><button id="resumeNo">Start again</button></div></div>
-    <h2>Units</h2>
-    <div class="card" id="unitsCard">
+      <div class="buttons"><button class="primary" id="resumeYes">▶ Carry on where I left off</button><button id="resumeReview" title="Your answers are kept: go through every page from the first one to check them">Next ▶ (review my answers)</button><span class="spacer"></span><button id="resumeNo">Start again</button></div></div>
+    <!-- Units are not asked here any more (OakBarn Brewery markup, 2026-12-15: "Units not needed as first question in the interview so get
+         rid of it here"): the Setup Interview asks them first. The guess from the BruControl probes is still kept, hidden, for this import. -->
+    <h2 class="hidden">Units</h2>
+    <div class="card hidden" id="unitsCard">
       <p>Which units does your brewery use? Every temperature, size and volume in the next steps uses them.</p>
       <label class="choice"><input type="radio" name="units" value="US" checked> <b>US</b>: Gallons, °F (Fahrenheit), inches, pounds</label>
       <label class="choice"><input type="radio" name="units" value="Metric"> <b>Metric</b>: Liters, °C (Celsius), centimeters, kilograms</label>
@@ -389,14 +419,30 @@ new value gV_GobblyGook            (a name starting gV_ makes it a gGlobal)</pre
       <p class="small">Allowed, but not the Skynet way. Two warnings come first. Spaces and characters a name may not have still change.</p>
       <p class="small"><b>This choice is made much later in the Import.</b> For now every item gets its Skynet name.</p>
     </div>
-    <h2>Pictures and Sounds</h2>
+    <!-- OakBarn Brewery markup, 2026-12-15 (typos corrected): "Change this to BruControl and Skynet ... (Big Red Caveat)" -->
+    <h2>BruControl and Skynet</h2>
     <div class="card">
-      <p>The picture paths and sounds are imported. <b>The files stay where they were</b>, so BruControl continues to work normally.</p>
-      <p><b>Your pictures and sounds are also copied into one folder with subfolders.</b></p>
+      <p>Skynet changes <b>nothing at all</b> in BruControl. It only reads the <code>.brucfg</code> or <code>.bak</code> file that you point to.
+        BruControl will continue to work as it did before. In fact, it will still work after installing and using the Skynet Panel, as no
+        wiring was changed.</p>
+      <p>As long as the connection method to the Interfaces is the same, Skynet and BruControl can live side by side,</p>
+      <p class="bigCaveat">but only use one at a time!</p>
+      <p><b>Pictures and sounds:</b> the picture paths and sounds are imported. <b>The files stay where they were</b>, and they are also
+        copied into one folder with subfolders.</p>
       <p class="small">Every picture is copied into <code>media\Images\User</code> and every sound into <code>media\sounds\User</code> of the
         Skynet Panel, so they are all together if you move to a Pi or another computer. They are never deleted in their original
         spot, just copies made.</p>
       <p class="small">New pictures and sounds you add in Skynet are always put in these media folders too.</p>
+      <p class="small"><b>Sharp at any size.</b> Inside Skynet, a <code>.png</code> or <code>.jpg</code> drawing also gets an
+        <code>.svg</code> copy, so it stays sharp when you make it bigger or smaller on a Tab. The picture it was made from is never
+        changed. Photos and very large pictures are shown as they are.</p>
+      <p class="small"><b>Skynet never touches your BruControl files.</b> It only reads them and makes copies; the copies are the ones
+        Skynet uses.</p>
+      <p class="small"><b>Pictures</b> can be <code>.png</code>, <code>.jpg</code>, <code>.gif</code>, <code>.svg</code>,
+        <code>.webp</code>, <code>.bmp</code> or <code>.ico</code>. An animated <code>.gif</code> moves on the Tab. <b>Sounds</b> can be
+        <code>.wav</code>, <code>.mp3</code>, <code>.ogg</code>, <code>.m4a</code>, <code>.aac</code> or <code>.flac</code>.
+        <b>Videos</b> are not brought over from BruControl. Skynet plays videos in a Video Widget: add <code>.mp4</code>,
+        <code>.m4v</code>, <code>.webm</code> or <code>.ogv</code> files on Skynet's Media page.</p>
     </div>
     <div class="buttons"><button id="back4">◀ Back</button><span class="spacer"></span><button class="primary" id="next4">Next ▶</button></div>
   </section>
@@ -511,8 +557,11 @@ new value gV_GobblyGook            (a name starting gV_ makes it a gGlobal)</pre
     <div class="card">
       <div class="folderRow"><label for="schemaName">Schema name</label><input id="schemaName" spellcheck="false" maxlength="80"></div>
       <p class="muted small">Saved in <code id="importDir"></code> as <i>name</i>_<i>date</i>T<i>time</i>.json. BruControl's own files are not changed.</p>
-      <p class="note" id="draftNote">This is the <b>first pass</b>: your Interfaces, your Tabs, and the items on a board port. Everything else is
-        a Placeholder on its Tab, where BruControl had it, until the next steps bring it in. Processes are not in it yet.</p>
+      <!-- OakBarn Brewery markup, 2026-12-16 (his words, spelling fixed; the parts not built yet say "later") -->
+      <div class="note" id="draftNote"><p>Your Interfaces and Elements will be used to create a Skynet Schema that sets up a Brewery using the Skynet Processes (Scripts) for a Standard Brew Day.</p>
+        <p>Your own Workspaces and Scripts are saved in this file, untouched. Later they will go into their own new sandbox Schema that will need a lot of user input and corrections, as it is impossible to clearly get all of the scripts translated properly without some human assistance.</p>
+        <p>Any Charts are imported as Graph Widgets on their Tab. Skynet can export the values a Graph shows to a .csv file from the Log.</p>
+        <p>Click <b>Export the file</b> when ready.</p></div>
       <div class="buttons"><span class="spacer"></span><button class="primary" id="saveBtn">💾 Export the file</button></div>
       <div id="saveResult" class="hidden"></div>
     </div>
@@ -521,7 +570,7 @@ new value gV_GobblyGook            (a name starting gV_ makes it a gGlobal)</pre
 </main>
 
 <dialog id="ask"><h2 id="askTitle"></h2><div id="askText"></div>
-  <div class="buttons"><button id="askYes"></button><span class="spacer"></span><button class="primary" id="askNo" autofocus></button></div></dialog>
+  <div class="buttons"><button id="askYes"></button><button id="askMid" class="hidden"></button><span class="spacer"></span><button class="primary" id="askNo" autofocus></button></div></dialog>
 <div id="toast" class="hidden"></div>
 <script type="module" src="/hoverhelp.js"></script>
 <script type="module" src="/extlinks.js"></script>

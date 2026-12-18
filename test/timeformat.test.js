@@ -48,7 +48,7 @@ const xml = `<?xml version="1.0"?><Configuration xmlns:i="http://www.w3.org/2001
 <Workspaces><Workspace><Name>Brew House</Name><Elements>
  <Element i:type="TimerElement"><ID>t1</ID><Name>Boil Timer</Name><X>0</X><Y>0</Y><Width>50</Width><Height>50</Height><Format>mm\\:ss</Format><Type>CountDown</Type></Element>
  <Element i:type="TimerElement"><ID>t2</ID><Name>Mash Timer</Name><X>0</X><Y>60</Y><Width>50</Width><Height>50</Height><Format></Format><Type>CountUp</Type></Element>
- <Element i:type="GlobalVariableElement"><ID>g1</ID><Name>gblT_Left</Name><X>100</X><Y>0</Y><Width>50</Width><Height>50</Height><Format>mm</Format><VariableType>TimeSpan</VariableType></Element>
+ <Element i:type="GlobalVariableElement"><ID>g1</ID><Name>gT_Left</Name><X>100</X><Y>0</Y><Width>50</Width><Height>50</Height><Format>mm</Format><VariableType>TimeSpan</VariableType></Element>
  <Element i:type="GlobalVariableElement"><ID>g2</ID><Name>Clock</Name><X>100</X><Y>60</Y><Width>50</Width><Height>50</Height><Format></Format><VariableType>DateTime</VariableType></Element>
 </Elements></Workspace></Workspaces><Processes/></Configuration>`;
 const r = importBruControl(xml, { names: 'bru' }), els = r.conv.elements;
@@ -56,7 +56,7 @@ assert.equal(els.find(e => e.bru?.name === 'Boil Timer').timerFormat, 'mm:ss');
 assert.equal(els.find(e => e.bru?.name === 'Mash Timer').timerFormat, undefined, 'an empty Format keeps the standard look');
 const find = o => (o && typeof o === 'object') ? (Array.isArray(o.globals) ? o.globals : Object.values(o).map(find).find(Boolean)) : undefined;
 const g = Object.fromEntries(find(r).map(x => [x.name, x]));
-assert.deepEqual([g.gblT_Left.widget, g.gblT_Left.showAs], ['timeWidget', 'mm'], 'a Time Global will be a Time Widget with its Format');
+assert.deepEqual([g.gT_Left.widget, g.gT_Left.showAs], ['timeWidget', 'mm'], 'a Time Global will be a Time Widget with its Format');
 assert.deepEqual([g.Clock.widget, g.Clock.showAs], ['dateTimeWidget', undefined]);
 console.log('time format tests passed');
 await import('./gaugesettings.test.js');

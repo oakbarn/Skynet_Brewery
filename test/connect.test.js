@@ -160,24 +160,46 @@ await import('./chart.test.js');
   assert.equal(d.HLT.heat, 'element'); assert.equal(d.BK.heat, 'none'); assert.equal(d.BK.outletValve, 'mballElbow'); assert.equal(d.BK.steam, 'none');
   assert.equal(d.BK.tangential, 'left', 'a whirlpool pump means a tangential inlet on the Boil Kettle'); assert.equal(d.BK.sparge, 'none'); assert.equal(d.BK.tangentialValve, 'mballElbow');
 }
+// Heated read from the Scripts (OakBarn Brewery, 2026-12-15): a heater the Script runs, or "Light <vessel>" = gas lit by hand
+{
+  const { findVesselDetails } = await import('../public/importer/connect.js');
+  const conv = { elements: [{ name: 'g', type: 'hysteresis', bru: { name: 'MTun GAS Cntl' } }, { name: 'h', type: 'hysteresis', bru: { name: 'HLT Heat' } }] };
+  const d = findVesselDetails(conv, [{ name: 's', text: '"MTun GAS Cntl" Enabled = False\n"Info" value = "Light Boil Kettle Now"\n"Hop Text" value = "Boil the hops, then the light goes off"' }],
+    [{ key: 'HLT', name: 'HLT' }, { key: 'MLT', name: 'Mash Tun' }, { key: 'BK', name: 'Boil Kettle' }]);
+  assert.equal(d.MLT.heat, 'gas', 'MTun found, its gas valve run by the Script');
+  assert.equal(d.BK.heat, 'gas'); assert.ok(d.BK.handLit, 'lit by hand: nothing on a Port heats it'); assert.ok(d.BK.found.heatScript); assert.match(d.BK.heatScript, /Light Boil Kettle Now/);
+  assert.equal(d.HLT.heat, 'element'); assert.ok(!d.HLT.found.heatScript, 'a name guess is not marked from Script');
+  const e = findVesselDetails({ elements: [] }, [{ name: 's', text: '"Hop Text" value = "Boil the hops, then the light goes off"' }], [{ key: 'BK', name: 'Boil Kettle' }]);
+  assert.equal(e.BK.heat, 'none', 'light and boil far apart in a long text: not taken');
+}
 // the item pages (OakBarn Brewery, 2026-11-08): each item on a port has one kind, with first guesses; only known answers are saved
 {
   const { itemKind, guessPartDetails, cleanPartDetails, PART_PAGES } = await import('../public/importer/connect.js');
   // the new pages (OakBarn Brewery, 2026-11-08): pH, Pressure, Hydrometers, Volume, Floats and Digital Inputs; their order follows the 2026-12-15 markup
-  assert.deepEqual(PART_PAGES.map(p => p.kind), ['pump', 'heater', 'probe', 'valve', 'flow', 'pressure', 'hydro', 'volume', 'float', 'ph', 'din', 'other']);
+  assert.deepEqual(PART_PAGES.map(p => p.kind), ['pump', 'heater', 'burner', 'probe', 'valve', 'flow', 'pressure', 'hydro', 'volume', 'float', 'ph', 'din', 'other']);
   // no list may stay "Not sure": every list starts at Pick one… (blank, so it must be picked) and every type list has User defined
   for (const p of PART_PAGES) for (const f of p.fields) if (f.list) { assert.equal(f.list[0][0], '', `${p.kind} ${f.k} starts at Pick one`); assert.ok(!f.list.some(([, n]) => /not sure/i.test(n)), `${p.kind} ${f.k} has no Not sure`); }
-  assert.ok(PART_PAGES.find(p => p.kind === 'valve').fields.some(f => f.k === 'connection'), 'valves ask the connection (TC, NPT, BSP)');
-  const sizes = PART_PAGES.find(p => p.kind === 'valve').fields.find(f => f.k === 'size').list;
-  assert.ok(sizes.some(([k]) => k === '4') && sizes.some(([, n]) => /mm/.test(n)), 'valve sizes up to 4 inch, with mm');
+  // 2026-12-16 (OakBarn Brewery: "Any DDLB in the Importer should match the one in Skynet"): the Panel's own lists
+  const { TEMP_PROBE_KINDS, DIGITAL_INPUT_KINDS } = await import('../public/devicekinds.js');
+  assert.deepEqual(PART_PAGES.find(p => p.kind === 'probe').fields[0].list.map(([, w]) => w), ['Choose Probe', ...TEMP_PROBE_KINDS.map(k => k[0])]);
+  assert.deepEqual(PART_PAGES.find(p => p.kind === 'din').fields[0].list.slice(1).map(([, w]) => w), DIGITAL_INPUT_KINDS.map(k => k[0]));
+  assert.deepEqual(PART_PAGES.find(p => p.kind === 'valve').fields.map(f => f.k), ['valve'], 'only the Panel valve type: no Connection, Size or Voltage');
+  assert.deepEqual(PART_PAGES.find(p => p.kind === 'other').fields, []);
   const pump = { type: 'digitalOut', subtype: 'pump', bru: { name: 'M_120VAC Chugger Pump' } };
   assert.equal(itemKind(pump), 'pump');
-  assert.deepEqual(guessPartDetails(pump, 'pump'), { model: 'chugger', power: 'ac120', methods: ['onoff'], primary: 'onoff' });
-  // a Cool / Warm Pump (Rule 6.21) starts on Hysteresis
-  assert.deepEqual(guessPartDetails({ type: 'digitalOut', subtype: 'pump', heatMethod: 'hysteresis', bru: { name: 'Cool Pump' } }, 'pump').methods, ['onoff', 'hysteresis']);
+  // 2026-12-16 (OakBarn Brewery: "If the Pump Type, Pump Power, and Pump Control do not come over to Skynet, remove them"): nothing asked
+  assert.deepEqual(guessPartDetails(pump, 'pump'), {});
+  assert.deepEqual(PART_PAGES.find(p => p.kind === 'pump').fields, []);
+  assert.ok(!PART_PAGES.find(p => p.kind === 'pump').methods && !PART_PAGES.find(p => p.kind === 'burner').methods);
+  assert.deepEqual(PART_PAGES.find(p => p.kind === 'burner').fields, [], 'Gas Burners: nothing right of the Port');
+  assert.equal(PART_PAGES.find(p => p.kind === 'heater').title, 'Electric Temperature Control');
+  assert.deepEqual(PART_PAGES.find(p => p.kind === 'heater').fields.map(f => f.k), ['source'], 'no Watts or Volts');
+  assert.deepEqual(PART_PAGES.find(p => p.kind === 'float').fields.map(f => f.k), ['contact'], 'the Panel Float has no Float type');
+  assert.equal(guessPartDetails({ type: 'digitalIn', activeLow: true, bru: { name: 'HLT Float' } }, 'float').contact, 'nc');
   assert.equal(itemKind({ type: 'digitalOut', subtype: 'element', bru: { name: 'HLT Heat' } }), 'heater');
   assert.equal(itemKind({ type: 'temperature', bru: { name: 'HLT Temp' } }), 'probe');
-  assert.equal(guessPartDetails({ type: 'temperature' }, 'probe').probe, '1W');
+  assert.equal(guessPartDetails({ type: 'temperature', sensor: 'ds18b20' }, 'probe').probe, 'DS18B20 (OneWire, waterproof probe)');
+  assert.equal(guessPartDetails({ type: 'temperature', sensor: 'pt100' }, 'probe').probe, 'PT100 RTD (MAX31865 board)');
   assert.equal(itemKind({ type: 'digitalOut', bru: { name: 'M_HLT PV2 valve' } }), 'valve');
   assert.equal(itemKind({ type: 'flowMeter', bru: { name: 'Flow 1' } }), 'flow');
   assert.equal(itemKind({ type: 'analogIn', bru: { name: 'S_FM3 Flow' } }), 'flow', 'an analog flow meter by its name');
@@ -187,10 +209,11 @@ await import('./chart.test.js');
   assert.equal(itemKind({ type: 'digitalIn', bru: { name: 'HLT Float' } }), 'float');
   assert.equal(itemKind({ type: 'digitalIn', bru: { name: 'Door' } }), 'din');
   assert.equal(itemKind({ type: 'digitalOut', bru: { name: 'Lamp' } }), 'other');
-  assert.deepEqual(cleanPartDetails('heater', { watts: '5500', volts: 'ac240', junk: 1 }), { watts: 5500, volts: 'ac240', methods: ['onoff'], primary: 'onoff' });
-  assert.deepEqual(cleanPartDetails('pump', { model: 'nope', methods: ['pwm', 'bad'], primary: 'pwm' }), { methods: ['onoff', 'pwm'], primary: 'pwm' });
-  assert.deepEqual(cleanPartDetails('probe', { probe: 'user', probeUser: ' My own probe ' }), { probe: 'user', probeUser: 'My own probe' }, 'User defined keeps its words');
-  assert.deepEqual(cleanPartDetails('pump', { methods: ['pid'], primary: 'pid', override: ['pid'] }).override, ['pid'], 'a method used anyway is recorded');
+  assert.deepEqual(cleanPartDetails('heater', { watts: '5500', volts: 'ac240', source: 'cool', junk: 1 }), { source: 'cool', methods: ['onoff'], primary: 'onoff' });
+  assert.deepEqual(cleanPartDetails('pump', { model: 'nope', methods: ['pwm', 'bad'], primary: 'pwm' }), {});
+  assert.deepEqual(cleanPartDetails('probe', { probe: 'user', probeUser: ' My own probe ' }), {}, 'only the Panel\'s own choices');
+  assert.deepEqual(cleanPartDetails('probe', { probe: 'PT1000 RTD (MAX31865 board)' }), { probe: 'PT1000 RTD (MAX31865 board)' });
+  assert.deepEqual(cleanPartDetails('heater', { methods: ['pwm'], primary: 'pwm', override: ['pwm'] }).override, ['pwm'], 'a method used anyway is recorded');
 }
 
 // Minor fixes of 2026-11-08: a pump model made for one voltage fills in its Power; a heater's first column is On/Off Only; Watts optional
@@ -198,16 +221,6 @@ await import('./chart.test.js');
   const { onePower, methodName, PART_PAGES, guessPartDetails } = await import('../public/importer/connect.js');
   assert.equal(onePower('td5'), 'dc24'); assert.equal(onePower('hbmp20'), 'dc12'); assert.equal(onePower('gf30'), 'dc12');
   assert.equal(onePower('march809dc'), '', '12 or 24 V DC is left to pick'); assert.equal(onePower('chugger'), '', 'AC can be 120 or 240 V');
-  assert.equal(guessPartDetails({ name: 'x', label: 'Topsflo pump', type: 'digitalOut', bru: { name: 'Topsflo pump' } }, 'pump').power, 'dc24');
-  assert.equal(methodName('heater', 'onoff'), 'Direct Only'); assert.equal(methodName('pump', 'onoff'), 'On/Off'); assert.equal(methodName('heater', 'pid'), 'PID');
-  assert.equal(PART_PAGES.find(p => p.kind === 'heater').fields.find(f => f.k === 'watts').optional, true);
+  assert.equal(methodName('heater', 'onoff'), 'Direct'); assert.equal(methodName('pump', 'onoff'), 'On/Off'); assert.equal(methodName('heater', 'pid'), 'PID');
 }
 
-// 2026-12-15 (OakBarn Brewery: "the Connection Type and size are just information and not required"): no Valve box is mandatory; the top of the page still sets all three on every line
-{
-  const { PART_PAGES } = await import('../public/importer/connect.js');
-  const v = PART_PAGES.find(p => p.kind === 'valve');
-  assert.deepEqual(v.fields.filter(f => !f.optional).map(f => f.k), []);
-  assert.equal(v.fields.find(f => f.k === 'connection').name, 'Connection Type');
-  assert.deepEqual(v.setAll, ['connection', 'size', 'volts']);
-}

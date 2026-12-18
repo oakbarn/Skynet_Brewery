@@ -21,7 +21,7 @@ for (const bad of ['hello', '', '5 parsecs', null, true, '25:00 pm']) assert.equ
 // the command
 assert.ok(KEYWORDS.has('newsec') && PROCESS_WORDS.has('newsec') && COMMANDS.includes('newsec') && SKYNET_SPECIAL.includes('newSec'), 'a Skynet Special command');
 assert.match(compile('newSec vV_S').errors[0]?.msg ?? '', /newSec needs a name, an = and a time/);
-assert.match(compile('newSec gblV_S = 00:01:00').errors[0]?.msg ?? '', /makes a Process variable/);
+assert.match(compile('newSec gV_S = 00:01:00').errors[0]?.msg ?? '', /makes a Process variable/);
 assert.equal(compile('newSec vV_S = 00:01:00').errors.length, 0);
 
 const d = fs.mkdtempSync(path.join(os.tmpdir(), 'sks-'));
@@ -29,7 +29,7 @@ fs.writeFileSync(path.join(d, 'c.json'), JSON.stringify({ workspaces: [{ id: 'BH
   { name: 'wgt_TMR_Boil_BH', type: 'timer', workspace: 'Brew House', timerType: 'countdown' },
   { name: 'wgt_TM_Elapsed_BH', type: 'timeWidget', workspace: 'Brew House', initial: '00:02:06' },
   { name: 'wgt_TM_Show_BH', type: 'timeWidget', workspace: 'Brew House', initial: '00:00:00' },
-  { name: 'gblV_Seconds', type: 'gGlobal', kind: 'value', initial: 0 },
+  { name: 'gV_Seconds', type: 'gGlobal', kind: 'value', initial: 0 },
 ] }));
 const store = new Store(path.join(d, 'c.json'), path.join(d, 'data')); store.load();
 const eng = new Engine(store, path.join(d, 'scripts'), { logNow() {} });
@@ -41,13 +41,13 @@ fs.writeFileSync(path.join(d, 'scripts', 'ns.txt'), [
   'newSec vV_Timer = wgt_TMR_Boil_BH', 'print "timer " + vV_Timer',
   'newSec vV_Widget = wgt_TM_Elapsed_BH', 'print "widget " + vV_Widget',
   'newSec vV_Text = "1h 30m"', 'print "text " + vV_Text',
-  'gblV_Seconds = vV_Widget',
+  'gV_Seconds = vV_Widget',
   'wgt_TM_Show_BH = vV_Timer',
   'print "done"', ''].join('\n'));
 eng.start('ns');
 setTimeout(() => {
   assert.deepEqual(out, ['timer 3600', 'widget 126', 'text 5400', 'done'], JSON.stringify(out));
-  assert.equal(store.getProp('gblV_Seconds', 'value'), 126, 'kept in a gGlobal that already exists');
+  assert.equal(store.getProp('gV_Seconds', 'value'), 126, 'kept in a gGlobal that already exists');
   assert.equal(String(store.getProp('wgt_TM_Show_BH', 'value')), '01:00:00', 'a Time Widget shows the seconds as a time');
   // a value that is not a time stops the Process with a plain error
   const errs = []; eng.on('error', e => errs.push(String(e.msg ?? e.message ?? e)));

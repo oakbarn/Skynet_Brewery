@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # MIT License Granted. Copyright (c) OakBarn Brewery 2026
 #
-# Skynet Brewery - FIRST TIME INSTALL for Linux (Ubuntu, Linux Mint, Debian, Fedora and similar).
+# Skynet Panel - FIRST TIME INSTALL for Linux (Ubuntu, Linux Mint, Debian, Fedora and similar).
 # Run it once, after you have installed Node.js and unzipped the panel into ~/Brewing/BrewPanel:
 #     bash ~/Brewing/skynet-first-install.sh
 # Do not put sudo in front; it asks for your password when it needs it.
-# It checks Node.js, gets the USB board support, lets you use USB boards, puts "Skynet Brewer"
+# It checks Node.js, gets the USB board support, lets you use USB boards, puts "Skynet Panel"
 # on your Desktop and in the applications menu, and starts the panel.
 
 PANEL="$HOME/Brewing/BrewPanel"
@@ -24,7 +24,7 @@ stop() { printf '\n\033[31m%s\033[0m\n\n' "$*"; read -r -p "Press Enter to close
 [ "$(id -u)" = 0 ] && stop "Do not run this with sudo. Run it as yourself:  bash ~/Brewing/skynet-first-install.sh"
 
 bold "============================================"
-bold " Skynet Brewery - first time install (Linux)"
+bold " Skynet Panel - first time install (Linux)"
 bold "============================================"
 
 # 1. Is the panel where it should be?
@@ -104,7 +104,7 @@ fi
 cat > "$HOME/Brewing/start-skynet-brewer.sh" <<EOF
 #!/usr/bin/env bash
 # MIT License Granted. Copyright (c) OakBarn Brewery 2026
-# Starts the Skynet Brew Panel and opens it in your browser. Keep this window open while you brew.
+# Starts the Skynet Panel and opens it in your browser. Keep this window open while you brew.
 cd $(sh_q "$PANEL") || { echo "The panel is not in the Brewing/BrewPanel folder"; read -r -p "Press Enter to close. " _; exit 1; }
 ( sleep 4; xdg-open http://localhost:$PORT >/dev/null 2>&1 ) &
 npm start
@@ -113,8 +113,8 @@ EOF
 chmod +x "$HOME/Brewing/start-skynet-brewer.sh"
 DESKTOP_FILE="[Desktop Entry]
 Type=Application
-Name=Skynet Brewer
-Comment=Skynet Brew Panel
+Name=Skynet Panel
+Comment=Skynet Panel
 Exec=$(desktop_q "$HOME/Brewing/start-skynet-brewer.sh")
 Icon=$(desktop_s "$PANEL/install/icon.png")
 Terminal=true
@@ -127,9 +127,9 @@ if [ -d "$DESKTOP_DIR" ]; then
   printf '%s' "$DESKTOP_FILE" > "$DESKTOP_DIR/skynet-brewer.desktop"
   chmod +x "$DESKTOP_DIR/skynet-brewer.desktop"
   command -v gio >/dev/null && gio set "$DESKTOP_DIR/skynet-brewer.desktop" metadata::trusted true 2>/dev/null
-  echo "[5/6] Put \"Skynet Brewer\" on your Desktop and in the applications menu."
+  echo "[5/6] Put \"Skynet Panel\" on your Desktop and in the applications menu."
 else
-  echo "[5/6] Put \"Skynet Brewer\" in the applications menu."
+  echo "[5/6] Put \"Skynet Panel\" in the applications menu."
 fi
 
 # 6. Start the panel and open the browser

@@ -1,4 +1,4 @@
-// Two-part paths (OakBarn Brewery, 2026-11-13, ReadMe markup "Skynet Brew Panel 1 a" page 17, Rule 7.23):
+// Two-part paths (OakBarn Brewery, 2026-11-13, ReadMe markup "Skynet Panel 1 a" page 17, Rule 7.23):
 // "All Paths will have two fields .path and .file. The path has two defaults (SkyNet and User). Skynet cannot be changed and is where
 // Skynet Pictures reside, User is where the User puts his. There needs be audio and graphics separation as well so 2 Skynet default
 // (1 Audio, 1 Graphic and same for User). When selecting a file the Path and file are combined so Generally the DDLBs will only contain
@@ -10,9 +10,12 @@
 // The four default folders (inside the panel's media folder). The two Skynet ones can never be changed; the two User ones start here
 // and can be changed in Settings > Media folders (config.mediaDefaults).
 export const MEDIA_DEFAULTS = Object.freeze({ skynetGraphic: 'Images/Skynet', skynetAudio: 'sounds/Skynet', userGraphic: 'Images', userAudio: 'sounds' });
-export const DEFAULT_WORDS = { skynetGraphic: 'Skynet Graphic', skynetAudio: 'Skynet Audio', userGraphic: 'User Graphic', userAudio: 'User Audio' };
+export const DEFAULT_WORDS = { skynetGraphic: 'Skynet Graphic', skynetAudio: 'Skynet Audio', userGraphic: 'User Graphic', userAudio: 'User Audio', userVideo: 'User Video' };
+// The User Video folder (the Video Widget, Rule 7.28): media/videos. Skynet's own videos sit in media/videos/Skynet (Rule 9.12) and show in the same list.
+export const USER_VIDEO = 'videos';
 export const PICTURE_FILE = /\.(png|jpe?g|gif|svg|webp|bmp|ico)$/i;
-export const SOUND_FILE = /\.(wav|mp3|ogg|m4a)$/i;
+export const SOUND_FILE = /\.(wav|mp3|ogg|m4a|aac|flac)$/i;
+export const VIDEO_FILE = /\.(mp4|m4v|webm|ogv)$/i;       // the same list as public/videowidget.js
 export const isLink = p => /^https?:\/\//i.test(String(p ?? '').trim());
 
 // The User folders a Schema uses: its own (Settings) or the starting ones. A folder is kept with / and no / at either end.
@@ -44,8 +47,8 @@ export const folderOf = p => splitPath(p).path;
 export const joinPath = (folder, file) => { const f = cleanFolder(folder), n = String(file ?? '').trim(); return !n ? '' : f ? `${f}/${n}` : n; };
 // A Skynet picture or sound (its folder can't be changed)
 export const isSkynetMedia = p => /^(\.?\/)?(media\/)?(images|sounds)\/skynet\//i.test(String(p ?? '').replace(/\\/g, '/'));
-// Only a file name ("Bell.svg"): no folder in it, and it ends in a picture or sound file ending
-export const isBareFile = (v, sound) => { const s = String(v ?? '').trim(); return !!s && !/[\\/]/.test(s) && !isLink(s) && (sound ? SOUND_FILE : PICTURE_FILE).test(s); };
+// Only a file name ("Bell.svg"): no folder in it, and it ends in a picture or sound file ending (sound = 'video': a video file ending)
+export const isBareFile = (v, sound) => { const s = String(v ?? '').trim(); return !!s && !/[\\/]/.test(s) && !isLink(s) && (sound === 'video' ? VIDEO_FILE : sound ? SOUND_FILE : PICTURE_FILE).test(s); };
 // A Skynet Picture ID number: 17 or "17" or "#17"
 export const isPicNumber = v => typeof v === 'number' ? Number.isInteger(v) && v > 0 : /^#?\d{1,6}$/.test(String(v ?? '').trim());
 

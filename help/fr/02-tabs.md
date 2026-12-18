@@ -2,6 +2,8 @@
 
 Un **Tab** est un écran de votre brasserie : une image de fond sur laquelle sont placés des pompes, des vannes, des températures, des minuteries et des tuyaux. Les boutons des Tabs sont en haut de l'écran **Tabs**. Sur cet écran, la barre de menus (Menu Bar) est cachée ; choisissez **☰ Menu > Show Menu Bar** pour la faire revenir (voir [La barre de menus (Menu Bar)](40-menu-bar)). Les Processes peuvent faire passer tous les écrans sur un Tab avec `show tab "Brew Day"`.
 
+Chaque Tab a aussi une **Voice Command** (commande vocale, dans **Tab Settings**, sous le Tab ID). Elle commence par le nom du Tab suivi du mot **Tab**, comme **Brew House Tab**, et suit le nom tant que vous n'en tapez pas une à vous. Dire **Open Brew House Tab** à Alexa, Google Home ou Siri (par Home Assistant) fait passer tous les écrans qui montrent les Tabs sur ce Tab. Chaque Voice Command doit être unique ; laissez-la vide pour n'en avoir aucune. Voir [Commandes vocales réservées](251-reserved-voice-commands).
+
 **Zoom** et **Full screen** (plein écran) sont dans l'onglet de menu **☰ Menu > Zoom**. Voir [Zoom et plein écran](41-zoom-and-full-screen).
 
 ## Utiliser un Tab le jour du brassage {#using-a-tab-on-brew-day}

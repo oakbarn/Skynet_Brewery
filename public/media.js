@@ -1,4 +1,4 @@
-// Media page: add pictures and sounds to the Brew Panel computer (Raspberry Pi) from any browser.
+// Media page: add pictures and sounds to the Skynet Panel computer (Raspberry Pi) from any browser.
 // Looks and works like Windows File Explorer: folder tree on the left, files on the right, address bar, drag to move.
 // PNG / JPG files get their SVG copy automatically (see Settings > Pictures).
 import { skyConfirm } from './skyconfirm.js';      // the one shared Skynet confirm box (Rule 2.64)
@@ -65,10 +65,11 @@ async function render(withTree = true) {
     }),
     ...files.map(f => {
       const item = el('div', { class: 'mdItem' + (selected.has(f.path) ? ' sel' : ''), 'data-p': f.path, draggable: st.readOnly ? false : 'true', title: f.name, onclick: e => select(e, f.path) },
-        f.kind === 'sound' ? el('div', { class: 'mdIcon' }, '🔊') : el('img', { class: 'mdThumb', loading: 'lazy', alt: '', src: `/media?path=${encodeURIComponent(f.use)}&as=original&t=${f.modified}` }),
+        f.kind === 'sound' ? el('div', { class: 'mdIcon' }, '🔊') : f.kind === 'video' ? el('div', { class: 'mdIcon' }, '🎬') : el('img', { class: 'mdThumb', loading: 'lazy', alt: '', src: `/media?path=${encodeURIComponent(f.use)}&as=original&t=${f.modified}` }),
         el('div', { class: 'mdName' }, f.id ? `${f.id} · ${f.name}` : f.name),      // a Skynet picture shows its number (Rule 7.22)
         el('div', { class: 'muted mdMeta' }, `${size(f.size)} · ${when(f.modified)}`),
-        f.kind === 'sound' ? el('audio', { controls: true, preload: 'none', src: `/media?path=${encodeURIComponent(f.use)}`, onclick: e => e.stopPropagation() }) : null,
+        f.kind === 'sound' ? el('audio', { controls: true, preload: 'none', src: `/media?path=${encodeURIComponent(f.use)}`, onclick: e => e.stopPropagation() })
+          : f.kind === 'video' ? el('video', { class: 'mdVideo', controls: true, preload: 'none', src: `/media?path=${encodeURIComponent(f.use)}`, onclick: e => e.stopPropagation() }) : null,      // the Video Widget's videos (Rule 7.28)
         el('div', { class: 'mdUse muted' }, 'Path to use: ', el('code', {}, f.use)),
         el('div', { class: 'mdBtns' }, el('button', { class: 'small', onclick: e => { e.stopPropagation(); copy(f.use); } }, 'Copy path'), ...(st.readOnly ? [] : actions(f.path, f.name))));
       if (!st.readOnly) dragSource(item, f.path); return item;
@@ -158,14 +159,14 @@ async function rename(p, name) {
   try { await call('POST', '/ui/media/rename', { root, from: p, to: join(parent(p), to) }); render(); say('Renamed. Elements that used the old name need the new path.'); } catch (e) { say(e.message, true); }
 }
 async function removeMany(paths) {
-  if (!paths.length || !await skyConfirm(`Delete these ${paths.length} items from the Brew Panel computer?\n\n${paths.map(f => f.split('/').pop()).slice(0, 15).join('\n')}${paths.length > 15 ? '\n...' : ''}`, { ok: '🗑 Delete' })) return;
+  if (!paths.length || !await skyConfirm(`Delete these ${paths.length} items from the Skynet Panel computer?\n\n${paths.map(f => f.split('/').pop()).slice(0, 15).join('\n')}${paths.length > 15 ? '\n...' : ''}`, { ok: '🗑 Delete' })) return;
   const errors = []; let done = 0;
   for (const p of paths) { try { await call('POST', '/ui/media/delete', { root, path: p }); done++; } catch (e) { errors.push(`${p.split('/').pop()}: ${e.message}`); } }
   selected.clear(); render();
   if (errors.length) say(`Deleted ${done}. ${errors[0]}${errors.length > 1 ? ` (and ${errors.length - 1} more)` : ''}`, true); else say(`Deleted ${done} items`);
 }
 async function remove(p, name) {
-  if (!await skyConfirm(`Delete ${name} from the Brew Panel computer?`, { ok: '🗑 Delete' })) return;
+  if (!await skyConfirm(`Delete ${name} from the Skynet Panel computer?`, { ok: '🗑 Delete' })) return;
   try { await call('POST', '/ui/media/delete', { root, path: p }); render(); say('Deleted ' + name); } catch (e) { say(e.message, true); }
 }
 

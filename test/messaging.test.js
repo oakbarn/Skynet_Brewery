@@ -46,10 +46,10 @@ function fakeSmtp(mode, cert) {
   m.save({ smtpHost: '127.0.0.1', smtpPort: s.port, smtpSecurity: 'none', smtpUser: 'me@x.com', smtpPass: 'secret', smtpFrom: 'me@x.com' });
   assert.equal(m.publicSettings().smtpPass, '********');
   m.save({ smtpPass: '********' }); assert.equal(m.cfg.smtpPass, 'secret');                  // masked value keeps the password
-  const sent = await m.deliver({ email: 'fritz@example.com', phone: '(555) 123-4567', textVia: 'verizon' }, 'Brew Panel sign-in code', '123456 is your code');
+  const sent = await m.deliver({ email: 'fritz@example.com', phone: '(555) 123-4567', textVia: 'verizon' }, 'Skynet Panel sign-in code', '123456 is your code');
   assert.deepEqual(sent.map(t => t.to), ['fritz@example.com', '5551234567@vtext.com']);
   assert.equal(s.got.length, 2);
-  assert.match(s.got[0].to, /fritz@example.com/); assert.ok(s.got[0].lines.includes('Subject: Brew Panel sign-in code'));
+  assert.match(s.got[0].to, /fritz@example.com/); assert.ok(s.got[0].lines.includes('Subject: Skynet Panel sign-in code'));
   assert.ok(s.got[1].lines.includes('123456 is your code')); assert.ok(!s.got[1].lines.some(l => l.startsWith('Subject:')));
   m.save({ smtpPass: 'wrong' });
   await assert.rejects(m.sendEmail('a@b.com', 's', 't'), /bad login/);

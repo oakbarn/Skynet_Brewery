@@ -1,7 +1,7 @@
-// Skynet Brew Panel - server
+// Skynet Panel - server
 // Run:  node --no-warnings server.js   then open http://<this computer>:8080 in any browser
 import { skynetPicId, skynetPicRows, SKYNET_IMAGES } from './lib/skynetpicids.js';
-import { mediaDefaults, userFolderError, cleanFolder, DEFAULT_WORDS, AUDIO_FOLDERS } from './public/mediapaths.js';
+import { mediaDefaults, userFolderError, cleanFolder, DEFAULT_WORDS, AUDIO_FOLDERS, USER_VIDEO } from './public/mediapaths.js';
 import http from 'node:http';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -45,6 +45,8 @@ import { parseWifiReport, hydroFor, decodeBle, hydroForBle } from './public/hydr
 import { importBeerXml } from './lib/beerxml.js';
 import { Control } from './lib/control.js';
 import { addNewBrewDay } from './lib/newbrewday.js';
+import { BoilVideo, addBoilVideo } from './lib/boilvideo.js';      // the boil videos (Rule 7.28)
+import { catchUpFlow } from './lib/flowcatchup.js';
 import { addManifoldSets, addManifoldIso } from './lib/manifoldcatchup.js';      // Manifold Sets for a Schema saved before them (Rule 16.17)
 import { listSamples, loadSample } from './lib/samples.js';
 import { Schemas, tabLockedMsg } from './lib/schemas.js';
@@ -63,6 +65,7 @@ import { Templates } from './lib/templates.js';
 import { seedDefaults, renameOldProcessesFolder } from './lib/seed.js';
 import { applyKeptSettings } from './lib/freshstart.js';
 import { setupPictureGroups, listGroups, setupAudioFolders } from './lib/picgroups.js';
+import { VIDEO_MIME } from './public/videowidget.js';
 import { SkynetPictures } from './lib/skynetpics.js';
 import { MusicPack } from './lib/musicpack.js';
 import { listBackups, readBackup, checkConfigText, applyConfigText } from './lib/configfile.js';
@@ -157,6 +160,8 @@ if (!IMPORT_BUILD && applyKeptSettings(store)) console.log('Modified Fresh Start
 setupPictureGroups(store._findMedia('Images'));
 // The Skynet Audio folders (Panel Update 9, Rule 7.27): Songs, Text_to_voice, Fanfare, Beep, Nature, Go_to_work, and under Patron
 if (!IMPORT_BUILD) setupAudioFolders(store._findMedia('sounds'), AUDIO_FOLDERS);
+// The User Video folder (the Video Widget, Rule 7.28): media/videos is made when it is missing
+if (!IMPORT_BUILD) { const vd = store._findMedia(USER_VIDEO); if (vd) try { fs.mkdirSync(vd, { recursive: true }); } catch { /* a read only media folder: the panel still runs */ } }
 const logger = new Logger(store, path.join(DATA, 'brewlog.db'));
 const engine = new Engine(store, PROCESSES, logger);
 // Processes: a temperature is typed and shown in Settings > Units and kept in °C (Rule 2.59, lib/proctemp.js)
@@ -239,6 +244,11 @@ const catchUpNewBrewDay = () => {
   if (IMPORT_BUILD) return;
   try { const r = addNewBrewDay(store, engine); if (r.widgets.length || r.process) console.log(`New Brew Day added: ${[...r.widgets, ...(r.process ? ['Process BrewDay_New'] : [])].join(', ')}`); }
   catch (e) { console.error(`New Brew Day not added: ${e.message}`); }
+  // the boil video (Rule 7.28, lib/boilvideo.js): "Ein, zwei, g'suffa" beside the Brew Day buttons, once
+  try { const v = addBoilVideo(store); if (v.length) { console.log(`Boil video added: ${v.join(', ')}`); try { broadcast('config', {}); } catch { } } } catch (e) { console.error(`Boil video not added: ${e.message}`); }
+  // Brew Day fixes for a BrewDay_Flow already on the Brain (lib/flowcatchup.js): only the exact lines Skynet shipped are changed
+  try { const f = catchUpFlow(engine); if (f.length) console.log(`BrewDay_Flow fixed: ${f.join(', ')}`); }
+  catch (e) { console.error(`BrewDay_Flow not fixed: ${e.message}`); }
   // Manifold Sets (Rule 16.17, lib/manifoldcatchup.js): the Transfer Profile rows of a Schema saved before them get their Skynet Sets, once
   try { const m = addManifoldSets(store); if (m.rows.length) { console.log(`Manifold Sets added: ${m.sets.join(', ') || 'none new'} (Transfer Profile rows: ${m.rows.length})`); try { broadcast('config', {}); } catch { } } }
   catch (e) { console.error(`Manifold Sets not added: ${e.message}`); }
@@ -300,13 +310,17 @@ const currentRecipe = () => store.config.recipe ?? null;
 const boilProfileOf = rc => brewProfiles.boil.list().find(x => x.id === (rc?.boilProfile || store.config.brewDefaults?.boilProfile)) || null;
 // A hop alert turns On the Alarm Widgets that show the hop alerts (OakBarn Brewery, 2026-12-05, Rules 17.4, 17.20): no bar on top. With none
 // on a Tab, the Process log says so with the alert's words. Every screen still gets it for the voice.
+// an alert's Audio File is there: the one picked in Add Audio File (a web link counts), else its own voice file (Rule 17.5)
+const alertAudioFound = a => { const p = a.sound || a.audio; if (/^https:\/\//i.test(p ?? '')) return true; const f = p && store.resolveMedia(p); return !!f && fs.existsSync(f); };
 const sendHopAlert = a => {
   const alarms = hopAlertToAlarms(store, a, store.config.brewDefaults ?? {});
   if (!alarms.length) engine.print('system', `Hop alert: ${a.text} (no Alarm on a Tab shows the hop alerts: switch on Shows the hop alerts on a Pre-Hop or User Alarm)`);
   // "Add the Hops would be an Alarm that needs to pause to be clicked before proceeding. The Pre Hop alarm does not need to be clicked to
   // proceed" (OakBarn Brewery, 2026-12-11): a drop holds the Process that runs the hop alerts until it is clicked; a warning never does
   if (a.kind === 'drop' && /^Process /.test(a.by ?? '')) engine.hopHold(a.by.slice(8), a, alarms);
-  broadcast('hopAlert', { ...a, alarms });
+  // is its voice file there (Rule 17.5: played when its Audio File is ticked)
+  const audioFound = alertAudioFound(a);
+  broadcast('hopAlert', { ...a, alarms, audioFound });
 };
 const hopAlerts = new HopAlerts({ store, timers: engine.brewTimers, clock: () => clock.now(), send: sendHopAlert, defaults: () => store.config.brewDefaults ?? {}, recipe: currentRecipe, boilProfile: boilProfileOf });
 // a Recipe always has its Brew on Tab when this Schema has a Tab with an Equipment Profile (Rule 17.13); its Expected Gravity uses
@@ -337,16 +351,30 @@ engine.onRecipe = (cmd, args, by) => {
     const rc = useRecipe(got.recipe);
     return `Recipe "${rc.name}" imported from ${path.basename(f)} (${rc.ingredients.fermentables.length} fermentables, ${rc.ingredients.hops.length} hops, ${rc.ingredients.yeasts.length} yeasts, ${rc.ingredients.miscs.length} misc)`;
   }
-  if (cmd === 'start') return hopAlerts.start(args[0], `Process ${by}`, args[1]);
-  if (cmd === 'stop') return hopAlerts.stop() ? 'Hop alerts stopped' : 'Hop alerts were not running';
+  if (cmd === 'start') { const r = hopAlerts.start(args[0], `Process ${by}`, args[1]); boilVideoStart(hopAlerts.run?.timer, hopAlerts.run?.spm, hopAlerts.run?.sch?.boilTime, by); return r; }
+  if (cmd === 'stop') { boilVideo.stopped(); return hopAlerts.stop() ? 'Hop alerts stopped' : 'Hop alerts were not running'; }
   if (cmd === 'alert') return hopAlerts.sendAlert(args[0], `Process ${by}`);      // hop_alert "Mash" (Rule 17.20)
 };
 // Hop alerts are Skynet back house (OakBarn Brewery, 2026-12-11: "And the prehop warning is skynet back house"; "All Hop warning should
 // work in manual mode"): the Brain runs them by itself. When a Process starts the boil timer (skn_Boil_Timer, or the Brew Process's
 // Boil timer pick) and none are running, the Brain starts them on that timer; its drops hold that Process. They never act on a Device.
+// The boil videos (OakBarn Brewery, 2026-12-18, Rule 7.28, lib/boilvideo.js): a Video Widget with "Play at the start of the boil" On
+// plays when a Process starts the boil timer, one with "Play at the end of the boil" On when that timer runs out. Played by the Brain,
+// so every screen shows it at once; a line in the Process's Output says so.
+const boilVideo = new BoilVideo({ store, timers: engine.brewTimers, clock: () => clock.now(), play: (names, when, by) => {
+  for (const n of names) { try { store.setProp(n, 'active', true, 'script'); } catch { } }
+  store.holdSounds(names);      // the song first: Alarm sounds wait until it ends (OakBarn Brewery picked it, 2026-12-18)
+  if (names.length && by) try { engine.print(by, `Skynet: the ${when === 'start' ? 'start' : 'end'} of the boil plays ${names.join(', ')}`); } catch { }
+  return names;
+} });
+function boilVideoStart(timer, perMinute, boilTime, by) {
+  if (boilTime === undefined || boilTime === null) { try { boilTime = currentRecipe() ? hopAlerts.schedule().boilTime : null; } catch { boilTime = null; } }
+  try { boilVideo.start({ timer, perMinute: perMinute ?? 60, boilTime, by }); } catch (x) { console.error(`Boil video not played: ${x.message}`); }
+}
 engine.on('timerStart', ({ name, process }) => {
   const boil = brewSetup(store.config).fields?.Boil_Timer;
   if (name !== 'skn_Boil_Timer' && name !== boil) return;
+  boilVideoStart(name, 60, undefined, process);
   if (hopAlerts.run || !currentRecipe()) return;
   try { engine.print(process, `Skynet: ${hopAlerts.start(name, `Process ${process}`)}`); } catch (x) { engine.print(process, `Skynet: no hop alerts (${x.message})`); }
 });
@@ -426,6 +454,7 @@ watchAlarmOutputs(store, { log: text => { console.log(text); broadcast('print', 
 // On Press (OakBarn Brewery, 2026-11-19, Rule 6.38): a DIN push button runs a Process, Advances (Override) or cancels all alarms
 watchDinPresses(store, engine, { log: text => { console.log(text); broadcast('print', { script: 'DIN button', text, ts: Date.now() }); } });
 engine.on('show', ws => broadcast('show', ws));
+mqtt.on('showTab', ws => broadcast('show', ws));      // Open <Tab> Tab from voice (Rule 6.18): the same as a Process's show
 engine.on('alert', a => broadcast('alert', a));
 engine.on('flow', f => broadcast('flow', f));
 engine.on('brewTimers', v => broadcast('brewTimers', v));      // the Skynet Brew Timers on every screen (Rule 2.68)           // flow colors a Process set (Rule 5.21)
@@ -466,7 +495,8 @@ const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif',
   '.svg': 'image/svg+xml', '.webp': 'image/webp', '.bmp': 'image/bmp', '.ico': 'image/x-icon',
-  '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.m4a': 'audio/mp4',
+  '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.m4a': 'audio/mp4', '.aac': 'audio/aac', '.flac': 'audio/flac',
+  ...VIDEO_MIME,      // the Video Widget's videos (Rule 7.28)
   ...FONT_TYPES,
 };
 function send(res, code, body, type = 'application/json') {
@@ -491,9 +521,11 @@ function sendFile(req, res, file) {
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) return fail(res, 404, 'File not found: ' + file);
     const type = MIME[path.extname(file).toLowerCase()] ?? 'application/octet-stream';
-    const range = /bytes=(\d*)-(\d*)/.exec(req.headers.range ?? '');      // Safari needs ranges for audio
-    if (range) {
-      const start = range[1] ? +range[1] : 0, end = range[2] ? Math.min(+range[2], st.size - 1) : st.size - 1;
+    const range = /bytes=(\d*)-(\d*)/.exec(req.headers.range ?? '');      // Safari needs ranges for audio and video
+    if (range && (range[1] || range[2])) {
+      // "bytes=-500" is the last 500 bytes (a browser asks for the end of a video to find its length)
+      const start = range[1] ? +range[1] : Math.max(0, st.size - +range[2]), end = range[1] && range[2] ? Math.min(+range[2], st.size - 1) : st.size - 1;
+      if (start >= st.size || start > end) { res.writeHead(416, { 'Content-Range': `bytes */${st.size}` }); return res.end(); }
       res.writeHead(206, { 'Content-Type': type, 'Content-Range': `bytes ${start}-${end}/${st.size}`, 'Accept-Ranges': 'bytes', 'Content-Length': end - start + 1 });
       fs.createReadStream(file, { start, end }).pipe(res);
     } else {
@@ -505,6 +537,8 @@ function sendFile(req, res, file) {
 
 // Images, sounds and text files are given by PATH. Only files inside the folders listed in config "mediaRoots" are served.
 const resolveMedia = p => store.resolveMedia(p);
+// a Media file from the Importer (lib/importmedia.js): its pictures and sounds go in the media folder, never over a file that is there
+function putMediaFile(m) { const r = writeMediaFiles(m, store.mediaRoots()[0]); for (const t of r.added) { const f = resolveMedia(t); if (f) pictures.add(f); } if (r.added.length) broadcast('media', {}); return { ...r, missing: (m.missing ?? []).length, tooBig: (m.tooBig ?? []).length }; }
 
 // BruControl ran on Windows, where file names ignore upper/lower case. Find "Wave/X.WAV" as "wave/x.wav" too
 // (and the old picture folder name oakbarn/ as Images/), see Store.findMedia
@@ -563,7 +597,7 @@ function setBuildDraft(v) {
   store.writeConfig();
 }
 function needRole(p, m) {
-  if (p === '/ui/set' || p === '/ui/brain/notice' || p === '/ui/flameout/close' || p === '/ui/brain/resume' || p === '/ui/sound/finished' || p === '/ui/hose' || p === '/ui/chiller' || p === '/ui/hold' || p === '/ui/valve/confirm' || p === '/ui/reading' || p === '/ui/override' || p === '/ui/brewprocess/start' || p === '/ui/stopall' || p === '/ui/emergencyoff' || p === '/ui/import/beerxml' || p.startsWith('/ui/recipe') || p === '/ui/log/sets' || /^\/ui\/log\/now\//.test(p) || /^\/ui\/scripts\/[^/]+\/(start|stop|restart|resume)$/.test(p) || p === '/ui/errorstop/close' || p === '/ui/errorstop/hold' || p.startsWith('/ui/errorlog')) return 'operator';
+  if (p === '/ui/set' || p === '/ui/brain/notice' || p === '/ui/flameout/close' || p === '/ui/brain/resume' || p === '/ui/sound/finished' || p === '/ui/hose' || p === '/ui/chiller' || p === '/ui/hold' || p === '/ui/valve/confirm' || p === '/ui/reading' || p === '/ui/override' || p === '/ui/brewprocess/start' || p === '/ui/stopall' || p === '/ui/emergencyoff' || p === '/ui/import/beerxml' || p.startsWith('/ui/recipe') || p === '/ui/log/sets' || /^\/ui\/log\/now\//.test(p) || /^\/ui\/scripts\/[^/]+\/(start|stop|restart|restartstep|resume)$/.test(p) || p === '/ui/errorstop/close' || p === '/ui/errorstop/hold' || p.startsWith('/ui/errorlog')) return 'operator';
   if (p === '/ui/boiltemp/test') return 'operator';      // Get Boil Temperature when the Boil starts (Rule 2.78): a brewer gets the report now
   if (p === '/ui/ports') return 'admin';
   if (p === '/ui/boardtalk') return 'admin';      // Board Talk (Rule 6.27): sending lines to a board is for admins
@@ -575,7 +609,7 @@ function needRole(p, m) {
   if (p === '/ui/mqtt') return m === 'GET' ? 'viewer' : 'admin';     // MQTT and voice settings: everyone sees the list, admins change it
   if (p.startsWith('/ui/config')) return 'admin';      // Config Editor: the whole config, API key included
   if (/^\/ui\/schemas\/[a-z0-9-]+\/export$/.test(p)) return 'admin';   // Schema.json: Save as .json file
-  if (p.startsWith('/ui/schemas/import')) return 'admin';   // Schema.json: Open a Schema file (Brewing\\Import)
+  if (p.startsWith('/ui/schemas/import') || p === '/ui/schemas/mediabeside' || p === '/ui/schemas/putmedia') return 'admin';   // Schema.json: Open a Schema file (Brewing\\Import), and its pictures and sounds
   if (p.startsWith('/ui/filemove/')) return 'admin';   // File Move: copies files onto the Brain
   if (p.startsWith('/ui/skynetpics/')) return 'admin';
   if (p.startsWith('/ui/musicpack/')) return 'admin';   // Get Music Pack: copies the pack's sounds from GitHub onto the Brain
@@ -656,7 +690,7 @@ async function route(req, res) {
       const d = devices.ask(dev.token, who?.name ?? '', req.headers['user-agent'], ip);
       return send(res, 403, { ok: false, waiting: true, device: d.name, error: `This ${d.name} is waiting for an Admin to approve it. Ask your Admin to open Settings > Approved Devices, then sign in again.` });
     };
-    if (p === '/auth/status' && m === 'GET') return ok(res, { ok: true, user: me, deviceWaiting: !!(dev && devices.on && !devices.allowed(req, dev.token) && devices.find(dev.token)?.state === 'waiting'), setup: auth.needsSetup(), setupAllowed: isPrivateAddress(ip), roles: ROLE_INFO, title: store.config.title || 'Skynet Brew Panel', codeSignIn: messaging.emailReady() || messaging.twilioReady(), passwordRules: passwordRulesView(), version: me ? PANEL_VERSION?.version ?? '' : undefined });      // version: for 🐞 Report a problem (Rule 2.61), signed in only
+    if (p === '/auth/status' && m === 'GET') return ok(res, { ok: true, user: me, deviceWaiting: !!(dev && devices.on && !devices.allowed(req, dev.token) && devices.find(dev.token)?.state === 'waiting'), setup: auth.needsSetup(), setupAllowed: isPrivateAddress(ip), roles: ROLE_INFO, title: store.config.title || 'Skynet Panel', codeSignIn: messaging.emailReady() || messaging.twilioReady(), passwordRules: passwordRulesView(), version: me ? PANEL_VERSION?.version ?? '' : undefined });      // version: for 🐞 Report a problem (Rule 2.61), signed in only
     if (p === '/auth/setup' && m === 'POST') {
       if (!auth.needsSetup()) return fail(res, 400, 'Setup is already done. Sign in instead.');
       if (!isPrivateAddress(ip)) return fail(res, 403, 'First-time setup only works from your own network');
@@ -682,7 +716,7 @@ async function route(req, res) {
       if (made) {
         const contact = auth.getContact(made.name);
         if (messaging.targets(contact).length) {
-          const title = store.config.title || 'Skynet Brew Panel';
+          const title = store.config.title || 'Skynet Panel';
           messaging.deliver(contact, `${title} sign-in code`, `${made.code} is your ${title} sign-in code. It works once, for 10 minutes. If you did not ask for it, change your password.`)
             .catch(e => console.error(`Sign-in code for ${made.name} not sent: ${e.message}`));
         }
@@ -710,7 +744,7 @@ async function route(req, res) {
     if (p === '/auth/messaging' && m === 'GET') return ok(res, messaging.publicSettings());
     if (p === '/auth/messaging' && m === 'PUT') { messaging.save(await jsonBody(req)); return ok(res); }
     if (p === '/auth/messaging/test' && m === 'POST') {
-      const sent = await messaging.deliver(auth.getContact(me.name), 'Brew Panel test message', 'This is a test from your Brew Panel. Sign-in codes will arrive like this.');
+      const sent = await messaging.deliver(auth.getContact(me.name), 'Skynet Panel test message', 'This is a test from your Skynet Panel. Sign-in codes will arrive like this.');
       return ok(res, { ok: true, sent: sent.map(t => `${t.kind} to ${t.to}`) });
     }
     if (p === '/auth/users' && m === 'GET') return ok(res, auth.listUsers());
@@ -815,7 +849,7 @@ async function route(req, res) {
   // ===== Everything below needs a signed-in user =====
   if (m === 'GET' && PUBLIC_FILES.has(p)) return sendFile(req, res, path.join(PUBLIC, p));
   if (!me) {
-    if (m === 'GET' && (p === '/' || p === '/index.html' || p === '/help.html' || p === '/picids.html')) { res.writeHead(302, { Location: '/login.html' }); return res.end(); }
+    if (m === 'GET' && (p === '/' || p === '/index.html' || p === '/help.html' || p === '/picids.html')) { res.writeHead(302, { Location: '/login.html' + (url.searchParams.get('from') === 'importer' ? '?from=importer' : '') }); return res.end(); }
     return fail(res, 401, 'Please sign in');
   }
   const need = needRole(p, m);
@@ -855,6 +889,12 @@ async function route(req, res) {
     if (mm && m === 'POST') {
       const b = await jsonBody(req);
       try { const r = engine.resumeAfterError(decodeURIComponent(mm[1]), { skip: b.skip === true, auto: b.auto === 'quiet' ? 'quiet' : b.auto === true || b.auto === 'popup', ignore: b.ignore === true, by: me?.name || 'user' }); return r.ok ? ok(res, r) : fail(res, 400, r.msg || 'Not resumed'); } catch (e) { return fail(res, 400, e.message); }
+    } }
+  // ✔ Save and run from line N (Rule 10.14): the fixed line from the red pop-up is saved and the Process runs from it (admins change code)
+  { const mm = p.match(/^\/ui\/scripts\/([^/]+)\/fixline$/);
+    if (mm && m === 'POST') {
+      const b = await jsonBody(req);
+      try { const r = engine.fixErrorLine(decodeURIComponent(mm[1]), String(b.text ?? ''), me?.name || 'user'); return r.ok ? ok(res, r) : fail(res, 400, r.msg ? `Saved, but it did not start: line ${r.line}: ${r.msg}` : 'Saved, but it did not start'); } catch (e) { return fail(res, 400, e.message); }
     } }
   if (p === '/ui/errorstop/close' && m === 'POST') { engine.closeErrorStop(String((await jsonBody(req)).process ?? '')); return ok(res); }
   if (p === '/ui/errorstop/hold' && m === 'POST') { engine.holdErrorStop(String((await jsonBody(req)).process ?? '')); return ok(res); }
@@ -1264,6 +1304,20 @@ async function route(req, res) {
     // its vessels list too (the Importer's count of the vessels it sees), for the Setup Interview's import
     try { const obj = JSON.parse(raw.replace(/^\uFEFF/, '')); return ok(res, { ...portsFromFile(obj), vessels: Array.isArray(obj?.vessels) ? obj.vessels : [] }); } catch (e) { return fail(res, 400, e instanceof SyntaxError ? 'That file is not a Skynet Schema file (it is not JSON).' : e.message); }
   }
+  // the pictures and sounds file beside an Importer's file (<name>_media.json), by its name in the Import folder (file=) or its Path
+  // (path=): how many it holds, so the Panel asks once before it puts them in (OakBarn Brewery, 2026-12-16: "a Popup that says media
+  // files found, import them for Skynet? ... OK copy them"); POST puts them in the media folder, never over a file that is there
+  if ((p === '/ui/schemas/mediabeside' && m === 'GET') || (p === '/ui/schemas/putmedia' && m === 'POST')) {
+    if (me.role !== 'admin') return fail(res, 403, 'Only an admin can do that');
+    const fileQ = url.searchParams.get('file'), pathQ = (url.searchParams.get('path') || '').trim();
+    if (fileQ && !/^[^\\/:*?"<>|]+\.json$/i.test(fileQ)) return fail(res, 400, 'Pick a .json file from the Import folder');
+    if (!fileQ && !/\.json$/i.test(pathQ)) return fail(res, 400, 'Give the Path of a .json file');
+    const at = mediaFileName(fileQ ? path.join(importFolder(ROOT), fileQ) : path.resolve(pathQ));
+    let mf = null; try { mf = JSON.parse(fs.readFileSync(at, 'utf8').replace(/^\uFEFF/, '')); } catch { /* no Media file beside it */ }
+    if (!isMediaFile(mf)) return ok(res, { found: false, pictures: 0, sounds: 0 });
+    if (m === 'GET') return ok(res, { found: mf.files.length > 0, pictures: mf.files.filter(f => f.kind === 'picture').length, sounds: mf.files.filter(f => f.kind !== 'picture').length });
+    try { return ok(res, { media: putMediaFile(mf) }); } catch (e) { return fail(res, 400, e.message); }
+  }
   // Share with other brewers (Rule 10.9): the loaded Schema's own pictures and sounds, to save and send with its file
   if (p === '/ui/schemas/sharemedia' && m === 'GET') return ok(res, { files: ownMedia(store.config, findMedia) });
   if (p === '/ui/schemas/import' && m === 'POST') {
@@ -1277,7 +1331,7 @@ async function route(req, res) {
     try { obj = JSON.parse(raw.replace(/^\uFEFF/, '')); } catch { return fail(res, 400, 'That file is not a Skynet Schema file (it is not JSON).'); }
     raw = null;
     // a Media file from the Importer (lib/importmedia.js): its pictures and sounds go in the media folder, never over a file that is there
-    const putMedia = m => { const r = writeMediaFiles(m, store.mediaRoots()[0]); for (const t of r.added) { const f = resolveMedia(t); if (f) pictures.add(f); } if (r.added.length) broadcast('media', {}); return { ...r, missing: (m.missing ?? []).length, tooBig: (m.tooBig ?? []).length }; };
+    const putMedia = putMediaFile;
     if (isMediaFile(obj)) {
       try { return ok(res, { media: putMedia(obj) }); } catch (e) { return fail(res, 400, e.message); }
     }
@@ -1303,7 +1357,8 @@ async function route(req, res) {
     if (procs.written.length) engine.renumber();
     // a Schema file picked from the Import folder brings its Media file (beside it, <name>_media.json) with it
     let media = null;
-    if (pick) { try { const mf = JSON.parse(fs.readFileSync(path.join(importFolder(ROOT), mediaFileName(pick)), 'utf8')); if (isMediaFile(mf)) media = putMedia(mf); } catch { /* no Media file beside it */ } }
+    // media=0: the brewer said No on the "Pictures and sounds found" pop-up
+    if (pick && url.searchParams.get('media') !== '0') { try { const mf = JSON.parse(fs.readFileSync(path.join(importFolder(ROOT), mediaFileName(pick)), 'utf8')); if (isMediaFile(mf)) media = putMedia(mf); } catch { /* no Media file beside it */ } }
     if (url.searchParams.get('load') === '1') schemas.load(made.id);
     return ok(res, { ...schemaView(), made, processes: procs, media, draft: got.draft, warnings: got.warnings.slice(0, 200), warningCount: got.warnings.length });
   }
@@ -1324,13 +1379,13 @@ async function route(req, res) {
   if (p === '/ui/recipe' && m === 'GET') {
     const rcNow = currentRecipe() ?? { ...newUserRecipe(store.config.brewDefaults ?? {}, brewProfiles.boil.list()), brewOn: defaultBrewOn(store.config, profiles) };
     const v = recipeOut(recipeView(rcNow, store.config.brewDefaults ?? {}, boilProfileOf(rcNow)));
-    for (const a of [...v.schedule.alerts, ...v.schedule.processAlerts]) { const f = store.resolveMedia(a.audio); a.audioFound = !!f && fs.existsSync(f); }
+    for (const a of [...v.schedule.alerts, ...v.schedule.processAlerts]) a.audioFound = alertAudioFound(a);
     return ok(res, { ...v, has: !!currentRecipe(), saved: recipes.list(), alerts: hopAlerts.status() });
   }
   // a voice file for one hop alert, made on a text to voice web site and put here: media/Audio/Hops/<name>
   if (p === '/ui/recipe/audio' && m === 'PUT') {
     const name = url.searchParams.get('name') ?? '';
-    if (!/^[\w.-]+\.(mp3|wav|ogg|m4a)$/i.test(name)) return fail(res, 400, 'A voice file must be .mp3, .wav, .ogg or .m4a');
+    if (!/^[\w.-]+\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(name)) return fail(res, 400, 'A voice file must be .mp3, .wav, .ogg, .m4a, .aac or .flac');
     try { const r = await mediaFiles.upload(req, 0, 'Audio/Hops', name, true); return ok(res, { ok: true, ...r }); } catch (e) { return fail(res, 400, e.message); }
   }
   if (p === '/ui/recipe' && m === 'PUT') {
@@ -1338,6 +1393,9 @@ async function route(req, res) {
     b.brewOn = 'brewOnRef' in b ? brewOnFromBrowser(b.brewOnRef, store.config) : was?.brewOn ?? null;
     useRecipe(b); return ok(res, recipeOut(recipeView(currentRecipe(), store.config.brewDefaults ?? {}, boilProfileOf(currentRecipe()))));
   }
+  // the Recipe tab opened from a Process's Recipe ask holds that Process until ✔ Done on Recipe Steps (Rule 17.27, 2026-12-18)
+  if (p === '/ui/recipe/hold' && m === 'POST') { const b = await jsonBody(req); return ok(res, { held: engine.recipeHold(b.process, true) }); }
+  if (p === '/ui/recipe/done' && m === 'POST') { const b = await jsonBody(req); return ok(res, { done: engine.recipeHold(b.process, false) }); }
   // NEW (Rule 17.11): the Level picked comes with it (the NEW box or the No Recipe Found pop-up, Rule 16.14)
   if (p === '/ui/recipe/new' && m === 'POST') {
     const b = await jsonBody(req).catch(() => ({})), r = newUserRecipe(store.config.brewDefaults ?? {}, brewProfiles.boil.list()), L = RECIPE_LEVELS.find(x => x.level === +b?.level);
@@ -1548,7 +1606,7 @@ async function route(req, res) {
     if (done.length) engine.renumber();
     return ok(res, { copied: done, skipped });
   }
-  s = /^\/ui\/scripts\/([^/]+)(?:\/(start|stop|restart|rename|class|autorestart|order|version|vars))?$/.exec(p);
+  s = /^\/ui\/scripts\/([^/]+)(?:\/(start|stop|restart|restartstep|rename|class|autorestart|order|version|vars))?$/.exec(p);
   if (s) {
     const name = s[1], act = s[2];
     if (act === 'version' && m === 'POST') return ok(res, { version: engine.newVersion(name) });
@@ -1563,6 +1621,8 @@ async function route(req, res) {
       return ok(res, r);
     }
     if (act === 'stop' && m === 'POST') return ok(res, { ok: engine.stop(name) });
+    // Restart Step (Testing mode, 2026-12-18): the running Process starts again at the step it is on, with its variables
+    if (act === 'restartstep' && m === 'POST') return ok(res, await engine.restartStep(name));
     if (act === 'restart' && m === 'POST') return ok(res, await engine.restart(name, 'user'));
     if (act === 'order' && m === 'POST') { const { n } = await jsonBody(req); return ok(res, { order: engine.setOrder(name, n) }); }
     if (act === 'autorestart' && m === 'POST') { const { on } = await jsonBody(req); engine.setAutoRestart(name, !!on); return ok(res); }
@@ -1898,7 +1958,7 @@ const PORT = Number(process.env.PORT ?? store.config.port ?? 8080);
 const RESTARTED = process.env.SKYNET_RESTARTED === '1';
 server.listen(PORT, () => {
   console.log(`Panel version: ${PANEL_VERSION.version || 'not stamped (not from a GitHub merge)'}`);
-  console.log(`Skynet Brew Panel running:  http://localhost:${PORT}`);
+  console.log(`Skynet Panel running:  http://localhost:${PORT}`);
   console.log(`Config:  ${CONFIG}\nProcesses: ${PROCESSES}\nData:    ${DATA}`);
   pictures.start();
   power?.start();
@@ -1909,7 +1969,7 @@ server.listen(PORT, () => {
   // started again by Standby or Start (SKYNET_RESTARTED): the window is already open, and its page reconnects by itself
   if (CLOSABLE && !IMPORT_BUILD && !RESTARTED) { const how = openAppWindow(`http://localhost:${PORT}`, { port: PORT }); if (how !== 'none') console.log(how === 'app' ? 'Opened the panel in its own window.' : 'Opened the panel in your default browser.'); }
 });
-// Skynet Brewer double-clicked while the panel is already running (its window was closed with its X): open the window again
+// Skynet Panel double-clicked while the panel is already running (its window was closed with its X): open the window again
 let portTries = 0;
 server.on('error', e => {
   // started again by Standby or Start: the Brain before it may still hold the port for a moment

@@ -45,8 +45,12 @@ export const MISC_UNITS = ['mg', 'g', 'oz', 'lb', 'kg', 'ml', 'tsp', 'tbsp', 'cu
 // the units a Misc line can pick (OakBarn Brewery, 2026-11-13: "Each its own DDLB Include Tablet, Pack"); MISC_UNITS keeps BeerSmith's order
 export const MISC_LINE_UNITS = [...MISC_UNITS, 'tablet', 'pack'];
 const MISC_G = { mg: 0.001, g: 1, oz: 28.3495, lb: 453.592, kg: 1000 }, MISC_ML = { ml: 1, tsp: 4.92892, tbsp: 14.7868, cup: 236.588, pt: 473.176, qt: 946.353, l: 1000, gal: 3785.41 };
+const COUNT_SHOWN = ['items', 'item', 'tablet', 'tablets', 'pack', 'packs'];
 export function miscShow(amount, unit, how = 'recipe') {
   const u = String(unit || '').toLowerCase();
+  // tablets, packs and items show to the nearest half, never below one half (Rule 17.26; OakBarn Brewery, 2026-12-17: "1.364 Items
+  // Whirlfloc Tablet" on the Drops tab)
+  if (COUNT_SHOWN.includes(u)) return [n(amount) > 0 ? Math.max(0.5, Math.round(n(amount) * 2) / 2) : round(n(amount), 3), unit || ''];
   if (how === 'recipe' || (!MISC_G[u] && !MISC_ML[u])) return [round(n(amount), 3), unit || ''];
   if (MISC_G[u]) return how === 'metric' ? [round(n(amount) * MISC_G[u], 2), 'g'] : [round(n(amount) * MISC_G[u] / 28.3495, 3), 'oz'];
   return how === 'metric' ? [round(n(amount) * MISC_ML[u], 1), 'ml'] : [round(n(amount) * MISC_ML[u] / 29.5735, 2), 'fl oz'];
@@ -226,6 +230,7 @@ export function recipeLevel(r) {
   const t = String(r?.type || '').toLowerCase();
   return t === 'extract' ? 2 : t === 'partial mash' ? 3 : 4;
 }
+export const isNoBoil = r => r?.noBoil === true;
 export const levelOf = r => RECIPE_LEVELS.find(x => x.level === recipeLevel(r));
 export const levelShowsTab = (r, tab) => levelOf(r).tabs.includes(tab);
 export const levelFermTypes = r => levelOf(r).fermTypes;
@@ -317,6 +322,38 @@ export function recipeTotals(r, d = {}, mp = null, strikeOffC = 0) {
   const strikeC = first && grainKg ? (0.41 / ratio) * (n(first.tempC) - n(grainT)) + n(first.tempC) + n(D.strikeOffsetC) + n(strikeOffC) : null;
   return { grainKg: round(grainKg, 3), fermentableKg: round(allKg, 3), hopKg: round(hopKg, 4), strikeL: round(strikeL, 2), strikeC: strikeC === null ? null : round(strikeC, 1),
     hops: (r?.ingredients?.hops || []).length, yeasts: (r?.ingredients?.yeasts || []).length, miscs: (r?.ingredients?.miscs || []).length };
+}
+
+// ---- Resize a Recipe to the equipment on the Schema (Rule 17.26; OakBarn Brewery, 2026-12-15: "Resize to equipment on Schema so that
+// the recipe can be resized up or down"; "So if ticked, it would need the gallons (or litres) of the new recipe"). With Resize ticked on
+// the Recipe tab, a new Brew Length (the gallons or liters of the new recipe) or a new Brew on Tab resizes the whole Recipe:
+// - every amount goes up or down with the Brew Length (factor = new / old): fermentables, hops, Adjuncts (Misc), water, starter,
+//   yeast (Packs round up to whole packs, never below 1); Adjuncts counted in tablets, packs or items go to the nearest half, never below one half;
+// - grains and adjuncts (the mashed ones) also follow the Brewhouse Efficiency of the old and new Brew on Tab, so the Expected Gravity
+//   stays the same on the new equipment (a 72 % Tab to an 80 % Tab needs less grain); extracts and sugars do not (they give all their sugar);
+// - the hops scale with the volume, so the IBU stays the same (Tinseth: same gravity, same mg per liter);
+// - the PreBoil Volume keeps its difference to the Brew Length (boil off and losses do not grow with the batch).
+// r: the Recipe (changed in place). toL: the new Brew Length in liters. fromEff/toEff: the old and new Brew on Tab's Efficiency (%).
+// Returns { factor, grainFactor } or null when nothing can be resized (no Brew Length).
+const COUNT_UNITS = ['items', 'item', 'tablet', 'tablets', 'pack', 'packs'];
+export function resizeRecipe(r, toL, fromEff = null, toEff = null) {
+  const old = n(r?.volumes?.batchLiters), nw = n(toL);
+  if (!(old > 0) || !(nw > 0)) return null;
+  const f = nw / old, effF = n(fromEff) > 0 && n(toEff) > 0 ? n(fromEff) / n(toEff) : 1, gf = f * effF;
+  const sc = (v, k, d = 4) => v === null || v === undefined || v === '' || !Number.isFinite(+v) ? v : round(+v * k, d);
+  const i = r.ingredients || {};
+  for (const x of i.fermentables || []) x.kg = sc(x.kg, mashedFerm(x) ? gf : f);
+  for (const x of i.hops || []) x.kg = sc(x.kg, f, 5);
+  for (const x of i.miscs || []) x.amount = COUNT_UNITS.includes(String(x.unit || '').toLowerCase()) ? (n(x.amount) > 0 ? Math.max(0.5, Math.round(n(x.amount) * f * 2) / 2) : x.amount) : sc(x.amount, f, 3);
+  for (const x of i.yeasts || []) {
+    x.amount = (x.unit || 'Packs') === 'Packs' ? (n(x.amount) > 0 ? Math.max(1, Math.ceil(n(x.amount) * f - 0.05)) : x.amount) : sc(x.amount, f, 2);
+    x.starterL = sc(x.starterL, f, 2);
+  }
+  for (const x of i.waters || []) x.liters = sc(x.liters, f, 2);
+  const boil = r.volumes.boilLiters;
+  if (boil !== null && boil !== undefined && boil !== '' && Number.isFinite(+boil)) r.volumes.boilLiters = round(Math.max(+boil + nw - old, nw), 3);
+  r.volumes.batchLiters = round(nw, 3);
+  return { factor: round(f, 4), grainFactor: round(gf, 4) };
 }
 
 // The hop amount to use when the hops on hand have a different alpha acid than the recipe (Fritz's Batch Tab "Hop OZ" from
@@ -430,6 +467,8 @@ export function hopSchedule(r, d = {}, bp = null) {
       `Hop Stand ${g.standLabel}: the wort is at ${standTemp({ tempC: g.tempC })}. Add the Hop Stand ${g.standLabel} hops now: ${g.what}. Cooling water off for ${g.standMin} minutes.`, { stand: g.stand, group: g.group })),
     ...(of('secondary', 'dry hop').length ? [sent('Fermenter', 'drop', `The Fermenters are filled. Set a reminder on your phone for the Fermenter hops: ${of('secondary', 'dry hop').map(g => `${g.label}: ${g.what}`).join('; ')}.`)] : []),
   ];
+  // how each alert sounds (Rule 17.5): Browser Voice ticked unless the Recipe says not, Audio File (its own voice file) only when ticked
+  for (const a of [...alerts, ...processAlerts]) { const k = r.alertSounds?.[a.audio.split('/').pop()]; a.voice = k?.voice !== false; a.file = k?.file === true; a.sound = k?.sound || ''; }
   return { boilTime: boil, warnMinutes: warn, groups: list, alerts, conflicts, hopGroups, processAlerts };
 }
 // the voice file name of an alert: its minute and a short code of its words, so a changed alert needs a new file
@@ -474,6 +513,10 @@ export const RECIPE_FIELDS = [
   ['skn_rcp_Sparge_Temp', 'Sparge Temperature', (r, u) => cTo(r.spargeTempC, u.tempUnit)],
   ['skn_rcp_Boil_Volume', 'PreBoil Volume', (r, u) => lTo(r.volumes?.boilLiters, u.volumeUnit)],
   ['skn_rcp_Boil_Minutes', 'Boil Minutes', r => r.boilTime],
+  // No Boil (OakBarn Brewery, 2026-12-08: "So No Boil which would be No Boil Kits, Some Recipe or Mead, but would come from the recipe";
+  // "So we likely need a no Boil { Check Box} in the recipe"): a Tick Box on any Recipe. The Skynet Process Templates branch on it and on
+  // skn_rcp_Level (Rule 16.1)
+  ['skn_rcp_No_Boil', 'No Boil (a No Boil kit, a Mead or any Recipe with no boil: no Mash, Boil or Chill on Brew Day)', r => isNoBoil(r)],
   ['skn_rcp_Whirlpool_Minutes', 'Whirlpool Minutes', r => r.whirlpoolMinutes],
   ['skn_rcp_Boil_Profile', 'Boil Profile (its id)', r => r.boilProfile ?? ''],
   // the three Hop Stands: the Recipe's own numbers here (the Brain fills in the rest from the Boil Profile and Default settings)

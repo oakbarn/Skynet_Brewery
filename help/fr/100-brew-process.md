@@ -17,6 +17,17 @@ Une journée de brassage est une liste de **grandes étapes** toutes faites, fai
 | 9 | **Ferment** | Ensemencer la levure et tenir la température de fermentation. |
 | 10 | **Clean** | Rincer, nettoyer et rincer la brasserie, puis ouvrir les vannes et les vidanges pour sécher. Toujours la dernière étape. |
 
+**Chaque Recipe Level, un seul Process :** Heat Strike, Strike, Mash, Boil et les étapes de refroidissement lisent la recette et prennent le chemin qui lui va, donc un brasseur peut passer d'un kit au All Grain avec le même Brew Process :
+
+| Recette | Heat Strike | Strike | Mash | Boil et refroidissement |
+|---|---|---|---|---|
+| **No Boil** coché sur la recette (un kit No Boil, un hydromel, une Ginger Beer, une Root Beer, n'importe quelle recette) | Stériliser l'eau (10 minutes à ébullition), puis la refroidir à la température de fermentation | Incorporer le kit (ou le miel) en remuant | Passée | Passées |
+| **1 Can Kit** et **2 Extract** | Préchauffer l'eau dans la bouilloire (environ 70 °C / 158 °F) | Chauffe coupée, incorporer l'extrait en remuant | Passée | Comme d'habitude |
+| **3 Partial Grain** | Chauffer l'eau d'infusion à la température du premier palier | Le sac de grain dans l'eau pour infuser | Infuser pendant la durée du premier palier, sortir le grain, puis incorporer l'extrait | Comme d'habitude |
+| **4 All Grain** | Comme d'habitude | Comme d'habitude | Comme d'habitude | Comme d'habitude |
+
+PreBrew, Transfer to Fermentor, Ferment et Clean sont les mêmes pour chaque niveau.
+
 **Whirlpool and Chill** et **Chill** font le même travail, donc une journée de brassage utilise l'une des deux. Pour faire un whirlpool, choisissez **Skynet_Whirlpool_and_Chill** pour Whirlpool and Chill et **(skip this step)** pour Chill.
 
 **Les Hop Stands (les deux étapes de refroidissement) :** quand la recette a des houblons Whirlpool (d'arôme), le refroidissement s'arrête à chacun des trois **Hop Stands** qui a des houblons, du plus haut au plus bas : **High**, **Middle** et **Low**. À chacun il coupe l'eau de refroidissement, vous fait ajouter les houblons de ce stand et tient pendant sa durée, puis rouvre l'eau de refroidissement. Ensuite il refroidit jusqu'à la température d'ensemencement. Chaque houblon Whirlpool choisit son stand sur l'onglet Hops de la recette, avec la température et la durée du stand (pas de valeurs par défaut : la recette, ou son Boil Profile). Un stand sans température ou sans durée n'est pas un arrêt. Voir [Les trois Hop Stands](35-mash-and-boil-profiles#the-three-hop-stands).
@@ -108,6 +119,15 @@ Un Schema que vous avez déjà, avec un bouton **Start Brew Day**, reçoit **New
 
 L'écran Brew Process montre chaque valeur telle qu'elle est maintenant.
 
+## Testing : Restart Step et Restart Process {#testing-restart-step-and-restart-process}
+
+Quand l'interrupteur **Testing** du Tab est sur On et qu'un Process tourne, une barre en bas de l'écran a deux boutons (Skynet Rule 16.18) :
+
+- **↻ Restart Step** : le Process en cours repart au début de l'étape où il est (par exemple Mash Step 1), avec les valeurs qu'il a maintenant.
+- **↻ Restart Process** : le Process en cours s'arrête et repart de sa première ligne.
+
+La barre nomme le Process et son étape. Elle part quand l'interrupteur Testing est sur Off.
+
 ## Nouvelles commandes de Process {#new-process-commands}
 
 | Commande | Ce qu'elle fait |
@@ -115,7 +135,7 @@ L'écran Brew Process montre chaque valeur telle qu'elle est maintenant.
 | `ask "Add the grain, then press Done"` | une **alarme de Process** : elle allume chaque Alarm avec **Shows the Process alarms** sur On (l'Alarm **Brew Day**), ses mots comme Text de l'Alarm, avec l'aspect, les images et le son de cette Alarm. Le Process attend qu'on touche l'Alarm pour l'éteindre (ou qu'on dise Done ou Alarm Off). Sans une telle Alarm sur un Tab, pour l'instant elle est sautée : pas de fenêtre, pas d'attente, et la console du Process garde ses mots. Les codes de texte marchent (`\b`, `\n` ...). |
 | `ask "Set the Run Time (hh:mm:ss)" wgt_TM_Set~Timer_BH` | la même fenêtre avec une **case pour la réponse**, remplie avec ce que le gGlobal, le Value Widget, le Time Widget ou le DateTime Widget contient maintenant ; **✔ Done** y met la réponse (un temps en hh:mm:ss, un nombre ou des mots), puis le Process continue. Il a **les deux** : l'Alarm **Brew Day** s'allume aussi (« Answer it in the pop-up. »), et répondre l'éteint. Règle Skynet 16.5. |
 | `ask_Tab "Set the manifold, then click Done when ready"` | la même demande avec **✔ Done**, en barre en haut au lieu d'une fenêtre, pour que l'onglet marche toujours pendant ce temps (vannes, pompes, Override ...). Edit layout attend le Done. Mettez `show "Brew House"` avant pour amener chaque écran sur l'onglet concerné. Règle Skynet 16.5. |
-| `newSec vV_Seconds = wgt_TMR_Boil_BH` | crée la variable de Process **vV_Seconds** et y met les **secondes** d'un Timer, d'un Time Widget ou d'un temps écrit de n'importe quelle façon (`01:02:03`, `02:03` est mm:ss, `1h 30m`, `90 s`, `7:30 PM` ...). Pour la garder dans un gGlobal qui existe déjà : `gblV_Seconds = vV_Seconds`. Pour l'afficher : `wgt_TM_Elapsed_BH = vV_Seconds` (un Time Widget montre 90 comme 00:01:30). Règle Skynet 1.34. |
+| `newSec vV_Seconds = wgt_TMR_Boil_BH` | crée la variable de Process **vV_Seconds** et y met les **secondes** d'un Timer, d'un Time Widget ou d'un temps écrit de n'importe quelle façon (`01:02:03`, `02:03` est mm:ss, `1h 30m`, `90 s`, `7:30 PM` ...). Pour la garder dans un gGlobal qui existe déjà : `gV_Seconds = vV_Seconds`. Pour l'afficher : `wgt_TM_Elapsed_BH = vV_Seconds` (un Time Widget montre 90 comme 00:01:30). Règle Skynet 1.34. |
 | `close_all_valves` | ferme chaque vanne de la liste **Close all valves** (toujours les vannes d'eau du robinet), puis demande **Have you closed all Manual Valves?** et attend **✔ Done** |
 | `open_all_valves` | ouvre chaque vanne de la liste **Open all valves** (jamais une vanne d'eau du robinet ; l'état dans lequel on laisse tout après le nettoyage), puis demande **Have you opened all Manual Valves?** et attend **✔ Done** |
 | `all_pumps_off` | arrête chaque pompe |

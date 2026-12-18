@@ -8,7 +8,7 @@ Phones, Windows PCs and Macs already have these letters, so most Brains never ne
 Raspberry Pi Brain itself, which may show empty boxes for these languages.
 
 Windows: run Skynet_Language_Fonts_Setup_<version>.exe. It only ADDS: a font already there is never changed, and nothing is deleted.
-Mac, Linux, Raspberry Pi: unzip Skynet_Language_Fonts_<version>.zip over the folder Skynet Brewer is in (the one with server.js),
+Mac, Linux, Raspberry Pi: unzip Skynet_Language_Fonts_<version>.zip over the folder Skynet Panel is in (the one with server.js),
 so these folders land in its fonts folder. Then press F5 in the panel.
 
 Only the Help pages and the balloons (Hover Help) use them. Help 242 tells more.

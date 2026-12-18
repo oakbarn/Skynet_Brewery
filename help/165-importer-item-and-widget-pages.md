@@ -5,16 +5,17 @@ Every page works the same way, and every answer is kept a moment after you give 
 
 ## The columns on every line
 
+Words you can't change (BruControl name, Display Name, Interface, Port, Skynet Name ...) are grey; the boxes you can change are not.
+
 | Column | What it is |
 |---|---|
 | Display Name | the words BruControl showed with the item; greyed when there was none (then its BruControl name is shown) |
-| ✔ | tick it to copy the Display Name into the Label box |
-| Label | your own words for it (HLT, Mash Tun ...). It is the Label in Skynet and part of its suggested name. Never blank |
+| Label | your own words for it (HLT, Mash Tun ...). It starts as the Display Name (or the BruControl name when there is none); change it here. It is the Label in Skynet, the Voice Command is made from it, and it is part of the suggested name. Never blank |
 | Show | ticked: the Label is shown with it on the Tab. It starts as BruControl showed the name |
-| Skynet Name | the suggested Skynet name made with your Label; it changes as you type. Until you type a Label it is made with the Display Name, greyed |
+| Skynet Name | the suggested Skynet name made with your Label; it changes as you type |
 | Import | ticked to start: the item is imported. Untick it to leave the item totally out, of the Schema and of the import file (its line is dimmed, and its Label may stay blank) |
 
-The **Pumps** and **Heating Elements** pages start with a note on the Label (it is usually the Voice Command as well). Several BruControl
+The **Pumps** and **Electric Temperature Control** pages start with a note on the Label (it is usually the Voice Command as well). Several BruControl
 Elements on one Port (for example a Hysteresis and a PWM) are one Heating Element, shown as **HE** with their BruControl names under it;
 its Display Name is the vessel words + Heating Element (Big Mac Heating Element).
 
@@ -23,9 +24,8 @@ knows, like `M_6_B_1`, while its Label should say what it is in your brewery, li
 
 When only Labels are blank, the **Some boxes are blank** pop-up also has **Skip ▶**: it goes on, and the Display Name is used for each
 blank Label. A box marked **(optional)** may stay blank; every other box must be filled in (Rule 18.33). A box is needed only when the
-program or the board needs it to work, like the Pulses of a Hall effect flow meter. Handy information, like Volts, Amps or Watts,
-is optional. A box needed by some types only is greyed out for the others; for a type that needs it, leaving it blank brings up a
-pop-up, so you fill it in or leave the page with **◀ Back**. Every list starts at **Pick one…**; when no choice fits, pick **User defined** and type your own words.
+program or the board needs it to work, like the Pulses of a Hall effect flow meter. Information that has no place in Skynet is not asked. A box needed by some types only is greyed out for the others; for a type that needs it, leaving it blank brings up a
+pop-up, so you fill it in or leave the page with **◀ Back**. Every list starts at **Pick one…** (Choose Probe for a Probe Type) and holds only the Skynet Panel's own choices.
 **Accept ▶** marks a blank box in red and tells you how many there are.
 
 ## The Widget pages
@@ -48,48 +48,50 @@ A Widget's suggested name is `wgt_`, its kind, the Label and the Tab ID, for exa
 
 ## The item pages
 
-One page each, in this order: **Pumps, Heating Elements, Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors
+One page each, in this order: **Pumps, Electric Temperature Control, Gas Burners, Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors
 (PSI), Hydrometers, Volume Meters, Floats, Digital Inputs, Other items.**
 
-- **How many ... do you have?** If you have more than were found, an empty line is added for each one. An empty line has a
-  **Fill with an item…** list of the items no page has taken yet (from Other items).
+- A page lists only the items found in your config file: no extra lines are added here. A page with none found is skipped: Next goes
+  straight past it, and the Summary lists the pages skipped (if you have any, they are easy to add in Skynet). Only the **Vessels** page can add one the Importer missed.
 - **Belongs on** moves a line to the page it belongs on, for example a flow meter that landed in Other items.
 
 | Page | It asks |
 |---|---|
-| Pumps | Pump model and Power, both optional (Power is filled in for you when the model is made for one voltage, like *Topsflo TD5 (24 V DC)*), Control |
-| Heating Elements | Watts and Volts (both optional), Control |
-| Temperature Probes | **Probe type** (needed): the Skynet probe types (OneWire, RTD, Thermocouple, the NTC thermistors, LM35, TMP36) |
-| Valves | **Connection Type** and **Size** (both needed), Valve type and Voltage (optional) |
-| Flow Meters | Meter type (Hall effect, turbine, oval gear, magnetic, ultrasonic, thermal mass, vortex) (needed), **Pulses per Gallon or Liter** (needed for a Hall effect, turbine or oval gear meter, greyed for the others) |
-| pH Meters | **Signal to the board** (needed), pH meter type (optional) |
-| Pressure Sensors (PSI) | **Sensor type** (needed), **Highest pressure it reads** (needed, greyed for a Pressure switch) |
-| Hydrometers | **Hydrometer type** (needed: Tilt, iSpindel, RAPT Pill, Plaato ...), a Tilt's **Color** or any other kind's **Hardware ID** (needed) |
-| Volume Meters | **How it measures** (needed), **Most it reads** (needed for an Ultrasonic, Pressure or Float level sensor, greyed for the others) |
-| Floats | **Contact**: Normally Open or Normally Closed (needed), Float type (optional) |
-| Digital Inputs | **Input type** (needed): the Skynet Digital Input types |
+| Pumps | Nothing more: only what reaches Skynet is asked. A pump's model, power and Control are set in Skynet, on the pump when it is clicked |
+| Electric Temperature Control | Electric heaters and coolers. **Direction**: Heating or Cooling (guessed from the name; in Skynet it sets the Hysteresis Offset's sign, minus heats, plus cools), **Primary Control** (it starts on the method BruControl ran it by), in the Panel's words: Direct, PWM, Duty Cycle, Hysteresis, PID, Deadband, Precise |
+| Gas Burners | Nothing right of the Port. As in the Skynet Panel, the Gas Valve is the Burner; its Gas Type, Igniter and Flame Out safety are set in Skynet, on the Gas Burner when it is clicked. Every item named for gas, a burner or propane comes here |
+| Temperature Probes | **Probe Type** (needed), the Skynet Panel's own list, starting at Choose Probe: DS18B20, PT100, PT1000, the Thermocouples, the NTC thermistors, LM35, TMP36. A probe that keeps BruControl's kind keeps BruControl's own calibration |
+| Valves | **Valve type** (optional): Electro_Mechanical (switched by its pin) or Manual (turned by hand), as in the Panel |
+| Flow Meters | **Pulses per unit** (optional, from the meter's data sheet), for a pulse flow meter |
+| pH Meters | **Device type** (optional): the Panel's analog sensor list (pH probe board, Analog input 0-5 V ...) |
+| Pressure Sensors (PSI) | **Device type** (optional): the Panel's analog sensor and digital input lists; **Value at highest signal** (optional) |
+| Hydrometers | **Hydrometer type** (needed: the Panel's Templates, Tilt, iSpindel, RAPT Pill, PLAATO ...), a Tilt's **Color** or any other kind's **Hardware ID** (needed). All three go onto the Skynet hydrometer (its Template, Tilt Color and Hardware ID) |
+| Volume Meters | **Device type** (optional): the Panel's analog sensor list (Level transmitter 4-20 mA ...); **Value at highest signal** (optional) |
+| Floats | **Contact**: Normally Closed or Normally Open (needed). In Skynet a Float is a Float / level switch (FULL / LOW), and Normally Closed makes it Active Low |
+| Digital Inputs | **Device type** (needed): the Panel's digital input list (Switch, Push button, Toggle button, DIN / Pulse button, Latching input ...) |
+| Other items | Nothing more: Label, Show, Belongs on and Import |
 
-**Set every Valve**, at the top of the Valves page, gives every line the same Connection Type, Size and Voltage at once (for
-example TC, 1 1/2 inch, 24 V DC). Each time you change it there, every line follows; then change any line that is different.
-When the Skynet Panel on this computer has a **Default pipe size** set, a valve with no Size starts at it.
+Every list is the **Skynet Panel's own list, with the same words**, and every answer is set on the Skynet Device, the same way the
+Panel's Add menu sets it. A box the Panel has no place for is not asked.
 
-**Connection Type** is how the valve is built into your manifold, not the thread on the valve itself. A BSP valve with a BSP to
-NPT adapter and a female TC on each end is a **TC** valve, because it joins the manifold with Tri-Clamps. **Size** goes up to
-4 inch, in inches with millimeters, and the metric sizes, whatever units you picked.
+## Primary Control (Electric Temperature Control)
 
-## Control (Pumps and Heating Elements)
-
-Each line has one **Control** dropdown, as in the Skynet Panel: **On/Off, Speed (PWM), Duty Cycle, Hysteresis, PID, Deadband or
-Precise**. It is how the item is run. A pump's On/Off is always allowed as well. For a Heating Element it is the method it
+Each line has one **Primary Control** dropdown, as in the Skynet Panel: **On/Off, Speed (PWM), Duty Cycle, Hysteresis, PID, Deadband or
+Precise**. It is how the item is run. For a Heating Element it is the method it
 starts with, the only one the Importer needs: every other method can be picked at any time in Skynet, on the Heating Element when it
-is clicked, or by a Process. Its first choice is **Direct Only**, full on or off.
+is clicked, or by a Process. Its first choice is **Direct**, full on or off.
 
 A method that is not recommended says why first, with a **Use it anyway** button:
 
-- **A pump:** Duty Cycle, PID, Deadband and Precise switch the motor on and off many times a minute. Use On/Off, Speed (PWM) or
-  Hysteresis (a Cool / Warm Pump, [Help 164](164-cool-warm-pump)).
 - **A Heating Element:** Speed (PWM) is for a pump, a fan or a motor; a heater on a PWM pin is run by Duty Cycle, PID, Deadband or Precise.
 
-A Heating Element and a Cool / Warm Pump start in the method picked under Control.
+A Heating Element starts in the method picked under Primary Control. Every other method is there at run time: click it in Skynet and pick another with one button.
+
+**A cooling system** (a freezer, fridge or glycol chiller) must not **short cycle**, turning its compressor On and Off again within a few minutes. Run it by Hysteresis with a wide enough Offset and an On delay, never by PWM or a fast Duty Cycle.
+
+With **Direction** Cooling, the Primary Control list marks **Hysteresis (Recommended)** and PWM, Duty Cycle, PID, Deadband and Precise
+**(not recommended)**, the same as the Skynet Panel. Picking one, or changing a line to Cooling while one is picked, shows a **red warning**
+about short cycling once, with a button to keep it anyway. A heater (Direction Heating) has no marks. A heater and a cooler on the same probe
+are run together as one **Fermentor Control**: their Primary Control shows **Dead Band (heat and cool, 2 Ports) (Recommended)**.
 
 ⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.

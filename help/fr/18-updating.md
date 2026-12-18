@@ -43,9 +43,9 @@ Toujours verrouillé ? Redémarrez l'ordinateur, et ne lancez pas le panel avant
 
 Lancez le même programme d'installation que la première fois, celui de la nouvelle version. Il voit que le panel est déjà là et le **met à jour** :
 
-- **Windows :** `Skynet_Brewer_Update_<date>.exe`. Gardez le même dossier (`C:\Brewing\BrewPanel`).
-- **Mac :** `Install Skynet Brewer.command` à côté du nouveau zip.
-- **Linux / Pi :** `bash install-skynet-brewer.sh` à côté du nouveau zip.
+- **Windows :** `Skynet_Panel_Update_<date>.exe`. Gardez le même dossier (`C:\Brewing\BrewPanel`).
+- **Mac :** `Install Skynet Panel.command` à côté du nouveau zip.
+- **Linux / Pi :** `bash install-skynet-panel.sh` à côté du nouveau zip.
 
 Il demande d'abord ce que fait cette mise à jour (voir [Les quatre choix de mise à jour](#the-four-update-choices) plus bas ; le quatrième, déjà choisi, garde tout). Puis il demande **Keep all of them as they are?** pour vos dossiers config, data, media et processes. **Yes** (la réponse normale) les garde tous. Il met aussi une copie de votre disposition dans `config/backups/brewery_before_update_<date>.json`, au cas où. Les dates dans les noms de fichiers et de dossiers sont au format ISO 8601, par exemple `20261023T113005` (année, mois, jour, T, heure, minute, seconde).
 
@@ -81,7 +81,7 @@ Quand le programme d'installation trouve le panel déjà là, il demande ce que 
    Vos Schemas et réglages (`config`), le journal de brassage et les valeurs enregistrées (`data`), les Processes (`processes`), les images et les sons (`media`) sont **gardés**. Le panel s'ouvre sur la création de l'admin : recréez le compte admin et notez le nouveau **code de secours**.
 4. **Update the program and keep everything** (mettre à jour le programme et tout garder ; recommandé, et déjà choisi pour vous). Vos Schemas, réglages, utilisateurs et mots de passe, journal de brassage, Processes, images et sons restent tels quels.
 
-Le programme d'installation Windows (`Skynet_Brewer_Update_<date>.exe`), celui du Mac et celui de Linux / Pi le demandent tous. Si Windows ne peut pas supprimer un fichier parce qu'un programme l'a encore ouvert, le programme d'installation le dit : redémarrez l'ordinateur et relancez-le.
+Le programme d'installation Windows (`Skynet_Panel_Update_<date>.exe`), celui du Mac et celui de Linux / Pi le demandent tous. Si Windows ne peut pas supprimer un fichier parce qu'un programme l'a encore ouvert, le programme d'installation le dit : redémarrez l'ordinateur et relancez-le.
 
 > Vous voulez remettre un seul dossier aux exemples ? Choisissez **4** (ou **3**), puis répondez **No** à « Keep all of them as they are? » (plus haut). Cela déplace un dossier vers `backups` au lieu de le supprimer.
 
@@ -93,7 +93,7 @@ Le programme d'installation Windows (`Skynet_Brewer_Update_<date>.exe`), celui d
 4. Quand Windows demande ce qu'il faut faire des fichiers qui ont le même nom, choisissez **Remplacer les fichiers dans la destination**. Cela ne remplace que les fichiers du programme, les pages d'aide et les exemples de `defaults`. Vos `config`, `data`, `media` et `processes` ne sont pas dans le zip.
    Les fichiers du programme sont en **lecture seule** (voir [Mises à jour officielles de Skynet](191-official-skynet-updates)). Si Windows pose une question sur un
    fichier en lecture seule, choisissez **Oui**. S'il ne peut toujours pas en remplacer un, utilisez plutôt le Setup : il enlève la lecture seule tout seul.
-5. Relancez le panel avec **Skynet Brewer** sur le Bureau.
+5. Relancez le panel avec **Skynet Panel** sur le Bureau.
 
 > **Les zips d'avant le 5 octobre 2026** contenaient encore `config`, `media` et `processes`. Si vous décompressez l'un d'eux par-dessus votre panel, choisissez **Ignorer ces fichiers** (ou renommez d'abord vos dossiers), sinon il remplace les vôtres.
 

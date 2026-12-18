@@ -213,7 +213,7 @@ assert.ok(answerError(SETUP_QUESTIONS.find(q => q.id === 'elevation'), 'high'));
     assert.ok(has({ ...b, f1Temp: 'electronic' }, 'f1'));
     // a Fermentation Chamber under Skynet Control (his Fermzilla picture): Method of Control and its own Temperature
     { const c2 = { fermentorCount: '2', f1Type: 'conical', f1Cool: 'chamber', f1Label: 'Fermzilla', f2Type: 'conical', f2Cool: 'chamber', f2Temp: 'electronic', f2Label: 'Big Bertha' }, k = (x, t) => m.portNeeds(x, t).map(([q]) => q);
-      assert.deepEqual(m.CHAMBER_METHODS.map(([, w]) => w), ['Hysteresis', 'Dead Band (2 Ports)']);
+      assert.deepEqual(m.CHAMBER_METHODS.map(([, w]) => w), ['Hysteresis (cool only, 1 Port)', 'Dead Band (heat and cool, 2 Ports)']);
       // the Chamber Temperature list = the Probe Types + Analog Gauge, External Controlled and None (2026-12-07): a probe type = its own probe
       assert.deepEqual(m.CHAMBER_NO_PORT.map(([k]) => k), ['none', 'analog', 'external']);
       assert.deepEqual(k(c2, 'f1'), ['probe', 'chamberProbe', 'chamber'], 'Hysteresis, its own probe, and the fermentor its own probe');
@@ -800,7 +800,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
 { const m = await import('../public/setupinterview.js');
   const a = { v1Heat: 'element', v1Use: 'mlt', v1Parts: { sparge: 'fhl', element: 'bmlr' }, v1Size: { diameter: '23.75', vheight: '26.5' }, v2Heat: 'gasburner' };
   const c = m.copyVessel(a, 1, 3);
-  assert.deepEqual(c, { v3Heat: 'element', v3Use: 'mlt', v3Parts: { sparge: 'fhl', element: 'bmlr' }, v3Size: { diameter: '23.75', vheight: '26.5' } });
+  assert.deepEqual(c, { v3Heat: 'element', v3Parts: { sparge: 'fhl', element: 'bmlr' }, v3Size: { diameter: '23.75', vheight: '26.5' } });
   c.v3Parts.sparge = 'fhr'; assert.equal(a.v1Parts.sparge, 'fhl', 'a copy: changing it leaves Vessel 1 as it was');
   assert.deepEqual(m.copyVessel(a, 2, 3), { v3Heat: 'gasburner' });
   assert.deepEqual([m.vesselOfFirst('v3Use'), m.vesselOfFirst('v3Heat'), m.vesselOfFirst('vesselHeat')], [3, 0, 0]);
@@ -848,6 +848,14 @@ console.log('setup interview: size boxes and Click to proceed ok');
     fermentorCount: '2', f1Type: 'conical', f1Cool: 'glycolcoil', f2Type: 'conical', f2Cool: 'none', automation: 'wired', interfaceCount: '1', iface1: { name: 'Brew Mega', id: 'BM', board: 'mega', connection: 'serial', port: 'COM3' } };
   assert.deepEqual(S.deviceList(a).map(x => x.id), ['v1_probe', 'v1_element', 'v1_element2', 'v2_burner', 'v2_igniter', 'f1_probe', 'f1_glycol'], 'Temperature first on each (2026-12-06)');
   assert.equal(S.deviceList(a)[3].owner, 'Vessel 2');
+  // ✋ on Match each Device to a Port (2026-12-17): Lit by Hand drops only the Igniter, No Probe the probe, Manual the whole burner
+  assert.deepEqual(S.deviceList({ ...a, v2Box: { igniter: S.HAND_LIT } }).filter(x => x.t === 'v2').map(x => x.k), ['burner'], 'Pilot Light (No Safety): no Igniter row');
+  assert.deepEqual(S.deviceList({ ...a, v2Box: { igniter: 'flat' } }).filter(x => x.t === 'v2').map(x => x.k), ['burner', 'igniter'], 'Flat Plate keeps its Igniter');
+  assert.deepEqual(S.deviceList({ ...a, v2Skynet: false }).filter(x => x.t === 'v2').map(x => x.k), [], 'Manual: no burner rows');
+  assert.deepEqual(S.deviceList({ ...a, v2Parts: { probe: 'fmlc' } }).filter(x => x.t === 'v2').map(x => x.k), ['probe', 'burner', 'igniter']);
+  assert.deepEqual(S.deviceList({ ...a, v2Parts: {}, v2Box: { tempKind: 'none' } }).filter(x => x.t === 'v2').map(x => x.k), ['burner', 'igniter'], 'No Probe on a gas vessel');
+  assert.deepEqual(S.deviceList({ ...a, v1Parts: { element: 'bmlr' }, v1Box: { tempKind: 'none' } }).filter(x => x.t === 'v1').map(x => x.k), ['element'], 'No Probe on an element vessel too');
+  assert.deepEqual(S.deviceList({ ...a, v1Parts: { element: 'bmlr' } }).filter(x => x.t === 'v1').map(x => x.k), ['probe', 'element'], 'an element vessel still gets its probe unless No Probe');
   assert.deepEqual(S.portNeeds({ ...a, vesselCount: '1', vesselHeat: 'bottom', vesselParts: {} }, 'vessel').map(([k]) => k), ['probe', 'element']);
   assert.deepEqual(S.portNeeds({ ...a, f1Cool: 'peltier' }, 'f1').map(([k]) => k), [], 'on its own controller: a Manual control Widget, not on the Interface list (2026-12-06)');
   assert.deepEqual(S.portNeeds({ ...a, f1Cool: 'peltier', f1Skynet: true }, 'f1').map(([k]) => k), ['probe', 'peltier', 'peltierHeat'], 'under Skynet Control: on the list, Dead Band (2026-12-07)');
@@ -1071,7 +1079,8 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.deepEqual([m.manifoldLabel(a, 'p1'), m.manifoldLabel(a, 'p2')], ['Sump 1', 'Wort']);
   assert.deepEqual(m.buildAllClean({ mOrder: ['p2', 'p9'] }, c, a).mOrder, ['p2', 'p1'], 'the order kept, gone items dropped, new ones on the right');
   assert.equal(m.setupSave(a, c, undefined, new Set(['v1Use']), true).brewDefaults.v1Label, 'HLT 15');
-  assert.deepEqual(m.copyVessel({ v1Label: 'HLT', v1Use: 'hlt' }, 1, 2), { v2Use: 'hlt' }, 'a copy keeps its own Label');
+  assert.deepEqual(m.copyVessel({ v1Label: 'HLT', v1Use: 'hlt' }, 1, 2), {}, 'a copy keeps its own Label and Used for');
+  assert.ok(!m.VESSEL_COPY_KEYS.includes('Use'), 'Used for is never copied (2026-12-15)');
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(app, /buildOrder\('Top Vessel Section'/); assert.match(app, /buildOrder\('Manifold Section'/);
   console.log('setup interview: Save and Build sections ok'); }
@@ -1296,7 +1305,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   const bare = [...seg.matchAll(/\['(\w+)', `?[^'`]+[`']`, '(?:sel|num|vlist|text)'[^\]]*\]/g)].map(m => m[0]).filter(f => !/tip:|_iv/.test(f) && !/^\['(probe|tangential|sight|volSensor)'/.test(f));
   assert.deepEqual(bare, [], 'every box has Hover Help');
   assert.ok((seg.match(/LAYOUT_TIP\(/g) || []).length >= 10, 'the places show the Vessel Layout');
-  assert.match(hh, /⟪\(imgw\|img\|b\|layout\):/, 'the balloon draws ⟪layout:⟫'); assert.match(app, /setLayoutPic\(\(\) => vesselLayoutSvg\(\{\}\)\)/);
+  assert.match(hh, /⟪\(imgw\|img\|btn\|b\|layout\):/, 'the balloon draws ⟪layout:⟫'); assert.match(app, /setLayoutPic\(\(\) => vesselLayoutSvg\(\{\}\)\)/);
   assert.match(seg, /wait skn_HLT_Temp_1 >= 168/, '4D explained');
   console.log('setup interview: vessel box hover help ok'); }
 

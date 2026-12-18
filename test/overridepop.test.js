@@ -14,7 +14,7 @@ import { ON_TOP } from '../public/ontop.js';
 const d = fs.mkdtempSync(path.join(os.tmpdir(), 'ovrpop'));
 const cfg = path.join(d, 'c.json');
 const graphics = [];
-fs.writeFileSync(cfg, JSON.stringify({ elements: [{ name: 'Step', type: 'gGlobal', kind: 'value' }, { name: 'Hose', type: 'gGlobal', kind: 'value' }, { name: 'Temp', type: 'gGlobal', kind: 'value' }], graphics }));
+fs.writeFileSync(cfg, JSON.stringify({ elements: [{ name: 'Step', type: 'gGlobal', kind: 'value' }, { name: 'Hose', type: 'gGlobal', kind: 'value' }, { name: 'Temp', type: 'temperature' }], graphics }));
 const store = new Store(cfg, path.join(d, 'data')); store.load();
 const eng = new Engine(store, path.join(d, 'scripts'), { logNow() { } });
 const until = async (f, ms = 6000) => { for (let i = 0; i < ms / 20 && !f(); i++) await new Promise(r => setTimeout(r, 20)); return f(); };
@@ -60,6 +60,11 @@ assert.deepEqual(pops(), []);
 assert.ok(await until(() => pops().includes('Brew:auto')), 'it asks by itself');
 assert.deepEqual(said.filter(x => x.includes('no Override button')), ['Brew: Waiting: no Override button on a Tab is set to this Process or to Any'], 'said once');
 assert.equal(eng.hasOverrideButton('Brew'), false);
+// 2026-12-18: a wait on a temperature shows Advance without waiting; a time wait Override; a wait for a person (a gGlobal) nothing
+assert.equal(eng.overrideList().find(x => x.process === 'Brew')?.advance, true, 'a temperature wait: Advance without waiting');
+{ const k = t => eng._holdKind(compile(t).stmts[0]);
+  assert.equal(k('sleep 5000'), 'time'); assert.equal(k('wait Temp > 1'), 'reading'); assert.equal(k('wait Step == 105'), null, 'a wait for a person: no button');
+  assert.equal(k('wait_boil'), 'reading'); }
 store.config.graphics.push({ id: 'b1', kind: 'override', workspace: 'Brew House', label: 'Override', process: '', showWhen: 'wait' });
 assert.equal(eng.hasOverrideButton('Brew'), true, 'an Any button is Brew\'s too');
 await pause(400);

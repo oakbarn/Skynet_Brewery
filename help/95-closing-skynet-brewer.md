@@ -1,10 +1,10 @@
-# Closing Skynet Brewer and Standby
+# Closing Skynet Panel and Standby
 
 The **Brain** is the computer (or Raspberry Pi) that runs Skynet. On a Windows PC, the Brain runs **in the Background**, with no window of its own (Skynet Rule 6.32). The panel window, and every phone or other computer, is just a browser showing the Brain.
 
 ## Closing the panel window
 
-Closing the panel window with its **X**, or closing a browser tab, **never stops the Brain**. Your phone, another computer or a running Process may still be using it, and a brew must not stop because a window was closed. To open the panel window again, double-click **Skynet Brewer** on the Desktop (or **Skynet Panel** in the Start menu). If the Brain is not running, it is started first.
+Closing the panel window with its **X**, or closing a browser tab, **never stops the Brain**. Your phone, another computer or a running Process may still be using it, and a brew must not stop because a window was closed. To open the panel window again, double-click **Skynet Panel** on the Desktop (or **Skynet Panel** in the Start menu). If the Brain is not running, it is started first.
 
 The panel window did not open? Type **http://localhost:8080** in your browser on the Brain's computer.
 
@@ -14,9 +14,9 @@ On the Brain's own computer (Admins only):
 
 1. Open **☰ Menu**. At the bottom, pick **⏻ Close Skynet Panel and the Brain**.
 2. A box lists what happens, each with a tick box: everything turns Off and every Process stops; **if you are brewing**, what is On and which Processes run; **if other screens have the panel open**, who they are (for example *Dana (iPhone)*). Tick each one to say you have read it. **Back** changes nothing.
-3. Click **⏻ Close the panel and the Brain**. Every output is turned Off, the Brain stops and the panel window closes. Every other screen says **Skynet Brewer is closed**.
+3. Click **⏻ Close the panel and the Brain**. Every output is turned Off, the Brain stops and the panel window closes. Every other screen says **Skynet Panel is closed**.
 
-To start it again, double-click **Skynet Brewer** on that computer.
+To start it again, double-click **Skynet Panel** on that computer.
 
 This choice is only on the Brain's own computer. On a phone, a tablet or another computer you get Standby instead.
 
@@ -50,13 +50,13 @@ Why not when the browser closes? A browser can't tell the Brain that a window wa
 - **Raspberry Pi and Linux**: the Skynet installer allows this one command (turn the computer off) without a password, and nothing else. A Pi set up before this was added says **This computer does not let Skynet turn it off**: run the Skynet installer again once. Nothing stops when it says that.
 - **Mac**: the first time, macOS may ask to let Skynet control **System Events**: click **OK**.
 
-## Start menu > Skynet Brewer > Stop the Skynet Brain
+## Start menu > Skynet Panel > Stop the Skynet Brain
 
 On a Windows Brain, this stops the Brain running in the Background, with every output Off first, even when no panel window is open.
 
 ## When something goes wrong
 
-- **The Brain did not start**: the black window that **Skynet Brewer** opens stays open and shows the last lines Skynet wrote, so you can read why. Press a key to close it. Everything the Brain writes goes in `data\brain.log` in the panel folder.
+- **The Brain did not start**: the black window that **Skynet Panel** opens stays open and shows the last lines Skynet wrote, so you can read why. Press a key to close it. Everything the Brain writes goes in `data\brain.log` in the panel folder.
 - **A Raspberry Pi set up as a service** starts by itself with the Pi. Use Standby from the panel. Skynet can also be stopped with `sudo systemctl stop skynet-brewer` (see [Installing](19-installing)).
 
 However Skynet stops, it turns every output Off first. What happens when the PC sleeps or restarts during a brew: [Sleep, Windows Update and restarts](190-sleep-updates-and-restarts).

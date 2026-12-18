@@ -2,7 +2,7 @@ import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'
 import { Store } from '../lib/store.js'; import { Engine, compile } from '../lib/engine.js';
 const d = fs.mkdtempSync(path.join(os.tmpdir(), 'bp'));
 fs.writeFileSync(path.join(d,'c.json'), JSON.stringify({elements:[
- {name:'gblS_Msg',type: 'gGlobal',kind:'string'},{name:'gblV_N',type: 'gGlobal',kind:'value'},
+ {name:'gS_Msg',type: 'gGlobal',kind:'string'},{name:'gV_N',type: 'gGlobal',kind:'value'},
  {name:'tm_T',type:'timer',timerType:'countdown'},{name:'sw_X',type:'switch'},{name:'gV_Pass',type:'gGlobal',kind:'value'}]}));
 const store = new Store(path.join(d,'c.json'), path.join(d,'data')); store.load();
 const eng = new Engine(store, path.join(d,'scripts'), {logNow(){}});
@@ -33,8 +33,8 @@ else
 endif
 vD = now
 vS = vD
-"gblS_Msg" value = "hello\\nworld"
-print "gblS_Msg" value
+"gS_Msg" value = "hello\\nworld"
+print "gS_Msg" value
 "tm_T" value = 00:00:01
 start "tm_T"
 wait "tm_T" value <= 00:00:00
@@ -51,8 +51,8 @@ if vA < 3
 endif
 print "loops " + vA
 "gV_Pass" value = 7
-"gblV_N" value = "gV_Pass" value * 2
-print "gblV_N" value
+"gV_N" value = "gV_Pass" value * 2
+print "gV_N" value
 start "child"
 sleep 200
 print "Euler's number"

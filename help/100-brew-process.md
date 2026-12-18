@@ -17,6 +17,17 @@ A brew day is a list of premade **major steps**, done in this order. The list ca
 | 9 | **Ferment** | Pitch the yeast and hold the fermentation temperature. |
 | 10 | **Clean** | Rinse, clean and rinse the brewery, then open the valves and drains to dry. Always the last step. |
 
+**Every Recipe Level, one Process:** Heat Strike, Strike, Mash, Boil and the chill steps read the Recipe and take the way that fits it, so a brewer can grow from a kit to All Grain with the same Brew Process:
+
+| Recipe | Heat Strike | Strike | Mash | Boil and Chill |
+|---|---|---|---|---|
+| **No Boil** ticked on the Recipe (a No Boil kit, a Mead, a Ginger Beer, a Root Beer, any Recipe) | Sterilize the water (10 minutes at the boil), then cool it to the fermentation temperature | Stir in the kit (or the honey) | Passed | Passed |
+| **1 Can Kit** and **2 Extract** | Pre heat the water in the kettle (about 70 °C / 158 °F) | Heat off, stir in the extract | Passed | As usual |
+| **3 Partial Grain** | Heat the steep water to the first mash step temperature | The grain bag in to steep | Steep for the first mash step time, grain out, then stir in the extract | As usual |
+| **4 All Grain** | As usual | As usual | As usual | As usual |
+
+PreBrew, Transfer to Fermentor, Ferment and Clean are the same for every Level.
+
 **Whirlpool and Chill** and **Chill** do the same job, so a brew day uses one of them. To whirlpool, pick **Skynet_Whirlpool_and_Chill** for Whirlpool and Chill and **(skip this step)** for Chill.
 
 **The Hop Stands (both chill steps):** when the Recipe has Whirlpool (aroma) hops, the chill stops at each of the three **Hop Stands** that has hops, highest first: **High**, **Middle** and **Low**. At each one it turns the cooling water off, has you add that stand's hops and holds for its time, then turns the cooling water back on. Then it chills to the pitching temperature. Each Whirlpool hop picks its stand on the Recipe's Hops tab, with the stand's temperature and time (no Defaults: the Recipe, or its Boil Profile). A stand with no temperature or time is not stopped at. See [The three Hop Stands](35-mash-and-boil-profiles#the-three-hop-stands).
@@ -108,6 +119,15 @@ A Schema you already have with a **Start Brew Day** button gets **New Brew Day**
 
 The Brew Process screen shows every value as it is now.
 
+## Testing: Restart Step and Restart Process
+
+While the **Testing** switch on the Tab is On and a Process is running, a bar at the bottom of the screen has two buttons (Skynet Rule 16.18):
+
+- **↻ Restart Step**: the running Process starts again at the start of the step it is on (for example Mash Step 1), with the values it has now.
+- **↻ Restart Process**: the running Process stops and starts over from its first line.
+
+The bar names the Process and its step. It goes when the Testing switch is Off.
+
 ## New Process commands
 
 | Command | What it does |
@@ -115,7 +135,7 @@ The Brew Process screen shows every value as it is now.
 | `ask "Add the grain, then press Done"` | a **Process alarm**: it turns On every Alarm with **Shows the Process alarms** on (the **Brew Day** Alarm), its words as the Alarm's Text, in that Alarm's own look, pictures and sound. The Process waits until the Alarm is tapped Off (or Done or Alarm Off is said). With no such Alarm on a Tab, for now it is skipped: no pop-up, no wait, and the Process console keeps its words. Text codes work (`\b`, `\n` ...). |
 | `ask "Set the Run Time (hh:mm:ss)" wgt_TM_Set~Timer_BH` | the same pop-up with a **box for the answer**, filled with what the gGlobal, Value Widget, Time Widget or DateTime Widget holds now; **✔ Done** puts the answer in it (a time as hh:mm:ss, a number, or words), then the Process goes on. It has **both**: the **Brew Day** Alarm comes On too ("Answer it in the pop-up."), and answering turns it Off. Skynet Rule 16.5. |
 | `ask_Tab "Set the manifold, then click Done when ready"` | the same ask with **✔ Done**, as a bar on top instead of a pop-up, so the Tab can still be run while it is up (valves, pumps, Override ...). Edit layout waits until Done. Put `show "Brew House"` before it to take every screen to the Tab it is about. Skynet Rule 16.5. |
-| `newSec vV_Seconds = wgt_TMR_Boil_BH` | makes the Process variable **vV_Seconds** and puts in it the **seconds** of a Timer, a Time Widget or a time in any format (`01:02:03`, `02:03` is mm:ss, `1h 30m`, `90 s`, `7:30 PM` ...). To keep it in a gGlobal that already exists: `gblV_Seconds = vV_Seconds`. To show it: `wgt_TM_Elapsed_BH = vV_Seconds` (a Time Widget shows 90 as 00:01:30). Skynet Rule 1.34. |
+| `newSec vV_Seconds = wgt_TMR_Boil_BH` | makes the Process variable **vV_Seconds** and puts in it the **seconds** of a Timer, a Time Widget or a time in any format (`01:02:03`, `02:03` is mm:ss, `1h 30m`, `90 s`, `7:30 PM` ...). To keep it in a gGlobal that already exists: `gV_Seconds = vV_Seconds`. To show it: `wgt_TM_Elapsed_BH = vV_Seconds` (a Time Widget shows 90 as 00:01:30). Skynet Rule 1.34. |
 | `close_all_valves` | closes every valve on the **Close all valves** list (tap water valves always), then asks **Have you closed all Manual Valves?** and waits for **✔ Done** |
 | `open_all_valves` | opens every valve on the **Open all valves** list (never a tap water valve; how things are left after cleaning), then asks **Have you opened all Manual Valves?** and waits for **✔ Done** |
 | `all_pumps_off` | turns every pump off |

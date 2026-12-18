@@ -87,6 +87,8 @@ export const POT_TANGENTIAL = [['left', 'Front Low Left'], ['right', 'Front Low 
 export const POT_TANGENTIAL_TIP = 'Front Low Left and Front Low Right: about 1.5 in off the bottom.';
 export const POT_SIGHT = [['left', 'Left'], ['right', 'Right'], ['none', 'None']];
 export const POT_VOLSENSOR = [['right', 'Back Low Right'], ['left', 'Back Low Left'], ['back', 'Back Low Center'], ['none', 'None']];
+// what a vessel is Used for: the Setup Interview's list (Rule 2.75), also the Importer's Vessels page ticks (Rule 15.4)
+export const VESSEL_USES = [['bk', 'Boil Kettle (BK)'], ['hlt', 'Hot Liquor Tank (HLT)'], ['bkhlt', 'BK and HLT'], ['mlt', 'Mash Tun (MLT)'], ['aio', 'All in One'], ['other', 'Other']];
 export const POT_HEAT = [['element', 'Electric Heating Element(s)'], ['gas', 'Gas Burner'], ['none', 'Not heated']];
 // where a Heating Element goes in: any place of the Vessel Layout, Front or Back, the usual ones first (OakBarn Brewery, 2026-12-14, 804 test
 // 4.27 picture: "DDLB choices too limited. This one is Back Center Mid Low, so do not restrict so much, it could be almost anywhere"; it
@@ -99,7 +101,8 @@ export const isHeaterPlace = k => HEATER_ORDER.includes(k);
 // a second Heating Element starts at the same height on the other side
 export const heaterOther = k => { const m = /^([bf])(.*?)([lrc])$/.exec(k || ''); if (!m) return 'bmll'; const o = `${m[1]}${m[2]}${m[3] === 'l' ? 'r' : 'l'}`; return isHeaterPlace(o) ? o : 'bmll'; };
 export const POT_GAS = [['ng', 'Natural Gas'], ['hplp', 'High Pressure Propane'], ['lplp', 'Low Pressure Propane']];
-export const POT_IGNITER = [['none', '(none)'], ['flat', 'Flat Plate (no Safety)'], ['pilotValve', 'Pilot with Valve Control'], ['pilot', 'Pilot (no Safety)']];
+export const POT_IGNITER = [['none', '(none)'], ['flat', 'Flat Plate (no Safety)'], ['pilotValve', 'Pilot with Valve Control'], ['pilot', 'Pilot Light (No Safety)'],
+  ['hand', 'Hand Lit (No Safety)']];      // lit by hand with a match or lighter, no Igniter on a Port (OakBarn Brewery, 2026-12-18)
 // "Big Warning on Gas to follow all safety precautions. And they are responsible for all Safety when using Gas. It can Kill or cause a
 // Fire" (2026-11-27, "I think that is good"), then the gas warning of 2026-11-14 (public/flameout.js)
 export const POT_GAS_WARNING = '⚠ Gas can kill or cause a fire. Follow every gas safety precaution. You are responsible for all safety when using gas. OakBarn Brewery and Skynet are not Electricians, Plumbers or HVAC experts. Consult a Licensed Electrician, Plumber or HVAC professional.';

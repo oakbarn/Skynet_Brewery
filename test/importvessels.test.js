@@ -66,4 +66,22 @@ const kept = keptItems(ip);
 assert.equal(kept.length, items.length - 3, 'the two Old heater and contactor rows and the old pump');
 assert.ok(!kept.some(i => isRetired(i) && (ip.roles[i.key] === DISCARD || ip.kinds[i.key] === DISCARD)));
 assert.ok(!gridItems(ip).some(i => i.key === key('old_Pump_Spare')), 'a Discarded pump is not on the Manifold Grid');
+
+// 2026-12-16 (OakBarn Brewery: "Make sure the purported gallons are updated in Skynet and why only 1 fermentor, there is Ferm 1 and Ferm 2")
+{
+  const { fermentorNumbers, findParts } = await import('../public/importer/connect.js');
+  const { pageVessels } = await import('../public/importports.js');
+  const { importFermVessels, importPickAnswers } = await import('../public/setupinterview.js');
+  assert.deepEqual(fermentorNumbers('Ferm1Heat Ferm2TempProbe FV2'), [1, 2]);
+  assert.deepEqual(fermentorNumbers('Fermenter temp'), [0]);
+  const p = findParts({ elements: [{ name: 'a', type: 'temperature', device: 'M', bru: { name: 'Ferm1TempProbe' } }, { name: 'b', type: 'temperature', device: 'M', bru: { name: 'Ferm2TempProbe' } }] });
+  assert.deepEqual(p.vessels.map(v => v.name), ['Fermenter 1', 'Fermenter 2'], 'each numbered fermentor its own row');
+  assert.deepEqual(findParts({ elements: [{ name: 'g', type: 'switch', bru: { name: 'gblS_Status_Fermentor_6' } }] }).vessels.map(v => v.name), ['Fermenter'], 'not on a Port: one row');
+  const rows = pageVessels([{ name: 'HLT', side: 'hot', details: { use: 'hlt', heat: 'gas', volume: 15 } }, { name: 'Fermenter 1', side: 'cold', details: { volume: 7 } }, { name: 'Fermenter 2', side: 'cold', details: {} }], [], 'US');
+  assert.deepEqual([rows[0].volume, rows[0].volumeUnits], [15, 'US']);
+  assert.equal(importFermVessels(rows).length, 2);
+  const c = importPickAnswers(rows[0], 1, { v1Size: { units: 'US', diameter: '16' } });
+  assert.deepEqual(c.v1Size, { units: 'US', diameter: '16', volume: '15' }, 'the Volume typed in the Importer is the Purported Volume');
+  assert.equal(importPickAnswers({ label: 'BK' }, 2).v2Size, undefined);
+}
 console.log('importvessels tests passed');

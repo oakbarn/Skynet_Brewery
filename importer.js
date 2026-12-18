@@ -11,17 +11,18 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { defaultFolders, findConfigs, summarize, settingsFile, loadSettings, saveSettings, pickFolderScript, pickFileScript, isConfigName, isBackupName, resolveFolder, importFolder, importFileName, IMPORT_LATEST, buildSchemaFile, makeImportCopy, findBruControlTheme, readClues, dropEmptyInterfaces, dropEmptyTabs } from './lib/importer.js';
-import { findParts, itemKind, guessPartDetails, cleanPartDetails, PART_PAGES, findVesselDetails, findProbes, findHeaters, guessFermenters, guessChains, connectReport, OPENINGS, COOLING, HEATING, AI_SITES } from './public/importer/connect.js';
+import { defaultFolders, findConfigs, summarize, settingsFile, loadSettings, saveSettings, pickFolderScript, pickFileScript, isConfigName, isBackupName, resolveFolder, importFolder, importFileName, IMPORT_LATEST, buildSchemaFile, makeImportCopy, findBruControlTheme, readClues, dropEmptyInterfaces, dropEmptyTabs, renameInterfaces, ifaceNameProblem } from './lib/importer.js';
+import { panelKind, findParts, itemKind, guessPartDetails, cleanPartDetails, PART_PAGES, findVesselDetails, findProbes, findHeaters, guessFermenters, guessChains, connectReport, fermentorNumbers, OPENINGS, COOLING, HEATING, AI_SITES } from './public/importer/connect.js';
 import { bruThemeToLook, themeOf, newTabLook } from './public/themes.js';
 import { openAppWindow, closeAppWindow, importerProfileDir, openInDefaultBrowser } from './lib/appwindow.js';
+import { startBrain, brainJob } from './lib/startbrain.js';
 import { readVersion } from './lib/version.js';
 import { importBruControl } from './lib/bruimport.js';     // the NEW import function, built step by step (Fritz, 2026-11-06)
 import { isHeatElem, isCoolPump, HEAT_KEYS, PUMP_METHOD_KEYS } from './public/heatmethod.js';
 import { HYDRO_MODELS } from './public/hydrometer.js';
 import { buildMediaFile, mediaFileName } from './lib/importmedia.js';
-import { vesselsFromFile } from './public/importports.js';
-import { POT_VALVES, POT_OUTLET, POT_TANGENTIAL, POT_HEAT, POT_SPARGE, POT_STEAM, POT_HERMS } from './public/vesselpot.js';
+import { vesselsFromFile, pageVessels, fermControls } from './public/importports.js';
+import { POT_VALVES, POT_OUTLET, POT_TANGENTIAL, POT_HEAT, POT_SPARGE, POT_STEAM, POT_HERMS, VESSEL_USES } from './public/vesselpot.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(ROOT, 'public');
@@ -93,6 +94,8 @@ function documentsFolder() {
 const CANDIDATES = defaultFolders(process.env, documentsFolder());
 const settings = loadSettings(SETTINGS);
 let boxOpen = false;      // a Windows Open or Browse For Folder box is showing
+// Launch Skynet: starting, started (the Importer then stops) or failed (with why)
+let launch = { state: 'idle', text: '' };
 let converted = null;      // the last converted Import Copy: { file, copy, conv, report }
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.bmp': 'image/bmp', '.webp': 'image/webp', '.mp3': 'audio/mpeg' };
@@ -137,7 +140,7 @@ function vesselDetails(d) {
   const yn = x => (x === 'yes' ? 'yes' : 'no'), id = x => (x && typeof x.id === 'string' ? { id: x.id.slice(0, 120), label: String(x.label ?? x.id).slice(0, 80) } : null);
   const size = x => { const n = Number(x); return Number.isFinite(n) && n > 0 && n < 100000 ? Math.round(n * 1000) / 1000 : undefined; };
   const of = (list, x, none = 'none') => (list.some(([k]) => k === x) ? x : none);
-  return { volume: size(d.volume), vheight: size(d.vheight), diameter: size(d.diameter), outlet: of(POT_OUTLET, d.outlet), outletValve: of(POT_VALVES, d.outletValve, ''),
+  return { volume: size(d.volume), use: of(VESSEL_USES, d.use, ''), ...(typeof d.heatScript === 'string' ? { heatScript: d.heatScript.slice(0, 160) } : {}), ...(d.handLit === true ? { handLit: true } : {}), outlet: of(POT_OUTLET, d.outlet), outletValve: of(POT_VALVES, d.outletValve, ''),
     tangential: of(POT_TANGENTIAL, d.tangential), tangentialValve: of(POT_VALVES, d.tangentialValve, ''), heat: of(POT_HEAT, d.heat),
     sparge: of(POT_SPARGE, d.sparge), steam: of(POT_STEAM, d.steam), herms: of(POT_HERMS, d.herms),
     motorValve: typeof d.motorValve === 'string' ? d.motorValve.slice(0, 120) : '',
@@ -191,11 +194,30 @@ function partsAnswers(parts, conv) {
 // its Primary method, and every other method ticked gets its one-click spot; the rest are kept in itemDetails for the record
 function applyMethods(elements, details) {
   const by = new Map((elements ?? []).map(e => [e.name, e]));
-  for (const kind of ['heater', 'pump']) for (const it of details?.[kind]?.items ?? []) {
-    const el = by.get(it.name); if (!el || !Array.isArray(it.methods)) continue;
+  // a heater or cooler a Fermentor Control runs (heats and cools on one probe) stays as the Fermentor needs it: the Dead Band is its control
+  const inFerm = new Set((elements ?? []).filter(e => e.type === 'fermentor').flatMap(e => [e.heat, e.cool]));
+  for (const kind of ['heater', 'burner', 'pump']) for (const it of details?.[kind]?.items ?? []) {
+    const el = by.get(it.name); if (!el || !Array.isArray(it.methods) || inFerm.has(el.name)) continue;
     const keys = isHeatElem(el) ? HEAT_KEYS : isCoolPump(el) ? PUMP_METHOD_KEYS : null; if (!keys) continue;
     if (keys.includes(it.primary)) el.heatMethod = it.primary;
+    // Heats or Cools reaches Skynet as the Hysteresis Offset's sign (Rule 6.19, Direction: minus heats, plus cools)
+    if (typeof el.onOffset === 'number' && el.onOffset !== 0 && (it.source === 'cool' || it.source === 'electric')) el.onOffset = (it.source === 'cool' ? 1 : -1) * Math.abs(el.onOffset);
     for (const k of keys) if (k !== 'onoff') { if (it.methods.includes(k)) el['methodSpot_' + k] = true; else delete el['methodSpot_' + k]; }
+  }
+}
+// each vessel's probes with their Probe Type (the Probe page's answer, in the Panel's words), the probe its heater runs on first, so the
+// Setup Interview's vessel starts on it (OakBarn Brewery, 2026-12-16: "Not enough info with the scripts to tie these to the HLT vessel?"
+// ... "It was Choose, I picked the One wire which is wrong"): a vessel's probe is found by its Interface and Port
+function vesselProbeTypes(vessels, elements, details) {
+  const byKey = new Map((elements ?? []).filter(e => e.device != null && e.channel != null).map(e => [`${e.device}|${e.channel}`, e]));
+  const answer = new Map((details?.probe?.items ?? []).map(it => [it.name, it.probe]));
+  for (const v of vessels ?? []) {
+    if (!Array.isArray(v.probes) || !v.probes.length) continue;
+    const inputs = new Set((v.heaters ?? []).map(h => byKey.get(h.key)?.input).filter(Boolean));
+    for (const p of v.probes) { const el = byKey.get(p.key); if (!el || el.type !== 'temperature') continue;
+      const words = answer.get(el.name) || guessPartDetails(el, 'probe').probe; if (words) p.probeType = words;
+      if (inputs.has(el.name)) p.heaterProbe = true; }
+    v.probes.sort((a, b) => (b.heaterProbe ? 1 : 0) - (a.heaterProbe ? 1 : 0));
   }
 }
 // the Hydrometers page (Rule 6.25): a BruControl Hydrometer Input is a Skynet Hydrometer Device; the Template, Tilt Color and Hardware
@@ -204,9 +226,61 @@ function applyHydros(elements, details) {
   const by = new Map((elements ?? []).map(e => [e.name, e]));
   for (const it of details?.hydro?.items ?? []) {
     const el = by.get(it.name); if (el?.type !== 'hydrometer') continue;
-    if (HYDRO_MODELS[it.hydro]) { el.model = it.hydro; el.connection = HYDRO_MODELS[it.hydro].conns[0]; el.precision = HYDRO_MODELS[it.hydro].decimals; }
-    if (it.color) el.color = it.color;
-    if (it.hwId) el.hwId = it.hwId;
+    // the Hydrometer type and Tilt Color reach the Panel's hydrometer Device (OakBarn Brewery, 2026-12-16: "Make sure Type and Color are
+    // updated in the Skynet Panel"): a typed User defined kind is the Panel's Other hydrometer; a Color only on a Tilt, a Hardware ID only on the others
+    const model = HYDRO_MODELS[it.hydro] ? it.hydro : it.hydro ? 'other' : '';
+    if (model) { el.model = model; el.connection = HYDRO_MODELS[model].conns[0]; el.precision = HYDRO_MODELS[model].decimals; el.avgWeight = HYDRO_MODELS[model].smooth; }
+    const tilt = HYDRO_MODELS[el.model]?.idBy === 'color';
+    if (tilt && it.color) el.color = it.color;
+    if (!tilt) delete el.color;
+    if (!tilt && it.hwId) el.hwId = it.hwId;
+    if (tilt) delete el.hwId;
+  }
+}
+// the Floats page (OakBarn Brewery, 2026-12-16: "Make sure that the Float Type and Contact are updated in Skynet Panel"): a Float is the
+// Panel's Float / level switch (a Digital In shown as a switch, FULL / LOW), and its Contact is its Active Low: Normally Closed = Active Low
+const FLOAT_LOOK = { mode: 'switch', onText: 'FULL', offText: 'LOW', onDelay: 2, offDelay: 2 };
+// the other item pages (OakBarn Brewery, 2026-12-16: "Make sure that all answers in the import interview are transferred to Skynet"): a
+// Panel kind picked (Probe Type, Device type) sets what the Panel's Add menu sets for it, on an item of that kind of Device
+function applyPanelKinds(elements, details) {
+  const by = new Map((elements ?? []).map(e => [e.name, e]));
+  const kindOn = (el, words) => { const k = panelKind(words); if (!k || k[1] !== el.type) return false;
+    // a probe kept the same kind keeps BruControl's own calibration (an NTC's Steinhart-Hart numbers); another kind starts on the Panel's settings
+    if (el.type === 'temperature') { if (k[3]?.sensor === el.sensor && (el.sensor !== 'ntc' || !el.beta || el.beta === k[3].beta)) return true;
+      for (const x of ['sensor', 'tcType', 'r0', 'beta', 'series', 'wires', 'shA', 'shB', 'shC']) delete el[x]; }
+    Object.assign(el, structuredClone(k[3] ?? {})); return true; };
+  for (const it of details?.probe?.items ?? []) { const el = by.get(it.name); if (el && it.probe) kindOn(el, it.probe); }
+  for (const it of details?.din?.items ?? []) { const el = by.get(it.name); if (el && it.input) kindOn(el, it.input); }
+  for (const it of details?.ph?.items ?? []) { const el = by.get(it.name); if (el && it.signal) kindOn(el, it.signal); }
+  for (const [page, key, most] of [['pressure', 'sensor', 'range'], ['volume', 'meter', 'most']]) for (const it of details?.[page]?.items ?? []) {
+    const el = by.get(it.name); if (!el) continue;
+    if (it[key]) kindOn(el, it[key]);
+    if (el.type === 'analogIn' && Number.isFinite(it[most]) && it[most] > 0) el.rangeHigh = it[most];
+  }
+  for (const it of details?.valve?.items ?? []) { const el = by.get(it.name); if (el?.subtype === 'valve' && ['electric', 'manual'].includes(it.valve)) el.valveType = it.valve; }
+  for (const it of details?.flow?.items ?? []) { const el = by.get(it.name); if (el?.type === 'flowMeter' && Number.isFinite(it.pulses) && it.pulses > 0) el.pulsesPerUnit = it.pulses; }
+}
+function applyFloats(elements, details) {
+  const by = new Map((elements ?? []).map(e => [e.name, e]));
+  for (const it of details?.float?.items ?? []) {
+    const el = by.get(it.name); if (el?.type !== 'digitalIn') continue;
+    for (const [k, v] of Object.entries(FLOAT_LOOK)) if (el[k] === undefined) el[k] = v;
+    if (it.contact === 'nc') el.activeLow = true; else if (it.contact === 'no') el.activeLow = false;
+  }
+}
+// the Gas Burners page (OakBarn Brewery, 2026-12-15): as in the Panel the Gas Valve IS the Burner (Rule 2.75); its Gas Type, Flame Out
+// and Igniter (found by its BruControl name) go onto it
+function applyBurners(elements, details) {
+  const by = new Map((elements ?? []).map(e => [e.name, e]));
+  const byBru = new Map((elements ?? []).filter(e => e.bru?.name).map(e => [e.bru.name, e]));
+  for (const it of details?.burner?.items ?? []) {
+    const el = by.get(it.name); if (!el) continue;
+    el.gasBurner = true;
+    if (el.type === 'digitalOut' && !el.gasValve) el.gasValve = 'solenoid';
+    if (it.gas) el.gasType = it.gas;
+    if (it.flameOut) el.flameOut = it.flameOut;
+    const ig = it.igniter ? byBru.get(it.igniter) : null;
+    if (ig && ig.name !== el.name) el.flameIgniter = ig.name;
   }
 }
 async function api(req, res, p, q) {
@@ -365,7 +439,7 @@ async function api(req, res, p, q) {
   }
   // Save the Schema into Brewing\Import, for the Panel to open (Schema.json > Open a Schema file)
   if (p === '/api/save' && m === 'POST') {
-    const { file, name, connect, keepEmpty, keepTabs, tabsPicked, parts, keepIfs } = await body(req);
+    const { file, name, connect, keepEmpty, keepTabs, tabsPicked, parts, keepIfs, ifNames } = await body(req);
     if (!converted || converted.file !== file) return json(res, 400, { error: 'Go back to Names and click Next first, so the config file is converted.' });
     // an Interface (board) with no items comes in only when its tick box was ticked (Fritz, 2026-11-08)
     // what was built on the Build page comes back in (its Tabs, Devices and Widgets), when it was made from this same Import Copy
@@ -386,13 +460,29 @@ async function api(req, res, p, q) {
     out.itemDetails = partsAnswers(parts, conv);      // US or Metric, asked at the start: the vessels' sizes use it
     applyMethods(out.schema.elements, out.itemDetails);
     applyHydros(out.schema.elements, out.itemDetails);
+    applyBurners(out.schema.elements, out.itemDetails);
+    applyFloats(out.schema.elements, out.itemDetails);
+    applyPanelKinds(out.schema.elements, out.itemDetails);
     const nLinks = out.connect.links.length, nLoose = out.connect.loose.length;
     if (tabsOut.length) out.warnings = [...out.warnings, `${tabsOut.length} Tab(s) were left unticked and not imported${itemsDropped ? `, with their ${itemsDropped} item(s)` : ''}${holdersDropped ? `${itemsDropped ? ' and' : ', with their'} ${holdersDropped} Placeholder(s)` : ''}: ${tabsOut.join(', ')}.`];
     if (dropped.length) out.warnings = [...out.warnings, `${dropped.length} Interface(s) (board(s)) with no items were not imported: ${dropped.join(', ')}.`];
     out.warnings = [...out.warnings, `Connect your brewery: ${nLinks} connection(s) between ${cn.parts.vessels.length} vessel(s), pumps and valves are kept in this file${nLoose ? `; ${nLoose} pump(s) or valve(s) are not joined yet` : ''}. The pipes and hoses are drawn when the Vessels are built (a later Import step).`];
     // the vessels the file shows (OakBarn Brewery, 2026-12-14: "In the json, figure out how many vessels it sees"), for the Setup Interview
     try { out.vessels = vesselsFromFile(out); } catch { out.vessels = []; }
+    // the brewer's own Vessels page wins (OakBarn Brewery, 2026-12-15: "Importer was 3, Skynet is 2"): the guess above finds a vessel only by
+    // a heater or probe on a Port, so a Not Heated Boil Kettle was left out. Every row of the Vessels page, with its name, Side, Used for and
+    // Heated, the heaters and probes the guess found for a vessel of the same name kept
+    if (cn.parts.vessels.length) out.vessels = pageVessels(cn.parts.vessels, out.vessels, converted.conv.units);
+    vesselProbeTypes(out.vessels, out.schema.elements, out.itemDetails);
+    fermControls(out.vessels, out.schema.elements, fermentorNumbers);      // a Heat and a Cool on one probe: Dead Band (2026-12-18)
     if (out.vessels.length) out.warnings = [...out.warnings, `${out.vessels.length} vessel(s) found: ${out.vessels.map(v => `${v.label}${v.source === 'scripts' ? ' (only named in the Scripts, nothing on a Port)' : ''}${v.retired ? ' (Retired)' : ''}`).join(', ')}.`];
+    // the Skynet Interface Names from the ID page (OakBarn Brewery markup, 2026-12-17); a name the Panel would refuse stops the Export with why
+    if (ifNames && typeof ifNames === 'object') {
+      const names = out.schema.devices.map(d => String(ifNames[d.name] ?? d.name).trim());
+      const bad = names.map((n, k) => ifaceNameProblem(n, names.filter((_, j) => j !== k))).find(Boolean);
+      if (bad) return json(res, 400, { error: `${bad}${/[.!?]$/.test(bad) ? '' : '.'} Go back to the ID page (Boards and Tabs) and change it.` });
+      renameInterfaces(out, ifNames);
+    }
     fs.mkdirSync(IMPORT_DIR, { recursive: true });
     const fname = importFileName(out.schema.name);
     fs.writeFileSync(path.join(IMPORT_DIR, fname), JSON.stringify(out, null, 2));
@@ -409,12 +499,29 @@ async function api(req, res, p, q) {
       mediaFile: mediaFileName(fname), mediaLatest: mediaFileName(IMPORT_LATEST), mediaFiles: mf.files.length, mediaMissing: mf.missing.length, mediaTooBig: mf.tooBig.length,
       vessels: out.vessels.map(v => v.label) });
   }
-  if (p === '/api/open-import' && m === 'POST') {
-    if (!WIN) return json(res, 200, { ok: false });
-    fs.mkdirSync(IMPORT_DIR, { recursive: true });
-    spawn('explorer.exe', [IMPORT_DIR], { detached: true, stdio: 'ignore' }).on('error', () => {}).unref();
-    return json(res, 200, { ok: true });
+  // launch the Skynet Panel (OakBarn Brewery, 2026-12-16: "rather than open the Folder, an Icon to launch Skynet"): the same as the Skynet
+  // Panel shortcut (lib/startbrain.js): the Brain starts in the Background when it is not running, then its window opens in the default browser
+  // The Importer itself runs with SKYNET_WINDOW=none (its starter opens its window), so the Panel's window is opened with that taken
+  // off (OakBarn Brewery, 2026-12-16: "Skynet Command Prompt started to load but skynet never loaded from the importer")
+  // Launching the Skynet Panel closes the Importer as well (OakBarn Brewery, 2026-12-17). The Importer's own window goes on to the
+  // Panel once it answers (2026-12-18: "How long should this take?": a tab of the default browser can't be closed by a program, so the
+  // page itself moves on, with a count while it waits): no second window is opened. Once the Panel has started (or was already
+  // running), the Importer stops. Its answers are already kept.
+  // If the Panel does not start, the Importer stays running and the page shows why (the last lines of data\brain.log), so it never
+  // just waits (2026-12-18: "Been about a minute and Skynet Panel not up").
+  if (p === '/api/launch-skynet' && m === 'POST') {
+    json(res, 200, { ok: true, port: brainJob(ROOT).port });
+    if (launch.state === 'starting') return;
+    launch = { state: 'starting', text: '' };
+    const lines = [];
+    startBrain(ROOT, { log: t => lines.push(t), open: () => 'page' }).catch(e => { lines.push(e.message); return 1; })
+      .then(code => {
+        if (code === 0) { launch = { state: 'started', text: '' }; setTimeout(() => { stopBuild(); process.exit(0); }, 5000); }
+        else launch = { state: 'failed', text: lines.join('\n').trim() };
+      });
+    return;
   }
+  if (p === '/api/launch-skynet' && m === 'GET') return json(res, 200, launch);
   // open the Build page: the imported Tabs, Devices and Widgets in the Skynet Panel's own Build page (kept while the same file is imported)
   if (p === '/api/build/open' && m === 'POST') {
     if (!converted) return json(res, 400, { error: 'Go back to Names and click Next first, so the config file is converted.' });
@@ -455,7 +562,7 @@ const server = http.createServer(async (req, res) => {
     // the Skynet drawings of a vessel, a pump and a valve for the picture screen (read only, Skynet's own pictures)
     if (/^\/media\/Images\/Skynet\/[\w-]+\/[\w.-]+\.(svg|png)$/.test(p)) return sendFile(res, path.join(ROOT, ...p.slice(1).split('/')));
     if (/^\/sounds\/Skynet\/[\w.-]+\.mp3$/.test(p)) return sendFile(res, path.join(ROOT, 'media', ...p.slice(1).split('/')));
-    if (['/style.css', '/favicon.svg', '/favicon.ico', '/hoverhelp.js', '/naming.js', '/semi.js', '/links.js', '/heatmethod.js', '/hydrometer.js', '/themes.js', '/themeboot.js', '/extlinks.js', '/processwidget.js', '/letters.js', '/boards.js', '/vesselpot.js'].includes(p)) return sendFile(res, path.join(PUBLIC, p.slice(1)));
+    if (['/style.css', '/favicon.svg', '/favicon.ico', '/hoverhelp.js', '/naming.js', '/semi.js', '/links.js', '/heatmethod.js', '/devicekinds.js', '/hydrometer.js', '/themes.js', '/themeboot.js', '/extlinks.js', '/processwidget.js', '/letters.js', '/boards.js', '/vesselpot.js'].includes(p)) return sendFile(res, path.join(PUBLIC, p.slice(1)));
     res.writeHead(404, { 'Content-Type': 'text/plain' }); res.end('Not found');
   } catch (e) { json(res, 500, { error: e.message }); }
 });

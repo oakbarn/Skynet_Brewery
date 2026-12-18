@@ -7,6 +7,7 @@ En haut :
 - **IMPORT** fait venir un fichier de recette (plus bas).
 - **NEW** vide la recette et en commence une à partir des valeurs par défaut (☰ Menu > Default).
 - **🧭 INTERVIEW** crée la recette en vous posant des questions, une page à la fois : chaque quantité, durée et température. Voir [Recipe Interview](249-recipe-interview).
+- L'**icône Gristmark** (un G crème sur fond vert, en haut) ouvre [Gristmark](https://gristmark.com/), un programme de recettes gratuit qui fonctionne dans le navigateur. Si vous l'avez installé depuis le navigateur comme une application, le lien l'ouvre là. Exportez une recette de Gristmark en BeerXML, puis faites **IMPORT** ici.
 - **Library ...** ouvre une recette enregistrée, enregistre celle-ci (💾 **Save this Recipe to the library**), ou supprime une recette enregistrée (🗑). Les recettes enregistrées sont sur le Brain dans `config/recipes`. **Save this Recipe** l'enregistre telle qu'elle a été corrigée, avec la date à la fin de son nom (`Pale Ale 2026:11:25` ; enregistrée de nouveau à la même date : `Pale Ale 2026:11:25 (2)`). L'Actual AAU de chaque houblon est enregistré à 0, car il doit être à zéro si la recette sert de nouveau. La recette ouverte garde son nom et ses Actual AAU. Après un **IMPORT**, Skynet demande **Save this Recipe?** : Yes l'enregistre de la même façon, datée.
 - **Cancel** et **Save**.
 
@@ -14,9 +15,20 @@ En haut :
 
 **Brew on** (à côté de Brew Length) choisit le Tab sur lequel cette recette est brassée. Il liste les Tabs qui ont des Equipment numbers, avec le rendement de brasserie (Brewhouse Efficiency) de chaque Tab. Le Tab choisi devient le Tab du brassin.
 
-Une recette nouvelle ou importée commence sur le plus petit Tab dont le **Maximum Brew Length** (volume de brassin maximum) contient sa Brew Length (par exemple, une recette de 22 gal va sur le Tab de la grande brasserie, une de 5 gal sur le Tab du Brewzilla). Si aucun Tab n'a de Maximum Brew Length, ou si aucun n'est assez grand, elle commence sur le Tab avec une Mash Tun ou un All In One. Vous pouvez toujours en choisir un autre. Au début du Brew Day, une recette plus grande que le Maximum Brew Length de son Tab Brew on reçoit un seul avertissement ; appuyez sur **Done** pour brasser quand même.
+Une recette nouvelle ou importée commence sur le plus petit Tab dont le **Maximum Brew Length** (volume de brassin maximum) contient sa Brew Length (par exemple, une recette de 22 gal va sur le Tab de la grande brasserie, une de 5 gal sur le Tab du Brewzilla). Si aucun Tab n'a de Maximum Brew Length, ou si aucun n'est assez grand, elle commence sur le Tab avec une Mash Tun ou un All In One. Vous pouvez toujours en choisir un autre. Au début du Brew Day, une recette plus grande que le Maximum Brew Length de son Tab Brew on reçoit une seule fenêtre avec deux boutons, car chaque calcul utilise à la fois la taille de la brasserie et la recette : **Import New** ouvre cet onglet Recette et son IMPORT, pour choisir une autre recette ; **Resize** ouvre cet onglet Recette avec une fenêtre bleue **Resize Recipe** (voir plus bas). Le Brew Day ne continue que lorsque la recette tient ; si elle est encore trop grande, la fenêtre revient.
 
 Une recette nouvelle ou importée commence sur le Tab dont l'équipement a une cuve d'empâtage (Mash Tun) ou un All In One, sinon sur le premier Tab qui a des Equipment numbers. Un Tab renommé reste choisi.
+
+## Redimensionner la recette vers le haut ou vers le bas {#resize-the-recipe-up-or-down}
+
+**Depuis la fenêtre du Brew Day :** **Resize** ouvre une seule fenêtre bleue **Resize Recipe** avec une case **New Brew Length** (elle commence au Maximum Brew Length du Tab). Tapez la nouvelle Brew Length et appuyez sur **↔ Resize** (ou Entrée) : toute la recette est redimensionnée, comme ci-dessous, et enregistrée, et le Brew Day continue. Un nombre trop grand est signalé dans la même fenêtre. **📥 Re Import** ouvre IMPORT pour choisir un autre fichier de recette.
+
+**À la main :** la petite case à cocher **Resize** dans la case **Brew Length** redimensionne toute la recette pour l'équipement de ce Schema. Cochez-la, puis :
+
+- **Tapez la Brew Length de la nouvelle recette** (gallons ou litres) : chaque quantité monte ou descend avec elle. Grains et autres fermentescibles, houblons (ceux de l'ébullition et ceux du dry hop), adjuvants, eau, levure et son levain. La levure en Packs est arrondie au sachet entier supérieur (jamais moins de 1) ; les adjuvants comptés en tablettes, sachets ou unités vont à la demie la plus proche.
+- **Choisissez un autre Tab Brew on** : les grains et les adjuvants changent pour le rendement de brasserie (Brewhouse Efficiency) de ce Tab (un Tab avec un meilleur rendement demande moins de grain). Les extraits et les sucres ne changent pas, car ils donnent tout leur sucre.
+
+L'Expected Gravity et les IBU restent les mêmes. Le PreBoil Volume garde le même écart au-dessus de la Brew Length, car l'évaporation et les pertes ne grandissent pas avec le brassin. Les nombres d'empâtage et de rinçage sont recalculés. Vérifiez le PreBoil Volume pour le nouvel équipement, puis appuyez sur **Save**. **Undo** remet la recette comme elle a été enregistrée. Décochez **Resize** pour changer la Brew Length comme un simple nombre.
 
 L'**Expected Gravity** et les points de densité utilisent le **rendement de brasserie de ce Tab**. C'est le seul rendement de Skynet : il n'y a pas de valeur par défaut générale, et une recette n'en garde jamais un à elle. Un nouvel Equipment Profile commence à 72 %, il est copié sur un Tab avec le profil, et vous le changez sur le Tab : **⚙ Numbers** sur ☰ Menu > Equipment Profile, ou Tab Settings ([Equipment Profiles](28-schemas-and-equipment-profiles)). Sans Tab choisi, les grains et les adjuvants n'ont pas de points de densité, et l'Expected Gravity reste vide.
 
@@ -52,9 +64,21 @@ Chaque case a un haut coloré qui dit de quelle sorte elle est :
 
 La plupart des cases peuvent être changées. **Style** est une liste ; **Add new ...** y ajoute un style.
 
-Appuyez sur **Calculate** pour calculer le poids total de grain, les ajouts de houblon, les avertissements et messages, la température du premier palier, les IBU (à partir de l'AAU réelle de chaque houblon), et le volume et la température d'empâtage ainsi que le volume et la température de rinçage, à partir de la température du grain et du rapport eau/grain. La température d'empâtage ajoute le **Strike offset** du Tab **Brew on** ([Profils d'équipement](28-schemas-and-equipment-profiles)). Appuyez ensuite sur **Save**. Une recette importée arrive déjà calculée.
+Dès qu'une case change, **Next ▶** devient **Calculate** (voir plus bas). Calculate calcule le poids total de grain, les ajouts de houblon, les avertissements et messages, la température du premier palier, les IBU (à partir de l'AAU réelle de chaque houblon), et le volume et la température d'empâtage ainsi que le volume et la température de rinçage, à partir de la température du grain et du rapport eau/grain. La température d'empâtage ajoute le **Strike offset** du Tab **Brew on** ([Profils d'équipement](28-schemas-and-equipment-profiles)). Il enregistre la recette et passe à l'onglet HOPs. Une recette importée arrive déjà calculée.
 
 La recette est gardée en kilogrammes, litres et °C. Elle s'affiche dans les unités que vous choisissez sur le Tab Default (voir **Valeurs par défaut de la recette** plus bas).
+
+## Next et Calculate : un onglet après l'autre {#next-and-calculate-one-tab-after-another}
+
+L'onglet Recette et chacun de ses onglets (HOPs, Pre and Post Boil Hops, Drops, Grain, Fermentable, Yeast, Adjuncts, Waters, MASH, Recipe Steps) ont un bouton pour continuer, à la place de Calculate :
+
+- **Next ▶** quand rien n'a changé sur la page : il va à l'onglet suivant dans cet ordre. Les onglets que le niveau de votre recette n'utilise pas sont sautés.
+- **Calculate** dès que quelque chose change sur la page : il calcule toute la recette, l'enregistre, puis va à l'onglet suivant. Un houblon sans Actual AAU vous garde sur la page, et l'avertissement dit lequel.
+- **Drops** est en lecture seule, sauf les cases **Browser Voice** et **Audio File** de chaque alerte : **◀ Back** revient à l'onglet Hops, **Next ▶** continue.
+- Sur **Recipe Steps**, le dernier onglet, le bouton dit **✔ Done** (ou **Calculate**) et revient à l'onglet Recette.
+- Quand le Brew Day (PreBrew) a ouvert l'onglet Recette pour demander une recette, **✔ Done** enregistre la recette et revient à l'onglet d'où vous venez, et le Brew Day continue avec son étape suivante. Le Brew Day attend ce **✔ Done** : un **Calculate** en chemin enregistre la recette mais ne lance pas l'étape suivante.
+
+Vous pouvez toujours ouvrir n'importe quel onglet avec son bouton sur l'onglet Recette.
 
 ## Skynet_Fields
 
@@ -79,6 +103,7 @@ Chaque case du Tab Recipe et de ses Daughter Tabs (onglets filles) est un **Skyn
 | Sparge Temperature | `skn_rcp_Sparge_Temp` |
 | PreBoil Volume | `skn_rcp_Boil_Volume` |
 | Boil Minutes | `skn_rcp_Boil_Minutes` |
+| No Boil (une case à cocher) | `skn_rcp_No_Boil` |
 | Whirlpool Minutes | `skn_rcp_Whirlpool_Minutes` |
 | Pitch At | `skn_rcp_Pitch_Temp` |
 | Grain Ratio | `skn_rcp_Grain_Ratio` |
@@ -133,7 +158,7 @@ Les onglets Hops, Pre and Post Boil Hops, Grain, Fermentable, Yeast, Adjuncts, M
 
 ## L'onglet Hops {#the-hops-tab}
 
-Une ligne pour chaque houblon d'ébullition, sans limite. **Add Hop +** met une nouvelle ligne en bas ; **Delete** sur une ligne la retire. **Calculate** est aussi en haut à droite des onglets Hops et Pre and Post Boil Hops.
+Une ligne pour chaque houblon d'ébullition, sans limite. **Add Hop +** met une nouvelle ligne en bas ; **Delete** sur une ligne la retire. **Next ▶** (ou **Calculate**, dès que quelque chose change) est en haut à droite des onglets Hops et Pre and Post Boil Hops.
 
 - **Le titre de la ligne** est son groupe de houblon, en couleur : **Bitter Hops** (orange, amertume) au-dessus de 20 minutes, **Flavor Hops** (jaune, saveur) au-dessus de 5 jusqu'à 20, **Aroma Hops** (vert, arôme) 5 minutes ou moins. Il commence par le numéro du Hop Group, comme **Group 2 · Flavor Hops**, le même numéro que l'onglet Drops et les alertes de houblon. Les houblons ajoutés au même moment forment un seul Hop Group : ils ont le même numéro et leurs lignes sont ensemble dans un seul cadre. Il change dès que Min change.
 
@@ -298,15 +323,20 @@ Les alertes Pre Boil, Mash et 1st Wort sont pour les recettes **All Grain** seul
 
 ## Voix et fichiers audio {#voice-and-audio-files}
 
-Chaque alerte peut avoir son propre fichier de voix dans `media/Audio/Hops`. L'onglet Drops montre son nom. Quand le fichier est là, il est joué ; sinon, la voix du navigateur lit l'alerte (chaque navigateur courant en a une, sur ordinateur et téléphone, sans besoin de site web).
+Chaque alerte de l'onglet Drops a deux cases à cocher, pour la façon dont elle sonne le jour de brassage. Vous pouvez en cocher une, les deux ou aucune :
 
-Pour faire un fichier de voix :
+- **Browser Voice** (voix du navigateur, cochée au départ) : la voix du navigateur lit l'alerte (chaque navigateur courant en a une, sur ordinateur et téléphone, sans besoin de site web).
+- **Audio File** (fichier audio) : un fichier audio est joué. La cocher ouvre la fenêtre bleue **Add Audio File** : la ligne de l'alerte, une liste **Audio File** des sons de vos dossiers media (**Add new ...** accepte tout chemin media ou un lien web vers un MP3), et les trois étapes pour faire le fichier de voix de l'alerte. **Save** coche Audio File ; **Close** la laisse décochée. La dernière colonne montre le nom du fichier. Avec les deux cochées, le fichier est joué d'abord, puis la voix du navigateur. Avec Audio File cochée et le fichier absent, la voix du navigateur la dit à la place.
 
-1. Appuyez sur **1 Copy words** (copier les mots).
-2. Appuyez sur **2 Open voice site** (un site web gratuit de synthèse vocale s'ouvre), collez les mots, choisissez une voix et téléchargez le MP3.
-3. Appuyez sur **3 Put the file here** et choisissez le MP3. Skynet l'enregistre sous le bon nom.
+Les cases sont gardées avec la recette : enregistrez-la après les avoir changées. Le son de l'alarme de l'alerte (Default settings) est toujours joué avant.
 
-Skynet ne va pas chercher la voix tout seul sur le site web : les sites de voix gratuits ne laissent pas entrer les programmes, cela se fait donc à la main.
+Pour faire un fichier de voix (sur l'onglet Drops ou dans Add Audio File) :
+
+1. Appuyez sur **1 Copy words** (copier les mots). Les mots vont dans le presse-papiers, pour les coller de nouveau quand vous essayez une autre voix.
+2. Appuyez sur **2 Open voice site**. Un site web gratuit de synthèse vocale s'ouvre. Cliquez dans sa grande zone de texte et collez (Ctrl+V, ou ⌘+V sur un Mac). Choisissez une voix dans sa liste (comme US English / Joanna), appuyez sur **Read** pour l'écouter, puis sur **Download as MP3**. Pas la voix voulue ? Choisissez-en une autre et collez de nouveau.
+3. Appuyez sur **3 Put the file here**. Vos fichiers s'ouvrent, le plus souvent sur Téléchargements : choisissez le MP3 que vous venez de télécharger. Dans Add Audio File vous pouvez en choisir plusieurs à la fois (maintenez Ctrl, ou ⌘ sur un Mac) quand vous avez essayé plusieurs voix : chacun a **▶** pour l'écouter, et **Use this one** copie seulement celui-là. Skynet le copie dans `media/Audio/Hops`. Sur l'onglet Drops il prend le nom de l'alerte ; dans Add Audio File il prend le nom de **Save as** (changez-le si vous voulez) et il est choisi dans Audio File.
+
+Un navigateur ne peut pas ouvrir votre dossier Téléchargements ni y déplacer un fichier tout seul : vous choisissez le fichier, et Skynet le copie. Celui de Téléchargements y reste : supprimez-le si vous voulez. Skynet ne va pas non plus chercher la voix tout seul sur le site web : les sites de voix gratuits ne laissent pas entrer les programmes, cela se fait donc à la main.
 
 ## Valeurs par défaut de la recette {#recipe-defaults}
 

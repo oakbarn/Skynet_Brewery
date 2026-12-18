@@ -52,3 +52,13 @@ console.log('fermimport tests passed');
   assert.deepEqual(its.map(i => [i.probeIndex, i.also.length]), [[1, 0], [2, 0]], 'never merged: the second gets 1w1_2');
 }
 console.log('1-Wire probes never shared tests passed');
+
+// the Importer's Electric Temperature Control page (OakBarn Brewery, 2026-12-16: "when Both Heating and Cooling in Fermentation, Deadband
+// Recommended"): the heater and the cooler of a Fermentor Control carry it, so their Primary Control is the Dead Band (heat and cool)
+{
+  const pi = r.report.portItems, lamp = pi.find(x => x.bru === 'FV1 Lamp'), fr = pi.find(x => x.bru === 'FV1 Freezer');
+  assert.deepEqual([lamp.ferm, lamp.fermSide, lamp.fermWith], [f.label, 'heat', 'FV1 Freezer']);
+  assert.deepEqual([fr.ferm, fr.fermSide, fr.fermWith], [f.label, 'cool', 'FV1 Lamp']);
+  assert.equal(pi.find(x => x.bru === 'FV1 Temp').ferm, undefined, 'the probe is not one of them');
+  console.log('fermentor Dead Band on the Importer page tests passed');
+}

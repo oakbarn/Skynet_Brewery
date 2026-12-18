@@ -42,7 +42,7 @@ store.setProp('wgt_VAL_Strike~volume_RE', 'value', 20, 'ui');
 store.setProp('wgt_ALM_Warning_BH', 'active', true, 'ui');
 engine.start('BrewDay_Flow'); await wait(400);
 assert.ok(running('BrewDay_Flow'));
-store.setProp('gblV_Brew_Status', 'value', 101, 'ui'); await wait(400);      // past the Recipe step
+store.setProp('gV_Brew_Status', 'value', 101, 'ui'); await wait(400);      // past the Recipe step
 
 // ✕ (stop) on the pop-up: nothing changes, the brew day goes on
 engine.start('BrewDay_New'); await wait(300);
@@ -60,7 +60,7 @@ assert.ok(out.some(t => /Recipe for the Brew Day: Pale Ale 2026:12:11 \(kept\)/.
 assert.equal(store.getProp('wgt_VAL_Strike~volume_RE', 'value'), null, 'Reporting values cleared');
 assert.equal(!!store.getProp('wgt_ALM_Warning_BH', 'active'), false, 'alarms off');
 assert.ok(running('BrewDay_Flow'), 'the Brew Day runs again');
-assert.equal(store.getProp('gblV_Brew_Status', 'value'), 100, 'from step 1 (Brew Status 100: the Recipe step)');
+assert.equal(store.getProp('gV_Brew_Status', 'value'), 100, 'from step 1 (Brew Status 100: the Recipe step)');
 assert.equal(store.config.recipe.name, 'Pale Ale 2026:12:11', 'the Recipe kept');
 
 // another Recipe: one that comes in (opened, IMPORTed or saved) is the new Brew Day's Recipe
@@ -68,7 +68,7 @@ engine.start('BrewDay_New'); await wait(300);
 assert.ok(asks.some(x => x.recipe && x.process === 'BrewDay_New'));
 store.config.recipe = { name: 'Stout 2026:12:12', volumes: { batchLiters: 10 }, ingredients: { fermentables: [], hops: [], yeasts: [], miscs: [] } }; engine.recipeIn(); await wait(1500);
 assert.ok(out.some(t => /Recipe for the Brew Day: Stout 2026:12:12$/.test(t)));
-assert.ok(running('BrewDay_Flow') && store.getProp('gblV_Brew_Status', 'value') === 100, 'started again with the other Recipe');
+assert.ok(running('BrewDay_Flow') && store.getProp('gV_Brew_Status', 'value') === 100, 'started again with the other Recipe');
 
 // no Recipe loaded: it is No Recipe Found
 engine.stopAll(); await wait(300);
@@ -116,13 +116,13 @@ engine.stopAll(); await wait(200);
   st2.saveLayout({ elements: st2.config.elements.filter(e => e.name !== 'wgt_PSW_New~Brew~Day_BH') });
   const r2 = addNewBrewDay(st2, en); assert.deepEqual(r2.widgets, []); assert.equal(r2.process, false);
   // it runs: Keep, then the Brew Day from step 1
-  en.start('BrewDay_Flow'); await wait(300); st.setProp('gblV_Brew_Status', 'value', 101, 'ui'); await wait(300);
+  en.start('BrewDay_Flow'); await wait(300); st.setProp('gV_Brew_Status', 'value', 101, 'ui'); await wait(300);
   st.config.recipe = { name: 'Bitter', volumes: { batchLiters: 10 }, ingredients: { fermentables: [], hops: [], yeasts: [], miscs: [] } };
   let got = []; en.on('valves', l => { got = l; });
   en.start('BrewDay_New'); await wait(300);
   const k = got.find(x => x.recipe && x.process === 'BrewDay_New'); assert.ok(k?.pick === 'Bitter');
   en.confirmValve(k.name); await wait(1500);
-  assert.ok(en.running.has('BrewDay_Flow') && st.getProp('gblV_Brew_Status', 'value') === 100, 'started again at step 1');
+  assert.ok(en.running.has('BrewDay_Flow') && st.getProp('gV_Brew_Status', 'value') === 100, 'started again at step 1');
   en.stopAll(); await wait(200);
   // Processes are shared: a Skynet-made BrewDay_New that names what this Schema does not have is made again; the brewer's own is kept
   en.write('BrewDay_New', en.read('BrewDay_New') + 'BM_98_DO@Other_BH = false\n');

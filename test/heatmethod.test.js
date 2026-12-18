@@ -242,3 +242,22 @@ await import('./setpoint.test.js');
   assert.ok(!noNoneTap({ type: 'digitalOut', subtype: 'valve', valveType: 'manual' }) && !noNoneTap({ type: 'digitalOut', subtype: 'pump' }));
   console.log('on-screen look tests passed');
 }
+
+// ---- Recommended or not (OakBarn Brewery, 2026-12-16): one list for the Panel and the Importer
+{
+  const hm = await import('../public/heatmethod.js');
+  assert.equal(hm.methodLabel('Hysteresis', 'hysteresis', 'cool'), 'Hysteresis (Recommended)');
+  for (const k of ['pid', 'precise', 'pwm', 'dutyCycle', 'deadband']) { assert.equal(hm.methodAdvice(k, 'cool'), 'not', k); assert.match(hm.methodWhy(k, 'cool'), /short cycle/); }
+  assert.equal(hm.methodAdvice('onoff', 'cool'), '');
+  for (const k of hm.HEAT_KEYS) { assert.equal(hm.methodAdvice(k, 'heat'), '', 'heating: no marks ' + k); assert.equal(hm.methodWhy(k, 'heat'), ''); }
+  assert.equal(hm.coolsBy({ onOffset: 2 }), 'cool'); assert.equal(hm.coolsBy({ onOffset: -1 }), 'heat'); assert.equal(hm.coolsBy({}), 'heat');
+  assert.equal(hm.offsetSignProblem({ name: 'C', type: 'digitalOut', subtype: 'element', onOffset: 2 }, 'onoffset', 3), null, 'an imported cooler keeps its plus');
+  assert.ok(hm.offsetSignProblem({ name: 'H', type: 'digitalOut', subtype: 'element', onOffset: -1 }, 'onoffset', 3), 'a heater still needs a minus');
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /'Current Method', 'sel', on\.map\(\(\[k, w\]\) => \[k, methodLabel\(w, k, coolsBy\(it\)\)\]\)/, 'the Panel list carries the same marks');
+  assert.match(app, /coolWarnNeeded\(obj, obj\.heatMethod\)/, 'the Panel asks on the red pop-up');
+  assert.match(app, /#valDlg|valDlg/);
+  const imp = fs.readFileSync(new URL('../public/importer/importer.js', import.meta.url), 'utf8');
+  assert.match(imp, /methodWhy\(k, useOf\(d, kind\)\)/, 'the Importer uses the same list');
+  console.log('cooling marks tests passed');
+}

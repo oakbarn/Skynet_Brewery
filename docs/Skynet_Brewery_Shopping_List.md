@@ -1,6 +1,6 @@
-# Skynet Brewery: hardware shopping list
+# Skynet Panel: hardware shopping list
 
-What to buy to run the Brew Panel, based on what the panel and its board software support today (October 2026).
+What to buy to run the Skynet Panel, based on what the panel and its board software support today (October 2026).
 Prices are rough US prices from typical sellers (Amazon, Adafruit, AliExpress, brewing shops), not a live price check. Clone boards cost less than the brand-name ones and work the same.
 
 **Legend:** ✅ **Required** · ⭐ **Recommended** · ➕ **Optional** (only if your brewery uses it)
