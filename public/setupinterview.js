@@ -2126,7 +2126,12 @@ export const asTicks = (q, ctx, a) => !!q.tick && (q.tickMax == null || tickChoi
 // question not answered yet
 export const setupNeeded = config => !config?.brewDefaults?.setupFinished;
 export const choicesOf = (q, ctx, a) => typeof q.choices === 'function' ? q.choices(ctx, a) : (q.choices || []);
-export const headOf = (q, a) => typeof q.head === 'function' ? q.head(a) : q.head;
+// a vessel's or fermentor's page shows the Label the brewer typed for it (OakBarn Brewery, 2026-12-18, his 4.13 picture: "On these vessels add
+// the label that was inputed by the user so they know which vessel they are working on"): Size of Vessel 2 (Mash Tun)
+const HEAD_OWNER = /^(v\d+|f\d+)(?=[A-Z])/;
+const headOwner = q => HEAD_OWNER.exec(q?.id || '')?.[1] || (/^vessel(Heat|Parts|Box|Size|Built|BuildTab)$/.test(q?.id || '') ? 'vessel' : '');
+export const headOf = (q, a) => { const head = typeof q.head === 'function' ? q.head(a) : q.head, t = headOwner(q);
+  const lbl = t && head ? ownerLabel(a, t) : ''; return lbl && !String(head).includes(lbl) ? `${head} (${lbl})` : head; };
 export const askOf = (q, a) => typeof q.ask === 'function' ? q.ask(a) : q.ask;
 // the questions shown, in order, for the answers so far
 // (a number answer, such as Number of Hot Side Vessels, matches its words: 3 is '3')
