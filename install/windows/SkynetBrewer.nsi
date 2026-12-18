@@ -140,7 +140,9 @@ VIAddVersionKey "Comments" "Installs the Skynet Panel (open source, https://gith
 !endif
 !insertmacro MUI_PAGE_INSTFILES
 ; Finish page: "Start the BruControl Importer now" beside "Start Skynet Panel now", only when the Importer was added.
-; Only one of the two can be ticked; Start Skynet Panel is ticked to begin with (OakBarn Brewery, 2026-11-08).
+; Only one of the two can be ticked (OakBarn Brewery, 2026-11-08). With the Importer added, the Importer is ticked to begin with
+; (OakBarn Brewery, 2026-12-18: "If BruControl was a Yes, then the default to open after the finish of the install should be
+; defaulted to the BruControl Importer"); with No, Start Skynet Panel is ticked as before. Full and Update Setup alike.
 ; The Importer is back in this one Setup (OakBarn Brewery, 2026-12-14: "Keep it one exe", Rule 15.4).
 !define MUI_PAGE_CUSTOMFUNCTION_SHOW FinishShow
 !define MUI_PAGE_CUSTOMFUNCTION_LEAVE FinishLeave
@@ -763,6 +765,9 @@ Function FinishShow
     SetCtlColors $OpenImporter "${MUI_TEXTCOLOR}" "${MUI_BGCOLOR}"
     ${NSD_OnClick} $OpenImporter FinishImporterClick
     ${NSD_OnClick} $mui.FinishPage.Run FinishRunClick
+    ; a BruControl Brewer opens the Importer first: it ticked, Start Skynet Panel unticked
+    ${NSD_Check} $OpenImporter
+    ${NSD_Uncheck} $mui.FinishPage.Run
   ${EndIf}
 FunctionEnd
 
