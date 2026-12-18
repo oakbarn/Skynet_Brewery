@@ -2179,6 +2179,7 @@ dialog.errLogDlg { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh
 .setupPop.red { background: #b3261e; }
 .setupPop.blue { background: #1f4e9c; }
 .setupPop .setupPopText { font-size: 1.2em; font-weight: 700; margin: 10px 4px; }
+.setupPop .setupPopIcon { display: inline-flex; align-items: center; justify-content: center; width: 1.25em; height: 1.25em; margin-right: .35em; border-radius: 50%; background: #fafafa; color: #1f4e9c; font: 700 .95em/1 Georgia, 'Times New Roman', serif; vertical-align: -.15em; }      /* Circle i icon on the blue pop-ups */
 .setupDlg .setupSum th { text-align: left; padding: 8px 8px 2px; color: var(--accent); }
 /* Panel Update 17: a branch's first page lists what it asks */
 .setupDlg .setupBranch { margin: 4px 0 8px 1.2em; }
