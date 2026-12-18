@@ -11453,6 +11453,10 @@ const GAS_VALVE_TIPS = {
 setLayoutPic(() => vesselLayoutSvg({}));
 setSkyDefaults(() => S.config?.brewDefaults);      // the Skynet Control Defaults of Default settings (2026-12-05)
 const LAYOUT_TIP = t => `${t}⟪layout:⟫`;
+// the name of a Where on the vessel? drop down (and the Sight Glass's Which side?): the Vessel Layout, large, beside the choice and never
+// over it (OakBarn Brewery, 2026-12-17, his Vessel Layout picture: "Hover Help for Position. Place where it does not block the choice")
+const VESSEL_POSITION_TIP = '⟪b:Vessel Layout⟫Click ⟪btn:📐 Vessel Layout⟫ after you choose to see your layout.\nWhere each place is on a vessel, as you look at it. The Front and the Back have the same places; a Sight Glass is on the Right or the Left only.⟪layout:⟫';
+const positionName = (tag, attrs, ...kids) => h(tag, { ...attrs, 'data-help': VESSEL_POSITION_TIP, 'data-help-layout': '1' }, ...kids);
 const PROBE4_TIP = 'The probe Skynet reads, or Analog Gauge (a dial you read yourself), or External Controlled (its own controller; Skynet cannot read it), or a Floating or Instant Read Thermometer (read by hand, not on the vessel). When the heat is under Skynet Control, only the probes Skynet reads.';
 const PROBE_TYPE_TIP = 'The kind of probe. DS18B20: OneWire, waterproof. PT100 and PT1000 RTD: MAX31865 board. Thermocouple: MAX31855 or MAX31856 board. NTC thermistor, LM35 and TMP36: an analog pin.';
 // the Heating Method of a Heating Element on a vessel's box (OakBarn Brewery, 2026-12-06): Hysteresis is the default
@@ -20325,10 +20329,10 @@ function setupPartRows(mrows, v, redraw) {
       redraw(); } })),
     // the Sight Glass: Left or Right only, two boxes (Rule 2.6); the rest: Front or Back, 20 places, a Drop Down
     // the Sight Glass: two Tick Boxes, Left and Right, one ticked (OakBarn Brewery, 2026-12-02, his Sight Glass picture)
-    !v[k] || spotsOf(k).length < 2 ? '' : k === 'sight' ? h('div', { class: 'setupWhere' }, h('span', { class: 'muted' }, 'Which side?'),
+    !v[k] || spotsOf(k).length < 2 ? '' : k === 'sight' ? h('div', { class: 'setupWhere' }, positionName('span', { class: 'muted' }, 'Which side?'),
       h('span', { class: 'setupWhereTicks' }, ...spotsOf(k).map(([s, w]) => h('label', { class: 'setupWhereTick' }, h('span', {}, w),
         h('input', { type: 'checkbox', ...(v[k] === s ? { checked: true } : {}), onchange: e => { if (e.target.checked) v[k] = s; else e.target.checked = true; redraw(); } })))))
-    : h('label', { class: 'setupWhere' }, h('span', { class: 'muted' }, 'Where on the vessel?'),
+    : h('label', { class: 'setupWhere' }, positionName('span', { class: 'muted' }, 'Where on the vessel?'),
       h('select', { title: 'Where it is on the vessel', onchange: e => { v[k] = e.target.value; redraw(); } },
         // the Drain: only its own places, Center Low first (OakBarn Brewery, 2026-11-30); the rest: Front and Back, 20 places
         // a part with its own order (the Temperature Probe, OakBarn Brewery, 2026-12-02): the first places with no heading, then its sections
@@ -20868,7 +20872,7 @@ async function setupInterview({ first = false } = {}) {
               if (!pv[pl.part]) pv[pl.part] = freeSpot(pv, pl.part);
               // the drop down: Mid Low and Middle first, the High places last; under it 📐 Vessel Layout pops up the vessel with every place,
               // the one picked filled in (OakBarn Brewery, 2026-12-01, his 4.2 pictures)
-              return h('div', {}, underTick(h('p', { class: 'setupPlace setupUnder' }, h('b', {}, (ch.find(([k]) => String(k) === String(pl.tick))?.[1] || '') + ': Where on the vessel? '),
+              return h('div', {}, underTick(h('p', { class: 'setupPlace setupUnder' }, positionName('b', {}, (ch.find(([k]) => String(k) === String(pl.tick))?.[1] || '') + ': Where on the vessel? '),
                 h('select', { title: 'Where it is on the vessel', onchange: e => { pv[pl.part] = e.target.value; } }, ...ELEMENT_SPOT_GROUPS.map(([g, spots]) => h('optgroup', { label: g },
                   ...spots.map(([s, w]) => spotOpt(pv, pl.part, s, w))))))),
                 h('p', { class: 'setupPlace' }, h('button', { type: 'button', title: 'Show the places on a sample vessel: Front, Back and Sight Glass', onclick: () => vesselLayoutPop({ [pl.part]: pv[pl.part] }) }, '📐 Vessel Layout'))); })() : '',
