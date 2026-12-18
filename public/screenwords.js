@@ -8,7 +8,7 @@
 import { balloonLang } from './hoverhelp.js';
 
 export const SAFETY_WORDS = {
-  fr: { Override: 'Passer', Stop: 'Arrêt', 'Stop all': 'Tout arrêter' },
+  fr: { Override: 'Passer', Stop: 'Arrêt', 'Stop all': 'Tout arrêter', 'Advance without waiting': 'Avancer sans attendre' },
 };
 // a safety button's word in the Help language picked (English when that language has none)
 export const safetyWord = (en, lang = balloonLang()) => SAFETY_WORDS[lang]?.[en] ?? en;

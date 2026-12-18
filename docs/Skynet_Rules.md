@@ -861,6 +861,11 @@ sits in (a goto back up, often in an if) is left; the next wait runs as normal. 
   **Always**, **Only while its Process waits**, **Only while tap water flows** (Rule 16.11).
   - **By itself** when a Process has been held 3 seconds in a `wait` or `sleep`. A wait for a temperature counts ("it could work for
     Tempeatures Like a Boil where the User might see it is boiling before it hits the daily Boil Temp and he could override a Wait").
+    *Changed 2026-12-18 (OakBarn Brewery: "This is waiting for grain to add? Maybe this over ride should only be for Time waits";
+    "Ok but a different override button maybe Advance without waiting"):* by itself it comes only on a **time** wait (`sleep`, a wait
+    on a Timer, a transfer, wait_ha, shutdown_ha) as **Override**, and on a wait on a **temperature or another reading** (a probe, scale,
+    flow meter, analog in, hydrometer, a skn_ temperature, wait_boil) as **Advance without waiting** (same press, same voice and MQTT
+    Override, Rule 6.14). A wait for a person (a status gGlobal such as grain added, a switch, a Done) gets no button by itself.
     With no Override button on a Tab set to that Process or to Any, its log says so once ("Waiting: no Override button on a Tab is set
     to this Process or to Any"); voice and MQTT Override still work (Rule 6.14).
   - **Never by itself inside a loop** ("a nested if could be issue if waiting for a valve or heater to do something"): a wait or sleep
@@ -7408,6 +7413,13 @@ daisy chain with all Valves and Positions listed and a single done rather than f
   Process with the reason.
 Help 256, 250 and 155. **Both programs:** the BruControl Import has no Manifold Sets (only written in Skynet Processes).
 
+16.18 **Testing: Restart Step and Restart Process** (OakBarn Brewery, 2026-12-18: "Also need a way when in testing mode, to restart
+current process"; "Two Buttons Either One"): while a Testing switch (wgt_SW_Testing_...) on the Tab showing is On and a Process runs,
+a bar at the bottom has **↻ Restart Step** (the Process starts again at the start of the step it is on, with its variables, the same
+way as Resume, Rule 6.31; no step yet: from its first line) and **↻ Restart Process** (stops it and starts it over from line 1). The
+Process is the running one a Process Widget on that Tab starts, else the first running Process that is not a Looper. Operators and
+Admins only. Help 100. **Both programs:** the BruControl Import has nothing to change.
+
 ## 17. Recipes
 
 17.1 **The Recipe tab follows Fritz's layout** (☰ Menu > Recipe, 2026-10-31): IMPORT and NEW at the top, Cancel and Save,
@@ -7838,7 +7850,13 @@ Top. Gristmark is a recipe program. If installed locally, a Link to it"; "If the
 2. **One button in the place of Calculate** (the Recipe tab's Calculate place, the hop tabs' top right, the top right and bottom of the
    other tabs): **Next ▶** while nothing on the page has changed (it goes to the next tab); **Calculate** once anything changes (it works
    out and saves the whole Recipe as before, then goes to the next tab; a hop with no Actual AAU stays on its page with its warning).
-   On Recipe Steps, the last, it is **✔ Done** (or Calculate) and goes back to the Recipe tab.
+   On Recipe Steps, the last, it is **✔ Done** (or Calculate) and goes back to the Recipe tab. *2026-12-18 (OakBarn Brewery: "Done
+   needs to go back to the pre brew process"):* when a Process's Recipe ask (No Recipe Found, New Brew Day, too big) opened the Recipe
+   tab and that Process still runs, ✔ Done saves the Recipe (so the waiting Process goes on, even when only Next was pressed) and
+   closes the Recipe tab back to the Tab it was opened from, where the Process's next step shows. ("The Process needs to pause until
+   that Done is clicked in the recipe":) the NEW, Saved Recipe and Recipe Interview choices of No Recipe Found and New Brew Day hold
+   the Process: a Calculate or Save on the way does not let it go on, only ✔ Done does. The bar at the top says so. The too-big
+   pop-up's Import New and Resize are not held (Rule 17.25: the Process goes on once the Recipe fits).
 3. **Drops** is read only: **◀ Back** returns to the Hops tab, Next ▶ goes on.
 4. **The Gristmark icon** at the top of the Recipe tab opens https://app.gristmark.com/ (a free recipe program in the browser; installed
    from the browser as an app, the same link opens it) in a new browser tab. *2026-12-16:* the plain "Gristmark ↗" text link became
@@ -10489,4 +10507,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-17: Rule 1.30 changed (OakBarn Brewery: "gS_Gobbly_Gook = 3 This should not throw and error and be equivalent to gS_Gobbly_Gook = "3""): a number put into a String gGlobal becomes its text (`gS_GobblyGook = 3` is `gS_GobblyGook = "3"`), at Check and at run time; no more `"" +` tip. Help 145 and French. (thread "Offer Fix or Ignore on Process errors")
 - 2026-12-17: Rule 10.14 changed (OakBarn Brewery: "The error message in a code should allow for the user to provide an immediate fix or ignore"; "And the fix should re run the code from the fix point including the fix"): the red error pop-up has a box with the line for an Admin; ✔ Save and run from line N saves the fixed line only when the whole Process passes the Check and runs it from that line with the fix. A Process that did not start (Check error) now gets the same pop-up with Fix, Try again, Start without line N and Ignore. Help 247 and French. (thread "Offer Fix or Ignore on Process errors")
 - 2026-12-17: Rule 5.48 changed (OakBarn Brewery: "make the Grid wider and add more dots"; "Sound Icon and Emergency Off cover Use button. Move the Use and Close Button lower"): the Manifold Grid is 32 x 12 points (was 16 x 10), the Build Tab grows only as far as the points used, and the grid's buttons drop under the Sound and Emergency Off buttons when those would cover them. Help 254 (and French).
+- 2026-12-18: Rule 17.27 point 2 extended (OakBarn Brewery: "Done needs to go back to the pre brew process"): ✔ Done on Recipe Steps saves the Recipe and goes back to the Process (PreBrew) whose Recipe ask opened the Recipe tab, while it runs; opened by hand it still goes to the Recipe tab. The Process waits for that Done ("The Process needs to pause until that Done is clicked in the recipe"): a Calculate on the way no longer lets it go on. Help 99 (and French).
+- 2026-12-18: Rule 2.26 changed (OakBarn Brewery: "Maybe this over ride should only be for Time waits"; "a different override button maybe Advance without waiting"): the Override button shows by itself only on time waits; a wait on a temperature or reading shows Advance without waiting; a wait for a person shows neither. Help 96 (and French).
+- 2026-12-18: Added Rule 16.18 Testing: Restart Step and Restart Process (OakBarn Brewery). Rule 17.27 and 2.26 changed the same day. The Brew Day's Mash Step 1 now says its words, then asks for the Mash hops, then starts its timer (BrewDay_Flow and the Mash Templates; a BrewDay_Flow already on the Brain is fixed once, lib/flowcatchup.js). Help 100 (and French).
 - 2026-12-18: Rule 7.28 changed (OakBarn Brewery: "I want the ein zwei g'suffa mp4 to play at the start of boil taking most of the screen"; "And again at the end of the Boil"): a Video Widget can play by itself at the start and at the end of the boil (the Brain watches the boil timer), Big screen fills most of the screen until it ends or is clicked, and every Tab with a Start Brew Day button gets Skynet's Ein, zwei, g'suffa boil video once. Help 257. Checked against both programs: BruControl had no video. (thread "Play the g'suffa video at start of boil")
