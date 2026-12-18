@@ -12,7 +12,27 @@ ses coins pour le dimensionner. Ses Properties ont :
 - **Repeat video** : actif, elle se lit en boucle. Inactif, elle s'arrête à la fin, revenue au début.
 - **Play when Skynet starts** : actif, elle se lit au démarrage de Skynet. Inactif (l'habituel), elle attend un clic ou un Process.
 
+- **Play at the start of the boil** : actif, elle se lit d'elle-même au début de l'ébullition (quand le Brew Day démarre le minuteur
+  d'ébullition).
+- **Play at the end of the boil** : actif, elle se lit d'elle-même à la fin de l'ébullition (quand le minuteur d'ébullition arrive à zéro).
+- **Big screen** : actif, elle remplit la plus grande partie de l'écran pendant qu'elle se lit, par-dessus tous les Tabs. Elle se ferme
+  à la fin de la vidéo, ou d'un clic dessus. Inactif, elle se lit à sa place sur le Tab.
+
 Un clic dessus la lit ; un autre clic l'arrête et revient au début.
+
+## À l'ébullition {#at-the-boil}
+
+Skynet lit une vidéo d'ébullition de lui-même, donc vous n'ajoutez rien à un Process. Elle démarre quand le minuteur d'ébullition
+démarre et se lit de nouveau quand le minuteur d'ébullition arrive à zéro. Si l'ébullition est arrêtée plus tôt (**Stop (all off)**
+ou **New Brew Day**), rien ne se lit à la fin.
+
+Chaque Tab avec un bouton **Start Brew Day** a la vidéo **Ein, zwei, g'suffa** de Skynet à côté, réglée pour se lire au début et à la
+fin de l'ébullition, en Big screen. Pour utiliser votre propre vidéo, ouvrez ses Properties et choisissez une autre **Video**. Pour
+n'avoir aucune vidéo d'ébullition, mettez les deux interrupteurs d'ébullition sur inactif, ou supprimez le Widget (Skynet ne le remet
+pas).
+
+La chanson passe d'abord. Les houblons à ajouter au début de l'ébullition (ou à l'arrêt du feu) allument quand même leur Alarm tout de
+suite, mais le son de l'Alarm et la voix du houblon attendent la fin de la vidéo ou votre clic pour la fermer (60 secondes au plus).
 
 ## Où sont les vidéos {#where-videos-live}
 

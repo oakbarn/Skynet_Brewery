@@ -669,7 +669,7 @@ async function load() {
   renderAll();
   startupView();
 }
-function renderAll() { renderValves(S.valves); renderOverrides(); renderBrewTimers(S.brewTimers); renderSchemaPick(); renderTabs(); renderMenu(); renderWs(); renderScripts(); renderGlobals(); renderDevices(); renderSettings(); renderMqtt(); renderConsole(); renderSimBar(); }
+function renderAll() { renderValves(S.valves); renderOverrides(); renderBrewTimers(S.brewTimers); renderSchemaPick(); renderTabs(); renderMenu(); renderWs(); renderScripts(); renderGlobals(); renderDevices(); renderSettings(); renderMqtt(); renderConsole(); renderSimBar(); updateBigVideo(); }
 
 // Memory and work (OakBarn Brewery, 2026-11-12: "I would rather it not be a memory hog over speed"):
 // - while this browser tab can't be seen (another tab, minimized, a phone asleep) the Tab's pictures, pipes and the Output
@@ -710,6 +710,7 @@ function connect() {
     const ch = JSON.parse(e.data);
     for (const [n, props] of Object.entries(ch)) S.values[n] = { ...(S.values[n] || {}), ...props };
     updateAlarms();          // the sounds play even while the page can't be seen
+    updateBigVideo();        // a Big screen Video Widget (Rule 7.28) shows over every Tab
     if (document.hidden) { pageStale = true; return; }       // drawn once when the page is seen again
     for (const [n, props] of Object.entries(ch)) { if ('state' in props && S.config.graphics.some(g => isMv(g) && g.name === n)) setMvOpen(n, props.state); else updateEl(n); }
     if (!editing && view === 'workspace' && Object.entries(ch).some(([n, p]) => 'layer' in p || ('active' in p && S.config.elements.some(e => e.type === 'soundPlayer' && e.name === n)))) renderWs();      // a Process changed a Layer Order (Rule 1.29), or an Audio Widget started or stopped (on top while it plays)
@@ -13493,7 +13494,8 @@ const F = {
     ['samplingPeriod', 'Counter: Sampling Period for its Rate (1 to 10 seconds)', 'num', null, false, false, { def: 1, tip: 'A Counter\'s Rate (.rate) is the counts per second over this many seconds, then smoothed. The Count itself is never smoothed.' }], SMOOTH_FIELD,
     ['imageOn', 'Picture when on', 'path'], ['imageOff', 'Picture when off', 'path'], ['onText', 'Text when on', 'text'], ['offText', 'Text when off', 'text']],
   timer: [['timerType', 'Type', 'sel', ['countup', 'countdown']], ['resetValue', 'Reset value (hh:mm:ss)', 'text'], ['initial', 'Start value (hh:mm:ss)', 'text'], ['initRunning', 'Running when the server starts', 'bool']],
-  [VIDEO_TYPE]: [['path', 'Video (.path_video)', 'gpick', 'videos'], ['loop', 'Repeat video', 'bool'], ['autoPlay', 'Play when Skynet starts', 'bool']],
+  [VIDEO_TYPE]: [['path', 'Video (.path_video)', 'gpick', 'videos'], ['loop', 'Repeat video', 'bool'], ['autoPlay', 'Play when Skynet starts', 'bool'],
+    ['boilStart', 'Play at the start of the boil', 'bool'], ['boilEnd', 'Play at the end of the boil', 'bool'], ['bigScreen', 'Big screen', 'bool']],      // the boil videos (Rule 7.28)
   soundPlayer: [['path', 'Sound file (a Process can change it: SoundPlayer path = "...")', 'gpick', 'sounds'], ['loop', 'Repeat sound', 'bool'],
     ['_snote', 'Only one sound plays at a time. An Audio Widget has the lowest priority (5): it pauses while any alarm sounds and goes on by itself after. In a Process: play SoundPlayer, stop SoundPlayer.', 'note']],
   alarm: [['sound', 'Sound file path (.wav / .mp3)', 'path'], ['sounds', 'Sound files 1-3 (JSON list; "fileindex" picks one)', 'json'], ['fileIndex', 'Sound file number', 'num'], ['loop', 'Repeat sound', 'bool'], ['activeText', 'Text when sounding', 'text'], ['imageOn', 'Picture when sounding', 'path'], ['imageOff', 'Picture when quiet', 'path']],
@@ -14766,12 +14768,17 @@ const VID_TIPS = {
   path: `Its one video (.path_video): a file in the videos folder of the media folder (${VIDEO_TYPES_TEXT}; add them on the Media page), or a web link to a video file (https://...), which needs the internet. Most .mp4 files play in every browser; a few (H.265 / HEVC) do not play in some browsers. A big video loads slowly over Wi-Fi.`,
   loop: 'On: the video plays over and over until it is stopped. Off: it stops at its end and goes back to the start.',
   autoPlay: 'On: it plays when Skynet starts. Off (the usual): it waits for a click on it or for a Process (.play = true).',
+  boilStart: 'On: it plays by itself when the boil starts (when the Brew Day starts the boil timer).',
+  boilEnd: 'On: it plays by itself when the boil ends (when the boil timer runs out).',
+  bigScreen: 'On: while it plays, it fills most of the screen, over every Tab. It closes when the video ends, or with one click on it. Off: it plays in its own place on the Tab.',
   // its sound: on the Widget Type line's balloon (a note line would not show in this dialog)
   sound: 'Its sound plays only while the Sound icon on the Menu Bar is On, after the first click or tap on the screen (browsers ask for that click), and never while an Alarm or an Audio Widget sounds (only one sound at a time). With no sound the video still plays, without its sound.',
 };
 const videoWidgetFields = () => [...wgtHead(VID_TIPS),
   ['path', 'Video (.path_video)', 'gpick', 'videos', false, false, { tip: VID_TIPS.path }],
   ['loop', 'Repeat video', 'bool', null, false, false, { tip: VID_TIPS.loop }], ['autoPlay', 'Play when Skynet starts', 'bool', null, false, false, { tip: VID_TIPS.autoPlay }],
+  ['boilStart', 'Play at the start of the boil', 'bool', null, false, false, { tip: VID_TIPS.boilStart }], ['boilEnd', 'Play at the end of the boil', 'bool', null, false, false, { tip: VID_TIPS.boilEnd }],
+  ['bigScreen', 'Big screen', 'bool', null, false, false, { tip: VID_TIPS.bigScreen }],
   ...wgtPlace(), wgtType(VIDEO_WORD, VID_TIPS.sound)];
 // Process Widget (OakBarn Brewery, 2026-11-09, Rule 1.31): the Pump's drill-down look (Rule 18.30), its Process picked from the list
 const processWidgetFields = it => {
@@ -17889,7 +17896,46 @@ function freeVideo(vd) { try { if (vd._name && !vd.paused) videoAt.set(vd._name,
 function syncVideoSound() {
   const other = (S?.config?.elements || []).some(x => isSoundEl(x) && S.values?.[x.name]?.playing);
   const mute = videoMuted({ soundOn, tapped: tappedYet(), otherSound: other });
-  for (const vd of document.querySelectorAll('#ws video.vidPlayer')) if (vd.muted !== mute) vd.muted = mute;
+  for (const vd of document.querySelectorAll('#ws video.vidPlayer, #vidBig video')) if (vd.muted !== mute) vd.muted = mute;
+}
+// Big screen (OakBarn Brewery, 2026-12-18: "play at the start of boil taking most of the screen", Rule 7.28): a Video Widget with Big
+// screen On plays over every Tab, in most of the screen, while it plays. It closes when the video ends (not Repeat) or with one click,
+// and the Widget stops on every screen. Drawn from the values, so it shows whatever Tab or page is open.
+// what waits for the Big screen video to close (the hop alert voices: the song plays first, Rule 7.28); 60 seconds at the most
+let bigVideoWaits = [], bigVideoCap = null;
+function afterBigVideo(fn) {
+  bigVideoWaits.push(fn);
+  if (!bigVideoCap) bigVideoCap = setTimeout(flushBigVideoWaits, 60000);
+}
+function flushBigVideoWaits() {
+  clearTimeout(bigVideoCap); bigVideoCap = null;
+  const w = bigVideoWaits; bigVideoWaits = [];
+  for (const fn of w) { try { fn(); } catch { } }
+}
+function updateBigVideo() {
+  const e = editing ? null : (S?.config?.elements || []).find(x => isVideo(x) && x.bigScreen && S.values?.[x.name]?.active && String(S.values[x.name].path ?? x.path ?? '').trim());
+  let box = document.getElementById('vidBig');
+  if (!e) { if (box) { freeVideo(box.querySelector('video')); box.remove(); } if (bigVideoWaits.length) flushBigVideoWaits(); return; }
+  const v = S.values[e.name], url = videoUrl(String(v.path ?? e.path ?? '').trim());
+  if (!url) return;
+  if (box && box.dataset.name !== e.name) { freeVideo(box.querySelector('video')); box.remove(); box = null; }
+  if (!box) {
+    box = h('div', { id: 'vidBig', title: 'Click to close', role: 'dialog', 'aria-label': e.label || e.name });
+    box.dataset.name = e.name;
+    const vd = h('video', { playsinline: '', preload: 'auto' }); vd.muted = true; vd.playsInline = true; vd._name = e.name;
+    const stop = () => { if (S.values[e.name]?.active) setProp(e.name, 'active', false); };
+    vd.addEventListener('ended', () => { if (!vd.loop) stop(); });
+    vd.addEventListener('error', () => { box.dataset.bad = '1'; box.querySelector('.vidBigNote').textContent = `🎬 File Not Found: ${fileOf(v.path ?? e.path ?? '')}`; });
+    box.addEventListener('click', stop);
+    box.append(vd, h('div', { class: 'vidBigNote' }, ''));
+    document.body.append(box);
+    vd.src = url; vd.load();
+  }
+  const vd = box.querySelector('video');
+  if (vd.getAttribute('src') !== url && vd.src !== url) { vd.src = url; vd.load(); }
+  vd.loop = !!v.loop;
+  syncVideoSound();
+  if (vd.paused && !box.dataset.bad) vd.play().catch(() => { });
 }
 // draws (or brings up to date) a Video Widget's video; returns the words it shows (only when it has no video, or it can't be found)
 // where the video comes from: a file in the media folders (always through the Brain's /media), or only an http(s) web link
@@ -17916,8 +17962,9 @@ function fillVideo(n, e, v) {
     vd.load();
   }
   vd.loop = !!v.loop;
-  const play = !editing && !!v.active && !!src && !vd._bad;
+  const play = !editing && !!v.active && !!src && !vd._bad && !e.bigScreen;      // Big screen: the big player plays it (updateBigVideo)
   if (play) { if (vd.paused) vd.play().catch(() => { }); }
+  else if (v.active && e.bigScreen) { if (!vd.paused) vd.pause(); }
   else { if (!vd.paused) vd.pause(); if (!v.active) { videoAt.delete(e.name); if (vd.currentTime) try { vd.currentTime = 0; } catch { } } }      // stopped: back to the start
   syncVideoSound();
   n.classList.toggle('vidNone', !src || !!vd._bad);
@@ -28088,9 +28135,10 @@ async function addAudioFile(a) {
 // a hop alert on brew day (OakBarn Brewery, 2026-12-05, Rules 17.4, 17.20): the Brain turns On the Alarm Widgets that show the hop
 // alerts (no bar on top: red pop-ups are "not for something a User could add in a Process himself"); every screen says it with its voice
 // file or the browser's voice, after that Alarm's sound has played (with no such Alarm, after the alert sound, Default tab)
-function hopAlert(a) {
+function hopAlert(a, waited = false) {
   const d = S.config.brewDefaults || {};
   if (!soundOn) return;
+  if (!waited && document.getElementById('vidBig')) { afterBigVideo(() => hopAlert(a, true)); return; }      // the boil video's song first (Rule 7.28)
   // Rule 17.5: its Audio File when ticked (no file yet: the browser's voice says it instead), then the Browser Voice when ticked
   const voice = () => {
     if (d.speakAlerts === false || !window.speechSynthesis) return;

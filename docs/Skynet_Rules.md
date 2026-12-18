@@ -5822,6 +5822,22 @@ can make a video widget and maybe have the Sound Icon turn on both Sound and Vid
   was kept (2026-12-17): Off = silent videos, not stopped.
 - Every screen plays its own copy (as with sounds), so screens can be a second or two apart. The Brain sends videos in parts (HTTP
   ranges), which Safari and iPhones need.
+- **At the boil** (OakBarn Brewery, 2026-12-18: "I want the ein zwei g'suffa mp4 to play at the start of boil taking most of the
+  screen"; "And again at the end of the Boil"): **Play at the start of the boil** (`.boilStart`) and **Play at the end of the boil**
+  (`.boilEnd`). The **Brain** plays them by itself, as it runs the hop alerts (Skynet back house), so no Process line is needed and
+  every Schema and Manual mode get it: the start is when a Process starts the boil timer (`start_hop_alerts` on a timer,
+  `skn_Boil_Timer`, or the Brew Process's Boil timer pick); the end is when that timer runs out (a timer that counts up: at the boil
+  time). A boil stopped early (Stop (all off), New Brew Day) plays nothing at the end. A line in the Process's Output says which played.
+- **The song first** (OakBarn Brewery, 2026-12-18, picked "Song first, hop sound waits"): a 60 minute hop at the start and flame-out
+  hops at the end sound at the same moment. While a boil video the Brain played is playing, no Alarm or Audio Widget sounds (an
+  exception to Rule 7.18's one-sound order): the hop Alarm still turns On at once (a drop still holds its Process), and its sound and
+  the hop alert voice start when the video ends or is clicked away, and after 60 seconds at the most.
+- **Big screen** (`.bigScreen`): while it plays it fills most of the screen, over every Tab and page; pop-ups stay above it. It closes
+  when the video ends (not Repeat) or with one click on it, and the Widget stops on every screen.
+- **Skynet's boil video:** every Tab with a Start Brew Day button gets the Video Widget **Ein, zwei, g'suffa** (wgt_VID_Ein~Zwei~Gsuffa,
+  videos/Skynet/Skynet_Ein_Zwei_Gsuffa.mp4, start and end of the boil, Big screen) once, when the Brain starts and when a Schema or
+  sample is loaded (lib/boilvideo.js, like the New Brew Day, Rule 16.16). The Tab is marked, so one the brewer deleted is not put back;
+  a Tab that already has a boil video gets none. Swap the video in its Properties for your own.
 **Both programs:** BruControl had no video, so the Importer has nothing to convert. Help 257.
 
 ## 8. Sign-in and roles
@@ -10503,3 +10519,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-18: Added Rule 16.18 Testing: Restart Step and Restart Process (OakBarn Brewery). Rule 17.27 and 2.26 changed the same day. The Brew Day's Mash Step 1 now says its words, then asks for the Mash hops, then starts its timer (BrewDay_Flow and the Mash Templates; a BrewDay_Flow already on the Brain is fixed once, lib/flowcatchup.js). Help 100 (and French).
 - 2026-12-18: Rule 15.4 changed (OakBarn Brewery: "If BruControl was a Yes, then the default to open after the finish of the install should be defaulted to the BruControl Importer"): when the Importer question is answered Yes, the Setup Finish page starts with **Start the BruControl Importer now** ticked and the Panel box unticked; with No the Panel box is ticked as before. Full and Update Setup (one script). Help 143 and French. (thread "Open the Importer after Setup when chosen")
 - 2026-12-18: Rule 2.75 note (OakBarn Brewery: "There need to be a way to empty all of the answers when you import a new file in the interview in Skynet Panel. Importing a New file (or the one originally imported) kept the answers. I want to start clean. And too many Choices. KISS: Start Over and Import File, then a warning you will lose all your answers, then if OK start fresh"): with the Importer's file in the Import folder, the Plan page (.brucfg Import ticked) and How many Interfaces have **🔄 Start Over and Import File**; one red warning ("Start Over and Import File? You will lose all your answers.", ◀ Keep my answers / 🔄 Start Over); OK takes every Setup Interview answer off the Default settings (setupAnswerKeys / startOverDefaults: every question and its Label, Skynet Control, Probe Type, valve rows ..., the import picks, the Brewery Build, the green list, Finish, Brew Processes waiting to be built) and reopens the interview fresh on 1. Units with the newest Importer file. Default settings the interview does not ask, Airport/Elevation (Boil Temperature) and Help Language (browser) stay. Help 248 (and French). Checked against both programs: Panel only; the Importer's file is not changed.
+- 2026-12-18: Rule 7.28 changed (OakBarn Brewery: "I want the ein zwei g'suffa mp4 to play at the start of boil taking most of the screen"; "And again at the end of the Boil"): a Video Widget can play by itself at the start and at the end of the boil (the Brain watches the boil timer), Big screen fills most of the screen until it ends or is clicked, and every Tab with a Start Brew Day button gets Skynet's Ein, zwei, g'suffa boil video once. The song plays first: the hop Alarm sounds and voices wait until the video ends (60 seconds at the most). Help 257. Checked against both programs: BruControl had no video. (thread "Play the g'suffa video at start of boil")

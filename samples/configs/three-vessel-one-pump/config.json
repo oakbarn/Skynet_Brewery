@@ -36,7 +36,8 @@
    "width": 1920,
    "height": 1040,
    "vSizer": "v_HLT",
-   "vScale": 128.3514
+   "vScale": 128.3514,
+   "boilVideo": true
   },
   {
    "name": "Reporting",
@@ -193,6 +194,21 @@
    "backColor": "#000000",
    "foreColor": "#fafafa",
    "layer": 73
+  },
+  {
+   "workspace": "Brew House",
+   "name": "wgt_VID_Ein~Zwei~Gsuffa_BH",
+   "type": "videoWidget",
+   "x": 1463,
+   "y": 480,
+   "w": 142,
+   "h": 80,
+   "label": "Ein, zwei, g'suffa",
+   "hideName": true,
+   "path": "videos/Skynet/Skynet_Ein_Zwei_Gsuffa.mp4",
+   "boilStart": true,
+   "boilEnd": true,
+   "bigScreen": true
   },
   {
    "workspace": "Reporting",
