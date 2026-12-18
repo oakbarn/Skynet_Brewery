@@ -63,6 +63,8 @@ assert.ok(await until(() => eng.valveList()[0]?.good));
 const blue = eng.valveList()[0];
 assert.equal(eng.valveList().length, 1, 'ONE blue pop-up');
 assert.match(blue.label, /Is the manifold "Mix" set correctly\? Set the valves marked by hand first\./);
+// the Set's valves go with the check, so the pop-up opens away from them (2026-12-17: "Cannot see the manifold")
+assert.deepEqual(blue.mani, ['M2', 'H1', 'M1', 'H2', 'H3']);
 assert.deepEqual(blue.choices.map(c => c[1]), ['yes', 'no']);
 for (const w of ['1. HLT out: Closed', '2. Hand 1: Open  ✋ by hand', '3. To HLT: Open', '4. Hand 2: Open  ✋ by hand', '5. Hand 3: Closed  ✋ by hand']) assert.ok(blue.label.includes(w), w);
 eng.pressDone('');

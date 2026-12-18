@@ -1,4 +1,4 @@
-# Skynet Brewery: Device Library
+# Skynet Panel: Device Library
 
 A reference list of every Device the panel can make today, with its settings. Paste any section into a chat when you need to talk about that Device.
 

@@ -11,17 +11,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { defaultFolders, findConfigs, summarize, settingsFile, loadSettings, saveSettings, pickFolderScript, pickFileScript, isConfigName, isBackupName, resolveFolder, importFolder, importFileName, IMPORT_LATEST, buildSchemaFile, makeImportCopy, findBruControlTheme, readClues, dropEmptyInterfaces, dropEmptyTabs } from './lib/importer.js';
-import { panelKind, findParts, itemKind, guessPartDetails, cleanPartDetails, PART_PAGES, findVesselDetails, findProbes, findHeaters, guessFermenters, guessChains, connectReport, OPENINGS, COOLING, HEATING, AI_SITES } from './public/importer/connect.js';
+import { defaultFolders, findConfigs, summarize, settingsFile, loadSettings, saveSettings, pickFolderScript, pickFileScript, isConfigName, isBackupName, resolveFolder, importFolder, importFileName, IMPORT_LATEST, buildSchemaFile, makeImportCopy, findBruControlTheme, readClues, dropEmptyInterfaces, dropEmptyTabs, renameInterfaces, ifaceNameProblem } from './lib/importer.js';
+import { panelKind, findParts, itemKind, guessPartDetails, cleanPartDetails, PART_PAGES, findVesselDetails, findProbes, findHeaters, guessFermenters, guessChains, connectReport, fermentorNumbers, OPENINGS, COOLING, HEATING, AI_SITES } from './public/importer/connect.js';
 import { bruThemeToLook, themeOf, newTabLook } from './public/themes.js';
-import { openAppWindow, closeAppWindow, importerProfileDir, openInDefaultBrowser, windowEnv } from './lib/appwindow.js';
-import { startBrain } from './lib/startbrain.js';
+import { openAppWindow, closeAppWindow, importerProfileDir, openInDefaultBrowser } from './lib/appwindow.js';
+import { startBrain, brainJob } from './lib/startbrain.js';
 import { readVersion } from './lib/version.js';
 import { importBruControl } from './lib/bruimport.js';     // the NEW import function, built step by step (Fritz, 2026-11-06)
 import { isHeatElem, isCoolPump, HEAT_KEYS, PUMP_METHOD_KEYS } from './public/heatmethod.js';
 import { HYDRO_MODELS } from './public/hydrometer.js';
 import { buildMediaFile, mediaFileName } from './lib/importmedia.js';
-import { vesselsFromFile, pageVessels, applyVoices } from './public/importports.js';
+import { vesselsFromFile, pageVessels, fermControls, applyVoices } from './public/importports.js';
 import { POT_VALVES, POT_OUTLET, POT_TANGENTIAL, POT_HEAT, POT_SPARGE, POT_STEAM, POT_HERMS, VESSEL_USES } from './public/vesselpot.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -94,6 +94,8 @@ function documentsFolder() {
 const CANDIDATES = defaultFolders(process.env, documentsFolder());
 const settings = loadSettings(SETTINGS);
 let boxOpen = false;      // a Windows Open or Browse For Folder box is showing
+// Launch Skynet: starting, started (the Importer then stops) or failed (with why)
+let launch = { state: 'idle', text: '' };
 let converted = null;      // the last converted Import Copy: { file, copy, conv, report }
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.bmp': 'image/bmp', '.webp': 'image/webp', '.mp3': 'audio/mpeg' };
@@ -437,7 +439,7 @@ async function api(req, res, p, q) {
   }
   // Save the Schema into Brewing\Import, for the Panel to open (Schema.json > Open a Schema file)
   if (p === '/api/save' && m === 'POST') {
-    const { file, name, connect, keepEmpty, keepTabs, tabsPicked, parts, keepIfs } = await body(req);
+    const { file, name, connect, keepEmpty, keepTabs, tabsPicked, parts, keepIfs, ifNames } = await body(req);
     if (!converted || converted.file !== file) return json(res, 400, { error: 'Go back to Names and click Next first, so the config file is converted.' });
     // an Interface (board) with no items comes in only when its tick box was ticked (Fritz, 2026-11-08)
     // what was built on the Build page comes back in (its Tabs, Devices and Widgets), when it was made from this same Import Copy
@@ -474,7 +476,15 @@ async function api(req, res, p, q) {
     // Heated, the heaters and probes the guess found for a vessel of the same name kept
     if (cn.parts.vessels.length) out.vessels = pageVessels(cn.parts.vessels, out.vessels, converted.conv.units);
     vesselProbeTypes(out.vessels, out.schema.elements, out.itemDetails);
+    fermControls(out.vessels, out.schema.elements, fermentorNumbers);      // a Heat and a Cool on one probe: Dead Band (2026-12-18)
     if (out.vessels.length) out.warnings = [...out.warnings, `${out.vessels.length} vessel(s) found: ${out.vessels.map(v => `${v.label}${v.source === 'scripts' ? ' (only named in the Scripts, nothing on a Port)' : ''}${v.retired ? ' (Retired)' : ''}`).join(', ')}.`];
+    // the Skynet Interface Names from the ID page (OakBarn Brewery markup, 2026-12-17); a name the Panel would refuse stops the Export with why
+    if (ifNames && typeof ifNames === 'object') {
+      const names = out.schema.devices.map(d => String(ifNames[d.name] ?? d.name).trim());
+      const bad = names.map((n, k) => ifaceNameProblem(n, names.filter((_, j) => j !== k))).find(Boolean);
+      if (bad) return json(res, 400, { error: `${bad}${/[.!?]$/.test(bad) ? '' : '.'} Go back to the ID page (Boards and Tabs) and change it.` });
+      renameInterfaces(out, ifNames);
+    }
     fs.mkdirSync(IMPORT_DIR, { recursive: true });
     const fname = importFileName(out.schema.name);
     fs.writeFileSync(path.join(IMPORT_DIR, fname), JSON.stringify(out, null, 2));
@@ -495,10 +505,25 @@ async function api(req, res, p, q) {
   // Panel shortcut (lib/startbrain.js): the Brain starts in the Background when it is not running, then its window opens in the default browser
   // The Importer itself runs with SKYNET_WINDOW=none (its starter opens its window), so the Panel's window is opened with that taken
   // off (OakBarn Brewery, 2026-12-16: "Skynet Command Prompt started to load but skynet never loaded from the importer")
+  // Launching the Skynet Panel closes the Importer as well (OakBarn Brewery, 2026-12-17). The Importer's own window goes on to the
+  // Panel once it answers (2026-12-18: "How long should this take?": a tab of the default browser can't be closed by a program, so the
+  // page itself moves on, with a count while it waits): no second window is opened. Once the Panel has started (or was already
+  // running), the Importer stops. Its answers are already kept.
+  // If the Panel does not start, the Importer stays running and the page shows why (the last lines of data\brain.log), so it never
+  // just waits (2026-12-18: "Been about a minute and Skynet Panel not up").
   if (p === '/api/launch-skynet' && m === 'POST') {
-    startBrain(ROOT, { log: () => {}, open: (u, o) => openAppWindow(u, { ...o, env: windowEnv() }) }).catch(() => {});
-    return json(res, 200, { ok: true });
+    json(res, 200, { ok: true, port: brainJob(ROOT).port });
+    if (launch.state === 'starting') return;
+    launch = { state: 'starting', text: '' };
+    const lines = [];
+    startBrain(ROOT, { log: t => lines.push(t), open: () => 'page' }).catch(e => { lines.push(e.message); return 1; })
+      .then(code => {
+        if (code === 0) { launch = { state: 'started', text: '' }; setTimeout(() => { stopBuild(); process.exit(0); }, 5000); }
+        else launch = { state: 'failed', text: lines.join('\n').trim() };
+      });
+    return;
   }
+  if (p === '/api/launch-skynet' && m === 'GET') return json(res, 200, launch);
   // open the Build page: the imported Tabs, Devices and Widgets in the Skynet Panel's own Build page (kept while the same file is imported)
   if (p === '/api/build/open' && m === 'POST') {
     if (!converted) return json(res, 400, { error: 'Go back to Names and click Next first, so the config file is converted.' });

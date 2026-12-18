@@ -1,5 +1,5 @@
 #!/bin/bash
-# Skynet Brewer installer for Mac
+# Skynet Panel installer for Mac
 # MIT License Granted. Copyright (c) OakBarn Brewery 2026
 #
 # Double-click it. The first time, macOS may say it "cannot be opened": right-click it, choose Open, then Open again.
@@ -8,7 +8,7 @@
 # a Skynet*.zip next to this file, or a BrewPanel folder next to this file (Safari unzips downloads by itself).
 # The extra Sample Schemas: a Skynet_Sample_Schemas*.zip next to this file (Rule 9.13).
 # The Skynet pictures and sounds: a Skynet_Media*.zip (or the folder Safari unzipped it to) next to this file (Rule 9.12).
-# It installs to ~/Brewing/BrewPanel and puts "Skynet Brewer" on the Desktop.
+# It installs to ~/Brewing/BrewPanel and puts "Skynet Panel" on the Desktop.
 set -eu
 
 PORT=8080
@@ -29,7 +29,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-say "Skynet Brewer installer (Mac)"
+say "Skynet Panel installer (Mac)"
 
 # ---------------------------------------------------------------- Where is the panel?
 SRC=""
@@ -89,7 +89,7 @@ if [ "$SRC" != "$DEST" ]; then
     # file every installer runs.
     FRESH=no
     echo ""
-    echo "Skynet Brewer is already installed here. The program files are always updated. Pick what this update does:"
+    echo "Skynet Panel is already installed here. The program files are always updated. Pick what this update does:"
     echo "  1. Start Fresh: delete everything, nothing saved"
     echo "     Like a new install. Every Schema, setting, user, Process, the brew log, the backups, every picture"
     echo "     and sound, and the Import folder are deleted for good. A warning comes next."
@@ -231,11 +231,11 @@ echo "Getting the USB support package (needs internet)"
 # ---------------------------------------------------------------- Desktop launcher
 # Any folder name works (Rule 9.15): the start file gets the folder in single quotes, so spaces, accents, $ and quotes are safe.
 sh_q() { printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g")"; }
-LAUNCHER="$HOME/Desktop/Skynet Brewer.command"
+LAUNCHER="$HOME/Desktop/Skynet Panel.command"
 cat > "$LAUNCHER" <<EOF
 #!/bin/bash
 # MIT License Granted. Copyright (c) OakBarn Brewery 2026
-# Starts the Skynet Brew Panel and opens it in your browser. Made by the Skynet Brewer installer.
+# Starts the Skynet Panel and opens it in your browser. Made by the Skynet Panel installer.
 export PATH="/opt/homebrew/bin:/usr/local/bin:\$PATH"
 cd $(sh_q "$DEST") || exit 1
 ( sleep 4; open http://localhost:$PORT ) &
@@ -243,8 +243,8 @@ npm start
 EOF
 chmod +x "$LAUNCHER"
 
-say "Skynet Brewer is installed in $DEST"
-echo "Start it with Skynet Brewer on the Desktop. Your browser opens the panel at http://localhost:$PORT"
+say "Skynet Panel is installed in $DEST"
+echo "Start it with Skynet Panel on the Desktop. Your browser opens the panel at http://localhost:$PORT"
 IP="$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || true)"
 [ -n "$IP" ] && echo "From a phone or PC at home: http://$IP:$PORT"
 echo "To stop it, press Ctrl+C in its Terminal window."

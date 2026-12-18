@@ -6,7 +6,7 @@ This ReadMe walks you through a brand-new install on a Windows 10 or Windows 11 
 one step at a time. You do not need to know anything about programming.
 Do the steps in order and tick each box as you go. It takes about 20 minutes.
 
-(There is also an automatic installer, Skynet_Brewer_Update_<date>.exe, that does
+(There is also an automatic installer, Skynet_Panel_Update_<date>.exe, that does
 steps 3 to 9 for you. This ReadMe is the step-by-step way, so you know exactly
 what is on your PC. Use one or the other, not both.)
 
@@ -252,7 +252,7 @@ STEP 7. RUN THE FIRST TIME INSTALL FILE
         [2/5] checks Node.js, and installs it if it is missing or too old
               (a few minutes; click Yes when Windows asks for permission)
         [3/5] gets the USB board support from the internet (about a minute)
-        [4/5] puts "Skynet Brewer" on your Desktop
+        [4/5] puts "Skynet Panel" on your Desktop
         [5/5] starts the panel
   [ ] Windows Security may ask "Allow Node.js JavaScript Runtime on your networks?"
       Tick "Private networks" ONLY, then click "Allow". This lets your phone and
@@ -265,7 +265,7 @@ STEP 7. RUN THE FIRST TIME INSTALL FILE
   The black window closes by itself once the Brain is running in the Background.
   Closing the panel window does NOT stop the Brain: brews and phones carry on.
   To stop it: Menu > Close Skynet Panel and the Brain (on this PC), or
-  Start menu > Skynet Brewer > Stop the Skynet Brain.
+  Start menu > Skynet Panel > Stop the Skynet Brain.
 
   If the black window stays open with a message, read it. It tells you which step of
   this ReadMe to go back to.
@@ -313,11 +313,11 @@ STEP 8. CREATE THE ADMIN ACCOUNT (FIRST TIME ONLY)
 
 STEP 9. STARTING THE PANEL EVERY DAY
 ------------------------------------
-  [ ] Double-click "Skynet Brewer" on the Desktop. A black window starts the Brain
+  [ ] Double-click "Skynet Panel" on the Desktop. A black window starts the Brain
       in the Background and closes; the panel's own window opens after a few seconds.
   [ ] If the shortcut is not on the Desktop, make it: open C:\Brewing, right-click
       Skynet_Brewer.bat, choose "Show more options" > "Send to" >
-      "Desktop (create shortcut)". Rename the shortcut to  Skynet Brewer
+      "Desktop (create shortcut)". Rename the shortcut to  Skynet Panel
 
   Lost Skynet_Brewer.bat? A copy is in C:\Brewing\BrewPanel\install\windows.
   Copy it into C:\Brewing. Each time it starts, it installs Node.js if it is
@@ -326,7 +326,7 @@ STEP 9. STARTING THE PANEL EVERY DAY
   change the line  set "PANEL=C:\Brewing\BrewPanel" .
 
   To stop the panel: Menu > Close Skynet Panel and the Brain (on this PC), or
-  Start menu > Skynet Brewer > Stop the Skynet Brain. From a phone or another
+  Start menu > Skynet Panel > Stop the Skynet Brain. From a phone or another
   computer an Admin can put the Brain in Standby, and start it again later.
   What the Brain writes goes to C:\Brewing\BrewPanel\data\brain.log.
 
@@ -367,12 +367,12 @@ PROBLEMS
     it by hand: see "Only if the automatic install did not work" in step 3, then
     restart the PC.
 "'node' is not recognized"
-    Restart the PC, then double-click Skynet Brewer again.
+    Restart the PC, then double-click Skynet Panel again.
 "The panel is not in C:\Brewing\BrewPanel"
     Do step 6 again. The folder must be exactly C:\Brewing\BrewPanel with server.js inside.
 The browser says "This site can't be reached"
     The panel takes a few seconds to start. Wait, then press F5. If it still does not
-    open, double-click Skynet Brewer again and read its black window.
+    open, double-click Skynet Panel again and read its black window.
 "Port 8080 is already in use" (or EADDRINUSE) in data\brain.log
     Another program uses port 8080. Close it, or change "port" in config\brewery.json.
 The phone cannot open the panel

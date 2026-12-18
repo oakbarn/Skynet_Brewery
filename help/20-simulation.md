@@ -14,7 +14,7 @@ An admin turns it on with the **🔌 Real / 🧪 Simulator** button beside ☰ M
 
 Turning it off does the same in reverse: every Process stops, every output turns off, and the real boards are used again.
 
-> MQTT and Home Assistant keep running in simulation mode. If an automation there reacts to Brew Panel values, it will see the pretend ones.
+> MQTT and Home Assistant keep running in simulation mode. If an automation there reacts to Skynet Panel values, it will see the pretend ones.
 
 ## Making time go faster
 

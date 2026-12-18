@@ -75,12 +75,12 @@ l'Alarm pour l'éteindre vaut aussi Done. Voir [Alarm Widget](107-alarm-widget).
 pour ne pas la faire déborder). Changez ces deux durées dans **First fill** du Profil de transfert. Skynet le fait couler, demande le
 Measured Volume, garde le débit, puis remplit le reste à ce débit.
 
-**Chaque débit est aussi un gGlobal**, nommé d'après son From et son To, avec ~ pour un espace et Tap pour Tap Water (`gblV_SPG_Tap_HLT`). Le chemin du Mash tun vers le Boil
-kettle a `gblV_SPG_Mash~tun_Boil~kettle`, son débit Regular. Il garde des **secondes par
+**Chaque débit est aussi un gGlobal**, nommé d'après son From et son To, avec ~ pour un espace et Tap pour Tap Water (`gV_SPG_Tap_HLT`). Le chemin du Mash tun vers le Boil
+kettle a `gV_SPG_Mash~tun_Boil~kettle`, son débit Regular. Il garde des **secondes par
 gallon**, avec 5 décimales, et 0 veut dire pas encore de débit. Un Process peut le lire, ou le régler, et le transfert suivant
 utilise le nouveau débit :
 
-    gblV_SPG_Mash~tun_Boil~kettle = 9.84
+    gV_SPG_Mash~tun_Boil~kettle = 9.84
 
 **Un débit allumé à la main ?** Le bouton Override réglé pour se montrer pendant que l'eau coule se montre aussi pendant qu'une
 pompe de son Tab est allumée. Sans Process qui minute un débit, appuyer dessus éteint les pompes et ferme les vannes Tap Water ouvertes
@@ -106,7 +106,7 @@ déplace tout ce qu'une cuve contient vers la suivante. Chaque chemin sans débi
 
 Le **Tab Water** a un bouton **Fill** pour chaque cuve (**Fill Hot liquor tank**, **Fill Mash tun**, **Fill Boil kettle**). Il demande
 combien d'eau, dans vos Unités, puis lance le même transfert depuis Tap Water : les volumes sont confirmés, le débit est minuté par son
-débit enregistré, et le Measured Volume est demandé après. La quantité tapée est gardée dans `gblV_Fill_Volume`.
+débit enregistré, et le Measured Volume est demandé après. La quantité tapée est gardée dans `gV_Fill_Volume`.
 
 ## Tab Water et Tab SPG {#water-and-spg-tabs}
 
@@ -117,7 +117,7 @@ Dans le Schema ouvert, cela :
 - ajoute les lignes du Transfer Profile qui manquent : Tap Water vers chaque cuve, et chaque cuve vers chaque autre. Choisissez
   ensuite les vannes et pompes de chaque ligne, dans Default settings > Transfer Profile ;
 - met sur le **Tab Water** un bouton **Fill** pour chaque cuve, avec son **Override** à côté (il ne se montre que pendant que l’eau coule) ;
-- avec SPG, met sur le **Tab SPG** le débit de chaque chemin, `gblV_SPG_Tap_HLT`, `gblV_SPG_HLT_Mash~tun` ..., en secondes par gallon
+- avec SPG, met sur le **Tab SPG** le débit de chaque chemin, `gV_SPG_Tap_HLT`, `gV_SPG_HLT_Mash~tun` ..., en secondes par gallon
   (0 = pas encore de débit). Un clic dessus le règle à la main ; le prochain transfert de ce chemin l’utilise. Le bouton **SPG Calibrate**
   lance la calibration ci-dessus pour vos propres cuves.
 

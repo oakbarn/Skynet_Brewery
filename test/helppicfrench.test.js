@@ -72,7 +72,7 @@ for (const n of ['Pump_Daisy_Chain', 'Valve_Daisy_Chain', 'Pump_Overlays', 'Pump
   assert.equal(safetyWord('Water Override', 'fr'), 'Water Override', 'a typed Label is the user\'s own');
   assert.equal(processButton({ running: true }), '■ Stop', 'the Brain and the Import keep the English');
   setStopWord(w => safetyWord(w, 'fr')); assert.equal(processButton({ running: true }), '■ Arrêt'); setStopWord(null);
-  for (const [l, w] of Object.entries(SAFETY_WORDS)) assert.deepEqual(Object.keys(w).sort(), ['Override', 'Stop', 'Stop all'], `${l}: the same three words`);
+  for (const [l, w] of Object.entries(SAFETY_WORDS)) assert.deepEqual(Object.keys(w).sort(), ['Advance without waiting', 'Override', 'Stop', 'Stop all'], `${l}: the same four words`);
   const app = fs.readFileSync(path.join(root, 'public', 'app.js'), 'utf8');
   assert.ok(app.includes("!g.label || g.label === OVR.label ? safetyWord(OVR.label) : g.label"), 'only the Override button\'s own Label changes');
 }

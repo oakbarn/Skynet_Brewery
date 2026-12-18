@@ -1,4 +1,4 @@
-# Using the Brew Panel away from home (safely)
+# Using the Skynet Panel away from home (safely)
 
 Two things keep the panel safe when you use it from outside the house:
 

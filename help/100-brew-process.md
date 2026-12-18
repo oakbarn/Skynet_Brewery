@@ -119,6 +119,15 @@ A Schema you already have with a **Start Brew Day** button gets **New Brew Day**
 
 The Brew Process screen shows every value as it is now.
 
+## Testing: Restart Step and Restart Process
+
+While the **Testing** switch on the Tab is On and a Process is running, a bar at the bottom of the screen has two buttons (Skynet Rule 16.18):
+
+- **↻ Restart Step**: the running Process starts again at the start of the step it is on (for example Mash Step 1), with the values it has now.
+- **↻ Restart Process**: the running Process stops and starts over from its first line.
+
+The bar names the Process and its step. It goes when the Testing switch is Off.
+
 ## New Process commands
 
 | Command | What it does |
@@ -126,7 +135,7 @@ The Brew Process screen shows every value as it is now.
 | `ask "Add the grain, then press Done"` | a **Process alarm**: it turns On every Alarm with **Shows the Process alarms** on (the **Brew Day** Alarm), its words as the Alarm's Text, in that Alarm's own look, pictures and sound. The Process waits until the Alarm is tapped Off (or Done or Alarm Off is said). With no such Alarm on a Tab, for now it is skipped: no pop-up, no wait, and the Process console keeps its words. Text codes work (`\b`, `\n` ...). |
 | `ask "Set the Run Time (hh:mm:ss)" wgt_TM_Set~Timer_BH` | the same pop-up with a **box for the answer**, filled with what the gGlobal, Value Widget, Time Widget or DateTime Widget holds now; **✔ Done** puts the answer in it (a time as hh:mm:ss, a number, or words), then the Process goes on. It has **both**: the **Brew Day** Alarm comes On too ("Answer it in the pop-up."), and answering turns it Off. Skynet Rule 16.5. |
 | `ask_Tab "Set the manifold, then click Done when ready"` | the same ask with **✔ Done**, as a bar on top instead of a pop-up, so the Tab can still be run while it is up (valves, pumps, Override ...). Edit layout waits until Done. Put `show "Brew House"` before it to take every screen to the Tab it is about. Skynet Rule 16.5. |
-| `newSec vV_Seconds = wgt_TMR_Boil_BH` | makes the Process variable **vV_Seconds** and puts in it the **seconds** of a Timer, a Time Widget or a time in any format (`01:02:03`, `02:03` is mm:ss, `1h 30m`, `90 s`, `7:30 PM` ...). To keep it in a gGlobal that already exists: `gblV_Seconds = vV_Seconds`. To show it: `wgt_TM_Elapsed_BH = vV_Seconds` (a Time Widget shows 90 as 00:01:30). Skynet Rule 1.34. |
+| `newSec vV_Seconds = wgt_TMR_Boil_BH` | makes the Process variable **vV_Seconds** and puts in it the **seconds** of a Timer, a Time Widget or a time in any format (`01:02:03`, `02:03` is mm:ss, `1h 30m`, `90 s`, `7:30 PM` ...). To keep it in a gGlobal that already exists: `gV_Seconds = vV_Seconds`. To show it: `wgt_TM_Elapsed_BH = vV_Seconds` (a Time Widget shows 90 as 00:01:30). Skynet Rule 1.34. |
 | `close_all_valves` | closes every valve on the **Close all valves** list (tap water valves always), then asks **Have you closed all Manual Valves?** and waits for **✔ Done** |
 | `open_all_valves` | opens every valve on the **Open all valves** list (never a tap water valve; how things are left after cleaning), then asks **Have you opened all Manual Valves?** and waits for **✔ Done** |
 | `all_pumps_off` | turns every pump off |

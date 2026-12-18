@@ -1,6 +1,6 @@
 # Tuyaux, tuyaux souples et réducteurs {#pipes-hoses-and-reducers}
 
-Dans Skynet Brewery, vous pouvez facilement ajouter des **Pipes** (tuyaux rigides), des **Hoses** (tuyaux souples), des **Pumps** (pompes) et des **Valves** (vannes) interactifs. S'ils sont électromécaniques (une pompe ou une vanne motorisée), les allumer fait couler l'écoulement depuis une source, par le côté entrée d'une pompe, et dans le tuyau rigide ou souple de son côté sortie. L'écoulement en mouvement s'affiche à l'écran tant qu'il coule vraiment.
+Dans Skynet Panel, vous pouvez facilement ajouter des **Pipes** (tuyaux rigides), des **Hoses** (tuyaux souples), des **Pumps** (pompes) et des **Valves** (vannes) interactifs. S'ils sont électromécaniques (une pompe ou une vanne motorisée), les allumer fait couler l'écoulement depuis une source, par le côté entrée d'une pompe, et dans le tuyau rigide ou souple de son côté sortie. L'écoulement en mouvement s'affiche à l'écran tant qu'il coule vraiment.
 
 ## Les IP ne s'affichent que dans Edit layout {#ips-only-show-in-edit-layout}
 

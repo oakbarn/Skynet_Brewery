@@ -26,7 +26,7 @@ export const COMMANDS = ['if', 'elseif', 'else', 'endif', 'goto', 'goline', 'sle
 export const CONSTANTS = ['true', 'false', 'now', 'on', 'off', 'null'];      // NULL: the empty value (Rule 1.32)
 export const LOGIC = ['and', 'or', 'not'];
 // gGlobals made in a Process (Rule 1.24): declare is the same as new, and the gGlobal words
-COMMANDS.push('declare', 'gglobalvalue', 'gglobalstring', 'gglobaltime', 'gglobaldatetime', 'gglobalboolean', 'gblv', 'gbls', 'gblt', 'gbldt', 'gblb');
+COMMANDS.push('declare', 'gglobalvalue', 'gglobalstring', 'gglobaltime', 'gglobaldatetime', 'gglobalboolean', 'gv', 'gs', 'gt', 'gd', 'gb');
 // element types that sit on a PLC port: Devices. Every other type (but gGlobal) is a Widget.
 export const DEVICE_TYPES = ['digitalOut', 'digitalIn', 'temperature', 'analogIn', 'pwmOut', 'analogOut', 'flowMeter', 'scale', 'stepper', 'dutyCycle', 'hysteresis', 'pid', 'deadband', 'hydrometer'];
 const CMD = new Set(COMMANDS), CONST = new Set([...CONSTANTS, ...SKYNET_CONSTANT_WORDS.map(c => c.toLowerCase()), ...SKN_GLOBALS.map(c => c[0].toLowerCase()), ...BREW_TIMERS.map(c => c[0].toLowerCase())]), LOG = new Set(LOGIC);
@@ -162,7 +162,7 @@ ${css}
 </style></head>
 <body>
 <h1>${xmlEsc(name)}</h1>
-<p>Skynet Brewery Process, ${whole ? 'the whole Process' : `lines ${firstLine} to ${lastLine}`}, saved ${stamp(when)}.</p>
+<p>Skynet Panel Process, ${whole ? 'the whole Process' : `lines ${firstLine} to ${lastLine}`}, saved ${stamp(when)}.</p>
 <div class="legend">${legend}</div>
 <pre>${body}</pre>
 <sk:process name="${xmlEsc(name)}" firstLine="${firstLine}" lastLine="${lastLine}" saved="${when.toISOString()}">${cdata(part)}</sk:process>
@@ -194,7 +194,7 @@ export function notepadPlusPlus(words, texts = []) {
   const style = (name, fg, extra = '') => `            <WordsStyle name="${name}" fgColor="${hex(fg)}" bgColor="FFFFFF" colorStyle="1" fontName="" fontStyle="0" nesting="0"${extra} />`;
   const empty = n => `            <Keywords name="${n}"></Keywords>`;
   return `<?xml version="1.0" encoding="UTF-8" ?>
-<!-- Skynet Brewery Process colors for Notepad++ (${general ? 'general' : 'made from this brewery'}).
+<!-- Skynet Panel Process colors for Notepad++ (${general ? 'general' : 'made from this brewery'}).
      Notepad++: Language > User Defined Language > Define your language... > Import..., pick this file, then restart Notepad++.
      Processes (.txt files in the processes folder) then open in color when you pick Language > Skynet Process. -->
 <NotepadPlus>

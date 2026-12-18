@@ -10,7 +10,7 @@ crée est exactement ce que crée le panneau.
 
 ## Le démarrer {#starting-it}
 
-Double-cliquez sur **Skynet BruControl Importer** sur le Bureau ou dans le menu Démarrer (dossier Skynet Brewer). Le Setup .exe Skynet
+Double-cliquez sur **Skynet BruControl Importer** sur le Bureau ou dans le menu Démarrer (dossier Skynet Panel). Le Setup .exe Skynet
 l'y met quand vous répondez Oui à sa question BruControl (voir Installer l'Importer). Une fenêtre de commande noire s'ouvre et reste ouverte pendant que vous utilisez l'Importer ; **✖ Close Importer** en haut à droite l'arrête.
 
 ## Page 1 : Bienvenue {#page-1-welcome}
@@ -164,12 +164,18 @@ Les étapes sont expliquées une par une ci-dessous :
 1. **Les Interfaces (cartes) trouvées.** Chaque Interface avec son **ID** (grisé, il est expliqué ensuite), combien d'éléments,
    son **Interface Type** (Arduino MEGA, ESP32 ...), sa **Connection** (adresse TCP et Port, ou le port série COM), si elle est
    **Enabled**, et une case **Import** : une Interface avec des éléments commence cochée, une vide décochée. Décochez-en une pour la laisser de côté, avec
-   ses éléments. **Next ▶**.
+   ses éléments. Quand une Interface est un **ESP32**, une note explique **WROOM ou WROVER** : lisez le nom sur le capot métallique du module
+   ESP32. Sur un WROOM, GPIO16 et GPIO17 sont des Ports normaux ; sur un WROVER ils servent à la mémoire supplémentaire du module (PSRAM) et ne
+   peuvent pas servir. Un ESP32 qui avait déjà un Device sur GPIO16 ou GPIO17 dans BruControl est un WROOM : la note le nomme, et Skynet ne donne
+   pas d'avertissement pour ces deux Ports sur lui. **Next ▶**.
 2. **La colonne ID : nouvelle dans Skynet.** Skynet donne à chaque Interface un **ID** de quatre lettres au plus. C'est la première partie du
    **Suggested Name Skynet** de chaque Device de cette carte : *ID d'Interface*_*Port*_*ID de Type*_*Label*_*ID de Tab*, un `_` entre les
    parties, une espace dans le Label devient `~` (Règle 3.1), par exemple `MP_45_DO_M~HLT~Pump_MD` ; un nom qui serait identique à un autre
    reçoit `_2` avant son ID de Tab, donc chaque nom est unique. L'Importer a choisi les IDs pour vous ; vous pouvez les changer (4 lettres au plus,
-   **2 de préférence**, chacun différent). Seules les Interfaces que vous importez sont listées. **Accept ▶** les utilise dans chaque nom et continue.
+   **2 de préférence**, chacun différent). Seules les Interfaces que vous importez sont listées. La colonne **Skynet Interface Name** est
+   le nom que chaque Interface reçoit dans le Skynet Panel ; vous pouvez le changer. Il commence comme le nom BruControl, mais un nom avec le mot
+   BruControl commence comme son ID + `_Skynet` (`BR_Skynet`), car le Skynet Panel n'utilise pas ce mot. La note WROOM ou WROVER est aussi dans la
+   case de gauche. **Accept ▶** les utilise dans chaque nom et continue.
 3. **Vos Tabs (workspaces).** Une ligne par Tab : son ID, ses **Items** et une colonne pour chaque sorte de **Placeholder** trouvée
    (Timers, Counter Devices ...) et une case **Import Tab**. Un Tab avec des éléments commence coché, un Tab vide commence décoché ; vous pouvez cocher
    ou décocher n'importe lequel, et un Tab décoché n'est pas importé, avec tout ce qu'il contient. Une note à côté du tableau explique que le premier Schema
@@ -177,21 +183,23 @@ Les étapes sont expliquées une par une ci-dessous :
 3a. **Vos Widgets.** Les Application Elements de BruControl (ce qui n'est pas câblé à une carte) deviennent des Widgets Skynet : un Timer un
    **Timer Widget**, une Alarm un **Alarm Widget**, un Toggle Switch un **Switch Widget**, un élément Script un **Process Widget** ([aide 173](173-process-widget)), un Chart
    un **Graph Widget**. La première page liste chaque sorte de Widget Skynet et combien des vôtres en deviennent un ; puis il y a une page pour
-   chaque sorte trouvée, avec les mêmes colonnes Display Name, coche, Label et Show que les éléments plus bas. Un Inspector BruControl n'a pas de Widget
-   Skynet et reste un Placeholder. La première page ne fait qu'informer (une note à côté du tableau liste les Widgets que BruControl n'avait pas),
+   chaque sorte trouvée, avec les mêmes colonnes Display Name, Label et Show que les éléments plus bas. La première page liste aussi vos
+   Inspectors BruControl (nom, Display Name, Tab) : ils y sont seulement listés, et chacun est traité un par un plus tard, quand vous
+   importez le reste de votre Schema BruControl dans le Skynet Panel. La première page ne fait qu'informer (une note à côté du tableau liste les Widgets que BruControl n'avait pas),
    donc son bouton est **Next ▶**. Sur chaque page, la case **Import** (à droite du
    Skynet Name) laisse un élément complètement de côté quand elle est décochée. Voir [aide 165](165-importer-item-and-widget-pages).
 4. **Les éléments de chaque Interface.** Un tableau par Interface (carte) : chaque élément câblé à un de ses ports, par port, avec son
-   nom BruControl, son **Display Name** (sans Display Name, le nom BruControl est affiché grisé), une **case à cocher** et une case **Label**,
+   nom BruControl, son **Display Name** (sans Display Name, le nom BruControl est affiché grisé), une case **Label**,
    une case **Show** (cochée quand BruControl affichait le nom), ce qu'il devient dans Skynet (Pump, Cool / Warm Pump, Heating Element, Analog
    Input ...), son **Skynet Name** (fait avec votre Label, et il change pendant que vous tapez ; tant que vous n'avez pas tapé de Label il est fait avec le
    Display Name et grisé) et son Tab.
-   Il n'y a pas de case « tout cocher », exprès : regardez chaque élément, car un nom BruControl comme `M_6_B_1` devrait devenir des mots comme HLT. Un élément sur un Tab que vous
+   Regardez chaque Label, car un nom BruControl comme `M_6_B_1` devrait devenir des mots comme HLT. Un élément sur un Tab que vous
    avez laissé de côté est marqué *left out*.
    - **Labels.** Les réglages Display Name de BruControl arrivent comme **Label** de l'élément dans Skynet. Le Label peut être affiché sur le Tab exactement
      comme l'était le Display Name dans BruControl, et c'est la partie Label du Suggested Name Skynet. Utilisez les mots que vous employez pour
      décrire votre brasserie (HLT, Mash Tun, Boil Kettle).
-   - Chaque case à cocher et chaque case Label commence vide. **Cochez** une case pour copier le Display Name de cet élément dans sa case Label, puis changez-le si vous voulez.
+   - Chaque case Label commence avec le Display Name de l'élément (le nom BruControl s'il n'y en a pas). Changez-le là si vous voulez : la Voice
+     Command est faite avec lui, et le Skynet Name change avec lui. Ce que vous ne pouvez pas changer est en gris.
    - Un Label peut avoir des espaces ; dans le Suggested Name Skynet, une espace devient `~` (*Mash Tun* est `Mash~Tun`).
    - Un Label n'a pas besoin d'être différent des autres : une résistance, une sonde de température et une vanne peuvent toutes être **HLT**, et leurs
      Suggested Names sont quand même tous différents (par exemple `MB_25_DO@H_Element_HLT_BH`, `MB_A0_TEMP@10KNTC_HLT_BH`, `MB_30_MBV_HLT_BH`). La page montre
@@ -201,7 +209,7 @@ Les étapes sont expliquées une par une ci-dessous :
      sont tous remplis, les Suggested Names Skynet sont refaits avec vos Labels, et chaque Label est le Label de l'élément dans le nouveau Schema.
 5. **Les pages des éléments :** Pumps, Electric Temperature Control, Gas Burners, Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors (PSI),
    Hydrometers, Volume Meters, Floats, Digital Inputs et Other items, une page chacune, dans cet ordre. Chaque page liste seulement les éléments trouvés
-   (aucune ligne en plus n'est ajoutée ici ; une page où aucun n'est trouvé est sautée : si vous en avez, ils sont faciles à ajouter dans Skynet). Chaque ligne a les colonnes Display Name, coche, Label et Show, une liste
+   (aucune ligne en plus n'est ajoutée ici ; une page où aucun n'est trouvé est sautée : si vous en avez, ils sont faciles à ajouter dans Skynet). Chaque ligne a les colonnes Display Name, Label et Show, une liste
    **Belongs on** qui la déplace vers sa bonne page, et ses détails. Rien ne peut rester à **Pick one…** : si aucun choix ne convient, choisissez **User
    defined** et tapez vos propres mots. La page Electric Temperature Control a une liste déroulante **Primary Control**, comme dans le Skynet Panel : choisissez la méthode avec laquelle chaque élément démarre ; les autres sont là pendant le fonctionnement, d'un clic.
    Une méthode qui n'est pas recommandée dit d'abord pourquoi, avec **Use it anyway**. Les vannes demandent leur type, la **Connection** (TC, NPT ou BSP : comment la vanne est montée dans votre collecteur), la **Size** et le
@@ -225,7 +233,9 @@ Les étapes sont expliquées une par une ci-dessous :
   importés. Un Tab sans éléments a une case : elle **doit** être cochée pour qu'il soit importé ; laissée décochée, il n'est **pas** importé, ni
   ses Placeholders. Un Tab sans éléments ni Placeholders est un bon candidat à laisser de côté ;
 - vos **Globals** sont **seulement listés** pour l'instant, sur le résumé (chaque Global avec son Tab). Ils ne sont pas importés, ils n'ont pas de
-  Placeholder, et rien n'est demandé à leur sujet : les Globals seront traités dans une étape future ;
+  Placeholder, et rien n'est demandé à leur sujet : les Globals seront traités dans une étape future. Le fichier garde, pour chaque
+  Global, s'il était affiché ou caché (Hidden), si vous pouviez y taper une valeur, combien de Scripts l'utilisent, et un nom Skynet
+  proposé (`gblV_HLT_Temp` devient `gV_HLT_Temp`), prêt pour cette étape ;
 - vos **pompes** deviennent des **Pump Devices** Skynet avec le dessin de pompe Skynet (le Pump Standard, avec les mêmes 8 IP que chaque pompe :
   Inlet au milieu à droite et Outlet en haut à droite au départ), donc n'importe quelle pompe peut être échangée plus tard ; vos **régulations de chauffe** gardent leurs réglages (la Target de BruControl devient le Setpoint, Kp, Ki, Kd ... ; le `target` d'un script s'écrit `.setpoint`, et une ancienne
   ligne `.target` marche toujours) et leur sonde de température, donc un
@@ -330,7 +340,7 @@ l'Import).
 Après la page **Skynet**, **Next ▶** ouvre cette page. **Export the Schema file** enregistre ce que l'Importer a créé comme un seul fichier Schema Skynet (`.json`) dans le **dossier Import** :
 `C:\Brewing\Import` quand le panneau est dans `C:\Brewing\BrewPanel`. Tapez le nom du Schema (les espaces deviennent `_`) et cliquez sur
 **💾 Export the file**. Le fichier est nommé `<Name>_YYYY-MM-DDTHHMMSS.json`, donc un plus ancien n'est jamais écrasé. Le même fichier est aussi enregistré sous `import.json`, toujours le plus récent : 📥 Interfaces from the Importer's file du Setup Interview l'ouvre tout seul.
-**Launch Skynet** (l'icône Skynet, dans la barre du haut sur chaque page, donc pas besoin d'exporter pour juste regarder) lance le Skynet Panel dans votre navigateur par défaut, comme son raccourci, pour y ouvrir le fichier.
+**Launch Skynet** (l'icône Skynet, dans la barre du haut sur chaque page, donc pas besoin d'exporter pour juste regarder) lance le Skynet Panel dans votre navigateur par défaut, comme son raccourci, pour y ouvrir le fichier. La page Export a un second bouton **Launch Skynet** à côté de **Next**. L'un ou l'autre ferme aussi l'Importer ; vos réponses sont gardées pour la prochaine fois.
 
 Le fichier contient le Schema (Interfaces, Tabs, les éléments sur un port de carte et les Placeholders) et le rapport d'import. Il est
 marqué comme **premier jet** : l'import est construit une étape à la fois, et les Processes n'y sont pas encore. La page dit ce
@@ -357,8 +367,8 @@ les images et les sons venus avec (ils sont copiés ; les vôtres restent où il
 
 L'Importer fait partie du Setup .exe Windows de Skynet (un seul Setup, pas un deuxième). Lancez-le sur l'ordinateur qui a BruControl :
 l'Importer doit être sur le même ordinateur que BruControl. Le Setup demande **"Will you import a BruControl configuration on this computer?"** (allez-vous importer une configuration BruControl sur cet ordinateur ?) Sous la question, il dit : « If you are a BruControl Brewer and want to import a BruControl .brucfg Configuration File, answer Yes. If you are not a BruControl Brewer, answer No. » (si vous êtes un brasseur BruControl et voulez importer un fichier de configuration .brucfg, répondez Oui ; sinon, répondez Non). Oui ajoute le raccourci **Skynet BruControl
-Importer** sur votre Bureau, dans le menu Démarrer et dans le dossier Import (`C:\Brewing\Import`) ; Non le laisse de côté, et vous pouvez relancer le Setup pour l'ajouter plus tard. Lors d'une mise à jour, la réponse donnée la dernière fois est proposée par défaut. Si vous avez répondu Oui, la dernière page du Setup a deux cases à cocher, **Start the Skynet Brain and open the Skynet Panel now** (cochée) et **Start the BruControl
-Importer now** : une seule peut être cochée, donc un seul programme démarre. Le Setup n'efface jamais les réponses de l'Importer : utilisez **Restart Fresh**
+Importer** sur votre Bureau, dans le menu Démarrer et dans le dossier Import (`C:\Brewing\Import`) ; Non le laisse de côté, et vous pouvez relancer le Setup pour l'ajouter plus tard. Lors d'une mise à jour, la réponse donnée la dernière fois est proposée par défaut. Si vous avez répondu Oui, la dernière page du Setup a deux cases à cocher, **Start the Skynet Brain and open the Skynet Panel now** et **Start the BruControl
+Importer now** (cochée, donc l'Importer s'ouvre quand vous cliquez sur Finish) : une seule peut être cochée, donc un seul programme démarre. Le Setup n'efface jamais les réponses de l'Importer : utilisez **Restart Fresh**
 dans l'Importer. Le Setup Skynet
 crée toujours le dossier Import, car BeerSmith ou d'autres programmes peuvent aussi y enregistrer leurs fichiers.
 

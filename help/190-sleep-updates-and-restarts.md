@@ -8,7 +8,7 @@ After any stop, check your vessels before you turn a heater back On. A heater wi
 
 ## What Skynet does for you
 
-- **Closing the browser does not stop a brew.** Processes, Hysteresis, PID and the rest run in Skynet Brewer on the Brain, not in the browser.
+- **Closing the browser does not stop a brew.** Processes, Hysteresis, PID and the rest run in Skynet Panel on the Brain, not in the browser.
 - **The PC is kept awake while you brew.** While any Process runs or anything is On (a pump, a heater, a valve, a control), Skynet asks Windows not to sleep. The screen may still go dark; that is fine. When nothing is running, the PC may sleep again as usual.
 - **Everything goes Off when Skynet stops.** When Windows shuts down or restarts, or from ☰ Menu > Close Skynet Panel and the Brain or Put the Brain in Standby, Skynet turns every output Off before it stops. If Skynet can't (a power cut, a crash), each board turns its own outputs Off by itself after its **Lost link** delay (10 seconds to start, set on the Devices page).
 - **After a restart, everything starts Off.** Nothing turns back On by itself, and no Process carries on from where it was until you press **Resume** (below). A Process you set to start when the panel starts still starts, from its top.
@@ -21,7 +21,7 @@ After any stop, check your vessels before you turn a heater back On. A heater wi
 
 These are Windows settings. Skynet does not change them for you.
 
-1. **Start Skynet when you sign in.** You can do this yourself: press **Windows key + R**, type `shell:startup` and press Enter. Your Startup folder opens. Right-click the **Skynet Brewer** shortcut on your Desktop, pick **Copy**, then right-click in the Startup folder and pick **Paste shortcut**. Skynet now starts each time you sign in to Windows. To stop it, delete that shortcut (or turn it Off in **Settings > Apps > Startup**).
+1. **Start Skynet when you sign in.** You can do this yourself: press **Windows key + R**, type `shell:startup` and press Enter. Your Startup folder opens. Right-click the **Skynet Panel** shortcut on your Desktop, pick **Copy**, then right-click in the Startup folder and pick **Paste shortcut**. Skynet now starts each time you sign in to Windows. To stop it, delete that shortcut (or turn it Off in **Settings > Apps > Startup**).
 2. **Come back after an update restart.** Windows 11 and 10: **Settings > Accounts > Sign-in options**, turn on **Use my sign-in info to automatically finish setting up after an update**. Then, after an update restart, Windows signs you in and Skynet starts again by itself. (Not every PC has this setting.)
 3. **Keep updates out of your brewing hours.** **Settings > Windows Update > Advanced options > Active hours**: pick **Manually** and set the hours you brew (up to 18 hours, for example 6:00 AM to 12:00 AM). Windows does not restart for updates during Active hours. You can also **Pause updates** for a week before a big brew day.
 4. **Laptop lid.** **Control Panel > Power Options > Choose what closing the lid does**: set **When I close the lid** to **Do nothing** (plugged in). Skynet can't stop a lid from putting a laptop to sleep.
@@ -34,4 +34,4 @@ These are Windows settings. Skynet does not change them for you.
 - What was On and where each Process was is written to `data/brewing_now.json` every few seconds while brewing (written safely, so a power cut leaves the last good copy). The next start reads it for the notice and the Resume button. A Stepper motor never starts moving again by itself.
 - Sleep is noticed when Skynet's clock jumps by more than the shortest Lost link delay of your boards (at least 3 seconds).
 - "Update waiting" is read from the Windows registry every 30 minutes (no admin rights needed).
-- See also: [Closing Skynet Brewer and Standby](95-closing-skynet-brewer).
+- See also: [Closing Skynet Panel and Standby](95-closing-skynet-brewer).

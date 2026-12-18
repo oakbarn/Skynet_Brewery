@@ -1,6 +1,6 @@
 # Shortcut keys
 
-These keys work in **every text and string box** in Skynet Brewer: Properties dialogs, Labels, Texts, Names, the String
+These keys work in **every text and string box** in Skynet Panel: Properties dialogs, Labels, Texts, Names, the String
 Entry Dialogs (the red ⬆ Up Arrow, Rule 18.1), the Process editor and Schema.json. (Rule 2.32)
 
 ## Skynet keys

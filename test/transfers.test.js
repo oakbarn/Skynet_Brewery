@@ -116,13 +116,13 @@ assert.ok(await until(() => eng.list().find(x => x.name === 't_strike')?.state !
 assert.ok(Math.abs(vessel('MLT_Vessel').currentVolume - 30.02) < 0.05, 'the Measured Volume is the Mash tun\'s Current Volume (litres)');
 assert.ok(Math.abs(vessel('HLT_Vessel').currentVolume - 9.98) < 0.05, 'the HLT lost what moved');
 assert.equal(row('HLT to Mash tun').regular.hist.length, 4, 'the rate is kept in the history');
-// each rate is also a gGlobal, seconds per gallon (OakBarn Brewery, 2026-12-04: "gblV_SPG_FromVessel_to_ToVessel")
-const GR = 'gblV_SPG_Hot~liquor~tank_Mash~tun';
-assert.equal(T.rateGlobalName('Mash Tun', 'Brew Kettle'), 'gblV_SPG_Mash~Tun_Brew~Kettle'); assert.equal(T.rateGlobalName('Tap Water', 'HLT'), 'gblV_SPG_Tap_HLT');
-assert.equal(T.rateGlobalName('A', 'B', 2), 'gblV_SPG_A_B_2', 'a second row with the same From and To');
+// each rate is also a gGlobal, seconds per gallon (OakBarn Brewery, 2026-12-04: "gV_SPG_FromVessel_to_ToVessel")
+const GR = 'gV_SPG_Hot~liquor~tank_Mash~tun';
+assert.equal(T.rateGlobalName('Mash Tun', 'Brew Kettle'), 'gV_SPG_Mash~Tun_Brew~Kettle'); assert.equal(T.rateGlobalName('Tap Water', 'HLT'), 'gV_SPG_Tap_HLT');
+assert.equal(T.rateGlobalName('A', 'B', 2), 'gV_SPG_A_B_2', 'a second row with the same From and To');
 assert.equal(store.get(GR)?.type, 'gGlobal', 'the rate gGlobal is made'); assert.equal(store.getProp(GR, 'value'), T.spgOf(row('HLT to Mash tun').regular.rate), 'it holds the saved rate in s/gal');
-assert.equal(store.get('gblV_SPG_Hot~liquor~tank_Mash~tun_Low'), undefined, 'one gGlobal per path');
-assert.equal(store.getProp('gblV_SPG_Tap_Boil~kettle', 'value'), 0, 'no rate yet: 0');
+assert.equal(store.get('gV_SPG_Hot~liquor~tank_Mash~tun_Low'), undefined, 'one gGlobal per path');
+assert.equal(store.getProp('gV_SPG_Tap_Boil~kettle', 'value'), 0, 'no rate yet: 0');
 
 // 1a) a Process sets the gGlobal: the next transfer uses it and the row follows
 store.setProp(GR, 'value', T.spgOf(0.2), 'script');
@@ -262,14 +262,14 @@ for (const n of ['Tap Water to HLT', 'HLT to Mash tun', 'Mash tun to Boil kettle
 {
   const fillText = fs.readFileSync(path.join(SAMPLES, 'three-vessel-one-pump', 'processes', 'Manifold_Fill_HLT.txt'), 'utf8');
   assert.deepEqual(eng.check(fillText).errors, [], 'Manifold_Fill_HLT has no errors');
-  assert.ok(store.get('gblV_Fill_Volume'), 'the sample has the gGlobal gblV_Fill_Volume');
+  assert.ok(store.get('gV_Fill_Volume'), 'the sample has the gGlobal gV_Fill_Volume');
   assert.ok(store.config.elements.some(e => e.type === 'processWidget' && e.process === 'Manifold_Fill_HLT' && e.workspace === 'Water'), 'Fill Hot liquor tank is on the Water Tab');
   eng.write('Manifold_Fill_HLT', fillText);
   const asked = [];
   const ans = setInterval(() => { for (const v of eng.valveAsks.values()) if (!v.done && v.process === 'Manifold_Fill_HLT') {
     if (v.widget || v.confirm) { try { eng.confirmValve(v.name); } catch { store.setProp(v.name, 'state', v.open, 'ui'); } continue; }
     asked.push(v.label);
-    if (v.input && !v.input.keep && v.input.name === 'gblV_Fill_Volume') { store.setProp('gblV_Fill_Volume', 'value', 10, 'ui'); v.done = true; continue; }
+    if (v.input && !v.input.keep && v.input.name === 'gV_Fill_Volume') { store.setProp('gV_Fill_Volume', 'value', 10, 'ui'); v.done = true; continue; }
     if (v.input?.keep) v.answer = Number(v.input.value); if (v.choices) v.answer = v.choices[0][1]; v.done = true; } }, 20);
   clock.setSpeed(1000);
   eng.start('Manifold_Fill_HLT', 'user');
@@ -322,10 +322,10 @@ for (const n of ['Tap Water to HLT', 'HLT to Mash tun', 'Mash tun to Boil kettle
   assert.equal(empty.elements.filter(e => e.type === 'processWidget' && e.workspace === 'Water').length, 3, 'a Fill button for each vessel');
   assert.equal(empty.graphics.filter(g => g.kind === 'override' && g.showWhen === 'water').length, 3, 'each with its Override, only while the water flows (Rule 16.11)');
   const spg = empty.elements.filter(e => e.type === 'gGlobal' && e.workspace === 'SPG');
-  assert.equal(spg.length, all.length, 'one gblV_SPG_ gGlobal on the SPG Tab for each row');
-  assert.ok(spg.some(e => e.name === 'gblV_SPG_Tap_Hot~liquor~tank') && spg.every(e => e.kind === 'value'), spg.map(e => e.name).join());
+  assert.equal(spg.length, all.length, 'one gV_SPG_ gGlobal on the SPG Tab for each row');
+  assert.ok(spg.some(e => e.name === 'gV_SPG_Tap_Hot~liquor~tank') && spg.every(e => e.kind === 'value'), spg.map(e => e.name).join());
   assert.ok(empty.elements.some(e => e.workspace === 'SPG' && e.process === 'SPG_Calibrate'), 'the SPG Calibrate button');
-  assert.ok(empty.elements.some(e => e.name === 'gblV_Fill_Volume'), 'gblV_Fill_Volume is made when it is missing');
+  assert.ok(empty.elements.some(e => e.name === 'gV_Fill_Volume'), 'gV_Fill_Volume is made when it is missing');
 }
 console.log('transfers.test.js: ok');
 process.exit(0);

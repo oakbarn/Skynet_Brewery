@@ -2,7 +2,7 @@
 
 A step-by-step path from an empty memory card to a Pi 4 Brain running Skynet, with an Arduino Mega on the Pi's USB and a
 small LED test set on the Mega, reached from a Windows PC and an iPhone. It uses only what each Skynet release already ships:
-the Linux and Pi installer (`install-skynet-brewer.sh`), the panel zip, the Mega firmware (`firmware/Mega_BrewPanel`) and
+the Linux and Pi installer (`install-skynet-panel.sh`), the panel zip, the Mega firmware (`firmware/Mega_BrewPanel`) and
 Tailscale for away from home. For every click in more detail, see `install/pi/ReadMe_Raspberry_Pi.txt` and Help >
 [Installing the panel](../help/19-installing.md).
 
@@ -50,12 +50,12 @@ while you type; that is normal. Paste with **Ctrl + Shift + V**.
 1. On the Pi, open the web browser and go to <https://github.com/oakbarn/skynet_brewery/releases/latest>.
 2. Under **Assets**, download these three into **Downloads**:
    - `Skynet_BrewPanel_<date>.zip`
-   - `install-skynet-brewer.sh`
+   - `install-skynet-panel.sh`
    - `Skynet_Media_<date>.zip` (the Skynet pictures and sounds)
 3. In the terminal type, one line at a time:
    ```
    cd ~/Downloads
-   bash install-skynet-brewer.sh
+   bash install-skynet-panel.sh
    ```
    (No `sudo` in front; it asks for the Pi's password when it needs it.)
 4. Answer the questions:
@@ -68,7 +68,7 @@ From now on the panel starts by itself every time the Pi gets power. No window h
 
 ## 5. The first time you open it
 
-1. Open **`http://skynet.local:8080`** (on the Pi, double-click **Skynet Brewer** on its desktop).
+1. Open **`http://skynet.local:8080`** (on the Pi, double-click **Skynet Panel** on its desktop).
 2. Make the **admin account**.
 3. Write down the **recovery code**. It is the only way back in if you forget the password.
 4. Pick a sample Schema to start from.

@@ -1,10 +1,10 @@
-# Fermer Skynet Brewer et la mise en veille (Standby) {#closing-skynet-brewer-and-standby}
+# Fermer Skynet Panel et la mise en veille (Standby) {#closing-skynet-panel-and-standby}
 
 Le **Brain** est l'ordinateur (ou le Raspberry Pi) qui fait tourner Skynet. Sur un PC Windows, le Brain tourne **en arrière-plan**, sans fenêtre à lui (règle Skynet 6.32). La fenêtre du panel, comme chaque téléphone ou autre ordinateur, n'est qu'un navigateur qui affiche le Brain.
 
 ## Fermer la fenêtre du panel {#closing-the-panel-window}
 
-Fermer la fenêtre du panel avec son **X**, ou fermer un onglet du navigateur, **n'arrête jamais le Brain**. Votre téléphone, un autre ordinateur ou un Process en cours peut encore s'en servir, et un brassage ne doit pas s'arrêter parce qu'une fenêtre a été fermée. Pour rouvrir la fenêtre du panel, double-cliquez sur **Skynet Brewer** sur le Bureau (ou **Skynet Panel** dans le menu Démarrer). Si le Brain ne tourne pas, il est démarré d'abord.
+Fermer la fenêtre du panel avec son **X**, ou fermer un onglet du navigateur, **n'arrête jamais le Brain**. Votre téléphone, un autre ordinateur ou un Process en cours peut encore s'en servir, et un brassage ne doit pas s'arrêter parce qu'une fenêtre a été fermée. Pour rouvrir la fenêtre du panel, double-cliquez sur **Skynet Panel** sur le Bureau (ou **Skynet Panel** dans le menu Démarrer). Si le Brain ne tourne pas, il est démarré d'abord.
 
 La fenêtre du panel ne s'est pas ouverte ? Tapez **http://localhost:8080** dans votre navigateur sur l'ordinateur du Brain.
 
@@ -14,9 +14,9 @@ Sur l'ordinateur du Brain lui-même (Admins seulement) :
 
 1. Ouvrez **☰ Menu**. En bas, choisissez **⏻ Close Skynet Panel and the Brain**.
 2. Une boîte liste ce qui va se passer, chaque point avec une case à cocher : tout s'éteint et chaque Process s'arrête ; **si vous brassez**, ce qui est allumé et quels Process tournent ; **si d'autres écrans ont le panel ouvert**, qui ils sont (par exemple *Dana (iPhone)*). Cochez chaque case pour dire que vous l'avez lue. **Back** ne change rien.
-3. Cliquez sur **⏻ Close the panel and the Brain**. Chaque sortie est éteinte, le Brain s'arrête et la fenêtre du panel se ferme. Chaque autre écran affiche **Skynet Brewer is closed**.
+3. Cliquez sur **⏻ Close the panel and the Brain**. Chaque sortie est éteinte, le Brain s'arrête et la fenêtre du panel se ferme. Chaque autre écran affiche **Skynet Panel is closed**.
 
-Pour le relancer, double-cliquez sur **Skynet Brewer** sur cet ordinateur.
+Pour le relancer, double-cliquez sur **Skynet Panel** sur cet ordinateur.
 
 Ce choix n'existe que sur l'ordinateur du Brain. Sur un téléphone, une tablette ou un autre ordinateur, vous avez la mise en veille (Standby) à la place.
 
@@ -50,13 +50,13 @@ Pourquoi pas quand le navigateur se ferme ? Un navigateur ne peut pas dire au Br
 - **Raspberry Pi et Linux** : l'installateur Skynet permet cette seule commande (éteindre l'ordinateur) sans mot de passe, et rien d'autre. Un Pi installé avant cet ajout affiche **This computer does not let Skynet turn it off** : relancez une fois l'installateur Skynet. Rien ne s'arrête quand il affiche cela.
 - **Mac** : la première fois, macOS peut demander de laisser Skynet contrôler **System Events** : cliquez sur **OK**.
 
-## Menu Démarrer > Skynet Brewer > Stop the Skynet Brain {#start-menu-skynet-brewer-stop-the-skynet-brain}
+## Menu Démarrer > Skynet Panel > Stop the Skynet Brain {#start-menu-skynet-panel-stop-the-skynet-brain}
 
 Sur un Brain Windows, ceci arrête le Brain qui tourne en arrière-plan, chaque sortie éteinte d'abord, même quand aucune fenêtre du panel n'est ouverte.
 
 ## Quand quelque chose ne va pas {#when-something-goes-wrong}
 
-- **Le Brain n'a pas démarré** : la fenêtre noire qu'ouvre **Skynet Brewer** reste ouverte et montre les dernières lignes écrites par Skynet, pour que vous puissiez lire pourquoi. Appuyez sur une touche pour la fermer. Tout ce que le Brain écrit va dans `data\brain.log` dans le dossier du panel.
+- **Le Brain n'a pas démarré** : la fenêtre noire qu'ouvre **Skynet Panel** reste ouverte et montre les dernières lignes écrites par Skynet, pour que vous puissiez lire pourquoi. Appuyez sur une touche pour la fermer. Tout ce que le Brain écrit va dans `data\brain.log` dans le dossier du panel.
 - **Un Raspberry Pi réglé comme service** démarre tout seul avec le Pi. Utilisez la mise en veille depuis le panel. Skynet peut aussi être arrêté avec `sudo systemctl stop skynet-brewer` (voir [Installation](19-installing)).
 
 Quelle que soit la façon dont Skynet s'arrête, il éteint d'abord chaque sortie. Ce qui se passe quand le PC se met en veille ou redémarre pendant un brassage : [Veille, Windows Update et redémarrages](190-sleep-updates-and-restarts).

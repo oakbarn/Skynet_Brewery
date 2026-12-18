@@ -60,6 +60,8 @@ export function elementNameError(name, what = 'Device or Widget') {
   const n = String(name ?? '');
   const e = common(n, what); if (e) return e;
   if (!SHOWN_NAMES.includes(what) && !PLAIN_NAME.test(n)) {
+    // why, in plain words (OakBarn Brewery, 2026-12-16: "That error should have explained" why a name can't start with a number)
+    if (/^\d/.test(n)) return `The ${what} name "${n}" can't start with a number. Processes use names like words, and a name that starts with a number would be read as a number. Names must start with a letter or _.`;
     if (!/^[A-Za-z_]/.test(n)) return `The ${what} name "${n}" must start with a letter or _`;
     const bad = [...new Set([...n].filter(ch => !/[A-Za-z0-9_~@°]/.test(ch)))].map(ch => ch === ' ' ? 'a space' : ch);
     return `The ${what} name "${n}" can't have ${bad.join(' ')} in it. A name has only letters, numbers, _ ~ @ and °, so a Process can use it with no quotes.`;

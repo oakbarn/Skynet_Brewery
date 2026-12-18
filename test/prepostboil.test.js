@@ -76,7 +76,7 @@ cur = null; assert.match(ha.sendAlert('Mash'), /No Recipe is loaded/);
 const T = p => fs.readFileSync(p, 'utf8');
 for (const f of ['Skynet_Heat_Strike', 'Skynet_Heat_Strike_1_Vessel', 'Skynet_Heat_Strike_2_Vessel']) assert.match(T(`templates/process/Heat_Strike/${f}.txt`), /(wait \{\{HLT_Probe\}\} >= skn_rcp_Strike_Temp|reaches)[\s\S]*hop_alert "Pre Boil"\nprint "Strike water at/);
 for (const f of ['Skynet_Mash', 'Skynet_Mash_1_Vessel', 'Skynet_Mash_2_Vessel']) {
-  assert.match(T(`templates/process/Mash/${f}.txt`), /start \{\{Mash_Timer\}\}\n  if \{\{n\}\} == 1\n    hop_alert "Mash"/);
+  assert.match(T(`templates/process/Mash/${f}.txt`), /if \{\{n\}\} == 1\n    hop_alert "Mash"\n  endif\n  \{\{Mash_Timer\}\}\.countdown = true\n  \{\{Mash_Timer\}\} = skn_rcp_Mash_Step_\{\{n\}\}_Time\n  start \{\{Mash_Timer\}\}/);
   assert.match(T(`templates/process/Mash/${f}.txt`), /hop_alert "1st Wort"/);
 }
 for (const f of ['Chill/Skynet_Chill', 'Whirlpool_and_Chill/Skynet_Whirlpool_and_Chill']) for (const k of ['High', 'Middle', 'Low'])
@@ -84,10 +84,10 @@ for (const f of ['Chill/Skynet_Chill', 'Whirlpool_and_Chill/Skynet_Whirlpool_and
 assert.match(T('templates/process/Transfer_to_Fermentor/Skynet_Transfer_to_Fermentor.txt'), /close_all_valves\nhop_alert "Fermenter"/);
 const flow = T('samples/configs/three-vessel-one-pump/processes/BrewDay_Flow.txt');
 assert.match(flow, /wait HLT_Vessel\.BM1w1_1_HLT_BH >= skn_rcp_Strike_Temp\n[^\n]*\nhop_alert "Pre Boil"/);
-assert.match(flow, /start "wgt_TMR_Step~timer_BH"\nhop_alert "Mash"\nvSMsg = "Mash step 1/);
+assert.match(flow, /wgt_SW_Advance_BH\.visible = false\nhop_alert "Mash"\nvVStep = skn_rcp_Mash_Step_1_Time/);
 assert.match(flow, /vSHops = skn_rcp_First_Wort_Hops\nhop_alert "1st Wort"\n\[SectionBrew300\]/);
 assert.match(T('templates/process/Mash/Skynet_Mash.txt'), /hop_alert "1st Wort"\nask "Put any first wort hops in the boil kettle now/, 'before the First Run');
-assert.match(flow, /wait gblV_Brew_Status == 603\nhop_alert "Fermenter"/);
+assert.match(flow, /wait gV_Brew_Status == 603\nhop_alert "Fermenter"/);
 assert.deepEqual(compile(flow).errors, [], 'the 3 Vessel sample still compiles');
 // the Hop Stand interview after an import (Rule 17.14, 2026-11-23): after the Efficiency question, before Save to the library
 const app = T('public/app.js');

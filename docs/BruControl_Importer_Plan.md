@@ -31,7 +31,7 @@ The safest way to make the Importer match the Panel exactly is for both to be **
 Templates, the same pictures and the same Rules, in the same GitHub repo**. Nothing is copied into a second project, so
 nothing can drift apart.
 
-- **Same box, two shortcuts.** The Windows Setup .exe puts in one Skynet program. It has two shortcuts: **Skynet Brewery Panel** and **Skynet BruControl Importer**. The Importer opens in its own clean
+- **Same box, two shortcuts.** The Windows Setup .exe puts in one Skynet program. It has two shortcuts: **Skynet Panel** and **Skynet BruControl Importer**. The Importer opens in its own clean
   window (like Rule 2.36) and works **without** a Brain being set up, without boards, and without signing in to a Panel, so a
   BruControl user can try it before moving. (The Mac and Linux / Pi installers get no Importer shortcut.)
 - **Same parts inside.** The Importer uses the Panel's own builders: the Build Tab's Add dialogs, the Skynet Templates
@@ -72,7 +72,7 @@ they do to the Panel.
 Fritz gave it on 2026-11-06 ("a Template or Rules must be written to both the Skynet Panel or the Import BruControl
 Program and vice versus"). It is in Skynet_Rules.md as Rule 15.4. The idea, in short:
 
-> **One source for the Panel and the Importer.** The Skynet Brewery Panel and the Skynet BruControl Importer are built
+> **One source for the Panel and the Importer.** The Skynet Panel and the Skynet BruControl Importer are built
 > from the same repo and share one copy of the code, the Skynet Templates, the Skynet pictures and sounds, the Rules and the
 > Importing Norms. A Template, picture, standard or Rule is never made for only one of them: a change made for one is made for
 > both in the same PR, so an item the Importer makes is exactly the item the Panel makes. User Templates travel with the Schema

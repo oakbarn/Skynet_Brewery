@@ -54,6 +54,19 @@ assert.ok(out.includes('after'), 'a Recipe saved, opened or imported: it goes on
 assert.ok(!lastAsks.some(a => a.recipe), 'the pop-up is gone');
 out.length = 0; eng.start('pb'); await wait(300);
 assert.ok(out.includes('after'), 'a Recipe loaded: straight on');
+// Done back to the PreBrew Process (2026-12-18): the Recipe tab opened from the ask holds the Process; a save (Calculate) does not let
+// it go on, ✔ Done (recipeHold off) does
+{ delete store.config.recipe; out.length = 0; eng.start('pb'); await wait(300);
+  assert.ok(eng.recipeHold('pb', true), 'the ask is held');
+  assert.ok(lastAsks.some(a => a.recipe && a.hold), 'the bar knows it is held');
+  store.config.recipe = { name: 'X' }; eng.recipeIn(); await wait(300);
+  assert.ok(!out.includes('after'), 'a Calculate (save) while held: it still waits');
+  assert.ok(eng.recipeHold('pb', false)); await wait(300);
+  assert.ok(out.includes('after'), 'Done: it goes on');
+  assert.ok(!eng.recipeHold('pb', true), 'no ask: nothing to hold'); }
+{ const app = fs.readFileSync('public/app.js', 'utf8');
+  assert.match(app, /api\('POST', '\/ui\/recipe\/done'/, 'Done tells the Brain');
+  assert.match(app, /if \(!rcFlowNext\(rc\) && rcBackToProcess\(\)\) return rcDoneToProcess\(\);/, 'Done on the last tab goes back to the Process'); }
 // Rule 17.15 changed 2026-11-26: Save this Recipe after an import saves dated too
 { const app = fs.readFileSync('public/app.js', 'utf8'), fn = app.slice(app.indexOf('async function askSaveImported'), app.indexOf('async function askSaveImported') + 600);
   assert.match(fn, /mode: 'dated'/, 'an imported Recipe saves dated'); assert.doesNotMatch(fn, /'overwrite'/, 'no Overwrite question after an import'); }

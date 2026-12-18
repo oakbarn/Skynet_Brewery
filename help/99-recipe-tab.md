@@ -21,7 +21,7 @@ A new or imported Recipe starts on the Tab whose equipment has a Mash Tun or an 
 
 ## Resize the Recipe up or down
 
-**From the Brew Day pop-up:** **Resize** opens a blue **Resize Recipe** pop-up with two buttons. **↔ Resize** sets the Brew Length box to 0: type the new Brew Length. A second blue pop-up asks **Resize to n gallons (or liters)?**, where n is the new Brew Length. **Yes** resizes the whole Recipe, as below; **No** puts the Brew Length back to 0 to type again. **📥 Re Import** opens IMPORT to pick a different Recipe file. Then press **Save**: the Brew Day goes on once the Recipe fits.
+**From the Brew Day pop-up:** **Resize** opens one blue **Resize Recipe** pop-up with a **New Brew Length** box (it starts on the Tab's Maximum Brew Length). Type the new Brew Length and press **↔ Resize** (or Enter): the whole Recipe is resized, as below, and saved, and the Brew Day goes on. A number that is too big is said in the same pop-up. **📥 Re Import** opens IMPORT to pick a different Recipe file.
 
 **By hand:** the small **Resize** tick in the **Brew Length** box resizes the whole Recipe to the equipment on this Schema. Tick it, then:
 
@@ -74,8 +74,9 @@ The Recipe tab and each of its tabs (HOPs, Pre and Post Boil Hops, Drops, Grain,
 
 - **Next ▶** when nothing on the page has changed: it goes to the next tab in that order. The tabs your Recipe Level does not use are passed over.
 - **Calculate** as soon as something on the page changes: it works out the whole Recipe, saves it, then goes to the next tab. A hop with no Actual AAU keeps you on the page, and the warning says which one.
-- **Drops** is read only: **◀ Back** returns to the Hops tab, **Next ▶** goes on.
+- **Drops** is read only, except each alert's **Browser Voice** and **Audio File** ticks: **◀ Back** returns to the Hops tab, **Next ▶** goes on.
 - On **Recipe Steps**, the last tab, the button says **✔ Done** (or **Calculate**) and goes back to the Recipe tab.
+- When the Brew Day (PreBrew) opened the Recipe tab to ask for a Recipe, **✔ Done** saves the Recipe and goes back to the Tab you came from, and the Brew Day goes on with its next step. The Brew Day waits for that **✔ Done**: a **Calculate** on the way saves the Recipe but does not start the next step.
 
 You can still open any tab with its button on the Recipe tab.
 
@@ -322,15 +323,20 @@ The Pre Boil, Mash and 1st Wort alerts are for **All Grain** recipes only. A Whi
 
 ## Voice and audio files
 
-Each alert can have its own voice file in `media/Audio/Hops`. The Drops tab shows its name. When the file is there, it plays; when not, the browser's own voice reads the alert (every common browser has one, on computers and phones, with no web site needed).
+Each alert on the Drops tab has two ticks, for how it sounds on brew day. You can tick one, both or none:
 
-To make a voice file:
+- **Browser Voice** (ticked to start): the browser's own voice reads the alert (every common browser has one, on computers and phones, with no web site needed).
+- **Audio File**: an audio file plays. Ticking it opens the blue **Add Audio File** pop-up: the alert's row, an **Audio File** list of the sounds in your media folders (**Add new ...** takes any media path or a web link to an MP3), and the three steps to make the alert's own voice file. **Save** ticks Audio File; **Close** leaves it unticked. The last column shows the file's name. With both ticked, the file plays first, then the browser's voice. With Audio File ticked and the file not there, the browser's voice says it instead.
 
-1. Press **1 Copy words**.
-2. Press **2 Open voice site** (a free text to voice web site opens), paste the words, pick a voice and download the MP3.
-3. Press **3 Put the file here** and pick the MP3. Skynet saves it under the right name.
+The ticks are kept with the Recipe: save it after changing them. The alert's own Alarm sound (Default settings) still plays before it.
 
-Skynet does not fetch the voice from the web site by itself: free voice sites do not let programs in, so this is done by hand.
+To make a voice file (on the Drops tab or in Add Audio File):
+
+1. Press **1 Copy words**. The words go on the clipboard, so you can paste them again when you try another voice.
+2. Press **2 Open voice site**. A free text to voice web site opens. Click in its big text box and paste (Ctrl+V, or ⌘+V on a Mac). Pick a voice from its list (like US English / Joanna), press **Read** to hear it, then press **Download as MP3**. Not the voice you want? Pick another and paste again.
+3. Press **3 Put the file here**. Your files open, most often at Downloads: pick the MP3 you just downloaded. In Add Audio File you can pick several at once (hold Ctrl, or ⌘ on a Mac) when you tried several voices: each gets **▶** to hear it, and **Use this one** copies only that one. Skynet copies it into `media/Audio/Hops`. On the Drops tab it gets the alert's own name; in Add Audio File it gets the name in **Save as** (change it if you like) and is picked in Audio File.
+
+A browser can't open your Downloads folder or move a file there by itself, so you pick the file, and Skynet copies it. The one in Downloads stays there: delete it if you like. Skynet does not fetch the voice from the web site by itself either: free voice sites do not let programs in, so this is done by hand.
 
 ## Recipe defaults
 

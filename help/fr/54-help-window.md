@@ -1,6 +1,6 @@
 # L'aide dans sa propre fenêtre {#help-in-its-own-window}
 
-L'aide s'ouvre dans une **fenêtre à elle**, pour que vous puissiez lire les étapes dans une fenêtre et les faire sur le Brew Panel dans l'autre, sans faire des allers-retours.
+L'aide s'ouvre dans une **fenêtre à elle**, pour que vous puissiez lire les étapes dans une fenêtre et les faire sur le Skynet Panel dans l'autre, sans faire des allers-retours.
 
 ## Ouvrir l'aide {#opening-help}
 

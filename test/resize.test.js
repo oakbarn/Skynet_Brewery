@@ -55,3 +55,5 @@ assert.ok(app.includes('rcBrewLengthBox(rc, u, vol, V, changed)') && app.include
 assert.ok(app.includes('rcResizeTo(rc, +rc.volumes.batchLiters, fromEff, rcEff(rc), changed)'));
 for (const f of ['help/99-recipe-tab.md', 'help/fr/99-recipe-tab.md'].map(x => path.join(ROOT, x))) assert.ok(/Resize/.test(fs.readFileSync(f, 'utf8')), f);
 console.log('resize tests passed');
+// tablets, packs and items show to the nearest half on the Drops tab and the alerts, any letter case (2026-12-17)
+{ const { miscShow } = await import('../public/recipecalc.js'); const a = (await import('node:assert/strict')).default; a.deepEqual(miscShow(1.364, 'Items'), [1.5, 'Items']); a.deepEqual(miscShow(0.2, 'tablet'), [0.5, 'tablet']); }

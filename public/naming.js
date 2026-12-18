@@ -6,7 +6,7 @@
 // Device name (Fritz, 2026-10-23; single _ 2026-11-05; General Type@ 2026-11-11): InterfaceID_Port_GeneralType@TypeID_ParsedLabel_TabID,
 //   e.g. MB_25_DO@Valve_E_Fly~Sparge~In_SP from the Label "Fly/Sparge In". The Label itself is left as typed; only the name uses the parsed Label.
 import { boardOf, linkOf } from './links.js';
-import { BOARD_INFO, analogPins, analogLabel } from './boards.js';
+import { BOARD_INFO, analogPins, analogLabel, wroomOf, wroverOf, WROVER_PINS, WROVER_REFUSED } from './boards.js';
 import { TYPE_METHOD } from './heatmethod.js';
 import { plainLetters } from './letters.js';
 
@@ -158,8 +158,12 @@ export const nextOneWireCircuit = d => Math.max(0, +d?.oneWireLast || 0, ...(Arr
 // type: the Device's type (digitalOut ...). With no type the Type part is the Device Type ID alone.
 export function suggestName({ iface, port, code, type, label, tab } = {}) {
   // a 1-Wire probe (Rule 6.37): its Index ID, the Label and the Tab: BM1w1_1_HLT_BH (no Port or Type part: the 1w says what it is)
-  if (isOneWirePort(port)) return [`${String(iface ?? '').trim()}${port}`, parseLabel(label), tab].map(x => String(x ?? '').trim()).filter(Boolean).join('_');
-  return [iface, port, nameType(type, code), parseLabel(label), tab].map(x => String(x ?? '').trim()).filter(Boolean).join('_');
+  // A name never starts with a number (OakBarn Brewery, 2026-12-18: "OK how about One-Wire"): with no Interface ID the 1-Wire Index is
+  // written OneWire1_4, a Port P17 (normally the Interface ID comes first: LR1w1_4_Ferm1~Temp_FE)
+  const id = String(iface ?? '').trim();
+  if (isOneWirePort(port)) return [id ? `${id}${port}` : String(port).replace(/^1w/, 'OneWire'), parseLabel(label), tab].map(x => String(x ?? '').trim()).filter(Boolean).join('_');
+  const p = String(port ?? '').trim();
+  return [id, !id && /^\d/.test(p) ? `P${p}` : p, nameType(type, code), parseLabel(label), tab].map(x => String(x ?? '').trim()).filter(Boolean).join('_');
 }
 // Device General Type (Fritz, 2026-11-04, Rule 18.18): shown at the start of a Device Type, e.g. DO@Pump. The Device keeps its type
 // (digitalOut ...) and Device Type ID (Pump) as they are saved.
@@ -467,7 +471,7 @@ export function busCheck(el, elements, devices) {
   // takes an Ethernet shield, not only the Mega (OakBarn Brewery, 2026-11-19: yes)
   const dev = (devices ?? []).find(d => d.name === iface);
   if (mine.includes(SD_PIN) && iface && sdBoard(P)) return { warn: SD_WARNING + (adv ? '\n\n' + adv.warn : ''), pin: adv?.pin };
-  const pw = P.pinWarn && mine.map(p => P.pinWarn[p]).find(Boolean);      // ESP32 GPIO16 and GPIO17 (WROVER boards)
+  const pw = P.pinWarn && !wroomOf(dev) && mine.map(p => P.pinWarn[p]).find(Boolean);      // ESP32 GPIO16 and GPIO17 (WROVER boards); none on a known WROOM board
   if (pw) return { warn: pw + (adv ? '\n\n' + adv.warn : ''), pin: adv?.pin };
   if (P.opta && iface) {      // Rule 6.36: one warning when a Device is put on an Opta (what has to be added, see Help 206)
     const r = mine.find(p => !P.inputOnly.includes(p)), a = el.type === 'analogIn' && mine.find(p => P.inputOnly.includes(p)), at = P.label(mine[0] ?? 'I1');
@@ -516,7 +520,9 @@ const keepsFew = (P, list) => !(P.pwmAll && list === P.pwm) && !P.pins.filter(p 
 // A Pi makes PWM on every pin, but GPIO 12, 13, 18 and 19 have the hardware PWM (OakBarn Brewery, 2026-11-19: mark them too).
 export const isPwmPin = (p, board) => { const P = pinProfile(board); return (keepsFew(P, P.pwm) && P.pwm.includes(String(p))) || !!P.truePwm?.includes(String(p)); };
 export const pinProfile = board => PROFILES[board] || PROFILES.mega;
-const profileOf = (el, devices) => pinProfile(boardOf((devices ?? []).find(d => d.name === el.device)));
+// a WROVER ESP32 (its Interface's ESP32 Module, OakBarn Brewery 2026-12-17): GPIO16 and GPIO17 are not its Ports at all, so never offered
+const profileOf = (el, devices) => { const d = (devices ?? []).find(x => x.name === el.device), P = pinProfile(boardOf(d));
+  return wroverOf(d) ? { ...P, wrover: true, pins: P.pins.filter(p => !WROVER_PINS.includes(p)), avoid: P.avoid.filter(p => !WROVER_PINS.includes(p)) } : P; };
 // can this Device's Port make true PWM? (a Mega: D2-D13, D44-D46; a Pi: every pin). A PWM Pump on another pin runs On/Off only.
 export const canTruePwm = (el, devices) => profileOf(el, devices).pwm.includes(String(el?.channel ?? ''));
 // How a pin is shown in the pin picker: D5 (PWM) on a Mega, GPIO17 on a Pi, A3 = pin 57 (BruControl) for Mega analog pins.
@@ -543,6 +549,7 @@ export const OUTPUT_TYPES = ['digitalOut', 'pwmOut', 'analogOut', 'dutyCycle', '
 function boardDeviceError(el, mine, P) {
   const name = BOARD_INFO[P.board]?.name || P.board, an = analogPins(P);
   const off = mine.find(p => !/^ADS\d$/.test(p) && !P.pins.includes(p) && !an.some(a => a === p || String(54 + +a.slice(1)) === p));
+  if (off !== undefined && P.wrover && WROVER_PINS.includes(off)) return WROVER_REFUSED(off);
   if (off !== undefined) return `${/^\d+$/.test(off) ? P.label(off).replace(/ \(.*$/, '') : off} is not a Port you can use on an ${name}. Pick one from the Port list.`;
   const ro = OUTPUT_TYPES.includes(el.type) && mine.find(p => P.inputOnly.includes(p));
   if (ro) return `${P.label(ro)} on an ${name} can only read (an input). Put this output on another Port.`;
@@ -676,6 +683,8 @@ export const WIDGET_TYPE_IDS = {
   soundPlayer: 'AUD', switch: 'SW', pushButton: 'PB', pulseButton: 'PL', led: 'LED', manualValve: 'MV', tapValve: 'TWV',
   alarm: 'ALM', override: 'OVR', chart: 'GPH',      // the Graph Widget (was Chart, CHT; Rule 1.26)
 };
+// the Video Widget (OakBarn Brewery, 2026-12-17, Rule 7.28): wgt_VID_Intro_BH. Added on its own line, like the Manual Pump Widget below.
+Object.defineProperty(WIDGET_TYPE_IDS, 'videoWidget', { value: 'VID', enumerable: false });
 // the Type of a Widget: by its type (an element) or its kind (a Text, an Override); a Manual Valve is an IP fitting (tap: a Tap
 // Water Valve, TWV)
 export function widgetTypeId(e, tap = false) {

@@ -1,5 +1,5 @@
 import { addEyes } from './eye.js';
-import { BOARD_INFO } from './boards.js';
+import { BOARD_INFO, ESP32_MODULES, MODULE_TIP, moduleSave, WROVER_PINS, wroverOf } from './boards.js';
 import { helpLinkOk, preloadHelpIndex } from './brokenlink.js';
 import { addKey } from './genpw.js';
 import { DIRS, ARMS, dirOf, onAngle, angledEnd, alongLine, inLine, fitFor, splitAt, fitOnPipe, cutPieces, takeNeighbour, pipeLine, sameSize, boxPoint, cutHose, sightGlassSvg, sgRatio, sgLength, SG_BODY, SG_INCH, SG_H, SG_DEFAULT, SG_MIN, SG_MAX } from './pipefit.js';
@@ -40,13 +40,13 @@ import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { SHIELDS, shieldFits, shieldSave, shieldWarning, RUN_AMPS_TIP } from './unishield.js';      // the BruControl MEGA UniShield (Rule 6.47)
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, startTabFor, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, cloneName, cloneNumber, widgetTypeId, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe } from './recipeinterview.js';
-import { useDefaultOf, vesselCountOf, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfFirst, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, buildNameStart, buildNameCheck, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, INCH_FRACTIONS, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, endWords, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, GAS_BURNER_PICS, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, nextExtraProbe, mfPlanOf, onePotFill, onePotStart, PLAN_FIXED, PLAN_FIXED_TIP, vesselBoxClean, processPickRows, processPickMissing, designationPops, importHotVessels, importFermVessels, importVesselWords, importPumpItems, importPumpWords, importPumpOf, importLeft, importPickAnswers, aioRolesOf, aioPumpOf, aioHasPump, AIO_PUMP_MODEL } from './setupinterview.js';
+import { useDefaultOf, vesselCountOf, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfFirst, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, buildNameStart, buildNameCheck, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, INCH_FRACTIONS, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, endWords, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, GAS_BURNER_PICS, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, HAND_LIT, HAND_LITS, nextExtraProbe, mfPlanOf, onePotFill, onePotStart, PLAN_FIXED, PLAN_FIXED_TIP, vesselBoxClean, processPickRows, processPickMissing, designationPops, importHotVessels, importFermVessels, importVesselWords, importPumpItems, importPumpWords, importPumpOf, importLeft, importAskFor, importSkyAsk, importFermAsk, importPickAnswers, aioRolesOf, aioPumpOf, aioHasPump, AIO_PUMP_MODEL, startOverDefaults, START_OVER_WARN, START_OVER_PARAS, START_OVER_TIP } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
 import { isImmersion, takesChiller, spotIn, unbundle } from './chillmove.js';      // move an Immersion Chiller by hand (Rule 5.42)
 import { PASTE_WHAT, pastePieces, pastePlan, applyRenames, numberChanges } from './eqpaste.js';      // Paste a profile onto a Tab (Rule 19.6 #2)
-import { fileOf, folderOf, joinPath, pickLabel, isSkynetMedia, mediaDefaults, isLink as isWebLink, DEFAULT_WORDS, userFolderError, audioPicFor } from './mediapaths.js';
+import { fileOf, folderOf, joinPath, pickLabel, isSkynetMedia, mediaDefaults, isLink as isWebLink, DEFAULT_WORDS, userFolderError, audioPicFor, USER_VIDEO } from './mediapaths.js';
 import { VAR_KINDS, isVarKind, samplesToAdd } from './gkinds.js';
 import { TIME_FORMATS, DATETIME_FORMATS, formatChoices, formatTime, formatDateTime } from './timeformat.js';
 import { cleanApiName, apiNameProblem, apiNameOwner, apiNameItems, apiFromLabel, tabHasVoice, tabVoiceDefault, tabVoiceOf, tabVoiceProblem } from './apiname.js';
@@ -56,6 +56,7 @@ import { ICECAN_SIZE, ICECAN_FLOW, iceCanPic } from './icecan.js';      // the I
 import { reportDialog } from './report.js';      // 🐞 Report a problem (Rule 2.61)
 import { MANUAL_PUMP_TYPE, isManualPump, isConfirmation, byHandWords, CONFIRM_TIP, MONITOR_NOTE } from './confirm.js';
 import { PROCESS_WIDGET_TYPE, PROCESS_WIDGET_WORD, PROCESS_WIDGET_SIZE, PROCESS_TIPS, isProcessWidget, processState, processButton, processPicture } from './processwidget.js';
+import { VIDEO_TYPE, VIDEO_WORD, VIDEO_FILE, VIDEO_TYPES_TEXT, isVideo, videoMuted } from './videowidget.js';      // the Video Widget (Rule 7.28)
 import { ON_PRESS, ON_PRESS_TIPS, pressProcessOf, pressNeedsProcess } from './onpress.js';      // a DIN button's On Press (Rule 6.38)
 import { BOARDS, connChoices, wifiBoard, connOf, LINK_NAMES, boardOf, linkOf, isHeating, rating, heatingLinkWarning, LOST_LINK, lostLinkSec } from './links.js';
 import { CONNECTION_STANDARDS, textSize, stdShort, FITTING_KINDS, FITTING_SLOTS, THERMOWELL_POS, FITTING_PORTS, TEMPLATE_KINDS, VESSEL_KINDS, nameProblem, copyName, bundleName, fittingEnds, fittingPortStd, isCapOnly, isVesselWidget, isIntegratedVessel, vesselBase, isUserBundledVessel, keepDeviceFixed, DEVICE_FIXED } from './templates.js';
@@ -65,7 +66,7 @@ import { copyTabProfile } from './tabprofile.js';      // a Tab Profile is copie
 import { tabPieces, copyTab, nextFree, processesUsing, processCopyName } from './copytab.js';
 import { skyConfirm } from './skyconfirm.js';      // the one shared Skynet confirm box (Rule 2.64)
 import { ifaceUse, useNames, inUse, moveIface, pinsShown, removeTip, devicesOffBoard } from './ifaceremove.js';      // Removing an Interface safely (Panel Updates entry 29, Rule 2.63)      // Copy a whole Tab on New tab (Rule 4.8)
-import { portsFromFile, itemPortWords, itemFits, importPortsClean, putIfaces, typedIfaces, sharedPorts, hysName, VESSEL_ROLES, vesselPartItems, vesselPartOrder, vesselNames, rolePicks, matchChoices, namePicks, roleGuesses, vesselTickable, followLeaders, isContactor, repeatedUses, repeatedWords, ONOFF_KINDS, onOffItems, kindGuesses, startLabel, startVoice, voiceFromLabel, voiceProblems, clearVoiceClashes, importSuggested, tidyLabel as ivTidyLabel, pickedItem, startFromItem, importPortOptions, itemOfPort, vesselProposal, proposalAnswers, gridItems, gridModelFromImport, keptItems } from './importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
+import { portsFromFile, itemPortWords, itemFits, importPortsClean, putIfaces, typedIfaces, sharedPorts, hysName, VESSEL_ROLES, vesselPartItems, vesselPartOrder, vesselNames, rolePicks, matchChoices, namePicks, roleGuesses, vesselTickable, followLeaders, isContactor, repeatedUses, pickLists, fermentorsOf, fermGuesses, PART_ROLES, repeatedWords, ONOFF_KINDS, onOffItems, kindGuesses, startLabel, startVoice, voiceFromLabel, voiceProblems, clearVoiceClashes, importSuggested, tidyLabel as ivTidyLabel, pickedItem, startFromItem, importPortOptions, itemOfPort, vesselProposal, proposalAnswers, gridItems, gridModelFromImport, keptItems } from './importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
 import { wiringRows, wiringKind, portChoices, portFree, owChoiceText, owChoiceOf, wiredAs, rowProblem, applyWiring, portLocked, saveAsStart, saveAsCheck } from './wiring.js';      // the Wiring Table (Rule 6.43, Save as a Schema Rule 6.45)
 import { roleMatch, brewJobDevice } from './rolematch.js';      // Brew Process jobs from what each vessel is (Rule 6.44)
 import { pipeCrossings, crossBox, CROSS_EDGE } from './pipecross.js';      // a pipe crossing with no joint never looks joined (Rule 5.44)
@@ -85,7 +86,7 @@ import { qNeedsTurn, qShow, qUnitShown, qBoxShow, qBoxBack, qtyFamily, METRIC_PR
 import { EQUIP_FIELDS, deltaC, UNIT_SYSTEMS, VESSEL_TYPES, HEAT_KINDS, heatKindsFor, VALVE_SERVICE, SPARGE, MASH_STEPS, brewVolumes, volUnit, tempUnit, firstOfType, HOP_STANDS, hopStands, standOf, standReady } from './brewcalc.js';
 import { openLink } from './extlinks.js';
 import { errSplit, whyOf } from './errorfix.js';      // the Error Log entry's words in two (Error Text PDF, 2026-11-25)
-// Brew Panel browser app (plain JavaScript, works in Chrome, Edge, Safari, Firefox, DuckDuckGo)
+// Skynet Panel browser app (plain JavaScript, works in Chrome, Edge, Safari, Firefox, DuckDuckGo)
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const h = (tag, attrs = {}, ...kids) => {
@@ -162,7 +163,7 @@ function renderBrainNotices(list = brainList) {
 // A Process that stopped on an error (Rule 10.14; OakBarn Brewery, 2026-11-25: "leave up to the User to Resume"; "I could just re route
 // through the RIMS"). Everything stays as it is. On every screen until a brewer picks: ▶ Resume runs the line again (a pump, valve or heater
 // fixed or swapped), ⏭ Skip goes on at the next line (worked around it), ✕ leaves it stopped. It may stop on the same line again: Resume again.
-let errorAutoTick = null, errorStopMini = {}, errorIgnoreAsk = {};      // errorStopMini: pop-ups made small on this screen while the Process Editor is used
+let errorAutoTick = null, errorStopMini = {}, errorIgnoreAsk = {}, errorFixText = {};      // errorFixText: what is typed in a pop-up's fix box      // errorStopMini: pop-ups made small on this screen while the Process Editor is used
 // the pop-up's choices (OakBarn Brewery, 2026-11-26: "1: Fix hardware 2: Fix Process code 3. Ignore same Error in any Process, Skip this
 // Line and Proceed"; "Resume ... needs to start one line past 77 (line 78)"). The first time an error happens Skynet always waits.
 function errorStopNotices() {
@@ -183,10 +184,22 @@ function errorStopNotices() {
       op ? h('button', { class: 'resumeBtn', title: `Run line ${n.line} of the saved Process again and go on from there`, onclick: go(n, { skip: false }) }, `🔧 Try line ${n.line} again`) : null,
       h('button', { title: 'Show all the choices again', onclick: () => { delete errorStopMini[n.process]; renderBrainNotices(); } }, '▾ More'));
     const secs = n.auto ? Math.max(0, Math.ceil((n.auto.at - Date.now()) / 1000)) : 0;
+    // the fix box (OakBarn Brewery, 2026-12-17: "The error message in a code should allow for the user to provide an immediate fix or
+    // ignore"; "the fix should re run the code from the fix point including the fix"): an Admin types the fixed line here, and
+    // ✔ Save and run from line N saves it (only when it passes the Check) and runs the Process from that line with the fix
+    const key = `${n.process}|${n.line}|${n.since}`;
+    const fixBox = can('admin') && !n.auto && !errorIgnoreAsk[n.process] ? h('span', { class: 'errFixRow' },
+      h('label', {}, `Line ${n.line}:`),
+      h('input', { type: 'text', class: 'errFixLine', spellcheck: 'false', value: errorFixText[key] ?? n.lineText, title: `Type the fixed line ${n.line} here`,
+        oninput: e => { errorFixText[key] = e.target.value; }, onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); e.target.nextSibling?.click(); } } }),
+      h('button', { class: 'resumeBtn', title: n.notStarted ? `Save this line in place of line ${n.line}, then start the Process` : `Save this line in place of line ${n.line}, then run the Process from line ${n.line} with the fix`,
+        onclick: e => { const b = e.target, t = b.previousSibling.value; b.disabled = true; api('POST', `/ui/scripts/${encodeURIComponent(n.process)}/fixline`, { text: t }).then(() => { delete errorFixText[key]; }).catch(err => { b.disabled = false; alertBar(err.message); }); } },
+        n.notStarted ? '✔ Save and start' : `✔ Save and run from line ${n.line}`)) : null;
     return h('div', { class: 'brainNotice errorStop', role: 'alert' },
-      h('span', { style: 'white-space:pre-line' }, `⚠ ${n.process} stopped on an error, line ${n.line}: ${n.msg}\n${whyOf(n.msg) ? 'Why: ' + whyOf(n.msg) + '\n' : ''}${n.lineText}\n`,
+      h('span', { style: 'white-space:pre-line' }, `⚠ ${n.process} ${n.notStarted ? 'did not start' : 'stopped'} on an error, line ${n.line}: ${n.msg}\n${whyOf(n.msg) ? 'Why: ' + whyOf(n.msg) + '\n' : ''}${n.lineText}\n`,
         n.auto ? h('b', {}, `Auto ${n.auto.skip ? 'Resume at the next line' : 'Try again'} in ${secs} s (picked for this error the first time). Hold to stop it.`)
-          : 'Everything is left as it is. It is also on ☰ Menu > 🔧 Fix before next Brew Day.',
+          : n.notStarted ? 'Nothing was run. It is also on ☰ Menu > 🔧 Fix before next Brew Day.' : 'Everything is left as it is. It is also on ☰ Menu > 🔧 Fix before next Brew Day.',
+        fixBox,
         // ⏭ Ignore asks once: the brewer clicks that they take responsibility (OakBarn Brewery, 2026-11-26: "Maybe Have to Click a Key
         // that they take Resposibility"); Cancel leaves it stopped, with the choices again
         op && !n.auto && errorIgnoreAsk[n.process] ? h('div', { class: 'errAutoWarn' },
@@ -195,9 +208,10 @@ function errorStopNotices() {
             h('button', { class: 'resumeBtn', title: 'Ignore this error and go on at the next line', onclick: e => { delete errorIgnoreAsk[n.process]; go(n, { skip: true, ignore: true })(e); } }, '✔ I take responsibility'),
             h('button', { title: 'Do not ignore it: it stays stopped, and the choices show again', onclick: () => { delete errorIgnoreAsk[n.process]; renderBrainNotices(); } }, 'Cancel'))) :
         op && !n.auto ? h('span', { class: 'errBtnRow' },
-          h('button', { class: 'resumeBtn', title: `You fixed or swapped what failed (a pump, valve or heater): run line ${n.line} again and go on from there`, onclick: go(n, { skip: false }) }, `🔧 Fixed hardware: try line ${n.line} again`),
+          n.notStarted ? h('button', { class: 'resumeBtn', title: 'Check the Process again and start it (after a fix somewhere else)', onclick: go(n, { skip: false }) }, '🔧 Try again')
+            : h('button', { class: 'resumeBtn', title: `You fixed or swapped what failed (a pump, valve or heater): run line ${n.line} again and go on from there`, onclick: go(n, { skip: false }) }, `🔧 Fixed hardware: try line ${n.line} again`),
           h('button', { class: 'resumeBtn', title: `Open this Process in the Process Editor at line ${n.line}. Fix it and Save, then press Try again here`, onclick: guard(fixCode(n)) }, '✎ Fix Process code'),
-          h('button', { class: 'resumeBtn', title: `Go on at the line after line ${n.line} (line ${n.line} is left out)`, onclick: go(n, { skip: true }) }, '▶ Resume at the next line'),
+          h('button', { class: 'resumeBtn', title: n.notStarted ? `Start the Process with line ${n.line} left out` : `Go on at the line after line ${n.line} (line ${n.line} is left out)`, onclick: go(n, { skip: true }) }, n.notStarted ? `▶ Start without line ${n.line}` : '▶ Resume at the next line'),
           h('button', { class: 'resumeBtn', title: 'Leave this line out and go on. From now on this same error, in any Process, is left out with no pop-up (still on the Error Log) until the Brain restarts', onclick: () => { errorIgnoreAsk[n.process] = true; renderBrainNotices(); } }, '⏭ Ignore this error in any Process and go on')) : null),
       op && n.auto ? h('button', { class: 'resumeBtn', title: 'Stop the countdown: it waits for you, like the first time', onclick: () => api('POST', '/ui/errorstop/hold', { process: n.process }).catch(e => alertBar(e.message)) }, '⏸ Hold') : null,
       h('button', { title: 'Leave it stopped and close this on every screen', onclick: () => api('POST', '/ui/errorstop/close', { process: n.process }).catch(e => alertBar(e.message)) }, '✕'));
@@ -248,6 +262,9 @@ function bluePopup(title, lines, cls = 'blue') {      // cls 'bad': the red one 
     h('div', { class: 'boilAskText' }, h('b', {}, title), ...lines.map(l => h('div', {}, l)), h('div', { class: 'boilAskAck' }, h('button', { type: 'button', onclick: shut }, '✔ Acknowledge')))));
   document.body.append(box); raiseOnTop(box);
 }
+// a Save refused (a Device or Widget box): the reason on the red pop-up, there until ✔ Acknowledge or ✕ (OakBarn Brewery, 2026-12-16:
+// "that red pop up was way too fast I could not read it. This type of warning needs an acknowledgement to close"; Rule 2.74)
+const saveRefused = msg => bluePopup('Not saved', [msg], 'bad');
 function boilAskOnStart(name) {
   if (!isBoilProc(name) || !can('operator')) return;
   let box = document.getElementById('boilAskBox');
@@ -270,6 +287,33 @@ function boilAskOnStart(name) {
 // A Manual Valve Widget is asked for on a bar at the top instead (not a pop-up that covers the Tab): the valve blinks on its
 // Tab, and clicking it there is the confirm. The Process goes on once it shows the way the Process asked for.
 const mvAsked = g => (S?.valves || []).some(a => a.widget && a.name === g.name);
+// Testing mode (OakBarn Brewery, 2026-12-18: "Also need a way when in testing mode, to restart current process"; "Two Buttons Either
+// One"): while a Testing switch on the Tab showing (wgt_SW_Testing_...) is On, a bar at the bottom left has ↻ Restart Step (the running
+// Process starts again at the start of the step it is on, with its variables) and ↻ Restart Process (it starts over from its first line).
+// The Process is the running one a Process Widget on this Tab starts (the Brew Day), else the first running Process that is not a Looper.
+const TESTING_STEP_TIP = 'Restart Step: the running Process starts again at the start of the step it is on';
+const TESTING_PROC_TIP = 'Restart Process: the running Process stops and starts over from its first line';
+function testingProcess() {
+  const ws = wsName, run = (S?.scripts || []).filter(x => x.state === 'running' && x.cls !== 'looper');
+  const mine = new Set(L()?.graphics?.filter(g => g.workspace === ws && isProcessWidget(g)).map(g => String(g.process ?? '').trim()) ?? []);
+  return run.find(x => mine.has(x.name)) ?? run[0] ?? null;
+}
+function renderTestingBar() {
+  if (!S?.config) return;
+  const on = !editing && !menuTab && (L()?.elements || []).some(e => e.workspace === wsName && /^wgt_SW_Testing_/i.test(e.name) && isOn(e.name));
+  const p = on && can('operator') ? testingProcess() : null;
+  let bar = $('#testingBar');
+  if (!p) { bar?.remove(); return; }
+  const key = `${p.name}|${p.step?.name ?? ''}`;
+  if (bar?.dataset.key === key) return;
+  if (!bar) { bar = h('div', { id: 'testingBar', class: 'testingBar', role: 'toolbar' }); document.body.append(bar); }
+  bar.dataset.key = key;
+  const go = (act, what) => guard(async () => { const r = await api('POST', `/ui/scripts/${encodeURIComponent(p.name)}/${act}`); toast(r?.ok === false ? `${p.name}: ${r.msg}` : `${p.name}: ${what}`, r?.ok === false); });
+  bar.replaceChildren(h('span', { class: 'testingWord' }, `🧪 ${p.name}${p.step?.name ? `: ${p.step.name}` : ''}`),
+    h('button', { type: 'button', title: TESTING_STEP_TIP, onclick: go('restartstep', p.step?.name ? `step "${p.step.name}" again` : 'started over') }, '↻ Restart Step'),
+    h('button', { type: 'button', title: TESTING_PROC_TIP, onclick: go('restart', 'started over') }, '↻ Restart Process'));
+}
+setInterval(renderTestingBar, 500);
 function renderValves(all = []) {
   renderMvAsks(all.filter(a => a.widget || a.free));
   renderReadings(all.filter(a => a.reading));
@@ -278,7 +322,7 @@ function renderValves(all = []) {
   for (const n of $$('#ws .gfx.ip[data-fit="manualValve"]')) { const g = L().graphics.find(x => x.id === n.dataset.gid); n.classList.toggle('mvAsk', !!g && mvAsked(g)); }
   let d = $('#valveDlg');
   if (!list.length) { if (d?.open) d.close(); return; }
-  if (!d) { d = h('dialog', { id: 'valveDlg', class: 'valveDlg', 'data-nomenu': true }); d.addEventListener('cancel', e => e.preventDefault()); document.body.append(d); }
+  if (!d) { d = h('dialog', { id: 'valveDlg', class: 'valveDlg', 'data-nomenu': true }); d.addEventListener('cancel', e => e.preventDefault()); document.body.append(d); dlgMovable(d); }
   d.innerHTML = '';
   d.append(h('h3', {}, list.every(a => a.ask) ? '📋 Brew Day' : list.every(a => a.hose) ? '🔗 Quick Disconnect hose' : list.every(a => !a.say || ['OPEN', 'CLOSE'].includes(a.say)) ? '✋ Manual valve' : '✋ By hand'), ...list.map(a => a.hose ? h('div', { class: 'valveAsk' },
     // Hose_1.connect = QD_1 in a Process (Rule 5.34): the hose is already drawn there; a person moves the real one and presses Done
@@ -308,6 +352,64 @@ function renderValves(all = []) {
       ? h('button', { class: 'primary', onclick: guard(() => api('POST', '/ui/valve/confirm', { name: a.name })) }, `Done: it is ${a.is || (a.open ? 'open' : 'closed')}`)
       : h('span', { class: 'muted' }, 'An operator or admin must press Done.')))));
   if (!d.open) d.showModal();
+  // a manifold check (Rule 16.17) opens away from its Set's valves, unless it was already dragged somewhere
+  const mani = list.find(a => a.mani)?.mani, key = mani?.join('|') ?? '';
+  if (!d._moved && key !== d._placedFor) { dlgPlace(d); d._placedFor = key; if (mani) placeAwaySoon(d, mani, key); }
+}
+// the Tab may not be drawn yet (the screen just opened): try again for a few seconds, unless the pop-up was moved or changed by then
+function placeAwaySoon(d, mani, key, n = 0) {
+  if (!d.open || d._moved || d._placedFor !== key) return;
+  if (!placeAway(d, mani) && n < 20) setTimeout(() => placeAwaySoon(d, mani, key, n + 1), 250);
+}
+// Brew Day pop-ups keep the Tab in sight (OakBarn Brewery, 2026-12-17, the "Tap Water to HLT" check over the valves: "Cannot see the
+// manifold"): a manifold check opens on the side of the screen away from its Set's valves, and every one of these pop-ups can be dragged
+// by its title line to anywhere on the screen. It is still on top (Rule 18.53); the next pop-up opens in its own place again.
+function dlgMovable(d) {
+  d.addEventListener('close', () => { d._moved = false; d._placedFor = undefined; dlgPlace(d); });
+  d.addEventListener('pointerdown', ev => {
+    const t = ev.target.closest('h3');
+    if (!t || ev.button || ev.target.closest('button')) return;
+    ev.preventDefault();
+    const b = d.getBoundingClientRect(), dx = ev.clientX - b.left, dy = ev.clientY - b.top;
+    t.setPointerCapture(ev.pointerId);
+    const move = e => { d._moved = true; dlgPlace(d, e.clientX - dx, e.clientY - dy); };
+    const up = () => { t.removeEventListener('pointermove', move); t.removeEventListener('pointerup', up); t.removeEventListener('pointercancel', up); };
+    t.addEventListener('pointermove', move); t.addEventListener('pointerup', up); t.addEventListener('pointercancel', up);
+  });
+}
+// put a pop-up at x, y (kept on the screen); no x: back to the middle
+function dlgPlace(d, x, y) {
+  if (x == null) { for (const k of ['margin', 'inset', 'left', 'top']) d.style.removeProperty(k); return; }
+  const pad = 8, w = d.offsetWidth, ht = d.offsetHeight;
+  x = Math.max(pad, Math.min(x, innerWidth - w - pad)); y = Math.max(pad, Math.min(y, innerHeight - ht - pad));
+  Object.assign(d.style, { margin: '0', inset: 'auto', left: Math.round(x) + 'px', top: Math.round(y) + 'px' });
+}
+// where the valves named are on the screen now (Devices, their Clones, Manual Valve Widgets): one box round them all, or null
+function maniRect(names) {
+  const want = new Set(names), gids = new Set((L().graphics || []).filter(g => want.has(g.name)).map(g => g.id));
+  let r = null;
+  for (const n of $$('#ws .el[data-name], #ws .gfx[data-gid]')) {
+    if (!(want.has(n.dataset.name) || want.has(n.dataset.clone) || gids.has(n.dataset.gid))) continue;
+    const b = n.getBoundingClientRect();
+    if (!b.width || !b.height || b.right < 0 || b.bottom < 0 || b.left > innerWidth || b.top > innerHeight) continue;
+    r = r ? { l: Math.min(r.l, b.left), t: Math.min(r.t, b.top), r: Math.max(r.r, b.right), b: Math.max(r.b, b.bottom) } : { l: b.left, t: b.top, r: b.right, b: b.bottom };
+  }
+  return r;
+}
+// the corner or edge of the screen where the pop-up covers the least of those valves (then the one farthest from them)
+function placeAway(d, names) {
+  const r = maniRect(names);
+  if (!r) return false;      // not on this Tab: it stays in the middle
+  const pad = 12, m = 24, w = d.offsetWidth, ht = d.offsetHeight, W = innerWidth, H = innerHeight;
+  const cx = (r.l + r.r) / 2, cy = (r.t + r.b) / 2;
+  let best = null;
+  for (const x of [pad, (W - w) / 2, W - w - pad]) for (const y of [pad, (H - ht) / 2, H - ht - pad]) {
+    const ov = Math.max(0, Math.min(x + w, r.r + m) - Math.max(x, r.l - m)) * Math.max(0, Math.min(y + ht, r.b + m) - Math.max(y, r.t - m));
+    const far = Math.hypot(x + w / 2 - cx, y + ht / 2 - cy);
+    if (!best || ov < best.ov - 1 || (Math.abs(ov - best.ov) <= 1 && far > best.far)) best = { x, y, ov, far };
+  }
+  dlgPlace(d, best.x, best.y);
+  return true;
 }
 // take_reading Name in a Process (OakBarn Brewery, 2026-11-09, Rule 6.25): a gravity read by hand. 1 Refractometer or Glass (a tick box
 // each); a Glass has a wait in minutes for the sample to cool, counted down by the Brain (a bar at the top shows it), then the SG box
@@ -344,7 +446,7 @@ function drawReadings() {
   readKey = key;
   let d = $('#readDlg');
   if (!show.length) { if (d?.open) d.close(); return; }
-  if (!d) { d = h('dialog', { id: 'readDlg', class: 'valveDlg', 'data-nomenu': true }); d.addEventListener('cancel', e => e.preventDefault()); document.body.append(d); }
+  if (!d) { d = h('dialog', { id: 'readDlg', class: 'valveDlg', 'data-nomenu': true }); d.addEventListener('cancel', e => e.preventDefault()); document.body.append(d); dlgMovable(d); }
   d.innerHTML = '';
   const who = can('operator'), noOne = h('span', { class: 'muted' }, 'An operator or admin must answer it.');
   d.append(h('h3', {}, '🧪 Take a Reading'), ...show.map(a => {
@@ -380,6 +482,13 @@ const askTabUp = () => (S?.valves || []).some(a => a.free);
 // Open: a Saved Recipe is opened from the library (the Process goes on at once); any other is a NEW Recipe at its Level, and the
 // Recipe tab opens ("Opens the Recipe Tab"). Then a bar at the top says the Process waits until the Recipe is saved (or IMPORTed there).
 let recipeAsked = new Set();      // the asks this screen already opened the Recipe tab for: they show as the bar, not the pop-up
+// the Process (PreBrew) whose Recipe ask opened the Recipe tab: ✔ Done on the last Recipe tab goes back to it (rcFlowBtn)
+let rcForProcess = null;
+// the Process waits until ✔ Done (OakBarn Brewery, 2026-12-18: "The Process needs to pause until that Done is clicked in the recipe"):
+// a Calculate or Save on the way through the Recipe tabs does not let it go on (lib/engine.js recipeHold)
+// the Recipe asks as the Brain has them now (the hold just set shows on the bar)
+const rcAsksNow = list => (S?.valves || []).some(a => a.recipe) ? S.valves.filter(a => a.recipe) : list;
+async function rcHold(a) { rcForProcess = a.process; await api('POST', '/ui/recipe/hold', { process: a.process }); }
 const NO_RECIPE_SAVED = '__saved__', NO_RECIPE_KEEP = '__keep__';
 function renderRecipeAsks(list) {
   recipeAsked = new Set([...recipeAsked].filter(n => list.some(a => a.name === n)));
@@ -389,7 +498,8 @@ function renderRecipeAsks(list) {
   else {
     if (!bar) { bar = h('div', { id: 'recipeAskBar', class: 'mvAskBar', role: 'status' }); document.body.append(bar); }
     bar.replaceChildren(...wait.map(a => h('div', { class: 'mvAskRow' },
-      h('span', { class: 'valveDo' }, '📋 Recipe: '), h('span', {}, a.oversize ? `Resize it (type the new Brew Length) and press Save on ☰ Menu > Recipe, or IMPORT a new one there. The Process ${a.process} goes on once it fits; still too big, the pop-up comes back.`
+      h('span', { class: 'valveDo' }, '📋 Recipe: '), h('span', {}, a.oversize ? `Resize it or IMPORT a new one on ☰ Menu > Recipe. The Process ${a.process} goes on once the saved Recipe fits.`
+        : a.hold ? `fill it in on ☰ Menu > Recipe, then press ✔ Done on Recipe Steps. The Process ${a.process} waits until then.`
         : `fill it in and press Save on ☰ Menu > Recipe (or IMPORT one there). The Process ${a.process} goes on once it is saved.`),
       h('button', { onclick: () => openMenuTab('recipe') }, 'Recipe tab'),
       h('button', { title: a.oversize ? 'Show the Brew Day choices again' : 'Show the No Recipe Found choices again', onclick: () => { recipeAsked.delete(a.name); renderRecipeAsks(list); } }, 'Choices'))));
@@ -397,7 +507,7 @@ function renderRecipeAsks(list) {
   if (!pop.length) { if (d?.open) d.close(); return; }
   const askKey = pop.map(a => a.name + (a.oversize ? ':oversize' : '')).join('|');      // the too-big pop-up has the same name as No Recipe Found
   if (d?.open && d.dataset.key === askKey) return;      // already showing: a choice being made stays as it is
-  if (!d) { d = h('dialog', { id: 'recipeAskDlg', class: 'valveDlg', 'data-nomenu': true }); d.addEventListener('cancel', e => e.preventDefault()); document.body.append(d); }
+  if (!d) { d = h('dialog', { id: 'recipeAskDlg', class: 'valveDlg', 'data-nomenu': true }); d.addEventListener('cancel', e => e.preventDefault()); document.body.append(d); dlgMovable(d); }
   d.dataset.key = askKey;
   const a = pop[0], who = can('operator'), def = brewerTypeOf(S.config.brewDefaults);
   if (a.oversize) return recipeOversizeAsk(d, a, list, who);
@@ -415,10 +525,10 @@ function renderRecipeAsks(list) {
     if (pick.value === NO_RECIPE_KEEP) { await api('POST', '/ui/valve/confirm', { name: a.name }); d.close(); return; }
     if (pick.value === NO_RECIPE_SAVED) {
       if (!saved.value) return toast('No saved Recipe yet: pick one of the other choices to make one', true);
-      await api('POST', `/ui/recipes/${saved.value}/open`); d.close(); rcView = null; openMenuTab('recipe'); return toast('Recipe opened');
+      await rcHold(a); await api('POST', `/ui/recipes/${saved.value}/open`); d.close(); recipeAsked.add(a.name); rcView = null; rcSub = 'recipe'; openMenuTab('recipe'); renderRecipeAsks(rcAsksNow(list)); return toast('Recipe opened');
     }
     const t = BREWER_TYPES.find(x => x.key === pick.value) || def;
-    await api('POST', '/ui/recipe/new', { level: t.level }); recipeAsked.add(a.name); d.close(); rcView = null; rcSub = 'recipe'; openMenuTab('recipe'); renderRecipeAsks(list);
+    await rcHold(a); await api('POST', '/ui/recipe/new', { level: t.level }); recipeAsked.add(a.name); d.close(); rcView = null; rcSub = 'recipe'; openMenuTab('recipe'); renderRecipeAsks(rcAsksNow(list));
     toast(`New Recipe, ${t.name}`);
   });
   const stopIt = guard(async () => { await api('POST', `/ui/scripts/${encodeURIComponent(a.process)}/stop`); d.close(); });
@@ -432,7 +542,7 @@ function renderRecipeAsks(list) {
         : `The Process ${a.process} waits until a Recipe is opened, IMPORTed or saved.`),
       h('div', { class: 'bar' }, h('span', { class: 'spacer' }),
         // the Recipe Interview (Rule 17.22): the same Recipe, made by answering questions; the Process goes on once it is made
-        who ? h('button', { title: 'Make the Recipe by answering questions, one page at a time (or IMPORT a file)', onclick: guard(async () => { d.close(); recipeAsked.add(a.name); renderRecipeAsks(list); await recipeInterview(); }) }, '🧭 Recipe Interview') : '',
+        who ? h('button', { title: 'Make the Recipe by answering questions, one page at a time (or IMPORT a file)', onclick: guard(async () => { await rcHold(a); d.close(); recipeAsked.add(a.name); renderRecipeAsks(rcAsksNow(list)); await recipeInterview(); }) }, '🧭 Recipe Interview') : '',
         who ? h('button', { class: 'primary', onclick: open }, 'Open ▶') : h('span', { class: 'muted' }, 'An operator or admin must pick one.'))));
   if (!d.open) d.showModal();
   if (a.pick) d.querySelector('button.primary')?.focus();      // it starts on Open ▶, not the ✕ (Rule 2.83)
@@ -444,7 +554,7 @@ function renderRecipeAsks(list) {
 // No brew anyway ("It has to be B because all calculations are based on both the brewery size and the recipe"): the Brew Day goes on
 // only once the Recipe fits.
 function recipeOversizeAsk(d, a, list, who) {
-  const away = () => { recipeAsked.add(a.name); d.close(); rcView = null; rcSub = 'recipe'; };
+  const away = () => { recipeAsked.add(a.name); d.close(); rcView = null; rcSub = 'recipe'; rcForProcess = a.process; };
   const importNew = () => { away(); rcImportNext = true; openMenuTab('recipe'); renderRecipeAsks(list); };
   const resize = () => {
     away(); openMenuTab('recipe'); renderRecipeAsks(list);
@@ -540,7 +650,7 @@ async function load() {
   if (S.me.role === 'admin' && !touchRun()) load.told = false;
   $('#code').readOnly = !can('admin');
   rememberTheme(applyTheme(document, S.config.theme).key);     // the Look of this Schema (Rule 2.39)
-  $('#title').textContent = S.config.title || 'Skynet Brew Panel';
+  $('#title').textContent = S.config.title || 'Skynet Panel';
   showBreweryName();
   windowTitle();      // the window's title line: the Schema, then Official, the version, the time now and Update available (Panel Update 12)
   showPanelVer();
@@ -559,7 +669,7 @@ async function load() {
   renderAll();
   startupView();
 }
-function renderAll() { renderValves(S.valves); renderOverrides(); renderBrewTimers(S.brewTimers); renderSchemaPick(); renderTabs(); renderMenu(); renderWs(); renderScripts(); renderGlobals(); renderDevices(); renderSettings(); renderMqtt(); renderConsole(); renderSimBar(); }
+function renderAll() { renderValves(S.valves); renderOverrides(); renderBrewTimers(S.brewTimers); renderSchemaPick(); renderTabs(); renderMenu(); renderWs(); renderScripts(); renderGlobals(); renderDevices(); renderSettings(); renderMqtt(); renderConsole(); renderSimBar(); updateBigVideo(); }
 
 // Memory and work (OakBarn Brewery, 2026-11-12: "I would rather it not be a memory hog over speed"):
 // - while this browser tab can't be seen (another tab, minimized, a phone asleep) the Tab's pictures, pipes and the Output
@@ -600,6 +710,7 @@ function connect() {
     const ch = JSON.parse(e.data);
     for (const [n, props] of Object.entries(ch)) S.values[n] = { ...(S.values[n] || {}), ...props };
     updateAlarms();          // the sounds play even while the page can't be seen
+    updateBigVideo();        // a Big screen Video Widget (Rule 7.28) shows over every Tab
     if (document.hidden) { pageStale = true; return; }       // drawn once when the page is seen again
     for (const [n, props] of Object.entries(ch)) { if ('state' in props && S.config.graphics.some(g => isMv(g) && g.name === n)) setMvOpen(n, props.state); else updateEl(n); }
     if (!editing && view === 'workspace' && Object.entries(ch).some(([n, p]) => 'layer' in p || ('active' in p && S.config.elements.some(e => e.type === 'soundPlayer' && e.name === n)))) renderWs();      // a Process changed a Layer Order (Rule 1.29), or an Audio Widget started or stopped (on top while it plays)
@@ -796,6 +907,7 @@ function drawWs() {
   const w = curWs(); const ws = $('#ws');
   if (!w) return;
   if (editing && draft) fitValveBoxes(draft);      // a Skynet side-view valve's box is as long as the valve (Rule 5.29)
+  ws.querySelectorAll('video.vidPlayer').forEach(freeVideo);      // a Video Widget's video stops and lets go of its file before it is redrawn (Rule 7.28)
   ws.querySelectorAll('.el,.gfx,.flowHot,svg.pipeL').forEach(n => { if (!n.closest('.buildMark')) n.remove(); });      // the Watermark keeps its copy (Rule 4.1)
   ws.style.width = (w.width || 1600) + 'px'; ws.style.height = (w.height || 900) + 'px';
   ws.style.backgroundColor = w.color || '';      // its own color: a Tab Profile's is copied into it when picked (Rule 2.62 #9)
@@ -1750,11 +1862,11 @@ const QTY_UNITS_TIP = 'Kept in: the units this sensor is calibrated in (its rang
 const METRIC_PRESSURE_TIP = 'What this pressure shows in when ☰ Menu > Settings > Units is Metric: bar (the start, as a CO2 or keg gauge reads) or kPa. US Standard always shows psi. Only what you see changes: a Process still works in bar (type 50kPa to give kPa).';
 const MANUAL_UNITS_TIP = 'Temperature units: the units its own screen shows, so the pop-up asks for the set point the way you read it. It starts as ☰ Menu > Settings > Units (°F in US Standard). A DigiBoil or Brewzilla screen comes back in °C after every power cycle: switch it back to °F on the vessel, or pick °C here. When this is °F, the pop-up gives the set point in °C as well. Unlike every other temperature, this one does not follow Units.';
 const UNITS = ['°F', '°C', '%', 'psi', 'bar', 'kPa', 'gal', 'L', 'qt', 'oz', 'lb', 'kg', 'g', 'SG', '°P', 'pH', 'gal/min', 'L/min', 'V', 'mA', 's', 'min'];
-const IMG_RE = /\.(png|jpe?g|gif|svg|webp|bmp)$/i, SND_RE = /\.(wav|mp3|ogg|m4a)$/i;
+const IMG_RE = /\.(png|jpe?g|gif|svg|webp|bmp)$/i, SND_RE = /\.(wav|mp3|ogg|m4a|aac|flac)$/i;
 // pictures and sounds already used anywhere in the layout
 function usedPaths(re) {
   const c = draft || S.config;
-  return [...new Set([...c.elements, ...c.graphics, ...c.workspaces].flatMap(o => [o.imageOn, o.imageOff, o.imageOverlay, o.image, o.background, o.sound, ...slotsOf(o).map(n => o[slotKey(n)]), ...(o.sounds || [])])
+  return [...new Set([...c.elements, ...c.graphics, ...c.workspaces].flatMap(o => [o.imageOn, o.imageOff, o.imageOverlay, o.image, o.background, o.sound, ...slotsOf(o).map(n => o[slotKey(n)]), ...(o.sounds || []), ...(isVideo(o) ? [o.path] : [])])
     .filter(p => typeof p === 'string' && (re.test(p) || (re === SND_RE && isLink(p)))))].sort();
 }
 const HEAT_SOURCES = ['None', 'Electric element', 'Gas burner', 'Induction', 'Steam jacket', 'HERMS coil'];
@@ -1776,21 +1888,22 @@ function vList(key) {
   const [c, p] = key.split('.');
   const base = key === 'standard' ? EQ_STANDARDS : key === 'onoff' ? ONOFF_GRAPHICS.map(g => g[1]) : key === 'overlays' ? [...OVERLAY_GRAPHICS.map(g => g[1]), ...mediaPics.filter(onOffPic).sort(), ...inImages(mediaPics).filter(p => !onOffPic(p)).sort()] : key === 'units' ? UNITS : key === 'colors' ? [] :
     key === 'pictures' ? inImages([...ONOFF_GRAPHICS.map(g => g[1]), ...Object.values(EQ).map(c => c.image), ...usedPaths(IMG_RE), ...mediaPics]) :
-    key === 'backgrounds' ? inImages([...mediaPics, ...(draft || S.config).workspaces.map(w => w.background).filter(Boolean)]).sort() : key === 'sounds' ? [...new Set([...mediaSounds, ...usedPaths(SND_RE)])].sort() : key === 'heat' ? HEAT_SOURCES : key === 'vbTypes' ? VB_GENERAL : p === 'types' ? EQ[c]?.types : EQ[c]?.ports[p]?.pos.map(q => q[0]);
+    key === 'backgrounds' ? inImages([...mediaPics, ...(draft || S.config).workspaces.map(w => w.background).filter(Boolean)]).sort() : key === 'sounds' ? [...new Set([...mediaSounds, ...usedPaths(SND_RE)])].sort() : key === 'videos' ? [...new Set([...mediaVideos, ...usedPaths(VIDEO_FILE)])].sort() : key === 'heat' ? HEAT_SOURCES : key === 'vbTypes' ? VB_GENERAL : p === 'types' ? EQ[c]?.types : EQ[c]?.ports[p]?.pos.map(q => q[0]);
   return [...new Set([...(base || []), ...(S.config.vesselLists?.[key] || [])])];
 }
 // Picture lists only offer pictures in media/Images (and its folders); sound lists add what is in media/sounds.
 // Fetched when a dialog needs them.
-let mediaPics = [], mediaSounds = [], picGroups = [], picIds = {};      // picIds: { "Images/Skynet/...": its Skynet Picture number } (Rule 7.22)
+let mediaPics = [], mediaSounds = [], mediaVideos = [], picGroups = [], picIds = {};      // picIds: { "Images/Skynet/...": its Skynet Picture number } (Rule 7.22)
 // a picture typed by hand always lands in media/Images: "pump.png", "/images/pump.png" and "media\Images\pump.png" -> "Images/pump.png"
 const imagesPath = p => 'Images/' + p.replace(/\\/g, '/').replace(/^\/+/, '').replace(/^media\//i, '').replace(/^images\//i, '');
 const inImages = list => [...new Set(list)].filter(p => /^Images\//i.test(p));
 async function loadMediaPictures() {
-  const [pics, snds, grp] = await Promise.all([...['Images', 'sounds'].map(dir => api('GET', `/ui/media/all?root=0&dir=${dir}`).catch(() => null)), api('GET', '/ui/media/groups').catch(() => null)]);
+  const [pics, snds, grp, vids] = await Promise.all([...['Images', 'sounds'].map(dir => api('GET', `/ui/media/all?root=0&dir=${dir}`).catch(() => null)), api('GET', '/ui/media/groups').catch(() => null), api('GET', `/ui/media/all?root=0&dir=${USER_VIDEO}`).catch(() => null)]);
   picGroups = grp?.groups || picGroups;
   mediaPics = (pics?.files || []).filter(f => f.kind === 'picture').map(f => f.use);
   picIds = Object.fromEntries((pics?.files || []).filter(f => f.id).map(f => [f.use, f.id]));
   mediaSounds = (snds?.files || []).filter(f => f.kind === 'sound').map(f => f.use);
+  mediaVideos = (vids?.files || []).filter(f => f.kind === 'video').map(f => f.use);      // the Video Widget's list (Rule 7.28)
 }
 // What a picture or sound list shows for a path (Rule 7.22, 7.23): only the file name, a Skynet picture's number in front
 // ("24 · Overlay_Bolt.svg"), and the folder only when another file in the list has the same name; a web link shows 🌐 and its file
@@ -1882,7 +1995,7 @@ function seatIgniterNode(b) {
   seatIgniter(ig, b); const n = $(`#ws .el[data-name="${CSS.escape(ig.name)}"]`); if (n) place(n, elGeom(ig));
 }
 // the kinds of Igniter, the same words as the vessel's 10B. Igniter (no "(none)": a Device that is an Igniter is one)
-const IGNITER_TYPES = POT_IGNITER.filter(([k]) => k !== 'none');
+const IGNITER_TYPES = POT_IGNITER.filter(([k]) => k !== 'none' && k !== 'hand');      // Hand Lit (No Safety) has no Igniter Device
 const BURNER_PART_TIP = 'The Igniter is built into its Burner: it sits on the burner and moves, sizes and deletes with it. It keeps its own Port. Press ✏ Open, or double-click it on the burner, for its own settings.';
 const BURNER_OF_TIP = 'The Igniter is built into this Burner: it sits on the burner and moves, sizes and deletes with it. It keeps its own Port. Press ✏ Open for the Burner\'s settings.';
 const igniterOpen = ig => ({ go: () => editItem('el', ig.name), what: `the Properties of ${ig.label || ig.name}`, tip: 'Opens the Igniter\'s own settings. When you close them, the Gas Valve comes back.' });
@@ -2223,6 +2336,8 @@ function refreshWaterOverrides() { if (!S?.config) return; for (const g of L()?.
 // wait or sleep outside a loop, or show_Override. The text after show_Override shows under its Label.
 const ovrAskOf = g => { const p = String(g?.process ?? '').trim(); return (S?.overrides || []).find(a => !p || a.process === p); };
 const ovrHiddenNow = g => g?.showWhen === 'wait' ? !ovrAskOf(g) : ovrWaitsForWater(g);
+const ADVANCE_WORD = 'Advance without waiting';
+const ADVANCE_TIP = 'Advance without waiting: the Process moves on now, without waiting for the temperature or reading';
 function fillOverride(n, g) {
   n.classList.add('ovr'); place(n, g);
   n.classList.toggle('vhidden', ovrHiddenNow(g));
@@ -2234,7 +2349,10 @@ function fillOverride(n, g) {
   b.style.color = g.color || OVR.color; b.style.backgroundColor = g.panelBg === 'none' ? 'transparent' : g.backColor || OVR.backColor;      // Background None (Rule 18.50 #2)
   const a = (g.align || OVR.align).toLowerCase(); b.style.justifyContent = a === 'left' ? 'flex-start' : a === 'right' ? 'flex-end' : 'center'; b.style.textAlign = a;
   const ask = g.showWhen === 'wait' && ovrAskOf(g);
-  if (ask) { b.style.flexDirection = 'column'; b.style.alignItems = b.style.justifyContent; b.style.justifyContent = 'center'; b.title = `${ask.process} is waiting. One press: it moves on past the wait or sleep that holds it.`; if (ask.text) b.append(h('small', { class: 'ovrAskText' }, ask.text)); }
+  // a wait on a temperature or another reading shows Advance without waiting, not Override (OakBarn Brewery, 2026-12-18: "a different
+  // override button maybe Advance without waiting"); the Brain shows it only on time waits and readings, never on a wait for a person
+  if (ask?.advance) { b.replaceChildren(safetyWord(ADVANCE_WORD)); b.title = ADVANCE_TIP; }
+  if (ask) { b.style.flexDirection = 'column'; b.style.alignItems = b.style.justifyContent; b.style.justifyContent = 'center'; if (!ask.advance) b.title = `${ask.process} is waiting. One press: it moves on past the wait or sleep that holds it.`; if (ask.text) b.append(h('small', { class: 'ovrAskText' }, ask.text)); }
   n.replaceChildren(b);
 }
 // body: { id } of the button pressed (the Brain looks up its Process), or { process }
@@ -3844,6 +3962,7 @@ function fillEl(n, e0) {
       almLayers(n, e, v); break;
     case 'soundPlayer': on = !!v.active; text = `${v.playing ? 'Playing' : v.active ? 'Paused for an alarm' : 'Stopped'}: ${String(v.path || '(no sound file)').split('/').pop()}`;
       img = v.path_image || e.pathImage || audioPicFor(v.path || e.path); break;      // its one picture (Audio Widget, Panel Update 8); none: its Skynet Audio folder's drawing (Panel Update 9)
+    case VIDEO_TYPE: on = !!v.active; text = fillVideo(n, e, v); break;      // the Video Widget (Rule 7.28): its video, not a picture
     case 'label': text = e.hideName ? '' : shownName(e0, v); nm.classList.add('hidden'); break;     // a Label widget's text is its Label: Show label off hides it
     case 'chart': fillChart(n, e0, editing ? {} : v); break;          // the Chart Widget (Rule 1.26): its line graph, not a text
     case 'manual': fillManual(n, e, v); on = !!v.heat || !!v.pump; text = v.message || ''; break;
@@ -4302,6 +4421,7 @@ function tapAction(e) {
     case 'analogIn': return simDev(e.device) && !e.sim ? 'dialog' : 'none';
     case 'alarm': return 'acknowledge';
     case 'soundPlayer': return 'toggle';
+    case VIDEO_TYPE: return 'toggle';          // one click plays or stops the video (Rule 7.28)
     case 'fermentor': return 'toggle';         // one click turns the Fermentor Control On or Off (Rules 2.44, 6.30)
     case 'valueWidget': case 'codeValueWidget': case 'timeWidget': case 'dateTimeWidget': return e.readOnly ? 'none' : 'dialog';
     case 'gGlobal':
@@ -4316,8 +4436,8 @@ function tapAction(e) {
 }
 // a tap on a clone is a tap on its parent
 const elByName = n => S.config.elements.find(x => x.name === n) ?? S.config.elements.find(x => x.name === S.config.graphics.find(g => isClone(g) && g.name === n)?.of);
-const boolProp = t => t.type === 'alarm' || t.type === 'soundPlayer' ? 'active' : t.type === 'digitalIn' ? 'raw' : isVarEl(t) ? 'value' : 'state';
-const isBoolEl = t => ['digitalOut', 'switch', 'pushButton', 'pulseButton', 'led', 'digitalIn', 'alarm', 'soundPlayer', 'fermentor', MANUAL_PUMP_TYPE].includes(t.type) || (isVarEl(t) && t.dataType === 'bool');
+const boolProp = t => t.type === 'alarm' || t.type === 'soundPlayer' || t.type === VIDEO_TYPE ? 'active' : t.type === 'digitalIn' ? 'raw' : isVarEl(t) ? 'value' : 'state';
+const isBoolEl = t => ['digitalOut', 'switch', 'pushButton', 'pulseButton', 'led', 'digitalIn', 'alarm', 'soundPlayer', VIDEO_TYPE, 'fermentor', MANUAL_PUMP_TYPE].includes(t.type) || (isVarEl(t) && t.dataType === 'bool');
 
 // One click on a Method Clone (Rule 4.4) acts as one on its parent, all in unison (Fritz, 2026-11-08: "Clones act just as if it was
 // the Parent That all act in Unison. Click One on, ALL on, cLICK ONE OFF , aLL oFF"), no pop-up: shown ON (the parent ON in its
@@ -7567,6 +7687,7 @@ const ADD_MENU = [
     ['Graph (a line graph of recorded readings)', 'chart', 'Graph'],
     ['Manual vessel (BrewZilla, DigiBoil: you set it by hand, the panel tells you what)', 'manual', 'Manual', { w: 230, h: 190, units: '°F', volumeUnits: 'gal' }],
     [`${PROCESS_WIDGET_WORD} (shows a Process; one click starts or stops it)`, PROCESS_WIDGET_TYPE, 'Script'],      // Rule 1.31
+    [`${VIDEO_WORD} (plays one video file; one click plays or stops it)`, VIDEO_TYPE, 'Video', { w: 320, h: 180, hideName: true }],      // Rule 7.28
   ]],
 ];
 // make one new Device or Widget of a type list on the Edit layout bar on the Build Tab and open its Properties
@@ -8060,7 +8181,9 @@ function addNewFirst(sel) {
 // an Interface with no ID yet (Fritz, 2026-11-05: a Suggested Name came out as 22_E_L_Vlv_MBV1__BR) uses the ID the Brain gives it on
 // the next save (Rule 3.2: the first letters of its Name), so the name still starts with it (Rule 3.1)
 const ifaceIdOf = dev => { const ds = S.config.devices || [], d = ds.find(x => x.name === dev); return !d ? '' : d.id || defaultInterfaceId(d.name, ds.filter(x => x !== d).map(x => x.id)); };
-const tabIdOf = tab => L().workspaces.find(w => w.name === tab)?.id || '';
+// the Setup Interview's ⚙ Set: its own Tabs (Brew House, Fermentor), not the loaded Schema's, so a Fermentor Device's name ends _FE
+// (OakBarn Brewery, 2026-12-18, his Fermentor 1 probe: the Suggested Name had no Interface ID and no Tab ID)
+const tabIdOf = tab => (((ivDevice && draft?.workspaces) || L().workspaces || []).find(w => w.name === tab)?.id || '');
 const ANALOG_TEMP = ['ntc', 'lm35', 'tmp36'];      // temperature sensors on an analog pin
 const isOneWire = e => e.type === 'temperature' && (!e.sensor || e.sensor === 'ds18b20');
 // ---- 1-Wire circuits (OakBarn Brewery, 2026-11-19, Rule 6.37): a circuit is one pin on one Interface, and one Interface can have
@@ -9103,9 +9226,13 @@ function manifoldGridDialog({ build = true, importer = null, addVessel = null } 
     close.onclick = x.onclick = () => done(null);
     dlg.oncancel = ev => { ev.preventDefault(); if (from) { stopLine(); draw(); } else done(null); };
     bld.onclick = () => done(m);
-    dlg.append(h('div', { class: 'bar dlgBar' }, h('h3', {}, '▦ Manifold Grid ', helpIcon(['manifold-grid'], () => done(null))), h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' }, bld, close, x)),
+    const btns = h('span', { class: 'dlgBtnGroup' }, bld, close, x);
+    dlg.append(h('div', { class: 'bar dlgBar' }, h('h3', {}, '▦ Manifold Grid ', helpIcon(['manifold-grid'], () => done(null))), h('span', { class: 'spacer' }), btns),
       tools, h('div', { class: 'bar' }, del, hBtn, vBtn, leftBtn, rightBtn, pipeBtn, hoseBtn, impF, fromImp, open, saveF, clear, fileIn), note, pic, probs);
     drawTools(); draw(); dlg.showModal();
+    // ✔ Use this, Close and ✕ under the Sound and Emergency Off buttons that stay on top of every dialog (OakBarn Brewery, 2026-12-17,
+    // Manifold Grid picture: "Sound Icon and Emergency Off cover Use button. Move the Use and Close Button lower")
+    belowSafeBar(btns); const reBtns = () => { if (!dlg.open) return removeEventListener('resize', reBtns); belowSafeBar(btns); }; addEventListener('resize', reBtns);
   });
 }
 // Add equipment ➕ > Manifold from a grid: the grid, then 🔨 Build on the Build Tab
@@ -9149,7 +9276,9 @@ function gridBuild(m, ws) {
   const yTop = Math.max(BUILD_AREAS.manifold.y, ...vessels.map(g => (+g.y || 0) + (+g.h || 0) + 220));
   const x0 = BUILD_AREAS.manifold.x + 60, y0 = yTop;
   const P = mgPlan(m, { cell: MG.build, x0, y0 }), pts = new Map(P.points.map(p => [p.key, p]));
-  const bt = draft.workspaces.find(w => w.name === ws); if (bt) { bt.width = Math.max(+bt.width || 1600, x0 + (MG.cols - 1) * MG.build + 300); bt.height = Math.max(+bt.height || 900, y0 + (MG.rows - 1) * MG.build + 300); }
+  const bt = draft.workspaces.find(w => w.name === ws); if (bt) { // as big as the points used, not the whole grid (the grid is 32 wide now)
+    const cMax = Math.max(0, ...m.nodes.map(n => n.c), ...P.points.map(p => p.c)), rMax = Math.max(0, ...m.nodes.map(n => n.r), ...P.points.map(p => p.r));
+    bt.width = Math.max(+bt.width || 1600, x0 + cMax * MG.build + 300); bt.height = Math.max(+bt.height || 900, y0 + rMax * MG.build + 300); }
   const size = defPipeIn(), out = { pipes: 0, fits: 0, items: 0, notes: [], ports: [], start: new Map() };      // start: the Interface and Port each starts on (an imported circle)
   const open = c => ({ id: null, c: c.map(Math.round) });
   const run = (A, B, hose = false) => { const p = vbPipe(ws, A.id, B.id, A.c, B.c, size); out.pipes++;
@@ -9375,6 +9504,8 @@ let ivDevice = false, ivIfacesAfter = null;
 function ivTabList(a) { const out = []; for (const name of interviewTabs(a)) out.push({ name, id: defaultTabId(name, out.map(w => w.id)) }); return out; }
 // a probe's Device Type changed in the box: the box opens again as that type, keeping what was typed (OakBarn Brewery, 2026-11-30: "Make DDLB")
 let ivProbeSwap = null, ivProbeNext = null;
+// the Type of Temperature Probe key of an imported temperature item (its sensor; a 1-Wire Index is a DS18B20), or ''
+const ivItemProbeKey = it => { if (it?.type !== 'temperature') return ''; const sn = it.sensor || (it.probeIndex ? 'ds18b20' : ''); return sn ? tempKinds().find(([, , y]) => y?.sensor === sn)?.[0] || '' : ''; };
 // the Heating Element's Temperature Probe in the Setup Interview (OakBarn Brewery, 2026-12-04, his pictures): { words, saved(), open(value) }.
 // A double-click on the box, or its red ⚙ button, opens the probe's own Set dialog, the same as ⚙ Set on the Devices list
 let ivProbeLink = null;
@@ -9474,14 +9605,17 @@ async function ivImportIfaces(a, direct = '') {
   });
 }
 // a pop-up with a table and its buttons (the same look as the Wiring Table): resolves what save() gives, or null (Close, ✕)
-function ivTablePop(title, intro, head, rows, save, saveWord = '💾 Save') {
+function ivTablePop(title, intro, head, rows, save, saveWord = '💾 Save', cls = '') {
   return new Promise(resolve => {
-    const dlg = h('dialog', { class: 'wiringDlg ivImportDlg', 'data-nomenu': '' }); document.body.append(dlg);
+    const dlg = h('dialog', { class: 'wiringDlg ivImportDlg' + (cls ? ' ' + cls : ''), 'data-nomenu': '' }); document.body.append(dlg);
     let out = null; dlg.addEventListener('close', () => { dlg.remove(); resolve(out); });
     const ok = h('button', { type: 'button', class: 'primary' }, saveWord), close = h('button', { type: 'button' }, 'Close'), x = h('button', { type: 'button', class: 'boxX', 'aria-label': 'Close' }, '✕');
     close.onclick = x.onclick = () => dlg.close(); ok.onclick = () => { const r = save(); if (r === undefined) return; out = r; dlg.close(); };      // undefined: a problem shown on the pop-up, it stays open
     dlg.append(h('div', { class: 'bar dlgBar' }, h('h3', {}, title), h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' }, ok, close, x)), ...intro,
       h('table', { class: 'grid wiringTable' }, h('thead', {}, h('tr', {}, ...head.map(t => h('th', {}, t)))), h('tbody', {}, ...rows)));
+    // Vessel parts: a Save at the bottom too, where the Interview's Next would be (OakBarn Brewery, 2026-12-18: "The bottom next button
+    // needs to be a save button")
+    if (cls === 'ivPartsDlg') dlg.append(h('div', { class: 'ivBottomSave' }, h('b', {}, 'Click to save:'), h('button', { type: 'button', class: 'primary', onclick: () => ok.click() }, saveWord)));
     dlg.showModal(); requestAnimationFrame(() => ok.focus());
   });
 }
@@ -9501,40 +9635,41 @@ function ivSharedPorts(ip, ifaces) {
 function ivVesselParts(ip, ifaces, a = null) {
   // every row with no tick starts on None (OakBarn Brewery, 2026-12-12, his markup: "Default almost all to none"); the rows in vessel order
   const guess = roleGuesses(ip.items, ip.roles || {}, vesselNames(a)), roles = { ...(ip.roles || {}), ...guess }, parts = vesselPartItems(ip.items);
+  // each numbered fermentor's parts by fixed rules (Ferm1Heat, Ferm1Cool, Ferm1TempProbe: Fermentor 1; OakBarn Brewery, 2026-12-18)
+  const fg = fermGuesses(ip.items, roles, a); Object.assign(roles, fg.roles); Object.assign(guess, fg.roles);
   // only probes, heaters, gas valves and igniters take a vessel tick (OakBarn Brewery, 2026-12-12, his pick); an Igniter follows its Gas
   // Valve ("have the associated ignitor just follow the valve"): its ticks are greyed and copy the valve's
-  const VROLES = ['bk', 'hlt', 'bkhlt', 'mlt'], igv = followLeaders(ip.items), followers = k => Object.keys(igv).filter(ig => igv[ig] === k);
-  for (const it of parts) { if (!roles[it.key] || (!vesselTickable(it) && VROLES.includes(roles[it.key]))) roles[it.key] = 'none'; if (igv[it.key]) roles[it.key] = roles[igv[it.key]] || 'none'; }
+  const igv = followLeaders(ip.items), followers = k => Object.keys(igv).filter(ig => igv[ig] === k);
+  // the Fermentors column only when the Interview has fermentors (OakBarn Brewery, 2026-12-18, his 6.3 picture)
+  const ferms = fermentorsOf(a), cols = VESSEL_ROLES.filter(([r]) => r !== 'fv' || ferms.length);
+  for (const it of parts) { if (!roles[it.key] || (!vesselTickable(it) && PART_ROLES.includes(roles[it.key])) || (roles[it.key] === 'fv' && !ferms.length)) roles[it.key] = 'none'; if (igv[it.key]) roles[it.key] = roles[igv[it.key]] || 'none'; }
   const typeOf = it => shownType({ type: it.type, ...(it.sensor ? { sensor: it.sensor } : {}), ...(it.subtype ? { subtype: it.subtype } : {}), ...(it.method ? { heatMethod: it.method } : {}), ...(it.gas ? { gasBurner: true } : {}) });
-  // two or more vessels of one use on the Interview (OakBarn Brewery, 2026-12-12: "Maybe if More than one BK, Pop up BK1 (with Vessel Name)
-  // and BK2 (with Vessel Name)"): a Tick on that use asks which one, and the row shows it in a Which vessel column
-  const reps = repeatedUses(a), vessels = { ...(ip.vessels || {}) }, cells = {};
-  const repsOf = it => reps[roles[it.key]] || null;
-  const showVessel = it => { const td = cells[it.key]; if (!td) return; td.innerHTML = ''; const l = repsOf(it); if (!l) return;
-    const v = l.find(x => x.t === vessels[it.key]);
-    td.append(h('button', { type: 'button', class: 'ivWhich' + (v ? '' : ' must'), title: 'Which of your vessels this Port belongs to', onclick: () => askVessel(it) }, v ? repeatedWords(roles[it.key], v) : `Which ${VESSEL_ROLES.find(([r]) => r === roles[it.key])?.[1] || ''}? ▾`)); };
-  const askVessel = async it => { const l = repsOf(it); if (!l) return; const role = roles[it.key], w = VESSEL_ROLES.find(([r]) => r === role)?.[1] || role;
-    const t = await choose(`Which ${w} is ${it.name} part of?`, l.map(v => [repeatedWords(role, v), v.t]), vessels[it.key], true); if (t === undefined) return;
-    vessels[it.key] = t; showVessel(it); for (const ig of followers(it.key)) { vessels[ig] = t; showVessel(ig); }
-    // the heater's Input probe goes with it (and a probe's heater), when it has the same Tick and no vessel yet
-    const parts2 = vesselPartItems(ip.items);
-    for (const o of parts2) if (o.key !== it.key && roles[o.key] === role && !vessels[o.key] && (o.key === it.probe || o.probe === it.key)) { vessels[o.key] = t; showVessel(o); } };
-  const rowEls = {};
-  const follow = k => { for (const ig of followers(k)) { roles[ig] = roles[k] || 'none'; vessels[ig] = vessels[k]; if (!vessels[ig]) delete vessels[ig];
-    for (const b of rowEls[ig]?.querySelectorAll('input[data-role]') || []) b.checked = b.dataset.role === roles[ig]; showVessel(ig); } };
+  // two or more vessels of one use (OakBarn Brewery, 2026-12-18: "IF BK, HLT or MLT is more than One a DDLB to select which one"; "make it
+  // wide enough so if all 4 had more than one 4 DDLBs"): that column is a drop down of those vessels instead of a Tick; one: a Tick
+  const reps = pickLists(a), vessels = { ...(ip.vessels || {}), ...fg.vessels }, rowEls = {};
+  const show = k => { const tr = rowEls[k]; if (!tr) return;
+    for (const b of tr.querySelectorAll('input[data-role]')) b.checked = b.dataset.role === roles[k];
+    for (const sl of tr.querySelectorAll('select[data-role]')) { const mine = sl.dataset.role === roles[k]; sl.value = mine ? vessels[k] || '' : ''; sl.classList.toggle('must', mine && !vessels[k]); } };
+  // a row set: its followers (Igniter, Contactor) the same; a heater's Input probe (and a probe's heater) with the same use and no vessel yet goes with it
+  const setRow = (k, role, t) => { if (role) roles[k] = role; else delete roles[k]; if (t) vessels[k] = t; else delete vessels[k]; show(k);
+    for (const ig of followers(k)) { roles[ig] = roles[k] || 'none'; if (vessels[k]) vessels[ig] = vessels[k]; else delete vessels[ig]; show(ig); }
+    const it = parts.find(x => x.key === k);
+    if (t && it) for (const o of parts) if (o.key !== k && roles[o.key] === role && !vessels[o.key] && (o.key === it.probe || o.probe === k)) { vessels[o.key] = t; show(o.key); } };
   const row = it => { const vt = vesselTickable(it), led = igv[it.key];
-    const ticks = VESSEL_ROLES.map(([r, w]) => { const off = !!led || (!vt && VROLES.includes(r));
-      return h('td', { class: 'ivRoleTick' }, h('input', { type: 'checkbox', class: 'tick', 'data-role': r, ...(off ? { disabled: true, title: led ? (isContactor(it) ? `Follows its Heating Element ${ip.items.find(x => x.key === led)?.name || ''}` : `Follows its Gas Valve ${ip.items.find(x => x.key === led)?.name || ''}`) : 'Only probes, heaters, gas valves and igniters are part of a vessel' } : { title: w }), ...(roles[it.key] === r ? { checked: true } : {}),
-      onchange: e => { const tr = e.target.closest('tr'); for (const b of tr.querySelectorAll('input[data-role]')) if (b !== e.target) b.checked = false; if (e.target.checked) roles[it.key] = r; else delete roles[it.key];
-        delete vessels[it.key]; showVessel(it); follow(it.key); if (e.target.checked && reps[r]) askVessel(it); } })); });      // one Tick per row
+    const cells = cols.map(([r, w]) => { const off = !!led || (!vt && PART_ROLES.includes(r));
+      const why = led ? (isContactor(it) ? `Follows its Heating Element ${ip.items.find(x => x.key === led)?.name || ''}` : `Follows its Gas Valve ${ip.items.find(x => x.key === led)?.name || ''}`) : 'Only probes, heaters, gas valves and igniters are part of a vessel';
+      if (reps[r]) return h('td', { class: 'ivRoleTick' }, h('select', { class: 'ivWhich', 'data-role': r, ...(off ? { disabled: true, title: why } : { title: 'Which of your vessels this Port belongs to' }),
+        onchange: e => setRow(it.key, e.target.value ? r : 'none', e.target.value) }, h('option', { value: '' }, ''), ...reps[r].map(v => h('option', { value: v.t }, repeatedWords(r, v)))));
+      return h('td', { class: 'ivRoleTick' }, h('input', { type: 'checkbox', class: 'tick', 'data-role': r, ...(off ? { disabled: true, title: why } : { title: w }),
+        onchange: e => setRow(it.key, e.target.checked ? r : null, e.target.checked && r === 'fv' && ferms.length === 1 ? 'f1' : null) })); });      // one Tick per row
     const hys = hysName(it);
-    if (Object.keys(reps).length) { cells[it.key] = h('td', { class: 'ivCenter ivWhichCell' }); queueMicrotask(() => showVessel(it)); }
-    return rowEls[it.key] = h('tr', guess[it.key] ? { class: 'ivGuess', title: 'Skynet\'s guess from its name (a vessel word, or the Label of one of your vessels), or the heater it goes with: check it' } : {},
+    rowEls[it.key] = h('tr', guess[it.key] ? { class: 'ivGuess', title: 'Skynet\'s guess from its name (a vessel word, a fermentor number, or the Label of one of your vessels), or the heater it goes with: check it' } : {},
       h('td', {}, it.display && it.display !== it.name ? h('span', { title: `Display Name: ${it.display}` }, it.name) : it.name),
-      h('td', hys ? { title: `Hysteresis: ${hys}` } : {}, typeOf(it)), h('td', { class: 'ivCenter' }, ivIfaceIdOf(it, ifaces)), h('td', { class: 'ivCenter' }, it.probeIndex ? itemPortWords(it).replace(/^1-Wire Index /, '') : String(it.port ?? '')), ...ticks, ...(cells[it.key] ? [cells[it.key]] : [])); };
-  return ivTablePop('🏷 Vessel parts', [h('p', {}, 'Tick the vessel each Port belongs to. Skynet then picks it for that vessel\'s Device on Match each Device to a Port. One Tick per row; None or Other: you pick it there yourself. Only Temperature Probes, heaters, gas valves and igniters are part of a vessel: the vessel ticks of every other row are greyed. An igniter follows its gas valve, and a contactor the heating element it powers. Discard leaves a Port out of the rest of the import (an old or retired part you no longer use); an item named Old ... starts on Discard.'), ...(Object.keys(guess).length ? [h('p', { class: 'ivGuessNote' }, `Skynet ticked ${Object.keys(guess).length} rows (shaded): each heater and probe from its name (a vessel word like HLT or Kettle, or the Label of one of your vessels), and the probe each heater runs on or is named like. Every other row starts on None. Heaters and probes are listed first, then gas and solenoid valves, then the rest, with items named alike together. Check each one.`)] : [])],
-    ['Element = Device', 'Type', 'Interface', 'Pin/Port', ...VESSEL_ROLES.map(([, w]) => w), ...(Object.keys(reps).length ? ['Which vessel'] : [])], vesselPartOrder(parts, roles).map(row),
-    () => { ip.vessels = Object.fromEntries(Object.entries(vessels).filter(([k]) => reps[roles[k]])); ivDropDiscarded(ip, roles); return roles; });
+      h('td', hys ? { title: `Hysteresis: ${hys}` } : {}, typeOf(it)), h('td', { class: 'ivCenter' }, ivIfaceIdOf(it, ifaces)), h('td', { class: 'ivCenter' }, it.probeIndex ? itemPortWords(it).replace(/^1-Wire Index /, '') : String(it.port ?? '')), ...cells);
+    queueMicrotask(() => show(it.key)); return rowEls[it.key]; };
+  return ivTablePop('🏷 Vessel parts', [h('p', {}, 'Tick the vessel each Port belongs to. Skynet then picks it for that vessel\'s Device on Match each Device to a Port. One Tick per row; None or Other: you pick it there yourself. When you have two or more of one kind of vessel (two BKs, two Fermentors), its column is a drop down: pick which one. Only Temperature Probes, heaters, gas valves and igniters are part of a vessel: the vessel ticks of every other row are greyed. An igniter follows its gas valve, and a contactor the heating element it powers. Discard leaves a Port out of the rest of the import (an old or retired part you no longer use); an item named Old ... starts on Discard.'), ...(Object.keys(guess).length ? [h('p', { class: 'ivGuessNote' }, `Skynet ticked ${Object.keys(guess).length} rows (shaded): each heater and probe from its name (a vessel word like HLT or Kettle, a fermentor number like Ferm1, or the Label of one of your vessels), and the probe each heater runs on or is named like. Every other row starts on None. Heaters and probes are listed first, then gas and solenoid valves, then the rest, with items named alike together. Check each one.`)] : [])],
+    ['Element = Device', 'Type', 'Interface', 'Port', ...cols.map(([, w]) => w)], vesselPartOrder(parts, roles).map(row),
+    () => { ip.vessels = Object.fromEntries(Object.entries(vessels).filter(([k]) => reps[roles[k]] || (roles[k] === 'fv' && ferms.length === 1))); ivDropDiscarded(ip, roles); return roles; }, '💾 Save', 'ivPartsDlg');
 }
 // a Discarded item is not picked for any Device (its pick on Match each Device to a Port goes)
 function ivDropDiscarded(ip, marks) { for (const [id, k] of Object.entries(ip.picks || {})) if (marks[k] === 'discard') delete ip.picks[id]; }
@@ -9582,7 +9717,7 @@ function ivImportNames(ip, ifaces) {
   const checkOne = k => { const keys = [...kept.map(it => it.key).filter(x => x !== k), k], r = clearVoiceClashes(keys, voices), c = r.cleared.find(x => x.key === k);
     if (!c) return; voices[k] = ''; typed.add(k); if (cells[k]) cells[k].box.value = ''; showProblems(); clashPop([c]); };
   const rows = kept.map(row); queueMicrotask(showProblems);
-  return ivTablePop('🏷 Names', [h('p', {}, 'The Skynet Label is what shows on the Tab. It starts on the imported Display Name; change any of them. Skynet then gives each Device its Suggested Name: Interface ID _ Port _ Type _ Label _ Tab ID, for example BR_24_DO@Pump_Brew~Pump_BH. A space in the Label becomes ~, and the Tab ID is added when it is placed on a Tab. The name follows the Label, so you never type it. The imported Name only shows where it came from.'),
+  return ivTablePop('🏷 Names', [h('p', {}, 'The Skynet Label is what shows on the Tab. It starts on the imported Display Name, or on the imported Name when there is no Display Name; change any of them. Skynet then gives each Device its Suggested Name: Interface ID _ Port _ Type _ Label _ Tab ID, for example BR_24_DO@Pump_Brew~Pump_BH. A space in the Label becomes ~, and the Tab ID is added when it is placed on a Tab. The name follows the Label, so you never type it. The imported Name only shows where it came from.'),
     h('p', {}, 'The Voice Command is what you say to Alexa, Google Home or Siri. It starts from the Label, with a °F or °C said as Temperature (Brew Kettle °F becomes Brew Kettle Temperature), so the Tab can show °F and you never type a °. Change any of them; leave one blank for no Voice Command. Each must be Unique.')],
     ['Imported Name', 'Display Name', 'Skynet Label', 'Voice Command', 'Skynet Suggested Name'], rows, () => {
       const bad = showProblems(); if (Object.keys(bad).length) { toast(`${Object.keys(bad).length} Voice Command${Object.keys(bad).length === 1 ? '' : 's'} to fix (red)`, true, 5000); return undefined; }
@@ -9628,17 +9763,18 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
       // Click Rule!"); its Device Type drop down changes it
       // a Sparge Return probe or a fermentor's probe with none picked starts on the Default Probe Type, Vessel 1's (OakBarn Brewery, 2026-12-06,
       // his Interface picture: "Default this to the same default as Vessel 1 Temperature Probe Default")
-      let key = ivProbeSwap?.key; if (!key) { let pt = ''; try { pt = x.t[0] === 'f' ? a?.[`${x.t}${x.k === 'chamberProbe' ? 'ChProbeType' : 'ProbeType'}`] || '' : interviewPot(a, x.t)[x.k === 'spargeProbe' ? 'spargeProbeType' : 'probeType']; } catch { }
+      // a probe from the Importer's file already says what it is (a 10K NTC, a PT100, a 1-Wire ...): that wins over the vessel's or
+      // fermentor's Probe Type (OakBarn Brewery, 2026-12-16, his Fermentor 1 picture: a 1-Wire Ferm2TempProbe opened as a PT100 RTD)
+      let key = ivProbeSwap?.key || ivItemProbeKey(pickedItem(importPortsClean(S.config.brewDefaults?.importPorts), x.id)); if (!key) { let pt = ''; try { pt = x.t[0] === 'f' ? a?.[`${x.t}${x.k === 'chamberProbe' ? 'ChProbeType' : 'ProbeType'}`] || '' : interviewPot(a, x.t)[x.k === 'spargeProbe' ? 'spargeProbeType' : 'probeType']; } catch { }
         key = tempKinds().find(([, l]) => l === (pt || S.config.brewDefaults?.defProbeType || a?.defProbeType))?.[0]; }
       // a probe from the Importer's file already says what it is (a 10K NTC, a PT100, a 1-Wire ...): no Type of Temperature Probe pop-up
       // (Recommendation taken, 2026-12-12, PR 774); its Device Type drop down still changes it
-      if (!key) { const it = pickedItem(importPortsClean(S.config.brewDefaults?.importPorts), x.id);
-        if (it?.type === 'temperature') { const sn = it.sensor || (it.probeIndex ? 'ds18b20' : ''); if (sn) key = tempKinds().find(([, , y]) => y?.sensor === sn)?.[0]; } }
       // nothing picked before: the short Type of Temperature Probe pop-up (OakBarn Brewery, 2026-11-30: "now without all the clutter it is OK")
       if (!key) { key = await choose(`Type of Temperature Probe: ${title}`, tempKinds().map(([k, l, x]) => [l, k, PROBE_SHORT_TIPS[probeShortKey(x)]]), undefined, true); if (key === undefined) return null; }
       const [img, w] = THERMOWELLS.Short;
       e = { name: 'Temp_New', type: 'temperature', subtype: 'thermowell', thermowell: 'Short', w, h: 60, units: '°F', precision: 1, ...clone(tempKindOf(key)), backpath: img, background: 1 };
-      if (ivProbeSwap) e._ivKeep = ivProbeSwap.keep;
+      if (ivProbeSwap) { e._ivKeep = ivProbeSwap.keep; const at = ivProbeSwap.at;      // an Imported Port picked: the new type opens on it
+        if (at) { e.device = at.device; if (at.probeIndex) { e.probeIndex = at.probeIndex; e.owCircuit = at.owCircuit || 1; } else e.channel = at.channel; } }
     } else if (x.kind === 'pump') {
       // a pump of the Manifold Interview: Add Pump as on the Build Tab, with what was set in its box on the Manifold step
       e = ivPumpStart(a, x.t.slice(1)); e._title = `${title}: ${e._title}`;
@@ -9671,7 +9807,7 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
   }
   // an item picked for it from the Importer's file (Rule 6.46): it opens on that item's Interface and Port; a new one's Label starts on the
   // item's Display Name (else its name), a SAVED one keeps its Label
-  { const it = pickedItem(importPortsClean(S.config.brewDefaults?.importPorts), x.id);
+  { const it = ivProbeSwap?.at ? null : pickedItem(importPortsClean(S.config.brewDefaults?.importPorts), x.id);      // an Imported Port just picked in the box wins
     if (it && ifaces.some(i => i.name === it.iface)) { if (!was) { const ipc = importPortsClean(S.config.brewDefaults?.importPorts); startFromItem(e, it, ipc?.labels?.[it.key], startVoice(it, ipc?.labels || {}, ipc?.voices || {})); e._ivImported = true;
       // a heater: the heating method the old program ran it with (Hysteresis, PID ...) when Skynet has it
       if (x.kind === 'element' && it.method && methodChoices().some(([k]) => k === it.method)) e.heatMethod = it.method; } else { const lb = e._ivBox; startFromItem(e, it); if (lb) e._ivBox = lb; else delete e._ivBox; } } }      // SAVED: only its Interface and Port
@@ -9680,8 +9816,10 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
   // exception picked "One exception: imported rows")
   { const ip = importPortsClean(S.config.brewDefaults?.importPorts);
     if (ip?.items?.length) { const taken = new Map(Object.entries(ip.picks || {}).map(([id, k]) => [k, id])), here = new Set(ifaces.map(i => i.name));
-      const { best, free } = matchChoices({ ...x, owner: ownerLabel(a, x.t) || x.owner }, keptItems(ip), taken, here, ip.kinds), opts = importPortOptions([...best, ...free]);
-      const what = x.words.replace(/ \d+$/, ''), nb = best.length;      // headed as on the Match page: the ones that fit best first
+      const { best, free } = matchChoices({ ...x, owner: ownerLabel(a, x.t) || x.owner }, keptItems(ip), taken, here, ip.kinds), opts = importPortOptions(best.length ? best : free);
+      // as on the Match page: only the ones that can do this job (2026-12-18: "DDLB choices should only include possible choices"); the
+      // other free Ports that fit only when none of its own sort is left
+      const what = x.words.replace(/ \d+$/, ''), nb = best.length ? opts.length : 0;
       if (opts.length) e._ivPorts = { pick: itemOfPort(opts, e)?.key || '', opts: opts.map((o, i) => ({ ...o, group: i < nb ? `Available ${what}s` : 'Other free Ports that fit', text: ivItemWords(ip.items.find(it => it.key === o.key), ifaces) })) }; } }
   if (EXT_KINDS.includes(x.k)) e._extOk = x.k;
   // a probe: the Vessel Type of the vessel it is on, from the interview (a probe in a Brew Kettle is the Boil Probe)
@@ -9997,6 +10135,12 @@ async function newDeviceDialog(e, hint, what) {
       const ivPortSync = first => { const s = body.querySelector('select[data-k="_ivPort"]'); if (!s) return;
         const o = ivPorts.opts.find(p => p.key === s.value), dv = body.querySelector('[data-k="device"]'), ps = body.querySelector(`[data-k="${port[0]}"]`), pair = dv?.closest('.fldPair');
         for (const r of [pair, pair?.previousElementSibling]) if (r) r.style.display = o ? 'none' : '';
+        // an imported probe of another type than the box (a 1-Wire picked in a PT100 box): the box opens again as that type, on that Port,
+        // keeping what was typed, as the Device Type drop down does (OakBarn Brewery, 2026-12-16: "The name was created by Skynet, Why is it not allowed")
+        const nk = o && !first && work.type === 'temperature' ? ivItemProbeKey(importPortsClean(S.config.brewDefaults?.importPorts)?.items?.find(it => it.key === o.key)) : '';
+        if (nk && nk !== tempKey(e)) { const w = {}; try { readFields(w, body); } catch { }
+          ivProbeNext = { key: nk, at: o, keep: Object.fromEntries(['label', 'hideName', 'apiName', 'workspace'].filter(k => w[k] !== undefined).map(k => [k, w[k]])) };
+          $('#dlg').close('ivKind'); return; }
         if (o) { const pv = String(o[port[0]] ?? o.channel ?? o.probeIndex ?? ''); work.device = o.device; work[port[0]] = pv; if (o.owCircuit) work.owCircuit = o.owCircuit;
           if (dv) { if (![...(dv.options || [])].some(x => x.value === o.device)) dv.append(h('option', { value: o.device }, o.device)); dv.value = o.device; }
           fillFree({ ...work }); if (ps) { if (ps.tagName === 'SELECT' && ![...ps.options].some(x => x.value === pv)) ps.append(h('option', { value: pv }, pv)); ps.value = pv; }
@@ -10198,9 +10342,18 @@ async function newDeviceDialog(e, hint, what) {
         }
         if (missing) throw new Error(missing);
         // a name Skynet filled in earlier (before the Interface and Port were Confirmed, say) is not the user's own: it takes the Suggested Name now
+        // an Imported Port picked: its Interface and Port, even when the hidden Interface line lost them (2026-12-18: a 1-Wire probe's
+        // name came out with no Interface ID)
+        { const s = body.querySelector('select[data-k="_ivPort"]'), o = ivPorts && s?.value && ivPorts.opts.find(p => p.key === s.value);
+          if (o && !work.device) { work.device = o.device; if (o.probeIndex) { work.probeIndex = o.probeIndex; work.owCircuit = o.owCircuit || 1; } else if (o.channel !== undefined) work[port[0]] = String(o.channel); } }
         const sug = devSug(work), name = noSpaces(ivSaved && work.name ? work.name : !work.name || autoNames.has(work.name) ? sug : work.name);
         if (!name) throw new Error('Type a Label (or a Name)');
-        const bad = typedNameError(name, { suggestion: sug, was: e.name, what: 'Device' }); if (bad) throw new Error(bad);     // @ ~ only in the Suggested Name
+        // a refused name: its Name box shows, so it can be changed there (OakBarn Brewery, 2026-12-18: "Name is not even there for me to change")
+        const bad = typedNameError(name, { suggestion: sug, was: e.name, what: 'Device' });
+        if (bad) { const nb = body.querySelector('[data-k="name"]'), cell = nb?.closest('#dlgBody > *');
+          for (const y of [cell, cell?.previousElementSibling, nb]) y?.classList?.remove('hidden');
+          if (nb && !nb.value) nb.value = name;
+          throw new Error(bad); }     // @ ~ only in the Suggested Name
         if (nameTaken(name, e)) throw new Error(`The name ${name} is already used. Device names must be unique.`);
         const err = xt ? null : portError({ ...e, ...work, name }, e, ivImported && !!wireKey(work) && wireKey(work) === importedKey); if (err) throw new Error(err);
         if (name !== sug && !ivSaved && !confirm(OWN_NAME_WARNING(name, sug))) { work.name = name; continue; }      // a SAVED one: ✏ Change Name checked it
@@ -10241,7 +10394,7 @@ async function newDeviceDialog(e, hint, what) {
         if (e.type === 'digitalIn' && work.typeCode === 'Float') e.mode = 'switch';       // true while the float is made, false when not
         const warn = heatingLinkWarning(e, S.config.devices); if (warn) toast(warn, true);   // heating on a network board: allowed, with a warning
         return true;
-      } catch (err) { toast(err.message, true); work.name = noSpaces(work.name || ''); }
+      } catch (err) { saveRefused(err.message); work.name = noSpaces(work.name || ''); }
     }
   } finally { dlgEnterSeq = null; body.oninput = body.onchange = null; dlgEl.removeEventListener('keydown', pumpTabKey, true); dlgEl.removeEventListener('change', extChange, true); dlgEl.removeEventListener('input', apiSame, true); dlgEl.removeEventListener('change', apiSame, true); dlgEl.removeEventListener('change', probeKind, true); dlgEl.removeEventListener('change', igBox, true); dlgEl.removeEventListener('keydown', ivOrderKey, true); dlgEl.removeEventListener('change', ivOrderKey, true); for (const b of oks) { b.textContent = was[0]; b.disabled = false; b.title = ''; delete b.dataset.help; b.classList.remove('waitStep'); } for (const b of cancels) b.textContent = was[1]; }
 }
@@ -10308,7 +10461,7 @@ async function newPictureDialog(e) {
         if ((+work.x !== e.x || +work.y !== e.y) && Number.isFinite(+work.x) && Number.isFinite(+work.y)) { e.x = +work.x; e.y = +work.y; e._keepXY = true; }
         e.name = name;
         return true;
-      } catch (err) { toast(err.message, true); work.name = noSpaces(work.name || ''); }
+      } catch (err) { saveRefused(err.message); work.name = noSpaces(work.name || ''); }
     }
   } finally { dlgEnterSeq = null; body.oninput = body.onchange = null; for (const b of oks) { b.textContent = was[0]; b.disabled = false; b.title = ''; b.classList.remove('waitStep'); } for (const b of cancels) b.textContent = was[1]; }
 }
@@ -11360,6 +11513,10 @@ const GAS_VALVE_TIPS = {
 setLayoutPic(() => vesselLayoutSvg({}));
 setSkyDefaults(() => S.config?.brewDefaults);      // the Skynet Control Defaults of Default settings (2026-12-05)
 const LAYOUT_TIP = t => `${t}⟪layout:⟫`;
+// the name of a Where on the vessel? drop down (and the Sight Glass's Which side?): the Vessel Layout, large, beside the choice and never
+// over it (OakBarn Brewery, 2026-12-17, his Vessel Layout picture: "Hover Help for Position. Place where it does not block the choice")
+const VESSEL_POSITION_TIP = '⟪b:Vessel Layout⟫Click ⟪btn:📐 Vessel Layout⟫ after you choose to see your layout.\nWhere each place is on a vessel, as you look at it. The Front and the Back have the same places; a Sight Glass is on the Right or the Left only.⟪layout:⟫';
+const positionName = (tag, attrs, ...kids) => h(tag, { ...attrs, 'data-help': VESSEL_POSITION_TIP, 'data-help-layout': '1' }, ...kids);
 const PROBE4_TIP = 'The probe Skynet reads, or Analog Gauge (a dial you read yourself), or External Controlled (its own controller; Skynet cannot read it), or a Floating or Instant Read Thermometer (read by hand, not on the vessel). When the heat is under Skynet Control, only the probes Skynet reads.';
 const PROBE_TYPE_TIP = 'The kind of probe. DS18B20: OneWire, waterproof. PT100 and PT1000 RTD: MAX31865 board. Thermocouple: MAX31855 or MAX31856 board. NTC thermistor, LM35 and TMP36: an analog pin.';
 // the Heating Method of a Heating Element on a vessel's box (OakBarn Brewery, 2026-12-06): Hysteresis is the default
@@ -13337,6 +13494,8 @@ const F = {
     ['samplingPeriod', 'Counter: Sampling Period for its Rate (1 to 10 seconds)', 'num', null, false, false, { def: 1, tip: 'A Counter\'s Rate (.rate) is the counts per second over this many seconds, then smoothed. The Count itself is never smoothed.' }], SMOOTH_FIELD,
     ['imageOn', 'Picture when on', 'path'], ['imageOff', 'Picture when off', 'path'], ['onText', 'Text when on', 'text'], ['offText', 'Text when off', 'text']],
   timer: [['timerType', 'Type', 'sel', ['countup', 'countdown']], ['resetValue', 'Reset value (hh:mm:ss)', 'text'], ['initial', 'Start value (hh:mm:ss)', 'text'], ['initRunning', 'Running when the server starts', 'bool']],
+  [VIDEO_TYPE]: [['path', 'Video (.path_video)', 'gpick', 'videos'], ['loop', 'Repeat video', 'bool'], ['autoPlay', 'Play when Skynet starts', 'bool'],
+    ['boilStart', 'Play at the start of the boil', 'bool'], ['boilEnd', 'Play at the end of the boil', 'bool'], ['bigScreen', 'Big screen', 'bool']],      // the boil videos (Rule 7.28)
   soundPlayer: [['path', 'Sound file (a Process can change it: SoundPlayer path = "...")', 'gpick', 'sounds'], ['loop', 'Repeat sound', 'bool'],
     ['_snote', 'Only one sound plays at a time. An Audio Widget has the lowest priority (5): it pauses while any alarm sounds and goes on by itself after. In a Process: play SoundPlayer, stop SoundPlayer.', 'note']],
   alarm: [['sound', 'Sound file path (.wav / .mp3)', 'path'], ['sounds', 'Sound files 1-3 (JSON list; "fileindex" picks one)', 'json'], ['fileIndex', 'Sound file number', 'num'], ['loop', 'Repeat sound', 'bool'], ['activeText', 'Text when sounding', 'text'], ['imageOn', 'Picture when sounding', 'path'], ['imageOff', 'Picture when quiet', 'path']],
@@ -13405,7 +13564,7 @@ const F = {
   ipPoint: [['fitting', 'Type', 'fit'], ['rotate', 'Turn (degrees)', 'sel', ['0', '45', '90', '135', '180', '225', '270', '315']], ['attachTo', 'On vessel (moves with it; set by dropping the IP on a vessel)', 'vessel'], ['label', 'Name / label (e.g. Red pump out, MLT in, Drain)', 'text'],
     ['flowColor', 'Flow Color (flow that begins at this IP takes it, first of all)', 'flowc', 'ip'], ['labelVisible', 'Show label on screen', 'yn'], ['labelAlign', 'Label position', 'sel', ['below', 'above', 'top', 'center', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right']], ['labelColor', 'Label color', 'color'], ['labelBg', 'Label back color', 'color'], ['labelSize', 'Label size', 'num'],
     ['image', 'Background picture path', 'path', null, false, false, { tip: 'Empty: drawn shape.' }], ['text', 'Text on marker', 'text'], ['color', 'Color', 'color'], ['hideRun', 'Hide its label and picture too when not editing (the IP marker itself only shows in Edit layout)', 'yn'], ['workspace', 'Tab', 'ws'], ['x', 'X', 'num'], ['y', 'Y', 'num'], ['w', 'Width', 'num'], ['h', 'Height', 'num'], ['locked', 'Lock position (no drag or resize)', 'lock'], ['noUnlock', 'No Unlock (🔓 Unlock All passes it by; only its own 🔓 Unlock unlocks it)', 'bool']],
-  pipe: it => [['_about', 'In Skynet Brewery you can easily add interactive Pipes, Hoses, Pumps and Valves. If they are electro-mechanical (a pump or a powered valve), turning them on makes flow run from a source, through the inlet side of a pump, and out into the Pipe or Hose on its outlet side.', 'note'],
+  pipe: it => [['_about', 'In Skynet Panel you can easily add interactive Pipes, Hoses, Pumps and Valves. If they are electro-mechanical (a pump or a powered valve), turning them on makes flow run from a source, through the inlet side of a pump, and out into the Pipe or Hose on its outlet side.', 'note'],
     ['label', 'Label (never blank: it starts as its Name in small letters, pipe_1)', 'text'], ['labelVisible', 'Show label (in the middle of the pipe)', 'yn'],
     ['flowColor', 'Flow Color', 'flowc', 'pipe', false, 'b'],
     ['_flN', 'None = it follows the Tab Flow Color. Flow from a Tap Water Valve is always Blue, and flow that began at a Vessel with an Out flow color takes that color.', 'note'],
@@ -14601,6 +14760,26 @@ const soundPlayerFields = () => [...wgtHead(SND_TIPS),
   ['pathImage', 'Picture (.path_image)', 'path', null, false, false, { tip: SND_TIPS.image }],
   ...NOGFX_LOOK(),
   ...wgtPlace(), wgtType(AUDIO_WORD)];
+// The Video Widget (OakBarn Brewery, 2026-12-17: "OK we can make a video widget and maybe have the Sound Icon turn on both Sound and
+// Video", Rule 7.28): the Audio Widget's dialog (Rule 18.30) with one video (.path_video) in place of the sound, and no picture: the
+// video itself is what shows. It is a new Skynet Widget, so one path (Rule 7.26).
+const VID_TIPS = {
+  name: 'How a Process uses it: wgt_VID_Intro_BH.play = true plays it, wgt_VID_Intro_BH.play = false stops it (back to the start), wgt_VID_Intro_BH.path_video = "..." changes the video. It must be unique.',
+  path: `Its one video (.path_video): a file in the videos folder of the media folder (${VIDEO_TYPES_TEXT}; add them on the Media page), or a web link to a video file (https://...), which needs the internet. Most .mp4 files play in every browser; a few (H.265 / HEVC) do not play in some browsers. A big video loads slowly over Wi-Fi.`,
+  loop: 'On: the video plays over and over until it is stopped. Off: it stops at its end and goes back to the start.',
+  autoPlay: 'On: it plays when Skynet starts. Off (the usual): it waits for a click on it or for a Process (.play = true).',
+  boilStart: 'On: it plays by itself when the boil starts (when the Brew Day starts the boil timer).',
+  boilEnd: 'On: it plays by itself when the boil ends (when the boil timer runs out).',
+  bigScreen: 'On: while it plays, it fills most of the screen, over every Tab. It closes when the video ends, or with one click on it. Off: it plays in its own place on the Tab.',
+  // its sound: on the Widget Type line's balloon (a note line would not show in this dialog)
+  sound: 'Its sound plays only while the Sound icon on the Menu Bar is On, after the first click or tap on the screen (browsers ask for that click), and never while an Alarm or an Audio Widget sounds (only one sound at a time). With no sound the video still plays, without its sound.',
+};
+const videoWidgetFields = () => [...wgtHead(VID_TIPS),
+  ['path', 'Video (.path_video)', 'gpick', 'videos', false, false, { tip: VID_TIPS.path }],
+  ['loop', 'Repeat video', 'bool', null, false, false, { tip: VID_TIPS.loop }], ['autoPlay', 'Play when Skynet starts', 'bool', null, false, false, { tip: VID_TIPS.autoPlay }],
+  ['boilStart', 'Play at the start of the boil', 'bool', null, false, false, { tip: VID_TIPS.boilStart }], ['boilEnd', 'Play at the end of the boil', 'bool', null, false, false, { tip: VID_TIPS.boilEnd }],
+  ['bigScreen', 'Big screen', 'bool', null, false, false, { tip: VID_TIPS.bigScreen }],
+  ...wgtPlace(), wgtType(VIDEO_WORD, VID_TIPS.sound)];
 // Process Widget (OakBarn Brewery, 2026-11-09, Rule 1.31): the Pump's drill-down look (Rule 18.30), its Process picked from the list
 const processWidgetFields = it => {
   const names = (S.scripts || []).map(x => x.name), cur = String(it.process ?? '').trim();
@@ -15670,12 +15849,13 @@ function fieldOne([key, label, kind, opts, rerender], obj) {
     const pv = h('img', { class: 'gprev' + (real && pic && !isTint(v) ? '' : ' hidden'), ...(real && pic && !isTint(v) ? { src: media(v) } : {}), alt: '' });
     const s = h('select', { 'data-k': key, 'data-kind': kind, 'data-list': list, ...(rerender === true ? { 'data-rerender': '1' } : {}) });
     // the Group list beside it shows one picture group or All (it has no data-k, so it is never saved)
-    const gk = list === 'sounds' ? 'sounds' : 'pictures', groups = groupChoices(gk === 'sounds', os).filter(([n]) => list !== 'backgrounds' || os.some(p => inGroup(p, n)));
+    const vid = list === 'videos';      // the Video Widget's video (Rule 7.28): no groups and no Skynet videos, so no Group or Skynet / yours lists
+    const gk = list === 'sounds' ? 'sounds' : 'pictures', groups = vid ? [] : groupChoices(gk === 'sounds', os).filter(([n]) => list !== 'backgrounds' || os.some(p => inGroup(p, n)));
     const ign = gk === 'pictures' && !!obj?.igniter && list === 'onoff';      // an Igniter: the Igniter group first, picked to start
     if (ign) groups.unshift([IGNITER_GROUP, 'Igniter']);
     const brn = gk === 'pictures' && !!obj?.gasValve && !obj.burnerOf;      // a Gas Valve (the Burner): the Burners group picked to start
     let g = ign ? IGNITER_GROUP : brn && groups.some(([n]) => n === BURNER_GROUP) ? BURNER_GROUP : lastGroup[gk] || ''; if (!groups.some(([n]) => n === g)) g = '';
-    let src = gk === 'sounds' ? 'both' : srcPick();
+    let src = gk === 'sounds' || vid ? 'both' : srcPick();
     if (list === 'backgrounds' && src === 'skynet' && !os.some(isSkynetPic)) src = 'both';      // no Skynet Tab backgrounds yet: show yours
     const fill = () => {
       const cur = s.value || v || '';
@@ -15687,21 +15867,21 @@ function fieldOne([key, label, kind, opts, rerender], obj) {
     // Two-part paths (Rule 7.23, OakBarn Brewery 2026-11-13): the list shows only the file name (a Skynet picture with its number in
     // front, Rule 7.22) and the Folder box under it shows where it is. A Skynet picture or sound's folder can't be changed; your own
     // can be typed (normally the folder it is in, or the User Graphic / User Audio folder, is used).
-    const isPath = pic || list === 'sounds', fileVal = p => !!p && p !== CHAIN_KEEP && p !== '__add__' && !isTint(p) && !isWebLink(p) && /\.[a-z0-9]{2,5}$/i.test(p);
+    const isPath = pic || list === 'sounds' || vid, fileVal = p => !!p && p !== CHAIN_KEEP && p !== '__add__' && !isTint(p) && !isWebLink(p) && /\.[a-z0-9]{2,5}$/i.test(p);
     const fb = isPath ? h('input', { type: 'text', class: 'gpickFolderBox', spellcheck: 'false', 'aria-label': 'Folder' }) : null;
     const fl = isPath ? h('div', { class: 'gpickFolder' }, h('span', { class: 'muted' }, 'Folder'), fb) : null;
     function showFolder() {
       if (!fb) return;
-      const p = s.value, ok = fileVal(p), sky = ok && isSkynetMedia(p), dft = mediaDefaults(S.config)[list === 'sounds' ? 'userAudio' : 'userGraphic'];
+      const p = s.value, ok = fileVal(p), sky = ok && isSkynetMedia(p), dft = vid ? USER_VIDEO : mediaDefaults(S.config)[list === 'sounds' ? 'userAudio' : 'userGraphic'];
       fl.classList.toggle('hidden', !ok);
       fb.value = ok ? folderOf(p) : ''; fb.disabled = sky; fb.placeholder = dft;
       fb.title = sky ? `${DEFAULT_WORDS[list === 'sounds' ? 'skynetAudio' : 'skynetGraphic']} folder: Skynet ${list === 'sounds' ? 'sounds' : 'pictures'} live here, so it can't be changed`
-        : `Where the file is. Normally the folder it is in is used (the ${DEFAULT_WORDS[list === 'sounds' ? 'userAudio' : 'userGraphic']} folder is ${dft}); type another folder in your media folders to use the same file name from there`;
+        : `Where the file is. Normally the folder it is in is used (the ${DEFAULT_WORDS[vid ? 'userVideo' : list === 'sounds' ? 'userAudio' : 'userGraphic']} folder is ${dft}); type another folder in your media folders to use the same file name from there`;
     }
     if (fb) fb.addEventListener('change', ev => {
       ev.stopPropagation();
       const p = s.value; if (!fileVal(p) || isSkynetMedia(p)) return showFolder();
-      const f = fb.value.trim().replace(/\\/g, '/').replace(/\/+$/, '') || mediaDefaults(S.config)[list === 'sounds' ? 'userAudio' : 'userGraphic'];
+      const f = fb.value.trim().replace(/\\/g, '/').replace(/\/+$/, '') || (vid ? USER_VIDEO : mediaDefaults(S.config)[list === 'sounds' ? 'userAudio' : 'userGraphic']);
       const bad = userFolderError(f); if (bad) { toast(bad, true); return showFolder(); }
       const np = joinPath(f, fileOf(p));
       if (![...s.options].some(o => o.value === np)) s.insertBefore(h('option', { value: np, title: np }, pathText(np, [...os, np])), s.querySelector('option[value="__add__"]'));
@@ -15715,7 +15895,7 @@ function fieldOne([key, label, kind, opts, rerender], obj) {
       g = gs.value; if (!ign && !brn) keepGroup(gk, g); fill(); } },
       h('option', { value: '' }, 'All groups'), ...groups.map(([n, l]) => h('option', { value: n, ...(n === g ? { selected: true } : {}) }, l))) : null;
     s.addEventListener('change', () => { const sv = s.value === CHAIN_KEEP ? '' : s.value; if (pic && sv !== '__add__') { pv.classList.toggle('hidden', !sv || isTint(sv)); if (sv && !isTint(sv)) pv.src = media(sv); } showFolder(); });
-    const ss = gk === 'sounds' ? null : h('select', { class: 'gpickGroup', title: 'Show the Skynet pictures, your own, or both', onchange: ev => { ev.stopPropagation(); src = ss.value; keepGroup('src', src); fill(); } },
+    const ss = gk === 'sounds' || vid ? null : h('select', { class: 'gpickGroup', title: 'Show the Skynet pictures, your own, or both', onchange: ev => { ev.stopPropagation(); src = ss.value; keepGroup('src', src); fill(); } },
       ...SOURCES.map(([k, l]) => h('option', { value: k, ...(k === src ? { selected: true } : {}) }, l)));
     const ib = list === 'onoff' || pic || list === 'sounds' ? h('button', { type: 'button', class: 'gpickIcons', title: 'Pick from icons, like in Explorer', onclick: ev => { ev.preventDefault(); pickForSelect(s); } }, '🖼') : null;
     input = h('div', { class: 'gpick' }, ss, gs, s, ib, pv, fl);
@@ -16273,7 +16453,7 @@ function bindForm(body, fields, obj, onChange) {
     const t = ev.target;
     if ((t.dataset?.kind === 'vlist' || t.dataset?.kind === 'gpick') && t.value === '__add__') {
       const k = t.dataset.k, prev = obj[k];
-      let text = (prompt({ vbTypes: 'Type its General Type (for example Hop Pot Strainer). It is kept in the list as USER: Hop Pot Strainer.', units: 'New unit (for example psi)', sounds: 'Sound file in your media folders (for example sounds/bell.wav), or a web link to an MP3 (for example https://.../song.mp3)' }[t.dataset.list] || (t.dataset.kind === 'gpick' ? 'Picture in media/Images (for example MyValve_On.png or Valves/MyValve_On.png)' : 'Add to this list')) || '').trim();
+      let text = (prompt({ vbTypes: 'Type its General Type (for example Hop Pot Strainer). It is kept in the list as USER: Hop Pot Strainer.', units: 'New unit (for example psi)', sounds: 'Sound file in your media folders (for example sounds/bell.wav), or a web link to an MP3 (for example https://.../song.mp3)', videos: `Video file in your media folders (for example ${USER_VIDEO}/Brew_Day.mp4), or a web link to a video file (for example https://.../brew.mp4)` }[t.dataset.list] || (t.dataset.kind === 'gpick' ? 'Picture in media/Images (for example MyValve_On.png or Valves/MyValve_On.png)' : 'Add to this list')) || '').trim();
       if (text && ['onoff', 'pictures', 'backgrounds'].includes(t.dataset.list)) text = imagesPath(text);
       if (t.dataset.list === 'vbTypes') text = vbUserType(text);       // a General Type the user names: USER: Hop Pot Strainer (Rule 19.5)
       try { readFields(obj, body); } catch { }
@@ -17091,7 +17271,7 @@ function openTabProps(name) {
   sel = null; renderTabs(); renderWs(); return editWorkspace();
 }
 // The Properties title of a Device or Widget (Fritz, 2026-10-27): a Widget is a Widget, never an "element", e.g. Picture Widget, Digital Out Device
-const TYPE_TITLE = { hydrometer: 'Hydrometer', valueWidget: 'Value', codeValueWidget: 'Code Value', timeWidget: 'Time', dateTimeWidget: 'DateTime', gGlobal: 'gGlobal', pwmOut: 'PWM Output', analogIn: 'Analog Input', analogOut: 'Analog Output', digitalIn: 'Digital Input', digitalOut: 'Digital Output', pid: 'PID', deadband: 'Deadband', soundPlayer: 'Sound Player', flowMeter: 'Flow Meter', dutyCycle: 'Duty Cycle' };
+const TYPE_TITLE = { hydrometer: 'Hydrometer', valueWidget: 'Value', codeValueWidget: 'Code Value', timeWidget: 'Time', dateTimeWidget: 'DateTime', gGlobal: 'gGlobal', pwmOut: 'PWM Output', analogIn: 'Analog Input', analogOut: 'Analog Output', digitalIn: 'Digital Input', digitalOut: 'Digital Output', pid: 'PID', deadband: 'Deadband', soundPlayer: 'Sound Player', [VIDEO_TYPE]: 'Video', flowMeter: 'Flow Meter', dutyCycle: 'Duty Cycle' };
 const elTitle = e => `${TYPE_TITLE[e.type] || e.type[0].toUpperCase() + e.type.slice(1).replace(/([a-z])([A-Z])/g, '$1 $2')} ${isDevice(e) ? 'Device' : 'Widget'}`;
 TYPE_TITLE[PROCESS_WIDGET_TYPE] = PROCESS_WIDGET_WORD.replace(/ Widget$/, '');      // "Process Widget Properties" (Rule 1.31)
 // 🗑 Delete an item (Properties Delete, and the Delete key in Edit layout): no "Delete this item?" box, ↩ Put back (Ctrl+Z) brings it back
@@ -17173,6 +17353,7 @@ async function editItem(kind, id) {
     if (isPicW(it)) return pictureWidgetFields(it, item);
     if (isProcessWidget(it)) return processWidgetFields(it);      // the Process Widget (Rule 1.31)
     if (it.type === 'soundPlayer') return soundPlayerFields();      // the other Widgets: the Pump's drill-down look (Rule 18.30)
+    if (isVideo(it)) return videoWidgetFields();      // the Video Widget (Rule 7.28)
     if (SEMI_KINDS[it.type] && !it.cloneId) return semiWidgetFields(it.type, it);
     if (isManualPump(it)) return manualPumpFields(it);       // the Manual Pump Widget (Rule 1.28)
     if (it.type === 'label') return labelWidgetFields();         // Picture Widget: the Pump's drill-down for a Widget (Rule 18.27)
@@ -17707,6 +17888,88 @@ function setSound(on) {
   if (soundOn && tappedYet()) for (const e of S.config.elements.filter(isSoundEl)) { const a = getAudio(e); if (a) { a.muted = true; a.play().then(() => { a.pause(); a.muted = false; }).catch(() => { a.muted = false; }); } }
   updateAlarms();
 }
+// ---- the Video Widget (OakBarn Brewery, 2026-12-17, Rule 7.28) ----
+// Each screen plays its own copy of the video, as it does a sound. Its sound follows the Sound icon: muted while sound is Off, before the
+// first click or tap (browsers allow only a silent video until then) and while an Alarm or Audio Widget sounds (one sound at a time).
+const videoAt = new Map();      // where each video was, so a Tab drawn again goes on from there
+function freeVideo(vd) { try { if (vd._name && !vd.paused) videoAt.set(vd._name, vd.currentTime); vd.pause(); vd.removeAttribute('src'); vd.load(); } catch { } }
+function syncVideoSound() {
+  const other = (S?.config?.elements || []).some(x => isSoundEl(x) && S.values?.[x.name]?.playing);
+  const mute = videoMuted({ soundOn, tapped: tappedYet(), otherSound: other });
+  for (const vd of document.querySelectorAll('#ws video.vidPlayer, #vidBig video')) if (vd.muted !== mute) vd.muted = mute;
+}
+// Big screen (OakBarn Brewery, 2026-12-18: "play at the start of boil taking most of the screen", Rule 7.28): a Video Widget with Big
+// screen On plays over every Tab, in most of the screen, while it plays. It closes when the video ends (not Repeat) or with one click,
+// and the Widget stops on every screen. Drawn from the values, so it shows whatever Tab or page is open.
+// what waits for the Big screen video to close (the hop alert voices: the song plays first, Rule 7.28); 60 seconds at the most
+let bigVideoWaits = [], bigVideoCap = null;
+function afterBigVideo(fn) {
+  bigVideoWaits.push(fn);
+  if (!bigVideoCap) bigVideoCap = setTimeout(flushBigVideoWaits, 60000);
+}
+function flushBigVideoWaits() {
+  clearTimeout(bigVideoCap); bigVideoCap = null;
+  const w = bigVideoWaits; bigVideoWaits = [];
+  for (const fn of w) { try { fn(); } catch { } }
+}
+function updateBigVideo() {
+  const e = editing ? null : (S?.config?.elements || []).find(x => isVideo(x) && x.bigScreen && S.values?.[x.name]?.active && String(S.values[x.name].path ?? x.path ?? '').trim());
+  let box = document.getElementById('vidBig');
+  if (!e) { if (box) { freeVideo(box.querySelector('video')); box.remove(); } if (bigVideoWaits.length) flushBigVideoWaits(); return; }
+  const v = S.values[e.name], url = videoUrl(String(v.path ?? e.path ?? '').trim());
+  if (!url) return;
+  if (box && box.dataset.name !== e.name) { freeVideo(box.querySelector('video')); box.remove(); box = null; }
+  if (!box) {
+    box = h('div', { id: 'vidBig', title: 'Click to close', role: 'dialog', 'aria-label': e.label || e.name });
+    box.dataset.name = e.name;
+    const vd = h('video', { playsinline: '', preload: 'auto' }); vd.muted = true; vd.playsInline = true; vd._name = e.name;
+    const stop = () => { if (S.values[e.name]?.active) setProp(e.name, 'active', false); };
+    vd.addEventListener('ended', () => { if (!vd.loop) stop(); });
+    vd.addEventListener('error', () => { box.dataset.bad = '1'; box.querySelector('.vidBigNote').textContent = `🎬 File Not Found: ${fileOf(v.path ?? e.path ?? '')}`; });
+    box.addEventListener('click', stop);
+    box.append(vd, h('div', { class: 'vidBigNote' }, ''));
+    document.body.append(box);
+    vd.src = url; vd.load();
+  }
+  const vd = box.querySelector('video');
+  if (vd.getAttribute('src') !== url && vd.src !== url) { vd.src = url; vd.load(); }
+  vd.loop = !!v.loop;
+  syncVideoSound();
+  if (vd.paused && !box.dataset.bad) vd.play().catch(() => { });
+}
+// draws (or brings up to date) a Video Widget's video; returns the words it shows (only when it has no video, or it can't be found)
+// where the video comes from: a file in the media folders (always through the Brain's /media), or only an http(s) web link
+function videoUrl(src) {
+  if (!src) return '';
+  if (!isLink(src)) return media(src);
+  try { const u = new URL(String(src).trim()); return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : ''; } catch { return ''; }
+}
+function fillVideo(n, e, v) {
+  const src = String(v.path ?? e.path ?? '').trim();
+  let vd = n.querySelector(':scope > video.vidPlayer');
+  if (!vd) {
+    vd = h('video', { class: 'vidPlayer', preload: 'metadata', playsinline: '', 'aria-label': e.label || e.name });
+    vd.muted = true; vd.playsInline = true; vd._name = e.name; n.prepend(vd);
+    // played to its end without Repeat: it stops and goes back to the start (the same on every screen)
+    vd.addEventListener('ended', () => { if (!vd.loop && S.values[e.name]?.active && !editing) setProp(e.name, 'active', false); });
+    vd.addEventListener('error', () => { if (!vd._src) return; vd._bad = true; n.title = `File Not Found: ${vd._src}`; updateEl(e.name); });
+    vd.addEventListener('loadedmetadata', () => { const at = videoAt.get(e.name); if (at && S.values[e.name]?.active) vd.currentTime = at; });
+  }
+  if (vd._src !== src) {
+    vd._src = src; vd._bad = false; n.removeAttribute('title'); videoAt.delete(e.name);
+    const url = videoUrl(src);
+    if (url) vd.src = url; else { vd.removeAttribute('src'); if (src) vd._bad = true; }      // a link that is not http(s) is never played
+    vd.load();
+  }
+  vd.loop = !!v.loop;
+  const play = !editing && !!v.active && !!src && !vd._bad && !e.bigScreen;      // Big screen: the big player plays it (updateBigVideo)
+  if (play) { if (vd.paused) vd.play().catch(() => { }); }
+  else if (v.active && e.bigScreen) { if (!vd.paused) vd.pause(); }
+  else { if (!vd.paused) vd.pause(); if (!v.active) { videoAt.delete(e.name); if (vd.currentTime) try { vd.currentTime = 0; } catch { } } }      // stopped: back to the start
+  syncVideoSound();
+  n.classList.toggle('vidNone', !src || !!vd._bad);
+  return !src ? '🎬 No video picked' : vd._bad ? `🎬 File Not Found: ${fileOf(src)}` : '';
+}
 // a quick beep when the Sound icon turns sound on (OakBarn Brewery, 2026-11-24: "when you turn the sound on a quick beep"), made by the
 // browser itself (no sound file, so nothing to copyright, Rule 9.12). Only on a click that turns it on: never when turning it off, and
 // never when Turn Sound On when starting turns it on by itself. The click is the tap browsers ask for, so the beep can always play.
@@ -17785,6 +18048,7 @@ function updateAlarms() {
       a._playing = false; if (!a.paused) a.pause();
     }
   }
+  syncVideoSound();      // a Video Widget is silent while an Alarm or Audio Widget sounds (Rule 7.28)
 }
 
 // ---------------------------------------------------------------- scripts
@@ -18297,10 +18561,10 @@ try { $('#colorsOn').checked = localStorage.getItem(COLORS_KEY) !== 'off'; } cat
 function applyColors() { $('#code').closest('.codeWrap').classList.toggle('colored', colorsOn()); paintFind(); }
 $('#colorsOn').onchange = () => { try { localStorage.setItem(COLORS_KEY, colorsOn() ? 'on' : 'off'); } catch { } applyColors(); };
 applyColors();
-const KEY_SAMPLES = { cmd: 'if  wait  start  true', dev: 'Pump_Red  HLT_Temp', wid: 'tm_Mash  alm_Hops', vk: 'gGV_Strike  gGS_Note', var: 'new value x', proc: 'start sub_Fill',
+const KEY_SAMPLES = { cmd: 'if  wait  start  true', dev: 'Pump_Red  HLT_Temp', wid: 'tm_Mash  alm_Hops', vk: 'gV_Strike  gS_Note', var: 'new value x', proc: 'start sub_Fill',
   op: '=  +  -  <  and', str: '"Mash in"', num: '185.5  00:10:00', com: '// note  # note  /* note */', lab: '[Mash]  goto Mash', attr: 'tm_Mash.visible' };
 const KEY_WORDS = { elements: [{ name: 'Pump_Red', type: 'digitalOut' }, { name: 'HLT_Temp', type: 'temperature' }, { name: 'tm_Mash', type: 'timer' }, { name: 'alm_Hops', type: 'alarm' },
-  { name: 'gGV_Strike', type: 'gGlobal' }, { name: 'gGS_Note', type: 'gGlobal' }], processes: ['sub_Fill'] };
+  { name: 'gV_Strike', type: 'gGlobal' }, { name: 'gS_Note', type: 'gGlobal' }], processes: ['sub_Fill'] };
 $('#colorKey').onclick = () => {
   const box = $('#keyList'); box.innerHTML = '';
   for (const [c, label] of LEGEND) {
@@ -18634,6 +18898,13 @@ function safePlace() {
 { const show = HTMLDialogElement.prototype.showModal;
   HTMLDialogElement.prototype.showModal = function (...x) { const r = show.apply(this, x); safePlace(); return r; }; }
 addEventListener('resize', safePlace);
+// a dialog's buttons moved down, just under the Sound and Emergency Off copy, when the two would sit over them (only where they meet)
+function belowSafeBar(el) {
+  el.style.marginTop = ''; const sb = $('#safeBar'); if (!sb || !el.isConnected) return;
+  const a = sb.getBoundingClientRect(), b = el.getBoundingClientRect();
+  if (!a.width || !b.width || a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom) return;
+  el.style.marginTop = `${Math.ceil(a.bottom - b.top + 6)}px`;
+}
 $('#safeEOff').addEventListener('mouseenter', () => { clearTimeout(eOffLeave); if (!$('#eOffBig')) { clearTimeout(eOffTimer); eOffTimer = setTimeout(() => eOffBigOpen($('#safeEOff')), EOFF_WAIT); } });
 $('#safeEOff').addEventListener('mouseleave', () => { clearTimeout(eOffTimer); eOffTimer = null; if ($('#eOffBig')) eOffLeave = setTimeout(eOffBigClose, 300); });
 // the Override and Stop buttons in the Help language (Rule 11.11): again when it is picked here or in another window
@@ -19035,8 +19306,8 @@ async function globalDialog(work, orig) {
     title.replaceChildren(work.kind ? `${VAR_KINDS[work.kind]} Properties` : 'New gGlobal', ' ', helpIcon(G_HELP, () => { if (snap() !== snap0 && !confirm('Leave without saving your changes, and open Help?')) return false; close(); }));
     body.replaceChildren();
     // Step 2: the Name (no ⬆ and no ⬢, never blank, unique: Rule 18.4)
-    body.append(row('Name', box('name', { placeholder: 'e.g. gblV_Strike_Temp' }, x => x)),
-      note(`Can't be blank, no spaces, unique. A Process uses it by this Name: ${work.name || 'gblV_Strike_Temp'}.value`));
+    body.append(row('Name', box('name', { placeholder: 'e.g. gV_Strike_Temp' }, x => x)),
+      note(`Can't be blank, no spaces, unique. A Process uses it by this Name: ${work.name || 'gV_Strike_Temp'}.value`));
     // Step 3: the Kind. Once picked it is fixed.
     if (!work.kind) {
       const s = h('select', {}, h('option', { value: '' }, '(pick a Kind)'), ...Object.entries(VAR_KINDS).map(([k, n]) => h('option', { value: k }, n)));
@@ -19682,6 +19953,8 @@ async function addInterfaceDialog(start = {}, { title, edit = false, keep = fals
       ['board', 'Board', 'sel', [...(o.board ? [] : [['', '(pick the board)']]), ...BOARDS], true, false, { tip: IFACE_TIP.board }],
       // a Mega format board may sit on a BruControl MEGA UniShield (Rule 6.47)
       ...(shieldFits(o.board) ? [['shield', 'Shield', 'sel', SHIELDS, true, false, { tip: SHIELD_TIP }]] : []),
+      // an ESP32's module (OakBarn Brewery, 2026-12-17): WROOM, WROVER (GPIO16 and GPIO17 not offered) or Not sure (one warning)
+      ...(o.board === 'esp32' ? [['module', 'ESP32 Module', 'sel', ESP32_MODULES, true, false, { tip: MODULE_TIP }]] : []),
       ['connection', 'Connection', 'sel', conns, true, false, { tip: IFACE_TIP.connection + (rt.text ? '\nThis connection: ' + rt.text : '') }],
       // while the Simulator runs nothing goes to the board: the real USB Port (or address) is kept for Real boards and may be changed (entry 29 Part 2)
       ...(S.sim?.on && (o.connection === 'serial' ? o.port : o.host) ? [['_simPort', `🧪 Simulator: nothing goes to this board now. Real ${o.connection === 'serial' ? 'USB Port' : 'Network address'}: ${o.connection === 'serial' ? comPath(o.port, win) : o.host}, used when you switch back to Real boards.`, 'note']] : []),
@@ -19762,7 +20035,12 @@ async function addInterfaceDialog(start = {}, { title, edit = false, keep = fals
         // no USB Port (or Network address) yet is fine: the board is added and shows as not connected until it is filled in
         // (OakBarn Brewery, 2026-11-24: "be able to skip the USB Port and allow the Build to continue and add the Board"); one warning
         const later = d.connection !== 'simulator' && (w.connection === 'serial' ? !d.port : !d.host);
-        boardSave(d, w); shieldSave(d, w);
+        boardSave(d, w); shieldSave(d, w); moduleSave(d, w);
+        // WROVER picked with Devices already on GPIO16 or GPIO17: one warning naming them (they keep their Ports until moved)
+        if (old && wroverOf(d) && !wroverOf(old)) {
+          const on = (draft || S.config).elements.filter(e => e.device === old.name && [e.channel, e.dualThrowChannel].some(c => c != null && WROVER_PINS.includes(String(c))));
+          if (on.length) toast(`WROVER: GPIO16 and GPIO17 can't be used on this board. Give ${on.map(e => e.name).join(', ')} a new Port in ${on.length === 1 ? 'its' : 'their'} Properties.`, true);
+        }
         if (d.connection === 'simulator') delete d.port;
         if (keep) return d;      // the Setup Interview keeps it (made when the brewery is built)
         const devices = old ? S.config.devices.map(x => x === old ? d : x) : [...S.config.devices, d];
@@ -20164,10 +20442,10 @@ function setupPartRows(mrows, v, redraw) {
       redraw(); } })),
     // the Sight Glass: Left or Right only, two boxes (Rule 2.6); the rest: Front or Back, 20 places, a Drop Down
     // the Sight Glass: two Tick Boxes, Left and Right, one ticked (OakBarn Brewery, 2026-12-02, his Sight Glass picture)
-    !v[k] || spotsOf(k).length < 2 ? '' : k === 'sight' ? h('div', { class: 'setupWhere' }, h('span', { class: 'muted' }, 'Which side?'),
+    !v[k] || spotsOf(k).length < 2 ? '' : k === 'sight' ? h('div', { class: 'setupWhere' }, positionName('span', { class: 'muted' }, 'Which side?'),
       h('span', { class: 'setupWhereTicks' }, ...spotsOf(k).map(([s, w]) => h('label', { class: 'setupWhereTick' }, h('span', {}, w),
         h('input', { type: 'checkbox', ...(v[k] === s ? { checked: true } : {}), onchange: e => { if (e.target.checked) v[k] = s; else e.target.checked = true; redraw(); } })))))
-    : h('label', { class: 'setupWhere' }, h('span', { class: 'muted' }, 'Where on the vessel?'),
+    : h('label', { class: 'setupWhere' }, positionName('span', { class: 'muted' }, 'Where on the vessel?'),
       h('select', { title: 'Where it is on the vessel', onchange: e => { v[k] = e.target.value; redraw(); } },
         // the Drain: only its own places, Center Low first (OakBarn Brewery, 2026-11-30); the rest: Front and Back, 20 places
         // a part with its own order (the Temperature Probe, OakBarn Brewery, 2026-12-02): the first places with no heading, then its sections
@@ -20216,15 +20494,17 @@ function importVesselPop(n, left) {
     const p = h('dialog', { class: 'miniDlg setupPop blue', 'data-nomenu': '' }), end = v => { p.close(); p.remove(); res(v); };
     const sel = h('select', { class: 'setupImpPick', title: 'The vessel from your .brucfg import that is this vessel' },
       h('option', { value: '' }, 'Choose'), ...left.map((v, i) => h('option', { value: String(i) }, v.label)), h('option', { value: 'new' }, 'None'));
-    const ok = h('button', { type: 'button', class: 'primary', disabled: true, title: 'Fill in this vessel from the one picked. None: this vessel is not from the import', onclick: () => end(sel.value === 'new' ? null : left[+sel.value] ?? null) }, 'OK');
-    sel.onchange = () => { ok.disabled = !sel.value; };
+    const ok = h('button', { type: 'button', class: 'primary', disabled: true, title: 'Fill in this vessel from the one picked. None: this vessel is not from the import', onclick: () => end(sel.value === 'new' ? null : left[+sel.value] ?? null) }, '⛔ OK');
+    // ⛔ OK until a vessel is picked, then ✔ OK (his 4.2 picture, 2026-12-17)
+    sel.onchange = () => { ok.disabled = !sel.value; ok.textContent = sel.value ? 'OK' : '⛔ OK'; };
     sel.onkeydown = e => { if (e.key === 'Enter' && sel.value) { e.preventDefault(); ok.click(); } };
-    p.append(h('div', { class: 'bar' }, h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' }, ok,
+    p.append(h('div', { class: 'bar' }, h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' },
         h('button', { type: 'button', title: 'Close: nothing is filled in', onclick: () => end(null) }, 'Close'),
         h('button', { type: 'button', class: 'boxX', title: 'Close', 'aria-label': 'Close', onclick: () => end(null) }, '✕'))),
-      h('p', { class: 'setupPopText' }, `ℹ Which vessel from your .brucfg import is Vessel ${n}?`),
-      h('p', { class: 'setupPopPara' }, 'Its Label, what it is used for and how it is heated are filled in. You can change any of them.'),
-      h('p', {}, sel));
+      // his words under the question, and OK beside the drop down (OakBarn Brewery, 2026-12-17, his 4.2 picture)
+      h('p', { class: 'setupPopText' }, `Which vessel from your .brucfg import is Vessel ${n}?`),
+      h('p', { class: 'setupPopPara' }, `Choose which vessel you want for Vessel ${n}. Some items are prefilled based on your answers in the Import. Click OK after you choose.`),
+      h('p', { class: 'setupImpRow' }, sel, ok));
     p.addEventListener('cancel', ev => { ev.preventDefault(); end(null); });
     p._btnOrder = true; document.body.append(p); p.showModal(); sel.focus();
   });
@@ -20313,7 +20593,7 @@ function iotReadMe(after) {
 }
 // the fields of a page someone could fill in: shown, not greyed out (the Next ▶ and other buttons are not fields)
 const fillableIn = box => [...box.querySelectorAll('input, select, textarea')].filter(x => !x.disabled && x.type !== 'hidden' && !x.readOnly && x.offsetParent !== null);
-async function setupInterview({ first = false } = {}) {
+async function setupInterview({ first = false, fresh = false } = {}) {
   if (!can('admin')) return;
   // never two at once (OakBarn Brewery, 2026-12-04, his 6.5 picture: two Setup Interview headers stacked): one already open stays the one
   if (document.querySelector('dialog.setupDlg[open]')) return;
@@ -20326,7 +20606,10 @@ async function setupInterview({ first = false } = {}) {
     if (ctx.importFound) try { const r = await api('GET', `/ui/schemas/importports?path=${encodeURIComponent(f.latest)}`); ctx.importVessels = r.vessels || []; ctx.importPumps = importPumpItems(r.items); } catch { }
   } catch { ctx.importFound = false; }
   let impCounted = false, impFermCounted = false, impPumpCounted = false, impIfaceAsked = false;      // the import's vessel and fermentor counts put in once
-  const impAsked = new Set();      // the Used for pages that asked which imported vessel they are (once each interview)
+  // impPage: the vessel page that asked which imported vessel it is; skyPage: the How is Vessel n heated? page that showed the Skynet
+  // Control pop-up (each asked again when its page opens again)
+  let impPage = null, skyPage = null;
+  const fermFilled = new Set();      // the imported fermentors whose Skynet Control? and Dead Band were set from the import (once each interview)
   const a = setupStart(ctx), answered = answeredAtStart(ctx); defAsked.clear(); useSeeded.clear();      // each Setup Interview asks each default once
   // a must question (1. Units, 2. Brewer Type) whose answer is saved counts as answered, even when the list of answered questions was not
   // kept (a new Schema, an older save), so the step hot spots are never all ⛔ past them (OakBarn Brewery, 2026-11-30: "why are the section
@@ -20339,6 +20622,7 @@ async function setupInterview({ first = false } = {}) {
   // started before and not finished: it opens on the first question not answered yet, not the Welcome (OakBarn Brewery, 2026-11-30: "Close but
   // when it comes back and interview is not done go to first unanswered question or action")
   let at = answered.size && !ctx.defaults?.setupFinished ? nextOpen(shownQuestions(a, ctx), answered) : -SETUP_INTRO.length, skipped = new Set();
+  if (fresh) at = 0;      // just started over (🔄 Start Over and Import File): it opens on 1. Units, not the Welcome pages again
   // finished before, with its Brewery answered: Brewery and Interface are locked until 🆕 Start a new Brewery Schema
   // (only once ✔ Finish was pressed: Close part way keeps them open)
   let builtLock = !!ctx.defaults?.setupFinished && answered.has('vesselCount'), finishing = false, gridBack = null;      // gridBack: the vessel ➕ Build a vessel is on
@@ -20702,7 +20986,7 @@ async function setupInterview({ first = false } = {}) {
               if (!pv[pl.part]) pv[pl.part] = freeSpot(pv, pl.part);
               // the drop down: Mid Low and Middle first, the High places last; under it 📐 Vessel Layout pops up the vessel with every place,
               // the one picked filled in (OakBarn Brewery, 2026-12-01, his 4.2 pictures)
-              return h('div', {}, underTick(h('p', { class: 'setupPlace setupUnder' }, h('b', {}, (ch.find(([k]) => String(k) === String(pl.tick))?.[1] || '') + ': Where on the vessel? '),
+              return h('div', {}, underTick(h('p', { class: 'setupPlace setupUnder' }, positionName('b', {}, (ch.find(([k]) => String(k) === String(pl.tick))?.[1] || '') + ': Where on the vessel? '),
                 h('select', { title: 'Where it is on the vessel', onchange: e => { pv[pl.part] = e.target.value; } }, ...ELEMENT_SPOT_GROUPS.map(([g, spots]) => h('optgroup', { label: g },
                   ...spots.map(([s, w]) => spotOpt(pv, pl.part, s, w))))))),
                 h('p', { class: 'setupPlace' }, h('button', { type: 'button', title: 'Show the places on a sample vessel: Front, Back and Sight Glass', onclick: () => vesselLayoutPop({ [pl.part]: pv[pl.part] }) }, '📐 Vessel Layout'))); })() : '',
@@ -20956,6 +21240,12 @@ async function setupInterview({ first = false } = {}) {
           const sizeFill = () => { if (!work.aio || (work.aioVol || '') === lastVol) return; lastVol = work.aioVol || ''; const sz2 = aioSizeOf(aioModelOf(aioModelsOf(S.config.brewDefaults), work.aioModel, work.graphic), work.aioVol, work.units); if (!sz2) return;
             Object.assign(work, sz2); for (const k of ['vheight', 'diameter']) { const i = box.querySelector(`[data-k="${k}"]`); if (i) i.value = sz2[k]; } };
           { const k0 = keep; keep = () => { try { readFields(work, box); } catch { } sizeFill(); k0(); lock(); }; }
+          // a compact top, so the whole box fits with no scroll bar (OakBarn Brewery, 2026-12-16, his Vessel # 2 picture: "compact the top
+          // and try to get rid of vertical scroll"): one heading line, Vessel # n, as Skynet will build it, with the inch fractions beside it
+          { const hs = body.querySelectorAll(':scope > .setupHead2');
+            if (hs.length >= 2) { hs[0].textContent = `${hs[0].textContent}, as Skynet will build it:`; hs[1].remove(); }
+            const top = h('div', { class: 'ivBoxTop' }); hs[0]?.before(top); if (hs[0]) top.append(hs[0]);
+            top.append(...inchFractions(a.units === 'Metric' ? 'Metric' : 'US')); }
           proc(); body.append(box);
           bindForm(box, ivVesselFields, work); lock(); placeLock(box);
           box.addEventListener('input', keep); box.addEventListener('change', keep);
@@ -21190,6 +21480,32 @@ async function setupInterview({ first = false } = {}) {
                 if (o && !by) picks[x.id] = o.key; else delete picks[x.id];
                 if (picks[x.id] !== ip.picks?.[x.id]) keepIp({ ...ip, picks }).catch(() => { }); } }
           };
+          // ✋ a vessel row Skynet does not run (OakBarn Brewery, 2026-12-17: "Boil kettle is totally manual and has no temp probe so manual needs to
+          // be a choice. I likely did not untick Skynet Control which was easy so we need to be able to correct here"; "What about a manual no
+          // safety pilot"): the same answer as the vessel's own box, so Back shows it too. Heater or Gas Burner Valve: ✋ Manual = Skynet Control?
+          // unticked; Igniter: ✋ Lit by Hand = 10B. Igniter Hand Lit (No Safety); Temperature Probe: ✋ No Probe = 4. Temperature unticked
+          const HAND_TIPS = { element: 'Skynet does not run this heat: it becomes a Manual control on the Tab, with no Port.', burner: 'Skynet does not run this burner: it becomes a Manual control on the Tab, with no Ports.',
+            igniter: 'The burner is lit by hand: Hand Lit (No Safety) with a match or lighter, or Pilot Light (No Safety). No Igniter and no Port.', probe: 'This vessel has no Temperature Probe: no Port.' };
+          const handBtn = x => { if (v[x.id] || !/^(vessel|v\d+)$/.test(x.t)) return [];
+            const lbl = ownerLabel(a, x.t) || x.owner, box = () => ({ ...(vesselBoxClean(a[x.t + 'Box']) || {}) });
+            const hand = { element: ['✋ Manual', `Make the ${lbl} heat Manual? Skynet Control? is unticked for ${lbl}: its heat becomes a Manual control on the Tab, and its heat rows leave this list.`, () => { a[x.t + 'Skynet'] = false; }],
+              burner: ['✋ Manual', `Make the ${lbl} burner Manual? Skynet Control? is unticked for ${lbl}: the burner becomes a Manual control on the Tab, and its Gas Burner Valve and Igniter leave this list.`, () => { a[x.t + 'Skynet'] = false; }],
+              igniter: ['✋ Lit by Hand', `Is the ${lbl} burner lit by hand? Its 10B. Igniter becomes Hand Lit (No Safety): the Igniter leaves this list, and Burner Lit? asks you to light it.`, () => { a[x.t + 'Box'] = { ...box(), igniter: HAND_LIT }; }],
+              probe: ['✋ No Probe', `No Temperature Probe on ${lbl}? Its Temperature is unticked: no probe and no Port.`, () => { const pt = { ...partsClean(a[x.t + 'Parts']) }; delete pt.probe; a[x.t + 'Parts'] = pt; a[x.t + 'Box'] = { ...box(), tempKind: 'none' }; }] }[x.k];
+            if (!hand) return [];
+            // the Igniter: a drop down of the two ways to light it by hand (OakBarn Brewery, 2026-12-18, his markup: "what about Pilot Light (No
+            // Safety) as well. DDLB?"): Hand Lit (No Safety) or Pilot Light (No Safety), each its 10B. Igniter
+            if (x.k === 'igniter') {
+              const sel = h('select', { class: 'ivHand', title: HAND_TIPS.igniter }, h('option', { value: '' }, '✋ Lit by Hand ▾'),
+                ...POT_IGNITER.filter(([k]) => HAND_LITS.includes(k)).map(([k, w]) => h('option', { value: k }, w)));
+              sel.onchange = guard(async () => { const k = sel.value, w = POT_IGNITER.find(([q]) => q === k)?.[1]; if (!w) return;
+                if (await choose(`Is the ${lbl} burner lit by hand? Its 10B. Igniter becomes ${w}: the Igniter leaves this list, and Burner Lit? asks you to light it.`, [['Yes', true], ['No', false]]) !== true) { sel.value = ''; return; }
+                a[x.t + 'Box'] = { ...box(), igniter: k }; persist(); await saving; toast(`${lbl}: ${w}`); draw(); });
+              return [sel];
+            }
+            return [h('button', { type: 'button', class: 'ivHand', title: HAND_TIPS[x.k],
+              onclick: guard(async () => { if (await choose(hand[1], [['Yes', true], ['No', false]]) !== true) return; hand[2](); persist(); await saving; toast(`${lbl}: ${hand[0].slice(2)}`); draw(); }) }, hand[0])];
+          };
           const saved = list.filter(x => v[x.id]).length;
           // the Ports from the Importer's file (Rule 6.46; OakBarn Brewery, 2026-12-12: "the end choice assignment has to change as we want to
           // assign an existing interface port to the devices created in the interview"): each row picks the item already wired on that Port
@@ -21214,21 +21530,23 @@ async function setupInterview({ first = false } = {}) {
             const opt = it => { const by = taken.get(it.key), other = by && by !== x.id ? list.find(y => y.id === by) : null;
               const off = !here.has(it.iface) ? ' (its Interface is not used)' : other ? ` (taken: ${other.owner} ${other.words})` : '';
               return h('option', { value: it.key, ...(off ? { disabled: true } : {}), ...(ip.picks[x.id] === it.key ? { selected: true } : {}) }, ivItemWords(it, ifacesOf(a)) + off); };
-            // the free Ports that fit come first (the ones sharing a word with the vessel's name, then the same On / Off kind), then the taken
-            // ones, then every other item; ➕ Add a new ... at the end opens ⚙ Set with no Existing Port (OakBarn Brewery, 2026-12-13: "Need to
-            // be able to choose from available Probes, as these were on the previous page, and if not, add Probe option")
-            const { best, free, busy, rest } = matchChoices({ ...x, owner: ownerLabel(a, x.t) || x.owner }, keptItems(ip), taken, here, ip.kinds), picked = ip.picks[x.id];
-            const what = x.words.replace(/ \d+$/, '');
+            // only the items that can do this job, each once (OakBarn Brewery, 2026-12-18, his markup on a Gas Burner Valve row: "DDLB choices
+            // should only include possible choices, not all of them, and when a selection is used, not greyed out, do not show"; Rule 2.85):
+            // the free items of the row's own sort (the ones sharing a word with the vessel's name first); only when none is left, the other
+            // free Ports that fit. An item taken by another row, or on an Interface not used, is not listed; nor is one that does not fit.
+            // The row's own pick always stays. ➕ Add a new ... at the end opens ⚙ Set with no Existing Port (OakBarn Brewery, 2026-12-13:
+            // "Need to be able to choose from available Probes, as these were on the previous page, and if not, add Probe option")
+            const { best, free } = matchChoices({ ...x, owner: ownerLabel(a, x.t) || x.owner }, keptItems(ip), taken, here, ip.kinds), picked = ip.picks[x.id];
+            const what = x.words.replace(/ \d+$/, ''), shown = best.length ? best : free;
+            const mine = picked && !shown.some(it => it.key === picked) ? keptItems(ip).filter(it => it.key === picked) : [];
             return h('select', { class: 'ivFromFile', 'data-help': 'The Interface Port this Device already has, from the Importer\'s file. Picking one opens ⚙ Set on it. Add a new one opens ⚙ Set with no Port picked.',
               onchange: guard(async ev => { const k = ev.target.value, picks = { ...ip.picks }, none = (ip.none || []).filter(id => id !== x.id);
                 // none or ➕ Add a new ...: the brewer's own choice, so Skynet never fills this row again
                 if (k && k !== IV_ADD_NEW) picks[x.id] = k; else { delete picks[x.id]; none.push(x.id); }
                 await keepIp({ ...ip, picks, none }); if (k) await set(x); else draw(); }) },
-              h('option', { value: '' }, picked ? '(Existing Port: none)' : best.length ? `Choose from ${best.length} available ${what}${best.length === 1 ? '' : 's'}…` : `(No ${what} available: pick another item or add a new one)`),
-              ...(best.length ? [h('optgroup', { label: `Available ${what}s` }, ...best.map(opt))] : []),
-              ...(free.length ? [h('optgroup', { label: 'Other free Ports that fit' }, ...free.map(opt))] : []),
-              ...(busy.length ? [h('optgroup', { label: 'Taken or Interface not used' }, ...busy.map(opt))] : []),
-              ...(rest.length ? [h('optgroup', { label: 'Other items' }, ...rest.map(opt))] : []),
+              h('option', { value: '' }, picked ? '(Existing Port: none)' : shown.length ? `Choose from ${shown.length} available ${what}${shown.length === 1 ? '' : 's'}…` : `(No ${what} available: add a new one)`),
+              ...mine.map(opt),
+              ...(shown.length ? [h('optgroup', { label: best.length ? `Available ${what}s` : 'Other free Ports that fit' }, ...shown.map(opt))] : []),
               h('option', { value: IV_ADD_NEW }, `➕ Add a new ${what}…`)); };
           const partsBtn = !ip ? '' : h('button', { type: 'button', class: 'ivVesselParts', title: 'Tick the vessel each Port of the file belongs to: Skynet then picks it for that vessel\'s Device',
             onclick: guard(async () => { const roles = await ivVesselParts(ip, ifacesOf(a), a); if (!roles) return; const o = { ...ip, roles }; o.picks = rolePicks(a, list.filter(x => !v[x.id]), o, here); await ivImportMore(o, ifacesOf(a)); await keepIp(o); draw(); }) }, '🏷 Vessel parts…');
@@ -21246,9 +21564,9 @@ async function setupInterview({ first = false } = {}) {
               h('td', {}, x.owner), h('td', { class: 'setupDevLabel' }, ownerLabel(a, x.t)), h('td', {}, x.words), h('td', {}, v[x.id] ? '✔ SAVED: ' + devPortWords(v[x.id]) : 'Not set yet'), ...(ip ? [h('td', {}, fromFile(x))] : []),
               h('td', {}, (p => p && !v[p.id]
                 // its probe first (Rule 2.75, 2026-12-07): ⛔ until the probe it runs on is saved
-                ? h('button', { type: 'button', class: 'setupDevWait', disabled: true, title: `Set the ${p.words} first: this ${x.words} runs on its temperature.` }, '⛔ Set')
+                ? h('span', { class: 'ivSetBtns' }, h('button', { type: 'button', class: 'setupDevWait', disabled: true, title: `Set the ${p.words} first: this ${x.words} runs on its temperature.` }, '⛔ Set'), ' ', ...handBtn(x))
                 : h('span', { class: 'ivSetBtns' }, ...(!v[x.id] && ip?.picks?.[x.id] ? [h('button', { type: 'button', class: 'primary ivConfirm', title: 'Save it as it came from the Importer\'s file: its Interface and Port, Label and Voice Command, the rest on Skynet\'s defaults. A question Skynet can\'t answer from the file is still asked.', onclick: () => set(x, true).catch(err => toast(err.message, true)) }, '✔ Confirm'), ' '] : []),
-                  h('button', { type: 'button', class: v[x.id] || ip?.picks?.[x.id] ? '' : 'primary', title: 'Opens the same Add Device pop-up as a build; Save brings it back to this list', onclick: () => set(x).catch(err => toast(err.message, true)) }, v[x.id] ? '✎ Change' : '⚙ Set')))(probeFirst(list, x))))))));
+                  h('button', { type: 'button', class: v[x.id] || ip?.picks?.[x.id] ? '' : 'primary', title: 'Opens the same Add Device pop-up as a build; Save brings it back to this list', onclick: () => set(x).catch(err => toast(err.message, true)) }, v[x.id] ? '✎ Change' : '⚙ Set'), ' ', ...handBtn(x)))(probeFirst(list, x))))))));
           // the jobs of the premade Brew Processes ticked on the Brew Process page (Rule 2.75, OakBarn Brewery, 2026-12-08: "a way to assign the
           // Interface Port to the place in the pre made process during the interview (on the same page as assigning the Interface Port now")
           // a Drop Down of the Devices on this list that can do it, Skynet's pick to start (brewJobsAuto); kept on brewDefaults.brewJobs
@@ -21387,6 +21705,11 @@ async function setupInterview({ first = false } = {}) {
         }
       }
       if (!done && q.more) { const m = q.more(ctx); if (m) body.append(h('p', { class: 'muted' }, m)); }
+      // 🔄 Start Over and Import File: on the Plan page with Import ticked and on the Interfaces page, when the Import folder has an
+      // Importer's file (OakBarn Brewery, 2026-12-18: "Kiss Start Over and Import File the a warning you will lose all your answers then
+      // if ok start fresh")
+      if (!done && ctx.importFound && ((q.id === 'potKind' && a.potKind === 'import') || q.id === 'interfaceCount')) body.append(h('p', {}, h('button', { type: 'button', class: 'setupStartOver',
+        'data-help': START_OVER_TIP, onclick: () => startOver() }, '🔄 Start Over and Import File')));
       // a picture made from the answers (Skynet's Pre-Made Manifold, Rule 2.75): under the Tick Boxes, the width of the page
       if (!done && q.svg) { const sv = q.svg(a, ctx); if (sv) { const pic = h('div', { class: 'setupSvgPic' }); pic.innerHTML = sv; body.append(pic); } }
       // Draw my Own: ▦ the Manifold Grid (OakBarn Brewery, 2026-12-13, Rule 5.48); 🔨 Save and Build all builds what is drawn on it
@@ -21406,7 +21729,7 @@ async function setupInterview({ first = false } = {}) {
         body.querySelector('.setupHead2, .setupAsk')?.before(h('p', { class: 'setupBuiltNote' }, '⛔ ' + PLAN_FIXED_TIP));
       }
       if (!done && builtLock && BUILT_STEPS.includes(q.step)) {
-        for (const x of body.querySelectorAll('input, select, textarea, button')) if (!x.closest('.setupProceed') || !x.classList.contains('primary')) { x.disabled = true; x.classList.add('setupNoSkip'); x.title = BUILT_LOCK_TIP; }
+        for (const x of body.querySelectorAll('input, select, textarea, button')) if ((!x.closest('.setupProceed') || !x.classList.contains('primary')) && !x.classList.contains('setupStartOver')) { x.disabled = true; x.classList.add('setupNoSkip'); x.title = BUILT_LOCK_TIP; }
         body.querySelector('.setupHead2, .setupAsk')?.before(h('p', { class: 'setupBuiltNote' }, '⛔ ' + BUILT_LOCK_TIP));
         if (q.id === qs.find(x => x.step === 'Brewery' && x.kind !== 'branch')?.id) body.querySelector('.setupBuiltNote').after(h('p', {}, h('button', { type: 'button', class: 'primary setupNewBrewery',
           title: 'Start over in the Brewery, Manifold and Interface steps for a new Brewery Schema. Your Schemas stay as they are; the other steps keep their answers.', onclick: () => newBrewery().catch(e => toast(e.message, true)) }, '🆕 Start a new Brewery Schema')));
@@ -21425,16 +21748,38 @@ async function setupInterview({ first = false } = {}) {
         if (devList) { const t = devList.querySelector('button.primary:not(:disabled)') || (nb && !nb.disabled ? nb : null); if (t && ae !== t && !(ae && body.contains(ae) && ae.matches('select'))) t.focus(); return; }
         if (nb && !nb.disabled && !fillableIn(body).length && ae !== nb) nb.focus(); };
       setTimeout(nextFocus, 80); setTimeout(nextFocus, 400);
-      // an import: Vessel n's Used for page asks once which imported vessel it is, while its Label is blank (2026-12-15)
-      const q = shownQuestions(a, ctx)[at], m = /^v(\d+)Use$/.exec(q?.id || '');
-      if (m && a.potKind === 'import' && !impAsked.has(q.id) && !String(a[`v${m[1]}Label`] ?? '').trim()) {
-        const left = importLeft(a, ctx.importVessels, +m[1]);
-        if (left.length) { impAsked.add(q.id); setTimeout(async () => { const v = await importVesselPop(+m[1], left); if (!v || !d.open) return;
-          const c = importPickAnswers(v, +m[1], a); Object.assign(a, c);
+      // an import: every page of a Hot Side vessel asks which imported vessel it is, until each imported vessel is picked (2026-12-15;
+      // OakBarn Brewery, 2026-12-17: "the Blue Pop Up comes up on any vessel dialog until all are chosen"); once each time a page opens
+      const q = shownQuestions(a, ctx)[at], ask = a.potKind === 'import' ? importAskFor(a, ctx.importVessels, q?.id) : null;
+      if (impPage !== q?.id) impPage = null;
+      if (ask && !impPage) { impPage = q.id; const n = ask.n;
+        setTimeout(async () => { const v = await importVesselPop(n, ask.left); if (!v || !d.open) return;
+          const c = importPickAnswers(v, n, a); Object.assign(a, c);
           for (const id of Object.keys(c)) { skipped.delete(id); if (/(Heat|Use)$/.test(id)) { ticked.set(id, c[id]); useSeeded.add(id); } }
           persist(); draw(); }, 120); }
-      }
+      // How is Vessel n heated? for a vessel from the import: a blue pop-up with ✔ Acknowledge on Skynet Control (2026-12-18), each time the page opens
+      const sky = a.potKind === 'import' && !ask ? importSkyAsk(a, ctx.importVessels, q?.id) : null;
+      if (skyPage !== q?.id) skyPage = null;
+      if (sky && !skyPage) { skyPage = q.id; setTimeout(() => { if (d.open) setupPop('blue', sky.text, [['✔ Acknowledge', true, 'primary']], { paras: sky.paras }); }, 120); }
+      // How is Fermentor n cooled? for a fermentor from the import: its Skynet Control? and Dead Band set from the import once each interview, and
+      // the blue pop-up with ✔ Acknowledge on Skynet Control and Dead Band each time the page opens (2026-12-18, his 4.25 picture)
+      const fsky = a.potKind === 'import' ? importFermAsk(a, ctx.importVessels, q?.id) : null;
+      if (fsky && !fermFilled.has(fsky.n) && Object.keys(fsky.fill).length) { fermFilled.add(fsky.n); Object.assign(a, fsky.fill); persist(); setTimeout(draw, 0); }
+      else if (fsky && !skyPage) { skyPage = q.id; setTimeout(() => { if (d.open) setupPop('blue', fsky.text, [['✔ Acknowledge', true, 'primary']], { paras: fsky.paras }); }, 120); }
       return r; };
+    // 🔄 Start Over and Import File: one warning, then every answer is emptied (saved on the Brain at once) and the interview opens again,
+    // fresh, on the Importer's newest file; ◀ Keep my answers (or ✕) changes nothing
+    const startOver = guard(async () => {
+      if (!await setupPop('red', START_OVER_WARN, [['◀ Keep my answers', false], ['🔄 Start Over', true, 'primary']], { paras: START_OVER_PARAS })) return;
+      await saving.catch(() => { });
+      const fresh = { ...startOverDefaults(S.config.brewDefaults || ctx.defaults), brewPending: null };      // null: the Brain lets go of the Brew Processes waiting to be built
+      await api('PUT', '/ui/settings', { brewDefaults: fresh }); delete fresh.brewPending; S.config.brewDefaults = fresh;
+      showBreweryName(); renderWs();
+      if (song) freeAudio(song); d.close(); d.remove();
+      res(setupInterview({ fresh: true }));
+      // the note once the page has its message box back (it was on this dialog, which is gone)
+      setTimeout(() => toast('All your answers are emptied: the Setup Interview starts fresh with the newest file from the Importer.'), 300);
+    });
     // 🆕 Start a new Brewery Schema: the Brewery, Manifold and Interface answers start over (blank), saved at once; the rest stay
     const newBrewery = async () => {
       if (!await skyConfirm('Start a new Brewery Schema?\n\nThe Brewery, Manifold and Interface answers start over. Your Schemas stay as they are, and the other steps keep their answers.', { ok: '🆕 Start over', danger: false })) return;
@@ -21866,7 +22211,7 @@ $('#saveSettings').onclick = guard(async () => { await savePanelForm(); await lo
 // Each browser remembers when to ask next (localStorage). A first visit waits one full interval,
 // so new users are not asked straight away.
 const DONATE_KEY = 'brewpanel.donateNext', DAY = 86400000;
-const DONATE_MSG = 'Enjoying the Brew Panel? It is free and built in spare time between brew days. If it has made brewing a bit easier for you, a few dollars of beer money for Fritz is always appreciated. Cheers!';
+const DONATE_MSG = 'Enjoying the Skynet Panel? It is free and built in spare time between brew days. If it has made brewing a bit easier for you, a few dollars of beer money for Fritz is always appreciated. Cheers!';
 const donation = () => ({ enabled: true, message: '', button: '', everyDays: 30, donatedDays: 180, ...(S.config.donation || {}), link: S.donateLink });   // the link is fixed on the server (lib/donation.js)
 const donateGet = () => { try { return Number(localStorage.getItem(DONATE_KEY)) || 0; } catch { return -1; } };
 const donateSnooze = days => { try { localStorage.setItem(DONATE_KEY, String(Date.now() + days * DAY)); } catch { } };
@@ -21897,7 +22242,7 @@ setTimeout(() => { if (S) { maybeDonate(); setInterval(maybeDonate, 5 * 60000); 
 // The Beer money settings are not on Settings (OakBarn Brewery, 2026-12-07: "All of this should not be visible to a user"); defaults above.
 
 // ---------------------------------------------------------------- MQTT and voice
-const TYPE_WORD = { gGlobal: 'gGlobal', global: 'Global', digitalOut: 'Output', switch: 'Switch', digitalIn: 'Input', temperature: 'Temperature', analogIn: 'Analog input', timer: 'Timer', alarm: 'Alarm', soundPlayer: 'Audio Widget' };
+const TYPE_WORD = { gGlobal: 'gGlobal', global: 'Global', digitalOut: 'Output', switch: 'Switch', digitalIn: 'Input', temperature: 'Temperature', analogIn: 'Analog input', timer: 'Timer', alarm: 'Alarm', soundPlayer: 'Audio Widget', [VIDEO_TYPE]: VIDEO_WORD };
 function renderMqttStatus() {
   const st = S.mqtt?.status ?? { state: 'off', text: 'MQTT is off' };
   const box = $('#mqttStatus'); box.className = 'mqtt-status ' + st.state; box.textContent = st.text;
@@ -22468,7 +22813,7 @@ const NSI_TIP = {
   about: 'One line on what this Schema is for, for example "Keg Cleaning" or "Hot Side, 10 gallon". It shows in the Schema list. You may leave it blank.',
   newBoard: 'On: after ✔ Finish the Add Interface pop-up opens, so you can add a board (a Mega, an ESP32 ...) that no other Schema has. Then the Interfaces page shows it.',
   kind: 'What this Tab is for. Brewing (Brew House), Fermentation and Cleaning each offer their own Equipment Profiles and Processes. Other: any Tab of your own; its name is the Tab name above.',
-  level: 'How you brew on this Tab, from a Stove Top to All Grain with a Mash Tun. It picks the Processes offered below (a Stove Top has no mash). It starts on your Skynet Brewer Level, the one you picked last time.',
+  level: 'How you brew on this Tab, from a Stove Top to All Grain with a Mash Tun. It picks the Processes offered below (a Stove Top has no mash). It starts on your Skynet Panel Level, the one you picked last time.',
   profile: 'The Equipment Profile copied onto this Tab to start its build: its vessels, pumps, valves, pipes and numbers. After that the Tab keeps no link to it. None: none for now (☰ Menu > Equipment Profile later). ➕ Create New: the Equipment Profile Interview opens after ✔ Finish.',
   import: 'What is copied onto the Tab from the Equipment Profile. Import All: the whole Default Layout. Import Vessels: only its vessels and equipment, with their fittings. Import Manifold: only the valves, fittings and pipes between them. The Tab keeps no link to the profile: a change on either one never changes the other.',
   procs: 'Tick the Skynet Processes this Tab brews with. They are set in ☰ Menu > Brew Process, which writes them for your Devices. Untick one to leave it out.',
@@ -22516,7 +22861,7 @@ async function schemaInterview({ short = false } = {}) {
   const idUsed = d => d.id && have.some(x => String(x.id || '').toUpperCase() === String(d.id).toUpperCase());
   const boards = found.filter(d => !have.some(x => x.name.toLowerCase() === d.name.toLowerCase()) && !idUsed(d));
   const tabs = S.config.workspaces.filter(w => !w.build && !isHiddenTab(w));
-  // the Skynet Brewer Level: the Tab Level picked last time, else worked out from the Brewer Level of the Setup Interview (Rule 2.75)
+  // the Skynet Panel Level: the Tab Level picked last time, else worked out from the Brewer Level of the Setup Interview (Rule 2.75)
   const bdl = S.config.brewDefaults || {}, level0 = NSI_LEVELS.some(([k]) => k === bdl.brewLevel) ? bdl.brewLevel : nsiLevelOf(bdl.brewerLevel, bdl.brewerType) || 'mashtun';
   const a = { name: act.name, about: act.about || '', newBoard: false, more: 0 };
   boards.forEach((d, i) => { a['b' + i] = false; });
@@ -23017,7 +23362,7 @@ async function brainStopDialog(kind) {
   warn.push(off
     ? 'Nothing can start it again from a screen: someone has to turn the computer on by hand (a Raspberry Pi: unplug and plug in its power).'
     : close
-    ? 'To start it again, double-click Skynet Brewer on this computer.'
+    ? 'To start it again, double-click Skynet Panel on this computer.'
     : 'Only an Admin can start the Brain again: sign in on any screen, then click Start on the Standby page.');
   const title = off ? '⏼ Shut down the Brain\'s computer?' : close ? '⏻ Close Skynet Panel and the Brain?' : '💤 Put the Brain in Standby?';
   return new Promise(done => {
@@ -23080,9 +23425,9 @@ function showClosed(by, poweroff = false) {
     h('p', {}, by ? by + ' shut down the Brain\'s computer. Everything is Off.' : 'The Brain\'s computer was shut down. Everything is Off.'),
     h('p', { class: 'muted' }, 'You can close this browser tab. To start again, turn the Brain\'s computer on (a Raspberry Pi: unplug and plug in its power), then reload this page.')));
   document.body.append(h('div', { class: 'closedPage' },
-    h('h2', {}, 'Skynet Brewer is closed'),
+    h('h2', {}, 'Skynet Panel is closed'),
     h('p', {}, by ? `${by} closed the panel.` : 'The panel was closed.'),
-    h('p', { class: 'muted' }, 'You can close this browser tab. To start again, double-click Skynet Brewer on the Brain\'s computer, then reload this page.')));
+    h('p', { class: 'muted' }, 'You can close this browser tab. To start again, double-click Skynet Panel on the Brain\'s computer, then reload this page.')));
   window.close();      // works only when the panel opened this tab itself; otherwise the page above stays
 }
 // ---- Move Brain (Fritz, 2026-11-03, Rule 9.9, lib/brainmove.js): from a Windows, Linux or Mac computer Brain to a Raspberry Pi
@@ -23170,7 +23515,7 @@ function renderBrainMoveTab(box) {
     });
     portsBox.append(
       h('table', { class: 'grid' }, h('thead', {}, h('tr', {}, h('th', {}, 'USB port now'), h('th', {}, 'Interfaces (Schema)'), h('th', {}, 'Change to'))), tb),
-      !BM.ports.installed ? h('p', { class: 'bad' }, 'USB board support is not installed on this Brain yet, so it can\'t list its ports. Start Skynet Brewer once with the internet on.')
+      !BM.ports.installed ? h('p', { class: 'bad' }, 'USB board support is not installed on this Brain yet, so it can\'t list its ports. Start Skynet Panel once with the internet on.')
         : !now.length ? h('p', { class: 'muted' }, 'No USB boards are plugged into this Brain right now. Plug them in, then click Look again.') : '',
       saveBar(h('button', { onclick: lookAgain }, '🔄 Look again'), save));
   }
@@ -23210,7 +23555,7 @@ function showMoving(service) {
     h('h2', {}, '🚚 Moving in the old Brain'),
     h('p', {}, 'The panel stopped to put the old Brain\'s files in place.'),
     h('p', { class: 'muted' }, service ? 'It starts again by itself in a few seconds. Reload this page in about 15 seconds, sign in with the OLD Brain\'s user name and password, then open ☰ Menu > Move Brain > USB ports.'
-      : 'Start Skynet Brewer again on this Brain (double-click it), then reload this page, sign in with the OLD Brain\'s user name and password, and open ☰ Menu > Move Brain > USB ports.')));
+      : 'Start Skynet Panel again on this Brain (double-click it), then reload this page, sign in with the OLD Brain\'s user name and password, and open ☰ Menu > Move Brain > USB ports.')));
 }
 // Fritz, 2026-10-26: "the ☰ Menu should fill out with any tab or sub tab you can navigate to" (he could not find the
 // Interfaces). Under each page the ☰ lists its parts: the screen Tabs, each part of a long page (it scrolls there and
@@ -24022,7 +24367,7 @@ function tapWaterSection(admin) {
 // or buttons for testing and setting up"; Rule 16.15; public/watertabs.js) ----
 // One way, used by the Setup Interview (once its build is saved) and by ☰ Menu > Water and SPG Tabs: the Transfer Profile rows (Tap
 // Water to each vessel, each vessel to the others; rows already there are kept), a Fill Process and button for each vessel with its
-// Override (Rule 16.11), and with SPG the SPG Tab: each path's gblV_SPG_ gGlobal (Rule 1.19: only to view it or set it by hand) and
+// Override (Rule 16.11), and with SPG the SPG Tab: each path's gV_SPG_ gGlobal (Rule 1.19: only to view it or set it by hand) and
 // the SPG Calibrate button. Nothing already there is added again, and no Process is ever written over (they are shared by every Schema).
 let ivBrewProcess = null;      // ☰ Menu > Brew Process's steps, jobs and Templates, read once for the Setup Interview
 let waterAfterSave = null;      // the Setup Interview's pick, made once its build is saved
@@ -24032,7 +24377,7 @@ async function makeWaterTabs(pick) {
   if (editing) throw new Error('Save or Exit Edit layout first, then make the Water Tab');
   const vessels = waterVessels(S.config.graphics);
   if (!vessels.length) throw new Error('This Schema has no vessels on a Tab yet: build and save them first');
-  // 1. the Transfer Profile rows; their gblV_SPG_ gGlobals are made with them (lib/xferglobals.js)
+  // 1. the Transfer Profile rows; their gV_SPG_ gGlobals are made with them (lib/xferglobals.js)
   const r = await api('PUT', '/ui/transfers', { transfers: suggestTransfers(vessels, S.config.transfers ?? []) });
   await load();
   const rows = r.transfers;
@@ -24650,7 +24995,7 @@ function renderAboutTab(box) {
   const item = (k, v) => [h('dt', {}, k), h('dd', {}, v)];
   box.append(h('h3', {}, 'About'), h('div', { class: 'menuNarrow' },
     h('dl', { class: 'aboutGrid' },
-      ...item('Panel', S.config.title || 'Skynet Brew Panel'),
+      ...item('Panel', S.config.title || 'Skynet Panel'),
       ...item('Panel version', panelVersionBox()),
       ...item('Report', h('button', { title: 'Report a bug, or a better French wording for a Help page, on GitHub or by email. Your Skynet version and browser are filled in.', onclick: () => reportDialog({}) }, '🐞 Report a problem')),      // Rule 2.61
       ...(S.importBuild ? [] : item('Official Skynet', officialBox())),
@@ -24668,7 +25013,7 @@ let verSmall = false; try { verSmall = localStorage.getItem('bp.verSmall') === '
 function showPanelVer() {
   const n = $('#panelVer'); n.classList.toggle('small', verSmall);
   n.textContent = verSmall ? '🏷' : panelVersionName();
-  n.title = verSmall ? `Skynet Brewer version ${panelVersionName()}. Click to show it.` : 'Skynet Brewer version. Click to make it a small icon. ☰ Menu > About says if it is the latest.';
+  n.title = verSmall ? `Skynet Panel version ${panelVersionName()}. Click to show it.` : 'Skynet Panel version. Click to make it a small icon. ☰ Menu > About says if it is the latest.';
   windowTitle();      // the title line's ✅ / ❌ follows the Official Skynet check
 }
 $('#panelVer').onclick = () => { verSmall = !verSmall; try { localStorage.setItem('bp.verSmall', verSmall ? '1' : '0'); } catch { } showPanelVer(); };
@@ -24729,7 +25074,7 @@ function officialBox() {
 let updateState = '';
 function windowTitle() {
   if (!S?.config) return;
-  const parts = [S.config.title || 'Skynet Brew Panel'];
+  const parts = [S.config.title || 'Skynet Panel'];
   if (!S.importBuild) {
     const st = S.official?.state, mark = st === 'official' ? '✅ ' : officialBad() ? '❌ ' : '';
     parts.push(mark + (S.panelVersion?.version || 'Not stamped'), createdStamp());
@@ -26937,7 +27282,7 @@ async function rcExtractNote() {
   await noticeDialog('Fermentables added in the boil', EXTRACT_NOTE, 'Open the Fermentable tab');
   rcSub = 'fermentables'; renderMenuPane();
 }
-async function rcLoad() { rcView = await api('GET', '/ui/recipe'); rcWork = clone(rcView.recipe); profDirty.recipe = false; rcResizeZero = false; rcPageChanged = false; }
+async function rcLoad() { rcView = await api('GET', '/ui/recipe'); rcWork = clone(rcView.recipe); profDirty.recipe = false; rcPageChanged = false; }
 // ---- Next and Calculate through the Recipe tabs (OakBarn Brewery, 2026-12-16, typos fixed: "a Next Button rather than Calculate at first.
 // The Next goes to Hops and when Calculate is done on the Hops Page, goes to next in order. If there are no Pre or Post Boil Hops, Next
 // Button. If some (or some added manually), Calculate, then on to next tab. Drops is read only and needs a Back that returns to the Hop
@@ -26950,13 +27295,32 @@ const GRISTMARK_TIP = 'Opens Gristmark, a free recipe program in the browser (in
 const rcFlowOrder = rc => ['recipe', ...RC_DAUGHTERS.filter(([k]) => levelShowsTab(rc, k)).map(([k]) => k)];
 const rcFlowNext = rc => { const o = rcFlowOrder(rc), i = o.indexOf(rcSub); return i >= 0 && i < o.length - 1 ? o[i + 1] : null; };
 const rcFlowWords = rc => rcPageChanged ? 'Calculate' : rcFlowNext(rc) ? 'Next ▶' : '✔ Done';
+const RC_DONE_PROCESS_TIP = 'Done: saves the Recipe and goes back to the Brew Day Process that asked for it';
 const RC_FLOW_TIP = 'Next goes to the next tab. Once something on this page is changed, Calculate works out the whole Recipe, saves it and goes to the next tab';
 function rcFlowBtn(rc, changed) {
   if (!can('operator')) return '';
-  return h('button', { class: 'rcCalcBtn rcFlowBtn', title: RC_FLOW_TIP, onclick: guard(async () => {
+  return h('button', { class: 'rcCalcBtn rcFlowBtn', title: !rcFlowNext(rc) && rcBackToProcess() ? RC_DONE_PROCESS_TIP : RC_FLOW_TIP, onclick: guard(async () => {
     if (rcPageChanged && !(await rcCalculate(rc, changed))) return;      // a hop with no Actual AAU: it stays (its warning says why)
+    if (!rcFlowNext(rc) && rcBackToProcess()) return rcDoneToProcess();
     rcSub = rcFlowNext(rc) || 'recipe'; rcPageChanged = false; renderMenuPane();
   }) }, rcFlowWords(rc));
+}
+// ✔ Done goes back to the Pre-Brew Process (OakBarn Brewery, 2026-12-18: "Done needs to go back to the pre brew process"). When a
+// Process's Recipe ask (No Recipe Found, New Brew Day, too big) opened the Recipe tab and that Process still runs, Done on the last
+// tab (Recipe Steps) saves the Recipe, which answers the ask so the Process goes on (server.js useRecipe), and closes the Recipe tab
+// back to the Tab it was opened from, where the Process's next step shows. Opened by hand from ☰ Menu, Done goes to the Recipe tab.
+// The Process waits on its ask (held) until this Done, even after a Calculate saved the Recipe on the way.
+const rcHeldProcess = () => (S.valves || []).find(a => a.recipe && a.hold)?.process ?? null;
+const rcProcessName = () => rcHeldProcess() || rcForProcess;
+const rcBackToProcess = () => { const n = rcProcessName(); return !!n && processStatusOf(n)?.state === 'running'; };
+async function rcDoneToProcess() {
+  const name = rcProcessName(), held = (S.valves || []).some(a => a.recipe && a.process === name);
+  // saved even with no change: a NEW Recipe walked through with Next only is still the Recipe the Process waits for
+  if (can('operator') && (profDirty.recipe || held)) { await api('PUT', '/ui/recipe', rcWork); await rcLoad(); }
+  if (can('operator') && held) await api('POST', '/ui/recipe/done', { process: name });      // now the Process goes on
+  rcForProcess = null; rcSub = 'recipe'; rcPageChanged = false;
+  closeMenuTab('recipe');
+  toast(`Recipe saved. Back to the Process ${name}`);
 }
 // a change on the page: its Next becomes Calculate
 function rcFlowChanged() {
@@ -27086,49 +27450,53 @@ function rcBrewOnPick(rc, changed) {
 // Undo puts the Recipe back as it was saved.
 let rcResize = false;
 const RESIZE_TIP = 'Tick to resize the whole Recipe up or down. Then type the Brew Length of the new Recipe, or pick another Brew on Tab: every amount follows, and the Expected Gravity and IBU stay the same. Undo puts it back.';
-function rcResizeTo(rc, toLiters, fromEff, toEff, changed) {
+function rcResizeTo(rc, toLiters, fromEff, toEff, changed, quiet = false) {
   const got = resizeRecipe(rc, toLiters, fromEff, toEff);
   if (!got) { toast('Type a Brew Length first: Resize works from it', true); return false; }
   Object.assign(rc, calculateRecipe(rc, S.config.brewDefaults || {}, rcMashProfile(rc), undefined, rcEff(rc), rcStrikeOff(rc)));
   changed();
   const pct = f => `${f >= 1 ? '+' : ''}${Math.round((f - 1) * 100)} %`;
-  toast(got.factor === 1 && got.grainFactor === 1 ? 'Nothing to resize'
+  if (!quiet) toast(got.factor === 1 && got.grainFactor === 1 ? 'Nothing to resize'
     : `Resized: ${[got.factor !== 1 ? `amounts ${pct(got.factor)}` : '', got.grainFactor !== got.factor ? `grains ${pct(got.grainFactor)} for the Brew on Tab's Efficiency` : ''].filter(Boolean).join(', ')}. Save keeps it, Undo puts it back.`);
   return true;
 }
-// The Resize Recipe steps (OakBarn Brewery, 2026-12-16, his markup word for word, typos fixed: "When Resize have a Blue Pop Up with
-// Resize Recipe with both the Resize and Re Import again. Click Resize and the Brew Length Changed to Zero. Once changed to > 0, another
-// Blue Popup to say Resize to n gallons (litres)? If yes, then Resize. The little box can stay as a manual thing to resize"; "If No,
-// Brew Length Zero again"; "where n is the new brew length"). The Brew Length shows 0 until Yes; the Recipe itself is not changed before.
-let rcResizeZero = false;
+// The Resize Recipe pop-up (OakBarn Brewery, 2026-12-16: "When Resize have a Blue Pop Up with Resize Recipe with both the Resize and Re
+// Import again"; 2026-12-17, his test: "It pop up to many things on top of one another. Put the resize Brew Length in the Blue Pop Up and
+// either resize or re import"): ONE blue pop-up with the new Brew Length box (it starts on the Tab's Maximum Brew Length), ↔ Resize and
+// 📥 Re Import. Resize resizes the whole Recipe (Rule 17.26) and saves it, so the Brew Day waiting on it checks it again and goes on.
+// A wrong number is said in the pop-up itself, never in another one.
 const rcBrewLengthInput = () => $('#menuPane .rcBox[data-field="skn_rcp_Batch_Volume"] input[type="number"]');
-function blueChoice(title, lines, buttons) {
-  const box = h('div', { class: 'bluePopBox center' }), shut = () => box.remove();
-  box.append(h('div', { class: 'boilAskNotice blue', role: 'alertdialog' }, h('button', { type: 'button', class: 'boilAskClose', title: 'Close', onclick: shut }, '✕'),
-    h('div', { class: 'boilAskText' }, h('b', {}, title), ...lines.map(l => h('div', {}, l)),
-      h('div', { class: 'boilAskAck' }, ...buttons.map(([t, fn, tip]) => h('button', { type: 'button', title: tip || '', onclick: () => { shut(); fn(); } }, t))))));
-  document.body.append(box); raiseOnTop(box);
-  box.querySelector('.boilAskAck button')?.focus();      // it starts on the first button (Rule 2.83)
-  return box;
-}
+const VOL_WORDS = { gal: 'gallons', L: 'liters', qt: 'quarts' };
 function rcResizePop(a) {
-  const u = displayUnits(S.config.brewDefaults || {}), max = a?.maxL ? ` ${a.tab} holds up to ${rcRound(lTo(a.maxL, u.volumeUnit), 2)} ${u.volumeUnit}.` : '';
-  blueChoice('↔ Resize Recipe', [`Resize this Recipe to a new Brew Length, or Re Import a different one.${max}`], [
-    ['↔ Resize', () => { rcResizeZero = true; renderMenuPane(); setTimeout(() => { const el = rcBrewLengthInput(); if (el) { el.focus(); el.select(); } }, 0); }, 'The Brew Length goes to 0: type the new Brew Length'],
-    ['📥 Re Import', () => { rcImportNext = true; rcView = null; rcSub = 'recipe'; renderMenuPane(); }, 'Opens IMPORT: pick a different Recipe file']]);
+  $('#rcResizePop')?.remove();
+  const u = displayUnits(S.config.brewDefaults || {}), shown = l => rcRound(lTo(l, u.volumeUnit), 2);
+  const box = h('div', { id: 'rcResizePop', class: 'bluePopBox center' }), shut = () => box.remove();
+  const inp = h('input', { type: 'number', step: 'any', min: 0, class: 'rcResizeIn', value: a?.maxL ? shown(a.maxL) : '', title: 'The Brew Length of the resized Recipe' });
+  const say = h('div', { class: 'rcResizeSay' });
+  const resize = guard(async () => {
+    const nl = inp.value === '' ? 0 : toL(+inp.value, u.volumeUnit), rc = rcWork;
+    if (!(nl > 0)) { say.textContent = 'Type the new Brew Length first.'; inp.focus(); return; }
+    if (a?.maxL && nl > a.maxL + 0.05) { say.textContent = `${a.tab} holds up to ${shown(a.maxL)} ${u.volumeUnit}. Type that or less.`; inp.focus(); inp.select(); return; }
+    if (!(+rc?.volumes?.batchLiters > 0)) { rc.volumes = { ...(rc.volumes || {}), batchLiters: nl }; }
+    else if (!rcResizeTo(rc, nl, null, null, () => { profDirty.recipe = true; }, true)) return;
+    shut();
+    await api('PUT', '/ui/recipe', rcWork); await rcLoad(); rcSub = 'recipe'; renderMenuPane();
+    toast(`Resized to ${rcRound(+inp.value, 2)} ${VOL_WORDS[u.volumeUnit] || u.volumeUnit} and saved`);
+  });
+  inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); resize(); } };
+  box.append(h('div', { class: 'boilAskNotice blue', role: 'alertdialog' }, h('button', { type: 'button', class: 'boilAskClose', title: 'Close', onclick: shut }, '✕'),
+    h('div', { class: 'boilAskText' }, h('b', {}, '↔ Resize Recipe'),
+      h('div', {}, a?.maxL ? `${a.tab} holds up to ${shown(a.maxL)} ${u.volumeUnit}. Type the new Brew Length and press Resize, or Re Import a different Recipe.` : 'Type the new Brew Length and press Resize, or Re Import a different Recipe.'),
+      h('div', { class: 'rcResizeRow' }, h('span', {}, 'New Brew Length '), inp, h('span', {}, ` ${u.volumeUnit}`)), say,
+      h('div', { class: 'boilAskAck' },
+        h('button', { type: 'button', title: 'Resizes every amount to the new Brew Length and saves the Recipe', onclick: resize }, '↔ Resize'),
+        h('button', { type: 'button', title: 'Opens IMPORT: pick a different Recipe file', onclick: () => { shut(); rcImportNext = true; rcView = null; rcSub = 'recipe'; renderMenuPane(); } }, '📥 Re Import')))));
+  document.body.append(box); raiseOnTop(box);
+  inp.focus(); inp.select();
 }
 function rcBrewLengthBox(rc, u, vol, V, changed) {
   const inp = rcInput(rc.volumes, 'batchLiters', vol);
-  if (rcResizeZero) {
-    inp.value = '0';
-    inp.onchange = () => {
-      const nl = inp.value === '' ? 0 : toL(+inp.value, u.volumeUnit);
-      if (!(nl > 0)) { inp.value = '0'; return; }
-      blueChoice('↔ Resize Recipe', [`Resize to ${rcRound(+inp.value, 2)} ${({ gal: 'gallons', L: 'liters', qt: 'quarts' })[u.volumeUnit] || u.volumeUnit}?`], [
-        ['Yes', () => { rcResizeZero = false; if (+rc.volumes.batchLiters > 0) rcResizeTo(rc, nl, null, null, changed); else { rc.volumes.batchLiters = nl; changed(); } renderMenuPane(); }],
-        ['No', () => { inp.value = '0'; inp.focus(); inp.select(); }]]);
-    };
-  } else if (rcResize) inp.onchange = () => {
+  if (rcResize) inp.onchange = () => {
     const nl = inp.value === '' ? null : toL(+inp.value, u.volumeUnit);
     if (nl > 0 && +rc.volumes.batchLiters > 0) rcResizeTo(rc, nl, null, null, changed);
     else { rc.volumes.batchLiters = nl; changed(); }
@@ -27597,7 +27965,7 @@ function rcDaughter(pane, rc, u, changed, [k, t, about]) {
   if (k === 'grain' || k === 'fermentables') { top(); rcFerms(pane, rc, u, changed, k === 'grain'); bottom(); return; }
   // Drops is read only: Back goes to the Hops page ("Drops is read only and needs a Back that returns to the Hop Page"), Next goes on
   const toHops = () => levelShowsTab(rc, 'hops') ? h('button', { title: 'Back to the Hops tab', onclick: () => { rcSub = 'hops'; renderMenuPane(); } }, '◀ Back') : back;
-  if (k === 'drops') { pane.append(h('div', { class: 'bar rcFlowTop' }, toHops(), h('span', { class: 'spacer' }), rcFlowBtn(rc, changed)), h('p', {}, h('b', {}, about))); rcDrops(pane, rc); bottom(toHops()); return; }
+  if (k === 'drops') { pane.append(h('div', { class: 'bar rcFlowTop' }, toHops(), h('span', { class: 'spacer' }), rcFlowBtn(rc, changed)), h('p', {}, h('b', {}, about))); rcDrops(pane, rc, changed); bottom(toHops()); return; }
   pane.append(h('p', {}, h('b', {}, about)), h('p', { class: 'muted rcSoon' }, `The fields and layout of the ${t} tab come next. Until then, here is what the Recipe holds for it.`));
   bottom();
 }
@@ -27646,22 +28014,35 @@ function rcYeast(pane, rc, u, changed) {
   });
 }
 // Drops: the results only. Skynet's hop order, every alert (merged when two land together) and their voice files
-function rcDrops(pane, rc) {
+function rcDrops(pane, rc, changed = () => { profDirty.recipe = true; rcFlowChanged(); }) {
+  // how each alert sounds (OakBarn Brewery, 2026-12-18, Rule 17.5): Browser Voice (ticked to start) and Audio File (its own voice file), either or both
+  const soundHeads = [h('th', { class: 'rcTickCol', title: 'Ticked: the browser\'s own voice says the alert' }, 'Browser Voice'),
+    h('th', { class: 'rcTickCol', title: 'Ticked: the alert\'s own voice file plays (the last column)' }, 'Audio File')];
+  const soundTicks = a => {
+    const key = a.audio.split('/').pop(), tick = (what, tip) => h('td', { class: 'rcTickCol' }, h('input', { type: 'checkbox', class: 'tick', title: tip, ...(a[what] ? { checked: true } : {}), ...(can('operator') ? {} : { disabled: true }),
+      onchange: guard(async e => {
+        const on = e.target.checked, set = extra => { rc.alertSounds = rc.alertSounds || {}; const k = rc.alertSounds[key] = { voice: a.voice !== false, file: a.file === true, ...(a.sound ? { sound: a.sound } : {}) }; Object.assign(k, extra); if (!k.sound) delete k.sound; changed(); renderMenuPane(); };
+        // ticking Audio File opens Add Audio File (OakBarn Brewery, 2026-12-18: "Click add audio"); Close there leaves it unticked
+        if (what === 'file' && on) { e.target.checked = false; const got = await addAudioFile(a); if (got) set({ file: true, sound: got.sound }); return; }
+        set({ [what]: on });
+      }) }));
+    return [tick('voice', 'Ticked: the browser\'s own voice says this alert'), tick('file', 'Ticked: this alert\'s own voice file plays. With no file yet, the browser\'s voice says it')];
+  };
   const sch = hopSchedule(rc, S.config.brewDefaults || {}, S.boilProfiles.find(x => x.id === (rc.boilProfile || S.config.brewDefaults?.boilProfile)) || null), saved = rcView.schedule, same = !profDirty.recipe;
   const groups = h('table', { class: 'grid' }, h('thead', {}, h('tr', {}, h('th', {}, 'Order'), h('th', {}, 'Hop Group'), h('th', {}, 'When'), h('th', {}, 'What goes in'))),
     h('tbody', {}, ...sch.groups.map((g, i) => h('tr', {}, h('td', {}, i + 1), h('td', {}, g.group ?? ''), h('td', {}, g.label), h('td', {}, g.what)))));
-  const alerts = h('table', { class: 'grid' }, h('thead', {}, h('tr', {}, h('th', {}, 'Minutes into the boil'), h('th', {}, 'Minutes left'), h('th', {}, 'Alert'), h('th', {}, 'Voice file (media/Audio/Hops)'))),
+  const alerts = h('table', { class: 'grid' }, h('thead', {}, h('tr', {}, h('th', {}, 'Minutes into the boil'), h('th', {}, 'Minutes left'), h('th', {}, 'Alert'), ...soundHeads, h('th', {}, 'Voice file (media/Audio/Hops)'))),
     h('tbody', {}, ...(same ? saved.alerts : sch.alerts).map(a => h('tr', { class: a.kind === 'drop' ? 'rcDrop' : '' }, h('td', {}, rcRound(a.at, 0)), h('td', {}, rcRound(a.left, 0)),
-      h('td', { style: 'white-space:pre-line' }, (a.parts.length > 1 ? '⚠ ' : '') + a.text), h('td', {}, same ? voiceCell(a) : h('span', { class: 'muted' }, 'Save first'))))));
+      h('td', { style: 'white-space:pre-line' }, (a.parts.length > 1 ? '⚠ ' : '') + a.text), ...soundTicks(a), h('td', {}, same ? voiceCell(a) : h('span', { class: 'muted' }, 'Save first'))))));
   const st = rcView.alerts || {}, run = { timer: '' };
   const timers = S.config.elements.filter(e => e.type === 'timer').map(e => [e.name, e.name]);
   pane.append(h('h3', {}, 'Hop order'), groups, h('h3', {}, `Alerts (${sch.alerts.length}) over a ${sch.boilTime} minute boil, ${sch.warnMinutes} minute warnings`), alerts,
     sch.conflicts.length ? h('ul', { class: 'rcList' }, ...sch.conflicts.map(x => h('li', {}, x.text))) : h('p', { class: 'muted' }, 'No two alerts land at the same time.'),
     // the alerts a Process sends when the brew gets there (Rule 17.20): hop_alert "Pre Boil", "Mash", "1st Wort", "Hop Stand High" ..., "Fermenter"
     h('h3', {}, `Alerts the Process sends (${sch.processAlerts.length})`),
-    sch.processAlerts.length ? h('table', { class: 'grid' }, h('thead', {}, h('tr', {}, h('th', {}, 'When'), h('th', {}, 'Process line'), h('th', {}, 'Alert'), h('th', {}, 'Voice file (media/Audio/Hops)'))),
+    sch.processAlerts.length ? h('table', { class: 'grid' }, h('thead', {}, h('tr', {}, h('th', {}, 'When'), h('th', {}, 'Process line'), h('th', {}, 'Alert'), ...soundHeads, h('th', {}, 'Voice file (media/Audio/Hops)'))),
       h('tbody', {}, ...(same && saved.processAlerts ? saved.processAlerts : sch.processAlerts).map(a => h('tr', { class: a.kind === 'drop' ? 'rcDrop' : '' }, h('td', {}, HOP_ALERT_WHEN[a.which] || a.which),
-        h('td', {}, h('code', {}, `hop_alert "${a.which}"`)), h('td', {}, a.text), h('td', {}, same ? voiceCell(a) : h('span', { class: 'muted' }, 'Save first')))))) : h('p', { class: 'muted' }, 'None: no Pre Boil (All Grain), Hop Stand or Fermenter hops.'),
+        h('td', {}, h('code', {}, `hop_alert "${a.which}"`)), h('td', {}, a.text), ...soundTicks(a), h('td', {}, same ? voiceCell(a) : h('span', { class: 'muted' }, 'Save first')))))) : h('p', { class: 'muted' }, 'None: no Pre Boil (All Grain), Hop Stand or Fermenter hops.'),
     h('h3', {}, 'Hop alerts on brew day'), h('p', { class: 'muted' }, 'A Process starts them with start_hop_alerts (or start_hop_alerts "Boil_Timer" to follow the Boil timer) and stops them with stop_hop_alerts. Or start them here.'),
     h('div', { class: 'bar' }, h('span', {}, st.running ? `Running (${st.sent} of ${st.of} sent${st.timer ? `, following ${st.timer}` : ''})` : 'Not running'),
       can('operator') ? [rcInput(run, 'timer', { kind: 'sel', list: [['', 'Skynet clock (from now)'], ...timers] }),
@@ -27675,29 +28056,103 @@ const HOP_ALERT_WHEN = { 'Pre Boil': 'The Strike Water reaches Strike', Mash: 'J
 // the voice file of one alert: found, or the steps to make it by hand (a free text to voice web site, then put the file here)
 function voiceCell(a) {
   const name = a.audio.split('/').pop();
+  if (a.sound) return h('span', { title: a.sound }, (a.audioFound ? '✔ ' : '⚠ not found: ') + a.sound.split('/').pop());
   if (a.audioFound) return h('span', {}, '✔ ' + name);
-  const up = h('input', { type: 'file', accept: '.mp3,.wav,.ogg,.m4a,audio/*', hidden: true });
-  up.onchange = guard(async () => {
-    const f = up.files[0]; up.value = ''; if (!f) return;
-    await api('PUT', `/ui/recipe/audio?name=${encodeURIComponent(name)}`, f, true); await rcLoad(); renderMenuPane(); toast(`Voice file saved as media/Audio/Hops/${name}`);
+  return h('span', { class: 'rcVoice' }, h('span', { class: 'muted' }, 'None yet. '), ...voiceSteps(a, async () => { await rcLoad(); renderMenuPane(); }));
+}
+// copy words to the clipboard, on a plain http page too (the Brain's own address): the old way first, then the new one
+async function copyWords(text) {
+  const ta = h('textarea', { style: 'position:fixed;left:-9999px;top:0', readonly: true }); ta.value = text; document.body.append(ta); ta.select();
+  let done = false;
+  try { done = document.execCommand('copy'); } catch { /* not allowed */ }
+  ta.remove();
+  if (!done) try { await navigator.clipboard.writeText(text); done = true; } catch { /* not allowed either */ }
+  if (done) toast('Words copied to the clipboard: paste them into the voice site'); else prompt('Copy these words', text);
+}
+// the three steps to make an alert's voice file by hand: copy its words, open a free voice site, put the MP3 in (saved under its own name)
+// nameOf (Add Audio File's Save as box): the name it is saved under, with the picked file's own ending (.mp3, .wav ...)
+// tries: Add Audio File's list. Several files can be picked at once (OakBarn Brewery, 2026-12-18: "There may be more than a single download
+// if several voices were tried"): each gets ▶ to hear it here, and only the one with Use this one is copied to the Brain.
+function voiceSteps(a, after, nameOf, tries) {
+  const name = a.audio.split('/').pop();
+  const up = h('input', { type: 'file', accept: '.mp3,.wav,.ogg,.m4a,.aac,.flac,audio/*', hidden: true, ...(tries ? { multiple: true } : {}) });
+  const keep = guard(async f => {
+    const ext = (/\.(mp3|wav|ogg|m4a|aac|flac)$/i.exec(f.name)?.[1] || 'mp3').toLowerCase();
+    const nm = nameOf ? `${nameOf()}.${ext}` : name;
+    await api('PUT', `/ui/recipe/audio?name=${encodeURIComponent(nm)}`, f, true); toast(`Saved as media/Audio/Hops/${nm}. The one in Downloads is still there: delete it there if you like.`); await after?.(`Audio/Hops/${nm}`);
   });
-  return h('span', { class: 'rcVoice' }, h('span', { class: 'muted' }, 'None yet: the browser\'s own voice says it. '),
-    h('button', { type: 'button', title: 'Copy the words to paste into the voice web site', onclick: () => navigator.clipboard?.writeText(a.speak).then(() => toast('Words copied: paste them into the voice site'), () => prompt('Copy these words', a.speak)) }, '1 Copy words'),
-    h('a', { href: 'https://ttsmp3.com/', target: '_blank', rel: 'noopener', class: 'btnLink', title: 'A free text to voice web site: paste the words, pick a voice, press Download MP3' }, '2 Open voice site'),
-    can('operator') ? h('button', { type: 'button', title: `Pick the MP3 you downloaded. It is saved as ${name} in media/Audio/Hops`, onclick: () => up.click() }, '3 Put the file here') : '', up);
+  let playing = null;
+  up.onchange = () => {
+    const fs = [...up.files]; up.value = ''; if (!fs.length) return;
+    if (!tries || fs.length === 1) { tries?.replaceChildren(); return keep(fs[0]); }
+    tries.replaceChildren(h('div', { class: 'muted' }, 'Press ▶ to hear each one, then Use this one on the one you want.'), ...fs.map(f => {
+      const url = URL.createObjectURL(f);
+      const use = h('button', { type: 'button', title: 'Copy this file to the Brain with the name in Save as, and pick it', onclick: async () => { playing?.pause(); await keep(f); [...tries.querySelectorAll('.addAudioTry')].forEach(r => r.classList.toggle('picked', r.contains(use))); } }, 'Use this one');
+      return h('div', { class: 'addAudioTry' }, h('button', { type: 'button', title: 'Hear it', onclick: () => { playing?.pause(); playing = new Audio(url); playing.play().catch(() => toast('This file does not play', true)); } }, '▶'), h('span', {}, f.name), use);
+    }));
+  };
+  return [h('button', { type: 'button', title: 'Copy the words to the clipboard, to paste into the voice web site', onclick: () => copyWords(a.speak || a.text) }, '1 Copy words'),
+    h('a', { href: 'https://ttsmp3.com/', target: '_blank', rel: 'noopener', class: 'btnLink', title: 'A free text to voice web site: paste the words, pick a voice, press Download as MP3' }, '2 Open voice site'),
+    can('operator') ? h('button', { type: 'button', title: `Pick the MP3 you downloaded. It is saved as ${name} in media/Audio/Hops`, onclick: () => up.click() }, '3 Put the file here') : '', up];
+}
+// Add Audio File (OakBarn Brewery, 2026-12-18, his blue pop-up): the alert's row, an audio file from the media folders, and the three
+// steps to make its own voice file. Save gives { sound } (empty = its own voice file in media/Audio/Hops); Close gives null.
+async function addAudioFile(a) {
+  await loadMediaPictures();
+  return new Promise(res => {
+    const obj = { sound: a.sound || (a.audioFound ? a.audio : '') }, body = h('div', { class: 'menuForm' });
+    bindForm(body, [['sound', 'Audio file', 'gpick', 'sounds']], obj);
+    const pick = () => body.querySelector('select[data-k="sound"]');
+    const put = p => { const s = pick(); if (!s) return; if (![...s.options].some(o => o.value === p)) s.insertBefore(h('option', { value: p, title: p }, p.split('/').pop()), s.querySelector('option[value="__add__"]')); s.value = p; s.dispatchEvent(new Event('change', { bubbles: true })); };
+    const row = h('table', { class: 'grid' }, h('thead', {}, h('tr', {}, h('th', {}, 'Minutes into the boil'), h('th', {}, 'Minutes left'), h('th', {}, 'Alert'))),
+      h('tbody', {}, h('tr', {}, h('td', {}, a.at == null ? (HOP_ALERT_WHEN[a.which] || a.which || '') : rcRound(a.at, 0)), h('td', {}, a.left == null ? '' : rcRound(a.left, 0)), h('td', { style: 'white-space:pre-line' }, a.text))));
+    const d = h('dialog', { class: 'addAudioDlg' });
+    const done = ok => {
+      let out = null;
+      if (ok) { try { readFields(obj, body); } catch (e) { return toast(e.message, true); } const v = String(obj.sound || '').trim(); if (!v) return toast('Pick an audio file, or make one with steps 1, 2 and 3', true); out = { sound: v === a.audio ? '' : v }; }
+      d.close(); d.remove(); res(out);
+    };
+    // Save as (OakBarn Brewery, 2026-12-18: "after you download, maybe a method to look in the download folder, cut the file, paste in media
+    // and rename"): a browser can't open the Downloads folder or move a file by itself, so 3 Put the file here opens the file picker
+    // (it opens in Downloads), and the Brain copies the file into media/Audio/Hops under this name
+    const base = a.audio.split('/').pop().replace(/\.[a-z0-9]+$/i, '');
+    const nameBox = h('input', { type: 'text', value: base, spellcheck: 'false', style: 'width:28em', title: 'The name the file gets in media/Audio/Hops. Letters, numbers, _ - and . only' });
+    const nameOf = () => { const v = nameBox.value.trim().replace(/\s+/g, '_').replace(/\.(mp3|wav|ogg|m4a|aac|flac)$/i, ''); if (!/^[\w.-]+$/.test(v)) throw new Error('Save as: use only letters, numbers, _ - and .'); return v; };
+    const how = h('ol', { class: 'addAudioHow' },
+      h('li', {}, h('b', {}, '1 Copy words'), ' puts the alert\'s words on the clipboard.'),
+      h('li', {}, h('b', {}, '2 Open voice site'), ' opens a free text to voice web site. Click in its big text box and paste (Ctrl+V, or ⌘+V on a Mac). Pick a voice from its list (like US English / Joanna), press Read to hear it, then press Download as MP3. Not the voice you want? Pick another and paste again: the words are still on the clipboard.'),
+      h('li', {}, h('b', {}, '3 Put the file here'), ' opens your files, most often at Downloads. Pick the MP3 you just downloaded. Tried several voices? Pick them all (hold Ctrl, or ⌘ on a Mac), press ▶ to hear each, then Use this one. Skynet copies it into media/Audio/Hops with the name in Save as, and picks it in Audio File. The ones in Downloads stay there.'),
+      h('li', {}, 'Press ', h('b', {}, 'Save'), '.'));
+    const tries = h('div', { class: 'addAudioTries' });
+    d.append(h('h3', {}, 'Add Audio File'), row, body, how,
+      h('div', { class: 'bar addAudioSteps' }, h('span', {}, 'Save as'), nameBox, h('span', { class: 'muted' }, '.mp3')),
+      h('div', { class: 'bar addAudioSteps' }, ...voiceSteps(a, p => put(p), nameOf, tries)), tries,
+      h('div', { class: 'bar' }, h('span', { class: 'spacer' }), h('button', { class: 'primary', onclick: () => done(true) }, 'Save'), h('button', { onclick: () => done(false) }, 'Close')));
+    d.oncancel = ev => { ev.preventDefault(); done(false); };
+    document.body.append(d); d.showModal();
+  });
 }
 // a hop alert on brew day (OakBarn Brewery, 2026-12-05, Rules 17.4, 17.20): the Brain turns On the Alarm Widgets that show the hop
 // alerts (no bar on top: red pop-ups are "not for something a User could add in a Process himself"); every screen says it with its voice
 // file or the browser's voice, after that Alarm's sound has played (with no such Alarm, after the alert sound, Default tab)
-function hopAlert(a) {
+function hopAlert(a, waited = false) {
   const d = S.config.brewDefaults || {};
   if (!soundOn) return;
-  const speak = () => {
-    if (a.audio && a.audioFound) return new Audio(soundUrl(a.audio)).play().catch(() => { });
+  if (!waited && document.getElementById('vidBig')) { afterBigVideo(() => hopAlert(a, true)); return; }      // the boil video's song first (Rule 7.28)
+  // Rule 17.5: its Audio File when ticked (no file yet: the browser's voice says it instead), then the Browser Voice when ticked
+  const voice = () => {
     if (d.speakAlerts === false || !window.speechSynthesis) return;
     const ut = new SpeechSynthesisUtterance(a.speak || a.text);
     if (d.voiceName) { const v = speechSynthesis.getVoices().find(x => x.name === d.voiceName); if (v) ut.voice = v; }
     speechSynthesis.speak(ut);
+  };
+  const speak = () => {
+    const wantVoice = a.voice !== false, wantFile = a.file === true;
+    if (wantFile && a.audio && a.audioFound) {
+      const s = new Audio(soundUrl(a.sound || a.audio)); if (wantVoice) { s.onended = voice; s.onerror = voice; }
+      return s.play().catch(() => { if (wantVoice) voice(); });
+    }
+    if (wantVoice || wantFile) voice();
   };
   let said = false; const once = () => { if (!said) { said = true; speak(); } };
   const au = (a.alarms || []).map(n => audios.get(n)).find(Boolean);
@@ -27854,8 +28309,15 @@ async function importSchemaFile() {
 }
 window.addEventListener('beforeunload', ev => { if (cfgDirty || dirty) { ev.preventDefault(); ev.returnValue = ''; } });
 
+// Started by the BruControl Importer's Launch Skynet (OakBarn Brewery, 2026-12-17: "Launched from Skynet Importer", a toast when it opens):
+// public/themeboot.js remembered it for this window, through the sign-in page; said once, then the address is tidied
+function fromImporterNote() {
+  try { if (sessionStorage.getItem('skynet.fromImporter') !== '1') return; sessionStorage.removeItem('skynet.fromImporter'); } catch { return; }
+  if (/[?&]from=importer\b/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
+  toast('Launched from Skynet Importer');
+}
 watchButtons();      // every dialog's Cancel, Save, Close, Delete and OK get their icon (public/buttons.js)
-load().then(() => { soundOnStart(); connect(); setView('workspace'); firstRunSamples(); checkUpdate(); }).catch(e => toast('Cannot reach the server: ' + e.message, true));
+load().then(() => { soundOnStart(); connect(); setView('workspace'); firstRunSamples(); checkUpdate(); fromImporterNote(); }).catch(e => toast('Cannot reach the server: ' + e.message, true));
 
 
 

@@ -39,7 +39,7 @@ Faire le fichier ne change rien sur l'ancien Brain. Gardez l'ancien Brain tel qu
 
 ## Le faire entrer sur le nouveau Brain {#bring-it-in-on-the-new-brain}
 
-1. **Installez Skynet** sur le nouveau Brain de la façon normale (sur un Pi : `bash install-skynet-brewer.sh`, voir [Installer le panel](19-installing)),
+1. **Installez Skynet** sur le nouveau Brain de la façon normale (sur un Pi : `bash install-skynet-panel.sh`, voir [Installer le panel](19-installing)),
    faites la création de l'Admin, et connectez-vous.
 2. Ouvrez **☰ Menu > Move Brain** sur le nouveau Brain. Faites-le depuis un navigateur sur un ordinateur qui a le fichier de déménagement (l'ancien
    ordinateur convient : tapez l'adresse du Pi, par exemple `http://skynet-pi:8080`), ou copiez le fichier avec une clé USB.
@@ -49,7 +49,7 @@ Faire le fichier ne change rien sur l'ancien Brain. Gardez l'ancien Brain tel qu
 4. Cliquez sur **🚚 Move in now**, puis encore sur **🚚 Move in now** dans la boîte Skynet qui demande (Close ne change rien). Chaque sortie s'éteint et les Processes qui tournent s'arrêtent. Le panel s'arrête et, en
    redémarrant, les fichiers de l'ancien Brain prennent la place de ceux du nouveau.
    - Sur un **Pi** (Skynet tourne comme service), il redémarre tout seul après quelques secondes. Rechargez la page après environ 15 secondes.
-   - Sur un **ordinateur**, la fenêtre Skynet Brewer se ferme : double-cliquez sur **Skynet Brewer** pour le redémarrer, puis rechargez la page.
+   - Sur un **ordinateur**, la fenêtre Skynet Panel se ferme : double-cliquez sur **Skynet Panel** pour le redémarrer, puis rechargez la page.
 5. **Connectez-vous avec le nom d'utilisateur et le mot de passe de l'ancien Brain.** La console des Processes dit que le déménagement est fini.
 
 Rien n'est supprimé : les propres dossiers config, data, processes et media du nouveau Brain sont gardés dans

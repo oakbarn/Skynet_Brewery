@@ -45,7 +45,8 @@
       "height": 1040,
       "vSizer": "v_HLT",
       "vScale": 128.3514,
-      "_key": "k246483eba9d39f5c"
+      "_key": "k246483eba9d39f5c",
+      "boilVideo": true
     },
     {
       "name": "Reporting",
@@ -88,7 +89,7 @@
       "_key": "kf0ef2efe8e7e4880"
     },
     {
-      "name": "gblV_Brew_Status",
+      "name": "gV_Brew_Status",
       "type": "gGlobal",
       "initial": 0,
       "kind": "value",
@@ -221,6 +222,21 @@
       "foreColor": "#fafafa",
       "layer": 73,
       "_key": "kc812e6b1a957befe"
+    },
+    {
+      "workspace": "Brew House",
+      "name": "wgt_VID_Ein~Zwei~Gsuffa_BH",
+      "type": "videoWidget",
+      "x": 1463,
+      "y": 480,
+      "w": 142,
+      "h": 80,
+      "label": "Ein, zwei, g'suffa",
+      "hideName": true,
+      "path": "videos/Skynet/Skynet_Ein_Zwei_Gsuffa.mp4",
+      "boilStart": true,
+      "boilEnd": true,
+      "bigScreen": true
     },
     {
       "workspace": "Reporting",
@@ -1139,7 +1155,7 @@
       "_key": "kf13aa8cbc57e785a"
     },
     {
-      "name": "gblV_Fill_Volume",
+      "name": "gV_Fill_Volume",
       "type": "gGlobal",
       "initial": 0,
       "kind": "value",

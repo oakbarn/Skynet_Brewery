@@ -14,7 +14,7 @@ Un Admin l'active avec le bouton **🔌 Real / 🧪 Simulator** à côté du ☰
 
 L'éteindre fait la même chose à l'envers : chaque Process s'arrête, chaque sortie s'éteint, et les vraies cartes sont de nouveau utilisées.
 
-> MQTT et Home Assistant continuent de tourner en mode simulation. Si une automatisation de leur côté réagit aux valeurs du Brew Panel, elle verra les fausses.
+> MQTT et Home Assistant continuent de tourner en mode simulation. Si une automatisation de leur côté réagit aux valeurs du Skynet Panel, elle verra les fausses.
 
 ## Faire passer le temps plus vite {#making-time-go-faster}
 

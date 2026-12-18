@@ -848,6 +848,14 @@ console.log('setup interview: size boxes and Click to proceed ok');
     fermentorCount: '2', f1Type: 'conical', f1Cool: 'glycolcoil', f2Type: 'conical', f2Cool: 'none', automation: 'wired', interfaceCount: '1', iface1: { name: 'Brew Mega', id: 'BM', board: 'mega', connection: 'serial', port: 'COM3' } };
   assert.deepEqual(S.deviceList(a).map(x => x.id), ['v1_probe', 'v1_element', 'v1_element2', 'v2_burner', 'v2_igniter', 'f1_probe', 'f1_glycol'], 'Temperature first on each (2026-12-06)');
   assert.equal(S.deviceList(a)[3].owner, 'Vessel 2');
+  // ✋ on Match each Device to a Port (2026-12-17): Lit by Hand drops only the Igniter, No Probe the probe, Manual the whole burner
+  assert.deepEqual(S.deviceList({ ...a, v2Box: { igniter: S.HAND_LIT } }).filter(x => x.t === 'v2').map(x => x.k), ['burner'], 'Pilot Light (No Safety): no Igniter row');
+  assert.deepEqual(S.deviceList({ ...a, v2Box: { igniter: 'flat' } }).filter(x => x.t === 'v2').map(x => x.k), ['burner', 'igniter'], 'Flat Plate keeps its Igniter');
+  assert.deepEqual(S.deviceList({ ...a, v2Skynet: false }).filter(x => x.t === 'v2').map(x => x.k), [], 'Manual: no burner rows');
+  assert.deepEqual(S.deviceList({ ...a, v2Parts: { probe: 'fmlc' } }).filter(x => x.t === 'v2').map(x => x.k), ['probe', 'burner', 'igniter']);
+  assert.deepEqual(S.deviceList({ ...a, v2Parts: {}, v2Box: { tempKind: 'none' } }).filter(x => x.t === 'v2').map(x => x.k), ['burner', 'igniter'], 'No Probe on a gas vessel');
+  assert.deepEqual(S.deviceList({ ...a, v1Parts: { element: 'bmlr' }, v1Box: { tempKind: 'none' } }).filter(x => x.t === 'v1').map(x => x.k), ['element'], 'No Probe on an element vessel too');
+  assert.deepEqual(S.deviceList({ ...a, v1Parts: { element: 'bmlr' } }).filter(x => x.t === 'v1').map(x => x.k), ['probe', 'element'], 'an element vessel still gets its probe unless No Probe');
   assert.deepEqual(S.portNeeds({ ...a, vesselCount: '1', vesselHeat: 'bottom', vesselParts: {} }, 'vessel').map(([k]) => k), ['probe', 'element']);
   assert.deepEqual(S.portNeeds({ ...a, f1Cool: 'peltier' }, 'f1').map(([k]) => k), [], 'on its own controller: a Manual control Widget, not on the Interface list (2026-12-06)');
   assert.deepEqual(S.portNeeds({ ...a, f1Cool: 'peltier', f1Skynet: true }, 'f1').map(([k]) => k), ['probe', 'peltier', 'peltierHeat'], 'under Skynet Control: on the list, Dead Band (2026-12-07)');
@@ -1297,7 +1305,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   const bare = [...seg.matchAll(/\['(\w+)', `?[^'`]+[`']`, '(?:sel|num|vlist|text)'[^\]]*\]/g)].map(m => m[0]).filter(f => !/tip:|_iv/.test(f) && !/^\['(probe|tangential|sight|volSensor)'/.test(f));
   assert.deepEqual(bare, [], 'every box has Hover Help');
   assert.ok((seg.match(/LAYOUT_TIP\(/g) || []).length >= 10, 'the places show the Vessel Layout');
-  assert.match(hh, /⟪\(imgw\|img\|b\|layout\):/, 'the balloon draws ⟪layout:⟫'); assert.match(app, /setLayoutPic\(\(\) => vesselLayoutSvg\(\{\}\)\)/);
+  assert.match(hh, /⟪\(imgw\|img\|btn\|b\|layout\):/, 'the balloon draws ⟪layout:⟫'); assert.match(app, /setLayoutPic\(\(\) => vesselLayoutSvg\(\{\}\)\)/);
   assert.match(seg, /wait skn_HLT_Temp_1 >= 168/, '4D explained');
   console.log('setup interview: vessel box hover help ok'); }
 
@@ -1887,3 +1895,20 @@ console.log('setup interview Other General Type tests passed');
   assert.deepEqual(designationPops(a, 'v4', 'aio'), [], 'an All in One: its names on its box');
   assert.equal(designationPops({ v1Use: 'bk', v2Use: 'bk', v3Use: 'bk', v4Use: 'bk' }, 'v5', 'bk')[0].title, 'Brew Kettle 5');
   console.log('designation pop-up ok'); }
+
+// 🔄 Start Over and Import File (OakBarn Brewery, 2026-12-18: "I want to start clean"): every Setup Interview answer is taken off the
+// Default settings, the other Default settings stay; one red warning, then the interview opens fresh on 1. Units
+{ const { startOverDefaults, setupAnswerKeys, START_OVER_WARN } = await import('../public/setupinterview.js');
+  const bd = { units: 'US', brewerType: 'allgrain', potKind: 'import', vesselCount: '3', v1Heat: 'element', v1Label: 'HLT', v1Skynet: false, v2UseOther: 'Grant',
+    v3OutletValve: 'mbv', v3OutletValveConn: 'hose', f1ChMethod: 'deadband', f1ChProbeType: 'ds18b20', f1SizeL: 20, iface1: { id: 'BR' }, devicePorts: {}, pumpModel: 'x',
+    importPorts: { items: [1] }, importFilled: ['interfaceCount'], setupAnswered: ['units'], setupDone: true, setupFinished: true, breweryBuild: {}, brewerLevel: 3, batchL: 20,
+    hoverDelay: 600, textLarge: 18, touchMove: true, hsvOutletValve: 'manual', newPumpOverlay: 'x.svg', shutDownBrain: true };
+  assert.deepEqual(startOverDefaults(bd), { hoverDelay: 600, textLarge: 18, touchMove: true, hsvOutletValve: 'manual', newPumpOverlay: 'x.svg', shutDownBrain: true });
+  for (const k of ['airport', 'elevation', 'helpLang']) assert.ok(setupAnswerKeys().has(k), k);      // never in brewDefaults: the Boil Temperature and this browser keep them
+  assert.equal(START_OVER_WARN, 'Start Over and Import File? You will lose all your answers.');
+  const appSrc2 = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(appSrc2, /'🔄 Start Over and Import File'/);
+  assert.match(appSrc2, /setupPop\('red', START_OVER_WARN, \[\['◀ Keep my answers', false\], \['🔄 Start Over', true, 'primary'\]\]/);
+  assert.match(appSrc2, /brewPending: null/);
+  assert.match(appSrc2, /if \(fresh\) at = 0;/);
+  console.log('start over and import ok'); }

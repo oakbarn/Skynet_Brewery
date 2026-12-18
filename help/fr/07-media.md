@@ -18,7 +18,8 @@ Il ressemble à l'Explorateur de fichiers de Windows : les dossiers à gauche, l
 - Cliquez sur un fichier pour le prévisualiser, le jouer, **copier son chemin**, le renommer ou le supprimer.
 - **Les images SVG (.svg) ne peuvent être ni supprimées, ni renommées, ni déplacées, ni remplacées**, même une que vous avez ajoutée vous-même. Les Templates Skynet et le panel sont dessinés avec elles, et une image manquante casserait chaque Tab qui l'utilise. Un dossier qui contient un SVG ne peut pas non plus être renommé ni déplacé. Pour changer un SVG, ajoutez-en un nouveau sous un nom à lui et choisissez plutôt celui-là.
 
-Images : png, jpg, gif, svg, webp, bmp. Sons : wav, mp3, ogg, m4a.
+Images : png, jpg, gif, svg, webp, bmp. Sons : wav, mp3, ogg, m4a, aac, flac. Vidéos : mp4, m4v, webm, ogv, dans `media/videos` pour le
+[Video Widget](257-video-widget).
 
 ## Des images SVG nettes {#sharp-svg-pictures}
 

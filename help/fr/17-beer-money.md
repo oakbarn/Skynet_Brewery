@@ -4,7 +4,7 @@ Environ une fois par mois, chaque téléphone ou ordinateur affiche une petite f
 
 Les boutons :
 
-- Le bouton **bière** ouvre PayPal et la fenêtre ne revient pas avant 180 jours. Les dons vont sur le compte PayPal de Skynet Brewery ; c'est intégré et ne peut pas être changé.
+- Le bouton **bière** ouvre PayPal et la fenêtre ne revient pas avant 180 jours. Les dons vont sur le compte PayPal de Skynet Panel ; c'est intégré et ne peut pas être changé.
 - **Maybe later** (peut-être plus tard) redemande après l'attente habituelle.
 - **Become a Patron** (devenir Patron) ouvre la page Patron sur oakbarnbrewery.com et attend plus longtemps avant de redemander.
 

@@ -59,7 +59,7 @@ assert.ok(app.includes("['shutDownBrain', 'Shut Down Brain Option', 'bool', fals
 assert.ok(/PANEL_SET_KEYS = \[[^\]]*'shutDownBrain'/.test(app));
 
 // the Pi and Linux installers allow only the poweroff command without a password
-for (const f of ['install/pi/skynet-first-install-pi.sh', 'install/linux/install-skynet-brewer.sh']) {
+for (const f of ['install/pi/skynet-first-install-pi.sh', 'install/linux/install-skynet-panel.sh']) {
   const s = fs.readFileSync(path.join(root, f), 'utf8');
   assert.ok(s.includes('NOPASSWD: /usr/bin/systemctl poweroff, /bin/systemctl poweroff"'), f);
   assert.ok(s.includes('visudo -cf'), f);

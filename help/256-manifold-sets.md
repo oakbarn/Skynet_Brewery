@@ -38,6 +38,9 @@ The valves are set in their order:
    Set or the Process later (the log notes it). Press **✔ Confirm Manually set: Manifold Ready** and the flow goes on. Or press
    **✎ Fix the Set and run it again**: a bar at the top has **✎ Open the Manifold Set**. Fix the Set, press **Save**, then
    **↻ Run it again**: the fixed Set runs and asks again, so the fix is tested on the brew day. Confirm Manually set is still there.
+   **The manifold stays in sight:** this pop-up opens at the side of the screen away from the Set's valves, so you can see them while
+   you check. To move it anywhere else, grab its title line (📋 Brew Day) with the mouse, or a finger, and drag it. Every Brew Day
+   pop-up can be dragged the same way; the next one opens in its own place again.
 5. The **Isolation Valve** is set last, after the check (in a transfer, after the pump starts).
 
 ## Skynet Sets and User Sets

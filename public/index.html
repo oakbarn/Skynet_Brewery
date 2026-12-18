@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Skynet Brew Panel</title>
+<title>Skynet Panel</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64 256x256">
 <link rel="stylesheet" href="vendor/pickr/classic.min.css">
@@ -14,7 +14,7 @@
 </head>
 <body class="onWorkspace">
 <header id="top">
-  <div class="brand"><span id="conn" class="dot" title="Connection"></span><span id="title">Skynet Brew Panel</span><span id="panelVer" class="panelVer" title="Panel version: made by GitHub when code is merged. ☰ Menu > About says if it is the latest."></span>
+  <div class="brand"><span id="conn" class="dot" title="Connection"></span><span id="title">Skynet Panel</span><span id="panelVer" class="panelVer" title="Panel version: made by GitHub when code is merged. ☰ Menu > About says if it is the latest."></span>
     <label class="schemaPick" title="The Schema is your whole brewery setup: Tabs, Devices, Widgets, pipes and the Equipment Profile of each Tab. Pick one to load it.">Schema <select id="schemaPick" class="schemaSel"></select></label></div>
   <nav id="views">
     <button data-view="workspace" class="active">Tabs</button>
@@ -416,7 +416,7 @@
   <!-- ===== Media: add pictures and sounds from any browser (looks like Windows File Explorer) ===== -->
   <section id="view-media" class="view">
     <div class="bar mdTools admin-only">
-      <label class="mdPickBtn">⬆ Add pictures / sounds<input id="mdPick" type="file" multiple accept="image/*,audio/*,.zip,.wav,.mp3,.ogg,.m4a,.svg" hidden></label>
+      <label class="mdPickBtn">⬆ Add pictures / sounds / videos<input id="mdPick" type="file" multiple accept="image/*,audio/*,video/mp4,video/webm,video/ogg,.zip,.wav,.mp3,.ogg,.m4a,.aac,.flac,.mp4,.m4v,.webm,.ogv,.svg" hidden></label>
       <button id="mdNew">📁 New folder</button>
       <button id="mdUp" title="Up one folder">⬆ Up</button>
       <button id="mdMoveSel" title="Move the picked files and folders to another folder" disabled>Move picked</button>
@@ -436,7 +436,7 @@
       </div>
     </div>
     <div class="mdStatus"><span id="mdCount"></span><span id="mdProgress"></span></div>
-    <p class="muted mdHelp">Pictures: png, jpg, gif, svg, webp, bmp. Sounds: wav, mp3, ogg, m4a. A .zip of them is unpacked keeping its folders. Drag files onto a folder on the left to move them (on a phone use <b>Move</b>). Pick several with Ctrl+click or Shift+click (on a phone tick <b>Select many</b>), then drag them or use <b>Move picked</b>. Images has a folder for each picture group for your pictures (the 🔒 standard ones can't be deleted, renamed or moved; any other folder in Images is a group of your own), and <b>Images/Skynet</b> holds the Skynet pictures, read only. PNG and JPG pictures also get a sharp SVG copy automatically (Settings &gt; Pictures); those copies are not listed here.</p>
+    <p class="muted mdHelp">Pictures: png, jpg, gif, svg, webp, bmp. Sounds: wav, mp3, ogg, m4a, aac, flac. Videos (for the Video Widget, in the videos folder): mp4, m4v, webm, ogv. A .zip of them is unpacked keeping its folders. Drag files onto a folder on the left to move them (on a phone use <b>Move</b>). Pick several with Ctrl+click or Shift+click (on a phone tick <b>Select many</b>), then drag them or use <b>Move picked</b>. Images has a folder for each picture group for your pictures (the 🔒 standard ones can't be deleted, renamed or moved; any other folder in Images is a group of your own), and <b>Images/Skynet</b> holds the Skynet pictures, read only. PNG and JPG pictures also get a sharp SVG copy automatically (Settings &gt; Pictures); those copies are not listed here.</p>
   </section>
 
   <!-- ===== File Move: copy files and folders from this computer to the Brain (public/filemove.js) ===== -->
@@ -468,7 +468,7 @@
     <p id="fmMore" class="muted"></p>
   </section>
 
-  <!-- ===== Help: the manual, read from the help/ folder on the Brew Panel computer ===== -->
+  <!-- ===== Help: the manual, read from the help/ folder on the Skynet Panel computer ===== -->
   <section id="view-help" class="view">
     <div class="hpLayout">
       <aside class="hpSide" id="hpSide">
@@ -718,7 +718,7 @@
 </form></dialog>
 <dialog id="constDlg" class="findAllDlg"><form method="dialog">
   <h3>Skynet Constants</h3>
-  <p class="muted">Fixed numbers for common conversions (Help: Skynet Constants). Multiply by one: <code>gGV_Batch_L = gGV_Batch_Gal * skn_const_L_p_Gal</code>. Temperatures use <code>toF(x)</code> and <code>toC(x)</code>.</p>
+  <p class="muted">Fixed numbers for common conversions (Help: Skynet Constants). Multiply by one: <code>gV_Batch_L = gV_Batch_Gal * skn_const_L_p_Gal</code>. Temperatures use <code>toF(x)</code> and <code>toC(x)</code>.</p>
   <input id="constFind" type="search" placeholder="Find, for example gal, oz or psi" autocomplete="off" spellcheck="false">
   <div id="constRows" class="faList constRows"></div>
   <div class="bar"><span class="spacer"></span><button value="cancel">Close</button></div>
@@ -735,7 +735,7 @@
   <div class="bar"><span class="spacer"></span><button value="cancel">Close</button></div>
 </form></dialog>
 <dialog id="valDlg"></dialog>
-<dialog id="sampleDlg" data-nomenu><h3>Welcome to the Skynet Brew Panel</h3><p>Pick a ready-made brewery Schema to start from. You can change anything afterwards, and load another one any time under <em>Settings &gt; Start from a sample Schema</em>.</p><div id="sampleDlgList" class="samples"></div><div class="bar"><span class="spacer"></span><button id="sampleKeep">Keep what I have</button></div></dialog>
+<dialog id="sampleDlg" data-nomenu><h3>Welcome to the Skynet Panel</h3><p>Pick a ready-made brewery Schema to start from. You can change anything afterwards, and load another one any time under <em>Settings &gt; Start from a sample Schema</em>.</p><div id="sampleDlgList" class="samples"></div><div class="bar"><span class="spacer"></span><button id="sampleKeep">Keep what I have</button></div></dialog>
 <dialog id="donateDlg" data-nomenu><h3>🍺 Beer money</h3><p id="donateText"></p>
   <div class="bar"><button id="donateDone">Become a Patron</button><span class="spacer"></span><button id="donateLater">Maybe later</button><button id="donateGo" class="primary"></button></div></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
