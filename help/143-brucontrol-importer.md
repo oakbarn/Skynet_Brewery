@@ -98,7 +98,7 @@ page is what Skynet gets: nothing is changed after it, and no pop-up comes at th
 in BruControl, but it did. A Script names an item only by its name, so it can't tell them apart, and in Skynet every name must be
 different, so only one of each can be imported. Right after your file is read, before any page, a red dialog lists each name with every
 item that has it. The left side, **BruControl (Read Only)**, shows its BruControl name, Workspace, Element Type, Interface and Port, Spot
-on the Tab, Layer and whether it was Hidden. The right side, **Skynet Conversion**, has an **Import** tick, its Label (you can change it
+on the Tab, Layer, whether it was Hidden and, for an Alarm, its sound file. The right side, **Skynet Conversion**, has an **Import** tick, its Label (you can change it
 here) and what it becomes in Skynet, with its Skynet name. Ticking one **Import** unticks the other, so you can swap them. When they sit on top of each other
 on the Tab, the top one is ticked for you. **OK** goes on when each name has one ticked. The one left out shows a red note under its
 Label on its page, with **Change** to open the dialog again.
