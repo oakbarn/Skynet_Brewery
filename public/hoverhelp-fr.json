@@ -2449,5 +2449,6 @@
  "A free text to voice web site: paste the words, pick a voice, press Download as MP3": "Un site web gratuit de synthèse vocale : collez les mots, choisissez une voix, appuyez sur Download as MP3",
  "The name the file gets in media/Audio/Hops. Letters, numbers, _ - and . only": "Le nom que le fichier prend dans media/Audio/Hops. Lettres, chiffres, _ - et . seulement",
  "Copy this file to the Brain with the name in Save as, and pick it": "Copier ce fichier sur le Brain avec le nom de Save as, et le choisir",
- "Hear it": "L'écouter"
+ "Hear it": "L'écouter",
+ "Empty all your answers and start the Setup Interview fresh with the newest file from the Importer.": "Vider toutes vos réponses et recommencer le Setup Interview à neuf avec le fichier le plus récent de l'Importer."
 }

@@ -2380,6 +2380,34 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
   return out;
 }
 
+// ---- 🔄 Start Over and Import File (OakBarn Brewery, 2026-12-18: "There need to be a way to empty all of the answers when you import a new
+// file in the interview ... I want to start clean. Kiss Start Over and Import File then a warning you will lose all your answers then if
+// ok start fresh"): every Default setting the Setup Interview keeps from its answers, so they can all be taken off at once. The Help
+// Language (kept in this browser) and the Airport and Elevation (the Boil Temperature settings) are not in brewDefaults and stay
+export const START_OVER_EXTRA = ['batchL', 'vesselLabel', 'breweryBuild', 'brewerLevel', 'setupAnswered', 'setupDone', 'setupFinished',
+  'importPorts', 'importFilled', 'brewPending', 'brewJobs', 'mfGrid', 'pumpModel'];
+export function setupAnswerKeys(list = SETUP_QUESTIONS) {
+  const ks = new Set(START_OVER_EXTRA);
+  for (const q of list) {
+    ks.add(q.id);
+    if (q.conn) ks.add(q.id + 'Conn');
+    for (const k of [q.lbl, q.temp, q.sky?.key, q.sky?.use, q.other?.key, q.chamber?.method, q.chamber?.temp]) if (k) ks.add(k);
+    if (q.temp) ks.add(q.temp.replace(/Temp$/, 'ProbeType'));
+    if (q.chamber?.temp) ks.add(q.chamber.temp.replace(/ChTemp$/, 'ChProbeType'));
+    if (q.vol) ks.add(q.vol + 'L');
+    if (q.kind === 'valves' && q.vessel) for (const [k] of VALVE_PLACES) for (const x of ['', 'Conn', 'NoDef']) ks.add(`${q.vessel}${k}Valve${x}`);
+  }
+  return ks;
+}
+// the Default settings with every Setup Interview answer taken off (the other Default settings stay as they are)
+export const startOverDefaults = (bd, list = SETUP_QUESTIONS) => { const keys = setupAnswerKeys(list), out = {};
+  for (const [k, v] of Object.entries(bd || {})) if (!keys.has(k)) out[k] = v;
+  return out; };
+// the one warning (his words)
+export const START_OVER_WARN = 'Start Over and Import File? You will lose all your answers.';
+export const START_OVER_PARAS = ['Every answer in the Setup Interview is emptied, and the Interview starts fresh with the newest file from the Importer. Your Schemas and Tabs stay as they are.'];
+export const START_OVER_TIP = 'Empty all your answers and start the Setup Interview fresh with the newest file from the Importer.';
+
 // ---- green (answered) questions (OakBarn Brewery, 2026-11-26: "Complete do not get focus on Open. Focus in Numeric Order."). A question
 // is green once Next was pressed on it (Skip leaves it not green). The green ones are kept in brewDefaults.setupAnswered, so the
 // interview opens again on the first question that is not green; Next and Skip always go to the very next question (2026-11-27: "No auto
