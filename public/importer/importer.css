@@ -240,7 +240,7 @@ main input.blankLabel, main input.blankField, main select.blankField { border: 2
 .voiceTable tr.voiceGroupTop td { border-top: 3px solid #d9534f; }
 .voiceTable tr.voiceRestTop td { border-top: 3px solid #888; }
 .dupNote { color: #ff8a80; font-size: 12px; max-width: 26em; white-space: normal; margin-top: 2px; }
-#sameDlg { background: var(--panel); color: inherit; border: 2px solid var(--bad, #c62828); border-radius: 10px; max-width: 900px; }
+#sameDlg { background: var(--panel); color: inherit; border: 2px solid var(--bad, #c62828); border-radius: 10px; width: min(1500px, 96vw); max-width: 96vw; box-sizing: border-box; }
 #sameDlg::backdrop { background: rgba(0, 0, 0, 0.5); }
 #sameDlg h2 { margin-top: 0; color: var(--bad, #c62828); }
 #sameDlg table { margin: 4px 0 12px; width: 100%; border-collapse: collapse; table-layout: fixed; }
@@ -251,3 +251,11 @@ main input.blankLabel, main input.blankField, main select.blankField { border: 2
 #sameDlg button:disabled { opacity: 0.4; filter: grayscale(1); cursor: not-allowed; }
 .sameAgain { background: none; border: none; color: #8ab4f8; text-decoration: underline; cursor: pointer; padding: 0; font: inherit; }
 #next5:disabled, #next5a:disabled { opacity: 0.4; filter: grayscale(1); cursor: not-allowed; }      /* Accept greyed while a box is blank or a row is red (2026-12-18: no last-minute warnings) */
+#sameDlg .sameGroupHead th { text-align: center; }
+#sameDlg th.sameBru { background: #2a2a2a; color: #bbb; }
+#sameDlg .sameSky { background: rgba(31, 78, 156, 0.18); }
+#sameDlg .sameLabel { width: 100%; box-sizing: border-box; }
+#sameDlg table { table-layout: auto; }
+#sameDlg th:first-child, #sameDlg td:first-child { width: auto; text-align: left; }
+#sameDlg .sameLabel { min-width: 12em; }
+#sameDlg td code { white-space: nowrap; }

@@ -97,8 +97,11 @@ vous voyez sur cette page est ce que Skynet reçoit : rien n'est changé après,
 **Un défaut de BruControl : le même nom deux fois.** BruControl a laissé certains éléments avoir exactement le même nom. Skynet ne sait
 pas comment c'est arrivé dans BruControl, mais c'est arrivé. Un Script nomme un élément seulement par son nom, il ne peut donc pas les
 distinguer, et dans Skynet chaque nom doit être différent : un seul de chaque peut être importé. Juste après la lecture de votre
-fichier, avant toute page, une fenêtre rouge liste chaque nom avec tous les éléments qui le portent, chacun avec une case **Import** :
-cocher l'un décoche l'autre, pour que vous puissiez les échanger. Quand ils sont l'un sur l'autre sur le Tab, celui du dessus est coché
+fichier, avant toute page, une fenêtre rouge liste chaque nom avec tous les éléments qui le portent. Le côté gauche, **BruControl (Read Only)**, montre son nom
+BruControl, son Workspace, son Element Type, son Interface et son Port, sa place sur le Tab, son Layer et s'il était Hidden. Le côté
+droit, **Skynet Conversion**, a une case **Import**, son Label (vous pouvez le changer ici) et ce qu'il devient dans Skynet, avec son
+Skynet Name. Cocher
+un **Import** décoche l'autre, pour que vous puissiez les échanger. Quand ils sont l'un sur l'autre sur le Tab, celui du dessus est coché
 pour vous. **OK** s'active quand chaque nom a un élément coché. Celui laissé de côté montre une note rouge sous son Label sur sa page,
 avec **Change** pour rouvrir la fenêtre.
 
