@@ -287,7 +287,7 @@ console.log('importports name picks tests passed');
 
 // The Manifold Grid from the import (Rule 5.48): each motorized valve and pump where it sat, the vessels over their probes, Ports kept
 import { gridFromImport, gridModelFromImport, gridItems } from '../public/importports.js';
-import { mgToFile, mgFromFile, mgSvg } from '../public/manifoldgrid.js';
+import { MG, mgToFile, mgFromFile, mgSvg } from '../public/manifoldgrid.js';
 { const f = { schema: { devices: [{ name: 'VG', id: 'VG', board: 'grandCentral', connection: 'serial' }, { name: 'BR', id: 'BR', board: 'mega', connection: 'serial' }], workspaces: [{ name: 'B1' }, { name: 'Other' }],
     elements: [
       { name: 'v1', type: 'digitalOut', subtype: 'valve', device: 'VG', channel: 39, dualThrowChannel: 38, workspace: 'B1', x: 100, y: 500, w: 50, h: 50, label: 'Back Drain', bru: { name: 'VGC_39_Back_Drain_On' } },
@@ -307,11 +307,11 @@ import { mgToFile, mgFromFile, mgSvg } from '../public/manifoldgrid.js';
   assert.equal(g.tab, 'B1'); assert.equal(g.placed, 6); assert.deepEqual(g.left, []);
   const at = n => g.file.circles.find(c => c.label === n);
   assert.deepEqual([at('Back Drain').col, at('Back Drain').row], [0, 2], 'the left-most, top-most valve: column 0, row 2');
-  assert.deepEqual([at('Ferment Fill').col, at('Ferment Fill').row], [15, 2], 'the right-most: column 15');
-  assert.ok(at('Same Spot') && !(at('Same Spot').col === 15 && at('Same Spot').row === 2), 'two on one point: the second takes the nearest free one');
-  assert.deepEqual([at('Red Pump').code, at('Red Pump').row], ['P', 9], 'the lowest is on the bottom row');
+  assert.deepEqual([at('Ferment Fill').col, at('Ferment Fill').row], [MG.cols - 1, 2], 'the right-most: the last column');
+  assert.ok(at('Same Spot') && !(at('Same Spot').col === MG.cols - 1 && at('Same Spot').row === 2), 'two on one point: the second takes the nearest free one');
+  assert.deepEqual([at('Red Pump').code, at('Red Pump').row], ['P', MG.rows - 1], 'the lowest is on the bottom row');
   assert.deepEqual(at('Back Drain').port, { iface: 'VG', port: '39', close: '38' });
-  assert.equal(at('Odd Pump').row, 9, 'one on another Tab goes on a free point of the bottom row');
+  assert.equal(at('Odd Pump').row, MG.rows - 1, 'one on another Tab goes on a free point of the bottom row');
   assert.deepEqual([at('Kettle').code, at('Kettle').row], ['BK', 0], 'the vessel over its probe on row 0, its Label without °F');
   assert.equal(at('Kettle').port, undefined, 'a vessel has no Port');
   const r = gridModelFromImport(ip);
