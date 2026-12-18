@@ -9183,9 +9183,13 @@ function manifoldGridDialog({ build = true, importer = null, addVessel = null } 
     close.onclick = x.onclick = () => done(null);
     dlg.oncancel = ev => { ev.preventDefault(); if (from) { stopLine(); draw(); } else done(null); };
     bld.onclick = () => done(m);
-    dlg.append(h('div', { class: 'bar dlgBar' }, h('h3', {}, '▦ Manifold Grid ', helpIcon(['manifold-grid'], () => done(null))), h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' }, bld, close, x)),
+    const btns = h('span', { class: 'dlgBtnGroup' }, bld, close, x);
+    dlg.append(h('div', { class: 'bar dlgBar' }, h('h3', {}, '▦ Manifold Grid ', helpIcon(['manifold-grid'], () => done(null))), h('span', { class: 'spacer' }), btns),
       tools, h('div', { class: 'bar' }, del, hBtn, vBtn, leftBtn, rightBtn, pipeBtn, hoseBtn, impF, fromImp, open, saveF, clear, fileIn), note, pic, probs);
     drawTools(); draw(); dlg.showModal();
+    // ✔ Use this, Close and ✕ under the Sound and Emergency Off buttons that stay on top of every dialog (OakBarn Brewery, 2026-12-17,
+    // Manifold Grid picture: "Sound Icon and Emergency Off cover Use button. Move the Use and Close Button lower")
+    belowSafeBar(btns); const reBtns = () => { if (!dlg.open) return removeEventListener('resize', reBtns); belowSafeBar(btns); }; addEventListener('resize', reBtns);
   });
 }
 // Add equipment ➕ > Manifold from a grid: the grid, then 🔨 Build on the Build Tab
@@ -9229,7 +9233,9 @@ function gridBuild(m, ws) {
   const yTop = Math.max(BUILD_AREAS.manifold.y, ...vessels.map(g => (+g.y || 0) + (+g.h || 0) + 220));
   const x0 = BUILD_AREAS.manifold.x + 60, y0 = yTop;
   const P = mgPlan(m, { cell: MG.build, x0, y0 }), pts = new Map(P.points.map(p => [p.key, p]));
-  const bt = draft.workspaces.find(w => w.name === ws); if (bt) { bt.width = Math.max(+bt.width || 1600, x0 + (MG.cols - 1) * MG.build + 300); bt.height = Math.max(+bt.height || 900, y0 + (MG.rows - 1) * MG.build + 300); }
+  const bt = draft.workspaces.find(w => w.name === ws); if (bt) { // as big as the points used, not the whole grid (the grid is 32 wide now)
+    const cMax = Math.max(0, ...m.nodes.map(n => n.c), ...P.points.map(p => p.c)), rMax = Math.max(0, ...m.nodes.map(n => n.r), ...P.points.map(p => p.r));
+    bt.width = Math.max(+bt.width || 1600, x0 + cMax * MG.build + 300); bt.height = Math.max(+bt.height || 900, y0 + rMax * MG.build + 300); }
   const size = defPipeIn(), out = { pipes: 0, fits: 0, items: 0, notes: [], ports: [], start: new Map() };      // start: the Interface and Port each starts on (an imported circle)
   const open = c => ({ id: null, c: c.map(Math.round) });
   const run = (A, B, hose = false) => { const p = vbPipe(ws, A.id, B.id, A.c, B.c, size); out.pipes++;
@@ -18792,6 +18798,13 @@ function safePlace() {
 { const show = HTMLDialogElement.prototype.showModal;
   HTMLDialogElement.prototype.showModal = function (...x) { const r = show.apply(this, x); safePlace(); return r; }; }
 addEventListener('resize', safePlace);
+// a dialog's buttons moved down, just under the Sound and Emergency Off copy, when the two would sit over them (only where they meet)
+function belowSafeBar(el) {
+  el.style.marginTop = ''; const sb = $('#safeBar'); if (!sb || !el.isConnected) return;
+  const a = sb.getBoundingClientRect(), b = el.getBoundingClientRect();
+  if (!a.width || !b.width || a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom) return;
+  el.style.marginTop = `${Math.ceil(a.bottom - b.top + 6)}px`;
+}
 $('#safeEOff').addEventListener('mouseenter', () => { clearTimeout(eOffLeave); if (!$('#eOffBig')) { clearTimeout(eOffTimer); eOffTimer = setTimeout(() => eOffBigOpen($('#safeEOff')), EOFF_WAIT); } });
 $('#safeEOff').addEventListener('mouseleave', () => { clearTimeout(eOffTimer); eOffTimer = null; if ($('#eOffBig')) eOffLeave = setTimeout(eOffBigClose, 300); });
 // the Override and Stop buttons in the Help language (Rule 11.11): again when it is picked here or in another window
