@@ -370,6 +370,17 @@ export function clearVoiceClashes(keys, voices) {
   }
   return { voices: out, cleared };
 }
+// Every Device and Widget gets its Voice Command (API_Name, Rule 6.18) from its Label, the same way as the Setup Interview's Names pop-up
+// (voiceFromLabel: a °F said as Temperature); a second item with the same one is made blank (OakBarn Brewery, 2026-12-18: "Skynet ensures
+// that each Voice Command is unique and will make one of a duplicate blank"). The first one, in the file's order, keeps it.
+// Returns the ones made blank: [{ label, voice, keptBy }]
+export function applyVoices(elements) {
+  const els = (elements ?? []).filter(e => e?.name), byName = new Map(els.map(e => [e.name, e]));
+  const voices = Object.fromEntries(els.map(e => [e.name, e.apiName || voiceFromLabel(e.label || '')]));
+  const { voices: v, cleared } = clearVoiceClashes(els.map(e => e.name), voices);
+  for (const e of els) { if (v[e.name]) e.apiName = v[e.name]; else delete e.apiName; }
+  return cleared.map(c => ({ label: byName.get(c.key)?.label || c.key, voice: c.voice, keptBy: byName.get(c.why)?.label || c.why }));
+}
 export function startFromItem(e, it, own, voice) {      // own: the Skynet Label typed on the Names pop-up; voice: its Voice Command
   if (!e || !it) return e;
   e.device = it.iface;

@@ -80,6 +80,13 @@ file…**; **⌂ Documents\BruControl** goes back to BruControl's own folder.
 
 ## Names
 
+**Your Labels can be your Voice Commands.** The first time the Names page opens, a blue pop-up explains it: every item gets a Label,
+and unless you change it, the Label is also its Voice Command (the name Alexa, Google Home or Siri use, as in "Turn on Red Pump"), with
+the Tick Box **Voice Command same as Label** ticked. So write each Label the way you will say it. Each Voice Command must be unique: when
+you export, each item gets its Voice Command from its Label (a °F at the end is said as Temperature), and when two items would have the same one,
+the second is made blank and a red pop-up lists it, so you can give it its own Voice Command in Skynet. Voice works only when Voice Commands
+is turned on in Skynet (☰ Menu > Settings > MQTT and voice) and the item's .API is Read & Control.
+
 **Units** are not asked here: the Skynet Setup Interview asks them first. For this import, the Importer uses what your BruControl
 probes show (°F is US, °C is Metric), or else the Units of the Skynet Panel on this computer.
 

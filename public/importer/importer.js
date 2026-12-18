@@ -163,6 +163,7 @@ async function next() {
       }
     } catch { /* nothing kept */ }
     show(4);
+    if (!state.voiceShown) { state.voiceShown = true; bluePop('Your Labels can be your Voice Commands', VOICE_POP.map(t => t.startsWith('<span') ? t : `<p>${t}</p>`).join('')); }
   } catch (e) { toast(e.message); }
 }
 $('#resumeYes').onclick = () => { const d = state.resume; if (d) convert({ restore: d }); };
@@ -320,6 +321,18 @@ function bluePop(title, html) {
 const ITEMS_POP = ['A Final Review of all your entries.', 'You may change the Label here. Any specific items set will require you to fix those on the Dialog where it was set. You can use the blue Hot Spots at the top to jump to that screen.',
   'The <b>Accept</b> is at the bottom of the screen.', 'And you can change things in Skynet very easily if you need a change, as some of the attributes will be set in Skynet after the file is imported.',
   'Don\'t Worry, Be Happy!'];
+// The Label and Voice Command blue pop-up (OakBarn Brewery markup, 2026-12-18: "Need a dialog in the beginning of the importer explaining
+// the relationship between a Label and the Voice Command"), his words with the two Tick Box pictures (ticked, unticked) drawn as on the
+// Skynet Panel's Properties. Shown once, the first time the Names page opens.
+const tickPic = on => `<span class="voiceTick"><span>Voice Command same as Label</span><span class="vtBox${on ? ' on' : ''}">${on ? '✔' : ''}</span></span>`;
+const VOICE_POP = ['Every item you bring into Skynet gets a Label. The Label is the plain name you see on the screen. Unless you change it, it is also the item\'s Voice Command: the name Alexa, Google Home or Siri use, as in "Turn on Red Pump".',
+  'There is a Tick Box that is defaulted to have the "Voice Command same as Label".', tickPic(true),
+  'So write each Label the way you will say it: plain words, nothing hard to say out loud.',
+  'Each Voice Command must be unique. When two items share a Label, a voice assistant can\'t tell them apart, so give one of them its own Voice Command in Skynet.',
+  'You can type a different Voice Command for any item in Skynet, in its Properties: untick "Voice Command same as Label".', tickPic(false),
+  'And enter the new Voice Command.',
+  'Skynet ensures that each Voice Command is unique and will make one of a duplicate blank.',
+  'Voice works only when Voice Commands is turned on in Skynet (☰ Menu > Settings > MQTT and voice) and the item\'s .API is Read & Control.'];
 // Rule 15.1: keeping the BruControl names takes two warnings; No (use the Skynet names) is the default both times
 async function namesChoice() {
   const pick = document.querySelector('input[name=names]:checked')?.value ?? 'skynet';
@@ -589,7 +602,7 @@ function tell(title, html, { skip = false } = {}) {
     const yes = $('#askYes'), yesWas = yes.textContent;
     if (skip) { yes.textContent = 'Skip ▶'; yes.title = 'Go on with these Labels blank: the Display Name is used'; yes.classList.add('primary'); yes.onclick = () => d.close('skip'); }
     else yes.classList.add('hidden');
-    $('#askNo').textContent = 'OK'; $('#askNo').onclick = () => d.close('ok');
+    $('#askNo').textContent = 'OK'; $('#askNo').classList.remove('hidden'); $('#askNo').onclick = () => d.close('ok');      // a blue pop-up before it hid OK
     d.onclose = () => { yes.classList.remove('hidden', 'primary'); yes.textContent = yesWas; yes.title = ''; ok(d.returnValue === 'skip'); };
     d.returnValue = ''; d.showModal(); $('#askNo').focus();
   });
@@ -1230,6 +1243,10 @@ $('#saveBtn').onclick = async () => {
       <p>Pictures and sounds: ${r.mediaFiles} copied into <b>${esc(r.mediaFile)}</b> (and <b>${esc(r.mediaLatest)}</b>)${r.mediaMissing ? `, ${r.mediaMissing} not found on this computer` : ''}${r.mediaTooBig ? `, ${r.mediaTooBig} left out (too big for one file)` : ''}. Open it the same way in the Skynet Panel to put them in its pictures and sounds folders.</p>
       <p>Next: <b>Launch Skynet</b> (at the top), then in the Skynet Panel open <b>Schema.json</b> and click <b>Open a Schema file</b>.</p>`;
     box.classList.remove('hidden');
+    // a Voice Command used twice: the second one was made blank (OakBarn Brewery, 2026-12-18: "will make one of a duplicate blank"), told on one red pop-up
+    if (r.voicesBlank?.length) await ask('Voice Commands made blank', `<p>Each Voice Command must be unique. These items had the same Voice Command as another item, so theirs was made blank:</p>
+      <ul>${r.voicesBlank.map(c => `<li><b>${esc(c.label)}</b> ("${esc(c.voice)}", kept by ${esc(c.keptBy)})</li>`).join('')}</ul>
+      <p>Give each one its own Voice Command in Skynet, in its Properties.</p>`, 'OK', null, true);
   } catch (e) { toast(e.message); }
   finally { b.disabled = false; b.textContent = '💾 Export the file'; }
 };

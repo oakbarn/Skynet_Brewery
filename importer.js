@@ -21,7 +21,7 @@ import { importBruControl } from './lib/bruimport.js';     // the NEW import fun
 import { isHeatElem, isCoolPump, HEAT_KEYS, PUMP_METHOD_KEYS } from './public/heatmethod.js';
 import { HYDRO_MODELS } from './public/hydrometer.js';
 import { buildMediaFile, mediaFileName } from './lib/importmedia.js';
-import { vesselsFromFile, pageVessels } from './public/importports.js';
+import { vesselsFromFile, pageVessels, applyVoices } from './public/importports.js';
 import { POT_VALVES, POT_OUTLET, POT_TANGENTIAL, POT_HEAT, POT_SPARGE, POT_STEAM, POT_HERMS, VESSEL_USES } from './public/vesselpot.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -461,6 +461,8 @@ async function api(req, res, p, q) {
     applyBurners(out.schema.elements, out.itemDetails);
     applyFloats(out.schema.elements, out.itemDetails);
     applyPanelKinds(out.schema.elements, out.itemDetails);
+    const voicesBlank = applyVoices(out.schema.elements);
+    if (voicesBlank.length) out.warnings = [...out.warnings, `${voicesBlank.length} Voice Command(s) made blank, because another item has the same one: ${voicesBlank.map(c => `${c.label} (${c.voice})`).join(', ')}.`];
     const nLinks = out.connect.links.length, nLoose = out.connect.loose.length;
     if (tabsOut.length) out.warnings = [...out.warnings, `${tabsOut.length} Tab(s) were left unticked and not imported${itemsDropped ? `, with their ${itemsDropped} item(s)` : ''}${holdersDropped ? `${itemsDropped ? ' and' : ', with their'} ${holdersDropped} Placeholder(s)` : ''}: ${tabsOut.join(', ')}.`];
     if (dropped.length) out.warnings = [...out.warnings, `${dropped.length} Interface(s) (board(s)) with no items were not imported: ${dropped.join(', ')}.`];
@@ -487,7 +489,7 @@ async function api(req, res, p, q) {
       interfaces: out.schema.devices.length, placeholders: out.schema.graphics.length, warnings: out.warnings.length, links: out.connect.links.length, loose: out.connect.loose.length,
       scripts: out.bru?.scripts.length ?? 0, bruElements: out.bru?.elements.length ?? 0,
       mediaFile: mediaFileName(fname), mediaLatest: mediaFileName(IMPORT_LATEST), mediaFiles: mf.files.length, mediaMissing: mf.missing.length, mediaTooBig: mf.tooBig.length,
-      vessels: out.vessels.map(v => v.label) });
+      vessels: out.vessels.map(v => v.label), voicesBlank });
   }
   // launch the Skynet Panel (OakBarn Brewery, 2026-12-16: "rather than open the Folder, an Icon to launch Skynet"): the same as the Skynet
   // Panel shortcut (lib/startbrain.js): the Brain starts in the Background when it is not running, then its window opens in the default browser
