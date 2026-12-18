@@ -12,7 +12,24 @@ size it. Its Properties have:
 - **Repeat video**: On plays it over and over. Off stops it at its end, back at the start.
 - **Play when Skynet starts**: On plays it when Skynet starts. Off (the usual) waits for a click or a Process.
 
+- **Play at the start of the boil**: On plays it by itself when the boil starts (when the Brew Day starts the boil timer).
+- **Play at the end of the boil**: On plays it by itself when the boil ends (when the boil timer runs out).
+- **Big screen**: On fills most of the screen while it plays, over every Tab. It closes when the video ends, or with one click on it.
+  Off plays it in its own place on the Tab.
+
 One click on it plays it; one more stops it and goes back to the start.
+
+## At the boil
+
+Skynet plays a boil video by itself, so you don't add anything to a Process. It starts when the boil timer starts and plays again
+when the boil timer runs out. If the boil is stopped early (**Stop (all off)** or **New Brew Day**), nothing plays at the end.
+
+Every Tab with a **Start Brew Day** button has Skynet's **Ein, zwei, g'suffa** video beside it, set to play at the start and at the end
+of the boil, on Big screen. To use your own video, open its Properties and pick another **Video**. To have no boil video, turn both
+boil switches Off, or delete the Widget (Skynet does not put it back).
+
+The song plays first. Hops that go in at the start of the boil (or at flame out) still turn their Alarm On at once, but the Alarm's
+sound and the hop voice wait until the video ends or you click it away (60 seconds at the most).
 
 ## Where videos live
 
