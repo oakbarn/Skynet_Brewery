@@ -2589,3 +2589,7 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 .setupDlg .setupNumRow .setupNumNote { font-weight: normal; margin-left: 1em; max-width: 34em; display: inline-block; vertical-align: middle; }
 .setupPop .setupImpRow { display: flex; align-items: center; gap: 14px; margin: 14px 4px 4px; }
 .setupPop .setupImpRow button:disabled { opacity: .6; cursor: not-allowed; }
+/* Vessel parts: wide enough for 4 drop downs (BK, HLT, Mash Tun and Fermentors each with 2 or more; OakBarn Brewery, 2026-12-18) */
+.wiringDlg.ivPartsDlg { width: min(1640px, calc(100vw - 16px)); }
+.ivImportDlg select.ivWhich { width: 15em; }
+.ivImportDlg select.ivWhich.must { border-color: #c0392b; }
