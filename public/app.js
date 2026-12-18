@@ -27840,7 +27840,7 @@ function rcDaughter(pane, rc, u, changed, [k, t, about]) {
   if (k === 'grain' || k === 'fermentables') { top(); rcFerms(pane, rc, u, changed, k === 'grain'); bottom(); return; }
   // Drops is read only: Back goes to the Hops page ("Drops is read only and needs a Back that returns to the Hop Page"), Next goes on
   const toHops = () => levelShowsTab(rc, 'hops') ? h('button', { title: 'Back to the Hops tab', onclick: () => { rcSub = 'hops'; renderMenuPane(); } }, '◀ Back') : back;
-  if (k === 'drops') { pane.append(h('div', { class: 'bar rcFlowTop' }, toHops(), h('span', { class: 'spacer' }), rcFlowBtn(rc, changed)), h('p', {}, h('b', {}, about))); rcDrops(pane, rc); bottom(toHops()); return; }
+  if (k === 'drops') { pane.append(h('div', { class: 'bar rcFlowTop' }, toHops(), h('span', { class: 'spacer' }), rcFlowBtn(rc, changed)), h('p', {}, h('b', {}, about))); rcDrops(pane, rc, changed); bottom(toHops()); return; }
   pane.append(h('p', {}, h('b', {}, about)), h('p', { class: 'muted rcSoon' }, `The fields and layout of the ${t} tab come next. Until then, here is what the Recipe holds for it.`));
   bottom();
 }
@@ -27889,22 +27889,35 @@ function rcYeast(pane, rc, u, changed) {
   });
 }
 // Drops: the results only. Skynet's hop order, every alert (merged when two land together) and their voice files
-function rcDrops(pane, rc) {
+function rcDrops(pane, rc, changed = () => { profDirty.recipe = true; rcFlowChanged(); }) {
+  // how each alert sounds (OakBarn Brewery, 2026-12-18, Rule 17.5): Browser Voice (ticked to start) and Audio File (its own voice file), either or both
+  const soundHeads = [h('th', { class: 'rcTickCol', title: 'Ticked: the browser\'s own voice says the alert' }, 'Browser Voice'),
+    h('th', { class: 'rcTickCol', title: 'Ticked: the alert\'s own voice file plays (the last column)' }, 'Audio File')];
+  const soundTicks = a => {
+    const key = a.audio.split('/').pop(), tick = (what, tip) => h('td', { class: 'rcTickCol' }, h('input', { type: 'checkbox', class: 'tick', title: tip, ...(a[what] ? { checked: true } : {}), ...(can('operator') ? {} : { disabled: true }),
+      onchange: guard(async e => {
+        const on = e.target.checked, set = extra => { rc.alertSounds = rc.alertSounds || {}; const k = rc.alertSounds[key] = { voice: a.voice !== false, file: a.file === true, ...(a.sound ? { sound: a.sound } : {}) }; Object.assign(k, extra); if (!k.sound) delete k.sound; changed(); renderMenuPane(); };
+        // ticking Audio File opens Add Audio File (OakBarn Brewery, 2026-12-18: "Click add audio"); Close there leaves it unticked
+        if (what === 'file' && on) { e.target.checked = false; const got = await addAudioFile(a); if (got) set({ file: true, sound: got.sound }); return; }
+        set({ [what]: on });
+      }) }));
+    return [tick('voice', 'Ticked: the browser\'s own voice says this alert'), tick('file', 'Ticked: this alert\'s own voice file plays. With no file yet, the browser\'s voice says it')];
+  };
   const sch = hopSchedule(rc, S.config.brewDefaults || {}, S.boilProfiles.find(x => x.id === (rc.boilProfile || S.config.brewDefaults?.boilProfile)) || null), saved = rcView.schedule, same = !profDirty.recipe;
   const groups = h('table', { class: 'grid' }, h('thead', {}, h('tr', {}, h('th', {}, 'Order'), h('th', {}, 'Hop Group'), h('th', {}, 'When'), h('th', {}, 'What goes in'))),
     h('tbody', {}, ...sch.groups.map((g, i) => h('tr', {}, h('td', {}, i + 1), h('td', {}, g.group ?? ''), h('td', {}, g.label), h('td', {}, g.what)))));
-  const alerts = h('table', { class: 'grid' }, h('thead', {}, h('tr', {}, h('th', {}, 'Minutes into the boil'), h('th', {}, 'Minutes left'), h('th', {}, 'Alert'), h('th', {}, 'Voice file (media/Audio/Hops)'))),
+  const alerts = h('table', { class: 'grid' }, h('thead', {}, h('tr', {}, h('th', {}, 'Minutes into the boil'), h('th', {}, 'Minutes left'), h('th', {}, 'Alert'), ...soundHeads, h('th', {}, 'Voice file (media/Audio/Hops)'))),
     h('tbody', {}, ...(same ? saved.alerts : sch.alerts).map(a => h('tr', { class: a.kind === 'drop' ? 'rcDrop' : '' }, h('td', {}, rcRound(a.at, 0)), h('td', {}, rcRound(a.left, 0)),
-      h('td', { style: 'white-space:pre-line' }, (a.parts.length > 1 ? '⚠ ' : '') + a.text), h('td', {}, same ? voiceCell(a) : h('span', { class: 'muted' }, 'Save first'))))));
+      h('td', { style: 'white-space:pre-line' }, (a.parts.length > 1 ? '⚠ ' : '') + a.text), ...soundTicks(a), h('td', {}, same ? voiceCell(a) : h('span', { class: 'muted' }, 'Save first'))))));
   const st = rcView.alerts || {}, run = { timer: '' };
   const timers = S.config.elements.filter(e => e.type === 'timer').map(e => [e.name, e.name]);
   pane.append(h('h3', {}, 'Hop order'), groups, h('h3', {}, `Alerts (${sch.alerts.length}) over a ${sch.boilTime} minute boil, ${sch.warnMinutes} minute warnings`), alerts,
     sch.conflicts.length ? h('ul', { class: 'rcList' }, ...sch.conflicts.map(x => h('li', {}, x.text))) : h('p', { class: 'muted' }, 'No two alerts land at the same time.'),
     // the alerts a Process sends when the brew gets there (Rule 17.20): hop_alert "Pre Boil", "Mash", "1st Wort", "Hop Stand High" ..., "Fermenter"
     h('h3', {}, `Alerts the Process sends (${sch.processAlerts.length})`),
-    sch.processAlerts.length ? h('table', { class: 'grid' }, h('thead', {}, h('tr', {}, h('th', {}, 'When'), h('th', {}, 'Process line'), h('th', {}, 'Alert'), h('th', {}, 'Voice file (media/Audio/Hops)'))),
+    sch.processAlerts.length ? h('table', { class: 'grid' }, h('thead', {}, h('tr', {}, h('th', {}, 'When'), h('th', {}, 'Process line'), h('th', {}, 'Alert'), ...soundHeads, h('th', {}, 'Voice file (media/Audio/Hops)'))),
       h('tbody', {}, ...(same && saved.processAlerts ? saved.processAlerts : sch.processAlerts).map(a => h('tr', { class: a.kind === 'drop' ? 'rcDrop' : '' }, h('td', {}, HOP_ALERT_WHEN[a.which] || a.which),
-        h('td', {}, h('code', {}, `hop_alert "${a.which}"`)), h('td', {}, a.text), h('td', {}, same ? voiceCell(a) : h('span', { class: 'muted' }, 'Save first')))))) : h('p', { class: 'muted' }, 'None: no Pre Boil (All Grain), Hop Stand or Fermenter hops.'),
+        h('td', {}, h('code', {}, `hop_alert "${a.which}"`)), h('td', {}, a.text), ...soundTicks(a), h('td', {}, same ? voiceCell(a) : h('span', { class: 'muted' }, 'Save first')))))) : h('p', { class: 'muted' }, 'None: no Pre Boil (All Grain), Hop Stand or Fermenter hops.'),
     h('h3', {}, 'Hop alerts on brew day'), h('p', { class: 'muted' }, 'A Process starts them with start_hop_alerts (or start_hop_alerts "Boil_Timer" to follow the Boil timer) and stops them with stop_hop_alerts. Or start them here.'),
     h('div', { class: 'bar' }, h('span', {}, st.running ? `Running (${st.sent} of ${st.of} sent${st.timer ? `, following ${st.timer}` : ''})` : 'Not running'),
       can('operator') ? [rcInput(run, 'timer', { kind: 'sel', list: [['', 'Skynet clock (from now)'], ...timers] }),
@@ -27918,16 +27931,81 @@ const HOP_ALERT_WHEN = { 'Pre Boil': 'The Strike Water reaches Strike', Mash: 'J
 // the voice file of one alert: found, or the steps to make it by hand (a free text to voice web site, then put the file here)
 function voiceCell(a) {
   const name = a.audio.split('/').pop();
+  if (a.sound) return h('span', { title: a.sound }, (a.audioFound ? '✔ ' : '⚠ not found: ') + a.sound.split('/').pop());
   if (a.audioFound) return h('span', {}, '✔ ' + name);
-  const up = h('input', { type: 'file', accept: '.mp3,.wav,.ogg,.m4a,.aac,.flac,audio/*', hidden: true });
-  up.onchange = guard(async () => {
-    const f = up.files[0]; up.value = ''; if (!f) return;
-    await api('PUT', `/ui/recipe/audio?name=${encodeURIComponent(name)}`, f, true); await rcLoad(); renderMenuPane(); toast(`Voice file saved as media/Audio/Hops/${name}`);
+  return h('span', { class: 'rcVoice' }, h('span', { class: 'muted' }, 'None yet. '), ...voiceSteps(a, async () => { await rcLoad(); renderMenuPane(); }));
+}
+// copy words to the clipboard, on a plain http page too (the Brain's own address): the old way first, then the new one
+async function copyWords(text) {
+  const ta = h('textarea', { style: 'position:fixed;left:-9999px;top:0', readonly: true }); ta.value = text; document.body.append(ta); ta.select();
+  let done = false;
+  try { done = document.execCommand('copy'); } catch { /* not allowed */ }
+  ta.remove();
+  if (!done) try { await navigator.clipboard.writeText(text); done = true; } catch { /* not allowed either */ }
+  if (done) toast('Words copied to the clipboard: paste them into the voice site'); else prompt('Copy these words', text);
+}
+// the three steps to make an alert's voice file by hand: copy its words, open a free voice site, put the MP3 in (saved under its own name)
+// nameOf (Add Audio File's Save as box): the name it is saved under, with the picked file's own ending (.mp3, .wav ...)
+// tries: Add Audio File's list. Several files can be picked at once (OakBarn Brewery, 2026-12-18: "There may be more than a single download
+// if several voices were tried"): each gets ▶ to hear it here, and only the one with Use this one is copied to the Brain.
+function voiceSteps(a, after, nameOf, tries) {
+  const name = a.audio.split('/').pop();
+  const up = h('input', { type: 'file', accept: '.mp3,.wav,.ogg,.m4a,.aac,.flac,audio/*', hidden: true, ...(tries ? { multiple: true } : {}) });
+  const keep = guard(async f => {
+    const ext = (/\.(mp3|wav|ogg|m4a|aac|flac)$/i.exec(f.name)?.[1] || 'mp3').toLowerCase();
+    const nm = nameOf ? `${nameOf()}.${ext}` : name;
+    await api('PUT', `/ui/recipe/audio?name=${encodeURIComponent(nm)}`, f, true); toast(`Saved as media/Audio/Hops/${nm}. The one in Downloads is still there: delete it there if you like.`); await after?.(`Audio/Hops/${nm}`);
   });
-  return h('span', { class: 'rcVoice' }, h('span', { class: 'muted' }, 'None yet: the browser\'s own voice says it. '),
-    h('button', { type: 'button', title: 'Copy the words to paste into the voice web site', onclick: () => navigator.clipboard?.writeText(a.speak).then(() => toast('Words copied: paste them into the voice site'), () => prompt('Copy these words', a.speak)) }, '1 Copy words'),
-    h('a', { href: 'https://ttsmp3.com/', target: '_blank', rel: 'noopener', class: 'btnLink', title: 'A free text to voice web site: paste the words, pick a voice, press Download MP3' }, '2 Open voice site'),
-    can('operator') ? h('button', { type: 'button', title: `Pick the MP3 you downloaded. It is saved as ${name} in media/Audio/Hops`, onclick: () => up.click() }, '3 Put the file here') : '', up);
+  let playing = null;
+  up.onchange = () => {
+    const fs = [...up.files]; up.value = ''; if (!fs.length) return;
+    if (!tries || fs.length === 1) { tries?.replaceChildren(); return keep(fs[0]); }
+    tries.replaceChildren(h('div', { class: 'muted' }, 'Press ▶ to hear each one, then Use this one on the one you want.'), ...fs.map(f => {
+      const url = URL.createObjectURL(f);
+      const use = h('button', { type: 'button', title: 'Copy this file to the Brain with the name in Save as, and pick it', onclick: async () => { playing?.pause(); await keep(f); [...tries.querySelectorAll('.addAudioTry')].forEach(r => r.classList.toggle('picked', r.contains(use))); } }, 'Use this one');
+      return h('div', { class: 'addAudioTry' }, h('button', { type: 'button', title: 'Hear it', onclick: () => { playing?.pause(); playing = new Audio(url); playing.play().catch(() => toast('This file does not play', true)); } }, '▶'), h('span', {}, f.name), use);
+    }));
+  };
+  return [h('button', { type: 'button', title: 'Copy the words to the clipboard, to paste into the voice web site', onclick: () => copyWords(a.speak || a.text) }, '1 Copy words'),
+    h('a', { href: 'https://ttsmp3.com/', target: '_blank', rel: 'noopener', class: 'btnLink', title: 'A free text to voice web site: paste the words, pick a voice, press Download as MP3' }, '2 Open voice site'),
+    can('operator') ? h('button', { type: 'button', title: `Pick the MP3 you downloaded. It is saved as ${name} in media/Audio/Hops`, onclick: () => up.click() }, '3 Put the file here') : '', up];
+}
+// Add Audio File (OakBarn Brewery, 2026-12-18, his blue pop-up): the alert's row, an audio file from the media folders, and the three
+// steps to make its own voice file. Save gives { sound } (empty = its own voice file in media/Audio/Hops); Close gives null.
+async function addAudioFile(a) {
+  await loadMediaPictures();
+  return new Promise(res => {
+    const obj = { sound: a.sound || (a.audioFound ? a.audio : '') }, body = h('div', { class: 'menuForm' });
+    bindForm(body, [['sound', 'Audio file', 'gpick', 'sounds']], obj);
+    const pick = () => body.querySelector('select[data-k="sound"]');
+    const put = p => { const s = pick(); if (!s) return; if (![...s.options].some(o => o.value === p)) s.insertBefore(h('option', { value: p, title: p }, p.split('/').pop()), s.querySelector('option[value="__add__"]')); s.value = p; s.dispatchEvent(new Event('change', { bubbles: true })); };
+    const row = h('table', { class: 'grid' }, h('thead', {}, h('tr', {}, h('th', {}, 'Minutes into the boil'), h('th', {}, 'Minutes left'), h('th', {}, 'Alert'))),
+      h('tbody', {}, h('tr', {}, h('td', {}, a.at == null ? (HOP_ALERT_WHEN[a.which] || a.which || '') : rcRound(a.at, 0)), h('td', {}, a.left == null ? '' : rcRound(a.left, 0)), h('td', { style: 'white-space:pre-line' }, a.text))));
+    const d = h('dialog', { class: 'addAudioDlg' });
+    const done = ok => {
+      let out = null;
+      if (ok) { try { readFields(obj, body); } catch (e) { return toast(e.message, true); } const v = String(obj.sound || '').trim(); if (!v) return toast('Pick an audio file, or make one with steps 1, 2 and 3', true); out = { sound: v === a.audio ? '' : v }; }
+      d.close(); d.remove(); res(out);
+    };
+    // Save as (OakBarn Brewery, 2026-12-18: "after you download, maybe a method to look in the download folder, cut the file, paste in media
+    // and rename"): a browser can't open the Downloads folder or move a file by itself, so 3 Put the file here opens the file picker
+    // (it opens in Downloads), and the Brain copies the file into media/Audio/Hops under this name
+    const base = a.audio.split('/').pop().replace(/\.[a-z0-9]+$/i, '');
+    const nameBox = h('input', { type: 'text', value: base, spellcheck: 'false', style: 'width:28em', title: 'The name the file gets in media/Audio/Hops. Letters, numbers, _ - and . only' });
+    const nameOf = () => { const v = nameBox.value.trim().replace(/\s+/g, '_').replace(/\.(mp3|wav|ogg|m4a|aac|flac)$/i, ''); if (!/^[\w.-]+$/.test(v)) throw new Error('Save as: use only letters, numbers, _ - and .'); return v; };
+    const how = h('ol', { class: 'addAudioHow' },
+      h('li', {}, h('b', {}, '1 Copy words'), ' puts the alert\'s words on the clipboard.'),
+      h('li', {}, h('b', {}, '2 Open voice site'), ' opens a free text to voice web site. Click in its big text box and paste (Ctrl+V, or ⌘+V on a Mac). Pick a voice from its list (like US English / Joanna), press Read to hear it, then press Download as MP3. Not the voice you want? Pick another and paste again: the words are still on the clipboard.'),
+      h('li', {}, h('b', {}, '3 Put the file here'), ' opens your files, most often at Downloads. Pick the MP3 you just downloaded. Tried several voices? Pick them all (hold Ctrl, or ⌘ on a Mac), press ▶ to hear each, then Use this one. Skynet copies it into media/Audio/Hops with the name in Save as, and picks it in Audio File. The ones in Downloads stay there.'),
+      h('li', {}, 'Press ', h('b', {}, 'Save'), '.'));
+    const tries = h('div', { class: 'addAudioTries' });
+    d.append(h('h3', {}, 'Add Audio File'), row, body, how,
+      h('div', { class: 'bar addAudioSteps' }, h('span', {}, 'Save as'), nameBox, h('span', { class: 'muted' }, '.mp3')),
+      h('div', { class: 'bar addAudioSteps' }, ...voiceSteps(a, p => put(p), nameOf, tries)), tries,
+      h('div', { class: 'bar' }, h('span', { class: 'spacer' }), h('button', { class: 'primary', onclick: () => done(true) }, 'Save'), h('button', { onclick: () => done(false) }, 'Close')));
+    d.oncancel = ev => { ev.preventDefault(); done(false); };
+    document.body.append(d); d.showModal();
+  });
 }
 // a hop alert on brew day (OakBarn Brewery, 2026-12-05, Rules 17.4, 17.20): the Brain turns On the Alarm Widgets that show the hop
 // alerts (no bar on top: red pop-ups are "not for something a User could add in a Process himself"); every screen says it with its voice
@@ -27935,12 +28013,20 @@ function voiceCell(a) {
 function hopAlert(a) {
   const d = S.config.brewDefaults || {};
   if (!soundOn) return;
-  const speak = () => {
-    if (a.audio && a.audioFound) return new Audio(soundUrl(a.audio)).play().catch(() => { });
+  // Rule 17.5: its Audio File when ticked (no file yet: the browser's voice says it instead), then the Browser Voice when ticked
+  const voice = () => {
     if (d.speakAlerts === false || !window.speechSynthesis) return;
     const ut = new SpeechSynthesisUtterance(a.speak || a.text);
     if (d.voiceName) { const v = speechSynthesis.getVoices().find(x => x.name === d.voiceName); if (v) ut.voice = v; }
     speechSynthesis.speak(ut);
+  };
+  const speak = () => {
+    const wantVoice = a.voice !== false, wantFile = a.file === true;
+    if (wantFile && a.audio && a.audioFound) {
+      const s = new Audio(soundUrl(a.sound || a.audio)); if (wantVoice) { s.onended = voice; s.onerror = voice; }
+      return s.play().catch(() => { if (wantVoice) voice(); });
+    }
+    if (wantVoice || wantFile) voice();
   };
   let said = false; const once = () => { if (!said) { said = true; speak(); } };
   const au = (a.alarms || []).map(n => audios.get(n)).find(Boolean);

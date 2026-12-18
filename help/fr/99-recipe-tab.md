@@ -74,7 +74,7 @@ L'onglet Recette et chacun de ses onglets (HOPs, Pre and Post Boil Hops, Drops, 
 
 - **Next ▶** quand rien n'a changé sur la page : il va à l'onglet suivant dans cet ordre. Les onglets que le niveau de votre recette n'utilise pas sont sautés.
 - **Calculate** dès que quelque chose change sur la page : il calcule toute la recette, l'enregistre, puis va à l'onglet suivant. Un houblon sans Actual AAU vous garde sur la page, et l'avertissement dit lequel.
-- **Drops** est en lecture seule : **◀ Back** revient à l'onglet Hops, **Next ▶** continue.
+- **Drops** est en lecture seule, sauf les cases **Browser Voice** et **Audio File** de chaque alerte : **◀ Back** revient à l'onglet Hops, **Next ▶** continue.
 - Sur **Recipe Steps**, le dernier onglet, le bouton dit **✔ Done** (ou **Calculate**) et revient à l'onglet Recette.
 
 Vous pouvez toujours ouvrir n'importe quel onglet avec son bouton sur l'onglet Recette.
@@ -322,15 +322,20 @@ Les alertes Pre Boil, Mash et 1st Wort sont pour les recettes **All Grain** seul
 
 ## Voix et fichiers audio {#voice-and-audio-files}
 
-Chaque alerte peut avoir son propre fichier de voix dans `media/Audio/Hops`. L'onglet Drops montre son nom. Quand le fichier est là, il est joué ; sinon, la voix du navigateur lit l'alerte (chaque navigateur courant en a une, sur ordinateur et téléphone, sans besoin de site web).
+Chaque alerte de l'onglet Drops a deux cases à cocher, pour la façon dont elle sonne le jour de brassage. Vous pouvez en cocher une, les deux ou aucune :
 
-Pour faire un fichier de voix :
+- **Browser Voice** (voix du navigateur, cochée au départ) : la voix du navigateur lit l'alerte (chaque navigateur courant en a une, sur ordinateur et téléphone, sans besoin de site web).
+- **Audio File** (fichier audio) : un fichier audio est joué. La cocher ouvre la fenêtre bleue **Add Audio File** : la ligne de l'alerte, une liste **Audio File** des sons de vos dossiers media (**Add new ...** accepte tout chemin media ou un lien web vers un MP3), et les trois étapes pour faire le fichier de voix de l'alerte. **Save** coche Audio File ; **Close** la laisse décochée. La dernière colonne montre le nom du fichier. Avec les deux cochées, le fichier est joué d'abord, puis la voix du navigateur. Avec Audio File cochée et le fichier absent, la voix du navigateur la dit à la place.
 
-1. Appuyez sur **1 Copy words** (copier les mots).
-2. Appuyez sur **2 Open voice site** (un site web gratuit de synthèse vocale s'ouvre), collez les mots, choisissez une voix et téléchargez le MP3.
-3. Appuyez sur **3 Put the file here** et choisissez le MP3. Skynet l'enregistre sous le bon nom.
+Les cases sont gardées avec la recette : enregistrez-la après les avoir changées. Le son de l'alarme de l'alerte (Default settings) est toujours joué avant.
 
-Skynet ne va pas chercher la voix tout seul sur le site web : les sites de voix gratuits ne laissent pas entrer les programmes, cela se fait donc à la main.
+Pour faire un fichier de voix (sur l'onglet Drops ou dans Add Audio File) :
+
+1. Appuyez sur **1 Copy words** (copier les mots). Les mots vont dans le presse-papiers, pour les coller de nouveau quand vous essayez une autre voix.
+2. Appuyez sur **2 Open voice site**. Un site web gratuit de synthèse vocale s'ouvre. Cliquez dans sa grande zone de texte et collez (Ctrl+V, ou ⌘+V sur un Mac). Choisissez une voix dans sa liste (comme US English / Joanna), appuyez sur **Read** pour l'écouter, puis sur **Download as MP3**. Pas la voix voulue ? Choisissez-en une autre et collez de nouveau.
+3. Appuyez sur **3 Put the file here**. Vos fichiers s'ouvrent, le plus souvent sur Téléchargements : choisissez le MP3 que vous venez de télécharger. Dans Add Audio File vous pouvez en choisir plusieurs à la fois (maintenez Ctrl, ou ⌘ sur un Mac) quand vous avez essayé plusieurs voix : chacun a **▶** pour l'écouter, et **Use this one** copie seulement celui-là. Skynet le copie dans `media/Audio/Hops`. Sur l'onglet Drops il prend le nom de l'alerte ; dans Add Audio File il prend le nom de **Save as** (changez-le si vous voulez) et il est choisi dans Audio File.
+
+Un navigateur ne peut pas ouvrir votre dossier Téléchargements ni y déplacer un fichier tout seul : vous choisissez le fichier, et Skynet le copie. Celui de Téléchargements y reste : supprimez-le si vous voulez. Skynet ne va pas non plus chercher la voix tout seul sur le site web : les sites de voix gratuits ne laissent pas entrer les programmes, cela se fait donc à la main.
 
 ## Valeurs par défaut de la recette {#recipe-defaults}
 

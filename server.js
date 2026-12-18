@@ -303,13 +303,17 @@ const currentRecipe = () => store.config.recipe ?? null;
 const boilProfileOf = rc => brewProfiles.boil.list().find(x => x.id === (rc?.boilProfile || store.config.brewDefaults?.boilProfile)) || null;
 // A hop alert turns On the Alarm Widgets that show the hop alerts (OakBarn Brewery, 2026-12-05, Rules 17.4, 17.20): no bar on top. With none
 // on a Tab, the Process log says so with the alert's words. Every screen still gets it for the voice.
+// an alert's Audio File is there: the one picked in Add Audio File (a web link counts), else its own voice file (Rule 17.5)
+const alertAudioFound = a => { const p = a.sound || a.audio; if (/^https:\/\//i.test(p ?? '')) return true; const f = p && store.resolveMedia(p); return !!f && fs.existsSync(f); };
 const sendHopAlert = a => {
   const alarms = hopAlertToAlarms(store, a, store.config.brewDefaults ?? {});
   if (!alarms.length) engine.print('system', `Hop alert: ${a.text} (no Alarm on a Tab shows the hop alerts: switch on Shows the hop alerts on a Pre-Hop or User Alarm)`);
   // "Add the Hops would be an Alarm that needs to pause to be clicked before proceeding. The Pre Hop alarm does not need to be clicked to
   // proceed" (OakBarn Brewery, 2026-12-11): a drop holds the Process that runs the hop alerts until it is clicked; a warning never does
   if (a.kind === 'drop' && /^Process /.test(a.by ?? '')) engine.hopHold(a.by.slice(8), a, alarms);
-  broadcast('hopAlert', { ...a, alarms });
+  // is its voice file there (Rule 17.5: played when its Audio File is ticked)
+  const audioFound = alertAudioFound(a);
+  broadcast('hopAlert', { ...a, alarms, audioFound });
 };
 const hopAlerts = new HopAlerts({ store, timers: engine.brewTimers, clock: () => clock.now(), send: sendHopAlert, defaults: () => store.config.brewDefaults ?? {}, recipe: currentRecipe, boilProfile: boilProfileOf });
 // a Recipe always has its Brew on Tab when this Schema has a Tab with an Equipment Profile (Rule 17.13); its Expected Gravity uses
@@ -1354,7 +1358,7 @@ async function route(req, res) {
   if (p === '/ui/recipe' && m === 'GET') {
     const rcNow = currentRecipe() ?? { ...newUserRecipe(store.config.brewDefaults ?? {}, brewProfiles.boil.list()), brewOn: defaultBrewOn(store.config, profiles) };
     const v = recipeOut(recipeView(rcNow, store.config.brewDefaults ?? {}, boilProfileOf(rcNow)));
-    for (const a of [...v.schedule.alerts, ...v.schedule.processAlerts]) { const f = store.resolveMedia(a.audio); a.audioFound = !!f && fs.existsSync(f); }
+    for (const a of [...v.schedule.alerts, ...v.schedule.processAlerts]) a.audioFound = alertAudioFound(a);
     return ok(res, { ...v, has: !!currentRecipe(), saved: recipes.list(), alerts: hopAlerts.status() });
   }
   // a voice file for one hop alert, made on a text to voice web site and put here: media/Audio/Hops/<name>
