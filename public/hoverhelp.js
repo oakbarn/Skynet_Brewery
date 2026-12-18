@@ -59,8 +59,10 @@ export function sideOf(subj, box, view) {
   return placeBeside(subj, subj, box, view);
 }
 // the name and its field together (in a dialog the field is the box next to the name, on the same line)
-export function subjectRect(r, field) {
-  if (!field || !field.width || field.top >= r.bottom || field.bottom <= r.top) return r;
+// stacked: the field is the box right under its name (a Where on the vessel? drop down under its words, OakBarn Brewery, 2026-12-17:
+// "Place where it does not block the choice"), so the two are one subject too
+export function subjectRect(r, field, stacked = false) {
+  if (!field || !field.width || (!stacked && (field.top >= r.bottom || field.bottom <= r.top))) return r;
   const top = Math.min(r.top, field.top), bottom = Math.max(r.bottom, field.bottom);
   return { left: Math.min(r.left, field.left), right: Math.max(r.right, field.right), top, bottom, width: Math.max(r.right, field.right) - Math.min(r.left, field.left), height: bottom - top };
 }
@@ -119,7 +121,9 @@ export function helpNodes(text, doc = globalThis.document) {
   // the balloon instead of at most 240 px (Panel Updates entry 15, 2026-11-19: the Tab size pictures, where 240 px hides the scroll bars)
   // ⟪layout:⟫ is the Vessel Layout picture (every place on a vessel), drawn by the Panel (setLayoutPic) (OakBarn Brewery, 2026-12-02, his
   // 4.5 picture: "rather than repeat what is on the screen already ... pop up the IP Vessel Layout")
-  const pics = String(text ?? '').split(/⟪(imgw|img|b|layout):([^⟫]*)⟫/);
+  // ⟪btn:words⟫ is a button's name drawn as the button looks (OakBarn Brewery, 2026-12-17, his Vessel Layout picture: "Click
+  // [📐 Vessel Layout] after you choose to see your layout")
+  const pics = String(text ?? '').split(/⟪(imgw|img|btn|b|layout):([^⟫]*)⟫/);
   if (pics.length > 1) {
     for (let i = 0; i < pics.length; i += 3) {
       let t = pics[i] ?? '';
@@ -128,6 +132,7 @@ export function helpNodes(text, doc = globalThis.document) {
       if (t) out.push(...helpNodes(t, doc));
       if (i + 2 >= pics.length) break;
       if (pics[i + 1] === 'layout') { const d = doc.createElement('div'); d.className = 'hhPic hhPicWide hhLayout'; d.innerHTML = layoutPic?.() || ''; out.push(d); continue; }
+      if (pics[i + 1] === 'btn') { const b = doc.createElement('span'); b.className = 'hhBtn'; b.textContent = pics[i + 2]; out.push(b); continue; }
       if (pics[i + 1] === 'b') { const b = doc.createElement('b'); b.className = 'hhHead'; b.textContent = pics[i + 2]; out.push(b); continue; }
       const im = doc.createElement('img'); im.className = pics[i + 1] === 'imgw' ? 'hhPic hhPicWide' : 'hhPic'; im.alt = ''; im.src = '/media?path=' + encodeURIComponent(pics[i + 2]) + (balloonLang() !== 'en' ? '&lang=' + balloonLang() : ''); out.push(im);      // its words in French too (Rule 7.25)
     }
@@ -279,7 +284,7 @@ function start(doc = globalThis.document) {
     tip.style.maxHeight = ''; tip.scrollTop = 0; tip.style.left = '0px'; tip.style.top = '0px';      // measured at full width first
     const b = tip.getBoundingClientRect(), r = el.getBoundingClientRect(), box = { w: b.width, h: b.height }, view = { w: innerWidth, h: innerHeight };
     // a pop-up on top of a dialog (Rule 18.53, in its .onTopHost) is not beside the dialog: its balloon goes by the button itself
-    const dlg = el.closest('.onTopHost') ? null : el.closest('dialog[open]'), subj = subjectRect(r, el.nextElementSibling?.getBoundingClientRect());
+    const dlg = el.closest('.onTopHost') ? null : el.closest('dialog[open]'), next = el.nextElementSibling, subj = subjectRect(r, next?.getBoundingClientRect(), !!next?.matches?.(FIELD) || el.dataset?.helpLayout === '1');
     const p = placeBeside(r, dlg?.getBoundingClientRect(), box, view) ?? sideOf(subj, box, view) ?? { ...placeBubble(subj, box, view), beside: false };
     tip.style.left = p.left + 'px'; tip.style.top = p.top + 'px';
     if (p.maxH) tip.style.maxHeight = p.maxH + 'px';
@@ -291,6 +296,7 @@ function start(doc = globalThis.document) {
     const text = balloonText(helpOf(el)); if (!text || !el.isConnected) return;
     tip.replaceChildren(...helpNodes(text, doc));
     tip.classList.toggle('hhWide', /⟪(imgw?|layout):/.test(text));      // a balloon with pictures is wider, so it fits on the screen
+    tip.classList.toggle('hhLayoutBig', el.dataset?.helpLayout === '1');      // a Where on the vessel? name: the Vessel Layout large enough to read
     tip.classList.toggle('hhBig', el.dataset?.helpBig === '1');      // a large warning (Panel Updates entry 29: the Remove button of an Interface)
     tip.classList.toggle('hhHasLinks', linkify(tip, doc) > 0);      // hot spots: the mouse may go into the balloon to click one
     // inside an open dialog it stays a part of it, so its links can be clicked over a dialog that blocks the rest of the page
