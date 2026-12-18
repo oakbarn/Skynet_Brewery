@@ -14,8 +14,8 @@ import { fileURLToPath } from 'node:url';
 import { defaultFolders, findConfigs, summarize, settingsFile, loadSettings, saveSettings, pickFolderScript, pickFileScript, isConfigName, isBackupName, resolveFolder, importFolder, importFileName, IMPORT_LATEST, buildSchemaFile, makeImportCopy, findBruControlTheme, readClues, dropEmptyInterfaces, dropEmptyTabs, renameInterfaces, ifaceNameProblem } from './lib/importer.js';
 import { panelKind, findParts, itemKind, guessPartDetails, cleanPartDetails, PART_PAGES, findVesselDetails, findProbes, findHeaters, guessFermenters, guessChains, connectReport, fermentorNumbers, OPENINGS, COOLING, HEATING, AI_SITES } from './public/importer/connect.js';
 import { bruThemeToLook, themeOf, newTabLook } from './public/themes.js';
-import { openAppWindow, closeAppWindow, importerProfileDir, openInDefaultBrowser, windowEnv } from './lib/appwindow.js';
-import { startBrain } from './lib/startbrain.js';
+import { openAppWindow, closeAppWindow, importerProfileDir, openInDefaultBrowser } from './lib/appwindow.js';
+import { startBrain, brainJob } from './lib/startbrain.js';
 import { readVersion } from './lib/version.js';
 import { importBruControl } from './lib/bruimport.js';     // the NEW import function, built step by step (Fritz, 2026-11-06)
 import { isHeatElem, isCoolPump, HEAT_KEYS, PUMP_METHOD_KEYS } from './public/heatmethod.js';
@@ -94,6 +94,8 @@ function documentsFolder() {
 const CANDIDATES = defaultFolders(process.env, documentsFolder());
 const settings = loadSettings(SETTINGS);
 let boxOpen = false;      // a Windows Open or Browse For Folder box is showing
+// Launch Skynet: starting, started (the Importer then stops) or failed (with why)
+let launch = { state: 'idle', text: '' };
 let converted = null;      // the last converted Import Copy: { file, copy, conv, report }
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.bmp': 'image/bmp', '.webp': 'image/webp', '.mp3': 'audio/mpeg' };
@@ -501,14 +503,25 @@ async function api(req, res, p, q) {
   // Panel shortcut (lib/startbrain.js): the Brain starts in the Background when it is not running, then its window opens in the default browser
   // The Importer itself runs with SKYNET_WINDOW=none (its starter opens its window), so the Panel's window is opened with that taken
   // off (OakBarn Brewery, 2026-12-16: "Skynet Command Prompt started to load but skynet never loaded from the importer")
-  // Launching the Skynet Panel closes the Importer as well (OakBarn Brewery, 2026-12-17): once the Panel has started (or was already
-  // running) and its window is opened, the Importer stops the same way as Close Importer. Its answers are already kept.
+  // Launching the Skynet Panel closes the Importer as well (OakBarn Brewery, 2026-12-17). The Importer's own window goes on to the
+  // Panel once it answers (2026-12-18: "How long should this take?": a tab of the default browser can't be closed by a program, so the
+  // page itself moves on, with a count while it waits): no second window is opened. Once the Panel has started (or was already
+  // running), the Importer stops. Its answers are already kept.
+  // If the Panel does not start, the Importer stays running and the page shows why (the last lines of data\brain.log), so it never
+  // just waits (2026-12-18: "Been about a minute and Skynet Panel not up").
   if (p === '/api/launch-skynet' && m === 'POST') {
-    json(res, 200, { ok: true });
-    startBrain(ROOT, { log: () => {}, open: (u, o) => openAppWindow(`${u}/?from=importer`, { ...o, env: windowEnv() }) }).catch(() => {})
-      .finally(() => setTimeout(() => { stopBuild(); closeAppWindow({ profile: importerProfileDir() }); process.exit(0); }, 1500));
+    json(res, 200, { ok: true, port: brainJob(ROOT).port });
+    if (launch.state === 'starting') return;
+    launch = { state: 'starting', text: '' };
+    const lines = [];
+    startBrain(ROOT, { log: t => lines.push(t), open: () => 'page' }).catch(e => { lines.push(e.message); return 1; })
+      .then(code => {
+        if (code === 0) { launch = { state: 'started', text: '' }; setTimeout(() => { stopBuild(); process.exit(0); }, 5000); }
+        else launch = { state: 'failed', text: lines.join('\n').trim() };
+      });
     return;
   }
+  if (p === '/api/launch-skynet' && m === 'GET') return json(res, 200, launch);
   // open the Build page: the imported Tabs, Devices and Widgets in the Skynet Panel's own Build page (kept while the same file is imported)
   if (p === '/api/build/open' && m === 'POST') {
     if (!converted) return json(res, 400, { error: 'Go back to Names and click Next first, so the config file is converted.' });

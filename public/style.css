@@ -2595,8 +2595,11 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 .wsClick b { background: #fafafa; color: #000; font: bold 20px Georgia, serif; padding: 2px 8px; margin-top: 14px; }
 /* the note beside the Number of Hot Side Vessels box (2026-12-14) */
 .setupDlg .setupNumRow .setupNumNote { font-weight: normal; margin-left: 1em; max-width: 34em; display: inline-block; vertical-align: middle; }
-.setupPop .setupImpRow { display: flex; align-items: center; gap: 14px; margin: 14px 4px 4px; }
-.setupPop .setupImpRow button:disabled { opacity: .6; cursor: not-allowed; }
+.setupPop .setupImpRow { display: flex; align-items: center; gap: 18px; margin: 14px 4px 4px; }
+/* the drop down wide (about 250 px) and the OK button clear of it (OakBarn Brewery, 2026-12-18, his picture: "Make it like this!!!") */
+.setupPop .setupImpRow select.setupImpPick { width: 250px; min-width: 250px; max-width: 250px; flex: 0 0 250px; margin: 0; position: static; }
+.setupPop .setupImpRow > button { flex: 0 0 auto; margin: 0; position: static; }
+.setupPop .setupImpRow button:disabled { opacity: 1; cursor: not-allowed; }      /* ⛔ OK as bright as in his picture */
 /* Add Audio File (Rule 17.5): the blue pop-up of one hop alert */
 .addAudioDlg { width: min(1000px, 94vw); background: #1f4e9c; color: #fafafa; border: 2px solid #fafafa; border-radius: 12px; padding: 14px 18px; }
 .addAudioDlg .addAudioTop { display: flex; align-items: center; justify-content: space-between; }
