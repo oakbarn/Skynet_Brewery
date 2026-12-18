@@ -9564,6 +9564,9 @@ function ivTablePop(title, intro, head, rows, save, saveWord = '💾 Save', cls 
     close.onclick = x.onclick = () => dlg.close(); ok.onclick = () => { const r = save(); if (r === undefined) return; out = r; dlg.close(); };      // undefined: a problem shown on the pop-up, it stays open
     dlg.append(h('div', { class: 'bar dlgBar' }, h('h3', {}, title), h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' }, ok, close, x)), ...intro,
       h('table', { class: 'grid wiringTable' }, h('thead', {}, h('tr', {}, ...head.map(t => h('th', {}, t)))), h('tbody', {}, ...rows)));
+    // Vessel parts: a Save at the bottom too, where the Interview's Next would be (OakBarn Brewery, 2026-12-18: "The bottom next button
+    // needs to be a save button")
+    if (cls === 'ivPartsDlg') dlg.append(h('div', { class: 'ivBottomSave' }, h('b', {}, 'Click to save:'), h('button', { type: 'button', class: 'primary', onclick: () => ok.click() }, saveWord)));
     dlg.showModal(); requestAnimationFrame(() => ok.focus());
   });
 }

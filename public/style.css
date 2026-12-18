@@ -2600,3 +2600,5 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 .ivPartsDlg .wiringTable td:first-child, .ivPartsDlg .wiringTable th:first-child { min-width: 15em; }
 .ivImportDlg select.ivWhich { width: 15em; }
 .ivImportDlg select.ivWhich.must { border-color: #c0392b; }
+/* Vessel parts' Save at the bottom, laid out as the Interview's Click to proceed line */
+.ivPartsDlg .ivBottomSave { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 14px 0 4px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 1.15em; }

@@ -48,3 +48,8 @@ assert.ok(!app.includes("'Which vessel'"));
 assert.match(css, /\.ivPartsDlg \.wiringTable \{ width: auto; \}/, 'columns close together');
 assert.match(app, /\['Element = Device', 'Type', 'Interface', 'Port', \.\.\.cols/, 'Port, not Pin\/Port');
 console.log('Vessel parts Fermentors tests passed');
+{
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /if \(cls === 'ivPartsDlg'\) dlg\.append\(h\('div', \{ class: 'ivBottomSave' \}, h\('b', \{\}, 'Click to save:'\), h\('button', \{ type: 'button', class: 'primary', onclick: \(\) => ok\.click\(\) \}, saveWord\)\)\);/, 'a Save at the bottom');
+  console.log('Vessel parts bottom Save test passed');
+}
