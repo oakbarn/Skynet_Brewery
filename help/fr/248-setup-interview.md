@@ -191,6 +191,14 @@ pas être changées là (◀ Back et Next ▶ passent toujours par elles). Pour 
 Brewery Schema** : les réponses Brewery, Manifold et Interface recommencent, vides, pour un nouveau Brewery Schema. Vos Schemas restent tels
 quels. Toutes les autres étapes (Units, Brewer Type, Other Defaults, Recipe Defaults, Help Language) peuvent toujours être changées.
 
+**🔄 Start Over and Import File.** Pour repartir à neuf avec un nouveau fichier de l’Importer (ou le même à nouveau), cliquez sur
+**🔄 Start Over and Import File**. Il est sur la page **Plan** quand .brucfg Import est coché, et sur la page **How many Interfaces**, chaque
+fois que le dossier Import (C:\Brewing\Import) contient le fichier de l’Importer. Un seul avertissement rouge dit que vous perdrez toutes vos
+réponses : **◀ Keep my answers** (ou ✕) ne change rien ; **🔄 Start Over** vide toutes les réponses du Setup Interview, avec les choix de
+l’import, et l’interview repart à neuf sur 1. Units avec le fichier le plus récent de l’Importer (sur la page Plan, .brucfg Import commence
+coché). Vos Schemas et vos Tabs restent tels quels, de même que les Default settings que l’interview ne demande pas, votre Airport et votre
+Elevation, et la Help Language.
+
 **Le Brewery Build.** Les réponses Brewery (Number of Hot Side Vessels, How is the vessel heated?, Choose the pot et celles qui
 suivent) sont aussi gardées ensemble comme votre **Brewery Build**, avec le Brewer Level qu’elles donnent. Seules les réponses qui
 vont ensemble y entrent : avec trois cuves, How is the vessel heated? (une question pour une seule cuve) est laissée de côté. À la
