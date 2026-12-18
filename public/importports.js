@@ -623,10 +623,11 @@ export function fermControls(vessels, elements, numbersOf) {
   const cold = (Array.isArray(vessels) ? vessels : []).filter(v => v && (v.role === 'fv' || v.heat === 'fermentor'));
   if (!ctrls.length || !cold.length) return cold;
   const words = e => [e, by.get(e.input), by.get(e.heat), by.get(e.cool)].filter(Boolean).map(x => `${x.name ?? ''} ${x.label ?? ''} ${x.bru?.name ?? ''} ${x.bru?.display ?? ''}`).join(' ');
+  const nums = t => numbersOf(t).filter(Boolean);      // fermentorNumbers says [0] for none
   const left = [...ctrls], mark = v => { v.deadband = true; v.skynet = true; };
-  for (const v of cold) { const n = numbersOf(v.label)[0]; if (!n) continue;
-    const i = left.findIndex(c => numbersOf(words(c)).includes(n)); if (i >= 0) { mark(v); left.splice(i, 1); } }
+  for (const v of cold) { const n = nums(v.label)[0]; if (!n) continue;
+    const i = left.findIndex(c => nums(words(c)).includes(n)); if (i >= 0) { mark(v); left.splice(i, 1); } }
   const open = cold.filter(v => !v.deadband);
-  if (left.length && left.length <= open.length && left.every(c => !numbersOf(words(c)).length || open.length === 1)) left.forEach((_, i) => mark(open[i]));
+  if (left.length && left.length <= open.length && left.every(c => !nums(words(c)).length || open.length === 1)) left.forEach((_, i) => mark(open[i]));
   return cold;
 }
