@@ -1415,7 +1415,7 @@ export const GAS_SELF_LIT = ['standingPilot', 'millivolt', 'ignition'];
 // the 10B. Igniter a brewer lights by hand: a Pilot with no Safety (✋ Lit by Hand on Match each Device to a Port)
 export const HAND_LIT = 'hand';
 // lit by hand, no Igniter on a Port: Hand Lit (No Safety) (OakBarn Brewery, 2026-12-18: "add a choice in the DDLB for Igniter: Hand Lit
-// (No Safety)") and Pilot (no Safety)
+// (No Safety)") and Pilot Light (No Safety)
 export const HAND_LITS = [HAND_LIT, 'pilot'];
 export const GAS_BURNER_PICS = { standingPilot: ['Images/Skynet/Other_Equipment/Burner_Pilot_Off.svg', 'Images/Skynet/Other_Equipment/Burner_Pilot_On.svg'],
   millivolt: ['Images/Skynet/Other_Equipment/Burner_Pilot_Off.svg', 'Images/Skynet/Other_Equipment/Burner_Pilot_On.svg'],
@@ -1465,7 +1465,7 @@ function portNeedsAny(a, t) {
   if (sky && (adds.includes('element') || PLUG_HEATS.includes(heat))) put('element');
   // the Igniter is its own Device only with a Gas Solenoid or Motorized Gas Ball Valve; a Standing Pilot or Electronic Ignition valve lights
   // itself (OakBarn Brewery, 2026-12-04, his Type of Gas Valve picture: "Ignition is separate device" for those two only)
-  // 10B. Igniter Pilot (no Safety) is lit by hand (✋ Lit by Hand, OakBarn Brewery, 2026-12-17: "What about a manual no safety pilot"): no Igniter
+  // 10B. Igniter Pilot Light (No Safety) is lit by hand (✋ Lit by Hand, OakBarn Brewery, 2026-12-17: "What about a manual no safety pilot"): no Igniter
   // Device, no Port; the Burner Lit? Alarm asks the brewer to light it
   const box = a?.[t + 'Box'] || {};
   if (sky && (adds.includes('burner') || GAS_HEATS.includes(heat))) { put('burner'); if (!GAS_SELF_LIT.includes(a?.devicePorts?.[`${t}_burner`]?.gasValve) && !HAND_LITS.includes(box.igniter)) put('igniter'); }
