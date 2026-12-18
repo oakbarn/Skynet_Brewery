@@ -7129,7 +7129,10 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
   only when no other item has it.
 - **Names and Voice Commands must be unique, with NO last-minute warnings** (OakBarn Brewery, 2026-12-18: "Names Must be unique and Voice
   Commands must be unique. We need no last minute warnings"; "The red pop up should never happen and it is a bug regardless"): each is
-  enforced on the page or dialog where it is set, never by a pop-up at Accept or Export.
+  enforced on the page or dialog where it is set, never by a pop-up at Accept or Export. The same for **blank boxes** on every Importer
+  page (2026-12-18, the "Some boxes are blank" pop-up at Accept is gone): a blank Label or detail box is marked red as the page opens
+  and as you type, **Accept** stays greyed (and the step bar can't jump ahead) while any is blank, and a red line under the page says
+  how many are left. A box marked (optional), an item left out (Import unticked) and a second-row Widget page's Label may stay blank.
 - **Same BruControl name twice = a BruControl glitch** (Abenaki's two Boil Timers, exactly the same Name, both Display Names blank;
   OakBarn Brewery, 2026-12-18: "That is a glitch in BruControl and needs to be flagged as such in the Skynet import. If two items have
   the exact same name, we can only import one. If they are layered on top of one another, then the top one get imported and the other
@@ -9441,6 +9444,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 
 ## Change log
 - 2026-12-18: Rule 2.86 added (OakBarn Brewery: "The Boil Timer was on top of the other so never visible. When Skynet is in Build mode, maybe a small Icon if a Device or Widget is hidden under another"): in Edit layout a Device or Widget covered by items above it gets a 👁 mark; a click opens its Properties. Help 114. Checked against both programs: Panel only.
+- 2026-12-18: Rule 15.4: blank boxes on every Importer page marked red as you go and Accept greyed, the "Some boxes are blank" pop-up at Accept removed (OakBarn Brewery: "We need no last minute warnings"). Help 143 (and French).
 - 2026-12-18: Rule 15.4 CHANGED (OakBarn Brewery: "The red pop up should never happen ... You should not get off the left dialog until all fixed"; "Names Must be unique and Voice Commands must be unique. We need no last minute warnings"; same name twice = "a glitch in BruControl"): Voice Commands page Accept greyed while any row is red, no pop-up at Accept or Export, nothing blanked; new "A BruControl glitch: the same name twice" dialog before any page, one Import tick per item (ticking one unticks the others), the top one ticked when stacked. Help 143 (and French).
 - 2026-12-18: Rule 15.4 Voice Commands page: rows that share a Voice Command sit together at the top (OakBarn Brewery: "Put Offending Rows together so I can see them side by side to decide"). Help 143 (and French).
 - 2026-12-18: Rule 15.4 bullet added (OakBarn Brewery: duplicate Voice Commands "Highlight in Red with Tick Box Off", as its own dialog): the Importer's Voice Commands page after Interface/Ports; the page's Voice Commands win on export. Help 143 (and French).

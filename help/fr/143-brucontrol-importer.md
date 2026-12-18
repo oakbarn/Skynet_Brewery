@@ -127,8 +127,9 @@ Chacun demande d'abord ; **No** ne change rien. Votre fichier de configuration B
 n'importe lequel déjà atteint. Sous **Boards and Tabs**, une seconde ligne liste ses petites étapes (Interfaces, IDs, Widgets, chaque page d'éléments, Vessels, Charts,
 Interface/Ports, Skynet) : cliquez sur n'importe laquelle déjà atteinte pour y aller.
 
-Chaque case que vous remplissez est **grise avec du texte noir**, et **aucune case ne peut rester vide** : une case vide est marquée en rouge quand vous appuyez sur
-**Accept ▶**, et un message dit combien il y en a.
+Chaque case que vous remplissez est **grise avec du texte noir**, et **aucune case ne peut rester vide** : une case vide est marquée en rouge dès que la page
+s'ouvre, **Accept ▶** reste grisé tant qu'elles ne sont pas toutes remplies, et une ligne rouge sous la page dit combien il en reste.
+Aucune fenêtre n'apparaît quand vous appuyez sur Accept.
 
 Comment vos éléments sont nommés dans Skynet (ce choix est grisé pour l'instant : **il est fait bien plus tard dans l'Import**, et chaque élément
 reçoit son nom Skynet) :
@@ -219,7 +220,8 @@ Les étapes sont expliquées une par une ci-dessous :
      Suggested Names sont quand même tous différents (par exemple `MB_25_DO@H_Element_HLT_BH`, `MB_A0_TEMP@10KNTC_HLT_BH`, `MB_30_MBV_HLT_BH`). La page montre
      trois exemples faits à partir de vos propres éléments quand elle en trouve, ou des exemples inventés.
    - Les noms Skynet sont la façon préférée de nommer les choses dans Skynet.
-   - **Accept ▶** est en bas de la page. Aucun Label ne peut être vide : un message dit combien le sont, et les marque en rouge. Quand ils
+   - **Accept ▶** est en bas de la page. Aucun Label ne peut être vide : ceux qui sont vides sont marqués en rouge, Accept reste
+     grisé, et une ligne rouge dit combien il en reste. Quand ils
      sont tous remplis, les Suggested Names Skynet sont refaits avec vos Labels, et chaque Label est le Label de l'élément dans le nouveau Schema.
 5. **Les pages des éléments :** Pumps, Electric Temperature Control, Gas Burners, Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors (PSI),
    Hydrometers, Volume Meters, Floats, Digital Inputs et Other items, une page chacune, dans cet ordre. Chaque page liste seulement les éléments trouvés
