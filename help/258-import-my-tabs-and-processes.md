@@ -37,6 +37,10 @@ Click **✔ Make the Schema**.
 - Each Script is a **Process**, made by fixed rules. A line Skynet can't read yet, or one that names an item the new Schema does not have,
   is kept as a comment marked **⚠** with the reason. An **if** on such a line becomes **if false**, so what it guarded does not run. Open
   the Process and search for ⚠ to fix them.
+- **Flow meters:** a line that started the count again (enabled = true) becomes **.total = 0**. A number compared with the total was
+  pulses, so it becomes the same amount in the meter's units (qt, gal or L); the old number is in a comment above. Any other use of the
+  total gets a ⚠ line above it: check the numbers it is used with.
+- **Buttons:** their lines work as they are. A tap turns the Button ON; your Process turns it OFF.
 - **Auto Start is never turned on.** The Scripts that had it are listed: add them to Auto Start once they are checked.
 
 Page 4 lists it all, with **Load it now**. Check each Process, then test it with **Testing** on before a real brew.

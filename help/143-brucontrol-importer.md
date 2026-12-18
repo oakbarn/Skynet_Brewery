@@ -213,6 +213,10 @@ The steps are explained one by one below:
    A method that is not recommended says why first, with **Use it anyway**. Valves ask their type, **Connection** (TC, NPT or BSP: how the valve is built into your manifold), **Size** and
    **Voltage**. Everything is in [Help 165](165-importer-item-and-widget-pages). An extra one you add has no Interface Port, so it will
    become a **Confirmation Widget** (Rule 1.28): Skynet asks you to do it by hand and confirm it is done.
+   A pulse **flow meter** comes in as a Skynet Flow meter: its pulses per unit come from its Rate Divider, its Units from its Suffix. An
+   analog meter (for example a 4-20 mA magnetic flow meter) or a **Volume Sensor** comes in as an Analog input with its own calibrations,
+   marked as an Analog flow meter or a Volume sensor when its Units or name say so. A **Button** comes in as a Lighted Button that a tap
+   only turns ON; a Process turns it OFF, as in BruControl.
 6. **Your vessels.** The vessels found in your BruControl names and Scripts, one row each: rename one, set its **Side**, **Delete**
    one (✖) or **➕ Add a vessel**. Tick what each one is **Used for** (BK, HLT, BK and HLT, MLT, All in One or Other: the Setup
    Interview's own list) and how it is **Heated** (Not Heated, Gas or Electric), one tick each; the ticks already set are guesses from

@@ -4406,7 +4406,7 @@ function updateEl(name) {
 async function setProp(name, prop, value) { try { await api('POST', '/ui/set', { name, prop, value }); } catch (e) { toast(e.message, true); } }
 
 // ---- tap / click actions (mouse or touch screen) ----
-// tap: default | none | toggle | dialog | script | workspace (shown as "tab"),   tapTarget: element / script / tab (default = itself)
+// tap: default | none | toggle | on | dialog | script | workspace (shown as "tab"),   tapTarget: element / script / tab (default = itself)
 function tapAction(e) {
   if (e.tap && e.tap !== 'default') return e.tap;
   switch (e.type) {
@@ -4472,6 +4472,8 @@ async function doTap(e) {
   }
   if (act === 'none' || act === 'hold') return;          // push and hold buttons work on press / release (below)
   if (act === 'pulse') { const t = elByName(targetName); if (t && isBoolEl(t)) setProp(t.name, boolProp(t), true); return; }
+  // ON only (a .brucfg Button, Rule 15.5): a tap turns it ON, a tap while it is ON does nothing, a Process turns it OFF
+  if (act === 'on') { const t = elByName(targetName); if (t && isBoolEl(t) && !isOn(t.name)) setProp(t.name, boolProp(t), true); return; }
   if (act === 'acknowledge') { if (S.values[e.name]?.active) setProp(e.name, 'active', false); else if (e.type === 'alarm' && e.alarmClass) setProp(e.name, 'active', true); return; }      // an Alarm Widget's hidden .toggle (Rule 7.21): a click turns it Off, or On
   if (act === 'manual') return manualDialog(elByName(targetName) || e);
   if (act === 'workspace') { if (S.config.workspaces.some(w => w.name === targetName)) { wsName = targetName; renderTabs(); renderWs(); } return; }
@@ -13471,7 +13473,7 @@ const F = {
     // the Image block (Fritz, 2026-10-29): Background #, Back Colour, and Image Path 1-3, each with OPEN and a box to type a path in
     ['background', 'Background #', 'bgnum', null, false, 'b'], ['bgColor', 'Back Colour', 'color', null, false, 'b'],
     ['backpath', 'Image Path 1', 'imgopen', 1, false, 'b'], ['backpath_2', 'Image Path 2', 'imgopen', 2, false, 'b'], ['backpath_3', 'Image Path 3', 'imgopen', 3, false, 'b'], ['visibility', 'Visible (off = hidden on the Tab; a Process: name.visible = true)', 'vis'], ['hidden', 'Hidden, locked (on = stays hidden even when Visible is on; a Process: name.hidden = true)', 'bool'], ['hideValue', 'Hide value / text', 'bool'], ['look', 'Look', 'sel', ['normal', 'led', 'lcd', 'dark', 'button', 'indicator']], ['digits', 'Digits shown (a Gauge)', 'num', null, false, false, { tip: 'Empty: as many as needed.' }], ['fontSize', 'Value font size', 'num'],
-    ['tap', 'When tapped', 'sel', ['default', 'none', 'toggle', ['hold', 'push button (ON only while held; outputs and switches)'], 'dialog', ['script', 'process'], ['workspace', 'tab']]], ['tapTarget', 'Tap target (Device, Widget, process or tab)', 'text', null, false, false, { tip: 'Empty: itself.' }], ['confirm', 'Ask before changing (ON / OFF buttons)', 'bool'],
+    ['tap', 'When tapped', 'sel', ['default', 'none', 'toggle', ['hold', 'push button (ON only while held; outputs and switches)'], ['on', 'ON only (a tap turns it ON; a Process turns it OFF)'], 'dialog', ['script', 'process'], ['workspace', 'tab']]], ['tapTarget', 'Tap target (Device, Widget, process or tab)', 'text', null, false, false, { tip: 'Empty: itself.' }], ['confirm', 'Ask before changing (ON / OFF buttons)', 'bool'],
     ['_tb', 'Text boxes (its Name and its Value). Default = the ☰ Menu > Default tab.', 'head'],
     ['foreColor', 'Fore color (all its text)', 'color'], ['backColor', 'Back color (behind all its text)', 'color'], ['align', 'Alignment (all its text)', 'sel', TB_ALIGN_CHOICES],
     ['nameFontFamily', 'Name font', 'sel', FONTS], ['nameFontSize', 'Name font size (px)', 'num', null, false, false, { tip: 'Empty: Default.' }],

@@ -215,6 +215,11 @@ Les étapes sont expliquées une par une ci-dessous :
    Une méthode qui n'est pas recommandée dit d'abord pourquoi, avec **Use it anyway**. Les vannes demandent leur type, la **Connection** (TC, NPT ou BSP : comment la vanne est montée dans votre collecteur), la **Size** et le
    **Voltage**. Tout est dans l'[aide 165](165-importer-item-and-widget-pages). Un élément en plus que vous ajoutez n'a pas de Port d'Interface, donc il
    deviendra un **Confirmation Widget** (Règle 1.28) : Skynet vous demande de le faire à la main et de confirmer que c'est fait.
+   Un **débitmètre** à impulsions arrive comme un Débitmètre Skynet : ses impulsions par unité viennent de son diviseur de débit (Rate
+   Divider), ses unités de son suffixe. Un débitmètre analogique (par exemple un débitmètre magnétique 4-20 mA) ou un **capteur de volume**
+   arrive comme une entrée analogique avec ses propres étalonnages, marquée débitmètre analogique ou capteur de volume quand ses unités ou
+   son nom le disent. Un **Bouton** arrive comme un Bouton lumineux qu'un appui ne fait que mettre sur ON ; un Processus le remet sur OFF,
+   comme dans BruControl.
 6. **Vos cuves.** Les cuves trouvées dans vos noms et Scripts BruControl, une ligne chacune : renommez-en une, réglez son **Side**,
    supprimez-en une (✖, **Delete**) ou **➕ Add a vessel**. Cochez à quoi chacune sert, **Used for** (BK, HLT, BK and HLT, MLT, All in One
    ou Other : la liste de l'Interview de configuration) et comment elle est chauffée, **Heated** (Not Heated, Gas ou Electric), une

@@ -1206,6 +1206,7 @@
  "Analog input (plain)": "Analog input (simple)",
  "Pressure": "Pressure",
  "Level": "Level",
+ "Analog flow meter (reads the rate, e.g. 4-20 mA)": "Débitmètre analogique (lit le débit, par ex. 4-20 mA)",
  "Volume": "Volume",
  "pH meter": "pH meter",
  "Flow meter": "Flow meter",

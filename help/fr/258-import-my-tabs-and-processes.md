@@ -37,6 +37,10 @@ Cliquez **✔ Make the Schema**.
 - Chaque Script devient un **Processus**, fait par des règles fixes. Une ligne que Skynet ne sait pas encore lire, ou qui nomme un élément
   que le nouveau Schéma n'a pas, est gardée en commentaire marqué **⚠** avec la raison. Un **if** sur une telle ligne devient
   **if false**, donc ce qu'il gardait ne s'exécute pas. Ouvrez le Processus et cherchez ⚠ pour les corriger.
+- **Débitmètres :** une ligne qui remettait le compte à zéro (enabled = true) devient **.total = 0**. Un nombre comparé au total était en
+  impulsions : il devient la même quantité dans les unités du débitmètre (qt, gal ou L) ; l'ancien nombre est dans un commentaire au-dessus.
+  Tout autre usage du total reçoit une ligne ⚠ au-dessus : vérifiez les nombres avec lesquels il est utilisé.
+- **Boutons :** leurs lignes fonctionnent telles quelles. Un appui met le Bouton sur ON ; votre Processus le remet sur OFF.
 - **Le démarrage automatique (Auto Start) n'est jamais activé.** Les Scripts qui l'avaient sont listés : ajoutez-les à Auto Start une
   fois vérifiés.
 

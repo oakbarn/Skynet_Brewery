@@ -7003,6 +7003,18 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
     become one, then a page per kind found. A BruControl **Timer** becomes a Timer Widget, an **Alarm** an Alarm Widget, a **Toggle
     Switch** a Switch Widget, a **Script** element a Process Widget (Rule 1.31), a **Chart** a Graph
     Widget (Rule 1.26). An **Inspector** has no Skynet Widget and stays a Placeholder. They follow the same Display Name, Label and Show columns.
+    A **Button** (OakBarn Brewery, 2026-12-18: "Buttons are a type of Boolean Widget and similar to a switch", "add Button Widget": its own
+    **Button Widget** row on the first Widgets page, with how many; the BruControl manual: a
+    click turns a False Button True, a click on a True one does nothing, a Script turns it False) becomes a **Lighted Button** whose When
+    tapped is **ON only**: a tap turns it ON, a tap while it is ON does nothing, a Process turns it OFF. It stays tappable even when
+    BruControl's User Control was off (that only meant "while the application is locked").
+  - **Flow meters and Volume sensors** (OakBarn Brewery, 2026-12-18: "Yes to flow meters", "There are more than Hall Effect flow meters",
+    his SM6004 wiring and Volume Sensor pages): a pulse flow meter (Counter Port) is a Skynet **Flow meter** on the same pin: Pulses per
+    unit = the Rate's Divider x 60 (BruControl's rate is pulses a second), Units from its Suffix (QPM -> qt, GPM -> gal, LPM -> L), its
+    Precision; its BruControl count had no calibration, so it was pulses (kept as `bru.countPulses` for Rule 15.5). An analog meter (an
+    Analog Port, e.g. a magnetic 4-20 mA meter like the SM6004, or its temperature output) is an Analog In with its own calibrations, as
+    before; one whose Units are a rate (GPM, L/min ...) or whose name says flow gets Type ID **FlowA** (Analog flow meter), one whose Units
+    are a volume (gal, qt, L ...) or whose name says volume or level gets **Vol** (Volume sensor). Fixed rules, no AI.
   - **The item pages** (one per kind: Pumps, Heating Elements, Temperature Probes, Valves, Flow Meters, **pH Meters, Pressure Sensors
     (PSI), Hydrometers, Volume Meters, Floats, Digital Inputs**, Other items) each start with How many, have the same Display Name,
     Label and Show columns, a **Belongs on** dropdown that moves an item to its right page, and on every empty line a dropdown of the
@@ -7107,6 +7119,13 @@ Sandbox_Schema_Plan.md), in the Skynet Panel:
        read, or names something the new Schema does not have, is kept as a comment marked **⚠** with the reason; an `if` keeps its place as
        `if false`, so what it guarded never runs. The Process's first lines say where it came from and how many lines are marked.
      - **Auto Start is never turned on**: the Scripts that had it are listed, to add once checked.
+     - **Flow meters** (OakBarn Brewery, 2026-12-18: "Yes to flow meters"): a pulse flow meter (BruControl Counter Port) is a Skynet Flow
+       meter (Rule 15.4). Its Process lines: `enabled = true` started the count again, so it becomes `.total = 0`; `enabled = false` is not
+       needed (a Flow meter always counts) and is kept as a comment; a number compared with `.total` was pulses and becomes the same amount
+       in the meter's units (the old number in a comment above); any other use of `.total` keeps working, with a ⚠ line above it to check
+       the numbers it is used with (the total is now qt, gal or L, not pulses).
+     - **Buttons** (OakBarn Brewery, 2026-12-18, the BruControl manual page: "Clicking a Button that is True does nothing ... you must turn
+       it off or false with script"): its lines work as they are, on the Lighted Button of Rule 15.4.
   6. **Page 4** lists what was made and each Process's ⚠ count, with **Load it now**. Every Process is to be checked, then tested with
      Testing on, before a real brew.
   (thread "Convert Abenaki Workspaces and Scripts on import", Help 258)
@@ -9366,6 +9385,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-18: Rule 15.4 and 15.5 changed, Device Library 4.13 (OakBarn Brewery: "Yes to flow meters and Buttons", "There are more than Hall Effect flow meters", his SM6004 wiring, Volume Sensor and Button manual pages): the Importer brings a pulse flow meter (Counter Port) as a Flow meter (pulses per unit = Rate Divider x 60, Units from its Suffix), a Button as a one-way Lighted Button (When tapped: ON only; a Process turns it OFF), and an Analog In that reads a rate as an Analog flow meter (FlowA) or a volume as a Volume sensor (Vol), with its calibrations. Import my Tabs and Processes turns flow meter lines into Skynet ones. New Add menu entries: Volume sensor, Flow meter 4-20 mA. Help 143, 258.
 - 2026-12-18: Rule 15.5 added (OakBarn Brewery: "convert [the] Workspaces to Tabs and his Scripts to Processes ... use the name of the .brucfg as the default, but allow the user to change it before merging"): ☰ Menu > 📥 Import my Tabs and Processes makes a new Schema from the one the Setup Interview built, with the Importer's Workspaces as Tabs (a Device on the same Port shown as a Clone), each Global as picked, and the Scripts as Processes by fixed rules (⚠ on each line still to fix). Rule 15.4: the import file's Globals carry where they stood. Help 258.
 - 2026-12-18: Rule 17.5 changed (OakBarn Brewery, his Drops tab markup with Browser Voice and Audio File ticks on each alert; "Browser voice will be the default"): each boil alert and each alert a Process sends has a Browser Voice tick (ticked to start) and an Audio File tick; ticking Audio File opens the blue Add Audio File pop-up ("Click add audio": the alert's row, the usual sound list, 1 Copy words / 2 Open voice site / 3 Put the file here); both = file then voice; Audio File with no file = the browser's voice. Kept with the Recipe. Fixed with it: 1 Copy words now puts the words on the clipboard on the Brain's plain http address too (it did nothing there); on brew day the Brain now tells every screen whether the alert's voice file is there (it never did, so a voice file never played on brew day). Help 99 (and French). Checked against both programs: the BruControl Import has no hop alerts.
 - 2026-12-18: Rule 6.46 point 6 changed (OakBarn Brewery, his 6.3 Vessel parts picture: "Make wider and add Fermentors with a DDLB of which One to select. And if only one a Tick Box. IF BK, HLT or MLT is more than One a DDLB to select which one"; "So make it wide enough so if all 4 had more than one 4 DDLBs"; "It all needs to be independent of AI"): Fermentors column; drop down of which vessel where a kind has 2 or more, else a Tick; wider pop-up; Ferm<n> rows to Fermentor n by fixed rules; fermentor Devices picked from them. Help 248 (and French). Checked against both programs: Setup Interview only; the Importer's file is unchanged. (thread "Add guidance to the import vessel pop-up")

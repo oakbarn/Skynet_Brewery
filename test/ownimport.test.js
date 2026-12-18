@@ -1,7 +1,7 @@
 // ☰ Menu > Import my Tabs and Processes (lib/ownimport.js, OakBarn Brewery 2026-12-18): a new Schema from the base one, with the
 // Importer's Workspaces as Tabs and its Scripts as Processes, by fixed rules only.
 import assert from 'node:assert/strict';
-import { importBruControl } from '../lib/bruimport.js';
+import { importBruControl, analogHint } from '../lib/bruimport.js';
 import { buildSchemaFile } from '../lib/importer.js';
 import { compile } from '../lib/engine.js';
 import { defaultSchemaName, ownImportSummary, mergeOwnImport, translateScript, MARK } from '../lib/ownimport.js';
@@ -9,10 +9,14 @@ import { defaultSchemaName, ownImportSummary, mergeOwnImport, translateScript, M
 const xml = `\uFEFF<?xml version="1.0" encoding="utf-8"?>
 <Configuration xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
   <Devices><Device><Name>Mega</Name><ID>d1</ID><Type>Arduino Mega</Type>
-    <Ports><DevicePort i:type="DigitalOutPort"><ID>p1</ID><Number>22</Number></DevicePort><DevicePort i:type="DigitalOutPort"><ID>p2</ID><Number>23</Number></DevicePort></Ports></Device></Devices>
+    <Ports><DevicePort i:type="DigitalOutPort"><ID>p1</ID><Number>22</Number></DevicePort><DevicePort i:type="DigitalOutPort"><ID>p2</ID><Number>23</Number></DevicePort>
+      <DevicePort i:type="CounterPort"><ID>p3</ID><Number>14</Number><CountValue><Calibrations/></CountValue>
+        <RateValue><Calibrations><Calibration i:type="DividerCalibration"><Enabled>true</Enabled><Divider>15</Divider></Calibration></Calibrations><Precision>1</Precision><Suffix>QPM</Suffix></RateValue></DevicePort></Ports></Device></Devices>
   <Workspaces><Workspace><Name>Brew Day</Name><Elements>
     <Element i:type="DeviceElement"><ID>e1</ID><Name>Pump One</Name><DisplayName>Pump One</DisplayName><PortID>p1</PortID><X>100</X><Y>200</Y></Element>
     <Element i:type="DeviceElement"><ID>e2</ID><Name>Light</Name><DisplayName>Light</DisplayName><PortID>p2</PortID><X>300</X><Y>200</Y></Element>
+    <Element i:type="DeviceElement"><ID>e3</ID><Name>Wort FM</Name><DisplayName>Wort FM</DisplayName><PortID>p3</PortID><X>500</X><Y>200</Y></Element>
+    <Element i:type="ButtonElement"><ID>b1</ID><Name>Proceed</Name><DisplayName>Proceed</DisplayName><X>600</X><Y>300</Y></Element>
     <Element i:type="ToggleSwitchElement"><ID>s1</ID><Name>Go</Name><DisplayName>Go</DisplayName></Element>
     <Element i:type="GlobalVariableElement"><ID>g1</ID><Name>Strike Temp</Name><VariableType>Value</VariableType><Value>72</Value><X>10</X><Y>20</Y></Element>
     <Element i:type="GlobalVariableElement"><ID>g2</ID><Name>Spare</Name><VariableType>String</VariableType><Appearance><Visibility>Hidden</Visibility></Appearance></Element>
@@ -29,6 +33,13 @@ if "Nobody" state == true
 "Light" state = on
 endif
 display "Mega" 0 data
+"Wort FM" enabled = true
+"Wort FM" enabled = false
+if "Wort FM" total > 9000
+x = "Wort FM" total
+endif
+"Proceed" state = false
+wait "Proceed" state == true
 stop Other Script
 goto start
 [sub]
@@ -88,6 +99,17 @@ assert.match(main, /\/\/the top\n\[start\]/, 'a label\'s comment goes on the lin
 assert.match(main, new RegExp(`if false // ${MARK} "Nobody" is not in this Schema`), 'an if on a missing item keeps its place and never runs');
 assert.match(main, new RegExp(`// ${MARK} "Nobody" is not in this Schema: "Nobody" = false|// ${MARK} "Nobody" is not in this Schema`));
 assert.match(main, new RegExp(`// ${MARK} Do not understand: display`));
+// a flow meter (Counter Port) is a Skynet Flow meter: pulses per qt from the Rate Divider (15 a second = 900 a minute); its count was pulses
+const fm = s.elements.find(e => e.bru?.name === 'Wort FM');
+assert.equal(fm.type, 'flowMeter'); assert.equal(fm.pulsesPerUnit, 900); assert.equal(fm.units, 'qt'); assert.equal(fm.bru.countPulses, true);
+assert.match(main, new RegExp(`// was: ${fm.name}\\.enabled = (true|on) \\(it started the count again\\)\n${fm.name}\\.total = 0`), 'enabled = true starts the count again');
+assert.match(main, new RegExp(`// not used in Skynet \\(a Flow meter always counts\\): ${fm.name}\\.enabled`));
+assert.match(main, new RegExp(`if ${fm.name}\\.total > 10\n`), 'a pulse count compared with the total becomes qt (9000 / 900)');
+assert.match(main, new RegExp(`// ${MARK} ${fm.name}\\.total is now in qt, not pulses \\(900 pulses = 1 qt\\)[^\n]*\nx = ${fm.name}\\.total`), 'any other use of the total is marked to check');
+// a Button is a Lighted Button: a tap turns it On, the Process turns it Off
+const btn = s.elements.find(e => e.bru?.name === 'Proceed');
+assert.equal(btn.type, 'switch'); assert.equal(btn.boolStyle, 'lighted'); assert.equal(btn.tap, 'on', 'one way: a tap turns it ON only');
+assert.match(main, new RegExp(`${btn.name} = (false|off)\nwait ${btn.name} == (true|on)`), 'its lines are working Process steps');
 assert.equal(r.report.autoStartLeft[0], 'Main_Brew', 'Auto Start is never turned on, only listed');
 assert.ok(!s.autostart.includes('Main_Brew'));
 
@@ -99,4 +121,7 @@ assert.equal(r2.schema.elements.find(e => e.type === 'gGlobal').workspace, undef
 // translateScript alone: a return no call reaches is marked
 const t = translateScript('[a]\nreturn', { names: new Map(), procs: new Map(), typeOf: () => undefined, known: () => true });
 assert.match(t.text, new RegExp(`// ${MARK} return: no call comes`)); assert.equal(t.marked.length, 1);
+// an Analog In that reads a rate is an Analog flow meter, one that reads a volume a Volume sensor
+assert.equal(analogHint({ units: 'GPM' }), 'FlowA'); assert.equal(analogHint({ units: 'L/min' }), 'FlowA'); assert.equal(analogHint({}, 'Mag Flow'), 'FlowA');
+assert.equal(analogHint({ units: 'gal' }), 'Volume'); assert.equal(analogHint({}, 'HLT Volume'), 'Volume'); assert.equal(analogHint({ units: '°F' }, 'Probe'), undefined);
 console.log('ownimport ok');

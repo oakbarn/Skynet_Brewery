@@ -38,6 +38,7 @@ le Widget Skynet qui fait le même travail :
 | Timer | Timer Widget |
 | Alarm | Alarm Widget |
 | Toggle Switch | Switch Widget |
+| Button | Button Widget : un Bouton lumineux qu'un appui ne fait que mettre sur ON ; un Processus le remet sur OFF (comme dans BruControl) |
 | Script | Process Widget ([aide 173](173-process-widget)) : montre son Process avec Start / Stop ; un clic le démarre ou l'arrête |
 | Chart | Graph Widget ([aide 159](159-graph-widget)) |
 | Inspector | aucun : il reste un Placeholder gris |
