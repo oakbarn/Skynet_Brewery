@@ -2431,5 +2431,6 @@
  "Save this line in place of line {0}, then run the Process from line {1} with the fix": "Enregistrer cette ligne à la place de la ligne {0}, puis faire tourner le Process à partir de la ligne {1} avec la correction",
  "Check the Process again and start it (after a fix somewhere else)": "Vérifier de nouveau le Process et le démarrer (après une correction faite ailleurs)",
  "Start the Process with line {0} left out": "Démarrer le Process sans la ligne {0}",
+ "⟪b:Vessel Layout⟫Click ⟪btn:📐 Vessel Layout⟫ after you choose to see your layout.\nWhere each place is on a vessel, as you look at it. The Front and the Back have the same places; a Sight Glass is on the Right or the Left only.⟪layout:⟫": "⟪b:Vessel Layout⟫Cliquez sur ⟪btn:📐 Vessel Layout⟫ après votre choix pour voir votre disposition.\nOù se trouve chaque endroit sur une cuve, tel que vous la regardez. L'avant (Front) et l'arrière (Back) ont les mêmes endroits ; un Sight Glass est seulement à droite (Right) ou à gauche (Left).⟪layout:⟫",
  "The burner is lit by hand: Hand Lit (No Safety) with a match or lighter, or Pilot Light (No Safety). No Igniter and no Port.": "Le brûleur est allumé à la main : Allumé à la main (sans sécurité) avec une allumette ou un briquet, ou Veilleuse (sans sécurité). Pas d’allumeur et pas de Port."
 }
