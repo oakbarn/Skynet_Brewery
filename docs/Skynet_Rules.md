@@ -2493,6 +2493,17 @@ has its **1-Wire Index** in that place instead. No typed Port box with a list un
   Interface and Port (already wired: no Review) and hides that line; Select Port… shows the Interface and Available Ports as above.
   Saving makes the row's Existing Port the file's Port it was saved on (none for any other Port). Every other Port box is as above.
 
+2.86 **A mark on an item hidden under another** (OakBarn Brewery, 2026-12-18: "This was easy to do in BruControl and we need to do
+something so it is not as easy in Skynet. The Boil Timer was on top of the other so never visible. When Skynet is in Build mode, maybe a
+small Icon if a Device or Widget is hidden under another"). In **Edit layout** (every Tab, the Build Tab too), a Device or Widget that
+the items drawn above it cover (8 of every 10 points of it, by one item or several together; Layer Order, Rule 1.29) gets a small
+**👁 mark** (yellow, red ring) on its top left corner, above everything. Its Hover Help says it is hidden and how to bring it up; a
+**click on the mark opens that item's Properties**, where Layer Order 1 puts it on top (or move it). Nothing is moved or changed by
+Skynet; the mark is only a warning, no pop-up (one warning only). Left out: IP markers, IP pipe fittings and Manual Valve Widgets
+(small, on pipes), pipes and hoses, and items with Visible off. Not shown on Brew Day (outside Edit layout) or in 👁 Preview. A
+BruControl Import with an item under another shows the mark the first time its Tab is opened in Edit layout. In code:
+`public/hiddenmark.js` (`hiddenOnes`), `markHidden` in `drawWs`. Help 114. **Both programs:** Panel only (the Importer has no Tabs to draw).
+
 ## 3. Names and file names
 
 3.1 **Device names** follow `InterfaceID_Port_GeneralType@DeviceTypeID_Label_TabID`, **one underscore between the parts** (Fritz, 2026-11-05:
@@ -9432,6 +9443,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-18: Rule 2.86 added (OakBarn Brewery: "The Boil Timer was on top of the other so never visible. When Skynet is in Build mode, maybe a small Icon if a Device or Widget is hidden under another"): in Edit layout a Device or Widget covered by items above it gets a 👁 mark; a click opens its Properties. Help 114. Checked against both programs: Panel only.
 - 2026-12-18: Rule 15.4: blank boxes on every Importer page marked red as you go and Accept greyed, the "Some boxes are blank" pop-up at Accept removed (OakBarn Brewery: "We need no last minute warnings"). Help 143 (and French).
 - 2026-12-18: Rule 15.4 CHANGED (OakBarn Brewery: "The red pop up should never happen ... You should not get off the left dialog until all fixed"; "Names Must be unique and Voice Commands must be unique. We need no last minute warnings"; same name twice = "a glitch in BruControl"): Voice Commands page Accept greyed while any row is red, no pop-up at Accept or Export, nothing blanked; new "A BruControl glitch: the same name twice" dialog before any page, one Import tick per item (ticking one unticks the others), the top one ticked when stacked. Help 143 (and French).
 - 2026-12-18: Rule 15.4 Voice Commands page: rows that share a Voice Command sit together at the top (OakBarn Brewery: "Put Offending Rows together so I can see them side by side to decide"). Help 143 (and French).

@@ -121,6 +121,8 @@ body.previewing #editBar .editRow > :not(#previewBuild):not(#saveBuild):not(#can
 #ws.editing.nomove .rs, #ws.nomove circle.handle, #ws.nomove circle.addBend { display: none; }   /* phone or tablet: nothing to drag */
 .lock { position: absolute; right: 1px; bottom: 1px; font-size: 13px; line-height: 1; padding: 1px 2px; border-radius: 4px; background: rgba(255,255,255,.85); pointer-events: none; display: none; }
 #ws.editing .lock { display: block; }
+/* Hidden under another item (Rule 2.86): a small eye on its top left corner, above everything, in Edit layout only; a click opens its Properties */
+#ws > .hidMark { position: absolute; z-index: 56; width: 20px; height: 20px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: 12px; line-height: 1; border-radius: 50%; background: #ffd24a; color: #111; border: 2px solid #c0392b; box-shadow: 0 0 0 1px rgba(0,0,0,.5); cursor: pointer; }
 /* a Cloned Device (shown in Edit layout): the same Device as its parent on another Tab */
 .cloneMark { position: absolute; right: 1px; bottom: 1px; font-size: 13px; line-height: 1; padding: 1px 3px; border-radius: 4px; background: rgba(255,255,255,.85); color: #333; pointer-events: none; display: none; }
 #ws.editing .cloneMark { display: block; }
