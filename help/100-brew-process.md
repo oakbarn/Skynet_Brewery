@@ -119,6 +119,15 @@ A Schema you already have with a **Start Brew Day** button gets **New Brew Day**
 
 The Brew Process screen shows every value as it is now.
 
+## Testing: Restart Step and Restart Process
+
+While the **Testing** switch on the Tab is On and a Process is running, a bar at the bottom of the screen has two buttons (Skynet Rule 16.18):
+
+- **↻ Restart Step**: the running Process starts again at the start of the step it is on (for example Mash Step 1), with the values it has now.
+- **↻ Restart Process**: the running Process stops and starts over from its first line.
+
+The bar names the Process and its step. It goes when the Testing switch is Off.
+
 ## New Process commands
 
 | Command | What it does |

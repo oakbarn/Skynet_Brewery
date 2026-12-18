@@ -48,12 +48,13 @@ if skn_rcp_Mash_Steps >= {{n}}
   ask "Bring the mash to " + skn_rcp_Mash_Step_{{n}}_Temp + skn_rcp_Temp_Units + " (" + skn_rcp_Mash_Step_{{n}}_Name + "). Press Done when it is there."
 @end
 @if Mash_Timer
-  {{Mash_Timer}}.countdown = true
-  {{Mash_Timer}} = skn_rcp_Mash_Step_{{n}}_Time
-  start {{Mash_Timer}}
+  // the Mash hops first: their Alarm holds the Process until clicked, then the mash timer starts (2026-12-18)
   if {{n}} == 1
     hop_alert "Mash"
   endif
+  {{Mash_Timer}}.countdown = true
+  {{Mash_Timer}} = skn_rcp_Mash_Step_{{n}}_Time
+  start {{Mash_Timer}}
   wait {{Mash_Timer}} <= 00:00:00
   stop {{Mash_Timer}}
 @else

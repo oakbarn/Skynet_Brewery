@@ -2624,3 +2624,8 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 .ivImportDlg select.ivWhich.must { border-color: #c0392b; }
 /* Vessel parts' Save at the bottom, laid out as the Interview's Click to proceed line */
 .ivPartsDlg .ivBottomSave { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 14px 0 4px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 1.15em; }
+/* Testing mode: Restart Step and Restart Process (2026-12-18) */
+.testingBar { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 1001; display: flex; gap: 8px; align-items: center;
+  padding: 6px 10px; border-radius: 8px; background: #2b2b2b; border: 2px solid #f39c12; color: #fafafa; box-shadow: 0 4px 14px rgba(0,0,0,.5); }
+.testingBar .testingWord { font-weight: 700; margin-right: 4px; }
+.testingBar button { font-weight: 700; }
