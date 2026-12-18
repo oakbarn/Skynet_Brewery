@@ -2576,6 +2576,8 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 .mgNote { margin: 4px 0; }
 .mgNote.mgStep { font-size: 1.1em; font-weight: 600; color: #f2c94c; }      /* what to click next, over the grid (804 test: "How do you add a Pipe") */
 .mgProbs { margin: 4px 0; }
+.mgProbs.mgFlash { animation: mgFlash 0.6s 3; }      /* ✔ Use this clicked with a problem left: the list blinks */
+@keyframes mgFlash { 50% { background: rgba(230, 60, 60, 0.35); } }
 /* the 1-Wire Index box fits its line (Rule 6.37): its circuit lines are short, the rest is in each line's title */
 .owPickBox { min-width: 0; max-width: 100%; }
 .owPickBox select.owPick { max-width: 100%; }
