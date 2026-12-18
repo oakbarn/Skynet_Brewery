@@ -5,11 +5,11 @@
 import { startConnect, connectState, resetConnect } from './connectpage.js';
 import { PART_PAGES, METHOD_COLS, NOT_RECOMMENDED, onePower, methodName } from './connect.js';
 import { methodAdvice, methodWhy, adviceWords, BOTH_WORDS } from '../heatmethod.js';
-import { parseLabel, widgetTypeId, ID_RE, ID_RULE } from '../naming.js';
+import { parseLabel, widgetTypeId, ID_RE, ID_RULE, uniqueName } from '../naming.js';
 import { BOOL_STYLES } from '../semi.js';
 import { PROCESS_WIDGET_WORD } from '../processwidget.js';
 import { glossBold, GLOSSARY } from './glossary.js';
-import { setHoverDelay } from '../hoverhelp.js';
+import { setHoverDelay, setIfsPic } from '../hoverhelp.js';
 import { VESSEL_USES } from '../vesselpot.js';
 import { skynetIfaceName } from './ifacename.js';
 import { cleanApiName, apiNameKey, apiNameProblem, API_NAME_MAX, voiceFromLabel } from '../apiname.js';
@@ -131,7 +131,7 @@ async function select(i) {
         <span><b>${s.interfaces.length}</b> Interfaces (boards)</span><span><b>${s.tabs.length}</b> Tabs (workspaces)</span>
         <span><b>${s.items}</b> Devices and Widgets (elements)</span><span><b>${s.processes}</b> Processes (scripts)</span>
         <span><b>${s.globals}</b> gGlobals</span></div>
-      <table><tr><th>Interface</th><th>Link</th><th>Ports</th><th>On</th></tr>${s.interfaces.map(d =>
+      <table><tr><th title="${esc(BRU_IFACE_TIP)}">Interface</th><th>Link</th><th title="${esc(PORTS_COUNT_TIP)}">Ports</th><th>On</th></tr>${s.interfaces.map(d =>
         `<tr><td>${esc(d.name)}</td><td>${esc(d.link)}</td><td>${d.ports}</td><td>${d.enabled ? 'Yes' : 'No (turned off)'}</td></tr>`).join('')}</table>
       <p class="muted small">Tabs: ${s.tabs.map(t => esc(t.name)).join(', ') || '(none)'}</p>`;
   } catch (e) {
@@ -363,9 +363,9 @@ async function convert(again = null) {
   const names = d ? (d.names === 'bru' ? 'bru' : 'skynet') : again ? state.names : await namesChoice();
   state.names = names;
   if (!again || d) {
-    Object.assign(state, { keepIfs: null, keepTabs: null, ids: null, ifNames: null, itemPicks: null, parts: null, kindOf: null, partPage: 0, wPage: 0, max5: 0, savedConnect: null });
+    Object.assign(state, { keepIfs: null, keepTabs: null, ids: null, ifNames: null, itemPicks: null, samePick: null, parts: null, kindOf: null, partPage: 0, wPage: 0, max5: 0, savedConnect: null });
     if (d) Object.assign(state, { keepIfs: Array.isArray(d.keepIfs) ? new Set(d.keepIfs) : null, keepTabs: Array.isArray(d.keepTabs) ? new Set(d.keepTabs) : null,
-      ids: d.ids ?? null, ifNames: d.ifNames && typeof d.ifNames === 'object' ? d.ifNames : null, itemPicks: d.itemPicks ?? null, parts: d.parts ?? null, kindOf: d.kindOf ?? null, partPage: d.partPage ?? 0, wPage: d.wPage ?? 0, max5: Number(d.max5) || 0, savedConnect: d.connect ?? null });
+      ids: d.ids ?? null, ifNames: d.ifNames && typeof d.ifNames === 'object' ? d.ifNames : null, itemPicks: d.itemPicks ?? null, samePick: d.samePick && typeof d.samePick === 'object' ? d.samePick : null, parts: d.parts ?? null, kindOf: d.kindOf ?? null, partPage: d.partPage ?? 0, wPage: d.wPage ?? 0, max5: Number(d.max5) || 0, savedConnect: d.connect ?? null });
   }
   show(5);
   const box = $('#convBody'); box.innerHTML = '<p class="muted">Making the Import Copy and converting it…</p>';
@@ -382,6 +382,8 @@ async function convert(again = null) {
     if (Array.isArray(oldVessels) && r.connect?.parts) r.connect.parts.vessels = oldVessels;
     state.connect = r.connect;
     state.r = r; exampleName();
+    // two items with the same BruControl name: the brewer picks the one imported before any page (a BruControl glitch, 2026-12-18)
+    await sameNames();
     const to = d ? (steps().some(([x]) => x === d.sub5) ? d.sub5 : ['skip', 'tabs', 'sum'].includes(d.sub5) ? 'skynet' : 'if') : again?.to ?? 'if';      // a page no longer walked: the last page
     sub5(to);
   } catch (e) { state.converted = false; box.innerHTML = `<p class="note">${esc(e.message)}</p>`; }
@@ -394,7 +396,7 @@ function saveProgress() {
   saveTimer = setTimeout(() => {
     if (!state.sel || !state.r || state.sub5 === 'busy') return;
     const data = { names: state.names, units: state.units, ids: state.ids, ifNames: state.ifNames ?? null, keepIfs: state.keepIfs ? [...state.keepIfs] : null, keepTabs: state.keepTabs ? [...state.keepTabs] : null,
-      itemPicks: state.itemPicks, parts: state.parts, kindOf: state.kindOf, sub5: state.sub5, partPage: state.partPage, wPage: state.wPage, max5: state.max5,
+      itemPicks: state.itemPicks, samePick: state.samePick ?? null, parts: state.parts, kindOf: state.kindOf, sub5: state.sub5, partPage: state.partPage, wPage: state.wPage, max5: state.max5,
       vessels: state.connect?.parts?.vessels ?? null, connect: connectState() ?? state.savedConnect ?? null, page: state.page, buildPage: state.buildPage };
     api('POST', '/api/progress', { file: state.sel, data }).catch(() => { /* kept next time */ });
   }, 800);
@@ -474,7 +476,22 @@ const shownName = e => e.noDisplay ? e.bru : (e.display || e.bru);      // what 
 // from the Display Name, and with the Label typed (a space becomes ~, public/naming.js parseLabel, the Panel's own rule)
 // a Boolean Widget's kind letters follow the Style picked on its page (SW, PB, PL, LED, Rule 3.14)
 const preOf = e => { const st = 'style' in e && pickOf(e)?.style, s = st && BOOL_STYLES.find(x => x[0] === st); return s ? 'wgt_' + widgetTypeId({ type: s[2], boolStyle: st }) : e.pre; };
-const nameWith = (e, label) => e.pre && e.tabId && state.names !== 'bru' ? `${preOf(e)}_${parseLabel(label) || '…'}_${e.tabId}` : e.name;
+const nameBase = (e, label) => e.pre && e.tabId && state.names !== 'bru' ? `${preOf(e)}_${parseLabel(label) || '…'}_${e.tabId}` : e.name;
+// Two items whose suggested names come out the same (OakBarn Brewery, 2026-12-18: "and row 27 and 38 are the same widget?", Abenaki's two
+// Boil Timers): the later one gets _2 (then _3 ...) before its Tab ID, the same way the import names it (uniqueName), so the column shows
+// the name each one really gets. Every imported item, in the import's order (port items, then Widgets)
+function nameWith(e, label) {
+  const base = nameBase(e, label); if (!(e.pre && e.tabId && state.names !== 'bru')) return base;
+  const taken = new Set(), key = itemKey(e);
+  for (const x of allItems()) {
+    if (skipOf(x) && itemKey(x) !== key) continue;
+    const xl = itemKey(x) === key ? label : (labelOf(x)?.trim() ? labelOf(x) : shownName(x));
+    const n = uniqueName(nameBase(x, xl), k => taken.has(k.toLowerCase()), x.tabId);
+    if (itemKey(x) === key) return n;
+    taken.add(n.toLowerCase());
+  }
+  return base;
+}
 const pickOf = e => state.itemPicks?.[itemKey(e)];
 // The Label starts as the Display Name, or the BruControl name when there is none (OakBarn Brewery markup, 2026-12-17: "Get rid of the
 // Copy the Display Name to Label and just copy them, and if no Display Name the Name"); a Label the brewer typed or cleared wins
@@ -487,11 +504,11 @@ const nmLabel = (e, label) => label?.trim() ? esc(nameWith(e, label)) : `<span c
 // The cells every item line has (OakBarn Brewery, 2026-11-08: "Pumps (and all items) get the Display Name / tick / Label (and Show)
 // treatment"): Display Name, the Label box (starts as the Display Name, 2026-12-17; the tick box that copied it is gone), and Show.
 // The Import tick is its own column, right of the Skynet Name (importCell; OakBarn Brewery, 2026-12-15).
-const skipOf = e => pickOf(e)?.skip === true;
+const skipOf = e => pickOf(e)?.skip === true || sameOut(e);      // left out: Import unticked, or the one not picked of two with the same BruControl name
 function pickCells(e, out = false) {
   const k = esc(itemKey(e)), pick = pickOf(e);
   return [e.noDisplay ? `<span class="noDisplay" title="No Display Name in BruControl: the BruControl name is shown greyed instead">${esc(e.bru)}</span>` : esc(shownName(e)),
-    `<input type="text" class="itemLabel" data-item="${k}"${out ? ' data-out="1"' : ''} maxlength="40" value="${esc(labelOf(e))}" title="${out ? 'This item is on a Tab you left out, so it is not imported' : 'Your Label for this item: the words you use for it. It starts as the Display Name; change it here. The Voice Command is made from it, and the Skynet Name follows it'}" aria-label="Label of ${esc(e.bru)}">`,
+    `<input type="text" class="itemLabel" data-item="${k}"${out ? ' data-out="1"' : ''} maxlength="40" value="${esc(labelOf(e))}" title="${out ? 'This item is on a Tab you left out, so it is not imported' : 'Your Label for this item: the words you use for it. It starts as the Display Name; change it here. The Voice Command is made from it, and the Skynet Name follows it'}" aria-label="Label of ${esc(e.bru)}">${sameOut(e) ? `<div class="dupNote" title="BruControl let two items have the same name; Skynet names must be different">A BruControl glitch: the same name as another item. Only one can be imported, and you picked the other. <button type="button" class="linkBtn sameAgain">Change</button></div>` : ''}`,
     `<input type="checkbox" class="itemShow" data-item="${k}"${showOf(e) ? ' checked' : ''} title="Ticked: the Label is shown with it on the Tab (it starts as BruControl showed the name)" aria-label="Show the Label of ${esc(e.bru)}">`];
 }
 // the words under the Label, Show and Skynet Name column names (OakBarn Brewery markup, 2026-12-15), the same on every page
@@ -509,7 +526,59 @@ const pickHeads = pickHeadsOf();
 const nameCell = e => `<code class="nmLabel" data-item="${esc(itemKey(e))}">${nmLabel(e, labelOf(e))}</code>`;
 const nameHeads = `<th title="The suggested Skynet name, made with your Label (it changes as you type). Until a Label is typed it is made with the Display Name, greyed.">Skynet Name${colNote('Skynet suggested name (read only now)')}</th><th title="Ticked: this item is imported. Unticked: it is totally left out, also of the file.">Import${colNote('Click to Import', true)}</th>`;
 // the Import tick (OakBarn Brewery, 2026-12-15: "If it is unticked on the Import, then it is totally left out of the .json"), ticked to start
-const importCell = (e, out = false) => `<input type="checkbox" class="itemImport" data-item="${esc(itemKey(e))}"${skipOf(e) || out ? '' : ' checked'}${out ? ' disabled' : ''} title="Ticked: this item is imported. Untick it to leave it out." aria-label="Import ${esc(e.bru)}">`;
+const importCell = (e, out = false) => { const same = sameOut(e); return `<input type="checkbox" class="itemImport" data-item="${esc(itemKey(e))}"${skipOf(e) || out || same ? '' : ' checked'}${out || same ? ' disabled' : ''} title="${same ? 'Not imported: another item has the same BruControl name, and only one can be imported (Change under its Label)' : 'Ticked: this item is imported. Untick it to leave it out.'}" aria-label="Import ${esc(e.bru)}">`; };
+// TWO ITEMS WITH THE SAME NAME (OakBarn Brewery, 2026-12-18: "That is a glitch in BruControl and needs to be flagged as such in the Skynet
+// import. If two items have the exact same name, we can only import one. If they are layered on top of one another, then the top one get
+// imported and the other gets flagged and a Dialog need to appear to let the user sort it out. So we enforce the rule in Skynet before the
+// import"; "Names Must be unique and Voice Commands must be unique. We need no last minute warnings"; "Both the correct one and the bad one
+// so that the user can swap them if he wants. But if he clicks the import on one, it unclicks on the others"): one dialog, right after
+// the file is read and before any page, one table per name with an Import tick on every one of them; ticking one unticks the others. The
+// top one is ticked when they are stacked, else none; OK goes on only when every name has one ticked. The others are left out (their
+// Import tick off and locked on the pages), flagged under their Label with Change (this dialog again)
+const sameGroups = () => state.r?.sameName ?? [];
+const sameOut = e => sameGroups().some(g => g.items.some(i => i.bruId === itemKey(e)) && state.samePick?.[g.name] && state.samePick[g.name] !== itemKey(e));
+function sameNames(force = false) {
+  const groups = sameGroups(); state.samePick ??= {};
+  if (!groups.length || (!force && groups.every(g => g.items.some(i => i.bruId === state.samePick[g.name])))) return Promise.resolve();
+  return new Promise(done => {
+    const d = $('#sameDlg'), pick = { ...state.samePick };
+    for (const g of groups) if (!g.items.some(i => i.bruId === pick[g.name])) pick[g.name] = g.keep || '';
+    const kind = i => i.where === 'Widget' ? 'Widget' : esc(i.where);
+    $('#sameText').innerHTML = `<p>BruControl let ${groups.length === 1 ? 'two items' : 'some items'} have exactly the same name. That is a
+      glitch in BruControl. Skynet has no idea how it happened in BruControl, but it did. A Script names an item only by its name, so it
+      can't tell them apart. In Skynet every name must be different,
+      so <b>only one of each can be imported</b>. Tick <b>Import</b> on the one you want; ticking one unticks the other.</p>
+      <p>When they sit on top of each other on the Tab, the <b>top one</b> is ticked for you. You can swap them.</p>
+      ${groups.map((g, n) => `<p class="sameName"><b>${esc(g.name)}</b>${g.stacked ? ' (on top of each other)' : ' (not on top of each other: tick one)'}</p>
+      <table class="itemTable"><tr><th>Import</th><th>Label</th><th title="${esc(IFACE_PORT_TIP)}">Interface and Port</th><th>Tab</th><th>Spot on the Tab</th><th>Layer</th></tr>
+      ${g.items.map((i, j) => `<tr><td class="c"><input type="checkbox" class="sameTick" data-g="${n}" value="${esc(i.bruId)}"${pick[g.name] === i.bruId ? ' checked' : ''} aria-label="Import this ${esc(g.name)}" title="Ticked: this one is imported. Ticking it unticks the other."></td>
+        <td>${esc(i.label || g.name)}</td><td class="nowrap">${kind(i)}</td><td>${esc(i.tab)}</td><td class="nowrap">X ${i.x}, Y ${i.y}</td><td class="c">${j === 0 && g.stacked ? 'Top' : i.layer}</td></tr>`).join('')}</table>`).join('')}
+      <p class="sameLeft small" id="sameLeft"></p>`;
+    const check = () => {
+      const left = groups.filter(g => !g.items.some(i => i.bruId === pick[g.name])).length;
+      $('#sameOk').disabled = left > 0;
+      $('#sameLeft').textContent = left ? `${left} name${left === 1 ? '' : 's'} still need${left === 1 ? 's' : ''} one ticked. OK goes on when each has one.` : '';
+    };
+    d.onchange = ev => {
+      const c = ev.target; if (!c.classList?.contains('sameTick')) return;
+      const g = groups[Number(c.dataset.g)]; if (!g) return;
+      if (c.checked) { pick[g.name] = c.value; for (const o of d.querySelectorAll(`.sameTick[data-g="${c.dataset.g}"]`)) if (o !== c) o.checked = false; }
+      else if (pick[g.name] === c.value) pick[g.name] = '';
+      check();
+    };
+    d.oncancel = ev => ev.preventDefault();      // no way round it: Esc does nothing
+    $('#sameOk').onclick = () => {
+      state.samePick = pick; state.itemPicks ??= {};
+      for (const g of groups) for (const i of g.items) { const p = state.itemPicks[i.bruId] ??= { label: i.label }; p.skip = i.bruId !== pick[g.name]; }
+      saveProgress(); d.close(); done();
+    };
+    check(); d.showModal(); (d.querySelector('.sameTick') ?? $('#sameOk')).focus();
+  });
+}
+document.addEventListener('click', async ev => {
+  if (!ev.target.closest?.('.sameAgain')) return;
+  await sameNames(true); goStep(stepAt());      // the page again, with the new pick
+});
 // every item and Widget by its key, for the live name column
 const allItems = () => [...(state.r?.portItems ?? []), ...(state.r?.appItems ?? [])];
 // the tick box, the Label box and the Show box, the same on every page
@@ -527,7 +596,8 @@ function pickInput(ev) {
   if (t.classList.contains('itemShow')) p.show = t.checked;
   if (t.classList.contains('itemStyle')) p.style = t.value;      // the name column follows its kind letters
   if (t.classList.contains('itemLink')) p.link = t.value;
-  if (e) for (const n of document.querySelectorAll(`.nmLabel[data-item="${CSS.escape(k)}"]`)) n.innerHTML = nmLabel(e, p.label);
+  // every name column again: a Label typed here can change another item's _2 (two items with the same suggested name)
+  if (e) for (const n of document.querySelectorAll('.nmLabel[data-item]')) { const x = allItems().find(y => itemKey(y) === n.dataset.item); if (x) n.innerHTML = nmLabel(x, labelOf(x)); }
   saveProgress();
   return true;
 }
@@ -539,6 +609,8 @@ const picksSent = () => {
     if (typeof p.label === 'string') { if (p.label.trim()) labels[k] = p.label.trim(); else delete labels[k]; } if (typeof p.show === 'boolean') shows[k] = p.show;
     if (p.style) styles[k] = p.style; if (p.link) links[k] = p.link; if (p.skip === true) skips.push(k);
   }
+  // the one not picked of two items with the same BruControl name is always left out, whatever else was cleared
+  for (const g of sameGroups()) for (const i of g.items) if (state.samePick?.[g.name] && state.samePick[g.name] !== i.bruId && !skips.includes(i.bruId)) skips.push(i.bruId);
   return { labels, shows, styles, links, skips };
 };
 // A Boolean Widget's Style and Linked Device (Rule 1.20, OakBarn Brewery 2026-11-09: "Think of it like a clone in the action but a
@@ -601,7 +673,7 @@ function itemsHtml(r) {
     ${r.interfaces.filter(d => ifOn(d.name)).map(d => {
       const list = all.filter(e => e.device === d.name).sort((a, b) => String(a.port).localeCompare(String(b.port), undefined, { numeric: true }));
       return `<div class="card"><h3>${esc(d.name)} <span class="muted small">(ID ${esc(d.id)}, ${list.length} item${list.length === 1 ? '' : 's'})</span></h3>
-        ${list.length ? `<div class="vesWrap"><table class="itemTable"><tr><th>Port</th><th>BruControl name</th>${pickHeads}<th>Skynet type</th>${nameHeads}<th>Tab</th></tr>
+        ${list.length ? `<div class="vesWrap"><table class="itemTable"><tr><th title="${esc(PORT_HERE_TIP)}">Port</th><th>BruControl name</th>${pickHeads}<th>Skynet type</th>${nameHeads}<th>Tab</th></tr>
         ${list.map(e => { const out = !keep.has(e.tab);
           return row([esc(e.port), esc(e.bru), ...pickCells(e, out), esc(typeText(e)), nameCell(e), importCell(e, out), out ? `${esc(e.tab)} <span class="note small">left out</span>` : esc(e.tab)], ['n']); }).join('')}</table></div>`
           : '<p class="small muted">No items on this Interface.</p>'}</div>`;
@@ -794,6 +866,25 @@ export const PRIMARY_TIP = 'The method it starts with in Skynet. The other metho
   + 'Caution for a cooling system (a freezer, fridge or glycol chiller): its compressor must not short cycle, turning On and Off again within a few minutes. '
   + 'Run it by Hysteresis with a wide enough Offset and an On delay, never by PWM or a fast Duty Cycle.';
 const controlHead = `<th title="${PRIMARY_TIP}">Primary Control</th>`;
+// Hover Help of the Interface and Port columns (OakBarn Brewery, 2026-12-18, his Floats page picture, word for word with typos corrected;
+// "And if the interface and port columns are other dialogs in the importer fix those as well"). The Interface balloon shows the brewer's
+// own Interfaces table (⟪ifs:⟫, drawn by ifsTable below), then why the ID is there. No Rule numbers in a balloon (Rule 2.77).
+export const ID_TIP = 'The ID column is something new in Skynet. Skynet gives every Interface (board) a short ID of up to four letters or numbers. '
+  + 'The ID becomes the first part of the suggested Skynet name of every Device on that board, so you can tell at a glance which board a Device is wired to.';
+export const IFACE_TIP = '⟪ifs:⟫\n' + ID_TIP;
+export const PORT_TIP = 'This is the assigned Pin/Port on the Interface to the left. This is a wired Port.\nThis Port was assigned in BruControl.';
+export const PORT_HERE_TIP = 'This is the assigned Pin/Port on this Interface (board). This is a wired Port.\nThis Port was assigned in BruControl.';
+export const IFACE_PORT_TIP = 'The Interface (board) and the assigned Pin/Port it is wired to. This is a wired Port.\nThis Port was assigned in BruControl.';
+export const BRU_IFACE_TIP = 'The Interface (board) as it is named in BruControl.';
+export const PORTS_COUNT_TIP = 'How many Ports (pins) of this Interface have an item wired to them in BruControl.';
+// the table in the Interface balloon: each Interface being imported, its ID and its Skynet Interface Name, as on the IDs page
+function ifsTable() {
+  const l = (state.r?.interfaces ?? []).filter(d => ifOn(d.name));
+  if (!l.length) return '';
+  return `<table><tr><th>Interface</th><th>ID</th><th>Skynet Interface Name</th></tr>${l.map(d => { const id = (state.ids ?? {})[d.name] || d.id;
+    return `<tr><td>${esc(d.name)}</td><td class="hhId">${esc(id)}</td><td>${esc(state.ifNames?.[d.name] ?? skynetIfaceName(d.name, id))}</td></tr>`; }).join('')}</table>`;
+}
+setIfsPic(ifsTable);
 // The note on the Pumps page (OakBarn Brewery markup, 2026-12-15), word for word with typos corrected (the ✔ column it showed is gone, 2026-12-17)
 const PUMPS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
     <p>Pumps are easily imported into Skynet. The Display Name (or the BruControl name when there is none) is copied into the Label, where you can change it.
@@ -847,7 +938,7 @@ function partsPage(box) {
       ${page.setAll ? `<p class="setAll"><b>Set every ${esc(page.one)}:</b> ${page.setAll.map(k => { const f = page.fields.find(x => x.k === k);
         return `<label>${esc(f.name)} <select class="setAllPick" data-f="${k}" aria-label="${esc(f.name)} for every ${esc(page.one)}">${f.list.filter(([v]) => v !== 'user').map(([v, n]) => `<option value="${esc(v)}"${(p.setAll?.[k] ?? '') === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`; }).join(' ')}
         <span class="small muted">Every line follows a change here; any line can then be set differently.</span></p>` : ''}</div>
-      <div class="card">${found.length ? `<div class="vesWrap"><table class="itemTable partTable"><tr><th>#</th><th>BruControl name</th>${pickHeads}<th>Belongs on</th><th>Interface</th><th>Port</th>${page.fields.map(f => `<th${f.help ? ` title="${esc(f.help)}"` : ''}>${esc(f.name)}</th>`).join('')}${page.methods ? controlHead : ''}${nameHeads}</tr>
+      <div class="card">${found.length ? `<div class="vesWrap"><table class="itemTable partTable"><tr><th>#</th><th>BruControl name</th>${pickHeads}<th>Belongs on</th><th title="${esc(IFACE_TIP)}">Interface</th><th title="${esc(PORT_TIP)}">Port</th>${page.fields.map(f => `<th${f.colHelp ?? f.help ? ` title="${esc(f.colHelp ?? f.help)}"` : ''}>${esc(f.name)}</th>`).join('')}${page.methods ? controlHead : ''}${nameHeads}</tr>
         ${found.map((e, i) => { const d = p.items[itemKey(e)], a = `data-i="${esc(itemKey(e))}"`;
           return row([`${i + 1}`, e.generic ? `<b title="One Heating Element made of these BruControl Elements on one Port">HE</b><div class="small muted">${e.merged.map(esc).join('<br>')}</div>` : esc(e.bru), ...pickCells(e), belongs(e), esc(ifName(e.device)?.id ?? e.device), esc(e.port),
             ...page.fields.map(f => fieldHtml(f, d?.[f.k], a, d)), ...(page.methods ? [controlCell(d, a, page.kind, e)] : []), nameCell(e), importCell(e)], ['n', '', '', '', '', '', '', 'c', 'c']); }).join('')}
@@ -959,6 +1050,7 @@ const stepAt = () => steps().findIndex(([s, i]) => s === state.sub5 && (i == nul
 // go to a step; when a Label or a Show box changed since the last convert, the names are made again first
 function goStep(n) {
   const l = steps(); if (n < 0) return show(4);
+  if (state.sub5 === 'voices' && state.voicesBad && n > stepAt()) return;      // no way past the Voice Commands page while a row is red
   const [s, i] = l[Math.min(l.length - 1, n)];
   if (s === 'parts') state.partPage = i;
   if (s === 'widgets') state.wPage = i;
@@ -1003,7 +1095,8 @@ const stepTitle = which => which === 'if' ? 'The Interfaces (boards) we found' :
   : which === 'parts' ? (() => { const l = steps().filter(([x]) => x === 'parts'), n = l.findIndex(([, i]) => i === (state.partPage ?? 0)); return `Your ${PART_PAGES[state.partPage ?? 0].title} (${n + 1} of ${l.length})`; })() : 'Boards and Tabs';
 function sub5(which) {
   $('#convBody').oninput = null; $('#convBody').onchange = null;
-  state.sub5 = which;
+  state.sub5 = which; state.voicesBad = false;
+  for (const id of ['#next5', '#next5a']) $(id).disabled = false;
   document.body.classList.toggle('wideStep', ['vessels', 'parts', 'items', 'widgets', 'assign', 'voices'].includes(which));      // the wide tables get the whole window
   // the page's own Back and Next walk the small steps; on the ID step Next is Accept
   for (const id of ['#next5', '#next5a']) { $(id).classList.toggle('hidden', which === 'busy'); $(id).textContent = which === 'sum' ? 'Export ▶' : ACCEPTS.includes(which) && !NEXT_ONLY.includes(which) && !(which === 'widgets' && (!(state.wPage ?? 0) || widgetPages()[state.wPage - 1] === 'Inspectors')) ? 'Accept ▶' : 'Next ▶'; }      // the first Widgets page only informs, and the Inspectors page may be skipped: Next
@@ -1025,7 +1118,7 @@ function sub5(which) {
     box.innerHTML = `<div class="card"><p>These are the Interfaces (boards) in your BruControl config file. An Interface with items starts
       <b>ticked</b> to import; an empty one starts unticked. You can tick or untick any of them: an unticked Interface is not imported,
       with its items. The <b>ID</b> column is new in Skynet and is explained on the next page.</p>
-      <table class="ifTable"><tr><th>Interface</th><th>ID</th><th>Items</th><th>Interface Type</th><th>Interface Connection</th><th>Enabled</th><th>Import</th></tr>
+      <table class="ifTable"><tr><th title="${esc(BRU_IFACE_TIP)}">Interface</th><th title="${esc(ID_TIP)}">ID</th><th>Items</th><th>Interface Type</th><th>Interface Connection</th><th>Enabled</th><th>Import</th></tr>
       ${r.interfaces.map(d => row([esc(d.name), `<span class="greyId">${esc(d.id)}</span>`, d.items, esc(d.typeName || ''), esc(d.connection || ''), d.enabled ? '✓' : '✗',
         `<input type="checkbox" class="keepIf" data-name="${esc(d.name)}"${state.keepIfs.has(d.name) ? ' checked' : ''} title="Ticked: this Interface (board) is imported with its items. Unticked: it is left out." aria-label="Import ${esc(d.name)}">`], ['', '', 'n', '', '', 'c', 'c'])).join('')}</table>
       ${esp32Note(r.interfaces)}</div>`;
@@ -1038,8 +1131,8 @@ function sub5(which) {
     // BruControl starts as its ID + _Skynet ("BruControl if found changed to the ID + _Skynet"), as the Panel never shows that word (Rule 11.3)
     state.ifNames ??= {};
     const on = r.interfaces.filter(d => ifOn(d.name)), nameOf = d => state.ifNames[d.name] ?? skynetIfaceName(d.name, (state.ids ?? {})[d.name] || d.id);
-    box.innerHTML = `<div class="cards two"><div class="card"><table class="ifTable"><tr><th>Interface</th><th>ID</th><th>Skynet Interface Name</th></tr>
-      ${on.map(d => row([esc(d.name), `<input class="ifId" data-name="${esc(d.name)}" value="${esc(d.id)}" maxlength="4" size="5" spellcheck="false" title="Rule 3.2: up to 4 letters or numbers, starting with a letter; 2 is best. Once the Schema is saved it never changes." aria-label="ID for ${esc(d.name)}">`,
+    box.innerHTML = `<div class="cards two"><div class="card"><table class="ifTable"><tr><th title="${esc(BRU_IFACE_TIP)}">Interface</th><th title="${esc(ID_TIP)}">ID</th><th>Skynet Interface Name</th></tr>
+      ${on.map(d => row([esc(d.name), `<input class="ifId" data-name="${esc(d.name)}" value="${esc(d.id)}" maxlength="4" size="5" spellcheck="false" title="Up to 4 letters or numbers, starting with a letter; 2 is best. Once the Schema is saved it never changes." aria-label="ID for ${esc(d.name)}">`,
         `<input class="ifName" data-name="${esc(d.name)}" value="${esc(nameOf(d))}" maxlength="40" size="22" spellcheck="false" title="The name this Interface (board) has in the Skynet Panel. You may change it." aria-label="Skynet Interface Name for ${esc(d.name)}">`])).join('')}</table>
       <p class="small" id="idNote"></p>${esp32Note(on)}</div>
       <div class="card idHelp"><p><b>The ID column is something new in Skynet.</b> Skynet gives every Interface (board) a short <b>ID</b> of up to
@@ -1197,7 +1290,7 @@ function sub5(which) {
         ${(() => { const l = [...emptyKinds().filter(k => k !== 'other').map(k => PART_PAGES.find(p => p.kind === k).title), ...(widgetPages().includes('Charts') ? [] : ['Charts'])];
           return l.length ? `<p>None found, so these pages were skipped: <b>${l.map(esc).join(', ')}</b>. If you have any, they are easy to add in Skynet.</p>` : ''; })()}
         ${r.charts ? `<p><b>${r.charts}</b> BruControl Chart(s) are now Skynet <b>Graph Widgets</b>, with the same span, refresh, grid lines, colors and channels.</p>` : ''}</div>
-      <div class="cards two"><div><h3>Interfaces (boards)</h3><table><tr><th>Interface</th><th>ID</th><th>Items</th><th>Import</th></tr>
+      <div class="cards two"><div><h3>Interfaces (boards)</h3><table><tr><th title="${esc(BRU_IFACE_TIP)}">Interface</th><th title="${esc(ID_TIP)}">ID</th><th>Items</th><th>Import</th></tr>
         ${r.interfaces.map(d => row([esc(d.name), esc(d.id), d.items, state.keepIfs?.has(d.name) ? '✓' : '✗'], ['', '', 'n', 'c'])).join('')}</table>
         <p class="small">✓ is imported, ✗ is left out: you chose this on the first step (The Interfaces we found).</p></div>
       <div><h3>Placeholders</h3><table><tr><th>BruControl kind</th><th>How many</th></tr>
@@ -1256,43 +1349,54 @@ function voiceMarks(box) {
   const rows = [...box.querySelectorAll('tr[data-item]')], count = new Map(), bad = [];
   const val = r => r.querySelector('.itemVoice').value, on = r => r.querySelector('.itemVoiceOn').checked;
   for (const r of rows) { const k = apiNameKey(val(r)); if (k) count.set(k, (count.get(k) ?? 0) + 1); }
-  const onCount = new Map(); for (const r of rows) { const k = apiNameKey(val(r)); if (k && on(r)) onCount.set(k, (onCount.get(k) ?? 0) + 1); }
   for (const r of rows) {
     const k = apiNameKey(val(r)), prob = val(r).trim() ? apiNameProblem(val(r)) : null, dup = k && count.get(k) > 1;
     r.classList.toggle('voiceDup', !!(dup || prob));
-    r.querySelector('.voiceWhy').textContent = prob ? prob.replace(/^API_Name:?\s*/, '') : dup ? (on(r) ? 'Also on another row' : 'Same as another row: off') : '';
-    if (on(r) && (prob || (k && onCount.get(k) > 1) || !k)) bad.push(r);
+    r.querySelector('.voiceWhy').textContent = prob ? prob.replace(/^API_Name:?\s*/, '') : dup ? 'Same as another row: change one' : on(r) && !k ? 'Blank: type one or untick Voice' : '';
+    if (prob || dup || (on(r) && !k)) bad.push(r);      // every red row, and a ticked blank one (OakBarn Brewery, 2026-12-18: "You should not get off the left dialog until all fixed")
   }
+  // Accept stays greyed while a row is red, and a line says how many are left: no pop-up at Accept ("We need no last minute warnings")
+  state.voicesBad = bad.length > 0;
+  for (const id of ['#next5', '#next5a']) $(id).disabled = state.voicesBad;
+  for (const n of box.querySelectorAll('.voiceLeft')) n.textContent = bad.length ? `${bad.length} red row${bad.length === 1 ? '' : 's'} left. Accept goes on when none is red.` : '';
   return bad;
 }
+// The rows that share a Voice Command side by side (OakBarn Brewery markup, 2026-12-18: "Put Offending Rows together so I can see them
+// side by side to decide"): each group of duplicates at the top of the table, one group after the other, the other rows after them in
+// their own order. Sorted when the page opens; rows don't jump while you type
+function voiceOrder(list) {
+  const byKey = new Map();
+  for (const e of list) { const k = apiNameKey(voiceOf(e)); if (k) byKey.set(k, [...(byKey.get(k) ?? []), e]); }
+  const groups = [...byKey.values()].filter(g => g.length > 1), inGroup = new Set(groups.flat());
+  const rest = list.filter(e => !inGroup.has(e));
+  return { rows: [...groups.flat(), ...rest], groups: groups.length, first: new Set(groups.map(g => g[0])), restTop: groups.length ? rest[0] : null };
+}
 function voicesPage(box) {
-  const list = voiceItems(); voiceStart(list); saveProgress();
+  const all = voiceItems(); voiceStart(all); saveProgress();
+  const { rows: list, groups, first, restTop } = voiceOrder(all);
   const where = e => e.device ? `${esc(e.device)} ${esc(String(e.port ?? ''))}` : 'Widget';
   box.innerHTML = `<div class="card"><p>Each item and Widget you are importing, with its <b>Voice Command</b>: the words you say to Alexa, Google Home
       or Siri, as in "Turn on Red Pump". It starts as the item's Label. Change it here if you like, or untick <b>Voice</b> so the item has none.</p>
-    <p>Each Voice Command must be <b>Unique</b>. One that is on two rows is shown in <span class="voiceRedWord">red</span>; the first row keeps it
-      and the others start unticked. Give one of them different words and tick it again, or leave it unticked. You can change them all later in Skynet.</p>
-    <table class="itemTable voiceTable"><tr><th>#</th><th>Label</th><th>Interface and Port</th><th>Skynet Name</th>
+    <p>Each Voice Command must be <b>Unique</b>. One that is on two rows is shown in <span class="voiceRedWord">red</span>, on both rows. Give one of
+      them its own words (the row is ticked for you). <b>Accept</b> goes on only when no row is red. You can change them all later in Skynet.</p>
+    ${groups ? `<p class="voiceGroupNote"><b>${groups} Voice Command${groups === 1 ? ' is' : 's are'} on more than one row.</b> Those rows are together at the top of the table, side by side, so you can decide.</p>` : ''}
+    <p class="voiceLeft voiceRedWord"></p>
+    <table class="itemTable voiceTable"><tr><th>#</th><th>Label</th><th title="${esc(IFACE_PORT_TIP)}">Interface and Port</th><th>Skynet Name</th>
       <th title="The words you say to Alexa, Google Home or Siri for this item">Voice Command${colNote('Starts as the Label; change it if you like')}</th>
       <th title="Ticked: the item gets this Voice Command. Unticked: it has none">Voice${colNote('Ticked: it has a Voice Command')}</th><th></th></tr>
-    ${list.map((e, n) => { const k = esc(itemKey(e)); return `<tr data-item="${k}"><td class="n">${n + 1}</td><td>${esc(labelOf(e))}</td><td class="nowrap">${where(e)}</td><td>${nameCell(e)}</td>
+    ${list.map((e, n) => { const k = esc(itemKey(e)); return `<tr data-item="${k}"${first.has(e) && n ? ' class="voiceGroupTop"' : e === restTop ? ' class="voiceRestTop"' : ''}><td class="n">${n + 1}</td><td>${esc(labelOf(e))}</td><td class="nowrap">${where(e)}</td><td>${nameCell(e)}</td>
       <td><input type="text" class="itemVoice" data-item="${k}" maxlength="${API_NAME_MAX}" value="${esc(voiceOf(e))}" aria-label="Voice Command of ${esc(labelOf(e))}" title="The words you say for this item. Letters, numbers and spaces."></td>
       <td class="c"><input type="checkbox" class="itemVoiceOn" data-item="${k}"${pickOf(e)?.voiceOn ? ' checked' : ''} aria-label="${esc(labelOf(e))} has a Voice Command" title="Ticked: it has this Voice Command. Unticked: it has none."></td>
-      <td class="voiceWhy small"></td></tr>`; }).join('')}</table></div>`;
+      <td class="voiceWhy small"></td></tr>`; }).join('')}</table><p class="voiceLeft voiceRedWord"></p></div>`;
   voiceMarks(box);
   box.oninput = box.onchange = ev => {
     const t = ev.target, p = t.dataset?.item && state.itemPicks?.[t.dataset.item]; if (!p) return;
-    if (t.classList.contains('itemVoice')) p.voice = t.value;
+    if (t.classList.contains('itemVoice')) { p.voice = t.value; const c = t.closest('tr')?.querySelector('.itemVoiceOn'); if (c && t.value.trim() && !c.checked) { c.checked = true; p.voiceOn = true; } }      // new words: it gets them (ticked)
     if (t.classList.contains('itemVoiceOn')) p.voiceOn = t.checked;
     voiceMarks(box); saveProgress();
   };
-  // Accept: a ticked row may not share its Voice Command with another ticked row, be blank, or be one Skynet can't use (one red pop-up)
-  state.accept = async () => {
-    const bad = voiceMarks(box);
-    if (!bad.length) return forward();
-    await ask('Voice Commands to fix', `<p>${bad.length} ticked row(s) have a Voice Command that is blank, on another ticked row, or one Skynet can't use. They are in red.</p><p>Change the words, or untick <b>Voice</b> on that row.</p>`, '✔ Acknowledge', null, true);
-    bad[0].querySelector('.itemVoice').focus();
-  };
+  // Accept: greyed while a row is red (voiceMarks); no pop-up (OakBarn Brewery, 2026-12-18: "We need no last minute warnings")
+  state.accept = () => { const bad = voiceMarks(box); if (bad.length) return bad[0].querySelector('.itemVoice').focus(); forward(); };
 }
 // what the Export sends: each imported item's Voice Command by its key ('' = none)
 const voicesSent = () => Object.fromEntries(voiceItems().filter(e => typeof pickOf(e)?.voiceOn === 'boolean').map(e => [itemKey(e), pickOf(e).voiceOn ? cleanApiName(voiceOf(e)) : '']));
@@ -1371,10 +1475,8 @@ $('#saveBtn').onclick = async () => {
     $('#launchSkynet2').onclick = launchSkynet;
     box.classList.remove('hidden');
     exportShown(false);
-    // a Voice Command used twice: the second one was made blank (OakBarn Brewery, 2026-12-18: "will make one of a duplicate blank"), told on one red pop-up
-    if (r.voicesBlank?.length) await ask('Voice Commands made blank', `<p>Each Voice Command must be unique. These items had the same Voice Command as another item, so theirs was made blank:</p>
-      <ul>${r.voicesBlank.map(c => `<li><b>${esc(c.label)}</b> ("${esc(c.voice)}", kept by ${esc(c.keptBy)})</li>`).join('')}</ul>
-      <p>Give each one its own Voice Command in Skynet, in its Properties.</p>`, 'OK', null, true);
+    // no pop-up about Voice Commands here (OakBarn Brewery, 2026-12-18: "The red pop up should never happen"): the Voice Commands page
+    // lets you leave only when every one is fixed, and the Export uses it as it is
   } catch (e) { toast(e.message); }
   finally { b.disabled = false; b.textContent = '💾 Export the file'; }
 };

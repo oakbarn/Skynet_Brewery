@@ -83,14 +83,23 @@ file…**; **⌂ Documents\BruControl** goes back to BruControl's own folder.
 **Your Labels can be your Voice Commands.** The first time the Names page opens, a blue pop-up explains it: every item gets a Label,
 and unless you change it, the Label is also its Voice Command (the name Alexa, Google Home or Siri use, as in "Turn on Red Pump"), with
 the Tick Box **Voice Command same as Label** ticked. So write each Label the way you will say it. Each Voice Command must be unique: when
-you export, each item gets its Voice Command from its Label (a °F at the end is said as Temperature), and when two items would have the same one,
-the second is made blank and a red pop-up lists it, so you can give it its own Voice Command in Skynet. Voice works only when Voice Commands
+you export, each item gets the Voice Command you gave it on the Voice Commands page (it starts from its Label; a °F at the end is said
+as Temperature). Voice works only when Voice Commands
 is turned on in Skynet (☰ Menu > Settings > MQTT and voice) and the item's .API is Read & Control.
 
 **The Voice Commands page** comes after Interface/Ports. It lists every item and Widget you are importing, with its **Voice Command** in a
 box (it starts as the Label) and a **Voice** tick. Change the words if you like, or untick **Voice** so the item has none. A Voice Command
-that is on two rows is shown in red: the first row keeps it and the others start unticked. Give one of them different words and tick it
-again, or leave it unticked. **Accept** stays on the page while a ticked row is blank or has the same Voice Command as another ticked row.
+that is on two rows is shown in red, and those rows sit together at the top of the table, so you can see them side by side: the first row
+keeps its tick and the others start unticked. Give one of them different words (the row is ticked for you), or untick **Voice** if it
+should have none. **Accept** stays greyed until no row is red and no ticked row is blank; a red line says how many rows are left. What you see on this
+page is what Skynet gets: nothing is changed after it, and no pop-up comes at the end.
+
+**A BruControl glitch: the same name twice.** BruControl let some items have exactly the same name. Skynet has no idea how it happened
+in BruControl, but it did. A Script names an item only by its name, so it can't tell them apart, and in Skynet every name must be
+different, so only one of each can be imported. Right after your file is read, before any page, a red dialog lists each name with every
+item that has it, each with an **Import** tick: ticking one unticks the other, so you can swap them. When they sit on top of each other
+on the Tab, the top one is ticked for you. **OK** goes on when each name has one ticked. The one left out shows a red note under its
+Label on its page, with **Change** to open the dialog again.
 
 **Units** are not asked here: the Skynet Setup Interview asks them first. For this import, the Importer uses what your BruControl
 probes show (°F is US, °C is Metric), or else the Units of the Skynet Panel on this computer.

@@ -7117,9 +7117,31 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
   with Tick Box Off"; he picked its own dialog, not a pop-up): the page after Interface/Ports, before Skynet. Every item and Widget being
   imported, one row each: #, Label, Interface and Port (or Widget), Skynet Name, its **Voice Command** in a box (starts from the Label,
   voiceFromLabel) and a **Voice** tick. A Voice Command on two rows is red on both rows; the first keeps its tick, the later ones start
-  unticked (one Skynet can't use starts unticked too). Unticked = the item has no Voice Command. **Accept** is refused, with one red
-  pop-up, while a ticked row is blank, shares its Voice Command with another ticked row, or has one Skynet can't use. On export the page
-  wins (by BruControl ID); an item not on the page with the same Voice Command is made blank.
+  unticked (one Skynet can't use starts unticked too). The rows that share one sit together at the top of the table, group by group, the
+  other rows after them (OakBarn Brewery, 2026-12-18: "Put Offending Rows together so I can see them side by side to decide"); sorted
+  when the page opens, so rows don't jump while you type. The Skynet Name column on every Importer page shows the name each item really
+  gets: two items whose suggested names come out the same get _2 (then _3 ...) on the later one, as the import names them (Abenaki's
+  two Boil Timers, 2026-12-18: "are the same widget?"). Unticked = the item has no Voice Command. **Accept** is greyed, with a red
+  line above and under the table saying how many red rows are left, while ANY row is red (its words are on another row, ticked or not,
+  or Skynet can't use them) or a ticked row is blank; the step bar can't jump past the page either (OakBarn Brewery, 2026-12-18: "You
+  should not get off the left dialog until all fixed"); typing new words ticks the row. On export the page is used as it is (by
+  BruControl ID): nothing is made blank after it and there is NO pop-up; an item not on the page gets its Voice Command from its Label
+  only when no other item has it.
+- **Names and Voice Commands must be unique, with NO last-minute warnings** (OakBarn Brewery, 2026-12-18: "Names Must be unique and Voice
+  Commands must be unique. We need no last minute warnings"; "The red pop up should never happen and it is a bug regardless"): each is
+  enforced on the page or dialog where it is set, never by a pop-up at Accept or Export.
+- **Same BruControl name twice = a BruControl glitch** (Abenaki's two Boil Timers, exactly the same Name, both Display Names blank;
+  OakBarn Brewery, 2026-12-18: "That is a glitch in BruControl and needs to be flagged as such in the Skynet import. If two items have
+  the exact same name, we can only import one. If they are layered on top of one another, then the top one get imported and the other
+  gets flagged and a Dialog need to appear to let the user sort it out. So we enforce the rule in Skynet before the import"; "Both the
+  correct one and the bad one so that the user can swap them ... if he clicks the import on one, it unclicks on the others"; "Skynet has
+  no idea how it happened in BruControl, but it did"). Right after the file is read, before any page, a red dialog "A BruControl glitch:
+  the same name twice" lists each name (any case, spaces at the ends ignored, as a Script finds it) with every item that has it:
+  Import tick, Label, Interface and Port, Tab, Spot on the Tab, Layer. Ticking one unticks the others. On top of each other (one Tab,
+  overlapping the top one; Layer Order = Z Order, the first in the file is on top, Rule 1.29) = the top one starts ticked; apart = none
+  ticked. Esc does nothing and OK stays greyed until every name has one ticked. The others are left out: Import tick off and locked on
+  their page, a red note under the Label with **Change** (the dialog again). Hidden (or Hidden Locked) items are not left out for being
+  hidden.
 (thread "Plan the BruControl config importer", Help 143; plan: docs/BruControl_Importer_Plan.md)
 ---
 
@@ -9419,6 +9441,8 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 
 ## Change log
 - 2026-12-18: Rule 2.86 added (OakBarn Brewery: "The Boil Timer was on top of the other so never visible. When Skynet is in Build mode, maybe a small Icon if a Device or Widget is hidden under another"): in Edit layout a Device or Widget covered by items above it gets a 👁 mark; a click opens its Properties. Help 114. Checked against both programs: Panel only.
+- 2026-12-18: Rule 15.4 CHANGED (OakBarn Brewery: "The red pop up should never happen ... You should not get off the left dialog until all fixed"; "Names Must be unique and Voice Commands must be unique. We need no last minute warnings"; same name twice = "a glitch in BruControl"): Voice Commands page Accept greyed while any row is red, no pop-up at Accept or Export, nothing blanked; new "A BruControl glitch: the same name twice" dialog before any page, one Import tick per item (ticking one unticks the others), the top one ticked when stacked. Help 143 (and French).
+- 2026-12-18: Rule 15.4 Voice Commands page: rows that share a Voice Command sit together at the top (OakBarn Brewery: "Put Offending Rows together so I can see them side by side to decide"). Help 143 (and French).
 - 2026-12-18: Rule 15.4 bullet added (OakBarn Brewery: duplicate Voice Commands "Highlight in Red with Tick Box Off", as its own dialog): the Importer's Voice Commands page after Interface/Ports; the page's Voice Commands win on export. Help 143 (and French).
 - 2026-12-18: Rule 15.4 and 15.5 changed, Device Library 4.13 (OakBarn Brewery: "Yes to flow meters and Buttons", "There are more than Hall Effect flow meters", his SM6004 wiring, Volume Sensor and Button manual pages): the Importer brings a pulse flow meter (Counter Port) as a Flow meter (pulses per unit = Rate Divider x 60, Units from its Suffix), a Button as a one-way Lighted Button (When tapped: ON only; a Process turns it OFF), and an Analog In that reads a rate as an Analog flow meter (FlowA) or a volume as a Volume sensor (Vol), with its calibrations. Import my Tabs and Processes turns flow meter lines into Skynet ones. New Add menu entries: Volume sensor, Flow meter 4-20 mA. Help 143, 258.
 - 2026-12-18: Rule 15.5 added (OakBarn Brewery: "convert [the] Workspaces to Tabs and his Scripts to Processes ... use the name of the .brucfg as the default, but allow the user to change it before merging"): ☰ Menu > 📥 Import my Tabs and Processes makes a new Schema from the one the Setup Interview built, with the Importer's Workspaces as Tabs (a Device on the same Port shown as a Clone), each Global as picked, and the Scripts as Processes by fixed rules (⚠ on each line still to fix). Rule 15.4: the import file's Globals carry where they stood. Help 258.
@@ -10622,3 +10646,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-18: Rule 7.28 changed (OakBarn Brewery: "I want the ein zwei g'suffa mp4 to play at the start of boil taking most of the screen"; "And again at the end of the Boil"): a Video Widget can play by itself at the start and at the end of the boil (the Brain watches the boil timer), Big screen fills most of the screen until it ends or is clicked, and every Tab with a Start Brew Day button gets Skynet's Ein, zwei, g'suffa boil video once. The song plays first: the hop Alarm sounds and voices wait until the video ends (60 seconds at the most). Help 257. Checked against both programs: BruControl had no video. (thread "Play the g'suffa video at start of boil")
 - 2026-12-18: Rule 5.48 amended (OakBarn Brewery: "I could not get the use button to do anything"; "back went here not the previous screen"): the Interview's Manifold Grid is part of the page chain (Next ▶ / ◀ Back onto Draw my Own opens it, ✔ Use this goes on to the next page), and ✔ Use this / 🔨 Build is never greyed: with a problem left it says what it is. Help 248 (and French).
 - 2026-12-18: Rule 5.48 amended (OakBarn Brewery: "I deleted the MLT and no way to get Back CTRL Z did not"): the Manifold Grid has ↶ Undo and Ctrl+Z (⌘+Z), the last 50 changes while it is open; picking a tool lets go of the circle picked ("Two Yellows Why"); a valve between two Hoses may sit on a turn, and on a Pipe turn 🔨 Build puts an Elbow there with the valve beside it; problems on a red pop-up until ✔ Acknowledge, their circles ringed red. Help 254 (and French).
+- 2026-12-18: Rule 2.38 applied to the Importer (OakBarn Brewery, his Floats page picture; "And if the interface and port columns are other dialogs in the importer fix those as well"): the Interface, Port and Contact columns have Hover Help. The Interface balloon shows the brewer's own Interfaces table (Interface, ID, Skynet Interface Name), then why the ID is there; Port says it is the wired Port assigned in BruControl; Contact shows Normally Open / Normally Closed as they look. Every other Importer table with an Interface, ID or Port column (Interfaces, IDs, Names, Voice Commands, Summary, the file peek) has the same kind of balloon. No Rule numbers in these balloons (Rule 2.77).
