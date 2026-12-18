@@ -9,7 +9,7 @@ import { parseLabel, widgetTypeId, ID_RE, ID_RULE } from '../naming.js';
 import { BOOL_STYLES } from '../semi.js';
 import { PROCESS_WIDGET_WORD } from '../processwidget.js';
 import { glossBold, GLOSSARY } from './glossary.js';
-import { setHoverDelay } from '../hoverhelp.js';
+import { setHoverDelay, setIfsPic } from '../hoverhelp.js';
 import { VESSEL_USES } from '../vesselpot.js';
 import { skynetIfaceName } from './ifacename.js';
 import { cleanApiName, apiNameKey, apiNameProblem, API_NAME_MAX, voiceFromLabel } from '../apiname.js';
@@ -131,7 +131,7 @@ async function select(i) {
         <span><b>${s.interfaces.length}</b> Interfaces (boards)</span><span><b>${s.tabs.length}</b> Tabs (workspaces)</span>
         <span><b>${s.items}</b> Devices and Widgets (elements)</span><span><b>${s.processes}</b> Processes (scripts)</span>
         <span><b>${s.globals}</b> gGlobals</span></div>
-      <table><tr><th>Interface</th><th>Link</th><th>Ports</th><th>On</th></tr>${s.interfaces.map(d =>
+      <table><tr><th title="${esc(BRU_IFACE_TIP)}">Interface</th><th>Link</th><th title="${esc(PORTS_COUNT_TIP)}">Ports</th><th>On</th></tr>${s.interfaces.map(d =>
         `<tr><td>${esc(d.name)}</td><td>${esc(d.link)}</td><td>${d.ports}</td><td>${d.enabled ? 'Yes' : 'No (turned off)'}</td></tr>`).join('')}</table>
       <p class="muted small">Tabs: ${s.tabs.map(t => esc(t.name)).join(', ') || '(none)'}</p>`;
   } catch (e) {
@@ -601,7 +601,7 @@ function itemsHtml(r) {
     ${r.interfaces.filter(d => ifOn(d.name)).map(d => {
       const list = all.filter(e => e.device === d.name).sort((a, b) => String(a.port).localeCompare(String(b.port), undefined, { numeric: true }));
       return `<div class="card"><h3>${esc(d.name)} <span class="muted small">(ID ${esc(d.id)}, ${list.length} item${list.length === 1 ? '' : 's'})</span></h3>
-        ${list.length ? `<div class="vesWrap"><table class="itemTable"><tr><th>Port</th><th>BruControl name</th>${pickHeads}<th>Skynet type</th>${nameHeads}<th>Tab</th></tr>
+        ${list.length ? `<div class="vesWrap"><table class="itemTable"><tr><th title="${esc(PORT_HERE_TIP)}">Port</th><th>BruControl name</th>${pickHeads}<th>Skynet type</th>${nameHeads}<th>Tab</th></tr>
         ${list.map(e => { const out = !keep.has(e.tab);
           return row([esc(e.port), esc(e.bru), ...pickCells(e, out), esc(typeText(e)), nameCell(e), importCell(e, out), out ? `${esc(e.tab)} <span class="note small">left out</span>` : esc(e.tab)], ['n']); }).join('')}</table></div>`
           : '<p class="small muted">No items on this Interface.</p>'}</div>`;
@@ -794,6 +794,25 @@ export const PRIMARY_TIP = 'The method it starts with in Skynet. The other metho
   + 'Caution for a cooling system (a freezer, fridge or glycol chiller): its compressor must not short cycle, turning On and Off again within a few minutes. '
   + 'Run it by Hysteresis with a wide enough Offset and an On delay, never by PWM or a fast Duty Cycle.';
 const controlHead = `<th title="${PRIMARY_TIP}">Primary Control</th>`;
+// Hover Help of the Interface and Port columns (OakBarn Brewery, 2026-12-18, his Floats page picture, word for word with typos corrected;
+// "And if the interface and port columns are other dialogs in the importer fix those as well"). The Interface balloon shows the brewer's
+// own Interfaces table (⟪ifs:⟫, drawn by ifsTable below), then why the ID is there. No Rule numbers in a balloon (Rule 2.77).
+export const ID_TIP = 'The ID column is something new in Skynet. Skynet gives every Interface (board) a short ID of up to four letters or numbers. '
+  + 'The ID becomes the first part of the suggested Skynet name of every Device on that board, so you can tell at a glance which board a Device is wired to.';
+export const IFACE_TIP = '⟪ifs:⟫\n' + ID_TIP;
+export const PORT_TIP = 'This is the assigned Pin/Port on the Interface to the left. This is a wired Port.\nThis Port was assigned in BruControl.';
+export const PORT_HERE_TIP = 'This is the assigned Pin/Port on this Interface (board). This is a wired Port.\nThis Port was assigned in BruControl.';
+export const IFACE_PORT_TIP = 'The Interface (board) and the assigned Pin/Port it is wired to. This is a wired Port.\nThis Port was assigned in BruControl.';
+export const BRU_IFACE_TIP = 'The Interface (board) as it is named in BruControl.';
+export const PORTS_COUNT_TIP = 'How many Ports (pins) of this Interface have an item wired to them in BruControl.';
+// the table in the Interface balloon: each Interface being imported, its ID and its Skynet Interface Name, as on the IDs page
+function ifsTable() {
+  const l = (state.r?.interfaces ?? []).filter(d => ifOn(d.name));
+  if (!l.length) return '';
+  return `<table><tr><th>Interface</th><th>ID</th><th>Skynet Interface Name</th></tr>${l.map(d => { const id = (state.ids ?? {})[d.name] || d.id;
+    return `<tr><td>${esc(d.name)}</td><td class="hhId">${esc(id)}</td><td>${esc(state.ifNames?.[d.name] ?? skynetIfaceName(d.name, id))}</td></tr>`; }).join('')}</table>`;
+}
+setIfsPic(ifsTable);
 // The note on the Pumps page (OakBarn Brewery markup, 2026-12-15), word for word with typos corrected (the ✔ column it showed is gone, 2026-12-17)
 const PUMPS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
     <p>Pumps are easily imported into Skynet. The Display Name (or the BruControl name when there is none) is copied into the Label, where you can change it.
@@ -847,7 +866,7 @@ function partsPage(box) {
       ${page.setAll ? `<p class="setAll"><b>Set every ${esc(page.one)}:</b> ${page.setAll.map(k => { const f = page.fields.find(x => x.k === k);
         return `<label>${esc(f.name)} <select class="setAllPick" data-f="${k}" aria-label="${esc(f.name)} for every ${esc(page.one)}">${f.list.filter(([v]) => v !== 'user').map(([v, n]) => `<option value="${esc(v)}"${(p.setAll?.[k] ?? '') === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`; }).join(' ')}
         <span class="small muted">Every line follows a change here; any line can then be set differently.</span></p>` : ''}</div>
-      <div class="card">${found.length ? `<div class="vesWrap"><table class="itemTable partTable"><tr><th>#</th><th>BruControl name</th>${pickHeads}<th>Belongs on</th><th>Interface</th><th>Port</th>${page.fields.map(f => `<th${f.help ? ` title="${esc(f.help)}"` : ''}>${esc(f.name)}</th>`).join('')}${page.methods ? controlHead : ''}${nameHeads}</tr>
+      <div class="card">${found.length ? `<div class="vesWrap"><table class="itemTable partTable"><tr><th>#</th><th>BruControl name</th>${pickHeads}<th>Belongs on</th><th title="${esc(IFACE_TIP)}">Interface</th><th title="${esc(PORT_TIP)}">Port</th>${page.fields.map(f => `<th${f.colHelp ?? f.help ? ` title="${esc(f.colHelp ?? f.help)}"` : ''}>${esc(f.name)}</th>`).join('')}${page.methods ? controlHead : ''}${nameHeads}</tr>
         ${found.map((e, i) => { const d = p.items[itemKey(e)], a = `data-i="${esc(itemKey(e))}"`;
           return row([`${i + 1}`, e.generic ? `<b title="One Heating Element made of these BruControl Elements on one Port">HE</b><div class="small muted">${e.merged.map(esc).join('<br>')}</div>` : esc(e.bru), ...pickCells(e), belongs(e), esc(ifName(e.device)?.id ?? e.device), esc(e.port),
             ...page.fields.map(f => fieldHtml(f, d?.[f.k], a, d)), ...(page.methods ? [controlCell(d, a, page.kind, e)] : []), nameCell(e), importCell(e)], ['n', '', '', '', '', '', '', 'c', 'c']); }).join('')}
@@ -1025,7 +1044,7 @@ function sub5(which) {
     box.innerHTML = `<div class="card"><p>These are the Interfaces (boards) in your BruControl config file. An Interface with items starts
       <b>ticked</b> to import; an empty one starts unticked. You can tick or untick any of them: an unticked Interface is not imported,
       with its items. The <b>ID</b> column is new in Skynet and is explained on the next page.</p>
-      <table class="ifTable"><tr><th>Interface</th><th>ID</th><th>Items</th><th>Interface Type</th><th>Interface Connection</th><th>Enabled</th><th>Import</th></tr>
+      <table class="ifTable"><tr><th title="${esc(BRU_IFACE_TIP)}">Interface</th><th title="${esc(ID_TIP)}">ID</th><th>Items</th><th>Interface Type</th><th>Interface Connection</th><th>Enabled</th><th>Import</th></tr>
       ${r.interfaces.map(d => row([esc(d.name), `<span class="greyId">${esc(d.id)}</span>`, d.items, esc(d.typeName || ''), esc(d.connection || ''), d.enabled ? '✓' : '✗',
         `<input type="checkbox" class="keepIf" data-name="${esc(d.name)}"${state.keepIfs.has(d.name) ? ' checked' : ''} title="Ticked: this Interface (board) is imported with its items. Unticked: it is left out." aria-label="Import ${esc(d.name)}">`], ['', '', 'n', '', '', 'c', 'c'])).join('')}</table>
       ${esp32Note(r.interfaces)}</div>`;
@@ -1038,8 +1057,8 @@ function sub5(which) {
     // BruControl starts as its ID + _Skynet ("BruControl if found changed to the ID + _Skynet"), as the Panel never shows that word (Rule 11.3)
     state.ifNames ??= {};
     const on = r.interfaces.filter(d => ifOn(d.name)), nameOf = d => state.ifNames[d.name] ?? skynetIfaceName(d.name, (state.ids ?? {})[d.name] || d.id);
-    box.innerHTML = `<div class="cards two"><div class="card"><table class="ifTable"><tr><th>Interface</th><th>ID</th><th>Skynet Interface Name</th></tr>
-      ${on.map(d => row([esc(d.name), `<input class="ifId" data-name="${esc(d.name)}" value="${esc(d.id)}" maxlength="4" size="5" spellcheck="false" title="Rule 3.2: up to 4 letters or numbers, starting with a letter; 2 is best. Once the Schema is saved it never changes." aria-label="ID for ${esc(d.name)}">`,
+    box.innerHTML = `<div class="cards two"><div class="card"><table class="ifTable"><tr><th title="${esc(BRU_IFACE_TIP)}">Interface</th><th title="${esc(ID_TIP)}">ID</th><th>Skynet Interface Name</th></tr>
+      ${on.map(d => row([esc(d.name), `<input class="ifId" data-name="${esc(d.name)}" value="${esc(d.id)}" maxlength="4" size="5" spellcheck="false" title="Up to 4 letters or numbers, starting with a letter; 2 is best. Once the Schema is saved it never changes." aria-label="ID for ${esc(d.name)}">`,
         `<input class="ifName" data-name="${esc(d.name)}" value="${esc(nameOf(d))}" maxlength="40" size="22" spellcheck="false" title="The name this Interface (board) has in the Skynet Panel. You may change it." aria-label="Skynet Interface Name for ${esc(d.name)}">`])).join('')}</table>
       <p class="small" id="idNote"></p>${esp32Note(on)}</div>
       <div class="card idHelp"><p><b>The ID column is something new in Skynet.</b> Skynet gives every Interface (board) a short <b>ID</b> of up to
@@ -1197,7 +1216,7 @@ function sub5(which) {
         ${(() => { const l = [...emptyKinds().filter(k => k !== 'other').map(k => PART_PAGES.find(p => p.kind === k).title), ...(widgetPages().includes('Charts') ? [] : ['Charts'])];
           return l.length ? `<p>None found, so these pages were skipped: <b>${l.map(esc).join(', ')}</b>. If you have any, they are easy to add in Skynet.</p>` : ''; })()}
         ${r.charts ? `<p><b>${r.charts}</b> BruControl Chart(s) are now Skynet <b>Graph Widgets</b>, with the same span, refresh, grid lines, colors and channels.</p>` : ''}</div>
-      <div class="cards two"><div><h3>Interfaces (boards)</h3><table><tr><th>Interface</th><th>ID</th><th>Items</th><th>Import</th></tr>
+      <div class="cards two"><div><h3>Interfaces (boards)</h3><table><tr><th title="${esc(BRU_IFACE_TIP)}">Interface</th><th title="${esc(ID_TIP)}">ID</th><th>Items</th><th>Import</th></tr>
         ${r.interfaces.map(d => row([esc(d.name), esc(d.id), d.items, state.keepIfs?.has(d.name) ? '✓' : '✗'], ['', '', 'n', 'c'])).join('')}</table>
         <p class="small">✓ is imported, ✗ is left out: you chose this on the first step (The Interfaces we found).</p></div>
       <div><h3>Placeholders</h3><table><tr><th>BruControl kind</th><th>How many</th></tr>
@@ -1272,7 +1291,7 @@ function voicesPage(box) {
       or Siri, as in "Turn on Red Pump". It starts as the item's Label. Change it here if you like, or untick <b>Voice</b> so the item has none.</p>
     <p>Each Voice Command must be <b>Unique</b>. One that is on two rows is shown in <span class="voiceRedWord">red</span>; the first row keeps it
       and the others start unticked. Give one of them different words and tick it again, or leave it unticked. You can change them all later in Skynet.</p>
-    <table class="itemTable voiceTable"><tr><th>#</th><th>Label</th><th>Interface and Port</th><th>Skynet Name</th>
+    <table class="itemTable voiceTable"><tr><th>#</th><th>Label</th><th title="${esc(IFACE_PORT_TIP)}">Interface and Port</th><th>Skynet Name</th>
       <th title="The words you say to Alexa, Google Home or Siri for this item">Voice Command${colNote('Starts as the Label; change it if you like')}</th>
       <th title="Ticked: the item gets this Voice Command. Unticked: it has none">Voice${colNote('Ticked: it has a Voice Command')}</th><th></th></tr>
     ${list.map((e, n) => { const k = esc(itemKey(e)); return `<tr data-item="${k}"><td class="n">${n + 1}</td><td>${esc(labelOf(e))}</td><td class="nowrap">${where(e)}</td><td>${nameCell(e)}</td>

@@ -17,6 +17,8 @@ let hoverDelay = HOVER_DELAY_MS;
 export const setHoverDelay = v => { hoverDelay = hoverDelayOf(v); return hoverDelay; };      // Panel: from its Default settings; Import: from the Panel's
 let layoutPic = null;
 export const setLayoutPic = f => { layoutPic = f; };      // the Panel draws the Vessel Layout for ⟪layout:⟫
+let ifsPic = null;
+export const setIfsPic = f => { ifsPic = f; };      // the Importer draws its Interfaces table (Interface, ID, Skynet Interface Name) for ⟪ifs:⟫
 export const GAP = 6;                   // pixels between the name and the help box
 export const LINK_WAIT_MS = 400;
 export const BESIDE_WAIT_MS = 1200;     // the same, when the balloon sits beside the dialog: the mouse has further to go        // a balloon with hot spots stays this long after the mouse leaves its name, to reach a link
@@ -123,15 +125,18 @@ export function helpNodes(text, doc = globalThis.document) {
   // 4.5 picture: "rather than repeat what is on the screen already ... pop up the IP Vessel Layout")
   // ⟪btn:words⟫ is a button's name drawn as the button looks (OakBarn Brewery, 2026-12-17, his Vessel Layout picture: "Click
   // [📐 Vessel Layout] after you choose to see your layout")
-  const pics = String(text ?? '').split(/⟪(imgw|img|btn|b|layout):([^⟫]*)⟫/);
+  // ⟪ifs:⟫ is the Importer's own Interfaces table, with the brewer's IDs and names (OakBarn Brewery, 2026-12-18, his Floats page picture:
+  // the Interface column's balloon shows the table, then why the ID is there)
+  const pics = String(text ?? '').split(/⟪(imgw|img|btn|b|layout|ifs):([^⟫]*)⟫/);
   if (pics.length > 1) {
     for (let i = 0; i < pics.length; i += 3) {
       let t = pics[i] ?? '';
-      if (i > 0 && /^(img|layout)/.test(pics[i - 2] ?? '')) t = t.replace(/^\n+/, '');      // a picture is its own block: no empty line beside it
-      if (/^(img|layout)/.test(pics[i + 1] ?? '')) t = t.replace(/\n+$/, '');
+      if (i > 0 && /^(img|layout|ifs)/.test(pics[i - 2] ?? '')) t = t.replace(/^\n+/, '');      // a picture is its own block: no empty line beside it
+      if (/^(img|layout|ifs)/.test(pics[i + 1] ?? '')) t = t.replace(/\n+$/, '');
       if (t) out.push(...helpNodes(t, doc));
       if (i + 2 >= pics.length) break;
       if (pics[i + 1] === 'layout') { const d = doc.createElement('div'); d.className = 'hhPic hhPicWide hhLayout'; d.innerHTML = layoutPic?.() || ''; out.push(d); continue; }
+      if (pics[i + 1] === 'ifs') { const d = doc.createElement('div'); d.className = 'hhIfs'; d.innerHTML = ifsPic?.() || ''; out.push(d); continue; }
       if (pics[i + 1] === 'btn') { const b = doc.createElement('span'); b.className = 'hhBtn'; b.textContent = pics[i + 2]; out.push(b); continue; }
       if (pics[i + 1] === 'b') { const b = doc.createElement('b'); b.className = 'hhHead'; b.textContent = pics[i + 2]; out.push(b); continue; }
       const im = doc.createElement('img'); im.className = pics[i + 1] === 'imgw' ? 'hhPic hhPicWide' : 'hhPic'; im.alt = ''; im.src = '/media?path=' + encodeURIComponent(pics[i + 2]) + (balloonLang() !== 'en' ? '&lang=' + balloonLang() : ''); out.push(im);      // its words in French too (Rule 7.25)
@@ -295,7 +300,7 @@ function start(doc = globalThis.document) {
   const show = el => {
     const text = balloonText(helpOf(el)); if (!text || !el.isConnected) return;
     tip.replaceChildren(...helpNodes(text, doc));
-    tip.classList.toggle('hhWide', /⟪(imgw?|layout):/.test(text));      // a balloon with pictures is wider, so it fits on the screen
+    tip.classList.toggle('hhWide', /⟪(imgw?|layout|ifs):/.test(text));      // a balloon with pictures is wider, so it fits on the screen
     tip.classList.toggle('hhLayoutBig', el.dataset?.helpLayout === '1');      // a Where on the vessel? name: the Vessel Layout large enough to read
     tip.classList.toggle('hhBig', el.dataset?.helpBig === '1');      // a large warning (Panel Updates entry 29: the Remove button of an Interface)
     tip.classList.toggle('hhHasLinks', linkify(tip, doc) > 0);      // hot spots: the mouse may go into the balloon to click one

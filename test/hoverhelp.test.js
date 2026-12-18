@@ -83,6 +83,13 @@ console.log('hoverhelp ok');
   const w = hn('Fits:⟪imgw:help_pictures/Tab_1600x900_on_1920x1040_Screen.png⟫Too big:⟪img:help_pictures/Red_Pump_Label.png⟫', doc).filter(x => x.tag === 'img');
   if (w.length !== 2 || w[0].className !== 'hhPic hhPicWide' || w[1].className !== 'hhPic') throw new Error('wide picture');
   if (w[0].src !== '/media?path=' + encodeURIComponent('help_pictures/Tab_1600x900_on_1920x1040_Screen.png')) throw new Error('wide picture path');
+  // ⟪ifs:⟫ the Importer's own Interfaces table, then the words (OakBarn Brewery, 2026-12-18, the Interface column on the Floats page)
+  const { setIfsPic } = await import('../public/hoverhelp.js');
+  setIfsPic(() => '<table><tr><td>BR</td></tr></table>');
+  const f = hn('⟪ifs:⟫\nThe ID column is something new in Skynet.', doc);
+  if (f[0].tag !== 'div' || f[0].className !== 'hhIfs' || !/BR/.test(f[0].innerHTML)) throw new Error('Interfaces table');
+  if (f[1]?.textContent !== 'The ID column is something new in Skynet.') throw new Error('no empty line under the table');
+  setIfsPic(null);
   console.log('hover help pictures ok');
 }
 // hot spots (Rule 2.49, OakBarn Brewery 2026-11-11): words with their own Help page are links, longer words first, once per topic
