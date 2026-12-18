@@ -110,6 +110,8 @@ export const PANEL_ANALOG = [PICK, ...kindList(ANALOG_SENSOR_KINDS.filter(k => k
 export const PANEL_VALVE_TYPES = [PICK, ['electric', 'Electro_Mechanical (switched by its pin)'], ['manual', 'Manual (turned by hand: a Process shows a pop-up and waits for Done)']];
 export const PANEL_DIRECTIONS = [PICK, ['electric', 'Heating'], ['cool', 'Cooling']];
 export const PANEL_CONTACTS = [PICK, ...POT_FLOAT_NC];
+// the Contact column's Hover Help (OakBarn Brewery, 2026-12-18, his Floats page picture, word for word): each choice drawn as it looks
+export const CONTACT_TIP = '⟪btn:Normally Open⟫ The Float is made when the Float is floated.\n⟪btn:Normally Closed⟫ The Float is made when the Float is no longer floated.';
 // the Panel's kind of Device for a choice above: [words, type, Type ID, settings]
 export const panelKind = words => [...DIGITAL_INPUT_KINDS, ...TEMP_PROBE_KINDS, ...ANALOG_SENSOR_KINDS].find(([l]) => l === words) ?? null;
 const findKind = (kinds, test) => kinds.find(k => test(k[3] ?? {}, k[0]))?.[0] ?? '';
@@ -155,7 +157,7 @@ export const PART_PAGES = [
   // only the Contact reaches Skynet (OakBarn Brewery, 2026-12-16: "Make sure that the Float Type and Contact are updated in Skynet Panel"):
   // it is the Float's Active Low (Normally Closed = Active Low); the Panel's Float / level switch has no Float type, so it is not asked
   { kind: 'float', title: 'Floats', one: 'Float', fields: [
-    { k: 'contact', name: 'Contact', list: PANEL_CONTACTS }] },
+    { k: 'contact', name: 'Contact', list: PANEL_CONTACTS, colHelp: CONTACT_TIP }] },
   { kind: 'din', title: 'Digital Inputs (DIN)', one: 'Digital Input', fields: [
     { k: 'input', name: 'Device type', list: PANEL_INPUTS }] },
   // Other items: Label, Show, Belongs on and Import only; the old Skynet type box did not reach Skynet (OakBarn Brewery, 2026-12-16)
