@@ -49,7 +49,7 @@ assert.deepEqual(brew.startedBy, [widget.name], 'the Process Widget that starts 
 assert.equal(bru.scripts[1].text, ''); assert.equal(bru.scripts[1].lines, 0);
 assert.deepEqual(bru.elements.map(e => [e.name, e.as]), [['HLT Light', 'device'], ['gblTimerOn', 'global'], ['Set Temp', 'global'], ['gblS_Note', 'global'], ['Start Button', 'widget'], ['Ding', 'widget']]);
 // the Globals sort and names, suggestions for the later Globals step (OakBarn Brewery, 2026-12-17)
-assert.equal(bru.version, 2);
+assert.equal(bru.version, 3);
 assert.deepEqual(bru.elements.filter(e => e.as === 'global').map(e => [e.name, e.shown, e.typable, e.scriptUses, e.suggest, e.suggestName]), [
   ['gblTimerOn', true, false, 1, 'both', 'gB_TimerOn'], ['Set Temp', true, true, 0, 'widget', 'gV_Set~Temp'], ['gblS_Note', false, false, 0, 'leave out', 'gS_Note']]);
 assert.equal(bru.elements[1].value, 'true');

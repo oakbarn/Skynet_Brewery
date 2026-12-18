@@ -2006,6 +2006,10 @@ button.insCat::after { content: '▾'; color: #9a9a9a; font-size: .85em; margin-
 
 /* 🔧 Fix before next Brew Day: the Process Error Log (Rule 10.13) */
 dialog.errLogDlg { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh - 60px); border: 2px solid var(--line); border-radius: 14px; }
+dialog.ownImportDlg { width: min(1100px, calc(100vw - 32px)); }
+.ownImportBody .tickLine { display: block; margin: 4px 0; }
+.ownImportBody table.itemTable input[type=text] { width: 14em; }
+.ownImportBody td.num { text-align: center; }
 .errLogDlg .bar { display: flex; align-items: center; gap: 8px; }
 .errAdd { display: flex; gap: 8px; margin: 8px 0; }
 .errAdd .errIssue { flex: 1; min-width: 0; }

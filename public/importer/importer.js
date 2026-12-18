@@ -12,6 +12,7 @@ import { glossBold, GLOSSARY } from './glossary.js';
 import { setHoverDelay } from '../hoverhelp.js';
 import { VESSEL_USES } from '../vesselpot.js';
 import { skynetIfaceName } from './ifacename.js';
+import { cleanApiName, apiNameKey, apiNameProblem, API_NAME_MAX, voiceFromLabel } from '../apiname.js';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -622,7 +623,7 @@ function tell(title, html, { skip = false } = {}) {
 // ---- The Widget pages (OakBarn Brewery, 2026-11-08: "After Your Tabs, add pages for all Widgets, with a category for each Skynet Widget
 // type. Import all BruControl Application Elements ... as Skynet equivalent Widgets"): first every Skynet Widget type and what came in
 // as one, then a page for each kind found, with the same Display Name, tick, Label and Show columns as the items.
-const SKYNET_WIDGETS = [['Timer Widget', 'Timer'], ['Alarm Widget', 'Alarm'], ['Boolean Widget', 'Toggle Switch'], [PROCESS_WIDGET_WORD, 'Script'], ['Value Widget', ''],
+const SKYNET_WIDGETS = [['Timer Widget', 'Timer'], ['Alarm Widget', 'Alarm'], ['Boolean Widget', 'Toggle Switch'], ['Button Widget', 'Button'], [PROCESS_WIDGET_WORD, 'Script'], ['Value Widget', ''],
   ['Graph Widget', 'Chart'], ['Time Widget', ''], ['DateTime Widget', ''],
   ['Code Value Widget', ''], ['Text Widget', ''], ['Label Widget', ''], ['Picture Widget', ''], ['Sound Player Widget', ''], ['Video Widget', ''], ['Manual Valve Widget', ''],
   ['Manual Pump Widget', ''], ['Override button Widget', '']];
@@ -951,7 +952,7 @@ function steps() {
   // need to go into a sandbox as we will use them later in Skynet or a separate program to transfer the BruControl Workspaces and Scripts
   // to Skynet"): the second row (Skip, Tabs, Inspectors, Switches, Timers, Alarms, Summary) is no longer walked. Their code stays for that
   // later use (Skynet_Private Sandbox/Importer/Later_Pages.md); what they would have set keeps the Importer's first guesses
-  return [['if'], ['id'], ['widgets', 0], ...assign, ...parts, ...charts, ...(empty.has('other') && !here('other') ? [] : [pg('other')]), ['items'], ['skynet']];
+  return [['if'], ['id'], ['widgets', 0], ...assign, ...parts, ...charts, ...(empty.has('other') && !here('other') ? [] : [pg('other')]), ['items'], ['voices'], ['skynet']];
 }
 const skippable = () => false;
 const stepAt = () => steps().findIndex(([s, i]) => s === state.sub5 && (i == null || i === (s === 'parts' ? state.partPage ?? 0 : state.wPage ?? 0)));
@@ -969,7 +970,7 @@ const forward = () => goStep(stepAt() + 1);
 // The small steps of Boards and Tabs, at the top of the page, to jump to (OakBarn Brewery, 2026-11-08): any step already reached
 const stepName = ([s, i]) => s === 'if' ? 'Interfaces' : s === 'id' ? 'IDs' : s === 'tabs' ? 'Tabs' : s === 'widgets' ? (i ? widgetPages()[i - 1] : 'Widgets')
   : s === 'items' ? 'Interface/Ports' : s === 'parts' ? PART_PAGES[i].title : s === 'vessels' ? 'Vessels' : s === 'assign' ? 'Assign' : s === 'skip' ? 'Skip'
-  : s === 'charts' ? 'Charts' : s === 'skynet' ? 'Skynet' : 'Summary';
+  : s === 'charts' ? 'Charts' : s === 'skynet' ? 'Skynet' : s === 'voices' ? 'Voice Commands' : 'Summary';
 function drawJump5() {
   const nav = $('#jump5'); if (!nav) return;
   if (state.sub5 === 'busy' || !state.r) { nav.innerHTML = ''; return; }
@@ -998,12 +999,12 @@ function esp32Note(list) {
 const stepTitle = which => which === 'if' ? 'The Interfaces (boards) we found' : which === 'id' ? 'The ID column: new in Skynet' : which === 'tabs' ? 'Your Tabs (workspaces)'
   : which === 'widgets' ? ((state.wPage ?? 0) ? `${widgetPages()[state.wPage - 1] === 'Inspectors' ? 'BruControl Inspectors' : widgetPages()[state.wPage - 1] === 'Charts' ? 'Your Charts' : `Your Widgets: ${widgetPages()[state.wPage - 1]}`} (${state.wPage} of ${widgetPages().length})` : 'Your Widgets (BruControl Application Elements)')
   : which === 'vessels' ? 'Your vessels' : which === 'items' ? 'Interface/Ports: the items on each Interface' : which === 'assign' ? 'Assign: the items Skynet did not know'
-  : which === 'skip' ? 'Skip' : which === 'skynet' ? 'Skynet' : which === 'charts' ? 'Your Charts' : which === 'sum' ? 'Summary'
+  : which === 'skip' ? 'Skip' : which === 'skynet' ? 'Skynet' : which === 'voices' ? 'Voice Commands: what you say to Alexa, Google Home or Siri' : which === 'charts' ? 'Your Charts' : which === 'sum' ? 'Summary'
   : which === 'parts' ? (() => { const l = steps().filter(([x]) => x === 'parts'), n = l.findIndex(([, i]) => i === (state.partPage ?? 0)); return `Your ${PART_PAGES[state.partPage ?? 0].title} (${n + 1} of ${l.length})`; })() : 'Boards and Tabs';
 function sub5(which) {
   $('#convBody').oninput = null; $('#convBody').onchange = null;
   state.sub5 = which;
-  document.body.classList.toggle('wideStep', ['vessels', 'parts', 'items', 'widgets', 'assign'].includes(which));      // the wide tables get the whole window
+  document.body.classList.toggle('wideStep', ['vessels', 'parts', 'items', 'widgets', 'assign', 'voices'].includes(which));      // the wide tables get the whole window
   // the page's own Back and Next walk the small steps; on the ID step Next is Accept
   for (const id of ['#next5', '#next5a']) { $(id).classList.toggle('hidden', which === 'busy'); $(id).textContent = which === 'sum' ? 'Export ▶' : ACCEPTS.includes(which) && !NEXT_ONLY.includes(which) && !(which === 'widgets' && (!(state.wPage ?? 0) || widgetPages()[state.wPage - 1] === 'Inspectors')) ? 'Accept ▶' : 'Next ▶'; }      // the first Widgets page only informs, and the Inspectors page may be skipped: Next
   // Skip ▶ (OakBarn Brewery markup, 2026-12-15: "All the Dialogs on the second line get a Skip button except Summary where the skip
@@ -1132,6 +1133,11 @@ function sub5(which) {
   }
   // the Skip page (OakBarn Brewery markup, 2026-12-15: "Create a SKIP Dialog ... it basically explains that all the next dialogs can be
   // skipped"); its words are to come
+  // Voice Commands (OakBarn Brewery markup, 2026-12-18: "Check for Duplicate Labels and allow right here a different Voice Command or a
+  // different Dialog that follows with Voice Command with the Tick Boxes and for any Duplicates Highlight in Red with Tick Box Off"; he
+  // picked its own dialog after Interface/Ports): every item and Widget being imported, its Voice Command (made from its Label) in a box
+  // and a tick. A Voice Command on two rows is red on both, and the later row starts unticked; unticked = no Voice Command (Rule 6.18)
+  if (which === 'voices') { voicesPage(box); return; }
   // the Skynet page (OakBarn Brewery markup, 2026-12-16), the last page: his words; Next exports the file
   if (which === 'skynet') {
     box.innerHTML = `<div class="card skipText skynetText">${SKYNET_TEXT}</div>`;
@@ -1229,7 +1235,68 @@ for (const id of ['#next4', '#next4a']) $(id).onclick = async () => {
   }
   convert();
 };
-const ACCEPTS = ['id', 'tabs', 'widgets', 'items', 'parts', 'vessels', 'assign', 'skip', 'charts', 'skynet'];
+// ---- Voice Commands page (Rule 15.4; Rule 6.18: a Voice Command is unique across Devices and Widgets) ----
+const voiceItems = () => {
+  const keep = state.keepTabs ?? new Set((state.r?.tabs ?? []).map(t => t.name));
+  return [...(state.r?.portItems ?? []).filter(e => ifOn(e.device) && (!e.tab || keep.has(e.tab))), ...(state.r?.appItems ?? []).filter(e => keep.has(e.tab))].filter(e => !skipOf(e));
+};
+const voiceOf = e => { const v = pickOf(e)?.voice; return typeof v === 'string' ? v : voiceFromLabel(labelOf(e)); };
+// first visit: a Voice Command already on an earlier row starts unticked (the first one keeps it), a bad one too
+function voiceStart(list) {
+  const seen = new Set();
+  for (const e of list) {
+    const p = (state.itemPicks ??= {})[itemKey(e)] ??= { label: labelOf(e) };
+    const k = apiNameKey(voiceOf(e));
+    if (typeof p.voiceOn !== 'boolean') p.voiceOn = !!k && !seen.has(k) && !apiNameProblem(voiceOf(e));
+    if (p.voiceOn && k) seen.add(k);
+  }
+}
+// red: a Voice Command on two rows (ticked or not), or one Skynet can't use; returns the ticked rows still clashing or bad
+function voiceMarks(box) {
+  const rows = [...box.querySelectorAll('tr[data-item]')], count = new Map(), bad = [];
+  const val = r => r.querySelector('.itemVoice').value, on = r => r.querySelector('.itemVoiceOn').checked;
+  for (const r of rows) { const k = apiNameKey(val(r)); if (k) count.set(k, (count.get(k) ?? 0) + 1); }
+  const onCount = new Map(); for (const r of rows) { const k = apiNameKey(val(r)); if (k && on(r)) onCount.set(k, (onCount.get(k) ?? 0) + 1); }
+  for (const r of rows) {
+    const k = apiNameKey(val(r)), prob = val(r).trim() ? apiNameProblem(val(r)) : null, dup = k && count.get(k) > 1;
+    r.classList.toggle('voiceDup', !!(dup || prob));
+    r.querySelector('.voiceWhy').textContent = prob ? prob.replace(/^API_Name:?\s*/, '') : dup ? (on(r) ? 'Also on another row' : 'Same as another row: off') : '';
+    if (on(r) && (prob || (k && onCount.get(k) > 1) || !k)) bad.push(r);
+  }
+  return bad;
+}
+function voicesPage(box) {
+  const list = voiceItems(); voiceStart(list); saveProgress();
+  const where = e => e.device ? `${esc(e.device)} ${esc(String(e.port ?? ''))}` : 'Widget';
+  box.innerHTML = `<div class="card"><p>Each item and Widget you are importing, with its <b>Voice Command</b>: the words you say to Alexa, Google Home
+      or Siri, as in "Turn on Red Pump". It starts as the item's Label. Change it here if you like, or untick <b>Voice</b> so the item has none.</p>
+    <p>Each Voice Command must be <b>Unique</b>. One that is on two rows is shown in <span class="voiceRedWord">red</span>; the first row keeps it
+      and the others start unticked. Give one of them different words and tick it again, or leave it unticked. You can change them all later in Skynet.</p>
+    <table class="itemTable voiceTable"><tr><th>#</th><th>Label</th><th>Interface and Port</th><th>Skynet Name</th>
+      <th title="The words you say to Alexa, Google Home or Siri for this item">Voice Command${colNote('Starts as the Label; change it if you like')}</th>
+      <th title="Ticked: the item gets this Voice Command. Unticked: it has none">Voice${colNote('Ticked: it has a Voice Command')}</th><th></th></tr>
+    ${list.map((e, n) => { const k = esc(itemKey(e)); return `<tr data-item="${k}"><td class="n">${n + 1}</td><td>${esc(labelOf(e))}</td><td class="nowrap">${where(e)}</td><td>${nameCell(e)}</td>
+      <td><input type="text" class="itemVoice" data-item="${k}" maxlength="${API_NAME_MAX}" value="${esc(voiceOf(e))}" aria-label="Voice Command of ${esc(labelOf(e))}" title="The words you say for this item. Letters, numbers and spaces."></td>
+      <td class="c"><input type="checkbox" class="itemVoiceOn" data-item="${k}"${pickOf(e)?.voiceOn ? ' checked' : ''} aria-label="${esc(labelOf(e))} has a Voice Command" title="Ticked: it has this Voice Command. Unticked: it has none."></td>
+      <td class="voiceWhy small"></td></tr>`; }).join('')}</table></div>`;
+  voiceMarks(box);
+  box.oninput = box.onchange = ev => {
+    const t = ev.target, p = t.dataset?.item && state.itemPicks?.[t.dataset.item]; if (!p) return;
+    if (t.classList.contains('itemVoice')) p.voice = t.value;
+    if (t.classList.contains('itemVoiceOn')) p.voiceOn = t.checked;
+    voiceMarks(box); saveProgress();
+  };
+  // Accept: a ticked row may not share its Voice Command with another ticked row, be blank, or be one Skynet can't use (one red pop-up)
+  state.accept = async () => {
+    const bad = voiceMarks(box);
+    if (!bad.length) return forward();
+    await ask('Voice Commands to fix', `<p>${bad.length} ticked row(s) have a Voice Command that is blank, on another ticked row, or one Skynet can't use. They are in red.</p><p>Change the words, or untick <b>Voice</b> on that row.</p>`, '✔ Acknowledge', null, true);
+    bad[0].querySelector('.itemVoice').focus();
+  };
+}
+// what the Export sends: each imported item's Voice Command by its key ('' = none)
+const voicesSent = () => Object.fromEntries(voiceItems().filter(e => typeof pickOf(e)?.voiceOn === 'boolean').map(e => [itemKey(e), pickOf(e).voiceOn ? cleanApiName(voiceOf(e)) : '']));
+const ACCEPTS = ['id', 'tabs', 'widgets', 'items', 'voices', 'parts', 'vessels', 'assign', 'skip', 'charts', 'skynet'];
 const NEXT_ONLY = ['assign', 'skip', 'charts', 'skynet'];
 // the Skip page's words: the slot for OakBarn Brewery's text (2026-12-15: "I will provide the text for the skip dialog later after it is
 // built so just add a slot for the text"); until then a short stand-in
@@ -1292,7 +1359,7 @@ $('#saveBtn').onclick = async () => {
     const r = await api('POST', '/api/save', { file: state.sel, name: $('#schemaName').value, connect: withDetails(connectState() ?? { vessels: state.connect?.parts?.vessels ?? [], chains: state.connect?.chains ?? [], fermenters: state.connect?.fermenters ?? [], places: {} }),
       keepIfs: [...(state.keepIfs ?? new Set(state.r.interfaces.filter(d => d.items).map(d => d.name)))],
       ifNames: Object.fromEntries(state.r.interfaces.map(d => [d.name, state.ifNames?.[d.name] ?? skynetIfaceName(d.name, (state.ids ?? {})[d.name] || d.id)])),
-      keepTabs: [...(state.keepTabs ?? [])], tabsPicked: !!state.keepTabs, parts: partsToSave() });
+      keepTabs: [...(state.keepTabs ?? [])], tabsPicked: !!state.keepTabs, parts: partsToSave(), voices: voicesSent() });
     const box = $('#saveResult');
     box.innerHTML = `<p>✅ Exported <b>${esc(r.file)}</b> in <code>${esc(r.folder)}</code>, and the same file as <b>${esc(r.latest)}</b> (the Setup Interview opens ${esc(r.latest)} by itself).</p>
       <p>${r.interfaces} Interfaces, ${r.tabs} Tabs, ${r.items} items on a board port, ${r.placeholders} Placeholders${r.warnings ? `, ${r.warnings} notes for the report` : ''}.</p>

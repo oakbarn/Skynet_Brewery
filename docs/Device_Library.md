@@ -405,9 +405,12 @@ Since Rule 5.30 (2026-11-05): the same size as the TC Pipe Fittings Widget tee o
 | Analog input, raw reading | AI | raw | scale / offset |
 | Pressure transducer 0.5-4.5 V | Pres | 0.5-4.5V | 0-30 psi |
 | Level transmitter 4-20 mA | Level | 4-20mA | 0-30 gal |
+| Volume sensor (pressure in the vessel, 0-5 V) | Vol | 0-5V | 0-100 L (set from your vessel's calibration) |
+| Flow meter 4-20 mA (magnetic, e.g. IFM SM6004) | FlowA | 4-20mA | 0-25 L/min |
 | pH probe board (two-point calibration) | PH_Met | twoPoint | raw 410 = pH 7, raw 560 = pH 4 |
 
-- **Port:** analog pin A0-A15 (54-69), or ADS1115 channel 0-3 (port ADS0-ADS3). Vol is also a Type ID here.
+- **Port:** analog pin A0-A15 (54-69), or ADS1115 channel 0-3 (port ADS0-ADS3). Vol (Volume sensor) and FlowA (Analog flow meter: reads the rate only, no running total) are Type IDs here.
+- A 4-20 mA meter on a 5 V board pin needs a resistor from the pin to ground (250 ohm gives 1-5 V; a 240 ohm one works with its calibration). A 0-5 V sensor on a 3.3 V board needs a voltage divider.
 - **Settings:**
   - Inline in a pipe (gets IN and OUT IPs): on / off
   - Interface; Read by: board or ads1115; Pin or ADS1115 channel

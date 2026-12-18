@@ -1207,6 +1207,7 @@
  "Analog input (plain)": "Analog input (simple)",
  "Pressure": "Pressure",
  "Level": "Level",
+ "Analog flow meter (reads the rate, e.g. 4-20 mA)": "Débitmètre analogique (lit le débit, par ex. 4-20 mA)",
  "Volume": "Volume",
  "pH meter": "pH meter",
  "Flow meter": "Flow meter",
@@ -2451,5 +2452,12 @@
  "The name the file gets in media/Audio/Hops. Letters, numbers, _ - and . only": "Le nom que le fichier prend dans media/Audio/Hops. Lettres, chiffres, _ - et . seulement",
  "Copy this file to the Brain with the name in Save as, and pick it": "Copier ce fichier sur le Brain avec le nom de Save as, et le choisir",
  "Hear it": "L'écouter",
- "Empty all your answers and start the Setup Interview fresh with the newest file from the Importer.": "Vider toutes vos réponses et recommencer le Setup Interview à neuf avec le fichier le plus récent de l'Importer."
+ "Empty all your answers and start the Setup Interview fresh with the newest file from the Importer.": "Vider toutes vos réponses et recommencer le Setup Interview à neuf avec le fichier le plus récent de l'Importer.",
+ "Make a new Schema from the one you have, with your own Tabs and your Scripts as Processes from your .brucfg import. The Schema you have is not changed.": "Crée un nouveau Schéma à partir de celui que vous avez, avec vos propres Onglets et vos Scripts en Processus depuis votre import .brucfg. Le Schéma que vous avez n'est pas modifié.",
+ "The new Schema's name. It starts as your .brucfg file's name; change it to what you like.": "Le nom du nouveau Schéma. Il commence avec le nom de votre fichier .brucfg ; changez-le comme vous voulez.",
+ "Your new Schema starts as a copy of this one: its vessels, Interfaces, manifolds, pipes and Processes. This Schema itself is not changed.": "Votre nouveau Schéma commence comme une copie de celui-ci : ses cuves, Interfaces, collecteurs, tuyaux et Processus. Ce Schéma lui-même n'est pas modifié.",
+ "Brought in as a new Tab, with its items where they were. An item on the same Port as one in the Schema you start from shows that one (a Clone).": "Importé comme un nouvel Onglet, avec ses éléments là où ils étaient. Un élément sur le même Port qu'un élément du Schéma de départ montre celui-ci (un Clone).",
+ "Turned into a Process by fixed rules. A line Skynet can't read yet is kept as a comment marked ⚠ for you to fix.": "Changé en Processus par des règles fixes. Une ligne que Skynet ne sait pas encore lire est gardée en commentaire marqué ⚠, à corriger.",
+ "gGlobal: a value only Processes use. Both: a gGlobal shown on its Tab. Widget: shown on its Tab for you to see or type. Leave out: not brought in.": "gGlobal : une valeur que seuls les Processus utilisent. Both : une gGlobal montrée sur son Onglet. Widget : montrée sur son Onglet pour la voir ou la taper. Leave out : pas importée.",
+ "The gGlobal's name. It starts with its Kind (gV_ gS_ gT_ gD_ gB_), which tells Skynet it is a gGlobal.": "Le nom de la gGlobal. Il commence par son Type (gV_ gS_ gT_ gD_ gB_), qui dit à Skynet que c'est une gGlobal."
 }

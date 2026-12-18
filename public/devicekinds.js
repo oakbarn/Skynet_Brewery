@@ -36,6 +36,8 @@ export const ANALOG_SENSOR_KINDS = [
     ['Analog input, raw reading (scale / offset)', 'analogIn', 'AI', { signal: 'raw' }],
     ['Pressure transducer 0.5-4.5 V (5 V hobby type)', 'analogIn', 'Pressure', { signal: '0.5-4.5V', rangeLow: 0, rangeHigh: 30, units: 'psi', precision: 1 }],
     ['Level transmitter 4-20 mA', 'analogIn', 'Level', { signal: '4-20mA', rangeLow: 0, rangeHigh: 100, units: 'L', precision: 1 }],      // new items start in metric (Rule 2.59)
+    ['Volume sensor (pressure in the vessel, 0-5 V)', 'analogIn', 'Volume', { signal: '0-5V', rangeLow: 0, rangeHigh: 100, units: 'L', precision: 1 }],
+    ['Flow meter 4-20 mA (magnetic, e.g. IFM SM6004)', 'analogIn', 'FlowA', { signal: '4-20mA', rangeLow: 0, rangeHigh: 25, units: 'L/min', precision: 1 }],
     ['pH probe board (two-point calibration)', 'analogIn', 'pH', { signal: 'twoPoint', cal1Raw: 410, cal1Value: 7, cal2Raw: 560, cal2Value: 4, units: 'pH', precision: 2 }],
     ['Flow meter (hall sensor, e.g. YF-S201)', 'flowMeter', 'Flow', { pulsesPerUnit: 450, units: 'L', precision: 2 }],      // the YF-S201 data sheet: 450 pulses per liter
 ];

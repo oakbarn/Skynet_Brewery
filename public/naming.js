@@ -34,7 +34,7 @@ const T = {
   PWM: 'PWM (plain)', Valve_L: 'Low Temperature Proportional Valve', Valve_H: 'High Temperature Proportional Valve',
   P_Pump: 'Pump speed', P_Fan: 'Fan speed', P_Mtr: 'Motor speed', P_LED: 'LED / light dimmer', AO: 'Analog output 0-10 V / 4-20 mA (plain)',
   // analog inputs and the rest
-  AI: 'Analog input (plain)', Pres: 'Pressure', Level: 'Level', Vol: 'Volume', PH_Met: 'pH meter', FlowM: 'Flow meter', Scale: 'Scale (load cells)',
+  AI: 'Analog input (plain)', Pres: 'Pressure', Level: 'Level', Vol: 'Volume', FlowA: 'Analog flow meter (reads the rate, e.g. 4-20 mA)', PH_Met: 'pH meter', FlowM: 'Flow meter', Scale: 'Scale (load cells)',
   Step: 'Stepper motor',
   // the Hydrometer Device (OakBarn Brewery, 2026-11-09, Rule 6.25): a Tilt or any other hydrometer, on a virtual port 200, 201 ...
   Hydro: 'Hydrometer (Tilt, Tilt Pro, iSpindel, RAPT Pill or any other)',
@@ -56,7 +56,7 @@ export const TYPE_CODES = {
   pwmOut: list('PWM H_Element Valve_L Valve_H Pump Fan Mtr LED', PWM_OWN),
   analogOut: list('AO H_Element Valve_L Valve_H Pump Fan Mtr', AO_OWN),
   digitalIn: list('DI Float DIN PB Toggle Latch FlowSw Intlk EStop Leak Count'),
-  analogIn: list('AI Pres Level Vol PH_Met'),
+  analogIn: list('AI Pres Level Vol FlowA PH_Met'),
   flowMeter: list('FlowM'),
   scale: list('Scale'),
   stepper: list('Step'),
@@ -70,7 +70,7 @@ export const isDevice = el => !!el && Object.hasOwn(TYPE_CODES, el.type);
 export const typeCodes = el => TYPE_CODES[el?.type] ?? [];
 
 // The Device Type ID a new Device starts with: from its kind (pump, valve ...), its probe, or the Add menu entry it came from
-const BY_HINT = { Float: 'Float', FlowSw: 'FlowSw', PB: 'PB', Toggle: 'Toggle', Pulse: 'DIN', Interlock: 'Intlk', Count: 'Count', Pressure: 'Pres', Level: 'Level', pH: 'PH_Met' };
+const BY_HINT = { Float: 'Float', FlowSw: 'FlowSw', PB: 'PB', Toggle: 'Toggle', Pulse: 'DIN', Interlock: 'Intlk', Count: 'Count', Pressure: 'Pres', Level: 'Level', pH: 'PH_Met', Volume: 'Vol', FlowA: 'FlowA' };
 const NTC_BY_OHM = { 5000: '5KNTC', 10000: '10KNTC', 50000: '50KNTC', 100000: '100KNT' };
 function tempCode(el) {
   const s = el.sensor || 'ds18b20';

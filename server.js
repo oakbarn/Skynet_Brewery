@@ -54,6 +54,7 @@ import { cleanTransfers, cleanFirst, cleanLowFactor, isTank } from './public/tra
 import { cleanSets, twiceNamed } from './public/manifoldsets.js';      // Manifold Sets (Rule 16.17)
 import { pushRateGlobals } from './lib/xferglobals.js';
 import { importFolder, listSchemaFiles, listJsonFiles, IMPORT_LATEST, readSchemaFile } from './lib/importer.js';
+import { ownImportSummary, mergeOwnImport } from './lib/ownimport.js';
 import { isMediaFile, writeMediaFiles, mediaFileName } from './lib/importmedia.js';
 import { portsFromFile } from './public/importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
 import { THEME_KEYS, forceLookOnTabs, restoreTabs } from './public/themes.js';
@@ -609,7 +610,7 @@ function needRole(p, m) {
   if (p === '/ui/mqtt') return m === 'GET' ? 'viewer' : 'admin';     // MQTT and voice settings: everyone sees the list, admins change it
   if (p.startsWith('/ui/config')) return 'admin';      // Config Editor: the whole config, API key included
   if (/^\/ui\/schemas\/[a-z0-9-]+\/export$/.test(p)) return 'admin';   // Schema.json: Save as .json file
-  if (p.startsWith('/ui/schemas/import') || p === '/ui/schemas/mediabeside' || p === '/ui/schemas/putmedia') return 'admin';   // Schema.json: Open a Schema file (Brewing\\Import), and its pictures and sounds
+  if (p.startsWith('/ui/schemas/import') || p === '/ui/ownimport' || p === '/ui/schemas/mediabeside' || p === '/ui/schemas/putmedia') return 'admin';   // Schema.json: Open a Schema file (Brewing\\Import), and its pictures and sounds
   if (p.startsWith('/ui/filemove/')) return 'admin';   // File Move: copies files onto the Brain
   if (p.startsWith('/ui/skynetpics/')) return 'admin';
   if (p.startsWith('/ui/musicpack/')) return 'admin';   // Get Music Pack: copies the pack's sounds from GitHub onto the Brain
@@ -1361,6 +1362,29 @@ async function route(req, res) {
     if (pick && url.searchParams.get('media') !== '0') { try { const mf = JSON.parse(fs.readFileSync(path.join(importFolder(ROOT), mediaFileName(pick)), 'utf8')); if (isMediaFile(mf)) media = putMedia(mf); } catch { /* no Media file beside it */ } }
     if (url.searchParams.get('load') === '1') schemas.load(made.id);
     return ok(res, { ...schemaView(), made, processes: procs, media, draft: got.draft, warnings: got.warnings.slice(0, 200), warningCount: got.warnings.length });
+  }
+  // ☰ Menu > Import my Tabs and Processes (OakBarn Brewery, 2026-12-18; lib/ownimport.js): the Importer's file the Setup Interview opened
+  // (brewDefaults.importPorts.file), or a Path. GET: its Tabs, Scripts and Globals, and the Schemas to start from. POST: a NEW Schema, a
+  // copy of the base one with the Tabs and the Scripts (as Processes) added; nothing else is changed. Admin only.
+  if (p === '/ui/ownimport' && (m === 'GET' || m === 'POST')) {
+    if (me.role !== 'admin') return fail(res, 403, 'Only an admin can do that');
+    const b = m === 'POST' ? await jsonBody(req) : {};
+    const want = String((m === 'POST' ? b.path : url.searchParams.get('path')) || store.config.brewDefaults?.importPorts?.file || path.join(importFolder(ROOT), IMPORT_LATEST)).trim();
+    if (!/\.json$/i.test(want)) return fail(res, 400, 'Give the Path of the Importer\'s .json file');
+    let file; try { file = JSON.parse(fs.readFileSync(path.resolve(want), 'utf8').replace(/^\uFEFF/, '')); } catch (e) { return fail(res, 404, e instanceof SyntaxError ? 'That file is not a Skynet Schema file (it is not JSON).' : `There is no file at ${path.resolve(want)}`); }
+    let sum; try { sum = ownImportSummary(file); } catch (e) { return fail(res, 400, e.message); }
+    if (m === 'GET') return ok(res, { path: path.resolve(want), ...sum, schemas: schemas.list().map(x => ({ id: x.id, name: x.name, active: x.active })), active: schemas.active?.id ?? null });
+    const baseId = String(b.base || schemas.active?.id || '');
+    if (!schemas.has(baseId)) return fail(res, 400, 'Pick the Schema to start from');
+    const name = String(b.name ?? '').trim() || sum.name;
+    const base = dropKeys(schemas.exportSchema(baseId).schema);
+    let got; try { got = mergeOwnImport(base, file, { tabs: b.tabs, scripts: b.scripts, globals: b.globals, globalNames: b.globalNames, takenProcesses: engine.names(), source: String(file.source || '').split(/[\\/]/).pop() }); }
+    catch (e) { return fail(res, 400, e.message); }
+    const made = schemas.addFromFile({ ...got.schema, name, title: name }, { from: path.basename(want) });
+    const written = [], failed = [];
+    for (const x of got.processes) { try { engine.write(x.name, x.text); written.push(x.name); } catch (e) { failed.push(`${x.name} (${e.message})`); } }
+    if (written.length) engine.renumber();
+    return ok(res, { ...schemaView(), made, report: got.report, processes: got.processes.map(x => ({ name: x.name, script: x.script, marked: x.marked })), failed });
   }
   let sc = /^\/ui\/schemas\/([a-z0-9-]+)(?:\/(load|backup|backups|restore|version|export|clone))?$/.exec(p);
   if (sc) {

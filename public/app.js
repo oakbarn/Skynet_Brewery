@@ -4406,7 +4406,7 @@ function updateEl(name) {
 async function setProp(name, prop, value) { try { await api('POST', '/ui/set', { name, prop, value }); } catch (e) { toast(e.message, true); } }
 
 // ---- tap / click actions (mouse or touch screen) ----
-// tap: default | none | toggle | dialog | script | workspace (shown as "tab"),   tapTarget: element / script / tab (default = itself)
+// tap: default | none | toggle | on | dialog | script | workspace (shown as "tab"),   tapTarget: element / script / tab (default = itself)
 function tapAction(e) {
   if (e.tap && e.tap !== 'default') return e.tap;
   switch (e.type) {
@@ -4472,6 +4472,8 @@ async function doTap(e) {
   }
   if (act === 'none' || act === 'hold') return;          // push and hold buttons work on press / release (below)
   if (act === 'pulse') { const t = elByName(targetName); if (t && isBoolEl(t)) setProp(t.name, boolProp(t), true); return; }
+  // ON only (a .brucfg Button, Rule 15.5): a tap turns it ON, a tap while it is ON does nothing, a Process turns it OFF
+  if (act === 'on') { const t = elByName(targetName); if (t && isBoolEl(t) && !isOn(t.name)) setProp(t.name, boolProp(t), true); return; }
   if (act === 'acknowledge') { if (S.values[e.name]?.active) setProp(e.name, 'active', false); else if (e.type === 'alarm' && e.alarmClass) setProp(e.name, 'active', true); return; }      // an Alarm Widget's hidden .toggle (Rule 7.21): a click turns it Off, or On
   if (act === 'manual') return manualDialog(elByName(targetName) || e);
   if (act === 'workspace') { if (S.config.workspaces.some(w => w.name === targetName)) { wsName = targetName; renderTabs(); renderWs(); } return; }
@@ -13495,7 +13497,7 @@ const F = {
     // the Image block (Fritz, 2026-10-29): Background #, Back Colour, and Image Path 1-3, each with OPEN and a box to type a path in
     ['background', 'Background #', 'bgnum', null, false, 'b'], ['bgColor', 'Back Colour', 'color', null, false, 'b'],
     ['backpath', 'Image Path 1', 'imgopen', 1, false, 'b'], ['backpath_2', 'Image Path 2', 'imgopen', 2, false, 'b'], ['backpath_3', 'Image Path 3', 'imgopen', 3, false, 'b'], ['visibility', 'Visible (off = hidden on the Tab; a Process: name.visible = true)', 'vis'], ['hidden', 'Hidden, locked (on = stays hidden even when Visible is on; a Process: name.hidden = true)', 'bool'], ['hideValue', 'Hide value / text', 'bool'], ['look', 'Look', 'sel', ['normal', 'led', 'lcd', 'dark', 'button', 'indicator']], ['digits', 'Digits shown (a Gauge)', 'num', null, false, false, { tip: 'Empty: as many as needed.' }], ['fontSize', 'Value font size', 'num'],
-    ['tap', 'When tapped', 'sel', ['default', 'none', 'toggle', ['hold', 'push button (ON only while held; outputs and switches)'], 'dialog', ['script', 'process'], ['workspace', 'tab']]], ['tapTarget', 'Tap target (Device, Widget, process or tab)', 'text', null, false, false, { tip: 'Empty: itself.' }], ['confirm', 'Ask before changing (ON / OFF buttons)', 'bool'],
+    ['tap', 'When tapped', 'sel', ['default', 'none', 'toggle', ['hold', 'push button (ON only while held; outputs and switches)'], ['on', 'ON only (a tap turns it ON; a Process turns it OFF)'], 'dialog', ['script', 'process'], ['workspace', 'tab']]], ['tapTarget', 'Tap target (Device, Widget, process or tab)', 'text', null, false, false, { tip: 'Empty: itself.' }], ['confirm', 'Ask before changing (ON / OFF buttons)', 'bool'],
     ['_tb', 'Text boxes (its Name and its Value). Default = the ☰ Menu > Default tab.', 'head'],
     ['foreColor', 'Fore color (all its text)', 'color'], ['backColor', 'Back color (behind all its text)', 'color'], ['align', 'Alignment (all its text)', 'sel', TB_ALIGN_CHOICES],
     ['nameFontFamily', 'Name font', 'sel', FONTS], ['nameFontSize', 'Name font size (px)', 'num', null, false, false, { tip: 'Empty: Default.' }],
@@ -23348,6 +23350,8 @@ function menuItems(list, go) {
   if (can('admin') && !S.importBuild) list.append(item('🍺 Sample Schemas', guard(openSamples), { title: 'Pick a ready-made brewery Schema to start from. Your own Schemas are kept.' }));
   // 🔨 Add Vessel (OakBarn Brewery, 2026-12-07: "But an Add Vessel on the Menu for a new one"): the Setup Interview's vessel questions, for a new vessel
   if (can('admin') && !S.importBuild) list.append(item('🔨 Add Vessel', guard(menuAddVessel), { title: 'Add a new vessel with the Setup Interview\'s questions: its size, Outlet, Tangential Inlet, Temperature Probe, Heating, Sparge Return ... It is built on the 🔨 Build Tab.' }));
+  // 📥 Import my Tabs and Processes: only once an Importer's file has been opened (OakBarn Brewery, 2026-12-17: "only if the user has imported a BruControl file")
+  if (can('admin') && !S.importBuild && S.config.brewDefaults?.importPorts?.file) list.append(item('📥 Import my Tabs and Processes', guard(ownImportDialog), { title: 'Make a new Schema from the one you have, with your own Tabs and your Scripts as Processes from your .brucfg import. The Schema you have is not changed.' }));
   if (can('admin') && !S.importBuild) list.append(item('🧭 Setup Interview', guard(() => setupInterview()), { title: 'Ask the Setup questions again: Units, Help language, your airport and Elevation, Brewer Level, Brewer Type, Yeast Starter, pipe and hose sizes. Starts on your saved answers; nothing changes until ✔ Finish.' }));
   list.append(item('🐞 Report a Bug', () => reportDialog({}), { title: 'Tell OakBarn Brewery about a bug, on GitHub or by email. Your Skynet version and browser are filled in.' }));
   list.append(item('⭐ Request a Feature', guard(requestFeature), { title: 'Ask the OakBarn Brewery team for a new feature (a Patron perk)' }));
@@ -28342,6 +28346,80 @@ async function importSchemaFile() {
   else { S.schemas = await api('GET', '/ui/schemas'); renderSchemaPick(); toast(`Schema "${r.made.name}" added. Pick it in the Schema list to load it.`); }
   alert(lines.join('\n'));
 }
+// ☰ Menu > 📥 Import my Tabs and Processes (OakBarn Brewery, 2026-12-18, spelling fixed: "convert [the] Workspaces to Tabs and his
+// Scripts to Processes. The vessels and all that were in the original import and Schema will be the basis ... use the name of the .brucfg
+// as the default, but allow the user to change it before merging"). Shown once an Importer's file has been opened (the Setup Interview's
+// import). Four pages: 1 the new Schema's name and the Schema it starts from, 2 the Tabs and Scripts to bring, 3 each Global, 4 the result.
+// A NEW Schema is made; the one it starts from is never changed (Rule 9.17). The server does the work (lib/ownimport.js, fixed rules).
+const OWN_TIPS = {
+  name: 'The new Schema\'s name. It starts as your .brucfg file\'s name; change it to what you like.',
+  base: 'Your new Schema starts as a copy of this one: its vessels, Interfaces, manifolds, pipes and Processes. This Schema itself is not changed.',
+  tab: 'Brought in as a new Tab, with its items where they were. An item on the same Port as one in the Schema you start from shows that one (a Clone).',
+  script: 'Turned into a Process by fixed rules. A line Skynet can\'t read yet is kept as a comment marked ⚠ for you to fix.',
+  becomes: 'gGlobal: a value only Processes use. Both: a gGlobal shown on its Tab. Widget: shown on its Tab for you to see or type. Leave out: not brought in.',
+  gname: 'The gGlobal\'s name. It starts with its Kind (gV_ gS_ gT_ gD_ gB_), which tells Skynet it is a gGlobal.',
+};
+async function ownImportDialog() {
+  const sum = await api('GET', '/ui/ownimport');
+  const w = { page: 1, name: sum.name, base: sum.active ?? sum.schemas[0]?.id ?? '', tabs: new Set(sum.tabs.map(t => t.name)), scripts: new Set(sum.scripts.map(x => x.id)),
+    globals: Object.fromEntries(sum.globals.map(g => [g.id, g.suggest])), gnames: Object.fromEntries(sum.globals.map(g => [g.id, g.suggestName])), result: null };
+  const d = h('dialog', { class: 'errLogDlg ownImportDlg', 'data-nomenu': true });
+  d.addEventListener('close', () => d.remove()); document.body.append(d);
+  const tick = (on, fn, tip) => h('input', { type: 'checkbox', checked: on, title: tip, onchange: ev => fn(ev.target.checked) });
+  const draw = () => {
+    const close = h('button', { type: 'button', onclick: () => d.close() }, 'Close');
+    const back = h('button', { type: 'button', disabled: w.page === 1 || w.page === 4, onclick: () => { w.page--; draw(); } }, '◀ Back');
+    const next = h('button', { type: 'button', class: 'primary', hidden: w.page >= 3, onclick: () => { if (w.page === 1 && !w.name.trim()) return toast('Give the new Schema a name', true); w.page++; draw(); } }, 'Next ▶');
+    const make = h('button', { type: 'button', class: 'primary', hidden: w.page !== 3, onclick: guard(async () => {
+      make.disabled = true;
+      try {
+        w.result = await api('POST', '/ui/ownimport', { path: sum.path, name: w.name.trim(), base: w.base, tabs: [...w.tabs], scripts: [...w.scripts], globals: w.globals, globalNames: w.gnames });
+        S.schemas = { active: w.result.active, list: w.result.list }; renderSchemaPick(); w.page = 4; draw();
+      } finally { make.disabled = false; }
+    }) }, '✔ Make the Schema');
+    let body;
+    if (w.page === 1) {
+      const nm = h('input', { type: 'text', value: w.name, maxlength: 80, title: OWN_TIPS.name, oninput: ev => { w.name = ev.target.value; } });
+      const bs = h('select', { title: OWN_TIPS.base, onchange: ev => { w.base = ev.target.value; } }, ...sum.schemas.map(x => h('option', { value: x.id, selected: x.id === w.base }, x.name + (x.active ? ' (loaded now)' : ''))));
+      body = [h('p', {}, `From ${sum.path}: ${sum.tabs.length} Tab${sum.tabs.length === 1 ? '' : 's'}, ${sum.scripts.length} Script${sum.scripts.length === 1 ? '' : 's'} and ${sum.globals.length} Global${sum.globals.length === 1 ? '' : 's'}.`),
+        h('label', { class: 'tickLine', title: OWN_TIPS.name }, 'New Schema name ', nm),
+        h('label', { class: 'tickLine', title: OWN_TIPS.base }, 'Start from ', bs),
+        h('p', { class: 'muted' }, OWN_TIPS.base + ' Your Tabs and Scripts are then added to the new Schema. Nothing is added until you click ✔ Make the Schema on page 3.')];
+    } else if (w.page === 2) {
+      body = [h('h4', {}, 'Tabs'), h('p', { class: 'muted' }, OWN_TIPS.tab),
+        ...sum.tabs.map(t => h('label', { class: 'tickLine', title: OWN_TIPS.tab }, tick(w.tabs.has(t.name), on => { on ? w.tabs.add(t.name) : w.tabs.delete(t.name); }), ` ${t.name} (${t.items} item${t.items === 1 ? '' : 's'})`)),
+        h('h4', {}, 'Scripts to Processes'), h('p', { class: 'muted' }, OWN_TIPS.script + ' Auto Start is never turned on: start a Process yourself once it is checked.'),
+        ...sum.scripts.map(x => h('label', { class: 'tickLine', title: OWN_TIPS.script }, tick(w.scripts.has(x.id), on => { on ? w.scripts.add(x.id) : w.scripts.delete(x.id); }), ` ${x.name} (${x.lines} line${x.lines === 1 ? '' : 's'}${x.autoStart ? ', was Auto Start' : ''})`))];
+    } else if (w.page === 3) {
+      const row = g => h('tr', {}, h('td', {}, g.name), h('td', { class: 'muted' }, g.display || ''), h('td', {}, g.tab), h('td', { class: 'num' }, String(g.scriptUses)),
+        h('td', {}, h('select', { title: OWN_TIPS.becomes, onchange: ev => { w.globals[g.id] = ev.target.value; } }, ...OWN_GLOBAL_CHOICES.map(([v, l]) => h('option', { value: v, selected: w.globals[g.id] === v }, l)))),
+        h('td', {}, h('input', { type: 'text', value: w.gnames[g.id], maxlength: 60, title: OWN_TIPS.gname, oninput: ev => { w.gnames[g.id] = ev.target.value; } })));
+      body = sum.globals.length ? [h('p', { class: 'muted' }, 'Each Global starts on what its use suggests. ' + OWN_TIPS.becomes),
+        h('table', { class: 'itemTable' }, h('tr', {}, ...['Global', 'Display Name', 'Tab', 'Used by Scripts', 'Becomes', 'gGlobal name'].map(x => h('th', {}, x))), ...sum.globals.map(row))]
+        : [h('p', {}, 'No Globals in this file.')];
+    } else {
+      const r = w.result, rp = r.report, marked = r.processes.reduce((n, x) => n + x.marked.length, 0);
+      body = [h('p', {}, `Schema "${r.made.name}" made. ${rp.tabs.length} Tab${rp.tabs.length === 1 ? '' : 's'} added (${rp.tabs.map(t => t.from === t.to ? t.to : `${t.from} as ${t.to}`).join(', ')}), ${rp.itemsAdded} item${rp.itemsAdded === 1 ? '' : 's'}, ${rp.devicesShared.length} shown as a Clone of the same Device in the Schema you started from.`),
+        rp.interfacesAdded.length ? h('p', {}, `Interfaces added: ${rp.interfacesAdded.join(', ')}.`) : null,
+        h('h4', {}, `Processes (${r.processes.length})`),
+        h('p', { class: 'muted' }, marked ? `${marked} line${marked === 1 ? '' : 's'} marked ⚠ need you: open the Process and search for ⚠. Test each Process with Testing on before a real brew.` : 'Test each Process with Testing on before a real brew.'),
+        ...r.processes.map(x => h('div', {}, `${x.name}: `, x.marked.length ? `${x.marked.length} line${x.marked.length === 1 ? '' : 's'} marked ⚠` : 'no lines marked')),
+        rp.autoStartLeft.length ? h('p', { class: 'muted' }, `Auto Start was on for ${rp.autoStartLeft.join(', ')}: add ${rp.autoStartLeft.length === 1 ? 'it' : 'them'} to Auto Start once checked.`) : null,
+        r.failed.length ? h('p', { class: 'bad' }, `Not saved: ${r.failed.join('; ')}`) : null,
+        ...rp.notes.map(n => h('p', { class: 'muted' }, n)),
+        h('div', { class: 'bar' }, h('button', { type: 'button', class: 'primary', onclick: guard(async () => {
+          if (!await okToSwitch(r.made.name, 'Loading the Schema')) return;
+          await api('POST', `/ui/schemas/${r.made.id}/load`); d.close(); await afterSchemaSwitch(`Schema "${r.made.name}" loaded`);
+        }) }, 'Load it now'))].filter(Boolean);
+    }
+    d.replaceChildren(h('div', { class: 'bar' }, h('h3', {}, `📥 Import my Tabs and Processes · ${w.page} of 4`), h('span', { class: 'spacer' }),
+      h('span', { class: 'dlgBtnGroup' }, back, next, make, close, h('button', { type: 'button', class: 'boxX', title: 'Close', 'aria-label': 'Close', onclick: () => d.close() }, '✕'))),
+      h('div', { class: 'ownImportBody' }, ...body));
+  };
+  d._btnOrder = true;
+  draw(); d.showModal();
+}
+const OWN_GLOBAL_CHOICES = [['gGlobal', 'gGlobal'], ['both', 'Both'], ['widget', 'Widget'], ['leave out', 'Leave out']];
 window.addEventListener('beforeunload', ev => { if (cfgDirty || dirty) { ev.preventDefault(); ev.returnValue = ''; } });
 
 // Started by the BruControl Importer's Launch Skynet (OakBarn Brewery, 2026-12-17: "Launched from Skynet Importer", a toast when it opens):
