@@ -5817,6 +5817,18 @@ can make a video widget and maybe have the Sound Icon turn on both Sound and Vid
   was kept (2026-12-17): Off = silent videos, not stopped.
 - Every screen plays its own copy (as with sounds), so screens can be a second or two apart. The Brain sends videos in parts (HTTP
   ranges), which Safari and iPhones need.
+- **At the boil** (OakBarn Brewery, 2026-12-18: "I want the ein zwei g'suffa mp4 to play at the start of boil taking most of the
+  screen"; "And again at the end of the Boil"): **Play at the start of the boil** (`.boilStart`) and **Play at the end of the boil**
+  (`.boilEnd`). The **Brain** plays them by itself, as it runs the hop alerts (Skynet back house), so no Process line is needed and
+  every Schema and Manual mode get it: the start is when a Process starts the boil timer (`start_hop_alerts` on a timer,
+  `skn_Boil_Timer`, or the Brew Process's Boil timer pick); the end is when that timer runs out (a timer that counts up: at the boil
+  time). A boil stopped early (Stop (all off), New Brew Day) plays nothing at the end. A line in the Process's Output says which played.
+- **Big screen** (`.bigScreen`): while it plays it fills most of the screen, over every Tab and page; pop-ups stay above it. It closes
+  when the video ends (not Repeat) or with one click on it, and the Widget stops on every screen.
+- **Skynet's boil video:** every Tab with a Start Brew Day button gets the Video Widget **Ein, zwei, g'suffa** (wgt_VID_Ein~Zwei~Gsuffa,
+  videos/Skynet/Skynet_Ein_Zwei_Gsuffa.mp4, start and end of the boil, Big screen) once, when the Brain starts and when a Schema or
+  sample is loaded (lib/boilvideo.js, like the New Brew Day, Rule 16.16). The Tab is marked, so one the brewer deleted is not put back;
+  a Tab that already has a boil video gets none. Swap the video in its Properties for your own.
 **Both programs:** BruControl had no video, so the Importer has nothing to convert. Help 257.
 
 ## 8. Sign-in and roles
@@ -10477,3 +10489,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-17: Rule 1.30 changed (OakBarn Brewery: "gS_Gobbly_Gook = 3 This should not throw and error and be equivalent to gS_Gobbly_Gook = "3""): a number put into a String gGlobal becomes its text (`gS_GobblyGook = 3` is `gS_GobblyGook = "3"`), at Check and at run time; no more `"" +` tip. Help 145 and French. (thread "Offer Fix or Ignore on Process errors")
 - 2026-12-17: Rule 10.14 changed (OakBarn Brewery: "The error message in a code should allow for the user to provide an immediate fix or ignore"; "And the fix should re run the code from the fix point including the fix"): the red error pop-up has a box with the line for an Admin; ✔ Save and run from line N saves the fixed line only when the whole Process passes the Check and runs it from that line with the fix. A Process that did not start (Check error) now gets the same pop-up with Fix, Try again, Start without line N and Ignore. Help 247 and French. (thread "Offer Fix or Ignore on Process errors")
 - 2026-12-17: Rule 5.48 changed (OakBarn Brewery: "make the Grid wider and add more dots"; "Sound Icon and Emergency Off cover Use button. Move the Use and Close Button lower"): the Manifold Grid is 32 x 12 points (was 16 x 10), the Build Tab grows only as far as the points used, and the grid's buttons drop under the Sound and Emergency Off buttons when those would cover them. Help 254 (and French).
+- 2026-12-18: Rule 7.28 changed (OakBarn Brewery: "I want the ein zwei g'suffa mp4 to play at the start of boil taking most of the screen"; "And again at the end of the Boil"): a Video Widget can play by itself at the start and at the end of the boil (the Brain watches the boil timer), Big screen fills most of the screen until it ends or is clicked, and every Tab with a Start Brew Day button gets Skynet's Ein, zwei, g'suffa boil video once. Help 257. Checked against both programs: BruControl had no video. (thread "Play the g'suffa video at start of boil")

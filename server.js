@@ -45,6 +45,7 @@ import { parseWifiReport, hydroFor, decodeBle, hydroForBle } from './public/hydr
 import { importBeerXml } from './lib/beerxml.js';
 import { Control } from './lib/control.js';
 import { addNewBrewDay } from './lib/newbrewday.js';
+import { BoilVideo, addBoilVideo } from './lib/boilvideo.js';      // the boil videos (Rule 7.28)
 import { addManifoldSets, addManifoldIso } from './lib/manifoldcatchup.js';      // Manifold Sets for a Schema saved before them (Rule 16.17)
 import { listSamples, loadSample } from './lib/samples.js';
 import { Schemas, tabLockedMsg } from './lib/schemas.js';
@@ -242,6 +243,8 @@ const catchUpNewBrewDay = () => {
   if (IMPORT_BUILD) return;
   try { const r = addNewBrewDay(store, engine); if (r.widgets.length || r.process) console.log(`New Brew Day added: ${[...r.widgets, ...(r.process ? ['Process BrewDay_New'] : [])].join(', ')}`); }
   catch (e) { console.error(`New Brew Day not added: ${e.message}`); }
+  // the boil video (Rule 7.28, lib/boilvideo.js): "Ein, zwei, g'suffa" beside the Brew Day buttons, once
+  try { const v = addBoilVideo(store); if (v.length) { console.log(`Boil video added: ${v.join(', ')}`); try { broadcast('config', {}); } catch { } } } catch (e) { console.error(`Boil video not added: ${e.message}`); }
   // Manifold Sets (Rule 16.17, lib/manifoldcatchup.js): the Transfer Profile rows of a Schema saved before them get their Skynet Sets, once
   try { const m = addManifoldSets(store); if (m.rows.length) { console.log(`Manifold Sets added: ${m.sets.join(', ') || 'none new'} (Transfer Profile rows: ${m.rows.length})`); try { broadcast('config', {}); } catch { } } }
   catch (e) { console.error(`Manifold Sets not added: ${e.message}`); }
@@ -344,16 +347,29 @@ engine.onRecipe = (cmd, args, by) => {
     const rc = useRecipe(got.recipe);
     return `Recipe "${rc.name}" imported from ${path.basename(f)} (${rc.ingredients.fermentables.length} fermentables, ${rc.ingredients.hops.length} hops, ${rc.ingredients.yeasts.length} yeasts, ${rc.ingredients.miscs.length} misc)`;
   }
-  if (cmd === 'start') return hopAlerts.start(args[0], `Process ${by}`, args[1]);
-  if (cmd === 'stop') return hopAlerts.stop() ? 'Hop alerts stopped' : 'Hop alerts were not running';
+  if (cmd === 'start') { const r = hopAlerts.start(args[0], `Process ${by}`, args[1]); boilVideoStart(hopAlerts.run?.timer, hopAlerts.run?.spm, hopAlerts.run?.sch?.boilTime, by); return r; }
+  if (cmd === 'stop') { boilVideo.stopped(); return hopAlerts.stop() ? 'Hop alerts stopped' : 'Hop alerts were not running'; }
   if (cmd === 'alert') return hopAlerts.sendAlert(args[0], `Process ${by}`);      // hop_alert "Mash" (Rule 17.20)
 };
 // Hop alerts are Skynet back house (OakBarn Brewery, 2026-12-11: "And the prehop warning is skynet back house"; "All Hop warning should
 // work in manual mode"): the Brain runs them by itself. When a Process starts the boil timer (skn_Boil_Timer, or the Brew Process's
 // Boil timer pick) and none are running, the Brain starts them on that timer; its drops hold that Process. They never act on a Device.
+// The boil videos (OakBarn Brewery, 2026-12-18, Rule 7.28, lib/boilvideo.js): a Video Widget with "Play at the start of the boil" On
+// plays when a Process starts the boil timer, one with "Play at the end of the boil" On when that timer runs out. Played by the Brain,
+// so every screen shows it at once; a line in the Process's Output says so.
+const boilVideo = new BoilVideo({ store, timers: engine.brewTimers, clock: () => clock.now(), play: (names, when, by) => {
+  for (const n of names) { try { store.setProp(n, 'active', true, 'script'); } catch { } }
+  if (names.length && by) try { engine.print(by, `Skynet: the ${when === 'start' ? 'start' : 'end'} of the boil plays ${names.join(', ')}`); } catch { }
+  return names;
+} });
+function boilVideoStart(timer, perMinute, boilTime, by) {
+  if (boilTime === undefined || boilTime === null) { try { boilTime = currentRecipe() ? hopAlerts.schedule().boilTime : null; } catch { boilTime = null; } }
+  try { boilVideo.start({ timer, perMinute: perMinute ?? 60, boilTime, by }); } catch (x) { console.error(`Boil video not played: ${x.message}`); }
+}
 engine.on('timerStart', ({ name, process }) => {
   const boil = brewSetup(store.config).fields?.Boil_Timer;
   if (name !== 'skn_Boil_Timer' && name !== boil) return;
+  boilVideoStart(name, 60, undefined, process);
   if (hopAlerts.run || !currentRecipe()) return;
   try { engine.print(process, `Skynet: ${hopAlerts.start(name, `Process ${process}`)}`); } catch (x) { engine.print(process, `Skynet: no hop alerts (${x.message})`); }
 });

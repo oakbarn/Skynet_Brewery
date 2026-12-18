@@ -2624,3 +2624,8 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 .ivImportDlg select.ivWhich.must { border-color: #c0392b; }
 /* Vessel parts' Save at the bottom, laid out as the Interview's Click to proceed line */
 .ivPartsDlg .ivBottomSave { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 14px 0 4px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 1.15em; }
+/* Big screen Video Widget (Rule 7.28): plays over every Tab in most of the screen; one click or its end closes it. Pop-ups stay above it. */
+#vidBig { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .78); cursor: pointer; }
+#vidBig video { width: 90vw; height: 90vh; object-fit: contain; background: #000; border-radius: 6px; box-shadow: 0 0 24px rgba(0, 0, 0, .6); pointer-events: none; }
+#vidBig .vidBigNote { position: absolute; color: #fafafa; font-size: 20px; }
+#vidBig .vidBigNote:empty { display: none; }
