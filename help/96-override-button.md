@@ -22,7 +22,7 @@ Processes run at the same time and on their own: a Brew Process, and a Fire Hose
 
 There is **no Override pop-up**: the Override is always a button on a Tab. Set its **5. Shows** to **Only while its Process waits** and it is on its Tab only while its Process (Any: a running Process) is waiting for you. One press moves it on and the button goes again.
 
-- **By itself:** when a Process has waited 3 seconds in a `wait` or a `sleep`. A wait for a temperature counts: you can see the kettle boiling before it reaches today's Boil Temp and press Override.
+- **By itself:** when a Process has waited 3 seconds in a `sleep` or a `wait` for a time (a Timer). A wait for a temperature or another reading shows the button as **Advance without waiting**: you can see the kettle boiling before it reaches today's Boil Temp and press it. A wait for a person (grain added, a Done) shows no button.
 - **Never by itself inside a loop:** a wait or sleep that a `goto` further down jumps back above (a nested `if` waiting on a valve or a heater) is not safe to skip blindly, so the button does not come by itself.
 - **On demand:** `show_Override` in a Process brings the button up (with an optional text under its Label: `show_Override "Press when the boil is rolling"`), and `hide_Override` takes it away. It also goes when it is pressed or the Process ends. See [Process language](22-process-language).
 - **No button for it:** when a Process waits and no Override button on a Tab is set to it or to Any, its console says so once. Override by voice still works ([MQTT and voice](15-mqtt-and-voice)).

@@ -76,6 +76,7 @@ The Recipe tab and each of its tabs (HOPs, Pre and Post Boil Hops, Drops, Grain,
 - **Calculate** as soon as something on the page changes: it works out the whole Recipe, saves it, then goes to the next tab. A hop with no Actual AAU keeps you on the page, and the warning says which one.
 - **Drops** is read only: **◀ Back** returns to the Hops tab, **Next ▶** goes on.
 - On **Recipe Steps**, the last tab, the button says **✔ Done** (or **Calculate**) and goes back to the Recipe tab.
+- When the Brew Day (PreBrew) opened the Recipe tab to ask for a Recipe, **✔ Done** saves the Recipe and goes back to the Tab you came from, and the Brew Day goes on with its next step. The Brew Day waits for that **✔ Done**: a **Calculate** on the way saves the Recipe but does not start the next step.
 
 You can still open any tab with its button on the Recipe tab.
 

@@ -287,6 +287,33 @@ function boilAskOnStart(name) {
 // A Manual Valve Widget is asked for on a bar at the top instead (not a pop-up that covers the Tab): the valve blinks on its
 // Tab, and clicking it there is the confirm. The Process goes on once it shows the way the Process asked for.
 const mvAsked = g => (S?.valves || []).some(a => a.widget && a.name === g.name);
+// Testing mode (OakBarn Brewery, 2026-12-18: "Also need a way when in testing mode, to restart current process"; "Two Buttons Either
+// One"): while a Testing switch on the Tab showing (wgt_SW_Testing_...) is On, a bar at the bottom left has ↻ Restart Step (the running
+// Process starts again at the start of the step it is on, with its variables) and ↻ Restart Process (it starts over from its first line).
+// The Process is the running one a Process Widget on this Tab starts (the Brew Day), else the first running Process that is not a Looper.
+const TESTING_STEP_TIP = 'Restart Step: the running Process starts again at the start of the step it is on';
+const TESTING_PROC_TIP = 'Restart Process: the running Process stops and starts over from its first line';
+function testingProcess() {
+  const ws = wsName, run = (S?.scripts || []).filter(x => x.state === 'running' && x.cls !== 'looper');
+  const mine = new Set(L()?.graphics?.filter(g => g.workspace === ws && isProcessWidget(g)).map(g => String(g.process ?? '').trim()) ?? []);
+  return run.find(x => mine.has(x.name)) ?? run[0] ?? null;
+}
+function renderTestingBar() {
+  if (!S?.config) return;
+  const on = !editing && !menuTab && (L()?.elements || []).some(e => e.workspace === wsName && /^wgt_SW_Testing_/i.test(e.name) && isOn(e.name));
+  const p = on && can('operator') ? testingProcess() : null;
+  let bar = $('#testingBar');
+  if (!p) { bar?.remove(); return; }
+  const key = `${p.name}|${p.step?.name ?? ''}`;
+  if (bar?.dataset.key === key) return;
+  if (!bar) { bar = h('div', { id: 'testingBar', class: 'testingBar', role: 'toolbar' }); document.body.append(bar); }
+  bar.dataset.key = key;
+  const go = (act, what) => guard(async () => { const r = await api('POST', `/ui/scripts/${encodeURIComponent(p.name)}/${act}`); toast(r?.ok === false ? `${p.name}: ${r.msg}` : `${p.name}: ${what}`, r?.ok === false); });
+  bar.replaceChildren(h('span', { class: 'testingWord' }, `🧪 ${p.name}${p.step?.name ? `: ${p.step.name}` : ''}`),
+    h('button', { type: 'button', title: TESTING_STEP_TIP, onclick: go('restartstep', p.step?.name ? `step "${p.step.name}" again` : 'started over') }, '↻ Restart Step'),
+    h('button', { type: 'button', title: TESTING_PROC_TIP, onclick: go('restart', 'started over') }, '↻ Restart Process'));
+}
+setInterval(renderTestingBar, 500);
 function renderValves(all = []) {
   renderMvAsks(all.filter(a => a.widget || a.free));
   renderReadings(all.filter(a => a.reading));
@@ -455,6 +482,13 @@ const askTabUp = () => (S?.valves || []).some(a => a.free);
 // Open: a Saved Recipe is opened from the library (the Process goes on at once); any other is a NEW Recipe at its Level, and the
 // Recipe tab opens ("Opens the Recipe Tab"). Then a bar at the top says the Process waits until the Recipe is saved (or IMPORTed there).
 let recipeAsked = new Set();      // the asks this screen already opened the Recipe tab for: they show as the bar, not the pop-up
+// the Process (PreBrew) whose Recipe ask opened the Recipe tab: ✔ Done on the last Recipe tab goes back to it (rcFlowBtn)
+let rcForProcess = null;
+// the Process waits until ✔ Done (OakBarn Brewery, 2026-12-18: "The Process needs to pause until that Done is clicked in the recipe"):
+// a Calculate or Save on the way through the Recipe tabs does not let it go on (lib/engine.js recipeHold)
+// the Recipe asks as the Brain has them now (the hold just set shows on the bar)
+const rcAsksNow = list => (S?.valves || []).some(a => a.recipe) ? S.valves.filter(a => a.recipe) : list;
+async function rcHold(a) { rcForProcess = a.process; await api('POST', '/ui/recipe/hold', { process: a.process }); }
 const NO_RECIPE_SAVED = '__saved__', NO_RECIPE_KEEP = '__keep__';
 function renderRecipeAsks(list) {
   recipeAsked = new Set([...recipeAsked].filter(n => list.some(a => a.name === n)));
@@ -465,6 +499,7 @@ function renderRecipeAsks(list) {
     if (!bar) { bar = h('div', { id: 'recipeAskBar', class: 'mvAskBar', role: 'status' }); document.body.append(bar); }
     bar.replaceChildren(...wait.map(a => h('div', { class: 'mvAskRow' },
       h('span', { class: 'valveDo' }, '📋 Recipe: '), h('span', {}, a.oversize ? `Resize it or IMPORT a new one on ☰ Menu > Recipe. The Process ${a.process} goes on once the saved Recipe fits.`
+        : a.hold ? `fill it in on ☰ Menu > Recipe, then press ✔ Done on Recipe Steps. The Process ${a.process} waits until then.`
         : `fill it in and press Save on ☰ Menu > Recipe (or IMPORT one there). The Process ${a.process} goes on once it is saved.`),
       h('button', { onclick: () => openMenuTab('recipe') }, 'Recipe tab'),
       h('button', { title: a.oversize ? 'Show the Brew Day choices again' : 'Show the No Recipe Found choices again', onclick: () => { recipeAsked.delete(a.name); renderRecipeAsks(list); } }, 'Choices'))));
@@ -490,10 +525,10 @@ function renderRecipeAsks(list) {
     if (pick.value === NO_RECIPE_KEEP) { await api('POST', '/ui/valve/confirm', { name: a.name }); d.close(); return; }
     if (pick.value === NO_RECIPE_SAVED) {
       if (!saved.value) return toast('No saved Recipe yet: pick one of the other choices to make one', true);
-      await api('POST', `/ui/recipes/${saved.value}/open`); d.close(); rcView = null; openMenuTab('recipe'); return toast('Recipe opened');
+      await rcHold(a); await api('POST', `/ui/recipes/${saved.value}/open`); d.close(); recipeAsked.add(a.name); rcView = null; rcSub = 'recipe'; openMenuTab('recipe'); renderRecipeAsks(rcAsksNow(list)); return toast('Recipe opened');
     }
     const t = BREWER_TYPES.find(x => x.key === pick.value) || def;
-    await api('POST', '/ui/recipe/new', { level: t.level }); recipeAsked.add(a.name); d.close(); rcView = null; rcSub = 'recipe'; openMenuTab('recipe'); renderRecipeAsks(list);
+    await rcHold(a); await api('POST', '/ui/recipe/new', { level: t.level }); recipeAsked.add(a.name); d.close(); rcView = null; rcSub = 'recipe'; openMenuTab('recipe'); renderRecipeAsks(rcAsksNow(list));
     toast(`New Recipe, ${t.name}`);
   });
   const stopIt = guard(async () => { await api('POST', `/ui/scripts/${encodeURIComponent(a.process)}/stop`); d.close(); });
@@ -507,7 +542,7 @@ function renderRecipeAsks(list) {
         : `The Process ${a.process} waits until a Recipe is opened, IMPORTed or saved.`),
       h('div', { class: 'bar' }, h('span', { class: 'spacer' }),
         // the Recipe Interview (Rule 17.22): the same Recipe, made by answering questions; the Process goes on once it is made
-        who ? h('button', { title: 'Make the Recipe by answering questions, one page at a time (or IMPORT a file)', onclick: guard(async () => { d.close(); recipeAsked.add(a.name); renderRecipeAsks(list); await recipeInterview(); }) }, '🧭 Recipe Interview') : '',
+        who ? h('button', { title: 'Make the Recipe by answering questions, one page at a time (or IMPORT a file)', onclick: guard(async () => { await rcHold(a); d.close(); recipeAsked.add(a.name); renderRecipeAsks(rcAsksNow(list)); await recipeInterview(); }) }, '🧭 Recipe Interview') : '',
         who ? h('button', { class: 'primary', onclick: open }, 'Open ▶') : h('span', { class: 'muted' }, 'An operator or admin must pick one.'))));
   if (!d.open) d.showModal();
   if (a.pick) d.querySelector('button.primary')?.focus();      // it starts on Open ▶, not the ✕ (Rule 2.83)
@@ -519,7 +554,7 @@ function renderRecipeAsks(list) {
 // No brew anyway ("It has to be B because all calculations are based on both the brewery size and the recipe"): the Brew Day goes on
 // only once the Recipe fits.
 function recipeOversizeAsk(d, a, list, who) {
-  const away = () => { recipeAsked.add(a.name); d.close(); rcView = null; rcSub = 'recipe'; };
+  const away = () => { recipeAsked.add(a.name); d.close(); rcView = null; rcSub = 'recipe'; rcForProcess = a.process; };
   const importNew = () => { away(); rcImportNext = true; openMenuTab('recipe'); renderRecipeAsks(list); };
   const resize = () => {
     away(); openMenuTab('recipe'); renderRecipeAsks(list);
@@ -2300,6 +2335,8 @@ function refreshWaterOverrides() { if (!S?.config) return; for (const g of L()?.
 // wait or sleep outside a loop, or show_Override. The text after show_Override shows under its Label.
 const ovrAskOf = g => { const p = String(g?.process ?? '').trim(); return (S?.overrides || []).find(a => !p || a.process === p); };
 const ovrHiddenNow = g => g?.showWhen === 'wait' ? !ovrAskOf(g) : ovrWaitsForWater(g);
+const ADVANCE_WORD = 'Advance without waiting';
+const ADVANCE_TIP = 'Advance without waiting: the Process moves on now, without waiting for the temperature or reading';
 function fillOverride(n, g) {
   n.classList.add('ovr'); place(n, g);
   n.classList.toggle('vhidden', ovrHiddenNow(g));
@@ -2311,7 +2348,10 @@ function fillOverride(n, g) {
   b.style.color = g.color || OVR.color; b.style.backgroundColor = g.panelBg === 'none' ? 'transparent' : g.backColor || OVR.backColor;      // Background None (Rule 18.50 #2)
   const a = (g.align || OVR.align).toLowerCase(); b.style.justifyContent = a === 'left' ? 'flex-start' : a === 'right' ? 'flex-end' : 'center'; b.style.textAlign = a;
   const ask = g.showWhen === 'wait' && ovrAskOf(g);
-  if (ask) { b.style.flexDirection = 'column'; b.style.alignItems = b.style.justifyContent; b.style.justifyContent = 'center'; b.title = `${ask.process} is waiting. One press: it moves on past the wait or sleep that holds it.`; if (ask.text) b.append(h('small', { class: 'ovrAskText' }, ask.text)); }
+  // a wait on a temperature or another reading shows Advance without waiting, not Override (OakBarn Brewery, 2026-12-18: "a different
+  // override button maybe Advance without waiting"); the Brain shows it only on time waits and readings, never on a wait for a person
+  if (ask?.advance) { b.replaceChildren(safetyWord(ADVANCE_WORD)); b.title = ADVANCE_TIP; }
+  if (ask) { b.style.flexDirection = 'column'; b.style.alignItems = b.style.justifyContent; b.style.justifyContent = 'center'; if (!ask.advance) b.title = `${ask.process} is waiting. One press: it moves on past the wait or sleep that holds it.`; if (ask.text) b.append(h('small', { class: 'ovrAskText' }, ask.text)); }
   n.replaceChildren(b);
 }
 // body: { id } of the button pressed (the Brain looks up its Process), or { process }
@@ -27189,13 +27229,32 @@ const GRISTMARK_TIP = 'Opens Gristmark, a free recipe program in the browser (in
 const rcFlowOrder = rc => ['recipe', ...RC_DAUGHTERS.filter(([k]) => levelShowsTab(rc, k)).map(([k]) => k)];
 const rcFlowNext = rc => { const o = rcFlowOrder(rc), i = o.indexOf(rcSub); return i >= 0 && i < o.length - 1 ? o[i + 1] : null; };
 const rcFlowWords = rc => rcPageChanged ? 'Calculate' : rcFlowNext(rc) ? 'Next ▶' : '✔ Done';
+const RC_DONE_PROCESS_TIP = 'Done: saves the Recipe and goes back to the Brew Day Process that asked for it';
 const RC_FLOW_TIP = 'Next goes to the next tab. Once something on this page is changed, Calculate works out the whole Recipe, saves it and goes to the next tab';
 function rcFlowBtn(rc, changed) {
   if (!can('operator')) return '';
-  return h('button', { class: 'rcCalcBtn rcFlowBtn', title: RC_FLOW_TIP, onclick: guard(async () => {
+  return h('button', { class: 'rcCalcBtn rcFlowBtn', title: !rcFlowNext(rc) && rcBackToProcess() ? RC_DONE_PROCESS_TIP : RC_FLOW_TIP, onclick: guard(async () => {
     if (rcPageChanged && !(await rcCalculate(rc, changed))) return;      // a hop with no Actual AAU: it stays (its warning says why)
+    if (!rcFlowNext(rc) && rcBackToProcess()) return rcDoneToProcess();
     rcSub = rcFlowNext(rc) || 'recipe'; rcPageChanged = false; renderMenuPane();
   }) }, rcFlowWords(rc));
+}
+// ✔ Done goes back to the Pre-Brew Process (OakBarn Brewery, 2026-12-18: "Done needs to go back to the pre brew process"). When a
+// Process's Recipe ask (No Recipe Found, New Brew Day, too big) opened the Recipe tab and that Process still runs, Done on the last
+// tab (Recipe Steps) saves the Recipe, which answers the ask so the Process goes on (server.js useRecipe), and closes the Recipe tab
+// back to the Tab it was opened from, where the Process's next step shows. Opened by hand from ☰ Menu, Done goes to the Recipe tab.
+// The Process waits on its ask (held) until this Done, even after a Calculate saved the Recipe on the way.
+const rcHeldProcess = () => (S.valves || []).find(a => a.recipe && a.hold)?.process ?? null;
+const rcProcessName = () => rcHeldProcess() || rcForProcess;
+const rcBackToProcess = () => { const n = rcProcessName(); return !!n && processStatusOf(n)?.state === 'running'; };
+async function rcDoneToProcess() {
+  const name = rcProcessName(), held = (S.valves || []).some(a => a.recipe && a.process === name);
+  // saved even with no change: a NEW Recipe walked through with Next only is still the Recipe the Process waits for
+  if (can('operator') && (profDirty.recipe || held)) { await api('PUT', '/ui/recipe', rcWork); await rcLoad(); }
+  if (can('operator') && held) await api('POST', '/ui/recipe/done', { process: name });      // now the Process goes on
+  rcForProcess = null; rcSub = 'recipe'; rcPageChanged = false;
+  closeMenuTab('recipe');
+  toast(`Recipe saved. Back to the Process ${name}`);
 }
 // a change on the page: its Next becomes Calculate
 function rcFlowChanged() {

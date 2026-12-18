@@ -45,6 +45,7 @@ import { parseWifiReport, hydroFor, decodeBle, hydroForBle } from './public/hydr
 import { importBeerXml } from './lib/beerxml.js';
 import { Control } from './lib/control.js';
 import { addNewBrewDay } from './lib/newbrewday.js';
+import { catchUpFlow } from './lib/flowcatchup.js';
 import { addManifoldSets, addManifoldIso } from './lib/manifoldcatchup.js';      // Manifold Sets for a Schema saved before them (Rule 16.17)
 import { listSamples, loadSample } from './lib/samples.js';
 import { Schemas, tabLockedMsg } from './lib/schemas.js';
@@ -242,6 +243,9 @@ const catchUpNewBrewDay = () => {
   if (IMPORT_BUILD) return;
   try { const r = addNewBrewDay(store, engine); if (r.widgets.length || r.process) console.log(`New Brew Day added: ${[...r.widgets, ...(r.process ? ['Process BrewDay_New'] : [])].join(', ')}`); }
   catch (e) { console.error(`New Brew Day not added: ${e.message}`); }
+  // Brew Day fixes for a BrewDay_Flow already on the Brain (lib/flowcatchup.js): only the exact lines Skynet shipped are changed
+  try { const f = catchUpFlow(engine); if (f.length) console.log(`BrewDay_Flow fixed: ${f.join(', ')}`); }
+  catch (e) { console.error(`BrewDay_Flow not fixed: ${e.message}`); }
   // Manifold Sets (Rule 16.17, lib/manifoldcatchup.js): the Transfer Profile rows of a Schema saved before them get their Skynet Sets, once
   try { const m = addManifoldSets(store); if (m.rows.length) { console.log(`Manifold Sets added: ${m.sets.join(', ') || 'none new'} (Transfer Profile rows: ${m.rows.length})`); try { broadcast('config', {}); } catch { } } }
   catch (e) { console.error(`Manifold Sets not added: ${e.message}`); }
@@ -572,7 +576,7 @@ function setBuildDraft(v) {
   store.writeConfig();
 }
 function needRole(p, m) {
-  if (p === '/ui/set' || p === '/ui/brain/notice' || p === '/ui/flameout/close' || p === '/ui/brain/resume' || p === '/ui/sound/finished' || p === '/ui/hose' || p === '/ui/chiller' || p === '/ui/hold' || p === '/ui/valve/confirm' || p === '/ui/reading' || p === '/ui/override' || p === '/ui/brewprocess/start' || p === '/ui/stopall' || p === '/ui/emergencyoff' || p === '/ui/import/beerxml' || p.startsWith('/ui/recipe') || p === '/ui/log/sets' || /^\/ui\/log\/now\//.test(p) || /^\/ui\/scripts\/[^/]+\/(start|stop|restart|resume)$/.test(p) || p === '/ui/errorstop/close' || p === '/ui/errorstop/hold' || p.startsWith('/ui/errorlog')) return 'operator';
+  if (p === '/ui/set' || p === '/ui/brain/notice' || p === '/ui/flameout/close' || p === '/ui/brain/resume' || p === '/ui/sound/finished' || p === '/ui/hose' || p === '/ui/chiller' || p === '/ui/hold' || p === '/ui/valve/confirm' || p === '/ui/reading' || p === '/ui/override' || p === '/ui/brewprocess/start' || p === '/ui/stopall' || p === '/ui/emergencyoff' || p === '/ui/import/beerxml' || p.startsWith('/ui/recipe') || p === '/ui/log/sets' || /^\/ui\/log\/now\//.test(p) || /^\/ui\/scripts\/[^/]+\/(start|stop|restart|restartstep|resume)$/.test(p) || p === '/ui/errorstop/close' || p === '/ui/errorstop/hold' || p.startsWith('/ui/errorlog')) return 'operator';
   if (p === '/ui/boiltemp/test') return 'operator';      // Get Boil Temperature when the Boil starts (Rule 2.78): a brewer gets the report now
   if (p === '/ui/ports') return 'admin';
   if (p === '/ui/boardtalk') return 'admin';      // Board Talk (Rule 6.27): sending lines to a board is for admins
@@ -1368,6 +1372,9 @@ async function route(req, res) {
     b.brewOn = 'brewOnRef' in b ? brewOnFromBrowser(b.brewOnRef, store.config) : was?.brewOn ?? null;
     useRecipe(b); return ok(res, recipeOut(recipeView(currentRecipe(), store.config.brewDefaults ?? {}, boilProfileOf(currentRecipe()))));
   }
+  // the Recipe tab opened from a Process's Recipe ask holds that Process until ✔ Done on Recipe Steps (Rule 17.27, 2026-12-18)
+  if (p === '/ui/recipe/hold' && m === 'POST') { const b = await jsonBody(req); return ok(res, { held: engine.recipeHold(b.process, true) }); }
+  if (p === '/ui/recipe/done' && m === 'POST') { const b = await jsonBody(req); return ok(res, { done: engine.recipeHold(b.process, false) }); }
   // NEW (Rule 17.11): the Level picked comes with it (the NEW box or the No Recipe Found pop-up, Rule 16.14)
   if (p === '/ui/recipe/new' && m === 'POST') {
     const b = await jsonBody(req).catch(() => ({})), r = newUserRecipe(store.config.brewDefaults ?? {}, brewProfiles.boil.list()), L = RECIPE_LEVELS.find(x => x.level === +b?.level);
@@ -1578,7 +1585,7 @@ async function route(req, res) {
     if (done.length) engine.renumber();
     return ok(res, { copied: done, skipped });
   }
-  s = /^\/ui\/scripts\/([^/]+)(?:\/(start|stop|restart|rename|class|autorestart|order|version|vars))?$/.exec(p);
+  s = /^\/ui\/scripts\/([^/]+)(?:\/(start|stop|restart|restartstep|rename|class|autorestart|order|version|vars))?$/.exec(p);
   if (s) {
     const name = s[1], act = s[2];
     if (act === 'version' && m === 'POST') return ok(res, { version: engine.newVersion(name) });
@@ -1593,6 +1600,8 @@ async function route(req, res) {
       return ok(res, r);
     }
     if (act === 'stop' && m === 'POST') return ok(res, { ok: engine.stop(name) });
+    // Restart Step (Testing mode, 2026-12-18): the running Process starts again at the step it is on, with its variables
+    if (act === 'restartstep' && m === 'POST') return ok(res, await engine.restartStep(name));
     if (act === 'restart' && m === 'POST') return ok(res, await engine.restart(name, 'user'));
     if (act === 'order' && m === 'POST') { const { n } = await jsonBody(req); return ok(res, { order: engine.setOrder(name, n) }); }
     if (act === 'autorestart' && m === 'POST') { const { on } = await jsonBody(req); engine.setAutoRestart(name, !!on); return ok(res); }

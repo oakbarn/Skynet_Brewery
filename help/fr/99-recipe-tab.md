@@ -76,6 +76,7 @@ L'onglet Recette et chacun de ses onglets (HOPs, Pre and Post Boil Hops, Drops, 
 - **Calculate** dès que quelque chose change sur la page : il calcule toute la recette, l'enregistre, puis va à l'onglet suivant. Un houblon sans Actual AAU vous garde sur la page, et l'avertissement dit lequel.
 - **Drops** est en lecture seule : **◀ Back** revient à l'onglet Hops, **Next ▶** continue.
 - Sur **Recipe Steps**, le dernier onglet, le bouton dit **✔ Done** (ou **Calculate**) et revient à l'onglet Recette.
+- Quand le Brew Day (PreBrew) a ouvert l'onglet Recette pour demander une recette, **✔ Done** enregistre la recette et revient à l'onglet d'où vous venez, et le Brew Day continue avec son étape suivante. Le Brew Day attend ce **✔ Done** : un **Calculate** en chemin enregistre la recette mais ne lance pas l'étape suivante.
 
 Vous pouvez toujours ouvrir n'importe quel onglet avec son bouton sur l'onglet Recette.
 
