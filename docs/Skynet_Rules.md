@@ -2493,6 +2493,17 @@ has its **1-Wire Index** in that place instead. No typed Port box with a list un
   Interface and Port (already wired: no Review) and hides that line; Select Port… shows the Interface and Available Ports as above.
   Saving makes the row's Existing Port the file's Port it was saved on (none for any other Port). Every other Port box is as above.
 
+2.86 **A mark on an item hidden under another** (OakBarn Brewery, 2026-12-18: "This was easy to do in BruControl and we need to do
+something so it is not as easy in Skynet. The Boil Timer was on top of the other so never visible. When Skynet is in Build mode, maybe a
+small Icon if a Device or Widget is hidden under another"). In **Edit layout** (every Tab, the Build Tab too), a Device or Widget that
+the items drawn above it cover (8 of every 10 points of it, by one item or several together; Layer Order, Rule 1.29) gets a small
+**👁 mark** (yellow, red ring) on its top left corner, above everything. Its Hover Help says it is hidden and how to bring it up; a
+**click on the mark opens that item's Properties**, where Layer Order 1 puts it on top (or move it). Nothing is moved or changed by
+Skynet; the mark is only a warning, no pop-up (one warning only). Left out: IP markers, IP pipe fittings and Manual Valve Widgets
+(small, on pipes), pipes and hoses, and items with Visible off. Not shown on Brew Day (outside Edit layout) or in 👁 Preview. A
+BruControl Import with an item under another shows the mark the first time its Tab is opened in Edit layout. In code:
+`public/hiddenmark.js` (`hiddenOnes`), `markHidden` in `drawWs`. Help 114. **Both programs:** Panel only (the Importer has no Tabs to draw).
+
 ## 3. Names and file names
 
 3.1 **Device names** follow `InterfaceID_Port_GeneralType@DeviceTypeID_Label_TabID`, **one underscore between the parts** (Fritz, 2026-11-05:
@@ -9407,6 +9418,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-18: Rule 2.86 added (OakBarn Brewery: "The Boil Timer was on top of the other so never visible. When Skynet is in Build mode, maybe a small Icon if a Device or Widget is hidden under another"): in Edit layout a Device or Widget covered by items above it gets a 👁 mark; a click opens its Properties. Help 114. Checked against both programs: Panel only.
 - 2026-12-18: Rule 15.4 bullet added (OakBarn Brewery: duplicate Voice Commands "Highlight in Red with Tick Box Off", as its own dialog): the Importer's Voice Commands page after Interface/Ports; the page's Voice Commands win on export. Help 143 (and French).
 - 2026-12-18: Rule 15.4 and 15.5 changed, Device Library 4.13 (OakBarn Brewery: "Yes to flow meters and Buttons", "There are more than Hall Effect flow meters", his SM6004 wiring, Volume Sensor and Button manual pages): the Importer brings a pulse flow meter (Counter Port) as a Flow meter (pulses per unit = Rate Divider x 60, Units from its Suffix), a Button as a one-way Lighted Button (When tapped: ON only; a Process turns it OFF), and an Analog In that reads a rate as an Analog flow meter (FlowA) or a volume as a Volume sensor (Vol), with its calibrations. Import my Tabs and Processes turns flow meter lines into Skynet ones. New Add menu entries: Volume sensor, Flow meter 4-20 mA. Help 143, 258.
 - 2026-12-18: Rule 15.5 added (OakBarn Brewery: "convert [the] Workspaces to Tabs and his Scripts to Processes ... use the name of the .brucfg as the default, but allow the user to change it before merging"): ☰ Menu > 📥 Import my Tabs and Processes makes a new Schema from the one the Setup Interview built, with the Importer's Workspaces as Tabs (a Device on the same Port shown as a Clone), each Global as picked, and the Scripts as Processes by fixed rules (⚠ on each line still to fix). Rule 15.4: the import file's Globals carry where they stood. Help 258.

@@ -6,7 +6,8 @@ import { DIRS, ARMS, dirOf, onAngle, angledEnd, alongLine, inLine, fitFor, split
 import { watchButtons } from './buttons.js';
 import { attachFind } from './findbar.js';      // Find and Replace in the Process Template editor (Rule 2.65)
 import { openSkySearch, skySearchOpen } from './skysearch.js';      // Ctrl+F: the Skynet search box, this Tab and Help (Rule 2.65, Panel Update 9, item 8)
-import { raise as raiseOnTop } from './ontop.js';      // every pop-up on top of every dialog (Rule 18.53)
+import { raise as raiseOnTop } from './ontop.js';
+import { hiddenOnes } from './hiddenmark.js';      // a 👁 mark on an item hidden under another in Edit layout (Rule 2.86)      // every pop-up on top of every dialog (Rule 18.53)
 import { elementTopic, graphicTopic, barTopic, menuTopic, viewTopic, TAB_SPOT, HOT_SPOTS } from './helpmap.js';
 import { attachAutofill } from './autofill.js';
 import { WATER_PICKS, waterPick, wantsWater, waterVessels, fillProcName, fillProcText, SPG_CAL, spgCalText, freeProcName, waterPlan } from './watertabs.js';      // the Water Tab and the SPG Tab (Rule 16.15)
@@ -949,7 +950,29 @@ function drawWs() {
   if (editing) for (const g of L().graphics.filter(g => g.workspace === w.name && isVDev(g))) ws.append(...flowHots(g, capped));      // Rule 2.41: a flow color hotspot where a pipe joins it
   drawMethodSpots(w);
   markFresh();         // a new item just moved here from the Build Tab glows until clicked (Rule 4.1)
+  markHidden(ws);      // a 👁 mark on a Device or Widget hidden under another (Rule 2.86)
   renderPipes(); fitZoom(); updLockBtn(); renderVbPanel();
+}
+
+// Hidden under another item (Rule 2.86, OakBarn Brewery, 2026-12-18: "The Boil Timer was on top of the other so never visible. When
+// Skynet is in Build mode, maybe a small Icon if a Device or Widget is hidden under another"): in Edit layout, a Device or Widget that
+// the items above it cover (8 of every 10 points of it) gets a small 👁 mark on its top left corner. A click on the mark opens its
+// Properties, where Layer Order 1 puts it on top. IP markers and pipe fittings are left out: they are small and sit on pipes.
+const HIDDEN_TIP = 'Hidden under another item. Click to open its Properties and give it a lower Layer Order (1 = on top), or move it.';
+function markHidden(ws) {
+  ws.querySelectorAll(':scope > .hidMark').forEach(n => n.remove());
+  if (!editing) return;      // Edit layout only
+  const nodes = [...ws.querySelectorAll(':scope > .el, :scope > .gfx')].filter(n => !n.classList.contains('ip') && !n.classList.contains('vhidden') && n.offsetWidth && n.offsetHeight);
+  const items = nodes.map(n => { const r = n.getBoundingClientRect(); return { rect: r, cover: true, check: true }; });
+  for (const i of hiddenOnes(items)) {
+    const n = nodes[i], [kind, id] = refOf(n);
+    const m = h('div', { class: 'hidMark', 'data-help': HIDDEN_TIP }, '👁');
+    m.style.left = (n.offsetLeft + 2) + 'px'; m.style.top = (n.offsetTop + 2) + 'px';
+    m.addEventListener('pointerdown', ev => { ev.stopPropagation(); ev.preventDefault(); });
+    m.addEventListener('dblclick', ev => ev.stopPropagation());
+    m.addEventListener('click', ev => { ev.stopPropagation(); sel = { kind, id }; editItem(kind, id); });
+    ws.append(m);
+  }
 }
 
 // Phones and tablets (Fritz): in Edit layout a finger only picks things, so nothing is moved or resized by accident.
