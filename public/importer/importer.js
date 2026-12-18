@@ -43,6 +43,9 @@ function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.re
 const state = { start: null, folder: '', files: [], sel: '' };
 
 function show(n) {
+  // leaving the Export page (Back, or a page before it to change an answer) resets it: Export the file shows again and the result, with
+  // its Launch Skynet, is hidden until the file is exported again (OakBarn Brewery, 2026-12-18)
+  if (n !== 8 && state.page === 8) { $('#saveResult').classList.add('hidden'); exportShown(true); }
   state.page = n;
   state.reached = Math.max(state.reached ?? 1, n);
   document.body.classList.remove('wideStep');
@@ -1267,7 +1270,7 @@ function withDetails(c) {
 // there"); it comes back when the Schema name is changed or the page is opened again, to export another copy
 // the frozen bars follow the window's width (the top bar and the step strip wrap onto more lines when it is narrow)
 window.addEventListener('resize', () => { for (const [v, id] of [['--headH', '#top'], ['--stepsH', '#steps']]) document.documentElement.style.setProperty(v, `${$(id)?.offsetHeight ?? 0}px`); });
-const exportShown = on => { $('#saveBtn').closest('.buttons').classList.toggle('hidden', !on); };
+function exportShown(on) { $('#saveBtn').closest('.buttons').classList.toggle('hidden', !on); }
 $('#schemaName').addEventListener('input', () => exportShown(true));
 $('#saveBtn').onclick = async () => {
   const b = $('#saveBtn'); b.disabled = true; b.textContent = 'Exporting…';
