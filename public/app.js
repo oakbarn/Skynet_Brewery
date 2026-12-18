@@ -20500,13 +20500,14 @@ function vesselLayoutPop(parts, mrows, redraw) {
 }
 // paras: more words under the first line; side: a second pop-up beside it, with the same buttons; any button closes both
 // (OakBarn Brewery, 2026-12-01, his Close Dialog picture: "Popup side by side. One close, both close")
+// the blue ones open with a round Circle i icon, a white circle with a bold blue i (OakBarn Brewery, 2026-12-18: "make the information i an Icon Circle i")
 function setupPop(color, text, buttons, { paras, side } = {}) {
   return new Promise(res => {
     const p = h('dialog', { class: 'miniDlg setupPop ' + color + (side ? ' setupPopPair' : ''), 'data-nomenu': '' }), end = v => { p.close(); p.remove(); res(v); };
     const bar = () => h('div', { class: 'bar' }, h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' },
       ...buttons.map(([t, v, cls]) => h('button', { type: 'button', ...(cls ? { class: cls } : {}), onclick: () => end(v) }, t)),
       h('button', { type: 'button', class: 'boxX', title: 'Close', 'aria-label': 'Close', onclick: () => end(false) }, '✕')));
-    const first = [bar(), h('p', { class: 'setupPopText' }, (color === 'red' ? '⚠ ' : 'ℹ ') + text), ...(paras || []).map(t => h('p', { class: 'setupPopPara' }, t))];
+    const first = [bar(), h('p', { class: 'setupPopText' }, color === 'red' ? '⚠ ' + text : [h('span', { class: 'setupPopIcon', 'aria-hidden': 'true' }, 'i'), text]), ...(paras || []).map(t => h('p', { class: 'setupPopPara' }, t))];
     if (side) p.append(h('div', { class: 'setupPopPane ' + color }, ...first), h('div', { class: 'setupPopPane ' + color }, bar(), side));
     else p.append(...first);
     p.addEventListener('cancel', ev => { ev.preventDefault(); end(false); });
