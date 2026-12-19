@@ -247,9 +247,12 @@ const schemas = new Schemas(store, { engine, hw, profiles });
 // The Importer's answer to "Will you use Voice Commands?" (OakBarn Brewery, 2026-12-19: "make sure that the Importer No Voice gets carried
 // over to Skynet defaults"; Rule 6.18): the file's top-level voiceCommands true / false becomes Use Voice Commands (brewDefaults.voiceCommands).
 // A file with none leaves it as it is. True when it changed.
+// The Setup Interview's import is not one of these: it gets the file's answer (fileVoice) and puts it on its Voice Commands page only
+// once .brucfg Import is ticked on the Plan (OakBarn Brewery, 2026-12-19: "Did not come over from importer!"; public/app.js importVoiceTake).
+const importVoiceOf = obj => { const v = obj?.voiceCommands ?? obj?.schema?.voiceCommands; return typeof v === 'boolean' ? v : null; };
 function takeImportVoice(obj) {
-  const v = obj?.voiceCommands ?? obj?.schema?.voiceCommands;
-  if (typeof v !== 'boolean' || voiceUsed(store.config) === v) return false;
+  const v = importVoiceOf(obj);
+  if (v === null || voiceUsed(store.config) === v) return false;
   store.config.brewDefaults = { ...(store.config.brewDefaults ?? {}), voiceCommands: v }; store.writeConfig();
   if (!v) try { voiceCurtain(store); } catch (e) { console.error(`Voice Commands not set: ${e.message}`); }
   try { broadcast('config', {}); } catch { }
@@ -1334,7 +1337,7 @@ async function route(req, res) {
     const full = path.resolve(want);
     let raw; try { raw = fs.readFileSync(full, 'utf8'); } catch { return fail(res, 404, `There is no file at ${full}`); }
     // its vessels list too (the Importer's count of the vessels it sees), for the Setup Interview's import
-    try { const obj = JSON.parse(raw.replace(/^\uFEFF/, '')); const voice = takeImportVoice(obj); return ok(res, { ...portsFromFile(obj), ...(voice ? { voiceCommands: voiceUsed(store.config) } : {}), vessels: Array.isArray(obj?.vessels) ? obj.vessels : [] }); } catch (e) { return fail(res, 400, e instanceof SyntaxError ? 'That file is not a Skynet Schema file (it is not JSON).' : e.message); }
+    try { const obj = JSON.parse(raw.replace(/^\uFEFF/, '')); const fileVoice = importVoiceOf(obj); return ok(res, { ...portsFromFile(obj), ...(fileVoice !== null ? { fileVoice } : {}), vessels: Array.isArray(obj?.vessels) ? obj.vessels : [] }); } catch (e) { return fail(res, 400, e instanceof SyntaxError ? 'That file is not a Skynet Schema file (it is not JSON).' : e.message); }
   }
   // the pictures and sounds file beside an Importer's file (<name>_media.json), by its name in the Import folder (file=) or its Path
   // (path=): how many it holds, so the Panel asks once before it puts them in (OakBarn Brewery, 2026-12-16: "a Popup that says media
