@@ -289,6 +289,11 @@ table.grid.empty tbody::after { content: "None yet"; display: block; padding: 6p
 .el.pressed .ledbtn { transform: translateY(2px); box-shadow: 0 1px 0 #111, 0 0 14px 4px rgba(255, 59, 42, .7); }
 /* Boolean Widget Styles (Rule 1.20): Slider and Lighted Button reuse the slider and the lamp above; the Checkbox is a tick box */
 .el.bs-slider .vl, .el.bs-checkbox .vl, .el.bs-lighted .vl { font-size: 13px; flex: none; }
+.el.bs-lighted.lampOnly, #ws .el.bs-lighted.lampOnly { background: transparent !important; border-color: transparent !important; box-shadow: none !important; overflow: visible; justify-content: center; align-items: center; }
+.el.bs-lighted.lampOnly .vl { display: none; }
+.el.bs-lighted.lampOnly { container-type: size; }
+.el.bs-lighted.lampOnly .ledbtn { flex: none; align-self: center; box-sizing: border-box; width: min(100cqw - 8px, 100cqh - 8px); height: auto; max-height: none; min-height: 0; aspect-ratio: 1; margin: 4px; }
+.el.bs-lighted.lampOnly:not(:has(> .nm.hidden)) .ledbtn { width: min(100cqw - 8px, 100cqh - 34px); }
 .el .bschk { flex: none; align-self: center; width: 26px; height: 26px; margin: 2px 0 6px; border: 3px solid #555d66; border-radius: 4px; background: #FAFAFA; position: relative; }
 .el.on .bschk { border-color: var(--ok); background: var(--ok); }
 .el.on .bschk::after { content: "\2713"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #FAFAFA; font-weight: 700; font-size: 18px; }

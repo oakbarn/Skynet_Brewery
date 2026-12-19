@@ -20,6 +20,11 @@ Chacun d'eux qui a un état ON / OFF, sauf le Widget Manual Valve, est un **Bool
 Lighted Button, Push Button, Pulse Button et LED. Chacun est **son propre Widget**, donc son aspect est fixé : un Slider est toujours un
 Slider. Ses Properties montrent lequel c'est (Widget Type, lecture seule). Pour un autre aspect, ajoutez celui-là depuis **Boolean ➕**.
 
+Un **Lighted Button** a un **Style** sous son Graphic : **Button** (la lampe dans sa boîte, avec ses mots ON / OFF) ou **Lamp only**
+(seulement la lampe rouge ronde, sans boîte ni mots). Un appui le met sur ON ou OFF dans les deux cas. Choisir Lamp only éteint le Label ;
+rallumez **Label Visible** pour le montrer. Le bouton **Advance** du Brew Day des exemples est un Lighted Button Lamp only : quand il
+apparaît, cliquez sur la lampe pour continuer.
+
 Voyez un Widget Boolean avec un **Linked Device** (Device lié) comme un **Clone de ce Device** pour ce qu'il fait, avec l'aspect d'un Switch,
 d'un Slider, d'une LED, etc. Mettez un Slider sur n'importe quel Tab, liez-le à la pompe d'empâtage, et il allume et éteint la pompe sans Process.
 

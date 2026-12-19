@@ -232,6 +232,14 @@ Slider, Checkbox and Lighted Button tap like a Switch. device_controlled is call
 picked, any Boolean Widget **acts like a Clone of that Device** on any Tab, with no Process. The BruControl Import turns a Toggle
 Switch into the Boolean Widget picked in its **Becomes** column (Switch to start) and can set its Linked Device (Rule 15.4). (thread
 "Add Boolean Widget styles and linking", Help 112)
+**Lighted Button Style** (OakBarn Brewery, 2026-12-18, his red lamp picture: "Could this be a style of Lighted Button (no Box and
+Label optional"; "Style Choice and it is fine Not labeled"): a Lighted Button's Properties have a **Style** list under its Graphic:
+**Button** (to start: the lamp in its box with its ON / OFF words) or **Lamp only** (just the round lamp, no box and no words; it
+fills its Width and Height). Either way a tap turns it ON or OFF. Picking Lamp only turns Label Visible off (it can be turned back
+on). It is still a Lighted Button, so its look as a sub-Widget stays fixed. `lightedStyle`: '' Button, 'lamp' Lamp only. The Brew Day
+**Advance** switch (`wgt_SW_Advance_<Tab>`) is a Lighted Button, Lamp only, 60 x 60, in the samples ("In the 3 vessel sample, replace
+the advance switch with a lighted Button style Lamp"); a Schema saved before gets it once on Brain start or load (lib/advancelamp.js),
+only when it is still exactly as shipped. Its name stays, so BrewDay_Flow and looper_Advance_Switch still find it. Help 112.
 
 1.21 **Universal Properties** (Fritz, 2026-11-02): every Device, Widget and Semi_Widgets_Device has the same Properties and
 Process attributes: Name (Suggested Name, user may edit), Label, Show Label, Rich Text properties, Embedded Rich Text Codes,
@@ -9500,6 +9508,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-19: Rule 1.20 bullet added (OakBarn Brewery: "Could this be a style of Lighted Button (no Box and Label optional"; "Style Choice and it is fine Not labeled"; "In the 3 vessel sample, replace the advance switch with a lighted Button style Lamp"): a Lighted Button has a Style list, Button or Lamp only (just the round lamp, no box, no words, Label off); the samples' Brew Day Advance switch is a Lighted Button, Lamp only, keeping its name; saved Schemas get it once on load. Help 112 (and French). Checked against both programs: Panel only (the Importer makes a Lighted Button in the Button Style).
 - 2026-12-19: Rule 6.18 (OakBarn Brewery: "It could be a Default in the MQTT Section Use Voice Commands, If No, never show the user anything about voice commands"): Use Voice Commands (Settings > MQTT and voice, Setup Interview right after the Units); No hides every Voice Command box and the Brain keeps them Unique behind the curtain with a number and the hidden voiceFix; Yes later lists them in one pop-up; the Importer's voiceCommands answer is read on import. Help 15, 144, 248 (and French). Checked against both programs.
 - 2026-12-18: Rule 2.86 added (OakBarn Brewery: "The Boil Timer was on top of the other so never visible. When Skynet is in Build mode, maybe a small Icon if a Device or Widget is hidden under another"): in Edit layout a Device or Widget covered by items above it gets a 👁 mark; a click opens its Properties. Help 114. Checked against both programs: Panel only.
 - 2026-12-19: Rule 15.4 bullet added: Will you use Voice Commands? (Yes / Not now in the blue Labels pop-up; Not now = no Voice Commands page, numbered behind the curtain with voiceFix, voiceCommands in the file for Skynet's defaults). Help 143 (and French).

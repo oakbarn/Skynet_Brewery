@@ -3468,6 +3468,9 @@ function buildEl(e) {
   if (e.type === 'switch' && !SWITCH_LOOKS.includes(boolStyleOf(e)) && e.sliderLayer) { n.classList.add('swLayer1'); n.append(h('div', { class: 'slider layer1', title: 'One click toggles it ON or OFF' }, h('div', { class: 'knob' }))); }
   if (bst === 'checkbox') n.append(h('div', { class: 'bschk' }));
   if (bst === 'lighted') n.append(h('div', { class: 'ledbtn' }));
+  // Lamp only (OakBarn Brewery, 2026-12-18, his red lamp picture: "Could this be a style of Lighted Button (no Box and Label optional"):
+  // just the round lamp, no box and no ON / OFF words; a tap anywhere on it turns it ON or OFF, as before
+  if (bst === 'lighted' && e.lightedStyle === 'lamp') n.classList.add('lampOnly');
   if (btnKind(e) === 'pushbutton' || btnKind(e) === 'momentary') n.append(h('div', { class: 'ledbtn' }));
   if (vkKind(e) === 'list') {        // gGlobal List: pick the Text, the element gets that choice's Value
     const s = h('select', { class: 'vksel', ...(editing || e.readOnly ? { disabled: true } : {}) }, ...(e.items || []).map(i => h('option', { value: String(i.value) }, i.text || String(i.value))));
@@ -14890,6 +14893,8 @@ const SEMI_TEXT_POP = { title: 'Text when off', fields: [['offText', 'Text when 
 // The Boolean Widgets follow the Hose Bib Model ("Recheck dialogs", Rule 18.50 #3, #5): State (the Switch and the LED, which hold an
 // ON / OFF state), then the Hose Bib's order: Graphic, Picture, Overlay with Database and .API ⬢ on its line, its own boxes, X Y Width
 // Height on one line, the Widget Type last. "A Switch has an Overlay": every Boolean Widget gets one (drawn while it is ON).
+// the Lighted Button's Styles (OakBarn Brewery, 2026-12-18: "Style Choice and it is fine Not labeled")
+const LIGHTED_STYLES = [['', 'Button'], ['lamp', 'Lamp only']];
 const SEMI_OVERLAY_TIP = 'Drawn on top of it while it is ON, for example the Lightning Bolt. None: no overlay. The ⬢ beside it holds Database and.API.';
 const semiWidgetFields = (type, it) => {
   const k = SEMI_KINDS[type], led = type === 'led', bs = boolStyleOf(it), drawn = SWITCH_LOOKS.includes(bs);      // a Slider, Checkbox or Lighted Button is drawn by Skynet
@@ -14897,6 +14902,7 @@ const semiWidgetFields = (type, it) => {
   const at = head.filter(f => f[6]?.inTitle).length;
   return [...head.slice(0, at), ...(['switch', 'led'].includes(type) ? [['_state', 'State', 'state', null, false, false, {}]] : []), ...head.slice(at),
     ['_spv', 'Graphic', 'semipic', null, false, false, { tip: 'It as it will be on the Tab, with its Picture (or its Skynet drawing) and its Overlay.' }],
+    ...(bs === 'lighted' ? [['lightedStyle', 'Style', 'sel', LIGHTED_STYLES, false, false, { tip: 'Button: the lamp in its box, with ON / OFF words. Lamp only: just the round lamp, no box and no words. A tap on it turns it ON or OFF either way. Picking Lamp only turns the Label off; Label Visible brings it back.' }]] : []),
     ...(led || drawn ? [] : [['imageOff', 'Picture', 'path', null, false, false, { tip: 'Its picture when OFF. The ⬢ beside it holds the picture when ON.', attr: SEMI_PIC_POP }]]),
     ['imageOverlay', 'Overlay', 'gpick', 'overlays', false, false, { tip: SEMI_OVERLAY_TIP, dbPop: true }],
     ['deviceControlled', 'Linked Device', 'devctl', null, false, false, { tip: `${k.title}: a ${BOOL_CLASS} (a Widget with an ON / OFF state). With a Linked Device it acts like a Clone of that Device: the two follow each other. ${drawn ? boolStyleTip(bs) : SEMI_TIP[type]} Only Devices with an ON / OFF state are listed (a heater is ON while Enabled); a Manual valve and an input are not. None: it only shows its own state.` }],
@@ -16022,6 +16028,8 @@ function fieldOne([key, label, kind, opts, rerender], obj) {
     const pair = o => Array.isArray(o) ? o : [o, o], os = opts.flatMap(o => o?.group ? o.items.map(pair) : [pair(o)]);
     const opt = ([o, l, same]) => h('option', { value: o, ...(String(v ?? os[0][0]) === o || (same && String(v) === same) ? { selected: true } : {}) }, l);      // a 3rd entry: a saved value that shows as this choice
     input = h('select', { 'data-k': key, 'data-kind': kind, ...(rerender === true ? { 'data-rerender': '1' } : {}) }, ...opts.map(o => o?.group ? h('optgroup', { label: o.group }, ...o.items.map(i => opt(pair(i)))) : opt(pair(o))));
+    // the Lighted Button's Lamp only: the Label goes off with it (Label Visible can bring it back)
+    if (key === 'lightedStyle') input.addEventListener('change', ev => { if (ev.target.value !== 'lamp') return; const lv = ev.target.closest('#dlgBody, .dlgBody, dialog')?.querySelector('[data-k="hideName"][data-kind="show"]'); if (lv?.checked) { lv.checked = false; lv.dispatchEvent(new Event('change', { bubbles: true })); } });
   }
   else if (kind === 'note') return [h('div', { class: 'full muted', 'data-note': key }, label)];
   else if (kind === 'warn') return [h('div', { class: 'full fieldWarn', 'data-note': key }, label)];      // a big red warning (the Gas Burner, Rule 19.13)
@@ -16698,6 +16706,7 @@ function semiGraphic(label, obj) {
     const root = box.closest('#dlgBody, .dlgBody, dialog') || document, q = k => root.querySelector(`[data-k="${k}"]`);
     const w = { ...obj, visibility: 'visible', hidden: false };      // shown even when it is hidden on its Tab
     for (const k of ['imageOff', 'imageOverlay']) if (q(k)) w[k] = String(q(k).value).replace(/[<>"'&]/g, '');      // a picture path only: no HTML characters
+    if (q('lightedStyle')) w.lightedStyle = q('lightedStyle').value;      // the Lighted Button's Style shows at once
     let n = null; const was = editing; editing = false;
     try { n = buildEl(w); } catch { n = null; } finally { editing = was; }
     try { if (n) fillEl(n, w); } catch { }      // in Edit layout fillEl shows the item's own pictures (the boxes above), not the Brain's last ones
@@ -16709,7 +16718,7 @@ function semiGraphic(label, obj) {
     box.replaceChildren(n);
   };
   whileShown(box, () => setTimeout(draw, 0));
-  setTimeout(draw, 0);
+  setTimeout(() => { draw(); box.closest('#dlgBody, .dlgBody, dialog')?.querySelector('[data-k="lightedStyle"]')?.addEventListener('change', () => setTimeout(draw, 0)); }, 0);
   return [h('label', {}, label), h('div', { class: 'devPreviewWrap' }, box)];
 }
 // a turned or mirrored Manual Valve's Label stays upright and readable under it (a Vertical or Left Hose Bib's Label was turned with the
