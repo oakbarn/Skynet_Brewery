@@ -7143,7 +7143,11 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
   two sides (OakBarn Brewery, 2026-12-18: "Show the BruControl name and Workspace Name and Element Type as well and then the Skynet
   Conversion"; "BruControl Read Only"): **BruControl (Read Only)**: BruControl name, Workspace, Element Type, Interface and Port, Spot
   on the Tab, Layer, Visibility, and for an Alarm its Sound (the file its File Index picks; OakBarn Brewery: "The fileindex1 is
-  different"); then **Skynet Conversion**: Import tick, Label (a box; the Skynet name follows it) and what it Becomes
+  different"), and **Covered by** (each Element over it on
+  its Workspace, Hidden or Shown, and for a hidden one the Script lines that make it visible); under each name's table, read only, every
+  BruControl Script line that uses the name, with what it does (shows it, hides it, turns it on/off, enables/disables it, starts, stops,
+  waits on, sets or reads it; comments left out) (OakBarn Brewery, 2026-12-19: "Those things should help decide which to keep. The more
+  info the user has here, the better"); then **Skynet Conversion**: Import tick, Label (a box; the Skynet name follows it) and what it Becomes
   (Skynet kind and Skynet name). Ticking one unticks the others. On top of each other (one Tab,
   overlapping the top one; Layer Order = Z Order, the first in the file is on top, Rule 1.29) = the top one starts ticked; apart = none
   ticked. Esc does nothing and OK stays greyed until every name has one ticked. The others are left out: Import tick off and locked on
@@ -9448,6 +9452,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 
 ## Change log
 - 2026-12-18: Rule 2.86 added (OakBarn Brewery: "The Boil Timer was on top of the other so never visible. When Skynet is in Build mode, maybe a small Icon if a Device or Widget is hidden under another"): in Edit layout a Device or Widget covered by items above it gets a 👁 mark; a click opens its Properties. Help 114. Checked against both programs: Panel only.
+- 2026-12-19: Rule 15.4: the same-name dialog also shows Covered by (what sits over each item, Hidden or Shown, Script lines that show it) and, under each table, every Script line that uses the name with what it does (OakBarn Brewery: "The more info the user has here, the better"). Help 143 (and French).
 - 2026-12-18: Rule 15.4: the same-name dialog has two sides, BruControl (Read Only) with BruControl name, Workspace, Element Type, Interface and Port, Spot, Layer, Visibility, and Skynet Conversion with Import, Label box and Becomes (OakBarn Brewery markup). Help 143 (and French).
 - 2026-12-18: Rule 15.4: blank boxes on every Importer page marked red as you go and Accept greyed, the "Some boxes are blank" pop-up at Accept removed (OakBarn Brewery: "We need no last minute warnings"). Help 143 (and French).
 - 2026-12-18: Rule 15.4 CHANGED (OakBarn Brewery: "The red pop up should never happen ... You should not get off the left dialog until all fixed"; "Names Must be unique and Voice Commands must be unique. We need no last minute warnings"; same name twice = "a glitch in BruControl"): Voice Commands page Accept greyed while any row is red, no pop-up at Accept or Export, nothing blanked; new "A BruControl glitch: the same name twice" dialog before any page, one Import tick per item (ticking one unticks the others), the top one ticked when stacked. Help 143 (and French).
