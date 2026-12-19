@@ -2074,14 +2074,24 @@ export const SETUP_QUESTIONS = [
   // Brew Day (Rule 17.22) is another interview.
   { id: '_recipes', step: 'Recipe Defaults', kind: 'branch', save: 'none',
     ask: 'The Recipe Default Interview',
-    why: 'What a new Recipe starts with. You can change each one in the Recipe. Next ▶ starts it. Skip keeps Skynet\'s own answers for all of them. (A Brew Day asks about its own Recipe in the Recipe Interview.)' },
+    why: 'What a new Recipe starts with. You can change each one in the Recipe. Next ▶ starts it. Skip keeps Skynet\'s own answers for all of them. (A Brew Day asks about its own Recipe in the Recipe Interview.)',
+    // OakBarn Brewery, 2026-12-19, his Recipe Defaults markup (his words, typos fixed); {gristmark} = Gristmark's own icon, the same link as
+    // the Recipe tab's (his "{put Icon Here}"). The page grows wider, not taller, so it has no scroll bar (Rule 2.84)
+    notes: [
+      'If you import a BeerXML file from Gristmark {gristmark}, BeerSmith, Grainfather or any other Recipe Program, some of these may change related to the Recipe.',
+      'Each Schema that you create has its own Equipment Profile. That profile includes the vessel size and your fermenter so it can scale a recipe to your equipment. You can get a fellow brewer\'s winning recipe and resize it to your equipment up or down very easily. And some things may be particular to you, such as a yeast starter that others may not do. And the Volume of Beer you normally make will be the default resize of a recipe.',
+      'Do you Fly Sparge or Batch Sparge? Do you only do one-step mashes regardless of a recipe? 90-minute Boils? Each Brewer has his own ideas about what makes a good brew. Set your own standards. These also become the defaults for a hand-entered recipe.',
+      'Each PreBrew in a Standard Skynet Brew Day begins with a Recipe. The most important thing is the Hop Profile. In a Standard Skynet Brew Day, Hop Warnings are created from the recipe without any coding on your part. Other aspects of the Recipe are less important, but if you want to recreate that great brew, the more detailed the recipe, the better.',
+      'And a Recipe can be anything from a Can Extract all the way to a multi-step All Grain Mash.',
+      'Don\'t Worry. Be Happy.'] },
   { id: 'yeastStarter', step: 'Recipe Defaults', kind: 'yesno', tick: true, save: 'defaults',
     ask: 'Do you usually make a Yeast Starter?',
     why: 'Information only: PreBrew reminds you a day or two ahead when it is Yes. It changes nothing else.',
     start: ctx => ctx.defaults?.yeastStarter === true },
   { id: 'batch', step: 'Recipe Defaults', kind: 'num', save: 'defaults', byUnits: true,
     ask: a => `How much beer do you usually make, into the fermenter (${a.units === 'Metric' ? 'liters' : 'gallons'})?`,
-    why: 'The Batch Size a new Recipe starts with. Skynet keeps it in liters inside and shows it in your Units.',
+    // (OakBarn Brewery, 2026-12-19, his 9.3 markup: the "kept in liters" line struck out, "TMI": no words under the question)
+    noWhy: true,
     start: (ctx, a) => { const l = ctx.defaults?.batchL ?? ctx.batchLDefault; return l == null ? '' : round2(a?.units === 'Metric' ? l : l / L_PER_GAL); } },
   { id: 'mashProfile', step: 'Recipe Defaults', kind: 'pick', tick: true, tickMax: GROW_TICK_MAX, save: 'defaults',
     ask: 'Which Mash Profile does a new Recipe start with?',

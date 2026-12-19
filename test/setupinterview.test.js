@@ -1915,3 +1915,7 @@ console.log('setup interview Other General Type tests passed');
   assert.match(appSrc2, /brewPending: null/);
   assert.match(appSrc2, /if \(fresh\) at = 0;/);
   console.log('start over and import ok'); }
+// Recipe Defaults (OakBarn Brewery, 2026-12-19): his words under the first page's list, Gristmark's icon in them; 9.3 has no "liters inside" line
+{ const r = SETUP_QUESTIONS.find(q => q.id === '_recipes'), b = SETUP_QUESTIONS.find(q => q.id === 'batch');
+  assert.equal(r.notes.length, 6); assert.match(r.notes[0], /Gristmark \{gristmark\}, BeerSmith/); assert.equal(r.notes[5], 'Don\'t Worry. Be Happy.');
+  assert.ok(b.noWhy && !b.why); assert.match(b.ask({ units: 'Metric' }), /\(liters\)/); assert.match(b.ask({ units: 'US' }), /\(gallons\)/); }

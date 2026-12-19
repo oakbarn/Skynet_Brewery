@@ -21418,6 +21418,10 @@ async function setupInterview({ first = false, fresh = false } = {}) {
           // the branch's first page: what it asks
           const its = qs.filter(x => x.step === q.step && x.kind !== 'branch');
           body.append(h('p', {}, 'It asks:'), h('ul', { class: 'setupBranch' }, ...its.filter(x => !its.some(y => y.pair === x.id)).map(x => h('li', {}, askOf(x, a)))));
+          // the branch's own words under the list (Recipe Defaults, 2026-12-19); {gristmark} = Gristmark's icon link, as on the Recipe tab
+          if (q.notes?.length) body.append(h('div', { class: 'setupBranchNotes' }, ...q.notes.map(t => h('p', {}, ...t.split(/(\{gristmark\})/).map(w => w === '{gristmark}'
+            ? h('a', { class: 'rcGristmark', href: GRISTMARK_URL, target: '_blank', rel: 'noopener noreferrer', title: GRISTMARK_TIP }, h('img', { src: 'icons/Gristmark_Icon.png', alt: 'Gristmark', width: 22, height: 22 }))
+            : w)))));
         } else if (q.kind === 'pick' && !asDropdown(ch)) {
           // 6 or fewer: one click picks it and goes on (Rule 2.6, Rule 2.44)
           body.append(h('div', { class: 'setupPicks' }, ...ch.map(([k, t, tip]) => h('button', { type: 'button', class: 'setupPick' + (String(a[q.id]) === String(k) ? ' cur' : ''), title: tip || '',
