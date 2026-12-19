@@ -2479,5 +2479,6 @@
  "Move this vessel one place to the left.": "Déplacer cette cuve d'une place vers la gauche.",
  "Move this vessel one place to the right.": "Déplacer cette cuve d'une place vers la droite.",
  "Keep this order: the Manifold Grid puts your vessels left to right this way.": "Garder cet ordre : la Manifold Grid place vos cuves de gauche à droite de cette façon.",
- "Close: the order stays as it was.": "Fermer : l'ordre reste comme il était."
+ "Close: the order stays as it was.": "Fermer : l'ordre reste comme il était.",
+ "The places are good: keep them. Save and Build all puts each one there on the Build Tab, where you draw the pipes.": "Les places sont bonnes : les garder. Save and Build all met chacun à sa place sur le Build Tab, où vous tracez les tuyaux."
 }

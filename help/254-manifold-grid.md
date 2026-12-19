@@ -17,8 +17,10 @@ The grid is kept: it opens again the way you left it, from either place.
 The grid you open from the Setup Interview (Draw my Own) is only for the first placement. It shows your vessels, pumps, Manual
 Valves and Motorized Valves (the imported ones and any extra ones) from your answers. You don't draw pipes or add anything there: click
 a circle, then click a grey dot to move it to the general area where it sits, press **H** or **V** to turn a valve, and double-click a
-circle for its Label (and a Motorized Valve's or Pump's Interface and Port). **🔨 Save and Build all** puts each one on the 🔨 Build Tab
-at its place, and you draw the pipes there. The grid from **Add equipment ➕** on the Build Tab still draws pipes and hoses, as below.
+circle for its Label (and a Motorized Valve's or Pump's Interface and Port). Nothing else is at the top: only **✔ Placement Good**, which
+keeps the places (Delete, Ctrl+Z, H and V work as keys). **🔨 Save and Build all** puts each one on the 🔨 Build Tab
+at its approximate place, under its own vessel (the vessels go left to right as on the grid, each at its size; the pumps already
+made for the Interview move to the pump circles), and you draw the pipes there. The grid from **Add equipment ➕** on the Build Tab still draws pipes and hoses, as below.
 
 ## Filled from your answers
 

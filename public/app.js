@@ -8694,7 +8694,13 @@ async function buildBrewery(a, how) {
       imageOff: pumpPic(AIO_PUMP_MODEL), cover: 'None', imageOverlay: newOverlay('pump'), hideValue: true, tap: 'toggle', onText: 'ON', offText: 'OFF', confirmation: true };
     u.n++; e.name = widgetSuggestion(e); autoNamed.add(e); keepOnBuild(e); stackNew(e); draft.elements.push(e); made.push(e.label); };
   let left = BUILD_AREAS.vessel.x;      // each vessel to the right of the one before, in the order picked (left to right), in the Vessel Reservation Area
-  for (const tg of (how?.order?.length ? how.order : buildTargets(a))) {
+  // the vessels left to right as placed on the Manifold Grid, when it was used (OakBarn Brewery, 2026-12-19: "Then Open a Normal build tab
+  // with everything placed in apx position"): the grid's columns win over the order picked on this page
+  const gOrder = (() => { const o = how?.order?.length ? how.order : buildTargets(a), f = a.mfPick === 'own' && S.config.brewDefaults?.mfGrid;
+    const g = f ? mgFromFile(f).m : null; if (!g) return o;
+    const col = t => { const l = (ownerLabel(a, t) || (t === 'vessel' ? 'Vessel 1' : `Vessel ${t.slice(1)}`)).toLowerCase(), n = g.nodes.find(x => mgKind(x.code) === 'vessel' && String(x.label || '').toLowerCase() === l); return n ? n.c : 999; };
+    return [...o.filter(t => t[0] !== 'f').sort((x, y) => col(x) - col(y)), ...o.filter(t => t[0] === 'f')]; })();
+  for (const tg of gOrder) {
     // an All in One picked by its picture: placed from its Vessel Template (its IPs, and the Brewzilla's QD hose, come with it); its
     // Devices go under it
     const tn = aioTemplateOf(a, tg), tt = tn && tplOf('vessel', tn);
@@ -8791,7 +8797,7 @@ async function buildBrewery(a, how) {
   if (a.mfPick === 'own' && S.config.brewDefaults?.mfGrid?.circles?.length) {
     const m = mgFromFile(S.config.brewDefaults.mfGrid).m, bws = (vMade[0] || pMade[0])?.workspace || buildWs()?.name;
     const pr = m ? mgProblems(m, null, { loose: true }) : [];      // the Interview's grid only places its circles (2026-12-19)
-    if (m && bws && !pr.length) { try { const r = gridBuild(m, bws); if (r.ports.length) gridAfter = r; } catch (err) { fails.push(`The Manifold Grid was not built (${err.message}).`); } }
+    if (m && bws && !pr.length) { try { const r = gridBuild(m, bws, { pumps: pMade.filter(e => e.workspace === bws) }); if (r.ports.length) gridAfter = r; } catch (err) { fails.push(`The Manifold Grid was not built (${err.message}).`); } }
     else if (m && pr.length) fails.push(`The Manifold Grid was not built: ${pr[0]}`);
   }
   if (String(a.mfPick || '').startsWith('skynet') && vMade.length) {
@@ -9019,6 +9025,7 @@ const MG_TIPS = {
   hose: 'Pick Pipe or Hose, then double-click where it starts and double-click where it ends (the nearest grey dot or circle). It stays picked until you pick something else. With a line picked, it changes that line too. A Hose line is green and dashed.',
   impFile: 'Open the file the Importer saved: its Interfaces come into the Setup Interview, and its motorized valves and pumps can go on the grid with their Ports.',
   dir: 'Set the valve picked Horizontal (↔) or Vertical (↕): its lines leave it that way. Press it again to let its lines decide. The H and V keys do the same.',
+  placed: 'The places are good: keep them. Save and Build all puts each one there on the Build Tab, where you draw the pipes.',
   fill: 'Fill the grid from your Setup Interview answers: the vessels spread over the top row, the Manual Valves two under each vessel from the left, the Motorized Valves under them (an imported one under its own vessel), and the pumps near the bottom. Then draw the lines.',
   sideHot: 'The Hot Side grid: your vessels, pumps and valves for the brew day.',
   sideFerm: 'The Fermentors grid: your fermentors have their own manifold. It is built on the Fermentor Tab.',
@@ -9224,7 +9231,7 @@ function manifoldGridDialog0({ build = true, importer = null, addVessel = null }
       const pInfo = pn && (pn.label || pn.port) ? `${mgLabel(m, pn)}: ${[pn.label, pn.port ? `${pn.port.iface} Port ${pn.port.port}${pn.port.close ? ` + ${pn.port.close}` : ''}` : ''].filter(Boolean).join(', ')}. ` : '';
       note.textContent = from ? `Now double-click where the ${hz ? 'Hose' : 'Pipe'} from ${mgLabel(m, fn) || 'the Joint'}${fn?.label ? ` (${fn.label})` : ''} ends: a circle or a grey dot (Esc stops).`
         : pn && mode !== 'line' ? `${pInfo}${pInfo ? 'Click' : `${mgLabel(m, pn) || 'The circle'} is picked: click`} another grey dot to move it there${vv ? ', or press H or V to turn it' : ''}.${mode === 'item' ? ' Click it again to let it go.' : ''}`
-        : pInfo ? pInfo.trim() : place ? 'Click a circle, then click a grey dot to move it there (H or V turns a valve). Double-click a circle for its Label, and a Motorized Valve or Pump its Interface and Port. The pipes are drawn on the Build Tab after Save and Build all.'
+        : pInfo ? pInfo.trim() : place ? 'Click a circle, then click a grey dot to move it there (H or V turns a valve, Ctrl+Z undoes). Double-click a circle for its Label, and a Motorized Valve or Pump its Interface and Port. Then press ✔ Placement Good.'
         : mode === 'props' ? 'Properties is picked: double-click a circle to see and set its properties (a Motorized Valve or Pump: its Interface and Port).'
         : mode === 'line' ? `${hz ? 'Hose' : 'Pipe'} is picked: double-click where it starts (a circle or a grey dot), then double-click where it ends. To put a picture on the grid, click it above.`
         : `${tool.word.replace(/ \(.*\)$/, '')} is picked: click a grey dot to put one there. To join circles, click ▬ Pipe or 〰 Hose.`;
@@ -9334,7 +9341,7 @@ function manifoldGridDialog0({ build = true, importer = null, addVessel = null }
     const sides = hasFerm ? [sideBtn('hot', '🔥 Hot Side'), sideBtn('ferm', '🧊 Fermentors')] : [];
     sides.forEach((b, i) => { b.dataset.side = i ? 'ferm' : 'hot'; b.classList.toggle('on', !i); });
     const clear = h('button', { type: 'button', 'data-help': MG_TIPS.clear, onclick: guard(async () => { if (m.nodes.length && !await skyConfirm('Take every circle and line off the grid?', { ok: 'Clear', danger: true })) return; m = mgNew(); pick = from = null; draw(); }) }, 'Clear');
-    const bld = h('button', { type: 'button', class: 'primary', 'data-help': MG_TIPS.build }, build ? '🔨 Build' : '✔ Use this');
+    const bld = h('button', { type: 'button', class: 'primary', 'data-help': place ? MG_TIPS.placed : MG_TIPS.build }, build ? '🔨 Build' : '✔ Placement Good');
     const close = h('button', { type: 'button', title: 'Close. What is drawn is kept for next time.' }, 'Close');
     const x = h('button', { type: 'button', class: 'boxX', title: 'Close. What is drawn is kept for next time.', 'aria-label': 'Close' }, '✕');
     // Ctrl+Z on the whole page while the grid is open: after 🗑 Delete the focus is no longer in the dialog (the button greys), so a key
@@ -9367,7 +9374,9 @@ function manifoldGridDialog0({ build = true, importer = null, addVessel = null }
     const btns = h('span', { class: 'dlgBtnGroup' }, bld, close, x);
     dlg.append(h('div', { class: 'bar dlgBar' }, h('h3', {}, '▦ Manifold Grid ', helpIcon(['manifold-grid'], () => done(null))), h('span', { class: 'spacer' }), btns),
       ...(sides.length ? [h('div', { class: 'bar mgSides' }, ...sides)] : []),
-      ...(place ? [] : [tools]), h('div', { class: 'bar' }, del, undoBtn, hBtn, vBtn, leftBtn, rightBtn, ...(place ? [impF, fill] : [pipeBtn, hoseBtn, impF, fromImp, fill, open, saveF, clear]), fileIn), note, pic, probs);
+      // placing only: nothing at the top but ✔ Placement Good (OakBarn Brewery, 2026-12-19: "So only thing at top is a placement good
+      // button"); the keys still work: Delete, Ctrl+Z, H and V
+      ...(place ? [] : [tools, h('div', { class: 'bar' }, del, undoBtn, hBtn, vBtn, leftBtn, rightBtn, pipeBtn, hoseBtn, impF, fromImp, fill, open, saveF, clear, fileIn)]), note, pic, probs);
     drawTools(); draw(); dlg.showModal();
     // ✔ Use this, Close and ✕ under the Sound and Emergency Off buttons that stay on top of every dialog (OakBarn Brewery, 2026-12-17,
     // Manifold Grid picture: "Sound Icon and Emergency Off cover Use button. Move the Use and Close Button lower")
@@ -9457,7 +9466,7 @@ function mgFromAnswers(side = 'hot') {
   return mgPrefill({ vessels, manual: valves ? mfValvesOf(a.mfManual) ?? 0 : 0, motor, pumps });
 }
 const MG_ROLE = { HLT: /^HLT|Hot Liquor/i, MT: /^Mash|MLT|Mash Tun/i, BK: /Kettle|^BK|Boil/i, FV: /Ferment|^FV/i };
-function gridBuild(m, ws) {
+function gridBuild(m, ws, { pumps = [] } = {}) {      // pumps: the ones already built (Save and Build all), moved to the P circles in order
   const P0 = mgPlan(m, { cell: MG.build, x0: 0, y0: 0 });
   // under the vessels already on the Tab, in the Manifold Area
   const vessels = draft.graphics.filter(g => g.kind === 'vessel' && g.workspace === ws && !g.attachTo && g.vesselType !== 'bfit' && eqClass(g));
@@ -9538,8 +9547,23 @@ function gridBuild(m, ws) {
   }
   // a valve or pump with no line (the Setup Interview's grid only places them, 2026-12-19): on its point, no pipe; the pipes are drawn on
   // the Build Tab. A valve sits the way its ↔ or ↕ says (Vertical when none)
-  const at = n => [x0 + n.c * MG.build, y0 + n.r * MG.build];
-  for (const n of m.nodes.filter(q => !mgLinesOf(m, q.id).length)) {
+  // their approximate places (OakBarn Brewery, 2026-12-19: "Then Open a Normal build tab with everything placed in apx position and
+  // vessels to size"): left and right by the vessels as built (a column between two vessel circles sits that far between the two
+  // vessels; past the end ones, one grid step = MG.build), up and down in rows under the vessels
+  const anchors = []; for (const n of m.nodes.filter(q => mgKind(q.code) === 'vessel' && q.label)) {
+    const g = vessels.find(v => String(v.label || '').trim().toLowerCase() === n.label.trim().toLowerCase()); if (g && !anchors.some(a => a[0] === n.c)) anchors.push([n.c, (+g.x || 0) + (+g.w || 0) / 2]); }
+  anchors.sort((a, b) => a[0] - b[0]);
+  const slope = (p, q) => (q[1] - p[1]) / Math.max(1, q[0] - p[0]), N = anchors.length;
+  const xOf = c => { if (!N) return x0 + c * MG.build;
+    if (N === 1) return anchors[0][1] + (c - anchors[0][0]) * MG.build;
+    if (c <= anchors[0][0]) return anchors[0][1] + (c - anchors[0][0]) * slope(anchors[0], anchors[1]);
+    if (c >= anchors[N - 1][0]) return anchors[N - 1][1] + (c - anchors[N - 1][0]) * slope(anchors[N - 2], anchors[N - 1]);
+    const i = anchors.findIndex(q => q[0] >= c); return anchors[i - 1][1] + (c - anchors[i - 1][0]) * slope(anchors[i - 1], anchors[i]); };
+  const rMin = Math.min(...m.nodes.filter(q => mgKind(q.code) !== 'vessel').map(q => q.r), 99);
+  const at = n => [Math.max(BUILD_AREAS.manifold.x, Math.round(xOf(n.c))), y0 + Math.max(0, n.r - rMin) * 90];
+  let pi = 0;
+  for (const n of m.nodes.filter(q => !mgLinesOf(m, q.id).length).sort((a, b) => a.c - b.c || a.r - b.r)) {
+    if (n.code === 'P' && pumps[pi]) { centerOn(pumps[pi++], at(n)); out.items++; continue; }      // the pump already built goes to its place
     const level = n.dir === 'H';
     if (n.code === 'MV') { const w = Math.round(5 * pipeSize(ws) * 1.5 / 0.5);
       const it = { id: newId(), kind: 'ip', fitting: 'manualValve', workspace: ws, w, h: w, color: '#8a8f96', confirmation: true, label: label(n), ...(level ? {} : { rotate: 90 }) };

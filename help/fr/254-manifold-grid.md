@@ -18,8 +18,10 @@ La grille est gardée : elle se rouvre comme vous l'avez laissée, depuis l'un o
 La grille ouverte depuis le Setup Interview (Draw my Own) sert seulement au premier placement. Elle montre vos cuves, pompes, vannes
 manuelles et vannes motorisées (celles importées et les autres) d'après vos réponses. On n'y trace pas de tuyaux et on n'y ajoute rien :
 cliquez un cercle, puis un point gris pour le déplacer à peu près où il se trouve, appuyez sur **H** ou **V** pour tourner une vanne, et
-double-cliquez un cercle pour son libellé (et l'Interface et le Port d'une vanne motorisée ou d'une pompe). **🔨 Save and Build all** met
-chacun sur le 🔨 Build Tab à sa place, et vous y tracez les tuyaux. La grille de **Add equipment ➕** sur le Build Tab trace toujours les
+double-cliquez un cercle pour son libellé (et l'Interface et le Port d'une vanne motorisée ou d'une pompe). Rien d'autre en haut : seulement
+**✔ Placement Good**, qui garde les places (Suppr, Ctrl+Z, H et V marchent au clavier). **🔨 Save and Build all** met
+chacun sur le 🔨 Build Tab à peu près à sa place, sous sa cuve (les cuves vont de gauche à droite comme sur la grille, chacune à sa
+taille ; les pompes déjà faites pour le Setup Interview vont sur les cercles de pompe), et vous y tracez les tuyaux. La grille de **Add equipment ➕** sur le Build Tab trace toujours les
 tuyaux et tuyaux souples, comme ci-dessous.
 
 ## Remplie d'après vos réponses {#filled-from-your-answers}
