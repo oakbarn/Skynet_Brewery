@@ -10,7 +10,7 @@ import { raise as raiseOnTop } from './ontop.js';
 import { hiddenOnes } from './hiddenmark.js';      // a 👁 mark on an item hidden under another in Edit layout (Rule 2.86)      // every pop-up on top of every dialog (Rule 18.53)
 import { elementTopic, graphicTopic, barTopic, menuTopic, viewTopic, TAB_SPOT, HOT_SPOTS } from './helpmap.js';
 import { attachAutofill } from './autofill.js';
-import { WATER_PICKS, waterPick, wantsWater, waterVessels, fillProcName, fillProcText, SPG_CAL, spgCalText, freeProcName, waterPlan } from './watertabs.js';      // the Water Tab and the SPG Tab (Rule 16.15)
+import { WATER_PICKS, waterPick, wantsWater, waterVessels, fillProcName, fillProcText, moveProcName, moveProcText, heatProcName, heatProcText, SPG_CAL, spgCalText, freeProcName, waterPlan } from './watertabs.js';      // the Water Tab and the SPG Tab (Rule 16.15)
 import { TAP as XFER_TAP, cleanTransfers, suggestRows as suggestTransfers, rateShown as xferRateShown, rateStored as xferRateStored, rateUnit as xferRateUnit, volShown as xferVolShown, volStored as xferVolStored, volUnit as xferVolUnit, isTank as isXferTank, cleanFirst as xferFirst, cleanLowFactor as xferLowF } from './transfers.js';      // the Transfer Profile (Rule 16.15)
 import { cleanSets as cleanManiSets, moveStep as moveManiStep, copySet as copyManiSet, pickIso as pickManiIso } from './manifoldsets.js';      // Manifold Sets (Rule 16.17)
 import { CATEGORY_LISTS, SKN_NAMES, commandText, commandNote, lineAfter, lineOf } from './procinsert.js';      // Insert Line After and the five command buttons (Panel Update 11)
@@ -11966,14 +11966,14 @@ function ivVesselFields(w) {
       tk(['sparge', '11. Sparge Return', 'sel', POT_SPARGE, true, false, { enterSkip: true, tip: LAYOUT_TIP('The inlet near the top where wort or water comes back in.') }])])
       : two(['heat', '10. How Heated', 'sel', POT_HEAT, true, false, { tip: 'What heats this vessel.' }], tk(['sparge', '11. Sparge Return', 'sel', POT_SPARGE, true, false, { enterSkip: true, tip: LAYOUT_TIP('The inlet near the top where wort or water comes back in.') }]))),
     ...(w.heat === 'gas' ? [['_gas', POT_GAS_WARNING, 'warn'], ...two(['gas', '10A. Gas', 'sel', [['', 'Choose'], ...POT_GAS], false, false, { tip: 'The gas the burner runs on. A must: pick one.' }], ['igniter', '10B. Igniter', 'sel', [['', 'Choose'], ...POT_IGNITER.filter(([k]) => IGNITER_PICKS.includes(k))], false, false, { tip: 'What lights the burner. A must: pick one. Lit with a match or lighter: Hand Lit (No Safety).' }])] : []),
-    ...(on('sparge') ? two(['spargeShut', '11A. Sparge Return', 'sel', POT_SPARGE_SHUT, false, false, { tip: 'The shutoff on the Sparge Return inlet.' }], ['spargeTee', '11B. Temperature Probe', 'sel', POT_SPARGE_TEE, false, false, { tip: 'A Tee with a Temperature Probe on the Sparge Return, to read what comes back in.' }]) : []),
+    ...(on('sparge') ? two(['spargeShut', '11A. Sparge Return', 'sel', [['', 'Choose'], ...POT_SPARGE_SHUT], false, false, { tip: 'The shutoff on the Sparge Return inlet. A must: pick one ((none) if it has none).' }], ['spargeTee', '11B. Temperature Probe', 'sel', POT_SPARGE_TEE, false, false, { tip: 'A Tee with a Temperature Probe on the Sparge Return, to read what comes back in.' }]) : []),
     // 11C. Sparge Probe: its Probe Type, starting on the vessel's own (4A) default (OakBarn Brewery, 2026-12-06, his 4.12 picture: "default to
     // same default as 4A default"); its Device is on the Interface list, Labelled "<vessel Label> Sparge Return Temperature"
     ...(on('sparge') && on('spargeTee') ? [(w.spargeProbeType ||= w.probeType || S.config.brewDefaults?.defProbeType || '', ['spargeProbeType', '11C. Sparge Probe', 'sel', probeChoices(), false, false, { tip: PROBE_TYPE_TIP }])] : []),
     ...two(tk(['steam', '12. Steam Slayer', 'sel', POT_STEAM, true, false, { enterSkip: true, tip: LAYOUT_TIP('A Steam Slayer takes the steam out of the boil with a cold water spray.') }]), ['herms', '13. HERMS Coil (Immersion)', 'sel', POT_HERMS, true, false, { enterSkip: true, tip: 'A coil in this vessel that heats the wort pumped through it, and where its two ends come out.' }]),
     // its IP size, not a Reducer box (OakBarn Brewery, 2026-12-04, his Steam Slayer picture): a 2.0 TC IP takes a Reducer, set on the Steam row
     // ONE drop down for its IP size and what is on it (OakBarn Brewery, 2026-12-06, his Steam Slayer DDLB Choices)
-    ...(on('steam') ? [(w.steamPick ||= steamPickOf(w), ['steamPick', '12A. Steam Slayer IP', 'sel', STEAM_PICKS, false, false, { tip: 'The size of the IP the Steam Slayer goes on, and what is on it. A Steam Slayer is 1.5 TC, so a 2.0 TC IP takes a Reducer to 1.5.' }])] : []),
+    ...(on('steam') ? [['steamPick', '12A. Steam Slayer IP', 'sel', [['', 'Choose'], ...STEAM_PICKS], false, false, { tip: 'The size of the IP the Steam Slayer goes on, and what is on it. A must: pick one. A Steam Slayer is 1.5 TC, so a 2.0 TC IP takes a Reducer to 1.5.' }]] : []),
     ...(on('herms') ? two(['hermsMat', '13A. HERMS Coil: its metal', 'sel', POT_HERMS_MAT, false, false, { tip: 'What the coil is made of.' }], w.herms[0] === w.herms[1] ? ['hermsIn', '13B. HERMS Coil: the Inlet', 'sel', POT_HERMS_IN, false, false, { tip: 'Both ends on the same side: which one is the Inlet.' }] : null) : []),
     ...xs];
 }
@@ -21685,7 +21685,7 @@ async function setupInterview({ first = false, fresh = false } = {}) {
           // (his Vessel 2 picture: then 3B. False Bottom, and 11A and 11B with a Sparge Return); it opens on the first one still empty
           const fieldOf = k => { const n = box.querySelector(`[data-k="${k}"]`); return n && !n.disabled && n.offsetParent ? n : null; };
           const focusSel = k => { const n = fieldOf(k); if (n) { n.focus(); return true; } return false; };
-          const mustGlow = () => { const miss = new Set(boxMustMissing(work).map(([k]) => k)); for (const k of ['_probe4', 'xc0', 'xc1', 'xc2', 'xc3', 'aioVol', 'process', 'processMash', 'processHlt', 'gas', 'igniter']) box.querySelector(`select[data-k="${k}"]`)?.classList.toggle('valveNoneSel', miss.has(k)); };      // a Fitting on Choose glows red too, as the Drain Valve
+          const mustGlow = () => { const miss = new Set(boxMustMissing(work).map(([k]) => k)); for (const k of ['_probe4', 'xc0', 'xc1', 'xc2', 'xc3', 'aioVol', 'process', 'processMash', 'processHlt', 'gas', 'igniter', 'spargeShut', 'steamPick']) box.querySelector(`select[data-k="${k}"]`)?.classList.toggle('valveNoneSel', miss.has(k)); };      // a Fitting on Choose glows red too, as the Drain Valve
           // (his Sparge Return picture, same day: "3A. Drain Valve (mandatory not Choose) [only] if 3A is Choose, 3B. False Bottom, 4A. Probe
           // Type [only] if 4 is Electronic and 4A is Choose, if Sparge Return is Checked 11A, 11B"): a must already picked is passed by, and
           // 4. Temperature is in the order only on Vessel 1, where it sets the Default (Rule 2.81)
@@ -24838,7 +24838,7 @@ function tapWaterSection(admin) {
 // the SPG Calibrate button. Nothing already there is added again, and no Process is ever written over (they are shared by every Schema).
 let ivBrewProcess = null;      // ☰ Menu > Brew Process's steps, jobs and Templates, read once for the Setup Interview
 let waterAfterSave = null;      // the Setup Interview's pick, made once its build is saved
-const WATER_TAB_TIP = 'Water Tab: a Fill button for each vessel (it asks how much, then fills by its SPG) with its Override. SPG Tab: each fill rate (seconds per gallon) as a gGlobal you can view or set by hand, and the SPG Calibrate button. Only what is not there yet is added.';
+const WATER_TAB_TIP = 'Water Tab: a Fill button for each vessel (it asks how much, then fills by its SPG) with its Override, a Vessel to Vessel grid (a button for each pair: it asks the minutes, or how much with the SPG Tab), and a Heat button for each electric vessel (it starts heating at the time you type). SPG Tab: each fill rate (seconds per gallon) as a gGlobal you can view or set by hand, and the SPG Calibrate button. Only what is not there yet is added.';
 async function makeWaterTabs(pick) {
   if (!wantsWater(pick)) return 'No Water Tab: nothing made.';
   if (editing) throw new Error('Save or Exit Edit layout first, then make the Water Tab');
@@ -24852,7 +24852,7 @@ async function makeWaterTabs(pick) {
   const all = (await api('GET', '/ui/scripts')).map(x => typeof x === 'string' ? x : x.name).filter(Boolean);
   // only the Processes of the buttons still to be made (a Fill button already on the Water Tab keeps its own Process)
   const need = new Set(waterPlan({ vessels, rows, pick, have: S.config }).elements.filter(e => e.type === 'processWidget').map(e => e.process));
-  const want = [...vessels.map(v => [fillProcName(v), fillProcText(v, rows)]), ...(pick === 'spg' ? [[SPG_CAL, spgCalText(vessels, rows)]] : [])].filter(([n, t]) => t && need.has(n));
+  const want = [...vessels.map(v => [fillProcName(v), fillProcText(v, rows)]), ...vessels.flatMap(a => vessels.filter(b => b !== a).map(b => [moveProcName(a, b), moveProcText(a, b, rows, pick)])), ...vessels.map(v => [heatProcName(v), heatProcText(v, S.config.elements)]), ...(pick === 'spg' ? [[SPG_CAL, spgCalText(vessels, rows)]] : [])].filter(([n, t]) => t && need.has(n));
   const texts = new Map();
   for (const [n] of want) for (const x of all) if (x === n || new RegExp(`^${n}_\\d+$`).test(x)) texts.set(x, await api('GET', '/ui/scripts/' + encodeURIComponent(x)).catch(() => ''));
   const names = new Map(), wrote = [];
