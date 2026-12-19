@@ -48,6 +48,7 @@ import { addNewBrewDay } from './lib/newbrewday.js';
 import { voiceCurtain, voiceOnSave } from './lib/voicecurtain.js';
 import { BoilVideo, addBoilVideo } from './lib/boilvideo.js';      // the boil videos (Rule 7.28)
 import { catchUpFlow } from './lib/flowcatchup.js';
+import { catchUpAdvanceLamp } from './lib/advancelamp.js';      // the Advance switch as a Lighted Button, Lamp only (Rule 1.20)
 import { addManifoldSets, addManifoldIso } from './lib/manifoldcatchup.js';      // Manifold Sets for a Schema saved before them (Rule 16.17)
 import { listSamples, loadSample } from './lib/samples.js';
 import { Schemas, tabLockedMsg } from './lib/schemas.js';
@@ -262,6 +263,8 @@ const catchUpNewBrewDay = () => {
   // Brew Day fixes for a BrewDay_Flow already on the Brain (lib/flowcatchup.js): only the exact lines Skynet shipped are changed
   try { const f = catchUpFlow(engine); if (f.length) console.log(`BrewDay_Flow fixed: ${f.join(', ')}`); }
   catch (e) { console.error(`BrewDay_Flow not fixed: ${e.message}`); }
+  // the Brew Day Advance switch becomes a Lighted Button, Style Lamp only (Rule 1.20, lib/advancelamp.js), once
+  try { const a = catchUpAdvanceLamp(store); if (a.length) { console.log(`Advance as a Lamp: ${a.join(', ')}`); try { broadcast('config', {}); } catch { } } } catch (e) { console.error(`Advance Lamp not set: ${e.message}`); }
   // Manifold Sets (Rule 16.17, lib/manifoldcatchup.js): the Transfer Profile rows of a Schema saved before them get their Skynet Sets, once
   try { const m = addManifoldSets(store); if (m.rows.length) { console.log(`Manifold Sets added: ${m.sets.join(', ') || 'none new'} (Transfer Profile rows: ${m.rows.length})`); try { broadcast('config', {}); } catch { } } }
   catch (e) { console.error(`Manifold Sets not added: ${e.message}`); }
