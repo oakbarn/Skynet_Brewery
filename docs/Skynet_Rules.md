@@ -7112,6 +7112,14 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
   first time the Names page opens, a blue pop-up (his words, with the ticked and unticked "Voice Command same as Label" Tick Box) explains it.
   On export every Device and Widget gets its Voice Command (API_Name, Rule 6.18) from its Label, as the Setup Interview's Names pop-up does;
   a second item with the same one is made blank and listed on one red pop-up and in the report.
+- **Will you use Voice Commands?** (OakBarn Brewery, 2026-12-19: "Maybe a Question early about using Voice Control as it can always be
+  set up much later if they decide to use it"; "if the answer is no, Just take care of any issues internally by making duplicates unique
+  with a Number at the end"; "make sure that the Importer No Voice gets carried over to Skynet defaults"): asked in the blue "Your Labels
+  can be your Voice Commands" pop-up the first time the Names page opens, **Yes, I will use them** / **Not now** (Esc does nothing),
+  kept with the answers. **Not now**: no Voice Commands page; on export every Device and Widget gets apiName from its Label behind the
+  curtain, a clash (same as one before it, reserved, or can't be made) gets the first free number at the end (" 2", " 3" ..., Rule 6.18
+  checks) and a hidden **voiceFix { was, why: duplicate | reserved | import }**; the file carries top-level **voiceCommands** true/false,
+  which the Panel reads into its Use Voice Commands default (the Panel lists voiceFix items when Voice Commands are turned on).
 - **The Voice Commands page** (OakBarn Brewery, 2026-12-18 markup of Interface/Ports: "Check for Duplicate Labels and allow right here a
   different Voice Command or a different Dialog that follows with Voice Command with the Tick Boxes and for any Duplicates Highlight in Red
   with Tick Box Off"; he picked its own dialog, not a pop-up): the page after Interface/Ports, before Skynet. Every item and Widget being
@@ -9473,6 +9481,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 
 ## Change log
 - 2026-12-18: Rule 2.86 added (OakBarn Brewery: "The Boil Timer was on top of the other so never visible. When Skynet is in Build mode, maybe a small Icon if a Device or Widget is hidden under another"): in Edit layout a Device or Widget covered by items above it gets a 👁 mark; a click opens its Properties. Help 114. Checked against both programs: Panel only.
+- 2026-12-19: Rule 15.4 bullet added: Will you use Voice Commands? (Yes / Not now in the blue Labels pop-up; Not now = no Voice Commands page, numbered behind the curtain with voiceFix, voiceCommands in the file for Skynet's defaults). Help 143 (and French).
 - 2026-12-19: Rule 15.4: the same-name dialog also shows Covered by (what sits over each item, Hidden or Shown, Script lines that show it) and, under each table, every Script line that uses the name with what it does (OakBarn Brewery: "The more info the user has here, the better"). Help 143 (and French).
 - 2026-12-18: Rule 15.4: the same-name dialog has two sides, BruControl (Read Only) with BruControl name, Workspace, Element Type, Interface and Port, Spot, Layer, Visibility, and Skynet Conversion with Import, Label box and Becomes (OakBarn Brewery markup). Help 143 (and French).
 - 2026-12-18: Rule 15.4: blank boxes on every Importer page marked red as you go and Accept greyed, the "Some boxes are blank" pop-up at Accept removed (OakBarn Brewery: "We need no last minute warnings"). Help 143 (and French).

@@ -21,7 +21,7 @@ import { importBruControl } from './lib/bruimport.js';     // the NEW import fun
 import { isHeatElem, isCoolPump, HEAT_KEYS, PUMP_METHOD_KEYS } from './public/heatmethod.js';
 import { HYDRO_MODELS } from './public/hydrometer.js';
 import { buildMediaFile, mediaFileName } from './lib/importmedia.js';
-import { vesselsFromFile, pageVessels, fermControls, applyVoices, applyPageVoices } from './public/importports.js';
+import { vesselsFromFile, pageVessels, fermControls, applyVoices, applyPageVoices, applyHiddenVoices } from './public/importports.js';
 import { POT_VALVES, POT_OUTLET, POT_TANGENTIAL, POT_HEAT, POT_SPARGE, POT_STEAM, POT_HERMS, VESSEL_USES } from './public/vesselpot.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -439,7 +439,7 @@ async function api(req, res, p, q) {
   }
   // Save the Schema into Brewing\Import, for the Panel to open (Schema.json > Open a Schema file)
   if (p === '/api/save' && m === 'POST') {
-    const { file, name, connect, keepEmpty, keepTabs, tabsPicked, parts, keepIfs, ifNames, voices } = await body(req);
+    const { file, name, connect, keepEmpty, keepTabs, tabsPicked, parts, keepIfs, ifNames, voices, voiceUse } = await body(req);
     if (!converted || converted.file !== file) return json(res, 400, { error: 'Go back to Names and click Next first, so the config file is converted.' });
     // an Interface (board) with no items comes in only when its tick box was ticked (Fritz, 2026-11-08)
     // what was built on the Build page comes back in (its Tabs, Devices and Widgets), when it was made from this same Import Copy
@@ -464,7 +464,10 @@ async function api(req, res, p, q) {
     applyFloats(out.schema.elements, out.itemDetails);
     applyPanelKinds(out.schema.elements, out.itemDetails);
     // the Voice Commands page, as it is (2026-12-18); an older page set without it: each from its Label, a duplicate made blank
-    const voicesBlank = voices && typeof voices === 'object' ? (applyPageVoices(out.schema.elements, voices), []) : applyVoices(out.schema.elements);
+    // "Will you use Voice Commands?" (2026-12-19): Not now = each one made behind the curtain, a clash numbered and marked voiceFix; the
+    // answer goes in the file (voiceCommands) for the Skynet Panel's Use Voice Commands default
+    if (typeof voiceUse === 'boolean') out.voiceCommands = voiceUse;
+    const voicesBlank = voiceUse === false ? (applyHiddenVoices(out.schema.elements), []) : voices && typeof voices === 'object' ? (applyPageVoices(out.schema.elements, voices), []) : applyVoices(out.schema.elements);
     if (voicesBlank.length) out.warnings = [...out.warnings, `${voicesBlank.length} Voice Command(s) made blank, because another item has the same one: ${voicesBlank.map(c => `${c.label} (${c.voice})`).join(', ')}.`];
     const nLinks = out.connect.links.length, nLoose = out.connect.loose.length;
     if (tabsOut.length) out.warnings = [...out.warnings, `${tabsOut.length} Tab(s) were left unticked and not imported${itemsDropped ? `, with their ${itemsDropped} item(s)` : ''}${holdersDropped ? `${itemsDropped ? ' and' : ', with their'} ${holdersDropped} Placeholder(s)` : ''}: ${tabsOut.join(', ')}.`];
