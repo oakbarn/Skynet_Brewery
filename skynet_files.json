@@ -49,7 +49,7 @@
   "lib/brewprocess.js": "6c127d7bc5a2078b000361785a7830386741dd6ae02186db53054ea71e5bfae6",
   "lib/brewtimers.js": "c923ecdb3da07221e34b271c05c721814d808b31948ae7855d2155b9fa3baa43",
   "lib/brucontrol.js": "8bd472040fab28f4e1af7867851aa0665a5fa8ddd709d7ae99fb7326e7efa59d",
-  "lib/bruimport.js": "95b3ffcae2aa7244ce498f557b8ee6ebecdba2ecc26f7f4a586cc5b2a97c352f",
+  "lib/bruimport.js": "2c032f1a7166a257569b6a8349fce32d4b8a8d6020468e6824c3d08f20890fc6",
   "lib/bruscripts.js": "d4baa51d10209add8884e56c596af0f755041ca9d337e3bb152f46f2190f00a4",
   "lib/burnerlight.js": "baa2289bc4f71f6dc3eddfbf9995e6cef4f373702ccd4a5dffd21b2cdf6c9e97",
   "lib/checkrun.js": "aa788a873ba507a85a6b3d32dd089f7862ee092b384b29c2da03397ac74b85c4",
