@@ -34,6 +34,22 @@ assert.ok(r.conv.warnings.some(n => /Fermentor Control \(Rule 6\.30\)/.test(n)),
 // one Hysteresis alone stays as it was
 const one = importBruControl(xml.replace(/<DevicePort i:type="HysteresisPort"><ID>c1<\/ID>.*?<\/DevicePort>/s, '').replace(/<Element i:type="DeviceElement"><ID>e3<\/ID>.*?<\/Element>/s, ''));
 assert.equal(one.conv.elements.filter(e => e.type === FERM_TYPE).length, 0, 'a heater alone is not a fermentor');
+
+// no Offset that says which (OakBarn Brewery, 2026-12-19, Abenaki): Heat and Cool both On Offset 0, targets 39.5 and 40.5 moved by a Script;
+// the names say which, so it is still ONE Fermentor Control (the Interview starts it on Dead Band), Setpoint half way, Offsets half the gap
+{
+  const zero = xml.replace('<Target>64</Target><OnOffset>1.5</OnOffset>', '<Target>39.5</Target><OnOffset>0</OnOffset>').replace('<Target>64</Target><OnOffset>-2</OnOffset>', '<Target>40.5</Target><OnOffset>0</OnOffset>')
+    .replace('<Name>FV1 Lamp</Name>', '<Name>Ferm1Heat</Name><DisplayName>HEAT</DisplayName>').replace('<Name>FV1 Freezer</Name>', '<Name>Ferm1Cool</Name><DisplayName>COOL</DisplayName>');
+  const e0 = importBruControl(zero).conv.elements, f0 = e0.filter(e => e.type === FERM_TYPE);
+  assert.equal(f0.length, 1, 'Heat and Cool by name on one probe: one Fermentor Control');
+  const by0 = n => e0.find(e => e.name === n);
+  assert.deepEqual([by0(f0[0].heat).bru.name, by0(f0[0].cool).bru.name], ['Ferm1Heat', 'Ferm1Cool']);
+  assert.deepEqual([f0[0].target, f0[0].heatOffset, f0[0].coolOffset], [40, -0.5, 0.5], 'Setpoint 40, Offsets -0.5 and +0.5');
+  assert.deepEqual(fermProblems(f0[0], n => !!by0(n)), [], 'it can be saved as it is');
+  // names that do not say which, and no Offset: left as two Hysteresis controls (never guessed)
+  const blind = zero.replace('<Name>Ferm1Heat</Name><DisplayName>HEAT</DisplayName>', '<Name>Out A</Name>').replace('<Name>Ferm1Cool</Name><DisplayName>COOL</DisplayName>', '<Name>Out B</Name>');
+  assert.equal(importBruControl(blind).conv.elements.filter(e => e.type === FERM_TYPE).length, 0, 'nothing says which: not joined');
+}
 console.log('fermimport tests passed');
 
 // 1-Wire probes are never shared (OakBarn Brewery, 2026-12-12: "the one wire are different virtual Ports and not the same"): two BruControl

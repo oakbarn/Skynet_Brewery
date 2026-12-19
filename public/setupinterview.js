@@ -1068,6 +1068,17 @@ export const importPumpWords = items => { const p = importPumpItems(items); if (
 export const importPumpOf = (items, n) => { const it = importPumpItems(items)[n - 1]; if (!it) return null;
   const words = `${it.display || ''} ${String(it.name || '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_~.-]+/g, ' ')}`;
   return { item: it, label: importPumpLabel(it), cover: Object.keys(PUMP_COVER_COLORS).find(x => new RegExp(`\\b${x}\\b`, 'i').test(words)) || '' }; };
+// the motorized valves an import found (OakBarn Brewery, 2026-12-19, his 5.12 Manifold pictures: "This needs to be modified if an Import
+// is made"): the Importer's valves on an On / Off or PWM Port (a Dual Throw valve, X_On + X_Off, is one valve), in the file's order. The
+// vessels' own valves in the Interview are Manual Valves, so every imported motorized valve is a Manifold valve. The Motorized Valves page
+// says how many it found and asks How many additional Motorized Valves? (the total kept = imported + additional), Does it have valves in
+// the Manifold? starts on Yes, and How are the Motorized Valves operated? on 3 Wire on/off (2 Ports) when every one has its own Close Port
+export const importValveItems = items => (Array.isArray(items) ? items : []).filter(it => it && it.subtype === 'valve' && ['digitalOut', 'pwmOut'].includes(it.type));
+export const importValveLabel = it => String(it?.lbl || it?.display || it?.name || '').trim().slice(0, 40);
+export const importValveWords = items => { const n = importValveItems(items).length; if (!n) return '';
+  // his words (OakBarn Brewery, 2026-12-19, his 5.12 picture, spelling corrected)
+  return `The Importer found ${n} motorized valve${n === 1 ? '' : 's'}. You can add more, but they will also need to be physically wired into your system.`; };
+export const importValveWiring = items => { const v = importValveItems(items); return v.length && v.every(it => String(it.close ?? '') !== '') ? 'separate' : ''; };
 const ROLE_SAY = { bk: 'Brew Kettle', hlt: 'HLT', mlt: 'Mash Tun', bkhlt: 'Brew Kettle and HLT' };
 const andList = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}`;
 export const importVesselWords = list => { const v = importHotVessels(list); if (!v.length) return '';
@@ -1794,15 +1805,6 @@ export const SETUP_QUESTIONS = [
     why: '',
     choices: [['US', 'US', 'gallons, pounds, °F'], ['Metric', 'Metric', 'liters, kilograms, °C']],
     start: ctx => ctx.defaults?.units === 'Metric' ? 'Metric' : 'US' },
-  // Use Voice Commands (OakBarn Brewery, 2026-12-11: "a Check Box for Voice Commands that is in settings and the interview"; 2026-12-19:
-  // "We could also put this early in the Skynet Panel"; "It could be a Default in the MQTT Section Use Voice Commands, If No, never show the
-  // user anything about voice commands"; Rule 6.18): asked right after the Units, before any box that has a Voice Command. The same tick as
-  // Settings > MQTT and voice. Yes: every dialog shows its Voice Command, which starts the same as its Label. No: nothing about Voice
-  // Commands shows; Skynet keeps each one (its Label's words, a number added when two are the same) behind the scenes.
-  { id: 'voiceCommands', step: 'Units', kind: 'yesno', tick: true, save: 'defaults', must: true,
-    ask: 'Will you use Voice Commands (Alexa, Google Home or Siri, through Home Assistant)?',
-    why: 'Yes: each Device and Widget shows its Voice Command, which starts the same as its Label, and a new one starts with its .API at Read & Control, so the voice assistant can use it. No: Skynet shows nothing about Voice Commands and keeps them for you behind the scenes, and a new item starts with its .API Off. You can change it later in Settings > MQTT and voice.',
-    start: ctx => ctx.defaults?.voiceCommands !== false },
   // Question 2 (OakBarn Brewery, 2026-11-27, his picture, spelling and grammar corrected; "All on one screen so get rid of reference to
   // any follow-up question above as there are none. So it does become two simple questions"): the four Brewer Types as Tick Boxes, in
   // his words; All Grain, Mill own Grain is All Grain (own Grain Mill). (Before: a follow-up "Do you grind your own grain?" after All Grain.)
@@ -1838,6 +1840,18 @@ export const SETUP_QUESTIONS = [
     head: 'Plan: One Pot Brewer', ask: 'The one that fits you best. Your Plan is made from it.', noWhy: true,
     why: 'One Tick Box on each row. Without Skynet Control these answers fill in the Brewery questions.',
     start: ctx => onePotStart(ctx.defaults?.onePot) },
+
+  // Use Voice Commands (OakBarn Brewery, 2026-12-11: "a Check Box for Voice Commands that is in settings and the interview"; 2026-12-19:
+  // "We could also put this early in the Skynet Panel"; "It could be a Default in the MQTT Section Use Voice Commands, If No, never show the
+  // user anything about voice commands"; Rule 6.18): asked at the end of step 2, after Brewer Type and the Plan (2026-12-19: "That dialog is BEFORE
+  // the import so it needs to be moved to after what type of Brewer"), before any box that has a Voice Command. With .brucfg Import ticked
+  // on the Plan and the Importer's file holding its answer, it starts answered with it and Next goes past it (app.js importVoiceTake). The same tick as
+  // Settings > MQTT and voice. Yes: every dialog shows its Voice Command, which starts the same as its Label. No: nothing about Voice
+  // Commands shows; Skynet keeps each one (its Label's words, a number added when two are the same) behind the scenes.
+  { id: 'voiceCommands', step: 'Brewer Type', kind: 'yesno', tick: true, save: 'defaults', must: true,
+    ask: 'Will you use Voice Commands (Alexa, Google Home or Siri, through Home Assistant)?',
+    why: 'Yes: each Device and Widget shows its Voice Command, which starts the same as its Label, and a new one starts with its .API at Read & Control, so the voice assistant can use it. No: Skynet shows nothing about Voice Commands and keeps them for you behind the scenes, and a new item starts with its .API Off. You can change it later in Settings > MQTT and voice.',
+    start: ctx => ctx.defaults?.voiceCommands !== false },
 
   // ---- 3 Brewery: the Brewery Equipment Interview (Panel Update 17, items 5, 8, 9: "Equipment in the Brewery you have or Building
   // and we will expand this to several questions"; "Can skip"; Pipe size and Hose size "Under the Equipment Branch")

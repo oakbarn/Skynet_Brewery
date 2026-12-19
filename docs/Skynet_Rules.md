@@ -1912,7 +1912,8 @@ answers and changes nothing until **✔ Finish**.
   Next goes to the very next question, in numeric order, green or not (2026-11-27, typos fixed: "No skipping of any question in
   the interview, answered or not. Skip only with the Next or Skip button. No auto skip"); a click on a step goes to it. ONE EXCEPTION
   (OakBarn Brewery, 2026-12-14, picked "One exception: imported pages"): the pages the Importer's file filled in completely (Number of
-  Interfaces and each Interface it put, brewDefaults.importFilled) are passed going forward; ◀ Back and the step strip still open them.
+  Interfaces and each Interface it put, and Use Voice Commands when the file holds its answer, brewDefaults.importFilled) are passed
+  going forward; ◀ Back and the step strip still open them.
 - **Close · ✕** (OakBarn Brewery, 2026-11-26, typos fixed: "Close Button 1 - 3: Red Popup that 1 - 3 must be completed first. After
   that if all not green, Blue Pop up advising they do need completing and setting up Skynet depends on the answers to many of these
   questions to make it their own but it will work with just the first 3 questions"): while steps 1 to 3 are not all green, a **red
@@ -4478,7 +4479,11 @@ Widget with a value has an **API_Name** String, called **Voice Command**, on the
   behind the curtain for duplicates and mark them with a hidden attribute that the user needs to sort it out if the change the Voice
   Command to Yes"; "We could also put this early in the Skynet Panel"; "make sure that the Importer No Voice gets carried over to Skynet
   defaults"): the **Voice Commands** tick is now **Use Voice Commands** (brewDefaults.voiceCommands, Settings > MQTT and voice) and the
-  Setup Interview asks it **right after the Units** (step 1, so it must be answered), before any box that has a Voice Command.
+  Setup Interview asks it **after Brewer Type and the Plan** (end of step 2, so it must be answered), before any box that has a Voice
+  Command (2026-12-19: "That dialog is BEFORE the import so it needs to be moved to after what type of Brewer"). With **.brucfg Import**
+  ticked on the Plan and the Importer's file holding its answer (voiceCommands), the page starts answered with it and is one of the
+  imported pages Next ▶ goes past (Rule 2.75's one exception; "Did not come over from importer!" - "And if it does this page skipped");
+  ◀ Back and the step strip still open it. An answer given in the interview or in Settings is never replaced by the file.
   **No:** nothing about Voice Commands shows: no Voice Command box, no Voice Command same as Label Tick Box, no Burner Voice Command, no
   Tab Voice Command, no blank warning, no Voice Command column on the import Names pop-up, and the ⬢ pop-up is only Database and .API.
   Help stays as it is. The Brain keeps every Voice Command behind the curtain (public/apiname.js voiceBehind, lib/voicecurtain.js): on
@@ -4985,6 +4990,11 @@ exothermic "Only in the beginning"). A Fermentor Control holds the beer at **one
 10. **Both programs:** the Panel's Properties, Vessel Device Builder and Brain; the BruControl Import makes ONE Fermentor Control
     from a heating Hysteresis (a plus OnOffset in BruControl) and a cooling Hysteresis (a minus OnOffset in BruControl) on the same probe, keeps the two
     outputs' names and Ports, takes the Setpoint, offsets and the longer of the two On delays, and lists it in the notes. Help 182.
+    When neither OnOffset says which (both 0, as when a Script moves their Targets: Heat 39.5, Cool 40.5), the names say it by fixed
+    rules: exactly one with Heat and exactly one with Cool, Chill, Freezer or Glycol on that probe (OakBarn Brewery, 2026-12-19: "why not
+    defaulted to dead band as there was both heating and cooling from the import"). The Setpoint is then half way between the two Targets
+    and each Offset half the gap (40, -0.5, +0.5). Names that say neither are left as two Hysteresis controls. The Setup Interview then
+    starts that fermentor's Method of Control on Dead Band (Rule 6.46).
 
 6.31 **Sleep, Windows Update and restarts** (OakBarn Brewery, 2026-11-12: "With a New Build, most people will likely start right on a
 PC Computer and not the Pi as the "Brain", so we need to fix the Sleep Issue and What Happens during an Update and Restart, or even a
@@ -5515,6 +5525,16 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
      BruControl name, but a name with the word BruControl in it starts as its ID + _Skynet (BR_Skynet), and follows the ID until it is
      typed in, since the Panel never shows that word (Rule 11.3). It follows the Panel's rule for an Interface name, and two Interfaces can't
      share one; Export says why when one is not right. Its Devices and the vessels' Ports follow the new name.
+14. **The motorized valves the Importer's file shows** (OakBarn Brewery, 2026-12-19, his 5.12 Manifold pictures: "This needs to be
+   modified if an Import is made"): with .brucfg Import ticked, the Manifold step's **Does it have valves in the Manifold?** starts on
+   **Yes**. When the file has motorized valves (its On / Off or PWM items the Importer marked as a valve; a Dual Throw pair, X_On + X_Off,
+   is one valve), the Motorized Valves page says above the question **"The Importer found N motorized valves. You can add more, but they
+   will also need to be physically wired into your system."** and asks **How many additional Motorized Valves?** (blank = none; From 0 to
+   30 minus N maximum). The answer kept is the total, the imported ones plus the additional ones. The vessels' own valves in the Interview
+   are Manual Valves, so every imported motorized valve counts as a Manifold valve. **How are the Motorized Valves operated?** starts on
+   **3 Wire on/off (2 Ports)** when every imported valve has its own Close Port; otherwise it is left for the brewer. Those two fill only
+   while blank, once each interview; anything picked is never changed.
+   (importValveItems / importValveWiring in public/setupinterview.js)
 
 6.47 **BruControl MEGA UniShield** (OakBarn Brewery, 2026-12-13: "Brucontrol sold some integrated Interface with Relay boards that had
 some limitations on output from the board to a port"; "People could buy a Unishield and it will work fine with skynet"; he picked "Warn
@@ -9558,6 +9578,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-19: Rule 6.46 point 10 changed (OakBarn Brewery, his HLT picture of the Vessel 1 (HLT): tick Skynet Control? pop-up: "This means that Skynet can control the HLT Burner by a Process (script)."; "On all vessel choices. Make the Popup smarter as to the type of Control (Burner, Electric, ...)"): the import's Skynet Control? pop-ups (vessels and fermentors) show the Tick Box as the import set it and, when ticked, say what Skynet can control by a Process, named by kind (Burner, Electric Element, Glycol Jacket ...). Help 248 (and French). Checked against both programs: Panel only.
 - 2026-12-19: Rule 6.46 point 10 changed (OakBarn Brewery, his picture of the Which vessel from your .brucfg import is Vessel 1? pop-up with Close crossed out: "the Vessel # are same as the imported choices there can be no close. And if the remaining vessel = imported choices not selected, then no close. Close only when there are more vessels than remaining import choices"): while the vessels not yet matched are no more than the imported vessels left, the pop-up has no Close, no ✕ and no None, and Esc does nothing. Help 248 (and French). Checked against both programs: Panel only (the Importer only writes the file).
 - 2026-12-19: Rule 1.32 bullet added (OakBarn Brewery: "timer the bottom actions only appear on hover and then you can click", "Hover help on label"): a Timer's ▶ ■ ↺ Set buttons show only while the mouse is on it (a tap on phones and tablets), and its Label has Hover Help. Help 92 (and French). Checked against both programs: Panel only (the BruControl Import builds no buttons).
+- 2026-12-19: Rules 6.18 and 2.75 changed (OakBarn Brewery: "Did not come over from importer!"; "And if it does this page skipped"; "That dialog is BEFORE the import so it needs to be moved to after what type of Brewer"): Use Voice Commands moved from after the Units to after Brewer Type and the Plan; with .brucfg Import ticked, the Importer's answer fills it and it joins the imported pages Next goes past (the one exception to No Auto Skip). Help 15, 248 (and French). Checked against both programs (the Importer already writes voiceCommands).
 - 2026-12-19: Rule 1.20 changed (OakBarn Brewery: "We could add styles to the switch (Slider, Switch, LED and maybe others?)"; the recommended "Change Rule 1.20" taken on "go with recommended now"): a Switch, Slider, Checkbox or Lighted Button gets a Style list and can change among those four at any time, keeping its Name; Push Button, Pulse Button and LED stay fixed (they work differently). Help 112 (and French). Checked against both programs: Panel only.
 - 2026-12-19: Rule 1.20 bullet added (OakBarn Brewery: "Could this be a style of Lighted Button (no Box and Label optional"; "Style Choice and it is fine Not labeled"; "In the 3 vessel sample, replace the advance switch with a lighted Button style Lamp"): a Lighted Button has a Style list, Button or Lamp only (just the round lamp, no box, no words, Label off); the samples' Brew Day Advance switch is a Lighted Button, Lamp only, keeping its name; saved Schemas get it once on load. Help 112 (and French). Checked against both programs: Panel only (the Importer makes a Lighted Button in the Button Style).
 - 2026-12-19: Rule 16.17 (OakBarn Brewery, his picture of the manifold check still in the middle: "I thought we moved this to see the manifold"; "Some of the manifold confirmation work others hide the manifold so check have them all go to the left"): every Brew Day valve, hose, transfer and manifold pop-up opens at the left of the screen (fixed: a pop-up that followed another ask went back to the middle), and the bar at the top (ask_Tab, Manual Valve Widget, Fix the Set, Recipe and Glass sample bars) sits at the left too. Help 256 (and French). Checked against both programs: Panel only. (thread "Keep Brew Day pop-ups off the manifold")
