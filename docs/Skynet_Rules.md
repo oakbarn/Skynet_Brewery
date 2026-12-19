@@ -7892,6 +7892,27 @@ on ☰ Menu > Recipe and **🧭 Recipe Interview** on the No Recipe Found pop-up
   for Whirlfloc, Irish Moss and Yeast Nutrient, each with how many and minutes left (empty: Skynet's usual), made Boil Adjuncts so the
   Boil alerts them (Skynet_Boil already says to add nutrient and Whirlfloc near the end). E4a is the extract instruction (Rule 17.23);
   B4 the Recipe Steps (Rule 17.24).
+- **Added 2026-12-19: the kit's own units** (OakBarn Brewery, typos fixed: "During the recipe interview for an extract brew, there needs
+  to be a question regarding the Kit. Is the Kit Metric or US. If Metric add the ingredients in what the recipe says but convert on the
+  same place to what standard the user has. The no boil recipe I got is all in metric and would be nice to know the water amounts in
+  gals. And a Canadian might buy a US Kit and want to know litres or Kg instead of Gallons or Pounds. The Kit should be entered in what
+  the kit says"): **E1a Is the Kit in Metric or US?** (Metric or US, no Skip) is the kit's first question ("And 1st Question Is the Kit in Metric or US"). From there on
+  every amount of the kit (water, extract, sugar, grain, hops, temperatures, through Ferment, Package and Brew Day) is typed in the
+  kit's units, and beside each box (under it in a list) Skynet shows the same amount in the brewer's Units, as it is typed (for example
+  "= 5.02 gal"); the Done page shows both. Kept metric as always (Rule 2.59); the Recipe tab shows the brewer's Units; the kit's pick
+  is kept in the Recipe's interview part (kitUnits). The All Grain and Other Brews branches stay in the brewer's Units.
+- **Added 2026-12-19: read the whole recipe first** (OakBarn Brewery: "And a dialog in the beginning to read the entire recipe before
+  starting the interview because the questions may be out of order"): opening the Recipe Interview first shows one blue pop-up "Read
+  your whole recipe before you start." (the questions may not come in the sheet's order; keep the sheet beside you) with **Start the
+  Interview** (focus) and **Close** (nothing changes).
+- **Added 2026-12-19: the kit's first questions** (OakBarn Brewery: "And 1st Question Is the Kit in Metric or US"; "Next if Boil :
+  length of Boil"; "First Volume to heat or Start with (no Boil)"; "Then start with the other details like already set"): the Extract
+  Kit branch asks E1a Metric or US, E12 Boil minutes (0 = No Boil, with the No Boil water boil and cool), E10 the kettle water to heat
+  (No Boil: to start with), then E1 name and style and the rest in the order they had (E2 ... E9, E11, then the hops or K1).
+- **Added 2026-12-19: Start of the boil sets Minutes to end of boil** (OakBarn Brewery: "And start of boil should set minutes
+  remaining"; "Minutes to end of boil is what i meant"): the extract (E5) and other fermentable (A14) column "Minutes before the end" is
+  now **Minutes to end of boil**; picking When = **Start of the boil** fills it with the Boil minutes (E12, asked first), and it can
+  still be changed; the Recipe keeps that number with the addition.
 Help 249. **Both programs:** the BruControl Import's recipes are IMPORTed; nothing changes there.
 
 17.23 **Add at: a late extract gets its alert** (OakBarn Brewery, 2026-11-29, his extract brew day "NBBH Step by Step": "At 15 Min
@@ -7904,7 +7925,7 @@ honey, dextrose or other fermentable would be treated the same in BeerSmith or a
 offers) has an **Add at** box: minutes left in the boil, shown while **After Boil** is off. Empty = at the start of the boil, as before. A line with Add at
 joins the boil's drop groups like a Boil Adjunct: it shows on the Drops tab and gets its warning and drop alert from the hop alerts (Rule
 17.20); a group with no hop in it is called **Group N** instead of Hop Group N. Skynet_Field `skn_rcp_Fermentable_N_Add_At`. The Recipe
-Interview's "Minutes before the end" (Rule 17.22, E5 and A14) fills it. BeerXML 1.0 has only ADD_AFTER_BOIL for a fermentable, no time,
+Interview's "Minutes to end of boil" (named "Minutes before the end" until 2026-12-19) (Rule 17.22, E5 and A14) fills it. BeerXML 1.0 has only ADD_AFTER_BOIL for a fermentable, no time,
 so an IMPORT leaves it empty. **The extract instruction** (OakBarn Brewery, 2026-11-29: "maybe a Instructional when Extract are part of
 the Fermentables, xml does not have field for late additions, splitting for different hop time, but Skynet does. Just follow the recipe
 in the Interview"): after an IMPORT with any Fermentable that is not Grain, one notice says so and opens the Fermentable tab;

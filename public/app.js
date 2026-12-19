@@ -40,7 +40,7 @@ import { CAL_KINDS, CAL_TYPES, calSummary, pairsFrom, pairsText, pwmVolts } from
 import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { SHIELDS, shieldFits, shieldSave, shieldWarning, RUN_AMPS_TIP } from './unishield.js';      // the BruControl MEGA UniShield (Rule 6.47)
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, startTabFor, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, cloneName, cloneNumber, widgetTypeId, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
-import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe } from './recipeinterview.js';
+import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe, entryMetric, otherUnits } from './recipeinterview.js';
 import { useDefaultOf, vesselCountOf, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfFirst, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, buildNameStart, buildNameCheck, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, INCH_FRACTIONS, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, endWords, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, GAS_BURNER_PICS, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, HAND_LIT, HAND_LITS, nextExtraProbe, mfPlanOf, onePotFill, onePotStart, PLAN_FIXED, PLAN_FIXED_TIP, vesselBoxClean, processPickRows, processPickMissing, designationPops, importHotVessels, importFermVessels, importVesselWords, importPumpItems, importPumpWords, importPumpOf, importLeft, importAskFor, importSkyAsk, importFermAsk, importPickAnswers, aioRolesOf, aioPumpOf, aioHasPump, AIO_PUMP_MODEL, startOverDefaults, START_OVER_WARN, START_OVER_PARAS, START_OVER_TIP } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
@@ -20362,10 +20362,14 @@ async function openSamples() {
 // ---- The Recipe Interview (Rule 17.22, Help 249; the questions are data in public/recipeinterview.js). One page per question, the
 // branches as the answers go (Import · Extract Kit · All Grain · Other Brews, then Ferment, Package and Brew Day). ◀ Back, Skip, Next ▶,
 // a Done page with ✎, and ✔ Finish makes the Recipe (the Recipe tab opens with it; Library ... > Save this Recipe keeps it).
-const RQ_MUST = new Set(['R1', 'R2', 'R3', 'O1']);      // the branching answers: no Skip
+const RQ_MUST = new Set(['R1', 'R2', 'R3', 'O1', 'E1a']);      // the branching answers and the kit's units (E1a): no Skip
 async function recipeInterview() {
   if (!can('operator')) return toast('An operator or admin makes the Recipe', true);
   if (profDirty.recipe && !confirm('The Recipe has changes that are not saved. Start the Recipe Interview anyway? The interview makes a new Recipe at Finish.')) return;
+  // first, read the whole recipe (OakBarn Brewery, 2026-12-19: "a dialog in the beginning to read the entire recipe before starting the
+  // interview because the questions may be out of order")
+  if (!await setupPop('blue', 'Read your whole recipe before you start.', [['Start the Interview', true, 'primary'], ['Close', false]],
+    { paras: ['The questions may not come in the same order as your recipe sheet. Knowing all of it first makes each answer easier.', 'Keep the sheet beside you: every amount, time and temperature is asked.'] })) return 'close';
   const metric = S.config.brewDefaults?.units === 'Metric';
   const ctx = { brewerType: S.config.brewDefaults?.brewerType, waterProfiles: (S.waterProfiles || []).map(x => [x.id, x.name]) };
   const a = {}, trail = [RECIPE_START];
@@ -20388,7 +20392,7 @@ async function recipeInterview() {
         trail.push(nid); draw();
       };
       const next = () => {
-        if (RQ_MUST.has(q.id) && (q.boxes || []).some(b => a[b.k] === undefined || a[b.k] === '')) return toast('This one must be answered: it picks the questions that come next', true);
+        if (RQ_MUST.has(q.id) && (q.boxes || []).some(b => a[b.k] === undefined || a[b.k] === '')) return toast(q.id === 'E1a' ? 'This one must be answered: the amounts that follow are typed in the kit\'s units' : 'This one must be answered: it picks the questions that come next', true);
         go(nextId(q));
       };
       const finish = guard(async () => {
@@ -20441,30 +20445,39 @@ function rqBox(b, a, ctx, metric, picked, redraw) {      // redraw: the page has
       h('input', { type: 'number', step: 'any', value: a.hopsActual[hp.name] ?? '', oninput: e => { a.hopsActual[hp.name] = e.target.value; } }), ' %'));
   } else {
     const typed = b.kind === 'text' ? 'text' : b.kind === 'datetime' ? 'datetime-local' : 'number';
-    const inp = h('input', { type: typed, ...(typed === 'number' ? { step: 'any' } : {}), value: a[b.k] ?? '', oninput: e => { a[b.k] = typed === 'number' && e.target.value !== '' ? +e.target.value : e.target.value; },
+    // a kit's amounts are typed in the kit's own units (E1a), the same amount in the brewer's Units beside the box
+    const tm = entryMetric(a, metric), same = h('span', { class: 'rqSame', title: 'The same amount in your Units' }, otherUnits(b.kind, a[b.k], tm, metric));
+    const inp = h('input', { type: typed, ...(typed === 'number' ? { step: 'any' } : {}), value: a[b.k] ?? '', oninput: e => { a[b.k] = typed === 'number' && e.target.value !== '' ? +e.target.value : e.target.value; same.textContent = otherUnits(b.kind, a[b.k], tm, metric); },
       onchange: () => { if (redraw) redraw(); } });
-    wrap.append(inp, h('span', { class: 'muted' }, ' ' + rqUnit(b.kind, metric)));
+    wrap.append(inp, h('span', { class: 'muted' }, ' ' + rqUnit(b.kind, tm)), same);
   }
   return wrap;
 }
 // a table of rows (each extract, each hop ...): ➕ Add another, 🗑 takes a row out
 function rqList(L, a, ctx, metric, redraw) {
   a[L.k] ??= [{}];
-  const rows = a[L.k];
+  const rows = a[L.k], tm = entryMetric(a, metric);      // a kit's amounts in the kit's own units (E1a)
   const cell = (row, c) => {
-    if (c.kind === 'pick') return h('select', { onchange: e => { row[c.k] = e.target.value; } }, h('option', { value: '' }, ''), ...rqChoices(c, ctx).map(([k, t]) => h('option', { value: k, ...(row[c.k] === k ? { selected: true } : {}) }, t)));
+    // When = Start of the boil fills Minutes to end of boil with the boil's minutes (OakBarn Brewery, 2026-12-19: "start of boil should set
+    // minutes remaining"; "Minutes to end of boil is what i meant")
+    if (c.kind === 'pick') return h('select', { onchange: e => { row[c.k] = e.target.value;
+      if (c.k === 'when' && row.when === 'start' && L.cols.some(x => x.k === 'min') && Number.isFinite(a.boilMin)) { row.min = a.boilMin; redraw(); } } }, h('option', { value: '' }, ''), ...rqChoices(c, ctx).map(([k, t]) => h('option', { value: k, ...(row[c.k] === k ? { selected: true } : {}) }, t)));
     const typed = c.kind === 'text' ? 'text' : 'number';
-    return h('input', { type: typed, ...(typed === 'number' ? { step: 'any' } : {}), value: row[c.k] ?? '', oninput: e => { row[c.k] = typed === 'number' && e.target.value !== '' ? +e.target.value : e.target.value; } });
+    const inp = h('input', { type: typed, ...(typed === 'number' ? { step: 'any' } : {}), value: row[c.k] ?? '', oninput: e => { row[c.k] = typed === 'number' && e.target.value !== '' ? +e.target.value : e.target.value; if (same) same.textContent = otherUnits(c.kind, row[c.k], tm, metric); } });
+    // the same amount in the brewer's Units, under the box
+    const same = tm !== !!metric && ['temp', 'vol', 'wt', 'hopwt', 'ratio'].includes(c.kind) ? h('div', { class: 'rqSame', title: 'The same amount in your Units' }, otherUnits(c.kind, row[c.k], tm, metric)) : null;
+    return same ? h('div', {}, inp, same) : inp;
   };
   return h('div', { class: 'rqList' }, h('table', {},
-    h('tr', {}, ...L.cols.map(c => h('th', {}, c.label + (rqUnit(c.kind, metric) ? ` (${rqUnit(c.kind, metric)})` : ''))), h('th', {})),
+    h('tr', {}, ...L.cols.map(c => h('th', {}, c.label + (rqUnit(c.kind, tm) ? ` (${rqUnit(c.kind, tm)})` : ''))), h('th', {})),
     ...rows.map((row, i) => h('tr', {}, ...L.cols.map(c => h('td', {}, cell(row, c))),
       h('td', {}, h('button', { type: 'button', title: 'Take this row out', onclick: () => { rows.splice(i, 1); if (!rows.length) rows.push({}); redraw(); } }, '🗑'))))),
     h('button', { type: 'button', onclick: () => { rows.push({}); redraw(); } }, '➕ Add another'));
 }
 // the answers of one page, in a line, for the Done page
 function rqSummary(q, a, ctx, metric) {
-  const words = (b, v) => v === undefined || v === '' || v === null ? '' : b.kind === 'yesno' ? (v ? 'Yes' : 'No') : b.kind === 'pick' ? (rqChoices(b, ctx).find(([k]) => k === v)?.[1] ?? v) : `${v}${rqUnit(b.kind, metric) ? ' ' + rqUnit(b.kind, metric) : ''}`;
+  const tm = entryMetric(a, metric), also = (b, v) => { const o = otherUnits(b.kind, v, tm, metric); return o ? ` (${o.slice(2)})` : ''; };
+  const words = (b, v) => v === undefined || v === '' || v === null ? '' : b.kind === 'yesno' ? (v ? 'Yes' : 'No') : b.kind === 'pick' ? (rqChoices(b, ctx).find(([k]) => k === v)?.[1] ?? v) : `${v}${rqUnit(b.kind, tm) ? ' ' + rqUnit(b.kind, tm) : ''}${also(b, v)}`;
   if (q.info) return '(read)';
   if (q.list) { const n = (a[q.list.k] || []).filter(x => String(x?.name ?? '').trim()); return n.length ? n.map(x => x.name).join(', ') : '(none)'; }
   if (q.boxes?.[0]?.kind === 'hopsActual') return Object.entries(a.hopsActual || {}).filter(([, v]) => v !== '').map(([k, v]) => `${k} ${v} %`).join(', ') || '(none)';

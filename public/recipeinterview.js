@@ -21,13 +21,13 @@
 // Box kinds: text · num · sg (gravity) · pct · temp (°F / °C) · vol (gal / L) · wt (lb / kg) · hopwt (oz / g) · min · days · yesno · pick
 // (6 or fewer choices are one-click boxes, more a dropdown, Rule 2.6). Amounts are typed in the brewer's Units and kept metric (Rule
 // 2.59). A box whose Recipe field does not exist yet is kept in the Recipe's `interview` part, so no answer is ever lost.
-import { toC, toL, toKg, toRatio, RECIPE_STEP_MAJORS, RECIPE_STEP_WHEN, COMMON_ADJUNCTS } from './recipecalc.js';
+import { toC, toL, toKg, toRatio, cTo, lTo, kgTo, ratioTo, RECIPE_STEP_MAJORS, RECIPE_STEP_WHEN, COMMON_ADJUNCTS } from './recipecalc.js';
 
 export const OTHER_BREWS = [['kombucha', 'Kombucha'], ['ginger', 'Ginger Beer'], ['cider', 'Cider'], ['mead', 'Mead'], ['seltzer', 'Hard Seltzer'], ['wine', 'Wine Kit'], ['other', 'Other ...']];
 // his list (OakBarn Brewery, 2026-11-29: "2. Extract 3. Extract with Hop Addition 4. Extract with Steeping Grains 5. Extract with Hop
 // Addition and Steeping Grain"); '4' is added last so a saved answer keeps its number (Rule: Meaningless Key)
 const KIT_KINDS = [['1', 'Can Kit (no hops to add)'], ['2', 'Extract with Hops'], ['4', 'Extract with Steeping Grains'], ['3', 'Extract with Steeping Grains and Hops']];
-const WHEN_IN = [['start', 'Start of the boil'], ['late', 'Minutes before the end'], ['after', 'After the boil (flame-out)'], ['fermenter', 'Straight into the fermenter (no boil)']];
+const WHEN_IN = [['start', 'Start of the boil'], ['late', 'Minutes to end of boil'], ['after', 'After the boil (flame-out)'], ['fermenter', 'Straight into the fermenter (no boil)']];
 const HOP_USE = [['boil', 'Boil'], ['first wort', '1st Wort'], ['mash', 'Mash'], ['whirlpool', 'Whirlpool / Aroma'], ['dry hop', 'Dry Hop']];
 const CHILL_HOW = [['chiller', 'Chiller (immersion, counterflow or plate)'], ['ice', 'Ice bath'], ['topoff', 'Cold water top off only'], ['none', 'No chill']];
 const SPARGE = [['batch', 'Batch'], ['fly', 'Fly'], ['none', 'None']];
@@ -37,12 +37,17 @@ const AERATE = [['rock', 'Seal and rock'], ['stone', 'Air stone'], ['oxygen', 'P
 const KIT_FININGS = [['addWhirlfloc', 'Whirlfloc', 'tablets'], ['addIrishMoss', 'Irish Moss', 'tsp'], ['addNutrient', 'Yeast Nutrient', 'tsp']];
 const PACKAGE = [['bottle', 'Bottles'], ['keg', 'Keg']];
 const EXTRACT_KIND = [['extract', 'Liquid'], ['dry extract', 'Dry']];
+// E1a: the units the kit's sheet is in (OakBarn Brewery, 2026-12-19: "Is the Kit Metric Or US. If Metric add the ingrediants in waht the
+// recipe says but convert on the same place to what standard the user has ... The Kit should be enterd in what the kit says")
+export const KIT_UNITS = [['metric', 'Metric (L, kg, g, °C)'], ['us', 'US (gal, lb, oz, °F)']];
 
 const isKit = a => a.R2 === true, isGrain = a => a.R2 === false && a.R3 === true, isOther = a => a.R2 === false && a.R3 === false;
 const kitKind = a => String(a.E2_kind || '2');
 // steeping grains typed on E8 (OakBarn Brewery, 2026-11-29: "In the Extract Interview, add steeping Grains, amount and Time")
 const hasSteep = a => (a.steepGrains || []).some(x => String(x?.name ?? '').trim());
 const kitHops = a => ['2', '3'].includes(kitKind(a));
+// the Units the answers are typed in: a kit's own (E1a), else the brewer's Units
+export const entryMetric = (a, metric) => isKit(a) && (a.kitUnits === 'metric' || a.kitUnits === 'us') ? a.kitUnits === 'metric' : !!metric;
 const kitLevel = a => kitKind(a) === '1' ? 1 : ['3', '4'].includes(kitKind(a)) || hasSteep(a) ? 3 : 2;
 
 export const RECIPE_QUESTIONS = [
@@ -50,10 +55,13 @@ export const RECIPE_QUESTIONS = [
   { id: 'R1', branch: 'Start', ask: 'Do you have a Recipe file (BeerXML or BeerSmith) to IMPORT?', why: 'Yes: the Recipe tab opens at IMPORT, which reads the whole Recipe from the file. No: Skynet asks about everything, one page at a time.',
     boxes: [{ k: 'R1', kind: 'yesno' }], next: a => a.R1 ? 'import' : 'R2' },
   { id: 'R2', branch: 'Start', ask: 'Is this an Extract Kit?', why: 'A kit of malt extract (liquid or dry), with or without hops or steeping grains.',
-    boxes: [{ k: 'R2', kind: 'yesno' }], next: a => a.R2 ? 'E1' : 'R3' },
+    boxes: [{ k: 'R2', kind: 'yesno' }], next: a => a.R2 ? 'E1a' : 'R3' },
   { id: 'R3', branch: 'Start', ask: 'Is this All Grain?', why: 'All the sugar comes from mashed grain.', boxes: [{ k: 'R3', kind: 'yesno' }], next: a => a.R3 ? 'A1' : 'O1' },
 
   // ---- Branch E: the Extract Kit Interview
+  // the first kit question (OakBarn Brewery, 2026-12-19: "And 1st Question Is the Kit in Metric or US")
+  { id: 'E1a', branch: 'Extract Kit', ask: 'Is the Kit in Metric or US?', why: 'Type every amount just as the kit\'s sheet says it. Beside each box Skynet shows the same amount in your own Units. The Recipe tab shows it in your Units.',
+    boxes: [{ k: 'kitUnits', kind: 'pick', choices: KIT_UNITS }], next: 'E12' },
   { id: 'E1', branch: 'Extract Kit', ask: 'The kit\'s name and style?', boxes: [{ k: 'name', label: 'Name', kind: 'text' }, { k: 'style', label: 'Style', kind: 'text' }], next: 'E2' },
   { id: 'E2', branch: 'Extract Kit', ask: 'What kind of kit?', why: 'It sets the Recipe Level: 1 Can Kit, 2 Extract, 3 Partial Grain (Rule 17.11). Steeping grains make it Level 3.', boxes: [{ k: 'E2_kind', kind: 'pick', choices: KIT_KINDS }], next: 'E3' },
   { id: 'E3', branch: 'Extract Kit', ask: 'How much beer does it make (into the fermenter)?', boxes: [{ k: 'batch', label: 'Batch', kind: 'vol' }], next: 'E4' },
@@ -65,20 +73,22 @@ export const RECIPE_QUESTIONS = [
     why: 'A recipe file (BeerSmith or BeerXML) has no time for an extract added late, and can not split one extract into parts added at different times. Skynet can. On the next page give each part of the extract its own line, with when it goes in, just as the sheet says.', next: 'E5' },
   { id: 'E5', branch: 'Extract Kit', ask: 'Each extract: name, liquid or dry, amount, and when it goes in?', why: 'Some kits add part of the extract late, a number of minutes before the end of the boil.',
     list: { k: 'extracts', cols: [{ k: 'name', label: 'Name', kind: 'text' }, { k: 'form', label: 'Liquid or dry', kind: 'pick', choices: EXTRACT_KIND }, { k: 'amt', label: 'Amount', kind: 'wt' },
-      { k: 'when', label: 'When', kind: 'pick', choices: WHEN_IN }, { k: 'min', label: 'Minutes before the end', kind: 'min' }] }, next: 'E7' },
+      { k: 'when', label: 'When', kind: 'pick', choices: WHEN_IN }, { k: 'min', label: 'Minutes to end of boil', kind: 'min' }] }, next: 'E7' },
   { id: 'E7', branch: 'Extract Kit', ask: 'Does the kit need sugar you buy? Which, and how much?', why: 'For example 1 kg of Dextrose (corn sugar). It goes on the PreBrew shopping list.',
     list: { k: 'sugars', cols: [{ k: 'name', label: 'Sugar', kind: 'text' }, { k: 'amt', label: 'Amount', kind: 'wt' }] }, next: 'E8' },
   { id: 'E8', branch: 'Extract Kit', ask: 'Each steeping grain: its amount and how long it steeps?', why: 'Leave it empty when the kit has no steeping grains.', show: a => kitKind(a) !== '1',
     list: { k: 'steepGrains', cols: [{ k: 'name', label: 'Grain', kind: 'text' }, { k: 'amt', label: 'Amount', kind: 'wt' }, { k: 'min', label: 'Steep for', kind: 'min' }] }, next: 'E9' },
   { id: 'E9', branch: 'Extract Kit', ask: 'The steep: how much water, how hot, how long? The bag rinsed with how much water, how hot?', show: a => kitLevel(a) === 3,
     boxes: [{ k: 'steepVol', label: 'Steep water', kind: 'vol' }, { k: 'steepTemp', label: 'Steep at', kind: 'temp' }, { k: 'steepMin', label: 'Steep for', kind: 'min' },
-      { k: 'rinseVol', label: 'Rinse water', kind: 'vol' }, { k: 'rinseTemp', label: 'Rinse at', kind: 'temp' }], next: 'E10' },
-  { id: 'E10', branch: 'Extract Kit', ask: 'Water to start the boil: how much water goes in the kettle?', boxes: [{ k: 'boilVol', label: 'Kettle water', kind: 'vol' }], next: 'E11' },
+      { k: 'rinseVol', label: 'Rinse water', kind: 'vol' }, { k: 'rinseTemp', label: 'Rinse at', kind: 'temp' }], next: 'E11' },
+  // after E12 (OakBarn Brewery, 2026-12-19: "First Volume to heat or Start with (no Boil)")
+  { id: 'E10', branch: 'Extract Kit', ask: 'How much water goes in the kettle: the water to heat (or, with No Boil, to start with)?', boxes: [{ k: 'boilVol', label: 'Kettle water', kind: 'vol' }], next: 'E1' },
   { id: 'E11', branch: 'Extract Kit', ask: 'Heat it to what temperature before the extract goes in? Off the heat while stirring it in?', why: 'Extract stirred into boiling water on the heat can scorch on the bottom.',
-    boxes: [{ k: 'extractAddTemp', label: 'Heat to', kind: 'temp' }, { k: 'offHeat', label: 'Off the heat to stir in', kind: 'yesno' }], next: 'E12' },
+    boxes: [{ k: 'extractAddTemp', label: 'Heat to', kind: 'temp' }, { k: 'offHeat', label: 'Off the heat to stir in', kind: 'yesno' }], next: a => kitHops(a) ? 'E13' : 'K1' },
+  // second, right after the kit's units (OakBarn Brewery, 2026-12-19: "Next if Boil : length of Boil"); then E10, then E1 on as before
   { id: 'E12', branch: 'Extract Kit', ask: 'Boil: how many minutes? (0 = No Boil)', why: 'With No Boil the water is still boiled and cooled for sanitation: for how many minutes, and cooled to what temperature?',
     boxes: [{ k: 'boilMin', label: 'Boil', kind: 'min' }, { k: 'waterBoilMin', label: 'No Boil: boil the water for', kind: 'min', show: a => a.boilMin === 0 }, { k: 'waterCoolTemp', label: 'No Boil: cool the water to', kind: 'temp', show: a => a.boilMin === 0 }],
-    next: a => kitHops(a) ? 'E13' : 'K1' },
+    next: 'E10' },
   { id: 'E13', branch: 'Extract Kit', ask: 'Each hop: name, amount, AAU % on the sheet, use and minutes before the end?', show: a => kitHops(a), next: 'E14',
     list: { k: 'hops', cols: [{ k: 'name', label: 'Hop', kind: 'text' }, { k: 'amt', label: 'Amount', kind: 'hopwt' }, { k: 'aa', label: 'AAU %', kind: 'pct' }, { k: 'use', label: 'Use', kind: 'pick', choices: HOP_USE }, { k: 'min', label: 'Minutes', kind: 'min' }] } },
   { id: 'E14', branch: 'Extract Kit', ask: 'Flame-out or whirlpool hops: at what temperature, for how many minutes?', show: a => kitHops(a),
@@ -118,7 +128,7 @@ export const RECIPE_QUESTIONS = [
     list: { k: 'hops', cols: [{ k: 'name', label: 'Hop', kind: 'text' }, { k: 'amt', label: 'Amount', kind: 'hopwt' }, { k: 'aa', label: 'AAU %', kind: 'pct' }, { k: 'use', label: 'Use', kind: 'pick', choices: HOP_USE }, { k: 'min', label: 'Minutes', kind: 'min' }] }, next: 'A13' },
   { id: 'A13', branch: 'All Grain', ask: 'Whirlpool or Hop Stand: at what temperature, for how many minutes?', boxes: [{ k: 'wpTemp', label: 'Whirlpool at', kind: 'temp' }, { k: 'wpMin', label: 'For', kind: 'min' }], next: 'A14' },
   { id: 'A14', branch: 'All Grain', ask: 'Other fermentables (sugar, extract, fruit): amount and when?',
-    list: { k: 'otherFerm', cols: [{ k: 'name', label: 'Name', kind: 'text' }, { k: 'amt', label: 'Amount', kind: 'wt' }, { k: 'when', label: 'When', kind: 'pick', choices: WHEN_IN }, { k: 'min', label: 'Minutes before the end', kind: 'min' }] }, next: 'A15' },
+    list: { k: 'otherFerm', cols: [{ k: 'name', label: 'Name', kind: 'text' }, { k: 'amt', label: 'Amount', kind: 'wt' }, { k: 'when', label: 'When', kind: 'pick', choices: WHEN_IN }, { k: 'min', label: 'Minutes to end of boil', kind: 'min' }] }, next: 'A15' },
   { id: 'A15', branch: 'All Grain', ask: 'Adjuncts and other finings (spices, water agents): amount and minutes?', why: 'Whirlfloc, Irish Moss and Yeast Nutrient come on the next page.',
     list: { k: 'adds', cols: [{ k: 'name', label: 'Name', kind: 'text' }, { k: 'amount', label: 'Amount', kind: 'num' }, { k: 'unit', label: 'Unit (g, tsp, tablet ...)', kind: 'text' }, { k: 'min', label: 'Minutes', kind: 'min' }] }, next: 'K1' },
   { id: 'A16', branch: 'All Grain', ask: 'Water: Tap Water or a Water Profile? Any distilled or RO? Target pH?',
@@ -198,9 +208,20 @@ export function toMetric(kind, v, metric) {
   return x;
 }
 
+// an amount typed in one Units, in the other Units: the words shown beside the box ('' when the Units are the same or it is not an amount)
+export function otherUnits(kind, v, typedMetric, metric) {
+  if (!!typedMetric === !!metric || !['temp', 'vol', 'wt', 'hopwt', 'ratio'].includes(kind)) return '';
+  const x = toMetric(kind, v, typedMetric); if (x === null) return '';
+  const y = kind === 'temp' ? cTo(x, metric ? 'C' : 'F') : kind === 'vol' ? lTo(x, metric ? 'L' : 'gal') : kind === 'wt' ? kgTo(x, metric ? 'kg' : 'lb')
+    : kind === 'hopwt' ? kgTo(x, metric ? 'g' : 'oz') : ratioTo(x, metric ? 'L/kg' : 'qt/lb');
+  const dp = kind === 'temp' ? 1 : Math.abs(y) >= 100 ? 1 : 2;
+  return `= ${(Math.round(y * 10 ** dp) / 10 ** dp).toString()} ${unitOf(kind, metric)}`;
+}
+
 // The Recipe the answers make. base: a NEW Recipe (its profiles and defaults); metric: the Units the answers were typed in.
 // Every answer with a Recipe box goes in that box; every other answer goes in recipe.interview, kept in metric.
 export function interviewRecipe(a, { metric = false, base = {}, ctx = {} } = {}) {
+  metric = entryMetric(a, metric);      // a kit's amounts are typed in the kit's own units (E1a)
   const shown = new Set(recipePath(a, ctx).rows.flatMap(q => [...(q.boxes || []).filter(b => !b.show || b.show(a)).map(b => b.k), ...(q.list ? [q.list.k] : [])]));
   const has = k => shown.has(k), m = (kind, k) => has(k) ? toMetric(kind, a[k], metric) : null, t = k => has(k) ? String(a[k] ?? '').trim() : '';
   const rows = k => has(k) ? (a[k] || []).filter(x => String(x?.name ?? '').trim()) : [];
@@ -208,7 +229,7 @@ export function interviewRecipe(a, { metric = false, base = {}, ctx = {} } = {})
   const iv = {};
   const keep = (k, v) => { if (v !== null && v !== undefined && v !== '') iv[k] = v; };
   const ferms = [];
-  // "Minutes before the end" goes in the Fermentable's Add at box (Rule 17.23), so the Boil gives its alert
+  // "Minutes to end of boil" goes in the Fermentable's Add at box (Rule 17.23), so the Boil gives its alert
   const lateOf = x => x.when === 'late' && num(x.min) !== null ? { lateMin: num(x.min) } : {};
   for (const x of rows('extracts')) { ferms.push({ name: x.name, type: x.form === 'dry extract' ? 'dry extract' : 'extract', kg: toMetric('wt', x.amt, metric), addAfterBoil: x.when === 'after' || x.when === 'fermenter', ...lateOf(x) }); }
   for (const x of rows('sugars')) ferms.push({ name: x.name, type: 'sugar', kg: toMetric('wt', x.amt, metric) });
@@ -219,9 +240,10 @@ export function interviewRecipe(a, { metric = false, base = {}, ctx = {} } = {})
   for (const x of rows('grains')) ferms.push({ name: x.name, type: 'grain', kg: toMetric('wt', x.amt, metric), color: num(x.color), yieldPct: num(x.yield) });
   for (const x of rows('otherFerm')) ferms.push({ name: x.name, type: 'sugar', kg: toMetric('wt', x.amt, metric), addAfterBoil: x.when === 'after' || x.when === 'fermenter', ...lateOf(x) });
   // when each fermentable goes in (NEW: no Recipe box yet for the minutes)
-  const adds = [...rows('extracts'), ...rows('otherFerm')].filter(x => x.when).map(x => ({ name: x.name, when: x.when, min: x.when === 'late' ? num(x.min) : null }));
-  if (adds.length) iv.fermentableAdditions = adds;
   const boilMin = has('boilMin') ? num(a.boilMin) : null;
+  // Start of the boil = the whole boil to its end (OakBarn Brewery, 2026-12-19: "start of boil should set minutes remaining"; "Minutes to end of boil is what i meant")
+  const adds = [...rows('extracts'), ...rows('otherFerm')].filter(x => x.when).map(x => ({ name: x.name, when: x.when, min: x.when === 'late' ? num(x.min) : x.when === 'start' ? boilMin : null }));
+  if (adds.length) iv.fermentableAdditions = adds;
   const hops = [...rows('hops').map(x => ({ name: x.name, kg: toMetric('hopwt', x.amt, metric), alpha: num(x.aa), use: x.use || 'boil', time: num(x.min) ?? (x.use === 'boil' || !x.use ? boilMin ?? 60 : 0) })),
     ...rows('dryHops').map(x => ({ name: x.name, kg: toMetric('hopwt', x.amt, metric), alpha: null, use: 'dry hop', time: 0, dryDays: num(x.days), ...(num(x.day) !== null ? { _day: num(x.day) } : {}) }))];
   const actual = has('hopsActual') ? a.hopsActual || {} : {};
@@ -259,6 +281,7 @@ export function interviewRecipe(a, { metric = false, base = {}, ctx = {} } = {})
   if (steps.length) r.mash = { profileName: 'Recipe Interview', grainTempC: r.grainTempC ?? null, spargeTempC: r.spargeTempC ?? null, steps };
   // the answers with no Recipe box yet (plan 5.3 "New Recipe fields"), kept in metric
   keep('abvPct', has('abv') ? num(a.abv) : null);
+  if (has('kitUnits') && a.kitUnits) iv.kitUnits = a.kitUnits;
   for (const [k, kind, key] of [['steepVol', 'vol', 'steepL'], ['steepTemp', 'temp', 'steepTempC'], ['rinseVol', 'vol', 'rinseL'], ['rinseTemp', 'temp', 'rinseTempC'], ['extractAddTemp', 'temp', 'extractAddTempC'],
     ['waterCoolTemp', 'temp', 'waterCoolTempC'], ['wpTemp', 'temp', 'whirlpoolTempC'], ['chillTemp', 'temp', 'chillTempC'], ['prefillVol', 'vol', 'prefillL'], ['topoffTemp', 'temp', 'topoffTempC'],
     ['mashOutTemp', 'temp', 'mashOutTempC'], ['rehydrateVol', 'vol', 'rehydrateL'], ['rehydrateTemp', 'temp', 'rehydrateTempC'], ['primaryTemp', 'temp', 'primaryTempC'], ['secondaryTemp', 'temp', 'secondaryTempC'],
