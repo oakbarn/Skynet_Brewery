@@ -182,10 +182,21 @@ assert.ok(answerError(SETUP_QUESTIONS.find(q => q.id === 'elevation'), 'high'));
     assert.equal(answerError(bq, '', { v1Label: 'B', v1Parts: p3, v1Box: { outletValve: 'none', tangentialValve: 'none', tempKind: 'external' } }), null, 'External Controlled: no Probe Type');
     assert.equal(answerError(bq, '', { v1Label: 'B', v1Parts: p3, v1Box: { outletValve: 'bflyElbow', tangentialValve: 'mballElbow', probeType: 'PT100' } }), null);
     assert.equal(answerError(bq, '', { v1Label: 'B', v1Parts: p3, v1Box: { outletValve: 'none', tangentialValve: 'none', tempKind: 'analog' } }), null, 'Analog: no Probe Type');
-    assert.deepEqual(BOX_FOCUS.map(([k]) => k), ['aioVol', 'outletValve', 'falseBottom', '_probe4', 'process', 'processMash', 'processHlt', 'tangentialValve', 'heat', 'heaterMethod', 'gas', 'steamPick', 'spargeShut', 'spargeTee', ...[0, 1, 2, 3].flatMap(i => ['xp', 'xt', 'xc', 'xl'].map(x => x + i))]);      // 2026-12-14: each Additional IP's row and its 14A. IP Label
+    assert.deepEqual(BOX_FOCUS.map(([k]) => k), ['aioVol', 'outletValve', 'falseBottom', '_probe4', 'process', 'processMash', 'processHlt', 'tangentialValve', 'heat', 'heaterMethod', 'gas', 'igniter', 'steamPick', 'spargeShut', 'spargeTee', ...[0, 1, 2, 3].flatMap(i => ['xp', 'xt', 'xc', 'xl'].map(x => x + i))]);      // 2026-12-14: each Additional IP's row and its 14A. IP Label
     { const { boxShows } = await import('../public/setupinterview.js'), w = { xp0: 'fll', xt0: 'TC 1.5', extras: { fll: 'TC 1.5' } };
       assert.deepEqual(['xp0', 'xt0', 'xc0', 'xl0', 'xp1', 'xl1'].map(k => boxShows(w, k)), [true, true, true, true, false, false], 'only an Additional IP that is there (his 4.20 picture)'); }
-    assert.deepEqual(BOX_FOCUS.filter(x => x[2]).map(([k]) => k), ['aioVol', 'outletValve', '_probe4', 'process', 'processMash', 'processHlt', 'tangentialValve', 'xc0', 'xc1', 'xc2', 'xc3']);
+    assert.deepEqual(BOX_FOCUS.filter(x => x[2]).map(([k]) => k), ['aioVol', 'outletValve', '_probe4', 'process', 'processMash', 'processHlt', 'tangentialValve', 'gas', 'igniter', 'xc0', 'xc1', 'xc2', 'xc3']);
+    // a Gas Burner: 10A. Gas and 10B. Igniter are a must, Choose until picked; (none) is no pick (2026-12-18: "If 10 = gas Burner 10A and 10B mandatory")
+    { const { boxMustMissing: bm, interviewPot: ip, vesselBoxDiff: vd } = await import('../public/setupinterview.js');
+      assert.deepEqual(bm({ heat: 'gas', gas: '', igniter: '' }).map(([k]) => k), ['gas', 'igniter']);
+      assert.deepEqual(bm({ heat: 'gas', gas: 'lplp', igniter: 'none' }).map(([k]) => k), ['igniter']);
+      assert.deepEqual(bm({ heat: 'gas', gas: 'lplp', igniter: 'hand' }), []);
+      assert.deepEqual(bm({ heat: 'element', gas: '', igniter: '' }).filter(([k]) => k === 'gas' || k === 'igniter'), [], 'no Gas Burner: neither');
+      const g = { v1Label: 'BK', v1Heat: 'gasburner' }, w0 = ip(g, 'v1', false);
+      assert.equal(w0.gas, '', 'no Default: 10A starts on Choose'); assert.equal(w0.igniter, '', 'no Default: 10B starts on Choose');
+      const wd = ip({ ...g, defGas: 'ng', defIgniter: 'flat' }, 'v1', false);
+      assert.equal(wd.gas, 'ng'); assert.equal(wd.igniter, 'flat');
+      assert.deepEqual(vd({ ...wd }, wd), { gas: 'ng', igniter: 'flat' }, 'a pick equal to the Default is kept on the box'); }
     // an Additional IP's Fitting (2026-12-13, his picture: "get rid of 14c and replace with fitting"): a must, as the Drain Valve; an End
     // Cap or an Open Fitting ticked starts on End Cap (closed) or Open IP; one added on the box starts on Choose
     const ok = { outletValve: 'bflyElbow', tangentialValve: 'mballElbow', probeType: 'PT100' };
@@ -1514,7 +1525,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(app, /const isVesselOne = v => v === 'vessel' \|\| v === 'v1';/);
   // ONE question when Next is clicked on Vessel 1's parts, box or Manual Valves page (2026-12-05: "We could ask one time at the end")
   assert.ok(!/askDefaultValve|askDefaultPart|BV_VALVE_SEL/.test(app), 'no question on each change; Build a Vessel does not ask');
-  assert.match(app, /if \(isVesselOne\(v1\) && \(q\.id === v1 \+ 'Parts' \|\| q\.id === v1 \+ 'Box' \|\| q\.kind === 'valves'\)\) return askVesselOneDefaults\(a, v1\)/);
+  assert.match(app, /if \(isVesselOne\(v1\) && \(q\.id === v1 \+ 'Parts' \|\| q\.id === v1 \+ 'Box' \|\| q\.kind === 'valves'\)\) return gasSave\.then\(\(\) => askVesselOneDefaults\(a, v1\)\)/);
   assert.match(app, /Do you want to save \$\{list\} as defaults for future vessel builds\?/);
   assert.match(app, /VESSEL_ONE_DEFAULTS = \['skirt', 'probe'\];/, 'only Drain and Temperature Probe; the Tangential Inlet tick is not a default, only its valve');
   // his Vessel 1 box picture: the box's Outlet, Temperature, Thermowell, Probe Type, Where It Is and Tangential Inlet are in the one question
@@ -1524,12 +1535,16 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(app, /if \(w\.tempKind === 'electronic' && w\.probeType/, 'an Analog Gauge leaves the Probe Type on Choose');
   assert.match(app, /\.filter\(x => !defAsked\.has\(x\.key\)\); if \(!l\.length\) return;\n  for \(const x of l\) defAsked\.add\(x\.key\);/, 'asked once, Yes or No');
   assert.match(app, /answeredAtStart\(ctx\); defAsked\.clear\(\);/, 'once per Setup Interview');
-  // the Gas Type default (2026-12-07): on Default settings, asked at the first Gas Burner's box, a new burner starts on it
+  // the Gas Type and Igniter defaults (2026-12-07, 2026-12-18): on Default settings; the first 10A/10B picked while none is set sets it, no
+  // question ("update the default the first time the field is used and default not set"); a new burner starts on it
   assert.ok(app.includes("['defGas', 'Gas Type', 'sel', [['', 'Choose'], ...POT_GAS]"), 'Gas Defaults');
-  assert.match(app, /if \(q\.kind === 'vesselbox' && !defAsked\.has\('defGas'\)\) return askVesselOneDefaults\(a, v1, true\)/, 'any vessel box, once');
+  assert.ok(app.includes("['defIgniter', 'Igniter', 'sel', [['', 'Choose'], ...POT_IGNITER.filter(([k]) => IGNITER_PICKS.includes(k))]"), 'Igniter Default');
+  assert.match(app, /const gasSave = q\.kind === 'vesselbox' \? gasDefaultsSave\(a, v1\)/, 'any vessel box');
+  assert.match(app, /!POT_GAS\.some\(\(\[k\]\) => k === nd\.defGas\)\) \{ nd\.defGas = w\.gas;/, 'only while no Gas Type Default');
+  assert.match(app, /!IGNITER_PICKS\.includes\(nd\.defIgniter\)\) \{ nd\.defIgniter = w\.igniter;/, 'only while no Igniter Default');
   { const { interviewPot } = await import('../public/setupinterview.js');
     const g = { vesselCount: '1', vesselHeat: 'gasburner', vesselParts: {} };
-    assert.equal(interviewPot(g, 'vessel').gas, 'ng'); assert.equal(interviewPot({ ...g, defGas: 'lplp' }, 'vessel').gas, 'lplp', 'a new burner starts on the Gas Type default'); }
+    assert.equal(interviewPot(g, 'vessel').gas, '', 'no Default: Choose'); assert.equal(interviewPot({ ...g, defGas: 'lplp' }, 'vessel').gas, 'lplp', 'a new burner starts on the Gas Type default'); }
   assert.match(app, /partsSeeded\.add\(q\.id\); const hp = partsClean\(S\.config\.brewDefaults\?\.hsvParts\)/, 'Vessel 2 starts on the default as it is now');
   assert.equal(m.SETUP_QUESTIONS.find(q => q.id === 'v2Parts').start({ defaults: { hsvParts: { skirt: 'flc' }, v2Parts: {} } }, {}).skirt, 'flc', 'none saved: the default');
   console.log('setup interview: Vessel 1 sets the defaults ok'); }
@@ -1672,7 +1687,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
 }
 { // 12A. Steam Slayer IP in the vessel box focus order (2026-12-07, his Vessel # 3 picture), before 11A and 11B (2026-12-13, his Vessel # 3 HLT picture)
   const { boxShows: boxShowsT } = await import('../public/setupinterview.js');
-  assert.deepEqual(BOX_FOCUS.map(([k]) => k), ['aioVol', 'outletValve', 'falseBottom', '_probe4', 'process', 'processMash', 'processHlt', 'tangentialValve', 'heat', 'heaterMethod', 'gas', 'steamPick', 'spargeShut', 'spargeTee', ...[0, 1, 2, 3].flatMap(i => ['xp', 'xt', 'xc', 'xl'].map(x => x + i))]);      // 2026-12-14: each Additional IP's row and its 14A. IP Label
+  assert.deepEqual(BOX_FOCUS.map(([k]) => k), ['aioVol', 'outletValve', 'falseBottom', '_probe4', 'process', 'processMash', 'processHlt', 'tangentialValve', 'heat', 'heaterMethod', 'gas', 'igniter', 'steamPick', 'spargeShut', 'spargeTee', ...[0, 1, 2, 3].flatMap(i => ['xp', 'xt', 'xc', 'xl'].map(x => x + i))]);      // 2026-12-14: each Additional IP's row and its 14A. IP Label
   assert.ok(boxShowsT({ steam: 'right' }, 'steamPick') && !boxShowsT({ steam: 'none' }, 'steamPick'), '12A only with a Steam Slayer');
   assert.ok(boxShowsT({ heat: 'gas' }, 'gas') && !boxShowsT({ heat: 'element' }, 'gas'), '10A only with a Gas Burner');
   // his Vessel # 3 HLT picture (2026-12-13): 3A always, then 10. How Heated and its Method
