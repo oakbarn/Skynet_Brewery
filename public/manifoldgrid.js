@@ -144,14 +144,16 @@ const opposite = (p, q) => p[0] === -q[0] && p[1] === -q[1];
 
 // what is still wrong with the drawing (empty: it can be built)
 // bad: an optional Set that gets the id of each circle with a problem (the dialog rings them red)
-export function mgProblems(m, bad = null) {
+// loose: a circle with no line is fine (the Setup Interview's grid only places them, OakBarn Brewery, 2026-12-19: "We will not be
+// drawing any pipes or adding anything here, only placing in the general area")
+export function mgProblems(m, bad = null, { loose = false } = {}) {
   const out = [], b0 = () => out.length;
   if (!m.nodes.length) out.push('Put some circles on the grid first.');
   for (const n of m.nodes) {
     const was = b0();
     const ls = mgLinesOf(m, n.id), k = mgKind(n.code), name = mgLabel(m, n) || (n.code === 'T' ? 'A Tee' : n.code === 'E' ? 'An Elbow' : 'A Joint');
     // a vessel placeholder with no line is fine: nothing is built for it
-    if (!ls.length) { if (k !== 'vessel') { out.push(`${name} has no line.`); bad?.add(n.id); } continue; }
+    if (!ls.length) { if (k !== 'vessel' && !loose) { out.push(`${name} has no line.`); bad?.add(n.id); } continue; }
     if (k === 'joint' && ls.length < 2) out.push(`${name} has one line only: a line can end on any circle, so it is not needed.`);
     if ((k === 'inline' || k === 'joint') && ls.length === 2) {
       const ds = ls.map(l => { const p = mgRoute(m, l), mine = p[0][0] === n.c && p[0][1] === n.r; return dirOf(mine ? p[0] : p[p.length - 1], mine ? p[1] : p[p.length - 2]); });

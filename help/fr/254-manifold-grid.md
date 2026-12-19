@@ -13,6 +13,15 @@ Quatre Pipes sur un même point font une croix.
 
 La grille est gardée : elle se rouvre comme vous l'avez laissée, depuis l'un ou l'autre endroit.
 
+## La grille du Setup Interview : placer seulement {#the-setup-interview-s-grid-placing-only}
+
+La grille ouverte depuis le Setup Interview (Draw my Own) sert seulement au premier placement. Elle montre vos cuves, pompes, vannes
+manuelles et vannes motorisées (celles importées et les autres) d'après vos réponses. On n'y trace pas de tuyaux et on n'y ajoute rien :
+cliquez un cercle, puis un point gris pour le déplacer à peu près où il se trouve, appuyez sur **H** ou **V** pour tourner une vanne, et
+double-cliquez un cercle pour son libellé (et l'Interface et le Port d'une vanne motorisée ou d'une pompe). **🔨 Save and Build all** met
+chacun sur le 🔨 Build Tab à sa place, et vous y tracez les tuyaux. La grille de **Add equipment ➕** sur le Build Tab trace toujours les
+tuyaux et tuyaux souples, comme ci-dessous.
+
 ## Remplie d'après vos réponses {#filled-from-your-answers}
 
 La première fois que la grille s'ouvre (rien n'y est encore dessiné), Skynet la remplit d'après vos réponses du Setup Interview. Vous

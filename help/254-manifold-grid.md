@@ -12,6 +12,14 @@ shows a Tee, so you can see them on the grid. Four Pipes on one point make a Cro
 
 The grid is kept: it opens again the way you left it, from either place.
 
+## The Setup Interview's grid: placing only
+
+The grid you open from the Setup Interview (Draw my Own) is only for the first placement. It shows your vessels, pumps, Manual
+Valves and Motorized Valves (the imported ones and any extra ones) from your answers. You don't draw pipes or add anything there: click
+a circle, then click a grey dot to move it to the general area where it sits, press **H** or **V** to turn a valve, and double-click a
+circle for its Label (and a Motorized Valve's or Pump's Interface and Port). **🔨 Save and Build all** puts each one on the 🔨 Build Tab
+at its place, and you draw the pipes there. The grid from **Add equipment ➕** on the Build Tab still draws pipes and hoses, as below.
+
 ## Filled from your answers
 
 The first time the grid opens (nothing drawn on it yet), Skynet fills it from your Setup Interview answers. You only draw the lines:
