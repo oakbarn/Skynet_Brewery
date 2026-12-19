@@ -7582,6 +7582,12 @@ a bar at the bottom has **↻ Restart Step** (the Process starts again at the st
 way as Resume, Rule 6.31; no step yet: from its first line) and **↻ Restart Process** (stops it and starts it over from line 1). The
 Process is the running one a Process Widget on that Tab starts, else the first running Process that is not a Looper. Operators and
 Admins only. Help 100. **Both programs:** the BruControl Import has nothing to change.
+- **Named Sections** (OakBarn Brewery, 2026-12-19: "We could add Sections to the Process [Fill_HLT] Start at Line 502"): a
+  Section is a `[Name]` line (goto "Name" and the Process Editor's Go To reach it). The bar shows the step's name and the line its
+  Section starts on, for example **BrewDay_Flow: Fill_HLT (line 67)**. The sample Brew Day steps are named in plain words, the same
+  name on the `[Section]` line and its `step` line (Fill_HLT, Hot_Break, Transfer_To_Fermenter ...), no more SectionBrew102; the
+  gV_Brew_Status numbers stay. A BrewDay_Flow already on the Brain gets the names once (lib/flowcatchup.js): only a Section still
+  as Skynet shipped it is renamed, with any goto to it; one the brewer renamed is left alone. Restart Step starts again at that step.
 
 ## 17. Recipes
 

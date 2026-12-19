@@ -305,12 +305,13 @@ function renderTestingBar() {
   const p = on && can('operator') ? testingProcess() : null;
   let bar = $('#testingBar');
   if (!p) { bar?.remove(); return; }
-  const key = `${p.name}|${p.step?.name ?? ''}`;
+  const key = `${p.name}|${p.step?.name ?? ''}|${p.step?.line ?? ''}`;
   if (bar?.dataset.key === key) return;
   if (!bar) { bar = h('div', { id: 'testingBar', class: 'testingBar', role: 'toolbar' }); document.body.append(bar); }
   bar.dataset.key = key;
   const go = (act, what) => guard(async () => { const r = await api('POST', `/ui/scripts/${encodeURIComponent(p.name)}/${act}`); toast(r?.ok === false ? `${p.name}: ${r.msg}` : `${p.name}: ${what}`, r?.ok === false); });
-  bar.replaceChildren(h('span', { class: 'testingWord' }, `🧪 ${p.name}${p.step?.name ? `: ${p.step.name}` : ''}`),
+  // the step's name and the line its Section starts on (OakBarn Brewery, 2026-12-19: "[Fill_HLT] Start at Line 502")
+  bar.replaceChildren(h('span', { class: 'testingWord' }, `🧪 ${p.name}${p.step?.name ? `: ${p.step.name}${p.step.line ? ` (line ${p.step.line})` : ''}` : ''}`),
     h('button', { type: 'button', title: TESTING_STEP_TIP, onclick: go('restartstep', p.step?.name ? `step "${p.step.name}" again` : 'started over') }, '↻ Restart Step'),
     h('button', { type: 'button', title: TESTING_PROC_TIP, onclick: go('restart', 'started over') }, '↻ Restart Process'));
 }
