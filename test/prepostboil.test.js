@@ -85,7 +85,7 @@ assert.match(T('templates/process/Transfer_to_Fermentor/Skynet_Transfer_to_Ferme
 const flow = T('samples/configs/three-vessel-one-pump/processes/BrewDay_Flow.txt');
 assert.match(flow, /wait HLT_Vessel\.BM1w1_1_HLT_BH >= skn_rcp_Strike_Temp\n[^\n]*\nhop_alert "Pre Boil"/);
 assert.match(flow, /wgt_SW_Advance_BH\.visible = false\nhop_alert "Mash"\nvVStep = skn_rcp_Mash_Step_1_Time/);
-assert.match(flow, /vSHops = skn_rcp_First_Wort_Hops\nhop_alert "1st Wort"\n\[SectionBrew300\]/);
+assert.match(flow, /vSHops = skn_rcp_First_Wort_Hops\nhop_alert "1st Wort"\n\[First_Wort_Hops\]/);
 assert.match(T('templates/process/Mash/Skynet_Mash.txt'), /hop_alert "1st Wort"\nask "Put any first wort hops in the boil kettle now/, 'before the First Run');
 assert.match(flow, /wait gV_Brew_Status == 603\nhop_alert "Fermenter"/);
 assert.deepEqual(compile(flow).errors, [], 'the 3 Vessel sample still compiles');

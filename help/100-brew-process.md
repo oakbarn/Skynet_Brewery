@@ -126,7 +126,9 @@ While the **Testing** switch on the Tab is On and a Process is running, a bar at
 - **↻ Restart Step**: the running Process starts again at the start of the step it is on (for example Mash Step 1), with the values it has now.
 - **↻ Restart Process**: the running Process stops and starts over from its first line.
 
-The bar names the Process and its step. It goes when the Testing switch is Off.
+The bar names the Process, its step and the line where that step's Section starts, for example **BrewDay_Flow: Fill_HLT (line 67)**. It goes when the Testing switch is Off.
+
+A Section is a line with a name in square brackets, such as `[Fill_HLT]`. `goto "Fill_HLT"` goes there, and **Go To** in the Process Editor finds it. The Brew Day steps have plain names (Check_Recipe, Fill_HLT, Hot_Break, Transfer_To_Fermenter ...). A Brew Day you already have gets these names once, unless you renamed a Section yourself.
 
 ## New Process commands
 

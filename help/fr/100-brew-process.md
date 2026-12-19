@@ -126,7 +126,9 @@ Quand l'interrupteur **Testing** du Tab est sur On et qu'un Process tourne, une 
 - **↻ Restart Step** : le Process en cours repart au début de l'étape où il est (par exemple Mash Step 1), avec les valeurs qu'il a maintenant.
 - **↻ Restart Process** : le Process en cours s'arrête et repart de sa première ligne.
 
-La barre nomme le Process et son étape. Elle part quand l'interrupteur Testing est sur Off.
+La barre nomme le Process, son étape et la ligne où commence la Section de cette étape, par exemple **BrewDay_Flow: Fill_HLT (line 67)**. Elle part quand l'interrupteur Testing est sur Off.
+
+Une Section est une ligne avec un nom entre crochets, comme `[Fill_HLT]`. `goto "Fill_HLT"` y va, et **Go To** dans le Process Editor la trouve. Les étapes du Brew Day ont des noms simples (Check_Recipe, Fill_HLT, Hot_Break, Transfer_To_Fermenter ...). Un Brew Day que vous avez déjà reçoit ces noms une fois, sauf si vous avez renommé une Section vous-même.
 
 ## Nouvelles commandes de Process {#new-process-commands}
 
