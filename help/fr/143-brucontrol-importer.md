@@ -19,6 +19,9 @@ Un court mot de bienvenue : ce que fait l'Importer, et qu'il ne change jamais Br
 
 ## Page 2 : BruControl et Skynet {#page-2-brucontrol-and-skynet}
 
+En haut, un encadré rouge **Safety First!** : c'est vous, et non Skynet, qui êtes toujours le premier responsable de la sécurité et du
+contrôle. Skynet peut aider dans certains cas, mais vous restez le seul responsable de la sécurité et du contrôle de votre brasserie.
+
 Cette page vous dit ce qui reste pareil (vos cartes, le câblage, les Devices, les écrans, les scripts, les images), ce qui est différent
 dans Skynet (il tourne dans un navigateur, quelques mots nouveaux, les images et Templates Skynet, tout arrive à la façon Skynet), et les étapes
 par lesquelles l'Importer va vous guider. Sous **Your Scripts**, elle vous parle aussi des **Preset Schema Templates** (ce que
