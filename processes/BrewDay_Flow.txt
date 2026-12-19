@@ -24,6 +24,13 @@ if wgt_SW_Testing_BH == true
 	vVScale = 1
 endif
 stop "BrewDay_Stop"
+//the step panel (Rule 16.19): its own colors back, the Step timer put away
+wgt_TXT_Step~Text~Top_BH.backcolor = ""
+wgt_TXT_Step~Text~Top_BH.forecolor = ""
+wgt_TXT_Step~Next_BH.backcolor = ""
+wgt_TXT_Step~Next_BH.forecolor = ""
+wgt_SW_Advance_BH.forecolor = ""
+wgt_TMR_Step~timer_BH.visible = false
 start "looper_Advance_Switch"
 wgt_TMR_Brew~day_BH = 00:00:00
 start "wgt_TMR_Brew~day_BH"
@@ -46,6 +53,7 @@ step 1.00001 "Check_Recipe"
 gV_Brew_Status = 100
 // A Brew Day always has a Recipe (Rule 16.14): with none loaded, the No Recipe Found pop-up leads the way to one
 ask_recipe
+wgt_TXT_Brew_BH = skn_rcp_Name
 //Recipe Steps (Rule 17.24): a Recipe's own extra steps at the start and end of each major step (all grain check, finding 6)
 recipe_steps "PreBrew", "start"
 vSMsg = "Brewing " + skn_rcp_Name + ". Check the Recipe on ☰ Menu > Recipe (Import a BeerSmith .bsmx or BeerXML file there). Strike " + skn_rcp_Strike_Temp + " " + skn_rcp_Temp_Units + ", mash " + skn_rcp_Mash_Step_1_Temp + " " + skn_rcp_Temp_Units + "."
@@ -53,12 +61,17 @@ stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.visible = true
 wgt_TMR_Step~timer_BH.label = "Checking the Recipe"
 if skn_rcp_Loaded == false
 	vSMsg = "No Recipe is loaded: import one on ☰ Menu > Recipe, or the Default tab's values are used and there are no hop alerts. Strike " + skn_rcp_Strike_Temp + " " + skn_rcp_Temp_Units + ", mash " + skn_rcp_Mash_Step_1_Temp + " " + skn_rcp_Temp_Units + "."
 endif
-wgt_TXT_Step~text_BH = vSMsg
-wgt_TXT_Advance~label_BH = "Recipe Ready?"
+wgt_TXT_Step~Text~Top_BH = vSMsg
+wgt_TXT_Step~Next_BH = "Recipe Ready?"
+//the step panel (Rule 16.19): green bar and green lamp, no hurry
+wgt_TXT_Step~Next_BH.backcolor = "#27ae60"
+wgt_TXT_Step~Next_BH.forecolor = "#111111"
+wgt_SW_Advance_BH.forecolor = "Green"
 wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 101
 wgt_SW_Advance_BH.visible = false
@@ -73,10 +86,23 @@ stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.visible = true
 wgt_TMR_Step~timer_BH.label = "Filling the HLT"
-wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Step~Text~Top_BH = vSMsg
 wgt_SW_Advance_BH.visible = false
+//filling or transferring by time: blue, the blue Override can end it early (Rule 16.19)
+wgt_TXT_Step~Next_BH = "Filling the HLT"
+wgt_TXT_Step~Next_BH.backcolor = "#2e86de"
+wgt_TXT_Step~Next_BH.forecolor = "#111111"
+wgt_TXT_Step~Text~Top_BH.backcolor = "#2e86de"
+wgt_TXT_Step~Text~Top_BH.forecolor = "#111111"
+wgt_TXT_Step~Text~Top_BH = "Waiting on Filling the HLT. Click Override to advance early."
 transfer "Tap Water to HLT", skn_rcp_Strike_Volume + skn_rcp_Sparge_Volume
+wgt_TXT_Step~Text~Top_BH.backcolor = ""
+wgt_TXT_Step~Text~Top_BH.forecolor = ""
+wgt_TXT_Step~Next_BH.backcolor = ""
+wgt_TXT_Step~Next_BH.forecolor = ""
+wgt_TXT_Step~Text~Top_BH = vSMsg
 gV_Brew_Status = 103
 send_db "wgt_VAL_Strike~volume_RE"
 HLT_Vessel.BM_8_DO@H_Element_HLT~element_BH.setpoint = skn_rcp_Strike_Temp
@@ -86,13 +112,26 @@ stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.visible = true
 wgt_TMR_Step~timer_BH.label = "Heating Strike Water"
-wgt_TXT_Step~text_BH = vSMsg
-wgt_TXT_Advance~label_BH = "Wait.  Will Auto Advance"
+wgt_TXT_Step~Text~Top_BH = vSMsg
+wgt_TXT_Step~Next_BH = "Wait.  Will Auto Advance"
+//the step panel (Rule 16.19): blue while it waits, no lamp; the Step text says what it waits on
+wgt_TXT_Step~Next_BH.backcolor = "#2e86de"
+wgt_TXT_Step~Next_BH.forecolor = "#111111"
+wgt_TXT_Step~Text~Top_BH.backcolor = "#2e86de"
+wgt_TXT_Step~Text~Top_BH.forecolor = "#111111"
+wgt_TXT_Step~Text~Top_BH = "Waiting on Heating Strike Water. Click Advance without waiting to go on early."
 wgt_SW_Advance_BH.visible = false
 wait HLT_Vessel.BM1w1_1_HLT_BH >= skn_rcp_Strike_Temp
 //Rule 17.20: the Pre Boil hops (All Grain): get them ready
 hop_alert "Pre Boil"
+//the wait is over: the Step text gets its colors and words back
+wgt_TXT_Step~Text~Top_BH.backcolor = ""
+wgt_TXT_Step~Text~Top_BH.forecolor = ""
+wgt_TXT_Step~Next_BH.backcolor = ""
+wgt_TXT_Step~Next_BH.forecolor = ""
+wgt_TXT_Step~Text~Top_BH = vSMsg
 start "wgt_ALM_Step~alarm_BH"
 recipe_steps "Heat Strike", "end"
 recipe_steps "Strike", "start"
@@ -104,9 +143,13 @@ stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.visible = true
 wgt_TMR_Step~timer_BH.label = "Strike Water Ready"
-wgt_TXT_Step~text_BH = vSMsg
-wgt_TXT_Advance~label_BH = "Start Transfer?"
+wgt_TXT_Step~Text~Top_BH = vSMsg
+wgt_TXT_Step~Next_BH = "Start Transfer?"
+wgt_TXT_Step~Next_BH.backcolor = "#27ae60"
+wgt_TXT_Step~Next_BH.forecolor = "#111111"
+wgt_SW_Advance_BH.forecolor = "Green"
 wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 105
 wgt_SW_Advance_BH.visible = false
@@ -127,10 +170,23 @@ stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.visible = true
 wgt_TMR_Step~timer_BH.label = "Transferring Strike Water"
-wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Step~Text~Top_BH = vSMsg
 wgt_SW_Advance_BH.visible = false
+//filling or transferring by time: blue, the blue Override can end it early (Rule 16.19)
+wgt_TXT_Step~Next_BH = "Transferring Strike Water"
+wgt_TXT_Step~Next_BH.backcolor = "#2e86de"
+wgt_TXT_Step~Next_BH.forecolor = "#111111"
+wgt_TXT_Step~Text~Top_BH.backcolor = "#2e86de"
+wgt_TXT_Step~Text~Top_BH.forecolor = "#111111"
+wgt_TXT_Step~Text~Top_BH = "Waiting on Transferring Strike Water. Click Override to advance early."
 transfer "HLT to Mash tun", skn_rcp_Strike_Volume
+wgt_TXT_Step~Text~Top_BH.backcolor = ""
+wgt_TXT_Step~Text~Top_BH.forecolor = ""
+wgt_TXT_Step~Next_BH.backcolor = ""
+wgt_TXT_Step~Next_BH.forecolor = ""
+wgt_TXT_Step~Text~Top_BH = vSMsg
 gV_Brew_Status = 107
 BM_22_DO@Pump_Pump_BH = false
 BM_24_DO@Valve_E_HLT~out_BH = false
@@ -151,9 +207,13 @@ stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.visible = true
 wgt_TMR_Step~timer_BH.label = "Adding the Grain"
-wgt_TXT_Step~text_BH = vSMsg
-wgt_TXT_Advance~label_BH = "Grain Added?"
+wgt_TXT_Step~Text~Top_BH = vSMsg
+wgt_TXT_Step~Next_BH = "Grain Added?"
+wgt_TXT_Step~Next_BH.backcolor = "#27ae60"
+wgt_TXT_Step~Next_BH.forecolor = "#111111"
+wgt_SW_Advance_BH.forecolor = "Green"
 wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 151
 wgt_SW_Advance_BH.visible = false
@@ -180,9 +240,13 @@ stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.visible = true
 wgt_TMR_Step~timer_BH.label = "Vorlauf"
-wgt_TXT_Step~text_BH = vSMsg
-wgt_TXT_Advance~label_BH = "Vorlauf Set?"
+wgt_TXT_Step~Text~Top_BH = vSMsg
+wgt_TXT_Step~Next_BH = "Vorlauf Set?"
+wgt_TXT_Step~Next_BH.backcolor = "#27ae60"
+wgt_TXT_Step~Next_BH.forecolor = "#111111"
+wgt_SW_Advance_BH.forecolor = "Green"
 wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 153
 wgt_SW_Advance_BH.visible = false
@@ -194,10 +258,16 @@ endif
 // the screen says Mash step 1 first, then the Mash hops are asked for (their Alarm holds the Process until clicked), and only then
 // the mash timer starts, so it never runs out under the old Vorlauf words while the hops wait (2026-12-18)
 stop "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.visible = false
 vSMsg = "Mash step 1: holding " + skn_rcp_Mash_Step_1_Temp + " " + skn_rcp_Temp_Units + ". Recirculating."
 wgt_TMR_Step~timer_BH.label = "Mashing Step 1"
-wgt_TXT_Step~text_BH = vSMsg
-wgt_TXT_Advance~label_BH = "Mashing: step 1"
+wgt_TXT_Step~Text~Top_BH = vSMsg
+wgt_TXT_Step~Next_BH = "Mashing: step 1"
+wgt_TXT_Step~Next_BH.backcolor = "#2e86de"
+wgt_TXT_Step~Next_BH.forecolor = "#111111"
+wgt_TXT_Step~Text~Top_BH.backcolor = "#2e86de"
+wgt_TXT_Step~Text~Top_BH.forecolor = "#111111"
+wgt_TXT_Step~Text~Top_BH = "Waiting on Mashing Step 1. Click Override to advance early."
 wgt_SW_Advance_BH.visible = false
 hop_alert "Mash"
 vVStep = skn_rcp_Mash_Step_1_Time
@@ -206,7 +276,13 @@ vT_Step = vVStep
 wgt_TMR_Step~timer_BH.countdown = true
 wgt_TMR_Step~timer_BH = vT_Step
 start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.visible = true
 wait wgt_TMR_Step~timer_BH <= 00:00:00
+wgt_TXT_Step~Text~Top_BH.backcolor = ""
+wgt_TXT_Step~Text~Top_BH.forecolor = ""
+wgt_TXT_Step~Next_BH.backcolor = ""
+wgt_TXT_Step~Next_BH.forecolor = ""
+wgt_TXT_Step~Text~Top_BH = vSMsg
 stop "wgt_TMR_Step~timer_BH"
 [Mash_Step_2]
 step 1.00008 "Mash Step 2"
@@ -230,9 +306,13 @@ stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.visible = true
 wgt_TMR_Step~timer_BH.label = "Raising to Mash Step 2"
-wgt_TXT_Step~text_BH = vSMsg
-wgt_TXT_Advance~label_BH = "Step 2 Set?"
+wgt_TXT_Step~Text~Top_BH = vSMsg
+wgt_TXT_Step~Next_BH = "Step 2 Set?"
+wgt_TXT_Step~Next_BH.backcolor = "#27ae60"
+wgt_TXT_Step~Next_BH.forecolor = "#111111"
+wgt_SW_Advance_BH.forecolor = "Green"
 wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 221
 wgt_SW_Advance_BH.visible = false
@@ -255,12 +335,23 @@ vT_Step = vVStep
 wgt_TMR_Step~timer_BH.countdown = true
 wgt_TMR_Step~timer_BH = vT_Step
 start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.visible = true
 vSMsg = "Mash step 2: holding " + skn_rcp_Mash_Step_2_Temp + " " + skn_rcp_Temp_Units + ". Recirculating."
 wgt_TMR_Step~timer_BH.label = "Mashing Step 2"
-wgt_TXT_Step~text_BH = vSMsg
-wgt_TXT_Advance~label_BH = "Mashing: step 2"
+wgt_TXT_Step~Text~Top_BH = vSMsg
+wgt_TXT_Step~Next_BH = "Mashing: step 2"
+wgt_TXT_Step~Next_BH.backcolor = "#2e86de"
+wgt_TXT_Step~Next_BH.forecolor = "#111111"
+wgt_TXT_Step~Text~Top_BH.backcolor = "#2e86de"
+wgt_TXT_Step~Text~Top_BH.forecolor = "#111111"
+wgt_TXT_Step~Text~Top_BH = "Waiting on Mashing Step 2. Click Override to advance early."
 wgt_SW_Advance_BH.visible = false
 wait wgt_TMR_Step~timer_BH <= 00:00:00
+wgt_TXT_Step~Text~Top_BH.backcolor = ""
+wgt_TXT_Step~Text~Top_BH.forecolor = ""
+wgt_TXT_Step~Next_BH.backcolor = ""
+wgt_TXT_Step~Next_BH.forecolor = ""
+wgt_TXT_Step~Text~Top_BH = vSMsg
 stop "wgt_TMR_Step~timer_BH"
 [Mash_Step_3]
 step 1.00010 "Mash Step 3"
@@ -284,9 +375,13 @@ stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.visible = true
 wgt_TMR_Step~timer_BH.label = "Raising to Mash Step 3"
-wgt_TXT_Step~text_BH = vSMsg
-wgt_TXT_Advance~label_BH = "Step 3 Set?"
+wgt_TXT_Step~Text~Top_BH = vSMsg
+wgt_TXT_Step~Next_BH = "Step 3 Set?"
+wgt_TXT_Step~Next_BH.backcolor = "#27ae60"
+wgt_TXT_Step~Next_BH.forecolor = "#111111"
+wgt_SW_Advance_BH.forecolor = "Green"
 wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 231
 wgt_SW_Advance_BH.visible = false
@@ -309,12 +404,23 @@ vT_Step = vVStep
 wgt_TMR_Step~timer_BH.countdown = true
 wgt_TMR_Step~timer_BH = vT_Step
 start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.visible = true
 vSMsg = "Mash step 3: holding " + skn_rcp_Mash_Step_3_Temp + " " + skn_rcp_Temp_Units + ". Recirculating."
 wgt_TMR_Step~timer_BH.label = "Mashing Step 3"
-wgt_TXT_Step~text_BH = vSMsg
-wgt_TXT_Advance~label_BH = "Mashing: step 3"
+wgt_TXT_Step~Text~Top_BH = vSMsg
+wgt_TXT_Step~Next_BH = "Mashing: step 3"
+wgt_TXT_Step~Next_BH.backcolor = "#2e86de"
+wgt_TXT_Step~Next_BH.forecolor = "#111111"
+wgt_TXT_Step~Text~Top_BH.backcolor = "#2e86de"
+wgt_TXT_Step~Text~Top_BH.forecolor = "#111111"
+wgt_TXT_Step~Text~Top_BH = "Waiting on Mashing Step 3. Click Override to advance early."
 wgt_SW_Advance_BH.visible = false
 wait wgt_TMR_Step~timer_BH <= 00:00:00
+wgt_TXT_Step~Text~Top_BH.backcolor = ""
+wgt_TXT_Step~Text~Top_BH.forecolor = ""
+wgt_TXT_Step~Next_BH.backcolor = ""
+wgt_TXT_Step~Next_BH.forecolor = ""
+wgt_TXT_Step~Text~Top_BH = vSMsg
 stop "wgt_TMR_Step~timer_BH"
 [Mash_Steps_Done]
 step 1.00012 "Mash Steps Done"
@@ -341,9 +447,13 @@ stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.visible = true
 wgt_TMR_Step~timer_BH.label = "Adding 1st Wort Hops"
-wgt_TXT_Step~text_BH = vSMsg
-wgt_TXT_Advance~label_BH = "Lauter Now?"
+wgt_TXT_Step~Text~Top_BH = vSMsg
+wgt_TXT_Step~Next_BH = "Lauter Now?"
+wgt_TXT_Step~Next_BH.backcolor = "#27ae60"
+wgt_TXT_Step~Next_BH.forecolor = "#111111"
+wgt_SW_Advance_BH.forecolor = "Green"
 wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 301
 wgt_SW_Advance_BH.visible = false
@@ -370,9 +480,14 @@ stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.visible = true
 wgt_TMR_Step~timer_BH.label = "Transferring 1st Run"
-wgt_TXT_Step~text_BH = vSMsg
-wgt_TXT_Advance~label_BH = "First Run Done?"
+wgt_TXT_Step~Text~Top_BH = vSMsg
+wgt_TXT_Step~Next_BH = "First Run Done?"
+//the step panel (Rule 16.19): red bar and red lamp, do it soon
+wgt_TXT_Step~Next_BH.backcolor = "#c0392b"
+wgt_TXT_Step~Next_BH.forecolor = "#fafafa"
+wgt_SW_Advance_BH.forecolor = "Red"
 wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 303
 wgt_SW_Advance_BH.visible = false
@@ -401,10 +516,23 @@ stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.visible = true
 wgt_TMR_Step~timer_BH.label = "Transferring Sparge Water"
-wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Step~Text~Top_BH = vSMsg
 wgt_SW_Advance_BH.visible = false
+//filling or transferring by time: blue, the blue Override can end it early (Rule 16.19)
+wgt_TXT_Step~Next_BH = "Transferring Sparge Water"
+wgt_TXT_Step~Next_BH.backcolor = "#2e86de"
+wgt_TXT_Step~Next_BH.forecolor = "#111111"
+wgt_TXT_Step~Text~Top_BH.backcolor = "#2e86de"
+wgt_TXT_Step~Text~Top_BH.forecolor = "#111111"
+wgt_TXT_Step~Text~Top_BH = "Waiting on Transferring Sparge Water. Click Override to advance early."
 transfer "HLT to Mash tun", skn_rcp_Sparge_Volume
+wgt_TXT_Step~Text~Top_BH.backcolor = ""
+wgt_TXT_Step~Text~Top_BH.forecolor = ""
+wgt_TXT_Step~Next_BH.backcolor = ""
+wgt_TXT_Step~Next_BH.forecolor = ""
+wgt_TXT_Step~Text~Top_BH = vSMsg
 gV_Brew_Status = 305
 BM_22_DO@Pump_Pump_BH = false
 BM_24_DO@Valve_E_HLT~out_BH = false
@@ -424,9 +552,13 @@ stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.visible = true
 wgt_TMR_Step~timer_BH.label = "Settling the Mash"
-wgt_TXT_Step~text_BH = vSMsg
-wgt_TXT_Advance~label_BH = "Second Run?"
+wgt_TXT_Step~Text~Top_BH = vSMsg
+wgt_TXT_Step~Next_BH = "Second Run?"
+wgt_TXT_Step~Next_BH.backcolor = "#27ae60"
+wgt_TXT_Step~Next_BH.forecolor = "#111111"
+wgt_SW_Advance_BH.forecolor = "Green"
 wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 307
 wgt_SW_Advance_BH.visible = false
@@ -452,9 +584,13 @@ stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.visible = true
 wgt_TMR_Step~timer_BH.label = "Transferring 2nd Run"
-wgt_TXT_Step~text_BH = vSMsg
-wgt_TXT_Advance~label_BH = "Mash Tun Drained?"
+wgt_TXT_Step~Text~Top_BH = vSMsg
+wgt_TXT_Step~Next_BH = "Mash Tun Drained?"
+wgt_TXT_Step~Next_BH.backcolor = "#c0392b"
+wgt_TXT_Step~Next_BH.forecolor = "#fafafa"
+wgt_SW_Advance_BH.forecolor = "Red"
 wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 309
 wgt_SW_Advance_BH.visible = false
@@ -477,9 +613,13 @@ stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.visible = true
 wgt_TMR_Step~timer_BH.label = "Pre Boil Readings"
-wgt_TXT_Step~text_BH = vSMsg
-wgt_TXT_Advance~label_BH = "Pre Boil Volume Good?"
+wgt_TXT_Step~Text~Top_BH = vSMsg
+wgt_TXT_Step~Next_BH = "Pre Boil Volume Good?"
+wgt_TXT_Step~Next_BH.backcolor = "#27ae60"
+wgt_TXT_Step~Next_BH.forecolor = "#111111"
+wgt_SW_Advance_BH.forecolor = "Green"
 wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 311
 wgt_SW_Advance_BH.visible = false
@@ -492,11 +632,22 @@ stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.visible = true
 wgt_TMR_Step~timer_BH.label = "Heating to a Boil"
-wgt_TXT_Step~text_BH = vSMsg
-wgt_TXT_Advance~label_BH = "Wait.  Will Auto Advance"
+wgt_TXT_Step~Text~Top_BH = vSMsg
+wgt_TXT_Step~Next_BH = "Wait.  Will Auto Advance"
+wgt_TXT_Step~Next_BH.backcolor = "#2e86de"
+wgt_TXT_Step~Next_BH.forecolor = "#111111"
+wgt_TXT_Step~Text~Top_BH.backcolor = "#2e86de"
+wgt_TXT_Step~Text~Top_BH.forecolor = "#111111"
+wgt_TXT_Step~Text~Top_BH = "Waiting on Heating to a Boil. Click Advance without waiting to go on early."
 wgt_SW_Advance_BH.visible = false
 wait BK_Vessel.BM1w1_3_Kettle_BH >= 99.4
+wgt_TXT_Step~Text~Top_BH.backcolor = ""
+wgt_TXT_Step~Text~Top_BH.forecolor = ""
+wgt_TXT_Step~Next_BH.backcolor = ""
+wgt_TXT_Step~Next_BH.forecolor = ""
+wgt_TXT_Step~Text~Top_BH = vSMsg
 start "wgt_ALM_Step~alarm_BH"
 [Hot_Break]
 step 1.00019 "Hot_Break"
@@ -506,9 +657,13 @@ stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.visible = true
 wgt_TMR_Step~timer_BH.label = "Hot Break"
-wgt_TXT_Step~text_BH = vSMsg
-wgt_TXT_Advance~label_BH = "Hot Break?"
+wgt_TXT_Step~Text~Top_BH = vSMsg
+wgt_TXT_Step~Next_BH = "Hot Break?"
+wgt_TXT_Step~Next_BH.backcolor = "#c0392b"
+wgt_TXT_Step~Next_BH.forecolor = "#fafafa"
+wgt_SW_Advance_BH.forecolor = "Red"
 wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 401
 wgt_SW_Advance_BH.visible = false
@@ -518,14 +673,20 @@ vVStep = vVStep / 60 * vVScale
 wgt_TMR_Step~timer_BH.countdown = true
 wgt_TMR_Step~timer_BH = vVStep
 start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.visible = true
 //Skynet's hop alerts (Rule 17.4) follow the boil timer: every hop and boil adjunct of the Recipe, no limit
 if skn_rcp_Loaded == true
 	start_hop_alerts "wgt_TMR_Step~timer_BH", vVScale
 endif
 vSMsg = "Boiling for " + skn_rcp_Boil_Time + ". Skynet's hop alerts show each warning and each drop on every screen."
 wgt_TMR_Step~timer_BH.label = "Boiling"
-wgt_TXT_Step~text_BH = vSMsg
-wgt_TXT_Advance~label_BH = "Boiling"
+wgt_TXT_Step~Text~Top_BH = vSMsg
+wgt_TXT_Step~Next_BH = "Boiling"
+wgt_TXT_Step~Next_BH.backcolor = "#2e86de"
+wgt_TXT_Step~Next_BH.forecolor = "#111111"
+wgt_TXT_Step~Text~Top_BH.backcolor = "#2e86de"
+wgt_TXT_Step~Text~Top_BH.forecolor = "#111111"
+wgt_TXT_Step~Text~Top_BH = "Waiting on Boiling. Click Override to advance early."
 wgt_SW_Advance_BH.visible = false
 [Boil_Loop]
 step 1.00020 "Boil Loop"
@@ -533,7 +694,7 @@ vVLeft = wgt_TMR_Step~timer_BH
 if vVLeft <= 15 * vVScale
 	if vVStep != -1
 		vSMsg = "Boiling. Put the chiller in to sanitize it."
-		wgt_TXT_Step~text_BH = vSMsg
+		wgt_TXT_Step~Text~Top_BH = vSMsg
 		place_Chiller = Immersion_Chiller, BK_Vessel
 		start "wgt_ALM_Warning_BH"
 		vVStep = -1
@@ -546,9 +707,15 @@ sleep 500
 goto "Boil_Loop"
 [Boil_Done]
 step 1.00021 "Boil Done"
+wgt_TXT_Step~Text~Top_BH.backcolor = ""
+wgt_TXT_Step~Text~Top_BH.forecolor = ""
+wgt_TXT_Step~Next_BH.backcolor = ""
+wgt_TXT_Step~Next_BH.forecolor = ""
+wgt_TXT_Step~Text~Top_BH = vSMsg
 sleep 1500
 stop_hop_alerts
 stop "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.visible = false
 BK_Vessel.BM_9_DO@H_Element_Kettle~element_BH = off
 start "wgt_ALM_Step~alarm_BH"
 [End_Of_Boil]
@@ -559,9 +726,13 @@ stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.visible = true
 wgt_TMR_Step~timer_BH.label = "Boil Done"
-wgt_TXT_Step~text_BH = vSMsg
-wgt_TXT_Advance~label_BH = "Heat Off?"
+wgt_TXT_Step~Text~Top_BH = vSMsg
+wgt_TXT_Step~Next_BH = "Heat Off?"
+wgt_TXT_Step~Next_BH.backcolor = "#c0392b"
+wgt_TXT_Step~Next_BH.forecolor = "#fafafa"
+wgt_SW_Advance_BH.forecolor = "Red"
 wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 481
 wgt_SW_Advance_BH.visible = false
@@ -583,9 +754,13 @@ stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.visible = true
 wgt_TMR_Step~timer_BH.label = "Adding Whirlpool Hops"
-wgt_TXT_Step~text_BH = vSMsg
-wgt_TXT_Advance~label_BH = "Whirlpool Hops Added?"
+wgt_TXT_Step~Text~Top_BH = vSMsg
+wgt_TXT_Step~Next_BH = "Whirlpool Hops Added?"
+wgt_TXT_Step~Next_BH.backcolor = "#c0392b"
+wgt_TXT_Step~Next_BH.forecolor = "#fafafa"
+wgt_SW_Advance_BH.forecolor = "Red"
 wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 501
 wgt_SW_Advance_BH.visible = false
@@ -608,26 +783,48 @@ vT_Step = vVStep
 wgt_TMR_Step~timer_BH.countdown = true
 wgt_TMR_Step~timer_BH = vT_Step
 start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.visible = true
 vSMsg = "Whirlpool, " + skn_rcp_Whirlpool_Minutes + " minutes."
 if skn_rcp_Whirlpool_Minutes == 0
 	vSMsg = "No whirlpool time in this Recipe: on to the chill, still whirlpooling."
 endif
 wgt_TMR_Step~timer_BH.label = "Whirlpooling"
-wgt_TXT_Step~text_BH = vSMsg
-wgt_TXT_Advance~label_BH = "Whirlpooling"
+wgt_TXT_Step~Text~Top_BH = vSMsg
+wgt_TXT_Step~Next_BH = "Whirlpooling"
+wgt_TXT_Step~Next_BH.backcolor = "#2e86de"
+wgt_TXT_Step~Next_BH.forecolor = "#111111"
+wgt_TXT_Step~Text~Top_BH.backcolor = "#2e86de"
+wgt_TXT_Step~Text~Top_BH.forecolor = "#111111"
+wgt_TXT_Step~Text~Top_BH = "Waiting on Whirlpooling. Click Override to advance early."
 wgt_SW_Advance_BH.visible = false
 wait wgt_TMR_Step~timer_BH <= 00:00:00
+wgt_TXT_Step~Text~Top_BH.backcolor = ""
+wgt_TXT_Step~Text~Top_BH.forecolor = ""
+wgt_TXT_Step~Next_BH.backcolor = ""
+wgt_TXT_Step~Next_BH.forecolor = ""
+wgt_TXT_Step~Text~Top_BH = vSMsg
 stop "wgt_TMR_Step~timer_BH"
 vSMsg = "Open the Tap water tap for the chiller. Chilling to " + skn_rcp_Ferment_Temp + " " + skn_rcp_Temp_Units + ", still whirlpooling."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.visible = true
 wgt_TMR_Step~timer_BH.label = "Chilling"
-wgt_TXT_Step~text_BH = vSMsg
-wgt_TXT_Advance~label_BH = "Wait.  Will Auto Advance"
+wgt_TXT_Step~Text~Top_BH = vSMsg
+wgt_TXT_Step~Next_BH = "Wait.  Will Auto Advance"
+wgt_TXT_Step~Next_BH.backcolor = "#2e86de"
+wgt_TXT_Step~Next_BH.forecolor = "#111111"
+wgt_TXT_Step~Text~Top_BH.backcolor = "#2e86de"
+wgt_TXT_Step~Text~Top_BH.forecolor = "#111111"
+wgt_TXT_Step~Text~Top_BH = "Waiting on Chilling. Click Advance without waiting to go on early."
 wgt_SW_Advance_BH.visible = false
 wait BK_Vessel.BM1w1_3_Kettle_BH <= skn_rcp_Ferment_Temp
+wgt_TXT_Step~Text~Top_BH.backcolor = ""
+wgt_TXT_Step~Text~Top_BH.forecolor = ""
+wgt_TXT_Step~Next_BH.backcolor = ""
+wgt_TXT_Step~Next_BH.forecolor = ""
+wgt_TXT_Step~Text~Top_BH = vSMsg
 BM_22_DO@Pump_Pump_BH = false
 BM_24_DO@Valve_E_HLT~out_BH = false
 BM_25_DO@Valve_E_Mash~tun~out_BH = false
@@ -648,9 +845,13 @@ stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.visible = true
 wgt_TMR_Step~timer_BH.label = "Ready to Transfer"
-wgt_TXT_Step~text_BH = vSMsg
-wgt_TXT_Advance~label_BH = "Transfer WORT?"
+wgt_TXT_Step~Text~Top_BH = vSMsg
+wgt_TXT_Step~Next_BH = "Transfer WORT?"
+wgt_TXT_Step~Next_BH.backcolor = "#27ae60"
+wgt_TXT_Step~Next_BH.forecolor = "#111111"
+wgt_SW_Advance_BH.forecolor = "Green"
 wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 601
 wgt_SW_Advance_BH.visible = false
@@ -677,9 +878,13 @@ stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.visible = true
 wgt_TMR_Step~timer_BH.label = "Transferring to the Fermenter"
-wgt_TXT_Step~text_BH = vSMsg
-wgt_TXT_Advance~label_BH = "Fermenter Full?"
+wgt_TXT_Step~Text~Top_BH = vSMsg
+wgt_TXT_Step~Next_BH = "Fermenter Full?"
+wgt_TXT_Step~Next_BH.backcolor = "#c0392b"
+wgt_TXT_Step~Next_BH.forecolor = "#fafafa"
+wgt_SW_Advance_BH.forecolor = "Red"
 wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 603
 hop_alert "Fermenter"
@@ -701,10 +906,14 @@ stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.visible = true
 wgt_TMR_Step~timer_BH.label = "OG Readings"
 remove_Chiller = BK_Vessel
-wgt_TXT_Step~text_BH = vSMsg
-wgt_TXT_Advance~label_BH = "OG Entered?"
+wgt_TXT_Step~Text~Top_BH = vSMsg
+wgt_TXT_Step~Next_BH = "OG Entered?"
+wgt_TXT_Step~Next_BH.backcolor = "#27ae60"
+wgt_TXT_Step~Next_BH.forecolor = "#111111"
+wgt_SW_Advance_BH.forecolor = "Green"
 wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 605
 wgt_SW_Advance_BH.visible = false
@@ -720,9 +929,13 @@ stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.visible = true
 wgt_TMR_Step~timer_BH.label = "Aerating"
-wgt_TXT_Step~text_BH = vSMsg
-wgt_TXT_Advance~label_BH = "Wort Aerated?"
+wgt_TXT_Step~Text~Top_BH = vSMsg
+wgt_TXT_Step~Next_BH = "Wort Aerated?"
+wgt_TXT_Step~Next_BH.backcolor = "#27ae60"
+wgt_TXT_Step~Next_BH.forecolor = "#111111"
+wgt_SW_Advance_BH.forecolor = "Green"
 wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 609
 wgt_SW_Advance_BH.visible = false
@@ -744,9 +957,13 @@ stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.visible = true
 wgt_TMR_Step~timer_BH.label = "Pitching the Yeast"
-wgt_TXT_Step~text_BH = vSMsg
-wgt_TXT_Advance~label_BH = "Yeast Pitched?"
+wgt_TXT_Step~Text~Top_BH = vSMsg
+wgt_TXT_Step~Next_BH = "Yeast Pitched?"
+wgt_TXT_Step~Next_BH.backcolor = "#27ae60"
+wgt_TXT_Step~Next_BH.forecolor = "#111111"
+wgt_SW_Advance_BH.forecolor = "Green"
 wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 611
 wgt_SW_Advance_BH.visible = false
@@ -760,9 +977,13 @@ stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.visible = true
 wgt_TMR_Step~timer_BH.label = "Cleaning (PBW)"
-wgt_TXT_Step~text_BH = vSMsg
-wgt_TXT_Advance~label_BH = "PBW Added?"
+wgt_TXT_Step~Text~Top_BH = vSMsg
+wgt_TXT_Step~Next_BH = "PBW Added?"
+wgt_TXT_Step~Next_BH.backcolor = "#27ae60"
+wgt_TXT_Step~Next_BH.forecolor = "#111111"
+wgt_SW_Advance_BH.forecolor = "Green"
 wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 701
 wgt_SW_Advance_BH.visible = false
@@ -774,9 +995,13 @@ stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.visible = true
 wgt_TMR_Step~timer_BH.label = "Rinsing"
-wgt_TXT_Step~text_BH = vSMsg
-wgt_TXT_Advance~label_BH = "Rinse Drained?"
+wgt_TXT_Step~Text~Top_BH = vSMsg
+wgt_TXT_Step~Next_BH = "Rinse Drained?"
+wgt_TXT_Step~Next_BH.backcolor = "#27ae60"
+wgt_TXT_Step~Next_BH.forecolor = "#111111"
+wgt_SW_Advance_BH.forecolor = "Green"
 wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 703
 wgt_SW_Advance_BH.visible = false
@@ -786,9 +1011,10 @@ if vSHops == ""
 endif
 vSMsg = "Brew day finished. Dry hops: " + vSHops + " Total time " + wgt_TMR_Brew~day_BH
 stop "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.visible = false
 wgt_TMR_Step~timer_BH.label = "Brew Day Done"
-wgt_TXT_Step~text_BH = vSMsg
-wgt_TXT_Advance~label_BH = "Done!"
+wgt_TXT_Step~Text~Top_BH = vSMsg
+wgt_TXT_Step~Next_BH = "Done!"
 wgt_SW_Advance_BH.visible = false
 stop "wgt_TMR_Brew~day_BH"
 recipe_steps "Clean", "end"

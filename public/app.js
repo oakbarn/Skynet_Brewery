@@ -3530,6 +3530,9 @@ function fontCss(node, f) {
 // Its Name and its Value are text boxes (public/textbox.js): Name color / Value color win, then Fore color (all its text),
 // then the ☰ Menu > Default tab. The Default fore color leaves the LED and Gauge digits their own colors.
 const OWN_DIGITS = ['led', 'lcd', 'indicator'];
+// a lamp's color word: Green and Red are the bright lamp colors, any other color is used as it is
+const LAMP_WORDS = { green: '#2ecc40', red: '#ff3b2a', blue: '#2e86de', yellow: '#ffd60a', amber: '#ffb000', white: '#fafafa' };
+const lampColor = c => { const t = String(c ?? '').trim(); return t ? LAMP_WORDS[t.toLowerCase()] || t : ''; };
 function styleEl(n, e) {
   if (isAlmBasic(e)) e = { ...e, foreColor: '', backColor: '' };      // a Basic Skynet Alarm's Fore and Back color its picture, not its text
   const nm = n.querySelector('.nm'), vl = n.querySelector('.vl'), D = TDo(e), T = TS();
@@ -4064,6 +4067,9 @@ function fillEl(n, e0) {
     nm.style.color = e.nameColor || ts.titleFore || '#fafafa'; nm.style.backgroundColor = e.nameBg || ts.titleBack || '#000000';
   }
   n.classList.toggle('on', on && e.type !== 'picture');
+  // a Lamp only Lighted Button's color (Rule 16.19, OakBarn Brewery: "Green Lamp when waiting that is not time sensitive", "Red Lamp when
+  // action is required"): its Fore color (Properties or a Process, wgt_SW_Advance_BH.forecolor = "Green") lights the lamp in that color
+  if (n.classList.contains('lampOnly')) { const lc = lampColor(firstSet(v.forecolor, e.foreColor)); n.classList.toggle('lampLit', !!lc); if (lc) n.style.setProperty('--lamp', lc); else n.style.removeProperty('--lamp'); }
   img = igniteBolt(n, e, e0, on, img);      // firing: the burner without flames, the bolt on its jet
   { const gl = e.igniter && on && !editing && !burnerOfIg(e) ? e.igniterGlow || 'bolt' : '', col = IGNITER_GLOW_COLOR[gl];      // an Igniter while it is On: its Overlay (2026-12-08)
     n.classList.toggle('igGlow', !!col); if (col) n.style.setProperty('--igGlow', col); else n.style.removeProperty('--igGlow');

@@ -7604,6 +7604,28 @@ Admins only. Help 100. **Both programs:** the BruControl Import has nothing to c
   gV_Brew_Status numbers stay. A BrewDay_Flow already on the Brain gets the names once (lib/flowcatchup.js): only a Section still
   as Skynet shipped it is renamed, with any goto to it; one the brewer renamed is left alone. Restart Step starts again at that step.
 
+16.19 **The Brew House step panel** (OakBarn Brewery, 2026-12-19, his drawing of the 3 Vessel Brew House Tab: "One more big
+change to 3 vessel"): the left column of the 3 Vessel 1 Pump sample's Brew House is the brew day, top to bottom: the Step text
+`wgt_TXT_Step~Text~Top_BH` (was wgt_TXT_Step~text_BH) in a tall box; the question `wgt_TXT_Step~Next_BH` (was
+wgt_TXT_Advance~label_BH) on a green bar with the Advance lamp beside it; the Name of Brew `wgt_TXT_Brew_BH` (BrewDay_Flow sets it
+to skn_rcp_Name right after ask_recipe); `wgt_TXT_Step~Text~BTM_BH`, Visible Off until a Process shows it; the Step timer and the
+Brew day timer full width with big digits, the Start Brew Day / Stop (all off) / New Brew Day / Testing row between them. The
+alarms, Override and water items sit on the right side of the Tab. A Schema saved before gets it once on Brain start / Schema
+load / sample load (lib/steppanel.js, Tab mark stepPanel): the two Text Widgets are renamed on every Tab that has them and in
+every Process (Processes are shared); the new layout and the two new Text Widgets only on a Brew House still laid out as shipped,
+and an item the brewer moved stays. Help 100. **Both programs:** the BruControl Import has nothing to change.
+- **How it behaves** (OakBarn Brewery, 2026-12-19, his step panel PDF): the Step text is White on Black, centered, most of the
+  time. While the Brew Day waits on a timer, fills or transfers by time ("Blue Override when filling or transferring"; "The red Override should be used sparingly"), or waits on a temperature, it turns Blue with Black text, "Waiting on <the Step timer's
+  title>. Click Override to advance early." (Advance without waiting on a temperature), the blue Override shows under the Step
+  timer, and when the wait ends its colors and its words come back. The Next bar is **Green** with a green lamp when the brewer
+  can take his time, **Red** with White text and a red lamp when he must do it fairly quickly (First Run Done?, Mash Tun
+  Drained?, Hot Break?, Heat Off?, Whirlpool Hops Added?, Fermenter Full?), **Blue** with Black text and no lamp while it waits on
+  a timer. The Step timer shows only while it runs. The Name of Brew is the Recipe name (a Process may change it). The bottom text
+  is for more instructions, Visible Off while the Step timer runs. All of it is Process lines in BrewDay_Flow (.backcolor,
+  .forecolor, .visible), so a brewer can change it. A Lamp only Lighted Button's Fore color lights its lamp in that color (Green,
+  Red, Blue, Yellow, Amber, White or any color; empty = the red lamp, Rule 1.20). A BrewDay_Flow / Stop / New still exactly as
+  shipped before is replaced by the sample's once; one the brewer changed is left alone.
+
 ## 17. Recipes
 
 17.1 **The Recipe tab follows Fritz's layout** (☰ Menu > Recipe, 2026-10-31): IMPORT and NEW at the top, Cancel and Save,
@@ -10743,3 +10765,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-18: Rule 2.38 applied to the Importer (OakBarn Brewery, his Floats page picture; "And if the interface and port columns are other dialogs in the importer fix those as well"): the Interface, Port and Contact columns have Hover Help. The Interface balloon shows the brewer's own Interfaces table (Interface, ID, Skynet Interface Name), then why the ID is there; Port says it is the wired Port assigned in BruControl; Contact shows Normally Open / Normally Closed as they look. Every other Importer table with an Interface, ID or Port column (Interfaces, IDs, Names, Voice Commands, Summary, the file peek) has the same kind of balloon. No Rule numbers in these balloons (Rule 2.77).
 - 2026-12-19: Rule 2.84 bullet added (Setup Interview Recipe Defaults page: his words under the It asks list, no scroll bar; 9.3 Batch Size line removed, unit follows Units). Help 248 (and French). Checked against both programs: Panel only. (thread "Add your text to the Recipe Defaults page")
 - 2026-12-19: Rule 9.12 changed (OakBarn Brewery picked "Change Rule 9.12"): the Gristmark icon may be a link to Gristmark anywhere in Skynet, not only on the Recipe tab; now also on the Setup Interview Recipe Defaults page. Checked against both programs: Panel only.
+- 2026-12-19: Added Rule 16.19 The Brew House step panel (OakBarn Brewery, his drawing of the 3 Vessel Brew House Tab). The Step text and Advance label Text Widgets renamed wgt_TXT_Step~Text~Top_BH and wgt_TXT_Step~Next_BH, new wgt_TXT_Brew_BH and wgt_TXT_Step~Text~BTM_BH, big timers, the other items on the right side; a saved Schema gets it once (lib/steppanel.js). Help 100 (and French).

@@ -130,6 +130,29 @@ The bar names the Process, its step and the line where that step's Section start
 
 A Section is a line with a name in square brackets, such as `[Fill_HLT]`. `goto "Fill_HLT"` goes there, and **Go To** in the Process Editor finds it. The Brew Day steps have plain names (Check_Recipe, Fill_HLT, Hot_Break, Transfer_To_Fermenter ...). A Brew Day you already have gets these names once, unless you renamed a Section yourself.
 
+## The Brew House step panel
+
+On the 3 Vessel sample's **Brew House** Tab, the left side follows the brew day from top to bottom (Skynet Rule 16.19):
+
+- **Step text** (wgt_TXT_Step~Text~Top_BH): what to do now, in a tall box.
+- **Next** (wgt_TXT_Step~Next_BH): the question on a green bar, for example **Grain Added?**, with the round **Advance** lamp beside it. Tap the lamp when it is done.
+- **Name of Brew** (wgt_TXT_Brew_BH): the name of the Recipe, set when the Brew Day starts.
+- **Step text bottom** (wgt_TXT_Step~Text~BTM_BH): more instructions under it. Its Visible is Off while the Step timer runs, until a Process turns it on (`wgt_TXT_Step~Text~BTM_BH.visible = true`).
+- The **Step timer** (its title says what the brew is doing, for example **Filling the HLT**), the **Start Brew Day**, **Stop (all off)**, **New Brew Day** and **Testing** row, then the **Brew day** timer.
+
+How it shows what to do:
+
+- Most of the time the Step text is white on black.
+- While the Brew Day waits on a timer, or fills or transfers by time, the Step text turns blue and says what it is waiting on, for example **Waiting on Mashing Step 1. Click Override to advance early.** The blue **Override** button shows under the Step timer. When the wait is over, the Step text gets its colors and words back. A wait on a temperature looks the same, with **Advance without waiting**.
+- The Next bar is **green** with a green lamp when you can take your time, **red** with a red lamp when it needs doing fairly quickly (for example **Hot Break?**), and **blue** with no lamp while it waits on a timer.
+- The Step timer shows only while it runs.
+
+It is all lines in the **BrewDay_Flow** Process (`.backcolor`, `.forecolor`, `.visible`), so you can change any of it. A Lamp only Lighted Button takes its color from its Fore color: `wgt_SW_Advance_BH.forecolor = "Green"`.
+
+The alarms and the water items are on the right side of the Tab.
+
+A Schema you already have gets the new names once, when Skynet starts or the Schema is loaded, and every Process follows them. If its Brew House is still laid out the way Skynet shipped it, it also gets the new layout and the two new text boxes; anything you moved stays where you put it. Brew Day Processes you never changed get the new ones; ones you changed are left alone.
+
 ## New Process commands
 
 | Command | What it does |
