@@ -6048,8 +6048,9 @@ Nothing under a non-commercial (NC) or no-changes (ND) Creative Commons license,
 **Exception** (OakBarn Brewery, 2026-11-18, "Yes"): the BruControl Import's clinking beer mugs icon (Google Noto Emoji, Apache
 License 2.0) stays, with its credit in the README's Media credits.
 **Exception** (OakBarn Brewery, 2026-12-16, "If they have an Icon we can use it"; Gristmark's written permission of 2026-12-16 is
-kept by OakBarn Brewery): the **Gristmark icon** (`public/icons/Gristmark_Icon.png`) is Gristmark's, not MIT, and is used only as the
-Recipe tab's link to Gristmark (Rule 17.27). Its credit is in the README's Media credits and Media_Licenses.csv. Any other use needs
+kept by OakBarn Brewery): the **Gristmark icon** (`public/icons/Gristmark_Icon.png`) is Gristmark's, not MIT, and is used only as a
+link to Gristmark, anywhere in Skynet (Rule 9.12 changed 2026-12-19, OakBarn Brewery picked "Change Rule 9.12": the Recipe tab, Rule
+17.27, and the Setup Interview's Recipe Defaults page, Rule 2.84). Its credit is in the README's Media credits and Media_Licenses.csv. Any other use needs
 Gristmark's own permission.
 Every picture or sound that is not Skynet's own has a row in
 [Media_Licenses.csv](Media_Licenses.csv) with its source, license and what the license asks for. A questionable file is replaced by one OakBarn Brewery makes, or by a free one OakBarn Brewery approves.
@@ -10663,3 +10664,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-18: Rule 5.48 amended (OakBarn Brewery: "I deleted the MLT and no way to get Back CTRL Z did not"): the Manifold Grid has ↶ Undo and Ctrl+Z (⌘+Z), the last 50 changes while it is open; picking a tool lets go of the circle picked ("Two Yellows Why"); a valve between two Hoses may sit on a turn, and on a Pipe turn 🔨 Build puts an Elbow there with the valve beside it; problems on a red pop-up until ✔ Acknowledge, their circles ringed red. Help 254 (and French).
 - 2026-12-18: Rule 2.38 applied to the Importer (OakBarn Brewery, his Floats page picture; "And if the interface and port columns are other dialogs in the importer fix those as well"): the Interface, Port and Contact columns have Hover Help. The Interface balloon shows the brewer's own Interfaces table (Interface, ID, Skynet Interface Name), then why the ID is there; Port says it is the wired Port assigned in BruControl; Contact shows Normally Open / Normally Closed as they look. Every other Importer table with an Interface, ID or Port column (Interfaces, IDs, Names, Voice Commands, Summary, the file peek) has the same kind of balloon. No Rule numbers in these balloons (Rule 2.77).
 - 2026-12-19: Rule 2.84 bullet added (Setup Interview Recipe Defaults page: his words under the It asks list, no scroll bar; 9.3 Batch Size line removed, unit follows Units). Help 248 (and French). Checked against both programs: Panel only. (thread "Add your text to the Recipe Defaults page")
+- 2026-12-19: Rule 9.12 changed (OakBarn Brewery picked "Change Rule 9.12"): the Gristmark icon may be a link to Gristmark anywhere in Skynet, not only on the Recipe tab; now also on the Setup Interview Recipe Defaults page. Checked against both programs: Panel only.
