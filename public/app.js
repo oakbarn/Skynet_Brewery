@@ -20739,7 +20739,7 @@ async function setupInterview({ first = false, fresh = false } = {}) {
   // and its pumps (OakBarn Brewery, 2026-12-16: "Pumps did not import"), for the Number of Pumps page and each pump's box
   const ctx = setupCtx(); ctx.importVessels = []; ctx.importPumps = [];
   try { const f = await api('GET', '/ui/schemas/importpath'); ctx.importFound = !!f.files?.length; ctx.importPath = f.latest || '';
-    if (ctx.importFound) try { const r = await api('GET', `/ui/schemas/importports?path=${encodeURIComponent(f.latest)}`); ctx.importVessels = r.vessels || []; ctx.importPumps = importPumpItems(r.items); } catch { }
+    if (ctx.importFound) try { const r = await api('GET', `/ui/schemas/importports?path=${encodeURIComponent(f.latest)}`); ctx.importVessels = r.vessels || []; ctx.importPumps = importPumpItems(r.items); ctx.importVoice = typeof r.fileVoice === 'boolean' ? r.fileVoice : null; } catch { }
   } catch { ctx.importFound = false; }
   let impCounted = false, impFermCounted = false, impPumpCounted = false, impIfaceAsked = false;      // the import's vessel and fermentor counts put in once
   // impPage: the vessel page that asked which imported vessel it is; skyPage: the How is Vessel n heated? page that showed the Skynet
@@ -20782,6 +20782,17 @@ async function setupInterview({ first = false, fresh = false } = {}) {
     const importFilled = new Set(Array.isArray(ctx.defaults?.importFilled) ? ctx.defaults.importFilled : []);
     const markImport = put => { importFilled.add('interfaceCount'); for (const n of put?.slots || []) importFilled.add(`iface${n}`);
       S.config.brewDefaults = { ...(S.config.brewDefaults || {}), importFilled: [...importFilled] }; ctx.defaults = S.config.brewDefaults; };
+    // the Importer's answer to "Will you use Voice Commands?" (OakBarn Brewery, 2026-12-19: "Did not come over from importer!" - "And if it
+    // does this page skipped"; "That dialog is BEFORE the import so it needs to be moved to after what type of Brewer"): with .brucfg Import
+    // ticked on the Plan and the file holding the answer, the page starts answered with it and is one of the imported pages Next ▶ goes
+    // past (the one exception to No Auto Skip, Rule 2.75); ◀ Back and the step strip still open it. Only while it is not answered yet: an
+    // answer given here or in Settings is never replaced. Saved at once (a No hides the Voice Command boxes on the Brain too, Rule 6.18).
+    const importVoiceTake = () => {
+      if (a.potKind !== 'import' || typeof ctx.importVoice !== 'boolean' || answered.has('voiceCommands')) return;
+      a.voiceCommands = ctx.importVoice; answered.add('voiceCommands'); importFilled.add('voiceCommands');
+      S.config.brewDefaults = { ...(S.config.brewDefaults || {}), voiceCommands: ctx.importVoice, importFilled: [...importFilled] }; ctx.defaults = S.config.brewDefaults;
+      persist();
+    };
     const langNum = n => n < 0 ? (SETUP_INTRO_NUMS[SETUP_INTRO[n + SETUP_INTRO.length]] || 'the page you came from') : pageNumber(shownQuestions(a, ctx), n);
     const buildSong = () => { if (sang || !soundOn) return; sang = true; song = new Audio(media(BUILD_SONG)); song.play().catch(() => { }); };
     const end = r => { if (song) freeAudio(song); d.close(); d.remove(); res(r); };
@@ -20890,6 +20901,7 @@ async function setupInterview({ first = false, fresh = false } = {}) {
       const steps = SETUP_STEPS, now = done ? SETUP_STEPS.length : SETUP_STEPS.indexOf(q.step);
       const go = n => { if (n === at - 1 && joinedBranch(qs, n + 1) === qs[n]) n--; if (n === at + 1 && pq) n++;
         // the vessel ➕ Build a vessel added is done: back to the Manifold page and its grid
+        if (n > at && qs[n]?.id === 'voiceCommands') importVoiceTake();
         if (n > at) while (qs[n] && importFilled.has(qs[n].id) && answered.has(qs[n].id)) n++;      // the imported pages (one exception to No Auto Skip)
         if (gridBack && qs[at]?.id.startsWith(gridBack) && !qs[n]?.id.startsWith(gridBack)) { gridBack = null; const j = qs.findIndex(x => x.id === 'mfPick'); if (j >= 0) { at = j; draw(); queueMicrotask(guard(openGrid)); return; } }
         // the Manifold Grid is part of the page chain (OakBarn Brewery, 2026-12-18: "back went here not the previous screen ... So one was

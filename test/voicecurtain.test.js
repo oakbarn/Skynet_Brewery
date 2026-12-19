@@ -54,12 +54,20 @@ assert.ok(voiceFollows('', 'Red Pump')); assert.ok(voiceFollows('Red Pump 4', 'R
   const { items } = portsFromFile(file); assert.deepEqual(items[0].voiceFix, { was: 'Pump', why: 'duplicate' });
   const e = startFromItem({ name: 'x' }, { ...items[0], iface: 'BR' }); assert.deepEqual(e.voiceFix, { was: 'Pump', why: 'duplicate' }); }
 
-// the Panel: Use Voice Commands asked right after the Units; the Brain reads the Importer's answer and keeps it Unique on a save
+// the Panel: Use Voice Commands asked at the end of step 2, after Brewer Type and the Plan (where .brucfg Import is ticked); the Brain reads
+// the Importer's answer and keeps it Unique on a save
 const si = fs.readFileSync(new URL('../public/setupinterview.js', import.meta.url), 'utf8'), srv = fs.readFileSync(new URL('../server.js', import.meta.url), 'utf8');
 const { SETUP_QUESTIONS } = await import('../public/setupinterview.js');
-assert.deepEqual(SETUP_QUESTIONS.slice(0, 2).map(q => q.id), ['units', 'voiceCommands']);
-assert.ok(si.includes("id: 'voiceCommands', step: 'Units'"));
-assert.ok(/function takeImportVoice\(obj\)/.test(srv) && (srv.match(/takeImportVoice\(obj\)/g) || []).length >= 3, 'the Importer\'s answer is read on both imports');
+const qids = SETUP_QUESTIONS.map(q => q.id);
+assert.ok(qids.indexOf('voiceCommands') > qids.indexOf('potKind') && qids.indexOf('voiceCommands') > qids.indexOf('onePot') && qids.indexOf('voiceCommands') < qids.indexOf('vesselCount'), 'after the Plan, before the Brewery');
+assert.ok(si.includes("id: 'voiceCommands', step: 'Brewer Type'"));
+assert.ok(/function takeImportVoice\(obj\)/.test(srv), 'Open a Schema file reads the Importer\'s answer');
+// the Setup Interview's import: the file's answer comes back as fileVoice and is put on the page only with .brucfg Import ticked, once
+assert.ok(srv.includes('...(fileVoice !== null ? { fileVoice } : {})'));
+{ const app0 = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.ok(app0.includes("ctx.importVoice = typeof r.fileVoice === 'boolean' ? r.fileVoice : null"));
+  assert.ok(app0.includes("if (a.potKind !== 'import' || typeof ctx.importVoice !== 'boolean' || answered.has('voiceCommands')) return;"));
+  assert.ok(app0.includes("if (n > at && qs[n]?.id === 'voiceCommands') importVoiceTake();"), 'Next onto the page takes the answer, then goes past it'); }
 assert.ok(srv.includes('voiceOnSave(store.config'), 'a layout save keeps them Unique');
 const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
 assert.ok(app.includes("if (!voiceOn()) list = noVoiceFields(list);"), 'no Voice Command box on any dialog with No');
