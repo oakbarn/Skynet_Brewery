@@ -134,6 +134,26 @@ export const COMMON_ADJUNCTS = [
   { name: 'Orange Peel', type: 'Spice', use: 'boil', unit: 'oz', time: 5, timeUnit: 'min' },
   { name: 'Priming Sugar', type: 'Other', use: 'bottling', unit: 'oz', time: 0, timeUnit: 'min' },
 ];
+// Quick Adjunct ticks on the Adjuncts tab (OakBarn Brewery, 2026-12-19: "Quick Add Whirlfloc or Irish Moss, Not Both and Add Yeast
+// Nutrient at 15 Minutes to end of Boil like it was manually added. Not Mandatory, then show in the list like they were manually added").
+// A tick adds the same line Adjunct + adds, with Boil Min 15; the tick shows ticked while a line of that name is on the tab. Ticking
+// Whirlfloc takes an Irish Moss line away and the other way round (both are finings). Unticking takes that line away.
+export const QUICK_ADJUNCTS = ['Whirlfloc', 'Irish Moss', 'Yeast Nutrient'];
+export const QUICK_ADJUNCT_MIN = 15;
+const QUICK_NOT_BOTH = { 'Whirlfloc': 'Irish Moss', 'Irish Moss': 'Whirlfloc' };
+const sameName = (a, b) => String(a ?? '').trim().toLowerCase() === String(b ?? '').trim().toLowerCase();
+export const quickAdjunctOn = (rc, name) => (rc?.ingredients?.miscs || []).some(m => sameName(m.name, name));
+export function setQuickAdjunct(rc, name, on) {
+  const all = rc.ingredients.miscs;
+  const drop = n => { for (let i = all.length - 1; i >= 0; i--) if (sameName(all[i].name, n)) all.splice(i, 1); };
+  if (!on) { drop(name); return rc; }
+  if (QUICK_NOT_BOTH[name]) drop(QUICK_NOT_BOTH[name]);
+  if (!quickAdjunctOn(rc, name)) {
+    const pick = COMMON_ADJUNCTS.find(a => a.name === name);
+    all.push({ ...pick, time: QUICK_ADJUNCT_MIN, timeUnit: 'min', use: 'boil', amount: null });
+  }
+  return rc;
+}
 export const OTHER_ADJUNCT = { name: '', type: 'Other', use: 'boil', unit: 'items', time: 15, timeUnit: 'min' };
 export const MISC_TIME_UNITS = { min: 'Minutes', hr: 'Hours', day: 'Days', week: 'Weeks' };
 export const FERM_MEASURES = { lb: 'Pounds (lb)', oz: 'Ounces (oz)', kg: 'Kilograms (kg)', g: 'Grams (g)' };

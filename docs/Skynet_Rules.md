@@ -7821,7 +7821,11 @@ for a Boil adjunct), **Time Unit**, Delete. The dropdowns are select only, with 
 ml, tsp, tbsp, cup, pt, qt, l, gal, items; Type: Spice, Fining, Water Agent, Herb, Flavor, Other; Use: Boil, Mash, Primary,
 Secondary, Bottling; Time Unit: min, hr, day, week). Adjunct-type fermentables (flaked grains) stay on the Fermentable tab
 because they add sugar. A Boil adjunct gets alerts like a hop (Rule 17.4). Skynet_Fields `skn_rcp_Adjunct_N_...`,
-`skn_rcp_Adjunct_Count`. (Help 99)
+`skn_rcp_Adjunct_Count`. **Quick Adjunct ticks** (Fritz, 2026-12-19: "Quick Add Whirlfloc or Irish Moss, Not Both and Add Yeast Nutrient
+at 15 Minutes to end of Boil like it was manually added. Not Mandatory, then show in the list like they were manually added"):
+after Adjunct +, three ticks, Add Whirlfloc, Add Irish Moss, Add Yeast Nutrient. A tick adds the same line Adjunct + adds, with
+Boil Min 15; the tick shows ticked while a line of that name is on the tab. Whirlfloc or Irish Moss, not both: ticking one takes
+the other's line away. Unticking takes that line away. None is mandatory. (Help 99)
 
 17.10 **MASH tab and Waters tab** (Fritz, 2026-10-31: "Mash Profile and Water Profiles can be built as well"). MASH: the
 Mash Profile dropdown (Skynet Templates, the user's own, or the Recipe's own mash). A picked profile shows read only (Step N,
@@ -10867,3 +10871,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-19: Rule 4.5 changed (OakBarn Brewery's Build Tab menu markup; "use your list of 8 and draw a small image"): the Edit layout bar has five rows: row 2 = the Manifold Grid's pictures plus 8 Default items (one click puts it on the Build Tab); row 3 starts with 🗑 Delete, ↔ Horizontal, ↕ Vertical, ◀ Move, Move ▶; Tab settings ... Processes and the orange ? move to row 4. Help 82, Help 02 (and French).
 - 2026-12-19: Rule 16.15 bullet added (Setup Interview Water page: red Safety box and his words on each choice under the Tick Boxes, spelling corrected). Help 248 (and French). Checked against both programs: Panel only. (thread "Add your Water Tab text to Interview 5.6")
 - 2026-12-19: Rule 5.48 amended (OakBarn Brewery: "Leave the Port and everything else for later on the Build Tab. Placement Only"): on the Setup Interview's placing grid a double-click opens nothing (no Label, Interface or Port pop-up); those are set on the Build Tab. Help 254 (and French).
+- 2026-12-19: Rule 17.9 amended (OakBarn Brewery: "Quick Add Whirlfloc or Irish Moss, Not Both and Add Yeast Nutrient at 15 Minutes to end of Boil"): Quick Adjunct ticks on the Adjuncts tab. Help 99 (and French). Checked against both programs: Panel only (the Importer brings no recipes). (thread "Add quick Adjunct ticks to Recipe Adjuncts")
