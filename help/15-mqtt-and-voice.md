@@ -64,7 +64,7 @@ A voice assistant may not hear "one point zero five two". An SG item (Units SG, 
 
 ## Use Voice Commands
 
-**Use Voice Commands** (☰ Menu > Settings > MQTT and voice, also asked right after the Units in the Setup Interview) says whether you talk to Skynet through Alexa, Google Home or Siri.
+**Use Voice Commands** (☰ Menu > Settings > MQTT and voice, also asked in the Setup Interview after Brewer Type and the Plan) says whether you talk to Skynet through Alexa, Google Home or Siri.
 
 - **Ticked (Yes):** every Device and Widget shows its **Voice Command**, which starts the same as its Label, and a new one starts with its .API at Read & Control.
 - **Not ticked (No):** Skynet shows nothing about Voice Commands. It keeps them for you behind the scenes: each one is its Label's words, and when two items have the same Label the second one gets a number at the end (**Red Pump 2**). Help still tells you all about them. A new item starts with its .API Off.
