@@ -100,7 +100,13 @@ body.previewing #editBar .editRow > :not(#previewBuild):not(#saveBuild):not(#can
 .el.img-notfound { background-size: contain !important; background-repeat: no-repeat !important; background-position: center !important; }
 .el.alarm.active { animation: blink 0.8s steps(2) infinite; border-color: var(--bad); }
 @keyframes blink { 50% { background-color: var(--bad); color: #fafafa; } }
-.el.timer .btns { display: flex; justify-content: center; gap: 4px; padding-bottom: 3px; }
+/* a Timer's ▶ ■ ↺ Set buttons show only while the mouse is on the Timer (OakBarn Brewery, 2026-12-19: "the bottom actions only appear on
+   hover and then you can click"); on a phone or tablet (no hover) a tap on the Timer shows them (tmShow, app.js). They sit over the
+   bottom of the Timer, so the digits keep the whole box. */
+.el.timer .btns { position: absolute; left: 0; right: 0; bottom: 3px; z-index: 2; display: flex; justify-content: center; gap: 4px; visibility: hidden; opacity: 0; transition: opacity .15s, visibility .15s; pointer-events: none; }
+.el.timer .btns button { pointer-events: auto; }      /* a tap between the buttons still reaches the Timer */
+.el.timer.tmShow .btns { visibility: visible; opacity: 1; }
+@media (hover: hover) { .el.timer:hover .btns { visibility: visible; opacity: 1; } }
 .el.timer .btns button { padding: 0 7px; font-size: 12px; }
 .el.vhidden, .gfx.vhidden { display: none; }
 .gfx { position: absolute; background-size: 100% 100%; background-repeat: no-repeat; }

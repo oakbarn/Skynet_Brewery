@@ -435,6 +435,10 @@ Panel Update 9, item 12):
   when it starts.
 - **A click forces it ON for (seconds), then OFF** (a Digital Input's Properties, empty to start): a click on a forced float makes it
   ON and it goes OFF by itself after that many seconds. The sample's float is labeled **Force floats**, 2 seconds.
+- **Its buttons show only on hover** (OakBarn Brewery, 2026-12-19: "timer the bottom actions only appear on hover and then you can click";
+  "Hover help on label"): a Timer's ▶ ■ ↺ and Set buttons are put away until the mouse is on the Timer, then show over its bottom edge
+  (the digits keep the whole box). A phone or tablet has no hover: a tap on the Timer shows them, a second tap or a tap anywhere else
+  puts them away. The Timer's Label has Hover Help that says so.
 - The sample's two status gGlobals (`gV_Water_Switch_Status_Water`, `gV_Valve_Status`) are gone (OakBarn Brewery, 2026-11-26): the Fire Hose and Manifold Process knows its button by `skn_Started_By` (Rule 1.35).
 **Both programs:** the BruControl Import is not changed (BruControl had neither). Help 92, 173.
 
@@ -9503,6 +9507,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-19: Rule 1.32 bullet added (OakBarn Brewery: "timer the bottom actions only appear on hover and then you can click", "Hover help on label"): a Timer's ▶ ■ ↺ Set buttons show only while the mouse is on it (a tap on phones and tablets), and its Label has Hover Help. Help 92 (and French). Checked against both programs: Panel only (the BruControl Import builds no buttons).
 - 2026-12-19: Rule 16.17 (OakBarn Brewery, his picture of the manifold check still in the middle: "I thought we moved this to see the manifold"; "Some of the manifold confirmation work others hide the manifold so check have them all go to the left"): every Brew Day valve, hose, transfer and manifold pop-up opens at the left of the screen (fixed: a pop-up that followed another ask went back to the middle), and the bar at the top (ask_Tab, Manual Valve Widget, Fix the Set, Recipe and Glass sample bars) sits at the left too. Help 256 (and French). Checked against both programs: Panel only. (thread "Keep Brew Day pop-ups off the manifold")
 - 2026-12-19: Rule 6.18 (OakBarn Brewery: "It could be a Default in the MQTT Section Use Voice Commands, If No, never show the user anything about voice commands"): Use Voice Commands (Settings > MQTT and voice, Setup Interview right after the Units); No hides every Voice Command box and the Brain keeps them Unique behind the curtain with a number and the hidden voiceFix; Yes later lists them in one pop-up; the Importer's voiceCommands answer is read on import. Help 15, 144, 248 (and French). Checked against both programs.
 - 2026-12-18: Rule 2.86 added (OakBarn Brewery: "The Boil Timer was on top of the other so never visible. When Skynet is in Build mode, maybe a small Icon if a Device or Widget is hidden under another"): in Edit layout a Device or Widget covered by items above it gets a 👁 mark; a click opens its Properties. Help 114. Checked against both programs: Panel only.
