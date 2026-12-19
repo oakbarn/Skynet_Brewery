@@ -2427,7 +2427,7 @@ circled), its Drain Valve, Tangential Valve and Probe Type, each one that is not
 the Outlet, Drain Valve, Temperature, Probe Type, Thermowell, Where It Is, Tangential Inlet and Tangential Valve are in the same
 question, except the Tangential Inlet tick (OakBarn Brewery, 2026-12-06: "I want only the Valve defaulted but not the check box"),
 on the parts page too; only what is shown is asked ("If they are not visible then they did not get changed so they do not become defaults (example
-Temperature is Analog Dial Gauge on vessel 1. That becomes the default and probe stays as choose for the default)"). Yes saves them all here at once. Each default is asked ONCE per Setup Interview, Yes or No (2026-12-07: "Once set in an interview, the Save Default dialog should not come up again"). **Gas Type default** (2026-12-07): Default settings > Gas Defaults > Gas Type; the first vessel box with a Gas Burner asks once; a new Gas Burner starts on it. Vessel 2 and on start on the default as it is then. **Vessel box musts and focus order** (OakBarn Brewery,
+Temperature is Analog Dial Gauge on vessel 1. That becomes the default and probe stays as choose for the default)"). Yes saves them all here at once. Each default is asked ONCE per Setup Interview, Yes or No (2026-12-07: "Once set in an interview, the Save Default dialog should not come up again"). **Gas Type and Igniter defaults** (2026-12-07, CHANGED 2026-12-18): Default settings > Gas Defaults > Gas Type and Igniter (both start on Choose); on a vessel box with a Gas Burner, **10A. Gas** and **10B. Igniter** are mandatory (red, Next ⛔ until picked; (none) is no pick, a burner lit with a match or lighter is Hand Lit (No Safety)) and start on the Default, Choose while none is set; the first one picked while its Default is not set sets that Default at once, no question (OakBarn Brewery, 2026-12-18: "If 10 = gas Burner 10A and 10B mandatory"; "Change 10 a default to select, and after update set the Default in Default Settings"; "10b. After setting, Update the Default in default settings"; "update the default the first time the field is used and default not set"); a Default already set stays; a new Gas Burner starts on them. Vessel 2 and on start on the default as it is then. **Vessel box musts and focus order** (OakBarn Brewery,
 2026-12-06, his 4.5 picture: "Focus Order 3A. Drain Valve (mandatory), if there is a Tangential outlet 5A. Tangential Valve (mandatory),
 4. Temperature, if 4. Temperature is left as Electronic 4A. Probe Type (mandatory). All become defaults 3A, 4, 5A, 4A. Ask the default
 Question"): on every vessel box, 3A. Drain Valve, 4. Probe Type and 5A. Tangential Valve (with a Tangential Inlet) must be
@@ -4451,6 +4451,26 @@ Widget with a value has an **API_Name** String, called **Voice Command**, on the
   Name (the same as a Label two items share). A new built-in Voice Command is added to that list and to Help 251 in the same PR
   (test/reservedvoice.test.js checks the Home Assistant buttons). Help 251 lists them, with the commands made from a name (Start,
   Silence, Stop, Reset, Turn on/off, Set). Both programs: the BruControl Import has no MQTT or voice; nothing changes there.
+- **Use Voice Commands** (OakBarn Brewery, 2026-12-19: "It could be a Default in the MQTT Section Use Voice Commands, If No, never
+  show the user anything about voice commands except leave help as is with any reference to Voice Commands. Handle any duplication
+  behind the curtain for duplicates and mark them with a hidden attribute that the user needs to sort it out if the change the Voice
+  Command to Yes"; "We could also put this early in the Skynet Panel"; "make sure that the Importer No Voice gets carried over to Skynet
+  defaults"): the **Voice Commands** tick is now **Use Voice Commands** (brewDefaults.voiceCommands, Settings > MQTT and voice) and the
+  Setup Interview asks it **right after the Units** (step 1, so it must be answered), before any box that has a Voice Command.
+  **No:** nothing about Voice Commands shows: no Voice Command box, no Voice Command same as Label Tick Box, no Burner Voice Command, no
+  Tab Voice Command, no blank warning, no Voice Command column on the import Names pop-up, and the ⬢ pop-up is only Database and .API.
+  Help stays as it is. The Brain keeps every Voice Command behind the curtain (public/apiname.js voiceBehind, lib/voicecurtain.js): on
+  Brain start, Schema or sample load, every layout save and when it is turned to No, each one that follows its Label (blank, the Label's
+  words, or those with a number) gets its Label's words again (°F said as Temperature); a typed one is kept. One that is taken (another
+  item, or a reserved Voice Command) gets the first free number at the end (**Red Pump 2**; the first, in order, keeps the plain
+  words), never refused, and the hidden **voiceFix** `{ was, why }` (`why` = `duplicate`, `reserved`, or `import` when the Importer
+  could not sort it out). A new item still starts with its .API Off. **Turned to Yes:** ONE pop-up, **Voice Commands to check**, lists
+  every item with voiceFix (Label, Voice Command now, Wanted, Why); a double-click opens its Properties, where the Voice Command box is
+  red until it is saved; saving it drops voiceFix (sent as null; a layout save from a browser that does not have the mark keeps it).
+  **The Importer** asks the same question early and writes the answer as the file's top-level `voiceCommands` true / false, and
+  voiceFix on the items it numbered; Open a Schema file and the Setup Interview's import set Use Voice Commands from it (a file with
+  none changes nothing), and the Interview's import carries voiceFix onto the Devices it makes. Help 15, 144, 248. Both programs (the
+  Importer side is the thread "Import BruControl Interfaces and Ports"; same names agreed).
 - **Every Tab has a Voice Command** (OakBarn Brewery, 2026-12-16: "Each Tab gets a Voice Command. It Defaults to "Tab Name" +
   "Tab" and Open "Tab Name" + "Tab" opens the tab. The User can change it."): **Tab Settings** has a **Voice Command** box under the
   Tab ID. It starts as the Tab's Name and the word Tab (**Brew House** -> **Brew House Tab**; an `_` is said as a space; a Name that
@@ -7114,6 +7134,14 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
   first time the Names page opens, a blue pop-up (his words, with the ticked and unticked "Voice Command same as Label" Tick Box) explains it.
   On export every Device and Widget gets its Voice Command (API_Name, Rule 6.18) from its Label, as the Setup Interview's Names pop-up does;
   a second item with the same one is made blank and listed on one red pop-up and in the report.
+- **Will you use Voice Commands?** (OakBarn Brewery, 2026-12-19: "Maybe a Question early about using Voice Control as it can always be
+  set up much later if they decide to use it"; "if the answer is no, Just take care of any issues internally by making duplicates unique
+  with a Number at the end"; "make sure that the Importer No Voice gets carried over to Skynet defaults"): asked in the blue "Your Labels
+  can be your Voice Commands" pop-up the first time the Names page opens, **Yes, I will use them** / **Not now** (Esc does nothing),
+  kept with the answers. **Not now**: no Voice Commands page; on export every Device and Widget gets apiName from its Label behind the
+  curtain, a clash (same as one before it, reserved, or can't be made) gets the first free number at the end (" 2", " 3" ..., Rule 6.18
+  checks) and a hidden **voiceFix { was, why: duplicate | reserved | import }**; the file carries top-level **voiceCommands** true/false,
+  which the Panel reads into its Use Voice Commands default (the Panel lists voiceFix items when Voice Commands are turned on).
 - **The Voice Commands page** (OakBarn Brewery, 2026-12-18 markup of Interface/Ports: "Check for Duplicate Labels and allow right here a
   different Voice Command or a different Dialog that follows with Voice Command with the Tick Boxes and for any Duplicates Highlight in Red
   with Tick Box Off"; he picked its own dialog, not a pop-up): the page after Interface/Ports, before Skynet. Every item and Widget being
@@ -7894,6 +7922,27 @@ on ☰ Menu > Recipe and **🧭 Recipe Interview** on the No Recipe Found pop-up
   for Whirlfloc, Irish Moss and Yeast Nutrient, each with how many and minutes left (empty: Skynet's usual), made Boil Adjuncts so the
   Boil alerts them (Skynet_Boil already says to add nutrient and Whirlfloc near the end). E4a is the extract instruction (Rule 17.23);
   B4 the Recipe Steps (Rule 17.24).
+- **Added 2026-12-19: the kit's own units** (OakBarn Brewery, typos fixed: "During the recipe interview for an extract brew, there needs
+  to be a question regarding the Kit. Is the Kit Metric or US. If Metric add the ingredients in what the recipe says but convert on the
+  same place to what standard the user has. The no boil recipe I got is all in metric and would be nice to know the water amounts in
+  gals. And a Canadian might buy a US Kit and want to know litres or Kg instead of Gallons or Pounds. The Kit should be entered in what
+  the kit says"): **E1a Is the Kit in Metric or US?** (Metric or US, no Skip) is the kit's first question ("And 1st Question Is the Kit in Metric or US"). From there on
+  every amount of the kit (water, extract, sugar, grain, hops, temperatures, through Ferment, Package and Brew Day) is typed in the
+  kit's units, and beside each box (under it in a list) Skynet shows the same amount in the brewer's Units, as it is typed (for example
+  "= 5.02 gal"); the Done page shows both. Kept metric as always (Rule 2.59); the Recipe tab shows the brewer's Units; the kit's pick
+  is kept in the Recipe's interview part (kitUnits). The All Grain and Other Brews branches stay in the brewer's Units.
+- **Added 2026-12-19: read the whole recipe first** (OakBarn Brewery: "And a dialog in the beginning to read the entire recipe before
+  starting the interview because the questions may be out of order"): opening the Recipe Interview first shows one blue pop-up "Read
+  your whole recipe before you start." (the questions may not come in the sheet's order; keep the sheet beside you) with **Start the
+  Interview** (focus) and **Close** (nothing changes).
+- **Added 2026-12-19: the kit's first questions** (OakBarn Brewery: "And 1st Question Is the Kit in Metric or US"; "Next if Boil :
+  length of Boil"; "First Volume to heat or Start with (no Boil)"; "Then start with the other details like already set"): the Extract
+  Kit branch asks E1a Metric or US, E12 Boil minutes (0 = No Boil, with the No Boil water boil and cool), E10 the kettle water to heat
+  (No Boil: to start with), then E1 name and style and the rest in the order they had (E2 ... E9, E11, then the hops or K1).
+- **Added 2026-12-19: Start of the boil sets Minutes to end of boil** (OakBarn Brewery: "And start of boil should set minutes
+  remaining"; "Minutes to end of boil is what i meant"): the extract (E5) and other fermentable (A14) column "Minutes before the end" is
+  now **Minutes to end of boil**; picking When = **Start of the boil** fills it with the Boil minutes (E12, asked first), and it can
+  still be changed; the Recipe keeps that number with the addition.
 Help 249. **Both programs:** the BruControl Import's recipes are IMPORTed; nothing changes there.
 
 17.23 **Add at: a late extract gets its alert** (OakBarn Brewery, 2026-11-29, his extract brew day "NBBH Step by Step": "At 15 Min
@@ -7906,7 +7955,7 @@ honey, dextrose or other fermentable would be treated the same in BeerSmith or a
 offers) has an **Add at** box: minutes left in the boil, shown while **After Boil** is off. Empty = at the start of the boil, as before. A line with Add at
 joins the boil's drop groups like a Boil Adjunct: it shows on the Drops tab and gets its warning and drop alert from the hop alerts (Rule
 17.20); a group with no hop in it is called **Group N** instead of Hop Group N. Skynet_Field `skn_rcp_Fermentable_N_Add_At`. The Recipe
-Interview's "Minutes before the end" (Rule 17.22, E5 and A14) fills it. BeerXML 1.0 has only ADD_AFTER_BOIL for a fermentable, no time,
+Interview's "Minutes to end of boil" (named "Minutes before the end" until 2026-12-19) (Rule 17.22, E5 and A14) fills it. BeerXML 1.0 has only ADD_AFTER_BOIL for a fermentable, no time,
 so an IMPORT leaves it empty. **The extract instruction** (OakBarn Brewery, 2026-11-29: "maybe a Instructional when Extract are part of
 the Fermentables, xml does not have field for late additions, splitting for different hop time, but Skynet does. Just follow the recipe
 in the Interview"): after an IMPORT with any Fermentable that is not Grain, one notice says so and opens the Fermentable tab;
@@ -9453,7 +9502,9 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-19: Rule 6.18 (OakBarn Brewery: "It could be a Default in the MQTT Section Use Voice Commands, If No, never show the user anything about voice commands"): Use Voice Commands (Settings > MQTT and voice, Setup Interview right after the Units); No hides every Voice Command box and the Brain keeps them Unique behind the curtain with a number and the hidden voiceFix; Yes later lists them in one pop-up; the Importer's voiceCommands answer is read on import. Help 15, 144, 248 (and French). Checked against both programs.
 - 2026-12-18: Rule 2.86 added (OakBarn Brewery: "The Boil Timer was on top of the other so never visible. When Skynet is in Build mode, maybe a small Icon if a Device or Widget is hidden under another"): in Edit layout a Device or Widget covered by items above it gets a 👁 mark; a click opens its Properties. Help 114. Checked against both programs: Panel only.
+- 2026-12-19: Rule 15.4 bullet added: Will you use Voice Commands? (Yes / Not now in the blue Labels pop-up; Not now = no Voice Commands page, numbered behind the curtain with voiceFix, voiceCommands in the file for Skynet's defaults). Help 143 (and French).
 - 2026-12-19: Rule 15.4: the same-name dialog also shows Covered by (what sits over each item, Hidden or Shown, Script lines that show it) and, under each table, every Script line that uses the name with what it does (OakBarn Brewery: "The more info the user has here, the better"). Help 143 (and French).
 - 2026-12-18: Rule 15.4: the same-name dialog has two sides, BruControl (Read Only) with BruControl name, Workspace, Element Type, Interface and Port, Spot, Layer, Visibility, and Skynet Conversion with Import, Label box and Becomes (OakBarn Brewery markup). Help 143 (and French).
 - 2026-12-18: Rule 15.4: blank boxes on every Importer page marked red as you go and Accept greyed, the "Some boxes are blank" pop-up at Accept removed (OakBarn Brewery: "We need no last minute warnings"). Help 143 (and French).
@@ -9470,6 +9521,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-18: Rule 6.46 point 10 look (OakBarn Brewery, his picture: "Make it like this!!! This is the second ask"): the Which vessel from your .brucfg import pop-up's drop down is 250 px wide, the OK button sits 18 px clear of it (never under it), ⛔ OK shown at full brightness until a vessel is picked, then ✔ OK.
 - 2026-12-18: Rule 3.1 / 6.37 note (OakBarn Brewery, Fermentor 1 imported 1-Wire probe refused as "1w1_4_Ferm1~Temp"; "OK how about One-Wire"): the Setup Interview's ⚙ Set now names with the Interview's own Tabs (LR1w1_4_Ferm1~Temp_FE) and takes the Interface from the Imported Port when the hidden Interface line lost it; a Suggested Name with no Interface ID never starts with a number (1-Wire Index OneWire1_4, a Port P17); a refused name shows its Name box to change it.
 - 2026-12-18: Rule 6.46 point 3 CHANGED (OakBarn Brewery's markup on a Gas Burner Valve row: "DDLB choices should only include possible choices, not all of them, and when a selection is used, not greyed out, do not show"): Match each Device to a Port lists only the free items of the row's own sort (else the other free Ports that fit); taken, Interface not used and Other items are no longer listed (replaces the 2026-12-13 Don't restrict users note for this list).
+- 2026-12-18: Rule 2.81 changed (OakBarn Brewery: "If 10 = gas Burner 10A and 10B mandatory"; "Change 10 a default to select, and after update set the Default in Default Settings"; "10b. After setting, Update the Default in default settings"; "update the default the first time the field is used and default not set"): on a vessel box with a Gas Burner 10A. Gas and 10B. Igniter are mandatory (red, Next ⛔), start on Default settings' Gas Type / new Igniter Default, Choose while none is set; (none) left 10B (Hand Lit (No Safety) is the pick for a burner lit by hand); the first pick while a Default is not set sets it with no question (the old once-asked Gas Type question is gone); a pick is kept on the box even when it equals the Default.
 - 2026-12-18: Rule 2.75 note (OakBarn Brewery: "what about Pilot Light (No Safety) as well. DDLB?"): on Match each Device to a Port the Igniter row's ✋ Lit by Hand is a drop down: Hand Lit (No Safety) or Pilot Light (No Safety), one Yes / No, sets 10B. Igniter. "Pilot (no Safety)" is now worded "Pilot Light (No Safety)" everywhere (key 'pilot' unchanged).
 - 2026-12-18: Rule 2.75 note (OakBarn Brewery: "and add a choice in the DDLB for Igniter: Hand Lit (No Safety)", his "Ignitor" read as Igniter): the vessel box 10B. Igniter (and the Vessel Builder's 8b) gets **Hand Lit (No Safety)**, lit by hand with a match or lighter: like Pilot (no Safety) no Igniter row on Match each Device to a Port, no Igniter Device of that Type, Burner Lit? asks to light it; ✋ Lit by Hand now sets Hand Lit (No Safety) (was Pilot (no Safety)); a burner the import's Scripts say is lit by hand starts on it. Help 248, 166 (and French). Checked against both programs: the Importer already marks a Script's lit-by-hand burner, the Setup Interview now uses it. (thread "Add guidance to the import vessel pop-up")
 - 2026-12-17: Rule 6.46 point 10 changed (OakBarn Brewery, his 4.17 picture of How is Vessel 3 heated? with Brewery Gas Burner and Skynet Control? ticked: "This should have been known that it is NOT skynet control from the importer"): the Importer's vessels carry Skynet Control (a heated vessel is under Skynet Control only when a heater, gas valve or element, or its Igniter is on a Port; nothing on a Port = run by hand), and picking the imported vessel fills Skynet Control? on How is Vessel n heated?; that page shows a blue pop-up with ✔ Acknowledge for each such imported vessel (2026-12-18). Help 248 (and French). Checked against both programs: the Importer writes it in its file's vessels, the Setup Interview reads it. (thread "Add guidance to the import vessel pop-up")

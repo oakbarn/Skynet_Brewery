@@ -658,7 +658,7 @@
         <label>Topic name<input id="mqBase" placeholder="brewpanel"></label>
       </div>
       <div class="checks"><label><input type="checkbox" class="swc" id="mqHa"> Announce to Home Assistant (needed for Alexa, Google Home and Siri)</label></div>
-      <div class="checks"><label title="Ticked: new Devices and Widgets start with Voice Command same as Label ticked and .API at Read &amp; Control. Not ticked: unticked and Off, and you can still change them."><input type="checkbox" id="mqVoice"> Voice Commands</label></div>
+      <div class="checks"><label title="Ticked: you use Voice Commands (Alexa, Google Home or Siri, through Home Assistant). Each Device and Widget shows its Voice Command, which starts the same as its Label, and a new one starts with its .API at Read &amp; Control. Not ticked: Skynet shows nothing about Voice Commands and keeps them for you behind the scenes, and a new item starts with its .API Off."><input type="checkbox" id="mqVoice"> Use Voice Commands</label></div>
       <div class="checks"><label title="Home Assistant runs on its own Raspberry Pi."><input type="checkbox" id="mqHaPi"> Home Assistant on a Pi</label></div>
       <div id="mqHaPiBox" class="hidden" style="margin-left:1.6em">
         <div class="checks"><label title="A relay powers the Home Assistant Pi only on brew days. The Brew Day turns it on at PreBrew and asks Home Assistant to shut down at the end of Clean, then turns it off. Not ticked: turn it on and off by hand."><input type="checkbox" id="mqHaAuto"> Pi Auto Shutdown</label></div>

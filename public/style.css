@@ -2198,6 +2198,8 @@ dialog.ownImportDlg { width: min(1100px, calc(100vw - 32px)); }
 .rqDlg { max-width: min(900px, calc(100vw - 32px)); }
 .rqDlg .rqBox { margin: 8px 0; }
 .rqDlg .rqBox > label { display: block; font-weight: 600; margin-bottom: 3px; }
+.rqDlg .rqBox .rqSame { margin-left: 10px; font-weight: 600; }
+.rqDlg .rqList .rqSame { font-size: 0.85em; font-weight: 600; margin-top: 2px; }
 .rqDlg .rqPicks { flex-direction: row; flex-wrap: wrap; }
 .rqDlg .rqRow { display: flex; gap: 8px; align-items: center; margin: 4px 0; }
 .rqDlg .rqList table { border-collapse: collapse; margin: 6px 0; }
@@ -2654,7 +2656,10 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 #vidBig .vidBigNote { position: absolute; color: #fafafa; font-size: 20px; }
 #vidBig .vidBigNote:empty { display: none; }
 /* Recipe Defaults page with its own words (OakBarn Brewery, 2026-12-19: "resize the text and /or make wider so no scroll bars", Rule 2.84):
-   the dialog grows wider and the words a little smaller, so the whole page fits with no scroll bar */
+   the whole page fits at the interview's normal width with no scroll bar */
 .setupDlg .setupBranchNotes p { margin: 0 0 8px; line-height: 1.35; }
 .setupDlg .setupBranchNotes .rcGristmark { display: inline-flex; vertical-align: -5px; margin: 0 2px; }
 .setupDlg .setupBranchNotes .rcGristmark img { width: 20px; height: 20px; border-radius: 4px; }
+
+/* a Voice Command Skynet numbered while Use Voice Commands was off (Rule 6.18): red until it is saved */
+input.voiceFixBad { border-color: #c0392b; color: #c0392b; }

@@ -87,6 +87,12 @@ Voice Command doit être unique : à l'export, chaque élément reçoit la Voice
 (elle commence depuis son Label ; un °F à la fin se dit Temperature). La voix ne marche que si Voice Commands est activé dans Skynet (☰ Menu > Settings > MQTT and voice) et que le
 .API de l'élément est Read & Control.
 
+**Utiliserez-vous les Voice Commands ?** La même fenêtre bleue le demande, avec **Yes, I will use them** et **Not now**. La voix peut
+toujours être configurée bien plus tard. **Not now** : la page Voice Commands est sautée, et Skynet donne à chaque élément une Voice
+Command en coulisses : depuis son Label, et un doublon reçoit un numéro à la fin (Boil Timer 2). Votre réponse va dans le fichier
+exporté, donc Skynet démarre avec les Voice Commands désactivées ; quand vous les activez plus tard, Skynet liste celles qu'il a
+numérotées pour que vous leur donniez de meilleurs mots.
+
 **La page Voice Commands** vient après Interface/Ports. Elle liste chaque élément et chaque Widget que vous importez, avec sa **Voice
 Command** dans une case (elle commence comme le Label) et une case à cocher **Voice**. Changez les mots si vous voulez, ou décochez **Voice**
 pour que l'élément n'en ait pas. Une Voice Command qui est sur deux lignes est en rouge, et ces lignes sont ensemble en haut du tableau,

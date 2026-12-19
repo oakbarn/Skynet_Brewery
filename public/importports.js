@@ -61,7 +61,7 @@ export function portsFromFile(obj) {
     const controls = Array.isArray(e.heatControls) ? e.heatControls.filter(c => str(c?.bruName || c?.name) && str(c.bruName || c.name) !== name).map(c => ({ name: str(c.bruName || c.name), method: str(c.method) })) : [];
     const had = items.find(it => it.key === key);
     if (had) { had.also.push({ name, type: e.type, ...(display ? { display } : {}) }, ...controls); continue; }
-    items.push({ key, name, display, type: e.type, ...(e.sensor ? { sensor: e.sensor } : {}), ...(e.subtype ? { subtype: e.subtype } : {}), ...(e.gasBurner ? { gas: true } : {}), ...(e.input ? { input: e.input } : {}), ...(Number.isFinite(+e.target) && +e.target > 0 && HEAT_TYPES.includes(e.type) ? { target: +e.target } : {}), el: e.name, ...(e.heatMethod ? { method: str(e.heatMethod) } : {}), iface: e.device,
+    items.push({ key, name, display, type: e.type, ...(e.voiceFix && typeof e.voiceFix === 'object' ? { voiceFix: { ...e.voiceFix } } : {}), ...(e.sensor ? { sensor: e.sensor } : {}), ...(e.subtype ? { subtype: e.subtype } : {}), ...(e.gasBurner ? { gas: true } : {}), ...(e.input ? { input: e.input } : {}), ...(Number.isFinite(+e.target) && +e.target > 0 && HEAT_TYPES.includes(e.type) ? { target: +e.target } : {}), el: e.name, ...(e.heatMethod ? { method: str(e.heatMethod) } : {}), iface: e.device,
       ...(one ? { probeIndex: pi, owCircuit: owCircuitOf(e) } : { port: str(e.channel) }), ...(str(e.dualThrowChannel) !== '' && !one ? { close: str(e.dualThrowChannel) } : {}),
       ...placeOf(e), also: controls });
   }
@@ -432,6 +432,31 @@ export function applyPageVoices(elements, voices) {
     if (v && !apiNameProblem(v) && !taken.has(k)) { e.apiName = v; taken.add(k); } else delete e.apiName;
   }
 }
+// No Voice Commands now (OakBarn Brewery, 2026-12-19: "Maybe a Question early about using Voice Control as it can always be set up much
+// later"; "if the answer is no, Just take care of any issues internally by making duplicates unique with a Number at the end"; "a hidden
+// attribute that Voice Command was an import issue not solved"): every Device and Widget still gets one, from its Label, behind the
+// curtain. One that clashes (the same as one before it, a reserved Skynet Voice Command, or one that can't be made) gets the first free
+// number at the end (" 2", " 3" ...) and a hidden voiceFix { was, why: duplicate | reserved | import } that the Panel lists when Voice
+// Commands are turned on later. Returns how many were numbered.
+export function applyHiddenVoices(elements) {
+  const els = (elements ?? []).filter(e => e?.name && e.type !== 'gGlobal'), taken = new Set();      // a gGlobal has no Voice Command (Rule 1.33)
+  let fixed = 0;
+  for (const e of els) {
+    delete e.voiceFix;
+    const was = cleanApiName(voiceFromLabel(e.label || '') || voiceFromLabel(e.name));
+    const prob = !was ? 'import' : /Skynet Voice Command/.test(apiNameProblem(was)) ? 'reserved' : apiNameProblem(was) ? 'import' : taken.has(apiNameKey(was)) ? 'duplicate' : '';
+    if (!prob) { e.apiName = was; taken.add(apiNameKey(was)); continue; }
+    const base = (was && !/characters/.test(apiNameProblem(was)) ? was : cleanApiName(voiceFromLabel(e.name)) || 'Item');
+    let v = '';
+    for (let k = 2; k < 1000 && !v; k++) {
+      const c = `${base.slice(0, API_NAME_MAX - String(k).length - 1).trim()} ${k}`;
+      if (!apiNameProblem(c) && !taken.has(apiNameKey(c))) v = c;
+    }
+    if (v) { e.apiName = v; taken.add(apiNameKey(v)); } else delete e.apiName;
+    e.voiceFix = { was, why: prob }; fixed++;
+  }
+  return fixed;
+}
 export function startFromItem(e, it, own, voice) {      // own: the Skynet Label typed on the Names pop-up; voice: its Voice Command
   if (!e || !it) return e;
   e.device = it.iface;
@@ -440,6 +465,8 @@ export function startFromItem(e, it, own, voice) {      // own: the Skynet Label
   const label = (typeof own === 'string' && own.trim() ? own : (it.display || it.name || '')).slice(0, 40);
   if (label) e._ivBox = { ...(e._ivBox || {}), label };
   if (typeof voice === 'string' && !apiNameProblem(voice)) e.apiName = cleanApiName(voice);
+  // the Importer's hidden mark: a Voice Command it numbered or could not sort out (Rule 6.18), for the user to fix once Use Voice Commands is Yes
+  if (it.voiceFix && typeof it.voiceFix === 'object') e.voiceFix = { ...it.voiceFix };
   return e;
 }
 
