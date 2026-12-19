@@ -1068,6 +1068,17 @@ export const importPumpWords = items => { const p = importPumpItems(items); if (
 export const importPumpOf = (items, n) => { const it = importPumpItems(items)[n - 1]; if (!it) return null;
   const words = `${it.display || ''} ${String(it.name || '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_~.-]+/g, ' ')}`;
   return { item: it, label: importPumpLabel(it), cover: Object.keys(PUMP_COVER_COLORS).find(x => new RegExp(`\\b${x}\\b`, 'i').test(words)) || '' }; };
+// the motorized valves an import found (OakBarn Brewery, 2026-12-19, his 5.12 Manifold pictures: "This needs to be modified if an Import
+// is made"): the Importer's valves on an On / Off or PWM Port (a Dual Throw valve, X_On + X_Off, is one valve), in the file's order. The
+// vessels' own valves in the Interview are Manual Valves, so every imported motorized valve is a Manifold valve. The Motorized Valves page
+// says how many it found and asks How many additional Motorized Valves? (the total kept = imported + additional), Does it have valves in
+// the Manifold? starts on Yes, and How are the Motorized Valves operated? on 3 Wire on/off (2 Ports) when every one has its own Close Port
+export const importValveItems = items => (Array.isArray(items) ? items : []).filter(it => it && it.subtype === 'valve' && ['digitalOut', 'pwmOut'].includes(it.type));
+export const importValveLabel = it => String(it?.lbl || it?.display || it?.name || '').trim().slice(0, 40);
+export const importValveWords = items => { const n = importValveItems(items).length; if (!n) return '';
+  // his words (OakBarn Brewery, 2026-12-19, his 5.12 picture, spelling corrected)
+  return `The Importer found ${n} motorized valve${n === 1 ? '' : 's'}. You can add more, but they will also need to be physically wired into your system.`; };
+export const importValveWiring = items => { const v = importValveItems(items); return v.length && v.every(it => String(it.close ?? '') !== '') ? 'separate' : ''; };
 const ROLE_SAY = { bk: 'Brew Kettle', hlt: 'HLT', mlt: 'Mash Tun', bkhlt: 'Brew Kettle and HLT' };
 const andList = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}`;
 export const importVesselWords = list => { const v = importHotVessels(list); if (!v.length) return '';
