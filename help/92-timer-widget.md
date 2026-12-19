@@ -10,7 +10,7 @@ A Timer Widget has **no pictures and no background**. Its look is its **Style**,
 - **➕ Add new User Style…** (at the top of the list) makes your own Style, starting from the one picked now: a Name (never "Skynet ..."), the Look (seven-segment digits on a panel, LED digits or plain text), the **Back color** (round the panel), **Text Fore color** (the digits), **Text Back color** (the panel), the **Frame** (Rounded corners, Square corners, or Square top with a rounded bottom, from the Skynet Timer frames) with its **Frame color**, and the Title bar text and Title bar colors ([Skynet Dial and Timer Digits](152-skynet-dial-and-timer-digits)). **✏ Edit** beside the list changes or deletes a User Style; it is greyed out for a Skynet Style.
 - A User Style belongs to the Schema, so every Timer in it can use it.
 
-The ▶ ■ ↺ **Set** buttons under the digits start, stop, reset and set it.
+The ▶ ■ ↺ **Set** buttons start, stop, reset and set it. They show only while the mouse is on the Timer; move the mouse onto it, then click one. On a phone or tablet, tap the Timer to show them; tap it again, or anywhere else, to put them away. Rest the mouse on the Timer's Label to be reminded.
 
 ## Timer Widget Properties
 
