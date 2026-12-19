@@ -227,16 +227,19 @@ others"; "Think of it like a clone in the action but a Switch, slider or Led in 
 Widget ... I like the subclass as it fits more"): every ON / OFF Semi_Widgets_Device is a **Boolean Widget**, and each kind is its
 own **sub-Widget**: **Switch**, **Slider** (a sliding ON / OFF switch: the knob slides right and turns green for ON), **Checkbox**
 (ticked is ON), **Lighted Button** (a button with a lamp lit while ON), **Push Button**, **Pulse Button** and **LED**. It is picked
-from **Boolean ➕** and its look is **fixed**: a Slider is always a Slider (its Properties show which one it is, read only). The
-Slider, Checkbox and Lighted Button tap like a Switch. device_controlled is called **Linked Device** in the Properties; with one
+from **Boolean ➕**. **Changed 2026-12-19** (OakBarn Brewery: "We could add styles to the switch (Slider, Switch, LED and maybe
+others?)"; "go with recommended now"): a Switch, Slider, Checkbox or Lighted Button has a **Style** list in its Properties (under its
+Graphic) and its look can be changed at any time among those four; they tap the same, and its Name stays (wgt_SW_ stays wgt_SW_), so a
+Process still finds it. A Push Button, Pulse Button and LED work differently (held, one pulse, no tap), so each stays its own Widget
+with a fixed look. The Widget Type line shows which one it is, read only. device_controlled is called **Linked Device** in the Properties; with one
 picked, any Boolean Widget **acts like a Clone of that Device** on any Tab, with no Process. The BruControl Import turns a Toggle
 Switch into the Boolean Widget picked in its **Becomes** column (Switch to start) and can set its Linked Device (Rule 15.4). (thread
 "Add Boolean Widget styles and linking", Help 112)
 **Lighted Button Style** (OakBarn Brewery, 2026-12-18, his red lamp picture: "Could this be a style of Lighted Button (no Box and
-Label optional"; "Style Choice and it is fine Not labeled"): a Lighted Button's Properties have a **Style** list under its Graphic:
+Label optional"; "Style Choice and it is fine Not labeled"): a Lighted Button's Properties have a **Button Style** list under its Style:
 **Button** (to start: the lamp in its box with its ON / OFF words) or **Lamp only** (just the round lamp, no box and no words; it
 fills its Width and Height). Either way a tap turns it ON or OFF. Picking Lamp only turns Label Visible off (it can be turned back
-on). It is still a Lighted Button, so its look as a sub-Widget stays fixed. `lightedStyle`: '' Button, 'lamp' Lamp only. The Brew Day
+on). `lightedStyle`: '' Button, 'lamp' Lamp only. The Brew Day
 **Advance** switch (`wgt_SW_Advance_<Tab>`) is a Lighted Button, Lamp only, 60 x 60, in the samples ("In the 3 vessel sample, replace
 the advance switch with a lighted Button style Lamp"); a Schema saved before gets it once on Brain start or load (lib/advancelamp.js),
 only when it is still exactly as shipped. Its name stays, so BrewDay_Flow and looper_Advance_Switch still find it. Help 112.
@@ -9511,6 +9514,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-19: Rule 1.20 changed (OakBarn Brewery: "We could add styles to the switch (Slider, Switch, LED and maybe others?)"; the recommended "Change Rule 1.20" taken on "go with recommended now"): a Switch, Slider, Checkbox or Lighted Button gets a Style list and can change among those four at any time, keeping its Name; Push Button, Pulse Button and LED stay fixed (they work differently). Help 112 (and French). Checked against both programs: Panel only.
 - 2026-12-19: Rule 1.20 bullet added (OakBarn Brewery: "Could this be a style of Lighted Button (no Box and Label optional"; "Style Choice and it is fine Not labeled"; "In the 3 vessel sample, replace the advance switch with a lighted Button style Lamp"): a Lighted Button has a Style list, Button or Lamp only (just the round lamp, no box, no words, Label off); the samples' Brew Day Advance switch is a Lighted Button, Lamp only, keeping its name; saved Schemas get it once on load. Help 112 (and French). Checked against both programs: Panel only (the Importer makes a Lighted Button in the Button Style).
 - 2026-12-19: Rule 16.17 (OakBarn Brewery, his picture of the manifold check still in the middle: "I thought we moved this to see the manifold"; "Some of the manifold confirmation work others hide the manifold so check have them all go to the left"): every Brew Day valve, hose, transfer and manifold pop-up opens at the left of the screen (fixed: a pop-up that followed another ask went back to the middle), and the bar at the top (ask_Tab, Manual Valve Widget, Fix the Set, Recipe and Glass sample bars) sits at the left too. Help 256 (and French). Checked against both programs: Panel only. (thread "Keep Brew Day pop-ups off the manifold")
 - 2026-12-19: Rule 6.18 (OakBarn Brewery: "It could be a Default in the MQTT Section Use Voice Commands, If No, never show the user anything about voice commands"): Use Voice Commands (Settings > MQTT and voice, Setup Interview right after the Units); No hides every Voice Command box and the Brain keeps them Unique behind the curtain with a number and the hidden voiceFix; Yes later lists them in one pop-up; the Importer's voiceCommands answer is read on import. Help 15, 144, 248 (and French). Checked against both programs.

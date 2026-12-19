@@ -14864,6 +14864,10 @@ const SEMI_TEXT_POP = { title: 'Text when off', fields: [['offText', 'Text when 
 // The Boolean Widgets follow the Hose Bib Model ("Recheck dialogs", Rule 18.50 #3, #5): State (the Switch and the LED, which hold an
 // ON / OFF state), then the Hose Bib's order: Graphic, Picture, Overlay with Database and .API ⬢ on its line, its own boxes, X Y Width
 // Height on one line, the Widget Type last. "A Switch has an Overlay": every Boolean Widget gets one (drawn while it is ON).
+// a Switch's Style can be changed at any time (Rule 1.20 changed 2026-12-19: OakBarn Brewery, "We could add styles to the switch
+// (Slider, Switch, LED and maybe others?)"; the recommended Change Rule 1.20 taken while he was away): the four looks that tap the
+// same; Push Button, Pulse Button and LED work differently, so they stay their own Widgets
+const SWITCH_STYLES = [['', 'Switch'], ...SWITCH_LOOKS.map(k => [k, boolStyleName(k)])];
 // the Lighted Button's Styles (OakBarn Brewery, 2026-12-18: "Style Choice and it is fine Not labeled")
 const LIGHTED_STYLES = [['', 'Button'], ['lamp', 'Lamp only']];
 const SEMI_OVERLAY_TIP = 'Drawn on top of it while it is ON, for example the Lightning Bolt. None: no overlay. The ⬢ beside it holds Database and.API.';
@@ -14873,14 +14877,15 @@ const semiWidgetFields = (type, it) => {
   const at = head.filter(f => f[6]?.inTitle).length;
   return [...head.slice(0, at), ...(['switch', 'led'].includes(type) ? [['_state', 'State', 'state', null, false, false, {}]] : []), ...head.slice(at),
     ['_spv', 'Graphic', 'semipic', null, false, false, { tip: 'It as it will be on the Tab, with its Picture (or its Skynet drawing) and its Overlay.' }],
-    ...(bs === 'lighted' ? [['lightedStyle', 'Style', 'sel', LIGHTED_STYLES, false, false, { tip: 'Button: the lamp in its box, with ON / OFF words. Lamp only: just the round lamp, no box and no words. A tap on it turns it ON or OFF either way. Picking Lamp only turns the Label off; Label Visible brings it back.' }]] : []),
+    ...(type === 'switch' ? [['boolStyle', 'Style', 'sel', SWITCH_STYLES, true, false, { tip: 'How it looks: a Switch, a Slider, a Checkbox or a Lighted Button. It works the same in each: a tap turns it ON or OFF, and its Name stays the same, so a Process still finds it.' }]] : []),
+    ...(bs === 'lighted' ? [['lightedStyle', 'Button Style', 'sel', LIGHTED_STYLES, false, false, { tip: 'Button: the lamp in its box, with ON / OFF words. Lamp only: just the round lamp, no box and no words. A tap on it turns it ON or OFF either way. Picking Lamp only turns the Label off; Label Visible brings it back.' }]] : []),
     ...(led || drawn ? [] : [['imageOff', 'Picture', 'path', null, false, false, { tip: 'Its picture when OFF. The ⬢ beside it holds the picture when ON.', attr: SEMI_PIC_POP }]]),
     ['imageOverlay', 'Overlay', 'gpick', 'overlays', false, false, { tip: SEMI_OVERLAY_TIP, dbPop: true }],
     ['deviceControlled', 'Linked Device', 'devctl', null, false, false, { tip: `${k.title}: a ${BOOL_CLASS} (a Widget with an ON / OFF state). With a Linked Device it acts like a Clone of that Device: the two follow each other. ${drawn ? boolStyleTip(bs) : SEMI_TIP[type]} Only Devices with an ON / OFF state are listed (a heater is ON while Enabled); a Manual valve and an input are not. None: it only shows its own state.` }],
     ['onText', 'Text when on', 'text', null, false, false, { tip: 'The words it shows while ON. The ⬢ beside it holds the words while OFF.', attr: SEMI_TEXT_POP }],
     ...(type === 'switch' && !drawn ? [['sliderLayer', 'Slider on top (Layer 1)', 'bool', null, false, false, { tip: 'On: the green Slider shows on top of the Switch, in its top right corner, and turns green while ON. A click on the Slider, or anywhere else on the Switch, turns it ON or OFF.' }]] : []),      // Panel Update 8
     ...(['switch', 'led'].includes(type) ? [['confirmation', '.confirmation (done by hand, then Done)', 'bool', false, false, false, { tip: CONFIRM_TIP }]] : []),
-    ...wgtPlace(), wgtType(`${boolStyleName(bs) || k.title} (a ${BOOL_CLASS})`, `Which ${BOOL_CLASS} it is. Each one is its own Widget, so its look is fixed: a Slider is always a Slider. To have another look, add that one from Boolean ➕.`)];
+    ...wgtPlace(), wgtType(`${boolStyleName(bs) || k.title} (a ${BOOL_CLASS})`, type === 'switch' ? `Which ${BOOL_CLASS} it is. Its Style above changes its look.` : `Which ${BOOL_CLASS} it is. It works in its own way, so it stays this Widget. For a Switch, Slider, Checkbox or Lighted Button, add that one from Boolean ➕.`)];
 };
 // the Label Widget: words on a Tab, nothing else
 const LBL_LOOK_POP = { title: 'Label look', fields: [['align', 'Alignment', 'sel', TB_ALIGN_CHOICES], ['nameFontFamily', 'Font', 'sel', FONTS], ['nameFontSize', 'Font size (px)', 'num', null, false, false, { tip: 'Empty: Default.' }]] };
