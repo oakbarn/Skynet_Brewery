@@ -27626,8 +27626,8 @@ function profAddWatch(box, map) {
     newBrewProfile(kind, true);
   }, true);
 }
-async function newBrewProfile(kind, openTab = false) {
-  const K = PK[kind], list = K.list(), w = { name: '', from: '' };      // it is kept in metric and shown in your Units (Rule 2.59)
+async function newBrewProfile(kind, openTab = false, from = '') {
+  const K = PK[kind], list = K.list(), w = { name: '', from: list.some(p => p.id === from) ? from : '' };      // it is kept in metric and shown in your Units (Rule 2.59)
   if (await dialog(`New ${K.title}`, [['name', 'Name', 'text'], ['from', 'Start from', 'sel', [['', K.start], ...list.map(p => [p.id, `A copy of "${p.name}"`])]]], w) !== 'ok') return;
   readFields(w);
   const r = await api('POST', `/ui/profiles/${kind}`, { name: w.name, from: w.from || undefined });
@@ -27646,7 +27646,7 @@ async function askSaveImported(name) {
 }
 // ---- ☰ Menu > Recipe (Fritz, 2026-10-30; his layout 2026-10-31): the Recipe for brew day. IMPORT a BeerSmith .bsmx
 // (BeerSmith 3 and 4) or a BeerXML .xml file, or start a NEW one. The Recipe tab is boxes Fritz laid out, colored by kind
-// (black: names, grey: times and choices, blue: volumes, red: temperatures, light grey: worked out by Calculate). The
+// (black: names, grey: times and choices, blue: volumes, orange: temperatures, light grey: worked out by Calculate). The
 // Daughter Tabs (Hops, Drops, Grain, Yeast, Adjuncts, Waters, Mash) open from their buttons; Fritz sends their fields later.
 // The Recipe is kept in kg, L and °C (lib/recipe.js) and shows in the units picked on the Default tab.
 let rcView = null, rcWork = null, rcSub = 'recipe', rcImportNext = false;
@@ -27872,13 +27872,15 @@ function renderRecipeTab(box) {
     // written permission to use it in Skynet only as a link to gristmark.com; credit in README Media credits + Media_Licenses.csv, Rule 9.12).
     h('a', { class: 'rcGristmark', href: GRISTMARK_URL, target: '_blank', rel: 'noopener noreferrer', title: GRISTMARK_TIP },
       h('img', { src: 'icons/Gristmark_Icon.png', alt: 'Gristmark', width: 28, height: 28 })),
+    // MASH: Create New Template (OakBarn Brewery, 2026-12-19 markup): a new Mash Template of your own, started from the one picked
+    op && rcSub === 'mash' ? h('button', { class: 'primary rcNewTpl', onclick: guard(() => newBrewProfile('mash', true, rcMashProfile(rc)?.id)), title: 'Make a new Mash Template of your own. It starts as a copy of the one picked here' }, 'Create New Template') : '',
     h('span', { class: 'spacer' }), right));
   const pane = h('fieldset', { class: 'menuSet rcPane', ...(op ? {} : { disabled: true }) });
   box.append(pane);
   if (sub) rcDaughter(pane, rc, u, changed, sub); else rcMain(pane, rc, u, changed);
 }
 // one box of Fritz's layout: a colored header and the value under it. kind: k black (names), g grey (times, choices),
-// b blue (volumes), r red (temperatures), c light grey (worked out by Calculate, not typed)
+// b blue (volumes), t orange (temperatures; red until 2026-12-19, red now means a must), r red (a box to fill: Actual AAU), c light grey (worked out by Calculate, not typed)
 // field: its Skynet_Field name (skn_rcp_, public/recipecalc.js), shown when the mouse rests on the box
 function rcBox(kind, title, el, { wide, unit, tip, field } = {}) {
   if (field && !recipeField(field)) console.warn('No Skynet_Field ' + field);
@@ -28005,7 +28007,7 @@ function rcHopStandsRow(rc, u, changed) {
   const keep = (key, obj) => () => { rc.hopStands = { ...(rc.hopStands || {}), [key]: { tempC: obj.tempC, min: obj.min } }; changed(); };
   return h('div', { class: 'rcRow' }, ...stands.flatMap(st => {
     const o = { tempC: st.tempC, min: st.min }, k = keep(st.key, o);
-    return [rcBox('r', `Hop Stand ${st.label}`, rcInput(o, 'tempC', { d: 0, to: v => cTo(v, u.tempUnit), from: v => toC(v, u.tempUnit), ro: !op, onChange: k }), { unit: TU(u.tempUnit), field: `skn_rcp_Hop_Stand_${st.key}_Temp`, tip: HS_TEMP_TIPS[st.key] }),
+    return [rcBox('t', `Hop Stand ${st.label}`, rcInput(o, 'tempC', { d: 0, to: v => cTo(v, u.tempUnit), from: v => toC(v, u.tempUnit), ro: !op, onChange: k }), { unit: TU(u.tempUnit), field: `skn_rcp_Hop_Stand_${st.key}_Temp`, tip: HS_TEMP_TIPS[st.key] }),
       rcBox('g', `${st.label} Minutes`, rcInput(o, 'min', { d: 0, ro: !op, onChange: k }), { unit: 'min', field: `skn_rcp_Hop_Stand_${st.key}_Minutes`, tip: HS_TIME_TIP })];
   }));
 }
@@ -28035,13 +28037,13 @@ function rcMain(pane, rc, u, changed) {
       calcBox('IBU', 'ibuCalc', v => rcRound(v, 0), '', 'Bitterness from the Hops tab (Tinseth), with the Actual AAU of each hop. Calculate works it out', 'skn_rcp_IBU'),
       calcBox('Expected Gravity', 'expectedSG', v => rcRound(v, 3), '', 'The sum of the gravity points (PPG>SG) of every grain and fermentable, with the Brewhouse Efficiency of the Brew on Tab\'s Equipment Profile. Worked out when an amount changes, and by Calculate', 'skn_rcp_Expected_Gravity'),
       rcBox('b', 'Strike Volume', rcInput(rc, 'strikeLiters', vol), { ...V, field: 'skn_rcp_Strike_Volume' }),
-      rcBox('r', 'Strike Temperature', rcInput(rc, 'strikeTempC', tmp), { ...T, field: 'skn_rcp_Strike_Temp' }),
-      rcBox('r', 'Grain Temperature', rcInput(rc, 'grainTempC', tmp), { ...T, field: 'skn_rcp_Grain_Temp' })),
+      rcBox('t', 'Strike Temperature', rcInput(rc, 'strikeTempC', tmp), { ...T, field: 'skn_rcp_Strike_Temp' }),
+      rcBox('t', 'Grain Temperature', rcInput(rc, 'grainTempC', tmp), { ...T, field: 'skn_rcp_Grain_Temp' })),
     h('div', { class: 'rcRow' },
       rcBox('b', 'Sparge Volume', rcInput(rc, 'spargeLiters', vol), { ...V, field: 'skn_rcp_Sparge_Volume' }),
       rcBox('g', 'Sparge Type', rcInput(rc, 'spargeType', { kind: 'sel', list: [['batch', 'Batch'], ['fly', 'Fly'], ['none', 'No sparge']], ...c }), { field: 'skn_rcp_Sparge_Type' }),
       rcBox('g', 'Sparge Minutes', rcInput(rc, 'spargeMinutes', { d: 0, ...c }), { unit: 'min', field: 'skn_rcp_Sparge_Minutes' }),
-      rcBox('r', 'Sparge Temperature', rcInput(rc, 'spargeTempC', tmp), { ...T, field: 'skn_rcp_Sparge_Temp' }),
+      rcBox('t', 'Sparge Temperature', rcInput(rc, 'spargeTempC', tmp), { ...T, field: 'skn_rcp_Sparge_Temp' }),
       rcBox('b', 'PreBoil Volume', rcInput(rc.volumes, 'boilLiters', vol), { ...V, field: 'skn_rcp_Boil_Volume' }),
       rcBox('g', 'Boil Profile', rcBoilPick(rc, changed), { wide: true, field: 'skn_rcp_Boil_Profile', tip: 'A Skynet Boil Profile, one of your own (☰ Menu > Boil Profile), or none. Picking one fills in the Boil Minutes and its Hop Stands.' }),
       rcBox('g', 'Boil Minutes', rcInput(rc, 'boilTime', { d: 0, ...c }), { unit: 'min', field: 'skn_rcp_Boil_Minutes', tip: '0 = No Boil. Each kit has its own boil time (some are No Boil): read the kit. A Can Kit starts at 0' }),
@@ -28050,7 +28052,7 @@ function rcMain(pane, rc, u, changed) {
       rcBox('g', 'No Boil', h('input', { type: 'checkbox', class: 'rcNoBoil', ...(rc.noBoil ? { checked: true } : {}), ...(can('operator') ? {} : { disabled: true }),
         onchange: e => { rc.noBoil = e.target.checked; changed(); } }), { field: 'skn_rcp_No_Boil', tip: 'Tick for a No Boil kit, a Mead, a Ginger Beer, a Root Beer or any Recipe with no boil. On Brew Day the water is sterilized and cooled, then the kit, honey or extract is stirred in, with no Mash, Boil or Chill.' }),
       rcBox('g', 'Whirlpool Minutes', rcInput(rc, 'whirlpoolMinutes', { d: 0, ...c }), { unit: 'min', field: 'skn_rcp_Whirlpool_Minutes' }),
-      rcBox('r', 'Pitch At', rcInput(rc, 'pitchTempC', { ...tmp, d: 0 }), { ...T, field: 'skn_rcp_Pitch_Temp' }),
+      rcBox('t', 'Pitch At', rcInput(rc, 'pitchTempC', { ...tmp, d: 0 }), { ...T, field: 'skn_rcp_Pitch_Temp' }),
       rcBox('g', `Grain Ratio/${u.ratioUnit === 'qt/lb' ? 'Qt' : 'L'}`, rcInput(rc, 'waterToGrain', { to: v => ratioTo(v, u.ratioUnit), from: v => toRatio(v, u.ratioUnit), ...c }), { unit: u.ratioUnit, field: 'skn_rcp_Grain_Ratio' }),
       rcFlowBtn(rc, changed)),
     rcHopStandsRow(rc, u, changed),
@@ -28226,7 +28228,7 @@ function rcPostHopBox(rc, hop, i, u, changed) {
     const o = cur ? { tempC: cur.tempC, min: cur.min } : null;
     const keepStand = () => { rc.hopStands = { ...(rc.hopStands || {}), [hop.stand]: { tempC: o.tempC, min: o.min } }; changed(); if (!standReady({ ...cur, ...o })) toast(HS_WARN, true); };
     box.append(rcBox('g', 'Hop Stand', rcInput(hop, 'stand', { kind: 'sel', list: [['', ''], ...st.map(x => [x.key, x.label])], onChange: () => { changed(); renderMenuPane(); } }), { field: F('Hop_Stand'), tip: HS_PICK_TIP }),
-      ...(o ? [rcBox('r', 'Temperature', rcInput(o, 'tempC', { d: 0, to: v => cTo(v, u.tempUnit), from: v => toC(v, u.tempUnit), onChange: keepStand }), { unit: TU(u.tempUnit), field: `skn_rcp_Hop_Stand_${hop.stand}_Temp`, tip: HS_TEMP_TIPS[hop.stand] }),
+      ...(o ? [rcBox('t', 'Temperature', rcInput(o, 'tempC', { d: 0, to: v => cTo(v, u.tempUnit), from: v => toC(v, u.tempUnit), onChange: keepStand }), { unit: TU(u.tempUnit), field: `skn_rcp_Hop_Stand_${hop.stand}_Temp`, tip: HS_TEMP_TIPS[hop.stand] }),
         rcBox('g', 'Time', rcInput(o, 'min', { d: 0, onChange: keepStand }), { unit: 'min', field: `skn_rcp_Hop_Stand_${hop.stand}_Minutes`, tip: HS_TIME_TIP })] : []),
       rcBox('g', 'Min', rcInput(hop, 'time', { d: 0, onChange: changed }), { field: F('Min'), tip: 'How long this hop steeps in the whirlpool (used for its bitterness). The Hop Stand Time is how long the cooling water stays off.' }),
       h('div', { class: 'hopSw' }, h('b', {}, 'Hop Rocket'), rcSwitch(!!hop.hopRocket, on => { hop.hopRocket = on; changed(); }, 'Skynet_Field ' + F('Hop_Rocket'))));
@@ -28372,7 +28374,8 @@ function rcAdjuncts(pane, rc, changed) {
 
 // ---- The MASH tab (Fritz, 2026-10-31: "Mash Profile and Water Profiles can be built as well"). Pick a Mash Profile
 // (Skynet Template or your own), or use the Recipe's own mash (from the recipe file or typed here). A picked profile shows
-// read only; Copy into this Recipe makes it the Recipe's own mash to change. Lines: Step N, Temp, Time (skn_rcp_Mash_Step_N_...).
+// read only; Use in this Recipe makes it the Recipe's own mash to change. Lines: Step N, Temp, Time (skn_rcp_Mash_Step_N_...).
+// 2026-12-19 markup ("not mandatory"): heading Mash Template, Copy -> Use in this Recipe, the Template's notes on the line at the bottom.
 function rcMash(pane, rc, u, changed) {
   const op = can('operator'), mp = rcMashProfile(rc), TT = TU(u.tempUnit), c = { onChange: changed };
   rc.mash = rc.mash || { steps: [] }; rc.mash.steps = rc.mash.steps || [];
@@ -28387,20 +28390,19 @@ function rcMash(pane, rc, u, changed) {
       ...(mp.mashOutTemp ? [{ name: 'Mash Out', type: 'Temperature', tempC: mp.units === 'Metric' ? +mp.mashOutTemp : fToC(+mp.mashOutTemp), min: 10 }] : [])] };
     rc.spargeType = mp.sparge || 'batch'; if (mp.spargeTemp !== undefined && mp.spargeTemp !== null) rc.spargeTempC = mp.units === 'Metric' ? +mp.spargeTemp : fToC(+mp.spargeTemp);
     rc.spargeMinutes = mp.sparge === 'batch' ? mp.batchRest ?? null : null; rc.mashProfile = '';
-    changed(); renderMenuPane(); toast(`"${mp.name}" copied into this Recipe. Press Save to keep it`);
+    changed(); renderMenuPane(); toast(`"${mp.name}" is now this Recipe's own mash. Press Save to keep it`);
   });
   const addStep = guard(() => { rc.mash.steps.push({ name: `Step ${rc.mash.steps.length + 1}`, type: 'Infusion', tempC: null, min: 0 }); changed(); renderMenuPane(); });
-  pane.append(h('div', { class: 'hopHead' }, h('h2', {}, 'Mash'), op && !mp ? h('button', { class: 'hopAdd', onclick: addStep, title: 'Add a mash step at the bottom' }, 'Mash Step ', h('b', {}, '+')) : ''),
+  pane.append(h('div', { class: 'hopHead' }, h('h2', {}, 'Mash Template'), op && !mp ? h('button', { class: 'hopAdd', onclick: addStep, title: 'Add a mash step at the bottom' }, 'Mash Step ', h('b', {}, '+')) : ''),
     h('div', { class: 'rcRow' }, rcBox('g', 'Mash Profile', pick, { wide: true, field: 'skn_rcp_Mash_Profile', tip: 'A Skynet Template, one of your own (☰ Menu > Mash Profile), or the Recipe\'s own mash' }),
-      mp && op ? h('button', { onclick: copy, title: 'Make this profile the Recipe\'s own mash, to change it here' }, '⧉ Copy into this Recipe') : '',
-      mp?.notes ? h('span', { class: 'muted' }, mp.notes) : ''));
+      mp && op ? h('button', { onclick: copy, title: 'Make this Template the Recipe\'s own mash, to change it here' }, '⧉ Use in this Recipe') : ''));
   const steps = mp ? mp.steps : rc.mash.steps;
   if (!steps.length) pane.append(h('p', { class: 'muted' }, 'No mash steps. Pick a Mash Profile, or press Mash Step +.'));
   steps.forEach((s, i) => {
     const n = i + 1, F = end => `skn_rcp_Mash_Step_${n}_${end}`, line = h('div', { class: 'rcRow hopLine' });
-    if (mp) line.append(rcBox('g', `Step ${n}`, ro(s.name), { wide: true, field: F('Name') }), rcBox('r', 'Temp', ro(pTemp(s.temp)), { unit: TT, field: F('Temp') }), rcBox('g', 'Time', ro(s.time), { unit: 'min', field: F('Time') }));
+    if (mp) line.append(rcBox('g', `Step ${n}`, ro(s.name), { wide: true, field: F('Name') }), rcBox('t', 'Temp', ro(pTemp(s.temp)), { unit: TT, field: F('Temp') }), rcBox('g', 'Time', ro(s.time), { unit: 'min', field: F('Time') }));
     else {
-      line.append(rcBox('g', `Step ${n}`, rcInput(s, 'name', { kind: 'text', ...c }), { wide: true, field: F('Name') }), rcBox('r', 'Temp', rcInput(s, 'tempC', tmp), { unit: TT, field: F('Temp') }),
+      line.append(rcBox('g', `Step ${n}`, rcInput(s, 'name', { kind: 'text', ...c }), { wide: true, field: F('Name') }), rcBox('t', 'Temp', rcInput(s, 'tempC', tmp), { unit: TT, field: F('Temp') }),
         rcBox('g', 'Time', rcInput(s, 'min', { d: 0, ...c }), { unit: 'min', field: F('Time') }));
       if (op) line.append(h('button', { class: 'hopDel', onclick: guard(() => { if (!confirm(`Delete Step ${n} (${s.name})?`)) return; rc.mash.steps.splice(i, 1); changed(); renderMenuPane(); }) }, '🗑 Delete'));
     }
@@ -28408,12 +28410,12 @@ function rcMash(pane, rc, u, changed) {
   });
   // the sparge: the profile's (read only), or the Recipe's (the same boxes as on the Recipe tab)
   pane.append(h('h3', {}, 'Sparge'), mp
-    ? h('div', { class: 'rcRow' }, rcBox('g', 'Sparge Type', ro(SPARGE[mp.sparge] || mp.sparge)), rcBox('r', 'Sparge Temperature', ro(pTemp(mp.spargeTemp)), { unit: TT }),
-      ...(mp.sparge === 'batch' ? [rcBox('g', 'Batch Rest', ro(mp.batchRest), { unit: 'min' })] : []), rcBox('r', 'Mash Out', ro(pTemp(mp.mashOutTemp)), { unit: TT, tip: 'Empty = no mash out' }))
+    ? h('div', { class: 'rcRow' }, rcBox('g', 'Sparge Type', ro(SPARGE[mp.sparge] || mp.sparge)), rcBox('t', 'Sparge Temperature', ro(pTemp(mp.spargeTemp)), { unit: TT }),
+      ...(mp.sparge === 'batch' ? [rcBox('g', 'Batch Rest', ro(mp.batchRest), { unit: 'min' })] : []), rcBox('t', 'Mash Out', ro(pTemp(mp.mashOutTemp)), { unit: TT, tip: 'Empty = no mash out' }))
     : h('div', { class: 'rcRow' }, rcBox('g', 'Sparge Type', rcInput(rc, 'spargeType', { kind: 'sel', list: [['batch', 'Batch'], ['fly', 'Fly'], ['none', 'No sparge']], ...c }), { field: 'skn_rcp_Sparge_Type' }),
-      rcBox('r', 'Sparge Temperature', rcInput(rc, 'spargeTempC', tmp), { unit: TT, field: 'skn_rcp_Sparge_Temp' }),
+      rcBox('t', 'Sparge Temperature', rcInput(rc, 'spargeTempC', tmp), { unit: TT, field: 'skn_rcp_Sparge_Temp' }),
       rcBox('g', 'Sparge Minutes', rcInput(rc, 'spargeMinutes', { d: 0, ...c }), { unit: 'min', field: 'skn_rcp_Sparge_Minutes' })));
-  pane.append(h('p', { class: 'muted' }, mp ? `${mp.skynet ? 'A Skynet Template is read only.' : 'Change your own Mash Profiles on ☰ Menu > Mash Profile.'} Calculate on the Recipe tab uses its first step for the 1st Mash and the strike water.`
+  pane.append(h('p', { class: 'muted' }, mp ? `${mp.skynet ? 'A Skynet Template is read only.' : 'Change your own Mash Profiles on ☰ Menu > Mash Profile.'} Calculate on the Recipe tab uses its first step for the 1st Mash and the strike water.${mp.notes ? ' ' + mp.notes : ''}`
     : 'The Recipe\'s own mash. Calculate on the Recipe tab uses its first step for the 1st Mash and the strike water.'));
 }
 // ---- The Waters tab: the Water Profile picked and its minerals after the distilled or RO cut (skn_rcp_Water_...). The profile
@@ -28507,8 +28509,8 @@ function rcYeast(pane, rc, u, changed) {
       rcBox('g', 'Amount', rcInput(y, 'amount', { d: 2, ...c }), { field: F('Amount') }),
       rcBox('g', 'Unit', ms, { field: F('Measurement'), tip: 'This yeast\'s own unit: Packs, g, oz or ml. Most yeasts come in Packs' }),
       rcBox('g', 'Attenuation', rcInput(y, 'attenuation', { d: 1, ...c }), { unit: '%', field: F('Attenuation'), tip: 'How much of the sugar the yeast eats' }),
-      rcBox('r', 'Min Temp', rcInput(y, 'minTempC', tmp), { unit: TT, field: F('Min_Temp'), tip: 'The lowest temperature it ferments at' }),
-      rcBox('r', 'Max Temp', rcInput(y, 'maxTempC', tmp), { unit: TT, field: F('Max_Temp'), tip: 'The highest temperature it ferments at' }),
+      rcBox('t', 'Min Temp', rcInput(y, 'minTempC', tmp), { unit: TT, field: F('Min_Temp'), tip: 'The lowest temperature it ferments at' }),
+      rcBox('t', 'Max Temp', rcInput(y, 'maxTempC', tmp), { unit: TT, field: F('Max_Temp'), tip: 'The highest temperature it ferments at' }),
       more, op ? h('button', { class: 'hopDel', onclick: del(y, n), title: `Delete Yeast ${n}` }, '🗑 Delete') : ''));
     if (!open) return;
     const date = h('input', { type: 'date', value: y.mfgDate || '', ...(op ? {} : { disabled: true }) }); date.onchange = () => { y.mfgDate = date.value; changed(); };

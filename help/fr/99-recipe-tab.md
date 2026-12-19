@@ -59,7 +59,8 @@ Chaque case a un haut coloré qui dit de quelle sorte elle est :
 - **Gris** : les temps et les choix (Sparge Type, Sparge Minutes, Boil Minutes, Whirlpool Minutes, Grain Ratio).
   **Boil Minutes** 0 veut dire pas d'ébullition (No Boil). Chaque kit a son propre temps d'ébullition (certains sont No Boil), alors lisez le kit ; une nouvelle Recipe Can Kit commence à 0.
 - **Bleu** : les volumes (Strike Volume, Sparge Volume, PreBoil Volume).
-- **Rouge** : les températures (Strike, Grain et Sparge Temperature, Pitch At).
+- **Orange** : les températures (Strike, Grain et Sparge Temperature, Pitch At, et les paliers d'empâtage). Une température n'est pas obligatoire.
+- **Rouge** : une case à remplir (l'Actual AAU de chaque houblon).
 - **Gris clair** : calculé par Skynet, pas tapé : **Grain Wt.**, **1st Mash** et **IBU** viennent des onglets Grain, MASH et HOPs.
 
 La plupart des cases peuvent être changées. **Style** est une liste ; **Add new ...** y ajoute un style.
@@ -239,7 +240,9 @@ Par exemple, sur un tout-en-un : Boil, minutes left 45, « Faire passer le moût
 
 Choisissez le **Mash Profile** : un Template Skynet, un des vôtres (☰ Menu > Mash Profile), ou **l'empâtage propre de la recette** (l'empâtage du fichier de recette, ou un que vous tapez ici).
 
-- Un profil choisi s'affiche en lecture seule : chaque **Step** (palier) avec sa **Temp** et son **Time**, puis le rinçage (type, température, repos du batch) et le mash out. **⧉ Copy into this Recipe** en fait l'empâtage propre de la recette pour que vous puissiez le changer ici.
+- Un profil choisi s'affiche en lecture seule : chaque **Step** (palier) avec sa **Temp** et son **Time**, puis le rinçage (type, température, repos du batch) et le mash out. Ses notes sont sur la ligne du bas. **⧉ Use in this Recipe** en fait l'empâtage propre de la recette pour que vous puissiez le changer ici.
+- **Create New Template** (en haut, à côté de l'icône Gristmark) fait un Mash Template à vous. Il commence comme une copie de celui qui est choisi, et s'ouvre sur ☰ Menu > Mash Profile pour que vous puissiez le changer.
+- Aucune case de l'onglet MASH n'est obligatoire : laissez vide une température ou un temps que vous n'utilisez pas.
 - L'empâtage propre de la recette : **Mash Step +** ajoute un palier, **Delete** en retire un, et les cases de rinçage sont les mêmes que sur le Tab Recipe.
 - Calculate sur le Tab Recipe utilise le premier palier pour le 1st Mash et l'eau d'empâtage.
 
