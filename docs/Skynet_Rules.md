@@ -7824,7 +7824,10 @@ because they add sugar. A Boil adjunct gets alerts like a hop (Rule 17.4). Skyne
 `skn_rcp_Adjunct_Count`. **Quick Adjunct ticks** (Fritz, 2026-12-19: "Quick Add Whirlfloc or Irish Moss, Not Both and Add Yeast Nutrient
 at 15 Minutes to end of Boil like it was manually added. Not Mandatory, then show in the list like they were manually added"):
 after Adjunct +, three ticks, Add Whirlfloc, Add Irish Moss, Add Yeast Nutrient. A tick adds the same line Adjunct + adds, with
-Boil Min 15; the tick shows ticked while a line of that name is on the tab. Whirlfloc or Irish Moss, not both: ticking one takes
+Boil Min 15 and a normal Amount for the Recipe's Brew Length (Fritz, 2026-12-19: "Set the amount to what would be normal for the
+Brew Length and Whirlfloc in .5 increments"): Whirlfloc 1 tablet per 10 US gallons, to the nearest half tablet; Irish Moss 1 tsp
+per 5 gallons and Yeast Nutrient 1/2 tsp per 5 gallons, to the nearest quarter teaspoon; never below one step; no Brew Length =
+Amount empty. The tick shows ticked while a line of that name is on the tab. Whirlfloc or Irish Moss, not both: ticking one takes
 the other's line away. Unticking takes that line away. None is mandatory. (Help 99)
 
 17.10 **MASH tab and Waters tab** (Fritz, 2026-10-31: "Mash Profile and Water Profiles can be built as well"). MASH: the

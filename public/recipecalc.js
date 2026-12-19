@@ -140,6 +140,17 @@ export const COMMON_ADJUNCTS = [
 // Whirlfloc takes an Irish Moss line away and the other way round (both are finings). Unticking takes that line away.
 export const QUICK_ADJUNCTS = ['Whirlfloc', 'Irish Moss', 'Yeast Nutrient'];
 export const QUICK_ADJUNCT_MIN = 15;
+// A normal Amount for the Recipe's Brew Length (OakBarn Brewery, 2026-12-19: "Set the amount to what would be normal for the Brew Length
+// and Whirlfloc in .5 increments"). Doses per US gallon, from the makers' labels: Whirlfloc 1 tablet per 10 gallons (half a tablet per 5),
+// Irish Moss 1 tsp per 5 gallons, Wyeast Yeast Nutrient 1/2 tsp per 5 gallons. Whirlfloc goes to the nearest half tablet, the teaspoons
+// to the nearest quarter, never below the smallest step. No Brew Length: the Amount stays empty to type.
+export const QUICK_ADJUNCT_DOSE = { 'Whirlfloc': [0.1, 0.5], 'Irish Moss': [0.2, 0.25], 'Yeast Nutrient': [0.1, 0.25] };
+export function quickAdjunctAmount(rc, name) {
+  const gal = n(rc?.volumes?.batchLiters) * L_GAL, d = QUICK_ADJUNCT_DOSE[name];
+  if (!d || !(gal > 0)) return null;
+  const [perGal, step] = d;
+  return Math.max(step, Math.round(gal * perGal / step) * step);
+}
 const QUICK_NOT_BOTH = { 'Whirlfloc': 'Irish Moss', 'Irish Moss': 'Whirlfloc' };
 const sameName = (a, b) => String(a ?? '').trim().toLowerCase() === String(b ?? '').trim().toLowerCase();
 export const quickAdjunctOn = (rc, name) => (rc?.ingredients?.miscs || []).some(m => sameName(m.name, name));
@@ -150,7 +161,7 @@ export function setQuickAdjunct(rc, name, on) {
   if (QUICK_NOT_BOTH[name]) drop(QUICK_NOT_BOTH[name]);
   if (!quickAdjunctOn(rc, name)) {
     const pick = COMMON_ADJUNCTS.find(a => a.name === name);
-    all.push({ ...pick, time: QUICK_ADJUNCT_MIN, timeUnit: 'min', use: 'boil', amount: null });
+    all.push({ ...pick, time: QUICK_ADJUNCT_MIN, timeUnit: 'min', use: 'boil', amount: quickAdjunctAmount(rc, name) });
   }
   return rc;
 }
