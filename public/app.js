@@ -3421,6 +3421,7 @@ const realTab = name => !!name && L().workspaces.some(w => w.name === name && !w
 // a node on the Tab: [kind, id] for selecting and Properties. A clone is moved and edited as its own graphic, never as its parent.
 const refOf = n => n.dataset.clone ? ['gfx', n.dataset.gid] : n.dataset.name ? ['el', n.dataset.name] : ['gfx', n.dataset.gid];
 
+const TIMER_LABEL_TIP = 'Rest the mouse on the Timer to show its ▶ Start, ■ Stop, ↺ Reset and ⏱ Set buttons. On a phone or tablet, tap the Timer.';
 function buildEl(e) {
   const n = h('div', { class: 'el ' + e.type + (btnKind(e) ? ' k-' + btnKind(e) : '') + (e.cloneId ? ' clone' : ''), 'data-name': e.name, ...(e.cloneId ? { 'data-clone': e.cloneOf, 'data-gid': e.cloneId, title: `Clone of ${e.cloneOf}` } : {}) }, h('div', { class: 'nm' }), h('div', { class: 'vl' }));
   // a Pump's facts at your fingertips (Fritz, 2026-11-08, Rule 18.32): hold the mouse on it to see its power, flow, lift ...
@@ -3454,6 +3455,7 @@ function buildEl(e) {
   place(n, elGeom(e));
   if (e.hideName) n.querySelector('.nm').classList.add('hidden');
   styleEl(n, e);
+  if (e.type === 'timer' && !e.hideButtons) n.querySelector('.nm').dataset.help = TIMER_LABEL_TIP;      // its Label says how to see the buttons
   if (e.type === 'timer' && !e.hideButtons) n.append(h('div', { class: 'btns' },
     h('button', { title: 'Start', onclick: ev => { ev.stopPropagation(); setProp(e.name, 'running', true); } }, '▶'),
     h('button', { title: 'Stop', onclick: ev => { ev.stopPropagation(); setProp(e.name, 'running', false); } }, '■'),
@@ -4551,6 +4553,14 @@ $('#ws').addEventListener('pointerdown', ev => {
   ev.preventDefault(); mvHeld = g; mvHoldSet(g, true);
 });
 for (const t of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(t, () => { if (mvHeld) { const g = mvHeld; mvHeld = null; mvHoldSet(g, false); } });
+// A Timer's buttons show only while the mouse is on it (style.css). A finger has no hover: a tap on the Timer shows them, a second tap
+// or a tap anywhere else hides them (OakBarn Brewery, 2026-12-19).
+document.addEventListener('click', ev => {
+  if (editing) return;
+  const t = ev.target.closest?.('#ws .el.timer');
+  for (const o of $$('#ws .el.timer.tmShow')) if (o !== t) o.classList.remove('tmShow');
+  if (t && pointerKind !== 'mouse' && !ev.target.closest('.btns')) t.classList.toggle('tmShow');
+});
 $('#ws').addEventListener('click', ev => {
   if (editing) return;
   if (dualSkipClick) { dualSkipClick = false; return; }       // a Dual Action held as a Push Button: its let go is not a click

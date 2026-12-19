@@ -10,7 +10,7 @@ Un Widget Timer n'a **ni images ni fond**. Son aspect est son **Style**, choisi 
 - **➕ Add new User Style…** (en haut de la liste) fait votre propre Style, à partir de celui qui est choisi : un Name (jamais « Skynet ... »), le Look (chiffres à sept segments sur un panneau, chiffres LED ou texte simple), la **Back color** (autour du panneau), la **Text Fore color** (les chiffres), la **Text Back color** (le panneau), le **Frame** (cadre : coins arrondis, coins carrés, ou haut carré avec un bas arrondi, parmi les cadres de minuterie Skynet) avec sa **Frame color**, et le texte et les couleurs de la barre de titre ([Le cadran Skynet et les chiffres du minuteur](152-skynet-dial-and-timer-digits)). **✏ Edit** à côté de la liste change ou supprime un User Style ; il est grisé pour un Skynet Style.
 - Un User Style appartient au Schema, donc chaque minuterie qu'il contient peut l'utiliser.
 
-Les boutons ▶ ■ ↺ **Set** sous les chiffres la démarrent, l'arrêtent, la remettent à zéro et la règlent.
+Les boutons ▶ ■ ↺ **Set** la démarrent, l'arrêtent, la remettent à zéro et la règlent. Ils ne s'affichent que lorsque la souris est sur le Timer ; posez la souris dessus, puis cliquez sur l'un d'eux. Sur un téléphone ou une tablette, touchez le Timer pour les afficher ; touchez-le de nouveau, ou n'importe où ailleurs, pour les ranger. Posez la souris sur le Label du Timer pour vous le rappeler.
 
 ## Timer Widget Properties
 
