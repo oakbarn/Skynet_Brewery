@@ -17,10 +17,12 @@ pin (Rule 1.2). Like a Device they have an **ON / OFF state** (`.state`, true or
 ## Boolean Widgets
 
 Every one of these with an ON / OFF state, except the Manual Valve Widget, is a **Boolean Widget**: Switch, Slider, Checkbox,
-Lighted Button, Push Button, Pulse Button and LED. Each one is **its own Widget**, so its look is fixed: a Slider is always a
-Slider. Its Properties show which one it is (Widget Type, read only). For another look, add that one from **Boolean ➕**.
+Lighted Button, Push Button, Pulse Button and LED. A Switch, Slider, Checkbox or Lighted Button has a **Style** in its Properties,
+under its Graphic: pick another of those four at any time to change its look. It works the same in each (a tap turns it ON or OFF)
+and its Name stays the same, so a Process still finds it. A Push Button, Pulse Button and LED work in their own way, so each stays
+that Widget. The Widget Type line shows which one it is.
 
-A **Lighted Button** has a **Style** under its Graphic: **Button** (the lamp in its box, with its ON / OFF words) or **Lamp only**
+A **Lighted Button** also has a **Button Style**: **Button** (the lamp in its box, with its ON / OFF words) or **Lamp only**
 (just the round red lamp, no box and no words). A tap on it turns it ON or OFF either way. Picking Lamp only turns the Label off;
 turn **Label Visible** back on to show it. The Brew Day **Advance** button in the samples is a Lamp only Lighted Button: when it shows,
 click the lamp to go on.

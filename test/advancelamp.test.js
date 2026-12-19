@@ -5,7 +5,10 @@ import fs from 'node:fs';
 import { catchUpAdvanceLamp, toAdvanceLamp } from '../lib/advancelamp.js';
 const app = fs.readFileSync('public/app.js', 'utf8'), css = fs.readFileSync('public/style.css', 'utf8');
 assert.match(app, /const LIGHTED_STYLES = \[\['', 'Button'\], \['lamp', 'Lamp only'\]\]/, 'the two Styles');
-assert.match(app, /bs === 'lighted' \? \[\['lightedStyle', 'Style', 'sel', LIGHTED_STYLES/, 'a Style list on the Lighted Button');
+assert.match(app, /bs === 'lighted' \? \[\['lightedStyle', 'Button Style', 'sel', LIGHTED_STYLES/, 'a Button Style list on the Lighted Button');
+// Rule 1.20 changed 2026-12-19: a Switch, Slider, Checkbox or Lighted Button changes its Style at any time (Push, Pulse, LED stay fixed)
+assert.match(app, /const SWITCH_STYLES = \[\['', 'Switch'\], \.\.\.SWITCH_LOOKS\.map\(k => \[k, boolStyleName\(k\)\]\)\]/, 'the four Styles');
+assert.match(app, /type === 'switch' \? \[\['boolStyle', 'Style', 'sel', SWITCH_STYLES, true/, 'a Style list on every Switch, redrawn when picked');
 assert.match(app, /bst === 'lighted' && e\.lightedStyle === 'lamp'\) n\.classList\.add\('lampOnly'\)/, 'Lamp only is drawn');
 assert.match(app, /key === 'lightedStyle'\) input\.addEventListener\('change'/, 'Lamp only turns the Label off');
 assert.match(css, /\.el\.bs-lighted\.lampOnly, #ws \.el\.bs-lighted\.lampOnly \{ background: transparent !important; border-color: transparent !important/, 'no box');
