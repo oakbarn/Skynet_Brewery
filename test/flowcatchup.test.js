@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { execSync } from 'node:child_process';
 import { fixFlowText, catchUpFlow, nameSections } from '../lib/flowcatchup.js';
+import { STEP_RENAMES, addBrewNameLine } from '../lib/steppanel.js';
+import { renameInProcess } from '../lib/renames.js';
 const now = fs.readFileSync('processes/BrewDay_Flow.txt', 'utf8');
 assert.equal(fs.readFileSync('samples/configs/three-vessel-one-pump/processes/BrewDay_Flow.txt', 'utf8'), now, 'the sample has the same Brew Day');
 const i = s => now.indexOf(s), step = now.indexOf('[Mash_Step_1]');
@@ -14,7 +16,10 @@ assert.deepEqual(fixFlowText(now).done, [], 'the new one needs nothing');
 let old = null; try { old = execSync('git show baa1cc62:processes/BrewDay_Flow.txt', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { }
 if (old) {
   const f = fixFlowText(old.replace(/\n/g, '\r\n'));
-  assert.deepEqual(f.done, ['Mash Step 1 order', 'Named Sections (24)']); assert.equal(f.text, now, 'it becomes the new one');
+  assert.deepEqual(f.done, ['Mash Step 1 order', 'Named Sections (24)']);
+  // then the step panel catch-up (Rule 16.19, lib/steppanel.js) renames the step Text Widgets and adds the Recipe name line
+  const stepped = addBrewNameLine(renameInProcess(f.text, new Map(Object.entries(STEP_RENAMES).map(([a, b]) => [`${a}_BH`, `${b}_BH`]))), 'BH');
+  assert.equal(stepped, now, 'it becomes the new one');
   let wrote = null; const eng = { exists: () => true, read: () => old, write: (n, t) => { wrote = [n, t]; } };
   assert.deepEqual(catchUpFlow(eng), ['Mash Step 1 order', 'Named Sections (24)']); assert.equal(wrote[0], 'BrewDay_Flow');
 }
