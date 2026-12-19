@@ -2220,7 +2220,7 @@ dialog.ownImportDlg { width: min(1100px, calc(100vw - 32px)); }
 .setupDlg .setupSizeBox { display: flex; align-items: center; gap: 8px; }
 .setupDlg .setupSizeBox input { width: 5.5em; min-width: 0; }      /* small boxes, no up and down arrows (text boxes) */
 .setupDlg .setupSizeBox input.setupWorkedOut { opacity: .75; cursor: default; }      /* worked out, read only (the Dead Space volume) */
-.setupDlg input.setupNumBox { width: 3.5em; min-width: 0; margin-left: 0.8em; text-align: center; font-size: 15px; vertical-align: middle; }      /* a whole number: small, no up and down arrows */
+.setupDlg input.setupNumBox { width: 3.5em; min-width: 3.5em; field-sizing: content; padding-inline: 6px; margin-left: 0.8em; text-align: center; font-size: 15px; vertical-align: middle; }      /* a whole number: small, no up and down arrows; a longer one (18.93 liters) grows to show all of it (2026-12-19) */
 .setupDlg .setupPlace select { min-width: 12em; margin-left: 6px; }
 /* the Vessel Layout sample (Rule 2.75) */
 .vesselLayout { width: min(1100px, 96vw); }
@@ -2655,6 +2655,11 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 #vidBig video { width: 90vw; height: 90vh; object-fit: contain; background: #000; border-radius: 6px; box-shadow: 0 0 24px rgba(0, 0, 0, .6); pointer-events: none; }
 #vidBig .vidBigNote { position: absolute; color: #fafafa; font-size: 20px; }
 #vidBig .vidBigNote:empty { display: none; }
+/* Recipe Defaults page with its own words (OakBarn Brewery, 2026-12-19: "resize the text and /or make wider so no scroll bars", Rule 2.84):
+   the whole page fits at the interview's normal width with no scroll bar */
+.setupDlg .setupBranchNotes p { margin: 0 0 8px; line-height: 1.35; }
+.setupDlg .setupBranchNotes .rcGristmark { display: inline-flex; vertical-align: -5px; margin: 0 2px; }
+.setupDlg .setupBranchNotes .rcGristmark img { width: 20px; height: 20px; border-radius: 4px; }
 
 /* a Voice Command Skynet numbered while Use Voice Commands was off (Rule 6.18): red until it is saved */
 input.voiceFixBad { border-color: #c0392b; color: #c0392b; }

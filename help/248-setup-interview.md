@@ -136,7 +136,7 @@ question comes back to the Let's get to the Interview screen.
 | 6 Other Defaults | **Airport** | The airport (ICAO code, for example KDFW) whose weather report gives the air pressure for the boil temperature. **Test** fetches it now | empty: standard air |
 | 6 Other Defaults | **Elevation** | How high your brewery is, in feet (US) or meters (Metric); kept in meters | empty |
 | 7 Recipe Defaults | **Yeast Starter** | Information only: PreBrew reminds you a day or two ahead | No |
-| 7 Recipe Defaults | **Batch Size** | How much beer a new Recipe makes, into the fermenter, in gallons (US) or liters (Metric); kept in liters | 5 gallons (18.9 liters) |
+| 7 Recipe Defaults | **Batch Size** | How much beer a new Recipe makes, into the fermenter, in gallons (US) or liters (Metric) | 5 gallons (18.9 liters) |
 | 7 Recipe Defaults | **Mash Profile** (All Grain only) and **Boil Profile** | The Profiles a new Recipe starts with | Single Step, Batch Sparge and Skynet's 60 minute Boil Profile |
 | 8 Help Language | **Help language** | English or French for the Help pages and balloons, in this browser. Once a User Language is on this Brain (? Help > 🌐 Languages), it is a choice too | English |
 | 8 Help Language | **Move your Brain to the Pi** (the last page, only with Raspberry Pi ticked on Your Brain) | The steps to move the Brain from this computer to the Pi when it is ready: set up the Pi (Set Up a Pi Brain), make a Brain Move file on ☰ Menu > Move Brain, bring it in on the Pi, sign in, and change the USB ports. Next ▶ finishes the Interview | |
@@ -154,6 +154,8 @@ question comes back to the Let's get to the Interview screen.
 **Click to proceed**: every question ends with **Click to proceed: Next ▶** at the bottom (with the ⛔ on a must question not answered yet). Every page is the same size and in the same place on the screen: the buttons, title and steps at the top never move, and **Click to proceed: Next ▶** is always in the same spot at the bottom, so your mouse is ready to click it. Only the page between them scrolls. On the vessel pictures, **↺ Redo** and **⟲ Start over** come after **Next ▶**. An Outlet or Tangential Inlet with no valve is drawn as just its opening, with no valve and no sample pipe.
 
 The Recipe Defaults step only sets what a new Recipe starts with. A Brew Day asks about its own Recipe in the **Recipe Interview**.
+
+The first page of the Recipe Defaults step explains how they work: a BeerXML file imported from Gristmark (its icon opens it), BeerSmith, Grainfather or another recipe program may change some of them for that Recipe; your Equipment Profile and your usual amount of beer resize any Recipe to your brewery; and they are also the defaults of a Recipe you type in by hand.
 
 ## The Brewer Levels
 
