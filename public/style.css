@@ -2052,6 +2052,10 @@ dialog.ownImportDlg { width: min(1100px, calc(100vw - 32px)); }
 .setupDlg .setupAsk { font-size: 1.25em; font-weight: 600; margin: 6px 0; }
 .setupDlg .setupLabelWhy { margin: 10px 0 6px; max-width: 62em; line-height: 1.4; }      /* what a vessel Label is, over it (2026-12-06) */
 .setupDlg .setupWarn { color: var(--bad, #d33); font-weight: 700; font-size: 1.1em; border: 2px solid currentColor; border-radius: 8px; padding: 8px 10px; }
+/* the red Safety box under the Tick Boxes (the Water page, OakBarn Brewery, 2026-12-19, his 5.6 picture): white words on red */
+.setupDlg .setupSafety { background: #e31b23; color: #fafafa; font-weight: 700; border-radius: 14px; padding: 10px 18px; margin: 14px 24px 10px; line-height: 1.45; }
+.setupDlg .setupSafety .setupSafetyBig { font-size: 1.45em; }
+.setupDlg .setupBelowTicks p { margin: 0 0 10px; line-height: 1.35; }
 /* the Setup Interview's frozen top: buttons, title and steps strip stay put while the page scrolls (OakBarn Brewery, 2026-11-27) */
 .setupDlg .setupHead { position: sticky; top: 0; z-index: 2; background: var(--panel, #252525); margin: -2px 0 0; padding-bottom: 4px; }
 /* Skip (and Back on the Welcome page) where it is not allowed: the 🚫 Do Not Enter pointer (OakBarn Brewery, 2026-11-27) */

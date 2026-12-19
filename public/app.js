@@ -21194,6 +21194,9 @@ async function setupInterview({ first = false, fresh = false } = {}) {
                 ...[...probes, ...CHAMBER_NO_PORT.slice(1), CHAMBER_NO_PORT[0]].map(([k, w]) => h('option', { value: k }, w)));
               const now = chamberProbeOf(a, n); sel.value = now === CHAMBER_OWN ? def : now;
               return h('p', { class: 'setupPlace' }, h('label', { title: CHAMBER_TEMP_TIP }, h('b', {}, 'Chamber Temperature: '), sel)); })() : '',
+            // a red Safety box, then words under the Tick Boxes (the Water page, OakBarn Brewery, 2026-12-19, his 5.6 picture)
+            q.safety ? h('div', { class: 'setupSafety', role: 'note' }, q.safety.text, q.safety.big ? h('span', { class: 'setupSafetyBig' }, ' ' + q.safety.big) : '') : '',
+            q.belowTicks ? h('div', { class: 'setupBelowTicks' }, ...q.belowTicks.map(t => h('p', { class: 'setupWelcomeText' }, t))) : '',
             // no "Skip keeps Skynet's answer" line on any page (OakBarn Brewery, 2026-12-02, his 6.1 picture: "TMI KISS and there is no None
             // regardless!"; also crossed out on 4.3)
             h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', tickedOf(q) == null || useBlank(q) || connMissing(q) || lblBlank(q) ? noNext()
