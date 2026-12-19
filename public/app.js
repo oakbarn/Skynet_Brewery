@@ -20614,26 +20614,34 @@ function setupPop(color, text, buttons, { paras, side } = {}) {
     p._btnOrder = true; document.body.append(p); p.showModal();
   });
 }
+// the Skynet Control? pop-up of a vessel or fermentor from the import: the Skynet Control? Tick Box as the page shows it (a picture of it, it
+// changes nothing) after the line saying what the import found (OakBarn Brewery, 2026-12-19, his HLT picture)
+function skyTickParas(ask) {
+  if (typeof ask.tick !== 'boolean' || !ask.paras.length) return ask.paras;
+  const chip = h('span', { class: 'setupSkyChip', 'aria-hidden': 'true' }, 'Skynet Control?', h('input', { type: 'checkbox', tabindex: '-1', onclick: e => e.preventDefault(), ...(ask.tick ? { checked: true } : {}) }));
+  return [[ask.paras[0], ' ', chip], ...ask.paras.slice(1)];
+}
 // Which imported vessel is Vessel n (OakBarn Brewery, 2026-12-15, his 4.2 picture: "a DDLB pops up on which one to choose for vessel 1 and
 // so on until all are chosen"): a drop down starting on Choose, the imported vessels not picked yet, and None (a vessel not from the import). Resolves the picked
-// vessel, or null (None, ✕ or Close: nothing filled in)
-function importVesselPop(n, left) {
+// vessel, or null (None, ✕ or Close: nothing filled in). must: no Close, no ✕, no None and Esc does nothing, a vessel has to be picked
+// (OakBarn Brewery, 2026-12-19: Close only when there are more vessels than imported vessels left to pick)
+function importVesselPop(n, left, must) {
   return new Promise(res => {
     const p = h('dialog', { class: 'miniDlg setupPop blue', 'data-nomenu': '' }), end = v => { p.close(); p.remove(); res(v); };
     const sel = h('select', { class: 'setupImpPick', title: 'The vessel from your .brucfg import that is this vessel' },
-      h('option', { value: '' }, 'Choose'), ...left.map((v, i) => h('option', { value: String(i) }, v.label)), h('option', { value: 'new' }, 'None'));
+      h('option', { value: '' }, 'Choose'), ...left.map((v, i) => h('option', { value: String(i) }, v.label)), ...(must ? [] : [h('option', { value: 'new' }, 'None')]));
     const ok = h('button', { type: 'button', class: 'primary', disabled: true, title: 'Fill in this vessel from the one picked. None: this vessel is not from the import', onclick: () => end(sel.value === 'new' ? null : left[+sel.value] ?? null) }, '⛔ OK');
     // ⛔ OK until a vessel is picked, then ✔ OK (his 4.2 picture, 2026-12-17)
     sel.onchange = () => { ok.disabled = !sel.value; ok.textContent = sel.value ? 'OK' : '⛔ OK'; };
     sel.onkeydown = e => { if (e.key === 'Enter' && sel.value) { e.preventDefault(); ok.click(); } };
-    p.append(h('div', { class: 'bar' }, h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' },
+    p.append(...(must ? [] : [h('div', { class: 'bar' }, h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' },
         h('button', { type: 'button', title: 'Close: nothing is filled in', onclick: () => end(null) }, 'Close'),
-        h('button', { type: 'button', class: 'boxX', title: 'Close', 'aria-label': 'Close', onclick: () => end(null) }, '✕'))),
+        h('button', { type: 'button', class: 'boxX', title: 'Close', 'aria-label': 'Close', onclick: () => end(null) }, '✕')))]),
       // his words under the question, and OK beside the drop down (OakBarn Brewery, 2026-12-17, his 4.2 picture)
       h('p', { class: 'setupPopText' }, `Which vessel from your .brucfg import is Vessel ${n}?`),
       h('p', { class: 'setupPopPara' }, `Choose which vessel you want for Vessel ${n}. Some items are prefilled based on your answers in the Import. Click OK after you choose.`),
       h('p', { class: 'setupImpRow' }, sel, ok));
-    p.addEventListener('cancel', ev => { ev.preventDefault(); end(null); });
+    p.addEventListener('cancel', ev => { ev.preventDefault(); if (!must) end(null); });
     p._btnOrder = true; document.body.append(p); p.showModal(); sel.focus();
   });
 }
@@ -21910,19 +21918,19 @@ async function setupInterview({ first = false, fresh = false } = {}) {
       const q = shownQuestions(a, ctx)[at], ask = a.potKind === 'import' ? importAskFor(a, ctx.importVessels, q?.id) : null;
       if (impPage !== q?.id) impPage = null;
       if (ask && !impPage) { impPage = q.id; const n = ask.n;
-        setTimeout(async () => { const v = await importVesselPop(n, ask.left); if (!v || !d.open) return;
+        setTimeout(async () => { const v = await importVesselPop(n, ask.left, ask.must); if (!v || !d.open) return;
           const c = importPickAnswers(v, n, a); Object.assign(a, c);
           for (const id of Object.keys(c)) { skipped.delete(id); if (/(Heat|Use)$/.test(id)) { ticked.set(id, c[id]); useSeeded.add(id); } }
           persist(); draw(); }, 120); }
       // How is Vessel n heated? for a vessel from the import: a blue pop-up with ✔ Acknowledge on Skynet Control (2026-12-18), each time the page opens
       const sky = a.potKind === 'import' && !ask ? importSkyAsk(a, ctx.importVessels, q?.id) : null;
       if (skyPage !== q?.id) skyPage = null;
-      if (sky && !skyPage) { skyPage = q.id; setTimeout(() => { if (d.open) setupPop('blue', sky.text, [['✔ Acknowledge', true, 'primary']], { paras: sky.paras }); }, 120); }
+      if (sky && !skyPage) { skyPage = q.id; setTimeout(() => { if (d.open) setupPop('blue', sky.text, [['✔ Acknowledge', true, 'primary']], { paras: skyTickParas(sky) }); }, 120); }
       // How is Fermentor n cooled? for a fermentor from the import: its Skynet Control? and Dead Band set from the import once each interview, and
       // the blue pop-up with ✔ Acknowledge on Skynet Control and Dead Band each time the page opens (2026-12-18, his 4.25 picture)
       const fsky = a.potKind === 'import' ? importFermAsk(a, ctx.importVessels, q?.id) : null;
       if (fsky && !fermFilled.has(fsky.n) && Object.keys(fsky.fill).length) { fermFilled.add(fsky.n); Object.assign(a, fsky.fill); persist(); setTimeout(draw, 0); }
-      else if (fsky && !skyPage) { skyPage = q.id; setTimeout(() => { if (d.open) setupPop('blue', fsky.text, [['✔ Acknowledge', true, 'primary']], { paras: fsky.paras }); }, 120); }
+      else if (fsky && !skyPage) { skyPage = q.id; setTimeout(() => { if (d.open) setupPop('blue', fsky.text, [['✔ Acknowledge', true, 'primary']], { paras: skyTickParas(fsky) }); }, 120); }
       return r; };
     // 🔄 Start Over and Import File: one warning, then every answer is emptied (saved on the Brain at once) and the interview opens again,
     // fresh, on the Importer's newest file; ◀ Keep my answers (or ✕) changes nothing
