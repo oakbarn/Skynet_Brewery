@@ -1090,7 +1090,13 @@ export const importAskFor = (a, list, id) => { const m = /^v(\d+)[A-Z]/.exec(Str
   const low = x => String(x ?? '').trim().toLowerCase(), mine = low(a?.[`v${n}Label`]);
   if (mine && importHotVessels(list).some(v => low(v.label) === mine)) return null;
   const left = importLeft(a, list, n).filter(v => low(v.label) !== mine);
-  return left.length ? { n, left } : null; };
+  if (!left.length) return null;
+  // must: no Close, no ✕ and no None while the vessels not yet matched to an import are no more than the imported vessels left
+  // (OakBarn Brewery, 2026-12-19, his picture: "the Vessel # are same as the imported choices there can be no close. And if the remaining
+  // vessel = imported choices not selected, then no close. Close only when there are more vessels than remaining import choices")
+  const hot = new Set(importHotVessels(list).map(v => low(v.label)));
+  const open = Array.from({ length: vesselCountOf(a?.vesselCount) ?? 0 }, (_, i) => low(a?.[`v${i + 1}Label`])).filter(l => !l || !hot.has(l)).length;
+  return { n, left, must: open <= left.length }; };
 // How is Vessel n heated? for a vessel from the import that a gas burner or an element heats (OakBarn Brewery, 2026-12-18: "a Blue Popup
 // here telling the user to select Skynet Control if the interface will control it or unclicked if Manual Control. Have that with
 // acknowledgement for each vessel added from the import"): the blue pop-up's words, or null
@@ -1100,12 +1106,22 @@ export const importSkyAsk = (a, list, id) => { const m = /^v(\d+)Heat$/.exec(Str
   const v = mine ? importHotVessels(list).find(x => low(x.label) === mine) : null;
   if (!v || !['gasburner', 'element'].includes(v.heat)) return null;
   const found = v.skynet === true ? `The import found ${v.label}'s heater on a Port, so Skynet Control? starts ticked.`
-    : v.skynet === false ? `The import found nothing of ${v.label}'s heater on a Port, so Skynet Control? starts unticked (Manual Control).` : '';
+    // a Manual Burner (OakBarn Brewery, 2026-12-19: "explain that a Burner was guessed and there were no associated controls with the Burner,
+    // but that it was a total manual control and the Skynet Control is Unclicked (and the graphic should reflect That)")
+    : v.skynet === false ? `The import guessed that ${v.label} is heated by ${v.heat === 'gasburner' ? 'a Burner' : 'an Electric Element'}, but found no controls for it on a Port (${v.heat === 'gasburner' ? 'no gas valve and no Igniter' : 'no element output'}). So it is total Manual Control and Skynet Control? starts unticked.` : '';
   // unticked: what Manual means, in the words of the pop-up when Skynet Control? is unticked (OakBarn Brewery, 2026-12-18: "explain if
   // manual selected like the Normal Pop Up when Skynet Control is unclicked")
   const what = MULTI_HEATS.find(([k]) => k === v.heat)?.[1]?.replace(/\n/g, ' ') || 'It';
   const manual = v.skynet === false ? skyPop(what, false).lines : [];
-  return { n, text: `Vessel ${n} (${v.label}): tick Skynet Control? if the Interface will control it. Leave it unticked for Manual Control.`, paras: [...(found ? [found] : []), ...manual] }; };
+  // ticked: what Skynet controls, by the kind of heat (OakBarn Brewery, 2026-12-19, his HLT picture: "This means that Skynet can control the
+  // HLT Burner by a Process (script)."; "Make the Popup smarter as to the type of Control (Burner, Electric, ...)")
+  const means = v.skynet === true ? [skyMeans(v.label, IMPORT_CONTROL_WORDS[v.heat])] : [];
+  return { n, tick: typeof v.skynet === 'boolean' ? v.skynet : null, text: `Vessel ${n} (${v.label}): tick Skynet Control? if the Interface will control it. Leave it unticked for Manual Control.`, paras: [...(found ? [found] : []), ...manual, ...means] }; };
+// the kind of control Skynet Control? gives, in the ticked pop-up's last line: a vessel's heat, a fermentor's cooling
+export const IMPORT_CONTROL_WORDS = { gasburner: 'Burner', element: 'Electric Element', chamber: 'Fermentation Chamber', peltier: 'Peltier', glycolcoil: 'Glycol Coil', glycoljacket: 'Glycol Jacket' };
+// "This means that Skynet can control the HLT Burner by a Process (script)."; the Label alone when it already names the control (HLT Burner)
+export const skyMeans = (label, ctrl) => { const l = String(label ?? '').trim(), c = ctrl || 'heating';
+  return `This means that Skynet can control the ${l.toLowerCase().includes(c.toLowerCase()) ? l : `${l} ${c}`} by a Process (script).`; };
 // How is Fermentor n cooled? for a fermentor from the import (OakBarn Brewery, 2026-12-18, his 4.25 picture: "Blue Pop Up Here as well about
 // Skynet Control or manual and explanation of Dead Band Control in Skynet (2 Ports)"): the n-th imported fermentor; its answers from the
 // import (Skynet Control? and Dead Band, only what the import found) and the blue pop-up's words. Fixed rules only, no AI.
@@ -1118,7 +1134,8 @@ export const importFermAsk = (a, list, id) => { const m = /^f(\d+)Cool$/.exec(St
   const found = [...(v.skynet === true ? [`The import found ${v.label}'s cooling on a Port, so Skynet Control? starts ticked.`] : v.skynet === false ? [`The import found nothing of ${v.label}'s cooling on a Port, so Skynet Control? starts unticked (Manual Control).`] : []),
     ...(v.deadband ? [`The import found a Heat and a Cool on the same probe, so Method of Control starts on Dead Band (heat and cool, 2 Ports).`] : [])];
   const manual = v.skynet === false ? skyPop(cool || 'cooling', false).lines : [];
-  return { n, fill, text: `Fermentor ${n} (${v.label}): tick Skynet Control? if the Interface will control it. Leave it unticked for Manual Control.`, paras: [...found, ...manual, DEAD_BAND_WORDS] }; };
+  if (v.skynet === true) found.splice(1, 0, skyMeans(v.label, IMPORT_CONTROL_WORDS[a?.[`f${n}Cool`]] || 'cooling'));
+  return { n, fill, tick: typeof v.skynet === 'boolean' ? v.skynet : null, text: `Fermentor ${n} (${v.label}): tick Skynet Control? if the Interface will control it. Leave it unticked for Manual Control.`, paras: [...found, ...manual, DEAD_BAND_WORDS] }; };
 const IMPORT_HEAT = { gasburner: 'gasburner', element: 'element', none: 'noheat' };
 export const importPickAnswers = (v, n, a) => { const p = `v${n}`, o = { [p + 'Label']: String(v?.label ?? '').trim().slice(0, 40) };
   if (VESSEL_USES.some(([k]) => k === v?.role)) o[p + 'Use'] = v.role;
@@ -1701,7 +1718,21 @@ export const SETUP_TICK = {
   ticked: 1,
   // beside the question, with an arrow pointing at it (OakBarn Brewery, 2026-12-06, his 1.3 picture, spelling corrected)
   hint: 'Hover Mouse Pointer here to see Hover Help, then Click so it comes up with a Close Button.',
+  // a third row the user must try before going on (OakBarn Brewery, 2026-12-19, his "try click" 1.3 picture, spelling corrected):
+  // the red arrow and words beside it, and the words beside the ⛔ Next ▶ at the bottom until one is ticked
+  tryIt: 'Try it. Click YOUR choice',
+  mustTry: 'Notice Next is greyed out and has the Do Not Enter. Trying is mandatory. Click Your Choice!',
+  // the blue pop-up beside the rows once a Try it box is ticked, one per box (OakBarn Brewery, 2026-12-19, his "try click" 2 to 4
+  // pictures, spelling corrected; his own pictures, made with Adobe Firefly): Acknowledge closes it, Next ▶ goes on
+  pops: [
+    { text: 'Early Bird gets the Worm. Click Acknowledge or Next to proceed.', pic: 'help_pictures/Robin_Early_Bird.jpg' },
+    { text: 'Yes, I did get up before noon! Click Acknowledge or Next to advance.', pic: 'help_pictures/Robin_Tea_With_Worm.jpg' },
+    { text: 'OK, but I still have time to Brew. Click Acknowledge or Next to advance.', pic: 'help_pictures/Robin_Wondering.jpg' },
+  ],
+  popTry: 'Try changing your Choice.',
 };
+// the Hover Help of the ⛔ Next ▶ and Skip on 1.3 until a Try it box is ticked (OakBarn Brewery, 2026-12-19)
+export const SETUP_TRY_TIP = 'Not available until you tick one of the Try it boxes.';
 // the sample question's Hover Help, like any question's (OakBarn Brewery, 2026-12-05: "Create some generic Hover Help about being a
 // morning person. Have it show like normal hover help"): pointing at the question shows it; a click shows it until it is closed
 export const SETUP_TICK_HELP = 'A sample question to try a Tick Box. Yes: you are up early and at your best before noon. No: you would rather sleep in. If 11:59 = morning: your morning lasts right up to noon. Nothing is saved: it is only practice.';

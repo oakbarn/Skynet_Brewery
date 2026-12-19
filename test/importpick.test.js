@@ -14,9 +14,12 @@ assert.deepEqual(importPickAnswers(list[2], 3), { v3Label: 'Boil Kettle', v3Use:
 assert.deepEqual(importPickAnswers(list[0], 1), { v1Label: 'HLT', v1Use: 'hlt', v1Heat: 'gasburner' });
 assert.deepEqual(importPickAnswers({ label: 'Pot', role: '', heat: '' }, 2), { v2Label: 'Pot' });
 const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-assert.match(app, /function importVesselPop\(n, left\)/);
+assert.match(app, /function importVesselPop\(n, left, must\)/);
 assert.match(app, /h\('option', \{ value: '' \}, 'Choose'\)/);
 assert.match(app, /'None'/);
+assert.match(app, /importVesselPop\(n, ask\.left, ask\.must\)/);
+assert.match(app, /p\.append\(\.\.\.\(must \? \[\] : \[h\('div', \{ class: 'bar' \}/, 'must: no Close and no ✕');
+assert.match(app, /if \(!must\) end\(null\)/, 'must: Esc does nothing');
 assert.match(app, /a\.potKind === 'import' \? importAskFor\(a, ctx\.importVessels, q\?\.id\)/);
 assert.match(app, /Choose which vessel you want for Vessel \$\{n\}\. Some items are prefilled based on your answers in the Import\. Click OK after you choose\./);
 assert.match(app, /h\('p', \{ class: 'setupImpRow' \}, sel, ok\)/, 'OK beside the drop down');
@@ -30,6 +33,17 @@ assert.match(app, /h\('p', \{ class: 'setupImpRow' \}, sel, ok\)/, 'OK beside th
   assert.equal(importAskFor({ vesselCount: '4', v1Label: 'HLT', v2Label: 'Mash Tun', v3Label: 'Boil Kettle' }, list, 'v4Use'), null, 'Vessel 4 not from the import: none left');
   assert.equal(importAskFor(b, list, 'v5Use'), null, 'only the vessels counted');
   assert.equal(importAskFor(b, list, 'vesselCount'), null, 'only vessel pages');
+}
+// no Close while the vessels left are no more than the imported vessels left (2026-12-19)
+{
+  assert.equal(importAskFor({ vesselCount: '3' }, list, 'v1Use').must, true, '3 vessels, 3 imported: no Close');
+  assert.equal(importAskFor({ vesselCount: '3', v1Label: 'HLT' }, list, 'v2Use').must, true, '2 left, 2 imported left: no Close');
+  assert.equal(importAskFor({ vesselCount: '4' }, list, 'v1Use').must, false, '4 vessels, 3 imported: Close');
+  assert.equal(importAskFor({ vesselCount: '4', v1Label: 'My pot' }, list, 'v2Use').must, false, 'a typed Label can still be matched: 4 left, 3 imported: Close');
+  assert.equal(importAskFor({ vesselCount: '4', v1Label: 'HLT' }, list, 'v2Use').must, false, '3 left, 2 imported left: Close');
+  assert.equal(importAskFor({ vesselCount: '4', v1Label: 'HLT', v2Label: 'Pot' }, list, 'v3Use').must, false, 'Pot can still be matched: Close');
+  assert.equal(importAskFor({ vesselCount: '3', v1Label: 'HLT', v3Label: 'Mash Tun' }, list, 'v2Use').must, true, 'last vessel, last imported vessel: no Close');
+  assert.equal(importAskFor({ vesselCount: '2' }, list, 'v1Use').must, true, 'fewer vessels than imported: no Close');
 }
 console.log('importpick ok');
 
