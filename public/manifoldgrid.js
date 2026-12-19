@@ -361,10 +361,12 @@ export function mgPrefill({ vessels = [], manual = 0, motor = [], pumps = [] } =
     return null;
   };
   vessels.forEach((v, i) => put(v.code || 'BK', cols[i], 0, v.label ? { label: v.label } : {}));
-  const two = (k, r) => { const v = Math.floor(k / 2) % n, row = r + 2 * Math.floor(k / (2 * n)); return [cols[v] - 2 + 2 * (k % 2), row]; };
+  // more than two a vessel: on the same row, at the nearest free point (OakBarn Brewery, 2026-12-19: "And if too many just add them on
+  // the same row")
+  const two = (k, r) => { const v = Math.floor(k / 2) % n; return [cols[v] - 2 + 2 * (k % 2), r]; };
   for (let k = 0; k < manual; k++) { const [c, r] = two(k, MG_ROWS_AT.valves); put('MV', c, r, { dir: 'V' }); }
   // the motorized ones: under the valves (or in their place when there are none), the imported ones under their own vessel
-  const mr = manual ? MG_ROWS_AT.motor : MG_ROWS_AT.valves, under = new Array(n).fill(0); let free = 0;
+  const mr = manual ? MG_ROWS_AT.motor : MG_ROWS_AT.valves, under = new Array(n).fill(0); let free = 0;      // (one row: put finds the free points)
   for (const v of motor) {
     let c, r = mr;
     if (Number.isInteger(v.vessel) && v.vessel >= 0 && v.vessel < n) { const j = under[v.vessel]++; c = cols[v.vessel] - 2 + 2 * j; }

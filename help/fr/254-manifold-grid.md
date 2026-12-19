@@ -20,7 +20,7 @@ ne tracez que les lignes :
 
 - Vos cuves côté chaud sont réparties sur la rangée du haut. Une brasserie classique à 3 cuves se place ainsi : le HLT à gauche, la
   Mash Tun au milieu, la Boil Kettle à droite. Pas encore de cuves : un HLT, une Mash Tun et une Boil Kettle sont devinés.
-- Les vannes manuelles (étape Manifold : How many Manual Valves?) vont deux sous chaque cuve, en partant de la gauche, en Vertical.
+- Les vannes manuelles (étape Manifold : How many Manual Valves?) vont deux sous chaque cuve, en partant de la gauche, en Vertical. Les autres vont sur la même rangée, aux points libres suivants.
 - Les vannes motorisées vont dessous. Une vanne du fichier de l'Importer va sous la cuve que son nom indique (HLT, Mash, Kettle ou le
   libellé de la cuve), sinon sous la cuve dont elle était la plus proche. C'est une supposition : déplacez-la si elle est fausse.
 - Les pompes de votre Manifold vont près du bas, une à gauche sous chaque cuve, avec leur libellé (et le port d'une pompe importée).

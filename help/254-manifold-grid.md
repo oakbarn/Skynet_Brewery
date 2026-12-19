@@ -18,7 +18,7 @@ The first time the grid opens (nothing drawn on it yet), Skynet fills it from yo
 
 - Your Hot Side vessels are spread over the top row. A classic 3 vessel brewery sits like this: the HLT at the left, the Mash Tun in
   the middle, the Boil Kettle at the right. No vessels yet: an HLT, a Mash Tun and a Boil Kettle are guessed.
-- The Manual Valves (Manifold step: How many Manual Valves?) go two under each vessel, filled from the left, set Vertical.
+- The Manual Valves (Manifold step: How many Manual Valves?) go two under each vessel, filled from the left, set Vertical. More than that go on the same row, at the next free points.
 - The Motorized Valves go under them. One from the Importer's file goes under the vessel its name says (HLT, Mash, Kettle or the
   vessel's Label), else under the vessel it sat nearest. This is a guess: move it if it is wrong.
 - The pumps of your Manifold go near the bottom, one to the left under each vessel, with their Labels (and an imported pump's Port).

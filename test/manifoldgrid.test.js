@@ -159,3 +159,7 @@ test('an Elbow Skynet put in goes again when its Pipes run straight', () => {
   // moved in line with the BK: a straight run, no Elbow
   b.c = 6; b.r = 0; mgFitTurns(m); assert.ok(!m.nodes.some(n => n.code === 'E')); assert.equal(m.lines.length, 1);
 });
+test('too many valves stay on the same row', () => {
+  const m = mgPrefill({ vessels: [{ code: 'HLT' }, { code: 'MT' }, { code: 'BK' }], manual: 9, motor: Array.from({ length: 8 }, () => ({})) });
+  assert.ok(m.nodes.filter(x => x.code === 'MV').every(x => x.r === 3)); assert.ok(m.nodes.filter(x => x.code === 'EV').every(x => x.r === 6));
+});

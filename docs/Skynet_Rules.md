@@ -4141,7 +4141,7 @@ would sit over them (2026-12-17: "Sound Icon and Emergency Off cover Use button.
   manual valves or fill in from left to right with guessed vessels. Motorized imported be under their associated vessel as a guess"):
   a grid with nothing drawn on it (vessels only, no lines) opens filled from the Setup Interview's answers, no lines: the Hot Side
   vessels spread over the top row (three at columns 3, 13 and 28 as his picture; none known = HLT, MT and BK guessed); the Manual
-  Valves (mfManual) two under each vessel from the left on row 3, Vertical; the Motorized Valves (mfMotor, or the import's count if
+  Valves (mfManual) two under each vessel from the left on row 3, Vertical, more on the same row at the next free points ("And if too many just add them on the same row"); the Motorized Valves (mfMotor, or the import's count if
   more) on row 6 (row 3 with no Manual Valves), an imported one under the vessel its Label names (the vessel's Label, or HLT / Mash /
   Kettle words) or else the imported vessel it sat nearest, with its Label and Port; the Manifold's pumps (mfPumps, else pumpTotal)
   on row 10, one at the left under each vessel, with their Labels. **🪄 Fill from my answers** does it again any time (asks first when
