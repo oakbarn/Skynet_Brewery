@@ -60,6 +60,26 @@ export function moveProcText(a, b, rows, pick) {
     `transfer_time "${row}", gV_Transfer_Minutes`, ''].join('\n');
 }
 
+// Heat at a time (OakBarn Brewery, 2026-12-19: "a Delay of when to start but only for an electric heater to start"; picked a clock time and
+// a Water Tab button): a Heat button for each vessel with an electric element built in. It asks the time of day and the temperature,
+// waits until then (wait_until), then sets the element's setpoint and turns it on.
+export const electricOf = (v, elements) => (elements ?? []).find(e => e?.integratedIn === v.id && e.type === 'digitalOut' && e.subtype === 'element') ?? null;
+export const heatProcName = v => `Heat_At_Time_${word(labelOf(v)) || word(v.name)}`;
+export function heatProcText(v, elements) {
+  const e = electricOf(v, elements); if (!e) return null;
+  const n = heatProcName(v), l = say(labelOf(v)), dev = `${v.name}.${e.name}`;
+  return [`//${n}`, ...HEAD,
+    `//The "Heat ${l}" button on the Water Tab (Rule 16.15): it asks the time of day to start and the temperature, waits until then`,
+    `//(tomorrow if that time has passed today), then sets the ${l}'s electric element to that temperature and turns it on.`,
+    `//Override starts it now. It stays on until you or a Process turn it off.`,
+    `ask "What time of day should the ${l} start heating? Type it 24 hour as hh:mm:ss (05:30:00 is 5:30 AM), then press Done." gT_Heat_Start`,
+    `ask "Heat the ${l} to what temperature? Type it in " + skn_rcp_Temp_Units + ", then press Done." gV_Heat_Temp`,
+    'wait_until gT_Heat_Start',
+    `${dev}.setpoint = gV_Heat_Temp`,
+    `${dev} = on`,
+    `print "${l}: heating to " + gV_Heat_Temp + " " + skn_rcp_Temp_Units`, ''].join('\n');
+}
+
 // SPG Calibrate (OakBarn Brewery, 2026-12-04, "SPG Steps in Order": 1. Tap Water into each vessel, 2. each vessel to all the others):
 // half the Stated Vol from the tap, then each vessel to each other one, never more than half of the one it goes into. A vessel empty
 // when its turn comes is filled from the tap first.
@@ -120,10 +140,10 @@ export function waterPlan({ vessels, rows, pick, have = {}, procName = (n => n) 
   // the Vessel to Vessel grid, right of the Fill buttons: a row per From vessel, a column per To vessel, blank where a vessel meets
   // itself. Each button's Override is under the grid, all in one spot: it shows only while its own transfer runs (Rule 16.11)
   // under everything already on the Water Tab (and the Fill buttons just added), from the left
-  const placed = [...els, ...gfx, ...add.elements, ...add.graphics].filter(q => q.workspace === WATER_TAB && Number.isFinite(+q.y) && Number.isFinite(+q.h) && q.label !== 'Vessel to Vessel' && !/^Manifold_Move_/.test(q.process ?? ''));
+  const placed = [...els, ...gfx, ...add.elements, ...add.graphics].filter(q => q.workspace === WATER_TAB && Number.isFinite(+q.y) && Number.isFinite(+q.h) && !['Vessel to Vessel', 'Heat at a time'].includes(q.label) && !/^(Manifold_Move_|Heat_At_Time_)/.test(q.process ?? ''));
   const cw = 190, rh = 100, grid = vessels.some(a => vessels.some(b => a !== b && rowOf(rows, a.name, b.name))), gx = 30, gy = Math.max(30, ...placed.map(q => +q.y + +q.h)) + 60;
-  if (grid && !gfx.some(g => g.kind === 'text' && g.workspace === WATER_TAB && g.label === 'Vessel to Vessel')) add.graphics.push({ kind: 'text', workspace: WATER_TAB, x: gx, y: gy - 45, w: 560, h: 36,
-    label: 'Vessel to Vessel', text: 'Vessel to Vessel: each row is From, each column is To', fontSize: 18, bold: true, color: '#ffffff', align: 'Left' });
+  if (grid && !gfx.some(g => g.kind === 'text' && g.workspace === WATER_TAB && g.label === 'Vessel to Vessel')) add.graphics.push({ kind: 'text', workspace: WATER_TAB, x: gx, y: gy - 45, w: 360, h: 36,
+    label: 'Vessel to Vessel', text: 'Vessel to Vessel (From row, To column)', fontSize: 18, bold: true, color: '#ffffff', align: 'Left' });
   // only the vessels that have a row: a From vessel with no row out, or a To vessel with no row in, leaves no empty row or column
   const pair = (a, b) => a !== b && rowOf(rows, a.name, b.name), froms = vessels.filter(a => vessels.some(b => pair(a, b))), tos = vessels.filter(b => vessels.some(a => pair(a, b)));
   froms.forEach((a, i) => tos.forEach((b, j) => {
@@ -134,6 +154,22 @@ export function waterPlan({ vessels, rows, pick, have = {}, procName = (n => n) 
     if (!gfx.some(g => g.kind === 'override' && g.process === p)) add.graphics.push({ kind: 'override', workspace: WATER_TAB, x: gx, y: gy + froms.length * rh + 10, w: 245, h: 60,
       label: `${label} Override`, fontSize: 20, bold: true, color: '#ffffff', backColor: '#c0392b', align: 'Center', process: p, showWhen: 'wait' });
   }));
+  // the Heat buttons (electric vessels only), in a column right of the grid, each with its Override in one spot under them
+  const hv = vessels.filter(v => electricOf(v, els));
+  if (hv.length) {
+    const hx = grid ? gx + Math.max(tos.length, 2) * cw + 40 : gx, hy = gy;
+    if (!gfx.some(g => g.kind === 'text' && g.workspace === WATER_TAB && g.label === 'Heat at a time')) add.graphics.push({ kind: 'text', workspace: WATER_TAB, x: hx, y: hy - 45, w: 360, h: 36,
+      label: 'Heat at a time', text: 'Heat at a time', fontSize: 18, bold: true, color: '#ffffff', align: 'Left' });
+    hv.forEach((v, j) => {
+      const p = procName(heatProcName(v)), label = `Heat ${labelOf(v)}`;
+      if (!onTab(WATER_TAB, e => e.type === 'processWidget' && (e.process === p || e.label === label))) add.elements.push({ workspace: WATER_TAB, type: 'processWidget', label, process: p,
+        x: hx, y: hy + j * rh, w: 178, h: 88, backColor: '#ffaec9', foreColor: '#000000', nameAlign: 'TopCenter', nameBg: '#e6b9b8', nameColor: '#000000', group: 'Water' });
+      if (!gfx.some(g => g.kind === 'override' && g.process === p)) add.graphics.push({ kind: 'override', workspace: WATER_TAB, x: hx, y: hy + hv.length * rh + 10, w: 245, h: 60,
+        label: `${label} Override`, fontSize: 20, bold: true, color: '#ffffff', backColor: '#c0392b', align: 'Center', process: p, showWhen: 'wait' });
+    });
+    if (!els.some(e => e.name === 'gT_Heat_Start')) add.elements.push({ name: 'gT_Heat_Start', type: 'gGlobal', kind: 'time', initial: '05:30:00' });
+    if (!els.some(e => e.name === 'gV_Heat_Temp')) add.elements.push({ name: 'gV_Heat_Temp', type: 'gGlobal', kind: 'value', initial: 0 });
+  }
   if (grid && !wantsSpg(pick) && !els.some(e => e.name === 'gV_Transfer_Minutes')) add.elements.push({ name: 'gV_Transfer_Minutes', type: 'gGlobal', kind: 'value', initial: 0 });
   if (!els.some(e => e.name === 'gV_Fill_Volume')) add.elements.push({ name: 'gV_Fill_Volume', type: 'gGlobal', kind: 'value', initial: 0 });
   if (!wantsSpg(pick)) return add;

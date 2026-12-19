@@ -10,7 +10,7 @@ import { raise as raiseOnTop } from './ontop.js';
 import { hiddenOnes } from './hiddenmark.js';      // a 👁 mark on an item hidden under another in Edit layout (Rule 2.86)      // every pop-up on top of every dialog (Rule 18.53)
 import { elementTopic, graphicTopic, barTopic, menuTopic, viewTopic, TAB_SPOT, HOT_SPOTS } from './helpmap.js';
 import { attachAutofill } from './autofill.js';
-import { WATER_PICKS, waterPick, wantsWater, waterVessels, fillProcName, fillProcText, moveProcName, moveProcText, SPG_CAL, spgCalText, freeProcName, waterPlan } from './watertabs.js';      // the Water Tab and the SPG Tab (Rule 16.15)
+import { WATER_PICKS, waterPick, wantsWater, waterVessels, fillProcName, fillProcText, moveProcName, moveProcText, heatProcName, heatProcText, SPG_CAL, spgCalText, freeProcName, waterPlan } from './watertabs.js';      // the Water Tab and the SPG Tab (Rule 16.15)
 import { TAP as XFER_TAP, cleanTransfers, suggestRows as suggestTransfers, rateShown as xferRateShown, rateStored as xferRateStored, rateUnit as xferRateUnit, volShown as xferVolShown, volStored as xferVolStored, volUnit as xferVolUnit, isTank as isXferTank, cleanFirst as xferFirst, cleanLowFactor as xferLowF } from './transfers.js';      // the Transfer Profile (Rule 16.15)
 import { cleanSets as cleanManiSets, moveStep as moveManiStep, copySet as copyManiSet, pickIso as pickManiIso } from './manifoldsets.js';      // Manifold Sets (Rule 16.17)
 import { CATEGORY_LISTS, SKN_NAMES, commandText, commandNote, lineAfter, lineOf } from './procinsert.js';      // Insert Line After and the five command buttons (Panel Update 11)
@@ -24836,7 +24836,7 @@ function tapWaterSection(admin) {
 // the SPG Calibrate button. Nothing already there is added again, and no Process is ever written over (they are shared by every Schema).
 let ivBrewProcess = null;      // ☰ Menu > Brew Process's steps, jobs and Templates, read once for the Setup Interview
 let waterAfterSave = null;      // the Setup Interview's pick, made once its build is saved
-const WATER_TAB_TIP = 'Water Tab: a Fill button for each vessel (it asks how much, then fills by its SPG) with its Override, and a Vessel to Vessel grid (a button for each pair: it asks the minutes, or how much with the SPG Tab). SPG Tab: each fill rate (seconds per gallon) as a gGlobal you can view or set by hand, and the SPG Calibrate button. Only what is not there yet is added.';
+const WATER_TAB_TIP = 'Water Tab: a Fill button for each vessel (it asks how much, then fills by its SPG) with its Override, a Vessel to Vessel grid (a button for each pair: it asks the minutes, or how much with the SPG Tab), and a Heat button for each electric vessel (it starts heating at the time you type). SPG Tab: each fill rate (seconds per gallon) as a gGlobal you can view or set by hand, and the SPG Calibrate button. Only what is not there yet is added.';
 async function makeWaterTabs(pick) {
   if (!wantsWater(pick)) return 'No Water Tab: nothing made.';
   if (editing) throw new Error('Save or Exit Edit layout first, then make the Water Tab');
@@ -24850,7 +24850,7 @@ async function makeWaterTabs(pick) {
   const all = (await api('GET', '/ui/scripts')).map(x => typeof x === 'string' ? x : x.name).filter(Boolean);
   // only the Processes of the buttons still to be made (a Fill button already on the Water Tab keeps its own Process)
   const need = new Set(waterPlan({ vessels, rows, pick, have: S.config }).elements.filter(e => e.type === 'processWidget').map(e => e.process));
-  const want = [...vessels.map(v => [fillProcName(v), fillProcText(v, rows)]), ...vessels.flatMap(a => vessels.filter(b => b !== a).map(b => [moveProcName(a, b), moveProcText(a, b, rows, pick)])), ...(pick === 'spg' ? [[SPG_CAL, spgCalText(vessels, rows)]] : [])].filter(([n, t]) => t && need.has(n));
+  const want = [...vessels.map(v => [fillProcName(v), fillProcText(v, rows)]), ...vessels.flatMap(a => vessels.filter(b => b !== a).map(b => [moveProcName(a, b), moveProcText(a, b, rows, pick)])), ...vessels.map(v => [heatProcName(v), heatProcText(v, S.config.elements)]), ...(pick === 'spg' ? [[SPG_CAL, spgCalText(vessels, rows)]] : [])].filter(([n, t]) => t && need.has(n));
   const texts = new Map();
   for (const [n] of want) for (const x of all) if (x === n || new RegExp(`^${n}_\\d+$`).test(x)) texts.set(x, await api('GET', '/ui/scripts/' + encodeURIComponent(x)).catch(() => ''));
   const names = new Map(), wrote = [];

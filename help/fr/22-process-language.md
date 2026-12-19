@@ -174,7 +174,7 @@ Ces mots appartiennent au langage des Processes, donc aucun d'eux ne peut être 
 - **Valeurs :** `NULL`, `true`, `false`, `on`, `off`, `now`, `visible`, `hidden`, `countdown`, `countup`, `none`
 - **Mots de liaison :** `and`, `or`, `not`
 - **Types de variable :** `value`, `string`, `bool`, `time`, `datetime`
-- **Commandes :** `if`, `elseif`, `else`, `endif`, `goto`, `goLine`, `sleep`, `delay`, `wait`, `start`, `stop`, `restart`, `reset`, `print`, `show`, `new`, `declare`, `play`, `step`, `ask`, `ask_Tab`, `send_db`, `DBSend` (après un nom : `HLT_PID.setpoint DBSend`), `send_db_group`, `start_db_group`, `stop_db_group`, `lock_equipment`, `unlock_equipment`, `close_all_valves`, `open_all_valves`, `open_valve`, `close_valve`, `all_pumps_off`, `all_heaters_off`, `import_recipe`, `start_hop_alerts`, `stop_hop_alerts`, `hop_alert`, `take_reading`, `ask_recipe`, `pick_recipe`, `recipe_steps`, `wait_boil`, `place_Chiller`, `remove_Chiller`, `show_Override`, `hide_Override`, `transfer`, `set_manifold`
+- **Commandes :** `if`, `elseif`, `else`, `endif`, `goto`, `goLine`, `sleep`, `delay`, `wait`, `start`, `stop`, `restart`, `reset`, `print`, `show`, `new`, `declare`, `play`, `step`, `ask`, `ask_Tab`, `send_db`, `DBSend` (après un nom : `HLT_PID.setpoint DBSend`), `send_db_group`, `start_db_group`, `stop_db_group`, `lock_equipment`, `unlock_equipment`, `close_all_valves`, `open_all_valves`, `open_valve`, `close_valve`, `all_pumps_off`, `all_heaters_off`, `import_recipe`, `start_hop_alerts`, `stop_hop_alerts`, `hop_alert`, `take_reading`, `ask_recipe`, `pick_recipe`, `recipe_steps`, `wait_boil`, `place_Chiller`, `remove_Chiller`, `show_Override`, `hide_Override`, `transfer`, `transfer_time`, `wait_until`, `set_manifold`
 - **Lieux :** `tab`, `workspace`
 - **Skynet Constants :** chaque nom qui commence par `skn_const_` (voir plus haut)
 
@@ -234,6 +234,17 @@ transfer_time "HLT to Mash tun", gV_Transfer_Minutes
 
 Skynet règle les vannes de cette ligne (avec son Manifold Set et sa vérification), démarre la pompe, la laisse tourner les minutes
 données, puis coupe tout. Un Override l'arrête plus tôt. Les boutons Vessel to Vessel du Tab Water l'utilisent quand il n'y a pas de Tab SPG.
+
+## Attendre une heure du jour : wait_until {#wait-until-a-time-of-day-wait-until}
+
+`wait_until` attend une heure du jour (24 heures), ou demain à cette heure quand elle est déjà passée aujourd'hui :
+
+```
+wait_until "05:30:00"
+wait_until gT_Heat_Start
+```
+
+Il fonctionne comme un `sleep` : un Override fait avancer le Process tout de suite, et en Testing il va plus vite. Un datetime attend cette date et cette heure.
 
 ## Régler le collecteur : set_manifold {#set-the-manifold-set-manifold}
 

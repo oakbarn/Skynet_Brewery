@@ -362,6 +362,34 @@ for (const n of ['Tap Water to HLT', 'HLT to Mash tun', 'Mash tun to Boil kettle
   assert.ok(!asked3.some(t => /Measured Volume|confirm what is in/.test(t)), `no volumes asked (${asked3})`);
   assert.equal(JSON.stringify(row.regular), hist0, 'no rate learned');
   if (log3) assert.match(log3, /running 30 s/);
+  // Heat at a time (OakBarn Brewery, 2026-12-19: "a Delay of when to start but only for an electric heater to start"; a clock time):
+  // a Heat button for each vessel with an electric element, right of the grid; it waits until the time of day, then heats
+  const ehave = { elements: store.config.elements.filter(e => e.workspace !== 'Water' && !['gT_Heat_Start', 'gV_Heat_Temp'].includes(e.name)), graphics: store.config.graphics.filter(g => g.workspace !== 'Water') };
+  const eh = W.waterPlan({ vessels: vs, rows: all, pick: 'water', have: ehave });
+  const mvh = eh.elements.filter(e => e.type === 'processWidget' && /^Manifold_Move_/.test(e.process));
+  const hb = eh.elements.filter(e => e.type === 'processWidget' && /^Heat_At_Time_/.test(e.process));
+  assert.deepEqual(hb.map(e => e.label), ['Heat Hot liquor tank', 'Heat Boil kettle'], 'only the vessels with an electric element (no Mash tun)');
+  assert.ok(hb.every(e => e.x > Math.max(...mvh.map(m => m.x + m.w))), 'right of the grid');
+  assert.equal(eh.graphics.filter(g => g.kind === 'override' && /^Heat_At_Time_/.test(g.process) && g.showWhen === 'wait').length, 2, 'each with its Override');
+  assert.ok(eh.elements.some(e => e.name === 'gT_Heat_Start' && e.kind === 'time') && eh.elements.some(e => e.name === 'gV_Heat_Temp'), 'the start time and temperature gGlobals');
+  for (const v of [vs[0], vs[2]]) assert.deepEqual(eng.check(W.heatProcText(v, store.config.elements)).errors, [], `${W.heatProcName(v)} has no errors`);
+  assert.equal(W.heatProcText(vs[1], store.config.elements), null, 'the Mash tun has no electric element');
+  const ht = W.heatProcText(vs[0], store.config.elements);
+  assert.match(ht, /wait_until gT_Heat_Start\nHLT_Vessel\.BM_8_DO@H_Element_HLT~element_BH\.setpoint = gV_Heat_Temp\nHLT_Vessel\.BM_8_DO@H_Element_HLT~element_BH = on/);
+  const E = await import('../lib/engine.js');
+  { const n = new Date(2026, 11, 19, 22, 0, 0).getTime(), hr = x => x / 3600000;
+    assert.equal(hr(E.msUntil('05:30', n)), 7.5, 'tomorrow when the time has passed today'); assert.equal(hr(E.msUntil('23:00:00', n)), 1, 'later today');
+    assert.throws(() => E.msUntil('soon', n), /not a time of day/); }
+  assert.deepEqual(compile('wait_until "05:30:00"').errors, []);
+  // it runs: waits until the time, then the element is on at the temperature
+  eng.write('Heat_W', ht.replace('wait_until gT_Heat_Start', 'wait_until vTAt').replace(/^ask .*\n/gm, '').replace('wait_until vTAt', 'new datetime vTAt = now\nvTAt = now + 60000\nwait_until vTAt'));
+  store.setProp('gV_Heat_Temp', 'value', 66, 'ui');
+  const el = 'BM_8_DO@H_Element_HLT~element_BH';
+  store.setProp(el, 'state', false, 'ui');
+  clock.setSpeed(1000); eng.start('Heat_W', 'user');
+  assert.ok(await until(() => eng.list().find(x => x.name === 'Heat_W')?.state !== 'running', 60000), 'Heat at a time ends');
+  clock.setSpeed(1);
+  assert.equal(store.getProp(el, 'state'), true, 'the element is on'); assert.equal(Number(store.getProp(el, 'setpoint')), 66, 'at the temperature typed');
 }
 console.log('transfers.test.js: ok');
 process.exit(0);

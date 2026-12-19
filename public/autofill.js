@@ -45,6 +45,7 @@ export const COMMANDS = [
   ['recipe_steps', 'the Recipe\'s own extra steps: recipe_steps "Boil", "start" (or "end")'],
   // the Transfer Profile (Rule 16.15): a row and the litres
   ['transfer', 'fill or move a volume: transfer "Tap Water to HLT", liters (a Transfer Profile row)'],
+  ['wait_until', 'wait until a time of day: wait_until "05:30:00" (24 hour; tomorrow if it has passed today)'],
   ['transfer_time', 'run a transfer for a time: transfer_time "HLT to Mash tun", minutes (a Transfer Profile row; no volumes, no rate learned)'],
   ['wait_boil', 'until the Boil Probe reaches skn_Boil_Temp (wait_boil -1: 1 degree under)'],
   // Home Assistant on its own Pi, powered by a relay only on brew days (Rule 6.42, Help 252)
