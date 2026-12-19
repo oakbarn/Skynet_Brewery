@@ -439,7 +439,7 @@ export function applyPageVoices(elements, voices) {
 // number at the end (" 2", " 3" ...) and a hidden voiceFix { was, why: duplicate | reserved | import } that the Panel lists when Voice
 // Commands are turned on later. Returns how many were numbered.
 export function applyHiddenVoices(elements) {
-  const els = (elements ?? []).filter(e => e?.name), taken = new Set();
+  const els = (elements ?? []).filter(e => e?.name && e.type !== 'gGlobal'), taken = new Set();      // a gGlobal has no Voice Command (Rule 1.33)
   let fixed = 0;
   for (const e of els) {
     delete e.voiceFix;
