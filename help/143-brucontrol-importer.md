@@ -19,6 +19,9 @@ A short welcome: what the Importer does, and that it never changes BruControl or
 
 ## Page 2: BruControl and Skynet
 
+At the top, a red **Safety First!** box: you, and not Skynet, are always the Main Safety and Control. Skynet can assist in some
+cases, but you remain the Sole Responsible Party for the Safety and Control of your brewery.
+
 This page tells you what stays the same (your boards, wiring, Devices, screens, scripts, pictures), what is different
 in Skynet (it runs in a browser, some new words, Skynet pictures and Templates, everything comes in the Skynet way), and the steps
 the Importer will guide you through. Under **Your Scripts** it also tells you about the **Preset Schema Templates** (what
