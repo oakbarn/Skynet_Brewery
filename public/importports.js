@@ -432,6 +432,31 @@ export function applyPageVoices(elements, voices) {
     if (v && !apiNameProblem(v) && !taken.has(k)) { e.apiName = v; taken.add(k); } else delete e.apiName;
   }
 }
+// No Voice Commands now (OakBarn Brewery, 2026-12-19: "Maybe a Question early about using Voice Control as it can always be set up much
+// later"; "if the answer is no, Just take care of any issues internally by making duplicates unique with a Number at the end"; "a hidden
+// attribute that Voice Command was an import issue not solved"): every Device and Widget still gets one, from its Label, behind the
+// curtain. One that clashes (the same as one before it, a reserved Skynet Voice Command, or one that can't be made) gets the first free
+// number at the end (" 2", " 3" ...) and a hidden voiceFix { was, why: duplicate | reserved | import } that the Panel lists when Voice
+// Commands are turned on later. Returns how many were numbered.
+export function applyHiddenVoices(elements) {
+  const els = (elements ?? []).filter(e => e?.name && e.type !== 'gGlobal'), taken = new Set();      // a gGlobal has no Voice Command (Rule 1.33)
+  let fixed = 0;
+  for (const e of els) {
+    delete e.voiceFix;
+    const was = cleanApiName(voiceFromLabel(e.label || '') || voiceFromLabel(e.name));
+    const prob = !was ? 'import' : /Skynet Voice Command/.test(apiNameProblem(was)) ? 'reserved' : apiNameProblem(was) ? 'import' : taken.has(apiNameKey(was)) ? 'duplicate' : '';
+    if (!prob) { e.apiName = was; taken.add(apiNameKey(was)); continue; }
+    const base = (was && !/characters/.test(apiNameProblem(was)) ? was : cleanApiName(voiceFromLabel(e.name)) || 'Item');
+    let v = '';
+    for (let k = 2; k < 1000 && !v; k++) {
+      const c = `${base.slice(0, API_NAME_MAX - String(k).length - 1).trim()} ${k}`;
+      if (!apiNameProblem(c) && !taken.has(apiNameKey(c))) v = c;
+    }
+    if (v) { e.apiName = v; taken.add(apiNameKey(v)); } else delete e.apiName;
+    e.voiceFix = { was, why: prob }; fixed++;
+  }
+  return fixed;
+}
 export function startFromItem(e, it, own, voice) {      // own: the Skynet Label typed on the Names pop-up; voice: its Voice Command
   if (!e || !it) return e;
   e.device = it.iface;
