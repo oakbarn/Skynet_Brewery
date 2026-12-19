@@ -4,7 +4,8 @@ import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { Store } from '../lib/store.js'; import { Engine } from '../lib/engine.js';
-import { STEP_RENAMES, STEP_PANEL_MOVES, catchUpStepPanel, BREW_NAME_LINE } from '../lib/steppanel.js';
+import { STEP_RENAMES, STEP_PANEL_MOVES, catchUpStepPanel, BREW_NAME_LINE, SHIPPED_BEFORE, textStamp } from '../lib/steppanel.js';
+import { execSync } from 'node:child_process';
 import { renameInProcess } from '../lib/renames.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -85,6 +86,21 @@ function oldSchema(edit = () => { }) {
   assert.ok(!byName(store.config, 'wgt_TXT_Brew_BH'), 'nothing added');
   assert.ok(!engine.read('BrewDay_Flow').includes(BREW_NAME_LINE('BH')), 'no Recipe name line');
   assert.deepEqual(engine.check(engine.read('BrewDay_Flow')).errors, [], 'BrewDay_Flow checks clean');
+}
+// a Brew Day still exactly as Skynet shipped it before the step panel gets the sample's new one (green / red / blue, the lamp)
+{
+  let before = null; try { before = Object.fromEntries(['BrewDay_Flow', 'BrewDay_Stop', 'BrewDay_New'].map(n => [n, execSync(`git show e975e95:processes/${n}.txt`, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })])); } catch { }
+  if (before) {
+    for (const [n, t] of Object.entries(before)) assert.equal(textStamp(t), SHIPPED_BEFORE[n], `${n} as shipped before`);
+    const { store, engine } = oldSchema();
+    for (const [n, t] of Object.entries(before)) engine.write(n, renameInProcess(t, back).replace(BREW_NAME_LINE('BH') + '\n', '').replace(/\n/g, '\r\n'));
+    const r = catchUpStepPanel(store, engine);
+    for (const n of Object.keys(before)) {
+      assert.ok(r.processes.includes(n), `${n} is replaced`);
+      assert.equal(engine.read(n), fs.readFileSync(path.join(SAMPLE, 'processes', n + '.txt'), 'utf8'), `${n} is the sample's`);
+    }
+    assert.ok(engine.read('BrewDay_Flow').includes('wgt_SW_Advance_BH.forecolor = "Green"'), 'the green lamp');
+  }
 }
 console.log('step panel tests passed');
 if (process.argv[1]?.endsWith('steppanel.test.js')) process.exit(0);      // also run from test/defaultschema.test.js

@@ -7607,6 +7607,17 @@ alarms, Override and water items sit on the right side of the Tab. A Schema save
 load / sample load (lib/steppanel.js, Tab mark stepPanel): the two Text Widgets are renamed on every Tab that has them and in
 every Process (Processes are shared); the new layout and the two new Text Widgets only on a Brew House still laid out as shipped,
 and an item the brewer moved stays. Help 100. **Both programs:** the BruControl Import has nothing to change.
+- **How it behaves** (OakBarn Brewery, 2026-12-19, his step panel PDF): the Step text is White on Black, centered, most of the
+  time. While the Brew Day waits on a timer (or a temperature) it turns Blue with Black text, "Waiting on <the Step timer's
+  title>. Click Override to advance early." (Advance without waiting on a temperature), the blue Override shows under the Step
+  timer, and when the wait ends its colors and its words come back. The Next bar is **Green** with a green lamp when the brewer
+  can take his time, **Red** with White text and a red lamp when he must do it fairly quickly (First Run Done?, Mash Tun
+  Drained?, Hot Break?, Heat Off?, Whirlpool Hops Added?, Fermenter Full?), **Blue** with Black text and no lamp while it waits on
+  a timer. The Step timer shows only while it runs. The Name of Brew is the Recipe name (a Process may change it). The bottom text
+  is for more instructions, Visible Off while the Step timer runs. All of it is Process lines in BrewDay_Flow (.backcolor,
+  .forecolor, .visible), so a brewer can change it. A Lamp only Lighted Button's Fore color lights its lamp in that color (Green,
+  Red, Blue, Yellow, Amber, White or any color; empty = the red lamp, Rule 1.20). A BrewDay_Flow / Stop / New still exactly as
+  shipped before is replaced by the sample's once; one the brewer changed is left alone.
 
 ## 17. Recipes
 
