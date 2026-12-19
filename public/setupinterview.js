@@ -1084,6 +1084,8 @@ export const importValveLabel = it => String(it?.lbl || it?.display || it?.name 
 export const importValveWords = items => { const n = importValveItems(items).length; if (!n) return '';
   // his words (OakBarn Brewery, 2026-12-19, his 5.12 picture, spelling corrected)
   return `The Importer found ${n} motorized valve${n === 1 ? '' : 's'}. You can add more, but they will also need to be physically wired into your system.`; };
+// an import whose file was read and has no motorized valves (ctx.importRead: the Importer's file was read)
+export const importNoValves = (a, ctx) => a?.potKind === 'import' && !!ctx?.importRead && !importValveItems(ctx.importValves).length;
 export const importValveWiring = items => { const v = importValveItems(items); return v.length && v.every(it => String(it.close ?? '') !== '') ? 'separate' : ''; };
 const ROLE_SAY = { bk: 'Brew Kettle', hlt: 'HLT', mlt: 'Mash Tun', bkhlt: 'Brew Kettle and HLT' };
 const andList = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}`;
@@ -2016,6 +2018,9 @@ export const SETUP_QUESTIONS = [
     why: 'The valves on the Manifold you turn by hand.',
     start: ctx => mfValvesOf(ctx.defaults?.mfManual) != null ? String(ctx.defaults.mfManual) : '' },
   { id: 'mfMotor', step: 'Manifold', kind: 'num', save: 'defaults', ifSet: true, min: MF_VALVES_MIN, max: MF_VALVES_MAX, when: { haveManifold: 'yes', mfValves: 'yes' },
+    // an import that found no motorized valves skips this page (OakBarn Brewery, 2026-12-19, his 5.12 test: "did not get the imported
+    // number; if none, skip"): the answer is 0, so How are the Motorized Valves operated? is skipped too
+    show: (a, ctx) => !importNoValves(a, ctx),
     head: 'Your Manifold', ask: 'How many Motorized Valves?', after: `From ${MF_VALVES_MIN} to ${MF_VALVES_MAX} maximum`,
     why: 'The valves on the Manifold Skynet turns, each from a Port.',
     start: ctx => mfValvesOf(ctx.defaults?.mfMotor) != null ? String(ctx.defaults.mfMotor) : '' },
