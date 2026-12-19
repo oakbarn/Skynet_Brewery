@@ -124,7 +124,8 @@ export function mgAddLine(m, a, b, turn) {
   if (a === b) return { error: 'A line joins two different circles.' };
   const A = m.nodes.find(n => n.id === a), B = m.nodes.find(n => n.id === b); if (!A || !B) return { error: 'Pick two circles.' };
   if (m.lines.some(l => (l.a === a && l.b === b) || (l.a === b && l.b === a))) return { error: 'Those two circles are already joined.' };
-  for (const n of [A, B]) if (mgLinesOf(m, n.id).length >= mgMaxLines(n.code)) return { error: `${mgLabel(m, n) || 'That Joint'} takes ${mgMaxLines(n.code) === 1 ? 'one line' : `${mgMaxLines(n.code)} lines`} at most.` };
+  // an Elbow or Tee Skynet put in by itself (auto) takes more lines: it turns into a Tee (or a Joint) to fit them (mgFitTurns)
+  for (const n of [A, B]) if (mgLinesOf(m, n.id).length >= (n.auto ? 4 : mgMaxLines(n.code))) return { error: `${mgLabel(m, n) || 'That Joint'} takes ${mgMaxLines(n.code) === 1 ? 'one line' : `${mgMaxLines(n.code)} lines`} at most.` };
   // a line that has to turn leaves a valve set Vertical up or down, and comes into one set Horizontal from the side
   if (!turn && A.c !== B.c && A.r !== B.r && (A.dir === 'V' || B.dir === 'H')) turn = 'col';
   const l = { id: m.next++, a, b, ...(turn === 'col' ? { turn } : {}), ...(m.hoseNext ? { hose: true } : {}) };
@@ -225,7 +226,8 @@ export function mgPlan(m, { cell = MG.build, x0 = 0, y0 = 0 } = {}) {
 }
 
 // the grid as a picture (the dialog draws it, and the Setup Interview shows it under its ticks)
-export function mgSvg(m, { sel = null, from = null, scale = 1, media = null, bad = null } = {}) {
+// help: (circle) => its Hover Help words (the dialog), shown in place of the plain mouse-over title
+export function mgSvg(m, { sel = null, from = null, scale = 1, media = null, bad = null, help = null } = {}) {
   const C = MG.cell, P = MG.pad, W = P * 2 + (MG.cols - 1) * C, H = P * 2 + (MG.rows - 1) * C, X = c => P + c * C, Y = r => P + r * C;
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const o = [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${Math.round(W * scale)}" height="${Math.round(H * scale)}" font-family="Segoe UI, Arial, sans-serif">`,
@@ -240,7 +242,8 @@ export function mgSvg(m, { sel = null, from = null, scale = 1, media = null, bad
   const fill = { inline: '#2e9e5b', hosed: '#c0392b', end: '#3a7bd5', vessel: '#9aa3ab', joint: '#7d8790' };
   for (const n of m.nodes) {
     const k = mgKind(n.code), on = sel?.node === n.id || from === n.id, pic = media ? mgPicOf(n, m) : null, rr = k === 'joint' && !pic ? 8 : k === 'vessel' ? 21 : pic ? 21 : 18, t = mgLabel(m, n);
-    o.push(`<g data-node="${n.id}">${n.label || n.port ? `<title>${esc([n.label, n.port ? `${n.port.iface} Port ${n.port.port}${n.port.close ? ` + ${n.port.close}` : ''}` : ''].filter(Boolean).join(': '))}</title>` : ''}<circle cx="${X(n.c)}" cy="${Y(n.r)}" r="${rr}" fill="${fill[k]}" stroke="${on ? '#f2c94c' : '#e7eaed'}" stroke-width="${on ? 4 : 2}"/>`);
+    const hh = help ? help(n) : '';
+    o.push(`<g data-node="${n.id}"${hh ? ` data-help="${esc(hh)}"` : ''}>${hh ? '' : n.label || n.port ? `<title>${esc([n.label, n.port ? `${n.port.iface} Port ${n.port.port}${n.port.close ? ` + ${n.port.close}` : ''}` : ''].filter(Boolean).join(': '))}</title>` : ''}<circle cx="${X(n.c)}" cy="${Y(n.r)}" r="${rr}" fill="${fill[k]}" stroke="${on ? '#f2c94c' : '#e7eaed'}" stroke-width="${on ? 4 : 2}"/>`);
     // with pictures (the dialog): the white circle with its picture in it, red edge, its code under it (his picture)
     // a vessel picked by its Label: the Label under it
     if (k === 'vessel' && n.label) o.push(`<text x="${X(n.c)}" y="${Y(n.r) + rr + 11}" text-anchor="middle" font-size="10" font-weight="700" fill="#e7eaed" pointer-events="none">${esc(n.label.length > 14 ? n.label.slice(0, 13) + '…' : n.label)}</text>`);
@@ -304,3 +307,72 @@ export function mgFromFile(text) {
   }
   return { m, problems };
 }
+
+// ---- Elbows and Tees on the grid (OakBarn Brewery, 2026-12-19: "And if Pipes are chosen and the line is not straight check that an elbow
+// or Tee is installed"): a Pipe that turns gets an Elbow circle at its turn, so it shows on the grid (🔨 Build always put one there); a
+// Joint where Pipes turn or three Pipes meet shows as the Elbow or the Tee it is. Hoses bend, so they get none. The ones Skynet put in
+// (auto) follow their lines: a third Pipe turns an Elbow into a Tee; a straight one goes and its two Pipes become one again.
+export function mgFitTurns(m) {
+  let changed = false;
+  for (const l of [...m.lines]) {
+    if (l.hose) continue;
+    const p = mgRoute(m, l); if (p.length !== 3) continue;
+    const [c, r] = p[1]; if (mgNodeAt(m, c, r)) continue;
+    m.lines = m.lines.filter(x => x !== l);
+    const e = { id: m.next++, code: 'E', c, r, auto: true }; m.nodes.push(e);
+    m.lines.push({ id: m.next++, a: l.a, b: e.id }, { id: m.next++, a: e.id, b: l.b }); changed = true;
+  }
+  for (const n of [...m.nodes]) {
+    if (!(n.auto || n.code === 'J')) continue;
+    const ls = mgLinesOf(m, n.id); if (ls.some(l => l.hose)) continue;
+    const arms = mgArmsAt(m, n), straight = arms.length === 2 && opposite(arms[0], arms[1]);
+    if (n.auto && straight) {      // no turn any more: the Elbow goes, its two Pipes are one again
+      const [a, b] = ls.map(l => l.a === n.id ? l.b : l.a);
+      mgDelNode(m, n.id); if (a !== b && !m.lines.some(l => (l.a === a && l.b === b) || (l.a === b && l.b === a))) m.lines.push({ id: m.next++, a, b });
+      changed = true; continue;
+    }
+    const want = arms.length === 2 && !straight ? 'E' : arms.length === 3 ? 'T' : n.auto && arms.length === 4 ? 'J' : n.code;
+    if (want !== n.code) { n.code = want; n.auto = true; changed = true; }
+  }
+  return changed;
+}
+
+// ---- Filled from the answers (OakBarn Brewery, 2026-12-19, his Manifold Grid picture: "Populate the grid based on the previous answers.
+// This is Hot Side Only ... Spread the vessels, a classic 3 vessel system should be laid out like this with the manual valves or fill in
+// from left to right with guessed vessels. Motorized imported be under their associated vessel as a guess"). No lines: the brewer draws
+// them. Each vessel on the top row (his columns for three); under each, two valves (Vertical) side by side; the pumps on row 10.
+export const MG_ROWS_AT = { valves: 3, motor: 6, pumps: 10 };
+export function mgVesselCols(n) {
+  if (n <= 0) return [];
+  if (n === 1) return [13];
+  if (n === 3) return [3, 13, 28];      // his picture
+  return Array.from({ length: n }, (_, i) => Math.round(3 + i * 25 / (n - 1)));
+}
+// vessels: [{ code, label }] left to right; manual: how many Manual Valves; motor: [{ label?, port?, vessel? }] (vessel: the index of the
+// vessel it goes under, a guess; none: filled in from the left, two under each); pumps: [{ label?, port? }]
+export function mgPrefill({ vessels = [], manual = 0, motor = [], pumps = [] } = {}) {
+  const m = mgNew(), cols = mgVesselCols(vessels.length || 3), n = cols.length;
+  // the nearest free point on that row, to the right first; then the row under it
+  const put = (code, c, r, more = {}) => {
+    for (let rr = r; rr < MG.rows; rr++) for (let d = 0; d < MG.cols * 2; d++) {
+      const cc = d % 2 ? c - (d + 1) / 2 : c + d / 2; if (cc < 0 || cc >= MG.cols) continue;
+      const x = mgAddNode(m, code, cc, rr); if (!x.error) { Object.assign(x, more); return x; }
+    }
+    return null;
+  };
+  vessels.forEach((v, i) => put(v.code || 'BK', cols[i], 0, v.label ? { label: v.label } : {}));
+  const two = (k, r) => { const v = Math.floor(k / 2) % n, row = r + 2 * Math.floor(k / (2 * n)); return [cols[v] - 2 + 2 * (k % 2), row]; };
+  for (let k = 0; k < manual; k++) { const [c, r] = two(k, MG_ROWS_AT.valves); put('MV', c, r, { dir: 'V' }); }
+  // the motorized ones: under the valves (or in their place when there are none), the imported ones under their own vessel
+  const mr = manual ? MG_ROWS_AT.motor : MG_ROWS_AT.valves, under = new Array(n).fill(0); let free = 0;
+  for (const v of motor) {
+    let c, r = mr;
+    if (Number.isInteger(v.vessel) && v.vessel >= 0 && v.vessel < n) { const j = under[v.vessel]++; c = cols[v.vessel] - 2 + 2 * j; }
+    else { [c, r] = two(free++, mr); }
+    put('EV', Math.max(0, Math.min(MG.cols - 1, c)), Math.min(r, MG_ROWS_AT.pumps - 1), { dir: 'V', ...(v.label ? { label: String(v.label).slice(0, 40) } : {}), ...(v.port ? { port: { ...v.port } } : {}) });
+  }
+  pumps.forEach((p, i) => put('P', Math.max(0, cols[i % n] - 3), MG_ROWS_AT.pumps, { ...(p.label ? { label: String(p.label).slice(0, 40) } : {}), ...(p.port ? { port: { ...p.port } } : {}) }));
+  return m;
+}
+// a grid with nothing on it but its vessels (and no lines): filled from the answers when it opens
+export const mgBare = m => !m.lines.length && m.nodes.every(n => mgKind(n.code) === 'vessel');

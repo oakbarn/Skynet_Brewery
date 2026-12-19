@@ -2,8 +2,9 @@
 
 Dessinez votre collecteur (Manifold) simplement : placez des **cercles** sur une grille, chacun avec un code (EV pour une vanne
 motorisée, MV pour une vanne manuelle ...), et tracez des **lignes** entre eux. **🔨 Build** le construit ensuite sur le 🔨 Build Tab
-avec de vrais tuyaux, tés, coudes, vannes et pompes. Vous ne dessinez jamais un té ni un coude : Skynet met un té là où trois lignes se
-rejoignent, un coude là où une ligne tourne et une croix là où quatre se rejoignent.
+avec de vrais tuyaux, tés, coudes, vannes et pompes. Vous n'avez jamais à dessiner un té ni un coude : quand un Pipe tourne, Skynet met
+un cercle coude (Elbow) au virage, et là où trois Pipes se rejoignent il montre un té (Tee), pour que vous les voyiez sur la grille.
+Quatre Pipes sur un même point font une croix.
 
 ## L'ouvrir {#opening-it}
 
@@ -11,6 +12,29 @@ rejoignent, un coude là où une ligne tourne et une croix là où quatre se rej
 - **Setup Interview > Manifold > Pre-Made Manifolds > Draw my Own > ▦ Draw it on the Manifold Grid…** (🔨 Save and Build all le construit)
 
 La grille est gardée : elle se rouvre comme vous l'avez laissée, depuis l'un ou l'autre endroit.
+
+## Remplie d'après vos réponses {#filled-from-your-answers}
+
+La première fois que la grille s'ouvre (rien n'y est encore dessiné), Skynet la remplit d'après vos réponses du Setup Interview. Vous
+ne tracez que les lignes :
+
+- Vos cuves côté chaud sont réparties sur la rangée du haut. Une brasserie classique à 3 cuves se place ainsi : le HLT à gauche, la
+  Mash Tun au milieu, la Boil Kettle à droite. Pas encore de cuves : un HLT, une Mash Tun et une Boil Kettle sont devinés.
+- Les vannes manuelles (étape Manifold : How many Manual Valves?) vont deux sous chaque cuve, en partant de la gauche, en Vertical.
+- Les vannes motorisées vont dessous. Une vanne du fichier de l'Importer va sous la cuve que son nom indique (HLT, Mash, Kettle ou le
+  libellé de la cuve), sinon sous la cuve dont elle était la plus proche. C'est une supposition : déplacez-la si elle est fausse.
+- Les pompes de votre Manifold vont près du bas, une à gauche sous chaque cuve, avec leur libellé (et le port d'une pompe importée).
+
+**🪄 Fill from my answers** le refait à tout moment, à la place de ce qui est dessiné (il demande d'abord ; **↶ Undo** ramène votre
+dessin). Une grille que vous avez déjà dessinée n'est jamais remplie toute seule.
+
+## Côté chaud et fermenteurs {#hot-side-and-fermentors}
+
+La grille est pour le **côté chaud** (Hot Side). Avec des fermenteurs, la grille a deux onglets : **🔥 Hot Side** et **🧊 Fermentors**.
+L'onglet Fermentors est leur propre grille, avec chaque fermenteur sur la rangée du haut par son libellé, prêt pour son propre manifold.
+Chaque onglet garde son propre dessin (↶ Undo agit sur l'onglet où vous êtes). **🔨 Build** (ou 🔨 Save and Build all) construit le côté
+chaud sur le 🔨 Build Tab et le manifold des fermenteurs sur le Fermentor Tab, sous les fermenteurs ; la fenêtre des ports liste ensuite
+les vannes et pompes des deux.
 
 ## Les cercles {#the-circles}
 
@@ -35,8 +59,7 @@ Manual Valve**, **Horizontal Manual Valve**, **Manual Hose Bib**, **Brew Pump**,
 sont dans deux listes après elles : **Select Device** (clapet anti-retour, Counterflow Chiller, Joint) et **Select Widget** (vos cuves,
 par leur libellé : celles du Build Tab et celles que le Setup Interview a faites ; une ligne rejoint cette cuve, aucune cuve n'est
 construite ici). Chaque cercle sur la grille montre la même image. À l'ouverture de la grille, chacune de ces cuves est déjà sur la
-rangée du haut, par son libellé, prête pour ses lignes ; avec des fermenteurs, UN seul cercle **Fermentors** est à l'extrême droite de la
-rangée du haut (ils ont leur propre manifold, donc ils restent à part : une ligne vers lui finit ouverte, prête à rejoindre ce manifold).
+rangée du haut, par son libellé, prête pour ses lignes (les fermenteurs sont sur leur propre onglet **🧊 Fermentors**).
 Une cuve de la rangée du haut choisie : **◀ Move** et **Move ▶** l'échangent avec la cuve suivante à gauche ou à droite, ses lignes
 l'accompagnent. Sur la grille du Setup Interview, **Select Widget > ➕ Build a vessel…** ajoute
 une cuve côté chaud : ses pages s'ouvrent, puis la grille revient avec votre dessin gardé. La Manifold Grid utilise tout l'écran sous la barre du haut : la grille grandit pour le remplir, en gardant sa forme.
@@ -52,13 +75,16 @@ que vous choisissiez autre chose, et la ligne jaune au-dessus de la grille dit q
 3. Cliquez **▬ Pipe** (ou **〰 Hose**), puis **double-cliquez** où il commence et **double-cliquez** où il finit, comme sur le Build Tab :
    chaque bout saute au cercle ou au point gris le plus proche (un point gris devient un Joint), et une ligne pointillée suit la souris. Avec une ligne choisie, Pipe ou
    Hose change aussi cette ligne. Une ligne Hose est verte et en pointillés, et elle est construite en tuyau souple. Une ligne entre deux cercles qui ne sont ni sur la même rangée ni
-   sur la même colonne tourne une fois (un coude). Échap arrête une ligne.
+   sur la même colonne tourne une fois : un Pipe reçoit de lui-même un cercle coude (Elbow) au virage (un Hose se plie, il n'en reçoit
+   pas). Tracez un troisième Pipe vers un coude et il devient un té (Tee) ; déplacez un cercle pour que ses Pipes soient de nouveau
+   droits et le coude disparaît. Échap arrête une ligne.
 4. Cliquez un cercle ou une ligne pour le choisir, puis **🗑 Delete** (ou la touche Suppr). Les lignes d'un cercle partent avec lui.
    **↶ Undo** (ou **Ctrl+Z**, **⌘+Z** sur un Mac) remet le dernier changement : un Delete, un déplacement, une ligne, un Clear ou un
    fichier ouvert. Appuyez encore pour revenir d'un pas de plus (jusqu'à 50, tant que la grille est ouverte). Une cuve effacée par erreur revient avec ses lignes.
 5. Une vanne (EV, MV, CV) choisie : **↔ Horizontal** ou **↕ Vertical** règle dans quel sens elle est posée (une flèche s'affiche près
    de son cercle). Ses lignes partent de ce côté : une ligne qui doit tourner tourne après la vanne. Appuyez encore pour laisser ses
-   lignes décider. Les touches **H** et **V** font de même.
+   lignes décider. Les touches **H** et **V** font de même, sur la vanne choisie ou sur la vanne sous la souris : **H** = Horizontal,
+   **V** = Vertical. L'aide au survol d'une vanne le dit.
 6. Avec **⚙ Properties** choisi, **double-cliquez** un cercle pour voir et régler ses propriétés : son **libellé**, le sens d'une vanne,
    et pour une vanne motorisée (EV) ou une pompe (P) son **Interface** et son **Port**. La
    liste des ports montre d'abord les ports du fichier de l'Importer pour cette interface (marqués imported), puis ses autres ports

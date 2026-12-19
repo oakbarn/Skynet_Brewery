@@ -4129,15 +4129,38 @@ would sit over them (2026-12-17: "Sound Icon and Emergency Off cover Use button.
 - **Circles** (his list, "Also RIMs"): EV Motorized Valve, MV Manual Valve, CV Check Valve, P Pump, CH Chiller, RIMS RIMS tube, HB Hose
   Bib, HLT / MT / BK / FV a vessel, and • Joint. A circle is put on a free point; a click on a circle and then another draws a line;
   any line or circle can be deleted ("able to draw line between them with able to delete line or circle"). A line not on one row or
-  column turns once. Tees, Elbows and Crosses are never drawn: three lines on a point = a Tee, a turn = an Elbow, four = a Cross.
+  column turns once. Tees, Elbows and Crosses never have to be drawn: three lines on a point = a Tee, a turn = an Elbow, four = a Cross.
+  **They show on the grid** (OakBarn Brewery, 2026-12-19: "And if Pipes are chosen and the line is not straight check that an elbow or
+  Tee is installed"): a Pipe that turns gets an Elbow circle at its turn by itself, a Joint where Pipes turn shows as an Elbow and one
+  with three Pipes as a Tee (Hoses bend: none). One Skynet put in follows its lines: a third Pipe makes it a Tee, straight Pipes take
+  it away and join them again (public/manifoldgrid.js mgFitTurns). 🔨 Build is the same as before.
 - **Opened from both places** ("Both"): Edit layout > Add equipment ➕ > ▦ Manifold from a grid, and the Setup Interview's Draw my Own
   (🔨 Save and Build all builds it). The last grid is kept on the Brain (brewDefaults.mfGrid) and opens again as it was left.
+- **Filled from the answers** (OakBarn Brewery, 2026-12-19, his Manifold Grid picture, typos fixed: "Populate the grid based on the
+  previous answers. This is Hot Side only ... Spread the vessels, a classic 3 vessel system should be laid out like this with the
+  manual valves or fill in from left to right with guessed vessels. Motorized imported be under their associated vessel as a guess"):
+  a grid with nothing drawn on it (vessels only, no lines) opens filled from the Setup Interview's answers, no lines: the Hot Side
+  vessels spread over the top row (three at columns 3, 13 and 28 as his picture; none known = HLT, MT and BK guessed); the Manual
+  Valves (mfManual) two under each vessel from the left on row 3, Vertical; the Motorized Valves (mfMotor, or the import's count if
+  more) on row 6 (row 3 with no Manual Valves), an imported one under the vessel its Label names (the vessel's Label, or HLT / Mash /
+  Kettle words) or else the imported vessel it sat nearest, with its Label and Port; the Manifold's pumps (mfPumps, else pumpTotal)
+  on row 10, one at the left under each vessel, with their Labels. **🪄 Fill from my answers** does it again any time (asks first when
+  something is drawn; ↶ Undo brings it back). A grid already drawn is never filled by itself. Recommendation taken (my reading):
+  Manual and Motorized Valves on their own rows, pumps one per vessel from the left.
+- **Hot Side and Fermentors** (OakBarn Brewery, 2026-12-19: "If there are fermentors, create a Fermentor tab and fermentor Build like
+  this and Populate with fermentors"; replaces the 2026-12-14 ONE Fermentors circle on the Hot Side grid): the grid is the Hot Side
+  only; with fermentors (Setup Interview or on a Tab) it gets two tabs, 🔥 Hot Side and 🧊 Fermentors, each its own grid (the
+  Fermentors' kept in brewDefaults.mfGridFerm), the Fermentors tab filled with each fermentor by its Label on the top row. 🔨 Build
+  and 🔨 Save and Build all build the Fermentors' grid on the Fermentor Tab under its fermentors (as every fermentor Device goes
+  straight there, the Rule 4.1 exception), the Hot Side's on the 🔨 Build Tab, and one Ports pop-up has the pieces of both.
 - **🔨 Build** lays it out under the vessels in the Manifold Area of the 🔨 Build Tab: an EV is a Skynet Motorized Ball Valve, an MV a
   Manual Valve Widget ("And manual valve a widget"), each cut into its pipe (Rule 5.26); a CV the Check_Valve fitting; P, CH, RIMS and
   HB sit on their circle joined by hoses. A vessel circle's line joins that vessel's Outlet, or its Return when the line comes from above
   ("O.K. go with that"); a vessel not on the Build Tab leaves the line open.
 - **Valves set H or V** ("And a method to set valves H or V on the grid"): a picked EV, MV or CV gets ↔ Horizontal or ↕ Vertical (an
   arrow by its circle; press again for none). A line that has to turn leaves it that way; a line through it the other way is a ⚠.
+  The H and V keys set the valve picked, or the valve under the mouse, Horizontal or Vertical; a valve's Hover Help says so
+  (OakBarn Brewery, 2026-12-19: "Change Vertical to Horizontal with the short Cut keys and put them in Hover help over a valve").
 - **Then the Ports** ("Once the manifold is built a new dialog with DDLB beside each thing needing a port"): one pop-up lists each new
   Motorized Valve and Pump with an Interface and a Port dropdown; Save gives each its Port and Suggested Name (Rule 3.1); Close leaves
   them with no Port.
@@ -10766,3 +10789,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-19: Rule 2.84 bullet added (Setup Interview Recipe Defaults page: his words under the It asks list, no scroll bar; 9.3 Batch Size line removed, unit follows Units). Help 248 (and French). Checked against both programs: Panel only. (thread "Add your text to the Recipe Defaults page")
 - 2026-12-19: Rule 9.12 changed (OakBarn Brewery picked "Change Rule 9.12"): the Gristmark icon may be a link to Gristmark anywhere in Skynet, not only on the Recipe tab; now also on the Setup Interview Recipe Defaults page. Checked against both programs: Panel only.
 - 2026-12-19: Added Rule 16.19 The Brew House step panel (OakBarn Brewery, his drawing of the 3 Vessel Brew House Tab). The Step text and Advance label Text Widgets renamed wgt_TXT_Step~Text~Top_BH and wgt_TXT_Step~Next_BH, new wgt_TXT_Brew_BH and wgt_TXT_Step~Text~BTM_BH, big timers, the other items on the right side; a saved Schema gets it once (lib/steppanel.js). Help 100 (and French).
+- 2026-12-19: Rule 5.48 amended (OakBarn Brewery, his Manifold Grid picture: "Populate the grid based on the previous answers. This is Hot Side Only. If there are fermentors, create a Fermentor tab"; "if Pipes are chosen and the line is not straight check that an elbow or Tee is installed"; H and V keys in Hover Help): a grid with nothing drawn opens filled from the Setup Interview answers (vessels spread, Manual Valves two under each, Motorized under them, imported ones under their vessel, pumps on row 10) and 🪄 Fill from my answers; Hot Side and Fermentors tabs (the one Fermentors circle replaced), the Fermentors' grid built on the Fermentor Tab; a Pipe that turns gets an Elbow circle and three Pipes a Tee on the grid; H / V on the valve under the mouse, in its Hover Help. Help 254 (and French). Checked against both programs: Panel only (the BruControl Import makes no Manifold Grid).

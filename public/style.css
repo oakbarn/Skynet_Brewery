@@ -2589,6 +2589,7 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 .mgTool b { font-size: 15px; }
 .mgTool span { font-size: 11px; }
 .mgTool.on, .mgDlg .bar button.on { outline: 3px solid #f2c94c; }
+.mgSides button { font-weight: 600; padding: 4px 14px; }      /* the Hot Side and Fermentors tabs of the Manifold Grid */
 
 /* the picture row of the Manifold Grid (his picture): a white oval with the Skynet picture, red edge, its words over it */
 .mgTool.mgPicTool { flex-direction: column-reverse; min-width: 86px; }
