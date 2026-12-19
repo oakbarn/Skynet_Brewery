@@ -38,13 +38,14 @@ import { runCheck } from './lib/checkrun.js';
 import { unitsOnSave, unitsOnShow, unsureWarning } from './lib/proctemp.js';
 import { Logger, LOG_MODES } from './lib/logger.js';
 import { cleanDatabase, ApiGuard, apiList, apiItem, apiPut } from './lib/itemapi.js';
-import { apiNameListError, apiNameItems } from './public/apiname.js';
+import { apiNameListError, apiNameItems, voiceUsed } from './public/apiname.js';
 import { buildCsv, csvFileName, cleanLogSets } from './lib/logcsv.js';
 import { Hardware } from './lib/hardware.js';
 import { parseWifiReport, hydroFor, decodeBle, hydroForBle } from './public/hydrometer.js';
 import { importBeerXml } from './lib/beerxml.js';
 import { Control } from './lib/control.js';
 import { addNewBrewDay } from './lib/newbrewday.js';
+import { voiceCurtain, voiceOnSave } from './lib/voicecurtain.js';
 import { BoilVideo, addBoilVideo } from './lib/boilvideo.js';      // the boil videos (Rule 7.28)
 import { catchUpFlow } from './lib/flowcatchup.js';
 import { addManifoldSets, addManifoldIso } from './lib/manifoldcatchup.js';      // Manifold Sets for a Schema saved before them (Rule 16.17)
@@ -241,6 +242,17 @@ const profiles = new EquipmentProfiles(path.join(path.dirname(CONFIG), 'equipmen
 const schemas = new Schemas(store, { engine, hw, profiles });
 // New Brew Day (Rule 16.16, lib/newbrewday.js): a Schema with a Start Brew Day button gets its New Brew Day button and Process once,
 // when the Brain starts and when a Schema or a sample is loaded, so an update brings it without loading the sample again
+// The Importer's answer to "Will you use Voice Commands?" (OakBarn Brewery, 2026-12-19: "make sure that the Importer No Voice gets carried
+// over to Skynet defaults"; Rule 6.18): the file's top-level voiceCommands true / false becomes Use Voice Commands (brewDefaults.voiceCommands).
+// A file with none leaves it as it is. True when it changed.
+function takeImportVoice(obj) {
+  const v = obj?.voiceCommands ?? obj?.schema?.voiceCommands;
+  if (typeof v !== 'boolean' || voiceUsed(store.config) === v) return false;
+  store.config.brewDefaults = { ...(store.config.brewDefaults ?? {}), voiceCommands: v }; store.writeConfig();
+  if (!v) try { voiceCurtain(store); } catch (e) { console.error(`Voice Commands not set: ${e.message}`); }
+  try { broadcast('config', {}); } catch { }
+  return true;
+}
 const catchUpNewBrewDay = () => {
   if (IMPORT_BUILD) return;
   try { const r = addNewBrewDay(store, engine); if (r.widgets.length || r.process) console.log(`New Brew Day added: ${[...r.widgets, ...(r.process ? ['Process BrewDay_New'] : [])].join(', ')}`); }
@@ -255,6 +267,8 @@ const catchUpNewBrewDay = () => {
   catch (e) { console.error(`Manifold Sets not added: ${e.message}`); }
   // the Isolation Valve (Rule 16.17): the Skynet Sets the rows pick get their last motorized Open valve ticked, once
   try { const iso = addManifoldIso(store); if (iso.length) { console.log(`Isolation Valves set: ${iso.join(', ')}`); try { broadcast('config', {}); } catch { } } } catch (e) { console.error(`Isolation Valves not set: ${e.message}`); }
+  // Use Voice Commands = No (Rule 6.18, lib/voicecurtain.js): every Voice Command kept Unique behind the curtain
+  try { const v = voiceCurtain(store); if (v.length) { console.log(`Voice Commands set behind the curtain: ${v.length}`); try { broadcast('config', {}); } catch { } } } catch (e) { console.error(`Voice Commands not set: ${e.message}`); }
 };
 schemas.onLoaded = catchUpNewBrewDay;
 // Mash and Boil Profiles (Menu > Mash Profile / Boil Profile), shared by every Schema
@@ -1000,6 +1014,13 @@ async function route(req, res) {
     for (const el of body.elements ?? []) fixValveLists(el);      // a tap water valve: always on Close all, never on Open all (Rule 6.15)
     for (const el of body.elements ?? []) cleanDatabase(el);     // .database and .API: only the known settings are kept (lib/itemapi.js)
     for (const g of body.graphics ?? []) if (g?.kind === 'ip' && g.fitting === 'manualValve') cleanDatabase(g);      // a Hose Bib's too (Rule 18.49)
+    // Use Voice Commands (Rule 6.18, lib/voicecurtain.js): the hidden voiceFix kept; with No, each Voice Command follows its Label and is
+    // made Unique behind the curtain (a number at the end) instead of refusing the save
+    let voiceChanged = [];
+    if (body.elements || body.graphics) {
+      const olds = new Map([...(store.config.elements ?? []), ...(store.config.graphics ?? [])].filter(o => o?.[KEY]).map(o => [o[KEY], o]));
+      voiceChanged = voiceOnSave(store.config, apiNameItems({ elements: body.elements ?? store.config.elements, graphics: body.graphics ?? store.config.graphics }), x => (x?.[KEY] && olds.get(x[KEY])) || null);
+    }
     { const bad = (body.elements || body.graphics) && apiNameListError(apiNameItems({ elements: body.elements ?? store.config.elements, graphics: body.graphics ?? store.config.graphics })); if (bad) return fail(res, 400, bad); }     // API_Name is Unique across every Device and Widget, Hose Bibs too (Rule 6.18)
     // device_controlled (Semi_Widgets_Devices, public/semi.js): only a Device with an ON / OFF state; a deleted one goes back to None
     if (body.elements) { const { errors } = checkControlled(body.elements); if (errors.length) return fail(res, 400, errors[0]); }
@@ -1058,6 +1079,7 @@ async function route(req, res) {
       if (pend) { for (const x of Object.values(pend)) if (x && renames.has(x.name)) x.name = renames.get(x.name); store.writeConfig(); }
       out.otherSchemas = schemas.usingNames([...renames.keys()]);   // other Schemas that still have a Device or Widget by the old name
     }
+    if (voiceChanged.length) { out.voice = voiceChanged.length; try { broadcast('config', {}); } catch { } }      // the browser gets the Voice Commands set behind the curtain
     if (body.updateVersion) Object.assign(out, schemas.newVersion());   // the "Update Version" switch next to Save
     return ok(res, out);
   }
@@ -1072,6 +1094,7 @@ async function route(req, res) {
       if (!('brewPending' in bd) && store.config.brewDefaults?.brewPending) bd.brewPending = store.config.brewDefaults.brewPending;
       if (bd.brewPending === null) delete bd.brewPending;
     }
+    const voiceWas = voiceUsed(store.config);
     for (const k of ['mediaRoots', 'apiKey', 'autostart', 'beerxml', 'title', 'chooseSample', 'vesselLists', 'warnOffBrainPaths', 'restartLimit', 'restartAlarm', 'brewDefaults', 'menuOrder']) if (k in body) store.config[k] = body[k];
     if ('mediaDefaults' in body) {       // the User Graphic and User Audio folders (Rule 7.23); the Skynet ones can never be changed
       const md = body.mediaDefaults ?? {}, out = {};
@@ -1082,7 +1105,9 @@ async function route(req, res) {
     if ('theme' in body) { if (!THEME_KEYS.includes(body.theme)) return fail(res, 400, 'That Look (theme) is not one of the Skynet Looks'); store.config.theme = body.theme; }
     if ('donation' in body) store.config.donation = cleanDonation(body.donation);
     if ('passwordRules' in body) store.config.passwordRules = cleanPasswordRules(body.passwordRules);
-    store.writeConfig(); broadcast('config', {});
+// Use Voice Commands turned to No (Rule 6.18): every Voice Command kept Unique behind the curtain at once
+    if (voiceWas && !voiceUsed(store.config)) try { voiceCurtain(store); } catch (e) { console.error(`Voice Commands not set: ${e.message}`); }
+        store.writeConfig(); broadcast('config', {});
     if ('mediaRoots' in body) pictures.start();
     return ok(res);
   }
@@ -1303,7 +1328,7 @@ async function route(req, res) {
     const full = path.resolve(want);
     let raw; try { raw = fs.readFileSync(full, 'utf8'); } catch { return fail(res, 404, `There is no file at ${full}`); }
     // its vessels list too (the Importer's count of the vessels it sees), for the Setup Interview's import
-    try { const obj = JSON.parse(raw.replace(/^\uFEFF/, '')); return ok(res, { ...portsFromFile(obj), vessels: Array.isArray(obj?.vessels) ? obj.vessels : [] }); } catch (e) { return fail(res, 400, e instanceof SyntaxError ? 'That file is not a Skynet Schema file (it is not JSON).' : e.message); }
+    try { const obj = JSON.parse(raw.replace(/^\uFEFF/, '')); const voice = takeImportVoice(obj); return ok(res, { ...portsFromFile(obj), ...(voice ? { voiceCommands: voiceUsed(store.config) } : {}), vessels: Array.isArray(obj?.vessels) ? obj.vessels : [] }); } catch (e) { return fail(res, 400, e instanceof SyntaxError ? 'That file is not a Skynet Schema file (it is not JSON).' : e.message); }
   }
   // the pictures and sounds file beside an Importer's file (<name>_media.json), by its name in the Import folder (file=) or its Path
   // (path=): how many it holds, so the Panel asks once before it puts them in (OakBarn Brewery, 2026-12-16: "a Popup that says media
@@ -1336,6 +1361,7 @@ async function route(req, res) {
     if (isMediaFile(obj)) {
       try { return ok(res, { media: putMedia(obj) }); } catch (e) { return fail(res, 400, e.message); }
     }
+    takeImportVoice(obj);      // the Importer's Use Voice Commands answer (Rule 6.18)
     let got;
     try { got = readSchemaFile(dropKeys(obj)); } catch (e) { return fail(res, 400, e.message); }
     const procs = { written: [], renamed: [], same: [], failed: [] };

@@ -61,7 +61,7 @@ export function portsFromFile(obj) {
     const controls = Array.isArray(e.heatControls) ? e.heatControls.filter(c => str(c?.bruName || c?.name) && str(c.bruName || c.name) !== name).map(c => ({ name: str(c.bruName || c.name), method: str(c.method) })) : [];
     const had = items.find(it => it.key === key);
     if (had) { had.also.push({ name, type: e.type, ...(display ? { display } : {}) }, ...controls); continue; }
-    items.push({ key, name, display, type: e.type, ...(e.sensor ? { sensor: e.sensor } : {}), ...(e.subtype ? { subtype: e.subtype } : {}), ...(e.gasBurner ? { gas: true } : {}), ...(e.input ? { input: e.input } : {}), ...(Number.isFinite(+e.target) && +e.target > 0 && HEAT_TYPES.includes(e.type) ? { target: +e.target } : {}), el: e.name, ...(e.heatMethod ? { method: str(e.heatMethod) } : {}), iface: e.device,
+    items.push({ key, name, display, type: e.type, ...(e.voiceFix && typeof e.voiceFix === 'object' ? { voiceFix: { ...e.voiceFix } } : {}), ...(e.sensor ? { sensor: e.sensor } : {}), ...(e.subtype ? { subtype: e.subtype } : {}), ...(e.gasBurner ? { gas: true } : {}), ...(e.input ? { input: e.input } : {}), ...(Number.isFinite(+e.target) && +e.target > 0 && HEAT_TYPES.includes(e.type) ? { target: +e.target } : {}), el: e.name, ...(e.heatMethod ? { method: str(e.heatMethod) } : {}), iface: e.device,
       ...(one ? { probeIndex: pi, owCircuit: owCircuitOf(e) } : { port: str(e.channel) }), ...(str(e.dualThrowChannel) !== '' && !one ? { close: str(e.dualThrowChannel) } : {}),
       ...placeOf(e), also: controls });
   }
@@ -440,6 +440,8 @@ export function startFromItem(e, it, own, voice) {      // own: the Skynet Label
   const label = (typeof own === 'string' && own.trim() ? own : (it.display || it.name || '')).slice(0, 40);
   if (label) e._ivBox = { ...(e._ivBox || {}), label };
   if (typeof voice === 'string' && !apiNameProblem(voice)) e.apiName = cleanApiName(voice);
+  // the Importer's hidden mark: a Voice Command it numbered or could not sort out (Rule 6.18), for the user to fix once Use Voice Commands is Yes
+  if (it.voiceFix && typeof it.voiceFix === 'object') e.voiceFix = { ...it.voiceFix };
   return e;
 }
 

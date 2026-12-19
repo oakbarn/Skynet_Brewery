@@ -4450,6 +4450,26 @@ Widget with a value has an **API_Name** String, called **Voice Command**, on the
   Name (the same as a Label two items share). A new built-in Voice Command is added to that list and to Help 251 in the same PR
   (test/reservedvoice.test.js checks the Home Assistant buttons). Help 251 lists them, with the commands made from a name (Start,
   Silence, Stop, Reset, Turn on/off, Set). Both programs: the BruControl Import has no MQTT or voice; nothing changes there.
+- **Use Voice Commands** (OakBarn Brewery, 2026-12-19: "It could be a Default in the MQTT Section Use Voice Commands, If No, never
+  show the user anything about voice commands except leave help as is with any reference to Voice Commands. Handle any duplication
+  behind the curtain for duplicates and mark them with a hidden attribute that the user needs to sort it out if the change the Voice
+  Command to Yes"; "We could also put this early in the Skynet Panel"; "make sure that the Importer No Voice gets carried over to Skynet
+  defaults"): the **Voice Commands** tick is now **Use Voice Commands** (brewDefaults.voiceCommands, Settings > MQTT and voice) and the
+  Setup Interview asks it **right after the Units** (step 1, so it must be answered), before any box that has a Voice Command.
+  **No:** nothing about Voice Commands shows: no Voice Command box, no Voice Command same as Label Tick Box, no Burner Voice Command, no
+  Tab Voice Command, no blank warning, no Voice Command column on the import Names pop-up, and the ⬢ pop-up is only Database and .API.
+  Help stays as it is. The Brain keeps every Voice Command behind the curtain (public/apiname.js voiceBehind, lib/voicecurtain.js): on
+  Brain start, Schema or sample load, every layout save and when it is turned to No, each one that follows its Label (blank, the Label's
+  words, or those with a number) gets its Label's words again (°F said as Temperature); a typed one is kept. One that is taken (another
+  item, or a reserved Voice Command) gets the first free number at the end (**Red Pump 2**; the first, in order, keeps the plain
+  words), never refused, and the hidden **voiceFix** `{ was, why }` (`why` = `duplicate`, `reserved`, or `import` when the Importer
+  could not sort it out). A new item still starts with its .API Off. **Turned to Yes:** ONE pop-up, **Voice Commands to check**, lists
+  every item with voiceFix (Label, Voice Command now, Wanted, Why); a double-click opens its Properties, where the Voice Command box is
+  red until it is saved; saving it drops voiceFix (sent as null; a layout save from a browser that does not have the mark keeps it).
+  **The Importer** asks the same question early and writes the answer as the file's top-level `voiceCommands` true / false, and
+  voiceFix on the items it numbered; Open a Schema file and the Setup Interview's import set Use Voice Commands from it (a file with
+  none changes nothing), and the Interview's import carries voiceFix onto the Devices it makes. Help 15, 144, 248. Both programs (the
+  Importer side is the thread "Import BruControl Interfaces and Ports"; same names agreed).
 - **Every Tab has a Voice Command** (OakBarn Brewery, 2026-12-16: "Each Tab gets a Voice Command. It Defaults to "Tab Name" +
   "Tab" and Open "Tab Name" + "Tab" opens the tab. The User can change it."): **Tab Settings** has a **Voice Command** box under the
   Tab ID. It starts as the Tab's Name and the word Tab (**Brew House** -> **Brew House Tab**; an `_` is said as a space; a Name that
@@ -9451,6 +9471,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-19: Rule 6.18 (OakBarn Brewery: "It could be a Default in the MQTT Section Use Voice Commands, If No, never show the user anything about voice commands"): Use Voice Commands (Settings > MQTT and voice, Setup Interview right after the Units); No hides every Voice Command box and the Brain keeps them Unique behind the curtain with a number and the hidden voiceFix; Yes later lists them in one pop-up; the Importer's voiceCommands answer is read on import. Help 15, 144, 248 (and French). Checked against both programs.
 - 2026-12-18: Rule 2.86 added (OakBarn Brewery: "The Boil Timer was on top of the other so never visible. When Skynet is in Build mode, maybe a small Icon if a Device or Widget is hidden under another"): in Edit layout a Device or Widget covered by items above it gets a 👁 mark; a click opens its Properties. Help 114. Checked against both programs: Panel only.
 - 2026-12-19: Rule 15.4: the same-name dialog also shows Covered by (what sits over each item, Hidden or Shown, Script lines that show it) and, under each table, every Script line that uses the name with what it does (OakBarn Brewery: "The more info the user has here, the better"). Help 143 (and French).
 - 2026-12-18: Rule 15.4: the same-name dialog has two sides, BruControl (Read Only) with BruControl name, Workspace, Element Type, Interface and Port, Spot, Layer, Visibility, and Skynet Conversion with Import, Label box and Becomes (OakBarn Brewery markup). Help 143 (and French).

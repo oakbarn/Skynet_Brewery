@@ -1757,6 +1757,15 @@ export const SETUP_QUESTIONS = [
     why: '',
     choices: [['US', 'US', 'gallons, pounds, °F'], ['Metric', 'Metric', 'liters, kilograms, °C']],
     start: ctx => ctx.defaults?.units === 'Metric' ? 'Metric' : 'US' },
+  // Use Voice Commands (OakBarn Brewery, 2026-12-11: "a Check Box for Voice Commands that is in settings and the interview"; 2026-12-19:
+  // "We could also put this early in the Skynet Panel"; "It could be a Default in the MQTT Section Use Voice Commands, If No, never show the
+  // user anything about voice commands"; Rule 6.18): asked right after the Units, before any box that has a Voice Command. The same tick as
+  // Settings > MQTT and voice. Yes: every dialog shows its Voice Command, which starts the same as its Label. No: nothing about Voice
+  // Commands shows; Skynet keeps each one (its Label's words, a number added when two are the same) behind the scenes.
+  { id: 'voiceCommands', step: 'Units', kind: 'yesno', tick: true, save: 'defaults', must: true,
+    ask: 'Will you use Voice Commands (Alexa, Google Home or Siri, through Home Assistant)?',
+    why: 'Yes: each Device and Widget shows its Voice Command, which starts the same as its Label, and a new one starts with its .API at Read & Control, so the voice assistant can use it. No: Skynet shows nothing about Voice Commands and keeps them for you behind the scenes, and a new item starts with its .API Off. You can change it later in Settings > MQTT and voice.',
+    start: ctx => ctx.defaults?.voiceCommands !== false },
   // Question 2 (OakBarn Brewery, 2026-11-27, his picture, spelling and grammar corrected; "All on one screen so get rid of reference to
   // any follow-up question above as there are none. So it does become two simple questions"): the four Brewer Types as Tick Boxes, in
   // his words; All Grain, Mill own Grain is All Grain (own Grain Mill). (Before: a follow-up "Do you grind your own grain?" after All Grain.)
@@ -2062,12 +2071,6 @@ export const SETUP_QUESTIONS = [
     ask: a => `How high is your brewery above sea level (${a.units === 'Metric' ? 'meters' : 'feet'})?`,
     why: 'Water boils at a lower temperature up high. Skynet keeps it in meters inside and shows it in your Units.',
     start: (ctx, a) => ctx.boil?.elevationM == null ? '' : Math.round(a?.units === 'Metric' ? ctx.boil.elevationM : ctx.boil.elevationM / US_FT) },
-  // Voice Commands (OakBarn Brewery, 2026-12-11: "a Check Box for Voice Commands that is in settings and the interview"), the same tick as
-  // Settings > MQTT and voice: Yes, every dialog's Voice Command same as Label starts ticked; No, it starts unticked and can still be ticked
-  { id: 'voiceCommands', step: 'Other Defaults', kind: 'yesno', tick: true, save: 'defaults',
-    ask: 'Will you use Voice Commands (Alexa, Google Home or Siri, through Home Assistant)?',
-    why: 'Yes: each new Device and Widget starts with its Voice Command the same as its Label and its .API at Read & Control, so the voice assistant can use it. No: it starts empty and Off, and you can still give any item one. It is also in Settings > MQTT and voice.',
-    start: ctx => ctx.defaults?.voiceCommands !== false },
 
   // ---- 6 Recipe Defaults: the Recipe Default Interview (Panel Update 17: "Opens the Recipe Default Interview"; item 7: "Yeast Starter goes to
   // Recipe Interview"). The defaults of a new User Recipe (☰ Menu > Default settings > New User Recipes). The Recipe Interview of a

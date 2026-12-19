@@ -2653,3 +2653,6 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 #vidBig video { width: 90vw; height: 90vh; object-fit: contain; background: #000; border-radius: 6px; box-shadow: 0 0 24px rgba(0, 0, 0, .6); pointer-events: none; }
 #vidBig .vidBigNote { position: absolute; color: #fafafa; font-size: 20px; }
 #vidBig .vidBigNote:empty { display: none; }
+
+/* a Voice Command Skynet numbered while Use Voice Commands was off (Rule 6.18): red until it is saved */
+input.voiceFixBad { border-color: #c0392b; color: #c0392b; }
