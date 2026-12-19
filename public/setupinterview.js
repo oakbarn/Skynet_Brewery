@@ -1763,15 +1763,6 @@ export const SETUP_QUESTIONS = [
     why: '',
     choices: [['US', 'US', 'gallons, pounds, °F'], ['Metric', 'Metric', 'liters, kilograms, °C']],
     start: ctx => ctx.defaults?.units === 'Metric' ? 'Metric' : 'US' },
-  // Use Voice Commands (OakBarn Brewery, 2026-12-11: "a Check Box for Voice Commands that is in settings and the interview"; 2026-12-19:
-  // "We could also put this early in the Skynet Panel"; "It could be a Default in the MQTT Section Use Voice Commands, If No, never show the
-  // user anything about voice commands"; Rule 6.18): asked right after the Units, before any box that has a Voice Command. The same tick as
-  // Settings > MQTT and voice. Yes: every dialog shows its Voice Command, which starts the same as its Label. No: nothing about Voice
-  // Commands shows; Skynet keeps each one (its Label's words, a number added when two are the same) behind the scenes.
-  { id: 'voiceCommands', step: 'Units', kind: 'yesno', tick: true, save: 'defaults', must: true,
-    ask: 'Will you use Voice Commands (Alexa, Google Home or Siri, through Home Assistant)?',
-    why: 'Yes: each Device and Widget shows its Voice Command, which starts the same as its Label, and a new one starts with its .API at Read & Control, so the voice assistant can use it. No: Skynet shows nothing about Voice Commands and keeps them for you behind the scenes, and a new item starts with its .API Off. You can change it later in Settings > MQTT and voice.',
-    start: ctx => ctx.defaults?.voiceCommands !== false },
   // Question 2 (OakBarn Brewery, 2026-11-27, his picture, spelling and grammar corrected; "All on one screen so get rid of reference to
   // any follow-up question above as there are none. So it does become two simple questions"): the four Brewer Types as Tick Boxes, in
   // his words; All Grain, Mill own Grain is All Grain (own Grain Mill). (Before: a follow-up "Do you grind your own grain?" after All Grain.)
@@ -1807,6 +1798,18 @@ export const SETUP_QUESTIONS = [
     head: 'Plan: One Pot Brewer', ask: 'The one that fits you best. Your Plan is made from it.', noWhy: true,
     why: 'One Tick Box on each row. Without Skynet Control these answers fill in the Brewery questions.',
     start: ctx => onePotStart(ctx.defaults?.onePot) },
+
+  // Use Voice Commands (OakBarn Brewery, 2026-12-11: "a Check Box for Voice Commands that is in settings and the interview"; 2026-12-19:
+  // "We could also put this early in the Skynet Panel"; "It could be a Default in the MQTT Section Use Voice Commands, If No, never show the
+  // user anything about voice commands"; Rule 6.18): asked at the end of step 2, after Brewer Type and the Plan (2026-12-19: "That dialog is BEFORE
+  // the import so it needs to be moved to after what type of Brewer"), before any box that has a Voice Command. With .brucfg Import ticked
+  // on the Plan and the Importer's file holding its answer, it starts answered with it and Next goes past it (app.js importVoiceTake). The same tick as
+  // Settings > MQTT and voice. Yes: every dialog shows its Voice Command, which starts the same as its Label. No: nothing about Voice
+  // Commands shows; Skynet keeps each one (its Label's words, a number added when two are the same) behind the scenes.
+  { id: 'voiceCommands', step: 'Brewer Type', kind: 'yesno', tick: true, save: 'defaults', must: true,
+    ask: 'Will you use Voice Commands (Alexa, Google Home or Siri, through Home Assistant)?',
+    why: 'Yes: each Device and Widget shows its Voice Command, which starts the same as its Label, and a new one starts with its .API at Read & Control, so the voice assistant can use it. No: Skynet shows nothing about Voice Commands and keeps them for you behind the scenes, and a new item starts with its .API Off. You can change it later in Settings > MQTT and voice.',
+    start: ctx => ctx.defaults?.voiceCommands !== false },
 
   // ---- 3 Brewery: the Brewery Equipment Interview (Panel Update 17, items 5, 8, 9: "Equipment in the Brewery you have or Building
   // and we will expand this to several questions"; "Can skip"; Pipe size and Hose size "Under the Equipment Branch")

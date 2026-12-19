@@ -64,7 +64,7 @@ Un assistant vocal peut mal entendre « un virgule zéro cinq deux ». Un élém
 
 ## Use Voice Commands
 
-**Use Voice Commands** (☰ Menu > Settings > MQTT and voice, aussi demandé juste après les Units dans le Setup Interview) dit si vous parlez à Skynet par Alexa, Google Home ou Siri.
+**Use Voice Commands** (☰ Menu > Settings > MQTT and voice, aussi demandé dans le Setup Interview après Brewer Type et le Plan) dit si vous parlez à Skynet par Alexa, Google Home ou Siri.
 
 - **Coché (Oui) :** chaque Device et Widget montre sa **Voice Command**, qui commence comme son Label, et un nouveau commence avec son .API à Read & Control.
 - **Pas coché (Non) :** Skynet ne montre rien sur les Voice Commands. Il les garde pour vous en coulisse : chacune est le texte de son Label, et quand deux éléments ont le même Label, le second reçoit un numéro à la fin (**Red Pump 2**). L'Aide en parle toujours. Un nouvel élément commence avec son .API à Off.
