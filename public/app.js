@@ -9906,7 +9906,7 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
 // Voice Command is the same as the Label: a tick on the Label Visible line (OakBarn Brewery, 2026-11-30: "a Tick Mark By Label to copy label
 // to Voice Command"; "That could be any device"; "Put on Label Visible Line"). Ticked, the Voice Command box follows the Label and can not
 // be typed in; it starts ticked when the two are already the same. Nothing extra is saved: only the Voice Command.
-const PROBE_KIND_TIP_OF = () => `The kind of probe. Pick another one and the box opens again for it, keeping its Label, Tab${voiceOn() ? ' and Voice Command' : ''}.`;      // Use Voice Commands = No: no Voice Command words (Rule 6.18)
+const PROBE_KIND_TIP_OF = () => voiceOn() ? 'The kind of probe. Pick another one and the box opens again for it, keeping its Label, Tab and Voice Command.' : 'The kind of probe. Pick another one and the box opens again for it, keeping its Label and Tab.';      // Use Voice Commands = No: no Voice Command words (Rule 6.18)
 const API_SAME_TIP = 'Ticked: the Voice Command is the Label, and follows it when the Label changes.';
 const apiSameField = w => ['_apiSame', 'Voice Command same as Label', 'tick', null, false, false, { tip: API_SAME_TIP }];
 // ticked to start on every dialog (OakBarn Brewery, 2026-12-06: "Default the Voice Command same as Label to checked on all dialogs"), unless
@@ -21014,7 +21014,7 @@ async function setupInterview({ first = false, fresh = false } = {}) {
         // ⧉ Copy on a pump's first question (Pump 2 on), the same way (OakBarn Brewery, 2026-11-30: "add copy of pump just like with the vessels")
         { const pn = pumpOfType(q.id);
           if (pn >= 2) body.append(h('p', { class: 'setupCopy' }, h('span', { class: 'muted' }, 'Same as one before? Copy it, then change what differs: '),
-            ...Array.from({ length: pn - 1 }, (_, i) => i + 1).map(f => h('button', { type: 'button', title: `Make Pump ${pn} a copy of Pump ${f} (its Pump Type, picture and box, not its Label${voiceOn() ? ' or Voice Command' : ''}). Then change anything that differs.`,
+            ...Array.from({ length: pn - 1 }, (_, i) => i + 1).map(f => h('button', { type: 'button', title: voiceOn() ? `Make Pump ${pn} a copy of Pump ${f} (its Pump Type, picture and box, not its Label or Voice Command). Then change anything that differs.` : `Make Pump ${pn} a copy of Pump ${f} (its Pump Type, picture and box, not its Label). Then change anything that differs.`,
               onclick: () => { const c = copyPump(a, f, pn); if (!Object.keys(c).length) return toast(`Pump ${f} has no answers to copy yet`, true);
                 Object.assign(a, c); for (const id of Object.keys(c)) { skipped.delete(id); if (/(Type|Model)$/.test(id)) ticked.set(id, c[id]); }
                 persist(); toast(`Pump ${pn} is now a copy of Pump ${f}. Change anything that differs, then Next ▶.`); draw(); } }, `⧉ Copy Pump ${f}`)))); }
@@ -21675,7 +21675,7 @@ async function setupInterview({ first = false, fresh = false } = {}) {
               h('td', {}, (p => p && !v[p.id]
                 // its probe first (Rule 2.75, 2026-12-07): ⛔ until the probe it runs on is saved
                 ? h('span', { class: 'ivSetBtns' }, h('button', { type: 'button', class: 'setupDevWait', disabled: true, title: `Set the ${p.words} first: this ${x.words} runs on its temperature.` }, '⛔ Set'), ' ', ...handBtn(x))
-                : h('span', { class: 'ivSetBtns' }, ...(!v[x.id] && ip?.picks?.[x.id] ? [h('button', { type: 'button', class: 'primary ivConfirm', title: `Save it as it came from the Importer's file: its Interface and Port, Label${voiceOn() ? ' and Voice Command' : ''}, the rest on Skynet's defaults. A question Skynet can't answer from the file is still asked.`, onclick: () => set(x, true).catch(err => toast(err.message, true)) }, '✔ Confirm'), ' '] : []),
+                : h('span', { class: 'ivSetBtns' }, ...(!v[x.id] && ip?.picks?.[x.id] ? [h('button', { type: 'button', class: 'primary ivConfirm', title: voiceOn() ? 'Save it as it came from the Importer\'s file: its Interface and Port, Label and Voice Command, the rest on Skynet\'s defaults. A question Skynet can\'t answer from the file is still asked.' : 'Save it as it came from the Importer\'s file: its Interface and Port and Label, the rest on Skynet\'s defaults. A question Skynet can\'t answer from the file is still asked.', onclick: () => set(x, true).catch(err => toast(err.message, true)) }, '✔ Confirm'), ' '] : []),
                   h('button', { type: 'button', class: v[x.id] || ip?.picks?.[x.id] ? '' : 'primary', title: 'Opens the same Add Device pop-up as a build; Save brings it back to this list', onclick: () => set(x).catch(err => toast(err.message, true)) }, v[x.id] ? '✎ Change' : '⚙ Set'), ' ', ...handBtn(x)))(probeFirst(list, x))))))));
           // the jobs of the premade Brew Processes ticked on the Brew Process page (Rule 2.75, OakBarn Brewery, 2026-12-08: "a way to assign the
           // Interface Port to the place in the pre made process during the interview (on the same page as assigning the Interface Port now")
