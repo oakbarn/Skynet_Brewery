@@ -355,6 +355,7 @@ function renderValves(all = []) {
   if (!d.open) d.showModal();
   // a manifold check (Rule 16.17) opens away from its Set's valves, unless it was already dragged somewhere
   const mani = list.find(a => a.mani)?.mani, key = mani?.join('|') ?? '';
+  d._mani = mani;
   if (!d._moved && key !== d._placedFor) { dlgPlace(d); d._placedFor = key; if (mani) placeAwaySoon(d, mani, key); }
 }
 // the Tab may not be drawn yet (the screen just opened): try again for a few seconds, unless the pop-up was moved or changed by then
@@ -366,7 +367,8 @@ function placeAwaySoon(d, mani, key, n = 0) {
 // manifold"): a manifold check opens on the side of the screen away from its Set's valves, and every one of these pop-ups can be dragged
 // by its title line to anywhere on the screen. It is still on top (Rule 18.53); the next pop-up opens in its own place again.
 function dlgMovable(d) {
-  d.addEventListener('close', () => { d._moved = false; d._placedFor = undefined; dlgPlace(d); });
+  // the close event comes a moment later: a pop-up opened again by then (the next ask) keeps its new place
+  d.addEventListener('close', () => { if (d.open) return; d._moved = false; d._placedFor = undefined; dlgPlace(d); });
   d.addEventListener('pointerdown', ev => {
     const t = ev.target.closest('h3');
     if (!t || ev.button || ev.target.closest('button')) return;
@@ -829,6 +831,8 @@ function renderWs() {
   $('#previewBuild').textContent = previewing ? '✏ Back to building' : '👁 Preview';
   if (editing && draft && !drag && !holdJoins) dropLooseDirect(draft);      // an IP to IP join whose IPs came apart goes (Rule 5.26)
   if (zoomBox && !zoomBox.down) setTimeout(() => zoomDraw(true), 0);      // the Zoom box shows the change at once (a turn, a flip, a join ...)
+  // a manifold check up while the Tab changes: it moves off that Tab's valves (unless it was dragged)
+  { const v = $('#valveDlg'); if (v?.open && v._mani && !v._moved) setTimeout(() => placeAway(v, v._mani), 0); }
   if (!previewing) { drawWs(); return markJobPick(); }
   editing = false;
   try { drawWs(); } finally { editing = true; }
