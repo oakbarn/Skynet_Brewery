@@ -27,6 +27,8 @@ Press the **blue circle with the yellow tools** (a hammer and a pick crossed ove
 | **Picture ➕**, **Text ➕**, **Manual Valve ➕** | One click each. It is made on the **Build Tab** first. |
 | **Vessel** | A Vessel Widget, an Integrated vessel or a manual vessel. |
 | **Add equipment ➕** | By name first: Counterflow chiller, Plate chiller, Immersion chiller, Copper Coil, Trub filter, Hop Rocket, Y Strainer, Bazooka Screen (inside the vessel, its IP on the outlet IP), Water filter and **Wort Grant**, each with its IPs. Then blank chillers, coils and filters, RIMS tube, Stove Top Vessels, Ice Water Can, **Sparge Arm**, **Steam Slayer** (plain, or with its 2.0 TC Reducer) and **Open IP**. The Sparge Arm goes inside a vessel: put its IP on the vessel's Sparge IP. |
+| **The pictures** (row 2) | One click puts that item on the **Build Tab**: valves, Hose Bib, Brew Pump, RIMS Tube, Flow Meter, Tee, Elbow, then the Default items (Temperature Probe, Thermowell, Heating Element, Gas Burner, Check Valve, Counterflow and Plate Chiller, Sparge Arm). See [Edit layout bar](82-edit-layout-bar). |
+| **🗑 Delete**, **↔ Horizontal**, **↕ Vertical**, **◀ Move**, **Move ▶** | Delete the picked item; set the picked valve Horizontal or Vertical; swap the picked vessel with the next vessel on that side. |
 | **Elbows, Tees …** | A flow point or pipe fitting (see below), beside Draw pipe and Draw hose. |
 | **Draw pipe** | Click points on the tab; double-click or Enter to finish, Esc to cancel. On a phone use **Finish pipe**. |
 | **Draw hose** | Like a pipe, but it bends in smooth curves. Loose ends get a coupling. See [Pipes, hoses and reducers](24-pipes-and-hoses). |

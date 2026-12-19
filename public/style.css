@@ -2605,6 +2605,7 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 .mgTool b { font-size: 15px; }
 .mgTool span { font-size: 11px; }
 .mgTool.on, .mgDlg .bar button.on { outline: 3px solid #f2c94c; }
+.mgSides button { font-weight: 600; padding: 4px 14px; }      /* the Hot Side and Fermentors tabs of the Manifold Grid */
 
 /* the picture row of the Manifold Grid (his picture): a white oval with the Skynet picture, red edge, its words over it */
 .mgTool.mgPicTool { flex-direction: column-reverse; min-width: 86px; }
@@ -2692,3 +2693,14 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 
 /* a Voice Command Skynet numbered while Use Voice Commands was off (Rule 6.18): red until it is saved */
 input.voiceFixBad { border-color: #c0392b; color: #c0392b; }
+/* Order your vessels (Manifold Grid, Rule 5.48): the vessels in a row, as on the Build Tab */
+.mgOrderRow { display: flex; gap: 18px; align-items: flex-end; padding: 10px 4px; flex-wrap: wrap; }
+.mgOrderPot { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 110px; }
+.mgOrderPic { width: 84px; height: 84px; border-radius: 50%; background: #9aa3ab; border: 2px solid #e7eaed; display: flex; align-items: center; justify-content: center; color: #111; }
+.mgOrderLbl { font-weight: 600; }
+.mgOrderPot button { margin: 0 3px; min-width: 36px; }
+/* the picture row of the Edit layout bar (OakBarn Brewery, 2026-12-19, his Build Tab menu markup): the Manifold Grid's pictures, then the Default items */
+#editBar .buildPics { gap: 4px; }
+#editBar .buildPic { padding: 2px 4px; min-width: 82px; }
+#editBar .buildPic .mgToolPic { width: 70px; height: 40px; }
+#editBar #barH.on, #editBar #barV.on { outline: 2px solid #f2c94c; }

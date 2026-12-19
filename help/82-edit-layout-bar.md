@@ -1,14 +1,16 @@
 # Edit layout bar
 
-The **Edit layout** bar (press the blue Edit layout button beside **☰ Menu**) has three rows. Every new Device and Widget is made on the 🔨 [Build Tab](55-build-tab) first (Rule 4.1), and **✅ Finish Build ...** then puts it on the Tab picked for it.
+The **Edit layout** bar (press the blue Edit layout button beside **☰ Menu**) has five rows. Every new Device and Widget is made on the 🔨 [Build Tab](55-build-tab) first (Rule 4.1), and **✅ Finish Build ...** then puts it on the Tab picked for it.
 
 | Row | What is on it |
 |---|---|
 | **1** | Devices on the left (with **Vessel** just before ⧉ Clone Device), Widgets on the right |
-| **2** | Draw pipe, Draw hose, Draw QD hose, Elbows, Tees …, **Add equipment ➕**, the turn buttons, 🔒 Lock, Lock All, Unlock All, ⚙ Tab settings, New tab, 👻 Hidden Tab and its orange **?**, 🔨 Build Tab, 🔨 To Build Tab, 📝 Processes, 👁 Preview, ✅ Finish Build ... |
-| **3** | Update Schema Version, Save layout, Exit |
+| **2** | The pictures: click one to put it on the Build Tab (see below) |
+| **3** | 🗑 Delete, ↔ Horizontal, ↕ Vertical, ◀ Move, Move ▶, Draw pipe, Draw hose, Draw QD hose, Elbows, Tees …, **Add equipment ➕**, ↩ Put back, the turn buttons, 🔒 Lock, Lock All, Unlock All, Suggested Names |
+| **4** | ⚙ Tab settings, New tab, 👻 Hidden Tab, Hidden Tabs, 🔨 Build Tab, 🔨 To Build Tab, Templates, 📝 Processes and the orange **?**, 👁 Preview, ✅ Finish Build ... |
+| **5** | Update Schema Version, Save layout, Exit |
 
-The **orange ?** beside 👻 Hidden Tab pops up how Edit layout works (drag, resize, double-click for properties, locks, Hidden Tabs, Update Schema Version). **Close** is at the top and the bottom.
+The **orange ?** beside 📝 Processes pops up how Edit layout works (drag, resize, double-click for properties, locks, Hidden Tabs, Update Schema Version). **Close** is at the top and the bottom.
 
 **Manifold Zoom (Z):** point at a pipe, valve or fitting of a manifold and press **Z**. The Zoom box opens over the work area with the whole manifold 2.5 times bigger, so you can join ends exactly. **Z** or **Esc** closes it. See [Zoom in on a join](153-move-alone-swap-put-back) and [Shortcut keys](113-shortcut-keys).
 
@@ -74,7 +76,19 @@ Device's Add box starts on) and the **Default Tab** (the one a new Device or Wid
 defaults as **☰ Menu > Default settings > New Devices and Widgets (the Build)**: change one here and it changes there too.
 **➕ Add new Tab…** in an Add box sets the new Tab as the Default Tab. (Skynet Rule 4.6)
 
-## Row 2: pipes, fittings, locks and Tabs
+## Row 2: the pictures
+
+One click on a picture puts that item on the 🔨 Build Tab, the same as picking it in its Add list:
+
+- **Vertical Motorized Valve**, **Horizontal Motorized Valve**, **Vertical Manual Valve**, **Horizontal Manual Valve**, **Manual Hose Bib**, **Brew Pump** (the Default Pump), **RIMS Tube**, **Flow Meter**, **Tee** and **Elbow**: the same pictures as the [Manifold Grid](254-manifold-grid).
+- The Default items: **Temperature Probe** (the Default Probe Type), **Thermowell** (Medium, with its probe), **Heating Element** (the Default Heating Method), **Gas Burner** (with its Igniter), **Check Valve**, **Counterflow Chiller**, **Plate Chiller** and **Sparge Arm**. The Defaults are set in ☰ Menu > Default settings.
+
+## Row 3: pipes, fittings, locks
+
+- **🗑 Delete** deletes the item picked on the Tab, the same as the Delete key. **↩ Put back** brings it back.
+- **↔ Horizontal** and **↕ Vertical** set the picked valve (a Motorized Valve, a Manual Valve or a Hose Bib) Horizontal or Vertical. The one it is now has a yellow ring.
+- **◀ Move** and **Move ▶** move the picked vessel past the next vessel on that side: the two swap places, and their parts go with them. A locked vessel stays.
+
 
 **Elbows, Tees …** sits beside **Draw pipe** and **Draw hose**: an IP point, a pipe, a tee, elbows, a cross, a manual valve, a coupling or a cap. The rest of the row is described in [Tabs](02-tabs) and [Build Tab Add button](75-build-tab-add-button) (turn and flip, grab points).
 

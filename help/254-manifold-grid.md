@@ -2,7 +2,8 @@
 
 Draw your Manifold the easy way: put **circles** on a grid, each with a code (EV for a Motorized Valve, MV for a Manual Valve ...),
 and draw **lines** between them. **🔨 Build** then lays it out on the 🔨 Build Tab with real pipes, Tees, Elbows, valves and pumps.
-You never draw a Tee or an Elbow: Skynet puts a Tee where three lines meet, an Elbow where a line turns and a Cross where four meet.
+You never have to draw a Tee or an Elbow: when a Pipe turns, Skynet puts an Elbow circle at the turn, and where three Pipes meet it
+shows a Tee, so you can see them on the grid. Four Pipes on one point make a Cross.
 
 ## Opening it
 
@@ -10,6 +11,40 @@ You never draw a Tee or an Elbow: Skynet puts a Tee where three lines meet, an E
 - **Setup Interview > Manifold > Pre-Made Manifolds > Draw my Own > ▦ Draw it on the Manifold Grid…** (🔨 Save and Build all builds it)
 
 The grid is kept: it opens again the way you left it, from either place.
+
+## The Setup Interview's grid: placing only
+
+The grid you open from the Setup Interview (Draw my Own) is only for the first placement. It shows your vessels, pumps, Manual
+Valves and Motorized Valves (the imported ones and any extra ones) from your answers. You don't draw pipes or add anything there: click
+a circle, then click a grey dot to move it to the general area where it sits, press **H** or **V** to turn a valve, and double-click a
+circle for its Label (and a Motorized Valve's or Pump's Interface and Port). Nothing else is at the top: only **✔ Placement Good**, which
+keeps the places (Delete, Ctrl+Z, H and V work as keys). **🔨 Save and Build all** puts each one on the 🔨 Build Tab
+at its approximate place, under its own vessel (the vessels go left to right as on the grid, each at its size; the pumps already
+made for the Interview move to the pump circles), and you draw the pipes there. The grid from **Add equipment ➕** on the Build Tab still draws pipes and hoses, as below.
+
+## Filled from your answers
+
+The first time the grid opens (nothing drawn on it yet), Skynet fills it from your Setup Interview answers. You only draw the lines:
+
+- Your Hot Side vessels are spread over the top row. A classic 3 vessel brewery sits like this: the HLT at the left, the Mash Tun in
+  the middle, the Boil Kettle at the right. No vessels yet: an HLT, a Mash Tun and a Boil Kettle are guessed.
+- The Manual Valves (Manifold step: How many Manual Valves?) go two under each vessel, filled from the left, set Vertical. More than that go on the same row, at the next free points.
+- The Motorized Valves go under them. One from the Importer's file goes under the vessel its name says (HLT, Mash, Kettle or the
+  vessel's Label), else under the vessel it sat nearest. This is a guess: move it if it is wrong.
+- The pumps of your Manifold go near the bottom, one to the left under each vessel, with their Labels (and an imported pump's Port).
+
+Before it fills the Hot Side with two or more vessels, **Order your vessels** opens: your vessels in a row, as on the Build Tab.
+Move each one with **◀** and **▶** until they stand the way yours do, then **✔ OK** (Close keeps the order as it was).
+
+**🪄 Fill from my answers** does it again at any time, in place of what is drawn (it asks first; **↶ Undo** brings your drawing back).
+A grid you already drew is never filled by itself.
+
+## Hot Side and Fermentors
+
+The grid is for the **Hot Side**. With fermentors, the grid has two tabs: **🔥 Hot Side** and **🧊 Fermentors**. The Fermentors tab is
+their own grid, with each fermentor on the top row by its Label, ready for its own manifold. Each tab keeps its own drawing (↶ Undo
+works on the tab you are on). **🔨 Build** (or 🔨 Save and Build all) builds the Hot Side on the 🔨 Build Tab and the Fermentors'
+manifold on the Fermentor Tab, under the fermentors; the Ports pop-up then lists the valves and pumps of both.
 
 ## The circles
 
@@ -34,8 +69,7 @@ Valve**, **Horizontal Manual Valve**, **Manual Hose Bib**, **Brew Pump**, **RIMS
 in two lists after them: **Select Device** (Check Valve, Counterflow Chiller, Joint) and **Select Widget** (your vessels, by their
 Label: the ones on the Build Tab and the ones the Setup Interview made; a line joins that vessel, no vessel is built here). Each
 circle on the grid shows the same picture. When the grid opens, each of those vessels is already on the top row by its Label, ready
-for its lines; with Fermentors, ONE **Fermentors** circle sits at the far right of the top row (they have their own manifold, so
-they are kept apart: a line to it ends open, ready to join that manifold). A vessel on the top row picked: **◀ Move** and **Move ▶**
+for its lines (the fermentors are on their own **🧊 Fermentors** tab). A vessel on the top row picked: **◀ Move** and **Move ▶**
 swap it with the next vessel to the left or right, its lines going with it. On the Setup Interview's grid, **Select Widget > ➕ Build a vessel…** adds one more Hot Side vessel: its pages
 open, then the grid comes back with your drawing kept. The Manifold Grid uses the whole screen under the top bar: the grid grows to fill it, keeping its shape.
 
@@ -48,13 +82,15 @@ something else, and the yellow line over the grid says what to click next.
    also takes the yellow ring off, so the next click puts the picture and never moves the circle.
 3. Click **▬ Pipe** (or **〰 Hose**), then **double-click** where it starts and **double-click** where it ends, as on the Build Tab: each
    end jumps to the nearest circle or grey dot (a grey dot becomes a Joint), and a dashed line follows the mouse in between. With a line picked, Pipe or Hose
-   changes that line too. A Hose line is green and dashed, and is built as a hose. A line between two circles that are not on one row or column turns once
-   (an Elbow). Esc stops a line.
+   changes that line too. A Hose line is green and dashed, and is built as a hose. A line between two circles that are not on one row or column turns once:
+   a Pipe gets an **Elbow** circle at the turn by itself (a Hose bends, so it gets none). Draw a third Pipe to an Elbow and it becomes a
+   **Tee**; move a circle so its Pipes run straight again and the Elbow goes. Esc stops a line.
 4. Click a circle or a line to pick it, then **🗑 Delete** (or the Delete key). A circle's lines go with it.
    **↶ Undo** (or **Ctrl+Z**, **⌘+Z** on a Mac) puts back the last change: a Delete, a move, a line, a Clear or a file opened. Press it
    again to go back one more step (up to 50, while the grid is open). A vessel deleted by mistake comes back with its lines.
 5. A valve (EV, MV, CV) picked: **↔ Horizontal** or **↕ Vertical** sets which way it sits (an arrow shows by its circle). Its lines
-   leave it that way: a line that has to turn turns after the valve. Press it again to let its lines decide. The **H** and **V** keys do the same.
+   leave it that way: a line that has to turn turns after the valve. Press it again to let its lines decide. The **H** and **V** keys do the same,
+   on the valve picked or on the valve under the mouse: **H** = Horizontal, **V** = Vertical. The Hover Help over a valve says so.
 6. With **⚙ Properties** picked, **double-click** a circle to see and set its properties: its **Label**, which way a valve sits, and a
    Motorized Valve (EV) or a Pump (P) its **Interface** and **Port**. The Port list shows the
    Ports from the Importer's file for that Interface first (marked imported), then its other free Ports. **No Port** takes it off.

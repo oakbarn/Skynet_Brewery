@@ -89,7 +89,7 @@ test('the import fills the grid and the Ports pop-up (Rule 5.48)', async () => {
   const fs = await import('node:fs');
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(app, /'📥 From the import'/, 'the grid has a From the import button');
-  assert.match(app, /gridPortsDlg\(r\.ports, r\.start\)/, 'the Build Tab path passes the starting Ports');
+  assert.match(app, /gridPortsDlg\(ports, start\)/, 'the Build Tab path passes the starting Ports');
   assert.match(app, /gridPortsDlg\(gridAfter\.ports, gridAfter\.start\)/, 'the Setup Interview path too');
   assert.match(app, /if \(n\.port\) out\.start\.set\(it\.name, n\.port\)/, 'a valve keeps its circle\'s Port');
   assert.match(app, /if \(n\.port\) out\.start\.set\(e\.name, n\.port\)/, 'a pump too');
@@ -119,4 +119,47 @@ test('Use this is never greyed and the grid is part of the Interview page chain 
   assert.match(app, /showBad = true; draw\(\);/);                       // and rings the circles red
   assert.match(app, /const toGrid = n !== at && qs\[n\]\?\.id === 'mfPick' && a\.mfPick === 'own'/);      // Next or Back onto it opens the grid
   assert.match(app, /if \(r && r !== 'vessel'\) \{ const j = shownQuestions\(a, ctx\)\.findIndex\(x => x\.id === 'mfPick'\)/);      // Use this goes on
+});
+
+// ---- Filled from the answers, and Elbows and Tees shown on the grid (OakBarn Brewery, 2026-12-19)
+import { mgPrefill, mgVesselCols, mgFitTurns, mgBare, mgNodeAt as nodeAt } from '../public/manifoldgrid.js';
+test('a classic 3 vessel brewery is laid out like his picture', () => {
+  const m = mgPrefill({ vessels: [{ code: 'HLT', label: 'HLT' }, { code: 'MT', label: 'Mash Tun' }, { code: 'BK', label: 'Boil Kettle' }], manual: 4, pumps: [{ label: 'Pump 1' }, { label: 'Pump 2' }] });
+  assert.deepEqual(mgVesselCols(3), [3, 13, 28]);
+  assert.equal(nodeAt(m, 3, 0).code, 'HLT'); assert.equal(nodeAt(m, 13, 0).label, 'Mash Tun'); assert.equal(nodeAt(m, 28, 0).code, 'BK');
+  for (const c of [1, 3, 11, 13]) { const v = nodeAt(m, c, 3); assert.equal(v?.code, 'MV', `MV at ${c}`); assert.equal(v.dir, 'V'); }
+  assert.equal(nodeAt(m, 0, 10).code, 'P'); assert.equal(nodeAt(m, 10, 10).label, 'Pump 2');
+  assert.equal(m.lines.length, 0); assert.ok(!mgBare(m));
+});
+test('imported motorized valves go under their own vessel; the rest fill in from the left', () => {
+  const m = mgPrefill({ vessels: [{ code: 'HLT' }, { code: 'MT' }, { code: 'BK' }], manual: 0,
+    motor: [{ label: 'BK Out', vessel: 2, port: { iface: 'VG', port: '30' } }, { label: 'BK In', vessel: 2 }, { label: 'x' }] });
+  assert.equal(nodeAt(m, 26, 3).label, 'BK Out'); assert.deepEqual(nodeAt(m, 26, 3).port, { iface: 'VG', port: '30' });
+  assert.equal(nodeAt(m, 28, 3).label, 'BK In'); assert.equal(nodeAt(m, 1, 3).label, 'x');
+});
+test('more vessels spread across the grid, every circle on the grid', () => {
+  for (let n = 1; n <= 8; n++) {
+    const m = mgPrefill({ vessels: Array.from({ length: n }, () => ({ code: 'BK' })), manual: 2 * n + 3, motor: Array.from({ length: n }, () => ({})), pumps: Array.from({ length: n + 1 }, () => ({})) });
+    assert.equal(m.nodes.length, n + 2 * n + 3 + n + n + 1, `${n} vessels`);
+  }
+});
+test('a Pipe that turns gets an Elbow; three Pipes on a Joint show a Tee; a Hose gets none', () => {
+  const m = mgNew(); const a = mgAddNode(m, 'BK', 0, 0), b = mgAddNode(m, 'MV', 4, 3);
+  mgAddLine(m, a.id, b.id); assert.ok(mgFitTurns(m));
+  const e = nodeAt(m, 4, 0); assert.equal(e.code, 'E'); assert.equal(m.lines.length, 2);
+  const c = mgAddNode(m, 'HLT', 8, 0); assert.ok(mgAddLine(m, e.id, c.id).id, 'an Elbow Skynet put in takes a third line');
+  mgFitTurns(m); assert.equal(nodeAt(m, 4, 0).code, 'T'); assert.deepEqual(mgProblems(m), []);
+  const h = mgNew(); const x = mgAddNode(h, 'P', 0, 0), y = mgAddNode(h, 'MV', 4, 3); m.hoseNext = false;
+  h.hoseNext = true; mgAddLine(h, x.id, y.id); assert.ok(!mgFitTurns(h)); assert.equal(h.nodes.length, 2);
+});
+test('an Elbow Skynet put in goes again when its Pipes run straight', () => {
+  const m = mgNew(); const a = mgAddNode(m, 'BK', 0, 0), b = mgAddNode(m, 'MV', 4, 3);
+  mgAddLine(m, a.id, b.id); mgFitTurns(m);
+  const e = nodeAt(m, 4, 0); assert.equal(e?.code, 'E');
+  // moved in line with the BK: a straight run, no Elbow
+  b.c = 6; b.r = 0; mgFitTurns(m); assert.ok(!m.nodes.some(n => n.code === 'E')); assert.equal(m.lines.length, 1);
+});
+test('too many valves stay on the same row', () => {
+  const m = mgPrefill({ vessels: [{ code: 'HLT' }, { code: 'MT' }, { code: 'BK' }], manual: 9, motor: Array.from({ length: 8 }, () => ({})) });
+  assert.ok(m.nodes.filter(x => x.code === 'MV').every(x => x.r === 3)); assert.ok(m.nodes.filter(x => x.code === 'EV').every(x => x.r === 6));
 });
