@@ -2397,6 +2397,8 @@ input.tickBox { width: 20px; height: 20px; margin: 0 0 0 4px; vertical-align: mi
 .setupPopPane.blue { background: #1f4e9c; }
 .setupPopPane.red { background: #b3261e; }
 .setupPop .setupPopPara { font-size: 1.1em; font-weight: 700; margin: 14px 4px 0; line-height: 1.35; }
+.setupPop .setupSkyChip { display: inline-flex; align-items: center; gap: 8px; margin-left: 8px; padding: 4px 10px; background: #222; color: #fafafa; border-radius: 3px; font-weight: 400; font-size: .9em; vertical-align: middle; }
+.setupPop .setupSkyChip input { margin: 0; pointer-events: none; accent-color: #3d7fd6; }
 .setupMenuMock { margin: 26px 10px 10px; background: #1e1e1e; border-radius: 6px; padding: 10px 12px 14px; color: #e8e8e8; font-size: 1.05em; min-width: 22em; }
 .setupMenuMock .smTop { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-bottom: 30px; }
 .setupMenuMock .smHelp { display: inline-flex; width: 1.6em; height: 1.6em; border-radius: 50%; background: #e8c400; color: #111; font-weight: 800; align-items: center; justify-content: center; }
