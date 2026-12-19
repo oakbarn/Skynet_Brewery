@@ -130,6 +130,20 @@ La barre nomme le Process, son étape et la ligne où commence la Section de cet
 
 Une Section est une ligne avec un nom entre crochets, comme `[Fill_HLT]`. `goto "Fill_HLT"` y va, et **Go To** dans le Process Editor la trouve. Les étapes du Brew Day ont des noms simples (Check_Recipe, Fill_HLT, Hot_Break, Transfer_To_Fermenter ...). Un Brew Day que vous avez déjà reçoit ces noms une fois, sauf si vous avez renommé une Section vous-même.
 
+## Le panneau des étapes du Brew House {#the-brew-house-step-panel}
+
+Sur le Tab **Brew House** de l'exemple 3 Vessel, le côté gauche suit la journée de brassage de haut en bas (Skynet Rule 16.19) :
+
+- **Step text** (wgt_TXT_Step~Text~Top_BH) : ce qu'il faut faire maintenant, dans une grande case.
+- **Next** (wgt_TXT_Step~Next_BH) : la question sur une barre verte, par exemple **Grain Added?**, avec le voyant rond **Advance** à côté. Touchez le voyant quand c'est fait.
+- **Name of Brew** (wgt_TXT_Brew_BH) : le nom de la recette, mis quand le Brew Day démarre.
+- **Step text bottom** (wgt_TXT_Step~Text~BTM_BH) : d'autres mots en dessous. Son Visible est sur Off jusqu'à ce qu'un Process l'affiche (`wgt_TXT_Step~Text~BTM_BH.visible = true`).
+- Le **Step timer** (son titre dit ce que fait le brassage, par exemple **Filling the HLT**), la rangée **Start Brew Day**, **Stop (all off)**, **New Brew Day** et **Testing**, puis le minuteur **Brew day**.
+
+Les alarmes, le bouton Override et les éléments pour l'eau sont sur le côté droit du Tab.
+
+Un Schema que vous avez déjà reçoit les nouveaux noms une fois, quand Skynet démarre ou quand le Schema est chargé, et chaque Process les suit. Si son Brew House est encore disposé comme Skynet l'a livré, il reçoit aussi la nouvelle disposition et les deux nouvelles cases de texte ; ce que vous avez déplacé reste où vous l'avez mis.
+
 ## Nouvelles commandes de Process {#new-process-commands}
 
 | Commande | Ce qu'elle fait |

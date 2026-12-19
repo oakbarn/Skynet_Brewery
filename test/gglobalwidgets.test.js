@@ -6,7 +6,7 @@ import path from 'node:path';
 
 const ROOT = path.join(path.dirname(new URL(import.meta.url).pathname), '..');
 const OLD = ['gS_Step_Text', 'gS_Advance_Label', 'gS_Water_Text_1_Water', 'gGS_Brew_Notes', 'gT_SetTimer_Water'];
-const TEXTS = { 'wgt_TXT_Step~text_BH': 'Brew House', 'wgt_TXT_Advance~label_BH': 'Brew House', 'wgt_TXT_Water~message_BH': 'Brew House', 'wgt_TXT_Notes_RE': 'Reporting' };
+const TEXTS = { 'wgt_TXT_Step~Text~Top_BH': 'Brew House', 'wgt_TXT_Step~Next_BH': 'Brew House', 'wgt_TXT_Water~message_BH': 'Brew House', 'wgt_TXT_Notes_RE': 'Reporting' };
 for (const [cfg, procs] of [['config/brewery.json', 'processes'], ['samples/configs/three-vessel-one-pump/config.json', 'samples/configs/three-vessel-one-pump/processes']]) {
   const c = JSON.parse(fs.readFileSync(path.join(ROOT, cfg), 'utf8'));
   for (const n of OLD) assert.ok(![...c.elements, ...c.graphics].some(e => e.name === n), `${cfg}: ${n} is gone`);
