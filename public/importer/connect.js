@@ -52,7 +52,7 @@ export function findParts(conv, scripts = []) {
   const els = conv?.elements ?? [];
   const pumps = [], valves = [];
   for (const e of els) {
-    if (e.subtype === 'element' || e.integratedIn) continue;
+    if (e.subtype === 'element' || e.gasBurner || e.integratedIn) continue;      // a Gas Valve is a burner, not a manifold valve
     const t = textOf(e);
     if (PUMP.test(t) && PUMP_TYPES.has(e.type)) pumps.push(itemOf(e, 'pump'));
     else if (VALVE.test(t) && !NOT_VALVE.test(t) && VALVE_TYPES.has(e.type)) valves.push(itemOf(e, 'valve'));
@@ -119,6 +119,9 @@ const findKind = (kinds, test) => kinds.find(k => test(k[3] ?? {}, k[0]))?.[0] ?
 // Flow Meter, that field cannot become blank ... Volts, Amps, Watts might be good info for a User to look at, but they do not affect the
 // Program or an Arduino"): a box the program or the board needs is mandatory; handy information is optional. A box needed by some types
 // only has need(row): true = mandatory (blank = a pop-up, fill it or leave the page), false = greyed (notUsed says why), undefined = no type yet.
+export const BURNER_AS = [['', 'Choose'], ['valve', 'Gas Valve (the Burner)'], ['element', 'Heating Element (Gas burner)']];
+export const BURNER_AS_TIP = 'What it becomes in Skynet.\nGas Valve: the Gas Valve is the Burner, with its Igniter built in. It is opened and closed; a Process turns it On and Off.\n'
+  + 'Heating Element (Gas burner): keeps the way BruControl ran it (for example Hysteresis on its probe).';
 export const PART_PAGES = [
   // Only what reaches Skynet is asked (OakBarn Brewery, 2026-12-16: "If the Pump Type, Pump Power, and Pump Control do not come over to
   // Skynet, remove them"; heaters: "Get rid of Watts and Volts"; Gas Burners: "Get rid of everything to the right of Port"): those pages
@@ -129,7 +132,10 @@ export const PART_PAGES = [
   { kind: 'heater', title: 'Electric Temperature Control', one: 'Electric heater or cooler', methods: true, fields: [
     { k: 'source', name: 'Direction', list: PANEL_DIRECTIONS }] },
   // Gas Burners (OakBarn Brewery, 2026-12-15): like the Panel, the Gas Valve IS the Burner, with its Igniter built in
-  { kind: 'burner', title: 'Gas Burners', one: 'Gas Burner', fields: [] },
+  // Comes in as (OakBarn Brewery, 2026-12-19: "And a method to change it to a gas valve", "They are likely valves"): a Gas Valve to start
+  // (DO@Valve_Sgas, the Burner), or a Heating Element with Gas burner On, which keeps BruControl's method (Hysteresis ...)
+  { kind: 'burner', title: 'Gas Burners', one: 'Gas Burner', fields: [
+    { k: 'as', name: 'Comes in as', list: BURNER_AS, colHelp: BURNER_AS_TIP }] },
   // every answer below reaches Skynet (OakBarn Brewery, 2026-12-16: "Make sure that all answers in the import interview are transferred to
   // Skynet"); a box with no place in the Panel is not asked
   { kind: 'probe', title: 'Temperature Probes', one: 'Probe', fields: [
@@ -174,7 +180,7 @@ export function itemKind(e) {
   const t = textOf(e);
   if (e.subtype === 'pump' || (e.subtype !== 'element' && PUMP.test(t) && PUMP_TYPES.has(e.type))) return 'pump';
   // a gas burner (its gas valve, run like a Heating Element or switched on / off): the Gas Burners page
-  if ((e.subtype === 'element' || HEAT_TYPES.has(e.type) || e.type === 'digitalOut' || e.type === 'pwmOut') && GAS.test(t) && !/ignit/i.test(t)) return 'burner';
+  if (e.gasBurner || ((e.subtype === 'element' || HEAT_TYPES.has(e.type) || e.type === 'digitalOut' || e.type === 'pwmOut') && GAS.test(t) && !/ignit/i.test(t))) return 'burner';
   if (e.subtype === 'element' || HEAT_TYPES.has(e.type)) return 'heater';
   if (e.type === 'flowMeter' || (FLOWW.test(t) && /analogIn|digitalIn/.test(e.type) && !/temp/i.test(t))) return 'flow';
   // an ifm SM flow meter (sm6004 ... Meter) read on an analog pin, not its temperature output (2026-12-15)
@@ -208,7 +214,7 @@ export function guessPartDetails(e, kind) {
   }
   if (kind === 'burner') {
     const start = e.heatMethod || (HEAT_TYPES.has(e.type) ? e.type : 'onoff');
-    return { gas: /natural|(^|[^a-z])ng([^a-z]|$)/i.test(t) ? 'ng' : /low ?pressure|lp ?reg/i.test(t) ? 'lplp' : /propane|high ?pressure/i.test(t) ? 'hplp' : '',
+    return { as: e.subtype === 'element' ? 'element' : 'valve', gas: /natural|(^|[^a-z])ng([^a-z]|$)/i.test(t) ? 'ng' : /low ?pressure|lp ?reg/i.test(t) ? 'lplp' : /propane|high ?pressure/i.test(t) ? 'hplp' : '',
       igniter: '', flameOut: '', methods: [...new Set(['onoff', start])], primary: start };
   }
   if (kind === 'probe') {      // the Panel's Probe Type this item already has (BruControl's probe kind), else by its name
@@ -267,8 +273,10 @@ export function findProbes(conv) {
   return (conv?.elements ?? []).filter(isProbe).map(e => ({ id: e.name, label: e.bru?.name || e.label || e.name }));
 }
 // every BruControl heating element found (a PID, Hysteresis, Duty Cycle or Deadband, or a Heating Element), for the Heater dropdown
+// a heater: a Heating Element, a heating control, or a Gas Valve (the Burner, Rule 2.75)
+const heats = e => e.subtype === 'element' || HEAT_TYPES.has(e.type) || !!e.gasBurner;
 export function findHeaters(conv) {
-  return (conv?.elements ?? []).filter(e => e.subtype === 'element' || HEAT_TYPES.has(e.type)).map(e => ({ id: e.name, label: e.bru?.name || e.label || e.name }));
+  return (conv?.elements ?? []).filter(heats).map(e => ({ id: e.name, label: e.bru?.name || e.label || e.name }));
 }
 export function findVesselDetails(conv, scripts = [], vessels = []) {
   const els = conv?.elements ?? [];
@@ -278,7 +286,7 @@ export function findVesselDetails(conv, scripts = [], vessels = []) {
     const mine = els.filter(e => re.test(textOf(e)));
     const lines = [...mine.map(textOf), ...scripts.flatMap(s => `${s.name}\n${s.text}`.split(/\r?\n/)).filter(l => re.test(l))].join('\n');
     const lab = e => e.bru?.name || e.label || e.name;      // the BruControl name during the interview
-    const heaters = mine.filter(e => e.subtype === 'element' || HEAT_TYPES.has(e.type)).map(e => ({ id: e.name, label: lab(e) }));
+    const heaters = mine.filter(heats).map(e => ({ id: e.name, label: lab(e) }));
     const probe = mine.find(e => e.type === 'temperature') ?? mine.find(isProbe);
     // Motorized Ball Valve (OakBarn Brewery, 2026-11-08): picked from every motorized valve found; the guess is the vessel's own valve
     const valve = mine.find(e => VALVE.test(textOf(e)) && !NOT_VALVE.test(textOf(e)) && VALVE_TYPES.has(e.type) && !e.integratedIn);
@@ -321,7 +329,7 @@ export function findVesselDetails(conv, scripts = [], vessels = []) {
 // Target, named for this vessel; else a message that tells the brewer to light it ("Light Boil Kettle Now": a gas burner lit by hand)
 // or to turn on its element. Returns { heat, line, handLit } or null.
 export function heatFromScripts(re, els = [], scripts = []) {
-  const heaters = new Map(els.filter(e => (e.subtype === 'element' || HEAT_TYPES.has(e.type)) && e.bru?.name).map(e => [e.bru.name.toLowerCase(), e]));
+  const heaters = new Map(els.filter(e => heats(e) && e.bru?.name).map(e => [e.bru.name.toLowerCase(), e]));
   const lines = scripts.flatMap(s => String(s.text ?? '').split(/\r?\n/)).map(l => l.replace(/\/\/.*$/, '').trim()).filter(Boolean);
   for (const l of lines) for (const [, n] of l.matchAll(/"([^"]+)"\s+(?:Target|Enabled|State|Output)\b/gi)) {
     const e = heaters.get(n.toLowerCase());
