@@ -20862,7 +20862,7 @@ async function setupInterview({ first = false, fresh = false } = {}) {
       // only when nothing is saved for it: a saved Used for is never replaced by the guess, nor wiped by a blank one (OakBarn Brewery,
       // 2026-12-14: "I thought I did set them so lost somewhere"; Vessel 4 on, or a Vessel 1 used for Other, guessed blank and cleared it)
       if (/^v\d+Use$/.test(q?.id || '') && !useSeeded.has(q.id) && (a[q.id] == null || a[q.id] === '')) { useSeeded.add(q.id); const u = useDefaultOf(a, +q.id.slice(1, -3)); if (u !== null) { a[q.id] = u; if (u) ticked.set(q.id, u); else ticked.delete(q.id); persist(); } }
-      // an import's motorized valves (OakBarn Brewery, 2026-12-19, his 4.12 picture: "This needs to be modified if an Import is made"):
+      // an import's motorized valves (OakBarn Brewery, 2026-12-19, his 5.12 pictures: "This needs to be modified if an Import is made"):
       // Does it have valves in the Manifold? starts on Yes, and How are the Motorized Valves operated? on 3 Wire on/off (2 Ports) when
       // each imported valve has its own Close Port; only while blank, once each interview
       if (a.potKind === 'import' && ctx.importValves.length && ['mfValves', 'mfMotorWiring'].includes(q?.id) && !impValveFilled.has(q.id) && (a[q.id] == null || a[q.id] === '')) {
