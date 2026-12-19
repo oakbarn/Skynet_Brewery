@@ -151,3 +151,16 @@ console.log('ownimport ok');
   assert.deepEqual([g[1].stacked, g[1].keep], [false, ''], 'apart: none is picked, the brewer ticks one');
   console.log('same names ok');
 }
+
+// the same-name dialog's facts (2026-12-19): what each Script line does with the name, and what covers each item
+{
+  const { scriptUses, sameNameGroups } = await import('../lib/bruimport.js');
+  const scripts = [{ name: 'Mon', text: '// "Alarm" active = true\n"Alarm" visibility = visible\n"Alarm" active = true //go\n"Cover" visibility = visible' }];
+  assert.deepEqual(scriptUses('Alarm', scripts).map(u => [u.line, u.does]), [[2, 'shows it'], [3, 'turns it on']], 'comments are left out');
+  const g = sameNameGroups([{ bru: { id: 'a', name: 'Alarm' }, workspace: 'BD', x: 0, y: 0, w: 50, h: 50, layer: 2 },
+    { bru: { id: 'b', name: 'Alarm' }, workspace: 'BD', x: 500, y: 0, w: 50, h: 50, layer: 3 }],
+    { scripts, placed: [{ name: 'Cover', id: 'c', tab: 'BD', x: 10, y: 10, w: 50, h: 50, layer: 1, hidden: true }] });
+  assert.deepEqual(g[0].items[0].coveredBy, [{ name: 'Cover', hidden: true, shownBy: [{ script: 'Mon', line: 4 }] }]);
+  assert.deepEqual(g[0].items[1].coveredBy, []); assert.equal(g[0].scripts.length, 2);
+  console.log('same name facts ok');
+}

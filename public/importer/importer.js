@@ -539,6 +539,12 @@ const sameGroups = () => state.r?.sameName ?? [];
 // BruControl's Element Type in plain words: TimerElement -> Timer, DeviceElement on a DigitalOutputPort -> Device (Digital Output)
 const camelWords = s => String(s ?? '').replace(/(Element|Port)$/, '').replace(/([a-z0-9])([A-Z])/g, '$1 $2').trim();
 const bruTypeWords = i => `${camelWords(i.bruType) || 'Element'}${i.portKind ? ` (${camelWords(i.portKind)})` : ''}`;
+// what covers it: each item over it, Hidden or Shown, and the Script lines that make a hidden one visible
+const coverWords = i => !i.coveredBy?.length ? 'Nothing' : i.coveredBy.map(c => `${esc(c.name || '(no name)')} (${c.hidden ? 'Hidden' : 'Shown'}${c.hidden && c.shownBy?.length
+  ? `; made visible by ${c.shownBy.map(u => `${esc(u.script)} line ${u.line}`).join(', ')}` : c.hidden ? '; no Script shows it' : ''})`).join('<br>');
+// the Script lines that use the name (BruControl, read only): a Script can't tell the items apart, so these are what either one did
+const scriptList = g => `<div class="sameScripts small"><b>BruControl Scripts that use "${esc(g.name)}"</b> (Read Only; a Script can't tell these items apart):
+  ${g.scripts?.length ? `<ul>${g.scripts.map(u => `<li><b>${esc(u.script)}</b> line ${u.line}: ${esc(u.does)} <code>${esc(u.text)}</code></li>`).join('')}</ul>` : ' none. No Script uses this name.'}</div>`;
 const sameLabelOf = i => { const e = allItems().find(x => itemKey(x) === i.bruId); return e ? labelOf(e) : i.label; };
 // what it becomes in Skynet: the Skynet kind, then its Skynet name as the Import pages show it
 function skynetConv(i) {
@@ -560,13 +566,13 @@ function sameNames(force = false) {
       so <b>only one of each can be imported</b>. Tick <b>Import</b> on the one you want; ticking one unticks the other.</p>
       <p>When they sit on top of each other on the Tab, the <b>top one</b> is ticked for you. You can swap them.</p>
       ${groups.map((g, n) => { const snd = g.items.some(i => i.fileIndex); return `<p class="sameName"><b>${esc(g.name)}</b>${g.stacked ? ' (on top of each other)' : ' (not on top of each other: tick one)'}</p>
-      <table class="itemTable"><tr class="sameGroupHead"><th colspan="${snd ? 8 : 7}" class="sameBru">BruControl (Read Only)</th><th colspan="3" class="sameSky">Skynet Conversion</th></tr>
-      <tr><th>BruControl name</th><th>Workspace</th><th>Element Type</th><th title="${esc(IFACE_PORT_TIP)}">Interface and Port</th><th>Spot on the Tab</th><th>Layer</th><th title="Hidden: BruControl did not show it on the Workspace (a Script may show it)">Visibility</th>${snd ? '<th title="The sound file its File Index picks">Sound (File Index)</th>' : ''}
+      <table class="itemTable"><tr class="sameGroupHead"><th colspan="${snd ? 9 : 8}" class="sameBru">BruControl (Read Only)</th><th colspan="3" class="sameSky">Skynet Conversion</th></tr>
+      <tr><th>BruControl name</th><th>Workspace</th><th>Element Type</th><th title="${esc(IFACE_PORT_TIP)}">Interface and Port</th><th>Spot on the Tab</th><th>Layer</th><th title="Hidden: BruControl did not show it on the Workspace (a Script may show it)">Visibility</th>${snd ? '<th title="The sound file its File Index picks">Sound (File Index)</th>' : ''}<th title="What sits over it on its Workspace, whether that is shown, and which Script lines make it visible">Covered by</th>
         <th class="sameSky">Import</th><th class="sameSky">Label</th><th class="sameSky" title="What it becomes in Skynet, and its Skynet name (it follows the Label)">Becomes</th></tr>
-      ${g.items.map((i, j) => `<tr><td>${esc(i.bruName || g.name)}</td><td>${esc(i.tab)}</td><td>${esc(bruTypeWords(i))}</td><td class="nowrap">${kind(i)}</td><td class="nowrap">X ${i.x}, Y ${i.y}</td><td class="c">${j === 0 && g.stacked ? 'Top' : i.layer}</td><td>${i.hidden ? 'Hidden' : 'Shown'}</td>${snd ? `<td>${i.fileIndex ? `${esc(i.soundFile || 'No file')} (${i.fileIndex})` : ''}</td>` : ''}
+      ${g.items.map((i, j) => `<tr><td>${esc(i.bruName || g.name)}</td><td>${esc(i.tab)}</td><td>${esc(bruTypeWords(i))}</td><td class="nowrap">${kind(i)}</td><td class="nowrap">X ${i.x}, Y ${i.y}</td><td class="c">${j === 0 && g.stacked ? 'Top' : i.layer}</td><td>${i.hidden ? 'Hidden' : 'Shown'}</td>${snd ? `<td>${i.fileIndex ? `${esc(i.soundFile || 'No file')} (${i.fileIndex})` : ''}</td>` : ''}<td class="small">${coverWords(i)}</td>
         <td class="c sameSky"><input type="checkbox" class="sameTick" data-g="${n}" value="${esc(i.bruId)}"${pick[g.name] === i.bruId ? ' checked' : ''} aria-label="Import this ${esc(g.name)}" title="Ticked: this one is imported. Ticking it unticks the other."></td>
         <td class="sameSky"><input type="text" class="sameLabel" data-item="${esc(i.bruId)}" maxlength="40" value="${esc(sameLabelOf(i))}" aria-label="Skynet Label of this ${esc(g.name)}" title="Its Skynet Label. The Skynet name follows it."></td>
-        <td class="sameSky">${skynetConv(i)}</td></tr>`).join('')}</table>`; }).join('')}
+        <td class="sameSky">${skynetConv(i)}</td></tr>`).join('')}</table>${scriptList(g)}`; }).join('')}
       <p class="sameLeft small" id="sameLeft"></p>`;
     const check = () => {
       const left = groups.filter(g => !g.items.some(i => i.bruId === pick[g.name])).length;
