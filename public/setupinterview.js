@@ -1068,6 +1068,17 @@ export const importPumpWords = items => { const p = importPumpItems(items); if (
 export const importPumpOf = (items, n) => { const it = importPumpItems(items)[n - 1]; if (!it) return null;
   const words = `${it.display || ''} ${String(it.name || '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_~.-]+/g, ' ')}`;
   return { item: it, label: importPumpLabel(it), cover: Object.keys(PUMP_COVER_COLORS).find(x => new RegExp(`\\b${x}\\b`, 'i').test(words)) || '' }; };
+// the motorized valves an import found (OakBarn Brewery, 2026-12-19, his 5.12 Manifold pictures: "This needs to be modified if an Import
+// is made"): the Importer's valves on an On / Off or PWM Port (a Dual Throw valve, X_On + X_Off, is one valve), in the file's order. The
+// vessels' own valves in the Interview are Manual Valves, so every imported motorized valve is a Manifold valve. The Motorized Valves page
+// says how many it found and asks How many additional Motorized Valves? (the total kept = imported + additional), Does it have valves in
+// the Manifold? starts on Yes, and How are the Motorized Valves operated? on 3 Wire on/off (2 Ports) when every one has its own Close Port
+export const importValveItems = items => (Array.isArray(items) ? items : []).filter(it => it && it.subtype === 'valve' && ['digitalOut', 'pwmOut'].includes(it.type));
+export const importValveLabel = it => String(it?.lbl || it?.display || it?.name || '').trim().slice(0, 40);
+export const importValveWords = items => { const n = importValveItems(items).length; if (!n) return '';
+  // his words (OakBarn Brewery, 2026-12-19, his 5.12 picture, spelling corrected)
+  return `The Importer found ${n} motorized valve${n === 1 ? '' : 's'}. You can add more, but they will also need to be physically wired into your system.`; };
+export const importValveWiring = items => { const v = importValveItems(items); return v.length && v.every(it => String(it.close ?? '') !== '') ? 'separate' : ''; };
 const ROLE_SAY = { bk: 'Brew Kettle', hlt: 'HLT', mlt: 'Mash Tun', bkhlt: 'Brew Kettle and HLT' };
 const andList = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}`;
 export const importVesselWords = list => { const v = importHotVessels(list); if (!v.length) return '';
@@ -1963,7 +1974,16 @@ export const SETUP_QUESTIONS = [
   { id: 'waterTabs', step: 'Manifold', kind: 'pick', tick: true, save: 'defaults',
     head: 'Water', ask: 'Do you want a Water Tab to fill your vessels?',
     why: 'Water Tab: a Fill button for each vessel. It asks how much, sets the manifold and fills by time from its SPG (seconds per gallon), then asks what went in. SPG Tab: each fill rate to view or set by hand, and an SPG Calibrate button that times a fill of each vessel. Both are made when you save the build, and you can make them later on ☰ Menu > Water and SPG Tabs.',
-    choices: WATER_PICKS,
+    choices: WATER_PICKS, noWhy: true,
+    // his words on the page under the Tick Boxes, spelling corrected (OakBarn Brewery, 2026-12-19, his 5.6 picture): first the red Safety
+    // box, then what each choice means
+    safety: { text: 'You, and not Skynet, are always the Main Safety and Control! Skynet can assist in some cases, but you remain the Sole Responsible Party for the Safety and Control of YOUR Brewery.', big: 'Safety First!' },
+    belowTicks: [
+      'No Water Tab means that you control the transfer and filling of vessels by your own methods. Simply watch the transfers, or set up your own or modify Standard Skynet Processes (scripts) to control the transfer of liquids or fill vessels. Basically, you are the Main Control and Safety.',
+      'Water Tab. This creates a grid for Vessel to Vessel transfer where you can provide a time for the transfer to take place.',
+      'Water Tab and SPG Tab. The SPG is a Seconds per Gallon transfer rate. It is built by trial and error and can be updated on a regular basis based on actual transfers. It is set by a Setting Process or the first time a transfer is made. It constantly self-improves the rate (with your choice to update or not). It requires that the pumps and manifold be the same, or the rate may change. It also requires that the pressure of the tap water is the same for any tap water fills. A constant pressure reducer can be placed on the tap water outlet to maintain a constant pressure.',
+      'You can change your choice under the ☰ Menu > Water and SPG Tabs.',
+      'A Water Profile in a Recipe can have some effect on how vessels are filled or not.'],
     start: ctx => waterPick(ctx.defaults?.waterTabs) },
 
   // Pre-Made Processes and Pre-Made Manifolds (OakBarn Brewery, 2026-12-08, his page): first the words, then the Manifold now; Yes: its

@@ -5020,6 +5020,11 @@ exothermic "Only in the beginning"). A Fermentor Control holds the beer at **one
 10. **Both programs:** the Panel's Properties, Vessel Device Builder and Brain; the BruControl Import makes ONE Fermentor Control
     from a heating Hysteresis (a plus OnOffset in BruControl) and a cooling Hysteresis (a minus OnOffset in BruControl) on the same probe, keeps the two
     outputs' names and Ports, takes the Setpoint, offsets and the longer of the two On delays, and lists it in the notes. Help 182.
+    When neither OnOffset says which (both 0, as when a Script moves their Targets: Heat 39.5, Cool 40.5), the names say it by fixed
+    rules: exactly one with Heat and exactly one with Cool, Chill, Freezer or Glycol on that probe (OakBarn Brewery, 2026-12-19: "why not
+    defaulted to dead band as there was both heating and cooling from the import"). The Setpoint is then half way between the two Targets
+    and each Offset half the gap (40, -0.5, +0.5). Names that say neither are left as two Hysteresis controls. The Setup Interview then
+    starts that fermentor's Method of Control on Dead Band (Rule 6.46).
 
 6.31 **Sleep, Windows Update and restarts** (OakBarn Brewery, 2026-11-12: "With a New Build, most people will likely start right on a
 PC Computer and not the Pi as the "Brain", so we need to fix the Sleep Issue and What Happens during an Update and Restart, or even a
@@ -5550,6 +5555,16 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
      BruControl name, but a name with the word BruControl in it starts as its ID + _Skynet (BR_Skynet), and follows the ID until it is
      typed in, since the Panel never shows that word (Rule 11.3). It follows the Panel's rule for an Interface name, and two Interfaces can't
      share one; Export says why when one is not right. Its Devices and the vessels' Ports follow the new name.
+14. **The motorized valves the Importer's file shows** (OakBarn Brewery, 2026-12-19, his 5.12 Manifold pictures: "This needs to be
+   modified if an Import is made"): with .brucfg Import ticked, the Manifold step's **Does it have valves in the Manifold?** starts on
+   **Yes**. When the file has motorized valves (its On / Off or PWM items the Importer marked as a valve; a Dual Throw pair, X_On + X_Off,
+   is one valve), the Motorized Valves page says above the question **"The Importer found N motorized valves. You can add more, but they
+   will also need to be physically wired into your system."** and asks **How many additional Motorized Valves?** (blank = none; From 0 to
+   30 minus N maximum). The answer kept is the total, the imported ones plus the additional ones. The vessels' own valves in the Interview
+   are Manual Valves, so every imported motorized valve counts as a Manifold valve. **How are the Motorized Valves operated?** starts on
+   **3 Wire on/off (2 Ports)** when every imported valve has its own Close Port; otherwise it is left for the brewer. Those two fill only
+   while blank, once each interview; anything picked is never changed.
+   (importValveItems / importValveWiring in public/setupinterview.js)
 
 6.47 **BruControl MEGA UniShield** (OakBarn Brewery, 2026-12-13: "Brucontrol sold some integrated Interface with Relay boards that had
 some limitations on output from the board to a port"; "People could buy a Unishield and it will work fine with skynet"; he picked "Warn
@@ -7548,6 +7563,8 @@ with their SPG Rate (seconds per gallon)").
   **SPG Calibrate** button. The interview makes them once its build is saved. Only what is not there yet is added; a Process of the
   same name with other words is never written over (Processes are shared by every Schema): the new one gets _2. A sample's own
   SPG_Calibrate that fills each vessel from the tap is used as it is.
+  The interview's Water page (OakBarn Brewery, 2026-12-19, his 5.6 picture) shows under its Tick Boxes a red Safety box (you, and not
+  Skynet, are always the Main Safety and Control; Safety First!), then his words on what each choice means.
 Help 250, 22 and 155. **Both programs:** the BruControl Import maps OakBarn Brewery's SPGal and Current Volume Globals later
 (Importer Sandbox, Change Pattern 2; the Importer build is on hold).
 
@@ -10814,3 +10831,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-19: Added Rule 16.19 The Brew House step panel (OakBarn Brewery, his drawing of the 3 Vessel Brew House Tab). The Step text and Advance label Text Widgets renamed wgt_TXT_Step~Text~Top_BH and wgt_TXT_Step~Next_BH, new wgt_TXT_Brew_BH and wgt_TXT_Step~Text~BTM_BH, big timers, the other items on the right side; a saved Schema gets it once (lib/steppanel.js). Help 100 (and French).
 - 2026-12-19: Rule 5.48 amended (OakBarn Brewery, his Manifold Grid picture: "Populate the grid based on the previous answers. This is Hot Side Only. If there are fermentors, create a Fermentor tab"; "if Pipes are chosen and the line is not straight check that an elbow or Tee is installed"; H and V keys in Hover Help): a grid with nothing drawn opens filled from the Setup Interview answers (vessels spread, Manual Valves two under each, Motorized under them, imported ones under their vessel, pumps on row 10) and 🪄 Fill from my answers; Hot Side and Fermentors tabs (the one Fermentors circle replaced), the Fermentors' grid built on the Fermentor Tab; a Pipe that turns gets an Elbow circle and three Pipes a Tee on the grid; H / V on the valve under the mouse, in its Hover Help. Help 254 (and French). Checked against both programs: Panel only (the BruControl Import makes no Manifold Grid).
 - 2026-12-19: Rule 4.5 changed (OakBarn Brewery's Build Tab menu markup; "use your list of 8 and draw a small image"): the Edit layout bar has five rows: row 2 = the Manifold Grid's pictures plus 8 Default items (one click puts it on the Build Tab); row 3 starts with 🗑 Delete, ↔ Horizontal, ↕ Vertical, ◀ Move, Move ▶; Tab settings ... Processes and the orange ? move to row 4. Help 82, Help 02 (and French).
+- 2026-12-19: Rule 16.15 bullet added (Setup Interview Water page: red Safety box and his words on each choice under the Tick Boxes, spelling corrected). Help 248 (and French). Checked against both programs: Panel only. (thread "Add your Water Tab text to Interview 5.6")
