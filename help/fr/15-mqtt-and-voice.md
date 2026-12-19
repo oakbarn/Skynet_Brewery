@@ -62,6 +62,16 @@ Le plus souvent, l'adresse du broker a changé : un routeur neuf ou remis à zé
 
 Un assistant vocal peut mal entendre « un virgule zéro cinq deux ». Un élément SG (Units SG, ou un Hydrometer en SG) prend des **points de densité** : « set OG to 52 » garde **1,052**. 1052 marche aussi.
 
+## Use Voice Commands
+
+**Use Voice Commands** (☰ Menu > Settings > MQTT and voice, aussi demandé juste après les Units dans le Setup Interview) dit si vous parlez à Skynet par Alexa, Google Home ou Siri.
+
+- **Coché (Oui) :** chaque Device et Widget montre sa **Voice Command**, qui commence comme son Label, et un nouveau commence avec son .API à Read & Control.
+- **Pas coché (Non) :** Skynet ne montre rien sur les Voice Commands. Il les garde pour vous en coulisse : chacune est le texte de son Label, et quand deux éléments ont le même Label, le second reçoit un numéro à la fin (**Red Pump 2**). L'Aide en parle toujours. Un nouvel élément commence avec son .API à Off.
+- **Passé à Oui plus tard :** une fenêtre liste chaque Voice Command à laquelle Skynet a ajouté un numéro (et celles que l'Importer n'a pas pu régler). Double-cliquez sur une ligne pour l'ouvrir ; sa case Voice Command est rouge jusqu'à ce que vous la changiez, ou la gardiez, et fassiez Save.
+
+L'Importer pose la même question, et sa réponse devient cette case quand Skynet ouvre son fichier.
+
 Chaque commande vocale intégrée, et les noms à ne pas donner à vos propres éléments, sont dans [Commandes vocales réservées](251-reserved-voice-commands).
 
 Le guide complet, avec la liste des sujets (topics) et la configuration d'Alexa, est `docs/MQTT_AND_VOICE.md`.
