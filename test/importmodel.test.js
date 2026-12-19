@@ -55,15 +55,18 @@ console.log('importmodel ok');
   const s1 = importSkyAsk(a, v, 'v1Heat');
   assert.equal(s1.text, 'Vessel 1 (HLT): tick Skynet Control? if the Interface will control it. Leave it unticked for Manual Control.');
   assert.match(s1.paras[0], /heater on a Port, so Skynet Control\? starts ticked/);
-  assert.match(importSkyAsk(a, v, 'v2Heat').paras[0], /starts unticked \(Manual Control\)/);
+  assert.match(importSkyAsk(a, v, 'v2Heat').paras[0], /^The import guessed that Mash Tun is heated by a Burner, but found no controls for it on a Port \(no gas valve and no Igniter\)\. So it is total Manual Control and Skynet Control\? starts unticked\.$/);
   assert.deepEqual(importSkyAsk(a, v, 'v2Heat').paras.slice(1), ['The Brewery Gas Burner is a Manual control on the Tab. You turn it on and off by hand.',
     'When a Process needs it, a pop-up asks you to set it, and waits for your Done. Skynet can not watch it for you.'], 'Manual explained as the unticked pop-up does');
-  assert.equal(s1.paras.length, 1, 'ticked: no Manual words');
+  assert.equal(s1.paras.length, 2, 'ticked: no Manual words');
+  assert.equal(s1.tick, true);
+  assert.match(s1.paras[1], /^This means that Skynet can control the HLT (Burner|Electric Element) by a Process \(script\)\.$/, 'the kind of control named');
+  assert.equal(importSkyAsk(a, v, 'v2Heat').tick, false);
   assert.equal(importSkyAsk(a, v, 'v3Heat'), null, 'Not Heated: no Skynet Control question');
   assert.equal(importSkyAsk(a, v, 'v1Use'), null, 'only on How is Vessel n heated?');
   assert.equal(importSkyAsk({ ...a, v1Label: 'My pot' }, v, 'v1Heat'), null, 'a vessel not from the import');
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.match(app, /setupPop\('blue', sky\.text, \[\['✔ Acknowledge', true, 'primary'\]\], \{ paras: sky\.paras \}\)/);
+  assert.match(app, /setupPop\('blue', sky\.text, \[\['✔ Acknowledge', true, 'primary'\]\], \{ paras: skyTickParas\(sky\) \}\)/);
   console.log('import Skynet Control pop-up tests passed');
 }
 // 10B. Igniter Hand Lit (No Safety) (OakBarn Brewery, 2026-12-18): a choice of its own, no Igniter row; a burner the Scripts say is lit by
@@ -108,6 +111,9 @@ console.log('importmodel ok');
   assert.equal(f1.text, 'Fermentor 1 (Fermenter 1): tick Skynet Control? if the Interface will control it. Leave it unticked for Manual Control.');
   assert.ok(f1.paras.some(p => /Method of Control starts on Dead Band/.test(p)));
   assert.equal(f1.paras.at(-1), S.DEAD_BAND_WORDS, 'Dead Band explained');
+  assert.ok(f1.paras.includes('This means that Skynet can control the Fermenter 1 Glycol Jacket by a Process (script).'), 'fermentor: its cooling named');
+  assert.equal(S.skyMeans('HLT Burner', 'Burner'), 'This means that Skynet can control the HLT Burner by a Process (script).', 'no Burner Burner');
+  assert.equal(S.skyMeans('Big Mac', 'Electric Element'), 'This means that Skynet can control the Big Mac Electric Element by a Process (script).');
   assert.deepEqual(S.importFermAsk(a, rows, 'f2Cool').fill, {}, 'nothing found: nothing set');
   assert.equal(S.importFermAsk(a, rows, 'f3Cool'), null);
   assert.equal(S.importFermAsk(a, rows, 'f1Type'), null);

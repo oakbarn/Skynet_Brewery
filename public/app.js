@@ -41,7 +41,7 @@ import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { SHIELDS, shieldFits, shieldSave, shieldWarning, RUN_AMPS_TIP } from './unishield.js';      // the BruControl MEGA UniShield (Rule 6.47)
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, startTabFor, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, cloneName, cloneNumber, widgetTypeId, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe, entryMetric, otherUnits } from './recipeinterview.js';
-import { useDefaultOf, vesselCountOf, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfFirst, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, buildNameStart, buildNameCheck, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, INCH_FRACTIONS, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, endWords, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, mfValvesOf, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, GAS_BURNER_PICS, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, HAND_LIT, HAND_LITS, IGNITER_PICKS, nextExtraProbe, mfPlanOf, onePotFill, onePotStart, PLAN_FIXED, PLAN_FIXED_TIP, vesselBoxClean, processPickRows, processPickMissing, designationPops, importHotVessels, importFermVessels, importVesselWords, importPumpItems, importPumpWords, importPumpOf, importLeft, importAskFor, importSkyAsk, importFermAsk, importPickAnswers, aioRolesOf, aioPumpOf, aioHasPump, AIO_PUMP_MODEL, startOverDefaults, START_OVER_WARN, START_OVER_PARAS, START_OVER_TIP } from './setupinterview.js';
+import { useDefaultOf, vesselCountOf, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfFirst, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, buildNameStart, buildNameCheck, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, INCH_FRACTIONS, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_TRY_TIP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, endWords, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, GAS_BURNER_PICS, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, HAND_LIT, HAND_LITS, IGNITER_PICKS, nextExtraProbe, mfPlanOf, onePotFill, onePotStart, PLAN_FIXED, PLAN_FIXED_TIP, vesselBoxClean, processPickRows, processPickMissing, designationPops, importHotVessels, importFermVessels, importVesselWords, importPumpItems, importPumpWords, importPumpOf, importLeft, importAskFor, importSkyAsk, importFermAsk, importPickAnswers, aioRolesOf, aioPumpOf, aioHasPump, AIO_PUMP_MODEL, startOverDefaults, START_OVER_WARN, START_OVER_PARAS, START_OVER_TIP , mfValvesOf } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -20872,26 +20872,34 @@ function setupPop(color, text, buttons, { paras, side } = {}) {
     p._btnOrder = true; document.body.append(p); p.showModal();
   });
 }
+// the Skynet Control? pop-up of a vessel or fermentor from the import: the Skynet Control? Tick Box as the page shows it (a picture of it, it
+// changes nothing) after the line saying what the import found (OakBarn Brewery, 2026-12-19, his HLT picture)
+function skyTickParas(ask) {
+  if (typeof ask.tick !== 'boolean' || !ask.paras.length) return ask.paras;
+  const chip = h('span', { class: 'setupSkyChip', 'aria-hidden': 'true' }, 'Skynet Control?', h('input', { type: 'checkbox', tabindex: '-1', onclick: e => e.preventDefault(), ...(ask.tick ? { checked: true } : {}) }));
+  return [[ask.paras[0], ' ', chip], ...ask.paras.slice(1)];
+}
 // Which imported vessel is Vessel n (OakBarn Brewery, 2026-12-15, his 4.2 picture: "a DDLB pops up on which one to choose for vessel 1 and
 // so on until all are chosen"): a drop down starting on Choose, the imported vessels not picked yet, and None (a vessel not from the import). Resolves the picked
-// vessel, or null (None, ✕ or Close: nothing filled in)
-function importVesselPop(n, left) {
+// vessel, or null (None, ✕ or Close: nothing filled in). must: no Close, no ✕, no None and Esc does nothing, a vessel has to be picked
+// (OakBarn Brewery, 2026-12-19: Close only when there are more vessels than imported vessels left to pick)
+function importVesselPop(n, left, must) {
   return new Promise(res => {
     const p = h('dialog', { class: 'miniDlg setupPop blue', 'data-nomenu': '' }), end = v => { p.close(); p.remove(); res(v); };
     const sel = h('select', { class: 'setupImpPick', title: 'The vessel from your .brucfg import that is this vessel' },
-      h('option', { value: '' }, 'Choose'), ...left.map((v, i) => h('option', { value: String(i) }, v.label)), h('option', { value: 'new' }, 'None'));
+      h('option', { value: '' }, 'Choose'), ...left.map((v, i) => h('option', { value: String(i) }, v.label)), ...(must ? [] : [h('option', { value: 'new' }, 'None')]));
     const ok = h('button', { type: 'button', class: 'primary', disabled: true, title: 'Fill in this vessel from the one picked. None: this vessel is not from the import', onclick: () => end(sel.value === 'new' ? null : left[+sel.value] ?? null) }, '⛔ OK');
     // ⛔ OK until a vessel is picked, then ✔ OK (his 4.2 picture, 2026-12-17)
     sel.onchange = () => { ok.disabled = !sel.value; ok.textContent = sel.value ? 'OK' : '⛔ OK'; };
     sel.onkeydown = e => { if (e.key === 'Enter' && sel.value) { e.preventDefault(); ok.click(); } };
-    p.append(h('div', { class: 'bar' }, h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' },
+    p.append(...(must ? [] : [h('div', { class: 'bar' }, h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' },
         h('button', { type: 'button', title: 'Close: nothing is filled in', onclick: () => end(null) }, 'Close'),
-        h('button', { type: 'button', class: 'boxX', title: 'Close', 'aria-label': 'Close', onclick: () => end(null) }, '✕'))),
+        h('button', { type: 'button', class: 'boxX', title: 'Close', 'aria-label': 'Close', onclick: () => end(null) }, '✕')))]),
       // his words under the question, and OK beside the drop down (OakBarn Brewery, 2026-12-17, his 4.2 picture)
       h('p', { class: 'setupPopText' }, `Which vessel from your .brucfg import is Vessel ${n}?`),
       h('p', { class: 'setupPopPara' }, `Choose which vessel you want for Vessel ${n}. Some items are prefilled based on your answers in the Import. Click OK after you choose.`),
       h('p', { class: 'setupImpRow' }, sel, ok));
-    p.addEventListener('cancel', ev => { ev.preventDefault(); end(null); });
+    p.addEventListener('cancel', ev => { ev.preventDefault(); if (!must) end(null); });
     p._btnOrder = true; document.body.append(p); p.showModal(); sel.focus();
   });
 }
@@ -21024,6 +21032,9 @@ async function setupInterview({ first = false, fresh = false } = {}) {
     // (OakBarn Brewery, 2026-12-01: "if a user clicked the Help Language from page 2.2, could closing the Help return the user to where he
     // jumped to help from" - "Yes")
     let langFrom = null;
+    // 1.3's Try it row: the box ticked there (-1 none) and whether its blue pop-up was Acknowledged; never saved, and back to not ticked
+    // once the page is left (OakBarn Brewery, 2026-12-19: "The Selection is mandatory and resets to not clicked after leaving the dialog")
+    let tickTry = -1, tickAck = false;
     // pages the Importer's file filled in completely: Next ▶ goes past them (OakBarn Brewery, 2026-12-14, picked "One exception: imported
     // pages" to No Auto Skip); ◀ Back and the step strip still open them
     const importFilled = new Set(Array.isArray(ctx.defaults?.importFilled) ? ctx.defaults.importFilled : []);
@@ -21120,6 +21131,7 @@ async function setupInterview({ first = false, fresh = false } = {}) {
       // 2026-12-14: "I thought I did set them so lost somewhere"; Vessel 4 on, or a Vessel 1 used for Other, guessed blank and cleared it)
       if (/^v\d+Use$/.test(q?.id || '') && !useSeeded.has(q.id) && (a[q.id] == null || a[q.id] === '')) { useSeeded.add(q.id); const u = useDefaultOf(a, +q.id.slice(1, -3)); if (u !== null) { a[q.id] = u; if (u) ticked.set(q.id, u); else ticked.delete(q.id); persist(); } }
       if (at < 0) return drawIntro(qs);
+      tickTry = -1;
       // a joined branch has no page of its own: its words are on its first question's page
       if (joinedBranch(qs, at + 1) === q) { at++; return draw(); }
       // a paired row has no page of its own: it is on the page of the row before it
@@ -22152,19 +22164,19 @@ async function setupInterview({ first = false, fresh = false } = {}) {
       const q = shownQuestions(a, ctx)[at], ask = a.potKind === 'import' ? importAskFor(a, ctx.importVessels, q?.id) : null;
       if (impPage !== q?.id) impPage = null;
       if (ask && !impPage) { impPage = q.id; const n = ask.n;
-        setTimeout(async () => { const v = await importVesselPop(n, ask.left); if (!v || !d.open) return;
+        setTimeout(async () => { const v = await importVesselPop(n, ask.left, ask.must); if (!v || !d.open) return;
           const c = importPickAnswers(v, n, a); Object.assign(a, c);
           for (const id of Object.keys(c)) { skipped.delete(id); if (/(Heat|Use)$/.test(id)) { ticked.set(id, c[id]); useSeeded.add(id); } }
           persist(); draw(); }, 120); }
       // How is Vessel n heated? for a vessel from the import: a blue pop-up with ✔ Acknowledge on Skynet Control (2026-12-18), each time the page opens
       const sky = a.potKind === 'import' && !ask ? importSkyAsk(a, ctx.importVessels, q?.id) : null;
       if (skyPage !== q?.id) skyPage = null;
-      if (sky && !skyPage) { skyPage = q.id; setTimeout(() => { if (d.open) setupPop('blue', sky.text, [['✔ Acknowledge', true, 'primary']], { paras: sky.paras }); }, 120); }
+      if (sky && !skyPage) { skyPage = q.id; setTimeout(() => { if (d.open) setupPop('blue', sky.text, [['✔ Acknowledge', true, 'primary']], { paras: skyTickParas(sky) }); }, 120); }
       // How is Fermentor n cooled? for a fermentor from the import: its Skynet Control? and Dead Band set from the import once each interview, and
       // the blue pop-up with ✔ Acknowledge on Skynet Control and Dead Band each time the page opens (2026-12-18, his 4.25 picture)
       const fsky = a.potKind === 'import' ? importFermAsk(a, ctx.importVessels, q?.id) : null;
       if (fsky && !fermFilled.has(fsky.n) && Object.keys(fsky.fill).length) { fermFilled.add(fsky.n); Object.assign(a, fsky.fill); persist(); setTimeout(draw, 0); }
-      else if (fsky && !skyPage) { skyPage = q.id; setTimeout(() => { if (d.open) setupPop('blue', fsky.text, [['✔ Acknowledge', true, 'primary']], { paras: fsky.paras }); }, 120); }
+      else if (fsky && !skyPage) { skyPage = q.id; setTimeout(() => { if (d.open) setupPop('blue', fsky.text, [['✔ Acknowledge', true, 'primary']], { paras: skyTickParas(fsky) }); }, 120); }
       return r; };
     // 🔄 Start Over and Import File: one warning, then every answer is emptied (saved on the Brain at once) and the interview opens again,
     // fresh, on the Importer's newest file; ◀ Keep my answers (or ✕) changes nothing
@@ -22205,11 +22217,15 @@ async function setupInterview({ first = false, fresh = false } = {}) {
     };
     const drawIntro = qs => {
       d.querySelector('.setupGuideArrow')?.remove();
+      // 1.3: Next ▶ and Skip ⛔ until a Try it box is ticked (OakBarn Brewery, 2026-12-19: "Trying is mandatory"); nothing is saved
+      const mustTry = page => page === 'tick' && tickTry < 0;
+      if (SETUP_INTRO[at + SETUP_INTRO.length] !== 'tick') tickTry = -1;
       const go = n => { at = n; draw(); }, start = () => go(at < -1 ? at + 1 : builtLock ? 0 : nextOpen(qs, answered)), page = SETUP_INTRO[at + SETUP_INTRO.length];
       // 1.3 to 1.5 in a bigger font too (OakBarn Brewery, 2026-12-01, his 1.3 picture: "On this page use a bigger font in the text in the Body")
       body.classList.toggle('setupIntroBig', ['tick', 'drop', 'hot'].includes(page));
       // Next ▶ has the focus, so Enter goes on
-      const nextBtn = h('button', { type: 'button', class: 'primary', onclick: start }, 'Next ▶'); setTimeout(() => nextBtn.focus());
+      const tryLock = mustTry(page), noTry = () => h('button', { type: 'button', class: 'primary setupNoSkip setupNo', 'aria-disabled': 'true', title: SETUP_TRY_TIP }, 'Next ▶');
+      const nextBtn = tryLock ? noTry() : h('button', { type: 'button', class: 'primary', onclick: start }, 'Next ▶'); if (!tryLock) setTimeout(() => nextBtn.focus());
       const firstOf = s => { const i = qs.findIndex(x => x.step === s && !isGreen(x, qs, answered)); return i < 0 ? Math.max(0, qs.findIndex(x => x.step === s)) : i; };
       stripBox.replaceChildren(h('ol', { class: 'nsiSteps' }, ...SETUP_STEPS.map(s => stepShut(s, qs) ? h('li', { class: 'setupNoSkip setupNoStep', title: shutTip(s) }, s)
         : h('li', { class: stepGreen(s, qs, answered) ? 'done' : '', style: 'cursor:pointer', title: 'Go to this step', onclick: () => { if (s === 'Help Language') langFrom = at; go(s === 'Done' ? qs.length : firstOf(s)); } }, s))));
@@ -22220,18 +22236,22 @@ async function setupInterview({ first = false, fresh = false } = {}) {
         page === 'welcome' ? h('button', { type: 'button', class: 'setupNoSkip setupNo', 'aria-disabled': 'true', title: 'This is the first page.' }, '◀ Back')
           : h('button', { type: 'button', title: 'The page before', onclick: () => go(at - 1) }, '◀ Back'),
         // Skip works here: it goes on like Next ▶ (OakBarn Brewery, 2026-11-27: "Leave all the Menu Items at the top active")
-        h('button', { type: 'button', title: 'Go on, like Next ▶.', onclick: start }, 'Skip'),
+        tryLock ? h('button', { type: 'button', class: 'setupNoSkip setupNo', 'aria-disabled': 'true', title: SETUP_TRY_TIP }, 'Skip')
+          : h('button', { type: 'button', title: 'Go on, like Next ▶.', onclick: start }, 'Skip'),
         h('span', { class: 'dlgBtnGroup' }, nextBtn, ...closeBtns(qs)));
       title.textContent = SETUP_INTRO_NUMS[page] ? `Setup Interview: ${SETUP_INTRO_NUMS[page]}` : 'Setup Interview';
-      const proceed = h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', h('button', { type: 'button', class: 'primary', onclick: start }, 'Next ▶'));
+      const proceed = h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', tryLock ? noTry() : h('button', { type: 'button', class: 'primary', onclick: start }, 'Next ▶'),
+        ...(tryLock ? [h('span', { class: 'setupMustTry' }, SETUP_TICK.mustTry)] : []));
       // a button as it looks on the bar; no: true puts the ⛔ Do Not Enter sign on it
       // ['⛔', 'sign']: the Do Not Enter sign on its own; [t, true, 'primary']: a blue button with the ⛔
       const look = ([t, x, y]) => x === 'sign' ? h('span', { class: 'setupGuideSign' }, t)
         : h('span', { class: 'setupLook' + (x === 'primary' || y === 'primary' ? ' primary' : '') + (x === true ? ' setupNo' : '') }, t);
-      // a row of Tick Boxes (screen 3): the first row can be tried (a click ticks one), the second shows one ticked
-      const ticks = (on, live) => { const row = h('div', { class: 'setupTicks' }, ...SETUP_TICK.boxes.map((t, i) => h('label', { class: 'setupTick' }, h('span', {}, t),
-        live ? (b => i === SETUP_TICK.ticked ? h('span', { class: 'setupTickAt' }, b, clickPointer()) : b)(h('input', { type: 'checkbox', onchange: e => { for (const c of row.querySelectorAll('input')) if (c !== e.target) c.checked = false; } }))
-          : h('span', { class: 'setupTickBox' }, i === on ? '✔' : ''))));
+      // a row of Tick Boxes (screen 3): the first row shows where to click, the second shows one ticked, the third (live) is tried: a
+      // click ticks one (only one), and Next ▶ goes on once one is ticked (2026-12-19, his 1.3 picture)
+      const ticks = (on, live, ptr) => { const row = h('div', { class: 'setupTicks' }, ...SETUP_TICK.boxes.map((t, i) => h('label', { class: 'setupTick' }, h('span', {}, t),
+        live ? h('input', { type: 'checkbox', ...(i === tickTry ? { checked: true } : {}), onchange: e => { for (const c of row.querySelectorAll('input')) if (c !== e.target) c.checked = false;
+          tickTry = e.target.checked ? i : -1; tickAck = false; draw(); setTimeout(() => d.querySelectorAll('.setupTryRow input')[i]?.focus()); } })
+          : (b => ptr && i === SETUP_TICK.ticked ? h('span', { class: 'setupTickAt' }, b, clickPointer()) : b)(h('span', { class: 'setupTickBox' }, i === on ? '✔' : '')))));
         return row; };
       // the CLICK pointer, its tip inside the box it points at (OakBarn Brewery, 2026-11-27: "Click arrow needs to be in the box"); a
       // click goes through it to the box
@@ -22272,7 +22292,12 @@ async function setupInterview({ first = false, fresh = false } = {}) {
           return [was, h('div', { class: 'setupDropTry' }, pickIt, h('span', { class: 'setupHintArrow' }, '⬅'), h('b', {}, D.tryIt))]; })(), proceed);
       else if (page === 'tick') body.replaceChildren(h('p', { class: 'setupGuideIntro' }, SETUP_TICK.intro), h('div', { class: 'setupGuideIntro setupDropTry' }, (l => { l.addEventListener('click', () => fieldTip(SETUP_TICK.ask, SETUP_TICK_HELP)); return l; })(h('span', { class: 'tipLbl', 'data-help': SETUP_TICK_HELP }, SETUP_TICK.ask)),
           h('span', { class: 'setupHintArrow' }, '⬅'), h('span', { class: 'setupTickHint' }, SETUP_TICK.hint)),
-        ticks(-1, true), h('div', { class: 'setupClick' }), ticks(SETUP_TICK.ticked, false), proceed);
+        h('div', { class: 'setupTryWrap' }, ticks(-1, false, true), h('div', { class: 'setupClick' }), ticks(SETUP_TICK.ticked, false),
+          h('div', { class: 'setupTryRow' }, ticks(-1, true), ...(tickTry < 0 ? [h('div', { class: 'setupDropTry setupTryHint' }, h('span', { class: 'setupHintArrow' }, '⬅'), h('b', {}, SETUP_TICK.tryIt))] : [])),
+          // the blue pop-up of the box ticked, beside the rows; it does not stop Next ▶ (his pictures: "Click Acknowledge or Next")
+          ...(tickTry >= 0 && !tickAck ? [(P => h('div', { class: 'setupTryPop', role: 'status' }, h('p', {}, P.text),
+            h('img', { src: '/media?path=' + encodeURIComponent(P.pic), alt: '' }), h('p', {}, SETUP_TICK.popTry),
+            h('button', { type: 'button', onclick: () => { tickAck = true; draw(); } }, '✔ Acknowledge')))(SETUP_TICK.pops[tickTry])] : [])), proceed);
       // the Welcome page body in a bigger font, down to just above Click to proceed (OakBarn Brewery, 2026-12-01, his 1.1 picture)
       else if (page === 'welcome') body.replaceChildren(h('div', { class: 'setupWelcomeNote' }, SETUP_WELCOME.note), ...SETUP_WELCOME.paras.map(t => h('p', { class: 'setupWelcomeText setupWelcomeBig' }, t)), welcomeSound(), proceed);
       // 1.2, the button guide: bigger text, and a red arrow from its first line up to the buttons (OakBarn Brewery, 2026-12-01, his 1.2 picture)
