@@ -26,5 +26,8 @@
  "Manifold_Fill_HLT": "k77541f84901a3975",
  "Manifold_Fill_Mash_tun": "kc0b00c0435a0ea0c",
  "SPG_Calibrate": "kb7e2db5e3067fd7e",
- "BrewDay_New": "k056e836d0585c8ae"
+ "BrewDay_New": "k056e836d0585c8ae",
+ "Manifold_Move_Hot_liquor_tank_to_Boil_kettle": "k7f1d18a89b63b1e6",
+ "Manifold_Move_Hot_liquor_tank_to_Mash_tun": "k352a6960ef99c5ff",
+ "Manifold_Move_Mash_tun_to_Boil_kettle": "kdf7e848518b52e48"
 }

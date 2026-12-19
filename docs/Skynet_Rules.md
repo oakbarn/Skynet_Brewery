@@ -2454,7 +2454,7 @@ Temperature is Analog Dial Gauge on vessel 1. That becomes the default and probe
 2026-12-06, his 4.5 picture: "Focus Order 3A. Drain Valve (mandatory), if there is a Tangential outlet 5A. Tangential Valve (mandatory),
 4. Temperature, if 4. Temperature is left as Electronic 4A. Probe Type (mandatory). All become defaults 3A, 4, 5A, 4A. Ask the default
 Question"): on every vessel box, 3A. Drain Valve, 4. Probe Type and 5A. Tangential Valve (with a Tangential Inlet) must be
-picked off Choose before Next (Open IP is a pick); Next names the first one left in red and focuses it. The box opens on the first one still empty (the Label
+picked off Choose before Next (Open IP is a pick); Next names the first one left in red and focuses it. With a Sparge Arm, **11A. Sparge Return** is a must too, and with a Steam Slayer, **12A. Steam Slayer IP** (ADDED 2026-12-19, OakBarn Brewery, his 4.12 picture: "sparge Return Mandatory when a Sparge Arm. Steam slayer Mandatory when there is one"): both start on Choose and glow red until picked ((none) is a pick for 11A). The box opens on the first one still empty (the Label
 first while it is blank) and each pick moves the focus on in that order; then 3B. False Bottom (after 3A) and, with a Sparge Return,
 11A. Sparge Return and 11B. Temperature Probe (his Vessel 2 picture: "Focus Order 3B. False Bottom, if Sparge Check Box is
 checked 11A Sparge Return, 11B. Temperature Probe"). The Tab key goes the same way as Enter (OakBarn Brewery, 2026-12-13, his Vessel # 2 picture: "if a vessel has a sparge Arm those fields should get focus before the next button"; "Both should work the same"; "Except on Next or save type button. Tab changes focus only on a button"): Tab in a field of the focus order goes to the next one shown, after the last to Next ▶; Shift+Tab goes back; on Next ▶ Enter presses it and Tab only moves the focus, back to the first one in the order; a field not in the order keeps the page's own Tab order. The order (OakBarn Brewery, 2026-12-13, his Vessel # 3 HLT picture, typos fixed: "focus goes 3A, then through 10. How Heated and Method, then Steam Slayer if installed, then Sparge Arm if installed, then Next"): 3A. Drain Valve always (even once picked), 3B. False Bottom (a Mash Tun), 4. Probe Type and 5A. Tangential Valve while on Choose, 10. How Heated, its Method (a Heating Element), 10A. Gas (a Gas Burner), 12A. Steam Slayer IP, 11A. Sparge Return, 11B. Temperature Probe, then Next ▶. A must already picked is passed by (OakBarn Brewery, 2026-12-06, his Sparge Return picture, typos fixed: "If Outlet is checked and 3A is Choose, 3A. Drain Valve
@@ -5564,6 +5564,8 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
    are Manual Valves, so every imported motorized valve counts as a Manifold valve. **How are the Motorized Valves operated?** starts on
    **3 Wire on/off (2 Ports)** when every imported valve has its own Close Port; otherwise it is left for the brewer. Those two fill only
    while blank, once each interview; anything picked is never changed.
+   An import whose file has **no** motorized valves skips How many Motorized Valves? (the answer is 0), so How are the Motorized Valves
+   operated? is skipped too (OakBarn Brewery, 2026-12-19, his 5.12 test: "if none, skip"; importNoValves).
    (importValveItems / importValveWiring in public/setupinterview.js)
 
 6.47 **BruControl MEGA UniShield** (OakBarn Brewery, 2026-12-13: "Brucontrol sold some integrated Interface with Relay boards that had
@@ -7193,6 +7195,9 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
 - **It starts with Welcome pages** (Fritz, 2026-11-06: "Welcome is Page 1, Similarities and differences are Page 2"; more pages
   may come): **Page 1** is just the welcome; **Page 2** explains what stays the same and what is different between BruControl
   and Skynet, and how the Importer guides the brewer through the import.
+  Page 2 opens with a red **Safety box** (OakBarn Brewery markup, 2026-12-19, spelling corrected): "You, and not Skynet, are always
+  the Main Safety and Control! Skynet can assist in some cases, but you remain the Sole Responsible Party for the Safety and Control
+  of YOUR Brewery. Safety First!", the same words and look as the Setup Interview's Water page (Rule 16.15).
 - **Page 3 is the Starting dialog, the config file picker** (Fritz, 2026-11-06). **Browse for the config file** opens Windows' Open box in Documents\BruControl, where BruControl keeps it, showing only `.brucfg` files (Fritz, 2026-11-06: "use a browse to get the desired .brucfg"). It also shows BruControl's **backups** (`.bak`, for example `default.brucfg.20260615.bak`), which are the same config file inside (Fritz, 2026-11-07: "allow and import from a .bak file which is the same as the brucfg file"); they are listed **first**, newest first, before the config files (`.brucfg`) (Fritz, 2026-11-08: "look in Documents\BruControl\Config Backup for .bak files First but also a second list of .brucfg type"), marked *backup* with their date, also the ones in BruControl's own **Config Backup** folder (`Documents\BruControl\Config Backup`, Fritz 2026-11-07, where BruControl keeps them), and import the same way (the Import Copy is a plain `.brucfg`, and the Schema is named `<config>_Backup_YYYY-MM-DD`). It looks **only in Documents\BruControl** first and **lists the config files** there, newest first.
   BruControl may keep a default config there too; it is listed and marked as BruControl's default. If no config file is there
   (or only the default one), the user is asked to **point to the folder** that holds theirs (Fritz, 2026-11-06). Clicking a file
@@ -7565,6 +7570,19 @@ with their SPG Rate (seconds per gallon)").
   SPG_Calibrate that fills each vessel from the tap is used as it is.
   The interview's Water page (OakBarn Brewery, 2026-12-19, his 5.6 picture) shows under its Tick Boxes a red Safety box (you, and not
   Skynet, are always the Main Safety and Control; Safety First!), then his words on what each choice means.
+- **Vessel to Vessel grid on the Water Tab** (OakBarn Brewery, 2026-12-19, Interview 5.6: "Water Tab. This Creates a grid for Vessel
+  to Vessel transfer were you can provide a time for the transfer to take place"; "It can be vessel to vessel"): under the Fill
+  buttons, a row per From vessel and a column per To vessel, one Process Widget for each pair with a Transfer Profile row (none where a
+  vessel meets itself), each with its own Override (Rule 16.11) in one spot under the grid, shown only while its own transfer runs.
+  **Water Tab only:** the button asks the minutes (`gV_Transfer_Minutes`) and runs **`transfer_time "Row", minutes`**: the row's
+  Manifold Set, its check and its pump, as `transfer`, for that long, with no volumes asked, no Measured Volume and no rate learned.
+  **Water Tab and SPG Tab:** it asks how much and runs `transfer`, like a Fill button. The 3 Vessel 1 Pump sample and the default
+  Schema have it for their three vessel to vessel rows.
+- **Heat at a time on the Water Tab** (OakBarn Brewery, 2026-12-19: "we will build in a C Delay of when to start but only for an
+  electric heater to start"; picked a Water Tab button and a clock time): right of the grid, a **Heat** Process Widget for each vessel
+  with an electric element built in (gas burners are not offered), with its Override under them. It asks the time of day
+  (`gT_Heat_Start`, 24 hour) and the temperature (`gV_Heat_Temp`, in the Units), waits with **`wait_until`** (a time of day, tomorrow
+  when it has passed today; a datetime; runs like a sleep, so Override starts it now), then sets the element's setpoint and turns it on.
 Help 250, 22 and 155. **Both programs:** the BruControl Import maps OakBarn Brewery's SPGal and Current Volume Globals later
 (Importer Sandbox, Change Pattern 2; the Importer build is on hold).
 
@@ -9605,6 +9623,10 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-19: Rule 15.4 bullet added (OakBarn Brewery markup of the Importer's page 2: the red "Safety First!" box): page 2 of the Importer opens with the red Safety box, same words and look as the Setup Interview's Water page. Help 143 (and French). Checked against both programs: the Panel already has it (Setup Interview Water page); Importer only.
+- 2026-12-19: Rule 2.81 vessel box musts extended (OakBarn Brewery, his 4.12 picture: "sparge Return Mandatory when a Sparge Arm. Steam slayer Mandatory when there is one"): 11A. Sparge Return (with a Sparge Arm) and 12A. Steam Slayer IP (with a Steam Slayer) start on Choose, glow red and stop Next until picked. Help 248 (and French). Checked against both programs: Panel only.
+- 2026-12-19: Rule 16.15 bullet added (OakBarn Brewery: "we will build in a C Delay of when to start but only for an electric heater to start"; picked a Water Tab button and a clock time): a Heat button on the Water Tab for each vessel with an electric element asks the time of day and the temperature, waits with the new `wait_until`, then heats. The 3 Vessel 1 Pump sample and the default Schema have it (HLT, Boil kettle). Help 22, 250 (and French). Checked against both programs: Panel only.
+- 2026-12-19: Rule 16.15 bullet added (OakBarn Brewery, Interview 5.6: "Water Tab. This Creates a grid for Vessel to Vessel transfer were you can provide a time for the transfer to take place"; "It can be vessel to vessel"): the Water Tab gets a Vessel to Vessel grid of Process Widgets under the Fill buttons, a row per From vessel and a column per To vessel, each with its Override; Water Tab only asks the minutes and runs the new `transfer_time "Row", minutes` (no volumes, no rate learned); with the SPG Tab it asks how much and runs `transfer`. The 3 Vessel 1 Pump sample and the default Schema have it. Help 22, 250 (and French). Checked against both programs: Panel only (the BruControl Import makes no Water Tab).
 - 2026-12-19: Rule 6.46 point 10 changed (OakBarn Brewery, his HLT picture of the Vessel 1 (HLT): tick Skynet Control? pop-up: "This means that Skynet can control the HLT Burner by a Process (script)."; "On all vessel choices. Make the Popup smarter as to the type of Control (Burner, Electric, ...)"): the import's Skynet Control? pop-ups (vessels and fermentors) show the Tick Box as the import set it and, when ticked, say what Skynet can control by a Process, named by kind (Burner, Electric Element, Glycol Jacket ...). Help 248 (and French). Checked against both programs: Panel only.
 - 2026-12-19: Rule 6.46 point 10 changed (OakBarn Brewery, his picture of the Which vessel from your .brucfg import is Vessel 1? pop-up with Close crossed out: "the Vessel # are same as the imported choices there can be no close. And if the remaining vessel = imported choices not selected, then no close. Close only when there are more vessels than remaining import choices"): while the vessels not yet matched are no more than the imported vessels left, the pop-up has no Close, no ✕ and no None, and Esc does nothing. Help 248 (and French). Checked against both programs: Panel only (the Importer only writes the file).
 - 2026-12-19: Rule 1.32 bullet added (OakBarn Brewery: "timer the bottom actions only appear on hover and then you can click", "Hover help on label"): a Timer's ▶ ■ ↺ Set buttons show only while the mouse is on it (a tap on phones and tablets), and its Label has Hover Help. Help 92 (and French). Checked against both programs: Panel only (the BruControl Import builds no buttons).
