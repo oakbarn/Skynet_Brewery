@@ -108,6 +108,7 @@ Every box on the Recipe tab and its Daughter Tabs is a **Skynet_Field**: it has 
 | Pitch At | `skn_rcp_Pitch_Temp` |
 | Grain Ratio | `skn_rcp_Grain_Ratio` |
 | Waters: Water Profile | `skn_rcp_Water_Profile` |
+| Waters: Target water | `skn_rcp_Water_Target` |
 | MASH: Mash Profile | `skn_rcp_Mash_Profile` |
 | Hops tab: how many hop lines | `skn_rcp_Hop_Count` |
 
@@ -248,9 +249,17 @@ Skynet_Fields: `skn_rcp_Mash_Profile`, `skn_rcp_Mash_Step_N_Name`, `skn_rcp_Mash
 
 ## The Waters tab
 
-Pick the **Water Profile**. It starts with **Tap Water** (your own water, ☰ Menu > Default settings > Tap Water). Its minerals show after the distilled or RO cut (Calcium, Magnesium, Sodium, Sulfate, Chloride, Bicarbonate, in ppm), with the **% Distilled / RO**, the **SO4 : Cl** ratio (above 2 crisp and hoppy, below 1 round and malty) and the **pH**. They are read only here; change the profile on ☰ Menu > Water Profile. Below them are the waters the recipe file listed.
+Water is never a must: a Recipe with nothing picked here brews with your Tap Water.
 
-Skynet_Fields: `skn_rcp_Water_Profile`, `skn_rcp_Water_Ca`, `skn_rcp_Water_Mg`, `skn_rcp_Water_Na`, `skn_rcp_Water_SO4`, `skn_rcp_Water_Cl`, `skn_rcp_Water_HCO3`, `skn_rcp_Water_Distilled_Pct`, `skn_rcp_Water_SO4_Cl`, `skn_rcp_Water_PH`.
+**Your water** is the water you brew with. It starts with **Tap Water** (your own water, ☰ Menu > Default settings > Tap Water). Its minerals show after the distilled or RO cut (Calcium, Magnesium, Sodium, Sulfate, Chloride, Bicarbonate, in ppm), with the **% Distilled / RO**, the **SO4 : Cl** ratio (above 2 crisp and hoppy, below 1 round and malty) and the **pH**. They are read only here; change the profile on ☰ Menu > Water Profile.
+
+**Target water** is the water the beer should be brewed with. It starts on **None**. Pick a Skynet Template for the style (Balanced, Pale Ale Hoppy, Malty, Pilsen, Burton on Trent, Dublin, Munich, London ...) or one of your own, or pick **This Recipe's own** and type the numbers right here. A Template shows read only; **⧉ Copy into this Recipe** makes its numbers the Recipe's own to change. **💾 Save as Template** keeps the Recipe's own numbers as a Water Profile with the name you give it, so any Recipe can pick it.
+
+Under the Target, each **... to go** box is the Target minus your water: a + number needs more of that mineral (brewing salts such as gypsum or calcium chloride add it), a - number needs less (cut with more distilled or RO water).
+
+Below them are the waters the recipe file listed.
+
+Skynet_Fields: `skn_rcp_Water_Profile`, `skn_rcp_Water_Ca`, `skn_rcp_Water_Mg`, `skn_rcp_Water_Na`, `skn_rcp_Water_SO4`, `skn_rcp_Water_Cl`, `skn_rcp_Water_HCO3`, `skn_rcp_Water_Distilled_Pct`, `skn_rcp_Water_SO4_Cl`, `skn_rcp_Water_PH`, `skn_rcp_Water_Target`, `skn_rcp_Target_Ca`, `skn_rcp_Target_Mg`, `skn_rcp_Target_Na`, `skn_rcp_Target_SO4`, `skn_rcp_Target_Cl`, `skn_rcp_Target_HCO3`, `skn_rcp_Target_SO4_Cl`.
 
 ## Importing a BeerSmith file
 

@@ -7663,7 +7663,8 @@ Mash Profile dropdown (Skynet Templates, the user's own, or the Recipe's own mas
 Temp, Time, then Sparge Type, Sparge Temperature, Batch Rest, Mash Out); **Copy into this Recipe** makes it the Recipe's own
 mash, which is edited here (Mash Step +, Delete, the Recipe's sparge boxes). Waters: the Water Profile dropdown, the minerals
 after the distilled or RO cut, % distilled, SO4 : Cl and pH (read only; the profile is changed on ☰ Menu > Water Profile), then
-the waters the recipe file listed. Skynet_Fields `skn_rcp_Mash_Step_N_Name/Temp/Time`, `skn_rcp_Water_Ca`, `_Mg`, `_Na`, `_SO4`, `_Cl`,
+the waters the recipe file listed. *Changed 2026-12-19 (Rule 17.28):* this box is now **Your water**, and a **Target water** (a Template,
+your own, or typed here, with Save as Template) sits under it. Skynet_Fields `skn_rcp_Mash_Step_N_Name/Temp/Time`, `skn_rcp_Water_Ca`, `_Mg`, `_Na`, `_SO4`, `_Cl`,
 `_HCO3`, `skn_rcp_Water_Distilled_Pct`, `skn_rcp_Water_SO4_Cl`, `skn_rcp_Water_PH`. Two more Skynet Mash Profile Templates (Fritz):
 **Skynet Single Step, Batch Sparge** (152 °F 60 min, mash out 168 °F, batch sparge, 10 min rest) and **Skynet 3 Mash Steps, Fly
 Sparge** (122 °F 15 min, 146 °F 30 min, 158 °F 20 min, mash out 168 °F, fly sparge at 168 °F). (Help 99)
@@ -7990,6 +7991,21 @@ Top. Gristmark is a recipe program. If installed locally, a Link to it"; "If the
    from the browser as an app, the same link opens it) in a new browser tab. *2026-12-16:* the plain "Gristmark ↗" text link became
    Gristmark's own icon (28 px), used with Gristmark's written permission only as this link (Rule 9.12 exception). Its Hover Help
    says what it does. Its recipes come in through IMPORT as BeerXML.
+Help 99. **Both programs:** the BruControl Import has no Recipes; nothing changes there.
+
+17.28 **Target water on the Waters tab; Save as Template** (OakBarn Brewery, 2026-12-19, typos fixed: "need to create a Water Profile
+Template (can be many and a way to choose a Template or just do it here (and a possible way to save as a Template for future use)";
+"Water not mandatory"). The Waters tab has two waters, the way brewing programs do it:
+1. **Your water** (`waterProfile`, the box that was called Water Profile): the water you brew with, Tap Water when none is picked
+   (Rule 17.12). Read only here, as before.
+2. **Target water** (`waterTarget`): the water the beer should be brewed with. **None** (the start; water is never a must), any Water
+   Profile but Tap Water (the 10 Skynet Templates or the user's own), or **This Recipe's own** (`own`: the numbers typed on the Waters
+   tab, kept on the Recipe as `targetWater`, ppm). A picked profile shows read only; **⧉ Copy into this Recipe** makes its numbers the
+   Recipe's own (like the MASH tab, Rule 17.10). **💾 Save as Template** (on the Recipe's own) asks a Name and saves the numbers as a new
+   Water Profile (pH 7, no distilled cut), then the Recipe's Target becomes that profile.
+3. **... to go** boxes: Target minus your water (after the cut), one per mineral. + needs more (brewing salts), - needs less (more
+   distilled or RO). Salt grams are not worked out (yet).
+Skynet_Fields `skn_rcp_Water_Target`, `skn_rcp_Target_Ca`, `_Mg`, `_Na`, `_SO4`, `_Cl`, `_HCO3`, `skn_rcp_Target_SO4_Cl` (0 with no Target).
 Help 99. **Both programs:** the BruControl Import has no Recipes; nothing changes there.
 
 ## 18. General Dialog Rules
@@ -9447,6 +9463,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-19: Rule 17.28 added (OakBarn Brewery: "need to create a Water Profile Template (can be many and a way to choose a Template or just do it here (and a possible way to save as a Template for future use)"; "Water not mandatory"): Waters tab Your water + Target water (None, a Water Profile, or This Recipe's own typed there), Copy into this Recipe, Save as Template, ... to go boxes; Skynet_Fields skn_rcp_Water_Target and skn_rcp_Target_*. Rule 17.10 note. Help 99.
 - 2026-12-18: Rule 2.86 added (OakBarn Brewery: "The Boil Timer was on top of the other so never visible. When Skynet is in Build mode, maybe a small Icon if a Device or Widget is hidden under another"): in Edit layout a Device or Widget covered by items above it gets a 👁 mark; a click opens its Properties. Help 114. Checked against both programs: Panel only.
 - 2026-12-18: Rule 15.4: the same-name dialog has two sides, BruControl (Read Only) with BruControl name, Workspace, Element Type, Interface and Port, Spot, Layer, Visibility, and Skynet Conversion with Import, Label box and Becomes (OakBarn Brewery markup). Help 143 (and French).
 - 2026-12-18: Rule 15.4: blank boxes on every Importer page marked red as you go and Accept greyed, the "Some boxes are blank" pop-up at Accept removed (OakBarn Brewery: "We need no last minute warnings"). Help 143 (and French).

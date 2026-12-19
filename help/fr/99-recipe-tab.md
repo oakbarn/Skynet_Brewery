@@ -108,6 +108,7 @@ Chaque case du Tab Recipe et de ses Daughter Tabs (onglets filles) est un **Skyn
 | Pitch At | `skn_rcp_Pitch_Temp` |
 | Grain Ratio | `skn_rcp_Grain_Ratio` |
 | Waters : Water Profile | `skn_rcp_Water_Profile` |
+| Waters : Target water | `skn_rcp_Water_Target` |
 | MASH : Mash Profile | `skn_rcp_Mash_Profile` |
 | Onglet Hops : nombre de lignes de houblon | `skn_rcp_Hop_Count` |
 
@@ -248,9 +249,17 @@ Skynet_Fields : `skn_rcp_Mash_Profile`, `skn_rcp_Mash_Step_N_Name`, `skn_rcp_Mas
 
 ## L'onglet Waters {#the-waters-tab}
 
-Choisissez le **Water Profile** (profil d'eau). Il commence avec **Tap Water** (votre propre eau, ☰ Menu > Default settings > Tap Water). Ses minéraux s'affichent après la coupe d'eau distillée ou osmosée (calcium, magnésium, sodium, sulfate, chlorure, bicarbonate, en ppm), avec le **% Distilled / RO**, le rapport **SO4 : Cl** (au-dessus de 2 sec et houblonné, en dessous de 1 rond et malté) et le **pH**. Ils sont en lecture seule ici ; changez le profil dans ☰ Menu > Water Profile. En dessous se trouvent les eaux que listait le fichier de recette.
+L'eau n'est jamais obligatoire : une recette sans rien de choisi ici brasse avec votre Tap Water.
 
-Skynet_Fields : `skn_rcp_Water_Profile`, `skn_rcp_Water_Ca`, `skn_rcp_Water_Mg`, `skn_rcp_Water_Na`, `skn_rcp_Water_SO4`, `skn_rcp_Water_Cl`, `skn_rcp_Water_HCO3`, `skn_rcp_Water_Distilled_Pct`, `skn_rcp_Water_SO4_Cl`, `skn_rcp_Water_PH`.
+**Your water** (votre eau) est l'eau avec laquelle vous brassez. Elle commence avec **Tap Water** (votre propre eau, ☰ Menu > Default settings > Tap Water). Ses minéraux s'affichent après la coupe d'eau distillée ou osmosée (calcium, magnésium, sodium, sulfate, chlorure, bicarbonate, en ppm), avec le **% Distilled / RO**, le rapport **SO4 : Cl** (au-dessus de 2 sec et houblonné, en dessous de 1 rond et malté) et le **pH**. Ils sont en lecture seule ici ; changez le profil dans ☰ Menu > Water Profile.
+
+**Target water** (eau cible) est l'eau avec laquelle la bière devrait être brassée. Elle commence sur **None** (aucune). Choisissez un modèle Skynet pour le style (Balanced, Pale Ale Hoppy, Malty, Pilsen, Burton on Trent, Dublin, Munich, London ...) ou un des vôtres, ou choisissez **This Recipe's own** (celle de cette recette) et tapez les chiffres ici même. Un modèle s'affiche en lecture seule ; **⧉ Copy into this Recipe** fait de ses chiffres ceux de la recette, à changer. **💾 Save as Template** garde les chiffres de la recette comme un Water Profile sous le nom que vous lui donnez, pour que toute recette puisse le choisir.
+
+Sous la cible, chaque case **... to go** est la cible moins votre eau : un nombre + demande plus de ce minéral (les sels de brassage comme le gypse ou le chlorure de calcium l'ajoutent), un nombre - en demande moins (coupez avec plus d'eau distillée ou osmosée).
+
+En dessous se trouvent les eaux que listait le fichier de recette.
+
+Skynet_Fields : `skn_rcp_Water_Profile`, `skn_rcp_Water_Ca`, `skn_rcp_Water_Mg`, `skn_rcp_Water_Na`, `skn_rcp_Water_SO4`, `skn_rcp_Water_Cl`, `skn_rcp_Water_HCO3`, `skn_rcp_Water_Distilled_Pct`, `skn_rcp_Water_SO4_Cl`, `skn_rcp_Water_PH`, `skn_rcp_Water_Target`, `skn_rcp_Target_Ca`, `skn_rcp_Target_Mg`, `skn_rcp_Target_Na`, `skn_rcp_Target_SO4`, `skn_rcp_Target_Cl`, `skn_rcp_Target_HCO3`, `skn_rcp_Target_SO4_Cl`.
 
 ## Importer un fichier BeerSmith {#importing-a-beersmith-file}
 

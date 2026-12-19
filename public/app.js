@@ -61,7 +61,7 @@ import { VIDEO_TYPE, VIDEO_WORD, VIDEO_FILE, VIDEO_TYPES_TEXT, isVideo, videoMut
 import { ON_PRESS, ON_PRESS_TIPS, pressProcessOf, pressNeedsProcess } from './onpress.js';      // a DIN button's On Press (Rule 6.38)
 import { BOARDS, connChoices, wifiBoard, connOf, LINK_NAMES, boardOf, linkOf, isHeating, rating, heatingLinkWarning, LOST_LINK, lostLinkSec } from './links.js';
 import { CONNECTION_STANDARDS, textSize, stdShort, FITTING_KINDS, FITTING_SLOTS, THERMOWELL_POS, FITTING_PORTS, TEMPLATE_KINDS, VESSEL_KINDS, nameProblem, copyName, bundleName, fittingEnds, fittingPortStd, isCapOnly, isVesselWidget, isIntegratedVessel, vesselBase, isUserBundledVessel, keepDeviceFixed, DEVICE_FIXED } from './templates.js';
-import { DISPLAY_UNITS, MISC_LINE_UNITS, RECIPE_DEFAULTS, displayUnits, kgTo, lTo, toL, cTo, toC, ratioTo, toRatio, HOP_USES, FERMENTABLE_TYPES, MISC_USES, hopKgToUse, hopSchedule, calculateRecipe, WATER_IONS, blendWater, recipeField, hopFieldName, toKg, sortHops, hopActualProblems, hopGroupOf, HOP_GROUPS, minutesHms, pullDate, hopIbu, isGrain, NEW_RECIPE, AFTER_BOIL_TYPES, FERM_MEASURES, HOP_MEASURES, hopUnitOf, YEAST_UNITS, yeastUnitOf, YEAST_FORMS, YEAST_TYPES, YEAST_FLOCS, MISC_TYPES, MISC_TIME_UNITS, gravityPoints, expectedGravity, mashedFerm, recipeTotals, COMMON_ADJUNCTS, OTHER_ADJUNCT, averageEfficiency, EFF_AVERAGE_OF, WATER_FIELDS, fToC, RECIPE_LEVELS, BREWER_TYPES, BREWER_TYPE_DEFAULT, brewerTypeOf, recipeLevel, levelOf, levelShowsTab, levelShowsBox, levelFermTypes, RECIPE_STEP_MAJORS, RECIPE_STEP_WHEN, hiddenGrains, LATE_TYPES, resizeRecipe } from './recipecalc.js';
+import { DISPLAY_UNITS, MISC_LINE_UNITS, RECIPE_DEFAULTS, displayUnits, kgTo, lTo, toL, cTo, toC, ratioTo, toRatio, HOP_USES, FERMENTABLE_TYPES, MISC_USES, hopKgToUse, hopSchedule, calculateRecipe, WATER_IONS, blendWater, recipeField, hopFieldName, toKg, sortHops, hopActualProblems, hopGroupOf, HOP_GROUPS, minutesHms, pullDate, hopIbu, isGrain, NEW_RECIPE, AFTER_BOIL_TYPES, FERM_MEASURES, HOP_MEASURES, hopUnitOf, YEAST_UNITS, yeastUnitOf, YEAST_FORMS, YEAST_TYPES, YEAST_FLOCS, MISC_TYPES, MISC_TIME_UNITS, gravityPoints, expectedGravity, mashedFerm, recipeTotals, COMMON_ADJUNCTS, OTHER_ADJUNCT, averageEfficiency, EFF_AVERAGE_OF, WATER_FIELDS, WATER_TARGET_FIELDS, WATER_OWN, targetWater, fToC, RECIPE_LEVELS, BREWER_TYPES, BREWER_TYPE_DEFAULT, brewerTypeOf, recipeLevel, levelOf, levelShowsTab, levelShowsBox, levelFermTypes, RECIPE_STEP_MAJORS, RECIPE_STEP_WHEN, hiddenGrains, LATE_TYPES, resizeRecipe } from './recipecalc.js';
 import { FLOW_COLORS, flowKey, flowHex, pipeFlowColor } from './flowcolor.js';
 import { copyTabProfile } from './tabprofile.js';      // a Tab Profile is copied onto a Tab, never linked (Rule 2.62 #9)
 import { tabPieces, copyTab, nextFree, processesUsing, processCopyName } from './copytab.js';
@@ -27967,16 +27967,19 @@ function rcMash(pane, rc, u, changed) {
   pane.append(h('p', { class: 'muted' }, mp ? `${mp.skynet ? 'A Skynet Template is read only.' : 'Change your own Mash Profiles on ☰ Menu > Mash Profile.'} Calculate on the Recipe tab uses its first step for the 1st Mash and the strike water.`
     : 'The Recipe\'s own mash. Calculate on the Recipe tab uses its first step for the 1st Mash and the strike water.'));
 }
-// ---- The Waters tab: the Water Profile picked and its minerals after the distilled or RO cut (skn_rcp_Water_...). The profile
-// itself is changed on ☰ Menu > Water Profile. Below: the waters the recipe file listed.
+// ---- The Waters tab (Rule 17.10, 17.28): Your water (the Water Profile picked, Tap Water when none) and its minerals after the distilled
+// or RO cut (skn_rcp_Water_...), then the Target water (OakBarn Brewery, 2026-12-19: "a way to choose a Template or just do it here (and
+// a possible way to save as a Template for future use)"; "Water not mandatory"): none, a Water Profile (a Skynet Template or your own),
+// or the Recipe's own numbers typed here; Save as Template keeps them as a Water Profile. Below: the waters the recipe file listed.
 function rcWaters(pane, rc, u, changed) {
+  const op = can('operator');
   // none picked: Tap Water (Rule 17.12, its numbers on ☰ Menu > Default)
   const wp = S.waterProfiles.find(x => x.id === rc.waterProfile) || S.waterProfiles.find(x => x.tap), b = wp ? blendWater(wp) : {};
   const ro = v => h('input', { type: 'text', value: v ?? '', disabled: true, tabIndex: -1 });
-  const pick = rcInput({ waterProfile: wp?.id ?? '' }, 'waterProfile', { kind: 'sel', list: [...S.waterProfiles.map(x => [x.id, x.name]), ...(can('operator') ? [PROF_ADD] : [])], onChange: () => {} });
+  const pick = rcInput({ waterProfile: wp?.id ?? '' }, 'waterProfile', { kind: 'sel', list: [...S.waterProfiles.map(x => [x.id, x.name]), ...(op ? [PROF_ADD] : [])], onChange: () => {} });
   pick.addEventListener('change', () => { if (pick.value === '__add__') { pick.value = wp?.id ?? ''; return newBrewProfile('water', true); } rc.waterProfile = pick.value; changed(); renderMenuPane(); });
   pane.append(h('div', { class: 'hopHead' }, h('h2', {}, 'Waters')),
-    h('div', { class: 'rcRow' }, rcBox('g', 'Water Profile', pick, { wide: true, field: 'skn_rcp_Water_Profile', tip: 'A Skynet water, or your own water report (☰ Menu > Water Profile)' }), wp?.notes && !wp.tap ? h('span', { class: 'muted' }, wp.notes) : ''));
+    h('div', { class: 'rcRow' }, rcBox('g', 'Your water', pick, { wide: true, field: 'skn_rcp_Water_Profile', tip: 'The water you brew with: your Tap Water, distilled or RO water, or another water report of your own' }), wp?.notes && !wp.tap ? h('span', { class: 'muted' }, wp.notes) : ''));
   if (wp) {
     const [ions, rest] = [WATER_FIELDS.slice(0, WATER_IONS.length), WATER_FIELDS.slice(WATER_IONS.length)];
     pane.append(h('div', { class: 'rcRow' }, ...ions.map(([k, , key], i) => rcBox('c', WATER_IONS[i][1], ro(b[key]), { unit: 'ppm', field: k, tip: wp.distilledPct ? `${wp[key]} ppm in the water report, cut with ${wp.distilledPct}% distilled` : '' }))),
@@ -27984,6 +27987,47 @@ function rcWaters(pane, rc, u, changed) {
         rcBox('c', 'pH', ro(wp.ph ?? ''), { field: rest[2][0] })),
       h('p', { class: 'muted' }, `${wp.skynet ? 'A Skynet water is read only: ☰ Menu > Water Profile > Add new ... copies it to make your own.' : wp.tap ? 'Fill in your Tap Water numbers on ☰ Menu > Default settings > Tap Water.' : 'Change it on ☰ Menu > Water Profile.'} The minerals show after the distilled or RO cut.`));
   }
+  // the Target water: none, a Water Profile, or the Recipe's own numbers
+  const tp = rc.waterTarget && rc.waterTarget !== WATER_OWN ? S.waterProfiles.find(x => x.id === rc.waterTarget) : null;
+  const tSel = rc.waterTarget === WATER_OWN ? WATER_OWN : tp ? tp.id : '';
+  const tPick = rcInput({ waterTarget: tSel }, 'waterTarget', { kind: 'sel', list: [['', 'None'], ...S.waterProfiles.filter(x => !x.tap).map(x => [x.id, x.name]), [WATER_OWN, 'This Recipe\'s own (type it below)'], ...(op ? [PROF_ADD] : [])], onChange: () => {} });
+  tPick.addEventListener('change', () => {
+    if (tPick.value === '__add__') { tPick.value = tSel; return newBrewProfile('water', true); }
+    rc.waterTarget = tPick.value;
+    if (rc.waterTarget === WATER_OWN && !rc.targetWater) rc.targetWater = Object.fromEntries(WATER_IONS.map(([k]) => [k, 0]));
+    changed(); renderMenuPane();
+  });
+  const copy = guard(() => {
+    rc.targetWater = Object.fromEntries(WATER_IONS.map(([k]) => [k, +tp[k] || 0])); rc.waterTarget = WATER_OWN;
+    changed(); renderMenuPane(); toast(`"${tp.name}" copied into this Recipe. Press Save to keep it`);
+  });
+  const saveTpl = guard(async () => {
+    const w = { name: '' };
+    if (await dialog('Save as Template', [['name', 'Name', 'text']], w) !== 'ok') return;
+    readFields(w);
+    const r = await api('POST', '/ui/profiles/water', { name: w.name });
+    const tw = rc.targetWater || {}, body = { name: w.name, units: 'Metric', ph: 7, distilledPct: 0, notes: rc.name ? `Saved from the Recipe "${rc.name}".` : '', ...Object.fromEntries(WATER_IONS.map(([k]) => [k, +tw[k] || 0])) };
+    const q = await api('PUT', `/ui/profiles/water/${r.made}`, body);
+    S.waterProfiles = q.list; rc.waterTarget = r.made; changed(); renderMenuPane();
+    toast(`Water Profile "${w.name}" saved. Pick it as the Target in any Recipe`);
+  });
+  const own = rc.waterTarget === WATER_OWN, tw = targetWater(rc, S.waterProfiles);
+  pane.append(h('h3', {}, 'Target water'),
+    h('div', { class: 'rcRow' }, rcBox('g', 'Target water', tPick, { wide: true, field: 'skn_rcp_Water_Target', tip: 'The water this beer should be brewed with. A Template for the style, one of your own, or type the numbers here. None is fine: water is not a must' }),
+      tp && op ? h('button', { onclick: copy, title: 'Make these numbers the Recipe\'s own, to change them here' }, '⧉ Copy into this Recipe') : '',
+      own && op ? h('button', { onclick: saveTpl, title: 'Keep these numbers as a Water Profile, to pick in other Recipes' }, '💾 Save as Template') : '',
+      tp?.notes ? h('span', { class: 'muted' }, tp.notes) : ''));
+  if (tw) {
+    const tIons = WATER_TARGET_FIELDS.slice(0, WATER_IONS.length);
+    pane.append(h('div', { class: 'rcRow' }, ...tIons.map(([k, , key], i) => rcBox(own && op ? 'g' : 'c', WATER_IONS[i][1], own && op ? rcInput(rc.targetWater, key, { d: 1, onChange: () => { changed(); renderMenuPane(); } }) : ro(tw[key]), { unit: 'ppm', field: k }))),
+      h('div', { class: 'rcRow' }, rcBox('c', 'SO4 : Cl', ro(tw.so4cl ?? ''), { field: 'skn_rcp_Target_SO4_Cl', tip: 'Above 2: crisp and hoppy. Below 1: round and malty' })));
+    // how far Your water is from the Target
+    if (wp) pane.append(h('div', { class: 'rcRow' }, ...WATER_IONS.map(([k, l]) => {
+      const d = Math.round(((tw[k] || 0) - (b[k] || 0)) * 10) / 10;
+      return rcBox('c', l.replace(/ \(.*/, '') + ' to go', ro(d > 0 ? '+' + d : d), { unit: 'ppm', tip: 'Target minus your water. A + number needs more of it (brewing salts add it). A - number needs less (cut with more distilled or RO water)' });
+    })));
+    pane.append(h('p', { class: 'muted' }, own ? 'This Recipe\'s own Target: type the numbers, then Save as Template to use them in other Recipes.' : tp?.skynet ? 'A Skynet Template is read only: Copy into this Recipe to change it here.' : 'Change it on ☰ Menu > Water Profile, or Copy into this Recipe to change it here.'));
+  } else pane.append(h('p', { class: 'muted' }, 'No Target water. Pick a Template for the style, or "This Recipe\'s own" to type the numbers.'));
   const W = rc.ingredients.waters || [];
   pane.append(h('h3', {}, 'Waters in the recipe file'), W.length ? '' : h('p', { class: 'muted' }, 'None.'),
     ...W.map((w, i) => h('div', { class: 'rcRow hopLine' }, rcBox('g', `Water ${i + 1}`, ro(w.name), { wide: true }), rcBox('b', 'Amount', ro(rcRound(lTo(w.liters, u.volumeUnit))), { unit: u.volumeUnit }),

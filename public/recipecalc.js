@@ -257,7 +257,7 @@ export function blankRecipe(d = {}) {
     // the boxes on the Recipe tab (Fritz's layout, 2026-10-31). Calculate fills grainKg, firstMashC, ibuCalc, strike and sparge.
     grainKg: null, firstMashC: null, ibuCalc: null, expectedSG: null, strikeLiters: null, strikeTempC: null,
     spargeType: 'batch', spargeLiters: null, spargeMinutes: null, spargeTempC: null, whirlpoolMinutes: null, pitchTempC: null,
-    mashProfile: d.mashProfile || '', boilProfile: d.boilProfile || '', waterProfile: d.waterProfile || '',
+    mashProfile: d.mashProfile || '', boilProfile: d.boilProfile || '', waterProfile: d.waterProfile || '', waterTarget: '', targetWater: null,
     ingredients: { fermentables: [], hops: [], yeasts: [], miscs: [], waters: [] },
     mash: { profileName: null, grainTempC: null, spargeTempC: null, steps: [] },
   };
@@ -526,12 +526,31 @@ export const RECIPE_FIELDS = [
   ['skn_rcp_Grain_Ratio', 'Grain Ratio', (r, u) => ratioTo(r.waterToGrain, u.ratioUnit)],
   // Daughter Tabs (their own fields come when Fritz sends each layout)
   ['skn_rcp_Water_Profile', 'Waters: the Water Profile (its id)', r => r.waterProfile ?? ''],
+  ['skn_rcp_Water_Target', 'Waters: the Target water (its id)', r => r.waterTarget ?? ''],
   ['skn_rcp_Mash_Profile', 'MASH: the Mash Profile (its id; empty = the mash from the recipe file)', r => r.mashProfile ?? ''],
 ];
 // Waters tab: the Water Profile's minerals after the distilled cut (ppm). The Brew Process fills them from the profile
 // (lib/brewprocess.js recipeValues); a Recipe alone does not hold them.
 export const WATER_FIELDS = [...WATER_IONS.map(([k, t]) => [`skn_rcp_Water_${k === 'so4' ? 'SO4' : k === 'hco3' ? 'HCO3' : k[0].toUpperCase() + k.slice(1)}`, `Waters: ${t}, ppm after the distilled cut`, k]),
   ['skn_rcp_Water_Distilled_Pct', 'Waters: % distilled or RO water', 'distilledPct'], ['skn_rcp_Water_SO4_Cl', 'Waters: sulfate to chloride ratio', 'so4cl'], ['skn_rcp_Water_PH', 'Waters: pH', 'ph']];
+// The Target water (OakBarn Brewery, 2026-12-19: "need to create a Water Profile Template (can be many and a way to choose a Template or
+// just do it here (and a possible way to save as a Template for future use)"; "Water not mandatory"). The water the beer should be
+// brewed with: a Water Profile (a Skynet Template or your own), or the Recipe's own numbers typed on the Waters tab, or none. Your
+// water (waterProfile) stays the water you have. r.waterTarget: '' none, 'own' the Recipe's own (r.targetWater), else a profile id.
+export const WATER_OWN = 'own';
+export const WATER_TARGET_FIELDS = [...WATER_IONS.map(([k, t]) => [`skn_rcp_Target_${k === 'so4' ? 'SO4' : k === 'hco3' ? 'HCO3' : k[0].toUpperCase() + k.slice(1)}`, `Waters: Target ${t}, ppm (0 when no Target)`, k]),
+  ['skn_rcp_Target_SO4_Cl', 'Waters: Target sulfate to chloride ratio', 'so4cl']];
+// the Target's numbers (ppm), or null when the Recipe has no Target. list: the Water Profiles
+export function targetWater(r, list = []) {
+  const t = r?.waterTarget ?? '';
+  if (!t) return null;
+  const w = t === WATER_OWN ? r.targetWater : list.find(x => x.id === t);
+  if (!w) return null;
+  const out = {}; for (const [k] of WATER_IONS) out[k] = Math.round((+w[k] || 0) * 10) / 10;
+  out.so4cl = out.cl ? Math.round(out.so4 / out.cl * 100) / 100 : null;
+  return out;
+}
+export function targetFieldValues(t) { return Object.fromEntries(WATER_TARGET_FIELDS.map(([k, , key]) => [k, t ? t[key] ?? 0 : 0])); }
 // the values of WATER_FIELDS from a Water Profile (null: none picked)
 export function waterFieldValues(wp) {
   const b = wp ? { ...blendWater(wp), distilledPct: +wp.distilledPct || 0, ph: wp.ph ?? null } : {};
@@ -628,6 +647,7 @@ const HOP_COUNT = ['skn_rcp_Hop_Count', 'Hops tab: how many hop lines', r => (r.
 export const recipeField = name => {
   const ms = MASH_STEP_FIELD.exec(name); if (ms) return [name, `MASH: step ${ms[1]} ${ms[2].toLowerCase()}`, () => null];
   const wf = WATER_FIELDS.find(x => x[0] === name); if (wf) return [name, wf[1], () => null];
+  const tf = WATER_TARGET_FIELDS.find(x => x[0] === name); if (tf) return [name, tf[1], () => null];
   for (const c of [HOP_COUNT, GRAIN_COUNT, FERM_COUNT, ADJ_COUNT, YEAST_COUNT]) if (name === c[0]) return c;
   const g = LINE_FIELD.exec(name), gf = g && LINE_LISTS[g[1].toLowerCase()]().find(x => x[0] === g[3]);
   if (gf) return [name, gf[1].replace(`${g[1]} N`, `${g[1]} ${g[2]}`), gf[2]];
