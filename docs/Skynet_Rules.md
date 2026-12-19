@@ -5564,6 +5564,8 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
    are Manual Valves, so every imported motorized valve counts as a Manifold valve. **How are the Motorized Valves operated?** starts on
    **3 Wire on/off (2 Ports)** when every imported valve has its own Close Port; otherwise it is left for the brewer. Those two fill only
    while blank, once each interview; anything picked is never changed.
+   An import whose file has **no** motorized valves skips How many Motorized Valves? (the answer is 0), so How are the Motorized Valves
+   operated? is skipped too (OakBarn Brewery, 2026-12-19, his 5.12 test: "if none, skip"; importNoValves).
    (importValveItems / importValveWiring in public/setupinterview.js)
 
 6.47 **BruControl MEGA UniShield** (OakBarn Brewery, 2026-12-13: "Brucontrol sold some integrated Interface with Relay boards that had

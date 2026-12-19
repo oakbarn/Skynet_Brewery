@@ -24,3 +24,16 @@ assert.match(app, /How many additional Motorized Valves\? /);
 assert.match(app, /a\[q\.id\] = String\(impV \+ x\)/);
 assert.match(app, /\['mfValves', 'mfMotorWiring'\]\.includes\(q\?\.id\)/);
 console.log('importvalves ok');
+// an import with no motorized valves skips How many Motorized Valves? (2026-12-19: "if none, skip"); no file read: asked as before
+{ const { importNoValves, shownQuestions } = await import('../public/setupinterview.js');
+  const a = { potKind: 'import', haveManifold: 'yes', mfValves: 'yes', mfMotor: '0' };
+  assert.equal(importNoValves(a, { importRead: true, importValves: [] }), true);
+  assert.equal(importNoValves(a, { importRead: true, importValves: items }), false);
+  assert.equal(importNoValves(a, { importRead: false, importValves: [] }), false);
+  assert.equal(importNoValves({ ...a, potKind: 'three' }, { importRead: true, importValves: [] }), false);
+  const ids = ctx => shownQuestions(a, ctx).map(q => q.id);
+  assert.ok(!ids({ importRead: true, importValves: [] }).includes('mfMotor'));
+  assert.ok(ids({ importRead: true, importValves: items }).includes('mfMotor'));
+  assert.ok(ids({}).includes('mfMotor'));
+  assert.match(app, /if \(importNoValves\(a, ctx\) && a\.mfMotor !== '0'\)/);
+  console.log('no imported valves skip ok'); }
