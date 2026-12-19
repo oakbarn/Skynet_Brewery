@@ -2489,5 +2489,10 @@
  "Set the picked valve Vertical": "Met la vanne choisie à la Verticale",
  "Move the picked vessel to the left, past the next vessel (they swap places)": "Déplace la cuve choisie vers la gauche, après la cuve suivante (elles échangent leurs places)",
  "Move the picked vessel to the right, past the next vessel (they swap places)": "Déplace la cuve choisie vers la droite, après la cuve suivante (elles échangent leurs places)",
- "Not available until you tick one of the Try it boxes.": "Pas disponible tant que vous n’avez pas coché une des cases Try it."
+ "Not available until you tick one of the Try it boxes.": "Pas disponible tant que vous n’avez pas coché une des cases Try it.",
+ "Tick it when you know only the weight of all the grains: type that weight in the box. Add Grain goes away while it is ticked": "Cochez-le quand vous ne connaissez que le poids de tous les grains : tapez ce poids dans la case. Add Grain disparaît tant qu'il est coché",
+ "Tick it when you know only the weight of all the other fermentables: type that weight in the box. Add Fermentable goes away while it is ticked": "Cochez-le quand vous ne connaissez que le poids de tous les autres fermentescibles : tapez ce poids dans la case. Add Fermentable disparaît tant qu'il est coché",
+ "The grain lines below already make the total. Delete them first to use one Total Grain Weight": "Les lignes de grain plus bas font déjà le total. Supprimez-les d'abord pour n'utiliser qu'un Total Grain Weight",
+ "The fermentable lines below already make the total. Delete them first to use one Total Fermentable Weight": "Les lignes de fermentescibles plus bas font déjà le total. Supprimez-les d'abord pour n'utiliser qu'un Total Fermentable Weight",
+ "One weight for all of them. It may be 0 only when the grains or the other fermentables weigh more than 0": "Un seul poids pour tous. Il peut être à 0 seulement quand les grains ou les autres fermentescibles pèsent plus de 0"
 }
