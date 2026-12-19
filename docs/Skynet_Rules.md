@@ -2914,7 +2914,7 @@ the **Timers** (in their own group) as well as the Devices, so one Timer shows o
 are all the same standard Timer, each used for something else (OakBarn Brewery: "all the same standard timers, just do different
 things. Added by Process Editor"). Help 71, 92.
 
-4.5 **The Edit layout bar has three rows** (Fritz's layout, 2026-10-28, Help 82):
+4.5 **The Edit layout bar has five rows** (Fritz's layout, 2026-10-28; OakBarn Brewery's Build Tab menu markup, 2026-12-19; Help 82):
 - **Row 1, Devices:** **Select Device Type** (the major kinds: On/Off, Pumps, Valves, Heating Element,
   PWM / Analog out, Inputs, Probe, Sensors, Motors, Weight) and **Add Device** (only that kind's Devices;
   a Pump, Valve or on/off heating element is in On/Off too; Heating Element: PWM and the Proportional Valves are in PWM / Analog out
@@ -2927,16 +2927,22 @@ things. Added by Process Editor"). Help 71, 92.
   ON / OFF Semi_Widgets_Devices of Rule 1.20), **Value ➕**, **Time ➕**, **DateTime ➕** (one click each, Rule 1.23)
   (Fritz, 2026-11-05). Row 1 is made tight so it all fits on the top line in a full HD (1920 wide) window; a narrower
   window wraps the last ones.
-- **Row 2:** Draw pipe, Draw hose, **Draw QD hose** (Rule 5.28), **Elbows, Tees …** (fittings and IPs), **Add equipment ➕**
-  (moved from row 1, Fritz 2026-11-05), the turn buttons, Lock, Lock
-  the kind and then Add Device. Then **⧉ Clone Device** (a list of the Devices on other Tabs).
-- **Row 1, Widgets:** **Select Widget Type** and **Add Widget**, **Picture ➕** (a Picture Widget, Rule 18.27), **Text ➕**, **Manual Valve ➕**,
-  **Override ➕**, then **Add equipment ➕** and **Vessel** at the far right (Fritz's order, 2026-11-03).
-- **Row 2:** Draw pipe, Draw hose, **Draw QD hose** (Rule 5.28), **Elbows, Tees …** (fittings and IPs), the turn buttons, Lock, Lock
-  All, Unlock All, Tab settings, New tab, **👻 Hidden Tab** and its **orange ?** (a pop-up with how Edit layout
-  works, the hint that was on row 3), Build Tab, To Build Tab, **📁 Templates** (Rule 4.10), Processes, Preview, Finish Build.
-- **Row 3:** **Update Schema Version** (was Update Version), Save layout, Exit. A locked Equipment Profile warning
-  still shows on row 3.
+- **Row 2, the pictures** (OakBarn Brewery, 2026-12-19, his Build Tab menu markup: the Manifold Grid's picture row, "We will fill the
+  empty ellipses with Default items like Probes, Thermowell, etc."; "use your list of 8 and draw a small image"): one click on a
+  picture puts that item on the 🔨 Build Tab, the same as its Add list. Vertical and Horizontal Motorized Valve, Vertical and Horizontal
+  Manual Valve, Manual Hose Bib, Brew Pump (the Default Pump), RIMS Tube, Flow Meter, Tee, Elbow; then the Default items: Temperature
+  Probe (the Default Probe Type), Thermowell (Medium), Heating Element (the Default Heating Method), Gas Burner, Check Valve,
+  Counterflow Chiller, Plate Chiller, Sparge Arm. Each shows its Skynet picture in a red-ringed circle.
+- **Row 3:** **🗑 Delete** (the picked item, the same as the Delete key), **↔ Horizontal** and **↕ Vertical** (the picked valve's
+  Orientation; the one it has is ringed), **◀ Move** and **Move ▶** (the picked vessel swaps places with the next vessel on that side,
+  its parts with it; not a locked one), Draw pipe, Draw hose, **Draw QD hose** (Rule 5.28), **Elbows, Tees …** (fittings and IPs),
+  **Add equipment ➕**, Rejoin ends, ↩ Put back (it is the Undo, so no second Undo button), the turn buttons, Lock, Lock All,
+  Unlock All, Suggested Names.
+- **Row 4:** Tab settings, New tab, **👻 Hidden Tab**, Hidden Tabs, Build Tab, To Build Tab, **📁 Templates** (Rule 4.10), Processes and
+  the **orange ?** (a pop-up with how Edit layout works), Preview, Finish Build.
+- **Row 5:** **Update Schema Version** (was Update Version), Save layout, Exit. A locked Equipment Profile warning still shows here.
+*Replaced (2026-12-19):* row 2 held Draw pipe ... Lock All, Unlock All, Tab settings, New tab, 👻 Hidden Tab and its orange ?, Build Tab,
+To Build Tab, Templates, Processes, Preview, Finish Build; row 3 Update Schema Version, Save layout, Exit.
 *Replaced:* the ➕ Add box of PR #117 (2026-10-27). *Replaced (2026-11-05):* row 1 Widgets ended with **Add equipment ➕** and
 **Vessel** at the far right (2026-11-03).
 
@@ -10791,3 +10797,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-19: Rule 9.12 changed (OakBarn Brewery picked "Change Rule 9.12"): the Gristmark icon may be a link to Gristmark anywhere in Skynet, not only on the Recipe tab; now also on the Setup Interview Recipe Defaults page. Checked against both programs: Panel only.
 - 2026-12-19: Added Rule 16.19 The Brew House step panel (OakBarn Brewery, his drawing of the 3 Vessel Brew House Tab). The Step text and Advance label Text Widgets renamed wgt_TXT_Step~Text~Top_BH and wgt_TXT_Step~Next_BH, new wgt_TXT_Brew_BH and wgt_TXT_Step~Text~BTM_BH, big timers, the other items on the right side; a saved Schema gets it once (lib/steppanel.js). Help 100 (and French).
 - 2026-12-19: Rule 5.48 amended (OakBarn Brewery, his Manifold Grid picture: "Populate the grid based on the previous answers. This is Hot Side Only. If there are fermentors, create a Fermentor tab"; "if Pipes are chosen and the line is not straight check that an elbow or Tee is installed"; H and V keys in Hover Help): a grid with nothing drawn opens filled from the Setup Interview answers (vessels spread, Manual Valves two under each, Motorized under them, imported ones under their vessel, pumps on row 10) and 🪄 Fill from my answers; Hot Side and Fermentors tabs (the one Fermentors circle replaced), the Fermentors' grid built on the Fermentor Tab; a Pipe that turns gets an Elbow circle and three Pipes a Tee on the grid; H / V on the valve under the mouse, in its Hover Help. Help 254 (and French). Checked against both programs: Panel only (the BruControl Import makes no Manifold Grid).
+- 2026-12-19: Rule 4.5 changed (OakBarn Brewery's Build Tab menu markup; "use your list of 8 and draw a small image"): the Edit layout bar has five rows: row 2 = the Manifold Grid's pictures plus 8 Default items (one click puts it on the Build Tab); row 3 starts with 🗑 Delete, ↔ Horizontal, ↕ Vertical, ◀ Move, Move ▶; Tab settings ... Processes and the orange ? move to row 4. Help 82, Help 02 (and French).

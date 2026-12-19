@@ -6577,18 +6577,23 @@ document.addEventListener('keydown', ev => {
   // a Mac's "delete" key sends Backspace (OakBarn Brewery, 2026-11-24: "And a Mac or Linux and Pi?"), so Backspace does it too
   if (!['Delete', 'Backspace'].includes(ev.key) || !editing || !sel || !draft || ev.ctrlKey || ev.metaKey || ev.altKey || ev.repeat) return;
   if (ev.target.closest?.('input, textarea, select, [contenteditable="true"], dialog') || document.querySelector('dialog[open]')) return;
+  if (findItem(sel.kind, sel.id)) { ev.preventDefault(); deletePicked(); }
+});
+// the Delete key and 🗑 Delete on the Edit layout bar (OakBarn Brewery, 2026-12-19, his Build Tab menu markup): the item picked goes
+function deletePicked() {
+  if (!editing || !sel || !draft) return;
   let kind = sel.kind, item = findItem(kind, sel.id); if (!item) return;
   // a red dot pressed (an open pipe end): its pipe goes, with the dot (OakBarn Brewery, 2026-11-24: "Used Delete and the Delete key. Pop-up
   // says deleted but it is still there": a plain end shows the same red dot, Rule 5.37, so deleting only the dot changed nothing)
   const unitOf = item.kind === 'ip' && item.attachTo ? draft.graphics.find(x => x.id === item.attachTo && (isUnit(x) || isSkyV(x))) : null;
   if (unitOf) { kind = 'gfx'; item = unitOf; }        // an IP of a Skynet Fitting or vessel: the whole fitting or vessel, as its Properties do
-  ev.preventDefault(); dotPick = null;
+  dotPick = null;
   const bundle = isUnit(item) || isSkyV(item) ? null : bundleOf(item), who = item.label || item.name || lockName(item);
   if (bundle) return toast(`${who} is bundled with ${bundle.label || bundle.name}. Open the vessel and switch off Bundled to delete it.`, true);
   if (item.kind === 'vessel' && item.bundled && !isUnit(item) && !isSkyV(item)) return toast(`${who} is a bundle: open it (double-click) and use its Delete.`, true);
   if (item.locked || profileFrozen(item)) return toast(`🔒 ${who} is locked, so the Delete key leaves it. Unlock it first, or use Delete in its Properties.`, true);
   deleteItem(kind, item);
-});
+}
 let drag = null, lastPipeTap = null, hitUnit = null, lastBendTap = null, bendTapAt = 0;      // bendTapAt: a bend point was just added or taken away
 // 🔴 a red dot (the coupling on an open pipe end) can be opened and deleted (OakBarn Brewery, 2026-11-24: "trying to get the properties
 // up so I can delete these coupling"; Rule 5.37): a press on it still grabs the pipe end to drag it, the Delete key then deletes its
@@ -7733,6 +7738,7 @@ async function addThing(pick, prefix, extra, what) {      // what: the list line
   while (draft.elements.some(e => e.name === base + i)) i++;
   const D = TD();      // the Default tab: where new things go, and a Label's size (it is a text box)
   const e = { name: base + i, type, workspace: wsName, x: D.x, y: D.y, w: type === 'label' ? D.width : type === 'flowMeter' || type === 'stepper' ? 190 : type === 'timer' ? 260 : 130, h: type === 'timer' ? 120 : type === 'label' ? D.height : 60, ...clone(preset || {}), ...clone(extra || {}) };
+  if (pick === 'pump' && extra?.imageOff && !extra.imageOn) delete e.imageOn;      // the Default Pump from the picture row: its own drawing only
   if (['pump', 'valve', 'propValve'].includes(pick)) e.imageOverlay = newOverlay(pick === 'pump' ? 'pump' : 'valve');      // the Default Pump or Valve Profile (Rule 2.42)
   if (e.type === 'digitalIn' && e.mode === 'momentary') e.lockout = newLockout();      // a new Pulse button: Push Lockout in ☰ Menu > Default settings
   if (!D.visible || type === 'soundPlayer') e.visibility = 'hidden';      // an Audio Widget starts hidden ("visible would default to no", Panel Update 8)
@@ -8126,7 +8132,7 @@ function fillAddType() {
   fillPick($('#vesselPick'), 'Vessel', [['', VESSEL_ROWS]]);
   fillPick($('#addVesselType'), 'Add equipment ➕', [['', EQUIP_ROWS()]]);
   fillPick($('#addIpType'), 'Elbows, Tees …', [['TC Pipe Fittings', TC_FIT_ROWS()], ['Valve Tees and Supply Manifolds (Rule 5.35)', MF_ROWS()], ['IPs, couplings and caps', FIT_ROWS()]]);
-  fillClones();
+  fillClones(); fillBuildPics();
 }
 // picking a Type opens its Add list at once (OakBarn Brewery, 2026-12-13: "The choice now says chillers, coils, filters and it does
 // nothing": the Type only narrowed the Add list beside it, so nothing seemed to happen). Where a browser can't open a list by itself
@@ -8138,6 +8144,73 @@ const openAddList = (kind, add, what) => () => {
 $('#devKind').onchange = openAddList('#devKind', '#devAdd', 'Add Device'); $('#wgtKind').onchange = openAddList('#wgtKind', '#wgtAdd', 'Add Widget');
 for (const s of $$('#editBar select.typePick')) s.addEventListener('change', () => pickRun(s));
 $('#addManualValve').onclick = () => addIpFit('manualValve');
+// the picture row of the Edit layout bar (OakBarn Brewery, 2026-12-19, his Build Tab menu markup: the Manifold Grid's pictures, "We will
+// fill the empty ellipses with Default items like Probes, Thermowell, etc."): one click puts that item on the 🔨 Build Tab, the same way
+// its Add list does. The Default items start as ☰ Menu > Default settings says (Probe Type, Heating Method, Pump; Rule 2.42)
+const BPIC = 'Images/Skynet/';
+const BUILD_PICS = () => { const d = S?.config?.brewDefaults || {};
+  const probe = () => { const rows = amGroup('Devices: temperature'), r = rows.find(x => x[0] === d.defProbeType) || rows[0]; return r && addThing(r[1], r[2], r[3], r[0]); };
+  const heat = () => { const r = HEAT_ROWS().find(x => x[3].heatMethod === d.defHeatMethod) || HEAT_ROWS()[0]; return addThing(r[1], r[2], r[3], r[0]); };
+  const eq = n => () => vesselToBuild(tplOf('vessel', n));
+  return [
+    ['Vertical Motorized Valve', BPIC + 'Valves/Motorized_TC15_Ball_Valve_Vertical.svg', 0, () => addThing('skyDevice', 'Valve', { template: 'Skynet_Motorized_Ball_Valve_VL' }, 'Motorized Valve')],
+    ['Horizontal Motorized Valve', BPIC + 'Valves/Motorized_TC15_Ball_Valve_Horizontal.svg', 0, () => addThing('skyDevice', 'Valve', { template: MBV_TPL }, 'Motorized Valve')],
+    ['Vertical Manual Valve', BPIC + 'Valves/Valve_Manual_ClosedH.svg', 90, () => addIpFit('manualValve', '', { mvOrient: 'v' })],
+    ['Horizontal Manual Valve', BPIC + 'Valves/Valve_Manual_ClosedH.svg', 0, () => addIpFit('manualValve')],
+    ['Manual Hose Bib', TAP_PIC, 0, () => addIpFit('manualValve', 'tap')],
+    ['Brew Pump', pumpPic(defaultPumpOf(d)), 0, () => addThing('pump', 'Pump', { imageOff: pumpPic(defaultPumpOf(d)), cover: 'None' }, 'Pump')],
+    ['RIMS Tube', BPIC + 'Other_Equipment/Equipment_RIMS.svg', 0, () => { const r = am('RIMS tube'); return r && addThing(r[1], r[2], r[3], r[0]); }],
+    ['Flow Meter', BPIC + 'Other_Equipment/Fitting_Flow_Meter.svg', 0, () => addTcFit('Flow_Meter')],
+    ['Tee', BPIC + 'Other_Equipment/Skynet_TC15_EqualTee.svg', 0, () => addTcFit('Tee')],
+    ['Elbow', BPIC + 'Other_Equipment/Skynet_TC15_Elbow_90.svg', 0, () => addTcFit('Elbow_90')],
+    // the Default items (OakBarn Brewery, 2026-12-19: "ok" to this list of 8)
+    ['Temperature Probe', BPIC + 'Miscellaneous/Skynet_Icon_Liquid_Temp.svg', 0, probe],
+    ['Thermowell', BPIC + 'Other_Equipment/Skynet_TC15_Thermowell_Medium.svg', 0, () => addThing('thermowell', 'Temp', { length: 'Medium' })],
+    ['Heating Element', ELEM_OFF, 0, heat],
+    ['Gas Burner', BURNER_OFF, 0, () => addThing('gasBurner', 'GasValve')],
+    ['Check Valve', BPIC + 'Valves/Valve_Check.svg', 0, () => addTcFit('Check_Valve')],
+    ['Counterflow Chiller', BPIC + 'Chillers/Chiller_Counterflow.svg', 0, eq('Counterflow_Chiller')],
+    ['Plate Chiller', BPIC + 'Chillers/plate_chiller.svg', 0, eq('Plate_Chiller')],
+    ['Sparge Arm', BPIC + 'Other_Equipment/Skynet_TC15_Sparge_Arm.svg', 0, () => addTcFit('Sparge_Arm')]]; };
+function fillBuildPics() {
+  const row = $('#buildPics'); if (!row) return;
+  row.replaceChildren(...BUILD_PICS().map(([w, src, rot, run]) => h('button', { type: 'button', class: 'mgTool mgPicTool buildPic', 'data-help': `${w}: click to put one on the 🔨 Build Tab.`,
+    onclick: async () => { if (!TPL) await loadTemplates().catch(() => { }); guard(run)(); } },
+    h('span', { class: 'mgToolPic' }, h('img', { src: media(src), alt: '', style: rot ? `transform:rotate(${rot}deg)` : '' })), h('span', {}, w))));
+}
+// 🗑 Delete, ↔ Horizontal, ↕ Vertical, ◀ Move and Move ▶ on the Edit layout bar (the same markup): on the item picked on the Tab
+const barValve = () => { const it = editing && sel ? findItem(sel.kind, sel.id) : null; return keyFlipsValve(it) ? it : null; };
+const valveOrient = it => isMv(it) ? mvOrientOf(it) : it.orientation === 'h' ? 'h' : 'v';
+const barVessel = () => { const it = editing && sel ? findItem(sel.kind, sel.id) : null; return isBarVessel(it) && !it.locked ? it : null; };
+const isBarVessel = g => g?.kind === 'vessel' && !g.attachTo && g.vesselType !== 'bfit';      // a vessel or a piece of equipment, never a fitting
+function barSetOrient(o) { const it = barValve(); if (it && valveOrient(it) !== o) flipValveKey(it, 'o'); updBarTools(); }
+// a vessel swaps places with the next vessel on that side (its parts go with it; a pipe to it stretches, as Shift + drag does)
+function barMoveVessel(dir) {
+  const a = barVessel(); if (!a) return;
+  const cx = g => (+g.x || 0) + (+g.w || 0) / 2;
+  const b = draft.graphics.filter(g => g !== a && isBarVessel(g) && g.workspace === a.workspace && (dir < 0 ? cx(g) < cx(a) : cx(g) > cx(a)))
+    .sort((p, q) => dir * (cx(p) - cx(q)))[0];
+  if (!b) return toast(`${a.label || a.name} is already the ${dir < 0 ? 'left' : 'right'}most vessel.`);
+  if (b.locked) return toast(`🔒 ${b.label || b.name} is locked.`, true);
+  pushUndo(`move ${lockName(a)}`);
+  const [L, R] = dir < 0 ? [b, a] : [a, b], lx = +L.x || 0, rx = +R.x || 0;
+  const moveBy = (g, mx) => { const parts = zoomParts(g), ids = parts.flatMap(grabIpIds), pipes = [];
+    for (const id of ids) for (const p of pipesOn(id, g.workspace)) pipes.push({ p, k: p.from === id ? 'from' : 'to', pts: clone(p.points) });
+    moveGroup({ things: parts.map(o => ({ o, x: o.x || 0, y: o.y || 0 })), pipes }, mx, 0); };
+  moveBy(R, lx - rx); moveBy(L, rx + (+R.w || 0) - (+L.w || 0) - lx);
+  renderWs(); updBarTools();
+}
+function updBarTools() {
+  const del = $('#barDel'); if (!del) return;
+  const it = editing && sel ? findItem(sel.kind, sel.id) : null, v = barValve();
+  del.disabled = !it; $('#barH').disabled = !v; $('#barV').disabled = !v;
+  for (const [id, o] of [['#barH', 'h'], ['#barV', 'v']]) $(id).classList.toggle('on', !!v && valveOrient(v) === o);
+  $('#barLeft').disabled = $('#barRight').disabled = !barVessel();
+}
+$('#barDel').onclick = () => deletePicked();
+$('#barH').onclick = () => barSetOrient('h'); $('#barV').onclick = () => barSetOrient('v');
+$('#barLeft').onclick = () => barMoveVessel(-1); $('#barRight').onclick = () => barMoveVessel(1);
+fillBuildPics();
 // Value ➕, Time ➕, DateTime ➕ (Rule 4.5, Fritz 2026-11-05): one click, the same as Select Widget Type > Value, Time and DateTime Widgets
 for (const [id, t] of [['#addValueW', 'valueWidget'], ['#addCodeValueW', 'codeValueWidget'], ['#addTimeW', 'timeWidget'], ['#addDateTimeW', 'dateTimeWidget']]) $(id).onclick = guard(() => addThing(t, 'w_' + (DATA_W[t].lbl ?? DATA_W[t].word)));
 // ⧉ Clone Device (Fritz, 2026-10-27): the only way to make a Clone. It works on any Tab, the Build Tab too. The list holds the
@@ -11237,7 +11310,7 @@ function updLockBtn() {
   const item = editing && sel ? findItem(sel.kind, sel.id) : null;
   b.disabled = !item; b.textContent = item?.locked ? '🔓 Unlock' : '🔒 Lock';
   const t = $('#itemToBuild'); if (t) t.disabled = !buildable(item);
-  updTurnBar(item);
+  updTurnBar(item); updBarTools();
   drawBuildMark();      // the watermark of the Tab the picked item goes to (Rule 4.1)
 }
 // Turn and flip buttons on the Edit layout bar (Fritz, 2026-10-27: "not apparent how to orient a Fitting"). They show while a
@@ -12875,7 +12948,7 @@ function pickVessel(title, groups) {
     document.body.append(d); d.showModal();
   });
 }
-function addIpFit(fit, kind) {
+function addIpFit(fit, kind, more = null) {      // more: set on it (the picture row's Vertical Manual Valve)
   toBuild();
   const base = { point: 'IP', pipe: 'Pipe', cap: 'Cap', coupling: 'Coupling' }[fit] || FITTINGS[fit];
   let i = 1; while (draft.graphics.some(g => g.kind === 'ip' && g.label === base + ' ' + i)) i++;
@@ -12884,6 +12957,7 @@ function addIpFit(fit, kind) {
   if (isIpFit(g)) delete g.label;          // a pipe fitting's Label starts as its Skynet name in small letters (tee_1, Rule 3.14): giveName below
   if (kind === 'tap') { g.image = TAP_PIC; g.label = tapLabel(draft.graphics); g.mvFlipH = g.mvFlipV = false; }       // the Tap Water Valve (Rule 5.33); its Inlet (TAP) starts on the left, Left to Right (Panel Update 14)
   if (fit === 'manualValve') g.confirmation = true;       // a Confirmation Widget to start (Rule 1.28)
+  if (more) Object.assign(g, more);
   draft.graphics.push(g); giveName(g, draft.graphics); sel = { kind: 'gfx', id: g.id }; renderWs(); editItem('gfx', g.id);
 }
 // ➕ Manual Pump Widget (OakBarn Brewery, 2026-11-08: "create Manual Pump Wizard. The same types as Pump Devices", Rule 1.28): step 2

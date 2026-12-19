@@ -63,5 +63,5 @@ assert.ok(!app.includes("skyConfirm('Delete this item?'"), 'no nanny box on an i
 assert.match(app, /const delWho = item\.label \|\| item\.name \|\| lockName\(item\); pushUndo\(`delete \$\{delWho\}`\);/, 'Put back has it');
 assert.match(app, /if \(r === 'delete'\) return deleteItem\(kind, item\);/, 'Properties Delete and the Delete key share one delete');
 assert.match(app, /if \(!\['Delete', 'Backspace'\]\.includes\(ev\.key\) \|\| !editing \|\| !sel/, 'the Delete key (Backspace too, a Mac\'s delete key), only in Edit layout with something picked');
-assert.match(app, /if \(ev\.target\.closest\?\.\('input, textarea, select, \[contenteditable="true"\], dialog'\) \|\| document\.querySelector\('dialog\[open\]'\)\) return;\n  let kind = sel\.kind/, 'never while typing or with a dialog open');
+assert.match(app, /if \(ev\.target\.closest\?\.\('input, textarea, select, \[contenteditable="true"\], dialog'\) \|\| document\.querySelector\('dialog\[open\]'\)\) return;\n  if \(findItem\(sel\.kind, sel\.id\)\) \{ ev\.preventDefault\(\); deletePicked\(\); \}/, 'never while typing or with a dialog open (🗑 Delete on the bar shares deletePicked)');
 console.log('delete put back ok');

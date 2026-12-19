@@ -2480,5 +2480,12 @@
  "Move this vessel one place to the right.": "Déplacer cette cuve d'une place vers la droite.",
  "Keep this order: the Manifold Grid puts your vessels left to right this way.": "Garder cet ordre : la Manifold Grid place vos cuves de gauche à droite de cette façon.",
  "Close: the order stays as it was.": "Fermer : l'ordre reste comme il était.",
- "The places are good: keep them. Save and Build all puts each one there on the Build Tab, where you draw the pipes.": "Les places sont bonnes : les garder. Save and Build all met chacun à sa place sur le Build Tab, où vous tracez les tuyaux."
+ "The places are good: keep them. Save and Build all puts each one there on the Build Tab, where you draw the pipes.": "Les places sont bonnes : les garder. Save and Build all met chacun à sa place sur le Build Tab, où vous tracez les tuyaux.",
+ "{0}: click to put one on the 🔨 Build Tab.": "{0} : cliquez pour en mettre un sur l'onglet 🔨 Build.",
+ "The Skynet pictures: click one to put it on the Build Tab": "Les images Skynet : cliquez-en une pour la mettre sur l'onglet Build",
+ "Delete the item picked on the Tab (the same as the Delete key). ↩ Put back brings it back.": "Supprime l'élément choisi sur l'onglet (comme la touche Suppr). ↩ Put back le remet.",
+ "Set the picked valve Horizontal": "Met la vanne choisie à l'Horizontale",
+ "Set the picked valve Vertical": "Met la vanne choisie à la Verticale",
+ "Move the picked vessel to the left, past the next vessel (they swap places)": "Déplace la cuve choisie vers la gauche, après la cuve suivante (elles échangent leurs places)",
+ "Move the picked vessel to the right, past the next vessel (they swap places)": "Déplace la cuve choisie vers la droite, après la cuve suivante (elles échangent leurs places)"
 }

@@ -1,7 +1,7 @@
 {
  "00-tailscale-windows": "528288d5b649fc14",
  "01-getting-started": "65025965f755c100",
- "02-tabs": "899ea1b048644ac1",
+ "02-tabs": "3548df465735c6d6",
  "03-devices": "a9fa4471ca33c425",
  "04-variables": "7490ca85607afe2d",
  "05-scripts": "42a64f9f72718045",
@@ -78,7 +78,7 @@
  "78-raspberry-pi-gpio-pins": "4f5487803743cd91",
  "79-predictive-text": "c89cf6403d9fd7c2",
  "80-name-change-and-hidden-keys": "0596c77a87af3260",
- "82-edit-layout-bar": "6346962c3d4a4814",
+ "82-edit-layout-bar": "2629b7244305822a",
  "83-sample-schemas": "5f69a1e0f778867c",
  "84-gkonstant-and-gapi": "2d1bf3057bafe98d",
  "85-simulator-bar": "3467db151f4b396e",
