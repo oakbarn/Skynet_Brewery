@@ -1,0 +1,67 @@
+// Use Voice Commands = No (OakBarn Brewery, 2026-12-19; Rule 6.18): Skynet keeps each Voice Command Unique behind the curtain, numbered
+// ones marked voiceFix { was, why } for the user to sort out once Use Voice Commands is Yes
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { voiceBehind, voiceFollowLabel, voiceFollows, voiceFixList, voiceUsed, apiNameListError, RESERVED_VOICE } from '../public/apiname.js';
+import { voiceCurtain, voiceOnSave } from '../lib/voicecurtain.js';
+import { portsFromFile, startFromItem } from '../public/importports.js';
+
+// numbering in order: the first keeps the plain words; a reserved word is numbered too; a typed one is kept; °F said as Temperature
+const it = [{ name: 'a', label: 'Red Pump' }, { name: 'b', label: 'Red Pump' }, { name: 'c', label: 'Done' }, { name: 'd', label: 'X', apiName: 'Mine' },
+  { name: 'e', label: 'Red Pump', voiceFix: { was: 'Red Pump', why: 'import' } }, { name: 'f', label: 'Brew Kettle °F' }, { name: 'g' }];
+voiceBehind(it);
+assert.deepEqual(it.map(x => x.apiName), ['Red Pump', 'Red Pump 2', 'Done 2', 'Mine', 'Red Pump 3', 'Brew Kettle Temperature', undefined]);
+assert.deepEqual(it[1].voiceFix, { was: 'Red Pump', why: 'duplicate' });
+assert.deepEqual(it[2].voiceFix, { was: 'Done', why: 'reserved' });
+assert.deepEqual(it[4].voiceFix, { was: 'Red Pump', why: 'import' }, 'the Importer\'s mark is kept');
+assert.equal(it[0].voiceFix, undefined); assert.equal(it[5].voiceFix, undefined);
+assert.equal(apiNameListError(it), '', 'every one Unique and allowed');
+assert.equal(voiceBehind(it).length, 0, 'run again: nothing changes');
+assert.deepEqual(voiceFixList(it).map(x => x.name), ['b', 'c', 'e']);
+assert.ok(RESERVED_VOICE.includes('Done'));
+// a long Label: the number still fits in 60 characters
+{ const L = 'L'.repeat(60), x = [{ name: 'p', label: L }, { name: 'q', label: L }]; voiceBehind(x); assert.equal(x[1].apiName.length, 60); assert.match(x[1].apiName, / 2$/); }
+
+// follows its Label: blank, the Label's words, or those with a number; a typed one is kept
+assert.ok(voiceFollows('', 'Red Pump')); assert.ok(voiceFollows('Red Pump 4', 'Red Pump')); assert.ok(!voiceFollows('Wort Pump', 'Red Pump'));
+{ const x = { name: 'a', label: 'Wort Pump', apiName: 'Red Pump 2', voiceFix: { was: 'Red Pump', why: 'duplicate' } }; voiceFollowLabel(x, { label: 'Red Pump', apiName: 'Red Pump 2' });
+  assert.equal(x.apiName, 'Wort Pump'); assert.equal(x.voiceFix, undefined, 'renamed: it follows the new Label'); }
+{ const x = { name: 'a', label: 'Wort Pump', apiName: 'Big Pump' }; voiceFollowLabel(x, { label: 'Red Pump', apiName: 'Big Pump' }); assert.equal(x.apiName, 'Big Pump', 'typed by the user: kept'); }
+
+// a layout save: voiceFix the browser does not have is kept; null drops it (saved with Use Voice Commands = Yes)
+{ const olds = new Map([['k1', { label: 'Red Pump', apiName: 'Red Pump 2', voiceFix: { was: 'Red Pump', why: 'duplicate' } }]]);
+  const on = { brewDefaults: { voiceCommands: true } };
+  let x = [{ name: 'b', label: 'Red Pump', apiName: 'Red Pump 2', k: 'k1' }];
+  voiceOnSave(on, x, y => olds.get(y.k) || null); assert.deepEqual(x[0].voiceFix, { was: 'Red Pump', why: 'duplicate' }, 'kept');
+  x = [{ name: 'b', label: 'Red Pump', apiName: 'Red Pump 2', k: 'k1', voiceFix: null }];
+  voiceOnSave(on, x, y => olds.get(y.k) || null); assert.ok(!('voiceFix' in x[0]), 'null: dropped');
+  // Use Voice Commands = No: a duplicate Label is numbered, never refused
+  const off = { brewDefaults: { voiceCommands: false } };
+  x = [{ name: 'a', label: 'Mash Pump', k: 'n1' }, { name: 'b', label: 'Mash Pump', k: 'n2', apiName: 'Mash Pump' }];
+  voiceOnSave(off, x, () => null);
+  assert.deepEqual(x.map(y => y.apiName), ['Mash Pump', 'Mash Pump 2']); assert.equal(apiNameListError(x), ''); }
+
+// the Brain: on load and when turned to No (lib/voicecurtain.js); nothing with Use Voice Commands = Yes
+{ let writes = 0; const store = { config: { brewDefaults: { voiceCommands: true }, elements: [{ name: 'a', label: 'HLT' }, { name: 'b', label: 'HLT', apiName: 'HLT' }], graphics: [] }, writeConfig() { writes++; } };
+  assert.deepEqual(voiceCurtain(store), []); assert.equal(store.config.elements[0].apiName, undefined);
+  store.config.brewDefaults.voiceCommands = false; assert.equal(voiceUsed(store.config), false);
+  assert.deepEqual(voiceCurtain(store), ['a', 'b']); assert.equal(writes, 1);
+  assert.deepEqual(store.config.elements.map(e => e.apiName), ['HLT', 'HLT 2']);
+  assert.deepEqual(voiceCurtain(store), [], 'again: nothing'); assert.equal(writes, 1); }
+
+// the Importer's file: voiceFix on an item reaches the Device made from it in the Setup Interview
+{ const file = { devices: [{ name: 'BR', id: 'BR', board: 'mega', connection: 'serial' }], elements: [{ name: 'P1', device: 'BR', channel: 24, type: 'digitalOut', label: 'Pump', apiName: 'Pump 2', voiceFix: { was: 'Pump', why: 'duplicate' } }], voiceCommands: false };
+  const { items } = portsFromFile(file); assert.deepEqual(items[0].voiceFix, { was: 'Pump', why: 'duplicate' });
+  const e = startFromItem({ name: 'x' }, { ...items[0], iface: 'BR' }); assert.deepEqual(e.voiceFix, { was: 'Pump', why: 'duplicate' }); }
+
+// the Panel: Use Voice Commands asked right after the Units; the Brain reads the Importer's answer and keeps it Unique on a save
+const si = fs.readFileSync(new URL('../public/setupinterview.js', import.meta.url), 'utf8'), srv = fs.readFileSync(new URL('../server.js', import.meta.url), 'utf8');
+const { SETUP_QUESTIONS } = await import('../public/setupinterview.js');
+assert.deepEqual(SETUP_QUESTIONS.slice(0, 2).map(q => q.id), ['units', 'voiceCommands']);
+assert.ok(si.includes("id: 'voiceCommands', step: 'Units'"));
+assert.ok(/function takeImportVoice\(obj\)/.test(srv) && (srv.match(/takeImportVoice\(obj\)/g) || []).length >= 3, 'the Importer\'s answer is read on both imports');
+assert.ok(srv.includes('voiceOnSave(store.config'), 'a layout save keeps them Unique');
+const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+assert.ok(app.includes("if (!voiceOn()) list = noVoiceFields(list);"), 'no Voice Command box on any dialog with No');
+assert.ok(/Use Voice Commands<\/label>/.test(fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8')));
+console.log('voice curtain tests passed');

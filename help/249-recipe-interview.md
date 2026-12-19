@@ -4,6 +4,9 @@ The **Recipe Interview** makes the Recipe by asking you about it, one page at a 
 and every temperature, like the things a BeerSmith file carries. Open it with **🧭 INTERVIEW** on **☰ Menu > Recipe** (beside IMPORT
 and NEW), or with **🧭 Recipe Interview** on the **No Recipe Found** pop-up of a Brew Day.
 
+First a blue pop-up says: **Read your whole recipe before you start.** The questions may not come in the same order as your recipe
+sheet, so read all of it first and keep it beside you. **Start the Interview** opens the first page; **Close** changes nothing.
+
 ## The branches
 
 The answers pick the questions that come next:
@@ -22,7 +25,16 @@ milled?" only when your Brewer Type is All Grain (own Grain Mill), the nutrient 
 
 For an Extract Kit, a page before the extracts says: **follow your recipe sheet**. A recipe file (BeerSmith or BeerXML) has no time for
 an extract added late, and can not split one extract into parts added at different times. Skynet can: give each part its own line,
-with when it goes in. "Minutes before the end" goes in the Fermentable's **Add at** box, and the Boil gives it an alert (Rule 17.23).
+with when it goes in. **Start of the boil** fills **Minutes to end of boil** with the Boil's minutes (you can change it). "Minutes to end of boil" goes in the Fermentable's **Add at** box, and the Boil gives it an alert (Rule 17.23).
+
+A kit starts with three questions: **Is the Kit in Metric or US?** (no Skip), then the **Boil** and how many minutes (0 = No Boil),
+then **how much water goes in the kettle** (the water to heat, or with No Boil the water to start with). Then the kit's name, style
+and the rest.
+
+**Is the Kit in Metric or US?** Type every amount just as the kit's
+sheet says it: a Metric kit in liters, kilograms, grams and °C, a US kit in gallons, pounds, ounces and °F, even when your own Units are
+the other ones. Beside each box (under it in a list) Skynet shows the same amount in your Units as you type, for example **= 5.02 gal**
+beside 19 L, and the Done page shows both. The Recipe tab then shows the Recipe in your Units.
 
 **What kind of kit?** has Can Kit, Extract with Hops, Extract with Steeping Grains, and Extract with Steeping Grains and Hops. Every
 kit but a Can Kit is asked for its **steeping grains**, each with its amount and how long it steeps (leave it empty when there are
@@ -37,10 +49,10 @@ Adjunct, so the Boil gives it an alert like a hop.
 - Each page has its question, a short explanation, and its boxes. A choice of 6 or fewer is a box: one click picks it. More than 6 is a
   dropdown (Rule 2.6).
 - A list (each extract, each grain, each hop ...) is a table: **➕ Add another** adds a row, **🗑** takes one out.
-- Amounts are typed in your **Units** (gallons, pounds, ounces, °F, or liters, kilograms, grams, °C). Skynet keeps them in metric
-  (Rule 2.59).
+- Amounts are typed in your **Units** (gallons, pounds, ounces, °F, or liters, kilograms, grams, °C), and a kit's in the kit's own units
+  with your Units beside them. Skynet keeps them in metric (Rule 2.59).
 - **◀ Back** goes to the page before, **Skip** leaves a page empty, **Next ▶** goes on. The first questions, the ones that pick the
-  branch, have no Skip.
+  branch, and the kit's units have no Skip.
 - **Done** shows every page you answered, with **✎** to go back to it. **✔ Finish** makes the Recipe at its Level (a Can Kit is Level
   1, an Extract with Hops Level 2, with Steeping Grains Level 3, All Grain Level 4, Other Brews Level 1) and opens it on the Recipe
   tab. **Close** or **✕** changes nothing.

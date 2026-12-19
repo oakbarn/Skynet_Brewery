@@ -16,7 +16,7 @@ const ctx = (more = {}) => ({ defaults: {}, boil: null, patron: false, helpLang:
 assert.deepEqual(SETUP_STEPS, ['Units', 'Brewer Type', 'Brewery', 'Manifold', 'Interface', 'Initial Build', 'Other Defaults', 'Recipe Defaults', 'Help Language']);      // the Interface step right after the Brewery (2026-11-28)
 assert.equal(SETUP_QUESTIONS[0].id, 'units');
 assert.equal(SETUP_QUESTIONS[0].must, true);
-assert.deepEqual(SETUP_QUESTIONS.filter(q => q.must).map(q => q.id), ['units', 'brewerType']);
+assert.deepEqual(SETUP_QUESTIONS.filter(q => q.must).map(q => q.id), ['units', 'voiceCommands', 'brewerType']);      // Use Voice Commands right after the Units (2026-12-19)
 for (const q of SETUP_QUESTIONS) assert.equal(!!q.must, SETUP_STEPS.indexOf(q.step) < 2 && !q.plan, q.id);      // the Plan pages after Brewer Type are not musts (2026-12-08)
 assert.deepEqual(SETUP_QUESTIONS.map(q => SETUP_STEPS.indexOf(q.step)), SETUP_QUESTIONS.map(q => SETUP_STEPS.indexOf(q.step)).sort((x, y) => x - y));
 assert.deepEqual(SETUP_QUESTIONS.filter(q => q.kind === 'branch').map(q => q.step), ['Brewery', 'Manifold', 'Other Defaults', 'Recipe Defaults']);
@@ -134,7 +134,7 @@ assert.ok(!shownQuestions({ ...a, vesselCount: '1' }, ctx(), extra).some(q => q.
 const qs0 = shownQuestions(a, ctx(), ALL);
 assert.equal(answeredAtStart(ctx()).size, 0);
 assert.equal(nextOpen(qs0, new Set()), 0);
-const g3 = new Set(['units', 'brewerType']);
+const g3 = new Set(['units', 'voiceCommands', 'brewerType']);
 assert.equal(qs0[nextOpen(qs0, g3)].id, 'potKind', 'steps 1 and 2 green: it opens on the Plan page after Brewer Type (2026-12-08)');
 g3.add('potKind');
 assert.equal(qs0[nextOpen(qs0, g3)].id, '_brewery', 'then the Brewery branch page');
@@ -157,11 +157,11 @@ assert.equal(qs0[nextOpen(qs0, new Set([...gB, 'automation', 'buildAll']))].id, 
 assert.equal(nextOpen(qs0, new Set(qs0.map(q => q.id))), qs0.length, 'all green: Done');
 // saved and read back; an older finished install counts what it saved
 const saved = setupSave(a, ctx(), ALL, gB).brewDefaults;
-assert.deepEqual(saved.setupAnswered.filter(x => !/^v\d/.test(x)), ['units', 'brewerType', 'potKind', 'vesselCount', 'fermentorCount', 'recirculate', 'allGrainPlus', 'pipedManifold', 'pumpTotal', 'waterTabs', 'premadeIntro', 'haveManifold', 'mfPlanNow', 'mfFuture', 'mfPick', 'brewProcs']);
+assert.deepEqual(saved.setupAnswered.filter(x => !/^v\d/.test(x)), ['units', 'voiceCommands', 'brewerType', 'potKind', 'vesselCount', 'fermentorCount', 'recirculate', 'allGrainPlus', 'pipedManifold', 'pumpTotal', 'waterTabs', 'premadeIntro', 'haveManifold', 'mfPlanNow', 'mfFuture', 'mfPick', 'brewProcs']);
 assert.deepEqual([...answeredAtStart(ctx({ defaults: saved }))], saved.setupAnswered);
 assert.ok(answeredAtStart(ctx({ defaults: { setupDone: true, units: 'US', brewerType: 'allgrain', batchL: 20 } })).has('batch'));
 // Close: red until steps 1 and 2 are green, then the blue words
-assert.deepEqual(mustMissing(qs0, new Set(['units'])).map(q => q.id), ['brewerType']);
+assert.deepEqual(mustMissing(qs0, new Set(['units'])).map(q => q.id), ['voiceCommands', 'brewerType']);
 assert.equal(mustMissing(qs0, g3).length, 0);
 assert.equal(setupMustMsg(qs0), 'Steps 1 and 2 (Units, Brewer Type) must be completed first.');
 assert.match(SETUP_OPEN_MSG, /work with just the first 2 questions/);
@@ -296,7 +296,7 @@ console.log('setupinterview tests passed');
   assert.equal(o1.setupDone, undefined);
   assert.deepEqual(o1.setupAnswered, ['units']);
   assert.equal(setupNeeded({ brewDefaults: o1 }), true, 'left before step 2: the interview opens again');
-  const o2 = setupSave({ ...a1, brewerType: 'cankit' }, ctx({ defaults: o1 }), undefined, new Set(['units', 'brewerType']), true);
+  const o2 = setupSave({ ...a1, brewerType: 'cankit' }, ctx({ defaults: o1 }), undefined, new Set(['units', 'voiceCommands', 'brewerType']), true);
   assert.equal(o2.brewDefaults.brewerType, 'cankit');
   assert.equal(o2.brewDefaults.setupDone, true);
   assert.equal(o2.boil, null, 'Airport and Elevation not answered: the boil place is not touched');
@@ -1930,3 +1930,21 @@ console.log('setup interview Other General Type tests passed');
   assert.match(appSrc2, /brewPending: null/);
   assert.match(appSrc2, /if \(fresh\) at = 0;/);
   console.log('start over and import ok'); }
+
+// Done summary: a pump's picture pick shows by its name (its list is made from its Pump Type) and its box shows its Label and Cover, never
+// "(not picked)" or "[object Object]" (OakBarn Brewery, 2026-12-19: "I thought we set March 809 Poly")
+{ const d = { pumpTotal: '2', pumpType: 'onoff', pumpModel: 'Pump_March_809_Poly_Center_Inlet', p1Type: 'onoff', p1Model: 'Pump_March_809_Poly_Center_Inlet', p2Type: 'onoff', p2Model: 'Pump_March_809_Poly_Center_Inlet',
+    p1Box: { label: 'PUMP 1', cover: 'None', tap: 'toggle' }, p2Box: { label: 'PUMP 2', cover: 'Blue' } };
+  const c = ctx({ defaults: d }), a = startAnswers(c), qs = shownQuestions(a, c), w = id => answerWords(qs.find(q => q.id === id), a[id], c, a);
+  assert.equal(w('p1Model'), 'March 809: poly center inlet');
+  assert.equal(w('p2Model'), 'March 809: poly center inlet');
+  assert.equal(w('p1Box'), 'Label PUMP 1, Cover None');
+  assert.equal(w('p2Box'), 'Label PUMP 2, Cover Blue');
+  for (const q of qs) assert.doesNotMatch(String(answerWords(q, a[q.id], c, a)), /object Object/, q.id);
+  console.log('pump summary words ok'); }
+
+// Done summary: the words come after the last answer (OakBarn Brewery, 2026-12-19: "Move this later to after all the answers are there")
+{ const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), at = src.indexOf("onclick: () => go(i) }, '✎')))])])),");
+  assert.ok(at > 0 && src.indexOf("'Above is every answer.", at) > at && src.indexOf("'Above is every answer.", at) - at < 400);
+  assert.doesNotMatch(src, /'Here is every answer\./);
+  console.log('summary words after the answers ok'); }

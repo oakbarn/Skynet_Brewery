@@ -2,7 +2,7 @@
 // Day; every amount, time and temperature asked, typed in Units and kept metric; the rows are data
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, interviewRecipe, toMetric, unitOf, OTHER_BREWS } from '../public/recipeinterview.js';
+import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, interviewRecipe, toMetric, unitOf, OTHER_BREWS, entryMetric, otherUnits } from '../public/recipeinterview.js';
 import { cleanRecipe, cleanInterview } from '../lib/recipe.js';
 const app0 = () => fs.readFileSync('public/app.js', 'utf8');
 
@@ -20,7 +20,34 @@ assert.ok(OTHER_BREWS.length > 6 && OTHER_BREWS.some(([, t]) => t === 'Kombucha'
 // the branches
 const ids = a => recipePath(a, {}).rows.map(q => q.id);
 assert.equal(recipePath({ R1: true }, {}).end, 'import');
-assert.deepEqual(ids({ R1: false, R2: true, E2_kind: '2' }).slice(0, 5), ['R1', 'R2', 'E1', 'E2', 'E3']);
+assert.deepEqual(ids({ R1: false, R2: true, E2_kind: '2' }).slice(0, 8), ['R1', 'R2', 'E1a', 'E12', 'E10', 'E1', 'E2', 'E3']);
+// his order (OakBarn Brewery, 2026-12-19): Metric or US, the boil, the water to heat or start with, then the rest as before
+assert.deepEqual(ids({ R1: false, R2: true, E2_kind: '2' }).slice(-0).filter(x => /^E1[1-4]$|^K1$/.test(x)), ['E12', 'E11', 'E13', 'E14', 'K1']);
+assert.deepEqual(ids({ R1: false, R2: true, E2_kind: '1' }).filter(x => /^E1[1-4]$|^K1$/.test(x)), ['E12', 'E11', 'K1']);
+// the kit's own units (OakBarn Brewery, 2026-12-19: "Is the Kit Metric Or US ... The Kit should be enterd in what the kit says"): E1a, no Skip;
+// a kit's amounts typed in the kit's units, kept metric; the brewer's Units shown beside; not for All Grain
+assert.deepEqual(questionById('E1a').boxes[0].choices.map(([k]) => k), ['metric', 'us']);
+assert.match(app0(), /RQ_MUST = new Set\(\[[^\]]*'E1a'/);
+assert.equal(entryMetric({ R2: true, kitUnits: 'metric' }, false), true);
+assert.equal(entryMetric({ R2: true, kitUnits: 'us' }, true), false);
+assert.equal(entryMetric({ R2: true }, true), true);
+assert.equal(entryMetric({ R2: false, R3: true, kitUnits: 'metric' }, false), false);
+{ const k = interviewRecipe({ R1: false, R2: true, E2_kind: '2', kitUnits: 'metric', batch: 19, boilVol: 10, extracts: [{ name: 'Wheat LME', amt: 1.5 }], hops: [{ name: 'Hallertau', amt: 28, aa: 4 }] }, { metric: false });
+  assert.equal(k.volumes.batchLiters, 19); assert.equal(k.volumes.boilLiters, 10);
+  assert.equal(k.ingredients.fermentables[0].kg, 1.5); assert.equal(k.ingredients.hops[0].kg, 0.028);
+  assert.equal(k.interview.kitUnits, 'metric'); }
+{ const k = interviewRecipe({ R1: false, R2: true, E2_kind: '2', kitUnits: 'us', batch: 5 }, { metric: true });
+  assert.ok(Math.abs(k.volumes.batchLiters - 18.927) < 0.01); }
+assert.equal(otherUnits('vol', 19, true, false), '= 5.02 gal');
+assert.equal(otherUnits('vol', 5, false, true), '= 18.93 L');
+assert.equal(otherUnits('temp', 20, true, false), '= 68 °F');
+assert.equal(otherUnits('hopwt', 28, true, false), '= 0.99 oz');
+assert.equal(otherUnits('wt', 1, false, true), '= 0.45 kg');
+assert.equal(otherUnits('vol', 19, true, true), '');
+assert.equal(otherUnits('min', 60, true, false), '');
+assert.equal(otherUnits('vol', '', true, false), '');
+// "a dialog in the beginning to read the entire recipe before starting the interview" (OakBarn Brewery, 2026-12-19)
+assert.match(app0(), /async function recipeInterview\(\) \{[\s\S]{0,600}Read your whole recipe before you start\./);
 // steeping grains (OakBarn Brewery, 2026-11-29: "In the Extract Interview, add steeping Grains, amount and Time"): asked of every kit but a
 // Can Kit; the steep page only when there are some; any steeping grain makes it Level 3
 assert.ok(ids({ R1: false, R2: true, E2_kind: '2' }).includes('E8') && !ids({ R1: false, R2: true, E2_kind: '1' }).includes('E8'));
@@ -65,14 +92,14 @@ assert.deepEqual(r.ingredients.fermentables.map(f => [f.name, f.type, f.kg]), [[
 assert.deepEqual(r.ingredients.hops.map(h => [h.name, h.kg, h.alpha, h.alphaActual, h.use, h.time]), [['Tettnang', 0.02835, 4.5, 4.2, 'boil', 60]]);
 assert.equal(r.boilTime, 60); assert.equal(Math.round(r.pitchTempC * 10) / 10, 21.1);
 // the answers with no Recipe box yet are kept, in metric
-assert.deepEqual(r.interview.fermentableAdditions, [{ name: 'Wheat malt syrup', when: 'start', min: null }, { name: 'Wheat DME', when: 'late', min: 15 }]);
+assert.deepEqual(r.interview.fermentableAdditions, [{ name: 'Wheat malt syrup', when: 'start', min: 60 }, { name: 'Wheat DME', when: 'late', min: 15 }]);
 assert.equal(r.interview.extractAddTempC, 100); assert.equal(r.interview.chillTempC, 20); assert.equal(r.interview.offHeatToStir, true);
 assert.equal(r.interview.abvPct, 5.1); assert.equal(r.interview.package, 'bottle');
 // and they survive the Brain's cleaning (never dropped)
 const c = cleanRecipe(r);
 assert.deepEqual(c.interview, r.interview);
 assert.equal(cleanInterview({ 'bad key': 1 }), undefined);
-// a late extract (Rule 17.23, OakBarn Brewery 2026-11-29): "Minutes before the end" fills the Fermentable's Add at box, it survives the
+// a late extract (Rule 17.23, OakBarn Brewery 2026-11-29): "Minutes to end of boil" fills the Fermentable's Add at box, it survives the
 // Brain's cleaning, and the Boil gives it a drop alert with 15 minutes left (60 minute boil: 45 minutes in)
 assert.deepEqual(r.ingredients.fermentables.map(f => f.lateMin), [undefined, 15]);
 assert.deepEqual(c.ingredients.fermentables.map(f => f.lateMin), [null, 15]);
@@ -117,3 +144,9 @@ assert.match(app, /'🧭 INTERVIEW'/);
 assert.match(app, /'🧭 Recipe Interview'/);
 for (const f of ['help/249-recipe-interview.md', 'help/fr/249-recipe-interview.md']) assert.ok(fs.existsSync(f), f);
 console.log('recipeinterview tests passed');
+
+// When = Start of the boil: Minutes to end of boil = the boil's minutes (OakBarn Brewery, 2026-12-19)
+{ const k = interviewRecipe({ R1: false, R2: true, E2_kind: '2', boilMin: 45, extracts: [{ name: 'DME', amt: 1, when: 'start' }, { name: 'LME', amt: 2, when: 'late', min: 15 }] });
+  assert.deepEqual(k.interview.fermentableAdditions.map(x => x.min), [45, 15]); }
+assert.equal(questionById('E5').list.cols.find(c => c.k === 'min').label, 'Minutes to end of boil');
+assert.match(app0(), /c\.k === 'when' && row\.when === 'start'[^\n]*row\.min = a\.boilMin/);

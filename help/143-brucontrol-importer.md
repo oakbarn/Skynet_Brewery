@@ -87,6 +87,11 @@ you export, each item gets the Voice Command you gave it on the Voice Commands p
 as Temperature). Voice works only when Voice Commands
 is turned on in Skynet (☰ Menu > Settings > MQTT and voice) and the item's .API is Read & Control.
 
+**Will you use Voice Commands?** The same blue pop-up asks it, with **Yes, I will use them** and **Not now**. Voice can always be set
+up much later. **Not now**: the Voice Commands page is skipped, and Skynet gives every item a Voice Command behind the curtain: from its
+Label, and a duplicate gets a number at the end (Boil Timer 2). Your answer goes into the exported file, so Skynet starts with Voice
+Commands turned off; when you turn them on later, Skynet lists the ones it numbered so you can give them better words.
+
 **The Voice Commands page** comes after Interface/Ports. It lists every item and Widget you are importing, with its **Voice Command** in a
 box (it starts as the Label) and a **Voice** tick. Change the words if you like, or untick **Voice** so the item has none. A Voice Command
 that is on two rows is shown in red, and those rows sit together at the top of the table, so you can see them side by side: the first row

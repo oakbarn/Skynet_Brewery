@@ -164,3 +164,15 @@ console.log('ownimport ok');
   assert.deepEqual(g[0].items[1].coveredBy, []); assert.equal(g[0].scripts.length, 2);
   console.log('same name facts ok');
 }
+
+// "Will you use Voice Commands?" Not now (2026-12-19): numbered behind the curtain, marked voiceFix
+{
+  const { applyHiddenVoices } = await import('../public/importports.js');
+  const els = [{ name: 'a', label: 'Boil Timer' }, { name: 'b', label: 'Boil Timer' }, { name: 'c', label: 'Boil Timer 2' }, { name: 'd', label: 'Red Pump' }];
+  assert.equal(applyHiddenVoices(els), 2, 'the second Boil Timer and the Label that was already "Boil Timer 2"');
+  assert.equal(els[0].apiName, 'Boil Timer'); assert.equal(els[0].voiceFix, undefined, 'the first keeps the plain Label');
+  assert.equal(els[1].apiName, 'Boil Timer 2'); assert.deepEqual(els[1].voiceFix, { was: 'Boil Timer', why: 'duplicate' });
+  assert.notEqual(els[2].apiName, 'Boil Timer 2', 'never the same as another'); assert.equal(els[2].voiceFix.why, 'duplicate');
+  assert.equal(new Set(els.map(e => e.apiName.toLowerCase())).size, 4);
+  console.log('hidden voices ok');
+}

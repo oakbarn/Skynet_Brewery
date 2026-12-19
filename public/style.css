@@ -2198,6 +2198,8 @@ dialog.ownImportDlg { width: min(1100px, calc(100vw - 32px)); }
 .rqDlg { max-width: min(900px, calc(100vw - 32px)); }
 .rqDlg .rqBox { margin: 8px 0; }
 .rqDlg .rqBox > label { display: block; font-weight: 600; margin-bottom: 3px; }
+.rqDlg .rqBox .rqSame { margin-left: 10px; font-weight: 600; }
+.rqDlg .rqList .rqSame { font-size: 0.85em; font-weight: 600; margin-top: 2px; }
 .rqDlg .rqPicks { flex-direction: row; flex-wrap: wrap; }
 .rqDlg .rqRow { display: flex; gap: 8px; align-items: center; margin: 4px 0; }
 .rqDlg .rqList table { border-collapse: collapse; margin: 6px 0; }
@@ -2653,3 +2655,6 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 #vidBig video { width: 90vw; height: 90vh; object-fit: contain; background: #000; border-radius: 6px; box-shadow: 0 0 24px rgba(0, 0, 0, .6); pointer-events: none; }
 #vidBig .vidBigNote { position: absolute; color: #fafafa; font-size: 20px; }
 #vidBig .vidBigNote:empty { display: none; }
+
+/* a Voice Command Skynet numbered while Use Voice Commands was off (Rule 6.18): red until it is saved */
+input.voiceFixBad { border-color: #c0392b; color: #c0392b; }

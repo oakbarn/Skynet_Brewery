@@ -4450,6 +4450,26 @@ Widget with a value has an **API_Name** String, called **Voice Command**, on the
   Name (the same as a Label two items share). A new built-in Voice Command is added to that list and to Help 251 in the same PR
   (test/reservedvoice.test.js checks the Home Assistant buttons). Help 251 lists them, with the commands made from a name (Start,
   Silence, Stop, Reset, Turn on/off, Set). Both programs: the BruControl Import has no MQTT or voice; nothing changes there.
+- **Use Voice Commands** (OakBarn Brewery, 2026-12-19: "It could be a Default in the MQTT Section Use Voice Commands, If No, never
+  show the user anything about voice commands except leave help as is with any reference to Voice Commands. Handle any duplication
+  behind the curtain for duplicates and mark them with a hidden attribute that the user needs to sort it out if the change the Voice
+  Command to Yes"; "We could also put this early in the Skynet Panel"; "make sure that the Importer No Voice gets carried over to Skynet
+  defaults"): the **Voice Commands** tick is now **Use Voice Commands** (brewDefaults.voiceCommands, Settings > MQTT and voice) and the
+  Setup Interview asks it **right after the Units** (step 1, so it must be answered), before any box that has a Voice Command.
+  **No:** nothing about Voice Commands shows: no Voice Command box, no Voice Command same as Label Tick Box, no Burner Voice Command, no
+  Tab Voice Command, no blank warning, no Voice Command column on the import Names pop-up, and the ⬢ pop-up is only Database and .API.
+  Help stays as it is. The Brain keeps every Voice Command behind the curtain (public/apiname.js voiceBehind, lib/voicecurtain.js): on
+  Brain start, Schema or sample load, every layout save and when it is turned to No, each one that follows its Label (blank, the Label's
+  words, or those with a number) gets its Label's words again (°F said as Temperature); a typed one is kept. One that is taken (another
+  item, or a reserved Voice Command) gets the first free number at the end (**Red Pump 2**; the first, in order, keeps the plain
+  words), never refused, and the hidden **voiceFix** `{ was, why }` (`why` = `duplicate`, `reserved`, or `import` when the Importer
+  could not sort it out). A new item still starts with its .API Off. **Turned to Yes:** ONE pop-up, **Voice Commands to check**, lists
+  every item with voiceFix (Label, Voice Command now, Wanted, Why); a double-click opens its Properties, where the Voice Command box is
+  red until it is saved; saving it drops voiceFix (sent as null; a layout save from a browser that does not have the mark keeps it).
+  **The Importer** asks the same question early and writes the answer as the file's top-level `voiceCommands` true / false, and
+  voiceFix on the items it numbered; Open a Schema file and the Setup Interview's import set Use Voice Commands from it (a file with
+  none changes nothing), and the Interview's import carries voiceFix onto the Devices it makes. Help 15, 144, 248. Both programs (the
+  Importer side is the thread "Import BruControl Interfaces and Ports"; same names agreed).
 - **Every Tab has a Voice Command** (OakBarn Brewery, 2026-12-16: "Each Tab gets a Voice Command. It Defaults to "Tab Name" +
   "Tab" and Open "Tab Name" + "Tab" opens the tab. The User can change it."): **Tab Settings** has a **Voice Command** box under the
   Tab ID. It starts as the Tab's Name and the word Tab (**Brew House** -> **Brew House Tab**; an `_` is said as a space; a Name that
@@ -7112,6 +7132,14 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
   first time the Names page opens, a blue pop-up (his words, with the ticked and unticked "Voice Command same as Label" Tick Box) explains it.
   On export every Device and Widget gets its Voice Command (API_Name, Rule 6.18) from its Label, as the Setup Interview's Names pop-up does;
   a second item with the same one is made blank and listed on one red pop-up and in the report.
+- **Will you use Voice Commands?** (OakBarn Brewery, 2026-12-19: "Maybe a Question early about using Voice Control as it can always be
+  set up much later if they decide to use it"; "if the answer is no, Just take care of any issues internally by making duplicates unique
+  with a Number at the end"; "make sure that the Importer No Voice gets carried over to Skynet defaults"): asked in the blue "Your Labels
+  can be your Voice Commands" pop-up the first time the Names page opens, **Yes, I will use them** / **Not now** (Esc does nothing),
+  kept with the answers. **Not now**: no Voice Commands page; on export every Device and Widget gets apiName from its Label behind the
+  curtain, a clash (same as one before it, reserved, or can't be made) gets the first free number at the end (" 2", " 3" ..., Rule 6.18
+  checks) and a hidden **voiceFix { was, why: duplicate | reserved | import }**; the file carries top-level **voiceCommands** true/false,
+  which the Panel reads into its Use Voice Commands default (the Panel lists voiceFix items when Voice Commands are turned on).
 - **The Voice Commands page** (OakBarn Brewery, 2026-12-18 markup of Interface/Ports: "Check for Duplicate Labels and allow right here a
   different Voice Command or a different Dialog that follows with Voice Command with the Tick Boxes and for any Duplicates Highlight in Red
   with Tick Box Off"; he picked its own dialog, not a pop-up): the page after Interface/Ports, before Skynet. Every item and Widget being
@@ -7892,6 +7920,27 @@ on ☰ Menu > Recipe and **🧭 Recipe Interview** on the No Recipe Found pop-up
   for Whirlfloc, Irish Moss and Yeast Nutrient, each with how many and minutes left (empty: Skynet's usual), made Boil Adjuncts so the
   Boil alerts them (Skynet_Boil already says to add nutrient and Whirlfloc near the end). E4a is the extract instruction (Rule 17.23);
   B4 the Recipe Steps (Rule 17.24).
+- **Added 2026-12-19: the kit's own units** (OakBarn Brewery, typos fixed: "During the recipe interview for an extract brew, there needs
+  to be a question regarding the Kit. Is the Kit Metric or US. If Metric add the ingredients in what the recipe says but convert on the
+  same place to what standard the user has. The no boil recipe I got is all in metric and would be nice to know the water amounts in
+  gals. And a Canadian might buy a US Kit and want to know litres or Kg instead of Gallons or Pounds. The Kit should be entered in what
+  the kit says"): **E1a Is the Kit in Metric or US?** (Metric or US, no Skip) is the kit's first question ("And 1st Question Is the Kit in Metric or US"). From there on
+  every amount of the kit (water, extract, sugar, grain, hops, temperatures, through Ferment, Package and Brew Day) is typed in the
+  kit's units, and beside each box (under it in a list) Skynet shows the same amount in the brewer's Units, as it is typed (for example
+  "= 5.02 gal"); the Done page shows both. Kept metric as always (Rule 2.59); the Recipe tab shows the brewer's Units; the kit's pick
+  is kept in the Recipe's interview part (kitUnits). The All Grain and Other Brews branches stay in the brewer's Units.
+- **Added 2026-12-19: read the whole recipe first** (OakBarn Brewery: "And a dialog in the beginning to read the entire recipe before
+  starting the interview because the questions may be out of order"): opening the Recipe Interview first shows one blue pop-up "Read
+  your whole recipe before you start." (the questions may not come in the sheet's order; keep the sheet beside you) with **Start the
+  Interview** (focus) and **Close** (nothing changes).
+- **Added 2026-12-19: the kit's first questions** (OakBarn Brewery: "And 1st Question Is the Kit in Metric or US"; "Next if Boil :
+  length of Boil"; "First Volume to heat or Start with (no Boil)"; "Then start with the other details like already set"): the Extract
+  Kit branch asks E1a Metric or US, E12 Boil minutes (0 = No Boil, with the No Boil water boil and cool), E10 the kettle water to heat
+  (No Boil: to start with), then E1 name and style and the rest in the order they had (E2 ... E9, E11, then the hops or K1).
+- **Added 2026-12-19: Start of the boil sets Minutes to end of boil** (OakBarn Brewery: "And start of boil should set minutes
+  remaining"; "Minutes to end of boil is what i meant"): the extract (E5) and other fermentable (A14) column "Minutes before the end" is
+  now **Minutes to end of boil**; picking When = **Start of the boil** fills it with the Boil minutes (E12, asked first), and it can
+  still be changed; the Recipe keeps that number with the addition.
 Help 249. **Both programs:** the BruControl Import's recipes are IMPORTed; nothing changes there.
 
 17.23 **Add at: a late extract gets its alert** (OakBarn Brewery, 2026-11-29, his extract brew day "NBBH Step by Step": "At 15 Min
@@ -7904,7 +7953,7 @@ honey, dextrose or other fermentable would be treated the same in BeerSmith or a
 offers) has an **Add at** box: minutes left in the boil, shown while **After Boil** is off. Empty = at the start of the boil, as before. A line with Add at
 joins the boil's drop groups like a Boil Adjunct: it shows on the Drops tab and gets its warning and drop alert from the hop alerts (Rule
 17.20); a group with no hop in it is called **Group N** instead of Hop Group N. Skynet_Field `skn_rcp_Fermentable_N_Add_At`. The Recipe
-Interview's "Minutes before the end" (Rule 17.22, E5 and A14) fills it. BeerXML 1.0 has only ADD_AFTER_BOIL for a fermentable, no time,
+Interview's "Minutes to end of boil" (named "Minutes before the end" until 2026-12-19) (Rule 17.22, E5 and A14) fills it. BeerXML 1.0 has only ADD_AFTER_BOIL for a fermentable, no time,
 so an IMPORT leaves it empty. **The extract instruction** (OakBarn Brewery, 2026-11-29: "maybe a Instructional when Extract are part of
 the Fermentables, xml does not have field for late additions, splitting for different hop time, but Skynet does. Just follow the recipe
 in the Interview"): after an IMPORT with any Fermentable that is not Grain, one notice says so and opens the Fermentable tab;
@@ -9451,7 +9500,9 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-19: Rule 6.18 (OakBarn Brewery: "It could be a Default in the MQTT Section Use Voice Commands, If No, never show the user anything about voice commands"): Use Voice Commands (Settings > MQTT and voice, Setup Interview right after the Units); No hides every Voice Command box and the Brain keeps them Unique behind the curtain with a number and the hidden voiceFix; Yes later lists them in one pop-up; the Importer's voiceCommands answer is read on import. Help 15, 144, 248 (and French). Checked against both programs.
 - 2026-12-18: Rule 2.86 added (OakBarn Brewery: "The Boil Timer was on top of the other so never visible. When Skynet is in Build mode, maybe a small Icon if a Device or Widget is hidden under another"): in Edit layout a Device or Widget covered by items above it gets a 👁 mark; a click opens its Properties. Help 114. Checked against both programs: Panel only.
+- 2026-12-19: Rule 15.4 bullet added: Will you use Voice Commands? (Yes / Not now in the blue Labels pop-up; Not now = no Voice Commands page, numbered behind the curtain with voiceFix, voiceCommands in the file for Skynet's defaults). Help 143 (and French).
 - 2026-12-19: Rule 15.4: the same-name dialog also shows Covered by (what sits over each item, Hidden or Shown, Script lines that show it) and, under each table, every Script line that uses the name with what it does (OakBarn Brewery: "The more info the user has here, the better"). Help 143 (and French).
 - 2026-12-18: Rule 15.4: the same-name dialog has two sides, BruControl (Read Only) with BruControl name, Workspace, Element Type, Interface and Port, Spot, Layer, Visibility, and Skynet Conversion with Import, Label box and Becomes (OakBarn Brewery markup). Help 143 (and French).
 - 2026-12-18: Rule 15.4: blank boxes on every Importer page marked red as you go and Accept greyed, the "Some boxes are blank" pop-up at Accept removed (OakBarn Brewery: "We need no last minute warnings"). Help 143 (and French).
