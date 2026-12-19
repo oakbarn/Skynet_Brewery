@@ -2677,3 +2677,9 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 
 /* a Voice Command Skynet numbered while Use Voice Commands was off (Rule 6.18): red until it is saved */
 input.voiceFixBad { border-color: #c0392b; color: #c0392b; }
+/* Order your vessels (Manifold Grid, Rule 5.48): the vessels in a row, as on the Build Tab */
+.mgOrderRow { display: flex; gap: 18px; align-items: flex-end; padding: 10px 4px; flex-wrap: wrap; }
+.mgOrderPot { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 110px; }
+.mgOrderPic { width: 84px; height: 84px; border-radius: 50%; background: #9aa3ab; border: 2px solid #e7eaed; display: flex; align-items: center; justify-content: center; color: #111; }
+.mgOrderLbl { font-weight: 600; }
+.mgOrderPot button { margin: 0 3px; min-width: 36px; }

@@ -2407,7 +2407,7 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
 // ok start fresh"): every Default setting the Setup Interview keeps from its answers, so they can all be taken off at once. The Help
 // Language (kept in this browser) and the Airport and Elevation (the Boil Temperature settings) are not in brewDefaults and stay
 export const START_OVER_EXTRA = ['batchL', 'vesselLabel', 'breweryBuild', 'brewerLevel', 'setupAnswered', 'setupDone', 'setupFinished',
-  'importPorts', 'importFilled', 'brewPending', 'brewJobs', 'mfGrid', 'mfGridFerm', 'pumpModel'];
+  'importPorts', 'importFilled', 'brewPending', 'brewJobs', 'mfGrid', 'mfGridFerm', 'mfVesselOrder', 'pumpModel'];
 export function setupAnswerKeys(list = SETUP_QUESTIONS) {
   const ks = new Set(START_OVER_EXTRA);
   for (const q of list) {

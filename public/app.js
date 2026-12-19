@@ -9087,7 +9087,40 @@ async function mgKeep(m, mf = null) {
   await api('PUT', '/ui/settings', { brewDefaults: bd }); S.config.brewDefaults = bd;
 }
 // the grid pop-up; resolves with the grid on 🔨 Build, or null on Close (what was drawn is kept either way)
-function manifoldGridDialog({ build = true, importer = null, addVessel = null } = {}) {
+// The vessels put in order first (OakBarn Brewery, 2026-12-19: "another dialog to order the vessels like a normal build tab where you can
+// shift the vessels prior to opening the easy build tab"): when the Hot Side grid is about to be filled from the answers
+async function manifoldGridDialog(opts = {}) {
+  if (mgBare(mgKept('hot')) && mgVesselPicks('hot').filter(v => v.label).length > 1) await mgOrderDialog();
+  return manifoldGridDialog0(opts);
+}
+// the Hot Side vessels in the order picked (brewDefaults.mfVesselOrder, their Labels left to right); new ones at the end
+function mgOrdered(vs) {
+  const o = (S.config.brewDefaults?.mfVesselOrder || []).map(x => String(x).toLowerCase()), at = v => { const i = o.indexOf(String(v.label || '').toLowerCase()); return i < 0 ? 1e3 : i; };
+  return vs.map((v, i) => [v, i]).sort((p, q) => at(p[0]) - at(q[0]) || p[1] - q[1]).map(([v]) => v);
+}
+// a row of the vessels, as on the Build Tab, each moved with ◀ and ▶; ✔ OK keeps the order, Close changes nothing
+function mgOrderDialog() {
+  return new Promise(res => {
+    const list = mgOrdered(mgVesselPicks('hot').filter(v => v.label));
+    const dlg = h('dialog', { class: 'miniDlg mgOrderDlg', 'data-nomenu': '' }); document.body.append(dlg);
+    const row = h('div', { class: 'mgOrderRow' });
+    const draw = () => row.replaceChildren(...list.map((v, i) => h('div', { class: 'mgOrderPot' },
+      h('div', { class: 'mgOrderPic' }, h('b', {}, v.code)), h('div', { class: 'mgOrderLbl' }, v.label),
+      h('div', {}, h('button', { type: 'button', disabled: !i, 'data-help': 'Move this vessel one place to the left.', onclick: () => { [list[i - 1], list[i]] = [list[i], list[i - 1]]; draw(); } }, '◀'),
+        h('button', { type: 'button', disabled: i === list.length - 1, 'data-help': 'Move this vessel one place to the right.', onclick: () => { [list[i + 1], list[i]] = [list[i], list[i + 1]]; draw(); } }, '▶')))));
+    const done = async ok => { if (ok) { const bd = { ...(S.config.brewDefaults || {}), mfVesselOrder: list.map(v => v.label) };
+        try { await api('PUT', '/ui/settings', { brewDefaults: bd }); S.config.brewDefaults = bd; } catch (e) { toast('The order was not kept: ' + e.message, true); } }
+      dlg.close(); dlg.remove(); res(ok); };
+    const ok = h('button', { type: 'button', class: 'primary', 'data-help': 'Keep this order: the Manifold Grid puts your vessels left to right this way.', onclick: () => done(true) }, '✔ OK');
+    const close = h('button', { type: 'button', title: 'Close: the order stays as it was.', onclick: () => done(false) }, 'Close');
+    const x = h('button', { type: 'button', class: 'boxX', title: 'Close', 'aria-label': 'Close', onclick: () => done(false) }, '✕');
+    dlg.oncancel = ev => { ev.preventDefault(); done(false); };
+    dlg.append(h('div', { class: 'bar dlgBar' }, h('h3', {}, 'Order your vessels'), h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' }, ok, close, x)),
+      h('p', {}, 'Put your Hot Side vessels in order, left to right, the way they stand. The Manifold Grid then places them this way.'), row);
+    draw(); dlg.showModal(); ok.focus();
+  });
+}
+function manifoldGridDialog0({ build = true, importer = null, addVessel = null } = {}) {
   return new Promise(res => {
     // ONE thing picked at a time (OakBarn Brewery, 2026-12-14, 804 test: "Ok only one thing at a time. If you choose Vertical [Valve] and it
     // is selected all others are not selected. Select Pipe and it becomes what is added until you change something"): mode 'item' puts the
@@ -9283,6 +9316,7 @@ function manifoldGridDialog({ build = true, importer = null, addVessel = null } 
     // 🪄 Fill from my answers: the grid as Skynet guesses it from the Setup Interview's answers (Rule 5.48, 2026-12-19); ↶ Undo takes it back
     const fill = h('button', { type: 'button', 'data-help': MG_TIPS.fill, onclick: guard(async () => {
       if (!mgBare(m) && !await skyConfirm('Fill the grid from your answers in place of what is drawn now? ↶ Undo brings it back.', { ok: 'Fill', danger: false })) return;
+      if (side === 'hot' && mgVesselPicks('hot').filter(v => v.label).length > 1) await mgOrderDialog();      // the vessels' order first
       m = mgFromAnswers(side); pick = from = null; draw(); }) }, '🪄 Fill from my answers');
     // the Hot Side and Fermentors tabs (OakBarn Brewery, 2026-12-19: "If there are fermentors, create a Fermentor tab"): each its own grid
     const sideBtn = (k, w) => h('button', { type: 'button', class: 'mgSide', 'data-help': MG_TIPS[k === 'hot' ? 'sideHot' : 'sideFerm'], onclick: () => {
@@ -9395,7 +9429,7 @@ const mgHasFerm = () => mgVesselPicks('ferm').length > 0;
 // the top row, the Manual Valves (Manifold step) two under each vessel from the left, the Motorized Valves under them (an imported one
 // under the vessel its name or place says, a guess), the pumps of the Manifold on row 10. No lines.
 function mgFromAnswers(side = 'hot') {
-  const vs = mgVesselPicks(side);
+  const vs = side === 'hot' ? mgOrdered(mgVesselPicks(side)) : mgVesselPicks(side);
   if (side === 'ferm') return mgPrefill({ vessels: vs.map(v => ({ code: 'FV', label: v.label })) });
   const a = S.config.brewDefaults || {}, have = a.haveManifold === 'yes', valves = have && a.mfValves === 'yes';
   const ip = importPortsClean(a.importPorts), imp = ip ? (gridModelFromImport(ip).file?.circles || []) : [];

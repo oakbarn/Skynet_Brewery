@@ -23,6 +23,9 @@ The first time the grid opens (nothing drawn on it yet), Skynet fills it from yo
   vessel's Label), else under the vessel it sat nearest. This is a guess: move it if it is wrong.
 - The pumps of your Manifold go near the bottom, one to the left under each vessel, with their Labels (and an imported pump's Port).
 
+Before it fills the Hot Side with two or more vessels, **Order your vessels** opens: your vessels in a row, as on the Build Tab.
+Move each one with **◀** and **▶** until they stand the way yours do, then **✔ OK** (Close keeps the order as it was).
+
 **🪄 Fill from my answers** does it again at any time, in place of what is drawn (it asks first; **↶ Undo** brings your drawing back).
 A grid you already drew is never filled by itself.
 

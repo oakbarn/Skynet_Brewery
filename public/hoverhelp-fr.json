@@ -2475,5 +2475,9 @@
  "Rest the mouse on the Timer to show its ▶ Start, ■ Stop, ↺ Reset and ⏱ Set buttons. On a phone or tablet, tap the Timer.": "Posez la souris sur le Timer pour afficher ses boutons ▶ Start, ■ Stop, ↺ Reset et ⏱ Set. Sur un téléphone ou une tablette, touchez le Timer.",
  "Fill the grid from your Setup Interview answers: the vessels spread over the top row, the Manual Valves two under each vessel from the left, the Motorized Valves under them (an imported one under its own vessel), and the pumps near the bottom. Then draw the lines.": "Remplir la grille d'après vos réponses du Setup Interview : les cuves réparties sur la rangée du haut, les vannes manuelles deux sous chaque cuve en partant de la gauche, les vannes motorisées dessous (une vanne importée sous sa propre cuve) et les pompes près du bas. Tracez ensuite les lignes.",
  "The Hot Side grid: your vessels, pumps and valves for the brew day.": "La grille du côté chaud : vos cuves, pompes et vannes pour le jour de brassage.",
- "The Fermentors grid: your fermentors have their own manifold. It is built on the Fermentor Tab.": "La grille des fermenteurs : vos fermenteurs ont leur propre manifold. Il est construit sur le Fermentor Tab."
+ "The Fermentors grid: your fermentors have their own manifold. It is built on the Fermentor Tab.": "La grille des fermenteurs : vos fermenteurs ont leur propre manifold. Il est construit sur le Fermentor Tab.",
+ "Move this vessel one place to the left.": "Déplacer cette cuve d'une place vers la gauche.",
+ "Move this vessel one place to the right.": "Déplacer cette cuve d'une place vers la droite.",
+ "Keep this order: the Manifold Grid puts your vessels left to right this way.": "Garder cet ordre : la Manifold Grid place vos cuves de gauche à droite de cette façon.",
+ "Close: the order stays as it was.": "Fermer : l'ordre reste comme il était."
 }

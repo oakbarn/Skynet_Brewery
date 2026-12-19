@@ -25,6 +25,9 @@ ne tracez que les lignes :
   libellé de la cuve), sinon sous la cuve dont elle était la plus proche. C'est une supposition : déplacez-la si elle est fausse.
 - Les pompes de votre Manifold vont près du bas, une à gauche sous chaque cuve, avec leur libellé (et le port d'une pompe importée).
 
+Avant de remplir le côté chaud avec deux cuves ou plus, **Order your vessels** s'ouvre : vos cuves sur une rangée, comme sur le Build
+Tab. Déplacez chacune avec **◀** et **▶** jusqu'à ce qu'elles soient placées comme les vôtres, puis **✔ OK** (Close garde l'ordre d'avant).
+
 **🪄 Fill from my answers** le refait à tout moment, à la place de ce qui est dessiné (il demande d'abord ; **↶ Undo** ramène votre
 dessin). Une grille que vous avez déjà dessinée n'est jamais remplie toute seule.
 

@@ -4144,7 +4144,7 @@ would sit over them (2026-12-17: "Sound Icon and Emergency Off cover Use button.
   Valves (mfManual) two under each vessel from the left on row 3, Vertical, more on the same row at the next free points ("And if too many just add them on the same row"); the Motorized Valves (mfMotor, or the import's count if
   more) on row 6 (row 3 with no Manual Valves), an imported one under the vessel its Label names (the vessel's Label, or HLT / Mash /
   Kettle words) or else the imported vessel it sat nearest, with its Label and Port; the Manifold's pumps (mfPumps, else pumpTotal)
-  on row 10, one at the left under each vessel, with their Labels. **🪄 Fill from my answers** does it again any time (asks first when
+  on row 10, one at the left under each vessel, with their Labels. **Order your vessels** comes first when the Hot Side is filled with two or more vessels (OakBarn Brewery, 2026-12-19: "another dialog to order the vessels like a normal build tab where you can shift the vessels prior to opening the easy build tab"): the vessels in a row with ◀ ▶, ✔ OK keeps the order (brewDefaults.mfVesselOrder, by Label). **🪄 Fill from my answers** does it again any time (asks first when
   something is drawn; ↶ Undo brings it back). A grid already drawn is never filled by itself. Recommendation taken (my reading):
   Manual and Motorized Valves on their own rows, pumps one per vessel from the left.
 - **Hot Side and Fermentors** (OakBarn Brewery, 2026-12-19: "If there are fermentors, create a Fermentor tab and fermentor Build like
