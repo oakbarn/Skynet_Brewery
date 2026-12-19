@@ -20,6 +20,11 @@ Every one of these with an ON / OFF state, except the Manual Valve Widget, is a 
 Lighted Button, Push Button, Pulse Button and LED. Each one is **its own Widget**, so its look is fixed: a Slider is always a
 Slider. Its Properties show which one it is (Widget Type, read only). For another look, add that one from **Boolean ➕**.
 
+A **Lighted Button** has a **Style** under its Graphic: **Button** (the lamp in its box, with its ON / OFF words) or **Lamp only**
+(just the round red lamp, no box and no words). A tap on it turns it ON or OFF either way. Picking Lamp only turns the Label off;
+turn **Label Visible** back on to show it. The Brew Day **Advance** button in the samples is a Lamp only Lighted Button: when it shows,
+click the lamp to go on.
+
 Think of a Boolean Widget with a **Linked Device** as a **Clone of that Device** in what it does, with the look of a Switch,
 Slider, LED and so on. Put a Slider on any Tab, link it to the Mash pump, and it turns the pump ON and OFF with no Process.
 

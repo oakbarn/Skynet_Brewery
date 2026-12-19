@@ -538,7 +538,7 @@ These are added from the same list as Devices but need no board pin.
 | Switch (`sw_`) | Device controlled, Picture when on / off, Text when on / off. A tap slides it ON / OFF |
 | Slider (`wgt_SLD_`, 2026-11-09) | A Boolean Widget (Rule 1.20), a Switch inside with `boolStyle: slider`: Linked Device, Text when on / off. Drawn by Skynet: a sliding ON / OFF switch, green while ON. Its look is fixed |
 | Checkbox (`wgt_CHK_`, 2026-11-09) | A Boolean Widget, `boolStyle: checkbox`: Linked Device, Text when on / off. A tick box, ticked while ON. Its look is fixed |
-| Lighted Button (`wgt_LTB_`, 2026-11-09) | A Boolean Widget, `boolStyle: lighted`: Linked Device, Text when on / off. A button with a lamp lit while ON. Its look is fixed |
+| Lighted Button (`wgt_LTB_`, 2026-11-09) | A Boolean Widget, `boolStyle: lighted`: Linked Device, Text when on / off. A button with a lamp lit while ON. Its look is fixed. Style (2026-12-19, `lightedStyle`): Button or Lamp only (just the round lamp, no box, no words) |
 | Push Button (`pb_`) | Device controlled, Picture when on / off, Text when on / off. ON only while held |
 | Pulse Button (`pl_`) | Device controlled, Picture when on / off, Text when on / off. One 100 ms ON per tap; when it only follows its Device it shows ON while the Device is ON |
 | LED (`led_`) | Device controlled, Text when on / off; Look indicator (a light). A tap does nothing: a Process or its Device sets it |
@@ -617,3 +617,4 @@ gKonstant and gAPI became one class, gGlobal, on 2026-10-30 (Skynet Rule 1.16, H
 - 2026-11-18: Process Widget name is now `wgt_PSW_Label_TabID` (type letters PSW, a Switch Widget that is a Process subclass, Rule 3.14 and 1.31); PRC is gone.
 - 2026-12-06: Steam_Slayer TC Pipe Fittings Widget (Rule 19.13, Skynet picture 292): the Setup Interview's Steam Slayer drawing, built on the Build Tab on the vessel's Steam Slayer IP (OakBarn Brewery: "They should be built on the Build Tab like the Built in the interview").
 - 2026-12-12: Sparge_Arm TC Pipe Fittings Widget (Rule 5.47, Skynet picture 302), and Add equipment ➕ now lists Sparge Arm, Steam Slayer, Steam Slayer with Reducer (2.0 TC) and Open IP (OakBarn Brewery: "In equipment add sparge arm and steam slayer and open IP").
+- 2026-12-19: Lighted Button Style: Button or Lamp only (Rule 1.20, Help 112); the samples' Brew Day Advance switch is a Lamp only Lighted Button. (thread "Add Style choices to the Switch Widget")
