@@ -1927,3 +1927,9 @@ console.log('setup interview Other General Type tests passed');
   assert.equal(w('p2Box'), 'Label PUMP 2, Cover Blue');
   for (const q of qs) assert.doesNotMatch(String(answerWords(q, a[q.id], c, a)), /object Object/, q.id);
   console.log('pump summary words ok'); }
+
+// Done summary: the words come after the last answer (OakBarn Brewery, 2026-12-19: "Move this later to after all the answers are there")
+{ const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), at = src.indexOf("onclick: () => go(i) }, '✎')))])])),");
+  assert.ok(at > 0 && src.indexOf("'Above is every answer.", at) > at && src.indexOf("'Above is every answer.", at) - at < 400);
+  assert.doesNotMatch(src, /'Here is every answer\./);
+  console.log('summary words after the answers ok'); }

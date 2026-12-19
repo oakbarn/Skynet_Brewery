@@ -20901,12 +20901,14 @@ async function setupInterview({ first = false, fresh = false } = {}) {
           ...closeBtns(qs)));
       body.replaceChildren(); body.onkeydown = null;
       if (done) {
-        body.append(h('p', {}, 'Here is every answer. ✎ goes back to that question. ✔ Finish saves them all; each one is on ☰ Menu > Default settings too, where you can change it any time.'),
+        body.append(
           // by step: the step's name, then each of its questions with its answer
           h('table', { class: 'setupSum' }, ...qs.flatMap((x, i) => [
             ...(i === 0 || qs[i - 1].step !== x.step ? [h('tr', {}, h('th', { colspan: 3 }, `${SETUP_STEPS.indexOf(x.step) + 1}. ${x.step}`))] : []),
             ...(x.kind === 'branch' ? [] : [h('tr', {}, h('td', { class: answered.has(x.id) ? 'setupGreen' : '' }, askOf(x, a)), h('td', {}, answerWords(x, a[x.id], ctx, a) + (skipped.has(x.id) ? '  (Skipped: Skynet\'s answer)' : !answered.has(x.id) ? '  (Not answered yet: Skynet\'s answer)' : '')),
-              h('td', {}, h('button', { type: 'button', title: 'Change this answer', onclick: () => go(i) }, '✎')))])])));
+              h('td', {}, h('button', { type: 'button', title: 'Change this answer', onclick: () => go(i) }, '✎')))])])),
+          // the words after the last answer (OakBarn Brewery, 2026-12-19, his Done picture: "Move this later to after all the answers are there")
+          h('p', {}, 'Above is every answer. ✎ goes back to that question. ✔ Finish saves them all; each one is on ☰ Menu > Default settings too, where you can change it any time.'));
       } else {
         // a joined branch: its words and what it asks, then the question on the same page (OakBarn Brewery, 2026-11-28: "Make into one Dialog")
         // (no list when every question of the step is on this page, his Other Defaults picture)
