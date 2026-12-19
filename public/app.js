@@ -9304,7 +9304,7 @@ function manifoldGridDialog0({ build = true, importer = null, addVessel = null }
       const pInfo = pn && (pn.label || pn.port) ? `${mgLabel(m, pn)}: ${[pn.label, pn.port ? `${pn.port.iface} Port ${pn.port.port}${pn.port.close ? ` + ${pn.port.close}` : ''}` : ''].filter(Boolean).join(', ')}. ` : '';
       note.textContent = from ? `Now double-click where the ${hz ? 'Hose' : 'Pipe'} from ${mgLabel(m, fn) || 'the Joint'}${fn?.label ? ` (${fn.label})` : ''} ends: a circle or a grey dot (Esc stops).`
         : pn && mode !== 'line' ? `${pInfo}${pInfo ? 'Click' : `${mgLabel(m, pn) || 'The circle'} is picked: click`} another grey dot to move it there${vv ? ', or press H or V to turn it' : ''}.${mode === 'item' ? ' Click it again to let it go.' : ''}`
-        : pInfo ? pInfo.trim() : place ? 'Click a circle, then click a grey dot to move it there (H or V turns a valve, Ctrl+Z undoes). Double-click a circle for its Label, and a Motorized Valve or Pump its Interface and Port. Then press ✔ Placement Good.'
+        : pInfo ? pInfo.trim() : place ? 'Click a circle, then click a grey dot to move it there (H or V turns a valve, Ctrl+Z undoes). Ports and Labels are set later on the Build Tab. Then press ✔ Placement Good.'
         : mode === 'props' ? 'Properties is picked: double-click a circle to see and set its properties (a Motorized Valve or Pump: its Interface and Port).'
         : mode === 'line' ? `${hz ? 'Hose' : 'Pipe'} is picked: double-click where it starts (a circle or a grey dot), then double-click where it ends. To put a picture on the grid, click it above.`
         : `${tool.word.replace(/ \(.*\)$/, '')} is picked: click a grey dot to put one there. To join circles, click ▬ Pipe or 〰 Hose.`;
@@ -9349,7 +9349,9 @@ function manifoldGridDialog0({ build = true, importer = null, addVessel = null }
         if (e.n.id === from) { draw(); return; }
         const r = mgAddLine(m, from, e.n.id); if (r.error) { if (e.made) mgDelNode(m, e.n.id); toast(r.error, true); stopLine(); pick = null; } else { pick = { line: r.id }; from = null; fromMade = false; }
         draw(); return; }
-      if (mode !== 'props') return;
+      // the Setup Interview's grid places only (OakBarn Brewery, 2026-12-19: "Leave the Port and everything else for later on the Build Tab.
+      // Placement Only"): a double-click there opens nothing; the Label, Interface and Port are set on the Build Tab
+      if (mode !== 'props' || place) return;
       const t = ev.target.closest('[data-node]'); if (!t) return;
       const n = m.nodes.find(q => q.id === +t.dataset.node); if (!n) return;
       from = null; pick = { node: n.id };
