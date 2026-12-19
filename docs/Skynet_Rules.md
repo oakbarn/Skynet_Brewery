@@ -5508,6 +5508,16 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
      BruControl name, but a name with the word BruControl in it starts as its ID + _Skynet (BR_Skynet), and follows the ID until it is
      typed in, since the Panel never shows that word (Rule 11.3). It follows the Panel's rule for an Interface name, and two Interfaces can't
      share one; Export says why when one is not right. Its Devices and the vessels' Ports follow the new name.
+14. **The motorized valves the Importer's file shows** (OakBarn Brewery, 2026-12-19, his 5.12 Manifold pictures: "This needs to be
+   modified if an Import is made"): with .brucfg Import ticked, the Manifold step's **Does it have valves in the Manifold?** starts on
+   **Yes**. When the file has motorized valves (its On / Off or PWM items the Importer marked as a valve; a Dual Throw pair, X_On + X_Off,
+   is one valve), the Motorized Valves page says above the question **"The Importer found N motorized valves. You can add more, but they
+   will also need to be physically wired into your system."** and asks **How many additional Motorized Valves?** (blank = none; From 0 to
+   30 minus N maximum). The answer kept is the total, the imported ones plus the additional ones. The vessels' own valves in the Interview
+   are Manual Valves, so every imported motorized valve counts as a Manifold valve. **How are the Motorized Valves operated?** starts on
+   **3 Wire on/off (2 Ports)** when every imported valve has its own Close Port; otherwise it is left for the brewer. Those two fill only
+   while blank, once each interview; anything picked is never changed.
+   (importValveItems / importValveWiring in public/setupinterview.js)
 
 6.47 **BruControl MEGA UniShield** (OakBarn Brewery, 2026-12-13: "Brucontrol sold some integrated Interface with Relay boards that had
 some limitations on output from the board to a port"; "People could buy a Unishield and it will work fine with skynet"; he picked "Warn
