@@ -1712,7 +1712,21 @@ export const SETUP_TICK = {
   ticked: 1,
   // beside the question, with an arrow pointing at it (OakBarn Brewery, 2026-12-06, his 1.3 picture, spelling corrected)
   hint: 'Hover Mouse Pointer here to see Hover Help, then Click so it comes up with a Close Button.',
+  // a third row the user must try before going on (OakBarn Brewery, 2026-12-19, his "try click" 1.3 picture, spelling corrected):
+  // the red arrow and words beside it, and the words beside the ⛔ Next ▶ at the bottom until one is ticked
+  tryIt: 'Try it. Click YOUR choice',
+  mustTry: 'Notice Next is greyed out and has the Do Not Enter. Trying is mandatory. Click Your Choice!',
+  // the blue pop-up beside the rows once a Try it box is ticked, one per box (OakBarn Brewery, 2026-12-19, his "try click" 2 to 4
+  // pictures, spelling corrected; his own pictures, made with Adobe Firefly): Acknowledge closes it, Next ▶ goes on
+  pops: [
+    { text: 'Early Bird gets the Worm. Click Acknowledge or Next to proceed.', pic: 'help_pictures/Robin_Early_Bird.jpg' },
+    { text: 'Yes, I did get up before noon! Click Acknowledge or Next to advance.', pic: 'help_pictures/Robin_Tea_With_Worm.jpg' },
+    { text: 'OK, but I still have time to Brew. Click Acknowledge or Next to advance.', pic: 'help_pictures/Robin_Wondering.jpg' },
+  ],
+  popTry: 'Try changing your Choice.',
 };
+// the Hover Help of the ⛔ Next ▶ and Skip on 1.3 until a Try it box is ticked (OakBarn Brewery, 2026-12-19)
+export const SETUP_TRY_TIP = 'Not available until you tick one of the Try it boxes.';
 // the sample question's Hover Help, like any question's (OakBarn Brewery, 2026-12-05: "Create some generic Hover Help about being a
 // morning person. Have it show like normal hover help"): pointing at the question shows it; a click shows it until it is closed
 export const SETUP_TICK_HELP = 'A sample question to try a Tick Box. Yes: you are up early and at your best before noon. No: you would rather sleep in. If 11:59 = morning: your morning lasts right up to noon. Nothing is saved: it is only practice.';
