@@ -61,7 +61,7 @@ import { VIDEO_TYPE, VIDEO_WORD, VIDEO_FILE, VIDEO_TYPES_TEXT, isVideo, videoMut
 import { ON_PRESS, ON_PRESS_TIPS, pressProcessOf, pressNeedsProcess } from './onpress.js';      // a DIN button's On Press (Rule 6.38)
 import { BOARDS, connChoices, wifiBoard, connOf, LINK_NAMES, boardOf, linkOf, isHeating, rating, heatingLinkWarning, LOST_LINK, lostLinkSec } from './links.js';
 import { CONNECTION_STANDARDS, textSize, stdShort, FITTING_KINDS, FITTING_SLOTS, THERMOWELL_POS, FITTING_PORTS, TEMPLATE_KINDS, VESSEL_KINDS, nameProblem, copyName, bundleName, fittingEnds, fittingPortStd, isCapOnly, isVesselWidget, isIntegratedVessel, vesselBase, isUserBundledVessel, keepDeviceFixed, DEVICE_FIXED } from './templates.js';
-import { DISPLAY_UNITS, MISC_LINE_UNITS, RECIPE_DEFAULTS, displayUnits, kgTo, lTo, toL, cTo, toC, ratioTo, toRatio, HOP_USES, FERMENTABLE_TYPES, MISC_USES, hopKgToUse, hopSchedule, calculateRecipe, WATER_IONS, blendWater, recipeField, hopFieldName, toKg, sortHops, hopActualProblems, hopGroupOf, HOP_GROUPS, minutesHms, pullDate, hopIbu, isGrain, NEW_RECIPE, AFTER_BOIL_TYPES, FERM_MEASURES, HOP_MEASURES, hopUnitOf, YEAST_UNITS, yeastUnitOf, YEAST_FORMS, YEAST_TYPES, YEAST_FLOCS, MISC_TYPES, MISC_TIME_UNITS, gravityPoints, expectedGravity, mashedFerm, recipeTotals, COMMON_ADJUNCTS, OTHER_ADJUNCT, averageEfficiency, EFF_AVERAGE_OF, WATER_FIELDS, fToC, RECIPE_LEVELS, BREWER_TYPES, BREWER_TYPE_DEFAULT, brewerTypeOf, recipeLevel, levelOf, levelShowsTab, levelShowsBox, levelFermTypes, RECIPE_STEP_MAJORS, RECIPE_STEP_WHEN, hiddenGrains, LATE_TYPES, resizeRecipe } from './recipecalc.js';
+import { DISPLAY_UNITS, grainTotalOn, fermTotalOn, weightTotalProblem, MISC_LINE_UNITS, RECIPE_DEFAULTS, displayUnits, kgTo, lTo, toL, cTo, toC, ratioTo, toRatio, HOP_USES, FERMENTABLE_TYPES, MISC_USES, hopKgToUse, hopSchedule, calculateRecipe, WATER_IONS, blendWater, recipeField, hopFieldName, toKg, sortHops, hopActualProblems, hopGroupOf, HOP_GROUPS, minutesHms, pullDate, hopIbu, isGrain, NEW_RECIPE, AFTER_BOIL_TYPES, FERM_MEASURES, HOP_MEASURES, hopUnitOf, YEAST_UNITS, yeastUnitOf, YEAST_FORMS, YEAST_TYPES, YEAST_FLOCS, MISC_TYPES, MISC_TIME_UNITS, gravityPoints, expectedGravity, mashedFerm, recipeTotals, COMMON_ADJUNCTS, OTHER_ADJUNCT, averageEfficiency, EFF_AVERAGE_OF, WATER_FIELDS, fToC, RECIPE_LEVELS, BREWER_TYPES, BREWER_TYPE_DEFAULT, brewerTypeOf, recipeLevel, levelOf, levelShowsTab, levelShowsBox, levelFermTypes, RECIPE_STEP_MAJORS, RECIPE_STEP_WHEN, hiddenGrains, LATE_TYPES, resizeRecipe } from './recipecalc.js';
 import { FLOW_COLORS, flowKey, flowHex, pipeFlowColor } from './flowcolor.js';
 import { copyTabProfile } from './tabprofile.js';      // a Tab Profile is copied onto a Tab, never linked (Rule 2.62 #9)
 import { tabPieces, copyTab, nextFree, processesUsing, processCopyName } from './copytab.js';
@@ -27767,6 +27767,7 @@ const RC_FLOW_TIP = 'Next goes to the next tab. Once something on this page is c
 function rcFlowBtn(rc, changed) {
   if (!can('operator')) return '';
   return h('button', { class: 'rcCalcBtn rcFlowBtn', title: !rcFlowNext(rc) && rcBackToProcess() ? RC_DONE_PROCESS_TIP : RC_FLOW_TIP, onclick: guard(async () => {
+    if (rcWeightTotalStop(rc)) return;      // a Total Grain or Fermentable Weight ticked: grain + fermentables above 0 (Rule 17.8)
     if (rcPageChanged && !(await rcCalculate(rc, changed))) return;      // a hop with no Actual AAU: it stays (its warning says why)
     if (!rcFlowNext(rc) && rcBackToProcess()) return rcDoneToProcess();
     rcSub = rcFlowNext(rc) || 'recipe'; rcPageChanged = false; renderMenuPane();
@@ -27801,7 +27802,7 @@ function renderRecipeTab(box) {
   const state = h('span', { class: 'muted rcState' }, profDirty.recipe ? 'Not saved yet' : rcView.has ? '' : 'No Recipe yet: IMPORT one or press NEW');
   const changed = () => { profDirty.recipe = true; state.textContent = 'Not saved yet'; rcFlowChanged(); };
   if (rcFlowAt !== rcSub) { rcFlowAt = rcSub; rcPageChanged = false; }      // a new page starts on Next
-  const save = guard(async () => { await api('PUT', '/ui/recipe', rcWork); await rcLoad(); renderMenuPane(); savedPop('Recipe saved'); });
+  const save = guard(async () => { if (rcWeightTotalStop(rcWork)) return; await api('PUT', '/ui/recipe', rcWork); await rcLoad(); renderMenuPane(); savedPop('Recipe saved'); });
   const undo = guard(async () => { await rcLoad(); renderMenuPane(); });
   // NEW asks which Recipe Level (1 Can Kit, 2 Extract, 3 Partial Grain, 4 All Grain): the user picks it (Rule 17.11)
   const fresh = guard(async () => {
@@ -27839,7 +27840,7 @@ function renderRecipeTab(box) {
     const v = lib.value; lib.value = '';
     // Save this Recipe (OakBarn Brewery, 2026-11-25): a new library copy named "Name yyyy:mm:dd" ("(2)" on a second save that day), its
     // Actual AAUs at 0 so it is ready to brew again
-    if (v === '__save__') { if (profDirty.recipe) await api('PUT', '/ui/recipe', rcWork); const r = await api('POST', '/ui/recipe/save', { mode: 'dated' }); await rcLoad(); renderMenuPane(); return toast(`"${r.name}" saved to the library`); }
+    if (v === '__save__') { if (rcWeightTotalStop(rcWork)) return; if (profDirty.recipe) await api('PUT', '/ui/recipe', rcWork); const r = await api('POST', '/ui/recipe/save', { mode: 'dated' }); await rcLoad(); renderMenuPane(); return toast(`"${r.name}" saved to the library`); }
     if (v === '__del__') {
       const w = { id: rcView.saved[0].id };
       if (await dialog('Delete a saved Recipe', [['id', 'Recipe', 'sel', rcView.saved.map(x => [x.id, x.name])]], w) !== 'ok') return;
@@ -28068,6 +28069,7 @@ function rcMain(pane, rc, u, changed) {
 // When one is 0, Skynet switches to the Hops tab, highlights the Actual AAU boxes that are 0 and shows Fritz's warning.
 let rcAAWarn = false;
 async function rcCalculate(rc, changed) {
+  if (rcWeightTotalStop(rc)) return false;
   const bad = levelShowsTab(rc, 'hops') ? hopActualProblems(rc) : [];     // a Level 1 Can Kit has no HOPs tab: its hops are not checked
   if (bad.length) {
     // the hops to fix are named (Panel Update 9, item 26); the tab goes to the first one (Boil Hops or Pre and Post Boil Hops)
@@ -28236,6 +28238,25 @@ const fmtDay = d => d ? new Date(d + 'T12:00:00').toLocaleDateString() : '';
 // Grain tab shows the ones of Type Grain (the Type is hidden), the Fermentable tab every other Type, with a Type dropdown.
 // Boxes: name, amount, Potential (yield %), SRM (color), and After Boil, a switch shown only for the Types a brewer adds
 // during or after the boil. No limit on lines. Every box is a Skynet_Field (skn_rcp_Grain_N_..., skn_rcp_Fermentable_N_...).
+const TOT_TIPS = {
+  grain: 'Tick it when you know only the weight of all the grains: type that weight in the box. Add Grain goes away while it is ticked',
+  ferm: 'Tick it when you know only the weight of all the other fermentables: type that weight in the box. Add Fermentable goes away while it is ticked' };
+const TOT_LOCK_TIPS = {
+  grain: 'The grain lines below already make the total. Delete them first to use one Total Grain Weight',
+  ferm: 'The fermentable lines below already make the total. Delete them first to use one Total Fermentable Weight' };
+const TOT_BOX_TIP = 'One weight for all of them. It may be 0 only when the grains or the other fermentables weigh more than 0';
+const GRAIN_UNIT_WORDS = { lb: 'pounds', kg: 'kilograms', oz: 'ounces', g: 'grams' };
+const TOT_WARN = 'The grains and the fermentables cannot both be zero. Type a weight above 0, or untick the Total Weight.';
+// a Total Grain or Fermentable Weight ticked while the grains and fermentables together weigh 0 stops Next, Calculate, Done and Save:
+// the tab with the ticked box opens, the box red, with a quick red note
+function rcWeightTotalStop(rc) {
+  if (!weightTotalProblem(rc)) return false;
+  const k = grainTotalOn(rc) && levelShowsTab(rc, 'grain') ? 'grain' : 'fermentables';
+  if (rcSub !== k) { rcSub = k; renderMenuPane(); }
+  $('#rcWeightTotal')?.focus();
+  toast(TOT_WARN, true);
+  return true;
+}
 function rcFerms(pane, rc, u, changed, grainTab) {
   const all = rc.ingredients.fermentables, op = can('operator'), c = { onChange: changed };
   const mine = all.filter(f => isGrain(f) === grainTab), W = u.grainUnit, what = grainTab ? 'Grain' : 'Fermentable';
@@ -28245,7 +28266,7 @@ function rcFerms(pane, rc, u, changed, grainTab) {
   const total = h('b', {}), eg = h('b', {}), pts = [];
   // a changed amount or Potential: the gravity points of each line, the total, and the Expected Gravity on the Recipe tab
   const sum = () => {
-    total.textContent = `${rcRound(kgTo(mine.reduce((a, f) => a + (+f.kg || 0), 0), W), 2)} ${W}`;
+    total.textContent = `${rcRound(kgTo(mine.reduce((a, f) => a + (+f.kg || 0), 0) + (tot ? +rc[kgKey] || 0 : 0), W), 2)} ${W}`;
     const eff = rcEff(rc);
     // an empty PPG>SG box says what it needs (Panel Update 9, item 34: "PPG>SG did not calculate"): Rule 17.13 gives a grain no points
     // without the Brew on Tab's Brewhouse Efficiency, and every line needs the Brew Length and its Potential
@@ -28255,14 +28276,35 @@ function rcFerms(pane, rc, u, changed, grainTab) {
     }
     rc.expectedSG = expectedGravity(rc, eff);
     rc.grainKg = recipeTotals(rc).grainKg;      // the Recipe tab's Grain Wt. follows the Grain tab at once (Panel Update 9, item 19)
-    eg.textContent = rc.expectedSG ? rcRound(rc.expectedSG, 3) : !all.length ? '(no grains or fermentables yet)' : !eff && rc.ingredients?.fermentables?.some(mashedFerm) ? '(needs a Brew on Tab with an Equipment Profile, on the Recipe tab)' : '(needs the Brew Length on the Recipe tab)';
+    eg.textContent = rc.expectedSG ? rcRound(rc.expectedSG, 3) : grainTotalOn(rc) || fermTotalOn(rc) ? '(not worked out: a Total Weight has no Potential for each line)' : !all.length ? '(no grains or fermentables yet)' : !eff && rc.ingredients?.fermentables?.some(mashedFerm) ? '(needs a Brew on Tab with an Equipment Profile, on the Recipe tab)' : '(needs the Brew Length on the Recipe tab)';
   };
   const live = { onChange: () => { changed(); sum(); } };
   const add = guard(() => { all.push({ name: '', type: grainTab ? 'grain' : levelFermTypes(rc).includes('adjunct') ? 'adjunct' : levelFermTypes(rc)[0], kg: null, yieldPct: null, color: null, addAfterBoil: false }); changed(); renderMenuPane(); });
   const del = (f, n) => guard(() => { if (!confirm(`Delete ${what} ${n}${f.name ? ` (${f.name})` : ''}?`)) return; all.splice(all.indexOf(f), 1); changed(); renderMenuPane(); });
+  // Total Grain Weight and Total Fermentable Weight (Rule 17.8; OakBarn Brewery, 2026-12-19: "weight Box appears if total Grain Weight
+  // was ticked and Add Grains disappears"; "So Mandatory"; "Or fermentables the same"): ticked, Add goes and the weight box shows. It is
+  // red while the grains and fermentables together weigh 0 (either may be 0 when the other is not). With lines on the page the tick
+  // is greyed: their weights already make the total (delete them first to use one weight).
+  const K = grainTab ? 'grain' : 'ferm', onKey = grainTab ? 'grainTotalOnly' : 'fermTotalOnly', kgKey = grainTab ? 'grainTotalKg' : 'fermTotalKg';
+  const tot = rc[onKey] === true, lockTot = !tot && mine.length > 0;
+  const fOnly = grainTab ? 'skn_rcp_Grain_Total_Only' : 'skn_rcp_Fermentable_Total_Only', fTyped = grainTab ? 'skn_rcp_Grain_Total_Typed' : 'skn_rcp_Fermentable_Total_Typed';
+  const totHead = [];
+  const tick = h('input', { type: 'checkbox', ...(tot ? { checked: true } : {}), ...(lockTot ? { disabled: true } : {}) });
+  tick.onchange = () => { rc[onKey] = tick.checked; changed(); renderMenuPane(); if (tick.checked) $('#rcWeightTotal')?.focus(); };
+  totHead.push(h('label', { class: 'rcGrainTotTick', 'data-field': fOnly, title: [lockTot ? TOT_LOCK_TIPS[K] : TOT_TIPS[K], `Skynet_Field ${fOnly}`].join('\n') },
+    h('span', {}, grainTab ? 'or Total Grain Weight' : 'or Total Fermentable Weight'), tick, lockTot ? h('span', { class: 'rcLockMark' }, '⛔') : ''));
+  if (tot) {
+    const totIn = h('input', { id: 'rcWeightTotal', type: 'number', step: 'any', min: 0, value: rcRound(kgTo(rc[kgKey], W), 2) });
+    const put = () => { const v = totIn.value; rc[kgKey] = v === '' ? null : toKg(Math.max(0, +v), W); };
+    const mark = () => totIn.classList.toggle('mustEmpty', weightTotalProblem(rc));
+    totIn.oninput = () => { put(); mark(); };
+    totIn.onchange = () => { put(); mark(); changed(); sum(); };
+    mark();
+    totHead.push(h('label', { class: 'rcGrainTotBox', 'data-field': fTyped, title: [TOT_BOX_TIP, `Skynet_Field ${fTyped}`].join('\n') }, totIn, h('b', {}, GRAIN_UNIT_WORDS[W] || W)));
+  }
   pane.append(h('div', { class: 'hopHead' }, h('h2', {}, grainTab ? 'Grains' : 'Fermentables'),
-    op ? h('button', { class: 'hopAdd', onclick: add, title: `Add a ${what.toLowerCase()} line at the bottom` }, `${grainTab ? 'Add ' : ''}${what} `, h('b', {}, '+')) : ''));
-  if (!mine.length) pane.append(h('p', { class: 'muted' }, grainTab ? 'No grains yet. Press Add Grain, or IMPORT a recipe on the Recipe tab.' : (levelFermTypes(rc).includes('sugar') ? 'No other fermentables. Press Add Fermentable for an adjunct, extract, sugar, fruit or juice.' : 'No extracts yet. Press Add Fermentable for a can of extract or dry extract.')));
+    op && !tot ? h('button', { class: 'hopAdd', onclick: add, title: `Add a ${what.toLowerCase()} line at the bottom` }, `${grainTab ? 'Add ' : ''}${what} `, h('b', {}, '+')) : '', ...totHead));
+  if (!mine.length && !tot) pane.append(h('p', { class: 'muted' }, grainTab ? 'No grains yet. Press Add Grain, or IMPORT a recipe on the Recipe tab.' : (levelFermTypes(rc).includes('sugar') ? 'No other fermentables. Press Add Fermentable for an adjunct, extract, sugar, fruit or juice.' : 'No extracts yet. Press Add Fermentable for a can of extract or dry extract.')));
   mine.forEach((f, i) => {
     const n = i + 1, F = end => `skn_rcp_${what}_${n}_${end}`, line = h('div', { class: 'rcRow hopLine fermLine' });
     line.append(rcBox('g', `${what} ${n}`, rcInput(f, 'name', { kind: 'text', ...c }), { wide: true, field: F('Name') }));

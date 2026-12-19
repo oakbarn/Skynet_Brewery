@@ -1285,6 +1285,12 @@ dialog.imgOpenDlg h3 { margin: 0; }
 /* the Hops tab (Fritz's layout, 2026-10-31) */
 .hopHead { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; margin: 0 0 10px; }
 .hopHead h2 { margin: 0; font-family: Georgia, serif; }
+/* Total Grain Weight on the Grain tab (Rule 17.8, OakBarn Brewery 2026-12-19): the words and tick box, then the weight box while ticked */
+.rcGrainTotTick, .rcGrainTotBox { display: inline-flex; align-items: center; gap: 8px; font-family: Georgia, serif; font-weight: 700; font-size: 1.3em; cursor: pointer; }
+.rcGrainTotTick input { width: 22px; height: 22px; margin: 0; flex: none; cursor: pointer; }
+.rcGrainTotTick input:disabled { cursor: not-allowed; }
+.rcGrainTotBox input { width: 110px; font-size: .8em; }
+.rcLockMark { font-size: .8em; }
 .hopAdd { font-family: Georgia, serif; font-weight: 700; font-size: 1.3em; border: 4px solid #111; border-radius: 8px; padding: 4px 14px; background: #ddd; color: #111; }
 select.adjAdd { color: #111; cursor: pointer; }
 select.adjAdd option { font-size: .8em; }
