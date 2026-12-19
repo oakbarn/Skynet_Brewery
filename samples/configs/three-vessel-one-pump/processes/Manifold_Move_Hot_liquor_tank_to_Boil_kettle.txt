@@ -1,0 +1,8 @@
+//Manifold_Move_Hot_liquor_tank_to_Boil_kettle
+// Use at YOUR own Risk! Follow Your Own Safety Guidelines. You are Responsible.
+//MIT License Granted for all Scripts and Configurations
+//Copyright © OakBarn Brewery 2026
+//The "Hot liquor tank to Boil kettle" button on the Water Tab's Vessel to Vessel grid (Rule 16.15): it asks how many minutes, then runs the
+//Transfer Profile row "HLT to Boil kettle" for that long: the manifold is set and checked, the flow runs the time you typed, then it is all turned off.
+ask "How many minutes to run Hot liquor tank to Boil kettle? Type the minutes, then press Done." gV_Transfer_Minutes
+transfer_time "HLT to Boil kettle", gV_Transfer_Minutes

@@ -172,7 +172,7 @@ These words belong to the Process language, so none of them can be the name of a
 - **Values:** `NULL`, `true`, `false`, `on`, `off`, `now`, `visible`, `hidden`, `countdown`, `countup`, `none`
 - **Joining words:** `and`, `or`, `not`
 - **Kinds of variable:** `value`, `string`, `bool`, `time`, `datetime`
-- **Commands:** `if`, `elseif`, `else`, `endif`, `goto`, `goLine`, `sleep`, `delay`, `wait`, `start`, `stop`, `restart`, `reset`, `print`, `show`, `new`, `declare`, `play`, `step`, `ask`, `ask_Tab`, `send_db`, `DBSend` (after a name: `HLT_PID.setpoint DBSend`), `send_db_group`, `start_db_group`, `stop_db_group`, `lock_equipment`, `unlock_equipment`, `close_all_valves`, `open_all_valves`, `open_valve`, `close_valve`, `all_pumps_off`, `all_heaters_off`, `import_recipe`, `start_hop_alerts`, `stop_hop_alerts`, `hop_alert`, `take_reading`, `ask_recipe`, `pick_recipe`, `recipe_steps`, `wait_boil`, `place_Chiller`, `remove_Chiller`, `show_Override`, `hide_Override`, `transfer`, `set_manifold`
+- **Commands:** `if`, `elseif`, `else`, `endif`, `goto`, `goLine`, `sleep`, `delay`, `wait`, `start`, `stop`, `restart`, `reset`, `print`, `show`, `new`, `declare`, `play`, `step`, `ask`, `ask_Tab`, `send_db`, `DBSend` (after a name: `HLT_PID.setpoint DBSend`), `send_db_group`, `start_db_group`, `stop_db_group`, `lock_equipment`, `unlock_equipment`, `close_all_valves`, `open_all_valves`, `open_valve`, `close_valve`, `all_pumps_off`, `all_heaters_off`, `import_recipe`, `start_hop_alerts`, `stop_hop_alerts`, `hop_alert`, `take_reading`, `ask_recipe`, `pick_recipe`, `recipe_steps`, `wait_boil`, `place_Chiller`, `remove_Chiller`, `show_Override`, `hide_Override`, `transfer`, `transfer_time`, `wait_until`, `set_manifold`
 - **Places:** `tab`, `workspace`
 - **Skynet Constants:** every name that starts with `skn_const_` (see above)
 
@@ -219,6 +219,29 @@ transfer "HLT to Mash tun", skn_rcp_Strike_Volume
 
 Skynet asks you to confirm the From and To volumes, sets the valves of that row, times the flow (rate x volume), turns it all off, then asks the Measured Volume. The Vessel's
 Current Volume (`HLT_Vessel.volume`, in liters) is set from it, and the rate is kept for the next fill.
+
+## Run a transfer for a time: transfer_time
+
+`transfer_time` runs a row of the Transfer Profile for a number of minutes, with no volumes asked and no rate learned:
+
+```
+transfer_time "HLT to Mash tun", 5
+transfer_time "HLT to Mash tun", gV_Transfer_Minutes
+```
+
+Skynet sets the valves of that row (with its Manifold Set and its check), starts the pump, lets it run the minutes given, then turns
+it all off. An Override stops it early. The Water Tab's Vessel to Vessel buttons use it when there is no SPG Tab.
+
+## Wait until a time of day: wait_until
+
+`wait_until` waits until a time of day (24 hour), or tomorrow at that time when it has already passed today:
+
+```
+wait_until "05:30:00"
+wait_until gT_Heat_Start
+```
+
+It works like a `sleep`: an Override moves the Process on at once, and in Testing it runs faster. A datetime waits until that date and time.
 
 ## Set the manifold: set_manifold
 

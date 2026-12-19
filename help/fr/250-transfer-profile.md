@@ -108,6 +108,18 @@ Le **Tab Water** a un bouton **Fill** pour chaque cuve (**Fill Hot liquor tank**
 combien d'eau, dans vos Unités, puis lance le même transfert depuis Tap Water : les volumes sont confirmés, le débit est minuté par son
 débit enregistré, et le Measured Volume est demandé après. La quantité tapée est gardée dans `gV_Fill_Volume`.
 
+Sous les boutons Fill se trouve la grille **Vessel to Vessel** : chaque ligne est la cuve d'où vient le liquide (From), chaque colonne
+la cuve où il va (To), avec un bouton pour chaque paire qui a une ligne du Transfer Profile (**Hot liquor tank to Mash tun** ...). Avec
+le Tab Water seul, un bouton demande **combien de minutes**, puis lance cette ligne pendant ce temps (`transfer_time`) : le collecteur
+est réglé et vérifié, la pompe tourne, puis tout est coupé. Aucun volume n'est demandé et aucun débit n'est appris. Avec le Tab SPG
+aussi, il demande **combien** à la place et le débit règle le temps, comme un bouton Fill. L'**Override** de chaque bouton est au même
+endroit sous la grille ; seul celui du transfert en cours se montre.
+
+À droite de la grille, chaque cuve avec une résistance électrique a un bouton **Heat** (**Heat Hot liquor tank** ...). Il demande
+l'heure du jour pour commencer (24 heures, hh:mm:ss) et la température, dans vos Unités. À cette heure (demain si elle est déjà passée
+aujourd'hui), il règle la résistance à cette température et l'allume, pour que l'eau soit chaude à votre lever. Son Override sous les
+boutons la lance tout de suite. La résistance reste allumée jusqu'à ce que vous ou un Process l'éteigniez.
+
 ## Tab Water et Tab SPG {#water-and-spg-tabs}
 
 Les deux sont au choix. Choisissez-les dans la Setup Interview (la page **Water** de l’étape Manifold) ou plus tard dans **☰ Menu >
@@ -116,7 +128,8 @@ Dans le Schema ouvert, cela :
 
 - ajoute les lignes du Transfer Profile qui manquent : Tap Water vers chaque cuve, et chaque cuve vers chaque autre. Choisissez
   ensuite les vannes et pompes de chaque ligne, dans Default settings > Transfer Profile ;
-- met sur le **Tab Water** un bouton **Fill** pour chaque cuve, avec son **Override** à côté (il ne se montre que pendant que l’eau coule) ;
+- met sur le **Tab Water** un bouton **Fill** pour chaque cuve, avec son **Override** à côté (il ne se montre que pendant que l’eau coule),
+  dessous la grille **Vessel to Vessel**, et un bouton **Heat** pour chaque cuve électrique ;
 - avec SPG, met sur le **Tab SPG** le débit de chaque chemin, `gV_SPG_Tap_HLT`, `gV_SPG_HLT_Mash~tun` ..., en secondes par gallon
   (0 = pas encore de débit). Un clic dessus le règle à la main ; le prochain transfert de ce chemin l’utilise. Le bouton **SPG Calibrate**
   lance la calibration ci-dessus pour vos propres cuves.
