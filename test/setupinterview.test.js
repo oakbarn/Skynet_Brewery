@@ -16,7 +16,7 @@ const ctx = (more = {}) => ({ defaults: {}, boil: null, patron: false, helpLang:
 assert.deepEqual(SETUP_STEPS, ['Units', 'Brewer Type', 'Brewery', 'Manifold', 'Interface', 'Initial Build', 'Other Defaults', 'Recipe Defaults', 'Help Language']);      // the Interface step right after the Brewery (2026-11-28)
 assert.equal(SETUP_QUESTIONS[0].id, 'units');
 assert.equal(SETUP_QUESTIONS[0].must, true);
-assert.deepEqual(SETUP_QUESTIONS.filter(q => q.must).map(q => q.id), ['units', 'voiceCommands', 'brewerType']);      // Use Voice Commands right after the Units (2026-12-19)
+assert.deepEqual(SETUP_QUESTIONS.filter(q => q.must).map(q => q.id), ['units', 'brewerType', 'voiceCommands']);      // Use Voice Commands after Brewer Type and the Plan (2026-12-19)
 for (const q of SETUP_QUESTIONS) assert.equal(!!q.must, SETUP_STEPS.indexOf(q.step) < 2 && !q.plan, q.id);      // the Plan pages after Brewer Type are not musts (2026-12-08)
 assert.deepEqual(SETUP_QUESTIONS.map(q => SETUP_STEPS.indexOf(q.step)), SETUP_QUESTIONS.map(q => SETUP_STEPS.indexOf(q.step)).sort((x, y) => x - y));
 assert.deepEqual(SETUP_QUESTIONS.filter(q => q.kind === 'branch').map(q => q.step), ['Brewery', 'Manifold', 'Other Defaults', 'Recipe Defaults']);
@@ -157,11 +157,11 @@ assert.equal(qs0[nextOpen(qs0, new Set([...gB, 'automation', 'buildAll']))].id, 
 assert.equal(nextOpen(qs0, new Set(qs0.map(q => q.id))), qs0.length, 'all green: Done');
 // saved and read back; an older finished install counts what it saved
 const saved = setupSave(a, ctx(), ALL, gB).brewDefaults;
-assert.deepEqual(saved.setupAnswered.filter(x => !/^v\d/.test(x)), ['units', 'voiceCommands', 'brewerType', 'potKind', 'vesselCount', 'fermentorCount', 'recirculate', 'allGrainPlus', 'pipedManifold', 'pumpTotal', 'waterTabs', 'premadeIntro', 'haveManifold', 'mfPlanNow', 'mfFuture', 'mfPick', 'brewProcs']);
+assert.deepEqual(saved.setupAnswered.filter(x => !/^v\d/.test(x)), ['units', 'brewerType', 'potKind', 'voiceCommands', 'vesselCount', 'fermentorCount', 'recirculate', 'allGrainPlus', 'pipedManifold', 'pumpTotal', 'waterTabs', 'premadeIntro', 'haveManifold', 'mfPlanNow', 'mfFuture', 'mfPick', 'brewProcs']);
 assert.deepEqual([...answeredAtStart(ctx({ defaults: saved }))], saved.setupAnswered);
 assert.ok(answeredAtStart(ctx({ defaults: { setupDone: true, units: 'US', brewerType: 'allgrain', batchL: 20 } })).has('batch'));
 // Close: red until steps 1 and 2 are green, then the blue words
-assert.deepEqual(mustMissing(qs0, new Set(['units'])).map(q => q.id), ['voiceCommands', 'brewerType']);
+assert.deepEqual(mustMissing(qs0, new Set(['units'])).map(q => q.id), ['brewerType', 'voiceCommands']);
 assert.equal(mustMissing(qs0, g3).length, 0);
 assert.equal(setupMustMsg(qs0), 'Steps 1 and 2 (Units, Brewer Type) must be completed first.');
 assert.match(SETUP_OPEN_MSG, /work with just the first 2 questions/);
