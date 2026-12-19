@@ -191,7 +191,10 @@ await import('./chart.test.js');
   assert.deepEqual(guessPartDetails(pump, 'pump'), {});
   assert.deepEqual(PART_PAGES.find(p => p.kind === 'pump').fields, []);
   assert.ok(!PART_PAGES.find(p => p.kind === 'pump').methods && !PART_PAGES.find(p => p.kind === 'burner').methods);
-  assert.deepEqual(PART_PAGES.find(p => p.kind === 'burner').fields, [], 'Gas Burners: nothing right of the Port');
+  // 2026-12-19 (OakBarn Brewery: "And a method to change it to a gas valve"): only Comes in as, right of the Port; a Gas Valve to start
+  assert.deepEqual(PART_PAGES.find(p => p.kind === 'burner').fields.map(f => f.k), ['as'], 'Gas Burners: only Comes in as right of the Port');
+  assert.equal(guessPartDetails({ type: 'hysteresis', bru: { name: 'HLT GAS Cntl' } }, 'burner').as, 'valve');
+  assert.equal(itemKind({ type: 'digitalOut', subtype: 'valve', gasBurner: true, label: 'HLT Fire', bru: { name: 'X' } }), 'burner', 'a Gas Valve stays a Gas Burner whatever its Label');
   assert.equal(PART_PAGES.find(p => p.kind === 'heater').title, 'Electric Temperature Control');
   assert.deepEqual(PART_PAGES.find(p => p.kind === 'heater').fields.map(f => f.k), ['source'], 'no Watts or Volts');
   assert.deepEqual(PART_PAGES.find(p => p.kind === 'float').fields.map(f => f.k), ['contact'], 'the Panel Float has no Float type');

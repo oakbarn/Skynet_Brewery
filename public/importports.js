@@ -88,7 +88,10 @@ export const FITS = {
   valve: ['digitalOut'],
   relay: ['digitalOut', 'pwmOut', 'hysteresis', 'deadband'],
 };
-export const itemFits = (kind, it) => (FITS[kind] || ['digitalOut']).includes(it?.type);
+// A gas burner from the Importer's file fits a valve row whatever BruControl ran it by (OakBarn Brewery, 2026-12-19: his HLT GAS Cntl, a
+// Hysteresis, "I want to change it on the confirmation page after it is selected. In Skynet"): picked on the Gas Burner Valve row, ⚙ Set
+// makes it a Gas Valve on the same Port (the Gas Valve is the Burner, Rule 2.75)
+export const itemFits = (kind, it) => (FITS[kind] || ['digitalOut']).includes(it?.type) || (kind === 'valve' && FITS.element.includes(it?.type) && isGas(it) && !isIgniter(it));
 
 
 // The Interfaces of the file on the Interview (OakBarn Brewery, 2026-12-12: "User Choice"): Replace (the ticked ones are the Interview's
@@ -214,7 +217,7 @@ export function vesselPartOrder(parts, roles = {}) {
   return out;
 }
 // a heater: a heating control, or an output the Importer made a Heating Element (a heater's controls on one Port, Rule 6.19)
-export const isHeater = it => HEAT_LOOPS.includes(it?.type) || it?.subtype === 'element' || !!it?.method
+export const isHeater = it => HEAT_LOOPS.includes(it?.type) || it?.subtype === 'element' || !!it?.method || !!it?.gas      // a Gas Valve from the Importer is the Burner (Rule 2.75)
   || (['digitalOut', 'pwmOut'].includes(it?.type) && !/ign(i|e)t(o|e)r/i.test(`${it?.name} ${it?.display}`) && !['valve', 'pump'].includes(it?.subtype) && /burner|element|heater|\bheat\b|\bhtr\b/i.test(`${it?.name} ${it?.display}`.replace(/[_~.-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2')));
 // Only these can be part of a vessel on Vessel parts (OakBarn Brewery, 2026-12-12: "I think we need to limit what can be associated with a
 // vessel"; his pick: Probes, heaters, gas valve, igniter, as the 3 Vessel sample bundles a vessel's probe and heater): every other row (a valve,
@@ -478,7 +481,7 @@ export const ONOFF_KINDS = [['pump', 'Pump'], ['valve', 'Valve'], ['light', 'Lig
 export const KIND_CODES = { pump: 'Pump', valve: 'Valve_E', light: 'Light', siren: 'Siren', horn: 'Horn', motor: 'Motor', fan: 'Fan', solenoid: 'Solenoid' };
 const KIND_WORDS = [['pump', /\bpump\b(?!\s*valve)/i], ['valve', /\b(valve|mbv|isolation|drain|fill|supply|manifold)\b/i], ['light', /\b(light|lamp|led|lite)\b/i], ['siren', /\bsiren\b/i],
   ['horn', /\b(horn|buzzer|beeper)\b/i], ['motor', /\b(motor|mill|stir|stirrer|auger)\b/i], ['fan', /\b(fan|vent|exhaust)\b/i], ['solenoid', /\bsolenoid\b/i]];
-export const onOffItems = (items, roles = {}) => (items || []).filter(it => roles[it.key] !== DISCARD && ['digitalOut', 'pwmOut'].includes(it.type) && !it.method && it.subtype !== 'element' && (['none', 'other', undefined].includes(roles[it.key]) || isContactor(it)));      // a Contactor that follows its heater too: it is its own Device
+export const onOffItems = (items, roles = {}) => (items || []).filter(it => roles[it.key] !== DISCARD && ['digitalOut', 'pwmOut'].includes(it.type) && !it.method && !it.gas && it.subtype !== 'element' && (['none', 'other', undefined].includes(roles[it.key]) || isContactor(it)));      // a Contactor that follows its heater too: it is its own Device
 // Skynet's guesses (shaded): what the Importer already knows (a pump, a valve made from an Open and Close pair), else one word in its name
 export function kindGuesses(items, roles = {}, kinds = {}) {
   const out = {};
@@ -500,7 +503,7 @@ export const startLabel = (it, labels = {}) => ownLabel(it, labels) ?? tidyLabel
 // its Skynet Suggested Name (Rule 3.1), without the Tab ID (added when it is placed on a Tab): Interface ID_Port_Type_Label
 export function importSuggested(it, ifaceId, label, kind) {
   const port = it.probeIndex ? oneWirePort(it.probeIndex, it.owCircuit || 1) : str(it.port);
-  const code = it.type === 'temperature' ? (it.sensor === 'ntc' ? '10KNTC' : it.sensor === 'pt1000' ? 'PT1000' : it.sensor === 'pt100' ? 'RTD' : '') : KIND_CODES[kind] || (it.subtype === 'valve' ? 'Valve_E' : it.subtype === 'pump' ? 'Pump' : '');
+  const code = it.type === 'temperature' ? (it.sensor === 'ntc' ? '10KNTC' : it.sensor === 'pt1000' ? 'PT1000' : it.sensor === 'pt100' ? 'RTD' : '') : KIND_CODES[kind] || (it.gas && it.subtype === 'valve' ? 'Valve_Sgas' : it.subtype === 'valve' ? 'Valve_E' : it.subtype === 'pump' ? 'Pump' : '');
   return suggestName({ iface: ifaceId, port, code, type: it.type, label: str(label), tab: '' });
 }
 

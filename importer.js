@@ -276,7 +276,7 @@ function applyBurners(elements, details) {
   for (const it of details?.burner?.items ?? []) {
     const el = by.get(it.name); if (!el) continue;
     el.gasBurner = true;
-    if (el.type === 'digitalOut' && !el.gasValve) el.gasValve = 'solenoid';
+    if (el.type === 'digitalOut' && el.subtype !== 'element' && !el.gasValve) el.gasValve = 'solenoid';      // a Heating Element with Gas burner On is not a Gas Valve
     if (it.gas) el.gasType = it.gas;
     if (it.flameOut) el.flameOut = it.flameOut;
     const ig = it.igniter ? byBru.get(it.igniter) : null;
@@ -329,7 +329,7 @@ async function api(req, res, p, q) {
   // Make the Import Copy of the config file and convert the copy (Fritz, 2026-11-06). The first pass brings in the items on a
   // board port and the Tabs; everything else is a Placeholder on its Tab. names: 'skynet' (default) or 'bru' (Rule 15.1).
   if (p === '/api/convert' && m === 'POST') {
-    const { file, names, copyMedia, ids, units, labels, shows, styles, links, skips } = await body(req);
+    const { file, names, copyMedia, ids, units, labels, shows, styles, links, skips, burnerAs } = await body(req);
     if (!isConfig(file) || !fs.existsSync(file)) return json(res, 400, { error: 'Pick a BruControl config file (.brucfg) or backup (.bak) first.' });
     if (fs.statSync(file).size > MAX_CONFIG) return json(res, 400, { error: 'That file is too big to be a BruControl config file.' });
     // any .bak can be picked, so check it really is a BruControl config file inside before the Import Copy is made
@@ -358,7 +358,9 @@ async function api(req, res, p, q) {
       styles: styles && typeof styles === 'object' ? Object.fromEntries(Object.entries(styles).filter(([k, v]) => /^[\w-]{1,64}$/.test(k) && typeof v === 'string' && /^\w{1,20}$/.test(v)).slice(0, 2000)) : {},
       links: links && typeof links === 'object' ? Object.fromEntries(Object.entries(links).filter(([k, v]) => /^[\w-]{1,64}$/.test(k) && typeof v === 'string' && /^[\w-]{1,64}$/.test(v)).slice(0, 2000)) : {},
       // the items left out on the Importer pages (Import tick unticked, 2026-12-15), by BruControl element ID
-      skips: Array.isArray(skips) ? skips.filter(k => typeof k === 'string' && /^[\w-]{1,64}$/.test(k)).slice(0, 5000) : [] });
+      skips: Array.isArray(skips) ? skips.filter(k => typeof k === 'string' && /^[\w-]{1,64}$/.test(k)).slice(0, 5000) : [],
+      // what each gas burner comes in as on the Gas Burners page (2026-12-19): only 'element' is sent, a Gas Valve is the start
+      burnerAs: burnerAs && typeof burnerAs === 'object' ? Object.fromEntries(Object.entries(burnerAs).filter(([k, v]) => /^[\w-]{1,64}$/.test(k) && v === 'element').slice(0, 500)) : {} });
     // the Look (Rule 2.39): the Skynet Look closest to the BruControl theme, Office Black when it is not found
     const bt = findBruControlTheme([...CANDIDATES, path.dirname(file)]);
     const look = themeOf(bruThemeToLook(bt?.theme));

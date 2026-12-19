@@ -653,7 +653,10 @@ const picksSent = () => {
   }
   // the one not picked of two items with the same BruControl name is always left out, whatever else was cleared
   for (const g of sameGroups()) for (const i of g.items) if (state.samePick?.[g.name] && state.samePick[g.name] !== i.bruId && !skips.includes(i.bruId)) skips.push(i.bruId);
-  return { labels, shows, styles, links, skips };
+  // Comes in as on the Gas Burners page (2026-12-19): a Gas Valve to start; a Heating Element (Gas burner) is sent, so the names are made again
+  const burnerAs = {};
+  for (const [k, d] of Object.entries(state.parts?.burner?.items ?? {})) if (d?.as === 'element') burnerAs[k] = 'element';
+  return { labels, shows, styles, links, skips, burnerAs };
 };
 // A Boolean Widget's Style and Linked Device (Rule 1.20, OakBarn Brewery 2026-11-09: "Think of it like a clone in the action but a
 // Switch, slider or Led in appearance"): the same choices as its Properties in the Panel (public/semi.js)
@@ -962,7 +965,9 @@ const HEATERS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
 // and on the Gas Burners page (OakBarn Brewery, 2026-12-15: gas gets its own page, like the Skynet Panel)
 const BURNERS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
     <p>How Skynet treats a Gas Burner: as in the Skynet Panel, the <b>Gas Valve is the Burner</b>, with its Igniter built in. Its Gas
-      Type, Igniter and Flame Out safety are set in Skynet, on the Gas Burner when it is clicked.
+      Type, Igniter and Flame Out safety are set in Skynet, on the Gas Burner when it is clicked. Each one comes in as a <b>Gas Valve</b>,
+      even when BruControl ran it as a Hysteresis (or another control). To keep the way BruControl ran it, pick <b>Heating Element (Gas burner)</b>
+      in <b>Comes in as</b>.
       The Label is important in Skynet, so it cannot be left blank, as it becomes part of the suggested Skynet Name. Use plain language and something
       that tells you about it in a year. The Label is usually the Voice Command as well (it can be different). Do not worry about the suggested Skynet Name.</p>
     </div></div>`;
@@ -1023,6 +1028,8 @@ function partsPage(box) {
     }
     const f = t.dataset?.f; if (!f) return;
     d[f] = t.value;
+    // Comes in as (2026-12-19): the item is made again, so its Skynet Name shows DO@Valve_Sgas or DO@H_Element at once
+    if (page.kind === 'burner' && f === 'as') { if (ev.type !== 'change') return; saveProgress(); return goStep(stepAt()); }
     // a Direction change redraws the Primary Control marks (Cooling: Hysteresis Recommended, 2026-12-16); a method now not recommended
     // for cooling asks once, on the red pop-up
     if (page.kind === 'heater' && f === 'source') {
