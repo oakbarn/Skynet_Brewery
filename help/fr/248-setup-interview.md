@@ -143,7 +143,7 @@ première question revient à l’écran Let's get to the Interview.
 | 6 Other Defaults | **Airport** | L’aéroport (code OACI, par exemple KDFW) dont le bulletin météo donne la pression de l’air pour la température d’ébullition. **Test** le récupère tout de suite | vide : air standard |
 | 6 Other Defaults | **Elevation** | L’altitude de votre brasserie, en pieds (US) ou en mètres (Metric) ; gardée en mètres | vide |
 | 7 Recipe Defaults | **Yeast Starter** | Pour information : PreBrew vous le rappelle un jour ou deux avant | No |
-| 7 Recipe Defaults | **Batch Size** | La quantité de bière d’une nouvelle Recipe, dans le fermenteur, en gallons (US) ou en litres (Metric) ; gardée en litres | 5 gallons (18,9 litres) |
+| 7 Recipe Defaults | **Batch Size** | La quantité de bière d’une nouvelle Recipe, dans le fermenteur, en gallons (US) ou en litres (Metric) | 5 gallons (18,9 litres) |
 | 7 Recipe Defaults | **Mash Profile** (All Grain seulement) et **Boil Profile** | Les Profiles avec lesquels une nouvelle Recipe commence | Single Step, Batch Sparge et le Boil Profile de 60 minutes de Skynet |
 | 8 Help Language | **Help language** | Anglais ou français pour les pages d’aide et les bulles, dans ce navigateur. Dès qu’une User Language est sur ce Brain (? Help > 🌐 Languages), elle est aussi un choix | English |
 | 8 Help Language | **Move your Brain to the Pi** (la dernière page, seulement avec Raspberry Pi coché dans Your Brain) | Les étapes pour déplacer le Brain de cet ordinateur vers le Pi quand il est prêt : installer le Pi (Set Up a Pi Brain), faire un fichier Brain Move dans ☰ Menu > Move Brain, le faire entrer sur le Pi, se connecter, et changer les ports USB. Next ▶ termine l’Interview | |
@@ -162,6 +162,8 @@ première question revient à l’écran Let's get to the Interview.
 
 L’étape Recipe Defaults règle seulement ce avec quoi une nouvelle Recipe commence. Un jour de brassage demande sa propre Recipe dans le
 **Recipe Interview**.
+
+La première page de l’étape Recipe Defaults explique comment elles marchent : un fichier BeerXML importé de Gristmark (son icône l’ouvre), BeerSmith, Grainfather ou un autre programme de recettes peut en changer certaines pour cette Recipe ; votre Equipment Profile et votre quantité de bière habituelle redimensionnent toute Recipe à votre brasserie ; et elles sont aussi les valeurs par défaut d’une Recipe tapée à la main.
 
 ## Les Brewer Levels {#the-brewer-levels}
 
