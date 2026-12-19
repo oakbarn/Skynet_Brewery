@@ -37,6 +37,29 @@ export function fillProcText(v, rows) {
     `transfer "${say(r.name)}", vVFill`, ''].join('\n');
 }
 
+// The Vessel to Vessel grid (OakBarn Brewery, 2026-12-19, Interview 5.6: "Water Tab. This Creates a grid for Vessel to Vessel transfer
+// were you can provide a time for the transfer to take place"): a button for each From vessel (row) and To vessel (column), each on
+// that pair's Transfer Profile row. Water Tab only: it asks the minutes and runs that long (transfer_time). Water Tab and SPG Tab: it
+// asks how much and the SPG sets the time (transfer), like a Fill button.
+export const moveProcName = (a, b) => `Manifold_Move_${word(labelOf(a)) || word(a.name)}_to_${word(labelOf(b)) || word(b.name)}`;
+export function moveProcText(a, b, rows, pick) {
+  const r = a !== b && rowOf(rows, a.name, b.name); if (!r) return null;
+  const n = moveProcName(a, b), la = say(labelOf(a)), lb = say(labelOf(b)), row = say(r.name);
+  if (wantsSpg(pick)) return [`//${n}`, ...HEAD,
+    `//The "${la} to ${lb}" button on the Water Tab's Vessel to Vessel grid (Rule 16.15): it asks how much, in your Units, then moves it`,
+    `//by time with the Transfer Profile row "${r.name}": the volumes are confirmed, the manifold is set, the flow is timed by its SPG, and the Measured Volume is asked after.`,
+    'new value vVMove = 0',
+    `ask "How much to move from the ${la} to the ${lb}? Type it in " + skn_rcp_Volume_Units + ", then press Done." gV_Fill_Volume`,
+    'vVMove = gV_Fill_Volume',
+    'if skn_rcp_Volume_Units == "gal"', '\tvVMove = gV_Fill_Volume * skn_const_L_p_Gal', 'endif',
+    `transfer "${row}", vVMove`, ''].join('\n');
+  return [`//${n}`, ...HEAD,
+    `//The "${la} to ${lb}" button on the Water Tab's Vessel to Vessel grid (Rule 16.15): it asks how many minutes, then runs the`,
+    `//Transfer Profile row "${r.name}" for that long: the manifold is set and checked, the flow runs the time you typed, then it is all turned off.`,
+    `ask "How many minutes to run ${la} to ${lb}? Type the minutes, then press Done." gV_Transfer_Minutes`,
+    `transfer_time "${row}", gV_Transfer_Minutes`, ''].join('\n');
+}
+
 // SPG Calibrate (OakBarn Brewery, 2026-12-04, "SPG Steps in Order": 1. Tap Water into each vessel, 2. each vessel to all the others):
 // half the Stated Vol from the tap, then each vessel to each other one, never more than half of the one it goes into. A vessel empty
 // when its turn comes is filled from the tap first.
@@ -94,6 +117,24 @@ export function waterPlan({ vessels, rows, pick, have = {}, procName = (n => n) 
       fontSize: 20, bold: true, color: '#ffffff', backColor: '#c0392b', align: 'Center', process: p, showWhen: 'water' });
     y += 100;
   }
+  // the Vessel to Vessel grid, right of the Fill buttons: a row per From vessel, a column per To vessel, blank where a vessel meets
+  // itself. Each button's Override is under the grid, all in one spot: it shows only while its own transfer runs (Rule 16.11)
+  // under everything already on the Water Tab (and the Fill buttons just added), from the left
+  const placed = [...els, ...gfx, ...add.elements, ...add.graphics].filter(q => q.workspace === WATER_TAB && Number.isFinite(+q.y) && Number.isFinite(+q.h) && q.label !== 'Vessel to Vessel' && !/^Manifold_Move_/.test(q.process ?? ''));
+  const cw = 190, rh = 100, grid = vessels.some(a => vessels.some(b => a !== b && rowOf(rows, a.name, b.name))), gx = 30, gy = Math.max(30, ...placed.map(q => +q.y + +q.h)) + 60;
+  if (grid && !gfx.some(g => g.kind === 'text' && g.workspace === WATER_TAB && g.label === 'Vessel to Vessel')) add.graphics.push({ kind: 'text', workspace: WATER_TAB, x: gx, y: gy - 45, w: 560, h: 36,
+    label: 'Vessel to Vessel', text: 'Vessel to Vessel: each row is From, each column is To', fontSize: 18, bold: true, color: '#ffffff', align: 'Left' });
+  // only the vessels that have a row: a From vessel with no row out, or a To vessel with no row in, leaves no empty row or column
+  const pair = (a, b) => a !== b && rowOf(rows, a.name, b.name), froms = vessels.filter(a => vessels.some(b => pair(a, b))), tos = vessels.filter(b => vessels.some(a => pair(a, b)));
+  froms.forEach((a, i) => tos.forEach((b, j) => {
+    if (!pair(a, b)) return;
+    const p = procName(moveProcName(a, b)), label = `${labelOf(a)} to ${labelOf(b)}`;
+    if (!onTab(WATER_TAB, e => e.type === 'processWidget' && (e.process === p || e.label === label))) add.elements.push({ workspace: WATER_TAB, type: 'processWidget', label, process: p,
+      x: gx + j * cw, y: gy + i * rh, w: 178, h: 88, backColor: '#b5e61d', foreColor: '#000000', nameAlign: 'TopCenter', nameBg: '#e6b9b8', nameColor: '#000000', group: 'Water' });
+    if (!gfx.some(g => g.kind === 'override' && g.process === p)) add.graphics.push({ kind: 'override', workspace: WATER_TAB, x: gx, y: gy + froms.length * rh + 10, w: 245, h: 60,
+      label: `${label} Override`, fontSize: 20, bold: true, color: '#ffffff', backColor: '#c0392b', align: 'Center', process: p, showWhen: 'wait' });
+  }));
+  if (grid && !wantsSpg(pick) && !els.some(e => e.name === 'gV_Transfer_Minutes')) add.elements.push({ name: 'gV_Transfer_Minutes', type: 'gGlobal', kind: 'value', initial: 0 });
   if (!els.some(e => e.name === 'gV_Fill_Volume')) add.elements.push({ name: 'gV_Fill_Volume', type: 'gGlobal', kind: 'value', initial: 0 });
   if (!wantsSpg(pick)) return add;
   // the SPG Tab: each path's gGlobal (Rule 1.19: only to view it or set it by hand), Tap Water first, then each vessel's transfers

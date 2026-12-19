@@ -220,6 +220,18 @@ transfer "HLT to Mash tun", skn_rcp_Strike_Volume
 Skynet asks you to confirm the From and To volumes, sets the valves of that row, times the flow (rate x volume), turns it all off, then asks the Measured Volume. The Vessel's
 Current Volume (`HLT_Vessel.volume`, in liters) is set from it, and the rate is kept for the next fill.
 
+## Run a transfer for a time: transfer_time
+
+`transfer_time` runs a row of the Transfer Profile for a number of minutes, with no volumes asked and no rate learned:
+
+```
+transfer_time "HLT to Mash tun", 5
+transfer_time "HLT to Mash tun", gV_Transfer_Minutes
+```
+
+Skynet sets the valves of that row (with its Manifold Set and its check), starts the pump, lets it run the minutes given, then turns
+it all off. An Override stops it early. The Water Tab's Vessel to Vessel buttons use it when there is no SPG Tab.
+
 ## Set the manifold: set_manifold
 
 `set_manifold` sets the valves of a [Manifold Set](256-manifold-sets) (☰ Menu > Default settings), in their order:

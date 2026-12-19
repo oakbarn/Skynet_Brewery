@@ -7565,6 +7565,14 @@ with their SPG Rate (seconds per gallon)").
   SPG_Calibrate that fills each vessel from the tap is used as it is.
   The interview's Water page (OakBarn Brewery, 2026-12-19, his 5.6 picture) shows under its Tick Boxes a red Safety box (you, and not
   Skynet, are always the Main Safety and Control; Safety First!), then his words on what each choice means.
+- **Vessel to Vessel grid on the Water Tab** (OakBarn Brewery, 2026-12-19, Interview 5.6: "Water Tab. This Creates a grid for Vessel
+  to Vessel transfer were you can provide a time for the transfer to take place"; "It can be vessel to vessel"): under the Fill
+  buttons, a row per From vessel and a column per To vessel, one Process Widget for each pair with a Transfer Profile row (none where a
+  vessel meets itself), each with its own Override (Rule 16.11) in one spot under the grid, shown only while its own transfer runs.
+  **Water Tab only:** the button asks the minutes (`gV_Transfer_Minutes`) and runs **`transfer_time "Row", minutes`**: the row's
+  Manifold Set, its check and its pump, as `transfer`, for that long, with no volumes asked, no Measured Volume and no rate learned.
+  **Water Tab and SPG Tab:** it asks how much and runs `transfer`, like a Fill button. The 3 Vessel 1 Pump sample and the default
+  Schema have it for their three vessel to vessel rows.
 Help 250, 22 and 155. **Both programs:** the BruControl Import maps OakBarn Brewery's SPGal and Current Volume Globals later
 (Importer Sandbox, Change Pattern 2; the Importer build is on hold).
 
@@ -9605,6 +9613,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-19: Rule 16.15 bullet added (OakBarn Brewery, Interview 5.6: "Water Tab. This Creates a grid for Vessel to Vessel transfer were you can provide a time for the transfer to take place"; "It can be vessel to vessel"): the Water Tab gets a Vessel to Vessel grid of Process Widgets under the Fill buttons, a row per From vessel and a column per To vessel, each with its Override; Water Tab only asks the minutes and runs the new `transfer_time "Row", minutes` (no volumes, no rate learned); with the SPG Tab it asks how much and runs `transfer`. The 3 Vessel 1 Pump sample and the default Schema have it. Help 22, 250 (and French). Checked against both programs: Panel only (the BruControl Import makes no Water Tab).
 - 2026-12-19: Rule 6.46 point 10 changed (OakBarn Brewery, his HLT picture of the Vessel 1 (HLT): tick Skynet Control? pop-up: "This means that Skynet can control the HLT Burner by a Process (script)."; "On all vessel choices. Make the Popup smarter as to the type of Control (Burner, Electric, ...)"): the import's Skynet Control? pop-ups (vessels and fermentors) show the Tick Box as the import set it and, when ticked, say what Skynet can control by a Process, named by kind (Burner, Electric Element, Glycol Jacket ...). Help 248 (and French). Checked against both programs: Panel only.
 - 2026-12-19: Rule 6.46 point 10 changed (OakBarn Brewery, his picture of the Which vessel from your .brucfg import is Vessel 1? pop-up with Close crossed out: "the Vessel # are same as the imported choices there can be no close. And if the remaining vessel = imported choices not selected, then no close. Close only when there are more vessels than remaining import choices"): while the vessels not yet matched are no more than the imported vessels left, the pop-up has no Close, no ✕ and no None, and Esc does nothing. Help 248 (and French). Checked against both programs: Panel only (the Importer only writes the file).
 - 2026-12-19: Rule 1.32 bullet added (OakBarn Brewery: "timer the bottom actions only appear on hover and then you can click", "Hover help on label"): a Timer's ▶ ■ ↺ Set buttons show only while the mouse is on it (a tap on phones and tablets), and its Label has Hover Help. Help 92 (and French). Checked against both programs: Panel only (the BruControl Import builds no buttons).

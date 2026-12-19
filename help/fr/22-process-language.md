@@ -223,6 +223,18 @@ Skynet vous demande de confirmer les volumes From et To, règle les vannes de ce
 mesuré). Le Current Volume de la cuve (`HLT_Vessel.volume`, en litres) en est réglé, et le débit est gardé pour le prochain
 remplissage.
 
+## Lancer un transfert pendant un temps : transfer_time {#run-a-transfer-for-a-time-transfer-time}
+
+`transfer_time` lance une ligne du Profil de transfert pendant un nombre de minutes, sans demander de volumes et sans apprendre de débit :
+
+```
+transfer_time "HLT to Mash tun", 5
+transfer_time "HLT to Mash tun", gV_Transfer_Minutes
+```
+
+Skynet règle les vannes de cette ligne (avec son Manifold Set et sa vérification), démarre la pompe, la laisse tourner les minutes
+données, puis coupe tout. Un Override l'arrête plus tôt. Les boutons Vessel to Vessel du Tab Water l'utilisent quand il n'y a pas de Tab SPG.
+
 ## Régler le collecteur : set_manifold {#set-the-manifold-set-manifold}
 
 `set_manifold` règle les vannes d'un [Manifold Set](256-manifold-sets) (☰ Menu > Default settings), dans leur ordre :
