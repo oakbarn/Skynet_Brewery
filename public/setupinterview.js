@@ -1974,7 +1974,16 @@ export const SETUP_QUESTIONS = [
   { id: 'waterTabs', step: 'Manifold', kind: 'pick', tick: true, save: 'defaults',
     head: 'Water', ask: 'Do you want a Water Tab to fill your vessels?',
     why: 'Water Tab: a Fill button for each vessel. It asks how much, sets the manifold and fills by time from its SPG (seconds per gallon), then asks what went in. SPG Tab: each fill rate to view or set by hand, and an SPG Calibrate button that times a fill of each vessel. Both are made when you save the build, and you can make them later on ☰ Menu > Water and SPG Tabs.',
-    choices: WATER_PICKS,
+    choices: WATER_PICKS, noWhy: true,
+    // his words on the page under the Tick Boxes, spelling corrected (OakBarn Brewery, 2026-12-19, his 5.6 picture): first the red Safety
+    // box, then what each choice means
+    safety: { text: 'You, and not Skynet, are always the Main Safety and Control! Skynet can assist in some cases, but you remain the Sole Responsible Party for the Safety and Control of YOUR Brewery.', big: 'Safety First!' },
+    belowTicks: [
+      'No Water Tab means that you control the transfer and filling of vessels by your own methods. Simply watch the transfers, or set up your own or modify Standard Skynet Processes (scripts) to control the transfer of liquids or fill vessels. Basically, you are the Main Control and Safety.',
+      'Water Tab. This creates a grid for Vessel to Vessel transfer where you can provide a time for the transfer to take place.',
+      'Water Tab and SPG Tab. The SPG is a Seconds per Gallon transfer rate. It is built by trial and error and can be updated on a regular basis based on actual transfers. It is set by a Setting Process or the first time a transfer is made. It constantly self-improves the rate (with your choice to update or not). It requires that the pumps and manifold be the same, or the rate may change. It also requires that the pressure of the tap water is the same for any tap water fills. A constant pressure reducer can be placed on the tap water outlet to maintain a constant pressure.',
+      'You can change your choice under the ☰ Menu > Water and SPG Tabs.',
+      'A Water Profile in a Recipe can have some effect on how vessels are filled or not.'],
     start: ctx => waterPick(ctx.defaults?.waterTabs) },
 
   // Pre-Made Processes and Pre-Made Manifolds (OakBarn Brewery, 2026-12-08, his page): first the words, then the Manifold now; Yes: its

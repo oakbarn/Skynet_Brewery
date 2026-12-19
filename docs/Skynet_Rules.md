@@ -7533,6 +7533,8 @@ with their SPG Rate (seconds per gallon)").
   **SPG Calibrate** button. The interview makes them once its build is saved. Only what is not there yet is added; a Process of the
   same name with other words is never written over (Processes are shared by every Schema): the new one gets _2. A sample's own
   SPG_Calibrate that fills each vessel from the tap is used as it is.
+  The interview's Water page (OakBarn Brewery, 2026-12-19, his 5.6 picture) shows under its Tick Boxes a red Safety box (you, and not
+  Skynet, are always the Main Safety and Control; Safety First!), then his words on what each choice means.
 Help 250, 22 and 155. **Both programs:** the BruControl Import maps OakBarn Brewery's SPGal and Current Volume Globals later
 (Importer Sandbox, Change Pattern 2; the Importer build is on hold).
 
@@ -10797,3 +10799,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-19: Rule 2.84 bullet added (Setup Interview Recipe Defaults page: his words under the It asks list, no scroll bar; 9.3 Batch Size line removed, unit follows Units). Help 248 (and French). Checked against both programs: Panel only. (thread "Add your text to the Recipe Defaults page")
 - 2026-12-19: Rule 9.12 changed (OakBarn Brewery picked "Change Rule 9.12"): the Gristmark icon may be a link to Gristmark anywhere in Skynet, not only on the Recipe tab; now also on the Setup Interview Recipe Defaults page. Checked against both programs: Panel only.
 - 2026-12-19: Added Rule 16.19 The Brew House step panel (OakBarn Brewery, his drawing of the 3 Vessel Brew House Tab). The Step text and Advance label Text Widgets renamed wgt_TXT_Step~Text~Top_BH and wgt_TXT_Step~Next_BH, new wgt_TXT_Brew_BH and wgt_TXT_Step~Text~BTM_BH, big timers, the other items on the right side; a saved Schema gets it once (lib/steppanel.js). Help 100 (and French).
+- 2026-12-19: Rule 16.15 bullet added (Setup Interview Water page: red Safety box and his words on each choice under the Tick Boxes, spelling corrected). Help 248 (and French). Checked against both programs: Panel only. (thread "Add your Water Tab text to Interview 5.6")
