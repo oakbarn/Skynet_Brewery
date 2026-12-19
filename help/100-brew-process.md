@@ -143,7 +143,7 @@ On the 3 Vessel sample's **Brew House** Tab, the left side follows the brew day 
 How it shows what to do:
 
 - Most of the time the Step text is white on black.
-- While the Brew Day waits on a timer, the Step text turns blue and says what it is waiting on, for example **Waiting on Mashing Step 1. Click Override to advance early.** The blue **Override** button shows under the Step timer. When the wait is over, the Step text gets its colors and words back. A wait on a temperature looks the same, with **Advance without waiting**.
+- While the Brew Day waits on a timer, or fills or transfers by time, the Step text turns blue and says what it is waiting on, for example **Waiting on Mashing Step 1. Click Override to advance early.** The blue **Override** button shows under the Step timer. When the wait is over, the Step text gets its colors and words back. A wait on a temperature looks the same, with **Advance without waiting**.
 - The Next bar is **green** with a green lamp when you can take your time, **red** with a red lamp when it needs doing fairly quickly (for example **Hot Break?**), and **blue** with no lamp while it waits on a timer.
 - The Step timer shows only while it runs.
 

@@ -7608,7 +7608,7 @@ load / sample load (lib/steppanel.js, Tab mark stepPanel): the two Text Widgets 
 every Process (Processes are shared); the new layout and the two new Text Widgets only on a Brew House still laid out as shipped,
 and an item the brewer moved stays. Help 100. **Both programs:** the BruControl Import has nothing to change.
 - **How it behaves** (OakBarn Brewery, 2026-12-19, his step panel PDF): the Step text is White on Black, centered, most of the
-  time. While the Brew Day waits on a timer (or a temperature) it turns Blue with Black text, "Waiting on <the Step timer's
+  time. While the Brew Day waits on a timer, fills or transfers by time ("Blue Override when filling or transferring"; "The red Override should be used sparingly"), or waits on a temperature, it turns Blue with Black text, "Waiting on <the Step timer's
   title>. Click Override to advance early." (Advance without waiting on a temperature), the blue Override shows under the Step
   timer, and when the wait ends its colors and its words come back. The Next bar is **Green** with a green lamp when the brewer
   can take his time, **Red** with White text and a red lamp when he must do it fairly quickly (First Run Done?, Mash Tun

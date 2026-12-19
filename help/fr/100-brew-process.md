@@ -143,7 +143,7 @@ Sur le Tab **Brew House** de l'exemple 3 Vessel, le côté gauche suit la journ�
 Comment il montre quoi faire :
 
 - La plupart du temps, le Step text est blanc sur noir.
-- Quand le Brew Day attend sur un minuteur, le Step text devient bleu et dit ce qu'il attend, par exemple **Waiting on Mashing Step 1. Click Override to advance early.** Le bouton bleu **Override** apparaît sous le Step timer. Quand l'attente est finie, le Step text reprend ses couleurs et ses mots. Une attente sur une température a le même aspect, avec **Advance without waiting**.
+- Quand le Brew Day attend sur un minuteur, ou remplit ou transfère au temps, le Step text devient bleu et dit ce qu'il attend, par exemple **Waiting on Mashing Step 1. Click Override to advance early.** Le bouton bleu **Override** apparaît sous le Step timer. Quand l'attente est finie, le Step text reprend ses couleurs et ses mots. Une attente sur une température a le même aspect, avec **Advance without waiting**.
 - La barre Next est **verte** avec un voyant vert quand vous pouvez prendre votre temps, **rouge** avec un voyant rouge quand il faut le faire assez vite (par exemple **Hot Break?**), et **bleue** sans voyant pendant qu'elle attend sur un minuteur.
 - Le Step timer ne s'affiche que pendant qu'il tourne.
 

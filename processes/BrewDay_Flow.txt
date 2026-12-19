@@ -90,7 +90,19 @@ wgt_TMR_Step~timer_BH.visible = true
 wgt_TMR_Step~timer_BH.label = "Filling the HLT"
 wgt_TXT_Step~Text~Top_BH = vSMsg
 wgt_SW_Advance_BH.visible = false
+//filling or transferring by time: blue, the blue Override can end it early (Rule 16.19)
+wgt_TXT_Step~Next_BH = "Filling the HLT"
+wgt_TXT_Step~Next_BH.backcolor = "#2e86de"
+wgt_TXT_Step~Next_BH.forecolor = "#111111"
+wgt_TXT_Step~Text~Top_BH.backcolor = "#2e86de"
+wgt_TXT_Step~Text~Top_BH.forecolor = "#111111"
+wgt_TXT_Step~Text~Top_BH = "Waiting on Filling the HLT. Click Override to advance early."
 transfer "Tap Water to HLT", skn_rcp_Strike_Volume + skn_rcp_Sparge_Volume
+wgt_TXT_Step~Text~Top_BH.backcolor = ""
+wgt_TXT_Step~Text~Top_BH.forecolor = ""
+wgt_TXT_Step~Next_BH.backcolor = ""
+wgt_TXT_Step~Next_BH.forecolor = ""
+wgt_TXT_Step~Text~Top_BH = vSMsg
 gV_Brew_Status = 103
 send_db "wgt_VAL_Strike~volume_RE"
 HLT_Vessel.BM_8_DO@H_Element_HLT~element_BH.setpoint = skn_rcp_Strike_Temp
@@ -162,7 +174,19 @@ wgt_TMR_Step~timer_BH.visible = true
 wgt_TMR_Step~timer_BH.label = "Transferring Strike Water"
 wgt_TXT_Step~Text~Top_BH = vSMsg
 wgt_SW_Advance_BH.visible = false
+//filling or transferring by time: blue, the blue Override can end it early (Rule 16.19)
+wgt_TXT_Step~Next_BH = "Transferring Strike Water"
+wgt_TXT_Step~Next_BH.backcolor = "#2e86de"
+wgt_TXT_Step~Next_BH.forecolor = "#111111"
+wgt_TXT_Step~Text~Top_BH.backcolor = "#2e86de"
+wgt_TXT_Step~Text~Top_BH.forecolor = "#111111"
+wgt_TXT_Step~Text~Top_BH = "Waiting on Transferring Strike Water. Click Override to advance early."
 transfer "HLT to Mash tun", skn_rcp_Strike_Volume
+wgt_TXT_Step~Text~Top_BH.backcolor = ""
+wgt_TXT_Step~Text~Top_BH.forecolor = ""
+wgt_TXT_Step~Next_BH.backcolor = ""
+wgt_TXT_Step~Next_BH.forecolor = ""
+wgt_TXT_Step~Text~Top_BH = vSMsg
 gV_Brew_Status = 107
 BM_22_DO@Pump_Pump_BH = false
 BM_24_DO@Valve_E_HLT~out_BH = false
@@ -496,7 +520,19 @@ wgt_TMR_Step~timer_BH.visible = true
 wgt_TMR_Step~timer_BH.label = "Transferring Sparge Water"
 wgt_TXT_Step~Text~Top_BH = vSMsg
 wgt_SW_Advance_BH.visible = false
+//filling or transferring by time: blue, the blue Override can end it early (Rule 16.19)
+wgt_TXT_Step~Next_BH = "Transferring Sparge Water"
+wgt_TXT_Step~Next_BH.backcolor = "#2e86de"
+wgt_TXT_Step~Next_BH.forecolor = "#111111"
+wgt_TXT_Step~Text~Top_BH.backcolor = "#2e86de"
+wgt_TXT_Step~Text~Top_BH.forecolor = "#111111"
+wgt_TXT_Step~Text~Top_BH = "Waiting on Transferring Sparge Water. Click Override to advance early."
 transfer "HLT to Mash tun", skn_rcp_Sparge_Volume
+wgt_TXT_Step~Text~Top_BH.backcolor = ""
+wgt_TXT_Step~Text~Top_BH.forecolor = ""
+wgt_TXT_Step~Next_BH.backcolor = ""
+wgt_TXT_Step~Next_BH.forecolor = ""
+wgt_TXT_Step~Text~Top_BH = vSMsg
 gV_Brew_Status = 305
 BM_22_DO@Pump_Pump_BH = false
 BM_24_DO@Valve_E_HLT~out_BH = false
