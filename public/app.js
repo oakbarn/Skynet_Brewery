@@ -305,12 +305,13 @@ function renderTestingBar() {
   const p = on && can('operator') ? testingProcess() : null;
   let bar = $('#testingBar');
   if (!p) { bar?.remove(); return; }
-  const key = `${p.name}|${p.step?.name ?? ''}`;
+  const key = `${p.name}|${p.step?.name ?? ''}|${p.step?.line ?? ''}`;
   if (bar?.dataset.key === key) return;
   if (!bar) { bar = h('div', { id: 'testingBar', class: 'testingBar', role: 'toolbar' }); document.body.append(bar); }
   bar.dataset.key = key;
   const go = (act, what) => guard(async () => { const r = await api('POST', `/ui/scripts/${encodeURIComponent(p.name)}/${act}`); toast(r?.ok === false ? `${p.name}: ${r.msg}` : `${p.name}: ${what}`, r?.ok === false); });
-  bar.replaceChildren(h('span', { class: 'testingWord' }, `🧪 ${p.name}${p.step?.name ? `: ${p.step.name}` : ''}`),
+  // the step's name and the line its Section starts on (OakBarn Brewery, 2026-12-19: "[Fill_HLT] Start at Line 502")
+  bar.replaceChildren(h('span', { class: 'testingWord' }, `🧪 ${p.name}${p.step?.name ? `: ${p.step.name}${p.step.line ? ` (line ${p.step.line})` : ''}` : ''}`),
     h('button', { type: 'button', title: TESTING_STEP_TIP, onclick: go('restartstep', p.step?.name ? `step "${p.step.name}" again` : 'started over') }, '↻ Restart Step'),
     h('button', { type: 'button', title: TESTING_PROC_TIP, onclick: go('restart', 'started over') }, '↻ Restart Process'));
 }
@@ -3440,6 +3441,9 @@ function buildEl(e) {
   if (e.type === 'switch' && !SWITCH_LOOKS.includes(boolStyleOf(e)) && e.sliderLayer) { n.classList.add('swLayer1'); n.append(h('div', { class: 'slider layer1', title: 'One click toggles it ON or OFF' }, h('div', { class: 'knob' }))); }
   if (bst === 'checkbox') n.append(h('div', { class: 'bschk' }));
   if (bst === 'lighted') n.append(h('div', { class: 'ledbtn' }));
+  // Lamp only (OakBarn Brewery, 2026-12-18, his red lamp picture: "Could this be a style of Lighted Button (no Box and Label optional"):
+  // just the round lamp, no box and no ON / OFF words; a tap anywhere on it turns it ON or OFF, as before
+  if (bst === 'lighted' && e.lightedStyle === 'lamp') n.classList.add('lampOnly');
   if (btnKind(e) === 'pushbutton' || btnKind(e) === 'momentary') n.append(h('div', { class: 'ledbtn' }));
   if (vkKind(e) === 'list') {        // gGlobal List: pick the Text, the element gets that choice's Value
     const s = h('select', { class: 'vksel', ...(editing || e.readOnly ? { disabled: true } : {}) }, ...(e.items || []).map(i => h('option', { value: String(i.value) }, i.text || String(i.value))));
@@ -14871,6 +14875,12 @@ const SEMI_TEXT_POP = { title: 'Text when off', fields: [['offText', 'Text when 
 // The Boolean Widgets follow the Hose Bib Model ("Recheck dialogs", Rule 18.50 #3, #5): State (the Switch and the LED, which hold an
 // ON / OFF state), then the Hose Bib's order: Graphic, Picture, Overlay with Database and .API ⬢ on its line, its own boxes, X Y Width
 // Height on one line, the Widget Type last. "A Switch has an Overlay": every Boolean Widget gets one (drawn while it is ON).
+// a Switch's Style can be changed at any time (Rule 1.20 changed 2026-12-19: OakBarn Brewery, "We could add styles to the switch
+// (Slider, Switch, LED and maybe others?)"; the recommended Change Rule 1.20 taken while he was away): the four looks that tap the
+// same; Push Button, Pulse Button and LED work differently, so they stay their own Widgets
+const SWITCH_STYLES = [['', 'Switch'], ...SWITCH_LOOKS.map(k => [k, boolStyleName(k)])];
+// the Lighted Button's Styles (OakBarn Brewery, 2026-12-18: "Style Choice and it is fine Not labeled")
+const LIGHTED_STYLES = [['', 'Button'], ['lamp', 'Lamp only']];
 const SEMI_OVERLAY_TIP = 'Drawn on top of it while it is ON, for example the Lightning Bolt. None: no overlay. The ⬢ beside it holds Database and.API.';
 const semiWidgetFields = (type, it) => {
   const k = SEMI_KINDS[type], led = type === 'led', bs = boolStyleOf(it), drawn = SWITCH_LOOKS.includes(bs);      // a Slider, Checkbox or Lighted Button is drawn by Skynet
@@ -14878,13 +14888,15 @@ const semiWidgetFields = (type, it) => {
   const at = head.filter(f => f[6]?.inTitle).length;
   return [...head.slice(0, at), ...(['switch', 'led'].includes(type) ? [['_state', 'State', 'state', null, false, false, {}]] : []), ...head.slice(at),
     ['_spv', 'Graphic', 'semipic', null, false, false, { tip: 'It as it will be on the Tab, with its Picture (or its Skynet drawing) and its Overlay.' }],
+    ...(type === 'switch' ? [['boolStyle', 'Style', 'sel', SWITCH_STYLES, true, false, { tip: 'How it looks: a Switch, a Slider, a Checkbox or a Lighted Button. It works the same in each: a tap turns it ON or OFF, and its Name stays the same, so a Process still finds it.' }]] : []),
+    ...(bs === 'lighted' ? [['lightedStyle', 'Button Style', 'sel', LIGHTED_STYLES, false, false, { tip: 'Button: the lamp in its box, with ON / OFF words. Lamp only: just the round lamp, no box and no words. A tap on it turns it ON or OFF either way. Picking Lamp only turns the Label off; Label Visible brings it back.' }]] : []),
     ...(led || drawn ? [] : [['imageOff', 'Picture', 'path', null, false, false, { tip: 'Its picture when OFF. The ⬢ beside it holds the picture when ON.', attr: SEMI_PIC_POP }]]),
     ['imageOverlay', 'Overlay', 'gpick', 'overlays', false, false, { tip: SEMI_OVERLAY_TIP, dbPop: true }],
     ['deviceControlled', 'Linked Device', 'devctl', null, false, false, { tip: `${k.title}: a ${BOOL_CLASS} (a Widget with an ON / OFF state). With a Linked Device it acts like a Clone of that Device: the two follow each other. ${drawn ? boolStyleTip(bs) : SEMI_TIP[type]} Only Devices with an ON / OFF state are listed (a heater is ON while Enabled); a Manual valve and an input are not. None: it only shows its own state.` }],
     ['onText', 'Text when on', 'text', null, false, false, { tip: 'The words it shows while ON. The ⬢ beside it holds the words while OFF.', attr: SEMI_TEXT_POP }],
     ...(type === 'switch' && !drawn ? [['sliderLayer', 'Slider on top (Layer 1)', 'bool', null, false, false, { tip: 'On: the green Slider shows on top of the Switch, in its top right corner, and turns green while ON. A click on the Slider, or anywhere else on the Switch, turns it ON or OFF.' }]] : []),      // Panel Update 8
     ...(['switch', 'led'].includes(type) ? [['confirmation', '.confirmation (done by hand, then Done)', 'bool', false, false, false, { tip: CONFIRM_TIP }]] : []),
-    ...wgtPlace(), wgtType(`${boolStyleName(bs) || k.title} (a ${BOOL_CLASS})`, `Which ${BOOL_CLASS} it is. Each one is its own Widget, so its look is fixed: a Slider is always a Slider. To have another look, add that one from Boolean ➕.`)];
+    ...wgtPlace(), wgtType(`${boolStyleName(bs) || k.title} (a ${BOOL_CLASS})`, type === 'switch' ? `Which ${BOOL_CLASS} it is. Its Style above changes its look.` : `Which ${BOOL_CLASS} it is. It works in its own way, so it stays this Widget. For a Switch, Slider, Checkbox or Lighted Button, add that one from Boolean ➕.`)];
 };
 // the Label Widget: words on a Tab, nothing else
 const LBL_LOOK_POP = { title: 'Label look', fields: [['align', 'Alignment', 'sel', TB_ALIGN_CHOICES], ['nameFontFamily', 'Font', 'sel', FONTS], ['nameFontSize', 'Font size (px)', 'num', null, false, false, { tip: 'Empty: Default.' }]] };
@@ -16003,6 +16015,8 @@ function fieldOne([key, label, kind, opts, rerender], obj) {
     const pair = o => Array.isArray(o) ? o : [o, o], os = opts.flatMap(o => o?.group ? o.items.map(pair) : [pair(o)]);
     const opt = ([o, l, same]) => h('option', { value: o, ...(String(v ?? os[0][0]) === o || (same && String(v) === same) ? { selected: true } : {}) }, l);      // a 3rd entry: a saved value that shows as this choice
     input = h('select', { 'data-k': key, 'data-kind': kind, ...(rerender === true ? { 'data-rerender': '1' } : {}) }, ...opts.map(o => o?.group ? h('optgroup', { label: o.group }, ...o.items.map(i => opt(pair(i)))) : opt(pair(o))));
+    // the Lighted Button's Lamp only: the Label goes off with it (Label Visible can bring it back)
+    if (key === 'lightedStyle') input.addEventListener('change', ev => { if (ev.target.value !== 'lamp') return; const lv = ev.target.closest('#dlgBody, .dlgBody, dialog')?.querySelector('[data-k="hideName"][data-kind="show"]'); if (lv?.checked) { lv.checked = false; lv.dispatchEvent(new Event('change', { bubbles: true })); } });
   }
   else if (kind === 'note') return [h('div', { class: 'full muted', 'data-note': key }, label)];
   else if (kind === 'warn') return [h('div', { class: 'full fieldWarn', 'data-note': key }, label)];      // a big red warning (the Gas Burner, Rule 19.13)
@@ -16679,6 +16693,7 @@ function semiGraphic(label, obj) {
     const root = box.closest('#dlgBody, .dlgBody, dialog') || document, q = k => root.querySelector(`[data-k="${k}"]`);
     const w = { ...obj, visibility: 'visible', hidden: false };      // shown even when it is hidden on its Tab
     for (const k of ['imageOff', 'imageOverlay']) if (q(k)) w[k] = String(q(k).value).replace(/[<>"'&]/g, '');      // a picture path only: no HTML characters
+    if (q('lightedStyle')) w.lightedStyle = q('lightedStyle').value;      // the Lighted Button's Style shows at once
     let n = null; const was = editing; editing = false;
     try { n = buildEl(w); } catch { n = null; } finally { editing = was; }
     try { if (n) fillEl(n, w); } catch { }      // in Edit layout fillEl shows the item's own pictures (the boxes above), not the Brain's last ones
@@ -16690,7 +16705,7 @@ function semiGraphic(label, obj) {
     box.replaceChildren(n);
   };
   whileShown(box, () => setTimeout(draw, 0));
-  setTimeout(draw, 0);
+  setTimeout(() => { draw(); box.closest('#dlgBody, .dlgBody, dialog')?.querySelector('[data-k="lightedStyle"]')?.addEventListener('change', () => setTimeout(draw, 0)); }, 0);
   return [h('label', {}, label), h('div', { class: 'devPreviewWrap' }, box)];
 }
 // a turned or mirrored Manual Valve's Label stays upright and readable under it (a Vertical or Left Hose Bib's Label was turned with the
