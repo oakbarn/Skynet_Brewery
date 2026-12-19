@@ -2182,7 +2182,10 @@ export function answerWords(q, v, ctx, a) {
   if (q.kind === 'procpick') return processPickRows(a).flatMap(r => r.vessels.map(x => `${x.label} ${r.word}: ${x.value === 'none' ? 'None' : x.value || 'Choose'}`)).join(', ');
   if (q.kind === 'iplayout' || q.kind === 'potlook') return 'Checked';
   if (q.kind === 'vesselbox') { const n = Object.keys(vesselBoxClean(v) || {}).length; return n ? `${n} box${n === 1 ? '' : 'es'} changed` : 'As answered'; }
-  if (q.kind === 'potpick') return (Array.isArray(q.choices) ? q.choices : SIMPLE_POTS).find(([k]) => k === v)?.[1] ?? '(not picked)';
+  // a pump's picture list is made from its Pump Type (choices is then a function), so its pick shows by name, not "(not picked)"
+  if (q.kind === 'potpick') return (typeof q.choices === 'function' ? q.choices(ctx, a) : Array.isArray(q.choices) ? q.choices : SIMPLE_POTS).find(([k]) => k === v)?.[1] ?? '(not picked)';
+  // the pump's box: its Label and Cover, as set (never "[object Object]")
+  if (q.kind === 'pumpbox') { const o = pumpBoxClean(v); const w = [o.label && `Label ${o.label}`, `Cover ${o.cover && o.cover !== 'None' ? o.cover : 'None'}`].filter(Boolean); return w.join(', '); }
   if (q.kind === 'yesno') return v ? 'Yes' : 'No';
   if (q.kind === 'size') {
     const u = v?.units === 'Metric' ? 'Metric' : 'US', L = sizeUnit('len', u), V = sizeUnit('vol', u), calc = sizeVolume(v, u), w = [];

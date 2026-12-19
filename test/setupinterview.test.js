@@ -1915,3 +1915,15 @@ console.log('setup interview Other General Type tests passed');
   assert.match(appSrc2, /brewPending: null/);
   assert.match(appSrc2, /if \(fresh\) at = 0;/);
   console.log('start over and import ok'); }
+
+// Done summary: a pump's picture pick shows by its name (its list is made from its Pump Type) and its box shows its Label and Cover, never
+// "(not picked)" or "[object Object]" (OakBarn Brewery, 2026-12-19: "I thought we set March 809 Poly")
+{ const d = { pumpTotal: '2', pumpType: 'onoff', pumpModel: 'Pump_March_809_Poly_Center_Inlet', p1Type: 'onoff', p1Model: 'Pump_March_809_Poly_Center_Inlet', p2Type: 'onoff', p2Model: 'Pump_March_809_Poly_Center_Inlet',
+    p1Box: { label: 'PUMP 1', cover: 'None', tap: 'toggle' }, p2Box: { label: 'PUMP 2', cover: 'Blue' } };
+  const c = ctx({ defaults: d }), a = startAnswers(c), qs = shownQuestions(a, c), w = id => answerWords(qs.find(q => q.id === id), a[id], c, a);
+  assert.equal(w('p1Model'), 'March 809: poly center inlet');
+  assert.equal(w('p2Model'), 'March 809: poly center inlet');
+  assert.equal(w('p1Box'), 'Label PUMP 1, Cover None');
+  assert.equal(w('p2Box'), 'Label PUMP 2, Cover Blue');
+  for (const q of qs) assert.doesNotMatch(String(answerWords(q, a[q.id], c, a)), /object Object/, q.id);
+  console.log('pump summary words ok'); }
