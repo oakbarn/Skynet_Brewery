@@ -316,16 +316,80 @@ for (const n of ['Tap Water to HLT', 'HLT to Mash tun', 'Mash tun to Boil kettle
   assert.deepEqual(W.waterPlan({ vessels: vs, rows: all, pick: 'none', have }).tabs, [], 'No Water Tab: nothing');
   const pw = W.waterPlan({ vessels: vs, rows: all, pick: 'water', have });
   assert.deepEqual(pw.tabs, ['Water']);
-  assert.equal(pw.elements.filter(e => e.type === 'processWidget').length, 0, 'the sample already has its three Fill buttons');
+  assert.equal(pw.elements.filter(e => e.type === 'processWidget' && !/^Manifold_Move_/.test(e.process)).length, 0, 'the sample already has its three Fill buttons');
   const empty = W.waterPlan({ vessels: vs, rows: all, pick: 'spg', have: { elements: [], graphics: [] } });
   assert.deepEqual(empty.tabs, ['Water', 'SPG']);
-  assert.equal(empty.elements.filter(e => e.type === 'processWidget' && e.workspace === 'Water').length, 3, 'a Fill button for each vessel');
+  assert.equal(empty.elements.filter(e => e.type === 'processWidget' && e.workspace === 'Water' && /^Manifold_Fill_/.test(e.process)).length, 3, 'a Fill button for each vessel');
   assert.equal(empty.graphics.filter(g => g.kind === 'override' && g.showWhen === 'water').length, 3, 'each with its Override, only while the water flows (Rule 16.11)');
   const spg = empty.elements.filter(e => e.type === 'gGlobal' && e.workspace === 'SPG');
   assert.equal(spg.length, all.length, 'one gV_SPG_ gGlobal on the SPG Tab for each row');
   assert.ok(spg.some(e => e.name === 'gV_SPG_Tap_Hot~liquor~tank') && spg.every(e => e.kind === 'value'), spg.map(e => e.name).join());
   assert.ok(empty.elements.some(e => e.workspace === 'SPG' && e.process === 'SPG_Calibrate'), 'the SPG Calibrate button');
   assert.ok(empty.elements.some(e => e.name === 'gV_Fill_Volume'), 'gV_Fill_Volume is made when it is missing');
+  // the Vessel to Vessel grid (OakBarn Brewery, 2026-12-19, Interview 5.6: "a grid for Vessel to Vessel transfer were you can provide a
+  // time for the transfer to take place"): a button per pair, a row per From vessel, a column per To vessel, under the Fill buttons
+  const ew = W.waterPlan({ vessels: vs, rows: all, pick: 'water', have: { elements: [], graphics: [] } });
+  const mv = ew.elements.filter(e => e.type === 'processWidget' && /^Manifold_Move_/.test(e.process));
+  assert.equal(mv.length, 6, 'each vessel to each other vessel');
+  const at = l => mv.find(e => e.label === l);
+  assert.equal(at('Hot liquor tank to Mash tun').process, 'Manifold_Move_Hot_liquor_tank_to_Mash_tun');
+  assert.equal(at('Hot liquor tank to Mash tun').y, at('Hot liquor tank to Boil kettle').y, 'one row per From vessel');
+  assert.equal(at('Hot liquor tank to Mash tun').x, at('Boil kettle to Mash tun').x, 'one column per To vessel');
+  const fillsBottom = Math.max(...ew.elements.filter(e => /^Manifold_Fill_/.test(e.process ?? '')).map(e => e.y + e.h));
+  assert.ok(mv.every(e => e.y > fillsBottom), 'the grid is under the Fill buttons');
+  const mo = ew.graphics.filter(g => g.kind === 'override' && /^Manifold_Move_/.test(g.process));
+  assert.equal(mo.length, 6, 'each grid button has its Override');
+  assert.ok(mo.every(g => g.showWhen === 'wait' && g.x === mo[0].x && g.y === mo[0].y), 'all in one spot, each only while its own transfer runs');
+  assert.ok(ew.graphics.some(g => g.kind === 'text' && g.label === 'Vessel to Vessel'), 'the grid has its heading');
+  assert.ok(ew.elements.some(e => e.name === 'gV_Transfer_Minutes'), 'Water Tab only: the minutes are kept in gV_Transfer_Minutes');
+  assert.ok(!empty.elements.some(e => e.name === 'gV_Transfer_Minutes'), 'with the SPG Tab the grid asks how much instead');
+  assert.equal(W.waterPlan({ vessels: vs, rows: all, pick: 'water', have: { elements: [...ew.elements], graphics: [...ew.graphics] } }).elements.filter(e => e.type === 'processWidget').length, 0, 'made twice: nothing added again');
+  const tw = W.moveProcText(vs[0], vs[1], all, 'water'), ts = W.moveProcText(vs[0], vs[1], all, 'spg');
+  assert.deepEqual(eng.check(tw).errors, [], 'the timed grid Process has no errors'); assert.deepEqual(eng.check(ts).errors, [], 'the SPG grid Process has no errors');
+  assert.match(tw, /transfer_time "HLT to Mash tun", gV_Transfer_Minutes/); assert.match(ts, /transfer "HLT to Mash tun", vVMove/);
+  assert.equal(W.moveProcText(vs[0], vs[0], all, 'water'), null, 'not a vessel to itself');
+  // transfer_time: the row runs the minutes given; no volumes asked, no Measured Volume, no rate learned
+  assert.match(compile('transfer_time "HLT to Mash tun"').errors.map(e => e.msg).join(), /transfer_time needs the Transfer Profile row and the minutes/);
+  const row = all.find(r => r.name === 'HLT to Mash tun'), hist0 = JSON.stringify(row.regular);
+  eng.write('Timed_W', 'transfer_time "HLT to Mash tun", 0.5\n');
+  const asked3 = [];
+  const ans3 = setInterval(() => { for (const v of eng.valveAsks.values()) if (!v.done && v.process === 'Timed_W') { asked3.push(v.label); if (v.choices) v.answer = v.choices[0][1]; v.done = true; } }, 20);
+  clock.setSpeed(1000);
+  eng.start('Timed_W', 'user');
+  assert.ok(await until(() => eng.list().find(x => x.name === 'Timed_W')?.state !== 'running', 60000), 'transfer_time ends');
+  clearInterval(ans3); clock.setSpeed(1);
+  const log3 = eng.logs?.get?.('Timed_W')?.map?.(x => x.text ?? x).join('\n') ?? '';
+  assert.ok(!asked3.some(t => /Measured Volume|confirm what is in/.test(t)), `no volumes asked (${asked3})`);
+  assert.equal(JSON.stringify(row.regular), hist0, 'no rate learned');
+  if (log3) assert.match(log3, /running 30 s/);
+  // Heat at a time (OakBarn Brewery, 2026-12-19: "a Delay of when to start but only for an electric heater to start"; a clock time):
+  // a Heat button for each vessel with an electric element, right of the grid; it waits until the time of day, then heats
+  const ehave = { elements: store.config.elements.filter(e => e.workspace !== 'Water' && !['gT_Heat_Start', 'gV_Heat_Temp'].includes(e.name)), graphics: store.config.graphics.filter(g => g.workspace !== 'Water') };
+  const eh = W.waterPlan({ vessels: vs, rows: all, pick: 'water', have: ehave });
+  const mvh = eh.elements.filter(e => e.type === 'processWidget' && /^Manifold_Move_/.test(e.process));
+  const hb = eh.elements.filter(e => e.type === 'processWidget' && /^Heat_At_Time_/.test(e.process));
+  assert.deepEqual(hb.map(e => e.label), ['Heat Hot liquor tank', 'Heat Boil kettle'], 'only the vessels with an electric element (no Mash tun)');
+  assert.ok(hb.every(e => e.x > Math.max(...mvh.map(m => m.x + m.w))), 'right of the grid');
+  assert.equal(eh.graphics.filter(g => g.kind === 'override' && /^Heat_At_Time_/.test(g.process) && g.showWhen === 'wait').length, 2, 'each with its Override');
+  assert.ok(eh.elements.some(e => e.name === 'gT_Heat_Start' && e.kind === 'time') && eh.elements.some(e => e.name === 'gV_Heat_Temp'), 'the start time and temperature gGlobals');
+  for (const v of [vs[0], vs[2]]) assert.deepEqual(eng.check(W.heatProcText(v, store.config.elements)).errors, [], `${W.heatProcName(v)} has no errors`);
+  assert.equal(W.heatProcText(vs[1], store.config.elements), null, 'the Mash tun has no electric element');
+  const ht = W.heatProcText(vs[0], store.config.elements);
+  assert.match(ht, /wait_until gT_Heat_Start\nHLT_Vessel\.BM_8_DO@H_Element_HLT~element_BH\.setpoint = gV_Heat_Temp\nHLT_Vessel\.BM_8_DO@H_Element_HLT~element_BH = on/);
+  const E = await import('../lib/engine.js');
+  { const n = new Date(2026, 11, 19, 22, 0, 0).getTime(), hr = x => x / 3600000;
+    assert.equal(hr(E.msUntil('05:30', n)), 7.5, 'tomorrow when the time has passed today'); assert.equal(hr(E.msUntil('23:00:00', n)), 1, 'later today');
+    assert.throws(() => E.msUntil('soon', n), /not a time of day/); }
+  assert.deepEqual(compile('wait_until "05:30:00"').errors, []);
+  // it runs: waits until the time, then the element is on at the temperature
+  eng.write('Heat_W', ht.replace('wait_until gT_Heat_Start', 'wait_until vTAt').replace(/^ask .*\n/gm, '').replace('wait_until vTAt', 'new datetime vTAt = now\nvTAt = now + 60000\nwait_until vTAt'));
+  store.setProp('gV_Heat_Temp', 'value', 66, 'ui');
+  const el = 'BM_8_DO@H_Element_HLT~element_BH';
+  store.setProp(el, 'state', false, 'ui');
+  clock.setSpeed(1000); eng.start('Heat_W', 'user');
+  assert.ok(await until(() => eng.list().find(x => x.name === 'Heat_W')?.state !== 'running', 60000), 'Heat at a time ends');
+  clock.setSpeed(1);
+  assert.equal(store.getProp(el, 'state'), true, 'the element is on'); assert.equal(Number(store.getProp(el, 'setpoint')), 66, 'at the temperature typed');
 }
 console.log('transfers.test.js: ok');
 process.exit(0);

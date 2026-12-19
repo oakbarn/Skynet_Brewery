@@ -185,7 +185,17 @@ assert.ok(answerError(SETUP_QUESTIONS.find(q => q.id === 'elevation'), 'high'));
     assert.deepEqual(BOX_FOCUS.map(([k]) => k), ['aioVol', 'outletValve', 'falseBottom', '_probe4', 'process', 'processMash', 'processHlt', 'tangentialValve', 'heat', 'heaterMethod', 'gas', 'igniter', 'steamPick', 'spargeShut', 'spargeTee', ...[0, 1, 2, 3].flatMap(i => ['xp', 'xt', 'xc', 'xl'].map(x => x + i))]);      // 2026-12-14: each Additional IP's row and its 14A. IP Label
     { const { boxShows } = await import('../public/setupinterview.js'), w = { xp0: 'fll', xt0: 'TC 1.5', extras: { fll: 'TC 1.5' } };
       assert.deepEqual(['xp0', 'xt0', 'xc0', 'xl0', 'xp1', 'xl1'].map(k => boxShows(w, k)), [true, true, true, true, false, false], 'only an Additional IP that is there (his 4.20 picture)'); }
-    assert.deepEqual(BOX_FOCUS.filter(x => x[2]).map(([k]) => k), ['aioVol', 'outletValve', '_probe4', 'process', 'processMash', 'processHlt', 'tangentialValve', 'gas', 'igniter', 'xc0', 'xc1', 'xc2', 'xc3']);
+    assert.deepEqual(BOX_FOCUS.filter(x => x[2]).map(([k]) => k), ['aioVol', 'outletValve', '_probe4', 'process', 'processMash', 'processHlt', 'tangentialValve', 'gas', 'igniter', 'steamPick', 'spargeShut', 'xc0', 'xc1', 'xc2', 'xc3']);
+    // 11A. Sparge Return with a Sparge Arm and 12A. Steam Slayer IP with a Steam Slayer: a must, Choose until picked (OakBarn Brewery,
+    // 2026-12-19: "sparge Return Mandatory when a Sparge Arm. Steam slayer Mandatory when there is one"); (none) is a pick for 11A
+    { const { boxMustMissing: bm, interviewPot: ip, vesselBoxDiff: vd } = await import('../public/setupinterview.js');
+      assert.deepEqual(bm({ sparge: 'right', spargeShut: '', steam: 'left', steamPick: '' }).map(([k]) => k), ['steamPick', 'spargeShut']);
+      assert.deepEqual(bm({ sparge: 'right', spargeShut: 'none', steam: 'left', steamPick: '1.5:slayer' }), [], '(none) is a pick');
+      assert.deepEqual(bm({ sparge: 'none', spargeShut: '', steam: 'none', steamPick: '' }), [], 'no Sparge Arm, no Steam Slayer: neither');
+      const g = { v1Label: 'HLT', v1Parts: { sparge: 'fhr', steamSlayer: 'fhl' } }, w0 = ip(g, 'v1', false);
+      if (w0.sparge !== 'none') assert.equal(w0.spargeShut, '', '11A starts on Choose');
+      if (w0.steam !== 'none') { assert.equal(w0.steamPick, '', '12A starts on Choose');
+        const picked = { ...w0, steamPick: '1.5:slayer', steamIp: '1.5', steamFit: 'slayer' }; assert.deepEqual(vd(picked, w0).steamIp, '1.5', 'a pick equal to the start is kept on the box'); } }
     // a Gas Burner: 10A. Gas and 10B. Igniter are a must, Choose until picked; (none) is no pick (2026-12-18: "If 10 = gas Burner 10A and 10B mandatory")
     { const { boxMustMissing: bm, interviewPot: ip, vesselBoxDiff: vd } = await import('../public/setupinterview.js');
       assert.deepEqual(bm({ heat: 'gas', gas: '', igniter: '' }).map(([k]) => k), ['gas', 'igniter']);
@@ -1572,7 +1582,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
     assert.ok(m.STEAM_CHOICES[ip].some(([x]) => x === fit), 'the Manual Valves Steam row has it too: ' + k);
     assert.equal(m.interviewPot({ v1Parts: { steamSlayer: 'fhr' }, v1Box: { steamIp: ip, steamFit: fit } }, 'v1').steamFit, fit, 'kept on the box: ' + k); }
   assert.equal(vp.steamPickOf({ steamIp: '2.0' }), '2.0:rSlayer'); assert.equal(vp.steamPickOf({ steamIp: '1.5' }), '1.5:slayer');
-  assert.match(app, /\['steamPick', '12A\. Steam Slayer IP', 'sel', STEAM_PICKS/); assert.match(app, /\['steamPick', '10a\. Steam Slayer IP', 'sel', STEAM_PICKS\]/);
+  assert.match(app, /\['steamPick', '12A\. Steam Slayer IP', 'sel', \[\['', 'Choose'\], \.\.\.STEAM_PICKS\]/); assert.match(app, /\['steamPick', '10a\. Steam Slayer IP', 'sel', STEAM_PICKS\]/);
   assert.match(app, /a\[v \+ 'SteamValve'\] = work\.steamFit;/, 'the Steam row follows the box');
   assert.match(app, /if \(r\.key === 'Steam' && r\.on\) \{ const pick = steamPickOf/, 'the Manual Valves Steam row has the same ONE list (his 6.16 picture)');
   assert.match(app, /a\[v \+ 'Box'\] = \{ \.\.\.\(a\[v \+ 'Box'\] \|\| \{\}\), steamIp: ip, steamFit: fit \}; a\[r\.id\] = fit;/);
