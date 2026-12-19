@@ -7531,8 +7531,9 @@ daisy chain with all Valves and Positions listed and a single done rather than f
   blue pop-up comes **every time**, also when every Manual valve had its own Done or the Set is all motorized, after the valves are set
   and **before a pump starts or tap water flows**. It asks **Is the manifold "Name" set correctly?** and lists every valve and position
   in order (the Manual ones still to set marked by hand, the Isolation Valve marked), with **✔ Yes** and **✖ No**. **It never hides the manifold**
-  (OakBarn Brewery, 2026-12-17: "Cannot see the manifold"; "Can we grab the Popup and drag it with the mouse?"): it opens at the edge or
-  corner of the screen that covers the least of the Set's valves (the middle when they are not on the Tab shown), and it, like every
+  (OakBarn Brewery, 2026-12-17: "Cannot see the manifold"; "Can we grab the Popup and drag it with the mouse?"; 2026-12-19: "Some of
+  the manifold confirmation work others hide the manifold so check have them all go to the left"): it, every Brew Day valve, hose or
+  transfer pop-up and the bar at the top (ask_Tab, a Manual Valve Widget, Fix the Set) open at the left of the screen, and it, like every
   Brew Day pop-up (an ask, Take a Reading, No Recipe Found), can be dragged by its title line with the mouse or a finger. It stays on
   top (Rule 18.53); the next pop-up opens in its own place again. Done by MQTT or
   voice (Rule 6.14) = Yes. **No** (OakBarn Brewery, 2026-12-13: "It is just a confirmation that the valves are set. Answer no, the
@@ -9500,6 +9501,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-19: Rule 16.17 (OakBarn Brewery, his picture of the manifold check still in the middle: "I thought we moved this to see the manifold"; "Some of the manifold confirmation work others hide the manifold so check have them all go to the left"): every Brew Day valve, hose, transfer and manifold pop-up opens at the left of the screen (fixed: a pop-up that followed another ask went back to the middle), and the bar at the top (ask_Tab, Manual Valve Widget, Fix the Set, Recipe and Glass sample bars) sits at the left too. Help 256 (and French). Checked against both programs: Panel only. (thread "Keep Brew Day pop-ups off the manifold")
 - 2026-12-19: Rule 6.18 (OakBarn Brewery: "It could be a Default in the MQTT Section Use Voice Commands, If No, never show the user anything about voice commands"): Use Voice Commands (Settings > MQTT and voice, Setup Interview right after the Units); No hides every Voice Command box and the Brain keeps them Unique behind the curtain with a number and the hidden voiceFix; Yes later lists them in one pop-up; the Importer's voiceCommands answer is read on import. Help 15, 144, 248 (and French). Checked against both programs.
 - 2026-12-18: Rule 2.86 added (OakBarn Brewery: "The Boil Timer was on top of the other so never visible. When Skynet is in Build mode, maybe a small Icon if a Device or Widget is hidden under another"): in Edit layout a Device or Widget covered by items above it gets a 👁 mark; a click opens its Properties. Help 114. Checked against both programs: Panel only.
 - 2026-12-19: Rule 15.4 bullet added: Will you use Voice Commands? (Yes / Not now in the blue Labels pop-up; Not now = no Voice Commands page, numbered behind the curtain with voiceFix, voiceCommands in the file for Skynet's defaults). Help 143 (and French).

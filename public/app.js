@@ -353,22 +353,18 @@ function renderValves(all = []) {
       ? h('button', { class: 'primary', onclick: guard(() => api('POST', '/ui/valve/confirm', { name: a.name })) }, `Done: it is ${a.is || (a.open ? 'open' : 'closed')}`)
       : h('span', { class: 'muted' }, 'An operator or admin must press Done.')))));
   if (!d.open) d.showModal();
-  // a manifold check (Rule 16.17) opens away from its Set's valves, unless it was already dragged somewhere
-  const mani = list.find(a => a.mani)?.mani, key = mani?.join('|') ?? '';
-  d._mani = mani;
-  if (!d._moved && key !== d._placedFor) { dlgPlace(d); d._placedFor = key; if (mani) placeAwaySoon(d, mani, key); }
+  // every one of these pop-ups (the manifold check, a valve or hose by hand, a transfer's asks) opens at the left of the screen, off the
+  // manifold (OakBarn Brewery, 2026-12-19: "Some of the manifold confirmation work others hide the manifold so check have them all go to
+  // the left"), unless it was dragged somewhere; its height changes with its words, so it is placed again each time
+  if (!d._moved) dlgLeft(d);
 }
-// the Tab may not be drawn yet (the screen just opened): try again for a few seconds, unless the pop-up was moved or changed by then
-function placeAwaySoon(d, mani, key, n = 0) {
-  if (!d.open || d._moved || d._placedFor !== key) return;
-  if (!placeAway(d, mani) && n < 20) setTimeout(() => placeAwaySoon(d, mani, key, n + 1), 250);
-}
+const dlgLeft = d => dlgPlace(d, 12, 12);
 // Brew Day pop-ups keep the Tab in sight (OakBarn Brewery, 2026-12-17, the "Tap Water to HLT" check over the valves: "Cannot see the
-// manifold"): a manifold check opens on the side of the screen away from its Set's valves, and every one of these pop-ups can be dragged
-// by its title line to anywhere on the screen. It is still on top (Rule 18.53); the next pop-up opens in its own place again.
+// manifold"): the Brew Day valve and manifold pop-ups open at the left (2026-12-19), and every one of these pop-ups can be dragged by its
+// title line to anywhere on the screen. It is still on top (Rule 18.53); the next pop-up opens in its own place again.
 function dlgMovable(d) {
   // the close event comes a moment later: a pop-up opened again by then (the next ask) keeps its new place
-  d.addEventListener('close', () => { if (d.open) return; d._moved = false; d._placedFor = undefined; dlgPlace(d); });
+  d.addEventListener('close', () => { if (d.open) return; d._moved = false; dlgPlace(d); });
   d.addEventListener('pointerdown', ev => {
     const t = ev.target.closest('h3');
     if (!t || ev.button || ev.target.closest('button')) return;
@@ -386,33 +382,6 @@ function dlgPlace(d, x, y) {
   const pad = 8, w = d.offsetWidth, ht = d.offsetHeight;
   x = Math.max(pad, Math.min(x, innerWidth - w - pad)); y = Math.max(pad, Math.min(y, innerHeight - ht - pad));
   Object.assign(d.style, { margin: '0', inset: 'auto', left: Math.round(x) + 'px', top: Math.round(y) + 'px' });
-}
-// where the valves named are on the screen now (Devices, their Clones, Manual Valve Widgets): one box round them all, or null
-function maniRect(names) {
-  const want = new Set(names), gids = new Set((L().graphics || []).filter(g => want.has(g.name)).map(g => g.id));
-  let r = null;
-  for (const n of $$('#ws .el[data-name], #ws .gfx[data-gid]')) {
-    if (!(want.has(n.dataset.name) || want.has(n.dataset.clone) || gids.has(n.dataset.gid))) continue;
-    const b = n.getBoundingClientRect();
-    if (!b.width || !b.height || b.right < 0 || b.bottom < 0 || b.left > innerWidth || b.top > innerHeight) continue;
-    r = r ? { l: Math.min(r.l, b.left), t: Math.min(r.t, b.top), r: Math.max(r.r, b.right), b: Math.max(r.b, b.bottom) } : { l: b.left, t: b.top, r: b.right, b: b.bottom };
-  }
-  return r;
-}
-// the corner or edge of the screen where the pop-up covers the least of those valves (then the one farthest from them)
-function placeAway(d, names) {
-  const r = maniRect(names);
-  if (!r) return false;      // not on this Tab: it stays in the middle
-  const pad = 12, m = 24, w = d.offsetWidth, ht = d.offsetHeight, W = innerWidth, H = innerHeight;
-  const cx = (r.l + r.r) / 2, cy = (r.t + r.b) / 2;
-  let best = null;
-  for (const x of [pad, (W - w) / 2, W - w - pad]) for (const y of [pad, (H - ht) / 2, H - ht - pad]) {
-    const ov = Math.max(0, Math.min(x + w, r.r + m) - Math.max(x, r.l - m)) * Math.max(0, Math.min(y + ht, r.b + m) - Math.max(y, r.t - m));
-    const far = Math.hypot(x + w / 2 - cx, y + ht / 2 - cy);
-    if (!best || ov < best.ov - 1 || (Math.abs(ov - best.ov) <= 1 && far > best.far)) best = { x, y, ov, far };
-  }
-  dlgPlace(d, best.x, best.y);
-  return true;
 }
 // take_reading Name in a Process (OakBarn Brewery, 2026-11-09, Rule 6.25): a gravity read by hand. 1 Refractometer or Glass (a tick box
 // each); a Glass has a wait in minutes for the sample to cool, counted down by the Brain (a bar at the top shows it), then the SG box
@@ -831,8 +800,6 @@ function renderWs() {
   $('#previewBuild').textContent = previewing ? '✏ Back to building' : '👁 Preview';
   if (editing && draft && !drag && !holdJoins) dropLooseDirect(draft);      // an IP to IP join whose IPs came apart goes (Rule 5.26)
   if (zoomBox && !zoomBox.down) setTimeout(() => zoomDraw(true), 0);      // the Zoom box shows the change at once (a turn, a flip, a join ...)
-  // a manifold check up while the Tab changes: it moves off that Tab's valves (unless it was dragged)
-  { const v = $('#valveDlg'); if (v?.open && v._mani && !v._moved) setTimeout(() => placeAway(v, v._mani), 0); }
   if (!previewing) { drawWs(); return markJobPick(); }
   editing = false;
   try { drawWs(); } finally { editing = true; }
