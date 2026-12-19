@@ -4978,6 +4978,11 @@ exothermic "Only in the beginning"). A Fermentor Control holds the beer at **one
 10. **Both programs:** the Panel's Properties, Vessel Device Builder and Brain; the BruControl Import makes ONE Fermentor Control
     from a heating Hysteresis (a plus OnOffset in BruControl) and a cooling Hysteresis (a minus OnOffset in BruControl) on the same probe, keeps the two
     outputs' names and Ports, takes the Setpoint, offsets and the longer of the two On delays, and lists it in the notes. Help 182.
+    When neither OnOffset says which (both 0, as when a Script moves their Targets: Heat 39.5, Cool 40.5), the names say it by fixed
+    rules: exactly one with Heat and exactly one with Cool, Chill, Freezer or Glycol on that probe (OakBarn Brewery, 2026-12-19: "why not
+    defaulted to dead band as there was both heating and cooling from the import"). The Setpoint is then half way between the two Targets
+    and each Offset half the gap (40, -0.5, +0.5). Names that say neither are left as two Hysteresis controls. The Setup Interview then
+    starts that fermentor's Method of Control on Dead Band (Rule 6.46).
 
 6.31 **Sleep, Windows Update and restarts** (OakBarn Brewery, 2026-11-12: "With a New Build, most people will likely start right on a
 PC Computer and not the Pi as the "Brain", so we need to fix the Sleep Issue and What Happens during an Update and Restart, or even a
