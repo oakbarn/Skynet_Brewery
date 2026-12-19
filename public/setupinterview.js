@@ -1090,7 +1090,13 @@ export const importAskFor = (a, list, id) => { const m = /^v(\d+)[A-Z]/.exec(Str
   const low = x => String(x ?? '').trim().toLowerCase(), mine = low(a?.[`v${n}Label`]);
   if (mine && importHotVessels(list).some(v => low(v.label) === mine)) return null;
   const left = importLeft(a, list, n).filter(v => low(v.label) !== mine);
-  return left.length ? { n, left } : null; };
+  if (!left.length) return null;
+  // must: no Close, no ✕ and no None while the vessels not yet matched to an import are no more than the imported vessels left
+  // (OakBarn Brewery, 2026-12-19, his picture: "the Vessel # are same as the imported choices there can be no close. And if the remaining
+  // vessel = imported choices not selected, then no close. Close only when there are more vessels than remaining import choices")
+  const hot = new Set(importHotVessels(list).map(v => low(v.label)));
+  const open = Array.from({ length: vesselCountOf(a?.vesselCount) ?? 0 }, (_, i) => low(a?.[`v${i + 1}Label`])).filter(l => !l || !hot.has(l)).length;
+  return { n, left, must: open <= left.length }; };
 // How is Vessel n heated? for a vessel from the import that a gas burner or an element heats (OakBarn Brewery, 2026-12-18: "a Blue Popup
 // here telling the user to select Skynet Control if the interface will control it or unclicked if Manual Control. Have that with
 // acknowledgement for each vessel added from the import"): the blue pop-up's words, or null
