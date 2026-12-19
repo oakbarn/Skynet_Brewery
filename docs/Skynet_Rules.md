@@ -1955,8 +1955,15 @@ answers and changes nothing until **✔ Finish**.
 - **Screen 2, the button guide** (OakBarn Brewery, 2026-11-27, "Screen Interview 2"): each button of the bar as it looks, with what it
   does, and the ⛔ ones (Skip and Next on unanswered 1 and 2; Close and ✕ until 1 and 2 are answered). **Screen 3, how to answer**
   ("Screen 3"): questions are answered in two methods; the first is a **Tick Box** ("Are you a morning person?" Yes · If 11:59 =
-  morning · No), shown before and after a click (the first row can be tried); a red ⬅ beside the question says "Hover Mouse Pointer
-  here to see Hover Help, then Click so it comes up with a Close Button." (2026-12-06). **Screen 4** ("next screen"): the second method, a
+  morning · No), shown before and after a click; a red ⬅ beside the question says "Hover Mouse Pointer
+  here to see Hover Help, then Click so it comes up with a Close Button." (2026-12-06). A third row is tried (OakBarn Brewery,
+  2026-12-19, his "try click" pictures: "Trying is mandatory", "The Selection is mandatory and resets to not clicked after leaving the
+  dialog"): a red ⬅ "Try it. Click YOUR choice" beside it; both Next ▶ and Skip show ⛔ until one of its boxes is ticked, with "Notice
+  Next is greyed out and has the Do Not Enter. Trying is mandatory. Click Your Choice!" beside the bottom Next ▶ (◀ Back and the steps
+  strip still work). A tick shows a blue pop-up beside the rows, one per box, each with its own robin picture (OakBarn Brewery's own,
+  made with Adobe Firefly): Yes "Early Bird gets the Worm.", If 11:59 = morning "Yes, I did get up before noon!", No "OK, but I still
+  have time to Brew.", then "Try changing your Choice." and ✔ Acknowledge (closes it); Next ▶ goes on with it open. Nothing is saved;
+  leaving 1.3 empties the row. **Screen 4** ("next screen"): the second method, a
   **Drop Down list** ("Favorite Ice Cream?": Vanilla, Chocolate, Strawberry, Mint, Cookie, Orange Sherbet; no Other "as the Skynet
   Shop only has these flavors available today"), shown closed, open and with Chocolate picked (the first one can be tried). Screens
   1 to 4 come before question 1, every run; their Skip goes on like Next ▶. **Screen 5, Hot Spots** ("We are almost ready to start
@@ -9704,6 +9711,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-06: Rule 2.6 (OakBarn Brewery, his Type of Temperature Probe picture: "Change to a DDLB"): every pick-one pop-up with more than six choices is a dropdown starting on Choose, with OK and Cancel; the Type of Temperature Probe pop-ups start on Choose.
 - 2026-12-06: Rule 2.81: focus order adds 3B. False Bottom, 11A and 11B (his Vessel 2 picture); Fermentors get mandatory labels (OakBarn Brewery). Help 248.
 - 2026-12-06: Rule 2.81 (OakBarn Brewery, his 4.5 picture: "Focus Order ... All become defaults 3A, 4, 5A, 4A. Ask the default Question"): vessel box musts 3A. Drain Valve, 5A. Tangential Valve, 4A. Probe Type before Next; focus order 3A, 5A, 4, 4A; Vessel 1's Temperature asked until a Default is saved. Help 248.
+- 2026-12-19: Rule 2.75 Screen 3 (OakBarn Brewery, his four "try click" 1.3 pictures): a third Tick Box row to try, mandatory (Next ▶ and Skip ⛔ until ticked, a note beside the bottom Next ▶), a blue pop-up with a robin picture for each choice (✔ Acknowledge), the row empties when 1.3 is left. Help 248 (and French).
 - 2026-12-06: Rule 2.75 Screen 3 (OakBarn Brewery, his 1.3 picture: "Add this text and arrow"): a red ⬅ beside "Are you a morning person?" with "Hover Mouse Pointer here to see Hover Help, then Click so it comes up with a Close Button." Help 248.
 - 2026-12-06: Rule 5.37 (OakBarn Brewery: "I want a means to add a pivot point on an existing hose"): in Edit layout a hose has a small ring halfway between each two of its points; one click adds a bend point there that drags at once; two quick clicks on a bend point take it away; ↩ Put back (Ctrl+Z) undoes it. Help 153 (and French). BruControl Import: its Build page is the Panel's Edit layout, so it works the same there.
 - 2026-12-05: Default settings Skynet Control Defaults (OakBarn Brewery: "A New Default section dealing with Skynet Control. In that section: 1. Heating Elements, 2. Peltier Control (and all other Fermentation Cooling Type Controls)"): one Tick Box each for Heating Elements (also the Bottom Heater), Fermentation Chamber, Peltier, Glycol Coil and Glycol Jacket; the Setup Interview's Skynet Control? tick starts on it (Peltier unticked, the rest ticked, as before). Help 155.
