@@ -1622,8 +1622,13 @@ export function devPortsClean(v, a) {
   const ids = new Set(deviceList(a).map(x => x.id)), names = new Set(ifacesOf(a).map(x => x.name)), o = {};
   // an Externally Controlled one (a Peltier) has no Interface or Port
   for (const [id, e] of Object.entries(v && typeof v === 'object' ? v : {})) if (ids.has(id) && e && typeof e === 'object' && e.name && (names.has(e.device) || e.external)) o[id] = JSON.parse(JSON.stringify(e));
+  // 🚫 Leave it out (OakBarn Brewery, 2026-12-20: "give a means for no port when one not found", picked A: leave it out of the build): done on
+  // the list, never built; added on the Build Tab once a Port is free
+    else if (ids.has(id) && e?.leftOut === true) o[id] = { leftOut: true };
   return o;
 }
+// the Devices the build makes: the ones left out (no free Port) are not built
+export const devPortsBuilt = (v, a) => Object.fromEntries(Object.entries(devPortsClean(v, a)).filter(([, e]) => !e.leftOut));
 // the Heating Element's Temperature Probe starts on its own vessel's probe from the list (OakBarn Brewery, 2026-12-04, his Heating Element
 // picture: "When built, this has set a temperature probe most likely to control the element, so add this as the default"). Kept as this
 // marker until the build, so it follows the probe even when the probe is Set (or its Name changed) after the Element
@@ -1638,7 +1643,7 @@ export function elemProbesResolve(devs, list) {
   for (const x of list) { const d = devs[x.id]; if (x.k !== 'burner' || !d) continue; const ig = devs[`${x.t}_igniter`]; if (ig?.name) d.flameIgniter = ig.name; else delete d.flameIgniter; }
   return devs;
 }
-export const devPortWords = e => e?.external ? `${e.name}: Externally Controlled` : e ? `${e.name}: ${e.device}, ${e.probeIndex ? `1-Wire Index ${e.probeIndex}` : `Port ${e.channel ?? '?'}`}` : 'Not set yet';
+export const devPortWords = e => e?.leftOut ? 'Left out (no Port): not built. Add it on the Build Tab later' : e?.external ? `${e.name}: Externally Controlled` : e ? `${e.name}: ${e.device}, ${e.probeIndex ? `1-Wire Index ${e.probeIndex}` : `Port ${e.channel ?? '?'}`}` : 'Not set yet';
 // ---- 🔨 Save and Build all (OakBarn Brewery, 2026-11-28: "we use the list to set the interface and port one at a time until all are saved
 // then we save and build all at the end"; "Once all are SAVED we move them to the Build Tab"; "at the end of the build a new Schema or add to
 // existing"; "Most common build new Schema"): the last Interface page. A new Schema (its name) or this Schema; the button saves the
@@ -2404,7 +2409,7 @@ export function breweryBuildOf(d, list = SETUP_QUESTIONS) {
   { const ic = interfaceCountOf(d.interfaceCount); const l = ic && d.automation && d.automation !== 'none' ? IFACE_NUMS.slice(0, ic).map(i => ({ n: i, ...ifaceClean(d[`iface${i}`]) })).filter(x => x.name) : [];
     if (l.length) b.interfaces = l; }
   // each Device matched to a Port (the Add Device dialog's), for the end build
-  { const dv = devPortsClean(d.devicePorts, d); if (Object.keys(dv).length) b.devices = dv; }
+  { const dv = devPortsBuilt(d.devicePorts, d); if (Object.keys(dv).length) b.devices = dv; }
   // the Cold Side: each fermentor and how it is cooled
   const fc = fermentorCountOf(d.fermentorCount);
   if (fc) b.fermentors = Array.from({ length: fc }, (_, i) => { const o = { n: i + 1 }, c = d[`f${i + 1}Cool`], t = d[`f${i + 1}Type`], l = String(d[`f${i + 1}Label`] ?? '').trim(); if (t) o.type = t; if (l) o.label = l; if (c && coolsFor(t).some(([k]) => k === c)) o.cool = c; return o; });
