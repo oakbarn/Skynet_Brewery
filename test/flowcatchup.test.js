@@ -69,8 +69,9 @@ assert.ok(fs.readFileSync('sample_schemas/brewzilla-3/processes/BrewDay_Flow.txt
   if (before) {
   let wrote = null;
   const eng = { exists: () => true, read: () => before.replace(/\n/g, '\r\n'), write: (n, t) => { wrote = t; }, check: () => ({ errors: [] }) };
-  assert.deepEqual(catchUpFlow(eng), ['Standard Brew Day steps']); assert.equal(wrote, now);
-  wrote = null; catchUpFlow({ ...eng, read: () => before + '\nprint "mine"' }); assert.equal(wrote, null, 'a changed one is left alone');
+  assert.equal(catchUpFlow(eng).at(-1), 'Standard Brew Day steps'); assert.equal(wrote, now);
+  wrote = null; const mine = catchUpFlow({ ...eng, read: () => before + '\nprint "mine"' });
+  assert.ok(!mine.includes('Standard Brew Day steps') && (wrote === null || wrote.includes('print "mine"')), 'a changed one is not replaced (only its exact-line fixes)');
   }
   assert.deepEqual(catchUpFlow({ exists: () => true, read: () => now, write: () => assert.fail('wrote'), check: () => ({ errors: [] }) }), [], 'the new one needs nothing');
 }

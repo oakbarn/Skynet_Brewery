@@ -98,7 +98,10 @@ wgt_TXT_Step~Next_BH.forecolor = "#111111"
 wgt_TXT_Step~Text~Top_BH.backcolor = "#2e86de"
 wgt_TXT_Step~Text~Top_BH.forecolor = "#111111"
 wgt_TXT_Step~Text~Top_BH = "Waiting on Filling the HLT. Click Override to advance early."
-transfer "Tap Water to HLT", skn_rcp_Strike_Volume + skn_rcp_Sparge_Volume
+//Rule 17.28: a Target water that is not Tap Water was built at Set Waters (the end of PreBrew), so the HLT is not filled with tap water
+if skn_rcp_Water_Built == false
+	transfer "Tap Water to HLT", skn_rcp_Strike_Volume + skn_rcp_Sparge_Volume
+endif
 wgt_TXT_Step~Text~Top_BH.backcolor = ""
 wgt_TXT_Step~Text~Top_BH.forecolor = ""
 wgt_TXT_Step~Next_BH.backcolor = ""

@@ -7834,7 +7834,8 @@ Mash Profile dropdown (Skynet Templates, the user's own, or the Recipe's own mas
 Temp, Time, then Sparge Type, Sparge Temperature, Batch Rest, Mash Out); **Copy into this Recipe** makes it the Recipe's own
 mash, which is edited here (Mash Step +, Delete, the Recipe's sparge boxes). Waters: the Water Profile dropdown, the minerals
 after the distilled or RO cut, % distilled, SO4 : Cl and pH (read only; the profile is changed on ☰ Menu > Water Profile), then
-the waters the recipe file listed. Skynet_Fields `skn_rcp_Mash_Step_N_Name/Temp/Time`, `skn_rcp_Water_Ca`, `_Mg`, `_Na`, `_SO4`, `_Cl`,
+the waters the recipe file listed. *Changed 2026-12-19 (Rule 17.28):* this box is now **Your water**, and a **Target water** (a Template,
+your own, or typed here, with Save as Template) sits under it. Skynet_Fields `skn_rcp_Mash_Step_N_Name/Temp/Time`, `skn_rcp_Water_Ca`, `_Mg`, `_Na`, `_SO4`, `_Cl`,
 `_HCO3`, `skn_rcp_Water_Distilled_Pct`, `skn_rcp_Water_SO4_Cl`, `skn_rcp_Water_PH`. Two more Skynet Mash Profile Templates (Fritz):
 **Skynet Single Step, Batch Sparge** (152 °F 60 min, mash out 168 °F, batch sparge, 10 min rest) and **Skynet 3 Mash Steps, Fly
 Sparge** (122 °F 15 min, 146 °F 30 min, 158 °F 20 min, mash out 168 °F, fly sparge at 168 °F). (Help 99)
@@ -7872,7 +7873,8 @@ picked. Its numbers are filled in on **☰ Menu > Default settings > Tap Water**
 Test Kit), Date (yyyy-mm-dd), Calcium, Magnesium, Sodium, Sulfate, Chloride, Bicarbonate (ppm), Alkalinity (as CaCO3, the same number
 as Bicarbonate: typing one fills the other, Bicarbonate = Alkalinity x 1.22), Hardness (worked out from Calcium and Magnesium, greyed),
 pH, and Chlorine (None, Chlorine, Ammonia + chlorine (Chloramine), Unknown). Each box has Hover Help on what it does for the beer.
-Help 155 says where to find the numbers: the Water Department's report, or a Water Test Kit (or a lab for well water). (Help 155, 99)
+Help 155 says where to find the numbers: the Water Department's report, or a Water Test Kit (or a lab for well water). *2026-12-20 (OakBarn Brewery: "put in Hamburger menu to update analysis of tap water"):* **☰ Menu > Tap Water** opens the same
+boxes on their own line, with their own Save. (Help 155, 99)
 
 17.13 **Mash, Boil and Water Profiles: Add new ... and Skynet Boil Profiles** (OakBarn Brewery, 2026-11-13: "Like all the choices but
 explain good in the help what it means and have a User Add"; "Same with Water Profiles"; "and there are no Skynet Boil Profiles"):
@@ -8182,6 +8184,46 @@ Top. Gristmark is a recipe program. If installed locally, a Link to it"; "If the
    from the browser as an app, the same link opens it) in a new browser tab. *2026-12-16:* the plain "Gristmark ↗" text link became
    Gristmark's own icon (28 px), used with Gristmark's written permission only as this link (Rule 9.12 exception). Its Hover Help
    says what it does. Its recipes come in through IMPORT as BeerXML.
+Help 99. **Both programs:** the BruControl Import has no Recipes; nothing changes there.
+
+17.28 **Target water on the Waters tab; Save as Template** (OakBarn Brewery, 2026-12-19, typos fixed: "need to create a Water Profile
+Template (can be many and a way to choose a Template or just do it here (and a possible way to save as a Template for future use)";
+"Water not mandatory"). The Waters tab has two waters, the way brewing programs do it:
+1. **Your water** (`waterProfile`, the box that was called Water Profile): the water you brew with, Tap Water when none is picked
+   (Rule 17.12). Read only here, as before.
+2. **Target water** (`waterTarget`): the water the beer should be brewed with. **Tap Water** (the start; water is never a must; OakBarn Brewery, 2026-12-20: "Tap Water becomes 11 and the default"), the
+   10 Skynet Templates or the user's own Water Profiles, or **This Recipe's own** (`own`: the numbers typed on the Waters
+   tab, kept on the Recipe as `targetWater`, ppm). A picked profile shows read only; **⧉ Copy into this Recipe** makes its numbers the
+   Recipe's own (like the MASH tab, Rule 17.10). **💾 Save as Template** (on the Recipe's own) asks a Name and saves the numbers as a new
+   Water Profile (pH 7, no distilled cut), then the Recipe's Target becomes that profile.
+3. **Build the water in** (`waterVessel`, a vessel's key; OakBarn Brewery, 2026-12-20: "Choose the vessel in the recipe interview if a
+   Template other than Tap Water is chosen"; "First choice is always the HLT, then Other available vessels if need exceeds the HLT
+   capacity. In a Three Vessel that would be the BK. If there are additional HLTs, then user choice. If all required water will fit in
+   the HLT, use only the HLT"): for a Target that is not Tap Water, Skynet builds the strike + sparge water in the HLT; what does not fit
+   (its .capacity) goes in the Brew Kettle, then any other vessel that is not an HLT or Mash Tun (public/waterbuild.js). Two or more
+   HLTs: the brewer picks one, on the Waters tab and on the Recipe Interview's water page (A16, which now asks Your water and Target
+   water too). The Waters tab says the plan in words ("HLT 15 gal + Brew Kettle 3.2 gal").
+4. **... to go** boxes: Target minus your water (after the cut), one per mineral. + needs more (brewing salts), - needs less (more
+   distilled or RO).
+5. **Salts** (OakBarn Brewery, 2026-12-20: "Yes, Skynet works out the grams"): for a Target that is not Tap Water, Skynet works out
+   the grams of Gypsum, Calcium Chloride, Epsom Salt and Baking Soda (public/waterbuild.js: what 1 g/L adds from each formula weight;
+   least squares weighted by each mineral's share of the Target, no salt below 0) per gallon or liter, for each vessel of point 3 and in
+   all, and shows the water after the salts. Salts only add: a mineral above the Target needs more distilled or RO water. Skynet_Fields
+   `skn_rcp_Salt_Gypsum`, `_CaCl2`, `_Epsom`, `_Baking_Soda` (grams for the strike + sparge water, 0 with a Tap Water Target).
+6. **Brew Day water steps** (OakBarn Brewery, 2026-12-20: "At Set Waters the Brew Day shows each step (fill the HLT with X gal RO, add
+   these grams, stir, BK gets the rest) and waits for Done"; "New RO Source like a Tap Source. If none then Fill by Hand"; "I do the same
+   with RO/Distilled water added as part of a User Water Profile"). For a Target that is not Tap Water, at **Set Waters** (the line
+   `recipe_steps "PreBrew", "end"`) the engine fills each vessel of point 3 with its RO or distilled share (Your water's **Cut with
+   distilled or RO water** %; a profile with every mineral 0 is all RO) and its tap share, each by its Transfer Profile row (From
+   **Tap Water** or the new From **RO Water**, Rule 16.15) when there is one, else an ask "fill ... by hand" with Done; then each
+   vessel's salt grams, an ask with Done. Skynet_Field `skn_rcp_Water_Built` is true then and the BrewDay_Flow skips its own
+   `transfer "Tap Water to HLT"` (lib/flowcatchup.js fixes saved Brew Days once). At `recipe_steps "Strike", "end"` the water built in
+   the other vessels moves to the HLT for the sparge (a row, else by hand). **All In One** (OakBarn Brewery, 2026-12-20: "Mix in the
+   all in one and move to store all but Strike to where the Sparge Water will be heated. All In Ones require Sparge Water to be heated
+   elsewhere"; "And that will be done manually in the all in one"; "All in One Gets Manual RO water to start as well"): all by hand,
+   all the water in it, salts, then all but the strike water moved to the sparge pot; too small for all of it: strike in it, sparge in
+   the pot. The Brewzilla sample's fill words say the strike water is in already.
+Skynet_Fields `skn_rcp_Water_Target`, `skn_rcp_Target_Ca`, `_Mg`, `_Na`, `_SO4`, `_Cl`, `_HCO3`, `skn_rcp_Target_SO4_Cl` (Tap Water's numbers when none is picked).
 Help 99. **Both programs:** the BruControl Import has no Recipes; nothing changes there.
 
 ## 18. General Dialog Rules
@@ -9641,6 +9683,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 ## Change log
 - 2026-12-20: Rule 16.1 built: Brew Process list Transfer to Fermentor, Clean, Ferment (pitch + airlock in Transfer, final gravity / bottle or keg / clean the fermenter in Ferment); Standard Brew Day steps in the 3 Vessel sample (Heat Strike Start, Start Brew Day, sparge heat after the grain, fermenter ready in the boil, Airlock), with a catch-up for a shipped BrewDay_Flow. Help 100 EN/FR.
 - 2026-12-20: Rule 16.1 changed (OakBarn Brewery: "Clean goes after the Wort is in the Fermentor and if a Fermentor Process, after Kegging or Bottling. Last step of the Hot Side and last step of Fermenting"): "Clean is always last" becomes "Clean is the last step of each side"; the list order is now ... Transfer to Fermentor, Clean, Ferment.
+- 2026-12-19: Rule 17.28 added (OakBarn Brewery: "need to create a Water Profile Template (can be many and a way to choose a Template or just do it here (and a possible way to save as a Template for future use)"; "Water not mandatory"): Waters tab Your water + Target water (None, a Water Profile, or This Recipe's own typed there), Copy into this Recipe, Save as Template, ... to go boxes; Skynet_Fields skn_rcp_Water_Target and skn_rcp_Target_*. Rule 17.10 note. Help 99. 2026-12-20: Target starts on Tap Water ("Tap Water becomes 11 and the default"); Rule 17.12: ☰ Menu > Tap Water line (Help 155). Point 6 Brew Day water steps with Done (RO Water From on the Transfer Profile, hand fills, salts, All In One by hand; skn_rcp_Water_Built; Help 99, 250).
 - 2026-12-19: Importer Gas Burners and Rule 6.46 (OakBarn Brewery, his Gas Burners page picture: "Fix this", "And a method to change it to a gas valve", "They are likely valves", "I want to change it on the confirmation page after it is selected. In Skynet"): as in the Panel (Rule 2.75) the Gas Valve is the Burner, so an item named for gas (not an Igniter) comes in as a Solenoid Gas Valve (DO@Valve_Sgas) on its Port, even when BruControl ran it as a Hysteresis, PID, Duty Cycle or Deadband; its probe stays for Flame Out, BruControl's control settings are kept in the file for the record and listed in the Import notes. The Gas Burners page has one column right of the Port, **Comes in as**: Gas Valve (the Burner), or Heating Element (Gas burner), which keeps BruControl's method. Every Importer item page's Skynet Name column now shows the General Type as the import makes it (DO@Valve_Sgas, DO@Pump; it showed Hys, Pump). In Skynet, Match each Device to a Port: the Gas Burner Valve row offers a gas item from the Importer's file whatever BruControl ran it by, and ⚙ Set or ✔ Confirm makes it a Gas Valve on the same Port. Help 165 (and French). Checked against both programs: Importer and Panel (Setup Interview).
 - 2026-12-19: Rule 15.4 bullet added (OakBarn Brewery markup of the Importer's page 2: the red "Safety First!" box): page 2 of the Importer opens with the red Safety box, same words and look as the Setup Interview's Water page. Help 143 (and French). Checked against both programs: the Panel already has it (Setup Interview Water page); Importer only.
 - 2026-12-19: Rule 2.81 vessel box musts extended (OakBarn Brewery, his 4.12 picture: "sparge Return Mandatory when a Sparge Arm. Steam slayer Mandatory when there is one"): 11A. Sparge Return (with a Sparge Arm) and 12A. Steam Slayer IP (with a Steam Slayer) start on Choose, glow red and stop Next until picked. Help 248 (and French). Checked against both programs: Panel only.

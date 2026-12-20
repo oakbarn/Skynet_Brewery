@@ -158,7 +158,7 @@ Un Schema que vous avez déjà reçoit les nouveaux noms une fois, quand Skynet 
 Le jour de brassage de l'échantillon 3 Vessel suit les étapes standard (Skynet Rule 16.1) :
 
 1. **Check Recipe** : un jour de brassage a toujours une recette.
-2. **Fill HLT** : l'eau d'empâtage et l'eau de rinçage.
+2. **Set Waters** et **Fill HLT** : l'eau d'empâtage et l'eau de rinçage. Avec une eau cible qui n'est pas Tap Water, l'eau est préparée à Set Waters et le remplissage à l'eau du robinet est sauté.
 3. **Heat Strike Start** : une fenêtre demande quand chauffer l'eau d'empâtage. Appuyez sur **Done** pour chauffer maintenant, ou tapez une heure (sur 24 heures, 05:30:00 pour 5 h 30) pour remplir la veille et chauffer le matin. Le texte de l'étape devient bleu pendant l'attente ; **Override** lance la chauffe tout de suite. Seule une chauffe électrique peut attendre ainsi.
 4. **Start Brew Day** : touchez la lampe quand vous êtes là et prêt à brasser. La minuterie **Brew day** démarre ici.
 5. **Heat Strike Water** : elle continue tout de suite si l'eau est déjà chaude.

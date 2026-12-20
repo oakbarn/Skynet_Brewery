@@ -19,6 +19,10 @@ export const calSec = (g, first) => { const f = cleanFirst(first), gal = vesselG
 export const L_PER_GAL = 3.785411784;
 export const HIST_MAX = 20;                 // the newest 20 measured rates are kept per column
 export const TAP = 'Tap Water';
+// RO or distilled water from its own line on the manifold, a From like Tap Water (Rule 17.28 pt 6; OakBarn Brewery, 2026-12-20: "New RO
+// Source like a Tap Source. If none then Fill by Hand"): it has no volume, as Tap Water
+export const RO = 'RO Water';
+export const isSupply = n => [TAP, RO].some(x => String(n ?? '').trim().toLowerCase() === x.toLowerCase());
 
 // a Vessel liquid is filled into or moved from: a Vessel, a Stove Top Vessel or an Ice Water Can, not a chiller, coil or fitting
 export const TANK_TYPES = ['vessel', 'stoveTop', 'stoveTopOut', 'iceCan'];
@@ -103,12 +107,12 @@ export function suggestRows(vessels, have = []) {
 // the labels with ~ for a space, Tap for Tap Water, seconds per gallon, 5 decimals.
 const word = t => String(t ?? '').trim().replace(/\s+/g, '~').replace(/[^A-Za-z0-9~]/g, '');
 // one per path (OakBarn Brewery, 2026-12-04: Low = Regular / the Low factor), so no _Low / _Regular
-export const rateGlobalName = (fromLabel, toLabel, nth = 1) => { const f = fromLabel === TAP ? 'Tap' : word(fromLabel), t = word(toLabel); return f && t ? `gV_SPG_${f}_${t}${nth > 1 ? '_' + nth : ''}` : ''; };
+export const rateGlobalName = (fromLabel, toLabel, nth = 1) => { const f = fromLabel === TAP ? 'Tap' : fromLabel === RO ? 'RO' : word(fromLabel), t = word(toLabel); return f && t ? `gV_SPG_${f}_${t}${nth > 1 ? '_' + nth : ''}` : ''; };
 // each row's name; two rows with the same From and To get _2, _3 ...
 export function rateGlobalNames(rows, labelOf) {
   const seen = new Map(), out = new Map();
   for (const r of rows ?? []) {
-    const f = r.from === TAP ? TAP : labelOf(r.from), t = labelOf(r.to), k = `${word(f)}>${word(t)}`.toLowerCase(), nth = (seen.get(k) ?? 0) + 1;
+    const f = isSupply(r.from) ? r.from : labelOf(r.from), t = labelOf(r.to), k = `${word(f)}>${word(t)}`.toLowerCase(), nth = (seen.get(k) ?? 0) + 1;
     seen.set(k, nth);
     out.set(r, rateGlobalName(f, t, nth));
   }

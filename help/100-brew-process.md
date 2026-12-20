@@ -158,7 +158,7 @@ A Schema you already have gets the new names once, when Skynet starts or the Sch
 The 3 Vessel sample's Brew Day follows the standard Brew Day steps (Skynet Rule 16.1):
 
 1. **Check Recipe**: a Brew Day always has a Recipe.
-2. **Fill HLT**: the strike and sparge water.
+2. **Set Waters** and **Fill HLT**: the strike and sparge water. With a Target water that is not Tap Water, the water is built at Set Waters and the tap water fill is skipped.
 3. **Heat Strike Start**: a pop-up asks when to heat the strike water. Press **Done** to heat now, or type a time of day (24 hour, 05:30:00 is 5:30 AM) to fill the night before and heat in the morning. The Step text turns blue while it waits; **Override** starts heating now. Only an electric heater can wait like this.
 4. **Start Brew Day**: tap the lamp when you are there and ready to brew. The **Brew day** timer starts here.
 5. **Heat Strike Water**: it goes on at once when the water is already hot.
