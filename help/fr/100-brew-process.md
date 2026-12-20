@@ -167,6 +167,24 @@ Le jour de brassage de l'échantillon 3 Vessel suit les étapes standard (Skynet
 8. Whirlpool et refroidissement, le transfert au fermenteur, la densité initiale, l'aération, la levure, puis **Airlock** (un barboteur ou un tube de débordement).
 9. **Clean** et **Rinse** : la dernière étape du Hot Side.
 
+### Rinçage continu (Fly sparge) {#fly-sparge}
+
+Quand le **Sparge Type** de la recette est **Fly**, le Brew Process Template **Mash** fait un rinçage continu au lieu d'un rinçage par lots. Choisissez les travaux que vous avez sur l'écran Brew Process :
+
+| Travail | Ce que c'est |
+|---|---|
+| `Sparge_Pump` | la pompe ou la vanne qui laisse passer l'eau de rinçage du Hot Liquor Tank vers la cuve d'empâtage |
+| `Sparge_Float` | le flotteur de la cuve d'empâtage : fermé quand l'eau au-dessus du grain est assez haute |
+| `Wort_Pump` | la pompe qui envoie le moût vers la cuve d'ébullition |
+| `Grant_Float` | le flotteur du Wort Grant : fermé quand il y a du moût dans le Grant |
+
+- **Avec un flotteur :** l'eau de rinçage coule tant que le flotteur de la cuve d'empâtage n'est pas fermé et s'arrête quand il l'est. Avec un flotteur de Wort Grant, la pompe à moût ne tourne que s'il y a du moût dans le Grant, elle ne tourne donc jamais à sec.
+- **À 2 pompes (sans flotteur) :** les deux pompes tournent ; réglez le débit avec les vannes manuelles pour que l'eau entre aussi vite que le moût sort.
+
+Skynet vérifie toutes les 2 secondes. Appuyez sur **Override** quand la cuve d'ébullition a le volume d'ébullition de la recette ; les deux pompes sont alors arrêtées.
+
+Le Brew Day de l'échantillon 3 Vessel fait toujours un rinçage par lots.
+
 Les houblons viennent de la recette comme alertes de houblonnage, à part des étapes. Un jour de brassage que vous avez déjà, encore tel que Skynet l'a livré, reçoit ces étapes une fois, quand Skynet démarre ou que le Schema est chargé. Un que vous avez changé reste tel quel.
 
 ## Nouvelles commandes de Process {#new-process-commands}
@@ -210,7 +228,7 @@ Un Template est un Process avec quelques lignes de construction qui servent quan
 | `@if HLT_Heater` ... `@else` ... `@end` | des lignes utilisées seulement quand un Device est choisi pour ce travail (ou, après `@else`, quand aucun ne l'est) |
 | `@each_mash_step` ... `@end` | les lignes une fois pour chaque palier d'empâtage possible ; `{{n}}` vaut 1, 2, 3 ... |
 
-Noms des travaux : `HLT_Heater`, `HLT_Probe`, `Mash_Heater`, `Mash_Probe`, `Mash_Pump`, `Mash_Timer`, `Boil_Heater`, `Boil_Probe`, `Boil_Timer`, `Whirlpool_Pump`, `Chill_Pump`, `Chill_Water`, `Hop_Infuser_Valve`, `Wort_Probe`, `Transfer_Pump`, `Ferment_Heater`, `Ferment_Probe`, `Clean_Pump`.
+Noms des travaux : `HLT_Heater`, `HLT_Probe`, `Mash_Heater`, `Mash_Probe`, `Mash_Pump`, `Mash_Timer`, `Sparge_Pump`, `Sparge_Float`, `Wort_Pump`, `Grant_Float`, `Boil_Heater`, `Boil_Probe`, `Boil_Timer`, `Whirlpool_Pump`, `Chill_Pump`, `Chill_Water`, `Hop_Infuser_Valve`, `Wort_Probe`, `Transfer_Pump`, `Ferment_Heater`, `Ferment_Probe`, `Clean_Pump`.
 
 Une ligne `//About: ...` près du haut est la description du Template sur l'écran Brew Process.
 
