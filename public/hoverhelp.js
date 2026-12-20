@@ -26,11 +26,19 @@ export const BESIDE_WAIT_MS = 1200;     // the same, when the balloon sits besid
 // the help of an element: data-help, or the old title of a tip label or of anything in a dialog (a button, an icon), moved to
 // data-help so the browser's own tooltip, which comes late and goes away by itself, does not show too (Fritz, 2026-11-06: "add
 // hover over the Buttons as well")
+// A title moved here is marked (data-help-title): when the page sets a new title on it later (a button whose words change with the
+// page, like Accept's "Fill in the boxes marked in red first"), the new one is used, and an empty one clears the help, so an old
+// message never shows again (OakBarn Brewery, 2026-12-20: the Importer's Accept said to fill in red boxes when there were none).
 export function helpOf(el) {
   if (!el) return '';
+  if (el.dataset?.helpTitle && el.hasAttribute?.('title')) {
+    const t = el.getAttribute('title'); el.removeAttribute('title');
+    if (t) el.dataset.help = t; else { delete el.dataset.help; delete el.dataset.helpTitle; }
+    return t;
+  }
   if (el.dataset?.help) return el.dataset.help;
   if ((el.classList?.contains('tipLbl') || el.closest?.('dialog, [data-hover-titles]')) && el.getAttribute?.('title')) {
-    el.dataset.help = el.getAttribute('title'); el.removeAttribute('title');
+    el.dataset.help = el.getAttribute('title'); el.dataset.helpTitle = '1'; el.removeAttribute('title');
     return el.dataset.help;
   }
   return '';
