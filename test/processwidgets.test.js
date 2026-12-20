@@ -3,7 +3,7 @@
 // Process waits; "Alarm Off" by voice turns Off the Alarm that went On first.
 import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
-import { Store, PREHOP_MARKS } from '../lib/store.js';
+import { Store, PREHOP_MARKS, HOPDROP_PIC } from '../lib/store.js';
 import { Engine } from '../lib/engine.js';
 import { MqttBridge } from '../lib/mqtt.js';
 import { hopAlertToAlarms, hopAlarmOff, brewWidgets, brewTab, showsHopAlerts, canShowHopAlerts, HOP_ALERT_LOOK, showsProcessAlarms, ASK_ALARM_TAIL, ASK_BOTH_TAIL, PREHOP_WARN_SOUND, PREHOP_WARN_MS } from '../lib/processwidgets.js';
@@ -221,7 +221,7 @@ assert.equal(get('Music', 'active'), true, 'a Sound only Alarm keeps playing');
   assert.deepEqual(w.added, ['wgt_ALM_Hop~Alerts_CE', 'wgt_ALM_Brew~Day_CE', 'wgt_OVR_Override_CE']);
   assert.ok(showsProcessAlarms(w.elements.find(e => e.name === 'wgt_ALM_Brew~Day_CE')), 'a Brew Day Alarm shows the Process alarms');
   const a = w.elements.find(e => e.name === 'wgt_ALM_Hop~Alerts_CE');
-  assert.ok(showsHopAlerts(a) && a.workspace === 'Cellar' && a.sound === 'sounds/bell.wav' && a.backpath === PREHOP_MARKS[0]);
+  assert.ok(showsHopAlerts(a) && a.workspace === 'Cellar' && a.sound === 'sounds/bell.wav' && a.alarmClass === 'hopdrop' && a.kind === 'hop' && a.backpath === HOPDROP_PIC, 'a Hop Drop Alarm (Rule 7.12)');
   const o = w.graphics.find(g => g.name === 'wgt_OVR_Override_CE');
   assert.deepEqual([o.kind, o.process, o.showWhen, o.workspace], ['override', '', 'wait', 'Cellar']);
   assert.deepEqual(brewWidgets({ ...c, elements: w.elements, graphics: w.graphics }).added, [], 'built again: nothing added twice');

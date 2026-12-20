@@ -5655,8 +5655,8 @@ switch, input, alarm, sound player, timer, true/false variable) or a heater (on 
 **None** = a still picture, and its On pictures (Picture when on, On overlay) are greyed out. The
 pictures are picked from the Picture list. (2026-10-27, Help 74)
 
-7.12 **The Alarm Widget has two subclasses**, picked when it is made and never changed (Fritz, 2026-11-02, thread "Make the
-Alarm Widget a Template", Help 107):
+7.12 **The Alarm Widget has four subclasses**, set when it is made and never changed (Fritz, 2026-11-02, thread "Make the
+Alarm Widget a Template", Help 107; the Pre-Hop Alarm came 2026-11-13, Rule 7.21; the Hop Drop Alarm 2026-12-20):
 - **Basic Skynet Alarm:** a set Skynet bell picture that can't be changed, in three versions (Together, Back only, Fore only;
   Images/Skynet/Alarms/Alarm_Basic*.svg; Fritz will send his own drawings to replace them). It is drawn in layers, bottom up:
   **Layer 4 Back** (colored by **.back**), **Layer 3 Fore** (the bell, colored by **.fore**; never the text), **Layer 2 Set
@@ -5669,6 +5669,24 @@ Alarm Widget a Template", Help 107):
   AlarmBitter.png (copyright, Rule 9.12).
 - **User Alarm:** its own background picture (Image Path 1), a Set Graphic that is any picture (Layer 2), an Active overlay,
   and **.backcolor** (.back) behind it. Standard Label and Alarm attributes.
+- **Pre-Hop Alarm:** a text box on one of three Skynet watermarks (Rule 7.21).
+- **Hop Drop Alarm** (`alarmClass` hopdrop; OakBarn Brewery, 2026-12-20: "Since the Hop Drop Alarms are sort of a Skynet Thing, they
+  could be their own subclass because the user (other than setting the hops and Times in the recipe, (and the Voice Alarm) has little
+  interaction with the Basic Hop Drop Alarm creation and the whole Hop Alarm Process which is behind the curtain"; "Go with your
+  recommendation. The Picture change can take place where the Voice is set now"; "The sound is already done"): **Skynet makes it**
+  (building the Brew Day, Rule 17.4; the 3 Vessel 1 Pump sample has one); it is not on the ☰ Add list. Its **Kind is always Hop** and
+  it **always shows the hop alerts** (Rule 17.4), never the Process alarms. One picture with the alert's words on it: the Skynet
+  picture `Images/Skynet/Alarms/Alarm_HopDrop.svg` (Skynet Picture 309, see-through so the green or red shows; a placeholder drawing,
+  not in the Image Library) to start. **The user can still show their own picture** (Fritz, 2026-12-11: "Process alarms should be
+  Alarm Widgets so a User can add his own pictures and sounds"): each alert's **Picture** is picked on the Recipe's **Drops tab**
+  beside its Browser Voice and Audio File ticks (Rule 17.5), not on its Properties. **No new sound setting:** a drop plays the
+  Sound before each hop alert (Hop alerts settings; empty = the Alarm's own sound), a warning the Pre-Hop warning sound (Rule 17.4),
+  and each alert's voice is the Drops tab's. Its Properties keep the Label, Tab, Name, Priority, Active overlay, Email, Alarm
+  Outputs and place; the rest is Skynet's. **Saved Schemas:** once per Schema (when the Brain starts and when a Schema or a sample
+  is loaded; the Schema is marked `hopDropAlarms`), a Basic, User or Pre-Hop Alarm whose Kind is Hop or that shows the hop alerts
+  becomes a Hop Drop Alarm; it keeps its name, place, size, sound, timer and Alarm Chain, a User Alarm keeps its own picture as its
+  picture, and one that also shows the Process alarms is left as it is. Its name stays, so a Process that uses it (BrewDay_New)
+  still finds it.
 An Alarm made before 2026-11-02 keeps working as before.
 
 7.13 **Pump Cover Overlays** (Fritz, 2026-11-02, thread "Draw SVGs for common brew pumps", Help 111): a pump picture is drawn in
@@ -5798,6 +5816,8 @@ Alarm), in OakBarn Brewery's words. **Common to all:**
   stays On; then it turns itself Off. A click turns it Off sooner. Empty or 0 = it stays On until it is tapped.
 - **(4) User Alarm**: `.background` 1, 2 or 3 picks one of **your own three pictures** (Image Path 1 to 3, changed on the Properties
   dialog or by a Process). **`.fore` and `.back`** color its text, **`.string`** and **`.playtime`** as the Pre-Hop Alarm.
+- **(2) Hop Drop Alarm** (2026-12-20, Rule 7.12): Skynet's own; always shows the hop alerts; its picture per alert is picked on the
+  Recipe's Drops tab.
 - **Shows the hop alerts** (a Pre-Hop or User Alarm, 2026-12-05): switched on, the Recipe's hop alerts come on in it, their words as
   its Text (Rule 17.4).
 - **Shows the Process alarms** (a Pre-Hop or User Alarm, 2026-12-11): switched on, a Process's plain `ask` and its Recipe Steps come on
@@ -7751,7 +7771,7 @@ Bitter, Flavor, Aroma, Whirlpool, Dry Hop; hops at the same time are one Hop Gro
 tab) and a drop alert; **two alerts at the same time become one alert with both**. The user sees only the results (Drops tab).
 **Each alert is an Alarm Widget, not a bar** (OakBarn Brewery, 2026-12-05: "Alarms like Hop Warnings are Alarm Widgets, not the Red
 Pop Up"; "The XML import on the other hand is controlled and has no user input other than selecting the file, But when translated to a
-Process, the Hop Warnings become Alarm Widgets"): it turns On every Alarm Widget with **Shows the hop alerts** switched on (a Pre-Hop or
+Process, the Hop Warnings become Alarm Widgets"): it turns On the Hop Drop Alarm (Rule 7.12) and every Alarm Widget with **Shows the hop alerts** switched on (a Pre-Hop or
 User Alarm, the ones with a Text, Rule 7.21). The alert's words are its Text, green behind them for a warning and red for a drop; a
 second alert before it is tapped Off is added under the first (a drop keeps the red). Its sound is the Alarm's own; every screen then
 says the alert (Rule 17.5). With no such Alarm on a Tab the Process log shows the alert and says so.
@@ -7769,7 +7789,7 @@ and is On **14 s**, the chime's length, then Off by itself; it never holds a Pro
 work in manual mode"): the Brain runs them by itself. When a Process starts the boil timer (`skn_Boil_Timer`, or the Brew Process's Boil
 timer pick, Rule 16.3) and none are running, the Brain starts them on that timer (the log says so); its drops hold that Process.
 They never act on a Device, so every hop warning and drop works in Manual mode. `start_hop_alerts` still starts them by hand. Building the Brew Day (☰ Menu >
-Brew Process, Rule 16.3), as after a BeerXML or .bsmx import, puts a **Hop Alerts** Alarm (Pre-Hop, Shows the hop alerts) on the Brew
+Brew Process, Rule 16.3), as after a BeerXML or .bsmx import, puts a **Hop Alerts** Alarm (a Hop Drop Alarm, Rule 7.12) on the Brew
 Day's Tab when the Schema has none; the 3 Vessel 1 Pump sample has one on its Brew House. *Replaced (2026-12-05):* "a bar at the top of
 every screen (green for a warning, red for a drop) that stays until it is closed".
 `start_hop_alerts` / `start_hop_alerts "Boil_Timer"` / `stop_hop_alerts` in a Process. (Fritz, 2026-10-30, Help 99)
@@ -7788,7 +7808,9 @@ use the voice to text and after you download maybe a method to look in the downl
 a browser can't open Downloads or move a file, so the file picker opens and the Brain copies the file into media/Audio/Hops under the
 Save as name, then picks it; several files can be picked at once, "There may be more than a single download if several voices were
 tried": each has ▶ to hear it and Use this one copies only that one). Save ticks it, Close leaves it unticked. The
-ticks and the file are kept with the Recipe (`alertSounds`, by voice file name). *Replaced (2026-12-18):* "When the file is there it plays; otherwise the browser's own voice reads the alert". Skynet does not fetch voices from a text to voice web site by itself (free sites do not
+ticks and the file are kept with the Recipe (`alertSounds`, by voice file name). **Each alert also has its Picture** (OakBarn
+Brewery, 2026-12-20: "The Picture change can take place where the Voice is set now"): the picture the Hop Drop Alarm (Rule 7.12) shows
+for it, the Skynet hop picture to start; a click opens the picture list, ↺ goes back to the Skynet one; kept in `alertSounds` too. *Replaced (2026-12-18):* "When the file is there it plays; otherwise the browser's own voice reads the alert". Skynet does not fetch voices from a text to voice web site by itself (free sites do not
 let programs in); the Drops tab gives the manual way: copy the words, open a free voice site, put the MP3 in. (Fritz, 2026-10-30)
 
 17.6 **Skynet Mash and Water Profiles are Skynet Templates**: read only, listed with the user's own, copied with Add new ....
@@ -9704,6 +9726,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-20: Rule 7.12 changed (OakBarn Brewery: "Since the Hop Drop Alarms are sort of a Skynet Thing, they could be their own subclass"; "Go with your recommendation. The Picture change can take place where the Voice is set now"; "The sound is already done"): the Alarm Widget has four subclasses; the new **Hop Drop Alarm** is made by Skynet for the Recipe's hop alerts, Kind always Hop, one Skynet picture (309) to start, each alert's own picture picked on the Drops tab (Rule 17.5), no new sound setting. Rules 17.4, 17.5 and 7.21 follow. Saved Schemas' Hop Alarms become Hop Drop Alarms once (hopDropAlarms mark); the 3 Vessel 1 Pump sample ships one. Help 107, 99 (and French). Checked against both programs: the Importer's Build page is the Panel's; it makes no Hop Alarms.
 - 2026-12-20: Rule 15.5 bullet added (OakBarn Brewery: "Inspectors are Screen Display of a Variable. Most replaced by Clones or Value or Text Widgets", "Also Time and Date Time", "Do that as it was mostly to show a variable (that had to have its type and value set in the Script that was one of the Attributes of an Inspector)"): ☰ Menu > Import my Tabs and Processes turns each BruControl Inspector into a Value, Text, Time, DateTime or LED Widget by the kind its Script gives the variable, a Clone when it only copies one Device, or a Picture Widget when it only showed a background picture; the Process from its Script sets the Widget. Rule 15.4: the Importer's file carries an Inspector's background pictures (nothing else changes in the Importer). Help 258. Checked against both programs.
 - 2026-12-20: Rule 16.1 built: Brew Process list Transfer to Fermentor, Clean, Ferment (pitch + airlock in Transfer, final gravity / bottle or keg / clean the fermenter in Ferment); Standard Brew Day steps in the 3 Vessel sample (Heat Strike Start, Start Brew Day, sparge heat after the grain, fermenter ready in the boil, Airlock), with a catch-up for a shipped BrewDay_Flow. Help 100 EN/FR.
 - 2026-12-20: Rule 16.1 changed (OakBarn Brewery: "Clean goes after the Wort is in the Fermentor and if a Fermentor Process, after Kegging or Bottling. Last step of the Hot Side and last step of Fermenting"): "Clean is always last" becomes "Clean is the last step of each side"; the list order is now ... Transfer to Fermentor, Clean, Ferment.

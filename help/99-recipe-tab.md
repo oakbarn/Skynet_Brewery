@@ -75,7 +75,7 @@ The Recipe tab and each of its tabs (HOPs, Pre and Post Boil Hops, Drops, Grain,
 
 - **Next ▶** when nothing on the page has changed: it goes to the next tab in that order. The tabs your Recipe Level does not use are passed over.
 - **Calculate** as soon as something on the page changes: it works out the whole Recipe, saves it, then goes to the next tab. A hop with no Actual AAU keeps you on the page, and the warning says which one.
-- **Drops** is read only, except each alert's **Browser Voice** and **Audio File** ticks: **◀ Back** returns to the Hops tab, **Next ▶** goes on.
+- **Drops** is read only, except each alert's **Browser Voice** and **Audio File** ticks and its **Picture**: **◀ Back** returns to the Hops tab, **Next ▶** goes on.
 - On **Recipe Steps**, the last tab, the button says **✔ Done** (or **Calculate**) and goes back to the Recipe tab.
 - When the Brew Day (PreBrew) opened the Recipe tab to ask for a Recipe, **✔ Done** saves the Recipe and goes back to the Tab you came from, and the Brew Day goes on with its next step. The Brew Day waits for that **✔ Done**: a **Calculate** on the way saves the Recipe but does not start the next step.
 
@@ -315,7 +315,7 @@ Each boil Hop Group (and each Boil Misc item) gets:
 
 When two alerts land at the same time, for example a drop and the next group's warning, Skynet makes **one alert that has both**. The Drops tab marks those with ⚠ and lists them under the alerts.
 
-On brew day each alert turns On the **Hop Alerts** Alarm on a Tab: an Alarm Widget (a Pre-Hop or User Alarm) with **Shows the hop alerts** switched on in its Properties. Its Text is the alert (green behind it for a warning, red for a drop), and a second alert before it is tapped Off is added under the first. With sound on, it plays the Alarm's sound and then says the alert out loud on every screen. There is no bar on top. Building the Brew Day (☰ Menu > Brew Process) puts a Hop Alerts Alarm on the Brew Day's Tab when the Schema has none, and the 3 Vessel 1 Pump sample has one on its Brew House. With no such Alarm the Process console shows the alert.
+On brew day each alert turns On the **Hop Alerts** Alarm on a Tab: the **Hop Drop Alarm** Skynet makes, or a Pre-Hop or User Alarm with **Shows the hop alerts** switched on in its Properties. On the Hop Drop Alarm each alert shows its own **Picture**, picked on the Drops tab beside the voice ticks (the Skynet hop picture to start; **↺** goes back to it). Its Text is the alert (green behind it for a warning, red for a drop), and a second alert before it is tapped Off is added under the first. With sound on, it plays the Alarm's sound and then says the alert out loud on every screen. There is no bar on top. Building the Brew Day (☰ Menu > Brew Process) puts a Hop Alerts Alarm (a Hop Drop Alarm) on the Brew Day's Tab when the Schema has none, and the 3 Vessel 1 Pump sample has one on its Brew House. With no such Alarm the Process console shows the alert.
 
 **Add the hops waits for you; a warning does not.** A drop ("Add Hop Group 2 now") from a Process stops that Process the moment it fires, even in the middle of a long wait (a sleep's time left runs after), until you click the hop Alarm Off (or press Done, or say it). With no hop Alarm on a Tab, a pop-up with **✔ Done** takes the click. A warning (get the hops ready) never holds anything: it plays the **Westminster Chime Short** (14 s; another sound in ☰ Menu > Default settings, Pre-Hop warning sound) and goes Off by itself after 14 s. The boil timer keeps running.
 

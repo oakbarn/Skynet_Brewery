@@ -1,12 +1,13 @@
 # Alarm Widget
 
-An **Alarm Widget** sounds and shows an alarm on a Tab. It comes in **three subclasses**. You pick one when you make it, in Edit
+An **Alarm Widget** sounds and shows an alarm on a Tab. It comes in **four subclasses**. You pick one of the first three when you make it, in Edit
 layout with **Select Widget Type > On-screen controls** (it is made on the 🔨 Build Tab first, like every new Widget), and it
 **can never be changed** to another one:
 
 - **Basic Skynet Alarm**: the Skynet bell picture. You pick its colors and what sits on it.
 - **User Alarm**: your own pictures, with a text.
 - **Pre-Hop Alarm**: a text box on a Skynet watermark (a Combination Alarm and String Box Widget).
+- **Hop Drop Alarm**: Skynet makes this one for the Recipe's hop alerts (see below). You don't pick it.
 
 Alarms made before 2026-11-02 keep working as before.
 
@@ -52,6 +53,23 @@ with `.background = 1`, `2` or `3` (1 to start).
 
 - **Text**, **Fore color**, **Back color** and **Play time**: as on a User Alarm.
 - **Set Graphic (Layer 2)** and **Active overlay (Layer 1)**: Skynet pictures on the watermark, as on a Basic Skynet Alarm.
+
+## Hop Drop Alarm
+
+Skynet makes the **Hop Drop Alarm** when the Brew Day is built (☰ Menu > Brew Process), and the 3 Vessel 1 Pump sample has one on
+its Brew House. The hop alerts run it behind the curtain: you set the hops and their times in the Recipe, and Skynet does the rest.
+
+- Its **Kind** is always **Hop**, and it always shows the Recipe's hop alerts: each alert's words are its text, green behind them for
+  a warning and red for a drop. A drop holds the Process until you click the Alarm Off.
+- Its **picture** starts as the Skynet hop picture. To show another picture for an alert, pick it on the Recipe's **Drops** tab, in
+  the **Picture** column beside the **Browser Voice** and **Audio File** ticks. **↺** goes back to the Skynet picture.
+- Its **sound**: a drop plays the **Sound before each hop alert** from the Hop alerts settings; a warning plays the Pre-Hop warning
+  sound. Each alert's voice is set on the Drops tab.
+- Its Properties have only where it sits, its Label and Name, Priority, Active overlay, Email and Alarm Outputs.
+
+A Hop Alarm from before (a Basic, User or Pre-Hop Alarm whose Kind is Hop, or that shows the hop alerts) becomes a Hop Drop Alarm
+once, when the Schema is loaded. It keeps its name, place, size and sound; a User Alarm keeps its own picture. One that also shows
+the Process alarms stays as it is.
 
 ## Shows only while it is On
 

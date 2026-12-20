@@ -24,7 +24,7 @@ import net from 'node:net';
 import { writeStopKey, removeStopKey, stopAllowed } from './lib/stoppanel.js';
 import { openAppWindow, closeAppWindow, openInDefaultBrowser } from './lib/appwindow.js';
 import { DONATE_LINK } from './lib/donation.js';
-import { hopAlertToAlarms, hopAlarmOff, brewWidgets } from './lib/processwidgets.js';
+import { hopAlertToAlarms, hopAlarmOff, brewWidgets, catchUpHopDrop } from './lib/processwidgets.js';
 import { ProcessTemplates, MAJOR_STEPS, FIELDS, RECIPE_FIELDS, brewSetup, buildBrewDay, recipeValues, brewNames, isBrewName, SKIP } from './lib/brewprocess.js';
 import { checkControlled } from './public/semi.js';
 import { isCodeValue } from './public/codevalue.js';
@@ -276,6 +276,8 @@ const catchUpNewBrewDay = () => {
   catch (e) { console.error(`Manifold Sets not added: ${e.message}`); }
   // the Isolation Valve (Rule 16.17): the Skynet Sets the rows pick get their last motorized Open valve ticked, once
   try { const iso = addManifoldIso(store); if (iso.length) { console.log(`Isolation Valves set: ${iso.join(', ')}`); try { broadcast('config', {}); } catch { } } } catch (e) { console.error(`Isolation Valves not set: ${e.message}`); }
+  // the Hop Drop Alarm (Rule 7.12, lib/processwidgets.js): a Hop Alarm made before it becomes one, once per Schema
+  try { const hd = catchUpHopDrop(store); if (hd.length) { console.log(`Hop Drop Alarms: ${hd.join(', ')}`); try { broadcast('config', {}); } catch { } } } catch (e) { console.error(`Hop Drop Alarms not set: ${e.message}`); }
   // Use Voice Commands = No (Rule 6.18, lib/voicecurtain.js): every Voice Command kept Unique behind the curtain
   try { const v = voiceCurtain(store); if (v.length) { console.log(`Voice Commands set behind the curtain: ${v.length}`); try { broadcast('config', {}); } catch { } } } catch (e) { console.error(`Voice Commands not set: ${e.message}`); }
 };
@@ -339,7 +341,7 @@ const boilProfileOf = rc => brewProfiles.boil.list().find(x => x.id === (rc?.boi
 const alertAudioFound = a => { const p = a.sound || a.audio; if (/^https:\/\//i.test(p ?? '')) return true; const f = p && store.resolveMedia(p); return !!f && fs.existsSync(f); };
 const sendHopAlert = a => {
   const alarms = hopAlertToAlarms(store, a, store.config.brewDefaults ?? {});
-  if (!alarms.length) engine.print('system', `Hop alert: ${a.text} (no Alarm on a Tab shows the hop alerts: switch on Shows the hop alerts on a Pre-Hop or User Alarm)`);
+  if (!alarms.length) engine.print('system', `Hop alert: ${a.text} (no Alarm on a Tab shows the hop alerts: Building the Brew Day puts a Hop Drop Alarm on its Tab)`);
   // "Add the Hops would be an Alarm that needs to pause to be clicked before proceeding. The Pre Hop alarm does not need to be clicked to
   // proceed" (OakBarn Brewery, 2026-12-11): a drop holds the Process that runs the hop alerts until it is clicked; a warning never does
   if (a.kind === 'drop' && /^Process /.test(a.by ?? '')) engine.hopHold(a.by.slice(8), a, alarms);

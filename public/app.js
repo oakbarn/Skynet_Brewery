@@ -3486,8 +3486,11 @@ const almBell = e => ALM_BELLS[e?.bell] || ALM_PICS;
 const ALM_COLORS = { back: '#6ca538', fore: '#8bcf18' };      // Fritz's greens (his Alarm.svg)
 // the Pre-Hop Alarm (Rule 7.21): a Combination Alarm and String Box Widget on one of three Skynet watermarks (.background 1, 2 or 3)
 const PREHOP_MARKS = [1, 2, 3].map(n => ALM_DIR + `Alarm_PreHop_Mark_${n}.svg`);
-const ALM_CLASS_TITLE = { basic: 'Basic Skynet Alarm', user: 'User Alarm', prehop: 'Pre-Hop Alarm' };
-const almHasString = e => e?.type === 'alarm' && (e.alarmClass === 'user' || e.alarmClass === 'prehop');      // .string shows (Rule 7.21)
+// the Hop Drop Alarm (Rule 7.12, OakBarn Brewery 2026-12-20): Skynet makes it for the Recipe's hop alerts; its Kind is always Hop; one
+// picture (the Skynet one, or the one each alert picks on the Recipe's Drops tab) with the alert's words on it
+const HOPDROP_PIC = ALM_DIR + 'Alarm_HopDrop.svg';
+const ALM_CLASS_TITLE = { basic: 'Basic Skynet Alarm', user: 'User Alarm', prehop: 'Pre-Hop Alarm', hopdrop: 'Hop Drop Alarm' };
+const almHasString = e => e?.type === 'alarm' && ['user', 'prehop', 'hopdrop'].includes(e.alarmClass);      // .string shows (Rule 7.21)
 const ALM_SET_RE = /(^|\/)Skynet\/Alarms\/Alarm_Set_[^/]+\.svg$/i, ALM_ACTIVE_RE = /(^|\/)Skynet\/Alarms\/Alarm_Active_[^/]+\.svg$/i;
 const isAlmBasic = e => e?.type === 'alarm' && e.alarmClass === 'basic';
 const almName = p => String(p).split('/').pop().replace(/\.svg$/i, '').replace(/^Alarm_(Set|Active)_/, '').replace(/_/g, ' ');
@@ -3546,6 +3549,8 @@ function styleEl(n, e) {
   if (vc) { vl.style.color = vc; vl.style.textShadow = 'none'; }
   if (vb) vl.style.backgroundColor = vb;
   if (isAlmBasic(e)) vl.style.backgroundColor = 'transparent';      // nothing covers its bell: it shows no value text
+  // a Hop Drop Alarm (Rule 7.12): the alert's green or red goes behind its picture (drawn below), so the picture shows under the words
+  if (e.type === 'alarm' && e.alarmClass === 'hopdrop') { n._hdBack = vb || ''; vl.style.backgroundColor = 'transparent'; }
   fontCss(nm, e.nameFont); fontCss(vl, e.valueFont);
   if (e.nameBold ?? D.labelBold) nm.style.fontWeight = '700';      // its own Bold, else the Default tab's Labels Bold
   // Name font and Name font size: its own, else the Default tab's (px; an imported BruControl font keeps its size)
@@ -3961,7 +3966,7 @@ function fillEl(n, e0) {
     case 'alarm': text = v.active ? (e.activeText ?? 'ALARM') + (v.playing || !hasSoundNow(e, v) ? '' : '  (waiting)') : (e.idleText ?? ''); n.classList.toggle('active', !!v.active);
       img = (v.active ? v.imageon : v.imageoff) || pic; n.classList.toggle('img-alarm', !!(v.imageon || pic));
       if (isAlmBasic(e)) { img = ''; text = ''; }       // the Basic Skynet Alarm is its layers (almLayers), no text
-      n.classList.toggle('almPre', e.alarmClass === 'prehop');
+      n.classList.toggle('almPre', e.alarmClass === 'prehop' || e.alarmClass === 'hopdrop');      // a text box on its picture
       if (almHasString(e)) text = editing ? (e.string ?? '') : (v.string ?? e.string ?? '');      // its .string, with Rich Text codes (Rule 7.21)
       almLayers(n, e, v); break;
     case 'soundPlayer': on = !!v.active; text = `${v.playing ? 'Playing' : v.active ? 'Paused for an alarm' : 'Stopped'}: ${String(v.path || '(no sound file)').split('/').pop()}`;
@@ -4090,6 +4095,7 @@ function fillEl(n, e0) {
   n.classList.toggle('img-notfound', notFound);
   const stretch = stretchPic(e, v);
   n.style.backgroundColor = e.bgColor || (img || missing ? '' : bg(v.background));      // Back Colour (Image block): behind its picture
+  if (e.alarmClass === 'hopdrop' && e.type === 'alarm') n.style.backgroundColor = n._hdBack || '';      // its alert's green or red, behind its picture
   // a valve at 45 degrees (Fritz: on a 45 degree elbow) shows its vertical picture turned left or right
   // a probe tee or a thermowell turns with its Rotate (Rule 5.30): turned 90 or 270, its picture is as wide as its box is high
   const turn = notFound ? 0 : img && e.subtype === 'valve' ? { l45: -45, r45: 45 }[e.orientation] || 0 : img ? elRot(e) : 0, flip = img && !notFound && (e.flipH || e.flipV);      // File Not Found is never turned or mirrored (its words stay readable)    // and a Flip Horizontal / Vertical mirrors it
@@ -14106,6 +14112,7 @@ const ALM_VIS_TIP = 'Visible is automatic: the Alarm shows while it is On and hi
 function alarmWidgetFields(it) {
   const k = it.kind ??= 'general', basic = isAlmBasic(it), pre = it.alarmClass === 'prehop', A = Object.fromEntries(F.alarm.map(f => [f[0], f]));
   const ovl = (list, kind = 'sel') => ['imageOverlay', 'Active overlay (Layer 1, on top while it is active)', kind, list, false, 'b', { dbPop: true }];
+  if (it.alarmClass === 'hopdrop') return hopDropFields(it, ovl);
   return [['locked', '', 'lock', null, false, 'b', { inTitle: true }], ['hidden', 'Hidden Locked', 'bool', null, false, 'b', { inTitle: true, tip: ALM_VIS_TIP }],
     ['label', '1. Label', 'text', null, false, 'b', { up: 2, attr: ALM_LABEL_POP }], ['hideName', 'Label Visible', 'show', null, false, 'b'],
     ['workspace', '2. Tab', 'ws', null, false, false, { tip: WGT_TIPS.tab }],
@@ -14133,6 +14140,28 @@ function alarmWidgetFields(it) {
     ...ALARM_OUT_FIELDS,      // Alarm Digital Outputs (Rule 7.19)
     ...chainFields(it), ['_end', '', 'boxend'],
     ...wgtPlace(), wgtType(basic ? 'Basic Skynet Alarm' : pre ? 'Pre-Hop Alarm' : 'User Alarm', 'Which Alarm Widget it is. A Widget lives only in the app: it has no Interface or Port.')];
+}
+// The Hop Drop Alarm's Properties (Rule 7.12): Skynet runs it, so only where it sits, its name, Priority, Active overlay, Email and
+// Alarm Outputs are set here. Its Kind is Hop and can't change; the hop alerts set its words and colors; its pictures are picked
+// for each alert on the Recipe's Drops tab, and its sound is the Sound before each hop alert setting.
+const HOPDROP_TIP = 'Skynet makes this Alarm for the Recipe\'s hop alerts. Each alert comes on in it with its words: green for a warning, red for a drop. A click turns it Off.';
+function hopDropFields(it, ovl) {
+  it.kind = 'hop'; it.recipeAlerts = true;
+  return [['locked', '', 'lock', null, false, 'b', { inTitle: true }], ['hidden', 'Hidden Locked', 'bool', null, false, 'b', { inTitle: true, tip: ALM_VIS_TIP }],
+    ['label', '1. Label', 'text', null, false, 'b', { up: 2, attr: ALM_LABEL_POP }], ['hideName', 'Label Visible', 'show', null, false, 'b'],
+    ['workspace', '2. Tab', 'ws', null, false, false, { tip: WGT_TIPS.tab }],
+    ['name', '3. Name', 'text', null, false, 'b'],
+    ['_nm', `A Hop Drop Alarm: Skynet makes it and shows the Recipe's hop alerts in it. The Name follows the Label until you type a name of your own.`, 'infonote', 'alarm'],
+    ['_gb', 'Graphic', 'box'],
+    ['_bg', 'Picture: the Skynet hop picture. To show another picture for an alert, pick it on the Recipe\'s Drops tab.', 'note'],
+    ovl(almChoices(ALM_ACTIVE_RE)),
+    ['_ab', 'Alarm', 'box'], ['kind', 'Kind of alarm', 'sel', [['hop', 'Hop Alarm (2: hop drops)']], true, 'b', { tip: 'A Hop Drop Alarm is always a Hop Alarm.' }],
+    ['_snd', 'Sound: a drop plays the Sound before each hop alert from the Hop alerts settings. Each alert\'s voice is set on the Recipe\'s Drops tab.', 'note'],
+    ['priority', 'Priority (lower plays first)', 'num', null, false, false, { tip: ALM_PRIORITY_TIP }],
+    ...EMAIL_FIELDS,
+    ...ALARM_OUT_FIELDS,
+    ['_end', '', 'boxend'],
+    ...wgtPlace(), wgtType('Hop Drop Alarm', HOPDROP_TIP)];
 }
 // The Alarm Chain (Rule 7.16, OakBarn Brewery 2026-11-09): one Alarm does the work of many stacked ones. Each step can change the
 // Fore color, Back color, Set Graphic (Layer 2), Active overlay (Layer 1), the sound and (a User Alarm) its picture. Every choice
@@ -28629,22 +28658,24 @@ function rcYeast(pane, rc, u, changed) {
 // Drops: the results only. Skynet's hop order, every alert (merged when two land together) and their voice files
 function rcDrops(pane, rc, changed = () => { profDirty.recipe = true; rcFlowChanged(); }) {
   // how each alert sounds (OakBarn Brewery, 2026-12-18, Rule 17.5): Browser Voice (ticked to start) and Audio File (its own voice file), either or both
-  const soundHeads = [h('th', { class: 'rcTickCol', title: 'Ticked: the browser\'s own voice says the alert' }, 'Browser Voice'),
-    h('th', { class: 'rcTickCol', title: 'Ticked: the alert\'s own voice file plays (the last column)' }, 'Audio File')];
+  // a function: each table gets its own heads (one set of cells can't sit in two tables)
+  const soundHeads = () => [h('th', { class: 'rcTickCol', title: 'Ticked: the browser\'s own voice says the alert' }, 'Browser Voice'),
+    h('th', { class: 'rcTickCol', title: 'Ticked: the alert\'s own voice file plays (the last column)' }, 'Audio File'),
+    h('th', { title: 'The picture the Hop Drop Alarm shows for this alert' }, 'Picture')];
   const soundTicks = a => {
     const key = a.audio.split('/').pop(), tick = (what, tip) => h('td', { class: 'rcTickCol' }, h('input', { type: 'checkbox', class: 'tick', title: tip, ...(a[what] ? { checked: true } : {}), ...(can('operator') ? {} : { disabled: true }),
       onchange: guard(async e => {
-        const on = e.target.checked, set = extra => { rc.alertSounds = rc.alertSounds || {}; const k = rc.alertSounds[key] = { voice: a.voice !== false, file: a.file === true, ...(a.sound ? { sound: a.sound } : {}) }; Object.assign(k, extra); if (!k.sound) delete k.sound; changed(); renderMenuPane(); };
+        const on = e.target.checked, set = extra => { rc.alertSounds = rc.alertSounds || {}; const k = rc.alertSounds[key] = { voice: a.voice !== false, file: a.file === true, ...(a.sound ? { sound: a.sound } : {}), ...(a.picture ? { picture: a.picture } : {}) }; Object.assign(k, extra); if (!k.sound) delete k.sound; changed(); renderMenuPane(); };
         // ticking Audio File opens Add Audio File (OakBarn Brewery, 2026-12-18: "Click add audio"); Close there leaves it unticked
         if (what === 'file' && on) { e.target.checked = false; const got = await addAudioFile(a); if (got) set({ file: true, sound: got.sound }); return; }
         set({ [what]: on });
       }) }));
-    return [tick('voice', 'Ticked: the browser\'s own voice says this alert'), tick('file', 'Ticked: this alert\'s own voice file plays. With no file yet, the browser\'s voice says it')];
+    return [tick('voice', 'Ticked: the browser\'s own voice says this alert'), tick('file', 'Ticked: this alert\'s own voice file plays. With no file yet, the browser\'s voice says it'), alertPicCell(rc, a, key, changed)];
   };
   const sch = hopSchedule(rc, S.config.brewDefaults || {}, S.boilProfiles.find(x => x.id === (rc.boilProfile || S.config.brewDefaults?.boilProfile)) || null), saved = rcView.schedule, same = !profDirty.recipe;
   const groups = h('table', { class: 'grid' }, h('thead', {}, h('tr', {}, h('th', {}, 'Order'), h('th', {}, 'Hop Group'), h('th', {}, 'When'), h('th', {}, 'What goes in'))),
     h('tbody', {}, ...sch.groups.map((g, i) => h('tr', {}, h('td', {}, i + 1), h('td', {}, g.group ?? ''), h('td', {}, g.label), h('td', {}, g.what)))));
-  const alerts = h('table', { class: 'grid' }, h('thead', {}, h('tr', {}, h('th', {}, 'Minutes into the boil'), h('th', {}, 'Minutes left'), h('th', {}, 'Alert'), ...soundHeads, h('th', {}, 'Voice file (media/Audio/Hops)'))),
+  const alerts = h('table', { class: 'grid' }, h('thead', {}, h('tr', {}, h('th', {}, 'Minutes into the boil'), h('th', {}, 'Minutes left'), h('th', {}, 'Alert'), ...soundHeads(), h('th', {}, 'Voice file (media/Audio/Hops)'))),
     h('tbody', {}, ...(same ? saved.alerts : sch.alerts).map(a => h('tr', { class: a.kind === 'drop' ? 'rcDrop' : '' }, h('td', {}, rcRound(a.at, 0)), h('td', {}, rcRound(a.left, 0)),
       h('td', { style: 'white-space:pre-line' }, (a.parts.length > 1 ? '⚠ ' : '') + a.text), ...soundTicks(a), h('td', {}, same ? voiceCell(a) : h('span', { class: 'muted' }, 'Save first'))))));
   const st = rcView.alerts || {}, run = { timer: '' };
@@ -28653,7 +28684,7 @@ function rcDrops(pane, rc, changed = () => { profDirty.recipe = true; rcFlowChan
     sch.conflicts.length ? h('ul', { class: 'rcList' }, ...sch.conflicts.map(x => h('li', {}, x.text))) : h('p', { class: 'muted' }, 'No two alerts land at the same time.'),
     // the alerts a Process sends when the brew gets there (Rule 17.20): hop_alert "Pre Boil", "Mash", "1st Wort", "Hop Stand High" ..., "Fermenter"
     h('h3', {}, `Alerts the Process sends (${sch.processAlerts.length})`),
-    sch.processAlerts.length ? h('table', { class: 'grid' }, h('thead', {}, h('tr', {}, h('th', {}, 'When'), h('th', {}, 'Process line'), h('th', {}, 'Alert'), ...soundHeads, h('th', {}, 'Voice file (media/Audio/Hops)'))),
+    sch.processAlerts.length ? h('table', { class: 'grid' }, h('thead', {}, h('tr', {}, h('th', {}, 'When'), h('th', {}, 'Process line'), h('th', {}, 'Alert'), ...soundHeads(), h('th', {}, 'Voice file (media/Audio/Hops)'))),
       h('tbody', {}, ...(same && saved.processAlerts ? saved.processAlerts : sch.processAlerts).map(a => h('tr', { class: a.kind === 'drop' ? 'rcDrop' : '' }, h('td', {}, HOP_ALERT_WHEN[a.which] || a.which),
         h('td', {}, h('code', {}, `hop_alert "${a.which}"`)), h('td', {}, a.text), ...soundTicks(a), h('td', {}, same ? voiceCell(a) : h('span', { class: 'muted' }, 'Save first')))))) : h('p', { class: 'muted' }, 'None: no Pre Boil (All Grain), Hop Stand or Fermenter hops.'),
     h('h3', {}, 'Hop alerts on brew day'), h('p', { class: 'muted' }, 'A Process starts them with start_hop_alerts (or start_hop_alerts "Boil_Timer" to follow the Boil timer) and stops them with stop_hop_alerts. Or start them here.'),
@@ -28662,6 +28693,23 @@ function rcDrops(pane, rc, changed = () => { profDirty.recipe = true; rcFlowChan
         h('button', { onclick: guard(async () => { const r = await api('POST', '/ui/recipe/alerts', { action: 'start', timer: run.timer }); toast(r.text); await rcLoad(); renderMenuPane(); }) }, '▶ Start hop alerts'),
         h('button', { onclick: guard(async () => { const r = await api('POST', '/ui/recipe/alerts', { action: 'stop' }); toast(r.text); await rcLoad(); renderMenuPane(); }) }, '■ ' + safetyWord('Stop')),
         h('button', { title: 'Say the first alert now, to check the sound and the voice', onclick: () => { const f = (same ? saved : sch).alerts[0]; if (!f) return toast('No alerts', true); toast(f.text); hopAlert(f); } }, '🔊 Test the first alert')] : ''));
+}
+// the Hop Drop Alarm's picture for one alert (Rule 17.5, OakBarn Brewery 2026-12-20: "The Picture change can take place where the Voice
+// is set now"): Skynet's own hop picture to start; a click opens the picture list; ↺ goes back to Skynet's
+function alertPicCell(rc, a, key, changed) {
+  const op = can('operator'), pic = a.picture || HOPDROP_PIC;
+  const save = p => { rc.alertSounds = rc.alertSounds || {}; const k = rc.alertSounds[key] = { voice: a.voice !== false, file: a.file === true, ...(a.sound ? { sound: a.sound } : {}) };
+    if (p) k.picture = p; changed(); renderMenuPane(); };
+  const pick = guard(async () => {
+    const sel = h('select', { 'data-list': 'pictures', hidden: true }, h('option', { value: pic }, pic));
+    sel.value = pic; sel.onchange = () => { if (sel.value && sel.value !== pic) save(sel.value === HOPDROP_PIC ? '' : sel.value); sel.remove(); };
+    document.body.append(sel); $('#picPickDlg').addEventListener('close', () => setTimeout(() => sel.remove()), { once: true });
+    await pickForSelect(sel);
+  });
+  return h('td', { class: 'rcPicCol' },
+    h('button', { type: 'button', class: 'rcAlertPic', title: a.picture ? `This alert's picture: ${a.picture}. Click to pick another.` : 'The Skynet hop picture. Click to pick another picture for this alert.', ...(op ? { onclick: pick } : { disabled: true }) },
+      h('img', { src: media(pic), alt: '' }), h('span', {}, a.picture ? pathText(a.picture, mediaPics) : 'Skynet')),
+    a.picture && op ? h('button', { type: 'button', class: 'rcAlertPicReset', title: 'Back to the Skynet hop picture', onclick: guard(() => save('')) }, '↺') : '');
 }
 // when a Process sends each hop_alert (Rule 17.20)
 const HOP_ALERT_WHEN = { 'Pre Boil': 'The Strike Water reaches Strike', Mash: 'Just after the Mash Timer starts', '1st Wort': 'Just before the First Run starts',
