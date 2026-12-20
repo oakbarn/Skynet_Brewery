@@ -232,7 +232,7 @@ Les listes sont à choix seulement, avec les listes BeerXML. Les grains en floco
 Les étapes en plus dont cette recette a besoin et que le jour de brassage n'a pas, au cas par cas (règle Skynet 17.24). Le jour de brassage lui-même ne change jamais : Skynet ne fait qu'y ajouter ces étapes. Une ligne pour chacune, sans limite. **Step +** met une nouvelle ligne en bas ; **Delete** en retire une.
 
 - **Step N** : ce qu'il faut faire, avec vos propres mots.
-- **In** : l'étape du jour de brassage à laquelle elle appartient (PreBrew, Heat Strike, Strike, Mash, Boil, Whirlpool and Chill, Chill, Transfer to Fermentor, Ferment, Clean).
+- **In** : l'étape du jour de brassage à laquelle elle appartient (PreBrew, Heat Strike, Strike, Mash, Boil, Whirlpool and Chill, Chill, Transfer to Fermentor, Clean, Ferment).
 - **When** : **At the start** ou **At the end** de cette étape : l'Alarm **Brew Day** la montre à ce moment (une Alarm avec **Shows the Process alarms** sur On), et le jour de brassage attend qu'on la touche pour l'éteindre. Pour une étape Boil, aussi **Minutes left in the boil** : c'est alors une alerte d'ébullition, comme un houblon, et elle se montre dans l'onglet Drops.
 
 Par exemple, sur un tout-en-un : Boil, minutes left 45, « Faire passer le moût dans le tuyau pour le désinfecter ». Une ligne sans mots ne montre rien. La dernière page de la Recipe Interview remplit aussi cet onglet.

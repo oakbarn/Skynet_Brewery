@@ -13,9 +13,9 @@ Une journée de brassage est une liste de **grandes étapes** toutes faites, fai
 | 5 | **Boil** | Monter à l'ébullition, puis la minuterie Boil tourne pendant la durée d'ébullition de la recette. Les alertes de houblonnage de la recette tournent sur la minuterie Boil. |
 | 6 | **Whirlpool and Chill** | Lancer le whirlpool, refroidir pendant qu'il tourne (avec un hop stand quand la recette a des houblons Whirlpool), puis laisser le trub se déposer. **Sautée au départ.** |
 | 7 | **Chill** | Refroidir le moût à la température d'ensemencement (avec un hop stand quand la recette a des houblons Whirlpool, voir plus bas). |
-| 8 | **Transfer to Fermentor** | Mettre le moût dans le fermenteur et mesurer la densité. |
-| 9 | **Ferment** | Ensemencer la levure et tenir la température de fermentation. |
-| 10 | **Clean** | Rincer, nettoyer et rincer la brasserie, puis ouvrir les vannes et les vidanges pour sécher. Toujours la dernière étape. |
+| 8 | **Transfer to Fermentor** | Mettre le moût dans le fermenteur, mesurer la densité, aérer, ensemencer la levure et poser le barboteur. |
+| 9 | **Clean** | Rincer, nettoyer et rincer la brasserie, puis ouvrir les vannes et les vidanges pour sécher. La dernière étape du Hot Side. |
+| 10 | **Ferment** | Tenir la température de fermentation, mesurer la densité finale, embouteiller ou mettre en fût, puis nettoyer le fermenteur. La dernière étape de la fermentation. |
 
 **Chaque Recipe Level, un seul Process :** Heat Strike, Strike, Mash, Boil et les étapes de refroidissement lisent la recette et prennent le chemin qui lui va, donc un brasseur peut passer d'un kit au All Grain avec le même Brew Process :
 
@@ -62,7 +62,7 @@ Laissez un travail sur **(none: Skynet asks you to do it by hand)** (aucun : Sky
 ## Construire et démarrer {#build-and-start}
 
 1. Choisissez les Templates et les Devices, puis appuyez sur **💾 Save**.
-2. Appuyez sur **🔨 Build the Brew Day** (Admins). Il fait un Flow Process pour chaque étape utilisée, numéroté dans l'ordre de ces étapes : **Brew_1_PreBrew**, **Brew_2_Heat_Strike** ... **Brew_9_Clean**. Chacun démarre le suivant quand il se termine. Construire à nouveau les remplace, et les anciens sont gardés en `.bak`. Un Process Brew_ que la nouvelle liste n'a plus (une étape que vous avez sautée, ou une dont le numéro a bougé) va à la corbeille. Reconstruisez après avoir changé un choix ou un Template. Quand le Schema n'en a pas encore, il met aussi une Alarm **Hop Alerts** (les alertes houblon s'y affichent), une Alarm **Brew Day** (les lignes `ask` et les Recipe Steps s'y affichent) et un bouton **Override** qui ne s'affiche que pendant qu'un Process attend, sur le Tab du Brew Day, pour que rien le jour du brassage n'ait besoin d'une fenêtre. Voir [Bouton Override](96-override-button) et [Onglet Recipe](99-recipe-tab).
+2. Appuyez sur **🔨 Build the Brew Day** (Admins). Il fait un Flow Process pour chaque étape utilisée, numéroté dans l'ordre de ces étapes : **Brew_1_PreBrew**, **Brew_2_Heat_Strike** ... **Brew_9_Ferment**. Chacun démarre le suivant quand il se termine. Construire à nouveau les remplace, et les anciens sont gardés en `.bak`. Un Process Brew_ que la nouvelle liste n'a plus (une étape que vous avez sautée, ou une dont le numéro a bougé) va à la corbeille. Reconstruisez après avoir changé un choix ou un Template. Quand le Schema n'en a pas encore, il met aussi une Alarm **Hop Alerts** (les alertes houblon s'y affichent), une Alarm **Brew Day** (les lignes `ask` et les Recipe Steps s'y affichent) et un bouton **Override** qui ne s'affiche que pendant qu'un Process attend, sur le Tab du Brew Day, pour que rien le jour du brassage n'ait besoin d'une fenêtre. Voir [Bouton Override](96-override-button) et [Onglet Recipe](99-recipe-tab).
 3. Appuyez sur **▶ Start Brew Day** (operators et Admins), ou démarrez **Brew_1_PreBrew** sur l'écran Processes.
 
 Une nouvelle recette n'a pas besoin d'une nouvelle construction : les Processes lisent la recette quand ils tournent.
@@ -152,6 +152,22 @@ Tout cela, ce sont des lignes du Process **BrewDay_Flow** (`.backcolor`, `.forec
 Les alarmes et les éléments pour l'eau sont sur le côté droit du Tab.
 
 Un Schema que vous avez déjà reçoit les nouveaux noms une fois, quand Skynet démarre ou quand le Schema est chargé, et chaque Process les suit. Si son Brew House est encore disposé comme Skynet l'a livré, il reçoit aussi la nouvelle disposition et les deux nouvelles cases de texte ; ce que vous avez déplacé reste où vous l'avez mis. Les Process du Brew Day que vous n'avez jamais changés reçoivent les nouveaux ; ceux que vous avez changés restent tels quels.
+
+## Les étapes standard du jour de brassage {#the-standard-brew-day-steps}
+
+Le jour de brassage de l'échantillon 3 Vessel suit les étapes standard (Skynet Rule 16.1) :
+
+1. **Check Recipe** : un jour de brassage a toujours une recette.
+2. **Set Waters** et **Fill HLT** : l'eau d'empâtage et l'eau de rinçage. Avec une eau cible qui n'est pas Tap Water, l'eau est préparée à Set Waters et le remplissage à l'eau du robinet est sauté.
+3. **Heat Strike Start** : une fenêtre demande quand chauffer l'eau d'empâtage. Appuyez sur **Done** pour chauffer maintenant, ou tapez une heure (sur 24 heures, 05:30:00 pour 5 h 30) pour remplir la veille et chauffer le matin. Le texte de l'étape devient bleu pendant l'attente ; **Override** lance la chauffe tout de suite. Seule une chauffe électrique peut attendre ainsi.
+4. **Start Brew Day** : touchez la lampe quand vous êtes là et prêt à brasser. La minuterie **Brew day** démarre ici.
+5. **Heat Strike Water** : elle continue tout de suite si l'eau est déjà chaude.
+6. L'eau d'empâtage dans la cuve d'empâtage, **Add Grain**, **Vorlauf**, puis les paliers. Le HLT reste à la température d'empâtage jusqu'à ce que le grain soit dedans (il faut parfois plus d'eau), puis chauffe l'eau de rinçage pendant l'empâtage.
+7. Les jus, le rinçage et l'ébullition. Environ 15 minutes avant la fin de l'ébullition, il dit de désinfecter le refroidisseur et de préparer le fermenteur : propre, désinfecté et prêt.
+8. Whirlpool et refroidissement, le transfert au fermenteur, la densité initiale, l'aération, la levure, puis **Airlock** (un barboteur ou un tube de débordement).
+9. **Clean** et **Rinse** : la dernière étape du Hot Side.
+
+Les houblons viennent de la recette comme alertes de houblonnage, à part des étapes. Un jour de brassage que vous avez déjà, encore tel que Skynet l'a livré, reçoit ces étapes une fois, quand Skynet démarre ou que le Schema est chargé. Un que vous avez changé reste tel quel.
 
 ## Nouvelles commandes de Process {#new-process-commands}
 
