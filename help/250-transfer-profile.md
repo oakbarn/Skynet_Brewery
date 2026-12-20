@@ -11,7 +11,7 @@ because each Schema has its own vessels, valves and pumps.
 One row for each path:
 
 - **Name**: what a Process calls it, for example *Tap Water to HLT*. Each name must be different.
-- **From**: **Tap Water** (through the manifold) or a Vessel.
+- **From**: **Tap Water** (through the manifold), **RO Water** (an RO or distilled water line on the manifold) or a Vessel. A Recipe whose Target water is not Tap Water fills from the **RO Water** rows at Set Waters; with no such row it asks you to fill by hand (see [Recipe tab](99-recipe-tab)).
 - **To**: the Vessel it goes into.
 - **Turn on, in order**: the valves, then the pump last. Use **➕ Add…** to add one, ✕ to take one out.
 - **Close first**: valves that must be closed so the liquid goes only where it should.

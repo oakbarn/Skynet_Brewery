@@ -12,7 +12,7 @@ import { elementTopic, graphicTopic, barTopic, menuTopic, viewTopic, TAB_SPOT, H
 import { attachAutofill } from './autofill.js';
 import { waterBuild, hltsOf, SALTS, saltsPerLiter, withSalts, saltGrams, SALT_FIELDS } from './waterbuild.js';      // where a Target water is built (Rule 17.28)
 import { WATER_PICKS, waterPick, wantsWater, waterVessels, fillProcName, fillProcText, moveProcName, moveProcText, heatProcName, heatProcText, SPG_CAL, spgCalText, freeProcName, waterPlan } from './watertabs.js';      // the Water Tab and the SPG Tab (Rule 16.15)
-import { TAP as XFER_TAP, cleanTransfers, suggestRows as suggestTransfers, rateShown as xferRateShown, rateStored as xferRateStored, rateUnit as xferRateUnit, volShown as xferVolShown, volStored as xferVolStored, volUnit as xferVolUnit, isTank as isXferTank, cleanFirst as xferFirst, cleanLowFactor as xferLowF } from './transfers.js';      // the Transfer Profile (Rule 16.15)
+import { TAP as XFER_TAP, RO as XFER_RO, cleanTransfers, suggestRows as suggestTransfers, rateShown as xferRateShown, rateStored as xferRateStored, rateUnit as xferRateUnit, volShown as xferVolShown, volStored as xferVolStored, volUnit as xferVolUnit, isTank as isXferTank, cleanFirst as xferFirst, cleanLowFactor as xferLowF } from './transfers.js';      // the Transfer Profile (Rule 16.15)
 import { cleanSets as cleanManiSets, moveStep as moveManiStep, copySet as copyManiSet, pickIso as pickManiIso } from './manifoldsets.js';      // Manifold Sets (Rule 16.17)
 import { CATEGORY_LISTS, SKN_NAMES, commandText, commandNote, lineAfter, lineOf } from './procinsert.js';      // Insert Line After and the five command buttons (Panel Update 11)
 import { classify, toHtml, processXml, notepadPlusPlus, LEGEND } from './colorize.js';
@@ -24958,7 +24958,7 @@ function renderWaterTabsTab(box) {
 // Low (under 12 L) and Regular rates in seconds per gallon (US) or per liter (Metric). A Process uses a row: transfer "Name", litres.
 const XFER_TIPS = {
   name: 'The name a Process uses: transfer "Tap Water to HLT", skn_rcp_Strike_Volume. Each name must be different.',
-  from: 'Where the liquid comes from: Tap Water (the manifold) or a Vessel.',
+  from: 'Where the liquid comes from: Tap Water (the manifold), RO Water (an RO or distilled water line on the manifold) or a Vessel.',
   to: 'The Vessel it goes into. Its Current Volume is set from the Measured Volume after each fill.',
   open: 'Turned on in this order: valves first, the pump last. The time starts when the last one is on, or when a Manual valve\'s Done is pressed. All are turned off at the end.',
   close: 'Closed before the flow starts, so the liquid goes only where it should.',
@@ -24995,7 +24995,7 @@ function transferSection(admin) {
     onchange: e => { const v = xferRateStored(e.target.value, units); if (v) r[col].rate = v; else delete r[col].rate; mark(); } }),
     h('span', { class: 'muted', title: 'How many measured fills are in its history (the newest 20 are kept).' }, ` ${r[col].hist.length} measured`));
   const draw = () => {
-    const vs = vessels(), fromPick = [[XFER_TAP, XFER_TAP], ...vs.map(v => [v.name, v.label || v.name])], toPick = vs.map(v => [v.name, v.label || v.name]);
+    const vs = vessels(), fromPick = [[XFER_TAP, XFER_TAP], [XFER_RO, 'RO Water (RO or distilled water line)'], ...vs.map(v => [v.name, v.label || v.name])], toPick = vs.map(v => [v.name, v.label || v.name]);
     const sel = (r, key, list) => { const x = h('select', { title: XFER_TIPS[key], ...(admin ? {} : { disabled: true }), onchange: e => { r[key] = e.target.value; mark(); } },
       ...(list.some(([k]) => k === r[key]) ? list : [...list, [r[key], r[key]]]).map(([k, t]) => h('option', { value: k }, t))); x.value = r[key]; return x; };
     wrap.replaceChildren(

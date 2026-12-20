@@ -109,7 +109,7 @@ async function brewDay(id, tweak) {
   engine.onRecipe = (cmd, args) => cmd === 'start' ? hops.start(args[0], 'test', args[1]) : cmd === 'stop' ? (hops.stop(), 'stopped') : '';
   const tick = setInterval(() => store.tickTimers(0.05), 50);
   const sim = setInterval(() => hw._simulate(), 50);
-  tweak(store);
+  tweak(store, engine);
   // the Three Vessel sample has the Skynet names (Rule 3.14, Fritz 2026-11-08: "bring anything on 3 Vessel up to latest standard")
   const n = NAMES[id] ?? OLD_NAMES;
   store.setProp(n.testing, 'state', true);
@@ -167,6 +167,23 @@ for (const id of ['three-vessel-one-pump']) {
   for (const h of ['Centennial', 'Citra', 'Mosaic', 'Amarillo']) assert.match(drops, new RegExp(h), `${id}: no drop alert for ${h} (${drops})`);
   assert.ok(drops.indexOf('Centennial') < drops.indexOf('Citra') && drops.indexOf('Citra') < drops.indexOf('Mosaic'), `${id}: drops in boil order (${drops})`);
   console.log(`${id}: brew day ran in ${r.secs.toFixed(1)} s through ${r.seen.length} steps`);
+}
+// The Brew Day water steps (Rule 17.28 pt 6; OakBarn Brewery, 2026-12-20: "At Set Waters the Brew Day shows each step ... and waits for Done";
+// "New RO Source like a Tap Source. If none then Fill by Hand"): half RO (no RO Water row: by hand), half tap (its row), the salts with Done,
+// and the Flow's own tap water fill of the HLT skipped
+{ const r = await brewDay('three-vessel-one-pump', (store, engine) => { withSteps(store); store.config.recipe.recipeSteps = [];
+    Object.assign(store.config.recipe, { waterTarget: 'own', targetWater: { ca: 110, mg: 18, na: 15, so4: 250, cl: 50, hco3: 0 } });
+    engine.waterList = () => [{ id: 'tap-water', tap: true, ca: 40, mg: 8, na: 10, so4: 30, cl: 20, hco3: 120, distilledPct: 50 }]; });
+  assert.ok(r.asked.some(a => /^Set Waters: fill the .+ of RO or distilled water by hand/.test(a)), `RO by hand (${r.asked})`);
+  assert.ok(r.asked.some(a => /^Set Waters: add to the .+\n- [\d.]+ g Gypsum/.test(a)), `the salts (${r.asked})`);
+  assert.equal(r.asked.filter(a => a.startsWith('Tap Water to HLT: the flow ran')).length, 1, `the tap half by its row, the Flow's tap fill skipped (${r.asked})`);
+  console.log('three-vessel-one-pump: the water was built at Set Waters');
+}
+// no Tap Water row on the Transfer Profile: the HLT is filled with tap water by hand (OakBarn Brewery, 2026-12-20: "And if No Tap Source, Fill
+// vessels with Tap Manually")
+{ const r = await brewDay('three-vessel-one-pump', store => { withSteps(store); store.config.transfers = (store.config.transfers ?? []).filter(x => x.name !== 'Tap Water to HLT'); });
+  assert.ok(r.asked.some(a => /^Fill the Hot liquor tank with [\d.]+ gal of tap water by hand/.test(a)), `tap water by hand (${r.asked})`);
+  console.log('three-vessel-one-pump: no Tap Water row, filled by hand');
 }
 // ---- Brewzilla 3 (OakBarn Brewery, 2026-11-28: "Brewzilla 3 No Automation everything manual but add the Water Tab and associated from
 // 3 vessel"): every Brewzilla setting is a pop-up with Done; All Grain mashes in the basket, an extract brew goes straight to the boil

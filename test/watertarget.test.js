@@ -81,3 +81,43 @@ assert.ok(sv.skn_rcp_Salt_Gypsum > 0 && sv.skn_rcp_Salt_CaCl2 >= 0, 'grams for t
 const st = recipeValues({ recipe: cleanRecipe({ name: 'T', strikeLiters: 20 }), brewDefaults: {} }, { water: [{ id: 'tap-water', tap: true }, ...list] });
 assert.equal(st.skn_rcp_Salt_Gypsum, 0, 'Tap Water Target: no salts');
 console.log('watertarget salts ok');
+
+// the Brew Day water steps (Rule 17.28 pt 6; OakBarn Brewery, 2026-12-20: "New RO Source like a Tap Source. If none then Fill by Hand"; All in
+// One: "Mix in the all in one and move to store all but Strike to where the Sparge Water will be heated"; "done manually"; "Gets Manual RO water")
+import { waterPlan, fillWords, saltWords, moveWords, storeWords, RO, rowFor, SPARGE_POT } from '../public/waterbuild.js';
+import { RO as XRO, isSupply, rateGlobalName } from '../public/transfers.js';
+import { fixFlowText } from '../lib/flowcatchup.js';
+assert.equal(RO, XRO); assert.ok(isSupply('ro water') && isSupply('Tap Water') && !isSupply('HLT_Vessel'));
+assert.equal(rateGlobalName(RO, 'HLT'), 'gV_SPG_RO_HLT');
+const G = [{ kind: 'vessel', id: 'h', name: 'HLT_Vessel', label: 'Hot liquor tank', vtype: 'HLT', capacity: 40 }, { kind: 'vessel', id: 'b', name: 'BK_Vessel', label: 'Brew kettle', vtype: 'Brew Kettle', capacity: 60 }];
+const T = { ca: 110, mg: 18, na: 15, so4: 250, cl: 50, hco3: 0 }, half = { tap: true, ca: 40, hco3: 120, distilledPct: 50 };
+assert.equal(waterPlan(G, { strikeLiters: 30 }, { your: half, target: T }), null, 'Tap Water Target: no steps');
+const rows = [{ name: 'RO Water to HLT', from: 'RO Water', to: 'HLT_Vessel' }, { name: 'Tap Water to HLT', from: 'Tap Water', to: 'HLT_Vessel' }];
+const wp = waterPlan(G, { waterTarget: 'own', strikeLiters: 30, spargeLiters: 40 }, { your: half, target: T, transfers: rows });
+assert.deepEqual(wp.parts.map(p => [p.label, p.liters]), [['Hot liquor tank', 40], ['Brew kettle', 30]]);
+assert.deepEqual(wp.parts[0].fills.map(f => [f.src, f.liters, f.row]), [[RO, 20, 'RO Water to HLT'], ['Tap Water', 20, 'Tap Water to HLT']]);
+assert.ok(wp.parts[1].fills.every(f => f.row === null), 'no BK rows: by hand');
+assert.match(fillWords(wp.parts[1], wp.parts[1].fills[0], 'US'), /fill the Brew kettle with 4 gal of RO or distilled water by hand/);
+assert.match(saltWords(wp.parts[0], 'Metric'), /add to the Hot liquor tank \(40 L\):\n- [\d.]+ g Gypsum/);
+assert.equal(wp.move.length, 1); assert.match(moveWords(wp.move[0], wp.hlt, 'US'), /move the 7.9 gal of built water in the Brew kettle to the Hot liquor tank/);
+const pure = waterPlan(G, { waterTarget: 'own', strikeLiters: 20 }, { your: { id: 'x', ca: 0, mg: 0, na: 0, so4: 0, cl: 0, hco3: 0 }, target: T });
+assert.deepEqual(pure.parts[0].fills.map(f => f.src), [RO], 'a Water Profile with every mineral at 0 is all RO');
+assert.equal(rowFor(rows, 'ro water', 'hlt vessel'), 'RO Water to HLT');
+// an All In One: all by hand, all in it, then all but the strike to the sparge pot
+const A = [{ kind: 'vessel', id: 'z', name: 'Brewzilla', label: 'Brewzilla', vtype: 'All In One' }];
+const ap = waterPlan(A, { waterTarget: 'own', strikeLiters: 25, spargeLiters: 10 }, { your: half, target: T, transfers: [{ name: 'Tap Water to Brewzilla', from: 'Tap Water', to: 'Brewzilla' }] });
+assert.deepEqual(ap.parts.map(p => [p.label, p.liters]), [['Brewzilla', 35]]);
+assert.ok(ap.parts[0].fills.every(f => f.row === null), 'All In One: by hand'); assert.equal(ap.parts[0].fills[0].src, RO);
+assert.equal(ap.store.liters, 10); assert.match(storeWords(ap.store, 'Metric'), new RegExp(`move 10 L .+ from the Brewzilla to the ${SPARGE_POT} by hand`));
+const small = waterPlan([{ ...A[0], capacity: 30 }], { waterTarget: 'own', strikeLiters: 25, spargeLiters: 10 }, { target: T });
+assert.deepEqual(small.parts.map(p => [p.label, p.liters]), [['Brewzilla', 25], [SPARGE_POT, 10]]); assert.equal(small.store, null);
+// the field, and saved Brew Days get the Flow changes once
+const bv = recipeValues({ recipe: cleanRecipe({ name: 'W', waterTarget: 'own', targetWater: T, strikeLiters: 20 }), graphics: G, brewDefaults: {} }, { water: [{ id: 'tap-water', ...half }] });
+assert.equal(bv.skn_rcp_Water_Built, true);
+assert.equal(recipeValues({ recipe: cleanRecipe({ name: 'W', strikeLiters: 20 }), graphics: G, brewDefaults: {} }, { water: [] }).skn_rcp_Water_Built, false);
+for (const p of ['processes/BrewDay_Flow.txt', 'sample_schemas/brewzilla-3/processes/BrewDay_Flow.txt']) {
+  const t = fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8');
+  assert.match(t, /skn_rcp_Water_Built/, p); assert.deepEqual(fixFlowText(t).done, [], `${p}: nothing left to fix`);
+}
+for (const f of ['help/99-recipe-tab.md', 'help/fr/99-recipe-tab.md']) assert.match(fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'), /skn_rcp_Water_Built/, f);
+console.log('watertarget brew day ok');

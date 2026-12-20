@@ -1147,7 +1147,7 @@
  "High Temperature Manual Valve": "High Temperature Manual Valve",
  "High Temperature Electric Valve": "High Temperature Electric Valve",
  "The name a Process uses: transfer \"Tap Water to HLT\", skn_rcp_Strike_Volume. Each name must be different.": "Le nom qu'un Process utilise : transfer \"Tap Water to HLT\", skn_rcp_Strike_Volume. Chaque nom doit être différent.",
- "Where the liquid comes from: Tap Water (the manifold) or a Vessel.": "D'où vient le liquide : Tap Water (le collecteur) ou une cuve.",
+ "Where the liquid comes from: Tap Water (the manifold), RO Water (an RO or distilled water line on the manifold) or a Vessel.": "D'où vient le liquide : Tap Water (le collecteur), RO Water (une conduite d'eau osmosée ou distillée sur le collecteur) ou une cuve.",
  "The Vessel it goes into. Its Current Volume is set from the Measured Volume after each fill.": "La cuve où il va. Son Current Volume est réglé par le Measured Volume après chaque remplissage.",
  "Turned on in this order: valves first, the pump last. The time starts when the last one is on, or when a Manual valve's Done is pressed. All are turned off at the end.": "Allumés dans cet ordre : les vannes d'abord, la pompe en dernier. Le temps démarre quand le dernier est allumé, ou quand on appuie sur le Done d'une vanne manuelle. Tous sont coupés à la fin.",
  "Closed before the flow starts, so the liquid goes only where it should.": "Fermées avant que l'écoulement démarre, pour que le liquide n'aille que là où il doit aller.",
