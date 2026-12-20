@@ -14,7 +14,7 @@ Press **☰ Menu** (top right), then **✎ Edit layout**. The Edit layout bar op
 
 ## Step 2. Pick the kind of Widget
 
-On the Edit layout bar, pick the kind in **Select Widget Type** (here **Boolean Widgets (Switch, Slider, Checkbox, buttons, LED) and the Manual Valve**), then pick the Widget in **Add Widget** (here **Tap Water Valve (household hose bib Manual Valve Widget)**).
+On the Edit layout bar, pick the kind in **Select Widget Type** (here **Manual (you do it by hand)**), then pick the Widget in **Add Widget** (here **Tap Water Source Valve (TWV): household hose bib Manual Valve Widget**).
 
 The **➕** buttons on the bar (**Picture ➕**, **Text ➕**, **Manual Valve ➕**, **Value ➕** ...) do the same in one click.
 
@@ -84,6 +84,22 @@ What is left to do:
 
 1. **Draw its hose or pipe**: **🛠 Build (Edit layout) > Draw hose** ([Pipes and hoses](24-pipes-and-hoses)).
 2. **Change it any time**: in Edit layout, double-click it to open its Properties.
+
+## The Widget Type codes {#widget-type-codes}
+
+Every Widget's name is **wgt_Type_Label_TabID**. The Type is a few letters for its kind, and **Add Widget** shows it after each name, for example **Switch (SW)**. The list is in groups:
+
+| Group | Widgets and their Type |
+|---|---|
+| Boolean | Switch **SW**, Slider **SLD**, Checkbox **CHK**, Lighted Button **LTB**, Push Button **PB**, Pulse Button **PL**, LED **LED** |
+| Process | Process Switch **PSW** |
+| Value, Text, Time ... | Value **VAL**, Code Value **CV**, Text **TXT**, Label **LBL**, Time **TM**, DateTime **DT**, Timer **TMR**, Graph **GPH**, Picture **PIX**, Audio **AUD**, Video **VID** |
+| Alarms | Basic Skynet Alarm **ALM~SB**, User Alarm **ALM~USR**, Pre-Hop Alarm **ALM~PH**, Hop Drop Alarm **ALM~HD** (Skynet makes it for the Brew Day) |
+| Override | Override **OVR** |
+| Manual | Manual Valve **MV**, Manual Pump and Sump Pump by hand **MPmp**, Tap Water Source Valve **TWV** |
+| Fitting, Equipment, Vessel | keep their own names: Pipe_1, Hose_1, Tee_1, Elbow_1, IP_1 ... |
+
+In an Alarm's Type the **~** keeps one underscore between the parts, as a space in a Label does: `wgt_ALM~USR_Brew~Day_BH`. A Schema made before these codes has its Alarm and Manual Pump names changed once when it is loaded, and every Process that uses them follows.
 
 ## If you stopped before Finish Build
 

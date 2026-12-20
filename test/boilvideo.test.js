@@ -87,7 +87,7 @@ assert.deepEqual(addBoilVideo(st), [], 'a boil video the brewer deleted is not p
 
 // the song first (OakBarn Brewery picked "Song first, hop sound waits"): while the boil video plays, the hop Alarm is On but silent
 st.saveLayout({ workspaces: st.config.workspaces, elements: [...st.config.elements, { workspace: 'Brew House', name: NAME, type: 'videoWidget', x: 0, y: 0, w: 142, h: 80, path: SKYNET_BOIL_VIDEO, boilStart: true, boilEnd: true, bigScreen: true }] });
-const ALM = 'wgt_ALM_Hop~Alerts_BH';
+const ALM = 'wgt_ALM~HD_Hop~Alerts_BH';
 assert.ok(st.get(ALM), 'the sample shows the hop alerts on an Alarm');
 st.setProp(NAME, 'active', true, 'script'); st.holdSounds([NAME]);
 st.setProp(ALM, 'active', true, 'script');

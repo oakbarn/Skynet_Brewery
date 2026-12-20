@@ -87,7 +87,7 @@ for (const sm of list) {
   for (const e of c3.elements) {
     if (e.type === 'gGlobal') continue;
     const dev = ['temperature', 'digitalOut', 'digitalIn'].includes(e.type);      // the Water Tab (WA): Process Sample 1, 2026-11-20
-    assert.match(e.name, dev ? /^(BM1w1_\d+|BM_\d+_(DO@H_Element|DO@Pump|DO@Chill|DO@Valve_E|DI@Float))_[A-Za-z0-9~]+_(BH|WA)$/ : /^wgt_[A-Z]+_[A-Za-z0-9~]+_(BH|RE|RP|WA)$/, `three-vessel-one-pump: ${e.name} has a Skynet name`);
+    assert.match(e.name, dev ? /^(BM1w1_\d+|BM_\d+_(DO@H_Element|DO@Pump|DO@Chill|DO@Valve_E|DI@Float))_[A-Za-z0-9~]+_(BH|WA)$/ : /^wgt_[A-Z][A-Za-z0-9~]*_[A-Za-z0-9~]+_(BH|RE|RP|WA)$/, `three-vessel-one-pump: ${e.name} has a Skynet name`);
   }
   assert.ok(!c3.elements.some(e => /^(gbl[A-Z]?_?|g[SVTDB]_)(Hop|TimeHop|BeerName|Style|OG|FG|IBU|BatchSize|BoilSize|Desired|Sparge|Pitch|Whirlpool|Mash|MashOut)|^gblVBoilTime|^gV_BoilTime|^gT_\d_Mash/.test(e.name)), 'no Recipe gGlobals in the sample');
   assert.ok(!c3.beerxml && !c3.elements.some(e => e.workspace === 'Recipe'), 'no BeerXML mapping and nothing on the Recipe Tab: the Recipe is on ☰ Menu > Recipe');
@@ -99,7 +99,7 @@ for (const sm of list) {
 
 // ---- run each brew day, fast
 const OLD_NAMES = { testing: 'sw_Status_Testing', advance: 'sw_Advance_BrewStatus', alarms: ['alm_Hops', 'alm_Step', 'alm_Warning'] };
-const SKYNET_NAMES = { testing: 'wgt_SW_Testing_BH', advance: 'wgt_SW_Advance_BH', alarms: ['wgt_ALM_Step~alarm_BH', 'wgt_ALM_Warning_BH'] };
+const SKYNET_NAMES = { testing: 'wgt_SW_Testing_BH', advance: 'wgt_SW_Advance_BH', alarms: ['wgt_ALM~SB_Step~alarm_BH', 'wgt_ALM~SB_Warning_BH'] };
 const NAMES = { 'three-vessel-one-pump': SKYNET_NAMES, 'brewzilla-3': SKYNET_NAMES };
 async function brewDay(id, tweak) {
   const { store, engine, hw } = scratch();

@@ -46,3 +46,10 @@ for (const [id, f] of [[303, 'Skynet_Wort_Grant'], [304, 'Skynet_TC15_Y_Strainer
 assert.match(app, /\$\('#devKind'\)\.onchange = openAddList\('#devKind', '#devAdd', 'Add Device'\); \$\('#wgtKind'\)\.onchange = openAddList\('#wgtKind', '#wgtAdd', 'Add Widget'\);/);
 assert.match(app, /try \{ s\.showPicker\(\); \} catch \{ s\.focus\(\); toast\(`Now pick one in \$\{what\}`\); \}/);
 console.log('equipnamed ok');
+// no Copper counterflow chiller row (OakBarn Brewery, 2026-12-20: "Counter flow has the materials so no copper one")
+assert.ok(!/\['Copper counterflow chiller'/.test(app), 'no Copper counterflow chiller row on Add equipment');
+// the Add Widget list in the groups of the Widget list (Rule 3.14), each row with its Type code
+{ const groups = [...app.slice(app.indexOf('const WGT_TYPES = () => ['), app.indexOf('const VESSEL_ROWS')).matchAll(/^  \['(\w+)', '/gm)].map(m => m[1]);
+  assert.deepEqual(groups, ['boolean', 'process', 'plain', 'alarms', 'override', 'manual', 'fittings', 'equipment', 'vessel', 'gGlobal']); }
+assert.match(app, /const withCode = /, 'each row shows its Type code');
+console.log('Add Widget groups tests passed');

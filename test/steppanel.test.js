@@ -72,9 +72,9 @@ function oldSchema(edit = () => { }) {
 }
 // an item the brewer moved stays where it is
 {
-  const { store, engine } = oldSchema(c => Object.assign(byName(c, 'wgt_ALM_Step~alarm_BH'), { x: 900, y: 900 }));
+  const { store, engine } = oldSchema(c => Object.assign(byName(c, 'wgt_ALM~SB_Step~alarm_BH'), { x: 900, y: 900 }));
   catchUpStepPanel(store, engine);
-  assert.deepEqual([byName(store.config, 'wgt_ALM_Step~alarm_BH').x, byName(store.config, 'wgt_ALM_Step~alarm_BH').y], [900, 900], 'a moved alarm stays');
+  assert.deepEqual([byName(store.config, 'wgt_ALM~SB_Step~alarm_BH').x, byName(store.config, 'wgt_ALM~SB_Step~alarm_BH').y], [900, 900], 'a moved alarm stays');
   assert.equal(byName(store.config, 'wgt_TMR_Step~timer_BH').y, STEP_PANEL_MOVES['wgt_TMR_Step~timer'][1].y, 'the rest moves');
 }
 // a Brew House the brewer laid out himself: only the names change (so every Process still finds them), nothing moves or is added
@@ -93,7 +93,9 @@ function oldSchema(edit = () => { }) {
   if (before) {
     for (const [n, t] of Object.entries(before)) assert.equal(textStamp(t), SHIPPED_BEFORE[n], `${n} as shipped before`);
     const { store, engine } = oldSchema();
-    for (const [n, t] of Object.entries(before)) engine.write(n, renameInProcess(t, back).replace(BREW_NAME_LINE('BH') + '\n', '').replace(/\n/g, '\r\n'));
+    // the Alarm names as the Brain renames them when the Schema loads (the Widget Type codes, Rule 3.14, lib/store.js)
+    const codes = new Map(all(read(path.join(SAMPLE, 'config.json'))).filter(e => /^wgt_ALM~[A-Z]+_/.test(e.name)).map(e => [e.name.replace(/^wgt_ALM~[A-Z]+_/, 'wgt_ALM_'), e.name]));
+    for (const [n, t] of Object.entries(before)) engine.write(n, renameInProcess(renameInProcess(t, back), codes).replace(BREW_NAME_LINE('BH') + '\n', '').replace(/\n/g, '\r\n'));
     const r = catchUpStepPanel(store, engine);
     for (const n of Object.keys(before)) {
       assert.ok(r.processes.includes(n), `${n} is replaced`);

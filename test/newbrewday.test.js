@@ -39,7 +39,7 @@ const running = n => engine.running.has(n) && !engine.running.get(n).stopFlag;
 // a brew day under way, with last brew day's numbers on the Reporting Tab
 store.config.recipe = { name: 'Pale Ale 2026:12:11', volumes: { batchLiters: 10 }, ingredients: { fermentables: [], hops: [], yeasts: [], miscs: [] } };
 store.setProp('wgt_VAL_Strike~volume_RE', 'value', 20, 'ui');
-store.setProp('wgt_ALM_Warning_BH', 'active', true, 'ui');
+store.setProp('wgt_ALM~SB_Warning_BH', 'active', true, 'ui');
 engine.start('BrewDay_Flow'); await wait(400);
 assert.ok(running('BrewDay_Flow'));
 store.setProp('gV_Brew_Status', 'value', 101, 'ui'); await wait(400);      // past the Recipe step
@@ -58,7 +58,7 @@ a = asks.find(x => x.recipe && x.process === 'BrewDay_New');
 engine.confirmValve(a.name); await wait(1500);
 assert.ok(out.some(t => /Recipe for the Brew Day: Pale Ale 2026:12:11 \(kept\)/.test(t)));
 assert.equal(store.getProp('wgt_VAL_Strike~volume_RE', 'value'), null, 'Reporting values cleared');
-assert.equal(!!store.getProp('wgt_ALM_Warning_BH', 'active'), false, 'alarms off');
+assert.equal(!!store.getProp('wgt_ALM~SB_Warning_BH', 'active'), false, 'alarms off');
 assert.ok(running('BrewDay_Flow'), 'the Brew Day runs again');
 assert.equal(store.getProp('gV_Brew_Status', 'value'), 100, 'from step 1 (Brew Status 100: the Recipe step)');
 assert.equal(store.config.recipe.name, 'Pale Ale 2026:12:11', 'the Recipe kept');
@@ -107,7 +107,7 @@ engine.stopAll(); await wait(200);
     assert.ok(!(e.x < nb.x + nb.w && nb.x < e.x + e.w && e.y < nb.y + nb.h && nb.y < e.y + e.h), `not on top of ${e.name}`);
   const txt = en.read('BrewDay_New');
   assert.deepEqual(en.check(txt).errors, [], 'it checks clean');
-  assert.match(txt, /^pick_recipe$/m); assert.match(txt, /^restart "BrewDay_Flow"$/m); assert.match(txt, /^wgt_VAL_Strike~volume_RE = null$/m); assert.match(txt, /^wgt_ALM_Hop~Alerts_BH = false$/m);
+  assert.match(txt, /^pick_recipe$/m); assert.match(txt, /^restart "BrewDay_Flow"$/m); assert.match(txt, /^wgt_VAL_Strike~volume_RE = null$/m); assert.match(txt, /^wgt_ALM~HD_Hop~Alerts_BH = false$/m);
   assert.match(txt, /^BM_22_DO@Pump_Pump_BH = false$/m, 'its own BrewDay_Stop lines');
   assert.doesNotMatch(txt, /BM_99_DO@Gone_BH/, 'a line naming what this Schema does not have is left out');
   // kept: after a restart of the Brain it is still there, and it is added only once (a deleted button is not put back)

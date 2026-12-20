@@ -2715,13 +2715,25 @@ name is better. OK keeps it, Cancel goes back. (2026-10-27, Help 76)
 
 3.14 **Widget names** follow `wgt_Type_Label_TabID`, **one underscore between the parts** (Fritz, 2026-11-06: "Suggested names for
 widgets wgt_Label_Tabid", "Widgets like gGlobals have types", "Your suggest name is good. wgt_DT_DateTime_1_BR"). Example
-`wgt_DT_DateTime_1_BR`. The **Type** is a few letters for the kind of Widget, as gGlobals have gV_, gS_ ... (Rule 1.19):
-**PIX** Picture, **TXT** Text, **LBL** Label, **VAL** Value, **CV** Code Value (Rule 1.27), **TM** Time, **DT** DateTime, **TMR** Timer, **AUD** Audio Widget (was SND Sound Player, Rule 7.26), **VID** Video Widget (Rule 7.28), **SW** Switch, **PSW** Process Switch (the Process Widget, a Switch Widget that is a Process subclass, Rule 1.31),
-**PB** Push Button, **PL** Pulse Button, **LED** LED, **MV** Manual Valve, **TWV** Tap Water Valve, **ALM** Alarm (Basic and User),
-**OVR** Override, **GPH** Graph (was CHT Chart, Rule 1.26), **SLD** Slider, **CHK** Checkbox, **LTB** Lighted Button (Rule 1.20) (Fritz picked PIX for Picture; the rest as suggested). Spaces in the Label become `~`, as in Rule 3.1 (`wgt_PIX_Kettle~Element`); a taken name
+`wgt_DT_DateTime_1_BR`. The **Type** is a few letters for the kind of Widget, as gGlobals have gV_, gS_ ... (Rule 1.19). **The Widget
+list** (OakBarn Brewery, 2026-12-20, his list; "Camel Code allowed"; "ALM_SB becomes ALM~SB"; "Yes Override (OVR)"; Graph: "Add the Graph
+Widget to the list"), in the groups of the **Add Widget** list, each row showing its Type, e.g. "Switch (SW): slide ON, slide OFF":
+- **Boolean:** **SW** Switch, **SLD** Slider, **CHK** Checkbox, **LTB** Lighted Button (Rule 1.20), **PB** Push Button, **PL** Pulse Button, **LED** LED (Linked).
+- **Process:** **PSW** Process Switch (the Process Widget, a Switch Widget that is a Process subclass, Rule 1.31).
+- **Value, Text, Time ...:** **VAL** Value, **CV** Code Value (Rule 1.27), **TXT** Text, **LBL** Label, **TM** Time, **DT** DateTime, **TMR** Timer,
+  **GPH** Graph (was CHT Chart, Rule 1.26; a BruControl Chart), **PIX** Picture, **AUD** Audio (was SND, Rule 7.26), **VID** Video (Rule 7.28).
+- **Alarms:** **ALM~SB** Basic Skynet Alarm, **ALM~USR** User Alarm, **ALM~PH** Pre-Hop Alarm, **ALM~HD** Hop Drop Alarm (made by Skynet,
+  Rule 7.12, so not on the Add Widget list). The `~` keeps one underscore between the parts: `wgt_ALM~USR_Brew~Day_BH`. An Alarm saved
+  with no subclass is a Basic Skynet Alarm.
+- **Override:** **OVR** Override.
+- **Manual:** **MV** Manual Valve, **MPmp** Manual Pump (and the Sump Pump by hand; was MP), **TWV** Tap Water Source Valve.
+- **Fitting, Equipment, Vessel** keep their own names (Pipe_1, Hose_1, Tee_1, Elbow_1, IP_1, QD_1 ...; OakBarn Brewery, 2026-12-20:
+  "I like the names now so change the codes to match"): their codes are the start of those names.
+- Next work, not built yet: Manual 3 Way Valve (MV3), Manual Gas Burner (MGB), Manual Gas Igniter (MGI), RO Valve (MRO), Manual All in
+  One (MAn1), Fitting Y, QD Hose. Spaces in the Label become `~`, as in Rule 3.1 (`wgt_PIX_Kettle~Element`); a taken name
 gets _2, _3 ... before the Tab ID. A new Widget is made on the 🔨 Build Tab (Rule 4.1), so its name has no Tab ID until Finish Build ...
 > Move to Tab adds it. Its name **follows its Label and Tab** until a name of its own is typed (as a Device's does). Vessels, pipes,
-fittings and Clones keep their own names. **Every Widget gets a Suggested Name and a Label, and the Label is never blank** (OakBarn Brewery, 2026-11-15: "All Widgets get a name and label"). Vessels, pipes, hoses and fittings keep their own name patterns (Pipe_1, Hose_1, Tee_1, Elbow_1); their Label starts as their Name in small letters (pipe_1, tee_1) and can be changed, but never left blank. A Widget made from a Template (a Chiller, Rule 5.41) gets its Suggested Name, Label and any preset .attributes from that Template. **Names already made never change by themselves** (Rule 3.5): w_Text_1, pic_Kettle,
+fittings and Clones keep their own names. **Every Widget gets a Suggested Name and a Label, and the Label is never blank** (OakBarn Brewery, 2026-11-15: "All Widgets get a name and label"). Vessels, pipes, hoses and fittings keep their own name patterns (Pipe_1, Hose_1, Tee_1, Elbow_1); their Label starts as their Name in small letters (pipe_1, tee_1) and can be changed, but never left blank. A Widget made from a Template (a Chiller, Rule 5.41) gets its Suggested Name, Label and any preset .attributes from that Template. **Names already made never change by themselves** (Rule 3.5), with one exception: on 2026-12-20 a Schema's `wgt_ALM_` Alarms and `wgt_MP_` Manual Pumps get their new Type once when it is loaded (the rest of the name kept, mark `widgetCodes`, Processes follow; OakBarn Brewery: "Yes"). Older names such as w_Text_1, pic_Kettle,
 alm_Hops, sw_1 ... keep working. The **BruControl Import** uses the same pattern when it brings Widgets in (Rule 15.4).
 *Replaced:* pic_ + Label (Picture Widget, Rule 18.27), w_Text_N (Text Widget), alm_ + Label (Alarm), w_Value_N, w_Time_N,
 w_DateTime_N, and the sw_, pb_, pl_, led_ hints. (thread "Add hover help to clean dialogs")
@@ -3182,17 +3194,17 @@ to the state asked for" (2026-10-28).
 
 5.15a **The Manual Pump Widget** (OakBarn Brewery, 2026-11-08: "If we have not done so, create Manual Pump Wizard. The same types
 as Pump Devices."). A pump plugged into a wall outlet and switched by hand: **no Interface or Port** turns it, so it is a Widget
-(Rule 1.2, type `manualPump`, name `wgt_MP_Label_TabID`, Rule 3.14) and a **Confirmation Widget** (Rule 1.28, .confirmation on to
+(Rule 1.2, type `manualPump`, name `wgt_MPmp_Label_TabID`, Rule 3.14) and a **Confirmation Widget** (Rule 1.28, .confirmation on to
 start). It is added from **Select Device Type > Pumps** and **Select Widget Type > Semi_Widgets_Devices**; step 2 picks the pump
 from **the same list as Add Pump** (the March, Chugger, Riptide, Topsflo and KegLand drawings), or the Sump pump. It has a Pump
 Device's drawing, inlet and outlet IPs, Cover, Overlay and Orientation, and its Properties are a Pump Device's (Rule 18.21) without
-Interface and Port. `.state` (true = ON) is its value: a click, or a Process line such as `wgt_MP_Pump~1_BR.state = true`, asks for
+Interface and Port. `.state` (true = ON) is its value: a click, or a Process line such as `wgt_MPmp_Pump~1_BR.state = true`, asks for
 it to be turned on by hand, and it shows ON after Done. The BruControl Import will make one for each extra Pump slot (Rule 15.4).
 (thread "Build Confirmation Widgets in the Panel", Help 162)
 - **Sump Pump by hand** (OakBarn Brewery, 2026-11-15: "most brewers just use them by plugging them in and not controlled by the
   Skynet"; "WE simply turn on the power manually as it is not bis an SSR"): its own row in **Select Widget Type >
   Semi_Widgets_Devices** and **Select Device Type > Pumps**, so it is easy to find. It is a Manual Pump with the Sump pump picture
-  (the same as Manual Pump, then Sump pump in step 2); its Label starts **Sump 1** (`wgt_MP_Sump~1_BR`). Put inside an Ice Water
+  (the same as Manual Pump, then Sump pump in step 2); its Label starts **Sump 1** (`wgt_MPmp_Sump~1_BR`). Put inside an Ice Water
   Can, it draws the can's water (Rule 19.8). (thread "Add a manual Sump Pump widget", Help 162 and 201)
 
 
@@ -11026,3 +11038,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-19: Rule 16.15 bullet added (Setup Interview Water page: red Safety box and his words on each choice under the Tick Boxes, spelling corrected). Help 248 (and French). Checked against both programs: Panel only. (thread "Add your Water Tab text to Interview 5.6")
 - 2026-12-19: Rule 5.48 amended (OakBarn Brewery: "Leave the Port and everything else for later on the Build Tab. Placement Only"): on the Setup Interview's placing grid a double-click opens nothing (no Label, Interface or Port pop-up); those are set on the Build Tab. Help 254 (and French).
 - 2026-12-19: Rule 17.9 amended (OakBarn Brewery: "Quick Add Whirlfloc or Irish Moss, Not Both and Add Yeast Nutrient at 15 Minutes to end of Boil"): Quick Adjunct ticks on the Adjuncts tab. Help 99 (and French). Checked against both programs: Panel only (the Importer brings no recipes). (thread "Add quick Adjunct ticks to Recipe Adjuncts")
+- 2026-12-20: Rule 3.14 changed (OakBarn Brewery's Widget list; "Camel Code allowed"; "ALM_SB becomes ALM~SB"; "Yes Override (OVR) and Counter flow has the materials so no copper one"; "I like the names now so change the codes to match"; "Add the Graph Widget to the list"): the Alarm subclasses get their own Type (ALM~SB, ALM~USR, ALM~PH, ALM~HD), the Manual Pump is MPmp (was MP); Fittings, Equipment and Vessels keep their own names; the Add Widget list is grouped Boolean, Process, Value/Text/Time ..., Alarms, Override, Manual, Fitting, Equipment, Vessel, gGlobal, each row with its Type. Rule 3.5 exception: saved Schemas get the new Alarm and Manual Pump names once on load (mark widgetCodes), Processes follow. Rule 19.10: the Copper counterflow chiller row taken off Add equipment ➕ (the Counterflow chiller has its Material). Help 208 (and French). Checked against both programs: the BruControl Import names its Widgets with the same codes (public/naming.js).

@@ -66,20 +66,20 @@ clearTimeout(store._persistTimer);
   // once per Schema: every Manual Valve is ticked (OakBarn Brewery: "Update all the Manual Valve Widgets ... to the .confirmation true")
   assert.equal(s2.config.graphics[0].confirmation, true);
   assert.equal(s2.config.elements.find(e => e.name === 'MV_Dev').confirmation, true);
-  assert.equal(s2.config.elements.find(e => e.name === 'wgt_MP_Pump_1_BR').confirmation, true);
+  assert.equal(s2.config.elements.find(e => e.name === 'wgt_MPmp_Pump_1_BR').confirmation, true);
   assert.equal(s2.config.elements.find(e => e.name === 'wgt_SW_Plain_BR').confirmation, undefined, 'a Switch is not ticked to start');
-  assert.equal(s2.getProp('wgt_MP_Pump_1_BR', 'state'), false);
+  assert.equal(s2.getProp('wgt_MPmp_Pump_1_BR', 'state'), false);
   // the Manual Pump: TURN ON ... by hand, the Process waits, Done turns it on
-  e2.write('p', 'Step = 1\nwgt_MP_Pump_1_BR.state = true\nStep = 2\nManualValve_1 = true\nStep = 3\nwgt_SW_Stir_BR = true\nStep = 4\nwgt_SW_Plain_BR = true\nStep = 5\n');
+  e2.write('p', 'Step = 1\nwgt_MPmp_Pump_1_BR.state = true\nStep = 2\nManualValve_1 = true\nStep = 3\nwgt_SW_Stir_BR = true\nStep = 4\nwgt_SW_Plain_BR = true\nStep = 5\n');
   e2.start('p');
   assert.ok(await until(() => e2.valveList().length === 1));
-  assert.deepEqual(e2.valveList()[0], { ...e2.valveList()[0], name: 'wgt_MP_Pump_1_BR', open: true, confirm: true, say: 'TURN ON', is: 'on', tab: 'Brew' });
+  assert.deepEqual(e2.valveList()[0], { ...e2.valveList()[0], name: 'wgt_MPmp_Pump_1_BR', open: true, confirm: true, say: 'TURN ON', is: 'on', tab: 'Brew' });
   await new Promise(r => setTimeout(r, 200));
   assert.equal(s2.getProp('Step', 'value'), 1, 'waits for Done');
-  assert.equal(s2.getProp('wgt_MP_Pump_1_BR', 'state'), false, 'not on until Done');
-  e2.confirmValve('wgt_MP_Pump_1_BR');
+  assert.equal(s2.getProp('wgt_MPmp_Pump_1_BR', 'state'), false, 'not on until Done');
+  e2.confirmValve('wgt_MPmp_Pump_1_BR');
   assert.ok(await until(() => s2.getProp('Step', 'value') === 2));
-  assert.equal(s2.getProp('wgt_MP_Pump_1_BR', 'state'), true, 'Done turned it on');
+  assert.equal(s2.getProp('wgt_MPmp_Pump_1_BR', 'state'), true, 'Done turned it on');
   // the Manual Valve Widget: a pop-up with Done (not the click bar), Done opens it
   assert.ok(await until(() => e2.valveList().length === 1 && e2.valveList()[0].name === 'ManualValve_1'));
   assert.equal(e2.valveList()[0].widget, undefined);
@@ -94,13 +94,13 @@ clearTimeout(store._persistTimer);
   assert.ok(await until(() => s2.getProp('Step', 'value') === 5), 'a Switch without .confirmation is set at once');
   assert.equal(s2.getProp('wgt_SW_Plain_BR', 'state'), true);
   // unticked, a Manual Pump is just set
-  s2.config.elements.find(e => e.name === 'wgt_MP_Pump_1_BR').confirmation = false;
-  e2.write('q', 'wgt_MP_Pump_1_BR = false\nStep = 6\n'); e2.start('q');
+  s2.config.elements.find(e => e.name === 'wgt_MPmp_Pump_1_BR').confirmation = false;
+  e2.write('q', 'wgt_MPmp_Pump_1_BR = false\nStep = 6\n'); e2.start('q');
   assert.ok(await until(() => s2.getProp('Step', 'value') === 6));
-  assert.equal(s2.getProp('wgt_MP_Pump_1_BR', 'state'), false);
+  assert.equal(s2.getProp('wgt_MPmp_Pump_1_BR', 'state'), false);
   clearTimeout(s2._persistTimer);
   const { widgetTypeId } = await import('../public/naming.js');
-  assert.equal(widgetTypeId({ type: 'manualPump' }), 'MP', 'a Manual Pump Widget is named wgt_MP_ (Rule 3.14)');
+  assert.equal(widgetTypeId({ type: 'manualPump' }), 'MPmp', 'a Manual Pump Widget is named wgt_MPmp_ (Rule 3.14)');
 }
 console.log('manual valve widget tests passed');
 process.exit(0);

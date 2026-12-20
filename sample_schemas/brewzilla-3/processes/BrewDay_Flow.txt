@@ -339,7 +339,7 @@ if vVLeft <= 15 * vVScale
 		vSMsg = "Boiling. Put the immersion chiller in to sanitize it."
 		wgt_TXT_Step~text_BH = vSMsg
 		place_Chiller = Immersion_Chiller, Brewzilla
-		start "wgt_ALM_Warning_BH"
+		start "wgt_ALM~SB_Warning_BH"
 		vVStep = -1
 	endif
 endif
@@ -357,7 +357,7 @@ Brewzilla_Controls.heat = off
 Brewzilla_Controls.heat2 = off
 Brewzilla_Controls.heat3 = off
 recipe_steps "Boil", "end"
-start "wgt_ALM_Step~alarm_BH"
+start "wgt_ALM~SB_Step~alarm_BH"
 vSHops = skn_rcp_Whirlpool_Hops
 if vSHops == ""
 	vSHops = "none in this Recipe."
@@ -376,7 +376,7 @@ wgt_TXT_Advance~label_BH = "Hops In?"
 wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 481
 wgt_SW_Advance_BH.visible = false
-wgt_ALM_Step~alarm_BH = false
+wgt_ALM~SB_Step~alarm_BH = false
 recipe_steps "Chill", "start"
 //the pump stirs the wort while it chills (a whirlpool)
 open_valve Brewzilla_Pump_Out

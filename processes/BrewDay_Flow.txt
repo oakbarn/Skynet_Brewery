@@ -185,7 +185,7 @@ wgt_TXT_Step~Text~Top_BH.forecolor = ""
 wgt_TXT_Step~Next_BH.backcolor = ""
 wgt_TXT_Step~Next_BH.forecolor = ""
 wgt_TXT_Step~Text~Top_BH = vSMsg
-start "wgt_ALM_Step~alarm_BH"
+start "wgt_ALM~SB_Step~alarm_BH"
 recipe_steps "Heat Strike", "end"
 recipe_steps "Strike", "start"
 [Strike_Water_Ready]
@@ -206,7 +206,7 @@ wgt_SW_Advance_BH.forecolor = "Green"
 wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 105
 wgt_SW_Advance_BH.visible = false
-wgt_ALM_Step~alarm_BH = false
+wgt_ALM~SB_Step~alarm_BH = false
 BM_22_DO@Pump_Pump_BH = false
 BM_24_DO@Valve_E_HLT~out_BH = false
 BM_25_DO@Valve_E_Mash~tun~out_BH = false
@@ -488,7 +488,7 @@ BM_28_DO@Valve_E_To~kettle_BH = false
 BM_34_DO@Valve_E_To~HLT_BH = false
 BM_29_DO@Valve_E_To~fermenter_BH = false
 sleep 1000
-start "wgt_ALM_Step~alarm_BH"
+start "wgt_ALM~SB_Step~alarm_BH"
 vSHops = skn_rcp_First_Wort_Hops
 hop_alert "1st Wort"
 [First_Wort_Hops]
@@ -512,7 +512,7 @@ wgt_SW_Advance_BH.forecolor = "Green"
 wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 301
 wgt_SW_Advance_BH.visible = false
-wgt_ALM_Step~alarm_BH = false
+wgt_ALM~SB_Step~alarm_BH = false
 BM_22_DO@Pump_Pump_BH = false
 BM_24_DO@Valve_E_HLT~out_BH = false
 BM_25_DO@Valve_E_Mash~tun~out_BH = false
@@ -703,7 +703,7 @@ wgt_TXT_Step~Text~Top_BH.forecolor = ""
 wgt_TXT_Step~Next_BH.backcolor = ""
 wgt_TXT_Step~Next_BH.forecolor = ""
 wgt_TXT_Step~Text~Top_BH = vSMsg
-start "wgt_ALM_Step~alarm_BH"
+start "wgt_ALM~SB_Step~alarm_BH"
 [Hot_Break]
 step 1.00022 "Hot_Break"
 gV_Brew_Status = 400
@@ -722,7 +722,7 @@ wgt_SW_Advance_BH.forecolor = "Red"
 wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 401
 wgt_SW_Advance_BH.visible = false
-wgt_ALM_Step~alarm_BH = false
+wgt_ALM~SB_Step~alarm_BH = false
 vVStep = skn_rcp_Boil_Time
 vVStep = vVStep / 60 * vVScale
 wgt_TMR_Step~timer_BH.countdown = true
@@ -751,7 +751,7 @@ if vVLeft <= 15 * vVScale
 		vSMsg = "Boiling. Put the chiller in to sanitize it, and get the fermenter clean, sanitized and ready for the wort."
 		wgt_TXT_Step~Text~Top_BH = vSMsg
 		place_Chiller = Immersion_Chiller, BK_Vessel
-		start "wgt_ALM_Warning_BH"
+		start "wgt_ALM~SB_Warning_BH"
 		vVStep = -1
 	endif
 endif
@@ -772,7 +772,7 @@ stop_hop_alerts
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.visible = false
 BK_Vessel.BM_9_DO@H_Element_Kettle~element_BH = off
-start "wgt_ALM_Step~alarm_BH"
+start "wgt_ALM~SB_Step~alarm_BH"
 [End_Of_Boil]
 step 1.00025 "End_Of_Boil"
 gV_Brew_Status = 480
@@ -791,7 +791,7 @@ wgt_SW_Advance_BH.forecolor = "Red"
 wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 481
 wgt_SW_Advance_BH.visible = false
-wgt_ALM_Step~alarm_BH = false
+wgt_ALM~SB_Step~alarm_BH = false
 vSHops = skn_rcp_Whirlpool_Hops
 if vSHops == ""
 	vSHops = "none in this Recipe."
@@ -889,7 +889,7 @@ BM_28_DO@Valve_E_To~kettle_BH = false
 BM_34_DO@Valve_E_To~HLT_BH = false
 BM_29_DO@Valve_E_To~fermenter_BH = false
 sleep 1000
-start "wgt_ALM_Step~alarm_BH"
+start "wgt_ALM~SB_Step~alarm_BH"
 recipe_steps "Whirlpool and Chill", "end"
 recipe_steps "Transfer to Fermentor", "start"
 [Ready_To_Transfer]
@@ -910,7 +910,7 @@ wgt_SW_Advance_BH.forecolor = "Green"
 wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 601
 wgt_SW_Advance_BH.visible = false
-wgt_ALM_Step~alarm_BH = false
+wgt_ALM~SB_Step~alarm_BH = false
 send_db "wgt_VAL_Post~boil~volume_RE"
 BM_22_DO@Pump_Pump_BH = false
 BM_24_DO@Valve_E_HLT~out_BH = false

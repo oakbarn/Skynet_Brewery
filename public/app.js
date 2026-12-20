@@ -41,7 +41,7 @@ import { HEAT_METHODS, heatSendsPwm, switchedBy, HEAT_SETTINGS, HEAT_MAIN, NEEDS
 import { CAL_KINDS, CAL_TYPES, calSummary, pairsFrom, pairsText, pwmVolts } from './calibrations.js';
 import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { SHIELDS, shieldFits, shieldSave, shieldWarning, RUN_AMPS_TIP } from './unishield.js';      // the BruControl MEGA UniShield (Rule 6.47)
-import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, startTabFor, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, cloneName, cloneNumber, widgetTypeId, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
+import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, startTabFor, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, cloneName, cloneNumber, widgetTypeId, WIDGET_TYPE_IDS, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe, entryMetric, otherUnits, WATER_TAP } from './recipeinterview.js';
 import { useDefaultOf, vesselCountOf, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfFirst, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, buildNameStart, buildNameCheck, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, INCH_FRACTIONS, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_TRY_TIP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, endWords, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, GAS_BURNER_PICS, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, HAND_LIT, HAND_LITS, IGNITER_PICKS, nextExtraProbe, mfPlanOf, onePotFill, onePotStart, PLAN_FIXED, PLAN_FIXED_TIP, vesselBoxClean, processPickRows, processPickMissing, designationPops, importHotVessels, importFermVessels, importVesselWords, importPumpItems, importPumpWords, importPumpOf, importValveItems, importValveWords, importValveWiring, importNoValves, MF_VALVES_MAX, importLeft, importAskFor, importSkyAsk, importFermAsk, importPickAnswers, aioRolesOf, aioPumpOf, aioHasPump, AIO_PUMP_MODEL, startOverDefaults, START_OVER_WARN, START_OVER_PARAS, START_OVER_TIP , mfValvesOf } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
@@ -8084,17 +8084,28 @@ const DEV_TYPES = () => [
   ['weight', 'Weight', amGroup('Devices: weight')],
   ['hydro', 'Hydrometers (Tilt, iSpindel, RAPT Pill …)', amGroup('Devices: hydrometers')],
 ].map(([k, t, rows]) => [k, t, rows.filter(Boolean).map(r => [r[0], typeof r[1] === 'function' ? r[1] : () => addThing(r[1], r[2], r[3], r[0])])]);
+// The Add Widget list in the groups of the Widget list (OakBarn Brewery, 2026-12-20: Widget:Boolean > Switch (SW) ... Widget:Vessel >
+// Wort Grant; Rule 3.14): Boolean, Process, the plain Widgets, Alarms, Override, Manual, Fitting, Equipment, Vessel, then the gGlobals.
+// Each row shows its Type code, the letters in its Suggested Name: "Switch (SW): slide ON, slide OFF".
+const withCode = (t, code) => !code ? t : /^[^(]+ \(.*\)$/.test(t) ? t.replace(/^([^(]+?) \((.*)\)$/, `$1 (${code}): $2`) : `${t} (${code})`;
+const codeRow = (r, code) => [withCode(r[0], code ?? widgetTypeId({ type: r[1], ...(r[3] || {}) })), () => addThing(r[1], r[2], r[3])];
 const WGT_TYPES = () => [
-  ['pictext', 'Pictures and text', [['Picture Widget', () => addThing('picture')], ['Text', () => addText()], ['Label', () => addThing('label')]]],
-  ['dataw', 'Value, Time and DateTime Widgets', Object.entries(DATA_W).map(([t, d]) => [d.menu ?? `${d.word} Widget (shows a ${d.word.toLowerCase()}; a tap sets it)`, () => addThing(t, 'w_' + (d.lbl ?? d.word))])],
-  // Semi_Widgets_Devices (Rule 1.20): the Manual Valve Widget and the Switch, Push Button, Pulse Button and LED
-  ['semi', 'Boolean Widgets (Switch, Slider, Checkbox, buttons, LED) and the Manual Valve', [...amGroup('Boolean Widgets').map(r => [r[0], () => addThing(r[1], r[2], r[3])]),
-    ['Manual Valve Widget (only a click opens or closes it)', () => addIpFit('manualValve')], MANUAL_PUMP_ROW, SUMP_BY_HAND_ROW,
-    ['Tap Water Valve (household hose bib Manual Valve Widget)', () => addIpFit('manualValve', 'tap')]]],
-  ['controls', 'On-screen controls', amGroup('Widgets').filter(r => !['picture', 'label', 'manual'].includes(r[1])).map(r => [r[0], () => addThing(r[1], r[2], r[3])])],
-  ['equipment', 'Equipment (chillers, coils, filters)', EQUIP_ROWS()],
-  ['tcfit', 'TC Pipe Fittings (elbows, tees, crosses, reducers ...)', TC_FIT_ROWS()],
-  ['fittings', 'IPs, couplings and caps', FIT_ROWS()],
+  // Semi_Widgets_Devices (Rule 1.20): the Switch, Slider, Checkbox, Lighted Button, Push Button, Pulse Button and LED (Linked)
+  ['boolean', 'Boolean (Switch, Slider, Checkbox, buttons, LED)', amGroup('Boolean Widgets').map(r => codeRow(r))],
+  ['process', 'Process', amGroup('Widgets').filter(r => r[1] === PROCESS_WIDGET_TYPE).map(r => codeRow(r))],      // Rule 1.31
+  ['plain', 'Value, Text, Label, Time, Timer, Graph, Picture, Audio, Video', [
+    ...['valueWidget', 'codeValueWidget'].map(t => [withCode(DATA_W[t].menu ?? `${DATA_W[t].word} Widget (shows a ${DATA_W[t].word.toLowerCase()}; a tap sets it)`, widgetTypeId({ type: t })), () => addThing(t, 'w_' + (DATA_W[t].lbl ?? DATA_W[t].word))]),
+    [withCode('Text', 'TXT'), () => addText()], [withCode('Label', 'LBL'), () => addThing('label')],
+    ...['timeWidget', 'dateTimeWidget'].map(t => [withCode(`${DATA_W[t].word} Widget (shows a ${DATA_W[t].word.toLowerCase()}; a tap sets it)`, widgetTypeId({ type: t })), () => addThing(t, 'w_' + DATA_W[t].word)]),
+    ...['timer', 'graph', 'picture', 'soundPlayer', VIDEO_TYPE].flatMap(t => amGroup('Widgets').filter(r => r[1] === t).map(r => codeRow(r)))]],
+  ['alarms', 'Alarms', amGroup('Widgets').filter(r => r[1] === 'alarm').map(r => codeRow(r))],      // the Hop Drop Alarm is made by Skynet (Rule 7.12)
+  ['override', 'Override', [[withCode('Override (shows while a Process waits; a click lets it go on)', 'OVR'), () => addOverride()]]],
+  ['manual', 'Manual (you do it by hand)', [[withCode('Manual Valve Widget (only a click opens or closes it)', 'MV'), () => addIpFit('manualValve')],
+    [withCode(MANUAL_PUMP_ROW[0], WIDGET_TYPE_IDS.manualPump), MANUAL_PUMP_ROW[1]], [withCode(SUMP_BY_HAND_ROW[0], WIDGET_TYPE_IDS.manualPump), SUMP_BY_HAND_ROW[1]],
+    [withCode('Tap Water Source Valve (household hose bib Manual Valve Widget)', 'TWV'), () => addIpFit('manualValve', 'tap')]]],
+  ['fittings', 'Fitting (elbows, tees, crosses, reducers, IPs, couplings and caps)', [...TC_FIT_ROWS(), ...FIT_ROWS()]],
+  ['equipment', 'Equipment (chillers, filters, Sparge Arm, Steam Slayer)', EQUIP_ROWS()],
+  ['vessel', 'Vessel (Plain Vessel, Wort Grant)', [['Plain Vessel (a plain stainless pot, then its parts) ...', () => vesselBuilder()], GRANT_ROW]],
   ['gGlobal', 'gGlobal variables', amGroup('gGlobal').map(r => [r[0], () => addThing(r[1], r[2], r[3])])],
 ];
 const VESSEL_ROWS = [['🔨 Build a Vessel (a plain stainless pot, then its parts) ...', () => vesselBuilder()], ['Skynet Vessel Templates (build on them) ...', () => addVessel('widget')], ['Integrated vessel (ready-made) ...', () => addVessel('integrated')],
@@ -8105,8 +8116,10 @@ const VESSEL_ROWS = [['🔨 Build a Vessel (a plain stainless pot, then its part
 // The chillers, the filters and the Wort Grant first, each by its plain name (OakBarn Brewery, 2026-12-13: "No way to add a chiller on
 // the build tab"; "so also a Trub Filter, wort Grant"; Rule 5.50): the Skynet Equipment Templates, with their own pictures and their
 // wort and water IPs, so pipes and hoses join them. The blank kinds follow, where every type and picture is set by hand.
+// no Copper counterflow chiller row: the Counterflow chiller has its Material (OakBarn Brewery, 2026-12-20: "Counter flow has the
+// materials so no copper one", Rule 19.10)
 const EQUIP_NAMED = [['Counterflow chiller', 'Counterflow_Chiller'], ['Counterflow chiller, small', 'Counterflow_Chiller_Small'],
-  ['Copper counterflow chiller', 'Copper_Counterflow_Chiller'], ['Plate chiller', 'Plate_Chiller'], ['Immersion chiller', 'Immersion_Chiller'],
+  ['Plate chiller', 'Plate_Chiller'], ['Immersion chiller', 'Immersion_Chiller'],
   ['Immersion chiller, In and Out on one side', 'Immersion_Chiller_Same_Side'],      // no Copper Coil row: it is the Immersion chiller in Copper (OakBarn Brewery, 2026-12-20: "Get rid of Copper Coil", Rule 19.10)
   ['Trub filter', 'Trub_Filter'], ['Hop Rocket (inline hop filter)', 'Hop_Filter_Inline'], ['Y Strainer', 'Y_Strainer'], ['Bazooka Screen', 'Bazooka_Screen'],
   ['Water filter', 'Water_Filter']];      // the Wort Grant is a Vessel now (Vessels and Templates ➕, Rule 1.12a)
@@ -12998,21 +13011,21 @@ async function addManualPump(pick) {
   const k = pick || await pickModel('2. Pick the pump (a Manual Pump: you switch it by hand)', [...PUMP_MODELS.map(([t, k]) => [t, k, pumpPic(k)]), ['Sump pump', 'sump', SUMP[3].imageOff]]);
   if (!k) return;
   const D = TD(), sump = k === 'sump';
-  const word = sump ? 'Sump ' : 'Pump ';       // a Sump pump's Label starts Sump 1, Sump 2 ... (wgt_MP_Sump~1_BR)
+  const word = sump ? 'Sump ' : 'Pump ';       // a Sump pump's Label starts Sump 1, Sump 2 ... (wgt_MPmp_Sump~1_BR)
   let i = 1; while (draft.elements.some(e => e.type === MANUAL_PUMP_TYPE && e.label === word + i)) i++;
   const e = { type: MANUAL_PUMP_TYPE, subtype: 'pump', label: word + i, workspace: wsName, x: D.x, y: D.y, w: 150, h: 150, ipIn: 'left', ipOut: 'right',
     imageOff: sump ? SUMP[3].imageOff : pumpPic(k), ...(sump ? { imageOn: SUMP[3].imageOn } : { cover: 'None' }), imageOverlay: newOverlay('pump'),
     hideValue: true, tap: 'toggle', onText: 'ON', offText: 'OFF', confirmation: true };
   if (!D.visible) e.visibility = 'hidden';
   centerNew(e); stackNew(e);
-  e.name = widgetSuggestion(e); autoNamed.add(e);       // wgt_MP_Pump~1_BU (Rule 3.14): it follows its Label and Tab
+  e.name = widgetSuggestion(e); autoNamed.add(e);       // wgt_MPmp_Pump~1_BU (Rule 3.14): it follows its Label and Tab
   draft.elements.push(e); sel = { kind: 'el', id: e.name };
   renderWs(); editItem('el', e.name);
 }
 // the Manual Pump Widget's Properties: a Pump Device's (Rule 18.21) without Interface and Port, and its .confirmation switch
 function manualPumpFields(it) {
   const T = DEVICE_TIPS;
-  return [...wgtHead({ name: `How a Process uses it, for example ${it.name || 'wgt_MP_Pump~1_BH'}.state = true: a pop-up asks you to turn it on by hand, and the Process waits for Done. It must be unique.` }),
+  return [...wgtHead({ name: `How a Process uses it, for example ${it.name || 'wgt_MPmp_Pump~1_BH'}.state = true: a pop-up asks you to turn it on by hand, and the Process waits for Done. It must be unique.` }),
     ...PUMP_GRAPHIC_FIELDS(it), ...PUMP_COVER_TOGGLE(it), ...PUMP_OVERLAY(it),
     ['confirmation', '.confirmation (done by hand, then Done)', 'bool', true, false, false, { tip: CONFIRM_TIP }],      // after the Overlay, as on the Hose Bib (Rule 18.50)
     ['x', 'X (Horizontal)', 'num', null, false, false, { tip: T.xy }], ['y', 'Y (Vertical)', 'num', null, false, false, { tip: T.xy }],
@@ -14878,8 +14891,8 @@ function pwmDeviceFields(it, item) {
     PWM_TYPE(it)];
 }
 
-// a new Alarm's Name follows its Label (Rule 18.3): wgt_ALM_Label_TabID (Rule 3.14), until a name of its own is typed
-const almSuggest = (it, label) => widgetSuggestion({ ...it, type: 'alarm', label }, it);      // wgt_ALM_Label_TabID (Rule 3.14)
+// a new Alarm's Name follows its Label (Rule 18.3): wgt_ALM~SB_Label_TabID (Rule 3.14), until a name of its own is typed
+const almSuggest = (it, label) => widgetSuggestion({ ...it, type: 'alarm', label }, it);      // wgt_ALM~SB_Label_TabID (Rule 3.14)
 
 // ---- Temperature Probe Device dialogs (Fritz, 2026-11-05: "Build the Probe Add Dialog Boxes using the Pump Drill down as the
 // Template", Rule 18.26). A plain probe, a Thermowell (Short, Medium, Long) and a probe tee (Instrument Tee, Long Tee) get the Pump's
@@ -17228,7 +17241,7 @@ const INFO = {
     ['Two subclasses', ', picked when it is made and never changed: the Basic Skynet Alarm (the Skynet bell) and the User Alarm (your own pictures).'],
     ['Basic Skynet Alarm layers', ', bottom to top: Layer 4 Back (colored by .back), Layer 3 Fore (the bell, colored by .fore), Layer 2 Set Graphic (a Skynet picture or None), Layer 1 Active overlay (on top while it is active, or None). The bell picture itself is set by Skynet.'],
     ['User Alarm', ': a background picture (Image Path 1; the ⬢ Graphic Dialog has the others), any picture as its Set Graphic, an Active overlay, and a Back color behind them.'],
-    ['Label', ' first, never blank, with Show label, the ⬆ bigger box and the ⬢ Label attributes. A new Alarm\'s Name follows its Label (wgt_ALM_Label_TabID, Rule 3.14).'],
+    ['Label', ' first, never blank, with Show label, the ⬆ bigger box and the ⬢ Label attributes. A new Alarm\'s Name follows its Label: wgt_ALM~SB_Label_TabID for a Basic Skynet Alarm, ALM~USR for a User Alarm, ALM~PH for a Pre-Hop Alarm, ALM~HD for a Hop Drop Alarm (Rule 3.14).'],
     ['Alarm settings', ': Kind of alarm (Brew Flow 1, Hop 2, Pre-Hop 3, General 4, Sound only 5), its timer or Hop Alarm, the sound and Repeat.'],
     ['All Widgets have', ' Position (.x and .y), Size (.width and .height), Visibility (.visible and .hiddenlock), Layer Order (.layer, 1 is on top), Lock and Tab properties.']],
     attributes: [['.active', 'true = the alarm is on'], ['.back', 'Layer 4 on a Basic Skynet Alarm; the color behind a User Alarm'], ['.fore', 'Layer 3, the bell (Basic Skynet Alarm)'], ['.label'], ['.visible'], ['.hiddenlock'],

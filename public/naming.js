@@ -681,8 +681,12 @@ export const cloneNumber = name => +(/_Clone_(\d+)$/.exec(name ?? '')?.[1] ?? 0)
 export const WIDGET_TYPE_IDS = {
   picture: 'PIX', text: 'TXT', label: 'LBL', valueWidget: 'VAL', timeWidget: 'TM', dateTimeWidget: 'DT', timer: 'TMR',
   soundPlayer: 'AUD', switch: 'SW', pushButton: 'PB', pulseButton: 'PL', led: 'LED', manualValve: 'MV', tapValve: 'TWV',
-  alarm: 'ALM', override: 'OVR', graph: 'GPH',      // the Graph Widget (was Chart, CHT; Rule 1.26; its type was chart)
+  alarm: 'ALM~SB', override: 'OVR', graph: 'GPH',      // the Graph Widget (was Chart, CHT; Rule 1.26; its type was chart)
 };
+// the Alarm Widget's four subclasses each have their own Type (OakBarn Brewery, 2026-12-20: "ALM_SB becomes ALM~SB"): the ~ keeps one
+// underscore between the parts of wgt_Type_Label_TabID. An Alarm saved before the subclasses is a Basic Skynet Alarm.
+export const ALARM_CLASS_IDS = { basic: 'ALM~SB', user: 'ALM~USR', prehop: 'ALM~PH', hopdrop: 'ALM~HD' };
+export const alarmTypeId = e => ALARM_CLASS_IDS[e?.alarmClass] || ALARM_CLASS_IDS.basic;
 // the Video Widget (OakBarn Brewery, 2026-12-17, Rule 7.28): wgt_VID_Intro_BH. Added on its own line, like the Manual Pump Widget below.
 Object.defineProperty(WIDGET_TYPE_IDS, 'videoWidget', { value: 'VID', enumerable: false });
 // the Type of a Widget: by its type (an element) or its kind (a Text, an Override); a Manual Valve is an IP fitting (tap: a Tap
@@ -692,16 +696,27 @@ export function widgetTypeId(e, tap = false) {
   if (e.fitting === 'manualValve') return tap ? WIDGET_TYPE_IDS.tapValve : WIDGET_TYPE_IDS.manualValve;
   if (e.cloneId || e.cloneOf) return '';
   if (e.type === 'codeValueWidget') return 'CV';
+  if (e.type === 'alarm') return alarmTypeId(e);      // ALM~SB, ALM~USR, ALM~PH, ALM~HD
   if (e.type === 'switch' && BOOL_STYLE_IDS[e.boolStyle]) return BOOL_STYLE_IDS[e.boolStyle];      // a Slider, Checkbox or Lighted Button (Rule 1.20)      // the Code Value Widget (OakBarn Brewery, 2026-11-08, Rule 1.27)
   return WIDGET_TYPE_IDS[e.type] || WIDGET_TYPE_IDS[e.kind] || '';
 }
-// the Manual Pump Widget (Rule 5.15a, public/confirm.js): wgt_MP_Pump~7_BR. Added on its own line (not listed with the others, so
+// the Manual Pump Widget (Rule 5.15a, public/confirm.js): wgt_MPmp_Pump~7_BR (it was MP; OakBarn Brewery, 2026-12-20: "Camel Code allowed"). Added on its own line (not listed with the others, so
 // the Widget Type count the other open changes check stays as it is); it works the same as the codes above.
-Object.defineProperty(WIDGET_TYPE_IDS, 'manualPump', { value: 'MP', enumerable: false });
+Object.defineProperty(WIDGET_TYPE_IDS, 'manualPump', { value: 'MPmp', enumerable: false });
 // the Process Widget (OakBarn Brewery, 2026-11-09, Rule 1.31, public/processwidget.js): wgt_PSW_Mash~Steps_BR. On its own line too.
 Object.defineProperty(WIDGET_TYPE_IDS, 'processWidget', { value: 'PSW', enumerable: false });
 // the Boolean sub-Widgets that are a Switch inside (OakBarn Brewery, 2026-11-09, Rule 1.20, public/semi.js): wgt_SLD_Stir_BR
 export const BOOL_STYLE_IDS = { slider: 'SLD', checkbox: 'CHK', lighted: 'LTB' };
 export function suggestWidgetName({ code, label, tab } = {}) {
   return ['wgt', code, parseLabel(label), tab].map(x => String(x ?? '').trim()).filter(Boolean).join('_');
+}
+// The Widget Type codes of 2026-12-20 (Rule 3.14; OakBarn Brewery: his Widget list, "Yes" to renaming once on load): a Widget whose
+// name still has an old Type gets the new one, the rest of its name as it was: wgt_ALM~HD_Hop~Alerts_BH -> wgt_ALM~HD_Hop~Alerts_BH,
+// wgt_MP_Pump~1_BR -> wgt_MPmp_Pump~1_BR (a Hop Alarm made before the Hop Drop Alarm becomes one, lib/processwidgets.js, so it gets
+// ALM~HD). Returns the new name, or '' when it has none. lib/store.js runs it once per Schema.
+const OLD_WIDGET_CODES = [[/^wgt_ALM_/, e => e?.type === 'alarm' && (e.kind === 'hop' ? ALARM_CLASS_IDS.hopdrop : alarmTypeId(e))], [/^wgt_MP_/, e => e?.type === 'manualPump' && WIDGET_TYPE_IDS.manualPump]];
+export function newWidgetCodeName(e) {
+  const n = String(e?.name ?? '');
+  for (const [re, code] of OLD_WIDGET_CODES) { const c = re.test(n) && code(e); if (c) return n.replace(re, `wgt_${c}_`); }
+  return '';
 }

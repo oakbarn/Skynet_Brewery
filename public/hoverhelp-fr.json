@@ -1257,7 +1257,7 @@
  "The other pins are set in its properties.": "Les autres broches se règlent dans ses Properties.",
  "Pick an existing {0}: it is built into the vessel and keeps its name and Port. Or add a new one. One already built into a vessel (the Three Vessel sample's too) is not listed: it stays in its own vessel.": "Choisissez un {0} existant : il est construit dans la cuve et garde son nom et son Port. Ou ajoutez-en un nouveau. Un qui est déjà construit dans une cuve (celui de l'exemple Three Vessel aussi) n'est pas listé : il reste dans sa propre cuve.",
  "Pick what cools the beer (a freezer or fridge on a relay, a glycol pump or a glycol valve), or add a new one. It is built in and keeps its name and Port; the Fermentor Control turns it on and off. A Process calls it {0}.Name.": "Choisissez ce qui refroidit la bière (un congélateur ou un frigo sur un relais, une pompe à glycol ou une vanne à glycol), ou ajoutez-en un nouveau. Il est construit dedans et garde son nom et son Port ; le Fermentor Control l'allume et l'éteint. Un Process l'appelle {0}.Name.",
- "wgt_MP_Pump~1_BH": "wgt_MP_Pump~1_BH",
+ "wgt_MPmp_Pump~1_BH": "wgt_MPmp_Pump~1_BH",
  "How a Process uses it, for example {0}.state = true: a pop-up asks you to turn it on by hand, and the Process waits for Done. It must be unique.": "Comment un Process l'utilise, par exemple {0}.state = true : une fenêtre vous demande de l'allumer à la main, et le Process attend Done. Il doit être unique.",
  "Manual Pump": "Manual Pump",
  "Set on the driver with its MS pins or switches; must match.": "Réglé sur le driver avec ses broches ou interrupteurs MS ; doit correspondre.",
@@ -2526,5 +2526,8 @@
  "Group Type: none (nothing is joined to it yet).": "Group Type : aucun (rien n'y est encore joint).",
  "{0} with its IPs: moves as one, no editing": "{0} avec ses IPs : se déplace d'un bloc, sans modification",
  "Vessels and Templates ➕: Vessels (Kettle, HLT, MLT, Wort Grant ...), Skynet Templates and your own, like a Manifold from a grid. Pick one and it is made on the 🔨 Build Tab": "Vessels and Templates ➕ : des cuves (Kettle, HLT, MLT, Wort Grant ...), les Templates Skynet et les vôtres, comme un Manifold from a grid. Choisissez-en un et il est fait sur le 🔨 Build Tab",
- "This {0} and its IPs are a {1}: they move as one and can't be edited. Switch off {2} to edit, move or delete them.": "Ce {0} et ses IPs sont un {1} : ils bougent ensemble et ne peuvent pas être modifiés. Coupez {2} pour les modifier, les déplacer ou les supprimer."
+ "This {0} and its IPs are a {1}: they move as one and can't be edited. Switch off {2} to edit, move or delete them.": "Ce {0} et ses IPs sont un {1} : ils bougent ensemble et ne peuvent pas être modifiés. Coupez {2} pour les modifier, les déplacer ou les supprimer.",
+ "Switch, Slider, Checkbox, buttons, LED.": "Interrupteur, curseur, case à cocher, boutons, LED.",
+ "Elbows, tees, crosses, reducers, IPs, couplings and caps.": "Coudes, tés, croix, réducteurs, IP, raccords et bouchons.",
+ "Chillers, filters, Sparge Arm, Steam Slayer.": "Refroidisseurs, filtres, bras de rinçage, Steam Slayer."
 }
