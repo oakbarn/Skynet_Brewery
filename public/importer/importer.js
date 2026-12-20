@@ -903,8 +903,10 @@ function tell(title, html, { skip = false } = {}) {
 // ---- The Widget pages (OakBarn Brewery, 2026-11-08: "After Your Tabs, add pages for all Widgets, with a category for each Skynet Widget
 // type. Import all BruControl Application Elements ... as Skynet equivalent Widgets"): first every Skynet Widget type and what came in
 // as one, then a page for each kind found, with the same Display Name, tick, Label and Show columns as the items.
-const SKYNET_WIDGETS = [['Timer Widget', 'Timer'], ['Alarm Widget', 'Alarm'], ['Boolean Widget', 'Toggle Switch'], ['Button Widget', 'Button'], [PROCESS_WIDGET_WORD, 'Script'], ['Value Widget', ''],
-  ['Graph Widget', 'Graph (Chart)'], ['Time Widget', ''], ['DateTime Widget', ''],
+// every Widget that comes from a BruControl Element first, then the New in Skynet ones (OakBarn Brewery, 2026-12-20: "order all the
+// BruControl first")
+const SKYNET_WIDGETS = [['Timer Widget', 'Timer'], ['Alarm Widget', 'Alarm'], ['Boolean Widget', 'Toggle Switch'], ['Button Widget', 'Button'], [PROCESS_WIDGET_WORD, 'Script'],
+  ['Graph Widget', 'Graph (Chart)'], ['Value Widget', ''], ['Time Widget', ''], ['DateTime Widget', ''],
   ['Code Value Widget', ''], ['Text Widget', ''], ['Label Widget', ''], ['Picture Widget', ''], ['Sound Player Widget', ''], ['Video Widget', ''], ['Manual Valve Widget', ''],
   ['Manual Pump Widget', ''], ['Override button Widget', '']];
 const widgetKeep = e => (state.keepTabs ?? new Set(state.r.tabs.map(t => t.name))).has(e.tab);
