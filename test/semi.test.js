@@ -112,4 +112,6 @@ console.log('semi ok');
 await import('./boolwidget.test.js');
 // the Lighted Button Style and the Advance Lamp (Rule 1.20, 2026-12-19)
 await import('./advancelamp.test.js');
+// an LED linked to a Boolean Widget (Rule 1.20, 2026-12-20)
+await import('./ledlink.test.js');
 process.exit(0);

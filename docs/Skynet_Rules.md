@@ -218,6 +218,17 @@ Button gives the Device one 100 ms ON; one that only follows its Device shows ON
 has no device_controlled** (only a click turns it, Rule 5.15). `.device_controlled` is read only in a Process; a deleted Device puts
 it back to None and a renamed one is followed. From outside (.API, Rule 6.14) one with a Device controlled can be changed only when
 that Device is Get and Put too. (thread "Create the Semi_Widgets_Devices class", Help 112)
+**An LED's Linked Device** (OakBarn Brewery, 2026-12-20: "Is there a reason we could not link it to a different Boolean Widget as
+well?"; "LED linked to a Device or a different Boolean Widget that is Not an LED Type"; "The DDLB for a Link needs to have None (Process
+Only) as the default and list all other Boolean Widgets, and devices with On Off and Gas Burners and Heating Elements"; "Can it tell if
+a Process is running?" "Yes"): an **LED**'s list starts on **None (Process Only)** (only a Process sets it) and lists, in groups,
+**Devices with ON / OFF**, **Heating Elements** (and the Duty Cycle, Hysteresis, PID and Deadband controls), **Gas Burners**,
+**Boolean Widgets** that are **not an LED** (Switch, Slider, Checkbox, Lighted Button, Push Button, Pulse Button), **Process Switches** and
+**Processes**. A Device: the two follow each other, as above. A Boolean Widget: the LED **follows it one way only**; setting the LED (a
+Process, .API) changes only the LED, never the Widget or the Widget's own Linked Device, so no loop can happen. A Process Switch or a
+Process: the LED is **ON while that Process runs** (Running or Waiting) and OFF when it is stopped or stopped on an error; a renamed
+Process is followed. Never itself and never another LED. The Switch, Slider, Checkbox, Lighted Button, Push Button and Pulse Button stay
+linked to Devices only. (thread "Link an LED to another Boolean Widget", Help 112)
 **Slider on top (Layer 1)** (OakBarn Brewery, 2026-11-20, Panel Update 8, item 18: "Switch Widget. It should be able to be clicked to toggle on but have a [slider] as
 layer one that also works"): a plain Switch has a **Slider on top (Layer 1)** switch (Off to start). On, the green Slider is drawn on
 top of the Switch in its top right corner and turns green while ON; one click on the Slider, or anywhere else on the Switch, turns it
@@ -9690,6 +9701,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-20: Rule 1.20 changed (OakBarn Brewery: "LED linked to a Device or a different Boolean Widget that is Not an LED Type"): an LED's Linked Device list starts on None (Process Only) and also lists Heating Elements, Gas Burners, the Boolean Widgets that are not an LED (followed one way only), Process Switches and Processes (ON while that Process runs); never itself or another LED; the other Boolean Widgets stay Device only. Help 112 (and French). Checked against both programs: Panel only (the Importer links only Toggle Switches to Devices).
 - 2026-12-20: Rule 16.1 built: Brew Process list Transfer to Fermentor, Clean, Ferment (pitch + airlock in Transfer, final gravity / bottle or keg / clean the fermenter in Ferment); Standard Brew Day steps in the 3 Vessel sample (Heat Strike Start, Start Brew Day, sparge heat after the grain, fermenter ready in the boil, Airlock), with a catch-up for a shipped BrewDay_Flow. Help 100 EN/FR.
 - 2026-12-20: Rule 16.1 changed (OakBarn Brewery: "Clean goes after the Wort is in the Fermentor and if a Fermentor Process, after Kegging or Bottling. Last step of the Hot Side and last step of Fermenting"): "Clean is always last" becomes "Clean is the last step of each side"; the list order is now ... Transfer to Fermentor, Clean, Ferment.
 - 2026-12-19: Rules 17.1 and 17.10 changed (OakBarn Brewery, his Recipe > MASH markup: "not mandatory"): Recipe temperature boxes have orange tops (they were red, which reads as mandatory); red tops stay only on a box to fill (a hop's Actual AAU). MASH: heading Mash Template, blue Create New Template button at the top (a new Mash Profile copied from the one picked), Copy into this Recipe renamed Use in this Recipe, the Template's notes moved to the line at the bottom; no MASH box is mandatory. Help 99 (and French). Checked against both programs: Panel only (the Importer has no Recipe tabs).

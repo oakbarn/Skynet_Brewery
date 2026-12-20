@@ -58,7 +58,21 @@ Choisissez un Device et les deux **se suivent, comme un Clone** :
 
 **Seuls les Devices qui ont un état ON / OFF sont listés :** les pompes, les vannes et les autres sorties on/off qu'un Process peut commander, et les commandes
 de chauffage (Duty Cycle, Hysteresis, PID), qui comptent comme ON tant qu'elles sont **Enabled** (Règle 7.9). Pas listés : un Device **Manual valve**
-(on la tourne à la main et un Process attend son Done), une **entrée** (elle est lue depuis sa carte), et les autres Widgets.
+(on la tourne à la main et un Process attend son Done), une **entrée** (elle est lue depuis sa carte), et les autres Widgets (sauf pour la LED, voir plus bas).
+
+### À quoi une LED peut être liée {#what-an-led-can-be-linked-to}
+
+La liste Linked Device d'une **LED** commence sur **None (Process Only)** : seul un Process l'allume ou l'éteint. La liste a ces groupes :
+
+- **Devices with ON / OFF**, **Heating Elements** et **Gas Burners** : la LED et le Device se suivent l'un l'autre, comme plus haut.
+- Les **Boolean Widgets** qui **ne sont pas une LED** (Switch, Slider, Checkbox, Lighted Button, Push Button, Pulse Button), et les **Process Switches**.
+  La LED ne fait que **suivre** un Switch, Slider, Checkbox, Lighted Button, Push Button ou Pulse Button : elle s'allume tant que ce Widget
+  est ON. Elle ne change jamais le Widget : un Process qui règle la LED ne change que la LED, jusqu'au prochain changement du Widget. Si ce
+  Widget a son propre Linked Device, la LED montre aussi ce Device. Un Pulse Button n'est ON que 100 ms : une LED liée à lui ne fait que clignoter.
+- Un **Process Switch** ou un de vos **Processes** : la LED s'allume tant que ce Process tourne (Running ou Waiting) et s'éteint quand il
+  s'arrête. Si le Process change de nom, la LED le suit.
+
+Une LED ne peut pas être liée à elle-même ni à une autre LED, et les autres Widgets Boolean restent liés seulement à des Devices.
 
 Plusieurs Widgets Boolean peuvent être liés au même Device ; ils le suivent tous. Si le Device est supprimé, Linked Device revient
 à None. S'il est renommé, Linked Device suit le nouveau nom.

@@ -4,12 +4,15 @@
 //   Switch                slides ON, slides OFF (a tap)
 //   Push Button           ON only while held, OFF when let go (Rule 1.9)
 //   Pulse Button          one 100 ms ON per tap (Rule 1.9)
-//   LED                   a light that shows its .state; set by a Process or by its Device controlled (a tap does nothing)
+//   LED                   a light that shows its .state; set by a Process or by its Device controlled (a tap does nothing); its
+//                         Linked Device may also be a Boolean Widget that is not an LED, which it follows one way only
 // Switch, Push Button, Pulse Button and LED have device_controlled (None to start). When it names a Device, the two follow each
 // other like a Clone: the Switch slid ON turns the Device ON, and the Device turned OFF (on its own Tab, by a Process, by the
 // Brain) slides the Switch OFF. Only a Device with an ON / OFF state can be picked: a digital output, pump or valve a Process can
 // switch, or a heater control (Duty Cycle, Hysteresis, PID), which is ON while Enabled (Rule 7.9). Used by lib/store.js and the
 // browser (public/app.js).
+import { isProcessWidget } from './processwidget.js';
+import { isGasBurner } from './flameout.js';
 export const SEMI_CLASS = 'Semi_Widgets_Devices';
 // element type -> what it is called, and how a tap works
 export const SEMI_KINDS = {
@@ -36,12 +39,60 @@ export function onOffProp(el) {
 export const canControl = el => !!onOffProp(el);
 // The Devices a device_controlled dropdown offers, by name (None comes first in the dropdown)
 export const controllableNames = elements => (elements ?? []).filter(canControl).map(e => e.name).sort((a, b) => a.localeCompare(b));
+// An LED may also be linked to a Boolean Widget that is not an LED (OakBarn Brewery, 2026-12-20: "LED linked to a Device or a
+// different Boolean Widget that is Not an LED Type"), a Process Widget (Process Switch) or a Process itself ("Can it tell if a Process is
+// running?" "Yes"). An LED can't be tapped, so it only follows that one, one way: no loop. Never another LED and never itself. A Switch,
+// Push Button or Pulse Button stays Device only. A Process Widget or a Process: the LED is ON while that Process runs (or waits).
+export const widgetLinkable = (led, w) => led?.type === 'led' && !!w && w.name !== led.name && ((hasDeviceControlled(w) && w.type !== 'led') || isProcessWidget(w));
+export const isWidgetLink = (el, target) => widgetLinkable(el, target);
+// The Boolean Widgets an LED's Linked Device dropdown also offers, by name (Process Widgets with them: they are Process Switches)
+export const linkableWidgetNames = (led, elements) => led?.type !== 'led' ? [] : (elements ?? []).filter(w => widgetLinkable(led, w)).map(e => e.name).sort((a, b) => a.localeCompare(b));
+// An LED's dropdown groups (OakBarn Brewery, 2026-12-20: "None (Process Only) as the default and list all other Boolean Widgets, and
+// devices with On Off and Gas Burners and Heating Elements"): [group, names]. processNames: every Process on the Brain.
+export const LED_NONE = 'None (Process Only)';
+export function ledLinkGroups(led, elements, processNames = []) {
+  const els = elements ?? [], devs = els.filter(canControl), by = f => devs.filter(f).map(e => e.name).sort((a, b) => a.localeCompare(b));
+  const heat = e => HEATER_CONTROLS.includes(e.type) || (e.type === 'digitalOut' && e.subtype === 'element' && !isGasBurner(e));
+  const taken = new Set(els.map(e => e.name));
+  return [
+    ['Devices with ON / OFF', by(e => !heat(e) && !isGasBurner(e))],
+    ['Heating Elements', by(heat)],
+    ['Gas Burners', by(isGasBurner)],
+    ['Boolean Widgets', linkableWidgetNames(led, els).filter(n => !isProcessWidget(els.find(e => e.name === n)))],
+    ['Process Switches', linkableWidgetNames(led, els).filter(n => isProcessWidget(els.find(e => e.name === n)))],
+    ['Processes', [...new Set(processNames ?? [])].filter(n => n && !taken.has(n)).sort((a, b) => a.localeCompare(b))],
+  ].filter(([, ns]) => ns.length);
+}
+// What an LED linked to a Process Widget or a Process shows: the Process it watches, or '' (elements: the layout; procs: Process names)
+export function ledProcessOf(led, byName, procs) {
+  if (led?.type !== 'led') return '';
+  const n = controlledName(led); if (!n) return '';
+  const t = byName.get(n);
+  if (t) return isProcessWidget(t) && t.name !== led.name ? String(t.process ?? '').trim() : '';
+  return procs.has(n) ? n : '';
+}
+// Every LED that follows a Process (by a Process Widget or by name) and whether it should be ON now. list: lib/engine.js list()
+export function ledProcessStates(elements, list) {
+  const byName = new Map((elements ?? []).map(e => [e?.name, e])), procs = new Set((list ?? []).map(s => s.name));
+  const running = new Set((list ?? []).filter(s => s?.state === 'running').map(s => s.name));
+  const out = [];
+  for (const el of elements ?? []) { const p = ledProcessOf(el, byName, procs); if (p) out.push([el.name, running.has(p)]); }
+  return out;
+}
+// A Process got a new name: every LED linked to it by name follows. Returns how many.
+export function followProcessRenameLed(elements, from, to) {
+  let n = 0;
+  const names = new Set((elements ?? []).map(e => e?.name));
+  for (const el of elements ?? []) if (el?.type === 'led' && controlledName(el) === from && !names.has(from)) { el.deviceControlled = to; n++; }
+  return n;
+}
 // "" / "None" / missing = None
 export const controlledName = el => { const n = String(el?.deviceControlled ?? '').trim(); return n && n.toLowerCase() !== 'none' ? n : ''; };
 
 // Checks the device_controlled of every Semi_Widgets_Device in a layout: a name that is not a Device with an ON / OFF state
 // is an error (a Device deleted since is put back to None, with a note). Returns { errors, cleared }.
-export function checkControlled(elements) {
+export function checkControlled(elements, processNames) {
+  const procs = new Set(processNames ?? []);
   const byName = new Map((elements ?? []).map(e => [e?.name, e]));
   const errors = [], cleared = [];
   for (const el of elements ?? []) {
@@ -50,7 +101,10 @@ export function checkControlled(elements) {
     if (!hasDeviceControlled(el)) { delete el.deviceControlled; continue; }
     if (!n) { delete el.deviceControlled; continue; }
     const d = byName.get(n);
+    if (!d && el.type === 'led' && procs.has(n)) continue;      // an LED following a Process
     if (!d) { cleared.push([el.name, n]); delete el.deviceControlled; continue; }
+    if (widgetLinkable(el, d)) continue;
+    if (el.type === 'led' && hasDeviceControlled(d)) { errors.push(`"${el.name}": an LED can't be linked to ${d.name === el.name ? 'itself' : `another LED ("${n}")`}`); continue; }
     if (!canControl(d)) errors.push(`"${el.name}": Device controlled "${n}" has no ON / OFF state a ${SEMI_KINDS[el.type].title} can switch`);
   }
   return { errors, cleared };

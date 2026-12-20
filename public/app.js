@@ -52,7 +52,7 @@ import { fileOf, folderOf, joinPath, pickLabel, isSkynetMedia, mediaDefaults, is
 import { VAR_KINDS, isVarKind, samplesToAdd } from './gkinds.js';
 import { TIME_FORMATS, DATETIME_FORMATS, formatChoices, formatTime, formatDateTime } from './timeformat.js';
 import { cleanApiName, apiNameProblem, apiNameOwner, apiNameItems, apiFromLabel, tabHasVoice, tabVoiceDefault, tabVoiceOf, tabVoiceProblem, voiceFixList } from './apiname.js';
-import { SEMI_KINDS, SEMI_CLASS, controllableNames, BOOL_CLASS, boolStyleOf, boolStyleName, boolStyleTip, SWITCH_LOOKS } from './semi.js';
+import { SEMI_KINDS, SEMI_CLASS, controllableNames, ledLinkGroups, LED_NONE, BOOL_CLASS, boolStyleOf, boolStyleName, boolStyleTip, SWITCH_LOOKS } from './semi.js';
 import { STOVE_GALLONS, stoveAspect, stovePic } from './stovetop.js';      // the Stove Top Vessel (Rule 19.7)
 import { ICECAN_SIZE, ICECAN_FLOW, iceCanPic } from './icecan.js';      // the Ice Water Can (Rule 19.8)
 import { reportDialog } from './report.js';      // 🐞 Report a problem (Rule 2.61)
@@ -15159,7 +15159,7 @@ const semiWidgetFields = (type, it) => {
     ...(bs === 'lighted' ? [['lightedStyle', 'Button Style', 'sel', LIGHTED_STYLES, false, false, { tip: 'Button: the lamp in its box, with ON / OFF words. Lamp only: just the round lamp, no box and no words. A tap on it turns it ON or OFF either way. Picking Lamp only turns the Label off; Label Visible brings it back.' }]] : []),
     ...(led || drawn ? [] : [['imageOff', 'Picture', 'path', null, false, false, { tip: 'Its picture when OFF. The ⬢ beside it holds the picture when ON.', attr: SEMI_PIC_POP }]]),
     ['imageOverlay', 'Overlay', 'gpick', 'overlays', false, false, { tip: SEMI_OVERLAY_TIP, dbPop: true }],
-    ['deviceControlled', 'Linked Device', 'devctl', null, false, false, { tip: `${k.title}: a ${BOOL_CLASS} (a Widget with an ON / OFF state). With a Linked Device it acts like a Clone of that Device: the two follow each other. ${drawn ? boolStyleTip(bs) : SEMI_TIP[type]} Only Devices with an ON / OFF state are listed (a heater is ON while Enabled); a Manual valve and an input are not. None: it only shows its own state.` }],
+    ['deviceControlled', 'Linked Device', 'devctl', null, false, false, { tip: led ? `What the LED shows. None (Process Only): only a Process turns it ON or OFF. A Device (an ON / OFF output, a Heating Element or a Gas Burner): the two follow each other, so a Process that sets the LED switches the Device too. A Boolean Widget (Switch, Slider, Checkbox, Lighted Button, Push Button, Pulse Button): the LED only follows it and lights while it is ON. A Process Switch or a Process: the LED lights while that Process runs.` : `${k.title}: a ${BOOL_CLASS} (a Widget with an ON / OFF state). With a Linked Device it acts like a Clone of that Device: the two follow each other. ${drawn ? boolStyleTip(bs) : SEMI_TIP[type]} Only Devices with an ON / OFF state are listed (a heater is ON while Enabled); a Manual valve and an input are not. None: it only shows its own state.` }],
     ['onText', 'Text when on', 'text', null, false, false, { tip: 'The words it shows while ON. The ⬢ beside it holds the words while OFF.', attr: SEMI_TEXT_POP }],
     ...(type === 'switch' && !drawn ? [['sliderLayer', 'Slider on top (Layer 1)', 'bool', null, false, false, { tip: 'On: the green Slider shows on top of the Switch, in its top right corner, and turns green while ON. A click on the Slider, or anywhere else on the Switch, turns it ON or OFF.' }]] : []),      // Panel Update 8
     ...(['switch', 'led'].includes(type) ? [['confirmation', '.confirmation (done by hand, then Done)', 'bool', false, false, false, { tip: CONFIRM_TIP }]] : []),
@@ -16441,9 +16441,13 @@ function fieldOne([key, label, kind, opts, rerender], obj) {
     ...(v && !(S.config.devices || []).some(d => d.name === v) ? [h('option', { value: v, selected: true, class: 'devNoIface' }, `⚠ No Interface (${v} was removed)`)] : []),
 ...(S.config.devices || []).map(d => h('option', { value: d.name, ...(d.name === v ? { selected: true } : {}) }, ifaceIdOf(d.name) ? `${ifaceIdOf(d.name)}: ${d.name}` : d.name)),      // Fritz, 2026-11-04: "Interface ID: Interface Name", e.g. BM: Brewery Mega
     ...(String(opts).startsWith('addnew') && can('admin') ? [h('option', { value: ADD_IFACE }, '➕ Add new Interface…')] : []));      // Fritz, 2026-10-27: opens the Add Interface pop-up
-  else if (kind === 'devctl') input = h('select', { 'data-k': key, 'data-kind': 'elem', title: PICK_TIP }, h('option', { value: '' }, 'None'),
-    ...controllableNames((draft || S.config).elements).map(n => h('option', { value: n, ...(n === v ? { selected: true } : {}) }, n)),
-    ...(v && !controllableNames((draft || S.config).elements).includes(v) ? [h('option', { value: v, selected: true }, v + ' (no ON / OFF state: pick another)')] : []));
+  else if (kind === 'devctl') {      // an LED: None (Process Only), then Devices, Heating Elements, Gas Burners, Boolean Widgets and Processes in their own groups (OakBarn Brewery, 2026-12-20)
+    const els = (draft || S.config).elements, opt = n => h('option', { value: n, ...(n === v ? { selected: true } : {}) }, n), led = obj?.type === 'led';
+    const groups = led ? ledLinkGroups(obj, els, (S.scripts || []).map(x => x.name)) : [['', controllableNames(els)]], all = groups.flatMap(([, ns]) => ns);
+    input = h('select', { 'data-k': key, 'data-kind': 'elem', title: PICK_TIP }, h('option', { value: '' }, led ? LED_NONE : 'None'),
+      ...(led ? groups.map(([g, ns]) => h('optgroup', { label: g }, ...ns.map(opt))) : all.map(opt)),
+      ...(v && !all.includes(v) ? [h('option', { value: v, selected: true }, v + (led ? ' (not on the list: pick another)' : ' (no ON / OFF state: pick another)'))] : []));
+  }
   else if (kind === 'onsrc') input = h('select', { 'data-k': key, 'data-kind': 'elem', title: PICK_TIP, ...(rerender === true ? { 'data-rerender': '1' } : {}) }, h('option', { value: '' }, 'None (a still picture)'),
     ...onSources(obj.name).filter(([, ns]) => ns.length || v).map(([g, ns]) => h('optgroup', { label: g }, ...ns.map(n => h('option', { value: n, ...(n === v ? { selected: true } : {}) }, n)))),
     ...(v && !onSources(obj.name).some(([, ns]) => ns.includes(v)) ? [h('option', { value: v, selected: true }, v + ' (not on / off)')] : []));

@@ -154,7 +154,7 @@ Main value: **`.state`**, On / Off.
 
 | Attribute | What it does |
 |---|---|
-| `.device_controlled` | R. The Device it follows (set in its Properties). |
+| `.device_controlled` | R. What it follows (set in its Properties, Rule 1.20): a Device (both ways), a Boolean Widget that is not an LED (one way only), or a Process Switch or Process (ON while it runs). None = only a Process sets it. |
 
 ### Manual Pump Widget (`manualPump`, Rule 1.28)
 
