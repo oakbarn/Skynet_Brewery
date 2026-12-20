@@ -5200,6 +5200,8 @@ and 5v I do").
   analog sensor (voltage divider, 3.3 V sensor or ADS1115), 3 a relay output (many 5 V relay modules do not switch from 3.3 V; the
   electrical warning, Rule 6.20, follows it). Then the brewer decides (one warning is enough). 5 V and 3.3 V boards may be mixed: each
   board is its own Interface, and the warnings go by the board each Device is on.
+  No 3.3 V warning for a Port that the Importer's file had used on that same board: the brewer's relay or SSR already switched from it
+  in BruControl (OakBarn Brewery, 2026-12-20: "yes skip"). Ports the file did not use, and every other warning, stay as they are.
 - **The BruControl Import** picks the Board from BruControl's board type for every board in the list (Grand Central, Feather M0,
   ESP8266, Due, Uno ...); any other is left "(pick the board)".
 - **Firmware**: the Skynet program on the board is written and tested for the Mega. The shared firmware for the other boards (Rule

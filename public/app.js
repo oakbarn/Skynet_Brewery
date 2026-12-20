@@ -8607,7 +8607,8 @@ function portError(e, self, wired = false) {      // wired: the Port the Importe
   if (b?.warn && !(wired && b.pin) && !portOk(b.warn + `\n\nOK = use pin ${pin} anyway.  Cancel = go back and pick another pin.`)) return b.pin ? `Pick another pin, for example pin ${b.pin}.` : 'Pick another pin.';
   // the 3.3 V warnings (Rule 6.35): once, when the Device is put on a Port of a 3.3 V board (not again for a Device already saved there)
   const lv = lowVoltWarning(e, S.config.devices), saved = S.config.elements.some(x => x.name === e.name && x.device === e.device && samePin(x.channel, e.channel));
-  if (lv && !saved && !portOk(lv + '\n\nOK = go on.  Cancel = go back.')) return 'Pick another Port or Interface, or change the wiring first.';
+  // a Port the Importer's file had for it already ran its Device on this board in BruControl: no 3.3 V warning (OakBarn Brewery, 2026-12-20: "yes skip")
+  if (lv && !saved && !wired && !portOk(lv + '\n\nOK = go on.  Cancel = go back.')) return 'Pick another Port or Interface, or change the wiring first.';
   // a BruControl MEGA UniShield driver output (Rule 6.47): once, when the Device is put there or its Invert or Running amps change
   const sw = shieldWarning(e, S.config.devices), was2 = S.config.elements.find(x => x.name === e.name);
   if (sw && !(saved && was2 && shieldWarning(was2, S.config.devices) === sw) && !portOk(sw + '\n\nOK = go on.  Cancel = go back.')) return 'Untick Invert, or put it on a relay, first.';
@@ -8741,12 +8742,19 @@ function buildPortPop(dv, problem, ports, board) {
     document.body.append(d); d.showModal(); (anyway || sel).focus();
   });
 }
+// The 3.3 V warning (Rule 6.35) is not given for a Port the Importer's file had used on that same board: the brewer's relay or SSR already
+// switched from it in BruControl, so the warning tells nothing new (OakBarn Brewery, 2026-12-20: "yes skip"). Other warnings stay.
+function importedPort(dv) {
+  const ip = importPortsClean(S.config.brewDefaults?.importPorts), ch = String(dv?.channel ?? '');
+  return ch !== '' && (ip?.items || []).some(it => it.iface === dv.device && String(it.port) === ch);
+}
+function quietOnImported(dv, pr, ifs) { return pr?.warn && !pr.error && pr.warn === lowVoltWarning(dv, ifs) && importedPort(dv) ? null : pr; }
 async function buildPortCheck(a, devs, list) {
   const ifs = S.config.devices || [], out = [], keep = {};
   for (const x of list) {
     const dv = devs[x.id]; if (!dv?.device || dv.external || !ifs.some(d => d.name === dv.device)) continue;
     const others = () => Object.values(devs).filter(o => o !== dv && o.device);
-    let pr = rowProblem(dv, others(), ifs);
+    let pr = quietOnImported(dv, rowProblem(dv, others(), ifs), ifs);
     while (pr && (pr.error || pr.warn) && !/^Pick its/.test(pr.error || '')) {
       const ch = await buildPortPop(dv, pr, portChoices(dv, dv.device, others(), ifs), boardOfDevice(dv, ifs));
       if (ch.act === 'use') break;
@@ -8756,7 +8764,7 @@ async function buildPortCheck(a, devs, list) {
       for (const k of ['channel', 'probeIndex', 'owCircuit']) if (w[k] === undefined) delete dv[k]; else dv[k] = /^\d+$/.test(String(w[k])) ? +w[k] : w[k];
       if (old === sug) { dv.name = deviceSuggestion(dv, dv); for (const o of Object.values(devs)) if (o.input === old) o.input = dv.name; }
       keep[x.id] = dv;
-      pr = rowProblem(dv, others(), ifs);
+      pr = quietOnImported(dv, rowProblem(dv, others(), ifs), ifs);
     }
   }
   // the new Port kept on the Devices list too, so the Setup Interview shows it
