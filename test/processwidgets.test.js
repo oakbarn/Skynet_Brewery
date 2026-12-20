@@ -11,7 +11,7 @@ import { hopAlertToAlarms, hopAlarmOff, brewWidgets, brewTab, showsHopAlerts, ca
 const ROOT = new URL('..', import.meta.url).pathname;
 const d = fs.mkdtempSync(path.join(os.tmpdir(), 'procwgt'));
 const cfg = path.join(d, 'c.json');
-const hop = { name: 'wgt_ALM_Hop~Alerts_BH', type: 'alarm', alarmClass: 'prehop', kind: 'hop', label: 'Hop Alerts', recipeAlerts: true, workspace: 'Brew House', string: '', background: '1', sound: 'sounds/alarm_beep.wav' };
+const hop = { name: 'wgt_ALM~HD_Hop~Alerts_BH', type: 'alarm', alarmClass: 'prehop', kind: 'hop', label: 'Hop Alerts', recipeAlerts: true, workspace: 'Brew House', string: '', background: '1', sound: 'sounds/alarm_beep.wav' };
 fs.writeFileSync(cfg, JSON.stringify({ workspaces: [{ name: 'Brew House', id: 'BH' }], elements: [hop,
   { name: 'Other_Pre', type: 'alarm', alarmClass: 'prehop', kind: 'prehop', label: 'Other', workspace: 'Brew House' },
   { name: 'Step_Alarm', type: 'alarm', alarmClass: 'basic', kind: 'brewflow', label: 'Step', workspace: 'Brew House' },
@@ -89,7 +89,7 @@ assert.equal(get('Music', 'active'), true, 'a Sound only Alarm keeps playing');
 // Process alarms (2026-12-11): a plain ask and a Recipe Step turn On the Alarms that show them; tapping Off is Done
 {
   const d2 = fs.mkdtempSync(path.join(os.tmpdir(), 'procalm'));
-  const bd = { name: 'wgt_ALM_Brew~Day_BH', type: 'alarm', alarmClass: 'user', kind: 'brewflow', label: 'Brew Day', processAlarms: true, workspace: 'Brew House', string: '' };
+  const bd = { name: 'wgt_ALM~USR_Brew~Day_BH', type: 'alarm', alarmClass: 'user', kind: 'brewflow', label: 'Brew Day', processAlarms: true, workspace: 'Brew House', string: '' };
   fs.writeFileSync(path.join(d2, 'c.json'), JSON.stringify({ workspaces: [{ name: 'Brew House', id: 'BH' }], elements: [bd,
     { name: 'g_Ans', type: 'gGlobal', kind: 'value', label: 'Answer' }] }));
   const st = new Store(path.join(d2, 'c.json'), path.join(d2, 'data')); st.load();
@@ -218,9 +218,9 @@ assert.equal(get('Music', 'active'), true, 'a Sound only Alarm keeps playing');
   assert.equal(brewTab(c, { kettle: 'Kettle' }), 'Cellar', 'the Tab of a Device picked for a job');
   assert.equal(brewTab(c, {}), 'Brew House', 'else the first Tab');
   const w = brewWidgets(c, { kettle: 'Kettle' }, { hopAlertSound: 'sounds/bell.wav' });
-  assert.deepEqual(w.added, ['wgt_ALM_Hop~Alerts_CE', 'wgt_ALM_Brew~Day_CE', 'wgt_OVR_Override_CE']);
-  assert.ok(showsProcessAlarms(w.elements.find(e => e.name === 'wgt_ALM_Brew~Day_CE')), 'a Brew Day Alarm shows the Process alarms');
-  const a = w.elements.find(e => e.name === 'wgt_ALM_Hop~Alerts_CE');
+  assert.deepEqual(w.added, ['wgt_ALM~HD_Hop~Alerts_CE', 'wgt_ALM~USR_Brew~Day_CE', 'wgt_OVR_Override_CE']);
+  assert.ok(showsProcessAlarms(w.elements.find(e => e.name === 'wgt_ALM~USR_Brew~Day_CE')), 'a Brew Day Alarm shows the Process alarms');
+  const a = w.elements.find(e => e.name === 'wgt_ALM~HD_Hop~Alerts_CE');
   assert.ok(showsHopAlerts(a) && a.workspace === 'Cellar' && a.sound === 'sounds/bell.wav' && a.alarmClass === 'hopdrop' && a.kind === 'hop' && a.backpath === HOPDROP_PIC, 'a Hop Drop Alarm (Rule 7.12)');
   const o = w.graphics.find(g => g.name === 'wgt_OVR_Override_CE');
   assert.deepEqual([o.kind, o.process, o.showWhen, o.workspace], ['override', '', 'wait', 'Cellar']);

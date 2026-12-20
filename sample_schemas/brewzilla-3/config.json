@@ -96,7 +96,7 @@
   },
   {
    "workspace": "Brew House",
-   "name": "wgt_ALM_Step~alarm_BH",
+   "name": "wgt_ALM~SB_Step~alarm_BH",
    "type": "alarm",
    "x": 260,
    "y": 400,
@@ -112,7 +112,7 @@
   },
   {
    "workspace": "Brew House",
-   "name": "wgt_ALM_Warning_BH",
+   "name": "wgt_ALM~SB_Warning_BH",
    "type": "alarm",
    "x": 130,
    "y": 400,
@@ -672,7 +672,7 @@
   },
   {
    "workspace": "Brew House",
-   "name": "wgt_ALM_Fire~Hose~warning_BH",
+   "name": "wgt_ALM~SB_Fire~Hose~warning_BH",
    "type": "alarm",
    "label": "Fire Hose warning",
    "x": 0,
@@ -688,7 +688,7 @@
   },
   {
    "workspace": "Brew House",
-   "name": "wgt_ALM_Manifold~warning_BH",
+   "name": "wgt_ALM~SB_Manifold~warning_BH",
    "type": "alarm",
    "label": "Manifold warning",
    "x": 130,

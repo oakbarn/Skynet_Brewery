@@ -17,7 +17,7 @@ const bundle = {
     { id: 'qd', kind: 'ip', fitting: 'qd', qdOn: 'canIp', x: 205, y: 145, _key: 'secret' },
   ],
   elements: [
-    { name: 'wgt_MP_Sump~1', type: 'manualPump', x: 220, y: 120 },
+    { name: 'wgt_MPmp_Sump~1', type: 'manualPump', x: 220, y: 120 },
     { name: 'Sump_1', type: 'digitalOut', subtype: 'pump', device: 'Mega', channel: '22', x: 240, y: 130 },
   ],
 };
@@ -48,7 +48,7 @@ assert.equal(h1.from, 'dev:Sump_1_2:out', 'from the renamed pump');
 assert.equal(h2.from, 'newOut'); assert.equal(h2.to, `vtop:${can.id}`, 'the waste hose goes back into the can');
 assert.deepEqual(h2.points[0], [600, 320]);
 assert.deepEqual([h1.name, h2.name], ['Hose_3', 'Hose_4'], 'hoses get the next free Hose names');
-assert.deepEqual(pc.elements.map(e => e.name), ['wgt_MP_Sump~1', 'Sump_1_2'], 'names already taken get a number');
+assert.deepEqual(pc.elements.map(e => e.name), ['wgt_MPmp_Sump~1', 'Sump_1_2'], 'names already taken get a number');
 assert.equal(by(can.id), can);
 
 // which chillers are immersion chillers

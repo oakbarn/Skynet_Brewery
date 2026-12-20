@@ -14,7 +14,7 @@ Appuyez sur **☰ Menu** (en haut à droite), puis sur **✎ Edit layout**. La b
 
 ## Étape 2. Choisir le type de Widget {#step-2-pick-the-kind-of-widget}
 
-Sur la barre Edit layout, choisissez le type dans **Select Widget Type** (ici **Boolean Widgets (Switch, Slider, Checkbox, buttons, LED) and the Manual Valve**), puis le Widget dans **Add Widget** (ici **Tap Water Valve (household hose bib Manual Valve Widget)**).
+Sur la barre Edit layout, choisissez le type dans **Select Widget Type** (ici **Manual (you do it by hand)**), puis le Widget dans **Add Widget** (ici **Tap Water Source Valve (TWV): household hose bib Manual Valve Widget**).
 
 Les boutons **➕** de la barre (**Picture ➕**, **Text ➕**, **Manual Valve ➕**, **Value ➕** ...) font la même chose en un clic.
 
@@ -84,6 +84,22 @@ Ce qu'il reste à faire :
 
 1. **Tracer son tuyau souple ou son tuyau** : **🛠 Build (Edit layout) > Draw hose** ([Tuyaux et tuyaux souples](24-pipes-and-hoses)).
 2. **Le changer quand vous voulez** : dans Edit layout, double-cliquez dessus pour ouvrir ses Properties.
+
+## Les codes de type des Widgets {#widget-type-codes}
+
+Le nom de chaque Widget est **wgt_Type_Label_TabID**. Le Type est quelques lettres pour sa sorte, et **Add Widget** le montre après chaque nom, par exemple **Switch (SW)**. La liste est en groupes :
+
+| Groupe | Widgets et leur Type |
+|---|---|
+| Boolean | Switch **SW**, Slider **SLD**, Checkbox **CHK**, Lighted Button **LTB**, Push Button **PB**, Pulse Button **PL**, LED **LED** |
+| Process | Process Switch **PSW** |
+| Value, Text, Time ... | Value **VAL**, Code Value **CV**, Text **TXT**, Label **LBL**, Time **TM**, DateTime **DT**, Timer **TMR**, Graph **GPH**, Picture **PIX**, Audio **AUD**, Video **VID** |
+| Alarms | Basic Skynet Alarm **ALM~SB**, User Alarm **ALM~USR**, Pre-Hop Alarm **ALM~PH**, Hop Drop Alarm **ALM~HD** (Skynet le fait pour le Brew Day) |
+| Override | Override **OVR** |
+| Manual | Manual Valve **MV**, Manual Pump et Sump Pump à la main **MPmp**, Tap Water Source Valve **TWV** |
+| Fitting, Equipment, Vessel | gardent leurs propres noms : Pipe_1, Hose_1, Tee_1, Elbow_1, IP_1 ... |
+
+Dans le Type d'une Alarm, le **~** garde un seul trait de soulignement entre les parties, comme une espace dans un Label : `wgt_ALM~USR_Brew~Day_BH`. Un Schema fait avant ces codes voit les noms de ses Alarms et Manual Pumps changés une fois à son chargement, et chaque Process qui les utilise suit.
 
 ## Si vous vous êtes arrêté avant Finish Build {#if-you-stopped-before-finish-build}
 

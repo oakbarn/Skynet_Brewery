@@ -80,7 +80,7 @@ const mk = (elements, extra = {}) => { const f = path.join(d, `c${Math.random().
 // the 3 Vessel 1 Pump sample ships its Hop Alerts as a Hop Drop Alarm
 {
   const s = JSON.parse(fs.readFileSync(path.join(ROOT, 'samples/configs/three-vessel-one-pump/config.json'), 'utf8'));
-  const a = s.elements.find(e => e.name === 'wgt_ALM_Hop~Alerts_BH');
+  const a = s.elements.find(e => e.name === 'wgt_ALM~HD_Hop~Alerts_BH');
   assert.deepEqual([a.alarmClass, a.kind, a.backpath], ['hopdrop', 'hop', HOPDROP_PIC]); assert.equal(s.hopDropAlarms, true);
   assert.ok(fs.existsSync(path.join(ROOT, 'media', HOPDROP_PIC)), 'its picture ships');
 }

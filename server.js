@@ -175,7 +175,7 @@ const procUnits = () => store.config.brewDefaults?.units === 'Metric' ? 'Metric'
 const procKeep = text => unitsOnSave(text, procUnits(), n => store.get(n), tokenize);
 const procShow = text => unitsOnShow(text, procUnits(), n => store.get(n), tokenize);
 // Device names given their General Type@ when a Schema loads (Rule 3.1, lib/store.js): every Process follows
-const typeAtProcesses = map => { const r = renameInProcesses(engine, map); if (r.length) console.log(`Processes following the General Type@ names: ${r.map(x => x.name).join(', ')}`); };
+const typeAtProcesses = map => { const r = renameInProcesses(engine, map); if (r.length) console.log(`Processes following the renamed Devices and Widgets: ${r.map(x => x.name).join(', ')}`); };
 if (store.loadRenames?.size) typeAtProcesses(store.loadRenames);
 store.on('loadRenames', typeAtProcesses);
 engine.giveKeys();            // every Process has its hidden key (lib/keys.js)

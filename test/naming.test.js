@@ -226,7 +226,17 @@ console.log('naming tests passed');
   assert.equal(suggestWidgetName({ code: 'DT', label: 'DateTime_1', tab: 'BR' }), 'wgt_DT_DateTime_1_BR', "Fritz's example");
   assert.equal(suggestWidgetName({ code: 'PIX', label: 'Kettle Element', tab: '' }), 'wgt_PIX_Kettle~Element', 'no Tab ID yet on the Build Tab');
   assert.equal(widgetTypeId({ type: 'picture' }), 'PIX', 'Fritz: Picture is PIX');
-  for (const [t, c] of [['text', 'TXT'], ['valueWidget', 'VAL'], ['timeWidget', 'TM'], ['timer', 'TMR'], ['soundPlayer', 'AUD'], ['switch', 'SW'], ['pushButton', 'PB'], ['pulseButton', 'PL'], ['led', 'LED'], ['alarm', 'ALM']]) assert.equal(widgetTypeId({ type: t }), c);
+  for (const [t, c] of [['text', 'TXT'], ['valueWidget', 'VAL'], ['timeWidget', 'TM'], ['timer', 'TMR'], ['soundPlayer', 'AUD'], ['switch', 'SW'], ['pushButton', 'PB'], ['pulseButton', 'PL'], ['led', 'LED'], ['alarm', 'ALM~SB']]) assert.equal(widgetTypeId({ type: t }), c);
+  // the Alarm subclasses (OakBarn Brewery, 2026-12-20: "ALM_SB becomes ALM~SB") and the Manual Pump in camel case ("Camel Code allowed")
+  for (const [k, c] of [['basic', 'ALM~SB'], ['user', 'ALM~USR'], ['prehop', 'ALM~PH'], ['hopdrop', 'ALM~HD']]) assert.equal(widgetTypeId({ type: 'alarm', alarmClass: k }), c);
+  assert.equal(widgetTypeId({ type: 'manualPump' }), 'MPmp');
+  { const { newWidgetCodeName } = await import('../public/naming.js');
+    assert.equal(newWidgetCodeName({ name: 'wgt_ALM_Warning_BH', type: 'alarm' }), 'wgt_ALM~SB_Warning_BH', 'an Alarm made before its subclasses is Basic');
+    assert.equal(newWidgetCodeName({ name: 'wgt_ALM_Brew~Day_BH', type: 'alarm', alarmClass: 'user' }), 'wgt_ALM~USR_Brew~Day_BH');
+    assert.equal(newWidgetCodeName({ name: 'wgt_ALM_Hop~Alerts_BH', type: 'alarm', kind: 'hop' }), 'wgt_ALM~HD_Hop~Alerts_BH', 'a Hop Alarm becomes a Hop Drop Alarm');
+    assert.equal(newWidgetCodeName({ name: 'wgt_MP_Pump~1_BR', type: 'manualPump' }), 'wgt_MPmp_Pump~1_BR');
+    assert.equal(newWidgetCodeName({ name: 'wgt_ALM~SB_Warning_BH', type: 'alarm' }), '', 'a new name is left as it is');
+    assert.equal(newWidgetCodeName({ name: 'My_Alarm', type: 'alarm' }), '', 'a name of its own is left as it is'); }
   assert.equal(widgetTypeId({ kind: 'override' }), 'OVR'); assert.equal(widgetTypeId({ kind: 'text' }), 'TXT');
   assert.equal(widgetTypeId({ kind: 'ip', fitting: 'manualValve' }), 'MV'); assert.equal(widgetTypeId({ kind: 'ip', fitting: 'manualValve' }, true), 'TWV');
   assert.equal(widgetTypeId({ type: 'digitalOut' }), '', 'a Device is named by Rule 3.1');

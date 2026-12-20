@@ -33,7 +33,7 @@ for (const f of [path.join(SAMPLES, 'three-vessel-one-pump', 'config.json'), pat
   const BH = c.elements.filter(e => e.workspace === 'Brew House').length;
   assert.ok(BH > 10 && !c.elements.some(e => e.workspace === 'Brew House' && /_WA$/.test(e.name)), 'nothing on the Brew House carries the Water Tab ID');
   // the Water Tab is for picking only (OakBarn Brewery, 2026-11-25): the fill is watched on the Brew House, the Tab with the manifold
-  for (const n of ['wgt_TXT_Water~message_BH', 'wgt_TMR_Water~timer_BH', 'wgt_TMR_Water~delay_BH', 'wgt_ALM_Fire~Hose~warning_BH', 'wgt_ALM_Manifold~warning_BH', 'BM_32_DI@Float_Force~floats_BH', 'wgt_TMR_Water~elapsed_BH'])
+  for (const n of ['wgt_TXT_Water~message_BH', 'wgt_TMR_Water~timer_BH', 'wgt_TMR_Water~delay_BH', 'wgt_ALM~SB_Fire~Hose~warning_BH', 'wgt_ALM~SB_Manifold~warning_BH', 'BM_32_DI@Float_Force~floats_BH', 'wgt_TMR_Water~elapsed_BH'])
     assert.equal((c.elements.find(e => e.name === n) ?? c.graphics.find(g => g.name === n))?.workspace, 'Brew House', `${f}: ${n} is on the Brew House`);
   assert.equal(c.graphics.find(g => g.kind === 'override' && g.process === 'utility_FireHose_Manifold_Supply_Water')?.workspace, 'Brew House', 'the Water Override is on the Brew House');
   assert.equal(c.elements.find(e => e.name === 'BM_32_DI@Float_Force~floats_BH').visibility, 'hidden', 'the Float shows only when a Float button is used');
@@ -74,11 +74,11 @@ assert.ok(asked().free, 'ask_Tab: a bar on top, the Tab can still be run (Rule 1
 assert.deepEqual(shown, ['Brew House'], 'every screen goes to the Brew House, the Tab with the manifold');
 assert.equal(store.getProp(FLOAT, 'visibility'), 'hidden', 'no Float for a timed fill');
 done();
-assert.ok(await until(() => store.getProp('wgt_ALM_Fire~Hose~warning_BH', 'active')), 'the warning sound');
+assert.ok(await until(() => store.getProp('wgt_ALM~SB_Fire~Hose~warning_BH', 'active')), 'the warning sound');
 assert.match(text(), /FireHose ON in 20 Seconds! Fire Hose ON for  Twenty Seconds/);
 assert.ok(!on(FH), 'not open during the warning');
 assert.ok(await until(() => on(FH)), 'the Fire Hose opens');
-assert.ok(!store.getProp('wgt_ALM_Fire~Hose~warning_BH', 'active'), 'the warning sound stops');
+assert.ok(!store.getProp('wgt_ALM~SB_Fire~Hose~warning_BH', 'active'), 'the warning sound stops');
 assert.ok(await until(() => !on(FH) && quiet()), 'it closes when the timer reaches 00:00:00');
 // the hidden count-up timer kept the true run time (about 20 s) in its stopped timer (newSec turns it into seconds, Rule 1.34)
 assert.equal(store.getProp('wgt_TMR_Water~elapsed_BH', 'visibility'), 'hidden');

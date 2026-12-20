@@ -2,7 +2,7 @@
 // that the Widget was turned On. These are a special Class of Widget and do not really turn anything on, just a confirmation that
 // the User did so manually." Each stands for something done by hand on the brewery. Its .confirmation attribute (a switch in its
 // Properties: "Add an Attribute .confirmation to widgets and if ticked, they are that special class") puts it in the class. A click
-// on it on its Tab, or a Process line such as wgt_MP_Pump~7_BR.state = true, shows a pop-up asking the person to do it by hand and
+// on it on its Tab, or a Process line such as wgt_MPmp_Pump~7_BR.state = true, shows a pop-up asking the person to do it by hand and
 // press Done; only then does it show On or Off, and a Process waits for that Done.
 //   On to start:      Manual Valves (the Manual Valve Widget, the Tap Water Valve and a Manual valve Device) and the Manual Pump Widget
 //   Can be ticked:    the Switch and the LED (any other Widget only when OakBarn Brewery says so)

@@ -21,9 +21,9 @@ wgt_TMR_Step~timer_BH.visible = false
 stop "wgt_TMR_Brew~day_BH"
 wgt_TMR_Brew~day_BH = 00:00:00
 stop_hop_alerts
-wgt_ALM_Step~alarm_BH = false
-wgt_ALM_Warning_BH = false
-wgt_ALM_Hop~Alerts_BH = false
+wgt_ALM~SB_Step~alarm_BH = false
+wgt_ALM~SB_Warning_BH = false
+wgt_ALM~HD_Hop~Alerts_BH = false
 wgt_SW_Advance_BH.visible = false
 BM_22_DO@Pump_Pump_BH = false
 BM_24_DO@Valve_E_HLT~out_BH = false

@@ -89,12 +89,12 @@ A brass household hose bib with a green cross handle (Images/Skynet/Valves/Tap_W
 | Flow | Open: a tap water source, flow pushes out of the hose outlet with no pump, tap water Blue (Rule 5.21). Closed: blocks the hose on it. |
 
 ### Manual Pump Widget (`manualPump`, 2026-11-08, Rules 1.28 and 5.15a, Help 162)
-A pump plugged into a wall outlet and switched **by hand**: no Interface or Port turns it. Added from Select Device Type > Pumps or Select Widget Type > Semi_Widgets_Devices; step 2 picks the pump from the same list as Add Pump (March 809 / 815, Chugger, Blichmann Riptide, Topsflo TD5, KegLand MKII) or the Sump pump. Name `wgt_MP_Label_TabID` (Label starts Pump 1, Pump 2 ...). 150 x 150.
-**Sump Pump by hand** (2026-11-15, Help 162): its own row in the same two lists, a Manual Pump with the Sump pump picture made in one step; its Label starts Sump 1 (`wgt_MP_Sump~1_BR`). Inside an Ice Water Can it draws the can's water.
+A pump plugged into a wall outlet and switched **by hand**: no Interface or Port turns it. Added from Select Device Type > Pumps or Select Widget Type > Semi_Widgets_Devices; step 2 picks the pump from the same list as Add Pump (March 809 / 815, Chugger, Blichmann Riptide, Topsflo TD5, KegLand MKII) or the Sump pump. Name `wgt_MPmp_Label_TabID` (Label starts Pump 1, Pump 2 ...). 150 x 150.
+**Sump Pump by hand** (2026-11-15, Help 162): its own row in the same two lists, a Manual Pump with the Sump pump picture made in one step; its Label starts Sump 1 (`wgt_MPmp_Sump~1_BR`). Inside an Ice Water Can it draws the can's water.
 
 | Setting | Notes |
 |---|---|
-| .state | true = ON, false = OFF (its value: `wgt_MP_Pump~1_BR = true` works too). |
+| .state | true = ON, false = OFF (its value: `wgt_MPmp_Pump~1_BR = true` works too). |
 | .confirmation | On to start: a click or a Process line asks "TURN ON (OFF) ... by hand, then press Done"; it shows ON or OFF only after Done, and the Process waits. Off: a click changes it at once. |
 | Graphic, Path, Orientation, Cover, Toggle, Overlay | As a Pump Device (Rule 18.21). |
 | IPs | Inlet and outlet, on the pump drawing's ports, as a Pump Device. |

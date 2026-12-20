@@ -124,7 +124,7 @@
   },
   {
    "workspace": "Brew House",
-   "name": "wgt_ALM_Step~alarm_BH",
+   "name": "wgt_ALM~SB_Step~alarm_BH",
    "type": "alarm",
    "x": 1750,
    "y": 395,
@@ -140,7 +140,7 @@
   },
   {
    "workspace": "Brew House",
-   "name": "wgt_ALM_Warning_BH",
+   "name": "wgt_ALM~SB_Warning_BH",
    "type": "alarm",
    "x": 1620,
    "y": 395,
@@ -1076,7 +1076,7 @@
   },
   {
    "workspace": "Brew House",
-   "name": "wgt_ALM_Fire~Hose~warning_BH",
+   "name": "wgt_ALM~SB_Fire~Hose~warning_BH",
    "type": "alarm",
    "label": "Fire Hose warning",
    "x": 1670,
@@ -1092,7 +1092,7 @@
   },
   {
    "workspace": "Brew House",
-   "name": "wgt_ALM_Manifold~warning_BH",
+   "name": "wgt_ALM~SB_Manifold~warning_BH",
    "type": "alarm",
    "label": "Manifold warning",
    "x": 1795,
@@ -1169,7 +1169,7 @@
   },
   {
    "workspace": "Brew House",
-   "name": "wgt_ALM_Hop~Alerts_BH",
+   "name": "wgt_ALM~HD_Hop~Alerts_BH",
    "type": "alarm",
    "alarmClass": "hopdrop",
    "kind": "hop",
@@ -1188,7 +1188,7 @@
   },
   {
    "workspace": "Brew House",
-   "name": "wgt_ALM_Brew~Day_BH",
+   "name": "wgt_ALM~USR_Brew~Day_BH",
    "type": "alarm",
    "alarmClass": "user",
    "kind": "brewflow",
